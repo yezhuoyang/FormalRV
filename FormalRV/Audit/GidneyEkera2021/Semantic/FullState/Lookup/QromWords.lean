@@ -1,4 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupSemantic
+import FormalRV.Audit.Semantic.Shared.FullState.Lookup.QromWords
+
+/-!
+# The cells of `unaryQROMSegCoh` as word maps and measuring rows
+
+This module gives the gadget's own cells as full-state actions. One level is `CCX`, the upper half,
+`CX`, the lower half, `CX`, then a measure-uncompute cell: `H` on the ancilla, measure it, and on `1`
+apply `CZ(ctrl, addr)` and reset the ancilla. It proves the gate word maps (`ccxN`, `cxN`,
+`ccx_pairAction`, `cx_pairAction`), the cell as a measuring row that clears the ancilla coherently with a
+fair, forgotten record (`cell_margAction`), and the `d = 0` leaf that XORs the table entry into the
+position wires under the control (`leaf_pairAction`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -30,20 +42,20 @@ def cxN (a t z : Nat) : Nat := if z.testBit a then z ^^^ 2 ^ t else z
 
 theorem ccxN_ne {a b t z q : Nat} (h : q ≠ t) : (ccxN a b t z).testBit q = z.testBit q := by
   unfold ccxN
-  split <;> simp [xor_pow_bit, Ne.symm h]
+  split <;> simp [testBit_flip, Ne.symm h]
 
 theorem ccxN_at (a b t z : Nat) :
     (ccxN a b t z).testBit t = xor (z.testBit t) (z.testBit a && z.testBit b) := by
   unfold ccxN
-  cases h : (z.testBit a && z.testBit b) <;> simp [xor_pow_bit]
+  cases h : (z.testBit a && z.testBit b) <;> simp [testBit_flip]
 
 theorem cxN_ne {a t z q : Nat} (h : q ≠ t) : (cxN a t z).testBit q = z.testBit q := by
   unfold cxN
-  split <;> simp [xor_pow_bit, Ne.symm h]
+  split <;> simp [testBit_flip, Ne.symm h]
 
 theorem cxN_at (a t z : Nat) : (cxN a t z).testBit t = xor (z.testBit t) (z.testBit a) := by
   unfold cxN
-  cases h : z.testBit a <;> simp [xor_pow_bit]
+  cases h : z.testBit a <;> simp [testBit_flip]
 
 theorem ccxN_lt {dim a b t z : Nat} (hz : z < 2 ^ dim) (ht : t < dim) : ccxN a b t z < 2 ^ dim := by
   unfold ccxN; split
@@ -64,7 +76,7 @@ theorem getRegN_cxN {a t z base k : Nat} (h : base + k ≤ t ∨ t < base) :
   getRegN_congr (fun j hj ↦ cxN_ne (by omega))
 
 theorem ccx_gate_bits (a b t z q : Nat) :
-    FormalRV.BQAlgo.Gate.applyNat (Gate.CCX a b t) (Nat.testBit z) q =
+    FormalRV.Arithmetic.Gate.applyNat (Gate.CCX a b t) (Nat.testBit z) q =
       (ccxN a b t z).testBit q := by
   show update (Nat.testBit z) t (xor (Nat.testBit z t) (Nat.testBit z a && Nat.testBit z b)) q = _
   by_cases hq : q = t
@@ -77,7 +89,7 @@ theorem ccx_pairAction {dim a b t : Nat} (ha : a < dim) (hb : b < dim) (ht : t <
       (fun z ↦ word dim (ccxN a b t z)) := by
   have hg : (Com.embedU (BaseUCom.CCX a b t) : BaseCom dim) = gateCom dim (Gate.CCX a b t) := rfl
   rw [hg]
-  exact gate_pairAction dim _ (by simp only [FormalRV.BQAlgo.Gate.WellTyped]; omega) _
+  exact gate_pairAction dim _ (by simp only [FormalRV.Arithmetic.Gate.WellTyped]; omega) _
     (fun z q _ ↦ ccx_gate_bits a b t z q)
 
 theorem cx_pairAction {dim a t : Nat} (ha : a < dim) (ht : t < dim) (hat : a ≠ t) :
@@ -93,38 +105,6 @@ theorem cx_pairAction {dim a t : Nat} (ha : a < dim) (ht : t < dim) (hat : a ≠
 def cellPreN (q ct ad r z : Nat) : Nat :=
   setRegN (setRegN z q 1 (bitN z ct * bitN z ad)) r 1 0
 
-/-- `CZ(ct, ad)` as the gadget writes it -/
-noncomputable def hcxhCom (dim ct ad : Nat) : BaseCom dim :=
-  Com.useq (Com.embedU (BaseUCom.H ad))
-    (Com.useq (Com.embedU (BaseUCom.CNOT ct ad)) (Com.embedU (BaseUCom.H ad)))
-
-/-- the lowered cell is the release cell around `CZ` -/
-theorem blockComg_eval (dim q ct ad r : Nat) (ρ : DensityMat dim) :
-    c_eval (blockComg dim q ct ad r) ρ = c_eval (relCell (hcxhCom dim ct ad) q r) ρ := rfl
-
-theorem hcxh_outer {dim ct ad : Nat} (hct : ct < dim) (had : ad < dim) (hne : ct ≠ ad)
-    (a b : Nat → Bool) :
-    c_eval (hcxhCom dim ct ad) (outerOf dim a b) =
-      ((if a ct && a ad then (-1 : ℂ) else 1) * star (if b ct && b ad then (-1 : ℂ) else 1)) •
-        outerOf dim a b := by
-  have hU : ∀ f : Nat → Bool, uc_eval (BaseUCom.H ad : BaseUCom dim) *
-      (uc_eval (BaseUCom.CNOT ct ad : BaseUCom dim) *
-        (uc_eval (BaseUCom.H ad : BaseUCom dim) * f_to_vec dim f)) =
-      (if f ct && f ad then (-1 : ℂ) else 1) • f_to_vec dim f := by
-    intro f
-    rw [← FormalRV.Shor.MeasuredANDUncompute.f_to_vec_CZ dim ct ad hct had hne f]
-    show _ = (uc_eval (BaseUCom.H ad : BaseUCom dim) * uc_eval (BaseUCom.CNOT ct ad : BaseUCom dim)
-      * uc_eval (BaseUCom.H ad : BaseUCom dim)) * f_to_vec dim f
-    simp only [Matrix.mul_assoc]
-  show c_eval (Com.embedU (BaseUCom.H ad)) (c_eval (Com.embedU (BaseUCom.CNOT ct ad))
-      (c_eval (Com.embedU (BaseUCom.H ad)) (f_to_vec dim a * (f_to_vec dim b)ᴴ))) = _
-  simp only [c_eval_embedU]
-  have e : ∀ (M N : Square dim) (u v : Vec dim), M * (N * (M * (u * vᴴ) * Mᴴ) * Nᴴ) * Mᴴ =
-      (M * (N * (M * u))) * (M * (N * (M * v)))ᴴ := by
-    intro M N u v; simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-  rw [e, hU a, hU b, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  rfl
-
 theorem cellPre_bits {q ct ad r z : Nat} (hqr : q ≠ r) (hqc : q ≠ ct) (hqa : q ≠ ad)
     (hrc : r ≠ ct) (hra : r ≠ ad) :
     (cellPreN q ct ad r z).testBit r = false ∧
@@ -139,7 +119,7 @@ theorem cellPre_bits {q ct ad r z : Nat} (hqr : q ≠ r) (hqc : q ≠ ct) (hqa :
   · rw [testBit_setRegN_out (by omega), testBit_setRegN_out (by omega)]
   · rw [testBit_setRegN_out (by omega), testBit_setRegN_out (by omega)]
 
-/-- ★ **The cell, as a measuring row.** On admitted words it clears the ancilla coherently; the
+/-- **The cell, as a measuring row.** On admitted words it clears the ancilla coherently; the
 record is a fair bit, forgotten. -/
 theorem cell_margAction {dim q ct ad r : Nat} (hq : q < dim) (hr : r < dim) (hct : ct < dim)
     (had : ad < dim) (hqr : q ≠ r) (hqc : q ≠ ct) (hqa : q ≠ ad) (hrc : r ≠ ct) (hra : r ≠ ad)
@@ -183,8 +163,8 @@ theorem cell_margAction {dim q ct ad r : Nat} (hq : q < dim) (hr : r < dim) (hct
       (cellPre_bits (z := z') hqr hqc hqa hrc hra).1 (hfv z) (hfv z'), hmix]
   congr 1
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z),
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ (hbits z')]
+  rw [f_to_vec_congr dim _ _ (hbits z),
+    f_to_vec_congr dim _ _ (hbits z')]
 
 /-! ### The `d = 0` table leaf -/
 
@@ -225,7 +205,7 @@ theorem leaf_fold_bits {W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl ss W)
       · subst hin
         split
         · rename_i hcond
-          rw [xor_pow_bit, ihp _ hi, decide_eq_true rfl]
+          rw [testBit_flip, ihp _ hi, decide_eq_true rfl]
           simp only [Bool.and_eq_true] at hcond
           rw [hcond.1, hcond.2]
           simp [show ¬ (W - n ≤ W - 1 - n) by omega, show W - (n + 1) ≤ W - 1 - n by omega]
@@ -241,13 +221,13 @@ theorem leaf_fold_bits {W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl ss W)
         have hd : decide (W - (n + 1) ≤ i) = decide (W - n ≤ i) :=
           decide_eq_decide.mpr ⟨fun h ↦ by omega, fun h ↦ by omega⟩
         split
-        · rw [xor_pow_bit, decide_eq_false hne, Bool.xor_false, ihp _ hi, hd]
+        · rw [testBit_flip, decide_eq_false hne, Bool.xor_false, ihp _ hi, hd]
         · rw [ihp _ hi, hd]
     · rw [foldWord_succ]
       set y := foldWord (leafStep W pb ps sl ss ctl t) n z with hy
       unfold leafStep
       split
-      · rw [xor_pow_bit, decide_eq_false (fun he ↦ hq _ (by omega) he.symm), Bool.xor_false,
+      · rw [testBit_flip, decide_eq_false (fun he ↦ hq _ (by omega) he.symm), Bool.xor_false,
           iho q hq]
       · exact iho q hq
 
@@ -264,7 +244,7 @@ theorem leaf_fold_eq {W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl ss W)
   · push_neg at hq
     rw [ho q hq, testBit_posXorN_off _ _ _ _ _ _ W q hq]
 
-/-- ★ the leaf's own gates: the entry is XORed into the position wires under the control -/
+/-- the leaf's own gates: the entry is XORed into the position wires under the control -/
 theorem leaf_pairAction {dim W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl ss W)
     (hctl : ∀ m, m < W → posWireN pb ps sl ss m ≠ ctl) (hcd : ctl < dim)
     (hpd : ∀ m, m < W → posWireN pb ps sl ss m < dim) :

@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohInitStage
 
 /-!
-The coherent `gLoop3` row's first three calls as three plain branch stages on the
-parsed input family: the state after copy, lookup and uncopy satisfies the branch invariant with no
-record written, the lookup's release records forgotten, and labels `labR (oldN 0)`.
+# First three calls of the coherent gLoop3 row as branch stages
+
+This module runs the coherent `gLoop3` row's first three calls as three plain branch stages on the parsed
+input family. The main theorem `init_chain` shows that the state after copy, lookup and uncopy satisfies the
+branch invariant with no record written, the lookup's release records forgotten, and labels `labR (oldN 0)`;
+`cp_lab0_adm` shows that the copied input label is admitted by the lookup.
 -/
 
 set_option autoImplicit false
@@ -94,7 +97,7 @@ theorem cp_lab0_adm (z d : Nat) : LkAdm v (cpMap v (lab0 v z d)) := by
   · rw [cpMap, cascActS_off _ _ _ _ _ _ _ (fun i hi ↦ by omega), lab0_ite]
     simp (disch := omega) only [if_pos, if_neg, ite_self]
 
-/-- ★ The input family after copy, lookup and uncopy. -/
+/-- The input family after copy, lookup and uncopy. -/
 theorem init_chain (a : Idx → ℂ) :
     BrInv [] (lkRecs v ++ []) (S0 v) (fun _ ↦ a)
       (fun _ p ↦ labR v (oldN T (v "w3") (v "i") p.2 0) p.1 p.2)

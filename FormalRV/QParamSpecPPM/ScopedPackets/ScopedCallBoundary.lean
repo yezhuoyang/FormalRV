@@ -1,10 +1,15 @@
 import FormalRV.QParamSpecPPM.Source.SourceCallSubstitution
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedGuardedPacket
 
-/-! Call provenance for the actual compiler and resource scoper. Lookup, exact arity,
-formal parameters and the compiled definition are explicit syntax checks. The child enters
-with a fresh ancilla-name map; no callee-local preparation binding escapes on return.
-Both packet adapters preserve the child's error and already-applied local frame. -/
+/-!
+# Call provenance for the compiler and resource scoper
+
+This module records call provenance for the actual compiler and resource scoper. Lookup, exact arity,
+formal parameters and the compiled definition are explicit syntax checks (`Linked`, `sourceBody`,
+`targetBody`, `Compatible`, `compile_call`, `inline_id`). The child enters with a fresh ancilla-name
+map, and no callee-local preparation binding escapes on return. Both packet adapters, `packet` and
+`guarded_packet`, preserve the child's error and already-applied local frame.
+-/
 
 set_option autoImplicit false
 

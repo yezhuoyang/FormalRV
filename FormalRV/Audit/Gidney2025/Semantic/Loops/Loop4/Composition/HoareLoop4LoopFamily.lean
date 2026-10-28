@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopCells
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4LoopLabels
 
-/-! The actual fourth-loop source family and its finite vector expansion. -/
+/-!
+# Fourth-loop source family and its vector expansion
+
+This module gives the actual fourth-loop source family and its finite vector expansion. `ampIdx` is the
+amplitude index and `context` and `values` bind each member; `family_vector` and `family_density` give the
+family's vector and density, and `family_mem` its named wires.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -58,15 +64,15 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ p ∈ indices v, amplitude c v p •
         f_to_vec (v "dim") (basisOf gDefs F (context c p) (withSpectator w) (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "cb") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "cb")))]
+    (valN_pow _ _ _ _ _ 2 (v "cb") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "cb")))]
   simp only [indices, Finset.product_eq_sprod, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hel : (c.withVar "z" (z : ℂ)).lookupVar "ell" = (v "ell" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (valN_lit _ _ _ _)))]
+    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (evalF_lit_any _ _ _ _)))]
   apply Finset.sum_congr rfl
   intro r _
   have ht : ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)).lookupVar "trunc" =
@@ -81,16 +87,16 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
   have hc := context_values c v (z, r, a) hv
   have hindex : SExpr.evalF gDefs F (context c (z, r, a)) ampIdx =
       (encode v (z, r, a) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (hc "z")
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 (v "cb") (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 (v "cb") (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (hc "cb"))
-      · apply valN_add
+      · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (hc "res")
-        · apply valN_mul
-          · exact valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-              (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "ell")) (valN_lit _ _ _ _))
+        · apply evalF_mul_nat
+          · exact valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+              (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "ell")) (evalF_lit_any _ _ _ _))
           · exact valN_var _ _ _ _ _ (hc "acc0")
   change SExpr.evalF gDefs F (context c (z, r, a)) (.amp "α" ampIdx) = _
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -110,11 +116,11 @@ theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat)
     q ∈ Ket.wires gDefs F c (family w) ↔
       ∃ p ∈ indices v, q ∈ Writer.wires gDefs F (context c p) (withSpectator w) := by
   have h0 := valN_pow gDefs F c (.lit 2) (.var "cb") 2 (v "cb")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "cb"))
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "cb"))
   have h1 (z : Nat) : SExpr.evalF gDefs F (c.withVar "z" (z : ℂ))
       (.pow (.lit 2) (.add (.var "ell") (.lit 1))) = ((2 ^ (v "ell" + 1) : Nat) : ℂ) := by
-    apply valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-    apply valN_add _ _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    apply valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+    apply evalF_add_nat _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "ell")
   have h2 (z r : Nat) : SExpr.evalF gDefs F
       ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)) (.var "trunc") = (v "trunc" : ℂ) :=

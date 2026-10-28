@@ -15,7 +15,7 @@
 
 (* ── §1.  The source index language. ─────────────────────────────────────── *)
 
-(* ★★★ ONE EXPRESSION TYPE (2026-09-21).  The source language (`.prog`/`.qppm`) and the target
+(* ONE EXPRESSION TYPE (2026-09-21).  The source language (`.prog`/`.qppm`) and the target
    index language (`.qec`/`.sysprog`) were two types, `gexpr` and `idx`, with a translation
    between them.  The owner's ruling — one expression system, no duplication — makes them ONE
    type: `expr`, the OCaml mirror of the Lean `NExpr` (`FormalRV/Core/Symbolic/NExpr.lean`) plus
@@ -109,7 +109,7 @@ let rec idx_eval_with arithmetic env : idx -> 'a = function
   | Pow (a, b) -> arithmetic.pow (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
   | Div (a, b) -> arithmetic.div (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
   | Mod (a, b) -> arithmetic.rem (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
-  (* ★ KEYED BY THE PRINTED ELEMENT, so a witness can bind `tSynth[2]` and an
+  (* KEYED BY THE PRINTED ELEMENT, so a witness can bind `tSynth[2]` and an
      unbound one raises exactly as an unbound scalar does - the checkers already
      report that as an aborted walk rather than collecting fewer sites. *)
   | Arr (nm, e) -> env (nm ^ "[" ^ arithmetic.index_text (idx_eval_with arithmetic env e) ^ "]")
@@ -185,7 +185,7 @@ let idx_eval_z ?(max_bits = 1_000_000) ?(limit = 1_000_000) env e =
    ltI x y = 1 - (1 - (y - x)).  Under monus `1 - k` is in {0,1} ALWAYS, so
    this is 1 exactly when x < y and 0 otherwise — structurally, for every pair.
 
-   ⚠ THE NAIVE INDICATOR DOES NOT WORK.  `[i >= n] = (i-(n-1)) - (i-n)` is the
+   THE NAIVE INDICATOR DOES NOT WORK.  `[i >= n] = (i-(n-1)) - (i-n)` is the
      encoding PlacementLimit.lean §1 refutes; it is wrong already at n = 0.
      `ltI` is not one of several arrangements of monus that happen to work.  ── *)
 
@@ -197,9 +197,9 @@ let lt_i (x : idx) (y : idx) : idx = Sub (one, Sub (one, Sub (y, x)))
 (** `1` iff the bracket `b` is `0`. *)
 let not_i (b : idx) : idx = Sub (one, b)
 
-(** ★★★ COLLECT LIKE TERMS IN A SUM — `a*X + b*X` is `(a+b)*X`.
+(** COLLECT LIKE TERMS IN A SUM — `a*X + b*X` is `(a+b)*X`.
 
-    ⚠ THIS IS DELIBERATELY **NOT** PART OF [fold], AND THE SEPARATION IS THE POINT.  [fold]`s own
+    THIS IS DELIBERATELY **NOT** PART OF [fold], AND THE SEPARATION IS THE POINT.  [fold]`s own
     docstring says it is "a PRINTER-side simplification, not a normaliser", and every `.qppm` in
     the corpus is byte-compared against `progc --check`; a normaliser wired into [fold] would move
     those bytes.  This is applied ONLY where the R2 band/ancilla cursors advance, so it can reach
@@ -212,7 +212,7 @@ let not_i (b : idx) : idx = Sub (one, b)
     At d = 27 the check count is 91x, the quadratic is ~8300x, and a lowering ran 17 hours and
     then died.
 
-    ⚠ SOUND, NOT MERELY CONVENIENT: it rewrites by distributivity over natural numbers and never
+    SOUND, NOT MERELY CONVENIENT: it rewrites by distributivity over natural numbers and never
     identifies two expressions that differ.  Order of first appearance is preserved so the output
     is deterministic and diffable. *)
 let collect_sum (e : idx) : idx =
@@ -314,7 +314,7 @@ let rec pp_prec (p : int) (e : idx) : string =
 
 let pp (e : idx) : string = pp_prec 0 e
 
-(* ── §7.  Constant folding.  ⚠ USED ONLY FOR PRINTING BAND WIDTHS, never for
+(* ── §7.  Constant folding.  USED ONLY FOR PRINTING BAND WIDTHS, never for
    rewriting a program's indices: this module never normalises, re-associates or
    cancels anything, so what goes in comes out with the same tree shape. ────── *)
 
@@ -574,20 +574,20 @@ and fold_uncached (e : idx) : idx =
       match (fold a, fold b) with
       | Lit x, Lit y -> Lit (max 0 (x - y))
       | a', Lit 0 -> a'
-      (* ★★ A TRAILING LITERAL SURVIVES A SUBTRACTION: `(x + a) - b` is `x + (a - b)` when
+      (* A TRAILING LITERAL SURVIVES A SUBTRACTION: `(x + a) - b` is `x + (a - b)` when
          `a >= b`.  The `Add` branch above already re-associates `(x + 7) + 1` into `x + 8` and
          says why — these declarations exist to be READ — but the mirror case was missing, so a
          band index emitted as `(rec + m + 3 - 2)*24` and STAYED that shape.
 
-         ⚠ IT IS NOT ONLY COSMETIC.  Terms of that form are what a gadget's `t_bits` is built
+         IT IS NOT ONLY COSMETIC.  Terms of that form are what a gadget's `t_bits` is built
          from — an unrolled sum over patches, one term per logical qubit — and because
          `rec + m + 3 - 2` and `rec + m + 1` are different SYNTAX, nothing downstream can see
          that two such terms share a monomial.  Folding here is what lets [collect_sum] collect.
 
-         ⚠ THE GUARD `a >= b` IS REQUIRED, not defensive: subtraction is MONUS, so for `a < b`
+         THE GUARD `a >= b` IS REQUIRED, not defensive: subtraction is MONUS, so for `a < b`
          the value is `max 0 (x + a - b)`, which is NOT `x + (a - b)` for any natural `a - b`. *)
       | Add (x, Lit m), Lit n when m >= n -> if m = n then x else Add (x, Lit (m - n))
-      (* ★★★ MONUS: `0 - x` IS `0`, FOR EVERY `x`.  Absent, and it is the single
+      (* MONUS: `0 - x` IS `0`, FOR EVERY `x`.  Absent, and it is the single
          most expensive omission in this function.
 
          `lt_i x y = 1 - (1 - (y - x))`, so `lt_i X 0` — "X < 0", legitimately always
@@ -602,11 +602,11 @@ and fold_uncached (e : idx) : idx =
          emitted timestamp of 33 760 characters, which the serial clock then re-embeds
          in every later timestamp. *)
       | Lit 0, _ -> Lit 0
-      (* ★ CANCELLATION.  `(x + c) - x` is `c`, and without this rule a band
+      (* CANCELLATION.  `(x + c) - x` is `c`, and without this rule a band
          width printed as `count=#ab + 5 - #ab` — arithmetically right and
          unreadable, which for an instruction whose whole job is to state a
          demand explicitly is a defect in the artifact, not in the arithmetic.
-         ⚠ Only syntactic equality: this is a PRINTER-side simplification, not a
+         Only syntactic equality: this is a PRINTER-side simplification, not a
          normaliser, and it must never claim two different expressions are one. *)
       | Add (x, c), y when equal_shared x y -> c
       | Add (c, x), y when equal_shared x y -> c
@@ -628,12 +628,12 @@ and fold_uncached (e : idx) : idx =
          trees in every LATER timestamp, so the cost is quadratic in ops and it is what made a
          d = 27 lowering run 17 hours and then die.
 
-         ⚠ IT IS A SIMPLIFICATION, NOT A NORMALISER.  Like the cancellation rules above it fires
+         IT IS A SIMPLIFICATION, NOT A NORMALISER.  Like the cancellation rules above it fires
          on a SYNTACTIC shape and never claims two different expressions are one: `min x 1` and
          `min (min x 1) 1` ARE the same function, which is why this is sound rather than merely
          convenient.
 
-         ⚠ NO `.qppm` CONTAINS THIS IDIOM (checked corpus-wide), so `progc --check` is
+         NO `.qppm` CONTAINS THIS IDIOM (checked corpus-wide), so `progc --check` is
          unaffected; it moves `.qec` and `.sysprog` bytes only. *)
       | Lit 1, Sub (Lit 1, (Sub (Lit 1, Sub (Lit 1, _)) as inner)) -> inner
       | a', b' when equal_shared a' b' -> Lit 0
@@ -713,7 +713,7 @@ let memoized_fold () =
 
 (* ── §8.  Simultaneous substitution of index variables. ──────────────────────
 
-   ★ ONE COPY, SHARED BY EVERY RAIL.  `Rules2.subst_idx` and a local `subst` in
+   ONE COPY, SHARED BY EVERY RAIL.  `Rules2.subst_idx` and a local `subst` in
    `Sys_ast.totals_env` were the same nine lines twice, and R1 had NONE — so the
    R1 call arm advanced the caller's cursors by the callee's widths IN THE CALLEE'S
    FORMAL NAMES.  `nparH(m, …)` left the program's syndrome cursor at `n*144`,
@@ -721,7 +721,7 @@ let memoized_fold () =
    never declared) and reported an overlap between `/j=0` and `/nparH/i=3` that
    does not exist.  Three copies of a helper is how one rail ends up without it.
 
-   ⚠ SIMULTANEOUS, NOT SEQUENTIAL.  A formal is replaced by its argument as one
+   SIMULTANEOUS, NOT SEQUENTIAL.  A formal is replaced by its argument as one
    step; the argument itself is NOT re-substituted.  `f(n, base)` called from a
    body whose own formal is `n` must map the callee's `n` to the caller's `n` and
    stop — re-scanning would chase `n ↦ n ↦ …`.  Names absent from `env` stay
@@ -979,12 +979,12 @@ let mention_test v =
       IndexNodes.add memo x answer; answer
   in go
 
-(** Does [v] occur free in [x]?  ★ ONE COPY, next to the one substitution.
+(** Does [v] occur free in [x]?  ONE COPY, next to the one substitution.
     A loop rule that lays trips out as `base + (v - lo) * W` is sound only when
     `W` does not mention `v`; this is the question it asks before it commits. *)
 let mentions (v : string) (x : idx) : bool = mention_test v x
 
-(* ── §8b.  ★★ BOUNDING A WIDTH THAT VARIES WITH ITS LOOP BINDER. ─────────────
+(* ── §8b.  BOUNDING A WIDTH THAT VARIES WITH ITS LOOP BINDER. ─────────────
 
    Every loop rule in this compiler lays trips out as `base + (v - lo)*W` and
    advances the cursor by `(hi - lo)*W`.  That is sound exactly when no trip is
@@ -997,7 +997,7 @@ let mentions (v : string) (x : idx) : bool = mention_test v x
      70_Gidney `gLoop1`    `for 0 <= j < W1`, W = [p]*w1*168 + [¬p]*(m-j*w1)*168
                                                                     (MIXED)
 
-   ⚠⚠ A SHRINKING WIDTH OVERLAPS.  Trip s ends at `(s+1)*W(s)`; trip s+1
+   A SHRINKING WIDTH OVERLAPS.  Trip s ends at `(s+1)*W(s)`; trip s+1
      starts at `(s+1)*W(s+1)`, which is EARLIER when W(s+1) < W(s).  The
      CainXu tree reduction's trips were laid on top of each other, and no
      check saw it because the header carried `s` and the grounded walk stopped
@@ -1006,7 +1006,7 @@ let mentions (v : string) (x : idx) : bool = mention_test v x
      into the caller's cursor, where nothing binds it — the same abort, one
      unit later.
 
-   ★ THE PITCH IS THE WIDEST TRIP, FOUND BY POLARITY.  `extremes` walks the
+   THE PITCH IS THE WIDEST TRIP, FOUND BY POLARITY.  `extremes` walks the
      expression carrying a (low, high) pair over `v ∈ [lo, hi)`: `+` and `*`
      take like from like; monus and floor division take the high of the left
      operand against the LOW of the right; `k^e` for a literal `k >= 1` follows
@@ -1018,7 +1018,7 @@ let mentions (v : string) (x : idx) : bool = mention_test v x
      the partial-window branch `(m - j*w1)` is priced at `j = 0`, i.e. `m`.
      Over-declaring is the accepted direction (the `.qec` resource line is a
      worst-case bound); the exact total is a Σ this index language cannot
-     write.  ⚠ Every use of a pitch that is not the trip's own width is
+     write.  Every use of a pitch that is not the trip's own width is
      REPORTED (`Rules1.pitched`, R2's guard note), so no header is read as
      tight that is not. *)
 
@@ -1028,11 +1028,11 @@ let mentions (v : string) (x : idx) : bool = mention_test v x
 (* Clock callers may preserve binder-independent subexpressions exactly. Besides
    retaining DAG sharing, this avoids widening an inherited division/modulus.
    The default remains the historical interval construction for R1 plans. *)
-(* ★ OPT-IN TIGHT DIVISION (`qec_sys --tight-division`).  By default a quotient
+(* OPT-IN TIGHT DIVISION (`qec_sys --tight-division`).  By default a quotient
    whose divisor is a symbolic parameter is bounded by its dividend alone, so a
    piece count such as `(bits + gSep - 1)/gSep` is charged as `bits + gSep - 1`
    in every loop pitch and width.  With this switch a binder-free divisor divides
-   the dividend's bounds.  ⚠ OFF BY DEFAULT: existing listings keep their bounds. *)
+   the dividend's bounds.  OFF BY DEFAULT: existing listings keep their bounds. *)
 let tight_division = ref false
 
 let extremes ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx) (x : idx) : (idx * idx) option =

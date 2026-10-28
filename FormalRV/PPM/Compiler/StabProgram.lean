@@ -1,30 +1,20 @@
-/-
-  FormalRV.PPM.Compiler.StabProgram — a GENERAL Pauli-measurement program IR with
-  outcome-conditional back-action, and its faithful stabilizer semantics.
-
-  ## The general framework
-
-  A user writes ANY PPM program as data: a free `List` of operations
-
-      meas P   — measure the Pauli `P` (records a ±1 outcome), and
-      corr Q   — apply the Pauli correction `Q` (the back-action).
-
-  The semantics `runProgram` interprets a program against a *real*
-  Gottesman stabilizer state: `meas P` takes the `apply_PPM_pos`
-  (outcome +1) or `apply_PPM_neg` (outcome −1) branch according to the
-  supplied outcome bit, and `corr Q` conjugates the stabilizer by `Q`
-  (`applyCorrection`).  This is the actual measurement back-action — not
-  a deterministic Boolean stand-in.
-
-  So a "compiled PPM program implementing a gate" is exactly a
-  `StabProgram` whose `runProgram` realises the gate's action on the
-  stabilizer, for the relevant outcome branches.  `CliffordPPMRules`'
-  H and CNOT gadgets are instances, recovered here through the IR.
-
-  No Hoare logic, no extra machinery — just programs as data + a
-  structural interpreter over the proven `apply_PPM_pos/neg` semantics.
--/
 import FormalRV.PPM.Rules.CliffordPPMRules
+
+/-!
+# General stabilizer PPM programs and their semantics
+
+This module defines `StabProgram`, a free sequence of Pauli measurements and Pauli corrections
+(`StabOp`), and its semantics `runProgram` over the Gottesman stabilizer state: a measurement takes
+the `apply_PPM_pos` or `apply_PPM_neg` branch according to the supplied outcome bit, and
+`applyCorrection` flips the sign of every generator that anticommutes with the correction. The H and
+CNOT gadgets of `CliffordPPMRules` are the programs `hProgram` and `cnotProgram`, and on the `+1`
+branch they run as those gadgets (`hProgram_runs_as_gadget`, `cnotProgram_runs_as_gadget`,
+`hProgram_truth_table`, `cnotProgram_truth_table`). On every outcome branch the H gadget gives the
+Hadamard image of the output Pauli type (`hProgram_deferred_frame_correct`) and the CNOT gadget the
+same output Pauli structure (`cnotProgram_input00_ops_all_branches`,
+`cnotProgram_input10_ops_all_branches`); the outcomes change only signs, which a deferred Pauli
+frame tracks.
+-/
 
 namespace FormalRV.Framework.StabProgram
 

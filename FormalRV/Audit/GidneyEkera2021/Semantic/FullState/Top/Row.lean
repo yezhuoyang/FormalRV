@@ -1,4 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Chain
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddWords
+
+/-!
+# The eight statements of `ge2021Ideal`, read off the parse
+
+This module defines the pieces of the top program `ge2021Ideal` as the parse writes them: the widths and
+record count (`topW`, `topRecE`, `topNE`), the call arguments (`topA2` to `topA7`) and the statements
+(`topSt2` to `topSt7`). It also reads the `cosetPrepFromZero` row's action from the row alone
+(`coset_rowAction`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -18,7 +28,7 @@ open scoped ComplexOrder
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)

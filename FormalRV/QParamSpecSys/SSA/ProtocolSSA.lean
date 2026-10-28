@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 import FormalRV.QParamSpecSys.Materialize.Materialize
 
-/-! SSA soundness of the canonical protocol execution, for arbitrary instruction lists.
-Decoding updates readiness but preserves record identity. Every write is retained in the
-history, so an accepted suffix cannot hide an earlier write. No new protocol checker is used.
+/-!
+# SSA soundness of protocol execution
+
+This module proves SSA soundness of the canonical protocol execution for arbitrary instruction lists.
+Decoding updates readiness but preserves record identity, and every write is kept in the history, so an
+accepted suffix cannot hide an earlier write. The results are `fresh_writes`, `run_keys`, `run_unique`,
+`all_writes_unique`, `certificate_ssa` and `materialized_ssa`, over the record list `writes`. No new
+protocol checker is used.
 -/
 namespace FormalRV.QParamSpecSys.ProtocolSSA
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Protocol

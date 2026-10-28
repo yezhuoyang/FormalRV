@@ -3,11 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Power
 
 /-!
-The coherent pair's round defines evaluated at the `l3Defs` table. `l3Old(u, …)` is the
-forward residue after `u` rounds, `g^(dlog mod 2^((u+2)·w)) mod p` (the production
-`l3Outer`/`l3Round` closed forms, transported to the `l3Defs` table); `l3Wrap` is the forward
-step's wrap bit; `l3ResW` is the named residue width; `l3RecPos` is a record position.
-The prime and generator are the context's tables (`T.At c`); `1 < p` is the caller's.
+# Coherent pair's round defines at the l3Defs table
+
+This module evaluates the coherent pair's round defines at the `l3Defs` table. `l3Old(u, …)` is the forward
+residue after `u` rounds, `g^(dlog mod 2^((u+2)·w)) mod p` (the production `l3Outer`/`l3Round` closed forms,
+transported to the `l3Defs` table; `l3Old_app_value`); `l3Wrap` is the forward step's wrap bit
+(`l3Wrap_app_value`); `l3ResW` is the named residue width; `l3RecPos` is a record position; and
+`l3PhaseRound_value` evaluates the round's phase. The prime and generator are the context's tables (`T.At c`);
+`1 < p` is the caller's.
 -/
 
 set_option autoImplicit false
@@ -56,7 +59,7 @@ theorem old_body : l3Defs.find? (fun p ↦ p.1 == "l3Old") =
 /-- The forward residue after `u` rounds. -/
 def oldN (T : Tables) (w i d u : Nat) : Nat := T.gr i ^ (d % 2 ^ ((u + 2) * w)) % T.pr i
 
-/-- ★ `l3Old(u, w, W3b, i, dlog)` at the `l3Defs` table. -/
+/-- `l3Old(u, w, W3b, i, dlog)` at the `l3Defs` table. -/
 theorem l3Old_app_value (u F : Nat) (c : Ctx) (U W B I D : SExpr) (w wb i d : Nat)
     (hU : SExpr.evalF l3Defs (F + 2 * u + wb + 9) c U = (u : ℂ))
     (hW : SExpr.evalF l3Defs (F + 2 * u + wb + 9) c W = (w : ℂ))
@@ -87,8 +90,8 @@ theorem l3Old_app_value (u F : Nat) (c : Ctx) (U W B I D : SExpr) (w wb i d : Na
       ((SExpr.var "dlog").mod ((SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "wW")))) =
       ((d % 2 ^ (2 * w) : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ _ (vd f)
-      (valN_pow _ _ _ _ _ 2 (2 * w) (valN_lit _ _ _ _)
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vw f))) (Nat.two_pow_pos _)
+      (valN_pow _ _ _ _ _ 2 (2 * w) (evalF_lit_any _ _ _ _)
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vw f))) (Nat.two_pow_pos _)
   have hinit := lookup3c_app_value (F + 2 * u + wb + 4) cc _ _ i (d % 2 ^ (2 * w)) (vi _)
     (vlo _) T hT hp1
   have hout := outer_app_value u (F + 3) cc (.var "u") (.var "wW") (.var "WB") (.var "i")
@@ -131,15 +134,9 @@ theorem wrap_body : l3Defs.find? (fun p ↦ p.1 == "l3Wrap") =
 /-- The forward step's wrap bit. -/
 def wrapN (T : Tables) (w i j h r k : Nat) : Nat :=
   if (r % 2 ^ (k * w) * T.gr i ^ (h * 2 ^ (j * w))) % T.pr i <
-      (T.pr i - l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i then 1 else 0
+      (T.pr i - HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i then 1 else 0
 
-theorem evalF_iteCmp_l3 (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
-    SExpr.evalF de f c (.iteCmp op l r a b) =
-      if cmpHolds op (SExpr.evalF de f c l) (SExpr.evalF de f c r) then SExpr.evalF de f c a
-      else SExpr.evalF de f c b := by
-  cases f <;> simp only [SExpr.evalF]
-
-/-- ★ `l3Wrap(k, w, i, j, h, r)` at the `l3Defs` table. -/
+/-- `l3Wrap(k, w, i, j, h, r)` at the `l3Defs` table. -/
 theorem l3Wrap_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r : Nat)
     (hK : SExpr.evalF l3Defs (F + k + 6) c K = (k : ℂ))
     (hW : SExpr.evalF l3Defs (F + k + 6) c W = (w : ℂ))
@@ -156,7 +153,7 @@ theorem l3Wrap_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r 
   let cc : Ctx := { c with vars := [("k", (k : ℂ)), ("wW", (w : ℂ)), ("i", (i : ℂ)),
     ("j", (j : ℂ)), ("lHi", (h : ℂ)), ("res", (r : ℂ))] ++ c.vars }
   change SExpr.evalF l3Defs (F + k + 6) cc _ = _
-  rw [evalF_l3n _ _ _ (by simp [SExpr.appsOf, l3Names]), evalF_iteCmp_l3]
+  rw [evalF_l3n _ _ _ (by simp [SExpr.appsOf, l3Names]), evalF_iteCmp_any]
   have v (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (f : Nat) :
       SExpr.evalF gDefs f cc (.var s) = (x : ℂ) := valN_var _ _ _ _ _ hs
   have vk := v "k" k (by simp [cc, Ctx.lookupVar])
@@ -176,39 +173,39 @@ theorem l3Wrap_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r 
       ((SExpr.lit 2).pow (.var "wW"))).add (((SExpr.var "res").shr
         ((SExpr.var "k").mul (.var "wW"))).mod ((SExpr.lit 2).pow (.var "wW")))) =
       ((h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (vh f)
-      (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vw f)))
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vh f)
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vw f)))
       (valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ (vr f)
-        (valN_mul _ _ _ _ _ _ _ (vk f) (vw f)))
-        (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vw f)) (Nat.two_pow_pos _))
+        (evalF_mul_nat _ _ _ _ _ _ _ (vk f) (vw f)))
+        (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vw f)) (Nat.two_pow_pos _))
   have hL : SExpr.evalF gDefs (F + k + 6) cc (.app "lookup3aVal" [.var "wW", .var "i", .var "j",
       .var "k", ((SExpr.var "lHi").mul ((SExpr.lit 2).pow (.var "wW"))).add
         (((SExpr.var "res").shr ((SExpr.var "k").mul (.var "wW"))).mod
           ((SExpr.lit 2).pow (.var "wW")))]) =
-      ((l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) : Nat) : ℂ) := by
+      ((HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) : Nat) : ℂ) := by
     have := lookup3a_app_value (F + k + 2) cc _ _ _ _ _ w i j k _ (vw _) (vi _) (vj _) (vk _)
       (hA _) T hT hp1
     rwa [show F + k + 2 + 4 = F + k + 6 by omega] at this
   have hP : SExpr.evalF gDefs (F + k + 6) cc (.app "pAt" [.var "i"]) = ((T.pr i : Nat) : ℂ) := by
     have := pAt_app_value (F + k + 4) cc (.var "i") i (vi _) T.pr hT.1
     rwa [show F + k + 4 + 2 = F + k + 6 by omega] at this
-  have hlt : l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) ≤ T.pr i :=
+  have hlt : HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) ≤ T.pr i :=
     (Nat.mod_lt _ (by omega)).le
   have hM : SExpr.evalF gDefs (F + k + 6) cc (((SExpr.app "pAt" [.var "i"]).sub
       (.app "lookup3aVal" [.var "wW", .var "i", .var "j", .var "k",
         ((SExpr.var "lHi").mul ((SExpr.lit 2).pow (.var "wW"))).add
           (((SExpr.var "res").shr ((SExpr.var "k").mul (.var "wW"))).mod
             ((SExpr.lit 2).pow (.var "wW")))])).mod (.app "pAt" [.var "i"])) =
-      (((T.pr i - l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i : Nat) : ℂ) :=
+      (((T.pr i - HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hP hL hlt) hP (by omega)
   rw [hRd, hM]
   unfold wrapN
   by_cases hc : (r % 2 ^ (k * w) * T.gr i ^ (h * 2 ^ (j * w))) % T.pr i <
-      (T.pr i - l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i
+      (T.pr i - HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i
   · rw [if_pos hc, if_pos (by simp [cmpHolds]; exact_mod_cast hc)]
-    exact valN_lit _ _ _ 1
+    exact evalF_lit_any _ _ _ 1
   · rw [if_neg hc, if_neg (by simp [cmpHolds]; exact_mod_cast (not_lt.mp hc))]
-    exact valN_lit _ _ _ 0
+    exact evalF_lit_any _ _ _ 0
 
 /-! ### `l3ResW` and `l3RecPos` -/
 
@@ -234,9 +231,9 @@ theorem l3ResW_app_value (F : Nat) (c : Ctx) (B W E : SExpr) (b w e : Nat)
   have vb := v "WB" b (by simp [cc, Ctx.lookupVar])
   have vw := v "wW" w (by simp [cc, Ctx.lookupVar])
   have ve := v "lW" e (by simp [cc, Ctx.lookupVar])
-  have hbw := valN_mul l3Defs F cc _ _ _ _ vb vw
-  have he1 := valN_add l3Defs F cc _ _ _ _ ve (valN_lit _ _ _ 1)
-  rw [evalF_iteCmp_l3, hbw, he1]
+  have hbw := evalF_mul_nat l3Defs F cc _ _ _ _ vb vw
+  have he1 := evalF_add_nat l3Defs F cc _ _ _ _ ve (evalF_lit_any _ _ _ 1)
+  rw [evalF_iteCmp_any, hbw, he1]
   unfold resWN
   by_cases hc : b * w < e + 1
   · rw [if_pos hc, if_pos (by simp [cmpHolds]; exact_mod_cast hc)]
@@ -273,7 +270,7 @@ def recPosN (w A B E recB cbF t : Nat) : Nat :=
       (B * (2 ^ (2 * w) - 2 * w + 3 * E) + E + 1) + B * (2 ^ (2 * w) - 2 * w + 3 * E) +
       (t - (A - 2) * B) % (E + 1)
 
-/-- ★ `l3RecPos(t, …)` at the `l3Defs` table. -/
+/-- `l3RecPos(t, …)` at the `l3Defs` table. -/
 theorem l3RecPos_app_value (F : Nat) (c : Ctx) (T W A B E R C : SExpr) (t w a b e r cf : Nat)
     (hT : SExpr.evalF l3Defs F c T = (t : ℂ)) (hW : SExpr.evalF l3Defs F c W = (w : ℂ))
     (hA : SExpr.evalF l3Defs F c A = (a : ℂ)) (hB : SExpr.evalF l3Defs F c B = (b : ℂ))
@@ -295,33 +292,33 @@ theorem l3RecPos_app_value (F : Nat) (c : Ctx) (T W A B E R C : SExpr) (t w a b 
   have ve := v "lW" e (by simp [cc, Ctx.lookupVar])
   have vr := v "recB" r (by simp [cc, Ctx.lookupVar])
   have vc := v "cbF" cf (by simp [cc, Ctx.lookupVar])
-  have lit (n : Nat) := valN_lit l3Defs F cc n
-  have hAB := valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ va (lit 2) ha) vb
+  have lit (n : Nat) := evalF_lit_any l3Defs F cc n
+  have hAB := evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ va (lit 2) ha) vb
   have hpw : SExpr.evalF l3Defs F cc ((SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "wW"))) =
       ((2 ^ (2 * w) : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ _ _ (lit 2) (valN_mul _ _ _ _ _ _ _ (lit 2) vw)
-  have h2w := valN_mul l3Defs F cc _ _ _ _ (lit 2) vw
+    valN_pow _ _ _ _ _ _ _ (lit 2) (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) vw)
+  have h2w := evalF_mul_nat l3Defs F cc _ _ _ _ (lit 2) vw
   have hlt2 : 2 * w < 2 ^ (2 * w) := Nat.lt_two_pow_self
   have hsw : SExpr.evalF l3Defs F cc ((((SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "wW"))).sub
       ((SExpr.lit 2).mul (.var "wW"))).add ((SExpr.lit 3).mul (.var "lW"))) =
       ((2 ^ (2 * w) - 2 * w + 3 * e : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpw h2w hlt2.le)
-      (valN_mul _ _ _ _ _ _ _ (lit 3) ve)
-  have he1 := valN_add l3Defs F cc _ _ _ _ ve (lit 1)
-  rw [evalF_iteCmp_l3, vt, hAB]
+    evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpw h2w hlt2.le)
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) ve)
+  have he1 := evalF_add_nat l3Defs F cc _ _ _ _ ve (lit 1)
+  rw [evalF_iteCmp_any, vt, hAB]
   unfold recPosN
   by_cases hc : t < (a - 2) * b
   · rw [if_pos hc, if_pos (by simp [cmpHolds]; exact_mod_cast hc)]
-    exact valN_add _ _ _ _ _ _ _ vr vt
+    exact evalF_add_nat _ _ _ _ _ _ _ vr vt
   · rw [if_neg hc, if_neg (by simp [cmpHolds]; exact_mod_cast (not_lt.mp hc))]
     have htd := valN_sub l3Defs F cc _ _ _ _ vt hAB (by omega)
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vc hpw) h2w
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vc hpw) h2w
         (by omega)) (lit 1) (by omega))
-      (valN_mul _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ htd he1 (by omega))
-        (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vb hsw) ve)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ htd he1 (by omega))
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vb hsw) ve)
           (lit 1))))
-      (valN_mul _ _ _ _ _ _ _ vb hsw))
+      (evalF_mul_nat _ _ _ _ _ _ _ vb hsw))
       (valN_mod _ _ _ _ _ _ _ htd he1 (by omega))
 
 /-- `l3Wrap` at any fuel above its recursion's depth. -/
@@ -362,11 +359,7 @@ def phaseN (T : Tables) (w A B E i rec d u : Nat) : Nat :=
     (List.range (E + 1)).foldl (fun acc b ↦ acc + bitN rec ((A - 2) * B + u * (E + 1) + b) *
       bitN (oldN T w i d u) b) 0
 
-theorem bit_l3' : l3Defs.find? (fun p ↦ p.1 == "bit") =
-    some ("bit", { params := ["e", "k"], body := .mod (.shr (.var "e") (.var "k")) (.lit 2) }) :=
-  rfl
-
-/-- ★ `l3PhaseRound(u, rec, w, A, B, E, i, dlog)` at the `l3Defs` table. -/
+/-- `l3PhaseRound(u, rec, w, A, B, E, i, dlog)` at the `l3Defs` table. -/
 theorem l3PhaseRound_value (G : Nat) (c : Ctx) (Us Rs Ws As Bs Es Is Ds : SExpr)
     (u rec w a b e i d : Nat) (hG : 2 * u + 2 * b + 20 ≤ G) (ha : 2 ≤ a)
     (hU : SExpr.evalF l3Defs (G - 1) c Us = (u : ℂ))
@@ -392,9 +385,9 @@ theorem l3PhaseRound_value (G : Nat) (c : Ctx) (Us Rs Ws As Bs Es Is Ds : SExpr)
       SExpr.evalF l3Defs f cc (.var s) = (x : ℂ) := valN_var _ _ _ _ _ hs
   have vb := base "WB" b (by simp [cc, Ctx.lookupVar])
   have ve := base "lW" e (by simp [cc, Ctx.lookupVar])
-  have he1 (f : Nat) := valN_add l3Defs f cc _ _ _ _ (ve f) (valN_lit _ _ _ 1)
+  have he1 (f : Nat) := evalF_add_nat l3Defs f cc _ _ _ _ (ve f) (evalF_lit_any _ _ _ 1)
   unfold phaseN
-  apply valN_add
+  apply evalF_add_nat
   · apply valN_sum l3Defs g cc "k" _ _ b _ (vb g)
     intro k hk
     set ck := cc.withVar "k" (k : ℂ)
@@ -409,10 +402,10 @@ theorem l3PhaseRound_value (G : Nat) (c : Ctx) (Us Rs Ws As Bs Es Is Ds : SExpr)
     have vB := vs "WB" b (by simp [cc, Ctx.lookupVar]) (by decide)
     have vi := vs "i" i (by simp [cc, Ctx.lookupVar]) (by decide)
     have vd := vs "dlog" d (by simp [cc, Ctx.lookupVar]) (by decide)
-    have hbit := bit_value_gen l3Defs bit_l3' (g - 1) ck _ _ rec (u * b + k) (vr _)
-      (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (vu _) (vB _)) (vk _))
+    have hbit := bit_value_gen l3Defs bit_l3 (g - 1) ck _ _ rec (u * b + k) (vr _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vu _) (vB _)) (vk _))
     rw [show g - 1 + 1 = g by omega] at hbit
-    have hu2 (f : Nat) := valN_add l3Defs f ck _ _ _ _ (vu f) (valN_lit _ _ _ 2)
+    have hu2 (f : Nat) := evalF_add_nat l3Defs f ck _ _ _ _ (vu f) (evalF_lit_any _ _ _ 2)
     have hold := l3Old_value_ge u (g - 1) ck (.var "u") (.var "wW") (.var "WB") (.var "i")
       (.var "dlog") w b i d (by omega) (vu _) (vw _) (vB _) (vi _) (vd _) T hT hp1 hcap
     have hwrap := l3Wrap_value_ge k g ck (.var "k") (.var "wW") (.var "i")
@@ -420,10 +413,10 @@ theorem l3PhaseRound_value (G : Nat) (c : Ctx) (Us Rs Ws As Bs Es Is Ds : SExpr)
         (.var "wW"))).mod ((SExpr.lit 2).pow (.var "wW")))
       (.app "l3Old" [.var "u", .var "wW", .var "WB", .var "i", .var "dlog"]) w i (u + 2)
       (d / 2 ^ ((u + 2) * w) % 2 ^ w) (oldN T w i d u) (by omega) (vk _) (vw _) (vi _) (hu2 _)
-      (valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ (vd _) (valN_mul _ _ _ _ _ _ _ (hu2 _)
-        (vw _))) (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vw _)) (Nat.two_pow_pos _))
+      (valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ (vd _) (evalF_mul_nat _ _ _ _ _ _ _ (hu2 _)
+        (vw _))) (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vw _)) (Nat.two_pow_pos _))
       hold T hT hp1
-    exact valN_mul _ _ _ _ _ _ _ hbit hwrap
+    exact evalF_mul_nat _ _ _ _ _ _ _ hbit hwrap
   · apply valN_sum l3Defs g cc "b" _ _ (e + 1) _ (he1 g)
     intro bb hbb
     set ck := cc.withVar "b" (bb : ℂ)
@@ -443,16 +436,16 @@ theorem l3PhaseRound_value (G : Nat) (c : Ctx) (Us Rs Ws As Bs Es Is Ds : SExpr)
     have hidx (f : Nat) : SExpr.evalF l3Defs f ck (((((SExpr.var "WA").sub (.lit 2)).mul
         (.var "WB")).add ((SExpr.var "u").mul ((SExpr.var "lW").add (.lit 1)))).add
           (.var "b")) = (((a - 2) * b + u * (e + 1) + bb : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-        (valN_sub _ _ _ _ _ _ _ (vA f) (valN_lit _ _ _ 2) ha) (vB f))
-        (valN_mul _ _ _ _ _ _ _ (vu f) (valN_add _ _ _ _ _ _ _ (vE f) (valN_lit _ _ _ 1))))
+      evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_sub _ _ _ _ _ _ _ (vA f) (evalF_lit_any _ _ _ 2) ha) (vB f))
+        (evalF_mul_nat _ _ _ _ _ _ _ (vu f) (evalF_add_nat _ _ _ _ _ _ _ (vE f) (evalF_lit_any _ _ _ 1))))
         (vbb f)
-    have hbit1 := bit_value_gen l3Defs bit_l3' (g - 1) ck _ _ rec _ (vr _) (hidx _)
+    have hbit1 := bit_value_gen l3Defs bit_l3 (g - 1) ck _ _ rec _ (vr _) (hidx _)
     have hold := l3Old_value_ge u (g - 1) ck (.var "u") (.var "wW") (.var "WB") (.var "i")
       (.var "dlog") w b i d (by omega) (vu _) (vw _) (vB _) (vi _) (vd _) T hT hp1 hcap
-    have hbit2 := bit_value_gen l3Defs bit_l3' (g - 1) ck _ _ (oldN T w i d u) bb hold (vbb _)
+    have hbit2 := bit_value_gen l3Defs bit_l3 (g - 1) ck _ _ (oldN T w i d u) bb hold (vbb _)
     rw [show g - 1 + 1 = g by omega] at hbit1 hbit2
-    exact valN_mul _ _ _ _ _ _ _ hbit1 hbit2
+    exact evalF_mul_nat _ _ _ _ _ _ _ hbit1 hbit2
 
 #verify_clean l3RecPos_app_value
 #verify_clean l3Wrap_value_ge

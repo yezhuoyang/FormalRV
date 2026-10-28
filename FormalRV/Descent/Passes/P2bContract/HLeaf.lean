@@ -38,10 +38,6 @@ theorem D_one : D 1 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [D]
 
-theorem σi_eq_one : σi = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [σi]
-
 theorem rotation_diag (θ : ℝ) : rotation 0 0 θ = D (Complex.exp ((θ : ℂ) * I)) := by
   unfold rotation D
   ext i j
@@ -71,14 +67,10 @@ theorem Rk2 : Rk 2 = D e2 := by
   push_cast
   ring_nf
 
-theorem sqrt2_mul_self_C : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
-  have h : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-  exact_mod_cast h
-
 theorem e2_sq : e2 * e2 = -I := by
   unfold e2
   push_cast
-  have hs := sqrt2_mul_self_C
+  have hs := sqrt2_mul_sqrt2
   linear_combination ((Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ) / 4) * Complex.I_mul_I + (-I / 2) * hs
 
 theorem hM_hM_assoc (M : Matrix (Fin 2) (Fin 2) ℂ) : hMatrix * (hMatrix * M) = M := by
@@ -88,7 +80,7 @@ theorem D_one_mul (M : Matrix (Fin 2) (Fin 2) ℂ) : D 1 * M = M := by rw [D_one
 
 theorem hM_Dneg_hM (M : Matrix (Fin 2) (Fin 2) ℂ) : hMatrix * (D (-1) * (hMatrix * M)) = σx * M := by
   have h : hMatrix * (D (-1) * hMatrix) = σx := by
-    have hs := sqrt2_mul_self_C
+    have hs := sqrt2_mul_sqrt2
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [hMatrix, D, σx, Matrix.mul_apply, Fin.sum_univ_two] <;> linear_combination (1/2 : ℂ) * hs
@@ -113,7 +105,7 @@ noncomputable def Uneg : Matrix (Fin 2) (Fin 2) ℂ :=
 noncomputable def Upos : Matrix (Fin 2) (Fin 2) ℂ :=
   Rk 1 * (Rk 0 * (hMatrix * (Rk 2 * (Rk 1 * (Rk 0 * (hMatrix * Rk 1))))))
 
-/-- ★ `U⁺ · U⁻ = I`, with no leftover phase (a phase would be observable under the control). -/
+/-- `U⁺ · U⁻ = I`, with no leftover phase (a phase would be observable under the control). -/
 theorem Upos_Uneg : Upos * Uneg = 1 := by
   unfold Upos Uneg
   simp only [Matrix.mul_assoc, Rk0, Rk1, Rk2, D_mul_D_assoc]
@@ -123,14 +115,14 @@ theorem Upos_Uneg : Upos * Uneg = 1 := by
   have h2 : I * -I = 1 := by linear_combination (-1 : ℂ) * Complex.I_mul_I
   rw [h2, D_one]
 
-/-- ★★ `U⁺ · R0 · U⁻ = H`: the conjugation that makes `ctrl c (Rz q 0)` a controlled Hadamard. -/
+/-- `U⁺ · R0 · U⁻ = H`: the conjugation that makes `ctrl c (Rz q 0)` a controlled Hadamard. -/
 theorem Upos_R0_Uneg : Upos * (Rk 0 * Uneg) = hMatrix := by
   unfold Upos Uneg
   simp only [Matrix.mul_assoc, Rk0, Rk1, Rk2, D_mul_D_assoc]
   simp only [mul_neg, neg_mul, neg_neg, mul_one, Complex.I_mul_I, D_one_mul, hM_hM_assoc]
   have h1 : I * (1 * I) = -1 := by rw [one_mul]; exact Complex.I_mul_I
   rw [h1, hM_Dneg_hM, D_σx_D]
-  have hs := sqrt2_mul_self_C
+  have hs := sqrt2_mul_sqrt2
   set s : ℂ := ((Real.sqrt 2 : ℝ) : ℂ) with hsdef
   ext i j
   fin_cases i <;> fin_cases j
@@ -146,7 +138,7 @@ theorem Upos_R0_Uneg : Upos * (Rk 0 * Uneg) = hMatrix := by
 
 variable {dim : Nat}
 
-/-- ★★★ **`ctrlH` is the controlled Hadamard, exactly**, as matrices on `dim` wires: the
+/-- **`ctrlH` is the controlled Hadamard, exactly**, as matrices on `dim` wires: the
 conjugation of the controlled `Z` by `U⁺`/`U⁻` on the target. -/
 theorem ctrlH_frame {c t : Nat} (ht : t < dim) (hct : c ≠ t) :
     pad_u dim t Upos * (frameM dim c (pad_u dim t (Rk 0)) * pad_u dim t Uneg) =

@@ -1,31 +1,16 @@
-/-
-  FormalRV.Examples.Lookup.ArtifactIsTheCompilation
-  ─────────────────────────────────────────────────
-  **`Lookup.qppm` IS THE COMPILATION OF `Lookup.prog`.**
-
-  ★★ BOTH SIDES ARE PARSES OF FILES ON DISK.  The left is `prog_def`'s parse of the `.prog` that
-  this example's `Proof.lean` proves its triple about; the right is `qppm_file_def`'s parse of the
-  shipped artifact.  Neither is a Lean transcription, so this is not a theorem about a look-alike.
-
-  ⚠⚠ **WHAT THIS DOES NOT SAY.**  It says the artifact IS the compiler's output.  It does NOT say
-  the compiler is correct — that the output means what the input meant.  That is the second half
-  (`CompilerCorrect.lean`, `QuarterRotGeneralAxis.lean`), and the two must not be conflated: a
-  faithful transcription of a wrong compiler would satisfy every theorem here.
-
-  ⚠ `railNorm` is `DJTransport` §1's normalisation (single-wire `meas`, right-nested `app`), and
-  §1b there proves both halves preserve meaning.  `dj_artifact_differs_as_a_raw_term` shows it is
-  load-bearing rather than cosmetic — without it the equation is FALSE, because the reader and the
-  compiler build the same program with different association.
-
-  ⚠ THE `.prog` PATH IS THE ONE ON DISK TODAY.  A stale path does not fail loudly: it fails at
-  `prog_def` elaboration, which is at least a hard error rather than a silent empty parse.
-
-  The cross-example story — which units the sweep closed, which it did not, and the record-base
-  defect that refuted two of these equations — is in `FormalRV/Examples/README.md`.
--/
-
 import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 import FormalRV.QParamPPM.CallArgs
+
+/-!
+# `Lookup.qppm` is the compilation of `Lookup.prog`
+
+This module proves `lookup_artifact_is_the_compilation`: compiling the parse of
+`FormalRV/Examples/Lookup/Lookup.prog` (`lookupProgC`) and normalising with `railNorm` gives exactly the program
+of the shipped artifact `Lookup.qppm` (`lookupQppm`). `lookup_call_carries_the_physical_record_base` checks that
+the artifact's call to `unaryQROMCoh` passes the record base `ctlW + 1`. It says the artifact is the compiler's
+output, not that the compiler preserves meaning.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -46,17 +31,17 @@ qppm_file_def lookupQppm from "FormalRV/Examples/Lookup/Lookup.qppm"
 theorem lookup_artifact_is_the_compilation :
     (compilePPM lookupProgC).map railNorm = some lookupQppm.prog := by decide
 
-/-! ## §2 ★★ THE RECORD BASE IN THE SHIPPED ARTIFACT IS THE PHYSICAL ONE
+/-! ## §2 The record base in the shipped artifact is the physical one
 
 `cb` is the LAST formal of `unaryQROMCoh`, so the last argument is the base.  It read `.lit 0` —
 the surface spelling — until the emitter was repaired to run `resolveRecArgs`.
 
-⚠ THE EQUATION ABOVE WOULD ALSO HOLD IF A FUTURE EDIT MADE BOTH SIDES CARRY THE SURFACE `0`
+THE EQUATION ABOVE WOULD ALSO HOLD IF A FUTURE EDIT MADE BOTH SIDES CARRY THE SURFACE `0`
 AGAIN — an equation between two things that moved together is not evidence that either is right.
 So the resolved base is pinned here directly, as a value that is wrong the moment the emitter
 regresses to `parseFile`.
 
-⚠ Stated over `lookupQppm`, the PARSE OF THE FILE ON DISK, so it is a fact about the shipped
+Stated over `lookupQppm`, the PARSE OF THE FILE ON DISK, so it is a fact about the shipped
 bytes rather than about the compiler that produced them. -/
 
 theorem lookup_call_carries_the_physical_record_base :

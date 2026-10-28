@@ -2,7 +2,7 @@
 """check_one_semantics.py -- THE CONSOLIDATION GATE.
 
 A refactor that removes a duplication is worth nothing if the NEXT session adds it back.  Lean
-theorems can pin the duplicates that exist TODAY (`FormalRV/QParamSpec/QParamBridge.lean` does exactly
+theorems can pin the duplicates that exist TODAY (`FormalRV/QParamSpec/QParam/QParamBridge.lean` does exactly
 that); they cannot notice a SECOND definition appearing tomorrow.  This script does.
 
 For each concept it lists the DEFINITION SITES in the tree (every Lean file under FormalRV/, and
@@ -15,10 +15,10 @@ for the listing evaluators the sources under ftq_vm/) and compares them with the
 
   concept                 home, or what a site is
   ----------------------- ---------------------------------------------------------------
-  band projector          FormalRV/QParamSpec/QParamMeaning.lean  `padBand`
-  |+>/|-> projector       FormalRV/QParamSpec/QParamMeaning.lean  `pmProj` / `pmMat`
-  Born read-off           FormalRV/QParamSpec/QParamMeaning.lean  `bandReadsProb`
-  band -> wires           FormalRV/QParamSpec/QParamAst.lean      `Band.wires`
+  band projector          FormalRV/QParamSpec/QParam/QParamMeaning.lean  `padBand`
+  |+>/|-> projector       FormalRV/QParamSpec/QParam/QParamMeaning.lean  `pmProj` / `pmMat`
+  Born read-off           FormalRV/QParamSpec/QParam/QParamMeaning.lean  `bandReadsProb`
+  band -> wires           FormalRV/QParamSpec/QParam/QParamAst.lean      `Band.wires`
   Hoare triple            FormalRV/QParamSpec/Hoare.lean          `Triple`, the ONLY home; a site is a
                           triple-like definition that is NOT defined from it
   cost of <IR>            one cost function beside each syntax; a site is a `def` named

@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwCall
 
+/-!
+# Parsed call and row action of `gMultiplyAddRwLoaded` with runways
+
+This module proves the parsed call of the runway multiply-add pass `gMultiplyAddRwLoaded` and its row
+from the fold's, the windows' and the unfold's rows (`mr_parsedCall`), and reads the row's marginal
+action from the row alone (`mr_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -17,7 +25,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open CxGenvCongr GEFullStatePilot GEWordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-/-- ★★ **`gMultiplyAddRwLoaded` with runways, the parsed call and its row**, from the fold's,
+/-- **`gMultiplyAddRwLoaded` with runways, the parsed call and its row**, from the fold's,
 the windows' and the unfold's rows. -/
 theorem mr_parsedCall
     (F G dim wE wM W bits g L pb wb ob az eb ew m pass nWin nW tSize ctrl cb : Nat)

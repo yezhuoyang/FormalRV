@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Top
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzFramedRow
 
 /-!
-The reverse third loop's closing tail (Z readout of the helper rail, X readout of the
-residue, copy, products, vent, releases, uncopy) on a pair of data labels, from the callees'
-parsed rows and the inline readout gates: the readout's sign and the vent's sign cancel on every
-branch, and with the tail's records forgotten the pair's residue is cleared.
+# Reverse third loop's closing tail on a pair of data labels
+
+This module carries the reverse third loop's closing tail (Z readout of the helper rail, X readout of the
+residue, copy, products, vent, releases, uncopy) on a pair of data labels, from the callees' parsed rows and
+the inline readout gates: the readout's sign and the vent's sign cancel on every branch, and with the tail's
+records forgotten the pair's residue is cleared (`tail_pair`). `mz_pair` shows that the Z readout leaves a
+pair with a zero rail and zero records unchanged.
 -/
 
 set_option autoImplicit false
@@ -56,7 +59,7 @@ theorem lin_eq_lout (v : String → Nat) (G : HoareReadoutContracts.Geometry (mz
   rw [HoareMzFramedRow.lin_off (mzV v) 0 z q (fun k hk ↦ ⟨hr k hk, hc k hk⟩),
     HoareMzFramedRow.lout_off (mzV v) 0 z q (fun k hk ↦ ⟨hr k hk, hc k hk⟩)]
 
-/-- ★ The Z readout, read from its parsed row, leaves a pair with a zero rail and zero records
+/-- The Z readout, read from its parsed row, leaves a pair with a zero rail and zero records
 unchanged. -/
 theorem mz_pair (F : Nat) (v : String → Nat) (h : TopLayout v) (f g : Nat → Bool)
     (hfr : ∀ k < v "ell" + 1, f (v "helpBase" + 1 + 3 * k) = false)
@@ -84,7 +87,7 @@ theorem mz_pair (F : Nat) (v : String → Nat) (h : TopLayout v) (f g : Nat → 
     have hx : cc.lookupVar "x" = ((0 : Nat) : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
     have hr := HoareMzFramedRow.requires_of_geometry gDefs F V cc hcc G
     have hBA := hB 0 (by
-      rw [valN_toN (valN_pow gDefs F (mzCtx v) _ _ 2 (V "W") (valN_lit _ _ _ _)
+      rw [valN_toN (valN_pow gDefs F (mzCtx v) _ _ 2 (V "W") (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (hvm "W" (by simp [HoareReadoutContracts.names]))))]
       exact Nat.two_pow_pos _) a hr
     have hvIn : vIn a = ∑ z ∈ Finset.range (2 ^ V "dim"), a z • f_to_vec (V "dim") (lin V 0 z) := by
@@ -155,7 +158,7 @@ variable {T : Tables} (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat �
   (ht : ∀ j, c.lookupArr "Tbar" j = (tb j : ℂ)) (N : TopNum T v tanf tb)
 include F ht N
 
-/-- ★ The tail on a pair of admitted data labels: with the tail's records forgotten, the pair's
+/-- The tail on a pair of admitted data labels: with the tail's records forgotten, the pair's
 residue is cleared and nothing else changes. -/
 theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : TailIn T v g d') :
     forgetRest (v "dim") (tailRecs v) (c_eval (tailCmd v tb) (outerOf (v "dim") f g)) =
@@ -221,7 +224,7 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
     (fun k hk ↦ hf.recs _ (by omega) (by omega)) (fun k hk ↦ hg.recs _ (by omega) (by omega))
   -- (3) per branch: copy, products, vent
   have hbr (m : Nat) : c_eval (HoareUnloop3TopLowering.ventCmd v tb)
-      (c_eval (HoareUnloop3TopLowering.ppHCmd v) (c_eval (HoareUnloop3TopLowering.ppLCmd v)
+      (c_eval (HoareUnloop3StepLowering.ppHCmd v) (c_eval (HoareUnloop3StepLowering.ppLCmd v)
         (c_eval (HoareUnloop3TopLowering.cxCmd v) (outerOf (v "dim") (brX v m f) (brX v m g))))) =
       (FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa
         (HoareUnloop3StepLowering.phaseMask v tb (v "ventC" * 4096)) (v "ppBase")
@@ -301,7 +304,7 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
     rw [hcoef m, mul_one]
   -- the state after the vent
   have hs2 : c_eval (HoareUnloop3TopLowering.ventCmd v tb)
-      (c_eval (HoareUnloop3TopLowering.ppHCmd v) (c_eval (HoareUnloop3TopLowering.ppLCmd v)
+      (c_eval (HoareUnloop3StepLowering.ppHCmd v) (c_eval (HoareUnloop3StepLowering.ppLCmd v)
         (c_eval (HoareUnloop3TopLowering.cxCmd v) (c_eval (HoareUnloop3TopLowering.mxCmd v)
           (c_eval (HoareUnloop3TopLowering.mzCmd v) (outerOf (v "dim") f g)))))) =
       ∑ m ∈ Finset.range (2 ^ W), (1 / 2 : ℂ) ^ W •
@@ -369,8 +372,8 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
     unfold HoareUnloop3StepCells.relW at hk hfit; omega
   show forgetRest (v "dim") (tailRecs v) (c_eval (HoareUnloop3TopLowering.cxCmd v)
     (c_eval (HoareUnloop3TopLowering.relHCmd v) (c_eval (HoareUnloop3TopLowering.relLCmd v)
-      (c_eval (HoareUnloop3TopLowering.ventCmd v tb) (c_eval (HoareUnloop3TopLowering.ppHCmd v)
-        (c_eval (HoareUnloop3TopLowering.ppLCmd v) (c_eval (HoareUnloop3TopLowering.cxCmd v)
+      (c_eval (HoareUnloop3TopLowering.ventCmd v tb) (c_eval (HoareUnloop3StepLowering.ppHCmd v)
+        (c_eval (HoareUnloop3StepLowering.ppLCmd v) (c_eval (HoareUnloop3TopLowering.cxCmd v)
           (c_eval (HoareUnloop3TopLowering.mxCmd v) (c_eval (HoareUnloop3TopLowering.mzCmd v)
             (outerOf (v "dim") f g)))))))))) = _
   rw [hs2, ← forgetRest_absorb_subset _ _ _ hsub hfitR]

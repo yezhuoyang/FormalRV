@@ -1,8 +1,8 @@
-# D1 source coverage ledger
+# Source coverage ledger
 
-Audited against `compiler/lib/qppm_ast.ml` and `Rules1.lower_step`, not the old rule-table prose.
+Audited against `compiler/lib/syntax/qppm_ast.ml` and `Rules1.lower_step`, not the old rule-table prose.
 There are **17 OCaml constructors**. This ledger identifies the checks required for each;
-it does not claim the remaining D2 local-protocol or D3 whole-resource composition gates.
+it does not claim the [local-protocol](LOCAL_PROTOCOL_CONTRACTS.md) or whole-resource composition gates.
 
 All accepted plans go through `NativePlanCoverage.checkFile`. Its `source_children` and
 `emission` theorems expose complete source children and the checked target form at every node.
@@ -53,9 +53,9 @@ These additional focused regressions
 do not alter the fixed release manifest; their actual exports live in `Examples/SourceNormalization`.
 
 Retained native regressions: `global_capacity`, `lowering_plan`, and `compact_plan`.
-The original `GlobalCapacity.ScopedResources` is the backward-compatibility gate. D2 remains
-responsible for the complete local-protocol inventory and D3 for composing resource guarantees
-through the accepted control/call tree. This ledger does not add a sixth milestone.
+The original `GlobalCapacity.ScopedResources` is the backward-compatibility gate. The local-protocol gate
+remains responsible for the complete local-protocol inventory, and whole-resource composition for
+composing resource guarantees through the accepted control/call tree.
 
 Retained constructor coverage controls live in `CompilerExport/NativePlanCoverageControls`
 (sequence children/seams, preparation delivery, rotation rounds), `NativePlanOperandControls`
@@ -66,13 +66,3 @@ retained calls. Dedicated native suites include `public_frames`, `embedded_scope
 Every row uses the generic `source_children` and `emission` conclusions; the row-specific
 checks above supply the stronger bindings. This is a structural/resource pass, not a theorem
 of quantum semantic equivalence.
-
-### D1 closure evidence (2026-09-19)
-
-- The formal-only `GlobalCapacity.ScopedResources` API remains compatible.
-- Both actual compiler exports regenerate identically, including the QEC text.
-- Native `global_capacity`, `lowering_plan`, and `compact_plan` regressions pass.
-- Retained coverage/operand and formal-only resource controls build
-  successfully (4,079 build jobs). Native `public_frames` passes 3,456 controls plus guarded
-  relocation; `embedded_scope` and `source_passes` also pass.
-- Manifest inventory remains 51 registered QEC sources and 27 ordinary system inputs.

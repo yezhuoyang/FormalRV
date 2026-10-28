@@ -1,11 +1,16 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerLoop
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerChoice
-import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerCounterReturn
+import FormalRV.Compile.Lowering.RecordCompiler.Counter.RecordCompilerCounterReturn
 
-/-! One recursive source walk constructs compositional receipts for sequences and retained
-ascending and descending loops at arbitrary depth. Both resource-sizing passes recursively
-use this walk.
-Guards, parameter choices, and embeddings recursively use the same receipt interface. -/
+/-!
+# Recursive source walk of the record compiler
+
+This module defines the recursive source walk `lower`, with `sequence` for source sequences, that constructs
+compositional receipts for sequences and retained ascending and descending loops at arbitrary depth. Both
+resource-sizing passes use this walk recursively, and guards, parameter choices and embeddings use the same
+receipt interface.
+-/
+
 namespace FormalRV.Compile.RecursiveRecordCompiler
 
 open FormalRV.QParamPPM

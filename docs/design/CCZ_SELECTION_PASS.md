@@ -7,8 +7,8 @@ run.
 
 Status (2026-10-04):
 
-- **Stage 1 (OCaml).** `progc --ccz` on a private copy of the compiler
-  (`compiler/_scratch/ccz-ocaml-20261004`). Without the option all 22 artifacts are
+- **Stage 1 (OCaml).** `progc --ccz` on a private copy of the compiler (the option is now in
+  `compiler/bin/main.ml`). Without the option all 22 artifacts are
   line-identical to the stored ones. With it all 22 compile. Per Toffoli, `N_T` goes from 7 to 1
   and `N_L` drops by 11. The changed count functions:
   - GE2021: `cuccaroMAJ`, `cuccaroUMA` (68 → 57 and 7 → 1), `unaryQROMSegCoh`, `powerProduct`;
@@ -37,7 +37,7 @@ Status (2026-10-04):
   `prepare |CCZ>` on three sites, with three resets, in `ToCirc` and `ScopedCalls`). Then the
   located-noise admission, which today refuses `|CCZ>` (`LocatedAdmit`, `LocatedIdeal`), and the
   leaf rule (stage 5): a `RotsSound` for a seven-rotation block, from `ccz_channel`,
-  `invis_cczJunk` and `ccz_ideal` through `OCapsule.of_exact_unitary`.
+  `invis_cczJunk` and `ccz_ideal` through `OCapsule.of_unitary`.
 
 Status (2026-10-06): stages 2–6 done for `S-CCZ`; a second window rule `S-CCX` installed; CainXu2026
 switched to `S-CCX`.
@@ -235,7 +235,8 @@ quarters. The template `accxTel(a, b, t)` uses 9 sites and 18 records. In time o
 5. The doubly guarded frames, as in `ccxTel`.
 
 The fix-ups are measurement bases chosen after the decode; no Clifford touches the data. The OCaml
-template exists privately (`compiler/_scratch/autoccz-20261006/c`, `Ppmc.auto_ccx`).
+template was first written in a private copy of the compiler; it is now `Ppmc.auto_ccx`
+(`compiler/lib/prog_to_qppm/ppmc.ml`).
 
 ### 8.2 Why it is `CCX`: the proof route
 
@@ -421,9 +422,8 @@ lake slot.
   the arms are exclusive, so a port consumed in one is live in the other, as R1 reads out both.
 - Measured on the cold point: 28.42 d → 19.21 d with the transversal readouts and `peel-first`
   (`FormalRV/Audit/Gidney2025/Resource/Reports/GAP_ATTRIBUTION.md` §6).
-- Correction to §8.13: Lean's `MagicKind` (`FormalRV/QParamQEC/Syntax.lean`) does not have `autoCczState` yet;
-  the constructor is in the unapplied `docs/maintenance/PROG_TO_QPPM_AUTOCCZ_LEAN_2026-10-08.patch`. Applying it
-  is the first step of the proof below.
+- Correction to §8.13: Lean's `MagicKind` (`FormalRV/QParamQEC/Syntax.lean`) now has `autoCczState`; the patch
+  that added it was applied, which was the first step of the proof below.
 
 #### Open: the Lean L4/L5 proof for `when !` and `|AutoCCZ>` (estimated 7-10 days; owner decision 2026-10-08)
 

@@ -1,8 +1,15 @@
 import FormalRV.Compile.CodeBlock.CodeBasisDimension
 import FormalRV.Compile.CodeBlock.LogicalEncoderCoverage
 
-/-! A stabilized isometric encoder with the declared binary rank fills the whole codespace.
-Dimension comes from physical Pauli commutation duals, not from an assumed complete encoder. -/
+/-!
+# Encoder completeness from the declared binary rank
+
+This module shows that a stabilized isometric encoder with the declared binary rank fills the whole
+codespace (`fills`). The dimension comes from physical Pauli commutation duals, not from an assumed complete
+encoder. `exact_complete` derives the full exact-arithmetic completeness checker's conclusion from rank and
+isometry, via `right_projector`, `scaled_projector` and `unnormalize`.
+-/
+
 namespace FormalRV.Compile.EncoderCompletenessFromRank
 
 open FormalRV.QParamQEC.Syntax CodeInterpretation CodeRankCertificate SignedPauliMatrix

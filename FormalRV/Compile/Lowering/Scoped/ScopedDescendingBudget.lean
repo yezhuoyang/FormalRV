@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Loops.BoundedDescendingSlot
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopExitState
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopExitState
 
-/-! Resource bounds for descending bodies in all four namespaces. The source binder decreases
-while resource positions increase. The separate exit handles the last trip and zero trips;
-these certificates alone do not establish returned record or active-port histories. -/
+/-!
+# Resource bounds for descending loop bodies
+
+This module bounds the resources of descending bodies in all four namespaces: the source binder decreases
+while resource positions increase. `generate` produces a `Certificate`, with `Certificate.ordered`,
+`Certificate.initial`, `Certificate.finish`, `Certificate.empty` and `Certificate.growth`, and the separate
+`Certificate.exit` handles the last trip and zero trips. These certificates alone do not establish returned
+record or active-port histories.
+-/
+
 namespace FormalRV.Compile.ScopedDescendingBudget
 
 open FormalRV.QEC.Parametric (IdxExpr)

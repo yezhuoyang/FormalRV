@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Records.SymbolicRecordLookup
 import FormalRV.Compile.Source.SourceComposition
 
-/-! Connect a symbolic export ledger to the source-directed replay producer. Different incoming
-branches may have different taken writes, initial records and active ancilla ports. A successful
-lookup must be valid on all those histories; it cannot silently choose one branch's old value. -/
+/-!
+# Symbolic export ledger versus source-directed replay
+
+This module connects a symbolic export ledger to the source-directed replay producer: `Tracks` relates the
+ledger to a cursor, preserved by `Tracks.empty`, `Tracks.write`, `Tracks.reserve` and `Tracks.prepare`, and
+`selector` resolves record selectors through it, with `conditionalFrame` the emitted conditional. Different
+incoming branches may have different taken writes, initial records and active ancilla ports, so a successful
+lookup must be valid on all those histories and cannot silently choose one branch's old value.
+-/
+
 namespace FormalRV.Compile.RecordComposition
 
 open FormalRV.QParamPPM

@@ -5,6 +5,14 @@ import all Init.Data.String.Pattern.String
 import all Init.Data.String.TakeDrop
 import all Init.Data.String.Slice
 
+/-!
+# String prefix test as a character-list prefix
+
+This module proves `startsWith`, which states that `line.startsWith key` equals
+`key.toList.isPrefixOf line.toList`, and so exposes the character-prefix specification of Lean's abstract
+string-pattern instance as a statement about character lists.
+-/
+
 public section
 
 namespace FormalRV.QParamQEC.StringPrefix

@@ -4,9 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareOutcomes
 
 /-!
-The top program's lowering: its six statements lower in sequence, each call at its parsed
-arguments, which evaluate to the callees' parameters (the record bases after the approximate
-modexp's records and the measured accumulator's).
+# Lowering of the top program's statements
+
+This module lowers the top program's statements: its six statements lower in sequence, each call at its
+parsed arguments, which evaluate to the callees' parameters (the record bases after the approximate
+modexp's records and the measured accumulator's). `cwaG_eval` evaluates the parsed record width of the
+approximate modexp, `hloop_lower` lowers the exponent band of Hadamards `hloopC`, and `gp_call_lower`
+lowers the parsed call `gGradientPrep(g, gradBase)` to its body at any environment.
 -/
 
 set_option autoImplicit false

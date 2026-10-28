@@ -29,7 +29,7 @@ def n (k : Nat) : IdxExpr := .lit k
   stage 3   inverse QFT ladder                          — the phase-rotation loop
   stage 4   the measurement sweep
 
-⚠ HAND-WRITTEN.  This has the SHAPE of the Shor program but is not `exactShorPPMFrame`; see
+HAND-WRITTEN.  This has the SHAPE of the Shor program but is not `exactShorPPMFrame`; see
 `RenderCheck.lean` §6 for why the proven Shor program cannot be reached through the repo's
 existing parametric syntax. -/
 def shorShaped : QecProgS :=

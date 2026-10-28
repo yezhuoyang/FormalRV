@@ -20,7 +20,7 @@
    arbitrary `seq`/`skip` nesting; the list form makes that maximality a property
    of the data rather than of a traversal.
 
-   ⚠ `Cond` carries a `Qppm_ast.csite` and `Call` a `Qppm_ast.map_expr`: the
+   `Cond` carries a `Qppm_ast.csite` and `Call` a `Qppm_ast.map_expr`: the
    source-to-target translation of classical sites and placement maps happens in P3,
    which is the pass that owns the source syntax.
    ──────────────────────────────────────────────────────────────────────────── *)

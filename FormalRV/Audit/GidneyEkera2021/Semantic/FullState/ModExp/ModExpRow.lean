@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpWords
 
+/-!
+# The parsed row words of `gModExpIdealLoaded`
+
+This module states the words of the `gModExpIdealLoaded` row through the production value lemmas of
+`measLaChain` and `geModState`: the state after the multiplications (`meStEc`), the input and output
+words (`mePreEc`, `meQEc`, `meHI`) and the binding lists (`meBinds`, `meBindsC`). The defines the words
+read are collected in `meBuild`, and `me_ev` shows that a closed word reads the same in any table that
+agrees on them.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -117,8 +127,8 @@ theorem meNR_valueC (F : Nat) (cc : Ctx)
       v _ _ (h.get "W" W), v _ _ (h.get "numMults" nM), v _ _ (h.get "numWinMul" nW)]),
     show F + 5 + 1 = F + 1 + 5 by omega]
   refine (FormalRV.Audit.GidneyEkera2021.ResourceProof.measLaChain_value (F + 1) cc _ _ _ _ _ wE wM
-    W nM nW (fun f ↦ valN_lit _ _ _ _) (fun f ↦ valN_lit _ _ _ _) (fun f ↦ valN_lit _ _ _ _)
-    (fun f ↦ valN_lit _ _ _ _) (fun f ↦ valN_lit _ _ _ _)).trans ?_
+    W nM nW (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _)
+    (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _)).trans ?_
   congr 1
   unfold FormalRV.Audit.GidneyEkera2021.ResourceProof.measLaChainN
   show 2 * nM * nW * laM (wE + wM) W = nM * (2 * nW * laM (wE + wM) W)
@@ -140,13 +150,13 @@ theorem mePreEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de meBuild) (F : 
   setReg_value de ((hde _ (by simp [meBuild, lwBuild, laBuild])).symm.trans new_setReg_lookup)
     (F + 6) cc _ _ _ _ _ cb _ 0
     (maClrEc_valueD de (meBuild_lw hde) F cc (h.mono (by simp)) hZ)
-    (valN_var _ _ _ _ _ (h.get "cb" cb)) (meNR_valueCD de hde F cc h) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ (h.get "cb" cb)) (meNR_valueCD de hde F cc h) (evalF_lit_any _ _ _ _)
 
 theorem meHI_valueCD (de : DefEnv) (hde : DefAgreeOn newDefs de meBuild) (F : Nat) (cc : Ctx)
     (h : Binds cc (meBindsC ctrlN expN dim wE wM W bits g L pb wb az xw nM nW tSize ctrl cb)) :
     SExpr.evalF de (F + 6) cc meHI =
       ((cb + nM * (2 * nW * laM (wE + wM) W) : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (meNR_valueCD de hde F cc h)
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (meNR_valueCD de hde F cc h)
 
 end Generic
 

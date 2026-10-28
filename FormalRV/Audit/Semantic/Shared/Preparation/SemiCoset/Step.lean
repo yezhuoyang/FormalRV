@@ -1,5 +1,5 @@
 import FormalRV.Audit.Semantic.Shared.Arithmetic.ConstCarry.Compare
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 import FormalRV.Audit.Semantic.Shared.Composition.MixMargAction
 
 /-!
@@ -28,8 +28,7 @@ open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
 open GEWordContract (word outer_label_word forgetRest_word_pair clrN testBit_clrN)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (writeCell_pair_clean XCov_writeCell)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_X
-  XCov_H XCov_meas)
+open FormalRV.QParamSpec.Basis (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_X XCov_H XCov_meas)
 open FormalRV.Audit.Shared.ConstCarry
 open Matrix
 
@@ -110,7 +109,7 @@ section Step
 
 variable {dim : Nat} (zB cB nL ctl K r0 rec rc : Nat)
 
-/-- ★ one step: `H(ctl)`, the controlled addition of `K`, `H(ctl)`, the control measured into
+/-- one step: `H(ctl)`, the controlled addition of `K`, `H(ctl)`, the control measured into
 `rec`, and on `1` the control reset and the comparator's sign with `Kb = 2^nL − K` -/
 noncomputable def stepCom : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.H ctl))
@@ -282,7 +281,7 @@ theorem zWord_cosetLab {F : Nat → Bool} (a : Bool) (hv : (if a then K else 0) 
       unfold cosetLab; rw [if_pos (by omega), Nat.add_sub_cancel_left])
   rw [e, FormalRV.QParamSpec.Hoare.bitWord_testBit_lt hv]
 
-/-- ★ the comparator reads the added branch: its sign is `(−1)^a` -/
+/-- the comparator reads the added branch: its sign is `(−1)^a` -/
 theorem cmpSign_coset {F : Nat → Bool} (hK0 : 0 < K) (hK2 : 2 * K ≤ 2 ^ nL)
     (hu : zWord zB nL F < K) (a : Bool) {X : Nat → Bool}
     (hX : zWord zB nL X = zWord zB nL (cosetLab zB nL K F a)) :
@@ -316,7 +315,7 @@ noncomputable abbrev restCom (zB cB nL ctl K rec rc : Nat) : BaseCom dim :=
     (Com.meas rec (Com.useq (Com.embedU (BaseUCom.X ctl)) (cmpCom zB cB nL (2 ^ nL - K) rc))
       Com.cskip))
 
-/-- ★ one branch of the first `H`: the control set to `a` and `b`, the adder, the rest, the
+/-- one branch of the first `H`: the control set to `a` and `b`, the adder, the rest, the
 records forgotten -/
 theorem branch_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 : 2 * K ≤ 2 ^ nL)
     {F G : Nat → Bool} (hF : StepClean cB nL ctl r0 rec rc F) (hG : StepClean cB nL ctl r0 rec rc G)
@@ -367,8 +366,8 @@ theorem branch_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2
   rw [ctrlAdd_mix Ly.add _ _ (hAc F a hF) (hAc G b hG), c_eval_smul,
     cEval_mix dim _ _ _ _ hrestX (rest_pair Ly _ _ hFr0 hGr0 (hXc F a hF) (hXc G b hG)),
     FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix dim _ rs hRa,
-    FormalRV.QParamSpec.BasisForget.forgetRest_add, FormalRV.QParamSpec.BasisForget.forgetRest_smul,
-    FormalRV.QParamSpec.BasisForget.forgetRest_smul, FormalRV.QParamSpec.BasisForget.forgetRest_smul,
+    FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_add, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
+    FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
     FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix dim _ rs hRc,
     addLab_ctl Ly, addLab_ctl Ly, hX F a hF, hX G b hG, addLab_clear Ly hF.1, addLab_clear Ly hG.1,
     cmpSign_coset hK0 hK2 hFu a (zWord_update_off (by omega) _),
@@ -380,7 +379,7 @@ theorem branch_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2
   convert one_smul ℂ (outerOf dim (cosetLab zB nL K F a) (cosetLab zB nL K G b)) using 2
   cases a <;> cases b <;> norm_num
 
-/-- ★★★ **One step of the semiclassical coset preparation**: on a label pair whose register value
+/-- **One step of the semiclassical coset preparation**: on a label pair whose register value
 is below `K` and whose control, carries and records are clear, the step, its records forgotten, is
 `½ Σ_{a,b} |F + aK⟩⟨G + bK|` -/
 theorem step_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 : 2 * K ≤ 2 ^ nL)
@@ -400,19 +399,19 @@ theorem step_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 :
   have hb := fun a b ↦ branch_pair Ly hK0 hK2 hF hG hFu hGu rs hrs hrsZ hRa hrec hRc hFr hGr a b
   rw [e, embedU_H_outer dim ctl (by omega) F G]
   simp only [hF.1, hG.1, Bool.false_eq_true, if_false, one_mul, c_eval_add, c_eval_smul,
-    FormalRV.QParamSpec.BasisForget.forgetRest_add, FormalRV.QParamSpec.BasisForget.forgetRest_smul,
+    FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_add, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
     hb, Fintype.sum_bool, smul_add]
   abel
 
-open FormalRV.QParamSpec.Hoare (ComAvoids ComAvoids_H ComAvoids_X ComAvoids_writeCell) in
-/-- ★ the step never touches a wire off its register, carries, control and records -/
+open FormalRV.QParamSpec.Hoare (ComAvoids ComAvoids_H ComAvoids_X) in
+/-- the step never touches a wire off its register, carries, control and records -/
 theorem step_avoids (Ly : StepLay dim zB cB nL ctl r0 rec rc) {w : Nat}
     (hwz : w < zB ∨ zB + nL ≤ w) (hwc : w < cB ∨ cB + nL ≤ w) (hwctl : w ≠ ctl)
     (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) (hwrec : w ≠ rec) (hwrc : w < rc ∨ rc + (nL - 1) ≤ w) :
     ComAvoids w (stepCom (dim := dim) zB cB nL ctl K r0 rec rc) := by
   step_facts Ly
   exact .useq (ComAvoids_H hwctl) (.useq (ctrlAdd_avoids Ly.add hwz (by omega) hwctl hwr)
-    (.useq (ComAvoids_H hwctl) (.useq (ComAvoids_writeCell hwctl hwrec)
+    (.useq (ComAvoids_H hwctl) (.useq (FormalRV.QParamSpec.Hoare.ComAvoids.writeCell _ _ _ hwctl hwrec)
       (.meas _ (Ne.symm hwrec) (.useq (ComAvoids_X hwctl) (cmp_avoids Ly.cmp hwz hwc hwrc))
         .cskip))))
 

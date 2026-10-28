@@ -2,11 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Hal
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfBFacts
 
 /-!
-The `gUnloop3HalfB` member label (its parsed `ensures` writers at an accumulator,
-with the forward saved bits `ms` on their band), the half's geometry from its parsed `requires`,
-and what each trip's parsed step row does to the label at the trip's saved reading
-`bitN ms (W3b-1-k)`: it meets the row's cells, and the row's exit label is the half's label at
-the next accumulator.
+# gUnloop3HalfB member label and the trip row on it
+
+This module defines the `gUnloop3HalfB` member label `hLabB` (its parsed `ensures` writers at an accumulator,
+with the forward saved bits `ms` on their band), reads the half's geometry `HLayB` from its parsed `requires`
+(`hlayB_of_facts`), and shows what each trip's parsed step row does to the label at the trip's saved reading
+`mB`, that is `bitN ms (W3b-1-k)`: it meets the row's cells (`hLabB_meets`), and the row's exit label is the
+half's label at the next accumulator (`outL_hLabB`).
 -/
 
 set_option autoImplicit false
@@ -27,8 +29,8 @@ open HoareLookupWriters (clearBand)
 open HoareConstAddCoherent (writeBits_ite1 writeBits_ite3)
 open ReadoutGraphSupport (Meets)
 
-/-- Settle an `if` chain one test at a time, each test by `omega`. `simp (disch := omega)` built
-proofs here that the kernel checked in over 3 GB a lemma, past the build's `-M 8000` (2026-10-09). -/
+/-- Settle an `if` chain one test at a time, each test by `omega`. `simp (disch := omega)` builds
+proofs here that the kernel checks in over 3 GB a lemma, past the build's `-M 8000`. -/
 local macro "ite_omega" : tactic =>
   `(tactic| (repeat (first | rw [if_pos (by omega)] | rw [if_neg (by omega)])
              try (first | rfl | (exfalso; omega))))
@@ -88,16 +90,14 @@ theorem trB_W3b : trip v true k "W3b" = v "W3b" := rfl
 theorem trB_j : trip v true k "j" = v "W3a" - 1 - v "u2" := rfl
 theorem trB_k : trip v true k "k" = v "W3b" - 1 - k := rfl
 theorem trB_cb : trip v true k "cb" = v "cb" + k * bandWidth v := rfl
-theorem trB_rOff : trip v true k "rOff" =
-    v "recBase" + (v "W3a" - 3 - v "u2") * v "W3b" + v "W3b" - 1 - k -
-      (v "cb" + k * bandWidth v) := rfl
+
 theorem trB_bw : bandWidth (trip v true k) = bandWidth v := rfl
 theorem trB_flag : flag (trip v true k) = flag v := rfl
 end tripNamesB
 
 theorem trB_slot (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b") :
     trip v true k "cb" + trip v true k "rOff" = slotB v k := by
-  rw [trB_cb, trB_rOff]
+  rw [trB_cb, HoareUnloop3HalfLowering.trip_rOff_true]
   have := h.slot_hi
   have hks : k * bandWidth v + bandWidth v ≤ v "W3b" * bandWidth v := ks_le v k hk
   unfold hEnd at this
@@ -115,9 +115,9 @@ theorem hlayB_of_facts (v : String → Nat) (tanf tb : Nat → Nat) (hW : 0 < v 
   have e2 := hl.slot_above
   rw [trB_resBase, trB_k, trB_w3, trB_helpBase] at e0
   rw [trB_dlogBase, trB_j, trB_w3, trB_resBase] at e1
-  rw [trB_bw, trB_rOff] at e2
+  rw [trB_bw, HoareUnloop3HalfLowering.trip_rOff_true] at e2
   have e3 := h0.slot_top
-  rw [trB_cb, trB_rOff, trB_recTop] at e3
+  rw [trB_cb, HoareUnloop3HalfLowering.trip_rOff_true, trB_recTop] at e3
   have hrec := h0.rec_dim
   rw [trB_recTop, trB_dim] at hrec
   have hb : 0 < bandWidth v := HoareUnloop3HalfCells.bandWidth_pos v (by
@@ -273,7 +273,7 @@ noncomputable def hInLabB (v : String → Nat) (ms z x r a : Nat) : Nat → Bool
   writeBits (strideWires (dlogLo v) 3 (v "w3")) x <|
   writeBits (strideWires 0 1 (v "dim")) z (fun _ ↦ false)
 
-/-- ★ The assumes label is the ensures label at the same accumulator. -/
+/-- The assumes label is the ensures label at the same accumulator. -/
 theorem hInLabB_eq (v : String → Nat) (h : HLayB v) (ms z x r a : Nat) :
     hInLabB v ms z x r a = hLabB v ms z x r a := by
   have hh := h.all
@@ -389,11 +389,11 @@ theorem outLabelB_trip_low (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k 
   have hkw := kw_le v k h.wb_pos
   rw [outLabel_ite]
   simp only [trB_w3, trB_ell, trB_dlogBase, trB_resBase, trB_addrBase, trB_ppBase, trB_helpBase,
-    trB_dim, trB_j, trB_k, trB_cb, trB_rOff, trB_bw, trB_flag]
+    trB_dim, trB_j, trB_k, trB_cb, HoareUnloop3HalfLowering.trip_rOff_true, trB_bw, trB_flag]
   unfold slotB0 at hh
   (ite_omega <;> try simp only [Nat.sub_zero])
 
-/-- ★ The trip row's exit label on the half's label is the half's label at the row's output. -/
+/-- The trip row's exit label on the half's label is the half's label at the row's output. -/
 theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b")
     (ms z x r a o : Nat) (hx : x < 2 ^ v "w3") (hr : r < 2 ^ (v "W3b" * v "w3")) :
     outLabel (trip v true k) (mB ms v k) (bitWord (hLabB v ms z x r a) (v "dim")) x

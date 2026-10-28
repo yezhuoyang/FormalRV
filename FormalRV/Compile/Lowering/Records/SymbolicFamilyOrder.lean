@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Records.SymbolicFamilyWriter
 import FormalRV.Compile.Lowering.Records.LoopLatestWriter
 
-/-! Multi-writer symbolic loop selection follows iteration-before-body order. The executable
-producer checks that one candidate dominates every possible competing writer. Equal iterations
-use newest-first body order; a later iteration beats every earlier body position. -/
+/-!
+# Multi-writer symbolic loop selection in iteration order
+
+This module selects among multiple symbolic loop writers in iteration-before-body order: the executable
+producer `produce` (with `search`) checks that one candidate `dominates` every possible competing writer
+(`apart`, `apart_sound`, `dominates_sound`) and returns a `Receipt`. Equal iterations use newest-first body
+order, and a later iteration beats every earlier body position (`Receipt.entry`, `Receipt.latest`,
+`Receipt.lookup`).
+-/
+
 namespace FormalRV.Compile.SymbolicFamilyOrder
 
 open FormalRV.QParamPPM (CReg)

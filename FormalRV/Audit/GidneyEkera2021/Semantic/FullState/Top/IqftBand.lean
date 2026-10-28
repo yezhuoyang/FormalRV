@@ -1,4 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Measure
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTFold
+
+/-!
+# The inverse QFT row's output is a band superposition
+
+This module proves `iqftState_bandSup`: the per-word output of `gIdealIQFT` superposes the exponent band
+`[expWire, expWire + numMults·wExp)` with coefficients read from that band only. So its row commutes
+with forgetting wires off the band (`forget_comm_bandSup`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -12,14 +22,9 @@ band (`forget_comm_bandSup`). -/
 namespace GEFullStatePilot
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
 open CxIQFT (iqftState)
 open GEWordContract
-
-/-- the inverse QFT's coefficient, read from the exponent band's word `x` -/
-noncomputable def iqftK (w nA M x v : Nat) : ℂ :=
-  (Real.sqrt 2 / 2 : ℂ) ^ (M * w) * (ph (v % 2 ^ nA * revN nA (x % 2 ^ nA)) nA *
-    ph (v / 2 ^ nA * revN (M * w - nA) (x / 2 ^ nA)) (M * w - nA))
 
 theorem getRegN_mod_pow (z b n m : Nat) (h : m ≤ n) : getRegN z b n % 2 ^ m = getRegN z b m := by
   unfold getRegN
@@ -34,7 +39,7 @@ theorem getRegN_div_pow (z b n m : Nat) (h : m ≤ n) :
   · simp [hi, show m + i < n by omega, Nat.add_assoc]
   · simp [hi, show ¬ m + i < n by omega]
 
-/-- ★ `iqftState` is a band superposition over the exponent band -/
+/-- `iqftState` is a band superposition over the exponent band -/
 theorem iqftState_bandSup (dim E w nA M : Nat) (hle : nA ≤ M * w) :
     iqftState dim E w nA M = BandSup dim E (M * w) (iqftK w nA M) := by
   funext z

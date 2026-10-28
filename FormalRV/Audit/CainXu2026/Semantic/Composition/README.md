@@ -13,5 +13,4 @@ The linked modules supply the program-specific assertions and side conditions.
 - [FrameInEnsures](FrameInEnsures.lean)
 - [HoareFinalCleanup](HoareFinalCleanup.lean)
 - [HoareProgram](HoareProgram.lean)
-- [HoareTerminalMeasured](HoareTerminalMeasured.lean)
 - [ProgramProof](ProgramProof.lean)

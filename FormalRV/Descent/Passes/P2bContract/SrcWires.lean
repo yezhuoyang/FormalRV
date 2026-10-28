@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.P2bContract.Program
-import FormalRV.Descent.Passes.P2bSlots
+import FormalRV.Descent.Passes.P2b.P2bSlots
 
 /-!
 # The wires a source execution names, from a walk of the source
@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace FormalRV.Descent.Passes.P2bContract
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+open FormalRV.SQIRPort.ControlChannel
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 open FormalRV.Framework.BaseUCom
@@ -184,7 +184,7 @@ theorem control?_inj (q : Nat) :
       | meas _ _ _ => cases h2
   | meas _ _ _ _ _ => intro B₂ C h1; cases h1
 
-/-- ★ **The source execution of a controlled body, from the `ctrl` node's.** -/
+/-- **The source execution of a controlled body, from the `ctrl` node's.** -/
 theorem gat_ctrl_inv {env : VarEnv} {off : Nat} {cw : GExpr} {b : Circ} {C : BaseCom dim}
     (hrh : RzHeadFree b = true) (h : GAt gs ae dim env off (.ctrl cw b) C) :
     ∃ B, GAt gs ae dim env off b B ∧ Com.control? (off + cw.eval env ae) B = some C := by

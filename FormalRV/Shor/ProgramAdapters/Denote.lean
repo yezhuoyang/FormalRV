@@ -1,67 +1,50 @@
-/-
-  FormalRV.Shor.ProgramAdapters.Denote — the FROZEN PROGRAM's top-level denotation.
-
-  `ShorFull.shorProgram : Circ` is the frozen top-level Shor program; `SpecTransplant`
-  proves the success bound `≥ κ/(log₂ N)⁴` about the ORACLE FAMILY `astModMulFamily`.
-  Those two were, until this file, semantically disconnected: `astShorProgram_correct`
-  never mentions `shorProgram`, and `Circ.applyNat` gives `prim` the identity
-  (LANGUAGE_FINDINGS.md D5), so `npar_H` / `QFTinv` / `measure_phase` carried no meaning.
-
-  This file supplies the missing link: a top-level denotation
-
-      denoteShorProgram : ShorCfg → Circ → Option ℝ
-
-  that READS a program. It structurally matches the argument against the Shor skeleton
-  (`npar_H` ; `for j in 0..<m` of a controlled, register-embedded `modMulMCP` call ;
-  `QFTinv` ; `measure_phase`), EXTRACTS the call's argument expressions from the loop body,
-  evaluates them in the configuration environment, and returns the repo's
-  `probability_of_success` at the family built from those extracted arguments.
-  Any program that does not match denotes `none`.
-
-  ────────────────────────────────────────────────────────────────────────────────────
-  WHAT IS PROVEN vs. WHAT IS INTERPRETED BY FIAT  (read this before quoting the capstone)
-  ────────────────────────────────────────────────────────────────────────────────────
-  PROVEN (kernel-clean, elsewhere in the repo, and merely transported here):
-    * the ARITHMETIC. `Equiv.modMulMCP_toGate` proves `Circ.toGate [] (cModMulMCP …)` is
-      *the same `Gate` term* as the repo's verified `modmult_MCP_gate`, and
-      `SpecTransplant.astShorProgram_correct(_wt)` restates the SQIR success bound over
-      the family that term generates. Nothing about that is re-derived here.
-
-  INTERPRETED BY FIAT (this file's assumptions — NOT verified):
-    A1. `prim "npar_H" [m]`, `prim "QFTinv" [m]`, `prim "measure_phase" [m]` are
-        UNINTERPRETED NAMES in `Circ`. This denotation ASSUMES that the skeleton
-        `npar_H ; controlled-powers ; QFTinv ; measure_phase` is realised by the repo's
-        `SQIRPort.QPE_var_lsb` followed by the Born-rule sum — i.e. exactly the content of
-        `Shor_final_state` / `probability_of_success`
-        (`QuantumPrimitives.lean:157` states that correspondence in a docstring, and this
-        file matches the syntax against it; it is a syntactic match plus an interpretation,
-        NOT a verified compilation). The skeleton has NOT been verified.
-    A2. The `for j in 0..<m` loop with exponent `m-1-j` is matched syntactically and
-        interpreted through `QPE_var_lsb`'s own `revIndex m j = m-1-j` pre-reversal, so
-        family index `i` carries exponent `2^i`. The re-indexing is checked against the
-        program text (a program with exponent `j`, or with any other exponent shape,
-        denotes `none`) but the semantics of "controlled powers" is again `QPE_var_lsb`'s
-        by fiat, per A1.
-    A3. The gadget NAME `"modMulMCP"` appearing in the program is interpreted as the AST
-        gadget `Equiv.cModMulMCP`. That link is anchored, not assumed, at concrete
-        instances by the `decide`-checked examples at the end of `Equiv.lean`
-        (`Circ.expand shorGadgets 16 (.call "modMulMCP" [2,3,2,2]) = cModMulMCP 2 3 2 2`,
-        likewise at `bits = 3`); PARAMETRICALLY in `bits` it remains an interpretation.
-    A4. `r` (the order) is not a program parameter — it comes from the configuration, as it
-        must: it is a property of `(a, N)`, not a piece of syntax.
-
-  So the honest one-line claim is: **the arithmetic is verified end-to-end, and the QPE
-  skeleton is matched syntactically and interpreted by fiat into the repo's QPE.**
-
-  WHY AN `Option`-MATCHER. A `Prop`-valued relation `MatchesSkeleton p s` would need a
-  separate inversion proof and, being non-executable, could not be guarded at build time.
-  The matcher here is a total computable function, so the non-vacuity guards at the bottom
-  of this file (mangled programs denote `none`; the skeleton's extracted arguments change
-  when the program text changes) are checked by the KERNEL on every build. That is the
-  property that makes the capstone non-trivial.
--/
 import FormalRV.Shor.ProgramAdapters.SpecTransplant
 import FormalRV.Shor.Program.ShorFull
+
+/-!
+# Top-level denotation of the frozen Shor program by skeleton matching
+
+This module gives the frozen program `ShorFull.shorProgram` a meaning: `denoteShorProgram cfg p`
+matches `p` against the Shor skeleton
+`npar_H ; for j in 0..<m (controlled, embedded modMulMCP call) ; QFTinv ; measure_phase`
+(`matchShorProgram`, `ShorSkeleton`), evaluates the extracted call arguments in the configuration
+environment (`ShorCfg`), and returns `probability_of_success` at the family built from them, or
+`none` when the program does not match. `denote_shorProgram_eq` links the frozen syntax to that
+semantics, and `shorProgram_succeeds` and `shorProgram_succeeds_of_wt` state the success bound
+`≥ κ/(log₂ N)⁴` about the frozen program. The arithmetic is verified (`Equiv.modMulMCP_toGate`),
+while the named primitives and the meaning of the controlled-powers skeleton are interpreted into
+`SQIRPort.QPE_var_lsb` and the Born-rule sum by syntactic match, the gadget name is read as
+`Equiv.cModMulMCP`, and the order `r` comes from the configuration. Mangled programs denote `none`
+and programs with changed arguments denote a different number (`denote_progNoLoop`,
+`denote_progMSBExponent`, `denote_progSwapped`, `denote_progWidthM`), checked by the kernel on every
+build.
+
+## Proven versus interpreted
+
+Proven elsewhere and only transported here: `Equiv.modMulMCP_toGate` shows that
+`Circ.toGate [] (cModMulMCP …)` is the same `Gate` term as the verified `modmult_MCP_gate`, and
+`astShorProgram_correct` and `astShorProgram_correct_wt` state the success bound over the family that
+term generates (`astModMulFamily`). The rest rests on four assumptions, cited by number below.
+
+* A1. `prim "npar_H" [m]`, `prim "QFTinv" [m]` and `prim "measure_phase" [m]` are uninterpreted
+  names in `Circ`. The skeleton `npar_H ; controlled powers ; QFTinv ; measure_phase` is assumed to
+  be realised by `SQIRPort.QPE_var_lsb` followed by the Born-rule sum, i.e. by `Shor_final_state` and
+  `probability_of_success`. This is a syntactic match plus an interpretation, not a verified
+  compilation.
+* A2. The loop `for j in 0..<m` with exponent `m-1-j` is matched syntactically and read through
+  `QPE_var_lsb`'s pre-reversal `revIndex m j = m - 1 - j`, so family index `i` carries exponent
+  `2^i`. Any other exponent shape denotes `none`, but the meaning of "controlled powers" is
+  `QPE_var_lsb`'s by A1.
+* A3. The gadget name `"modMulMCP"` is read as `Equiv.cModMulMCP`. That link is checked by `decide`
+  at `bits = 2` and `bits = 3` in `Equiv.lean` (`Circ.expand shorGadgets 16 (.call "modMulMCP" …)`);
+  parametrically in `bits` it remains an interpretation.
+* A4. The order `r` is not a program parameter. It comes from the configuration, because it is a
+  property of `(a, N)`, not a piece of syntax.
+
+The matcher is a total computable function returning `Option`, not a `Prop` relation: a relation would
+need a separate inversion proof and could not be guarded at build time, whereas the guards in §5 are
+checked by the kernel.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.Denote
 
@@ -70,7 +53,7 @@ namespace FormalRV.Shor.ProgramAdapters.Denote
 -- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
 -- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
 open FormalRV.Shor.Program
-open FormalRV.SQIRPort FormalRV.BQAlgo FormalRV.Framework
+open FormalRV.SQIRPort FormalRV.Arithmetic FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.SpecTransplant
 open GExpr Circ
@@ -238,7 +221,7 @@ theorem shorProgram_succeeds_of_wt (cfg : ShorCfg)
     astShorProgram_correct cfg.a cfg.ainv cfg.r cfg.N cfg.m cfg.bits
       h_basic hbits hN2 hNb hN2b h_inv h_wt⟩
 
-/-! ## 5. NON-VACUITY GUARDS — the denotation is a function of the program TEXT.
+/-! ## 5. non-vacuity guards — the denotation is a function of the program text.
 
 If the matcher were trivially total, §4 would say nothing. These `#guard`s (kernel-checked
 every build) show it rejects mangled programs, and the `rfl` theorems show that a program
@@ -343,8 +326,8 @@ def progNoEmbed : Circ :=
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"])).isNone
 
-/-! ### Argument sensitivity: a program that MATCHES but differs in its arguments denotes a
-DIFFERENT number (so the matcher is not throwing the arguments away). -/
+/-! ### Argument sensitivity: a program that matches but differs in its arguments denotes a
+different number (so the matcher is not throwing the arguments away). -/
 
 /-- `a` and `ainv` exchanged in the program text — still a legal Shor-shaped program. -/
 def progSwapped : Circ :=

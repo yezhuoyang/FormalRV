@@ -1,9 +1,17 @@
-import FormalRV.Compile.Lowering.Walk.EffectInference
+import FormalRV.Compile.Lowering.Walk.Effect.EffectInference
 import FormalRV.Compile.Target.SparseReplayCoverage
 
-/-! Source effect inference applies to sparse replay as well as dense composition. Reservation
-gaps preserve bindings. The computed source summary bounds every expanded branch at every
-loop count and call depth, so loop re-entry does not require a separate preservation premise. -/
+/-!
+# Source effects under sparse replay
+
+Source effect inference applies to sparse replay as well as dense composition. This module proves the order
+facts of `covers` (`covers_iff`, `covers_refl`, `covers_trans`, `covers_join`), that reservation gaps preserve
+bindings (`reserve`), and that the computed source summary bounds every expanded branch at every loop count
+and call depth (`sequence`, `expandBody`, `expanded`, `replay`). `inferred` therefore supplies the
+preservation facts of sparse accepted lowering, so loop re-entry does not require a separate preservation
+premise.
+-/
+
 namespace FormalRV.Compile.SparseSourceEffects
 
 open FormalRV.QParamPPM

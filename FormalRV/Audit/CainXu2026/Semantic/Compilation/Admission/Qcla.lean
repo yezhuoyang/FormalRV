@@ -49,10 +49,6 @@ theorem pow_pred_eq {s : Nat} (h : 1 ≤ s) : 2 ^ s = 2 * 2 ^ (s - 1) := by
 
 theorem clevel_eq (s r : Nat) : 2 ^ s * (2 * r + 1) = 2 ^ (s + 1) * r + 2 ^ s := by ring
 
-theorem pieces_one {b g : Nat} (hg : g = b) (hb : 0 < b) : (b + g - 1) / g = 1 := by
-  subst hg
-  exact Nat.div_eq_of_lt_le (by omega) (by omega)
-
 variable (Q D : Nat) (ae : ArrEnv) (hQD : Q ≤ D)
 
 /-! ## The layers -/

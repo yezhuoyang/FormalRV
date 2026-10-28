@@ -1,7 +1,14 @@
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSource
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceConditional
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackBasisPlaced
 
-/-! Existing cell callers consume both readings of the canonical conditional source row. -/
+/-!
+# Add-back cell callers from the canonical conditional row
+
+This module lets the existing cell callers consume both readings of the canonical conditional add-back
+source row: `rows_of_source` gives the two readings, `context` and `parameters` the caller's context
+(`context_values`, `context_record_base`), and `cells_from_source`, `cells` and `source_contract` the cell
+contracts.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -29,7 +36,7 @@ theorem rows_of_source (F : Nat) (c : Ctx) (v : String → Nat)
   intro a m
   have hm : m.val < toN (SExpr.evalF gDefs (F + 1) c (.lit 2)) := by
     rw [FormalRV.QParamSpec.BasisRail.valN_toN
-      (FormalRV.QParamSpec.BasisRail.valN_lit gDefs (F + 1) c 2)]
+      (evalF_lit_any gDefs (F + 1) c 2)]
     exact m.isLt
   have hv' := reading_values c v a m.val hv
   have req := HoareModAddBackPlacement.requires_of_layout (F + 1)

@@ -1,3 +1,3 @@
 spec mxDescending:
-  resource { qubits: 113794 total, runtime: 3858891 ns, service_window: 0 .. 3858891 ns, gates: 17188 total, factories: 12 total, decoders: 84 total, classical_data_bandwidth: 58188 bits/us, qubit_routing_bandwidth: 8748 qubits/us, ancilla_bandwidth: 69936 qubits/us }
+  resource { qubits: 113794 total, runtime: 4077213 ns, service_window: 0 .. 4077213 ns, gates: 17188 total, factories: 12 total, decoders: 124 total, classical_data_bandwidth: 58188 bits/us, qubit_routing_bandwidth: 8748 qubits/us, ancilla_bandwidth: 69936 qubits/us }
 

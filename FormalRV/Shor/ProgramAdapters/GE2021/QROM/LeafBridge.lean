@@ -1,36 +1,3 @@
-/-
-  FormalRV.Shor.ProgramAdapters.GE2021.QROM.LeafBridge
-  ════════════════════════════════════════════════════
-  CERTIFICATE tier.  ★★★★★ **The two connectors that close `hleaf` — and both are general.**
-
-  ## What was missing
-
-  `QROM/CoherentReader.qromLeaf_toBaseCom_c_equiv` puts the leaf on the density rail as
-  `embedU (Gate.toUCom dim (gateShift off G))` with `G` the `Gate.I`-PADDED fold.  The target,
-  `unaryQROMPosCoh` at depth `0`, is `embedU (Gate.toUCom dim (cx_gates_from_indices ctrl
-  (wordCnotsAt …)))` over the FILTERED positions.  Equal channels, different terms.
-
-  I twice estimated this step wrongly — first as "genuinely new mathematics", then as "pure
-  composition".  It is neither: **two small general lemmas**, both of which the repo wanted anyway.
-
-  | § | lemma | why it is general |
-  |---|---|---|
-  | §1 | `gflat_foldl_seq` | the `Gate` twin of `EGateFlatten.eflat_foldl_seq` (`:165`), which existed for `EGate` only |
-  | §2 | `uc_eval_eq_of_applyNat_eq` | ★ two well-typed gates with the same CLASSICAL action have the same UNITARY — the repo had every ingredient and no statement |
-
-  ## Why §2 is the interesting one
-
-  `uc_eval_toUCom_acts_on_basis` (`Arithmetic/Correctness.lean:229`) says the unitary agrees with
-  `Gate.applyNat` on every computational basis state; `matrix_eq_of_basis_action`
-  (`Core/PadAction/CCXToffoliComplete.lean:315`) says a matrix is determined by its action on the
-  basis; `basis_vector_eq_f_to_vec_nat` (`:365`) converts between the two spellings of a basis vector.
-  Composing them gives **classical action determines the unitary, on the well-typed reversible
-  fragment** — five lines, and it is exactly the bridge every `eflat`-style weld needs to reach the
-  density rail.  Nothing in the repo had said it.
-
-  ⚠ `Gate.WellTyped` is a real side condition, not hygiene: it is what `uc_eval_toUCom_acts_on_basis`
-  needs, and it is the only place the ambient `dim` enters.
--/
 import FormalRV.Shor.ProgramAdapters.EGateFlatten
 import FormalRV.QParam.GateLang
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComGateFragment
@@ -41,19 +8,41 @@ import FormalRV.Core.GateDecompositions
 import FormalRV.Verifier.ProofGate
 
 import FormalRV.QParam.GateLangLemmas
+
+/-!
+# Connectors from `Gate`-level identifications to the density rail
+
+This module gives the general connectors that put a QROM leaf, and other reversible pieces, on the
+density rail. `gflat_foldl_seq` is the `Gate` twin of `EGateFlatten.eflat_foldl_seq` (with
+`gflat_I`), and `uc_eval_eq_of_applyNat_eq` shows that two well-typed gates with the same classical
+action have the same unitary, so equal flattenings give equal unitaries (`uc_eval_eq_of_gflat_eq`).
+On the straight-line fragment `toGate?` is `some ∘ toGate` (`toGate?_eq_some_toGate`, and at any
+array environment for array-free circuits `toGate?_eq_some_toGate_of_arrFree`), so a `toGate`-level
+identification reaches `BaseCom` (`toBaseCom_c_equiv_of_toGate`,
+`toBaseCom_c_equiv_of_toGate_arrFree`). It also proves sequential composition on the density rail
+(`toBaseCom_seq_c_equiv`, `toBaseCom_seq3_c_equiv`) and measurement deferral past a gate that misses
+the measured wire (`uc_eval_proj_comm`, `c_equiv_measure_comm`).
+
+The QROM leaf reaches the density rail as `Com.embedU (Gate.toUCom dim (gateShift off G))` with `G` a
+`Gate.I`-padded fold, while its target is the `Com.embedU` of `cx_gates_from_indices ctrl (wordCnotsAt …)`
+over the filtered word positions: equal channels, different terms. §1 and §2 reconcile the two.
+`Gate.WellTyped` in §2 is a real side condition: `uc_eval_toUCom_acts_on_basis` needs it, and it is
+the only place the ambient `dim` enters.
+-/
+
 namespace FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge
 
 open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.EGateFlatten (gflat)
 open FormalRV.Shor.MeasUncompute (EGate)
 
 set_option autoImplicit false
 
-/-! ## §1. `gflat` DISTRIBUTES OVER AN ACCUMULATE FOLD — the `Gate` twin of `eflat_foldl_seq` -/
+/-! ## §1. `gflat` distributes over an accumulate fold — the `Gate` twin of `eflat_foldl_seq` -/
 
-/-- **★★★ The flattened form of a `Gate` fold is the concatenation of its cells' flattenings.**
+/-- **The flattened form of a `Gate` fold is the concatenation of its cells' flattenings.**
 
 `EGateFlatten.eflat_foldl_seq` (`:165`) is this statement for `EGate`; the `Gate` version was absent,
 and it is what makes an `I`-padded loop comparable with a filtered list — `gflat Gate.I = []`, so the
@@ -71,13 +60,13 @@ theorem gflat_foldl_seq (g : Nat → Gate) :
       show gflat g0 ++ gflat (g k) ++ _ = _
       simp [List.flatMap_cons, List.append_assoc]
 
-/-- ⚠★ **The padding really does vanish** — `gflat` erases `Gate.I`.  Without this the fold and the
+/-- **The padding really does vanish** — `gflat` erases `Gate.I`.  Without this the fold and the
 filtered list could not have equal flattenings at all. -/
 theorem gflat_I : gflat Gate.I = [] := rfl
 
-/-! ## §2. ★★★★★ CLASSICAL ACTION DETERMINES THE UNITARY -/
+/-! ## §2. Classical action determines the unitary -/
 
-/-- **★★★★★ TWO WELL-TYPED GATES WITH THE SAME `applyNat` HAVE THE SAME `uc_eval`.**
+/-- **TWO WELL-TYPED GATES WITH THE SAME `applyNat` HAVE THE SAME `uc_eval`.**
 
 The bridge every `eflat`-style weld needs in order to reach the density rail, and the repo had all
 three ingredients without ever stating it:
@@ -96,7 +85,7 @@ theorem uc_eval_eq_of_applyNat_eq (dim : Nat) (g h : Gate)
   rw [basis_vector_eq_f_to_vec_nat dim k.val k.isLt,
     uc_eval_toUCom_acts_on_basis dim g hg, uc_eval_toUCom_acts_on_basis dim h hh, hact]
 
-/-- **★★★★ …hence equal flattenings give equal unitaries.**
+/-- **…hence equal flattenings give equal unitaries.**
 
 `EGateFlatten.applyNat_eq_of_eflat_eq` turns a list equality into an action equality; §2 turns that
 into a matrix equality.  This is the composite the leaf actually uses. -/
@@ -111,9 +100,7 @@ theorem uc_eval_eq_of_gflat_eq (dim : Nat) (g h : Gate)
     rw [hfl]
   exact h1
 
-/-! ## §3. THE ZERO SHIFT -/
-
-/-! ## §4. ⚠★★★★★ THE THIRD LOWERING, RECONCILED
+/-! ## §4. The third lowering, reconciled
 
 The repo has THREE gate lowerings — `Circ.toGate` (total, `GateLang:284`), `Circ.toGate?`
 (`Option`, `:989`) and `Circ.toEGate` — and reconciliations between them are systematically absent.
@@ -123,12 +110,12 @@ That cost a detour at the QROM leaf (routed around via `gflat`) and it BLOCKS th
 
 §4 fixes it once, generically, instead of a third time per gadget.
 
-★ The simplification that makes it cheap: state it at `aenv = []`.  `GExpr.eval` takes the `ArrEnv`
+The simplification that makes it cheap: state it at `aenv = []`.  `GExpr.eval` takes the `ArrEnv`
 with default `[]`, so `e.eval env []` and `e.eval env` are the SAME term — all the `arrSyms`
 bookkeeping disappears, and the array-free side condition becomes the choice of `aenv` rather than a
 hypothesis.  That is sound for every gadget whose indices read no table. -/
 
-/-- **★★★★★ ON THE STRAIGHT-LINE FRAGMENT, `toGate?` IS `some ∘ toGate`.**
+/-- **ON THE STRAIGHT-LINE FRAGMENT, `toGate?` IS `some ∘ toGate`.**
 
 The two definitions mirror each other arm for arm; the loops are the three `foldl`/`foldr`
 characterisations that already exist.
@@ -188,7 +175,7 @@ theorem toGate?_eq_some_toGate :
       exact FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.toGate_forRangeDown_foldl env []
         v hi b (fun k => b.toGate ((v, k) :: env)) (fun k => ih h _)
 
-/-- **★★★★★ …HENCE ANY `toGate`-LEVEL IDENTIFICATION REACHES `BaseCom`.**
+/-- **…HENCE ANY `toGate`-LEVEL IDENTIFICATION REACHES `BaseCom`.**
 
 The packaged consumer form: a straight-line circuit whose total `toGate` is a known gate `g` has a
 density image equal to `embedU (toUCom dim (gateShift off g))`.
@@ -207,9 +194,9 @@ theorem toBaseCom_c_equiv_of_toGate (dim : Nat) (hd : 0 < dim) (c : Circ)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toGate?_eq_some_toGate
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_c_equiv_of_toGate
-/-! ## §4b. ⚠★★★★ THE `ArrEnv`-GENERAL RECONCILIATION — what composition actually needs
+/-! ## §4b. The `ArrEnv`-general reconciliation — what composition actually needs
 
-§4 is stated at `aenv = []`, which made it cheap.  ⚠ That is NOT enough to compose with the QROM
+§4 is stated at `aenv = []`, which made it cheap.  That is NOT enough to compose with the QROM
 reader: the reader's channel carries a general `aenv` (it reads the table `T`), and `toBaseCom` has no
 `ArrEnv`-irrelevance lemma — I checked `ArrEnvIrrelevance`, which covers `denote` and not `toBaseCom`.
 
@@ -218,9 +205,9 @@ in place of the pinned `aenv`, discharged by `ArrEnvIrrelevance.gexpr_eval_congr
 `gpred_eval_congr`.  Recorded as a separate section because the cheap version is still the right one
 for any consumer working at `aenv = []`.
 
-★ Found by asking what the two legs would need BEFORE composing them, not after. -/
+Found by asking what the two legs would need BEFORE composing them, not after. -/
 
-/-- **★★★★ `toGate?` IS `some ∘ toGate` AT ANY `ArrEnv`**, given the circuit reads no array.
+/-- **`toGate?` IS `some ∘ toGate` AT ANY `ArrEnv`**, given the circuit reads no array.
 
 The `aenv`-general form.  Every index expression and every `ite` predicate is array-free, so
 `gexpr_eval_congr` / `gpred_eval_congr` move them between environments. -/
@@ -307,7 +294,7 @@ theorem toGate?_eq_some_toGate_of_arrFree (aenv : ArrEnv) :
       rw [FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance.gexpr_eval_congr hi ha.1 env aenv []]
       rfl
 
-/-- **★★★★ …and the consumer form at any `ArrEnv`.**  This is the version the lookup-add composition
+/-- **…and the consumer form at any `ArrEnv`.**  This is the version the lookup-add composition
 uses, because the QROM reader's leg carries the table's `aenv`. -/
 theorem toBaseCom_c_equiv_of_toGate_arrFree (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
     (hfrag : FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine c = true)
@@ -322,13 +309,13 @@ theorem toBaseCom_c_equiv_of_toGate_arrFree (dim : Nat) (hd : 0 < dim) (aenv : A
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toGate?_eq_some_toGate_of_arrFree
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_c_equiv_of_toGate_arrFree
 
-/-! ## §5. ★★★★ SEQUENTIAL COMPOSITION ON THE DENSITY RAIL
+/-! ## §5. Sequential composition on the density rail
 
 Every remaining weld in the lookup-add is `a ⨾ b` where each factor already has a `c_equiv` to a
 library object.  §5 is that step, once: `toBaseCom`'s `.seq` arm maps `.seq` to `Com.useq` verbatim
 (`GateLangLower.lean:122`), so the composition is `c_useq_congr` and nothing else. -/
 
-/-- **★★★★ TWO LEGS COMPOSE.**
+/-- **TWO LEGS COMPOSE.**
 
 If `a` and `b` lower and each is `c_equiv` to a target, then `a ⨾ b` lowers to the `useq` of their
 images and is `c_equiv` to the `useq` of the targets.
@@ -347,9 +334,9 @@ theorem toBaseCom_seq_c_equiv {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : 
         | some x, some y => some (Com.useq x y) | _, _ => none) = _
   rw [ha, hb]
 
-/-- **★★★ …and the three-leg form**, which is the shape of `gLaRunwayAt` (read ⨾ add ⨾ unlookup).
+/-- **…and the three-leg form**, which is the shape of `gLaRunwayAt` (read ⨾ add ⨾ unlookup).
 
-⚠ Right-nested, matching `⨾`'s `infixr:25`.  A left-nested target needs `c_useq_assoc` — the same
+Right-nested, matching `⨾`'s `infixr:25`.  A left-nested target needs `c_useq_assoc` — the same
 trap that made a per-level release proof in `QROM/CoherentReader` be about a lookalike until it was
 anchored by `rfl`. -/
 theorem toBaseCom_seq3_c_equiv {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -367,37 +354,30 @@ theorem toBaseCom_seq3_c_equiv {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_seq_c_equiv
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_seq3_c_equiv
-/-! ## §6. ★★★★ LOOP LOWERING ON THE DENSITY RAIL
+/-! ## §6. Loop lowering on the density rail
 
-`CircBaseComGateFragment.toGate_forRange_foldl` characterises a loop's `toGate?`.  The `toBaseCom`
-twin was absent, and every measured loop needs it — the shipped unlookup's X-basis measurement sweep
-and its outcome-conditioned reset are both `forRange`s that do NOT lower through `toGate?` at all
-(they contain `measure` / `cif`), so the `Gate` route is unavailable for them. -/
+`CircBaseComGateFragment.toGate_forRange_foldl` characterises a loop's `toGate?`; the `toBaseCom`
+twins are `CircBaseComBridge.toBaseCom_forRange_foldl` and
+`CircBaseComBridge.toBaseCom_forRangeDown_foldl`, which this module imports transitively.  Every
+measured loop needs them: the unlookup's X-basis measurement sweep and its outcome-conditioned
+reset are both `forRange`s that do not lower through `toGate?` at all (they contain `measure` /
+`cif`). -/
 
-/-! ⚠★★ **DUPLICATES REMOVED 2026-07-30.**  This section used to define `toBaseCom_forRange_foldl` and
-`toBaseCom_forRangeDown_foldl`.  Both ALREADY EXISTED, with identical statements and the same proof
-shape, as `CircBaseComBridge.toBaseCom_forRange_foldl` (`CircBaseComBridge.lean:171`) and
-`CircBaseComBridge.toBaseCom_forRangeDown_foldl` (`:233`) — which this module transitively imports.
-
-I wrote the second copies without grepping first.  Use the `CircBaseComBridge` ones; they are the
-canonical home (that module owns the `Circ → BaseCom` lowering) and `CircBaseComGateFragment.lean:631`
-already depended on them. -/
-
-/-! ## §7. ★★★★★ MEASUREMENT DEFERRAL — a gate that misses the measured wire commutes with it
+/-! ## §7. Measurement deferral — a gate that misses the measured wire commutes with it
 
 This is the infrastructure the shipped unlookup's DEFERRED form needs (measure-all, correct,
 reset-all, versus the interleaved `measBitUncompute`).  The repo had the special case for one gate —
 `QFT/SemiClassical.measure_then_controlled_Rz` and `crz_measure_comm` — and no general statement.
 
-★ It needs NO new matrix theory.  A reversible gate permutes basis states, and a projector is
+It needs NO new matrix theory.  A reversible gate permutes basis states, and a projector is
 diagonal on them, so the whole thing reduces to a FRAME condition — "the gate does not change the
 measured wire" — through the basis-action machinery of §2: `uc_eval_toUCom_acts_on_basis`,
 `basis_vector_eq_f_to_vec_nat`, `matrix_eq_of_basis_action`, plus the two projector-on-basis lemmas.
 
-⚠ The frame hypothesis is the real content and is exactly what the repo's `writeWires`/frame column
+The frame hypothesis is the real content and is exactly what the repo's `writeWires`/frame column
 already proves for every gadget: `∀ f, Gate.applyNat g f p = f p`. -/
 
-/-- **★★★★★ A GATE FRAMING THE MEASURED WIRE COMMUTES WITH ITS PROJECTOR.**
+/-- **A GATE FRAMING THE MEASURED WIRE COMMUTES WITH ITS PROJECTOR.**
 
 `uc_eval U * proj p b = proj p b * uc_eval U` whenever `U` is a well-typed reversible gate that leaves
 wire `p` alone.  Proved by acting on basis states: both sides send `|f⟩` to `|applyNat g f⟩` gated on
@@ -428,7 +408,7 @@ theorem uc_eval_proj_comm (dim p : Nat) (hp : p < dim) (b : Bool) (g : Gate)
         exact uc_eval_toUCom_acts_on_basis dim g hwt (nat_to_funbool dim k.val)
       · rw [if_neg hf, if_neg hf]; simp
 
-/-- **★★★★★ HENCE MEASUREMENT DEFERS PAST SUCH A GATE.**
+/-- **HENCE MEASUREMENT DEFERS PAST SUCH A GATE.**
 
 `measure p ⨾ U ≡ U ⨾ measure p` as density channels, whenever `U` frames `p`.
 

@@ -1,8 +1,14 @@
 import FormalRV.Compile.CodeBlock.LogicalEncoderActions
 
-/-! Assemble the declaration-derived candidate laws into the actual generator.
-Full-projector completeness is the premise of this intermediate composition theorem.
-`LogicalEncoderComplete` discharges it from binary rank and proves universal M1 coverage. -/
+/-!
+# Assembling the signed logical encoder generator
+
+This module assembles the declaration-derived candidate laws into the actual generator:
+`generate_complete_of_full_projector` proves coverage under the premise `FullProjector`. Full-projector
+completeness is the premise of this intermediate composition theorem; `LogicalEncoderComplete` discharges it
+from binary rank and proves universal coverage.
+-/
+
 namespace FormalRV.Compile.LogicalEncoderCoverage
 
 open FormalRV.QParamQEC.Syntax CodeInterpretation CodeRankCertificate LogicalEncoderSearch

@@ -1,9 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3ParentSyntax
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2Call
 
-/-! The actual inner call in the candidate's parsed parent consumes the conditional step.
-The local assertion places its classical origin at the parent's persistent-record base.
-All thirteen circuit arguments remain the actual evaluated arguments. -/
+/-!
+# A2 inner call in the candidate's parsed parent
+
+This module places the actual inner call in the candidate's parsed parent `gLoop3` (`statement`,
+`parent_statement`) and derives what the call needs to consume the conditional step: its values and
+context (`values`, `context`, `context_values`), its evaluated arguments (`argument_values`; all thirteen
+circuit arguments remain the actual evaluated arguments), and the step's `requires` from the parent
+layout (`requires`). The local assertion places its classical origin at the parent's persistent-record
+base.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -49,7 +56,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (j k : Nat)
 theorem argument_values (v : String → Nat) (j k : Nat) (aenv : ArrEnv) :
     HoareLoop3StepUse.args.map
       (fun e ↦ e.eval (HoareLoop3StepUse.callEnv v j k) aenv) =
-        HoareLoop3A2InstantiatedLeaves.params.map (values v j k) := by
+        HoareLoop3StepCall.params.map (values v j k) := by
   rw [HoareLoop3StepUse.argument_values]
   rfl
 

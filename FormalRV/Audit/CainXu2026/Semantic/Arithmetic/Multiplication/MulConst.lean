@@ -1,28 +1,23 @@
-/-
-  FormalRV.Audit.CainXu2026.Semantic.MulConst — `mulInPlaceConst` and `mulFromLowConst`.
-
-  ⚠⚠ **THE MATHEMATICS IS NOT HERE — IT IS SHARED, AND DELIBERATELY.**  Both blocks are declared by
-  `GE2021.prog` too, with the SAME `assumes`/`ensures`, and their entire 13-gadget dependency
-  closure is identical in the two files (measured; the one textual difference is a line break in
-  `accYSwapG`'s header).  `FormalRV.QParamSpec.Basis.MulConstBasis` carries the algorithm — the
-  masked flip, the controlled constant add, the multiply-accumulate fold, the XOR swap, and the
-  modular-inverse cancellation — so this file is ONE of the two instantiations rather than one of
-  two copies.
-
-  ★ WHAT IS CAIN–XU's: the six lowerings AT `cxGadgets` (each is the shared assembly lemma plus one
-  `rfl` that checks `CainXu2026.prog` really defines that gadget with that body), and the two
-  rows.
-
-  ⚠ THE FUEL LADDER IS NOT DECORATIVE.  `Circ.seq` consumes ONE fuel PER LEVEL (`elab_seq`), so a
-  three-statement body puts its first statement one fuel above the other two.  Getting that wrong
-  does not give a wrong answer — it gives a `rfl` that spins to a `whnf` timeout, which reads like
-  a performance problem rather than an arithmetic one.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.QParamSpec.Basis.MeasBasis
-import FormalRV.QParamSpec.Basis.MulConstBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
+
+/-!
+# Cain–Xu lowerings for `mulInPlaceConst` and `mulFromLowConst`
+
+This module holds the Cain–Xu instantiation of the constant multipliers. Both blocks are declared by
+`GE2021.prog` too, with the same `assumes`/`ensures` and the same gadget dependency closure, so the
+algorithm (the masked flip, the controlled constant add, the multiply-accumulate fold, the XOR swap and the
+modular-inverse cancellation) lives in the shared module `MulConstBasis`. What stays here are the lowerings
+at `cxGadgets`: `cxCascade_lower`, `accYSwapG_lower`, `ctrlAddConst_lower`, `mulAccConst_lower`,
+`mulAccConstLow_lower` and `mulFromLowConst_lower`, each the shared assembly lemma plus an `rfl` that checks
+`CainXu2026.prog` defines that gadget with that body. The two rows are not proved in this module.
+
+## Fuel
+
+`Circ.seq` consumes one fuel per level, so a three-statement body puts its first statement one fuel above
+the other two. A wrong fuel does not give a wrong answer; it gives an `rfl` that runs to a `whnf` timeout.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -40,14 +35,14 @@ open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE SIX LOWERINGS, AT `cxGadgets`
+/-! ## §1 The six lowerings, at `cxGadgets`
 
-★ Read bottom-up, each `rfl` checks one gadget's body against the artifact:
+Read bottom-up, each `rfl` checks one gadget's body against the artifact:
 `cxCascade` → `accYSwapG`; `cPrepMasked` + `relocAdder` → `ctrlAddConst` → `mulAccConst` /
 `mulAccConstLow`; and those three → `mulInPlaceConst` / `mulFromLowConst`. -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★ one `CX` cascade at stride one. -/
+/-- one `CX` cascade at stride one. -/
 theorem cxCascade_lower (dim m cB tB F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F + 3) env
         (Circ.call "cxCascade" [GExpr.lit m, GExpr.lit 1, GExpr.lit cB, GExpr.lit 1,
@@ -65,7 +60,7 @@ theorem cxCascade_lower (dim m cB tB F : Nat) (env venv : List (String × Nat)) 
   exact toBaseCom_cascCom cxGadgets dim cB tB m F env venv
 
 set_option maxHeartbeats 1000000 in
-/-- ★ three cascades — the XOR swap.  ⚠ `F+4` for the first, `F+3` for the other two: that is
+/-- three cascades — the XOR swap.  `F+4` for the first, `F+3` for the other two: that is
 `elab_seq`'s one-fuel-per-level, visible. -/
 theorem accYSwapG_lower (dim bits aB yB F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F + 6) env
@@ -93,7 +88,7 @@ theorem accYSwapG_lower (dim bits aB yB F : Nat) (env venv : List (String × Nat
     (cxCascade_lower dim bits aB yB F env venv)
 
 set_option maxHeartbeats 1000000 in
-/-- ★ prep, add, unprep. -/
+/-- prep, add, unprep. -/
 theorem ctrlAddConst_lower (dim bits cst ctl accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F + 12) env
@@ -121,7 +116,7 @@ theorem ctrlAddConst_lower (dim bits cst ctl accBase addBase F : Nat)
     (cPrepMasked_lower dim ctl addBase cst bits (F + 5) env venv)
 
 set_option maxHeartbeats 2000000 in
-/-- ★ the multiply-accumulate loop.  ⚠ The cell's SECOND and THIRD arguments are expressions in the
+/-- the multiply-accumulate loop.  The cell's SECOND and THIRD arguments are expressions in the
 trip variable; `elabAt` literalises arguments before substituting, so the expression form and the
 literal form are the SAME elaboration and the bridge is `rfl`. -/
 theorem mulAccConst_lower (dim bits cst srcBase accBase addBase F : Nat)
@@ -160,7 +155,7 @@ theorem mulAccConst_lower (dim bits cst srcBase accBase addBase F : Nat)
   simp only [Nat.zero_add]
 
 set_option maxHeartbeats 2000000 in
-/-- ★ the same loop, `low` trips.  ⚠ `CainXu2026.prog` keeps `mulAccConstLow` a SEPARATE gadget
+/-- the same loop, `low` trips.  `CainXu2026.prog` keeps `mulAccConstLow` a SEPARATE gadget
 from `mulAccConst` (its own comment says so), and at the circuit level they are — but the invariant
 is `macCom` at a different trip count, so nothing is proved twice. -/
 theorem mulAccConstLow_lower (dim bits low cst srcBase accBase addBase F : Nat)
@@ -200,7 +195,7 @@ theorem mulAccConstLow_lower (dim bits low cst srcBase accBase addBase F : Nat)
   simp only [Nat.zero_add]
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **`mulFromLowConst`'s PARSE IS `mipCom` AT `T = low`.**  The ONLY difference from the
+/-- **`mulFromLowConst`'s PARSE IS `mipCom` AT `T = low`.**  The ONLY difference from the
 theorem above is the first stage's trip count — which is exactly what the two blocks differ by. -/
 theorem mulFromLowConst_lower (dim bits low cst cstInv regBase accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
@@ -243,13 +238,4 @@ theorem mulFromLowConst_lower (dim bits low cst cstInv regBase accBase addBase F
     (accYSwapG_lower dim bits regBase accBase (F + 8) env venv)
     (mulAccConst_lower dim bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase addBase F env venv)
 
-/-! ## §2 THE TWO ROWS
-
-★ Both are the shared driver at `cxDefs`.  The `rfl`s check that `CainXu2026.prog`'s writers
-really are the shape the driver expects; the pins are the ordinary band-endpoint evaluations. -/
-
-/-! ## §3 THE TWO HALVES MEET -/
-
 end FormalRV.Audit.CainXu2026.SemanticProof
-
--- reparse-2026-08-29

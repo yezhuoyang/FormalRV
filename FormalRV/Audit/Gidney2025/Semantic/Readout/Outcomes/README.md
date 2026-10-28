@@ -6,10 +6,10 @@ Separate the post-measurement retained state from the probability assigned to ea
 
 **Example.** For a normalized a|0⟩+b|1⟩, Z readout has probabilities |a|² and |b|². For an unnormalized input, the total mass is the input trace, not automatically 1.
 
-[OutcomesChain](OutcomesChain.lean) reads the parsed `outcomes` event of the top row: the Ekerå–Håstad good-pair test at the two record words as recorded, the first nonzero (`source_event_iff`, `source_outcome_iff`). Since 2026-10-11 the program applies no `wordRev` to them (finding S14 of the [soundness audit](../../../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md)); `readout_reverse_eq` concerns the data wires of `gQftMeasure`, whose `ensures` keeps `wordRev`.
+[OutcomesChain](OutcomesChain.lean) reads the parsed `outcomes` event of the top row: the Ekerå–Håstad good-pair test at the two record words as recorded, the first nonzero (`source_outcome_iff`, through `TopFramed.t_source_event_iff`). Since 2026-10-11 the program applies no `wordRev` to them (finding S14 of the [soundness audit](../../../../../../docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md)); `readout_reverse_eq` concerns the data wires of `gQftMeasure`, whose `ensures` keeps `wordRev`.
 
 <details>
-<summary>Proof modules (19)</summary>
+<summary>Proof modules (21)</summary>
 
 - [HoareAdderReadoutChain](HoareAdderReadoutChain.lean)
 - [HoareAnfReadoutRelease](HoareAnfReadoutRelease.lean)
@@ -30,6 +30,8 @@ Separate the post-measurement retained state from the probability assigned to ea
 - [HoareXReadoutWeights](HoareXReadoutWeights.lean)
 - [MzOutcomes](MzOutcomes.lean)
 - [OutcomesChain](OutcomesChain.lean)
+- [SuccessEventBindings](SuccessEventBindings.lean)
+- [TrivialCircuitFailsTheOutcomesColumn](TrivialCircuitFailsTheOutcomesColumn.lean)
 
 </details>
 

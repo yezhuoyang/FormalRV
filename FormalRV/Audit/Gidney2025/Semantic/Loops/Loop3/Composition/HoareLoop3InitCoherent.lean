@@ -1,9 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3InitFrame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerInvariant
-import FormalRV.QParamSpec.Hoare.ResetFrameCells
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 
-/-! The parsed initialization on coherent families, with retained scratch. -/
+/-!
+# Parsed gLoop3 initialization on coherent families
+
+This module runs the parsed initialization on coherent families, with retained scratch. In
+`HoareLoop3InitCoherent`, `copy_family` shows that both copies consume the supplied coherent row at their
+actual scalar arguments, and `from_rows` derives the retained output from the callees' ensures, with no raw
+channel assumption. `HoareLoop3InitAdmission` proves the input, record and scratch admissions
+(`input_products`, `input_records`, `scratch_fit`, `ready_disjoint`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

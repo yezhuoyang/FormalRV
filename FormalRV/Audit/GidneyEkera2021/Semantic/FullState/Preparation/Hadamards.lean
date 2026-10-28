@@ -1,4 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulFromLow
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
+
+/-!
+# Full-state row of the `hadamards` leaf
+
+This module parses the `hadamards` gadget of `GE2021.prog` and proves its full-state row, a uniform
+superposition output: `Σ z α(z)|setReg(z, base, n, 0)⟩ ↦ Σ z Σ e<2^n (α(z)/√2^n)|setReg(z, base, n, e)⟩`.
+The output column is a double sum (`fullKet2Body`, read by `fullKet2_toVec`), and the leaf's action is
+the band matrix on a clear band (`had_pairAction`). The results are `had_block`, `had_parsedCall` and
+`had_rowAction`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -17,8 +28,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec.DefCongr (evalF_defEnv_congr)
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs giqft_sum_toVec
-  hadamards_lower)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs hadamards_lower)
 open FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows (amplitudeOver amplitudeOver_eval)
 open GEWordContract
 open Matrix
@@ -44,23 +54,23 @@ theorem fullKet2_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
     Ket.toVec de fuel c dim (.sum "z" ((SExpr.lit 2).pow (.var "dim")) (fullKet2Body v N A E)) =
       ∑ z ∈ Finset.range (2 ^ dim),
         c.lookupAmp "α" z • (s • ∑ j ∈ Finset.range (2 ^ m), word dim (e z j)) := by
-  rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dim)
-    (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
+  rw [FormalRV.QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ dim)
+    (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
-  rw [fullKet2Body, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ m)
-      (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (hN z)),
+  rw [fullKet2Body, FormalRV.QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ m)
+      (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (hN z)),
     Finset.smul_sum, Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro j _
   rw [toVec_smul, hA z j, smul_smul, toVec_of_isBasis de fuel _ dim _ rfl]
   congr 1
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   have hd' : ((c.withVar "z" (z : ℂ)).withVar v (j : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
-    (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (valN_lit _ _ _ _)
+    (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), if_pos (by omega), Nat.sub_zero]
 
 theorem fullKet2_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N A E : SExpr)
@@ -75,9 +85,9 @@ theorem fullKet2_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
   apply hq.2
   have hd' : ((c.withVar "z" (0 : ℂ)).withVar v (0 : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
-  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd)
-  have hb2 := valN_pow de fuel (c.withVar "z" (0 : ℂ)) (.lit 2) N 2 m (valN_lit _ _ _ _) hN
+  have hb2 := valN_pow de fuel (c.withVar "z" (0 : ℂ)) (.lit 2) N 2 m (evalF_lit_any _ _ _ _) hN
   simp only [fullKet2Body, Ket.wires, List.mem_flatMap]
   refine ⟨(0 : ℂ), ?_, (0 : ℂ), ?_, ?_⟩
   · simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -86,7 +96,7 @@ theorem fullKet2_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
   · simp only [valN_toN hb2, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
-  · simp only [Writer.wires, wires_range_q de fuel _ _ _ 0 dim (valN_lit _ _ _ _)
+  · simp only [Writer.wires, wires_range_q de fuel _ _ _ 0 dim (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hd'), Nat.sub_zero, strideWires, List.mem_map, List.mem_range]
     exact ⟨q, hq.1, by simp⟩
 
@@ -124,18 +134,7 @@ theorem bandOverW_setRegN (w base x : Nat) : ∀ n,
     · rw [FormalRV.Framework.update_neq _ _ _ _ hq, testBit_setRegN, testBit_setRegN]
       split_ifs <;> first | rfl | (exfalso; omega)
 
-noncomputable def hadS (n : Nat) : ℂ := (Real.sqrt 2 / 2 : ℂ) ^ n
-
-/-- the amplitude is real: times its conjugate it is `2^(−n)` -/
-theorem hadS_mul_star (n : Nat) : hadS n * star (hadS n) = (1 / 2 : ℂ) ^ n := by
-  have hs : star (Real.sqrt 2 / 2 : ℂ) = (Real.sqrt 2 / 2 : ℂ) := by simp [Complex.conj_ofReal]
-  unfold hadS
-  rw [star_pow, hs, ← mul_pow]
-  congr 1
-  rw [div_mul_div_comm, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-  norm_num
-
-/-- ★ The leaf's own band: every clear-band word goes to the uniform superposition over the band. -/
+/-- The leaf's own band: every clear-band word goes to the uniform superposition over the band. -/
 theorem had_pairAction (dim base n : Nat) (hfit : base + n ≤ dim) :
     PairAction (FormalRV.QParam.Ex1.hBandCom dim base n) (fun z ↦ setRegN z base n 0)
       (fun z ↦ hadS n • ∑ x ∈ Finset.range (2 ^ n), word dim (setRegN z base n x)) := by
@@ -178,7 +177,7 @@ theorem had_P (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim
   have h := hc.word (by simp) g z
   exact setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z base n 0
     (valN_var _ _ _ _ _ (wordVar c g z)) (valN_var _ _ _ _ _ (h.get "base" base))
-    (valN_var _ _ _ _ _ (h.get "n" n)) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ (h.get "n" n)) (evalF_lit_any _ _ _ _)
 
 theorem had_Q (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim base n))
     (g : Nat → ℂ) :
@@ -197,7 +196,7 @@ theorem had_Q (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (wordVar c g z)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((ha.word (by simp) g z).get "base" base)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((ha.word (by simp) g z).get "n" n)))
-      (valN_var _ _ _ _ _ (lk_top _ _ _)))]
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 
 theorem had_Qw (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim base n))
@@ -210,18 +209,18 @@ theorem had_geom (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds 
     (hr : SProp'.holds newDefs F c newHad.requires) : 0 < n ∧ base + n ≤ dim := by
   rw [had_requires] at hr
   obtain ⟨h1, h2⟩ := hr
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "n" n)) h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "base" base))
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "n" n)) h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "base" base))
       (valN_var _ _ _ _ _ (hc.get "n" n))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) h2⟩
 
 theorem had_req (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim base n))
     (hn : 0 < n) (hfit : base + n ≤ dim) : SProp'.holds newDefs F c newHad.requires := by
   rw [had_requires]
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "n" n)) hn,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "base" base))
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "n" n)) hn,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "base" base))
       (valN_var _ _ _ _ _ (hc.get "n" n))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) hfit⟩
 
-/-- ★ The new full-state `hadamards` row, from the leaf's own band. -/
+/-- The new full-state `hadamards` row, from the leaf's own band. -/
 theorem had_block (F dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim base n)) :
     Block newHad newDefs (F + 1) c dim (FormalRV.QParam.Ex1.hBandCom dim base n) := by
   apply block_of_pairActionK newHad newDefs (F + 1) dim c _ hadP _ (fun z ↦ setRegN z base n 0)
@@ -230,7 +229,7 @@ theorem had_block (F dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim bas
   intro g hreq
   exact had_pairAction dim base n (had_geom _ _ (hc.amp g) hreq).2
 
-/-- ★ The parsed `hadamards` call meets its full-state row. -/
+/-- The parsed `hadamards` call meets its full-state row. -/
 theorem had_parsedCall (F G dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim base n))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,
@@ -253,6 +252,5 @@ theorem had_rowAction (F dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim
 #verify_clean fullKet2_toVec
 #verify_clean had_parsedCall
 #verify_clean had_rowAction
-#verify_clean hadS_mul_star
 
 end GEFullStatePilot

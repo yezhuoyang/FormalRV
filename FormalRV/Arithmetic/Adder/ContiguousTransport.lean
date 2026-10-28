@@ -1,34 +1,21 @@
-/-
-  FormalRV.Arithmetic.Adder.ContiguousTransport
-  ──────────────────────────────────────────────
-  TRANSPORT INVESTIGATION (per Shor/GidneyInPlace/GIDNEY_INPLACE_DESIGN.md §5).
-
-  QUESTION: can the verified INTERLEAVED Cuccaro adder correctness be transported
-  by a fixed qubit PERMUTATION into a CONTIGUOUS-accumulator layout
-    - augend / accumulator : q + i   (contiguous)
-    - addend / control     : separate contiguous block
-  reusing the verified ripple-carry arithmetic rather than re-proving it?
-
-  ANSWER: YES.  `Gate.applyNat` is built from point `update`s, so a generic
-  index-RELABEL `relabelGate σ` (generalizing `GateShift.shiftBy`, which is the
-  special case `σ = (· + s)`) transports the Boolean semantics for any INJECTIVE σ:
-
-      applyNat (relabelGate σ g) f (σ p)  =  applyNat g (f ∘ σ) p.
-
-  De-interleaving is exactly such an injective relabel.  We
-    §1  define the generic relabel + prove the transport;
-    §2  define the de-interleaving map, prove its value equations, that it is
-        injective, and that the augend / addend image blocks do not overlap;
-    §3  DERIVE a transported `sumCorrect` for the contiguous layout directly from
-        `cuccaroAdder.sumCorrect` — no new ripple-carry proof.
-
-  SCOPE: this is the upstream dependency named in the design doc.  It does NOT
-  build the two-register product-add wrapper and does NOT touch the Shor scaffold.
--/
 import FormalRV.Arithmetic.Adder.Cuccaro
 import FormalRV.Arithmetic.Adder.TwoBaseBoundedAdder
 
-namespace FormalRV.BQAlgo
+/-!
+# Transport of the Cuccaro adder to a contiguous-accumulator layout
+
+This module transports the verified interleaved Cuccaro adder to a contiguous layout (accumulator bit `i`
+at `q + i`, addend bit `i` at `q + n + i`, clean carry-in at `q + 2n`) by a qubit permutation, with no new
+ripple-carry proof. It defines the generic index relabel `relabelGate`, which generalizes
+`GateShift.shiftBy`, and proves `applyNat_relabelGate`: for an injective `σ` the relabeled gate acts on
+`σ p` as the original acts on the state pulled back along `σ`. The de-interleaving map `deinterleave` is
+shown injective (`deinterleave_injective`), and `contiguous_sumCorrect`, `contiguous_addendRestored`,
+`contiguous_ancRestored`, `contiguous_frame` and `contiguous_wellTyped` follow from the Cuccaro facts;
+`contiguous_augend_addend_NOT_globally_disjoint` shows that the unbounded disjointness field of `Adder`
+fails for this layout, and `contiguousPackedAdder` packages it as a `TwoBaseBoundedAdder` instead.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -367,7 +354,7 @@ theorem contiguous_wellTyped (n q : Nat) :
   have := deinterleave_maps_lt n q x (by omega)
   omega
 
-/-! ### Layout bookkeeping that DOES transport, and the one field that does not.
+/-! ### Layout bookkeeping that does transport, and the one field that does not.
 
 The contiguous layout is: accumulator bit `i` at `q+i`, addend bit `i` at
 `q+n+i`, clean carry-in at `q+2n`.  The in-block / injectivity facts hold for the
@@ -398,7 +385,7 @@ theorem contiguous_augend_addend_NOT_globally_disjoint (n q : Nat) :
     ¬ (∀ i j, q + i ≠ q + n + j) := by
   intro h; exact h n 0 (by omega)
 
-/-! ## §5. Packaging: the contiguous PACKED layout as a `TwoBaseBoundedAdder`.
+/-! ## §5. Packaging: the contiguous packed layout as a `TwoBaseBoundedAdder`.
 
 The two-base, width-aware interface (`Adder/TwoBaseBoundedAdder.lean`) is what the
 contiguous layout fits.  This is the *packed* specialization: accumulator base
@@ -475,4 +462,4 @@ example (n q : Nat) (f : Nat → Bool) (hclean : cuccaroAdder.ancClean f n q) :
           + decodeReg (cuccaroAdder.toTwoBaseBounded.addIdx n q) n f) % 2 ^ n :=
   cuccaroAdder.toTwoBaseBounded.sumCorrect n q q f rfl hclean
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

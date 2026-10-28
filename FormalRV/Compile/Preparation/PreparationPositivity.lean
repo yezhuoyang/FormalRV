@@ -3,9 +3,13 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.RCLike.Basic
 
 /-!
-Positive input operators produce positive physical branches. Combined with total trace, every
-event on the source-visible records has a real probability between zero and one. Preparation
-positivity follows from its actual Kraus family, and surgery uses its checked projector law.
+# Positivity of physical preparation branches
+
+Positive input operators produce positive physical branches. Preparation positivity follows from its actual
+Kraus family (`kraus_positive`, `carrier_positive`), and surgery uses its checked projector law
+(`PauliRotation.projHalf_hermitian`, `checked_leaf_positive`, `run_positive`). Combined with total trace, every event on
+the source-visible records has a real probability between zero and one (`event_interval`,
+`PhysicalPreparation.Evidence.output_positive`, `PhysicalPreparation.Evidence.event_probability`).
 -/
 
 namespace FormalRV.Compile.PreparationPositivity
@@ -30,11 +34,6 @@ theorem carrier_positive [DecidableEq P] (carrier : PreparationExecution.Carrier
   rw [← carrierKraus_run]
   exact kraus_positive _ ρ hρ
 
-theorem projector_hermitian [DecidableEq P] (A : Matrix P P ℂ)
-    (hA : A.conjTranspose = A) (outcome : Bool) :
-    (projHalf A outcome).conjTranspose = projHalf A outcome := by
-  cases outcome <;> simp [projHalf, hA]
-
 theorem checked_leaf_positive (code : CodeBlock) (width : Nat) (place : Placement)
     (inventory : List GroundFactor) (services : DeliveryModel (Fin (2 ^ width)))
     (action : TargetExecution.Action)
@@ -55,7 +54,7 @@ theorem checked_leaf_positive (code : CodeBlock) (width : Nat) (place : Placemen
         (AddressedExecution.checked_action_laws code width place inventory _ hq).1
       have hp := hρ.mul_mul_conjTranspose_same
         (projHalf (protocol.plan (AddressedExecution.model width place) code environment).observable outcome)
-      rwa [projector_hermitian _ hh outcome] at hp
+      rwa [FormalRV.PauliRotation.projHalf_hermitian _ hh outcome] at hp
   | rotation request | frame factors =>
       intro next hn
       simp only [TargetExecution.densityLeaf, List.mem_singleton] at hn
@@ -117,7 +116,6 @@ theorem event_interval (states : List (FormalRV.QParamPPM.Instrument.State (Matr
 
 #verify_clean kraus_positive
 #verify_clean carrier_positive
-#verify_clean projector_hermitian
 #verify_clean checked_leaf_positive
 #verify_clean run_positive
 #verify_clean event_interval

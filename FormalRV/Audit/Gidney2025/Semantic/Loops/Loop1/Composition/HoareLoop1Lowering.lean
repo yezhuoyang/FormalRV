@@ -5,13 +5,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerPro
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopLowering
 import FormalRV.QParamSpec.Hoare.LoweringEnv
 
-/-! # THE FIRST LOOP, LOWERED (repair A, 2026-09-15)
+/-! # The first loop, lowered
 
 The parsed `gLoop1` window is eight statements: the copy of the exponent slice, the power
 product, the ANF table into rail 0, the placed measured adder, the X-readout of rail 0, the
 vent (for every set readout bit `b`, a `Z` on every product wire whose cube entry has bit `b`),
-the release of the tree, and the uncopy.  Every statement is pinned off the parse and lowered at
-the loop's own call environment; the whole body is the canonical range fold. -/
+the release of the tree, and the uncopy.  Every statement is pinned off the parse
+(`iteration_shape`, `parsed_pp`, `parsed_table`, `parsed_vent`, `parsed_release`) and lowered at
+the loop's own call environment (`iteration_lower`); the whole body is the canonical range fold
+(`body_lower`). -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -37,7 +39,7 @@ def body : Circ := match GadgetEnv.find gGadgets "gLoop1" with
 
 theorem body_shape : body = .forRange "j" (.lit 0) (.var "W1") iteration := rfl
 
-/-! ## §1 THE EIGHT STATEMENTS, PINNED -/
+/-! ## §1 The eight statements, pinned -/
 
 def ppStatement : Circ := match iteration with
   | .seq _ (.seq pp _) => pp
@@ -89,7 +91,7 @@ theorem iteration_shape : iteration = .seq copyStatement (.seq ppStatement (.seq
     (.seq adderStatement (.seq readoutStatement (.seq ventStatement
       (.seq releaseStatement uncopyStatement)))))) := rfl
 
-/-! ## §2 THE LOWERED COMMANDS -/
+/-! ## §2 The lowered commands -/
 
 noncomputable def copyCommand (v : String → Nat) (j : Nat) : BaseCom (v "dim") :=
   HoareCascadeContract.command (HoareLoop1CopyContract.values v j)
@@ -139,7 +141,7 @@ noncomputable def iterationCommand (v : String → Nat) (j : Nat) (aenv : ArrEnv
 noncomputable def command (v : String → Nat) (aenv : ArrEnv) : BaseCom (v "dim") :=
   (List.range (v "W1")).foldl (fun C j ↦ .useq C (iterationCommand v j aenv)) .cskip
 
-/-! ## §3 EACH STATEMENT LOWERS AT THE CALL ENVIRONMENT -/
+/-! ## §3 Each statement lowers at the call environment -/
 
 theorem copy_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
     (elabAt gGadgets aenv (G + 3) (callEnv v j) copyStatement).toBaseCom
@@ -258,7 +260,7 @@ theorem zrow_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) (b :
   have hcnt : (GExpr.pow (.lit 2) (.var "w1")).eval (("b", b) :: callEnv v j) aenv
       - (GExpr.lit 0).eval (("b", b) :: callEnv v j) aenv = 2 ^ v "w1" := by
     simp [callEnv, parentEnv, nexpr_eval]
-  rw [hcnt, zRow, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hcnt, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v j) 0 _ _ (2 ^ v "w1") (fun S _ ↦ ?_)
   exact z_cell_lower G v j aenv _ b S (by simp [nexpr_eval]) (by simp [nexpr_eval])
     (by simp [cubeE, callEnv, parentEnv, nexpr_eval]) (by simp [callEnv, parentEnv, nexpr_eval])
@@ -270,7 +272,7 @@ theorem vent_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) (hD 
   have hcnt : (GExpr.var "D").eval (callEnv v j) aenv
       - (GExpr.lit 0).eval (callEnv v j) aenv = v "D" := by
     simp [callEnv, parentEnv, nexpr_eval]
-  rw [hcnt, ventCommand, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hcnt, ventCommand, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v j) 0 _ _ (v "D") (fun b _ ↦ ?_)
   have hrec : (GExpr.add mxRecE (.var "b")).eval
       (("b", (GExpr.lit 0).eval (callEnv v j) aenv + b) :: callEnv v j) aenv = mxBase v j + b := by
@@ -295,7 +297,7 @@ theorem release_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) (
     String.reduceBEq]
   omega
 
-/-! ## §4 THE WINDOW AND THE BODY -/
+/-! ## §4 The window and the body -/
 
 /-- the spine spends one fuel per `seq` level: copy `G+24`, power product `G+23`, table
 `G+22`, adder `G+21`, readout `G+20`, vent `G+19`, release `G+18`, uncopy `G+18` -/
@@ -341,7 +343,7 @@ theorem body_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (hD : 2 ≤ v 
   rw [body_shape, elab_forRange]
   simp only [parentEnv, nexpr_eval, List.find?_cons, String.reduceBEq, beq_self_eq_true,
     Option.map_some, Option.getD_some, Nat.sub_zero]
-  rw [command, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv (parentEnv v) 0 _ _ (v "W1")
     (fun j _ ↦ by simpa only [Nat.zero_add] using iteration_lower_parent (G + 1) v j aenv hD)
 

@@ -1,36 +1,30 @@
-/-
-  FormalRV.PauliRotation.Compiler.GateDictionary
-  ──────────────────────────────
-  The STANDARD gate dictionary into the Pauli-rotation IR (Litinski Table 1,
-  full-angle convention `P_θ = e^{-iθP}`, each up to an explicit global
-  phase):
-
-      T  = Z_{π/8}          T† = Z_{−π/8}
-      S  = Z_{π/4}          S† = Z_{−π/4}
-      Z  = Z_{π/2}    X = X_{π/2}    Y = Y_{π/2}     (phase −i each)
-      H  = Z_{π/4} · X_{π/4} · Z_{π/4}               (phase e^{−iπ/4})
-      CNOT(c,t) = (Z_c X_t)_{π/4} · (Z_c)_{−π/4} · (X_t)_{−π/4}
-                                                      (phase e^{iπ/4})
-      CCZ(a,b,c) = the SEVEN π/8 rotations of the phase polynomial
-                   4·xyz = x+y+z − x⊕y − x⊕z − y⊕z + x⊕y⊕z :
-                   +π/8 on each single Z, −π/8 on each pair ZZ,
-                   +π/8 on the triple ZZZ — `countPi8 = 7` (seven T's,
-                   cf. `PPM/Rules/EightTToCCZScheme.lean`).
-
-  These are concrete syntax trees: well-formedness and the resource counts
-  below close by `decide`, and a skeptic can `#eval` the counters directly.
-
-  HONESTY BOUNDARY: this file defines the dictionary and proves its
-  STRUCTURAL properties (wf, counts, depth).  The matrix-correctness leg
-  (each program's `RotProg.denote` equals the gate matrix up to the stated
-  global phase) is the designated next step over `Semantics.lean`
-  (`rotOf_pi_div_two` already gives the Pauli rows); the CCZ sign
-  orientation will additionally be discharged against the proven net-phase
-  data in `PPM/Rules/EightTToCCZScheme.lean`.  Until that leg lands, do NOT
-  cite this dictionary as verified semantics.
--/
 import FormalRV.PauliRotation.Syntax
 import FormalRV.Resource.RotationCount
+
+/-!
+# Standard gate dictionary into the Pauli-rotation IR
+
+This module defines the standard gates as rotation programs in the full-angle convention
+`P_θ = exp(-iθP)`, each up to a stated global phase: `tGate`, `tDag`, `sGate`, `sDag`, `zGate`,
+`xGate`, `yGate`, `hGate` (three π/4 rotations), `cnotGate` (π/4 rotations on `Z_c X_t`, `Z_c` and
+`X_t`, built with `mk2`) and `cczGate`, the seven π/8 rotations of the CCZ phase polynomial, with
+`cczLayer` placing them in one commuting layer. Well-formedness, T-counts and depths of these
+programs are checked by `decide`. The module proves only these structural facts, not that each
+program denotes its gate's matrix.
+
+The dictionary follows Litinski's Table 1 (with `P_θ = exp(-iθP)` as above):
+
+    T = Z_{π/8}    T† = Z_{−π/8}    S = Z_{π/4}    S† = Z_{−π/4}
+    Z = Z_{π/2}    X = X_{π/2}      Y = Y_{π/2}
+    H = Z_{π/4} · X_{π/4} · Z_{π/4}
+    CNOT(c,t) = (Z_c X_t)_{π/4} · (Z_c)_{−π/4} · (X_t)_{−π/4}
+
+`CCZ(a,b,c)` for `a < b < c` comes from the phase polynomial `4xyz = x + y + z − x⊕y − x⊕z − y⊕z + x⊕y⊕z`:
+`+π/8` on each single `Z`, `−π/8` on each pair `ZZ` and `+π/8` on the triple `ZZZ`, so `countPi8 = 7` (cf.
+`FormalRV/PPM/Rules/EightTToCCZScheme.lean`). The matrix rows and their global phases are proved elsewhere,
+for example `hGate_denote` (phase `−i`), `cnot_rots_applyNat` (phase `e^{iπ/4}`) and `ccz_rots_denote`
+(phase `e^{−iπ/8}`).
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -50,7 +44,7 @@ def zGate (q : Nat) : RotProg := rot1 false .piHalf .z q
 def xGate (q : Nat) : RotProg := rot1 false .piHalf .x q
 def yGate (q : Nat) : RotProg := rot1 false .piHalf .y q
 
-/-- `H = Z_{π/4} · X_{π/4} · Z_{π/4}` (up to the global phase `e^{−iπ/4}`). -/
+/-- `H = Z_{π/4} · X_{π/4} · Z_{π/4}` up to the global phase `−i` (`hGate_denote`). -/
 def hGate (q : Nat) : RotProg :=
   rot1 false .piQuarter .z q ++ rot1 false .piQuarter .x q
     ++ rot1 false .piQuarter .z q

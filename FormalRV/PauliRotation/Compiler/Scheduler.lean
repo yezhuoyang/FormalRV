@@ -1,43 +1,28 @@
-/-
-  FormalRV.PauliRotation.Compiler.Scheduler
-  ────────────────────────────────
-  THE VERIFIED PARALLELIZER: greedy ASAP (as-soon-as-possible) scheduling of
-  a rotation sequence into parallel layers, with full semantic preservation.
-
-  ## The parallelism target (John's question 1)
-
-  The optimum reachable by commutation alone is the CRITICAL PATH of the
-  anticommutation DAG (nodes = rotations; edge `i → j` for `i < j` iff the
-  axes anticommute): no valid layering can be shallower than the longest
-  anticommuting chain, and greedy ASAP attains it — each rotation settles in
-  the EARLIEST layer such that (a) it commutes with that whole layer and
-  (b) it commutes with everything scheduled after it (so dragging it back is
-  a chain of legal exchanges).
-
-  ## The mechanical correctness recipe (John's question 2)
-
-  One micro-lemma + one macro-lemma + induction — the standard verified-
-  scheduler pattern (same shape as list-scheduling proofs in verified
-  compilers):
-
-    1. EXCHANGE (`CommBridge.Rot.denote_swap`): adjacent rotations with
-       syntactically commuting axes (`commF`) swap, semantics unchanged.
-    2. INSERTION (`insertASAP_denote`): if `r` commutes with everything
-       after its landing spot, inserting it there equals appending it at the
-       end — proved by lifting EXCHANGE through products
-       (`Commute.list_prod_right`).
-    3. INDUCTION (`scheduleList_denote`): fold INSERTION over the input.
-
-  Nothing here is semantically ad hoc: every step is the exchange lemma,
-  applied through the algebra of `Commute`.
-
-  Counters are preserved on the nose (`scheduleList_countAngle` — scheduling
-  moves rotations, never makes or destroys them), well-formedness is
-  preserved, and depth never exceeds the sequential length.
--/
 import FormalRV.PauliRotation.Semantics.CommBridge
 import FormalRV.PauliRotation.Compiler.GateDictionary
 import FormalRV.Resource.RotationCount
+
+/-!
+# Verified ASAP scheduling of Pauli rotations into parallel layers
+
+This module defines greedy as-soon-as-possible scheduling of a rotation sequence into layers:
+`insertASAP` places a rotation in the first layer it commutes with, provided it also commutes with
+every later layer, and `scheduleList` folds it over the sequence. It proves that scheduling
+preserves the denotation (`scheduleList_denote`: for canonical axes within the width, the layered
+program means `seqDenote` of the sequence), from the exchange lemma `CommBridge.Rot.denote_swap`
+lifted through products (`commute_denote_prog`) and the insertion lemma `insertASAP_denote`. It also
+proves that every angle count is preserved (`scheduleList_countAngle`, `scheduleList_countPi8`) and
+that the depth is at most the sequence length (`scheduleList_depth_le`).
+
+## Depth target and scope
+
+The best depth reachable by commutation alone is the critical path of the anticommutation DAG (one
+node per rotation, an edge `i → j` for `i < j` when the axes anticommute): no valid layering is
+shallower than the longest anticommuting chain. Greedy ASAP is the scheduler aimed at that bound, but
+this module proves only `scheduleList_depth_le`, not optimality. Scheduling moves rotations and never
+creates or removes one, which is why the counts are preserved exactly; `insertASAP_bounded` keeps the
+side condition `RotsBounded` (canonical axis, within the width) that the exchange lemma needs.
+-/
 
 namespace FormalRV.PauliRotation
 

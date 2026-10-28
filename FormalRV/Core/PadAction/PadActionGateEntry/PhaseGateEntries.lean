@@ -1,5 +1,15 @@
-/- PadActionGateEntry — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.PadAction.PadActionGateEntry.EntryFormulaAndBasisAction
+
+/-!
+# Basis-state action of T, Rz, Z, S, S†, T†, SKIP and H
+
+This module computes the entries of the single-qubit gate matrices (`tMatrix_apply`, `rotation_Rz_apply`,
+`σz_apply`, `sMatrix_apply`, `sdagMatrix_apply`, `tdagMatrix_apply`, `hMatrix_apply`) and their action on
+`f_to_vec` basis states: the diagonal gates multiply by a phase when the qubit is set (`f_to_vec_T_proved`,
+`f_to_vec_Rz_proved`, `f_to_vec_Z_proved`, `f_to_vec_S_proved`, `f_to_vec_SDAG_proved`, `f_to_vec_TDAG_proved`),
+SKIP and ID act as the identity (`f_to_vec_SKIP_uc_eval`, `f_to_vec_ID`), and H gives a superposition of two basis
+states (`pad_u_H_on_basis_vector_padEquiv`).
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex
@@ -124,7 +134,7 @@ theorem f_to_vec_Rz_uc_eval (dim n : Nat) (h : n < dim) (θ : ℝ) (f : Nat → 
   show pad_u dim n (rotation 0 0 θ) * f_to_vec dim f = _
   exact f_to_vec_Rz_proved dim n h θ f
 
-/-! ## SKIP / ID: no-op identity -/
+/-! ## Skip / ID: no-op identity -/
 
 /-- SKIP applied to any state is the identity. -/
 theorem f_to_vec_SKIP_uc_eval {dim : Nat} (h : 0 < dim) (f : Nat → Bool) :
@@ -132,16 +142,10 @@ theorem f_to_vec_SKIP_uc_eval {dim : Nat} (h : 0 < dim) (f : Nat → Bool) :
   show pad_u dim 0 (rotation 0 0 0) * f_to_vec dim f = f_to_vec dim f
   rw [rotation_I, pad_u_id h, Matrix.one_mul]
 
-/-- The matrix semantics of `ID n` is the identity matrix when `n < dim`. -/
-theorem ID_uc_eval_eq_one {dim n : Nat} (h : n < dim) :
-    uc_eval (BaseUCom.ID n : BaseUCom dim) = (1 : Square dim) := by
-  show pad_u dim n (rotation 0 0 0) = 1
-  rw [rotation_I, pad_u_id h]
-
 /-- `ID n` applied to any state is identity. -/
 theorem f_to_vec_ID {dim n : Nat} (h : n < dim) (f : Nat → Bool) :
     uc_eval (BaseUCom.ID n : BaseUCom dim) * f_to_vec dim f = f_to_vec dim f := by
-  rw [ID_uc_eval_eq_one h, Matrix.one_mul]
+  rw [uc_eval_ID_eq_one h, Matrix.one_mul]
 
 /-! ## Pauli Z gate: diagonal sign flip on |1⟩ -/
 

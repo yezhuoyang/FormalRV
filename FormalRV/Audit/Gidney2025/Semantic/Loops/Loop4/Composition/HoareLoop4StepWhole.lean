@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepReadWeights
 
 /-!
-The whole fourth-loop step on a coherent input family: with its record band forgotten, the step
-is pure. Every input pair keeps its amplitude on labels independent of the readings; the
-comparator's carry phase cancels the add-back readout's wrap phase reading by reading.
+# Whole fourth-loop step on a coherent input family
+
+This module proves the whole fourth-loop step on a coherent input family: with its record band `stepBand`
+forgotten, the step is pure (`step_pure`, `step_whole`). Every input pair keeps its amplitude on labels
+independent of the readings; the comparator's carry phase cancels the add-back readout's wrap phase reading by
+reading.
 -/
 
 set_option autoImplicit false
@@ -29,7 +32,7 @@ open HoareLoop4StepChannel (VentLaw)
 open HoareUnloop3StepCells (forgetRest_outerOf_congr)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 
@@ -289,7 +292,7 @@ theorem step_pure (q0 : R15 v) :
     · exact fun w hw ↦ band_agree v h aenv q0 (lab x) (lab x') (hpp x hx) (hrec x hx)
         (hin x hx) (hcl x hx) (hpp x' hx') (hrec x' hx') (hin x' hx') (hcl x' hx') w hw
   rw [lin, lin]
-  simp only [lin, FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+  simp only [lin, forgetRest_smul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [Finset.sum_comm]

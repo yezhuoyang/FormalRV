@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecPPM.Amplification.ResourceAmplificationBounds
 
-/-! Sharper bounds for recorded measurements on distinct wires. These are bounds for the
-actual channels, not an assumption that arbitrary resetting channels contract operator norm. -/
+/-!
+# Sharper bounds for recorded measurements on distinct wires
+
+This module gives sharper bounds for recorded measurements on distinct wires: `dephase_bound`,
+`recorded_channel` and `recorded_bound`, composed through `seq_bound` and `unitary_bound` into
+`quarter_bound` and `quarter_lipschitz`. These are bounds for the actual channels, not an assumption that
+arbitrary resetting channels contract the operator norm.
+-/
 
 set_option autoImplicit false
 
@@ -40,7 +46,7 @@ theorem padZ_factor (dim q : Nat) (hq : q < dim) :
   unfold conjugationFactor
   rw [Matrix.l2_opNorm_conjTranspose, ← CStarRing.norm_star_mul_self]
   change ‖(pad_u dim q σz)ᴴ * pad_u dim q σz‖ = 1
-  rw [padZ_conjTranspose, padZ_mul_padZ dim q hq, norm_one]
+  rw [padZ_conjTranspose, pad_u_σz_sq hq, norm_one]
 
 theorem dephase_bound (dim q : Nat) (hq : q < dim) (ρ : DensityMat dim) :
     ‖conjBy (BaseUCom.proj q dim false) ρ + conjBy (BaseUCom.proj q dim true) ρ‖ ≤

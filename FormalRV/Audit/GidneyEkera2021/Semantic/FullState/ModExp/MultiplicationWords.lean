@@ -1,4 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddCall
+
+/-!
+# The words of the two passes of `gMultiplicationRwLoaded`
+
+This module defines the words of the multiplication's two passes. Pass `0` adds into the register that
+`(m + 0 + 1) % 2` selects and pass `1` into the other one, reading the register pass `0` wrote; the
+source's `geMulP` and `geMulW` name the two results by the parity of `m` (`mulX1`, `mulQN`, layout
+`MulLay`). It proves that each pass admits the word it receives (`mul_adm0`, `mul_adm1`), that after both
+passes the registers hold `geMulP` and `geMulW` (`mul_final`), and composes the passes through any rows
+that fix and write those words (`mul_chainV`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -119,7 +131,7 @@ theorem mul_x1_get (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl c
     exact getRegN_congr (fun j hj ↦ by
       simp (disch := omega) only [mulX1, maQN, maClrN, testBit_setRegN_out])
   · unfold mulX1 maQN maAccN
-    rw [getRegN_setRegN_out (by omega), getRegN_setRegN_same, Nat.mod_mod, hsr, htg, heW]
+    rw [getRegN_setRegN_off (by omega), getRegN_setRegN_same, Nat.mod_mod, hsr, htg, heW]
 
 theorem mul_adm1 (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb) (z : Nat) :
     maPreN bits pb wb az (nW * lwS wE wM) ctrl (cb + nW * laM (wE + wM) W) (nW * laM (wE + wM) W)
@@ -180,7 +192,7 @@ theorem mul_fO1 (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb) 
       getRegN_congr (y := y) (fun j hj ↦ hxy (tg + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (eb + ew * wE + j) (Or.inl (by omega)))]
 
-/-- ★ after both passes: the two registers hold `geMulP` and `geMulW` -/
+/-- after both passes: the two registers hold `geMulP` and `geMulW` -/
 theorem mul_final (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb) (z : Nat) :
     setRegN (maQN T bits pb wb sr tg az (nW * lwS wE wM) ctrl (eb + ew * wE) m 1 nW tSize wE wM
       (mulX1 T bits pb wb tg sr az (nW * lwS wE wM) ctrl cb (laM (wE + wM) W) (eb + ew * wE) m nW
@@ -223,7 +235,7 @@ theorem mul_final (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb
       simp (disch := omega) only [maPreN, maClrN, testBit_setRegN_in, testBit_setRegN_out,
         Nat.zero_testBit, Nat.sub_self]
 
-/-- ★ the two passes, each read through any row that fixes the word before it and writes the
+/-- the two passes, each read through any row that fixes the word before it and writes the
 word after it, on inputs precomposed with `v` -/
 theorem mul_chainV (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl cb)
     (C0 C1 : BaseCom dim) (inp0 g0 inp1 g1 : Nat → Nat)
@@ -278,7 +290,7 @@ theorem mul_chainV (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl c
   rw [show (fun z ↦ g0 (maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (2 * nW * laM (wE + wM) W)
       (v z))) = (fun z ↦ mulX1 T bits pb wb tg sr az (nW * lwS wE wM) ctrl cb (laM (wE + wM) W)
         (eb + ew * wE) m nW tSize wE wM (v z)) from funext hout0] at s0
-  have hρ0 := c_eval_posSemidef C0 (wordKet_posSemidef dim
+  have hρ0 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C0 _ (wordKet_posSemidef dim
     (fun z ↦ maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (2 * nW * laM (wE + wM) W) (v z)) α)
   have s1 := h1.afterS (fun x ↦ inp1 x = x) (gapRest_lt (by omega)) (gapRest_lt (by omega))
     (fun q hq ↦ hI1.setFrame (hR0 q hq).1 (hR0 q hq).2) (fun _ _ hx ↦ hx)

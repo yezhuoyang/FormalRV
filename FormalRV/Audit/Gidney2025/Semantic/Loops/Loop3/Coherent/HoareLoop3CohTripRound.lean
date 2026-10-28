@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTrip
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3OuterCoherent
 
 /-!
-The end of a coherent `gLoop3` trip. The swap's parsed row exchanges the residue lane
-and the helper's rail 1 (the old residue moves to the rail, the new one to the lane); the X
-readout's parsed row then writes the rail's readings to the trip's records with the old residue's
-signs and clears the rail. The trip family after its last step goes to the next trip's family.
+# Swap and X readout at the end of a coherent gLoop3 trip
+
+This module proves the end of a coherent `gLoop3` trip. The swap's parsed row exchanges the residue lane and
+the helper's rail 1 (the old residue moves to the rail, the new one to the lane; `swap_label`); the X
+readout's parsed row then writes the rail's readings to the trip's records with the old residue's signs and
+clears the rail (`mx_label`). `round_stage` takes the trip family after its last step to the next trip's
+family, from the swap's and the readout's parsed rows alone.
 -/
 
 set_option autoImplicit false
@@ -38,7 +41,7 @@ theorem swapT_of (v : String → Nat) (h : HoareLoop3Layout.Layout v) : SwapT v 
   exact ⟨fun z i hi ↦ (t z).1 i hi, fun z i hi ↦ (t z).2.1 i hi,
     fun z q h1 h2 ↦ (t z).2.2 q ⟨h1, h2⟩⟩
 
-/-- ★ The swap's parsed row on a pair of labels. -/
+/-- The swap's parsed row on a pair of labels. -/
 theorem swap_pair (c : Ctx) (v : String → Nat) (h : HoareLoop3Layout.Layout v)
     (f g : Nat → Bool) :
     c_eval (FormalRV.Audit.HoareSwapContracts.command (HoareLoop3RoundCalls.swapValues v))
@@ -50,7 +53,7 @@ theorem swap_pair (c : Ctx) (v : String → Nat) (h : HoareLoop3Layout.Layout v)
   have hw (u : Nat → Bool) : f_to_vec (v "dim") u =
       GEWordContract.word (v "dim") (bitWord u (v "dim")) := by
     unfold GEWordContract.word
-    exact FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun q hq ↦ (testBit_bitWord u _ q hq).symm)
+    exact f_to_vec_congr _ _ _ (fun q hq ↦ (testBit_bitWord u _ q hq).symm)
   unfold outerOf
   rw [hw f, hw g]
   exact rS _ _ (bitWord_lt _ _) (bitWord_lt _ _)
@@ -103,7 +106,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ The swap moves the last step's label to the swapped label. -/
+/-- The swap moves the last step's label to the swapped label. -/
 theorem swap_label (u M z d : Nat) (hu : u < v "W3a" - 2) (q : Nat) (hq : q < v "dim") :
     piS v (labAt T v u (v "W3b") M z d) q = labSw T v u M z d q := by
   have e3 := h.residue_helper; have e4 := h.helper_address; have e5 := h.address_product
@@ -132,7 +135,7 @@ theorem swap_label (u M z d : Nat) (hu : u < v "W3a" - 2) (q : Nat) (hq : q < v 
   push Not at c1 c2
   rw [piS_off v h _ q hq c1 c2]
   unfold labAt labSw
-  apply writeBits_congr_at
+  apply FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.writeBits_congr_at
   rw [rail1W, HoareConstAddCoherent.writeBits_ite3, HoareConstAddCoherent.writeBits_ite3, labR,
     labR, HoareConstAddCoherent.writeBits_ite3, HoareConstAddCoherent.writeBits_ite3]
   have n1 : ¬ (v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
@@ -214,7 +217,7 @@ theorem labSw_rail (u M z d : Nat) (hu : u < v "W3a" - 2) (b : Nat) (hb : b < v 
     HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩]
   congr 1; omega
 
-/-- ★ The swapped label meets the readout's admission with rail word `betaU`. -/
+/-- The swapped label meets the readout's admission with rail word `betaU`. -/
 theorem mx_adm (u M z d : Nat) (hu : u < v "W3a" - 2) (hd : d < 2 ^ (v "W3a" * v "w3")) :
     MxAdm (rdV v u) (betaU T v u) (labSw T v u M z d) := by
   have e1 := h.dlog_residue; have e2 := h.dlog_windows; have e3 := h.residue_helper
@@ -255,7 +258,7 @@ theorem mx_adm (u M z d : Nat) (hu : u < v "W3a" - 2) (hd : d < 2 ^ (v "W3a" * v
     simp (disch := omega) only [if_pos, if_neg]
     congr 1; omega
 
-/-- ★ The readout's branch at reading `m` moves the swapped label to the next trip's label. -/
+/-- The readout's branch at reading `m` moves the swapped label to the next trip's label. -/
 theorem mx_label (u M m z d : Nat) (hu : u < v "W3a" - 2)
     (hM : M < 2 ^ (recW v u (v "W3b")).length) (q : Nat) :
     HoareXReadoutInstrument.branch (v "helpBase" + 1) 3
@@ -269,7 +272,7 @@ theorem mx_label (u M m z d : Nat) (hu : u < v "W3a" - 2)
   have hlow (q' : Nat) (hq' : q' < v "cb") : q' ∉ recW v u (v "W3b") :=
     low_notMem_recW v h u (v "W3b") q' hu le_rfl hq'
   unfold labAt
-  rw [htr, writeBits_append, key_shift _ _ _ hM,
+  rw [htr, writeBits_append, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_shr _ _ _ hM,
     writeBits_bits_congr _ _ M _ (fun t ht ↦ key_low _ _ _ _ hM ht),
     HoareLoop3A2InnerInvariant.accumulator_zero]
   by_cases hr : ∃ k < v "ell" + 1, q = HoareLoop3RoundCalls.recordBase v (u + 2) + k
@@ -291,7 +294,7 @@ theorem mx_label (u M m z d : Nat) (hu : u < v "W3a" - 2)
     if_neg (fun ⟨a1, a2⟩ ↦ hr (q - HoareLoop3RoundCalls.recordBase v (u + 2)) (by omega)
       (by omega))]
   unfold labSw
-  apply writeBits_congr_at
+  apply FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.writeBits_congr_at
   have n1 : ¬ (v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
       (q - (v "helpBase" + 1)) % 3 = 0) := fun ⟨a1, a2, a3⟩ ↦
     hd ((q - (v "helpBase" + 1)) / 3) (by omega) (by omega)
@@ -330,7 +333,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ The swap and the readout of trip `u`: the family after the trip's last step goes to the
+/-- The swap and the readout of trip `u`: the family after the trip's last step goes to the
 next trip's family, from the swap's and the readout's parsed rows alone. -/
 theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
     (hB : BandOK v u (v "W3b") B) (a : Idx → ℂ) (rho : DensityMat (v "dim"))
@@ -394,7 +397,7 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
       (fun M x ↦ labSw T v u M x.1 x.2)
       (c_eval (FormalRV.Audit.HoareSwapContracts.command (HoareLoop3RoundCalls.swapValues v))
         rho) :=
-    I1.congr' hWd (fun m _ x _ ↦ mul_one _)
+    brInv_congr I1 hWd (fun m _ x _ ↦ mul_one _)
       (fun m _ x _ q hq ↦ swap_label F c v hv h aenv ht T hT hold u m x.1 x.2 hu q hq)
   -- the readout
   have hc := HoareLoop3OuterBound.read_context_values c v (u + 2)
@@ -405,7 +408,7 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
   have htd : rdV v u "top" ≤ rdV v u "cb" := hrg.1
   have hNm : ∀ w, w ∈ mxW v (u + 2) ↔ HoareLoop3RoundCalls.recordBase v (u + 2) ≤ w ∧
       w < HoareLoop3RoundCalls.recordBase v (u + 2) + (v "ell" + 1) := fun w ↦
-    HoareConstAddCoherent.mem_stride1 _ _ _
+    FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ _
   have hNlen : (mxW v (u + 2)).length = v "ell" + 1 := by simp [mxW, strideWires]
   have hdnilN : ∀ w ∈ ([] : List Nat), ∀ q ∈ mxW v (u + 2), q ≠ w :=
     fun w hw ↦ absurd hw List.not_mem_nil
@@ -477,7 +480,7 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
     simp [recW, slotsW]
   have hlen2 : (recW v (u + 1) 0).length = (recW v u (v "W3b")).length + (v "ell" + 1) := by
     rw [hlenT, tripsW_succ_length]
-  refine ⟨I2.congr' (fun w hw ↦ tripsW_lt_dim v h (u + 1) (by omega) w
+  refine ⟨brInv_congr I2 (fun w hw ↦ tripsW_lt_dim v h (u + 1) (by omega) w
       (by simpa [recW, slotsW] using hw))
     (fun m hm x _ ↦ ?_) (fun m hm x _ q _ ↦ ?_), ?_⟩
   · unfold tripAmp

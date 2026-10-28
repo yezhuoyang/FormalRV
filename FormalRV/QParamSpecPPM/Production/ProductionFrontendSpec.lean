@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.Production.ProductionFrontend
 
-/-! The generated obligation interface to existing source-specification transport.
-Only source correctness, the generated conditions and explicit specification budgets remain
-client premises. Target semantic composition is assembled by the frontend and shared producer. -/
+/-!
+# Generated obligations and source-specification transport
+
+This module connects the generated obligation interface to source-specification transport:
+`Generated.correct`, `Generated.exact_source` and `Generated.approximate_source`. Only source correctness,
+the generated conditions and explicit specification budgets remain client premises. Target semantic
+composition is assembled by the frontend and the shared producer.
+-/
 
 set_option autoImplicit false
 

@@ -14,7 +14,7 @@
    outcome records one instance consumes) is a function of the template alone —
    that is what makes the allocator (P6) independent of rotations.
 
-   ★ SEMANTIC CONTRACT (per template, independent of placement): on fresh, clean
+   SEMANTIC CONTRACT (per template, independent of placement): on fresh, clean
      resource sites, the instantiated template realises its rotation up to junk
      on those sites — exactly for Phase/Frame/Quarter/Inject, within synthEps[e]
      for Synth.  Lean: `GenericQuarterCapsule`, `GenericTCapsule`, `Synthesis`.

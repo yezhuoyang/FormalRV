@@ -63,7 +63,7 @@ section Pending
 variable (gs : GadgetEnv) (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
 
-/-- ★ **The run rule, as a hypothesis**: every admitted run, at any block offsets and from any
+/-- **The run rule, as a hypothesis**: every admitted run, at any block offsets and from any
 state, is sound against its block. -/
 def RunSound (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop) : Prop :=
   ∀ (cfg : Placement) (env : VarEnv) (σ : Cursor) (n mn : Nat) (c : Circ) (st : ACursor)
@@ -88,7 +88,7 @@ theorem runSound_mixed (ccz : Bool) (tof : TofForm) (hcert : SynthCert genv ae d
   fun cfg env σ n mn c st bb am hL hst h ↦
     mixed_sound_with hcert cfg hL env σ ccz tof n mn c st bb am hst h
 
-/-- ★ **Pending runs**, flushed at block offsets `n mn`. -/
+/-- **Pending runs**, flushed at block offsets `n mn`. -/
 theorem pendL_sound_with (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop)
     (hrun : RunSound gs genv ae dim D Bmax Rmax pol eps ccz tof adm) (cfg : Placement)
     (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv) (σ : Cursor) :

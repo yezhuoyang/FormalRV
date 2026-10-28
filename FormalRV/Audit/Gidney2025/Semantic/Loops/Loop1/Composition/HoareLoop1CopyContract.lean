@@ -2,8 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupContract
 import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailWindow
 
-/-! Both actual copy calls in the first loop consume the original coherent cascade row.
-All admission facts, including the clipped final window, follow from the parent source guard. -/
+/-!
+# Copy calls of the first loop and the cascade contract
+
+This module shows that both actual copy calls in the first loop (`parsed_copy`, `parsed_uncopy`: calls of
+`cxCascade` at the clipped `width`) consume the original coherent cascade row. All admission facts,
+including the clipped final window, follow from the parent source guard: `geometry_at_iteration` shows
+that the last clipped copy never reads padding past the exponent register, and
+`copy_contract_at_iteration` applies the universal source row with its guard discharged. This is call
+admission and contract use; the surrounding state handoffs remain explicit.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -34,7 +42,7 @@ def uncopyStatement : Circ := match iteration with
   | _ => .skip
 
 def args : List GExpr :=
-  [HoareTailWindow.copyWidth, .lit 1,
+  [ResourceProof.tailCopyWidth, .lit 1,
     .add (.var "expBase") (.mul (.var "j") (.var "w1")), .lit 1, .var "addrBase"]
 
 theorem parsed_copy : copyStatement = .call "cxCascade" args .idM := rfl
@@ -54,7 +62,7 @@ theorem argument_values (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
     args.map (fun e ↦ e.eval (callEnv v j) aenv) =
       [values v j "n", values v j "cStride", values v j "cBase",
         values v j "tStride", values v j "tBase"] := by
-  simp [args, HoareTailWindow.copyWidth, nexpr_eval, callEnv, parentEnv, values, width]
+  simp [args, ResourceProof.tailCopyWidth, nexpr_eval, callEnv, parentEnv, values, width]
   split <;> omega
 
 /-- The last clipped copy never reads padding past the exponent register. -/

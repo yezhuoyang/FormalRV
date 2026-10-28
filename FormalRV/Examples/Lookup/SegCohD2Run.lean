@@ -1,76 +1,38 @@
-/-
-  **`lkSegResidual` IS DISCHARGED — `unaryQROMSegCoh`'s obligation HOLDS at d = 2, on the REAL
-  lowering, with NO hypotheses.**
-
-  `unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC` is a closed `Prop`:
-  no arguments, no side conditions, `lkSegResidual_holds` fully proved. `lkSegC` is the actual
-  `elabAt … |>.toBaseCom` term (`SegCohD2.lkSegC_is_the_lowering`), not a `∀ C`.
-
-  ⚠⚠ **IT IS DELIBERATELY *NOT* NAMED `unaryQROMSegCoh_correct`, AND THAT IS NOT MODESTY.**
-  `ctx2` pins `d = 2` and `dim = 10`. **Every other `<block>_correct` in this corpus is GENERIC** —
-  universally quantified over `c : Ctx`, `dim` and the block's parameters (`mcz_correct`,
-  `gidneyInterior_correct`, `djOracle_correct`, `gadgetPaper_correct`, …). `survey_basis_rows.py`
-  keys on the stem and would count a point instance as equal to those, which would overstate the
-  corpus. ⇒ **the row is NOT counted closed until this is generic.**
-
-  ## ⚠⚠⚠ AND THE DEBT IS `d` **AND `T` AND `W`** — AN EARLIER DRAFT OF THIS HEADER SAID "`d`" ALONE
-
-  An adversarial re-check found what that draft hid, and it is the thing that would have turned a
-  later rename into a false green. **`ctx2` also pins the QROM TABLE TO A CONSTANT**:
-  `ListDriver.lean:656` `arrs := [("T", fun _ => ((1:Nat):ℂ))]`, matched circuit-side by
-  `aenvT := [("T", fun _ => 1)]` — i.e. `T = [1,1,1,1]`. It pins `W = 2` and the whole wire layout
-  (`addrBase 0, ancBase 2, posBase 4, posStride 1, ctlW 6, cb 7`) too.
-
-  At a CONSTANT table the `ensures` value `xorLow(W, y, u*T[tOff+base+k])` **does not depend on the
-  address `k`**, so the block's entire data action collapses — which is exactly what this file's own
-  `outVec_is_cnot` says: `outVec = uc_eval (CNOT 6 4) * inVec`. ⇒ **the row proved here never
-  exercises the address→data dependence that is the whole point of a QROM.** A circuit that ignored
-  the address band satisfies it: measured, a bare `Com.embedU (BaseUCom.CNOT 6 4)` — one gate, no
-  address register, no ancilla, no measurement — meets the same `specTriple` at every admitted
-  `(jy < 4, ju < 2)` and six α, residual EXACTLY `0.0`.
-
-  ⇒ **DO NOT rename to `_correct` on freeing `d` alone.** The generalisation must free `T` (or at
-  minimum instantiate a NON-CONSTANT one) or the ledger gains a row that a single CNOT satisfies.
-  ★ The sibling `LookupD1.lean`, landed in the SAME commit, DID pick a non-constant table
-  (`T = [1,2]`, and its two lowered leaves genuinely differ) and says so in its header. The standard
-  was applied to one file and not the other; this note is the correction.
-
-  ⚠ Also not a theorem anywhere: `SProp'.holds lkDefs 64 ctx2 lkSegReq.requires`. `ctx2` IS admitted
-  by all thirteen of the seg block's conjuncts (checked), and `CohD2.lkCoh_requires_holds_at_d2`
-  proves it for `lkCohReq`'s TEN — but that is a different block. `ListDriver.lean:647` §5b asserts
-  the seg version in prose. It cannot cause vacuity (`specTriple` never consumes `requires`), but it
-  is asserted and unproved.
-
-  ★ AND IT CLOSES A SECOND ROW THE SAME WAY: `CohD2.lkCohResidual_of_lkSegResidual` shows
-  `unaryQROMCoh`'s residual IS `lkSegResidual` at `ju = 1`, so `unaryQROMCoh_row_at_d2` follows
-  with no further circuit work.
-
-  ## THREE FINDINGS FROM THE PROOF, WORTH KEEPING
-  1. **THE OUTER AND INNER LEVELS ARE THE SAME LEMMA.** At `d = 2` the recursion's net data
-     unitary at depth `d-1` is a single `CX(an,tg)`, so the outer prefix has the SAME five-gate
-     shape as the inner one. One parametric `block_run` is instantiated three times — no
-     per-level bespoke proof.
-  2. ⚠ **THE `when` BODY'S `CZ` IS NOT A GLOBAL PHASE AND MUST NOT BE DROPPED.** `branch1` shows
-     the `|1⟩` ancilla branch carries `(-1)^(f ct ∧ f ad)` — a sign that DEPENDS on the address,
-     hence a RELATIVE phase inside the `k`-superposition. `recC5` (`Bd·X_r·Bd = X_r`) cancels it.
-     Reading `H;CX;H` as invisible breaks the DATA marginal, not merely a phase.
-     (`LookupStructure.demoCorr_on_basis` may drop it only because its state is a single label.)
-  3. ★ **`posOut` IS THE EXACT LINE WHERE `u < 2` IS LOAD-BEARING** — `|u⟩_q[ctlW]` is a one-wire
-     band so the `assumes` sees only `testBit u 0`, while `xorLow(W,y,u*T[k])` sees `testBit u 1`
-     too. This is `SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable` from the constructive side, and
-     it is why the bounds in the binder prefix are part of the claim.
-
-  ⚠ `f_to_vec_CCX` (`Core/GateDecompositions.lean:81`) IS axiom-clean despite a docstring saying
-  "modulo CCX_PHASE_CANCEL sorry" — verified by `#print axioms`. Do not route around it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Lookup.SegCohD2
 import FormalRV.Examples.Lookup.CohD2
 import FormalRV.Core.GateDecompositions
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.MeasuredANDUncompute
 import FormalRV.QPE.ControlledGates
+
+/-!
+# The `unaryQROMSegCoh` and `unaryQROMCoh` rows at `d = 2`, on the real lowering
+
+This module discharges `SegCohD2.lkSegResidual` (`lkSegResidual_holds`) by computing the run of the lowered
+channel `lkSegC` (`seg_run`), so `unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC` holds
+with no hypothesis, and `unaryQROMCoh_row_at_d2` follows through `CohD2.lkCoh_row_at_d2_of_lkSeg_residual`.
+One parametric `block_run` describes each measure-uncompute level of the recursion; `branch1` shows that the
+`when` body's `CZ` carries an address-dependent relative phase, which `recC5` cancels, and `posOut` is where
+the binder bound `u < 2` is used. The context `ctx2` fixes `d = 2`, `W = 2`, the wire layout and the constant
+table `T = [1,1,1,1]`, at which the target is the input under `CNOT 6 4` (`outVec_is_cnot`), so the rows
+are point instances rather than generic `_correct` theorems.
+
+## Scope
+The point `ctx2` is `addr [0,1]`, `anc [2,3]`, `pos [4,5]` (stride 1), `ctlW 6`, records `[7,8,9]`, `dim 10`.
+At its constant table the `ensures` value `xorLow(W, y, u*T[k])` does not depend on the address `k`, so a
+single `CNOT 6 4` with no address register, ancilla or measurement meets the same triple: these rows do not
+exercise the address-to-data dependence. The generic rows, at an arbitrary table, are
+`FormalRV.Examples.Lookup.ArbCtx.lkSeg_row_at_an_arbitrary_ctx` and `Rows.unaryQROMCoh_correct`. That `ctx2` satisfies the block's thirteen
+`requires` conjuncts is not proved here; `specTriple` does not consume `requires`.
+
+## Proof notes
+At `d = 2` the net data unitary of the inner level is a single `CX(an, tg)`, so the outer prefix has the same
+five-gate shape as the inner one and `block_run` is instantiated three times. The `branch1` sign
+`(-1)^(f ct ∧ f ad)` is a relative phase inside the address superposition: reading `H;CX;H` as invisible
+breaks the data marginal. In `posOut` the `assumes` sees only bit 0 of `u` (`ctlW` is one wire) while
+`xorLow` also sees bit 1; this is the constructive side of `SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -82,7 +44,7 @@ set_option maxRecDepth 100000
 namespace FormalRV.Examples.Lookup.SegCohD2Run
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.SegCohD2
 open FormalRV.QParamSpec.QParamSpec
@@ -92,10 +54,10 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
-/-! ## §A-§F THE CIRCUIT -/
+/-! ## §A-§F The circuit -/
 
 /-- the unitary prefix of one measure-uncompute block. -/
 noncomputable def vU (an ct ad tg : Nat) : Square 10 :=
@@ -392,7 +354,7 @@ theorem bodyCom_pure (an ct ad : Nat) (x : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ) :
           (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
   rw [cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, hb]
 
-/-! ## ★★★★★★ THE BLOCK RUN — two equal-weight branches differing by an `X` on the record -/
+/-! ## The block run — two equal-weight branches differing by an `X` on the record -/
 
 theorem block_run (an ct ad tg r : Nat)
     (han : an < 10) (hct : ct < 10) (had : ad < 10) (htg : tg < 10) (hr : r < 10)
@@ -546,20 +508,20 @@ theorem PR_CCX (w a b c : Nat) (hw : w < 10) (ha : a < 10) (hb : b < 10) (hc : c
 /-! ## the whole channel -/
 
 noncomputable def innerCom (r : Nat) : BaseCom 10 :=
-  Com.useq (Com.embedU (FormalRV.BQAlgo.Gate.toUCom 10 (Gate.CCX 3 0 2)))
+  Com.useq (Com.embedU (FormalRV.Arithmetic.Gate.toUCom 10 (Gate.CCX 3 0 2)))
     (Com.useq (Com.useq (Com.useq Com.cskip Com.cskip) (Com.embedU (BaseUCom.CNOT 2 4)))
       (Com.useq (Com.embedU (BaseUCom.CNOT 3 2))
         (Com.useq (Com.useq (Com.useq Com.cskip Com.cskip) (Com.embedU (BaseUCom.CNOT 2 4)))
           (Com.useq (Com.embedU (BaseUCom.CNOT 3 2)) (blockCom 2 3 0 r)))))
 
 noncomputable def segCom : BaseCom 10 :=
-  Com.useq (Com.embedU (FormalRV.BQAlgo.Gate.toUCom 10 (Gate.CCX 6 1 3)))
+  Com.useq (Com.embedU (FormalRV.Arithmetic.Gate.toUCom 10 (Gate.CCX 6 1 3)))
     (Com.useq (innerCom 7)
       (Com.useq (Com.embedU (BaseUCom.CNOT 6 3))
         (Com.useq (innerCom 8)
           (Com.useq (Com.embedU (BaseUCom.CNOT 6 3)) (blockCom 3 6 1 9)))))
 
-/-- ★★★★★★ **THE LOWERING IS THIS TERM** — `rfl` against `lkSegC`. -/
+/-- **THE LOWERING IS THIS TERM** — `rfl` against `lkSegC`. -/
 theorem segCom_pin : lkSegC = segCom := rfl
 
 theorem innerCom_pure (r : Nat) (x : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ) :
@@ -581,7 +543,7 @@ theorem innerCom_pure (r : Nat) (x : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ) :
   rw [cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure,
     cEval_embedU_pure, hv]
 
-/-- ★★★★★ **ONE RECURSIVE LEVEL** — the net data unitary is `CX(3,4)`. -/
+/-- **ONE RECURSIVE LEVEL** — the net data unitary is `CX(3,4)`. -/
 theorem inner_run (r : Nat) (hr : r < 10) (hra : r ≠ 2) (hrc : r ≠ 3) (hrd : r ≠ 0) (hrt : r ≠ 4)
     (y : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
     (hy2 : BaseUCom.proj 2 10 false * y = y)
@@ -610,7 +572,7 @@ theorem X_vU (w : Nat) (hw : w < 10) (hw1 : w ≠ 1) (hw3 : w ≠ 3) (hw4 : w �
             (by norm_num) (by norm_num) (by norm_num) hw6 hw1 hw3))))
 
 
-/-! ## ★★★★★★★ THE RUN OF THE WHOLE BLOCK -/
+/-! ## The run of the whole block -/
 
 theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
     (hv2 : BaseUCom.proj 2 10 false * v = v) (hv3 : BaseUCom.proj 3 10 false * v = v)
@@ -683,13 +645,7 @@ theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
   abel
 
 
-/-! ## §G-§H THE SPEC -/
-
 /-! ## §1 the two writers, off the parse -/
-
-noncomputable def posBand : Band :=
-  Band.strided .q (.var "posBase")
-    (.add (.var "posBase") (.mul (.var "posStride") (.var "W"))) (.var "posStride")
 
 noncomputable def wrapW (e : SExpr) : Writer :=
   Writer.tensor
@@ -721,9 +677,6 @@ theorem postKet_pin :
 
 theorem preW_isBasis : isBasisWriter preW = true := rfl
 theorem postW_isBasis : isBasisWriter postW = true := rfl
-
-/-! ## §2 the `toVec` normal form of a `Σ k . α(k) * basisWriter` (`toVec_sumBasis`, in
-`QParamSpec/QParamMeaning.lean`) -/
 
 /-! ## §3 the four-term normal forms -/
 
@@ -763,7 +716,7 @@ theorem mul_map_sum (U : Square 10) (a : Nat → ℂ) (F : Nat → BasisFn) : �
       simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul,
         mul_map_sum U a F t]
 
-/-- ★★★★★ **THE BASIS ASSIGNMENT A `wrapW e` WRITES, WIRE BY WIRE.**  The pos value stays an
+/-- **THE BASIS ASSIGNMENT A `wrapW e` WRITES, WIRE BY WIRE.**  The pos value stays an
     UNEVALUATED `e`, so this one lemma serves both the `assumes` and the `ensures`. -/
 theorem wrapW_at (e : SExpr) (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) (i : Nat) :
     basisOf lkDefs 64 (cK jy ju g j) (wrapW e) (fun _ => false) i
@@ -788,7 +741,7 @@ theorem wrapW_at (e : SExpr) (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) (i : Nat)
     have e6 : ¬ (i = 6) := by omega
     simp [e0, e1, e2, e3, e4, e5, e6]
 
-/-- ★★★★★★ **`xorLow(W, y, u·T[…])` AT `d = 2` IS THE NAT XOR `y ^^^ u`** — evaluated off the
+/-- **`xorLow(W, y, u·T[…])` AT `d = 2` IS THE NAT XOR `y ^^^ u`** — evaluated off the
     parse (`find_xorLow`, `find_bit`), at every admitted `(y, u)`. -/
 theorem xorVal (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) (j : Nat) :
     toN (SExpr.evalF lkDefs 64 (cK jy ju g j) xorE) = jy ^^^ ju := by
@@ -800,7 +753,7 @@ theorem xorVal (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) (j 
     norm_num [Int.emod_def, show Nat.xor 0 0 = 0 from rfl, show Nat.xor 0 1 = 1 from rfl,
       show Nat.xor 1 0 = 1 from rfl, show Nat.xor 1 1 = 0 from rfl] <;> rfl
 
-/-- ★★★★★★ **AND ON THE TWO POS WIRES IT IS `y XOR u` / `y` — bit 1 of `u` IS INVISIBLE.**
+/-- **AND ON THE TWO POS WIRES IT IS `y XOR u` / `y` — bit 1 of `u` IS INVISIBLE.**
     That is exactly why the row is FALSE at `u = 2` (`lkSeg_outVec_differs_u0_u2`) and TRUE on the
     binder range `u < 2`. -/
 theorem posOut (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) (j : Nat) :
@@ -817,7 +770,7 @@ theorem yVal (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) :
     toN (SExpr.evalF lkDefs 64 (cK jy ju g j) (SExpr.var "y")) = jy := by
   simp [cK, ctxAt, ctx2, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
 
-/-- ★★★★★★ **THE `ensures` BASIS ASSIGNMENT IS THE `assumes` ONE WITH `CX(6,4)` APPLIED.** -/
+/-- **THE `ensures` BASIS ASSIGNMENT IS THE `assumes` ONE WITH `CX(6,4)` APPLIED.** -/
 theorem basis_rel (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) (j i : Nat) :
     basisOf lkDefs 64 (cK jy ju g j) postW (fun _ => false) i
       = update (basisOf lkDefs 64 (cK jy ju g j) preW (fun _ => false)) 4
@@ -834,7 +787,7 @@ theorem basis_rel (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) 
     have e6 : ¬ (i = 6) := by omega
     simp [e0, e1, e4, e5, e6]
 
-/-- ★★★★★★★ **THE `ensures` STATE IS `CX(ctlW, posBase)` APPLIED TO THE `assumes` STATE.** -/
+/-- **THE `ensures` STATE IS `CX(ctlW, posBase)` APPLIED TO THE `assumes` STATE.** -/
 theorem outVec_is_cnot (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) :
     outVec jy ju g = uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * inVec jy ju g := by
   rw [inVec_nf, outVec_nf, mul_map_sum]
@@ -843,7 +796,7 @@ theorem outVec_is_cnot (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → 
   exact congrArg _ (f_to_vec_congr 10 _ _ (fun i _ => basis_rel jy ju hjy hju g j i))
 
 
-/-! ## §I ★★★★★★★ THE ROW -/
+/-! ## §I The row -/
 
 theorem preAt_false (jy ju : Nat) (g : ℕ → ℂ) (j w : Nat)
     (h0 : w ≠ 0) (h1 : w ≠ 1) (h4 : w ≠ 4) (h5 : w ≠ 5) (h6 : w ≠ 6) :
@@ -851,7 +804,7 @@ theorem preAt_false (jy ju : Nat) (g : ℕ → ℂ) (j w : Nat)
   rw [preW, wrapW_at]
   simp [h0, h1, h4, h5, h6]
 
-/-- ★★★★★ **THE `assumes` STATE IS CLEAN ON THE ANCILLA AND RECORD BANDS** — the hypothesis
+/-- **THE `assumes` STATE IS CLEAN ON THE ANCILLA AND RECORD BANDS** — the hypothesis
     `seg_run` needs, at every wire it needs it. -/
 theorem inVec_supp (jy ju : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 10)
     (h0 : w ≠ 0) (h1 : w ≠ 1) (h4 : w ≠ 4) (h5 : w ≠ 5) (h6 : w ≠ 6) :
@@ -859,7 +812,7 @@ theorem inVec_supp (jy ju : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 10)
   rw [inVec_nf]
   exact proj_false_map 10 w hw _ _ _ (fun j _ => preAt_false jy ju g j w h0 h1 h4 h5 h6)
 
-/-- ★★★★★★★ **THE RESIDUAL IS DISCHARGED.** -/
+/-- **THE RESIDUAL IS DISCHARGED.** -/
 theorem lkSegResidual_holds : lkSegResidual := by
   unfold lkSegResidual
   intro jy hjy ju hju g
@@ -877,7 +830,7 @@ theorem lkSegResidual_holds : lkSegResidual := by
         (by norm_num) (by norm_num)),
     outVec_is_cnot jy ju hjy hju g]
 
-/-- ★★★★★★★ **THE ROW.**  `specTriple` at the block's own `Req`, the file's own `DefEnv`, the
+/-- **THE ROW.**  `specTriple` at the block's own `Req`, the file's own `DefEnv`, the
     separated `d = 2` point, and the REAL lowering `lkSegC` — with NO hypothesis. -/
 theorem unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC :=
   lkSeg_row_at_d2_of_residual lkSegResidual_holds
@@ -919,11 +872,11 @@ theorem unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC
 #print axioms unaryQROMSegCoh_row_at_d2
 
 
-/-! ## ★ AND THE SIBLING ROW FALLS OUT — `unaryQROMCoh` NEEDS NO FURTHER CIRCUIT WORK
+/-! ## And the sibling row falls out — `unaryQROMCoh` needs no further circuit work
 
 `unaryQROMCoh`'s gadget body is a single call to `unaryQROMSegCoh` at `u = 1`, so
 `CohD2.lkCohResidual_of_lkSegResidual` turns the residual just discharged into that row's own.
-⚠ Same naming discipline as above: `ctx2` pins `d = 2`, so this is `_row_at_d2`, NOT `_correct`. -/
+Same naming discipline as above: `ctx2` pins `d = 2`, so this is `_row_at_d2`, NOT `_correct`. -/
 
 theorem unaryQROMCoh_row_at_d2 :
     specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC :=

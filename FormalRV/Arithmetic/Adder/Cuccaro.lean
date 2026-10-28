@@ -1,23 +1,21 @@
-/-
-  FormalRV.Arithmetic.Adder.Cuccaro
-  ─────────────────────────────────
-  The exact-budget full Cuccaro ripple adder, packaged as an instance of
-  the layout-parametric `Adder` interface (`FormalRV/Arithmetic/Adder.lean`).
-
-  Layout (width `n`, base offset `q`, span `2n+1`):
-  - `q + 0`        : carry-in qubit (`ancClean := f q = false`).
-  - `q + 2i + 1`   : augend / running-sum bit `i` (modified in place).
-  - `q + 2i + 2`   : addend bit `i` (restored).
-
-  All five interface obligations are discharged from the symbolic and
-  decoded Cuccaro correctness theorems already proved in
-  `Cuccaro/CuccaroFull.lean` and `Cuccaro/CuccaroDecoded.lean`.
--/
 import FormalRV.Arithmetic.Adder
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 
-namespace FormalRV.BQAlgo
+/-!
+# The Cuccaro ripple adder as an `Adder` instance
+
+This module packages the exact-budget full Cuccaro ripple adder `cuccaro_n_bit_adder_full` as
+`cuccaroAdder`, an instance of the layout-parametric `Adder` interface. For width `n` and base `q` the
+block spans `2n+1` qubits: the clean carry-in at `q`, augend (running-sum) bit `i` at `q + 2i + 1`,
+modified in place, and addend bit `i` at `q + 2i + 2`, restored. The interface obligations are discharged
+from the symbolic and decoded Cuccaro theorems of `Cuccaro/CuccaroFull.lean` and
+`Cuccaro/CuccaroDecoded.lean`, through the bridges `decodeReg_augend_eq_target` and
+`decodeReg_addend_eq_read`, the per-bit lemmas `cuccaro_target_val_testBit` and
+`cuccaro_read_val_testBit`, and the carry extensionality lemma `Adder.carry_ext_below`.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -210,4 +208,4 @@ def cuccaroAdder : Adder where
     rw [← hagree q (by unfold inBlock; omega) (by intro i hi; constructor <;> omega)]
     exact hclean
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

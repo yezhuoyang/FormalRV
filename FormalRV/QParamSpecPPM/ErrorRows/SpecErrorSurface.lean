@@ -4,8 +4,12 @@ import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpecPPM.Surface.SpecSyntaxEquality
 
 /-!
-Checked source-row emission. The existing parsers read both ends, and structural equality checks
-that the emitted row is exactly the parsed approximation transformation. These checks preserve
+# Checked source-row error emission
+
+This module emits source rows with error budgets. The parsers read both ends (`readQuantum`, `read`,
+`ParsedRow`), and structural equality checks that the emitted row is exactly the parsed approximation
+transformation: an `Emission` carries `Emission.sameClauses`, `Emission.eight_obligations` and
+`Emission.totalErrorMatches`, and `checkRecurrence` and `annotate` produce one. These checks preserve
 clauses; they do not prove local compilation, continuity, resource counts or the error recurrence.
 -/
 

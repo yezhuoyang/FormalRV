@@ -1,4 +1,4 @@
-import FormalRV.Compile.Injection.CanonicalQuarterDiscard
+import FormalRV.Compile.Injection.Canonical.CanonicalQuarterDiscard
 import FormalRV.Examples.CompilerExport.QuarterCapsuleControls
 
 /-! Actual exported quarter corrections after helper discard, plus an entangled-input

@@ -1,12 +1,12 @@
 {
   "generation": {
-    "cpu_seconds": 1040.5288209999999,
-    "certificate_md5": "d62aab4b03a65e34ca5f2c3c7095106f",
+    "cpu_seconds": 682.618007,
+    "certificate_md5": "b8433b45873751ff8ecae9b20a29d4cf",
     "runtime": {
-      "exact_ns": "11504525379025000",
-      "seconds": 11504525.379025,
-      "hours": 3195.701494173611,
-      "days": 133.15422892390046
+      "exact_ns": "11504525410698712",
+      "seconds": 11504525.410698712,
+      "hours": 3195.7015029718646,
+      "days": 133.15422929049436
     },
     "engine": {
       "unit_forms": 72,
@@ -15,7 +15,7 @@
       "memo_hits": 7090266,
       "certificates_checked": 0,
       "certificates": 146,
-      "longest_unit_alone_ticks": 16273042,
+      "longest_unit_alone_ticks": 8136587768,
       "unit_gadgets": [
         "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
         "cxCascade", "gExpAllMeasure", "gIdealIQFTRead", "gRunwayAdd",
@@ -34,7 +34,7 @@
     }
   },
   "detail": {
-    "longest_path_ticks": 23009050758050,
+    "longest_path_ticks": 11504525410698712,
     "coverage": {
       "joint_pauli_product_measurement": "621563907350",
       "ideal": "1765912036852",
@@ -51,14 +51,14 @@
       "memo_hits": 7090266,
       "certificates_checked": 147,
       "certificates": 146,
-      "longest_unit_alone_ticks": 16273042,
-      "walk_cpu_seconds": 598.250256
+      "longest_unit_alone_ticks": 8136587768,
+      "walk_cpu_seconds": 451.925743
     }
   },
-  "cpu_seconds": 1642.190489,
+  "cpu_seconds": 1137.4805969999998,
   "certificate": {
-    "file": "compiler/_scratch/ge2021fixed-20261023/hrs/GE2021Fixed.qppm.cert",
-    "md5": "d62aab4b03a65e34ca5f2c3c7095106f",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/84db1f58-4b2a-40c8-b520-8e3f78dda55d/scratchpad/fr/hrs/GE2021Fixed.qppm.cert",
+    "md5": "b8433b45873751ff8ecae9b20a29d4cf",
     "unit_schedules": 146,
     "checked": 147
   },
@@ -76,10 +76,10 @@
   "services": {
     "label": "GE2021Fixed.qppm",
     "tick": {
-      "exact_ns": "500",
-      "seconds": 5e-07,
-      "hours": 1.3888888888888888e-10,
-      "days": 5.787037037037037e-12
+      "exact_ns": "1",
+      "seconds": 1e-09,
+      "hours": 2.777777777777778e-13,
+      "days": 1.1574074074074075e-14
     },
     "services": [
       {
@@ -103,10 +103,10 @@
       {
         "name": "measured_outcome_reaction",
         "duration": {
-          "exact_ns": "10000",
-          "seconds": 1e-05,
-          "hours": 2.777777777777778e-09,
-          "days": 1.1574074074074075e-10
+          "exact_ns": "15136",
+          "seconds": 1.5136e-05,
+          "hours": 4.204444444444444e-09,
+          "days": 1.7518518518518519e-10
         }
       },
       {
@@ -139,10 +139,10 @@
       {
         "name": "rotation_t_step",
         "duration": {
-          "exact_ns": "42000",
-          "seconds": 4.2e-05,
-          "hours": 1.1666666666666667e-08,
-          "days": 4.861111111111112e-10
+          "exact_ns": "47136",
+          "seconds": 4.7136e-05,
+          "hours": 1.3093333333333333e-08,
+          "days": 5.455555555555556e-10
         }
       }
     ],
@@ -161,7 +161,7 @@
       {
         "name": "reaction",
         "source": "Library/1905.09749/source/main.tex:75",
-        "text": "A measured outcome is usable 10 us (the reaction time) after its measurement; guarded corrections and choices wait for it."
+        "text": "A measured outcome is usable one reaction time after its measurement; guarded corrections and choices wait for it. Each decode is scaled from the paper's 10 us at d = 27 by (d/27)^3, the syndrome volume of a d-round window at a fixed decoder speed (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933): 10 us x (31/27)^3 = 15.136 us at d = 31."
       },
       {
         "name": "ccz_states",
@@ -176,7 +176,7 @@
       {
         "name": "rotation_steps",
         "source": "OURS",
-        "text": "A synthesized rotation with k T states takes k sequential T-teleport steps on its axis qubits, each a joint measurement (31 us), an ancilla readout (1 us) and the reaction for its fix-up (10 us)."
+        "text": "A synthesized rotation with k T states takes k sequential T-teleport steps on its axis qubits, each a joint measurement (31 us), an ancilla readout (1 us) and the reaction for its fix-up (15.136 us)."
       },
       {
         "name": "y_states",
@@ -246,12 +246,15 @@
     },
     {
       "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qppm.services",
-      "joined_bytes_md5": "255ea3109654f8b8a7beda291d095cd2"
+      "joined_bytes_md5": "2009e544e0358c133f119a4f1f53e662"
     }
   ],
-  "producing_executable_md5": "ce358d23ad719396c59c25fc57181afb",
-  "uncommitted_sources": [],
-  "source_revision": "52bf8fc7caa7f5fa8989a834a48293408688157e",
+  "producing_executable_md5": "a49f49269c7200d100192e4d3ae7b7e3",
+  "uncommitted_sources": [
+    "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qppm.runtime",
+    "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.qppm.services"
+  ],
+  "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
   "label": "GE2021Fixed.qppm",
   "layer": "qppm",
   "paper": "ge2021fixed",
@@ -261,35 +264,35 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "11504525379025000",
-      "seconds": 11504525.379025,
-      "hours": 3195.701494173611,
-      "days": 133.15422892390046
+      "exact_ns": "11504525410698712",
+      "seconds": 11504525.410698712,
+      "hours": 3195.7015029718646,
+      "days": 133.15422929049436
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "6875246724144521573000",
-      "seconds": 6875246724144.521,
-      "hours": 1909790756.7068117,
-      "days": 79574614.86278382
+      "exact_ns": "6875287951105266136744",
+      "seconds": 6875287951105.267,
+      "hours": 1909802208.6403518,
+      "days": 79575092.02668132
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "11504525379025000",
-      "seconds": 11504525.379025,
-      "hours": 3195.701494173611,
-      "days": 133.15422892390046
+      "exact_ns": "11504525410698712",
+      "seconds": 11504525.410698712,
+      "hours": 3195.7015029718646,
+      "days": 133.15422929049436
     },
     "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "f3d0b6f06ece3018a2471fcdf30eeb15",
-    "spec_md5": "2743fa1dfecf11949dad3b9f357ab1d8",
-    "source_revision": "52bf8fc7caa7f5fa8989a834a48293408688157e",
+    "check_report_md5": "d50b1f47b0d664e8b2ca2892b458391d",
+    "spec_md5": "8ef19da88d796c6cb530e7728aafb547",
+    "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

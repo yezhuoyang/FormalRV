@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage3b
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab4
 
 /-!
-The reverse third loop's member labels are spectator-local off its record band, slot, flag,
-workspace, residue rail and dlog rail (`SpectU3`), hold the reading on the forward records, and
-its row's forgotten wires do not depend on the reading.
+# Spectator locality of the reverse third loop's labels
+
+This module shows that the reverse third loop's member labels are spectator-local off its record band, slot,
+flag, workspace, residue rail and dlog rail (`SpectU3`): its input and output labels read the spectator word
+there (`tpInIn_spect`, `tpOutIn_spect`) and ignore it elsewhere (`tpInIn_reg`, `tpOutIn_reg`). The keyed
+stage over the readings of the forward records is assembled in `OnePrimeStage5b` and `OnePrimeStage5c`.
 -/
 
 set_option autoImplicit false

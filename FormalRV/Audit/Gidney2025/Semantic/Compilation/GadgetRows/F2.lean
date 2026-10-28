@@ -1,5 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.GadgetRows.Defs
 
+/-!
+# Gidney2025 gadget rows: transport of the source rows
+
+This module proves the kernel fact `g25_transport` (P8): transporting the source rows `xG25_source`
+along the plan `xG25_plan` gives exactly the artifact's rows `xG25_artifact`. The check runs by
+`qppm_kernel_rfl`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

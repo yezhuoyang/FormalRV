@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepCondLookup
 
 /-!
-Fourth-loop step: the comparator on the conditional branch, through its parsed row, as the carry
-phase of the two helper rails on every admitted cross term of a retained pair-sum marginal.
+# Fourth-loop step: comparator on the conditional branch
+
+This module carries the fourth-loop step's comparator on the conditional branch, through its parsed row, as
+the carry phase of the two helper rails on every admitted cross term of a retained pair-sum marginal.
+`HoareCompareConsume.carry_row_on_pair` gives the carry phase `carryPhase` on every admitted cross term, and
+`cond_compare_stage` passes the marginal through the comparator, forgetting its record band `cmpRecs`.
 -/
 
 set_option autoImplicit false
@@ -43,7 +47,7 @@ theorem carry_row_on_pair (F : Nat) (c : Ctx) (dim off n cb : Nat)
   have hbl (u : Nat → Bool) : b u < 2 ^ n := bitWord_lt _ _
   have hal (u : Nat → Bool) : a u < 2 ^ n := bitWord_lt _ _
   have hp (u : Nat → Bool) : p u ∈ indices dim n :=
-    (mem_indices dim n _).mpr ⟨bitWord_lt _ _, pack_lt n _ _ (hal u) (hbl u)⟩
+    (mem_indices dim n _).mpr ⟨bitWord_lt _ _, FormalRV.Audit.Gidney2025.HoareCascadeCells.packed_lt n _ _ (hal u) (hbl u)⟩
   have hlab (u : Nat → Bool) (hu : StrictCells off n cb u) :
       ∀ q < dim, u q = lab off n cb (p u).1 (p u).2 q := by
     apply lab_of_facts dim off n cb (a u) (b u) (hal u) u
@@ -75,7 +79,7 @@ open ResourceProof (gDefs gCmpReq)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets marginal_stage satCells_of_marginal evalLin
   supported_of_satCells meets_invariant)
 open scoped BigOperators ComplexOrder
@@ -130,13 +134,13 @@ theorem cond_compare_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
     intro p hp q hq
     have := hK q hq
     simp only [L, carryZ, flagC, recCmp, flag, ModAddBackRow.flagW, List.mem_append,
-      mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩ <;> dsimp only <;> omega
   have cells (u : Nat → Bool) (hu : Meets L u) :
       HoareCompareConsume.StrictCells (v "accBase") (v "f" + 1) (cmpBase v) u := by
     refine ⟨fun i hi ↦ ?_, ?_, fun k hk ↦ ?_⟩
     · have := hu _ (List.mem_append_left _ (List.mem_append_left _
-        ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
       simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using this
     · rw [← hflag]
       exact hu _ (List.mem_append_left _ (List.mem_append_right _ List.mem_cons_self))

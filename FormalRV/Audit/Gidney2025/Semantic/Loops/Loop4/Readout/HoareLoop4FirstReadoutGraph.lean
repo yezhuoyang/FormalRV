@@ -1,11 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 
+/-!
+# First readout of the fourth step on its caller family
+
+The fourth step's first readout consumes the candidate row on its actual caller family. `values` are the
+readout's call values (placed by `geometry`), `address` and `beta` the retained address and rail word,
+`retained_address` and `measured_word` read them off the caller's labels, and `first_readout` is the readout's
+result.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 2500000
-
-/-! The fourth step's first readout consumes the candidate row on its actual caller family. -/
 
 namespace FormalRV.Audit.Gidney2025
 

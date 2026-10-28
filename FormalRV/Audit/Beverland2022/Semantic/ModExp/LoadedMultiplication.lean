@@ -173,11 +173,11 @@ theorem beverland_offset_bound (F : Nat) (c : Ctx) (v : String → Nat)
     tauto
   have x (s : String) := valN_var bvDefs (F + 6) c s (v s) (hv s)
   have hbound := le_of_holds _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (valN_sub _ _ _ _ _ _ _ (x "nA") (x "ehL") (by omega)))
     (valN_fdiv _ _ _ _ _ _ 2
-      (valN_sub _ _ _ _ _ _ _ (x "N") (valN_lit _ _ _ _) (by omega))
-      (valN_lit _ _ _ _) (by decide)) hc
+      (valN_sub _ _ _ _ _ _ _ (x "N") (evalF_lit_any _ _ _ _) (by omega))
+      (evalF_lit_any _ _ _ _) (by decide)) hc
   simpa only [show 2 * v "nA" - (v "nA" + v "ehL") = v "nA" - v "ehL" by omega]
     using hbound
 

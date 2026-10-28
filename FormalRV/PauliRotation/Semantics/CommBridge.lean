@@ -1,32 +1,20 @@
-/-
-  FormalRV.PauliRotation.Semantics.CommBridge
-  ─────────────────────────────────
-  THE COMMUTATION BRIDGE — closing the layer's known gap 1:
-
-      `commF P Q = true  →  axisMat n P * axisMat n Q = axisMat n Q * axisMat n P`
-
-  i.e. the SYNTACTIC commutation test (even anticommuting-overlap count,
-  kernel-decidable) implies MATRIX commutation of the axes.  This is the
-  exchange engine every reorder/parallelization transform rests on: combined
-  with the proven `rotOf_comm`, it yields the program-level exchange lemma
-  `Rot.denote_swap` (adjacent rotations with `commF`-commuting axes swap
-  without changing the denotation).
-
-  Proof route (all mechanical):
-    §1  single-qubit: `p·q = ±q·p` with the sign decided by `pauliAC`
-        (16-case matrix computation);
-    §2  the Kronecker SIGN theorem: `opsMat n f * opsMat n g =
-        (−1)^|{i < n | AC(f i, g i)}| • (opsMat n g * opsMat n f)`
-        (induction on `n`, one Kronecker factor at a time);
-    §3  the sparse↔dense count bridge: for canonical `P` of width ≤ n the
-        dense mismatch count over `range n` IS `acCount P Q`;
-    §4  assembly: `commF` says the count is even, `(−1)^even = 1`.
-
-  Width hypotheses are NECESSARY: a factor at qubit ≥ n is invisible to the
-  `n`-qubit matrix, so the sparse and dense parities can disagree.
--/
 import FormalRV.PauliRotation.Semantics.Core
 import FormalRV.PPM.Syntax.PauliAlgebra
+
+/-!
+# Syntactic commutation implies matrix commutation of rotation axes
+
+This module proves `axisMat_comm_of_commF`: for `P` canonical (`sortedStrict`) and of width at
+most `n`, `commF P Q = true` implies `axisMat n P * axisMat n Q = axisMat n Q * axisMat n P`, so
+the kernel-decidable syntactic test (an even anticommuting-overlap count) implies matrix
+commutation of the axes. With `rotOf_comm` it yields `Rot.denote_swap`: adjacent rotations with
+`commF`-commuting axes swap without changing the denotation. The proof goes through the
+single-qubit sign `pauli_mul_sign` (decided by `pauliAC`), the Kronecker sign theorem
+`opsMat_mul_sign`, which states
+`opsMat n f * opsMat n g = (−1)^|{i < n | AC(f i, g i)}| • (opsMat n g * opsMat n f)`, and the
+sparse-to-dense count bridge `acCount_dense`. The width hypothesis is necessary, since a
+factor at qubit `≥ n` is invisible to the `n`-qubit matrix.
+-/
 
 namespace FormalRV.PauliRotation
 

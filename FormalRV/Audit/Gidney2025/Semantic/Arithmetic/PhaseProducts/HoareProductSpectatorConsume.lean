@@ -1,10 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductSourceConsume
-import FormalRV.QParamSpec.Hoare.CoherentPairs
-import FormalRV.QParamSpec.Hoare.BasisSpectator
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Basis.BasisSpectator
 
-/-! Consume the local product-release row while retaining arbitrary future spectators.
-Polarization obtains cross terms from the universal amplitude row. Structural locality
-then attaches independent ket and bra spectators without tracing them away. -/
+/-!
+# Product-release row with arbitrary future spectators
+
+This module consumes the local product-release row while retaining arbitrary future spectators. Polarization
+obtains the cross terms from the universal amplitude row (`familyLinear`, `pair_of_families`), and
+structural locality then attaches independent ket and bra spectators without tracing them away
+(`frame_pair`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

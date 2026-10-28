@@ -2,9 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductS
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAnfReadoutRelease
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4ReleaseLabels
 
-/-! Corrected ANF lookup cleanup consuming the actual product-release source row.
-Readout records are forgotten through structural locality. The generic readout row's
-outcome obligation is not discharged by this lemma and remains separately explicit. -/
+/-!
+# Corrected ANF lookup cleanup: context values and readout records
+
+This module defines the context `values` of the corrected ANF lookup cleanup and its readout records
+`readRecords`. The cleanup's consumption of the product-release source row is not proved in this module; the
+generic readout row's outcome obligation remains separately explicit.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -20,12 +24,11 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open HoareLoop1Lowering (mxBase mxCommand ventCommand)
 open HoareAnfReadoutRelease (cleared)
 open HoareProductSuperpositionConsume (canonical)
 open HoareProductReleaseConsume (endRecord records records_mem)
-open HoareLoop4ReleaseLabels (product_congr_bits)
 open TransplantedLeafSpecs.Row (gDefsHere)
 open GidneyEkera2021.SemanticProof (ppUpto)
 open LookupPP (relAct)

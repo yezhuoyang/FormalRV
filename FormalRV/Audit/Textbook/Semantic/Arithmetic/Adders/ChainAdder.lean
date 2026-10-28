@@ -1,47 +1,38 @@
-/-
-  FormalRV.Audit.Vanilla.ChainAdder —
-  ★★★★★★★★ **ONE LINK, END TO END: `majChain ⨾ umaChainRev` IS THE `adder` ROW, BY THE SEQUENCE RULE.**
-
-  ── WHAT THIS IS ─────────────────────────────────────────────────────────────
-  The first CHAINED row of the corpus.  Two gadget specs parsed from `Shor.prog` —
-  `majChain` and `umaChainRev` — each have a proved `specTriple` row (`Audit/Textbook/Proof.lean`,
-  `majChain_correct` / `umaChainRev_correct`).  This file composes those two rows with
-  `SpecTriple.seqBasisWriter` (`QParamSpec/SpecTripleSeqBasisWriter.lean`) and obtains the
-  `adder` row for the SEQUENCED circuit — WITHOUT re-proving anything about the adder.
-
-  ── WHY NOT `weakenPost` + `seqBlind` ────────────────────────────────────────
-  The user-facing recipe (`SpecTripleConseq.lean`) says: weaken A's post to B's pre, then
-  `seqBlind`.  Here the middle assertion already IS B's pre (`umaChainRev_assumes` is `rfl`), so
-  `weakenPost` is not needed.  But `seqBlind` is UNUSABLE on this pair, and on every arithmetic
-  pair in the corpus: its `hblind` asks the second command to be blind to the wires the middle
-  forgets, and a BASIS-WRITER middle forgets nothing — it names every wire in the window — while
-  the second command is a unitary that acts on exactly those wires.  `seqBlind` was built for a
-  non-writer middle (a phase/Σ assertion); the arithmetic layer is writer-shaped throughout.
-  `seqBasisWriter` is the rule for that shape, and its side condition `ChainFrame` is what this
-  file discharges on the real artifact.
-
-  ── THE SIDE CONDITION, DISCHARGED ───────────────────────────────────────────
-  `ChainFrame` has three parts, all decided here from the PARSED bands:
-    1. the middle writer's cells are in range           ← `hdim : B + 2n + 1 ≤ dim`;
-    2. the post writer names only wires the middle names ← both are the window `[B, B+2n]`
-                                                          (`mid_wires_iff`, `post_wires_sub`);
-    3. `umaChainRev`'s circuit is a pair channel `(κ ≡ 1, π = applyNat)` reading only the window
-                                                        ← `gateCom_pair` + the tree's `gWithin`
-                                                          (`cuccaro_uma_chain_reverse_within`).
-  Nothing is restated: the wires come from `wires_carryband/odd/even/top/carry`, which decode the
-  `.prog` band expressions; the window bound comes from the prior design's locality lemma.
-
-  ── THE CHECK AGAINST THE DIRECT ROW ─────────────────────────────────────────
-  `adder_correct` proves the SAME block for `gateCom dim (cuccaro_n_bit_adder_full N B)`.  That
-  circuit is `Com.useq (gateCom maj) (gateCom uma)` by `rfl` (`adder_circuit_is_chain`), so the
-  chained row and the direct row are rows for the same `(block, circuit)` — two independent proofs
-  of one obligation.  The chain uses only the two gadget rows; delete either and it breaks.  That is
-  the sensitivity the factoring arrows were missing.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainAdder`
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
+
+/-!
+# Textbook Shor: the `adder` row from `majChain ⨾ umaChainRev` by the sequence rule
+
+This module composes the two proved gadget rows parsed from `Shor.prog`, `majChain_correct` and
+`umaChainRev_correct`, with `SpecTriple.seqBasisWriter` and obtains the `adder` row for the sequenced
+circuit without re-proving anything about the adder (`adder_from_chain`). It names the middle and post
+writers as the parse states them (`midW`, `postW`, pinned by `midW_is_pinned`, `postW_is_pinned`), decodes
+their wire sets from the parsed bands (`mid_wires_iff`, `post_wires_sub`), and shows that the chained
+circuit is the direct row's circuit (`adder_circuit_is_chain`), so `adder_correct_via_chain` and
+`adder_correct` are two independent proofs of one obligation. The chain uses only the two gadget rows;
+deleting either breaks it.
+
+## Why `seqBasisWriter` and not `seqBlind`
+
+The middle assertion already is the second gadget's precondition (`umaChainRev_assumes` is `rfl`), so no
+`weakenPost` is needed. `seqBlind` is unusable on this pair and on every arithmetic pair in the corpus:
+its `hblind` asks the second command to be blind to the wires the middle forgets, and a basis-writer
+middle forgets nothing (it names every wire in the window) while the second command is a unitary acting
+on exactly those wires. `seqBasisWriter` is the rule for the writer shape.
+
+## The side condition `ChainFrame`
+
+All three parts are decided here from the parsed bands:
+
+1. the middle writer's cells are in range (`hdim : B + 2n + 1 ≤ dim`);
+2. the post writer names only wires the middle names, both being the window `[B, B+2n]`
+   (`mid_wires_iff`, `post_wires_sub`);
+3. `umaChainRev`'s circuit is a pair channel `(κ ≡ 1, π = applyNat)` reading only the window
+   (`gateCom_pair` and `cuccaro_uma_chain_reverse_within`).
+
+The wires come from `wires_carryband` and its companions, which decode the `.prog` band expressions.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -54,11 +45,11 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
-/-! ## §1  the two writers, NAMED — as the parse states them (`majChain_ensures`, `adder_ensures`) -/
+/-! ## §1  the two writers, named — as the parse states them (`majChain_ensures`, `adder_ensures`) -/
 
-/-- the middle writer: `majChain`'s `ensures` = `umaChainRev`'s `assumes`.  ⚠ Copied from the
+/-- the middle writer: `majChain`'s `ensures` = `umaChainRev`'s `assumes`.  Copied from the
     PIN `majChain_ensures`, and `midW_is_pinned` below checks it is that pin, not a paraphrase. -/
 def midW : Writer :=
   Writer.tensor
@@ -93,7 +84,7 @@ theorem postW_basis : isBasisWriter postW = true := rfl
 
 /-! ## §2  the wire sets, decoded from the parsed bands -/
 
-/-- ★ the middle writer names EXACTLY the window `[B, B + 2n]`: even offsets are the carry band,
+/-- the middle writer names EXACTLY the window `[B, B + 2n]`: even offsets are the carry band,
     odd offsets the `b` band, the top wire the final carry. -/
 theorem mid_wires_iff (F : Nat) (cc : Ctx) (B N : Nat)
     (hb : SExpr.evalF shDefs F cc (SExpr.var "base") = (B : ℂ))
@@ -128,9 +119,9 @@ theorem cell_wire_mem (de : DefEnv) (F : Nat) (cc : Ctx) (w : Writer)
   rw [← writerCells_map_fst de F cc w hw]
   exact List.mem_map_of_mem hp
 
-/-! ## §3  ★★★★★★★★ THE CHAINED ROW -/
+/-! ## §3  The chained row -/
 
-/-- ★★★★★★★★ **`majChain ⨾ umaChainRev` SATISFIES THE `adder` BLOCK** — by the sequence rule
+/-- **`majChain ⨾ umaChainRev` SATISFIES THE `adder` BLOCK** — by the sequence rule
     alone, from the two gadget rows.  Same hypotheses as the gadget rows. -/
 theorem adder_from_chain (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
@@ -139,7 +130,7 @@ theorem adder_from_chain (F : Nat) (c : Ctx) (dim N B : Nat)
       (Com.useq (gateCom dim (cuccaro_maj_chain N B))
         (gateCom dim (cuccaro_uma_chain_reverse N B))) := by
   have hwt : Gate.WellTyped dim (cuccaro_uma_chain_reverse N B) :=
-    gate_wellTyped_mono
+    Gate.WellTyped.mono
       ((cuccaro_adder_correct_full N B 0 0 (Nat.two_pow_pos N) (Nat.two_pow_pos N)).1).2 (by omega)
   refine SpecTriple.seqBasisWriter (B1 := shMajChainReq) (B2 := shUmaChainRevReq)
     (mid := { ket := .w midW }) (post := { ket := .w postW }) (wmid := midW) (wpost := postW)
@@ -179,7 +170,7 @@ theorem adder_from_chain (F : Nat) (c : Ctx) (dim N B : Nat)
       (fun r h1 h2 => hagree r ((mid_wires_iff _ cc B N hb hn r).2 ⟨h1, by omega⟩))
       q hq'.1 (by omega)
 
-/-! ## §4  the chained circuit IS the direct row's circuit -/
+/-! ## §4  the chained circuit is the direct row's circuit -/
 
 /-- `adder_correct`'s circuit is the sequence of the two gadget circuits, definitionally. -/
 theorem adder_circuit_is_chain (dim N B : Nat) :
@@ -187,7 +178,7 @@ theorem adder_circuit_is_chain (dim N B : Nat) :
       = Com.useq (gateCom dim (cuccaro_maj_chain N B))
           (gateCom dim (cuccaro_uma_chain_reverse N B)) := rfl
 
-/-- ★ the chained row, restated on `adder_correct`'s own circuit: the two proofs meet. -/
+/-- the chained row, restated on `adder_correct`'s own circuit: the two proofs meet. -/
 theorem adder_correct_via_chain (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hdim : B + 2*N + 1 ≤ dim) :

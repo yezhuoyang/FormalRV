@@ -1,5 +1,5 @@
 import FormalRV.QParamPPM.JunkForget
-import FormalRV.QParamPPM.GenericQuarterPhysical
+import FormalRV.QParamPPM.Quarter.GenericQuarterPhysical
 import FormalRV.QParamSpecPPM.CompilationClauses.CheckedCompilation
 
 /-!

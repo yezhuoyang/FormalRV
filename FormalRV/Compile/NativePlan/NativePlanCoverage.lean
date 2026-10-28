@@ -2,10 +2,18 @@ import FormalRV.Compile.NativePlan.NativeLoweringPlan
 import FormalRV.Compile.Lowering.Walk.ProductionPredicate
 import FormalRV.Compile.Admission.QecScalarScope
 
-/-! Structural admission of actual native lowering plans. This checks every recorded source
-child, sequence seam, control wrapper and call. Loop relocation is checked only for instruction
-shape: operand placement and local protocol correctness remain separate obligations. No loop
-or call is expanded and no quantum replay history is an input. -/
+/-!
+# Structural admission of native lowering plans
+
+This module defines structural admission of actual native lowering plans: `localCheck` checks every recorded
+source child, sequence seam, control wrapper and call of a plan node (`emitted`, `sourceChildren`), and
+`check` and `checkFile` apply it to every node of the plans of a file. Loop relocation is checked only for
+instruction shape (`shape`, `measurementShape`, `preparationShape`); operand placement and local protocol
+correctness are separate obligations. No loop or call is expanded and no quantum replay history is an input.
+`every_node`, `source_children`, `emission`, `file_roots`, `file_scope` and `program_scope` state what an
+accepted check gives.
+-/
+
 namespace FormalRV.Compile.NativePlanCoverage
 open NativeLoweringPlan FormalRV.QParamQEC.Syntax FormalRV.QParamPPM
 open FormalRV.QEC.Parametric (IdxExpr)

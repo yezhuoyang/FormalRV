@@ -12,7 +12,7 @@ These small programs maintain the `+XXXX` and `+ZZZZ` checks of a [[4,2,2]] bloc
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_idle_maintenance
+python3 -m unittest ftq_vm.test_idle_maintenance
 ```
 
 Use the parameters and machine declared by this example. Negative controls are
@@ -69,8 +69,8 @@ therefore require two decoders. This is the intended cost of encapsulation.
 From the repository root:
 
 ```text
-python -m ftq_vm run-sysprog FormalRV/Examples/IdleMaintenance/parallel_nested.sysprog --json
-python -m unittest ftq_vm.test_idle_maintenance
+python3 -m ftq_vm run-sysprog FormalRV/Examples/IdleMaintenance/parallel_nested.sysprog --json
+python3 -m unittest ftq_vm.test_idle_maintenance
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -105,7 +105,7 @@ subtraction-based formulas agree with the emitted natural arithmetic. The OCaml 
 also refuses integer overflow. Production contexts receive capacity from the mandatory machine
 declaration; all gadget compilation contexts receive it too.
 
-Reproduce the independent checks with `python -m unittest ftq_vm.test_decode_batching -v`.
+Reproduce the independent checks with `python3 -m unittest ftq_vm.test_decode_batching -v`.
 They cover zero through nine rounds, partial tails, reduced capacities, varied decoder latency,
 missing protocols, overlapping decoder jobs and actual optimized output. Sparse quantum replay
 preserves an encoded state entangled with a spectator and detects a missing check gate.

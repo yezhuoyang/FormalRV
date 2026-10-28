@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeReq
+import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeCoherentInput
 
 /-!
-The framed `gOnePrime` row's columns as parsed: one family over the spectator word `z`, the
-exponent `y` and the accumulator `a`, whose writer names every wire on input and leaves this
-prime's records unnamed on output.
+# Parsed columns of the framed `gOnePrime` row
+
+This module names the framed `gOnePrime` row's columns as parsed: one family `ofam` over the spectator word
+`z`, the exponent `y` and the accumulator `a`, whose `assumes` writer `oIn` names every wire and whose
+`ensures` writer `oOut` leaves this prime's records unnamed. `core` gives the seventeen slices below the
+records, and `oprow_assumes` and `oprow_ensures` check the parsed clauses against these definitions.
 -/
 
 set_option autoImplicit false
@@ -12,6 +16,7 @@ set_option maxRecDepth 16000
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open HoarePrimeCoherentInput (amplitudeIndex)
 
 /-- `dlogBase + 3(D+2)`, `accBase + 3(f+2)`, `accBase + 3(f+1)`, `expBase + m` -/
 def e3D : SExpr := .add (.var "dlogBase") (.mul (.lit 3) (.add (.var "D") (.lit 2)))
@@ -69,16 +74,14 @@ def oOut : Writer :=
     (clr (rbE (.add (.var "i") (.lit 1))) (.var "recTop"))).tensor
     (zs (.var "recTop") (.var "dim"))
 
-/-- the accumulator's range (every word modulo `trunc`) and the family's amplitude index -/
+/-- the accumulator's range (every word modulo `trunc`); the family's amplitude index is
+`HoarePrimeCoherentInput.amplitudeIndex` -/
 def aBnd : SExpr := .var "trunc"
-def oIdx : SExpr :=
-  .add (.var "z") (.mul (.pow (.lit 2) (.var "dim")) (.add (.var "y")
-    (.mul (.pow (.lit 2) (.var "m")) (.var "a"))))
 
-/-- the row's family: `Σ z < 2^dim . Σ y < 2^m . Σ a < aBnd . α(oIdx) · |w⟩` -/
+/-- the row's family: `Σ z < 2^dim . Σ y < 2^m . Σ a < aBnd . α(amplitudeIndex) · |w⟩` -/
 def ofam (w : Writer) : Ket :=
   .sum "z" (.pow (.lit 2) (.var "dim")) (.sum "y" (.pow (.lit 2) (.var "m"))
-    (.sum "a" aBnd (.smul (.amp "α" oIdx) (.w w))))
+    (.sum "a" aBnd (.smul (.amp "α" amplitudeIndex) (.w w))))
 
 theorem oprow_binders : oprow.binders = [("α", none)] := rfl
 theorem oprow_given : oprow.given = none := rfl

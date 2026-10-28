@@ -2,7 +2,7 @@ import FormalRV.Audit.Textbook.Semantic.Compilation.ArtifactIsTheCompilation
 import FormalRV.Audit.Textbook.Semantic.Contracts.RequiresDecode
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
-import FormalRV.Descent.Passes.LocatedAdmit
+import FormalRV.Descent.Passes.Noise.LocatedAdmit
 
 /-!
 # The printed row of `Textbook.qppm`, read from the file
@@ -37,6 +37,8 @@ This is the parse and its pins.  That a located realisation of the artifact MEET
 `artifact_meets_printed_spec` (`ArtifactMeetsPrintedSpec.lean`).
 -/
 
+open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 100000
@@ -66,7 +68,7 @@ relaxed by the synthesis budget, then by the located logical-error term. -/
 theorem row_clauses :
     vaRow.binders = shShorReq.binders ∧ vaRow.requires = shShorReq.requires ∧
       vaRow.assumes = shShorReq.assumes ∧ vaRow.ensures = shShorReq.ensures ∧
-      vaRow.outcomes = widen lsumE (widen qftBound shShorReq.outcomes) :=
+      vaRow.outcomes = widen SpecText.programLterm (widen qftBound shShorReq.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -75,13 +77,11 @@ theorem row_defs : vaRow_defs = shDefs := rfl
 /-- The printed trace-norm bound is the transform's synthesis budget plus twice the located
 logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    vaRow_traceNormError = some (.add qftBound (.mul (.lit 2) lsumE)) ∧
+    vaRow_traceNormError = some (.add qftBound (.mul (.lit 2) SpecText.programLterm)) ∧
       vaRow_outcomeError = none :=
   ⟨rfl, rfl⟩
 
-/-- The source outcome: `Pr[ rFound(…) ] ≥ 4 / (pi^2 · K(N))`. -/
-theorem source_outcomes :
-    shShorReq.outcomes = .prPred shPred .ge shBound := sh_outcomes_pin
+/- The source outcome, `Pr[ rFound(…) ] ≥ 4 / (pi^2 · K(N))`, is `ReqDecode.sh_outcomes_pin`. -/
 
 /-! ## The printed noise specification -/
 
@@ -91,24 +91,24 @@ def countS : List String := ["dim"]
 /-- The tables the count expressions read: the program has none. -/
 def countA : List String := []
 
-/-- ★ **The printed rate declarations** are the ones the located-noise theorems assume. -/
+/-- **The printed rate declarations** are the ones the located-noise theorems assume. -/
 theorem noise_rates : vaNoise.rates = NoiseSurface.paperRates := by decide
 
-/-- ★ **The printed count functions are the gadgets'**: the kernel renders every gadget's counts,
+/-- **The printed count functions are the gadgets'**: the kernel renders every gadget's counts,
 the controlled twins' included, and compares them with the noise block's definitions. -/
 theorem noise_tables :
     tableOKB .L vaArtifact.gadgets vaNoise.defs countS countA = true ∧
       tableOKB .T vaArtifact.gadgets vaNoise.defs countS countA = true := by
   constructor <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_L`, `N_T` are the program's counts.** -/
+/-- **The printed `N_L`, `N_T` are the program's counts.** -/
 theorem noise_program :
     (renderLin .L vaArtifact.prog).map Lin.toExpr = .ok vaNoise.nL ∧
       (renderLin .T vaArtifact.prog).map Lin.toExpr = .ok vaNoise.nT ∧
       pOK countS countA vaArtifact.prog = true := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
+/-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : vaNoise.nI = .var "V" := rfl
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in

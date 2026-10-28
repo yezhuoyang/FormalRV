@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.Regions.ApproximateRegionComposition
 
-/-! Replacing an implemented channel by an exactly equal channel on the capsule's clean
-domain preserves its error, amplification bounds and all resource/frame obligations. -/
+/-!
+# Congruence of approximate capsules in the target channel
+
+This module proves `Capsule.target_congr`: replacing an implemented channel by an exactly equal channel
+on the capsule's clean domain preserves its error, amplification bounds and all resource and frame
+obligations.
+-/
 
 set_option autoImplicit false
 

@@ -1,10 +1,15 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProgramComposition
 import FormalRV.QParamSpecPPM.Capsules.MeasurementCapsule
 
-/-! Ordinary retained-record measurement is the same operation in both languages. It consumes
-no private PPM record slot, and its identity resource map preserves every data marginal. This
-leaf does not assert freshness of the source record: that SSA obligation belongs to the already
-checked source. Subsequent quantum-classical feed-forward requires its own composition rule. -/
+/-!
+# Retained-record measurement packet
+
+Ordinary retained-record measurement is the same operation in both languages. This module proves that it
+consumes no private PPM record slot and that its identity resource map preserves every data marginal
+(`identity_region`, `source`, `packet`). This leaf does not assert freshness of the source record: that
+SSA obligation belongs to the checked source. Subsequent quantum-classical feed-forward requires its own
+composition rule.
+-/
 
 set_option autoImplicit false
 

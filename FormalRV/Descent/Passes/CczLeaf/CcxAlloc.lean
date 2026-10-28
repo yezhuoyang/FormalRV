@@ -45,8 +45,8 @@ theorem cnot_allocated (s : ACursor) (site m : Nat → GExpr) (u v : GExpr)
     (h01 : m 0 ≠ m 1) (h23 : m 2 ≠ m 3) (h45 : m 4 ≠ m 5) :
     AllocatedAs cfg s (czAfter cfg s m) ae dim env
       (QParamPPMAST.seqAll (cnotList site m u v)) (cnotCom cfg ae dim env s site m u v) :=
-  allocated_append (NamedQuarterAllocation.allocated cfg s ae dim env (site 0) _ _ h01 _)
-    (allocated_append (NamedQuarterAllocation.allocated cfg _ ae dim env (site 1) _ _ h23 _)
+  QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ (NamedQuarterAllocation.allocated cfg s ae dim env (site 0) _ _ h01 _)
+    (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ (NamedQuarterAllocation.allocated cfg _ ae dim env (site 1) _ _ h23 _)
       (NamedQuarterAllocation.allocated cfg _ ae dim env (site 2) _ _ h45 _))
 
 variable (site : Nat → GExpr) (a b c : GExpr)
@@ -55,7 +55,7 @@ variable (site : Nat → GExpr) (a b c : GExpr)
 noncomputable def xFrame (x : GExpr) : BaseCom dim :=
   frameCom ae dim env cfg.ancBase cfg.dataOff [⟨x, .x, .q⟩]
 
-/-- ★ The command the scoped S-CCX template allocates to. -/
+/-- The command the scoped S-CCX template allocates to. -/
 noncomputable def ccxAllocCom : BaseCom dim :=
   let M := cfg.measAnc.eval env ae
   let W := fun k : Nat ↦ (cczRec cfg st m k).eval env ae
@@ -81,7 +81,7 @@ noncomputable def ccxAllocCom : BaseCom dim :=
     (Com.useq (Com.meas (W 0) (Com.meas (W 2) (F b) Com.cskip) Com.cskip)
       (Com.meas (W 1) (Com.meas (W 2) (F a) Com.cskip) Com.cskip)))))))))))))))
 
-/-- ★★ **The scoped S-CCX template allocates to `ccxAllocCom`**, for distinct keys. -/
+/-- **The scoped S-CCX template allocates to `ccxAllocCom`**, for distinct keys. -/
 theorem ccx_allocated (hm : Function.Injective m) :
     AllocatedAs cfg st (cczAfter cfg st m) ae dim env
       (QParamPPMAST.seqAll (ccxList site m a b c))

@@ -2,8 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometr
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Family
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackCondition
 
-/-! The candidate's conditional band denotes its actual persistent record.
-The additional source guard prevents relative record endpoints from underflowing. -/
+/-!
+# Conditional band of the A2 candidate
+
+This module shows that the candidate's conditional band `condition`, the classical range from
+`rslot - top` to `rslot + 1 - top` read as `m`, denotes its actual persistent record (`source_fields`,
+`endpoints`, `conditionalPost_iff`). The additional source guard prevents relative record endpoints from
+underflowing (`top_le`); `layout_of_requires` reads the step layout from the row's `requires`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -55,7 +61,7 @@ theorem endpoints (F : Nat) (c : Ctx) (v : String → Nat)
   refine ⟨ht, ?_, ?_⟩
   · exact valN_toN (valN_sub _ _ _ _ _ _ _ (va "rslot") (va "top") ht)
   · exact valN_toN (valN_sub _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (va "rslot") (valN_lit _ _ _ _)) (va "top") (by omega))
+      (evalF_add_nat _ _ _ _ _ _ _ (va "rslot") (evalF_lit_any _ _ _ _)) (va "top") (by omega))
 
 theorem conditionalPost_iff (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))

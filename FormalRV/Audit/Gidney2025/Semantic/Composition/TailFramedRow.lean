@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TailFramedRun
 
 /-!
-The parsed framed `tailAfterPrimes` row: its `assumes` is the tail's family before the first
-loop (the rail holding `dlogAfter(P, y)`), its `ensures` the family after the windows with the
-record band unnamed. With the run, the row holds at the lowered call.
+# Parsed framed `tailAfterPrimes` row
+
+This module proves the parsed framed `tailAfterPrimes` row `trow`. Its `assumes` is the tail's family
+`tfam tIn` before the first loop, the rail holding `dlogAfter(P, y)`, and its `ensures` the family
+`tfam tOut` after the windows, with the record band unnamed; the `assumes` names every wire
+(`tIn_covers`) and the `ensures` every wire but the record band (`tOut_mem`). With the run, the row holds
+at the lowered call: `tail_blockAt`, `tail_block` and `tail_row`.
 -/
 
 set_option autoImplicit false
@@ -26,10 +30,7 @@ open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)
 open HoareTailRow (Layout relBase mzBase relStride kL kH tailWidth calleeValues widthE)
 open HoareLoop1LookupContract (recordStride)
-open HoareLoop1Contract (spect0 spect1 spect2 spect3 spect4 spectW exponentW operandW carryW
-  addressW productW dataBand middle head expEnd dlogEnd addrEnd ppEnd Values band_wires
-  spect_wires ends_value data_wires writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3
-  testBit_div_pow mem_stride1 mem_stride3)
+open HoareLoop1Contract (spect0 spect1 spect2 spect3 spect4 spectW exponentW operandW carryW addressW productW dataBand middle head expEnd dlogEnd addrEnd ppEnd Values band_wires spect_wires ends_value data_wires)
 open HoareDlogTables (Tables)
 
 qparmspec_def trow from
@@ -97,22 +98,22 @@ theorem width_valueV (f : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   have hH : v "w1" - v "w1" / 2 < 2 ^ (v "w1" - v "w1" / 2) := Nat.lt_two_pow_self
   have w1v := vv "w1" (by decide) (by decide) (by decide)
   have hd : SExpr.evalF gDefs f c ((SExpr.var "w1").fdiv (SExpr.lit 2)) =
-      ((v "w1" / 2 : Nat) : ℂ) := valN_fdiv _ _ _ _ _ _ 2 w1v (valN_lit _ _ _ _) (by omega)
+      ((v "w1" / 2 : Nat) : ℂ) := valN_fdiv _ _ _ _ _ _ 2 w1v (evalF_lit_any _ _ _ _) (by omega)
   have hrel : SExpr.evalF gDefs f c
       (((((SExpr.lit 2).pow ((SExpr.var "w1").fdiv (SExpr.lit 2))).add
         ((SExpr.lit 2).pow ((SExpr.var "w1").sub ((SExpr.var "w1").fdiv (SExpr.lit 2))))).sub
           (SExpr.var "w1")).sub (SExpr.lit 2)) = (relStride v : ℂ) :=
     valN_sub _ _ _ _ _ _ 2 (valN_sub _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hd)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hd)
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ _ _ w1v hd (Nat.div_le_self _ _)))) w1v (by omega))
-      (valN_lit _ _ _ _) (by omega)
-  have := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (vv "cb" (by decide) (by decide) (by decide))
-      (valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide) (by decide))
+      (evalF_lit_any _ _ _ _) (by omega)
+  have := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb" (by decide) (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide) (by decide))
         (HoareLoop1Contract.stride_value f c v hv hD)))
     (vv "D" (by decide) (by decide) (by decide)))
-    (valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide) (by decide)) hrel)
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide) (by decide)) hrel)
   unfold widthE tailWidth
   rw [this]
   congr 1
@@ -145,7 +146,7 @@ theorem tIn_covers (q : Nat) (hq : q < v "dim") : q ∈ Writer.wires gDefs F c t
   obtain ⟨hR, hS⟩ := tail_bands F c v hv h
   simp only [tIn, middle, head, spect0, spect1, spect2, spect3, spect4, spectW, Writer.wires,
     addressW, productW, exponentW, operandW, carryW, hA, hP, hE, s0, s1, s2, s3, s4, hR, hS,
-    data_wires F c v hv, List.mem_append, mem_stride1, mem_stride3]
+    data_wires F c v hv, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 /-- the `ensures` names every wire but the record band -/
@@ -159,7 +160,7 @@ theorem tOut_mem (q : Nat) :
   obtain ⟨-, hS⟩ := tail_bands F c v hv h
   simp only [tOut, spect0, spect1, spect2, spect3, spect4, spectW, Writer.wires,
     addressW, productW, exponentW, operandW, carryW, hA, hP, hE, s0, s1, s2, s3, s4, hS,
-    data_wires F c v hv, List.mem_append, mem_stride1, mem_stride3]
+    data_wires F c v hv, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   constructor
   · intro hq; omega
   · intro hq; omega
@@ -182,14 +183,14 @@ theorem tfam_wires_of (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [tfam, Ket.wires, List.mem_flatMap]
   refine ⟨0, ?_, 0, ?_, hq⟩
   · have hb := valN_pow gDefs F c (.lit 2) (.var "dim") 2 (v "dim")
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
     simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
   · have hm : (c.withVar "z" (0 : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
       simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
     have hb := valN_pow gDefs F (c.withVar "z" 0) (.lit 2) (.var "m") 2 (v "m")
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
     simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
@@ -251,8 +252,8 @@ theorem tin_basis (hd : SExpr.evalF gDefs F c dlogE = (dA TT v y : ℂ)) :
     exponentW, operandW, carryW, addressW, productW, basisOf]
   simp only [hA, hP, hE, s0, s1, s2, s3, s4, hR, hS, hD0, hD1, hD2, vz, vy, vd, vs _ _ e1,
     vs _ _ e2, vs _ _ e3, vs _ _ e4, vs _ _ hw]
-  simp (config := { maxSteps := 4000000 }) only [writeBits_ite1, writeBits_ite3, clear_ite1,
-    clear_ite3, testBit_div_pow]
+  simp (config := { maxSteps := 4000000 }) only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
   simp (config := { maxSteps := 4000000 }) only [tl, HoareLoop1Coherent.lab,
     HoareLoop1Coherent.dl, spT, rs_cv]
   simp (config := { maxSteps := 4000000 }) (disch := decide) only
@@ -304,8 +305,8 @@ theorem tout_basis
     exponentW, operandW, carryW, addressW, productW, basisOf]
   simp only [hA, hP, hE, s0, s1, s2, s3, s4, hS, hD0, hD1, hD2, vz, vy, vs _ _ e1,
     vs _ _ e2, vs _ _ e3, vs _ _ e4, vs _ _ hw]
-  simp (config := { maxSteps := 4000000 }) only [writeBits_ite1, clear_ite1, clear_ite3,
-    testBit_div_pow]
+  simp (config := { maxSteps := 4000000 }) only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
   simp (config := { maxSteps := 4000000 }) only [tl, HoareLoop1Coherent.lab, hdl,
     Nat.zero_testBit, spT, rs_cv]
   simp (config := { maxSteps := 4000000 }) (disch := decide) only
@@ -341,24 +342,24 @@ theorem tfam_vector (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ x ∈ TS v,
         tamp c v x • f_to_vec (v "dim") (basisOf gDefs F (mctx c x) w (fun _ ↦ false)) := by
   rw [tfam, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [TS, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "m") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm))]
+    (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
   congr 1
   have hindex : SExpr.evalF gDefs F ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)) tIdx =
       ((z + 2 ^ v "dim" * y : Nat) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "dim"))
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -375,7 +376,7 @@ theorem in_density :
         (Ket.toVec gDefs (rowFuel F v) c (v "dim") (tfam tIn))ᴴ =
       superOf (v "dim") (TS v) (tamp c v) (tl TT v (arrAt aenv "Tanf") 0) := by
   rw [tfam_vector _ c v hv tIn rfl, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   have hx' := (mem_TS v x).mp hx
   have vals := valuesZY c v hv (x.1 : ℂ) (x.2 : ℂ)
   refine tin_basis _ (mctx c x) v TT vals h _ x.1 x.2 (mctx_z c x) (mctx_y c x) hx'.1 ?_
@@ -400,7 +401,7 @@ theorem out_density (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : �
         (Ket.toVec gDefs (rowFuel F v) c (v "dim") (tfam tOut))ᴴ =
       superOf (v "dim") (TS v) (tamp c v) (tl TT v (arrAt aenv "Tanf") (v "W1")) := by
   rw [tfam_vector _ c v hv tOut rfl, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   have hx' := (mem_TS v x).mp hx
   exact tout_basis _ (mctx c x) v TT (valuesZY c v hv (x.1 : ℂ) (x.2 : ℂ)) h _ x.1 x.2
     (mctx_z c x) (mctx_y c x) hx'.1 (dl_zero c v TT aenv h hv ht hT htab 0 x.2 hx'.2)
@@ -411,7 +412,7 @@ end columns
 
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 
-/-- ★ the framed `tailAfterPrimes` row at one context, from the run -/
+/-- the framed `tailAfterPrimes` row at one context, from the run -/
 theorem tail_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c)
@@ -449,7 +450,7 @@ theorem tail_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aen
     ← forgetRest_absorb_subset _ _ _ hsub hfit (superOf _ _ _ _), hin]
   exact congrArg _ (tail_run F c v TT aenv tb h hv ht hT htab (tamp c v))
 
-/-- ★★★ the framed `tailAfterPrimes` row at the lowered call, from its callees' parsed rows -/
+/-- the framed `tailAfterPrimes` row at the lowered call, from its callees' parsed rows -/
 theorem tail_block (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c) :

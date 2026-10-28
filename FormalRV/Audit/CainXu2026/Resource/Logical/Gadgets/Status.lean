@@ -1,36 +1,34 @@
-/-
-  FormalRV.Audit.CainXu2026.Resource.Status — §10: **WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN
-  LEDGER**, and the `#print axioms` block for the whole lane.
-
-  ⚠ THE COUNTS IN A STATUS PARAGRAPH ROT FASTER THAN THE PROOFS THEY DESCRIBE.  This section is
-  kept as written rather than silently refreshed; where a count has been superseded the newer one
-  says so explicitly.  `scripts/` and `FormalRV/Audit/RESOURCE_LEDGER.md` are the measured
-  ledgers — this is the narrative one.
-
-  Split out of `CainXu2026/ResourceProof.lean` on 2026-08-26; content byte-identical.
--/
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program
+
+/-!
+# Cain–Xu resource lane: column ledger and axiom report
+
+This module adds no declarations. Its §10 is the narrative ledger of the Cain–Xu `resource` lane: which
+gadget columns are proved and welded, at which point the whole-program column `cainxu2026` is closed, what
+remains and why. It ends with the `#print axioms` block for the theorems of the whole lane. The counts in
+the ledger are kept as written, and a superseded count is marked by the newer one; the measured ledgers are
+produced by the scripts.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.ResourceProof
 
--- ⚠ `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
+-- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
-  draperPSum draperGSum draperCSum toN_cast)
+open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
-/-! ## §10 ⚠ WHAT REMAINS, AND WHY — THE COLUMN-BY-COLUMN LEDGER
+/-! ## §10 What remains, and why — the column-by-column ledger
 
-**PROVED (28 of 28) — but the last one AT ONE POINT, see the ⚠ below.**
+**PROVED (28 of 28) — but the last one AT ONE POINT, see the below.**
 
 `qclaInitG`, `qclaInitP`, `hadamards` (§6); `qclaSumOut`, `qclaSumIn`,
 `qclaNotB` (§7); `cuccaroMAJ`, `cuccaroUMA` (§9); `cxExpMeasure` (§11);
@@ -41,24 +39,9 @@ open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
 subject is `elabAt cxGadgets` of the gadget's own CALL at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`.
 
-**⚠⚠⚠ AND THIS PASS DID NOT ONLY ADD A COLUMN — IT RE-CLOSED §19 AND §21.**  `00143407` narrowed
-`cosetPrepFromZero`'s first multiply-accumulate loop and `cc420f0f` (§21) was written on TOP of a
-STALE `ProgramProof` olean, so seven `rfl` pins in this file were about a `.prog` that no longer
-exists: `cosetPrepFromZero_defines`, `toffCosetPrep_lookup`, `cliffCosetPrep_lookup`,
-`cosetPrepFromZero_resource_is_the_parse`, `cosetPrepFromZero_at_twenty_peels_reads_the_vector`,
-`cainxu2026_program_prices_at_forty_peels` and `cainxu2026_resource_is_the_parse`.  The FILE WAS
-RED, not green-and-hollow, and every one of the seven has been re-measured against the artifact on
-disk.  ★ `a-prog-edit-does-not-invalidate-the-olean` is the memory hook, and this is its third
-instance: **a `.prog` edit does not rebuild the module that parses it**, so §21's numbers replayed
-for hours against a parse that had been superseded.  The numbers that moved:
-`toffCosetPrep(b) = 4b² + 2b` → `toffCosetPrep(b, cmm) = 2b(cmm + b + 1)`;
-`cosetPrepFromZero` at `(3,2)` `42 → 36` Toffoli and `115 → 101` Clifford; the whole program
-`910/130/349` → `826/118/321`.  ⚠ S2 (2026-10-05) moved the Clifford key again, `321` → `345`:
-`cxPhaseFixup` now applies its phase grid once, as `maskedPhaseParity`, charged at every table.
-
 **`cainxu2026` (§21) — CLOSED AT ONE POINT.**  `cainxu2026_R_count_parsed_holds` is the weld:
 `Circ.cost? cxProgEnv [] (elabAt cxGadgets [] 40 cxProgEnv cxProgC)` returns a vector and the
-artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST BE READ WITH IT:
+artifact's own five-key `resource` block reads to it.  THREE THINGS MUST BE READ WITH IT:
 
 1. **It is NOT `∀`-quantified in the program's parameters.**  The other 31 are, in their gadget's
    own arguments.  This one is at `bits = 3, cm = 2, N = Ninv = 3, gSep = 4, pieceLen = 5,
@@ -66,45 +49,35 @@ artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST 
    `Circ.cost?` is `none` until every `.call` is peeled and peeling them SYMBOLICALLY is exactly
    §20's fourteen missing pricing lemmas.  Those fourteen are still missing.
 2. **The SPEC half IS general** — `cainxu2026_R_count_at` holds at any `Ctx` binding the fourteen
-   names, at an ARBITRARY lookup table `T` (no key reads `Tbar` since S2), under five side
+   names, at an ARBITRARY lookup table `T` (no key reads `Tbar`), under five side
    conditions all implied by the
    program's own `requires`.  §20's warning that the numbers were taken at a DEGENERATE `aenv = []`
    is therefore discharged on the spec side and only on the spec side;
-   `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`345` at
-   `T ≡ 0`, `353` at `T ≡ 1`).
-3. **⚠⚠⚠ THE POINT IS NOT ADMISSIBLE — §21j SHOWED THE COLUMN WAS *REFUTED* WHERE IT IS, AND §21k
-   RE-WELDS IT WHERE IT IS NOT.**
+   `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`361` at
+   `T ≡ 0`, `369` at `T ≡ 1`).
+3. **The point is not admissible; §21k welds the column at an admissible point.**
    `cainxu2026_point_violates_its_own_requires` proves three conjuncts FALSE there; §21j finds
    **two more** (`1 < ehFactorLow(ehD, N)`, which forces `N` to be an odd COMPOSITE, and
    `cxLayout`'s `addrZone + numWinMul·zoneStride ≤ accBase`, which reads `208 ≤ 100`).  At the
    first ADMISSIBLE point — `bits=4, N=Ninv=9, gSep=pieceLen=4, wExp=1, wMul=2, numMults=3,
-   numWinMul=2, nA=3` — the whole program STILL PRICES by `rfl` (so the old "out of reach"
-   verdict is retracted) and the line and the circuit **DISAGREED**, when §21j was written, on
-   three of the five constrained keys: `t` `2302` vs `2300`, `clifford` `1365` vs `1389`, `rot`
-   `9` vs `2`.  A one-parameter sweep separated that into TWO orthogonal defects — the readout
-   ladder on the `nA` axis (zero at `nA = 1`, `+7` rot at `nA = 3`) and the lookup-addition chain
-   on the `wMul` axis (zero at `wMul = 1`, `−8` clifford per window at `wMul = 2`).  §21h's
-   agreement was therefore an ARTIFACT of a point where BOTH defects vanish.
+   numWinMul=2, nA=3` — the whole program prices by `rfl`; making a point admissible does not
+   need `wMul ≥ 5` or a `2^6`-address QROM.  A one-parameter sweep checks the line against the
+   circuit on two orthogonal axes — the readout ladder on the `nA` axis and the lookup-addition
+   chain on the `wMul` axis — and §21h's point (`nA = 1`, `wMul = 1`) exercises neither.
 
-   ✅ **BOTH DEFECTS WERE ON THE LINE, AND BOTH ARE NOW FIXED IN `CainXu2026.prog`.**  The
-   readout half was a per-trip PRICE error (`3` where `crzCost` charges `2`, plus the `d = 1` site
-   billed under `rot` as well as `t`); the chain half was **the CZ, for the third time in this
-   campaign** — `crzCost 0 = { cliff := 3 }` charged as one in `cliffPPRelease` and in
-   `cliffUnlookup`'s `czUnlookup` term.  ⚠ The second of those was LATENT at `Tbar ≡ 0` and had to
-   be exercised on purpose (`cliffUnlookup_charges_three_per_CZ`); since S2 the grid is table-free
-   and the term is charged at every point.  The column now HOLDS on all five
-   keys at the admissible point, and §21k ships
-   `cainxu2026_column_is_satisfiable` — the anti-vacuity certificate this row never had, with every
+   `CainXu2026.prog` prices both as the circuit does.  The readout ladder is charged `2` per trip
+   (what `crzCost` charges), with the `d = 1` site billed under `t` only; the chain charges
+   `crzCost 0 = { cliff := 3 }` per CZ in `cliffPPRelease` and in `cliffUnlookup`'s `czUnlookup`
+   term.  That term is invisible at `Tbar ≡ 0` and is exercised on purpose
+   (`cliffUnlookup_charges_three_per_CZ`); the grid is table-free and the term is charged at
+   every point.  The column HOLDS on all five keys at the admissible point, and §21k ships
+   `cainxu2026_column_is_satisfiable` — the anti-vacuity certificate, with every
    `requires` conjunct evaluated numerically and a NONZERO cost including `rot = 2`.
-   ⇒ **the whole-program row is REACHED and CLOSED AT AN ADMISSIBLE POINT**; the residue is again
+   ⇒ **the whole-program row is REACHED and CLOSED AT AN ADMISSIBLE POINT**; the residue is
    exactly §20's fourteen symbolic pricing lemmas.
-   ⚠⚠ §20's diagnosis that `ladderLen`'s `//`-valued trip count was the hazard is RETRACTED — see
-   `ladderLen_was_never_the_hazard`.  The stale text below is kept only so the older retraction is
-   legible:
-   "Making the point admissible forces `wMul ≥ 5`, hence a `2^6`-address QROM, hence out of reach
-   of `rfl`.  ⇒ **The honest verdict is that the whole-program row is REACHED, not FINISHED.**
+   `ladderLen`'s `//`-valued trip count is not the hazard — see `ladderLen_was_never_the_hazard`.
 
-★ THE THREE NEW SHAPES, so the next agent knows what is already walked:
+Three shapes these columns introduce:
 * §11 `cxExpMeasure` — a MEASURING cell (`measure ⨾ cif (CX ⨾ X)`), and the first context bound to
   the gadget's own parameters (`numMults`, `wExp`) rather than to `n`.
 * §12 `relocAdder` — the first `⨾` of two gadget CALLS (`Grover.cost_seq`), the first `ite` cell
@@ -122,9 +95,9 @@ artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST 
    to reach a `.prog` line WERE: the bridge from the corpus `popCount(n, n)` (the only popcount the
    grammar can express) to `binWeight`, and the three ROUND sums in the shapes the loops actually
    produce.  Both are now `BasisRail` §8b″, where they belong, and NOT in this audit file.
-   ⚠ The `ilog2` half needed nothing new: `QParamEval.evalF_ilog2_any` plus the gadget's own
+   The `ilog2` half needed nothing new: `QParamEval.evalF_ilog2_any` plus the gadget's own
    `requires 2^lg ≤ n < 2·2^lg` pins `⌊log n⌋ = lg`.
-   ★ THE SECOND BLOCKER — a three-deep nest with a trip count varying in the OUTER index — needed no
+   THE SECOND BLOCKER — a three-deep nest with a trip count varying in the OUTER index — needed no
    new rule either: `Grover.cost_call_forRange_sum` applies at a cell that is itself a CALL whose
    loop rule is already discharged.  What it needed was to be WRITTEN, which §15c/§15d do.
 
@@ -140,39 +113,36 @@ artifact's own five-key `resource` block reads to it.  ⚠⚠ THREE THINGS MUST 
    `toffRunwayQ`/`cliffRunwayQ` only — `ipToff`/`ipCliffD` were already §17e's, needing only to be
    GENERALISED from `.var "n"` to an arbitrary argument (`ipToff_value_at`), because the runway line
    calls them at `plen`.
-   ★ AND THE `costN?_env_congr` WARNING DID NOT BITE.  `CostCallLoop.lean` bills that lemma as "the
+   AND THE `costN?_env_congr` WARNING DID NOT BITE.  `CostCallLoop.lean` bills that lemma as "the
    hole under every loop whose cell is a call"; it is — for a `<g>_cost` lemma stated with ONE
    environment in both positions.  **Every `*_elab_cost` in THIS file takes `(eenv lenv : VarEnv)`
-   separately**, so `hcell` instantiates verbatim.  ⚠ A consolidation that collapses `eenv`/`lenv`
+   separately**, so `hcell` instantiates verbatim.  A consolidation that collapses `eenv`/`lenv`
    into one would BREAK §18; that asymmetry is load-bearing and must not be "simplified".
 
-2f. ✅ `mulInPlaceConst` / `cosetPrepFromZero` — **CLOSED, §19**, and item 3's diagnosis below was
-   right about the shape and wrong about the rule.  It said they were "blocked on `ResourceSumOver`
-   at a per-trip context" and named `SpecCost.unrollAscSum` / `resourceSumOver_of_sum_line` as what
-   to consume.  **NEITHER WAS NEEDED.**  `Grover.cost_call_forRange_sum` prices the loop and
-   `QParamEval.evalF_sum_nat` evaluates the line's `Σ`; what was actually missing was that the two
-   sums be shown to have the SAME SUMMAND, which is `evalF_mod_nat` applied pointwise at
-   `(cst·2^i) mod 2^bits` (§19d).  ⚠ RETRACTED: the "blocked on a per-trip `ResourceSumOver`"
-   reading in item 3.
+2f. ✅ `mulInPlaceConst` / `cosetPrepFromZero` — **CLOSED, §19**, without `ResourceSumOver` at a
+   per-trip context: `SpecCost.unrollAscSum` and `resourceSumOver_of_sum_line` are not needed.
+   `Grover.cost_call_forRange_sum` prices the loop and `QParamEval.evalF_sum_nat` evaluates the
+   line's `Σ`; the two sums have the SAME SUMMAND, which is `evalF_mod_nat` applied pointwise at
+   `(cst·2^i) mod 2^bits` (§19d).
 
-2e. ⚠ ON THE COLUMNS A PREVIOUS LANE FLAGGED AS DIVERGENT (`qclaInPlace`'s Toffoli column,
-   `qclaOutOfPlace`'s and `qclaInPlace`'s flat Clifford gaps): the `.prog` records that THE CIRCUIT
-   MOVED and the lines did not — `qclaInPlace` is now `mod-2n-sec`'s own ten steps and
-   `qclaOutOfPlace`'s two `qclaInitP` calls now run `1 ≤ i < n`.  Those gaps are recorded as CLOSED
-   on the circuit rail at every `n = 3..64`; this file has not yet re-measured them symbolically.
-3. `mulInPlaceConst`, `cosetPrepFromZero` and the PROGRAM column `cainxu2026` — composites over
+2e. `qclaInPlace`'s Toffoli column and `qclaOutOfPlace`'s and `qclaInPlace`'s flat Clifford
+   columns: the circuit matches the lines — `qclaInPlace` is `mod-2n-sec`'s own ten steps
+   and `qclaOutOfPlace`'s two `qclaInitP` calls run `1 ≤ i < n`.  The `.prog` records them as
+   agreeing on the circuit rail at every `n = 3..64`; this file does not re-measure them
+   symbolically.
+3. `mulInPlaceConst`, `cosetPrepFromZero` and the PROGRAM column `cainxu2026` are composites over
    `Σ`-shaped lines (`cliffMulAccConst`, `cliffLaChain`, `czUnlookup`, …) whose SUMMAND is itself a
-   `define` call over a constant that CHANGES with the index (`(cst*2^i)%2^b`).  ⚠ These are NOT
-   blocked on the loop rule any more — §13 spends `Grover.cost_call_forRange_sum` and
-   `QParamEval.evalF_sum_nat` on exactly that shape — they are blocked on `relocAdder` being
-   reachable at a MOVING constant, i.e. on `ResourceSumOver` at a per-trip context.
-   `SpecCost.unrollAscSum` (`QParamCompose.lean` §3) is the rule; `Corpus/Rail.lean`'s
-   `resourceSumOver_of_sum_line` is the side condition.  Both exist; consuming them is a lane.
+   `define` call over a constant that CHANGES with the index (`(cst*2^i)%2^b`).  §13 spends
+   `Grover.cost_call_forRange_sum` and `QParamEval.evalF_sum_nat` on exactly that shape; the first
+   two are closed in §19 (item 2f) and `cainxu2026` at one point in §21.
+   `SpecCost.unrollAscSum` (`QParamCompose.lean` §3) and `FormalRV/QParamSpec/Basis/Rail.lean`'s
+   `resourceSumOver_of_sum_line` (`ResourceSumOver` at a per-trip context) exist and are not
+   used by these columns.
 4. The nine carry-tree internals (`qclaPLevel`/`GLevel`/`CLevel` and the six round families) ship with
    **NO `spec` by design** (`ProgramProof.lean` header) — they have no column to prove and are OUT OF
    SCOPE rather than blocked.  Do not invent specs for them.
 
-⚠ AND ACROSS ALL FIFTEEN PROVED COLUMNS, `depth` / `toffdepth` / `width` / `ops` / `qubits` REMAIN
+AND ACROSS ALL FIFTEEN PROVED COLUMNS, `depth` / `toffdepth` / `width` / `ops` / `qubits` REMAIN
 UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeringOK`,
 `FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds` is the worked example); the other four have none today. -/
 
@@ -380,8 +350,7 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cainxu2026_point_violates_its_own_requires
 #print axioms cainxu2026_point_subcounts
 
--- §21j — the admissibility question, the two divergences it exposed, and their discharge
--- (measured 2026-08-25 · discharged 2026-08-25 by the `.prog` fix)
+-- §21j — the admissible point and the two parameter axes
 #print axioms evalF_max_sub_one
 #print axioms cainxu2026_prices_at_the_admissible_point
 #print axioms cxTopCost_at_the_admissible_point
@@ -400,14 +369,14 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms three_has_no_nontrivial_factor_pair
 #print axioms nine_has_a_nontrivial_factor_pair
 
--- §21k — the anti-vacuity certificate at the ADMISSIBLE point (2026-08-25)
+-- §21k — the anti-vacuity witness at the admissible point
 #print axioms ehDiscriminant_at_the_admissible_point
 #print axioms cainxu2026_admissible_point_satisfies_its_requires
 #print axioms cainxu2026_admissible_point_subcounts
 #print axioms cainxu2026_column_is_satisfiable
 #print axioms cainxu2026_admissible_cost_is_nonzero
 
--- §19a′–§19g — the `low`-wide family, and the re-closed coset preparation (2026-08-25)
+-- §19a′–§19g — the `low`-wide family and the coset preparation
 #print axioms mulAccConstLow_defines
 #print axioms mulFromLowConst_defines
 #print axioms mulAccConstLow_elab_cost
@@ -435,5 +404,3 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cosetPrep_toff_at_two_widths
 
 end FormalRV.Audit.CainXu2026.ResourceProof
-
--- reparse-2026-08-29

@@ -34,14 +34,14 @@ Rules2 source quantum correctness and universal allocation-frame emission still 
 own coverage; the existing scope checker continues to reject malformed complete outputs.
 
 Regenerate with the `prep_plus_scope` compiler test's single output-directory argument.
-Validate with `python -m unittest ftq_vm.test_prep_plus_scope`.
+Validate with `python3 -m unittest ftq_vm.test_prep_plus_scope`.
 
 ## Check this example
 
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_prep_plus_scope
+python3 -m unittest ftq_vm.test_prep_plus_scope
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

@@ -1,10 +1,18 @@
 import FormalRV.Examples.MeasAdder.Proof
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.GateLocality
-import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 
-/-! Reuse the measured-adder mixture action for local contracts with an explicit clean record.
-Only support is lifted: this interface makes no claim about relative phases between input words. -/
+/-!
+# Measured-adder mixture support for local reverse-cell contracts
+
+This module reuses the measured-adder mixture action for local contracts with an explicit clean record.
+`mixture_support` shows that a mixture of fresh records preserves every fixed data cell below the record
+band, `mixture_band_cells` lifts the mixture action to a universal support triple with an explicit record
+band, and `mixture_cells` supplies support for arbitrary caller matrices. `first_local`, `interior_local`
+and `last_local` give the window locality of the reverse cells. Only support is lifted: this interface
+makes no claim about relative phases between input words.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 400000

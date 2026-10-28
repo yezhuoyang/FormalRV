@@ -1,8 +1,16 @@
-import FormalRV.Compile.Lowering.RecordCompiler.RecordContextProgram
+import FormalRV.Compile.Lowering.RecordCompiler.Context.RecordContextProgram
 
-/-! A compositional compiler receipt. Its executable tree and budget accompany erased proofs
-of replay, exact histories, resources, and decoding. The interface does not assume flat-record
-prefix growth and can therefore be used recursively on both sides of a retained loop. -/
+/-!
+# Compositional record-compiler receipt
+
+This module defines the compositional compiler `Receipt`: its executable tree and budget accompany erased
+proofs of replay, exact histories, resources and decoding (`Receipt.decoding`,
+`Receipt.correct_histories_context`, `Receipt.correct_context`, `Receipt.portHistory`,
+`Receipt.certifies_context`), and `ofProgram` builds one from a `RecordContextProgram` derivation. The
+interface does not assume flat-record prefix growth, so it can be used recursively on both sides of a retained
+loop.
+-/
+
 namespace FormalRV.Compile.RecordCompilerCertificate
 
 open FormalRV.QParamPPM

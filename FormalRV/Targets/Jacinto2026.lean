@@ -1,25 +1,25 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Bindings.Source
 import FormalRV.Audit.Jacinto2026.Resource.Logical.PaperModel
 import FormalRV.Audit.Jacinto2026.Resource.Logical.ToffoliCount
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.Top
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.Top
 import FormalRV.Audit.Jacinto2026.Semantic.Validation.PaperPointRequires
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.AdderLower
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.AdderLower
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Pair
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.LookupLower
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.LookupLower
 import FormalRV.Audit.Semantic.Shared.Lookup.FlatQROM
 import FormalRV.Audit.Semantic.Shared.Lookup.PhaseLeaf
 import FormalRV.Audit.Semantic.Shared.Lookup.UnaryReg
 import FormalRV.Audit.Semantic.Shared.Lookup.Unlookup
 import FormalRV.Audit.Semantic.Shared.Lookup.LookupAdd
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.UnlookupLower
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.LookupAddLower
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.Window
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.PassLower
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.Pass
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.MulValue
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.MulContract
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.UnlookupLower
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.LookupAddLower
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.Window
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.PassLower
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.Pass
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.MulValue
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.MulContract
 import FormalRV.Audit.Semantic.Shared.Preparation.SemiCoset.Loop
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.CosetContract
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.CosetContract
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.StochasticSuccess
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.SpecText
@@ -33,7 +33,7 @@ The Jacinto, Gouzien and Sangouard 2026 logical program (Gouzien–Sangouard win
 exponentiation at `w_e = w_m = 5`, `c_pad = 28`): the parsed source and its reuse of the measured
 Gidney adder and GE2021's `hadamards`, the exact arithmetic of the paper's space formulas and
 idle-error term, the Toffoli count of the parsed source (1,591,270,802 at the monolithic point,
-`Resource/Logical/ToffoliCount`), and the source row `jacinto2026` (`Semantic/Driver/Top.jc_top_semantic_full`: the
+`Resource/Logical/ToffoliCount`), and the source row `jacinto2026` (`Semantic/Composition/Top.jc_top_semantic_full`: the
 readout recovers the order with probability at least `1 − ehTail − 2^−ehB`), instantiated at the
 monolithic point, where the `requires` holds and the bound is at least 0.87
 (`Semantic/Validation`). The row runs through the contracts of the coset initialiser and the

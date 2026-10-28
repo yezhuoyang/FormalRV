@@ -2,19 +2,25 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow3
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopReadoutGap
 
 /-!
-★★★ The top row `gidney2025` at its lowered program: lowering, the framed row (`ensures`: both
-rails zero), the `outcomes` column as a bound on the explicit record distribution, and that
-column under the paper's Assumption 2 (`top_outcomes_of_assumption2`).
+# Top row of `gidney2025`: lowering, framed row and outcomes
+
+This module proves the top row `gidney2025` at its lowered program: the lowering (`top_lowering`), the
+framed row whose `ensures` has both rails zero (`top_row`), the `outcomes` column as a bound on the
+explicit record distribution (`top_outcomes_iff`), and that column under the paper's Assumption 2
+(`top_outcomes_of_assumption2`). The `_of` forms (`top_state_of`, `top_ensures_of`) state the same for
+any approximate modexp with the start invariant.
+
+## Hypotheses
 
 The hypotheses of `top_outcomes_of_assumption2` besides the parsed `requires`, each by name:
-* `Assumption2 u`: the paper's Assumption 2 (main.tex l.785-792) on the instance's ideal masked
-  state read by the exact Fourier transform; the paper does not prove it, and neither does this
-  audit;
+
+* `Assumption2 u`: the paper's Assumption 2 (main.tex l.785-792) on the instance's ideal masked state
+  read by the exact Fourier transform; the paper does not prove it, and neither does this audit;
 * `SuccessMargin u`: a numeric inequality on the instance's parameters (the three losses fit under
   `√((1 − S)/6) − √(1/8)`), proved at the RSA-2048 point (`PaperPointEndToEnd`).
 
-The readout gap of theorem T7 of the S2 repair (`ReadoutGap u`, the program's banded readout against
-the exact transform) is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
+The readout gap of theorem T7 of finding S2 (`ReadoutGap u`, the program's banded readout against the
+exact transform) is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
 `requires`.
 -/
 
@@ -54,7 +60,7 @@ theorem top_state_of :
     0 (cQ1 c u) (cQ1_row c u hu hrb) (q1_row 0 c u hu hrb)
     0 (cQ2 c u) (cQ2_row c u hu hrb) (q2_row 0 c u hu hrb) I2
 
-/-- ★★★ the framed `gidney2025` row's `ensures` at `topCmd` of any approximate modexp with the
+/-- the framed `gidney2025` row's `ensures` at `topCmd` of any approximate modexp with the
 start invariant: from `|0⟩` on every wire, the discrete-log rail and the accumulator rail read
 zero -/
 theorem top_ensures_of (ρ : DensityMat (u "dim"))
@@ -64,7 +70,7 @@ theorem top_ensures_of (ρ : DensityMat (u "dim"))
   -- the clean input
   have hrange : Band.wires gDefs (topFuel F u) c (.range .q (.lit 0) (.var "dim")) =
       List.range (u "dim") := by
-    rw [wires_range_q _ _ _ _ _ 0 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")),
+    rw [wires_range_q _ _ _ _ _ 0 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")),
       Nat.sub_zero, strideWires_zero_one]
   have hρ' : bandProj (u "dim") (List.range (u "dim")) (fun _ ↦ false) * ρ *
       (bandProj (u "dim") (List.range (u "dim")) (fun _ ↦ false))ᴴ = ρ := by
@@ -110,7 +116,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
 include hu hrb ht hb hTab hPmA hPm1A hT hv
 
-/-- ★★ the parsed program lowers to `topCmd` -/
+/-- the parsed program lowers to `topCmd` -/
 theorem top_lowering (hr : SProp'.holds gDefs (topFuel F u) c trow.requires) (G : Nat) :
     (elabAt gGadgets aenv (G + 72) env ResourceProof.gProgC).toBaseCom aenv (u "dim") env 0 =
       some (topCmd u (aCmd T (uA u) aenv tb)) :=
@@ -127,7 +133,7 @@ theorem top_state (hr : SProp'.holds gDefs (topFuel F u) c trow.requires) :
   obtain ⟨hra, -, hrowA⟩ := approx_at F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr 0
   exact top_state_of c T u hu hrb N _ (start_inv (F + 1) c T u hu hTab N _ hra hrowA)
 
-/-- ★★★ the framed `gidney2025` row at the lowered program: from `|0⟩` on every wire, the
+/-- the framed `gidney2025` row at the lowered program: from `|0⟩` on every wire, the
 discrete-log rail and the accumulator rail read zero -/
 theorem top_row : SourceRow trow gDefs (topFuel F u) c (u "dim")
     (topCmd u (aCmd T (uA u) aenv tb)) := by
@@ -139,7 +145,7 @@ theorem top_row : SourceRow trow gDefs (topFuel F u) c (u "dim")
   obtain ⟨hra, -, hrowA⟩ := approx_at F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr 0
   exact top_ensures_of F c T u hu hrb N _ (start_inv (F + 1) c T u hu hTab N _ hra hrowA) ρ hρ
 
-/-- ★★★ the parsed `outcomes` column at the program's output from `|0⟩` is the bound
+/-- the parsed `outcomes` column at the program's output from `|0⟩` is the bound
 `1/8 ≤ Σ_M [goodM M] · topDist M` on the explicit record distribution -/
 theorem top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requires) :
     specOutcomes trow gDefs (topFuel F u) c (u "dim")
@@ -158,7 +164,7 @@ theorem top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
     0 (cQ2 c u) (cQ2_row c u hu hrb) (q2_row 0 c u hu hrb) F3 hrb
     (analytic_top _ c u hu hr).1
 
-/-- ★★★ **T9.** Under the paper's Assumption 2 on the instance's ideal masked state
+/-- **T9.** Under the paper's Assumption 2 on the instance's ideal masked state
 (`Assumption2 u`) and the instance's margin (`SuccessMargin u`), the parsed `outcomes` column of `gidney2025` holds at the
 lowered program: the program's good-pair mass is at least `1/8`
 (`TopAssumption2.progMass_ge_eighth_of_assumption2`, with T1-T6 of the S2 repair and the readout

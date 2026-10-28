@@ -1,13 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCells
 
-/-! The names a coherent consumer of the lookup row uses: the looked-up output word, the
-amplitude-extended context, the released record band.
+/-!
+# Names used by a coherent consumer of the lookup row
 
-★ RETIRED (2026-09-16): the polarization lemmas (`amplitudeVec`, `pair_of_source_rows`,
-`source_pair`, `retained_pair`, `framed_pair`) extracted the row's off-diagonal action from a
-two-band row at Dirac amplitudes.  With the row at spectator scope a coherent consumer applies
-the row DIRECTLY at the collected amplitude (`HoareLookupInput.source_family`), so nothing here
-has to polarize any more. -/
+This module defines the names a coherent consumer of the lookup row uses: the looked-up output word
+`output`, the amplitude-extended context `ampCtx`, and the released record band `released`, owned on entry
+and unnamed on exit (`mem_released`). `state_spectator` shows that the lookup's state leaves every wire
+outside the owned bands to the spectator. With the row at spectator scope a coherent consumer applies the
+row directly at the collected amplitude, so nothing here polarizes.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

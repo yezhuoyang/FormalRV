@@ -2,9 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepChannel
 
 /-!
-Reverse step, statements 16-23 and the vent phases: products, vent loops, releases, uncopies, and
-the cancellation of every table-dependent readout sign.
+# Strict reverse step: products, vents, releases, uncopies and sign cancellation
+
+This module covers statements 16-23 of the third loop's strict reverse step and its vent phases. It proves
+the products, vent loops and releases on a retained pair-sum marginal (`suffix_stage`), the uncopies
+(`uncopy_stage`), statements 3-23 as one marginal (`step_marginal`), and, under the two table laws, the
+cancellation of every table-dependent lookup readout sign with both vents applied (`step_vented`).
 -/
+
+open FormalRV.Audit.Gidney2025.HoareLoop3CopyContract (copyC)
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -95,8 +101,8 @@ theorem products_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
 noncomputable def forgetLin (dim : Nat) (rs : List Nat) :
     DensityMat dim →ₗ[ℂ] DensityMat dim where
   toFun := forgetRest dim rs
-  map_add' := FormalRV.QParamSpec.BasisForget.forgetRest_add dim rs
-  map_smul' := FormalRV.QParamSpec.BasisForget.forgetRest_smul dim rs
+  map_add' := forgetRest_add dim rs
+  map_smul' := forgetRest_smul dim rs
 
 /-- The release records of the reverse step. -/
 noncomputable def relRecs (v : String → Nat) : List Nat :=
@@ -160,7 +166,7 @@ theorem suffix_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (tb 
   rw [vent_loop_pair v h tb _ _ (by unfold release; omega) hA]
   simp only [c_eval_smul]
   rw [vent_loop_pair v h tb _ _ (by unfold records; omega) hB]
-  simp only [c_eval_smul, FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul]
+  simp only [c_eval_smul, forgetRest_smul, smul_smul]
   rw [hrel]
   rfl
 
@@ -183,7 +189,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin pair_of_two_family marginal_stage
   meets_invariant)
 open LookupPP (ppAct ppAct_bands)
@@ -198,24 +204,24 @@ theorem uncopies_pair (F : Nat) (c : Ctx) (v : String → Nat)
       (HoareCascadeContract.context c (HoareLoop3CopyContract.values v high)) (v "dim")
       (HoareCascadeContract.command (HoareLoop3CopyContract.values v high)))
     (f g : Nat → Bool) :
-    c_eval (.useq (copyCmd v false) (copyCmd v true)) (outerOf (v "dim") f g) =
+    c_eval (.useq (copyC v false) (copyC v true)) (outerOf (v "dim") f g) =
       outerOf (v "dim") (HoareLoop3CoherentCopies.uncopied v f)
         (HoareLoop3CoherentCopies.uncopied v g) := by
-  have hp := pair_of_two_family (evalLin (.useq (copyCmd v false) (copyCmd v true)))
+  have hp := pair_of_two_family (evalLin (.useq (copyC v false) (copyC v true)))
     LinearMap.id f g id (HoareLoop3CoherentCopies.uncopied v) (fun _ ↦ 1) (fun β ↦ by
       let lab : Bool → Nat → Bool := fun z ↦ if z then g else f
-      have h1 : c_eval (copyCmd v false) (superOf (v "dim") Finset.univ β lab) =
+      have h1 : c_eval (copyC v false) (superOf (v "dim") Finset.univ β lab) =
           superOf (v "dim") Finset.univ β
             (fun z ↦ HoareLoop3CoherentCopies.act v false (lab z)) :=
         HoareCascadeConsume.row_on_superposition F c (HoareLoop3CopyContract.values v false)
           (hgeo false) Finset.univ β lab _ (rows false)
-      have h2 : c_eval (copyCmd v true) (superOf (v "dim") Finset.univ β
+      have h2 : c_eval (copyC v true) (superOf (v "dim") Finset.univ β
           (fun z ↦ HoareLoop3CoherentCopies.act v false (lab z))) =
           superOf (v "dim") Finset.univ β (fun z ↦ HoareLoop3CoherentCopies.act v true
             (HoareLoop3CoherentCopies.act v false (lab z))) :=
         HoareCascadeConsume.row_on_superposition F c (HoareLoop3CopyContract.values v true)
           (hgeo true) Finset.univ β _ _ (rows true)
-      show c_eval (copyCmd v true) (c_eval (copyCmd v false)
+      show c_eval (copyC v true) (c_eval (copyC v false)
         (superOf (v "dim") Finset.univ β lab)) = _
       rw [h1, h2]
       simp only [mul_one, LinearMap.id_apply]
@@ -326,7 +332,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisCascade (cascActS cascActS_succ)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin marginal_stage meets_invariant
   supported_of_satCells satCells_of_marginal)
 open GidneyEkera2021.SemanticProof (ppUpto)
@@ -388,7 +394,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin marginal_stage meets_invariant
   supported_of_satCells satCells_of_marginal)
 open GidneyEkera2021.SemanticProof (ppUpto)
@@ -512,7 +518,7 @@ theorem uncopy_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     {ι : Type} (T : Finset ι) (w : ι → ℂ) (Fl Gl : ι → Nat → Bool)
     (he : forgetRest (v "dim") K sigma =
       forgetRest (v "dim") K (∑ x ∈ T, w x • outerOf (v "dim") (Fl x) (Gl x))) :
-    forgetRest (v "dim") K (c_eval (.useq (copyCmd v false) (copyCmd v true)) sigma) =
+    forgetRest (v "dim") K (c_eval (.useq (copyC v false) (copyC v true)) sigma) =
       forgetRest (v "dim") K (∑ x ∈ T, w x •
         outerOf (v "dim") (HoareLoop3CoherentCopies.uncopied v (Fl x))
           (HoareLoop3CoherentCopies.uncopied v (Gl x))) := by
@@ -521,7 +527,7 @@ theorem uncopy_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   have hpow := Nat.lt_two_pow_self (n := 2 * v "w3")
   have hKdim : ∀ q ∈ K, q < v "dim" := fun q hq ↦ (hK q hq).2
   have stage := marginal_stage K [] hKdim (by simp) (fun _ ↦ True) (fun _ _ _ _ ↦ trivial)
-    (evalLin (.useq (copyCmd v false) (copyCmd v true))) (fun _ _ ↦ (1 : ℂ))
+    (evalLin (.useq (copyC v false) (copyC v true))) (fun _ _ ↦ (1 : ℂ))
     (HoareLoop3CoherentCopies.uncopied v)
     (fun f _ q hq ↦ HoareLoop3CoherentCopies.uncopied_off v f q
       (Or.inr (by have := (hK q hq).1; omega)))
@@ -572,7 +578,7 @@ noncomputable def suffixCmd (v : String → Nat) (tb : Nat → Nat) : BaseCom (v
 
 /-- Statements 22-23: the two uncopies. -/
 noncomputable def uncopyCmd (v : String → Nat) : BaseCom (v "dim") :=
-  .useq (copyCmd v false) (copyCmd v true)
+  .useq (copyC v false) (copyC v true)
 
 theorem postCells_suffix (v : String → Nat) (f : Nat → Bool) (hf : Meets (postCells v) f) :
     Meets (suffixCells v) f :=
@@ -618,7 +624,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
   (cAB : Ctx) (hcAB : ∀ n, cAB.lookupVar n = (addbackValues v n : ℂ))
   (hrAB : cAB.recBase = 3 * (v "ell" + 2))
@@ -836,15 +842,7 @@ theorem cifKappa_records (rec n : Nat) (s : Nat → (Nat → Bool) → ℂ) (f g
   rw [if_pos e, ← e]
   cases f (rec + b) <;> simp
 
-/-- A submask test reads only the address bits below its width. -/
-theorem ppUpto_congr (a a' S : Nat) : ∀ m, (∀ k < m, a.testBit k = a'.testBit k) →
-    ppUpto a S m = ppUpto a' S m := by
-  intro m
-  induction m with
-  | zero => intro _; rfl
-  | succ n ih =>
-    intro hk
-    simp only [ppUpto, ih (fun k hk' ↦ hk k (by omega)), hk n (by omega)]
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
 
 /-- A readout's sign of the table word at a label's own address. -/
 noncomputable def tableSign (v : String → Nat) (tanf : Nat → Nat) (cube m : Nat)
@@ -918,7 +916,6 @@ theorem ventPhase_signs (v : String → Nat) (h : Layout v) (tanf tb : Nat → N
 #verify_clean sign_mul_self
 #verify_clean vent_eq_sign
 #verify_clean vent_readout_cancel
-#verify_clean ppUpto_congr
 #verify_clean ventPhase_signs
 #verify_clean cifKappa_records
 
@@ -1336,7 +1333,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
   (cAB : Ctx) (hcAB : ∀ n, cAB.lookupVar n = (addbackValues v n : ℂ))
   (hrAB : cAB.recBase = 3 * (v "ell" + 2))

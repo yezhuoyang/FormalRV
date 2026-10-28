@@ -1,8 +1,15 @@
 import FormalRV.Compile.Preparation.PreparationDeliveryLayout
 import FormalRV.Compile.Register.VirtualLayout
 
-/-! Uniform virtual placement for a family of one-physical-qubit blocks. This layout is
-unbounded in the family size; no geometry or finite inventory enumeration is assumed. -/
+/-!
+# Virtual placement of one-qubit block families
+
+This module gives a uniform virtual placement `place` for a family of one-physical-qubit blocks with inventory
+`inventory`, and proves it valid (`member`, `layout`, `inventory_layout`, `inventory_valid`,
+`extended_layout`). The layout is unbounded in the family size; no geometry or finite inventory enumeration is
+assumed.
+-/
+
 namespace FormalRV.Compile.FlatAncillaLayout
 
 open AddressedPauliMatrix TranslationValidation

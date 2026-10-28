@@ -1,7 +1,7 @@
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Branch
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 import FormalRV.QParam.Ex1_ParallelH
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
 
 /-!
 # One window of a recycled-window phase estimation, on the branch family
@@ -29,8 +29,7 @@ open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm)
 open FormalRV.QParam.Ex1 (hBandCom)
 open GERunway (ixSet)
 open GEFullStatePilot (hadS)
-open GEWordContract (Vec word PairAction MargAction Cells SetFrame setProj setProj_word clrN
-  setRegN forgetRest_sum' c_eval_posSemidef)
+open GEWordContract (Vec word PairAction MargAction Cells SetFrame setProj setProj_word clrN setRegN forgetRest_sum')
 open GEWordContract (PairAction.on_sum MargAction.on_sum)
 open Matrix
 open scoped ComplexOrder
@@ -51,7 +50,7 @@ theorem setProj_sum {dim : Nat} {ι : Type} (adm : Nat → Prop) (S : Finset ι)
   refine Finset.sum_congr rfl (fun i hi ↦ ?_)
   rw [Matrix.mul_smul, setProj_word dim adm (hu i hi).1, if_pos (hu i hi).2, one_smul]
 
-/-- ★★ **The window's Hadamards and multiplication on the branch family.** -/
+/-- **The window's Hadamards and multiplication on the branch family.** -/
 theorem step_HM {dim : Nat} (H M : BaseCom dim) (inH : Nat → Nat) (outH : Nat → Vec dim)
     (inM gM : Nat → Nat) (R B : List Nat) (L : List (Nat × Bool))
     (hHact : PairAction H inH outH) (hHB : ∀ w ∈ B, ComAvoids w H)
@@ -88,7 +87,7 @@ theorem step_HM {dim : Nat} (H M : BaseCom dim) (inH : Nat → Nat) (outH : Nat 
     refine Finset.sum_congr rfl (fun r hr ↦ ?_)
     rw [hHact.on_sum S (β r) (u r) (hu r hr), hsum r hr]
   -- the multiplication, after the earlier records are forgotten
-  have hσ := c_eval_posSemidef H hρ
+  have hσ := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving H _ hρ
   have hsat : setProj dim (Cells L) * forgetRest dim B (c_eval H ρ) *
       (setProj dim (Cells L))ᴴ = forgetRest dim B (c_eval H ρ) := by
     rw [hH, Matrix.mul_sum, Matrix.sum_mul]
@@ -116,7 +115,7 @@ section Step
 
 variable {K p1 p2 PL xw wE R0 nE : Nat}
 
-/-- ★★★ **One window on the branch family.**  The earlier records `B` forgotten, the state is the
+/-- **One window on the branch family.**  The earlier records `B` forgotten, the state is the
 sum over the record words `r < 2^p` of the branches `qpePhi … p r`; after the window's
 Hadamards, a measuring multiplication `M` (its records `R` forgotten too) whose word map moves the
 registers (`hreg`) and leaves `B` alone, and the readout of `w` bits, it is the sum over

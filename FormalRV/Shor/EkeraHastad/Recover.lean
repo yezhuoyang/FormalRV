@@ -34,7 +34,7 @@ least `r₀` from a multiple of `2^n`. -/
 def NoShort (n r₀ j : ℕ) : Prop :=
   ∀ a : ℕ, 0 < a → a < r₀ → (r₀ : ℤ) ≤ |cresid ((a : ℤ) * j) (2 ^ n)|
 
-/-- ★ **No short vector**: under `NoShort`, every nonzero vector of `L_j` has length `≥ r₀`. -/
+/-- **No short vector**: under `NoShort`, every nonzero vector of `L_j` has length `≥ r₀`. -/
 theorem nrm_ge_of_noShort (n r₀ j : ℕ) (hn : 1 ≤ n) (hr : r₀ ≤ 2 ^ n) (h : NoShort n r₀ j) :
     ∀ w : ℤ × ℤ, InL (2 ^ n) (j : ℤ) w → w ≠ 0 → (r₀ : ℤ) ^ 2 ≤ nrm w := by
   intro w hw hw0
@@ -74,7 +74,7 @@ theorem nrm_ge_of_noShort (n r₀ j : ℕ) (hn : 1 ≤ n) (hr : r₀ ≤ 2 ^ n) 
       have hy : (r₀ : ℤ) ≤ |y| := by linarith
       nlinarith [sq_abs y, abs_nonneg y, sq_nonneg a]
 
-/-- ★★ **The short-vector failure**: first words violating `NoShort` have probability at most
+/-- **The short-vector failure**: first words violating `NoShort` have probability at most
 `15 r₀²/2^{ℓ+m}`. -/
 theorem eh_shortvec_le (ℓ m d r₀ : ℕ) (hℓm : 1 ≤ ℓ + m) (hr : r₀ ≤ 2 ^ m) :
     ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ),
@@ -144,7 +144,7 @@ theorem eh_shortvec_le (ℓ m d r₀ : ℕ) (hℓm : 1 ≤ ℓ + m) (hr : r₀ �
         mul_le_mul_of_nonneg_right (hbad.trans hsumA) (by positivity)
     _ = 15 * (r₀ : ℝ) ^ 2 / (2 : ℝ) ^ (ℓ + m) := by ring
 
-/-- ★★ **The tight tail at any threshold `A`**. -/
+/-- **The tight tail at any threshold `A`**. -/
 theorem eh_far_tight_A (ℓ m d A : ℕ) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) :
     ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ),
       (if (A : ℤ) ≤ |arg ℓ m d j k| then ehProb ℓ m d j k else 0) ≤
@@ -195,7 +195,7 @@ noncomputable def enumBound (n R r₀ : ℕ) : ℝ :=
   Real.pi * (R : ℝ) ^ 2 / ((2 ^ n : ℕ) : ℝ) + 6 * R / r₀ +
     2 * R * Real.sqrt ((2 * 2 ^ n + 6 * Nat.sqrt (2 ^ n) + 9 : ℕ) : ℝ) / ((2 ^ n : ℕ) : ℝ) + 1
 
-/-- ★★★ **Recovery from one run.** With `A² + 4^m ≤ R²`:
+/-- **Recovery from one run.** With `A² + 4^m ≤ R²`:
 * the outcomes that are not close (`|α| < A`) or have a short vector have probability at most
   `(41/100)(4^m/A² + 2^m/A) + (4^m/B² + 2^m/B) + 15 r₀²/2^{ℓ+m}` (`B = 2^{ℓ+m-5}`);
 * on the other outcomes, `(d, α)` is one of the lattice points in the disk of radius `R`, and
@@ -297,18 +297,18 @@ theorem eh_recover (ℓ m d A r₀ R : ℕ) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A)
 
 /-! ## The event and its bound, named -/
 
-/-- ★ **The recoverable event** of an outcome `(j, k)`: the argument `{dj + 2^m k}_{2^{ℓ+m}}` is
+/-- **The recoverable event** of an outcome `(j, k)`: the argument `{dj + 2^m k}_{2^{ℓ+m}}` is
 below `A` in absolute value, and `L_j` has no nonzero vector shorter than `r₀`. -/
 def Recoverable (ℓ m d A r₀ j k : ℕ) : Prop := |arg ℓ m d j k| < A ∧ NoShort (ℓ + m) r₀ j
 
-/-- ★ **The failure bound** `(41/100)(2^{2m}/A² + 2^m/A) + (2^{2m}/2^{2(ℓ+m-5)} + 2^m/2^{ℓ+m-5})
+/-- **The failure bound** `(41/100)(2^{2m}/A² + 2^m/A) + (2^{2m}/2^{2(ℓ+m-5)} + 2^m/2^{ℓ+m-5})
 + 15·r₀²/2^{ℓ+m}`, term for term as the audit sources write it. -/
 noncomputable def ehTail (ℓ m A r₀ : ℕ) : ℝ :=
   41 / 100 * ((2 : ℝ) ^ (2 * m) / (A : ℝ) ^ 2 + (2 : ℝ) ^ m / A) +
     ((2 : ℝ) ^ (2 * m) / (2 : ℝ) ^ (2 * (ℓ + m - 5)) + (2 : ℝ) ^ m / (2 : ℝ) ^ (ℓ + m - 5)) +
     15 * (r₀ : ℝ) ^ 2 / (2 : ℝ) ^ (ℓ + m)
 
-/-- ★★ **The non-recoverable outcomes have probability at most `ehTail`.** -/
+/-- **The non-recoverable outcomes have probability at most `ehTail`.** -/
 theorem eh_unrecoverable_le (ℓ m d A r₀ : ℕ) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) (hr0 : 0 < r₀)
     (hr : r₀ ≤ 2 ^ m) (hd : d < 2 ^ m) :
     (∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ),
@@ -326,7 +326,7 @@ theorem eh_unrecoverable_le (ℓ m d A r₀ : ℕ) (hℓm : 5 ≤ ℓ + m) (hA :
   rw [ht] at h
   convert h using 4
 
-/-- ★★ **A recoverable outcome is found by the enumeration**: `(d, α)` lies in the disk of radius
+/-- **A recoverable outcome is found by the enumeration**: `(d, α)` lies in the disk of radius
 `R`, which holds at most `enumBound (ℓ + m) R r₀` candidate points. -/
 theorem eh_recoverable_listed (ℓ m d A r₀ R : ℕ) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) (hr0 : 0 < r₀)
     (hr : r₀ ≤ 2 ^ m) (hR : A ^ 2 + 4 ^ m ≤ R ^ 2) (hd : d < 2 ^ m) (j k : ℕ)

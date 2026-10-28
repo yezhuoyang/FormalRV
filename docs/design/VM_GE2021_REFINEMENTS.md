@@ -4,7 +4,7 @@ User decision cited for every change below: "2026-10-04, user (formalrv-71 sessi
 result must pass the independent resource VM; VM changes only as general, sound refinements;
 syndrome rounds inside a patch are unrouted, only gates between patches are routed".
 
-Base: `compiler/_scratch/vm-merged-20261004/resource_vm.ml` (sha1 in `BASES.txt`, copied to `base/`).
+Base: a scratch copy of `resource_vm.ml`, the VM as merged on 2026-10-04.
 Working sources: `vm/`. Diff: `PATCH.diff`. Nothing in the source names GE2021, a gadget or a
 listing. The owner's binding constraints (`OWNER_NOTES_0e.md`) are kept:
 - busy windows: the staircase (F1) is built from the region's busy window and is clipped to it;
@@ -243,7 +243,7 @@ one trip.
   `tests/run_ocaml_tests.py`, which substitutes the executable without building in the tree):
   base 90 ok, 1 fail, 1 error; F3, F6, F6d, F6e and F6f identical, test by test
   (`runs/tests/*.json`). The fail and the error are
-  environment issues of the harness (a launcher test running `python -m ftq_vm` outside the repo
+  environment issues of the harness (a launcher test running `python3 -m ftq_vm` outside the repo
   root, and a compiler test reading a missing `examples/multicode/measurement.qppm`), the same for
   the base.
 - No test files exist in the merged folder (`vm-merged-20261004` has only `ph.patch`, `rr.patch`).

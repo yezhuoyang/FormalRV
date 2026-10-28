@@ -1,5 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecWords
 
+/-!
+# Decoded lookup: `decQROMLevel` and its parsed row
+
+This module proves the parsed row of `decQROMLevel`, one level of Cain–Xu's decoded lookup, which moves the
+flags up by `2^j` places when the copied address bit is set. It defines the level's input and output words
+(`lvPreN`, `lvQN`), its two gate loops `lvGate` and their word `lvWN`, and the geometry `LVGeom` read from
+the parsed `requires`. It proves the loops' word and pair action (`lv_word`, `lv_bits`, `lv_pairAction`),
+the lowering `lv_lower`, the parsed row's binders, assertions and values, the `requires` in both directions
+(`lv_geom`, `lv_req`), and the row: `lv_blockG` at GE2021's table and `lv_parsedCall`, the parsed call and
+its row.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -11,21 +23,21 @@ clear it from the lower half. The `2^j` flags move up by `2^j` places when the b
 when it is not. This module lowers the parsed call to the two gate loops, proves the word identity
 they implement, and gives the gadget its full-state row. -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some)
 open GEWordContract CxLevelWords
 open GEFullStatePilot (newDefs new_setReg_lookup new_getReg_lookup new_bit_lookup)
-open CxFullLeaves (cxWN_at cxWN_off ccxWN_at ccxWN_off)
-open CxFixup (pfDefs pf_agree pf_closed)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (cxWN_at cxWN_off ccxWN_at ccxWN_off)
+open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
 open CxGenvCongr (block_defEnv_congr)
 open Matrix
 
@@ -61,7 +73,7 @@ structure LVGeom (dim j fB cB : Nat) : Prop where
   hf : fB + 2 ^ (j + 1) ≤ dim
   hc : cB + 2 ^ (j + 1) - 1 ≤ dim
 
-/-- ★ the two loops move the flags as the row says -/
+/-- the two loops move the flags as the row says -/
 theorem lv_word {j fB cB : Nat}
     (hsep : fB + 2 ^ (j + 1) ≤ cB + 2 ^ j - 1 ∨ cB + 2 ^ (j + 1) - 1 ≤ fB) (z : Nat) :
     lvWN j fB cB (lvPreN j fB cB z) = lvQN j fB cB z := by
@@ -136,7 +148,7 @@ theorem lv_wellTyped {dim j fB cB : Nat} (G : LVGeom dim j fB cB) :
       (fun k hk ↦ ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩),
     cxLevel_wellTyped dim _ _ _ _ (by omega) _ (fun k hk ↦ ⟨by omega, by omega, by omega⟩)⟩
 
-/-- ★ the level's pair action on the row's input words -/
+/-- the level's pair action on the row's input words -/
 theorem lv_pairAction {dim j fB cB : Nat} (G : LVGeom dim j fB cB) :
     PairAction (gateCom dim (lvGate j fB cB)) (lvPreN j fB cB)
       (fun z ↦ word dim (lvQN j fB cB z)) := by
@@ -221,28 +233,28 @@ variable {dim j fB cB : Nat}
 
 theorem lvM_value (fu : Nat) (cc : Ctx) (h : Binds cc (lvBinds dim j fB cB)) :
     SExpr.evalF newDefs fu cc lvM = ((2 ^ j : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (h.get "j" j))
+  valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (h.get "j" j))
 
 theorem lvM2_value (fu : Nat) (cc : Ctx) (h : Binds cc (lvBinds dim j fB cB)) :
     SExpr.evalF newDefs fu cc lvM2 = ((2 ^ (j + 1) : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 (j + 1) (valN_lit _ _ _ _)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "j" j)) (valN_lit _ _ _ _))
+  valN_pow _ _ _ _ _ 2 (j + 1) (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "j" j)) (evalF_lit_any _ _ _ _))
 
 theorem lvCopE_value (fu : Nat) (cc : Ctx) (h : Binds cc (lvBinds dim j fB cB)) :
     SExpr.evalF newDefs fu cc lvCopE = ((cB + 2 ^ j - 1 : Nat) : ℂ) :=
-  valN_sub _ _ _ _ _ (cB + 2 ^ j) 1 (valN_add _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (h.get "cBase" cB)) (lvM_value fu cc h)) (valN_lit _ _ _ _)
+  valN_sub _ _ _ _ _ (cB + 2 ^ j) 1 (evalF_add_nat _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ (h.get "cBase" cB)) (lvM_value fu cc h)) (evalF_lit_any _ _ _ _)
     (by have := Nat.two_pow_pos j; omega)
 
 theorem lvOnesE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j fB cB))
     (hz : cc.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc lvOnesE =
       ((bitN z (cB + 2 ^ j - 1) * (2 ^ 2 ^ j - 1) : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _
+  evalF_mul_nat _ _ _ _ _ _ _
     (bit_value_gen newDefs new_bit_lookup F cc _ _ z (cB + 2 ^ j - 1) (valN_var _ _ _ _ _ hz)
       (lvCopE_value F cc h))
-    (valN_sub _ _ _ _ _ (2 ^ 2 ^ j) 1 (valN_pow _ _ _ _ _ 2 (2 ^ j) (valN_lit _ _ _ _)
-      (lvM_value _ cc h)) (valN_lit _ _ _ _) Nat.one_le_two_pow)
+    (valN_sub _ _ _ _ _ (2 ^ 2 ^ j) 1 (valN_pow _ _ _ _ _ 2 (2 ^ j) (evalF_lit_any _ _ _ _)
+      (lvM_value _ cc h)) (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem lvPreE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j fB cB))
     (hz : cc.lookupVar "z" = (z : ℂ)) :
@@ -250,8 +262,8 @@ theorem lvPreE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j
   setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ _ (cB + 2 ^ j - 1) (2 ^ j) _
     (setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ z (fB + 2 ^ j) (2 ^ j) 0
       (valN_var _ _ _ _ _ hz)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "fBase" fB)) (lvM_value _ cc h))
-      (lvM_value _ cc h) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "fBase" fB)) (lvM_value _ cc h))
+      (lvM_value _ cc h) (evalF_lit_any _ _ _ _))
     (lvCopE_value _ cc h) (lvM_value _ cc h) (lvOnesE_value (F + 1) cc h hz)
 
 theorem lvQE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j fB cB))
@@ -260,11 +272,11 @@ theorem lvQE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j f
   setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ _ (cB + 2 ^ j - 1) (2 ^ j) _
     (setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ z fB (2 ^ (j + 1)) _
       (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ (h.get "fBase" fB)) (lvM2_value _ cc h)
-      (valN_mul _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _
         (getReg_value newDefs new_getReg_lookup F cc _ _ _ z fB (2 ^ j) (valN_var _ _ _ _ _ hz)
           (valN_var _ _ _ _ _ (h.get "fBase" fB)) (lvM_value _ cc h))
-        (valN_pow _ _ _ _ _ 2 (2 ^ j * bitN z (cB + 2 ^ j - 1)) (valN_lit _ _ _ _)
-          (valN_mul _ _ _ _ _ _ _ (lvM_value _ cc h)
+        (valN_pow _ _ _ _ _ 2 (2 ^ j * bitN z (cB + 2 ^ j - 1)) (evalF_lit_any _ _ _ _)
+          (evalF_mul_nat _ _ _ _ _ _ _ (lvM_value _ cc h)
             (bit_value_gen newDefs new_bit_lookup F cc _ _ z (cB + 2 ^ j - 1)
               (valN_var _ _ _ _ _ hz) (lvCopE_value F cc h))))))
     (lvCopE_value _ cc h) (lvM_value _ cc h) (lvOnesE_value (F + 1) cc h hz)
@@ -274,10 +286,10 @@ theorem lvQE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j f
 theorem lv_geom (fu : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j fB cB))
     (hr : SProp'.holds newDefs fu c lvReqE) : LVGeom dim j fB cB := by
   obtain ⟨h1, h2, h3⟩ := hr
-  have vf := valN_add newDefs fu c _ _ _ _ (valN_var _ _ _ _ _ (hc.get "fBase" fB))
+  have vf := evalF_add_nat newDefs fu c _ _ _ _ (valN_var _ _ _ _ _ (hc.get "fBase" fB))
     (lvM2_value fu c hc)
-  have vc := valN_sub newDefs fu c _ _ (cB + 2 ^ (j + 1)) 1 (valN_add _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (hc.get "cBase" cB)) (lvM2_value fu c hc)) (valN_lit _ _ _ _)
+  have vc := valN_sub newDefs fu c _ _ (cB + 2 ^ (j + 1)) 1 (evalF_add_nat _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ (hc.get "cBase" cB)) (lvM2_value fu c hc)) (evalF_lit_any _ _ _ _)
     (by have := Nat.two_pow_pos (j + 1); omega)
   exact ⟨h1.imp (le_of_holds _ _ _ _ _ _ _ vf (lvCopE_value fu c hc))
       (le_of_holds _ _ _ _ _ _ _ vc (valN_var _ _ _ _ _ (hc.get "fBase" fB))),
@@ -286,10 +298,10 @@ theorem lv_geom (fu : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j fB cB))
 
 theorem lv_req (fu : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j fB cB))
     (G : LVGeom dim j fB cB) : SProp'.holds newDefs fu c lvReqE := by
-  have vf := valN_add newDefs fu c _ _ _ _ (valN_var _ _ _ _ _ (hc.get "fBase" fB))
+  have vf := evalF_add_nat newDefs fu c _ _ _ _ (valN_var _ _ _ _ _ (hc.get "fBase" fB))
     (lvM2_value fu c hc)
-  have vc := valN_sub newDefs fu c _ _ (cB + 2 ^ (j + 1)) 1 (valN_add _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (hc.get "cBase" cB)) (lvM2_value fu c hc)) (valN_lit _ _ _ _)
+  have vc := valN_sub newDefs fu c _ _ (cB + 2 ^ (j + 1)) 1 (evalF_add_nat _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ (hc.get "cBase" cB)) (lvM2_value fu c hc)) (evalF_lit_any _ _ _ _)
     (by have := Nat.two_pow_pos (j + 1); omega)
   exact ⟨G.hsep.imp (holds_le _ _ _ _ _ _ _ vf (lvCopE_value fu c hc))
       (holds_le _ _ _ _ _ _ _ vc (valN_var _ _ _ _ _ (hc.get "fBase" fB))),
@@ -310,16 +322,16 @@ theorem lv_blockG (F dim j fB cB : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j f
   intro g hreq
   exact lv_pairAction (lv_geom _ _ (hc.amp g) (lv_requires ▸ hreq))
 
-/-- ★★ **`decQROMLevel`, THE PARSED CALL AND ITS ROW** -/
+/-- **`decQROMLevel`, THE PARSED CALL AND ITS ROW** -/
 theorem lv_parsedCall (F G dim j fB cB : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j fB cB))
     (aenv : ArrEnv) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
       (elabAt cxGadgets aenv (G + 4) env
         (Circ.call "decQROMLevel" [GExpr.lit j, GExpr.lit fB, GExpr.lit cB]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sLVx CxFullLeaves.cxNewDefs (F + 3) c dim C :=
+      ∧ Block sLVx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c dim C :=
   ⟨_, lv_lower dim j fB cB G aenv env venv,
-    (block_defEnv_congr newDefs CxFullLeaves.cxNewDefs pfDefs pf_agree pf_closed (F + 3) sLVx
+    (block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree pf_closed (F + 3) sLVx
       (by delta sLVx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
         Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
       (by delta sLVx; simp [SProp'.appsOf, SExpr.appsOf, pfDefs]) dim _ c).mp
@@ -330,4 +342,4 @@ theorem lv_parsedCall (F G dim j fB cB : Nat) (c : Ctx) (hc : Binds c (lvBinds d
 #verify_clean lv_lower
 #verify_clean lv_parsedCall
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

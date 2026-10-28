@@ -1,8 +1,14 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTContract
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 
-/-! The exponent register's domain, derived from the actual program precondition: `nA + ehL`
-Hadamarded wires, read by `numMults = ceilDiv(nA + ehL, wExp)` straddling windows. -/
+/-!
+# Cain–Xu exponent-register domain from the top row
+
+This module derives the exponent register's domain from the parsed Cain–Xu program precondition: `nA + ehL`
+Hadamarded wires, read by `numMults = ceilDiv(nA + ehL, wExp)` straddling windows. `Conditions` is the
+register's numeric domain, `source_fields` reads its fields from the source, and `conditions_of_top` derives
+every exponent-register condition used downstream from the caller's parsed row.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 12000
@@ -48,19 +54,19 @@ theorem conditions_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, -⟩ := hs
   have x (s : String) := valN_var cxDefs F c s (v s) (hv s)
   have x1 (s : String) := valN_var cxDefs (F + 1) c s (v s) (hv s)
-  have hw := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x1 "wExp") h1
-  have hn := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x1 "nA") h2
-  have hl := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x1 "ehL") h3
-  have hm := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x1 "ehM") h4
+  have hw := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x1 "wExp") h1
+  have hn := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x1 "nA") h2
+  have hl := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x1 "ehL") h3
+  have hm := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x1 "ehM") h4
   have hsum := eq_of_holds _ _ _ _ _ _ _ (x1 "nA")
-    (valN_add _ _ _ _ _ _ _ (x1 "ehL") (x1 "ehM")) h5
+    (evalF_add_nat _ _ _ _ _ _ _ (x1 "ehL") (x1 "ehM")) h5
   have hmults := eq_of_holds _ _ _ _ _ _ _ (x1 "numMults")
     (GEWordContract.ceilDiv_value cxDefs rfl F c _ _ (v "nA" + v "ehL") (v "wExp")
-      (valN_add _ _ _ _ _ _ _ (x "nA") (x "ehL")) (x "wExp") hw) h6
-  have hband := valN_mul cxDefs (F + 1) c _ _ _ _ (x1 "numMults") (x1 "wExp")
-  have hER := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x1 "expWire") hband)
+      (evalF_add_nat _ _ _ _ _ _ _ (x "nA") (x "ehL")) (x "wExp") hw) h6
+  have hband := evalF_mul_nat cxDefs (F + 1) c _ _ _ _ (x1 "numMults") (x1 "wExp")
+  have hER := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x1 "expWire") hband)
     (x1 "recBase") h7
-  have hRC := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x1 "recBase") hband)
+  have hRC := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x1 "recBase") hband)
     (x1 "ctrlWire") h8
   have hC := lt_of_holds _ _ _ _ _ _ _ (x1 "ctrlWire") (x1 "dim") h9
   have hcover : v "nA" + v "ehL" ≤ v "numMults" * v "wExp" := by

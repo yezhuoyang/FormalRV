@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReq
 
+/-!
+# The runway top program, its `ensures` and its outcome event
+
+This module reads the shape of the runway top row. The parsed program is the two runway preparations
+followed by the unchanged statements 2-7, text for text (`rwProg_split`, `rwProg_elab`). The `ensures`
+clears the exponent band, the address zones and the lookup-output area, read as cell support on those
+bands (`rw_ensures_iff_cells`), and the outcome event reads only unchanged defines (`rw_event_eq`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -31,7 +40,7 @@ def topA1R : List GExpr := [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 
 def topSt0R : Circ := Circ.call "gePrepareRunways" topA0R topId
 def topSt1R : Circ := Circ.call "gePrepareRunways" topA1R topId
 
-/-- ★ the parsed program is these eight statements, text for text -/
+/-- the parsed program is these eight statements, text for text -/
 theorem rwProg_split :
     newProg = (topSt0R ⨾ (topSt1R ⨾ (topSt2 ⨾ (topSt3 ⨾ (topSt4 ⨾ (topSt5 ⨾ (topSt6 ⨾
         topSt7))))))) :=
@@ -94,12 +103,12 @@ theorem rw_output_cells (F : Nat) (c : Ctx) (v : String → Nat)
   unfold rwOutputWriter
   rw [writerCells_tensor, writerCells_tensor]
   rw [zero_range_cells _ _ c _ _ _ _ (x _ "expWire")
-      (valN_add _ _ _ _ _ _ _ (x _ "expWire") (valN_mul _ _ _ _ _ _ _ (x _ "numMults")
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "expWire") (evalF_mul_nat _ _ _ _ _ _ _ (x _ "numMults")
         (x _ "wExp"))),
     zero_range_cells _ _ c _ _ _ _ (x _ "addrZone")
-      (valN_add _ _ _ _ _ _ _ (x _ "addrZone") hzs),
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "addrZone") hzs),
     zero_range_cells _ _ c _ _ _ _ (x _ "outBase")
-      (valN_add _ _ _ _ _ _ _ (x _ "outBase") how)]
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") how)]
   simp only [rwZc, List.append_assoc]
 
 /-- two adjacent zero bands are one band -/
@@ -110,7 +119,7 @@ theorem zeroBandCells_split (a n m : Nat) :
   refine List.map_congr_left (fun k _ ↦ ?_)
   simp only [Function.comp_apply, Nat.add_assoc]
 
-/-- ★ the `ensures` is cell support on those three bands -/
+/-- the `ensures` is cell support on those three bands -/
 theorem rw_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (hg : 0 < v "gSep")
     (ρ : DensityMat (v "dim")) :

@@ -1,4 +1,4 @@
-# Symbolic resource certificate checkpoint
+# Symbolic preparation fixture
 
 `symbolic_prepare.sysprog` declares a one-qubit machine with ancilla bandwidth 1 qubit/us,
 preparation latency 1000 ns, and one-qubit gate latency 100 ns. A gadget requests one ancilla,

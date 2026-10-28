@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Fram
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 
 /-!
-The framed gLoop4Step row's members after the copy: they satisfy every premise of the whole-step
-theorem, and off the record band the step's output label is the exit label with the ensured
-accumulator.
+# Members of the framed gLoop4Step row after the copy
+
+This module shows that the framed `gLoop4Step` row's members after the copy satisfy every premise of the
+whole-step theorem (`family_premises`), and that off the record band the step's output label is the exit label
+with the ensured accumulator (`out_label`). `famLab` is the member label, and `lsLabel_keep2` and
+`addback_gap` record which wires the lookup, subtraction and add-back keep.
 -/
 
 set_option autoImplicit false
@@ -28,7 +31,6 @@ open HoareLoop4Admission (stepSize)
 open HoareLoop4StepCoherent (lab0 g1 copyBase addr)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
-open HoareTailRow (mem_wordCells)
 open ReadoutGraphSupport (Meets)
 
 /-- A member's entry label after the copy. -/
@@ -76,7 +78,7 @@ theorem family_premises (v : String → Nat) (h : Layout v) (p : HoareLoop4Famil
     rw [hreg _ (by omega), HoareLoop4StepCoherent.lab0_rail0 v _ _ _ k hk, Nat.zero_testBit]
   · intro q hq
     simp only [carryZ, flagC, recAB, recFix, laterCells, recL2, recCmp, recMx2, recRelL,
-      recRelH, recSub, List.mem_append, mem_wordCells, mem_zeroBandCells,
+      recRelH, recSub, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
       List.mem_singleton] at hq
     rcases hq with (((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) |
       ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩)) |
@@ -261,7 +263,7 @@ theorem out_label (T : Tables) (v : String → Nat) (h : Layout v) (aenv : ArrEn
           HoareLoop4StepCoherent.lab0_rail2 v _ _ _ k (by omega)]
         exact hpost (v "accBase" + (3 * k + 2), false) (by
           have hm : (v "accBase" + (3 * k + 2), false) ∈ carryZ v :=
-            (mem_wordCells _ _ _ _ _).mpr ⟨k, hkf, by
+            (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hkf, by
               simp only [Nat.zero_testBit, Prod.mk.injEq, and_true]; omega⟩
           simp only [postCells, List.mem_append]; tauto)
     have hk1 : k = v "f" + 1 := by omega

@@ -1,7 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCallReq2
 
 /-!
-The third loop's `requires` at its call context and every reading, from the unit's `requires`.
+# Call `requires` of the third loop at every reading
+
+This module derives the third loop's `requires` at its call context `ctx3` and at every reading from the
+unit's `requires` (`req3`).
 -/
 
 set_option autoImplicit false
@@ -22,11 +25,11 @@ open Subst
 /-- the value tree of a numeric clause, one extra leaf `hx` tried first -/
 macro "valnx " hv:term "," hw:term "," hx:term : tactic => `(tactic| repeat' (first
   | exact $hx
-  | exact valN_lit _ _ _ _
+  | exact evalF_lit_any _ _ _ _
   | exact valN_var _ _ _ _ _ ($hv _ (by decide))
   | exact valN_var _ _ _ _ _ ($hw _)
-  | apply valN_add
-  | apply valN_mul
+  | apply evalF_add_nat
+  | apply evalF_mul_nat
   | apply valN_sub
   | apply valN_pow
   | apply valN_fdiv
@@ -80,7 +83,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String → Nat
   (hr : SProp'.holds gDefs FL c oprow.requires) (k : Nat) (α : ℕ → ℂ)
 include hFL hv hT N hr
 
-/-- ★ the third loop's `requires` at its call context, at every reading -/
+/-- the third loop's `requires` at its call context, at every reading -/
 theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
     (ampC ((ctx3 TB c v).withVar "rec" (k : ℂ)) α) draft.requires := by
   show SProp'.holds gDefs FL _ draft.requires
@@ -135,7 +138,7 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
     · rw [h, zero_mul] at e; omega
     · exact h
   have : v "cb" ≤ cb3 v := by unfold cb3 cb2; omega
-  have : cb3 v + l3W v ≤ v "cb" + pW v := by unfold pW cb3 cb2; omega
+  have : cb3 v + HoareLoop3Coherent.spanN v ≤ v "cb" + pW v := by unfold pW cb3 cb2; omega
   have : 2 * v "w3" < 2 ^ (2 * v "w3") := Nat.lt_two_pow_self
   have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
   have e1 : bindValues (w3v TB v) "rec" k "cb" = cb3 v := rfl
@@ -148,9 +151,9 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
     hl1, hl2, ?_⟩
   all_goals first
     | (apply holds_le <;> valnx hvv, hw, hpA
-       all_goals first | omega | (simp only [e1, e2, e3, l3W] at *; omega))
+       all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN] at *; omega))
     | (apply holds_lt <;> valnx hvv, hw, hpA
-       all_goals first | omega | (simp only [e1, e2, e3, l3W] at *; omega))
+       all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN] at *; omega))
     | (apply holds_eq <;> valnx hvv, hw, hpA
        all_goals first | rfl | omega)
 

@@ -22,7 +22,7 @@ namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
 open scoped BigOperators ComplexOrder
 open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
@@ -36,7 +36,7 @@ open HoareLoop1CopyContract (width)
 
 /-! ### A `Gate` tree as a stage -/
 
-/-- ★ a well-typed `Gate` tree's rows on every pair of labels -/
+/-- a well-typed `Gate` tree's rows on every pair of labels -/
 theorem gate_rows (dim : Nat) (g : Gate) (hwt : Gate.WellTyped dim g) (B : List Nat) :
     ∀ f h, True → True →
       forgetRest dim ([] ++ B) (c_eval (gateCom dim g) (outerOf dim f h)) =
@@ -46,14 +46,14 @@ theorem gate_rows (dim : Nat) (g : Gate) (hwt : Gate.WellTyped dim g) (B : List 
   rw [FormalRV.QParamSpec.SeqBasisWriter.gateCom_pair dim g hwt f h, star_one, mul_one]
   congr 2
   unfold outerOf
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+  rw [f_to_vec_congr dim _ _
       (fun q hq ↦ FormalRV.Arithmetic.applyNat_congr_lt dim g hwt _ _
         (fun p hp ↦ (trunc_lt f hp).symm) q hq),
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+    f_to_vec_congr dim _ _
       (fun q hq ↦ FormalRV.Arithmetic.applyNat_congr_lt dim g hwt _ _
         (fun p hp ↦ (trunc_lt h hp).symm) q hq)]
 
-/-- ★ a `Gate` tree on the wires below `fb` moves a retained family by its basis action, the
+/-- a `Gate` tree on the wires below `fb` moves a retained family by its basis action, the
 records above `fb` forgotten -/
 theorem gate_stage {dim : Nat} {ι : Type} (fb : Nat) (B : List Nat) (hB : ∀ w ∈ B, w < dim)
     (hBc : ∀ w ∈ B, fb ≤ w) (g : Gate) (hwt : Gate.WellTyped dim g)
@@ -250,7 +250,7 @@ theorem mlab_sp_congr (sp sp' : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv :
       exact laneLab_on L LG tanf sp sp' x0 y jv cp hcp k q hk (Or.inl hr)
 
 include LG BG in
-/-- ★ the buffer copy writes window `j`'s slice into the buffer word -/
+/-- the buffer copy writes window `j`'s slice into the buffer word -/
 theorem buf_mlab (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat)
     (jv : Nat → Nat) (cp : Option Nat) (hcp : ∀ jw, cp = some jw → jw < L.v "W1") :
     Gate.applyNat (L.bufGate buf j) (L.mlab tanf sp x0 y jv cp) =
@@ -289,7 +289,7 @@ theorem buf_mlab (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat →
     exact ht (q - buf) (by omega) (by omega)
 
 include LG BG in
-/-- ★ the fan-out copies the buffer word into every lane's address register: with window `j`'s
+/-- the fan-out copies the buffer word into every lane's address register: with window `j`'s
 slice in the buffer, the uncopied master label becomes the copied one -/
 theorem fan_mlab (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat)
     (jv : Nat → Nat) (hb : ∀ i, i < width L.v j → sp (buf + i) = y.testBit (j * L.v "w1" + i)) :
@@ -351,7 +351,7 @@ theorem fan_mlab (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat →
           (by simpa [LaneSys.width_vk] using hi) (by simpa using h))]
 
 include LG BG in
-/-- ★ the second fan-out clears every lane's address register again -/
+/-- the second fan-out clears every lane's address register again -/
 theorem fan_mlab_back (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat → Nat)
     (y : Nat) (jv : Nat → Nat)
     (hb : ∀ i, i < width L.v j → sp (buf + i) = y.testBit (j * L.v "w1" + i)) :
@@ -455,7 +455,7 @@ variable (F : Nat) (c : Ctx) (hv : ∀ s, c.lookupVar s = (L.v s : ℂ)) (aenv :
   (hfbc : ∀ k, k < L.K → fb ≤ L.rc k)
 
 include LG BG hexp hfbd F hv hfb hfbc in
-/-- ★★ window `j` of the window-major first loop: every lane moves from window `j` to `j + 1`,
+/-- window `j` of the window-major first loop: every lane moves from window `j` to `j + 1`,
 the lanes' window-`j` records forgotten, the buffer clean again -/
 theorem lane_window (j : Nat) (hj : j < L.v "W1") (B : List Nat)
     (hB : ∀ w ∈ B, w < L.v "dim" ∧ fb ≤ w ∧
@@ -582,7 +582,7 @@ theorem LaneSys.tripCmd_succ (buf : Nat) (aenv : ArrEnv) (n : Nat) (ρ : Density
     c_eval_useq]
 
 include LG BG hexp hfbd F hv hfb hfbc in
-/-- ★★★ the window-major first loop: every lane runs all `W1` windows, every lane's loop-1
+/-- the window-major first loop: every lane runs all `W1` windows, every lane's loop-1
 records forgotten, the buffer clean -/
 theorem lane_trip (B : List Nat)
     (hB : ∀ w ∈ B, w < L.v "dim" ∧ fb ≤ w ∧

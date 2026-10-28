@@ -1,31 +1,25 @@
-/-
-  FormalRV.Arithmetic.ModMult.Internal.ToffoliCount — a proved Toffoli (T-count) bound on the
-  SAME Gate IR term that the SQIR port proves computes modular multiplication.
-
-  The verified modular multiplier `modmult_const_gate bits N a` is proved to write
-  `(a · m) % N` into the accumulator (`modmult_const_gate_target_decode`).  Here we
-  derive a closed-form UPPER BOUND on its T-count by structural induction over its Gate IR
-  — `tcount ≤ 56·bits²` (i.e. ≤ 8·bits² Toffolis) — so for the first time a modular-
-  arithmetic building block has count AND semantics on one verified circuit term.
-
-  Layer counts (each derived, not asserted):
-    prepare-reads            tcount 0        (only X / CX / cond)
-    cuccaro_maj_chain_inv    tcount 7·n
-    conditional add / sub    tcount 14·bits  (one Cuccaro adder, 14·bits)
-    compare / ctrl-compare   tcount 14·bits  (two maj-chains, 7·bits each)
-    controlled mod-add       tcount 56·bits  (four 14·bits sub-blocks)
-    modmult prefix (k steps) tcount ≤ k·56·bits
-    modmult const (bits)     tcount ≤ 56·bits²
-
-  No `sorry`, no new `axiom`.
--/
 import FormalRV.Arithmetic.ModMult.Internal.Encoding
 import FormalRV.Arithmetic.ModMult.Internal.Spec
 import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 
-namespace FormalRV.BQAlgo
+/-!
+# T-counts of the verified SQIR modular multiplier
+
+This module derives, by structural induction over the `Gate` IR, the T-count of the same term
+`modmult_const_gate bits N a` that is proved to write `(a · m) % N` into the accumulator: at most
+`56·bits²` (`tcount_sqir_modmult_const_gate_le`), and exactly `56·bits²` when every step constant
+`(a·2^j) % N` is non-zero (`tcount_sqir_modmult_const_gate_eq`), which holds for every coprime base
+with odd `N > 1` (`tcount_sqir_modmult_const_gate_shor`). The layer counts are `7·n` for the inverse
+MAJ chain, `14·bits` for each conditional add, subtract and compare block, and `56·bits` for the
+controlled modular addition. For the in-place oracle term `modmult_MCP_gate` used by the verified
+Shor theorem, whose swaps and layout adapters are Toffoli-free, the count is exactly `112·bits²`
+(`tcount_sqir_modmult_MCP_gate_eq`; `ModMultResource.modmult_tcount` discharges its hypotheses for
+every valid Shor base and inverse).
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -130,7 +124,7 @@ theorem tcount_sqir_modmult_const_gate_le (bits N a : Nat) :
         ≤ bits * (56 * bits) := tcount_sqir_modmult_prefix_gate_le _ _ _ _
     _ = 56 * bits ^ 2 := by ring
 
-/-! ## §6. EXACT counts (`=`, not `≤`) when every multiplier step is non-trivial.
+/-! ## §6. Exact counts (`=`, not `≤`) when every multiplier step is non-trivial.
 
     The only source of the `≤` is the `if c = 0 then I` guard on each step gate.  When the
     step constant `(a·2^j) % N` is non-zero, that step is EXACTLY `56·bits` T, so the whole
@@ -168,7 +162,7 @@ theorem tcount_sqir_modmult_const_gate_eq
   unfold modmult_const_gate
   rw [tcount_sqir_modmult_prefix_gate_eq bits N a bits h]; ring
 
-/-! ## §7. The non-triviality hypothesis holds for EVERY valid Shor base.
+/-! ## §7. The non-triviality hypothesis holds for every valid Shor base.
 
     If `gcd(a,N)=1`, `N` is odd and `N>1`, then `(a·2^j) % N ≠ 0` for all `j` — so the
     EXACT `56·bits²` applies to every legitimate RSA / order-finding instance. -/
@@ -191,7 +185,7 @@ theorem tcount_sqir_modmult_const_gate_shor
   tcount_sqir_modmult_const_gate_eq bits N a
     (fun j _ => modmult_step_const_ne_zero a N hcop hodd h1 j)
 
-/-! ## §8. EXACT count of the ACTUAL VERIFIED ORACLE TERM `modmult_MCP_gate`.
+/-! ## §8. Exact count of the actual verified oracle term `modmult_MCP_gate`.
 
     This is the in-place modular multiplier that the verified Shor theorem
     `Shor_correct_verified_no_modmult_axioms` ACTUALLY uses as its oracle
@@ -267,14 +261,4 @@ theorem coprime_modsub (ainv N : Nat)
   rw [Nat.gcd_comm, Nat.gcd_self_sub_right (le_of_lt hlt), Nat.gcd_comm]
   exact hcopinv
 
-/-- **EXACT T-count of the verified MCP oracle, for any valid Shor base + inverse.** -/
-theorem tcount_sqir_modmult_MCP_gate_shor
-    (bits N a ainv : Nat) (hcop : Nat.Coprime a N) (hcopinv : Nat.Coprime ainv N)
-    (hpos : 0 < ainv) (hlt : ainv < N) (hodd : Odd N) (h1 : 1 < N) :
-    tcount (modmult_MCP_gate bits N a ainv) = 112 * bits ^ 2 := by
-  apply tcount_sqir_modmult_MCP_gate_eq
-  · exact fun j _ => modmult_step_const_ne_zero a N hcop hodd h1 j
-  · have hc : Nat.Coprime ((N - ainv) % N) N := coprime_modsub ainv N hcopinv hpos hlt
-    exact fun j _ => modmult_step_const_ne_zero ((N - ainv) % N) N hc hodd h1 j
-
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

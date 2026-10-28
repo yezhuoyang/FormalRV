@@ -2,10 +2,14 @@ import FormalRV.Compile.Code.EncodingIsometry
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 
 /-!
-An exact arithmetic certificate for a concrete code encoder. Gaussian-integer tensor matrices
-read the same signed Pauli supports as the quantum semantics. A finite orbit table is checked
-for injectivity, stabilizer action and every logical X/Y/Z action. Accepted tables construct an
-isometry and prove these actions over complex matrices; no matrix law is a trusted input.
+# Exact arithmetic certificates for code encoders
+
+This module gives an exact arithmetic certificate for a concrete code encoder. Gaussian-integer tensor
+matrices (`exactPauli`, `exactSigned`) read the same signed Pauli supports as the quantum semantics
+(`exactPauli_correct`, `exactSigned_correct`). A finite orbit table (`Witness`) is checked for injectivity,
+stabilizer action and every logical X/Y/Z action (`Witness.check`). An accepted table yields a
+`Certificate`, which constructs an isometry and proves these actions over complex matrices
+(`Certificate.isometry`, `Certificate.stabilizer`, `Certificate.logical`); no matrix law is a trusted input.
 -/
 
 namespace FormalRV.Compile.ExactCodeEncoder

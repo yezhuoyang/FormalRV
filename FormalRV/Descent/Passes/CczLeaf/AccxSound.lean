@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.AccxChannel
 import FormalRV.Descent.Passes.CczLeaf.CcxSound
-import FormalRV.QParamPPM.CczTeleport.AutoCcxFacts
+import FormalRV.QParamPPM.CczTeleport.Auto.AutoCcxFacts
 
 /-!
 # The S-ACCX template is a capsule for the Toffoli window
@@ -63,7 +63,7 @@ variable {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable {eps : Synthesis.Request → ℝ}
 
 set_option maxHeartbeats 3200000 in
-/-- ★★★ **The S-ACCX template is one capsule for the Toffoli window**, with error zero, from any
+/-- **The S-ACCX template is one capsule for the Toffoli window**, with error zero, from any
 scoper base and allocator state: nine sites, 27 records. -/
 theorem rotsSound_accx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)
     (A K : Nat) (a b c : GExpr)
@@ -125,7 +125,7 @@ theorem rotsSound_accx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (
       nab nac nbc (by omega) (by omega) hmeas
     refine ⟨_, 0, by rw [budget_free eps _ (free_accx _ _ _ _ _)], hall, ?_⟩
     rw [hbase, ← Nat.add_assoc]
-    refine (OCapsule.of_exact_unitary (ccxP qa qb qc) (ccxP_unitary nab nac nbc)
+    refine (OCapsule.of_unitary (ccxP qa qb qc) (ccxP_unitary nab nac nbc)
       (fun w hw ↦ ccxP_within qa qb qc w (by
         simp only [List.mem_cons, List.not_mem_nil, or_false, qa, qb, qc]; omega))
       (Nat.le_add_right _ _) (by omega) (by omega) hmeas (fun ρ hρ ↦ hlow ρ hρ)

@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecPPM.Capsules.GenericTCapsule
 import FormalRV.QParamSpecPPM.Capsules.GenericQuarterSupport
-import FormalRV.QParamPPM.TResourceComposition
+import FormalRV.QParamPPM.T.TResourceComposition
 
-/-! T-injection support at an exact local boundary. Freshness and locality are derived
-from the actual T resource map, so larger runs need no enclosing channel assumption. -/
+/-!
+# T-injection support at an exact local boundary
+
+This module proves T-injection support at an exact local boundary: `ideal_commutes_positive`,
+`ideal_commutes_negative`, `positive_preserves` and `negative_preserves`. Freshness and locality are
+derived from the actual T resource map, so larger runs need no enclosing channel assumption.
+-/
 
 set_option autoImplicit false
 
@@ -15,6 +20,7 @@ open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.GenericQuarte
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.PendingApproximation
 open FormalRV.QParamSpecPPM.FrameDictionary FormalRV.QParamSpecPPM.GenericFrameCapsule
 open FormalRV.QParamSpecPPM.GenericQuarterSupport FormalRV.QParamSpecPPM.TFrameClosure
+open FormalRV.QParamPPM.GenericTProduction (positiveJ)
 open FormalRV.QParamPPM.TResourceComposition
 
 section

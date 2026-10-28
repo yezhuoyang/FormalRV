@@ -1,8 +1,14 @@
 import FormalRV.Compile.System.Physical.EncoderBackwards
 
-/-! Code-directed encoded-Y preparation contracts. The checks, signed logical Y0 and spectator
-logical Z rows are read from the existing code declaration. A successful local certificate
-proves them all on a normalized state; it does not assume the requested state exists. -/
+/-!
+# Code-directed encoded-Y preparation contracts
+
+This module defines code-directed encoded-Y preparation contracts. The checks, signed logical Y0 and
+spectator logical Z rows are read from the existing code declaration (`requested`, `row`,
+`requested_layout`, `requested_nonempty`). A successful local `check` proves them all on a normalized
+state (`accepted_rows`, `Conclusion`, `check_sound`); it does not assume the requested state exists.
+-/
+
 namespace FormalRV.Compile.EncoderCodeContract
 
 open Matrix FormalRV.Framework.PauliSem FormalRV.QParamQEC.Syntax

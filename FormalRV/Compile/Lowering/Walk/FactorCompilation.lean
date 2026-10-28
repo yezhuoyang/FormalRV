@@ -1,8 +1,14 @@
 import FormalRV.Compile.Source.SourceIndex
 import FormalRV.Compile.Lowering.Walk.PortPreparation
 
-/-! Factor lowering derives semantic grounding from scalar, placement and active-port invariants.
-No matching atom, replay plan or successful whole-program check is an input. -/
+/-!
+# Semantic grounding of factor lowering
+
+Factor lowering derives semantic grounding from scalar, placement and active-port invariants. This module
+defines the invariant `Scope` and the factor lowering `lower`, and proves `sound` and `list_sound`. No
+matching atom, replay plan or successful whole-program check is an input.
+-/
+
 namespace FormalRV.Compile.FactorCompilation
 
 open FormalRV.QParamPPM

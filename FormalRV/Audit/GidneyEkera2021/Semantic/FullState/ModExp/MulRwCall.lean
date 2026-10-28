@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwRow
 
+/-!
+# Parsed call and row action of `gMultiplicationRwLoaded` with runways
+
+This module states the `requires` of the runway multiplication `gMultiplicationRwLoaded` over values
+(`RMGeom`), derives each pass's `requires` at its record base (`rm_maGeom`) and converts between the
+parsed `requires` and the geometry (`rm_reqGeom`, `rm_req`). It proves the parsed call and its row from
+the two passes' rows (`rm_parsedCall`) and reads the row's marginal action from the row alone
+(`rm_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -87,9 +97,9 @@ theorem rm_reqGeom (F : Nat) (c : Ctx)
     h19⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu c' s x hs
-  have hg := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) h13
-  have hb := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) h12
-  have hwM := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) h2
+  have hg := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) h13
+  have hb := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) h12
+  have hwM := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) h2
   have hrw := slotWidth_value newDefs "regWidth" new_regWidth_lookup new_pieceCount_lookup
     new_ceilDiv_lookup (F + 5) c _ _ _ bits g L (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) hg
@@ -104,41 +114,41 @@ theorem rm_reqGeom (F : Nat) (c : Ctx)
     exact zs_value (F + 5) c _ _ wE wM (valN_var _ _ _ _ _ (hc.get "wExp" wE))
       (valN_var _ _ _ _ _ (hc.get "wMul" wM))
   have hnv := v _ _ _ (hc.get "numWinMul" nW)
-  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hnv _) h1, hwM,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wExp" wE) _) h3,
+  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hnv _) h1, hwM,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "wExp" wE) _) h3,
     eq_of_holds _ _ _ _ _ _ _ (hnv _) hcd h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
       (v _ _ _ (hc.get "wBase" wb) _) h5,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _) hrw)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _) hrw)
       (v _ _ _ (hc.get "outBase" ob) _) h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "outBase" ob) _) how)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "outBase" ob) _) how)
       (v _ _ _ (hc.get "addrZone" az) _) h6o,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _) hNZ)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _) hNZ)
       (v _ _ _ (hc.get "eBase" eb) _) h7,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
-      (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
-        (valN_lit _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _) h8,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
+        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _) h8,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "dim" dim) _) h9,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "cb" cb) _) h10,
     le_of_holds _ _ _ _ _ _ _ (rmHI_value (F + 4) c hc) (v _ _ _ (hc.get "dim" dim) _) h11, hb,
     hg,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) h14,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "pieceLen" L) _)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "gSep" g) _)) h15,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) h16,
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "gSep" g) _)) h15,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) h16,
     le_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "W" W) _)
-      (valN_mul _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
         (mrPc_value (F + 6) c (rz_of_rm hc) hg)) h17⟩, ?_, ?_⟩
   · intro p hp k hk a ha
     have hcp : Binds (c.withVar "pass" (p : ℂ))
         (maBinds dim wE wM W bits g L pb wb az eb ew m p nWin nW tSize ctrl cb) :=
       (hc.push "pass" p (by simp)).mono (by simp)
-    have e18 := h18 p (by rw [valN_toN (valN_lit _ _ _ _)]; exact hp) k
+    have e18 := h18 p (by rw [valN_toN (evalF_lit_any _ _ _ _)]; exact hp) k
       (by rw [valN_toN (v _ _ _ (hcp.get "numWinMul" nW) _)]; exact hk)
     have hck := hcp.bind "k" (by simp) (k : ℂ)
     have hwv : toN (SExpr.evalF newDefs (F + 8) ((c.withVar "pass" (p : ℂ)).withVar "k" (k : ℂ))
         ((SExpr.lit 2).pow ((SExpr.var "wExp").add (.var "wMul")))) = 2 ^ (wE + wM) :=
-      valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (maW_value _ (hck.get "wExp" wE)
+      valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (maW_value _ (hck.get "wExp" wE)
         (hck.get "wMul" wM) _ _))
     have hx := (e18 a (by rw [hwv]; exact ha)).2
     have hca := hck.bind "a" (by simp) (a : ℂ)
@@ -146,13 +156,13 @@ theorem rm_reqGeom (F : Nat) (c : Ctx)
         (((c.withVar "pass" (p : ℂ)).withVar "k" (k : ℂ)).withVar "a" (a : ℂ))
         (.idx "T" (maOE.add (.var "a"))) =
           ((T (((2 * m + p) * nW + k) * tSize + a) : Nat) : ℂ) := by
-      rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _
+      rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _
         (maO_value (m := m) (pass := p) (nW := nW) (tSize := tSize) _
-          (hca.mono (by simp)) (lk_ne _ (by decide) (lk_top _ _ _)) _ _)
-        (v _ _ _ (lk_top _ _ _) _))]
+          (hca.mono (by simp)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) _ _)
+        (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
       exact harrT _
     exact lt_of_holds _ _ _ _ _ _ _ hidx
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hca.get "W" W) _)) hx
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hca.get "W" W) _)) hx
   · intro p hp k hk
     have hcp : Binds (c.withVar "pass" (p : ℂ))
         (maBinds dim wE wM W bits g L pb wb az eb ew m p nWin nW tSize ctrl cb) :=
@@ -162,7 +172,7 @@ theorem rm_reqGeom (F : Nat) (c : Ctx)
       (readsAt_add (hck.get "wExp" wE) (hck.get "wMul" wM) (by decide) (by decide) (by decide)
         (by decide)) (maO_reads (m := m) (pass := p) (nW := nW) (tSize := tSize) _
         (hcp.mono (by simp)) k) harrT harr
-      ((h19 p (by rw [valN_toN (valN_lit _ _ _ _)]; exact hp) k
+      ((h19 p (by rw [valN_toN (evalF_lit_any _ _ _ _)]; exact hp) k
           (by rw [valN_toN (v _ _ _ (hcp.get "numWinMul" nW) _)]; exact hk)))
 
 /-- the requires, from the geometry, the entry bounds and the packed table laws -/
@@ -194,36 +204,36 @@ theorem rm_req (F : Nat) (c : Ctx)
     exact zs_value (F + 5) c _ _ wE wM (valN_var _ _ _ _ _ (hc.get "wExp" wE))
       (valN_var _ _ _ _ _ (hc.get "wMul" wM))
   have hnv := v _ _ _ (hc.get "numWinMul" nW)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hnv _) G.hnW,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) G.hwM,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wExp" wE) _) G.hwE,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hnv _) G.hnW,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) G.hwM,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "wExp" wE) _) G.hwE,
     holds_eq _ _ _ _ _ _ _ (hnv _) hcd G.hnWc,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
       (v _ _ _ (hc.get "wBase" wb) _) G.hpw,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _) hrw)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _) hrw)
       (v _ _ _ (hc.get "outBase" ob) _) G.hwo,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "outBase" ob) _) how)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "outBase" ob) _) how)
       (v _ _ _ (hc.get "addrZone" az) _) G.hoz,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _) hNZ)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _) hNZ)
       (v _ _ _ (hc.get "eBase" eb) _) G.hze,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
-      (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
-        (valN_lit _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
+        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _))) (v _ _ _ (hc.get "ctrl" ctrl) _)
       G.hec,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "dim" dim) _) G.hcd,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrl" ctrl) _) (v _ _ _ (hc.get "cb" cb) _) G.hcc,
     holds_le _ _ _ _ _ _ _ (rmHI_value (F + 4) c hc) (v _ _ _ (hc.get "dim" dim) _) G.hcbd,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) G.hb,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) G.hg,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) G.hb,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) G.hg,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) G.hgL,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "pieceLen" L) _)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "gSep" g) _)) G.hL2,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) G.hW,
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "gSep" g) _)) G.hL2,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) G.hW,
     holds_le _ _ _ _ _ _ _ (v _ _ _ (hc.get "W" W) _)
-      (valN_mul _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
         (mrPc_value (F + 6) c (rz_of_rm hc) G.hg)) G.hWP, ?_, ?_⟩
   · intro p hp k hk a ha
-    rw [valN_toN (valN_lit _ _ _ _)] at hp
+    rw [valN_toN (evalF_lit_any _ _ _ _)] at hp
     have hcp : Binds (c.withVar "pass" (p : ℂ))
         (maBinds dim wE wM W bits g L pb wb az eb ew m p nWin nW tSize ctrl cb) :=
       (hc.push "pass" p (by simp)).mono (by simp)
@@ -231,7 +241,7 @@ theorem rm_req (F : Nat) (c : Ctx)
     have hck := hcp.bind "k" (by simp) (k : ℂ)
     have hwv : toN (SExpr.evalF newDefs (F + 8) ((c.withVar "pass" (p : ℂ)).withVar "k" (k : ℂ))
         ((SExpr.lit 2).pow ((SExpr.var "wExp").add (.var "wMul")))) = 2 ^ (wE + wM) :=
-      valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (maW_value _ (hck.get "wExp" wE)
+      valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (maW_value _ (hck.get "wExp" wE)
         (hck.get "wMul" wM) _ _))
     rw [hwv] at ha
     have hca := hck.bind "a" (by simp) (a : ℂ)
@@ -239,17 +249,17 @@ theorem rm_req (F : Nat) (c : Ctx)
         (((c.withVar "pass" (p : ℂ)).withVar "k" (k : ℂ)).withVar "a" (a : ℂ))
         (.idx "T" (maOE.add (.var "a"))) =
           ((T (((2 * m + p) * nW + k) * tSize + a) : Nat) : ℂ) := by
-      rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _
+      rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _
         (maO_value (m := m) (pass := p) (nW := nW) (tSize := tSize) _
-          (hca.mono (by simp)) (lk_ne _ (by decide) (lk_top _ _ _)) _ _)
-        (v _ _ _ (lk_top _ _ _) _))]
+          (hca.mono (by simp)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) _ _)
+        (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
       exact harrT _
-    exact ⟨holds_le _ _ _ _ _ 0 _ (valN_lit _ _ _ _) hidx (Nat.zero_le _),
+    exact ⟨holds_le _ _ _ _ _ 0 _ (evalF_lit_any _ _ _ _) hidx (Nat.zero_le _),
       holds_lt _ _ _ _ _ _ _ hidx
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hca.get "W" W) _))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hca.get "W" W) _))
         (hTW p hp k hk a ha)⟩
   · intro p hp k hk
-    rw [valN_toN (valN_lit _ _ _ _)] at hp
+    rw [valN_toN (evalF_lit_any _ _ _ _)] at hp
     have hcp : Binds (c.withVar "pass" (p : ℂ))
         (maBinds dim wE wM W bits g L pb wb az eb ew m p nWin nW tSize ctrl cb) :=
       (hc.push "pass" p (by simp)).mono (by simp)
@@ -261,7 +271,7 @@ theorem rm_req (F : Nat) (c : Ctx)
         (by decide)) (maO_reads (m := m) (pass := p) (nW := nW) (tSize := tSize) _
         (hcp.mono (by simp)) k) harrT harr (hTab p hp k hk))
 
-/-- ★★ **`gMultiplicationRwLoaded` with runways, the parsed call and its row**, from its two
+/-- **`gMultiplicationRwLoaded` with runways, the parsed call and its row**, from its two
 passes' rows. -/
 theorem rm_parsedCall (F G dim wE wM W bits g L pb wb ob az eb ew m nWin nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)

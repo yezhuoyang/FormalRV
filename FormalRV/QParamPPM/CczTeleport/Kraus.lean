@@ -46,7 +46,7 @@ private theorem mul6_assoc (F₁ F₂ F₃ F₄ F₅ F₆ S X : Matrix (Fin (2 ^
     F₁ * (F₂ * (F₃ * (F₄ * (F₅ * (F₆ * (S * X)))))) = (F₁ * (F₂ * (F₃ * (F₄ * (F₅ * (F₆ * S)))))) * X := by
   simp only [Matrix.mul_assoc]
 
-/-- ★ **One branch of the template**: fix-ups, frames, readouts, surgeries and the preparation on
+/-- **One branch of the template**: fix-ups, frames, readouts, surgeries and the preparation on
 the clean sites are `CCZ` on the data times the ancillas' readout states, scaled. -/
 theorem branch_wire {a b c x y z : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hax : a ≠ x) (hay : a ≠ y) (haz : a ≠ z) (hbx : b ≠ x) (hby : b ≠ y)
@@ -156,7 +156,7 @@ theorem rv_prepW {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
     intro w; rw [rv_wireOp]; rfl
   simp only [prepW, prepP, rv_mul, hH, hP, rv_ccxW hxy hxz hyz]
 
-/-- ★ **One branch of the template, padded.** -/
+/-- **One branch of the template, padded.** -/
 theorem branch_pad {a b c x y z : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hax : a ≠ x) (hay : a ≠ y) (haz : a ≠ z) (hbx : b ≠ x) (hby : b ≠ y)
     (hbz : b ≠ z) (hcx : c ≠ x) (hcy : c ≠ y) (hcz : c ≠ z) (hxy : x ≠ y) (hxz : x ≠ z)

@@ -1,42 +1,31 @@
-/-
-  FormalRV.QEC.Kernel.LPauli
-  ──────────────────────────
-  **SEMANTIC LAYER, STEP 1 — WHEN DO TWO MERGES COMMUTE?**
-
-  This is the first semantic property of the system-level language, and deliberately the smallest
-  one that is worth anything.  It answers a question the resource layer cannot even ask:
-
-      given two merges, may they be performed together, or must they be ordered?
-
-  Everything else a PPM schedule needs — parallel scheduling, the correctness of a gate built from
-  a sequence of merges, the Pauli-frame update rule — rests on this.  So it comes first, on its own,
-  with the paper instances worked out (§4) rather than a general theory asserted.
-
-  ## Why a new commutation predicate, and what is REUSED
-
-  `PPM/Syntax/PauliSemantics.lean` already defines `Pauli.commutes` and `PauliString.commutes`.  The
-  latter is over a DENSE, positional `PauliString` — one entry per qubit.  `LTarget` is SPARSE: a
-  list of `(patch, logical, kind)` factors, because the board has millions of patches and a merge
-  touches two or three.  A dense encoding is not available at this layer.
-
-  So the sparse product law is built here, and the SINGLE-SITE atom is reused: §3 proves the
-  site-level rule agrees with `Pauli.commutes` under the evident embedding `PKind ↪ Pauli`.  The two
-  definitions are therefore one definition, not two.
-
-  ## ⚠ SCOPE — what this does and does not say
-
-  * It is a statement about the LOGICAL Pauli algebra: which operators commute.  It says nothing
-    about whether a merge correctly MEASURES its operator — that is the next step, and it needs the
-    code, which this layer deliberately does not mention.
-  * `commutes` presumes each target names a site at most once (a Pauli PRODUCT, not a word).
-    `wellFormed` states that; §2 keeps it separate rather than baking it in, so a caller can see
-    when it is required.
-  * Phases are not tracked.  Commutation is a `±1` question and needs none; the frame update, which
-    does, is not attempted here.
--/
 import FormalRV.QEC.Kernel.Syntax
 import FormalRV.PPM.Syntax.PauliSemantics
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Commutation of logical Pauli merge targets
+
+This module decides when two merges commute. It grounds symbolic targets to `GTarget` lists of
+`GFactor`s (patch, logical qubit, Pauli kind) and defines `commutes` by the parity of anticommuting
+same-site factor pairs (`antiComm`, `antiCount`), with `wellFormed` requiring each site at most
+once. `antiComm_agrees_with_Pauli` shows the site rule agrees with `Pauli.commutes` of
+`PPM/Syntax/PauliSemantics` under `kindToPauli`. Paper instances follow: disjoint merges commute,
+the two merges of Litinski's lattice-surgery CNOT anticommute (`cnot_merges_anticommute`),
+Cain–Xu's `Z̄_i ⊗ P̄` instructions commute on distinct memory qubits and anticommute on the same
+one, and the two branches of a `condMerge` anticommute. Phases are not tracked.
+
+`PauliString.commutes` is over a dense, positional string, one entry per qubit; merge targets are
+sparse factor lists, because the board has millions of patches and a merge touches two or three, so
+the sparse product law is built here and only the single-site atom is reused.
+
+## Scope
+
+This is a statement about the logical Pauli algebra only: it says nothing about whether a merge
+correctly measures its operator, which needs the code that this layer does not mention.
+`commutes` presumes each target names a site at most once (a Pauli product, not a word); `wellFormed`
+states this as a separate hypothesis so a caller can see when it is required. Commutation is a `±1`
+question and needs no phases; the Pauli-frame update, which does, is not attempted here.
+-/
 
 namespace FormalRV.QEC.Kernel.LPauli
 
@@ -87,7 +76,7 @@ def antiCount : GTarget → GTarget → Nat
   | [], _ => 0
   | a :: rest, t => t.countP (fun b => antiComm a b) + antiCount rest t
 
-/-- **★ THE COMMUTATION PREDICATE.**  Two Pauli products commute iff they anticommute at an EVEN
+/-- **THE COMMUTATION PREDICATE.**  Two Pauli products commute iff they anticommute at an EVEN
 number of sites — the standard stabilizer-formalism fact, here on the sparse representation. -/
 def commutes (s t : GTarget) : Bool := antiCount s t % 2 == 0
 
@@ -95,7 +84,7 @@ def commutes (s t : GTarget) : Bool := antiCount s t % 2 == 0
 def wellFormed (t : GTarget) : Bool :=
   t.all (fun a => (t.countP (fun b => sameSite a b)) == 1)
 
-/-! ## §3. ★ THE SITE RULE IS THE REPO'S, NOT A SECOND OPINION.
+/-! ## §3. The site rule is the repo's, not a second opinion.
 
 `PKind` embeds into `Pauli` as the three non-identity elements.  Under that embedding the site rule
 above IS `PauliSemantics.Pauli.commutes`, so this module refines the existing definition rather than
@@ -113,7 +102,7 @@ def kindToPauli : PKind → RPauli
 theorem kindToPauli_injective (a b : PKind) (h : kindToPauli a = kindToPauli b) : a = b := by
   cases a <;> cases b <;> simp_all [kindToPauli]
 
-/-- **★ THE SITE RULE AGREES WITH `Pauli.commutes`.**  On the same site, this module's `antiComm` is
+/-- **THE SITE RULE AGREES WITH `Pauli.commutes`.**  On the same site, this module's `antiComm` is
 exactly the negation of the repo's single-qubit commutation. -/
 theorem antiComm_agrees_with_Pauli (a b : GFactor) (h : sameSite a b = true) :
     antiComm a b
@@ -121,7 +110,7 @@ theorem antiComm_agrees_with_Pauli (a b : GFactor) (h : sameSite a b = true) :
   cases ha : a.kind <;> cases hb : b.kind <;>
     simp only [antiComm, h, Bool.true_and, kindToPauli, ha, hb] <;> decide
 
-/-! ## §4. ★★ PAPER INSTANCES.
+/-! ## §4. Paper instances.
 
 Worked examples rather than an asserted general theory.  Each is a merge pattern that appears in a
 specific construction, and each is decided by evaluation. -/
@@ -137,7 +126,7 @@ def Y (p : Nat) : GFactor := ⟨p, 0, PKind.y⟩
 
 /-! ### (a) Disjoint merges commute — the parallel-scheduling criterion. -/
 
-/-- **★ TWO MERGES ON DISJOINT PATCHES COMMUTE.**  This is what licenses running them in the same
+/-- **TWO MERGES ON DISJOINT PATCHES COMMUTE.**  This is what licenses running them in the same
 cycle; a scheduler that parallelised without it would be unsound. -/
 theorem disjoint_merges_commute :
     commutes [Z c, Z anc] [Z tgt, Z 3] = true := by decide
@@ -146,12 +135,12 @@ theorem disjoint_merges_commute :
 theorem overlapping_merges_may_not_commute :
     commutes [Z c, Z anc] [X anc, X tgt] = false := by decide
 
-/-! ### (b) Litinski's lattice-surgery CNOT — why it is a SEQUENCE.
+/-! ### (b) Litinski's lattice-surgery CNOT — why it is a sequence.
 
 `SurgeryDemoCNOT.surface3_cnot` is `[ZZ-merge, XX-merge]`.  The two measured operators are
 `Z̄_c Z̄_anc` and `X̄_anc X̄_tgt`, which overlap at the ancilla with different kinds. -/
 
-/-- **★★ THE CNOT'S TWO MERGES ANTICOMMUTE.**  They meet at exactly one site (the ancilla) with
+/-- **THE CNOT'S TWO MERGES ANTICOMMUTE.**  They meet at exactly one site (the ancilla) with
 different Pauli kinds, so the anticommuting count is 1 — odd.  This is the formal reason the
 lattice-surgery CNOT is an ORDERED pair of merges and cannot be performed simultaneously. -/
 theorem cnot_merges_anticommute :
@@ -163,12 +152,12 @@ theorem cnot_merges_anticommute :
 theorem cnot_merges_anticommute_symm :
     commutes [X anc, X tgt] [Z c, Z anc] = false := by decide
 
-/-! ### (c) The two-site cancellation — an even overlap COMMUTES.
+/-! ### (c) The two-site cancellation — an even overlap commutes.
 
 The instructive non-example: anticommuting at two sites is commuting overall.  A rule that checked
 "do they overlap with different kinds anywhere?" would get this wrong. -/
 
-/-- **★ `Z̄₀X̄₁` AND `X̄₀Z̄₁` COMMUTE**, although they anticommute at BOTH sites.  Parity, not
+/-- **`Z̄₀X̄₁` AND `X̄₀Z̄₁` COMMUTE**, although they anticommute at BOTH sites.  Parity, not
 overlap, is the criterion. -/
 theorem even_overlap_commutes :
     commutes [Z 0, X 1] [X 0, Z 1] = true
@@ -185,18 +174,18 @@ commute exactly when their processor parts do. -/
 def mem (i : Nat) : GFactor := ⟨0, i, PKind.z⟩
 def proc (k : PKind) : GFactor := ⟨1, 0, k⟩
 
-/-- **★ DIFFERENT MEMORY QUBITS, SAME PROCESSOR PAULI: COMMUTE.**  The memory factors are on
+/-- **DIFFERENT MEMORY QUBITS, SAME PROCESSOR PAULI: COMMUTE.**  The memory factors are on
 different logical qubits of the same patch, so they do not interact; the processor factors are
 equal, so they commute.  This is the multi-logical addressing the `logical` field bought. -/
 theorem cainxu_distinct_memory_commutes :
     commutes [mem 0, proc PKind.z] [mem 1, proc PKind.z] = true := by decide
 
-/-- **★ SAME MEMORY QUBIT, ANTICOMMUTING PROCESSOR PAULIS: ANTICOMMUTE.**  Now the memory factors
+/-- **SAME MEMORY QUBIT, ANTICOMMUTING PROCESSOR PAULIS: ANTICOMMUTE.**  Now the memory factors
 agree (commute) and the processor factors differ — one odd site. -/
 theorem cainxu_same_memory_anticommutes :
     commutes [mem 0, proc PKind.z] [mem 0, proc PKind.x] = false := by decide
 
-/-- **★ AND THE `logical` FIELD IS LOAD-BEARING.**  Erasing it — collapsing both memory factors to
+/-- **AND THE `logical` FIELD IS LOAD-BEARING.**  Erasing it — collapsing both memory factors to
 logical qubit 0 — turns a commuting pair into an anticommuting one.  A language indexed by patch
 alone would give the wrong answer here. -/
 theorem logical_field_is_load_bearing :
@@ -205,17 +194,17 @@ theorem logical_field_is_load_bearing :
       ∧ commutes [mem 0, proc PKind.z] [mem 1, proc PKind.z] = true := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-! ### (e) A mixed product — the `mergeOp` generalisation, exercised.
+/-! ### (e) a mixed product — the `mergeOp` generalisation, exercised.
 
 A single merge measuring `Z̄` on one patch and `X̄` on another was inexpressible before `mergeOp`. -/
 
-/-- **★ A MIXED MERGE COMMUTES WITH A DISJOINT ONE**, and anticommutes with one that meets it oddly. -/
+/-- **A MIXED MERGE COMMUTES WITH A DISJOINT ONE**, and anticommutes with one that meets it oddly. -/
 theorem mixed_merge_examples :
     commutes [Z 0, X 1] [Z 2, X 3] = true
       ∧ commutes [Z 0, X 1] [Z 1, Z 2] = false := by
   refine ⟨by decide, by decide⟩
 
-/-- ⚠ **AND A NEAR-MISS WORTH RECORDING.**  `Z̄₀X̄₁` and `X̄₁Z̄₂` COMMUTE: they meet only at site 1,
+/-- **AND A NEAR-MISS WORTH RECORDING.**  `Z̄₀X̄₁` and `X̄₁Z̄₂` COMMUTE: they meet only at site 1,
 where both factors are `X`.  Overlapping supports say nothing on their own — the KINDS at the
 overlap decide. -/
 theorem overlap_with_equal_kinds_commutes :
@@ -229,13 +218,13 @@ matters. -/
 
 def magic : Nat := 9
 
-/-- **★ THE TWO BRANCHES ANTICOMMUTE** — measured on the magic patch alone, `Z̄` and `X̄` meet at one
+/-- **THE TWO BRANCHES ANTICOMMUTE** — measured on the magic patch alone, `Z̄` and `X̄` meet at one
 site with different kinds.  Picking the wrong branch is therefore not a harmless approximation, which
 is why `condMerge` had to keep both. -/
 theorem selective_destruction_branches_anticommute :
     commutes [Z magic] [X magic] = false := by decide
 
-/-- ⚠ **BUT THE TWO-PATCH VERSION COMMUTES** — `Z̄_tgt Z̄_magic` and `X̄_tgt X̄_magic` anticommute at
+/-- **BUT THE TWO-PATCH VERSION COMMUTES** — `Z̄_tgt Z̄_magic` and `X̄_tgt X̄_magic` anticommute at
 BOTH sites, so the parities cancel.  This is the standard `ZZ`/`XX` fact, and it is the reason the
 single-site form above is the one that captures the branch choice.  I had this backwards until the
 example was evaluated. -/
@@ -244,9 +233,9 @@ theorem zz_and_xx_commute :
       ∧ antiCount [Z tgt, Z magic] [X tgt, X magic] = 2 := by
   refine ⟨by decide, by decide⟩
 
-/-! ## §5. ★ SELF-COMMUTATION AND THE WELL-FORMEDNESS SIDE CONDITION. -/
+/-! ## §5. Self-commutation and the well-formedness side condition. -/
 
-/-- **★ EVERY PRODUCT COMMUTES WITH ITSELF** — on the instances above.  (Stated as examples rather
+/-- **EVERY PRODUCT COMMUTES WITH ITSELF** — on the instances above.  (Stated as examples rather
 than in general: for a target naming a site twice the sparse count can double-count, which is what
 `wellFormed` excludes.  The general theorem is left to the next increment rather than asserted.) -/
 theorem self_commutation_examples :
@@ -262,27 +251,27 @@ theorem paper_instances_wellFormed :
       ∧ wellFormed [mem 0, proc PKind.z] = true := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-- ⚠ **AND THE SIDE CONDITION IS REAL.**  A target naming one site twice is rejected — this is the
+/-- **AND THE SIDE CONDITION IS REAL.**  A target naming one site twice is rejected — this is the
 case the sparse representation admits syntactically and the Pauli algebra does not. -/
 theorem repeated_site_is_not_wellFormed : wellFormed [Z 0, X 0] = false := by decide
 
-/-! ## §6. ★ SCHEDULING — pairwise commuting merges may share a cycle. -/
+/-! ## §6. Scheduling — pairwise commuting merges may share a cycle. -/
 
 /-- Every pair in the list commutes. -/
 def pairwiseCommuting : List GTarget → Bool
   | [] => true
   | t :: rest => rest.all (fun u => commutes t u) && pairwiseCommuting rest
 
-/-- **★ A DISJOINT SCHEDULE IS SIMULTANEOUSLY MEASURABLE.** -/
+/-- **A DISJOINT SCHEDULE IS SIMULTANEOUSLY MEASURABLE.** -/
 theorem disjoint_schedule_is_parallel :
     pairwiseCommuting [[Z 0, Z 1], [Z 2, Z 3], [X 4, X 5]] = true := by decide
 
-/-- **★ AND THE CNOT SCHEDULE IS NOT** — its two merges must be ordered, which is what
+/-- **AND THE CNOT SCHEDULE IS NOT** — its two merges must be ordered, which is what
 `SurgeryDemoCNOT`'s list `[zz, xx]` encodes and what a parallelising scheduler must respect. -/
 theorem cnot_schedule_is_not_parallel :
     pairwiseCommuting [[Z c, Z anc], [X anc, X tgt]] = false := by decide
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean syntax_differs_semantics_agrees
 #verify_clean kindToPauli_injective

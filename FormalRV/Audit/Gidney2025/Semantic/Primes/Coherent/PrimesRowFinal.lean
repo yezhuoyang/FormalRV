@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBlock
 
 /-!
-★★★ The framed `gPrimes` row holds at the prime loop's command: the `assumes` family is the loop
-family before the first prime, the loop carries it prime by prime through each prime's framed
-pair rows, and once every prime's records are forgotten the state is the `ensures` family.
+# The framed `gPrimes` row at the prime loop
+
+This module proves that the framed `gPrimes` row holds at the prime loop's command: the `assumes` family is
+the loop family before the first prime, the loop carries it prime by prime through each prime's framed pair
+rows, and once every prime's records are forgotten the state is the `ensures` family. `p_blockAt` gives the
+row at one context, `p_block` the block at the prime loop, and `p_row` the row from each prime's parsed row.
 -/
 
 set_option autoImplicit false
@@ -22,7 +25,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParamSpec.BasisForget (mem_restWires)
 open ResourceProof (gDefs)
-open OnePrimeFramed (pW rs)
+open OnePrimeFramed (pW rs oamp)
 open HoareDlogTables (Tables)
 
 section row
@@ -37,12 +40,12 @@ include hu hr
 theorem in_density :
     Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pIn) *
         (Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pIn))ᴴ =
-      superOf (u "dim") (PT u) (pamp c u) (glab TB u 0) := by
+      superOf (u "dim") (PT u) (oamp c u) (glab TB u 0) := by
   have h1 := pFuel_pos F u
   have G := p_geo (pFuel F u) h1 c u hu hr
   obtain ⟨p2, p8, p11, -⟩ := p_layout (pFuel F u) h1 c u hu hr
   rw [pfam_vector (pFuel F u) c u hu pIn pIn_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   obtain ⟨hz, -, hs⟩ := (mem_PT u x).mp hx
   exact in_basis (pFuel F u) h1 c TB u hu G p2 p8 p11 x hz hs
 
@@ -51,12 +54,12 @@ include hT in
 theorem out_density :
     Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pOut) *
         (Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pOut))ᴴ =
-      superOf (u "dim") (PT u) (pamp c u) (glab TB u (u "P")) := by
+      superOf (u "dim") (PT u) (oamp c u) (glab TB u (u "P")) := by
   have h1 := pFuel_pos F u
   have G := p_geo (pFuel F u) h1 c u hu hr
   obtain ⟨p2, p8, p11, -⟩ := p_layout (pFuel F u) h1 c u hu hr
   rw [pfam_vector (pFuel F u) c u hu pOut pOut_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   obtain ⟨hz, -, -⟩ := (mem_PT u x).mp hx
   exact out_basis (pFuel F u) h1 c TB u hu hT G p2 p8 p11 x
     (by unfold pFuel OnePrimeFramed.ovh; omega) hz
@@ -93,11 +96,11 @@ theorem Bk_rest (q : Nat) (hq : q ∈ Bk u (u "P")) :
   omega
 
 include ht hb hT in
-/-- ★★ the framed `gPrimes` row at one context, from the prime loop -/
+/-- the framed `gPrimes` row at one context, from the prime loop -/
 theorem p_blockAt :
     BlockAt prow gDefs (pFuel F u) c (u "dim") (loopC TB u aenv tb (u "P")) := by
   intro ρ hρ
-  have hin : ρ = superOf (u "dim") (PT u) (pamp c u) (glab TB u 0) := by
+  have hin : ρ = superOf (u "dim") (PT u) (oamp c u) (glab TB u 0) := by
     have h' := hρ
     unfold AssertionHolds at h'
     rw [prow_assumes] at h'
@@ -115,7 +118,7 @@ theorem p_blockAt :
   have hsub : ∀ w ∈ Bk u (u "P"),
       w ∈ restWires (u "dim") (Ket.wires gDefs (pFuel F u) c (pfam pOut)) :=
     fun w hw ↦ (Bk_rest F c u hu hr w hw).2
-  have I := loop_inv F c TB u aenv tb hu ht hb hT hr (pamp c u) (u "P") le_rfl
+  have I := loop_inv F c TB u aenv tb hu ht hb hT hr (oamp c u) (u "P") le_rfl
   have hbr := I.br 0 (by simp)
   rw [HoareLoop1Coherent.keyBranch_nil] at hbr
   rw [out_density F c TB u hu hT hr, ← forgetRest_absorb_subset _ _ _ hsub hfit,
@@ -124,7 +127,7 @@ theorem p_blockAt :
 
 end row
 
-/-- ★★ the framed `gPrimes` block at the prime loop -/
+/-- the framed `gPrimes` block at the prime loop -/
 theorem p_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -136,7 +139,7 @@ theorem p_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : A
   exact p_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
     (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT hr
 
-/-- ★★★ the framed `gPrimes` row at the prime loop, from each prime's parsed row -/
+/-- the framed `gPrimes` row at the prime loop, from each prime's parsed row -/
 theorem p_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

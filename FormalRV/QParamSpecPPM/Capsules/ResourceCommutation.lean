@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.Capsules.GenericQuarterSupport
 
-/-! Lift the resource-local matrix contract of an encapsulated gate to any source command
-whose gates and measurement records avoid those resources. This supplies the composition
-premise without unfolding the source program's quantum matrices. -/
+/-!
+# Resource commutation for commands that avoid gadget resources
+
+This module lifts the resource-local matrix contract of an encapsulated gate to any source command whose
+gates and measurement records avoid those resources (`localIn_of_fresh`, `commutes_of_fresh`,
+`fresh_foldl`), with `quarter_additive` and `quarter_commutes` for the quarter gadget. This supplies the
+composition premise without unfolding the source program's quantum matrices.
+-/
 
 set_option autoImplicit false
 

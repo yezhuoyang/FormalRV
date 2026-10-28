@@ -1,14 +1,19 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpSupport
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.PaddingRegression
-import FormalRV.QParamSpec.Basis.PermutationOverlap
-import FormalRV.QParamSpec.Basis.PureEventDistance
+import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
+import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.Shor.EkeraHastad.ArithmeticBudget
+
 /-!
-The complete modular-exponentiation support bound for the actual source loop.
-Both coset registers and physical exponent words are explicit. The reference
-residue is the product of the source's selected modular factors, and every local
-comparison is discharged by the proved two-pass table arithmetic.
+# Support and vector error of the source modular-exponentiation loop
+
+This module bounds the error of the complete source modular-exponentiation loop, with both coset
+registers and physical exponent words explicit. The reference residue `logicalResidue` is the product of
+the source's selected modular factors, and each local comparison is discharged by the two-pass table
+arithmetic (`multiplication_ideal_discrepancy`). The loop accumulates only a linear number of
+discrepancies (`modexp_support_discrepancy`), and the normalized loop vector and its reference
+`idealFamily` are close (`modexp_vector_error`); `actualFamily` is the loop's output family.
 -/
 
 set_option autoImplicit false
@@ -16,7 +21,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareModExpError
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParamSpec.BasisPermutationOverlap
@@ -55,7 +60,7 @@ theorem exponent_background_bits (bits base EW expBits word exp we m : Nat)
       (window we exp m).testBit i := by
   intro i hi
   rw [writeBits_stride_off base 1 word bits _ (EW + m * we + i) (by intros; omega),
-    window_testBit we exp m i hi]
+    Shor.WindowedCircuit.window_testBit we exp m i hi]
   have hm : m * we + i < expBits := by nlinarith
   simpa only [Nat.one_mul, Nat.add_assoc] using
     writeBits_stride_at EW 1 exp (by omega) expBits bg (m * we + i) hm

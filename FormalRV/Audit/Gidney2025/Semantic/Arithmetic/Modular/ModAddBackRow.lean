@@ -1,46 +1,35 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.ModAddBackRow — **`gidneyModAddBack`, LOWERED.**
-
-  `Gidney2025.prog`'s `gidneyModAddBack` is the leaf-most of the eleven STRIDED rows, and the
-  only one whose flag placement does NOT hit the off-by-one recorded in `AddConstIsAddition` §8:
-  it puts the flag at `3*(bits+1)+2`, which is `adder_n_qubits (bits+1)` EXACTLY, so
-  `conditionalAddConstGate_state_eq` applies as shipped.
-
-      CX(3*bits+1, F)                       copy bit `bits` of the target register onto the flag
-      conditionalAddPNC(bits+1, F, p, cb)   add `p` if the flag is set
-      H(F) ; measure F ↦ c[cb+bits] ; when: X(F)      release the flag
-
-  with `F = 3*(bits+1)+2`.  That is `modAddBackVal(bits, p, b) = (b + bit(b,bits)*p) % 2^(bits+1)`.
-
-  ★★ **THE SHAPE WAS MEASURED, NOT GUESSED.**  `#eval` of the elaborated `Circ` at
-  `bits=2, p=3, cb=20` gives the flag at wire `11 = 3*(2+1)+2`, the copy from wire `7 = 3*2+1`,
-  and the release writing record slot `22 = cb + bits` — and it shows the outer `when` body is a
-  BARE `X(11)`, where the adder's own three releases carry the full `X;CZ;X;X` fixup.  That bare
-  case is `mxInto_chan_mixture` at `Pc = Com.cskip`, so the release needs no new channel lemma.
-
-  ⚠ **THE RECORD SLOT IS AN ABSOLUTE WIRE.**  `c[cb+bits]` lowers to wire `cb+bits` in the same
-  index space as the qubits — `Com.meas F (X (cb+bits)) cskip` then `Com.meas (cb+bits) … cskip`.
-  That is the convention `MxLC dim CB m` already assumes (`CB` is a wire), and it is why the
-  ledger's band bound and the gadget's `q: 3*(bits+2)` have to be compared directly.
-
-  ⚠ **FUEL IS COUNTED, NOT GUESSED.**  A five-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ (s₄ ⨾ s₅)))`,
-  so from an outer `G` the call costs 1 and each `.seq` one more down the spine: `s₁` at `G-2`,
-  `s₂` at `G-3`, `s₃` at `G-4`, `s₄` and `s₅` at `G-5`.  `conditionalAddPNC` needs `F+23` at
-  position 2, which forces `G = F+26`.
-
-  ⚠⚠ CORRECTION (2026-08-29): the commit that landed this row called it "the FIRST row on a
-  STRIDED band".  THAT IS FALSE — `mzDescending`'s row is on a strided band and was proved on
-  2026-08-26 (`122f1665`), using `Corpus/Rail.lean`'s strided section, which has existed since
-  2026-08-23.  What `Corpus/StridedBand.lean` adds is the WRITER-CELL layer, not the rail.
-  The row itself stands; only the claim about its novelty was wrong.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.FlagRelease
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdders
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.AddConstIsAddition
 import FormalRV.QParamSpec.Basis.StridedBand
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Adders
+
+/-!
+# `gidneyModAddBack`, lowered, with its row
+
+This module lowers `gidneyModAddBack` and proves its row. The gadget is
+
+  CX(3*bits+1, F)                         copy bit `bits` of the target register onto the flag
+  conditionalAddPNC(bits+1, F, p, cb)     add `p` if the flag is set
+  H(F) ; measure F ↦ c[cb+bits] ; when: X(F)        release the flag
+
+with `F = 3*(bits+1)+2`, which computes `modAddBackVal(bits, p, b) = (b + bit(b,bits)*p) % 2^(bits+1)`. The
+module proves the lowering `gModAddBack_lower` (§2), the channel as a `J+2`-slot mixture `MxLC_modAddBack`
+(§3), that the data map is `modAddBackValNat` (§4: `dataMap_target`, `cx_makes_the_flag`; §5:
+`gModAddBackVal_value`), that the assumed state is the adder's input shape (`input_is_adder_input_F`, §6),
+the row `gidneyModAddBack_correct` (§7) and its binding to the resource lane's parse
+(`gBackReqRow_is_gBackReq`, §8).
+
+## Flag, records and fuel
+
+The flag sits at `3*(bits+1)+2`, which is `adder_n_qubits (bits+1)` exactly, so
+`conditionalAddConstGate_state_eq` applies as stated. The outer `when` body is a bare `X(F)`, which is
+`mxInto_chan_mixture` at `Pc = Com.cskip`, so the release needs no new channel lemma. The record slot
+`c[cb+bits]` lowers to wire `cb+bits` in the same index space as the qubits, the convention `MxLC dim CB m`
+assumes. A five-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ (s₄ ⨾ s₅)))`, so from an outer `G` the call costs 1
+and each `.seq` one more down the spine; `conditionalAddPNC` needs `F+23` at position 2, which forces
+`G = F+26`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -56,7 +45,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets gDefs gBackReq gBit_app_value)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisRail (valN_var valN_lit valN_add valN_mul valN_pow valN_mod
+open FormalRV.QParamSpec.BasisRail (valN_var valN_pow valN_mod
   valN_toN writer_proj_support writerCells)
 open FormalRV.QParamSpec.BasisStridedBand (wires_strided_q writerCells_strided_mem
   strideThree_count)
@@ -65,7 +54,7 @@ open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support
 open FormalRV.Audit.Gidney2025.ConstAdders (g_conditionalAddPNC_lower addNoCarryCom)
 open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_seq strideWires
   writeBits_stride_at writeBits_stride_off)
-open FormalRV.BQAlgo (prepareMaskedConstRead Gate.applyNat Gate.WellTyped)
+open FormalRV.Arithmetic (prepareMaskedConstRead Gate.applyNat Gate.WellTyped)
 open FormalRV.Examples.MeasAdder.Spec (vCas vFwd vMFirst vRevSeg cxA bandMix bandMix_zero
   Frames Frames_id Frames_comp Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst
   mxInto_chan_mixture)
@@ -75,7 +64,7 @@ open FormalRV.Audit.Gidney2025.ConstAdders (MxLC_condAddPNC Frames_applyNat_CX
   Frames_prepareMaskedConstRead)
 open FormalRV.Audit.Gidney2025.AddConstIsAddition (condAddAll_eq_condAddGate_off_band
   modAddBack_flag_off_band adder_input_F_target)
-open FormalRV.BQAlgo (adder_input_F conditionalAddConstGate conditionalAddConstGate_state_eq
+open FormalRV.Arithmetic (adder_input_F adder_input_F_at_carry_idx conditionalAddConstGate conditionalAddConstGate_state_eq
   target_idx carry_idx read_idx adder_n_qubits)
 
 /-- the whole gadget, as a `BaseCom`. -/
@@ -87,7 +76,7 @@ noncomputable def modAddBackCom (dim BITS P CB : Nat) : BaseCom dim :=
           (gateCom dim (prepareMaskedConstRead (BITS + 1) P (flagW BITS)))))
       (releaseCell dim (flagW BITS) (CB + BITS)))
 
-/-! ## §2 ★★★★★★ THE LOWERING -/
+/-! ## §2 The lowering -/
 
 theorem gModAddBack_lower (dim BITS P CB F : Nat) (env venv : List (String × Nat)) :
     (elabAt gGadgets [] (F + 26) env
@@ -110,7 +99,7 @@ theorem gModAddBack_lower (dim BITS P CB F : Nat) (env venv : List (String × Na
       (g_conditionalAddPNC_lower dim (BITS + 1) (flagW BITS) P CB F env venv)
       (release_lower dim (flagW BITS) (CB + BITS) venv))
 
-/-! ## §3 ★★★★★★★ THE CHANNEL — a `J+2`-slot MIXTURE
+/-! ## §3 The channel — a `J+2`-slot mixture
 
 `gidneyModAddBack` writes `bits+1` record slots: `bits` of them inside `conditionalAddPNC`'s own
 adder, and ONE more for its own release.  So the ledger composes as
@@ -119,7 +108,7 @@ adder, and ONE more for its own release.  So the ledger composes as
     conditionalAddPNC   J+1 slots     `MxLC_condAddPNC`      (`ConstAdders` §13)
     release             1 slot        `MxLC_release` below   split by `MxLC_seq'`
 
-★ Writing `bits = J+1` keeps every width positive without a subtraction: the gadget's own
+Writing `bits = J+1` keeps every width positive without a subtraction: the gadget's own
 `requires 1 ≤ bits` is then automatic, and `conditionalAddPNC`'s width is `J+2`. -/
 
 /-- the carry-free adder's data map, named once. -/
@@ -133,7 +122,7 @@ theorem Frames_ncMap (B J : Nat) (h : 3 * J + 9 ≤ B) : Frames B (ncMap J) :=
     (Frames_comp B (vRevSeg J J) vMFirst (Frames_vRevSeg B J (by omega) J)
       (Frames_vMFirst B (by omega)))
 
-/-- §3's data map, NAMED.  ⚠ A row has to WRITE THE WITNESS DOWN -- `refine ⟨_, …⟩` leaves it as a
+/-- §3's data map, NAMED.  A row has to WRITE THE WITNESS DOWN -- `refine ⟨_, …⟩` leaves it as a
 metavariable the later goals cannot solve, so the lambda needs a name. -/
 noncomputable def backMap (J P : Nat) (f : BasisFn) : BasisFn :=
   update
@@ -145,15 +134,15 @@ noncomputable def backMap (J P : Nat) (f : BasisFn) : BasisFn :=
 theorem Frames_updateAt (B w : Nat) (b : Bool) (hw : w < B) :
     Frames B (fun f => update f w b) := by
   intro g s v hs
-  exact FormalRV.BQAlgo.update_update_comm g s w v b (by omega)
+  exact update_comm g s w v b (by omega)
 
-/-- ★★★★★★★ **THE WHOLE GADGET'S LEDGER.** -/
+/-- **THE WHOLE GADGET'S LEDGER.** -/
 theorem MxLC_modAddBack (dim J P CB : Nat)
     (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 9 ≤ CB) (hcbd : CB + (J + 2) ≤ dim)
     (hflw : Gate.WellTyped dim (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))) :
     MxLC dim CB (J + 2) (modAddBackCom dim (J + 1) P CB) (backMap J P) := by
   unfold backMap
-  -- ⚠ UNFOLD THE CIRCUIT FIRST.  Left folded, `MxLC_pure_seq`'s `Com.useq A B` has to be unified
+  -- UNFOLD THE CIRCUIT FIRST.  Left folded, `MxLC_pure_seq`'s `Com.useq A B` has to be unified
   --   against `modAddBackCom`, and the elaborator drives `whnf` through `addNoCarryCom`'s fold
   --   until it times out.  Naming the structure up front makes the match syntactic.
   unfold modAddBackCom
@@ -191,7 +180,7 @@ theorem MxLC_modAddBack (dim J P CB : Nat)
     hMid
     (Frames_applyNat_CX CB (3 * (J + 1) + 1) (flagW (J + 1)) (by omega) hflt)
 
-/-! ## §4 ★★★★★★★ THE ARITHMETIC — the data map IS `modAddBackVal`
+/-! ## §4 The arithmetic — the data map is `modAddBackVal`
 
 `Gidney2025.prog` defines
 
@@ -206,25 +195,17 @@ target register, and every step is a citation:
     §9                 the conjugation IS `conditionalAddConstGate`, off the IN-BAND carries
     the shipped lemma  `(x + (if flag then N else 0)) % 2^bits` on the target register
 
-⚠⚠ **THIS IS WHY §9 HAD TO EXIST.**  The flag is `carry_idx (J+2)`, so `AddConstIsAddition` §7 --
+**THIS IS WHY §9 HAD TO EXIST.**  The flag is `carry_idx (J+2)`, so `AddConstIsAddition` §7 --
 which excludes EVERY carry index -- cannot speak about this gadget at all.  §9 excludes only
 `m < J+2`, and `modAddBack_flag_off_band` is the discharge.
 
-★ And the flag placement is the one that WORKS: `adder_n_qubits (J+2) = 3*(J+2)+2` IS the flag, so
+And the flag placement is the one that WORKS: `adder_n_qubits (J+2) = 3*(J+2)+2` IS the flag, so
 `conditionalAddConstGate_state_eq` applies with equality and none of the off-by-one recorded in
 `AddConstIsAddition` §8 is in play. -/
 
 /-- the `.prog`'s `modAddBackVal(bits, p, b)` as a `Nat`, at `bits = J+1`. -/
 def modAddBackValNat (J P b : Nat) : Nat :=
   (b + (if b.testBit (J + 1) then P else 0)) % 2 ^ (J + 2)
-
-theorem adder_input_F_carry (n a v i : Nat) : adder_input_F n a v (carry_idx i) = false := by
-  have h1 : (3 * i + 2) % 3 = 2 := by omega
-  show (match (3 * i + 2) % 3 with
-        | 0 => decide ((3 * i + 2) / 3 < n) && Nat.testBit a ((3 * i + 2) / 3)
-        | 1 => decide ((3 * i + 2) / 3 < n) && v.testBit ((3 * i + 2) / 3)
-        | _ => false) = _
-  rw [h1]
 
 /-- the CX turns the assumed state into `conditionalAddConstGate_state_eq`'s input shape. -/
 theorem cx_makes_the_flag (J b : Nat) :
@@ -235,12 +216,12 @@ theorem cx_makes_the_flag (J b : Nat) :
            (adder_input_F (J + 2) 0 b (3 * (J + 1) + 1))) = _
   have hf : adder_input_F (J + 2) 0 b (flagW (J + 1)) = false := by
     show adder_input_F (J + 2) 0 b (carry_idx (J + 2)) = false
-    exact adder_input_F_carry (J + 2) 0 b (J + 2)
+    exact adder_input_F_at_carry_idx (J + 2) 0 b (J + 2)
   have ht : adder_input_F (J + 2) 0 b (3 * (J + 1) + 1) = b.testBit (J + 1) :=
     adder_input_F_target (J + 2) b (J + 1) (by omega)
   rw [hf, ht, Bool.false_xor]
 
-/-- ★★★★★★★ **THE DATA MAP, AT EVERY TARGET WIRE.** -/
+/-- **THE DATA MAP, AT EVERY TARGET WIRE.** -/
 theorem dataMap_target (J P b j : Nat) (hP : P < 2 ^ (J + 2)) (hb : b < 2 ^ (J + 2))
     (hj : j < J + 2) :
     backMap J P (adder_input_F (J + 2) 0 b) (target_idx j)
@@ -263,14 +244,14 @@ theorem dataMap_target (J P b j : Nat) (hP : P < 2 ^ (J + 2)) (hb : b < 2 ^ (J +
       update_neq _ _ _ _ htf]
   exact adder_input_F_target (J + 2) _ j hj
 
-/-! ## §5 ★★★★★★ THE `.prog`'s `modAddBackVal` EVALUATES TO `modAddBackValNat`
+/-! ## §5 The `.prog`'s `modAddBackVal` evaluates to `modAddBackValNat`
 
 The row's `ensures` names `modAddBackVal(bits, p, b)`, an `SExpr` in `Gidney2025.prog`'s own
 `DefEnv`.  §4 computed a `Nat`.  This is the bridge, and it is the standard `evalF_app_any` +
 `valN_*` descent -- with `gBit_app_value` (already in `Resource/Adders`) for the inner
 `bit(b, bits) = (b >> bits) % 2`.
 
-★ TWO defines deep, so TWO fuels: `bit` costs one and `modAddBackVal` one. -/
+TWO defines deep, so TWO fuels: `bit` costs one and `modAddBackVal` one. -/
 
 theorem gModAddBackVal_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "modAddBackVal") = some ("modAddBackVal", d)
@@ -306,22 +287,22 @@ theorem gModAddBackVal_value (F : Nat) (c : Ctx) (BE PE VE : SExpr) (J P b : Nat
       (SExpr.add (SExpr.var "b")
         (SExpr.mul (SExpr.app "bit" [SExpr.var "b", SExpr.var "bits"]) (SExpr.var "p")))
       = ((b + (if b.testBit (J + 1) then 1 else 0) * P : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv _) (valN_mul _ _ _ _ _ _ _ hbitv (vp _))
+    evalF_add_nat _ _ _ _ _ _ _ (vv _) (evalF_mul_nat _ _ _ _ _ _ _ hbitv (vp _))
   have hj2 : SExpr.evalF gDefs (F + 1) c2 (SExpr.add (SExpr.var "bits") (SExpr.lit 1))
       = ((J + 2 : Nat) : ℂ) := by
-    -- ⚠ `simpa` normalises the cast to `↑J + 1 + 1`; `J+1+1` and `J+2` are already defeq as
+    -- `simpa` normalises the cast to `↑J + 1 + 1`; `J+1+1` and `J+2` are already defeq as
     --   Nats, so the ascription alone does it.
-    exact valN_add gDefs (F + 1) c2 (SExpr.var "bits") (SExpr.lit 1) (J + 1) 1 (vb _)
-      (valN_lit _ _ _ _)
+    exact evalF_add_nat gDefs (F + 1) c2 (SExpr.var "bits") (SExpr.lit 1) (J + 1) 1 (vb _)
+      (evalF_lit_any _ _ _ _)
   have hden : SExpr.evalF gDefs (F + 1) c2
       (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
       = ((2 ^ (J + 2) : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) hj2
+    valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) hj2
   rw [valN_mod _ _ _ _ _ _ _ hnum hden (by positivity)]
   unfold modAddBackValNat
   by_cases h : b.testBit (J + 1) <;> simp [h]
 
-/-! ## §6 ★★★★★★ THE ASSUMED STATE **IS** THE ADDER'S INPUT SHAPE
+/-! ## §6 The assumed state is the adder's input shape
 
 `assumes` prepares `|b⟩` on the stride-3 target band and `|0⟩` on the flag.  `Corpus/Rail`'s
 `strideWires a st n` is LITERALLY what `StridedBand` §1 computes, so `writeBits_stride_at` /
@@ -362,7 +343,7 @@ theorem input_is_adder_input_F (J bv : Nat) :
         simp [this]
       · rfl
 
-/-! ## §7 THE ROW.
+/-! ## §7 The row.
 
 `specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
 SUPPORT fact, not an equality, and that is exactly what §3's ledger produces.  The rest is
@@ -395,26 +376,26 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
     have he : SExpr.evalF gDefs (F + 2) c
         (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
         = ((2 ^ (J + 2) : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ (J + 1) 1 (valN_var _ _ _ _ _ hbitsC) (valN_lit _ _ _ _))
+      valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ (J + 1) 1 (valN_var _ _ _ _ _ hbitsC) (evalF_lit_any _ _ _ _))
     rwa [valN_toN he] at hbv
   have h3b : ∀ f, SExpr.evalF gDefs f cc
       (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
       = ((3 * (J + 2) : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 (J + 2) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ (J + 1) 1 (vbits f) (valN_lit _ _ _ _))
+    fun f => evalF_mul_nat _ _ _ _ _ 3 (J + 2) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ (J + 1) 1 (vbits f) (evalF_lit_any _ _ _ _))
   have hHi : ∀ f, SExpr.evalF gDefs f cc
       (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
         (SExpr.lit 1)) = ((3 * (J + 2) + 1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ _ 1 (h3b f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ _ 1 (h3b f) (evalF_lit_any _ _ _ _)
   have hFl : ∀ f, SExpr.evalF gDefs f cc
       (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
         (SExpr.lit 2)) = ((3 * (J + 2) + 2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ _ 2 (h3b f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ _ 2 (h3b f) (evalF_lit_any _ _ _ _)
   have hLo : ∀ f, SExpr.evalF gDefs f cc (SExpr.lit 1) = ((1 : Nat) : ℂ) :=
-    fun f => valN_lit _ _ _ _
+    fun f => evalF_lit_any _ _ _ _
   have hSt : ∀ f, SExpr.evalF gDefs f cc (SExpr.lit 3) = ((3 : Nat) : ℂ) :=
-    fun f => valN_lit _ _ _ _
+    fun f => evalF_lit_any _ _ _ _
   have hvalue : SExpr.evalF gDefs (F + 2) cc
       (SExpr.app "modAddBackVal" [SExpr.var "bits", SExpr.var "p", SExpr.var "b"])
       = ((modAddBackValNat J P bv : Nat) : ℂ) :=
@@ -496,10 +477,10 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
     rw [hbasis]
     exact hchan
 
-/-! ## §8 THE LEDGER BINDING
+/-! ## §8 The ledger binding
 
-⚠ A PROVED ROW IS UNCOUNTED UNLESS ITS OWN FILE BINDS THE BLOCK.  The survey's corpus is one
-directory plus every file containing a `qparmspec_def`; `gBackReq` lives in `Resource/Adders.lean`,
+A PROVED ROW IS UNCOUNTED UNLESS ITS OWN FILE BINDS THE BLOCK.  The survey's corpus is one
+directory plus every file containing a `qparmspec_def`; `gBackReq` lives in `FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Adders.lean`,
 so without this the row above would be proved and invisible.  Same lesson as `SegCohTransport`. -/
 
 qparmspec_def gBackReqRow from "FormalRV/Audit/Gidney2025/Gidney2025.prog"

@@ -2,16 +2,18 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedNormalization
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
-import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
-import FormalRV.QParamSpec.Hoare.Readout
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
+import FormalRV.QParamSpec.Hoare.Readout.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CosetPrep
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
 
 /-!
-The actual preparation prefix and the coherent two-coset family used by the loaded
-arithmetic analysis. Matrix products below consist solely of the existing Hadamard
-and arithmetic interpretations. All register, scratch, and background writes use the
-existing `writeBits` operation.
+# The prepared two-coset vector of the loaded arithmetic
+
+This module defines `preparedVector`, the coherent two-coset family the loaded arithmetic analysis
+starts from, with the program's actual initial residues and control set. It is a sum of `f_to_vec`
+basis vectors of `twoCosetBasis` with uniform coefficients, built from the existing Hadamard and
+arithmetic interpretations and the `writeBits` operation.
 -/
 
 set_option autoImplicit false
@@ -21,7 +23,7 @@ set_option maxHeartbeats 3000000
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPreparation
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisMulConst
 open FormalRV.QParamSpec.BasisCosetPrep FormalRV.QParamSpec.BasisCosetReadout

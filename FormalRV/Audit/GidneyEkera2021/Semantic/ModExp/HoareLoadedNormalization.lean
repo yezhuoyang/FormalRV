@@ -1,11 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedSupport
-import FormalRV.QParamSpec.Basis.UniformSupport
+import FormalRV.QParamSpec.Basis.Probability.UniformSupport
 
 /-!
-The explicit two-coset family has exactly the uniform coefficients and unit norm used
-by the arithmetic budget. Source seeds are retained in intermediate target residues.
-The final statements concern existing finite `f_to_vec` sums and the already proved
-loaded physical permutation; no circuit-output distribution is a premise.
+# Normalization of the explicit two-coset family
+
+This module proves that the explicit two-coset family has exactly the uniform coefficients and unit norm
+the arithmetic budget uses (`two_coset_amplitude_weight`), and that its basis labels `twoCosetBasis`
+are distinct (`two_coset_index_injective`). Source seeds are kept in the intermediate target residues,
+and no circuit-output distribution is a premise.
 -/
 
 set_option autoImplicit false

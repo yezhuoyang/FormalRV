@@ -18,8 +18,7 @@ two of them COMMUTE — with NO wire-disjointness needed.  This gives:
 
 These are the coherent-side (unitary/matrix) enablers of the by-target → by-control regrouping.  They do NOT
 touch the density/measurement model, do NOT cross ladders (they cannot move a `controlled_Rz` past the `H`
-gates of other ladders), and make NO distribution/success claim — see the honest gap statement in
-`FormalRV/Audit/GidneyEkera2021/SemiClassicalQFT.lean`.
+gates of other ladders), and make NO distribution/success claim.
 -/
 
 namespace FormalRV.QFT.ControlledRzCommute
@@ -107,12 +106,12 @@ theorem inverse_qft_phase_ladder_loop_uc_eval_fold (n target : Nat) :
     conv_rhs => rw [foldl_leftmul_acc, Matrix.mul_one]
     rw [Matrix.mul_assoc]
 
-/-- **★ (ii) REAL-QFT CONNECTION.**  The REAL coherent `inverse_qft_phase_ladder n target`, at the REAL QFT
+/-- **(ii) REAL-QFT CONNECTION.**  The REAL coherent `inverse_qft_phase_ladder n target`, at the REAL QFT
     angles `-(π / 2^(j-target))`, unfolds to `uc_eval (H target)` times the (identity-seeded) left-multiplying
     fold of its `controlled_Rz` gates over the controls `j ∈ [target+1, n)`.  This exhibits the ladder as a
     genuine `controlled_Rz` fold on the true object — the coherent side of the by-target grouping.  (It does
     NOT perform the cross-ladder by-control regroup, touch the `H`/swap gates of OTHER ladders, or reach the
-    density model — see the honest gap statement in `SemiClassicalQFT.lean`.) -/
+    density model.) -/
 theorem inverse_qft_phase_ladder_uc_eval_fold (n target : Nat) :
     (uc_eval (inverse_qft_phase_ladder n target : BaseUCom n) : Square n)
       = uc_eval (BaseUCom.H target : BaseUCom n)

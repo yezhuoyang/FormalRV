@@ -3,8 +3,6 @@ import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.QParam.Elab
 
-set_option autoImplicit false
-
 /-!
 # A record-parity grid of `CZ`s on basis pairs
 
@@ -13,12 +11,11 @@ mask selects and that reads `1`: the lowering of `when ⊕ k < W . (c[cb + k] �
 (`Circ.cifPar`, a fold of `Com.meas` on the record wires). On a basis pair whose records agree, the
 grid multiplies each label by the sign of its count (`mpp_pair`); on any pair, by the product of
 its selected cells' record coefficients (`mpp_pair_any`). An elaborated grid, at any argument
-expressions, lowers to `mppCom` (`mppCom_lower`).
-
-Moved from `GidneyEkera2021/Semantic/FullState/Lookup/MaskedPhase.lean` §3 (2026-10-09), where it was
-proved for GE2021's `maskedPhaseParity`, so that Gidney2025's inline phaseup grids use the same
-lemmas instead of a copy.
+expressions, lowers to `mppCom` (`mppCom_lower`). GE2021's `maskedPhaseParity` and Gidney 2025's
+inline phaseup grids use these lemmas.
 -/
+
+set_option autoImplicit false
 
 namespace FormalRV.Shor.ProgramAdapters.ParityGridPair
 
@@ -60,7 +57,7 @@ theorem czCom_pair (dim x y : Nat) (hx : x < dim) (hy : y < dim) (hxy : x ≠ y)
   simp [ind]
   split_ifs <;> simp
 
-/-- ★ one parity cell on a pair whose record agrees -/
+/-- one parity cell on a pair whose record agrees -/
 theorem parCell_pair (dim : Nat) (m : Bool) (r x y : Nat) (hr : r < dim) (hx : x < dim)
     (hy : y < dim) (hxy : x ≠ y) (a b : Nat → Bool) (hab : a r = b r) :
     c_eval (parCell dim m r x y) (outerOf dim a b) =
@@ -75,7 +72,7 @@ theorem parCell_pair (dim : Nat) (m : Bool) (r x y : Nat) (hr : r < dim) (hx : x
     simp only [cifKappa, cifSem, hab, if_true, id]
     cases hb : b r <;> simp [ind]
 
-/-- ★ an ascending fold of cells that each sign a pair signs it by the sum -/
+/-- an ascending fold of cells that each sign a pair signs it by the sum -/
 theorem ascCom_sign (dim : Nat) (cell : Nat → BaseCom dim)
     (D : (Nat → Bool) → (Nat → Bool) → Prop) (e : Nat → (Nat → Bool) → Nat) :
     ∀ n, (∀ k, k < n → ∀ a b, D a b → c_eval (cell k) (outerOf dim a b) =
@@ -99,7 +96,7 @@ def mppCount (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat) (a : 
   ∑ i ∈ Finset.range nL, ∑ j ∈ Finset.range nH, ∑ k ∈ Finset.range W,
     ind (msk k i j && a (cb + k) && a (pl + i) && a (ph + j))
 
-/-- ★★ **the grid on a pair whose records agree**: each label keeps its value and gains its sign -/
+/-- **the grid on a pair whose records agree**: each label keeps its value and gains its sign -/
 theorem mpp_pair (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat)
     (hlh : pl + nL ≤ ph) (hhc : ph + nH ≤ cb) (hcd : cb + W ≤ dim)
     (a b : Nat → Bool) (hab : ∀ k, k < W → a (cb + k) = b (cb + k)) :
@@ -141,7 +138,7 @@ theorem mpp_pair (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL
     (fun i a ↦ ∑ j ∈ Finset.range nH, ∑ k ∈ Finset.range W,
       ind (msk k i j && a (cb + k) && a (pl + i) && a (ph + j))) nL hi a b hab
 
-/-- ★★ **the grid on a superposition whose records are fixed**: each branch gains its sign -/
+/-- **the grid on a superposition whose records are fixed**: each branch gains its sign -/
 theorem mpp_super (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat)
     (hlh : pl + nL ≤ ph) (hhc : ph + nH ≤ cb) (hcd : cb + W ≤ dim)
     {ι : Type} (S : Finset ι) (α : ι → ℂ) (lab : ι → Nat → Bool) (record : Nat → Bool)
@@ -159,7 +156,7 @@ theorem mpp_super (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb W n
   simp only [star_mul', star_pow, star_neg, star_one]
   ring
 
-/-- ★ with its records fixed, the grid's sign is the product, over the records that read `1`, of
+/-- with its records fixed, the grid's sign is the product, over the records that read `1`, of
     each record's own grid of selected cells -/
 theorem mppCount_sign (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat) (a : Nat → Bool)
     (record : Nat → Bool) (hrec : ∀ k, k < W → a (cb + k) = record k) :
@@ -178,7 +175,7 @@ theorem mppCount_sign (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : N
   rw [hrec k (Finset.mem_range.mp hk)]
   cases record k <;> simp [ind]
 
-/-- ★★ the grid on a superposition whose records are fixed, each branch's sign split over the
+/-- the grid on a superposition whose records are fixed, each branch's sign split over the
     records that read `1` -/
 theorem mpp_super_sign (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat)
     (hlh : pl + nL ≤ ph) (hhc : ph + nH ≤ cb) (hcd : cb + W ≤ dim)
@@ -204,7 +201,7 @@ theorem mppCount_clean (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : 
   rw [ha k (Finset.mem_range.mp hk)]
   simp [ind]
 
-/-- ★ on a pair whose records all read `0`, the grid does nothing -/
+/-- on a pair whose records all read `0`, the grid does nothing -/
 theorem mpp_pair_clean (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat)
     (hlh : pl + nL ≤ ph) (hhc : ph + nH ≤ cb) (hcd : cb + W ≤ dim) (a b : Nat → Bool)
     (ha : ∀ k, k < W → a (cb + k) = false) (hb : ∀ k, k < W → b (cb + k) = false) :
@@ -214,7 +211,7 @@ theorem mpp_pair_clean (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph c
     mppCount_clean msk pl ph cb W nL nH a ha, mppCount_clean msk pl ph cb W nL nH b hb]
   simp
 
-/-- ★ the grid fixes every basis state: its sign appears on both sides -/
+/-- the grid fixes every basis state: its sign appears on both sides -/
 theorem mpp_diag (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat)
     (hlh : pl + nL ≤ ph) (hhc : ph + nH ≤ cb) (hcd : cb + W ≤ dim) (a : Nat → Bool) :
     c_eval (mppCom dim msk pl ph cb W nL nH) (outerOf dim a a) = outerOf dim a a := by
@@ -230,7 +227,7 @@ record no cell selects is never measured, so a pair may disagree on it and keep 
 noncomputable def czKappa (x y : Nat) (a b : Nat → Bool) : ℂ :=
   (-1 : ℂ) ^ ind (a x && a y) * (-1 : ℂ) ^ ind (b x && b y)
 
-/-- ★ one parity cell on ANY pair: the record's `cifKappa` when the cell is selected -/
+/-- one parity cell on ANY pair: the record's `cifKappa` when the cell is selected -/
 theorem parCell_pair_any (dim : Nat) (m : Bool) (r x y : Nat) (hr : r < dim) (hx : x < dim)
     (hy : y < dim) (hxy : x ≠ y) (a b : Nat → Bool) :
     c_eval (parCell dim m r x y) (outerOf dim a b) =
@@ -242,7 +239,7 @@ theorem parCell_pair_any (dim : Nat) (m : Bool) (r x y : Nat) (hr : r < dim) (hx
       (fun a b ↦ czCom_pair dim x y hx hy hxy a b) a b]
     simp [cifSem]
 
-/-- ★ an ascending fold of cells that each scale a pair scales it by the product -/
+/-- an ascending fold of cells that each scale a pair scales it by the product -/
 theorem ascCom_scale (dim : Nat) (cell : Nat → BaseCom dim)
     (κ : Nat → (Nat → Bool) → (Nat → Bool) → ℂ) :
     ∀ n, (∀ k, k < n → ∀ a b, c_eval (cell k) (outerOf dim a b) = κ k a b • outerOf dim a b) →
@@ -262,7 +259,7 @@ noncomputable def mppKappa (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL n
   ∏ i ∈ Finset.range nL, ∏ j ∈ Finset.range nH, ∏ k ∈ Finset.range W,
     (if msk k i j then cifKappa (cb + k) (czKappa (pl + i) (ph + j)) a b else 1)
 
-/-- ★★ **the grid on any pair** -/
+/-- **the grid on any pair** -/
 theorem mpp_pair_any (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat)
     (hlh : pl + nL ≤ ph) (hhc : ph + nH ≤ cb) (hcd : cb + W ≤ dim) (a b : Nat → Bool) :
     c_eval (mppCom dim msk pl ph cb W nL nH) (outerOf dim a b) =
@@ -284,7 +281,7 @@ theorem mpp_pair_any (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb 
 open FormalRV.Shor.Program.GateLang in
 open FormalRV.QParam (elabAt) in
 set_option maxHeartbeats 4000000 in
-/-- ★ the grid `for mL < nL: for mH < nH: when ⊕ i < W . (c[rec(i)] ∧ q): CZ(lo, hi)`, elaborated
+/-- the grid `for mL < nL: for mH < nH: when ⊕ i < W . (c[rec(i)] ∧ q): CZ(lo, hi)`, elaborated
     at any argument expressions whose values are as stated, lowers to `mppCom`. The inline
     phaseups of Gidney2025 and GE2021's `maskedPhaseParity` body are instances. -/
 theorem mppCom_lower (genv : GadgetEnv) (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
@@ -337,7 +334,7 @@ theorem mppCom_lower (genv : GadgetEnv) (dim g : Nat) (aenv : ArrEnv) (eenv venv
   rw [FormalRV.QParam.parSel_read "i" _ hk', FormalRV.QParam.parTable_read "i" _ hk', hrec i j k,
     hq i j k, parCell]
 
-/-- ★ on a pair whose records agree, the coefficient is the two labels' signs -/
+/-- on a pair whose records agree, the coefficient is the two labels' signs -/
 theorem mppKappa_agree (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat)
     (a b : Nat → Bool) (hab : ∀ k, k < W → a (cb + k) = b (cb + k)) :
     mppKappa msk pl ph cb W nL nH a b =
@@ -353,7 +350,7 @@ theorem mppKappa_agree (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : 
   rw [if_pos e, ← e]
   cases msk k i j <;> cases a (cb + k) <;> simp [ind]
 
-/-- ★ the coefficient reads the two labels only on the grid's wires and its records -/
+/-- the coefficient reads the two labels only on the grid's wires and its records -/
 theorem mppKappa_congr (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : Nat)
     (a b a' b' : Nat → Bool)
     (hl : ∀ i, i < nL → a (pl + i) = a' (pl + i) ∧ b (pl + i) = b' (pl + i))

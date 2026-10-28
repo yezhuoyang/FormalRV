@@ -1,6 +1,11 @@
 import FormalRV.QParamSpecSys.Materialize.Materialize
 
-/-! Source expansion has one exact primitive trace. Independent certified traversals must agree. -/
+/-!
+# Determinism of source expansion
+
+This module proves that source expansion has one exact primitive trace: `Expands.unique` and
+`expands_unique` show that independent certified traversals agree.
+-/
 namespace FormalRV.QParamSpecSys.Materialize
 open FormalRV.System.SysProg
 set_option autoImplicit false

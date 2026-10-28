@@ -1,12 +1,14 @@
+import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.MaskedPhaseFlips
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
 import FormalRV.QParamSpec.Basis.BandProjBasis
-import FormalRV.QParamSpec.SpecTripleMeasFrame
-import FormalRV.QParamSpec.QParamFromProg
-import FormalRV.QParamSpec.QParamLayering
+import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
+import FormalRV.QParamSpec.QParam.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamLayering
+import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
 
 /-!
 # `ge2021UnlookPhaseup`'s parsed body, and the masked-phase helpers other papers share
@@ -39,12 +41,12 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture Frames)
 open FormalRV.Audit.Gidney2025.PPRelease (actFold MxLC_loop Frames_update_false)
--- ⚠ `trace_bandMix` MOVED to the rail (`QParamSpec/SpecTripleMeasFrame.lean` §1), where the
+-- `trace_bandMix` MOVED to the rail (`FormalRV/QParamSpec/Triple/SpecTripleMeasFrame.lean` §1), where the
 --   converse of `bandMix_support` needs it; it was a general `bandMix` fact stranded here.
 open FormalRV.QParamSpec.MeasFrame (trace_bandMix)
 open Matrix
 
-/-! ## §1 THE FIXUP IS DIAGONAL — it fixes every scaled basis state. -/
+/-! ## §1 The fixup is diagonal — it fixes every scaled basis state. -/
 
 theorem mpf_fixes_smul_pureOf (dim : Nat) (msk : Nat → Nat → Bool) (ppLow ppHigh nL nH : Nat)
     (hlo : ∀ i, i < nL → ppLow + i < dim) (hhi : ∀ j, j < nH → ppHigh + j < dim)
@@ -69,7 +71,7 @@ theorem mpf_fixes_smul_pureOf (dim : Nat) (msk : Nat → Nat → Bool) (ppLow pp
     norm_num
   rw [hs, one_smul]
 
-/-! ## §2 ONE TRIP, AS AN `MxLC`. -/
+/-! ## §2 One trip, as an `MxLC`. -/
 
 noncomputable def phCell (dim : Nat) (msk : Nat → Nat → Bool)
     (q ppLow ppHigh nL nH r : Nat) : BaseCom dim :=
@@ -95,17 +97,13 @@ theorem MxLC_phCell (dim : Nat) (msk : Nat → Nat → Bool) (q ppLow ppHigh nL 
   rw [Nat.add_zero, smul_add]
   exact add_comm _ _
 
-/-! ## §3 THE LOOP — one record bit per trip, the position wire cleared. -/
+/-! ## §3 The loop — one record bit per trip, the position wire cleared. -/
 
 noncomputable def phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat → Nat)
     (ppLow ppHigh nL nH cb W : Nat) : BaseCom dim :=
   (List.range W).foldl
     (fun acc i => Com.useq acc (phCell dim (msk i) (pos i) ppLow ppHigh nL nH (cb + i)))
     Com.cskip
-
-/-- the basis action: every position wire the loop touches is returned to `|0⟩`. -/
-noncomputable def phAct (pos : Nat → Nat) (W : Nat) : BasisFn → BasisFn :=
-  actFold (fun i f => update f (pos i) false) W
 
 theorem MxLC_phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat → Nat)
     (ppLow ppHigh nL nH cb W : Nat)
@@ -119,7 +117,7 @@ theorem MxLC_phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat 
       (hposd i hi) (by omega) (by have := hpos i hi; omega) hlo hhi hne
   · exact Frames_update_false cb (pos i) (hpos i hi)
 
-/-! ## §4 THE LOWERING -/
+/-! ## §4 The lowering -/
 
 open FormalRV.Examples.Lookup.SegCohLowering
   (toBaseCom_seq_some toBaseCom_H toBaseCom_X toBaseCom_measure toBaseCom_cif)
@@ -139,7 +137,7 @@ abbrev MpfDefines (genv : GadgetEnv) : Prop :=
                 Circ.skip))
 
 set_option maxHeartbeats 2000000 in
-/-- ★ the `maskedPhaseFlips` CALL, at ARBITRARY argument expressions, lowers to `mpfCom`. -/
+/-- the `maskedPhaseFlips` CALL, at ARBITRARY argument expressions, lowers to `mpfCom`. -/
 theorem mpf_arg_lower (genv : GadgetEnv) (hdef : MpfDefines genv) (dim f : Nat) (aenv : ArrEnv)
     (eenv venv : VarEnv)
     (kLE kHE plE phE toE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -207,24 +205,20 @@ theorem mpf_arg_lower (genv : GadgetEnv) (hdef : MpfDefines genv) (dim f : Nat) 
   rw [hcell]
   exact toBaseCom_czCell dim _ (ppLow + i) (ppHigh + j) aenv venv
 
-/-! ## §5 THE PHASEUP BODY, AS PARSED -/
-
-/-- the measured position wire, transcribed from the artifact. -/
-abbrev uppPos (PB SS SL PS : GExpr) : GExpr :=
-  .add (.add PB (.mul SS (.div (.var "i") SL))) (.mul PS (.mod (.var "i") SL))
+/-! ## §5 The phaseup body, as parsed -/
 
 /-- one phase-free trip, as parsed -/
 abbrev uppCell (PB PS SL SS CB : GExpr) : Circ :=
-  Circ.seq (Circ.H (uppPos PB SS SL PS))
-    (Circ.seq (Circ.measure (uppPos PB SS SL PS) (.add CB (.var "i")))
-      (Circ.cif (.add CB (.var "i")) (Circ.X (uppPos PB SS SL PS))))
+  Circ.seq (Circ.H (ResourceProof.phPos PB SS SL PS))
+    (Circ.seq (Circ.measure (ResourceProof.phPos PB SS SL PS) (.add CB (.var "i")))
+      (Circ.cif (.add CB (.var "i")) (Circ.X (ResourceProof.phPos PB SS SL PS))))
 
 /-- the phaseup body, as parsed: the loop, then one `maskedPhaseParity` call -/
 abbrev uppBody (W PB PS SL SS KL KH PL PH TO CB : GExpr) : Circ :=
   Circ.seq (Circ.forRange "i" (.lit 0) W (uppCell PB PS SL SS CB))
     (Circ.call "maskedPhaseParity" [W, KL, KH, PL, PH, TO, CB] (MapExpr.gen (.var "#i")))
 
-/-- ★★★ **THE TRANSCRIPTION IS THE FILE.** -/
+/-- **THE TRANSCRIPTION IS THE FILE.** -/
 theorem upp_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "ge2021UnlookPhaseup" = some d
       ∧ d.params = ["W", "posBase", "posStride", "segLen", "segStride", "kL", "kH",
@@ -240,44 +234,11 @@ def posOf (pb ps sl ss : Nat) (i : Nat) : Nat := pb + ss * (i / sl) + ps * (i % 
 /-- the mask offset of trip `i` — the call's third argument, verbatim. -/
 def tripOff (Wv kL tv : Nat) (i : Nat) : Nat := tv * (Wv * 2 ^ kL) + i * 2 ^ kL
 
-/-! ## §8 THE BASIS ACTION OF THE LOOP -/
-
-theorem phAct_at (pos : Nat → Nat) : ∀ (W : Nat) (f : BasisFn) (i : Nat), i < W →
-    phAct pos W f (pos i) = false := by
-  intro W
-  induction W with
-  | zero => intro _ _ h; omega
-  | succ m ih =>
-      intro f i hi
-      show update (phAct pos m f) (pos m) false (pos i) = false
-      by_cases he : pos i = pos m
-      · rw [he]; exact update_eq _ _ _
-      · rw [update_neq _ _ _ _ he]
-        refine ih f i ?_
-        rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
-        · exact h
-        · exact absurd (by rw [h]) he
-
-theorem phAct_off (pos : Nat → Nat) : ∀ (W : Nat) (f : BasisFn) (w : Nat),
-    (∀ m, m < W → w ≠ pos m) → phAct pos W f w = f w := by
-  intro W
-  induction W with
-  | zero => intro _ _ _; rfl
-  | succ m ih =>
-      intro f w h
-      show update (phAct pos m f) (pos m) false w = f w
-      rw [update_neq _ _ _ _ (h m (by omega)), ih f w (fun k hk => h k (by omega))]
-
-/-! ## §15 THE AXIOM AUDIT — EVERY theorem in this file, checked for `sorry`, `axiom` and
-`native_decide`. -/
-
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.mpf_fixes_smul_pureOf
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.MxLC_phCell
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.MxLC_phLoop
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.mpf_arg_lower
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.upp_defines
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.phAct_at
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.phAct_off
 #verify_clean FormalRV.QParamSpec.MeasFrame.trace_bandMix
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof

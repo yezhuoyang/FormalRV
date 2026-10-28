@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.HoareOnePrimeTools
 
 /-!
-A callee's pair rows on its members, read on every label its family admits: a label is admitted
-when the callee's input label at the label's canonical index is the label itself (below `dim`),
-and moves to the output label at that index. With the canonical index spectator-local, the
-admission and the move ignore every forgotten record, as the branch stages require.
+# Callee pair rows on admitted labels
+
+This module reads a callee's pair rows on its members on every label its family admits: a label is admitted
+(`CAdm`) when the callee's input label at the label's canonical index is the label itself (below `dim`), and
+moves to the output label at that index (`rows_of_members`). With the canonical index spectator-local, the
+admission and the move ignore every forgotten record, as the branch stages require; `stage_canon` gives one
+callee stage on the branch invariant from its member pair rows alone.
 -/
 
 set_option autoImplicit false
@@ -19,14 +22,6 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 
-/-- two labels' basis columns agree when the labels agree below `dim` -/
-theorem outerOf_congr_below (dim : Nat) (f f' g g' : Nat → Bool)
-    (hf : ∀ q, q < dim → f q = f' q) (hg : ∀ q, q < dim → g q = g' q) :
-    outerOf dim f g = outerOf dim f' g' := by
-  unfold outerOf
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim f f' hf,
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim g g' hg]
-
 section canon
 variable {dim : Nat} {ι : Type} (S : Finset ι) (Lin Lout : ι → Nat → Bool)
   (canon : (Nat → Bool) → ι)
@@ -34,7 +29,7 @@ variable {dim : Nat} {ι : Type} (S : Finset ι) (Lin Lout : ι → Nat → Bool
 /-- a label the family admits: its canonical member's input label is the label -/
 def CAdm (f : Nat → Bool) : Prop := canon f ∈ S ∧ ∀ q, q < dim → Lin (canon f) q = f q
 
-/-- ★ member pair rows, read on admitted labels -/
+/-- member pair rows, read on admitted labels -/
 theorem rows_of_members (C : BaseCom dim) (R B : List Nat)
     (hpair : ∀ p ∈ S, ∀ q ∈ S, forgetRest dim R (c_eval C (outerOf dim (Lin p) (Lin q))) =
       forgetRest dim R (outerOf dim (Lout p) (Lout q))) :
@@ -44,11 +39,12 @@ theorem rows_of_members (C : BaseCom dim) (R B : List Nat)
           outerOf dim (Lout (canon f)) (Lout (canon g))) := by
   intro f g hf hg
   rw [show outerOf dim f g = outerOf dim (Lin (canon f)) (Lin (canon g)) from
-    outerOf_congr_below dim _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm) (fun q hq ↦ (hg.2 q hq).symm)]
+    HoareUnloop3Coherent.outerOf_congr (dim := dim) _ _ _ _
+      (fun q hq ↦ (hf.2 q hq).symm) (fun q hq ↦ (hg.2 q hq).symm)]
   simp only [star_one, mul_one, one_smul]
   rw [forgetRest_append, forgetRest_append, hpair _ hf.1 _ hg.1]
 
-/-- ★ spectator locality makes admission blind to the forgotten records `B` -/
+/-- spectator locality makes admission blind to the forgotten records `B` -/
 theorem cadm_off (B : List Nat)
     (hS : ∀ f f', (∀ w, w < dim → w ∉ B → f w = f' w) → canon f ∈ S → canon f' ∈ S)
     (hB : ∀ f, ∀ w ∈ B, w < dim → Lin (canon f) w = f w)
@@ -67,7 +63,7 @@ end canon
 
 open HoareLoop3Coherent (BrInv)
 
-/-- ★ one callee stage on the branch invariant, from its member pair rows alone -/
+/-- one callee stage on the branch invariant, from its member pair rows alone -/
 theorem stage_canon {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hB : ∀ w ∈ B, w < dim) (hR : ∀ w ∈ R, w < dim)
     (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w) (hWR : ∀ w ∈ R, ∀ q ∈ W, q ≠ w)
@@ -92,7 +88,7 @@ theorem stage_canon {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w �
     (fun _ ↦ 1) (fun f ↦ Lout (canon f)) (fun f _ w hw ↦ houtB f w hw (hB w hw))
     (fun f hf w hw ↦ houtW f hf w hw) (fun f f' _ _ hag w hw hwB ↦ houtoff f f' hag w hw hwB)
     (fun _ _ _ _ _ ↦ rfl) (rows_of_members S Lin Lout canon C R B hpair)
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
 
 #verify_clean stage_canon
 #verify_clean rows_of_members

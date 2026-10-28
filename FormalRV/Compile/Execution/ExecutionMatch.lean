@@ -2,14 +2,17 @@ import FormalRV.Compile.Validation.BandRelocation
 import FormalRV.Compile.Execution.ExecutionSimulation
 
 /-!
-Matching independently expanded source and QEC executions. Source addressing uses the saved
-source context, including its placement map; target factors have already been evaluated by
-the target interpreter. The finite certificate consumes every source action and every target
-instruction, and carries a syntactic derivation rather than discarding unmatched suffixes.
+# Matching independently expanded source and QEC executions
 
-This quantum subset accepts measurements, Pauli frames, and record-guarded Pauli frames.
-Preparation actions and unresolved errors are refused. Initial prepared ancilla ports are
-an explicit input; allocation and changing port environments remain separate contracts.
+This module matches independently expanded source and QEC executions. Source addressing uses the saved
+source context, including its placement map (`Addressing`, `groundSource`); target factors have already been
+evaluated by the target interpreter. The finite certificate (`certify`, `certifyAll`, `check`) consumes
+every source action and every target instruction and carries a syntactic derivation rather than discarding
+unmatched suffixes; `matchAtom_sound` and `check_sound` state its soundness.
+
+This quantum subset accepts measurements, Pauli frames and record-guarded Pauli frames. Preparation actions
+and unresolved errors are refused. Initial prepared ancilla ports are an explicit input; allocation and
+changing port environments remain separate contracts.
 -/
 
 namespace FormalRV.Compile.ExecutionMatch

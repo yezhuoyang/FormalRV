@@ -7,9 +7,8 @@ Connect readout records to the loop’s retained data and subsequent corrections
 **Example.** A measurement produces both an output branch and a record; its consumer must use that same record, at a fresh in-bounds location.
 
 <details>
-<summary>Proof modules (2)</summary>
+<summary>Proof modules (1)</summary>
 
-- [HoareLoop3AdderReadout](HoareLoop3AdderReadout.lean)
 - [HoareLoop3FinalReadout](HoareLoop3FinalReadout.lean)
 
 </details>

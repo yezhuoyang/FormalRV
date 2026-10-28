@@ -1,32 +1,39 @@
-/-
-  FormalRV.Audit.Gidney2025.PaperPointTables — the RSA-2048 paper point of the generalized
-  `Gidney2025.prog`: its context, its instance tables and the constructed lookup tables
-  `Tanf`/`Tbar`.  The two table-law conjuncts (leaves 57 and 58) of the parsed top `requires` are
-  proved at this context in `PaperPointTableLaws` (same namespace).
-
-  §1  the point (`params`, the values of `Resource/Inputs/Instance/rsa2048.inputs` and of the
-      specialization `Resource/Inputs/PaperMachine_q1M/spec.args` at `maskBits = 28`) and the
-      instance tables `TR = ⟨primes, gens, dwT⟩` of the kernel-checked residue-system
-      certificates `FormalRV.Shor.Witness.RSA2048Residue` (`dwT`: the window logarithms).
-  §2  the block functions and the tables (the loop-3 block functions are `PointContext`'s at `TR`,
-      shared with the Gidney2025Fixed point): every block at base `t` holds `anfTab a W f` for its
-      function `f`, so the `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`);
-      `tbarR` is the transposed table `tbarOf` over `tanfR`.  Regions inside prime `i`'s stride
-      `i*32768`:
-        L1  `[0, 13696)`      a = 6, W = 32   loop-1 windows `j < 214`
-        L3c `[13696, 13760)`  a = 6, W = 22   `gpAt(i)^addr % pAt(i)`
-        L3a `[14656, 16896)`  a = 6, W = 22   negated loop-3 windows `q = (u+2)*7 + k`
-        L3b `[20544, 29504)`  a = 6, W = 22   the coherent pair's blocks `2*idx + cube`
-        L4  `[31424, 31744)`  a = 5, W = 34   loop-4 contribution blocks `2*j + cube`
-      and `0` elsewhere.  Leaf 58's top table is prime index `P = 21696`'s L1 region.  Then the
-      context `pctx` and its values.
-
-  Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem
-  `RSA2048Residue.primes_bounds` at the bound index `i < 21696`; nothing is enumerated.  No `sorry`,
-  no `axiom`, no `native_decide`; `decide +kernel` evaluates `N / 2^2015` once.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PointContext
 import FormalRV.Shor.Witness.RSA2048Residue.Logs
+
+/-!
+# Context and tables of the RSA-2048 paper point
+
+This module builds the RSA-2048 paper point of the generalized `Gidney2025.prog`: its context `pctx`, its
+instance tables `TR` and the constructed lookup tables `Tanf`/`Tbar` (`tanfR`, `tbarR`). `tables_at` shows
+that the context carries the instance tables. The two table-law conjuncts (leaves 57 and 58) of the parsed
+top `requires` are proved at this context in `PaperPointTableLaws` (same namespace).
+
+## Section map
+
+- §1 the point (`params`, the values of `Resource/Inputs/Instance/rsa2048.inputs` and of the specialization
+  `Resource/Inputs/PaperMachine_q1M/spec.args` at `maskBits = 28`) and the instance tables
+  `TR = ⟨primes, gens, dwT⟩` of the kernel-checked residue-system certificates
+  `FormalRV.Shor.Witness.RSA2048Residue` (`dwT`: the window logarithms).
+- §2 the block functions and the tables (the loop-3 block functions are `PointContext`'s at `TR`, shared
+  with the Gidney2025Fixed point): every block at base `t` holds `anfTab a W f` for its function `f`, so the
+  `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`); `tbarR` is the transposed table
+  `tbarOf` over `tanfR`. Then the context `pctx` and its values.
+
+## Table regions
+
+The regions inside prime `i`'s stride `i*32768` are, with `0` elsewhere:
+
+    L1  [0, 13696)       a = 6, W = 32   loop-1 windows j < 214
+    L3c [13696, 13760)   a = 6, W = 22   gpAt(i)^addr % pAt(i)
+    L3a [14656, 16896)   a = 6, W = 22   negated loop-3 windows q = (u+2)*7 + k
+    L3b [20544, 29504)   a = 6, W = 22   the coherent pair's blocks 2*idx + cube
+    L4  [31424, 31744)   a = 5, W = 34   loop-4 contribution blocks 2*j + cube
+
+Leaf 58's top table is prime index `P = 21696`'s L1 region. Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is
+the certificate theorem `RSA2048Residue.primes_bounds` at the bound index `i < 21696`; nothing is
+enumerated, and `decide +kernel` evaluates `N / 2^2015` once.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -37,8 +44,7 @@ namespace FormalRV.Audit.Gidney2025.PaperPointTables
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
-open FormalRV.QParamSpec.BasisRail (bitN toN_cast valN_mod valN_sub valN_mul valN_pow valN_lit
-  valN_shr holds_eq holds_lt holds_le bit_value_gen)
+open FormalRV.QParamSpec.BasisRail (bitN valN_mod valN_sub valN_pow valN_shr holds_eq holds_lt holds_le bit_value_gen)
 open FormalRV.Audit.Gidney2025.WitnessPoint (leaf gAdmDefs gAdmDefs_is_gDefs)
 open FormalRV.Audit.Gidney2025.WitnessTables (anfTab anfFoldN_anfTab tbarOf tbarOf_bitN)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFuel lookupVal_value_at)
@@ -49,10 +55,7 @@ open FormalRV.Audit.Gidney2025.HoareLoop3Values (lookup3c_app_value lookup3a_app
 open FormalRV.Audit.Gidney2025.HoareContributionValues
   (windowContribution windowContribution_le lookup4_app_value modInv_app_value)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
-open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_self lv_withVar_ne ev_pow
-  natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and
-  val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c
-  cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
+open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_ne natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
 open FormalRV.Shor.Witness.RSA2048Residue (primes gens dwT primes_bounds)
 
 /-! ## §1  The point and the instance tables -/
@@ -63,11 +66,11 @@ def prR (n : Nat) : Nat := primes.getD n 0
 /-- their primitive roots -/
 def grR (n : Nat) : Nat := gens.getD n 0
 
-/-- ★ the instance tables: `Pmod = primes`, `Gpr = gens`, `DLW = dwT` (one logarithm per prime,
+/-- the instance tables: `Pmod = primes`, `Gpr = gens`, `DLW = dwT` (one logarithm per prime,
 loop-1 window and address) -/
 noncomputable def TR : Tables := ⟨prR, grR, dwT⟩
 
-/-- ★ every variable of the paper point: the instance `Resource/Inputs/Instance/rsa2048.inputs`
+/-- every variable of the paper point: the instance `Resource/Inputs/Instance/rsa2048.inputs`
 (`P`, `trunc = modN // 2^shT`, `shT = 2015`, `maskBits = 28`, `cb`, `recBase`, `recTop`, the table
 offsets) and the specialization's widths and bases; `modN = RSA2048.N`,
 `baseH = RSA2048Residue.baseH`, `ehLogD = RSA2048.ehD` (the literals are `PaperPointRequires`'s
@@ -173,7 +176,7 @@ theorem f3b1_hi (i t r a : Nat) (hr : r < 7) :
     f3b1 i (t * 14 + 7 + r) a = (TR.pr i - v3a i t r a) % TR.pr i :=
   PointContext.f3b1_hi TR i t r a hr
 
-/-- ★ offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
+/-- offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
 noncomputable def tanfAt (i r : Nat) : Nat :=
   if r < 13696 then anfTab 6 32 (f1 i (r / 64)) (r % 64)
   else if 13696 ≤ r ∧ r < 13760 then anfTab 6 22 (f3c i) (r - 13696)
@@ -182,13 +185,13 @@ noncomputable def tanfAt (i r : Nat) : Nat :=
   else if 31424 ≤ r ∧ r < 31744 then anfTab 5 34 (f4 i ((r - 31424) / 32)) ((r - 31424) % 32)
   else 0
 
-/-- ★ THE PAPER-POINT `Tanf`: entry `x` is offset `x % 32768` of prime `x / 32768`'s stride. -/
+/-- THE PAPER-POINT `Tanf`: entry `x` is offset `x % 32768` of prime `x / 32768`'s stride. -/
 noncomputable def tanfR (x : Nat) : Nat := tanfAt (x / 32768) (x % 32768)
 
 /-- the split width of a phase block: `w4 // 2 = 2` for the loop-4 bases, `w3 = 3` otherwise -/
 def hOfR (base : Nat) : Nat := if 31424 ≤ base % 32768 then 2 else 3
 
-/-- ★ THE PAPER-POINT `Tbar`: the transposed phase table over `tanfR`. -/
+/-- THE PAPER-POINT `Tbar`: the transposed phase table over `tanfR`. -/
 noncomputable def tbarR : Nat → Nat := tbarOf hOfR 8 tanfR
 
 theorem tanfR_at (i r : Nat) (hr : r < 32768) : tanfR (i * 32768 + r) = tanfAt i r := by
@@ -262,7 +265,7 @@ theorem hOfR_lo (base : Nat) (h : base % 32768 < 31424) : 2 ^ hOfR base = 8 := b
 theorem hOfR_hi (base : Nat) (h : 31424 ≤ base % 32768) : 2 ^ hOfR base = 4 := by
   unfold hOfR; rw [if_pos h]; rfl
 
-/-- ★ THE PAPER-POINT CONTEXT: the point's variables, the constructed tables, the instance
+/-- THE PAPER-POINT CONTEXT: the point's variables, the constructed tables, the instance
 arrays, and the record base at the program's declared width `q: top = 1695`
 (`PointContext.pointCtx`). -/
 noncomputable def pctx : Ctx := PointContext.pointCtx params tanfR tbarR TR 1695
@@ -329,7 +332,7 @@ theorem pa_Gpr (j : Nat) : pctx.lookupArr "Gpr" j = ((TR.gr j : Nat) : ℂ) :=
 theorem pa_DLW (j : Nat) : pctx.lookupArr "DLW" j = ((TR.dw j : Nat) : ℂ) :=
   PointContext.lookup_DLW j
 
-/-- ★ the paper-point context carries the instance tables `TR`
+/-- the paper-point context carries the instance tables `TR`
 (`Pmod = primes`, `Gpr = gens`, `DLW = dwT`). -/
 theorem tables_at : TR.At pctx := PointContext.pointCtx_tables
 end vals

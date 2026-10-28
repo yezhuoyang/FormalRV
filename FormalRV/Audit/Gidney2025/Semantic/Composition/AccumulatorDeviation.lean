@@ -6,23 +6,26 @@ import FormalRV.Shor.Program.Gidney2025ResidueDeviation
 import FormalRV.Shor.EkeraHastad.SourceEvent
 
 /-!
-The accumulator word against the ideal word (finding S2, stage 6, theorem T4).
+# Accumulator word against the ideal word (theorem T4)
 
-After the approximate modexp the accumulator holds `eA = (s + Σ table entries) mod trunc`
-(`TopStart`), and the ideal masked state holds `eI = (s + f(y) >> t) mod (N >> t)` (`IdealWord`).
-Under the parsed `requires` of `gidney2025` the two words are within cyclic distance `accDelta`
-modulo `trunc = N >> t`, for every exponent word `y < 2^m` and mask value `s`
-(`eA_near_eI_of_top`, and over the family of the masked state `eA_near_eI_on_S2_of_top`).
+This module proves theorem T4 of finding S2, stage 6: the accumulator word stays near the ideal word.
+After the approximate modexp the accumulator holds `eA = (s + Σ table entries) mod trunc` (`TopStart`),
+and the ideal masked state holds `eI = (s + f(y) >> t) mod (N >> t)` (`IdealWord`). Under the parsed
+`requires` of `gidney2025` the two words are within cyclic distance `accDelta` modulo `trunc = N >> t`,
+for every exponent word `y < 2^m` and mask value `s` (`eA_near_eI_of_top`, and over the family of the
+masked state `eA_near_eI_on_S2_of_top`). `devDelta_paper_point` evaluates the budget at the RSA-2048
+point.
 
-**The reconstruction law `CrtUnits`** (`HoareResidueReconstruction`). The statement is false
-without it. Since 2026-10-11 the program states it (finding S12 of
-docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md): the 65th and last conjunct of the parsed
-`requires` is `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`c64`), and
+## The reconstruction law
+
+The statement is false without the reconstruction law `CrtUnits` (`HoareResidueReconstruction`). The
+program states it (finding S12 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md): the 65th and last
+conjunct of the parsed `requires` is `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`c64`), and
 `crtUnits_of_top` reads `CrtUnits T (u "P")` off it. Two forms of each result are kept:
 
 * `eA_near_eI_of_crtUnits`, `eA_near_eI_on_S2`: the law is an explicit hypothesis on the instance's
-  tables (the forms proved before the conjunct existed; they also serve a table whose law is known
-  some other way, `crtUnits_of_distinct_primes`);
+  tables; these forms also serve a table whose law is known some other way
+  (`crtUnits_of_distinct_primes`);
 * `eA_near_eI_of_top`, `eA_near_eI_on_S2_of_top`: no hypothesis besides the parsed `requires`.
 
 Every other fact is read off the parsed `requires` in both.
@@ -58,7 +61,7 @@ theorem trow_requires : trow.requires = gTopReq.requires := rfl
 `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (finding S12). -/
 theorem c64 : conj 64 trow.requires = crtClause := rfl
 
-/-- ★ **The deviation budget of the instance**, in units of the truncated modulus: the design's
+/-- **The deviation budget of the instance**, in units of the truncated modulus: the design's
 `δ = A·(1 + (T+1)/2^f) + 1`, rounded down, at `A = P·W4` table entries and `T = trunc`. -/
 def accDelta (u : String → Nat) : Nat := devDelta (u "P" * u "W4") (u "trunc") (u "f")
 
@@ -98,11 +101,11 @@ theorem deviation_of_top (hFL : 4 ≤ FL) (hN : 0 < u "modN") :
       hN hd hres (valN_var _ _ _ _ _ (hu "modN")), ← bmodAbs_nat_eq_abs_cresid _ _ hN]
     exact Int.cast_natCast _
   exact lt_of_holds gDefs (F + 4) c _ _ _ (u "modN")
-    (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 (u "f") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "f"))) hb)
+    (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 (u "f") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "f"))) hb)
     (valN_var _ _ _ _ _ (hu "modN")) (holds_conj _ _ _ 62 _ hr)
 
-/-- ★★ **The reconstruction law, from the parsed `requires`** (finding S12). The 65th conjunct
+/-- **The reconstruction law, from the parsed `requires`** (finding S12). The 65th conjunct
 `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`, decoded at the instance's primes (each at
 least `2`, by the per-prime clause): every coefficient is `1` modulo its own prime. -/
 theorem crtUnits_of_top (hFL : 4 ≤ FL) : CrtUnits T (u "P") := by
@@ -119,13 +122,13 @@ theorem prime_fits_windows (hFL : 2 ≤ FL) : ∀ i < u "P", T.pr i ≤ 2 ^ (u "
   intro i hi
   obtain ⟨F, rfl⟩ : ∃ F, FL = F + 2 := ⟨FL - 2, by omega⟩
   have h9 : u "ell" + 1 ≤ u "W4" * u "w4" := le_of_holds gDefs (F + 2) c _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "ell")) (valN_lit _ _ _ _))
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "W4")) (valN_var _ _ _ _ _ (hu "w4")))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "ell")) (evalF_lit_any _ _ _ _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "W4")) (valN_var _ _ _ _ _ (hu "w4")))
     (holds_conj _ _ _ 9 _ hr)
   have hp := HoarePrimeAdmission.prime_values_of_top F c u hu T hTab (trow_requires ▸ hr) i hi
   exact hp.2.2.1.trans (Nat.pow_le_pow_right (by norm_num) (by omega))
 
-/-- ★ The accumulated residue of the `P` primes is the windowed table sum at the window word:
+/-- The accumulated residue of the `P` primes is the windowed table sum at the window word:
 prime `i` contributes, per loop-4 window `j`, the truncated entry selected by window `j` of
 `X(y) mod pAt(i)`. -/
 theorem pre_eq_table_sum (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) (y : Nat) :
@@ -152,7 +155,7 @@ theorem pre_eq_table_sum (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) (y : Na
   rw [HoareResidueWindowWord.residueValue_eq_wordX FL c u hu hg T hTab hFL i hi' y,
     windowContribution_eq T _ _ _ _ i j _ (by have := hp.1; omega) hL hN]
 
-/-- ★★ **T4 with the reconstruction law as a hypothesis.** Under the parsed `requires` of
+/-- **T4 with the reconstruction law as a hypothesis.** Under the parsed `requires` of
 `gidney2025` and `CrtUnits` (stated on the instance's tables; `eA_near_eI_of_top` reads it off the
 `requires`), for every exponent word `y < 2^m` and mask value `s`, the program's accumulator word
 `eA` is within cyclic distance `accDelta` (modulo `trunc = N >> t`) of the ideal word `eI`. -/
@@ -182,15 +185,15 @@ theorem eA_near_eI_of_crtUnits (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
     pre_eq_table_sum FL c T u hu hTab hr hFL y, hf]
   exact hdev
 
-/-- ★★ The same over the family of the masked state, `S2 u`: every member `(y, s)` with
+/-- The same over the family of the masked state, `PrimesFramed.SxQ u`: every member `(y, s)` with
 `y < 2^m` and `s < 2^maskBits`. -/
 theorem eA_near_eI_on_S2 (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
     (hcrt : CrtUnits T (u "P")) :
-    ∀ x ∈ S2 u, devNum (u "trunc") (eA T u x) (eI u x) ≤ accDelta u := fun x hx =>
+    ∀ x ∈ PrimesFramed.SxQ u, devNum (u "trunc") (eA T u x) (eI u x) ≤ accDelta u := fun x hx =>
   eA_near_eI_of_crtUnits FL c T u hu hTab hr hFL hcrt x.1
     (mem_range.mp (mem_product.mp hx).1) x.2
 
-/-- ★★★ **T4, from the parsed `requires` alone** (finding S12). For every exponent word
+/-- **T4, from the parsed `requires` alone** (finding S12). For every exponent word
 `y < 2^m` and mask value `s`, the program's accumulator word `eA` is within cyclic distance
 `accDelta` (modulo `trunc = N >> t`) of the ideal word `eI`. No hypothesis on the tables is left:
 the reconstruction law is the 65th conjunct (`crtUnits_of_top`). -/
@@ -200,10 +203,10 @@ theorem eA_near_eI_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
   eA_near_eI_of_crtUnits FL c T u hu hTab hr hFL
     (crtUnits_of_top FL c T u hu hTab hr (by omega)) y hy s
 
-/-- ★★★ The same over the family of the masked state, `S2 u`, from the parsed `requires`
+/-- The same over the family of the masked state, `PrimesFramed.SxQ u`, from the parsed `requires`
 alone. -/
 theorem eA_near_eI_on_S2_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :
-    ∀ x ∈ S2 u, devNum (u "trunc") (eA T u x) (eI u x) ≤ accDelta u :=
+    ∀ x ∈ PrimesFramed.SxQ u, devNum (u "trunc") (eA T u x) (eI u x) ≤ accDelta u :=
   eA_near_eI_on_S2 FL c T u hu hTab hr hFL (crtUnits_of_top FL c T u hu hTab hr (by omega))
 
 end top

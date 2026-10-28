@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddWords
 
+/-!
+# The parsed row words of `gMultiplyAddRwLoaded`
+
+This module states the words of the `gMultiplyAddRwLoaded` row. Canonical-table defines are called with
+their argument values (`app_lits`, `ge_call`); the row's words are the target, source and cleared words
+(`maTgE`, `maSrE`, `maClrEc`), the input and output (`maPreEc`, `maQEc`, `maHI`) and the binding lists
+(`maBinds`, `maBindsC`, `zoneBindsC`). It also proves `GEWordContract.Binds.mono`: a context binding a
+list binds every sublist.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -24,7 +34,7 @@ theorem app_lits (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (args : List SE
       SExpr.evalF de (f + 1) c (.app nm (vs.map SExpr.lit)) := by
   have hl : (vs.map SExpr.lit).map (SExpr.evalF de f c) = vs.map (fun v ↦ ((v : Nat) : ℂ)) := by
     rw [List.map_map]
-    exact List.map_congr_left (fun v _ ↦ valN_lit de f c v)
+    exact List.map_congr_left (fun v _ ↦ evalF_lit_any de f c v)
   rw [FormalRV.QParamSpec.QParamSpec.DefCongr.evalF_app_unfold,
     FormalRV.QParamSpec.QParamSpec.DefCongr.evalF_app_unfold, h, hl]
 
@@ -123,10 +133,10 @@ theorem maTg_valueC (fu : Nat) (cc : Ctx)
     (h : Binds cc (maBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl cb))
     (hpw : pb ≤ wb) :
     SExpr.evalF newDefs fu cc maTgE = ((pb + ((m + pass + 1) % 2) * (wb - pb) : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "pBase" pb)) (valN_mul _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "pBase" pb)) (evalF_mul_nat _ _ _ _ _ _ _
+    (valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (h.get "m" m)) (valN_var _ _ _ _ _ (h.get "pass" pass)))
-      (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by norm_num))
+      (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _) (by norm_num))
     (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "wBase" wb))
       (valN_var _ _ _ _ _ (h.get "pBase" pb)) hpw))
 
@@ -134,28 +144,28 @@ theorem maSr_valueC (fu : Nat) (cc : Ctx)
     (h : Binds cc (maBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl cb))
     (hpw : pb ≤ wb) :
     SExpr.evalF newDefs fu cc maSrE = ((pb + ((m + pass) % 2) * (wb - pb) : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "pBase" pb)) (valN_mul _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "pBase" pb)) (evalF_mul_nat _ _ _ _ _ _ _
+    (valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (h.get "m" m)) (valN_var _ _ _ _ _ (h.get "pass" pass)))
-      (valN_lit _ _ _ _) (by norm_num))
+      (evalF_lit_any _ _ _ _) (by norm_num))
     (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "wBase" wb))
       (valN_var _ _ _ _ _ (h.get "pBase" pb)) hpw))
 
 theorem maW_value (cc : Ctx) (hE : cc.lookupVar "wExp" = (wE : ℂ))
     (hM : cc.lookupVar "wMul" = (wM : ℂ)) (de : DefEnv) (fu : Nat) :
     SExpr.evalF de fu cc lwWE = ((wE + wM : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hE) (valN_var _ _ _ _ _ hM)
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hE) (valN_var _ _ _ _ _ hM)
 
 theorem maNZ_value (F : Nat) (cc : Ctx) (hn : cc.lookupVar "numWinMul" = (nW : ℂ))
     (hE : cc.lookupVar "wExp" = (wE : ℂ)) (hM : cc.lookupVar "wMul" = (wM : ℂ)) :
     SExpr.evalF newDefs (F + 3) cc maNZE = ((nW * lwS wE wM : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn)
+  evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn)
     (zs_value F cc _ _ wE wM (valN_var _ _ _ _ _ hE) (valN_var _ _ _ _ _ hM))
 
 theorem maNR_valueC (F : Nat) (cc : Ctx)
     (h : Binds cc (maBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl cb)) :
     SExpr.evalF newDefs (F + 4) cc maNRE = ((nW * laM (wE + wM) W : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "numWinMul" nW))
+  evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "numWinMul" nW))
     (measLookupAdd_newA F cc _ _ (appsOf_add2 "wExp" "wMul") (appsOf_var "W")
       (fun f ↦ maW_value cc (h.get "wExp" wE) (h.get "wMul" wM) _ f)
       (fun f ↦ valN_var _ _ _ _ _ (h.get "W" W)))
@@ -189,16 +199,16 @@ theorem maClrEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : 
     (setReg_value de hs (F + 4) cc _ _ _ _ _ az (nW * lwS wE wM) 0
       (setReg_value de hs (F + 3) cc _ _ _ _ _ (wb + bits) (bits + 1) 0
         (setReg_value de hs (F + 2) cc _ _ _ _ z (pb + bits) (bits + 1) 0
-          (hZ _ (by omega)) (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "pBase" pb) _)
+          (hZ _ (by omega)) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "pBase" pb) _)
             (v _ _ (h.get "bits" bits) _))
-          (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "bits" bits) _) (valN_lit _ _ _ _))
-          (valN_lit _ _ _ _))
-        (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "wBase" wb) _) (v _ _ (h.get "bits" bits) _))
-        (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "bits" bits) _) (valN_lit _ _ _ _))
-        (valN_lit _ _ _ _))
+          (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "bits" bits) _) (evalF_lit_any _ _ _ _))
+          (evalF_lit_any _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "wBase" wb) _) (v _ _ (h.get "bits" bits) _))
+        (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "bits" bits) _) (evalF_lit_any _ _ _ _))
+        (evalF_lit_any _ _ _ _))
       (v _ _ (h.get "addrZone" az) _) (maNZ_valueD de hde (F + 1) cc (h.get "numWinMul" nW)
-        (h.get "wExp" wE) (h.get "wMul" wM)) (valN_lit _ _ _ _))
-    (v _ _ (h.get ctrlN ctrl) _) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+        (h.get "wExp" wE) (h.get "wMul" wM)) (evalF_lit_any _ _ _ _))
+    (v _ _ (h.get ctrlN ctrl) _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 theorem maPreEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat) (cc : Ctx)
     {Z : SExpr} {z : Nat}
@@ -208,17 +218,17 @@ theorem maPreEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : 
       (maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (nW * laM (wE + wM) W) z : ℂ) :=
   setReg_value de ((hde _ (by simp [lwBuild, laBuild])).symm.trans new_setReg_lookup) (F + 6)
     cc _ _ _ _ _ cb (nW * laM (wE + wM) W) 0 (maClrEc_valueD de hde F cc (h.mono (by simp)) hZ)
-    (valN_var _ _ _ _ _ (h.get "cb" cb)) (maNR_valueCD de hde (F + 2) cc h) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ (h.get "cb" cb)) (maNR_valueCD de hde (F + 2) cc h) (evalF_lit_any _ _ _ _)
 
 theorem maHI_valueCD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat) (cc : Ctx)
     (h : Binds cc (maBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl cb)) :
     SExpr.evalF de (F + 4) cc maHI = ((cb + nW * laM (wE + wM) W : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (maNR_valueCD de hde F cc h)
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (maNR_valueCD de hde F cc h)
 
 theorem maHI_valueC (F : Nat) (cc : Ctx)
     (h : Binds cc (maBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl cb)) :
     SExpr.evalF newDefs (F + 4) cc maHI = ((cb + nW * laM (wE + wM) W : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (maNR_valueC F cc h)
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (maNR_valueC F cc h)
 
 end Generic
 

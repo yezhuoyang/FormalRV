@@ -2,9 +2,16 @@ import FormalRV.Compile.Artifact.ArtifactLines
 import Lean.Elab.Command
 import FormalRV.QParamSpec.Core.ProgramSource
 
-/-! Bounded kernel checks for artifact text. Each leaf is checked separately, then a proved
-newline composition rule connects every leaf to the complete text. File embedding has the
-same I/O boundary as `ArtifactText`; this command never certifies a target syntax tree. -/
+/-!
+# Bounded kernel checks for artifact text
+
+This module checks artifact text in bounded pieces: each leaf is checked separately, then the proved
+newline composition rule `join_checked` (with `normalize_join` and `normalize_text`) connects every leaf to
+the complete text. The commands `artifact_line_text_def` and `artifact_checked_text` produce the checked
+pieces. File embedding has the same I/O boundary as `ArtifactText`; these commands never certify a target
+syntax tree.
+-/
+
 namespace FormalRV.Compile.ArtifactTextChunks
 open Lean Lean.Elab Lean.Elab.Command
 

@@ -4,12 +4,16 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.CheckedRunFreshness
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunAmplification
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProgramComposition
 
-/-! A checked maximal source run, through the actual resource scoper, becomes
-a composable compilation packet. Compact preparation sites and actual record
-cursors are used throughout. Local dictionary, merger, rotation, applied-frame,
-future-resource and continuity facts are produced from reusable rule proofs.
-Clients provide only input checks and finite layout obligations for the surviving
-primitive rotations; no whole-run quantum equation is accepted as a premise.
+/-!
+# Checked maximal source runs as compilation packets
+
+This module turns a checked maximal source run, through the actual resource scoper, into a composable
+compilation packet. It defines the `merged` rotations, the compact `items`, the `target`, `command`,
+`junk` and `runFactor`, and the obligation `Ready`, and proves `rotation_property`, `compiled` and
+`packet`. Compact preparation sites and actual record cursors are used throughout. Local dictionary,
+merger, rotation, applied-frame, future-resource and continuity facts are produced from reusable rule
+proofs. Clients provide only input checks and finite layout obligations for the surviving primitive
+rotations; no whole-run quantum equation is accepted as a premise.
 -/
 
 set_option autoImplicit false

@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBlock
 
 /-!
-★★★ The framed `gOnePrime` row holds at the unit's body: the `assumes` family is the master
-family on input, the body carries it call by call, and once this prime's records are forgotten the
-state is the `ensures` family.
+# The framed `gOnePrime` row at the unit's body
+
+This module proves that the framed `gOnePrime` row holds at the unit's body: the `assumes` family is the
+master family on input, the body carries it call by call, and once this prime's records are forgotten the
+state is the `ensures` family. `op_blockAt` gives the row at one context, `op_block` the row at the unit's
+body from its callees' parsed rows, and `op_row` the resulting row.
 -/
 
 set_option autoImplicit false
@@ -68,7 +71,7 @@ theorem in_density :
   have N := unit_num F c v hv hr
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
   rw [ofam_vector _ c v hv oIn oIn_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   rw [L0_eq TB v N hp x]
   exact in_basis _ c TB v hv hT N x (by have := fuel_room F c v hv hr; omega) ((mem_OS v x).mp hx).1
 
@@ -81,7 +84,7 @@ theorem out_density :
   have N := unit_num F c v hv hr
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
   rw [ofam_vector _ c v hv oOut oOut_basis, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact out_basis _ c TB v hv hT (by omega) N x (fuel_room F c v hv hr) ((mem_OS v x).mp hx).1
     (op_trunc_pos _ (unitFuel_two F v) c v hv hr)
 
@@ -107,8 +110,8 @@ theorem unitRecs_mem (w : Nat) (hw : w ∈ unitRecs F c TB v) :
     exact ⟨by unfold cb2; omega, by unfold cb3; omega, by unfold cb4; omega, by unfold cb5; omega,
       by unfold cb6; omega⟩
   have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
-  have hband : v "W4" * stepSize (w4v v) = l4W v := (w4_rel TB v N hp).band
-  have h45 : cb5 v = cb4 v + l4W v := rfl
+  have hband : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v := (w4_rel TB v N hp).band
+  have h45 : cb5 v = cb4 v + HoareUnloop3RecordSource.fourthWidth v := rfl
   unfold unitRecs allRecs at hw
   simp only [List.mem_append, List.not_mem_nil, or_false] at hw
   rcases hw with h | h | h | h | h | h | h
@@ -134,7 +137,7 @@ theorem unitRecs_mem (w : Nat) (hw : w ∈ unitRecs F c TB v) :
     omega
 
 include ht hb hT in
-/-- ★★ the framed `gOnePrime` row at one context, from the unit's body -/
+/-- the framed `gOnePrime` row at one context, from the unit's body -/
 theorem op_blockAt : BlockAt oprow gDefs (unitFuel F v) c (v "dim") (body TB v aenv tb) := by
   have N := unit_num F c v hv hr
   have g := N.geo
@@ -176,7 +179,7 @@ theorem op_blockAt : BlockAt oprow gDefs (unitFuel F v) c (v "dim") (body TB v a
 
 end row
 
-/-- ★★★ the framed `gOnePrime` row at the unit's body, from its callees' parsed rows -/
+/-- the framed `gOnePrime` row at the unit's body, from its callees' parsed rows -/
 theorem op_block (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

@@ -1,8 +1,15 @@
 import FormalRV.QParamSpecSys.Machine.MachineContract
 
-/-! Complete-round decoder batching under the canonical integer bandwidth reservation.
-All arithmetic is symbolic. Membership identifies one unique batch for every source round;
-the compiler's bounded integer implementation separately refuses arithmetic overflow. -/
+/-!
+# Complete-round decoder batching
+
+This module covers complete-round decoder batching under the canonical integer bandwidth reservation. The
+batch `limit`, the number of `jobs` and each batch `size` are symbolic (`emitted_size`, `emitted_jobs`),
+and `rate_fits`, `rate_work`, `maximal`, `batch_fits` and `zero_capacity_refuses` relate them to the
+bandwidth. Membership identifies one unique batch for every source round (`member_iff`, `unique_batch`,
+`unique_record_batch`); the compiler's bounded integer implementation separately refuses arithmetic
+overflow.
+-/
 namespace FormalRV.QParamSpecSys.DecodeBatching
 
 set_option autoImplicit false

@@ -1,9 +1,17 @@
 import FormalRV.Compile.Lowering.Walk.ContextHistory
-import FormalRV.Compile.Lowering.Walk.HierarchicalCorrect
+import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalCorrect
 
-/-! Accepted lowering constructs relative write histories together with source correspondence.
-The history witnesses are conclusions, including for every taken and skipped nested guard.
-This strengthens absolute context tracking without changing the existing receipt API. -/
+/-!
+# Relative write histories of accepted lowering
+
+Accepted lowering constructs relative write histories together with source correspondence. This module defines
+a `HistoryReceipt` and its constructors `LocalLowering.lower_history` for local lowering and
+`HierarchicalLowering.lower_history` (with `Lowered.history`) for hierarchical lowering. The history witnesses
+are conclusions, including for every taken and skipped nested guard, and no callee history or intermediate
+compiler context is an input. This strengthens absolute context tracking without changing the existing receipt
+API.
+-/
+
 namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM

@@ -1,5 +1,5 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedEffectLoopIterations
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopSyntax
+import FormalRV.Compile.Lowering.Scoped.EffectLoop.ScopedEffectLoopIterations
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopSyntax
 import FormalRV.Examples.CompilerExport.ScopedEffectReentry
 
 /-! The actual guarded preparation loop is lowered once at symbolic iteration positions.

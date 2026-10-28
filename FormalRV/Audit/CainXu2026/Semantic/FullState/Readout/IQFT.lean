@@ -1,6 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Preparation.Coset
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTBitSpec
 
+/-!
+# Cain–Xu `cxIQFTRead` and `cxIQFT` rows
+
+This module proves Cain–Xu's readout rows. `cxIQR_parsedCall` gives `cxIQFTRead` under its full-state row as
+an instance of the generic read row (`cx_iqr_lk`, `cxIQRDef`). `cxIQFT_parsedCall` proves `cxIQFT` from its
+`cxIQFTRead` rows, one per exponent bit, with the parsed spec's fields (`sIQFT_binders`, `sIQFT_assumes`,
+`sIQFT_ensures`, `sIQFT_facts`) and the lowering `cxIQFT_lower` to the per-bit inverse-QFT command.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -20,20 +29,20 @@ qparmspec_def sIQR from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "cxIQFTRead"
 
-theorem cx_iqr_lk : IQRLk CxFullLeaves.cxNewDefs := ⟨rfl, rfl, rfl, rfl, rfl⟩
+theorem cx_iqr_lk : IQRLk FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 def cxIQRDef : GadgetDef :=
   (GadgetEnv.find FormalRV.Audit.CainXu2026.SemanticProof.cxGadgets "cxIQFTRead").getD
     ⟨"", [], .skip, ""⟩
 
-/-- ★★ **`cxIQFTRead` UNDER ITS FULL-STATE ROW.** -/
+/-- **`cxIQFTRead` UNDER ITS FULL-STATE ROW.** -/
 theorem cxIQR_parsedCall (F G dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (aenv : ArrEnv) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
       (elabAt FormalRV.Audit.CainXu2026.SemanticProof.cxGadgets aenv (G + 6) env
         (Circ.call "cxIQFTRead" [GExpr.lit w, GExpr.lit E, GExpr.lit m, GExpr.lit nA]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sIQR CxFullLeaves.cxNewDefs (F + 4) c dim C :=
+      ∧ Block sIQR FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c dim C :=
   ⟨_, iqr_lower_gen _ "cxIQFTRead" cxIQRDef rfl rfl rfl rfl dim w E m nA G venv env,
     iqr_block cx_iqr_lk sIQR rfl rfl rfl rfl F dim w E m nA c h hd⟩
 
@@ -69,7 +78,7 @@ theorem sIQFT_ensures : sIQFT.ensures = some { ket := iqftQkS } := rfl
 
 theorem sIQFT_facts {fu : Nat} {cc : Ctx} {E nE nA dim : Nat} (h : IQFTParS cc E nE nA)
     (hd : cc.lookupVar "dim" = (dim : ℂ))
-    (hr : SProp'.holds CxFullLeaves.cxNewDefs fu cc sIQFT.requires) :
+    (hr : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu cc sIQFT.requires) :
     0 < nA ∧ nA < nE ∧ nE - nA ≤ nA ∧ E + nE ≤ dim := by
   obtain ⟨c1, c2, c3, _, _, _, _, _, _, c10⟩ := hr
   exact iqfs_decode h hd c1 c2 c3 c10
@@ -79,14 +88,14 @@ def callIQFT (w E nE nA bits gSep L wMul nWM anz addrZ : Nat) : Circ :=
     GExpr.lit gSep, GExpr.lit L, GExpr.lit wMul, GExpr.lit nWM, GExpr.lit anz, GExpr.lit addrZ]
     MapExpr.idM
 
-/-- ★★ **`cxIQFT` FROM ITS `cxIQFTRead` ROWS**, one per exponent bit. -/
+/-- **`cxIQFT` FROM ITS `cxIQFTRead` ROWS**, one per exponent bit. -/
 theorem cxIQFT_parsedCall (F G dim w E nE nA bits gSep L wMul nWM anz addrZ : Nat) (c : Ctx)
     (h : IQFTParS c E nE nA) (hd : c.lookupVar "dim" = (dim : ℂ)) (aenv : ArrEnv)
     (env venv : VarEnv) :
     ∃ C : BaseCom dim,
       (elabAt cxGadgets aenv (G + 8) env
         (callIQFT w E nE nA bits gSep L wMul nWM anz addrZ)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sIQFT CxFullLeaves.cxNewDefs (F + 3) c dim C := by
+      ∧ Block sIQFT FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c dim C := by
   let penv := fun p ↦ ("p", 0 + p) :: ("wExp", w) :: ("expWire", E) :: ("nE", nE)
     :: ("nA", nA) :: ("bits", bits) :: ("gSep", gSep) :: ("pieceLen", L) :: ("wMul", wMul)
     :: ("numWinMul", nWM) :: ("anzBase", anz) :: ("addrZone", addrZ) :: env
@@ -116,7 +125,7 @@ theorem cxIQFT_parsedCall (F G dim w E nE nA bits gSep L wMul nWM anz addrZ : Na
       (hrc p) (hrd p) h1 Nat.one_pos (by omega) (Cm p) (hrow p)
     rwa [Nat.zero_add] at hr
 
-/-- ★ the parsed `cxIQFT` call lowers to the per-bit inverse-QFT command; read `p` is
+/-- the parsed `cxIQFT` call lowers to the per-bit inverse-QFT command; read `p` is
 `cxIQFTRead`'s own lowering -/
 theorem cxIQFT_lower (G dim w E nE nA bits gSep L wMul nWM anz addrZ : Nat) (aenv : ArrEnv)
     (env venv : VarEnv) :

@@ -2,10 +2,18 @@ import FormalRV.Compile.System.Physical.PublicFrame
 import FormalRV.Compile.System.Protocol.SystemTraversal
 import FormalRV.Compile.Lowering.Calls.DeclarationCall
 
-/-! An outer frame resolved in the caller lifts through all loops and gadget definitions without
-per-occurrence identity witnesses. Fixed coordinates cannot capture a nested binder. This rule
-transforms a complete gadget table; it does not justify independently rebasing shared data or
-merging internal namespaces. Resource admission and quantum semantics remain separate contracts. -/
+/-!
+# Caller frames lifted through loops and gadget definitions
+
+This module shows that an outer frame resolved in the caller (`resolve`, `fixed`, `morphism`) lifts
+through all loops and gadget definitions without per-occurrence identity witnesses. Fixed coordinates
+cannot capture a nested binder (`site_closed`, `band_closed`, `operation_closed`, `substitution`,
+`instantiation`), and static address bounds move with the frame (`declaration_extent`,
+`declared_index`). `materialized`, `images`, `memory` and `ssa` transport materialization, operation
+images, memory execution and SSA uniqueness. This rule transforms a complete gadget table; it does not
+justify independently rebasing shared data or merging internal namespaces. Resource admission and
+quantum semantics remain separate contracts.
+-/
 
 namespace FormalRV.Compile.FrameTraversal
 open FormalRV.System.SysProg FormalRV.QEC.Parametric FormalRV.QParamSpecSys

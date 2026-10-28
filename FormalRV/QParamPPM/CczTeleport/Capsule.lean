@@ -124,7 +124,7 @@ theorem prepCom_eval {x y z : Fin dim} (τ : DensityMat dim) (hx : SuppAt dim x 
   conv_lhs => rw [hE]
   simp only [prepP, conjBy_mul]
 
-/-- ★ **The measurements**: after the preparation, the six recorded measurements split the input
+/-- **The measurements**: after the preparation, the six recorded measurements split the input
 into the 64 branches, each with its records written. -/
 theorem after_meas (a b c x y z : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (hax : a ≠ x) (hby : b ≠ y) (hcz : c ≠ z) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
@@ -317,13 +317,9 @@ theorem recs_conj {m₁ m₂ m₃ s₁ s₂ s₃ : Nat} {U : Square dim}
 
 /-! ## The reset -/
 
-theorem uc_eval_X_pad (q : Nat) : uc_eval (BaseUCom.X q : BaseUCom dim) = pad_u dim q σx := by
-  show pad_u dim q (rotation Real.pi 0 Real.pi) = _
-  rw [rotation_X]
-
 theorem mzInto_commutes {A rr : Nat} {U : Square dim} (hA : CommutesAt U A) (hr : CommutesAt U rr) :
     ComCommutesOp U (mzIntoComC dim A rr) := by
-  simp only [mzIntoComC, ComCommutesOp, uc_eval_X_pad]
+  simp only [mzIntoComC, ComCommutesOp, uc_eval_X_eq]
   exact ⟨⟨(hA.proj true).symm, (hA.proj false).symm, (hr σx).symm, trivial⟩,
     ⟨(hr.proj true).symm, (hr.proj false).symm, (hA σx).symm, trivial⟩⟩
 
@@ -415,7 +411,7 @@ theorem cleanCom_id {rx ry rz : Nat} {σ : DensityMat dim} (hx : SuppAt dim rx f
   simp only [cleanCom, c_eval_useq_rw]
   rw [cleanOne hx, cleanOne hy, cleanOne hz]
 
-/-- ★ **The template's junk**: for each branch, its gadgets' junk, its weight, the ancillas'
+/-- **The template's junk**: for each branch, its gadgets' junk, its weight, the ancillas'
 readout states and the written records, after the reset. -/
 noncomputable def cczJunk (x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ s₂ s₃ : Nat)
     (J₁ J₂ J₃ : DensityMat dim → DensityMat dim) (σ : DensityMat dim) : DensityMat dim :=
@@ -426,7 +422,7 @@ noncomputable def cczJunk (x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ s₂ s
 /-! ## The channel -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★★ **The `|CCZ⟩` template is `CCZ` followed by junk.**  On every input clean on the template's
+/-- **The `|CCZ⟩` template is `CCZ` followed by junk.**  On every input clean on the template's
 records, the reset records and the fix-up gadgets' resources, the template's command is `CCZ` on
 the data `a b c`, followed by `cczJunk`, which acts only on the sites, records and gadget wires. -/
 theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)

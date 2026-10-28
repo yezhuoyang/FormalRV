@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeReq2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunA
 
 /-!
-The third loop's call on the unit: its layout, its given records' positions and its relation to
-the unit's master label, all from the unit's own `requires`.
+# The third loop's call on the `gOnePrime` unit
+
+This module describes the third loop's call on the unit from the unit's own `requires`: the call's values at
+the unit's names (`w3v_dim`, `w3v_cb`, `w3v_recBase` and the other `w3v_*` lemmas), its layout
+(`w3_layout`), the positions of its given records (`w3_given`), and its geometry on the unit (`w3_geo`),
+which relates it to the unit's master label.
 -/
 
 set_option autoImplicit false
@@ -57,12 +61,12 @@ local macro "w3simp" " at " h:ident : tactic => `(tactic| simp only [w3v_dim, w3
 /-- the third loop's record span ends at the fourth loop's record base -/
 theorem w3_localEnd : HoareLoop3Layout.localEnd (w3v TB v) = cb4 v := by
   unfold HoareLoop3Layout.localEnd HoareLoop3Layout.firstSize HoareLoop3Layout.roundSize
-    HoareLoop3Layout.stepSize HoareLoop3State.recordCount cb4 l3W
+    HoareLoop3Layout.stepSize HoareLoop3State.recordCount cb4 HoareLoop3Coherent.spanN
   w3simp
   omega
 
 include hp in
-/-- ★ the third loop's layout, from the unit's `requires` -/
+/-- the third loop's layout, from the unit's `requires` -/
 theorem w3_layout : HoareLoop3Layout.Layout (w3v TB v) := by
   have g := N.geo
   have := g.exp_dlog; have := g.dlog_acc; have := g.acc_res; have := g.res_help
@@ -110,7 +114,7 @@ theorem w3_given (q : Nat) (hq : q ∈ givenW (w3v TB v)) :
     · omega
 
 include hp in
-/-- ★ the third loop's geometry on the unit -/
+/-- the third loop's geometry on the unit -/
 theorem w3_geo : L3Geo (w3v TB v) := by
   have L := w3_layout TB v N hp
   have g := N.geo

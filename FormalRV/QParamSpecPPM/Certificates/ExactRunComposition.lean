@@ -1,8 +1,14 @@
 import FormalRV.QParamSpecPPM.Certificates.FlushCertificate
 
-/-! Exact rotation runs are assembled from checked single-rotation capsules. The only
-cross-leaf obligations are local resource commutation and preservation of a later clean pool.
-No equation or approximation bound for the enclosing run is an input. -/
+/-!
+# Exact rotation runs from single-rotation capsules
+
+This module assembles exact rotation runs from checked single-rotation capsules. A `Step` is one rotation
+with its clean pool, command and junk; `PreservesLater`, `cleanPool`, `commandFrom` and `junkFrom` describe
+a run, and `extend` and `compose` are the assembly results. The only cross-leaf obligations are local
+resource commutation and preservation of a later clean pool; no equation or approximation bound for the
+enclosing run is an input.
+-/
 
 set_option autoImplicit false
 

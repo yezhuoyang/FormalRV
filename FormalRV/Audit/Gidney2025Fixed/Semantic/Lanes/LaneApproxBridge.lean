@@ -37,7 +37,7 @@ theorem zA_testBit (u : String → Nat) (z q : Nat) (hq : q < u "dim") :
     (zA u z).testBit q = ((z.testBit q && !decide (inLane u q)) && !decide (inTail u q)) := by
   unfold zA; rw [testBit_bitWord _ _ _ hq, zc_testBit u z q hq]
 
-/-- ★ below `dim`, the lane approximate label is the prime loop's row label -/
+/-- below `dim`, the lane approximate label is the prime loop's row label -/
 theorem labA_labL (u : String → Nat) (hu : Concrete.LaneFacts u)
     (hcrec : u "cb" + (u "P" * pW u + tailWidth u) ≤ u "recBase") (z y d e q : Nat)
     (hq : q < u "dim") :

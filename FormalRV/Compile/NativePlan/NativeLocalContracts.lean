@@ -1,9 +1,18 @@
 import FormalRV.Compile.NativePlan.NativeScopedArtifact
 
-/-! D2: local protocol evidence extracted from the public artifact gates. No new compiler or
-certificate input is introduced. Code identity includes signed stabilizers and logical words.
-These contracts concern abstract QEC instructions; private service circuits and noisy fault
-tolerance are separate implementation contracts. Whole-program placement is the D3 boundary. -/
+/-!
+# D2 local protocol contracts of admitted artifacts
+
+This module extracts D2 local protocol evidence from the public artifact gates: a `NodeContract` per plan node
+and a `Contract` per file, built by `ofChecks` and reached from
+`NativePlanArtifact.DataCertificate.local_contracts` and `NativeScopedArtifact.CheckedData.local_contracts`.
+No new compiler or certificate input is introduced. Code identity includes signed stabilizers and logical
+words. The node theorems cover measurements, guarded measurements, preparations, rotations and frames, with
+the demand facts `NodeContract.preparation_demand` and `Contract.extraction_demand`. These contracts concern
+abstract QEC instructions; private service circuits and noisy fault tolerance are separate implementation
+contracts. Whole-program placement is the D3 boundary.
+-/
+
 namespace FormalRV.Compile
 namespace NativeLocalContracts
 open FormalRV.QParamQEC.Syntax FormalRV.QParamPPM NativeLoweringPlan

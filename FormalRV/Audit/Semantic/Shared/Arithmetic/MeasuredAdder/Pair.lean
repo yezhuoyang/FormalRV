@@ -1,9 +1,10 @@
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Command
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Labels
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
-import FormalRV.QParamSpec.QParamBridge
-import FormalRV.QParamSpec.Hoare.RecordCovariance
+import FormalRV.QParamSpec.QParam.QParamBridge
+import FormalRV.QParamSpec.Hoare.Record.RecordCovariance
 import FormalRV.QParamSpec.Hoare.MixAction
+import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 
 /-!
 # The measured adder on a pair of labels
@@ -29,12 +30,12 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_czCom XCov_writeCell
   XCov_comAsc)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_append mix_smul XCov XCov_useq
-  XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT XCov_CCX cEval_mix)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X XCov_CNOT XCov_CCX cEval_mix)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
-open FormalRV.QParamSpec.QParamSpec.Bridge (recWires)
+open FormalRV.QParamSpec.QParamSpec.Bridge (recWires recWires_succ recWires_append
+  recWires_length)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (czCom_pair ind)
 open GEWordContract (relCell relCell_pair)
@@ -65,7 +66,7 @@ theorem xczx_phase {x y : Nat} (hx : x < dim) (hy : y < dim) (hxy : x ≠ y) (a 
     one_smul]
   simp only [update_eq, update_neq _ _ _ _ hxy, update_idem, Bool.not_not, update_self]
 
-/-- ★ a release whose phase is `CZ(x, y)`, on labels whose cell `q` holds `x ∧ y` -/
+/-- a release whose phase is `CZ(x, y)`, on labels whose cell `q` holds `x ∧ y` -/
 theorem relCZ_pair {x y q r : Nat} (hx : x < dim) (hy : y < dim) (hq : q < dim) (hr : r < dim)
     (hxy : x ≠ y) (hxq : x ≠ q) (hyq : y ≠ q) (hxr : x ≠ r) (hyr : y ≠ r) (hqr : q ≠ r)
     (F G : Nat → Bool) (hFr : F r = false) (hGr : G r = false)
@@ -78,7 +79,7 @@ theorem relCZ_pair {x y q r : Nat} (hx : x < dim) (hy : y < dim) (hq : q < dim) 
     (fun a v ↦ by simp only [update_neq _ _ _ _ hxr, update_neq _ _ _ _ hyr]) F G hFr hGr
     (by rw [hF]) (by rw [hG])
 
-/-- ★ a release whose phase is `X y; CZ(x, y); X y`, on labels whose cell `q` holds `x ∧ ¬y` -/
+/-- a release whose phase is `X y; CZ(x, y); X y`, on labels whose cell `q` holds `x ∧ ¬y` -/
 theorem relXCZX_pair {x y q r : Nat} (hx : x < dim) (hy : y < dim) (hq : q < dim) (hr : r < dim)
     (hxy : x ≠ y) (hxq : x ≠ q) (hyq : y ≠ q) (hxr : x ≠ r) (hyr : y ≠ r) (hqr : q ≠ r)
     (F G : Nat → Bool) (hFr : F r = false) (hGr : G r = false)
@@ -195,7 +196,7 @@ theorem fwdLast_pair :
   exact congrArg₂ (outerOf dim) (last_lab f lay.sep lay.hn lay.hnL)
     (last_lab g lay.sep lay.hn lay.hnL)
 
-/-- ★ the forward sweep: every carry of the addend computed -/
+/-- the forward sweep: every carry of the addend computed -/
 theorem fwdCom_pair :
     c_eval (fwdCom dim aB bB cB n) (outerOf dim (fwdLab aB bB cB n L X Y f 1 1 0)
         (fwdLab aB bB cB n L X' Y' g 1 1 0)) =
@@ -282,18 +283,6 @@ theorem mem_recWires {r t w : Nat} (hw : w ∈ recWires r t) : ∃ k, k < t ∧ 
   obtain ⟨k, hk, rfl⟩ := hw
   exact ⟨k, hk, rfl⟩
 
-theorem recWires_succ (r t : Nat) : recWires r (t + 1) = recWires r t ++ [r + t] := by
-  simp [recWires, List.range_succ]
-
-theorem recWires_append (r m k : Nat) :
-    recWires r m ++ recWires (r + m) k = recWires r (m + k) := by
-  simp only [recWires, List.range_add, List.map_append, List.map_map]
-  congr 1
-  apply List.map_congr_left
-  intro j _
-  simp only [Function.comp]
-  omega
-
 /-! ## §6 The tail's releases -/
 
 section TailRelease
@@ -360,7 +349,7 @@ theorem tailRel_pair {k : Nat} (hk : k + 1 + n ≤ L - 1) :
       Nat.sub_add_cancel (by omega : 1 ≤ j)]
     exact tail_release (by omega) (hb hX')
 
-/-- ★ the tail's releases: `t` carries into the fresh records `[r0, r0 + t)` -/
+/-- the tail's releases: `t` carries into the fresh records `[r0, r0 + t)` -/
 theorem tailRels_pair : ∀ t, t + n ≤ L - 1 →
     c_eval (comAsc (tailRel dim bB cB L r0) t) (outerOf dim (fwdLab aB bB cB n L X Y f n L (L - 1))
         (fwdLab aB bB cB n L X' Y' g n L (L - 1))) =
@@ -633,7 +622,7 @@ theorem revInts_pair {r : Nat} (hR : ∀ k, k < n → r + k < dim ∧ OffRegs aB
       rw [show r + (1 + k) = r + 1 + k by omega] at hwd hwo
       exact revInt_xcov lay (by omega) (by omega) hwd hwo (by omega)
 
-/-- ★ the reverse sweep: `n` carries into the records `[r, r + n)`, the addend restored and the
+/-- the reverse sweep: `n` carries into the records `[r, r + n)`, the addend restored and the
 sum written -/
 theorem revCom_pair {r : Nat} (hR : ∀ k, k < n → r + k < dim ∧ OffRegs aB bB cB n L (r + k) ∧
       f (r + k) = false ∧ g (r + k) = false) :
@@ -673,7 +662,7 @@ theorem revCom_pair {r : Nat} (hR : ∀ k, k < n → r + k < dim ∧ OffRegs aB 
     subst hw
     exact XCov_comAsc _ _ (fun k hk ↦ revInt_xcov lay (by omega) (by omega) hr0d hr0o (by omega))
 
-/-- ★★★ **The measured adder with its carry tail on a pair of labels**: with clear carries and
+/-- **The measured adder with its carry tail on a pair of labels**: with clear carries and
 clear records `[r0, r0 + L - 1)`, an `n`-bit addend `X` and a target `Y`, the target becomes the
 sum's low `L` bits, the addend stays, the carries are clear, and the `L - 1` records are a uniform
 mixture.  Nothing else of either label moves. -/
@@ -726,7 +715,7 @@ theorem adder_pair (hX : X < 2 ^ n) (hX' : X' < 2 ^ n)
     exact cas_xcov lay ho.1 ho.2
 
 
-/-- ★ the adder does not see an `X` on a wire off its registers and its records -/
+/-- the adder does not see an `X` on a wire off its registers and its records -/
 theorem adder_xcov {w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
     (hwr : ∀ k, k < L - 1 → w ≠ r0 + k) : XCov dim w (adderCom dim aB bB cB n L r0) := by
   have hs := lay.sep
@@ -767,17 +756,13 @@ theorem adder_xcov {w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
       (fun k hk ↦ by have := hwr (L - 1 - n + k) (by omega); omega))))
 
 omit lay in
-theorem recWires_length (r t : Nat) : (recWires r t).length = t := by
-  simp [recWires]
-
-omit lay in
 theorem regLab_words (F : Nat → Bool) (hc : ∀ j, j < L - 1 → F (cB + j) = false) :
     regLab aB bB cB n L F (addendOf aB n F).testBit (targetOf bB L F).testBit (fun _ ↦ false) = F := by
   conv_rhs => rw [← regLab_self (aB := aB) (bB := bB) (cB := cB) (n := n) (L := L) F]
   exact regLab_congr (fun i hi ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ n i hi)
     (fun j hj ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ L j hj) (fun j hj ↦ (hc j hj).symm)
 
-/-- ★★★ **the measured adder on any pair of labels** with clear carries and records -/
+/-- **the measured adder on any pair of labels** with clear carries and records -/
 theorem adder_label_pair (hfc : ∀ j, j < L - 1 → f (cB + j) = false)
     (hgc : ∀ j, j < L - 1 → g (cB + j) = false)
     (hfr : ∀ k, k < L - 1 → f (r0 + k) = false) (hgr : ∀ k, k < L - 1 → g (r0 + k) = false) :
@@ -800,7 +785,7 @@ theorem adder_label_pair (hfc : ∀ j, j < L - 1 → f (cB + j) = false)
     (regLab_congr (fun i hi ↦ FormalRV.QParamSpec.BasisRail.testBit_bitWord _ n i hi)
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
 
-/-- ★ the measured adder as a measuring relabelling -/
+/-- the measured adder as a measuring relabelling -/
 theorem adder_mix :
     FormalRV.QParamSpec.Hoare.MixAct (adderCom dim aB bB cB n L r0)
       (fun F ↦ (∀ j, j < L - 1 → F (cB + j) = false) ∧ ∀ k, k < L - 1 → F (r0 + k) = false)

@@ -5,19 +5,19 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckQppmSpecParse.lean
 
-  ★★ THE PLAN THIS CHECKS.  `QppmFile.specs : List (String × List String)` is RAW TEXT; there is no
+  THE PLAN THIS CHECKS.  `QppmFile.specs : List (String × List String)` is RAW TEXT; there is no
   `specTriple` on the PPM side.  The fix is to parse those lines into the `SpecBlock` that
   `QParamMeaning.specTriple` already consumes — and `QParamParser.parseSpecBlock` takes EXACTLY the
   `(unit, lines)` pair the field already stores.  So step one is: does it parse?
 
-  ⚠⚠ AND STEP TWO IS THE ONE THAT MATTERS, BECAUSE PARSING IS NOT MEANING.  `SExpr.evalF`'s `.app`
+  AND STEP TWO IS THE ONE THAT MATTERS, BECAUSE PARSING IS NOT MEANING.  `SExpr.evalF`'s `.app`
   arm is `| none => 0` (`QParamExpr.lean:439`) and `parseAtom` emits `.app f ps` for ANY name,
   declared or not.  A spec block parsed against an EMPTY `DefEnv` therefore reads every call to a
   `define`d function as the number ZERO — silently, with no error and no warning.  `SpecFile.defenv`
   carries a docstring about precisely this: until 2026-08-21 the `.prog` rail threw its `define`
   table away, and `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` MEANT `Pr[…] = 0`.
 
-  ★ NO `.qppm` IN THE CORPUS CARRIES A `define` LINE OR AN `amps` LINE.  Their `.prog` sources carry
+  NO `.qppm` IN THE CORPUS CARRIES A `define` LINE OR AN `amps` LINE.  Their `.prog` sources carry
   both.  So parsing a `.qppm`'s spec text against what the `.qppm` ITSELF affords would reintroduce
   the 2026-08-21 bug on the new rail — and every resource number would still check out, and
   `CheckQppmClauseTransfer` would still be byte-green, because the TEXT is identical.  The defect is
@@ -30,7 +30,7 @@
   count, not a claim: the table has to ride into the artifact.
 -/
 import FormalRV.QParamPPM.File
-import FormalRV.QParamSpec.QParamParser
+import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpec.Core.SourceLoad
@@ -44,7 +44,7 @@ open FormalRV.QParamSpec.Core
 open FormalRV.QParamSpecPPM.SourceSpecs
 open FormalRV.QParamSpecPPM.SpecParse
 
-/-- ⚠⚠ WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — so `Shor`, `ShorLegacy`,
+/-- WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — so `Shor`, `ShorLegacy`,
 `CainXu2026` and the `9x` ladder were measured by no gate.  `corpusUnits` is the one list. -/
 def corpus : List String := corpusUnits
 
@@ -85,7 +85,7 @@ structure Row where
   unboundAmps : List String
 
 /-- `useTable := false` runs the file as it stood BEFORE the table was carried across — the
-negative control for §3's headline number.  ⚠ WITHOUT IT, "0 unbound" is indistinguishable from a
+negative control for §3's headline number.  WITHOUT IT, "0 unbound" is indistinguishable from a
 filter that never fires, which is this corpus's most-repeated defect (two counters agreeing on
 zero is not agreement). -/
 def checkFile (nm : String) (useTable : Bool := true) : IO (List Row) := do
@@ -93,7 +93,7 @@ def checkFile (nm : String) (useTable : Bool := true) : IO (List Row) := do
   match Parser.parseFile txt with
   | .error e => return [⟨nm, "<file>", some (.other ((e.take 60).toString)), some "file", false, [], []⟩]
   | .ok f =>
-    -- ★★ THE ENVIRONMENT THE ARTIFACT ITSELF AFFORDS — no other file is consulted, which is the
+    -- THE ENVIRONMENT THE ARTIFACT ITSELF AFFORDS — no other file is consulted, which is the
     --   whole point: an obligation read against a DIFFERENT file's dictionary is the pairing risk
     --   `QParamFromProg` §2 names, and it is not a parse of this artifact.
     let fAmps := if useTable then f.amps else []
@@ -119,7 +119,7 @@ def checkFile (nm : String) (useTable : Bool := true) : IO (List Row) := do
       | .ok b =>
           let ns := namesOfBlock b
           let triple := b.assumes.isSome && b.ensures.isSome
-          -- ★ THE MEASUREMENT: which applied names the artifact's OWN table fails to resolve.
+          -- THE MEASUREMENT: which applied names the artifact's OWN table fails to resolve.
           --   Each of these would denote `0` — silently — at `SExpr.evalF`.
           let badApps := ns.apps.filter (fun x => !defNames.contains x)
           let badAmps := ns.amps.filter (fun x => !fAmps.contains x)
@@ -151,7 +151,7 @@ def main : IO Unit := do
     , ("amp name found",            (namesE (.amp "α" (.var "x"))).amps == ["α"])
     , ("idx name found",            (namesE (.idx "synthEps" (.lit 1))).idxs == ["synthEps"])
     , ("ampAt found",               (namesK (.ampAt "α" (.lit 0))).amps == ["α"])
-    , -- ⚠ THE NEGATIVE CONTROL: an app-free expression must come back EMPTY, or "every block has
+    , -- THE NEGATIVE CONTROL: an app-free expression must come back EMPTY, or "every block has
       --   an unbound name" would be an artifact of the walk rather than a finding.
       ("app-free expression is empty", (namesE (.add (.var "n") (.lit 1))).isEmpty)
     , ("app-free ket is empty",
@@ -173,7 +173,7 @@ def main : IO Unit := do
   if !selfOK then IO.println "⚠ self-test FAILED — not reporting"; return
 
   -- ═══ THE NEGATIVE CONTROL, ON THE REAL CORPUS ═══
-  -- ⚠ `Grover` with its table SUPPRESSED must report a gap.  If this comes back clean, the
+  -- `Grover` with its table SUPPRESSED must report a gap.  If this comes back clean, the
   --   headline "0 unbound" below measures a filter that never fires, not a corpus that resolves.
   let ctlOff ← checkFile "Grover" (useTable := false)
   let ctlOn  ← checkFile "Grover" (useTable := true)
@@ -246,7 +246,7 @@ def main : IO Unit := do
       IO.println s!"      {r.file} / {r.unit}: {r.normErr.getD ""}"
   IO.println ""
   IO.println "═══ (3) WOULD THE PARSE MEAN ANYTHING? ═══"
-  -- ⚠⚠ A RATIO OFF A ZERO DENOMINATOR IS NOT A RESULT.  The first draft of this script printed
+  -- A RATIO OFF A ZERO DENOMINATOR IS NOT A RESULT.  The first draft of this script printed
   --   "NO GAP — every triple resolves" when NOTHING had parsed, which is the corpus's own named
   --   failure mode (a tally is not a text) reproduced inside the tool built to catch it.
   if totalParsed == 0 then

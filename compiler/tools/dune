@@ -1,0 +1,43 @@
+; Hand-run tools of the compiler: fixture generators, the R1/pass-chain equivalence oracle and the
+; staged-listing replay and mutation controls.  `dune test` does not run them; each file's header gives
+; its command line.  Build with `dune build ./tools/<name>.exe`.
+(executables
+ (names
+  artifact_export_tests
+  direct_frames
+  paper_extraction
+  extraction_sequence
+  extraction_loops
+  ge2021_component
+  ge2021_round
+  qec_gadget_probe
+  r1_corpus_oracle)
+ (modules
+  artifact_export_tests
+  direct_frames
+  paper_extraction
+  extraction_sequence
+  extraction_loops
+  ge2021_component
+  ge2021_round
+  qec_gadget_probe
+  r1_corpus_oracle)
+ (libraries formalrv_compile unix))
+
+; The staged listing checks of a large listing recurse deeply: flexlink's 2 GiB stack reserve on Windows
+; (gcc on Linux and macOS rejects `-stack`; there, raise the limit with `ulimit -s`).
+(executables
+ (names sysc_listing_replay sysc_listing_mutants)
+ (modules sysc_listing_replay sysc_listing_mutants)
+ (link_flags (:include stack_flags.sexp))
+ (libraries formalrv_compile unix threads.posix))
+
+(rule
+ (target stack_flags.sexp)
+ (enabled_if (= %{os_type} Win32))
+ (action (with-stdout-to %{target} (echo "(-ccopt -stack -ccopt 2147483647)"))))
+
+(rule
+ (target stack_flags.sexp)
+ (enabled_if (<> %{os_type} Win32))
+ (action (with-stdout-to %{target} (echo "()"))))

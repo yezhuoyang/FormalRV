@@ -1,33 +1,25 @@
-/-
-  FormalRV.PauliRotation.Semantics.BasisAction
-  ──────────────────────────────────
-  D1, THE BASIS-ACTION CORE: what the axis matrices DO to computational
-  basis states, in bit arithmetic — the lemmas that convert the operator
-  forms of `GateRows.lean` into `Gate.applyNat` permutation matrices.
-
-  Index convention (pinned by `finProdFinEquiv (i₁, i₂) = i₂ + 2·i₁`):
-  qubit 0 is the LEAST-SIGNIFICANT BIT; basis state `j : Fin (2^n)` assigns
-  qubit `k` the bit `(j : Nat).testBit k`.
-
-    §1  `opsMat_one`, `opsMat_succ_apply` — the entry-level recursion.
-    §2  Index bridges: bits and XOR through the Kronecker pair split.
-    §3  **`axisMat_single_z_apply`** — `Z_q` is the bit-parity diagonal:
-        entry `(i,j) = [i = j] · (−1)^{bit q of j}`.
-        **`axisMat_single_x_apply`** — `X_q` is the bit-flip permutation:
-        entry `(i,j) = [i = j XOR 2^q]`.
-    §4  `applyMat` — `Gate.applyNat` as a permutation matrix — and
-        **`xGate_rots_applyNat`: THE FIRST END-TO-END ROW** against the
-        repo's Boolean gate semantics: the dictionary's X-rotation denotes
-        `(−i) · applyMat n (X q)`.
--/
 import FormalRV.PauliRotation.Correctness.GateRows
 import FormalRV.Arithmetic.Correctness
+
+/-!
+# Basis actions of the axis matrices and the X and CX rows
+
+This module computes what the axis matrices do to computational basis states in bit arithmetic,
+which converts the operator forms of `GateRows` into `Gate.applyNat` permutation matrices. Qubit 0
+is the least-significant bit (pinned by `finProdFinEquiv (i₁, i₂) = i₂ + 2·i₁`), so basis state
+`j : Fin (2^n)` gives qubit `k` the bit `(j : Nat).testBit k`. After the entry-level recursion
+(`opsMat_one`, `opsMat_succ_apply`) and the index bridges, it proves `axisMat_single_z_apply`
+(`Z_q` is the bit-parity diagonal), `axisMat_single_x_apply` (`X_q` is the flip of bit `q`) and
+`axisMat_single_y_apply`. It defines `applyMat`, `Gate.applyNat` as a permutation matrix, and
+proves the end-to-end X and CX rows `xGate_rots_applyNat` (the X rotation denotes
+`(−i) · applyMat n (X q)`) and `cnot_rots_applyNat`.
+-/
 
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.BQCode
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework (update update_apply)
 open Matrix
 

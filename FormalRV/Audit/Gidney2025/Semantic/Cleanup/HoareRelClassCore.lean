@@ -1,17 +1,20 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryCoherent
 
-/-! Relation-class rows of the three measured releases of Gidney's adder
-(`gidneyMeasFirstRev`, `gidneyMeasInteriorRev`, `gidneyMeasLastRev`; approved 2026-09-28).
+/-!
+# Relation-class rows of the measured adder releases
 
-A release measures wire `A` in the `X` basis into a fresh record `cb` and, on outcome `1`,
-applies the phase fix `(-1)^(Q0 ∧ ¬Q1)` and resets `A`. On a basis pair the record-`1` branch
-carries the product of the two labels' signs `(-1)^(A ⊕ (Q0 ∧ ¬Q1))`, so coherence survives
-exactly between words of one relation class `s` (`relCom_pair_cls`). The parsed rows range over
-`Σ z < 2^dim . α(z)*(1 - (relCls(…) ⊕ s)) * …`: the words of class `s`, record `|0⟩` before and
-unnamed after. This module turns such a row into its marginal pair action and back
-(`blockAt_of_clsPairs`, `clsPairs_of_blockAt`), and gives a caller's cell triple
-(`cells_of_clsPairs`) and a `MargAction` (`margAction_of_clsPairs`) from the pair action. -/
+This module treats the relation-class rows of the three measured releases of Gidney's adder
+(`gidneyMeasFirstRev`, `gidneyMeasInteriorRev`, `gidneyMeasLastRev`). A release measures wire `A` in the
+`X` basis into a fresh record `cb` and, on outcome `1`, applies the phase fix `(-1)^(Q0 ∧ ¬Q1)` and resets
+`A`. On a basis pair the record-`1` branch carries the product of the two labels' signs
+`(-1)^(A ⊕ (Q0 ∧ ¬Q1))`, so coherence survives exactly between words of one relation class `s` (`clsL`,
+`relCom_pair_cls`). The parsed rows range over `Σ z < 2^dim . α(z)*(1 - (relCls(…) ⊕ s)) * …`
+(`clsKet`): the words of class `s`, record `|0⟩` before and unnamed after. The module turns such a row
+into its marginal pair action and back (`blockAt_of_clsPairs`, `clsPairs_of_blockAt`), and gives a
+caller's cell triple (`cells_of_clsPairs`) and a `MargAction` (`margAction_of_clsPairs`) from the pair
+action.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -26,7 +29,7 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare FormalRV.QParamSpec
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_cons)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons)
 open FormalRV.Examples.MeasAdder (cxNat ccxNat relNat testBit_cxNat testBit_ccxNat
   testBit_relNat relCom fixCom)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
@@ -115,7 +118,7 @@ def clsN (A Q0 Q1 x : Nat) : Nat := if clsL A Q0 Q1 (Nat.testBit x) then 1 else 
 theorem clsN_lt (A Q0 Q1 x : Nat) : clsN A Q0 Q1 x < 2 := by
   unfold clsN; split <;> omega
 
-/-- ★ one measured release on a pair of labels of the same relation class: the released wire
+/-- one measured release on a pair of labels of the same relation class: the released wire
 is cleared, the record is a fresh fair bit, and no relative phase remains -/
 theorem relCom_pair_cls (dim Q0 Q1 A CB : Nat) (h0 : Q0 < dim) (h1 : Q1 < dim) (hA : A < dim)
     (hC : CB < dim) (h01 : Q0 ≠ Q1) (h0A : Q0 ≠ A) (h1A : Q1 ≠ A) (h0C : Q0 ≠ CB)
@@ -203,7 +206,7 @@ theorem clsKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (CLS : SExpr) (W :
         (fun j : Nat ↦ ((j : Nat) : ℂ)) :=
     List.flatMap_pure_eq_map _ _
   rw [hcast, List.map_map,
-    valN_toN (valN_pow de fuel c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd)),
+    valN_toN (valN_pow de fuel c _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd)),
     ← finset_range_sum_eq_list]
   apply Finset.sum_congr rfl
   intro z hz
@@ -235,7 +238,7 @@ theorem inWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx)
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   have hcb' : (c.withVar "z" (z : ℂ)).lookupVar "cb" = (cb : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hcb
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   show basisOf de fuel _ (.ketConst false (.one .q (.var "cb")))
     (basisOf de fuel _ (.ketE (.var "z") (.range .q (.lit 0) (.var "dim"))) (fun _ ↦ false)) q = _
@@ -245,7 +248,7 @@ theorem inWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx)
   · rw [if_neg hqc, if_neg hqc,
       FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
         (.var "z") (.lit 0) (.var "dim") z 0 dim q _
-        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_lit _ _ _ _)
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ hd'), if_pos ⟨Nat.zero_le _, hq⟩, Nat.sub_zero]
 
 theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (e : Nat → Nat)
@@ -261,8 +264,8 @@ theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (
     valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))
   have hc1 : SExpr.evalF de fuel (c.withVar "z" (z : ℂ)) ((SExpr.var "cb").add (.lit 1)) =
       ((cb + 1 : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (valN_lit _ _ _ _)
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (evalF_lit_any _ _ _ _)
+  apply f_to_vec_congr
   intro q hq
   show basisOf de fuel _ (.ketE ((SExpr.var "z").shr ((SExpr.var "cb").add (.lit 1)))
       (.range .q ((SExpr.var "cb").add (.lit 1)) (.var "dim")))
@@ -271,7 +274,7 @@ theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (
       _ _ (.var "dim") (z / 2 ^ (cb + 1)) (cb + 1) dim q _
       (valN_shr _ _ _ _ _ _ _ hz hc1) hc1 (valN_var _ _ _ _ _ hd'),
     FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E (.lit 0)
-      (.var "cb") (e z) 0 cb q _ (hE z) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hcb'),
+      (.var "cb") (e z) 0 cb q _ (hE z) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hcb'),
     testBit_joinW]
   by_cases h1 : cb + 1 ≤ q ∧ q < dim
   · rw [if_pos h1, if_neg (by omega), if_neg (by omega), ← Nat.shiftRight_eq_div_pow,
@@ -315,7 +318,7 @@ theorem clsKet_mem (de : DefEnv) (fuel dim : Nat) (c : Ctx) (CLS : SExpr) (W : W
     (ws : List Nat) (hd : c.lookupVar "dim" = (dim : ℂ))
     (hW : ∀ z : Nat, Writer.wires de fuel (c.withVar "z" (z : ℂ)) W = ws) (q : Nat) :
     q ∈ Ket.wires de fuel c (clsKet CLS W) ↔ q ∈ ws := by
-  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd)
   have hK : ∀ j : Nat, Ket.wires de fuel (c.withVar "z" (j : ℂ))
       (.smul (clsAmp CLS) (.w W)) = ws := by
@@ -336,7 +339,7 @@ theorem inWriter_wires (de : DefEnv) (fuel dim cb : Nat) (c : Ctx)
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   have hcb' : (c.withVar "z" z).lookupVar "cb" = (cb : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hcb
-  simp only [inWriter, Writer.wires, wires_range_q de fuel _ _ _ 0 dim (valN_lit _ _ _ _)
+  simp only [inWriter, Writer.wires, wires_range_q de fuel _ _ _ 0 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), wires_one_q _ _ _ _ cb (valN_var _ _ _ _ _ hcb'), Nat.sub_zero]
 
 theorem outWriter_wires (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr)
@@ -347,14 +350,11 @@ theorem outWriter_wires (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr)
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   have hcb' : (c.withVar "z" z).lookupVar "cb" = (cb : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hcb
-  simp only [outWriter, Writer.wires, wires_range_q de fuel _ _ _ 0 cb (valN_lit _ _ _ _)
+  simp only [outWriter, Writer.wires, wires_range_q de fuel _ _ _ 0 cb (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hcb'),
     wires_range_q de fuel _ _ _ (cb + 1) dim
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ hd'), Nat.sub_zero]
-
-theorem mem_stride1 (a n w : Nat) : w ∈ strideWires a 1 n ↔ a ≤ w ∧ w < a + n :=
-  GEWordContract.mem_stride1 a n w
 
 theorem inKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS : SExpr)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hcb : c.lookupVar "cb" = (cb : ℂ)) :
@@ -365,7 +365,7 @@ theorem inKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS : SExpr)
   apply hq.2
   rw [clsKet_mem de fuel dim c CLS inWriter _ hd
       (fun z ↦ inWriter_wires de fuel dim cb c hd hcb (z : ℂ)) q,
-    List.mem_append, mem_stride1]
+    List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1]
   exact Or.inl ⟨Nat.zero_le _, by omega⟩
 
 theorem outKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS E : SExpr)
@@ -375,7 +375,7 @@ theorem outKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS E : SExpr)
   intro q hq
   rw [clsKet_mem de fuel dim c CLS (outWriter E) _ hd
       (fun z ↦ outWriter_wires de fuel dim cb c E hd hcb (z : ℂ)) q,
-    List.mem_append, mem_stride1, mem_stride1]
+    List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, FormalRV.QParamSpec.BasisRail.mem_stride1]
   constructor
   · intro h; omega
   · intro h; omega
@@ -400,7 +400,7 @@ theorem sum_outer {dim : Nat} (S : Finset Nat) (a : Nat → ℂ) (v : Nat → GE
   refine Finset.sum_congr rfl (fun z' _ ↦ ?_)
   rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
 
-/-- ★ The relation-class row at one amplitude table, from the pair action of its command on the
+/-- The relation-class row at one amplitude table, from the pair action of its command on the
 words of the class. -/
 theorem blockAt_of_clsPairs (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (cc : Ctx)
     (C : BaseCom dim) (CLS E : SExpr) (cb s : Nat) (cls e : Nat → Nat)
@@ -438,7 +438,7 @@ theorem blockAt_of_clsPairs (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (cc :
   rw [outKet_rest de fuel dim cb cc CLS E hd hcb hcbd, hρ', hin, hout, sum_outer, sum_outer,
     c_eval_finset_sum]
   simp only [c_eval_finset_sum, c_eval_smul, GEWordContract.forgetRest_sum',
-    GEWordContract.forgetRest_smul']
+    forgetRest_smul]
   refine Finset.sum_congr rfl (fun z hz ↦ Finset.sum_congr rfl (fun z' hz' ↦ ?_))
   by_cases h0 : ampOf (cc.lookupAmp "α") s cls z * star (ampOf (cc.lookupAmp "α") s cls z') = 0
   · rw [h0, zero_smul, zero_smul]
@@ -464,7 +464,7 @@ theorem clsVec_single (dim s : Nat) (cls w : Nat → Nat) (z : Nat) (hz : z < 2 
   rw [Finset.sum_eq_single z (fun x _ hx ↦ by simp [ampOf, hx])
     (fun hz' ↦ absurd (Finset.mem_range.mpr hz) hz'), ampOf_eq hc, if_pos rfl, one_smul]
 
-/-- ★ The pair action of the command on the words of the class, read from the parsed row alone
+/-- The pair action of the command on the words of the class, read from the parsed row alone
 (polarization at two one-word amplitude tables). -/
 theorem clsPairs_of_blockAt (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c0 : Ctx)
     (C : BaseCom dim) (CLS E : SExpr) (cb s : Nat) (cls e : Nat → Nat)
@@ -509,7 +509,7 @@ theorem clsPairs_of_blockAt (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c0 :
 
 /-! ## §6 What a caller reads from the pair action -/
 
-/-- ★ A caller's cell triple from the pair action: every basis input meeting `L` is a word of
+/-- A caller's cell triple from the pair action: every basis input meeting `L` is a word of
 the class with a clean record, and its output word meets `M` off the record. -/
 theorem cells_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e : Nat → Nat)
     (hcbd : cb < dim)
@@ -543,7 +543,7 @@ theorem cells_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e : Na
 noncomputable def inpOf (cb s : Nat) (cls : Nat → Nat) (w0 z : Nat) : Nat :=
   if cls z = s ∧ z.testBit cb = false then z else w0
 
-/-- ★ The pair action as a `MargAction` of the full-state calculus (every word is sent to an
+/-- The pair action as a `MargAction` of the full-state calculus (every word is sent to an
 admitted one first; on admitted words the input map is the identity). -/
 theorem margAction_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e : Nat → Nat)
     (w0 : Nat) (hw0 : w0 < 2 ^ dim) (hw0c : cls w0 = s ∧ w0.testBit cb = false)

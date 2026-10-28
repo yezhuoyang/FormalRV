@@ -1,117 +1,58 @@
-/-
-  FormalRV.Descent.ExactQFTInPPM
-  ──────────────────────────────
-  **THE EXACT (UNBANDED) INVERSE QFT AS A ROTATION-LEVEL (PPM) OBJECT, WITH ITS `uc_eval`
-  IDENTITY ON THE NOSE — ε = 0.**
-
-  Every previous inverse-QFT object in this repo's rotation layer is BANDED: `aqft2Rots`
-  (`PauliRotation/Compiler/QFTLadder.lean:69`) keeps only the `d = 1` rungs because the four-angle
-  alphabet `RAngle = {π, π/2, π/4, π/8}` (`PauliRotation/Syntax.lean:43`) cannot name `π/2^e` for
-  `e ≥ 4`, and the dropped tail carries an approximation budget
-  (`Descent/LayerWeld.real_QFTinv_layer_banded_error_circuit`).
-
-  That restriction is a restriction on the SYNTAX TYPE, not on the DENOTATION.  `rotOf`
-  (`PauliRotation/Semantics/Core.lean:52`) takes an ARBITRARY real angle, and
-  `Descent/AngleDepth.lean` already replaced the angle alphabet by the depth-parametric
-  `RAngleN.val = π / 2 ^ exp`, with `Descent/RotN.lean` supplying the matching matrix semantics
-  `RotN.denoteSeq`.  This module uses that IR to write down the EXACT ladder — every rung kept —
-  and welds it to the repo's REAL inverse-QFT circuit with NO error term.
-
-  ## §A. THE ANGLE CONVENTION, PINNED (read this before citing any number here)
-
-  A previous round shipped a factor-4 convention collision at exactly this spot.  There are FOUR
-  angle conventions in play and they are pinned here, each against its source:
-
-  1. **Circuit-level rung angle (λ).**  `FormalRV.SQIRPort.inverse_qft_phase_ladder n t`
-     (`QFT/IQFTDefinitions.lean:88-97`) emits, for each control `j` with `t < j < n`, the gate
-     `controlled_Rz j t (-(π / 2 ^ (j - t)))`.  So the rung at DISTANCE `d = j - t` carries
-     `λ = −π/2^d`.  Measured, not assumed: `RealDictionary.ladderTriples` reads the triples
-     `(control, target, d)` straight off the definition and `#guard`s them
-     (`Descent/RealDictionary.lean:154-163`).
-  2. **`controlled_Rz` halves.**  `BaseUCom.controlled_Rz q t lam` (`QPE/QPE.lean:50-54`) is
-     `Rz(lam/2) q ; CNOT ; Rz(−lam/2) t ; CNOT ; Rz(lam/2) t`, i.e. its single-qubit rotations sit
-     at `lam/2`.  That halving is ALREADY inside `Dictionary.controlled_Rz_dictionary`, which is
-     stated for an arbitrary real `lam`; nothing in this file re-derives it.
-  3. **Diagonal form (the object we actually match).**  `Dictionary.cphaseLSB n a b lam`
-     (`Descent/DictionaryLeg.lean:233`) is `diag(… e^{i·lam} on the both-bits-set states …)` in the
-     rotation IR's LSB index convention.  Our target is `cphaseLSB n j t (−π/2^d)`.
-  4. **Litinski full-angle rotation angle (θ).**  `RAngleN.val ⟨e⟩ = π/2^e` and
-     `RotN.theta r = ±r.angle.val`, fed to `rotOf θ P = cos θ·1 − i·sin θ·P = e^{−iθP}`.  Writing
-     `x = (1 − z)/2` for the bit and `z = ±1` for the `Z` eigenvalue,
-         `e^{i λ x_a x_b} = e^{iλ/4} · e^{−i(λ/4)z_a} · e^{−i(λ/4)z_b} · e^{+i(λ/4)z_a z_b}` ,
-     so the controlled phase at `λ = −π/2^d` is THREE `Z`-type rotations at FULL ANGLE
-         **`θ = π / 2 ^ (d + 2)`**  (signs `−,−,+`),
-     times the global phase `e^{+iθ}`.
-
-  **THE FACTOR OF 4 IS `quarter_angle : 4 · (π/2^(d+2)) = π/2^d`** — the exact place the earlier
-  collision happened, isolated as its own named theorem, `#guard`ed numerically in §1, and used
-  once, in `denoteSeq_cpRungRots`.  At `d = 1` the recipe reproduces the repo's own hand-built
-  `csDagRots` (`QFTLadder.lean:45`, three `π/8 = π/2^3` rotations, signs `−,−,+`) constructor for
-  constructor; `cpRungRots_one_eq_csDagRots` proves that, so the generalization is anchored to an
-  object that was already proved correct independently (`QFTRows.csDag_rots_denote`).
-
-  ## §B. WHAT IS PROVED (rung R1 of the fallback ladder: the GENERAL-`m` theorem)
-
-      exactIQFT_denote (m) (hm : 0 < m) :
-        denoteSeq m (exactIQFTRots m)
-          = (exactIQFTPhase m / (√2/2 : ℂ) ^ m) • (revPerm m * uc_eval (BaseUCom.QFTinv m))
-
-      uc_eval_QFTinv_eq_exactIQFT (m) (hm : 0 < m) :
-        uc_eval (BaseUCom.QFTinv m : BaseUCom m)
-          = ((√2/2 : ℂ) ^ m / exactIQFTPhase m) • (revPerm m * denoteSeq m (exactIQFTRots m))
-
-  for EVERY `m`, with ONE explicit nonzero scalar and NO ε — `exactIQFTPhase_ne_zero` and
-  `sqrt2_half_pow_ne_zero` make the division meaningful and the second statement a genuine inverse
-  of the first.  `BaseUCom.QFTinv` is the repo's shipped inverse QFT (`QPE/QPE.lean:104`,
-  `QFTinv n := real_QFTinv_layer n`), reached through the repo's own
-  `SQIRPort.real_QFTinv_layer_bridge` (`QFT/IQFTRecursiveArbitrary.lean:821`).
-
-  **The `revPerm m` is the established MSB/LSB convention bridge, not a fudge.**  `uc_eval` encodes
-  basis states MSB-first and the rotation IR indexes LSB-first, so EVERY dictionary entry in this
-  repo carries `revPerm n * _ * revPerm n` (`DictionaryLeg.controlled_Rz_dictionary`,
-  `hadamard_dictionary`, `csDag_dictionary`, `LadderDict.ladderMat_dictionary`,
-  `BitRevDict.bitRevMat_dictionary`).  Here ONE of the two `revPerm`s is consumed by the circuit's
-  own bit-reversal SWAP cascade, because `RealDictionary.bit_reversal_swaps_eq_revPerm` proves
-  `uc_eval (bit_reversal_swaps n) = revPerm n` exactly.  That cancellation — and hence the
-  asymmetric single `revPerm` — is inherited verbatim from `RealDictionary.real_QFTinv_layer_dictionary`
-  and is NOT a new convention.  `Dictionary.dictionary_needs_conjugation` and
-  `RealDictionary.revPerm_ne_one` already prove the conjugation is not vacuous.
-
-  ## §C. ⚠ HONEST SCOPE — what this does NOT say
-
-  * **`exactIQFTRots m` contains every ROTATION and every HADAMARD of the exact inverse QFT, and
-    NO SWAPs.**  The circuit is `bit_reversal_swaps m ; countdown m m`
-    (`SQIRPort.real_QFTinv_layer_decomp`); the rotation list is the `countdown` half.  The SWAP
-    half is exactly the surviving `revPerm m` (see §B).  A rotation-list rendering of the SWAP
-    cascade also exists (`PauliRotation.bitRevRots`, Clifford, depth ≤ 2), but identifying
-    `bitRevMat m m (m/2)` with `revPerm m` needs the left-nested/right-nested recursion
-    bookkeeping that `DictionaryLeg`'s header already names as open, and it is NOT done here.
-  * **NOT fault-tolerantly free.**  At depth `exp > 3` the rotations are expressible in the PPM IR
-    and exactly denoted, but `π/2^e` for `e ≥ 4` is not Clifford+T, so realizing them costs
-    MAGIC-STATE SYNTHESIS (Ross–Selinger), `O(log(1/ε))` T's per rotation.  This repo does not
-    axiomatize that away: it is a NAMED CONTRACT in the `CliffordTToPPMProgContract` style
-    (`PPM/Gadgets/QFT/AQFTCliffordTBoundary.lean:60`).  §5 proves the rotations really do leave the
-    Clifford+T alphabet (`exactIQFT_escapes_RAngle`) — that is the trigger for the contract, not a
-    discharge of it.  **"Lives in PPM" here means EXPRESSIBILITY AND EXACT SEMANTICS, never a free
-    lunch on T-count.**
-  * **No lowering to `PPMProg`.**  `PauliRotation/Compiler/ToPPM/Lowering.lean:91 lowerRot` has no
-    arm for depth ≥ 4; nothing here changes that.
-  * **No T-count, no resource claim.**  `magicDepth` is a syntactic maximum inherited from
-    `AngleDepth`; it is not a cost model.
-  * **No success-probability claim.**  Feeding this into `Descent/StateTransfer.lean` /
-    `Descent/SuccessBound.lean` (which is what would turn ε = 0 into a no-error-term bound) is
-    downstream work and is NOT done in this file.
-  * **`QFTinv` is not proved equal to `IQFT_matrix` here.**  That is
-    `SQIRPort.uc_eval_QFTinv_eq_IQFT_matrix`, a different theorem in a different file; this module
-    is a CONVENTION-AND-IR bridge, not a correctness proof of the inverse QFT.
-
-  §1 does the NUMERIC VALIDATION FIRST, per the repo's standing rule: `Float` checks of the
-  factor-4 convention and the rung's diagonal entry WITH an adjacent-band negative control, then
-  decidable structural `#guard`s at `m = 2, 3, 4` — including a cross-check of the emitted rungs
-  against `RealDictionary.ladderTriples`, the triples read straight off the REAL circuit.
--/
 import FormalRV.Descent.RotN
 import FormalRV.Descent.RealDictionary
+
+/-!
+# Exact inverse QFT as a depth-parametric rotation list
+
+This module writes the exact inverse-QFT rotation list `exactIQFTRots m`, every ladder rung kept, in the
+depth-parametric rotation IR of `Descent/RotN.lean`. A controlled phase at distance `d` becomes three `Z`
+rotations at angle `π / 2 ^ (d + 2)`, with the factor of 4 isolated in `quarter_angle` and the case
+`d = 1` matched to `csDagRots` by `cpRungRots_one_eq_csDagRots`. `exactIQFT_denote` and
+`uc_eval_QFTinv_eq_exactIQFT` identify `denoteSeq m (exactIQFTRots m)` with
+`revPerm m * uc_eval (BaseUCom.QFTinv m)` up to one explicit nonzero scalar, with no error term. The list
+has no SWAPs and no lowering to `PPMProg`, and its rotations leave the Clifford+T alphabet.
+
+The banded `aqft2Rots` keeps only the `d = 1` rungs because the angle alphabet `RAngle` (`π`, `π/2`,
+`π/4`, `π/8`) cannot name `π/2^e` for `e ≥ 4`. That is a limit of the syntax type, not of the
+denotation: `rotOf` takes any real angle, and `Descent/AngleDepth.lean` has `RAngleN.val = π / 2 ^ exp`.
+
+## §A. Angle conventions
+
+1. Circuit rung angle `λ`: `inverse_qft_phase_ladder n t` emits `controlled_Rz j t (-(π / 2 ^ (j - t)))`
+   for `t < j < n`, so the rung at distance `d = j - t` has `λ = −π/2^d` (`ladderTriples` reads the
+   triples `(control, target, d)` off the definition).
+2. `BaseUCom.controlled_Rz q t lam` puts its single-qubit rotations at `lam/2`; that halving is inside
+   `controlled_Rz_dictionary`, stated for any real `lam`.
+3. The matched diagonal form is `cphaseLSB n j t (−π/2^d)`, in the rotation IR's LSB index order.
+4. Full-angle rotation `θ`: `rotOf θ P = cos θ·1 − i·sin θ·P = e^{−iθP}`. With `x = (1 − z)/2`,
+   `e^{iλ x_a x_b} = e^{iλ/4} · e^{−i(λ/4)z_a} · e^{−i(λ/4)z_b} · e^{+i(λ/4)z_a z_b}`, so the rung at
+   `λ = −π/2^d` is three `Z`-type rotations at `θ = π / 2 ^ (d + 2)` (signs `−, −, +`) times the global
+   phase `e^{+iθ}`. The factor 4 is `quarter_angle : 4 · (π/2^(d+2)) = π/2^d`, used once, in
+   `denoteSeq_cpRungRots`; at `d = 1` this is `csDagRots` (three `π/8` rotations), proved correct
+   independently by `csDag_rots_denote`.
+
+## §B. What is proved
+
+For every `0 < m`, `exactIQFT_denote` gives
+`denoteSeq m (exactIQFTRots m) = (exactIQFTPhase m / (√2/2)^m) • (revPerm m * uc_eval (BaseUCom.QFTinv m))`,
+and `uc_eval_QFTinv_eq_exactIQFT` is its inverse form (`exactIQFTPhase_ne_zero`, `sqrt2_half_pow_ne_zero`).
+`BaseUCom.QFTinv` is reached through `real_QFTinv_layer_bridge`. `uc_eval` is MSB-first and the rotation IR
+LSB-first, so dictionary entries carry `revPerm n * _ * revPerm n`; here one `revPerm` is consumed by the
+circuit's bit-reversal SWAP cascade (`bit_reversal_swaps_eq_revPerm`), as in
+`real_QFTinv_layer_dictionary`.
+
+## §C. Scope
+
+* `exactIQFTRots m` holds every rotation and Hadamard of the countdown half of
+  `bit_reversal_swaps m ; countdown m m` (`real_QFTinv_layer_decomp`) and no SWAPs; the SWAP half is the
+  remaining `revPerm m`. Identifying the rotation rendering `bitRevRots` with `revPerm m` is not done here.
+* Rotations at depth `e ≥ 4` are expressible and exactly denoted but are not Clifford+T; realizing them
+  needs magic-state synthesis (`O(log(1/ε))` T gates each). §5 proves they leave the alphabet
+  (`exactIQFT_escapes_RAngle`); it does not discharge their cost.
+* There is no lowering to `PPMProg`, no T-count (`magicDepth` is a syntactic maximum, not a cost model)
+  and no success-probability claim.
+* `QFTinv` is not proved equal to `IQFT_matrix` here; that is `uc_eval_QFTinv_eq_IQFT_matrix`.
+-/
 
 namespace FormalRV.Descent.ExactQFTInPPM
 
@@ -165,11 +106,11 @@ def exactCountdownRots (n : Nat) : Nat → List RotN
   | 0     => []
   | k + 1 => exactLadderRots n k ++ exactCountdownRots n k
 
-/-- **★★★ THE EXACT INVERSE QFT ON `m` WIRES, AS A ROTATION LIST.**  Every rung kept, every
+/-- **THE EXACT INVERSE QFT ON `m` WIRES, AS A ROTATION LIST.**  Every rung kept, every
 Hadamard kept.  (The circuit's leading bit-reversal SWAP cascade is NOT here — see §C.) -/
 def exactIQFTRots (m : Nat) : List RotN := exactCountdownRots m m
 
-/-! ## §1. NUMERIC VALIDATION FIRST (before any proof).
+/-! ## §1. Numeric validation first (before any proof).
 
 Per the repo's standing rule, and because the object under test is exactly where a factor-4
 convention collision was shipped before. -/
@@ -224,7 +165,7 @@ checks above cannot be satisfied by an off-by-one in `d` or by a mis-scaled conv
 #guard (-2.0 * angF 4 - targetArg 2).abs > 1e-2
 #guard (-8.0 * angF 4 - targetArg 2).abs > 1e-2
 
-/-! ### §1.2 Structural round trips on the ACTUAL syntax, at `m = 2, 3, 4`. -/
+/-! ### §1.2 Structural round trips on the actual syntax, at `m = 2, 3, 4`. -/
 
 /-- The `(control, target, distance)` triples our ladder emits, read back out of the ZZ rotation
 of each rung.  Compared below against `RealDictionary.ladderTriples`, which reads the SAME triples
@@ -235,7 +176,7 @@ def cpLadderReadout (n t : Nat) : List (Nat × Nat × Nat) :=
     | [⟨a, PKind.z⟩, ⟨b, PKind.z⟩] => some (b, a, r.angle.exp - 2)
     | _ => none)
 
-/-! **★ THE CROSS-CHECK.**  Our rungs and the REAL circuit's rungs are the same
+/-! **THE CROSS-CHECK.**  Our rungs and the REAL circuit's rungs are the same
 `(control, target, distance)` data at `n = 3, 4`. -/
 #guard cpLadderReadout 3 0 == FormalRV.Descent.RealDictionary.ladderTriples 3 0
 #guard cpLadderReadout 3 1 == FormalRV.Descent.RealDictionary.ladderTriples 3 1
@@ -278,7 +219,7 @@ and `2` below that (only Hadamards). -/
 object the repo already had keeps only ONE rung per target, so it is strictly smaller. -/
 #guard (List.range 3).map (fun t => (cpLadderRots 3 t).length) == [6, 3, 0]
 
-/-! ## §2. The rung, semantically — the ONE place the factor of 4 is used. -/
+/-! ## §2. The rung, semantically — the one place the factor of 4 is used. -/
 
 /-- **THE FACTOR OF 4.**  `4 · (π/2^(d+2)) = π/2^d`: the Litinski full-angle rotation angle of a
 rung is a QUARTER of that rung's controlled-phase angle.  Isolated as its own theorem because
@@ -304,7 +245,7 @@ theorem cphaseLSB_comm (n a b : Nat) (lam : ℝ) :
   funext i
   rw [Bool.and_comm]
 
-/-- **★★★ THE RUNG DICTIONARY ENTRY, AT ARBITRARY DEPTH.**  Three depth-`(d+2)` `Z`-type
+/-- **THE RUNG DICTIONARY ENTRY, AT ARBITRARY DEPTH.**  Three depth-`(d+2)` `Z`-type
 rotations denote EXACTLY the controlled phase at `λ = −π/2^d`, with the single explicit global
 phase `e^{+iπ/2^(d+2)}` and NO approximation.
 
@@ -355,7 +296,7 @@ theorem denoteSeq_cpRungRots (n d x y : Nat) (hxy : x < y) (hy : y < n) :
       simp only [hA, hB, phaseC_add] <;>
       (congr 1; linarith [quarter_angle d])
 
-/-- **★ THE ANCHOR.**  At `d = 1` the general recipe IS the repo's hand-built `csDagRots`
+/-- **THE ANCHOR.**  At `d = 1` the general recipe IS the repo's hand-built `csDagRots`
 (`QFTLadder.lean:45`) — same signs, same axes, same `π/8` — embedded by `ofRot`.  So the
 generalization is pinned to an object whose semantics were proved independently
 (`QFTRows.csDag_rots_denote`), rather than only to its own derivation. -/
@@ -445,7 +386,7 @@ noncomputable def exactLadderPhase (n t : Nat) : ℂ :=
   ((-Complex.I) * (((Real.sqrt 2 : ℝ) / 2 : ℝ) : ℂ))
     * ladderPhaseOf t (List.range' (t + 1) (n - (t + 1)))
 
-/-- **★★ ONE TARGET'S STAGE, EXACTLY.**  The rotation-level mirror of
+/-- **ONE TARGET'S STAGE, EXACTLY.**  The rotation-level mirror of
 `RealDictionary.inverse_qft_phase_ladder_dictionary`'s right-hand side, with all the scalars
 collected into one phase. -/
 theorem denoteSeq_exactLadderRots (n t : Nat) (ht : t < n) :
@@ -461,7 +402,7 @@ noncomputable def exactCountdownPhase (n : Nat) : Nat → ℂ
   | 0     => 1
   | k + 1 => exactCountdownPhase n k * exactLadderPhase n k
 
-/-- **★★ THE COUNTDOWN, EXACTLY.**  Our rotation list for targets `k−1 … 0` denotes the repo's
+/-- **THE COUNTDOWN, EXACTLY.**  Our rotation list for targets `k−1 … 0` denotes the repo's
 own `RealDictionary.countdownLSB n k`, up to one explicit phase — no ε, no dropped rung. -/
 theorem denoteSeq_exactCountdownRots (n : Nat) :
     ∀ k, k ≤ n →
@@ -535,7 +476,7 @@ theorem uc_eval_QFTinv_countdownLSB (m : Nat) (hm : 0 < m) :
   rw [← FormalRV.SQIRPort.real_QFTinv_layer_bridge m]
   exact FormalRV.Descent.RealDictionary.real_QFTinv_layer_dictionary m hm
 
-/-- **★★★★★ THE HEADLINE — THE EXACT INVERSE QFT, IN THE ROTATION IR, ON THE NOSE.**
+/-- **THE HEADLINE — THE EXACT INVERSE QFT, IN THE ROTATION IR, ON THE NOSE.**
 
 `exactIQFTRots m` is a list of Pauli rotations over the depth-parametric angle alphabet — the PPM
 rotation layer's own objects, denoted by the layer's own `rotOf`/`axisMat` — and its denotation is
@@ -546,7 +487,7 @@ inverse QFT in this repo, which is banded and carries `LayerWeld`'s `m·2π/2^c`
 The `revPerm m` is the MSB/LSB convention bridge every dictionary entry in `Descent/` carries; one
 of the usual two is consumed by the circuit's own bit-reversal SWAP cascade (§B, §C).
 
-⚠ EXPRESSIBILITY AND SEMANTICS ONLY.  §5 shows the angles leave Clifford+T for `m ≥ 3`; realizing
+EXPRESSIBILITY AND SEMANTICS ONLY.  §5 shows the angles leave Clifford+T for `m ≥ 3`; realizing
 them costs magic-state synthesis, a NAMED contract this theorem neither prices nor discharges. -/
 theorem exactIQFT_denote (m : Nat) (hm : 0 < m) :
     denoteSeq m (exactIQFTRots m)
@@ -556,7 +497,7 @@ theorem exactIQFT_denote (m : Nat) (hm : 0 < m) :
       Matrix.one_mul, smul_smul, div_mul_cancel₀ _ (sqrt2_half_pow_ne_zero m)]
   exact exactIQFTRots_denote_countdownLSB m
 
-/-- **★★★★ THE HEADLINE, SOLVED FOR THE CIRCUIT.**  The shipped inverse QFT IS this rotation
+/-- **THE HEADLINE, SOLVED FOR THE CIRCUIT.**  The shipped inverse QFT IS this rotation
 program (conjugated, scaled) — the direction one wants when substituting the PPM object for the
 circuit inside a larger proof. -/
 theorem uc_eval_QFTinv_eq_exactIQFT (m : Nat) (hm : 0 < m) :
@@ -587,7 +528,7 @@ theorem magicDepth_cpLadderRots_le (n t : Nat) : magicDepth (cpLadderRots n t) �
 
 theorem magicDepth_hRots (t : Nat) : magicDepth (hRots t) = 2 := rfl
 
-/-- ⚠ `1 ≤ n` is REQUIRED, not decoration: at `n = 0` the target's Hadamard already sits at
+/-- `1 ≤ n` is REQUIRED, not decoration: at `n = 0` the target's Hadamard already sits at
 exponent `2 > n + 1`, so the bound is FALSE there. -/
 theorem magicDepth_exactLadderRots_le (n t : Nat) (hn : 1 ≤ n) :
     magicDepth (exactLadderRots n t) ≤ n + 1 := by
@@ -623,7 +564,7 @@ theorem magicDepth_exactLadderRots_zero_le (n : Nat) :
         omega
       · exact le_trans (ih hk) (le_max_right _ _)
 
-/-- **★★ THE DEPTH, EXACTLY.**  For `m ≥ 2` the exact inverse QFT needs rotation depth `m + 1`:
+/-- **THE DEPTH, EXACTLY.**  For `m ≥ 2` the exact inverse QFT needs rotation depth `m + 1`:
 the deepest rung is the one between wires `0` and `m−1`, at distance `d = m−1`, hence exponent
 `d + 2 = m + 1`.  (Measured first at `m = 2 … 8` in §1.) -/
 theorem exactIQFT_magicDepth (m : Nat) (hm : 2 ≤ m) :
@@ -644,7 +585,7 @@ theorem exactIQFT_magicDepth (m : Nat) (hm : 2 ≤ m) :
     magicDepth_exactLadderRots_zero_le m m (by omega)
   omega
 
-/-- **★★★ THE ESCAPE FROM THE FOUR-ANGLE ALPHABET, SHARP.**  The exact inverse QFT converts into
+/-- **THE ESCAPE FROM THE FOUR-ANGLE ALPHABET, SHARP.**  The exact inverse QFT converts into
 the repo's existing `Rot` IR **iff `m ≤ 2`**.
 
 The `m ≥ 3` direction is what triggers the magic-state-synthesis obligation: from three wires up,
@@ -668,7 +609,7 @@ theorem exactIQFT_escapes_RAngle (m : Nat) (hm : 3 ≤ m) :
   · have := (FormalRV.Descent.Prims.RAngle_representable_iff (m + 1)).mp ⟨a, ha⟩
     omega
 
-/-- **★ AND THE POSITIVE SIDE — THE ESCAPE IS NOT UNIVERSAL.**  At `m = 2` the exact inverse QFT
+/-- **AND THE POSITIVE SIDE — THE ESCAPE IS NOT UNIVERSAL.**  At `m = 2` the exact inverse QFT
 still lives in the OLD four-angle IR, with the ACTUAL `List Rot` produced (not merely `isSome`),
 so `exactIQFT_escapes_RAngle` is a genuine threshold rather than a statement that holds for
 trivial reasons at every `m`. -/

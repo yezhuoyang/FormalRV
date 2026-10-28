@@ -1,11 +1,17 @@
 import FormalRV.Compile.Extraction.ScheduledExtraction
 import FormalRV.Compile.Code.CodeInterpretation
 
-/-! Complete input/output validation for a direct single-block CSS extraction followed by decode.
-This binds the executable QEC source, declared code, every extraction round, and the exact decoder
-records to the entire supplied system trace. It proves per-check observables, not a full noisy
-channel or correctness of every Rules2 branch. Resource admission must concern this same trace.
+/-!
+# Validation of direct single-block CSS extraction followed by decode
+
+This module validates the complete input and output of a direct single-block CSS extraction followed by
+decode (`Request`, `read`, `check`). It binds the executable QEC source, the declared code, every extraction
+round and the exact decoder records to the entire supplied system trace (`checked_input`,
+`every_round_measures_input`, `checked_decoder_after`, `decoder_records`). It proves per-check observables,
+not a full noisy channel or correctness of every Rules2 branch. Resource admission must concern this same
+trace.
 -/
+
 namespace FormalRV.Compile.DirectExtraction
 open FormalRV.System.SysProg FormalRV.QEC.Parametric FormalRV.QParamSpecSys
 open FormalRV.QParamQEC.Syntax (File CodeBlock Band ExtractSite)

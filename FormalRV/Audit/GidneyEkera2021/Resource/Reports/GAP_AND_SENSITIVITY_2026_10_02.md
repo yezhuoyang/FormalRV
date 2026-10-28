@@ -314,7 +314,7 @@ How the project accounts for logical error. The `.qppm` artifact's noise block s
 `outcomes Pr[…] ≥ q − E − L`, with **L = pL·N_L + pT·N_T + pI·N_I**: N_L and N_T are the program's counts of
 logical measurements and |Y+> preparations, and of magic states (count functions in the file, checked by the
 kernel), and N_I = V is the schedule's carrier-rounds (block-rounds), which the compiled schedule must bound.
-This is proved in `Semantic/Compilation/PrintedSpec.lean` on `FormalRV/Descent/Passes/LocatedNoise.lean`
+This is proved in `Semantic/Compilation/PrintedSpec.lean` on `FormalRV/Descent/Passes/Noise/LocatedNoise.lean`
 (composition `LocationNoise.success_close`); design `docs/design/LOGICAL_NOISE_LOCATIONS.md`. The owner decision
 of 2026-10-02 names four rates (pM, pY, pT, pI); the installed noise block charges measurements and |Y+>
 preparations one rate pL. At the scheduled layer V, the merge readouts M and the magic states Q are read from

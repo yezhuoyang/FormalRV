@@ -1,7 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.Positions
-import FormalRV.QParamSpec.Basis.ReadoutRecordFrame
+import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 import FormalRV.QParamSpec.Basis.RecordStateValidity
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
+
+/-!
+# Fair records and the trace of a superposition of words
+
+This module proves that a record list's `mix` reads each record wire with either value at half the
+mixture's trace (`bandReadsProb_mix_mem`), and that the trace of a superposition of words depends only on
+which amplitudes share a word (`trace_wordKet_congr`). It also proves that a measuring row whose output
+map is injective on its admitted words, and which keeps a wire it does not record, keeps that wire's Born
+weight (`MargAction.bornWeight`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -23,8 +33,8 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_cons mix_add mix_smul)
-open FormalRV.Examples.Lookup.ListDriver (xConj)
+open FormalRV.QParamSpec.Basis (mix mix_cons mix_add mix_smul)
+open FormalRV.QParamSpec.Basis (xConj)
 open Matrix
 
 /-! ### One record wire in a mixture -/
@@ -65,7 +75,7 @@ theorem trace_proj_compl (dim q : Nat) (hq : q < dim) (b : Bool) (ρ : DensityMa
   · rw [Bool.not_false, add_comm, BaseUCom.proj_true_add_proj_false q dim hq, Matrix.one_mul]
   · rw [Bool.not_true, BaseUCom.proj_true_add_proj_false q dim hq, Matrix.one_mul]
 
-/-- ★ a record wire of a mixture reads each value with half the mixture's trace -/
+/-- a record wire of a mixture reads each value with half the mixture's trace -/
 theorem bandReadsProb_mix_mem (dim q v : Nat) (hq : q < dim) : ∀ (records : List Nat),
     records.Nodup → q ∈ records → (∀ w ∈ records, w < dim) → ∀ ρ : DensityMat dim,
       bandReadsProb dim [q] v (mix dim records ρ) =
@@ -142,7 +152,7 @@ theorem trace_wordKet (dim : Nat) (u : Nat → Nat) (β : Nat → ℂ)
   rw [Matrix.trace_smul, smul_eq_mul,
     trace_word_pair dim (hu z (Finset.mem_range.mp hz)) (hu z' (Finset.mem_range.mp hz'))]
 
-/-- ★ word maps with the same fibres give superpositions of the same trace -/
+/-- word maps with the same fibres give superpositions of the same trace -/
 theorem trace_wordKet_congr (dim : Nat) (u v : Nat → Nat) (β : Nat → ℂ)
     (hu : ∀ z, z < 2 ^ dim → u z < 2 ^ dim) (hv : ∀ z, z < 2 ^ dim → v z < 2 ^ dim)
     (h : ∀ z z', z < 2 ^ dim → z' < 2 ^ dim → (u z = u z' ↔ v z = v z')) :
@@ -207,7 +217,7 @@ theorem eq_of_clrN {R : List Nat} {a b : Nat} (hR : ∀ w ∈ R, a.testBit w = b
     simpa only [testBit_clrN, if_neg hw] using this
 
 open Classical in
-/-- ★ a measuring row whose output map is injective on its admitted words, and keeps a wire
+/-- a measuring row whose output map is injective on its admitted words, and keeps a wire
 `q` it does not record, keeps `q`'s Born weight on every state supported on those words -/
 theorem MargAction.bornWeight {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat}
     {R : List Nat} (hC : MargAction C inp R g) (hR : ∀ w ∈ R, w < dim) (adm : Nat → Prop)
@@ -222,7 +232,7 @@ theorem MargAction.bornWeight {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat
       rw [List.mem_singleton] at hq'
       rw [hq']; exact hqR w hw) v (c_eval C ρ),
     bandReadsProb_single, bandReadsProb_single, expand_set adm ρ hs]
-  simp only [c_eval_finset_sum, c_eval_smul, forgetRest_sum', forgetRest_smul', Matrix.mul_sum,
+  simp only [c_eval_finset_sum, c_eval_smul, forgetRest_sum', forgetRest_smul, Matrix.mul_sum,
     Matrix.trace_sum, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
   refine Finset.sum_congr rfl (fun i _ ↦ Finset.sum_congr rfl (fun j _ ↦ ?_))
   by_cases hij : adm (bitWord (labelOf dim i) dim) ∧ adm (bitWord (labelOf dim j) dim)

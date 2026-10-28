@@ -17,8 +17,7 @@ set_option autoImplicit false
 namespace FormalRV.Descent.Passes.P2bContract
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
-open FormalRV.QParamSpec.CorpusShorRow.ControlLift (leafWT_useq_iff leafWT_embedU_iff)
+open FormalRV.SQIRPort.ControlChannel
 open Matrix
 
 variable {dim : Nat}
@@ -92,7 +91,7 @@ theorem frame_apply_on {q : Nat} (hq : q < dim) {f : Nat → Bool} (hfq : f q = 
     pad_u_proj1_on_f_to_vec dim q hq f, hfq]
   simp
 
-/-- ★★ **The window rule.**  Copy the control `c` onto the clean wire `c'`, run a block that
+/-- **The window rule.**  Copy the control `c` onto the clean wire `c'`, run a block that
 agrees with the frame of `c'` over `M` on the states clean on `W \ {c'}`, and undo the copy: the
 result agrees with the frame of `c` over `M` on the states clean on `W`.  `M` must not touch
 `c` or `c'` (it commutes with the one-wire operators there). -/
@@ -138,7 +137,7 @@ theorem window_agree {W : List Nat} (hW : ∀ w ∈ W, w < dim) {c c' : Nat} (hc
       rw [hg, update_idem]; simp only [Bool.xor_self]; rw [← hfc']; exact update_self f c'
     rw [hgf]
 
-/-- ★★ **The window rule, as a relation.**  The inner frame `(c', W \ {c'})` around the twin's
+/-- **The window rule, as a relation.**  The inner frame `(c', W \ {c'})` around the twin's
 execution `Pw` becomes the outer frame `(c, W)` around copy ⨾ `Pw` ⨾ uncopy. -/
 theorem rel_window {W : List Nat} (hW : ∀ w ∈ W, w < dim) {c c' : Nat} (hc : c < dim)
     (hc'W : c' ∈ W) (hcW : c ∉ W) {B Pw : BaseCom dim}

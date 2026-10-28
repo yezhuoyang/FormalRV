@@ -1,5 +1,5 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedControlFraming
-import FormalRV.Compile.Lowering.RecordCompiler.CallFrameEntry
+import FormalRV.Compile.Lowering.Scoped.Control.ScopedControlFraming
+import FormalRV.Compile.Lowering.RecordCompiler.Call.CallFrameEntry
 import FormalRV.Examples.CompilerExport.CallLoopFixture
 
 /-! The actual parsed refresh body exercises generic scoped-body framing at every caller

@@ -6,9 +6,9 @@ Start with a small state or a short schedule, calculate its result, then compare
 that calculation with a proof or the independent VM. The examples use explicit
 test assumptions; none is a substitute for a paper's complete algorithm.
 Commands run from the repository root unless a guide says otherwise.
-Commands of the form `python -m ftq_vm.sysprog`, `run-sysprog` and `ftq_vm.guard_paths` run the
+Commands of the form `python3 -m ftq_vm.sysprog`, `run-sysprog` and `ftq_vm.guard_paths` run the
 Python VM, a test oracle that is to be retired once its rules are ported; the evaluator of record is
-the OCaml VM, `python -m ftq_vm run-symbolic` ([VM guide](../../ftq_vm/README.md)).
+the OCaml VM, `python3 -m ftq_vm run-symbolic` ([VM guide](../../ftq_vm/README.md)).
 
 ## Complete algorithm walkthroughs
 
@@ -159,8 +159,8 @@ giving **3,500 ns**. Both use four resident physical qubits.
 This is worst-path resource accounting, not an average over measurement outcomes.
 
 ```sh
-python -m ftq_vm.guard_paths FormalRV/Examples/GuardedScheduling/fast.sysprog
-python -m ftq_vm.guard_paths FormalRV/Examples/GuardedScheduling/gates_one.sysprog
+python3 -m ftq_vm.guard_paths FormalRV/Examples/GuardedScheduling/fast.sysprog
+python3 -m ftq_vm.guard_paths FormalRV/Examples/GuardedScheduling/gates_one.sysprog
 ```
 
 The bounded path auditor checks **4 paths** for each file. The ordinary detailed
@@ -192,7 +192,7 @@ That is not a logical-error-rate estimate. The separate gate-work floor is
 `5 × 1,700 = 8,500 ns`, not a claim that the 44,500 ns schedule is optimal.
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/StreamingMaintenance/rv_maint_decode.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/StreamingMaintenance/rv_maint_decode.sysprog
 ```
 
 [The maintenance guide](StreamingMaintenance/README.md) derives the round cost.

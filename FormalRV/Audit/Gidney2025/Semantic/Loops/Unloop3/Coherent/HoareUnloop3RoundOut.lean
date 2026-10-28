@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFamily
 
 /-!
-The round's output on its members. The output label is the input label with the
-residue slots holding `old`; the phase is the vent's record sign on `old` times HalfB's wrap
-signs. `round_family` is the round's four callee pair actions composed on a family of members.
+# Round's output on its members
+
+This module gives the round's output on its members (`Member`). The output label is the input label with the
+residue slots holding `old` (`lab4_eq`); the phase is the vent's record sign on `old` times HalfB's wrap signs
+(`phV_lab1`, `phB_lab3`). `round_family` is the round's four callee pair actions composed on a family of
+members.
 -/
 
 set_option autoImplicit false
@@ -53,7 +56,7 @@ variable {T : Tables} (v : String → Nat) (ms R : Nat) (tanf tb : Nat → Nat)
   (f : Nat → Bool) (x old : Nat) (M : Member T v ms R f x old)
 include hN h hB L hT M
 
-/-- ★ The round's output label on a member: the input with `old` on the residue slots. -/
+/-- The round's output label on a member: the input with `old` on the residue slots. -/
 theorem lab4_eq (q : Nat) (hq : q < v "dim") :
     piB v ms tanf (piS v (piA v tanf f)) q = updRes v f old q := by
   have hh := h.all
@@ -151,7 +154,7 @@ theorem phV_lab1 : phV v R (piA v tanf f) = (-1 : ℂ) ^ cntN R old (v "ell" + 1
   obtain ⟨-, -, -, e4, e5, e6, -⟩ := vv_fields v R
   unfold phV
   congr 1
-  unfold HoareVentFull.cnt cntN
+  unfold HoareVent.cnt cntN
   congr 1
   apply List.filter_congr
   intro k hk
@@ -173,7 +176,7 @@ theorem phB_lab3 : phB v ms tanf (piS v (piA v tanf f)) = sgnB T v ms x old := b
 
 end out
 
-/-- ★ The round on a family of members: the output is the family with `old` on the residue
+/-- The round on a family of members: the output is the family with `old` on the residue
 slots, each member weighted by its record sign and HalfB's wrap signs. -/
 theorem round_family {T : Tables} (v : String → Nat) (ms R : Nat) (tanf tb : Nat → Nat)
     (hN : RoundNum T v tanf tb) (h : HLay v) (hB : HLayB (vbOf v ms)) (L : RLink v)
@@ -185,11 +188,11 @@ theorem round_family {T : Tables} (v : String → Nat) (ms R : Nat) (tanf tb : N
         (hLab v p.1 p.2.1 p.2.2 (accN v tanf p.2.1 p.2.2 (v "W3b")))
         (hLab v q.1 q.2.1 q.2.2 (accN v tanf q.2.1 q.2.2 (v "W3b")))))
     (rV : ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" →
-      c_eval cmdV (outerOf (v "dim") (HoareVentFull.lab (vvOf v R) z)
-        (HoareVentFull.lab (vvOf v R) z')) =
-      ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf v R) z (v "ell" + 1) *
-        star ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf v R) z' (v "ell" + 1))) •
-        outerOf (v "dim") (HoareVentFull.lab (vvOf v R) z) (HoareVentFull.lab (vvOf v R) z'))
+      c_eval cmdV (outerOf (v "dim") (HoareVent.lab (vvOf v R) z)
+        (HoareVent.lab (vvOf v R) z')) =
+      ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z (v "ell" + 1) *
+        star ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z' (v "ell" + 1))) •
+        outerOf (v "dim") (HoareVent.lab (vvOf v R) z) (HoareVent.lab (vvOf v R) z'))
     (rS : GEWordContract.PairAction cmdS id (fun z ↦ GEWordContract.word (v "dim") (swT v z)))
     (rB : ∀ p ∈ hbIdxS (vbOf v ms), ∀ q ∈ hbIdxS (vbOf v ms),
       forgetRest (v "dim") (bandB v ms) (c_eval cmdB (outerOf (v "dim")

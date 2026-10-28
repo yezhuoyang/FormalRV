@@ -3,6 +3,18 @@ import FormalRV.Core.QuantumLib
 import FormalRV.Core.PadAction.PadActionDefinitions
 import FormalRV.Core.PadAction.PadActionComposite
 
+/-!
+# CCX action on basis states and gate-power identities
+
+This module completes the basis-state action of the Toffoli gate: `f_to_vec_CCX_left_proved` adds the final `H
+c` and the phase cancellation to the 15-gate left-associated chain, `uc_eval_CCX_eq_left_chain` bridges it to
+SQIR's right-associated `BaseUCom.CCX`, and `f_to_vec_CCX_proved` with its corollaries `f_to_vec_CCX_no_op`,
+`f_to_vec_CCX_flip` and `f_to_vec_CCX_involutive` states that CCX xors the target bit with the conjunction of
+the two control bits. It also proves `matrix_eq_of_basis_action` and basis-vector conversions for
+`nat_to_funbool`, gate-power identities such as `X_X_eq_one`, `H_H_H_H_eq_one` and `Y_Y_Y_Y_Y_eq_Y`, and control
+symmetry `CCX_control_symm`. `CCX_eq_toffoliMatrix_proved` itself lives in `GateDecompositions`.
+-/
+
 namespace FormalRV.Framework
 open Matrix Complex
 open scoped Kronecker
@@ -59,8 +71,7 @@ theorem f_to_vec_H_comm_X (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 
     Below: the statement is the LEFT-ASSOCIATED 15-gate chain (matching
     our prefix_X chain). Bridging to SQIR's right-associated `CCX`
-    follows from `useq_assoc` and is a separate theorem
-    (`uc_eval_CCX_eq_left_assoc`, future tick). -/
+    follows from `useq_assoc`; that bridge is not proved here. -/
 
 theorem f_to_vec_CCX_left_proved (dim a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
@@ -94,7 +105,7 @@ theorem f_to_vec_CCX_left_proved (dim a b c : Nat)
   -- 8-case analysis on (f a, f b, f c) — each case has specific
   -- complex products that simplify to ±√2/2 etc.
   -- Split explicitly into named sub-cases so each can be closed
-  -- independently in future ticks.
+  -- independently.
   cases hfa : f a
   · cases hfb : f b
     · cases hfc : f c
@@ -213,16 +224,6 @@ theorem f_to_vec_CCX_left_proved (dim a b c : Nat)
         simp only [one_mul, smul_smul, sqrt2_div2_sq, neg_one_mul, mul_neg_one,
                    mul_neg, neg_mul, neg_neg]
         module
-  -- 8 named sub-cases, each requires explicit case analysis on r
-  -- (r = false-update-index, true-update-index, or other) plus
-  -- specific Complex.exp arithmetic. To discharge, would need
-  -- ~50 LOC per case (8 × 50 = 400 LOC total).
-  -- CCX_PHASE_CANCEL: 8 named sub-goals, each requiring complex
-  -- arithmetic with exp(iπ/4) products. The exp_pi4_* helpers above
-  -- give the canonical reductions but each case still needs:
-  --   (1) explicit smul_add + smul_smul + add_smul to collect F0/F1 coeffs
-  --   (2) ring_nf or linear_combination with exp_pi4_pow_four
-  --   (3) potentially Matrix.ext to split into entry equations
 
 /-! ## Bridge: SQIR's right-associated `BaseUCom.CCX` = left-associated chain
 
@@ -258,8 +259,8 @@ theorem uc_eval_CCX_eq_left_chain (dim a b c : Nat) :
   simp only [uc_eval_seq, Matrix.mul_assoc]
 
 /-- SQIR-faithful form of `f_to_vec_CCX`, derived from the left-chain
-    proof + right-association bridge. Matches the axiom statement in
-    `Framework.GateDecompositions`. -/
+    proof + right-association bridge. Matches the statement of
+    `f_to_vec_CCX` in `FormalRV/Core/GateDecompositions.lean`. -/
 theorem f_to_vec_CCX_proved (dim a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat → Bool) :
@@ -505,7 +506,7 @@ theorem f_to_vec_CCX_CCX_CCX (dim a b c : Nat)
   exact f_to_vec_CCX_involutive dim a b c ha hb hc hab hac hbc _
 
 /-- `X q ; X q ; X q ; X q ; X q` acts as a single X on `f_to_vec dim f`
-    (X⁵ = X, since X⁴ = ID). Iter 101 extension of the basis-state
+    (X⁵ = X, since X⁴ = ID). Extends the basis-state
     Pauli-chain family. Useful for circuit-rewriting passes that
     encounter X-gate odd-length chains. -/
 theorem f_to_vec_X_X_X_X_X (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
@@ -524,7 +525,7 @@ theorem f_to_vec_X_X_X_X_X (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 -- SQIR/SQIR/Equivalences.v (Pauli order-cycle analog of Z⁵ = Z): f_to_vec lift
 
 /-- `Z q ; Z q ; Z q ; Z q ; Z q` acts as a single Z on `f_to_vec dim f`
-    (Z⁵ = Z, since Z⁴ = ID). Mirrors `f_to_vec_X_X_X_X_X` (Iter 101)
+    (Z⁵ = Z, since Z⁴ = ID). Mirrors `f_to_vec_X_X_X_X_X`
     for the Pauli Z gate's cyclic phase action. Useful for circuit-
     rewriting passes that encounter Z-gate odd-length chains. -/
 theorem f_to_vec_Z_Z_Z_Z_Z (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
@@ -580,16 +581,6 @@ theorem f_to_vec_seq_CCX_CCX_eq_self (dim a b c : Nat)
         * uc_eval (BaseUCom.CCX a b c : BaseUCom dim))
        * f_to_vec dim f = f_to_vec dim f
   rw [CCX_CCX_eq_one dim a b c ha hb hc hab hac hbc, Matrix.one_mul]
-
-/-- **Seq-form basis-state lift** of `CNOT_CNOT_eq_one`. The matrix-
-    level theorem is ALREADY in seq form, so the `rw` applies
-    directly without a `show`. -/
-theorem f_to_vec_seq_CNOT_CNOT_eq_self (dim i j : Nat)
-    (hi : i < dim) (hj : j < dim) (hij : i ≠ j) (f : Nat → Bool) :
-    uc_eval (UCom.seq (BaseUCom.CNOT i j : BaseUCom dim) (BaseUCom.CNOT i j))
-      * f_to_vec dim f
-      = f_to_vec dim f := by
-  rw [CNOT_CNOT_eq_one dim i j hi hj hij, Matrix.one_mul]
 
 -- SQIR/SQIR/Equivalences.v line 68: X_X_id
 
@@ -743,8 +734,8 @@ theorem f_to_vec_Y_Y_Y_Y (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     Y introduces an `i·(-1)^b` phase that has no closed form on
     `f_to_vec dim f` alone. So the cleanest statement is
     `uc_eval(Y⁵) · v = uc_eval(Y) · v`. Completes the Pauli order-5
-    basis-state family (X⁵/Y⁵/Z⁵) mirroring Iter 101 and the Iter 132
-    SQIR-tick. -/
+    basis-state family (X⁵/Y⁵/Z⁵) with `f_to_vec_X_X_X_X_X` and
+    `f_to_vec_Z_Z_Z_Z_Z`. -/
 theorem f_to_vec_Y_Y_Y_Y_Y (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq
               (BaseUCom.Y n : BaseUCom dim) (BaseUCom.Y n))
@@ -760,9 +751,9 @@ theorem f_to_vec_Y_Y_Y_Y_Y (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 
 /-- **Matrix-level Y order-5 cyclic identity**: `Y⁵ = Y`. Direct
     consequence of `Y_Y_Y_Y_eq_one` (Y⁴ = 1) plus `Matrix.mul_one`.
-    More useful than the f_to_vec form (Iter 133) when the input is
+    More useful than the f_to_vec form (`f_to_vec_Y_Y_Y_Y_Y`) when the input is
     NOT a basis state — e.g., during circuit-equivalence rewriting
-    on arbitrary state vectors. Per Iter 132 reflection. -/
+    on arbitrary state vectors. -/
 theorem Y_Y_Y_Y_Y_eq_Y (dim n : Nat) (h : n < dim) :
     uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq
               (BaseUCom.Y n : BaseUCom dim) (BaseUCom.Y n))
@@ -779,7 +770,7 @@ theorem Y_Y_Y_Y_Y_eq_Y (dim n : Nat) (h : n < dim) :
 
 /-- **Matrix-level Z order-5 cyclic identity**: `Z⁵ = Z`. Direct
     consequence of `Z_Z_Z_Z_eq_one` (Z⁴ = 1) plus `Matrix.mul_one`.
-    Mirrors `Y_Y_Y_Y_Y_eq_Y` (Iter 137) — same proof structure.
+    Mirrors `Y_Y_Y_Y_Y_eq_Y` — same proof structure.
     Matrix-level form for circuit-equivalence proofs on arbitrary
     state vectors. -/
 theorem Z_Z_Z_Z_Z_eq_Z (dim n : Nat) (h : n < dim) :
@@ -798,8 +789,8 @@ theorem Z_Z_Z_Z_Z_eq_Z (dim n : Nat) (h : n < dim) :
 
 /-- **Matrix-level X order-5 cyclic identity**: `X⁵ = X`. Direct
     consequence of `X_X_X_X_eq_one` (X⁴ = 1) plus `Matrix.mul_one`.
-    Completes the Pauli matrix-level order-5 family (X/Y/Z all done
-    after this — Y from Iter 137, Z from the Iter 144 SQIR-tick). -/
+    Completes the Pauli matrix-level order-5 family with
+    `Y_Y_Y_Y_Y_eq_Y` and `Z_Z_Z_Z_Z_eq_Z`. -/
 theorem X_X_X_X_X_eq_X (dim n : Nat) (h : n < dim) :
     uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq
               (BaseUCom.X n : BaseUCom dim) (BaseUCom.X n))

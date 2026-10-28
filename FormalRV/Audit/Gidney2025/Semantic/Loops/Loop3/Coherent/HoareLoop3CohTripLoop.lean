@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTripRound
 
 /-!
-The coherent `gLoop3` row's outer loop in closed form. The init chain's family is trip
-0's family with no record; each trip (its steps, swap and readout, from their parsed rows) moves
-trip `u`'s family to trip `u + 1`'s. After the loop the branch invariant holds on every record the
-trips wrote, with the closed-form amplitudes `tripAmp` and labels `tripLab`.
+# Outer loop of the coherent gLoop3 row in closed form
+
+This module gives the coherent `gLoop3` row's outer loop in closed form. The init chain's family is trip 0's
+family with no record (`start_inv`); each trip (its steps, swap and readout, from their parsed rows) moves
+trip `u`'s family to trip `u + 1`'s (`trip_stage`). After the loop the branch invariant holds on every record
+the trips wrote, with the closed-form amplitudes `tripAmp` and labels `tripLab` (`trips_stage`).
 -/
 
 set_option autoImplicit false
@@ -84,7 +86,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ The first `k` steps of trip `u`. -/
+/-- The first `k` steps of trip `u`. -/
 theorem steps_stage (u : Nat) (hu : u < v "W3a" - 2) (B0 : List Nat) (hB0 : BandOK v u 0 B0)
     (a : Idx → ℂ) (rho : DensityMat (v "dim"))
     (I : BrInv (recW v u 0) B0 (S0 v) (tripAmp T v (recW v u 0).length a) (tripLab T v u 0) rho) :
@@ -102,7 +104,7 @@ theorem steps_stage (u : Nat) (hu : u < v "W3a" - 2) (B0 : List Nat) (hB0 : Band
     exact ⟨step_stage F c v hv h aenv ht T hT hold u k hu (by omega) _ hBk a _ Ik,
       band_next v h u k hu (by omega) _ hBk⟩
 
-/-- ★ Trip `u`: its steps, swap and readout. -/
+/-- Trip `u`: its steps, swap and readout. -/
 theorem trip_stage (u : Nat) (hu : u < v "W3a" - 2) (B0 : List Nat) (hB0 : BandOK v u 0 B0)
     (a : Idx → ℂ) (rho : DensityMat (v "dim"))
     (I : BrInv (recW v u 0) B0 (S0 v) (tripAmp T v (recW v u 0).length a) (tripLab T v u 0) rho) :
@@ -113,7 +115,7 @@ theorem trip_stage (u : Nat) (hu : u < v "W3a" - 2) (B0 : List Nat) (hB0 : BandO
   obtain ⟨I1, hB1⟩ := steps_stage F c v hv h aenv ht T hT hold u hu B0 hB0 a rho I (v "W3b") le_rfl
   exact round_stage F c v hv h aenv ht T hT hold u hu _ hB1 a _ I1
 
-/-- ★ The first `u` trips. -/
+/-- The first `u` trips. -/
 theorem trips_stage (a : Idx → ℂ) (rho : DensityMat (v "dim"))
     (I : BrInv (recW v 0 0) (tripBands v 0) (S0 v) (tripAmp T v (recW v 0 0).length a)
       (tripLab T v 0 0) rho) (hB : BandOK v 0 0 (tripBands v 0)) :
@@ -155,7 +157,7 @@ theorem start_labels (M z d q : Nat) (hq : q < v "dim") :
     split_ifs <;> first | rfl | omega
   · rfl
 
-/-- ★ The init chain's family is trip 0's family. -/
+/-- The init chain's family is trip 0's family. -/
 theorem start_inv (a : Idx → ℂ) (rho : DensityMat (v "dim"))
     (I : BrInv [] (lkRecs v ++ []) (S0 v) (fun _ ↦ a)
       (fun _ p ↦ labR v (oldN T (v "w3") (v "i") p.2 0) p.1 p.2) rho) :
@@ -164,7 +166,7 @@ theorem start_inv (a : Idx → ℂ) (rho : DensityMat (v "dim"))
   have hnil : recW v 0 0 = [] := by simp [recW, tripsW, slotsW]
   refine ⟨?_, ?_⟩
   · rw [hnil]
-    refine I.congr' (fun w hw ↦ absurd hw List.not_mem_nil) (fun m _ x _ ↦ ?_)
+    refine brInv_congr I (fun w hw ↦ absurd hw List.not_mem_nil) (fun m _ x _ ↦ ?_)
       (fun m _ x _ q hq ↦ (start_labels F c v hv h aenv ht T hT hold m x.1 x.2 q hq).symm)
     simp [tripAmp, ampAt, phaseAt]
   · intro w hw

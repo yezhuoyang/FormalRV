@@ -3,11 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohStep
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFamily
 
 /-!
-The parsed `gLoop3Step` row read by its caller on admitted labels. The installed
-row (`HoareLoop3StepCells.step_rows`), consumed on any family of admitted labels through
+# Parsed gLoop3Step row on admitted labels
+
+This module reads the parsed `gLoop3Step` row by its caller on admitted labels. The installed row
+(`HoareLoop3StepCells.step_rows`), consumed on any family of admitted labels through
 `HoareLoop3A2PhysicalFamily.row_on_superposition`, gives the output classical on the saved slot
-and, on each saved reading, a half-weight family of the closed-form output labels `stepOut` with
-the closed-form phase `stepPh`, the step's own record band forgotten.
+(`step_classical`) and, on each saved reading, a half-weight family of the closed-form output labels `stepOut`
+with the closed-form phase `stepPh`, the step's own record band forgotten (`step_pair`). `step_rest` shows
+that the step's local record band is exactly what its `ensures` leaves unnamed.
 -/
 
 set_option autoImplicit false
@@ -31,6 +34,7 @@ open HoareLoop3A2PostFamily (output phase target)
 open HoareModAddBackDelta (reading reading_values)
 open HoareModAddBackChain (wrap result)
 open HoareLoop3StepCells (Geo geo)
+open HoareUnloop3StepCells (accW)
 open HoareLoop3LookupContract (StepLayout)
 open ReadoutGraphSupport (Meets)
 open ResourceProof (gDefs)
@@ -65,7 +69,7 @@ variable (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (V : String → Nat)
   (hreq : SProp'.holds gDefs (HoareLoop3StepValue.fuel Q V) cs row.requires)
 include hv ht hr hreq
 
-/-- ★ The step's parsed row on any family of admitted labels. -/
+/-- The step's parsed row on any family of admitted labels. -/
 theorem step_post {I : Type} (S : Finset I) (a : I → ℂ) (lab : I → Nat → Bool)
     (hlab : ∀ i ∈ S, Meets (stepCells V) (lab i)) :
     HoareLoop3A2CoherentParentCall.post (HoareLoop3StepValue.fuel Q V) cs V S a
@@ -88,7 +92,7 @@ theorem rail1_in_state (x y a b i : Nat) (hi : i < V "ell" + 1) :
   right
   exact ⟨(3 * i + 1, b.testBit i), Or.inl (Or.inr ⟨i, hi, rfl⟩), rfl⟩
 
-/-- ★ The parsed output label at a saved reading is the closed-form `stepOut`. -/
+/-- The parsed output label at a saved reading is the closed-form `stepOut`. -/
 theorem out_label (a : Nat → ℂ) (m : Nat) (f : Nat → Bool) (hf : Meets (stepCells V) f)
     (q : Nat) (hq : q < V "dim") :
     basisOf gDefs (HoareLoop3StepValue.fuel Q V) (context (reading cs a m) (canon V f)) output
@@ -118,7 +122,7 @@ theorem out_label (a : Nat → ℂ) (m : Nat) (f : Nat → Bool) (hf : Meets (st
         (outVals V m f "addr")) (outVals V m f "b") = stepWord V aenv f := by
     unfold stepWord
     rw [HoareLoop3StepCells.word_eq, HoareLoop3StepCells.word_eq]
-    simp only [HoareLoop3StepCells.table, HoareLoop3Address.copied, e3, eL, eT]
+    simp only [HoareUnloop3StepCells.anf1, HoareLoop3Address.copied, e3, eL, eT]
     rfl
   have hRes : SExpr.evalF gDefs (HoareLoop3StepValue.fuel Q V) c'
       HoareLoop3StepValue.resultExpr = ((stepRes V aenv f : Nat) : ℂ) := by
@@ -192,7 +196,7 @@ theorem word_congr (v v' : String → Nat) (h3 : v' "w3" = v "w3") (hL : v' "ell
       HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values v) 0 aenv
         (HoareLoop3Address.copied v x y a) b := by
   rw [HoareLoop3StepCells.word_eq, HoareLoop3StepCells.word_eq]
-  simp only [HoareLoop3StepCells.table, HoareLoop3Address.copied, h3, hL, hT]
+  simp only [HoareUnloop3StepCells.anf1, HoareLoop3Address.copied, h3, hL, hT]
 
 /-- Half a family is the family at amplitudes scaled by `√(1/2)`. -/
 theorem half_superOf {ι : Type} (dim : Nat) (S : Finset ι) (a : ι → ℂ)
@@ -270,7 +274,7 @@ theorem out_phase (a : Nat → ℂ) (m : Nat) (f : Nat → Bool) :
     (by simp [HoareModAddBackDelta.values]) (by simp [HoareModAddBackDelta.values])]
   rfl
 
-/-- ★ The step at an admitted pair is classical on its saved slot. -/
+/-- The step at an admitted pair is classical on its saved slot. -/
 theorem step_classical (f g : Nat → Bool) (hf : Meets (stepCells V) f)
     (hg : Meets (stepCells V) g) :
     ClassicalOnWires (V "dim") (strideWires (V "rslot") 1 1)
@@ -294,7 +298,7 @@ theorem step_classical (f g : Nat → Bool) (hf : Meets (stepCells V) f)
   rw [LinearMap.coeFn_sum, Finset.sum_apply, sub_eq_zero] at hp
   exact hp
 
-/-- ★ The step's branch rows at an admitted pair, its local record band forgotten. -/
+/-- The step's branch rows at an admitted pair, its local record band forgotten. -/
 theorem step_pair (k : Nat) (hk : k < 2) (f g : Nat → Bool) (hf : Meets (stepCells V) f)
     (hg : Meets (stepCells V) g) :
     forgetRest (V "dim") (HoareLoop3StepCells.band V)

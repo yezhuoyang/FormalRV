@@ -1,7 +1,12 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2CallCost
 
-/-! Price the repaired step at the resource ledger's actual expression interface.
-All thirteen arguments are evaluated in the caller's environment. -/
+/-!
+# Third-loop A2 repair: the price at the ledger's argument interface
+
+This module prices the repaired third-loop step at the resource ledger's expression interface: all thirteen
+arguments are evaluated in the caller's environment (`values`, `argument_values`), and `call_cost` gives the
+step call's price there.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

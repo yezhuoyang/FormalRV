@@ -1,7 +1,13 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInput
 
-/-! The preparation family: the `nA + ehL` Hadamarded exponent bits and both finite coset seeds,
-each with the uniform amplitude of the prepared superposition. -/
+/-!
+# Cain–Xu preparation family
+
+This module defines the preparation family of the Cain–Xu program: `ExpIndex` is the prepared label (the
+`nA + ehL` Hadamarded exponent word and both finite coset seeds), and `preparationAmplitude` the uniform
+amplitude of the prepared superposition at each label.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

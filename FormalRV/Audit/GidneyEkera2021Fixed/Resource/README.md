@@ -2,11 +2,15 @@
 
 [Guide](../README.md) · [Inputs](Inputs/README.md) · [Point of record](Reports/PaperPoint) · [Layer runtimes](Runtime/README.md) · [GE2021's findings](../../GidneyEkera2021/Resource/README.md)
 
-**GE2021's program runs in 4.758 days on a 31.5 M-qubit machine built by GE2021's own rule, and
-succeeds with probability at least 0.9432 per run: at most 5.04 days expected.** Every figure below
+**GE2021's program runs in 4.876 days on a 31.5 M-qubit machine built by GE2021's own rule, and
+succeeds with probability at least 0.9423 per run: at most 5.17 days expected.** Every figure below
 is a strict VM verdict (`--require-specs`, default mode) or a compiler figure, and the table says
-which. All use the compiler and VM of record (`qec_sys_staged` and `resource_vm` at b3bf3e451) with
-GE2021's 25 System options. The success figures use GE2021's laws at the step's distance: per
+which. All use GE2021's 25 System options. Every step runs on the study's distance-scaled machine
+([Inputs](Inputs/README.md)): a decode takes GE2021's 10 µs scaled by `(31/27)³`, 15.136 µs, so a
+tile needs two decoders to keep pace, and a factory cycle is `5d = 155 µs`; Lean checks every step's
+machine ([`DistanceLaw.lean`](Runtime/DistanceLaw.lean)). All were compiled and judged with the
+compiler and VM sources as at 328924f5f (step 1 and the point of record at ae8cf3810). The success
+figures use GE2021's laws at the step's distance: per
 block-round `0.1·(100p)^{(d+1)/2}`, a logical measurement at `d` block-rounds, the two-level
 factory's output error, and the idle locations of every logical qubit for the run's time in 1 µs
 rounds.
@@ -16,36 +20,39 @@ rounds.
 | Step | Distance; windows; gSep; cm | Machine | Per run | Λ | Expected runs | Expected time | Evidence |
 |---|---|---|---:|---:|---:|---:|---|
 | GE2021 of record | 27; 5, 5; 1,024; 38 | title, 198 × 62, 19.25 M, 28 factories | 14.23 d | 12.09 | 1.8·10⁵ | 6,984 yr | VM; Lean (`GidneyEkera2021 ge_value`) |
-| 1. distance 31 | **31**; 5, 5; 1,024; 38 | title rule at `d = 31`, 198 × 62, 25.14 M | 15.96 d | 0.137 | 1.16 | 18.5 d | VM ([point](Sensitivity/ge2021_point_d31)); Λ by the rates below, not a Lean theorem |
-| 2. small windows, four pieces | 31; **3, 3; 512; 42** | as step 1 | 8.16 d | | | | compiler; the VM refuses it (`decoders: reservation 12384 exceeds limit 12276`) |
-| 3. + `reset-read-linear` | as step 2 | as step 1 | 6.46 d | | | | compiler (bound 12,302 of 12,276 decoders, 26.0 M of 25.1 M qubits) |
-| 4a. eight pieces | 31; 3, 3; **256; 44** | 240 × 62, 30.47 M, 28 factories | 6.81 d | | | | compiler: 28 factories run seven pieces at once |
-| 4b. + 36 factories | as 4a | 240 × 62, **36** factories | 4.758 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 29359255 exceeds limit 28569600`) |
-| **4c. point of record** | as 4a | **248 × 62, 31.49 M**, 36 factories; `classical-headroom=952320` | **4.758 d** | **≤ 0.05** | **≤ 1.0602** | **≤ 5.04 d** | **VM ([PaperPoint](Reports/PaperPoint)); Lean (`success_at_point`)** |
+| 1. distance 31 | **31**; 5, 5; 1,024; 38 | title rule at `d = 31`, 198 × 62, 25.14 M, two decoders per tile | 16.57 d | 0.142 | 1.16 | 19.2 d | VM ([point](Sensitivity/ge2021_point_d31)); Λ by the rates below, not a Lean theorem |
+| 2. small windows, four pieces | 31; **3, 3; 512; 42** | as step 1 | 8.35 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 23777280 exceeds limit 23569920`) |
+| 3. + `reset-read-linear` | as step 2 | as step 1 | 6.58 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 23960940 exceeds limit 23569920`) |
+| 4a. eight pieces | 31; 3, 3; **256; 44** | 240 × 62, 30.47 M, 28 factories | 6.93 d | | | | compiler (28 factories run seven pieces at once); the VM refuses it (`classical_data_bandwidth: reservation 29259415 exceeds limit 28569600`) |
+| 4b. + 36 factories | as 4a | 240 × 62, **36** factories | 4.876 d | | | | compiler; the VM refuses it (`classical_data_bandwidth: reservation 29359255 exceeds limit 28569600`) |
+| **4c. point of record** | as 4a | **248 × 62, 31.49 M**, 36 factories, two decoders per tile; `classical-headroom=952320` | **4.876 d** | **≤ 0.051** | **≤ 1.0613** | **≤ 5.17 d** | **VM ([PaperPoint](Reports/PaperPoint)); Lean (`success_at_point`)** |
 
 The compile reports, machines, inputs and VM verdicts of steps 2 to 4b are kept in
-[`Reports/Steps`](Reports/Steps/README.md).
+[`Reports/Steps`](Reports/Steps/README.md). With GE2021's 10 µs decode and one decoder per tile they
+scheduled 8.16, 6.46, 6.81 and 4.758 days; the scaled decode adds 1.7% to 2.5% to each, and the
+second decoder per tile moves steps 2 and 3 from the decoder limit to the classical one.
 
 Step 4b on the 248-column board without headroom plans more concurrent decoding and needs
 30,320,255 bits/µs. Holding the difference to the 240-column board back (`classical-headroom`, the
 re-planning rule of GE2021's sensitivity study) gives the 4b schedule, which the 248-column board
 holds (29,359,255 of 29,521,920 bits/µs). Holding back only 789,655 bits/µs on the 240-column board
-leaves seven pieces at once and 6.81 days.
+leaves seven pieces at once and 6.81 days. (The 30,320,255 bits/µs and the 6.81 days were measured with
+the 10 µs decode; the scaling leaves step 4b's classical reservation unchanged.)
 
-## Where the 4.758 days go
+## Where the 4.876 days go
 
 | Part | Time | Share | GE2021 of record |
 |---|---:|---:|---|
-| Modular exponentiation: 1,414,000 lookup-additions at 269.4 ms, and the window folds | 381,506 s | 92.8% | 506,616 at 2,376 ms (97.9%) |
-| — lookup, 64 entries | 114.4 ms | | 1,659.6 ms (1,024 entries) |
+| Modular exponentiation: 1,414,000 lookup-additions at 276.1 ms, and the window folds | 391,020 s | 92.8% | 506,616 at 2,376 ms (97.9%) |
+| — lookup, 64 entries | 119.6 ms | | 1,659.6 ms (1,024 entries) |
 | — addition, eight runway pieces of 300 bits in parallel | 125.3 ms | | 384.2 ms (two of 1,062) |
-| — unlookup | 28.0 ms | | 331.2 ms |
-| Inverse QFT, 3,029 exponent bits | 25,829 s (7.2 h) | 6.3% | 22,693 s (6.3 h) |
-| Coset and runway preparation, two calls | 3,726 s | 0.9% | 3,209 s |
+| — unlookup | 29.4 ms | | 331.2 ms |
+| Inverse QFT, 3,029 exponent bits | 26,537 s (7.4 h) | 6.3% | 22,693 s (6.3 h) |
+| Coset and runway preparation, two calls | 3,727 s | 0.9% | 3,209 s |
 
 The windows trade lookup size against the number of lookup-additions: `2·⌈3029/wExp⌉·⌈vwWidth/wMul⌉`
 additions of a `2^(wExp+wMul)`-entry lookup. GE2021's estimator times a lookup entry at `d/2`
-cycles (13.5 µs). The compiled lookup costs 1.8 ms per entry at `d = 31` (merges, decodes and the
+cycles (13.5 µs). The compiled lookup costs 1.9 ms per entry at `d = 31` (merges, decodes and the
 uncomputation of every unary-iteration node, and the leaf's write of 2,048 targets), so the
 estimator's optimum (5, 5) is far from the compiled one. In GE2021's own model the GidneyEkera2021Fixed point is
 faster as well: its program-layer longest path is 2.80 h, against GE2021's 4.98 h
@@ -79,23 +86,26 @@ Beverland2022 would gain the same readouts (their owners' decision). Test:
 
 | Locations | Count | Rate | Λ |
 |---|---:|---:|---:|
-| block-rounds: 10,283 blocks × ⌈411,062,122,561,245 ns / 1 µs⌉ | 4,226,951,806,297,283 | 10⁻¹⁷ | 0.04227 |
+| block-rounds: 10,283 blocks × ⌈421,284,068,022,944 ns / 1 µs⌉ | 4,332,064,071,480,509 | 10⁻¹⁷ | 0.04332 |
 | CCZ-type and `|T>` states (`N_T` printed in the `.qppm` at the point) | 6,933,658,065 | 1.02·10⁻¹² | 0.00707 |
 | logical measurements and `|Y+>` (`N_L`) | 1,930,183,217,726 | 31·10⁻¹⁷ | 0.00060 |
-| **Λ** | | | **0.04994 ≤ 0.05** |
+| **Λ** | | | **0.05099 ≤ 0.050992** |
 
 Noiseless bound `1 − ehTail − 2⁻⁸ − E ≥ 0.9916`, with `E ≤ 3029·3·(29·10⁻⁹ + 2⁻²⁸) ≈ 2.97·10⁻⁴`
-proved from the certified Clifford+T policy. Success ≥ `exp(−0.05)·0.9916 ≥ 0.9432`; at most 1.0602
-runs; at most 4.758 × 1.0602 = **5.044 days**. The listing's own round is 1,075 ns, so counting
+proved from the certified Clifford+T policy. Success ≥ `exp(−0.050992)·0.9916 ≥ 0.9423`; at most 1.0613
+runs; at most 4.876 × 1.0613 = **5.175 days**. The listing's own round is 1,075 ns, so counting
 1 µs rounds over-counts the idle locations.
 
 ## Open and limits
 
-- **The machine is ours.** It is GE2021's per-tile rule, but at 248 × 62 tiles and 36 factories,
-  not the paper's 198 × 62 and 28. On the title board re-derived at `d = 31`, the VM refuses the
-  faster points (step 2), and GE2021's own point takes 15.96 days.
-- **Decoders and reaction.** One decoder per tile keeping pace with its tile's syndrome (960
-  bits/µs) and a 10 µs reaction are GE2021's assumptions, not demonstrated hardware.
+- **The machine is ours.** It is GE2021's per-tile rule, but at 248 × 62 tiles, 36 factories and two
+  decoders per tile, not the paper's 198 × 62, 28 and one. On the title board re-derived at `d = 31`,
+  the VM refuses the faster points (step 2), and GE2021's own point takes 16.57 days.
+- **Decoders and reaction.** A decode of 15.136 µs, two decoders per tile keeping pace with its
+  tile's syndrome (960 bits/µs each), is GE2021's 10 µs reaction scaled with the cube of the
+  distance: conservative against parallel decoder hardware (linear growth gives 11.48 µs), not
+  demonstrated hardware. Lean checks that every machine of the study follows the scaling
+  (`Runtime/DistanceLaw.lean`); the scaling law itself is the assumption.
 - **The rates are a model.** `0.1·(100p)^{(d+1)/2}` at `p = 10⁻³` and the two-level factory are
   GE2021's laws. The bound is conditional on independent stochastic faults at these rates, as in
   every audit.
@@ -125,8 +135,8 @@ export_hierarchy.exe --state-counts GE2021Fixed.qppm FormalRV/Audit/GidneyEkera2
 ```
 
 The `.qppm` is the stage's join, byte for byte. The `.qec` joins to md5 `390c474952283db85a82a6977d416d3b` and
-the listing to `1111c714483080e086012b9914fd1a63`. The System compile takes 965 s and 11.1 GB, the
-VM 471 s and 7.3 GB. The step-1 point is compiled from `GE2021.qppm` with GE2021's thirteen
+the listing to `de5fdc058734448266856b8e0f40af43`. The System compile takes 1,251 s and 10.9 GB, the
+VM 577 s and 6.8 GB. The step-1 point is compiled from `GE2021.qppm` with GE2021's thirteen
 `prepare_qec` options at `--distance 31` (md5 `485351fab5f72db40869520816ce6096`) on the title
 machine re-derived at `d = 31` ([its folder](Sensitivity/ge2021_point_d31) holds the machine) at
 GE2021's execution inputs.

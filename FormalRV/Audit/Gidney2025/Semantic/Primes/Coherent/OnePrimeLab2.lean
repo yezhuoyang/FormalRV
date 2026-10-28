@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLayout
 
 /-!
-The second loop and its reversal on the unit's master label: at its canonical member the loop's
-input label is the master label, and its output label is the master label with the loop's
-value on the dlog rail.
+# The second loop and its reversal on the unit's master label
+
+This module covers the second loop and its reversal on the unit's master label: at its canonical member the
+loop's input label is the master label (`l2_adm`, `u2_adm`), and its output label is the master label with
+the loop's value on the dlog rail (`l2_move`); the reverse loop moves the master label back to the loop's
+input (`u2_move`).
 -/
 
 set_option autoImplicit false
@@ -32,7 +35,7 @@ theorem one_rail (k : Nat) (hk : k < v "D" + 2) :
   congr 1
   omega
 
-/-- ★ the master label, read in the second loop's bands, is the loop's label -/
+/-- the master label, read in the second loop's bands, is the loop's label -/
 theorem l2_in_region (d' : Nat) (q : Nat) (hq : Reg2 (v "D") (v "cl") (v "dlogBase") (cbx) q) :
     HoareLoop2Coherent.labL (v "D") (v "cl") (v "dlogBase") (cbx) d' d q =
       oneLab v W z y d e r m q := by
@@ -47,13 +50,6 @@ theorem l2_in_region (d' : Nat) (q : Nat) (hq : Reg2 (v "D") (v "cl") (v "dlogBa
   simp only [hn, if_false]
   unfold l2W at hcb
   rcases hq with hq | hq <;> simp (disch := omega) only [if_pos, if_neg]
-
-/-- ★ … and the reverse loop's label -/
-theorem u2_in_region (d' : Nat) (q : Nat) (hq : Reg2 (v "D") (v "cl") (v "dlogBase") (cbx) q) :
-    HoareUnloop2Coherent.labL (v "D") (v "cl") (v "dlogBase") (cbx) d' d q =
-      oneLab v W z y d e r m q := by
-  rw [← l2_in_region v h W cbx hc1 hc2 hW z y d e r m d' q hq]
-  rfl
 
 omit h hW hc1 hc2 in
 /-- the master label off the dlog register does not read the dlog word -/
@@ -76,7 +72,7 @@ theorem canon2_one :
     (canon2 (v "dim") (v "dlogBase") (v "D") (oneLab v W z y d e r m)).2 = d :=
   (bitWord_eq_iff _ _ _ hd2).mpr (fun k hk ↦ one_rail v h W cbx hc1 hc2 hW z y d e r m k hk)
 
-/-- ★ the second loop admits the master label -/
+/-- the second loop admits the master label -/
 theorem l2_adm (hdS : d < md * 2 ^ (v "D" - v "cl")) :
     CAdm (dim := v "dim") (HoareLoop2Coherent.indices (v "dim") (v "D") (v "cl") md)
       (fun p ↦ HoareLoop2Coherent.labL (v "D") (v "cl") (v "dlogBase") (cbx) p.1 p.2)
@@ -91,7 +87,7 @@ theorem l2_adm (hdS : d < md * 2 ^ (v "D" - v "cl")) :
   · exact l2_in_region v h W cbx hc1 hc2 hW z y d e r m _ q hreg
   · rw [l2_spect _ _ _ _ _ _ q hreg, canon2_spect _ _ _ _ q hq]
 
-/-- ★ the second loop moves the master label to its value on the dlog rail -/
+/-- the second loop moves the master label to its value on the dlog rail -/
 theorem l2_move (q : Nat) (hq : q < v "dim") :
     HoareLoop2Coherent.labL (v "D") (v "cl") (v "dlogBase") (cbx)
         (canon2 (v "dim") (v "dlogBase") (v "D") (oneLab v W z y d e r m)).1
@@ -105,11 +101,11 @@ theorem l2_move (q : Nat) (hq : q < v "dim") :
   · rw [l2_spect _ _ _ _ _ _ q hreg, canon2_spect _ _ _ _ q hq]
     exact one_off_dlog v W z y d e r m _ q (fun h' ↦ hreg (Or.inl h'))
 
-/-- ★ the reverse second loop admits the master label holding a forward value -/
+/-- the reverse second loop admits the master label holding a forward value -/
 theorem u2_adm (x0 : Nat) (hx0 : x0 < 2 ^ v "D")
     (hdF : d = HoareUnloop2Coherent.valF (v "D") (v "cl") md x0) :
     CAdm (dim := v "dim") (HoareUnloop2Coherent.indices (v "dim") (v "D"))
-      (fun p ↦ HoareUnloop2Coherent.labL (v "D") (v "cl") (v "dlogBase") (cbx) p.1
+      (fun p ↦ HoareLoop2Coherent.labL (v "D") (v "cl") (v "dlogBase") (cbx) p.1
         (HoareUnloop2Coherent.valF (v "D") (v "cl") md p.2))
       (canonU (v "dim") (v "dlogBase") (v "D") (v "cl") md) (oneLab v W z y d e r m) := by
   have hx : (canonU (v "dim") (v "dlogBase") (v "D") (v "cl") md
@@ -118,18 +114,18 @@ theorem u2_adm (x0 : Nat) (hx0 : x0 < 2 ^ v "D")
     rw [canon2_one v h W cbx hc1 hc2 hW z y d e r m hd2, hdF, unl_valF _ _ _ _ h.clD]
   refine ⟨(HoareUnloop2Coherent.mem_indices _ _ _).mpr ⟨bitWord_lt _ _, by rw [hx]; exact hx0⟩,
     fun q hq ↦ ?_⟩
-  show HoareUnloop2Coherent.labL _ _ _ _ _ (HoareUnloop2Coherent.valF _ _ _
+  show HoareLoop2Coherent.labL _ _ _ _ _ (HoareUnloop2Coherent.valF _ _ _
     (canonU (v "dim") (v "dlogBase") (v "D") (v "cl") md (oneLab v W z y d e r m)).2) q = _
   rw [hx, ← hdF]
   by_cases hreg : Reg2 (v "D") (v "cl") (v "dlogBase") (cbx) q
-  · exact u2_in_region v h W cbx hc1 hc2 hW z y d e r m _ q hreg
+  · exact l2_in_region v h W cbx hc1 hc2 hW z y d e r m _ q hreg
   · rw [u2_spect _ _ _ _ _ _ q hreg]
     exact canon2_spect (v "dim") (v "dlogBase") (v "D") _ q hq
 
-/-- ★ the reverse second loop moves the master label back to the loop's input -/
+/-- the reverse second loop moves the master label back to the loop's input -/
 theorem u2_move (x0 : Nat) (hdF : d = HoareUnloop2Coherent.valF (v "D") (v "cl") md x0)
     (q : Nat) (hq : q < v "dim") :
-    HoareUnloop2Coherent.labL (v "D") (v "cl") (v "dlogBase") (cbx)
+    HoareLoop2Coherent.labL (v "D") (v "cl") (v "dlogBase") (cbx)
         (canonU (v "dim") (v "dlogBase") (v "D") (v "cl") md (oneLab v W z y d e r m)).1
         (canonU (v "dim") (v "dlogBase") (v "D") (v "cl") md (oneLab v W z y d e r m)).2 q =
       oneLab v W z y x0 e r m q := by
@@ -139,7 +135,7 @@ theorem u2_move (x0 : Nat) (hdF : d = HoareUnloop2Coherent.valF (v "D") (v "cl")
     rw [canon2_one v h W cbx hc1 hc2 hW z y d e r m hd2, hdF, unl_valF _ _ _ _ h.clD]
   rw [hx]
   by_cases hreg : Reg2 (v "D") (v "cl") (v "dlogBase") (cbx) q
-  · exact u2_in_region v h W cbx hc1 hc2 hW z y _ e r m _ q hreg
+  · exact l2_in_region v h W cbx hc1 hc2 hW z y _ e r m _ q hreg
   · rw [u2_spect _ _ _ _ _ _ q hreg]
     show (canon2 (v "dim") (v "dlogBase") (v "D") (oneLab v W z y d e r m)).1.testBit q = _
     rw [canon2_spect _ _ _ _ q hq]

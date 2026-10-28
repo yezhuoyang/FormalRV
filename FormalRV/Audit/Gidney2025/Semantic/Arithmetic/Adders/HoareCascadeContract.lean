@@ -1,15 +1,20 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CxCascade
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.AnfFoldValue
-import FormalRV.QParamSpec.Hoare.PreparedFrame
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.QParamSpec.Basis.BasisAct
 
-/-! The parsed coherent cascade row AT SPECTATOR SCOPE (2026-09-16): the family is
-`Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` with `|z⟩_q[0, dim)` first and the two bands
-after
-it, so every wire is named and a coherent parent can present its entangled superposition to the
-row.  The geometry is derived at the call context; the circuit action is the maintained
-`ccEnc_step_on`, applied to the whole superposition through `superOf_map`. -/
+/-!
+# The parsed coherent cascade row at spectator scope
+
+This module proves the parsed coherent `cxCascade` row at spectator scope: the family is
+`Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` with `|z⟩_q[0, dim)` first and the two bands after it, so
+every wire is named (`names_all`) and a coherent parent can present its entangled superposition to the row.
+The geometry is derived at the call context (`Geometry`, `geometry_iff`); the circuit action is
+`ccEnc_step_on` (`action`), applied to the whole superposition through `FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map`. `block` is the row on
+every admitted superposition, `call_lower` evaluates the caller's arguments before the cascade lowering, and
+`parsed_call_contract` binds the contract to the parsed gadget and the evaluated call.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -96,32 +101,32 @@ theorem band_values (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v) (z
   · rw [ccCBand, wires_strided_q _ _ _ _ _ _ (v "cBase")
       (v "cBase" + v "cStride" * v "n") (v "cStride")
       (ctxZX_var F c v z x "cBase" (by simp))
-      (valN_add _ _ _ _ _ _ _ (ctxZX_var F c v z x "cBase" (by simp))
-        (valN_mul _ _ _ _ _ _ _ (ctxZX_var F c v z x "cStride" (by simp))
+      (evalF_add_nat _ _ _ _ _ _ _ (ctxZX_var F c v z x "cBase" (by simp))
+        (evalF_mul_nat _ _ _ _ _ _ _ (ctxZX_var F c v z x "cStride" (by simp))
           (ctxZX_var F c v z x "n" (by simp))))
       (ctxZX_var F c v z x "cStride" (by simp)) h.control_stride,
       Nat.add_sub_cancel_left, stride_cells _ _ h.control_stride]
   · rw [ccTBand, wires_strided_q _ _ _ _ _ _ (v "tBase")
       (v "tBase" + v "tStride" * v "n") (v "tStride")
       (ctxZX_var F c v z x "tBase" (by simp))
-      (valN_add _ _ _ _ _ _ _ (ctxZX_var F c v z x "tBase" (by simp))
-        (valN_mul _ _ _ _ _ _ _ (ctxZX_var F c v z x "tStride" (by simp))
+      (evalF_add_nat _ _ _ _ _ _ _ (ctxZX_var F c v z x "tBase" (by simp))
+        (evalF_mul_nat _ _ _ _ _ _ _ (ctxZX_var F c v z x "tStride" (by simp))
           (ctxZX_var F c v z x "n" (by simp))))
       (ctxZX_var F c v z x "tStride" (by simp)) h.target_stride,
       Nat.add_sub_cancel_left, stride_cells _ _ h.target_stride]
-  · rw [wires_range_q _ _ _ _ _ 0 (v "dim") (valN_lit _ _ _ _)
+  · rw [wires_range_q _ _ _ _ _ 0 (v "dim") (evalF_lit_any _ _ _ _)
       (ctxZX_var F c v z x "dim" (by simp)), Nat.sub_zero, strideWires_zero_one]
 
 theorem dim_bound (F : Nat) (c : Ctx) (v : String → Nat) :
     SExpr.evalF gDefs F (context c v) ccDimBound = ((2 ^ v "dim" : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (by simp [context, Ctx.lookupVar]))
 
 theorem bound_value (F : Nat) (c : Ctx) (v : String → Nat) (z : ℂ) :
     SExpr.evalF gDefs F ((context c v).withVar "z" z) ccBound =
       ((2 ^ (2 * v "n") : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 (2 * v "n") (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  valN_pow _ _ _ _ _ 2 (2 * v "n") (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simp [context, Ctx.withVar, Ctx.lookupVar])))
 
 /-- Resolve the source's recursive XOR, both packed operand values and the amplitude index. -/
@@ -144,12 +149,12 @@ theorem operand_values (F : Nat) (c : Ctx) (v : String → Nat) (z x : Nat) :
     ctxZX_var f c v z x "dim" (by simp)
   have hc (f : Nat) : SExpr.evalF gDefs f (ctxZX c v z x) ccCVal = ((x % 2 ^ v "n" : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ _ (vx f)
-      (valN_pow _ _ _ _ _ 2 (v "n") (valN_lit _ _ _ _) (vn f)) (Nat.two_pow_pos _)
+      (valN_pow _ _ _ _ _ 2 (v "n") (evalF_lit_any _ _ _ _) (vn f)) (Nat.two_pow_pos _)
   have ht (f : Nat) : SExpr.evalF gDefs f (ctxZX c v z x) ccPreT = ((x >>> v "n" : Nat) : ℂ) := by
     simpa only [Nat.shiftRight_eq_div_pow] using valN_shr _ _ _ _ _ _ _ (vx f) (vn f)
   refine ⟨hc _, ht _, AnfFold.bitXor_value_at _ _ (v "n") F _ _ _ _ (vn _) (ht _) (hc _), ?_⟩
-  exact valN_add _ _ _ _ _ _ _ (vz _)
-    (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (vd _)) (vx _))
+  exact evalF_add_nat _ _ _ _ _ _ _ (vz _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (vd _)) (vx _))
 
 /-! ### the family as a finite superposition -/
 
@@ -268,24 +273,6 @@ theorem command_avoids (v : String → Nat) (q : Nat)
 
 /-! ### the row -/
 
-theorem superOf_congr {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
-    (F G : ι → Nat → Bool) (h : ∀ i ∈ S, F i = G i) : superOf dim S α F = superOf dim S α G := by
-  unfold superOf
-  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
-  rw [h x hx, h y hy]
-
-theorem superOf_map {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
-    (C : BaseCom dim) (π : (Nat → Bool) → Nat → Bool)
-    (h : ∀ x ∈ S, ∀ y ∈ S,
-      c_eval C (outerOf dim (F x) (F y)) = outerOf dim (π (F x)) (π (F y))) :
-    c_eval C (superOf dim S α F) = superOf dim S α (fun x ↦ π (F x)) := by
-  unfold superOf
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun y hy ↦ ?_)
-  rw [c_eval_smul, h x hx y hy]
-
 theorem command_zero (v : String → Nat) (hn : v "n" = 0) : command v = .cskip := by
   simp [command, hn, ascGate, gateCom]
 
@@ -294,7 +281,7 @@ theorem writeBits_nil (x : Nat) (f : Nat → Bool) : writeBits [] x f = f := rfl
 /-- the cascade takes the family's member at `x >> n` to the member at
 `bitXor(n, x >> n, x % 2^n)`, whatever the spectator word. -/
 theorem action (v : String → Nat) (h : Geometry v) (p : Index) :
-    FormalRV.BQAlgo.Gate.applyNat
+    FormalRV.Arithmetic.Gate.applyNat
       (ascGate (cascGateS (v "cBase") (v "cStride") (v "tBase") (v "tStride")) (v "n"))
       (label v (fun x ↦ x >>> v "n") p) =
     label v (fun x ↦ xorNN (v "n") (x >>> v "n") (x % 2 ^ v "n")) p :=
@@ -325,15 +312,15 @@ theorem block (F : Nat) (c : Ctx) (v : String → Nat) :
   by_cases hn : v "n" = 0
   · rw [command_zero v hn]
     change superOf _ _ _ _ = _
-    apply superOf_congr
+    apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
     intro p _
     simp [label, hn, strideWires, writeBits_nil]
   · have h0 : 0 < v "dim" := by have := h.control_fit 0 (by omega); omega
     have hwt := cascGateS_ascGate_wellTyped (v "dim") (v "cBase") (v "cStride") (v "tBase")
       (v "tStride") (v "n") h0 h.control_fit h.target_fit (fun i hi ↦ h.separated i i hi hi)
     unfold command
-    rw [superOf_map _ _ _ _ _ _ (fun x _ y _ ↦ IsPairChannel.gateCom _ _ hwt _ _)]
-    apply superOf_congr
+    rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ _ _ _ _ _ (fun x _ y _ ↦ IsPairChannel.gateCom _ _ hwt _ _)]
+    apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
     intro p _
     exact action v h p
 

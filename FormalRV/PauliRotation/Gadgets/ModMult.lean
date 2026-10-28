@@ -1,22 +1,23 @@
-/-
-  FormalRV.PauliRotation.Gadgets.ModMult
-  ──────────────────────────────────────
-  THE MODULAR MULTIPLIER — the shift-and-accumulate constant multiplier and
-  THE in-place MCP multiplier (`modmult_MCP_gate`, the verified Shor oracle
-  building block) — compiled to Pauli rotations (`GateBridge.lean`).
-
-  The T-count theorems inherit the family's number-theoretic hypotheses
-  (`Coprime`, `Odd N`, `1 < N`, …): exactly the hypotheses under which the
-  source `tcount` theorems hold (no step constant degenerates to 0).
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
 import FormalRV.Arithmetic.ModMult.ModMultResource
+
+/-!
+# Modular multipliers compiled to Pauli rotations
+
+This module compiles to Pauli rotations, through `GateBridge`, the shift-and-accumulate constant
+multiplier `acc += (a·m) mod N` (`modMultConstRot`) and the in-place MCP multiplier
+`modmult_MCP_gate`, the building block of the verified Shor oracle (`modMultMCPRot`). The T-count
+theorems `modMultConstRot_countPi8` and `modMultMCPRot_countPi8` carry the family's
+number-theoretic hypotheses (`Coprime`, `Odd N`, `1 < N`, …), exactly those under which the source
+`tcount` theorems hold. `modMultConstRot_denote_2_15_7` and `modMultMCPRot_denote_2_15` are
+correctness instances at small sizes.
+-/
 
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1. The out-of-place constant multiplier `acc += (a·m) mod N`. -/
 
@@ -39,7 +40,7 @@ theorem modMultConstRot_denote_2_15_7 :
       = seqDenote _ (gateRots (modmult_const_gate 2 15 7)) :=
   gateRotSchedule_denote _ _ (by decide) (Nat.le_refl _)
 
-/-! ## §2. THE in-place MCP multiplier (the verified Shor oracle). -/
+/-! ## §2. The in-place MCP multiplier (the verified Shor oracle). -/
 
 /-- The in-place MCP modular multiplier as a rotation program. -/
 def modMultMCPRot (bits N a ainv : Nat) : RotProg :=

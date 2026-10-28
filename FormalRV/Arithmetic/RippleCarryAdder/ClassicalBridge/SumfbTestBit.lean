@@ -1,18 +1,22 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit
-  Part 2/4: the classical-arithmetic bridge `Adder.sumfb b f g i = (a+b).testBit i`
-  (testBit_add_zero, carry_shift_one, the carry-in-parametric gen lemma, and the
-  headline `Adder.sumfb_eq_testBit_add`). Builds on `UnfoldAndCarry`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.UnfoldAndCarry
 
-namespace FormalRV.BQAlgo
+/-!
+# Classical bridge from `Adder.sumfb` to `Nat.testBit` of a sum
+
+This module proves that the bit-level ripple sum of the bit streams of two naturals is the bit stream of
+their sum: `Adder.sumfb_eq_testBit_add` states `Adder.sumfb false` applied to the bits of `a` and `b` at
+position `i` equals `(a + b).testBit i`, the analog of SQIR's `sumfb_correct_carry0`. It is derived from the
+carry-in-parametric `Adder.sumfb_eq_testBit_add_gen`, proved by induction on `i` with the carry-shift lemma
+`Adder.carry_shift_one`; `Adder.testBit_add_zero` is the bit-0 case. It builds on `UnfoldAndCarry`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ### Classical-correctness bridge: `sumfb` ↔ `Nat.testBit` (Iter 158)
+/-! ### Classical-correctness bridge: `sumfb` ↔ `Nat.testBit`
 
     SQIR's
     [`sumfb_correct_carry0`](../../../SQIR/examples/shor/ModMult.v:769)
@@ -25,22 +29,15 @@ open FormalRV.BQCode
 
     It says: the bit-level sum (`Adder.sumfb`) on the bit-streams
     of two Nats equals the bit-stream of their integer sum.
-    Combined with "quantum cascade preserves the bit-level invariant"
-    (to be proven in later ticks), this gives the headline
-    semantic correctness theorem.
+    Combined with "quantum cascade preserves the bit-level invariant",
+    this gives the headline semantic correctness theorem.
 
-    This tick STATES the lemma + decide-witnesses on small (a, b, i).
-    The full proof needs an inductive argument coupling
+    The proof needs an inductive argument coupling
     `Nat.testBit (a+b) i` to the recursive carry computation —
-    Mathlib doesn't expose a direct `testBit_add` lemma, so the
-    proof is non-trivial.
+    Mathlib doesn't expose a direct `testBit_add` lemma. -/
 
-    Named-sorried as `TODO_sumfb_eq_testBit_add`. Future ticks
-    close it via induction on `i` with `Nat.shiftRight_succ` +
-    case analysis on the bottom bits of `a` and `b`. -/
-
-/-- **Base case of the classical-correctness bridge** (Iter 163,
-    new):  `(a + b).testBit 0 = a.testBit 0 ⊕ b.testBit 0`.
+/-- **Base case of the classical-correctness bridge**:
+    `(a + b).testBit 0 = a.testBit 0 ⊕ b.testBit 0`.
 
     This is the i=0 specialization of
     `Adder.sumfb_eq_testBit_add`. The proof goes via Nat's
@@ -64,7 +61,7 @@ theorem Adder.testBit_add_zero (a b : Nat) :
   rcases ha with ha | ha <;> rcases hb with hb | hb <;> rcases hab with hab | hab <;>
     simp_all <;> omega
 
-/-- **Carry-shift auxiliary lemma** (Iter 199, 2026-05-13). Relates
+/-- **Carry-shift auxiliary lemma**. Relates
     `Adder.carry b₀ (k+1)` on (a, b) to `Adder.carry initial k` on
     (a/2, b/2), where `initial = Adder.carry b₀ 1 a b = MAJ(a_0, b_0, b₀)`.
 
@@ -87,16 +84,15 @@ lemma Adder.carry_shift_one (b₀ : Bool) (a b k : Nat) :
               = _ from Adder.carry_succ _ m _ _,
           ih, Nat.testBit_add_one a m, Nat.testBit_add_one b m]
 
-/-- **Strengthened classical-correctness bridge with carry-in**
-    (Iter 196, 2026-05-13). Generalizes `Adder.sumfb_eq_testBit_add`
-    by adding a carry-in parameter `b₀ : Bool`, which lets the
-    inductive step thread through `Nat.testBit_add_one` + `Nat.add_div`
-    decomposition cleanly.
+/-- **Strengthened classical-correctness bridge with carry-in**.
+    Generalizes `Adder.sumfb_eq_testBit_add` by adding a carry-in
+    parameter `b₀ : Bool`, which lets the inductive step thread through
+    `Nat.testBit_add_one` + `Nat.add_div` decomposition cleanly.
 
-    Base case (i=0) is the existing `Adder.testBit_add_zero` analog
-    extended with b₀; succ case is named-sorried per Iter 190's
-    strategy doc (uses the gen IH applied to a/2, b/2, new carry-in
-    derived from `Nat.add_div` decomposition). -/
+    The base case (i=0) is a mod-2 case split on `a`, `b` and `b₀`; the
+    succ case applies the IH to a/2, b/2 with the carry-in
+    `Adder.carry b₀ 1 a b` (from the `Nat.add_div` decomposition) and
+    `Adder.carry_shift_one`. -/
 theorem Adder.sumfb_eq_testBit_add_gen (b₀ : Bool) (a b i : Nat) :
     Adder.sumfb b₀ (fun k => a.testBit k) (fun k => b.testBit k) i
       = (a + b + b₀.toNat).testBit i := by
@@ -134,16 +130,12 @@ theorem Adder.sumfb_eq_testBit_add_gen (b₀ : Bool) (a b i : Nat) :
          = xor (xor (Adder.carry _ k _ _) ((a/2).testBit k)) ((b/2).testBit k)
       rw [Adder.carry_shift_one, Nat.testBit_add_one a k, Nat.testBit_add_one b k]
 
-/-- **The classical-correctness bridge, parametric** (Iter 196 PROVEN
-    via gen helper). `sumfb` on Nat-derived bit-streams equals
+/-- **The classical-correctness bridge, parametric**, via the gen
+    helper. `sumfb` on Nat-derived bit-streams equals
     `testBit (a+b)`. SQIR's `sumfb_correct_carry0` analog.
 
-    Was sorried as `TODO_sumfb_eq_testBit_add` until Iter 196.
-    Now derived from `Adder.sumfb_eq_testBit_add_gen` by specializing
-    `b₀ = false` (and using `Bool.toNat false = 0`). Iter 196 also
-    introduced a new sorry `TODO_sumfb_eq_testBit_add_gen_succ` for
-    the gen-helper's succ case. Net sorry delta = 0; the new sorry
-    has cleaner inductive structure. -/
+    Derived from `Adder.sumfb_eq_testBit_add_gen` by specializing
+    `b₀ = false` (and using `Bool.toNat false = 0`). -/
 theorem Adder.sumfb_eq_testBit_add (a b i : Nat) :
     Adder.sumfb false (fun k => a.testBit k) (fun k => b.testBit k) i
       = (a + b).testBit i := by
@@ -186,8 +178,8 @@ example :
     `gidney_forward_faithful_full_post_state 4 inputF_7_plus_1`.
 
     This confirms the invariant statement matches the observed
-    post-state (Iter 116's decide-table). The parametric "for all
-    `a b n`" claim will be a separate SORRIED theorem below. -/
+    post-state. The parametric "for all `a b n`" claim is a separate
+    theorem. -/
 example :
     Gidney.forward_cascade_post_invariant 4 7 1
       (gidney_forward_faithful_full_post_state 4 inputF_7_plus_1) := by
@@ -214,12 +206,9 @@ example :
   | 2, _ => refine ⟨?_, ?_, ?_⟩ <;> decide
   | _ + 3, h => omega
 
-/- **`TODO_gidney_forward_cascade_invariant` REMOVED (Iter 214,
-   2026-05-13)**. Originally sorried at this location (Iter 159), the
-   theorem `forward_cascade_post_invariant` was superseded by Iter 188-189's
-   `Gidney.post_last_bit_invariant_holds`, which is FULLY PROVEN
-   parametrically and captures the same content (modulo the predicate
-   choice). The `Gidney.forward_cascade_post_invariant` def above
-   remains as historical record of the original Iter 159 attempt. -/
+/- The predicate `Gidney.forward_cascade_post_invariant` is checked here
+   only at small instances. The parametric forward-cascade invariant is
+   `Gidney.post_last_bit_invariant_holds`
+   (`DecideWitnesses/ForwardInvariant.lean`). -/
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

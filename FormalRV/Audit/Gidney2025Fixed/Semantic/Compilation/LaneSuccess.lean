@@ -47,7 +47,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hr : SProp'.holds gDefs (topFuel F u) c trowL.requires)
 include hu hrb ht hb hTab hPmA hPm1A hT hv hr
 
-/-- ★★★★★★★ **`Gidney2025FixedLanes.qppm` under independent stochastic faults, judged by
+/-- **`Gidney2025FixedLanes.qppm` under independent stochastic faults, judged by
 single-shot recovery.** Every realisation `N` of the lane artifact with stochastic faults at rates
 `qs` below one and budget `Σ q/(1 − q) ≤ Λ` recovers the logarithm with probability at least
 `exp(−Λ)·(b − 2·10⁻⁹·gradBits)`, from every admitted input, under the lane program's `requires`,

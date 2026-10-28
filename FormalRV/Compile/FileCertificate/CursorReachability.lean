@@ -1,8 +1,14 @@
-import FormalRV.Compile.Register.CursorRebinding
+import FormalRV.Compile.Register.Cursor.CursorRebinding
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 
-/-! Every reachable branch has a generated cursor layout. Executed preparations rebind only
-their destination; skipped guards reserve bands while retaining their active source ports. -/
+/-!
+# Generated cursor layouts for every reachable branch
+
+This module shows that every reachable branch has a generated cursor layout (`Available`, `matched_all`,
+`plan`, `file`). Executed preparations rebind only their destination (`matching`, `matched`); skipped guards
+reserve bands while retaining their active source ports (`reserved`).
+-/
+
 namespace FormalRV.Compile.CursorReachability
 
 open AddressedPauliMatrix TranslationValidation

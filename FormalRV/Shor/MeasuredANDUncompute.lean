@@ -1,43 +1,35 @@
-/-
-  FormalRV.Shor.MeasuredANDUncompute — Gidney's measurement-based AND-uncompute
-  at the LOGICAL layer (density-matrix semantics on `Com`/`c_eval`).
-
-  Gidney (arXiv:1709.06648 §"temporary AND"; arXiv:1905.07682 Fig. 4, l.200–227):
-  to uncompute an AND ancilla `c` holding `f a ∧ f b`, instead of paying a second
-  Toffoli, MEASURE the ancilla in the X basis and apply a classically-controlled
-  `CZ a b` phase fixup (then reset the ancilla).  This file proves, at the
-  density-matrix layer, that the channel is the PERFECT uncompute on every state
-  of the "computed family" (finite superpositions whose ancilla bit equals the
-  AND of the two control bits):
-
-      `c_eval (measANDUncompute dim a b c) (ψ ⬝ ψᴴ) = ψ' ⬝ ψ'ᴴ`
-
-  where `ψ = Σ_x α_x |x⟩` with `x c = (x a && x b)` on the support, and
-  `ψ' = Σ_x α_x |x with bit c cleared⟩`.
-
-  Modelling: the X-measurement is `H c` followed by a Z-basis `meas`; outcome 1
-  (post-state has `c = |1⟩`) triggers the fixup `CZ a b ; X c` (phase fix + reset
-  so the ancilla is released as `|0⟩`); outcome 0 needs no fixup.
-
-  Per-branch content (the real mathematics, at the state-vector level):
-    * outcome 0:  `P₀ (H_c ψ) = (√2/2) • ψ'`                  (`measAND_branch0`)
-    * outcome 1:  `(X_c · CZ_ab) (P₁ (H_c ψ)) = (√2/2) • ψ'`  (`measAND_branch1`)
-  Each branch contributes `(1/2) • ψ'ψ'ᴴ` to the channel output; they sum to
-  `ψ'ψ'ᴴ` (`measANDUncompute_perfect`).
-
-  T-count note: the channel contains only `H`, `CZ`, `X` and a computational-basis
-  measurement — all Clifford, NO T gates.  (The repo has no T-counter at the
-  `UCom`/`Com` layer — `Gate.tcount` lives in the classical reversible IR and
-  `EGate.tcount` in `Shor.MeasUncompute` — so the Clifford claim is recorded here
-  rather than as a counted theorem; the structural 0-Toffoli accounting for the
-  measurement-based uncompute is `Shor.MeasUncompute.tcount_mzList` et al.)
-
-  Precedent (structural only, no semantics): `FormalRV.PPM.Magic.GidneyAND`.
-  This file is the first semantic (density/channel-level) verification of the
-  pattern in the repo.
--/
 import FormalRV.Core.DensitySem
 import FormalRV.Core.GateDecompositions
+
+/-!
+# Measurement-based AND uncompute as a density channel
+
+Gidney's temporary-AND uncompute (arXiv:1709.06648; arXiv:1905.07682 Fig. 4) measures the AND
+ancilla `c` in the X basis and, on outcome 1, applies the phase fixup `CZ a b` and resets `c`,
+instead of a second Toffoli. This module defines that channel, `measANDUncompute dim a b c`, and
+proves it is the perfect uncompute on the computed family of superpositions whose ancilla bit equals
+the AND of the controls: `measANDUncompute_perfect` gives
+`c_eval (measANDUncompute dim a b c) (ψ ψᴴ) = ψ' ψ'ᴴ`, where `ψ'` is `ψ` with bit `c` cleared. Each
+measurement branch gives `(√2/2) • ψ'` (`measAND_branch0`, `measAND_branch1`), and the two halves
+sum to `ψ' ψ'ᴴ`. The channel uses only `H`, `CZ`, `X` and a computational-basis measurement;
+`measANDUncompute_basis` is the single-basis-state corollary, checked on concrete inputs by the
+smoke theorems.
+
+## Model and notation
+
+The X-measurement is `H c` followed by a Z-basis `meas`; outcome 1 runs `CZ a b ; X c`, so the
+ancilla is released as `|0⟩`, and outcome 0 runs nothing. The computed family is
+`ψ = Σ_x α_x |x⟩` with `x c = (x a && x b)` on the support, and `ψ' = Σ_x α_x |x with bit c cleared⟩`.
+The branch equations are `P₀ (H_c ψ) = (√2/2) • ψ'` and `(X_c · CZ_ab) (P₁ (H_c ψ)) = (√2/2) • ψ'`;
+each contributes `(1/2) • ψ' ψ'ᴴ`.
+
+## T count
+
+The Clifford-only claim is not a counted theorem: there is no T-counter at the `UCom`/`Com` layer
+(`Gate.tcount` is on the classical reversible IR and `EGate.tcount` in `Shor.MeasUncompute`). The
+structural zero-Toffoli accounting of the measurement-based uncompute is `tcount_mzList` there. The
+structural (non-semantic) form of the pattern is `FormalRV/PPM/Magic/GidneyAND.lean`.
+-/
 
 namespace FormalRV.Shor.MeasuredANDUncompute
 
@@ -65,13 +57,6 @@ def measANDUncompute (dim a b c : Nat) : BaseCom dim :=
 
 /-! ## Scalar helpers: the Hadamard weight `√2/2` -/
 
-/-- `(√2/2)·(√2/2) = 1/2` — the Hadamard weight squares to the branch probability. -/
-theorem sqrt2_half_mul_self :
-    (Real.sqrt 2 / 2 : ℂ) * (Real.sqrt 2 / 2 : ℂ) = 1 / 2 := by
-  rw [div_mul_div_comm, ← Complex.ofReal_mul,
-      Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-  norm_num
-
 /-- `√2/2` is real, hence self-conjugate. -/
 theorem star_sqrt2_half :
     star (Real.sqrt 2 / 2 : ℂ) = (Real.sqrt 2 / 2 : ℂ) := by
@@ -81,7 +66,7 @@ theorem star_sqrt2_half :
 /-- `(√2/2)·conj(√2/2) = 1/2` — the squared norm of the Hadamard weight. -/
 theorem sqrt2_half_mul_star :
     (Real.sqrt 2 / 2 : ℂ) * star (Real.sqrt 2 / 2 : ℂ) = 1 / 2 := by
-  rw [star_sqrt2_half, sqrt2_half_mul_self]
+  rw [star_sqrt2_half, sqrt2_div2_sq]
 
 /-! ## CZ on a computational basis state
 
@@ -114,13 +99,13 @@ theorem f_to_vec_CZ (dim m n : Nat) (hm : m < dim) (hn : n < dim) (hmn : m ≠ n
     rw [← h]; exact update_self f n
   cases hfm : f m <;> cases hfn : f n
   · rw [hupd0 hfn]; norm_num
-    simp only [smul_smul]; rw [sqrt2_half_mul_self]; module
+    simp only [smul_smul]; rw [sqrt2_div2_sq]; module
   · rw [hupd1 hfn]; norm_num
-    simp only [smul_smul]; rw [sqrt2_half_mul_self]; module
+    simp only [smul_smul]; rw [sqrt2_div2_sq]; module
   · rw [hupd0 hfn]; norm_num
-    simp only [smul_smul]; rw [sqrt2_half_mul_self]; module
+    simp only [smul_smul]; rw [sqrt2_div2_sq]; module
   · rw [hupd1 hfn]; norm_num
-    simp only [smul_smul]; rw [sqrt2_half_mul_self]; module
+    simp only [smul_smul]; rw [sqrt2_div2_sq]; module
 
 /-! ## The two measurement branches on a single computed basis state -/
 
@@ -156,7 +141,7 @@ theorem measAND_branch1_basis {dim : Nat} (a b c : Nat)
   rw [hf, smul_smul]
   cases h : f a && f b <;> simp
 
-/-! ## The two measurement branches on finite superpositions (HEADLINE, vector level)
+/-! ## The two measurement branches on finite superpositions (headline, vector level)
 
     The computed family: `ψ = Σ_{i ∈ s} α_i |g i⟩` with `g i c = g i a ∧ g i b`
     on the support.  Both branches map `ψ` to `(√2/2) • ψ'`, where
@@ -198,6 +183,14 @@ theorem measAND_branch1 {dim : Nat} {ι : Type*} (a b c : Nat)
 theorem conj_outer_product {dim : Nat} (M : Square dim)
     (ψ : Matrix (Fin (2^dim)) (Fin 1) ℂ) :
     M * (ψ * ψᴴ) * Mᴴ = (M * ψ) * (M * ψ)ᴴ := by
+  rw [Matrix.conjTranspose_mul]
+  simp only [Matrix.mul_assoc]
+
+/-- **Two-vector unitary conjugation.**  `M (ψ₁ψ₂ᴴ) Mᴴ = (Mψ₁)(Mψ₂)ᴴ` — the off-diagonal analogue of
+    `conj_outer_product`. -/
+theorem conj_outer_product₂ {dim : Nat} (M : Square dim)
+    (ψ₁ ψ₂ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+    M * (ψ₁ * ψ₂ᴴ) * Mᴴ = (M * ψ₁) * (M * ψ₂)ᴴ := by
   rw [Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 

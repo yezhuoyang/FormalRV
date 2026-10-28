@@ -1,16 +1,23 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohWindow
 
 /-!
-One window of `gLoop1` without its copies, for a caller that copies the exponent slice into the
-address register itself: the window-major prime lanes of `Gidney2025Fixed`, where one fan-out
-copies window `j`'s slice into every lane's address register, each lane runs this core, and one
-fan-out clears them again. The stages are `window_step`'s second to seventh (the power product,
-the table, the placed adder, the X-readout, the vent and the release), read on the copied label
-`copyAct v j (lab .. j)`; the window's readout branches merge as there, into the copied label of
-window `j + 1`. Two things are general here: the label maps are framed at any bound `fb` between
-the product workspace and the records (a lane frames them at its program's `top`, below every
-lane's records), and the caller may hold forgotten records `E` of its own (the other lanes'
-records) beside the window's, so long as they are outside this prime's record band.
+# Core of one `gLoop1` window without its copies
+
+This module proves `window_core`: one window of `gLoop1` without its copies (`coreCommand`), for a caller
+that copies the exponent slice into the address register itself. That caller is the window-major prime
+lanes of `Gidney2025Fixed`, where one fan-out copies window `j`'s slice into every lane's address
+register, each lane runs this core, and one fan-out clears them again. The stages are `window_step`'s
+second to seventh (the power product, the table, the placed adder, the X-readout, the vent and the
+release), read on the copied label `copyAct v j (lab .. j)`; the window's readout branches merge as
+there, into the copied label of window `j + 1`.
+
+## Generality
+
+The label maps are framed at any bound `fb` between the product workspace and the records
+(`pp_frames_at`, `table_frames_at`, `adder_frames_at`, `release_frames_at`); a lane frames them at its
+program's `top`, below every lane's records. The caller may hold forgotten records `E` of its own (the
+other lanes' records) beside the window's, so long as they are outside this prime's record band
+(`mxAdm_congr_off`). The copy undoes itself (`copyAct_copyAct`).
 -/
 
 set_option autoImplicit false
@@ -185,7 +192,7 @@ theorem mxAdm_congr_off (v : String → Nat) (G : Geo v) (j : Nat) (hj : j < v "
 
 /-! ### The core of one window -/
 
-/-- ★ A retained family of copied window-`j` labels passes through the window's core to the
+/-- A retained family of copied window-`j` labels passes through the window's core to the
 retained family of copied window-`(j+1)` labels, the window's records forgotten with the older
 ones and with the caller's `E`. -/
 theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -229,7 +236,7 @@ theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
   have memA0 (w : Nat) : w ∈ A0 ↔ v "cb" ≤ w ∧ w < rb := mem_allRecs v G j w
   have memRadd (w : Nat) : w ∈ Radd ↔ rb ≤ w ∧ w < rb + (v "D" - 2 + 1) := mem_recsD _ _ w
   have memN (w : Nat) : w ∈ N ↔ mxBase v j ≤ w ∧ w < mxBase v j + v "D" :=
-    HoareConstAddCoherent.mem_stride1 _ _ w
+    FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ w
   have memRrel (w : Nat) : w ∈ Rrel ↔ relBase v j ≤ w ∧ w < relBase v j + lk v := by
     rw [HoareAddNoCarryCoherent.mem_recs]
     constructor
@@ -302,7 +309,7 @@ theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
   rw [List.nil_append] at I2
   have I2' : BrInv [] B0 S (fun _ ↦ a) (fun _ x ↦ g2 v tanf (sp x) (x0 x) (y x) j)
       (c_eval (ppCommand v) rho) :=
-    brInv_congr I2 (by simp) (fun _ _ x _ ↦ mul_one _)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ x _ ↦ mul_one _)
       (fun _ _ x hx q _ ↦ by rw [trunc_of_high _ (h1 x hx)]; rfl)
   -- stage 3: the table
   have I3 := stage_frames (cb := fb) [] B0 [] (by simp) hB0d (by simp) (by simp) (by simp)
@@ -312,7 +319,7 @@ theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
   rw [List.nil_append] at I3
   have I3' : BrInv [] B0 S (fun _ ↦ a) (fun _ x ↦ g3 v tanf (sp x) (x0 x) (y x) j)
       (c_eval (tableCommand v j aenv) (c_eval (ppCommand v) rho)) :=
-    brInv_congr I3 (by simp) (fun _ _ x _ ↦ mul_one _)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I3 (by simp) (fun _ _ x _ ↦ mul_one _)
       (fun _ _ x hx q _ ↦ by rw [trunc_of_high _ (h2 x hx)]; rfl)
   -- stage 4: the placed adder
   have I4 := stage_frames (cb := fb) [] B0 Radd (by simp) hB0d hRaddd (by simp) (by simp)
@@ -332,7 +339,7 @@ theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
     (adder_rows v G j hj F c B0)
   have I4' : BrInv [] (Radd ++ B0) S (fun _ ↦ a) (fun _ x ↦ g4 v tanf (sp x) (x0 x) (y x) j)
       (c_eval (adderCommand v j) (c_eval (tableCommand v j aenv) (c_eval (ppCommand v) rho))) :=
-    brInv_congr I4 (by simp) (fun _ _ x _ ↦ mul_one _)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I4 (by simp) (fun _ _ x _ ↦ mul_one _)
       (fun _ _ x hx q _ ↦ by rw [trunc_of_high _ (h3 x hx)]; rfl)
   -- stage 5: the X-readout, from `mxDescending`'s parsed row
   set vr := Loop1ReadoutGraph.values v j with hvr
@@ -377,7 +384,7 @@ theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
       (fun M x ↦ g5 v tanf (sp x) (x0 x) (y x) j M)
       (c_eval (mxCommand v j) (c_eval (adderCommand v j) (c_eval (tableCommand v j aenv)
         (c_eval (ppCommand v) rho)))) :=
-    brInv_congr I5 hNd (fun M _ x _ ↦ by simp only [List.length_nil, pow_zero, Nat.div_one])
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I5 hNd (fun M _ x _ ↦ by simp only [List.length_nil, pow_zero, Nat.div_one])
       (fun M _ x _ q _ ↦ by simp only [List.length_nil, pow_zero, Nat.div_one]; rfl)
   -- stage 6: the vent, keyed on the readout records
   have I6 := stage_keyed N (Radd ++ B0) [] hNd hB1d (by simp) hNB1 (by simp) S _ _ _ I5'
@@ -430,7 +437,7 @@ theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
       (c_eval (releaseCommand v j) (c_eval (ventCommand v j aenv) (c_eval (mxCommand v j)
         (c_eval (adderCommand v j) (c_eval (tableCommand v j aenv) (c_eval (ppCommand v)
           rho)))))) :=
-    brInv_congr I7 hNd
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I7 hNd
       (fun M _ x _ ↦ by
         have hc := phase_cancel v tanf (sp x) (x0 x) (y x) j M G hj
         have hvent : ventPhi v j aenv (g5 v tanf (sp x) (x0 x) (y x) j M) =

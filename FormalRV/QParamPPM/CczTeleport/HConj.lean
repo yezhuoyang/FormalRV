@@ -27,10 +27,8 @@ variable {dim : Nat}
 /-- `H` on the wire `t`. -/
 noncomputable abbrev hP (dim t : Nat) : Square dim := pad_u dim t hMatrix
 
-theorem hMatrix_herm : hMatrixᴴ = hMatrix := hMatrix_conjTranspose
-
 theorem hP_herm (t : Nat) : (hP dim t)ᴴ = hP dim t := by
-  rw [hP, pad_u_conjTranspose, hMatrix_herm]
+  rw [hP, pad_u_conjTranspose, hMatrix_conjTranspose]
 
 theorem hP_sq {t : Nat} (ht : t < dim) : hP dim t * hP dim t = 1 := by
   rw [hP, pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id ht]
@@ -84,17 +82,13 @@ theorem HRel.meas {t r : Nat} (ht : t < dim) (hrt : r ≠ t) {A' A : BaseCom dim
 theorem HRel.skip (t : Nat) (ht : t < dim) : HRel t (Com.cskip : BaseCom dim) Com.cskip := by
   intro σ; simp only [c_eval_skip, conjBy_hP_hP ht]
 
-theorem hMatrix_σz_hMatrix' : hMatrix * σz * hMatrix = σx := by
-  rw [Matrix.mul_assoc, σz_mul_hMatrix, ← Matrix.mul_assoc, hMatrix_mul_hMatrix, σi_eq_one,
-    Matrix.one_mul]
-
 /-- An X-frame channel on `t` is the H-conjugate of a Z-frame channel. -/
 theorem hrel_frame {t : Nat} (ht : t < dim) {F' F : BaseCom dim}
     (hF' : ∀ σ, c_eval F' σ = conjBy (pad_u dim t σx) σ)
     (hF : ∀ σ, c_eval F σ = conjBy (pad_u dim t σz) σ) : HRel t F' F := by
   intro σ
   rw [hF', hF, ← conjBy_mul, ← conjBy_mul, hP, pad_u_mul_pad_u, pad_u_mul_pad_u,
-    hMatrix_σz_hMatrix']
+    hMatrix_σz_hMatrix]
 
 /-- A recorded parity with the target read in X is the Z one conjugated by `H` (target first). -/
 theorem hrel_meas_x1 {t : Nat} (ht : t < dim) (M r w : Nat) :

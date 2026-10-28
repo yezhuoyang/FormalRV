@@ -36,7 +36,7 @@ section
 
 variable (cfg : Placement) (ae : ArrEnv) (dim : Nat) (env : VarEnv)
 
-/-- ★ One `CZ` block's allocated command is the committed `czBlock` at its wires. -/
+/-- One `CZ` block's allocated command is the committed `czBlock` at its wires. -/
 theorem czCom_eq (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : Nat)
     (hn : s.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i) :
     czCom cfg ae dim env s site m u v =
@@ -55,7 +55,7 @@ theorem czCom_eq (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : Nat
     GenericRotationAllocation.afterPrep, FormalRV.Symbolic.NExpr.eval, groundAxis, wireOf, hn, hs,
     Nat.add_assoc]
 
-/-- ★ The allocated template has the channel of the committed template command at its wires. -/
+/-- The allocated template has the channel of the committed template command at its wires. -/
 theorem cczAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n S : Nat)
     (hn : st.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i)
     (qa qb qc x y z : Fin dim)
@@ -116,7 +116,7 @@ theorem localJ_czJ (A r : Nat) : LocalJ (dim := dim) (czTouched A r) (czJ dim A 
     ((localJ_qrJunk (A + 1) (r + 3) (r + 4) (r + 5)).comp
       (localJ_qrJunk (A + 2) (r + 6) (r + 7) (r + 8)))
 
-/-- ★ **One allocated `CZ` block is `CZ` and its junk**, on inputs clean on the parity
+/-- **One allocated `CZ` block is `CZ` and its junk**, on inputs clean on the parity
 workspace and its nine records. -/
 theorem czCom_channel (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : Nat)
     (hn : s.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i)
@@ -173,7 +173,7 @@ theorem cczAfter_base (st : ACursor) (m : Nat → GExpr) (n : Nat) (hn : st.base
   simpa only [Nat.add_assoc] using h3
 
 set_option maxHeartbeats 1600000 in
-/-- ★★ **The allocated `|CCZ>` template is `CCZ` on its operands, then junk**, on every input
+/-- **The allocated `|CCZ>` template is `CCZ` on its operands, then junk**, on every input
 clean on the parity workspace and the template's 36 records. -/
 theorem ccz_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n S : Nat)
     (hn : st.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i)

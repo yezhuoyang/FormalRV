@@ -52,7 +52,7 @@ open FormalRV.Audit.Vanilla.Compilation.Admission (vaLib)
 
 /-! ## The model -/
 
-/-- ★ **Tasks that cannot overlap.**  `k` tasks of duration `d` on one resource, each started
+/-- **Tasks that cannot overlap.**  `k` tasks of duration `d` on one resource, each started
 after the one before has ended and all ended by `T`: `k·d ≤ T`. -/
 theorem sequential_tasks_le {k d T : ℕ} (s : ℕ → ℕ)
     (hsep : ∀ i, i + 1 < k → s i + d ≤ s (i + 1)) (hend : ∀ i, i < k → s i + d ≤ T) :
@@ -73,7 +73,7 @@ theorem sequential_tasks_le {k d T : ℕ} (s : ℕ → ℕ)
       _ ≤ s k' + d := Nat.add_le_add_right (hs k' (by omega)) d
       _ ≤ T := hend k' (by omega)
 
-/-- ★ **Factories.**  `F` factories, factory `f` delivering `k f` states one latency `L` apart,
+/-- **Factories.**  `F` factories, factory `f` delivering `k f` states one latency `L` apart,
 all by `T` (`k f · L ≤ T`, `sequential_tasks_le`): together they deliver at most `F·T / L`. -/
 theorem factories_deliver_le {F L T : ℕ} (k : Fin F → ℕ) (hk : ∀ f, k f * L ≤ T) :
     (∑ f, k f) * L ≤ F * T := by
@@ -107,7 +107,7 @@ def controlUses (x : String) : Circ → ℕ
 /-- The body of a gadget of the control-eliminated library. -/
 def twinBody (g : String) : Circ := ((GadgetEnv.find vaLib g).map (·.body)).getD .skip
 
-/-- ★ **Every controlled adder cell names the control wire in four Toffolis.** -/
+/-- **Every controlled adder cell names the control wire in four Toffolis.** -/
 theorem cells_name_the_control_four_times :
     controlUses "__cw" (twinBody "!ctl!MAJ") = 4 ∧ controlUses "__cw" (twinBody "!ctl!UMA") = 4 ∧
       controlUses "__cw" (twinBody "!ctl!MAJinv") = 4 := by
@@ -125,7 +125,7 @@ def touchedQubits (m bits : ℕ) : ℕ := m + 4 * bits + 7
 
 /-! ## Limit 2: magic states -/
 
-/-- ★★★ **Limit 2.**  Whatever the schedule: if the 28 factories deliver, one state per 135 µs
+/-- **Limit 2.**  Whatever the schedule: if the 28 factories deliver, one state per 135 µs
 each, the AutoCCZ states of the Toffolis the listing charges by time `T`, then `T` is more than
 88 days. -/
 theorem magic_state_floor (T : ℕ) (k : Fin factoryCount → ℕ)
@@ -141,7 +141,7 @@ theorem magic_state_floor (T : ℕ) (k : Fin factoryCount → ℕ)
   simp only [factoryCount, magicStateLatencyNs, dayNs] at *
   constructor <;> omega
 
-/-- ★★★ **Limit 2, when no constant bit is set**: more than 76 days. -/
+/-- **Limit 2, when no constant bit is set**: more than 76 days. -/
 theorem magic_state_floor_no_constant_bit (T : ℕ) (k : Fin factoryCount → ℕ)
     (hk : ∀ f, k f * magicStateLatencyNs ≤ T)
     (hS : (shCEfree.evalFloorR rsaEnv []).toff ≤ ∑ f, k f) :
@@ -157,7 +157,7 @@ theorem magic_state_floor_no_constant_bit (T : ℕ) (k : Fin factoryCount → �
 
 /-! ## Limit 3: one control wire -/
 
-/-- ★★★ **Limit 3.**  Whatever the schedule, and with unlimited factories, decoders and routing:
+/-- **Limit 3.**  Whatever the schedule, and with unlimited factories, decoders and routing:
 if the merges on the control wire of the program's controlled additions are done one after the
 other, each of 27 rounds of 1,075 ns, and all by time `T`, then `T` is at least
 31,944,497,961,369,600 ns, more than 369 days. -/
@@ -186,7 +186,7 @@ theorem expectedFailures_mono (q : ℕ) {T T' : ℕ} (h : T ≤ T') :
   have h2 : ((q * (T / roundNs) : ℕ) : ℝ) ≤ ((q * (T' / roundNs) : ℕ) : ℝ) := by exact_mod_cast h1
   exact mul_le_mul_of_nonneg_left h2 (by positivity)
 
-/-- ★★ **Within the magic-state floor**: any run that lasts as long as limit 2 demands when no
+/-- **Within the magic-state floor**: any run that lasts as long as limit 2 demands when no
 constant bit is set expects more than 75 logical failures on the touched qubits. -/
 theorem failures_above_magic_floor (T : ℕ) (hT : 6633600735085714 < T) :
     (75 : ℝ) < expectedFailures (touchedQubits 4096 2049) T := by
@@ -195,7 +195,7 @@ theorem failures_above_magic_floor (T : ℕ) (hT : 6633600735085714 < T) :
   rw [paperIdleRate_eq]
   norm_num [touchedQubits, roundNs]
 
-/-- ★★ **Within the control-wire floor**: any run that lasts as long as limit 3 demands expects
+/-- **Within the control-wire floor**: any run that lasts as long as limit 3 demands expects
 more than 365 logical failures on the touched qubits. -/
 theorem failures_above_control_floor (T : ℕ) (hT : 31944497961369600 ≤ T) :
     (365 : ℝ) < expectedFailures (touchedQubits 4096 2049) T := by

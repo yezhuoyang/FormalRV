@@ -20,5 +20,3 @@ status are stated there.
 - [Compile.lean](Compile.lean)
 - [PhysicalLowering.lean](PhysicalLowering.lean)
 - [PPMBridge.lean](PPMBridge.lean)
-- [PPMListing.lean](PPMListing.lean)
-- [RecordBands.lean](RecordBands.lean)

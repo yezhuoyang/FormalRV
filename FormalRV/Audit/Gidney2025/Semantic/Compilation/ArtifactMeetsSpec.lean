@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactMeansSource
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.TopSemantic
-import FormalRV.Descent.Passes.GroundSpec
+import FormalRV.Descent.Passes.Ground.GroundSpec
 
 /-!
 # `Gidney2025.qppm` meets the `gidney2025` specification
@@ -54,7 +54,7 @@ section generic
 variable {SG : GadgetEnv} {SP : Circ} {A : QppmFile} (hP : ArtifactPins SG SP A)
 include hP
 
-/-- ★★★★ **Every source execution at an admitted point meets a row the lowered program meets**,
+/-- **Every source execution at an admitted point meets a row the lowered program meets**,
 for any source with pins: the source executes to its lowering `C` (`hlow`), which preserves trace
 because the source is admitted (`source_tracePres`), so `hsem` applies. -/
 theorem source_semantic_in (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (aenv : ArrEnv)
@@ -91,7 +91,7 @@ theorem source_semantic_in (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) 
   subst e
   exact hsem htp
 
-/-- ★★★★★ **An artifact with pins meets a row its source's lowering meets**, within the synthesis
+/-- **An artifact with pins meets a row its source's lowering meets**, within the synthesis
 budget of its instantiation, at every parameter point where admission and the footprint check
 pass. -/
 theorem artifact_meets_row_in (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
@@ -151,7 +151,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
 include hu hrb ht hb hTab hPmA hPm1A hT hv hr
 
-/-- ★★★★ **Every source execution at an admitted point meets the `gidney2025` row with any
+/-- **Every source execution at an admitted point meets the `gidney2025` row with any
 `outcomes` column the lowered program meets.**  The source executes to the lowered program `topCmd`
 (`top_lowering`), which preserves trace because the source is admitted (`source_tracePres`), so
 `hsem` applies. -/
@@ -171,7 +171,7 @@ theorem source_semantic_of (O : Outcomes)
       exact top_lowering F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr G)
     hsem D n hD hadm Cs hCs
 
-/-- ★★★★ **Every source execution at an admitted point meets the `gidney2025` row**, under the
+/-- **Every source execution at an admitted point meets the `gidney2025` row**, under the
 paper's Assumption 2 and the instance's margin (`top_semantic`). -/
 theorem source_semantic (hA2 : Assumption2 u) (hmargin : SuccessMargin u) (D n : Nat)
     (hD : D ≤ u "dim")
@@ -184,7 +184,7 @@ theorem source_semantic (hA2 : Assumption2 u) (hmargin : SuccessMargin u) (D n :
     (top_semantic F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr hA2 hmargin)
     D n hD hadm Cs hCs
 
-/-- ★★★★★ **`Gidney2025.qppm` meets the `gidney2025` row with any `outcomes` column the lowered
+/-- **`Gidney2025.qppm` meets the `gidney2025` row with any `outcomes` column the lowered
 program meets**, within the synthesis budget of its instantiation, at every parameter point
 meeting the row's `requires` where admission and the footprint check pass. -/
 theorem artifact_meets_spec_of (O : Outcomes)
@@ -216,7 +216,7 @@ theorem artifact_meets_spec_of (O : Outcomes)
     hsem policy eps hpol D Bmax Rmax ab mb ma n hcert hD hA hR hM hadm f F' sites r hfit hsites
     hrec
 
-/-- ★★★★★ **`Gidney2025.qppm` meets `gidney2025`**, within the synthesis budget of its
+/-- **`Gidney2025.qppm` meets `gidney2025`**, within the synthesis budget of its
 instantiation, at every parameter point meeting the row's `requires` where admission and the
 footprint check pass, under the paper's Assumption 2. -/
 theorem artifact_meets_spec (hA2 : Assumption2 u) (hmargin : SuccessMargin u)

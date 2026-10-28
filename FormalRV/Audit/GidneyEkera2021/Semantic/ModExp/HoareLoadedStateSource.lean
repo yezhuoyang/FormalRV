@@ -1,9 +1,11 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateValue
 
 /-!
-The arithmetic expressions in the actual gModExpIdealLoaded postcondition.
-These pins and evaluators concern its two data columns; they do not stand for a
-proof of the complete four-sum quantum assertion or the whole gadget specTriple.
+# The data columns of the `gModExpIdealLoaded` postcondition
+
+This module states the arithmetic expressions of the `gModExpIdealLoaded` postcondition's two data
+columns: `postLow` and `postHigh`, the low and high halves of the source's `geModState`. They do not
+stand for a proof of the complete four-sum quantum assertion or of the gadget's spec triple.
 -/
 
 set_option autoImplicit false

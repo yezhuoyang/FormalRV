@@ -1,29 +1,11 @@
-/-
-  FormalRV.Qualtran.Bridge — Python→Lean shim for Qualtran.
+/-!
+# Lean mirrors of Qualtran types
 
-  Phase A.6 of the paper plan (`PAPER_PLAN.md`). Qualtran provides
-  engineering-layer scaffolding for L2 logical gadgets (arithmetic,
-  RSA phase estimation) and a Beverland-style surface-code physical
-  cost model.  Qualtran has NO qLDPC support (verified across the
-  Qualtran source tree, `notes/qualtran-2024.md`); the L4 qLDPC
-  content of our framework is novel.
-
-  This file is the bridge: Lean shim structures mirroring Qualtran
-  Python types so corpus-paper instantiation (Phase C) can name
-  Qualtran objects without round-tripping through Python.
-
-  Mirrors `Qualtran/qualtran/surface_code/physical_parameters.py`
-  (read 2026-05-15 13:44).  The Qualtran `@frozen class
-  PhysicalParameters` carries:
-
-      physical_error : float = 1e-3          -- two-qubit physical err rate
-      cycle_time_us  : float = 1.0           -- error-correction cycle time
-
-  with named factory methods `make_beverland_et_al` and
-  `make_gidney_fowler` for the two canonical superconducting models.
-  Float is unavailable Nat-domain; we encode `physical_error` in 1/1000
-  units and `cycle_time_us` in 1/10 μs units.  A later tick can refine
-  to mathlib `Real` once needed.
+This module defines Lean structures mirroring Qualtran Python types, so that paper instances can name
+Qualtran objects without going through Python. `QualtranPhysicalParameters` mirrors Qualtran's
+surface-code `PhysicalParameters`, with the physical error rate in thousandths and the cycle time in
+tenths of a microsecond, and `default_params`, `beverland_superconducting_realistic` and
+`gidney_fowler_realistic` are its named models. `QualtranBloqSignature` mirrors a bloq signature.
 -/
 
 namespace FormalRV.Qualtran
@@ -59,8 +41,7 @@ def gidney_fowler_realistic : QualtranPhysicalParameters :=
 
 /-- Lean mirror of a Qualtran bloq signature: the name + the
 T-count Qualtran's compiler attributes to the bloq.  Used to
-cross-check Lean-derived counts against Qualtran's numbers in
-Phase C. -/
+cross-check Lean-derived counts against Qualtran's numbers. -/
 structure QualtranBloqSignature where
   name : String
   t_count : Nat

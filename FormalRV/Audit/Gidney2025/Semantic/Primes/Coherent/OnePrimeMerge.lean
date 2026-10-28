@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage5
 
 /-!
-The third loop's branch sign and the reverse third loop's sign cancel at every member: their
-product depends on the reading of the records alone and has modulus `1 / √2^N`, so the branches
-merge once the records are forgotten.
+# Third-loop branch signs cancel and the branches merge
+
+The third loop's branch sign and the reverse third loop's sign cancel at every member: `sign_cancel` shows
+that their product depends on the reading of the records alone, and `κrec_norm` that the merged sign `κrec`
+has modulus `1 / √2^N`, so the branches merge once the records are forgotten.
 -/
 
 set_option autoImplicit false
@@ -23,7 +25,7 @@ noncomputable def κrec (w : String → Nat) (M : Nat) : ℂ :=
   (-1 : ℂ) ^ ((List.range ((w "W3a" - 2) * w "W3b")).foldl (fun acc t ↦ acc + bitN M t) 0) /
     (Real.sqrt ((2 : ℝ) ^ nRec w) : ℂ)
 
-/-- ★ the two loops' signs cancel up to the reading's own sign -/
+/-- the two loops' signs cancel up to the reading's own sign -/
 theorem sign_cancel (T : Tables) (w3 w5 : String → Nat) (hw : w5 "w3" = w3 "w3") (hA : w5 "W3a" = w3 "W3a")
     (hB : w5 "W3b" = w3 "W3b") (he : w5 "ell" = w3 "ell") (hi : w5 "i" = w3 "i") (M d : Nat) :
     l3κ T (bindValues w3 "rec" M) d * sgnS T (bindValues w5 "rec" M) d = κrec w3 M := by
@@ -46,7 +48,7 @@ theorem sign_cancel (T : Tables) (w3 w5 : String → Nat) (hw : w5 "w3" = w3 "w3
         rw [pow_add]; ring
     _ = (-1 : ℂ) ^ P / (Real.sqrt ((2 : ℝ) ^ nRec w3) : ℂ) := by rw [h1, one_mul]
 
-/-- ★ the merged sign has modulus `1 / √2^N` -/
+/-- the merged sign has modulus `1 / √2^N` -/
 theorem κrec_norm (w : String → Nat) (M : Nat) :
     (2 ^ nRec w : ℂ) * (κrec w M * star (κrec w M)) = 1 := by
   set P := (List.range ((w "W3a" - 2) * w "W3b")).foldl (fun acc t ↦ acc + bitN M t) 0

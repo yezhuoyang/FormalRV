@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutInstrument
-import FormalRV.QParamSpec.Hoare.RecordFamily
+import FormalRV.QParamSpec.Hoare.Record.RecordFamily
 import FormalRV.QParamSpec.Basis.BasisAct
 
 /-!
-The actual X-readout instrument satisfies classical reconstruction and has the selected
-subnormalized branches needed by conditional ensures. This does not yet implement a parsed
-conditional row; the source clause, record-placement bridge and row binding remain required.
+# Classical reconstruction and selected branches of the X-readout instrument
+
+This module shows that the actual X-readout instrument satisfies classical reconstruction
+(`chain_family_classical`) and has the selected subnormalized branches that conditional `ensures` clauses
+need (`recorded_family_selected`, `chain_family_selected`). It does not implement a parsed conditional row:
+the source clause, the record-placement bridge and the row binding remain required.
 -/
 
 set_option autoImplicit false

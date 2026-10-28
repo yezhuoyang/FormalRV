@@ -3172,7 +3172,7 @@ let restore e s =
   if e.seam != s.s_seam then e.seam <- None
 
 (* `magic_in |K> -> LogicalAncilla[lo, hi)` (prefetch-magic, owner decision 2026-10-07; syntax and
-   admission by formalrv-54, `Qec_magic_in`): the callee's clause blocks hold a state its caller
+   admission, `Qec_magic_in`): the callee's clause blocks hold a state its caller
    delivered.  In the .qec they are the callee's own frame blocks; here every `alloc
    LogicalAncilla` is a fresh group of its own unit, so the clause blocks are the CALLER's group:
    - the callee gets one address formal per clause, `rv_magicin<i>`, appended to its formals; its

@@ -1,9 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Admission
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Contract
 
-/-! The actual fourth-step copy calls consume the maintained cascade contract.
-The parsed residue writer owns every full-width window, including zero padding.
-This module proves the copy handoffs, not the intervening arithmetic or its phases. -/
+/-!
+# Fourth-step copy calls and the residue window
+
+The actual fourth-step copy calls consume the maintained cascade contract. The parsed residue writer owns
+every full-width window, including zero padding. This module proves the copy handoffs, not the intervening
+arithmetic or its phases. `copy_rows` and `register_handoffs` give the copies, `writer_handoffs` the writer
+handoffs and `padding_zero` the zero padding; `former_padding_regression` and `former_geometry_regression`
+exhibit the layouts that a bound on the logical residue alone admitted, and `template_input_has_witness`,
+`template_input_rejects_padding` and `template_input_rejects_workspace` check the basis template.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -260,7 +267,7 @@ theorem work_cells (F : Nat) (c : Ctx) (v : String → Nat)
     cases carry <;>
       simp only [workBand, Bool.false_eq_true, if_false, if_true] at hlo hhi ⊢
     all_goals
-      rw [wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi (valN_lit _ _ _ _) (by decide),
+      rw [wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi (evalF_lit_any _ _ _ _) (by decide),
         Nat.add_sub_cancel_left,
         stride_cells _ _ (by decide)]
   rw [cellsEq_ketConst_stride _ _ _ _ _ _ _ _ hw]
@@ -276,7 +283,7 @@ theorem data_cells (F : Nat) (c : Ctx) (v : String → Nat)
       (by simp [evalF_add_any, evalF_var_any, evalF_lit_any, hv, Nat.cast_add])
       (by simp [evalF_add_any, evalF_mul_any, evalF_var_any, evalF_lit_any, hv, hn,
         Nat.cast_add, Nat.cast_mul]; ring)
-      (valN_lit _ _ _ _) (by decide), Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
+      (evalF_lit_any _ _ _ _) (by decide), Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
   · exact valN_toN hx
 
 theorem window_value (F : Nat) (c : Ctx) (v : String → Nat)
@@ -285,8 +292,8 @@ theorem window_value (F : Nat) (c : Ctx) (v : String → Nat)
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
   exact valN_mod _ _ _ _ _ _ _
     (valN_shr _ _ _ _ _ _ _ (vv "res")
-      (valN_mul _ _ _ _ _ _ _ (vv "j") (vv "w4")))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "w4")) (Nat.two_pow_pos _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "j") (vv "w4")))
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "w4")) (Nat.two_pow_pos _)
 
 theorem source_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
@@ -294,19 +301,19 @@ theorem source_cells (F : Nat) (c : Ctx) (v : String → Nat)
     writerCells gDefs F c addressed =
       state v (v "res") (v "acc") (window v (v "res")) := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have va := valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
-  have vp := valN_add _ _ _ _ _ _ _ (vv "ppBase")
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "w4"))
+  have va := evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
+  have vp := evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "w4"))
   have vz := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "addrBase") va
   have vw := HoareLoop1Contract.range_word F c _ _ _ _ _ _
     (window_value F c v hv) (vv "addrBase") va
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
   have ac := data_cells F c v hv "accBase" _ _ (v "f" + 1) (v "acc")
-    (valN_add _ _ _ _ _ _ _ (vv "f") (valN_lit _ _ _ _)) (vv "acc")
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "f") (evalF_lit_any _ _ _ _)) (vv "acc")
   have re := data_cells F c v hv "resBase" _ _ (v "W4" * v "w4") (v "res")
-    (valN_mul _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
   have rr := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "cb")
-    (valN_add _ _ _ _ _ _ _ (vv "cb") (HoareLoop4Admission.size_value F c v hv))
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (HoareLoop4Admission.size_value F c v hv))
   constructor <;>
     simp only [input, addressed, inputWith, writerCells_tensor, work_cells F c v hv,
       addressBand, productBand, recordBand, vz, vw, pp, ac, re, rr,

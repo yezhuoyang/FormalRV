@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAnfReadoutRelease
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubActionConsume
 
-/-! Measured subtraction followed by the live-tree readout correction and release.
-The subtraction is consumed through its canonical row. Old records are transported
-only as a marginal, and the explicit cleanup mixture is forgotten at its boundary. -/
+/-!
+# Measured subtraction, then live-tree readout correction and release
+
+This module composes the measured subtraction with the live-tree readout correction and release. The
+subtraction is consumed through its canonical row (`subtraction_row_transport`); old records are transported
+only as a marginal, and the explicit cleanup mixture `cleanup` is forgotten at its boundary
+(`cleanup_avoids`, `branch_zero`, `bandOverW_id`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -18,7 +23,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_succ bandOverW_off)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open HoareLoop1Lowering (mxBase mxCommand ventCommand relBase releaseCommand)
 open HoareLoop1AdderContract (recordBase)
 open HoareAddNoCarryCoherent (recs mem_recs)

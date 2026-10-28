@@ -1,25 +1,22 @@
-/-
-  FormalRV.Shor.Program.Gidney2025ResidueDeviation: the deviation of the truncated residue sum
-  (Gidney 2025, main.tex l.367-404, eq. deviated-sum-2), with an explicit constant.
-
-  The circuit adds `A` table entries `((s mod L mod N) >> t) mod T`, `T = N >> t`, in an
-  accumulator modulo `T`.  When the untruncated terms add up to `X` modulo `L` (`X < L`) and
-  `2^f · |L bmod N| < N`, the accumulated word is within cyclic distance
-
-      (2^f·(A + 1) + T·(A - 1)) / 2^f  ≤  A·(1 + (T + 1)/2^f) + 1
-
-  of `(X mod N) >> t` (`truncated_sum_deviation`, `truncated_sum_devDelta`).  The proof keeps the
-  cancellation between the `A` floor errors (each in `(-1, 0]`) and the wraps modulo `N` (each
-  adds `N mod 2^t < 2^t`, so `≥ 0`): their sum stays in `(-A, A)`, not `(-A, 2A)`.
-
-  `windowed_sum_deviation` is the statement for the windowed table of the residue number system,
-  and `contribOf_sum_deviation` joins it with the reconstruction `crt_sum_contribOf`.
--/
 import Mathlib.Tactic
 import FormalRV.Shor.Program.Gidney2025ResidueCRT
 import FormalRV.Shor.Program.Gidney2025ResidueDistance
 import FormalRV.Arithmetic.Windowed.WindowedArith
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Deviation bound for the truncated residue sum of Gidney 2025
+
+This module bounds the deviation of the truncated residue sum (Gidney 2025, main.tex l.367–404, eq.
+deviated-sum-2) with an explicit constant. The circuit adds `A` table entries
+`((s mod L mod N) >> t) mod T`, `T = N >> t`, in an accumulator modulo `T`; when the untruncated
+terms sum to `X` modulo `L` (`X < L`) and `2^f · |L bmod N| < N`, the accumulated word is within
+cyclic distance `devDelta A T f = A·(1 + (T + 1)/2^f) + 1` of `(X mod N) >> t`
+(`truncated_sum_deviation`, `truncated_sum_devDelta`). The proof keeps the cancellation between the
+`A` floor errors and the wraps modulo `N`, so their sum stays in `(-A, A)` (`dev_core`).
+`windowed_sum_deviation` is the statement for the windowed table of the residue number system, and
+`contribOf_sum_deviation` joins it with `crt_sum_contribOf`.
+-/
 
 set_option autoImplicit false
 
@@ -106,7 +103,7 @@ private theorem exists_signed_residue (L N : ℕ) (hN : 0 < N) :
     rw [abs_of_nonpos (by omega), Nat.cast_sub hlt.le]
     omega
 
-/-- ★★ **T3, the deviation of the truncated sum (eq. deviated-sum-2 with an explicit constant).**
+/-- **T3, the deviation of the truncated sum (eq. deviated-sum-2 with an explicit constant).**
 A family of `A` numbers `s a` below `L` whose sum is `X` modulo `L` (`X < L`), each reduced modulo
 `N`, cut at `2^t` and reduced modulo `T = N / 2^t`, adds up to a word within cyclic distance
 `(2^f·(A + 1) + T·(A - 1)) / 2^f` of `(X mod N) / 2^t`, when `2^f · |L bmod N| < N`. -/
@@ -206,7 +203,7 @@ theorem truncated_sum_deviation {ι : Type*} (S : Finset ι) (s : ι → ℕ) (L
     _ ≤ 2 ^ f * (S.card + 1) + N / 2 ^ t * (S.card - 1) :=
       Nat.add_le_add_left (Nat.mul_le_mul_left _ hq) _
 
-/-- ★★ **T3 with the design's constant** `δ = A·(1 + (T+1)/2^f) + 1`. -/
+/-- **T3 with the design's constant** `δ = A·(1 + (T+1)/2^f) + 1`. -/
 theorem truncated_sum_devDelta {ι : Type*} (S : Finset ι) (s : ι → ℕ) (L N t f X : ℕ)
     (hs : ∀ a ∈ S, s a < L) (hX : X < L) (hcong : ∑ a ∈ S, s a ≡ X [MOD L])
     (hdev : 2 ^ f * (if L % N < (N + 1) / 2 then L % N else N - L % N) < N) :
@@ -229,7 +226,7 @@ theorem truncated_sum_devDelta {ι : Type*} (S : Finset ι) (s : ι → ℕ) (L 
     _ ≤ S.card * (N / 2 ^ t + 1) + (S.card + 1) * 2 ^ f := by
         rw [Nat.mul_comm (2 ^ f), Nat.add_comm]; exact Nat.add_le_add_right h2 _
 
-/-- ★★ **T3 for the windowed table sum** (the program's `lookup4Val` over `W` windows of `w` bits;
+/-- **T3 for the windowed table sum** (the program's `lookup4Val` over `W` windows of `w` bits;
 `w = 1` is the paper's bit-selected `C_{j,k}`): `n` moduli `p i` with `L = ∏ p i`, coefficients
 `u i` that reconstruct `X` from its residues modulo `L`, and every residue within `W·w` bits. -/
 theorem windowed_sum_deviation (p u : ℕ → ℕ) (n W w N t f X : ℕ)
@@ -274,7 +271,7 @@ theorem windowed_sum_deviation (p u : ℕ → ℕ) (n W w N t f X : ℕ)
   rw [card_product, card_range, card_range, sum_product] at h
   exact h
 
-/-- ★★ **T2 and T3 together, for `contribOf`**: distinct primes below `2 ^ 128`, each within
+/-- **T2 and T3 together, for `contribOf`**: distinct primes below `2 ^ 128`, each within
 `W·w` bits. The windowed, truncated table sum of `approxModexp` is within `devDelta (n·W) T f` of
 `(X mod N) / 2^t` on the circle of `T = N / 2^t` points. -/
 theorem contribOf_sum_deviation (p : ℕ → ℕ) (n W w N t f X : ℕ)

@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Defs
 
+/-!
+# GE2021 gadget rows: formals and counts
+
+This module proves two kernel facts about the row list `geRows`: `f_params` shows that each row's
+formals are the parameters of the source gadget it names, and `f_counts` that the counts computed under
+the pass option `compileKW false .autoOpen` equal each row's `countsExpected`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

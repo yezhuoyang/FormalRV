@@ -1,4 +1,4 @@
-"""Generate compiler/lib/qppm_to_qec/clifford_t_words.ml from FormalRV/Descent/Passes/CliffordTCerts.lean.
+"""Generate compiler/lib/qppm_to_qec/clifford_t_words.ml from FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean.
 
 The Lean file holds the kernel-checked Clifford+T words `cert e neg` for rotations by +-pi/2^e,
 4 <= e <= 32, as item codes `8*ax + 2*k + neg` (ax 0 = P, 1 = Q, 2 = Y; k = 1 Pauli, 2 pi/4,
@@ -13,7 +13,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "FormalRV/Descent/Passes/CliffordTCerts.lean"
+SOURCE = ROOT / "FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean"
 TARGET = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "compiler/lib/qppm_to_qec/clifford_t_words.ml"
 
 text = SOURCE.read_text(encoding="utf-8")
@@ -38,7 +38,7 @@ if set(words) != expected or set(table) != expected or any(table[k] != k for k i
 digest = hashlib.sha256(SOURCE.read_bytes()).hexdigest()
 lines = [
     "(* GENERATED - do not edit by hand.  Producer: scripts/generators/gen_clifford_t_words.py from",
-    "   FormalRV/Descent/Passes/CliffordTCerts.lean (sha256 " + digest + ").",
+    "   FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean (sha256 " + digest + ").",
     "",
     "   The kernel-checked Clifford+T words of `ctPolicy` for rotations by +-pi/2^e, 4 <= e <= 32,",
     "   as item codes 8*ax + 2*k + neg: ax 0 = P (the request axis), 1 = Q (the next Pauli on the",

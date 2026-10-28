@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddCall
 
+/-!
+# The words the loaded lookup-add `gLaRwAtLoaded` passes through
+
+This module defines the words of `gLaRwAtLoaded`: two window copies load the zone's address, the
+lookup-add adds the addressed entry into the target runway, and the two copies are undone (`lwX1` to
+`lwX4`, with the zone stride `lwS` and the layout `LWLay`). It proves that the copies load the zone with
+the exponent and multiplicand windows (`lw_addr`), that the lookup-add admits the loaded word (`lw_A3`),
+and that after the uncopies the target holds `runwayLookupAdd` and the zone is clear again (`lw_final`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -188,7 +198,7 @@ theorem lw_tgt (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Na
   exact getRegN_congr (fun j hj ↦ by
     simp (disch := omega) only [lwX2, lwX1, lwPreN, lwClrN, testBit_cwN_out, testBit_setRegN_out])
 
-/-- ★ the lookup-add admits the loaded word -/
+/-- the lookup-add admits the loaded word -/
 theorem lw_A3 (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Nat) :
     laPreN P L ob (wE + wM) (zb + (wE + wM)) (zb + 2 * (wE + wM))
       (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) ctrl cb W
@@ -207,7 +217,7 @@ theorem lw_A3 (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Nat
     simp (disch := omega) only [lwX2, lwX1, lwPreN, lwClrN, testBit_cwN_in, testBit_cwN_out,
       testBit_setRegN_in, testBit_setRegN_out, Nat.zero_testBit, Nat.sub_self]
 
-/-- ★ after the uncopies: the target holds `runwayLookupAdd`, the zone is clear again -/
+/-- after the uncopies: the target holds `runwayLookupAdd`, the zone is clear again -/
 theorem lw_final (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : Nat) :
     copyWindowN (lwX4 P L g tg ob zb ctrl cb eb ew sb k wE wM W tOff T z) wE eb ew zb wE =
       setRegN (lwQN P L g tg ob zb (lwS wE wM) ctrl eb ew sb k wE wM tOff T z) cb

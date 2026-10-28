@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.RFoundGenericAndAssembly
 
+/-!
+# Partial measurement of a basis-vector outcome
+
+This module gives the partial-measurement API for a basis-vector outcome on the first register. It
+defines the selected-slice index `partial_meas_index` and proves the formula
+`prob_partial_meas_basis_vector`, its tensor-product form `prob_partial_meas_basis_kron_vec`, and
+the QPE case `prob_partial_meas_qpe_phase_state_kron`: measuring `qpe_phase_state ⊗ ψ` gives the
+ideal QPE amplitude scaled by the eigenstate's norm, with the normalized corollary
+`prob_partial_meas_qpe_phase_state_kron_pure`.
+-/
 
 namespace FormalRV.SQIRPort
 

@@ -1,5 +1,5 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopLowering
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopRecursiveRecords
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopLowering
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopRecursiveRecords
 import FormalRV.Compile.Lowering.Scoped.ScopedConditionAdmission
 import FormalRV.Examples.CompilerExport.ScopedLoopExit
 

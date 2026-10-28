@@ -1,13 +1,20 @@
 import FormalRV.Descent.Passes.P2bContract.SrcChk
 
-/-! # `srcChk` is sound -/
+/-!
+# Soundness of the source checker `srcChk`
+
+This module proves `srcChk_sound`: when `srcChk` accepts a source circuit whose calls are defined
+(`callOK`), every wire of a lowered execution `C` (`GAt`) is in the checked wire list, and a
+control-free walk certifies that `C` is well typed (`ChkFacts`).  The helper lemmas `gateOK_one`,
+`gateOK_two` and `gateOK_three` decode the checker's per-gate bound and distinctness test.
+-/
 
 set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.P2bContract
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+open FormalRV.SQIRPort.ControlChannel
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
@@ -26,7 +33,7 @@ theorem gateOK_three {bd a b t : Nat} (hbd : bd ≤ dim) (h : gateOK bd [a, b, t
     a < dim ∧ b < dim ∧ t < dim ∧ a ≠ b ∧ a ≠ t ∧ b ≠ t := by
   simp [gateOK] at h; omega
 
-/-- ★★ **The checker is sound**: every wire of a source execution is in the checked list, and a
+/-- **The checker is sound**: every wire of a source execution is in the checked list, and a
 control-free walk certifies a well-typed execution. -/
 theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
     ∀ (F : Nat) (env : VarEnv) (off : Nat) (c : Circ) (C : BaseCom dim) (r : List Nat × Bool),
@@ -85,7 +92,8 @@ theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
           simp only [Option.some.injEq] at hr; subst hr
           rw [GAt.unique hC (gat_CCX gs ae dim env off a b t)]
           obtain ⟨ha, hb, ht, hab, hat, hbt⟩ := gateOK_three hbd hg
-          refine ⟨fun w hw ↦ ?_, fun _ ↦ wt_ccx_of ha hb ht hab hat hbt⟩
+          refine ⟨fun w hw ↦ ?_, fun _ ↦
+            FormalRV.Framework.BaseUCom.CCX_well_typed _ _ _ ha hb ht hab hat hbt⟩
           rcases mem_support_CCX _ _ _ w hw with h | h | h <;> simp [h]
         · cases hr
     | measure q k =>

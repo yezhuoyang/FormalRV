@@ -78,7 +78,7 @@ From the repository root:
 
 ```text
 dune runtest --root ftq_vm/ocaml
-python -m unittest discover -s ftq_vm -p "test_*.py"
+python3 -m unittest discover -s ftq_vm -p "test_*.py"
 ```
 
 The compiler regression checks 19 malformed statement payloads, six hidden/escaped-scalar

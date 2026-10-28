@@ -1,18 +1,24 @@
 import FormalRV.Compile.Validation.ValidatedAdaptive
 
 /-!
-Composition for finite sequences of actual checked adaptive units. A certificate supplies only
-segment boundaries. The checker compares both flattened instruction streams with the original
-programs, validates every complete unit, and checks disjoint physical, syndrome, and record bands
-across the entire sequence. Dropped, duplicated, or unaccounted instructions cannot pass.
+# Composition of checked adaptive units into sequences
 
-Source execution interprets only source segments. Target execution interprets target segments,
-using source destinations solely to observe the outcome-record renaming. Both retain complete
-classical stores, so later writes really overwrite earlier source records. The theorem is
-branchwise for every outcome trace; matrices remain unnormalized and may include spectators.
-An invariant theorem derives validity on all reachable intermediate states from initial code-space
-membership and static operator laws. Arbitrary control flow and text parsing remain outside this
-sequence theorem.
+This module composes finite sequences of actual checked adaptive units. A certificate supplies only
+`Segment` boundaries. The checker `check` (sound by `check_sound`) compares both flattened instruction
+streams with the original programs, validates every complete unit, and checks disjoint physical,
+syndrome, and record bands across the entire sequence (`Fresh`). Dropped, duplicated, or unaccounted
+instructions cannot pass. `checked_sequence_correct`, `checked_sequence_records` and
+`checked_sequence_correct_of_codespace` state the result.
+
+## Semantics and scope
+
+Source execution (`runSource`) interprets only source segments. Target execution (`runTarget`)
+interprets target segments, using source destinations solely to observe the outcome-record renaming.
+Both retain complete classical stores, so later writes really overwrite earlier source records. The
+theorem is branchwise for every outcome trace; matrices remain unnormalized and may include spectators.
+An invariant theorem (`ready_of_codespace`, from `OperatorLaws`) derives validity on all reachable
+intermediate states from initial code-space membership and static operator laws. Arbitrary control flow
+and text parsing remain outside this sequence theorem.
 -/
 
 namespace FormalRV.Compile.ValidatedSequence

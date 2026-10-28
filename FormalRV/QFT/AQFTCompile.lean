@@ -1,28 +1,16 @@
-/-
-  FormalRV.QFT.AQFTCompile — an ACTUAL Clifford+T compiler for the
-  inverse-QFT phase ladder of Shor's QPE, with derived approximation
-  error.  No existence axiom: `compileLadder` is a real circuit
-  transformation, proven to emit only Clifford+T gates, and its total
-  approximation error is the closed-form geometric tail
-  (`ApproxQFT.aqft_ladder_error_budget`).
-
-  ## What this is
-
-  The inverse QFT (`FormalRV.Framework.BaseUCom.QFTinv`) is a ladder of
-  controlled rotations `controlled_Rz q t (−π/2^m)` plus Hadamards.  The
-  `controlled_Rz` decomposition uses the half-angle `R_z(∓π/2^{m+1})`, so
-  a ladder rotation is exactly Clifford+T iff `m ≤ 1`
-  (`m=0 → S†/S = CZ`, `m=1 → T†/T = controlled-S†`).  The approximate
-  ("banded") QFT keeps `m < cutoff` and DROPS the rest; with `cutoff ≤ 2`
-  the output is exactly Clifford+T (`compileLadder_isCliffordT`), and the
-  dropped rotations contribute the derived error budget.
-
-  This compiles the QFT layer; the modular-exponentiation layer of QPE is
-  already exact Clifford+T, so together they compile QPE's circuit to
-  Clifford+T up to the stated, derived error.
--/
 import FormalRV.QPE.QPE
 import FormalRV.Core.ApproxQFT
+
+/-!
+# A Clifford+T compiler for the approximate inverse-QFT phase ladder
+
+This module compiles the inverse-QFT phase ladder of QPE: `compileRot` keeps a ladder rotation
+`PhaseRot` (the gate `controlled_Rz q t (−π/2^m)`) when its depth `m` is below the cutoff and drops
+it otherwise, and `compileLadder` sequences the compiled rotations. It proves that for a cutoff of
+at most 2 the output is Clifford+T (`compileLadder_isCliffordT`, from
+`controlled_Rz_isCliffordT_depth0` and `controlled_Rz_isCliffordT_depth1`), and that the summed
+error of the dropped rotations is at most `2π/2^c` (`ApproxQFT.aqft_ladder_error_budget`).
+-/
 
 namespace FormalRV.Framework.AQFTCompile
 
@@ -129,14 +117,7 @@ theorem compileLadder_isCliffordT {dim : Nat} (c : Nat) (hc : c ≤ 2)
     dropped-rotation drop errors — each `‖R_z(−π/2^m) − I‖ ≤ π/2^m`
     (`ApproxQFT.dropRotationError_le`) — over the dropped depths `m ≥ c`,
     which is the closed-form geometric tail `≤ 2π/2^c`
-    (`ApproxQFT.aqft_ladder_error_budget`).  Restated here as the
-    compiler's headline error guarantee, and it `→ 0` as `c` grows. -/
-
-/-- **Compiler error budget.**  The total approximation error of the
-    cutoff-`c` AQFT ladder — summed over every dropped depth `c ≤ m < n`
-    of its derived per-rotation drop cost — is at most `2π/2^c`. -/
-theorem compileLadder_error_budget (c n : ℕ) (hcn : c ≤ n) :
-    ∑ m ∈ Finset.Ico c n, (Real.pi / 2 ^ m) ≤ 2 * Real.pi / 2 ^ c :=
-  aqft_ladder_error_budget c n hcn
+    (`ApproxQFT.aqft_ladder_error_budget`), the compiler's error guarantee;
+    it `→ 0` as `c` grows. -/
 
 end FormalRV.Framework.AQFTCompile

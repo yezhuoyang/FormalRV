@@ -3,9 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Fram
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop2Pairs
 
 /-!
-The fourth loop's parsed row on pairs of its members, polarized over its amplitude table
-(`family_pair`): with the loop's records forgotten, every pair of input labels moves to the pair
-of output labels.
+# Fourth-loop row on pairs of members
+
+This module reads the fourth loop's parsed row on pairs of its members, polarized over its amplitude table
+(`family_pair`): with the loop's records forgotten, every pair of input labels moves to the pair of output
+labels. `l4_pair` states it for the `gLoop4` row.
 -/
 
 set_option autoImplicit false
@@ -29,7 +31,7 @@ open HoareLoop4LoopLabels (accumulator)
 open HoareAddNoCarryCoherent (recs)
 open HoareDlogTables (Tables)
 
-/-- ★ the `gLoop4` row on a pair of its members -/
+/-- the `gLoop4` row on a pair of its members -/
 theorem l4_pair (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (v s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

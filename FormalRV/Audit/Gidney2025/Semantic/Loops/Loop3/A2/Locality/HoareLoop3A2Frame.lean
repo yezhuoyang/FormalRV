@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Parameters
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Wires outside the A2 step's work bands
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module supplies the frame facts of the A2 step: a wire `Outside` the step's work bands is avoided
+by both copies (`copy_avoids`) and differs from every record and helper wire (`record_ne`, `helper_ne`).
+Caller proofs that use a callee body or callee-body locality are not part of this module; the
+composition is to be rebuilt through parsed pre/postconditions (see the semantic gap map).
 -/
 
 set_option autoImplicit false
@@ -18,6 +20,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open HoareLoop3LookupContract (StepLayout)
 open HoareLoop3A2Lowering
+open HoareLoop3CopyContract (copyC)
 open HoareLoop3State (recordCount)
 
 structure Outside (v : String → Nat) (q : Nat) : Prop where

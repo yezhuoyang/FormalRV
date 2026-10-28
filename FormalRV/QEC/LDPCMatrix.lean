@@ -1,32 +1,14 @@
-/-
-  FormalRV.Framework.LDPCMatrix — GF(2) matrix primitives for
-  LDPC lattice surgery.
+/-!
+# GF(2) matrix primitives for LDPC lattice surgery
 
-  We need a handful of GF(2) (binary-field) matrix operations
-  to verify the structural constraints of qLDPC surgery gadgets
-  per qianxu Appendix C:
-
-    * vector XOR (= addition in GF(2))
-    * linear combination of matrix rows by a Bool selection vector
-    * horizontal concatenation of two row blocks
-    * vertical concatenation
-    * dimension and parity-check-matrix consistency
-
-  We represent a GF(2) matrix as `List (List Bool)` with no
-  Mathlib dependency.  All ops are decidable on concrete matrices.
-
-  ## Why this matters for surgery verification
-
-  A surgery gadget's merged-code parity matrix `H̃_X` is built
-  by block concatenation of the data code's `H_X`, the
-  ancilla's `H_X'`, and the connection matrix `f_X'`.  The
-  framework verifies that the target logical `P̄` lies in the
-  row span of `H̃_X` — a one-line equality `row_combination
-  span_witness merged_hx = target_pauli` over GF(2).
-
-  This is the structural correctness condition (the "kernel of
-  H_X'^T" condition in the paper, restated as a row-span
-  membership of the merged matrix).
+This module represents GF(2) vectors and matrices as `BoolVec` (`List Bool`) and `BoolMat` (a list
+of rows) without Mathlib, and defines the decidable operations used to check the structure of qLDPC
+surgery gadgets: `vec_xor`, `zero_vec`, `row_combination` (the GF(2) sum of the rows a selection
+vector picks), block concatenation `hcat` and `vcat`, the shape predicates `matrix_has_n_cols` and
+`matrix_well_shaped`, and the weight checks `max_column_weight`, `max_row_weight` and `is_qldpc`. A
+surgery gadget's structural condition is the row-span identity
+`row_combination span_witness merged_hx = target_pauli` over these operations. The file ends with
+`rfl` smoke checks on small matrices.
 -/
 
 namespace FormalRV.Framework.LDPC

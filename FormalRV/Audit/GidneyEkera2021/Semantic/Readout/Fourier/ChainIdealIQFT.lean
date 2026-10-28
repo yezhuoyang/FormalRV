@@ -1,68 +1,50 @@
+import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
-import FormalRV.QParamSpec.Basis.CosetReadout
+import FormalRV.QParamSpec.Basis.Coset.CosetReadout
 import FormalRV.Verifier.ProofGate
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
-
 /-!
-# `FormalRV.Audit.GidneyEkera2021.Semantic.ChainIdealIQFT` — `gIdealIQFT`'s row, from its loop
+# The `gIdealIQFT` loop as two inverse-QFT ladders
 
-★★★★★★ **THE IQFT ARM'S TOP GADGET.**  `GE2021.prog`'s
+The top gadget of the IQFT arm of `GE2021.prog` runs one read per exponent window:
 
     gadget gIdealIQFT[q: expWire + numMults*wExp](wExp, expWire, numMults, nA):
       for 0 ≤ m < numMults:
         gIdealIQFTRead(wExp, expWire, m, nA) @ id()
 
-and the block proved here is that file's own `spec gIdealIQFT:`, read off disk by
-`qparmspec_def geIQFTReq from "…/GE2021.prog"` — never a hand-built `SpecBlock`.
+This module proves the circuit side of its block, parsed from the source as `geIQFTReq`. The composed
+circuit is `giqftCom` with matrix `giqftMat` (`c_eval_giqftCom`); its loop body is the callee's own
+circuit, trip `m` being `iqrCom` at the floor `iqrFloor` and depth `iqrDepth` (`giqft_lower`). Under the
+block's `requires` the trips splice into the two swap-free inverse-QFT ladders on `[expWire, expWire+nA)`
+and `[expWire+nA, expWire+nT)` (`giqft_mat_splits`), which act through the callee's `iqr_acts`
+(`giqft_ladder_acts`). The module also states the block's coherent writers and coefficient
+(`giqftPreKet`, `giqftPostKet`, `giqft_eval_COEF`) and shows that the post state is the matrix applied
+to the pre state (`giqft_post_eq_mat_pre`).
 
-## The shape of the link
+## The ladder split
 
-§1  **THE LOOP BODY IS THE CALLEE'S OWN CIRCUIT.**  `giqft_lower` elaborates the parsed
-    `gIdealIQFT` call and lands on `ascCom (fun m => iqrCom …) numMults` — trip `m` is
-    `IdealIQFTRead.iqr_lower`'s `iqrCom dim (expWire + iqrFloor wExp m nA) (iqrDepth wExp m nA)
-    wExp`, verbatim.  Nothing about the trip is re-derived here.
-§2  **THE TRIPS SPLICE INTO TWO LADDERS.**  Under the block's own `requires`
-    (`nA % wExp = 0`, `0 < nT - nA`, `nT - nA ≤ nA`) the floor `iqrFloor wExp m nA` is `0` for the
-    first `nA / wExp` trips and `nA` for the rest, so the `numMults` chunks of `wExp` stages are
-    exactly the two swap-free inverse-QFT ladders on `[expWire, expWire+nA)` and
-    `[expWire+nA, expWire+nT)`.  Two inductions over `ascMat`, one chunk lemma.
-§3  the band algebra: a full-width band write splits into low ⊗ high, and the two writes commute.
-§4  **THE LADDERS ACT** — `iqr_acts` (the callee's, at `D = 0`) twice, so the double sum of the
-    caller's `ensures` is produced by the callee's own action lemma, not by a new induction.
-§5  the parse of `gIdealIQFT`, pinned field by field.
-§6  the coefficient: `1/sqrt(2^nT) · ω(-rev(e%2^nA,nA)·a, 2^nA) · ω(-rev(e//2^nA,nB)·b, 2^nB)`
-    IS `((√2/2)^nA · ph(a·rev)) · ((√2/2)^nB · ph(b·rev))`;
-    §6b the `requires` column DECODED, so the six ℕ side conditions are the parsed text.
-§7  **THE ROW**: `gIdealIQFT_correct`, `gIdealIQFT_correct_of_requires`, and
-    `gIdealIQFT_from_chain` at the parsed call.
-§8  ★ **THE CALLEE ROW, CITED**: every trip of the caller's parsed loop IS the circuit
-    `gIdealIQFTRead_correct` is about, and satisfies the callee's PARSED block.
-§9  anti-vacuity.
+Under the `requires` (`nA % wExp = 0`, `0 < nT - nA`, `nT - nA ≤ nA`) the floor `iqrFloor wExp m nA` is
+`0` for the first `nA / wExp` trips and `nA` for the rest, so the `numMults` chunks of `wExp` stages are
+exactly the two ladders (`giqft_phase1`, `giqft_phase2`). The coefficient
+`1/sqrt(2^nT) · ω(-rev(e%2^nA,nA)·a, 2^nA) · ω(-rev(e//2^nA,nB)·b, 2^nB)` is
+`((√2/2)^nA · ph(a·rev)) · ((√2/2)^nB · ph(b·rev))`.
 
-⚠⚠ **WHAT THIS FILE DOES *NOT* DO, AND WHY.**  The semantic step of §4 cites the callee's
-`iqr_acts` — the general-background action of the callee's circuit — and NOT the callee's row
-`gIdealIQFTRead_correct`.  That is forced, not a shortcut:
+## Why the callee's action and not its row
 
-* a row's `assumes` PINS every wire it does not name to `|0⟩`, and at trip `m` the caller's wires
-  `[expWire+(m+1)*wExp, expWire+numMults*wExp)` still hold the untouched high bits of `e` — so the
-  callee's row does not apply to the state the loop is in;
-* and `specTriple`'s ket arm is `satisfiesKetStab`, a density equality AFTER FORGETTING, from which
-  no vector equation can be recovered — so even where the row does apply it cannot be fed to
-  `SpecTriple.loopChain`'s exact `hstep`.
+The ladder step cites the callee's general-background action `iqr_acts`, not the callee's row. A row's
+`assumes` pins every wire it does not name to `|0⟩`, and at trip `m` the wires
+`[expWire+(m+1)*wExp, expWire+numMults*wExp)` still hold the untouched high bits of `e`, so the callee's
+row does not apply to the state the loop is in. Moreover the ket arm of `specTriple` is a density
+equality after forgetting, from which no vector equation can be recovered.
 
-MEASURED (`#deps_of`): `gIdealIQFT_correct`'s closure CITES `geIQFTReq`, `iqrCom`, `iqrMat`,
-`iqrFloor`, `iqrDepth`, `iqr_acts`, `iqr_writeBits_splice`, `iqr_writeBits_eq_bandOverW`,
-`ge_rev_value` — and AVOIDS `geIQRReq` and `gIdealIQFTRead_correct`.  `gIdealIQFT_from_chain`
-additionally cites `iqr_lower`.  §8's `gIdealIQFT_trip_is_the_callee_row` is where `geIQRReq` and
-`gIdealIQFTRead_correct` enter.  Editing `spec gIdealIQFTRead`'s text still turns this file RED —
-`IdealIQFTRead.lean`'s `iqr_assumes` / `iqr_ensures` / `iqr_binders` `rfl` pins break and this file
-imports it — but that is a FILE-level dependence, not the theorem-closure one the chain criterion
-asks for.  Closing it needs the missing frame rule (`the-spec-language-has-no-frame-rule`).
+## Scope
 
-No `sorry`, no `axiom`, no `native_decide`, no hand-built `SpecBlock`.
+The sections for the row itself, the callee row cited at every trip and anti-vacuity (§7–§9) hold no
+declarations in this module.
 -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
@@ -73,16 +55,16 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW)
 open FormalRV.Framework.BaseCom
 open Matrix
 
 
-/-! ## §0 THE COMPOSED CIRCUIT AND ITS MATRIX -/
+/-! ## §0 The composed circuit and its matrix -/
 
-/-- ★ the circuit the caller's `for` lowers to: trip `m` is the CALLEE's own `iqrCom`. -/
+/-- the circuit the caller's `for` lowers to: trip `m` is the CALLEE's own `iqrCom`. -/
 noncomputable def giqftCom (dim wExp expWire numMults nA : Nat) : BaseCom dim :=
   ascCom (fun m => iqrCom dim (expWire + iqrFloor wExp m nA) (iqrDepth wExp m nA) wExp) numMults
 
@@ -96,7 +78,7 @@ theorem c_eval_giqftCom (dim wExp expWire numMults nA : Nat) (ρ : DensityMat di
   c_eval_ascCom _ _ (fun _ σ => c_eval_iqrCom dim _ _ _ σ) numMults ρ
 
 
-/-! ## §1 THE LOWERING — the loop body IS the callee's circuit -/
+/-! ## §1 The lowering — the loop body is the callee's circuit -/
 
 variable {aenv : ArrEnv}
 
@@ -112,7 +94,7 @@ theorem giqft_body_subst (expWire nE nA : Nat) (eenv : VarEnv)
               [.lit 1, .lit expWire, .var "p", .lit nA] MapExpr.idM) :=
   ⟨_, rfl, by rw [← he, ← hne, ← hn]; rfl⟩
 
-/-- ★★★★★★ **THE PARSED CALL LOWERS TO A FOLD OF THE CALLEE'S CIRCUITS**, one per exponent bit.
+/-- **THE PARSED CALL LOWERS TO A FOLD OF THE CALLEE'S CIRCUITS**, one per exponent bit.
     Trip `p` is produced by `iqr_lower`, the callee's own lowering theorem — this file never opens
     `gIdealIQFTRead`'s body. -/
 theorem giqft_lower (dim expWire nE nA f : Nat) (venv eenv : VarEnv)
@@ -141,9 +123,9 @@ theorem giqft_lower (dim expWire nE nA f : Nat) (venv eenv : VarEnv)
     nE
 
 
-/-! ## §2 THE SPLICE — `numMults` chunks of `wExp` stages ARE two ladders -/
+/-! ## §2 The splice — `numMults` chunks of `wExp` stages are two ladders -/
 
-/-- ★ a fold of `p + q` cells is the last `q` on top of the first `p`. -/
+/-- a fold of `p + q` cells is the last `q` on top of the first `p`. -/
 theorem giqft_ascMat_chunk {dim : Nat} (cell : Nat → Square dim) (p : Nat) :
     ∀ q, ascMat cell (p + q) = ascMat (fun t => cell (p + t)) q * ascMat cell p := by
   intro q
@@ -153,7 +135,7 @@ theorem giqft_ascMat_chunk {dim : Nat} (cell : Nat → Square dim) (p : Nat) :
       rw [show p + (i + 1) = (p + i) + 1 from by omega, ascMat_succ, ih, ascMat_succ,
           Matrix.mul_assoc]
 
-/-- ★ **THE LOW PHASE** — while `k*wExp ≤ nA` the floor is `0` and the trips are stages
+/-- **THE LOW PHASE** — while `k*wExp ≤ nA` the floor is `0` and the trips are stages
     `0 … k*wExp-1` of the ladder at `expWire`. -/
 theorem giqft_phase1 (dim wExp expWire nA : Nat) (hwE : 0 < wExp) :
     ∀ k, k * wExp ≤ nA →
@@ -175,7 +157,7 @@ theorem giqft_phase1 (dim wExp expWire nA : Nat) (hwE : 0 < wExp) :
       simp only [hfl, hdp, Nat.add_zero, iqrMat]
       rw [hsplit, giqft_ascMat_chunk (stageMat dim expWire) (j * wExp) wExp]
 
-/-- ★ **THE HIGH PHASE** — from trip `mA = nA / wExp` on, the floor is `nA` and the trips are the
+/-- **THE HIGH PHASE** — from trip `mA = nA / wExp` on, the floor is `nA` and the trips are the
     stages of the ladder at `expWire + nA`, on top of the whole low ladder. -/
 theorem giqft_phase2 (dim wExp expWire numMults nA mA : Nat) (hwE : 0 < wExp)
     (hmA : nA = mA * wExp) (hnT : numMults * wExp ≤ 2 * nA) :
@@ -212,7 +194,7 @@ theorem giqft_phase2 (dim wExp expWire numMults nA mA : Nat) (hwE : 0 < wExp)
       rw [hsplit, giqft_ascMat_chunk (stageMat dim (expWire + nA)) (i * wExp) wExp,
           Matrix.mul_assoc]
 
-/-- ★★★★★★ **THE COMPOSED MATRIX IS THE TWO LADDERS.**  The hypotheses are exactly the block's own
+/-- **THE COMPOSED MATRIX IS THE TWO LADDERS.**  The hypotheses are exactly the block's own
     `requires` conjuncts, read in ℕ. -/
 theorem giqft_mat_splits (dim wExp expWire numMults nA : Nat)
     (hwE : 0 < wExp) (hnA : 0 < nA) (hmod : nA % wExp = 0)
@@ -239,22 +221,22 @@ theorem giqft_mat_splits (dim wExp expWire numMults nA : Nat)
   rw [giqftMat, h, hjw]
 
 
-/-! ## §3 THE BAND ALGEBRA -/
+/-! ## §3 The band algebra -/
 
-/-- ★ two writes on DISJOINT contiguous bands commute. -/
+/-- two writes on DISJOINT contiguous bands commute. -/
 theorem giqft_writes_comm (b D wd x z : Nat) (g : BasisFn) :
     writeBits (strideWires (b + D) 1 wd) z (writeBits (strideWires b 1 D) x g)
       = writeBits (strideWires b 1 D) x (writeBits (strideWires (b + D) 1 wd) z g) := by
   exact FormalRV.QParamSpec.BasisCosetReadout.write_bands_commute
     b D (b + D) wd x z (Or.inl le_rfl) g
 
-/-! ## §4 THE LADDERS ACT — the callee's `iqr_acts` at `D = 0` -/
+/-! ## §4 The ladders act — the callee's `iqr_acts` at `D = 0` -/
 
 theorem giqft_iqrMat_zero (dim base n : Nat) :
     iqrMat dim base 0 n = ascMat (stageMat dim base) n := by
   simp only [iqrMat, Nat.zero_add]
 
-/-- ★★★★★ **A WHOLE LADDER, OVER ANY BACKGROUND** — `iqr_acts` (the CALLEE's action lemma) at
+/-- **A WHOLE LADDER, OVER ANY BACKGROUND** — `iqr_acts` (the CALLEE's action lemma) at
     depth `0`.  Nothing about the rotations is proved here. -/
 theorem giqft_ladder_acts (dim base n' w z : Nat) (bg : Nat → Bool)
     (hbn : base + n' ≤ dim) (hz : z < 2 ^ w) (hfit : w ≤ n') :
@@ -264,7 +246,7 @@ theorem giqft_ladder_acts (dim base n' w z : Nat) (bg : Nat → Bool)
   have h := iqr_acts dim base n' 0 w 0 z bg hbn (by norm_num) hz (by omega)
   simpa only [giqft_iqrMat_zero, pow_zero, one_mul, Nat.zero_add] using h
 
-/-! ## §5 THE PARSE -/
+/-! ## §5 The parse -/
 
 qparmspec_def geIQFTReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gIdealIQFT"
@@ -278,9 +260,9 @@ def giqftBandFull : Band := .range .q (SExpr.var "expWire") giqftHI
 def giqftBandLow : Band := .range .q (SExpr.var "expWire") giqftMID
 def giqftBandHigh : Band := .range .q giqftMID giqftHI
 
-/-! ### §5a THE COHERENT ROW'S SYNTAX (2026-09-07)
+/-! ### §5a The coherent row's syntax
 
-The row is now `∀α .` over a full-register family: the binder `z` supplies every wire outside
+The row is `∀α .` over a full-register family: the binder `z` supplies every wire outside
 the exponent band (`|z⟩_q[0, expWire)` and `|z >> (expWire + numMults*wExp)⟩_q[…, dim)`), `e`
 is the exponent word, and the amplitude is `α(z + 2^dim*e)`.  A basis-input row cannot fix the
 relative phases between different `e`, so it could not be substituted inside the coherent Shor
@@ -339,7 +321,7 @@ def giqftPostKet : Ket :=
         (Ket.sum "b" ((SExpr.lit 2).pow giqftNB)
           (Ket.smul giqftPostCOEF (.w giqftPostWriter)))))
 
-/-! ## §6 THE FOUR PARAMETER LOOKUPS, THE BANDS, AND THE COEFFICIENT -/
+/-! ## §6 The four parameter lookups, the bands, and the coefficient -/
 
 structure GIQFTParamsAt (cc : Ctx) (wExp expWire numMults nA : Nat) : Prop where
   lw : cc.lookupVar "wExp" = ((wExp : Nat) : ℂ)
@@ -352,15 +334,15 @@ theorem GIQFTParamsAt.withVar (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h1 : (v == "wExp") = false) (h2 : (v == "expWire") = false)
     (h3 : (v == "numMults") = false) (h4 : (v == "nA") = false) :
     GIQFTParamsAt (cc.withVar v zz) wExp expWire numMults nA :=
-  ⟨by rw [iqr_lookupVar_withVar_ne _ _ _ _ h1]; exact h.lw,
-   by rw [iqr_lookupVar_withVar_ne _ _ _ _ h2]; exact h.le,
-   by rw [iqr_lookupVar_withVar_ne _ _ _ _ h3]; exact h.lm,
-   by rw [iqr_lookupVar_withVar_ne _ _ _ _ h4]; exact h.ln⟩
+  ⟨by rw [lookupVar_withVar_ne _ _ _ _ h1]; exact h.lw,
+   by rw [lookupVar_withVar_ne _ _ _ _ h2]; exact h.le,
+   by rw [lookupVar_withVar_ne _ _ _ _ h3]; exact h.lm,
+   by rw [lookupVar_withVar_ne _ _ _ _ h4]; exact h.ln⟩
 
 theorem giqft_eval_NT (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
     SExpr.evalF geDefs Fu cc giqftNT = ((numMults * wExp : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ numMults wExp (valN_var _ _ _ _ _ h.lm) (valN_var _ _ _ _ _ h.lw)
+  evalF_mul_nat _ _ _ _ _ numMults wExp (valN_var _ _ _ _ _ h.lm) (valN_var _ _ _ _ _ h.lw)
 
 theorem giqft_eval_NB (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) (hle : nA ≤ numMults * wExp) :
@@ -371,13 +353,13 @@ theorem giqft_eval_NB (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
 theorem giqft_eval_HI (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
     SExpr.evalF geDefs Fu cc giqftHI = ((expWire + numMults * wExp : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ expWire (numMults * wExp) (valN_var _ _ _ _ _ h.le)
+  evalF_add_nat _ _ _ _ _ expWire (numMults * wExp) (valN_var _ _ _ _ _ h.le)
     (giqft_eval_NT Fu cc wExp expWire numMults nA h)
 
 theorem giqft_eval_MID (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
     SExpr.evalF geDefs Fu cc giqftMID = ((expWire + nA : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ expWire nA (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln)
+  evalF_add_nat _ _ _ _ _ expWire nA (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln)
 
 theorem giqft_wires_full (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
@@ -405,14 +387,14 @@ theorem giqft_wires_high (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
   congr 1
   omega
 
-/-! ### §6b THE `requires` COLUMN, DECODED
+/-! ### §6b The `requires` column, decoded
 
-⚠ `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one`: `gIdealIQFT_correct` takes its six
+`a-requires-conjunct-restated-in-nat-is-not-the-parsed-one`: `gIdealIQFT_correct` takes its six
 side conditions in ℕ, and a ℕ restatement is not the parsed text.  These two theorems close that
 gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so `gIdealIQFT_correct_of_requires`
 holds at every point the block's own `requires` admits. -/
 
-/-- ⚠ the `sub` arm is HONEST ℂ subtraction, so its `toI` is an ℤ difference — NOT ℕ monus. -/
+/-- the `sub` arm is HONEST ℂ subtraction, so its `toI` is an ℤ difference — NOT ℕ monus. -/
 theorem giqft_toI_sub (x y : Nat) :
     toI (((x : Nat) : ℂ) - ((y : Nat) : ℂ)) = (x : ℤ) - (y : ℤ) := by
   have hc : (((x : Nat) : ℂ) - ((y : Nat) : ℂ)) = ((((x : ℤ) - (y : ℤ)) : ℤ) : ℂ) := by
@@ -420,7 +402,7 @@ theorem giqft_toI_sub (x y : Nat) :
   rw [hc, toI]
   simp
 
-/-- ★★★★★ **THE `ensures` COEFFICIENT IS THE TWO LADDERS' WEIGHTS.**  `1/sqrt(2^nT)` splits as
+/-- **THE `ensures` COEFFICIENT IS THE TWO LADDERS' WEIGHTS.**  `1/sqrt(2^nT)` splits as
     `(√2/2)^nA · (√2/2)^nB`, and each `ω(-rev·k, 2^n)` is the corresponding `ph`. -/
 theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) (hnA : 0 < nA)
@@ -434,14 +416,14 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
             * ph (bv * revN (numMults * wExp - nA) (ev / 2 ^ nA)) (numMults * wExp - nA)) := by
   have hpow2A : ∀ Fu, SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow (.var "nA"))
       = ((2 ^ nA : Nat) : ℂ) := fun Fu =>
-    valN_pow _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.ln)
+    valN_pow _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.ln)
   have hpow2B : ∀ Fu, SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow giqftNB)
       = ((2 ^ (numMults * wExp - nA) : Nat) : ℂ) := fun Fu =>
-    valN_pow _ _ _ _ _ 2 (numMults * wExp - nA) (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ 2 (numMults * wExp - nA) (evalF_lit_any _ _ _ _)
       (giqft_eval_NB Fu cc wExp expWire numMults nA h hle)
   have hpow2T : ∀ Fu, SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow giqftNT)
       = ((2 ^ (numMults * wExp) : Nat) : ℂ) := fun Fu =>
-    valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ 2 (numMults * wExp) (evalF_lit_any _ _ _ _)
       (giqft_eval_NT Fu cc wExp expWire numMults nA h)
   have hre : (((2 ^ (numMults * wExp) : Nat) : ℂ)).re = (2 : ℝ) ^ (numMults * wExp) := by
     rw [Complex.natCast_re]; push_cast; ring
@@ -456,7 +438,7 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
           = SExpr.evalF geDefs (F + 2) cc (SExpr.lit 1)
             / SExpr.evalF geDefs (F + 2) cc ((SExpr.lit 2).pow giqftNT).sqrt from by
         conv_lhs => rw [SExpr.evalF]]
-    rw [valN_lit, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
+    rw [evalF_lit_any, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
     norm_num
   have hRevA : SExpr.evalF geDefs (F + 2) cc
         (SExpr.app "rev" [(SExpr.var "e").mod ((SExpr.lit 2).pow (.var "nA")), .var "nA"])
@@ -482,14 +464,14 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
       = -(((revN nA (ev % 2 ^ nA) * av : Nat) : ℂ)) := by
     conv_lhs => rw [SExpr.evalF]
     congr 1
-    exact valN_mul _ _ _ _ _ (revN nA (ev % 2 ^ nA)) av hRevA (valN_var _ _ _ _ _ ha)
+    exact evalF_mul_nat _ _ _ _ _ (revN nA (ev % 2 ^ nA)) av hRevA (valN_var _ _ _ _ _ ha)
   have hKB : SExpr.evalF geDefs (F + 2) cc
         (((SExpr.app "rev" [(SExpr.var "e").fdiv ((SExpr.lit 2).pow (.var "nA")), giqftNB]).mul
             (.var "b")).neg)
       = -(((revN (numMults * wExp - nA) (ev / 2 ^ nA) * bv : Nat) : ℂ)) := by
     conv_lhs => rw [SExpr.evalF]
     congr 1
-    exact valN_mul _ _ _ _ _ (revN (numMults * wExp - nA) (ev / 2 ^ nA)) bv hRevB
+    exact evalF_mul_nat _ _ _ _ _ (revN (numMults * wExp - nA) (ev / 2 ^ nA)) bv hRevB
       (valN_var _ _ _ _ _ hb)
   have hBA : SExpr.evalF geDefs (F + 2) cc
         (SExpr.omega
@@ -566,7 +548,7 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
   ring
 
 
-/-! ## §6c THE COHERENT ROW'S TWO ASSERTIONS, EVALUATED -/
+/-! ## §6c The coherent row's two assertions, evaluated -/
 
 /-- the `ensures` coefficient is the source amplitude times the basis coefficient. -/
 theorem giqft_eval_PostCOEF (F : Nat) (cc : Ctx) (zv ev dimv : Nat)
@@ -576,9 +558,9 @@ theorem giqft_eval_PostCOEF (F : Nat) (cc : Ctx) (zv ev dimv : Nat)
     SExpr.evalF geDefs (F + 2) cc giqftPostCOEF
       = cc.lookupAmp "α" (zv + 2 ^ dimv * ev) * SExpr.evalF geDefs (F + 2) cc giqftCOEF := by
   have hidx : SExpr.evalF geDefs (F + 2) cc giqftAmpIndex = ((zv + 2 ^ dimv * ev : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ zv _ (valN_var _ _ _ _ _ hz)
-      (valN_mul _ _ _ _ _ (2 ^ dimv) ev
-        (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
+    evalF_add_nat _ _ _ _ _ zv _ (valN_var _ _ _ _ _ hz)
+      (evalF_mul_nat _ _ _ _ _ (2 ^ dimv) ev
+        (valN_pow _ _ _ _ _ 2 dimv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
         (valN_var _ _ _ _ _ he))
   have hamp : SExpr.evalF geDefs (F + 2) cc (SExpr.amp "α" giqftAmpIndex)
       = cc.lookupAmp "α" (toN (SExpr.evalF geDefs (F + 2) cc giqftAmpIndex)) := by
@@ -590,7 +572,7 @@ theorem giqft_eval_PostCOEF (F : Nat) (cc : Ctx) (zv ev dimv : Nat)
 theorem giqft_wires_pre (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
     Band.wires geDefs Fu cc giqftBandPre = strideWires 0 1 expWire := by
-  rw [giqftBandPre, wires_range_q geDefs Fu cc _ _ 0 expWire (valN_lit _ _ _ _)
+  rw [giqftBandPre, wires_range_q geDefs Fu cc _ _ 0 expWire (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ h.le)]
   simp only [Nat.sub_zero]
 
@@ -656,16 +638,6 @@ theorem giqft_post_basis (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA dimv zv
         (expWire + numMults * wExp) (dimv - (expWire + numMults * wExp)) av
         (zv / 2 ^ (expWire + numMults * wExp)) (Or.inl (by omega)) _]
 
-/-- the maintained Σ meaning, as a finite-set sum (the shared `FiniteFamilyWriter.sum_toVec`,
-    restated here to keep this file's import closure unchanged). -/
-theorem giqft_sum_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String)
-    (bound : SExpr) (body : Ket) (n : Nat)
-    (hn : SExpr.evalF de fuel c bound = (n : ℂ)) :
-    Ket.toVec de fuel c dim (.sum v bound body) =
-      ∑ i ∈ Finset.range n, Ket.toVec de fuel (c.withVar v (i : ℂ)) dim body := by
-  rw [toVec_sum, valN_toN hn, finset_range_sum_eq_list]
-  simp only [List.bind_eq_flatMap, List.pure_def, map_flatMap_singleton]
-
 /-- the `assumes` family: every spectator assignment and every exponent word, with the source
     amplitude. -/
 theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
@@ -676,17 +648,17 @@ theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
           c.lookupAmp "α" (z + 2 ^ dimv * e) •
             f_to_vec dimv (writeBits (strideWires expWire 1 (numMults * wExp)) e
               (giqftBg dimv expWire (numMults * wExp) z)) := by
-  rw [giqftPreKet, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
-        (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
+  rw [giqftPreKet, QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
+        (valN_pow _ _ _ _ _ 2 dimv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
   have hP1 : GIQFTParamsAt (c.withVar "z" ((z : Nat) : ℂ)) wExp expWire numMults nA :=
     GIQFTParamsAt.withVar c wExp expWire numMults nA h "z" _
       (by decide) (by decide) (by decide) (by decide)
   have hd1 : (c.withVar "z" ((z : Nat) : ℂ)).lookupVar "dim" = ((dimv : Nat) : ℂ) := by
-    rw [iqr_lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
-  rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
-        (valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
+    rw [lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
+  rw [QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
+        (valN_pow _ _ _ _ _ 2 (numMults * wExp) (evalF_lit_any _ _ _ _)
           (giqft_eval_NT (F + 2) _ wExp expWire numMults nA hP1))]
   apply Finset.sum_congr rfl
   intro e _
@@ -696,21 +668,21 @@ theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
       (by decide) (by decide) (by decide) (by decide)
   have hd2 : ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)).lookupVar "dim"
       = ((dimv : Nat) : ℂ) := by
-    rw [iqr_lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
+    rw [lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
   have hz2 : ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)).lookupVar "z"
       = ((z : Nat) : ℂ) := by
-    rw [iqr_lookupVar_withVar_ne _ "e" "z" _ (by decide)]
-    exact iqr_lookupVar_withVar_self _ _ _
+    rw [lookupVar_withVar_ne _ "e" "z" _ (by decide)]
+    exact lookupVar_withVar_shadows _ _ _
   have he2 : ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)).lookupVar "e"
-      = ((e : Nat) : ℂ) := iqr_lookupVar_withVar_self _ _ _
+      = ((e : Nat) : ℂ) := lookupVar_withVar_shadows _ _ _
   rw [toVec_smul, toVec_of_isBasis geDefs (F + 2) _ dimv _ rfl,
       giqft_pre_basis (F + 2) _ wExp expWire numMults nA dimv z e hP2 hd2 hz2 he2]
   have hidx : SExpr.evalF geDefs (F + 2)
       ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)) giqftAmpIndex
       = ((z + 2 ^ dimv * e : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ z _ (valN_var _ _ _ _ _ hz2)
-      (valN_mul _ _ _ _ _ (2 ^ dimv) e
-        (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd2))
+    evalF_add_nat _ _ _ _ _ z _ (valN_var _ _ _ _ _ hz2)
+      (evalF_mul_nat _ _ _ _ _ (2 ^ dimv) e
+        (valN_pow _ _ _ _ _ 2 dimv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd2))
         (valN_var _ _ _ _ _ he2))
   have hamp : SExpr.evalF geDefs (F + 2)
       ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)) (SExpr.amp "α" giqftAmpIndex)
@@ -737,17 +709,17 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
               • f_to_vec dimv (writeBits (strideWires (expWire + nA) 1 (numMults * wExp - nA)) b
                   (writeBits (strideWires expWire 1 nA) a
                     (giqftBg dimv expWire (numMults * wExp) z))) := by
-  rw [giqftPostKet, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
-        (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
+  rw [giqftPostKet, QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
+        (valN_pow _ _ _ _ _ 2 dimv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
   have hP1 : GIQFTParamsAt (c.withVar "z" ((z : Nat) : ℂ)) wExp expWire numMults nA :=
     GIQFTParamsAt.withVar c wExp expWire numMults nA h "z" _
       (by decide) (by decide) (by decide) (by decide)
   have hd1 : (c.withVar "z" ((z : Nat) : ℂ)).lookupVar "dim" = ((dimv : Nat) : ℂ) := by
-    rw [iqr_lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
-  rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
-        (valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
+    rw [lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
+  rw [QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
+        (valN_pow _ _ _ _ _ 2 (numMults * wExp) (evalF_lit_any _ _ _ _)
           (giqft_eval_NT (F + 2) _ wExp expWire numMults nA hP1))]
   apply Finset.sum_congr rfl
   intro e _
@@ -756,9 +728,9 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
     GIQFTParamsAt.withVar _ wExp expWire numMults nA hP1 "e" _
       (by decide) (by decide) (by decide) (by decide)
   have hd2 : c2.lookupVar "dim" = ((dimv : Nat) : ℂ) := by
-    rw [hc2, iqr_lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
-  rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ nA)
-        (valN_pow _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hP2.ln)),
+    rw [hc2, lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
+  rw [QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ nA)
+        (valN_pow _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hP2.ln)),
       Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro a _
@@ -766,9 +738,9 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
   have hP3 : GIQFTParamsAt c3 wExp expWire numMults nA :=
     GIQFTParamsAt.withVar _ wExp expWire numMults nA hP2 "a" _
       (by decide) (by decide) (by decide) (by decide)
-  rw [giqft_sum_toVec _ _ _ _ _ _ _
+  rw [QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _
         (2 ^ (numMults * wExp - nA))
-        (valN_pow _ _ _ _ _ 2 (numMults * wExp - nA) (valN_lit _ _ _ _)
+        (valN_pow _ _ _ _ _ 2 (numMults * wExp - nA) (evalF_lit_any _ _ _ _)
           (giqft_eval_NB (F + 2) _ wExp expWire numMults nA hP3 hle)),
       Finset.smul_sum]
   apply Finset.sum_congr rfl
@@ -777,22 +749,22 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
   have hP4 : GIQFTParamsAt c4 wExp expWire numMults nA :=
     GIQFTParamsAt.withVar _ wExp expWire numMults nA hP3 "b" _
       (by decide) (by decide) (by decide) (by decide)
-  have hb4 : c4.lookupVar "b" = ((b : Nat) : ℂ) := iqr_lookupVar_withVar_self _ _ _
+  have hb4 : c4.lookupVar "b" = ((b : Nat) : ℂ) := lookupVar_withVar_shadows _ _ _
   have ha4 : c4.lookupVar "a" = ((a : Nat) : ℂ) := by
-    rw [hc4, iqr_lookupVar_withVar_ne _ "b" "a" _ (by decide)]
-    exact iqr_lookupVar_withVar_self _ _ _
+    rw [hc4, lookupVar_withVar_ne _ "b" "a" _ (by decide)]
+    exact lookupVar_withVar_shadows _ _ _
   have he4 : c4.lookupVar "e" = ((e : Nat) : ℂ) := by
-    rw [hc4, iqr_lookupVar_withVar_ne _ "b" "e" _ (by decide), hc3,
-        iqr_lookupVar_withVar_ne _ "a" "e" _ (by decide)]
-    exact iqr_lookupVar_withVar_self _ _ _
+    rw [hc4, lookupVar_withVar_ne _ "b" "e" _ (by decide), hc3,
+        lookupVar_withVar_ne _ "a" "e" _ (by decide)]
+    exact lookupVar_withVar_shadows _ _ _
   have hz4 : c4.lookupVar "z" = ((z : Nat) : ℂ) := by
-    rw [hc4, iqr_lookupVar_withVar_ne _ "b" "z" _ (by decide), hc3,
-        iqr_lookupVar_withVar_ne _ "a" "z" _ (by decide), hc2,
-        iqr_lookupVar_withVar_ne _ "e" "z" _ (by decide)]
-    exact iqr_lookupVar_withVar_self _ _ _
+    rw [hc4, lookupVar_withVar_ne _ "b" "z" _ (by decide), hc3,
+        lookupVar_withVar_ne _ "a" "z" _ (by decide), hc2,
+        lookupVar_withVar_ne _ "e" "z" _ (by decide)]
+    exact lookupVar_withVar_shadows _ _ _
   have hd4 : c4.lookupVar "dim" = ((dimv : Nat) : ℂ) := by
-    rw [hc4, iqr_lookupVar_withVar_ne _ "b" "dim" _ (by decide), hc3,
-        iqr_lookupVar_withVar_ne _ "a" "dim" _ (by decide)]
+    rw [hc4, lookupVar_withVar_ne _ "b" "dim" _ (by decide), hc3,
+        lookupVar_withVar_ne _ "a" "dim" _ (by decide)]
     exact hd2
   have hamp : c4.lookupAmp "α" = c.lookupAmp "α" := rfl
   rw [toVec_smul, toVec_of_isBasis geDefs (F + 2) _ dimv _ rfl,
@@ -832,7 +804,7 @@ theorem giqft_ladders_over (dim base na nb x z : Nat) (bg : Nat → Bool)
   intro k _
   rw [smul_smul, bketOver, ← iqr_writeBits_eq_bandOverW]
 
-/-- ★★★★★★ **THE `ensures` FAMILY IS THE MATRIX APPLIED TO THE `assumes` FAMILY** — for every
+/-- **THE `ensures` FAMILY IS THE MATRIX APPLIED TO THE `assumes` FAMILY** — for every
     source amplitude table, including all off-diagonal coherences between exponent words. -/
 theorem giqft_post_eq_mat_pre (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
     (h : GIQFTParamsAt c wExp expWire numMults nA)
@@ -870,15 +842,9 @@ theorem giqft_post_eq_mat_pre (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
     (giqftBg dimv expWire (numMults * wExp) z) (by omega) hlowmod hhighdiv).symm
 
 
-/-! ## §7 THE ROW -/
-
-/-! ## §8 THE CALLEE'S ROW, CITED AT EVERY TRIP -/
-
-/-! ## §9 ANTI-VACUITY -/
-
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-/-! ## THE GATE — every theorem in this file, axiom-checked. -/
+/-! ## The gate — every theorem in this file, axiom-checked. -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.c_eval_giqftCom
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_body_subst
@@ -905,7 +871,6 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_wires_post
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_pre_basis
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_post_basis
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_sum_toVec
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_pre_toVec
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_post_toVec
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_ladders_over

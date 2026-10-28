@@ -1,34 +1,22 @@
-/-
-  FormalRV.Framework.PPMUpdateInvariants — PARAMETRIC
-  correctness invariants for the Gottesman PPM update.
-
-  `PPMOperational.lean` defines the Gottesman update
-  `apply_PPM_pos/neg` and verifies the "preserves commutativity"
-  invariant only on CONCRETE instances by `decide` (it states at
-  its `:182` that the general theorem "would require induction").
-
-  This file closes that gap: the invariants are proven
-  PARAMETRICALLY in the stabilizer state `s` and measured Pauli
-  `P`, for ANY code (the proof is pure PauliString algebra and
-  uses no code-specific structure). This is Level-A lemma A1 of
-  the LDPC-PPM-correctness plan (`notes/topic-ldpc-ppm-correctness.md`):
-  the code-independent foundation the surgery readout theorem
-  (`surgery_extracts_logical`) folds `apply_PPM` over.
-
-  Main results:
-    * `commutes_mul_left` — symplectic bilinearity:
-        commutes (a·b) c = (commutes a c == commutes b c)
-      for equal-length strings. The load-bearing stabilizer fact.
-    * `apply_PPM_pos_preserves_valid` / `_neg_` — the Gottesman
-      update preserves the (length + pairwise-commuting) validity
-      invariant.
-    * `apply_PPM_pos_inserts_P` — after a non-deterministic
-      measurement, `P` is in the new stabilizer group.
-
-  No Mathlib.  Pure Bool / Nat / List + omega.
--/
-
 import FormalRV.PPM.Semantics.PPMOperational
+
+/-!
+# Parametric invariants of the Gottesman PPM update
+
+This module proves, for every stabilizer state `s` and measured Pauli `P`, that the Gottesman update
+of `PPMOperational` preserves validity, that is the generator length and pairwise commutation
+(`apply_PPM_pos_preserves_valid`, `apply_PPM_neg_preserves_valid`). The key algebraic fact is the
+symplectic bilinearity `commutes_mul_left`, `commutes (a·b) c = (commutes a c == commutes b c)` for
+strings of equal length, built from the pointwise form of `PauliString.mul` (`mul_ops`,
+`mul_length`), `commutes_symm` and the fact that `neg` changes only the phase (`neg_commutes_left`,
+`neg_commutes_right`). `apply_PPM_pos_inserts_P` shows that after a non-deterministic measurement
+`P` is in the new stabilizer. The proofs use no code-specific structure, so they hold for any code.
+
+`PPMOperational` checks these invariants only on concrete instances by `decide`; this module gives
+the general theorems, the code-independent base that the lattice-surgery readout
+(`SurgeryReadout.lean`) builds on. No Mathlib: the proofs are `Bool`, `Nat` and `List` reasoning
+with `simp` and `omega`.
+-/
 
 namespace FormalRV.Framework.PPMUpdate
 

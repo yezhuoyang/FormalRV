@@ -1,11 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCanon
 
 /-!
-A callee stage on the branch invariant from its member pair rows, for a callee whose member
-labels are spectator-local: off the callee's region a member label is its spectator word, on the
-region it ignores the spectator word, and the callee's canonical words are read on the region.
-The canonical member of a label is its own word with the region's words, so admission and the
-move ignore every forgotten record off the region.
+# Spectator-local callee stages on the branch invariant
+
+This module builds a callee stage on the branch invariant from its member pair rows, for a callee whose
+member labels are spectator-local: off the callee's region a member label is its spectator word, on the
+region it ignores the spectator word, and the callee's canonical words are read on the region. The canonical
+member of a label is its own word with the region's words, so admission and the move ignore every forgotten
+record off the region. `stage_local` states the stage, with a weight of the member's region words.
 -/
 
 set_option autoImplicit false
@@ -49,7 +51,7 @@ theorem local_off (f f' : Nat → Bool) (hag : ∀ w, w < dim → w ∉ B → f 
 
 end loc
 
-/-- ★ a spectator-local callee as a stage of the branch invariant, from its member pair rows
+/-- a spectator-local callee as a stage of the branch invariant, from its member pair rows
 with a weight of the member's region words -/
 theorem stage_local {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hB : ∀ w ∈ B, w < dim) (hR : ∀ w ∈ R, w < dim)
@@ -94,7 +96,7 @@ theorem stage_local {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w �
           outerOf dim (Lout (bitWord f dim) (words f)) (Lout (bitWord g dim) (words g)))
       rw [show outerOf dim f g = outerOf dim (Lin (bitWord f dim) (words f))
           (Lin (bitWord g dim) (words g)) from
-        outerOf_congr_below dim _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm)
+        HoareUnloop3Coherent.outerOf_congr (dim := dim) _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm)
           (fun q hq ↦ (hg.2 q hq).symm),
         forgetRest_append, forgetRest_append,
         hpair _ (bitWord_lt _ _) _ hf.1 _ (bitWord_lt _ _) _ hg.1])

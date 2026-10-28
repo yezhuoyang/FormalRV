@@ -1,3 +1,0 @@
-spec unaryQROMSegCoh:
-  resource { qubits: 8412799 total, runtime: 2015176851 ns, service_window: 0 .. 2015176851 ns, gates: 1448128 total, factories: 1 total, decoders: 2058 total, classical_data_bandwidth: 2994992 bits/us, qubit_routing_bandwidth: 573440 qubits/us, ancilla_bandwidth: 4492488 qubits/us }
-

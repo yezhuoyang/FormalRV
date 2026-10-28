@@ -3,11 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemantic
 
 /-!
-The parsed `mxDescending` row read by its caller on admitted labels. The row
-(`ReadoutGraphSemantic.state_rows`), consumed on any family whose records are clean and whose rail
-is a fixed function `beta` of the rest of the label (`ReadoutGraphCaller.row_on_graph`), is
-classical on its records at every admitted pair, and each reading `k` moves the pair to its
-`k` branch with the readout sign, at weight `(1/2)^W`.
+# Parsed mxDescending readout row read by its caller
+
+This module reads the parsed `mxDescending` row on admitted labels. The row
+(`ReadoutGraphSemantic.state_rows`), consumed on any family whose records are clean and whose rail is a fixed
+function `beta` of the rest of the label (`ReadoutGraphCaller.row_on_graph`), is classical on its records at
+every admitted pair (`mx_classical`), and each reading `k` moves the pair to its `k` branch with the readout
+sign, at weight `(1/2)^W` (`mx_pair`). `MxAdm` is the admission and `mxPhi` the branch amplitude.
 -/
 
 set_option autoImplicit false
@@ -27,7 +29,6 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareReadoutContracts (Geometry mxChain)
 open HoareXReadoutInstrument (branch phase)
 open ReadoutGraphSupport (Meets)
-open HoareConstAddCoherent (mem_stride1)
 
 /-! ### Record branches of a family with one reading -/
 
@@ -136,7 +137,7 @@ theorem mx_family {ι : Type} (S : Finset ι) (a : ι → ℂ) (lab : ι → Nat
   unfold mxPhi
   ring
 
-/-- ★ The readout at an admitted pair is classical on its records. -/
+/-- The readout at an admitted pair is classical on its records. -/
 theorem mx_classical (f g : Nat → Bool) (hf : MxAdm v beta f) (hg' : MxAdm v beta g) :
     ClassicalOnWires (v "dim") (strideWires (v "cb") 1 (v "W"))
       (c_eval (mxChain (v "dim") (v "base") (v "stride") (v "cb") (v "W"))
@@ -171,7 +172,7 @@ theorem mx_classical (f g : Nat → Bool) (hf : MxAdm v beta f) (hg' : MxAdm v b
   rw [LinearMap.zero_apply, hD, sub_eq_zero] at hp
   exact hp
 
-/-- ★ The readout's branch rows at an admitted pair. -/
+/-- The readout's branch rows at an admitted pair. -/
 theorem mx_pair (k : Nat) (hk : k < 2 ^ v "W") (f g : Nat → Bool) (hf : MxAdm v beta f)
     (hg' : MxAdm v beta g) :
     keyBranch (v "dim") (strideWires (v "cb") 1 (v "W")) k

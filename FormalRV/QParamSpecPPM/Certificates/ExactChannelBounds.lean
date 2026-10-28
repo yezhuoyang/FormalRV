@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.Certificates.StructuralCertificate
 
-/-! Conservative operator-norm factors computed compositionally from the existing `BaseCom`.
-These discharge amplification side conditions for exact local certificates without assuming
-a bound on the composite command being certified. -/
+/-!
+# Compositional operator-norm factors for `BaseCom`
+
+This module computes conservative operator-norm factors compositionally from `BaseCom`:
+`conjugationFactor` and `factor`, with `channel_bound` and `channel_lipschitz`. These discharge
+amplification side conditions for exact local certificates without assuming a bound on the composite
+command being certified.
+-/
 
 set_option autoImplicit false
 

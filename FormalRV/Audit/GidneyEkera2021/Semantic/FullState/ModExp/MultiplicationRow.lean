@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationWords
 
+/-!
+# The parsed row words of `gMultiplicationRwLoaded`
+
+This module states the words of the `gMultiplicationRwLoaded` row, reading `geMulP` and `geMulW` through
+the production value lemma: the input and output words (`mulPreEc`, `mulQEc`, `mulHI`), the pass
+arguments (`mulArgsc`) and the binding lists (`mulBinds`, `mulBindsC`, `mulBinds_sub`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -14,8 +22,6 @@ open GEWordContract
 open Matrix
 open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (mulPN mulWN)
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn)
-
-/-! #### `geMulP` and `geMulW`, through the production value lemma -/
 
 /-! #### The parsed row -/
 
@@ -67,7 +73,7 @@ variable {ctrlN : String}
 theorem mulNR_valueC (F : Nat) (cc : Ctx)
     (h : Binds cc (mulBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m nW tSize ctrl cb)) :
     SExpr.evalF newDefs (F + 4) cc mulNRE = ((2 * nW * laM (wE + wM) W : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (h.get "numWinMul" nW)))
     (measLookupAdd_newA F cc _ _ (appsOf_add2 "wExp" "wMul") (appsOf_var "W")
       (fun f ↦ maW_value cc (h.get "wExp" wE) (h.get "wMul" wM) _ f)
@@ -89,17 +95,17 @@ theorem mulPreEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F :
   setReg_value de ((hde _ (by simp [lwBuild, laBuild])).symm.trans new_setReg_lookup) (F + 6)
     cc _ _ _ _ _ cb (2 * nW * laM (wE + wM) W) 0
     (maClrEc_valueD de hde F cc (h.mono (by simp)) hZ) (valN_var _ _ _ _ _ (h.get "cb" cb))
-    (mulNR_valueCD de hde (F + 2) cc h) (valN_lit _ _ _ _)
+    (mulNR_valueCD de hde (F + 2) cc h) (evalF_lit_any _ _ _ _)
 
 theorem mulHI_valueCD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat) (cc : Ctx)
     (h : Binds cc (mulBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m nW tSize ctrl cb)) :
     SExpr.evalF de (F + 4) cc mulHI = ((cb + 2 * nW * laM (wE + wM) W : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (mulNR_valueCD de hde F cc h)
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (mulNR_valueCD de hde F cc h)
 
 theorem mulHI_valueC (F : Nat) (cc : Ctx)
     (h : Binds cc (mulBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m nW tSize ctrl cb)) :
     SExpr.evalF newDefs (F + 4) cc mulHI = ((cb + 2 * nW * laM (wE + wM) W : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (mulNR_valueC F cc h)
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (mulNR_valueC F cc h)
 
 end Generic
 

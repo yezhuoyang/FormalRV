@@ -85,11 +85,10 @@ executing its body. No quantum or classical outcome semantics were validated.
 
 ## Reproduction and next repair
 
-From the repository root:
-
-```powershell
-python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_execution_inputs.py
-```
+The checker that wrote these receipts,
+`FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_execution_inputs.py`, ran once and is no longer
+in the tree; `git show
+565dc7fad:FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_execution_inputs.py` recovers it.
 
 The next repair is the authored paper instance: separate modulus and padded
 storage widths, justify window boundaries, and implement the paper's reused

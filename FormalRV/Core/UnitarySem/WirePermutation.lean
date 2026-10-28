@@ -52,7 +52,7 @@ theorem pad_u_on_basis_vector_padEquiv {dim n : Nat} (h : n < dim)
     · simp [h1, h3]
   · simp [h1]
 
-/-- ★ **A padded gate on a basis state**: the wire's bit `b` goes to `0` and `1` with the
+/-- **A padded gate on a basis state**: the wire's bit `b` goes to `0` and `1` with the
 matrix's column `b`. -/
 theorem pad_u_f_to_vec (dim n : Nat) (h : n < dim) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (g : Nat → Bool) :
@@ -63,11 +63,6 @@ theorem pad_u_f_to_vec (dim n : Nat) (h : n < dim) (M : Matrix (Fin 2) (Fin 2) �
     ← f_to_vec_update_false_eq_padEquiv dim n h g, ← f_to_vec_update_true_eq_padEquiv dim n h g]
 
 /-! ## Basis states and their indices -/
-
-theorem f_to_vec_congr (dim : Nat) (f g : Nat → Bool) (h : ∀ i, i < dim → f i = g i) :
-    f_to_vec dim f = f_to_vec dim g := by
-  unfold f_to_vec
-  rw [funbool_to_nat_congr dim f g h]
 
 /-- The bits of a basis index read back. -/
 theorem nat_to_funbool_funbool : ∀ (dim : Nat) (g : Nat → Bool) (i : Nat), i < dim →
@@ -87,17 +82,11 @@ theorem nat_to_funbool_funbool : ∀ (dim : Nat) (g : Nat → Bool) (i : Nat), i
             split_ifs <;> omega]
         exact ih
 
-/-- Every basis vector is a basis state. -/
-theorem basis_vector_eq_f_to_vec (dim k : Nat) (hk : k < 2 ^ dim) :
-    basis_vector (2 ^ dim) k = f_to_vec dim (nat_to_funbool dim k) := by
-  unfold f_to_vec
-  rw [funbool_to_nat_nat_to_funbool dim k hk]
-
 /-- Two square matrices are equal if they agree on every basis state. -/
 theorem matrix_eq_of_f_to_vec {dim : Nat} (A B : Square dim)
     (h : ∀ g : Nat → Bool, A * f_to_vec dim g = B * f_to_vec dim g) : A = B :=
   matrix_eq_of_basis_action A B (fun k ↦ by
-    rw [basis_vector_eq_f_to_vec dim k.val k.isLt]
+    rw [basis_vector_eq_f_to_vec_nat dim k.val k.isLt]
     exact h _)
 
 /-! ## Wire permutations -/
@@ -153,7 +142,7 @@ theorem wireMove_symm' (g : Nat → Bool) :
   have h := wireMove_symm σ.symm g
   simpa using h
 
-/-- ★ **The basis permutation moves the bits.** -/
+/-- **The basis permutation moves the bits.** -/
 theorem permOp_f_to_vec (g : Nat → Bool) :
     permOp σ * f_to_vec dim g = f_to_vec dim (wireMove σ g) := by
   ext i jj
@@ -183,7 +172,7 @@ theorem permIdx_symm' (k : Nat) (hk : k < 2 ^ dim) : permIdx σ (permIdx σ.symm
   have h := permIdx_symm σ.symm k hk
   simpa using h
 
-/-- ★ **The adjoint is the inverse permutation.** -/
+/-- **The adjoint is the inverse permutation.** -/
 theorem permOp_conjTranspose : (permOp σ)ᴴ = permOp σ.symm := by
   ext i j
   simp only [Matrix.conjTranspose_apply, permOp, Matrix.of_apply]
@@ -233,7 +222,7 @@ theorem wireMove_update (g : Nat → Bool) (n : Nat) (hn : n < dim) (b : Bool) :
     rw [update_neq _ _ _ _ hin, update_neq _ _ _ _ hne, dif_pos (σ.symm ⟨i, hi⟩).isLt]
     simp
 
-/-- ★★ **A wire permutation moves a padded gate from wire `n` to wire `σ n`**, for every
+/-- **A wire permutation moves a padded gate from wire `n` to wire `σ n`**, for every
 `2 × 2` matrix. -/
 theorem permOp_pad_u (n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ) :
     permOp σ * pad_u dim n M * (permOp σ)ᴴ = pad_u dim (permWire σ n) M := by
@@ -260,13 +249,13 @@ theorem permOp_conj_mul (A B : Square dim) :
         rw [h, Matrix.mul_one]; simp only [Matrix.mul_assoc]
     _ = _ := by simp only [Matrix.mul_assoc]
 
-/-- ★ **A wire permutation moves a controlled gate.** -/
+/-- **A wire permutation moves a controlled gate.** -/
 theorem permOp_pad_ctrl (m n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ) :
     permOp σ * pad_ctrl dim m n M * (permOp σ)ᴴ = pad_ctrl dim (permWire σ m) (permWire σ n) M := by
   unfold pad_ctrl
   rw [Matrix.mul_add, Matrix.add_mul, permOp_pad_u, permOp_conj_mul, permOp_pad_u, permOp_pad_u]
 
-/-- ★ **A wire permutation moves a measurement projector.** -/
+/-- **A wire permutation moves a measurement projector.** -/
 theorem permOp_proj (q : Nat) (b : Bool) :
     permOp σ * BaseUCom.proj q dim b * (permOp σ)ᴴ = BaseUCom.proj (permWire σ q) dim b := by
   unfold BaseUCom.proj

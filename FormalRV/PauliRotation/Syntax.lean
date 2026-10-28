@@ -1,36 +1,28 @@
-/-
-  FormalRV.PauliRotation.Syntax
-  ─────────────────────────────
-  THE PAULI-ROTATION IR (John's directive, 2026-06-10) — the standard
-  Litinski layer between the logical circuit IRs and the PPM program IR:
-
-      circuit  ──compile──▶  Pauli rotations e^{-iθP},  θ ∈ ±{π, π/2, π/4, π/8}
-               ──reorganize / group commuting rotations into PARALLEL layers──
-               ──lower──▶  PPM programs (`PPM/Syntax/Program.lean`)
-
-  A program here is a list of LAYERS; a layer is a list of rotations whose
-  axes pairwise commute, so they are executable in parallel — the program
-  length IS the parallel logical depth.  The angle dictionary (full-angle
-  Litinski convention `P_θ = e^{-iθP}`):
-
-      θ = π    : global phase −1 (droppable)
-      θ = π/2  : the Pauli `P` itself, up to phase −i  (frame level)
-      θ = π/4  : Clifford level (S = Z_{π/4}; H, CNOT = products of ±π/4)
-      θ = π/8  : T level (T = Z_{π/8}) — the only non-Clifford, hence
-                 `countPi8` IS the T-count
-
-  Signs are necessary: `T†`/`S†` rotations appear in the standard CCZ
-  seven-rotation phase polynomial and in the CNOT/H decompositions, so each
-  rotation carries `neg`.  NO ancilla / syndrome qubits exist at this layer —
-  rotations act on logical data qubits only (ancillas appear only when
-  lowering π/8 rotations to PPM measurements).
-
-  This file is the LEAF of the layer: it imports ONLY the sparse Pauli
-  product syntax (`PPM/Syntax/Program.lean`, itself zero-import), so the
-  `Resource/` counters may walk this tree (honest-resource discipline).
-  Semantics: `Semantics.lean`; optimization rules: `Rules.lean`.
--/
 import FormalRV.PPM.Syntax.Program
+
+/-!
+# Syntax of the Pauli-rotation IR
+
+This module defines the Pauli-rotation IR, the Litinski layer between the logical circuit IRs and
+the PPM program IR: rotations `Rot` (`e^{−iθP}` with a sign `neg` and an angle `RAngle` in
+`{π, π/2, π/4, π/8}`), layers `RotLayer` of pairwise commuting rotations executable in parallel,
+and programs `RotProg` as lists of layers, so program length is the parallel logical depth. The
+angle levels are the global phase `−1` (`π`), the Pauli itself up to phase (`π/2`), the Clifford
+level (`π/4`) and the T level (`π/8`), the only non-Clifford one; rotations act on logical data
+qubits only. It defines the decidable commutation test `commF` (from `acCount`), well-formedness
+(`Rot.wf`, `RotLayer.wf`, `RotProg.wf`), widths, and the structural laws `layerComm_append`,
+`RotProg.wf_append` and `RotProg.width_append`. The module imports only the sparse Pauli-product
+syntax `PPM/Syntax/Program.lean`, so the `Resource` counters can walk this tree.
+
+## Conventions
+
+The pipeline is: compile a circuit to rotations, group commuting rotations into parallel layers,
+then lower to PPM programs. Angles are full-angle Litinski `P_θ = e^{−iθP}`: `S = Z_{π/4}`, and `H`
+and `CNOT` are products of `±π/4` rotations; `T = Z_{π/8}`, so the `π/8` count (`countPi8`) is the
+T-count. Signs are needed because `T†`/`S†` rotations occur in the seven-rotation CCZ phase
+polynomial and in the CNOT/H decompositions. Ancilla qubits appear only when `π/8` rotations are
+lowered to PPM measurements, not at this layer.
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -109,7 +101,7 @@ def RotLayer.wf (L : RotLayer) : Bool := L.all Rot.wf && layerComm L
 /-- **Program well-formedness**: every layer well-formed. -/
 def RotProg.wf (p : RotProg) : Bool := p.all RotLayer.wf
 
-/-! ## §5. Space dimensions (the honest SPACE readouts). -/
+/-! ## §5. Space dimensions (the honest space readouts). -/
 
 /-- Quantum width of a rotation: the qubits its axis touches. -/
 def Rot.width (r : Rot) : Nat := r.axis.width

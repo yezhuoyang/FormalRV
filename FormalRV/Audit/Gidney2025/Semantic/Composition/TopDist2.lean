@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopDist
 
 /-!
-★★★ The parsed `outcomes` column of `gidney2025` at the top's output state is the bound
-`1/8 ≤ Σ_M [goodM M] · topDist M` on the explicit record distribution.
+# Parsed `outcomes` column as a bound on the record distribution
+
+This module proves `top_outcome_iff`: the parsed `outcomes` column of `gidney2025` at the top's output
+state is the bound `1/8 ≤ Σ_M [goodM M] · topDist M` on the explicit record distribution. `event_key`
+reads the parsed event on a basis index as `goodM` of the index's key.
 -/
 
 set_option autoImplicit false
@@ -72,7 +75,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
 include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 
-/-- ★★★ the parsed `outcomes` column at the top's output is a bound on the record
+/-- the parsed `outcomes` column at the top's output is a bound on the record
 distribution -/
 theorem top_outcome_iff (F3 : Nat) (hrb : c.recBase = u "top")
     (hm : 2 ≤ u "mx" - u "my") :

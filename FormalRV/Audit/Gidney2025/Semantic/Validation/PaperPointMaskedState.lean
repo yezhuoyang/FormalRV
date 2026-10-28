@@ -6,8 +6,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopWordMass
 
 `Composition.MaskedStateDistance.wordDist_eA_eI_le_of_top` (T5) and
 `Composition.TopWordMass.sqrt_progMass_ge_of_top` (T5 with T6) read the parsed `requires` and
-nothing else: the reconstruction law `CrtUnits` is its 65th conjunct since 2026-10-11 (finding
-S12). At the paper point the `requires` is proved (`PaperPointRequires`), so no hypothesis is left:
+nothing else: the reconstruction law `CrtUnits` is its 65th conjunct (finding S12). At the paper point the `requires` is proved (`PaperPointRequires`), so no hypothesis is left:
 
 * `paper_point_masked_distance`: the program's masked state and the ideal masked state are at
   squared distance at most `2 · 168516 / 2^28` (about `1.26e-3`);
@@ -59,7 +58,7 @@ theorem paper_point_budget : accDelta u = 168516 ∧ u "maskBits" = 28 := by
   rw [value_eq u hu "P" 21696 pv_P, value_eq u hu "W4" 5 pv_W4,
     value_eq u hu "trunc" 4753864465 pv_trunc, value_eq u hu "f" 33 pv_f, devDelta_paper_point]
 
-/-- ★★ **T5 at the RSA-2048 paper point, with no hypothesis left.** The masked state the
+/-- **T5 at the RSA-2048 paper point, with no hypothesis left.** The masked state the
 program holds after the approximate modexp is within squared distance `2 · 168516 / 2^28` of the
 ideal masked state. -/
 theorem paper_point_masked_distance :
@@ -71,7 +70,7 @@ theorem paper_point_masked_distance :
   rw [hδ, hmb] at h
   exact_mod_cast h
 
-/-- ★★ **T5 and T6 at the RSA-2048 paper point, with no hypothesis left.** The root of the
+/-- **T5 and T6 at the RSA-2048 paper point, with no hypothesis left.** The root of the
 program's good-outcome mass is at least the root of the ideal word's mass under the program's
 readout, less `√(2 · 168516 / 2^28)`. -/
 theorem paper_point_sqrt_progMass :

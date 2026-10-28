@@ -1,5 +1,15 @@
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
+
+/-!
+# The parsed `mxDescending` readout row
+
+This module parses the coherent readout row of `mxDescending` from `Gidney2025.prog` as `row`, and the basis
+row it strengthens, from `FormalRV/Examples/GidneyReadoutHistory/before_graph.prog`, as `oldRow`. It pins
+the row's binders (`binders`), its guard as the old guard plus `top ≤ cb` (`guard`), its `assumes`,
+`ensures`, `given` and `outcomes` clauses (`input`, `output`, `condition`, `outcome`), its resource line
+(`resources`), and the gadget's parsed body (`actual_body`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVirtual
 
+/-!
+# A window of the folded register is the source define's window
+
+`geCopyFoldedWindow` reads window `k` of the folded register at `R` in the full state, while the source
+define `rwPassSum` indexes its table by window `k` of `vwWord` of the register's pieces. This module
+proves that the two agree (`vwWindow_fold`), through the shift of the fold to offset `0` (`fold_shift`)
+and the fold's dependence on the pieces alone (`fold_agree`, `vwPos_cases`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -96,7 +105,7 @@ theorem vwWord_lt (P G L y : Nat) : vwWordN P G L y < 2 ^ vwWidthN P G L := by
   simp only [Nat.mul_one] at h
   exact h
 
-/-- ★ window `k` of the folded register at `R` is window `k` of the virtual word of its pieces -/
+/-- window `k` of the folded register at `R` is window `k` of the virtual word of its pieces -/
 theorem vwWindow_fold {P G L R W k z : Nat} (hP : 0 < P) (hGL : G ≤ L) :
     vwWindowN P G L R W k (rwFoldN G L R P (P - 1) z) =
       (vwWordN P G L (getRegN z R (P * L)) >>> (k * W)) % 2 ^ W := by

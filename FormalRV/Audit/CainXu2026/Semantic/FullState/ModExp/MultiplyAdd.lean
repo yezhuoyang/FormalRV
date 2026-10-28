@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.LookupAddLoaded
 
+/-!
+# Cain–Xu `cxMultiplyAdd`: one pass of windowed lookup-adds
+
+This module proves the full-state row of `cxMultiplyAdd`, one pass whose windows' lookup-adds run in
+sequence, from its windows' rows only. It states the spec with the layout facts `MaFacts`, decodes and
+encodes the `requires` (`max_geom`, `max_req`), carries the clear band through the pass (`max_anz`), lowers
+the call (`max_lower`, with the record stride `cxStrN`), checks the define tables, and evaluates the
+one-piece pass sum (`pass_sum_lookup`, `pass_sum_value`, `max_post_value`). The row is `max_parsedCall`, and
+`max_rowAction` is its marginal action. `Multiplication` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -24,8 +35,8 @@ open GEFullStatePilot (MAGeom MALay LWGeom ma_lay ma_lwGeom ma_P lwS laM maPreN 
   maInp maOut maPreEc maQEc maHI maBindsC maPreEc_valueD maHI_valueCD maNZ_valueD maW_value
   ma_chainV ma_adm ma_step ma_fI ma_fO maO_value maO_reads offBinds
   UNLTable readsAt_add tbar_decode tbar_encode bandFrame_setRegN BandFrame BandFrame.comp)
-open CxFullLeaves (new_regWidth_lookup new_pieceCount_lookup new_ceilDiv_lookup)
-open CxFixup (fcast)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (new_regWidth_lookup new_pieceCount_lookup new_ceilDiv_lookup)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
 open CxLA (anzE anzBinds anzE_value DecFit)
 open CxLW (lwxBinds LwFacts lwxDefs lwx_agree lwx_closed cx_lwBuild)
 open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (passSumN)
@@ -68,7 +79,7 @@ theorem max_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     (hc : Binds c (maxBinds dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
-    (hr : SProp'.holds CxFullLeaves.cxNewDefs (F + 4) c sMAx.requires) :
+    (hr : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c sMAx.requires) :
     MAGeom dim W bits g L pb wb az eb ew pass nW wE wM ctrl cb ∧
       (∀ k, k < nW → ∀ a, a < 2 ^ (wE + wM) → T (((2 * m + pass) * nW + k) * tSize + a) < 2 ^ W) ∧
       (∀ k, k < nW →
@@ -78,85 +89,85 @@ theorem max_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
   obtain ⟨h1, h2, h3, h4, h5, h6, hfit, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
     h19, h20, h21, h22, h23, h24, h25, h26⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
-    valN_var CxFullLeaves.cxNewDefs fu c' s x hs
+    valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (maBindsC "ctrlIdx" dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl
     cb) := hc.mono (by simp)
-  have hg := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) h16
-  have hwM := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) h2
-  have hrw := regWidth_value CxFullLeaves.cxNewDefs new_regWidth_lookup new_pieceCount_lookup
+  have hg := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) h16
+  have hwM := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) h2
+  have hrw := regWidth_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs new_regWidth_lookup new_pieceCount_lookup
     new_ceilDiv_lookup (F + 1) c _ _ _ bits g L (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) hg
-  have hpc := pieceCount_value CxFullLeaves.cxNewDefs new_pieceCount_lookup new_ceilDiv_lookup
+  have hpc := pieceCount_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs new_pieceCount_lookup new_ceilDiv_lookup
     (F + 1) c _ _ bits g (v _ _ _ (hc.get "bits" bits) _) (v _ _ _ (hc.get "gSep" g) _) hg
-  have hcd := ceilDiv_value CxFullLeaves.cxNewDefs new_ceilDiv_lookup (F + 3) c _ _ _ wM
-    (valN_mul _ _ _ _ _ _ _ hpc (v _ _ _ (hc.get "pieceLen" L) _)) (v _ _ _ (hc.get "wMul" wM) _)
+  have hcd := ceilDiv_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs new_ceilDiv_lookup (F + 3) c _ _ _ wM
+    (evalF_mul_nat _ _ _ _ _ _ _ hpc (v _ _ _ (hc.get "pieceLen" L) _)) (v _ _ _ (hc.get "wMul" wM) _)
     hwM
   have hnv := v _ _ _ (hc.get "numWinMul" nW)
   have vL := v _ _ _ (hc.get "pieceLen" L) (F + 4)
-  have vp := valN_pow CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (valN_lit _ _ _ _)
+  have vp := valN_pow FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (evalF_lit_any _ _ _ _)
     (v _ _ _ (hc.get "lg" lg) _)
-  have h8' := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _)
+  have h8' := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _)
     hrw) (v _ _ _ (hc.get "anzBase" anz) _) h8
-  have h9' := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "anzBase" anz) _)
+  have h9' := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "anzBase" anz) _)
     hrw) (v _ _ _ (hc.get "addrZone" az) _) h9
-  have hL2 := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vL h17
-  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hnv _) h1, hwM,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wExp" wE) _) h3,
-    lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "pass" pass) _) (valN_lit _ _ _ _) h4,
+  have hL2 := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vL h17
+  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hnv _) h1, hwM,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "wExp" wE) _) h3,
+    lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "pass" pass) _) (evalF_lit_any _ _ _ _) h4,
     eq_of_holds _ _ _ _ _ _ _ (hnv _) hcd h5,
-    le_of_holds _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (hnv _) (v _ _ _ (hc.get "wMul" wM) _))
+    le_of_holds _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (hnv _) (v _ _ _ (hc.get "wMul" wM) _))
       hrw h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
       (v _ _ _ (hc.get "wBase" wb) _) h7,
     by omega,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _)
       (maNZ_valueD _ cx_lwBuild (F + 1) c (hc.get "numWinMul" nW)
       (hc.get "wExp" wE) (hc.get "wMul" wM))) (v _ _ _ (hc.get "eBase" eb) _) h10,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
-      (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
-        (valN_lit _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _)))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
+        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _)))
       (v _ _ _ (hc.get "ctrlIdx" ctrl) _) h11,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrlIdx" ctrl) _) (v _ _ _ (hc.get "dim" dim) _)
       h12,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrlIdx" ctrl) _) (v _ _ _ (hc.get "cb" cb) _)
       h13,
     le_of_holds _ _ _ _ _ _ _ (maHI_valueCD _ cx_lwBuild F c hs) (v _ _ _ (hc.get "dim" dim) _) h14,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) h15, hg,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) h15, hg,
     by omega, le_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) vL h18,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) h21,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) h21,
     le_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "W" W) _)
-      (valN_mul _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
-        (pieceCount_value CxFullLeaves.cxNewDefs new_pieceCount_lookup new_ceilDiv_lookup
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
+        (pieceCount_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs new_pieceCount_lookup new_ceilDiv_lookup
           (F + 2) c _ _ bits g (v _ _ _ (hc.get "bits" bits) _) (v _ _ _ (hc.get "gSep" g) _)
           hg)) h22,
     eq_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "bits" bits) _) h23,
     eq_of_holds _ _ _ _ _ _ _ vL (v _ _ _ (hc.get "bits" bits) _) h24⟩, ?_, ?_,
     hL2, le_of_holds _ _ _ _ _ _ _ vp vL h19,
-    lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h20, h8', h9',
+    lt_of_holds _ _ _ _ _ _ _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) h20, h8', h9',
     le_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit⟩
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (evalF_lit_any _ _ _ _)))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow) hrw hfit⟩
   · intro k hk a ha
     have hck := hc.bind "k" (by simp) (k : ℂ)
     have e25 := h25 k (by rw [valN_toN (hnv _)]; exact hk)
-    have hwv : toN (SExpr.evalF CxFullLeaves.cxNewDefs (F + 4) (c.withVar "k" (k : ℂ))
+    have hwv : toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) (c.withVar "k" (k : ℂ))
         ((SExpr.lit 2).pow ((SExpr.var "wExp").add (.var "wMul")))) = 2 ^ (wE + wM) :=
-      valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (maW_value _ (hck.get "wExp" wE)
+      valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (maW_value _ (hck.get "wExp" wE)
         (hck.get "wMul" wM) _ _))
     have hx := (e25 a (by rw [hwv]; exact ha)).2
     have hca := hck.bind "a" (by simp) (a : ℂ)
-    have hidx : SExpr.evalF CxFullLeaves.cxNewDefs (F + 4)
+    have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4)
         ((c.withVar "k" (k : ℂ)).withVar "a" (a : ℂ))
         (.idx "T" (GEFullStatePilot.maOE.add (.var "a"))) =
           ((T (((2 * m + pass) * nW + k) * tSize + a) : Nat) : ℂ) := by
-      rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _
+      rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _
         (maO_value (m := m) (pass := pass) (nW := nW) (tSize := tSize) _
-          (hca.mono (by simp)) (lk_ne _ (by decide) (lk_top _ _ _)) _ _)
-        (v _ _ _ (lk_top _ _ _) _))]
+          (hca.mono (by simp)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) _ _)
+        (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
       exact harrT _
     exact lt_of_holds _ _ _ _ _ _ _ hidx
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hca.get "W" W) _)) hx
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hca.get "W" W) _)) hx
   · intro k hk
     have hck := hc.bind "k" (by simp) (k : ℂ)
     exact tbar_decode F (c.withVar "k" (k : ℂ)) (hck.get "W" W)
@@ -164,7 +175,7 @@ theorem max_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
         (by decide)) (maO_reads (m := m) (pass := pass) (nW := nW) (tSize := tSize) c
         (hc.mono (by simp)) k) harrT harr
       ((CxLA.cx_pfHolds (F + 4) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
-        GEFullStatePilot.tbarLaw, GEFullStatePilot.maOE, CxFixup.pfDefs])).mpr
+        GEFullStatePilot.tbarLaw, GEFullStatePilot.maOE, FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).mpr
         (h26 k (by rw [valN_toN (hnv _)]; exact hk)))
 
 theorem max_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
@@ -178,63 +189,63 @@ theorem max_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + pass) * nW + k) * tSize)
         T tb)
     (hR : MaFacts wE wM bits g L lg wb anz az) :
-    SProp'.holds CxFullLeaves.cxNewDefs (F + 4) c sMAx.requires := by
+    SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c sMAx.requires := by
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
-    valN_var CxFullLeaves.cxNewDefs fu c' s x hs
+    valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu c' s x hs
   have hs : Binds c (maBindsC "ctrlIdx" dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl
     cb) := hc.mono (by simp)
   obtain ⟨hL2, hlo, hhi, h8', h9', hfit⟩ := hR
-  have hrw := regWidth_value CxFullLeaves.cxNewDefs new_regWidth_lookup new_pieceCount_lookup
+  have hrw := regWidth_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs new_regWidth_lookup new_pieceCount_lookup
     new_ceilDiv_lookup (F + 1) c _ _ _ bits g L (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) G.hg
-  have hpc := pieceCount_value CxFullLeaves.cxNewDefs new_pieceCount_lookup new_ceilDiv_lookup
+  have hpc := pieceCount_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs new_pieceCount_lookup new_ceilDiv_lookup
     (F + 1) c _ _ bits g (v _ _ _ (hc.get "bits" bits) _) (v _ _ _ (hc.get "gSep" g) _) G.hg
-  have hcd := ceilDiv_value CxFullLeaves.cxNewDefs new_ceilDiv_lookup (F + 3) c _ _ _ wM
-    (valN_mul _ _ _ _ _ _ _ hpc (v _ _ _ (hc.get "pieceLen" L) _)) (v _ _ _ (hc.get "wMul" wM) _)
+  have hcd := ceilDiv_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs new_ceilDiv_lookup (F + 3) c _ _ _ wM
+    (evalF_mul_nat _ _ _ _ _ _ _ hpc (v _ _ _ (hc.get "pieceLen" L) _)) (v _ _ _ (hc.get "wMul" wM) _)
     G.hwM
   have hnv := v _ _ _ (hc.get "numWinMul" nW)
   have vL := v _ _ _ (hc.get "pieceLen" L) (F + 4)
-  have vp := valN_pow CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (valN_lit _ _ _ _)
+  have vp := valN_pow FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (evalF_lit_any _ _ _ _)
     (v _ _ _ (hc.get "lg" lg) _)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hnv _) G.hnW, holds_lt _ _ _ _ _ _ _
-    (valN_lit _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) G.hwM,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "wExp" wE) _) G.hwE,
-    holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "pass" pass) _) (valN_lit _ _ _ _) G.hpass,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hnv _) G.hnW, holds_lt _ _ _ _ _ _ _
+    (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "wMul" wM) _) G.hwM,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "wExp" wE) _) G.hwE,
+    holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "pass" pass) _) (evalF_lit_any _ _ _ _) G.hpass,
     holds_eq _ _ _ _ _ _ _ (hnv _) hcd G.hnWc,
-    holds_le _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (hnv _) (v _ _ _ (hc.get "wMul" wM) _))
+    holds_le _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (hnv _) (v _ _ _ (hc.get "wMul" wM) _))
       hrw G.hnwr,
     holds_le _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (valN_lit _ _ _ _)))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow) hrw hfit,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (v _ _ _ (hc.get "wExp" wE) _) (v _ _ _ (hc.get "wMul" wM) _)) (evalF_lit_any _ _ _ _)))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow) hrw hfit,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "pBase" pb) _) hrw)
       (v _ _ _ (hc.get "wBase" wb) _) G.hpw,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _) hrw)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "wBase" wb) _) hrw)
       (v _ _ _ (hc.get "anzBase" anz) _) h8',
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "anzBase" anz) _) hrw)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "anzBase" anz) _) hrw)
       (v _ _ _ (hc.get "addrZone" az) _) h9',
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrZone" az) _)
       (maNZ_valueD _ cx_lwBuild (F + 1) c (hc.get "numWinMul" nW)
       (hc.get "wExp" wE) (hc.get "wMul" wM))) (v _ _ _ (hc.get "eBase" eb) _) G.hze,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
-      (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
-        (valN_lit _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _)))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eBase" eb) _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "eWin" ew) _)
+        (evalF_lit_any _ _ _ _)) (v _ _ _ (hc.get "wExp" wE) _)))
       (v _ _ _ (hc.get "ctrlIdx" ctrl) _) G.hec,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrlIdx" ctrl) _) (v _ _ _ (hc.get "dim" dim) _)
       G.hcd,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrlIdx" ctrl) _) (v _ _ _ (hc.get "cb" cb) _)
       G.hcc,
     holds_le _ _ _ _ _ _ _ (maHI_valueCD _ cx_lwBuild F c hs) (v _ _ _ (hc.get "dim" dim) _) G.hcbd,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) G.hb,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) G.hg,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vL hL2,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) G.hb,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) G.hg,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vL hL2,
     holds_le _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) vL G.hgL,
     holds_le _ _ _ _ _ _ _ vp vL hlo,
-    holds_lt _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) hhi,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) G.hW,
+    holds_lt _ _ _ _ _ _ _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) hhi,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) G.hW,
     holds_le _ _ _ _ _ _ _ (v _ _ _ (hc.get "W" W) _)
-      (valN_mul _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
-        (pieceCount_value CxFullLeaves.cxNewDefs new_pieceCount_lookup new_ceilDiv_lookup
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
+        (pieceCount_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs new_pieceCount_lookup new_ceilDiv_lookup
           (F + 2) c _ _ bits g (v _ _ _ (hc.get "bits" bits) _) (v _ _ _ (hc.get "gSep" g) _)
           G.hg)) G.hWP,
     holds_eq _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "bits" bits) _) G.hgb,
@@ -242,29 +253,29 @@ theorem max_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
   · intro k hk a ha
     rw [valN_toN (hnv _)] at hk
     have hck := hc.bind "k" (by simp) (k : ℂ)
-    have hwv : toN (SExpr.evalF CxFullLeaves.cxNewDefs (F + 4) (c.withVar "k" (k : ℂ))
+    have hwv : toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) (c.withVar "k" (k : ℂ))
         ((SExpr.lit 2).pow ((SExpr.var "wExp").add (.var "wMul")))) = 2 ^ (wE + wM) :=
-      valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (maW_value _ (hck.get "wExp" wE)
+      valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (maW_value _ (hck.get "wExp" wE)
         (hck.get "wMul" wM) _ _))
     rw [hwv] at ha
     have hca := hck.bind "a" (by simp) (a : ℂ)
-    have hidx : SExpr.evalF CxFullLeaves.cxNewDefs (F + 4)
+    have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4)
         ((c.withVar "k" (k : ℂ)).withVar "a" (a : ℂ))
         (.idx "T" (GEFullStatePilot.maOE.add (.var "a"))) =
           ((T (((2 * m + pass) * nW + k) * tSize + a) : Nat) : ℂ) := by
-      rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _
+      rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _
         (maO_value (m := m) (pass := pass) (nW := nW) (tSize := tSize) _
-          (hca.mono (by simp)) (lk_ne _ (by decide) (lk_top _ _ _)) _ _)
-        (v _ _ _ (lk_top _ _ _) _))]
+          (hca.mono (by simp)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) _ _)
+        (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
       exact harrT _
-    exact ⟨holds_le _ _ _ _ _ 0 _ (valN_lit _ _ _ _) hidx (Nat.zero_le _),
+    exact ⟨holds_le _ _ _ _ _ 0 _ (evalF_lit_any _ _ _ _) hidx (Nat.zero_le _),
       holds_lt _ _ _ _ _ _ _ hidx
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hca.get "W" W) _)) (hTW k hk a ha)⟩
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hca.get "W" W) _)) (hTW k hk a ha)⟩
   · intro k hk
     rw [valN_toN (hnv _)] at hk
     have hck := hc.bind "k" (by simp) (k : ℂ)
     exact (CxLA.cx_pfHolds (F + 4) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
-      CxFixup.pfDefs])).mp
+      FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).mp
       (tbar_encode F (c.withVar "k" (k : ℂ)) (hck.get "W" W)
       (readsAt_add (hck.get "wExp" wE) (hck.get "wMul" wM) (by decide) (by decide) (by decide)
         (by decide)) (maO_reads (m := m) (pass := pass) (nW := nW) (tSize := tSize) c
@@ -357,16 +368,16 @@ word also reads CainXu's one-piece `gePassSum`, evaluated below. -/
 
 theorem toCx {f : Nat} {c : Ctx} {e : SExpr} {v : ℂ} (he : CallsWithin lwxDefs e)
     (h : SExpr.evalF GEFullStatePilot.newDefs f c e = v) :
-    SExpr.evalF CxFullLeaves.cxNewDefs f c e = v :=
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs f c e = v :=
   (evalF_defEnv_congr _ _ lwxDefs lwx_agree lwx_closed f e he c) ▸ h
 
-theorem cx_setReg_lookup : CxFullLeaves.cxNewDefs.find? (fun p => p.1 == "setReg") =
+theorem cx_setReg_lookup : FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs.find? (fun p => p.1 == "setReg") =
     GEFullStatePilot.newDefs.find? (fun p => p.1 == "setReg") :=
-  (lwx_agree "setReg" (by simp [lwxDefs, CxLA.laxDefs, CxFixup.pfDefs])).symm
+  (lwx_agree "setReg" (by simp [lwxDefs, CxLA.laxDefs, FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).symm
 
-theorem cx_getReg_lookup : CxFullLeaves.cxNewDefs.find? (fun p => p.1 == "getReg") =
+theorem cx_getReg_lookup : FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs.find? (fun p => p.1 == "getReg") =
     GEFullStatePilot.newDefs.find? (fun p => p.1 == "getReg") :=
-  (lwx_agree "getReg" (by simp [lwxDefs, CxLA.laxDefs, CxFixup.pfDefs])).symm
+  (lwx_agree "getReg" (by simp [lwxDefs, CxLA.laxDefs, FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).symm
 
 /-! ### CainXu's one-piece pass sum -/
 
@@ -380,7 +391,7 @@ private def passIndex : SExpr :=
 private def passBody : SExpr := .sum "k" (.var "numWinMul") (.idx "T" passIndex)
 
 /-- CainXu's source keeps the one-piece addend sum, with this argument order. -/
-theorem pass_sum_lookup : CxFullLeaves.cxNewDefs.find? (fun p ↦ p.1 == "gePassSum") =
+theorem pass_sum_lookup : FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs.find? (fun p ↦ p.1 == "gePassSum") =
     some ("gePassSum",
       { params := ["wExp", "wMul", "y", "e", "m", "pass", "numWinMul", "tSize"]
         body := passBody }) := rfl
@@ -388,28 +399,28 @@ theorem pass_sum_lookup : CxFullLeaves.cxNewDefs.find? (fun p ↦ p.1 == "gePass
 /-- The addend sum needs one application level, whatever its number of windows. -/
 theorem pass_sum_value (F : Nat) (c : Ctx) (WE WM Y E M P C S : SExpr)
     (we wm y e m pass count ts : Nat) (T : Nat → Nat)
-    (hwe : SExpr.evalF CxFullLeaves.cxNewDefs F c WE = (we : ℂ))
-    (hwm : SExpr.evalF CxFullLeaves.cxNewDefs F c WM = (wm : ℂ))
-    (hy : SExpr.evalF CxFullLeaves.cxNewDefs F c Y = (y : ℂ))
-    (he : SExpr.evalF CxFullLeaves.cxNewDefs F c E = (e : ℂ))
-    (hm : SExpr.evalF CxFullLeaves.cxNewDefs F c M = (m : ℂ))
-    (hp : SExpr.evalF CxFullLeaves.cxNewDefs F c P = (pass : ℂ))
-    (hc : SExpr.evalF CxFullLeaves.cxNewDefs F c C = (count : ℂ))
-    (hs : SExpr.evalF CxFullLeaves.cxNewDefs F c S = (ts : ℂ))
+    (hwe : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c WE = (we : ℂ))
+    (hwm : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c WM = (wm : ℂ))
+    (hy : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c Y = (y : ℂ))
+    (he : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c E = (e : ℂ))
+    (hm : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c M = (m : ℂ))
+    (hp : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c P = (pass : ℂ))
+    (hc : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c C = (count : ℂ))
+    (hs : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c S = (ts : ℂ))
     (hT : ∀ a, c.lookupArr "T" a = (T a : ℂ)) :
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 1) c (.app "gePassSum" [WE, WM, Y, E, M, P, C, S]) =
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 1) c (.app "gePassSum" [WE, WM, Y, E, M, P, C, S]) =
       (passSumN we wm y e m pass count ts T : ℂ) := by
-  have hunfold : SExpr.evalF CxFullLeaves.cxNewDefs (F + 1) c
+  have hunfold : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 1) c
       (.app "gePassSum" [WE, WM, Y, E, M, P, C, S]) =
-      SExpr.evalF CxFullLeaves.cxNewDefs F { c with vars :=
-        [("wExp", SExpr.evalF CxFullLeaves.cxNewDefs F c WE),
-          ("wMul", SExpr.evalF CxFullLeaves.cxNewDefs F c WM),
-          ("y", SExpr.evalF CxFullLeaves.cxNewDefs F c Y),
-          ("e", SExpr.evalF CxFullLeaves.cxNewDefs F c E),
-          ("m", SExpr.evalF CxFullLeaves.cxNewDefs F c M),
-          ("pass", SExpr.evalF CxFullLeaves.cxNewDefs F c P),
-          ("numWinMul", SExpr.evalF CxFullLeaves.cxNewDefs F c C),
-          ("tSize", SExpr.evalF CxFullLeaves.cxNewDefs F c S)] ++ c.vars } passBody := by
+      SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F { c with vars :=
+        [("wExp", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c WE),
+          ("wMul", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c WM),
+          ("y", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c Y),
+          ("e", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c E),
+          ("m", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c M),
+          ("pass", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c P),
+          ("numWinMul", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c C),
+          ("tSize", SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c S)] ++ c.vars } passBody := by
     conv_lhs => rw [SExpr.evalF]
     rw [pass_sum_lookup]
     rfl
@@ -417,44 +428,44 @@ theorem pass_sum_value (F : Nat) (c : Ctx) (WE WM Y E M P C S : SExpr)
   let c' : Ctx := { c with vars := [("wExp", (we : ℂ)), ("wMul", (wm : ℂ)),
     ("y", (y : ℂ)), ("e", (e : ℂ)), ("m", (m : ℂ)), ("pass", (pass : ℂ)),
     ("numWinMul", (count : ℂ)), ("tSize", (ts : ℂ))] ++ c.vars }
-  change SExpr.evalF CxFullLeaves.cxNewDefs F c' passBody = _
+  change SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c' passBody = _
   unfold passBody passSumN
-  rw [valN_sum CxFullLeaves.cxNewDefs F c' "k" (.var "numWinMul") (.idx "T" passIndex) count
+  rw [valN_sum FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F c' "k" (.var "numWinMul") (.idx "T" passIndex) count
     (fun k ↦ T (((2 * m + pass) * count + k) * ts + e +
       2 ^ we * ((y >>> (k * wm)) % 2 ^ wm)))
     (valN_var _ _ _ _ _ (by simp [c', Ctx.lookupVar])) ?_, foldl_range_add_eq_sum]
   intro k _
   let ck := c'.withVar "k" (k : ℂ)
-  change SExpr.evalF CxFullLeaves.cxNewDefs F ck (.idx "T" passIndex) = _
+  change SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F ck (.idx "T" passIndex) = _
   have hv (s : String) (n : Nat) (h : ck.lookupVar s = (n : ℂ)) :=
-    valN_var CxFullLeaves.cxNewDefs F ck s n h
-  have hidx : SExpr.evalF CxFullLeaves.cxNewDefs F ck passIndex =
+    valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F ck s n h
+  have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F ck passIndex =
       ((((2 * m + pass) * count + k) * ts + e +
         2 ^ we * ((y >>> (k * wm)) % 2 ^ wm) : Nat) : ℂ) := by
-    apply valN_add
-    · apply valN_add
-      · apply valN_mul
-        · apply valN_add
-          · apply valN_mul
-            · apply valN_add
-              · exact valN_mul _ _ _ _ _ 2 m (valN_lit _ _ _ _)
+    apply evalF_add_nat
+    · apply evalF_add_nat
+      · apply evalF_mul_nat
+        · apply evalF_add_nat
+          · apply evalF_mul_nat
+            · apply evalF_add_nat
+              · exact evalF_mul_nat _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _)
                   (hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar]))
               · exact hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar])
             · exact hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar])
           · exact hv _ _ (by simp [ck, Ctx.withVar, Ctx.lookupVar])
         · exact hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar])
       · exact hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 we (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 we (evalF_lit_any _ _ _ _)
           (hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar]))
       · apply valN_mod
         · simpa only [Nat.shiftRight_eq_div_pow] using
-            valN_shr CxFullLeaves.cxNewDefs F ck (.var "y") (.mul (.var "k") (.var "wMul")) y
+            valN_shr FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs F ck (.var "y") (.mul (.var "k") (.var "wMul")) y
               (k * wm) (hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar]))
-              (valN_mul _ _ _ _ _ k wm
+              (evalF_mul_nat _ _ _ _ _ k wm
                 (hv _ _ (by simp [ck, Ctx.withVar, Ctx.lookupVar]))
                 (hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar])))
-        · exact valN_pow _ _ _ _ _ 2 wm (valN_lit _ _ _ _)
+        · exact valN_pow _ _ _ _ _ 2 wm (evalF_lit_any _ _ _ _)
             (hv _ _ (by simp [ck, c', Ctx.withVar, Ctx.lookupVar]))
         · exact Nat.two_pow_pos _
   rw [evalF_idx_any, valN_toN hidx]
@@ -466,23 +477,23 @@ theorem max_post_value (F : Nat) (cc : Ctx)
     (h : Binds cc (maBindsC "ctrlIdx" dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl
       cb))
     (harrT : ∀ j, cc.lookupArr "T" j = ((T j : Nat) : ℂ))
-    (hZ : ∀ fu, F ≤ fu → SExpr.evalF CxFullLeaves.cxNewDefs fu cc anzE = (z : ℂ))
+    (hZ : ∀ fu, F ≤ fu → SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu cc anzE = (z : ℂ))
     (hpw : pb ≤ wb) :
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 7) cc (maQEc "ctrlIdx" anzE) =
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 7) cc (maQEc "ctrlIdx" anzE) =
       (maQN T bits pb wb (pb + ((m + pass + 1) % 2) * (wb - pb))
         (pb + ((m + pass) % 2) * (wb - pb)) az (nW * lwS wE wM) ctrl (eb + ew * wE) m pass nW
         tSize wE wM z : ℂ) := by
   have vc := fun (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (fu : Nat) ↦
-    valN_var CxFullLeaves.cxNewDefs fu cc s x hs
+    valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu cc s x hs
   have hgr := cx_getReg_lookup.trans new_getReg_lookup
-  have hsrc := getReg_value CxFullLeaves.cxNewDefs hgr (F + 4) cc _ _ _ z _ bits
+  have hsrc := getReg_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs hgr (F + 4) cc _ _ _ z _ bits
     (hZ _ (by omega)) (toCx (by simp [CallsWithin, SExpr.appsOf, maSrE])
       (maSr_valueC _ cc h hpw)) (vc _ _ (h.get "bits" bits) _)
-  have hexp := getReg_value CxFullLeaves.cxNewDefs hgr (F + 4) cc _ _ _ z
+  have hexp := getReg_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs hgr (F + 4) cc _ _ _ z
     (eb + ew * wE) wE (hZ _ (by omega))
     (aff_value _ _ _ _ _ _ eb ew wE (h.get "eBase" eb) (h.get "eWin" ew) (h.get "wExp" wE))
     (vc _ _ (h.get "wExp" wE) _)
-  have htg := getReg_value CxFullLeaves.cxNewDefs hgr (F + 5) cc _ _ _ z _ bits
+  have htg := getReg_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs hgr (F + 5) cc _ _ _ z _ bits
     (hZ _ (by omega)) (toCx (by simp [CallsWithin, SExpr.appsOf, maTgE])
       (maTg_valueC _ cc h hpw)) (vc _ _ (h.get "bits" bits) _)
   have hg := pass_sum_value (F + 5) cc _ _ _ _ _ _ _ _ wE wM
@@ -490,15 +501,15 @@ theorem max_post_value (F : Nat) (cc : Ctx)
     tSize T (vc _ _ (h.get "wExp" wE) _) (vc _ _ (h.get "wMul" wM) _) hsrc hexp
     (vc _ _ (h.get "m" m) _) (vc _ _ (h.get "pass" pass) _) (vc _ _ (h.get "numWinMul" nW) _)
     (vc _ _ (h.get "tSize" tSize) _) harrT
-  have hclr : SExpr.evalF CxFullLeaves.cxNewDefs (F + 6) cc (maClrEc "ctrlIdx" anzE) =
+  have hclr : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) cc (maClrEc "ctrlIdx" anzE) =
       (maClrN bits pb wb az (nW * lwS wE wM) ctrl z : ℂ) :=
     maClrEc_valueD _ cx_lwBuild F cc (h.mono (by simp)) hZ
-  exact setReg_value CxFullLeaves.cxNewDefs (cx_setReg_lookup.trans new_setReg_lookup) (F + 6)
+  exact setReg_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (cx_setReg_lookup.trans new_setReg_lookup) (F + 6)
     cc _ _ _ _ _ _ bits _ hclr
     (toCx (by simp [CallsWithin, SExpr.appsOf, maTgE]) (maTg_valueC _ cc h hpw))
     (vc _ _ (h.get "bits" bits) _)
-    (valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ htg hg)
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vc _ _ (h.get "bits" bits) _))
+    (valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ htg hg)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vc _ _ (h.get "bits" bits) _))
       (Nat.two_pow_pos _))
 
 /-! ### The parsed call and its row -/
@@ -508,16 +519,16 @@ theorem max_values (F : Nat) (c : Ctx)
     (hc : Binds c (maxBinds dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) (hg : 0 < g) (hpw : pb ≤ wb)
     (a : Nat → ℂ) (z : Nat) :
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
         (maPreEc "ctrlIdx" anzE) =
       (maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (nW * laM (wE + wM) W)
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) : ℂ) ∧
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ))
         (maQEc "ctrlIdx" anzE) =
       (maQN T bits pb wb (pb + ((m + pass + 1) % 2) * (wb - pb))
         (pb + ((m + pass) % 2) * (wb - pb)) az (nW * lwS wE wM) ctrl (eb + ew * wE) m pass nW
         tSize wE wM (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) : ℂ) ∧
-    SExpr.evalF CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ)) maHI =
+    SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) ((ampCtx c a).withVar "z" (z : ℂ)) maHI =
       ((cb + nW * laM (wE + wM) W : Nat) : ℂ) := by
   have hx := hc.word (by simp) a z
   have hs : Binds ((ampCtx c a).withVar "z" (z : ℂ))
@@ -525,11 +536,11 @@ theorem max_values (F : Nat) (c : Ctx)
     hx.mono (by simp)
   have hZ := anzE_value (bits := bits) (g := g) (L := L) (anz := anz) F _ (hx.mono (by simp))
     (wordVar c a z) hg
-  exact ⟨fcast (maPreEc_valueD _ cx_lwBuild (F + 4) _ hs hZ) (by omega),
-    fcast (max_post_value (F + 4) _ hs harrT hZ hpw) (by omega),
-    fcast (maHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
+  exact ⟨fuel_cast (maPreEc_valueD _ cx_lwBuild (F + 4) _ hs hZ) (by omega),
+    fuel_cast (max_post_value (F + 4) _ hs harrT hZ hpw) (by omega),
+    fuel_cast (maHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
 
-/-- ★★ **`cxMultiplyAdd`, THE PARSED CALL AND ITS ROW**, from its windows' rows only. -/
+/-- **`cxMultiplyAdd`, THE PARSED CALL AND ITS ROW**, from its windows' rows only. -/
 theorem max_parsedCall
     (F G dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)
@@ -544,7 +555,7 @@ theorem max_parsedCall
           [.lit wE, .lit wM, .lit W, .lit bits, .lit g, .lit L, .lit lg, .lit pb, .lit wb,
             .lit anz, .lit az, .lit eb, .lit ew, .lit m, .lit pass, .lit nW, .lit tSize, .lit ctrl,
             .lit cb] MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sMAx CxFullLeaves.cxNewDefs (F + 11) c dim C := by
+      ∧ Block sMAx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) c dim C := by
   have bk : ∀ s, Binds (bindCtx c (lwxBinds dim wE wM W bits g L lg
       (pb + ((m + pass) % 2) * (wb - pb)) (pb + ((m + pass + 1) % 2) * (wb - pb)) anz az eb ew s
       ctrl (((2 * m + pass) * nW + s) * tSize) (cb + s * laM (wE + wM) W)))
@@ -559,7 +570,7 @@ theorem max_parsedCall
   choose Cm hlow hrow using hcall
   refine ⟨_, max_lower dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb G aenv
     eenv venv Cm (fun s ↦ by rw [Nat.zero_add, cxStr_eq]; exact hlow s), ?_⟩
-  have hB : Block sMAx CxFullLeaves.cxNewDefs (F + 11) c dim
+  have hB : Block sMAx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) c dim
       ((List.range nW).foldl (fun a k ↦ Com.useq a (Cm k)) Com.cskip) := by
     by_cases hG : MAGeom dim W bits g L pb wb az eb ew pass nW wE wM ctrl cb ∧
         (∀ k, k < nW → ∀ a, a < 2 ^ (wE + wM) →
@@ -600,7 +611,7 @@ theorem max_parsedCall
           ((bits + g - 1) / g * (2 * L + 1)) 0) cb (cb + k * laM (wE + wM) W) := fun k _ ↦
         bandFrame_setRegN _ _ 0 cb _ (Or.inl (by have := G0.hec; omega))
       have hanz := max_anz (T := T) (m := m) (tSize := tSize) G0 h8 h9
-      exact block_of_gapState sMAx CxFullLeaves.cxNewDefs (F + 11) dim c _
+      exact block_of_gapState sMAx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) dim c _
         (maPreEc "ctrlIdx" anzE) (.var "cb") maHI (maQEc "ctrlIdx" anzE)
         (fun z ↦ maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (nW * laM (wE + wM) W)
           (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))
@@ -622,11 +633,11 @@ theorem max_parsedCall
           (fun z hz ↦ setRegN_lt hz (by have := G0.hec; have := G0.hcd; omega))
           (fun k hk z ↦ by rw [hanz k z]; exact ma_adm LY hk _)
           (fun k hk z ↦ by rw [hanz k z]; exact ma_step LY hk _) g')
-    · exact block_of_not_req sMAx CxFullLeaves.cxNewDefs (F + 11) dim c _ max_binders
+    · exact block_of_not_req sMAx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) dim c _ max_binders
         (fun g' hr ↦ hG (max_geom (F + 7) _ (hc.amp g') harrT harr hr))
   exact hB
 
-/-- ★ the `cxMultiplyAdd` row's marginal action, read from the row alone -/
+/-- the `cxMultiplyAdd` row's marginal action, read from the row alone -/
 theorem max_rowAction (F dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb :
     Nat) (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (maxBinds dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb))
@@ -639,7 +650,7 @@ theorem max_rowAction (F dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tS
       UNLTable W ((wE + wM) / 2) (wE + wM - (wE + wM) / 2) (((2 * m + pass) * nW + k) * tSize)
         T tb)
     (hR : MaFacts wE wM bits g L lg wb anz az)
-    (C : BaseCom dim) (hrow : Block sMAx CxFullLeaves.cxNewDefs (F + 11) c dim C) :
+    (C : BaseCom dim) (hrow : Block sMAx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) c dim C) :
     MargAction C (fun z ↦ maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (nW * laM (wE + wM) W)
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))
       (restWires dim (gapWires dim cb (cb + nW * laM (wE + wM) W)))
@@ -648,7 +659,7 @@ theorem max_rowAction (F dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tS
         tSize wE wM (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) cb
         (cb + nW * laM (wE + wM) W - cb) 0) := by
   have hpw : pb ≤ wb := by have := G.hpw; omega
-  exact margAction_of_gapBlock sMAx CxFullLeaves.cxNewDefs (F + 11) dim c C
+  exact margAction_of_gapBlock sMAx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 11) dim c C
     (maPreEc "ctrlIdx" anzE) (.var "cb") maHI (maQEc "ctrlIdx" anzE)
     (fun z ↦ maPreN bits pb wb az (nW * lwS wE wM) ctrl cb (nW * laM (wE + wM) W)
       (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0))

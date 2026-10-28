@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSparseReplay
+import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 import FormalRV.Examples.CompilerExport.ScopedEmbeddedCorrect
 
 /-! The exported embedding source also checks when its logical allocations start after an

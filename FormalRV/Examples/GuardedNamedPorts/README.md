@@ -69,8 +69,8 @@ suite covers them.
 Run from the repository root:
 
 ```text
-python -m ftq_vm.guard_paths FormalRV/Examples/GuardedNamedPorts/fast.sysprog
-python -m ftq_vm.guard_paths FormalRV/Examples/GuardedNamedPorts/slow.sysprog
+python3 -m ftq_vm.guard_paths FormalRV/Examples/GuardedNamedPorts/fast.sysprog
+python3 -m ftq_vm.guard_paths FormalRV/Examples/GuardedNamedPorts/slow.sysprog
 dune runtest --root ftq_vm/ocaml
 ```
 

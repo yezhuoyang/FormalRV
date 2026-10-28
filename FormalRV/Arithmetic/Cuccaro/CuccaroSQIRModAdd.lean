@@ -1,59 +1,38 @@
-/-
-  FormalRV.BQAlgo.CuccaroSQIRModAdd — SQIR-style modular
-  add-constant SKELETON.
-
-  Tick 53: build the first SQIR-style modular adder skeleton.
-
-  Background: SQIR's `modadder21` (ModMult.v lines 134-137) is
-  register-to-register modular addition `[M][x][y] → [M][(x+y) % M][y]`.
-  For our Lean development targeting Shor's modular multiplier (which
-  multiplies by a CLASSICAL constant), we adapt this to a register-to-
-  CONSTANT modular addition:
-    `target ← (target + c) mod N`
-
-  The SQIR sequence for register-to-register:
-    swapper02 ; adder01 ; swapper02 ;     -- target ← (target + y) mod 2^n
-    comparator01 ;                          -- flag ← decide (M ≤ target)
-    bygatectrl 1 (subtractor01) ; bcx 1 ; -- conditional sub of M, flip flag
-    swapper02 ; bcinv (comparator01) ;     -- uncompute flag (swap to undo logic)
-    swapper02.
-
-  Our adapted sequence for register-to-constant (with the constant c
-  and modulus N):
-    cuccaro_addConstGate c ;                            -- target ← (target + c) mod 2^bits
-    sqir_style_compareConst_candidate N ;               -- flag ← decide (N ≤ target)
-    [conditional sub of N] ;                            -- target ← target - N if flag = 1
-    [flag uncompute].
-
-  This file lands the SKELETON `addConst c ; compareConst N` (Tick 53,
-  Deliverable 6 fallback per directive). The conditional-sub +
-  flag-uncompute steps are deferred to Tick 54+.
-
-  Reason for split: the conditional subtract requires either a
-  controlled-CCX (not in our IR), or a manual controlled re-encoding
-  of the subtractor. Both are substantial work and deserve their own
-  tick.
-
-  This tick proves:
-  - WellTyped.
-  - Flag = `decide (N ≤ x + c)` (after the skeleton).
-  - Target decode = `(x + c) % 2^bits`.
-  - Read register restored to 0.
-  - Carry-in qubit restored to 0.
-
-  These four together characterize the skeleton's behavior precisely.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
 import FormalRV.Arithmetic.Cuccaro.CuccaroAddConst
 
-namespace FormalRV.BQAlgo
+/-!
+# Skeleton of the SQIR-style modular add-constant gate
+
+This module adapts SQIR's register-to-register `modadder21` (`ModMult.v`) to a register-to-constant
+modular addition `target ← (target + c) mod N` and defines its first two stages as
+`sqir_style_modAddConst_skeleton`: `cuccaro_addConstGate c` followed by the comparator
+`sqir_style_compareConst_candidate N`, which writes `decide (N ≤ target)` to an external flag; the
+conditional subtraction and flag uncompute are not part of this module. It proves well-typedness and
+the bit-level and decoded behavior of the skeleton, packaged in
+`sqir_style_modAddConst_skeleton_clean`: target `(x + c) % 2^bits`, read register 0 and carry-in
+restored.
+
+## The SQIR sequence and its adaptation
+
+SQIR's `modadder21` (`ModMult.v`, lines 134-137) computes `[M][x][y] → [M][(x+y) % M][y]` as
+`swapper02; adder01; swapper02` (target gets `(target + y) mod 2^n`), `comparator01` (flag gets
+`decide (M ≤ target)`), `bygatectrl 1 subtractor01; bcx 1` (conditional subtraction of `M`, flag
+flip), then `swapper02; bcinv comparator01; swapper02` to uncompute the flag. Shor's multiplier
+multiplies by a classical constant, so the adapted sequence is `cuccaro_addConstGate c`, then
+`sqir_style_compareConst_candidate N`, then a conditional subtraction of `N`, then the flag
+uncompute. The conditional subtraction needs a controlled `CCX`, which the `Gate` IR lacks, so it
+is built by masked constant preparation in `CuccaroSQIRCondAdd`.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
 /-! ## Skeleton definition. -/
 
-/-- **Skeleton modular add-constant** (Tick 53).  Composes the clean
+/-- **Skeleton modular add-constant.**  Composes the clean
 add-const + clean compare-const primitives.  The result has the target
 register holding `(x + c) mod 2^bits` and the external flag at `flagPos`
 holding `decide (N ≤ x + c)`. -/
@@ -78,12 +57,11 @@ theorem sqir_style_modAddConst_skeleton_wellTyped
 
 /-! ## Workspace bit-level theorems for the skeleton.
 
-These bit-level theorems characterize what the skeleton does WITHOUT
-the full flag theorem (which is deferred). The skeleton is the
-composition addConst + compare; per Tick 51-52's results, each
-component cleanly restores its workspace AND the compare doesn't
-touch the target. So the skeleton's overall effect on the workspace
-is precisely the addConst's effect. -/
+These bit-level theorems characterize the skeleton's workspace without
+a flag theorem. The skeleton is the composition addConst + compare;
+each component restores its workspace and the compare does not touch
+the target, so the skeleton's effect on the workspace is the
+addConst's effect. -/
 
 /-- **Target bit after the skeleton.**  At each target position
 `q_start + 2*i + 1` for `i < bits`, the output equals `(x+c).testBit i`. -/
@@ -184,10 +162,10 @@ theorem sqir_style_modAddConst_skeleton_read_decode
 
 /-! ## Packaged skeleton primitive. -/
 
-/-- **HEADLINE — packaged skeleton primitive.**  Bundles WellTyped +
-target decode + read restored + carry-in restored.  The flag-behavior
-theorem is DEFERRED to Tick 54 (requires the input-state equivalence
-argument and is needed for the controlled-sub-N step). -/
+/-- **Packaged skeleton primitive.**  Bundles WellTyped +
+target decode + read restored + carry-in restored.  The flag value is
+not part of this bundle; for the full dirty-flag candidate it is
+`sqir_style_modAddConst_dirtyFlag_flag_value`. -/
 theorem sqir_style_modAddConst_skeleton_clean
     (bits q_start N c x flagPos dim : Nat)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hc : c < 2^bits) (hx : x < 2^bits)
@@ -217,4 +195,4 @@ theorem sqir_style_modAddConst_skeleton_clean
   · exact sqir_style_modAddConst_skeleton_carry_in_bit bits q_start N c x flagPos
       hN_pos hN hc hx h_flag_above
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -1,17 +1,14 @@
-/-
-  FormalRV.Verifier.ProofGate — the anti-cheat ENFORCEMENT of the verifier.
-
-  `#verify_clean foo` is a hard build-time check: it succeeds iff `foo` is fully proved using
-  ONLY the standard kernel axioms (`propext`, `Classical.choice`, `Quot.sound`) — NO `sorryAx`,
-  NO custom `axiom`s.  If `foo`'s proof is incomplete or leans on any extra axiom, `#verify_clean`
-  raises an ELABORATION ERROR and the build FAILS.
-
-  This is the "Lean verifier rejects the implementer's submission unless the whole thing is
-  proved" mechanism: the user (spec-setter) writes `#verify_clean <submission>` at the bottom of
-  the obligation; the implementer cannot land a submission that hides a `sorry` or sneaks in an
-  axiom, because the kernel's transitive axiom set is inspected and the build is gated on it.
--/
 import Lean
+
+/-!
+# The `#verify_clean` proof gate
+
+This module defines the command `#verify_clean foo`, which succeeds exactly when `foo` is proved using
+only the standard kernel axioms in `allowedAxioms` (`propext`, `Classical.choice`, `Quot.sound`) and
+otherwise fails the build. It inspects the transitive axiom set of the declaration, so a proof that uses
+`sorry` or an extra axiom is rejected. Self-tests check that the gate accepts a clean proof
+(`clean_example`) and rejects an unproven one.
+-/
 
 open Lean Elab Command
 

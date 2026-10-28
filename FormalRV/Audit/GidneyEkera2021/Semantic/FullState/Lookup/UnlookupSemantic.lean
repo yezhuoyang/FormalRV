@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupRow
 
+/-!
+# `ge2021Unlookup` with its fair-record outcomes
+
+This module proves the authored row of `ge2021Unlookup`, its fair-record `outcomes` included, for any
+five commands meeting the calls' rows (`unl_semantic`). After the two products the state is a
+superposition that meets the phase-up row's `assumes` with trace one (`unl_pre_of_U2`), so the phase-up
+row's own semantics supplies the record outcomes. `unl_parsedCall` gives the parsed call and its row from
+the five calls' rows.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -90,7 +100,7 @@ theorem unl_pre_of_out (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : 
   have := Nat.two_pow_pos kH
   have hga : getRegN (setRegN (unlQN W pb ps sl ss kL kH pl ph z) cb
       (cb + W + pprM kL + pprM kH - cb) 0) ab w = getRegN z ab w := by
-    rw [getRegN_setRegN_out (by omega)]
+    rw [getRegN_setRegN_off (by omega)]
     unfold unlQN
     exact getRegN_congr (fun j hj ↦ by
       rw [testBit_posSetN_off _ _ _ _ _ _ _ _ (fun i hi he ↦ hadr i hi j hj he.symm),
@@ -131,7 +141,7 @@ theorem ppr_out_inj {ab pp k cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp + 2 ^ k 
   rw [testBit_setRegN, testBit_setRegN, testBit_setRegN, testBit_setRegN, ha]
   split_ifs with h1 h2 <;> first | rfl | exact hb q h2 h1
 
-/-- ★★ **`ge2021Unlookup`'s authored row, fair-record `outcomes` included**, for any five
+/-- **`ge2021Unlookup`'s authored row, fair-record `outcomes` included**, for any five
 commands meeting the calls' rows, the phase-up's `SemanticAt` included. -/
 theorem unl_semantic (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (unlBinds dim W pb ps sl ss w ab pl ph tv cb))
@@ -302,7 +312,7 @@ theorem unl_semantic (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat �
   · rw [unl_ensures]
     simp only [cregHolds, List.not_mem_nil, false_implies, implies_true]
   · have hv1 : ∀ cx : Ctx, toN (SExpr.evalF newDefs (F + 2 * W + 5) cx (.lit 1)) = 1 :=
-      fun cx ↦ valN_toN (valN_lit _ _ _ _)
+      fun cx ↦ valN_toN (evalF_lit_any _ _ _ _)
     have hb2 : ∀ cx : Ctx,
         SExpr.evalF newDefs (F + 2 * W + 5) cx ((SExpr.lit 1).div (.lit 2)) = 1 / 2 :=
       fun cx ↦ by simp [SExpr.evalF]
@@ -320,7 +330,7 @@ theorem unl_semantic (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat �
       c_eval_useq, c_eval_useq, c_eval_useq, c_eval_useq, ← hρ2, ← hρ3, ← hρ4, bw5, bw4]
     exact out3
 
-/-- ★★ **`ge2021Unlookup`, the parsed call and its row**, from its five calls' rows: the `Block`
+/-- **`ge2021Unlookup`, the parsed call and its row**, from its five calls' rows: the `Block`
 at every record index and (on its declared record base) `SemanticAt`, the fair-record `outcomes`
 included. -/
 theorem unl_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat → Nat)

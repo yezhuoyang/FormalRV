@@ -2,8 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Futu
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3InnerState
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3RoundCalls
 
-/-! A reordered view of the existing inner state isolates the two value rails
-exchanged at a round boundary. This is only cell-list bookkeeping. -/
+/-!
+# Round-boundary view of the third-loop inner state
+
+A reordered view of the existing inner state isolates the two value rails exchanged at a round boundary. This
+is only cell-list bookkeeping: `helperValue`, `helperKeep`, `common` and `boundary` split the cells,
+`inner_assertion` shows that the view and the inner state hold on the same states, and `future_after` places
+the future records.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

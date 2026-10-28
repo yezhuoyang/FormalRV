@@ -1,13 +1,16 @@
-/-
-  FormalRV.Arithmetic.ModMult.Internal.Family
-  ─────────────────────────────────────────────────
-  The verified `BaseUCom` oracle FAMILIES built from `modmult_MCP_gate`,
-  indexed for Shor's order-finding (`a^(2^i) mod N`). These are the bridge
-  objects consumed by the Shor wiring. No proofs.
--/
 import FormalRV.Arithmetic.ModMult.ModMultDef
 
-namespace FormalRV.BQAlgo
+/-!
+# Verified modular-multiplier oracle families for Shor
+
+This module defines the `BaseUCom` oracle families built from `modmult_MCP_gate` and indexed for
+Shor's order finding: iterate `i` multiplies by `a^(2^i) mod N`, with `ainv^(2^i) mod N` as its
+inverse. `f_modmult_circuit_verified` works at dimension `(n+1) + sqir_modmult_rev_anc (n+1)`, and
+`f_modmult_circuit_verified_bits` is the version parameterized by the register width `bits`. These
+are the bridge objects the Shor wiring consumes; the module contains definitions only.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -26,4 +29,4 @@ noncomputable def f_modmult_circuit_verified_bits (a ainv N bits : Nat) :
     Gate.toUCom (bits + sqir_modmult_rev_anc bits)
       (modmult_MCP_gate bits N ((a ^ (2 ^ i)) % N) ((ainv ^ (2 ^ i)) % N))
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -1,10 +1,18 @@
-/- WindowedModN — §1-2 arithmetic helpers + target-complement gate.
-   Part of `WindowedModN` (the `WindowedModN.lean` shim re-exports all parts). -/
 import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness
 
+/-!
+# Arithmetic helpers and the target-complement gate for the mod-N windowed multiplier
+
+This module holds the first part of `WindowedModN`. It proves the comparison facts behind the per-window
+reduction: `carry_compl_eq_decide_lt` and `carry_compl_lt` (the carry out of `(¬u) + t` is `[u < t]`) and
+`modReduce_lt_decide` (for `s, t < N`, `(s+t) mod N < t` iff `N ≤ s+t`), together with the general-state
+Cuccaro sum lemma `cuccaro_adder_sum_bits_general`. It also defines `targetComplement`, the X gate on every
+accumulator bit, with its position lemmas `targetComplement_at_other` and `targetComplement_at_target`.
+-/
+
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §1. Arithmetic helpers. -/
 

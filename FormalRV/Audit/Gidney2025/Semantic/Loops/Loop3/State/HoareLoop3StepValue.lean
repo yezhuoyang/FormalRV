@@ -1,10 +1,17 @@
+import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTables
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3ValueArithmetic
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Address
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddBackRow
 import FormalRV.Examples.Lookup.LookupGeneric
 
-/-! Interpret the actual nested lookup/add-back expression at sufficient symbolic fuel.
-The maintained ANF and add-back evaluators supply its arithmetic meaning. -/
+/-!
+# Nested lookup and add-back expression of the third step
+
+This module interprets the actual nested lookup/add-back expression at sufficient symbolic fuel. The
+maintained ANF and add-back evaluators supply its arithmetic meaning. `addressExpr`, `lookupExpr`, `sumExpr`
+and `resultExpr` spell the expression and `fuel` its fuel; `lookup_value` and `result_value` evaluate it,
+without assuming a zero-fuel equation.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -16,7 +23,8 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open AnfFold
-open HoareLoop3Address (copied packed)
+open HoareLoop3Address (copied)
+open HoareCascadeFamily (packed)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 
@@ -47,14 +55,8 @@ theorem lookup_value (tanf : Nat → Nat) (a W tOff addr F : Nat) (c : Ctx)
     (F + anfFuel a W (2 ^ a) + 1) c "lookupVal" _ [.lit a, .lit W, .lit tOff, .lit addr]
     (by simp only [List.map_cons, List.map_nil, hA, hB, hT, hD, evalF_lit_any])]
   exact lookupVal_value_at tanf a W tOff addr F c ht _ _ _ _
-    (fun _ ↦ valN_lit _ _ _ _) (fun _ ↦ valN_lit _ _ _ _)
-    (fun _ ↦ valN_lit _ _ _ _) (fun _ ↦ valN_lit _ _ _ _)
-
-theorem fold_lt (tanf : Nat → Nat) (a W tOff addr s : Nat) :
-    anfFoldN tanf a W tOff addr s < 2 ^ W := by
-  cases s with
-  | zero => exact Nat.two_pow_pos _
-  | succ s => exact xorNN_lt _ _ _
+    (fun _ ↦ evalF_lit_any _ _ _ _) (fun _ ↦ evalF_lit_any _ _ _ _)
+    (fun _ ↦ evalF_lit_any _ _ _ _) (fun _ ↦ evalF_lit_any _ _ _ _)
 
 theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -62,13 +64,13 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
     SExpr.evalF gDefs (fuel F v) c resultExpr =
       (HoareLoop3Middle.result v aenv (copied v (v "x") (v "y") (v "addr")) (v "b") : ℂ) := by
   have vv (f : Nat) (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have va (f : Nat) := valN_mul gDefs f c _ _ 2 (v "w3") (valN_lit _ _ _ _) (vv f "w3")
-  have vw (f : Nat) := valN_add gDefs f c _ _ (v "ell") 1 (vv f "ell") (valN_lit _ _ _ _)
+  have va (f : Nat) := evalF_mul_nat gDefs f c _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (vv f "w3")
+  have vw (f : Nat) := evalF_add_nat gDefs f c _ _ (v "ell") 1 (vv f "ell") (evalF_lit_any _ _ _ _)
   have hp (f : Nat) : SExpr.evalF gDefs f c
       (.add (.var "y") (.mul (.pow (.lit 2) (.var "w3")) (.var "x"))) =
       (packed (v "w3") (v "y") (v "x") : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv _ "y") (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 (v "w3") (valN_lit _ _ _ _) (vv _ "w3")) (vv _ "x"))
+    evalF_add_nat _ _ _ _ _ _ _ (vv _ "y") (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (vv _ "w3")) (vv _ "x"))
   have hd := bitXor_value_at (v "addr") (packed (v "w3") (v "y") (v "x"))
     (2 * v "w3")
     (F + anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3"))) c _ _ _
@@ -92,9 +94,9 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
         (v "tOff") (copied v (v "x") (v "y") (v "addr")) (2 ^ (2 * v "w3"))) %
           2 ^ (v "ell" + 1) : Nat) : ℂ) := by
     -- The lookup and its argument are evaluated at the same structural fuel.
-    exact valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "b")
+    exact valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "b")
       (by convert hl using 1))
-      (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vw _)) (Nat.two_pow_pos _)
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vw _)) (Nat.two_pow_pos _)
   rw [hs']
   let sum := (v "b" + anfFoldN (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1)
     (v "tOff") (copied v (v "x") (v "y") (v "addr")) (2 ^ (2 * v "w3"))) %
@@ -104,7 +106,7 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
       ("b", (sum : ℂ))] ++ c.vars } rfl rfl rfl
   convert he using 1
   unfold HoareLoop3Middle.result HoareLoop3LookupArithmetic.operand
-  rw [HoareConstAddChain.xor_zero_mod, Nat.mod_eq_of_lt (fold_lt _ _ _ _ _ _), Nat.add_comm]
+  rw [HoareConstAddChain.xor_zero_mod, Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _), Nat.add_comm]
 
 #verify_clean result_value
 

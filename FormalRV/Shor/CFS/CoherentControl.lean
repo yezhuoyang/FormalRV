@@ -1,27 +1,23 @@
-/-
-  FormalRV.Shor.CFS.CoherentControl — control an ARBITRARY `Gate` by one flag qubit.
-
-  The `Gate` IR (`Core/Gate.lean`) is `I | X | CX | CCX | seq` with NO register-control constructor.
-  A coherent `|e⟩`-multiplexed Shor oracle (see `COHERENT_ORACLE_TARGET.md`) needs to apply a whole
-  fixed-`e` circuit CONDITIONED on a flag qubit.  This file adds that capability as a plain DEF (not a
-  new inductive constructor): `controlGate flag anc g` lowers each primitive of `g` to its
-  flag-controlled form —
-      `X t → CX flag t`,  `CX c t → CCX flag c t`,  `CCX a b t → C3X(flag,a,b,t)` (via one shared
-      ancilla `anc`: `CCX flag a anc ; CCX anc b t ; CCX flag a anc`),  `seq` structurally.
-  Proven, axiom-clean:
-    * `controlGate_applyNat` — `applyNat (controlGate flag anc g) f = if f flag then applyNat g f
-      else f`, given `f anc = false`, `anc ≠ flag`, `flag`/`anc` disjoint from `g` (`Avoids`), `g`
-      well-typed.
-    * `controlGate_wellTyped` / `controlGate_tcount` — `WellTyped` at the same `dim`, and exact
-      T-count (`controlTcount`: `CX→7`, `CCX→21`).
-  Reuses only `Gate.applyNat`/`update`/`Gate.WellTyped`/`Gate.tcount`.  No bespoke semantics.
--/
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.GateToUCom
 
+/-!
+# Coherent control of an arbitrary `Gate` by one flag qubit
+
+The `Gate` IR has no register-control constructor, so this module defines `controlGate flag anc g`,
+which lowers each primitive of `g` to its flag-controlled form: `X t` to `CX flag t`, `CX c t` to
+`CCX flag c t`, `CCX a b t` to a three-Toffoli `C3X` through one shared ancilla `anc`, and `seq`
+structurally. `controlGate_applyNat` proves
+`applyNat (controlGate flag anc g) f = if f flag then applyNat g f else f` when the ancilla is clear
+and `flag` and `anc` avoid `g` (`Avoids`, obtained from `wellTyped_avoids`). `controlGate_wellTyped`
+keeps well-typedness at the same `dim`, and `controlGate_tcount` gives the exact T-count
+`controlTcount`. A coherent, exponent-multiplexed Shor oracle uses it to apply a fixed-exponent
+circuit conditioned on a flag qubit.
+-/
+
 namespace FormalRV.CFS
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-- `q` is not any qubit index touched by `g`. -/
 def Avoids (q : Nat) : Gate → Prop
@@ -97,7 +93,7 @@ def controlTcount : Gate → Nat
   | Gate.CCX _ _ _ => 21
   | Gate.seq g₁ g₂ => controlTcount g₁ + controlTcount g₂
 
-/-- **★ CONTROL SEMANTICS ★.**  `controlGate flag anc g` acts as `g` when the flag is set and as the
+/-- **CONTROL SEMANTICS .**  `controlGate flag anc g` acts as `g` when the flag is set and as the
     identity when it is clear, on any well-typed `g` disjoint from `flag`/`anc` with `anc` clean. -/
 theorem controlGate_applyNat (dim flag anc : Nat) :
     ∀ (g : Gate), Gate.WellTyped dim g → Avoids flag g → Avoids anc g → anc ≠ flag →
@@ -169,7 +165,7 @@ theorem controlGate_tcount (flag anc : Nat) :
       simp only [controlGate, Gate.tcount, controlTcount,
         controlGate_tcount flag anc g₁, controlGate_tcount flag anc g₂]
 
-/-! ## The coherent-control primitive passes the VERIFIER gate (axiom-clean). -/
+/-! ## The coherent-control primitive passes the verifier gate (axiom-clean). -/
 
 #verify_clean wellTyped_avoids
 #verify_clean applyNat_avoids

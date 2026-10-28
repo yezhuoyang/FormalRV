@@ -1,16 +1,24 @@
-/- WindowedShorConnection — Â§9 windowed multiplier family + HEADLINE Shor bound.
-   Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.Multiplier
 
-namespace FormalRV.BQAlgo.WindowedShorConnection
+/-!
+# The windowed multiplier family and the Shor success bound
+
+This module proves that the full windowed in-place gate is well-typed at `bits + anc`
+(`windowedInplaceModMulGate_wellTyped`), defines the QPE family `windowedModMulFamily`, whose
+iterate `i` multiplies by `a^(2^i)` modulo `N`, and proves `windowed_shor_correct`: with this family
+Shor's algorithm succeeds with probability at least `κ/(log₂ N)⁴`, with no further hypothesis on the
+multiplier.
+-/
+
+namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open VerifiedShor
-open VerifiedShor.Windowed
+open FormalRV.Arithmetic
+open FormalRV.Shor.VerifiedShor
+open FormalRV.Shor.VerifiedShor.Windowed
 
-/-! ## §9. The windowed multiplier family and the HEADLINE Shor bound — UNCONDITIONAL.
+/-! ## §9. The windowed multiplier family and the headline Shor bound — unconditional.
 
     All gate-level facts now proven, we package the windowed multiplier as a
     `VerifiedModMulFamily` and derive the headline success-probability bound
@@ -113,4 +121,4 @@ theorem windowed_shor_correct
     h_inv0).shorCorrect r m h_setting
 
 
-end FormalRV.BQAlgo.WindowedShorConnection
+end FormalRV.Arithmetic.WindowedShorConnection

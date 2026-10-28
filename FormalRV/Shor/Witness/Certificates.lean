@@ -1,17 +1,18 @@
-/-
-  Scalable certificates for the number-theoretic clauses of a Shor `requires` block at cryptographic
-  size.  None of them enumerates:
-    * `pmAux` / `pmAux_eq`: square-and-multiply modular power, correct for any exponent below
-      `2^fuel`; the kernel evaluates it with GMP arithmetic, so a 2048-bit power is a few thousand
-      steps.
-    * `lucasOK_spec`: a Lucas certificate gives `Nat.Prime p` and `orderOf (a : ZMod p) = p - 1`
-      (Mathlib `lucas_primality`, `orderOf_eq_of_pow_and_pow_div_prime`), from the prime factors
-      of `p - 1`.
-    * `period_guard_of_primitive_roots`: primitive roots mod `p` and mod `q` give
-      `∀ t < lcm (p-1) (q-1), t = 0 ∨ g^t % (p*q) ≠ 1`.
--/
 import Mathlib.NumberTheory.LucasPrimality
 import Mathlib.GroupTheory.OrderOfElement
+
+/-!
+# Scalable certificates for the number-theoretic clauses of a Shor `requires` block
+
+This module gives certificates that check the number-theoretic clauses of a Shor `requires` block at
+cryptographic size without enumeration. `pmAux` is square-and-multiply modular power, correct for
+any exponent below `2^fuel` (`pmAux_spec`, `pmAux_eq`), so the kernel evaluates a 2048-bit power in
+a few thousand steps. `smallPrime` checks small primes by bounded trial division
+(`smallPrime_prime`), and a Lucas certificate `lucasOK` gives `Nat.Prime p` and
+`orderOf (a : ZMod p) = p - 1` from the prime factors of `p - 1` (`lucasOK_spec`).
+`period_guard_of_primitive_roots` turns primitive roots modulo `p` and `q` into the period guard
+`∀ t < lcm (p-1) (q-1), t = 0 ∨ g^t % (p*q) ≠ 1`.
+-/
 
 namespace FormalRV.Shor.Witness
 

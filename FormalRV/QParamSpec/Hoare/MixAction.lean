@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.RecordCovariance
+import FormalRV.QParamSpec.Hoare.Record.RecordCovariance
 
 /-!
 # Measuring commands that relabel basis pairs and mix their records
@@ -16,10 +16,10 @@ namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_append mix_smul XCov XCov_useq cEval_mix)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq cEval_mix)
 open FormalRV.QParam.ExE (comAsc)
 
-/-- ★ `C` relabels each admitted basis pair by `A` and leaves its records `R` a uniform mixture -/
+/-- `C` relabels each admitted basis pair by `A` and leaves its records `R` a uniform mixture -/
 def MixAct {dim : Nat} (C : BaseCom dim) (P : (Nat → Bool) → Prop) (R : List Nat)
     (A : (Nat → Bool) → Nat → Bool) : Prop :=
   ∀ F G, P F → P G →
@@ -27,7 +27,7 @@ def MixAct {dim : Nat} (C : BaseCom dim) (P : (Nat → Bool) → Prop) (R : List
 
 variable {dim : Nat}
 
-/-- ★ two in sequence -/
+/-- two in sequence -/
 theorem MixAct.seq {C₁ C₂ : BaseCom dim} {P₁ P₂ : (Nat → Bool) → Prop} {R₁ R₂ : List Nat}
     {A₁ A₂ : (Nat → Bool) → Nat → Bool} (h₁ : MixAct C₁ P₁ R₁ A₁) (h₂ : MixAct C₂ P₂ R₂ A₂)
     (hX : ∀ w ∈ R₁, XCov dim w C₂) (hP : ∀ F, P₁ F → P₂ (A₁ F)) :
@@ -81,7 +81,7 @@ theorem mem_loopRecs {R : Nat → List Nat} {m w : Nat} (h : w ∈ loopRecs R m)
   simp only [loopRecs, List.mem_flatMap, List.mem_range] at h
   exact h
 
-/-- ★ an ascending loop of measuring cells, each blind to the earlier cells' records -/
+/-- an ascending loop of measuring cells, each blind to the earlier cells' records -/
 theorem MixAct.asc (cell : Nat → BaseCom dim) (P : Nat → (Nat → Bool) → Prop)
     (R : Nat → List Nat) (A : Nat → (Nat → Bool) → Nat → Bool) (n : Nat)
     (h : ∀ k, k < n → MixAct (cell k) (P k) (R k) (A k))
@@ -101,7 +101,7 @@ theorem MixAct.asc (cell : Nat → BaseCom dim) (P : Nat → (Nat → Bool) → 
         mix_smul, smul_smul, ← pow_add, ← mix_append, ← List.length_append]
       simp only [loopRecs, List.range_succ, List.flatMap_append, List.flatMap_singleton, loopAct]
 
-/-- ★ a loop whose cell `k` moves the closed-form labels `S k` to `S (k + 1)`, each cell blind to
+/-- a loop whose cell `k` moves the closed-form labels `S k` to `S (k + 1)`, each cell blind to
 the earlier cells' records -/
 theorem MixAct.chain (cell : Nat → BaseCom dim) (P : (Nat → Bool) → Prop) (R : Nat → List Nat)
     (S : Nat → (Nat → Bool) → Nat → Bool) (n : Nat)

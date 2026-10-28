@@ -1,19 +1,25 @@
 import FormalRV.QParamSpecPPM.Semantics.ApproximateSpec
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.Verifier.ProofGate
 
 /-!
-Checked definition calls in explicitly written approximation bounds. `SExpr.evalF` is still the
-only numerical interpreter. This companion leaves the older, function-free `ErrorInputs` and
-`ApproximateSpec.errorWellFormed` contracts unchanged.
+# Checked definition calls in approximation bounds
 
-Every call checks the first declaration selected by the actual evaluator, exact arity, distinct
-formal names, and both its arguments and body at the evaluator's decremented fuel. Scalar inputs
-of a helper must be formal parameters; a caller's sum binder cannot become an undeclared input of
-the helper. Arrays and amplitude families retain their explicitly supplied ambient bindings and
-are checked inside definitions too. Both branches of an expression conditional are checked, so
-recursive definitions with a reachable syntactic cycle are conservatively refused at every finite
-fuel. This is a name/fuel check, not an arithmetic-domain check or a proof of a numerical bound.
+This module checks definition calls in explicitly written approximation bounds; `SExpr.evalF` stays the
+only numerical interpreter. It defines the checker `check` (over `walk` and `definitionContext`), the
+predicate `Resolved`, and the row-level `inputsResolved` and `wellFormed`, and proves
+`app_resolution`, `appFun_resolution` and `wellFormed_of_old`. It leaves the function-free
+`ErrorInputs` and `ApproximateSpec.errorWellFormed` contracts unchanged.
+
+## What a call check covers
+
+Every call checks the first declaration selected by the actual evaluator, exact arity, distinct formal
+names, and both its arguments and body at the evaluator's decremented fuel. Scalar inputs of a helper
+must be formal parameters; a caller's sum binder cannot become an undeclared input of the helper. Arrays
+and amplitude families keep their explicitly supplied ambient bindings and are checked inside
+definitions too. Both branches of an expression conditional are checked, so recursive definitions with a
+reachable syntactic cycle are conservatively refused at every finite fuel. This is a name and fuel check,
+not an arithmetic-domain check or a proof of a numerical bound.
 -/
 
 set_option autoImplicit false

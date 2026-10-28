@@ -2,10 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.ArrFreeLower
 import FormalRV.QParam.Elab
 
 /-!
-Elaborating a gadget body with its parameters replaced by literal arguments is elaborating it with
-the parameters bound in front of the caller's environment — when every gadget the body reaches
-reads only its own parameters and loop binders, and every call binds all of its callee's
-parameters.
+# Literal-argument substitution agrees with environment binding
+
+Elaborating a gadget body with its parameters replaced by literal arguments is elaborating it with the
+parameters bound in front of the caller's environment, when every gadget the body reaches reads only its own
+parameters and loop binders, and every call binds all of its callee's parameters. This module defines the
+parameter-only expressions, predicates and circuits (`eOnly`, `pOnly`, `cOnly`) and the closure condition
+`Closed`, shows that elaboration reads the environment only at the names the circuit reads
+(`inst_env_congr`), and proves the substitution law as `bridge`.
 -/
 
 set_option autoImplicit false
@@ -550,7 +554,7 @@ theorem callee_body (n : String) (d : GadgetDef) (hn : n ∈ R) (hd : genv.find 
   obtain ⟨h1, h2⟩ := cOnly_substE d.body d.params [] _ hσ hV hb
   exact ⟨h1, fun p hp => hc p (h2 ▸ hp)⟩
 
-/-- ★ elaboration reads the environment only at the names the circuit reads -/
+/-- elaboration reads the environment only at the names the circuit reads -/
 theorem inst_env_congr : ∀ (f : Nat) (E1 E2 : VarEnv) (c : Circ) (V : List String),
     cOnly V c = true → CallsIn genv R c → (∀ s ∈ V, get E1 s = get E2 s) →
     Circ.instantiate genv a f E1 c = Circ.instantiate genv a f E2 c := by
@@ -664,7 +668,7 @@ theorem inst_env_congr : ∀ (f : Nat) (E1 E2 : VarEnv) (c : Circ) (V : List Str
               · exact hE s hs)
         simp only [Circ.instantiate, eval_eOnly V E1 E2 a hE hi hc.1, hb]
 
-/-- ★★ a fully elaborated body with its parameters replaced by literals is the body with them
+/-- a fully elaborated body with its parameters replaced by literals is the body with them
 bound in front of the caller's environment -/
 theorem bridge : ∀ (f : Nat) (E : VarEnv) (c : Circ) (V : List String)
     (β : List (String × Nat)), groundAfter genv f c = true → cOnly V c = true →

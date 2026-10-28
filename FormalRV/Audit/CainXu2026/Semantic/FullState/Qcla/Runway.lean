@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.InPlace
 
+/-!
+# Cain–Xu `qclaRunwayAddC` from the `qclaPieceAddC` row
+
+This module proves the full-state row of `qclaRunwayAddC` from the `qclaPieceAddC` row. It evaluates the
+runway defines (`new_runwaySum_lookup`, `new_pieceCount_lookup`, ...), defines the row's words (`runInE`,
+`runOutE`), places piece `k` inside the runway (`cell_bounds`, `setRegN_zero_in`) and proves
+`runway_parsedCall`. It then gives the row's pair action read from the row alone (`runway_rowAction`, with
+`run_req`) and the call as a parent writes it (`runway_parsedCallId`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -12,12 +22,12 @@ with `P = pieceCount(bits, gSep)`.  Every piece row is read on the word whose wh
 region is clear; its `addWord` is the shared `rwStep`, and the shared `rw_fold` turns the
 `P` steps into `runwaySumWord` — the output word GE2021's `gRunwayAdd` states too. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (gePieceCountBody geCeilDivBody geRegWidthBody)
@@ -37,7 +47,7 @@ theorem new_ceilDiv_lookup : cxNewDefs.find? (fun p => p.1 == "ceilDiv")
 theorem new_regWidth_lookup : cxNewDefs.find? (fun p => p.1 == "regWidth")
     = some ("regWidth", { params := ["bits", "gSep", "pieceLen"], body := geRegWidthBody }) := rfl
 
-/-- ★ the piece row's action — its only use -/
+/-- the piece row's action — its only use -/
 theorem piece_rowAction {F dim n lg accBase addBase qanc : Nat} {cc : Ctx} {C : BaseCom dim}
     (h : PieceLk cc dim n lg accBase addBase qanc) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n)
     (hhi : n < 2 * 2 ^ lg) (hs1 : accBase + n ≤ addBase) (hs2 : addBase + n + 1 ≤ qanc)
@@ -45,21 +55,21 @@ theorem piece_rowAction {F dim n lg accBase addBase qanc : Nat} {cc : Ctx} {C : 
     PairAction C (fun z ↦ setRegN z qanc (2 * n + 1) 0)
       (fun z ↦ word dim (addN n accBase addBase (setRegN z qanc (2 * n + 1) 0))) := by
   refine pairAction_of_block sPiece cxNewDefs (F + 3) dim cc C pieceInE pieceOutE _ _ rfl rfl rfl
-    h.dim (fun a z ↦ fuel_cast (pieceInE_value (F + 2) (h.word a z) z (lk_top _ _ _)) rfl)
-    (fun a z ↦ pieceOutE_value F (h.word a z) z (lk_top _ _ _)) (fun a ↦ ?_) hrow
+    h.dim (fun a z ↦ fuel_cast (pieceInE_value (F + 2) (h.word a z) z (lookupVar_withVar_shadows _ _ _)) rfl)
+    (fun a z ↦ pieceOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)) (fun a ↦ ?_) hrow
   have ha := h.amp a
   have vn := valN_var cxNewDefs (F + 3) (ampCtx cc a) "n" n ha.n
-  have vp := valN_pow cxNewDefs (F + 3) (ampCtx cc a) _ _ 2 lg (valN_lit _ _ _ _)
+  have vp := valN_pow cxNewDefs (F + 3) (ampCtx cc a) _ _ 2 lg (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ ha.lg)
-  exact ⟨holds_lt _ _ _ _ _ 2 n (valN_lit _ _ _ _) vn h2n, holds_le _ _ _ _ _ _ n vp vn hlo,
-    holds_lt _ _ _ _ _ n _ vn (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) hhi,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha.acc) vn)
+  exact ⟨holds_lt _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) vn h2n, holds_le _ _ _ _ _ _ n vp vn hlo,
+    holds_lt _ _ _ _ _ n _ vn (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) hhi,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha.acc) vn)
       (valN_var _ _ _ _ _ ha.add) hs1,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ 1 (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ ha.add) vn) (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ ha.anc) hs2,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ 1 (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ ha.anc) (valN_mul _ _ _ _ _ 2 n (valN_lit _ _ _ _) vn))
-      (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ ha.dim) hs3⟩
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ ha.add) vn) (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ ha.anc) hs2,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ ha.anc) (evalF_mul_nat _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) vn))
+      (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ ha.dim) hs3⟩
 
 /-! ### The row's words -/
 
@@ -105,7 +115,7 @@ theorem runInE_value (F : Nat) {c : Ctx} {dim bits gSep L lg runBase ancBase : N
     SExpr.evalF cxNewDefs (F + 4) c runInE
       = (setRegN z ancBase ((bits + gSep - 1) / gSep * (2 * L + 1)) 0 : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 3) c _ _ _ _ z ancBase _ 0
-    (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ h.anc) (regW_val F h hg) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ h.anc) (regW_val F h hg) (evalF_lit_any _ _ _ _)
 
 theorem runOutE_value (F : Nat) {c : Ctx} {dim bits gSep L lg runBase ancBase : Nat}
     (h : RunLk c dim bits gSep L lg runBase ancBase) (hg : 0 < gSep) (z : Nat)
@@ -125,16 +135,16 @@ theorem runReq {fu : Nat} {c : Ctx} {dim bits gSep L lg runBase ancBase : Nat}
       ∧ runBase + (bits + gSep - 1) / gSep * (2 * L + 1) ≤ ancBase
       ∧ ancBase + (bits + gSep - 1) / gSep * (2 * L + 1) ≤ dim := by
   obtain ⟨_, h2, h3, h4, h5, h6, h7⟩ := hr
-  have hg : 0 < gSep := lt_of_holds _ _ _ _ _ 0 gSep (valN_lit _ _ _ _)
+  have hg : 0 < gSep := lt_of_holds _ _ _ _ _ 0 gSep (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ h.gSep) h2
   have vL := valN_var cxNewDefs (fu + 3) c "pieceLen" L h.len
-  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.lg)
-  exact ⟨hg, lt_of_holds _ _ _ _ _ 2 L (valN_lit _ _ _ _) vL h3,
+  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lg)
+  exact ⟨hg, lt_of_holds _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) vL h3,
     le_of_holds _ _ _ _ _ _ L vp vL h4,
-    lt_of_holds _ _ _ _ _ L _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h5,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run)
+    lt_of_holds _ _ _ _ _ L _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) h5,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run)
       (regW_val fu h hg)) (valN_var _ _ _ _ _ h.anc) h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc)
       (regW_val fu h hg)) (valN_var _ _ _ _ _ h.dim) h7⟩
 
 /-! ### Piece `k` inside the runway -/
@@ -168,7 +178,7 @@ def callRunway (bits gSep L lg runBase ancBase : Nat) : Circ := Circ.call "qclaR
   [GExpr.lit bits, GExpr.lit gSep, GExpr.lit L, GExpr.lit lg, GExpr.lit runBase,
     GExpr.lit ancBase] (MapExpr.gen (GExpr.var "#i"))
 
-/-- ★★ **`qclaRunwayAddC` FROM THE `qclaPieceAddC` ROW.** -/
+/-- **`qclaRunwayAddC` FROM THE `qclaPieceAddC` ROW.** -/
 theorem runway_parsedCall (F G dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
     (h : RunLk c dim bits gSep L lg runBase ancBase) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -199,11 +209,11 @@ theorem runway_parsedCall (F G dim bits gSep L lg runBase ancBase : Nat) (c : Ct
       (fun z ↦ word dim (rwSumN P L runBase (p z))) rfl rfl rfl h.dim ?_ ?_ ?_ ?_
     · intro a hr z
       exact fuel_cast (runInE_value (F + 1) (h.word a z) (runReq (fu := F + 2) (h.amp a) hr).1 z
-        (lk_top _ _ _)) rfl
+        (lookupVar_withVar_shadows _ _ _)) rfl
     · intro a hr
       exact fullKet_out1 cxNewDefs (F + 5) dim c runOutE _ h.dim a
         (fun z ↦ runOutE_value F (h.word a z) (runReq (fu := F + 2) (h.amp a) hr).1 z
-          (lk_top _ _ _))
+          (lookupVar_withVar_shadows _ _ _))
     · intro a _
       exact fullKet_wires cxNewDefs (F + 5) dim _ runOutE h.dim
     · intro a hr
@@ -251,7 +261,7 @@ theorem runway_parsedCall (F G dim bits gSep L lg runBase ancBase : Nat) (c : Ct
 
 #verify_clean runway_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## `qclaRunwayAddC`: the row's action, and the call as a parent writes it
 
@@ -259,7 +269,7 @@ A parent calls the runway with `@ id()` under its own lookup tables. That call l
 same command as `runway_parsedCall`'s, so the same row describes it. Callers read the runway
 only through `runway_rowAction`. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -278,18 +288,18 @@ theorem run_req {fu : Nat} {c : Ctx} {dim bits gSep L lg runBase ancBase : Nat}
     (hdim : ancBase + (bits + gSep - 1) / gSep * (2 * L + 1) ≤ dim) :
     SProp'.holds cxNewDefs (fu + 3) c sRunway.requires := by
   have vL := valN_var cxNewDefs (fu + 3) c "pieceLen" L h.len
-  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.lg)
-  exact ⟨holds_lt _ _ _ _ _ 0 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.bits) hb,
-    holds_lt _ _ _ _ _ 0 gSep (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.gSep) hg,
-    holds_lt _ _ _ _ _ 2 L (valN_lit _ _ _ _) vL h2L,
+  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lg)
+  exact ⟨holds_lt _ _ _ _ _ 0 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.bits) hb,
+    holds_lt _ _ _ _ _ 0 gSep (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.gSep) hg,
+    holds_lt _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) vL h2L,
     holds_le _ _ _ _ _ _ L vp vL hlo,
-    holds_lt _ _ _ _ _ L _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) hhi,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run) (regW_val fu h hg))
+    holds_lt _ _ _ _ _ L _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) hhi,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run) (regW_val fu h hg))
       (valN_var _ _ _ _ _ h.anc) hrb,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc) (regW_val fu h hg))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc) (regW_val fu h hg))
       (valN_var _ _ _ _ _ h.dim) hdim⟩
 
-/-- ★ the runway row's pair action, read from the row alone -/
+/-- the runway row's pair action, read from the row alone -/
 theorem runway_rowAction (F dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
     (h : RunLk c dim bits gSep L lg runBase ancBase) (hb : 0 < bits) (hg : 0 < gSep)
     (h2L : 2 < L) (hlo : 2 ^ lg ≤ L) (hhi : L < 2 * 2 ^ lg)
@@ -300,13 +310,13 @@ theorem runway_rowAction (F dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
       (fun z ↦ word dim (rwSumN ((bits + gSep - 1) / gSep) L runBase
         (setRegN z ancBase ((bits + gSep - 1) / gSep * (2 * L + 1)) 0))) :=
   pairAction_of_blockR sRunway cxNewDefs (F + 5) dim c C runInE _ _ _ rfl rfl rfl h.dim
-    (fun a _ z ↦ fuel_cast (runInE_value (F + 1) (h.word a z) hg z (lk_top _ _ _)) rfl)
+    (fun a _ z ↦ fuel_cast (runInE_value (F + 1) (h.word a z) hg z (lookupVar_withVar_shadows _ _ _)) rfl)
     (fun a _ ↦ fullKet_out1 cxNewDefs (F + 5) dim c runOutE _ h.dim a
-      (fun z ↦ runOutE_value F (h.word a z) hg z (lk_top _ _ _)))
+      (fun z ↦ runOutE_value F (h.word a z) hg z (lookupVar_withVar_shadows _ _ _)))
     (fun a _ ↦ fullKet_wires cxNewDefs (F + 5) dim _ runOutE h.dim)
     (fun a ↦ run_req (fu := F + 2) (h.amp a) hb hg h2L hlo hhi hrb hdim) hrow
 
-/-- ★★ **the runway call as a parent writes it**, with the same row -/
+/-- **the runway call as a parent writes it**, with the same row -/
 theorem runway_parsedCallId (F G dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
     (h : RunLk c dim bits gSep L lg runBase ancBase) (aenv : ArrEnv) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -325,4 +335,4 @@ theorem runway_parsedCallId (F G dim bits gSep L lg runBase ancBase : Nat) (c : 
 #verify_clean runway_rowAction
 #verify_clean runway_parsedCallId
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves

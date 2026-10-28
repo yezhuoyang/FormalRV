@@ -1,0 +1,527 @@
+import FormalRV.QParamSpec.Basis.Rail
+
+import FormalRV.QParamSpec.QParam.QParamFromProg
+
+import FormalRV.QParamSpec.FromProg
+
+-- §12–§16 (the four MEASURING rows) need the release calculus, which this lane did not reach
+-- before: `mxInto_chan_mixture` / `maFix*` / `mxInto_output_not_pureOf` live in `MeasAdderState`,
+-- and `OneAt` / `zeroAt_release_cell` / `projAt_conj_*` in `MeasAdderAncilla`.
+-- `release-calculus-exists-do-not-rebuild-it` — these are IMPORTED, never re-derived.
+-- `FormalRV/Examples/Primer/Proof.lean` already sets the precedent by importing `MeasAdderAncilla` for its
+-- release row; this is the same move one file lower.  No cycle: neither module reaches `Corpus/`.
+-- `FormalRV.Examples.MeasAdder.Spec` is deliberately NOT imported — see the note in §16d.
+import FormalRV.Examples.MeasAdder.State
+import FormalRV.QParamSpec.Basis.MeasChainBasis
+import FormalRV.Examples.MeasAdder.Ancilla
+import FormalRV.QPE.ControlledGates
+import FormalRV.QParamSpec.ExprLemmas
+
+/-!
+# MeasAdder rows: the blocks and the define table
+
+This part parses `MeasAdder.prog` into the gadget environment `maGadgets` and the spec table `maDefs`,
+binds its thirteen blocks (`maMeasAdderReq` through `maMeasANDNReleaseReq`) and pins that each is
+present. It pins the `define` table (`bit_lookup` through `vFirst_lookup`), gives the cell model as
+`Nat` functions with their bits (`cxNat`, `ccxNat`, `testBit_cxNat`, `testBit_ccxNat`) and their
+actions (`cxAct`, `ccxAct`), and reads the six defines as values (`ma_bit_value` through
+`ma_vFirst_value`).
+-/
+
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.BasisZeroAt
+
+
+
+namespace FormalRV.Examples.MeasAdder
+
+
+
+open FormalRV.QParamSpec.QParamSpec
+
+open FormalRV.QParamSpec.QParamSpec.Meaning
+
+open FormalRV.Shor.Program.GateLang
+
+open FormalRV.Framework
+
+open FormalRV.QParamSpec.BasisRail
+
+/-! ## §1 The program and spec halves, from the file -/
+
+
+
+-- A program-level record-base argument is a surface offset, and the elaborator adds the caller's
+-- surface base (`Circ.rebaseRecArgs`); `parseChecked` accepts this file.
+prog_env maGadgets from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
+qparmspec_defs maDefs from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
+
+
+
+/-! ## §2 The thirteen blocks -/
+
+
+
+qparmspec_def maMeasAdderReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "measAdder"
+
+qparmspec_def maGidneyAddMeasuredReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyAddMeasured"
+
+qparmspec_def maGidneyForwardReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyForward"
+
+qparmspec_def maGidneyForwardPropReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyForwardProp"
+
+qparmspec_def maGidneyInteriorReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyInterior"
+
+qparmspec_def maGidneyFirstReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyFirst"
+
+qparmspec_def maGidneyLastReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyLast"
+
+qparmspec_def maFinalCxCascadeReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "finalCxCascade"
+
+qparmspec_def maGidneyMeasReverseReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasReverse"
+
+qparmspec_def maGidneyMeasLastRevReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasLastRev"
+
+qparmspec_def maGidneyMeasInteriorRevReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasInteriorRev"
+
+qparmspec_def maGidneyMeasFirstRevReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "gidneyMeasFirstRev"
+
+qparmspec_def maMeasANDNReleaseReq from "FormalRV/Examples/MeasAdder/MeasAdder.prog" for "measANDNRelease"
+
+
+
+/-! ## §3 The pins — every block is really present, and every gadget parsed
+
+
+
+`isSome`, not a shape: a `qparmspec_def` that found nothing would still elaborate.  These are the
+
+cheapest facts that go RED if a block is renamed or deleted in the `.prog`. -/
+
+
+
+
+theorem maGadgets_count : maGadgets.length = 12 := rfl
+theorem maDefs_nonempty : maDefs ≠ [] := by decide
+
+
+
+theorem maMeasAdderReq_present : (maMeasAdderReq.assumes.isSome && maMeasAdderReq.ensures.isSome) = true := rfl
+
+theorem maGidneyAddMeasuredReq_present : (maGidneyAddMeasuredReq.assumes.isSome && maGidneyAddMeasuredReq.ensures.isSome) = true := rfl
+
+theorem maGidneyForwardReq_present : (maGidneyForwardReq.assumes.isSome && maGidneyForwardReq.ensures.isSome) = true := rfl
+
+theorem maGidneyForwardPropReq_present : (maGidneyForwardPropReq.assumes.isSome && maGidneyForwardPropReq.ensures.isSome) = true := rfl
+
+theorem maGidneyInteriorReq_present : (maGidneyInteriorReq.assumes.isSome && maGidneyInteriorReq.ensures.isSome) = true := rfl
+
+theorem maGidneyFirstReq_present : (maGidneyFirstReq.assumes.isSome && maGidneyFirstReq.ensures.isSome) = true := rfl
+
+theorem maGidneyLastReq_present : (maGidneyLastReq.assumes.isSome && maGidneyLastReq.ensures.isSome) = true := rfl
+
+theorem maFinalCxCascadeReq_present : (maFinalCxCascadeReq.assumes.isSome && maFinalCxCascadeReq.ensures.isSome) = true := rfl
+
+theorem maGidneyMeasReverseReq_present : (maGidneyMeasReverseReq.assumes.isSome && maGidneyMeasReverseReq.ensures.isSome) = true := rfl
+
+theorem maGidneyMeasLastRevReq_present : (maGidneyMeasLastRevReq.assumes.isSome && maGidneyMeasLastRevReq.ensures.isSome) = true := rfl
+
+theorem maGidneyMeasInteriorRevReq_present : (maGidneyMeasInteriorRevReq.assumes.isSome && maGidneyMeasInteriorRevReq.ensures.isSome) = true := rfl
+
+theorem maGidneyMeasFirstRevReq_present : (maGidneyMeasFirstRevReq.assumes.isSome && maGidneyMeasFirstRevReq.ensures.isSome) = true := rfl
+
+theorem maMeasANDNReleaseReq_present : (maMeasANDNReleaseReq.assumes.isSome && maMeasANDNReleaseReq.ensures.isSome) = true := rfl
+
+
+
+/-! ## §4 The `define` table, pinned — the integer model of the gates
+
+These six `define`s ARE the specification of what this file's gadgets do.  `vFirst` is literally
+the body of `gidneyFirst` (`CCX(0,1,2); CX(2,3); CX(2,4)`) written as arithmetic on the register-as-
+a-number.  So a row here is proved by showing the CIRCUIT's basis action equals the DEFINE's value —
+and `BasisRail` §7 (`flip_eq_xor`) is the bridge that makes the two comparable at all.
+
+`rfl`, so these pin the FILE's bodies.  If a `define` drifts, these break before any row does.
+An unresolved `define` evaluates to `0` silently, so a row must be stated against `maDefs` — the
+`qparmspec_defs` parse of this same file — never against `[]`.
+
+Reduced through `flip_eq_xor`, the model is exactly the gates:
+      `cxV(u,w,x)     = if testBit x u then x ^^^ 2^w else x`
+      `ccxV(u,v,w,x)  = if testBit x u && testBit x v then x ^^^ 2^w else x` -/
+
+theorem bit_lookup : maDefs.find? (fun p => p.1 == "bit")
+    = some ("bit", { params := ["e","k"],
+                     body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
+
+theorem flip_lookup : maDefs.find? (fun p => p.1 == "flip")
+    = some ("flip", { params := ["x","k"],
+                      body := SExpr.iteCmp CmpOp.eq (SExpr.app "bit" [.var "x", .var "k"]) (.lit 1)
+                                (SExpr.sub (.var "x") (SExpr.pow (.lit 2) (.var "k")))
+                                (SExpr.add (.var "x") (SExpr.pow (.lit 2) (.var "k"))) }) := rfl
+
+theorem xorInto_lookup : maDefs.find? (fun p => p.1 == "xorInto")
+    = some ("xorInto", { params := ["x","k","v"],
+                         body := SExpr.iteCmp CmpOp.eq (.var "v") (.lit 1)
+                                   (SExpr.app "flip" [.var "x", .var "k"]) (.var "x") }) := rfl
+
+theorem cxV_lookup : maDefs.find? (fun p => p.1 == "cxV")
+    = some ("cxV", { params := ["u","w","x"],
+                     body := SExpr.app "xorInto"
+                               [.var "x", .var "w", SExpr.app "bit" [.var "x", .var "u"]] }) := rfl
+
+theorem ccxV_lookup : maDefs.find? (fun p => p.1 == "ccxV")
+    = some ("ccxV", { params := ["u","v","w","x"],
+                      body := SExpr.app "xorInto"
+                                [.var "x", .var "w",
+                                 SExpr.mul (SExpr.app "bit" [.var "x", .var "u"])
+                                           (SExpr.app "bit" [.var "x", .var "v"])] }) := rfl
+
+theorem vFirst_lookup : maDefs.find? (fun p => p.1 == "vFirst")
+    = some ("vFirst", { params := ["x"],
+                        body := SExpr.app "cxV" [.lit 2, .lit 4,
+                                  SExpr.app "cxV" [.lit 2, .lit 3,
+                                    SExpr.app "ccxV" [.lit 0, .lit 1, .lit 2, .var "x"]]] }) := rfl
+
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+
+/-! ## §4b The cell model — `cxV`/`ccxV` as Nat functions, and their bits
+
+Named so a row can talk about the value; PINNED to the parse by `ma_cxV_value`/`ma_ccxV_value`
+below, so this is not a second model of the gates — it is the file's own `define`, read. -/
+
+def cxNat (u w x : Nat) : Nat := if Nat.testBit x u then x ^^^ 2 ^ w else x
+
+def ccxNat (u v w x : Nat) : Nat :=
+  if Nat.testBit x u && Nat.testBit x v then x ^^^ 2 ^ w else x
+
+theorem testBit_cxNat (u w x j : Nat) :
+    Nat.testBit (cxNat u w x) j = (Nat.testBit x j ^^ (Nat.testBit x u && decide (w = j))) := by
+  unfold cxNat
+  cases h : Nat.testBit x u
+  · simp [h]
+  · simp [h, Nat.testBit_xor, Nat.testBit_two_pow]
+
+theorem testBit_ccxNat (u v w x j : Nat) :
+    Nat.testBit (ccxNat u v w x) j
+      = (Nat.testBit x j ^^ ((Nat.testBit x u && Nat.testBit x v) && decide (w = j))) := by
+  unfold ccxNat
+  cases h : (Nat.testBit x u && Nat.testBit x v)
+  · simp [h]
+  · simp [h, Nat.testBit_xor, Nat.testBit_two_pow]
+
+/-! ## §4c The cell actions, and why they are the same object as `cxNat`/`ccxNat`
+
+`c_eval_cx_basis` hands back `update f t (xor (f t) (f c))` and the corpus's `define` hands back
+`cxNat c t x`.  Naming the first makes the two SPELLINGS of one gate line up syntactically, and the
+band lemmas below are then the ONE bridge between them — `BasisRail` §9c does the work.
+
+THE PAYOFF: a straight-line band row stops open-coding a `funext` + case split per gadget.
+`gidneyFirst_correct` (§6) and `gidneyInterior_correct` (§7) predate these and still carry their
+own `hfin` blocks; `vFirstAct_band` / `vIntAct_band` in §10 are exactly those blocks, factored.
+Refolding §6/§7 onto them is the obvious next simplification and is NOT done here. -/
+
+/-- the basis action of one `CX c → t`, named so it matches `c_eval_cx_basis`'s output. -/
+def cxAct (cw tw : Nat) (f : BasisFn) : BasisFn := update f tw (xor (f tw) (f cw))
+
+/-- the basis action of one `CCX a b → t`. -/
+def ccxAct (a b tw : Nat) (f : BasisFn) : BasisFn := update f tw (xor (f tw) (f a && f b))
+
+/-- **A `CX` ON A CONTIGUOUS BAND IS `cxNat` ON THE VALUE.**  Both wires must be INSIDE the
+    band — outside it the band write is `false` and the gate would read a wire the value does not
+    own. -/
+theorem cxAct_band (W cw tw v : Nat) (hc : cw < W) (ht : tw < W) :
+    cxAct cw tw (writeBits (List.range W) v (fun _ => false))
+      = writeBits (List.range W) (cxNat cw tw v) (fun _ => false) := by
+  have hval : xor (writeBits (List.range W) v (fun _ => false) tw)
+                  (writeBits (List.range W) v (fun _ => false) cw)
+      = Nat.testBit (cxNat cw tw v) tw := by
+    rw [writeBits_range, if_pos ht, writeBits_range, if_pos hc, testBit_cxNat]
+    simp
+  show update _ tw _ = _
+  rw [hval]
+  exact update_writeBits_range W tw v (cxNat cw tw v) ht
+    (fun j hj => by rw [testBit_cxNat, decide_eq_false (fun h => hj h.symm)]; simp)
+
+/-- …and a `CCX` on a contiguous band is `ccxNat` on the value. -/
+theorem ccxAct_band (W a b tw v : Nat) (ha : a < W) (hb : b < W) (ht : tw < W) :
+    ccxAct a b tw (writeBits (List.range W) v (fun _ => false))
+      = writeBits (List.range W) (ccxNat a b tw v) (fun _ => false) := by
+  have hval : xor (writeBits (List.range W) v (fun _ => false) tw)
+                  ((writeBits (List.range W) v (fun _ => false) a)
+                    && (writeBits (List.range W) v (fun _ => false) b))
+      = Nat.testBit (ccxNat a b tw v) tw := by
+    rw [writeBits_range, if_pos ht, writeBits_range, if_pos ha, writeBits_range, if_pos hb,
+        testBit_ccxNat]
+    simp
+  show update _ tw _ = _
+  rw [hval]
+  exact update_writeBits_range W tw v (ccxNat a b tw v) ht
+    (fun j hj => by rw [testBit_ccxNat, decide_eq_false (fun h => hj h.symm)]; simp)
+
+/-! ## the five bits of `vFirst` — the arithmetic side of the gidneyFirst row.
+    Circuit side is `CCX(0,1,2); CX(2,3); CX(2,4)`, i.e.
+      wire2 ↦ b2 ⊕ (b0∧b1),  wire3 ↦ b3 ⊕ wire2',  wire4 ↦ b4 ⊕ wire2'. -/
+
+/-- the five bits, all by ONE tactic: expose the cells with `simp only`, generalise the five input
+    bits to free `Bool`s, and the remainder is a 32-case Bool identity. -/
+macro "vfirst_bits " v:ident : tactic =>
+  `(tactic|
+    (simp only [testBit_cxNat, testBit_ccxNat]
+     generalize Nat.testBit $v 0 = b0
+     generalize Nat.testBit $v 1 = b1
+     generalize Nat.testBit $v 2 = b2
+     generalize Nat.testBit $v 3 = b3
+     generalize Nat.testBit $v 4 = b4
+     revert b0 b1 b2 b3 b4
+     decide))
+
+theorem vFirst_bit0 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 0 = Nat.testBit x 0 := by
+  vfirst_bits x
+
+theorem vFirst_bit1 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 1 = Nat.testBit x 1 := by
+  vfirst_bits x
+
+theorem vFirst_bit2 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 2
+      = (Nat.testBit x 2 ^^ (Nat.testBit x 0 && Nat.testBit x 1)) := by
+  vfirst_bits x
+
+theorem vFirst_bit3 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 3
+      = (Nat.testBit x 3 ^^ (Nat.testBit x 2 ^^ (Nat.testBit x 0 && Nat.testBit x 1))) := by
+  vfirst_bits x
+
+theorem vFirst_bit4 (x : Nat) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) 4
+      = (Nat.testBit x 4 ^^ (Nat.testBit x 2 ^^ (Nat.testBit x 0 && Nat.testBit x 1))) := by
+  vfirst_bits x
+
+/-- wires 5 and above are UNTOUCHED — the row needs this for `k ∉ {0,1,2,3,4}`. -/
+theorem vFirst_bit_high (x j : Nat) (hj : 5 ≤ j) :
+    Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) j = Nat.testBit x j := by
+  simp only [testBit_cxNat, testBit_ccxNat]
+  rw [decide_eq_false (by omega : ¬ (2 = j)), decide_eq_false (by omega : ¬ (3 = j)),
+      decide_eq_false (by omega : ¬ (4 = j))]
+  simp
+
+
+/-! ## §5 the six defines, as values -/
+
+theorem ma_bit_unfold (F : Nat) (c : Ctx) (A K : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "bit" [A, K])
+      = SExpr.evalF maDefs F
+          { c with vars := [("e", SExpr.evalF maDefs F c A),
+                            ("k", SExpr.evalF maDefs F c K)] ++ c.vars }
+          (SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [bit_lookup]
+  rfl
+
+theorem ma_bit_value (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)
+    (ha : SExpr.evalF maDefs F c A = (a : ℂ))
+    (hk : SExpr.evalF maDefs F c K = (k : ℂ)) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "bit" [A, K])
+      = ((if Nat.testBit a k then 1 else 0 : Nat) : ℂ) := by
+  rw [ma_bit_unfold, ha, hk]
+  set c' : Ctx := { c with vars := [("e", (a:ℂ)), ("k", (k:ℂ))] ++ c.vars } with hc'
+  have he : SExpr.evalF maDefs F c' (SExpr.var "e") = (a : ℂ) := valN_var _ _ _ _ _ rfl
+  have hkk : SExpr.evalF maDefs F c' (SExpr.var "k") = (k : ℂ) := valN_var _ _ _ _ _ rfl
+  rw [valN_mod maDefs F c' _ _ (a / 2 ^ k) 2
+        (valN_shr maDefs F c' _ _ a k he hkk) (evalF_lit_any _ _ _ _) (by norm_num)]
+  rw [div_mod_two_eq_bit]
+
+theorem ma_flip_unfold (F : Nat) (c : Ctx) (X K : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "flip" [X, K])
+      = SExpr.evalF maDefs F
+          { c with vars := [("x", SExpr.evalF maDefs F c X),
+                            ("k", SExpr.evalF maDefs F c K)] ++ c.vars }
+          (SExpr.iteCmp CmpOp.eq (SExpr.app "bit" [.var "x", .var "k"]) (.lit 1)
+            (SExpr.sub (.var "x") (SExpr.pow (.lit 2) (.var "k")))
+            (SExpr.add (.var "x") (SExpr.pow (.lit 2) (.var "k")))) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [flip_lookup]
+  rfl
+
+/-- the corpus's ARITHMETIC flip IS bitwise XOR — `BasisRail.flip_eq_xor` is the bridge, and
+    the `true` branch is where `valN_sub`'s `2^k ≤ x` side condition is discharged. -/
+theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
+    (hx : SExpr.evalF maDefs (F+1) c X = (x : ℂ))
+    (hk : SExpr.evalF maDefs (F+1) c K = (k : ℂ)) :
+    SExpr.evalF maDefs (F+2) c (SExpr.app "flip" [X, K]) = ((x ^^^ 2 ^ k : Nat) : ℂ) := by
+  rw [ma_flip_unfold (F+1) c X K, hx, hk]
+  set c' : Ctx := { c with vars := [("x", (x:ℂ)), ("k", (k:ℂ))] ++ c.vars } with hc'
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvk : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "k") = (k : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hpow : SExpr.evalF maDefs (F+1) c' (SExpr.pow (.lit 2) (.var "k")) = ((2 ^ k : Nat) : ℂ) :=
+    valN_pow maDefs (F+1) c' _ _ 2 k (evalF_lit_any _ _ _ _) (hvk (F+1))
+  refine valN_iteCmp_eq maDefs (F+1) c' _ _ _ _
+    (if Nat.testBit x k then 1 else 0) 1 (x ^^^ 2 ^ k)
+    (ma_bit_value F c' (.var "x") (.var "k") x k (hvx F) (hvk F))
+    (evalF_lit_any _ _ _ _) ?_ ?_
+  · intro hcond
+    have hb : Nat.testBit x k = true := by
+      by_cases h : Nat.testBit x k
+      · exact h
+      · simp [h] at hcond
+    rw [valN_sub maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow
+          (two_pow_le_of_testBit x k hb)]
+    have hfx := flip_eq_xor x k
+    rw [hb, if_pos rfl] at hfx
+    rw [hfx]
+  · intro hcond
+    have hb : Nat.testBit x k = false := by
+      by_cases h : Nat.testBit x k
+      · simp [h] at hcond
+      · simpa using h
+    rw [evalF_add_nat maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow]
+    have hfx := flip_eq_xor x k
+    rw [hb] at hfx
+    simp only [Bool.false_eq_true, if_false] at hfx
+    rw [hfx]
+
+theorem ma_xorInto_unfold (F : Nat) (c : Ctx) (X K V : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "xorInto" [X, K, V])
+      = SExpr.evalF maDefs F
+          { c with vars := [("x", SExpr.evalF maDefs F c X),
+                            ("k", SExpr.evalF maDefs F c K),
+                            ("v", SExpr.evalF maDefs F c V)] ++ c.vars }
+          (SExpr.iteCmp CmpOp.eq (.var "v") (.lit 1)
+            (SExpr.app "flip" [.var "x", .var "k"]) (.var "x")) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [xorInto_lookup]
+  rfl
+
+theorem ma_xorInto_value (F : Nat) (c : Ctx) (X K V : SExpr) (x k v : Nat)
+    (hx : SExpr.evalF maDefs (F+2) c X = (x : ℂ))
+    (hk : SExpr.evalF maDefs (F+2) c K = (k : ℂ))
+    (hv : SExpr.evalF maDefs (F+2) c V = (v : ℂ)) :
+    SExpr.evalF maDefs (F+3) c (SExpr.app "xorInto" [X, K, V])
+      = ((if v = 1 then x ^^^ 2 ^ k else x : Nat) : ℂ) := by
+  rw [ma_xorInto_unfold (F+2) c X K V, hx, hk, hv]
+  set c' : Ctx := { c with vars := [("x", (x:ℂ)), ("k", (k:ℂ)), ("v", (v:ℂ))] ++ c.vars } with hc'
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvk : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "k") = (k : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvv : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "v") = (v : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  refine valN_iteCmp_eq maDefs (F+2) c' _ _ _ _ v 1
+    (if v = 1 then x ^^^ 2 ^ k else x) (hvv (F+2)) (evalF_lit_any _ _ _ _) ?_ ?_
+  · intro hcond
+    rw [if_pos hcond]
+    exact ma_flip_value F c' (.var "x") (.var "k") x k (hvx (F+1)) (hvk (F+1))
+  · intro hcond
+    rw [if_neg hcond]
+    exact hvx (F+2)
+
+theorem ma_cxV_unfold (F : Nat) (c : Ctx) (U W X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "cxV" [U, W, X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("u", SExpr.evalF maDefs F c U),
+                            ("w", SExpr.evalF maDefs F c W),
+                            ("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          (SExpr.app "xorInto"
+            [.var "x", .var "w", SExpr.app "bit" [.var "x", .var "u"]]) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [cxV_lookup]
+  rfl
+
+theorem ma_cxV_value (F : Nat) (c : Ctx) (U W X : SExpr) (u w x : Nat)
+    (hu : SExpr.evalF maDefs (F+3) c U = (u : ℂ))
+    (hw : SExpr.evalF maDefs (F+3) c W = (w : ℂ))
+    (hx : SExpr.evalF maDefs (F+3) c X = (x : ℂ)) :
+    SExpr.evalF maDefs (F+4) c (SExpr.app "cxV" [U, W, X]) = ((cxNat u w x : Nat) : ℂ) := by
+  rw [ma_cxV_unfold (F+3) c U W X, hu, hw, hx]
+  set c' : Ctx := { c with vars := [("u", (u:ℂ)), ("w", (w:ℂ)), ("x", (x:ℂ))] ++ c.vars } with hc'
+  have hvu : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "u") = (u : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvw : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "w") = (w : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  rw [ma_xorInto_value F c' (.var "x") (.var "w") (SExpr.app "bit" [.var "x", .var "u"])
+        x w (if Nat.testBit x u then 1 else 0) (hvx (F+2)) (hvw (F+2))
+        (ma_bit_value (F+1) c' (.var "x") (.var "u") x u (hvx (F+1)) (hvu (F+1)))]
+  unfold cxNat
+  cases h : Nat.testBit x u <;> simp [h]
+
+theorem ma_ccxV_unfold (F : Nat) (c : Ctx) (U V W X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "ccxV" [U, V, W, X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("u", SExpr.evalF maDefs F c U),
+                            ("v", SExpr.evalF maDefs F c V),
+                            ("w", SExpr.evalF maDefs F c W),
+                            ("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          (SExpr.app "xorInto"
+            [.var "x", .var "w",
+             SExpr.mul (SExpr.app "bit" [.var "x", .var "u"])
+                       (SExpr.app "bit" [.var "x", .var "v"])]) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [ccxV_lookup]
+  rfl
+
+theorem ma_ccxV_value (F : Nat) (c : Ctx) (U V W X : SExpr) (u v w x : Nat)
+    (hu : SExpr.evalF maDefs (F+3) c U = (u : ℂ))
+    (hv : SExpr.evalF maDefs (F+3) c V = (v : ℂ))
+    (hw : SExpr.evalF maDefs (F+3) c W = (w : ℂ))
+    (hx : SExpr.evalF maDefs (F+3) c X = (x : ℂ)) :
+    SExpr.evalF maDefs (F+4) c (SExpr.app "ccxV" [U, V, W, X])
+      = ((ccxNat u v w x : Nat) : ℂ) := by
+  rw [ma_ccxV_unfold (F+3) c U V W X, hu, hv, hw, hx]
+  set c' : Ctx := { c with vars := [("u", (u:ℂ)), ("v", (v:ℂ)), ("w", (w:ℂ)),
+                                    ("x", (x:ℂ))] ++ c.vars } with hc'
+  have hvu : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "u") = (u : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvv : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "v") = (v : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvw : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "w") = (w : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hmul : SExpr.evalF maDefs (F+2) c'
+      (SExpr.mul (SExpr.app "bit" [.var "x", .var "u"])
+                 (SExpr.app "bit" [.var "x", .var "v"]))
+      = (((if Nat.testBit x u then 1 else 0) * (if Nat.testBit x v then 1 else 0) : Nat) : ℂ) :=
+    evalF_mul_nat maDefs (F+2) c' _ _ _ _
+      (ma_bit_value (F+1) c' (.var "x") (.var "u") x u (hvx (F+1)) (hvu (F+1)))
+      (ma_bit_value (F+1) c' (.var "x") (.var "v") x v (hvx (F+1)) (hvv (F+1)))
+  rw [ma_xorInto_value F c' (.var "x") (.var "w") _
+        x w ((if Nat.testBit x u then 1 else 0) * (if Nat.testBit x v then 1 else 0))
+        (hvx (F+2)) (hvw (F+2)) hmul]
+  unfold ccxNat
+  cases hbu : Nat.testBit x u <;> cases hbv : Nat.testBit x v <;> simp [hbu, hbv]
+
+theorem ma_vFirst_unfold (F : Nat) (c : Ctx) (X : SExpr) :
+    SExpr.evalF maDefs (F+1) c (SExpr.app "vFirst" [X])
+      = SExpr.evalF maDefs F
+          { c with vars := [("x", SExpr.evalF maDefs F c X)] ++ c.vars }
+          (SExpr.app "cxV" [.lit 2, .lit 4,
+            SExpr.app "cxV" [.lit 2, .lit 3,
+              SExpr.app "ccxV" [.lit 0, .lit 1, .lit 2, .var "x"]]]) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [vFirst_lookup]
+  rfl
+
+/-- **`vFirst` IS THE BODY OF `gidneyFirst`, AS ARITHMETIC.**  Seven `.app` levels deep, so
+    `F+7`; each nested call is one §8 chain. -/
+theorem ma_vFirst_value (F : Nat) (c : Ctx) (X : SExpr) (x : Nat)
+    (hx : SExpr.evalF maDefs (F+6) c X = (x : ℂ)) :
+    SExpr.evalF maDefs (F+7) c (SExpr.app "vFirst" [X])
+      = ((cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x)) : Nat) : ℂ) := by
+  rw [ma_vFirst_unfold (F+6) c X, hx]
+  set c' : Ctx := { c with vars := [("x", (x:ℂ))] ++ c.vars } with hc'
+  have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
+    fun f => valN_var _ _ _ _ _ rfl
+  have hccx := ma_ccxV_value F c' (.lit 0) (.lit 1) (.lit 2) (.var "x") 0 1 2 x
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (hvx (F+3))
+  have hmid := ma_cxV_value (F+1) c' (.lit 2) (.lit 3) _ 2 3 (ccxNat 0 1 2 x)
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) hccx
+  exact ma_cxV_value (F+2) c' (.lit 2) (.lit 4) _ 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) hmid
+
+end FormalRV.Examples.MeasAdder

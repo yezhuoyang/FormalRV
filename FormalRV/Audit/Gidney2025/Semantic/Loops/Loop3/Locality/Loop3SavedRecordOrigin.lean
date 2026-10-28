@@ -1,6 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordSource
 
-/-! Relative record positions do not underflow when the classical origin precedes cb. -/
+/-!
+# Relative saved-record positions of the third loop
+
+Relative record positions do not underflow when the classical origin precedes `cb`. `relativeWire` is the
+position relative to the origin, `cb_le_packedWire` and `relativeWire_correct` prove the bound and its
+meaning, and `relative_selection_properties` collects the properties of the relative selection.
+-/
 
 set_option autoImplicit false
 

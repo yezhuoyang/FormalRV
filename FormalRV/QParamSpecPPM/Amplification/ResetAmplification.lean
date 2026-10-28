@@ -2,9 +2,14 @@ import FormalRV.QParamSpecPPM.Certificates.ExactChannelBounds
 import FormalRV.QParamSpecPPM.Semantics.OutcomeError
 import FormalRV.Core.UComUnitary
 
-/-! A scalar ceiling for the existing proof-witness reset chain. Unitarity of the actual
-X command and the existing projector norm bound imply a factor of at most two per reset.
-No reset is introduced into a compiled program by these bounds. -/
+/-!
+# Amplification ceiling of the reset chain
+
+This module gives a scalar ceiling for the proof-witness reset chain. Unitarity of the actual X command
+and the projector norm bound imply a factor of at most two per reset (`resetAt_factor_le_two`), and
+`resetChain_factor_le` bounds the whole chain. No reset is introduced into a compiled program by these
+bounds.
+-/
 
 set_option autoImplicit false
 

@@ -15,7 +15,7 @@
                                   (`Ppmc.commutes_d_exact`, with the run's own
                                    distinctness facts; an undecidable pair blocks)
 
-   ★ SEMANTIC CONTRACT: exact equality of the rotation product, under the run's
+   SEMANTIC CONTRACT: exact equality of the rotation product, under the run's
      distinctness facts — `QParamPPM/RotMergeSoundness.lean` proves it for the Lean
      twin of this very function.
    ──────────────────────────────────────────────────────────────────────────── *)

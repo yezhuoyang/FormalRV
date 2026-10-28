@@ -62,7 +62,7 @@ Run from the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-python -m unittest ftq_vm.test_paper_code_constructions
+python3 -m unittest ftq_vm.test_paper_code_constructions
 ```
 
 The cases hold the one-round and the 18-round BB18 listing, which the VM validates at

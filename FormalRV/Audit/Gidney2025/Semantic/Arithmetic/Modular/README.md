@@ -15,7 +15,6 @@ Connect subtraction, borrow flags, conditional add-back and comparison to cohere
 - [HoareCompareContract](HoareCompareContract.lean)
 - [HoareCompareInput](HoareCompareInput.lean)
 - [HoareCompareInverse](HoareCompareInverse.lean)
-- [HoareComparePlacement](HoareComparePlacement.lean)
 - [HoareCompareRelease](HoareCompareRelease.lean)
 - [HoareCompareSource](HoareCompareSource.lean)
 - [HoareCompareSweep](HoareCompareSweep.lean)
@@ -41,7 +40,6 @@ Connect subtraction, borrow flags, conditional add-back and comparison to cohere
 - [HoareModAddBackPoststate](HoareModAddBackPoststate.lean)
 - [HoareModAddBackPrepared](HoareModAddBackPrepared.lean)
 - [HoareModAddBackRecord](HoareModAddBackRecord.lean)
-- [HoareModAddBackSource](HoareModAddBackSource.lean)
 - [HoareModAddBackSourceCells](HoareModAddBackSourceCells.lean)
 - [HoareModAddBackSourceConditional](HoareModAddBackSourceConditional.lean)
 - [HoareModAddBackSourceConsume](HoareModAddBackSourceConsume.lean)
@@ -53,7 +51,6 @@ Connect subtraction, borrow flags, conditional add-back and comparison to cohere
 - [HoareModAddSubCoherent](HoareModAddSubCoherent.lean)
 - [HoareModAddSubConsume](HoareModAddSubConsume.lean)
 - [HoareModAddSubPlacement](HoareModAddSubPlacement.lean)
-- [HoareModularArithmeticFrame](HoareModularArithmeticFrame.lean)
 - [ModAddBackRow](ModAddBackRow.lean)
 
 </details>

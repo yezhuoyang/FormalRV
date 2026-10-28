@@ -4,10 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphTranspo
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 /-!
-The `gUnloop2Step` source row from its two leaves' parsed rows. The first leaf's row acts on the
-step's family and forgets its records; the second leaf's row acts on the resulting mixed state
-through its pair rows (the placed row polarized on clean labels), carried by the retained
-marginal. No callee body or callee-body locality is used.
+# gUnloop2Step source row from its two leaves' parsed rows
+
+This module proves the `gUnloop2Step` source row from its two leaves' parsed rows. The first leaf's row acts
+on the step's family and forgets its records; the second leaf's row acts on the resulting mixed state through
+its pair rows (the placed row polarized on clean labels), carried by the retained marginal. No callee body or
+callee-body locality is used. `second` is the second leaf's basis map, `step_channel` the step's channel on
+its family, and `block`, `source_row` and `parsed_contract` the `gUnloop2Step` row on the lowered body, bound
+to the literal parsed call at `n = m + 2`.
 -/
 
 set_option autoImplicit false
@@ -25,6 +29,7 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open ResourceProof (gDefs gGadgets)
+open HoareLoop2StepCoherent (labS inputList outputList)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareConstAddCoherent (labIn labOut LayoutAt commandAt context context_values)
 open HoareConstAddConsume (row_on_superposition placed_const placed_masked)
@@ -38,12 +43,7 @@ noncomputable def second (dim n cl modulus dlogBase cb : Nat) (f : Nat → Bool)
   let p := canonical false dim dlogBase (n + 1) 0 f
   labOut false dlogBase (n + 1) (cb + (n - 1)) 0 (l2thrNat cl modulus n) p.1 p.2.1 p.2.2
 
-theorem superOf_product {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) :
-    superOf dim S α F = ∑ p ∈ S ×ˢ S, (α p.1 * star (α p.2)) • outerOf dim (F p.1) (F p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
-/-- ★ The step's channel on its family, from the two leaves' parsed rows. -/
+/-- The step's channel on its family, from the two leaves' parsed rows. -/
 theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (h : Layout dim n cl modulus dlogBase cb)
     {ι : Type} (S : Finset ι) (α : ι → ℂ) (z x : ι → Nat) (hz : ∀ i ∈ S, z i < 2 ^ dim)
@@ -89,7 +89,7 @@ theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   let wt : ι × ι → ℂ := fun p ↦ α p.1 * star (α p.2)
   have he : forgetRest dim rs1 sigma = forgetRest dim rs1
       (∑ p ∈ S ×ˢ S, wt p • outerOf dim (M p.1) (M p.2)) := by
-    rw [← superOf_product]
+    rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     exact h1
   -- the second leaf's cells, disjoint from the first leaf's records
   let L2 := cells dlogBase (n + 1) (cb + (n - 1))
@@ -188,7 +188,7 @@ theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   show forgetRest dim rs (c_eval C2 sigma) = _
   rw [← forgetRest_absorb_subset dim _ rs hsub hfit (c_eval C2 sigma)]
   change forgetRest dim rs (forgetRest dim (R ++ rs1) (evalLin C2 sigma)) = _
-  rw [hstage, forgetRest_absorb_subset dim _ rs hsub hfit, superOf_product]
+  rw [hstage, forgetRest_absorb_subset dim _ rs hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
   obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
   rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]
@@ -225,13 +225,13 @@ theorem prepared (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     exact output_basis F (contextI c p) dim n cl modulus dlogBase cb
       (contextI_values c dim n cl modulus dlogBase cb hv p) h p.1 p.2 (contextI_z c p)
       (contextI_x c p) hp.1
-  rw [HoareConstAddCoherent.superOf_congr dim _ _ _ _ hin,
-    HoareConstAddCoherent.superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin,
+    FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   exact step_channel F c dim n cl modulus dlogBase cb h (indices dim n) (amplitude c dim)
     (fun p ↦ p.1) (fun p ↦ p.2) (fun p hp ↦ ((mem_indices dim n p).mp hp).1) _
     (fun w h1 h2 ↦ records_rest (F + 4) c dim n cl modulus dlogBase cb hv h w h1 h2)
 
-/-- ★★ The `gUnloop2Step` row: its parsed binder, `requires`, `assumes` and `ensures`, on the
+/-- The `gUnloop2Step` row: its parsed binder, `requires`, `assumes` and `ensures`, on the
 lowered body, from the two leaf rows. -/
 theorem block (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) :
@@ -257,7 +257,7 @@ theorem block (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   · rw [input_names_all (F + 4) cc dim n cl modulus dlogBase cb hvc h] at hq
     exact (List.not_mem_nil hq).elim
 
-/-- ★ The `gUnloop2Step` source row at the lowered parsed body. -/
+/-- The `gUnloop2Step` source row at the lowered parsed body. -/
 theorem source_row (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) :
     SourceRow stepRow gDefs (F + 4) c dim (command dim n cl modulus dlogBase cb) :=
@@ -275,7 +275,6 @@ theorem parsed_contract (F G : Nat) (c : Ctx) (dim m cl modulus dlogBase cb : Na
   ⟨_, command_is_lowering dim m cl modulus dlogBase cb G env,
     source_row F c dim (m + 2) cl modulus dlogBase cb hv, rfl⟩
 
-#verify_clean superOf_product
 #verify_clean step_channel
 #verify_clean prepared
 #verify_clean block

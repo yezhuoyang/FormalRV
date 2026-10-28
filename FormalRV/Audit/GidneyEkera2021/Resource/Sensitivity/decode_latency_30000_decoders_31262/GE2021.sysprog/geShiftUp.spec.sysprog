@@ -1,3 +1,0 @@
-spec geShiftUp:
-  resource { qubits: 804923 total, runtime: 559987290 ns, service_window: 0 .. 559987290 ns, gates: 268351 total, factories: 0 total, decoders: 1270 total, classical_data_bandwidth: 1479296 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 1137412 qubits/us }
-

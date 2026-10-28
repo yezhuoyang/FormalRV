@@ -1,14 +1,22 @@
 import FormalRV.QParamSpecPPM.Certificates.FlushCertificate
-import FormalRV.Examples.Primer.RzDropApproximation
+import FormalRV.QParamSpecPPM.Semantics.Approximation
+import FormalRV.Descent.LadderProd
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.QParamSpecPPM.Certificates.PendingCertificate
 
 /-!
-# The actual parametric Rz lowering rule
+# The Rz gate and its parametric lowering rule
 
-The compiler's negative Z rotation has half the source phase angle. The existing reversal
-permutation transports the rotation IR's basis convention to `BaseCom`; the remaining scalar
-is a unit global phase and therefore cancels for every full-register density matrix.
+`rz_matrix_at` writes the Rz gate on wire `q` of any register as a diagonal matrix. From it come
+the unit operator norm, the matrix drop error `‖Rz − 1‖ ≤ |θ|`, the density-channel drop bound
+`dropRz_error_at` (`2|θ|`, with spectators arbitrary) and the non-expansive channel
+`rz_channel_lipschitz_at`. The compiler's negative Z rotation has half the source phase angle. The
+existing reversal permutation transports the rotation IR's basis convention to `BaseCom`; the
+remaining scalar is a unit global phase and therefore cancels for every full-register density
+matrix (`matrix_dictionary`, `ideal_rz`). Dropping one Rz is the flush certificate
+`truncate_flush`. `GateDictionary`, `Capsules/BuiltinRotationCapsules`,
+`ScopedPackets/RzTruncationPacket` and the primer's `Examples/Primer/RzDropApproximation` use
+these facts.
 -/
 
 set_option autoImplicit false
@@ -20,9 +28,77 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM FormalRV.Descent FormalRV.Descent.AngleDepth
 open FormalRV.PauliRotation FormalRV.PPM.Prog
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.PendingApproximation
-open FormalRV.Examples.Primer.RzDropApproximation
 open Matrix
 open scoped Matrix.Norms.L2Operator
+
+/-! ## The Rz gate at any wire of any register -/
+
+/-- The existing basis-action theorem identifies the actual padded Rz matrix at any wire. -/
+theorem rz_matrix_at (dim q : Nat) (hq : q < dim) (θ : ℝ) :
+    uc_eval (BaseUCom.Rz θ q : BaseUCom dim) = Matrix.diagonal (fun k : Fin (2 ^ dim) =>
+      if nat_to_funbool dim k.val q then Complex.exp ((θ : ℂ) * Complex.I) else 1) := by
+  apply matrix_eq_of_basis_action
+  intro k
+  rw [FormalRV.Descent.LadderProd.diagonal_mul_basis_vector,
+    basis_vector_eq_f_to_vec_nat dim k.val k.isLt, f_to_vec_Rz_uc_eval dim q hq θ]
+
+/-- The full-register Rz norm bound is independent of the spectator-register dimension. -/
+theorem rz_norm_le_one_at (dim q : Nat) (hq : q < dim) (θ : ℝ) :
+    ‖uc_eval (BaseUCom.Rz θ q : BaseUCom dim)‖ ≤ 1 := by
+  rw [rz_matrix_at dim q hq θ]
+  apply FormalRV.Descent.LadderProd.norm_diagonal_le_of_entries _ 1 zero_le_one
+  intro k
+  split <;> simp [Complex.norm_exp]
+
+/-- The same matrix drop bound on the entire register, proved using its existing diagonal
+norm toolkit and chord-to-arc bound. -/
+theorem rz_drop_matrix_error_at (dim q : Nat) (hq : q < dim) (θ : ℝ) :
+    ‖uc_eval (BaseUCom.Rz θ q : BaseUCom dim) - 1‖ ≤ |θ| := by
+  rw [rz_matrix_at dim q hq θ]
+  apply FormalRV.Descent.LadderProd.norm_diagonal_sub_one_le _ _ (abs_nonneg θ)
+  intro k
+  split
+  · exact FormalRV.Framework.ApproxQFT.dropRotationError_le θ
+  · simp
+
+/-- Full-register density error: spectators may be entangled with the rotated data qubit. -/
+theorem dropRz_error_at (dim q : Nat) (hq : q < dim) (θ : ℝ) (ρ : DensityMat dim) :
+    ‖c_eval Com.cskip ρ - c_eval (Com.embedU (BaseUCom.Rz θ q)) ρ‖ ≤
+      (2 * |θ|) * ‖ρ‖ := by
+  let U : DensityMat dim := uc_eval (BaseUCom.Rz θ q)
+  have hδ : ‖(1 : DensityMat dim) - U‖ ≤ |θ| := by
+    rw [norm_sub_rev]
+    exact rz_drop_matrix_error_at dim q hq θ
+  have h := norm_conjugation_sub_le (1 : DensityMat dim) U ρ hδ
+  have hn : ‖(1 : DensityMat dim)‖ + ‖U‖ ≤ 2 := by
+    simpa only [one_add_one_eq_two] using add_le_add
+      FormalRV.Descent.LadderProd.norm_one_le_one (rz_norm_le_one_at dim q hq θ)
+  calc
+    _ ≤ (|θ| * (‖(1 : DensityMat dim)‖ + ‖U‖)) * ‖ρ‖ := by
+      simpa only [c_eval, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using h
+    _ ≤ (|θ| * 2) * ‖ρ‖ :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hn (abs_nonneg θ)) (norm_nonneg _)
+    _ = (2 * |θ|) * ‖ρ‖ := by rw [mul_comm |θ| 2]
+
+/-- The full-register Rz density channel does not amplify the chosen norm. -/
+theorem rz_channel_lipschitz_at (dim q : Nat) (hq : q < dim) (θ : ℝ)
+    (σ τ : DensityMat dim) :
+    ‖c_eval (Com.embedU (BaseUCom.Rz θ q)) σ -
+      c_eval (Com.embedU (BaseUCom.Rz θ q)) τ‖ ≤ ‖σ - τ‖ := by
+  let U := uc_eval (BaseUCom.Rz θ q : BaseUCom dim)
+  have hsplit : U * σ * Uᴴ - U * τ * Uᴴ = U * (σ - τ) * Uᴴ := by noncomm_ring
+  change ‖U * σ * Uᴴ - U * τ * Uᴴ‖ ≤ ‖σ - τ‖
+  rw [hsplit]
+  calc
+    _ ≤ (‖U‖ * ‖σ - τ‖) * ‖Uᴴ‖ := (norm_mul_le _ _).trans
+      (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+    _ = (‖U‖ * ‖σ - τ‖) * ‖U‖ := by rw [Matrix.l2_opNorm_conjTranspose]
+    _ ≤ (1 * ‖σ - τ‖) * 1 :=
+      mul_le_mul (mul_le_mul_of_nonneg_right (rz_norm_le_one_at dim q hq θ) (norm_nonneg _))
+        (rz_norm_le_one_at dim q hq θ) (norm_nonneg _) (by positivity)
+    _ = ‖σ - τ‖ := by simp
+
+/-! ## The lowering rule -/
 
 /-- Arbitrary-angle dictionary, with its precise global phase and unchanged wire address. -/
 theorem matrix_dictionary (dim q : Nat) (hq : q < dim) (θ : ℝ) :
@@ -141,6 +217,9 @@ theorem truncate_flush (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
   · exact RotMergeSoundness.axesCommute_sameAxis p.distinct _ (rzRotSym q k).axis
       (fun _ h ↦ h) dim env aenv off
 
+#verify_clean FormalRV.QParamSpecPPM.RzDictionary.rz_matrix_at
+#verify_clean FormalRV.QParamSpecPPM.RzDictionary.dropRz_error_at
+#verify_clean FormalRV.QParamSpecPPM.RzDictionary.rz_channel_lipschitz_at
 #verify_clean FormalRV.QParamSpecPPM.RzDictionary.matrix_dictionary
 #verify_clean FormalRV.QParamSpecPPM.RzDictionary.ideal_rz
 #verify_clean FormalRV.QParamSpecPPM.RzDictionary.truncate_certificate

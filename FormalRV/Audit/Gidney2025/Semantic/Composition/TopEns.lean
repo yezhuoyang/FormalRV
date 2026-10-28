@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopDist2
 
 /-!
-★★ The `ensures` column of `gidney2025` at the top's output: the discrete-log rail above the
-gradient (which sits on the rail's first `gradBits` cells) and the accumulator rail read zero.
-Every branch of the composed invariant is a family whose labels hold zero there, and these wires
-are neither forgotten nor in the gradient frame, so the output is supported on them reading zero.
+# `ensures` column of `gidney2025` at the top's output
+
+This module proves the `ensures` column of `gidney2025` at the top's output: the discrete-log rail above
+the gradient, which sits on the rail's first `gradBits` cells, and the accumulator rail read zero
+(`top_rails_of`, `top_rails`). Every branch of the composed invariant is a family whose labels hold zero
+there (`lab6_adm`), and these wires are neither forgotten nor in the gradient frame, so the output is
+supported on them reading zero (the projector `Pe`).
 -/
 
 set_option autoImplicit false
@@ -53,21 +56,21 @@ theorem eb_wires (FL : Nat) (c : Ctx) (u : String → Nat)
   constructor
   · rw [eb1, wires_strided_q _ _ _ _ _ _ (u "dlogBase" + 3 * u "gradBits" + 1)
       (u "dlogBase" + 3 * u "D" + 1) 3
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "dlogBase")
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "gradBits"))) (valN_lit _ _ _ _))
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "dlogBase")
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "D"))) (valN_lit _ _ _ _))
-      (valN_lit _ _ _ _) (by norm_num), rail1W]
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "dlogBase")
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "gradBits"))) (evalF_lit_any _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "dlogBase")
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "D"))) (evalF_lit_any _ _ _ _))
+      (evalF_lit_any _ _ _ _) (by norm_num), rail1W]
     congr 1
     rw [show u "dlogBase" + 3 * u "D" + 1 - (u "dlogBase" + 3 * u "gradBits" + 1) =
       3 * (u "D" - u "gradBits") by omega]
     exact stride_cells _ _ (by norm_num)
   · rw [eb2, wires_strided_q _ _ _ _ _ _ (u "accBase" + 1) (u "accBase" + 3 * (u "f" + 1) + 1) 3
-      (valN_add _ _ _ _ _ _ _ (V "accBase") (valN_lit _ _ _ _))
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "accBase")
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (V "f")
-          (valN_lit _ _ _ _)))) (valN_lit _ _ _ _))
-      (valN_lit _ _ _ _) (by norm_num), rail2W]
+      (evalF_add_nat _ _ _ _ _ _ _ (V "accBase") (evalF_lit_any _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "accBase")
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (V "f")
+          (evalF_lit_any _ _ _ _)))) (evalF_lit_any _ _ _ _))
+      (evalF_lit_any _ _ _ _) (by norm_num), rail2W]
     congr 1
     rw [show u "accBase" + 3 * (u "f" + 1) + 1 - (u "accBase" + 1) = 3 * (u "f" + 1) by omega]
     exact stride_cells _ _ (by norm_num)
@@ -213,7 +216,7 @@ variable (T : Tables) (u : String → Nat)
   (I2 : StartInv T u CA)
 include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 
-/-- ★★ the top's output reads zero on both rails -/
+/-- the top's output reads zero on both rails -/
 theorem top_rails_of : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
   have I := chain_inv_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP
     F1 c1 hc1 hrow1 F2 c2 hc2 hrow2 I2
@@ -241,7 +244,7 @@ theorem top_rails_of : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
   have hbr (M : Fin (2 ^ (W6 u).length)) :
       Pe u * keyBranch (u "dim") (W6 u) M.val ρ' = keyBranch (u "dim") (W6 u) M.val ρ' :=
     Pe_support u hr1 hr2 _ (HoareUnloop3Coherent.supported_of_family_off (B6 u) (B6_lt u N)
-      (AdmR u) hAdm _ (I.pos.mul_mul_conjTranspose_same _) (S2 u) (amp6 T u M.val) (lab6 T u M.val)
+      (AdmR u) hAdm _ (I.pos.mul_mul_conjTranspose_same _) (PrimesFramed.SxQ u) (amp6 T u M.val) (lab6 T u M.val)
       (I.br M.val M.isLt) (fun x _ ↦ lab6_adm T u N M.val x))
   have hP' : Pe u * ρ' = ρ' := by
     conv_lhs => rw [HoareLoop3Coherent.sum_branches (W6 u) ρ' I.cl]
@@ -281,7 +284,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
 include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 
-/-- ★★ the top's output reads zero on both rails -/
+/-- the top's output reads zero on both rails -/
 theorem top_rails : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 :=
   top_rails_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP F1 c1 hc1 hrow1 F2 c2 hc2
     hrow2 (start_inv F c T u hu hTab N CA hra hrowA)

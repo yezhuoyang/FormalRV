@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentInnerCall
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2InnerInvariant
 
-/-! The finite coherent family at each inner iteration, retaining every saved borrow sign. -/
+/-!
+# Finite coherent family at each third-loop inner iteration
+
+This module defines the finite coherent family at each inner iteration, retaining every saved borrow sign:
+`evolve` is the family after a number of iterations, and `admitted` shows that every generated label supplies
+the next child's complete cell precondition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

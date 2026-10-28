@@ -1,4 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Bridge
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
+
+/-!
+# The eight statements of `ge2021Ideal` compose
+
+This module composes the eight statements of the top program `ge2021Ideal`, each callee entering
+through its row's action only (`top_chain`, over the layout `TopGeom`). Statements 1-4 give the prepared
+superposition (`top_prefix`); the mod-exp row moves it with its records forgotten (`MargAction.on_sum`);
+the inverse QFT row commutes with forgetting those records (`forget_comm_bandSup`) and moves it again;
+and the two measuring rows carry the exponent band's distribution to the exponent records and clear the
+exponent band (`top_meas`). The mod-exp row is read through any row that fixes the prepared words and
+writes `topOut5` of them.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -50,9 +63,10 @@ def topOut5 (T : Nat → Nat) (bits pb wb az nZ ctrl xw nM wE wM nW tSize MR z :
 /-- the state after the inverse QFT, its mod-exp records forgotten -/
 noncomputable def topV6 (dim : Nat) (T : Nat → Nat)
     (bits cm N pb wb az nZ ctrl xw nM wE wM nW tSize MR nA : Nat) : Vec dim :=
-  ∑ x ∈ topS4 cm (nM * wE), topB4 cm (nM * wE) • BandSup dim xw (nM * wE) (iqftK wE nA nM)
-    (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR
-      (topU4 bits N pb wb xw (nM * wE) ctrl x.2 x.1.1 x.1.2))
+  ∑ x ∈ GERunway.ixSet cm (nM * wE),
+    topB4 cm (nM * wE) • BandSup dim xw (nM * wE) (iqftK wE nA nM)
+      (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR
+        (topU4 bits N pb wb xw (nM * wE) ctrl x.2 x.1.1 x.1.2))
 
 theorem cellsProj_word_of_cells {dim : Nat} {L : List (Nat × Bool)} (hL : ∀ p ∈ L, p.1 < dim)
     {x : Nat} (h : Cells L x) : cellsProj dim L * word dim x = word dim x := by
@@ -100,7 +114,7 @@ theorem top_pre_fix {dim bits cm N pb wb acc add az nZ xw rb ctrl n MR : Nat}
 
 #verify_clean top_pre_fix
 
-/-- ★★ the eight statements, each through its row. The mod-exp row is read through any row
+/-- the eight statements, each through its row. The mod-exp row is read through any row
 that fixes the prepared words and writes `topOut5` of them (`hfix5`, `hout5`). -/
 theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSize nA MR ab RW : Nat}
     (T : Nat → Nat) (G : TopGeom dim bits cm N pb wb acc add az nZ xw rb ctrl (nM * wE) MR)
@@ -167,7 +181,7 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
     simp only [hu4d]
     rw [hU, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)])
   -- statement 5
-  have hmp : ∀ x ∈ topS4 cm n, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
+  have hmp : ∀ x ∈ GERunway.ixSet cm n, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
     fun x _ ↦ ⟨lt4 x, hfix5 x.2 x.1.1 x.1.2⟩
   have hout5' : ∀ x, out5 (u4 x) =
       topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x) :=
@@ -178,7 +192,7 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
     have := hR5 w hw
     unfold topOut5
     rw [testBit_setRegN_in (by omega) (by omega), Nat.zero_testBit]
-  have s5 := m5.on_sum hR5lt (topS4 cm n) (fun _ ↦ topB4 cm n) u4 hmp
+  have s5 := m5.on_sum hR5lt (GERunway.ixSet cm n) (fun _ ↦ topB4 cm n) u4 hmp
     (fun x _ w hw ↦ by rw [hout5']; exact hout0 _ w hw)
   beta_reduce at s5
   simp only [hout5'] at s5
@@ -187,9 +201,9 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
   have hρ5 : ρ5.PosSemidef := c_eval_psd_preserving _ _
     (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _
       (c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)))))
-  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ topS4 cm n, topB4 cm n •
+  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ GERunway.ixSet cm n, topB4 cm n •
       word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))) *
-      (∑ x ∈ topS4 cm n, topB4 cm n •
+      (∑ x ∈ GERunway.ixSet cm n, topB4 cm n •
         word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x)))ᴴ := by
     rw [hρ5d, s4]
     exact s5
@@ -198,7 +212,7 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
     rw [← iqftState_bandSup dim xw wE nA nM hnA]; exact i6
   have c6 := forget_comm_bandSup (iqftK wE nA nM) i6' R5 hR5lt
     (fun w hw ↦ Or.inr (by have := hR5 w hw; omega)) ρ5
-  have s6 := i6'.on_sum (topS4 cm n) (fun _ ↦ topB4 cm n)
+  have s6 := i6'.on_sum (GERunway.ixSet cm n) (fun _ ↦ topB4 cm n)
     (fun x ↦ topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))
     (fun x _ ↦ ⟨topOut5_lt T (dim := dim) (by omega) (by omega) (by omega) (by omega) (lt4 x),
       rfl⟩)

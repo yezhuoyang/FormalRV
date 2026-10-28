@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.Hoare.MixAction
-import FormalRV.QParamSpec.Basis.MixedEventDistance
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
+import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 
 /-!
 # From a measuring relabelling to a marginal action on words
@@ -20,12 +20,7 @@ namespace FormalRV.QParamSpec.Hoare
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open GEWordContract (MargAction word outer_label_word)
 
-/-- a word below `2^dim`, read as a label and packed again -/
-theorem bitWord_testBit_lt {dim z : Nat} (hz : z < 2 ^ dim) :
-    FormalRV.QParamSpec.BasisRail.bitWord z.testBit dim = z :=
-  (bitWord_eq_iff _ dim z hz).mpr (fun _ _ ↦ rfl)
-
-/-- ★★ **A measuring relabelling is a marginal action** on the words it admits -/
+/-- **A measuring relabelling is a marginal action** on the words it admits -/
 theorem MixAct.margAction {dim : Nat} {C : BaseCom dim} {P : (Nat → Bool) → Prop} {R : List Nat}
     {A : (Nat → Bool) → Nat → Bool} (h : MixAct C P R A) (inp out : Nat → Nat) (rs : List Nat)
     (hR : ∀ w ∈ R, w ∈ rs) (hinp : ∀ z, z < 2 ^ dim → inp z < 2 ^ dim)

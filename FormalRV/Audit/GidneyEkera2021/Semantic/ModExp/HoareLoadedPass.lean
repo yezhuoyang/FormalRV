@@ -1,10 +1,12 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedLoop
-import FormalRV.QParamSpec.Hoare.MeasuredRange
-import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredRange
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 
 /-!
-The source multiplication pass, using the exact loaded-cell channel and the canonical
-loop rule. Old measurement records are an explicit mixture in the invariant.
+# Workspace and record strides of the source multiplication pass
+
+This module defines the source's inline workspace and record strides of one multiplication pass,
+`zoneSpan` and `recordSpan`, which the pass's loop invariant shares.
 -/
 
 set_option autoImplicit false

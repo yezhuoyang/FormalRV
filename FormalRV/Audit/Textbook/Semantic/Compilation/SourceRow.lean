@@ -1,10 +1,10 @@
 import FormalRV.Audit.Textbook.Semantic.Compilation.ControlElimination.Top
 import FormalRV.Audit.Textbook.Semantic.Compilation.Admission.Top
 import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.ChainOutcomes
-import FormalRV.Descent.Passes.GroundChannel
+import FormalRV.Descent.Passes.Ground.GroundChannel
 import FormalRV.QParamSpec.Hoare.Semantic
 
-import FormalRV.QParamSpec.Hoare.BasisCover
+import FormalRV.QParamSpec.Hoare.Basis.BasisCover
 
 /-!
 # Textbook Shor: the source row is a contract of the control-eliminated program
@@ -15,7 +15,7 @@ contract on every valid state meeting the `assumes` (`SemanticAt`), of the progr
 which is the control-eliminated one.  This module closes both gaps:
 
 * `shAssW_pins`: the row's `assumes` names every wire, so a valid state meeting it is the
-  prepared basis state (`QParamSpec/Hoare/BasisCover.lean`);
+  prepared basis state (`FormalRV/QParamSpec/Hoare/Basis/BasisCover.lean`);
 * that state is zero on the four wires control elimination adds, so the control-eliminated
   program's channel on it is the source's (`vanilla_ctrlElim_sound`);
 * the output is a valid state: the control-eliminated program is admitted, hence trace
@@ -57,7 +57,7 @@ theorem shAssW_cells (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
         (List.range (dim - (m + bits))).map (fun i ↦ (m + bits + 1 * i, false)) := by
   have hA : Band.wires de F cx (Band.range Space.q (SExpr.lit 0) (SExpr.var "m")) =
       strideWires 0 1 m := by
-    rw [wires_range_q de F cx _ _ 0 m (valN_lit de F cx 0) hm, Nat.sub_zero]
+    rw [wires_range_q de F cx _ _ 0 m (evalF_lit_any de F cx 0) hm, Nat.sub_zero]
   have hB : Band.wires de F cx
       (Band.range Space.q (SExpr.var "m") ((SExpr.var "m").add (SExpr.var "bits"))) =
       strideWires m 1 bits := by
@@ -72,7 +72,7 @@ theorem shAssW_cells (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
     cellsEq_ketE_stride de F cx _ _ m 1 bits R hB hR,
     cellsEq_ketConst_stride de F cx false _ (m + bits) 1 (dim - (m + bits)) hC]
 
-/-- ★ **`shor`'s `assumes` pins a valid state**: it is the basis state the writer denotes
+/-- **`shor`'s `assumes` pins a valid state**: it is the basis state the writer denotes
 (`shAssW_basis`). -/
 theorem shAssW_pins (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
     (hm : SExpr.evalF de F cx (SExpr.var "m") = (m : ℂ))
@@ -118,8 +118,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShorRow
 open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes (vanillaShor_outcomes_direct
-  evalF_var_fuel_blind evalF_add_at)
+open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes (vanillaShor_outcomes_direct evalF_var_fuel_blind)
 open FormalRV.QParamSpec.CorpusShorRow.Modexp (shor_R_is_revN)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1 (bandAssign)
@@ -138,7 +137,7 @@ theorem elaborated_lib_ok :
 theorem elaborated_main_dict : (dict elaborated.2).isSome = true := by
   qppm_kernel_rfl
 
-/-- ★★★★ **The source row, as a contract of the control-eliminated program.** -/
+/-- **The source row, as a contract of the control-eliminated program.** -/
 theorem elaborated_semantic (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim) (hrb : c.recBase = rec + m)
     (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
@@ -174,15 +173,15 @@ theorem elaborated_semantic (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     exact h0
   have hmb : ∀ z : ℂ, SExpr.evalF shDefs Fs (c.withVar "r" z)
       ((SExpr.var "m").add (SExpr.var "bits")) = ((m + bits : Nat) : ℂ) :=
-    fun z ↦ valN_add shDefs Fs _ _ _ m bits (G.gm z) (G.gbits z)
+    fun z ↦ evalF_add_nat shDefs Fs _ _ _ m bits (G.gm z) (G.gbits z)
   have htri : specTriple shShorReq shDefs Fs c dim C :=
     WireA.shor_correct shDefs Fs c dim m bits N aa ainv rec (revN bits 1) f C hbits hrec hdim hN1
       h2N hinv rfl (fun z ↦ G.gm z) hmb (fun z ↦ G.gdim z)
-      (fun z ↦ valN_add shDefs Fs _ _ _ (m + 4 * bits) 3
-        (valN_add shDefs Fs _ _ _ m (4 * bits) (G.gm z)
-          (valN_mul shDefs Fs _ _ _ 4 bits (valN_lit _ _ _ _) (G.gbits z)))
-        (valN_lit _ _ _ _))
-      (fun z ↦ valN_add shDefs Fs _ _ _ rec m (G.grec z) (G.gm z)) hR hlow
+      (fun z ↦ evalF_add_nat shDefs Fs _ _ _ (m + 4 * bits) 3
+        (evalF_add_nat shDefs Fs _ _ _ m (4 * bits) (G.gm z)
+          (evalF_mul_nat shDefs Fs _ _ _ 4 bits (evalF_lit_any _ _ _ _) (G.gbits z)))
+        (evalF_lit_any _ _ _ _))
+      (fun z ↦ evalF_add_nat shDefs Fs _ _ _ rec m (G.grec z) (G.gm z)) hR hlow
   have hjN : j < toN (SExpr.evalF shDefs Fs c (SExpr.var "N")) := by
     rw [valN_toN G.gNbare]; exact hj
   have hpre : Ket.toVec shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW)

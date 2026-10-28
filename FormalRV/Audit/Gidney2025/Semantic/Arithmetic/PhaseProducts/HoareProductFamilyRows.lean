@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductFamilyFootprint
 
 /-!
-Local quantum rows for the coherent product families, parameterized by source-field equality.
-No SpecBlock is manufactured here. Actual parsed field binding and source migration remain open.
+# Local quantum rows for the coherent product families
+
+This module proves local quantum rows for the coherent product families, parameterized by source-field
+equality: `compute_preparedAt`, `compute_blockAt`, `release_preparedAt`, `release_blockAt` and
+`spectator_release_blockAt`. No `SpecBlock` is built here; binding the parsed fields is left to the source
+modules.
 -/
 
 set_option autoImplicit false

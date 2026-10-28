@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepContract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4FramedConsume
 
-/-! The fourth-step coherent source row consumed at one basis amplitude. -/
+/-!
+# Fourth-step coherent source row at one basis amplitude
+
+This module consumes the fourth-step coherent source row at one basis amplitude. `delta` and `deltaCtx` are
+the single-member amplitude and its context (`delta_amplitude`, `family_delta`), and `cells_of_block` gives
+the caller the fixed-cell consequence from its supplied parsed row alone.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

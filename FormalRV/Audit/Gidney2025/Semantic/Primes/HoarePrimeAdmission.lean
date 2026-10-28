@@ -2,11 +2,17 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Verifier.ProofGate
 
-/-! Prime-array admission from the canonical program's repaired source clause.
-Values are read through the shared expression interpreter and existing pAt bridge.
-2026-10-01 generalization: the primes are the instance's table `Pmod` (`HoareDlogTables.Tables`).
-`all_prime_widths_of_top` (`16 ≤ cl ∧ 65171 ≤ 2^cl`) was a fact of the six-prime fixture only and
-is retired: the generalized `requires` bounds each prime by `pAt(i) - 1 < 2^cl` instead. -/
+/-!
+# Prime-array admission from the top guard
+
+This module derives the prime-array admission from the canonical program's source clause. Values are read
+through the shared expression interpreter and the existing `pAt` bridge; the primes are the instance's table
+`Pmod` (`HoareDlogTables.Tables`). `prime_values_of_top` derives the widths and array values each prime
+iteration uses from the program guard, with each prime bounded by `pAt(i) - 1 < 2^cl`; `prime_fermat_of_top`
+reads Fermat at every prime index off the parsed top `requires`; and `zero_prime_entry_rejected` checks that
+a nonempty program cannot admit a zero first prime-array entry.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000
@@ -78,11 +84,11 @@ theorem prime_values_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [cc, Ctx.withVar, Ctx.lookupVar] using hv "ell"
   have hiVal : cc.lookupVar "i" = (i : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
   have hpowcl := valN_pow gDefs (F + 2) cc (.lit 2) (.var "cl") 2 (v "cl")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hcl)
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hcl)
   have hpowell := valN_pow gDefs (F + 2) cc (.lit 2) (.var "ell") 2 (v "ell")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hell)
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hell)
   change SProp'.holds gDefs (F + 2) cc primeFields at hf
-  have h2 : 2 ≤ T.pr i := le_of_holds _ _ _ _ _ 2 (T.pr i) (valN_lit _ _ _ _) hpi
+  have h2 : 2 ≤ T.pr i := le_of_holds _ _ _ _ _ 2 (T.pr i) (evalF_lit_any _ _ _ _) hpi
     (by simp only [primeFields] at hf; exact hf.1)
   have hp1 : 1 ≤ T.pr i := by omega
   simp only [primeFields, SProp'.holds, CmpOp.rel, hpi, hpowcl, hpowell, evalF_idx_any,
@@ -108,8 +114,8 @@ theorem prime_fermat_clause_of_top (de : DefEnv) (F : Nat) (c : Ctx)
        exact hp.2.2.2.2.2.1)
     | obtain ⟨hfield, htop⟩ := htop
 
-/-- ★ Fermat at every prime index, read off the parsed top `requires` (it is a fact of the
-instance, no longer of a fixed table). -/
+/-- Fermat at every prime index, read off the parsed top `requires` (it is a fact of the
+instance, not of a fixed table). -/
 theorem prime_fermat_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (T : Tables) (hT : T.At c)
     (htop : SProp'.holds gDefs (F + 3) c gTopReq.requires) :
@@ -124,8 +130,8 @@ theorem prime_fermat_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   have hp := pAt_app_value F cc (.var "i") i (vi _) T.pr hT.1
   have hg := HoarePrimeArithmetic.gpAt_app_value F cc (.var "i") i (vi _) T.gr hT.2.1
   have hr := HoarePrimeArithmetic.powMod_app_value (F + 2) cc _ _ _ (T.gr i) (T.pr i - 1)
-    (T.pr i) hg (valN_sub _ _ _ _ _ _ 1 hp (valN_lit _ _ _ _) (by omega)) hp (by omega)
-  exact_mod_cast eq_of_holds _ _ _ _ _ _ _ hr (valN_lit _ _ _ _) hf
+    (T.pr i) hg (valN_sub _ _ _ _ _ _ 1 hp (evalF_lit_any _ _ _ _) (by omega)) hp (by omega)
+  exact_mod_cast eq_of_holds _ _ _ _ _ _ _ hr (evalF_lit_any _ _ _ _) hf
 
 /-- Regression: a nonempty program cannot admit a zero first prime-array entry.
 The former top guard imposed no condition on this array at all. -/
@@ -149,10 +155,10 @@ theorem zero_prime_entry_rejected (F : Nat) (c : Ctx) (v : String → Nat)
       with hc1
     have hiv : c1.lookupVar "i" = ((0 : ℕ) : ℂ) := by
       rw [hc1]; simp [Ctx.lookupVar, cc, Ctx.withVar, evalF_var_any]
-    rw [evalF_idx_any, evalF_var_any, hiv, FormalRV.QParamSpec.BasisRail.toN_cast,
+    rw [evalF_idx_any, evalF_var_any, hiv, toN_natCast,
       Nat.cast_zero]
     exact hzero
-  have h2 := le_of_holds _ _ _ _ _ 2 0 (valN_lit _ _ _ _) hpi
+  have h2 := le_of_holds _ _ _ _ _ 2 0 (evalF_lit_any _ _ _ _) hpi
     (by simp only [primeFields] at hf; exact hf.1)
   omega
 

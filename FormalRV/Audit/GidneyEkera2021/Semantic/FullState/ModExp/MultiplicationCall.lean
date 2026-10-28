@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationRow
 
+/-!
+# The `requires` and layout of `gMultiplicationRwLoaded`
+
+This module states the `requires` of the multiplication `gMultiplicationRwLoaded` over values
+(`MulGeom`), derives pass `p`'s `requires` at its record base (`mul_maGeom`) and the multiplication's
+layout (`mul_lay`). It also proves `GEWordContract.Binds.push`: a binder in front of a context binds one
+more parameter.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -23,7 +32,7 @@ theorem _root_.GEWordContract.Binds.push {c : Ctx} {xs : List (String × Nat)} (
     (hv : ∀ p ∈ xs, p.1 ≠ v) : Binds (c.withVar v (x : ℂ)) ((v, x) :: xs) := by
   intro q hq
   rcases List.mem_cons.mp hq with rfl | hq'
-  · exact lk_top _ _ _
+  · exact lookupVar_withVar_shadows _ _ _
   · exact (h.bind v hv (x : ℂ)) q hq'
 
 /-- the requires, as stated, over the values -/

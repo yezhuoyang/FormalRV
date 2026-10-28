@@ -1,4 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldOne
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The fold and unfold loops over the runways, as word maps
+
+This module proves the word arithmetic of `geFoldRunways` and `geUnfoldRunways` from their per-runway
+rows. Fold `p` reads piece `p`'s runway and piece `p + 1`'s low band and writes that low band and carry
+cell `p`, with the shared lookup-output area as scratch (geometry `RwGeom`). Distinct runways touch
+distinct cells (`fold_cells`), so a loop is the composition of the per-runway rows trip by trip
+(`PairAction.rangeSeq`, `PairAction.rangeSeqDown`, `fold_step`); `unfold_fold` shows the per-runway
+unfold undoes the per-runway fold on clean cells.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -19,7 +31,7 @@ open FormalRV.QParam (elabAt unrollAsc)
 open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
 open GEFullStatePilot GEWordContract
 
-/-- ★ a loop whose `k`-th cell maps the word after `k` trips to the word after `k + 1` -/
+/-- a loop whose `k`-th cell maps the word after `k` trips to the word after `k + 1` -/
 theorem PairAction.rangeSeq {dim : Nat} (cell : Nat → BaseCom dim) (Fk : Nat → Nat → Nat) :
     ∀ n, (∀ k, k < n → PairAction (cell k) (Fk k) (fun z ↦ word dim (Fk (k + 1) z))) →
       PairAction ((List.range n).foldl (fun a k ↦ Com.useq a (cell k)) Com.cskip) (Fk 0)
@@ -30,16 +42,6 @@ theorem PairAction.rangeSeq {dim : Nat} (cell : Nat → BaseCom dim) (Fk : Nat �
     exact (PairAction.rangeSeq cell Fk n (fun k hk ↦ h k (by omega))).then (h n (by omega))
 
 /-! ### Words -/
-
-/-- fold `p`'s sum: piece `p + 1`'s low band plus piece `p`'s runway -/
-def fSumN (G L R z p : Nat) : Nat :=
-  getRegN z (R + (p + 1) * L) (L - G) + getRegN z (R + p * L + G) (L - G)
-
-/-- the first `n` folds, each reading the input word `z` (the source define `rwFold`) -/
-def rwFoldN (G L R P : Nat) : Nat → Nat → Nat
-  | 0, z => z
-  | p + 1, z => setRegN (setRegN (rwFoldN G L R P p z) (R + (p + 1) * L) (L - G)
-      (fSumN G L R z p % 2 ^ (L - G))) (R + P * L + p) 1 (fSumN G L R z p >>> (L - G))
 
 /-- the register's carry cells and the fold scratch at `ob` cleared -/
 def clrFoldN (G L P R ob z : Nat) : Nat := setRegN (setRegN z (R + P * L) P 0) ob (L - G + 2) 0
@@ -98,7 +100,7 @@ theorem fold_cells {dim P G L R ob : Nat} (Gm : RwGeom dim P G L R ob) {k : Nat}
     right; omega
   · right; omega
 
-/-- ★ a descending loop whose cell `k` maps the word `Fd (k + 1)` to `Fd k` -/
+/-- a descending loop whose cell `k` maps the word `Fd (k + 1)` to `Fd k` -/
 theorem PairAction.rangeSeqDown {dim : Nat} (cell : Nat → BaseCom dim) (Fd : Nat → Nat → Nat)
     (inp : Nat → Nat) :
     ∀ n (seed : BaseCom dim), PairAction seed inp (fun z ↦ word dim (Fd n z)) →
@@ -145,7 +147,7 @@ theorem fold_step {dim P G L R ob p : Nat} (Gm : RwGeom dim P G L R ob) (hp : p 
   rw [hz, h1, h2]
   rfl
 
-/-- ★ the per-runway unfold undoes the per-runway fold on clean cells -/
+/-- the per-runway unfold undoes the per-runway fold on clean cells -/
 theorem unfold_fold {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP add) (x : Nat)
     (hx : foldZ0N cm zP add x = x) :
     unfoldOutN cm rB acc zP add (foldOutN cm rB acc zP add x) = x := by

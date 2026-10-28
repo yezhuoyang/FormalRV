@@ -35,10 +35,10 @@ already proved — this module is composition, not new mathematics:
 * `straightLine_collapses` (`CircBaseComGateFragment.lean:708`) — a straight-line `Circ`'s density
   image is conjugation by exactly that gate.
 
-★ The one genuinely new step is §1: conjugating a PURE state by a unitary keeps it pure, and tracks
+The one genuinely new step is §1: conjugating a PURE state by a unitary keeps it pure, and tracks
 the basis label.  Three lines, and nothing in the tree had it.
 
-## ⚠ Honest scope
+## Honest scope
 
 This covers the **straight-line** fragment: `skip`/`X`/`CX`/`CCX`/`seq`/`ite`/loops.  It does NOT
 cover `H`, `Rz`, `measure` or `cif` — `Circ.toGate?` is `none` on all four, so the collapse cannot
@@ -54,12 +54,12 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. A PURE STATE STAYS PURE, AND THE LABEL FOLLOWS THE GATE
+/-! ## §1. A pure state stays pure, and the label follows the gate
 
 The missing leaf.  Everything else in this module is bookkeeping around it. -/
 
@@ -67,7 +67,7 @@ The missing leaf.  Everything else in this module is bookkeeping around it. -/
 noncomputable def pureOf (dim : Nat) (f : Nat → Bool) : DensityMat dim :=
   f_to_vec dim f * (f_to_vec dim f)ᴴ
 
-/-- **★★★★ CONJUGATION BY A UNITARY PRESERVES PURITY AND TRACKS THE LABEL.**  If `u` sends basis
+/-- **CONJUGATION BY A UNITARY PRESERVES PURITY AND TRACKS THE LABEL.**  If `u` sends basis
 state `f` to basis state `f'`, then the channel `ρ ↦ u ρ u†` sends `|f⟩⟨f|` to `|f'⟩⟨f'|`. -/
 theorem c_eval_embedU_pureOf (dim : Nat) (u : BaseUCom dim) (f f' : Nat → Bool)
     (hu : uc_eval u * f_to_vec dim f = f_to_vec dim f') :
@@ -76,11 +76,11 @@ theorem c_eval_embedU_pureOf (dim : Nat) (u : BaseUCom dim) (f f' : Nat → Bool
   rw [pureOf, ← hu, Matrix.conjTranspose_mul]
   simp [Matrix.mul_assoc]
 
-/-! ## §2. ★★★★★ THE BRIDGE
+/-! ## §2. The bridge
 
 A straight-line `Circ`'s density channel, evaluated on a basis state, is its bit-value action. -/
 
-/-- **★★★★★ THE TWO RAILS MEET.**  For any straight-line fragment of the frozen IR, the density
+/-- **THE TWO RAILS MEET.**  For any straight-line fragment of the frozen IR, the density
 channel on a computational basis state produces exactly the basis state the `Gate` semantics
 predicts — at ∀ width, ∀ environment, ∀ offset.
 
@@ -105,13 +105,13 @@ theorem straightLine_c_eval_pureOf (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c
   exact c_eval_embedU_pureOf dim _ f _
     (uc_eval_toUCom_acts_on_basis dim (gateShift off g') hwt f)
 
-/-! ## §3. THE OFFSET-FREE FORM, and the join to `Circ.denote`
+/-! ## §3. The offset-free form, and the join to `Circ.denote`
 
 At `off = 0` the gate is unshifted, so the bridge reads directly against the `Circ`-level value
 theorems the repo already has — and `denote_eq_applyNat` (`Contract/Instances/CircIR.lean:848`)
 carries it the last step to `Circ.denote`, the rail the loop arithmetic is stated on. -/
 
-/-- **★★★★★ THE BRIDGE, AT ZERO OFFSET.**  The form a consumer with a `Circ`-level value theorem
+/-- **THE BRIDGE, AT ZERO OFFSET.**  The form a consumer with a `Circ`-level value theorem
 actually wants. -/
 theorem straightLine_c_eval_pureOf_zero (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
     (hfrag : straightLine c = true) (env : VarEnv)
@@ -125,10 +125,10 @@ theorem straightLine_c_eval_pureOf_zero (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
   rw [gateShift_zero] at h
   exact h
 
-/-- **★★★★★ …AND AGAINST `Circ.applyNat` DIRECTLY.**  Given a gadget's own value theorem — the shape
+/-- **…AND AGAINST `Circ.applyNat` DIRECTLY.**  Given a gadget's own value theorem — the shape
 every arithmetic result in this repo already has — the density channel is that value.
 
-★ This is the statement that makes the arithmetic column usable on the density rail: supply
+This is the statement that makes the arithmetic column usable on the density rail: supply
 `hval` from the gadget's existing `_applyNat` lemma and the channel content follows. -/
 theorem straightLine_channel_is_applyNat (dim : Nat) (hd : 0 < dim) (c : Circ)
     (hfrag : straightLine c = true) (env : VarEnv)
@@ -141,7 +141,7 @@ theorem straightLine_channel_is_applyNat (dim : Nat) (hd : 0 < dim) (c : Circ)
   rw [hval]
   exact straightLine_c_eval_pureOf_zero dim hd [] c hfrag env g hg hwt C hC f
 
-/-- **★★★★★ THE `denote` FORM — the two rails, joined by name.**  `Circ.denote`'s qubit component on
+/-- **THE `denote` FORM — the two rails, joined by name.**  `Circ.denote`'s qubit component on
 a classical-register-free circuit IS the basis label of the density channel's output.
 
 ⇒ `Circ.denote` and `Circ.toBaseCom` now share a theorem.  That is the gap the audit named. -/
@@ -156,12 +156,12 @@ theorem denote_is_channel_label (dim : Nat) (hd : 0 < dim) (c : Circ)
   rw [FormalRV.Contract.CircIR.denote_eq_applyNat c hcf env s]
   exact straightLine_channel_is_applyNat dim hd c hfrag env g hg hwt C hC s.1 hval
 
-/-! ## §4. ⚠ NOT VACUOUS
+/-! ## §4. Not vacuous
 
 The bridge's hypotheses could in principle be unsatisfiable — `straightLine` and a successful
 `toGate?` and well-typedness and a successful lowering, all at once.  §4 exhibits them met. -/
 
-/-- ⚠★★ A straight-line circuit that translates, lowers and is well-typed, all at a concrete
+/-- A straight-line circuit that translates, lowers and is well-typed, all at a concrete
 width — so §2's five hypotheses are jointly satisfiable. -/
 theorem bridge_hypotheses_inhabited :
     straightLine (Circ.CX (GExpr.lit 0) (GExpr.lit 1)) = true
@@ -170,30 +170,25 @@ theorem bridge_hypotheses_inhabited :
       ∧ Gate.WellTyped 4 (Gate.CX 0 1) :=
   ⟨rfl, rfl, ⟨by omega, by omega, by omega⟩⟩
 
-/-- ⚠★★ NEGATIVE CONTROL — the fragment condition is LOAD-BEARING, not decoration: `H` is refused,
+/-- NEGATIVE CONTROL — the fragment condition is LOAD-BEARING, not decoration: `H` is refused,
 which is exactly why the measured column is out of scope in §5. -/
 theorem straightLine_refuses_H : straightLine (Circ.H (GExpr.lit 0)) = false := rfl
 
-/-- ⚠★★ …and so is a measured release, the shape the whole G25 arithmetic column ends with. -/
+/-- …and so is a measured release, the shape the whole G25 arithmetic column ends with. -/
 theorem straightLine_refuses_mz : straightLine (Circ.mz (GExpr.lit 0)) = false := rfl
 
-/-! ## §5. WHAT IS STILL NOT BRIDGED
+/-! ## §5. What is not bridged
 
-Stated here rather than only in a report, because the surrounding development has a documented
-habit of reading a closed lemma as a closed column.
-
-* **The measured fragment.**  `Circ.toGate?` is `none` on `H`, `Rz`, `measure`, `cif` (`GateLang.lean:994`),
-  so §2 cannot reach any gadget containing them.  For G25 that is every measured adder and every
-  release.  The extension is plausible — a Z-basis measurement is the identity on a basis state, and
-  a diagonal phase cancels in `|f⟩⟨f|` — but it needs the classical register shown to mirror the
-  qubit register, since `Circ.denote`'s `cif` branches on a CLASSICAL slot while `Circ.toBaseCom`'s
-  branches on the QUANTUM wire.  That coherence condition is the content, and it is not proved here.
+* **The measured fragment.**  `Circ.toGate?` is `none` on `H`, `Rz`, `measure`, `cif`
+  (`GateLang.lean`), so §2 cannot reach any gadget containing them.  For G25 that is every measured adder and every
+  release.  An extension needs the classical register shown to mirror the qubit register, since
+  `Circ.denote`'s `cif` branches on a classical slot while `Circ.toBaseCom`'s branches on a wire;
+  that coherence condition is not proved here.
 * **Superpositions.**  §2 is about basis states.  The channel is linear, so it extends to mixtures,
-  but a statement over an arbitrary superposition needs the sum form used in
-  `Unlookup/ReleaseJoin.lean`, not this one.
-* **The levels above the stage loops** remain empty; nothing here says what `gShor` computes. -/
+  but a statement over an arbitrary superposition needs a sum form, not this one.
+* **The levels above the stage loops.**  Nothing here says what `gShor` computes. -/
 
-/-! ## §6. ★★★★★ THE BRIDGE BECOMES UNIVERSAL
+/-! ## §6. The bridge becomes universal
 
 §2-§3 require the CALLER to supply `hval : Circ.applyNat env c f = Gate.applyNat g f`.  Every gadget
 had to prove that by hand — one fold induction each.
@@ -207,7 +202,7 @@ future consumer.
 * The loop arm is the content: `toGate?` folds `Option`-valued and may fail midway, so the induction
   carries "once failed, always failed" alongside the accumulator.
 
-⚠ SCOPE: `forRangeH` and `forRangeDown` are EXCLUDED.  `toGate?` builds those with `foldr` /
+SCOPE: `forRangeH` and `forRangeDown` are EXCLUDED.  `toGate?` builds those with `foldr` /
 `reverse` (`GateLang.lean:1017`, `:1023`) while `Circ.applyNat` uses a plain `foldl` — the cell ORDER
 agrees so the actions should too, but the terms associate differently and that is a separate
 induction which is NOT done here.  `slFwd` names exactly the fragment that IS proved. -/
@@ -257,7 +252,7 @@ theorem toGate_fold_none (env : VarEnv) (v : String) (lo : GExpr) (b : Circ) :
   | nil => rfl
   | cons _ _ ih => exact ih
 
-/-- **★★★★★ THE TRANSLATION IS THE SEMANTICS.**  On the forward straight-line fragment
+/-- **THE TRANSLATION IS THE SEMANTICS.**  On the forward straight-line fragment
 `Circ.toGate?` and `Circ.applyNat` agree, so every `Gate`-level arithmetic theorem in the repository
 is immediately a `Circ`-level one. -/
 theorem toGate?_applyNat : ∀ c : Circ, slFwd c = true →
@@ -336,7 +331,7 @@ theorem toGate?_applyNat : ∀ c : Circ, slFwd c = true →
   | prim _ _ | call _ _ | ctrl _ _ | embed _ _ =>
       intro hfrag; exact absurd hfrag (by simp [slFwd])
 
-/-- **★★★★★ THE UNIVERSAL BRIDGE.**  For ANY gadget in the forward straight-line fragment, the
+/-- **THE UNIVERSAL BRIDGE.**  For ANY gadget in the forward straight-line fragment, the
 density channel on a basis state IS its `Circ.applyNat` value — with no per-gadget `Gate` lemma
 required.  The only remaining hypotheses are LAYOUT: the register is non-empty and the gate fits. -/
 theorem slFwd_channel_is_applyNat (dim : Nat) (hd : 0 < dim) (c : Circ)
@@ -349,18 +344,18 @@ theorem slFwd_channel_is_applyNat (dim : Nat) (hd : 0 < dim) (c : Circ)
   exact straightLine_channel_is_applyNat dim hd c (slFwd_straightLine c hfrag) env g hg
     (hwt g hg) C hC f (toGate?_applyNat c hfrag env g hg f)
 
-/-! ## §7. THE `WellTyped` KIT — discharging the bridge's one layout hypothesis
+/-! ## §7. The `WellTyped` kit — discharging the bridge's one layout hypothesis
 
 Every consumer of §6 carries `hwt : ∀ g, c.toGate? env [] = some g → Gate.WellTyped dim g`, and
 until it is discharged the consumer cannot be instantiated.  The repo proves `WellTyped` for specific
 gates in several places, but two of those proofs are `private` and none of them is generic, so each
 new gadget was paying for it again.
 
-★ Three structural rules remove that.  `WellTyped` (`GateToUCom.lean:109`) is a conjunction of wire
+Three structural rules remove that.  `WellTyped` (`GateToUCom.lean:109`) is a conjunction of wire
 bounds and CCX distinctness, so it is monotone in `dim`, it survives `gateShift`, and it distributes
 over the accumulate-fold every cascade in this repo is built from. -/
 
-/-- **★★★ MONOTONE IN THE REGISTER.**  A gate that fits a small register fits a bigger one — so a
+/-- **MONOTONE IN THE REGISTER.**  A gate that fits a small register fits a bigger one — so a
 `WellTyped` proof at one width serves every larger width. -/
 theorem wellTyped_mono : ∀ (g : Gate) (dim dim' : Nat), dim ≤ dim' →
     Gate.WellTyped dim g → Gate.WellTyped dim' g := by
@@ -379,7 +374,7 @@ theorem wellTyped_mono : ∀ (g : Gate) (dim dim' : Nat), dim ≤ dim' →
       intro dim dim' hle h
       exact ⟨iha dim dim' hle h.1, ihb dim dim' hle h.2⟩
 
-/-- **★★★★ WELL-TYPEDNESS DISTRIBUTES OVER THE CASCADE FOLD.**  Every cascade in this repo is an
+/-- **WELL-TYPEDNESS DISTRIBUTES OVER THE CASCADE FOLD.**  Every cascade in this repo is an
 accumulate-fold `((I ; cell 0) ; cell 1) ; …`, so one rule types them all. -/
 theorem wellTyped_foldl_seq (dim : Nat) (cell : Nat → Gate)
     (hcell : ∀ k, Gate.WellTyped dim (cell k)) :
@@ -390,12 +385,12 @@ theorem wellTyped_foldl_seq (dim : Nat) (cell : Nat → Gate)
   | nil => intro init h; exact h
   | cons k ks ih => intro init h; exact ih (Gate.seq init (cell k)) ⟨h, hcell k⟩
 
-/-- **★★★★ THE BOUNDED FOLD RULE** — the one real gadgets need.  `wellTyped_foldl_seq` demands the
+/-- **THE BOUNDED FOLD RULE** — the one real gadgets need.  `wellTyped_foldl_seq` demands the
 cell be well-typed at EVERY `k`, which is false for any real layout: a cascade on wires `3k` only
 fits the register for `k` below the trip count.  This version asks only for the indices the fold
 actually visits.
 
-⚠ Without this, every cascade's `WellTyped` hypothesis is UNSATISFIABLE at a finite `dim` — the
+Without this, every cascade's `WellTyped` hypothesis is UNSATISFIABLE at a finite `dim` — the
 exact "∀ k, wire k < dim is vacuous when the wire grows" trap this repo has hit before. -/
 theorem wellTyped_foldl_seq_mem (dim : Nat) (cell : Nat → Gate) :
     ∀ (l : List Nat), (∀ k, k ∈ l → Gate.WellTyped dim (cell k)) →
@@ -409,7 +404,7 @@ theorem wellTyped_foldl_seq_mem (dim : Nat) (cell : Nat → Gate) :
       exact ih (fun j hj => hcell j (List.mem_cons_of_mem k hj)) (Gate.seq init (cell k))
         ⟨h, hcell k (List.mem_cons_self ..)⟩
 
-/-- **★★★ WELL-TYPEDNESS SURVIVES A SHIFT**, at the shifted register size — the form an `embed`ded
+/-- **WELL-TYPEDNESS SURVIVES A SHIFT**, at the shifted register size — the form an `embed`ded
 gadget needs. -/
 theorem wellTyped_gateShift : ∀ (g : Gate) (dim off : Nat),
     Gate.WellTyped dim g → Gate.WellTyped (off + dim) (gateShift off g) := by
@@ -437,11 +432,11 @@ theorem wellTyped_gateShift : ∀ (g : Gate) (dim off : Nat),
       intro dim off h
       exact ⟨iha dim off h.1, ihb dim off h.2⟩
 
-/-- **★★★★★ THE `Option`-ELIMINATOR — what was actually missing.**  Every consumer of §6 carries
+/-- **THE `Option`-ELIMINATOR — what was actually missing.**  Every consumer of §6 carries
 `hwt` in the awkward `∀ g, c.toGate? env [] = some g → …` shape, because the bridge cannot name the
 gate for a caller.  A caller who DOES know the gate should not have to reason about `Option`.
 
-★ An audit of this development found that the three structural `WellTyped` rules above already
+An audit of this development found that the three structural `WellTyped` rules above already
 existed in the repo in three or four copies each, and that the genuinely absent piece was this
 four-line eliminator.  It is the difference between "the kit exists" and "the kit is usable". -/
 theorem hwt_of_gate (dim : Nat) (c : Circ) (env : VarEnv) (g₀ : Gate)
@@ -452,13 +447,13 @@ theorem hwt_of_gate (dim : Nat) (c : Circ) (env : VarEnv) (g₀ : Gate)
   rw [← Option.some.inj hg]
   exact h
 
-/-- ⚠★★ NOT VACUOUS — `WellTyped` is a real constraint: a gate reaching wire `dim` is refused. -/
+/-- NOT VACUOUS — `WellTyped` is a real constraint: a gate reaching wire `dim` is refused. -/
 theorem wellTyped_refuses_out_of_range (dim : Nat) : ¬ Gate.WellTyped dim (Gate.X dim) := by
   intro h
   have h' : dim < dim := h
   omega
 
-/-- ⚠★★ …and the CCX distinctness conjunct really bites: a CCX with a repeated wire is refused
+/-- …and the CCX distinctness conjunct really bites: a CCX with a repeated wire is refused
 even when every index is in range.  This is the conjunct a `Circ.wires`-only bound is blind to. -/
 theorem wellTyped_refuses_aliased_ccx (dim : Nat) (h : 1 < dim) :
     ¬ Gate.WellTyped dim (Gate.CCX 0 0 1) := by
@@ -466,14 +461,14 @@ theorem wellTyped_refuses_aliased_ccx (dim : Nat) (h : 1 < dim) :
   obtain ⟨_, _, _, hne, _, _⟩ := hw
   exact hne rfl
 
-/-! ## §8. ★★★★★ WELL-TYPEDNESS STRAIGHT FROM THE `Circ`
+/-! ## §8. Well-typedness straight from the `Circ`
 
 §7's kit still needs the caller to NAME the translated gate.  For a leaf like `cxCascade` that is a
 one-liner, but for a composite — `powerProduct`'s doubly-nested loop, `accYSwapG`'s three calls,
 `gidneyForward`'s carry sweep — naming the gate is itself a proof, and for `gidneyForward` the gate
 identification lives on the `denote`/`eflat` rail and never touches `toGate?` at all.
 
-★ So do it without the gate.  `Gate.WellTyped` is a conjunction of wire bounds and operand
+So do it without the gate.  `Gate.WellTyped` is a conjunction of wire bounds and operand
 distinctness, and `Circ.toGate?` mirrors the `Circ`'s structure, so those conditions can be read off
 the SYNTAX at the environment the caller is using.  `gateSafe` is exactly that read-off, and §8's
 theorem says it suffices.
@@ -482,7 +477,7 @@ theorem says it suffices.
 no translation to compute. -/
 
 /-- Wire conditions on a `Circ`, read at a given environment: every index in range, and every
-`CX`/`CCX`'s operands distinct.  ★ The distinctness conjuncts are why a `Circ.wires` bound is not
+`CX`/`CCX`'s operands distinct.  The distinctness conjuncts are why a `Circ.wires` bound is not
 enough (see `wellTyped_refuses_aliased_ccx`). -/
 def gateSafe (dim : Nat) : Circ → VarEnv → Prop
   | .skip, _ => 0 < dim
@@ -500,7 +495,7 @@ def gateSafe (dim : Nat) : Circ → VarEnv → Prop
         gateSafe dim b ((v, lo.eval env [] + k) :: env)
   | _, _ => False
 
-/-- **★★★★★ WIRE CONDITIONS SUFFICE.**  A forward straight-line `Circ` whose indices are in range
+/-- **WIRE CONDITIONS SUFFICE.**  A forward straight-line `Circ` whose indices are in range
 and whose multi-qubit operands are distinct translates to a WELL-TYPED gate — whatever that gate
 turns out to be.
 
@@ -581,14 +576,14 @@ theorem toGate?_wellTyped (dim : Nat) : ∀ (c : Circ), slFwd c = true →
   | prim _ _ | call _ _ | ctrl _ _ | embed _ _ =>
       intro hfrag; exact absurd hfrag (by simp [slFwd])
 
-/-- **★★★★★ THE DISCHARGE, PACKAGED.**  The form every consumer of §6 wants: supply wire arithmetic,
+/-- **THE DISCHARGE, PACKAGED.**  The form every consumer of §6 wants: supply wire arithmetic,
 receive the bridge's `hwt`. -/
 theorem hwt_of_gateSafe (dim : Nat) (c : Circ) (hfrag : slFwd c = true) (env : VarEnv)
     (hs : gateSafe dim c env) :
     ∀ g : Gate, c.toGate? env [] = some g → Gate.WellTyped dim g :=
   toGate?_wellTyped dim c hfrag env hs
 
-/-- ⚠★★ NOT VACUOUS — `gateSafe` is satisfiable on a real gadget shape: a 3-step CX cascade with
+/-- NOT VACUOUS — `gateSafe` is satisfiable on a real gadget shape: a 3-step CX cascade with
 controls on the even wires and targets on the odd ones, inside 32 qubits. -/
 theorem gateSafe_inhabited :
     gateSafe 32 (Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 3)
@@ -600,20 +595,20 @@ theorem gateSafe_inhabited :
   show 2 * (0 + k) < 32 ∧ 2 * (0 + k) + 1 < 32 ∧ 2 * (0 + k) ≠ 2 * (0 + k) + 1
   refine ⟨by omega, by omega, by omega⟩
 
-/-- ⚠★★ …and it REFUSES an aliased CCX, which is the conjunct a wire bound alone cannot see. -/
+/-- …and it REFUSES an aliased CCX, which is the conjunct a wire bound alone cannot see. -/
 theorem gateSafe_refuses_aliased :
     ¬ gateSafe 32 (Circ.CCX (GExpr.lit 0) (GExpr.lit 0) (GExpr.lit 1)) [] := by
   intro h
   exact absurd h.2.2.2.1 (by simp)
 
-/-! ## §9. ★★★★★ `Circ.embed` — the bridge reaches embedded gadgets
+/-! ## §9. `Circ.embed` — the bridge reaches embedded gadgets
 
 `straightLine` and `slFwd` both send `.embed` to `false` (`CircBaseComGateFragment.lean:178`,
 `:235`), so every EMBEDDED gadget was outside the bridge.  That matters: `gLoop2Step` and
 `gUnloop2Step` — the two L5 step gadgets that are H-free after inlining, i.e. the only two the
 basis-state route could ever reach — are both built from `Circ.embed dlogBase (…)`.
 
-★ Extending the fragment predicates would mean re-doing `straightLine_collapses`' induction in
+Extending the fragment predicates would mean re-doing `straightLine_collapses`' induction in
 another module.  It is unnecessary: `Circ.toBaseCom`'s embed arm is *literally an offset shift*
 (`GateLangLower.lean:119`, `| .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval …)`),
 so an embedded gadget's channel is the inner gadget's channel AT A SHIFTED OFFSET — and §2 is
@@ -621,13 +616,13 @@ already stated at ∀ offset.
 
 ⇒ One `rfl` and a re-application. No new induction, no foreign edit. -/
 
-/-- ★★ The embed arm of the lowering, named. -/
+/-- The embed arm of the lowering, named. -/
 theorem embed_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (o : GExpr) (b : Circ) :
     (Circ.embed o b).toBaseCom aenv dim env off
       = b.toBaseCom aenv dim env (off + o.eval env aenv) := rfl
 
-/-- **★★★★★ THE BRIDGE, THROUGH AN `embed`.**  An embedded straight-line gadget's density channel on
+/-- **THE BRIDGE, THROUGH AN `embed`.**  An embedded straight-line gadget's density channel on
 a basis state is the inner gadget's action, shifted.
 
 ⇒ The two H-free L5 step gadgets become reachable without touching `straightLine`. -/
@@ -642,7 +637,7 @@ theorem embed_c_eval_pureOf (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (o : GExp
   rw [embed_toBaseCom] at hC
   exact straightLine_c_eval_pureOf dim hd aenv b hfrag env (off + o.eval env aenv) g hg hwt C hC f
 
-/-- **★★★★★ …AND AGAINST THE INNER GADGET'S OWN VALUE THEOREM.**  At offset `0` the shift is by the
+/-- **…AND AGAINST THE INNER GADGET'S OWN VALUE THEOREM.**  At offset `0` the shift is by the
 embed offset alone, which is the form a caller with a `Circ`-level value theorem has. -/
 theorem embed_channel_is_shifted_value (dim : Nat) (hd : 0 < dim) (o : GExpr) (b : Circ)
     (hfrag : slFwd b = true) (env : VarEnv)
@@ -656,7 +651,7 @@ theorem embed_channel_is_shifted_value (dim : Nat) (hd : 0 < dim) (o : GExpr) (b
   rw [Nat.zero_add] at h
   exact h
 
-/-- ⚠★★ NOT VACUOUS — an embedded cascade really is displaced: at offset `16` the gadget's wire `0`
+/-- NOT VACUOUS — an embedded cascade really is displaced: at offset `16` the gadget's wire `0`
 becomes wire `16`, so §9 is not silently describing the un-embedded gadget. -/
 theorem embed_really_shifts (g : Gate) :
     gateShift 16 (Gate.X 0) = Gate.X 16 := by

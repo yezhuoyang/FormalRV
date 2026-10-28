@@ -1,8 +1,16 @@
 import FormalRV.Compile.Source.SourceIndex
 
-/-! Scalar agreement on the names a source expression uses. Generated target resource formals
-may have different values without changing source expressions. Call prefixes shadow ambient
-bindings on both sides; hidden bindings must avoid the remaining visible source names. -/
+/-!
+# Scalar agreement on the names a source expression uses
+
+This module defines scalar agreement `Agrees` on the names a source expression uses, with the scalar
+reader `scalar` (`scalar_lookup`). `eval_congr` shows that agreeing environments give equal values, so
+generated target resource formals may have different values without changing source expressions.
+`hidden`, `prepend`, `binder` and `called` preserve agreement: call prefixes shadow ambient bindings on
+both sides, and hidden bindings must avoid the remaining visible source names. `index` applies this to
+translation-validation environments.
+-/
+
 namespace FormalRV.Compile.SourceScope
 
 open FormalRV.Shor.Program.GateLang (GExpr VarEnv ArrEnv)

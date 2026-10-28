@@ -69,7 +69,7 @@ noncomputable def conditions (target : SpecBlock) (de : DefEnv) (fuel : Nat)
   underBinders de fuel target.binders c (fun c' =>
     match target.assumes, target.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         errorWellFormed de fuel c' post ∧ Junk.CleanOn dim (W c') ρin ∧
           Certificate dim aenv (.closed (.lit 0) pend) env 0 src p
             (W c') Cp Cs (J c') (ε c') ∧

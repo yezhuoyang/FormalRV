@@ -1,37 +1,24 @@
-/-
-  FormalRV.QEC.Kernel.Wellformed
-  ──────────────────────────────
-  **NO TWO LOGICAL PATCHES SHARE A PHYSICAL TILE — parametrically, at every register width.**
-
-  This is the third of the owner's three obligations, and the one the other two lean on: ancilla
-  freshness in a syndrome-extraction circuit is the same index-disjointness property, stated over
-  qubit indices instead of tiles.
-
-  ## ⚠ WHY THIS COULD NOT BE STATED UNTIL NOW
-
-  `RegionE` was `List CellE`, so a patch footprint had a SYNTACTIC size and could not mention a
-  parameter.  "Patch `i` of a register of width `W` occupies `W` tiles" was not writable, so
-  "patches `i` and `j` are disjoint for `i ≠ j`" was not statable — not hard to prove, unstatable.
-  `RegionE.rect` fixes that and this module collects the consequence.
-
-  ## WHAT IS PROVED
-
-      rowCells_disjoint            two spans of one row are disjoint when their columns do not meet
-      rowCells_disjoint_of_row     …and any two spans of DIFFERENT rows are disjoint outright
-      regFile_pairwiseDisjoint     ★★ a register file of `k` slots of width `w` is pairwise disjoint,
-                                   at EVERY `k` and `w` — the board is well formed by construction
-      bus_disjoint_from_regFile    ★★ the routing corridor collides with no slot
-      regFile_slots_are_nonempty   ★ non-vacuity: at `w > 0` the slots really do occupy tiles
-
-  The last matters: at `w = 0` every slot is `[]` and pairwise disjointness holds for the empty
-  reason.  A disjointness theorem with no inhabitation witness is the shape this repository has
-  shipped before, so the witness is written in the same increment.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §6.
--/
 import FormalRV.QEC.Kernel.ResourceKernel
 import FormalRV.QEC.Kernel.Syntax
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Disjoint patch footprints at every register width
+
+This module proves that no two logical patches of a register file share a tile, at every register
+width. Its main theorems are `rowCells_disjoint` and `rowCells_disjoint_of_row` (spans of one row
+whose columns do not meet, or of different rows, are disjoint), `regFile_pairwiseDisjoint` (the
+`regFile` of `k` slots of width `w` is pairwise disjoint for every `k` and `w`) and
+`bus_disjoint_from_regFile` (a corridor on another row collides with no slot), with the non-vacuity
+witness `regFile_slots_are_nonempty`. It also defines the symbolic slot `slotE` that a compiler can
+emit and proves that it evaluates to the semantic slot (`evalRegion_slotE`, `slotE_size`).
+
+The parametric statement relies on the `rect` constructor of `RegionE`, whose width is an index
+expression: a region given as a list of cells has a fixed size, so "slot `i` of a register of width
+`W` occupies `W` tiles" could not be written with it. The same index-disjointness property, stated
+over qubit indices instead of tiles, is what ancilla freshness in a syndrome-extraction circuit
+requires.
+-/
 
 namespace FormalRV.QEC.Kernel.Wellformed
 
@@ -51,9 +38,9 @@ theorem mem_rowCells (row col0 n cr cc : Nat) :
       simp only [Prod.mk.injEq]
       omega
 
-/-! ## §2. ★ DISJOINTNESS OF SPANS. -/
+/-! ## §2. Disjointness of spans. -/
 
-/-- **★ TWO SPANS OF ONE ROW ARE DISJOINT WHEN THEIR COLUMNS DO NOT MEET.**  Either span may come
+/-- **TWO SPANS OF ONE ROW ARE DISJOINT WHEN THEIR COLUMNS DO NOT MEET.**  Either span may come
 first, so a caller does not have to know which patch is to the left. -/
 theorem rowCells_disjoint (row a m b n : Nat) (h : a + m ≤ b ∨ b + n ≤ a) :
     disjointR (rowCells row a m) (rowCells row b n) = true := by
@@ -63,7 +50,7 @@ theorem rowCells_disjoint (row a m b n : Nat) (h : a + m ≤ b ∨ b + n ≤ a) 
   rw [mem_rowCells]
   omega
 
-/-- **★ AND SPANS OF DIFFERENT ROWS ARE DISJOINT OUTRIGHT** — the fact that lets a routing corridor
+/-- **AND SPANS OF DIFFERENT ROWS ARE DISJOINT OUTRIGHT** — the fact that lets a routing corridor
 live in its own row and collide with nothing. -/
 theorem rowCells_disjoint_of_row (r₁ r₂ a m b n : Nat) (h : r₁ ≠ r₂) :
     disjointR (rowCells r₁ a m) (rowCells r₂ b n) = true := by
@@ -73,7 +60,7 @@ theorem rowCells_disjoint_of_row (r₁ r₂ a m b n : Nat) (h : r₁ ≠ r₂) :
   rw [mem_rowCells]
   omega
 
-/-! ## §3. ★★ THE REGISTER FILE. -/
+/-! ## §3. The register file. -/
 
 /-- `k` logical patches of width `width`, laid side by side in row `row`: slot `j` occupies columns
 `[j·width, (j+1)·width)`.  Listed from the top index down, matching the `alloc` stack. -/
@@ -93,7 +80,7 @@ theorem disjointAll_regFile (row width base : Nat) :
       refine ⟨rowCells_disjoint row base width (k * width) width (Or.inr hk), ?_⟩
       exact disjointAll_regFile row width base k (by omega)
 
-/-- **★★ THE BOARD IS WELL FORMED.**  No two logical patches of the register file share a physical
+/-- **THE BOARD IS WELL FORMED.**  No two logical patches of the register file share a physical
 tile — at EVERY slot count and EVERY width, with no loop entered and no numeral chosen.
 
 This is "two logical surface blocks cannot share the same data qubits", parametrically. -/
@@ -105,9 +92,9 @@ theorem regFile_pairwiseDisjoint (row width : Nat) :
       exact ⟨disjointAll_regFile row width (k * width) k (Nat.le_refl _),
              regFile_pairwiseDisjoint row width k⟩
 
-/-! ## §4. ★★ THE CORRIDOR CLEARS THE BOARD. -/
+/-! ## §4. The corridor clears the board. -/
 
-/-- **★★ A CORRIDOR IN ITS OWN ROW COLLIDES WITH NO SLOT**, at every width and every slot count.
+/-- **A CORRIDOR IN ITS OWN ROW COLLIDES WITH NO SLOT**, at every width and every slot count.
 This is `canAlloc`'s and `canRequest`'s `disjointAll` clause, discharged once for the whole file
 rather than checked at a numeral. -/
 theorem bus_disjoint_from_regFile (busRow row width : Nat) (h : busRow ≠ row) :
@@ -118,12 +105,12 @@ theorem bus_disjoint_from_regFile (busRow row width : Nat) (h : busRow ≠ row) 
       exact ⟨rowCells_disjoint_of_row busRow row a m (k * width) width h,
              bus_disjoint_from_regFile busRow row width h k a m⟩
 
-/-! ## §5. ★ NON-VACUITY — the slots are not all empty.
+/-! ## §5. Non-vacuity — the slots are not all empty.
 
 At `width = 0` every slot is `[]`, `pairwiseDisjoint` holds for the empty reason, and §3 would be a
 theorem about nothing.  These pin that it is not. -/
 
-/-- **★ AT POSITIVE WIDTH EVERY SLOT OCCUPIES TILES.** -/
+/-- **AT POSITIVE WIDTH EVERY SLOT OCCUPIES TILES.** -/
 theorem regFile_slots_are_nonempty (row width k : Nat) (hw : 0 < width) (hk : 0 < k) :
     (regFile row width k) ≠ [] ∧ (rowCells row (k * width) width).length = width := by
   refine ⟨?_, rowCells_length _ _ _⟩
@@ -131,7 +118,7 @@ theorem regFile_slots_are_nonempty (row width k : Nat) (hw : 0 < width) (hk : 0 
   | zero => omega
   | succ k => simp [regFile]
 
-/-- **★ AND THE FILE OCCUPIES `k · width` TILES** — so the board figure reads both parameters. -/
+/-- **AND THE FILE OCCUPIES `k · width` TILES** — so the board figure reads both parameters. -/
 theorem regFile_area (row width : Nat) :
     ∀ k : Nat, cellsOf (regFile row width k) = k * width
   | 0 => by simp [regFile, cellsOf]
@@ -141,7 +128,7 @@ theorem regFile_area (row width : Nat) :
           Nat.succ_mul]
       omega
 
-/-- **★★ THE ATTRIBUTABLE NEGATIVE CONTROL.**  A file whose stride is SMALLER than its slot width
+/-- **THE ATTRIBUTABLE NEGATIVE CONTROL.**  A file whose stride is SMALLER than its slot width
 overlaps, and `pairwiseDisjoint` says so.  Without this the §3 theorem could be passing because
 `disjointR` is easy to satisfy rather than because the layout is sound. -/
 theorem overlapping_slots_are_rejected :
@@ -152,24 +139,24 @@ discriminates the LAYOUT and not the predicate. -/
 theorem separated_slots_are_accepted :
     pairwiseDisjoint [rowCells 1 0 3, rowCells 1 3 3] = true := by decide
 
-/-! ## §6. ★ THE SYNTAX SIDE — the floorplan a compiler can emit. -/
+/-! ## §6. The syntax side — the floorplan a compiler can emit. -/
 
 /-- Slot `i` of a register of width `w`, as SYNTAX: row `row`, columns `[i·w, i·w + w)`. -/
 def slotE (row w : IdxExpr) (i : IdxExpr) : RegionE := .rect row (.mul i w) w
 
-/-- **★★ THE SYNTAX EVALUATES TO THE SEMANTIC SLOT.**  So every theorem above transfers to the
+/-- **THE SYNTAX EVALUATES TO THE SEMANTIC SLOT.**  So every theorem above transfers to the
 compiled program, and the compiler can emit `alloc (slotE ..)` knowing the board stays well formed. -/
 theorem evalRegion_slotE (env : String → Nat) (row w i : IdxExpr) :
     evalRegion env (slotE row w i)
       = rowCells (row.eval env) (i.eval env * w.eval env) (w.eval env) := rfl
 
-/-- **★ AND A SLOT'S TILE COUNT IS THE REGISTER WIDTH**, at every width — the parametric footprint
+/-- **AND A SLOT'S TILE COUNT IS THE REGISTER WIDTH**, at every width — the parametric footprint
 that `RegionE = List CellE` could not express. -/
 theorem slotE_size (env : String → Nat) (row w i : IdxExpr) :
     (evalRegion env (slotE row w i)).length = w.eval env := by
   rw [evalRegion_slotE, rowCells_length]
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean mem_rowCells
 #verify_clean rowCells_disjoint

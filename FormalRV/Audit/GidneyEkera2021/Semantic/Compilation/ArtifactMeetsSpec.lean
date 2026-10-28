@@ -1,7 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.ArtifactIsTheCompilation
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
-import FormalRV.Descent.Passes.GroundSpec
-import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.Ground.GroundSpec
+import FormalRV.Descent.Passes.Ground.GroundAdmit
 
 /-!
 # `GE2021.qppm` meets the `ge2021Ideal` specification
@@ -21,11 +21,10 @@ Two hypotheses remain per parameter point, and both are computations:
 - the admission check (`admitLB`: run checks, measurement and record ranges);
 - the footprint check (`groundFit`: ancilla sites and records within the layout).
 
-At the valid point of `Validation/TableContractRegression` (`bits = 28`, `N = 437`, now the
-one-piece runway point with `cm = 20` and 10013 data wires), the admission check and the footprint
-are to be recomputed for the runway program (the figures of the earlier one-piece program, 863,582
-ancilla sites and 2,590,746 records at 5853 data wires, no longer apply). A symbolic admission proof
-would discharge the two checks at every point.
+At the valid point of `Validation/TableContractRegression` (`bits = 28`, `N = 437`, the one-piece
+runway point with `cm = 20` and 10013 data wires), the admission check and the footprint are not
+computed for the runway program. A symbolic admission proof would discharge the two checks at every
+point.
 -/
 
 set_option autoImplicit false
@@ -57,7 +56,7 @@ theorem gadgets_are_the_rows : FormalRV.Audit.GidneyEkera2021.SemanticProof.geGa
 
 theorem program_is_the_row : GEFullStatePilot.newProg = geSourceProgram := rfl
 
-/-- ★★★★★ **`GE2021.qppm` meets `ge2021Ideal`**, within the synthesis budget of its
+/-- **`GE2021.qppm` meets `ge2021Ideal`**, within the synthesis budget of its
 instantiation, at every parameter point meeting the row's `requires` where admission and the
 footprint check pass. -/
 theorem artifact_meets_spec

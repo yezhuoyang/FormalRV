@@ -1,8 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunA
 
 /-!
-The framed `gOnePrime` body's third call on its master family: the loop branches on its given
-records, writing the residue `py3 y` and the reading, with the reading's sign.
+# Third call of the framed `gOnePrime` body on its master family
+
+This module runs the framed `gOnePrime` body's third call on its master family (`run3`): the loop branches
+on its given records, writing the residue `py3 y` and the reading, with the reading's sign.
 -/
 
 set_option autoImplicit false
@@ -52,7 +54,7 @@ theorem B2_spect (x : Nat) (hx : v "cb" ≤ x ∧ x < cb3 v) : Spect3 (w3v TB v)
   omega
 
 include h R3 hv3 ht3 hT3 hr3 hrb3 G3 hend3 hp hW3a in
-/-- ★ the third loop on the master family -/
+/-- the third loop on the master family -/
 theorem run3 (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 v)
     (rho2 : DensityMat (v "dim"))
     (I2 : BrInv [] B2 S (fun _ ↦ a)
@@ -88,7 +90,7 @@ theorem run3 (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 v)
         (oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2 0 0)
         (fun q _ hZ ↦ l3_zero v (w3v TB v) h R3 x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2 q hZ)
       exact ⟨(Finset.mem_product.mp hA.1).2, fun q hq ↦ hA.2 q hq⟩)
-  refine HoareLoop1Coherent.brInv_congr I3 (fun x hx ↦ by
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I3 (fun x hx ↦ by
       rw [List.nil_append] at hx; exact G3.given_dim x hx)
     (fun M _ x _ ↦ ?_) (fun M _ x _ q hq ↦ ?_)
   · simp only [List.length_nil, pow_zero, Nat.div_one]

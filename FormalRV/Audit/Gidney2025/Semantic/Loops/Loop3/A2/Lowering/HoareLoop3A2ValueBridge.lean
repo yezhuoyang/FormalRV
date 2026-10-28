@@ -2,7 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Ph
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Lowering
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfMiddleConsume
 
-/-! The parsed output arithmetic and phase equal the composed channel's values. -/
+/-!
+# Parsed A2 output arithmetic against the composed channel
+
+This module shows that the parsed output arithmetic and phase equal the composed channel's values: the
+phase's sum is the middle word (`sum_eq_word`), and the parsed result and phase evaluate to the channel's
+(`result_value`, `phase_value`), also inside the family (`family_result`, `family_phase`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -35,7 +41,7 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
   rw [HoareLoop3StepValue.result_value F c v hv aenv ht]
   unfold HoareLoop3Middle.result HoareLoop3LookupArithmetic.operand
   rw [HoareConstAddChain.xor_zero_mod,
-    Nat.mod_eq_of_lt (HoareLoop3StepValue.fold_lt _ _ _ _ _ _)]
+    Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _)]
   simp [HoareAnfMiddleConsume.word, values, HoareLoop3A2VentLowering.values]
 
 theorem phase_value (F : Nat) (c : Ctx) (v : String → Nat)

@@ -1,29 +1,16 @@
-/-
-  FormalRV.QParamSpec.Basis.MeasBasis — ★★★★★★ **A MEASURING CELL IS A BASIS MAP, SO IT RIDES
-  THE ORDINARY BASIS RAIL.**
-
-  ⚠⚠⚠ **THE BASIS RAIL WAS NEVER RESTRICTED TO UNITARY CIRCUITS, AND THE WHOLE CORPUS HAS BEEN
-  READ AS IF IT WERE.**  `BasisRail` §5's `c_eval_loop_basis` asks of a cell exactly one thing —
-
-      ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f)
-
-  — and NOTHING about the cell being a gate.  `Com.meas` satisfies it: on a basis state the outcome
-  is determined, so the measurement is an `if`, not a sum (`CircMeasuredRailBridge`'s
-  `c_eval_meas_pureOf`, which has been in the tree the whole time).
-
-  ⇒ `scripts/surveys/survey_basis_rows.py`'s `basis` column, which EXCLUDES any gadget that transitively
-  measures, is more conservative than the rail it is named after.  A measuring gadget whose
-  `ensures` is a basis writer can be closed by §4 `specTriple_of_basis_relabel` like any other row
-  — no release calculus, no stabilisation arm, no density-matrix algebra.  See
-  [[basis-column-means-one-rail-not-reachability]].
-
-  ★ WHAT IS HERE: the three spelling bridges the rail needs to talk to the measured column, the
-  measure-and-copy CELL of `cxExpMeasure`/`gExpAllMeasure`, and what that cell does per wire.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge
+
+/-!
+# Measuring cells as basis maps on the basis rail
+
+This module shows that a measuring cell satisfies the basis-rail hypothesis, since a measurement of a
+basis state has a determined outcome (`c_eval_meas_pure`), so a measuring gadget with a basis-writer
+`ensures` can be closed like any other row. It treats the measure-and-copy cell
+`measure q ↦ c[s]; when c[s]: CX(q,t); X(q)` (`emCellCom`, `emCell_basis`), its loop over three
+unit-stride bands (`emFold`, `emLoop_basis`) and lowering (`emLower`), and proves the row of
+`cxExpMeasure` and `gExpAllMeasure` as `specTriple_of_expMeasure`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -39,32 +26,32 @@ open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (c_eval_meas_pureOf)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §1 THE SPELLING BRIDGES
+/-! ## §1 The spelling bridges
 
-⚠⚠ **TWO `pureOf`s LIVE IN THIS TREE** — `CircTwoRailBridge.pureOf` (what the measured column is
+**TWO `pureOf`s LIVE IN THIS TREE** — `CircTwoRailBridge.pureOf` (what the measured column is
 stated at) and `BasisRail.pureOf` (what every corpus row uses).  They are DEFEQ, both being
 `f_to_vec dim f * (f_to_vec dim f)ᴴ`, but `rw` matches SYNTACTICALLY and will not cross the gap.
 Likewise Rail states its two gate corollaries at the unfolded `f_to_vec … * …ᴴ` rather than at
 `pureOf` — `pureOf` is defined LATER in that file than they are.
 
-★ So the bridge is taken ONCE, here, and every lemma below is stated at `BasisRail.pureOf`. -/
+So the bridge is taken ONCE, here, and every lemma below is stated at `BasisRail.pureOf`. -/
 
-/-- ★★★★★ **ON A BASIS STATE, `Com.meas` IS AN `if`** — at Rail's `pureOf` spelling. -/
+/-- **ON A BASIS STATE, `Com.meas` IS AN `if`** — at Rail's `pureOf` spelling. -/
 theorem c_eval_meas_pure (dim n : Nat) (hn : n < dim) (A B : BaseCom dim) (f : BasisFn) :
     c_eval (Com.meas n A B) (pureOf dim f)
       = if f n then c_eval A (pureOf dim f) else c_eval B (pureOf dim f) :=
   c_eval_meas_pureOf dim n hn A B f
 
--- ★ `c_eval_x_pure` / `c_eval_cx_pure` / `c_eval_ccx_pure` MOVED TO `BasisRail`, beside
+-- `c_eval_x_pure` / `c_eval_cx_pure` / `c_eval_ccx_pure` MOVED TO `BasisRail`, beside
 --   `pureOf` — they are about Rail's own gate corollaries and TWO lanes were restating them.
 
-/-! ## §2 THE MEASURE-AND-COPY CELL — `measure q ↦ c[s]; when c[s]: CX(q,t); X(q)`
+/-! ## §2 The measure-and-copy cell — `measure q ↦ c[s]; when c[s]: CX(q,t); X(q)`
 
 This is the cell of `CainXu2026.prog`'s `cxExpMeasure` and `GE2021.prog`'s
 `gExpAllMeasure`, which are BYTE-IDENTICAL gadget AND spec.  It measures `q`, records the outcome
 on wire `s`, and on outcome `1` copies `q` into `t` and clears `q`.
 
-⚠ THE ACT MIRRORS THE CIRCUIT LITERALLY, `let`s and all — including reading `q` back out of the
+THE ACT MIRRORS THE CIRCUIT LITERALLY, `let`s and all — including reading `q` back out of the
 state the `CX` has ALREADY written (`f2 q`, not `f1 q`).  They are equal when `q ≠ t`, but writing
 the simplified form here would make the definition a CLAIM about the circuit rather than a
 transcription of it, and `emCell_basis` below would stop being a check of the CIRCUIT.  §3 states
@@ -83,7 +70,7 @@ noncomputable def emCellCom (dim q c t : Nat) : BaseCom dim :=
     (Com.meas c (Com.useq (Com.embedU (BaseUCom.CNOT q t)) (Com.embedU (BaseUCom.X q)))
       Com.cskip)
 
-/-- ★★★★★★ **THE CELL IS A BASIS MAP.**  Everything the row needs about the measurement is in
+/-- **THE CELL IS A BASIS MAP.**  Everything the row needs about the measurement is in
 here; above this line the corpus's ordinary `c_eval_loop_basis` takes over. -/
 theorem emCell_basis (dim q c t : Nat) (hq : q < dim) (hc : c < dim) (ht : t < dim)
     (hqt : q ≠ t) (f : BasisFn) :
@@ -109,15 +96,14 @@ theorem emCell_basis (dim q c t : Nat) (hq : q < dim) (hc : c < dim) (ht : t < d
     · rw [if_pos h1, if_pos h1]
       show c_eval (Com.embedU (BaseUCom.X q)) (c_eval (Com.embedU (BaseUCom.CNOT q t)) _) = _
       rw [c_eval_cx_pure dim q t hq ht hqt _, c_eval_x_pure dim q hq _]
-      -- ⚠ the earlier `simp only [hfq]` normalised the RIGHT side only.
+      -- the earlier `simp only [hfq]` normalised the RIGHT side only.
       rw [hfq]
     · rw [if_neg h1, if_neg h1]; rfl
 
-/-! ## §3 WHAT THE CELL DOES, FROM A CLEAN SLOT
+/-! ## §3 What the cell does, from a clean slot
 
-★ The three facts a row reads off, each stated at the hypothesis it actually needs.  ⚠ `hs : f c =
-false` is the RECORD-SLOT cleanliness the `.prog`'s own `requires` supplies (and which four paper
-blocks were missing until 2026-08-26 — see the ⚠ notes in the three `.prog`s). -/
+The three facts a row reads off, each stated at the hypothesis it actually needs.  `hs : f c =
+false` is the record-slot cleanliness the `.prog`'s own `requires` supplies. -/
 
 /-- the RECORD slot ends holding the measured bit. -/
 theorem emAct_slot (q c t : Nat) (f : BasisFn) (hs : f c = false) (hqc : q ≠ c) (hct : c ≠ t) :
@@ -138,16 +124,16 @@ theorem emAct_tgt (q c t : Nat) (f : BasisFn) (hs : f c = false) (htz : f t = fa
   unfold emAct
   split_ifs <;> simp_all [update, Ne.symm hqt, Ne.symm hct, hqc]
 
-/-- ★ a wire the cell never names is untouched. -/
+/-- a wire the cell never names is untouched. -/
 theorem emAct_off (q c t : Nat) (f : BasisFn) (w : Nat)
     (hwq : w ≠ q) (hwc : w ≠ c) (hwt : w ≠ t) :
     emAct q c t f w = f w := by
   unfold emAct
   split_ifs <;> simp_all [update, hwq, hwc, hwt]
 
-/-! ## §4 THE LOOP — `N` cells over three unit-stride bands
+/-! ## §4 The loop — `N` cells over three unit-stride bands
 
-★ The whole `cxExpMeasure` / `gExpAllMeasure` circuit, classically.  ⚠ Stated over THREE ABSTRACT
+The whole `cxExpMeasure` / `gExpAllMeasure` circuit, classically.  Stated over THREE ABSTRACT
 bases so it is a fact about the shape, not about either paper: `EW` the measured band, `CB` the
 record band, `RB` the target band. -/
 
@@ -163,12 +149,11 @@ theorem emFold_succ (EW CB RB m : Nat) (f : BasisFn) :
   rw [List.range_succ, List.foldl_append]
   rfl
 
-/-- ★★★★★★ **THE INVARIANT.**  After `m` trips the first `m` indices have MOVED — the measured
+/-- **THE INVARIANT.**  After `m` trips the first `m` indices have MOVED — the measured
 band is released, and BOTH the record band and the target band carry the bit — while the indices
 from `m` on are still exactly as they started.
 
-⚠ THE THREE SEPARATIONS ARE THE BLOCK'S OWN `requires`, and two of them were MISSING from the
-`.prog` until 2026-08-26 (`cb` was not mentioned at all).  Without `hEC`/`hRC` this is FALSE, not
+The three separations are the block's own `requires`.  Without `hEC`/`hRC` this is false, not
 merely unprovable: at `CB = EW` the record write resets the wire it measured and the `when` never
 fires. -/
 theorem emFold_bands (EW CB RB N e : Nat) (f : BasisFn)
@@ -235,7 +220,7 @@ theorem emFold_bands (EW CB RB N e : Nat) (f : BasisFn)
           · rw [if_pos h, if_pos (by omega)]
           · rw [if_neg h, if_neg (by omega)]
 
-/-- ★ …and a wire OFF all three bands never moves. -/
+/-- …and a wire OFF all three bands never moves. -/
 theorem emFold_off (EW CB RB N : Nat) (f : BasisFn) (w : Nat)
     (hw : ∀ k : Nat, k < N → w ≠ EW + k ∧ w ≠ CB + k ∧ w ≠ RB + k) :
     ∀ m : Nat, m ≤ N → emFold EW CB RB m f w = f w := by
@@ -249,7 +234,7 @@ theorem emFold_off (EW CB RB N : Nat) (f : BasisFn) (w : Nat)
       rw [emAct_off (EW + n) (CB + n) (RB + n) _ w h1 h2 h3]
       exact ih (by omega)
 
-/-- ★★★★★★ **THE WHOLE LOOP IS A BASIS MAP** — `BasisRail` §5's `c_eval_loop_basis`, at a
+/-- **THE WHOLE LOOP IS A BASIS MAP** — `BasisRail` §5's `c_eval_loop_basis`, at a
 MEASURING cell.  This is the line that makes the point: the loop rule needed no change at all. -/
 theorem emLoop_basis (dim EW CB RB N : Nat)
     (hE : ∀ k : Nat, k < N → EW + k < dim)
@@ -269,14 +254,14 @@ theorem emLoop_basis (dim EW CB RB N : Nat)
         (hER k hk') g)
     f
 
-/-! ## §5 ★★★★★★ THE `cxExpMeasure` / `gExpAllMeasure` ROW, PROVED ONCE
+/-! ## §5 The `cxExpMeasure` / `gExpAllMeasure` row, proved once
 
-★★ THE TWO BLOCKS ARE BYTE-IDENTICAL — gadget body AND spec — in `CainXu2026.prog` and
+THE TWO BLOCKS ARE BYTE-IDENTICAL — gadget body AND spec — in `CainXu2026.prog` and
 `GE2021.prog`.  So the row is proved HERE over an ARBITRARY `SpecBlock` and an ARBITRARY
 `GadgetEnv`, and each paper pays three `rfl` pins.  Proving it twice would be the
 `composed-columns-were-about-hand-built-circuits` mistake, in its cheapest form.
 
-⚠ THE `requires` OF BOTH BLOCKS WAS FALSE AS WRITTEN until `02893ce9`: neither mentioned `cb`, so
+THE `requires` OF BOTH BLOCKS WAS FALSE AS WRITTEN until `02893ce9`: neither mentioned `cb`, so
 `cb = expWire` was admitted, the record write RESET the wire it had just measured, and the `when`'s
 `CX` never fired — the record band came back `|0⟩` for every `e ≠ 0`.  `hEC` and `hRC` below ARE
 the repaired conjuncts, and the row is not provable without them. -/
@@ -299,7 +284,7 @@ def emLoop : Circ :=
           (Circ.CX ((GExpr.var "expWire").add (.var "g")) ((GExpr.var "recBase").add (.var "g")))
           (Circ.X ((GExpr.var "expWire").add (.var "g"))))))
 
-/-! ### §5a THE LOWERING — `elab_forRange` then §10's `toBaseCom_unrollAsc` -/
+/-! ### §5a The lowering — `elab_forRange` then §10's `toBaseCom_unrollAsc` -/
 
 theorem emLower (genv : GadgetEnv) (dim EW CB RB N gf : Nat) (env : VarEnv)
     (hNg : emNEg.eval env [] = N)
@@ -342,22 +327,22 @@ theorem emLower (genv : GadgetEnv) (dim EW CB RB N gf : Nat) (env : VarEnv)
         = base + k := by
     intro nm base hb
     show (GExpr.var nm).eval _ [] + (GExpr.var "g").eval _ [] = base + k
-    -- ⚠ `h0` FIRST: the binder value arrives as `(lit 0).eval env [] + k`, and `hb` is stated
+    -- `h0` FIRST: the binder value arrives as `(lit 0).eval env [] + k`, and `hb` is stated
     --   at a bare `Nat`, so it cannot match until that reduces.
     rw [h0, hb (0 + k)]
     congr 1
     simp [nexpr_eval]
   rw [hg "expWire" EW hEWg, hg "cb" CB hCBg, hg "recBase" RB hRBg]
-  -- ⚠ `simp only`, not `rw [Nat.zero_add, …]`: `rw` rewrites ALL instances of each
+  -- `simp only`, not `rw [Nat.zero_add, …]`: `rw` rewrites ALL instances of each
   --   INSTANTIATION, so the two distinct `0 + (… + k)` shapes take two rewrites and a third
   --   finds nothing and errors.  `0 + a` is not defeq to `a` (`Nat.add` recurses on the SECOND
   --   argument), so this step is real.
   simp only [Nat.zero_add]
   rfl
 
-/-! ### §5b THE ROW -/
+/-! ### §5b The row -/
 
-/-- ★★★★★★ **`CainXu2026`'s `cxExpMeasure` MEETS ITS SPEC** — the exponent band is released to
+/-- **`CainXu2026`'s `cxExpMeasure` MEETS ITS SPEC** — the exponent band is released to
 `|0⟩` and the record band ends holding `e`, at every `e` the `assumes` can carry. -/
 theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     (de : DefEnv) (F : Nat) (c : Ctx) (dim EW CB RB N gf : Nat) (env : VarEnv)
@@ -378,7 +363,7 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     (hEWg : ∀ k : Nat, (GExpr.var "expWire").eval (("g", k) :: env) [] = EW)
     (hCBg : ∀ k : Nat, (GExpr.var "cb").eval (("g", k) :: env) [] = CB)
     (hRBg : ∀ k : Nat, (GExpr.var "recBase").eval (("g", k) :: env) [] = RB)
-    -- ★ THE `requires`, VERBATIM.  `hEC`/`hRC` are the conjuncts added in `02893ce9`.
+    -- THE `requires`, VERBATIM.  `hEC`/`hRC` are the conjuncts added in `02893ce9`.
     (hEd : ∀ k : Nat, k < N → EW + k < dim) (hRd : ∀ k : Nat, k < N → RB + k < dim)
     (hCd : ∀ k : Nat, k < N → CB + k < dim)
     (hER : ∀ a b : Nat, a < N → b < N → EW + a ≠ RB + b)
@@ -406,7 +391,7 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
   have hRwires : Band.wires de F cx emRecBand = strideWires RB 1 N := by
     rw [emRecBand, wires_range_q de F cx _ _ RB (RB + N) (hRB _) (hRBH _)]
     congr 1; omega
-  -- ★ the `assumes` assignment, unfolded ONCE
+  -- the `assumes` assignment, unfolded ONCE
   have henc : basisOf de F cx
         (.tensor (.ketConst false emRecordBand)
         (.tensor (.ketE (.var "e") emExpBand) (.ketConst false emRecBand))) (fun _ => false)
@@ -442,11 +427,11 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
       (hoffR (CB + i) (fun b hb => fun h => hRC b i hb hi h.symm)),
       writeBits_stride_off EW 1 j N _ (CB + i)
         (fun b hb he => hEC b i hb hi (by omega))]
-  -- ★★ THE INVARIANT, ONCE
+  -- THE INVARIANT, ONCE
   have hband := emFold_bands EW CB RB N j enc
     (fun a b ha hb => hEC a b ha hb) (fun a b ha hb => hRC a b ha hb)
     (fun a b ha hb => hER a b ha hb) hencE hencR hencC N (le_refl N)
-  -- ⚠ `dsimp only` FIRST: `underBinders … [] cx k` is `k cx` definitionally, so the `act` on the
+  -- `dsimp only` FIRST: `underBinders … [] cx k` is `k cx` definitionally, so the `act` on the
   --   right is still a BETA-REDEX and `rw [henc]` cannot reach the `basisOf` inside it.
   dsimp only
   refine ⟨?_, ?_⟩
@@ -469,5 +454,3 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
     exact emLoop_basis dim EW CB RB N hEd hCd hRd (fun k hk => hER k k hk hk) enc
 
 end FormalRV.QParamSpec.BasisMeasBasis
-
--- reparse-2026-08-29

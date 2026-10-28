@@ -1,22 +1,18 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.Induction
-  ──────────────────────────────────────
-  **THE PRESERVATION INDUCTION — support layer.**
-
-  `tensorAmps` builds `ψ ⊗ anc₁ ⊗ … ⊗ anc_k` by structural recursion whose
-  widths line up DEFINITIONALLY (`ampsWidth m (a :: as) ≡ ampsWidth (m+1)
-  as` — no `Nat.add`-associativity casts anywhere).  The lemmas:
-
-    • linearity of `tensorAmps` (smul),
-    • `stmtLow_mono` and `progDenote_tensorAmps` — a low program acts on
-      the innermost factor through ALL outer ancilla splits,
-    • `extendTrace`/`progDenote_append` — the outcome-trace threading of
-      sequential composition,
-    • `rotOf_mulVec_tensorHigh`/`seqDenote_tensorHigh` — the ROTATION
-      layer's own semantics passes through a split (the data factor of
-      the induction composes at the bottom width).
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.RotStep
+
+/-!
+# Preservation theorem for lowering rotation programs to PPM
+
+This module proves `lowerFlat_denote`: for axes that are sorted, within the width and of kind Z or
+X, on every outcome branch the lowered PPM program of a rotation list applied to `ψ` with its input
+ancillas equals `branchScalar` times `seqDenote` of the list applied to `ψ`, tensored with the
+collapsed ancillas. The joint states are built without casts by `stateOver`, whose width `ampsWidth`
+is fixed by a skeleton list, from the input and collapsed ancilla amplitudes `ancAmps` and
+`ancOutAmps`. The support lemmas show that a low program acts on the innermost factor through all
+outer splits (`progDenote_stateOver`), how outcome traces thread through sequential composition
+(`extendTrace`, `progDenote_append'`), and that the rotation semantics passes through a split
+(`seqDenote_tensorHigh`).
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -213,7 +209,7 @@ theorem seqDenote_tensorHigh (n : Nat) :
       rw [← Matrix.mulVec_mulVec]
       rfl
 
-/-! ## §5. THE PRESERVATION THEOREM. -/
+/-! ## §5. The preservation theorem. -/
 
 /-- The ancilla input amplitudes a rotation list consumes (in order). -/
 noncomputable def ancAmps : List Rot → List ℂ
@@ -320,7 +316,7 @@ theorem lowerRot_low (m c : Nat) (r : Rot)
       simp [stmtLow, hjs, hjw, hs, sortedStrict, PauliProduct.width] <;>
       omega
 
-/-! ## §6. THE PRESERVATION THEOREM. -/
+/-! ## §6. The preservation theorem. -/
 
 /-- **EVERY ROTATION PROGRAM LOWERS TO PPM SEMANTICS-PRESERVINGLY**: on
 each outcome branch, the lowered PPM program applied to

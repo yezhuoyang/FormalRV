@@ -1,10 +1,15 @@
 import FormalRV.Compile.Validation.CallFrame
 
 /-!
-A conservative traversal of the actual exported source and target programs. It consumes every
-target instruction and threads measurement bindings and allocation history between local checks.
-Success is executable translation evidence at the supplied parameter environment, not yet a
-whole-program quantum-correctness theorem. Unsupported syntax returns a named error.
+# Traversal validation of exported source and target programs
+
+This module defines a conservative traversal of the actual exported source and target programs. It
+consumes every target instruction and threads measurement bindings and allocation history (`State`,
+`OutcomeBinding`, `CheckedMeasurement`) between local checks (`checkMeasurementPrefix`,
+`checkPreparationPrefix`, `validatePrefix`, `validateCall`, `validateAtDepth`). `validateProgram`,
+`validateHeader`, `validateFile` and `checkFile` lift it to whole programs and files. Success is
+executable translation evidence at the supplied parameter environment, not a whole-program
+quantum-correctness theorem. Unsupported syntax returns a named error.
 -/
 
 namespace FormalRV.Compile.ValidationTraversal
@@ -50,15 +55,6 @@ private def require (test : Bool) (message : String) : Except String Unit :=
   if test then .ok () else .error message
 
 def State.evalSource (s : State) (e : GExpr) : Nat := e.eval s.env.vars s.env.arrays
-
-/-- The compiler's ascending allocation ordinal enumerates the descending source indices
-in exactly their original order, uniformly for every upper bound, including zero. -/
-theorem descending_values (upper : Nat) :
-    (List.range upper).map (fun offset ↦ upper - 1 - offset) = (List.range upper).reverse := by
-  simpa only [Nat.zero_add, ← List.range_eq_range'] using
-    (List.reverse_range' (s := 0) (n := upper)).symm
-
-#verify_clean descending_values
 
 def State.sourceInBounds (s : State) (factors : List PFactorS) : Bool :=
   factors.all fun factor ↦ match factor.reg with
@@ -248,7 +244,7 @@ def validatePrefixWith
   | .frameC _ => .error "unsupported source: signed-angle Clifford frame"
   | .parityC _ _ _ _ _ => .error "unsupported source: record parity needs a parity-record target check"
   | .ppmRot _ _ _ _ _ _ _ _ => .error "unsupported source: symbolic rotation needs a synthesis contract"
-  -- ⚠ REFUSAL: this traversal has no check for `|AutoCCZ>` or for a negated guard yet
+  -- REFUSAL: this traversal has no check for `|AutoCCZ>` or for a negated guard yet
   | .prepAutoCcz _ => .error "unsupported source: |AutoCCZ> preparation has no validation rule"
   | .condNot _ _ => .error "unsupported source: negated runtime guard has no validation rule"
 

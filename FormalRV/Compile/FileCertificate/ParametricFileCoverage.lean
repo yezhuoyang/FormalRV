@@ -2,9 +2,15 @@ import FormalRV.Compile.FileCertificate.DynamicFileCoverage
 import FormalRV.Compile.Source.SourceComposition
 import FormalRV.Compile.Target.TargetComposition
 
-/-! Uniform common-producer coverage from local syntax derivations. Source plans and target
-expansion equations are constructed recursively, including arbitrary loop counts, placements,
-nested calls and guarded allocation joins. Code, scope and local physical checks remain explicit. -/
+/-!
+# Uniform producer coverage from local syntax derivations
+
+This module proves `complete`: uniform common-producer coverage from local syntax derivations. Source plans
+and target expansion equations are constructed recursively, including arbitrary loop counts, placements,
+nested calls and guarded allocation joins. Code, scope and local physical checks remain explicit
+hypotheses.
+-/
+
 namespace FormalRV.Compile.ParametricFileCoverage
 
 open FormalRV.QParamPPM

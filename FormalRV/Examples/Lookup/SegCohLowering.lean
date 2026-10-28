@@ -1,20 +1,19 @@
-/-
-  **TARGET B — RESIDUAL 1: `segChan_is_the_lowering` AT A SYMBOLIC `d`.**
-
-  `SegCohGeneric.segChan_is_the_lowering` was proved only at `d = 2` (`…_at_d2`, against the real
-  `lkSegC`).  This file proves it at a SYMBOLIC `d`, by induction on `d`, against the REAL
-  elaborator and the REAL `Circ.toBaseCom`.
-
-  §1  `segB` — the gadget body with its twelve parameters substituted by literals, i.e. exactly
-      the term `Elab.elab_call_idM` hands back at a call to `unaryQROMSegCoh`.  Pinned to the
-      parse by `segB_unfold` (`rfl`).
-  §2  the LEAF (`d = 0`): the `for`-loop is `2^0 - 1 = 0` records and ONE `CX`, and the `cskip`s
-      the loop leaves are why the statement is a CHANNEL equality.
-  §3  the STEP: one syntactic unfolding of the body at fuel `6*(d+1)+7`, giving the two recursive
-      calls at fuels `6d+9` and `6d+7`.
-  §4  the induction, and the fuel formula `6*d + 7` checked against `lkSeg_ground_fuel`.
--/
 import FormalRV.Examples.Lookup.SegCohGeneric
+
+/-!
+# The lowering of `unaryQROMSegCoh` at a symbolic depth
+
+This module proves `SegCohGeneric.segChan_is_the_lowering` at a symbolic depth `d`, by induction on `d`,
+against the real elaborator and `Circ.toBaseCom`. It reads the gadget off the parse (`lkSegDef`), defines
+the substituted body `segB` the elaborator recurses on (pinned by `segB_unfold`), elaborates and lowers the
+`d = 0` table-loop leaf (`segLeaf_elab`, `segLeaf_lowering`) and one step of the body at fuel `6*(d+1)+7`
+(`segB_succ_elab`, `segElabStep_toBaseCom`), and combines them in `segB_lowering`. The main results,
+`segChan_is_the_lowering_at_generic` and `segChan_is_the_lowering_generic`, hold for every wire
+parameter and `dim` with `1 ≤ W`, under the table window `T[tOff+base+k] = 1` for `k < 2^d` and a `VarEnv`
+of the shape `segEnv`; the controls recover `SegCohD2.lkSegC` at `d = 2` (`generic_C_at_d2_is_lkSegC`)
+and check the fuel formula (`fuel_formula_is_the_floor`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -34,7 +33,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
 
-/-! ## §0 THE GADGET, READ OFF THE PARSE -/
+/-! ## §0 The gadget, read off the parse -/
 
 theorem lkSeg_isSome : (GadgetEnv.find lkGadgets "unaryQROMSegCoh").isSome = true := rfl
 
@@ -50,7 +49,7 @@ theorem lkSegDef_params :
 
 theorem lkSegDef_body : lkSegDef.body = lkSegBody := rfl
 
-/-! ## §1 THE SUBSTITUTED BODY -/
+/-! ## §1 The substituted body -/
 
 /-- the twelve-parameter substitution `elab_call_idM` builds at a call to this gadget. -/
 def segσ (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) : List (String × GExpr) :=
@@ -113,16 +112,16 @@ def segThen (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) : Circ :
                       (Circ.seq (Circ.H ((GExpr.lit addrB).add ((GExpr.lit d).sub (.lit 1))))
                         (Circ.X ((GExpr.lit ancB).add ((GExpr.lit d).sub (.lit 1))))))))))))))
 
-/-- ★★★★ **`segB` IS THE PARSE, NOT A TRANSCRIPTION** — `rfl` against `lkSegBody.substE`. -/
+/-- **`segB` IS THE PARSE, NOT A TRANSCRIPTION** — `rfl` against `lkSegBody.substE`. -/
 theorem segB_unfold (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) :
     segB d W addrB ancB posB posS segL segS ctl base tOff cb
       = Circ.ite (GPred.nonzero (.lit d))
           (segThen d W addrB ancB posB posS segL segS ctl base tOff cb)
           (segLeaf W posB posS segL segS ctl base tOff) := rfl
 
-/-! ## §2 THE LEAF — `d = 0`
+/-! ## §2 The leaf — `d = 0`
 
-⚠ The `for` loop runs `W` trips and emits a gate on ONE of them (the row `T[tOff+base]` is `1`),
+The `for` loop runs `W` trips and emits a gate on ONE of them (the row `T[tOff+base]` is `1`),
 leaving `W - 1` `Com.cskip`s.  That is why the whole statement is a CHANNEL equality and never a
 term equality. -/
 
@@ -137,7 +136,7 @@ theorem eval_idx (env : VarEnv) (aenv : ArrEnv) (nm : String) (i : GExpr) :
 
 theorem arrAt_aenvT (n : Nat) : arrAt aenvT "T" n = 1 := rfl
 
-/-- ★ **ONE TRIP OF THE TABLE LOOP.**  At a row equal to `1` the only trip that emits is the LAST
+/-- **ONE TRIP OF THE TABLE LOOP.**  At a row equal to `1` the only trip that emits is the LAST
     one (`j = W-1`), and its target is `posBase` — `segStride`/`posStride`/`segLen` all drop out
     because `(W-1) - j = 0` there. -/
 theorem segLeafCell_elab (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv)
@@ -219,7 +218,7 @@ theorem toBaseCom_unrollAsc_skips (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (of
       rw [hS]
       rfl
 
-/-- ★★★★ **THE LEAF IS `segChan … 0 …` AS A CHANNEL** — the `W - 1` `cskip`s the loop leaves are
+/-- **THE LEAF IS `segChan … 0 …` AS A CHANNEL** — the `W - 1` `cskip`s the loop leaves are
     exactly the difference between the lowering and `segChan`, and they are invisible to
     `c_eval`. -/
 theorem segLeaf_lowering (W posB posS segL segS ctl base tOff dim : Nat) (env : VarEnv)
@@ -258,9 +257,9 @@ theorem segLeaf_ground (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv
   · rw [if_pos h]; rfl
   · rw [if_neg h]; rfl
 
-/-! ## §3 THE STEP — one unfolding of the body at a SYMBOLIC depth
+/-! ## §3 The step — one unfolding of the body at a symbolic depth
 
-★ The two recursive calls are met at DIFFERENT fuels: the chain `g₁ ⨾ (call₁ ⨾ (g₃ ⨾ (call₂ ⨾ …)))`
+The two recursive calls are met at DIFFERENT fuels: the chain `g₁ ⨾ (call₁ ⨾ (g₃ ⨾ (call₂ ⨾ …)))`
 is right-nested, so `call₁` is two `seq` levels above `call₂` and its body gets `f+9` where
 `call₂`'s gets `f+7`.  That two-level gap is why the fuel formula is `6*d + 7` and not `6*d + 5`. -/
 
@@ -279,7 +278,7 @@ def segElabStep (d addrB ancB ctl cb : Nat) (C1 C2 : Circ) : Circ :=
                       (Circ.seq (Circ.H (.lit (addrB + d)))
                         (Circ.X (.lit (ancB + d)))))))))))))
 
-/-- ★★★★★★ **ONE LEVEL OF THE REAL ELABORATOR, AT A SYMBOLIC `d`.**  Both `call`s are INLINED —
+/-- **ONE LEVEL OF THE REAL ELABORATOR, AT A SYMBOLIC `d`.**  Both `call`s are INLINED —
     `elab_call_idM` — and what comes back is `segB` at depth `d`, at the control `ancBase + d` and
     at the two record bases `cb` and `cb + 2^d - 1` the paper's recursion uses. -/
 theorem segB_succ_elab (f : Nat) (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat)
@@ -313,7 +312,7 @@ theorem toBaseCom_seq_some (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat
 theorem toBaseCom_CCX (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (a b c : Nat) :
     (Circ.CCX (.lit a) (.lit b) (.lit c)).toBaseCom aenv dim env 0
       = some (Com.embedU (BaseUCom.CCX a b c)) := by
-  show some (Com.embedU (FormalRV.BQAlgo.Gate.toUCom dim (Gate.CCX (0 + a) (0 + b) (0 + c)))) = _
+  show some (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim (Gate.CCX (0 + a) (0 + b) (0 + c)))) = _
   rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
   rfl
 
@@ -348,7 +347,7 @@ theorem toBaseCom_cif (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (r : Nat) (b : 
   rw [hb]
   rfl
 
-/-- ★★★★ **THE LEVEL'S OWN BLOCK IS `blockComg`, ON THE NOSE.**  `H ; measure ↦ c[r] ; when c[r]`
+/-- **THE LEVEL'S OWN BLOCK IS `blockComg`, ON THE NOSE.**  `H ; measure ↦ c[r] ; when c[r]`
     lowers to exactly `SegCohGeneric.blockComg` — including `bodyComg` under the `cif`. -/
 theorem segElabStep_toBaseCom (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
     (d addrB ancB ctl cb : Nat) (C1 C2 : Circ) (D1 D2 : BaseCom dim)
@@ -393,9 +392,9 @@ theorem segElabStep_ground (d addrB ancB ctl cb : Nat) (C1 C2 : Circ)
   simp only [segElabStep, isGround, isLitE, h1, h2, Bool.and_self, Bool.and_true,
     Bool.true_and]
 
-/-! ## §4 ★★★★★★★ THE INDUCTION ON THE RECURSION DEPTH
+/-! ## §4 The induction on the recursion depth
 
-⚠⚠ **THE TABLE IS THE ONLY THING THAT IS NOT GENERIC.**  The hypothesis is
+**THE TABLE IS THE ONLY THING THAT IS NOT GENERIC.**  The hypothesis is
 `∀ k < 2^d . T[tOff + base + k] = 1` — the exact window the depth-`d` instance reads — and it is
 used in ONE place, the leaf, where it turns the `for`-loop into a single `CX(ctlW, posBase)`.
 `segChan`'s `d = 0` arm *is* that single `CX`, so at a non-constant table the statement is not
@@ -463,13 +462,13 @@ theorem segB_lowering (d : Nat) :
 
 #print axioms segB_lowering
 
-/-! ## §5 BACK TO `lkSegBody` — the residual, discharged
+/-! ## §5 Back to `lkSegBody` — the residual, discharged
 
 `segChan_is_the_lowering` is stated about the gadget BODY under a `VarEnv`, not about the
 substituted body, so the last step is to run ONE level of the elaborator on `lkSegBody` itself and
 observe that what comes back is `segB` — the same term §4 inducts over. -/
 
-/-- the twelve parameters, as a `VarEnv`.  ⚠ `env2` IS one of these (`env2_is_segEnv`, `rfl`), so
+/-- the twelve parameters, as a `VarEnv`.  `env2` IS one of these (`env2_is_segEnv`, `rfl`), so
     this is the shape the corpus already uses, not a new convention. -/
 def segEnv (extra : VarEnv) (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) :
     VarEnv :=
@@ -503,8 +502,8 @@ theorem lkSegBody_zero_elab (f : Nat) (extra : VarEnv)
           (segEnv extra 0 W addrB ancB posB posS segL segS ctl base tOff cb)
           (segLeaf W posB posS segL segS ctl base tOff) := rfl
 
-/-- ★★★★★ **THE BODY AND THE SUBSTITUTED BODY ELABORATE TO THE SAME CIRCUIT** at the working fuel.
-    ⚠ NOT at every fuel — at fuel `0` the two terms are literally different — which is why this is
+/-- **THE BODY AND THE SUBSTITUTED BODY ELABORATE TO THE SAME CIRCUIT** at the working fuel.
+    NOT at every fuel — at fuel `0` the two terms are literally different — which is why this is
     a case split on `d` rather than a substitution lemma. -/
 theorem lkSegBody_elab_eq_segB (extra : VarEnv)
     (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) (aenv : ArrEnv) :
@@ -535,7 +534,7 @@ theorem segChan_is_the_lowering_at_aenvT (dim addrB ancB tg d ct cb : Nat) (env 
     segChan_is_the_lowering_at aenvT dim addrB ancB tg d ct cb env
       ↔ segChan_is_the_lowering dim addrB ancB tg d ct cb env := Iff.rfl
 
-/-- ★★★★★★★ **RESIDUAL 1, AT A SYMBOLIC `d` AND A SYMBOLIC TABLE.**  The `∃ C … = some C` is
+/-- **RESIDUAL 1, AT A SYMBOLIC `d` AND A SYMBOLIC TABLE.**  The `∃ C … = some C` is
     WITNESSED: the compile is proved to SUCCEED at every depth, by induction, never assumed. -/
 theorem segChan_is_the_lowering_at_generic (aenv : ArrEnv) (extra : VarEnv)
     (d W addrB ancB posB posS segL segS ct base tOff cb dim : Nat) (hW : 1 ≤ W)
@@ -546,7 +545,7 @@ theorem segChan_is_the_lowering_at_generic (aenv : ArrEnv) (extra : VarEnv)
     (segEnv extra d W addrB ancB posB posS segL segS ct base tOff cb) aenv hW hT
   exact ⟨C, by rw [lkSegBody_elab_eq_segB]; exact hC, hCe⟩
 
-/-- ★★★★★★★ **AND THE SHIPPED RESIDUAL ITSELF, AT A SYMBOLIC `d`.** -/
+/-- **AND THE SHIPPED RESIDUAL ITSELF, AT A SYMBOLIC `d`.** -/
 theorem segChan_is_the_lowering_generic (extra : VarEnv)
     (d W addrB ancB posB posS segL segS ct base tOff cb dim : Nat) (hW : 1 ≤ W) :
     segChan_is_the_lowering dim addrB ancB posB d ct cb
@@ -554,13 +553,7 @@ theorem segChan_is_the_lowering_generic (extra : VarEnv)
   segChan_is_the_lowering_at_generic aenvT extra d W addrB ancB posB posS segL segS ct base tOff
     cb dim hW (fun _ _ => arrAt_aenvT _)
 
-/-! ### §5b THE CONTROLS -/
-
-/-- ✅ **THE GENERIC THEOREM SUBSUMES THE PINNED `d = 2` ONE** — and that one is against the REAL
-    `SegCohD2.lkSegC`, so `segChan` is still not a lookalike. -/
-theorem generic_recovers_at_d2 : segChan_is_the_lowering 10 0 2 4 2 6 7 env2 := by
-  rw [env2_is_segEnv]
-  exact segChan_is_the_lowering_generic [] 2 2 0 2 4 1 2 0 6 0 0 7 10 (by norm_num)
+/-! ### §5b The controls -/
 
 /-- …and at that point the `C` the theorem produces IS `lkSegC`, because `toBaseCom` is a
     function: `6 * 2 + 7 = 19` is the fuel `SegCohD2` pins. -/
@@ -579,7 +572,7 @@ theorem fuel_formula_is_the_floor :
       ∧ isGround (elabAt lkGadgets aenvT (6 * 3 + 6) env3 lkSegBody) = false) :=
   ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩
 
-/-- ⚠ **BUT AT `d = 0` THE FORMULA OVER-FUELS: the floor is `4`, the formula gives `7`.**  That is
+/-- **BUT AT `d = 0` THE FORMULA OVER-FUELS: the floor is `4`, the formula gives `7`.**  That is
     harmless (`elab_ge_of_ground`) and it is why §4's base case goes through `segB_zero_elab 3`
     rather than a tight count.  Recorded so nobody reads `6*d+7` as tight everywhere. -/
 theorem fuel_formula_overshoots_at_d0 :
@@ -588,10 +581,10 @@ theorem fuel_formula_overshoots_at_d0 :
       ∧ isGround (elabAt lkGadgets aenvT (6 * 0 + 7) (segEnv [] 0 2 0 1 2 1 2 0 4 0 0 5) lkSegBody)
           = true := ⟨rfl, rfl, rfl⟩
 
-/-- ★ **ANTI-VACUITY, ON THE WHOLE HYPOTHESIS BUNDLE.**  A CONCRETE `(aenv, d, layout)` satisfying
+/-- **ANTI-VACUITY, ON THE WHOLE HYPOTHESIS BUNDLE.**  A CONCRETE `(aenv, d, layout)` satisfying
     every conjunct of `segChan_is_the_lowering_at_generic`, at a table that is NOT identically
     zero, at `d = 3` (so the recursion really runs), together with the fact that the produced
-    channel is not the identity on some state.  `generic_recovers_at_d2` is the stronger witness:
+    channel is not the identity on some state.  `segChan_is_the_lowering_at_d2` is the stronger witness:
     there the whole `unaryQROMSegCoh` row is closed on top of this lowering. -/
 theorem generic_hypotheses_are_satisfiable :
     ∃ (aenv : ArrEnv) (d W addrB ancB posB posS segL segS ct base tOff cb dim : Nat),
@@ -604,7 +597,7 @@ theorem generic_hypotheses_are_satisfiable :
     segChan_is_the_lowering_at_generic aenvT [] 3 2 0 3 6 1 2 0 8 0 0 9 20 (by norm_num)
       (fun _ _ => arrAt_aenvT _)⟩
 
-/-- ★★★★★ **THE WITNESS AT `d = 2` IS THE REAL `lkSegC`** — `toBaseCom` is a function, so the `C`
+/-- **THE WITNESS AT `d = 2` IS THE REAL `lkSegC`** — `toBaseCom` is a function, so the `C`
     the generic theorem produces at the corpus point is not merely *a* lowering, it is THE one
     `SegCohD2` pins. -/
 theorem generic_witness_at_d2_is_lkSegC (C : BaseCom 10)
@@ -614,17 +607,7 @@ theorem generic_witness_at_d2_is_lkSegC (C : BaseCom 10)
   rw [h] at h2
   exact Option.some.inj h2
 
-/-- ✅✅ **AND THE GENERIC THEOREM REPROVES `SegCohGeneric.segChan_c_eval_eq_lkSegC`** — the
-    hand-run `d = 2` channel identity is a CONSEQUENCE of the induction, not an input to it.
-    (`segChan_c_eval_eq_lkSegC` itself is proved by three `rfl` unfoldings at numerals; this
-    derivation uses none of them.) -/
-theorem segChan_c_eval_eq_lkSegC_via_generic (ρ : DensityMat 10) :
-    c_eval (segChan 10 0 2 4 2 6 7) ρ = c_eval SegCohD2.lkSegC ρ := by
-  obtain ⟨C, hC, hCe⟩ := generic_recovers_at_d2
-  rw [generic_witness_at_d2_is_lkSegC C hC] at hCe
-  exact (hCe ρ).symm
-
-/-- ★ **THE RECURSION REALLY UNROLLS** — at `d = 3` the ground term the theorem lowers has
+/-- **THE RECURSION REALLY UNROLLS** — at `d = 3` the ground term the theorem lowers has
     `2^3 - 1 = 7` record wires and `7 * 3 + 2^3 = 29` `CX`s (three per internal node, one per
     leaf).  So the `∃ C` is not being satisfied by a degenerate `cskip`. -/
 theorem generic_at_d3_really_unrolls :
@@ -633,7 +616,7 @@ theorem generic_at_d3_really_unrolls :
       ∧ (cxLits (elabAt lkGadgets aenvT (6 * 3 + 7) env3 lkSegBody)).length
           = (2 ^ 3 - 1) * 3 + 2 ^ 3 := ⟨by decide, by decide, by decide⟩
 
-/-- ⚠ **WHY `1 ≤ W` IS NOT DECORATION.**  At `W = 0` the `for` loop has no trips, the leaf lowers
+/-- **WHY `1 ≤ W` IS NOT DECORATION.**  At `W = 0` the `for` loop has no trips, the leaf lowers
     to `Com.cskip`, and the conclusion would say the IDENTITY channel equals `CNOT ctlW posBase`.
     So the hypothesis is load-bearing, and it is exactly the block's own `requires 1 ≤ W`. -/
 theorem leaf_at_W0_is_the_identity_channel (posB posS segL segS ctl base tOff dim : Nat)
@@ -641,7 +624,7 @@ theorem leaf_at_W0_is_the_identity_channel (posB posS segL segS ctl base tOff di
     (elabAt lkGadgets aenv 3 env (segLeaf 0 posB posS segL segS ctl base tOff)).toBaseCom
         aenv dim env 0 = some (Com.cskip : BaseCom dim) := rfl
 
-/-! ## §6 ⚠ WHAT IS AND IS NOT GENERIC HERE
+/-! ## §6 What is and is not generic here
 
 `segChan_is_the_lowering_at_generic` is generic in
 
@@ -652,19 +635,19 @@ theorem leaf_at_W0_is_the_identity_channel (posB posS segL segS ctl base tOff di
   * the ARRAY ENVIRONMENT, under `∀ k < 2^d . T[tOff+base+k] = 1` — the window the depth-`d`
     instance actually reads.  `segChan_is_the_lowering_generic` is the `aenvT` instance.
 
-⚠ NO wire-separation, ordering or `< dim` hypothesis appears, and that is correct: this statement
+NO wire-separation, ordering or `< dim` hypothesis appears, and that is correct: this statement
 is about the ELABORATOR and `Circ.toBaseCom`, both of which are index-blind.  The separation
 hypotheses live one layer up, in `SegCohGeneric.segChan_run`, which is what gives `segChan` its
 quantum meaning.
 
-⚠⚠ **WHAT IS STILL PINNED: the SHAPE of the `VarEnv`.**  `env` must be the twelve parameters in
+**WHAT IS STILL PINNED: the SHAPE of the `VarEnv`.**  `env` must be the twelve parameters in
 the order the gadget declares them, optionally followed by anything (`segEnv extra …`).  `env2` IS
 of that shape (`env2_is_segEnv`, `rfl`), so the corpus point is covered — but a permuted or
 partial environment is not, because the top-level unfolding (`lkSegBody_succ_elab`) is `rfl` and
 therefore reads the list positionally.  Lifting that needs an "elaboration is invariant under
 environments agreeing on the free variables" lemma, which does not exist in `QParam/Elab.lean`.
 
-⚠⚠⚠ **AND `T ≡ 1` ON THE WINDOW IS NOT REMOVABLE — it is not a proof convenience.**  At a
+**AND `T ≡ 1` ON THE WINDOW IS NOT REMOVABLE — it is not a proof convenience.**  At a
 non-constant table the `d = 0` leaf is a FOLD of `CX`s, one per set bit of `T[tOff+base]`, not the
 single `CX(ctlW, posBase)` that `segChan`'s `d = 0` arm is.
 `SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table` pins that on the real parse.  So the
@@ -676,12 +659,10 @@ residual that remains after this file is not "generalise the table in the LOWERI
 #print axioms lkSegBody_elab_eq_segB
 #print axioms segChan_is_the_lowering_at_generic
 #print axioms segChan_is_the_lowering_generic
-#print axioms generic_recovers_at_d2
 #print axioms generic_C_at_d2_is_lkSegC
 #print axioms fuel_formula_is_the_floor
 #print axioms fuel_formula_overshoots_at_d0
 #print axioms generic_witness_at_d2_is_lkSegC
-#print axioms segChan_c_eval_eq_lkSegC_via_generic
 #print axioms generic_at_d3_really_unrolls
 #print axioms leaf_at_W0_is_the_identity_channel
 #print axioms generic_hypotheses_are_satisfiable

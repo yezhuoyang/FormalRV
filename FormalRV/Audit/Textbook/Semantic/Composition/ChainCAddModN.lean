@@ -1,41 +1,34 @@
-/-
-  FormalRV.Audit.Vanilla.ChainCAddModN —
-  ★★★★★★★★ **THE THIRD LINK: `condAdd ⨾ compareConst ⨾ condSub ⨾ ctrlCompare ⨾ CX(ctrl,flag)`
-  IS THE `cAddModN` ROW — BY THE FOUR CALLEE ROWS, NOT BY `cAddModN_chain`.**
-
-  ── WHAT THIS IS ─────────────────────────────────────────────────────────────
-  `cAddModN_correct` (`Audit/Textbook/Proof.lean`) proves the `cAddModN` block for the circuit
-  `cmCondAdd ⨾ cmCompare ⨾ cmCondAdd(2^bits−N) ⨾ cmCtrlCompare ⨾ CX` by re-running the basis
-  arithmetic of every stage inside one relabel (`cAddModN_chain`).  It cites NONE of the four
-  callee rows: change the `ensures` of `compareConst` and it still compiles.
-
-  This file proves the SAME `(block, circuit)` obligation — `cAddModN_from_chain` — from
-    • `condAdd_from_chain`   (the `condAdd` row, itself chained from `prepMasked`/`adder`),
-    • `compareConst_correct` (the `compareConst` row),
-    • `condSub_from_chain`   (the `condSub` row — ONE call to `condAdd(bits, base, 2^bits−N, flag)`,
-                              so it is itself a one-link chain, proved here in §5),
-    • `ctrlCompare_correct`  (the `ctrlCompare` row),
-  through the cell-level call rule with a WINDOW (`CellStep.ofCallCells`,
-  `QParamSpec/SpecTripleCallFrame.lean` §8).  The only facts cited about the callee CIRCUITS are
-  their locality (`*_within`) and well-typedness (`*_wellTyped`) — typing facts, not arithmetic.
-  The mod-N arithmetic that makes the five stages compose (`(u + d·C) mod N` and flag back to 0)
-  is `cAddModN_arith`, a lemma about NUMBERS.
-
-  ── THE SHAPE ────────────────────────────────────────────────────────────────
-  The caller's window is `cnCells B bits FL CT odd even fl ct` = the `condAdd` window plus the
-  `ctrl` wire.  Each callee sees a SUB-window (`caWin B bits X`: the adder block plus ONE flag
-  wire `X`) and the rest rides as frame:
-    condAdd(bits,base,cst,ctrl)      — X = ctrl; `flag` rides
-    compareConst(bits,base,N,flag)   — X = flag; `ctrl` rides
-    condSub(bits,base,N,flag)        — X = flag; `ctrl` rides
-    ctrlCompare(bits,base,cst,ctrl,flag) — the full window
-    CX(ctrl, flag)                   — two wires; the block rides
-  So: change any `ensures` text in `condAdd`, `compareConst`, `condSub`, `ctrlCompare` (or
-  anything beneath them), and this file breaks.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainCAddModN`
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainCondAdd
+
+/-!
+# Textbook Shor: the `cAddModN` row from its four callee rows
+
+`cAddModN_correct` (`Proof`) proves the `cAddModN` block for the circuit
+`cmCondAdd ⨾ cmCompare ⨾ cmCondAdd(2^bits−N) ⨾ cmCtrlCompare ⨾ CX` by re-running the basis arithmetic of
+every stage inside one relabel (`cAddModN_chain`), citing none of the callee rows. This module proves the
+same `(block, circuit)` obligation, `cAddModN_from_chain`, from the callee rows `condAdd_from_chain`,
+`compareConst_correct`, `condSub_from_chain` (the `condSub` row, one call to
+`condAdd(bits, base, 2^bits−N, flag)`, proved here as a one-link chain) and `ctrlCompare_correct`, through
+the cell-level call rule with a window (`CellStep.ofCallCells`). The only facts cited about the callee
+circuits are their locality (`*_within`) and well-typedness (`*_wellTyped`); the mod-`N` arithmetic that
+makes the five stages compose (`(u + d·C) mod N`, flag back to 0) is `cAddModN_arith`, a lemma about
+numbers. Changing any `ensures` text in `condAdd`, `compareConst`, `condSub`, `ctrlCompare` or anything
+beneath them breaks this module.
+
+## The shape
+
+The caller's window is `cnCells B bits FL CT odd even fl ct`: the `condAdd` window plus the `ctrl` wire.
+Each callee sees a sub-window (`caWin B bits X`: the adder block plus one flag wire `X`) and the rest rides
+as frame:
+
+- `condAdd(bits,base,cst,ctrl)`: `X = ctrl`; `flag` rides;
+- `compareConst(bits,base,N,flag)`: `X = flag`; `ctrl` rides;
+- `condSub(bits,base,N,flag)`: `X = flag`; `ctrl` rides;
+- `ctrlCompare(bits,base,cst,ctrl,flag)`: the full window;
+- `CX(ctrl, flag)`: two wires; the block rides.
+
+The links are `condAdd_link`, `compareConst_link`, `condSub_link`, `ctrlCompare_link` and `cx_cellStep`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -49,7 +42,7 @@ open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1  windows and locality -/
 
@@ -385,9 +378,9 @@ theorem caG_ensures_cells (Fc : Nat) (cc : Ctx) (B bits X Cv ju jf : Nat) (Ce : 
       (SExpr.mod (SExpr.add (.var "u") (SExpr.mul (.var "f") Ce))
         (SExpr.pow (.lit 2) (.var "bits")))) = (ju + jf*Cv) % 2^bits :=
     valN_toN (valN_mod _ _ _ _ _ (ju + jf*Cv) (2^bits)
-      (valN_add _ _ _ _ _ ju (jf*Cv) (valN_var _ _ _ _ _ huc)
-        (valN_mul _ _ _ _ _ jf Cv (valN_var _ _ _ _ _ hfvc) hCe))
-      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn) (Nat.two_pow_pos bits))
+      (evalF_add_nat _ _ _ _ _ ju (jf*Cv) (valN_var _ _ _ _ _ huc)
+        (evalF_mul_nat _ _ _ _ _ jf Cv (valN_var _ _ _ _ _ hfvc) hCe))
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn) (Nat.two_pow_pos bits))
   rw [caEnsuresWG]
   simp only [writerCells_tensor]
   rw [cellsEq_ketConst_one shDefs Fc cc false _ B (wires_carry shDefs Fc cc B hb),
@@ -479,7 +472,7 @@ theorem tc_ensures_cells (F : Nat) (cc : Ctx) (B bits FL CT C ju jf jd : Nat)
       (SExpr.xor (.var "f") (SExpr.mul (.var "d") (SExpr.app "cmpGE" [.var "u", .var "cst"])))
       = ((Nat.xor jf (jd * cmpGEN ju C) : Nat) : ℂ) :=
     valN_xor _ _ _ _ _ jf (jd * cmpGEN ju C) (valN_var _ _ _ _ _ hfvc)
-      (valN_mul _ _ _ _ _ jd (cmpGEN ju C) (valN_var _ _ _ _ _ hdc)
+      (evalF_mul_nat _ _ _ _ _ jd (cmpGEN ju C) (valN_var _ _ _ _ _ hdc)
         (sh_cmpGE_value F cc _ _ ju C (valN_var _ _ _ _ _ huc) (valN_var _ _ _ _ _ hCc)))
   rw [tcEnsuresW, tcCtrl]
   simp only [writerCells_tensor]
@@ -638,7 +631,7 @@ theorem cx_cellStep (dim B bits FL CT v : Nat) (fl ct : Bool)
 
 /-! ## §5  the links — one per callee row -/
 
-/-- ★★★★ THE GENERIC `condAdd`-SHAPED LINK.  Any block with `condAdd`'s binders, `caAssumesW`
+/-- THE GENERIC `condAdd`-SHAPED LINK.  Any block with `condAdd`'s binders, `caAssumesW`
     as `assumes`, and `caEnsuresWG Ce` as `ensures` (for ANY constant expression `Ce` that reads
     as `Cv`), proved for a circuit `C` that is a pair channel local to `caWin B bits X`, yields a
     cell step on the caller's cells through that window.  `condAdd` and `condSub` are both
@@ -665,10 +658,10 @@ theorem caShape_link (Bk : SpecBlock) (Ce : SExpr) (F : Nat) (cc : Ctx) (dim bit
     hA rfl rfl hE rfl rfl hpair hrow
   rw [hbind] at hm
   have hu' : u < toN (SExpr.evalF shDefs F cc (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow shDefs F cc _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))]
+    rw [valN_toN (valN_pow shDefs F cc _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))]
     exact hu
   have hjf' : jf < toN (SExpr.evalF shDefs F (cc.withVar "u" ((u : Nat) : ℂ)) (SExpr.lit 2)) := by
-    rw [valN_toN (valN_lit shDefs F (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
+    rw [valN_toN (evalF_lit_any shDefs F (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
     exact hjf2
   set cc1 := (cc.withVar "u" ((u : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hcc1
   have hbc1 : cc1.lookupVar "base" = (B : ℂ) := by
@@ -734,10 +727,10 @@ theorem compareConst_link (F : Nat) (cc : Ctx) (dim bits B N X : Nat) (u jf : Na
     (compareConst_correct F cc dim bits B N X hnc hbc hNc hxc hN0 hNb hXout hdim hxd)
   rw [compareConst_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs (F+1) cc (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow shDefs (F+1) cc _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))]
+    rw [valN_toN (valN_pow shDefs (F+1) cc _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))]
     exact hu
   have hjf' : jf < toN (SExpr.evalF shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) (SExpr.lit 2)) := by
-    rw [valN_toN (valN_lit shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
+    rw [valN_toN (evalF_lit_any shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
     exact hjf2
   set cc1 := (cc.withVar "u" ((u : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hcc1
   have hbc1 : cc1.lookupVar "base" = (B : ℂ) := by
@@ -765,7 +758,7 @@ theorem compareConst_link (F : Nat) (cc : Ctx) (dim bits B N X : Nat) (u jf : Na
   exact basisOf_meets shDefs (F+1) cc1 caAssumesW rfl
     (by rw [hAc]; exact caCells_consistent B bits X u 0 _ hXout) (fun _ => false)
 
-/-- ★★★★ **`condSub` FROM ITS ONE CALL.**  The `condSub` block is `condAdd(bits, base, 2^bits−N, flag)`
+/-- **`condSub` FROM ITS ONE CALL.**  The `condSub` block is `condAdd(bits, base, 2^bits−N, flag)`
     and nothing else; its row follows from `condAdd`'s row (hence from `prepMasked`/`adder`). -/
 theorem condSub_from_chain (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
@@ -790,11 +783,11 @@ theorem condSub_from_chain (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
     rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar]
   have hfvc' : cc.lookupVar "f" = ((jf : Nat) : ℂ) := by rw [hccx]; rfl
   have hjuN : ju < 2^bits := by
-    rw [valN_toN (valN_pow shDefs F c _ _ 2 bits (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow shDefs F c _ _ 2 bits (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hnc))] at hju
     exact hju
   have hjf2 : jf < 2 := by
-    simpa [valN_toN (valN_lit shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
+    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
   have hKb : 2^bits - N < 2^bits := by
     have := Nat.two_pow_pos bits
     omega
@@ -805,7 +798,7 @@ theorem condSub_from_chain (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
   rw [ca_assumes_cells F cc B bits FL ju jf hbc' hnc' hfc' huc' hfvc',
       caG_ensures_cells F cc B bits FL (2^bits - N) ju jf csCst
         (valN_sub _ _ _ _ _ (2^bits) N
-          (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc'))
+          (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc'))
           (valN_var _ _ _ _ _ hNc') hNb)
         hbc' hnc' hfc' huc' hfvc']
   refine ⟨caCells_dim B bits FL ju 0 _ dim hdim hfd, caCells_consistent B bits FL ju 0 _ hFLout, ?_⟩
@@ -845,7 +838,7 @@ theorem condSub_link (F : Nat) (cc : Ctx) (dim bits B N X : Nat) (u jf : Nat)
     condSub_binders condSub_assumes condSub_ensures
     (condSub_from_chain F cc dim bits B N X hnc hbc hNc hxc hN0 hNb hXout hdim hxd)
     (fun u f => valN_sub shDefs F _ _ _ (2^bits) N
-      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)))
       (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)) hNb)
     hnc hbc hxc hXout hdim hxd u jf hu hjf2 L M hLdim hMdim hpre hM hpostF
@@ -870,14 +863,14 @@ theorem ctrlCompare_link (F : Nat) (cc : Ctx) (dim bits B C CT FL : Nat) (u jf j
       hdim hctd hfd)
   rw [ctrlCompare_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs (F+1) cc (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow shDefs (F+1) cc _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))]
+    rw [valN_toN (valN_pow shDefs (F+1) cc _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))]
     exact hu
   have hjf' : jf < toN (SExpr.evalF shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) (SExpr.lit 2)) := by
-    rw [valN_toN (valN_lit shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
+    rw [valN_toN (evalF_lit_any shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
     exact hjf2
   have hjd' : jd < toN (SExpr.evalF shDefs (F+1)
       ((cc.withVar "u" ((u : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ)) (SExpr.lit 2)) := by
-    rw [valN_toN (valN_lit shDefs (F+1) _ 2)]
+    rw [valN_toN (evalF_lit_any shDefs (F+1) _ 2)]
     exact hjd2
   set cc3 := ((cc.withVar "u" ((u : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ)).withVar "d"
     ((jd : Nat) : ℂ) with hcc3
@@ -910,7 +903,7 @@ theorem ctrlCompare_link (F : Nat) (cc : Ctx) (dim bits B C CT FL : Nat) (u jf j
   exact basisOf_meets shDefs (F+1) cc3 tcAssumesW rfl
     (by rw [hAc]; exact cnCells_consistent B bits FL CT u 0 _ _ hFLout hCTout hne) (fun _ => false)
 
-/-! ## §6  THE ROW — `cAddModN` from its four callees -/
+/-! ## §6  The row — `cAddModN` from its four callees -/
 
 theorem cmpGEN_eq_ite (x N : Nat) : cmpGEN x N = if decide (N ≤ x) then 1 else 0 := by
   unfold cmpGEN
@@ -920,7 +913,7 @@ theorem cmpGEN_lt_two (x N : Nat) : cmpGEN x N < 2 := by
   unfold cmpGEN
   split <;> omega
 
-/-- ★★★★★★ **`cAddModN` FROM THE CHAIN.**  Same block, same circuit as `cAddModN_correct`; the
+/-- **`cAddModN` FROM THE CHAIN.**  Same block, same circuit as `cAddModN_correct`; the
     proof cites `condAdd_from_chain` (twice — once through `condSub_from_chain`),
     `compareConst_correct`, `ctrlCompare_correct`, the number lemma `cAddModN_arith`, and NOTHING
     about the stages' circuits beyond their locality and well-typedness. -/
@@ -963,7 +956,7 @@ theorem cAddModN_from_chain (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
     rw [valN_toN (valN_var shDefs F c "N" N hNc)] at hju
     exact hju
   have hjd2 : jd < 2 := by
-    simpa [valN_toN (valN_lit shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjd
+    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjd
   have hCb : C < 2^bits := by omega
   have hNb : N ≤ 2^bits := by omega
   have hjub : ju < 2^bits := by omega
@@ -976,8 +969,8 @@ theorem cAddModN_from_chain (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
         hbc' hnc' hfc' hctc' hdc',
       cn_cells F cc B bits FL CT jd ((ju + jd*C) % N) _
         (valN_toN (valN_mod _ _ _ _ _ (ju + jd*C) N
-          (valN_add _ _ _ _ _ ju (jd*C) (valN_var _ _ _ _ _ huc')
-            (valN_mul _ _ _ _ _ jd C (valN_var _ _ _ _ _ hdc') (valN_var _ _ _ _ _ hCc')))
+          (evalF_add_nat _ _ _ _ _ ju (jd*C) (valN_var _ _ _ _ _ huc')
+            (evalF_mul_nat _ _ _ _ _ jd C (valN_var _ _ _ _ _ hdc') (valN_var _ _ _ _ _ hCc')))
           (valN_var _ _ _ _ _ hNc') hN0))
         hbc' hnc' hfc' hctc' hdc']
   refine ⟨cnCells_dim B bits FL CT ju 0 false _ dim hdim hfd hctd,

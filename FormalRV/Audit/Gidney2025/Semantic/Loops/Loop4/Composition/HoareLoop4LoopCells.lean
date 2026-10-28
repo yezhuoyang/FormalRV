@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopStep
 
-/-! Fourth-loop assertion shapes, state labels and record geometry.
+/-!
+# Fourth-loop assertion shapes, state labels and record geometry
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module gives the fourth loop's assertion shapes, state labels and record geometry. `core` is the loop's
+cells other than its record band, `laterBands` the record bands of the trips not yet run, and `state` the loop
+invariant after `j` trips; `input`, `output` and `family` are the parsed `assumes` and `ensures`, with
+`input_cells` and `output_cells`. It contains no proof that uses callee-body locality, and none of the claims
+that depended on such proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -33,17 +37,12 @@ open HoareLoop4StepCells (Layout layout geo lk relW relWH addrC ppZ rail0 rail1 
 open HoareLoop4LoopLowering
 open HoareUnloop3StepCells (mem_zeroBand_add)
 
-open HoareTailRow (triple_lists fit_app triple_of_blockAt mem_wordCells)
+open HoareTailRow (triple_lists fit_app triple_of_blockAt)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 
 
-theorem guard_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
-    (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (hr : SProp'.holds gDefs (fuel F v) c gL4Req.requires) : LoopGuard v :=
-  HoareLoop4LoopAdmission.guard_of_requires F c v hv hr
-
-/-! ## §3 ONE TRIP: THE STEP'S PARSED ROW, CONSUMED -/
+/-! ## §3 One trip: the step's parsed row, consumed -/
 
 /-- the loop's cells other than its record band, at accumulator `x` -/
 def core (v : String → Nat) (x : Nat) : List (Nat × Bool) :=
@@ -55,7 +54,7 @@ theorem core_fit (v : String → Nat) (hl : LoopGuard v) (x : Nat) :
     id hl
   have hpw : v "w4" < 2 ^ v "w4" := Nat.lt_two_pow_self
   intro p hp
-  simp only [core, addrC, ppZ, rail1, resW, rail0, carryZ, flagC, List.mem_append, mem_wordCells,
+  simp only [core, addrC, ppZ, rail1, resW, rail0, carryZ, flagC, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
     mem_zeroBandCells, List.mem_singleton] at hp
   rcases hp with (((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | rfl <;> dsimp only <;>
@@ -125,10 +124,7 @@ theorem band_sv : band (stepValues v j a) =
 end trip
 
 
-/-! ## §4 THE FOLD -/
-
-
-/-! ## §5 THE PARSED ROW -/
+/-! ## §5 The parsed row -/
 
 def recordBand : Band := .range .q (.var "cb")
   (.add (.var "cb") (.mul (.var "W4") HoareLoop4Admission.sizeExpr))
@@ -167,18 +163,18 @@ theorem input_cells (F : Nat) (c : Ctx) (v : String → Nat)
         rail0 v 0 ++ wordCells (v "accBase" + 2) 3 (v "f" + 2) 0 ++
         zeroBandCells (v "cb") (v "W4" * stepSize v) := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs F c n
-  have va := valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
-  have vp := valN_add _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w4"))
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
+  have va := evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
+  have vp := evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w4"))
   have vz := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "addrBase") va
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
   have ac := HoareLoop4Window.data_cells F c v hv "accBase" _ _ (v "f" + 1) (v "acc0")
-    (valN_add _ _ _ _ _ _ _ (vv "f") (lit 1)) (vv "acc0")
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "f") (lit 1)) (vv "acc0")
   have re := HoareLoop4Window.data_cells F c v hv "resBase" _ _ (v "W4" * v "w4") (v "res")
-    (valN_mul _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
   have rr := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "cb")
-    (valN_add _ _ _ _ _ _ _ (vv "cb")
-      (valN_mul _ _ _ _ _ _ _ (vv "W4") (HoareLoop4Admission.size_value F c v hv)))
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb")
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (HoareLoop4Admission.size_value F c v hv)))
   simp only [input, resData, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
     HoareLoop4Window.addressBand, HoareLoop4Window.productBand, recordBand, vz, pp, ac, re, rr,
     Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, if_false, if_true,
@@ -191,15 +187,15 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
         zeroBandCells (v "addrBase") (v "w4") ++ ppZ v ++ rail0 v 0 ++
         wordCells (v "accBase" + 2) 3 (v "f" + 2) 0 := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs F c n
-  have va := valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
-  have vp := valN_add _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w4"))
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
+  have va := evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
+  have vp := evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w4"))
   have vz := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "addrBase") va
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
   have ac := HoareLoop4Window.data_cells F c v hv "accBase" _ _ (v "f" + 1) _
-    (valN_add _ _ _ _ _ _ _ (vv "f") (lit 1)) (loop_accumulator_value F c v hv hp)
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "f") (lit 1)) (loop_accumulator_value F c v hv hp)
   have re := HoareLoop4Window.data_cells F c v hv "resBase" _ _ (v "W4" * v "w4") (v "res")
-    (valN_mul _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
   simp only [output, resData, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
     HoareLoop4Window.addressBand, HoareLoop4Window.productBand, vz, pp, ac, re,
     Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, if_false, if_true,
@@ -209,7 +205,6 @@ theorem later_end (v : String → Nat) : laterBands v (v "W4") = [] := by
   simp [laterBands, zeroBandCells]
 
 
-#verify_clean guard_of_requires
 #verify_clean binders_shape
 
 end FormalRV.Audit.Gidney2025.HoareLoop4LoopCells

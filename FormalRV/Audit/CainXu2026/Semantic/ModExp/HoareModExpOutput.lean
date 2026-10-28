@@ -1,9 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInput
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateSource
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 
-/-! The actual parsed output tensor and the existing finite-register recurrence.
-The source evaluator and arithmetic recurrence are reused, with no circuit hypothesis. -/
+/-!
+# Cain–Xu modexp output tensor
+
+This module defines `outputWriter`, the parsed output tensor of the Cain–Xu modexp call, as the source
+writer at the post-state words of the finite-register recurrence, and lists the source `define`s the
+recurrence uses (`definitions`). The source evaluator and the arithmetic recurrence are reused, with no
+circuit hypothesis.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000

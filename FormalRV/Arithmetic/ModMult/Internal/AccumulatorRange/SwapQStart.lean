@@ -7,7 +7,19 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 
-namespace FormalRV.BQAlgo
+/-!
+# Accumulator-multiplier register swap on the q_start-parametric layout
+
+This module proves the `q_start`-parametric counterparts of the per-position swap lemmas, such as
+`modmult_swap_acc_mult_at_target_in_range_qstart`, `modmult_swap_acc_mult_at_mult_in_range_qstart` and
+`modmult_swap_acc_mult_at_other_qstart`, and the headline `modmult_swap_acc_mult_apply_qstart`: the swap
+`modmult_swap_acc_mult_qstart bits q_start` sends `mult_input_F_qstart bits q_start m acc` to
+`mult_input_F_qstart bits q_start acc m`. It also provides the fixed-layout helpers
+`modmult_target_idx_ne_mult_control_idx`, `modmult_swap_acc_mult_aux_succ_eq` and the well-typedness
+results `modmult_swap_acc_mult_aux_wellTyped` and `modmult_swap_acc_mult_wellTyped`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -240,4 +252,4 @@ theorem modmult_swap_acc_mult_wellTyped
     Gate.WellTyped (sqir_modmult_rev_anc bits) (modmult_swap_acc_mult bits) :=
   modmult_swap_acc_mult_aux_wellTyped bits bits hbits (le_refl _)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

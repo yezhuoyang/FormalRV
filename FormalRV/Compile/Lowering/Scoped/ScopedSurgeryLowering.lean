@@ -1,9 +1,15 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedPortRelocation
+import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortRelocation
 import FormalRV.Compile.Lowering.Walk.SurgeryComposition
 
-/-! Compile a measurement's operands with allocation origins, relocate them, and emit its
-complete surgery protocol. The parent demand is computed before relocation; its correctness
-is derived from accepted operand lookup and the allocation ledger. -/
+/-!
+# Scoped surgery lowering of measurements
+
+This module compiles a measurement's operands with allocation origins, relocates them and emits its complete
+surgery protocol: `lower` produces a `Result` with `Result.protocol`, `Result.operands` and `Result.width`.
+The parent demand is computed before relocation, and `Result.checked` and `Result.measurement` derive its
+correctness from accepted operand lookup and the allocation ledger.
+-/
+
 namespace FormalRV.Compile.ScopedSurgeryLowering
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

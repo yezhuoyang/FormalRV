@@ -2,7 +2,13 @@ import Mathlib.Data.List.Nodup
 import Mathlib.Tactic
 import FormalRV.Verifier.ProofGate
 
-/-! Arithmetic layout of exactly the wrap records and final readout band of each trip. -/
+/-!
+# Arithmetic layout of the third loop's saved records
+
+This module gives the arithmetic layout of exactly the wrap records and the final readout band of each trip.
+`wire` places each record under the geometry `Geometry`; `wire_of_wrap`, `wire_of_swap` and `swap_below_wrap`
+locate the two kinds, and `wire_fit`, `wire_injective_on` and `wires_nodup` give bounds and distinctness.
+-/
 
 set_option autoImplicit false
 

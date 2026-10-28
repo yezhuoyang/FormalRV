@@ -1,27 +1,14 @@
-/-
-  FormalRV.Resource.GateCount
-  ───────────────────────────
-  The canonical, INDEPENDENT resource counters for the reversible `Gate` IR.
-
-  ## The separation discipline (why this folder exists)
-
-  A resource counter is an HONEST recursive tree-walk over a syntactic object —
-  nothing else.  This module imports ONLY the IR (`Core.Gate`); it knows nothing
-  about how a circuit is *built* (the gadget constructors) or *proved correct*
-  (the semantics).  Because the counters live in their own world, a resource
-  theorem `countT (gadget n) = 14·n` CANNOT fudge the count — the number is
-  forced by the syntax tree, and a skeptic can `#eval` the counter on a
-  constructed circuit to check it WITHOUT reading any proof.
-
-  Resource verification then has the shape John requires: a concrete syntactic
-  object (or a generator that builds it), a proof it is semantically correct, and
-  a proof that THESE counters applied to THAT object equal the closed form.
-
-  `countT` agrees with the legacy `Gate.tcount` (bridge `countT_eq_tcount`), so
-  existing resource theorems interoperate; new per-gate counters (`countCNOT`,
-  `countToffoli`, `countX`) are added here.
--/
 import FormalRV.Core.Gate
+
+/-!
+# Resource counters for the reversible `Gate` IR
+
+This module defines independent resource counters for the reversible `Gate` IR as recursive walks over
+the syntax, importing only the IR: `countT`, `countCNOT`, `countToffoli`, `countX`, `countI`,
+`gateCount`, `depth` and `width`. It proves that they distribute over `seq` (`countT_seq` and the
+others), agree with the older `Core.Gate` counters (`countT_eq_tcount`, `gateCount_eq_gcount`,
+`depth_eq_gateDepth`), and that the T-count is 7 per Toffoli (`countT_eq_seven_countToffoli`).
+-/
 
 namespace FormalRV.Resource
 

@@ -1,13 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubPlacement
 
-/-! # `gidneyModAddSub` as a coherent leaf row at its placement (2026-09-16)
+/-! # `gidneyModAddSub` as a coherent leaf row at its placement
 
 The measured no-carry adder on two rails of the register placed at `base`: `spec gidneyModAddSub`
 is `∀ base < dim . ∀α .` over `Σ z < 2^dim . Σ a < 2^(bits+1) . Σ b < 2^(bits+1) .
-α(z + 2^dim*(a + 2^(bits+1)*b))` in ABSOLUTE coordinates — every wire named (the spectator word
+α(z + 2^dim*(a + 2^(bits+1)*b))` in absolute coordinates — every wire named (the spectator word
 `z` on the slices around the register and the record band), the `ensures` forgetting the record
-band only.  The row is proved from the LOWERED BODY (`addNoCarry_superposition`, the same channel
+band only.  The row is proved from the lowered body (`addNoCarry_superposition`, the same channel
 the constant adders and `gLoop2` rest on): this unit is an arithmetic primitive and its own
 callee's row (`gidneyAddNoCarry`, a per-basis row) is the boundary of the coherent chain.
 
@@ -23,14 +23,14 @@ set_option maxHeartbeats 2000000
 namespace FormalRV.Audit.Gidney2025.HoareModAddSubCoherent
 
 open scoped BigOperators ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf outerOf_self)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParamSpec.BasisMixedEventDistance (forgetRest_normalized_mix)
 open FormalRV.QParamSpec.BasisForget (mem_restWires restWires_lt)
@@ -39,11 +39,9 @@ open ResourceProof (gDefs gGadgets)
 open HoareAddNoCarryCoherent (recs mem_recs addNoCarry_superposition)
 open HoareAddNoCarryLabels (addAct final_read final_target_sum final_carry final_rest)
 open ConstAdders (addNoCarryComAt)
-open HoareConstAddCoherent (PlacedRow placedRow_iff_block superOf_congr writeBits_ite1
-  writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow mem_strideWires mem_stride1 mem_stride3
-  recs_length)
+open HoareConstAddCoherent (PlacedRow placedRow_iff_block writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 
-/-! ## §1 THE ROW -/
+/-! ## §1 The row -/
 
 qparmspec_def row from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gidneyModAddSub"
 
@@ -105,17 +103,17 @@ structure Values (c : Ctx) (dim off bits cb : Nat) : Prop where
 
 theorem width_value (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb) :
     SExpr.evalF gDefs F c widthE = ((bits + 1 : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ bits 1 (valN_var _ _ _ _ _ hv.hbits) (valN_lit _ _ _ _)
+  evalF_add_nat _ _ _ _ _ bits 1 (valN_var _ _ _ _ _ hv.hbits) (evalF_lit_any _ _ _ _)
 
 theorem layout_of_requires (F dim off bits cb : Nat) (c : Ctx) (hv : Values c dim off bits cb)
     (hr : SProp'.holds gDefs F c row.requires) : LayoutAt dim off bits cb := by
-  have hn := le_of_holds _ _ _ _ _ 1 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hbits) hr.1
+  have hn := le_of_holds _ _ _ _ _ 1 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hbits) hr.1
   have hs := le_of_holds _ _ _ _ _ (off + 3 * (bits + 1)) cb
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
-      (valN_mul _ _ _ _ _ 3 (bits + 1) (valN_lit _ _ _ _) (width_value F c dim off bits cb hv)))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
+      (evalF_mul_nat _ _ _ _ _ 3 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv)))
     (valN_var _ _ _ _ _ hv.hcb) hr.2.1
   have hfit := le_of_holds _ _ _ _ _ (cb + bits) dim
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hbits))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hbits))
     (valN_var _ _ _ _ _ hv.hdim) hr.2.2
   exact ⟨hn, hs, hfit⟩
 
@@ -127,14 +125,14 @@ theorem requires_of_layout (F : Nat) (c : Ctx) (dim off bits cb : Nat)
   have vc := valN_var gDefs F c "cb" cb hv.hcb
   have vd := valN_var gDefs F c "dim" dim hv.hdim
   have vbase := valN_var gDefs F c "base" off hv.hbase
-  have v3 := valN_mul gDefs F c (.lit 3) widthE 3 (bits + 1) (valN_lit _ _ _ _)
+  have v3 := evalF_mul_nat gDefs F c (.lit 3) widthE 3 (bits + 1) (evalF_lit_any _ _ _ _)
     (width_value F c dim off bits cb hv)
-  have vend := valN_add gDefs F c baseE _ off (3 * (bits + 1)) vbase v3
-  have vrec := valN_add gDefs F c (.var "cb") (.var "bits") cb bits vc vb
-  exact ⟨holds_le _ _ _ _ _ 1 bits (valN_lit _ _ _ _) vb h.width,
+  have vend := evalF_add_nat gDefs F c baseE _ off (3 * (bits + 1)) vbase v3
+  have vrec := evalF_add_nat gDefs F c (.var "cb") (.var "bits") cb bits vc vb
+  exact ⟨holds_le _ _ _ _ _ 1 bits (evalF_lit_any _ _ _ _) vb h.width,
     holds_le _ _ _ _ _ _ _ vend vc h.records_after, holds_le _ _ _ _ _ _ _ vrec vd h.records_fit⟩
 
-/-! ## §2 THE LABELS AND THE ADDER'S ACTION ON THEM -/
+/-! ## §2 The labels and the adder's action on them -/
 
 /-- the family's label before the call: rails `a`/`b`/`0` at the placement, clean records, the
 spectator word everywhere else -/
@@ -196,7 +194,7 @@ theorem channel_label (off n cb z a b : Nat) (hn : 2 ≤ n) :
     unfold labIn
     simp only [if_neg (show ¬ (off ≤ q ∧ q < off + 3 * n) by omega)]
 
-/-! ## §3 THE CHANNEL -/
+/-! ## §3 The channel -/
 
 /-- the placed body: the measured adder of width `bits + 1` at `off` -/
 noncomputable abbrev commandAt (dim off bits cb : Nat) : BaseCom dim :=
@@ -222,12 +220,12 @@ theorem channel {ι : Type} (dim off bits cb : Nat) (h : LayoutAt dim off bits c
   change c_eval (addNoCarryComAt dim off (J + 2) cb) _ = _
   rw [hadd]
   congr 2
-  apply superOf_congr
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
   intro i _
   have := channel_label off (J + 1 + 1) cb (z i) (a i) (b i) (by omega)
   simpa only [show J + 1 + 1 - 2 = J by omega] using this
 
-/-! ## §4 THE FAMILY AS A DENSITY -/
+/-! ## §4 The family as a density -/
 
 abbrev Index := Nat × Nat × Nat
 
@@ -298,18 +296,18 @@ theorem family_vector (F : Nat) (c : Ctx) (dim off bits cb : Nat)
       ∑ p ∈ indices dim bits, amplitude c dim bits p •
         f_to_vec dim (basisOf gDefs F (contextI c p) w (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
+    (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
   simp only [indices, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hv1 := values_withVar c dim off bits cb hv "z" (by decide) (z : ℂ)
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _) (width_value F _ dim off bits cb hv1))]
+    (valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F _ dim off bits cb hv1))]
   apply Finset.sum_congr rfl
   intro a _
   have hv2 := values_withVar _ dim off bits cb hv1 "a" (by decide) (a : ℂ)
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _) (width_value F _ dim off bits cb hv2))]
+    (valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F _ dim off bits cb hv2))]
   apply Finset.sum_congr rfl
   intro b _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
@@ -317,14 +315,14 @@ theorem family_vector (F : Nat) (c : Ctx) (dim off bits cb : Nat)
   have hv3 := values_withVar _ dim off bits cb hv2 "b" (by decide) (b : ℂ)
   have hindex : SExpr.evalF gDefs F (((c.withVar "z" (z : ℂ)).withVar "a" (a : ℂ)).withVar "b"
       (b : ℂ)) ampIdx = ((z + 2 ^ dim * (a + 2 ^ (bits + 1) * b) : Nat) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv3.hdim)
-      · apply valN_add
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv3.hdim)
+      · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-        · apply valN_mul
-          · exact valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _)
+        · apply evalF_mul_nat
+          · exact valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _)
               (width_value F _ dim off bits cb hv3)
           · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -348,17 +346,17 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat)
       ((off + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using valN_var gDefs F c "base" off hv.hbase
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((off + 3 * (bits + 1) + r : Nat) : ℂ) := by
     have he : SExpr.evalF gDefs F c railEnd = ((off + 3 * (bits + 1) : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
-        (valN_mul _ _ _ _ _ 3 (bits + 1) (valN_lit _ _ _ _) (width_value F c dim off bits cb hv))
+      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
+        (evalF_mul_nat _ _ _ _ _ 3 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv))
     by_cases hr : r = 0
     · subst hr; simpa using he
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ he (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (off + r) (off + 3 * (bits + 1) + r) 3 hlo hhi
-    (valN_lit _ _ _ _) (by decide),
+    (evalF_lit_any _ _ _ _) (by decide),
     show off + 3 * (bits + 1) + r - (off + r) + 3 - 1 = 3 * (bits + 1) + 3 - 1 by omega,
     stride_cells (bits + 1) 3 (by decide)]
 
@@ -369,10 +367,10 @@ theorem ends_value (F : Nat) (c : Ctx) (dim off bits cb : Nat)
     SExpr.evalF gDefs F c recStart = (cb : ℂ) ∧
     SExpr.evalF gDefs F c recEnd = ((cb + bits : Nat) : ℂ) := by
   have hb := valN_var gDefs F c "base" off hv.hbase
-  exact ⟨hb, valN_add _ _ _ _ _ _ _ hb
-      (valN_mul _ _ _ _ _ 3 (bits + 1) (valN_lit _ _ _ _) (width_value F c dim off bits cb hv)),
+  exact ⟨hb, evalF_add_nat _ _ _ _ _ _ _ hb
+      (evalF_mul_nat _ _ _ _ _ 3 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv)),
     valN_var _ _ _ _ _ hv.hcb,
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hbits)⟩
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hbits)⟩
 
 /-- the input writer's wires, in tensor order -/
 def inputList (dim off bits cb : Nat) : List Nat :=
@@ -395,7 +393,7 @@ theorem core_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c di
         strideWires (off + 1) 3 (bits + 1)) ++ strideWires (off + 2) 3 (bits + 1)) ++
       strideWires (off + 3 * (bits + 1)) 1 (cb - (off + 3 * (bits + 1))) := by
   obtain ⟨hb, he, hc, _⟩ := ends_value F c dim off bits cb hv
-  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (valN_lit _ _ _ _) hb
+  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs F c railEnd recStart (off + 3 * (bits + 1)) cb he hc
   simp only [core, spect0, spectW, Writer.wires, rail_wires F c dim off bits cb hv, s0, s1,
     Nat.sub_zero, List.append_assoc]
@@ -423,21 +421,21 @@ theorem output_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat)
 theorem input_covers (dim off bits cb : Nat) (h : LayoutAt dim off bits cb) (q : Nat)
     (hq : q < dim) : q ∈ inputList dim off bits cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [inputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [inputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 /-- the `ensures` names every wire but the record band … -/
 theorem output_covers (dim off bits cb : Nat) (h : LayoutAt dim off bits cb) (q : Nat)
     (hq : q < dim) (hrec : ¬ (cb ≤ q ∧ q < cb + bits)) : q ∈ outputList dim off bits cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 /-- … and no record wire -/
 theorem output_no_record (dim off bits cb : Nat) (h : LayoutAt dim off bits cb) (q : Nat)
     (hq : q ∈ outputList dim off bits cb) : ¬ (cb ≤ q ∧ q < cb + bits) := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3] at hq
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3] at hq
   omega
 
 /-! ### the writers, pointwise -/
@@ -452,7 +450,7 @@ theorem input_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c d
   have hR0 := rail_wires F c dim off bits cb hv 0
   have hR1 := rail_wires F c dim off bits cb hv 1
   have hR2 := rail_wires F c dim off bits cb hv 2
-  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (valN_lit _ _ _ _) hbe
+  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (evalF_lit_any _ _ _ _) hbe
   have s1 := wires_range_q gDefs F c railEnd recStart (off + 3 * (bits + 1)) cb he hc
   have sr := wires_range_q gDefs F c recStart recEnd cb (cb + bits) hc hce
   have st := wires_range_q gDefs F c recEnd (.var "dim") (cb + bits) dim hce
@@ -482,9 +480,9 @@ theorem input_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c d
 theorem result_value (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb)
     (a b : Nat) (ha : c.lookupVar "a" = (a : ℂ)) (hb : c.lookupVar "b" = (b : ℂ)) :
     SExpr.evalF gDefs F c resultExpr = (((a + b) % 2 ^ (bits + 1) : Nat) : ℂ) := by
-  exact valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha)
+  exact valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha)
     (valN_var _ _ _ _ _ hb))
-    (valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _) (width_value F c dim off bits cb hv))
+    (valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv))
     (Nat.two_pow_pos _)
 
 /-- the `ensures` writer on a clean background writes the channel's output label -/
@@ -497,7 +495,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c 
   have hR0 := rail_wires F c dim off bits cb hv 0
   have hR1 := rail_wires F c dim off bits cb hv 1
   have hR2 := rail_wires F c dim off bits cb hv 2
-  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (valN_lit _ _ _ _) hbe
+  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (evalF_lit_any _ _ _ _) hbe
   have s1 := wires_range_q gDefs F c railEnd recStart (off + 3 * (bits + 1)) cb he hc
   have st := wires_range_q gDefs F c recEnd (.var "dim") (cb + bits) dim hce
     (valN_var _ _ _ _ _ hv.hdim)
@@ -524,7 +522,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c 
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE ROW AT ITS PLACEMENT -/
+/-! ## §5 The row at its placement -/
 
 /-- the member context at complex binder values (the family's sums iterate `↑j`) -/
 def ctxC (c : Ctx) (x y w : ℂ) : Ctx := ((c.withVar "z" x).withVar "a" y).withVar "b" w
@@ -538,14 +536,14 @@ theorem family_mem (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c di
     (w : Writer) (L : List Nat)
     (hL : ∀ x y v : ℂ, Writer.wires gDefs F (ctxC c x y v) w = L) (q : Nat) :
     q ∈ Ket.wires gDefs F c (family w) ↔ q ∈ L := by
-  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hv.hdim)
   have hw1 : ∀ x : ℂ, SExpr.evalF gDefs F (c.withVar "z" x) (.pow (.lit 2) widthE) =
-      ((2 ^ (bits + 1) : Nat) : ℂ) := fun x ↦ valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _)
+      ((2 ^ (bits + 1) : Nat) : ℂ) := fun x ↦ valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _)
     (width_value F _ dim off bits cb (values_withVar c dim off bits cb hv "z" (by decide) x))
   have hw2 : ∀ x y : ℂ, SExpr.evalF gDefs F ((c.withVar "z" x).withVar "a" y)
       (.pow (.lit 2) widthE) = ((2 ^ (bits + 1) : Nat) : ℂ) := fun x y ↦
-    valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _) (width_value F _ dim off bits cb
+    valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F _ dim off bits cb
       (values_withVar _ dim off bits cb (values_withVar c dim off bits cb hv "z" (by decide) x)
         "a" (by decide) y))
   simp only [family, Ket.wires, List.mem_flatMap]
@@ -626,7 +624,7 @@ theorem source_channel (F : Nat) (c : Ctx) (dim off bits cb : Nat)
     rw [mem_indices] at hp
     exact output_basis F (contextI c p) dim off bits cb (contextI_values c dim off bits cb hv p)
       h p.1 p.2.1 p.2.2 (contextI_z c p) (contextI_a c p) (contextI_b c p) hp.1
-  rw [superOf_congr dim _ _ _ _ hin, superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   exact channel dim off bits cb h (indices dim bits) (amplitude c dim bits)
     (fun p ↦ p.1) (fun p ↦ p.2.1) (fun p ↦ p.2.2)
 
@@ -643,7 +641,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim 
   rw [source_channel F c dim off bits cb hv h]
   have key := forgetRest_normalized_mix dim (recs cb bits) _
     (records_rest F c dim off bits cb hv h) (PreparedState gDefs F c dim { ket := family output })
-  rw [recs_length] at key
+  rw [FormalRV.Audit.Gidney2025.HoareAddNoCarryCoherent.recs_length] at key
   exact key
 
 /-- the amplitude binder does not touch the numeric values -/
@@ -659,7 +657,7 @@ theorem values_withBase (c : Ctx) (dim off0 bits cb : Nat) (hv : Values c dim of
     by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hcb,
     by simp [Ctx.withVar, Ctx.lookupVar]⟩
 
-/-- ★★ THE ROW'S CLAUSE at one amplitude, proved from the lowered body -/
+/-- THE ROW'S CLAUSE at one amplitude, proved from the lowered body -/
 theorem block_clause (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb)
     (α : ℕ → ℂ) (hr : SProp'.holds gDefs F { c with amps := ("α", α) :: c.amps } row.requires) :
     BlockAt row gDefs F { c with amps := ("α", α) :: c.amps } dim (commandAt dim off bits cb) := by
@@ -687,7 +685,7 @@ theorem placed (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim of
   intro α hr
   exact block_clause F c dim off bits cb hv α hr
 
-/-- ★★ THE ROW AT EVERY PLACEMENT -/
+/-- THE ROW AT EVERY PLACEMENT -/
 theorem placed_row (F : Nat) (c : Ctx) (dim off0 bits cb : Nat) (hv : Values c dim off0 bits cb) :
     PlacedRow row gDefs F c dim (fun off ↦ commandAt dim off bits cb) :=
   fun off _ ↦ placed F _ dim off bits cb (values_withBase c dim off0 bits cb hv off)
@@ -706,7 +704,7 @@ theorem parsed_at (F G : Nat) (c : Ctx) (dim off bits cb : Nat) (env : VarEnv)
   ⟨commandAt dim off bits cb, HoareModAddSubPlacement.call_lower dim off bits cb G env aenv args he,
     placed F c dim off bits cb hv, rfl⟩
 
-/-! ## §6 THE PLACED ROW CONSUMED AT ONE LABEL — THE CELLS TRIPLE FROM THE ROW ALONE -/
+/-! ## §6 The placed row consumed at one label — the cells triple from the row alone -/
 
 def ampCtx (c : Ctx) (g : ℕ → ℂ) : Ctx := { c with amps := ("α", g) :: c.amps }
 
@@ -737,7 +735,7 @@ theorem family_delta (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c 
     rw [delta_amplitude c dim bits p0 hm p hp, if_neg hne, zero_smul]
   · intro h; exact absurd hm h
 
-/-- ★ THE CELLS TRIPLE FROM THE PLACED ROW ALONE -/
+/-- THE CELLS TRIPLE FROM THE PLACED ROW ALONE -/
 theorem cells_of_placed (F : Nat) (c : Ctx) (dim off bits cb : Nat)
     (hv : Values c dim off bits cb) (h : LayoutAt dim off bits cb)
     (a b : Nat) (ha : a < 2 ^ (bits + 1)) (hb : b < 2 ^ (bits + 1))

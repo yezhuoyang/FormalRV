@@ -1,5 +1,15 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotation
 
+/-!
+# Allocation of a run of primitive rotations
+
+This module lays out a run of primitive rotations as allocation items (`Item`, `items`), their PPM blocks
+(`blocks`), the final cursor (`after`) and the ancilla slot count (`slots`). `emitted` proves that this
+layout is exactly the emitter's fold `rotsToPPMFrom`, ancilla pitch included, and `allocated` proves that
+the emitted PPM is allocated as the command built from the per-leaf rotation stages (`stages`), which
+agrees with the left-fold command used by the certificate induction (`commandFrom_channel`).
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PrimitiveRunAllocation

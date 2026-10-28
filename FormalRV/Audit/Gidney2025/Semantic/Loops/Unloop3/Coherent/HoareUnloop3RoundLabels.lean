@@ -2,10 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundSign
 
 /-!
-The round row's member labels, as its parsed `assumes` and `ensures` writers write
-them at a member `(z, dlog)`; the forward records' positions (inside `[top, cb)` or on the saved
-band, pairwise distinct); a member is a round `Member`; and the round's output label on a member
-is the `ensures` label.
+# Round row's member labels
+
+This module gives the round row's member labels `inLab` and `outLab`, as its parsed `assumes` and `ensures`
+writers write them at a member `(z, dlog)`; the forward records' positions (inside `[top, cb)` or on the saved
+band, pairwise distinct; `rec_inj`); that a member is a round `Member` (`inLab_member`); and that the round's
+output label on a member is the `ensures` label (`updRes_eq`).
 -/
 
 set_option autoImplicit false
@@ -30,7 +32,7 @@ open ReadoutGraphSupport (Meets)
 structure RdGeo (w : String → Nat) : Prop where
   hl : HLay w
   res_help2 : w "resBase" + 3 * (w "ell" + 2) ≤ w "helpBase"
-  top_ok : w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + L4WN w ≤ w "cb"
+  top_ok : w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb"
   band_rec : w "cb" + 2 * w "W3b" * bandWidth w ≤ w "recBase"
   dlog_ok : w "dlogBase" + 3 * (w "W3a" * w "w3") ≤ w "resBase"
 
@@ -67,7 +69,7 @@ theorem mx_bound (t : Nat) (ht : t < recNN w) (h2 : (w "W3a" - 2) * w "W3b" ≤ 
     Nat.mul_le_mul_right _ (by omega)
   have hsplit : (w "W3a" - 2) * owN w = (w "W3a" - 3) * owN w + owN w := by
     rw [show w "W3a" - 2 = (w "W3a" - 3) + 1 by omega, Nat.add_mul, one_mul]
-  unfold cbFN CWFN L4WN lkN owN swN at *
+  unfold cbFN CWFN HoareUnloop3RecordSource.fourthWidth lkN owN swN at *
   constructor <;> omega
 
 theorem rec_bound (t : Nat) (ht : t < recNN w) :
@@ -110,7 +112,7 @@ theorem mx_repr (t : Nat) (h2 : (w "W3a" - 2) * w "W3b" ≤ t) :
   unfold lkN owN swN
   omega
 
-/-- ★ The forward record positions are pairwise distinct. -/
+/-- The forward record positions are pairwise distinct. -/
 theorem rec_inj (s t : Nat) (hs : s < recNN w) (ht : t < recNN w)
     (he : recPosW w s = recPosW w t) : s = t := by
   have hh := g.hl.all
@@ -138,7 +140,7 @@ theorem vent_pos (b : Nat) (hb : b < w "ell" + 1) :
     b + (w "ell" + 1) * uR w by ring_nf; omega]
   rw [Nat.add_mul_div_left _ _ (by omega), Nat.div_eq_of_lt hb, zero_add,
     Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hb]
-  unfold ventBase uR cbFN CWFN L4WN lkN owN swN at *
+  unfold ventBase uR cbFN CWFN HoareUnloop3RecordSource.fourthWidth lkN owN swN at *
   omega
 
 /-- HalfB's saved slots are the saved records of round `uR`. -/
@@ -245,7 +247,7 @@ theorem outIn_ite (T : Tables) (w : String → Nat) (z d q : Nat) :
 #verify_clean inIn_ite
 #verify_clean outIn_ite
 
-/-- ★ The forward round on `l3Old(u)` at window `u+2` is `l3Old(u+1)`. -/
+/-- The forward round on `l3Old(u)` at window `u+2` is `l3Old(u+1)`. -/
 theorem new_eq (T : Tables) (w : String → Nat) (u d : Nat) (hj : jR w = u + 2)
     (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3")) :
     newN T w (d / 2 ^ ((u + 2) * w "w3") % 2 ^ w "w3") (oldN T (w "w3") (w "i") d u) =
@@ -288,7 +290,7 @@ theorem lab_rec (f : Nat → Bool) (t : Nat) (ht : t < recNN w) :
     writeBits (recWires w) (w "rec") f (recPosW w t) = (w "rec").testBit t :=
   writeBits_map_at _ _ _ (fun s t hs ht he ↦ rec_inj w g s t hs ht he) f t ht
 
-/-- ★ A member of the round's `assumes` is a round `Member`. -/
+/-- A member of the round's `assumes` is a round `Member`. -/
 theorem inLab_member (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3")) :
     Member T w (w "rec" / 2 ^ (uR w * w "W3b") % 2 ^ w "W3b")
       (w "rec" / 2 ^ ((w "W3a" - 2) * w "W3b" + uR w * (w "ell" + 1)) % 2 ^ (w "ell" + 1))
@@ -408,7 +410,7 @@ theorem inLab_member (hp : 0 < T.pr (w "i")) (hcap : T.pr (w "i") ≤ 2 ^ (w "W3
     rw [hu]
     congr 1; omega
 
-/-- ★ The round's output on a member is the member's `ensures` label. -/
+/-- The round's output on a member is the member's `ensures` label. -/
 theorem updRes_eq (q : Nat) (hq : q < w "dim") :
     updRes w (inLab T w z d) (oldN T (w "w3") (w "i") d (uR w)) q = outLab T w z d q := by
   have hh := g.hl.all

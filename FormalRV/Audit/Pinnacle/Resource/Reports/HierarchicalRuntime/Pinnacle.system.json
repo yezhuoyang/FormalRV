@@ -107,7 +107,7 @@
   "date": "2026-10-27/28",
   "receipt": "FormalRV/Audit/Pinnacle/Resource/Reports/SystemChecks.log",
   "compile": "qec_sys_staged at 696f9a4c, --opt derive-contracts,min-arms,reuse-instances,fact-contexts,normal-keys,opaque-keys,presence-cap,empty-ranges,atom-bounds,point-checks --point Resource/Inputs/Assumed/Assumed.inputs, every unit restored from its P6 checkpoint (key c86f5a17327ae88926fb7cb1ec37a503); stopped by a memory watchdog in C6 spans of pnPrimeStep after P1-P6 (K6 per unit), C1, C2, C4 and its dumps",
-  "replays": "compiler/test/sysc_listing_replay.ml on the compile's dumps, in parts (C5 and C6 at 13ef49a8, L2 and L3 at 9421783c with census-forms)",
+  "replays": "compiler/tools/sysc_listing_replay.ml (in compiler/test/ at those commits) on the compile's dumps, in parts (C5 and C6 at 13ef49a8, L2 and L3 at 9421783c with census-forms)",
   "listing": "the dumped listing has the installed listing's lines (53198d46) exactly; the installed file adds only the writer's layout",
   "results": {
    "C5": "84,226 separations proved (133 at the parameter point only), 0 not proved",

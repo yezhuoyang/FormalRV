@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplicationColumn
 
+/-!
+# Runway resource column: the modular exponentiation
+
+This module proves the runway resource column of `gModExpIdealLoaded`
+(`gModExpIdealLoaded_rw_R_count_parsed_holds`), which repeats the two-pass multiplication over the
+multiplications (`modExpRwCost`). Its `resource` line is `toffLaChain`, `cliffLaChain` and `measLaChain`,
+the first two carrying the fold pairs; `toffLaChain_rw_value` and `cliffLaChain_rw_value` evaluate them.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -20,17 +29,6 @@ open FormalRV.Audit.GidneyEkera2021
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN
   measLaChainN maStride meBody)
 open GEWordContract
-
-theorem gModExpIdealLoaded_rw_defines :
-    ∃ d : GadgetDef, GadgetEnv.find ResourceProof.geGadgets "gModExpIdealLoaded" = some d
-      ∧ d.params = ["wExp", "wMul", "W", "bits", "gSep", "pieceLen", "pBase", "wBase",
-                    "outBase", "addrZone", "expWire", "numMults", "numWin", "numWinMul",
-                    "tSize", "ctrl", "cb", "nA"]
-      ∧ d.body = meBody (.var "wExp") (.var "wMul") (.var "W") (.var "bits") (.var "gSep")
-          (.var "pieceLen") (.var "pBase") (.var "wBase") (.var "outBase") (.var "addrZone")
-          (.var "expWire") (.var "numMults") (.var "numWin") (.var "numWinMul") (.var "tSize")
-          (.var "ctrl") (.var "cb") :=
-  ⟨_, rfl, rfl, rfl⟩
 
 /-- the multiplications, one after another -/
 def modExpRwCost (we wm Wv b g p nm nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
@@ -54,7 +52,7 @@ theorem gModExpIdealLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
       = some (modExpRwCost (weE.eval eenv aenv) (wmE.eval eenv aenv) (WE.eval eenv aenv)
           (bE.eval eenv aenv) (gE.eval eenv aenv) (pE.eval eenv aenv) (nmE.eval eenv aenv)
           (nwmE.eval eenv aenv) (tszE.eval eenv aenv) tT) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := gModExpIdealLoaded_rw_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.Audit.GidneyEkera2021.ResourceProof.gModExpIdealLoaded_defines
   set we := weE.eval eenv aenv
   set wm := wmE.eval eenv aenv
   have hsub : d.body.substE (d.params.zip
@@ -150,11 +148,11 @@ theorem toffLaChain_rw_value (c : Ctx) (we wm b g p nm nwm : Nat) (hb : 0 < b) (
       [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"]) =
       ((toffLookupAddN (we + wm) b g p : ℕ) : ℂ) := by
     exact ResourceProof.toffLookupAdd_value 59 c1 _ _ _ _ (we + wm) b g p (by omega)
-      (fun f ↦ valN_add _ _ _ _ _ _ _ (xg _ _ e1 f) (xg _ _ e2 f)) (xg _ _ e3) (xg _ _ e4)
+      (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (xg _ _ e1 f) (xg _ _ e2 f)) (xg _ _ e3) (xg _ _ e4)
       (xg _ _ e5)
   unfold tlcBody
-  exact valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (lk _ _ e6 _))
-    (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lk _ _ e7 _) ht)
+  exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lk _ _ e6 _))
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lk _ _ e7 _) ht)
       (foldPair_values 59 c1 b g p hb hg hgp e3 e4 e5).1)
 
 theorem cliffLaChain_rw_value (c : Ctx) (we wm Wv b g p nm nwm tsz : Nat) (tT tB : Nat → Nat)
@@ -285,15 +283,15 @@ theorem gModExpIdealLoaded_rw_R_count_parsed (dim we wm Wv b g p nm nwm tsz : Na
   · show ((modExpRwCost we wm Wv b g p nm nwm tsz tT).toff : ℤ) = _
     rw [f1]; exact toI_of_natCast_eq htl
   · show ((modExpRwCost we wm Wv b g p nm nwm tsz tT).t : ℤ) = _
-    rw [f2]; exact toI_of_natCast_eq (valN_mul _ _ _ _ _ 7 _ (valN_lit _ _ _ _) htl)
+    rw [f2]; exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) htl)
   · show ((modExpRwCost we wm Wv b g p nm nwm tsz tT).cliff : ℤ) = _
     rw [f3]; exact toI_of_natCast_eq hcl
   · show ((modExpRwCost we wm Wv b g p nm nwm tsz tT).rot : ℤ) = _
-    rw [f4]; exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+    rw [f4]; exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · show ((modExpRwCost we wm Wv b g p nm nwm tsz tT).meas : ℤ) = _
     rw [f5]; exact toI_of_natCast_eq hml
 
-/-- ★ the `gModExpIdealLoaded` column -/
+/-- the `gModExpIdealLoaded` column -/
 theorem gModExpIdealLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p nm nwm tsz : Nat)
     (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hgp : g ≤ p)
     (hnw : (nwm - 1) * wm ≤ vwWidthN ((b + g - 1) / g) g p) (hw2 : 2 ≤ we + wm) (env : VarEnv)

@@ -45,7 +45,7 @@ def unresolvedRow (de : DefEnv) (r : Row) : List String :=
   let ks := de.map Prod.fst
   ((ns ++ nb ++ ng).apps.eraseDups).filter (fun x ↦ !ks.contains x)
 
-/-- ★ **The artifact's rows and definition table, read by the located row reader.** -/
+/-- **The artifact's rows and definition table, read by the located row reader.** -/
 def artRowsLoc (text : String) :
     Except String (DefEnv × List (String × Option Row) × List (String × List String)) := do
   let f ← FormalRV.QParamPPM.Parser.parseFile text

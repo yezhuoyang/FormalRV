@@ -29,7 +29,7 @@ open HoareLoop3Coherent (BrInv)
 open ResourceProof (gDefs)
 open OnePrimeFramed (pW)
 open HoareTailRow (tailWidth)
-open ApproxFramed (A0 ainAmp aoutAmp labA aFuel)
+open ApproxFramed (A0 aoutAmp labA aFuel)
 open PrimesFramed (PT mem_PT pre)
 
 theorem zc_zero (u : String → Nat) : zc u 0 = 0 := by
@@ -48,9 +48,9 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrow : SourceRow arowL gDefs (aFuel F (uA u)) (cA c u) (u "dim") C)
 include hu hTab N hra hrow
 
-/-- ★ after the Hadamards and the approximate modexp, with its records forgotten -/
+/-- after the Hadamards and the approximate modexp, with its records forgotten -/
 theorem start_invL :
-    BrInv [] (RAw u) (S2 u) (fun _ _ ↦ c0 u) (fun _ x ↦ L2 u x.1 (eA T u x))
+    BrInv [] (RAw u) (Gidney2025.PrimesFramed.SxQ u) (fun _ _ ↦ c0 u) (fun _ x ↦ L2 u x.1 (eA T u x))
       (c_eval C (ψ1 u * (ψ1 u)ᴴ)) := by
   have hw := cA_values c u hu
   let cα : Ctx := OnePrimeFramed.ampC (cA c u) (α1 u)
@@ -83,9 +83,9 @@ theorem start_invL :
     have e := a_in_densityL F cα (uA u) hwα hrα
     rw [hdim] at e
     rw [e, superOf_eq_ket]
-    have hv : ∑ x ∈ A0 (uA u), ainAmp cα (uA u) x • f_to_vec (u "dim") (labAL (uA u) x.1 x.2 0 0) =
+    have hv : ∑ x ∈ A0 (uA u), TailFramed.tamp cα (uA u) x • f_to_vec (u "dim") (labAL (uA u) x.1 x.2 0 0) =
         ψ1 u := by
-      unfold A0 ainAmp ψ1
+      unfold A0 TailFramed.tamp ψ1
       rw [hdim, uA_ne u "m" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
@@ -138,14 +138,14 @@ theorem start_invL :
   rw [hrest] at hpost
   have hout : Ket.toVec gDefs (aFuel F (uA u)) cα (u "dim") famOutL *
       (Ket.toVec gDefs (aFuel F (uA u)) cα (u "dim") famOutL)ᴴ =
-      superOf (u "dim") (S2 u) (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (eA T u x)) := by
+      superOf (u "dim") (Gidney2025.PrimesFramed.SxQ u) (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (eA T u x)) := by
     have e := a_out_densityL F cα T (uA u) hwα hTab hrα
     rw [hdim] at e
     rw [e, superOf_eq_ket, superOf_eq_ket]
     have hv : ∑ t ∈ PT (uA u), aoutAmp cα (uA u) t • f_to_vec (u "dim")
         (labAL (uA u) t.1 t.2.1 0 ((t.2.2 + pre T (uA u) (uA u "P") t.2.1) % uA u "trunc")) =
-        ∑ x ∈ S2 u, c0 u • f_to_vec (u "dim") (L2 u x.1 (eA T u x)) := by
-      unfold PT S2 aoutAmp
+        ∑ x ∈ Gidney2025.PrimesFramed.SxQ u, c0 u • f_to_vec (u "dim") (L2 u x.1 (eA T u x)) := by
+      unfold PT Gidney2025.PrimesFramed.SxQ aoutAmp
       rw [hdim, uA_ne u "m" (by decide), uA_ne u "maskBits" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
@@ -158,7 +158,7 @@ theorem start_invL :
       rfl
     rw [hv]
   rw [hout] at hpost
-  exact HoareLoop1Coherent.brInv_start (RAw u) (S2 u) (fun _ ↦ c0 u)
+  exact HoareLoop1Coherent.brInv_start (RAw u) (Gidney2025.PrimesFramed.SxQ u) (fun _ ↦ c0 u)
     (fun x ↦ L2 u x.1 (eA T u x)) _
     (c_eval_psd_preserving C _ (Matrix.posSemidef_self_mul_conjTranspose _)) hpost
 

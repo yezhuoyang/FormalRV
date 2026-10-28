@@ -1,9 +1,15 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedRecordWrites
+import FormalRV.Compile.Lowering.Scoped.Record.ScopedRecordWrites
 import FormalRV.Compile.Lowering.Records.SymbolicFamilySelector
 
-/-! Conditional-frame lowering with lexical reader scopes and generated family selectors.
-The same accepted receipt determines emitted syntax, its relocated action and source matching.
-Relocation is semantic and origin-sensitive; the compiler does not re-solve a moved family. -/
+/-!
+# Conditional frames with generated family selectors
+
+This module lowers conditional frames with lexical reader scopes and generated family selectors: `lower`
+produces a `Result`, and the same accepted receipt determines the emitted syntax, its relocated action and
+source matching (`Result.instruction`, `Result.action`, `Result.atomic`, `Result.decoding`, `Result.matched`).
+Relocation is semantic and origin-sensitive; the compiler does not re-solve a moved family.
+-/
+
 namespace FormalRV.Compile.ScopedFamilyConditional
 
 open FormalRV.QParamPPM

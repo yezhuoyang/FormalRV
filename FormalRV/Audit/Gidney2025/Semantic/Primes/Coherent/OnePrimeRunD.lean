@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunC
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunA2
 
 /-!
-The end of the framed `gOnePrime` body on its master family: the branches of the third loop's
-records, at the reading's own sign, merge once the records are forgotten; the reverse second loop
-then returns the dlog word to `D1 y`, leaving the master family holding the prime's outputs.
+# End of the framed `gOnePrime` body on its master family
+
+This module finishes the framed `gOnePrime` body on its master family (`run6`): the branches of the third
+loop's records, at the reading's own sign, merge once the records are forgotten, and the reverse second loop
+then returns the dlog word to `D1 y`, leaving the master family `L5` holding the prime's outputs. `W_clean`
+shows that the third loop's records lie off the master family's named words.
 -/
 
 set_option autoImplicit false
@@ -87,7 +90,7 @@ theorem W_clean (x : Nat × Nat × Nat) (w : Nat) (hw : w ∈ givenW (w3v TB v))
   rcases R3.wpos w hw with h1 | h1 <;> simp (disch := omega) only [if_pos, if_neg, ite_self]
 
 include h R3 hv6 hr6 hS hmd in
-/-- ★ the records merge, and the reverse second loop returns the dlog word -/
+/-- the records merge, and the reverse second loop returns the dlog word -/
 theorem run6 (B5 : List Nat) (hB5 : ∀ x ∈ B5, v "cb" ≤ x ∧ x < cb6 v)
     (hWB5 : ∀ x ∈ B5, ∀ q ∈ givenW (w3v TB v), q ≠ x)
     (hWd : ∀ x ∈ givenW (w3v TB v), x < v "dim") (rho5 : DensityMat (v "dim"))
@@ -146,7 +149,7 @@ theorem run6 (B5 : List Nat) (hB5 : ∀ x ∈ B5, v "cb" ≤ x ∧ x < cb6 v)
           (Nat.pow_le_pow_right (by norm_num) (by omega))
       exact u2_adm v h [] (cb6 v) hc1 hc2 hWnil x.1 x.2.1 _ (A4 x) 0 0 md hE
         (D1 v aenv dA x.2.1) hD1 (HoareLoop2Coherent.valT_eq_foldl _ _ _ _ _))
-  refine HoareLoop1Coherent.brInv_congr I6 (by simp) (fun _ _ _ _ ↦ rfl)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I6 (by simp) (fun _ _ _ _ ↦ rfl)
     (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, hd, hD⟩ := hS x hx
   have hD1 : D1 v aenv dA x.2.1 < 2 ^ v "D" := lt_of_lt_of_le hD hmd

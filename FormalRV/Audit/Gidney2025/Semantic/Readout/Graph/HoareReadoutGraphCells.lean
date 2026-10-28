@@ -1,13 +1,20 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSupport
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemantic
 
+/-!
+# Reset cells of arithmetic callers from the coherent readout row
+
+This module lets arithmetic callers recover their reset cells by consuming the coherent source row:
+`cells_of_rows` takes the authored row as a premise, with no implementation shortcut, and gives the cell
+step from a clean record band and data word `x` to a zero data word, and `absolute_cells` shows that the
+actual row implementation `mxChain` supplies the reset used by the basis callers.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025
-
-/-! Arithmetic callers recover their reset cells by consuming the coherent source row. -/
 
 namespace ReadoutGraphCells
 

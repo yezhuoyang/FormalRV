@@ -59,7 +59,7 @@ The fixed schedule waits until 1,375 ns. Source release does not erase the order
 obligation to the old bundle's users.
 
 Recompile `parallel.qec` with `parallel.machine` and `parallel.sysspec` for the parallel
-listing, or with `service.sysspec` for the work-bound listing. Run `python -m unittest ftq_vm.test_scalable_resources` for independent
+listing, or with `service.sysspec` for the work-bound listing. Run `python3 -m unittest ftq_vm.test_scalable_resources` for independent
 VM controls, including recompilation of the routing regression.
 
 The distance-25 component's faster schedule passes the VM.

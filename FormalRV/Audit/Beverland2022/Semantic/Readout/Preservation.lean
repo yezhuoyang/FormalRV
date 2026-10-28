@@ -28,7 +28,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open CxGenvCongr GEFullStatePilot GEWordContract GERunway
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets hadamards_lower)
 open Matrix
 open scoped BigOperators

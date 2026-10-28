@@ -1,13 +1,19 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.LastBitAndSkeletonRev
-  Faithful LAST bit-step + skeleton-reverse reversibility (part 4/5): last-bit
-  correctness/cost/reversibility, the faithful-interior cascade correctness, and
-  the simplified-bit-step reverse + proper-uncompute matrix involutions.
-  Builds on `FirstBit`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FirstBit
 
-namespace FormalRV.BQAlgo
+/-!
+# Faithful last bit step of the Gidney adder and skeleton reversibility
+
+This module proves the facts about the faithful last bit step `gidney_adder_bit_step_faithful_last i`: its
+counts of 7 T and 2 gates, its basis-state action `gidney_adder_bit_step_faithful_last_correct`, and
+`gidney_adder_bit_step_faithful_last_fwd_rev_id`, which undoes it with its reverse. It proves the cascade
+correctness `gidney_adder_forward_faithful_interior_correct` for the faithful interior cascade. For the
+simplified skeleton step it gives the basis-state action `gidney_adder_bit_step_succ_simplified`, the
+matrix involution `gidney_adder_bit_step_fwd_rev_eq_one`, and `gidney_adder_forward_uncompute_proper_eq_one`,
+which shows the forward cascade composed with its gate-reversed uncompute is the identity. It builds on
+`FirstBit`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -26,7 +32,7 @@ theorem gcount_gidney_adder_bit_step_faithful_last (i : Nat) :
   unfold gidney_adder_bit_step_faithful_last
   rfl
 
-/-- **Last-bit correctness on classical basis states** (Iter 67). -/
+/-- **Last-bit correctness on classical basis states**. -/
 theorem gidney_adder_bit_step_faithful_last_correct
     (dim i : Nat) (f : Nat → Bool)
     (hri : read_idx i < dim) (hti : target_idx i < dim)
@@ -45,17 +51,17 @@ theorem gidney_adder_bit_step_faithful_last_correct
   · -- CX (chain): write carry[i-1] into carry[i]
     exact gate_cx_acts_on_basis dim _ _ hcim1 hci h_cc _
 
-/- Three-tier adder summary (regular comment, not docstring): per
-   CLAUDE.md hard rules, the adder side now has Verified-tier
-   coverage at all three boundary cases:
+/- Three-tier adder summary (regular comment, not docstring): the
+   adder side has Verified-tier coverage at all three boundary cases:
    - i = 0 (first bit): 3 gates (CCX + 2 propagation CXs), tcount=7,
-     gcount=3. Iter 65 correctness.
+     gcount=3. Correctness: `gidney_adder_bit_step_faithful_first_correct`.
    - i ≥ 1, not last (interior): 4 gates (CCX + chain + 2 prop),
-     tcount=7, gcount=4. Iter 55-57 correctness.
+     tcount=7, gcount=4. Correctness:
+     `gidney_adder_bit_step_faithful_interior_correct`.
    - i = last interior: 2 gates (CCX + chain), tcount=7, gcount=2.
-     Iter 67 correctness (above).
+     Correctness: `gidney_adder_bit_step_faithful_last_correct` (above).
    All three preserve the per-Toffoli figure (1 CCX = 7 T) but have
-   different gate counts. The review's per-bit Toffoli count of q_A
+   different gate counts. The per-bit Toffoli count of q_A
    holds across all bit positions. -/
 
 /-- **Forward · reverse (last-bit) = identity on basis states**.
@@ -157,7 +163,8 @@ theorem gidney_adder_forward_faithful_interior_correct
 
 /-- Action of the simplified `gidney_adder_bit_step (i+1)` on basis
     states: XORs `(read[i+1] ∧ target[i+1]) ⊕ carry[i]` into `carry[i+1]`.
-    **This is NOT Gidney's actual carry** (see review-gap note above);
+    **This is NOT Gidney's actual carry** (`gidney_adder_bit_step` is the
+    cost-only skeleton step of `RippleCarryAdderCostSkeleton.lean`);
     proving it here makes the discrepancy explicit. -/
 theorem gidney_adder_bit_step_succ_simplified (dim i : Nat) (f : Nat → Bool)
     (hri : read_idx (i+1) < dim) (hti : target_idx (i+1) < dim)
@@ -204,9 +211,10 @@ theorem gcount_gidney_adder_bit_step_reverse (i : Nat) :
     hypotheses. The i = 0 branch needs `read_idx 0 = 0, target_idx 0 = 1,
     carry_idx 0 = 2` (auto-derived from the `read_idx`/`target_idx`/`carry_idx`
     defs and the disjointness hypotheses); the i > 0 branch mirrors
-    `gidney_adder_bit_step_faithful_last_fwd_rev_id` (Iter 69) structurally.
+    `gidney_adder_bit_step_faithful_last_fwd_rev_id` structurally.
 
-    **This is the per-bit collapse used in Iter 74's cascade induction**:
+    **This is the per-bit collapse used in the cascade induction
+    `gidney_adder_forward_uncompute_proper_eq_one`**:
     `uc_eval (cascade (n+1) · uncompute (n+1))` re-associates to
     `uc_eval (cascade n) · uc_eval (bit_step n · bit_step_reverse n)
      · uc_eval (uncompute n)`, and the middle factor collapses to 1
@@ -249,7 +257,7 @@ theorem gidney_adder_bit_step_fwd_rev_eq_one (dim i : Nat)
                  (Gate.CCX (read_idx i) (target_idx i) (carry_idx i)) := by
       unfold gidney_adder_bit_step_reverse; rw [if_neg hi0]
     rw [e1, e2]
-    -- Mirror Iter 69's proof structure (lines 908-945)
+    -- Mirror the proof structure of `gidney_adder_bit_step_faithful_last_fwd_rev_id`.
     show (uc_eval (BaseUCom.CCX (read_idx i) (target_idx i) (carry_idx i) : BaseUCom dim)
           * uc_eval (BaseUCom.CNOT (carry_idx (i - 1)) (carry_idx i)))
           * (uc_eval (BaseUCom.CNOT (carry_idx (i - 1)) (carry_idx i))
@@ -285,15 +293,15 @@ theorem tcount_gidney_adder_uncompute_proper (n : Nat) :
 /-- **Matrix-level forward · proper-uncompute = identity**. The
     n-bit Gidney forward cascade composed with its proper
     (gate-reversed) uncomputation is the identity matrix. Proof
-    by structural recursion on n, mirroring Iter 74's
+    by structural recursion on n, mirroring
     `prefix_and_cascade_uncompute_eq_one`.
 
     **Hypothesis**: a single `3 * n ≤ dim` bound suffices (the
     highest qubit touched at bit position k is `carry_idx k = 3k+2`,
     so all bits 0..n-1 fit when `3n ≤ dim`).
 
-    **Fourth Verified-tier review chain** (adder side, mirror of
-    Iter 74). Confirms that the simplified-bit-step forward cascade
+    **Verified-tier chain** (adder side, mirror of
+    `prefix_and_cascade_uncompute_eq_one`). Confirms that the simplified-bit-step forward cascade
     IS reversible by its proper inverse without measurement. -/
 theorem gidney_adder_forward_uncompute_proper_eq_one
     (dim : Nat) (hdim : 0 < dim) :
@@ -351,4 +359,4 @@ theorem gidney_adder_forward_uncompute_proper_eq_one
       rw [hstep, Matrix.one_mul]
       exact ih
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

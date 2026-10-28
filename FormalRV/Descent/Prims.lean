@@ -1,66 +1,51 @@
-/-
-  FormalRV.Descent.Prims
-  ──────────────────────
-  **THE THREE `prim` STAGES OF `shorProgram`, GIVEN REAL BODIES — AND THE ONE THAT CANNOT BE.**
-
-  `FormalRV/Shor/Program/ShorFull.lean:33` is
-
-      prim "npar_H" [m] ⨾ (QPE loop) ⨾ prim "QFTinv" [m] ⨾ prim "measure_phase" [m]
-
-  and `Circ.rots?` / `Circ.toGate?` / `Circ.cost?` all return `none` on `prim` BY DESIGN
-  (GateLang.lean:163 — "an opaque named unitary must never read as a silent identity or a silent
-  zero cost").  This module supplies a `prim`-expansion environment and proves, rule by rule,
-  exactly what each stage does and does not descend to.
-
-    §0  `primBody` — the expansion environment.  Its two defined entries are ANCHORED by `rfl`
-        to the repo's OWN gadget bodies (`GidneyPrograms.gidneyGadgets`: `hadamards`,
-        `measureAll`), so this is not a fourth definition of the H layer.
-    §1  **(A) `npar_H`** — compilable EXACTLY.  `Circ.rots?` is `none` on `.H`, so §1.1 adds ONE
-        arm (`Circ.rotsH?`), §1.2 proves the extension CONSERVATIVE (it agrees with `Circ.rots?`
-        on every `H`-free program, so PPMCompile's `soundAt` transports unchanged), §1.3–§1.5
-        give the translation rules, and §1.6 takes the H layer all the way to a PPM program whose
-        per-branch denotation IS `hLayerMat` — reusing `hGate_denote` / `hLayer_denote` /
-        `lowerFlat_denote` verbatim.  `Gate` has no `H` constructor, so `Circ.toGate?` cannot be
-        the reference for the `H` rule: the rule is stated against `hGate`/`seqDenote` directly.
-    §2  **(B) `measure_phase`** — emitted DIRECTLY into `PPMProg`, bypassing the rotation tier.
-        `Rot` (PauliRotation/Syntax.lean:59) is `⟨neg, angle, axis⟩` — there is no outcome slot,
-        so a measurement has no rotation-level representation and `Circ.rots?`/`Circ.rotsH?`
-        return `none` on `.measure` (proved).  PPM has measurement natively, and
-        `EGatePPMLowering.lowerMz` + `lowerMzList_denote_basis` already prove a measure-and-reset
-        sweep correct on basis states; §2 instantiates them at the phase register.
-    §3  **(C) `QFTinv`** — not compilable exactly by the SINGLE-ANGLE route, obstruction PROVED:
-
-    ⚠ **HONEST SCOPE (audit 2026-07-28).**  What is kernel-proved is that no SINGLE `RAngle`
-    denotes the required phase (`RAngle_representable_iff : (∃ α : RAngle, α.val = π/2^e) ↔ e ≤ 3`).
-    No theorem here rules out a SEQUENCE of `RAngle` rotations realising a rung.  The argument is
-    available — rotations about a fixed axis compose additively, and π/2^e for e ≥ 4 is not an
-    integer multiple of π/8 — but it has NOT been made.  Do not cite this as a full impossibility
-    result until that gap is closed.
-        `RAngle` has exactly four constructors, `RAngle.val` takes exactly four values, and
-        `Real.pi / 2 ^ e` is one of them IFF `e ≤ 3` (`RAngle_representable_iff`).  A ladder
-        rung at distance `d` needs `π / 2 ^ (d+2)`, hence is representable iff `d ≤ 1`; a bare
-        `Rz q k` needs `π / 2 ^ (k+1)`, hence iff `k ≤ 2`.  The repo's INDEPENDENT L1 cost model
-        draws the same line (`rzCost_rot_iff`).  §3 closes with a survey of the approximate route
-        that already exists, with file:line.
-
-  ## Honesty boundary
-
-  * §1 is exact and unconditional.  §2 is exact on computational basis states (which is the
-    scope of `lowerMz_denote_basis`, the existing theorem).  §3 delivers an obstruction and a
-    survey — NO approximate QFT is built here.
-  * The obstruction proved in §3 is about `RAngle`: no discrete angle of this IR denotes the
-    required phase.  It is NOT a proof that no Clifford+T circuit approximates it — the repo
-    already has that approximation, with a derived error budget, and §3.4 cites it exactly.
-  * §2's emission implements measure-AND-RESET.  The frozen `measureAll` gadget is a BARE
-    measure; the two differ by exactly the `PPMStmt.correct` (an `X` frame fixup), and §2.5
-    gives the bare node's projector rule separately so the difference is visible, not hidden.
--/
 import FormalRV.Descent.PPMCompile
 import FormalRV.PauliRotation.Correctness.ShorEndToEnd
 import FormalRV.Shor.EGatePPMLowering
 import FormalRV.Shor.Program.GidneyPrograms
 import FormalRV.Shor.Program.ShorFull
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Bodies for the `prim` stages of `shorProgram`
+
+This module gives the opaque `prim` stages of `shorProgram` an expansion environment `primBody` and
+states what each one descends to. The Hadamard layer `npar_H` compiles exactly through the conservative
+extension `Circ.rotsH?` (`agreesAt`) to a PPM program denoting `hLayerMat` (`nparH_toPPM_denote`). The
+phase measurement `measure_phase` is emitted directly into PPM, with its resources and its basis-state
+correctness `measurePhasePPM_denote_basis`. The inverse QFT cannot be expressed in the four-angle
+alphabet: `RAngle_representable_iff` and `QFTinv_rung_not_representable` show that its rungs leave it,
+and `shorProgram_expandPrims_rotsH?_none` records that the expanded program still does not compile.
+
+`shorProgram` (`Shor/Program/ShorFull.lean`) is `prim "npar_H" [m]`, the QPE loop,
+`prim "QFTinv" [m]` and `prim "measure_phase" [m]`. `Circ.rots?`, `Circ.toGate?` and `Circ.cost?`
+return `none` on `prim` by design, so an opaque named unitary never reads as a silent identity or a
+silent zero cost. The two defined entries of `primBody` are anchored by `rfl` to the bodies of the
+`gidneyGadgets` gadgets `hadamards` and `measureAll`, so this is not another definition of them.
+
+## Sections
+
+* §1 `npar_H`: `Circ.rots?` is `none` on `.H`, so `Circ.rotsH?` adds one arm and agrees with
+  `Circ.rots?` on every `H`-free program, which lets `PPMCompile`'s soundness transport unchanged.
+  `Gate` has no `H` constructor, so the rule is stated against `hGate` and `seqDenote` directly,
+  reusing `hGate_denote`, `hLayer_denote` and `lowerFlat_denote`.
+* §2 `measure_phase`: `Rot` is `⟨neg, angle, axis⟩` with no outcome slot, so a measurement has no
+  rotation-level form (`Circ.rots?` and `Circ.rotsH?` are `none` on `.measure`) and is emitted
+  directly into PPM via `EGatePPMLowering.lowerMz` and `lowerMzList_denote_basis`.
+* §3 `QFTinv`: a ladder rung at distance `d` needs `π / 2^(d+2)`, representable iff `d ≤ 1`; a bare
+  `Rz q k` needs `π / 2^(k+1)`, representable iff `k ≤ 2`. The L1 cost model draws the same line
+  independently (`rzCost_rot_iff`). §3.4 and §3.5 survey what remains after expansion and the
+  existing approximate route.
+
+## Scope
+
+§1 is exact and unconditional. §2 is exact on computational basis states, the scope of
+`lowerMz_denote_basis`; it implements measure-and-reset, while the frozen `measureAll` is a bare
+measure, and the two differ by exactly a `PPMStmt.correct` (an `X` frame fixup), stated separately
+in §2.5. §3 proves only that no single `RAngle` denotes a required phase. It does not rule out a
+sequence of `RAngle` rotations realizing a rung (the argument that same-axis rotations add and
+`π/2^e` for `e ≥ 4` is not a multiple of `π/8` is not formalized), and it is not a proof that no
+Clifford+T circuit approximates the inverse QFT; no approximate QFT is built here.
+-/
 
 namespace FormalRV.Descent.Prims
 
@@ -144,13 +129,13 @@ end Anchors
 #guard (primBody "npar_H" [.var "m", .var "k"]).isNone   -- wrong arity is refused too
 
 
-/-! ## §1. (A) `npar_H` — COMPILABLE EXACTLY.
+/-! ## §1. (A) `npar_H` — compilable exactly.
 
 `H = Z_{π/4} · X_{π/4} · Z_{π/4}` (`hGate`, GateDictionary.lean:54) — three `RAngle.piQuarter`
 rotations, EXACT, Clifford, zero magic `T`.  What is missing is only that `Circ.rots?` refuses
 `.H`; §1.1 adds the arm. -/
 
-/-! ### §1.1 The compiler, with ONE new arm.
+/-! ### §1.1 The compiler, with one new arm.
 
 Identical to `FormalRV.Descent.Circ.rots?` (PPMCompile.lean:151) except for the `.H` line.  It is
 a separate definition rather than an edit because `rots?`'s `none`-on-`H` is load-bearing for that
@@ -162,7 +147,7 @@ def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
   | .CX a b      => some (gateRots (.CX (off + a.eval env aenv) (off + b.eval env aenv)))
   | .CCX a b c   => some (gateRots (.CCX (off + a.eval env aenv) (off + b.eval env aenv)
                                           (off + c.eval env aenv)))
-  -- ★ THE NEW ARM: the exact three-rotation Hadamard of the standard dictionary.
+  -- THE NEW ARM: the exact three-rotation Hadamard of the standard dictionary.
   | .H q         => some ((hGate (off + q.eval env aenv)).flatten)
   | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
   | .cifPar _ _ _ _ _ => none
@@ -200,7 +185,7 @@ def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
 def Circ.toPPMH? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Option PPMProg :=
   (Circ.rotsH? env aenv off c).map (lowerFlat a s)
 
-/-! ### §1.2 CONSERVATIVITY — rule by rule.
+/-! ### §1.2 Conservativity — rule by rule.
 
 `hFree` marks the programs on which nothing changed.  Each rule is LOCAL: the `seq` rule assumes
 its two subprograms already agree and concludes for the composite. -/
@@ -269,7 +254,7 @@ theorem A_ForRangeDown {env aenv off} {v : String} {hi : GExpr} {b : Circ}
   show ((List.range _).reverse).foldl _ (some []) = ((List.range _).reverse).foldl _ (some [])
   congr 1; funext acc k; rw [hb k]; rfl
 
-/-- **★ THE EXTENSION IS CONSERVATIVE.**  One rule application per constructor. -/
+/-- **THE EXTENSION IS CONSERVATIVE.**  One rule application per constructor. -/
 theorem agreesAt : ∀ (c : Circ), hFree c = true →
     ∀ (env : VarEnv) (aenv : ArrEnv) (off : Nat), AgreesAt env aenv off c := by
   intro c
@@ -333,7 +318,7 @@ theorem R_CCX (env aenv off) (a b c : GExpr) :
 
 /-- **`[R-H]` — THE HADAMARD RULE.**  `Gate` has no `H` constructor, so this rule is stated
 against the dictionary entry `hGate` (three exact `π/4` rotations), NOT against `Circ.toGate?`.
-Its semantic content is `D_H` below (`hGate_denote`, reused verbatim). -/
+Its semantic content is `[D-H]`, `hGate_denote`. -/
 theorem R_H (env aenv off) (q : GExpr) :
     RotsAt env aenv off (.H q) ((hGate (off + q.eval env aenv)).flatten) := rfl
 
@@ -490,7 +475,7 @@ theorem R_NparH_zero {env aenv} {n : GExpr} :
   rw [show (0 : Nat) + 0 = 0 from rfl, hLayerRotsFrom_zero] at h
   exact h
 
-/-! ### Numeric validation BEFORE the semantic proofs (the repo's standing rule). -/
+/-! ### Numeric validation before the semantic proofs (the repo's standing rule). -/
 
 -- the compiler really produces the repo's H layer, on the nose
 #guard (Circ.rotsH? [("m", 4)] [] 0 (nparH (.var "m"))) == some (hLayerRots 4)
@@ -510,32 +495,14 @@ theorem R_NparH_zero {env aenv} {n : GExpr} :
         == (Circ.rots? [("bits", 2)] [] 0 (.forRange "i" (.lit 0) (.var "bits")
           (.CX (.var "i") (.add (.var "i") (.lit 1)))))
 
-/-! ### §1.6 The SEMANTIC rules, and `npar_H` all the way down to PPM.
+/-! ### §1.6 The semantic rules, and `npar_H` all the way down to PPM.
 
-Nothing below is new mathematics — `D_H` and `D_NparH` are the existing rows, cited as the
-semantic content of `R_H` and `R_NparH`. -/
-
-/-- `[D-H]` — the semantic content of `[R-H]`: the three emitted `π/4` rotations denote the
-generalized Hadamard at that wire, with the explicit global phase `−i`.
-**This IS `hGate_denote` (Correctness/CircuitIdentities.lean:176), reused verbatim.** -/
-theorem D_H (n w : Nat) (hw : w + 1 ≤ n) :
-    seqDenote n ((hGate w).flatten)
-      = (-Complex.I) • ((((Real.sqrt 2 : ℝ) / 2 : ℝ) : ℂ)
-          • (axisMat n [⟨w, .z⟩] + axisMat n [⟨w, .x⟩])) :=
-  hGate_denote n w hw
-
-/-- `[D-Seq]` — **`seqDenote_append` (Correctness/CCXRow.lean:30), reused verbatim.** -/
-theorem D_Seq (n : Nat) (ra rb : List Rot) :
-    seqDenote n (ra ++ rb) = seqDenote n rb * seqDenote n ra :=
-  seqDenote_append n ra rb
-
-/-- `[D-NparH]` — the semantic content of `[R-NparH]` at offset 0: the emitted layer denotes the
-product of generalized Hadamards on wires `0 … k−1`.
-**This IS `hLayer_denote` (Correctness/ShorEndToEnd.lean:~57), reused verbatim.** -/
-theorem D_NparH (n k : Nat) (hk : k ≤ n) :
-    seqDenote n (hLayerRots k)
-      = ((-Complex.I) * (((Real.sqrt 2 : ℝ) / 2 : ℝ) : ℂ)) ^ k • hLayerMat n k :=
-  hLayer_denote n k hk
+Nothing below is new mathematics: the semantic rules are the existing rows.
+`[D-H]`, the semantic content of `[R-H]` (the three emitted `π/4` rotations denote the generalized
+Hadamard at that wire, with the explicit global phase `−i`), is `hGate_denote`
+(Correctness/CircuitIdentities); `[D-Seq]` is `seqDenote_append` (Correctness/CCXRow); `[D-NparH]`,
+the semantic content of `[R-NparH]` at offset 0 (the emitted layer denotes the product of
+generalized Hadamards on wires `0 … k−1`), is `hLayer_denote` (Correctness/ShorEndToEnd). -/
 
 /-- Every rotation the H layer emits has a canonical single-qubit axis inside the register. -/
 theorem hLayerRots_axes (k : Nat) :
@@ -550,7 +517,7 @@ theorem hLayerRots_axes (k : Nat) :
   rcases hrq with rfl | rfl | rfl <;>
     exact ⟨rfl, by simp [PauliProduct.width]; omega⟩
 
-/-- **★★ (A) CLOSED: `npar_H` COMPILES TO PPM, AND THE PPM PROGRAM IS THE H LAYER.**
+/-- **(A) CLOSED: `npar_H` COMPILES TO PPM, AND THE PPM PROGRAM IS THE H LAYER.**
 
 On EVERY measurement branch, the PPM program emitted for `npar_H k` — applied to
 `ψ ⊗ (its stabilizer ancillas)` — is the explicit branch scalar times the H-layer matrix
@@ -573,7 +540,7 @@ theorem nparH_toPPM_denote (n k : Nat) (hk : k ≤ n) (ω : Nat → Bool) (outs 
           rw [show hLayerRots k = (List.range k).flatMap (fun q => (hGate q).flatten) from rfl] at hr
           rcases List.mem_flatMap.mp hr with ⟨q, _, hrq⟩
           exact kinds_hGate q r hrq),
-      D_NparH n k hk]
+      hLayer_denote n k hk]
 
 /-- The emitted program is the compiler's output, in closed form. -/
 theorem nparH_toPPMH?_eq (env : VarEnv) (aenv : ArrEnv) (a s : Nat) (n : GExpr) :
@@ -583,7 +550,7 @@ theorem nparH_toPPMH?_eq (env : VarEnv) (aenv : ArrEnv) (a s : Nat) (n : GExpr) 
   rw [R_NparH_zero (env := env) (aenv := aenv) (n := n)]
   rfl
 
-/-- **★★ (A), on the COMPILER'S OWN OUTPUT.**  The same statement as `nparH_toPPM_denote`, but
+/-- **(A), on the COMPILER'S OWN OUTPUT.**  The same statement as `nparH_toPPM_denote`, but
 about the program the compiler actually emits for the `Circ` term `nparH n` — the two are tied by
 `nparH_toPPMH?_eq` at ancilla base `n` and slot base `outs.length` (the convention
 `lowerFlat_denote` fixes).  This is the shape `FormalRV.Descent.toPPM?_denote` has one tier up. -/
@@ -611,7 +578,7 @@ theorem nparH_magicT (a s k : Nat) :
   exact hLayerRots_countPi8 k
 
 
-/-! ## §2. (B) `measure_phase` — EMITTED DIRECTLY INTO PPM.
+/-! ## §2. (B) `measure_phase` — emitted directly into PPM.
 
 ### §2.1 The structural obstacle, in the theorems
 
@@ -654,7 +621,7 @@ theorem measurePhasePPM_ancIndep (a a' s m : Nat) :
         = lowerEGate a' s (mzList qs) ++ lowerEGate (a' + eAnc (mzList qs)) _ (EGate.mz q)
       rw [ih]; rfl
 
-/-! ### Numeric validation BEFORE the proof. -/
+/-! ### Numeric validation before the proof. -/
 
 -- the emitted program IS the explicit measure-then-reset sweep, wire 0 first
 #guard measurePhasePPM 0 0 3 ==
@@ -687,14 +654,9 @@ theorem measurePhasePPM_magicT (a s m : Nat) :
 
 /-! ### §2.4 Correctness — reusing `lowerMz_denote_basis` / `lowerMzList_denote_basis`. -/
 
-/-- `[R-Mz]` — the SINGLE measurement node.  On a basis state the block keeps only the consistent
-branch `outcome = x_q` and there returns `|x⟩` with wire `q` cleared.
-**This IS `lowerMz_denote_basis` (Shor/EGatePPMLowering.lean:247), reused verbatim.** -/
-theorem R_Mz (n q : Nat) (hq : q < n) (ω : Nat → Bool) (outs : List Bool) (x : Fin (2 ^ n)) :
-    (progDenote n ω outs (lowerMz outs.length q)).mulVec (Pi.single x (1 : ℂ))
-      = (if ω outs.length = (x : Nat).testBit q then (1 : ℂ) else 0)
-          • (Pi.single (clearBitFin n q hq x) (1 : ℂ) : Fin (2 ^ n) → ℂ) :=
-  lowerMz_denote_basis n q hq ω outs x
+/- `[R-Mz]`, the SINGLE measurement node, is `lowerMz_denote_basis` (Shor/EGatePPMLowering): on a
+basis state the block keeps only the consistent branch `outcome = x_q` and there returns `|x⟩`
+with wire `q` cleared. -/
 
 /-- **THE MEASUREMENT IS NOT UNITARY — a killed branch, exhibited.**  On the branch whose outcome
 disagrees with the state's bit, the block annihilates the vector.  This is precisely what no
@@ -703,24 +665,16 @@ rotation tier rather than extending it. -/
 theorem R_Mz_kills_branch (n q : Nat) (hq : q < n) (ω : Nat → Bool) (outs : List Bool)
     (x : Fin (2 ^ n)) (hω : ω outs.length ≠ (x : Nat).testBit q) :
     (progDenote n ω outs (lowerMz outs.length q)).mulVec (Pi.single x (1 : ℂ)) = 0 := by
-  rw [R_Mz n q hq ω outs x, if_neg hω, zero_smul]
+  rw [lowerMz_denote_basis n q hq ω outs x, if_neg hω, zero_smul]
 
-/-- `[R-MzSweep]` — the SWEEP, composed with `progDenote_append'`.
-**This IS `lowerMzList_denote_basis` (Shor/EGatePPMLowering.lean:294), reused verbatim.** -/
-theorem R_MzSweep (n : Nat) (L : List Nat) (hL : ∀ q ∈ L, q < n)
-    (ω : Nat → Bool) (outs : List Bool) (x : Fin (2 ^ n)) :
-    ∃ (sc : ℂ) (y : Fin (2 ^ n)),
-      (progDenote n ω outs (lowerEGate n outs.length (mzList L))).mulVec (Pi.single x (1 : ℂ))
-          = sc • (Pi.single y (1 : ℂ) : Fin (2 ^ n) → ℂ)
-        ∧ ∀ b, (y : Nat).testBit b
-            = EGate.applyNat (mzList L) (fun k => (x : Nat).testBit k) b :=
-  lowerMzList_denote_basis n L hL ω outs x
+/- `[R-MzSweep]`, the SWEEP composed with `progDenote_append'`, is `lowerMzList_denote_basis`
+(Shor/EGatePPMLowering). -/
 
-/-- **★★ (B) CLOSED: `measure_phase` COMPILES TO PPM AND MEASURES THE PHASE REGISTER.**
+/-- **(B) CLOSED: `measure_phase` COMPILES TO PPM AND MEASURES THE PHASE REGISTER.**
 
 On every branch the emitted program takes a basis state `|x⟩` to a scalar times a basis state
 `|y⟩` in which every phase wire `q < m` has been READ OUT and cleared, and every wire outside the
-phase register is untouched.  One application of `[R-MzSweep]`; the wire-by-wire conclusion comes
+phase register is untouched.  One application of `[R-MzSweep]` (`lowerMzList_denote_basis`); the wire-by-wire conclusion comes
 from the repo's own `applyNat_mzList_clears` / `applyNat_mzList_preserves`. -/
 theorem measurePhasePPM_denote_basis (n m : Nat) (hm : m ≤ n) (ω : Nat → Bool)
     (outs : List Bool) (x : Fin (2 ^ n)) :
@@ -735,7 +689,7 @@ theorem measurePhasePPM_denote_basis (n m : Nat) (hm : m ≤ n) (ω : Nat → Bo
       have := List.mem_reverse.mp hq
       exact List.mem_range.mp this
     omega
-  obtain ⟨sc, y, hy, hbits⟩ := R_MzSweep n (sweepWires m) hL ω outs x
+  obtain ⟨sc, y, hy, hbits⟩ := lowerMzList_denote_basis n (sweepWires m) hL ω outs x
   refine ⟨sc, y, hy, ?_, ?_⟩
   · intro q hq
     rw [hbits q]
@@ -768,7 +722,7 @@ theorem lowerMz_eq_bare_plus_correct (c q : Nat) :
       = [PPMStmt.measure c [⟨q, PKind.z⟩]] ++ [PPMStmt.correct [c] [⟨q, PKind.x⟩] []] := rfl
 
 
-/-! ## §3. (C) `QFTinv` — THE OBSTRUCTION, PROVED.
+/-! ## §3. (C) `QFTinv` — the obstruction, proved.
 
 ### §3.1 The four angles
 
@@ -806,7 +760,7 @@ theorem RAngle_val_ge (α : RAngle) : Real.pi / 8 ≤ α.val := by
   have hpi := Real.pi_pos
   cases α <;> simp [RAngle.val] <;> linarith
 
-/-- **★★ THE REPRESENTABILITY BOUNDARY, EXACTLY.**  The phase `π / 2 ^ e` is a discrete angle of
+/-- **THE REPRESENTABILITY BOUNDARY, EXACTLY.**  The phase `π / 2 ^ e` is a discrete angle of
 this IR **iff `e ≤ 3`**.  Both directions are proved: `e ≤ 3` by exhibiting the constructor,
 `e ≥ 4` because `π/2^e ≤ π/16 < π/8 ≤ α.val` for every `α`. -/
 theorem RAngle_representable_iff (e : Nat) :
@@ -847,11 +801,11 @@ theorem Rz_representable_iff (k : Nat) :
     (∃ α : RAngle, α.val = Real.pi / 2 ^ (k + 1)) ↔ k ≤ 2 := by
   rw [RAngle_representable_iff]; omega
 
-/-- **★★ THE `QFTinv` OBSTRUCTION.**  An inverse-QFT ladder rung at distance `d` is representable
+/-- **THE `QFTinv` OBSTRUCTION.**  An inverse-QFT ladder rung at distance `d` is representable
 in this rotation IR **iff `d ≤ 1`**.  An `m`-qubit `QFTinv` has `m(m−1)/2` rungs, of which only
 the `m−1` nearest-neighbour ones (`d = 1`) are representable; the remaining `(m−1)(m−2)/2 = Θ(m²)`
-need a phase that no SINGLE `RAngle` denotes (a SEQUENCE is not ruled out here — see the header's
-honest-scope note).  `QFTinv m` is therefore not compilable exactly by the single-angle route in this IR
+need a phase that no SINGLE `RAngle` denotes (a SEQUENCE is not ruled out here — see Scope in the
+module docstring).  `QFTinv m` is therefore not compilable exactly by the single-angle route in this IR
 for any `m ≥ 3` (at `m = 3` the rung between wires 0 and 2 already has `d = 2`). -/
 theorem QFTinv_rung_representable_iff (d : Nat) :
     (∃ α : RAngle, α.val = Real.pi / 2 ^ (d + 2)) ↔ d ≤ 1 := by
@@ -890,7 +844,7 @@ theorem QFTinv_expandPrims_fixed (args : List GExpr) :
   rw [QFTinv_primBody_none]
   rfl
 
-/-! ### §3.3 The SAME boundary, drawn independently by the repo's L1 cost model
+/-! ### §3.3 The same boundary, drawn independently by the repo's L1 cost model
 
 `rzCost` (GateLang.lean:~1060) files `k = 0,1,2` as `Z`/`S`/`T` and only `k ≥ 3` as needing
 synthesis.  That model was written for the cost ledger, with no knowledge of `RAngle` — and it
@@ -902,7 +856,7 @@ theorem rzCost_rot_iff (k : Nat) : rzCost k = { rot := 1 } ↔ 3 ≤ k := by
   | 2 => simp [rzCost]
   | (n + 3) => simp [rzCost]
 
-/-! ### §3.4 THE FROZEN PROGRAM, AFTER `prim` EXPANSION — what is left
+/-! ### §3.4 The frozen program, after `prim` expansion — what is left
 
 Expanding §0's environment over `shorProgram` (ShorFull.lean:33) replaces two of the three
 `prim`s by real bodies and leaves `QFTinv` standing.  The result STILL does not compile, and the
@@ -940,48 +894,24 @@ theorem shorProgram_expandPrims_rotsH?_none (env : VarEnv) (aenv : ArrEnv) (off 
 
 end FrozenProgram
 
-/-! ### §3.5 What the repo ALREADY has for the approximate route — survey, no new code
+/-! ### §3.5 The approximate route, and what compiling `QFTinv` exactly would cost
 
-Everything below EXISTS and is cited exactly; §3 builds none of it.
+This file does not compile `QFTinv`.  The banded (cutoff-2) inverse QFT in this rotation IR is
+`aqft2Schedule` (`PauliRotation/Compiler/QFTLadder.lean`; T-count `aqft2Schedule_countPi8`), its
+semantics is `PauliRotation/Correctness/ShorEndToEnd.lean` (`shorQPE_rots_denote`), and its error
+budget is `aqft_ladder_error_budget` (`Core/ApproxQFT.lean`): dropping every rung of distance
+`≥ c` costs at most `2π/2^c` in operator norm.  The semi-classical `scStage` gadgets
+(`Shor/Program/GidneyPrograms.lean`) replace `prim "QFTinv"` by measure-then-classically-controlled
+`Rz`; that removes the `ctrl` obstruction but not the `RAngle` one, since `Circ.cphaseC c b k`
+still needs the angle `π/2^(k+1)` (`Rz_representable_iff`).
 
-* **The banded (cutoff-2) inverse QFT, exactly in this rotation IR.**
-  `FormalRV/PauliRotation/Compiler/QFTLadder.lean`
-  - `csDagRots (t) : List Rot` (:45) — the kept `d = 1` rung (controlled-`S†` on the adjacent
-    pair) as THREE Z-type `π/8` rotations.
-  - `aqftLadderLow : Nat → List Rot` (:56), `aqft2Rots : Nat → List Rot` (:70),
-    `aqft2Schedule` (:74) — the whole banded inverse QFT.
-  - `aqft2Schedule_countPi8 (n) : countPi8 (aqft2Schedule (n+1)) = 3 * n` (:~110) — the
-    banded-IQFT T-count is `3·(m−1)`, exactly.
-  - `qpeRots (k) (oracle)` (:~133) and
-    `qpeSchedule_gate_countPi8 (n) (g) : countPi8 (qpeSchedule (n+1) (gateRots g))
-       = Gate.tcount g + 3 * n` (:~146) — QPE assembled, H-layer ++ oracle ++ banded IQFT.
-* **Its semantics.**  `FormalRV/PauliRotation/Correctness/ShorEndToEnd.lean`
-  - `ladderLow_denote (n) : ∀ t, t < n → seqDenote n (aqftLadderLow t)
-       = ((−i)·(√2/2)·phaseC (π/8))^t • ladderMat n t` (:~85).
-  - `bitRev_denote`, `swapRots_denote` (:~110) for the bit-reversal cascade; `shorQPE_rots_denote`
-    multiplies the blocks out with one explicit global phase.
-* **The error budget — DERIVED, not assumed.**  `FormalRV/QFT/AQFTCompile.lean`
-  - `compileLadder_isCliffordT (c) (hc : c ≤ 2) (rs) : IsCliffordT (compileLadder c rs)` (:108).
-  - `compileLadder_error_budget (c n : ℕ) (hcn : c ≤ n) :
-       ∑ m ∈ Finset.Ico c n, (Real.pi / 2 ^ m) ≤ 2 * Real.pi / 2 ^ c` (:138)
-    — the total operator-norm error of DROPPING every rung of distance `≥ c` is at most
-    `2π/2^c`.  Re-exported as `FormalRV/QFT/IQFTResource.lean:56`.
-  - Underneath: `ApproxQFT.dropRotationError_le` (per-rung `‖R_z(−π/2^m) − I‖ ≤ π/2^m`) and
-    `ApproxQFT.aqft_ladder_error_budget` (the geometric tail).
-* **The semi-classical route, which needs no coherent rung at all.**
-  `FormalRV/Shor/Program/GidneyPrograms.lean:192` — the `scStage`/`scIQFT` gadgets replace
-  `prim "QFTinv"` by measure-then-classically-controlled-`Rz`.  That moves the SAME angles into
-  `cif`-guarded `Rz`s: it removes the `ctrl` obstruction but NOT the `RAngle` one, since
-  `Circ.cphaseC c b k` still needs the angle `π/2^(k+1)` (`Rz_representable_iff`).
-
-**What compiling `QFTinv m` exactly would cost.**  Two independent things, neither of which is a
-small edit: (i) `RAngle` must gain unbounded `π/2^e` (it is a four-constructor enum threaded
-through `countPi8` = the T-count, `rotAnc`/`rotSlots`, `lowerRot`'s four branches and every
-`Rules.lean` merge law — i.e. the T-count would stop being a syntactic count); or (ii) each rung
-must be replaced by a Clifford+T SYNTHESIS of `Rz(π/2^e)` to accuracy `ε` (`Θ(log(1/ε))` T gates
-per rung, a Solovay–Kitaev/Ross–Selinger obligation the repo deliberately does not axiomatize —
-see the `rotation-tcount-aqft` note).  The banded route above avoids both by DROPPING the rungs
-and paying the proved `2π/2^c` error instead. -/
+Compiling `QFTinv m` exactly needs one of two changes, neither a small edit: (i) `RAngle` gains
+unbounded `π/2^e` (it is a four-constructor enum threaded through `countPi8` = the T-count,
+`rotAnc`/`rotSlots`, `lowerRot`'s four branches and every merge law, so the T-count would stop
+being a syntactic count); or (ii) each rung is replaced by a Clifford+T synthesis of `Rz(π/2^e)` to
+accuracy `ε` (`Θ(log(1/ε))` T gates per rung, a Solovay–Kitaev/Ross–Selinger obligation the repo
+does not axiomatize).  The banded route avoids both by dropping the rungs and paying the proved
+`2π/2^c` error instead. -/
 
 
 /-! ## §4. Axiom-cleanliness gates. -/
@@ -1010,9 +940,6 @@ and paying the proved `2π/2^c` error instead. -/
 #verify_clean FormalRV.Descent.Prims.R_NparH
 #verify_clean FormalRV.Descent.Prims.R_NparH_zero
 -- … the semantics, and (A) end to end …
-#verify_clean FormalRV.Descent.Prims.D_H
-#verify_clean FormalRV.Descent.Prims.D_Seq
-#verify_clean FormalRV.Descent.Prims.D_NparH
 #verify_clean FormalRV.Descent.Prims.hLayerRotsFrom_zero
 #verify_clean FormalRV.Descent.Prims.hLayerRots_axes
 #verify_clean FormalRV.Descent.Prims.nparH_toPPMH?_eq
@@ -1024,9 +951,7 @@ and paying the proved `2π/2^c` error instead. -/
 -- §2 (B) — measurement, direct to PPM …
 #verify_clean FormalRV.Descent.Prims.R_Measure_none
 #verify_clean FormalRV.Descent.Prims.R_Measure_toPPM_none
-#verify_clean FormalRV.Descent.Prims.R_Mz
 #verify_clean FormalRV.Descent.Prims.R_Mz_kills_branch
-#verify_clean FormalRV.Descent.Prims.R_MzSweep
 #verify_clean FormalRV.Descent.Prims.measurePhasePPM_ancIndep
 #verify_clean FormalRV.Descent.Prims.measurePhasePPM_cwidth
 #verify_clean FormalRV.Descent.Prims.measurePhasePPM_magicT

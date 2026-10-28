@@ -1,29 +1,17 @@
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.Core.GateDecompositions
 
 /-!
-# `BandProjBasis` — A BAND PROJECTOR KEEPS A BASIS STATE, OR KILLS IT
+# A band projector keeps a basis state, or kills it
 
-`bandProj dim ws bitAt` (`QParamMeaning.lean:179`) folds one `BaseUCom.proj` per band wire.
-Against `f_to_vec dim f` each factor either acts as the identity (its bit agrees with `f`) or
-annihilates (it disagrees) — so the fold is the identity exactly when EVERY cell agrees, and `0`
-otherwise.  There is no third case, and that is the whole of this file.
+This module proves that `bandProj dim ws bitAt` (`QParamMeaning.lean`), which folds one
+`BaseUCom.proj` per band wire, acts on `f_to_vec dim f` as the identity exactly when every cell
+agrees with `f`, and as `0` otherwise (`bandProj_mul_f_to_vec`, through the accumulator-general
+`projFold_mul_f_to_vec`).  There is no third case.
 
-★ **WHY IT LIVES HERE AND NOT WHERE IT WAS WRITTEN.**  Both theorems below were `private`/local to
-`Audit/TrivialCircuitFailsTheOutcomesColumn.lean`.  Nothing in them mentions a program, a lane or
-an artifact: they are facts about `bandProj` and `f_to_vec`, i.e. about the layer that DEFINES
-those.  Leaving them up there made them unreachable from any `Semantic/` module without importing
-a file that sits ABOVE the lane aggregators — `TrivialCircuitFailsTheOutcomesColumn` →
-`Audit.SemanticEnforcement` → `Audit.GidneyEkera2021.SemanticProof` — which is a BUILD CYCLE.
-`GidneyEkera2021/Semantic/UnlookPhaseup.lean` hit exactly that.
-
-⚠ The fix is EXTRACTION, not duplication: this is the ONE copy, and both
-`Audit/TrivialCircuitFailsTheOutcomesColumn.lean` and
-`Audit/GidneyEkera2021/Semantic/UnlookPhaseup.lean` now read it from here.  A second copy would be
-a second proof path for the same fact, which the chaining discipline forbids.
-
-(Recorded in memory as `the-general-rail-hides-behind-example-named-files`: the general rail
-repeatedly ends up inside an example-named file, and the cost is exactly this kind of cycle.)
+The theorems are facts about `bandProj` and `f_to_vec`, so they live with the layer that defines
+those; the readout, Hoare and audit semantic modules import them from here, which keeps them
+reachable without importing an audit aggregator.
 -/
 
 namespace FormalRV.QParamSpec.BasisBandProj

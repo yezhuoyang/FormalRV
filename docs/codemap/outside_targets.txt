@@ -1,39 +1,29 @@
-# ============================================================================
-#  MODULES OUTSIDE EVERY BUILD TARGET        python scripts/codemap/codemap.py outside
+# Modules outside every build target (`python3 scripts/codemap/codemap.py outside`).
 #
-#  THIS LIST MAY ONLY SHRINK.
+# A Lean module under FormalRV/ that neither FormalRV.lean (the default target) nor
+# FormalRV/Targets/All.lean imports, directly or through other modules. `lake build` does not check
+# these, so a statement in one of them is not a checked guarantee. The list may only shrink.
 #
-#  A Lean module under FormalRV/ that neither FormalRV.lean (the default target) nor
-#  FormalRV/Targets/All.lean imports, directly or through other modules.  `lake build` does not
-#  check these, so a statement in one of them is not a checked guarantee.  First recorded
-#  2026-10-10 from the import lines of the tree.
+# The check fails on a module outside the targets that is not listed (new unbuilt code: import it
+# from a target, or delete it) and on a listed module that was deleted or has joined a target
+# (`codemap.py outside --prune` deletes its line). Being listed says nothing about whether the
+# module compiles or who names it: `codemap.py module <path>` shows the scripts, OCaml sources and
+# CI steps that do.
 #
-#  The check fails on a module outside the targets that is not listed (new unbuilt code: import
-#  it from a target, or delete it) and on a listed module that was deleted or has joined a
-#  target (delete its line; `codemap.py outside --prune` does that).  Being listed says nothing
-#  about whether the module compiles or who names it: `codemap.py module <path>` shows the
-#  scripts, OCaml sources and CI steps that do.
-#
-#  Format: one module per line.
-# ============================================================================
+# Format: one module per line.
 FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseConsume
 FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseFamily
 FormalRV.Compile.Extraction.ContractedExtraction
-FormalRV.Compile.Lowering.Calls.DeclarationCall
-FormalRV.Compile.Lowering.Calls.PublicCall
 FormalRV.Compile.Lowering.Loops.DeclarationCeiling
 FormalRV.Compile.System.Physical.EncoderBackwards
 FormalRV.Compile.System.Physical.EncoderCodeContract
 FormalRV.Compile.System.Physical.EncoderConjugation
 FormalRV.Compile.System.Physical.EncoderWirePlacement
 FormalRV.Compile.System.Physical.EncoderZeroState
-FormalRV.Compile.System.Physical.FrameTraversal
-FormalRV.Compile.System.Physical.PublicFrame
 FormalRV.Compile.System.Physical.SignedEncoderPrimitives
 FormalRV.Compile.System.Physical.SignedEncoderTableau
 FormalRV.Compile.System.Physical.SignedEncoderTensor
 FormalRV.Compile.System.Physical.SignedEncoderWord
-FormalRV.Compile.System.Protocol.SystemTraversal
 FormalRV.Examples.AllocationExtents.Source
 FormalRV.Examples.AutomaticRenaming.Source
 FormalRV.Examples.CompiledMaintenance.Source
@@ -49,19 +39,15 @@ FormalRV.Examples.DeclarationCalls.Bindings
 FormalRV.Examples.DeclarationLoops.Bounds
 FormalRV.Examples.ExtractionTargets.Source
 FormalRV.Examples.FanOut.ReaderProd
-FormalRV.Examples.FrameTraversal.Inputs
 FormalRV.Examples.GlobalCapacity.Before
 FormalRV.Examples.GlobalCapacity.LookupNativeData
 FormalRV.Examples.GuardedInstrument.GuardValidationInput
 FormalRV.Examples.LocalGadgetScaling.IndexCancellation
 FormalRV.Examples.LocalGadgetScaling.LastUseOutputs
 FormalRV.Examples.PublicCalls.Arguments
-FormalRV.Examples.PublicCalls.Resources
 FormalRV.Examples.SelectorTransport.Source
 FormalRV.Examples.SourcePasses.Current.Effects
 FormalRV.QEC.Parametric.Render
-FormalRV.QParamPPM.QuarterRotPin
-FormalRV.QParamSpec.Hoare.RecordCollection
 FormalRV.QParamSpecPPM.Amplification.ResourceContraction
 FormalRV.QParamSpecPPM.ErrorRows.ErrorDefinitions
 FormalRV.QParamSpecPPM.ErrorRows.SpecErrorEmission
@@ -109,12 +95,8 @@ FormalRV.QParamSpecPPM.SpecTransport.ScopedExactSpecTransport
 FormalRV.QParamSpecPPM.SpecTransport.ScopedProducedSpec
 FormalRV.QParamSpecPPM.Surface.ReverseGadgets
 FormalRV.QParamSpecPPM.Surface.ScopedFromQppm
-FormalRV.QParamSpecSys.Composition.IdentityTransport
 FormalRV.QParamSpecSys.Materialize.IndexEquality
 FormalRV.QParamSpecSys.Materialize.LastUse
-FormalRV.QParamSpecSys.SSA.CompositionalSSA
-FormalRV.QParamSpecSys.SSA.SSAFrames
-FormalRV.QParamSpecSys.Services.IdentityServices
 FormalRV.QParamSpecSys.Tests.MachineUnitsTests
 FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
 FormalRV.Tools.NExprCanon

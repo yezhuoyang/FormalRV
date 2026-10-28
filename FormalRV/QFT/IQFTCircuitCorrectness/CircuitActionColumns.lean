@@ -1,5 +1,18 @@
-/- IQFTCircuitCorrectness — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QFT.IQFTCircuitCorrectness.OneAndTwoQubitCorrectness
+
+/-!
+# Two-qubit inverse-QFT correctness by basis columns
+
+This module, part 2 of `IQFTCircuitCorrectness`, computes the action of `real_QFTinv2_candidate` on
+each two-qubit basis vector (`real_QFTinv2_candidate_on_basis_zero` to
+`real_QFTinv2_candidate_on_basis_three`) and assembles the matrix equality
+`uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix`, hence `uc_eval_real_QFTinv_eq_IQFT_matrix_two`. It
+derives the two-qubit action on a Fourier state (`real_QFTinv_two_on_fourier_state`) and, given
+matrix correctness, on Fourier-weighted Kronecker states
+(`real_QFTinv_on_fourier_weighted_kron_state_from_matrix_correct`). It also collects index-split and
+phase lemmas for the arbitrary-width proof (`IQFT_matrix_apply`, `IQFT_index_split`,
+`iqft_index_reconstruct`, `inv_sqrt_pow_two_succ_factor`).
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
@@ -23,16 +36,6 @@ lemma f_to_vec_two_eq (f : Nat → Bool) :
   congr 1
   by_cases h0 : f 0 = true <;> by_cases h1 : f 1 = true <;>
     simp [funbool_to_nat, h0, h1]
-
-/-- `(√2/2)² = 1/2` over `ℂ`. -/
-lemma sqrt_two_half_sq :
-    (Real.sqrt 2 / 2 : ℂ) * (Real.sqrt 2 / 2 : ℂ) = (1/2 : ℂ) := by
-  rw [show (Real.sqrt 2 / 2 : ℂ) * (Real.sqrt 2 / 2 : ℂ) =
-       ((Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ)) / 4 from by ring]
-  rw [show (Real.sqrt 2 : ℂ) * Real.sqrt 2 =
-       ((Real.sqrt 2 * Real.sqrt 2 : ℝ) : ℂ) from by push_cast; ring]
-  rw [Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-  push_cast; norm_num
 
 /-- `exp(-(π·I)) = -1`. -/
 lemma exp_neg_pi_I : Complex.exp (-((Real.pi : ℂ) * Complex.I)) = -1 := by
@@ -85,7 +88,7 @@ lemma sqrt_two_half_smul_sandwich (e : ℂ) :
     (Real.sqrt 2 / 2 : ℂ) * (e * (Real.sqrt 2 / 2 : ℂ)) = (1/2 : ℂ) * e := by
   rw [show (Real.sqrt 2 / 2 : ℂ) * (e * (Real.sqrt 2 / 2 : ℂ))
         = ((Real.sqrt 2 / 2 : ℂ) * (Real.sqrt 2 / 2 : ℂ)) * e from by ring]
-  rw [sqrt_two_half_sq]
+  rw [sqrt2_div2_sq]
 
 /-- **Column 0: candidate on `|0⟩`.** Direct chain via `f_to_vec_SWAP`,
 `f_to_vec_H_uc_eval`, `controlled_Rz_acts_on_basis_correct`. -/
@@ -117,7 +120,7 @@ theorem real_QFTinv2_candidate_on_basis_zero :
              show (nat_to_funbool 2 0 0) = false from by decide,
              show (nat_to_funbool 2 0 1) = false from by decide]
   simp
-  rw [smul_smul, smul_smul, smul_smul, smul_smul, sqrt_two_half_sq]
+  rw [smul_smul, smul_smul, smul_smul, smul_smul, sqrt2_div2_sq]
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module
 
@@ -151,7 +154,7 @@ theorem real_QFTinv2_candidate_on_basis_one :
              show (nat_to_funbool 2 1 1) = true from by decide]
   simp
   rw [exp_neg_pi_I, exp_neg_three_pi_half_I]
-  simp only [smul_smul, sqrt_two_half_sq, sqrt_two_half_smul_sandwich]
+  simp only [smul_smul, sqrt2_div2_sq, sqrt_two_half_smul_sandwich]
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module
 
@@ -185,7 +188,7 @@ theorem real_QFTinv2_candidate_on_basis_two :
              show (nat_to_funbool 2 2 1) = false from by decide]
   simp
   rw [exp_neg_pi_I, exp_neg_two_pi_I, exp_neg_three_pi_I]
-  rw [smul_smul, smul_smul, smul_smul, smul_smul, sqrt_two_half_sq]
+  rw [smul_smul, smul_smul, smul_smul, smul_smul, sqrt2_div2_sq]
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module
 
@@ -219,7 +222,7 @@ theorem real_QFTinv2_candidate_on_basis_three :
              show (nat_to_funbool 2 3 1) = true from by decide]
   simp
   rw [exp_neg_three_pi_half_I, exp_neg_three_pi_I, exp_neg_nine_pi_half_I]
-  simp only [smul_smul, sqrt_two_half_sq, sqrt_two_half_smul_sandwich]
+  simp only [smul_smul, sqrt2_div2_sq, sqrt_two_half_smul_sandwich]
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module
 

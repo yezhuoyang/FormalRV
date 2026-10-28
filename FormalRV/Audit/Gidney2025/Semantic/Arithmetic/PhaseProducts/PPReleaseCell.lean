@@ -1,35 +1,35 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.PPReleaseCell —
-  ★★★★★★ **STEP 4 OF `lookupPP`: `powerProductRelease`'s CELL, AS AN `MxLC` LEDGER.**
-
-  The release is Gidney's measurement-based AND-uncompute, one cell per power-product ancilla:
-
-      H(ppBase + S + 2^(k-1-i))
-      measure (ppBase + S + 2^(k-1-i)) ↦ c[slot]
-      when c[slot]:
-        CZ(ppBase + S, addrBase + k - 1 - i)
-        X(ppBase + S + 2^(k-1-i))
-
-  ── WHAT MAKES THIS TRACTABLE, AND IT IS ALL REUSE ───────────────────────────
-  `MeasAdderState.mxInto_chan_mixture` is EXACTLY this shape already — measured ancilla `j`,
-  record slot `s`, and an arbitrary `when`-body prefix `Pc` subject to one hypothesis: that `Pc`
-  FIXES every scaled basis state.  A `CZ` is diagonal, so it does.
-
-  ⚠ AND THE `.prog`'s `CZ` LOWERS TO `controlled_Rz`, NOT TO `BaseUCom.CZ`.  `Circ.CZ a b` is
-  DEFINED as `.ctrl a (.Rz b 0)` (`QParam/GateLang.lean:484`), which takes `Circ.toBaseCom`'s
-  special controlled-phase arm — the 5-leaf `controlled_Rz` term.  So the fixup hypothesis is
-  discharged by `CircMzFragment.cphase_channel_pureOf`, the lemma for the term that is actually
-  emitted, and NOT by anything about `BaseUCom.CZ`.
-
-  ★ THE AND CONSTRAINT IS NOT NEEDED HERE, AND THAT IS WORTH SAYING.  `MeasuredANDUncompute`'s
-  `measANDUncompute_perfect` needs `f c = f a && f b` because it preserves COHERENCE across a
-  superposition.  On a single basis state the released ancilla lands at `|0⟩` in BOTH branches
-  whatever it held, and the phases are global.  `lookupPP`'s `assumes` is a basis state, so the
-  weaker fact is the right one — and it is the one `MxLC` is stated in.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableLoop
 import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMzFragment
+import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
+
+/-!
+# `powerProductRelease`'s cell and body as an `MxLC` ledger
+
+This module gives the semantics of `powerProductRelease`, Gidney's measurement-based AND-uncompute, as an
+`MxLC` mixture ledger. One cell per power-product ancilla is
+
+  H(ppBase + S + 2^(k-1-i))
+  measure (ppBase + S + 2^(k-1-i)) ↦ c[slot]
+  when c[slot]:
+    CZ(ppBase + S, addrBase + k - 1 - i)
+    X(ppBase + S + 2^(k-1-i))
+
+and `MxLC_relCell` states it, from `MeasAdderState.mxInto_chan_mixture`, whose `when`-body prefix must fix
+every scaled basis state (`cphase_fixes_smul_pureOf`). The module gives generic `MxLC` loop rules, flat and
+variable-width (`MxLC_loop`, `MxLC_loopVar`), the measured phase as one ledger (`MxLC_relMeasPhase`), and
+the trailing pure loops (`relUndo`, `relUndo_pure`). `PPReleaseLowering` shows that the parsed body lowers
+to the command described here.
+
+## Notes
+
+The `.prog`'s `CZ` lowers to `controlled_Rz`, not to `BaseUCom.CZ`: `Circ.CZ a b` is `.ctrl a (.Rz b 0)`,
+which takes `Circ.toBaseCom`'s controlled-phase arm, so the fixup hypothesis is discharged by
+`CircMzFragment.cphase_channel_pureOf`. The AND constraint `f c = f a && f b` that
+`measANDUncompute_perfect` needs for coherence is not needed here: on a single basis state the released
+ancilla lands at `|0⟩` in both branches and the phases are global, and `lookupPP`'s `assumes` is a basis
+state.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,22 +45,22 @@ open FormalRV.Framework (update update_comm)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture)
 open FormalRV.Framework.BaseCom (c_eval c_eval_smul)
 
-/-! ## §1.  THE FIXUP FIXES EVERY SCALED BASIS STATE. -/
+/-! ## §1.  The fixup fixes every scaled basis state. -/
 
-/-- ★ the `when`-body's phase half is DIAGONAL, so it returns every scaled basis state unchanged —
+/-- the `when`-body's phase half is DIAGONAL, so it returns every scaled basis state unchanged —
 `mxInto_chan_mixture`'s one hypothesis, discharged for the term the `.prog` actually lowers to. -/
 theorem cphase_fixes_smul_pureOf (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b)
     (lam : ℝ) (z : ℂ) (g : Nat → Bool) :
     c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
         (z • pureOf dim g) = z • pureOf dim g := by
-  -- ⚠ `pureOf` is declared TWICE (`Corpus/Rail` and `CircTwoRailBridge`); they are the SAME term,
+  -- `pureOf` is declared TWICE (`Corpus/Rail` and `CircTwoRailBridge`); they are the SAME term,
   --   so the shipped lemma transports by an ascribed `have`, not by `rw`.
   have hfix : c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
       (pureOf dim g) = pureOf dim g :=
     FormalRV.Shor.ProgramAdapters.CircMzFragment.cphase_channel_pureOf dim a b ha hb hab lam g
   rw [c_eval_smul, hfix]
 
-/-! ## §2.  THE CELL, AS AN `MxLC`. -/
+/-! ## §2.  The cell, as an `MxLC`. -/
 
 /-- one release cell: `H anc ; measure anc ↦ slot ; when slot : (CZ a b ; X anc)`. -/
 noncomputable def relCell (dim a b anc slot : Nat) (lam : ℝ) : BaseCom dim :=
@@ -71,7 +71,7 @@ noncomputable def relCell (dim a b anc slot : Nat) (lam : ℝ) : BaseCom dim :=
           (Com.embedU (BaseUCom.X anc)))
         Com.cskip))
 
-/-- ★★★★★★★ **THE RELEASE CELL RETURNS ITS ANCILLA TO `|0⟩`, AT THE COST OF ONE RECORD BIT.**
+/-- **THE RELEASE CELL RETURNS ITS ANCILLA TO `|0⟩`, AT THE COST OF ONE RECORD BIT.**
 
 The output is a MIXTURE over that bit — which is what `bandMix … 1` is — and the qubit register
 lands on `update f anc false` in both branches.  This is the ledger `lookupPP`'s row consumes. -/
@@ -91,8 +91,7 @@ theorem MxLC_relCell (dim a b anc slot : Nat) (hanc : anc < dim) (hslot : slot <
   rw [Nat.add_zero, smul_add]
   exact add_comm _ _
 
-
-/-! ## §3.  ★★★★★★ GENERIC `MxLC` LOOP RULES — flat and VARIABLE-WIDTH.
+/-! ## §3.  Generic `MxLC` loop rules — flat and variable-width.
 
 `Corpus/MeasAdder/Proof.MxLC_revLoop` is the only loop rule in the tree and it is welded to the
 measured adder's own `vMInt`/`vRevSeg` actions.  `powerProductRelease` needs two things it cannot
@@ -101,11 +100,6 @@ DIFFERENT WIDTHS (outer trip `i` releases `2^(k-1-i) - 1` cells, so the width SH
 
 Both are proved here from `MxLC_seq'`, and both are generic: nothing below mentions `lookupPP`.
 ⇒ They belong upstream next to `MxLC`; they are here because that file is frozen for this session. -/
-
-/-- the accumulated basis action of the first `m` blocks. -/
-def actFold (act : Nat → BasisFn → BasisFn) : Nat → BasisFn → BasisFn
-  | 0,     f => f
-  | m + 1, f => act m (actFold act m f)
 
 /-- prefix sum of the block widths. -/
 def wsum (w : Nat → Nat) : Nat → Nat
@@ -122,7 +116,7 @@ theorem Frames_actFold {Bw : Nat} {act : Nat → BasisFn → BasisFn} :
       show act m (actFold act m (update g s b)) = update (act m (actFold act m g)) s b
       rw [ih (fun i hi => h i (by omega)) g s b hs, h m (by omega) _ s b hs]
 
-/-- ★★★★★★★ **THE VARIABLE-WIDTH `MxLC` LOOP RULE.**  Block `i` owns the record band
+/-- **THE VARIABLE-WIDTH `MxLC` LOOP RULE.**  Block `i` owns the record band
 `[base + wsum w i, base + wsum w i + w i)`; the loop owns their concatenation. -/
 theorem MxLC_loopVar {dim : Nat} (Bw base : Nat) (hBw : Bw ≤ base)
     (w : Nat → Nat) (blk : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn) :
@@ -148,7 +142,7 @@ theorem MxLC_loopVar {dim : Nat} (Bw base : Nat) (hBw : Bw ≤ base)
         (hblk m (by omega))
         (Frames_actFold m (fun i hi => hframe i (by omega))) (hframe m (by omega))
 
-/-- ★ the flat case — every block one record bit wide. -/
+/-- the flat case — every block one record bit wide. -/
 theorem MxLC_loop {dim : Nat} (Bw base : Nat) (hBw : Bw ≤ base)
     (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn) (m : Nat)
     (hcell : ∀ i, i < m → MxLC dim (base + i) 1 (cell i) (act i))
@@ -164,7 +158,7 @@ theorem MxLC_loop {dim : Nat} (Bw base : Nat) (hBw : Bw ≤ base)
     (fun i hi => by rw [hw i]; exact hcell i hi) hframe
   rwa [hw m] at this
 
-/-! ## §4.  ★★★★★★★ THE WHOLE MEASURED PHASE OF `powerProductRelease`, AS ONE `MxLC`.
+/-! ## §4.  The whole measured phase of `powerProductRelease`, as one `MxLC`.
 
     for 0 ≤ i < k:
       for 1 ≤ S < 2^(k-1-i):
@@ -223,13 +217,13 @@ theorem MxLC_relInnerBlk (dim k addrBase ppBase i sbase : Nat) (lam : ℝ)
   · have hp := hpow s hs
     exact Frames_update_false _ _ (by omega)
 
-/-! ### §4b.  THE OUTER LOOP, AND THE BAND WIDTH THE `.prog` DECLARES. -/
+/-! ### §4b.  The outer loop, and the band width the `.prog` declares. -/
 
 /-- outer trip `i` releases `2^(k-1-i) - 1` cells — the width SHRINKS with `i`. -/
 def relW (k i : Nat) : Nat := 2 ^ (k - 1 - i) - 1
 
-/-- ★ **THE PREFIX SUM, IN ADDITIVE FORM** — stated as `+` so no ℕ-subtraction appears in the
-induction.  ⚠ `2^(k-1-m)` doubling to `2^(k-m)` is where `m < k` is spent. -/
+/-- **THE PREFIX SUM, IN ADDITIVE FORM** — stated as `+` so no ℕ-subtraction appears in the
+induction.  `2^(k-1-m)` doubling to `2^(k-m)` is where `m < k` is spent. -/
 theorem wsum_relW (k : Nat) : ∀ m : Nat, m ≤ k →
     wsum (relW k) m + 2 ^ (k - m) + m = 2 ^ k := by
   intro m
@@ -250,7 +244,7 @@ theorem wsum_relW (k : Nat) : ∀ m : Nat, m ≤ k →
       show wsum (relW k) m + (2 ^ (k - 1 - m) - 1) + 2 ^ (k - 1 - m) + (m + 1) = 2 ^ k
       omega
 
-/-- ★ …hence the whole measured phase owns exactly `2^k - k - 1` record bits — `toffLk(k)`, the
+/-- …hence the whole measured phase owns exactly `2^k - k - 1` record bits — `toffLk(k)`, the
 width `Gidney2025.prog` declares on the gadget (`c: cb + 2^k - k - 1`). -/
 theorem wsum_relW_full (k : Nat) : wsum (relW k) k + 1 + k = 2 ^ k := by
   have h := wsum_relW k k (le_refl k)
@@ -262,7 +256,7 @@ noncomputable def relMeasPhase (dim k addrBase ppBase cb : Nat) (lam : ℝ) : Ba
     (fun acc i => Com.useq acc
       (relInnerBlk dim k addrBase ppBase i (cb + wsum (relW k) i) lam)) Com.cskip
 
-/-- ★★★★★★★★ **THE MEASURED PHASE RETURNS EVERY POWER-PRODUCT ANCILLA TO `|0⟩`,
+/-- **THE MEASURED PHASE RETURNS EVERY POWER-PRODUCT ANCILLA TO `|0⟩`,
 OWNING EXACTLY THE RECORD BAND THE ARTIFACT DECLARES.** -/
 theorem MxLC_relMeasPhase (dim k addrBase ppBase cb : Nat) (lam : ℝ)
     (hpp : ppBase + 2 ^ k ≤ dim) (haddr : addrBase + k ≤ ppBase)
@@ -273,7 +267,7 @@ theorem MxLC_relMeasPhase (dim k addrBase ppBase cb : Nat) (lam : ℝ)
     intro i hi
     have h1 := wsum_relW k (i+1) (by omega)
     have h2 := wsum_relW_full k
-    -- ⚠ omega cannot do `2^n ≥ n+1`; supply it.
+    -- omega cannot do `2^n ≥ n+1`; supply it.
     have h3 : k - i - 1 < 2 ^ (k - i - 1) := by
       exact Nat.lt_two_pow_self
     have h4 : k - (i+1) = k - i - 1 := by omega
@@ -296,7 +290,7 @@ theorem MxLC_relMeasPhase (dim k addrBase ppBase cb : Nat) (lam : ℝ)
       omega
     omega
 
-/-! ### §4c.  THE TRAILING PURE LOOPS, AND THE WHOLE GADGET.
+/-! ### §4c.  The trailing pure loops, and the whole gadget.
 
     for 0 ≤ i < k: CX(addrBase + i, ppBase + 2^i)
     X(ppBase)
@@ -305,7 +299,7 @@ These undo `powerProduct`'s own prefix.  They MEASURE NOTHING, and a pure gadget
 record width `0` — so they compose onto the measured phase with `MxLC_seq'` at `k := 0`, with no
 new machinery. -/
 
-/-- ★ a pure gadget on the right of an `MxLC`.  (`MxLC_pure_seq` in `Corpus/MeasAdder/Proof` is the
+/-- a pure gadget on the right of an `MxLC`.  (`MxLC_pure_seq` in `Corpus/MeasAdder/Proof` is the
 mirror image — pure on the LEFT — and does not cover this.) -/
 theorem MxLC_pure_right {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
     (Fa Fb : BasisFn → BasisFn) (hBw : Bw ≤ base)
@@ -316,7 +310,7 @@ theorem MxLC_pure_right {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
   FormalRV.Examples.MeasAdder.MxLC_seq' Bw base m 0 m A B Fa Fb hBw (by omega)
     ha (fun f _ => hb f) hFa hFb
 
-/-- ★ a loop of PURE cells is pure. -/
+/-- a loop of PURE cells is pure. -/
 theorem pure_loop {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn) :
     ∀ (m : Nat),
       (∀ i, i < m → ∀ f, c_eval (cell i) (pureOf dim f) = pureOf dim (act i f)) →
@@ -374,7 +368,7 @@ theorem relUndo_pure (dim k addrBase ppBase : Nat) (hpp : ppBase + 2 ^ k ≤ dim
     c_eval_x_pure dim ppBase (by omega) _]
   rfl
 
-/-! ### §4d.  ★★★★★★★★ THE WHOLE `powerProductRelease`, AS ONE `MxLC`. -/
+/-! ### §4d.  The whole `powerProductRelease`, as one `MxLC`. -/
 
 theorem Frames_relUndoAct (Bw addrBase ppBase i : Nat)
     (hw : ppBase + 2 ^ i < Bw) (ha : addrBase + i < Bw) :
@@ -418,7 +412,7 @@ theorem Frames_relUndoAll (k addrBase ppBase : Nat) (haddr : addrBase + k ≤ pp
 noncomputable def ppReleaseCom (dim k addrBase ppBase cb : Nat) (lam : ℝ) : BaseCom dim :=
   Com.useq (relMeasPhase dim k addrBase ppBase cb lam) (relUndo dim k addrBase ppBase)
 
-/-- ★★★★★★★★ **`powerProductRelease` RETURNS THE WHOLE POWER-PRODUCT REGISTER TO `|0⟩`,
+/-- **`powerProductRelease` RETURNS THE WHOLE POWER-PRODUCT REGISTER TO `|0⟩`,
 OWNING EXACTLY THE `2^k - k - 1` RECORD BITS THE ARTIFACT DECLARES.**
 
 The measured phase (§4b) clears every AND ancilla into a mixture over its own record band; the two
@@ -442,8 +436,7 @@ theorem MxLC_ppRelease (dim k addrBase ppBase cb : Nat) (lam : ℝ)
     omega
   omega
 
-/-! ## §4.  WHAT REMAINS OF `powerProductRelease`.
-
+/-! ## §4.  What remains of `powerProductRelease`.
 
 DONE here: the CELL, which is the piece that carries the measurement and was the reason this stage
 was costed as a fresh lane.  It turned out to be reuse: `mxInto_chan_mixture` is exactly the
@@ -453,7 +446,7 @@ was costed as a fresh lane.  It turned out to be reuse: `mxInto_chan_mixture` is
 REMAINING:
   * the DOUBLE LOOP over `(i, S)` — `MxLC_seq'` / `MxLC_revLoop` (`Corpus/MeasAdder/Proof`) are the
     fold rules; the record slot of trip `(i, S)` is `cb + (2^i - 1)*2^(k-i) - i + (S-1)`, and the
-    ⚠ SPELLING IS LOAD-BEARING (the `.prog` comment at `Gidney2025.prog:2100` records that
+    SPELLING IS LOAD-BEARING (the `.prog` comment at `Gidney2025.prog:2100` records that
     `normE` folds `(2^i - 1)*2^(k-i)` to `cb` at the first trip and REFUSES the arithmetically
     identical `2^k - 2^(k-i)`).
   * the two trailing pure loops (`CX(addrBase+i, ppBase+2^i)`, `X(ppBase)`) — `MxLC_pure_seq`.

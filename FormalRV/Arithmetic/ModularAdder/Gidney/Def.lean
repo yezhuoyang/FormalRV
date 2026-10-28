@@ -1,36 +1,22 @@
-/-
-  FormalRV.Arithmetic.ModularAdder.Gidney.Def
-  ───────────────────────────────────────────
-  THE definitions of the Gidney-based modular adder `(x + c) mod N`, as concrete
-  `Gate`-IR data built on the patched Gidney ripple-carry adder
-  (`gidney_adder_full_faithful_no_measurement_patched`). **Definitions only —
-  no proofs.**
-
-  THE adder is `modAddConstGate bits N c` (and its controlled form
-  `controlledModAddConstGate`), assembled from the patched Gidney adder by the
-  textbook modular-reduction pipeline:
-    addConstGate c        := load c into read reg ; patched adder ; unload  (target += c)
-    subConstGate N        := addConstGate (2^bits − N)                       (two's-complement)
-    conditionalAddConstGate := same, masked by a flag                       (no CCCX)
-    modAddConstGate N c   := add c ; sub N ; copy high bit → flag ;
-                             conditional add-back N ; uncompute flag         (target = (x+c) mod N)
-
-  A standalone modular MULTIPLIER (`modMultConstGate`, `modMultInPlace`) is also
-  defined here by repeating the controlled modular adder over multiplier bits.
-
-  Where to look next:
-    • Correctness : `Gidney/Correctness.lean`
-    • Resource    : `Gidney/Resource.lean`
-    • Supporting proofs : `Gidney/PowerOfTwoCase.lean`, `Gidney/ForwardFaithfulness.lean`,
-      `Gidney/ControlledPipeline.lean`, `Gidney/SwapSemantics.lean`.
-
-  NOTE: this Gidney modular adder is fully verified but STANDALONE; the verified
-  Shor multiplier uses the Cuccaro/SQIR family (`ModularAdder.Cuccaro`).
--/
 import FormalRV.Arithmetic.RippleCarryAdder
 import Mathlib.Data.Nat.Bitwise
 
-namespace FormalRV.BQAlgo
+/-!
+# Definitions of the Gidney-based modular adder and multiplier
+
+This module defines, as `Gate`-IR data and without proofs, the Gidney-based modular adder `(x + c) mod N`
+built on the patched Gidney ripple-carry adder `gidney_adder_full_faithful_no_measurement_patched`.
+`addConstGate` loads a constant into the read register around the patched adder, `subConstGate` adds the
+two's complement `2^bits - N`, and `conditionalAddConstGate` masks the constant by a flag;
+`modAddConstGate` composes add `c`, subtract `N`, copy the high bit to a flag (`copyTargetHighBitToFlag`),
+conditional add-back of `N` and the flag uncompute `flagUncomputeGate`, and `controlledModAddConstGate` is
+its controlled form. It also defines a standalone modular multiplier that repeats the controlled modular
+adder over the multiplier bits (`modMultConstGate`, the in-place `modMultInPlace`), together with the swap
+primitives `qubit_swap`, `register_swap` and `reverse_register_swap`. This adder is standalone: the
+verified Shor multiplier uses the Cuccaro/SQIR family `ModularAdder.Cuccaro`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -46,49 +32,15 @@ def modAddConstSpec (N c x : Nat) : Nat := (x + c) % N
 adder implements natively without any extra circuitry). -/
 def addConstPow2Spec (bits c x : Nat) : Nat := (x + c) % 2^bits
 
-/-! ## Modular reduction by arbitrary N — missing pieces
+/-! ## Modular reduction by arbitrary N
 
-To implement `(x + c) mod N` for general `N` (the actual modular
-adder needed by modular multiplication), the standard construction
-requires:
-
-1. **Constant addition over `n+1` bits** (room for carry-out).  Use
-   `gidney_adder_full_faithful_no_measurement_patched (bits + 1)` to
-   compute `t := x + c` with a "free" overflow bit in the target.
-
-2. **Constant subtraction**: a gate `sub_const_gate N` that computes
-   `t := t - N` in two's complement, leaving an overflow/underflow
-   flag in a dedicated ancilla bit.  Missing.
-
-3. **Comparator / sign-bit extraction**: detect whether `t ≥ N` by
-   checking the borrow-out of step 2.  Missing.
-
-4. **Controlled add-back of `N`**: a CCX-controlled version of step 1
-   that re-adds `N` when the sign bit indicates underflow.  Missing.
-
-5. **Uncompute the comparison flag** by re-comparing `t` against `N`
-   (or by some other reversible-flag-clearing scheme).  Missing.
-
-None of these primitives currently exist in `BQAlgo/*`.  Building
-each one is itself a multi-step task analogous to the patched-Gidney-
-adder work just completed.  Estimated scope: ~3-5 ticks of
-infrastructure work (one tick each per missing primitive plus one
-tick to compose them).
-
-The next concrete sub-target is `sub_const_gate` — the reversible
-constant-subtraction gate.  The simplest construction reuses the
-patched Gidney adder via `x - N = x + (2^bits - N)`, treating the
-subtraction as addition of the two's-complement representation of
-`-N` (mod `2^bits`).  That reduces the problem to:
-
-  given the patched adder for `(x + c') mod 2^bits` (where `c' = 2^bits - N`),
-  prove that the result satisfies the borrow-flag interpretation that
-  comparator + conditional add-back will need.
-
-This is a clean follow-up tick.
-
-The `patched_adder_add_const_pow2_bundled` primitive above is the
-key building block — every subsequent step reuses it. -/
+`(x + c) mod N` for general `N` is computed at width `bits + 1`, so that the high target bit can
+carry the comparison: add `c` (`addConstGate`), subtract `N` as wraparound addition of its two's
+complement (`subConstGate`), copy the high target bit, which is `decide (x + c < N)`, to a flag
+qubit (`copyTargetHighBitToFlag`), add `N` back under that flag (`conditionalAddConstGate`) and
+clear the flag (`flagUncomputeGate`).  `modAddConstGate` composes the five steps.  Each step is
+defined below; the proofs about them are in the other `ModularAdder/Gidney` modules, starting
+from `patched_adder_add_const_pow2_bundled`. -/
 
 /-! ## Wraparound subtract-constant primitive
 
@@ -108,62 +60,20 @@ appropriate side conditions. -/
 /-- Wraparound spec for subtraction by `N` modulo `2^bits`. -/
 def subConstPow2Spec (bits N x : Nat) : Nat := (x + (2^bits - N)) % 2^bits
 
-/-! ## Underflow/borrow flag — missing infrastructure
+/-! ## Underflow/borrow flag
 
-The natural way to detect underflow (i.e., whether `x < N` at the
-input) is to expose a "borrow flag" bit in the output.  In a
-standard reversible subtractor this is the carry-out of the
-high bit, which would naturally live at position `carry_idx bits`
-(= `3*bits + 2`) — but `gidney_adder_full_faithful_no_measurement_patched bits`
-operates on `adder_n_qubits bits = 3*bits + 2` qubits, indexed
-`0..3*bits + 1`, and **does not include** position `carry_idx bits`.
-Additionally, the patch's carry-clearing zeroes all carries that
-ARE in range, removing the candidate flag from the in-range carries
-as well.
-
-To extract the borrow flag we need ONE of:
-
-1. **Widen the adder** to `bits + 1` bits.  The high bit of the
-   wider target register would directly encode the borrow (and the
-   spec becomes `(x + (2^bits - N))` without the mod — the high bit
-   is the wraparound indicator).  Requires re-instantiating the
-   patched-adder primitive at width `bits + 1`, with the "extra"
-   read bit forced to zero.  Two of the existing free qubit slots
-   (positions `3*bits, 3*bits + 1`) already provide r[bits] and
-   t[bits], so this only requires extending the adder definition,
-   not allocating more qubits.
-
-2. **Add a separate comparison circuit**: after the subtraction,
-   compare `target` to `x` (or equivalently check the high bit of
-   `target` under a specific encoding).  This introduces a new gate
-   primitive — at minimum a controlled-CX cascade that XORs an
-   ancilla flag based on the comparison result.  Then the flag
-   needs to be reversibly uncomputed before reuse.
-
-3. **Hand-craft a borrow-flag-aware variant** of the Gidney adder
-   itself, where one of the existing ancillas is repurposed as the
-   borrow output rather than being cleared by the patch.  Departs
-   from the proved patched-adder primitive.
-
-The cleanest path (lowest risk, maximum reuse) is **option 1**: a
-`(bits+1)`-bit version of the patched-adder primitive applied to a
-zero-padded input.  The borrow is then literally `target_val
-(bits+1) (...) ≥ 2^bits`, or equivalently the function
-`gidney_target_val_high_bit (bits+1) (...)`.
-
-This is the next concrete sub-target for the modular-addition layer.
-For this iteration, the wraparound subtraction primitive
-(`patched_adder_sub_const_pow2` + split-case lemmas) is complete
-under the existing infrastructure. -/
+The borrow of a subtraction would naturally be the carry-out at `carry_idx bits`
+(= `3*bits + 2`), but `gidney_adder_full_faithful_no_measurement_patched bits` operates on
+`adder_n_qubits bits = 3*bits + 2` qubits, indexed `0..3*bits + 1`, so that position is outside
+it, and the patch clears the carries that are in range.  The flag is therefore taken from the
+adder widened to `bits + 1` bits on a zero-padded input: the high bit of the wider target register
+encodes the borrow, and the slots `3*bits` and `3*bits + 1` that hold `r[bits]` and `t[bits]` are
+already inside `adder_n_qubits (bits + 1)`. -/
 
 /-! ## Widened subtraction with borrow flag extraction
 
-The "underflow flag" / "comparison flag" / "borrow bit" is the
-canonical missing piece between wraparound subtraction and the full
-modular adder.  Following the path noted above, we instantiate the
-patched Gidney adder at width `bits + 1` and prove that the high
-target bit (bit at position `bits`) is exactly the comparison flag
-`decide (x < N)`. -/
+At width `bits + 1` the high target bit (position `bits`) is exactly the comparison flag
+`decide (x < N)`; `patched_adder_sub_const_underflow_flag` proves it. -/
 
 /-- Wraparound-subtraction spec at widened bit-count `bits + 1`. -/
 def subConstPow2WideSpec (bits N x : Nat) : Nat :=
@@ -189,7 +99,7 @@ from the adder's working register (`adder_n_qubits bits ≤ flagIdx`).
 This places the flag above the natural adder range and avoids
 collisions with read / target / carry positions.
 
-### Deliverable A — `prepareMaskedConstRead`
+### `prepareMaskedConstRead`
 
 Cascade of CXs from `flagIdx` into each `read_idx k` (for `k < bits`)
 guarded by whether `N.testBit k` is set. -/
@@ -203,7 +113,7 @@ def prepareMaskedConstRead : Nat → Nat → Nat → Gate
       Gate.seq (prepareMaskedConstRead k N flagIdx)
                (if N.testBit k then Gate.CX flagIdx (read_idx k) else Gate.I)
 
-/-! ### Deliverable C — `conditionalAddConstGate` -/
+/-! ### `conditionalAddConstGate` -/
 
 /-- Conditional add-back gate: prepare the read register with the
 masked constant `flag ∧ N`, run the patched Gidney adder, un-prepare
@@ -259,7 +169,7 @@ equals `(x - N) mod 2^bits` over the two's-complement view. -/
 def subConstGate (bits N : Nat) : Gate :=
   addConstGate bits (2^bits - N)
 
-/-! ### Deliverable B — arithmetic pipeline spec and correctness -/
+/-! ### Arithmetic pipeline spec -/
 
 /-- Arithmetic-level spec for the widened modular-addition pipeline at
 width `bits + 1`.  Composes: subtract-`N` after add-`c`, conditionally
@@ -268,7 +178,7 @@ def modAddConstArithmeticSpec (bits N c x : Nat) : Nat :=
   (subConstPow2WideSpec bits N (x + c)
     + (if decide ((x + c) < N) then N else 0)) % 2^(bits + 1)
 
-/-! ### Deliverable D — flag-copy gate
+/-! ### Flag-copy gate
 
 The single `CX (target_idx bits) flagIdx` that moves the comparison
 flag from in-band `target_idx bits` to out-of-band `flagIdx`, suitable
@@ -285,7 +195,7 @@ conditionalAddConstGate (bits+1) N flagIdx`.
 
 The result has the low `bits` target bits encoding `(x + c) mod N`,
 but the flag bit at `flagIdx` is LEFT DIRTY at `decide ((x + c) < N)`.
-Flag uncomputation is handled in a later tick. -/
+`flagUncomputeGate` below clears it. -/
 def modAddConstGate_dirtyFlag (bits N c flagIdx : Nat) : Gate :=
   Gate.seq (addConstGate (bits + 1) c)
     (Gate.seq (subConstGate (bits + 1) N)
@@ -310,7 +220,7 @@ def modAddConstGate (bits N c : Nat) : Gate :=
   Gate.seq (modAddConstGate_dirtyFlag bits N c (adder_n_qubits (bits + 1)))
     (flagUncomputeGate bits c (adder_n_qubits (bits + 1)))
 
-/-! ## Tick 6 — Controlled modular add-constant (skeleton + WellTyped)
+/-! ## Controlled modular add-constant
 
 For modular multiplication we need a *controlled* version of
 `modAddConstGate`: `if control then add c mod N else identity`.
@@ -330,11 +240,12 @@ identity in that branch.
 The correctness theorem follows by case-splitting on the value of
 `controlIdx`: for `false`, each step is identity on the working
 register; for `true`, each step matches the corresponding step in
-`modAddConstGate`.  Proof is deferred to the next sub-tick.
-
-This commit delivers: gate definition + WellTyped (the rest of the
-proof requires a per-step "identity-when-control-false" lemma and a
-"matches-modAddConstGate-when-control-true" lemma). -/
+`modAddConstGate`.  This module gives only the gate definition; the
+proofs (`controlledModAddConstGate_wellTyped`,
+`controlledModAddConstGate_correct_false`,
+`controlledModAddConstGate_correct_true`,
+`controlledModAddConstGate_correct`) are in the other
+`ModularAdder/Gidney` modules. -/
 
 /-- Controlled modular add-constant gate.  Eight-step pipeline:
 controlled add `c` ; controlled sub `N` ; controlled flag-copy ;
@@ -350,7 +261,7 @@ def controlledModAddConstGate (bits N c controlIdx flagIdx : Nat) : Gate :=
               (Gate.seq (Gate.CX controlIdx flagIdx)
                 (conditionalAddConstGate (bits + 1) c controlIdx)))))))
 
-/-! ### Tick 7 — Modular multiplier by repeated controlled additions
+/-! ### Modular multiplier by repeated controlled additions
 
 The modular multiplier circuit applies, for each bit `i` of a
 multiplier register `m`, a `controlledModAddConstGate` with constant
@@ -386,7 +297,7 @@ the multiplier register. -/
 def modMultConstGate (bits N a multBits : Nat) : Gate :=
   modMultConstGateAux bits N a multBits multBits
 
-/-! #### Tick 7c — multiplier-encoded input. -/
+/-! #### multiplier-encoded input. -/
 
 /-- Auxiliary recursive helper for the multiplier-encoded input: starting
 from `f`, applies an `update _ (adder_n_qubits (bits+1) + j) (Nat.testBit
@@ -406,7 +317,7 @@ multBits - 1`) with the bits of `m`. -/
 def mult_input_F (bits multBits x m : Nat) : Nat → Bool :=
   mult_input_F_aux bits multBits m multBits (adder_input_F (bits + 1) 0 x)
 
-/-! ### Tick 8 — Initial-state form for Shor's modular multiplier.
+/-! ### Initial-state form for Shor's modular multiplier.
 
 The Shor oracle expects modular multiplication acting on an input state
 where the multiplier register holds `x` and the adder register is
@@ -421,18 +332,21 @@ adder_n_qubits (bits+1) + multBits - 1` (LITTLE-endian by
 `encodeDataZeroAnc n anc x` (in `MCPBridge.lean`) places data at LOW
 positions 0..n-1 in BIG-endian order, and zero ancillas at n..n+anc-1.
 These layouts are NOT identical — bridging fully to
-`encodeDataZeroAnc` requires register permutation (swap-style)
-and/or coordinate flipping, deferred to a future tick.
+`encodeDataZeroAnc` requires a register permutation, which is the
+`reverse_register_swap` below (`modMultInPlaceShor` in
+`ModMult/ShorOracle/Def.lean` wraps the in-place multiplier in it).
 
-What we land here: the **initial-state correctness** theorem and the
-WellTyped corollary at the Shor-compatible total dimension. -/
+The **initial-state correctness** theorem
+(`modMultConstGate_on_init_correct`) and the WellTyped corollary at
+the Shor-compatible total dimension are proved in
+`ControlledPipeline/MultiplierCorrectness.lean`. -/
 
 /-- Initial state for the multiplier: the multiplier register holds
 `x`, the adder block and flag are zeroed. -/
 def mult_state_init (bits multBits x : Nat) : Nat → Bool :=
   mult_input_F bits multBits 0 x
 
-/-! ### Tick 9 — Modular exponentiation step gate family.
+/-! ### Modular exponentiation step gate family.
 
 The `i`-th step of QPE's controlled-multiplication cascade requires
 multiplication by `a^(2^i) mod N`.  We define
@@ -446,7 +360,7 @@ state. -/
 def f_modmult_step_gate (bits N a multBits i : Nat) : Gate :=
   modMultConstGate bits N (a^(2^i) % N) multBits
 
-/-! ### Tick 10 — Out-of-place gate family + WellTyped over all iterates.
+/-! ### Out-of-place gate family + WellTyped over all iterates.
 
 `f_modmult_gate_family bits N a multBits : Nat → Gate` provides the
 full Shor-style multiplication cascade: at iterate `i`, multiplication
@@ -457,20 +371,19 @@ single-step WellTyped theorem under the family. -/
 def f_modmult_gate_family (bits N a multBits : Nat) : Nat → Gate :=
   f_modmult_step_gate bits N a multBits
 
-/-! ### Tick 13 — Two-qubit SWAP primitive (path A foundation).
+/-! ### Two-qubit SWAP primitive
 
 A SWAP between two qubits, expressed as the standard three-CNOT
 decomposition `CX a b ; CX b a ; CX a b`.  This is the smallest
 building block for the in-place modular multiplier wrapper
-(`OOPmul(a) ; SWAP ; OOPmul^(-1)(a⁻¹)`) — see QUESTIONS.md
-2026-05-28 03:24 path (A). -/
+(`OOPmul(a) ; SWAP ; OOPmul^(-1)(a⁻¹)`). -/
 
 /-- Two-qubit SWAP: exchanges the values at qubits `a` and `b` via the
 standard three-CNOT decomposition. -/
 def qubit_swap (a b : Nat) : Gate :=
   Gate.seq (Gate.CX a b) (Gate.seq (Gate.CX b a) (Gate.CX a b))
 
-/-! ### Tick 14 — Register SWAP primitive (multi-qubit SWAP). -/
+/-! ### Register SWAP primitive (multi-qubit SWAP). -/
 
 /-- Auxiliary recursive register-swap helper.  At iteration count `n`,
 applies pairwise `qubit_swap (offsetA + k) (offsetB + k)` for
@@ -486,7 +399,7 @@ positions `[offsetA, offsetA + multBits)` and
 def register_swap (multBits offsetA offsetB : Nat) : Gate :=
   register_swap_aux offsetA offsetB multBits
 
-/-! ### Tick 16 — In-place modular multiplier definition + WellTyped.
+/-! ### In-place modular multiplier definition + WellTyped.
 
 Compose the three stages of the Markov–Saeedi / Beauregard in-place
 modular multiplier:
@@ -530,7 +443,7 @@ def modMultInPlace (bits N a ainv multBits : Nat) : Gate :=
            (Gate.seq (mult_target_swap bits multBits)
                      (modMultConstGate bits N ((N - ainv) % N) multBits))
 
-/-! ### Tick 20 — Reverse-pairing register SWAP (layout-conversion primitive).
+/-! ### Reverse-pairing register SWAP (layout-conversion primitive).
 
 The layout conversion from `encodeDataZeroAnc n anc x` (data at LOW
 positions 0..n-1, BIG-endian) to `mult_state_init bits multBits x`
@@ -538,10 +451,11 @@ positions 0..n-1, BIG-endian) to `mult_state_init bits multBits x`
 is a REVERSED pairing: position `i ∈ [0, n)` swaps with position
 `adder_n_qubits + (n - 1 - i) ∈ [adder_n_qubits, adder_n_qubits + n)`.
 
-This tick defines `reverse_register_swap` and proves its position-level
-correctness.  The next tick composes it with `modMultInPlace` to obtain
-a layout-converting in-place modular multiplier acting on
-`encodeDataZeroAnc`. -/
+This module defines `reverse_register_swap`; its position-level
+correctness is in `SwapSemantics.lean` and `MCPBridge.lean`.
+`modMultInPlaceShor` (`ModMult/ShorOracle/Def.lean`) composes it with
+`modMultInPlace` to obtain a layout-converting in-place modular
+multiplier acting on `encodeDataZeroAnc`. -/
 
 /-- Auxiliary recursive reverse-pairing register SWAP at iteration
 count `k`: at step k, swaps `(offsetA + k, offsetB + (n - 1 - k))`. -/
@@ -556,4 +470,4 @@ reversal (position `offsetA + i` swaps with `offsetB + (n - 1 - i)`). -/
 def reverse_register_swap (n offsetA offsetB : Nat) : Gate :=
   reverse_register_swap_aux n offsetA offsetB n
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

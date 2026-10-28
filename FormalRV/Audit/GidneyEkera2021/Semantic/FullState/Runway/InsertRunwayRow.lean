@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunway
 
+/-!
+# The parsed row of `geInsertRunway`
+
+This module states the row of `geInsertRunway` (`insP`, `insE`, `insQk`, with its binders, assumes and
+ensures), decodes its `requires` (`ins_geom`, `ins_req`), and proves the parsed call from its three
+calls' rows (`ins_parsedCall`) with the row's action read from the row alone (`ins_rowAction`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -84,24 +92,24 @@ include hp
 
 theorem iM_value (F : Nat) :
     SExpr.evalF newDefs (F + 2) cc iM = ((((bits + gSep - 1) / gSep - p - 1) * gSep : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (pc_value h hg F)
-    (valN_var _ _ _ _ _ h.p) (by omega)) (valN_lit _ _ _ _) (by omega))
+  evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (pc_value h hg F)
+    (valN_var _ _ _ _ _ h.p) (by omega)) (evalF_lit_any _ _ _ _) (by omega))
     (valN_var _ _ _ _ _ h.gSep)
 
 theorem iW_value (F : Nat) :
     SExpr.evalF newDefs (F + 2) cc iWE = (insW bits cm gSep p : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (iM_value h hg hp F) (valN_var _ _ _ _ _ h.cm)
+  evalF_add_nat _ _ _ _ _ _ _ (iM_value h hg hp F) (valN_var _ _ _ _ _ h.cm)
 
 omit hg hp in
 theorem iB_value (F : Nat) : SExpr.evalF newDefs F cc iB = (insB cm gSep p reg : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.reg)
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.p) (valN_add _ _ _ _ _ _ _
+  evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.reg)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.p) (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ h.gSep) (valN_var _ _ _ _ _ h.cm)))) (valN_var _ _ _ _ _ h.gSep)
 
 theorem iTop_value (F : Nat) :
     SExpr.evalF newDefs (F + 2) cc iTop = ((insB cm gSep p reg + insW bits cm gSep p : Nat) : ℂ) :=
         by
-  have e := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (iB_value h (F + 2))
+  have e := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (iB_value h (F + 2))
     (iM_value h hg hp F)) (valN_var _ _ _ _ _ h.cm)
   unfold iTop; rw [e]; unfold insW; push_cast; ring
 
@@ -109,30 +117,30 @@ theorem insP_value (F : Nat) {z : Nat} (hz : cc.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF newDefs (F + 4) cc insP = (insZ0N bits cm gSep p reg add z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 3) cc _ _ _ _ _ add (insW bits cm gSep p + 1) 0
     (setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ z _ cm 0 (valN_var _ _ _ _ _ hz)
-      (iTop_value h hg hp F) (valN_var _ _ _ _ _ h.cm) (valN_lit _ _ _ _))
-    (valN_var _ _ _ _ _ h.add) (valN_add _ _ _ _ _ _ _ (iW_value h hg hp (F + 1))
-      (valN_lit _ _ _ _)) (valN_lit _ _ _ _)
+      (iTop_value h hg hp F) (valN_var _ _ _ _ _ h.cm) (evalF_lit_any _ _ _ _))
+    (valN_var _ _ _ _ _ h.add) (evalF_add_nat _ _ _ _ _ _ _ (iW_value h hg hp (F + 1))
+      (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 theorem insE_value (F : Nat) {z d : Nat} (hz : cc.lookupVar "z" = (z : ℂ))
     (hd : cc.lookupVar "d" = (d : ℂ)) :
     SExpr.evalF newDefs (F + 5) cc insE = (insOutN bits cm gSep p reg add z d : ℂ) := by
   have hlen : SExpr.evalF newDefs (F + 4) cc insLen =
       ((cm + insW bits cm gSep p : Nat) : ℂ) := by
-    have e := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cm)
+    have e := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cm)
       (iM_value h hg hp (F + 2))) (valN_var _ _ _ _ _ h.cm)
     show SExpr.evalF newDefs (F + 2 + 2) cc (((SExpr.var "cm").add iM).add (SExpr.var "cm")) = _
     rw [e]; unfold insW; push_cast; ring
   have hv : SExpr.evalF newDefs (F + 4) cc insV = ((d + 2 ^ cm *
       ((getRegN z (insB cm gSep p reg) (insW bits cm gSep p) +
         2 ^ insW bits cm gSep p * d - d) % 2 ^ insW bits cm gSep p) : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hd)
-      (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 cm (valN_lit _ _ _ _)
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hd)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 cm (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ h.cm))
         (valN_modSubAny _ _ _ _ _ _ _ _ _
           (getReg_value newDefs new_getReg_lookup (F + 3) cc _ _ _ z _ _ (valN_var _ _ _ _ _ hz)
             (iB_value h (F + 3)) (iW_value h hg hp (F + 1)))
           (valN_var _ _ _ _ _ hd)
-          (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (iW_value h hg hp (F + 2)))
+          (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (iW_value h hg hp (F + 2)))
           (Nat.two_pow_pos _)))
   exact setReg_value newDefs new_setReg_lookup (F + 4) cc _ _ _ _ _ _ _ _
     (insP_value h hg hp F hz) (iB_value h (F + 4)) hlen hv
@@ -148,16 +156,16 @@ theorem ins_geom (F : Nat) (c : Ctx) {dim bits cm gSep p reg add : Nat}
     valN_var newDefs (F + 2) c s x hs
   have vc := v _ _ h.cm
   have vg := v _ _ h.gSep
-  have hcm := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc h1
+  have hcm := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc h1
   have hcg := lt_of_holds _ _ _ _ _ _ _ vc vg h2
   have hgp : 0 < gSep := by omega
   have vpc := pc_value h hgp F
   exact ⟨hcm, hcg,
-    lt_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ h.p) (valN_lit _ _ _ _)) vpc h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ h.reg)
-      (valN_mul _ _ _ _ _ _ _ vpc (valN_add _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (valN_lit _ _ _ _))
+    lt_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.p) (evalF_lit_any _ _ _ _)) vpc h3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.reg)
+      (evalF_mul_nat _ _ _ _ _ _ _ vpc (evalF_add_nat _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) h4,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (evalF_lit_any _ _ _ _))
       (v _ _ (hc.get "dim" dim)) h5⟩
 
 theorem ins_req (F : Nat) (c : Ctx) {dim bits cm gSep p reg add : Nat}
@@ -170,12 +178,12 @@ theorem ins_req (F : Nat) (c : Ctx) {dim bits cm gSep p reg add : Nat}
   have vg := v _ _ h.gSep
   have hgp : 0 < gSep := by have := G.hcm; have := G.hcg; omega
   have vpc := pc_value h hgp F
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc G.hcm, holds_lt _ _ _ _ _ _ _ vc vg G.hcg,
-    holds_lt _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ h.p) (valN_lit _ _ _ _)) vpc G.hp,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ h.reg)
-      (valN_mul _ _ _ _ _ _ _ vpc (valN_add _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) G.hreg,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (valN_lit _ _ _ _))
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm, holds_lt _ _ _ _ _ _ _ vc vg G.hcg,
+    holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.p) (evalF_lit_any _ _ _ _)) vpc G.hp,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.reg)
+      (evalF_mul_nat _ _ _ _ _ _ _ vpc (evalF_add_nat _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) G.hreg,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (evalF_lit_any _ _ _ _))
       (v _ _ (hc.get "dim" dim)) G.hfit⟩
 
 theorem ins_Q (F : Nat) (c : Ctx) {dim bits cm gSep p reg add : Nat}
@@ -193,10 +201,10 @@ theorem ins_Q (F : Nat) (c : Ctx) {dim bits cm gSep p reg add : Nat}
     (fun z d ↦ amp_value _ _ "cm" cm z (lk_ne _ (by decide) ((hc.word (by simp) g z).get "cm" cm))
       (lk_ne _ (by decide) (wordVar c g z)))
     (fun z d ↦ insE_value ((insLk_of (hc.word (by simp) g z)).bind "d" (by simp) _) hgp G.hp F
-      (lk_ne _ (by decide) (wordVar c g z)) (lk_top _ _ _))]
+      (lk_ne _ (by decide) (wordVar c g z)) (lookupVar_withVar_shadows _ _ _))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 
-/-- ★★ **`geInsertRunway` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`geInsertRunway` FROM ITS THREE CALLS' ROWS.** -/
 theorem ins_parsedCall (F dim bits cm gSep p reg add : Nat) (c : Ctx)
     (hc : Binds c (insBinds dim bits cm gSep p reg add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

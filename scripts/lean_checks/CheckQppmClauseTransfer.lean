@@ -5,7 +5,7 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckQppmClauseTransfer.lean
 
-  ★★ EVERY TRANSPORT ARGUMENT FOR THIS LAYER STARTS FROM ONE PREMISE:
+  EVERY TRANSPORT ARGUMENT FOR THIS LAYER STARTS FROM ONE PREMISE:
 
         `Circ.toQParamPPMAST` compiles the SAME circuit, so the states a gadget assumes and ensures are
         unchanged by lowering; the PPM layer adds an ERROR TERM and nothing else.
@@ -15,7 +15,7 @@
   on the way across — then a `.qppm` states something its `.prog` does not, and no transport
   theorem built on top of it means anything.  Every resource number would still check out.
 
-  ⚠ AND THE TRANSFER IS A HAND-ROLLED LINE SLICER WITH FOUR SKIP RULES (`specBlocksOf`): it drops
+  AND THE TRANSFER IS A HAND-ROLLED LINE SLICER WITH FOUR SKIP RULES (`specBlocksOf`): it drops
   the `resource` line and its continuations, drops blanks, drops `#` comments, and re-indents to
   two spaces.  It had never been checked against its own sources.  This holds all 217 units to it,
   by INVERTING the emitter's two edits and demanding the text that comes back be equal:
@@ -25,7 +25,7 @@
                   −  an `ensures unspecified` line the emitter ADDS when there was no `ensures`
       ==          the `.prog` block, sliced by the SAME `specBlocksOf`
 
-  ★ AND IT REPORTS HOW MANY UNITS HAVE NO CLAUSES AT ALL.  A unit whose `.prog` never stated an
+  AND IT REPORTS HOW MANY UNITS HAVE NO CLAUSES AT ALL.  A unit whose `.prog` never stated an
   `assumes`/`ensures` transports nothing — its `.qppm` block is a resource line and silence.  That
   number is the honest ceiling on what a transport theorem could ever discharge, and quoting "217
   units" without it would describe the corpus as specified when most of it is not.
@@ -45,12 +45,12 @@ open FormalRV.QParamPPM
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- ⚠⚠ WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — see `corpusUnits`.  ★ AND THIS
+/-- WAS A HAND-WRITTEN 14 AGAINST AN EMITTER THAT WRITES 22 — see `corpusUnits`.  AND THIS
 FILE ALREADY IMPORTED `SourceSpecs` FOR `specBlocksOf` WHILE ADDRESSING THE ARTIFACT BY HAND: the
 resolver it needed was in scope the whole time. -/
 def corpus : List String := corpusUnits
 
-/-- ★ THE SUFFIX AS THE EMITTER APPENDS IT, LEADING SPACES AND ALL — cutting at anything shorter
+/-- THE SUFFIX AS THE EMITTER APPENDS IT, LEADING SPACES AND ALL — cutting at anything shorter
 would not restore the original line. -/
 def withinSuffix : String := "  within ||.|| <= "
 
@@ -94,9 +94,9 @@ def inheritedFor (srcSpecs : List (String × List String)) (progName unit : Stri
       (((srcSpecs.find? (fun s => s.1 == "program")).map Prod.snd).getD [])
   else ((srcSpecs.find? (fun s => s.1 == unit)).map Prod.snd).getD []
 
-/-- ★★ THE UNIT IS TRANSPORTABLE ONLY IF IT HAS **BOTH** CLAUSES.
+/-- THE UNIT IS TRANSPORTABLE ONLY IF IT HAS **BOTH** CLAUSES.
 
-⚠ `specTriple` (`QParamMeaning.lean`) dispatches `match b.assumes, b.ensures with | some, some => …
+`specTriple` (`QParamMeaning.lean`) dispatches `match b.assumes, b.ensures with | some, some => …
 | _, _ => False` — **an omitted `ensures` is `False`, not `True`**, deliberately, so that a spec
 promising nothing does not read as satisfied.  So a unit missing either clause is not a unit whose
 transport is easy; it is a unit that has no triple to transport at all. -/
@@ -105,7 +105,7 @@ def hasTriple (want : List String) : Bool :=
 
 /-- Returns (units checked, units with a full triple, failures). -/
 def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
-  -- ⚠⚠⚠ **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
+  -- **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
   --   `GE2021`, `Gidney2025` and `CainXu2026` to `Audit/<Paper>/`, so this read two
   --   abandoned 2026-08-29 orphans and never saw a shipping paper artifact.  `resolveQppm` consults
   --   the same table the emitter writes through.
@@ -148,7 +148,7 @@ def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
     return (checked, withClauses, fails)
 
 def main : IO Unit := do
-  -- ★ A CHECK THAT CANNOT FAIL IS NOT A CHECK.  The inverter is shown removing exactly the three
+  -- A CHECK THAT CANNOT FAIL IS NOT A CHECK.  The inverter is shown removing exactly the three
   --   things the emitter adds, REFUSING a block with no resource line, and — the one that matters —
   --   still reporting a difference when a clause has been mangled.
   let inherited := ["  requires    0 < n", "  ensures     {{ |y⟩_q[0] }}"]
@@ -175,7 +175,7 @@ def main : IO Unit := do
     , ("invented ensures removed",    stripEmitted emittedInvented == some ["  requires    0 < n"])
     , ("no resource line refused",    (stripEmitted ["  requires 0 < n"]).isNone)
     , ("empty block refused",         (stripEmitted []).isNone)
-    , -- ⚠ THE LOAD-BEARING ONE: a MANGLED clause must still come back different.
+    , -- THE LOAD-BEARING ONE: a MANGLED clause must still come back different.
       ("mangled clause still differs",
         stripEmitted ["  requires    0 < m", "  ensures     {{ |y⟩_q[0] }}", "  resource   { }"]
           != some inherited)

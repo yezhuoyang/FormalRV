@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.CheckedRunCompilation
 
-/-! The checked source operands, rather than a client assertion about a whole
-represented command, establish freshness of every private resource wire. -/
+/-!
+# Freshness of private resource wires from checked operands
+
+This module proves that the checked source operands, rather than a client assertion about a whole
+represented command, establish freshness of every private resource wire: `check_mono`, `leaf_fresh`,
+`admitted_fresh` and `source_fresh`.
+-/
 
 set_option autoImplicit false
 
@@ -26,7 +31,7 @@ theorem leaf_fresh {D dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {c : C
     ComFresh w Cs := by
   cases h <;> simp only [Circ.toBaseCom, Option.some.injEq] at hs <;> subst Cs
   all_goals
-    simp only [ComFresh, FormalRV.BQAlgo.Gate.toUCom, BaseUCom.X, BaseUCom.H,
+    simp only [ComFresh, FormalRV.Arithmetic.Gate.toUCom, BaseUCom.X, BaseUCom.H,
       BaseUCom.Rz, BaseUCom.CCX, BaseUCom.T, BaseUCom.TDAG,
       BaseUCom.controlled_Rz, BaseUCom.CNOT, BaseUCom.is_fresh]
   all_goals omega

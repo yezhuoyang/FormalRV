@@ -1,11 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 
 /-!
-A constructive fixture for the repaired, actually parsed GE2021 input contract, at a
-one-piece point of the runway source (`pieceCount = 1`, runway width `cm = 20`).
-The arrays below are untrusted data under Ekerå's offset reduction (second base `g^{f(N)}`,
-`f(N) = (N − 1)/2 − 2^ehM = 202` here); the proof checks them against `geTopReq` and `geDefs`.
-No arithmetic contract is mirrored.
+# GE2021 input contract: a one-piece table fixture
+
+This module is a constructive fixture for the parsed GE2021 input contract at a one-piece point of the
+runway source (`pieceCount = 1`, runway width `cm = 20`). It defines the multiplication coefficients
+`factors`, the truth table `truthAt`, the phase words `phaseAt`, the arrays `arrays` and the context
+`context`, and proves `requires_holds`: `geTopReq.requires` holds at `context` under `geDefs`. The arrays are
+untrusted data under Ekerå's offset reduction (second base `g^{f(N)}`, `f(N) = (N − 1)/2 − 2^ehM = 202`
+here); the proof checks them against `geTopReq` and `geDefs`. No arithmetic contract is mirrored.
 -/
 
 set_option autoImplicit false

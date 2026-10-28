@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepVented
 
 /-!
-Fourth-loop step on the input family: the vented marginal is a sum over the readings of the
-input pairs, carried through the lookup and subtraction output labels.
+# Fourth-loop step on the input family as a sum over readings
+
+This module shows that the fourth-loop step's vented marginal on the input family is a sum over the readings
+of the input pairs, carried through the lookup and subtraction output labels (`step_family`). The congruences
+`s15LabelL_congr` and `c15L_congr` show that a statement-15 side and its coefficient read their labels only
+off the lookup and subtraction records.
 -/
 
 set_option autoImplicit false
@@ -25,11 +29,12 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported pairSum pairKernel)
 open scoped BigOperators ComplexOrder
 
@@ -47,7 +52,7 @@ theorem extCells_rs (v : String → Nat) (h : Layout v) :
   have hw' := mem_lsRecs v w hw
   simp only [extCells, List.mem_append] at hp'
   rcases hp' with ((((hcz | hfl) | hab) | hfx) | (hlt | hpz))
-  · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     dsimp only
     omega
   · simp only [flagC, List.mem_singleton] at hfl
@@ -379,7 +384,7 @@ theorem step_family :
   have hG0 (q : R15 v) : ∀ f g, Adm f → Adm g → (∃ w ∈ rs, f w ≠ g w) → G q f g = 0 := by
     intro f g hf hg ⟨w, hw, hne⟩
     show forgetRest (v "dim") K (c15L v aenv table q f g • _) = 0
-    rw [FormalRV.QParamSpec.BasisForget.forgetRest_smul,
+    rw [forgetRest_smul,
       forgetRest_outerOf_zero K hK _ _ w (List.mem_append_right _ hw)
         (by rw [Urs q f hf w hw, Urs q g hg w hw]; exact hne), smul_zero]
   have hG1 (q : R15 v) : ∀ f g f' g', Adm f → Adm g → Adm f' → Adm g' →
@@ -393,8 +398,8 @@ theorem step_family :
     show forgetRest (v "dim") K (c15L v aenv table q f g • _) =
       forgetRest (v "dim") K (c15L v aenv table q f' g' • _)
     rw [c15L_congr v h aenv table q f g f' g' hf hg hf' hg' hff hgg,
-      FormalRV.QParamSpec.BasisForget.forgetRest_smul,
-      FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+      forgetRest_smul,
+      forgetRest_smul]
     congr 1
     apply forgetRest_outerOf_congr K hK
     · intro w hw hwK
@@ -465,7 +470,7 @@ theorem step_family :
       (hmeetL x hx) (hmeetL x' hx')]
     show _ = (a x * star (a x')) • forgetRest (v "dim") K
       (c15L v aenv table q (L x) (L x') • _)
-    rw [FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul]
+    rw [forgetRest_smul, smul_smul]
     rfl
   rw [hL, hR,
     ← ReadoutGraphSupport.pairSum_forgetRest rs Adm (G q) hrsd hAdm (hG0 q) (hG1 q) rho

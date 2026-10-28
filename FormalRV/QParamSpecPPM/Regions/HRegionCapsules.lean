@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.Regions.HLoopRegion
 import FormalRV.QParamSpecPPM.Regions.RegionComposition
 
-/-! H cells and layers instantiate the shared interval-composition contract. -/
+/-!
+# H cells and layers as interval capsules
+
+This module shows that H cells and layers instantiate the shared interval-composition contract: `single`
+for one cell and `layer` for a parametric layer, with `single_local`, `cell_subset` and `loop_subset`.
+-/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.HRegionCapsules
 open FormalRV.Framework FormalRV.Framework.BaseCom

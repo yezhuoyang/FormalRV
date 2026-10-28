@@ -11,14 +11,15 @@ See the [compiler walkthrough](../../compiler/README.md). A theorem about the Le
 ## Source map
 
 These links point to the current source files; theorem hypotheses and proof
-status are stated there.
+status are stated there. The pass chain's folders and files are described in
+[Passes/README.md](Passes/README.md).
 
-- [Passes/GroundSpec.lean](Passes/GroundSpec.lean)
-- [Passes/GroundEndpoint.lean](Passes/GroundEndpoint.lean)
-- [Passes/GroundSound.lean](Passes/GroundSound.lean)
-- [Passes/GroundAdmit.lean](Passes/GroundAdmit.lean)
-- [Passes/CliffordTEndpoint.lean](Passes/CliffordTEndpoint.lean)
-- [Passes/ObsCapsule.lean](Passes/ObsCapsule.lean)
+- [Passes/Ground/GroundSpec.lean](Passes/Ground/GroundSpec.lean)
+- [Passes/Ground/GroundEndpoint.lean](Passes/Ground/GroundEndpoint.lean)
+- [Passes/Ground/GroundSound.lean](Passes/Ground/GroundSound.lean)
+- [Passes/Ground/GroundAdmit.lean](Passes/Ground/GroundAdmit.lean)
+- [Passes/CliffordT/CliffordTEndpoint.lean](Passes/CliffordT/CliffordTEndpoint.lean)
+- [Passes/Observable/ObsCapsule.lean](Passes/Observable/ObsCapsule.lean)
 - [Passes/TraceNormSpec.lean](Passes/TraceNormSpec.lean)
 - [CoherentPPM.lean](CoherentPPM.lean)
 - [AngleDepth.lean](AngleDepth.lean)
@@ -26,6 +27,6 @@ status are stated there.
 <details>
 <summary>Additional modules in this directory</summary>
 
-[ApproxError](ApproxError.lean), [CallInv](CallInv.lean), [CtrlElim](CtrlElim.lean), [CtrlGadget](CtrlGadget.lean), [DictionaryLeg](DictionaryLeg.lean), [EmitterGadgetSoundness](EmitterGadgetSoundness.lean), [ExactQFTInPPM](ExactQFTInPPM.lean), [LadderProd](LadderProd.lean), [LowerFlatNDenote](LowerFlatNDenote.lean), [LowerRotN](LowerRotN.lean), [MeasureStage](MeasureStage.lean), [Parametric](Parametric.lean), [PPMCompile](PPMCompile.lean), [PPMLoopCallRules](PPMLoopCallRules.lean), [Prims](Prims.lean), [PushEmbed](PushEmbed.lean), [RealDictionary](RealDictionary.lean), [RotN](RotN.lean), [SuccessBound](SuccessBound.lean).
+[ApproxError](ApproxError.lean), [CallInv](CallInv.lean), [CtrlElim](CtrlElim.lean), [CtrlGadget](CtrlGadget.lean), [DictionaryLeg](DictionaryLeg.lean), [EmitterGadgetSoundness](EmitterGadgetSoundness.lean), [ExactQFTInPPM](ExactQFTInPPM.lean), [LadderProd](LadderProd.lean), [LowerRotN](LowerRotN.lean), [Parametric](Parametric.lean), [PPMCompile](PPMCompile.lean), [Prims](Prims.lean), [RealDictionary](RealDictionary.lean), [RotN](RotN.lean).
 
 </details>

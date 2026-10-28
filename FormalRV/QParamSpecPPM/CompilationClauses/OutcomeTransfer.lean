@@ -87,7 +87,7 @@ theorem source_outcomes {source target : SpecBlock} (h : SameClauses source targ
 The matrix error itself is derived from `Verified`, rather than assumed in this record. -/
 noncomputable def conditions {dim : Nat} (w : Witness dim) (e : Option SExpr) : Prop :=
   rows w (fun c pre _ ↦
-    let ρin := inputDensity w.defs w.specFuel c dim pre
+    let ρin := QParamSpec.Hoare.PreparedState w.defs w.specFuel c dim pre
     let ρs := c_eval w.sourceModel ρin
     budgetWellFormed w.defs w.specFuel c e ∧
       readoutsClose w.defs w.specFuel c dim (w.junk c ρs) ρs 0 w.targetSpec.outcomes ∧

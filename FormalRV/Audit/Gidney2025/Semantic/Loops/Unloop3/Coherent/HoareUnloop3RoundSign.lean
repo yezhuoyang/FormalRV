@@ -2,9 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundDefVals
 
 /-!
-The round's phase in the parsed row's terms. The vent's record sign on `old` times
-HalfB's wrap signs is `(-1)^(l3PhaseRound + Σ_k saved bits)`: each HalfB trip's wrap bit is the
-complement of the forward step's, so `m·(1-w) ≡ m + m·w (mod 2)`.
+# Round's phase in the parsed row's terms
+
+This module gives the round's phase in the parsed row's terms. The vent's record sign on `old` times HalfB's
+wrap signs is `(-1)^(l3PhaseRound + Σ_k saved bits)` (`sign_total`): each HalfB trip's wrap bit is the
+complement of the forward step's (`sgnB_eq`), so `m·(1-w) ≡ m + m·w (mod 2)`.
 -/
 
 set_option autoImplicit false
@@ -49,13 +51,13 @@ theorem wrapN_eq (T : Tables) (w i j x r k : Nat) (hp : 0 < T.pr i) :
   have e1 : (r % 2 ^ (k * w) * cN T w i j x) % T.pr i =
       (r % 2 ^ (k * w) * T.gr i ^ (x * 2 ^ (j * w))) % T.pr i := by
     unfold cN; rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]
-  have e2 : l3aN T w i j k (x * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) =
+  have e2 : HoareLoop3TableAgreement.contribution T w i j k (x * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) =
       term (T.pr i) (cN T w i j x) w k (winK w r k) := by
     rw [show x * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w = r / 2 ^ (k * w) % 2 ^ w + 2 ^ w * x by ring]
     exact l3aN_term T w i j k _ x (Nat.mod_lt _ (Nat.two_pow_pos _))
   rw [e1, e2]
 
-/-- ★ HalfB's wrap signs are the complemented forward wraps, in forward order. -/
+/-- HalfB's wrap signs are the complemented forward wraps, in forward order. -/
 theorem sgnB_eq (T : Tables) (v : String → Nat) (ms x old : Nat) (hold : old < T.pr (v "i")) :
     sgnB T v ms x old = ∏ k ∈ Finset.range (v "W3b"),
       (-1 : ℂ) ^ (bitN ms k * (1 - wrapN T (v "w3") (v "i") (jR v) x old k)) := by
@@ -85,7 +87,7 @@ theorem neg_one_pow_bits (m w : Nat) (hm : m < 2) (hw : w < 2) :
     (-1 : ℂ) ^ (m * (1 - w)) = (-1 : ℂ) ^ (m + m * w) := by
   interval_cases m <;> interval_cases w <;> norm_num
 
-/-- ★ The round's total phase is the parsed `(-1)^(l3PhaseRound + Σ_k saved bits)`. -/
+/-- The round's total phase is the parsed `(-1)^(l3PhaseRound + Σ_k saved bits)`. -/
 theorem sign_total (T : Tables) (v : String → Nat) (ms R rec d u x old : Nat)
     (hold : old = oldN T (v "w3") (v "i") d u) (hold_lt : old < T.pr (v "i"))
     (hj : jR v = u + 2) (hx : x = d / 2 ^ ((u + 2) * v "w3") % 2 ^ v "w3")

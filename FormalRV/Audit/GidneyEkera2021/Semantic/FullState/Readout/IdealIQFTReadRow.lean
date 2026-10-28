@@ -1,12 +1,20 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTRead
 
+/-!
+# GE2021's `gIdealIQFTRead` row as an instance of the generic read row
+
+This module parses the `gIdealIQFTRead` gadget of `GE2021.prog` (`newIQR`) and instantiates the generic
+`CxIQFT` read row on it: everything about the circuit and the columns comes from `CxIQFT`. The results
+are `iqr_parsedCall`, the parsed call under its full-state row, and `iqr_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
 /-! ## GE2021's `gIdealIQFTRead` row, an instance of the generic read row
 
-Written for GE2021 at its request (2026-09-25). The spec is the approved full-state text in
-GE2021's proposed source. Everything about the circuit and the columns comes from `CxIQFT`. -/
+The spec is the full-state text in GE2021's source. Everything about the circuit and the columns
+comes from `CxIQFT`. -/
 
 namespace GEFullStatePilot
 
@@ -31,7 +39,7 @@ theorem newIQR_assumes : newIQR.assumes = some { ket := fullKet (.var "z") } := 
 theorem newIQR_ensures : newIQR.ensures = some { ket := iqrQk } := rfl
 theorem newIQR_requires : newIQR.requires = iqrReq := rfl
 
-/-- ★★ **`gIdealIQFTRead` UNDER ITS FULL-STATE ROW.** -/
+/-- **`gIdealIQFTRead` UNDER ITS FULL-STATE ROW.** -/
 theorem iqr_parsedCall (F G dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

@@ -1,24 +1,23 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Loop2Value —
-  ★★★★★★ **`Gidney2025.prog`'s `loop2Step(…)` EVALUATES TO `Loop2Arith.loop2StepNat`.**
-
-  `gLoop2Step`'s `ensures` names `loop2Step(cl, modulus, x, n)`, an `SExpr` in the artifact's own
-  `DefEnv`.  `Loop2Arith` computes a `Nat`.  This file is the bridge, and it is the standard
-  `evalF_app_any` + `valN_*` descent — four `define`s deep, so FOUR fuels:
-
-      loop2Step  →  l2fix  →  { bit , l2thr }
-                 →  l2sub  →    l2thr
-
-  ⚠⚠ **EVERY `SExpr.sub` COSTS A SIDE CONDITION.**  `evalF` subtracts in ℂ and `Loop2Arith`
-  subtracts in ℕ (monus), so `valN_sub` demands `y ≤ x` at each of the four occurrences.  Three are
-  free (`m % k ≤ m`, and `thr % 2^(n+1) < 2^(n+1)`); the fourth, `clW ≤ n` inside `l2thr`, is a
-  genuine hypothesis — and it is the block's own `requires` conjunct `cl ≤ n`.  ★ So that conjunct
-  is LOAD-BEARING too, for a different reason from `modulus * 2^(n-cl) < 2^n`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Arith
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Adders
+
+/-!
+# `loop2Step` evaluates to `Loop2Arith.loop2StepNat`
+
+This module bridges `gLoop2Step`'s `ensures`, which names `loop2Step(cl, modulus, x, n)` as an `SExpr` in
+the artifact's own `DefEnv`, to the `Nat` that `Loop2Arith` computes. It is the standard `evalF_app_any`
+and `valN_*` descent, four defines deep and so four fuels (`loop2Step` → `l2fix` → `bit`, `l2thr`; and
+`l2sub` → `l2thr`): `gL2Thr_value`, `gL2Sub_value`, `gL2Fix_value` and `gLoop2Step_value`, and for the
+inverse chain `gU2Borrow_value`, `gU2Add_value` and `gUnloop2Step_value`.
+
+## Subtraction side conditions
+
+Every `SExpr.sub` costs a side condition: `evalF` subtracts in ℂ and `Loop2Arith` subtracts in ℕ, so
+`valN_sub` demands `y ≤ x` at each of the four occurrences. Three are free (`m % k ≤ m`, and
+`thr % 2^(n+1) < 2^(n+1)`); the fourth, `clW ≤ n` inside `l2thr`, is a genuine hypothesis, the block's
+own `requires` conjunct `cl ≤ n`, so that conjunct is load-bearing too
+(`l2thr_exponent_diverges_without_cl_le_n`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -57,8 +56,8 @@ theorem gL2Thr_value (F : Nat) (c : Ctx) (CL MD N : SExpr) (clv mdv nv : Nat)
     fun f => valN_var _ _ _ _ _ rfl
   have vn : ∀ f, SExpr.evalF gDefs f c2 (SExpr.var "n") = ((nv : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
-  exact valN_mul _ _ _ _ _ mdv (2 ^ (nv - clv)) (vmd _)
-    (valN_pow _ _ _ _ _ 2 (nv - clv) (valN_lit _ _ _ _)
+  exact evalF_mul_nat _ _ _ _ _ mdv (2 ^ (nv - clv)) (vmd _)
+    (valN_pow _ _ _ _ _ 2 (nv - clv) (evalF_lit_any _ _ _ _)
       (valN_sub _ _ _ _ _ nv clv (vn _) (vcl _) hle))
 
 /-! ## §2 `l2sub` -/
@@ -107,8 +106,8 @@ theorem gL2Sub_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Na
   have hpow : ∀ f, SExpr.evalF gDefs f c2
       (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1)))
       = ((2 ^ (nv + 1) : Nat) : ℂ) :=
-    fun f => valN_pow _ _ _ _ _ 2 (nv + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ nv 1 (vn _) (valN_lit _ _ _ _))
+    fun f => valN_pow _ _ _ _ _ 2 (nv + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ nv 1 (vn _) (evalF_lit_any _ _ _ _))
   have hmodx : ∀ f, SExpr.evalF gDefs f c2
       (SExpr.mod (SExpr.var "x")
         (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1))))
@@ -123,12 +122,12 @@ theorem gL2Sub_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Na
         (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1))))
       = ((l2thrNat clv mdv nv % 2 ^ (nv + 1) : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ (2 ^ (nv + 1)) hthr (hpow _) hpos
-  refine valN_add _ _ _ _ _ _ _ ?_ ?_
+  refine evalF_add_nat _ _ _ _ _ _ _ ?_ ?_
   · exact valN_sub _ _ _ _ _ xv (xv % 2 ^ (nv + 1)) (vx _) (hmodx _) (Nat.mod_le _ _)
   · refine valN_mod _ _ _ _ _ _ (2 ^ (nv + 1)) ?_ (hpow _) hpos
     refine valN_sub _ _ _ _ _ (xv % 2 ^ (nv + 1) + 2 ^ (nv + 1))
       (l2thrNat clv mdv nv % 2 ^ (nv + 1))
-      (valN_add _ _ _ _ _ _ _ (hmodx _) (hpow _)) hmodthr ?_
+      (evalF_add_nat _ _ _ _ _ _ _ (hmodx _) (hpow _)) hmodthr ?_
     have := Nat.mod_lt (l2thrNat clv mdv nv) hpos
     omega
 
@@ -175,7 +174,7 @@ theorem gL2Fix_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
   have hpos : 0 < 2 ^ nv := by positivity
   have hpow : ∀ f, SExpr.evalF gDefs f c2 (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))
       = ((2 ^ nv : Nat) : ℂ) :=
-    fun f => valN_pow _ _ _ _ _ 2 nv (valN_lit _ _ _ _) (vn _)
+    fun f => valN_pow _ _ _ _ _ 2 nv (evalF_lit_any _ _ _ _) (vn _)
   have hbit : SExpr.evalF gDefs (F + 1) c2 (SExpr.app "bit" [SExpr.var "y", SExpr.var "n"])
       = ((if yv.testBit nv then 1 else 0 : Nat) : ℂ) :=
     gBit_app_value F c2 _ _ yv nv (vy _) (vn _)
@@ -188,17 +187,17 @@ theorem gL2Fix_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
       = ((l2thrNat clv mdv nv : Nat) : ℂ) :=
     gL2Thr_value F c2 _ _ _ clv mdv nv (vcl _) (vmd _) (vn _) hle
   refine valN_iteCmp_eq gDefs (F + 1) c2 _ _ _ _
-    (if yv.testBit nv then 1 else 0) 1 (l2fixNat clv mdv yv nv) hbit (valN_lit _ _ _ _)
+    (if yv.testBit nv then 1 else 0) 1 (l2fixNat clv mdv yv nv) hbit (evalF_lit_any _ _ _ _)
     (fun hx => ?_) (fun hx => ?_)
   · have hb : yv.testBit nv = true := by
       by_cases h : yv.testBit nv
       · exact h
       · simp [h] at hx
     rw [l2fixNat, if_pos hb]
-    exact valN_add _ _ _ _ _ _ _
+    exact evalF_add_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ yv (yv % 2 ^ nv) (vy _) hmody (Nat.mod_le _ _))
       (valN_mod _ _ _ _ _ _ (2 ^ nv)
-        (valN_add _ _ _ _ _ _ _ hmody hthr) (hpow _) hpos)
+        (evalF_add_nat _ _ _ _ _ _ _ hmody hthr) (hpow _) hpos)
   · have hb : yv.testBit nv = false := by
       by_cases h : yv.testBit nv
       · simp [h] at hx
@@ -206,7 +205,7 @@ theorem gL2Fix_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
     rw [l2fixNat, if_neg (by simp [hb])]
     exact vy _
 
-/-! ## §4 ★★★★★★★ `loop2Step` -/
+/-! ## §4 `loop2Step` -/
 
 theorem gLoop2Step_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "loop2Step") = some ("loop2Step", d)
@@ -217,8 +216,8 @@ theorem gLoop2Step_lookup :
            SExpr.var "n"] :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★★★★★★ **THE `.prog`'s `loop2Step` IS `Loop2Arith.loop2StepNat`.**
-⚠ `cl ≤ n` is the block's own `requires` conjunct and it is spent HERE, on the `SExpr.sub` inside
+/-- **THE `.prog`'s `loop2Step` IS `Loop2Arith.loop2StepNat`.**
+`cl ≤ n` is the block's own `requires` conjunct and it is spent HERE, on the `SExpr.sub` inside
 `l2thr` — a second, independent reason that conjunct is load-bearing. -/
 theorem gLoop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Nat)
     (hCL : SExpr.evalF gDefs (F + 3) c CL = ((clv : Nat) : ℂ))
@@ -250,10 +249,10 @@ theorem gLoop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv 
   exact gL2Fix_value (F + 1) c2 _ _ _ _ clv mdv (l2subNat clv mdv xv nv) nv
     (vcl _) (vmd _) hsub (vn _) hle
 
-/-! ## §5 THE INVERSE CHAIN — `unloop2Step`
+/-! ## §5 The inverse chain — `unloop2Step`
 
-★ THE SAME DESCENT, AND `gL2Thr_value` IS REUSED VERBATIM: both `u2borrow` and `u2add` call the
-same `l2thr`.  ⚠ `u2borrow`'s `iteCmp` guard is on the INPUT's bit `n`, exactly as `l2fix`'s is on
+THE SAME DESCENT, AND `gL2Thr_value` IS REUSED VERBATIM: both `u2borrow` and `u2add` call the
+same `l2thr`.  `u2borrow`'s `iteCmp` guard is on the INPUT's bit `n`, exactly as `l2fix`'s is on
 its own input's — so `valN_iteCmp_eq` + `gBit_app_value` carry over unchanged. -/
 
 theorem gU2Borrow_lookup :
@@ -300,7 +299,7 @@ theorem gU2Borrow_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv :
   have hpos : 0 < 2 ^ nv := by positivity
   have hpow : ∀ f, SExpr.evalF gDefs f c2 (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))
       = ((2 ^ nv : Nat) : ℂ) :=
-    fun f => valN_pow _ _ _ _ _ 2 nv (valN_lit _ _ _ _) (vn _)
+    fun f => valN_pow _ _ _ _ _ 2 nv (evalF_lit_any _ _ _ _) (vn _)
   have hmodx : ∀ f, SExpr.evalF gDefs f c2
       (SExpr.mod (SExpr.var "x") (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))
       = ((xv % 2 ^ nv : Nat) : ℂ) :=
@@ -318,18 +317,18 @@ theorem gU2Borrow_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv :
       = ((l2thrNat clv mdv nv % 2 ^ nv : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ (2 ^ nv) hthr (hpow _) hpos
   refine valN_iteCmp_eq gDefs (F + 1) c2 _ _ _ _
-    (if xv.testBit nv then 1 else 0) 1 (u2borrowNat clv mdv xv nv) hbit (valN_lit _ _ _ _)
+    (if xv.testBit nv then 1 else 0) 1 (u2borrowNat clv mdv xv nv) hbit (evalF_lit_any _ _ _ _)
     (fun hx2 => ?_) (fun hx2 => ?_)
   · have hb : xv.testBit nv = true := by
       by_cases h : xv.testBit nv
       · exact h
       · simp [h] at hx2
     rw [u2borrowNat, if_pos hb]
-    refine valN_add _ _ _ _ _ _ _
+    refine evalF_add_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ xv (xv % 2 ^ nv) (vx _) (hmodx _) (Nat.mod_le _ _)) ?_
     refine valN_mod _ _ _ _ _ _ (2 ^ nv) ?_ (hpow _) hpos
     refine valN_sub _ _ _ _ _ (xv % 2 ^ nv + 2 ^ nv) (l2thrNat clv mdv nv % 2 ^ nv)
-      (valN_add _ _ _ _ _ _ _ (hmodx _) (hpow _)) hmodthr ?_
+      (evalF_add_nat _ _ _ _ _ _ _ (hmodx _) (hpow _)) hmodthr ?_
     have := Nat.mod_lt (l2thrNat clv mdv nv) hpos
     omega
   · have hb : xv.testBit nv = false := by
@@ -380,8 +379,8 @@ theorem gU2Add_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
   have hpow : ∀ f, SExpr.evalF gDefs f c2
       (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1)))
       = ((2 ^ (nv + 1) : Nat) : ℂ) :=
-    fun f => valN_pow _ _ _ _ _ 2 (nv + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ nv 1 (vn _) (valN_lit _ _ _ _))
+    fun f => valN_pow _ _ _ _ _ 2 (nv + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ nv 1 (vn _) (evalF_lit_any _ _ _ _))
   have hmody : ∀ f, SExpr.evalF gDefs f c2
       (SExpr.mod (SExpr.var "y")
         (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "n") (SExpr.lit 1))))
@@ -391,10 +390,10 @@ theorem gU2Add_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
       (SExpr.app "l2thr" [SExpr.var "clW", SExpr.var "md", SExpr.var "n"])
       = ((l2thrNat clv mdv nv : Nat) : ℂ) :=
     gL2Thr_value F c2 _ _ _ clv mdv nv (vcl _) (vmd _) (vn _) hle
-  exact valN_add _ _ _ _ _ _ _
+  exact evalF_add_nat _ _ _ _ _ _ _
     (valN_sub _ _ _ _ _ yv (yv % 2 ^ (nv + 1)) (vy _) (hmody _) (Nat.mod_le _ _))
     (valN_mod _ _ _ _ _ _ (2 ^ (nv + 1))
-      (valN_add _ _ _ _ _ _ _ (hmody _) hthr) (hpow _) hpos)
+      (evalF_add_nat _ _ _ _ _ _ _ (hmody _) hthr) (hpow _) hpos)
 
 theorem gUnloop2Step_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "unloop2Step") = some ("unloop2Step", d)
@@ -405,7 +404,7 @@ theorem gUnloop2Step_lookup :
            SExpr.var "n"] :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★★★★★★ **THE `.prog`'s `unloop2Step` IS `Loop2Arith.unloop2StepNat`.** -/
+/-- **THE `.prog`'s `unloop2Step` IS `Loop2Arith.unloop2StepNat`.** -/
 theorem gUnloop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Nat)
     (hCL : SExpr.evalF gDefs (F + 3) c CL = ((clv : Nat) : ℂ))
     (hMD : SExpr.evalF gDefs (F + 3) c MD = ((mdv : Nat) : ℂ))
@@ -436,7 +435,7 @@ theorem gUnloop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv n
   exact gU2Add_value (F + 1) c2 _ _ _ _ clv mdv (u2borrowNat clv mdv xv nv) nv
     (vcl _) (vmd _) hbor (vn _) hle
 
-/-! ## §V ANTI-VACUITY -/
+/-! ## §V Anti-vacuity -/
 
 section AntiVacuity
 

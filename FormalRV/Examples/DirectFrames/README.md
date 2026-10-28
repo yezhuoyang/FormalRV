@@ -5,7 +5,7 @@
 Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
-These files come from the actual R1/R2 implementation in `compiler/test/direct_frames.ml`.
+These files come from the actual R1/R2 implementation in `compiler/tools/direct_frames.ml`.
 Each program invokes `flip` on two disjoint blocks, concurrently. Machine and authored
 system contracts are supplied before scheduling, with explicit units throughout.
 

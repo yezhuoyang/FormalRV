@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecUnlevel
 
+/-!
+# Decoded lookup: the lowered command `dqCom`
+
+This module lowers the parsed calls of Cain–Xu's decoded lookup. It gives the copy trees as ground circuits
+(`cpRoundC`, `cpFirstC`) and proves that the parsed `decQROMCopies` and `decQROMCopiesInv` calls lower to
+the copy tree and its inverse (`cp_lower`, `cpInv_lower`). It defines the whole lookup's lowered command
+`dqCom` and proves `dq_lower`: the parsed `decodedQROMSegCoh` call lowers to `dqCom` at fuel 17 or more.
+`DecodedQromRow` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 
@@ -10,12 +20,12 @@ tree, the levels, the table rows, the un-levels with their measured cells, the c
 and the control's CNOT again. The copy trees are lowered here; the level, the write and the
 un-level by their own modules. -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_CX)
@@ -44,7 +54,7 @@ theorem cpFirstC_lower (dim d ab cB : Nat) (aenv : ArrEnv) (venv : VarEnv) :
   toBaseCom_unrollAsc_gate aenv venv 0 _ (fun j ↦ Gate.CX (ab + j) (cB + 2 ^ j - 1))
     (fun j ↦ toBaseCom_CX aenv dim venv _ _) d
 
-/-- ★ the parsed `decQROMCopies` call lowers to the copy tree -/
+/-- the parsed `decQROMCopies` call lowers to the copy tree -/
 theorem cp_lower (dim d ab cB F : Nat) (aenv : ArrEnv) (env venv : VarEnv) :
     (elabAt cxGadgets aenv (F + 6) env
         (Circ.call "decQROMCopies" [GExpr.lit d, GExpr.lit ab, GExpr.lit cB]
@@ -64,7 +74,7 @@ theorem cp_lower (dim d ab cB F : Nat) (aenv : ArrEnv) (env venv : VarEnv) :
     (toBaseCom_unrollAsc_gate aenv venv 0 _ (cpRound d cB)
       (fun k ↦ cpRoundC_lower dim d cB k aenv venv) (d - 1))
 
-/-- ★ the parsed `decQROMCopiesInv` call lowers to the copy tree undone -/
+/-- the parsed `decQROMCopiesInv` call lowers to the copy tree undone -/
 theorem cpInv_lower (dim d ab cB F : Nat) (aenv : ArrEnv) (env venv : VarEnv) :
     (elabAt cxGadgets aenv (F + 6) env
         (Circ.call "decQROMCopiesInv" [GExpr.lit d, GExpr.lit ab, GExpr.lit cB]
@@ -104,7 +114,7 @@ noncomputable def dqCom (dim W pb ps sl ss ab fB ctl base tOff cb d : Nat) (T : 
             (Com.useq (gateCom dim (cpInvGate d ab (fB + 2 ^ d)))
               (gateCom dim (Gate.CX ctl fB)))))))
 
-/-- ★★ **the parsed `decodedQROMSegCoh` call lowers to `dqCom`**, at fuel 17 or more -/
+/-- **the parsed `decodedQROMSegCoh` call lowers to `dqCom`**, at fuel 17 or more -/
 theorem dq_lower (f dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat → Nat)
     (aenv : ArrEnv) (hT : ∀ n, arrAt aenv "T" n = T n) (eenv venv : VarEnv) :
     (elabAt cxGadgets aenv (f + 17) eenv
@@ -163,4 +173,4 @@ theorem dq_lower (f dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat �
 #verify_clean cpInv_lower
 #verify_clean dq_lower
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

@@ -1,3 +1,0 @@
-spec spacelikeFirst_cuccaroUMA:
-  resource { qubits: 231851 total, runtime: 439500 ns, service_window: 0 .. 439500 ns, gates: 108141 total, factories: 1 total, decoders: 158 total, classical_data_bandwidth: 216944 bits/us, qubit_routing_bandwidth: 79411 qubits/us, ancilla_bandwidth: 81592 qubits/us }
-

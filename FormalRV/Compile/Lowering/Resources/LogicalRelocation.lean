@@ -1,10 +1,17 @@
 import FormalRV.Compile.Lowering.Resources.ScopedParentCount
 import FormalRV.Compile.Execution.SurgeryEmission
 
-/-! Depth-aware logical-factor relocation, matching the factor action of OCaml `shift_lanc`.
-A whole operand list retains its exact distinct-parent count when the imported and local
-allocation regions are separately coherent and the new region starts after every import.
-These are allocation facts, not a supplied equality of the two parent counts. -/
+/-!
+# Depth-aware logical-factor relocation
+
+This module defines depth-aware logical-factor relocation (`factor`, `target`), matching the factor action of
+OCaml `shift_lanc`; `family` and `metadata` show the relocation keeps the operand metadata. A whole operand
+list retains its exact distinct-parent count when the imported and local allocation regions are separately
+coherent and the new region starts after every import (`Regions`, `ImportsBelow`, `exact_count`,
+`exact_parents`, `staged_parents`, `exact_width`, `checked`). These are allocation facts, not a supplied
+equality of the two parent counts.
+-/
+
 namespace FormalRV.Compile.LogicalRelocation
 
 open FormalRV.QParamQEC.Syntax (LFactor LTarget)

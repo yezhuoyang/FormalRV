@@ -1,26 +1,18 @@
-/-
-  FormalRV.Shor.CEvalSupportLift — the generic SUPEROPERATOR-LINEARITY LIFT.
-  ════════════════════════════════════════════════════════════════════════════════════════════
-
-  A reusable "helper-C" mechanism: if two density channels `c_eval C₁`, `c_eval C₂` AGREE on
-  every basis-pair outer product `|F i⟩⟨F j|` drawn from a finite support `s`, then they agree
-  on ANY pure density `|ψ⟩⟨ψ|` whose vector `ψ = ∑ᵢ αᵢ • |F i⟩` is a finite complex combination
-  of those basis states.
-
-  This is pure superoperator linearity: `c_eval` is additive (`c_eval_add`) and homogeneous
-  (`c_eval_smul`), so it distributes over the double-sum outer-product expansion of `|ψ⟩⟨ψ|`.
-  NO positivity / density-matrix structure is used — the statement holds for arbitrary
-  `BaseCom` channels and arbitrary complex coefficients `αᵢ`.
-
-  Intended use: lifting per-basis-pair stage equalities to the WHOLE QPE-prefix density.  It is
-  the "helper C" mechanism toward the measured-QPE `h_stage`; the remaining walls — the
-  prefix-support decomposition and the routed-vs-reversible per-pair match — are NOT addressed
-  here (this file only supplies the linearity lift, given per-pair agreement as a hypothesis).
-
-  `#verify_clean` on both deliverables enforces axioms ⊆ {propext, Classical.choice, Quot.sound}.
--/
 import FormalRV.Shor.MeasuredStageCoherence
 import FormalRV.Verifier
+
+/-!
+# Superoperator-linearity lift of channel agreement from basis pairs to pure states
+
+This module proves that two density channels agreeing on every basis-pair outer product `|F i⟩⟨F j|`
+of a finite support agree on every pure density `|ψ⟩⟨ψ|` with `ψ = ∑ᵢ αᵢ • |F i⟩`
+(`c_eval_eq_of_agree_on_support`). The proof is superoperator linearity alone: `c_eval` is additive
+and homogeneous, so it distributes over the double-sum expansion of the outer product
+(`outer_sum_expand`). No positivity or density structure is used, so the statement holds for
+arbitrary `BaseCom` channels and complex coefficients. It is the lift that turns per-basis-pair
+stage equalities into equalities on a whole QPE-prefix density; the per-pair agreement is a
+hypothesis here.
+-/
 
 namespace FormalRV.Shor.CEvalSupportLift
 

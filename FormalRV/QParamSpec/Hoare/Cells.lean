@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Hoare.Parsed
-import FormalRV.QParamSpec.SpecTripleCallFrame
+import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
 
 /-!
 # Reusing the cell-state backbone through the canonical Hoare judgment

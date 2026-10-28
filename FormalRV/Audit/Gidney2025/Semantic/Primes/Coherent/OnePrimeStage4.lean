@@ -3,9 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop4Pair
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab5
 
 /-!
-The fourth loop as a stage of the branch invariant: its member labels are spectator-local off its
-accumulator rails, residue rail, address and product bands and record band, so its parsed row's
-member pairs move every admitted label.
+# The fourth loop as a branch-invariant stage
+
+This module makes the fourth loop a stage of the branch invariant: its member labels are spectator-local off
+its accumulator rails, residue rail, address and product bands and record band (`Spect4`; `lab0_spect4`), so
+its parsed row's member pairs move every admitted label (`l4_stage`).
 -/
 
 set_option autoImplicit false
@@ -63,7 +65,7 @@ theorem lab0_reg4 (w : String → Nat) (z z' a r q : Nat) (hq : ¬ Spect4 w q) :
   exfalso; apply hq
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> assumption
 
-/-- ★ the fourth loop as a stage of the branch invariant, from its parsed row -/
+/-- the fourth loop as a stage of the branch invariant, from its parsed row -/
 theorem l4_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -102,9 +104,9 @@ theorem l4_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     (fun f f' h ↦ by
       unfold words4 canon4
       simp only
-      rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+      rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
           h _ (by omega) (fun hs ↦ hs.2.2.2.1 (by unfold onRail; omega))),
-        FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+        FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
           h _ (by omega) (fun hs ↦ hs.2.1 (by unfold onRail; omega)))])
     (fun z x ↦ lab0 w (zr w z) x.2 x.1)
     (fun z x ↦ lab0 w (zr w z) (accumulator TB w (z, x) (w "W4")) x.1)
@@ -125,7 +127,7 @@ theorem l4_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
         ((mem_rowIdx w _).mpr ⟨hz', (Finset.mem_product.mp hx').1 |> Finset.mem_range.mp,
           (Finset.mem_product.mp hx').2 |> Finset.mem_range.mp⟩))
     T amp lb rho I hlab
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
     (fun _ _ _ _ _ _ ↦ rfl)
 
 #verify_clean l4_stage

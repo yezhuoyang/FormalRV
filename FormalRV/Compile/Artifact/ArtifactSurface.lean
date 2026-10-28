@@ -2,16 +2,24 @@ import FormalRV.Compile.Execution.CheckedExecution
 import FormalRV.Compile.Index.IndexNormalization
 
 /-!
-Total renderers for the executable compiler's `.qppm` and `.qec` surface. They provide a
-kernel-reducible association check for exported ASTs and actual artifact text, without invoking
-the older partial readers or their resource-only QEC projection. Unsupported source spelling
-is an explicit refusal. The QEC renderer preserves every printed instruction, code support,
-merged declaration, call, loop, and header. Compiler-only depth/parent-count metadata is checked
-separately by `CheckedExecution`; this renderer does not claim it occurs in the surface.
+# Total renderers for the compiler's `.qppm` and `.qec` surface
 
-Only blank lines, trailing whitespace, and `#` comments are ignored. Indentation is retained.
-No line, resource statement, declaration, instruction, parameter, or specification is skipped.
-Thus an additional non-comment line always needs a corresponding renderer production.
+This module gives total renderers for the executable compiler's `.qppm` and `.qec` surface (`sourceLines`,
+`targetLines`) and the association checks `checkSource`, `checkTarget` and `checkTargetWithoutSummary`,
+with soundness theorems `checkSource_sound`, `checkTarget_sound` and `checkTargetWithoutSummary_sound`.
+They provide a kernel-reducible association check between exported ASTs and actual artifact text, without
+invoking the older partial readers or their resource-only QEC projection. The index printer folds constants
+(`foldIndex`, `foldIndex_correct`, `normalizedIndex_correct`). Unsupported source spelling is an explicit
+refusal.
+
+## What the comparison covers
+
+The QEC renderer preserves every printed instruction, code support, merged declaration, call, loop and
+header. Compiler-only depth/parent-count metadata is checked separately by `CheckedExecution`; this renderer
+does not claim it occurs in the surface. Only blank lines, trailing whitespace and `#` comments are
+ignored, and indentation is retained. No line, resource statement, declaration, instruction, parameter or
+specification is skipped, so an additional non-comment line always needs a corresponding renderer
+production.
 -/
 
 namespace FormalRV.Compile.ArtifactSurface
@@ -383,7 +391,7 @@ def sourceProgram (level : Nat) : QParamPPMAST → Option (List String)
         ((← sourceProgram (level + 1) first) ++ [indent level ++ "else:"] ++
           (← sourceProgram (level + 1) second))
   | .ite .. | .gate .. | .rot .. | .frameC .. | .ppmRot .. | .parityC .. => none
-  -- ⚠ stage 2: this conservative source surface has no `|AutoCCZ>` / `when !` spelling yet; refuse
+  -- stage 2: this conservative source surface has no `|AutoCCZ>` / `when !` spelling yet; refuse
   | .prepAutoCcz .. | .condNot .. => none
 
 def sourceGadget (g : PPMGadget) : Option (List String) := do

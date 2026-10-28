@@ -2,10 +2,15 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunIntervals
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedStructuralCall
 import FormalRV.QParamSpecPPM.ScopedPackets.RzTruncationPacket
 
-/-! Shared building blocks for syntax-indexed structural production. Source commands are
-read from the existing elaborator; successful local certificates prove that this read succeeds.
-The four scalar summaries remain explicit, so enclosing structure can compute its budget.
-No client supplies a target channel equation, child packet or resource-map proof. -/
+/-!
+# Shared building blocks for structural production
+
+This module gives the shared building blocks for syntax-indexed structural production. Source commands
+are read from the elaborator (`sourceCommand`), and successful local certificates prove that this read
+succeeds (`source_eq`). The four scalar summaries in `Bounds` (`Bounds.exact`, `Bounds.seq`,
+`Bounds.loop`) stay explicit, so enclosing structure can compute its budget; `Produced`, `run` and `skip`
+are the basic packets. No client supplies a target channel equation, child packet or resource-map proof.
+-/
 
 set_option autoImplicit false
 

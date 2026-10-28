@@ -1,4 +1,4 @@
-import FormalRV.QParamPPM.GenericQuarterProduction
+import FormalRV.QParamPPM.Quarter.GenericQuarterProduction
 import FormalRV.QParamSpecPPM.Capsules.GenericRotationAllocation
 import FormalRV.QParamSpecPPM.Capsules.GenericFrameCapsule
 

@@ -72,7 +72,7 @@ theorem start_atL : StartInv T u (aCmdL T (uA u) aenv tb) := by
   obtain ⟨hra, -, hrowA⟩ := approx_atL F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr 0
   exact start_invL (F + 1) c T u hu hTab N _ hra hrowA
 
-/-- ★★ the parsed lane program lowers to Gidney2025's top command around the lane approximate
+/-- the parsed lane program lowers to Gidney2025's top command around the lane approximate
 modexp -/
 theorem top_lowerL (G : Nat) :
     (elabAt lGadgets aenv (G + 73) env lProgC).toBaseCom aenv (u "dim") env 0 =
@@ -86,7 +86,7 @@ theorem top_lowerL (G : Nat) :
       rcases h with rfl | rfl | rfl <;> decide))
     (approx_atL F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr G).2.1
 
-/-- ★★★ **the lane program's top row, with any `outcomes` column, as a semantic contract** at its
+/-- **the lane program's top row, with any `outcomes` column, as a semantic contract** at its
 lowered program: Gidney2025's top row's `assumes` and `ensures`, and the column where it holds
 at the output from `|0⟩`, under trace preservation of the lowered program -/
 theorem top_semanticL (O : Outcomes)
@@ -100,7 +100,7 @@ theorem top_semanticL (O : Outcomes)
     (start_atL F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr)
     (top_req_ofL _ (by have := topFuel_three F u; omega) c u hu hr) O hO htp
 
-/-- ★★★ the recoverable outcome column at the lane program's output from `|0⟩` is the bound
+/-- the recoverable outcome column at the lane program's output from `|0⟩` is the bound
 `b ≤ progMassOn (recoverable)` on the record distribution -/
 theorem rec_top_outcomes_iffL (A r₀ : Nat) (b : SExpr) (bv : ℝ)
     (hbv : (SExpr.evalF gDefs (topFuel F u) c b).re = bv) :

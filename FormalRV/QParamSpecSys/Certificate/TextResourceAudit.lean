@@ -2,9 +2,15 @@ import FormalRV.QParamSpecSys.Certificate.ProgramResourceBounds
 import FormalRV.QParamSpecSys.Certificate.ScheduledResources
 
 /-!
-Exact observations of an admitted text program. An external simulator supplies no proof premise:
-the peak comes from the canonical lifetime ledger and completion from every materialized operation.
-These observations concern primitive execution; whole-call reservation horizons are separate.
+# Exact resource observations of an admitted text program
+
+This module gives exact observations of an admitted text program. An external simulator supplies no proof
+premise: the peak comes from the canonical lifetime ledger and completion (`completionNs`,
+`completion_le_iff`) from every materialized operation. `Matches`, `ScheduledMatches` and
+`ScheduledCertificate` relate observed values to a certificate (`matches_bounds`,
+`matches_least_horizon`, `scheduled_matches_bounds`), and `durationFloor` and `openingFloor` give
+retiming floors (`retiming_work_floor`, `retiming_duration_floor`, `retiming_opening_floor`). These
+observations concern primitive execution; whole-call reservation horizons are separate.
 -/
 
 namespace FormalRV.QParamSpecSys.TextResourceAudit

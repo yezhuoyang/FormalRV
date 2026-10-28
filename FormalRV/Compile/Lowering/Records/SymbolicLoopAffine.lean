@@ -2,9 +2,16 @@ import FormalRV.Compile.Lowering.Records.CallSubstitution
 import FormalRV.Compile.Index.IndexScope
 import FormalRV.Compile.Lowering.Records.AffineLoopReturn
 
-/-! The symbolic affine test used for loop record exports. Sampling at zero and one only
-proposes a stride: acceptance also checks a normalized identity for the entire expression.
-Natural subtraction, arbitrary tables and nonzero loop lower bounds retain exact semantics. -/
+/-!
+# Symbolic affine test for loop record exports
+
+This module defines the symbolic affine test used for loop record exports: sampling at zero and one (`sample`)
+only proposes a stride (`step`), and acceptance also checks a normalized identity (`normal`) for the entire
+expression (`step_checked`, `step_sound`). `candidate`, `candidate_sound` and `candidate_unique` recover an
+iteration from an index, and `injective` and `entry_index` give the affine entries. Natural subtraction,
+arbitrary tables and nonzero loop lower bounds retain exact semantics.
+-/
+
 namespace FormalRV.Compile.SymbolicLoopAffine
 
 open FormalRV.QEC.Parametric (IdxExpr)

@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepSuffixStages
 
 /-!
-Fourth-loop step after the copy: the whole step as one retained marginal, through the parsed
-rows of every callee.
+# Fourth-loop step after the copy as one retained marginal
+
+This module carries the fourth-loop step after the copy as one retained marginal, through the parsed rows of
+every callee. `suffixCmd` and `uncopyCmd` are the suffix and the uncopy, and `step_marginal` shows that the
+statement-15 marginal passes the products, vents and releases, each pair gaining the vent phases of its
+product labels, and then the uncopy.
 -/
 
 set_option autoImplicit false

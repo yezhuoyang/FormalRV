@@ -175,7 +175,7 @@ location counts for the noise bound.
   `addConstMeasured` have no `spec` in `Gidney2025.prog`, so nothing states their contracts. This is a
   gap in the authored program, recorded here and not filled with a guessed spec.
 - **The VM's multi-code idle check (`QEC_TO_SYS_PASSES.md` §7).** A dropped idle round of a cold
-  family is now refused by the listing checker L2. The control is `scripts/sysc_idle_fault_control.sh`.
+  family is now refused by the listing checker L2. The control was `scripts/sysc_idle_fault_control.sh` (`git show 565dc7fad:scripts/sysc_idle_fault_control.sh`).
 
 ### Findings added 2026-10-05 (cold-storage listing)
 
@@ -330,7 +330,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   per-shot count, which is the right unit for a per-shot bound.
 - **Reproduce.** Join the `.qppm` with `scripts/program_sources.py`. Build a point JSON from
   `Counterfactual_q3M_cdb/spec.args` and the scalar and `Pm1`/`Pmod` lines of `execution.cold.inputs`.
-  Then run `python scripts/noise/noise_counts.py Gidney2025.qppm point.json --tables ones`. The
+  Then run `python3 scripts/noise/noise_counts.py Gidney2025.qppm point.json --tables ones`. The
   2026-10-08 fix lets the script read this artifact: `Tanf` is now a table, and the point may supply
   prime lists.
 

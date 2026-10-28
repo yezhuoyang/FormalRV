@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.PrepConst
 
+/-!
+# Full-state rows of `addConstInto` and `ctrlAddConst`
+
+This module parses the `addConstInto` and `ctrlAddConst` gadgets of `GE2021.prog` and proves their
+full-state rows from their callees' rows only. Both gadgets prepare a constant, add it and unprepare it;
+each callee enters through its parsed call theorem and its row's action, and the composite is register
+arithmetic on the spec words (`prep_add_unprep`, using `const_add_word`). The exported results are
+`aci_parsedCall`, `aci_rowAction`, `cac_parsedCall` and `cac_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -81,8 +91,8 @@ theorem zeroP_value (F : Nat) (c : Ctx) {z bits add : Nat} (hz : c.lookupVar "z"
     (hb : c.lookupVar "bits" = (bits : ℂ)) (ha : c.lookupVar "addBase" = (add : ℂ)) :
     SExpr.evalF newDefs (F + 1) c zeroP = (setRegN z add (bits + 1) 0 : ℂ) :=
   setReg_value newDefs new_setReg_lookup F c _ _ _ _ z add (bits + 1) 0 (valN_var _ _ _ _ _ hz)
-    (valN_var _ _ _ _ _ ha) (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb) (valN_lit _ _ _ _))
-    (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ ha) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _)
 
 /-! ### The composite, as register arithmetic over the callees' rows -/
 
@@ -99,7 +109,7 @@ theorem xor_carry_clean {bits add : Nat} (z v : Nat) :
     rw [getRegN_setRegN_off (Or.inr le_rfl), (work_clear z).2]
     rfl)
 
-/-- ★ prep (`xorRegN … mw`), add (the `relocAdder` row), unprep (`xorRegN … mw`) is a constant
+/-- prep (`xorRegN … mw`), add (the `relocAdder` row), unprep (`xorRegN … mw`) is a constant
 add of `mw` into the accumulator, when the unprep reads the same mask as the prep. -/
 theorem prep_add_unprep {dim bits acc add : Nat} (L : Layout dim bits acc add) (mw : Nat → Nat)
     {C₁ C₂ C₃ : BaseCom dim}
@@ -155,17 +165,17 @@ theorem aci_layout (F : Nat) (c : Ctx) {dim bits cst acc add : Nat}
   have va := valN_var newDefs F c _ _ (hc.get "accBase" acc)
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd h2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-      (valN_lit _ _ _ _)) vm h3⟩
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd h2,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+      (evalF_lit_any _ _ _ _)) vm h3⟩
 
 theorem chainCtx_bind (c : Ctx) (dim n acc add : Nat) :
     ChainCtx (bindCtx c [("dim", dim), ("n", n), ("accBase", acc), ("addBase", add)])
       dim n acc add := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [bindCtx, Ctx.lookupVar]
 
-/-- ★★ **`addConstInto` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`addConstInto` FROM ITS THREE CALLS' ROWS.** -/
 theorem aci_parsedCall (F dim bits cst acc add : Nat) (c : Ctx)
     (hc : Binds c (aciBinds dim bits cst acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -226,13 +236,13 @@ theorem cac_geom (F : Nat) (c : Ctx) {dim bits cst ctrl acc add : Nat}
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
   have vc := valN_var newDefs F c _ _ (hc.get "ctrlIdx" ctrl)
-  have vtop := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb) (valN_lit newDefs F c 1)
-  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb h1,
-      le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd h2,
+  have vtop := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb) (evalF_lit_any newDefs F c 1)
+  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb h1,
+      le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd h2,
       le_of_holds _ _ _ _ _ _ _ vtop vm h3⟩, lt_of_holds _ _ _ _ _ _ _ vc vm h4, ?_, ?_⟩
   · rcases h5 with h | h
     · exact Or.inl (lt_of_holds _ _ _ _ _ _ _ vc va h)
-    · exact Or.inr (le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vc h)
+    · exact Or.inr (le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vc h)
   · rcases h6 with h | h
     · exact Or.inl (lt_of_holds _ _ _ _ _ _ _ vc vd h)
     · exact Or.inr (le_of_holds _ _ _ _ _ _ _ vtop vc h)
@@ -245,7 +255,7 @@ theorem cac_Q (F : Nat) (c : Ctx) {dim bits cst ctrl acc add : Nat}
   have vz := fun fu ↦ valN_var newDefs fu _ _ _ (wordVar c g z)
   exact addConst_value newDefs new_addConst_lookup new_setReg_lookup new_getReg_lookup F _
     _ _ _ _ bits _ acc _ (valN_var _ _ _ _ _ (h.get "bits" bits))
-    (valN_mul _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen newDefs new_bit_lookup (F + 1) _ _ _ z ctrl (vz _)
         (valN_var _ _ _ _ _ (h.get "ctrlIdx" ctrl)))
       (valN_var _ _ _ _ _ (h.get "cst" cst)))
@@ -268,18 +278,18 @@ theorem cac_req (F : Nat) (c : Ctx) {dim bits cst ctrl acc add : Nat}
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
   have vc := valN_var newDefs F c _ _ (hc.get "ctrlIdx" ctrl)
-  have vtop := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb) (valN_lit newDefs F c 1)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb G.L.positive,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd G.L.sep,
+  have vtop := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb) (evalF_lit_any newDefs F c 1)
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb G.L.positive,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd G.L.sep,
     holds_le _ _ _ _ _ _ _ vtop vm G.L.fits, holds_lt _ _ _ _ _ _ _ vc vm G.hctrl, ?_, ?_⟩
   · rcases G.hacc with h | h
     · exact Or.inl (holds_lt _ _ _ _ _ _ _ vc va h)
-    · exact Or.inr (holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vc h)
+    · exact Or.inr (holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vc h)
   · rcases G.hadd with h | h
     · exact Or.inl (holds_lt _ _ _ _ _ _ _ vc vd h)
     · exact Or.inr (holds_le _ _ _ _ _ _ _ vtop vc h)
 
-/-- ★★ **`ctrlAddConst` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`ctrlAddConst` FROM ITS THREE CALLS' ROWS.** -/
 theorem cac_parsedCall (F dim bits cst ctrl acc add : Nat) (c : Ctx)
     (hc : Binds c (cacBinds dim bits cst ctrl acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -347,10 +357,10 @@ theorem aci_req (F : Nat) (c : Ctx) {dim bits cst acc add : Nat}
   have va := valN_var newDefs F c _ _ (hc.get "accBase" acc)
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb L.positive,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd L.sep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-      (valN_lit _ _ _ _)) vm L.fits⟩
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb L.positive,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd L.sep,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+      (evalF_lit_any _ _ _ _)) vm L.fits⟩
 
 theorem aci_rowAction (F dim bits cst acc add : Nat) (c : Ctx)
     (hc : Binds c (aciBinds dim bits cst acc add)) (L : Layout dim bits acc add)

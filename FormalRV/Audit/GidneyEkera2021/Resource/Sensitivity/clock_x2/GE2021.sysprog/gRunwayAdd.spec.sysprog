@@ -1,3 +1,0 @@
-spec gRunwayAdd:
-  resource { qubits: 10114525 total, runtime: 505254740 ns, service_window: 0 .. 505254740 ns, gates: 1493912 total, factories: 14 total, decoders: 2002 total, classical_data_bandwidth: 2823184 bits/us, qubit_routing_bandwidth: 907774 qubits/us, ancilla_bandwidth: 530348 qubits/us }
-

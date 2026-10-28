@@ -1,0 +1,12 @@
+services Gidney2025Fixed.qec
+tick 1 ns
+service syndrome_round 1000 ns
+service readout_round 1000 ns
+service decode_reaction 12598 ns
+service magic_state_production 162000 ns
+assumption rounds source Library/2505.15917/source/main.tex:91 text Every lattice-surgery merge and syndrome-extraction round of the hot surface code and the yoked cold storage takes one 1-us cycle.
+assumption readout source Library/2505.15917/source/main.tex:91 text A logical readout round takes one 1-us cycle.
+assumption decode source Library/2505.15917/source/main.tex:91 text A decode makes its outcome usable one reaction time after the rounds it reads. Each decode is scaled from the paper's 10 us at d = 25 by (d/25)^3, the syndrome volume of a d-round window at a fixed decoder speed (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933): 10 us x (27/25)^3 = 12.598 us at d = 27.
+assumption magic source Library/2505.15917/source/main.tex:1189,1192 text A CCZ, AutoCCZ or T state is produced 6d = 162 us after its production starts (the paper's 150 rounds at d = 25 scaled with the data distance); productions are not limited in number at this layer.
+assumption per_prime_constants source OURS text The per-prime constants of the constant additions (tables Pmod and Pm1) select only Clifford work; each of their bits is reserved as taken, so the bound holds for every prime.
+assumption system_limits source OURS text Factory counts, decoders, routing, parallel gates and qubits are System assumptions.

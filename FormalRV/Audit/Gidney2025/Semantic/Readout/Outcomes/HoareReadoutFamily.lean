@@ -1,10 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFrame
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
-import FormalRV.QParamSpec.Hoare.RecordMeasurement
-import FormalRV.QParamSpec.Hoare.RecordFrame
-import FormalRV.QParamSpec.Hoare.RecordPackedSelection
+import FormalRV.QParamSpec.Hoare.Record.RecordMeasurement
+import FormalRV.QParamSpec.Hoare.Record.RecordFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
 
-/-! Measured families and classical records, reusing the existing readout channels. -/
+/-!
+# Measured families and classical records of the readouts
+
+This module treats measured families and classical records, reusing the existing readout channels:
+`cell_classical` and `chain_classical` show that the readout cells and chain leave their records classical,
+using only measurement and record locality, and `channel` gives the Z-readout channel on a spectator family.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -86,7 +92,7 @@ theorem channel (v : String → Nat) (h : Geometry v) (x : Nat) {I : Type}
       (fun rho ↦ rho = superOf (v "dim") S a
         (fun i ↦ mzFold (v "base") (v "stride") (v "cb") (v "W") (f i))) := by
   apply Triple.exactState
-  apply HoareCascadeContract.superOf_map
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map
   intro i hi j hj
   rw [HoareOutcomes.mzDescending_pair _ _ _ _ _ h.stride_pos h.data_fit h.record_fit
     h.separated (f i) (f j) (hc i hi) (hc j hj) _ rfl]

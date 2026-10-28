@@ -32,8 +32,8 @@ These figures describe one compiled schedule, not an optimal one. The [resource 
 Read the [authored source](GE2021.prog), [logical artifact](GE2021.qppm), [code-level artifact](GE2021.qec) or [timed listing](GE2021.sysprog) through their `sources` lists. From the repository root:
 
 ```powershell
-python scripts/build/build_hoare.py --list --target FormalRV.Targets.GidneyEkera2021
-python scripts/regenerate_paper_listings.py --papers GE2021 --out compiler/_scratch/readme-ge2021-20261007
+python3 scripts/build/build_hoare.py --list --target FormalRV.Targets.GidneyEkera2021
+python3 scripts/regenerate_paper_listings.py --papers GE2021 --out compiler/_scratch/readme-ge2021-20261007
 ```
 
 The first command lists source-binding modules selected for refresh. The second command compiles the listing of record again (about 25 minutes and 9 GB after building the compiler); it does not overwrite the paper artifact, and its output has the md5 the paper point records in `listing.ref.json`. The earlier 16.30-day listing has its own [provenance and replay recipe](Resource/Reports/GAP_AND_SENSITIVITY_2026_10_02.md#9-reproducing).

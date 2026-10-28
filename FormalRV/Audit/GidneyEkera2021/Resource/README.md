@@ -103,7 +103,7 @@ The report also derives [necessary service rates](Reports/GAP_AND_SENSITIVITY_20
 From the repository root, after building the compiler:
 
 ```powershell
-python scripts/regenerate_paper_listings.py --papers GE2021 --out compiler/_scratch/readme-ge2021-20261007
+python3 scripts/regenerate_paper_listings.py --papers GE2021 --out compiler/_scratch/readme-ge2021-20261007
 ```
 
 This compiles the listing of record again (about 25 minutes, 9 GB); its md5 is the one the paper point records. A VM verdict is a separate run (the command is in the paper point's `vm.json` provenance). The earlier 16.30-day recipe depends on its recorded compiler snapshot.

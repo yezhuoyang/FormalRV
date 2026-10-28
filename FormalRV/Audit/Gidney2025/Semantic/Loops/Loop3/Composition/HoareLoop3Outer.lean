@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Round
 
-/-! The outer exponentiation recurrence accumulates precisely the processed
-exponent windows. Its inner calls use the checked modular-multiplication formula. -/
+/-!
+# Outer exponentiation recurrence of the third loop
+
+The outer exponentiation recurrence accumulates precisely the processed exponent windows. Its inner calls use
+the checked modular-multiplication formula. `outer_lookup` reads the parsed recurrence, and `outer_app_value`
+shows that after `u` outer rounds it has exponentiated all bits below `(u+2)*w`; the capacity condition is the
+source's residue-window handoff.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000
@@ -9,7 +16,7 @@ set_option maxHeartbeats 1000000
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Outer
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open ResourceProof (gDefs evalF_iteCmp_any)
+open ResourceProof (gDefs)
 open HoarePrimeArithmetic HoareLoop3Values HoareLoop3Round
 open HoareDlogTables (Tables)
 
@@ -73,14 +80,14 @@ theorem outer_app_value (u F : Nat) (c : Ctx) (U W B I X R : SExpr) (w wb i x : 
       simp [cc, evalF_var_any, Ctx.lookupVar]
     have vprev (f : Nat) : SExpr.evalF gDefs f cc previous = (u : ℂ) := by
       simpa only [Nat.add_sub_cancel] using
-        valN_sub gDefs f cc _ _ (u + 1) 1 (vu f) (valN_lit _ _ _ _) (by omega)
+        valN_sub gDefs f cc _ _ (u + 1) 1 (vu f) (evalF_lit_any _ _ _ _) (by omega)
     have vj (f : Nat) : SExpr.evalF gDefs f cc roundIndex = ((u + 2 : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (vprev f) (valN_lit _ _ _ _)
+      evalF_add_nat _ _ _ _ _ _ _ (vprev f) (evalF_lit_any _ _ _ _)
     have vchunk (f : Nat) : SExpr.evalF gDefs f cc chunk =
         ((x / 2 ^ ((u + 2) * w) % 2 ^ w : Nat) : ℂ) :=
       valN_mod _ _ _ _ _ _ _
-        (valN_shr _ _ _ _ _ _ _ (vx f) (valN_mul _ _ _ _ _ _ _ (vj f) (vw f)))
-        (valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) (vw f)) (Nat.two_pow_pos _)
+        (valN_shr _ _ _ _ _ _ _ (vx f) (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (vw f)))
+        (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (vw f)) (Nat.two_pow_pos _)
     rw [evalF_iteCmp_any, vu, evalF_lit_any]
     have hcond : cmpHolds .eq ((u + 1 : Nat) : ℂ) (0 : ℂ) = false := by
       simp only [cmpHolds, decide_eq_false_iff_not]

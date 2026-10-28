@@ -1,29 +1,18 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.TensorHigh
-  ───────────────────────────────────────
-  THE DATA⊗ANCILLA VECTOR LAYER for the RotProg → PPM lowering.
-
-  The lowering's teleport blocks act on `n` data qubits plus ONE fresh
-  ancilla at wire `n` (the HIGH bit, under the layer's qubit-0-is-LSB
-  convention).  `tensorHigh α β ψ` is the joint state `ψ ⊗ (α|0⟩ + β|1⟩)`,
-  and this file proves how every measurement axis the lowering emits acts
-  on it:
-
-    • data-wire `Z_q`/`X_q` singles pass through the split
-      (`mulVec_single_z_tensorHigh`, `mulVec_single_x_tensorHigh`),
-    • the ancilla factors act on the amplitude pair alone
-      (`mulVec_zn_tensorHigh` : `(α,β) ↦ (α,−β)`,
-       `mulVec_xn_tensorHigh` : `(α,β) ↦ (β,α)`,
-       `mulVec_yn_tensorHigh` : `(α,β) ↦ (−iβ, iα)`),
-    • a whole embedded data axis passes through
-      (`mulVec_axis_tensorHigh`), by sorted-cons induction,
-    • and the lowering's joint axis `P·Z_n` splits off its ancilla factor
-      (`axisMat_snoc_zn`).
-
-  Everything is entrywise over the proven `BasisAction` characterizations;
-  no new axioms, no normalization conventions — amplitudes are explicit.
--/
 import FormalRV.PauliRotation.Correctness.CCXRow
+
+/-!
+# Data and ancilla vector layer of the rotation-to-PPM lowering
+
+The lowering's teleport blocks act on `n` data qubits plus one fresh ancilla at wire `n`, the high
+bit under the qubit-0-is-least-significant convention. This module defines `lowBits` and
+`tensorHigh n α β ψ`, the joint state `ψ ⊗ (α|0⟩ + β|1⟩)`, and proves how the measurement axes act
+on it: data-wire `Z_q` and `X_q` pass through the split (`mulVec_zq_tensorHigh`,
+`mulVec_xq_tensorHigh`), the ancilla factors `Z_n` and `X_n` act on the amplitude pair alone
+(`mulVec_zn_tensorHigh` sends `(α, β)` to `(α, −β)`, `mulVec_xn_tensorHigh` to `(β, α)`), and a
+whole sorted data axis of `Z` and `X` factors passes through (`mulVec_axis_tensorHigh`). The proofs
+are entrywise over the `BasisAction` characterizations, with explicit amplitudes and no
+normalization convention.
+-/
 
 namespace FormalRV.PauliRotation
 

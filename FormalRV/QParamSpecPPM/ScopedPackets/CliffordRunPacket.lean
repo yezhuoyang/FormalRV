@@ -1,7 +1,11 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.CliffordRunContraction
 
-/-! A stronger packet for the existing checked compiler run, from the ordinary layout
-conditions and an executable frame/quarter-only test. -/
+/-!
+# Unit-amplification packet for Clifford compiler runs
+
+This module proves `produce`, a stronger packet for the checked compiler run, from the ordinary layout
+conditions and an executable frame-and-quarter-only test.
+-/
 
 set_option autoImplicit false
 

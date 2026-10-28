@@ -1,4 +1,3 @@
-/- UnitarySem — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Reflection
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -6,6 +5,16 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Logic.Equiv.Fin.Basic
 import FormalRV.Core.QuantumGate
+
+/-!
+# Matrix foundations: Kronecker reindexing, gate matrices and Pauli algebra
+
+This module sets up the matrix layer of the unitary semantics: the identity `Iₙ`, the `Square` matrix type, the
+reindexing equivalences `fin22` and `two_pow_split` for `Fin (2^dim)`, and Kronecker products of identities
+(`Iₙ_kron_Iₙ`, `Iₙ_kron_Iₙ_reindex`). It defines the single-qubit matrices `rotation`, `σx`, `σy`, `σz`, `σi`,
+`proj0` and `proj1`, and proves the Pauli algebra: squares, cyclic and anti-cyclic products (`σy_mul_σx`, ...),
+anti-commutation (`σx_mul_σy_eq_neg`, ...), the triplet `σx_mul_σy_mul_σz` and `pauli_squares_sum`.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex
@@ -249,6 +258,12 @@ theorem σx_mul_proj1 : σx * proj1 = proj0 * σx := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+theorem σx_conjTranspose : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+
+theorem proj0_conjTranspose : (proj0 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = proj0 := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, Matrix.conjTranspose_apply]
 
 /-! ## Single-qubit rotation matrix lemmas
 

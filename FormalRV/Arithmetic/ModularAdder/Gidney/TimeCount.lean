@@ -1,37 +1,21 @@
-/-
-  FormalRV.Arithmetic.ModularAdder.Gidney.TimeCount
-  ─────────────────────────────────────────────────
-  THE time-resource (T-count) theorems for the Gidney-style modular adder —
-  closing the audit gap "ModularAdder semantics + space are anchored, but the
-  closed-form TIME counts are missing" (arithmetic-gadget audit, 2026-06-10).
-
-  Every theorem is ANCHORED: `Gate.tcount` (the independent tree-walker,
-  = `Resource.countT`) applied to THE SAME syntactic objects the correctness
-  theorems in `ForwardFaithfulness.lean` / `Correctness.lean` verify.
-
-  The missing prerequisite proven here first: the carry-clearing PATCHED Gidney
-  adder has the same `14·bits` T-count as the base adder (the patch is a
-  T-free CX per reverse step).
-
-  Closed forms (the pipelines run at internal width `bits + 1`; stated at
-  `n + 2 = bits + 1`, i.e. data width `bits = n + 1`, so the patched adder's
-  nontrivial case applies):
-
-    gidney patched adder (n+2)                       14·(n+2)
-    prepareConstRead / prepareMaskedConstRead         0
-    addConstGate / subConstGate (n+2)                14·(n+2)
-    conditionalAddConstGate (n+2)                    14·(n+2)
-    copyTargetHighBitToFlag                           0
-    modAddConstGate_dirtyFlag (n+1)                  42·(n+2)
-    flagUncomputeGate (n+1)                          28·(n+2)
-    modAddConstGate (n+1)        (THE clean gate)    70·(n+2)
-    controlledModAddConstGate (n+1)                  70·(n+2) + 14
--/
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FaithfulBackbone
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.SkeletonCost
 
-namespace FormalRV.BQAlgo
+/-!
+# T-count of the Gidney-based modular adder
+
+This module proves closed-form T-counts for the Gidney-based modular adder, computed by `tcount` on the
+same gates that the correctness theorems verify. It first shows that the carry-clearing patched Gidney
+adder keeps the base adder's `14 * bits` (`tcount_gidney_adder_full_faithful_no_measurement_patched`),
+since each patched reverse step adds only a T-free CX, and that the read-register preparations and
+`copyTargetHighBitToFlag` are T-free. At internal width `n + 2 = bits + 1`, `tcount_addConstGate`,
+`tcount_subConstGate` and `tcount_conditionalAddConstGate` give `14 * (n + 2)`, `tcount_modAddConstGate`
+gives `70 * (n + 2)` for the clean gate, and `tcount_controlledModAddConstGate` gives `70 * (n + 2) + 14`
+for the controlled gate (five conditional adds and two Toffolis).
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -193,4 +177,4 @@ theorem tcount_controlledModAddConstGate (n N c controlIdx flagIdx : Nat) :
 example : tcount (addConstGate 3 5) = 42 := by decide
 example : tcount (modAddConstGate 2 5 3) = 210 := by decide
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

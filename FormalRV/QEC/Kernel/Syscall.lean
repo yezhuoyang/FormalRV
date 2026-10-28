@@ -1,45 +1,39 @@
-/-
-  FormalRV.QEC.Kernel.Syscall
-  ───────────────────────────
-  **ARE THE SYSTEM CALLS SOUND?  A STATIC DISCIPLINE, AND WHAT IT GUARANTEES AT RUNTIME.**
-
-  ## ⚠ THE HOLE THIS FILE CLOSES
-
-  `Refinement.kernel_refines_protocol` concludes that a kernel-accepted trace is protocol-conformant
-  — but it takes `s'.grant = none` and `s'.merging = false` as HYPOTHESES.  Nothing anywhere proved
-  that a `request` is ever matched by a `release`.  So the leak-freedom of the syscall discipline
-  was ASSUMED, not established, and a program that requested a corridor and never returned it
-  satisfied every theorem in the kernel.
-
-  This module supplies the missing half: a decidable check on the AST whose success FORCES the
-  runtime flags back to their starting values, discharging both hypotheses.
-
-  ## ★ THE KEY POINT: A LOOP BODY MUST BE SYSCALL-BALANCED
-
-  The scan's `forRange` arm demands that the body return the held/merging flags it was given.  That
-  single condition is what makes the discipline checkable WITHOUT knowing any trip count, and it is
-  not a technicality:
-
-      for j in 0 .. k:  syscall request g          -- accepted by the kernel on trip 1
-                                                    -- REFUSED on trip 2, because a grant is held
-
-  An unbalanced body is fine once and deadlocks afterwards.  §5 exhibits exactly that: the static
-  check rejects it, and the runtime confirms trip 1 succeeds while two trips fail.  A checker that
-  looked only at one iteration would pass it.
-
-  ## WHAT IS AND IS NOT CLAIMED
-
-  * The scan predicts the FLAGS (`grant` held, seam open).  It says nothing about geometry or
-    capacity — those are the kernel's guards and are strictly stronger, which is why §3's direction
-    is dynamic ⟹ static.
-  * Only ONE grant may be outstanding at a time; `request` while holding is rejected.  That is a
-    real restriction on concurrency, recorded rather than hidden: two merges cannot be in flight.
-  * `release` names no region, because there is only ever one grant to return.  If the model is
-    ever extended to concurrent grants, `release` must take an argument and this scan must become a
-    multiset discipline.
--/
 import FormalRV.QEC.Kernel.Exec
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Static syscall discipline and its runtime guarantee
+
+This module defines a decidable scan `syscallScan`, checked by `syscallOK`, that tracks whether a
+routing grant is held and a seam is open (`SysState`) and requires every loop body to return the
+flags it was given, so the check needs no trip count. It proves that the kernel's guards imply the
+scan (`stmtScan_of_step`), that the scan predicts the runtime flags (`exec_follows_scan`), and that
+an accepted program run from a clean state leaks no grant and leaves no seam open (`no_leak`), which
+establishes the end-state hypotheses `grant = none` and `merging = false` that a kernel-to-protocol
+refinement would otherwise assume. The controls show an unbalanced loop rejected by the scan and
+deadlocking on its second trip (`leaky_loop_is_rejected`, `leaky_loop_deadlocks_on_second_trip`)
+and a check blind to loop bounds (`check_is_bound_blind`). At most one grant may be outstanding at
+a time.
+
+## Why a loop body must be balanced
+
+Without this module nothing proves that a `request` is ever matched by a `release`: a program that
+takes a corridor and never returns it would pass every other kernel theorem. The scan's `forRange`
+arm asks the body to return the held/merging flags it was given, which is what makes the check
+independent of the trip count, and it is not a technicality: a body that only requests is accepted
+by the kernel on trip 1 and refused on trip 2, so a checker that looked at one iteration would pass
+it (§5).
+
+## What is and is not claimed
+
+- The scan predicts the flags (grant held, seam open) and says nothing about geometry or capacity.
+  Those are the kernel's guards and are strictly stronger, which is why §2's direction is
+  dynamic implies static.
+- Only one grant may be outstanding; a `request` while holding is rejected. That is a real
+  restriction on concurrency: two merges cannot be in flight.
+- `release` names no region because there is only ever one grant to return. Concurrent grants
+  would need a `release` argument and a multiset discipline in place of this scan.
+-/
 
 namespace FormalRV.QEC.Kernel.Syscall
 
@@ -73,15 +67,15 @@ def stmtScan : QECStmt → SysState → Option SysState
   | .release, σ => if σ.held && !σ.merging then some ⟨false, σ.merging⟩ else none
   | .decode _ _, σ => some σ
   | .magic _ _ _, σ => some σ
-  -- ★ A FRAME IS ALWAYS PERMITTED AND CHANGES NEITHER FLAG: it takes no grant and opens no
+  -- A FRAME IS ALWAYS PERMITTED AND CHANGES NEITHER FLAG: it takes no grant and opens no
   --   seam.  `none` here would mean "a Pauli-frame update is a discipline violation", which it
   --   is not — it is classical bookkeeping the kernel accepts unconditionally (`step`, .frame).
   | .frameUpd _, σ => some σ
   | .condFrame _ _, σ => some σ
-  -- ★ A rotation takes no grant and opens no seam: it draws magic, exactly as `.magic` does.
+  -- A rotation takes no grant and opens no seam: it draws magic, exactly as `.magic` does.
   | .ppmRot .., σ => some σ
 
-/-- **THE PROGRAM SCAN.**  ★ The `forRange` arm is the whole design: a loop is well-disciplined iff
+/-- **THE PROGRAM SCAN.**  The `forRange` arm is the whole design: a loop is well-disciplined iff
 its body returns the state it received.  No trip count appears, so the check is `O(syntax)`. -/
 def syscallScan : QECProg → SysState → Option SysState
   | .skip, σ => some σ
@@ -93,7 +87,7 @@ def syscallScan : QECProg → SysState → Option SysState
       match syscallScan body σ with
       | none => none
       | some τ => if τ = σ then some σ else none
-  -- ★★ A CALL IS REFUSED.  This is a DISCIPLINE check — "no merge without a grant" — so the
+  -- A CALL IS REFUSED.  This is a DISCIPLINE check — "no merge without a grant" — so the
   --   conservative answer is the one that declines to certify: an unresolved callee could open a
   --   seam it never closes, and threading σ unchanged would pass a program nobody looked inside.
   --   Same direction as `Decode.ffScan` and `Exec.exec`; the opposite of a cost column's 0, and
@@ -104,7 +98,7 @@ def syscallScan : QECProg → SysState → Option SysState
 def syscallOK (p : QECProg) : Bool :=
   syscallScan p ⟨false, false⟩ = some ⟨false, false⟩
 
-/-! ## §2. ★ THE KERNEL'S GUARDS IMPLY THE DISCIPLINE'S.
+/-! ## §2. The kernel's guards imply the discipline's.
 
 Per statement: if the reference monitor admitted the operation, the static scan admits it too and
 predicts the resulting flags.  The kernel is strictly stronger — it also checks geometry — so this
@@ -185,18 +179,18 @@ theorem stmtScan_of_step (M : Device) (env : String → Nat) (st : QECStmt) (s t
       simp only [evalStmt, step] at h; cases h; rfl
   | magic k c =>
       simp only [evalStmt, step] at h; cases h; rfl
-  -- ★ THE FRAME CASES ARE THE `magic` CASE: `step` returns the state unchanged, and `stmtScan`
+  -- THE FRAME CASES ARE THE `magic` CASE: `step` returns the state unchanged, and `stmtScan`
   --   returns the flags unchanged, so the two agree by `rfl`.
   | frameUpd t =>
       simp only [evalStmt, step] at h; cases h; rfl
   | condFrame sel t =>
       simp only [evalStmt, step] at h; cases h; rfl
-  -- ★ A rotation grounds to `.magic`, which `step` accepts unchanged — the same shape as the
+  -- A rotation grounds to `.magic`, which `step` accepts unchanged — the same shape as the
   --   `magic` case above.
   | ppmRot neg ax e m a b r =>
       simp only [evalStmt, step] at h; cases h; rfl
 
-/-! ## §3. ★★ THE STATIC SCAN PREDICTS THE RUNTIME FLAGS.
+/-! ## §3. The static scan predicts the runtime flags.
 
 Structural induction on the AST.  The loop case is where the balance condition earns its keep: the
 body returns the state it was given, so ANY number of trips returns it too. -/
@@ -218,7 +212,7 @@ theorem iterate_preserves_flags (M : Device) (env : String → Nat) (v : String)
           exact iterate_preserves_flags M env v body σ hbody n (start + 1) u t
             (hbody (upd env v start) s u hs hb) h
 
-/-- **★★ THE SCAN IS SOUND.**  If the static check accepts `p` from `σ` and predicts `τ`, then any
+/-- **THE SCAN IS SOUND.**  If the static check accepts `p` from `σ` and predicts `τ`, then any
 execution of `p` from a state with flags `σ` ends with flags `τ`.  Proved for every program — loops
 of any bounds, nested to any depth. -/
 theorem exec_follows_scan (M : Device) : ∀ (p : QECProg) (env : String → Nat) (σ τ : SysState)
@@ -266,12 +260,10 @@ theorem exec_follows_scan (M : Device) : ∀ (p : QECProg) (env : String → Nat
             exact exec_follows_scan M body e σ σ x y hscb hx hxy
           · rw [if_neg hbal] at hsc; simp at hsc
 
-/-! ## §4. ★★ NO LEAKED GRANT, NO DANGLING SEAM.
+/-! ## §4. No leaked grant, no dangling seam. -/
 
-The corollary the refinement theorem needed and did not have. -/
-
-/-- **★★ A DISCIPLINED PROGRAM RETURNS EVERY CORRIDOR IT TAKES.**  This discharges
-`Refinement.kernel_refines_protocol`'s two hypotheses instead of assuming them. -/
+/-- **A DISCIPLINED PROGRAM RETURNS EVERY CORRIDOR IT TAKES.**  From an empty-flag start, a
+program that passes `syscallOK` ends with no grant held and no merge open. -/
 theorem no_leak (M : Device) (env : String → Nat) (p : QECProg) (s t : Kern)
     (hok : syscallOK p = true) (hs : flagsOf s = ⟨false, false⟩)
     (h : exec M env p s = some t) : t.grant = none ∧ t.merging = false := by
@@ -288,7 +280,7 @@ theorem no_leak (M : Device) (env : String → Nat) (p : QECProg) (s t : Kern)
 /-- The empty board satisfies the starting condition. -/
 theorem emptyKern_flags : flagsOf emptyKern = ⟨false, false⟩ := rfl
 
-/-! ## §5. ★★ THE UNBALANCED LOOP — what the check is FOR.
+/-! ## §5. The unbalanced loop — what the check is for.
 
 A body that requests without releasing is accepted by the kernel on its first trip and refused on
 its second.  The static check rejects it outright, without knowing the trip count. -/
@@ -296,18 +288,18 @@ its second.  The static check rejects it outright, without knowing the trip coun
 def leakyBody : QECProg := .stmt (.request (.cells [(.lit 0, .lit 1)]))
 def leakyLoop : QECProg := .forRange "j" (.lit 0) (.var "k") leakyBody
 
-/-- **★★ THE STATIC CHECK REJECTS THE LEAKY LOOP.**  Its body maps `held := false` to
+/-- **THE STATIC CHECK REJECTS THE LEAKY LOOP.**  Its body maps `held := false` to
 `held := true`, so it is not balanced. -/
 theorem leaky_loop_is_rejected : syscallOK leakyLoop = false := by decide
 
-/-- **★ AND THE RUNTIME CONFIRMS WHY**: one trip succeeds, two do not.  A checker that examined a
+/-- **AND THE RUNTIME CONFIRMS WHY**: one trip succeeds, two do not.  A checker that examined a
 single iteration would have passed this program. -/
 theorem leaky_loop_deadlocks_on_second_trip :
     (exec tinyBoard (fun t => if t = "k" then 1 else 0) leakyLoop emptyKern).isSome = true
       ∧ (exec tinyBoard (fun t => if t = "k" then 2 else 0) leakyLoop emptyKern).isSome = false := by
   refine ⟨by decide, by decide⟩
 
-/-- **★ THE BALANCED VERSION IS ACCEPTED.**  Without this the check could be rejecting everything. -/
+/-- **THE BALANCED VERSION IS ACCEPTED.**  Without this the check could be rejecting everything. -/
 def goodBody : QECProg :=
   .seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
     (.seq (.stmt (QECStmt.merge PKind.z [.lit 0, .lit 1]))
@@ -317,7 +309,7 @@ def goodBody : QECProg :=
 theorem good_loop_is_accepted :
     syscallOK (.forRange "j" (.lit 0) (.var "k") goodBody) = true := by decide
 
-/-- **★ AND THE ADAPTIVE BODY IS ACCEPTED TOO** — `condMerge` obeys the same discipline as
+/-- **AND THE ADAPTIVE BODY IS ACCEPTED TOO** — `condMerge` obeys the same discipline as
 `mergeOp`, so selective destruction does not escape the syscall check. -/
 def adaptiveBody : QECProg :=
   .seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
@@ -355,11 +347,11 @@ theorem rejects_extract_without_seam :
     syscallOK (.seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
                 (.seq (.stmt (.extract (.lit 3))) (.stmt .release))) = false := by decide
 
-/-! ## §6. ★ THE CHECK IS `O(syntax)` AND TRIP-COUNT BLIND.
+/-! ## §6. The check is `O(syntax)` and trip-count blind.
 
 The same program text is accepted whatever the bounds — the check never looks at them. -/
 
-/-- **★ ACCEPTANCE DOES NOT DEPEND ON THE LOOP BOUNDS.**  A checker that had to know the trip count
+/-- **ACCEPTANCE DOES NOT DEPEND ON THE LOOP BOUNDS.**  A checker that had to know the trip count
 could not be run on an RSA-scale program. -/
 theorem check_is_bound_blind :
     syscallOK (.forRange "j" (.lit 0) (.lit 2) goodBody) = true
@@ -367,7 +359,7 @@ theorem check_is_bound_blind :
       ∧ syscallOK (.forRange "j" (.lit 0) (.var "anything") goodBody) = true := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-- **★ AND NESTED LOOPS ARE HANDLED** — a balanced body nested inside another balanced loop stays
+/-- **AND NESTED LOOPS ARE HANDLED** — a balanced body nested inside another balanced loop stays
 balanced, which is what a triangular Shor ladder needs. -/
 theorem nested_loops_accepted :
     syscallOK (.forRange "i" (.lit 0) (.var "n")
@@ -378,7 +370,7 @@ theorem nested_leak_still_caught :
     syscallOK (.forRange "i" (.lit 0) (.var "n")
                 (.forRange "j" (.lit 0) (.var "i") leakyBody)) = false := by decide
 
-/-! ## §7. THE GATE. -/
+/-! ## §7. The gate. -/
 
 #verify_clean stmtScan_of_step
 #verify_clean iterate_preserves_flags

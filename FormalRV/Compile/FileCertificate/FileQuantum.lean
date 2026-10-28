@@ -1,10 +1,19 @@
 import FormalRV.Compile.FileCertificate.FileExecution
 import FormalRV.Compile.FileCertificate.DynamicFileQuantum
-import FormalRV.Compile.Register.CursorDeclaredInput
+import FormalRV.Compile.Register.Cursor.CursorDeclaredInput
 import FormalRV.Compile.FileCertificate.InventoryExecutionProperties
 
-/-! Automatic quantum evidence for complete files with initially unallocated source scratch.
-All quantum maps are generated; acceptance checks finite source bounds and cursor layouts. -/
+/-!
+# Automatic quantum evidence for complete files, sparse and dense
+
+This module produces automatic quantum evidence for complete files with initially unallocated source scratch,
+for sparse allocation replay (`certifySparse`, `certifySparse_complete`) and from dense certificates
+(`ofDense`, `certify`, `dense_complete`, `sparse_complete`). All quantum maps are generated
+(`Certificate.encoder`, `Certificate.sourceEncoder`, `Certificate.isometry`, `Certificate.initial`);
+acceptance checks finite source bounds and cursor layouts, and `Certificate.correct` states the execution
+result.
+-/
+
 namespace FormalRV.Compile.FileQuantum
 
 open FormalRV.QParamPPM

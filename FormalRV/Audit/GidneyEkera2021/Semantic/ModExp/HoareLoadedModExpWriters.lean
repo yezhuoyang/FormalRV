@@ -5,9 +5,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
 /-!
-The actual outer modular-exponentiation quantum assertions, with all complex
-amplitudes, both arithmetic words, the full exponent word, and correlated
-spectators. This owner reuses the common finite-family writer envelope.
+# The outer modular-exponentiation quantum assertions as a finite family
+
+This module reads the outer modular-exponentiation quantum assertions of the source, with all complex
+amplitudes, both arithmetic words, the full exponent word and correlated spectators, through the common
+finite-family writer envelope. `familyKet` and `familyContext` are the parsed family and its context,
+`familyKet_toVec` evaluates it, and `familyKet_density` shows it denotes the coherent density family
+`writerFamily`. The band endpoints (`pEnd`, `zoneEnd`, `recordEnd`), the writer values
+(`sourceWriter`, `normalValue`) and the decoded `Layout` with `Layout.family` give its normal form.
 -/
 
 set_option autoImplicit false
@@ -61,17 +66,17 @@ theorem amplitude_value (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String → Nat
   have hindex : SExpr.evalF de fuel cx amplitudeIndex =
       ((z + 2 ^ v "dim" *
         (e + 2 ^ (v "numMults" * v "wExp") * (x + 2 ^ v "bits" * y)) : Nat) : ℂ) := by
-    apply valN_add _ _ _ _ _ z _ (valN_var _ _ _ _ _ hz)
-    apply valN_mul
-    · exact valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd)
-    · apply valN_add _ _ _ _ _ e _ (valN_var _ _ _ _ _ he)
-      apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 (v "numMults" * v "wExp") (valN_lit _ _ _ _)
-          (valN_mul _ _ _ _ _ (v "numMults") (v "wExp")
+    apply evalF_add_nat _ _ _ _ _ z _ (valN_var _ _ _ _ _ hz)
+    apply evalF_mul_nat
+    · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd)
+    · apply evalF_add_nat _ _ _ _ _ e _ (valN_var _ _ _ _ _ he)
+      apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 (v "numMults" * v "wExp") (evalF_lit_any _ _ _ _)
+          (evalF_mul_nat _ _ _ _ _ (v "numMults") (v "wExp")
             (valN_var _ _ _ _ _ hm) (valN_var _ _ _ _ _ hw))
-      · exact valN_add _ _ _ _ _ x _ (valN_var _ _ _ _ _ hx)
-          (valN_mul _ _ _ _ _ (2 ^ v "bits") y
-            (valN_pow _ _ _ _ _ 2 (v "bits") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      · exact evalF_add_nat _ _ _ _ _ x _ (valN_var _ _ _ _ _ hx)
+          (evalF_mul_nat _ _ _ _ _ (2 ^ v "bits") y
+            (valN_pow _ _ _ _ _ 2 (v "bits") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
             (valN_var _ _ _ _ _ hy))
   have heval : SExpr.evalF de fuel cx (.amp "α" amplitudeIndex) =
       cx.lookupAmp "α" (toN (SExpr.evalF de fuel cx amplitudeIndex)) := by
@@ -94,17 +99,17 @@ theorem familyKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String →
                 f_to_vec dim (basisOf de fuel (familyContext c z e x y) writer (fun _ => false)) := by
   apply fourSum_toVec de fuel dim c "z" "e" "x" "y" _ _ _ _ _ writer
     (2 ^ v "dim") (2 ^ (v "numMults" * v "wExp")) (2 ^ v "bits") (2 ^ v "bits") _ hw
-  · exact valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv _))
+  · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv _))
   · intro z _
-    exact valN_pow _ _ _ _ _ 2 (v "numMults" * v "wExp") (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ (v "numMults") (v "wExp")
+    exact valN_pow _ _ _ _ _ 2 (v "numMults" * v "wExp") (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ (v "numMults") (v "wExp")
         (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "numMults"))
         (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "wExp")))
   · intro z _ e _
-    exact valN_pow _ _ _ _ _ 2 (v "bits") (valN_lit _ _ _ _)
+    exact valN_pow _ _ _ _ _ 2 (v "bits") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "bits"))
   · intro z _ e _ x _
-    exact valN_pow _ _ _ _ _ 2 (v "bits") (valN_lit _ _ _ _)
+    exact valN_pow _ _ _ _ _ 2 (v "bits") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "bits"))
   · intro z _ e _ x _ y _
     exact amplitude_value de fuel c v z e x y hv

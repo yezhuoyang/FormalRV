@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab3
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeUnloop3Pair
 
 /-!
-The reverse third loop on labels: a label clean on the loop's zeroed bands, holding the loop's
-records and its residue word, is the loop's input label at its canonical member; on the unit's
-master label the loop clears the residue band and keeps the records.
+# The reverse third loop on the unit's master label
+
+This module covers the reverse third loop on labels: a label clean on the loop's zeroed bands (`ZeroU3`),
+holding the loop's records and its residue word, is the loop's input label at its canonical member and is
+admitted (`u3_cadm`, `u3_adm`). On the unit's master label the loop clears the residue band and keeps the
+records (`u3_move`).
 -/
 
 set_option autoImplicit false
@@ -27,7 +30,7 @@ def ZeroU3 (w : String → Nat) (q : Nat) : Prop :=
     (w "ppBase" ≤ q ∧ q < w "ppBase" + 2 ^ (2 * w "w3")) ∨
     (w "addrBase" ≤ q ∧ q < w "addrBase" + 2 * w "w3")
 
-/-- ★ a label clean on the reverse loop's zeroed bands, holding its records and its residue
+/-- a label clean on the reverse loop's zeroed bands, holding its records and its residue
 word, is admitted by the loop -/
 theorem u3_cadm (T : Tables) (w : String → Nat) (f : Nat → Bool) (hL : (recWires (withU2 w 0)).Nodup)
     (hz : ∀ q, q < w "dim" → ZeroU3 w q → f q = false)
@@ -149,7 +152,7 @@ theorem u3_wpos (q : Nat) (hq : q ∈ W) :
   rw [u3_slot v w W h R]
   rcases R.wpos q hq with h1 | h1 <;> omega
 
-/-- ★ the master label is clean on the reverse loop's zeroed bands -/
+/-- the master label is clean on the reverse loop's zeroed bands -/
 theorem u3_zero (r m q : Nat) (hZ : ZeroU3 w q) : oneLab v W z y d e r m q = false := by
   have := h.exp_dlog; have := h.dlog_acc; have := h.acc_res; have := h.res_help
   have := h.help_addr; have := h.addr_top; have := h.top_cb; have := h.rb_top
@@ -169,7 +172,7 @@ theorem u3_zero (r m q : Nat) (hZ : ZeroU3 w q) : oneLab v W z y d e r m q = fal
   rcases hZ with hZ | hZ | hZ | hZ | hZ | hZ <;>
     simp (disch := omega) only [if_pos, if_neg, ite_self]
 
-/-- ★ the master label holding the third loop's residue word and a reading is admitted by the
+/-- the master label holding the third loop's residue word and a reading is admitted by the
 reverse loop at that reading -/
 theorem u3_adm (r k : Nat) (hk : w "rec" = k) (hr : r = oldN T (v "w3") (v "i") d (v "W3a" - 2)) :
     CAdm (dim := w "dim") (S0R w) (fun p ↦ tpIn T w p.1 p.2) (canon3 w)
@@ -205,7 +208,7 @@ theorem u3_adm (r k : Nat) (hk : w "rec" = k) (hr : r = oldN T (v "w3") (v "i") 
     congr 1
     omega
 
-/-- ★ at the reading `k` the reverse loop's output label at the master label's canonical
+/-- at the reading `k` the reverse loop's output label at the master label's canonical
 member is the master label with the residue band cleared -/
 theorem u3_move (r k : Nat) (hk : w "rec" = k) (hr2 : r < 2 ^ (v "ell" + 1)) (q : Nat)
     (hq : q < v "dim") :

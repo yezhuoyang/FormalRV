@@ -1,6 +1,12 @@
 import FormalRV.QParamSpecSys.CallExecution.CallInternalSnapshot
 
-/-! Opaque entry and return preserve the actual views of every active gadget. -/
+/-!
+# Coherence of active gadget views at call boundaries
+
+This module proves that opaque entry and return preserve the actual views of every active gadget.
+`Coherent` states the invariant, `enter_coherent` and `enter_preserves` cover entry, and
+`returned_filter_empty` and `leave_coherent` cover return.
+-/
 namespace FormalRV.QParamSpecSys.CallBoundaryCoherence
 open FormalRV.System.SysProg Lifetimes CallMemoryRefinement CallMemoryReturn
 open CallBorrowedView CallMemorySeparation

@@ -2,7 +2,7 @@ import FormalRV.Shor.ProgramAdapters.SignedMaskedState
 import FormalRV.Core.UnitarySem.SkipIdEquivalences
 
 /-!
-# ★★★★★★ THE BRIDGE — `Circ.toBaseCom`'s image, as a unitary the signed rail can read
+# THE BRIDGE — `Circ.toBaseCom`'s image, as a unitary the signed rail can read
 
 `SignedBasisAction` / `SignedRelease` / `SignedMaskedState` are stated about `BaseUCom`, and the
 frozen program is a `Circ` lowered by `Circ.toBaseCom` to a `BaseCom`.  Until those two meet, the
@@ -20,7 +20,7 @@ denotes conjugation by a single composite unitary.  `comUnitary` extracts it, an
 
 Once you have that `u`, every theorem of the signed rail applies verbatim.
 
-## ⚠ Scope, stated precisely
+## Scope, stated precisely
 
 `comUnitary` returns `none` on `Com.meas`, so this bridge covers the MEASUREMENT-FREE part of a
 lowering.  That is exactly the right split: Gidney's program is unitary blocks separated by measured
@@ -40,7 +40,7 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. EXTRACTING THE COMPOSITE UNITARY -/
+/-! ## §1. Extracting the composite unitary -/
 
 /-- The composite unitary of a measurement-free `BaseCom`.  `none` exactly at `Com.meas`. -/
 def comUnitary {dim : Nat} : BaseCom dim → Option (BaseUCom dim)
@@ -61,7 +61,7 @@ def comUnitary {dim : Nat} : BaseCom dim → Option (BaseUCom dim)
 @[simp] theorem comUnitary_meas {dim : Nat} (n : Nat) (a b : BaseCom dim) :
     comUnitary (Com.meas n a b) = none := rfl
 
-/-- **★★★★★★ THE EXTRACTION IS FAITHFUL.**  A measurement-free `BaseCom` denotes conjugation by its
+/-- **THE EXTRACTION IS FAITHFUL.**  A measurement-free `BaseCom` denotes conjugation by its
 composite unitary — so any statement about that unitary's action on VECTORS, signs included, is a
 statement about the lowered program. -/
 theorem c_eval_of_comUnitary {dim : Nat} (hd : 0 < dim) :
@@ -98,7 +98,7 @@ theorem c_eval_of_comUnitary {dim : Nat} (hd : 0 < dim) :
       intro u h
       simp at h
 
-/-! ## §2. THE PAYOFF — a signed action IS a statement about the lowered program
+/-! ## §2. The payoff — a signed action is a statement about the lowered program
 
 This is the first consumer the signed rail has had. -/
 
@@ -110,11 +110,11 @@ def LowersToUnitary (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (dim : Nat)
     (env : FormalRV.Shor.Program.GateLang.VarEnv) (off : Nat) (u : BaseUCom dim) : Prop :=
   (c.toBaseCom aenv dim env off).bind comUnitary = some u
 
-/-- **★★★★★ THE JOIN.**  A `Circ` that lowers to a measurement-free `BaseCom` with composite
+/-- **THE JOIN.**  A `Circ` that lowers to a measurement-free `BaseCom` with composite
 unitary `u` really does denote conjugation by `u` — so `u`'s signed action, invisible to every
 `pureOf`-shaped theorem, is a statement about the lowered program.
 
-⚠ The conclusion mentions the LOWERING, not just `u`, so `hlow` is load-bearing.  A version whose
+The conclusion mentions the LOWERING, not just `u`, so `hlow` is load-bearing.  A version whose
 conclusion mentions only `u` would carry the `Circ` decoratively; that was the first draft here and
 it is the "prose two layers above the Lean" shape. -/
 theorem circ_channel_of_signedAction {dim : Nat} (hd : 0 < dim)
@@ -133,7 +133,7 @@ theorem circ_channel_of_signedAction {dim : Nat} (hd : 0 < dim)
     rw [hC] at hlow
     exact ⟨C, rfl, c_eval_of_comUnitary hd C u hlow, hsig⟩
 
-/-- **★★★★★★ THE BRIDGE, END TO END OVER A LOWERING.**  A `Circ` whose lowering is measurement-free,
+/-- **THE BRIDGE, END TO END OVER A LOWERING.**  A `Circ` whose lowering is measurement-free,
 whose composite unitary is value-correct on the support and phase-clean there, denotes conjugation
 by a unitary that PREPARES THE MASKED STATE — the paper's `|ψ̃₁⟩`.
 
@@ -154,7 +154,7 @@ theorem circ_preparesMaskedState {dim : Nat} (hd : 0 < dim)
   obtain ⟨C, hC, hchan, _⟩ := circ_channel_of_signedAction hd hlow hsig
   exact ⟨C, hC, hchan, preparesMaskedState_of_phaseClean hsig enc E W M V cc hval hclean⟩
 
-/-! ## §3. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROL -/
+/-! ## §3. Non-vacuity and the attributable negative control -/
 
 /-- NON-VACUITY: `comUnitary` really does succeed on the shape `toBaseCom` emits for a loop —
 a `foldl` of `useq` over `cskip`. -/
@@ -162,7 +162,7 @@ theorem comUnitary_useq_chain {dim : Nat} (u₁ u₂ : BaseUCom dim) :
     comUnitary (Com.useq (Com.useq Com.cskip (Com.embedU u₁)) (Com.embedU u₂))
       = some (UCom.seq (UCom.seq BaseUCom.SKIP u₁) u₂) := rfl
 
-/-- **★ ATTRIBUTABLE NEGATIVE CONTROL — the bridge REFUSES a measurement.**
+/-- **ATTRIBUTABLE NEGATIVE CONTROL — the bridge REFUSES a measurement.**
 
 `comUnitary` is `none` on any term containing `Com.meas`, so it cannot silently treat a measured
 release as a unitary.  That refusal is the reason `SignedRelease` has to exist as a separate module

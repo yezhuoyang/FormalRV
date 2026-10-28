@@ -1,5 +1,14 @@
 import FormalRV.Compile.Code.CodeSelection
 
+/-!
+# Code registry entries checked against the compiler's code selection
+
+This module pins the code registry: the definitions `registry_0` to `registry_5` are the `CodeBlock`s
+that the compiler's `CodeSelection.registry` returns for one code name and distance each (Surface at
+distances 1, 3 and 5, Steane, LP2 and FiveQubit), and `registry_0_checked` to `registry_5_checked` prove
+those equalities in the kernel. The file is exported by `compiler/test/code_selection.ml`.
+-/
+
 set_option maxRecDepth 100000
 set_option maxHeartbeats 8000000
 namespace FormalRV.CodeRegistryAudit

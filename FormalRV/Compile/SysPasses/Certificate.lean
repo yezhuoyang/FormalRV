@@ -19,7 +19,7 @@ with nonnegative coefficients is nonnegative).
 
 This module states that check as a decidable function over a certificate (`checkTree`) and
 proves it sound (`checkTree_sound`).  A certificate exported by the OCaml prover is then
-re-checked by the kernel (`decide`), so a verdict no longer rests on the prover's code.  What the
+re-checked by the kernel (`decide`), so a verdict does not rest on the prover's code.  What the
 atoms denote, and why the facts about them hold (a subtraction's value in each case, floor
 facts, powers of two), is the next layer: here facts are hypotheses.
 -/

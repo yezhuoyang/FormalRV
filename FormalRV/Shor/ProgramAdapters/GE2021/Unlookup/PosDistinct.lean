@@ -1,39 +1,20 @@
-/-
-  FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
-  ═════════════════════════════════════════════════════════
-  SYNTAX tier (a fact about the emitted WIRE INDICES, never about their action).
-  ★★★★ **The segmented word layout is INJECTIVE — the layout obligation the sweep-level measurement
-  deferral needs, and the one the repo only ever checked `by decide` at fixed numerals.**
-
-  ## Why this exists
-
-  `Unlookup/Deferral.lean` closes the measured-uncompute deferral PER OUTPUT BIT and names one
-  residual for the `W`-bit sweep: the blocks of different bits commute only if those bits sit on
-  DIFFERENT WIRES.  Nothing in the repo proved that in general.
-
-  What did exist is `QROM/CoherentReader.posSeg_flat_distinct` — `by decide`, at `W = 5`,
-  `posStride = 2`, `posBase = 2`.  That pins one configuration and says nothing about the shipped one,
-  let alone about `∀`.  ⚠ It is also exactly the shape the repo's own standing rule warns about: a
-  `decide` at one instance reads like a proof of the general fact and is not one.
-
-  ## What is proved
-
-  `segPos posBase segStride posStride segLen i = posBase + segStride*(i/segLen) + posStride*(i%segLen)`
-  is the shared spelling of BOTH layouts — `QROM/Forall.posSeg` and the unlookup's `unlkPos` are this
-  function (§3 checks that by `rfl`, so the identification is not asserted).
-
-  * §2a `segPos_inj` — injective on ALL of `Nat`, given `0 < segLen`, `0 < posStride`, and
-    `posStride * segLen ≤ segStride` (segments do not overlap).  No upper bound on the index is
-    needed: `i % segLen < segLen` holds unconditionally once `segLen > 0`.
-  * §2b `segPos_inj_flat` — the FLAT layout (`segStride` irrelevant, indices below `segLen`), which is
-    what `unaryQROMCoh` uses.  Needs only `0 < posStride`.  The two arms are genuinely different:
-    the flat reader ships `segStride = 0`, which FAILS §2a's `posStride * segLen ≤ segStride`.
-
-  ⚠ Both arms are stated as injectivity, i.e. `pos i = pos j → i = j`, which is what a commutation
-  argument consumes (it needs `i ≠ j → pos i ≠ pos j`, the contrapositive).
--/
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.MeasuredRelease
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Injectivity of the segmented word layout of the QROM and unlookup
+
+The sweep-level measurement deferral needs the blocks of different output bits to sit on different
+wires. This module defines the shared layout function
+`segPos posBase segStride posStride segLen i = posBase + segStride*(i/segLen) + posStride*(i%segLen)`
+and proves it injective on all of `Nat` when segments do not overlap (`segPos_inj`: `0 < segLen`,
+`0 < posStride`, `posStride * segLen ≤ segStride`), and injective on indices below `segLen` for the
+flat layout with only `0 < posStride` (`segPos_inj_flat`). `unlkPos_eval_eq_segPos` checks that the
+shipped unlookup's `unlkPos` evaluates to `segPos`, so `unlkPos_inj` gives a distinct wire per
+output bit; `shipped_layout_satisfies_segPos_inj` shows the hypotheses hold and
+`segPos_not_inj_without_nonoverlap` that the non-overlap condition is needed. It is a fact about
+emitted wire indices, not about their action.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021UnlookupPosDistinct
 
@@ -42,15 +23,15 @@ open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (unlkPos)
 
 set_option autoImplicit false
 
-/-! ## §1. THE SHARED LAYOUT FUNCTION -/
+/-! ## §1. The shared layout function -/
 
 /-- The segmented word layout: bit `i` sits in segment `i / segLen` at offset `i % segLen`. -/
 def segPos (posBase segStride posStride segLen i : Nat) : Nat :=
   posBase + segStride * (i / segLen) + posStride * (i % segLen)
 
-/-! ## §2. INJECTIVITY -/
+/-! ## §2. Injectivity -/
 
-/-- **★★★★ THE SEGMENTED LAYOUT IS INJECTIVE.**
+/-- **THE SEGMENTED LAYOUT IS INJECTIVE.**
 
 Given `0 < segLen`, `0 < posStride` and non-overlapping segments (`posStride * segLen ≤ segStride`),
 distinct bit indices land on distinct wires — at every index, with no upper bound.
@@ -98,7 +79,7 @@ theorem segPos_inj (posBase segStride posStride segLen : Nat)
     _ = segLen * (j / segLen) + j % segLen := by rw [hseg, hoff]
     _ = j := Nat.div_add_mod j segLen
 
-/-- **★★★ THE FLAT LAYOUT IS INJECTIVE**, on indices below `segLen`.
+/-- **THE FLAT LAYOUT IS INJECTIVE**, on indices below `segLen`.
 
 This is the arm the shipped flat reader `unaryQROMCoh` needs: it calls the segmented reader with
 `segLen := W`, `segStride := 0`, so every index has segment `0` and §2a's `posStride * segLen ≤
@@ -112,7 +93,7 @@ theorem segPos_inj_flat (posBase segStride posStride segLen : Nat) (hpos : 0 < p
   have : posStride * i = posStride * j := by omega
   exact Nat.eq_of_mul_eq_mul_left hpos this
 
-/-- ⚠★★ **The hypotheses are SATISFIABLE and the conclusion is not vacuous.**
+/-- **The hypotheses are SATISFIABLE and the conclusion is not vacuous.**
 
 At the shipped GE2021 window layout (`posBase = 2`, `segStride = 9`, `posStride = 2`, `segLen = 3`)
 the five word bits land on `2, 4, 6, 11, 13` — five distinct wires, and `posStride * segLen = 6 ≤ 9`
@@ -121,13 +102,13 @@ theorem shipped_layout_satisfies_segPos_inj :
     (2 : Nat) * 3 ≤ 9 ∧ (List.range 5).map (fun j => segPos 2 9 2 3 j) = [2, 4, 6, 11, 13] :=
   ⟨by norm_num, by decide⟩
 
-/-! ## §3. THE IDENTIFICATION — this really is the shipped unlookup's own position
+/-! ## §3. The identification — this really is the shipped unlookup's own position
 
-⚠ Without §3, §2 would be injectivity of a function that merely resembles the gadget's layout.  §3
+Without §3, §2 would be injectivity of a function that merely resembles the gadget's layout.  §3
 pins it by `rfl` against `MeasuredRelease.unlkPos`, which is itself `rfl`-anchored to the frozen
 `ge2021Unlookup` body by `MeasuredRelease.ge2021Unlookup_shape`. -/
 
-/-- **★★★ `unlkPos` EVALUATES TO `segPos`.**
+/-- **`unlkPos` EVALUATES TO `segPos`.**
 
 Stated with the four parameter expressions' values supplied as hypotheses, because `unlkPos` evaluates
 its parameters in the SAME extended environment as the loop index — so a parameter expression that
@@ -149,7 +130,7 @@ theorem unlkPos_eval_eq_segPos (aenv : ArrEnv) (env : VarEnv)
   rw [hpb, hps, hsl, hss]
   rfl
 
-/-- **★★★★ HENCE THE SHIPPED UNLOOKUP MEASURES A DISTINCT WIRE PER OUTPUT BIT.**
+/-- **HENCE THE SHIPPED UNLOOKUP MEASURES A DISTINCT WIRE PER OUTPUT BIT.**
 
 This is the layout obligation `Deferral` §7 named: with it, the per-bit deferral rule can be lifted
 across the whole `W`-bit sweep, because different bits' blocks act on different wires. -/
@@ -168,7 +149,7 @@ theorem unlkPos_inj (aenv : ArrEnv) (env : VarEnv)
     unlkPos_eval_eq_segPos aenv env _ _ _ _ pb ps sl ss k' (hpb k') (hps k') (hsl k') (hss k')] at h
   exact segPos_inj pb ss ps sl hlen hpos hstride h
 
-/-- ⚠★★ **NEGATIVE CONTROL — the non-overlap hypothesis is doing real work.**
+/-- **NEGATIVE CONTROL — the non-overlap hypothesis is doing real work.**
 
 Drop `posStride * segLen ≤ segStride` and the layout genuinely collapses.  At `segStride = 2`,
 `posStride = 2`, `segLen = 2`, bit `1` (segment 0, offset 1) and bit `2` (segment 1, offset 0) both

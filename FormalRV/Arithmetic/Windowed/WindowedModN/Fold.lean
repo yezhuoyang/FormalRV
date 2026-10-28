@@ -1,9 +1,18 @@
-/- WindowedModN — §10-11 prefix fold + HEADLINE correctness.
-   Part of `WindowedModN` (the `WindowedModN.lean` shim re-exports all parts). -/
 import FormalRV.Arithmetic.Windowed.WindowedModN.StepInvariant
 
+/-!
+# Fold and headline correctness of the per-window mod-N windowed multiplier
+
+This module, part of `WindowedModN`, proves `modNStepInv_fold`: after the first `n ≤ numWin` mod-N window
+steps the invariant `ModNStepInv` holds with running value `WindowedArith.windowedLookupFold`. The
+headline `windowedModNMulCircuit_correct` follows: on the clean input `mulInputOf cuccaroAdder`, the
+circuit `windowedModNMulCircuit` leaves `(a · y) mod N` in the accumulator, provided `0 < w`, `0 < N`,
+`2·N ≤ 2^bits` and `y < 2^(w·numWin)`, reducing mod `N` after every window as in Gidney
+(arXiv:1905.07682).
+-/
+
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §10. The fold: the invariant holds after every prefix of window steps. -/
 
@@ -48,7 +57,7 @@ theorem modNStepInv_fold (w bits a N numWin y : Nat) (hw : 0 < w)
     exact modNStepInv_step w bits a N numWin y hw hN_pos hN2 n (by omega) _
       hfold_lt _ (ih (by omega))
 
-/-! ## §11. HEADLINE — the per-window mod-N windowed multiplier is correct. -/
+/-! ## §11. Headline — the per-window mod-N windowed multiplier is correct. -/
 
 /-- **HEADLINE — per-window mod-N windowed-multiplier VALUE theorem.**
     The full per-window mod-N circuit (each window doing

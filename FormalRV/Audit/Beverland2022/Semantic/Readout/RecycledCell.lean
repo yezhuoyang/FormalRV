@@ -1,8 +1,8 @@
 import FormalRV.Audit.Beverland2022.Semantic.Bindings.Source
-import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
-import FormalRV.QParamSpec.Basis.AdaptiveReadout
-import FormalRV.QParamSpec.Basis.PhaseBandBasis
+import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
+import FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 
 /-!
@@ -389,7 +389,7 @@ theorem beverland_readout_kernel_isometry (w : Nat) :
 #verify_clean beverland_readout_kernel_isometry
 
 open FormalRV.QParamSpec.BasisAdaptiveReadout
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 
 /-- The source-derived adaptive kernel is the existing negative Fourier phase,
 with the same input and outcome word order. -/

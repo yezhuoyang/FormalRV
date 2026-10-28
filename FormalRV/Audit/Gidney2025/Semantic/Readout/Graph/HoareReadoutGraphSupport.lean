@@ -1,11 +1,19 @@
-import FormalRV.QParamSpec.Hoare.RecordFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordFrame
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphBasis
+
+/-!
+# Spectator cells and graph entries from the coherent readout row
+
+This module shows that the stronger coherent readout row also recovers the reset assertion on mixed
+spectators. `reset_with_cells` retains fixed spectator cells by consuming the parsed readout assertion, with
+the generic Kraus support rule supplying cross-term support; the later lemmas read branch marginals
+(`cells_of_branch_marginal`, `branch_diagonal`, `branch_pair_cells`) and recover the graph entries of a
+state from a reference or a marginal (`graph_entries_of_reference`, `graph_entries_of_marginal`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! The stronger coherent row also recovers the former reset assertion on mixed spectators. -/
 
 namespace FormalRV.Audit.Gidney2025
 

@@ -1,29 +1,19 @@
-/-
-  FormalRV.PauliRotation.Correctness.QFTRows
-  ──────────────────────────────
-  THE QFT-SIDE GATE ROW: the banded inverse QFT's kept ladder gate — the
-  controlled-S† on adjacent wires — has its semantic row proven by the CCZ
-  recipe (three commuting Z-type diagonals folding by phase-exponent
-  addition):
-
-      `seqDenote n (csDagRots t) = e^{iπ/8} • csDagMat n t`
-
-  where `csDagMat` is the controlled-S† diagonal (`−i` exactly on the
-  both-bits-set states).  With this row, EVERY constituent of the compiled
-  banded IQFT / QPE has proven semantics: H (`hGate_denote`), CS† (here),
-  the bit-reversal SWAPs' CNOTs (`cnot_rots_applyNat`), and the
-  modular-exponentiation oracle (`gateRotSchedule_applyNat`, since the
-  oracle is Gate-IR).
-
-  HONEST BOUNDARY (unchanged, by design): the exact QFT is NOT expressible
-  at the four discrete angles — only the banded circuit compiles, and the
-  dropped `m ≥ 2` tail carries the error budget already derived in
-  `QFT/AQFTCompile.lean`.  Assembling these operator rows into a single
-  `uc_eval`/`IQFT_matrix`-facing statement is the BaseUCom bridge, a
-  separate (unstarted) leg.
--/
 import FormalRV.PauliRotation.Correctness.CCZRow
 import FormalRV.PauliRotation.Compiler.QFTLadder
+
+/-!
+# The controlled-S† row of the banded inverse QFT
+
+This module defines `csDagMat n t`, the controlled-S† diagonal on wires `(t, t + 1)` with entry
+`−i` exactly on the states where both bits are set, and proves `csDag_rots_denote`:
+`seqDenote n (csDagRots t) = e^{iπ/8} • csDagMat n t`, by the CCZ recipe of three commuting Z-type
+diagonals folding by phase-exponent addition. This is the kept ladder gate of the banded inverse
+QFT; the other constituents of the compiled banded IQFT and QPE are the H row (`hGate_denote`), the
+CNOTs of the bit-reversal swaps (`cnot_rots_applyNat`) and the Gate-IR modular-exponentiation
+oracle (`gateRotSchedule_applyNat`). The exact QFT is not expressible at the four discrete angles,
+so only the banded circuit compiles; the dropped tail's error budget is derived in
+`QFT/AQFTCompile.lean`.
+-/
 
 namespace FormalRV.PauliRotation
 

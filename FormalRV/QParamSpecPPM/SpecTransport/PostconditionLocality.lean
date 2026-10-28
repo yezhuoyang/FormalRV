@@ -2,11 +2,14 @@ import FormalRV.QParamSpecPPM.Regions.ApproximateRegionComposition
 import FormalRV.QParamSpecPPM.Semantics.ApproximateSpec
 
 /-!
-The local resource map cannot change a postcondition that names only retained data wires.
-Writer projectors commute with every operation outside their explicitly listed wires, proved
-once from the existing padded-band construction. General kets use the capsule's strong frame
-closure after its source command. Only wire bounds and initial resource cleanliness are client
-premises; no per-program postcondition-preservation or global channel estimate is assumed.
+# Postconditions on retained data are invisible to resource maps
+
+This module proves that the local resource map cannot change a postcondition that names only retained
+data wires. Writer projectors commute with every operation outside their explicitly listed wires, proved
+once from the padded-band construction (`padBand_commutesAt`, `writer_proj_commutesAt`); general kets use
+the capsule's strong frame closure after its source command (`postWiresBelow`, `junkInvisible`). Only
+wire bounds and initial resource cleanliness are client premises; no per-program postcondition
+preservation or global channel estimate is assumed.
 -/
 
 set_option autoImplicit false

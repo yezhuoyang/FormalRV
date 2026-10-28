@@ -1,13 +1,18 @@
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QParamSpec.GateLocality
 
-/-! Full interval basis rows lifted through the existing pair-channel and locality interface. -/
+/-!
+# Interval basis rows through the pair-channel interface
+
+This module proves `block_of_range_basis`, which lifts full interval basis rows to a source block
+through the pair-channel and gate-locality interface.
+-/
 
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
@@ -28,7 +33,7 @@ theorem block_of_range_basis {b : SpecBlock} {de : DefEnv} {F dim W : Nat} {c : 
   intro cc hb hr
   have hw : Band.wires de F cc (.range .q (.lit 0) bound) = strideWires 0 1 W := by
     simpa only [Nat.sub_zero] using wires_range_q de F cc (.lit 0) bound 0 W
-      (valN_lit _ _ _ _) (hb hr)
+      (evalF_lit_any _ _ _ _) (hb hr)
   have cells (e : SExpr) : writerCells de F cc (.ketE e (.range .q (.lit 0) bound)) =
       (List.range W).map (fun i ↦ (i, (toN (SExpr.evalF de F cc e)).testBit i)) := by
     simpa only [Nat.one_mul, Nat.zero_add] using

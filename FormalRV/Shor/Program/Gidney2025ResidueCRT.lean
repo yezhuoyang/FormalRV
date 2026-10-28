@@ -1,18 +1,19 @@
-/-
-  FormalRV.Shor.Program.Gidney2025ResidueCRT: the Chinese remainder reconstruction behind the
-  residue arithmetic of `Gidney2025Residue` (Gidney 2025, main.tex l.262-288: `r_j = X mod p_j`,
-  `u_j = (L/p_j) * inv(L/p_j)`, `V = (Σ r_j u_j) mod L`).
-
-  `powMod_eq_pow_mod` gives `powMod` its specification (`b ^ e % m`, for exponents below the
-  fuel's `2 ^ 128`), and `contribOf_eq` that of `contribOf`.  `crt_sum_modEq` is the
-  reconstruction for abstract coefficients; `crt_sum_modEq_of_units` shows that for coefficients
-  of the shape `(L / p i) * v i` the single law "`1` modulo its own modulus" is enough (it makes
-  the moduli pairwise coprime, `coprime_of_units`); `crt_sum_coeff` and `crt_sum_contribOf` are
-  the statement for distinct primes, with the inverse by Fermat (`coeff_unit_of_distinct_primes`).
--/
 import Mathlib.Tactic
 import FormalRV.Shor.Program.Gidney2025Residue
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Chinese remainder reconstruction behind the Gidney 2025 residue arithmetic
+
+This module proves the reconstruction behind `Gidney2025Residue` (Gidney 2025, main.tex l.262–288:
+`r_j = X mod p_j`, `u_j = (L/p_j) · inv(L/p_j)`, `V = (Σ r_j u_j) mod L`). `powMod_eq_pow_mod` gives
+`powMod` its specification `b ^ e % m` for exponents below `2 ^ 128`, and `contribOf_eq` that of
+`contribOf`. `crt_sum_modEq` is the reconstruction for abstract coefficients, and
+`crt_sum_modEq_of_units` shows that for coefficients `(L / p i) * v i` the law "`1` modulo its own
+modulus" is enough, since it makes the moduli pairwise coprime (`coprime_of_units`). `crt_sum_coeff`
+and `crt_sum_contribOf` state it for distinct primes, with the inverse by Fermat
+(`coeff_unit_of_distinct_primes`).
+-/
 
 set_option autoImplicit false
 
@@ -75,7 +76,7 @@ theorem modEq_prod_range {p : ℕ → ℕ} {n a b : ℕ}
       hco i (by have := mem_range.mp hi; omega) n (Nat.lt_succ_self n)
         (by have := mem_range.mp hi; omega)
 
-/-- ★ **Reconstruction from residues.** Coefficients `u i` that are `1` modulo their own modulus
+/-- **Reconstruction from residues.** Coefficients `u i` that are `1` modulo their own modulus
 and `0` modulo every other one rebuild any `X` modulo the product of pairwise coprime moduli. -/
 theorem crt_sum_modEq (p u : ℕ → ℕ) (n : ℕ)
     (hco : ∀ i < n, ∀ k < n, i ≠ k → Nat.Coprime (p i) (p k))
@@ -105,7 +106,7 @@ private theorem units_dvd_quot {p v : ℕ → ℕ} {n : ℕ}
   rw [← mul_prod_erase (range n) p (mem_range.mpr hi), Nat.mul_div_cancel_left _ hpos]
   exact dvd_prod_of_mem p (mem_erase.mpr ⟨Ne.symm hik, mem_range.mpr hk⟩)
 
-/-- ★ Coefficients `(L / p i) * v i`, `L` the product of the moduli, that are `1` modulo their own
+/-- Coefficients `(L / p i) * v i`, `L` the product of the moduli, that are `1` modulo their own
 modulus force the moduli to be pairwise coprime. -/
 theorem coprime_of_units (p v : ℕ → ℕ) (n : ℕ)
     (hunit : ∀ i < n, (∏ k ∈ range n, p k) / p i * v i ≡ 1 [MOD p i]) :
@@ -116,7 +117,7 @@ theorem coprime_of_units (p v : ℕ → ℕ) (n : ℕ)
   exact Nat.Coprime.coprime_dvd_left (units_dvd_quot hunit k hk i hi (Ne.symm hik))
     (Nat.Coprime.coprime_mul_right h1)
 
-/-- ★ The reconstruction for the coefficients `u i = (L / p i) * v i`: it is enough that each is
+/-- The reconstruction for the coefficients `u i = (L / p i) * v i`: it is enough that each is
 `1` modulo its own modulus. -/
 theorem crt_sum_modEq_of_units (p v : ℕ → ℕ) (n : ℕ)
     (hunit : ∀ i < n, (∏ k ∈ range n, p k) / p i * v i ≡ 1 [MOD p i]) (X : ℕ) :
@@ -148,7 +149,7 @@ theorem coeff_unit_of_distinct_primes (p : ℕ → ℕ) (n : ℕ) (hp : ∀ i < 
   exact hk'.1 (hinj k (mem_range.mp hk'.2) i hi
     ((Nat.prime_dvd_prime_iff_eq (hp i hi) (hp k (mem_range.mp hk'.2))).mp hd).symm)
 
-/-- ★★ **T2, the residue system of distinct primes.** With `L = ∏ p i` over distinct primes and
+/-- **T2, the residue system of distinct primes.** With `L = ∏ p i` over distinct primes and
 the coefficient `(L / p i) * ((L / p i) ^ (p i - 2) % p i)` (the program's `contribOf(L, p i)`),
 `Σ_i (X mod p_i) · u_i ≡ X (mod L)`. -/
 theorem crt_sum_coeff (p : ℕ → ℕ) (n : ℕ) (hp : ∀ i < n, (p i).Prime)
@@ -158,7 +159,7 @@ theorem crt_sum_coeff (p : ℕ → ℕ) (n : ℕ) (hp : ∀ i < n, (p i).Prime)
       X [MOD ∏ k ∈ range n, p k] :=
   crt_sum_modEq_of_units p _ n (coeff_unit_of_distinct_primes p n hp hinj) X
 
-/-- ★★ **T2 for `contribOf`**, at primes below `2 ^ 128` (the range of `powMod`'s fuel). -/
+/-- **T2 for `contribOf`**, at primes below `2 ^ 128` (the range of `powMod`'s fuel). -/
 theorem crt_sum_contribOf (p : ℕ → ℕ) (n : ℕ) (hp : ∀ i < n, (p i).Prime)
     (hinj : ∀ i < n, ∀ k < n, p i = p k → i = k) (hsmall : ∀ i < n, p i < 2 ^ 128) (X : ℕ) :
     ∑ i ∈ range n, X % p i * contribOf (∏ k ∈ range n, p k) (p i) ≡

@@ -2,14 +2,21 @@ import FormalRV.Compile.System.Protocol.SystemTensorPermutation
 import FormalRV.Compile.System.Protocol.SystemPhasePrimitive
 
 /-!
-Identity spectators for the existing little-endian Pauli and primitive matrices. Padding is
-the ordinary tensor product with an identity, reindexed with the original wires first. It
-preserves products, adjoints and complex scalars exactly. A supplied wire permutation can
-then move a private check wire to its distinct arena address.
+# Identity spectators for little-endian Pauli and primitive matrices
 
-These are operator identities, without assumptions that spectator states are unentangled.
-They introduce neither gate execution nor a resource model. Extending an arbitrary injection
-to a permutation, and relating a full scheduled program to these matrices, remain separate.
+This module adds identity spectators to the existing little-endian Pauli and primitive matrices.
+Padding (`embed`, over `paddingIndex`) is the ordinary tensor product with an identity, reindexed with
+the original wires first; it preserves products, adjoints and complex scalars exactly (`embed_one`,
+`embed_add`, `embed_smul`, `embed_sub`, `embed_mul`, `embed_adjoint`, `embed_list_prod`). A supplied
+wire permutation can then move a private check wire to its distinct arena address (`opsMat_embed`,
+`scalar_opsMat_embed_reindex`, `axisMat_embed`, `controlledMatrix_embed`, `phaseMatrix_embed`, and
+their `_reindex` forms).
+
+## Scope
+
+These are operator identities, without assumptions that spectator states are unentangled. They
+introduce neither gate execution nor a resource model. Extending an arbitrary injection to a
+permutation, and relating a full scheduled program to these matrices, remain separate.
 -/
 
 namespace FormalRV.Compile.SystemTensorEmbedding

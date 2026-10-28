@@ -1,53 +1,32 @@
-/-
-  FormalRV.Shor.ProgramAdapters.VanillaRelaxed
-  ────────────────────────────────────────────
-  ★ REPAIR: the frozen-program vanilla-Shor capstone applied to NO odd modulus.
-
-  ## The defect
-
-  `SpecTransplant.astShorProgram_correct`, `Denote.shorProgram_succeeds` and
-  `DenoteU.shorProgram_succeedsU` all take
-
-      h_basic : BasicSetting a r N m bits      -- 4th conjunct: N < 2^bits ∧ 2^bits ≤ 2*N
-      hN2b    : 2 * N ≤ 2 ^ bits
-
-  Together these force `2 ^ bits = 2 * N`, i.e. **N = 2^(bits-1)**.  So the frozen-program
-  capstone is non-vacuous (witness `N = 4`) but can never be applied to an odd modulus —
-  not to 15, not to any semiprime, not to an RSA modulus.  §1 proves this IN THE KERNEL, so
-  the defect is a machine-checked fact rather than a comment that can rot.
-
-  Every `#print axioms` line on those capstones was, and remains, clean.  Axiom-cleanliness
-  says nothing about applicability; that is the lesson, and it is why §1 exists.
-
-  ## Why it happened, and the repair
-
-  The repo's OWN canonical vanilla headline avoids the trap:
-  `BQAlgo.Shor_correct_verified_no_modmult_axioms` (`VerifiedShorTheorem.lean:89` — the
-  theorem named in `claims.yaml`) uses `BasicSettingRelaxed`, which DROPS the unused
-  `2^n ≤ 2N` bound (`RelaxedSetting.lean:14`).  The program layer transplanted from the
-  STRICT `Shor_correct_var` instead, i.e. from a strictly weaker theorem.
-
-  The repair rides `BQAlgo.Shor_correct_with_sqir_verified_modmult_usable`
-  (`VerifiedShorTheorem.lean:15`), which is already parametric in `bits`, already relaxed, and
-  already about the SAME oracle family (`f_modmult_circuit_verified_bits`) at the SAME ancilla
-  (`sqir_modmult_rev_anc bits`) that `SpecTransplant.astModMulFamily_eq` lands on.  So this is
-  a one-`rw` transport, exactly like the original — just onto the right theorem.
-
-  Nothing in `Shor/Program/` is edited.  This is an ADAPTER: it transports an existing repo
-  theorem onto the frozen program, which is the layer's job and not the frozen layer's.
-
-  ## What §3 adds that the plan asked for and the layer lacked
-
-  A **discharged non-vacuity witness at a realistic parameter** (plan B1.3 item 3).  The
-  original layer has none, which is exactly why a capstone that excludes every odd modulus
-  could sit in the default build, kernel-clean, for as long as it did.
--/
 import FormalRV.Shor.ProgramAdapters.DenoteU
 import FormalRV.Shor.VerifiedShor.VerifiedShorTheorem
 
+/-!
+# The frozen program's Shor success bound at the relaxed setting
+
+The strict capstones `SpecTransplant.astShorProgram_correct`, `Denote.shorProgram_succeeds` and
+`DenoteU.shorProgram_succeedsU` assume `BasicSetting` together with `2 * N ≤ 2 ^ bits`, which force
+`2 ^ bits = 2 * N`, so `N` is a power of two and no odd modulus qualifies; this module proves that
+in the kernel (`strict_hyps_force_pow2`, `strict_hyps_N_pow_two`, `strict_hyps_exclude_odd`). It
+transports the relaxed theorem `Shor_correct_with_sqir_verified_modmult_usable`, which uses
+`BasicSettingRelaxed` and the same oracle family at the same ancilla, onto the AST program
+(`astShorProgram_correct_relaxed`) and the frozen program (`shorProgram_succeedsU_relaxed`). At the
+odd modulus `N = 15` (`witness15`: `a = 2`, `r = 4`, `bits = 5`) the bound is fully discharged
+(`shorProgram_succeeds_at_15`), a case the strict capstone cannot reach
+(`strict_capstone_cannot_reach_15`).
+
+The trap: the last conjunct of `BasicSetting` is `N < 2^bits ∧ 2^bits ≤ 2*N`, and the strict layer
+was transplanted from `Shor_correct_var`. The canonical headline
+`Shor_correct_verified_no_modmult_axioms` uses `BasicSettingRelaxed`, which drops the unused bound
+`2^bits ≤ 2*N`. `Shor_correct_with_sqir_verified_modmult_usable` is already parametric in `bits` and
+about the oracle family `f_modmult_circuit_verified_bits` at ancilla `sqir_modmult_rev_anc bits`,
+which is where `SpecTransplant.astModMulFamily_eq` lands, so the transport is a single rewrite. Clean
+`#print axioms` output on the strict capstones says nothing about their applicability.
+-/
+
 namespace FormalRV.Shor.ProgramAdapters
 
-open FormalRV.SQIRPort FormalRV.BQAlgo
+open FormalRV.SQIRPort FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.SpecTransplant
 open FormalRV.Shor.ProgramAdapters.Denote
 open FormalRV.Shor.ProgramAdapters.DenoteU
@@ -97,15 +76,15 @@ theorem strict_hyps_exclude_odd (a r N m bits : Nat)
     omega
   omega
 
-/-! ## §2. The repair — the AST capstone at the RELAXED setting
+/-! ## §2. The repair — the AST capstone at the relaxed setting
 
-Same statement shape, same oracle family, same ancilla; the only change is that the
+Same statement shape, same oracle family, same ancilla; the only difference is that the
 hypotheses are the ones the repo's own headline uses. -/
 
 /-- **The AST program's success bound, at the relaxed setting.**
 
 `BasicSettingRelaxed` drops the unused `2^bits ≤ 2N` bound, so `VerifiedCircuitSizing`'s
-`2N ≤ 2^bits` no longer collapses the regime.  Proof: one `rw` with the syntactic
+`2N ≤ 2^bits` does not collapse the regime.  Proof: one `rw` with the syntactic
 AST-≡-repo-gate equality, then the EXISTING relaxed theorem.  Nothing is re-derived. -/
 theorem astShorProgram_correct_relaxed
     (a ainv r N m bits : Nat)
@@ -134,7 +113,7 @@ theorem shorProgram_succeedsU_relaxed (cfg : ShorCfg)
     astShorProgram_correct_relaxed cfg.a cfg.ainv cfg.r cfg.N cfg.m cfg.bits
       h_basic_r h_sizing h_inv⟩
 
-/-! ## §3. Non-vacuity at an ODD modulus (plan B1.3, item 3)
+/-! ## §3. Non-vacuity at an odd modulus (plan B1.3, item 3)
 
 The plan asks for a *compiling* non-vacuity canary, in the discharging form — not
 `example : … := by decide`, which does not elaborate for the ∀-order-minimality clause.
@@ -160,7 +139,7 @@ theorem witness15_sizing : VerifiedCircuitSizing 15 5 :=
 
 theorem witness15_inv : (2 * 8) % 15 = 1 := by norm_num
 
-/-- **★ THE CANARY — the frozen program's bound, fully discharged, at an ODD modulus.**
+/-- **THE CANARY — the frozen program's bound, fully discharged, at an ODD modulus.**
 
 No hypotheses.  `N = 15`, and the bound holds.  The strict capstone
 (`DenoteU.shorProgram_succeedsU`) cannot state this: §1's `strict_hyps_exclude_odd` proves its

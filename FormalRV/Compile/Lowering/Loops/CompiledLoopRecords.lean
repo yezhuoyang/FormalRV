@@ -1,10 +1,16 @@
 import FormalRV.Compile.Lowering.Loops.CompiledLoopSyntax
 import FormalRV.Compile.Lowering.Loops.LoopRecordHistory
 
-/-! Recover a path to each final branch, then construct its returned record family. The body
-has already been compiled at its symbolic iteration positions. Its record bands are absolute;
-zero extra translation below does not mean zero reserved capacity. Allocation remains governed
-by the four bounds in CompiledLoopIterations.histories. -/
+/-!
+# Returned record family of a compiled loop
+
+This module recovers a path to each final branch (`path`) and constructs the loop's returned record `family`
+from the body compiled at its symbolic iteration positions; `row`, `ledger`, `returned` and `correct` relate
+the family to the iteration histories. The record bands are absolute: zero extra translation does not mean
+zero reserved capacity, and allocation remains governed by the four bounds of
+`CompiledLoopIterations.histories`.
+-/
+
 namespace FormalRV.Compile.CompiledLoopRecords
 
 open TranslationValidation (Environment)

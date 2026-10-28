@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedWordsRw
 
+/-!
+# The five rows of `gLaRwAtLoaded` with a folded source in sequence
+
+This module composes the five rows of `gLaRwAtLoaded` reading a folded source register: copy, virtual
+copy, lookup-add, virtual uncopy, uncopy, each read from its own action on inputs precomposed with a word
+map `v` (`lr_chainV`). `lr_chain` is the instance at GE2021's own lookup-add row, and `bandFrame_cf` shows
+that the virtual-window copy acts outside a band it neither reads nor writes.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -32,7 +41,7 @@ section LRChain
 
 variable {dim W g L P tg ob zb ctrl cb eb ew sr k wE wM tOff : Nat} {T : Nat → Nat}
 
-/-- ★ copy, virtual copy, lookup-add, virtual uncopy, uncopy: each row read from its own action,
+/-- copy, virtual copy, lookup-add, virtual uncopy, uncopy: each row read from its own action,
 on inputs precomposed with `v` -/
 theorem lr_chainV (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM)
     (C1 C2 C3 C4 C5 : BaseCom dim)
@@ -104,7 +113,7 @@ theorem lr_chainV (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM)
       simp (disch := omega) only [lrX3, testBit_setRegN_in, Nat.zero_testBit])
   rw [← s2, show (fun z ↦ g3 (lrX2 P L g ob zb ctrl cb eb ew sr k wE wM W (v z))) =
     (fun z ↦ lrX3 P L g tg ob zb ctrl cb eb ew sr k wE wM W tOff T (v z)) from funext hout3] at s3
-  have hρ3 := c_eval_posSemidef C3 (c_eval_posSemidef C2 (c_eval_posSemidef C1 hρ0))
+  have hρ3 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C3 _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C2 _ (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C1 _ hρ0))
   have s4 := (MargAction.of_pair h4).afterS (fun _ ↦ True) (by simp) (gapRest_lt (by omega))
     (fun _ _ _ _ _ ↦ Iff.rfl) (fun _ _ _ ↦ rfl)
     (fun x _ _ q hq ↦ fC2.1 x q (hR q hq).1 (hR q hq).2)
@@ -112,7 +121,7 @@ theorem lr_chainV (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM)
     (fun z ↦ lrX3 P L g tg ob zb ctrl cb eb ew sr k wE wM W tOff T (v z))
     (fun z hz ↦ ⟨(lr_lt34 G (hv z hz)).1, trivial⟩) s3
   rw [List.nil_append] at s4
-  have hρ4 := c_eval_posSemidef C4 hρ3
+  have hρ4 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C4 _ hρ3
   have s5 := (MargAction.of_pair h5).afterS (fun _ ↦ True) (by simp) (gapRest_lt (by omega))
     (fun _ _ _ _ _ ↦ Iff.rfl) (fun _ _ _ ↦ rfl)
     (fun x _ _ q hq ↦ fC1.1 x q (hR q hq).1 (hR q hq).2)
@@ -126,7 +135,7 @@ theorem lr_chainV (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM)
     funext (fun z ↦ lr_final G (v z))
   rw [c_eval_useq, c_eval_useq, c_eval_useq, c_eval_useq, s5, hfun]
 
-/-- ★ the five rows, at GE2021's own lookup-add row -/
+/-- the five rows, at GE2021's own lookup-add row -/
 theorem lr_chain (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM)
     (C1 C2 C3 C4 C5 : BaseCom dim)
     (h1 : PairAction C1 id (fun z ↦ word dim (copyWindowN z wE eb ew zb wE)))

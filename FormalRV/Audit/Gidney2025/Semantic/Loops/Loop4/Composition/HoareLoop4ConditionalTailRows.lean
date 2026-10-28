@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4ConditionalRows
 
-/-! Retained conditional-tail module boundary.
+/-!
+# Fourth-loop conditional-tail hypotheses
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module keeps the module boundary of the fourth step's conditional tail: its section `Conditional` fixes
+the layout and the tail, lookup and comparison rows as variables, and it declares no theorem over them. It
+contains no proof that uses callee-body locality, and none of the claims that depended on such proofs; it does
+not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -26,7 +29,6 @@ open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4Admission (stepSize)
 open HoareXReadoutInstrument (phase)
-open HoareLoop1Coherent (superOf_congr_amp)
 open ResourceProof (gDefs gCmpReq)
 
 open HoareLoop4ConditionalRows (marginal_transport)

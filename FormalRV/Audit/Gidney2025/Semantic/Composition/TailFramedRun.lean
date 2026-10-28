@@ -3,9 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohPair
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 
 /-!
-The framed `tailAfterPrimes` run on its family: the first loop moves the family by the parsed
-`gLoop1` row (its binder `i` at `P`), the readout chain reads clean rails into clean records,
-and every window returns the family's labels while its releases' records are forgotten.
+# Run of the framed `tailAfterPrimes` on its family
+
+This module proves `tail_run`, the framed `tailAfterPrimes` run on its family. The first loop moves the
+family by the parsed `gLoop1` row, its binder `i` at `P` (`loop_pairs`, `loop_stage`); the readout chain
+reads clean rails into clean records (`mz_stage`); and every window returns the family's labels while its
+releases' records are forgotten (`window_step`, `windows_run`). The tail's label after `n` first-loop
+windows is `tl`, over the index set `TS` of spectator and exponent words.
 -/
 
 set_option autoImplicit false
@@ -112,7 +116,7 @@ theorem family_stage {dim : Nat} {ι : Type} (C : BaseCom dim) (R : List Nat) (S
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [c_eval_finset_sum, GEWordContract.forgetRest_sum', GEWordContract.forgetRest_sum']
   refine Finset.sum_congr rfl (fun y hy ↦ ?_)
-  rw [c_eval_smul, GEWordContract.forgetRest_smul', GEWordContract.forgetRest_smul',
+  rw [c_eval_smul, forgetRest_smul, forgetRest_smul,
     hp x hx y hy]
 
 /-! ### The first loop, through its parsed row -/
@@ -189,7 +193,7 @@ theorem lab_zc (n : Nat) (x : Nat × Nat) (hz : x.1 < 2 ^ v "dim") :
   rw [spT_eq v h x.1 hz]
   rfl
 
-/-- ★ the first loop on a pair of the tail's family, from the parsed `gLoop1` row -/
+/-- the first loop on a pair of the tail's family, from the parsed `gLoop1` row -/
 theorem loop_pairs (x x' : Nat × Nat) (hx : x ∈ TS v) (hx' : x' ∈ TS v) :
     forgetRest (v "dim") (R1 F c v) (c_eval (HoareLoop1Lowering.command (loopValues v) aenv)
         (outerOf (v "dim") (tl TT v (arrAt aenv "Tanf") 0 x) (tl TT v (arrAt aenv "Tanf") 0 x'))) =
@@ -207,7 +211,7 @@ theorem loop_pairs (x x' : Nat × Nat) (hx : x ∈ TS v) (hx' : x' ∈ TS v) :
     lab_zc v TT aenv h _ x' hz'.1] at e
   exact e
 
-/-- ★ the first loop on the tail's family -/
+/-- the first loop on the tail's family -/
 theorem loop_stage (a : Nat × Nat → ℂ) :
     forgetRest (v "dim") (R1 F c v) (c_eval (HoareLoop1Lowering.command (loopValues v) aenv)
         (superOf (v "dim") (TS v) a (tl TT v (arrAt aenv "Tanf") 0))) =
@@ -424,7 +428,7 @@ end adm
 
 /-! ### The readout chain and the windows, on the branch invariant -/
 
-open HoareLoop1Coherent (stage_frames brInv_start brInv_congr keyBranch_nil framesIn_of_frames)
+open HoareLoop1Coherent (stage_frames brInv_start keyBranch_nil framesIn_of_frames)
 
 section run
 variable (c : Ctx) (v : String → Nat) (h : Layout v)
@@ -436,7 +440,7 @@ variable (c : Ctx) (v : String → Nat) (h : Layout v)
   (R : List Nat) (hR : ∀ w ∈ R, v "cb" ≤ w ∧ w < mzBase v)
 include h hTo hR
 
-/-- ★ the readout chain reads the clean rail into clean records: the family is unchanged -/
+/-- the readout chain reads the clean rail into clean records: the family is unchanged -/
 theorem mz_stage (hdl : ∀ x ∈ TS v, ∀ k < v "D", T x (v "dlogBase" + 1 + 3 * k) = false)
     (ρ : DensityMat (v "dim")) (I : BrInv [] R (TS v) (fun _ ↦ a) (fun _ ↦ T) ρ) :
     BrInv [] R (TS v) (fun _ ↦ a) (fun _ ↦ T)
@@ -462,11 +466,11 @@ theorem mz_stage (hdl : ∀ x ∈ TS v, ∀ k < v "D", T x (v "dlogBase" + 1 + 3
       rw [mzChain_zero (v "dim") (v "dlogBase" + 1) 3 (mzBase v) (v "D")
         (fun k hk ↦ by omega) (by omega) f g hf hg (v "D") le_rfl]
       simp only [star_one, mul_one, one_smul])
-  exact brInv_congr I1 (nil_lt _) (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (nil_lt _) (fun _ _ _ _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
 
 include hv hTa hTp
 
-/-- ★ one window returns the family's labels, its releases' records forgotten -/
+/-- one window returns the family's labels, its releases' records forgotten -/
 theorem window_step (F : Nat) (j : Nat) (hj : j < v "W1") (ρ : DensityMat (v "dim"))
     (I : BrInv [] (TB R v j) (TS v) (fun _ ↦ a) (fun _ ↦ T) ρ) :
     BrInv [] (TB R v (j + 1)) (TS v) (fun _ ↦ a) (fun _ ↦ T)
@@ -596,12 +600,12 @@ theorem window_step (F : Nat) (j : Nat) (hj : j < v "W1") (ρ : DensityMat (v "d
     (fun _ ↦ True) (fun _ _ _ _ ↦ trivial) (fun _ _ _ _ ↦ trivial)
     (HoareLoop1Lowering.copyCommand v j) (fun _ ↦ 1) (fun _ _ _ _ _ ↦ rfl) (copyAct v j)
     (HoareLoop1Coherent.copy_frames v G j hj) (HoareLoop1Coherent.copy_rows v G j hj F c _)
-  have I8 := brInv_congr (amp' := fun _ ↦ a) (lab' := fun _ ↦ T) I7 (nil_lt _)
+  have I8 := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (amp' := fun _ ↦ a) (lab' := fun _ ↦ T) I7 (nil_lt _)
     (fun _ _ _ _ ↦ by simp only [mul_one])
     (fun _ _ x hx q hq ↦ wU_eq v j h hj (T x) (hTa x hx) (hTp x hx) q hq)
   exact I8
 
-/-- ★ the windows, one after another -/
+/-- the windows, one after another -/
 theorem windows_run (F : Nat) (ρ : DensityMat (v "dim"))
     (I : BrInv [] R (TS v) (fun _ ↦ a) (fun _ ↦ T) ρ) :
     ∀ n, n ≤ v "W1" → BrInv [] (TB R v n) (TS v) (fun _ ↦ a) (fun _ ↦ T)
@@ -642,7 +646,7 @@ theorem dl_zero (F : Nat) (y : Nat) (hy : y < 2 ^ v "m") :
   unfold dA
   rw [HoareDlogTelescoping.iteration_telescopes, HoareDlogTelescoping.current_tail, Nat.zero_mod]
 
-/-- ★ the framed tail's run: its family, the loop's and releases' records forgotten -/
+/-- the framed tail's run: its family, the loop's and releases' records forgotten -/
 theorem tail_run (a : Nat × Nat → ℂ) :
     forgetRest (v "dim") (TB (R1 F c v) v (v "W1"))
         (c_eval (HoareTailRow.command v aenv tb)

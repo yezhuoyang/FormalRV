@@ -4097,6 +4097,23 @@ let record_liveness ~root bounds (accs:(Z.t*int*site*Z.t) list) finish =
     let fsorted=List.stable_sort (fun (_,a) (_,b)->cmp a b)
       (List.concat (List.mapi (fun j (t,_,(s:site),_)->[(j,(t,0,true,s.count));(j,(t,4,true,s.count))]) foreign)) in
     let fall=List.map snd fsorted in
+    (* `wide`: every piece meets the same sorted foreign list [fall].  A foreign entry only closes
+       the open instant, counts, and adds its width to p0 or p4, so the entries before a piece's own
+       access are taken in bulk from prefix sums ([fast_merge]), with the same result as stepping
+       them one by one ([merge]): linear in a piece's own accesses (times log nf) instead of in nf. *)
+    let fa=if wide && nf>0 then Array.of_list fall else [||] in
+    let fa_len=Array.length fa in
+    let fa_t=Array.map (fun (t,_,_,_)->t) fa in
+    let fa_p0=Array.make (fa_len+1) Z.zero and fa_p4=Array.make (fa_len+1) Z.zero in
+    Array.iteri (fun j (_,k,_,o)->
+      fa_p0.(j+1)<-(if k=0 then Z.add fa_p0.(j) o else fa_p0.(j));
+      fa_p4.(j+1)<-(if k=4 then Z.add fa_p4.(j) o else fa_p4.(j))) fa;
+    (* the number of foreign entries [merge] steps before own entry [x]: those strictly below it.
+       [fast_merge] relies on each piece's list [cover.(i)] being sorted by [cmp], as [merge] does
+       (it is: the stably sorted items, prepended in reverse). *)
+    let foreign_before x=
+      let rec go l h=if l>=h then l else let m=(l+h)/2 in if cmp x fa.(m)>0 then go (m+1) h else go l m in
+      go 0 fa_len in
     for i=0 to n-2 do if cover.(i)<>[] then (
       let piece={reg;base={c=points.(i);terms};count=Z.sub points.(i+1) points.(i);top=None} in
       let other=if wide || nf=0 then fall else (
@@ -4142,7 +4159,22 @@ let record_liveness ~root bounds (accs:(Z.t*int*site*Z.t) list) finish =
       let rec merge a b=match a,b with
         | [],l | l,[]->List.iter step l
         | x::a',y::b'->if cmp x y<=0 then (step x; merge a' b) else (step y; merge a b') in
-      merge cover.(i) other;
+      (* [merge cover.(i) fall], the foreign entries [cur, pos) consumed at once: the first of them
+         whose time is not the open instant closes it with p4 as it stood there; the later instants
+         they open hold no value (only an own entry opens one), so one fresh cell stands for the
+         instant left open; the counts and sums are the prefix sums at [pos]. *)
+      let fast_merge own=
+        let cur=ref 0 in
+        let advance pos=
+          if pos> !cur then (
+            let j=ref !cur in
+            (match !inst with Some u->while !j<pos && Z.equal fa_t.(!j) u do incr j done | None->());
+            if !j<pos then ((!inst_cell):=Some fa_p4.(!j); inst_cell:=ref None; inst:=Some fa_t.(pos-1));
+            f_seq:= !f_seq+(pos- !cur); f_last:=fa_t.(pos-1); p0:=fa_p0.(pos); p4:=fa_p4.(pos);
+            cur:=pos) in
+        List.iter (fun x->advance (foreign_before x); step x) own;
+        advance fa_len in
+      if fa_len>0 then fast_merge cover.(i) else merge cover.(i) other;
       let opened=List.map value !opened in
       if !imported && not root then imp:=piece:: !imp;
       if not root && opened<>[] then (

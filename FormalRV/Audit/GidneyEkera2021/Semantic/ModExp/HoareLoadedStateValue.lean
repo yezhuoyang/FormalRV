@@ -1,10 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 
 /-!
-Exact finite-register arithmetic expressions from the loaded source contracts.
-These evaluator bridges use the existing QParamSpec meaning; they are not an
-alternative circuit semantics. Recursive outer-state evaluation will use an
-explicit budget increasing with the number of exponent windows.
+# Finite-register arithmetic of the loaded source contracts
+
+This module states the exact finite-register arithmetic of the loaded source contracts, using the
+QParamSpec meaning rather than another circuit semantics: the pass sum and update (`passSumN`,
+`updateN`), the two multiplication results (`mulPN`, `mulWN`), and the step and state recurrence
+(`stepN`, `stateN`). It proves their bounds (`multiplication_bounds`, `state_bound`) and their word
+forms (`step_words`, `state_zero_words`).
 -/
 
 set_option autoImplicit false

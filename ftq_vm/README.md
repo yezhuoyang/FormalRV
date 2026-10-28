@@ -19,8 +19,8 @@ From the repository root, Python's standard library is enough for the detailed P
 (a test oracle; [which result admits](#choose-the-evidence-you-need)):
 
 ```powershell
-python -m ftq_vm run-sysprog FormalRV/Examples/SystemAudit/factory.sysprog --json
-python -m unittest ftq_vm.test_sysprog
+python3 -m ftq_vm run-sysprog FormalRV/Examples/SystemAudit/factory.sysprog --json
+python3 -m unittest ftq_vm.test_sysprog
 ```
 
 The factory example has **4 peak physical qubits** and finishes at **6,000 ns**:
@@ -30,7 +30,7 @@ The workspace is explicitly released; a completed factory job does not free it.
 For large programs with retained loops and calls:
 
 ```powershell
-python -m ftq_vm run-symbolic FormalRV/Examples/SystemAudit/factory.sysprog --json
+python3 -m ftq_vm run-symbolic FormalRV/Examples/SystemAudit/factory.sysprog --json
 ```
 
 The launcher builds the independent OCaml engine with Dune and Zarith. See
@@ -51,7 +51,7 @@ once the rules only they check are ported to the OCaml VM (owner decisions of 20
 |---|---|---|
 | `run-sysprog` (Python VM, oracle) | Separate Python parser and bounded operation expansion | Detailed physical resource/protocol checks for supported concrete programs: lifetime, routing, records, decode readiness, services and call reservations |
 | `run-symbolic` (OCaml VM, evaluator of record) | OCaml interval arithmetic and compositional loop/call summaries | `RESOURCE_VALIDATED`: resource upper admission of the printed schedule under its declared model |
-| `python -m ftq_vm.guard_paths FILE.sysprog` (Python, oracle) | Bounded enumeration of retained guard paths | Resource admission on every explored potential path, with fixed interfaces |
+| `python3 -m ftq_vm.guard_paths FILE.sysprog` (Python, oracle) | Bounded enumeration of retained guard paths | Resource admission on every explored potential path, with fixed interfaces |
 
 The native engine does **not** establish route-before-gate causality, classical
 record SSA, the full protocol interface, quantum correctness, fault tolerance or
@@ -82,7 +82,7 @@ PROGRESS done statements 33006/36198 cpu=50s
 
 The line is diagnostics only: nothing the walk computes reads it. `vm_equiv`'s `progress`
 configuration (the line at every tick) gives the same verdicts as the VM without it, and
-`test/progress_lines.ml` checks the verdict byte for byte with and without the line. The older
+`ocaml/test/progress_lines.ml` checks the verdict byte for byte with and without the line. The older
 switches stay: `FORMALRV_VM_PROGRESS=1` (a counter line every 5,000,000 nodes) and
 `FORMALRV_VM_DIAG=FILE` with `FORMALRV_VM_DIAG_EVERY=S` (the walk stack and counters, rewritten to
 FILE).
@@ -262,7 +262,7 @@ missing from an otherwise valid schedule.
 Useful focused checks:
 
 ```powershell
-python -m unittest ftq_vm.test_sysprog
+python3 -m unittest ftq_vm.test_sysprog
 dune runtest --root ftq_vm/ocaml
 ```
 

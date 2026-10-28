@@ -1,9 +1,16 @@
 import FormalRV.Compile.Admission.RecursiveResourceCheck
 import FormalRV.Compile.Admission.SelfCallMultiplicity
 
-/-! Bind native recursion reports to the existing source multiplicity proof. Numerical
-recurrence checks alone do not establish that the source has at most the reported children.
-This adapter reuses `SelfCallMultiplicity` without introducing another compiler or counter. -/
+/-!
+# Native recursion reports bound to the source self-call multiplicity
+
+Numerical recurrence checks alone do not establish that the source has at most the reported children.
+This adapter binds a native recursion report to the existing source multiplicity proof: a `Certificate`
+(checked by `check`) gives `Certificate.immediate`, that the immediate self-call visits of the gadget body
+are at most the report's `children`. It reuses `SelfCallMultiplicity` without introducing another compiler
+or counter.
+-/
+
 namespace FormalRV.Compile.ReportedSourceMultiplicity
 
 open FormalRV.QParamPPM Instrument

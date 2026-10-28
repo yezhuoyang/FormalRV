@@ -2,6 +2,17 @@ import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Names
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Top.Straddled
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Contracts.HoareArithmeticReference
 
+/-!
+# Cain–Xu `cainxu2026`: the parsed program's statements
+
+This module reads the parsed program `cainxu2026` (bound as `cxNewProg`) statement by statement. It names
+the statements' parts (`cxW`, `cxHalf`, `cxT0`, …, `cxSt7`) and proves `cxNewProg_split` (the program is
+these eight statements, text for text) and `cxNewProg_elab`. It lowers the readout loop to the `roChain`
+sweep (`cxRo_lower`), relates the modexp row's output to the zone band (`meQN_zone`), and identifies the
+rows' modexp output with the arithmetic reference (`cxArith`, `arith_vec_eq`, `cx_arith_eq`). `Semantic`
+builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -14,7 +25,7 @@ The loop lowers to GE2021's `roChain` sweep (`cxRo_lower`), whose word action is
 state before the inverse QFT is the arithmetic reference on the `nA + ehL` Hadamarded exponent
 wires (`cx_arith_eq`). -/
 
-namespace CxTop
+namespace FormalRV.Audit.CainXu2026.CxTop
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -25,8 +36,7 @@ open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open GEWordContract
-open GEFullStatePilot (laM pprM lwS meQN meSN maClrN topU4 topU4_bit topB4 topB4_eq topS4
-  topOut5)
+open GEFullStatePilot (laM pprM lwS meQN meSN maClrN topU4 topU4_bit topB4 topB4_eq topOut5)
 open Matrix
 
 prog_def cxNewProg from
@@ -81,7 +91,7 @@ def cxSt5 : Circ := Circ.call "cxIQFT" cxA5 cxId
 def cxSt6 : Circ := Circ.call "cxExpMeasure" cxA6 cxId
 def cxSt7 : Circ := Circ.forRange "i" (.lit 0) cxRoN (Circ.measure (cxRoB.add (.var "i")) cxRoC)
 
-/-- ★ the parsed program is these eight statements, text for text -/
+/-- the parsed program is these eight statements, text for text -/
 theorem cxNewProg_split :
     cxNewProg = (cxSt0 ⨾ (cxSt1 ⨾ (cxSt2 ⨾ (cxSt3 ⨾ (cxSt4 ⨾ (cxSt5 ⨾ (cxSt6 ⨾ cxSt7))))))) :=
   rfl
@@ -117,7 +127,7 @@ theorem cxRecE_value (env : VarEnv) (aenv : ArrEnv) (v : String → Nat)
 
 /-! ### The readout loop -/
 
-/-- ★ the program's own readout loop lowers to the `roChain` sweep -/
+/-- the program's own readout loop lowers to the `roChain` sweep -/
 theorem cxRo_lower (dim G B cb N : Nat) (env venv : VarEnv) (aenv : ArrEnv)
     (hN : cxRoN.eval env aenv = N)
     (hB : ∀ x : Nat, (cxRoB.add (GExpr.var "i")).eval (("i", x) :: env) aenv = B + x)
@@ -189,13 +199,13 @@ theorem arith_vec_eq (v : String → Nat) (T : Nat → Nat) :
         (v "numMults") (v "numWinMul") (v "tSize") (v "pBase") (v "wBase") (v "expWire")
         (v "ctrlWire") T := rfl
 
-/-- ★ the rows' mod-exp output state is the arithmetic reference -/
+/-- the rows' mod-exp output state is the arithmetic reference -/
 theorem cx_arith_eq (T : Nat → Nat)
     {dim bits cm N wE wM nE nM nW tSize pb wb az nZ xw ctrl MR : Nat} (hN : 1 < N)
     (hcap : N * 2 ^ cm ≤ 2 ^ bits) (hcover : bits ≤ nW * wM) (hnw : nW * wM ≤ 2 * bits + 1)
     (hpw : pb + (2 * bits + 1) ≤ wb) (hwz : wb + (2 * bits + 1) ≤ az) (hze : az + nZ ≤ xw)
     (hxc : xw + nM * wE ≤ ctrl) (hnE : nE ≤ nM * wE) :
-    ∑ x ∈ topS4 cm nE, topB4 cm nE • word dim
+    ∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE • word dim
         (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR
           (topU4 bits N pb wb xw nE ctrl x.2 x.1.1 x.1.2)) =
       cxArith dim bits cm N wE wM nE nM nW tSize pb wb xw ctrl T := by
@@ -206,14 +216,14 @@ theorem cx_arith_eq (T : Nat → Nat)
       ⟨x.1.1 % 2 ^ cm, Nat.mod_lt _ (Nat.two_pow_pos _)⟩),
       ⟨x.1.2 % 2 ^ cm, Nat.mod_lt _ (Nat.two_pow_pos _)⟩))
     (fun a _ ↦ by
-      simp only [topS4, Finset.mem_product, Finset.mem_range]
+      simp only [GERunway.ixSet, Finset.mem_product, Finset.mem_range]
       exact ⟨⟨a.1.2.isLt, a.2.isLt⟩, a.1.1.isLt⟩)
     (fun _ _ ↦ Finset.mem_univ _)
     (fun a _ ↦ by
       simp only [Nat.mod_eq_of_lt a.1.1.isLt, Nat.mod_eq_of_lt a.1.2.isLt,
         Nat.mod_eq_of_lt a.2.isLt])
     (fun x hx ↦ by
-      simp only [topS4, Finset.mem_product, Finset.mem_range] at hx
+      simp only [GERunway.ixSet, Finset.mem_product, Finset.mem_range] at hx
       simp only [Nat.mod_eq_of_lt hx.1.1, Nat.mod_eq_of_lt hx.1.2, Nat.mod_eq_of_lt hx.2])
     (fun a _ ↦ ?_)
   rw [topB4_eq]
@@ -228,4 +238,4 @@ theorem cx_arith_eq (T : Nat → Nat)
 #verify_clean meQN_zone
 #verify_clean cx_arith_eq
 
-end CxTop
+end FormalRV.Audit.CainXu2026.CxTop

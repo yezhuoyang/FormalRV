@@ -41,7 +41,7 @@ theorem gates. They check finite Gaussian-integer equations before deriving the 
 the example assumes no encoder/channel equality. The complete-file theorem reuses the shared
 matrix transport in `EncodedExecution`. This is a concrete M1 increment, not a general
 certificate producer or a non-CSS magic-delivery theorem. All statements use the existing
-ideal QEC semantics; see the finite completion plan in `Compile/COMPLETION_PLAN.md`.
+ideal QEC semantics.
 
 `GeneralCodeBlockReceipt` applies the common `CertifiedCodeBlock.fromSeeds` producer to the
 same declared code (four gates). Swapping logical X/Z keeps the stabilizer declaration valid

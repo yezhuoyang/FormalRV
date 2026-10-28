@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedResourceContext
 
-/-! Accepted measurement lowering derives logical-index bounds, grounded operands, checked
-relocated surgery and record freshness from the generated compiler contexts. -/
+/-!
+# Measurement lowering facts from generated contexts
+
+This module derives logical-index bounds, grounded operands, checked relocated surgery and record freshness
+for accepted measurement lowering from the generated compiler contexts (`factor_logical`, `logical`,
+`asPauli`, `ordinary`). `matched` constructs the source matcher under the local `Conditions`.
+-/
+
 namespace FormalRV.Compile.ScopedMeasurementReplay
 
 open FormalRV.QParamPPM

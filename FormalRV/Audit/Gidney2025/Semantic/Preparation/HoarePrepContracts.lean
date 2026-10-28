@@ -4,8 +4,16 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.CondAddTightFlag
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QParamSpec.CallFrameTwoWindow
 
-/-! Source contracts for the two constant-read preparations. The maintained arithmetic
-actions supply the implementation; the local support rule retains all unnamed wires. -/
+/-!
+# Source contracts of the two constant-read preparations
+
+This module proves the source contracts of the constant-read preparations `prepConst` and `prepMaskedP`,
+parsed as `constRow` and `maskedRow`. The maintained arithmetic actions `prepareConstRead` and
+`prepareMaskedConstRead` supply the implementation (`const_cells`, `masked_cells`), and the local support
+rule retains all unnamed wires. `const_block` and `masked_block` give the two rows, `const_parsed` and
+`masked_parsed` the parsed rows, and `source_coverage` shows that both rows bind the actual source gadgets
+and that neither gadget body has child calls.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -14,7 +22,7 @@ set_option maxHeartbeats 3000000
 namespace FormalRV.Audit.Gidney2025.HoarePrepContracts
 
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.SeqBasisWriter
@@ -98,9 +106,9 @@ theorem masked_cells (dim W p flag b x : Nat) (hb : b < 2) (h : 3 * W ≤ dim)
 theorem read_wires (F : Nat) (c : Ctx) (W : Nat)
     (hw : c.lookupVar "W" = (W : ℂ)) :
     Band.wires gDefs F c readBand = strideWires 0 3 W := by
-  rw [readBand, wires_strided_q _ _ _ _ _ _ 0 (3 * W) 3 (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
-    (valN_lit _ _ _ _) (by omega), Nat.sub_zero, stride_cells W 3 (by omega)]
+  rw [readBand, wires_strided_q _ _ _ _ _ _ 0 (3 * W) 3 (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
+    (evalF_lit_any _ _ _ _) (by omega), Nat.sub_zero, stride_cells W 3 (by omega)]
 
 theorem read_cells (F : Nat) (c : Ctx) (W x : Nat) (e : SExpr)
     (hw : c.lookupVar "W" = (W : ℂ)) (he : SExpr.evalF gDefs F c e = (x : ℂ)) :
@@ -137,7 +145,7 @@ theorem masked_block (F : Nat) (c : Ctx) (v : String → Nat) :
     Block maskedRow gDefs (F + (v "W" + 1)) (context c v) (v "dim")
       (gateCom (v "dim") (prepareMaskedConstRead (v "W") (v "p") (v "flag"))) := by
   change ∀ b : Nat, b < toN (SExpr.evalF _ _ _ (.lit 2)) → _
-  rw [valN_lit, toN_natCast]
+  rw [evalF_lit_any, toN_natCast]
   intro b hb x hx hr
   let cc := ((context c v).withVar "b" (b : ℂ)).withVar "x" (x : ℂ)
   have hw : cc.lookupVar "W" = (v "W" : ℂ) := by simp [cc, context, Ctx.withVar, Ctx.lookupVar]
@@ -169,7 +177,7 @@ theorem masked_block (F : Nat) (c : Ctx) (v : String → Nat) :
     read_cells _ cc _ (xorNN (v "W") x (b * v "p")) _ hw
       (AnfFold.bitXor_value_at _ _ (v "W") F cc _ _ _
         (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hxval)
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hbval) (valN_var _ _ _ _ _ hp)))]
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hbval) (valN_var _ _ _ _ _ hp)))]
   exact masked_cells _ _ _ _ _ _ hb guard.1 guard.2.1 guard.2.2
 
 theorem const_parsed (F G : Nat) (c : Ctx) (v : String → Nat) (env : VarEnv) :

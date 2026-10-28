@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunResources
 import FormalRV.QParamSpecPPM.Regions.RegionComposition
 
-/-! A checked finite rotation run instantiates the same interval capsule used by
-parametric program loops. Spatial premises concern evaluated addresses only. -/
+/-!
+# Primitive rotation runs as interval capsules
+
+This module shows that a checked finite rotation run instantiates the same interval capsule used by
+parametric program loops: `fold_local` and `fold_preserves` handle the step fold, and `frame` and
+`capsule` give the region results. Spatial premises concern evaluated addresses only.
+-/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.PrimitiveRunRegion
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang

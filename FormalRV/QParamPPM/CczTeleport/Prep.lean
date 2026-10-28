@@ -89,7 +89,7 @@ private theorem hMatrix_proj0 :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [hMatrix, proj0, FormalRV.Compile.Passes.Fusion.col, Matrix.mul_apply, Fin.sum_univ_two]
 
-/-- ★ **The preparation on three clean wires is the `|CCZ⟩` insertion.** -/
+/-- **The preparation on three clean wires is the `|CCZ⟩` insertion.** -/
 theorem prep_insert {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     wireOp n z hMatrix * (ccxW x y z * (wireOp n y hMatrix * (wireOp n x hMatrix *
         (wireOp n x proj0 * (wireOp n y proj0 * wireOp n z proj0))))) =

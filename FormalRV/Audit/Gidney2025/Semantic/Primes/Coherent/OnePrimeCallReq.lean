@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeChain
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeSubst
 
 /-!
-The unit's calls' `requires`, from the unit's own `requires`: each call's layout clauses as
-numbers, and each call's table law as the unit's law at the call's arguments.
+# Call `requires` of the framed `gOnePrime` unit: shared tools and the first loop
+
+This module derives the `requires` of the unit's calls from the unit's own `requires`: each call's layout
+clauses as numbers, and each call's table law as the unit's law at the call's arguments. It provides the
+shared conjunction and lookup tools (`conj`, `holds_conj`, `lookup_some`), the unit table offset `offE`, the
+first loop's call context `ctx1`, and the first loop's `requires` at that context (`req1`).
 -/
 
 set_option autoImplicit false
@@ -53,11 +57,11 @@ theorem lookup_keys (σ : List (String × SExpr)) (S : List String)
 
 /-- the value tree of a numeric clause: leaves off `S` read from `hv`, the rest from `hw` -/
 macro "valn " hv:term "," hw:term : tactic => `(tactic| repeat' (first
-  | exact valN_lit _ _ _ _
+  | exact evalF_lit_any _ _ _ _
   | exact valN_var _ _ _ _ _ ($hv _ (by decide))
   | exact valN_var _ _ _ _ _ ($hw _)
-  | apply valN_add
-  | apply valN_mul
+  | apply evalF_add_nat
+  | apply evalF_mul_nat
   | apply valN_sub
   | apply valN_pow
   | apply valN_fdiv
@@ -70,7 +74,7 @@ theorem offE_value (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (off :
     (hi : c.lookupVar "i" = (v "i" : ℂ)) (hp : c.lookupVar "primeStride" = (v "primeStride" : ℂ))
     (ho : c.lookupVar off = (v off : ℂ)) :
     SExpr.evalF de F c (offE off) = ((v "i" * v "primeStride" + v off : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi)
+  evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi)
     (valN_var _ _ _ _ _ hp)) (valN_var _ _ _ _ _ ho)
 
 /-! ### The first loop -/
@@ -85,7 +89,7 @@ theorem ctx1_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
 theorem w1v_ne (v : String → Nat) (s : String) (h : s ∉ ["tOff"]) : w1v v s = v s := by
   simp only [w1v, bindValues]; rw [if_neg (by simpa using h)]
 
-/-- ★ the first loop's `requires` at its call context, from the unit's -/
+/-- the first loop's `requires` at its call context, from the unit's -/
 theorem req1 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (N : OPNum v) (hr : SProp'.holds gDefs FL c oprow.requires) (α : ℕ → ℂ) :
     SProp'.holds gDefs FL (HoareLoop1Contract.ampCtx (ctx1 c v) (w1v v) α) gL1Req.requires := by

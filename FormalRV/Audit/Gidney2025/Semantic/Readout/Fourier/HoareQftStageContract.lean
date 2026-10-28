@@ -1,24 +1,24 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutContracts
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft
-import FormalRV.QParamSpec.Hoare.ResetFrame
-import FormalRV.QParamSpec.Hoare.RecordRelativePlacement
-import FormalRV.QParamSpec.Hoare.ResetFrameCells
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge
 
-/-! The parsed semiclassical QFT stage `gQftStage`: one Hadamard, then one recorded
-measurement of the same wire.  The source row fixes the stage wire as the exact `|+⟩`/`|−⟩`
-product state selected by its record binder `r`, unentangled from every other wire, next to
-a fresh record wire.  The implementation proof is the maintained forget/avoid transport: the
-stage touches only its two named wires, so the marginal condition of the parsed `assumes`
-transfers to the actual output, whose stage wire reads `r` and whose record reads `r` with
-probability one.  Nothing here claims the enclosing `gQftMeasure` row.
+/-!
+# Geometry, lowering and channel of the semiclassical QFT stage `gQftStage`
 
-2026-09-30: the parsed row is now the spectator-framed coherent family (`∀ r < 2 . ∀α`, a `given`
-record and `outcomes none`); its row is proved in `QftStageFramed`. The pins and the row proofs
-of the earlier unframed row were removed; the geometry, lowering and channel lemmas below are
-shared with the framed proof. -/
+This module parses the semiclassical QFT stage `gQftStage` (one Hadamard, then one recorded measurement of
+the same wire) as `gQftStageReq` and proves the lemmas its row rests on: the row context and geometry
+derived from the parsed guard, the lowering and the command, the exact channel on the prepared two-term
+input, the parsed input vector (`input_vec`), the support of the output (`out_support`), and the parsed
+resource line (`stage_cost`). The stage touches only its two named wires, the stage wire and a fresh record
+wire. The parsed row is the spectator-framed coherent family (`∀ r < 2 . ∀α`, a `given` record and
+`outcomes none`); its row is proved in `QftStageFramed`, which uses these lemmas. Nothing here claims the
+enclosing `gQftMeasure` row.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -99,7 +99,7 @@ structure Geometry (v : String → Nat) : Prop where
 theorem stage_wire_value (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
     SExpr.evalF gDefs F c ((SExpr.var "base").add (.var "k"))
       = ((v "base" + v "k" : Nat) : ℂ) :=
-  valN_add gDefs F c _ _ _ _ (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))
+  evalF_add_nat gDefs F c _ _ _ _ (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))
     (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))
 
 theorem geometry_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
@@ -137,7 +137,7 @@ theorem slot_wires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
     Band.wires gDefs F c recordSlot = [v "mb"] := by
   have hmb := valN_var gDefs F c "mb" _ (hc.values _ (by simp [names]))
   have ht := valN_var gDefs F c "top" _ (hc.values _ (by simp [names]))
-  have hhi := valN_add gDefs F c _ _ _ _ hmb (valN_lit _ _ _ 1)
+  have hhi := evalF_add_nat gDefs F c _ _ _ _ hmb (evalF_lit_any _ _ _ 1)
   have hlo := valN_sub gDefs F c _ _ _ _ hmb ht hafter
   have hhi' := valN_sub gDefs F c _ _ _ _ hhi ht (by omega)
   have hw := RecordPlacement.relative_range_wires gDefs F c _ _ (v "mb") 1
@@ -168,7 +168,7 @@ theorem input_wires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
   have h0 := hc.bind "x" (by simp [names]) (0 : ℂ)
   have h1 := hc.bind "x" (by simp [names]) (1 : ℂ)
   have h2 : List.range 2 = [0, 1] := rfl
-  simp [inputKet, basisWriter, Ket.wires, Writer.wires, valN_toN (valN_lit gDefs F c 2), h2,
+  simp [inputKet, basisWriter, Ket.wires, Writer.wires, valN_toN (evalF_lit_any gDefs F c 2), h2,
     stage_wires F v _ h0, record_wires F v _ h0, stage_wires F v _ h1, record_wires F v _ h1]
 
 /-! ## §2 The lowering and the command -/
@@ -214,20 +214,16 @@ noncomputable def stageVec (dim q : Nat) (b : Bool) : Matrix (Fin (2 ^ dim)) (Fi
   ((1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ)) • f_to_vec dim (label q false)
     + ((if b then (-1 : ℂ) else 1) / ((Real.sqrt 2 : ℝ) : ℂ)) • f_to_vec dim (label q true)
 
-theorem sqrt_two_mul_self : ((Real.sqrt 2 : ℝ) : ℂ) * ((Real.sqrt 2 : ℝ) : ℂ) = 2 := by
-  rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-  norm_num
-
 theorem sqrt_two_ne_zero : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
   intro h
-  have := sqrt_two_mul_self
+  have := sqrt2_mul_sqrt2
   rw [h, mul_zero] at this
   norm_num at this
 
 /-- `H` turns the `|±⟩` input into the basis vector `|b⟩` on the stage wire. -/
 theorem hadamard_stageVec (dim q : Nat) (hq : q < dim) (b : Bool) :
     uc_eval (BaseUCom.H q : BaseUCom dim) * stageVec dim q b = f_to_vec dim (label q b) := by
-  rw [FormalRV.QParam.Ex1.uc_eval_H_eq_pad, stageVec, Matrix.mul_add, Matrix.mul_smul,
+  rw [uc_eval_H_eq, stageVec, Matrix.mul_add, Matrix.mul_smul,
     Matrix.mul_smul, f_to_vec_H_proved dim q hq, f_to_vec_H_proved dim q hq,
     label_stage, label_stage, update_label, update_label, update_label, update_label]
   have hne := sqrt_two_ne_zero
@@ -289,10 +285,10 @@ theorem amplitude_value (F : Nat) (c : Ctx) (r x : Nat) (hr : c.lookupVar "r" = 
         / ((Real.sqrt 2 : ℝ) : ℂ) := by
   have hrx : SExpr.evalF gDefs F (c.withVar "x" ((x : Nat) : ℂ))
       ((SExpr.var "r").mul (.var "x")) = ((r * x : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _
+    evalF_mul_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (by rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hr))
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
-  rw [amplitude, HoareReadoutContracts.evalF_div_any]
+  rw [amplitude, evalF_div_any]
   simp only [SExpr.evalF, hrx]
   rw [if_neg (by norm_num)]
   norm_num
@@ -340,7 +336,7 @@ theorem input_vec (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (di
     (hne : v "base" + v "k" ≠ v "mb") (hr2 : r < 2) (hr : c.lookupVar "r" = (r : ℂ)) :
     Ket.toVec gDefs F c dim inputKet = stageVec dim (v "base" + v "k") (Nat.testBit r 0) := by
   have h2 : List.range 2 = [0, 1] := rfl
-  rw [inputKet, toVec_sum, valN_toN (valN_lit gDefs F c 2), h2]
+  rw [inputKet, toVec_sum, valN_toN (evalF_lit_any gDefs F c 2), h2]
   show Ket.toVec gDefs F (c.withVar "x" ((0 : Nat) : ℂ)) dim (.smul amplitude (.w basisWriter))
       + (Ket.toVec gDefs F (c.withVar "x" ((1 : Nat) : ℂ)) dim (.smul amplitude (.w basisWriter))
         + 0) = _

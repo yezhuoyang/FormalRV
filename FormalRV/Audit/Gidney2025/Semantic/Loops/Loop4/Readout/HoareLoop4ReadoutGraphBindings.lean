@@ -3,11 +3,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4SecondRe
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemantic
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Readout.HoareLoop1ReadoutContract
 
+/-!
+# Readout-graph bindings of the fourth step's parsed readout calls
+
+This module binds both consumed readout rows and their outcomes to the fourth step's parsed readout calls.
+`first_values` and `second_values` evaluate the call values, `first_rows` and `second_rows` supply the rows,
+`gadget_agrees` identifies the `mxDescending` gadget with the checked readout source, `first_lower` and
+`second_lower` give the lowerings, and `parsed_calls` binds both calls.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 2500000
-
-/-! Bind both consumed rows and their outcomes to the fourth step's parsed readout calls. -/
 
 namespace FormalRV.Audit.Gidney2025
 

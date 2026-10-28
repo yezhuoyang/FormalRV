@@ -19,9 +19,9 @@ and each retained branch comparison.
 
 ## Validation and remaining boundary
 
-All 279 independent VM tests pass. Reproduce with:
+Reproduce with:
 
 ```text
-python -m unittest discover -s ftq_vm -p "test_*.py"
+python3 -m unittest discover -s ftq_vm -p "test_*.py"
 dune runtest --root ftq_vm/ocaml
 ```

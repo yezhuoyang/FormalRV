@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecSys.SourceAssembly.PrimitiveServiceGroups
 
-/-! Reuse a saved expansion for a source region containing primitive operations and loops.
-The syntactic boundary check rejects every call, so this construction cannot erase an opaque
-callee. The resulting layout and registry are the existing source-service evidence types. -/
+/-!
+# Saved expansions for primitive source regions
+
+This module reuses a saved expansion for a source region containing primitive operations and loops
+(`layout`, `block`, `exact_ops`). The syntactic boundary check `noCalls` rejects every call, so this
+construction cannot erase an opaque callee. The resulting layout and registry are the source-service
+evidence types.
+-/
 namespace FormalRV.QParamSpecSys.PrimitiveSourceAssembly
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Materialize PrimitiveServiceGroups
 set_option autoImplicit false

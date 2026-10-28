@@ -1,5 +1,5 @@
-import FormalRV.Descent.Passes.BitReadoutBudget
-import FormalRV.Descent.Passes.RecycledReadoutBudget
+import FormalRV.Descent.Passes.Budget.BitReadoutBudget
+import FormalRV.Descent.Passes.Budget.RecycledReadoutBudget
 
 /-!
 # The printed synthesis budget of the bit-serial readout, from above
@@ -24,10 +24,9 @@ namespace FormalRV.Descent.Passes
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
-open FormalRV.QParamSpec.BasisRail (toN_cast)
 open FormalRV.Descent.Passes.CliffordT (ctDepthEps ctDepthEps_nonneg)
 
-/-- ★★ **The printed bit-serial budget is the depth weight of the context's `synthEps` table.** -/
+/-- **The printed bit-serial budget is the depth weight of the context's `synthEps` table.** -/
 theorem bitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne na : Nat)
     (hne : toN (SExpr.evalF de fuel c nE) = ne) (hna : c.lookupVar "nA" = (na : ℂ)) :
     (SExpr.evalF de fuel c (bitBound nE)).re =
@@ -36,7 +35,7 @@ theorem bitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne na 
   rw [evalF_sum_re, hne]
   refine congrArg List.sum (List.map_congr_left fun p _ ↦ ?_)
   set cp := c.withVar "rv_p" ((p : ℕ) : ℂ)
-  rw [evalF_sum_re, evalF_lit_any, toN_cast]
+  rw [evalF_sum_re, evalF_lit_any, toN_natCast]
   refine congrArg List.sum (List.map_congr_left fun i _ ↦ ?_)
   set ci := cp.withVar "rv_i" ((i : ℕ) : ℂ)
   have hi : ci.lookupVar "rv_i" = ((i : ℕ) : ℂ) := by simp [ci, lookupVar_withVar]
@@ -53,7 +52,7 @@ theorem bitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne na 
   have hle : na * (p / na) ≤ i + p := (Nat.mul_div_le p na).trans (Nat.le_add_left _ _)
   have hn := evalF_sub_nat _ _ _ _ _ _ _ hle hhi hlo
   simp only [Nat.mul_one]
-  rw [evalF_sum_re, hn, toN_cast]
+  rw [evalF_sum_re, hn, toN_natCast]
   refine congrArg List.sum (List.map_congr_left fun u hu ↦ ?_)
   have hu : u < i + p - na * (p / na) := List.mem_range.mp hu
   set cu := ci.withVar "rv_u" ((u : ℕ) : ℂ)
@@ -80,7 +79,7 @@ theorem bitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne na 
         ((i + p - (na * (p / na) + u) + 2 : ℕ) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (evalF_sub_nat _ _ _ _ _ _ _ (by omega) hhi' hlu)
       (by rw [evalF_lit_any])
-  rw [evalF_mul_any, evalF_lit_any, evalF_idx_any, hidx, toN_cast,
+  rw [evalF_mul_any, evalF_lit_any, evalF_idx_any, hidx, toN_natCast,
     lookupArr_withVar, lookupArr_withVar, lookupArr_withVar,
     show (((3 : ℕ)) : ℂ) = (((3 : ℝ)) : ℂ) by push_cast; rfl, Complex.re_ofReal_mul]
 
@@ -93,7 +92,7 @@ theorem list_range_sum (n : Nat) (g : ℕ → ℝ) :
       rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
       simp
 
-/-- ★ **The bit-serial weight is at most `nE · 3 · C`** when the weights are nonnegative and every
+/-- **The bit-serial weight is at most `nE · 3 · C`** when the weights are nonnegative and every
 prefix sum `Σ k < x . w (k + 2)` is at most `C`: bit `p`'s depths `3` to `p mod nA + 2` are a prefix
 of `2, 3, …` with its first term dropped. -/
 theorem bitWeight_le (w : Nat → ℝ) (C : ℝ) (hw : ∀ k, 0 ≤ w k)
@@ -125,7 +124,7 @@ theorem bitWeight_le (w : Nat → ℝ) (C : ℝ) (hw : ∀ k, 0 ≤ w k)
   calc _ ≤ ((List.range ne).map (fun _ ↦ 3 * C)).sum := List.sum_le_sum fun m _ ↦ hbit m
     _ = ne * (3 * C) := by simp [List.sum_replicate, nsmul_eq_mul]
 
-/-- ★★ **The printed bit-serial budget under the certified Clifford+T policy is at most
+/-- **The printed bit-serial budget under the certified Clifford+T policy is at most
 `nE · 3 · (29·10⁻⁹ + 2⁻²⁸)`**, when the context's `synthEps` table is the policy's per-depth error. -/
 theorem bitBound_le_cert (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne na : Nat)
     (hne : toN (SExpr.evalF de fuel c nE) = ne) (hna : c.lookupVar "nA" = (na : ℂ))

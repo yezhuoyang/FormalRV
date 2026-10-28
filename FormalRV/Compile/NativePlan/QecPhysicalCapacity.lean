@@ -1,10 +1,17 @@
-import FormalRV.Compile.NativePlan.NativeResourceAudit
+import FormalRV.Compile.NativePlan.Resource.NativeResourceAudit
 
-/-! Physical storage for the admitted QEC reservations. Each encoded ancilla slot is a
-complete code block, including for codes with several logical qubits. The ordinary physical
-ancilla bands already include the declared surgery and extraction workspace. The construction
-places the data, encoded ancillas and ordinary ancillas in disjoint virtual address ranges.
-It does not price an implementation's additional factory workspace, maintenance or runtime. -/
+/-!
+# Physical storage for admitted QEC reservations
+
+This module gives physical storage for the admitted QEC reservations. Each encoded ancilla slot is a complete
+code block, including for codes with several logical qubits (`expandBand`, `expanded_width`). The ordinary
+physical ancilla bands already include the declared surgery and extraction workspace. The construction
+(`physicalBands`, `reservedQubits`) places the data, encoded ancillas and ordinary ancillas in disjoint
+virtual address ranges, and `physical_window` and `physical_checked` bound the result in physical qubits from
+the same emitted allocation certificate. It does not price an implementation's additional factory workspace,
+maintenance or runtime.
+-/
+
 namespace FormalRV.Compile.QecPhysicalCapacity
 
 open TranslationValidation ReservationTraversal NativeResourceAudit

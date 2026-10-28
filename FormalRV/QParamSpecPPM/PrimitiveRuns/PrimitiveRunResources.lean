@@ -1,6 +1,16 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunFrame
 import FormalRV.QParamSpecPPM.Capsules.ResourceCommutation
 
+/-!
+# Resource locality and commutation of primitive rotation runs
+
+This module proves that the junk of primitive rotations is additive (`junkAdditive_comp`,
+`conditional_additive`, `primitive_additive`), that its touched wires are in range (`touched_bounded`)
+and that it is local to unitaries commuting on those wires (`primitive_local`). `primitive_commutes`,
+`fold_commutes` and `commutes` show that the junk of a primitive rotation, of a step list and of a whole
+ready run commutes with any command fresh on the touched wires.
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PrimitiveRunResources
@@ -11,13 +21,6 @@ open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.PrimitiveRotation FormalRV.QParamSpecPPM.ExactRunComposition
 open FormalRV.QParamSpecPPM.PrimitiveRunAllocation FormalRV.QParamSpecPPM.PrimitiveRunCertificate
 open FormalRV.QParamPPM.GenericQuarterChannel FormalRV.QParamPPM.QuarterRotEncapsulation
-
-theorem additive_comp {dim : Nat} (J K : DensityMat dim → DensityMat dim)
-    (hJ : JunkAdditive J) (hK : JunkAdditive K) : JunkAdditive (K ∘ J) := by
-  intro ρ σ
-  change K (J (ρ + σ)) = _
-  rw [hJ ρ σ, hK (J ρ) (J σ)]
-  rfl
 
 theorem conditional_additive {dim : Nat} (r : Nat) (J : DensityMat dim → DensityMat dim)
     (hJ : JunkAdditive J) : JunkAdditive (ConditionalCapsule.conditionalJ r J) := by
@@ -34,15 +37,15 @@ theorem primitive_additive (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv 
   · simp only [junk, hz]; exact fun _ _ ↦ rfl
   · simp only [junk, hz]; exact fun _ _ ↦ rfl
   · simp only [junk, hz]; exact ResourceCommutation.quarter_additive _ _ _ _ _
-  · have hp : JunkAdditive (TFrameClosure.positiveJ dim
-        (ancilla cfg env aenv site 0) (slot cfg st env aenv 0) (slot cfg st env aenv 1) (slot cfg st env aenv 2)
-        (ancilla cfg env aenv site 1) (slot cfg st env aenv 3) (slot cfg st env aenv 4) (slot cfg st env aenv 5)) :=
-      additive_comp _ _ (ResourceCommutation.quarter_additive _ _ _ _ _)
+  · have hp : JunkAdditive (FormalRV.QParamPPM.GenericTProduction.positiveJ dim
+        (HCompilation.ancilla cfg env aenv site 0) (HCompilation.record cfg st env aenv 0) (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
+        (HCompilation.ancilla cfg env aenv site 1) (HCompilation.record cfg st env aenv 3) (HCompilation.record cfg st env aenv 4) (HCompilation.record cfg st env aenv 5)) :=
+      junkAdditive_comp (ResourceCommutation.quarter_additive _ _ _ _ _)
         (conditional_additive _ _ (ResourceCommutation.quarter_additive _ _ _ _ _))
     cases hn : r.neg with
     | false => simpa only [junk,hz,hn,Bool.false_eq_true,if_false] using hp
     | true => simp only [junk,hz,hn,if_true,TFrameClosure.negativeJ]
-              exact additive_comp _ _ hp (ResourceCommutation.quarter_additive _ _ _ _ _)
+              exact junkAdditive_comp hp (ResourceCommutation.quarter_additive _ _ _ _ _)
 
 theorem touched_bounded (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
     (site : GExpr) (dim : Nat) (r : RotSym) (he : depth r ≤ 3)

@@ -1,16 +1,18 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
-import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
-import FormalRV.QParamSpec.Hoare.Readout
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
+import FormalRV.QParamSpec.Hoare.Readout.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceLayoutValue
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 
 /-!
-The actual top-level cleanup assertion, interpreted as the existing cell support
-predicate, and its source-derived geometry. The terminal channel remains the
-maintained `HoareProgram.suffix_cleanup_and_frame`; this owner only decodes the
-source assertion and requirements consumed by that theorem.
+# Geometry of the GE2021 top-level cleanup
+
+This module decodes the region geometry the top-level cleanup of `ge2021Ideal` reads from the source:
+the address-zone and exponent lengths (`zoneLength`, `exponentLength`), the record bases
+(`measurementBase`, `residueRecordBase`), and `Geometry`, the ordered regions of the machine and the
+terminal record capacity extracted from the top row.
 -/
 
 set_option autoImplicit false

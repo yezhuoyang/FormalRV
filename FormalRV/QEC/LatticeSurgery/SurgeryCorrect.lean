@@ -1,34 +1,20 @@
-/-
-  FormalRV.LatticeSurgery.SurgeryCorrect — operational correctness of a
-  qLDPC code-surgery gadget: it implements the logical Pauli measurement
-  of its target operator.  This completes Step 2 of the LDPC-PPM plan
-  beyond the operator-support readout of `SurgeryReadout`.
+import FormalRV.QEC.LatticeSurgery.SurgeryReadout
 
-  Two operational obligations, grounded verbatim in qianxu App. C
-  (`~/Downloads/qianxuLatex/main.tex`):
+/-!
+# Operational correctness of qLDPC code-surgery gadgets
 
-  * **(R) Eigenvalue extraction** (`main.tex:544`): "the outcomes of the
-    target logical operators ℒ [are] extracted from the parities of the
-    merged-code X-checks in the first stabilizer measurement cycle."
-    Formalized as `surgery_eigenvalue`: the product of the
-    `span_witness`-selected SIGNED merged X-checks equals the target
-    logical operator, signed by the XOR-parity of those checks' outcomes.
-
-  * **(N) Non-disturbance** (`main.tex:544`): the data logical operators
-    that commute with ℒ are preserved ("the k−t logical Z̄ operators of
-    the data code that commute with ℒ").  Formalized as
-    `surgery_preserves_commuting_logical`: any operator commuting with all
-    merged X-checks survives the merge measurement (folded `apply_PPM`).
-
-  The fault-tolerance triple (`main.tex:435` (i) merged distance Θ(d),
-  (ii) merged qLDPC, (iii) τ_s = Θ(d)) is the delimited residue:
-  (ii)/(iii) are decidable in `LDPCSurgery.verify_surgery_gadget`; the
-  merged distance (i) is the single Cheeger-backed external axiom.
-
-  No Mathlib.  Pure Bool / Nat / List + the PauliString algebra.
+This module proves that a structurally verified `SurgeryGadget` implements the logical Pauli
+measurement of its target operator, for any data code and without project axioms. The readout half
+`surgery_eigenvalue` shows that the product of the `span_witness`-selected signed merged X-checks
+(`selectedSignedProduct`) equals the target logical signed by the parity of their outcomes, and the
+non-disturbance half `surgery_preserves_commuting_logical` shows that an operator commuting with all
+merged X-checks survives the merge measurement (`measureChecks`); both are combined in
+`surgery_implements_logical_measurement`. The Z-type mirror proves the same for the merged Z-checks
+(`surgery_eigenvalue_Z`, `surgery_implements_logical_measurement_Z`), and the merged-code distance
+stays the explicit input of `SurgeryFaultTolerant`. It builds on the operator-support readout of
+`SurgeryReadout`.
 -/
 
-import FormalRV.QEC.LatticeSurgery.SurgeryReadout
 namespace FormalRV.Framework.SurgeryCorrect
 
 open FormalRV.Framework.PauliSem
@@ -239,7 +225,7 @@ theorem selectedSignedProduct_ops (n : Nat) :
             rw [hrc] at ihe
             have hrow : row.length = n := hmat row List.mem_cons_self
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
             -- The accumulator's `.ops` is `(c::cs).map xBit`, hence nonempty.
@@ -302,7 +288,7 @@ theorem parity_false_of_combo_nil (n : Nat) (hn : 0 < n) :
             rw [hrc] at hcombo
             simp only at hcombo
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hvx : (vec_xor row (c :: cs)).length = n := by
               rw [vec_xor_length, hrow, hcs]; omega
@@ -367,7 +353,7 @@ theorem selectedSignedProduct_eq (n : Nat) (hn : 0 < n) :
             rw [hacc]
             have hrow : row.length = n := hmat row List.mem_cons_self
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
             -- Replace the accumulator by its IH normal form, then combine.
@@ -624,30 +610,19 @@ example :
         [false, true]
       = signedXRow true [true, true, false] := by decide
 
-/-! ##########################################################################
-    ## Z-TYPE MIRROR
-    ##########################################################################
+/-! ## Z-type mirror
 
-    Everything below is the exact dual of the X-type development above,
-    obtained by the substitution `xBit ↦ zBit`, `xRow ↦ zRow`,
-    `merged_hx ↦ merged_hz`, and (for the readout/eigenvalue statements)
-    the gadget's stored X-kernel `span_witness / target_pauli /
-    targets_logical_correctly` ↦ explicit Z-parameters `zwitness /
-    ztarget` with the Z-kernel identity `row_combination zwitness
-    merged_hz = ztarget` supplied as a hypothesis (the gadget stores
-    only the X-kernel).
-
-    The duality is exact at the single-qubit-algebra level: Z/I Paulis
-    have the identical multiplication / commutation / phase table to X/I
-    (`Z·Z = +I`, `Z·I = +Z`, `I·Z = +Z`, `I·I = +I`; all phases `+`; any
-    two Z/I strings commute).  Z-type logical measurement reads from the
-    merged Z-checks `g.merged_hz` instead of the X-checks `g.merged_hx`.
-
-    Many supporting lemmas (`PPMUpdate.mul_ops`, `foldl_mul_snd`,
-    `foldl_mul_fst`, `foldl_phase_plus`, `apply_PPM_pos_preserves_mem_of_commutes`,
-    `measureChecks`, `mem_measureChecks_of_commutesAll`, `vec_xor_length`,
-    `row_combination_length`) are already letter-generic and are REUSED
-    verbatim below — only the X-specific lowerings are re-proved for Z. -/
+    Everything below is the dual of the X-type development above, by the substitution
+    `xBit ↦ zBit`, `xRow ↦ zRow`, `merged_hx ↦ merged_hz`, and (for the readout/eigenvalue
+    statements) the gadget's stored X-kernel `span_witness / target_pauli /
+    targets_logical_correctly` ↦ explicit Z-parameters `zwitness / ztarget`, with the Z-kernel
+    identity `row_combination zwitness merged_hz = ztarget` supplied as a hypothesis (the gadget
+    stores only the X-kernel).  Z/I Paulis have the same multiplication / commutation / phase table
+    as X/I, and Z-type logical measurement reads from `g.merged_hz`.  The letter-generic lemmas
+    (`PPMUpdate.mul_ops`, `foldl_mul_snd`, `foldl_mul_fst`, `foldl_phase_plus`,
+    `apply_PPM_pos_preserves_mem_of_commutes`, `measureChecks`,
+    `mem_measureChecks_of_commutesAll`, `vec_xor_length`, `row_combination_length`) are reused;
+    only the X-specific lowerings are re-proved for Z. -/
 
 /-! ## Lowering Z-support bitvectors to Pauli strings -/
 
@@ -748,7 +723,7 @@ theorem selectedZProduct_ops (n : Nat) :
           rw [hrc] at ihe
           have hrow : row.length = n := hmat row List.mem_cons_self
           have hcs : (c :: cs).length = n := by
-            have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+            have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
             rw [hrc] at this; exact this
           have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
           rw [ihe]
@@ -919,7 +894,7 @@ theorem selectedSignedZProduct_ops (n : Nat) :
             rw [hrc] at ihe
             have hrow : row.length = n := hmat row List.mem_cons_self
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
             have hacc : (selectedSignedZProduct ts tm ss).ops = (c :: cs).map zBit := by
@@ -976,7 +951,7 @@ theorem parity_false_of_combo_nil_Z (n : Nat) (hn : 0 < n) :
             rw [hrc] at hcombo
             simp only at hcombo
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hvx : (vec_xor row (c :: cs)).length = n := by
               rw [vec_xor_length, hrow, hcs]; omega
@@ -1033,7 +1008,7 @@ theorem selectedSignedZProduct_eq (n : Nat) (hn : 0 < n) :
             rw [hacc]
             have hrow : row.length = n := hmat row List.mem_cons_self
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
             show (signedZRow sgn row).mul (selectedSignedZProduct ts tm ss)

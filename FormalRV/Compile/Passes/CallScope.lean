@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.SelectSound
+import FormalRV.Compile.Passes.Select.SelectSound
 
 /-!
 # Scope: the source's dynamic calls agree with the target's static calls

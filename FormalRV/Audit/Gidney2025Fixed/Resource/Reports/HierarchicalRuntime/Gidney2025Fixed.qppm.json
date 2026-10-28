@@ -1,12 +1,12 @@
 {
   "generation": {
-    "cpu_seconds": 86.82520000000001,
-    "certificate_md5": "3cbf0328343945c1693a05838c40d32a",
+    "cpu_seconds": 78.72048099999999,
+    "certificate_md5": "75a034fe26ca7fafd62b55b8f70a5c90",
     "runtime": {
-      "exact_ns": "639156551882000",
-      "seconds": 639156.5518820001,
-      "hours": 177.54348663388888,
-      "days": 7.397645276412036
+      "exact_ns": "646727248271642",
+      "seconds": 646727.248271642,
+      "hours": 179.6464578532339,
+      "days": 7.485269077218079
     },
     "engine": {
       "unit_forms": 143,
@@ -15,7 +15,7 @@
       "memo_hits": 26335,
       "certificates_checked": 0,
       "certificates": 444,
-      "longest_unit_alone_ticks": 13499,
+      "longest_unit_alone_ticks": 13700654,
       "unit_gadgets": [
         "accYSwapG", "cxCascade", "gGradientPrep", "gQftStage",
         "gidneyAddMeasured", "gidneyAddNoCarry", "gidneyCompare", "lookupPP",
@@ -35,7 +35,7 @@
     }
   },
   "detail": {
-    "longest_path_ticks": 639156551882,
+    "longest_path_ticks": 646727248271642,
     "coverage": {
       "joint_pauli_product_measurement": "256296540151",
       "ideal": "789967941817",
@@ -52,14 +52,14 @@
       "memo_hits": 26335,
       "certificates_checked": 444,
       "certificates": 444,
-      "longest_unit_alone_ticks": 13499,
-      "walk_cpu_seconds": 0.8736960000000096
+      "longest_unit_alone_ticks": 13700654,
+      "walk_cpu_seconds": 0.7493570000000034
     }
   },
-  "cpu_seconds": 87.80998500000001,
+  "cpu_seconds": 79.615739,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/84db1f58-4b2a-40c8-b520-8e3f78dda55d/scratchpad/hrs/Gidney2025Fixed.qppm.cert",
-    "md5": "3cbf0328343945c1693a05838c40d32a",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/84db1f58-4b2a-40c8-b520-8e3f78dda55d/scratchpad/fr/hrs/Gidney2025Fixed.qppm.cert",
+    "md5": "75a034fe26ca7fafd62b55b8f70a5c90",
     "unit_schedules": 444,
     "checked": 444
   },
@@ -77,10 +77,10 @@
   "services": {
     "label": "Gidney2025Fixed.qppm",
     "tick": {
-      "exact_ns": "1000",
-      "seconds": 1e-06,
-      "hours": 2.7777777777777777e-10,
-      "days": 1.1574074074074074e-11
+      "exact_ns": "1",
+      "seconds": 1e-09,
+      "hours": 2.777777777777778e-13,
+      "days": 1.1574074074074075e-14
     },
     "services": [
       {
@@ -104,28 +104,28 @@
       {
         "name": "measured_outcome_reaction",
         "duration": {
-          "exact_ns": "10000",
-          "seconds": 1e-05,
-          "hours": 2.777777777777778e-09,
-          "days": 1.1574074074074075e-10
+          "exact_ns": "12598",
+          "seconds": 1.2598e-05,
+          "hours": 3.4994444444444443e-09,
+          "days": 1.4581018518518517e-10
         }
       },
       {
         "name": "ccz_state_preparation",
         "duration": {
-          "exact_ns": "150000",
-          "seconds": 0.00015,
-          "hours": 4.166666666666667e-08,
-          "days": 1.7361111111111113e-09
+          "exact_ns": "162000",
+          "seconds": 0.000162,
+          "hours": 4.5e-08,
+          "days": 1.875e-09
         }
       },
       {
         "name": "t_state_preparation",
         "duration": {
-          "exact_ns": "150000",
-          "seconds": 0.00015,
-          "hours": 4.166666666666667e-08,
-          "days": 1.7361111111111113e-09
+          "exact_ns": "162000",
+          "seconds": 0.000162,
+          "hours": 4.5e-08,
+          "days": 1.875e-09
         }
       },
       {
@@ -140,10 +140,10 @@
       {
         "name": "rotation_t_step",
         "duration": {
-          "exact_ns": "38000",
-          "seconds": 3.8e-05,
-          "hours": 1.0555555555555555e-08,
-          "days": 4.398148148148148e-10
+          "exact_ns": "40598",
+          "seconds": 4.0598e-05,
+          "hours": 1.1277222222222222e-08,
+          "days": 4.698842592592592e-10
         }
       }
     ],
@@ -162,22 +162,22 @@
       {
         "name": "reaction",
         "source": "Library/2505.15917/source/main.tex:91",
-        "text": "A measured outcome is usable 10 us (the control-system reaction time) after its measurement."
+        "text": "A measured outcome is usable one reaction time after its measurement. Each decode is scaled from the paper's 10 us at d = 25 by (d/25)^3, the syndrome volume of a d-round window at a fixed decoder speed (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933): 10 us x (27/25)^3 = 12.598 us at d = 27."
       },
       {
         "name": "ccz_states",
         "source": "Library/2505.15917/source/main.tex:1189,1192",
-        "text": "A CCZ or AutoCCZ state is ready 150 rounds (150 us) after its preparation starts (the factory contracts do not depend on the data distance); preparations are not limited in number at this layer."
+        "text": "A CCZ or AutoCCZ state is ready 6d = 162 rounds (162 us) after its preparation starts: the paper's 150 rounds at d = 25 hold six lattice-surgery periods of d rounds, so they scale with the data distance; preparations are not limited in number at this layer."
       },
       {
         "name": "t_states",
         "source": "OURS",
-        "text": "A T state is ready 150 us after its preparation starts (conservative against cultivation's 14.7 rounds, main.tex:1186)."
+        "text": "A T state is ready 162 us after its preparation starts (conservative against cultivation's 14.7 rounds, main.tex:1186)."
       },
       {
         "name": "rotation_steps",
         "source": "OURS",
-        "text": "A synthesized rotation with k T states takes k sequential T-teleport steps, each a joint measurement (27 us), an ancilla readout (1 us) and the reaction (10 us)."
+        "text": "A synthesized rotation with k T states takes k sequential T-teleport steps, each a joint measurement (27 us), an ancilla readout (1 us) and the reaction (12.598 us)."
       },
       {
         "name": "y_states",
@@ -294,12 +294,15 @@
     },
     {
       "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qppm.services",
-      "joined_bytes_md5": "34761fd4e523b147d5d46607219a39e2"
+      "joined_bytes_md5": "343374d8aa7e77d15b486a42c18a5e60"
     }
   ],
   "producing_executable_md5": "a49f49269c7200d100192e4d3ae7b7e3",
-  "uncommitted_sources": [],
-  "source_revision": "00176ebd1e8ea08cce196b399551d0af3d9ef0f0",
+  "uncommitted_sources": [
+    "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qppm.runtime",
+    "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qppm.services"
+  ],
+  "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
   "label": "Gidney2025Fixed.qppm",
   "layer": "qppm",
   "paper": "gidney2025fixed",
@@ -309,35 +312,35 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "639156551882000",
-      "seconds": 639156.5518820001,
-      "hours": 177.54348663388888,
-      "days": 7.397645276412036
+      "exact_ns": "646727248271642",
+      "seconds": 646727.248271642,
+      "hours": 179.6464578532339,
+      "days": 7.485269077218079
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "4185472496965480000",
-      "seconds": 4185472496.96548,
-      "hours": 1162631.2491570779,
-      "days": 48442.96871487825
+      "exact_ns": "4212722546750487414",
+      "seconds": 4212722546.7504873,
+      "hours": 1170200.707430691,
+      "days": 48758.362809612125
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "639156551882000",
-      "seconds": 639156.5518820001,
-      "hours": 177.54348663388888,
-      "days": 7.397645276412036
+      "exact_ns": "646727248271642",
+      "seconds": 646727.248271642,
+      "hours": 179.6464578532339,
+      "days": 7.485269077218079
     },
     "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "90e5099c9799699770d768e2113ce50c",
-    "spec_md5": "5f492ee27d39e7536c0d7c70bcd61571",
-    "source_revision": "02ec750cbb66c8f15dff51a8cdc390f3acf2bb80",
+    "check_report_md5": "9a7d30c8e36a5e993569c0f11f48901e",
+    "spec_md5": "b60c3f78623cfd4f2ddde5efca69e8c9",
+    "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

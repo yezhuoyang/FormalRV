@@ -1,11 +1,21 @@
-import FormalRV.Audit.Semantic.Shared.Arithmetic.Swap.HoareSwapSpectatorChain
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Swap.HoareSwapSpectatorChain
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3RoundHandoff
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemantic
-import FormalRV.QParamSpec.Hoare.RecordPackedSelection
+import FormalRV.QParamSpec.Hoare.Record.RecordPackedSelection
 
-/-! Coherent swap and readout cleanup through the existing Hoare assertions. -/
+/-!
+# Coherent swap and readout cleanup of the third loop
+
+This module proves the coherent swap and readout cleanup through the existing Hoare assertions, in several
+namespaces. `HoareLoop3CleanupLabels` defines the swapped and cleaned labels; `HoareLoop3CleanupChannel`
+composes the existing swap implementation with the actual readout assertion (`from_rows`, `parsed`);
+`HoareLoop3CleanupSelection` shows that the exact cleanup Hoare row supplies all conditional branches with
+arbitrary incoming weights (`conditional_of_row`, `weighted_conditional`); `HoareLoop3CleanupFrame` keeps
+previous scratch in the full state (`weighted_marginal`); and `HoareLoop3CleanupScope` transports the ghost
+admission boundary (`from_row`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -204,7 +214,7 @@ theorem readout_from_rows (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v
   intro m _
   congr 1
   unfold familyState
-  apply HoareConstAddConsume.superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro i hi
   congr 1
   apply ReadoutGraphPhase.phase_word

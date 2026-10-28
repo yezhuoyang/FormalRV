@@ -530,7 +530,7 @@ Pop-Location
 Audit the saved system contracts separately:
 
 ```powershell
-python -m ftq_vm.sysprog FormalRV/Examples/Cuccaro/cuccaro.sysprog --json
+python3 -m ftq_vm.sysprog FormalRV/Examples/Cuccaro/cuccaro.sysprog --json
 ```
 
 The contract audit currently **fails**: the program and all 25 gadgets lack

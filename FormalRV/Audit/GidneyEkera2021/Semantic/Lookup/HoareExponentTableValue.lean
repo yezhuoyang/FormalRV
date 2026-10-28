@@ -2,9 +2,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareModularTableValue
 import FormalRV.Shor.EkeraHastad.ModularLabels
 
 /-!
-The source's exponent windows have low-to-high physical addresses and reversed
-logical weights. Reuse the maintained windowed exponentiation theorem after
-proving that this exact reversal gives the intended public modular powers.
+# Reversed exponent windows give the public modular labels
+
+The source's exponent windows have low-to-high physical addresses and reversed logical weights. This
+module proves that this exact reversal gives the intended public modular powers, so the windowed
+exponentiation theorem applies: the window and weight reversals (`reverse_window`, `reverse_weight`),
+the factors of each register (`first_register_product`, `second_register_product`) and of the packed
+register (`packed_register_product`), and, with the supplied inverse the modular unit's inverse
+(`natural_inverse_eq_unit_inverse`), the signed label the Fourier theorem uses
+(`packed_register_product_signed`).
 -/
 
 set_option autoImplicit false
@@ -14,7 +20,7 @@ namespace FormalRV.Audit.GidneyEkera2021.HoareExponentTableValue
 
 open Finset
 open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.Shor.WindowedArith
 open FormalRV.Audit.GidneyEkera2021.HoareWindowValue
 open FormalRV.Audit.GidneyEkera2021.HoareModularTableValue
@@ -24,11 +30,11 @@ theorem reverse_window (w count x j : Nat) (hj : j < count) :
   apply Nat.eq_of_testBit_eq
   intro i
   by_cases hi : i < w
-  · rw [testBit_revN w _ i hi, window_testBit w _ j (w - 1 - i) (by omega)]
+  · rw [testBit_revN w _ i hi, Shor.WindowedCircuit.window_testBit w _ j (w - 1 - i) (by omega)]
     have hbound : (j + 1) * w ≤ count * w := Nat.mul_le_mul_right w (by omega)
     rw [Nat.add_mul, one_mul] at hbound
     rw [testBit_revN (count * w) x (j * w + (w - 1 - i)) (by omega),
-      window_testBit w x (count - 1 - j) i hi]
+      Shor.WindowedCircuit.window_testBit w x (count - 1 - j) i hi]
     have hweight : (count - 1 - j) * w + (j + 1) * w = count * w := by
       rw [← Nat.add_mul]
       congr 1
@@ -105,7 +111,7 @@ theorem packed_window_left (w left lo hi j : Nat) (hlo : lo < 2 ^ (left * w)) (h
   apply Nat.eq_of_testBit_eq
   intro i
   by_cases hiw : i < w
-  · rw [window_testBit w _ j i hiw, window_testBit w lo j i hiw]
+  · rw [Shor.WindowedCircuit.window_testBit w _ j i hiw, Shor.WindowedCircuit.window_testBit w lo j i hiw]
     have hp : j * w + i < left * w := by
       have hb := Nat.mul_le_mul_right w (show j + 1 ≤ left by omega)
       rw [Nat.add_mul, one_mul] at hb
@@ -123,7 +129,7 @@ theorem packed_window_right (w left lo hi j : Nat) (hlo : lo < 2 ^ (left * w)) :
   apply Nat.eq_of_testBit_eq
   intro i
   by_cases hiw : i < w
-  · rw [window_testBit w _ (left + j) i hiw, window_testBit w hi j i hiw]
+  · rw [Shor.WindowedCircuit.window_testBit w _ (left + j) i hiw, Shor.WindowedCircuit.window_testBit w hi j i hiw]
     have hb := Nat.testBit_two_pow_mul_add hi hlo ((left + j) * w + i)
     have hp : ¬ (left + j) * w + i < left * w := by
       rw [Nat.add_mul]

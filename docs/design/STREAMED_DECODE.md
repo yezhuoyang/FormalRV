@@ -1,7 +1,6 @@
 # Streamed decoding: a derived reaction time
 
-Status (2026-09-29, 20:43): INSTALLED in `compiler/lib` and `ftq_vm/ocaml`. Found by formalrv-11; the
-installer is `compiler/_scratch/port_final`, and the pre-install copies are in `pre_install_backup/`.
+Status (2026-09-29, 20:43): INSTALLED in `compiler/lib` and `ftq_vm/ocaml`. Found by formalrv-11.
 
 - **R2.** Every streamed decode prints `decode_syndrome rounds=R bits=N streamed window_ns=W ns`:
   - `N` is the syndrome volume of the decoded region (rounds × checks of each block, from the code
@@ -58,7 +57,7 @@ installer is `compiler/_scratch/port_final`, and the pre-install copies are in `
 ## The rule today
 
 `decode_syndrome rounds=R … streamed` (`ftq_vm/ocaml/resource_vm.ml` ~2790–2860; emitted by R2
-under `FORMALRV_STREAM_DECODE=1`, `compiler/lib/rules2.ml` 1252, 1342, 1388):
+under `FORMALRV_STREAM_DECODE=1`, `compiler/lib/legacy_r2/rules2.ml` 1252, 1342, 1388):
 
 - the job charges no classical transfer (the measurements already sent the bits);
 - it lasts `decoder_latency_ns`, plus `max(0, need − W)` where `need` is the job's bits at

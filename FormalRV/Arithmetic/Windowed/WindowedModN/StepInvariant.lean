@@ -1,9 +1,17 @@
-/- WindowedModN — §8-9 window-step invariant + preservation proof.
-   Part of `WindowedModN` (the `WindowedModN.lean` shim re-exports all parts). -/
 import FormalRV.Arithmetic.Windowed.WindowedModN.Step
 
+/-!
+# Window-step invariant of the mod-N windowed multiplier
+
+This module, part of `WindowedModN`, defines the invariant `ModNStepInv`: off the Cuccaro block and the
+flag the state agrees with `mulInputOf cuccaroAdder`, the addend register, carry-in and flag are clean,
+and the accumulator holds the bits of the running mod-N sum. It proves `modNStepInv_init` (the clean
+input satisfies it at `0`) and `modNStepInv_step`: one `windowedModNStep` takes running sum `s < N` to
+`(s + tableValue a N w j (window w y j)) mod N`.
+-/
+
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §8. The mod-N window-step invariant. -/
 
@@ -35,7 +43,7 @@ theorem modNStepInv_init (w bits numWin y : Nat) :
       (by unfold ulookup_ctrl_idx; omega) (by rw [hspan]; omega)
   · show mulInputOf cuccaroAdder w bits numWin y
         (1 + 2 * w + (2 * bits + 1) + numWin * w) = false
-    unfold mulInputOf encodeReg
+    unfold mulInputOf FormalRV.QParam.Ex1.bandAssign
     rw [if_neg (by unfold ulookup_ctrl_idx; omega), if_neg (by rw [hspan]; omega)]
   · intro i hi
     rw [Nat.zero_testBit]
@@ -101,7 +109,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
       (by unfold ulookup_and_idx; omega)
   have hg_y : ∀ i, i < w →
       g ((1 + 2 * w + (2 * bits + 1)) + j * w + i)
-        = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
             ((1 + 2 * w + (2 * bits + 1)) + j * w + i) := by
     intro i hi
     rw [hF _ (by unfold inBlock; omega) (by omega)]
@@ -161,7 +169,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     exact hG
   have hg1_y : ∀ i, i < w →
       g1 ((1 + 2 * w + (2 * bits + 1)) + j * w + i)
-        = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
             ((1 + 2 * w + (2 * bits + 1)) + j * w + i) := by
     intro i hi
     rw [hg1_frame _ (fun k hk => hctrl_addr i k hi hk)]
@@ -203,7 +211,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     exact hg1_flag
   have hg2_y : ∀ i, i < w →
       g2 ((1 + 2 * w + (2 * bits + 1)) + j * w + i)
-        = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
             ((1 + 2 * w + (2 * bits + 1)) + j * w + i) := by
     intro i hi
     rw [hg2_frame _ (fun k hk => by unfold addendIdx; omega)]
@@ -254,7 +262,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     exact hg2_flag
   have hg3_y : ∀ i, i < w →
       g3 ((1 + 2 * w + (2 * bits + 1)) + j * w + i)
-        = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
             ((1 + 2 * w + (2 * bits + 1)) + j * w + i) := by
     intro i hi
     rw [hg3_frame _ (by omega)]
@@ -297,7 +305,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     exact hg3_and i hi
   have hg4_y : ∀ i, i < w →
       g4 ((1 + 2 * w + (2 * bits + 1)) + j * w + i)
-        = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
             ((1 + 2 * w + (2 * bits + 1)) + j * w + i) := by
     intro i hi
     rw [hg4_frame _ (fun k hk => by unfold addendIdx; omega)]
@@ -338,7 +346,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     exact hg4_and i hi
   have hg5_y : ∀ i, i < w →
       g5 ((1 + 2 * w + (2 * bits + 1)) + j * w + i)
-        = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
             ((1 + 2 * w + (2 * bits + 1)) + j * w + i) := by
     intro i hi
     rw [hg5_frame _ (by omega) (by omega)]
@@ -385,7 +393,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     exact hg5_and i hi
   have hg6_y : ∀ i, i < w →
       g6 ((1 + 2 * w + (2 * bits + 1)) + j * w + i)
-        = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
             ((1 + 2 * w + (2 * bits + 1)) + j * w + i) := by
     intro i hi
     rw [hg6_frame _ (fun k hk => by unfold addendIdx; omega)]
@@ -448,7 +456,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     exact hg6_cin
   have hg7_y : ∀ i, i < w →
       g7 ((1 + 2 * w + (2 * bits + 1)) + j * w + i)
-        = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
             ((1 + 2 * w + (2 * bits + 1)) + j * w + i) := by
     intro i hi
     rw [hg7_other _ (by omega)]
@@ -484,7 +492,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     exact hg7_flag
   have hg8_y : ∀ i, i < w →
       g8 ((1 + 2 * w + (2 * bits + 1)) + j * w + i)
-        = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) y
             ((1 + 2 * w + (2 * bits + 1)) + j * w + i) := by
     intro i hi
     rw [hg8_frame _ (fun k hk => by unfold addendIdx; omega)]

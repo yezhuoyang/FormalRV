@@ -1,28 +1,23 @@
-/-
-  FormalRV.PauliRotation.Gadgets.ModExp
-  ─────────────────────────────────────
-  MODULAR EXPONENTIATION (Shor's order-finding oracle layer), compiled to
-  Pauli rotations (`GateBridge.lean`):
-
-    • `shorModExpVerified` — the chain of `2·bits` VERIFIED in-place MCP
-      multipliers (each step is the term the verified Shor theorem uses);
-      rotation T-count `224·bits³`.
-    • `shorModExp` — the out-of-place COUNTING-MODEL chain; `112·bits³`.
-
-  HONESTY (inherited from the family's own headers, restated here): the
-  chains have EXACT per-term T-counts, but the chain-computes-`a^x mod N`
-  theorem is NOT proven (count-only/scaffolded); `shorModExp` additionally
-  has no feedback (counting model only).  The rotation programs below are
-  faithful compilations of THOSE terms — no more, no less.
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
 import FormalRV.Arithmetic.ModExp.ModExpResource
+
+/-!
+# Modular-exponentiation chains compiled to Pauli rotations
+
+This module compiles the modular-exponentiation layer of Shor's order-finding oracle to Pauli
+rotations through `GateBridge`: `shorModExpVerifiedRot`, the chain of `2·bits` in-place MCP
+multipliers that the verified Shor theorem uses, with rotation T-count `224·bits³`
+(`shorModExpVerifiedRot_countPi8`), and `shorModExpRot`, the out-of-place counting-model chain
+`shorModExp`, with `112·bits³` (`shorModExpRot_countPi8`). `shorModExpVerifiedRot_denote_1` is a
+scheduler correctness instance at 1-bit Shor-15 parameters. The rotation programs are compilations
+of these Gate terms; this file proves their T-counts, not that the chains compute `a^x mod N`.
+-/
 
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1. The verified-oracle chain. -/
 
@@ -55,7 +50,7 @@ example : countPi8 (shorModExpVerifiedRot 2 15 7 13) = 1792 :=
 /-! ## §2. The counting-model chain. -/
 
 /-- The out-of-place counting-model chain as a rotation program
-(⚠ counting model: not a valid mod-exp; see header). -/
+(counting model: not a valid mod-exp; see header). -/
 def shorModExpRot (bits N a : Nat) : RotProg :=
   gateRotSchedule (shorModExp bits N a)
 

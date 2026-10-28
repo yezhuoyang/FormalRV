@@ -1,10 +1,14 @@
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-!
-A callee's clause read at the callee's context is the caller's clause read at the caller's
-context, once each rebound parameter is replaced by its argument.  The side conditions are
-decidable: the clause reads a rebound name only through the replacement, and every `define`
-reads a rebound name only through a parameter the call binds.
+# Transporting a callee's clause to the caller's context
+
+A callee's clause read at the callee's context is the caller's clause read at the caller's context, once
+each rebound parameter is replaced by its argument. This module defines the substitution `sbP` and its side
+conditions `okP` and `envOK`, the context agreement `Ag`, and proves the transport as `transport` and, for
+leaf values that also read the caller's arrays, `transportA`. The side conditions are decidable: the clause
+reads a rebound name only through the replacement, and every `define` reads a rebound name only through a
+parameter the call binds.
 -/
 
 set_option autoImplicit false
@@ -234,7 +238,7 @@ theorem evalF_av_step (de : DefEnv) (S : List String) (fuel : Nat)
       simp only [SExpr.evalF, ihbd hf.1 c1 c2 h, hbo]
   | app f as _ => exact happ f as
 
-/-- ★ contexts agreeing off `S` evaluate alike every expression reading no name of `S` -/
+/-- contexts agreeing off `S` evaluate alike every expression reading no name of `S` -/
 theorem evalF_av (de : DefEnv) : ∀ (fuel : Nat) (S : List String), envOK de S = true →
     ∀ e : SExpr, av de S e = true → ∀ c1 c2 : Ctx, Ag S c1 c2 →
       SExpr.evalF de fuel c1 e = SExpr.evalF de fuel c2 e := by
@@ -468,7 +472,7 @@ variable (de : DefEnv) (S B : List String) (σ : List (String × SExpr)) (F : Na
   (hbind : ∀ c1 c2, Inv c1 c2 → ∀ j, j ∉ B → ∀ z : ℂ, Inv (c1.withVar j z) (c2.withVar j z))
 include hS hag hleaf hbind
 
-/-- ★ the replaced expression at the caller's context is the expression at the callee's -/
+/-- the replaced expression at the caller's context is the expression at the callee's -/
 theorem evalF_sb : ∀ (e : SExpr) (under : Bool), ok de S B σ under e = true →
     ∀ (f : Nat) (c1 c2 : Ctx), Inv c1 c2 → (under = false → f = F) →
       SExpr.evalF de f c2 (sb σ e) = SExpr.evalF de f c1 e := by
@@ -601,7 +605,7 @@ def sbP : SProp' → SProp'
   | .exLt v bd bo => .exLt v (sb σ bd) (sbP bo)
   | .allAmp a bo => .allAmp a (sbP bo)
 
-/-- ★ the replaced clause holds at the caller's context iff the clause holds at the callee's -/
+/-- the replaced clause holds at the caller's context iff the clause holds at the callee's -/
 theorem holds_sbP : ∀ (P : SProp'), okP de S B σ P = true → ∀ c1 c2 : Ctx, Inv c1 c2 →
     (SProp'.holds de F c2 (sbP σ P) ↔ SProp'.holds de F c1 P) := by
   have E := evalF_sb de S B σ F Inv hS hag hleaf hbind
@@ -647,7 +651,7 @@ theorem Ag.of_values (S : List String) (c1 c2 : Ctx) (w v : String → Nat)
     Ag S c1 c2 :=
   ⟨fun s hs => by rw [h1, h2, hwv s hs], ha, hr⟩
 
-/-- ★ a callee's clause from the caller's: the callee's context binds each rebound name to
+/-- a callee's clause from the caller's: the callee's context binds each rebound name to
 the number its argument has at the caller's -/
 theorem transport (de : DefEnv) (S B : List String) (σ : List (String × SExpr)) (F : Nat)
     (v w : String → Nat) (hS : envOK de S = true) (hSB : ∀ s ∈ S, s ∈ B)

@@ -1,9 +1,13 @@
 import FormalRV.QParamSpecSys.CallExecution.LifetimeSelection
 import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
-/-! Close a selected lifetime derivation when the caller's data register is returned.
-Lease order is recovered from the canonical interpreter's protected-input theorem. This avoids
-rechecking every physical instruction against the entire caller register.
+/-!
+# Closing a lifetime selection when the data register returns
+
+This module closes a selected lifetime derivation when the caller's data register is returned. Lease
+order is recovered from the canonical interpreter's protected-input theorem (`ordered_eq`,
+`returned_run`), which avoids rechecking every physical instruction against the entire caller register.
+`privateData`, `private_data` and `data_run` handle private data operations.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeSelectionReturn
 open FormalRV.System.SysProg Lifetimes LifetimeSelection

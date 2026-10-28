@@ -122,7 +122,7 @@ CARRIERS = [
     # line): 27 lines were live.  The tree had 11 rule-A rails that were never listed, and with
     # `QParamPPMAST` and `PSt` added to the result heads the `.prog` -> `.qppm` lowerings are seen
     # too (9 more).  Those 20 are recorded as UNREVIEWED; every entry is a rail that exists today.
-    Carrier("Circ", "FormalRV.QParam.GateLang", "FormalRV/QParam/SEMANTICS_ALLOWLIST.txt",
+    Carrier("Circ", "FormalRV.QParam.GateLang.CircAndGadgets", "FormalRV/QParam/SEMANTICS_ALLOWLIST.txt",
             budget=47, extra_heads={"QParamPPMAST"}),
     # `.qppm`.  First recorded 2026-10-10.  `Circ` is a head here: translating a `.qppm` program
     # back to a circuit says what it means.  `State` is not: under `FormalRV/Compile` it is the

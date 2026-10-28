@@ -1,10 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.UnfoldAndCarry
-  Part 1/4: full-adder structural unfolding + reverse-cascade correctness on
-  basis states, zero-input lemmas, the RSA-2048 T-count example, and the
-  `Adder.carry`/`sumfb` algebra helpers (carry_succ/carry_sym/...). Supporting
-  lemmas; the propagation-invariant backbone is `PropagationInvariantBackbone`.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -14,7 +7,20 @@ import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderForwardAndCost
 
-namespace FormalRV.BQAlgo
+/-!
+# Structural unfolding of the faithful Gidney adder and carry algebra helpers
+
+This module proves `gidney_adder_forward_faithful_full_reverse_correct`, the reverse cascade's correctness
+on basis states, and `gidney_adder_full_faithful_no_measurement_unfold`, which writes the full faithful
+adder's action on a basis state as the reverse cascade applied to the final-CX and forward post-states. It
+shows that each step and the whole adder fix the zero input (`gidney_propagation_post_state_on_zero`,
+`gidney_adder_full_faithful_no_measurement_on_zero`), and a `decide` example checks the RSA-2048 T-counts
+(231 with the measurement-based uncompute, 462 without). It also provides the `Adder.carry`/`sumfb` helpers
+`Adder.carry_false_zero`, `Adder.carry_sym`, `Adder.sumfb_zero` and `Adder.carry_succ`; the
+propagation-invariant backbone is `PropagationInvariantBackbone`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -22,15 +28,16 @@ open FormalRV.BQCode
 
 /-- Concrete RSA-2048 (q_A=33): with Gidney measurement trick,
     T-count = 231 (paper figure); without (faithful gate-explicit),
-    462 — the factor of 2 review gap. -/
+    462 — a factor of 2. -/
 example :
     gidney_adder_full_with_measurement_uncompute_tcount 33 = 231
     ∧ tcount (gidney_adder_full_faithful_no_measurement 33) = 462 := by
   refine ⟨?_, ?_⟩ <;> decide
 
 /-- **Reverse cascade correctness on basis states** — derived as a
-    corollary of Iter 80 (forward correctness) + Iter 83 (matrix-
-    level forward · reverse = 1). On any classical basis state
+    corollary of `gidney_adder_forward_faithful_full_correct` (forward
+    correctness) + `gidney_adder_forward_faithful_full_fwd_rev_eq_one`
+    (matrix-level forward · reverse = 1). On any classical basis state
     `f_to_vec dim (gidney_forward_faithful_full_post_state (n+2) f)`,
     the reverse cascade produces back `f_to_vec dim f`. -/
 theorem gidney_adder_forward_faithful_full_reverse_correct
@@ -40,8 +47,8 @@ theorem gidney_adder_forward_faithful_full_reverse_correct
       * f_to_vec dim (gidney_forward_faithful_full_post_state (n + 2) f)
       = f_to_vec dim f := by
   -- Strategy: rewrite the post-state expression via the FORWARD
-  -- correctness theorem (Iter 80), then apply the matrix-level
-  -- fwd · rev = 1 (Iter 83).
+  -- correctness theorem, then apply the matrix-level
+  -- fwd · rev = 1.
   have hfwd := gidney_adder_forward_faithful_full_correct dim hdim f n hbd
   have hinv := gidney_adder_forward_faithful_full_fwd_rev_eq_one dim hdim n hbd
   rw [← hfwd]
@@ -55,20 +62,17 @@ theorem gidney_adder_forward_faithful_full_reverse_correct
         * f_to_vec dim f = f_to_vec dim f
   rw [hinv, Matrix.one_mul]
 
-/-! ## Full adder structural unfolding theorem (Iter 87, 2026-05-12)
+/-! ## Full adder structural unfolding theorem
 
-    Compose the three per-leg correctness theorems
-    (Iter 80 forward, Iter 85 final CX, Iter 86 reverse) via
-    `gate_seq_acts_on_basis` to give a **structural unfolding** of
-    the full adder's action on basis states.
+    Compose the three per-leg correctness theorems (forward, final CX,
+    reverse) via `gate_seq_acts_on_basis` to give a structural
+    unfolding of the full adder's action on basis states.
 
-    The unfolding **stops just before the reverse step**, leaving
+    The unfolding stops just before the reverse step, leaving
     `uc_eval(reverse) * f_to_vec(cx_post(forward_post f))` on the
-    RHS. To convert this to a final closed-form post-state, one
-    would need to express how the reverse cascade acts on the
-    cx-modified state — which depends on the arithmetic
-    interpretation (a + b mod 2^n on the target register). That
-    closed-form is the **Iter 88-89 capstone** task. -/
+    RHS. The closed-form post-state of the reverse cascade on the
+    cx-modified state (a + b mod 2^n on the target register) is not
+    derived in this file. -/
 
 /-- **Full faithful adder structural unfolding** on classical basis
     states. The action of `gidney_adder_full_faithful_no_measurement`
@@ -79,7 +83,8 @@ theorem gidney_adder_forward_faithful_full_reverse_correct
     where `forward_post = gidney_forward_faithful_full_post_state` and
     `cx_post = gidney_final_cx_cascade_post_state`. The reverse
     cascade is left symbolic; closing it to a final basis state
-    requires the arithmetic-semantics theorem (Iter 88-89).
+    requires the arithmetic semantics of the reverse cascade
+    (`gidney_classical_action_with_reverse`).
 
     This unfolding gives the structural skeleton needed to derive
     the end-to-end `(a, b, 0) → (a, a+b mod 2^n, 0)` theorem. -/
@@ -183,11 +188,13 @@ theorem gidney_final_cx_cascade_post_state_on_zero : ∀ n,
     all-zero input gives back the all-zero output. The simplest
     arithmetic claim `0 + 0 = 0 mod 2^n` verified at the gate level.
 
-    Proof: combine Iter 87's structural unfolding with the zero-input
+    Proof: combine the structural unfolding
+    `gidney_adder_full_faithful_no_measurement_unfold` with the zero-input
     lemmas above to reduce the full adder's action to
-    `uc_eval(reverse) * f_to_vec(zero)`. Then apply Iter 86's reverse
-    correctness (with f = zero, since `forward_post(zero) = zero`)
-    to get `f_to_vec(zero)`. -/
+    `uc_eval(reverse) * f_to_vec(zero)`. Then apply the reverse
+    correctness `gidney_adder_forward_faithful_full_reverse_correct`
+    (with f = zero, since `forward_post(zero) = zero`) to get
+    `f_to_vec(zero)`. -/
 theorem gidney_adder_full_faithful_no_measurement_on_zero
     (dim : Nat) (hdim : 0 < dim) (n : Nat)
     (hbd : 3 * (n + 2) ≤ dim) :
@@ -198,7 +205,7 @@ theorem gidney_adder_full_faithful_no_measurement_on_zero
   rw [gidney_forward_faithful_full_post_state_on_zero (n + 2)]
   rw [gidney_final_cx_cascade_post_state_on_zero (n + 2)]
   -- Goal: uc_eval(reverse) * f_to_vec(zero) = f_to_vec(zero).
-  -- This is Iter 86's reverse correctness with f = zero, after we
+  -- This is the reverse correctness with f = zero, after we
   -- show that forward_post(zero) = zero (so the post_state arg = zero).
   -- But reverse_correct's statement is `uc_eval(rev) * f_to_vec(post_state f) = f_to_vec(f)`.
   -- With f = zero, post_state(zero) = zero, so LHS = uc_eval(rev) * f_to_vec(zero)
@@ -283,7 +290,7 @@ example :
     "010" LSB-first = **2**, NOT the expected sum 4 = "100".
     The reverse cascade is required to flip target_2 from 0 to 1
     (via interior_reverse's CX(carry_1, target_2)) to obtain the
-    correct sum. Same review pattern as Iter 106's 2-bit `1+1=2`. -/
+    correct sum. Same pattern as the 2-bit (1, 1) example above. -/
 example :
     let post := gidney_final_cx_cascade_post_state 3
                 (gidney_forward_faithful_full_post_state 3 inputF_3_plus_1)
@@ -357,7 +364,7 @@ example :
     let post := gidney_first_bit_reverse_post_state prev
     post 0 = true   -- read_0
     ∧ post 1 = false  -- target_0
-    ∧ post 2 = true   -- carry_0 (still 1 — dirty per Iter 106 finding)
+    ∧ post 2 = true   -- carry_0 (still 1: the reverse leaves it dirty)
     ∧ post 3 = false  -- read_1 (restored)
     ∧ post 4 = true   -- target_1 (now sum bit 1 = 1, was 0 after final-CX)
     ∧ post 5 = false  -- carry_1
@@ -453,4 +460,4 @@ theorem Adder.carry_succ (b₀ : Bool) (n : Nat) (f g : Nat → Bool) :
       = xor (xor (f n && g n) (g n && Adder.carry b₀ n f g))
             (f n && Adder.carry b₀ n f g) := rfl
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

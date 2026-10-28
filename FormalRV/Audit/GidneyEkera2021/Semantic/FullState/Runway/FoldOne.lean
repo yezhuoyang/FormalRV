@@ -1,5 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunway
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwMath
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwMath
+
+/-!
+# `geFoldOne` and `geUnfoldOne` from their callees' rows
+
+This module parses `geFoldOne` and `geUnfoldOne` from `GE2021.prog` (`rwFold1`, `rwUnfold1`) and proves
+their rows from their callees' rows only. The fold swaps a fresh carry cell into the bit above the
+target's low band, adds a copy of the runway into the low band with one carry (`relocAdder` on `cm + 1`
+bits), uncopies and swaps the carry back out: the low band holds `(low + runway) mod 2^cm` and the carry
+cell the carry (`fold_word`, `fold_action`). The unfold complements the same `cm + 1` bits around the
+add, which subtracts (`unfold_word`, `unfold_action`); the rows are `fold_parsedCall` and
+`unfold_parsedCall`, with their actions `fold_rowAction` and `unfold_rowAction`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -249,14 +261,14 @@ theorem fP_value (F : Nat) (cc : Ctx) {z cm rB acc zP add : Nat} (h : FoldLk cc 
     SExpr.evalF newDefs (F + 2) cc fP = (foldZ0N cm zP add z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ _ add (cm + 2) 0
     (setReg_value newDefs new_setReg_lookup F cc _ _ _ _ z zP 1 0 (valN_var _ _ _ _ _ hz)
-      (valN_var _ _ _ _ _ h.zP) (valN_lit _ _ _ _) (valN_lit _ _ _ _))
-    (valN_var _ _ _ _ _ h.add) (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cm)
-      (valN_lit _ _ _ _)) (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ h.zP) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _))
+    (valN_var _ _ _ _ _ h.add) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cm)
+      (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 theorem fSum_value (F : Nat) (cc : Ctx) {z cm rB acc zP add : Nat}
     (h : FoldLk cc cm rB acc zP add) (hz : cc.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc fSum = ((getRegN z acc cm + getRegN z rB cm : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _
+  evalF_add_nat _ _ _ _ _ _ _
     (getReg_value newDefs new_getReg_lookup F cc _ _ _ z acc cm (valN_var _ _ _ _ _ hz)
       (valN_var _ _ _ _ _ h.acc) (valN_var _ _ _ _ _ h.cm))
     (getReg_value newDefs new_getReg_lookup F cc _ _ _ z rB cm (valN_var _ _ _ _ _ hz)
@@ -270,9 +282,9 @@ theorem fQ_value (F : Nat) (cc : Ctx) {z cm rB acc zP add : Nat}
     (setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ _ acc cm _
       (fP_value F cc h hz) (valN_var _ _ _ _ _ h.acc) (valN_var _ _ _ _ _ h.cm)
       (valN_mod _ _ _ _ _ _ _ (hs (F + 1))
-        (valN_pow _ _ _ _ _ 2 cm (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.cm))
+        (valN_pow _ _ _ _ _ 2 cm (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.cm))
         (Nat.two_pow_pos cm)))
-    (valN_var _ _ _ _ _ h.zP) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ h.zP) (evalF_lit_any _ _ _ _)
     (valN_shr _ _ _ _ _ _ cm (hs (F + 2)) (valN_var _ _ _ _ _ h.cm))
   unfold fQ foldOutN
   rw [Nat.shiftRight_eq_div_pow]
@@ -289,13 +301,13 @@ theorem fold_geom (F : Nat) (c : Ctx) {dim cm rB acc zP add : Nat}
   have vz := v _ _ (hc.get "zPos" zP)
   have vd := v _ _ (hc.get "addBase" add)
   have vm := v _ _ (hc.get "dim" dim)
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vc) va h2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vc)
-      (valN_lit _ _ _ _)) vz h3,
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vc) va h2,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vc)
+      (evalF_lit_any _ _ _ _)) vz h3,
     lt_of_holds _ _ _ _ _ _ _ vz vd h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vc)
-      (valN_lit _ _ _ _)) vm h5⟩
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vc)
+      (evalF_lit_any _ _ _ _)) vm h5⟩
 
 theorem fold_req (F : Nat) (c : Ctx) {dim cm rB acc zP add : Nat}
     (hc : Binds c (foldBinds dim cm rB acc zP add)) (G : FoldGeom dim cm rB acc zP add) :
@@ -307,13 +319,13 @@ theorem fold_req (F : Nat) (c : Ctx) {dim cm rB acc zP add : Nat}
   have vz := v _ _ (hc.get "zPos" zP)
   have vd := v _ _ (hc.get "addBase" add)
   have vm := v _ _ (hc.get "dim" dim)
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc G.hcm,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vc) va G.hra,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vc)
-      (valN_lit _ _ _ _)) vz G.haz,
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vc) va G.hra,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vc)
+      (evalF_lit_any _ _ _ _)) vz G.haz,
     holds_lt _ _ _ _ _ _ _ vz vd G.hzd,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vc)
-      (valN_lit _ _ _ _)) vm G.hfit⟩
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vc)
+      (evalF_lit_any _ _ _ _)) vm G.hfit⟩
 
 /-- the fold's five callees compose to its output -/
 theorem fold_action {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP add)
@@ -368,7 +380,7 @@ theorem fold_action {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
   show word dim (swapRegSN (W4 z) (acc + cm) 1 zP 1 1) = _
   rw [fold_word G z]
 
-/-- ★★ **`geFoldOne` FROM ITS FIVE CALLS' ROWS.** -/
+/-- **`geFoldOne` FROM ITS FIVE CALLS' ROWS.** -/
 theorem fold_parsedCall (F dim cm rB acc zP add : Nat) (c : Ctx)
     (hc : Binds c (foldBinds dim cm rB acc zP add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -649,24 +661,24 @@ theorem uP_value (F : Nat) (cc : Ctx) {z cm rB acc zP add : Nat} (h : FoldLk cc 
     (hz : cc.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc uP = (setRegN z add (cm + 2) 0 : ℂ) :=
   setReg_value newDefs new_setReg_lookup F cc _ _ _ _ z add (cm + 2) 0 (valN_var _ _ _ _ _ hz)
-    (valN_var _ _ _ _ _ h.add) (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cm)
-      (valN_lit _ _ _ _)) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ h.add) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cm)
+      (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 theorem uMod_value (F : Nat) (cc : Ctx) {z cm rB acc zP add : Nat}
     (h : FoldLk cc cm rB acc zP add) (hz : cc.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc uMod = (unfoldDN cm rB acc zP z : ℂ) := by
   have vz := valN_var newDefs F cc _ _ hz
   exact valN_modSubAny _ _ _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _
       (getReg_value newDefs new_getReg_lookup F cc _ _ _ z acc cm vz (valN_var _ _ _ _ _ h.acc)
         (valN_var _ _ _ _ _ h.cm))
-      (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 cm (valN_lit _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 cm (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ h.cm))
         (bit_value_gen newDefs new_bit_lookup F cc _ _ z zP vz (valN_var _ _ _ _ _ h.zP))))
     (getReg_value newDefs new_getReg_lookup F cc _ _ _ z rB cm vz (valN_var _ _ _ _ _ h.rB)
       (valN_var _ _ _ _ _ h.cm))
-    (valN_pow _ _ _ _ _ 2 (cm + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cm) (valN_lit _ _ _ _)))
+    (valN_pow _ _ _ _ _ 2 (cm + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cm) (evalF_lit_any _ _ _ _)))
     (Nat.two_pow_pos _)
 
 theorem uQ_value (F : Nat) (cc : Ctx) {z cm rB acc zP add : Nat}
@@ -676,9 +688,9 @@ theorem uQ_value (F : Nat) (cc : Ctx) {z cm rB acc zP add : Nat}
     (setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ _ acc cm _
       (uP_value F cc h hz) (valN_var _ _ _ _ _ h.acc) (valN_var _ _ _ _ _ h.cm)
       (valN_mod _ _ _ _ _ _ _ (uMod_value F cc h hz)
-        (valN_pow _ _ _ _ _ 2 cm (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.cm))
+        (valN_pow _ _ _ _ _ 2 cm (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.cm))
         (Nat.two_pow_pos cm)))
-    (valN_var _ _ _ _ _ h.zP) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ h.zP) (evalF_lit_any _ _ _ _)
     (valN_shr _ _ _ _ _ _ cm (uMod_value (F + 1) cc h hz) (valN_var _ _ _ _ _ h.cm))
   unfold uQ unfoldOutN
   rw [Nat.shiftRight_eq_div_pow]
@@ -758,7 +770,7 @@ theorem unfold_action {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc z
   show word dim (swapRegSN (W6 z) (acc + cm) 1 zP 1 1) = _
   rw [unfold_word G z]
 
-/-- ★★ **`geUnfoldOne` FROM ITS SEVEN CALLS' ROWS.** -/
+/-- **`geUnfoldOne` FROM ITS SEVEN CALLS' ROWS.** -/
 theorem unfold_parsedCall (F dim cm rB acc zP add : Nat) (c : Ctx)
     (hc : Binds c (foldBinds dim cm rB acc zP add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

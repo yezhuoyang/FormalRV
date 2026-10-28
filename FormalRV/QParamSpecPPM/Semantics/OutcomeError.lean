@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.QParamMeaning
+import FormalRV.QParamSpec.QParam.QParamMeaning
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import FormalRV.Verifier.ProofGate
 

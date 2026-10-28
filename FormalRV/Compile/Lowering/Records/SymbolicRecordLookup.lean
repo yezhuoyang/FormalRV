@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Records.RecordLedger
 import FormalRV.Compile.Artifact.ArtifactSurface
 
-/-! A proof-producing symbolic newest-writer lookup. Syntactic inequality is never evidence
-of distinct runtime indices. Possible guarded writes block lookup unless they are disjoint.
-Soundness quantifies over every parameter/table valuation and every allowed guard outcome. -/
+/-!
+# Proof-producing symbolic newest-writer lookup
+
+This module defines a proof-producing symbolic newest-writer lookup: `compare` decides how two symbolic
+indices relate (`Comparison`, `offset`), and `resolve` searches the `Entry` history. Syntactic inequality is
+never evidence of distinct runtime indices, and possible guarded writes block lookup unless they are disjoint.
+`sound` and `selector` quantify over every parameter and table valuation and every allowed guard outcome.
+-/
+
 namespace FormalRV.Compile.SymbolicRecordLookup
 
 open FormalRV.QParamPPM

@@ -13,8 +13,8 @@ the rates.
   `Gidney2025Fixed.qppm` (gadgets, program, printed row and its definitions, noise block) are
   Gidney2025's, by `rfl` on the files; with it Gidney2025's `artifact_is_the_compilation`.
 - [`StochasticSuccess`](Compilation/StochasticSuccess.lean): the rates (`rate_hot_law`,
-  `rate_cold_law`, `rate_L_law`), the System row's locations, `gf_budget` (`Λ ≤ 0.1263`),
-  `gf_value`, and **`success_at_point`**: a run recovers with probability at least `0.7817`.
+  `rate_cold_law`, `rate_L_law`), the System row's locations, `gf_budget` (`Λ ≤ 0.129`),
+  `gf_value`, and **`success_at_point`**: a run recovers with probability at least `0.7796`.
 
 ## Validation (the `s = 1` point)
 

@@ -24,7 +24,7 @@
                 ⟨a + (v−lo)·Wa, m + (v−lo)·Wm⟩ ⊢ B ⇝ T ⊣ _
                 ⊢ ⟨a,m⟩ ⊢ Loop v lo hi B ⇝ for v … T ⊣ ⟨a + (hi−lo)·Wa, m + (hi−lo)·Wm⟩
 
-   ★ SEMANTIC CONTRACT (the allocation theorem): in every execution, distinct
+   SEMANTIC CONTRACT (the allocation theorem): in every execution, distinct
      template instances receive disjoint ancilla sites and disjoint records, all
      inside [σ, σ').  It is what lets P5's per-template capsules compose: each
      capsule's junk lives on sites no later instance touches.  The only premise

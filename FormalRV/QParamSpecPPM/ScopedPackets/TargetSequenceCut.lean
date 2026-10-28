@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedAssociation
 
-/-! Partition an enclosing target at a known source-region boundary. Only outer app/nop
-nodes are inspected; loops, calls, conditions and their operands remain whole atoms. This
-is a dispatch heuristic: the producer still proves both children and checks the final actual
-allocator result, so a successful partition alone never certifies a target. -/
+/-!
+# Cutting a target sequence at a source-region boundary
+
+This module partitions an enclosing target at a known source-region boundary: `atoms`, `count`, `chain`,
+`assemble`, `split` and `cut`. Only outer `app` and `nop` nodes are inspected; loops, calls, conditions
+and their operands stay whole atoms. This is a dispatch heuristic: the producer still proves both
+children and checks the final actual allocator result, so a successful partition alone never certifies
+a target.
+-/
 
 set_option autoImplicit false
 

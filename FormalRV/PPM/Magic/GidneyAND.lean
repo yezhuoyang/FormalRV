@@ -1,30 +1,17 @@
-/-
-  FormalRV.BQCode.GidneyAND — Gidney's measurement-based logical
-  AND construction (arXiv:1709.06648).
-
-  This file formally encodes Gidney's measurement-based AND, which is
-  the load-bearing optimization in qianxu Eq. E3 (q_A Toffolis per
-  q_A-bit adder). Without this trick, our gate-faithful adder
-  encoding (BQAlgo/RippleCarryAdder.lean) gives 14n T-gates per
-  n-bit adder (= 2 Toffolis per bit: 1 forward + 1 explicit reverse).
-  With this trick, the reverse contributes 0 Toffolis, dropping the
-  count to 7n — qianxu's stated figure.
-
-  Structure (per Gidney 2018):
-  - **Forward**: a single CCX(ctrl, tgt, anc) computing
-    `anc ← anc ⊕ (ctrl ∧ tgt)`. Cost: 1 Toffoli = 7 T-gates.
-  - **Reverse**: a single Z-basis PPM measuring the AND-ancilla,
-    followed by a classical-controlled CX (CX(ctrl, tgt) conditional
-    on the measurement outcome being 1). Cost: 0 Toffolis (PPM and
-    classical CX both contribute 0 T-gates).
-
-  **The review closure** (Iter 25's 14n-vs-7n finding):
-  - Without this trick: gate-explicit reverse = 1 CCX, total 2 CCX/bit
-  - With this trick: PPM-based reverse = 0 CCX, total 1 CCX/bit
-  - Factor of 2 = exactly the gap our Lean encoding flagged.
--/
 import FormalRV.Core.Gate
 import FormalRV.PPM.Syntax.Core
+
+/-!
+# T-count of Gidney's measurement-based logical AND
+
+This module encodes Gidney's logical AND (arXiv:1709.06648) at the level of T-counts. The forward
+half `GidneyAND_forward` is one `CCX` computing `anc ← anc ⊕ (ctrl ∧ tgt)`, with 7 T gates
+(`tcount_GidneyAND_forward`) and gate count 1 (`gcount_GidneyAND_forward`). The reverse half
+`GidneyAND_reverse` is a record holding a Z-basis PPM on the AND ancilla (`GidneyAND_reverse.ppm`)
+and a classically controlled CX; the measurement outcome is not simulated, and its T-count
+`GidneyAND_reverse_tcount` is defined to be 0. A full cycle therefore costs 7 T gates
+(`GidneyAND_cycle_tcount_eq_seven`), half of the 14 of an explicit forward and reverse `CCX`.
+-/
 
 namespace FormalRV.BQCode
 
@@ -84,8 +71,7 @@ def GidneyAND_reverse.ppm (r : GidneyAND_reverse) : PPM where
 /-- **Toffoli count of the reverse Gidney-AND is 0**. The reverse path
     is just a PPM + a classical-controlled CX — neither contributes
     a CCX. This is **the formal expression of the Gidney 2018
-    measurement trick**, and the closure of Iter 25's review-gap
-    finding at the structural level. -/
+    measurement trick**. -/
 def GidneyAND_reverse_tcount (_r : GidneyAND_reverse) : Nat := 0
 
 theorem GidneyAND_reverse_tcount_eq_zero (r : GidneyAND_reverse) :
@@ -103,8 +89,7 @@ def GidneyAND_cycle_tcount (ctrl tgt anc : Nat) (r : GidneyAND_reverse) : Nat :=
 
 /-- **Cycle T-count = 7**: a complete Gidney-AND uses exactly 7 T-gates,
     matching qianxu Eq. E3's per-Toffoli figure. Compare to the gate-
-    explicit 14 T-gates (2 CCX per bit) the review's Iter 25 finding
-    flagged. -/
+    explicit 14 T-gates (2 CCX per bit). -/
 theorem GidneyAND_cycle_tcount_eq_seven
     (ctrl tgt anc : Nat) (r : GidneyAND_reverse) :
     GidneyAND_cycle_tcount ctrl tgt anc r = 7 := by

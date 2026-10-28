@@ -1,10 +1,16 @@
 import FormalRV.Compile.Source.SourceComposition
-import FormalRV.Compile.Execution.DynamicReplayProducer
+import FormalRV.Compile.Execution.Dynamic.DynamicReplayProducer
 
-/-! Construct source composition receipts by traversing the actual source AST. Intermediate
-cursors and loop summaries are computed, not arguments to this traversal. The independent atom
-checker validates each emitted leaf. This is a checked construction, not yet a theorem that
-every successful OCaml lowering is accepted by it. -/
+/-!
+# Source composition derivations produced by AST traversal
+
+This module constructs source composition receipts by traversing the actual source AST. Intermediate
+cursors (`Prefix`) and loop summaries (`Iterations`, `iterations`) are computed, not arguments to this
+traversal; `body`, `certify` and `certifyAll` build the `Certificate`, and `Certificate.replay` gives
+its replay. The independent atom checker validates each emitted leaf. This is a checked construction;
+the module does not prove that every successful OCaml lowering is accepted by it.
+-/
+
 namespace FormalRV.Compile.SourceDerivationProducer
 
 open FormalRV.QParamPPM
@@ -178,7 +184,7 @@ def body (code : CodeBlock) (decls : List (String × String × Nat))
         before input
   -- an executable leaf: the independent atom checker decides (it has no |AutoCCZ> atom yet)
   | .prepAutoCcz site => leaf code decls gadgets fuel ctx (.prepAutoCcz site) trivial before input
-  -- ⚠ REFUSAL: this producer has no derivation for a negated guard yet
+  -- REFUSAL: this producer has no derivation for a negated guard yet
   | .condNot _ _ => none
 
 def certify (code : CodeBlock) (decls : List (String × String × Nat))

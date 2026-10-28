@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Records.SymbolicPorts
 
-/-! Preparation exports describe reserved syntax independently of the execution branch.
-Each CCZ port receives its own export. Guarded exports are barriers even on the taken branch,
-so the same compiler environment is sound for either outcome. -/
+/-!
+# Port exports of preparations
+
+Preparation exports describe reserved syntax independently of the execution branch. This module defines the
+exports `exports` and their actual writes `actual`, with `shape`, `represented`, `writes` and `prepare`. Each
+CCZ port receives its own export. Guarded exports are barriers even on the taken branch, so the same compiler
+environment is sound for either outcome; `escaping` shows that keeping a broad barrier is sound for an
+escaping loop.
+-/
+
 namespace FormalRV.Compile.PortPreparation
 
 open FormalRV.QEC.Parametric (IdxExpr)

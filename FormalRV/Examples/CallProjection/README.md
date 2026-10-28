@@ -72,7 +72,7 @@ dune exec --build-dir _build_system_contracts test/qec_call_projection.exe -- ..
 From the repository root:
 
 ```text
-python -m unittest discover -s ftq_vm -p "test_*.py"
+python3 -m unittest discover -s ftq_vm -p "test_*.py"
 dune runtest --root ftq_vm/ocaml
 ```
 

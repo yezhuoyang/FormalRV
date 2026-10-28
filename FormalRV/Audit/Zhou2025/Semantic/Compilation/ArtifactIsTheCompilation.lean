@@ -37,24 +37,24 @@ prog_env zhSourceGadgets from "FormalRV/Audit/Zhou2025/Zhou2025.prog"
 prog_def zhSourceProgram from "FormalRV/Audit/Zhou2025/Zhou2025.prog"
 qppm_file_def zhArtifact from "FormalRV/Audit/Zhou2025/Zhou2025.qppm"
 
-/-- ★★★ **Every gadget of the artifact is the compilation of the source gadget of the same name**
+/-- **Every gadget of the artifact is the compilation of the source gadget of the same name**
 by the rule-based pass chain with the auto-corrected Toffoli form (`compileGadgetsW false .autoOpen`),
 in the same order, with the same formals. -/
 theorem gadgets_are_the_compilation :
     compileGadgetsW false .autoOpen zhSourceGadgets = some zhArtifact.gadgets := by
   qppm_kernel_rfl
 
-/-- ★★★ **The artifact's program body is the compilation of the source program.** -/
+/-- **The artifact's program body is the compilation of the source program.** -/
 theorem program_is_the_compilation :
     (compileKW false .autoOpen zhSourceProgram).map printed = some zhArtifact.prog := by
   qppm_kernel_rfl
 
-/-- ★★ **No gadget body of `Zhou2025.qppm` reuses a resource.** -/
+/-- **No gadget body of `Zhou2025.qppm` reuses a resource.** -/
 theorem gadgets_no_reuse (t : PPMGadget) (ht : t ∈ zhArtifact.gadgets)
     (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (claims ρ aenv t.body env).Nodup :=
   compileGadgetsW_no_reuse gadgets_are_the_compilation t ht ρ aenv env
 
-/-- ★★ **Nor does its program body.** -/
+/-- **Nor does its program body.** -/
 theorem program_no_reuse (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
     (claims ρ aenv zhArtifact.prog env).Nodup :=
   printedW_no_reuse program_is_the_compilation ρ aenv env

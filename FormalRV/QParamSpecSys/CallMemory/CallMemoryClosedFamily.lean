@@ -1,9 +1,15 @@
 import FormalRV.QParamSpecSys.CallMemory.CallMemoryIterations
 
-/-! Closed opaque calls over an arbitrary caller allocation. A call may borrow any subset of
-the retained inputs and reserve a different private block on each occurrence. This module
-proves the existing entry/return transitions; callee execution and service contracts stay
-separate. Borrowed identities, readiness, historical peaks and all untouched leases are retained. -/
+/-!
+# Closed opaque calls over an arbitrary caller allocation
+
+This module handles closed opaque calls over an arbitrary caller allocation. A call may borrow any subset
+of the retained inputs and reserve a different private block on each occurrence (`Scope`, `Closed`,
+`locked`, `returned`). It proves the entry and return transitions (`roundtrip`, `returned_closed`) and,
+for a family of calls, `certificate`, `peak_bound` and `returned_keys`; callee execution and service
+contracts stay separate. Borrowed identities, readiness, historical peaks and all untouched leases are
+retained.
+-/
 namespace FormalRV.QParamSpecSys.CallMemoryClosedFamily
 open FormalRV.System.SysProg CallMemory Lifetimes
 set_option autoImplicit false

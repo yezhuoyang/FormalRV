@@ -1,62 +1,40 @@
-/-
-  **`gadgetPaper` CLOSED AT GENERIC `n`**, and the corrected `| none =>` arm LANDED IN
-  `QParamMeaning.specTriple` itself (owner decision, 2026-08-25).
-
-  ## WHAT IS PROVED (100 `#print axioms` lines, §L, all ⊆ {propext, Classical.choice, Quot.sound})
-
-  §A–§D  the CX cascade and the Rz cascade at generic `n`, as matrices and as `BaseCom`s,
-         with their basis action (`cxU_basis`, `rzU_basis`) and the pure-state bridge.
-  §F     SEVEN operator identities, each read off `matrix_eq_of_f_to_vec_action` — so no
-         commutation lemma, no partial-trace theory, no n-fold conjugation bookkeeping.
-  §H     `gp_runN` — ★ THE ROW'S CIRCUIT HALF, ∀ n d a cb dim:
-             c_eval (gpChanN dim d a n cb) (v vᴴ) = ½•(v vᴴ) + X_cb·(½•(v vᴴ))·X_cb
-         on every `v` whose ancilla and record wires read |0⟩.
-  §I     the general blindness rule `forgetRest_blind_mem`
-         (the record wire ANYWHERE in the rest-set, not just at its head), the two-branch driver,
-         and BOTH controls (it changes something; it still refuses something).
-  §I-c   the MEASURED blast radius: the two `none`-arm Rail drivers, corrected, each by ONE
-         post-composition with the bridge and NO re-proof.
-  §J     `gadgetPaper_correct` — ★ THE ROW, at generic `n`, `d`, `a`, `cb`, `dim`, through the
-         PARSE (`gadgetPaperReq`, `qparmspec_def`) and against the channel `gp_lower_pin1`/`pin2`
-         pin to the corpus lowering by `rfl`.
-  §K     `gp_strict_arm_is_false` — ⚠⚠ THE NEGATIVE CONTROL, now a THEOREM and not a numerical
-         measurement: `specTriple`'s CURRENT `| none =>` line is FALSE of this channel on every
-         non-zero input, at every `n`.  So the corrected arm is the only arm the block can meet.
-
-  ## ✅ THE ARM HAS BEEN FLIPPED — WHAT ACTUALLY LANDED (owner decision, 2026-08-25)
-
-  1. `FormalRV/QParamSpec/QParamMeaning.lean` — §I's `resetAt` … `satisfiesKetStab_of_eq` now live
-     there (§1c′, after `restWires`), and `specTriple`'s last arm reads
-         | none   => satisfiesKetStab de fuel c dim post.ket (c_eval C ρin)
-     The old shape is kept under its honest existing name, `specTripleTooStrong`.
-  2. `FormalRV/QParamSpec/Basis/Rail.lean` — `specTriple_of_phase_eigen` and
-     `specTriple_of_conjugation` each gained ONE `refine satisfiesKetStab_of_eq …` line.
-     `specTriple_of_state_map`, `_of_phase_eigen_com` and `_of_hband` are corollaries and needed
-     NOTHING (verified, not assumed).
-
-  ⚠⚠⚠ **AND ITEM 3 USED TO READ "Nothing else."  THAT WAS WRONG, TWICE — BOTH MISSES COST HOURS.**
-  A census of *callers* and of *producers* finds neither of these:
-  3. `FormalRV/PPM/Proofs/TransportDriver.lean:59 tripleBody` is a SECOND, HAND-WRITTEN COPY of
-     `specTriple`'s body, pinned by `:73 specTriple_eq … := rfl`.  Flipping without changing it
-     breaks that `rfl` and takes down the whole `.prog → .qppm` transport lane and every paper
-     artifact's semantic column.  ⇒ **GREP FOR `:= rfl` TWINS BEFORE CHANGING ANY DEFINITION.**
-     (The other twin, `Corpus/Grover/Proof.lean:3318`, SURVIVES: both its sides go through the same
-     arm and `binders`/`assumes`/`ensures` are `rfl`-equal, which is all `specTriple` reads.)
-  4. `FormalRV/QParamSpec/QParamCompose.lean:919 SpecTriple.seq` becomes UNPROVABLE as written, and
-     at a `C₂` that reads a forgotten wire it is FALSE.  Not a `simp` problem: `h1` ITSELF weakens,
-     because the middle assertion now pins its state only up to the wires it NAMES.  It is replaced
-     by `SpecTriple.seqBlind` (+ `hblind`) with `SpecTriple.seqFull` recovering the old rule
-     verbatim when `restWires = []` — which is precisely what the old rule silently assumed.
-
-  Every OTHER `specTriple` producer is on the WRITER arm and is untouched
-  (`specTriple_of_basis_relabel`, `_of_range_row`, `_of_gate_transplant`, MeasAdder's
-  `_basis_support`/`_writer_support`/`_basis_mixture`, and the inline rows Primer
-  probe/qubitSwap/MAJ/mz, DJ:323, Shor:383 shMAJ);
-  `PPM/Proofs/TransportDriver.specTriple_of_agree_on_assumes` is arm-agnostic by construction.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Primer.Proof
+
+/-!
+# The `gadgetPaper` row at generic `n` and the stabiliser arm of `specTriple`
+
+This module proves the `primer` block `gadgetPaper`, a measurement-based kickback cancellation, at generic
+`n`, `d`, `a`, `cb` and `dim`, through its parsed `gadgetPaperReq` (`gadgetPaper_correct`). It builds the CX
+and Rz cascades as matrices and commands with their basis action (`cxU_basis`, `rzU_basis`), derives seven
+operator identities `O1`, ..., `O7` from that basis action, and computes the channel `gpChanN` on every input
+whose ancilla and record wires read `|0⟩` as an equal mixture of the input and its record flip (`gp_runN`),
+pinned to the corpus lowering (`gp_lower_pin1`, `gp_lower_pin2`). The blindness lemmas (`forgetRest_blind_mem`)
+and the two-branch driver `satisfiesKetStab_of_two_branches` serve the stabiliser arm `satisfiesKetStab` that
+`specTriple` uses for a non-writer `ensures`, with controls on both sides; `gp_strict_arm_is_false` shows the
+strict full-density equality fails for this channel on every non-zero input.
+
+## The stabiliser arm
+
+`specTriple`'s `| none =>` arm (in `QParamMeaning`) is `satisfiesKetStab`: the output must equal the target
+only after `forgetRest` resets every wire the `ensures` does not name, which is the partial trace built from
+`Com.meas` without partial-trace theory. The strict full-density form is kept as `specTripleTooStrong`; §K
+shows this block cannot meet it. Under this arm sequential composition needs a
+blindness hypothesis (`SpecTriple.seqBlind`), which `SpecTriple.seqFull` discharges when the middle assertion
+names every wire. The Rail drivers producing this arm are `specTriple_of_phase_eigen` and
+`specTriple_of_conjugation`.
+
+## Sections
+
+§A–§D the parity of the data band and the CX and Rz cascades as matrices and commands, with their basis
+action and the pure-state bridge; §E the scalar; §F the seven operator identities, each read off the basis
+action by `matrix_eq_of_f_to_vec_action`, so no commutation or n-fold conjugation bookkeeping is needed; §G
+the density bookkeeping; §H the channel (`gp_runN`), on every `v` whose ancilla and record wires read `|0⟩`:
+
+    c_eval (gpChanN dim d a n cb) (v vᴴ) = ½•(v vᴴ) + X_cb·(½•(v vᴴ))·X_cb
+
+§I the blindness lemmas, the two-branch driver and the two controls; §J the row; §K the negative control;
+§L the `#print axioms` gates.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -72,14 +50,14 @@ open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 open FormalRV.Shor.Program.GateLang (Circ)
 
-/-! ## §A THE PARITY OF THE DATA BAND -/
+/-! ## §A The parity of the data band -/
 
 /-- `⊕_{i<m} f (d+i)` — the parity the CX cascade computes into the ancilla. -/
 def parAt (d : Nat) : Nat → (Nat → Bool) → Bool
   | 0,     _ => false
   | m + 1, f => xor (parAt d m f) (f (d + m))
 
-/-- ★ the parity only reads `[d, d+m)`, so a flip anywhere else is invisible. -/
+/-- the parity only reads `[d, d+m)`, so a flip anywhere else is invisible. -/
 theorem parAt_update_of_ne (d w : Nat) :
     ∀ (m : Nat) (f : Nat → Bool) (b : Bool), (∀ i, i < m → d + i ≠ w) →
       parAt d m (update f w b) = parAt d m f
@@ -91,7 +69,7 @@ theorem parAt_update_of_ne (d w : Nat) :
       rw [update_neq _ _ _ _ hne]
       rfl
 
-/-! ## §B THE TWO CASCADES, AS MATRICES -/
+/-! ## §B The two cascades, as matrices -/
 
 noncomputable def cxU (dim d a : Nat) (n : Nat) : Square dim :=
   (List.range n).foldl (fun acc i => uc_eval (BaseUCom.CNOT (d + i) a) * acc) 1
@@ -113,9 +91,9 @@ theorem rzU_succ (dim d n : Nat) :
       = uc_eval (BaseUCom.Rz (-(Real.pi / (2:ℝ) ^ (0:Nat))) (d + n)) * rzU dim d n := by
   simp only [rzU, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
-/-! ## §C THEIR BASIS ACTION -/
+/-! ## §C Their basis action -/
 
-/-- ★★★★★ **THE CX CASCADE WRITES THE DATA BAND'S PARITY ONTO THE ANCILLA.** -/
+/-- **THE CX CASCADE WRITES THE DATA BAND'S PARITY ONTO THE ANCILLA.** -/
 theorem cxU_basis (dim d a : Nat) (ha : a < dim) :
     ∀ (n : Nat) (f : Nat → Bool), (∀ i, i < n → d + i ≠ a) → (∀ i, i < n → d + i < dim) →
       cxU dim d a n * f_to_vec dim f = f_to_vec dim (update f a (xor (f a) (parAt d n f)))
@@ -133,28 +111,20 @@ theorem cxU_basis (dim d a : Nat) (ha : a < dim) :
           = update f a (xor (f a) (parAt d (n + 1) f))
       rw [show parAt d (n + 1) f = xor (parAt d n f) (f (d + n)) from rfl, Bool.xor_assoc]
 
-/-- `exp(-π ι) = -1` — the value `Rz(q, 0)` puts on a `|1⟩` data wire. -/
-theorem exp_neg_pi : Complex.exp (((-(Real.pi / (2:ℝ) ^ (0:Nat)) : ℝ) : ℂ) * Complex.I)
-    = (-1 : ℂ) := by
-  have h : ((-(Real.pi / (2:ℝ) ^ (0:Nat)) : ℝ) : ℂ) * Complex.I
-      = -((Real.pi : ℂ) * Complex.I) := by push_cast; ring
-  rw [h, Complex.exp_neg, Complex.exp_pi_mul_I]
-  norm_num
-
-/-- ★★★★★ **THE Rz CASCADE IS THE PARITY SIGN.**  ⚠ `Rz(d+i, 0)` is `Z`, NOT the identity. -/
+/-- **THE Rz CASCADE IS THE PARITY SIGN.**  `Rz(d+i, 0)` is `Z`, NOT the identity. -/
 theorem rzU_basis (dim d : Nat) :
     ∀ (n : Nat) (f : Nat → Bool), (∀ i, i < n → d + i < dim) →
       rzU dim d n * f_to_vec dim f = (if parAt d n f then (-1 : ℂ) else 1) • f_to_vec dim f
   | 0,     f, _ => by rw [rzU_zero, Matrix.one_mul]; simp [parAt]
   | n + 1, f, hlt => by
       rw [rzU_succ, Matrix.mul_assoc, rzU_basis dim d n f (fun i hi => hlt i (by omega)),
-        Matrix.mul_smul, f_to_vec_Rz_uc_eval dim (d + n) (hlt n (by omega)), exp_neg_pi,
+        Matrix.mul_smul, f_to_vec_Rz_uc_eval dim (d + n) (hlt n (by omega)), FormalRV.QParam.ExB.ladderAngle_zero_phase,
         smul_smul]
       show ((if parAt d n f then (-1 : ℂ) else 1) * _) • _
           = (if xor (parAt d n f) (f (d + n)) then (-1 : ℂ) else 1) • _
       cases hp : parAt d n f <;> cases hq : f (d + n) <;> norm_num
 
-/-! ## §D THE CASCADES AS COMMANDS, AND THE BRIDGE -/
+/-! ## §D The cascades as commands, and the bridge -/
 
 noncomputable def cxCom (dim d a : Nat) (n : Nat) : BaseCom dim :=
   (List.range n).foldl
@@ -195,19 +165,15 @@ theorem rzCom_pure (dim d : Nat) :
       simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 
-/-! ## §E THE SCALAR -/
+/-! ## §E The scalar -/
 
 /-- `√2/2`, EXACTLY as `f_to_vec_H_uc_eval` produces it. -/
 noncomputable def h2 : ℂ := (Real.sqrt 2 : ℂ) / 2
 
-theorem sqrt2_sq : (Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ) = 2 := by
-  rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-  norm_num
-
 theorem h2_sq : h2 * h2 = (2 : ℂ)⁻¹ := by
   show ((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : ℂ) / 2) = _
   field_simp
-  rw [pow_two, sqrt2_sq]
+  rw [pow_two, sqrt2_mul_sqrt2]
 
 theorem h2_def : h2 = (Real.sqrt 2 : ℂ) / 2 := rfl
 
@@ -216,15 +182,15 @@ theorem h2_star : (starRingEnd ℂ) h2 = h2 := by
   rw [map_div₀, Complex.conj_ofReal, map_ofNat]
   rfl
 
-/-! ## §F ★★★★★★ THE SEVEN OPERATOR IDENTITIES, EACH READ OFF THE BASIS ACTION
+/-! ## §F The seven operator identities, each read off the basis action
 
-⚠ Every one is an equality of `2^dim × 2^dim` matrices proved by `matrix_eq_of_f_to_vec_action` —
+Every one is an equality of `2^dim × 2^dim` matrices proved by `matrix_eq_of_f_to_vec_action` —
 so no commutation lemma, no partial-trace theory, and no `n`-fold conjugation bookkeeping. -/
 
 section Ops
 variable (dim d a n cb : Nat)
 
-/-- ★★★★★★ **THE `|0⟩` BRANCH OF THE ANCILLA MEASUREMENT CARRIES THE INPUT BACK, SCALED BY `√2/2`.**
+/-- **THE `|0⟩` BRANCH OF THE ANCILLA MEASUREMENT CARRIES THE INPUT BACK, SCALED BY `√2/2`.**
     `P₀ · H_a · CX-cascade · P₀ = (√2/2) · P₀`. -/
 theorem O1 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i < n → d + i < dim) :
     BaseUCom.proj a dim false
@@ -247,8 +213,8 @@ theorem O1 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
       simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
       rfl
 
-/-- ★★★★★★ **THE `|1⟩` BRANCH IS THE INPUT WITH THE Rz-CASCADE'S SIGN AND THE ANCILLA FLIPPED.**
-    ⚠ THIS is where `Rz(d+i, 0)` earns its keep: the `-1` it supplies on an odd-parity leg is the
+/-- **THE `|1⟩` BRANCH IS THE INPUT WITH THE Rz-CASCADE'S SIGN AND THE ANCILLA FLIPPED.**
+    THIS is where `Rz(d+i, 0)` earns its keep: the `-1` it supplies on an odd-parity leg is the
     one the `H` branch introduced. -/
 theorem O2 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i < n → d + i < dim) :
     BaseUCom.proj a dim true
@@ -274,7 +240,7 @@ theorem O2 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
       simp only [Bool.not_false]
       rw [mul_comm]
 
-/-- ★★★★★★ **THE `when` BODY UNDOES THE `|1⟩` BRANCH, LEAVING ONLY THE RECORD FLIP.**
+/-- **THE `when` BODY UNDOES THE `|1⟩` BRANCH, LEAVING ONLY THE RECORD FLIP.**
     `X_a · Z · X_cb · X_a · Z = X_cb` — the two `Z`s cancel because the record and ancilla wires are
     outside the data band, and the two `X_a`s cancel outright. -/
 theorem O3 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
@@ -296,7 +262,7 @@ theorem O3 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
   rw [← update_neq f cb a (!f cb) hacb, update_self, f_to_vec_X_uc_eval dim cb hcb]
   cases hp : parAt d n f <;> norm_num
 
-/-- ★★★★ **AFTER THE RECORD WRITE THE RECORD READS `1`.** -/
+/-- **AFTER THE RECORD WRITE THE RECORD READS `1`.** -/
 theorem O4 (hcb : cb < dim) :
     BaseUCom.proj cb dim true
         * (uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false)
@@ -311,7 +277,7 @@ theorem O4 (hcb : cb < dim) :
       rw [f_to_vec_X_uc_eval dim cb hcb, proj_true_on_f_to_vec dim cb hcb, update_eq, hfc]
       simp
 
-/-- ★★★★ **…AND NEVER `0`.** -/
+/-- **…AND NEVER `0`.** -/
 theorem O5 (hcb : cb < dim) :
     BaseUCom.proj cb dim false
         * (uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false) = 0 := by
@@ -325,7 +291,7 @@ theorem O5 (hcb : cb < dim) :
       rw [f_to_vec_X_uc_eval dim cb hcb, proj_false_on_f_to_vec dim cb hcb, update_eq, hfc]
       simp
 
-/-- ★★★★ **A RECORD AT `0` IS NOT AT `1`.** -/
+/-- **A RECORD AT `0` IS NOT AT `1`.** -/
 theorem O6 (hcb : cb < dim) :
     BaseUCom.proj cb dim true * BaseUCom.proj cb dim false = 0 := by
   refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
@@ -338,7 +304,7 @@ theorem O6 (hcb : cb < dim) :
       rw [proj_true_on_f_to_vec dim cb hcb, hfc]
       simp
 
-/-- ★★★★★ **THE `when` BODY NEVER TOUCHES THE RECORD WIRE.**  `X_a` and the Rz-cascade preserve
+/-- **THE `when` BODY NEVER TOUCHES THE RECORD WIRE.**  `X_a` and the Rz-cascade preserve
     `c[cb] = 0`, which is what makes the two branches of the second measurement disjoint. -/
 theorem O7 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     (hnc : ∀ i, i < n → d + i ≠ cb) (hlt : ∀ i, i < n → d + i < dim) :
@@ -360,22 +326,13 @@ theorem O7 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
 end Ops
 
 
-/-! ## §G THE DENSITY BOOKKEEPING -/
-
-theorem σx_conjTranspose : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
-
-theorem uc_eval_X_eq (dim w : Nat) :
-    uc_eval (BaseUCom.X w : BaseUCom dim) = pad_u dim w σx := by
-  show ueval_r dim w BaseUCom.U_X = _
-  simp only [BaseUCom.U_X, ueval_r]
-  rw [rotation_X]
+/-! ## §G The density bookkeeping -/
 
 theorem Xw_conjTranspose (dim w : Nat) :
     (uc_eval (BaseUCom.X w : BaseUCom dim))ᴴ = uc_eval (BaseUCom.X w : BaseUCom dim) := by
   rw [uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
 
--- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  ⚠ ITS ARGUMENT ORDER IS (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
+-- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  ITS ARGUMENT ORDER IS (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
 
 theorem outer_smul (dim : Nat) (c : ℂ) (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     (c • x) * (c • x)ᴴ = (c * (starRingEnd ℂ) c) • (x * xᴴ) := by
@@ -411,9 +368,9 @@ theorem c_eval_meas_pure2 (dim m : Nat) (T E : BaseCom dim)
     ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim true),
     ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim false)]
 
-/-! ## §H ★★★★★★ THE CHANNEL, AT GENERIC `n` -/
+/-! ## §H The channel, at generic `n` -/
 
-/-- ★★★★★ **`gadgetPaper`'s LOWERED CHANNEL, AS A FAMILY IN `n`.**  Pinned to the corpus's own
+/-- **`gadgetPaper`'s LOWERED CHANNEL, AS A FAMILY IN `n`.**  Pinned to the corpus's own
     lowering by `gp_lower_pin` (`rfl`) at two independent points. -/
 noncomputable def gpChanN (dim d a n cb : Nat) : BaseCom dim :=
   Com.useq (cxCom dim d a n)
@@ -421,7 +378,7 @@ noncomputable def gpChanN (dim d a n cb : Nat) : BaseCom dim :=
       (Com.useq (Com.meas a (Com.embedU (BaseUCom.X cb)) Com.cskip)
         (Com.meas cb (Com.useq (rzCom dim d n) (Com.embedU (BaseUCom.X a))) Com.cskip)))
 
-/-- ★★★★★★ **THE RUN, AT GENERIC `n`, `d`, `a`, `cb`, `dim`.**
+/-- **THE RUN, AT GENERIC `n`, `d`, `a`, `cb`, `dim`.**
 
 On any input whose ancilla and record wires read `|0⟩`, `gadgetPaper`'s channel is
 
@@ -430,7 +387,7 @@ On any input whose ancilla and record wires read `|0⟩`, `gadgetPaper`'s channe
 — the two measurement branches, differing by an `X` on the record wire, each carrying HALF the
 weight, and each carrying the input back UNCHANGED on the data band.
 
-⚠ THE Rz CASCADE IS LOAD-BEARING.  `O2` is what supplies the parity sign, and `O3` is what cancels
+THE Rz CASCADE IS LOAD-BEARING.  `O2` is what supplies the parity sign, and `O3` is what cancels
 it; reading `Rz(d+i, 0)` as the identity breaks the data marginal, not just a phase. -/
 theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     (hne : ∀ i, i < n → d + i ≠ a) (hnc : ∀ i, i < n → d + i ≠ cb)
@@ -504,30 +461,19 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
   rw [Matrix.mul_smul, Matrix.smul_mul, add_comm]
 
 
-/-! ## §I ★★★★★★ THE BLINDNESS LEMMAS THE CORRECTED `| none =>` ARM NEEDS
+/-! ## §I The blindness lemmas the `| none =>` arm needs
 
-✅ The arm itself is no longer here: `resetAt` / `resetChain` / `forgetRest` / `satisfiesKetStab`
-and its two congruences now live in `QParamMeaning.lean` §1c′, and `specTriple`'s `| none =>` line
-IS `satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
+✅ The arm itself is in `QParamMeaning.lean` §1c′: `resetAt` / `resetChain` / `forgetRest` /
+`satisfiesKetStab` and its two congruences live there, and `specTriple`'s `| none =>` line IS
+`satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
 to STATE the obligation but a measuring lane needs in order to DISCHARGE it: that `forgetRest` is
 blind to an `X` on a wire it forgets, wherever that wire sits in the rest-set.
 
-★ THE NOTION IS THE PARTIAL TRACE, and it needs no partial-trace theory: RESETTING the wires the
+THE NOTION IS THE PARTIAL TRACE, and it needs no partial-trace theory: RESETTING the wires the
 `ensures` never names IS `Tr_rest(ρ) ⊗ |0…0⟩⟨0…0|`, and it is built from `Com.meas` — semantics
 already in the tree. -/
 
-theorem σx_proj1_σx : σx * BaseUCom.bool_to_matrix true * σx
-    = BaseUCom.bool_to_matrix false := by
-  show σx * proj1 * σx = proj0
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem σx_proj0_eq : σx * BaseUCom.bool_to_matrix false = BaseUCom.bool_to_matrix true * σx := by
-  show σx * proj0 = proj1 * σx
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
-
-/-- ★★★★ **AN `X` ON A WIRE, ON A PURE BASIS DENSITY.** -/
+/-- **AN `X` ON A WIRE, ON A PURE BASIS DENSITY.** -/
 theorem pure_flip (dim w : Nat) (hw : w < dim) (f : BasisFn) :
     f_to_vec dim (update f w (!f w)) * (f_to_vec dim (update f w (!f w)))ᴴ
       = pad_u dim w σx * (f_to_vec dim f * (f_to_vec dim f)ᴴ) * pad_u dim w σx := by
@@ -535,7 +481,7 @@ theorem pure_flip (dim w : Nat) (hw : w < dim) (f : BasisFn) :
     σx_conjTranspose]
   simp only [Matrix.mul_assoc]
 
-/-- ★★★★★ **A RESET CELL AT `u` COMMUTES WITH AN `X` AT ANY OTHER WIRE.**  ⚠ THIS is what a
+/-- **A RESET CELL AT `u` COMMUTES WITH AN `X` AT ANY OTHER WIRE.**  THIS is what a
     general rest-set needs and a head-only rule does not: the record wire is almost never first. -/
 theorem resetAt_comm_X (dim u w : Nat) (h : u ≠ w) (ρ : DensityMat dim) :
     c_eval (resetAt dim u) (pad_u dim w σx * ρ * pad_u dim w σx)
@@ -547,7 +493,7 @@ theorem resetAt_comm_X (dim u w : Nat) (h : u ≠ w) (ρ : DensityMat dim) :
     simp only [Matrix.mul_assoc]
     rw [pad_u_disjoint_comm' dim w u σx _ (Ne.symm h)]
 
-/-- ★★★★★★ **AN `X` ON ANY WIRE OF THE FORGOTTEN SET IS INVISIBLE.**  The general form of the
+/-- **AN `X` ON ANY WIRE OF THE FORGOTTEN SET IS INVISIBLE.**  The general form of the
     fix: the two measurement branches of a one-bit-record block differ by an `X` on the record
     wire, and the obligation must not see it — wherever in `rs` that wire happens to sit. -/
 theorem forgetRest_blind_mem (dim w : Nat) :
@@ -564,35 +510,11 @@ theorem forgetRest_blind_mem (dim w : Nat) :
           · exact h1
         rw [resetAt_comm_X dim u w hu, forgetRest_blind_mem dim w t hmem]
 
-/-! ### §I-b THE OBLIGATION -/
+/-! ### §I-b The obligation -/
 
-theorem underBinders_mono (de : DefEnv) (fuel : Nat) :
-    ∀ (bs : List (String × Option SExpr)) (c : Ctx) (P Q : Ctx → Prop),
-      (∀ c', P c' → Q c') → underBinders de fuel bs c P → underBinders de fuel bs c Q
-  | [],                 c, _, _, h, hp => h c hp
-  | (_, some _) :: bs,  _, P, Q, h, hp =>
-      fun j hj => underBinders_mono de fuel bs _ P Q h (hp j hj)
-  | (_, none) :: bs,    _, P, Q, h, hp =>
-      fun g => underBinders_mono de fuel bs _ P Q h (hp g)
+/-! ### §I-d The driver a one-bit-record measuring lane owes -/
 
-/-! ### §I-c ✅ THE ARM IS FLIPPED — THIS SECTION'S CONTENT MOVED INTO THE TREE
-
-`specTripleStabilises`, the bridge `specTripleStabilises_of_specTriple`, the two corrected Rail
-wrappers and the `nparH` carry-across all lived here while the corrected arm was a PROPOSAL.  The
-arm is now `QParamMeaning.specTriple`'s own `| none =>` line, so every one of them had become a
-synonym for something the tree already proves, and they are deleted rather than kept as a second
-vocabulary for one notion.  The repaired drivers are `BasisRail.specTriple_of_phase_eigen` and
-`BasisRail.specTriple_of_conjugation`; `resetAt` / `resetChain` / `forgetRest` /
-`satisfiesKetStab` / `satisfiesKetStab_eq_full` / `satisfiesKetStab_of_eq` are in
-`QParamMeaning.lean` §1c′.  What REMAINS here is what the tree does not have elsewhere: the
-blindness lemmas above and the two-branch driver below.
-
-⚠ The blast-radius note this section used to carry said "EXACTLY TWO producers, nothing else."
-That was wrong twice over — see the file header for the two sites a producer census cannot find. -/
-
-/-! ### §I-d ★★★★★★ THE DRIVER A ONE-BIT-RECORD MEASURING LANE OWES -/
-
-/-- ★★★★★★ **TWO BRANCHES DIFFERING BY AN `X` ON A FORGOTTEN WIRE.**  Needs NO fact about the
+/-- **TWO BRANCHES DIFFERING BY AN `X` ON A FORGOTTEN WIRE.**  Needs NO fact about the
     record wire's own state, and works at ANY position of that wire inside the rest-set — which is
     what makes it usable at generic `dim`. -/
 theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
@@ -613,9 +535,9 @@ theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (d
   rw [forgetRest_blind_mem dim w _ hmem]
   exact (FormalRV.Framework.BaseCom.c_eval_add _ _ _).symm
 
-/-! ### §I-e ⚠⚠ THE TWO CONTROLS — the arm must CHANGE something, and must still REFUSE something -/
+/-! ### §I-e the two controls — the arm must change something, and must still refuse something -/
 
-/-- ★★★★★★ **CONTROL 1 — THE FIX ACTUALLY CHANGES SOMETHING**, at a wire in the MIDDLE of the
+/-- **CONTROL 1 — THE FIX ACTUALLY CHANGES SOMETHING**, at a wire in the MIDDLE of the
     rest-set (`rs = [0,1,2]`, `w = 1`) — the case a head-only rule cannot reach. -/
 theorem forgetRest_blind_to_an_unnamed_wire (dim w : Nat) (hw : w < dim)
     (rs : List Nat) (hmem : w ∈ rs) :
@@ -632,7 +554,7 @@ theorem forgetRest_blind_to_an_unnamed_wire (dim w : Nat) (hw : w < dim)
   rw [hf]
   exact forgetRest_blind_mem dim w rs hmem _
 
-/-- ★★★★★★ **CONTROL 2 — AND IT IS NOT VACUOUS: A NAMED WIRE IS STILL SEEN.** -/
+/-- **CONTROL 2 — AND IT IS NOT VACUOUS: A NAMED WIRE IS STILL SEEN.** -/
 theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < dim) (hne : u ≠ w) :
     forgetRest dim [w] (f_to_vec dim (update (fun _ => false) u true)
         * (f_to_vec dim (update (fun _ => false) u true))ᴴ)
@@ -657,10 +579,9 @@ theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < di
   exact pure_flip_ne dim u hu
 
 
-/-! ## §J ★★★★★★ `gadgetPaper` — THE ROW, AT GENERIC `n`
+/-! ## §J `gadgetPaper` — the row, at generic `n`
 
-⚠ ONE `qparmspec_def` LINE IS MISSING FROM `FormalRV/QParamSpec/Basis/Primer/Proof.lean` — the
-lane is bound but this block is not.  It is the first line below, verbatim. -/
+The block is bound by the first line below. -/
 
 qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/primer.prog"
   for "gadgetPaper"
@@ -677,20 +598,20 @@ noncomputable def gpKet : Ket :=
 
 theorem gpW_isBasis : isBasisWriter gpW = true := rfl
 
-/-- ★★★ `gadgetPaper` opens with `∀α .` — an AMPLITUDE binder. -/
+/-- `gadgetPaper` opens with `∀α .` — an AMPLITUDE binder. -/
 theorem gadgetPaper_binders : gadgetPaperReq.binders = [("α", none)] := rfl
 
-/-- ★★★ **`assumes` AND `ensures` ARE THE SAME KET**, read off the FILE. -/
+/-- **`assumes` AND `ensures` ARE THE SAME KET**, read off the FILE. -/
 theorem gadgetPaper_assumes_shape : gadgetPaperReq.assumes = some { ket := gpKet } := rfl
 theorem gadgetPaper_ensures_shape : gadgetPaperReq.ensures = some { ket := gpKet } := rfl
 
-/-- ★★★★ **AND IT IS NOT A WRITER** — a `Ket.sum`, so this block lands in the `| none =>` arm. -/
+/-- **AND IT IS NOT A WRITER** — a `Ket.sum`, so this block lands in the `| none =>` arm. -/
 theorem gadgetPaper_ensures_is_not_a_writer :
     (gadgetPaperReq.ensures.bind Assertion.asWriter).isSome = false := rfl
 
-/-! ### §J-a THE LOWERING, PINNED -/
+/-! ### §J-a The lowering, pinned -/
 
-/-- ★★★★★ **`gpChanN` IS THE CORPUS'S OWN LOWERING** — `rfl`, at TWO independent points, so the
+/-- **`gpChanN` IS THE CORPUS'S OWN LOWERING** — `rfl`, at TWO independent points, so the
     family is not fitted to one instance. -/
 theorem gp_lower_pin1 :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("d",0),("a",1),("n",1),("cb",2)]
@@ -714,7 +635,7 @@ theorem gp_lower_pin2 :
           [] 4 [("d",0),("a",2),("n",2),("cb",3)] 0
       = some (gpChanN 4 0 2 2 3) := rfl
 
-/-! ### §J-b THE PARSE — the basis functions the `assumes` prepares -/
+/-! ### §J-b the parse — the basis functions the `assumes` prepares -/
 
 theorem foldl_setAt_pairs (v : Nat) :
     ∀ (L : List (Nat × Nat)) (f : BasisFn) (w : Nat), (∀ p ∈ L, p.1 ≠ w) →
@@ -725,7 +646,7 @@ theorem foldl_setAt_pairs (v : Nat) :
       show (if w == p.1 then _ else f w) = f w
       rw [if_neg (by simpa using Ne.symm (h p (by simp)))]
 
-/-- ★★★★ **A WIRE OUTSIDE THE BAND IS UNTOUCHED BY THE BAND'S WRITE.** -/
+/-- **A WIRE OUTSIDE THE BAND IS UNTOUCHED BY THE BAND'S WRITE.** -/
 theorem writeBits_of_not_mem (ws : List Nat) (v : Nat) (f : BasisFn) (w : Nat) (h : w ∉ ws) :
     writeBits ws v f w = f w := by
   refine foldl_setAt_pairs v ws.zipIdx f w (fun p hp => ?_)
@@ -735,11 +656,11 @@ theorem writeBits_of_not_mem (ws : List Nat) (v : Nat) (f : BasisFn) (w : Nat) (
 
 theorem setAt_self (g : BasisFn) (u : Nat) (b : Bool) : setAt g u b u = b := by simp [setAt]
 
--- ★★★★★★ THE PROJECTOR FACT, ON A WHOLE `Ket.denote` LIST (`proj_false_on_denote_sum`, now in
+-- THE PROJECTOR FACT, ON A WHOLE `Ket.denote` LIST (`proj_false_on_denote_sum`, now in
 -- `Core/GateDecompositions.lean`): every leg of the parsed state reads `|0⟩` on a wire no leg
 -- writes — which is exactly what `gp_runN` demands.
 
-/-! ### §J-c THE ROW -/
+/-! ### §J-c The row -/
 
 section Row
 variable (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Nat)
@@ -762,7 +683,7 @@ theorem gp_bandD (g : ℕ → ℂ) (z : ℂ)
   have hH : toN (SExpr.evalF de F ((gpAmpCtx c g).withVar "x" z)
       ((SExpr.var "d").add (SExpr.var "n"))) = d + n :=
     FormalRV.QParamSpec.BasisRail.valN_toN
-      (FormalRV.QParamSpec.BasisRail.valN_add _ _ _ _ _ d n
+      (evalF_add_nat _ _ _ _ _ d n
         (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlD)
         (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlN))
   show (List.range (toN (SExpr.evalF de F _ ((SExpr.var "d").add (SExpr.var "n")))
@@ -778,7 +699,7 @@ theorem gp_bandA (g : ℕ → ℂ) (z : ℂ) (ha : c.lookupVar "a" = (a : ℂ)) 
   rw [FormalRV.QParamSpec.BasisRail.valN_toN
     (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlA)]
 
-/-- ★★★★★ **THE ONE BASIS FUNCTION EACH TRIP PRODUCES.** -/
+/-- **THE ONE BASIS FUNCTION EACH TRIP PRODUCES.** -/
 theorem gp_basisOf (g : ℕ → ℂ) (z : ℂ)
     (hd : c.lookupVar "d" = (d : ℂ)) (ha : c.lookupVar "a" = (a : ℂ))
     (hn : c.lookupVar "n" = (n : ℂ)) :
@@ -809,8 +730,8 @@ theorem gp_basis_zero_at (g : ℕ → ℂ) (z : ℂ) (w : Nat)
       rcases List.mem_map.mp hcon with ⟨i, hi, hEq⟩
       exact h2 i (List.mem_range.mp hi) hEq)
 
-/-- ★★★★★★ **EVERY LEG OF `gadgetPaper`'s PARSED STATE IS ONE `basisOf`.**
-    ⚠ Stated as MEMBERSHIP, not as the list: nothing here has to evaluate the `Σ` bound, so the
+/-- **EVERY LEG OF `gadgetPaper`'s PARSED STATE IS ONE `basisOf`.**
+    Stated as MEMBERSHIP, not as the list: nothing here has to evaluate the `Σ` bound, so the
     row does not carry a `2^n` hypothesis it does not need. -/
 theorem gp_denote_mem (g : ℕ → ℂ) :
     ∀ p ∈ Ket.denote de F (gpAmpCtx c g) gpKet (fun _ => false),
@@ -835,7 +756,7 @@ theorem gp_denote_mem (g : ℕ → ℂ) :
   rw [hsing] at hz
   rw [List.mem_singleton.mp hz]
 
-/-- ★★★★★ **AND EVERY WIRE THE `ensures` NAMES IS IN THE DATA BAND OR IS THE ANCILLA.** -/
+/-- **AND EVERY WIRE THE `ensures` NAMES IS IN THE DATA BAND OR IS THE ANCILLA.** -/
 theorem gp_wires_mem (g : ℕ → ℂ) (w : Nat) (hw : w ∈ Ket.wires de F (gpAmpCtx c g) gpKet) :
     ∃ z : ℂ, w ∈ Band.wires de F ((gpAmpCtx c g).withVar "x" z)
           (Band.range .q (.var "d") (.add (.var "d") (.var "n")))
@@ -847,7 +768,7 @@ theorem gp_wires_mem (g : ℕ → ℂ) (w : Nat) (hw : w ∈ Ket.wires de F (gpA
   rcases List.mem_flatMap.mp hw' with ⟨z, _, hz⟩
   exact ⟨z, hz⟩
 
-/-- ★★★★★★ **THE RECORD WIRE IS FORGOTTEN BY THE `ensures`** — computed from the PARSE, at
+/-- **THE RECORD WIRE IS FORGOTTEN BY THE `ensures`** — computed from the PARSE, at
     generic `n` and generic `dim`. -/
 theorem gp_restWires_mem (g : ℕ → ℂ)
     (hd : c.lookupVar "d" = (d : ℂ)) (ha : c.lookupVar "a" = (a : ℂ))
@@ -866,25 +787,22 @@ theorem gp_restWires_mem (g : ℕ → ℂ)
 
 end Row
 
-/-- ★★★★★★ **THE `gadgetPaper` ROW — CLOSED, at GENERIC `n`, `d`, `a`, `cb` and `dim`.**
+/-- **THE `gadgetPaper` ROW — CLOSED, at GENERIC `n`, `d`, `a`, `cb` and `dim`.**
 
 The row the full `dim`-wide equality made FALSE — measured off by `9.36e-01` on the record wire,
 and REFUTED in terms by `gp_strict_arm_is_false` below at every `n` on every non-zero input — is
 TRUE as a marginal, and this is its proof.
 
-⚠ **THIS ROW COULD NOT HAVE BEEN CLOSED ANY OTHER WAY, AND NO `.prog` EDIT REACHES IT.**  The
+**THIS ROW COULD NOT HAVE BEEN CLOSED ANY OTHER WAY, AND NO `.prog` EDIT REACHES IT.**  The
 `ensures` already names exactly the wires it means (data band ⊗ ancilla) and no others; the falsity
 came entirely from `Assertion.toVec` PADDING the unnamed record wire with `|0⟩` while the old arm
 demanded full-`dim` equality.  A `Writer` cannot express this block's superposition, so the sound
 writer arm was unreachable by construction too.  Correcting the semantics was forced, not chosen.
 
-★ **THE NAME MATTERS.**  This was `gadgetPaper_correct` while it was stated against the
-stop-gap `specTripleStabilises`; `survey_basis_rows.py` keys rows on the stem `<block>_correct` and
-does NOT check that the conclusion is a `specTriple`, so carrying the `_correct` name against a
-synonym is exactly how `c8f7ddb1`'s false green happened.  It is `_correct` now because the
-conclusion below really is `specTriple gadgetPaperReq …`.
+**THE NAME MATTERS.**  A `<block>_correct` theorem concludes a `specTriple`, and this one's
+conclusion really is `specTriple gadgetPaperReq …`, not a synonym such as `specTripleStabilises`.
 
-★ NOTHING HERE EVALUATES AN AMPLITUDE.  `gp_runN` is stated at an arbitrary vector in the ancilla-
+NOTHING HERE EVALUATES AN AMPLITUDE.  `gp_runN` is stated at an arbitrary vector in the ancilla-
 and-record-zero subspace, and the parsed `Σ x < 2^n . α(x) · …` lands in it whatever `α` is —
 which is why the `∀α` binder costs one `intro`. -/
 theorem gadgetPaper_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Nat)
@@ -923,7 +841,7 @@ theorem gadgetPaper_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Na
   · rw [gp_runN dim d a n cb hadim hcbdim hacb hne hnc hlt _ hPv hQv]
   · rw [← add_smul, show ((2:ℂ)⁻¹ + (2:ℂ)⁻¹) = 1 by norm_num, one_smul]
 
-/-- ⚠⚠ **THE ANTI-VACUITY WITNESS.**  `gadgetPaper_correct` carries nine hypotheses and an
+/-- **THE ANTI-VACUITY WITNESS.**  `gadgetPaper_correct` carries nine hypotheses and an
     unsatisfiable set would make it prove nothing while going green.  At `d = 0, a = 1, n = 1,
     cb = 2, dim = 3` — the smallest instantiation the block's own `requires` admits — all nine
     are discharged, and the channel is the one `gp_lower_pin1` pins to the corpus by `rfl`. -/
@@ -936,7 +854,7 @@ theorem gadgetPaper_row_is_satisfiable (de : DefEnv) (F : Nat) :
     (by omega) (by omega) (by omega)
     (fun i hi => by omega) (fun i hi => by omega) (fun i hi => by omega)
 
-/-- ★★★★★★ **AND THE ROW IS ABOUT THE CORPUS'S CIRCUIT, NOT A HAND-BUILT ONE.** -/
+/-- **AND THE ROW IS ABOUT THE CORPUS'S CIRCUIT, NOT A HAND-BUILT ONE.** -/
 theorem gadgetPaper_row_is_about_the_corpus_circuit :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("d",0),("a",1),("n",1),("cb",2)]
         (Circ.call "gadgetPaper"
@@ -953,7 +871,7 @@ theorem gadgetPaper_row_is_about_the_corpus_circuit :
   ⟨gp_lower_pin1, gadgetPaper_row_is_satisfiable⟩
 
 
-/-! ## §K ⚠⚠⚠ THE NEGATIVE CONTROL — THE **STRICT** ARM IS FALSE OF THIS VERY CHANNEL
+/-! ## §K The negative control — the strict arm is false of this very channel
 
 A row that passed BOTH arms would prove the change bought nothing.  This is not a numerical
 measurement: it is a theorem that `gadgetPaper`'s channel CANNOT satisfy `specTriple`'s current
@@ -978,7 +896,7 @@ theorem outer_eq_zero (dim : Nat) (w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (h : 
   rw [Fin.eq_zero j]
   simpa using hw0
 
-/-- ★★★★★★ **THE ROW IS NOT SATISFIED BY THE OLD ARM.**  If it were, the record wire would have to
+/-- **THE ROW IS NOT SATISFIED BY THE OLD ARM.**  If it were, the record wire would have to
     come back at `|0⟩` — and the run leaves it maximally mixed.  ⇒ the corrected arm is not a
     weakening for convenience: it is the only arm this block can meet, and the block is the
     corpus's own `primer.prog` text. -/
@@ -1031,7 +949,7 @@ theorem gp_strict_arm_is_false (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < d
 
 end FormalRV.QParamSpec.StabArm
 
-/-! ## §L KERNEL GATES — every declaration this file ships, by `#print axioms`. -/
+/-! ## §L Kernel gates — every declaration this file ships, by `#print axioms`. -/
 #print axioms FormalRV.QParamSpec.StabArm.parAt
 #print axioms FormalRV.QParamSpec.StabArm.parAt_update_of_ne
 #print axioms FormalRV.QParamSpec.StabArm.cxU
@@ -1041,7 +959,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.rzU_zero
 #print axioms FormalRV.QParamSpec.StabArm.rzU_succ
 #print axioms FormalRV.QParamSpec.StabArm.cxU_basis
-#print axioms FormalRV.QParamSpec.StabArm.exp_neg_pi
 #print axioms FormalRV.QParamSpec.StabArm.rzU_basis
 #print axioms FormalRV.QParamSpec.StabArm.cxCom
 #print axioms FormalRV.QParamSpec.StabArm.rzCom
@@ -1050,7 +967,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.cxCom_pure
 #print axioms FormalRV.QParamSpec.StabArm.rzCom_pure
 #print axioms FormalRV.QParamSpec.StabArm.h2
-#print axioms FormalRV.QParamSpec.StabArm.sqrt2_sq
 #print axioms FormalRV.QParamSpec.StabArm.h2_sq
 #print axioms FormalRV.QParamSpec.StabArm.h2_def
 #print axioms FormalRV.QParamSpec.StabArm.h2_star
@@ -1061,8 +977,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.O5
 #print axioms FormalRV.QParamSpec.StabArm.O6
 #print axioms FormalRV.QParamSpec.StabArm.O7
-#print axioms FormalRV.QParamSpec.StabArm.σx_conjTranspose
-#print axioms FormalRV.QParamSpec.StabArm.uc_eval_X_eq
 #print axioms FormalRV.QParamSpec.StabArm.Xw_conjTranspose
 #print axioms FormalRV.Framework.BaseUCom.proj_conjTranspose
 #print axioms FormalRV.QParamSpec.StabArm.outer_smul
@@ -1076,9 +990,7 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_nil
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_cons
-#print axioms FormalRV.QParamSpec.StabArm.σx_proj1_σx
 #print axioms FormalRV.Framework.proj0_σx_eq
-#print axioms FormalRV.QParamSpec.StabArm.σx_proj0_eq
 #print axioms FormalRV.Framework.proj_eq_pad
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_resetAt
 #print axioms FormalRV.Framework.pad_sandwich
@@ -1090,7 +1002,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.forgetRest_blind_mem
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesKetStab
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesKetStab_eq_full
-#print axioms FormalRV.QParamSpec.StabArm.underBinders_mono
 #print axioms FormalRV.QParamSpec.StabArm.satisfiesKetStab_of_two_branches
 #print axioms FormalRV.Framework.pure_diag_one
 #print axioms FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero
@@ -1127,7 +1038,7 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.gp_strict_arm_is_false
 #print axioms FormalRV.QParamSpec.StabArm.gadgetPaperReq
 
-/-- ⚠ ANTI-DRIFT: this file's `qparmspec_def` and the lane's (`CorpusPrimer.gadgetPaperReq`,
+/-- ANTI-DRIFT: this file's `qparmspec_def` and the lane's (`CorpusPrimer.gadgetPaperReq`,
     added in 36e5c2c0) are the SAME parsed block, by `rfl`.  Two `qparmspec_def`s of one block are
     harmless only while this holds; if the `.prog` gains a second `gadgetPaper` this goes RED. -/
 theorem gadgetPaperReq_is_the_lane_one :

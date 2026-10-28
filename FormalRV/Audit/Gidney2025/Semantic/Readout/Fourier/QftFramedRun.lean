@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedTrip
 
 /-!
-The whole framed `gQftMeasure` readout on the branch invariant. The unit is its first stage
-followed by `w - 1` trips (`commandG`), with the stage and adder calls abstract commands that
-meet their rows (`StageRows`, `AdderRows`). From the canonical family of no stage, the unit ends
-in the canonical family of `w` stages: classical on the `w` readout slots, each reading `r`
-holding the spectator family at readout word `r`, with every adder's records forgotten.
+# The whole framed `gQftMeasure` readout on the branch invariant
+
+This module runs the whole framed `gQftMeasure` readout on the branch invariant. The unit is its first stage
+followed by `w - 1` trips (`commandG`), with the stage and adder calls abstract commands that meet their
+rows (`StageRows`, `AdderRows`). `trip_step` moves the canonical family of `u` stages to the pre-stage
+family, and `run` shows that from the canonical family of no stage the unit ends in the canonical family of
+`w` stages: classical on the `w` readout slots, each reading `r` holding the spectator family at readout
+word `r`, with every adder's records forgotten.
 -/
 
 set_option autoImplicit false
@@ -26,7 +29,7 @@ open HoareQftMeasureSteps (kickFold_rest)
 open HoareAddNoCarryLabels (addAct)
 open HoareAddNoCarryChain (recsD mem_recsD)
 open HoareLoop3Coherent (BrInv keyL)
-open HoareLoop1Coherent (trunc trunc_lt brInv_congr brInv_start AdderAdm)
+open HoareLoop1Coherent (trunc trunc_lt brInv_start AdderAdm)
 
 /-! ### The unit with abstract callee commands -/
 
@@ -105,7 +108,7 @@ theorem adm_after_kick (u m : Nat) (hu : 1 ≤ u) (huw : u < Q.w) (hm : m < 2 ^ 
       (fun j hj ↦ by simp only [Qr_w, Qr_base] at hj ⊢; omega)
       (fun j hj ↦ by simp only [Qr_cb] at hj ⊢; omega)
 
-/-- ★ Trip `u` moves the canonical family of `u` stages to the pre-stage family. -/
+/-- Trip `u` moves the canonical family of `u` stages to the pre-stage family. -/
 theorem trip_step (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
     (B : List Nat) (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < adderRec Q.w Q.g Q.cb u)
     (C : BaseCom Q.dim) (R : AdderRows Q u C) (rho : DensityMat Q.dim)
@@ -177,7 +180,7 @@ theorem run_trips (Ca Cs : Nat → BaseCom Q.dim)
     rw [show 1 + n + 1 = n + 1 + 1 by omega] at I2
     exact I2
 
-/-- ★ The whole unit: from the canonical family of no stage to that of `w` stages. -/
+/-- The whole unit: from the canonical family of no stage to that of `w` stages. -/
 theorem run (Ca Cs : Nat → BaseCom Q.dim)
     (hA : ∀ u, 1 ≤ u → u < Q.w → AdderRows Q u (Ca u))
     (hS : ∀ u, u < Q.w → StageRows Q u (Cs u)) (rho : DensityMat Q.dim)
@@ -189,7 +192,7 @@ theorem run (Ca Cs : Nat → BaseCom Q.dim)
   have hst := brInv_start (dim := Q.dim) [] (SS Q 0) (pamp Q α 0 0) (clab Q 0 0) rho hpos
     (by rw [h0])
   have I00 : BrInv (Wr Q 0) [] (SS Q 0) (pamp Q α 0) (clab Q 0) rho :=
-    brInv_congr (W := Wr Q 0) hst (fun w hw ↦ absurd hw List.not_mem_nil)
+    FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (W := Wr Q 0) hst (fun w hw ↦ absurd hw List.not_mem_nil)
       (fun m hm x _ ↦ by
         have : m = 0 := by simpa [Wr] using hm
         subst this; rfl)

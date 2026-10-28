@@ -1,70 +1,51 @@
-/-
-  FormalRV.Descent.PPMCompile
-  ───────────────────────────
-  **COMPILING THE `Circ` PROGRAM AST DOWN TO A PPM PROGRAM, BY INDUCTIVE RULES, WITH THE
-  SEMANTICS INHERITED RATHER THAN RE-PROVED.**
-
-  ## What this adds, and what it reuses
-
-  The repo already proves `Gate → PPM` compilation correct:
-
-    * `gateRots`            (PauliRotation/Compiler/GateBridge.lean:52) — the Clifford+T
-      dictionary.  `CCX ↦ H · CCZ · H` with `CCZ` = SEVEN `π/8` rotations, so the non-Clifford
-      reduction happens HERE and nowhere else.
-    * `lowerFlat`           (…/ToPPM/Lowering.lean:107) — rotations ↦ PPM teleport blocks.
-    * `lowerGate_denote`    (…/ToPPM/GadgetLowering.lean:108) — **the compilation-correctness
-      theorem**: on EVERY measurement branch the lowered PPM program realises `applyMat m g`,
-      up to an explicit branch scalar and global phase.
-
-  What did not exist is the same statement one level up, for the PROGRAM language `Circ` — which
-  is where loops, parameter-level branching and register embedding live.  This module supplies it
-  WITHOUT re-proving any semantics:
-
-    §1  `Circ.rots?` — the compiler, as inductive rules on the `Circ` AST.  Structure is
-        preserved arm for arm (`seq ↦ ++`, `embed ↦ offset`, `ite ↦ ite`, all three loop forms
-        ↦ the matching fold); only the three reversible leaves translate.
-    §2  **RULE-BY-RULE SOUNDNESS** — one lemma per translation rule, each with a LOCAL
-        obligation, in the standard PL discipline.  `S_Seq` assumes its two subprograms are
-        already correctly compiled and establishes the composite; `S_CX` mentions `CX` and
-        nothing else.  `soundAt` is then ONE RULE APPLICATION PER CONSTRUCTOR — all the
-        mathematics is in the rules, which is what makes each obligation separately checkable.
-        Every rule carries its own `#verify_clean`.
-
-        This is the discipline the tiers below ALREADY follow; §2 reuses their rules verbatim
-        rather than restating any semantics:
-
-          | tier               | leaf rules                                    | composition        |
-          |--------------------|-----------------------------------------------|--------------------|
-          | rotation           | `xGate_rots_applyNat` `cnot_rots_applyNat`    | `seqDenote_append` |
-          |                    | `ccx_rots_applyNat`                           | + `applyMat_seq`   |
-          | PPM                | the four `lowerRot` branch rules              | `progDenote_append'`|
-          | **program (here)** | `S_X` `S_CX` `S_CCX`                          | **`S_Seq`**        |
-    §3  `toPPM?_denote` — compilation correctness, obtained by transporting `lowerGate_denote`
-        along §2.  No new semantics.
-    §3b `toPPM?_magicT` — **the source anchor**: the magic-`T` budget of the compiled program
-        equals the source's own `Gate.tcount`.  An erasing compiler passes every structural and
-        count-composition law; it cannot pass this.
-    §4  the vanilla-Shor modular multiplier, compiled, with its size visible.
-    §5  TOTALITY: `ctrlAnc` makes quantum control TOTAL (one fresh ancilla per Toffoli,
-        where `Gate.ctrlBy` returns `none`), proved correct by `applyNat_ctrlAnc`.
-
-  ## The fragment boundary is in the theorem, not in a docstring
-
-  `rots?` returns `none` on `H`, `Rz`, `measure`, `cif`, `prim`, an un-inlined `call`, an
-  unresolved `inv`, and `ctrl`; §2 carries `c.ctrlFree = true` as a hypothesis, following the
-  repo's own `applyNat_eq_toGate` (ProgramAdapters/CircGateBridge.lean:116).
-
-  ⚠ **`shorProgram` itself is NOT in this fragment** — it is three `prim`s wrapped around
-  `ctrl (var "j") (…)`, and `Gate.ctrlBy .CCX = none` (GateLang.lean:966), so `Circ.cost?` is
-  ALREADY `none` on it before any descent exists.  §4 compiles the modular multiplier, which is
-  the QPE loop body with the control wrapper removed.  That is a strictly smaller object than
-  the frozen program and is labelled as such.
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.GadgetLowering
 import FormalRV.QParam.GateLang
 import FormalRV.Shor.Program.Gadgets
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Compiling `Circ` programs to PPM by inductive rules
+
+This module compiles the `Circ` program AST to Pauli rotations (`Circ.rots?`) and to a PPM program
+(`Circ.toPPM?`) by one rule per constructor, keeping `seq`, `embed`, `ite` and the loops structural. It
+proves soundness rule by rule (`S_X` through `S_ForRangeDown`) and assembles it in `soundAt`, then
+derives compilation correctness `toPPM?_denote` from the existing `lowerGate_denote` and the T-count
+anchor `toPPM?_magicT`. A final section makes quantum control total by ancilla mediation, with
+`applyNat_ctrlAnc`.
+
+## What is reused
+
+The `Gate → PPM` tier is already proved: `gateRots` is the Clifford+T dictionary (`CCX ↦ H·CCZ·H`
+with `CCZ` as seven `π/8` rotations, the only place the non-Clifford reduction happens),
+`lowerFlat` lowers rotations to PPM teleport blocks, and `lowerGate_denote` shows that on every
+measurement branch the lowered program realises `applyMat m g` up to an explicit branch scalar and
+global phase. This module adds the same statement for the program language `Circ`, where loops,
+parameter-level branching and register embedding live, without re-proving any semantics.
+
+## Map
+
+* §1 `Circ.rots?`: structure is preserved arm for arm (`seq ↦ ++`, `embed ↦` offset, `ite ↦ ite`,
+  each loop form to the matching fold); only the three reversible leaves translate.
+* §2 one soundness lemma per rule, each with a local obligation (`S_Seq` assumes its two
+  subprograms are already correctly compiled; `S_CX` mentions only `CX`), so `soundAt` is one
+  rule application per constructor. The leaf rules reuse `xGate_rots_applyNat`,
+  `cnot_rots_applyNat` and `ccx_rots_applyNat`, composed by `seqDenote_append` and `applyMat_seq`.
+* §3 `toPPM?_denote`, by transport of `lowerGate_denote` along §2; §3b `toPPM?_magicT`, the magic-`T`
+  budget of the compiled program equals the source's `Gate.tcount`, which an erasing compiler
+  cannot satisfy.
+* §4 the vanilla-Shor modular multiplier `shorArith`, compiled, with its size shown.
+* §5 `ctrlAnc` makes quantum control total (one fresh ancilla per Toffoli), proved by
+  `applyNat_ctrlAnc`.
+
+## Fragment boundary
+
+`rots?` returns `none` on `H`, `Rz`, `measure`, `cif`, `cifPar`, `prim`, an un-inlined `call` and
+`ctrl`, and §2 carries `c.ctrlFree = true` as a hypothesis, as `applyNat_eq_toGate` does; §5's
+`ctrlAnc` is not yet threaded into `rots?`. The QPE program itself is therefore outside the
+fragment, since its body is under a `ctrl`: §4 compiles the modular multiplier, the QPE loop body
+with the control wrapper removed, a strictly smaller object.
+-/
 
 namespace FormalRV.PauliRotation
 open FormalRV.PPM.Prog
@@ -116,20 +97,11 @@ open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework (Gate update update_apply)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Resource (width)
 
 
-/-! ## §0. `gateShift` algebra (needed for `embed`). -/
-
-theorem gateShift_gateShift (o p : Nat) : ∀ g : Gate,
-    gateShift o (gateShift p g) = gateShift (o + p) g := by
-  intro g; induction g with
-  | I => rfl
-  | X q => simp [gateShift, Nat.add_assoc]
-  | CX a b => simp [gateShift, Nat.add_assoc]
-  | CCX a b c => simp [gateShift, Nat.add_assoc]
-  | seq g h ih1 ih2 => simp [gateShift, ih1, ih2]
+/-! ## §0. `gateShift` algebra (needed for `embed`): `gateShift_gateShift` is in `GateLang`. -/
 
 /-- Compiling a shifted `seq` distributes: this is what makes the loop cases work. -/
 theorem gateRots_shift_seq (off : Nat) (g h : Gate) :
@@ -138,7 +110,7 @@ theorem gateRots_shift_seq (off : Nat) (g h : Gate) :
 
 @[simp] theorem gateRots_shift_I (off : Nat) : gateRots (gateShift off .I) = [] := rfl
 
-/-! ## §1. THE COMPILER — inductive rules on the `Circ` AST.
+/-! ## §1. The compiler — inductive rules on the `Circ` AST.
 
 `rots?` walks the program AST and emits the **Clifford+T rotation sequence**: this is where
 non-Clifford gates are reduced, by the existing dictionary (`gateRots`), which sends
@@ -243,7 +215,7 @@ theorem foldr_bridge (off : Nat) (F : Nat → Option (List Rot)) (G : Nat → Op
           | none => simp [h k, hg, hf]
           | some g' => simp [h k, hg, hf, gateRots_shift_seq]
 
-/-! ## §2. RULE-BY-RULE SOUNDNESS.
+/-! ## §2. Rule-by-rule soundness.
 
 Standard PL discipline: **one lemma per translation rule, each with a LOCAL obligation.**  The
 rule for `seq` assumes its two subprograms are already correctly compiled and establishes the
@@ -274,7 +246,7 @@ theorem S_X (env aenv off) (q : GExpr) : SoundAt env aenv off (.X q) := rfl
 theorem S_CX (env aenv off) (a b : GExpr) : SoundAt env aenv off (.CX a b) := rfl
 theorem S_CCX (env aenv off) (a b c : GExpr) : SoundAt env aenv off (.CCX a b c) := rfl
 
-/-! ### Out-of-fragment rules.  Both sides are `none`; the boundary is IN the theorem. -/
+/-! ### Out-of-fragment rules.  Both sides are `none`; the boundary is in the theorem. -/
 
 theorem S_H (env aenv off) (q : GExpr) : SoundAt env aenv off (.H q) := rfl
 theorem S_Rz (env aenv off) (q k : GExpr) : SoundAt env aenv off (.Rz q k) := rfl
@@ -286,7 +258,7 @@ theorem S_Prim (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.prim n args) := rfl
 theorem S_Call (env aenv off) (n : String) (args : List GExpr) :
     SoundAt env aenv off (.call n args MapExpr.idM) := rfl
-/-! ### Structural rules.  **Each hypothesis is the sub-obligation** — that is the point. -/
+/-! ### Structural rules.  Each hypothesis is the sub-obligation — that is the point. -/
 
 /-- `[S-Seq]`  Assume both subprograms compile correctly; then so does their composition. -/
 theorem S_Seq {env aenv off} {a b : Circ}
@@ -350,7 +322,7 @@ theorem S_ForRangeDown {env aenv off} {v : String} {hi : GExpr} {b : Circ}
   show _ = (((List.range _).reverse).foldl _ (some Gate.I)).map _
   exact foldl_bridge off _ _ (fun k => hb k) _ (some []) (some Gate.I) rfl
 
-/-! ### `ctrl` — the ONE rule with no local proof.
+/-! ### `ctrl` — the one rule with no local proof.
 
 `Circ.rots?` refuses `ctrl` and `Circ.toGate?` does not, so `SoundAt` is FALSE there in general
 and no rule can be stated.  §5 supplies the missing ingredient (`applyNat_ctrlAnc`: quantum
@@ -359,7 +331,7 @@ control context through `rots?` and replacing `toGate?` with `ctrlAnc ∘ toGate
 reference.  Until then the assembly below carries `ctrlFree` — the boundary is a hypothesis of
 the theorem, not a remark in a docstring. -/
 
-/-- **★ ASSEMBLY.**  One rule application per constructor.  All the mathematics is in the rules;
+/-- **ASSEMBLY.**  One rule application per constructor.  All the mathematics is in the rules;
 this is bookkeeping, which is what a rule-by-rule presentation is for. -/
 theorem soundAt : ∀ (c : Circ), c.ctrlFree = true →
     ∀ (env : VarEnv) (aenv : ArrEnv) (off : Nat), SoundAt env aenv off c := by
@@ -401,7 +373,7 @@ theorem rots?_eq_toGate? (c : Circ) (hf : c.ctrlFree = true)
   soundAt c hf env aenv off
 
 
-/-! ## §3. COMPILATION CORRECTNESS — inherited from `lowerGate_denote`. -/
+/-! ## §3. Compilation correctness — inherited from `lowerGate_denote`. -/
 
 /-- The compiled PPM program, in closed form. -/
 theorem toPPM?_eq (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : ArrEnv)
@@ -409,7 +381,7 @@ theorem toPPM?_eq (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : Arr
     Circ.toPPM? env aenv off a s c = some (lowerFlat a s (gateRots (gateShift off g))) := by
   simp [Circ.toPPM?, rots?_eq_toGate? c hf env aenv off, hg]
 
-/-- **★★ COMPILATION CORRECTNESS.**  The PPM program obtained by walking the `Circ` AST
+/-- **COMPILATION CORRECTNESS.**  The PPM program obtained by walking the `Circ` AST
 realises, ON EVERY MEASUREMENT BRANCH, the program's own `Gate`-IR basis-state semantics
 `applyMat`, up to the explicit branch scalar and global phase.
 
@@ -432,7 +404,7 @@ theorem toPPM?_denote (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv :
   cases hP
   exact lowerGate_denote m (gateShift off g) hops hw ω outs ψ
 
-/-! ## §3b. THE SOURCE ANCHOR — the magic budget on the compiled object IS the source's T-count. -/
+/-! ## §3b. The source anchor — the magic budget on the compiled object is the source's T-count. -/
 
 theorem tcount_gateShift (off : Nat) : ∀ g : Gate,
     FormalRV.Framework.Gate.tcount (gateShift off g) = FormalRV.Framework.Gate.tcount g := by
@@ -443,7 +415,7 @@ theorem tcount_gateShift (off : Nat) : ∀ g : Gate,
   | CCX a b c => rfl
   | seq g h ih1 ih2 => simp [gateShift, FormalRV.Framework.Gate.tcount, ih1, ih2]
 
-/-- **★★ THE ANCHOR.**  The number of magic `T` states the compiled PPM program consumes equals
+/-- **THE ANCHOR.**  The number of magic `T` states the compiled PPM program consumes equals
 the `T`-count of the source program's own `Gate` semantics.
 
 This is the obligation that makes the resource column mean something: an ERASING compiler (one
@@ -459,7 +431,7 @@ theorem toPPM?_magicT (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv :
   show (gateRots (gateShift off g)).countP _ = _
   rw [gateRots_countPi8 (gateShift off g), tcount_gateShift]
 
-/-! ## §4. THE VANILLA SHOR ARITHMETIC, COMPILED. -/
+/-! ## §4. The vanilla Shor arithmetic, compiled. -/
 
 open FormalRV.Shor.Program.Gadgets (shorGadgets)
 
@@ -489,7 +461,7 @@ def shorArithPPM (bits N a ainv W : Nat) : Option PPMProg :=
 #guard ((shorArith 2 3 2 2).cost? [] []).map Cost.t = some 448
 
 
-/-! ## §5. TOTALITY: quantum control, made total by ancilla mediation. -/
+/-! ## §5. Totality: quantum control, made total by ancilla mediation. -/
 
 
 /-- **TOTAL quantum control.**  `Gate.ctrlBy` (GateLang.lean:962) returns `none` on `CCX`
@@ -509,7 +481,7 @@ def ctrlAnc (c : Nat) : Nat → Gate → Gate × Nat
       let s := ctrlAnc c r.2 h
       (.seq r.1 s.1, s.2)
 
-/-! ### Numeric validation BEFORE any proof (the repo's own standing rule). -/
+/-! ### Numeric validation before any proof (the repo's own standing rule). -/
 
 def bitsOf (n : Nat) : Nat → Bool := fun i => n.testBit i
 def cToff : Gate := (ctrlAnc 3 4 (.CCX 0 1 2)).1
@@ -575,7 +547,7 @@ theorem ctrlAnc_mono (c : Nat) : ∀ (g : Gate) (anc : Nat), anc ≤ (ctrlAnc c 
   | CCX a b t => intro anc; exact Nat.le_succ _
   | seq p q ihp ihq => intro anc; exact Nat.le_trans (ihp anc) (ihq _)
 
-/-- **★★ TOTAL CONTROL IS CORRECT.**  With one fresh ancilla per Toffoli, the controlled gate
+/-- **TOTAL CONTROL IS CORRECT.**  With one fresh ancilla per Toffoli, the controlled gate
 acts as `g` when the control is set and as the identity when it is not — and every ancilla is
 restored, which is what the equation says (the right-hand side never mentions them). -/
 theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Bool),
@@ -644,8 +616,8 @@ theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Boo
       · simp [hfc]
 
 
-/-! ## §6. Axiom-cleanliness gates.  These are `#verify_clean` (build-FAILING), not
-`#print axioms` (an info message a `sorry` walks straight past).  These are the FIRST such
+/-! ## §6. Axiom-cleanliness gates.  These are `#verify_clean` (build-failing), not
+`#print axioms` (an info message a `sorry` walks straight past).  These are the first such
 gates below the logic level: `PauliRotation/` and `PPM/` carry zero. -/
 
 #verify_clean FormalRV.PauliRotation.lowerFlat_append

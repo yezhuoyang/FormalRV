@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTFold
 
+/-!
+# The ideal IQFT's full-state row, for any define table
+
+This module states, in namespace `CxIQFT`, the full-state row of the ideal inverse QFT whose spec text is
+shared by GE2021's `gIdealIQFT` and CainXu2026's `cxIQFT`. Only the `requires` differ, CainXu2026's
+carrying extra layout conjuncts; `iqft_decode` and `iqft_encode` read and produce the six conjuncts both
+share, and `iqft_fold_of_facts` derives the fold's side conditions from them. The row for any table and
+spec carrying the shared text is `iqft_block`, with its pair action `iqft_rowAct`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -14,7 +24,7 @@ namespace CxIQFT
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqft_toI_sub)
 open GEWordContract
 open Matrix
@@ -60,7 +70,7 @@ theorem omega_val {de : DefEnv} {fu : Nat} {cc : Ctx} (X Y N : SExpr) (x y n : N
   have hK : SExpr.evalF de fu cc ((X.mul Y).neg) = -(((x * y : Nat) : ℂ)) := by
     conv_lhs => rw [SExpr.evalF]
     congr 1
-    exact valN_mul _ _ _ _ _ _ _ hX hY
+    exact evalF_mul_nat _ _ _ _ _ _ _ hX hY
   have hne : ((2 ^ n : Nat) : ℂ) ≠ 0 := by
     have hpos : (0 : Nat) < 2 ^ n := Nat.two_pow_pos _
     exact Nat.cast_ne_zero.mpr (by omega)
@@ -85,7 +95,7 @@ theorem invSqrt_val {de : DefEnv} {fu : Nat} {cc : Ctx} (P : SExpr) (p : Nat)
   rw [show SExpr.evalF de fu cc ((SExpr.lit 1).div P.sqrt)
         = SExpr.evalF de fu cc (SExpr.lit 1) / SExpr.evalF de fu cc P.sqrt from by
       conv_lhs => rw [SExpr.evalF]]
-  rw [valN_lit, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
+  rw [evalF_lit_any, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
   norm_num
 
 /-! ### The column's values -/
@@ -97,7 +107,7 @@ variable {de : DefEnv} (L : IQRLk de) {cc : Ctx} {w E M nA : Nat} (h : IQFTPar c
 
 include h in
 theorem mw_val (fu : Nat) : SExpr.evalF de fu cc MwE = ((M * w : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.lM) (valN_var _ _ _ _ _ h.lw)
+  evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.lM) (valN_var _ _ _ _ _ h.lw)
 
 include h in
 theorem nb_val (fu : Nat) (hle : nA ≤ M * w) :
@@ -112,7 +122,7 @@ theorem fcoef_val (F : Nat) (hle : nA ≤ M * w) :
           * ph (v / 2 ^ nA * revN (M * w - nA) (getRegN z (E + nA) (M * w - nA)))
             (M * w - nA)) := by
   have hp : ∀ fu, SExpr.evalF de fu cc ((SExpr.lit 2).pow (.var "nA")) = ((2 ^ nA : Nat) : ℂ) :=
-    fun fu ↦ valN_pow _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.ln)
+    fun fu ↦ valN_pow _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.ln)
   have hA : SExpr.evalF de (F + 3) cc aRevE = ((revN nA (getRegN z E nA) : Nat) : ℂ) :=
     rev_value L (F + 1) cc _ _ _ nA
     (getReg_value de L.get (F + 1) cc _ _ _ z E nA (valN_var _ _ _ _ _ hz)
@@ -121,15 +131,15 @@ theorem fcoef_val (F : Nat) (hle : nA ≤ M * w) :
       = ((revN (M * w - nA) (getRegN z (E + nA) (M * w - nA)) : Nat) : ℂ) :=
     rev_value L (F + 1) cc _ _ _ (M * w - nA)
     (getReg_value de L.get (F + 1) cc _ _ _ z (E + nA) (M * w - nA) (valN_var _ _ _ _ _ hz)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln))
       (nb_val h _ hle)) (nb_val h _ hle)
   rw [fcoefE, evalF_mul_any, evalF_mul_any,
-    invSqrt_val _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (mw_val h _)),
+    invSqrt_val _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (mw_val h _)),
     omega_val aRevE vLoE _ _ _ nA hA (valN_mod _ _ _ _ _ v _ (valN_var _ _ _ _ _ hv) (hp _)
       (Nat.two_pow_pos _)) (hp _),
     omega_val bRevE vHiE _ _ _ (M * w - nA) hB
       (valN_fdiv _ _ _ _ _ v _ (valN_var _ _ _ _ _ hv) (hp _) (Nat.two_pow_pos _))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (nb_val h _ hle))]
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (nb_val h _ hle))]
 
 include L h hz hv in
 theorem famp_val (F : Nat) (hle : nA ≤ M * w) :
@@ -163,16 +173,16 @@ theorem iqft_evals {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA dim : Nat}
       toI (SExpr.evalF de fu cc ((SExpr.var "expWire").add MwE)) = ((E + M * w : Nat) : ℤ) ∧
       toI (SExpr.evalF de fu cc nBE) = (M * w : ℤ) - (nA : ℤ) := by
   have e0 : toI (SExpr.evalF de fu cc (SExpr.lit 0)) = (0 : ℤ) := by
-    rw [valN_lit]; exact toI_cast 0
+    rw [evalF_lit_any]; exact toI_natCast 0
   have enA : toI (SExpr.evalF de fu cc (SExpr.var "nA")) = (nA : ℤ) := by
-    rw [valN_var _ _ _ _ _ h.ln]; exact toI_cast nA
+    rw [valN_var _ _ _ _ _ h.ln]; exact toI_natCast nA
   have ewE : toI (SExpr.evalF de fu cc (SExpr.var "wExp")) = (w : ℤ) := by
-    rw [valN_var _ _ _ _ _ h.lw]; exact toI_cast w
+    rw [valN_var _ _ _ _ _ h.lw]; exact toI_natCast w
   have edim : toI (SExpr.evalF de fu cc (SExpr.var "dim")) = (dim : ℤ) := by
-    rw [valN_var _ _ _ _ _ hd]; exact toI_cast dim
+    rw [valN_var _ _ _ _ _ hd]; exact toI_natCast dim
   have eHI : toI (SExpr.evalF de fu cc ((SExpr.var "expWire").add MwE))
       = ((E + M * w : Nat) : ℤ) := by
-    rw [valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (mw_val h _)]; exact toI_cast _
+    rw [evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (mw_val h _)]; exact toI_natCast _
   have eNB : toI (SExpr.evalF de fu cc nBE) = (M * w : ℤ) - (nA : ℤ) := by
     have hsub : SExpr.evalF de fu cc nBE
         = SExpr.evalF de fu cc MwE - SExpr.evalF de fu cc (SExpr.var "nA") := by
@@ -187,7 +197,7 @@ theorem iqft_mod_eval {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA : Nat}
     toI (SExpr.evalF de fu cc ((SExpr.var "nA").mod (SExpr.var "wExp")))
       = ((nA % w : Nat) : ℤ) := by
   rw [valN_mod _ _ _ _ _ nA w (valN_var _ _ _ _ _ h.ln) (valN_var _ _ _ _ _ h.lw) hw]
-  exact toI_cast _
+  exact toI_natCast _
 
 theorem iqft_decode {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA dim : Nat}
     (h : IQFTPar cc w E M nA) (hd : cc.lookupVar "dim" = (dim : ℂ))
@@ -219,7 +229,7 @@ theorem iqft_decode {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA dim : Nat}
     omega
   exact ⟨hwE, hmod, hlt, hhi, hdimN⟩
 
-/-- ★ the six shared conjuncts, from the layout facts: `iqft_decode`'s converse -/
+/-- the six shared conjuncts, from the layout facts: `iqft_decode`'s converse -/
 theorem iqft_encode {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA dim : Nat}
     (h : IQFTPar cc w E M nA) (hd : cc.lookupVar "dim" = (dim : ℂ)) (hw : 0 < w)
     (hmod : nA % w = 0) (hlt : nA < M * w) (hhi : M * w - nA ≤ nA) (hfit : E + M * w ≤ dim) :
@@ -279,9 +289,9 @@ theorem iqft_colQ (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
   rw [fullKet2_toVecF de (F + 3) dim (ampCtx c a) "v" MwE fampE foutE (M * w) _ _ (by decide)
     hd (fun z ↦ mw_val (iqfp_amp (c := c.withVar "z" (z : ℂ)) ⟨lk_ne _ (by decide) h.lw,
         lk_ne _ (by decide) h.le, lk_ne _ (by decide) h.lM, lk_ne _ (by decide) h.ln⟩ a) _)
-    (fun z v ↦ famp_val L (hp z v) (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F
+    (fun z v ↦ famp_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F
       (by omega))
-    (fun z v ↦ fout_val L (hp z v) (lk_ne _ (by decide) (lk_top _ _ _)) (lk_top _ _ _) F)]
+    (fun z v ↦ fout_val L (hp z v) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) (lookupVar_withVar_shadows _ _ _) F)]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
 
 /-- the column's wires cover the machine -/
@@ -306,7 +316,7 @@ theorem iqft_block (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
     (GEFullStatePilot.fullKet2Body "v" MwE fampE foutE) id (iqftState dim E w nA M)
     hbind hA hE hd ?_ ?_ ?_ ?_
   · intro a _ z
-    exact valN_var _ _ _ _ _ (lk_top _ _ _)
+    exact valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)
   · intro a hr
     obtain ⟨_, _, hlt, _, _⟩ := hfacts a hr
     exact iqft_colQ L F dim w E M nA c h hd hlt a
@@ -317,7 +327,7 @@ theorem iqft_block (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
     exact hact h1 h2 h3 h4 h5
 
 include L hA hE hbind in
-/-- ★ the row's pair action, read from the row alone -/
+/-- the row's pair action, read from the row alone -/
 theorem iqft_rowAct (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hlt : nA < M * w)
     (hreq : ∀ a, SProp'.holds de (F + 3) (ampCtx c a) b.requires)
@@ -325,7 +335,7 @@ theorem iqft_rowAct (F dim w E M nA : Nat) (c : Ctx) (h : IQFTPar c w E M nA)
     PairAction C id (iqftState dim E w nA M) :=
   pairAction_of_blockR b de (F + 3) dim c C (.var "z")
     (GEFullStatePilot.fullKet2Body "v" MwE fampE foutE) id (iqftState dim E w nA M)
-    hbind hA hE hd (fun _ _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _))
+    hbind hA hE hd (fun _ _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
     (fun a _ ↦ iqft_colQ L F dim w E M nA c h hd hlt a)
     (fun a _ ↦ iqft_colW F dim w E M nA c h hd a) hreq hrow
 

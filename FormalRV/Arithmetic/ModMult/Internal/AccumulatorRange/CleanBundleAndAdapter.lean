@@ -8,10 +8,23 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.InverseAndInPlace
 
-namespace FormalRV.BQAlgo
+/-!
+# In-place modular multiplier clean bundle and MultiplyCircuitProperty bridge
+
+This module proves `modmult_inplace_candidate_clean`: after `modmult_inplace_candidate` acts on
+`modmult_input_F bits x 0`, the decoded target and read registers are `0`, the flag and top-carry bits
+are `false`, and the multiplier register holds `(a * x) % N`. It then connects the internal layout to
+the external `encodeDataZeroAnc` layout through shift lemmas (`Gate.applyNat_shift_at_lo`,
+`Gate.applyNat_shift_at_hi`, `Gate.shift_wellTyped`) and the self-inverse register adapter
+(`encode_to_mult_adapter_correct`, `encode_to_mult_adapter_involution`), giving
+`modmult_MCP_gate_apply_encode`, which maps the encoding of `x` to that of `(a * x) % N`. The headline
+`modmult_correct` (`ModMultCorrectness`) turns it into `FormalRV.SQIRPort.MultiplyCircuitProperty`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 77 — Task 6: Clean workspace bundle for in-place wrapper. -/
+/-! ## Task 6: Clean workspace bundle for in-place wrapper. -/
 
 /-- **In-place modular multiplier candidate, target decoded.** -/
 theorem modmult_inplace_candidate_target_decode
@@ -322,7 +335,7 @@ theorem encode_to_mult_adapter_correct
           exact encodeDataZeroAnc_oob h_anc_pos
                 (by omega : bits + sqir_modmult_rev_anc bits ≤ bits + (q - bits))
 
-/-! ## Tick 78 — Adapter involution + reverse direction. -/
+/-! ## Adapter involution + reverse direction. -/
 
 /-- **General reverse-register-swap involution.**  Applying
 `reverse_register_swap n offsetA offsetB` twice yields identity, given
@@ -462,20 +475,4 @@ theorem modmult_MCP_gate_wellTyped
   · exact modmult_inplace_shifted_wellTyped bits N a ainv hbits hN_pos hN hN2
   · exact encode_to_mult_adapter_wellTyped bits hbits
 
-/-! ## Tick 78 — Task 7: MultiplyCircuitProperty bridge. -/
-
-/-- **HEADLINE: MCP-layout gate satisfies `MultiplyCircuitProperty`.** -/
-theorem modmult_MCP_gate_satisfies_MultiplyCircuitProperty
-    (bits N a ainv : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)
-    (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
-    (h_ainv_le : ainv ≤ N) (h_inv : (a * ainv) % N = 1) :
-    FormalRV.SQIRPort.MultiplyCircuitProperty a N bits (sqir_modmult_rev_anc bits)
-      (Gate.toUCom (modmult_total_dim bits) (modmult_MCP_gate bits N a ainv)) := by
-  unfold modmult_total_dim
-  apply toUCom_satisfies_MultiplyCircuitProperty_of_applyNat_encodeDataZeroAnc
-    (modmult_MCP_gate_wellTyped bits N a ainv hbits hN_pos hN hN2)
-    hN
-  intro x hx
-  exact modmult_MCP_gate_apply_encode bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv
-
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

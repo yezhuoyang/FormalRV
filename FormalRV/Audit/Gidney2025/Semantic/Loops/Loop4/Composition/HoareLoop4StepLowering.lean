@@ -30,7 +30,7 @@ open HoareLoop4Admission (stepParameters stepSize)
 open HoareLoop4Window (body callEnv)
 open HoareLoop4AdderReadout (recordBase nextBase next_base_value)
 
-/-! ## §1 THE PARSED BODY, STATEMENT BY STATEMENT -/
+/-! ## §1 The parsed body, statement by statement -/
 
 def wE : GExpr := .var "w4"
 def fE : GExpr := .var "f"
@@ -104,7 +104,7 @@ theorem params_shape : ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop4Step" =
 def substitution (v : String → Nat) : List (String × GExpr) :=
   params.zip (params.map (fun s ↦ .lit (v s)))
 
-/-! ## §2 THE LOWERED COMMAND -/
+/-! ## §2 The lowered command -/
 
 /-- the low half of the address -/
 def half (v : String → Nat) : Nat := v "w4" / 2
@@ -193,7 +193,7 @@ theorem prefix_eq (v : String → Nat) :
       Com.useq (subCmd v) (.useq (mx1Cmd v) (HoareModAddBackPlacement.command (v "dim")
         (v "accBase") (v "f") (v "trunc") (nextBase v) (v "f"))) := rfl
 
-/-! ## §3 EVALUATION OF THE SUBSTITUTED EXPRESSIONS -/
+/-! ## §3 Evaluation of the substituted expressions -/
 
 section eval
 variable (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
@@ -230,9 +230,9 @@ theorem ev_relBase : (relBaseE.subst (substitution v)).eval env aenv = relBase v
 
 end eval
 
-/-! ## §4 THE LOWERING -/
+/-! ## §4 The lowering -/
 
-/-- ★ the literal instantiation of all ten formals lowers to `command`, at any caller
+/-- the literal instantiation of all ten formals lowers to `command`, at any caller
 environment: every callee through its own maintained lowering. -/
 theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
@@ -432,7 +432,7 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
   rw [elab_seq]
   exact toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ (relHigh (G + 7)) (copy (G + 14))
 
-/-- ★ the actual parsed call, arguments evaluated once by QParam's call-by-value rule -/
+/-- the actual parsed call, arguments evaluated once by QParam's call-by-value rule -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hf : 1 ≤ v "f") (args : List GExpr)
@@ -446,7 +446,7 @@ theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   rw [elab_call_idM gGadgets aenv (G + 33) env hd args rfl, hp, hb, hl]
   exact instantiated_lower G v aenv env tb hT hf
 
-/-! ## §5 THE PREFIX, AT THE CALLEE ENVIRONMENT (what `parsed_prefix_with_frame` pins to) -/
+/-! ## §5 The prefix, at the callee environment (what `parsed_prefix_with_frame` pins to) -/
 
 /-- the nine-statement prefix's lowering at the callee environment: the fourth-loop modules'
 own commands, in their own grouping -/

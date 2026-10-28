@@ -1,9 +1,16 @@
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfArithmeticConsume
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfCleanupConsume
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfSubCleanup
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3AddBackMarginal
 
-/-! Compose the corrected lookup arithmetic with its conditional add-back row.
-The three arithmetic/release rows are consumed, including the exact branch phase.
-Readout source-row consumption and the parsed parent binding are separate obligations. -/
+/-!
+# ANF lookup arithmetic with its conditional add-back: definitions
+
+This module defines the data for composing the corrected ANF lookup arithmetic with its conditional add-back
+row: the add-back record base `backBase`, the add-back context values `backValues`, the records before it
+`before` (with `before_mem`), and the word map `core` of the release after the cleared addition. The
+composition itself is not proved in this module; the readout source-row consumption and the parsed parent
+binding are separate obligations.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

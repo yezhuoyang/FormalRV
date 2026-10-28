@@ -1,19 +1,16 @@
-/-
-  FormalRV.Core.Symbolic.TacticPins — the three tactics on the shapes the audit proofs contain,
-  and the four PILOT TWINS of `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` Phase 2.
-
-  ⚠ THE TWINS ARE STANDALONE RESTATEMENTS, NOT IMPORTS.  The four pilot modules
-  (`HoareUnloop3StepCells`, `HoareUnloop3HalfCells`, `HoareTailRow`, `OnePrime`) sit at the top
-  of the Gidney semantic lane, which is not built in this cache and costs hours to build; so
-  each twin restates the ORIGINAL'S ARITHMETIC over the same value map `v : String → Nat`, with
-  the width definitions copied verbatim from the original file (cited at each twin).  The
-  originals are untouched (plan §2.8, G4).  A lane owner who wants the shorter proof imports
-  `FormalRV.Core.Symbolic.Tactics` and replaces the script, nothing else.
-
-  Line counts, original proof script → twin, are recorded in the plan's §8 log.
--/
 import FormalRV.Core.Symbolic.Tactics
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Pins for the symbolic arithmetic tactics and the four pilot twins
+
+This module exercises the tactics `nexpr_eq`, `nexpr_le` and `nexpr_prep` on elementary shapes and restates,
+as standalone twins, the arithmetic of the four pilot proofs of `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md`
+Phase 2 (`HoareUnloop3StepCells`, `HoareUnloop3HalfCells`, `HoareTailRow`, `OnePrime`), over the same value
+map `v : String → Nat` with the width definitions copied from the originals, which it does not import or
+change. The twins are `band_width_split`, `hb3`, `hb7`, `hb10`, `trip_room`, `relStride_split` and
+`toffL3_value`, each proved by the tactics and checked by `#verify_clean` to add no axiom.
+-/
 
 namespace FormalRV.Symbolic.TacticPins
 

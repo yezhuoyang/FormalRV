@@ -105,7 +105,7 @@ theorem diagonal_mul_basis_vector {n : ℕ} (d : Fin n → ℂ) (k : Fin n) :
     rw [Matrix.diagonal_apply_ne d hne]
     simp [basis_vector, hne']
 
-/-! ## §1. (C3) — `controlled_Rz` in explicit DIAGONAL form at dimension `2^dim`. -/
+/-! ## §1. (C3) — `controlled_Rz` in explicit diagonal form at dimension `2^dim`. -/
 
 /-- The diagonal of `controlled_Rz q t λ` at dimension `2^dim`: the basis index `j` picks up the
 phase `e^{iλ}` exactly when bits `q` and `t` of `j` are both set (bit positions read through the
@@ -116,7 +116,7 @@ noncomputable def crzDiag (dim q t : ℕ) (lam : ℝ) : Fin (2 ^ dim) → ℂ :=
       Complex.exp ((lam : ℂ) * Complex.I)
     else 1
 
-/-- **★ (C3a) `controlled_Rz` IS DIAGONAL.**  The five-gate decomposition
+/-- **(C3a) `controlled_Rz` IS DIAGONAL.**  The five-gate decomposition
 `Rz(λ/2) q ; CNOT q t ; Rz(−λ/2) t ; CNOT q t ; Rz(λ/2) t` has, at dimension `2^dim`, the matrix
 semantics `Matrix.diagonal (crzDiag dim q t λ)`.
 
@@ -136,7 +136,7 @@ theorem uc_eval_controlled_Rz_diagonal {dim : ℕ} (q t : ℕ)
   rw [FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim q t hq ht hqt lam _]
   rfl
 
-/-- **★★ (C3) THE PER-GATE DROP BOUND AT FULL DIMENSION.**
+/-- **(C3) THE PER-GATE DROP BOUND AT FULL DIMENSION.**
 
     `‖uc_eval (controlled_Rz q t λ : BaseUCom dim) − 1‖ ≤ |λ|`
 
@@ -182,12 +182,7 @@ theorem norm_uc_eval_controlled_Rz_le_one {dim : ℕ} (q t : ℕ)
 `rfl` below, NOT assumed), and `compileLadder c rs = rs.foldr (seq ∘ compileRot c) SKIP`.  So the
 ladder's matrix is the product of the per-rotation matrices in REVERSED list order. -/
 
-/-- SQIR sequencing is right-to-left matrix multiplication.  Stated (and proved by `rfl`) so the
-orientation of everything below is on the record rather than assumed. -/
-theorem uc_eval_seq {dim : ℕ} (a b : BaseUCom dim) :
-    (uc_eval (UCom.seq a b) : Square dim) = uc_eval b * uc_eval a := rfl
-
-/-- **★ (C2) THE LADDER IS A PRODUCT.**  The compiled cutoff-`c` ladder's matrix semantics is the
+/-- **(C2) THE LADDER IS A PRODUCT.**  The compiled cutoff-`c` ladder's matrix semantics is the
 `List.prod` of its per-rotation matrices, taken over the REVERSED rotation list (SQIR sequences
 left-to-right, matrices compose right-to-left).
 
@@ -248,7 +243,7 @@ theorem norm_uc_eval_compileRot_le_one {dim : ℕ} (hd : 0 < dim) (c : ℕ) (r :
   · rw [if_neg h, uc_eval_SKIP_eq_one hd]
     exact norm_one_le_one
 
-/-- **★ THE PER-POSITION COMPILER ERROR.**  At depth `m`, the cutoff-`c` compiler either KEEPS the
+/-- **THE PER-POSITION COMPILER ERROR.**  At depth `m`, the cutoff-`c` compiler either KEEPS the
 rotation (`m < c`, zero error) or DROPS it (`m ≥ c`, error at most `π/2^m`).  Exactly the summand
 that `ApproxQFT.aqft_ladder_error_budget` sums.
 
@@ -269,7 +264,7 @@ theorem norm_uc_eval_compileRot_sub_le {dim : ℕ} (hd : 0 < dim) (c c' : ℕ) (
       (-(Real.pi / 2 ^ r.m))
     rwa [abs_neg, abs_of_nonneg (by positivity : (0:ℝ) ≤ Real.pi / 2 ^ r.m)] at hb
 
-/-- **★★★ THE ASSEMBLED CIRCUIT-LEVEL BOUND.**  The cutoff-`c` compiled ladder differs from the
+/-- **THE ASSEMBLED CIRCUIT-LEVEL BOUND.**  The cutoff-`c` compiled ladder differs from the
 exact ladder (= the cutoff-`c'` ladder, for any `c'` above every depth in `rs`) by at most the sum
 of the DROPPED rotations' angles.
 
@@ -304,7 +299,7 @@ theorem compileLadder_drop_error_le {dim : ℕ} (hd : 0 < dim) (c c' : ℕ) (rs 
     intro r hr
     exact norm_uc_eval_compileRot_sub_le hd c c' r (hwt r hr) (hc' r hr)
 
-/-- **★★★ CLAIM C, on the actual compiler output.**  Combining the assembled bound with the
+/-- **CLAIM C, on the actual compiler output.**  Combining the assembled bound with the
 repo's geometric tail `ApproxQFT.aqft_ladder_error_budget`: if the ladder's dropped depths lie in
 `[c, n)` and each depth occurs at most once (both packaged as the single hypothesis `hsum`, which
 `aqft_ladder_error_budget` then closes), the compiled ladder is within `2π/2^c` of the exact one. -/
@@ -352,7 +347,6 @@ theorem drop_error_hypotheses_witness :
 #verify_clean FormalRV.Descent.LadderProd.uc_eval_controlled_Rz_diagonal
 #verify_clean FormalRV.Descent.LadderProd.norm_uc_eval_controlled_Rz_sub_one
 #verify_clean FormalRV.Descent.LadderProd.norm_uc_eval_controlled_Rz_le_one
-#verify_clean FormalRV.Descent.LadderProd.uc_eval_seq
 #verify_clean FormalRV.Descent.LadderProd.uc_eval_compileLadder_prod
 #verify_clean FormalRV.Descent.LadderProd.uc_eval_compileLadder_prod'
 #verify_clean FormalRV.Descent.LadderProd.norm_uc_eval_compileRot_le_one

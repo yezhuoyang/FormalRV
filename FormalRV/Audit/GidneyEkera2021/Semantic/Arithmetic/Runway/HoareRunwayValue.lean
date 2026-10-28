@@ -1,10 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddContract
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
-import FormalRV.QParamSpec.Basis.RunwayAddBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
+
 /-!
-The value of the source-authored packed runway addition, using the existing expression
-interpreter and existing relocated-adder fold. The single-piece corollary is the specialization
-currently admitted by the top program. It is an arithmetic bridge, not a complete lookup channel.
+# The value of `pieceCount` in the GE2021 define table
+
+This module proves `piece_count_value`: in the GE2021 define table `definitions`, the source-authored
+`pieceCount(bits, gSep)` evaluates to the ceiling division `(b + g - 1) / g`. It is an arithmetic bridge
+for the packed runway addition, not a lookup channel.
 -/
 
 set_option autoImplicit false

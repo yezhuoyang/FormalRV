@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Records.SymbolicFamilyWriter
 import FormalRV.Compile.Lowering.Records.SymbolicFamilyOrder
 
-/-! Origin-aware symbolic lookup over mixed scalar and loop histories. The single-writer
-and iteration-ordered multi-writer producers share the same newest-writer barriers and semantic
-relocation theorem. Unsupported or uncertain newer histories stop resolution. -/
+/-!
+# Origin-aware symbolic lookup over scalar and loop histories
+
+This module gives origin-aware symbolic lookup over mixed scalar and loop histories (`readOne`, `resolve`,
+with results `EntryRead` and `Read`). The single-writer and iteration-ordered multi-writer producers share the
+same newest-writer barriers and semantic relocation theorem (`EntryRead.latest`, `Read.history`,
+`Read.lookup`, `shift_writes`, `EntryRead.placed_latest`, `Read.placed_history`, `Read.placed_lookup`).
+Unsupported or uncertain newer histories stop resolution.
+-/
+
 namespace FormalRV.Compile.SymbolicFamilySelector
 
 open FormalRV.QParamPPM (CReg)

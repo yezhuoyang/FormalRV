@@ -1,11 +1,14 @@
 import FormalRV.Compile.Execution.ExecutionEncoding
 
 /-!
-Exact finite encoders with signed or complex amplitudes. The existing positive orbit encoder
-is useful for CSS codes, but cannot express the relative phases of a general stabilizer code.
-This certificate checks a Gaussian-integer Gram matrix before normalizing; no isometry or
-channel equality is supplied by the producer. Existing execution transport lemmas can consume
-the resulting matrix directly.
+# Exact finite encoders with signed or complex amplitudes
+
+The positive orbit encoder is useful for CSS codes but cannot express the relative phases of a general
+stabilizer code. This module's certificate checks a Gaussian-integer Gram matrix before normalizing
+(`Witness`, `check`); no isometry or channel equality is supplied by the producer. An accepted `Certificate`
+gives an isometry (`Certificate.isometry`) and intertwining and fixed-point laws (`intertwines`,
+`intertwines_right`, `fixed`, `fixed_right`), and existing execution transport lemmas can consume the
+resulting matrix directly.
 -/
 
 namespace FormalRV.Compile.ExactMatrixEncoder

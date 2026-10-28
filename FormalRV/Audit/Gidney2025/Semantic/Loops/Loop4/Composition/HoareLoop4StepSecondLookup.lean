@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepFirstMarginal
 
 /-!
-Fourth-loop step: the second lookup's output of an admitted label meets the comparator cells and
-the second readout's admission; admission of the actual mixed state follows from its marginal.
+# Fourth-loop step: second lookup output and readout admission
+
+This module shows that the fourth-loop step's second lookup output of an admitted label meets the comparator
+cells and the second readout's admission (`lookup2_output_meets`, with `out2` the output label), and that
+admission of the actual mixed state follows from its marginal (`supported_readout`).
 -/
 
 set_option autoImplicit false
@@ -25,7 +28,7 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareUnloop3StepCells (fit_of_zeroBand branch_outerOf)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets Supported)
@@ -109,7 +112,7 @@ theorem lookup2_output_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
     have hpos : (v "ppBase" + 2 ^ (v "w4") ≤ p.1 ∨ p.1 < v "ppBase") ∧
         ∀ j < v "f" + 1, p.1 ≠ v "accBase" + 3 * j := by
       simp only [carryZ, flagC, flag, ModAddBackRow.flagW, recCmp, List.mem_append,
-        mem_wordCells,
+        FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
         mem_zeroBandCells, List.mem_singleton] at hp'
       rcases hp' with (⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩ <;> dsimp only <;>
         exact ⟨by omega, fun j hj ↦ by omega⟩
@@ -135,7 +138,7 @@ theorem lookup2_output_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv)
       change (bitWord (fun j ↦ f (v "accBase" + 3 * j)) (v "f" + 1)).testBit k = false
       rw [testBit_bitWord _ _ _ hk]
       have := mem (rail0 v 0) (fun p hp' ↦ by simp only [postCells, List.mem_append]; tauto)
-        _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
+        _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
       simpa [Nat.zero_testBit] using this
     rw [hz, Bool.false_xor]
     rfl
@@ -196,7 +199,7 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
     (by
       intro m p hp' q hq
       have := hK q hq
-      simp only [L, List.mem_append, rail0, mem_wordCells, mem_zeroBandCells] at hp'
+      simp only [L, List.mem_append, rail0, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
       rcases hp' with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩ <;> dsimp only <;> omega)
     (by
       intro m
@@ -215,7 +218,7 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
           have cellsOf (u : Nat → Bool) (hu : ReadoutAdm v tbl u)
               (hm : ewWord (v "addrBase") (v "w4") u = m.val) : ∀ p ∈ L m, u p.1 = p.2 := by
             intro p hp'
-            simp only [L, List.mem_append, rail0, mem_wordCells, mem_zeroBandCells] at hp'
+            simp only [L, List.mem_append, rail0, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
             rcases hp' with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩
             · exact hu.1 k hk
             · have := hu.2 k hk
@@ -233,7 +236,7 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
         labelOf (v "dim") z p.1 = p.2) : ReadoutAdm v tbl (labelOf (v "dim") z) := by
     refine ⟨fun k hk ↦ hz _ (List.mem_append_left _ ((mem_zeroBandCells _ _ _).mpr
       ⟨k, hk, rfl⟩)), fun k hk ↦ ?_⟩
-    exact hz _ (List.mem_append_right _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))
+    exact hz _ (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))
   exact ⟨conv i hc.1, conv j hc.2⟩
 
 #verify_clean supported_readout

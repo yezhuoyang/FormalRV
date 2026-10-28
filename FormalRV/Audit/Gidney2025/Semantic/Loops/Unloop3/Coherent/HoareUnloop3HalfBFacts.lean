@@ -2,8 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Req
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpecB
 
 /-!
-The coherent `gUnloop3HalfB` `requires` read trip by trip (the step's layout at the
-trip's values and the trip's second table pair). Only parsed `requires` text is read.
+# Coherent gUnloop3HalfB requires read trip by trip
+
+This module reads the coherent `gUnloop3HalfB` `requires` trip by trip: the step's layout at the trip's values
+and the trip's second table pair, collected in `TripFactsB` and read by `halfB_facts`. Only parsed `requires`
+text is read.
 -/
 
 set_option autoImplicit false
@@ -39,25 +42,25 @@ structure TripFactsB (v : String → Nat) (tanf tb : Nat → Nat) (k2 : Nat) : P
   tabB : TabNum v tanf (HoareUnloop3HalfLowering.trip v true k2 "tOff")
   ventB : VentNum v tanf tb (HoareUnloop3HalfLowering.trip v true k2 "tOff")
 
-/-- ★ The coherent HalfB `requires`, read at every trip. -/
+/-- The coherent HalfB `requires`, read at every trip. -/
 theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : SProp'.holds l3Defs (tabFuel F v) c draftHB.requires) :
+    (hr : SProp'.holds l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c draftHB.requires) :
     0 < v "W3b" ∧ ∀ k2 < v "W3b", TripFactsB v tanf tb k2 := by
   rw [hb_requires] at hr
   obtain ⟨h0, hblk, htab⟩ := hr
-  have vW := valN_var l3Defs (tabFuel F v) c "W3b" (v "W3b") (hv "W3b")
-  have hW : 0 < v "W3b" := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vW h0
+  have vW := valN_var l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c "W3b" (v "W3b") (hv "W3b")
+  have hW : 0 < v "W3b" := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vW h0
   refine ⟨hW, fun k2 hk2 ↦ ?_⟩
   rw [allLt_iff_de _ _ _ _ _ _ _ vW] at hblk htab
   have hvk := k2_values c v hv k2
-  have hblk' := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (tabFuel F v)
+  have hblk' := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v)
     _ blockBodyB_calls _).mpr (hblk k2 hk2)
-  have htab' := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (tabFuel F v)
+  have htab' := (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v)
     _ tripTables_calls _).mpr (htab k2 hk2)
-  have hreq := block_req (tabFuel F v) (c.withVar "k2" (k2 : ℂ)) (withK2 v k2) hvk true
+  have hreq := block_req (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) (c.withVar "k2" (k2 : ℂ)) (withK2 v k2) hvk true
     (.var "cb") (v "cb") (valN_var _ _ _ _ _ (by simpa [withK2] using hvk "cb")) k2
     (by simpa [withK2] using hk2) (by simp [withK2]) v rfl
     (fun s h1 h2 ↦ by simp [withK2]) hblk'
@@ -66,7 +69,7 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
   obtain ⟨-, -, -, hm, htB, hvB⟩ := htab'
   have hmod : v "modulus" ≤ 2 ^ v "ell" :=
     le_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [withK2] using hvk "modulus"))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (by simpa [withK2] using hvk "ell"))) hm
   have hte (cc : Ctx) (hcc : ∀ s, s ∈ ["tOff", "W3a", "u2", "W3b", "k2", "w3"] →
       cc.lookupVar s = (withK2 v k2 s : ℂ)) (f : Nat) :
@@ -77,15 +80,15 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
     rw [trip_tOff_true]
     have hk : k2 < v "W3b" := hk2
     unfold tripTEB
-    refine valN_add _ _ _ _ _ _ _ (by simpa [withK2] using e "tOff" (by simp)) ?_
-    refine valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) ?_) ?_
-    · refine valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ ?_ (valN_lit _ _ _ 1) ?_)
+    refine evalF_add_nat _ _ _ _ _ _ _ (by simpa [withK2] using e "tOff" (by simp)) ?_
+    refine evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) ?_) ?_
+    · refine valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ ?_ (evalF_lit_any _ _ _ 1) ?_)
         (by simpa [withK2] using e "k2" (by simp)) ?_
-      · exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
+      · exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
           (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-            (by simpa [withK2] using e "W3a" (by simp)) (valN_lit _ _ _ _) (by omega))
+            (by simpa [withK2] using e "W3a" (by simp)) (evalF_lit_any _ _ _ _) (by omega))
             (by simpa [withK2] using e "u2" (by simp)) (by omega))
-          (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
             (by simpa [withK2] using e "W3b" (by simp))))
           (by simpa [withK2] using e "W3b" (by simp)))
           (by simpa [withK2] using e "W3b" (by simp))
@@ -101,12 +104,12 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
         rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this) f)).mp
       (by
-        have hf : tabFuel F v = tabFuel F (withK2 v k2) := rfl
+        have hf : FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F (withK2 v k2) := rfl
         rw [← hf]; exact htB)
     intro addr ha
     simpa [withK2] using hi addr (by simpa [withK2] using ha)
-  · have hf : tabFuel F v = (F + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
-        (2 ^ (2 * v "w3")) + 2) + 1 := by unfold tabFuel; omega
+  · have hf : FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v = (F + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
+        (2 ^ (2 * v "w3")) + 2) + 1 := by unfold FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
     rw [hf] at hvB
     have hi := (ventLaw_iff _ (c.withVar "k2" (k2 : ℂ)) (withK2 v k2) tanf tb hvk
       (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)

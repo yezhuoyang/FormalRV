@@ -5,16 +5,16 @@
 
   Writes `FormalRV/PPM/Examples/*.qppm`: each `.prog` compiled to PPM by lowering ONLY THE LEAVES.
 
-  ⚠⚠ THIS REPLACES AN EMITTER THAT INLINED.  The previous `.ppm` corpus went through
+  THIS REPLACES AN EMITTER THAT INLINED.  The previous `.ppm` corpus went through
   `QParamPPMAST.eventsIn`, which substitutes every gadget call and unrolls every loop: `Grover.prog`'s
   SEVEN gadgets and ELEVEN loops came out as ZERO and ZERO.  The artifact was a flattened trace of
   one parameter point, not a compilation of the program.
 
-  ★ `Circ.toQParamPPMAST` is the correct arrow and needs no help: `.call -> .call`, `forRange ->
+  `Circ.toQParamPPMAST` is the correct arrow and needs no help: `.call -> .call`, `forRange ->
   forRange`, and only the leaves move -- `H q` to three `rot` (Z-X-Z), `Rz q k` to one, `X`/`CX`/
   `CCX` to `gate`, `measure` to `meas`, `cif` to `cond`.
 
-  ★ THE EMITTER PARSES ITS OWN OUTPUT.  Nothing is written unless `QParamPPM.File.parseFile` reads
+  THE EMITTER PARSES ITS OWN OUTPUT.  Nothing is written unless `QParamPPM.File.parseFile` reads
   it back and returns the same gadget count, loop count and program.
 -/
 import FormalRV.QParamSpec.Parser
@@ -40,7 +40,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
 open FormalRV.Descent.CtrlGadget
--- ★ ONE COPY OF THE SOURCE SLICER.  `specBlocksOf`/`srcOf` moved to
+-- ONE COPY OF THE SOURCE SLICER.  `specBlocksOf`/`srcOf` moved to
 --   `FormalRV/QParamSpecPPM/SourceSpecs.lean` so the emitter and
 --   `scripts/lean_checks/CheckQppmClauseTransfer.lean` cut the source the SAME way -- two copies of a
 --   four-rule line slicer is how a checker ends up agreeing with the bug it should catch.
@@ -329,7 +329,7 @@ def ctrlPrePass (nm : String) (pf : Exercise.Parser.ProgFile) :
   else none
 
 def emit (pending replaceContracts : Bool) (nm : String) : IO Unit := do
-  -- ⚠⚠ A MISSING OR UNREADABLE SOURCE MUST REFUSE **THIS FILE**, NOT KILL THE RUN.
+  -- A MISSING OR UNREADABLE SOURCE MUST REFUSE **THIS FILE**, NOT KILL THE RUN.
   --   Two failures hid here at once.  When the corpus moved to `Corpus/<Subject>/`, `srcOf` still
   --   pointed at the old directory and the emitter wrote NOTHING while reporting nothing — a
   --   missing source read as empty text.  Then `DJ.prog`'s `use primer.prog`, which the move
@@ -344,21 +344,21 @@ def emit (pending replaceContracts : Bool) (nm : String) : IO Unit := do
   match Exercise.Parser.parseFile src with
   | .error e => throw <| IO.userError s!"{nm}: .prog REFUSED — {e}"
   | .ok pf0 =>
-    -- ★★★★ **§9.6 SURFACE → PHYSICAL.**  `parseChecked` — the ONLY documented door into this tree —
+    -- **§9.6 SURFACE → PHYSICAL.**  `parseChecked` — the ONLY documented door into this tree —
     --   is `parseFile` PLUS `resolveRecArgs`.  Skipping it compiles a DIFFERENT circuit than
     --   `prog_def` binds for every program whose top-level call passes a RECORD BASE:
     --     MeasAdder  `gidneyAddMeasured` arg `cb`:  0  should be  3*n
     --     Lookup     `unaryQROMCoh`      arg `cb`:  0  should be  ctlW + 1
-    --   ⚠ NOT `parseChecked` itself: that also runs `checkFile`, whose refusals would newly gate
-    --     emission for unrelated reasons.  ⚠ `resolveRecArgs` is NOT idempotent — exactly one
+    --   NOT `parseChecked` itself: that also runs `checkFile`, whose refusals would newly gate
+    --     emission for unrelated reasons.  `resolveRecArgs` is NOT idempotent — exactly one
     --     application per pipeline, and this is it.
     let pf := Exercise.Parser.resolveRecArgs pf0
     -- every gadget body, lowered LOCALLY; nothing inlined
-    -- ★★ `compileGates` IS THE "TO PPM" STEP.  `toQParamPPMAST` keeps the structure and lowers the
+    -- `compileGates` IS THE "TO PPM" STEP.  `toQParamPPMAST` keeps the structure and lowers the
     --   leaves to `gate`/`rot`; a `gate CX q[a], q[b]` is still an UNCOMPILED GATE sitting in a PPM
     --   program.  This turns each one into the Pauli rotations it is -- a CNOT is three π/4
     --   rotations -- using the symbolic mirror of the repo's verified `GateDictionary`.
-    -- ★★★ THE CONTROL PRE-PASS RUNS ONLY IF THE PROGRAM IS REFUSED AS WRITTEN.  A program the
+    -- THE CONTROL PRE-PASS RUNS ONLY IF THE PROGRAM IS REFUSED AS WRITTEN.  A program the
     --   emitter already accepts is passed through UNTOUCHED, so wiring this in cannot change any
     --   artifact that was compiling before.
     let (progC, extraG) :=
@@ -372,7 +372,7 @@ def emit (pending replaceContracts : Bool) (nm : String) : IO Unit := do
     let .ok reverseG := reversed
       | throw <| IO.userError s!"{nm}: reverse gadget generation refused — {reprStr reversed}"
     let allG := forwardG ++ reverseG
-    -- ⚠⚠ **A REFUSED GADGET BODY IS REPORTED, NOT DROPPED.**  This was `pf.gadgets.filterMap`,
+    -- **A REFUSED GADGET BODY IS REPORTED, NOT DROPPED.**  This was `pf.gadgets.filterMap`,
     --   which discards a `none` with no message — while a `.call` to the dropped gadget SURVIVES
     --   in the program, so the file still writes, still round-trips, and the cost simply vanishes
     --   from the `resource` line.  `CompileAllProgs.lean:70` has had this check all along.
@@ -406,10 +406,10 @@ def emit (pending replaceContracts : Bool) (nm : String) : IO Unit := do
         | .error e => throw <| IO.userError s!"{nm}: resource emission refused: {e}"
       -- Both independent error columns were already composed and parsed by SpecErrorSurface.
       -- A second suffix pass would lose its source/target transformation guarantee.
-      -- ★★ THE Clifford+T GATE, AT THE POINT OF PRODUCTION.  Not a separate `check_*.py`: a
+      -- THE Clifford+T GATE, AT THE POINT OF PRODUCTION.  Not a separate `check_*.py`: a
       --   rename silently disables one of those, and this invariant is the owner's central rule.
       --   Nothing is written if any rotation is neither π/2, π/4 nor π/8.
-      -- ★★ **PPM HAS NO ROTATION INSTRUCTION.**  The only physical operation is a joint Pauli
+      -- **PPM HAS NO ROTATION INSTRUCTION.**  The only physical operation is a joint Pauli
       --   measurement; a Clifford is commuted into the frame, never executed.  `rot Z q[i] by
       --   pi/2^2` in an artifact wrote an S-type Clifford as if the hardware had one.  1165 such
       --   lines were being emitted.  Nothing is written if a single one survives.
@@ -417,7 +417,7 @@ def emit (pending replaceContracts : Bool) (nm : String) : IO Unit := do
       if !stray.isEmpty then
         throw <| IO.userError s!"{nm}: ROTATIONS SURVIVE — {stray.length}, exps = {(stray.map (fun r => r.exp.pretty)).eraseDups.take 5}"
       else
-      -- ★ THE SIMPLIFICATION PASS (plan §3.7): every index expression is re-spelled in the shared
+      -- THE SIMPLIFICATION PASS (plan §3.7): every index expression is re-spelled in the shared
       --   canonical form before printing — `QppmFile.canonExprs`, value-preserving by
       --   `GExpr.canonOrSelf_eval`.  The OCaml compiler runs the same pass by default; the two
       --   emitters print the same spelling.  Spec blocks are text and stay as authored.
@@ -428,17 +428,15 @@ def emit (pending replaceContracts : Bool) (nm : String) : IO Unit := do
       match Parser.parseFile txt with
       | .error e => throw <| IO.userError s!"{nm}: REFUSED BY ITS OWN READER — {e}"
       | .ok back =>
-        -- ★★ **THE GATE IS THE FIXPOINT `render (parse t) = t`, NOT A TALLY.**
+        -- **THE GATE IS THE FIXPOINT `render (parse t) = t`, NOT A TALLY.**
         --
-        -- ⚠⚠ IT USED TO COMPARE `back.gadgets.length != gs.length` — a GADGET COUNT.  That is
-        --   blind to everything that goes wrong INSIDE a gadget, and something did: `parseCall`
-        --   returned an empty remainder, so a gadget call TRUNCATED its block and every statement
-        --   after it was dropped.  The gadget count stayed exactly right while all FOURTEEN
-        --   artifacts lost lines — `Gidney2025` 1158 → 1000, `Lookup` 138 → 110.  The spec
-        --   column is derived from the PARSED program, so those numbers described a program that
-        --   was not the one on disk.
+        -- A gadget count (`back.gadgets.length != gs.length`) is blind to everything that goes
+        --   wrong INSIDE a gadget: a `parseCall` that returns an empty remainder TRUNCATES the
+        --   block at a gadget call and drops every statement after it, while the gadget count
+        --   stays exactly right.  The spec column is derived from the PARSED program, so its
+        --   numbers would describe a program that is not the one on disk.
         --
-        -- ★ The fixpoint needs no second printer and no notion of what a difference MEANS: if the
+        -- The fixpoint needs no second printer and no notion of what a difference MEANS: if the
         --   reader drops it or the printer respells it, the text moves, and the text is checked.
         let round := Render.renderFile back
         if round != txt then
@@ -462,7 +460,7 @@ Use --replace-contracts only to deliberately replace authored rows with source-d
           IO.println s!"{nm}: {gs.length} gadgets, {calls} calls, {loops + gloops} loops, \
 {(txt.splitOn "\n").length} lines"
 
-/-- ⚠ **A CONTROL THAT CANNOT FIRE IS NOT A CONTROL.**  `nonCliffordT` returns `[]` on the whole
+/-- **A CONTROL THAT CANNOT FIRE IS NOT A CONTROL.**  `nonCliffordT` returns `[]` on the whole
 corpus, which is the RESULT -- and is also exactly what a detector that never looks would return.
 So it is shown catching both violations it exists for before the corpus is trusted to pass it. -/
 def selfTest : IO Bool := do
@@ -473,7 +471,7 @@ def selfTest : IO Bool := do
   let buried := QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ deep)  -- and it looks INSIDE
   let ok := fine.nonCliffordT.isEmpty && deep.nonCliffordT.length == 1
             && param.nonCliffordT.length == 1 && buried.nonCliffordT.length == 1
-  -- ★★ AND THE NO-ROTATION GATE.  PPM has no rotation instruction, so `strayRots` returning `[]`
+  -- AND THE NO-ROTATION GATE.  PPM has no rotation instruction, so `strayRots` returning `[]`
   --   on the corpus is the RESULT -- and also what a detector that never looked would return.
   --   Each angle class the pass must remove is shown BEING removed, and the detector is shown
   --   SEEING one before the pass runs.
@@ -484,9 +482,9 @@ def selfTest : IO Bool := do
   let nested := QParamPPMAST.forRange "i" (.lit 0) (.var "n") (.cond ⟨.lit 0, .c⟩ sType)
   let sees   := pauli.strayRots.length == 1 && sType.strayRots.length == 1
                 && fine.strayRots.length == 1 && nested.strayRots.length == 1
-  -- ⚠ `clears` USED TO APPLY `injectT`, A SWEEP OVER AN ALREADY-BUILT TREE.  There is no such
-  --   sweep now: `rotToPPM` is applied at the leaf as the program is emitted, so the check is
-  --   that the RULE clears each angle class, and that it still does so under a loop and a cond.
+  -- `clears` applies the leaf rule, not a sweep over an already-built tree: `rotToPPM` is
+  --   applied at the leaf as the program is emitted, so the check is that the RULE clears each
+  --   angle class, and that it does so under a loop and a cond as well.
   let clears := (rotToPPM (.lit 0) pauliR).strayRots.isEmpty && (rotToPPM (.lit 0) sTypeR).strayRots.isEmpty
                 && (rotToPPM (.lit 0) fineR).strayRots.isEmpty
                 && (QParamPPMAST.forRange "i" (.lit 0) (.var "n")
@@ -501,7 +499,7 @@ and the pass clears all four: {v2}"
 /-- Targeted emission accepts `--pending` for explicit unresolved obligations. Existing files
 are protected unless unchanged or `--replace-contracts` explicitly requests source-derived rows.
 
-⚠⚠ NOT A CONVENIENCE.  A whole-corpus run compiles from whatever every `.prog` happens to contain
+NOT A CONVENIENCE.  A whole-corpus run compiles from whatever every `.prog` happens to contain
 AT THAT MOMENT, so on a tree where other sessions edit `.prog` files it silently bakes somebody
 else's half-finished state into an artifact — and no gate can see it, because the checker compares
 the artifact to the CURRENT source, which by then agrees.  Target the file you actually changed. -/
@@ -509,19 +507,18 @@ def main (args : List String) : IO UInt32 := do
   unless ← selfTest do
     IO.println "⚠ detector self-test FAILED — refusing to emit"
     return 1
-  -- ★★ EVERY `.prog` IN THE TREE, not the six this script was originally handed.  A hand-written
-  --   list cannot answer "do all the Examples compile?" -- the ones it omits are the ones that fail.
-  -- ★★ ONE LIST, IN `SourceSpecs` BESIDE `srcOf`/`dstOf`.  It used to be written out here AND
-  --   retyped in seven `scripts/Check*.lean`, and every one of those copies had drifted to 14 —
-  --   so `Shor`, `ShorLegacy`, `CainXu2026` and the `9x` ladder were emitted here and checked
-  --   by no gate at all.  Adding a program to `srcOf`/`dstOf` now adds it everywhere.
+  -- EVERY `.prog` IN THE TREE.  A hand-written list cannot answer "do all the Examples
+  --   compile?" -- the ones it omits are the ones that fail.
+  -- ONE LIST, IN `SourceSpecs` BESIDE `srcOf`/`dstOf`, not a copy here and in each checker: a
+  --   retyped copy drifts, and a program missing from a checker's copy is emitted and checked by
+  --   no gate.  Adding a program to `srcOf`/`dstOf` adds it everywhere.
   let allUnits : List String := corpusUnits
   let pending := args.contains "--pending"
   let replaceContracts := args.contains "--replace-contracts"
   let selected := args.filter (fun a => a != "--pending" && a != "--replace-contracts")
   let targets := if selected.isEmpty then allUnits else selected
-  -- ⚠ an unknown name is REFUSED rather than silently emitting nothing — a no-op run that prints
-  --   success is how this corpus went stale twice before.
+  -- an unknown name is REFUSED rather than silently emitting nothing — a no-op run that prints
+  --   success leaves the corpus stale.
   match targets.find? (fun a => !allUnits.contains a) with
   | some bad =>
       IO.eprintln s!"UNKNOWN UNIT `{bad}` — refusing to emit. Known: {allUnits}"

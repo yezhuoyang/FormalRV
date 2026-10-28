@@ -1,14 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfALabels
-import FormalRV.QParamSpec.Hoare.ResetFrame
-import FormalRV.QParamSpec.Basis.ReadoutEvent
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.QParamSpec.Basis.BandProjBasis
 
 /-!
-The trips of `gUnloop3HalfA`, each through the parsed `gUnloop3Step` row
-(`HoareUnloop3StepCells.source_row_closed`) at the trip's context on the mixed state of the loop:
-after `k` trips, forgetting the record bands of those trips, the state is the half's family at the
-`k`-th accumulator. The step's `requires` at each trip is rebuilt from the half's parsed
-`requires`; the saved reading of every trip is the spare slot, `0`.
+# Trips of gUnloop3HalfA through the parsed step row
+
+This module runs the trips of `gUnloop3HalfA`, each through the parsed `gUnloop3Step` row
+(`HoareUnloop3StepCells.source_row_closed`) at the trip's context on the mixed state of the loop: after `k`
+trips, forgetting the record bands of those trips, the state is the half's family at the `k`-th accumulator
+(`tripsA`). The step's `requires` at each trip is rebuilt from the half's parsed `requires` (`trip_blockAt`);
+the saved reading of every trip is the spare slot, `0`. `piK` is the trip row's exit label map, and
+`supported_avoids_of_marginal` transports band avoidance through a record-forgetting marginal.
 -/
 
 set_option autoImplicit false
@@ -227,7 +230,7 @@ noncomputable def piK (v : String → Nat) (aenv : ArrEnv) (k : Nat) (u : Nat �
     Nat → Bool :=
   outL (trip v false k) aenv 0 (canonOf (trip v false k) u)
 
-/-- ★ The trip row takes the half's label to the half's label at the next accumulator. -/
+/-- The trip row takes the half's label to the half's label at the next accumulator. -/
 theorem piK_hLab (v : String → Nat) (aenv : ArrEnv) (h : HLay v) (k : Nat) (hk : k < v "W3b")
     (z x r a : Nat) (hx : x < 2 ^ v "w3") (hr : r < 2 ^ (v "W3b" * v "w3"))
     (ha : a < 2 ^ (v "ell" + 1)) :
@@ -299,7 +302,7 @@ theorem ventNum_congr (w w' : String → Nat) (tanf tb : Nat → Nat) (T : Nat)
     VentNum w' tanf tb T := by
   unfold VentNum HoareUnloop3StepCells.VentLaw at *; rw [h3, he]; exact h
 
-/-- ★ The trip's row, from the proved parsed step row, at every amplitude table with saved
+/-- The trip's row, from the proved parsed step row, at every amplitude table with saved
 reading `0`: its `requires` rebuilt from the half's. -/
 theorem trip_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -327,11 +330,6 @@ theorem trip_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
 
 
 /-! ### The loop invariant -/
-
-theorem superOf_pairs {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) :
-    superOf dim S α F = ∑ p ∈ S ×ˢ S, (α p.1 * star (α p.2)) • outerOf dim (F p.1) (F p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
 
 /-- The trip row's member, read off a label, keeps its windows and accumulator when the label
 changes only at or above the half's records. -/
@@ -365,7 +363,7 @@ variable (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
   (hmem : ∀ i ∈ S, (mem i).2.1 < 2 ^ v "w3" ∧ (mem i).2.2 < 2 ^ (v "W3b" * v "w3"))
 include hv ht hb h hf hmem
 
-/-- ★ After `k` trips, forgetting the record bands of those trips, the state is the half's
+/-- After `k` trips, forgetting the record bands of those trips, the state is the half's
 family at the `k`-th accumulator. Each trip is the parsed step row on the mixed state. -/
 theorem tripsA : ∀ k, k ≤ v "W3b" →
     forgetRest (v "dim") (recs (v "cb") (k * bandWidth v))
@@ -417,7 +415,7 @@ theorem tripsA : ∀ k, k ≤ v "W3b" →
     let wt : ι × ι → ℂ := fun p ↦ α p.1 * star (α p.2)
     have he : forgetRest (v "dim") Bk sigma = forgetRest (v "dim") Bk
         (∑ p ∈ S ×ˢ S, wt p • outerOf (v "dim") (M p.1) (M p.2)) := by
-      rw [← superOf_pairs]
+      rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
       exact ih
     let wk := trip v false k
     let L := cells wk 0
@@ -557,7 +555,7 @@ theorem tripsA : ∀ k, k ≤ v "W3b" →
       (c_eval (stepCmd v false aenv tb k) sigma)]
     change forgetRest (v "dim") Bk1 (forgetRest (v "dim") (Rk ++ Bk)
       (evalLin (stepCmd v false aenv tb k) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, superOf_pairs]
+    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]

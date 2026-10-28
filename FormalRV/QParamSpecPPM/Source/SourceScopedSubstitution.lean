@@ -1,12 +1,17 @@
 import FormalRV.QParamSpecPPM.Source.SourceCallSubstitution
 import FormalRV.QParam.EmbedIsAMap
 
-/-! Source call substitution through all loop forms and resolved forward identity calls.
-The source elaborator freezes actual arguments in the caller. Symbolic substitution has
-the same elaboration when those expressions cannot be captured by a callee loop binder.
-The existing map-substitution and free-variable evaluation lemmas supply the binder facts.
-Nested calls need only resolve at this boundary: after their arguments are frozen, both
-elaborations invoke exactly the same callee with exactly the same remaining fuel. -/
+/-!
+# Source call substitution through loops and nested calls
+
+This module extends source call substitution through all loop forms and resolved forward identity calls
+(`forwardCalls`, `elab_literalize`, `call_id`). The source elaborator freezes actual arguments in the
+caller, and symbolic substitution has the same elaboration when those expressions cannot be captured by
+a callee loop binder (`Avoids`, `avoidsCheck`, `avoids_checked`). The map-substitution and free-variable
+evaluation lemmas supply the binder facts. Nested calls need only resolve at this boundary: after their
+arguments are frozen, both elaborations invoke exactly the same callee with exactly the same remaining
+fuel.
+-/
 
 set_option autoImplicit false
 

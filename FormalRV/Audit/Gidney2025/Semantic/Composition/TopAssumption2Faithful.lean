@@ -1,25 +1,26 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopAssumption2
 import FormalRV.Shor.EkeraHastad.ModularFourier
-import FormalRV.QParamSpec.Basis.AdaptiveReadout
+import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
 
 /-!
-★★ Faithfulness of the ideal masked mass (finding S2, stage 6: theorem T8).
+# Faithfulness of the ideal masked mass (theorem T8)
 
-`maskedIdealMass u` (`TopAssumption2`) is defined on the instance's values only. With no mask
-(`maskBits = 0`) and no truncation (`shT = 0`) it is the Ekerå–Håstad good-pair probability
-`idealMass u`:
+This module proves theorem T8 of finding S2, stage 6. `maskedIdealMass u` (`TopAssumption2`) is defined
+on the instance's values only; with no mask (`maskBits = 0`) and no truncation (`shT = 0`) it is the
+Ekerå–Håstad good-pair probability `idealMass u`:
 
   `maskedIdealMass_unmasked : maskedIdealMass u = idealMass u`.
 
-The route. The frequency word `M < 2^(mx+my)` is the pair `j = M mod 2^mx`, `k = M div 2^mx`
-(`sum_range_pow_add_split`). For one `M` (`maskedIdealMass_fibres_unmasked`) the exponent word
-`y < 2^m` is the pair `a = y mod 2^mx`, `b = y div 2^mx`; the measured word `eI u (y, 0)` is the
-residue `g^a · h^b mod N`, whose cast to `ZMod N` is the unit label `g^(a − d·b)` because
-`h · g^d ≡ 1` (`unitLabel_eq_natCast`); the kernel `kappa u y M` is the conjugate of the
-amplitude of `ModularFourier.modular_fourier_sum_eq_ehProb` times `2^m`
-(`neg_phase_eq_conj_phase`), and conjugating every term leaves `normSq` of a sum
-(`normSq_sum_conj_div`); an output word outside the image of the label has an empty fibre
-(`sum_normSq_fibres_reindex`). Finite sums only; no program object.
+## The route
+
+The frequency word `M < 2^(mx+my)` is the pair `j = M mod 2^mx`, `k = M div 2^mx`
+(`sum_range_pow_add_split`). For one `M` (`maskedIdealMass_fibres_unmasked`) the exponent word `y < 2^m`
+is the pair `a = y mod 2^mx`, `b = y div 2^mx`; the measured word `eI u (y, 0)` is the residue
+`g^a · h^b mod N`, whose cast to `ZMod N` is the unit label `g^(a − d·b)` because `h · g^d ≡ 1`
+(`unitLabel_eq_natCast`); the kernel `kappa u y M` is the conjugate of the amplitude of
+`ModularFourier.modular_fourier_sum_eq_ehProb` times `2^m` (`neg_phase_eq_conj_phase`), and conjugating
+every term leaves `normSq` of a sum (`normSq_sum_conj_div`); an output word outside the image of the
+label has an empty fibre (`sum_normSq_fibres_reindex`). Finite sums only; no program object.
 -/
 
 set_option autoImplicit false
@@ -195,7 +196,7 @@ private theorem pair_fibres_eq_ehProb (g h N ℓ m Q d j k : ℕ) (hQ : ℓ + m 
   · exact hc
   · exact fun ab _ ↦ hfg ab
 
-/-- ★ **One frequency word, unmasked and untruncated.** With `maskBits = 0` and `shT = 0` the
+/-- **One frequency word, unmasked and untruncated.** With `maskBits = 0` and `shT = 0` the
 mass of the frequency words `M` on the ideal state, summed over the measured output word, is the
 Ekerå–Håstad probability `ehProb` of the pair `(M mod 2^mx, M div 2^mx)`. -/
 theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
@@ -207,7 +208,7 @@ theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
     (hguard : ∀ t : Nat, t < 2 ^ u "mx" + u "ehLogD" * (2 ^ u "my" - 1) →
       t = 0 ∨ u "baseG" ^ t % u "modN" ≠ 1) (M : Nat) :
     ∑ e0 ∈ Finset.range (tModN u),
-        Complex.normSq (∑ x ∈ (S2 u).filter (fun x ↦ eI u x = e0), kappa u x.1 M) /
+        Complex.normSq (∑ x ∈ (PrimesFramed.SxQ u).filter (fun x ↦ eI u x = e0), kappa u x.1 M) /
           ((2 : ℝ) ^ (2 * u "m") * (2 : ℝ) ^ u "maskBits") =
       ehProb (u "my") (u "mx" - u "my") (u "ehLogD") (M % 2 ^ u "mx") (M / 2 ^ u "mx") := by
   have hL : u "my" + (u "mx" - u "my") = u "mx" := by omega
@@ -228,9 +229,9 @@ theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
     intro a b ha
     rw [Nat.add_mul_div_left _ _ hQpos, Nat.div_eq_of_lt ha, Nat.zero_add]
   -- the family: the exponent word below `2^m`, the mask value `0`
-  have hmemS : ∀ x : ℕ × ℕ, x ∈ S2 u ↔ x.1 < 2 ^ u "m" ∧ x.2 = 0 := by
+  have hmemS : ∀ x : ℕ × ℕ, x ∈ PrimesFramed.SxQ u ↔ x.1 < 2 ^ u "m" ∧ x.2 = 0 := by
     intro x
-    simp only [S2, hmb, pow_zero, Finset.mem_product, Finset.mem_range, Nat.lt_one_iff]
+    simp only [PrimesFramed.SxQ, hmb, pow_zero, Finset.mem_product, Finset.mem_range, Nat.lt_one_iff]
   -- the measured word of a member is the exact residue
   have heI : ∀ x : ℕ × ℕ, x.2 = 0 → eI u x =
       u "baseG" ^ (x.1 % 2 ^ u "mx") * u "baseH" ^ (x.1 / 2 ^ u "mx") % u "modN" := by
@@ -239,7 +240,7 @@ theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
     rw [hT, hx2, hsh, pow_zero, Nat.div_one, Nat.zero_add, Nat.mod_mod]
   -- one fibre: the exponent word `y` is the pair `(y mod 2^mx, y div 2^mx)`
   have hinner : ∀ e0 : ℕ,
-      ∑ x ∈ (S2 u).filter (fun x ↦ eI u x = e0), kappa u x.1 M =
+      ∑ x ∈ (PrimesFramed.SxQ u).filter (fun x ↦ eI u x = e0), kappa u x.1 M =
         ∑ ab ∈ ((Finset.range (2 ^ u "mx")).product (Finset.range (2 ^ u "my"))).filter
             (fun ab : ℕ × ℕ ↦ u "baseG" ^ ab.1 * u "baseH" ^ ab.2 % u "modN" = e0),
           Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
@@ -292,7 +293,7 @@ theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
       (u "mx") (u "ehLogD") (M % 2 ^ u "mx") (M / 2 ^ u "mx") hL hg hN hh hd hguard)
   rw [hinner e0]
 
-/-- ★★ **T8, faithfulness.** With no mask (`maskBits = 0`) and no truncation (`shT = 0`) the mass
+/-- **T8, faithfulness.** With no mask (`maskBits = 0`) and no truncation (`shT = 0`) the mass
 `maskedIdealMass` is the Ekerå–Håstad good-pair probability `idealMass`. -/
 theorem maskedIdealMass_unmasked (u : String → Nat)
     (hmb : u "maskBits" = 0) (hsh : u "shT" = 0)

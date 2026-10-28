@@ -2,11 +2,15 @@ import FormalRV.QParamQEC.Syntax
 import FormalRV.Verifier.ProofGate
 
 /-!
-Translation validation for the canonical measurement blocks emitted by OCaml Rules1.
-The input is the exported executable AST, not a reconstruction of the compilation rule.
-The recognizer retains all eight instructions and checks their cross references. Arithmetic
-checks are at an explicit parameter environment; a parametric certificate quantifies over it.
-No successful check is a claim about decoding noisy syndromes or magic-state fidelity.
+# Translation validation of canonical measurement blocks
+
+This module validates the canonical measurement blocks emitted by OCaml Rules1. The input is the
+exported executable AST, not a reconstruction of the compilation rule. The recognizer `readPrefix` and
+`read` retains all eight instructions of a `Protocol` (`readPrefix_sound`, `read_sound`,
+`Protocol.read_program`), and `Protocol.Valid`, `Protocol.check` and `checkMeasurement` (sound by
+`checkMeasurement_sound`) check their cross references. Arithmetic checks are at an explicit parameter
+`Environment`; a parametric certificate quantifies over it. No successful check is a claim about
+decoding noisy syndromes or magic-state fidelity.
 -/
 
 namespace FormalRV.Compile.TranslationValidation

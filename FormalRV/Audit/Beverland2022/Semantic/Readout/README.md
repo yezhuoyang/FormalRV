@@ -13,7 +13,7 @@ The feedback guard at distance `d` addresses `R + j - d`, which is bit `u - d` o
 the current register's recorded history. Its angle is `-pi / 2^d`, exactly as the
 existing source lowering specifies. The phase product on a fixed history branch
 is proved equal to the coefficient used by
-[AdaptiveReadout.lean](../../../../QParamSpec/Basis/AdaptiveReadout.lean)'s `stage`.
+[AdaptiveReadout.lean](../../../../QParamSpec/Basis/Readout/AdaptiveReadout.lean)'s `stage`.
 The complete cell's channel is connected to that stage coefficient, including its
 output record and reset wire. The record update appends the next bit, preserves prior
 bits, and restarts at the source's register boundary. Unit phase entries instantiate
@@ -83,7 +83,7 @@ explicit input conditions. Establishing them at every iteration and relating
 these labels to the reference algorithm remain outer-loop obligations.
 
 The shared measurement/reset channel is reused from
-[ExpMeasure.lean](../../../../QParamSpec/Hoare/ExpMeasure.lean); the feedback-loop proof
+[ExpMeasure.lean](../../../../QParamSpec/Hoare/Measure/ExpMeasure.lean); the feedback-loop proof
 reuses the existing bounded-loop and coherent-pair rules. Validation is recorded in
 [the audit report](../../Resource/Reports/Validation.md). There is no new circuit syntax, evaluator,
 axiom, or assumed whole-program correctness.

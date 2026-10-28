@@ -1,6 +1,17 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CxList
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwDecode
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.CxList
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwDecode
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The folded register's virtual word and the window copy's gates
+
+This module defines window `k` of a folded register's virtual word (`vwWindowN`) and the gates that copy
+it (`cfGates`). Virtual bit `v` sits on one wire: a non-top piece's low `G` wires, the top piece, or a
+fold carry; three CX loops copy window `k` into the address band. It proves that every gate is
+`(vwPosN v, addr + (v - kW))` for one virtual bit of the window (`mem_cfGates`), that every target is hit
+once (`cfGates_nodup`), and that the gates add the window to the address band (`cf_word`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -16,15 +27,6 @@ namespace GERunway
 open scoped BigOperators
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
 open GEWordContract
-
-/-- the virtual word's width: non-top mains, the top piece, the carries -/
-def vwWidthN (P G L : Nat) : Nat := (P - 1) * (G + 1) + L
-
-/-- the wire holding virtual bit `v` of the folded register at `R` -/
-def vwPosN (P G L R v : Nat) : Nat :=
-  if v < (P - 1) * G then R + v / G * L + v % G
-  else if v < (P - 1) * G + L then R + (P - 1) * L + v - (P - 1) * G
-  else R + P * L + (v - (P - 1) * G - L)
 
 /-- window `k` of the virtual word -/
 def vwWindowN (P G L R W k z : Nat) : Nat :=
@@ -140,7 +142,7 @@ theorem testBit_vwWindow {P G L R W k z i : Nat} (hi : i < W) :
   by_cases hv : k * W + i < vwWidthN P G L <;> by_cases hb : z.testBit (vwPosN P G L R (k * W + i))
     <;> simp [hv, hb]
 
-/-- ★ the gates' word: the address band gains the window of the virtual word -/
+/-- the gates' word: the address band gains the window of the virtual word -/
 theorem cf_word {P G L R W k addr z : Nat} (hP : 0 < P) (hG : 0 < G) (hGL : G ≤ L)
     (hsep : R + P * (L + 1) ≤ addr) (hnd : (List.map Prod.snd (cfGates P G L R W k
         addr)).Nodup) :

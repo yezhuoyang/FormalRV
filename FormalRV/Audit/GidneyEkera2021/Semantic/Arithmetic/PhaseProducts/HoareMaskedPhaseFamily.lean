@@ -1,7 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseFlips
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 
-/-! The parsed spectator-scoped masked-phase family as a finite family of labelled vectors. -/
+/-!
+# The parsed masked-phase family as labelled vectors
+
+This module sets up the parsed spectator-scoped masked-phase family as a finite family of labelled
+vectors: `Index` labels a member by its machine word and its two power-product bands, and `sign` is the
+member's phase, `-1` raised to the number of table-selected cells whose two bits are both set.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

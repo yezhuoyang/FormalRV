@@ -2,21 +2,23 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRelClassCore
 import FormalRV.Arithmetic.GateShift
 import FormalRV.QParamSpec.Hoare.PlacedRow
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 /-!
-Machine words at a placement. A placed full-register row writes `z % 2^base + 2^base * e(z >> base)`
-(`placeW base e z`): the wires below the placement keep `z`, the rest carry the unplaced word map
-`e` of the word above it. A leaf's gate tree shifted by the placement acts on words as `placeW` of
-its word map (`shift_bits`), placed words compose as their maps do (`placeW_comp`), and the placed
-expression evaluates to `placeW` under the MeasAdder define table (`placed_value`).
+# Machine words at a placement
+
+This module describes machine words at a placement. A placed full-register row writes
+`z % 2^base + 2^base * e(z >> base)` (`placeW base e z`): the wires below the placement keep `z`, the rest
+carry the unplaced word map `e` of the word above it. A leaf's gate tree shifted by the placement acts on
+words as `placeW` of its word map (`shift_bits`), placed words compose as their maps do (`placeW_comp`), and
+the placed expression `placedE` evaluates to `placeW` under the MeasAdder define table (`placed_value`).
 -/
 
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.PlacedWords
 
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder (maDefs)
@@ -140,12 +142,12 @@ theorem placed_value (G : Nat) (c : Ctx) (a : Nat → ℂ) (off z : Nat) (app : 
       (placeW off e z : ℂ) := by
   have h2 : SExpr.evalF maDefs G ((ampCtx c a).withVar "z" (z : ℂ))
       ((SExpr.lit 2).pow (.var "base")) = ((2 ^ off : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 off (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ 2 off (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hbase))
   unfold placedE placeW
-  rw [valN_add _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+  rw [evalF_add_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) h2 (Nat.two_pow_pos _))
-    (valN_mul _ _ _ _ _ _ _ h2 happ)]
+    (evalF_mul_nat _ _ _ _ _ _ _ h2 happ)]
 
 #verify_clean testBit_placeW
 #verify_clean placeW_comp

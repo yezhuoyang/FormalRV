@@ -1,7 +1,7 @@
 import FormalRV.Compile.FileCertificate.CursorReachability
 import FormalRV.Examples.CompilerExport.CursorResourceSelectionControls
 import FormalRV.Compile.Preparation.MagicStatePermutation
-import FormalRV.Compile.Register.SignedResourceOrder
+import FormalRV.Compile.Register.Signed.SignedResourceOrder
 
 /-! Sparse preparation, repeated destination overwrite, and a skipped allocation band all
 use cursor receipts generated from the same actual declared inventory. -/

@@ -2,9 +2,18 @@ import FormalRV.Compile.Lowering.Records.CallSubstitution
 import FormalRV.Compile.Admission.QecScalarScope
 import FormalRV.Compile.Index.IndexScope
 
-/-! Global register dimensions are implicit inputs to every gadget, including compiler-added
-maintenance. A smaller captured dimension can pass family containment while omitting work.
-This mirrors the OCaml check on the final R1 artifact and before R2 inserts maintenance. -/
+/-!
+# Global register dimensions are stable across every call
+
+Global register dimensions are implicit inputs to every gadget, including compiler-added maintenance, and
+a smaller captured dimension can pass family containment while omitting work. This module checks that the
+file's capacities (`capacities`) are `stable` under every call binding and loop binder, so call
+substitution and loops leave them unchanged (`call_preserves`, `loop_preserves`). `check` and `checkFile`
+are sound for the predicate `Safe` (`check_sound`, `file_safe`), which gives the dimensions at every call
+(`Safe.call_dimensions`, `Safe.declared_call_dimensions`). This mirrors the OCaml check on the final R1
+artifact and before R2 inserts maintenance.
+-/
+
 namespace FormalRV.Compile.QecGlobalCapacity
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)

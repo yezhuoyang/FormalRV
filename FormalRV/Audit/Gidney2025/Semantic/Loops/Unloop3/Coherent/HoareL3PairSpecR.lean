@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpec
 
 /-!
-The coherent `gUnloop3Round` row (repair A: `∀ i ∀ rec ∀α`), parsed from the
-source.
+# Parsed coherent gUnloop3Round row
+
+This module parses the coherent `gUnloop3Round` row (binders `∀ i ∀ rec ∀α`) from the source as `draftRound`;
+an `example` destructures its `requires` into its conjuncts and `#eval` prints its binders. It states no
+theorem.
 -/
 
 set_option autoImplicit false

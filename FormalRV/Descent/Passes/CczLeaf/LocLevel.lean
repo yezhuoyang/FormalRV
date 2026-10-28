@@ -19,7 +19,7 @@ open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 
 variable {genv : PPMGadgetEnv} {ae : ArrEnv} {D : Nat}
 
-/-- ★ **Pending runs, each exact or synthesised, with or without `S-CCZ` and `S-CCX`.** -/
+/-- **Pending runs, each exact or synthesised, with or without `S-CCZ` and `S-CCX`.** -/
 theorem pendL_W_with (ccz : Bool) (tof : TofForm) (env : VarEnv) (off : Nat) (σ : Cursor) :
     ∀ (ps : List Run) (n mn : Nat),
       (∀ r ∈ ps, RunOK D env ae off r.src ∨ SynthOK D ae r.src env off) →
@@ -66,7 +66,7 @@ variable (ccz : Bool) (tof : TofForm)
 include hcall
 
 mutual
-/-- ★★★ **The compiled body has the data condition at every admitted parameter point** (list
+/-- **The compiled body has the data condition at every admitted parameter point** (list
 form, with pending runs). -/
 theorem level_W_with :
     ∀ (is : List (Item Run)) (σ : Cursor) (ps : List Run) (out : QParamPPMAST) (σ' : Cursor),
@@ -149,7 +149,7 @@ theorem level_W_with :
           (fun x hx ↦ hfi x (by simp [leavesL, leavesI, hx])) (by simpa [blocksOf] using h)
           env off (by simp) hadm.2)
 
-/-- ★★★ **The compiled item has the data condition at every admitted parameter point.** -/
+/-- **The compiled item has the data condition at every admitted parameter point.** -/
 theorem item_W_with :
     ∀ (it : Item Run) (σ : Cursor) (out : QParamPPMAST) (σ' : Cursor),
       (∀ r ∈ leavesI it, r.Faithful) →
@@ -236,7 +236,7 @@ theorem item_W_with :
         · simp at halloc
 end
 
-/-- ★★★★ **A compiled body has the data condition** at every parameter point where its IR is
+/-- **A compiled body has the data condition** at every parameter point where its IR is
 admitted. -/
 theorem compile_W_at_with (c : Circ) (T : QParamPPMAST) (hT : compileKW ccz tof c = some T) (env : VarEnv)
     (off : Nat) (hadm : ∀ R, dict c = some R → AdmitL admC (SynthOK D ae) D ae env off R) :

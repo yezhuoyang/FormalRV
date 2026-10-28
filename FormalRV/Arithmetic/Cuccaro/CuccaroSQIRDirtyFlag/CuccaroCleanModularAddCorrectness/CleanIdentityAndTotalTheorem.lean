@@ -1,13 +1,25 @@
-/- CuccaroCleanModularAddCorrectness — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRCondAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness
 
-namespace FormalRV.BQAlgo
+/-!
+# Correctness of the clean SQIR-style modular add-constant gate
+
+This module proves the clean modular add-constant gate correct at the SQIR layout `q_start = 2`,
+`flagPos = 1`, `dim = sqir_modmult_rev_anc bits`. For `0 < c < N` it shows the clean candidate
+restores the flag (`sqir_style_modAddConst_clean_candidate_flag_restored`, via the dirty-flag state
+equality and the comparator's flag-XOR lemma) and packages the bundle
+`sqir_style_modAddConst_clean_candidate_clean`: well-typed, target `(x + c) % N`, read register 0,
+top carry and flag `false`. With the identity case `sqir_style_modAddConst_clean_gate_zero_clean` it
+proves the total theorem `sqir_style_modAddConst_clean_gate_clean` for all `c < N`, and the
+`BasicSetting` form `sqir_style_modAddConst_clean_gate_clean_from_BasicSetting` at `bits := n + 1`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- **HEADLINE Deliverable D — clean-candidate flag restoration.**  At
+/-- **Clean-candidate flag restoration.**  At
 `flagPos`, the clean candidate restores the input flag value `false`. -/
 theorem sqir_style_modAddConst_clean_candidate_flag_restored
     (bits N c x : Nat)
@@ -44,8 +56,7 @@ theorem sqir_style_modAddConst_clean_candidate_flag_restored
   -- Goal: ! (xor (decide (N ≤ x+c)) (! decide (N ≤ x+c))) = false.
   cases decide (N ≤ x + c) <;> rfl
 
-/-- **R7d^xxix-L-3.9′ DELIVERABLE: q_start-parametric clean candidate
-target preservation.**
+/-- **q_start-parametric clean candidate target preservation.**
 
 q_start-parametric port of
 `sqir_style_modAddConst_clean_candidate_target_decode`.  Replaces the
@@ -55,7 +66,7 @@ and the standard outside-workspace hypotheses.
 The decoded target after the clean candidate equals `(x + c) % N`,
 regardless of where the workspace and flag sit.
 
-Dependencies (all already q_start-parametric):
+Dependencies (all q_start-parametric):
 - `sqir_style_modAddConst_dirtyFlag_state_eq` (CuccaroSQIRDirtyFlag.lean:1378);
 - `cuccaro_target_val_eq_sum_when_bits_match` (CuccaroDecoded.lean:102);
 - `sqir_style_compareConst_candidate_workspace_restored_at_general`
@@ -112,7 +123,7 @@ theorem sqir_style_modAddConst_clean_candidate_target_decode_qstart
   rw [h_eq]
   exact Nat.mod_eq_of_lt h_xc_mod_N_lt
 
-/-- **HEADLINE Deliverable E — clean candidate target preservation.**
+/-- **Clean candidate target preservation.**
 The clean candidate's decoded target equals `(x + c) % N`. -/
 theorem sqir_style_modAddConst_clean_candidate_target_decode
     (bits N c x : Nat)
@@ -156,7 +167,7 @@ theorem sqir_style_modAddConst_clean_candidate_target_decode
   rw [h_eq]
   exact Nat.mod_eq_of_lt h_xc_mod_N_lt
 
-/-- **HEADLINE Deliverable F — clean candidate full bundle.**
+/-- **Clean candidate full bundle.**
 WellTyped + target = (x+c)%N + read restored + top-carry restored + flag restored. -/
 theorem sqir_style_modAddConst_clean_candidate_clean
     (bits N c x : Nat)
@@ -248,7 +259,7 @@ theorem sqir_style_modAddConst_clean_candidate_clean
   · exact sqir_style_modAddConst_clean_candidate_flag_restored bits N c x
       hbits hN_pos hN hN2 hc_pos hc hx
 
-/-! ## Tick 64 — c = 0 identity case. -/
+/-! ## c = 0 identity case. -/
 
 /-- The wrapper at `c = 0` reduces to `Gate.I`. -/
 theorem sqir_style_modAddConst_clean_gate_zero_eq
@@ -256,7 +267,7 @@ theorem sqir_style_modAddConst_clean_gate_zero_eq
     sqir_style_modAddConst_clean_gate bits N 0 = Gate.I := by
   unfold sqir_style_modAddConst_clean_gate; simp
 
-/-- **Deliverable B — c = 0 bundle.**  At `c = 0` the gate is the
+/-- **c = 0 bundle.**  At `c = 0` the gate is the
 identity, so all 5 conjuncts (WellTyped + target = x + read = 0 +
 top carry = false + flag = false) reduce to facts about the input
 encoding. -/
@@ -324,9 +335,9 @@ theorem sqir_style_modAddConst_clean_gate_zero_clean
     rw [Gate.applyNat_I]
     exact update_eq _ _ _
 
-/-! ## Tick 64 — Deliverable C: total clean theorem. -/
+/-! ## Total clean theorem -/
 
-/-- **HEADLINE Deliverable C — total clean modular add-constant theorem.**
+/-- **Total clean modular add-constant theorem.**
 
 For all `c < N` (including `c = 0`), the wrapper's output satisfies:
 WellTyped + target = `(x+c) % N` + read = 0 + top carry = false +
@@ -376,9 +387,9 @@ theorem sqir_style_modAddConst_clean_gate_clean
     exact sqir_style_modAddConst_clean_candidate_clean bits N c x
       hbits hN_pos hN hN2 hc_pos hc hx
 
-/-! ## Tick 64 — Deliverable D: `BasicSetting`-derived wrapper. -/
+/-! ## `BasicSetting`-derived wrapper -/
 
-/-- **HEADLINE Deliverable D — BasicSetting-derived total clean
+/-- **BasicSetting-derived total clean
 mod-add-constant theorem.**  At `bits := n + 1`, the SQIR-faithful
 sizing `2*N ≤ 2^(n+1)` follows from `BasicSetting`, removing the
 explicit `hN`, `hN2`, `hN_pos` preconditions. -/
@@ -415,4 +426,4 @@ theorem sqir_style_modAddConst_clean_gate_clean_from_BasicSetting
     (by omega : 1 ≤ n + 1) hN_pos hN_le hN2 hc hx
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

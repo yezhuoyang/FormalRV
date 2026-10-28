@@ -27,6 +27,6 @@ status are stated there.
 <details>
 <summary>Additional modules in this directory</summary>
 
-[SurgeryReduction](SurgeryReduction.lean), [VerifiedMergedCode](VerifiedMergedCode.lean), [XSurgeryBuilder](XSurgeryBuilder.lean), [ZSurgeryBuilder](ZSurgeryBuilder.lean).
+[SurgeryReduction](SurgeryReduction.lean), [XSurgeryBuilder](XSurgeryBuilder.lean), [ZSurgeryBuilder](ZSurgeryBuilder.lean).
 
 </details>

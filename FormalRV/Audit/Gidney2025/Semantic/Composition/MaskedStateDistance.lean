@@ -1,29 +1,33 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.AccumulatorDeviation
 import FormalRV.Shor.Program.Gidney2025ResidueInterval
-import FormalRV.QParamSpec.Basis.PermutationOverlap
+import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 
 /-!
-The masked state of the program against the ideal masked state (finding S2, stage 6, theorem T5).
+# Masked state against the ideal masked state (theorem T5)
 
-`wordKet u e` is the state after the approximate modexp when the accumulator holds the word `e`:
-the uniform superposition over the exponent `y < 2^m` and the mask value `s < 2^maskBits` of the
-labels `|y⟩|e (y, s)⟩` (`TopStart.start_inv` is this family at `e = eA`). `wordDist u e e'` is
-the squared distance of two such states.
+This module proves theorem T5 of finding S2, stage 6: the masked state the program holds after the
+approximate modexp is close to the ideal masked state. `wordKet u e` is that state when the accumulator
+holds the word `e`: the uniform superposition over the exponent `y < 2^m` and the mask value
+`s < 2^maskBits` of the labels `|y⟩|e (y, s)⟩` (`TopStart.start_inv` is this family at `e = eA`).
+`wordDist u e e'` is the squared distance of two such states, and `wordDist_eA_eI_le` and
+`wordDist_eA_eI_le_of_top` bound it by `2δ/W` for the program's word `eA` and the ideal word `eI`.
 
-For each exponent `y` both the program's word `eA` and the ideal word `eI` are `(s + const_y)`
-modulo `trunc`, so the two states are supported, exponent by exponent, on two cyclic intervals of
-`W = 2^maskBits` words whose starts are within cyclic distance `δ = accDelta u` (T4); the
-intervals differ in at most `2δ` words (`Gidney2025ResidueInterval`), and each label weighs
-`1/(2^m · W)`. Hence `wordDist u (eA T u) (eI u) ≤ 2δ/W` (`wordDist_eA_eI_le`).
+## The bound
 
-`wordDist_le_of_offsets` is the same bound on words alone, with no program object: it needs the
-mask to fit the modulus (`2^maskBits ≤ T`, conjunct 11 of the `requires`), so that distinct mask
-values give distinct labels, and the modulus to fit the accumulator rail.
+For each exponent `y` both `eA` and `eI` are `(s + const_y)` modulo `trunc`, so the two states are
+supported, exponent by exponent, on two cyclic intervals of `W = 2^maskBits` words whose starts are
+within cyclic distance `δ = accDelta u` (T4); the intervals differ in at most `2δ` words
+(`Gidney2025ResidueInterval`), and each label weighs `1/(2^m · W)`. Hence
+`wordDist u (eA T u) (eI u) ≤ 2δ/W`. `wordDist_le_of_offsets` is the same bound on words alone, with no
+program object: it needs the mask to fit the modulus (`2^maskBits ≤ T`, conjunct 11 of the `requires`,
+decoded by `mask_fits_of_top`), so that distinct mask values give distinct labels, and the modulus to fit
+the accumulator rail.
 
-**Hypotheses.** `wordDist_eA_eI_le` reads the parsed `requires` and carries the reconstruction
-law `CrtUnits` as a hypothesis, as `eA_near_eI_of_crtUnits` does. `wordDist_eA_eI_le_of_top` has
-no hypothesis besides the parsed `requires`: since 2026-10-11 the law is its 65th conjunct
-(finding S12, `AccumulatorDeviation.crtUnits_of_top`).
+## Hypotheses
+
+`wordDist_eA_eI_le` reads the parsed `requires` and carries the reconstruction law `CrtUnits` as a
+hypothesis, as `eA_near_eI_of_crtUnits` does. `wordDist_eA_eI_le_of_top` has no hypothesis besides the
+parsed `requires`: the law is its 65th conjunct (finding S12, `AccumulatorDeviation.crtUnits_of_top`).
 -/
 
 set_option autoImplicit false
@@ -45,13 +49,13 @@ open HoareResidueReconstruction (CrtUnits)
 open FormalRV.Shor.Program.Gidney2025Residue (devNum devNum_mod_left devNum_mod_right
   devNum_add_left cycInterval mem_cycInterval cycInterval_injOn card_symmDiff_cycInterval_le)
 
-/-- ★ The masked state that holds the word `e`: the uniform superposition over the exponent `y`
+/-- The masked state that holds the word `e`: the uniform superposition over the exponent `y`
 and the mask value `s` of the labels `|y⟩|e (y, s)⟩`, each with the amplitude `c0`. -/
 noncomputable def wordKet (u : String → Nat) (e : Nat × Nat → Nat) :
     Matrix (Fin (2 ^ u "dim")) (Fin 1) ℂ :=
-  ∑ x ∈ S2 u, c0 u • f_to_vec (u "dim") (L2 u x.1 (e x))
+  ∑ x ∈ PrimesFramed.SxQ u, c0 u • f_to_vec (u "dim") (L2 u x.1 (e x))
 
-/-- ★ The squared distance of two masked states. -/
+/-- The squared distance of two masked states. -/
 noncomputable def wordDist (u : String → Nat) (e e' : Nat × Nat → Nat) : ℝ :=
   ∑ i, Complex.normSq (wordKet u e i 0 - wordKet u e' i 0)
 
@@ -79,7 +83,7 @@ theorem lidx_inj (u : String → Nat) (N : TopNum u) {y y' e e' : Nat} (hy : y <
     (hy' : y' < 2 ^ u "m") (he : e < 2 ^ (u "f" + 1)) (he' : e' < 2 ^ (u "f" + 1))
     (h : lidx u y e = lidx u y' e') : y = y' ∧ e = e' := by
   have hed := N.expDlog; have hda := N.dlogAcc; have hdd := N.dlogDim; have had := N.accDim
-  have hb := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt (u "dim") _ _ (congrArg Fin.val h)
+  have hb := funbool_to_nat_agree (u "dim") _ _ (congrArg Fin.val h)
   constructor
   · apply Nat.eq_of_testBit_eq
     intro k
@@ -101,14 +105,14 @@ theorem lidx_inj (u : String → Nat) (N : TopNum u) {y y' e e' : Nat} (hy : y <
 /-- the labels a masked state is supported on -/
 noncomputable def wordSupp (u : String → Nat) (e : Nat × Nat → Nat) :
     Finset (Fin (2 ^ u "dim")) :=
-  (S2 u).image fun x => lidx u x.1 (e x)
+  (PrimesFramed.SxQ u).image fun x => lidx u x.1 (e x)
 
 /-- a masked state whose members have distinct labels is the constant `c0` on its support -/
 theorem wordKet_apply (u : String → Nat) (e : Nat × Nat → Nat)
-    (hinj : Set.InjOn (fun x : Nat × Nat => lidx u x.1 (e x)) (S2 u : Set (Nat × Nat)))
+    (hinj : Set.InjOn (fun x : Nat × Nat => lidx u x.1 (e x)) (PrimesFramed.SxQ u : Set (Nat × Nat)))
     (i : Fin (2 ^ u "dim")) :
     wordKet u e i 0 = if i ∈ wordSupp u e then c0 u else 0 := by
-  have hterm : wordKet u e i 0 = ∑ x ∈ S2 u, if lidx u x.1 (e x) = i then c0 u else 0 := by
+  have hterm : wordKet u e i 0 = ∑ x ∈ PrimesFramed.SxQ u, if lidx u x.1 (e x) = i then c0 u else 0 := by
     unfold wordKet
     rw [Matrix.sum_apply]
     refine sum_congr rfl fun x _ => ?_
@@ -139,7 +143,7 @@ section words
 variable (u : String → Nat) (N : TopNum u) (T δ : Nat) (a b : Nat → Nat)
 include N
 
-/-- ★★ **The masked-state distance, on words.** Two masked states whose words are
+/-- **The masked-state distance, on words.** Two masked states whose words are
 `(s + a y) mod T` and `(s + b y) mod T`, with the offsets `a y` and `b y` within cyclic distance
 `δ` modulo `T` for every exponent `y`, are at squared distance at most `2δ/W`, `W = 2^maskBits`
 the number of mask values. The mask must fit the modulus (`W ≤ T`: distinct mask values give
@@ -152,7 +156,7 @@ theorem wordDist_le_of_offsets (hT : 0 < T) (hWT : 2 ^ u "maskBits" ≤ T)
   -- distinct members have distinct labels
   have hinj : ∀ o : Nat → Nat, Set.InjOn
       (fun x : Nat × Nat => lidx u x.1 ((fun x : Nat × Nat => (x.2 + o x.1) % T) x))
-      (S2 u : Set (Nat × Nat)) := by
+      (PrimesFramed.SxQ u : Set (Nat × Nat)) := by
     intro o x hx x' hx' h
     obtain ⟨hx1, hx2⟩ := mem_product.mp (mem_coe.mp hx)
     obtain ⟨hx1', hx2'⟩ := mem_product.mp (mem_coe.mp hx')
@@ -231,14 +235,14 @@ theorem mask_fits_of_top (hFL : 1 ≤ FL) :
   refine ⟨?_, ?_, ?_⟩
   · rw [HoareMaskAdmission.trunc_eq_of_top F c u hu hg]
     exact HoareMaskAdmission.mtrunc_pos_of_top F c u hu hg
-  · exact le_of_holds _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (V "maskBits"))
+  · exact le_of_holds _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (V "maskBits"))
       (V "trunc") (holds_conj _ _ _ 11 _ hr)
   · exact le_of_holds _ _ _ _ _ _ _ (V "trunc")
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (V "f")) (holds_conj _ _ _ 12 _ hr)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (V "f")) (holds_conj _ _ _ 12 _ hr)
 
 include hTab
 
-/-- ★★★ **T5 with the reconstruction law as a hypothesis.** Under the parsed `requires` of
+/-- **T5 with the reconstruction law as a hypothesis.** Under the parsed `requires` of
 `gidney2025` and the reconstruction law `CrtUnits`, the masked state the program holds after the
 approximate modexp (word `eA`) and the ideal masked state (word `eI`) are at squared distance at
 most `2δ/W`: `δ = accDelta u` the deviation budget of T4, `W = 2^maskBits` the number of mask
@@ -266,7 +270,7 @@ theorem wordDist_eA_eI_le (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
   rw [hI]
   exact key
 
-/-- ★★★ **T5, from the parsed `requires` alone** (finding S12). The masked state the program
+/-- **T5, from the parsed `requires` alone** (finding S12). The masked state the program
 holds after the approximate modexp (word `eA`) and the ideal masked state (word `eI`) are at
 squared distance at most `2δ/W`, `δ = accDelta u`, `W = 2^maskBits`. -/
 theorem wordDist_eA_eI_le_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :

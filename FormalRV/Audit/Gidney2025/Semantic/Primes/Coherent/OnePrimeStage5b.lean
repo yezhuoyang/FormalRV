@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage5
 
 /-!
-The reverse third loop as a keyed stage of the branch invariant: its parsed row, bound at every
-reading `m` of the forward records, moves each member pair with the reading's sign; its
-forgotten wires do not depend on the reading.
+# Reading-independent forgotten wires of the reverse third loop
+
+This module prepares the reverse third loop as a keyed stage of the branch invariant, in which its parsed
+row, bound at every reading `m` of the forward records, moves each member pair with the reading's sign. It
+proves that the row's forgotten wires do not depend on the reading: the `ensures` writer names the same
+wires at every reading (`tpOutW_wires_rec`), so the row bound at any reading forgets the same wires
+(`u3Rest_rec`).
 -/
 
 set_option autoImplicit false
@@ -21,9 +25,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
-open HoareUnloop3Coherent (draftTop tpInKet tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR
-  valsR valsR_ne sgnS tpFuel rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires
-  recWires0_vals rd_fam_mem CWFN L4WN l3Defs)
+open HoareUnloop3Coherent (draftTop tpInKet tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR valsR valsR_ne sgnS tpFuel rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires recWires0_vals rd_fam_mem CWFN l3Defs)
 open HoareUnloop3StepCells (bandWidth relW)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3RoundsCells (withU2)
@@ -32,7 +34,7 @@ open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareDlogTables (Tables)
 
 section wires
-variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
   (T : Tables) (hp1 : 1 < T.pr (v "i"))
   (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3")) (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)
 include ha htop0 hp1 hcap hF
@@ -44,7 +46,7 @@ theorem tpOutW_wires_rec (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT
       Writer.wires l3Defs (F + 1) (ctxR c p') tpOutW := by
   have hv' := bind_values c v hv "rec" m
   have ha' : 2 ≤ bindValues v "rec" m "W3a" := ha
-  have htop0' : CWFN (bindValues v "rec" m) + L4WN (bindValues v "rec" m) ≤
+  have htop0' : CWFN (bindValues v "rec" m) + HoareUnloop3RecordSource.fourthWidth (bindValues v "rec" m) ≤
       bindValues v "rec" m "cb" := htop0
   have hp1' : 1 < T.pr (bindValues v "rec" m "i") := hp1
   have hcap' : T.pr (bindValues v "rec" m "i") ≤
@@ -94,7 +96,7 @@ theorem tpOutW_wires_rec (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT
     eb "ppBase" (by decide), eb "helpBase" (by decide), eb "ell" (by decide)]
 
 omit hF in
-/-- ★ the row bound at any reading forgets the same wires -/
+/-- the row bound at any reading forgets the same wires -/
 theorem u3Rest_rec (cc : Ctx) (hv : ∀ s, cc.lookupVar s = (v s : ℂ)) (hT : T.At cc) (m : Nat)
     (G : Nat) (hG : tpFuel F v = G + 1) (hGF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ G) :
     restWires (bindValues v "rec" m "dim") (Ket.wires l3Defs (tpFuel F (bindValues v "rec" m))

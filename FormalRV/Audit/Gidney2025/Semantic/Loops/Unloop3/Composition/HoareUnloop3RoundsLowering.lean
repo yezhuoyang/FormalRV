@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundCells
 
-/-! # `gUnloop3Rounds`, LOWERED
+/-! # `gUnloop3Rounds`, lowered
 
 `for 0 ≤ u2 < W3a - 2` over `gUnloop3Round` at the round's record base `cb + u2*(2*W3b*S)`: the
 loop lowers to the fold of the round's lowered command at the trip values (§2), every trip
@@ -20,7 +20,7 @@ open ResourceProof (gGadgets)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (widthG)
 
-/-! ## §1 THE PARSED BODY -/
+/-! ## §1 The parsed body -/
 
 /-- one round's record consumption `2*W3b*S` -/
 def roundG : GExpr := .mul (.mul (.lit 2) (.var "W3b")) widthG
@@ -42,7 +42,7 @@ def substitution (v : String → Nat) : List (String × GExpr) :=
 theorem filter_u2 (v : String → Nat) :
     (substitution v).filter (fun p ↦ p.1 != "u2") = substitution v := rfl
 
-/-! ## §2 THE TRIP VALUES AND THE LOWERED COMMAND -/
+/-! ## §2 The trip values and the lowered command -/
 
 /-- the round's formals at trip `u2` -/
 def trip (v : String → Nat) (u2 : Nat) : String → Nat
@@ -66,14 +66,14 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
     BaseCom (v "dim") :=
   (List.range (v "W3a" - 2)).foldl (fun acc u2 ↦ Com.useq acc (roundCmd v aenv tb u2)) Com.cskip
 
-/-! ## §3 THE LOWERING -/
+/-! ## §3 The lowering -/
 
 theorem trip_args (v : String → Nat) (u2 : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (roundArgs.map (fun e ↦ e.subst (substitution v))).map
       (fun e ↦ e.eval (("u2", u2) :: env) aenv) =
-      HoareUnloop3RoundLowering.params.map (trip v u2) := by
+      HoareUnloop3HalfLowering.paramsB.map (trip v u2) := by
   simp [roundArgs, roundG, widthG, HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG,
-    substitution, params, HoareUnloop3RoundLowering.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, trip,
+    substitution, params, HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst, nexpr_eval, trip,
     bandWidth]
 
 theorem round_ground : groundAfter gGadgets 43 roundCall = true := by decide
@@ -119,11 +119,11 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
       aenv (v "dim") env 0 = _
   rw [elab_forRange]
   simp only [nexpr_eval, Nat.sub_zero, Nat.zero_add]
-  rw [command, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "W3a" - 2)
     (fun u2 hu2 ↦ trip_lower G v u2 aenv env tb hT (hell (by omega)) hg hG)
 
-/-- ★ the parsed call, at any caller arguments evaluating to its formals (`1 ≤ ell` is only
+/-- the parsed call, at any caller arguments evaluating to its formals (`1 ≤ ell` is only
 needed when a round actually runs: with `W3a = 2` the loop is empty) -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))

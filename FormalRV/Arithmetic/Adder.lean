@@ -1,24 +1,19 @@
-/-
-  FormalRV.Arithmetic.Adder
-  ─────────────────────────
-  An ADDER INTERFACE: a layout-parametric, reversible, in-place binary adder over
-  the `Gate` IR. The point is to let higher gadgets (windowed multiplication, …)
-  compose ANY adder without knowing its internal qubit layout — the interface
-  exposes index functions saying WHERE each operand lives relative to a base
-  offset, plus a decode-level correctness contract.
-
-  Encoding is unified by the index functions `augendIdx`/`addendIdx`, not by a
-  global re-layout: a consumer places its data at `addendIdx`, runs `circuit`, and
-  reads the result at `augendIdx`. Both the Gidney patched ripple adder and the
-  Cuccaro adder instantiate this (see `Arithmetic/Adder/*`).
-
-  The `ancClean` precondition (the adder's internal carry block is 0) is what lets
-  both adders qualify; it is preserved by `ancRestored`, so it is maintained
-  inductively when an adder is run many times (e.g. once per window).
--/
 import FormalRV.Arithmetic.Correctness
 
-namespace FormalRV.BQAlgo
+/-!
+# Layout-parametric reversible adder interface
+
+This module defines `Adder`, the interface for a reversible in-place binary adder over the `Gate` IR:
+the index functions `augendIdx` and `addendIdx` say where each operand lives relative to a base offset,
+and the contract `sumCorrect` states that `circuit n q` leaves `(augend + addend) mod 2^n` in the augend
+register when the ancilla block is clean, while `addendRestored`, `ancRestored` and `frame` keep the
+addend, the ancillas and everything outside the block unchanged. It also defines the register decoder
+`decodeReg` and the block predicate `inBlock`, with lemmas such as `decodeReg_ext`,
+`decodeReg_eq_mod_of_testBit`, `decodeReg_lt_two_pow` and `decodeReg_testBit`. The Gidney patched ripple adder and the Cuccaro adder instantiate the
+interface in `Arithmetic/Adder/`.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -148,4 +143,43 @@ theorem decodeReg_succ_eq (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
   rw [List.range_succ, List.foldl_append]
   simp only [List.foldl_cons, List.foldl_nil]
 
-end FormalRV.BQAlgo
+/-- A `n`-bit register decode is `< 2^n`. -/
+theorem decodeReg_lt_two_pow (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
+    decodeReg idx n f < 2 ^ n := by
+  induction n with
+  | zero => simp [decodeReg]
+  | succ k ih =>
+    rw [decodeReg_succ_eq]
+    have h2 : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by rw [pow_succ]; omega
+    by_cases hb : f (idx k)
+    · rw [if_pos hb]; omega
+    · rw [if_neg hb]; omega
+
+/-- **Decode determines the bits.**  Bit `i` of `decodeReg idx n f` is exactly
+    the state bit at `idx i` — the converse of `decodeReg_eq_mod_of_testBit`,
+    by uniqueness of binary digits.  (No injectivity of `idx` needed: the
+    decode SUM indexes over `i`, reading `f (idx i)` once per `i`.) -/
+theorem decodeReg_testBit (idx : Nat → Nat) (n : Nat) (f : Nat → Bool)
+    (i : Nat) (hi : i < n) :
+    (decodeReg idx n f).testBit i = f (idx i) := by
+  induction n with
+  | zero => omega
+  | succ k ih =>
+    have hlt : decodeReg idx k f < 2 ^ k := decodeReg_lt_two_pow idx k f
+    rw [decodeReg_succ_eq]
+    by_cases hik : i = k
+    · subst hik
+      by_cases hb : f (idx i)
+      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_eq,
+            Nat.testBit_lt_two_pow hlt, hb]
+        rfl
+      · rw [if_neg hb, Nat.add_zero, Nat.testBit_lt_two_pow hlt]
+        cases hh : f (idx i)
+        · rfl
+        · exact absurd hh hb
+    · have hik' : i < k := by omega
+      by_cases hb : f (idx k)
+      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_gt hik', ih hik']
+      · rw [if_neg hb, Nat.add_zero, ih hik']
+
+end FormalRV.Arithmetic

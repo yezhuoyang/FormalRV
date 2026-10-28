@@ -1,13 +1,18 @@
-/-
-# Lookup value arithmetic and source bindings
-
-The retained arithmetic proves the lookup's address, XOR output and cleaned product
-bands. It is shared by the coherent channel in `HoareLookupCoherent` and the parsed
-contract in `HoareLookupContract`. The source row quantifies over arbitrary address
-and output amplitudes and requires fresh physical release records.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPRow
 import FormalRV.QParamSpec.Basis.StridedBand
+
+/-!
+# Lookup value arithmetic and source bindings
+
+This module proves the lookup's value arithmetic: the address band, the XOR output and the cleaned
+product band of `lookupPPAct` (`ppAct_bands`, `relAct_clears_pp`, `lookupPPAct_bands`), from the
+read-back of constant writes, the measured phase (`relPhase_clears`, `relPhase_keeps`), the undo loop and
+the bands each stage leaves alone (`FixesOn`). It reads the `lookupPP` spec block from the file
+(`gLookupPPReq`, `lp_assumes`, `lp_ensures`, `lp_requires`) and decodes its numeric guard
+(`lookupPP_bounds_of_requires`). The arithmetic is shared by the coherent channel in
+`HoareLookupCoherent` and the parsed contract in `HoareLookupContract`; the source row quantifies over
+arbitrary address and output amplitudes and requires fresh physical release records.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -22,8 +27,7 @@ open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndo
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppUpto_zero)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisRail (writerCells strideWires valN_var valN_lit valN_add
-  valN_mul valN_pow valN_toN writer_proj_support)
+open FormalRV.QParamSpec.BasisRail (writerCells strideWires valN_var valN_pow valN_toN writer_proj_support)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support
   bandMix_conjT)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
@@ -34,13 +38,13 @@ open FormalRV.Shor.Program.GateLang (GExpr ArrEnv VarEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §1.  READING BACK AN `actFold` OF CONSTANT WRITES. -/
+/-! ## §1.  Reading back an `actFold` of constant writes. -/
 
 theorem update_read_eq (g : BasisFn) (s : Nat) (b : Bool) : update g s b s = b := by
   show (if s = s then b else g s) = b
   rw [if_pos rfl]
 
-/-- ★ a wire the fold never names is untouched. -/
+/-- a wire the fold never names is untouched. -/
 theorem actFold_clear_miss (base : Nat) (wr : Nat → Nat) :
     ∀ (m : Nat) (g : BasisFn) (q : Nat), (∀ s, s < m → base + wr s ≠ q) →
       actFold (fun s f => update f (base + wr s) false) m g q = g q := by
@@ -54,7 +58,7 @@ theorem actFold_clear_miss (base : Nat) (wr : Nat → Nat) :
       rw [update_read_ne _ _ _ _ (Ne.symm (h m (by omega)))]
       exact ih g q (fun s hs => h s (by omega))
 
-/-- ★ …and a wire it does name is `false`. -/
+/-- …and a wire it does name is `false`. -/
 theorem actFold_clear_hit (base : Nat) (wr : Nat → Nat) :
     ∀ (m : Nat) (g : BasisFn) (q : Nat), (∃ s, s < m ∧ base + wr s = q) →
       actFold (fun s f => update f (base + wr s) false) m g q = false := by
@@ -73,9 +77,9 @@ theorem actFold_clear_hit (base : Nat) (wr : Nat → Nat) :
         · exact absurd (hsm ▸ hq) hm
         · exact ih g q ⟨s, by omega, hq⟩
 
-/-! ## §2.  ONE TRIP OF THE MEASURED PHASE. -/
+/-! ## §2.  One trip of the measured phase. -/
 
-/-- ⚠ `ppBase + (1+s) + 2^d` is `(ppBase + (1+s)) + 2^d`; the fold rules of §1 want the offset on
+/-- `ppBase + (1+s) + 2^d` is `(ppBase + (1+s)) + 2^d`; the fold rules of §1 want the offset on
 the RIGHT of the base.  Same number, different term. -/
 theorem relInnerAct_eq (ppBase k i : Nat) :
     relInnerAct ppBase k i
@@ -86,7 +90,7 @@ theorem relInnerAct_eq (ppBase k i : Nat) :
   funext s f
   rw [Nat.add_assoc]
 
-/-- ★★ **TRIP `i` CLEARS EXACTLY THE CELLS STRICTLY BETWEEN `2^(k-1-i)` AND `2^(k-i)`.** -/
+/-- **TRIP `i` CLEARS EXACTLY THE CELLS STRICTLY BETWEEN `2^(k-1-i)` AND `2^(k-i)`.** -/
 theorem relInnerAct_hit (ppBase k i w : Nat) (hik : i < k) (g : BasisFn)
     (h1 : 2 ^ (k - 1 - i) < w) (h2 : w < 2 ^ (k - i)) :
     relInnerAct ppBase k i g (ppBase + w) = false := by
@@ -96,7 +100,7 @@ theorem relInnerAct_hit (ppBase k i w : Nat) (hik : i < k) (g : BasisFn)
   rw [relInnerAct_eq]
   refine actFold_clear_hit ppBase _ _ g _ ⟨w - 2 ^ (k - 1 - i) - 1, by omega, by omega⟩
 
-/-- ★ …and touches nothing else. -/
+/-- …and touches nothing else. -/
 theorem relInnerAct_miss (ppBase k i q : Nat) (g : BasisFn)
     (h : ∀ w, 2 ^ (k - 1 - i) < w → w < 2 ^ (k - i) → ppBase + w ≠ q) (hik : i < k) :
     relInnerAct ppBase k i g q = g q := by
@@ -107,7 +111,7 @@ theorem relInnerAct_miss (ppBase k i q : Nat) (g : BasisFn)
   refine actFold_clear_miss ppBase _ _ g q (fun s hs => ?_)
   exact h ((1 + s) + 2 ^ (k - 1 - i)) (by omega) (by omega)
 
-/-! ## §3.  THE WHOLE MEASURED PHASE. -/
+/-! ## §3.  The whole measured phase. -/
 
 theorem relFold_hit (ppBase k : Nat) : ∀ (m w : Nat), m ≤ k → ∀ g : BasisFn,
     (∃ i, i < m ∧ 2 ^ (k - 1 - i) < w ∧ w < 2 ^ (k - i)) →
@@ -125,7 +129,7 @@ theorem relFold_hit (ppBase k : Nat) : ∀ (m w : Nat), m ≤ k → ∀ g : Basi
       · rw [relInnerAct_miss ppBase k m (ppBase + w) _ ?_ (by omega)]
         · exact ih w (by omega) g ⟨i, by omega, h1, h2⟩
         · intro v hv1 hv2 hveq
-          -- ★ trip `i` (`i < m`) clears a STRICTLY HIGHER interval than trip `m`, so `w` — which
+          -- trip `i` (`i < m`) clears a STRICTLY HIGHER interval than trip `m`, so `w` — which
           --   `h1`/`h2` put in trip `i`'s — cannot also be in trip `m`'s.
           have hvw : v = w := by omega
           subst hvw
@@ -145,7 +149,7 @@ theorem relFold_miss (ppBase k : Nat) : ∀ (m : Nat) (q : Nat), m ≤ k → ∀
       rw [relInnerAct_miss ppBase k m q _ (fun w h1 h2 => h m w (by omega) h1 h2) (by omega)]
       exact ih q (by omega) g (fun i w hi h1 h2 => h i w (by omega) h1 h2)
 
-/-- ★★★ **THE `Nat` FACT: BELOW `2^k`, EVERY CELL THAT IS NEITHER `0` NOR A POWER OF TWO LIES
+/-- **THE `Nat` FACT: BELOW `2^k`, EVERY CELL THAT IS NEITHER `0` NOR A POWER OF TWO LIES
 STRICTLY BETWEEN TWO CONSECUTIVE POWERS**, and the trip that clears it is `i = k-1-j`. -/
 theorem between_powers (k w : Nat) (hw : 0 < w) (hlt : w < 2 ^ k)
     (hnp : ∀ j, j < k → w ≠ 2 ^ j) :
@@ -163,13 +167,13 @@ theorem between_powers (k w : Nat) (hw : 0 < w) (hlt : w < 2 ^ k)
     rw [he]
     exact hup
 
-/-- ★★★★ **AFTER THE MEASURED PHASE, EVERY NON-POWER CELL BELOW `2^k` IS `|0⟩`.** -/
+/-- **AFTER THE MEASURED PHASE, EVERY NON-POWER CELL BELOW `2^k` IS `|0⟩`.** -/
 theorem relPhase_clears (ppBase k w : Nat) (g : BasisFn) (hw : 0 < w) (hlt : w < 2 ^ k)
     (hnp : ∀ j, j < k → w ≠ 2 ^ j) :
     actFold (relInnerAct ppBase k) k g (ppBase + w) = false :=
   relFold_hit ppBase k k w (le_refl k) g (between_powers k w hw hlt hnp)
 
-/-- ★★ …and the cells it must NOT clear — `0` and the powers — survive. -/
+/-- …and the cells it must NOT clear — `0` and the powers — survive. -/
 theorem relPhase_keeps (ppBase k w : Nat) (g : BasisFn)
     (hnp : w = 0 ∨ ∃ j, j < k ∧ w = 2 ^ j) :
     actFold (relInnerAct ppBase k) k g (ppBase + w) = g (ppBase + w) := by
@@ -192,7 +196,7 @@ theorem relPhase_keeps (ppBase k w : Nat) (g : BasisFn)
         omega
     omega
 
-/-! ## §4.  `ppUpto` AT THE CELLS THE UNDO LOOP TOUCHES. -/
+/-! ## §4.  `ppUpto` at the cells the undo loop touches. -/
 
 theorem testBit_two_pow_self_or_not (i m : Nat) :
     Nat.testBit (2 ^ i) m = decide (i = m) := by
@@ -208,7 +212,7 @@ theorem ppUpto_two_pow_below (addr i : Nat) : ∀ m, m ≤ i → ppUpto addr (2 
       rw [ih (by omega), testBit_two_pow_self_or_not, decide_eq_false (show i ≠ m by omega)]
       rfl
 
-/-- ★★★ **CELL `2^i` OF THE PRODUCT TREE HOLDS `bit(addr, i)`.**  The mask `2^i` selects index `i`
+/-- **CELL `2^i` OF THE PRODUCT TREE HOLDS `bit(addr, i)`.**  The mask `2^i` selects index `i`
 and nothing else, so "every index the mask selects is set in `addr`" IS `bit(addr, i)`. -/
 theorem ppUpto_two_pow (addr i : Nat) : ∀ m, i < m → ppUpto addr (2 ^ i) m
     = Nat.testBit addr i := by
@@ -228,7 +232,7 @@ theorem ppUpto_two_pow (addr i : Nat) : ∀ m, i < m → ppUpto addr (2 ^ i) m
         simp
 
 
-/-! ## §5.  THE UNDO LOOP.
+/-! ## §5.  The undo loop.
 
 `for 0 ≤ i < k: CX(addrBase+i, ppBase+2^i)` writes cell `2^i` and READS `addrBase+i`.  The reads
 are never clobbered — the whole address register sits strictly below `ppBase` — and the writes are
@@ -248,7 +252,7 @@ theorem relUndoFold_miss (addrBase ppBase : Nat) : ∀ (m : Nat) (g : BasisFn) (
       rw [update_read_ne _ _ _ _ (Ne.symm (h m (by omega)))]
       exact ih g q (fun j hj => h j (by omega))
 
-/-- ★★ **TRIP `i` XORS CELL `2^i` WITH ADDRESS BIT `i`, BOTH READ FROM THE INITIAL STATE.** -/
+/-- **TRIP `i` XORS CELL `2^i` WITH ADDRESS BIT `i`, BOTH READ FROM THE INITIAL STATE.** -/
 theorem relUndoFold_hit (addrBase ppBase : Nat) : ∀ (m i : Nat), i < m → addrBase + m ≤ ppBase →
     ∀ g : BasisFn,
       actFold (relUndoAct addrBase ppBase) m g (ppBase + 2 ^ i)
@@ -283,7 +287,7 @@ theorem relUndoFold_hit (addrBase ppBase : Nat) : ∀ (m i : Nat), i < m → add
         rw [update_read_ne _ _ _ _ hne]
         exact ih i (by omega) (by omega) g
 
-/-! ## §6.  ★★★★★ WHAT EACH STAGE LEAVES ALONE.
+/-! ## §6.  What each stage leaves alone.
 
 One predicate covers all three stages: `powerProduct` and the release touch nothing BELOW `ppBase`,
 the table loop touches nothing AT OR ABOVE `addrBase`.  Both facts are pure wire arithmetic and both
@@ -404,9 +408,9 @@ theorem FixesOn_tblAll (addrBase : Nat) (tanf : Nat → Nat)
   exact FixesOn_tblInner addrBase tanf tOff ppBase posBase posStride S j (by omega)
 
 
-/-! ## §7.  ★★★★★★★★ THE THREE BANDS OF `lookupPPAct`. -/
+/-! ## §7.  The three bands of `lookupPPAct`. -/
 
-/-- ★★ `powerProduct`'s act on the two bands the row reads — `ppPrefix_bands` then `ppFold_bands`,
+/-- `powerProduct`'s act on the two bands the row reads — `ppPrefix_bands` then `ppFold_bands`,
 both from GE2021's lane, at `m := a - 1`. -/
 theorem ppAct_bands (a addrBase ppBase addr : Nat) (ha : 0 < a) (hsep : addrBase + a ≤ ppBase)
     (g : BasisFn)
@@ -425,7 +429,7 @@ theorem ppAct_bands (a addrBase ppBase addr : Nat) (ha : 0 < a) (hsep : addrBase
   rw [he] at flow
   exact ⟨flow, faddr⟩
 
-/-- ★★★★★★ **THE RELEASE RETURNS EVERY POWER-PRODUCT CELL TO `|0⟩`.**
+/-- **THE RELEASE RETURNS EVERY POWER-PRODUCT CELL TO `|0⟩`.**
 
 Three cases, and each is a different mechanism.  Cell `0` holds the EMPTY product, which is `1`, and
 the trailing `X` clears it.  Cell `2^i` holds `ppUpto addr (2^i) a = bit(addr,i)`, and the trailing
@@ -485,7 +489,7 @@ theorem relAct_clears_pp (a addrBase ppBase addr w : Nat) (ha : 0 < a)
           (actFold (relInnerAct ppBase a) a p) ppBase)) (ppBase + w) = false
     rw [update_read_ne _ _ _ _ (by omega), hU, hclear]
 
-/-- ★ the accumulator only reads the power-product cells the loop actually visits. -/
+/-- the accumulator only reads the power-product cells the loop actually visits. -/
 theorem tblAcc_congr (tanf : Nat → Nat) (tOff j : Nat) (sel sel' : Nat → Bool) : ∀ A : Nat,
     (∀ S, S < A → sel S = sel' S) →
       FormalRV.Audit.Gidney2025.TableLoop.tblAcc tanf tOff sel j A
@@ -500,7 +504,7 @@ theorem tblAcc_congr (tanf : Nat → Nat) (tOff j : Nat) (sel sel' : Nat → Boo
       rw [ih (fun S hS => h S (by omega)), h A (by omega)]
       rfl
 
-/-- ★★★★★★★★ **THE THREE BANDS OF THE WHOLE GADGET.**
+/-- **THE THREE BANDS OF THE WHOLE GADGET.**
 
 Address unchanged; power products back to `|0⟩`; output band XORed with the ANF fold — which is
 `lookupVal`'s model.  Every hypothesis is a conjunct of `lookupPP`'s own `requires` plus the
@@ -568,13 +572,13 @@ theorem lookupPPAct_bands (a W addrBase ppBase posBase posStride tOff addr : Nat
       FormalRV.Audit.GidneyEkera2021.SemanticProof.ppProd_eq addr S a]
 
 
-/-! ## §8.  THE SPEC BLOCK, READ FROM THE FILE. -/
+/-! ## §8.  The spec block, read from the file. -/
 
 qparmspec_def gLookupPPReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "lookupPP"
 
 
 
-/-! ### §8a.  ONE CELL OF A CONTIGUOUS BAND WHOSE BASE IS NOT `0`.
+/-! ### §8a.  One cell of a contiguous band whose base is not `0`.
 
 `BasisRail.writerCells_range_mem` is stated at `Band.range Space.q (lit 0) E` — `lookupPP`'s two
 contiguous bands both start at a VARIABLE (`addrBase`, `ppBase`), so it does not apply.  These are
@@ -623,12 +627,7 @@ theorem notMem_strideWires (base st n w : Nat) (h : ∀ i, i < n → w ≠ base 
   obtain ⟨i, hi, he⟩ := hw
   exact h i (List.mem_range.mp hi) he.symm
 
-theorem mem_strideWires (base st n i : Nat) (hi : i < n) :
-    base + st * i ∈ strideWires base st n := by
-  rw [FormalRV.QParamSpec.BasisRail.strideWires, List.mem_map]
-  exact ⟨i, List.mem_range.mpr hi, rfl⟩
-
-/-! ## §9.  ★★★★★★★★ THE ROW.
+/-! ## §9.  The row.
 
 `specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
 SUPPORT fact, not an equality, and §5 of `LookupPPRow` produces exactly that.  Everything else is
@@ -639,11 +638,6 @@ def lpAddrW : Writer :=
   Writer.ketE (SExpr.var "addr")
     (Band.range Space.q (SExpr.var "addrBase") ((SExpr.var "addrBase").add (SExpr.var "a")))
 
-def lpPosBand : Band :=
-  Band.strided Space.q (SExpr.var "posBase")
-    ((SExpr.var "posBase").add ((SExpr.var "posStride").mul (SExpr.var "W")))
-    (SExpr.var "posStride")
-
 def lpPPW : Writer :=
   Writer.ketConst false
     (Band.range Space.q (SExpr.var "ppBase")
@@ -653,14 +647,14 @@ def lpPPW : Writer :=
 def lpRecEnd : SExpr :=
   SExpr.add (.var "cb") (.sub (.sub (.pow (.lit 2) (.var "a")) (.var "a")) (.lit 1))
 
-/-- ★ SPECTATOR SCOPE (2026-09-16): the register word `z` on the two slices around the record
-band, written FIRST so that the three bands overwrite it (`writeBits` folds left to right). -/
+/-- Spectator scope: the register word `z` on the two slices around the record
+band, written first so that the three bands overwrite it (`writeBits` folds left to right). -/
 def lpSpectLo : Writer := .ketE (.var "z") (.range .q (.lit 0) (.var "cb"))
 def lpSpectHi : Writer := .ketE ((SExpr.var "z").shr lpRecEnd) (.range .q lpRecEnd (.var "dim"))
 def lpSpect : Writer := lpSpectLo.tensor lpSpectHi
 
 def lpPre : Writer :=
-  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE (SExpr.var "y") lpPosBand)).tensor lpPPW
+  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE (SExpr.var "y") FormalRV.Examples.Lookup.posBand)).tensor lpPPW
 
 /-- the `ensures`' value expression: `bitXor(W, y, lookupVal(a, W, tOff, addr))`. -/
 def lpOutE : SExpr :=
@@ -670,7 +664,7 @@ def lpOutE : SExpr :=
         [SExpr.var "a", SExpr.var "W", SExpr.var "tOff", SExpr.var "addr"]]
 
 def lpPost : Writer :=
-  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE lpOutE lpPosBand)).tensor lpPPW
+  ((lpSpect.tensor lpAddrW).tensor (Writer.ketE lpOutE FormalRV.Examples.Lookup.posBand)).tensor lpPPW
 
 def lpRecordBand : Band := .range .q (.var "cb") lpRecEnd
 
@@ -695,7 +689,7 @@ theorem lp_ensures : gLookupPPReq.ensures = some { ket := lpFamily lpPost } := r
 theorem anfFold_is_one_at_the_witness_table :
     anfFoldN (fun j => if j = 1 then 1 else 0) 1 1 0 1 (2 ^ 1) = 1 := by decide
 
-/-- ★★★ **…and the gadget's act really flips output wire `0`.**  Every hypothesis here is an
+/-- **…and the gadget's act really flips output wire `0`.**  Every hypothesis here is an
 instance of `lookupPP`'s own `requires` and `assumes`. -/
 theorem lookupPP_flips_the_output_bit (g : BasisFn)
     (hz : ∀ S, S < 2 ^ 1 → g (2 + S) = false)
@@ -737,14 +731,10 @@ theorem lookupPP_flips_the_output_bit (g : BasisFn)
 
 theorem valN_toI {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
     (h : SExpr.evalF de fuel c e = (n : ℂ)) : toI (SExpr.evalF de fuel c e) = (n : ℤ) := by
-  rw [h]; exact FormalRV.QParamSpec.BasisRail.toI_cast n
+  rw [h]; exact toI_natCast n
 
-theorem toI_intCast (m : ℤ) : toI ((m : ℤ) : ℂ) = m := by
-  show ⌊(((m : ℤ) : ℂ)).re⌋ = m
-  rw [Complex.intCast_re, Int.floor_intCast]
-
-/-- ⚠ the corpus has `valN_add`/`valN_mul`/`valN_pow` but NO `sub` — because a `.sub` need not be
-a ℕ.  This is its ℂ-valued analogue, proved exactly as `valN_add` is (`SExpr.evalF` is compiled by
+/-- the corpus has `evalF_add_nat`/`evalF_mul_nat`/`valN_pow` but NO `sub` — because a `.sub` need not be
+a ℕ.  This is its ℂ-valued analogue, proved exactly as `evalF_add_nat` is (`SExpr.evalF` is compiled by
 well-founded recursion on the fuel, so it does NOT reduce by `show`; the equation lemma plus the
 two sub-values in one `simp only` pass is what works). -/
 theorem evalF_sub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : ℂ)
@@ -772,9 +762,9 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
       ∧ ppBase + 2 ^ a ≤ dim ∧ cb + (2 ^ a - a - 1) ≤ dim ∧ ppBase + 2 ^ a ≤ cb := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hReq
   have vP2 : SExpr.evalF gDefs fuel cc ((SExpr.lit 2).pow (SExpr.var "a"))
-      = ((2 ^ a : Nat) : ℂ) := valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) vA
+      = ((2 ^ a : Nat) : ℂ) := valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vA
   have hone : a + 1 ≤ 2 ^ a := Nat.lt_two_pow_self
-  have hz := valN_toI (valN_lit gDefs fuel cc 0)
+  have hz := valN_toI (evalF_lit_any gDefs fuel cc 0)
   -- (1) `0 < a`
   have g1 : toI (SExpr.evalF gDefs fuel cc (SExpr.lit 0))
       < toI (SExpr.evalF gDefs fuel cc (SExpr.var "a")) := h1
@@ -791,27 +781,27 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
   have g4 : toI (SExpr.evalF gDefs fuel cc
         ((SExpr.var "posBase").add ((SExpr.var "posStride").mul (SExpr.var "W"))))
       ≤ toI (SExpr.evalF gDefs fuel cc (SExpr.var "addrBase")) := h4
-  rw [valN_toI (valN_add _ _ _ _ _ posBase (posStride * W) vPO
-      (valN_mul _ _ _ _ _ posStride W vPS vW)), valN_toI vAB] at g4
+  rw [valN_toI (evalF_add_nat _ _ _ _ _ posBase (posStride * W) vPO
+      (evalF_mul_nat _ _ _ _ _ posStride W vPS vW)), valN_toI vAB] at g4
   -- (5) `addrBase + a ≤ ppBase`
   have g5 : toI (SExpr.evalF gDefs fuel cc ((SExpr.var "addrBase").add (SExpr.var "a")))
       ≤ toI (SExpr.evalF gDefs fuel cc (SExpr.var "ppBase")) := h5
-  rw [valN_toI (valN_add _ _ _ _ _ addrBase a vAB vA), valN_toI vPB] at g5
+  rw [valN_toI (evalF_add_nat _ _ _ _ _ addrBase a vAB vA), valN_toI vPB] at g5
   -- (6) `ppBase + 2^a ≤ dim`
   have g6 : toI (SExpr.evalF gDefs fuel cc
         ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (SExpr.var "a"))))
       ≤ toI (SExpr.evalF gDefs fuel cc (SExpr.var "dim")) := h6
-  rw [valN_toI (valN_add _ _ _ _ _ ppBase (2 ^ a) vPB vP2), valN_toI vD] at g6
-  -- (7) ⚠ THE EXACT-SUBTRACTION CONJUNCT: `(cb + 2^a) - a - 1 ≤ dim`, over ℤ
+  rw [valN_toI (evalF_add_nat _ _ _ _ _ ppBase (2 ^ a) vPB vP2), valN_toI vD] at g6
+  -- (7) THE EXACT-SUBTRACTION CONJUNCT: `(cb + 2^a) - a - 1 ≤ dim`, over ℤ
   have hs1 : SExpr.evalF gDefs fuel cc
       (((SExpr.var "cb").add ((SExpr.lit 2).pow (SExpr.var "a"))).sub (SExpr.var "a"))
       = ((cb + 2 ^ a : Nat) : ℂ) - ((a : Nat) : ℂ) :=
-    evalF_sub gDefs fuel cc _ _ _ _ (valN_add _ _ _ _ _ cb (2 ^ a) vCB vP2) vA
+    evalF_sub gDefs fuel cc _ _ _ _ (evalF_add_nat _ _ _ _ _ cb (2 ^ a) vCB vP2) vA
   have hs2 : SExpr.evalF gDefs fuel cc
       ((((SExpr.var "cb").add ((SExpr.lit 2).pow (SExpr.var "a"))).sub (SExpr.var "a")).sub
         (SExpr.lit 1))
       = ((((cb + 2 ^ a : Nat) : ℤ) - (a : ℤ) - 1 : ℤ) : ℂ) := by
-    rw [evalF_sub gDefs fuel cc _ _ _ _ hs1 (valN_lit gDefs fuel cc 1)]
+    rw [evalF_sub gDefs fuel cc _ _ _ _ hs1 (evalF_lit_any gDefs fuel cc 1)]
     push_cast
     ring
   have g7 : toI (SExpr.evalF gDefs fuel cc
@@ -823,16 +813,15 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
   have g8 : toI (SExpr.evalF gDefs fuel cc
         ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (SExpr.var "a"))))
       ≤ toI (SExpr.evalF gDefs fuel cc (SExpr.var "cb")) := h8
-  rw [valN_toI (valN_add _ _ _ _ _ ppBase (2 ^ a) vPB vP2), valN_toI vCB] at g8
+  rw [valN_toI (evalF_add_nat _ _ _ _ _ ppBase (2 ^ a) vPB vP2), valN_toI vCB] at g8
   exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
 
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.valN_toI
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.toI_intCast
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.evalF_sub
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.lookupPP_bounds_of_requires
 
 
-/-! ## §13.  ⚠⚠ THE `requires` COLUMN, PINNED — AND THE CLAUSE I ADDED, JUSTIFIED. -/
+/-! ## §13.  The `requires` column, pinned — and the clause I added, justified. -/
 
 /-- the eight conjuncts of `spec lookupPP`'s `requires`, transcribed. -/
 def lpRequires : SProp' :=
@@ -855,18 +844,18 @@ def lpRequires : SProp' :=
                   ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (SExpr.var "a")))
                   (SExpr.var "cb"))))))))
 
-/-- ★★★★★ **THE TRANSCRIPTION IS THE FILE.**  Edit `Gidney2025.prog`'s `requires` and THIS line
+/-- **THE TRANSCRIPTION IS THE FILE.**  Edit `Gidney2025.prog`'s `requires` and THIS line
 goes red before anything downstream does. -/
 theorem lp_requires : gLookupPPReq.requires = lpRequires := rfl
 
-/-- ⚠⚠⚠ **THE SEPARATION CLAUSE IS INDEPENDENT OF THE OTHER SEVEN.**
+/-- The separation clause is independent of the other seven.
 
-`ppBase + 2^a ≤ cb` was added to `Gidney2025.prog` on 2026-08-30 because `MxLC_pure_seq` needs
-it.  This exhibits values satisfying every OTHER conjunct and violating it — so the edit changed the
-obligation rather than restating something already there, and a reviewer can see that in one line:
+`Gidney2025.prog`'s `requires` states `ppBase + 2^a ≤ cb` because `MxLC_pure_seq` needs it.  This
+exhibits values satisfying every other conjunct and violating it, so the clause adds to the
+obligation rather than restating something already there:
 `a = W = posStride = 1`, `posBase = 0`, `addrBase = 1`, `ppBase = 2`, `cb = 0`, `dim = 10`.
 
-★ Without the clause the row is FALSE, not merely unproved: the record band would sit inside the
+Without the clause the row is false, not merely unproved: the record band would sit inside the
 power-product register, and the release would be measuring wires the table loop still reads. -/
 theorem the_separation_clause_is_not_implied :
     ∃ a W addrBase ppBase posBase posStride cb dim : Nat,

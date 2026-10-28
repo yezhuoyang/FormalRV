@@ -8,11 +8,24 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StateEq
 
-namespace FormalRV.BQAlgo
+/-!
+# Clean bundle for the constant modular multiplier and arbitrary-start state equalities
+
+This module proves `modmult_const_gate_clean`: the full multiplier `modmult_const_gate bits N a` is
+well typed at `sqir_modmult_rev_anc bits` (from `modmult_step_gate_wellTyped` and
+`modmult_prefix_gate_wellTyped`), decodes its target to `(a * m) % N`, clears the read register, flags
+and top carry, and keeps every multiplier control bit; `modmult_const_gate_clean_from_BasicSetting`
+specializes it to `BasicSetting` parameters at `bits = n + 1`, and `modmult_const_gate_workspace_qstart`
+gives the workspace conjuncts for `modmult_const_gate_qstart`. For an arbitrary starting accumulator,
+the closed form `modmult_acc_spec_from_eq_add_mul_mod` yields `modmult_const_gate_state_eq_from` and its port
+`modmult_const_gate_state_eq_from_qstart`. The module ends with `q_start` swap-register helpers such as
+`modmult_swap_acc_mult_aux_qstart_succ_eq` and `modmult_swap_acc_mult_at_mult_out_range_qstart`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## R7d^xxix-L-3.15f — q_start-parametric constant-multiplier
-       workspace bundle.
+/-! ## q_start-parametric constant-multiplier workspace bundle.
 
 After applying the q_start constant multiplier `modmult_const_gate_qstart`
 to the initial input `mult_input_F_qstart bits q_start m 0`, the
@@ -21,8 +34,8 @@ bits are preserved.  Mirrors the workspace conjuncts of the hard-coded
 `modmult_const_gate_clean` (line 2629).
 
 Strategy: instead of porting an explicit prefix-workspace induction
-(the hard-coded version doesn't have one), reuse the just-landed
-`modmult_prefix_state_eq_qstart` (L-3.15e.5) to reshape the
+(the hard-coded version doesn't have one), reuse
+`modmult_prefix_state_eq_qstart` (`StateEq.lean`) to reshape the
 post-gate state into `mult_input_F_qstart bits q_start m
 ((a * m) % N)`, then read off each conjunct from the input-state
 shape via small q_start ports of the existing input-state facts. -/
@@ -66,8 +79,7 @@ theorem mult_input_top_carry_false_qstart
   rw [h_eq, cuccaro_input_F_at_a q_start (bits - 1) false 0 acc]
   exact Nat.zero_testBit _
 
-/-- **R7d^xxix-L-3.15f HEADLINE: q_start-parametric constant-multiplier
-workspace bundle.**
+/-- **q_start-parametric constant-multiplier workspace bundle.**
 
 For the full multiplier `modmult_const_gate_qstart bits q_start N a
 flagPos` applied to `mult_input_F_qstart bits q_start m 0`:
@@ -76,7 +88,7 @@ flagPos` applied to `mult_input_F_qstart bits q_start m 0`:
 3. the dirty-flag position `flagPos` is `false`;
 4. every multiplier control bit `k < bits` is preserved as `m.testBit k`.
 
-Proof routes through `modmult_prefix_state_eq_qstart` (L-3.15e.5)
+Proof routes through `modmult_prefix_state_eq_qstart`
 at `k = bits` + `modmult_acc_spec_eq_mul_mod` (q_start-independent)
 to reshape the post-gate state, then reads each conjunct off the input
 state shape.  Port of the workspace conjuncts of
@@ -114,7 +126,7 @@ theorem modmult_const_gate_workspace_qstart
   · intro k hk
     exact mult_input_control_bit_qstart bits q_start m ((a * m) % N) k hk
 
-/-- **Deliverable G corollary — Full multiplier state equality.**
+/-- **Full multiplier state equality.**
 
 After the full multiplier, the state is `modmult_input_F bits m ((a*m)%N)`. -/
 theorem modmult_const_gate_state_eq
@@ -127,7 +139,7 @@ theorem modmult_const_gate_state_eq
   rw [modmult_prefix_state_eq bits N a m bits hbits hN_pos hN hN2 (le_refl _)]
   rw [modmult_acc_spec_eq_mul_mod bits N a m hN_pos hm]
 
-/-! ## Tick 76 — Deliverable H: Clean multiplier bundle. -/
+/-! ## Clean multiplier bundle -/
 
 /-- **Step gate is WellTyped at `sqir_modmult_rev_anc bits`.** -/
 theorem modmult_step_gate_wellTyped
@@ -161,7 +173,7 @@ theorem modmult_prefix_gate_wellTyped
     · exact ih (by omega)
     · exact modmult_step_gate_wellTyped bits N a n hbits hN_pos hN hN2 (by omega)
 
-/-- **Deliverable H — Clean modular-multiplier bundle.**
+/-- **Clean modular-multiplier bundle.**
 
 For the full multiplier gate `modmult_const_gate bits N a`:
 - WellTyped at `sqir_modmult_rev_anc bits`.
@@ -204,9 +216,9 @@ theorem modmult_const_gate_clean
     rw [h_state]
     exact mult_input_control_bit bits m ((a * m) % N) k hk
 
-/-! ## Tick 76 — Deliverable I: BasicSetting specialization. -/
+/-! ## BasicSetting specialization -/
 
-/-- **Deliverable I — BasicSetting specialization of the full
+/-- **BasicSetting specialization of the full
 multiplier clean bundle.**
 
 For BasicSetting parameters (which give `N ≤ 2^(n+1)` and `2*N ≤ 2^(n+1)`),
@@ -332,41 +344,41 @@ theorem modmult_const_gate_state_eq_from
   rw [modmult_prefix_state_eq_from bits N a m acc bits hbits hN_pos hN hN2 hacc (le_refl _)]
   rw [modmult_acc_spec_from_eq_add_mul_mod bits N a m acc hN_pos hacc hm]
 
-/-! ## R7d^xxix-L-3.15g — q_start-parametric in-place modular
-       multiplier infrastructure (fallback Option 2).
+/-! ## q_start-parametric in-place modular multiplier
+       infrastructure.
 
 The full in-place state-equality
-`modmult_inplace_candidate_state_eq_qstart` requires porting
-~7 swap-position helpers plus a ~100-line
-`modmult_swap_acc_mult_apply_qstart`.  Total ~300 lines is too large
-for a single tick.
+`modmult_inplace_candidate_state_eq_qstart` needs the swap-position
+helpers and the `funext q` case split
+`modmult_swap_acc_mult_apply_qstart`.
 
-This sub-tick lands the *prerequisite layer*:
+This section gives the *prerequisite layer*:
 - forward-compute generalised state-equality lifted to arbitrary
   starting accumulator (`modmult_const_gate_state_eq_from_qstart`
   and its prefix ancestor);
-- q_start swap-register definitions
+- for the q_start swap-register definitions in `Internal.QStart`
   (`modmult_target_idx_qstart`, `modmult_swap_acc_mult_aux_qstart`,
-  `modmult_swap_acc_mult_qstart`) plus the trivial index-distinctness
-  and recursion-unfold lemmas;
-- the q_start in-place candidate definition
-  (`modmult_inplace_candidate_qstart`).
+  `modmult_swap_acc_mult_qstart`, and the in-place candidate
+  `modmult_inplace_candidate_qstart`), the trivial index-distinctness
+  and recursion-unfold lemmas.
 
 The `acc_spec_from` arithmetic chain
 (`modmult_acc_spec_from`, `_from_lt`, `_from_eq_add_mul_mod`)
 is q_start-INDEPENDENT and reused as-is.
 
-Deferred to L-3.15g.2:
-- 5 swap-position case helpers
-  (`_at_mult_out_range`, `_at_target_out_range`, `_at_target_in_range`,
-  `_at_mult_in_range`, `_at_other`) ported to qstart;
-- `modmult_swap_acc_mult_apply_qstart` (~100-line `funext q` case split);
-- the headline `modmult_inplace_candidate_state_eq_qstart`. -/
+Proved elsewhere:
+- the 5 swap-position case helpers ported to qstart: `_at_mult_out_range`
+  at the end of this file, and `_at_target_out_range`, `_at_target_in_range`,
+  `_at_mult_in_range`, `_at_other` in `AccumulatorRange/SwapQStart.lean`;
+- `modmult_swap_acc_mult_apply_qstart` (`funext q` case split,
+  `AccumulatorRange/SwapQStart.lean`);
+- `modmult_inplace_candidate_state_eq_qstart`
+  (`AccumulatorRange/InverseAndInPlace.lean`). -/
 
 /-- q_start-parametric: prefix state-eq generalised to an arbitrary
 starting accumulator.  Port of `modmult_prefix_state_eq_from`.
 Uses the q_start-INDEPENDENT `modmult_acc_spec_from` chain
-plus the L-3.15e.4 `modmult_step_state_eq_qstart`. -/
+plus `modmult_step_state_eq_qstart`. -/
 theorem modmult_prefix_state_eq_from_qstart
     (bits q_start N a m acc k flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -433,7 +445,7 @@ theorem modmult_swap_acc_mult_aux_qstart_succ_eq (bits q_start k : Nat) :
 theorem modmult_target_idx_qstart_value (q_start i : Nat) :
     modmult_target_idx_qstart q_start i = q_start + 2 * i + 1 := rfl
 
-/-! ### Per-position behavior of `modmult_swap_acc_mult_aux_qstart` (L-3.15g.2). -/
+/-! ### Per-position behavior of `modmult_swap_acc_mult_aux_qstart`. -/
 
 /-- q_start port of `modmult_swap_acc_mult_aux_at_mult_out_range` (line 3097).
 At a multiplier bit `i ≥ k`, swap output = input. -/
@@ -464,4 +476,4 @@ theorem modmult_swap_acc_mult_at_mult_out_range_qstart
     rw [update_neq _ _ _ _ h_ne_target_n]
     exact ih (by omega) (by omega)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

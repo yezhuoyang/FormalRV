@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Walk.FactorCompilation
 import FormalRV.QParamQEC.OfGExpr
 
-/-! Exact semantics of the existing parameter-predicate translator, including table reads
-and bit tests. Its Iverson bracket is the trip count of a retained choice loop. -/
+/-!
+# Semantics of the parameter-predicate translator
+
+This module gives the exact semantics of the existing parameter-predicate translator, including table reads
+and bit tests (`expression_shape`, `expression`, `sound`). Its Iverson bracket is the trip count of a retained
+choice loop (`equal_bracket`, `positive_bracket`), and `scope_sound` restates soundness under a factor scope.
+-/
+
 namespace FormalRV.Compile.PredicateLowering
 
 open FormalRV.Shor.Program.GateLang (GExpr GPred VarEnv ArrEnv)

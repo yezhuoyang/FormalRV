@@ -1,10 +1,19 @@
 import FormalRV.Compile.System.Physical.SignedEncoderPrimitives
 import FormalRV.Compile.System.Physical.EncoderConjugation
 
-/-! Executable signed two-wire tableau updates, composed against the existing physical matrices.
-The two wires may be embedded alongside spectators using `EncoderConjugation.spectator` and
-`EncoderConjugation.reindex`. Connecting arbitrary compiler addresses to such embeddings is
-still required; a two-wire word theorem is not a universal CSS synthesis certificate. -/
+/-!
+# Executable signed two-wire tableau updates
+
+This module defines executable signed two-wire tableau updates (`Step`, `update` on a `Label`),
+composed against the existing physical matrices (`matrix`, `observable`). `localLaw` and `word` show
+that the computed result is the exact conjugated observable for all signed rows and all finite words,
+and `word_isometry` and `word_eigenstate` follow; `cnot_negative`, `phase_bell_rows` and
+`reversed_phase_changes_state` are concrete checks. The two wires may be embedded alongside spectators
+using `EncoderConjugation.spectator` and `EncoderConjugation.reindex`. Connecting arbitrary compiler
+addresses to such embeddings is still required; a two-wire word theorem is not a universal CSS synthesis
+certificate.
+-/
+
 namespace FormalRV.Compile.SignedEncoderWord
 
 open Matrix FormalRV.Framework.PauliSem SignedPauliMatrix SignedEncoderPrimitives
@@ -94,7 +103,7 @@ theorem matrix_isometry (g : Step) : (matrix g)ᴴ * matrix g = 1 := by
   | cnot =>
       dsimp only [matrix, cx, pauli]
       rw [FormalRV.QEC.Semantics.CanonicalSurgery.controlledCheck_hermitian _
-        (pauliBQ_hermitian (pauliBQ .X))]
+        (PPM.Semantics.PPMDenote.pauli_conjTranspose (pauliBQ .X))]
       apply FormalRV.QEC.Semantics.CanonicalSurgery.controlledCheck_involution
       ext i j
       fin_cases i <;> fin_cases j <;>

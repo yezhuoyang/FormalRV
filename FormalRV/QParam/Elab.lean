@@ -1,84 +1,50 @@
-/-
-  FormalRV.QParam.Elab — **LAYER 1: THE ELABORATION SEMANTICS OF `Circ`.**
-
-  ## What this module is
-
-  `Circ` (`FormalRV.Shor.Program.GateLang`) is a PARAMETRIC circuit-description language: it has
-  loops, gadget calls, register embeddings, compile-time branches and symbolic index expressions.
-  Its meaning — the ONLY meaning it has as a *language* — is:
-
-      which CIRCUIT does this parametric term denote?
-
-  That is a `Circ → Circ` question. Nothing quantum happens here: no states, no kets, no matrices,
-  no density operators. Loops unroll, calls inline, `ite` resolves, parameters become literals.
-
-  What that circuit then DOES to a quantum state is a different question, answered on the TARGET IR
-  by `Circ.toBaseCom` / `uc_eval` (Layer 2). A gadget-correctness theorem is the COMPOSITION of a
-  Layer-1 rule from this module and a Layer-2 fact about the target. This module proves only the
-  Layer-1 half, and it is deliberately impossible to state a quantum fact with anything defined
-  here — every declaration below has type `Circ → …` or `… → Circ`.
-
-  ## THE CHOICE OF ELABORATED FORM, AND WHY
-
-  The elaborated form is a **ground `Circ`**, not the target IR.
-
-    * Layer 1 stays CLOSED over the language. `elabAt : Circ → Circ`. The rules below are equations
-      between `Circ`s, so they compose with each other, and none of them mentions a target.
-    * Layer 2 is then an ALREADY-EXISTING, separate function on the ground fragment
-      (`Circ.toBaseCom`, `Circ.runAt`, `Circ.cost?`), not something this module has to re-invent.
-      Had elaboration produced `BaseCom` directly, every structural rule would have been forced to
-      carry a `dim`, an `off` and an `Option`, and the loop rule — the one everything parametric
-      rests on — would have become a statement about `Option (BaseCom dim)` folds instead of about
-      the language.
-    * "Ground" is made precise by `isGround` (§6): every index expression is a `.lit`, and no
-      `call` / `ite` / `forRange*` / `inv` node survives. `ground_of_elab` proves elaboration
-      reaches that form; `elab_id_of_ground` proves the form is a FIXED POINT.
-
-  ## WE DO NOT ADD A SEVENTEENTH SEMANTICS
-
-  `elabAt` is **definitionally** `Circ.instantiate` (`GateLang.lean:1203`). It is a *name* for the
-  elaboration semantics, not a new implementation — that is the whole point. Every rule below is
-  therefore a theorem about the shipped `instantiate`, usable directly by any existing caller.
-
-  ## FUEL DISCIPLINE (recorded, as required)
-
-  `Circ.instantiate` recurses on a `fuel : Nat` and at `fuel+1` calls itself at `fuel` for EVERY
-  subterm. Consequences, all visible in the rules below:
-
-    * ONE syntactic level costs ONE fuel level. In a right-nested chain `a ⨾ (b ⨾ (c ⨾ d))` the
-      leaves sit at fuel `f-1`, `f-2`, `f-3`, `f-3` — each leaf at a *different* fuel. So no rule
-      here is a homomorphism at a FIXED fuel; `elab_seq` necessarily reads `(f+1) ↦ f`.
-    * At `fuel = 0`, `instantiate` is the IDENTITY (`elab_fuel_zero`). It does not fail, it does not
-      return `none`: it silently returns the un-elaborated term. Under-fuelling is therefore
-      INVISIBLE at this layer — the only detector is `isGround` on the result.
-    * **Fuel saturation is PROVED, for the call-free fragment**: `elab_saturates` shows that once
-      `fuel ≥ depth c`, raising the fuel changes nothing at all. `elab_idem` gives the
-      call-independent form of the same statement: re-elaborating an elaborated program at ANY fuel
-      is the identity.
-    * ⚠⚠ **A CORRECTION, LEFT VISIBLE BECAUSE IT COST A DOWNSTREAM FILE A BLOCKED ROW.** This list
-      used to continue *"It CANNOT hold in general, because a gadget may be recursive"* — and that
-      sentence was read downstream (`CorpusArithModMult.lean` §6) as *fuel monotonicity is
-      unavailable past a `call`*, which blocked a lowering. What cannot hold in general is a fuel
-      BOUND COMPUTED FROM `c` ALONE: a recursive gadget (`GateLang.lean:430`, `unaryQROM` recursing
-      on its address width) has its recursion depth in the `GadgetEnv`, which `depth` cannot see.
-      **Monotonicity itself holds for the WHOLE language** — §7b proves it, calls, recursion,
-      placements and reversed calls included, by inducting on the FUEL rather than the term. What
-      §7b needs instead of a measure is a WITNESS that elaboration has already finished at some
-      fuel, and `isGround` (§6) is exactly that witness.
-
-  ## Provenance / reuse
-
-  The `.seq`-homomorphism-by-`rfl` pattern and the "state it at ABSTRACT circuits so nothing can be
-  evaluated away" discipline are lifted from
-  `FormalRV/Shor/ProgramAdapters/GE2021/IdealQFT/Semantics.lean` (`inst_seq`, `lowerReady_seq`,
-  `hasCall_seq`). That module is in the GE2021 adapter column and is NOT imported here; the pattern
-  is restated cleanly and generalised (that module proves the `.seq` case only, at one fixed
-  program; §3-§5 below cover all eighteen constructors at abstract circuits).
--/
 import FormalRV.QParam.GateLang
 import FormalRV.Verifier.ProofGate
 
--- ⚠ This package does NOT disable `autoImplicit` globally, and an auto-bound implicit is a
+/-!
+# Elaboration semantics of `Circ`
+
+This module defines the elaboration of the parametric circuit language `Circ` as a map `elabAt` from
+`Circ` to ground `Circ`, equal to `Circ.instantiate` (`elabAt_eq_instantiate`): loops unroll, calls
+inline and are placed, `ite` resolves and index expressions become literals. It proves one equation per
+constructor (`elab_X`, `elab_seq`, `elab_call_placed`, `elab_forRange`, ...), the loop peel rules, and
+groundness facts: ground circuits are fixed points (`elab_id_of_ground`), elaboration is idempotent
+(`elab_idem`) and saturates in its fuel (`elab_saturates`, `elab_ge_of_groundAfter`). It states no
+quantum fact; what an elaborated circuit does to a state is the subject of `Circ.toBaseCom` and the
+exercise files.
+
+## Two layers
+
+Elaboration (layer 1) answers which circuit a parametric term denotes, a `Circ → Circ` question;
+every declaration here has type `Circ → …` or `… → Circ`. What that circuit does to a state is
+answered on the target IR by `Circ.toBaseCom` and `uc_eval` (layer 2). A gadget-correctness
+theorem composes a layer-1 rule from this module with a layer-2 fact about the target.
+
+The elaborated form is a ground `Circ`, not the target IR, so the rules are equations between
+`Circ`s that compose with each other and mention no target, and layer 2 is the existing functions
+on the ground fragment (`Circ.toBaseCom`, `Circ.runAt`, `Circ.cost?`). Producing `BaseCom` directly
+would make every rule carry a `dim`, an offset and an `Option`, and the loop rule a statement about
+`Option (BaseCom dim)` folds. "Ground" is `isGround` (§6): every index expression is a `.lit` and
+no `call`, `ite` or `forRange*` node survives; `ground_of_elab` shows elaboration reaches that form
+and `elab_id_of_ground` that it is a fixed point. Since `elabAt` is definitionally
+`Circ.instantiate`, every rule is a theorem about `instantiate` itself, usable by its callers.
+
+## Fuel
+
+`Circ.instantiate` recurses on a `fuel : Nat` and at `fuel + 1` calls itself at `fuel` for every
+subterm, so one syntactic level costs one fuel level: in `a ⨾ (b ⨾ (c ⨾ d))` the leaves sit at
+fuels `f-1`, `f-2`, `f-3`, `f-3`, no rule is a homomorphism at a fixed fuel, and `elab_seq` reads
+`(f+1) ↦ f`. At fuel 0 elaboration is the identity (`elab_fuel_zero`): it does not fail but
+returns the term unelaborated, so under-fuelling is invisible here and `isGround` on the result is
+the only detector. Saturation is proved for the call-free fragment, with `depth` as the bound
+(`elab_saturates`, `elab_idem`, §7). No fuel bound computed from `c` alone exists in general,
+because a recursive gadget (the unary QROM recursing on its address width) keeps its recursion
+depth in the `GadgetEnv`; but fuel monotonicity holds for the whole language, calls and recursion
+included, by induction on the fuel (§7b), given the witness that elaboration has already finished
+at some fuel, which is what `isGround` provides.
+-/
+
+-- This package does NOT disable `autoImplicit` globally, and an auto-bound implicit is a
 -- vacuity hazard: a mistyped identifier in a THEOREM STATEMENT silently becomes a fresh universal
 -- variable, and the theorem then says nothing about the object it appears to name. Off, here.
 set_option autoImplicit false
@@ -190,12 +156,12 @@ theorem elab_ite_false {p : GPred} (hp : p.eval env aenv = false) (a b : Circ) :
     elabAt genv aenv (f + 1) env (.ite p a b) = elabAt genv aenv f env b := by
   rw [elab_ite, hp]; rfl
 
-/-! ## §4. Calls — inline, substitute, THEN PLACE
+/-! ## §4. Calls — inline, substitute, then place
 
 Call ARGUMENTS are literalised BEFORE substitution, which is what makes elaboration capture-safe:
 no free variable can cross into a callee that rebinds the same name.
 
-⚠ **A call carries a PLACEMENT (`GateLang.lean:394`), and the placement is realised HERE.** The arm
+**A call carries a PLACEMENT (`GateLang.lean:394`), and the placement is realised HERE.** The arm
 `Circ.instantiate` actually runs (`GateLang.lean:1522-1529`) is a THREE-way split, not one rule:
 identity placement, successful placement, and *refused* placement. The third branch is a `.getD`
 that silently hands back the un-inlined call, so it gets its own theorem below rather than hiding
@@ -210,7 +176,7 @@ inside a general statement. -/
 theorem elab_call {n : String} {d : GadgetDef}
     (h : genv.find n = some d)
     (args : List GExpr) (m : MapExpr)
-    -- ⚠ AUTO-PARAM, AND LAST, ON PURPOSE.  The direction guard is new; making it a trailing
+    -- AUTO-PARAM, AND LAST, ON PURPOSE.  The direction guard is new; making it a trailing
     -- `:= by rfl` keeps every existing positional call site compiling unchanged, because
     -- `isRev` is KERNEL-REDUCIBLE at a literal gadget name (that is what the `List Char`
     -- marker buys — `String.startsWith` does not reduce).  A caller with a SYMBOLIC name
@@ -222,7 +188,7 @@ theorem elab_call {n : String} {d : GadgetDef}
            else (Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD (.call n args m)) := by
   simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h]
 
-/-- ★★★ **THE REVERSED-CALL STEP** — the replacement for the deleted `elab_inv`, and a strictly
+/-- **THE REVERSED-CALL STEP** — the replacement for the deleted `elab_inv`, and a strictly
     better one.
 
     `elab_inv` said `elabAt (.inv b) = (elabAt b).reverse`: the node was elaborated, then the whole
@@ -230,17 +196,17 @@ theorem elab_call {n : String} {d : GadgetDef}
     difference that the reversal is now attached to the thing being reversed, so it cannot be
     separated from it by `substE`, `place`, `peval` or fuel exhaustion.
 
-    ⚠ THE ORDER IS INLINE-THEN-`reverse`, NOT REVERSE-THEN-INLINE.  Both give the same circuit;
+    THE ORDER IS INLINE-THEN-`reverse`, NOT REVERSE-THEN-INLINE.  Both give the same circuit;
     only this one gives the same TERM as the old `.inv` node did, which is what let ~1900 `rfl`s
     downstream survive the migration untouched.  `Circ.reverse` is safe here precisely because
     `elabAt` has already run: no un-expanded call remains for it to silently forward.
 
-    ★ STATED AS A ONE-STEP PEEL — `elabAt` of the REVERSED call is `reverse` of `elabAt` of the
+    STATED AS A ONE-STEP PEEL — `elabAt` of the REVERSED call is `reverse` of `elabAt` of the
     FORWARD call, at the SAME fuel.  That is deliberately the exact shape `elab_inv` had, so a
     consumer that did `rw [elab_inv]` and then reasoned about `elabAt (.call "g" …)` needs the
     rewrite swapped and nothing else.
 
-    ⚠⚠ **AND IT IS STATED AT THE IDENTITY PLACEMENT, WHICH IS NOT A CONVENIENCE.**  At a general
+    **AND IT IS STATED AT THE IDENTITY PLACEMENT, WHICH IS NOT A CONVENIENCE.**  At a general
     `m` the peel is FALSE, and the counterexample is one line of the definition: when `Circ.place m`
     REFUSES, `instantiate` falls back to the un-inlined call `.call n args m` — carrying whichever
     name it was given.  The reversed side keeps `!rev!g`, the forward side keeps `g`, and after
@@ -256,11 +222,11 @@ theorem elab_call_rev {n : String} {d : GadgetDef}
     (hr : isRev n = true := by rfl) (hd : isRev (dropRev n) = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args MapExpr.idM)
       = Circ.reverse (elabAt genv aenv (f + 1) env (.call (dropRev n) args MapExpr.idM)) := by
-  -- ★ closes outright now: with the place-refusal fallback stripping the marker
+  -- closes outright now: with the place-refusal fallback stripping the marker
   -- (`GateLang.lean` §9), both sides carry the SAME fallback term, so nothing is left to align.
   simp only [elabAt, Circ.instantiate, hr, hd, if_true, Bool.false_eq_true, if_false, h]
 
-/-- ★★★ **THE FORM CONSUMERS ACTUALLY REWRITE WITH** — `elab_call_rev` phrased on `Circ.callRev`,
+/-- **THE FORM CONSUMERS ACTUALLY REWRITE WITH** — `elab_call_rev` phrased on `Circ.callRev`,
     which is how a reversed call is WRITTEN.  Without this the rewrite cannot fire: the goal carries
     `Circ.callRev "g" …` and `rw` matches syntactically, so a lemma stated about `.call n …` with
     `isRev n = true` never sees it.
@@ -292,7 +258,7 @@ theorem elab_call_idM {n : String} {d : GadgetDef}
 
 /-- **A PLACED CALL INLINES ITS PLACED BODY.** When the map is non-trivial and `Circ.place`
     succeeds, elaboration continues on the placed term — the placement has been REALISED as wire
-    indices and no longer exists as a field. -/
+    indices and does not exist as a field. -/
 theorem elab_call_placed {n : String} {d : GadgetDef}
     (h : genv.find n = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = false) {b : Circ}
@@ -302,7 +268,7 @@ theorem elab_call_placed {n : String} {d : GadgetDef}
   simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h, hm] at hp ⊢
   simp only [Bool.false_eq_true, if_false, hp, Option.getD_some]
 
-/-- **⚠ THE PLACEMENT-REFUSAL DEFECT, STATED RATHER THAN SILENT.**
+/-- **THE PLACEMENT-REFUSAL DEFECT, STATED RATHER THAN SILENT.**
 
     `GateLang.lean:1528` reads `(Circ.place m body).getD (.call n args m)`. When `place` REFUSES —
     which it does on a `prim` under the map, and on a `table` map met by a symbolic wire
@@ -330,7 +296,7 @@ theorem elab_call_place_refuses_is_the_identity {n : String} {d : GadgetDef}
     its arguments left un-literalised AND its placement un-realised. Elaboration reports no error;
     only `isGround`/`hasCall` on the result can detect it.
 
-    ⚠ NO DIRECTION HYPOTHESIS, AND THAT IS THE POINT: on an UNRESOLVABLE name
+    NO DIRECTION HYPOTHESIS, AND THAT IS THE POINT: on an UNRESOLVABLE name
     `Circ.instantiate`'s `none` branch hands back the call whichever way it was pointing, so this
     defect is direction-blind.  The hypothesis is stated on the name the lookup actually uses. -/
 theorem elab_call_unknown {n : String}
@@ -338,7 +304,7 @@ theorem elab_call_unknown {n : String}
     elabAt genv aenv (f + 1) env (.call n args m) = .call n args m := by
   simp only [elabAt, Circ.instantiate, h]
 
-/-! ## §5. THE LOOP RULE
+/-! ## §5. The loop rule
 
 This is the rule everything parametric rests on. `instantiate` compiles the three loop
 constructors to three DIFFERENT folds, so we name the three unrolled shapes and prove each loop
@@ -485,7 +451,7 @@ theorem unrollAsc_ne_unrollHead :
   injection h' with h1 _
   exact Circ.noConfusion h1
 
-/-! ## §6. Groundness — what "elaborated" MEANS -/
+/-! ## §6. Groundness — what "elaborated" means -/
 
 /-- An index expression is already a literal. -/
 def isLitE : GExpr → Bool
@@ -503,13 +469,13 @@ def isGround : Circ → Bool
   | .Rz q k              => isLitE q && isLitE k
   | .measure q c         => isLitE q && isLitE c
   | .prim _ args         => args.all isLitE
-  -- ⚠ A call is NOT ground AT ANY PLACEMENT — including the identity. The placement field is
+  -- A call is NOT ground AT ANY PLACEMENT — including the identity. The placement field is
   -- deliberately ignored here: `place` is realised by INLINING, so an un-inlined call is
   -- un-elaborated whatever map it carries. This is the arm that detects `Circ.place`'s silent
   -- refusal (`elab_call_place_refuses_is_the_identity`).
   | .call _ _ _          => false
   | .cif c b             => isLitE c && isGround b
-  -- ★ the ground record parity is the node `elab_cifPar` builds: a literal count, the record
+  -- the ground record parity is the node `elab_cifPar` builds: a literal count, the record
   --   index and the 0/1 selection as literal tables over the binder, a ground parity-leaf body.
   --   The tables are checked by rebuilding them from their own values, so exactly that form passes.
   | .cifPar v n c q b    =>
@@ -648,11 +614,6 @@ theorem isGround_parNode (v : String) (N : Nat) (fc : Nat → Nat) (fq : Nat →
 theorem parLeaf_reverse : ∀ (b : Circ), Circ.parBody b = true → b.reverse = b
   | .X _, _ | .CX _ _, _ | .Rz _ _, _ => rfl
   | .ctrl _ (.Rz _ _), _ => rfl
-
-/-- Reversal neither creates nor destroys a parity leaf. -/
-theorem parBody_reverse (b : Circ) : (Circ.reverse b).parBody = b.parBody := by
-  cases b <;> try rfl
-  case ctrl q b' => cases b' <;> rfl
 
 /-- A ground parity leaf touches the same wires at every environment. -/
 theorem parLeaf_wires_env (aenv : ArrEnv) (e1 e2 : VarEnv) :
@@ -850,7 +811,7 @@ theorem map_lit_eval_of_all {args : List GExpr} (h : args.all isLitE = true) :
       simp only [List.all_cons, Bool.and_eq_true] at h
       simp only [List.map_cons, lit_eval_of_isLitE aenv env h.1, ih h.2]
 
-/-! ### Ground circuits are FIXED POINTS of elaboration -/
+/-! ### Ground circuits are fixed points of elaboration -/
 
 /-- **THE FIXED-POINT THEOREM.** A ground circuit elaborates to itself, at EVERY fuel — including
     fuel `0`. This is one half of fuel saturation. -/
@@ -932,7 +893,7 @@ theorem elab_id_of_ground :
         simp only [hce, hqe]
         rw [← hc, ← hq]
 
-/-! ### Elaboration REACHES the ground form -/
+/-! ### Elaboration reaches the ground form -/
 
 /-- Groundness is preserved by the ascending unrolling. -/
 theorem isGround_unrollAsc {g : Nat → Circ} (hg : ∀ k, isGround (g k) = true) (n : Nat) :
@@ -1091,7 +1052,7 @@ theorem ground_of_elab :
         exact isGround_parNode v _ _ (fun k => q.eval ((v, k) :: env) aenv) _
           (parKeeps_elab genv aenv v m env b hk) (ih h m hn env)
 
-/-! ## §7. FUEL SATURATION
+/-! ## §7. Fuel saturation
 
 The question the language forces: *is there such a thing as "enough fuel"?* On the call-free
 fragment, yes — and `depth` is the bound. -/
@@ -1196,9 +1157,9 @@ theorem elab_saturates :
       rw [elab_cifPar, elab_cifPar]
       simp only [ih h m m' hn (by omega)]
 
-/-! ## §7b. FUEL MONOTONICITY **PAST A CALL**
+/-! ## §7b. Fuel monotonicity past a call
 
-★★★★★ §7 answers *"is there such a thing as enough fuel?"* only on the call-free fragment, because
+§7 answers *"is there such a thing as enough fuel?"* only on the call-free fragment, because
 it inducts on the TERM — and at a `call` the term elaboration continues on is the callee's
 substituted body, which is not a subterm of `c`. This section answers the same question for the
 WHOLE language by inducting on the **FUEL**: the induction hypothesis is then available at EVERY
@@ -1209,7 +1170,7 @@ nothing, because no measure of `c` is ever taken.
 elaboration has already FINISHED at fuel `f`. That is what replaces `depth c ≤ f`, and it is why
 recursive gadgets are not an obstacle.
 
-⚠⚠ **THREE WEAKER HYPOTHESES ARE ALL REFUTED, WITH WITNESSES BELOW.** They are recorded as theorems
+**THREE WEAKER HYPOTHESES ARE ALL REFUTED, WITH WITNESSES BELOW.** They are recorded as theorems
 rather than prose precisely so that a later session cannot lift them from a commit log and "rescue"
 them:
 
@@ -1224,7 +1185,7 @@ them:
      at fuel `1` AND at fuel `2`, and changes at `3`. So "it stopped moving" is not a criterion at
      any finite number of steps.
 
-★ All three share one root cause: a term can be a fixed point at fuel `f` *because its subterms
+All three share one root cause: a term can be a fixed point at fuel `f` *because its subterms
 received fuel `0`*. "Elaborated" is not a property any single fuel level, or any pair of them, can
 witness — it has to be read off the TERM, which is what `isGround` does. -/
 
@@ -1249,11 +1210,11 @@ theorem isGround_reverse_eq : ∀ (c : Circ), isGround c.reverse = isGround c :=
   | cifPar v n c q b ih =>
       simp only [Circ.reverse, isGround, ih]
       cases hpb : Circ.parBody b
-      · have : Circ.parBody b.reverse = false := by rw [parBody_reverse]; exact hpb
+      · have : Circ.parBody b.reverse = false := by rw [Circ.parBody_reverse]; exact hpb
         simp [parKeeps, hpb, this]
       · rw [parLeaf_reverse b hpb]
 
-/-! ### The loop arms need cell congruence, and the CONVERSE of §6's `isGround_unroll*`
+/-! ### The loop arms need cell congruence, and the converse of §6's `isGround_unroll*`
 
 An unrolling is a fold over a FUNCTION, so raising the fuel changes the function — but only at the
 cells the fold actually visits. Hence `∀ k, k < n → …`: cells at or above the trip count are
@@ -1311,7 +1272,7 @@ theorem isGround_unrollHead_cell : ∀ (n : Nat) {g : Nat → Circ},
       intro g h k hk
       rw [unrollHead_succ] at h
       simp only [isGround, Bool.and_eq_true] at h
-      -- ⚠ the HEAD peel exposes cell `0`, not cell `n` — the split is on `k = 0`, not `k = n`.
+      -- the HEAD peel exposes cell `0`, not cell `n` — the split is on `k = 0`, not `k = n`.
       cases k with
       | zero => exact h.1
       | succ j => exact ih (g := fun j => g (j + 1)) h.2 j (by omega)
@@ -1345,7 +1306,7 @@ theorem isGround_downFrom_cell : ∀ (n : Nat) {g : Nat → Circ} (seed : Circ),
         exact h2.2
       · exact ih (seed ⨾ g n) h k (by omega)
 
-/-- ★★★★★ **FUEL MONOTONICITY, FOR THE WHOLE LANGUAGE.** If elaboration has REACHED the ground form
+/-- **FUEL MONOTONICITY, FOR THE WHOLE LANGUAGE.** If elaboration has REACHED the ground form
     at fuel `f`, then every larger fuel gives the LITERALLY IDENTICAL circuit — with no hypothesis
     on `c` whatsoever: calls, recursive gadget environments, non-identity placements and reversed
     calls are all in scope.
@@ -1357,7 +1318,7 @@ theorem isGround_downFrom_cell : ∀ (n : Nat) {g : Nat → Circ} (seed : Circ),
     `genv.find`, because all three branches recurse at the same fuel on a term that does not mention
     the fuel — so the two sides differ only in the fuel handed to the recursion.
 
-    ⚠ The `fuel = 0` case is where the refuted shapes die: there `elabAt` is the identity, so the
+    The `fuel = 0` case is where the refuted shapes die: there `elabAt` is the identity, so the
     hypothesis reads `isGround c` and the conclusion is §6's `elab_id_of_ground` — exactly the step
     that "call-free" could not supply. -/
 theorem elab_ge_of_ground (genv : GadgetEnv) (aenv : ArrEnv) :
@@ -1452,7 +1413,7 @@ theorem elab_add_of_ground (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : V
     elabAt genv aenv (f + k) env c = elabAt genv aenv f env c :=
   elab_ge_of_ground genv aenv f c env h (f + k) (Nat.le_add_right f k)
 
-/-- ★★ **THE FORM A LOWERING CONSUMES.** A corpus lowering is pinned to a NUMERAL fuel (a leaf body
+/-- **THE FORM A LOWERING CONSUMES.** A corpus lowering is pinned to a NUMERAL fuel (a leaf body
     must fully reduce, and `*_env_agrees_at<N>` is `rfl` only at a concrete fuel). This lifts such a
     pin to whatever fuel a CALLER's parse puts the callee at, so the numeral-vs-`F+k` distinction
     stops multiplying lemmas by call depth. -/
@@ -1470,21 +1431,21 @@ theorem elab_saturates_via_ground (genv : GadgetEnv) (aenv : ArrEnv) (c : Circ)
     elabAt genv aenv n' env c = elabAt genv aenv n env c :=
   elab_ge_of_ground genv aenv n c env (ground_of_elab genv aenv c hc n hn env) n' hnn'
 
-/-! ### §7b′. A DECIDABLE GROUNDNESS CERTIFICATE
+/-! ### §7b′. A decidable groundness certificate
 
-⚠ THE PROBLEM `isGround` LEAVES. `isGround (elabAt … f env c) = true` is `rfl` at CONCRETE
+THE PROBLEM `isGround` LEAVES. `isGround (elabAt … f env c) = true` is `rfl` at CONCRETE
 parameters, but a corpus lowering is stated at SYMBOLIC ones — and then `elabAt` produces
 `unrollAsc … (bits - 0)`, a fold over `List.range` of a stuck term, which no kernel reduction can
 finish. So the witness §7b needs is not directly computable where it is needed.
 
-★ THE FIX: a certificate that mirrors `instantiate`'s recursion but **never evaluates an index
+THE FIX: a certificate that mirrors `instantiate`'s recursion but **never evaluates an index
 expression, a loop bound or a branch predicate**. Loop TRIP COUNTS and branch DIRECTIONS cannot
 affect groundness — a loop is ground iff its body is, at every binder value, and an `ite` is ground
 iff BOTH arms are — so ignoring them is sound, and it makes the certificate a function of the
 gadget graph alone. It therefore decides by `rfl` at a concrete gadget library **whatever the
 numeric parameters are**.
 
-⚠ IT IS SOUND, NOT COMPLETE, and the gap is deliberate: `groundAfter` is blind to SUBSTITUTION, so
+IT IS SOUND, NOT COMPLETE, and the gap is deliberate: `groundAfter` is blind to SUBSTITUTION, so
 it cannot see that a leaf gadget called with literal arguments is ground the moment it is inlined
 (`substE` puts the literals in). Measured: `mmQubitSwap`'s elaboration is ground at fuel 1, and the
 certificate first says `true` at 6. For such a leaf, prove `isGround` directly and feed §7b's
@@ -1543,7 +1504,7 @@ private theorem subst_idxVar_filter (σ : List (String × GExpr)) :
   simp only [FormalRV.Symbolic.NExpr.subst]
   rw [show (σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar) = none from by simp]
 
-/-- ⚠ `Circ.substE` SUBSTITUTES THE PLACEMENT TOO (`GateLang.lean:679`), so a certificate that
+/-- `Circ.substE` SUBSTITUTES THE PLACEMENT TOO (`GateLang.lean:679`), so a certificate that
     requires `m.isId` has to know `isId` survives it. It does: `MapExpr.subst` filters `#i` out of
     the substitution before applying it, exactly so the binder cannot be captured. -/
 theorem MapExpr_isId_subst (m : MapExpr) (σ : List (String × GExpr)) (h : m.isId = true) :
@@ -1561,7 +1522,7 @@ theorem MapExpr_isId_subst (m : MapExpr) (σ : List (String × GExpr)) (h : m.is
       | ifLt _ _ _ _ | tableMax _ _ => simp [MapExpr.isId] at h
       | recBand _ _ _ => simp [MapExpr.isId] at h
 
-/-- **THE CERTIFICATE.** ⚠ The `call` arm demands `m.isId`: at a non-identity map `Circ.place` may
+/-- **THE CERTIFICATE.** The `call` arm demands `m.isId`: at a non-identity map `Circ.place` may
     REFUSE and hand back the un-inlined call (`elab_call_place_refuses_is_the_identity`), which is
     not ground at any fuel. Refusing to certify a placed call is the conservative direction. -/
 def groundAfter (genv : GadgetEnv) : Nat → Circ → Bool
@@ -1706,14 +1667,14 @@ theorem isGround_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) :
                   rw [isGround_reverse_eq]
                   exact hb
 
-/-- ★★★★★ **THE TURNKEY FORM.** Both side conditions are `rfl` at a concrete gadget library, at
+/-- **THE TURNKEY FORM.** Both side conditions are `rfl` at a concrete gadget library, at
     SYMBOLIC numeric parameters. This is the one a corpus row should reach for. -/
 theorem elab_ge_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (c : Circ) (h : groundAfter genv f c = true) {g : Nat} (hfg : f ≤ g) :
     elabAt genv aenv g env c = elabAt genv aenv f env c :=
   elab_ge_of_ground genv aenv f c env (isGround_of_groundAfter genv aenv f c h env) g hfg
 
-/-! ### §7b″. THE REFUTED SHAPES, AS THEOREMS -/
+/-! ### §7b″. The refuted shapes, as theorems -/
 
 /-- **REFUTATION 1 — call-freedom is NOT enough.** So §7b's hypothesis cannot be weakened to
     `hasCall = false`; `isGround` is load-bearing. -/
@@ -1785,7 +1746,7 @@ theorem elab_oneStep_stability_is_not_stability :
   injection h2 with h3
   exact GExpr.noConfusion h3
 
-/-! ### §7b‴. ANTI-VACUITY — the hypothesis is satisfiable on a program WITH a call -/
+/-! ### §7b‴. Anti-vacuity — the hypothesis is satisfiable on a program with a call -/
 
 private def demoGenv : GadgetEnv :=
   [{ name := "g", params := ["i"], body := Circ.X (GExpr.var "i") }]
@@ -1803,13 +1764,11 @@ theorem elab_ge_of_ground_is_satisfiable_with_a_call :
   intro F hF
   exact elab_lower_ge demoGenv [] 2 [] _ _ rfl rfl hF
 
-/-- ⚠ AND THE CERTIFICATE IS NOT VACUOUS EITHER — it says `true` where it should and `false` where
+/-- AND THE CERTIFICATE IS NOT VACUOUS EITHER — it says `true` where it should and `false` where
     it should, on the same program. A certificate that never fired would pass every gate. -/
 theorem groundAfter_is_not_vacuous :
     groundAfter demoGenv 2 (Circ.call "g" [GExpr.lit 3] MapExpr.idM) = true
     ∧ groundAfter demoGenv 0 (Circ.call "g" [GExpr.lit 3] MapExpr.idM) = false := ⟨rfl, rfl⟩
-
-/-! ## §8. Verifier gate -/
 
 end FormalRV.QParam
 

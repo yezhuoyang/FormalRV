@@ -1,3 +1,3 @@
 spec synthRotnZ:
-  resource { qubits: 567937 total, runtime: 238935280 ns, service_window: 0 .. 238935280 ns, gates: 177517 total, factories: 2 total, decoders: 185 total, classical_data_bandwidth: 355200 bits/us, qubit_routing_bandwidth: 19210 qubits/us, ancilla_bandwidth: 19452 qubits/us }
+  resource { qubits: 567937 total, runtime: 245283376 ns, service_window: 0 .. 245283376 ns, gates: 177517 total, factories: 2 total, decoders: 188 total, classical_data_bandwidth: 355200 bits/us, qubit_routing_bandwidth: 19210 qubits/us, ancilla_bandwidth: 19452 qubits/us }
 

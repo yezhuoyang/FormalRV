@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepSuffixPairs
 
 /-!
-Fourth-loop step: the suffix (products, vents, releases) and the uncopy on a retained pair-sum
-marginal, through their parsed rows.
+# Fourth-loop step suffix and uncopy on a retained marginal
+
+This module carries the fourth-loop step's suffix (products, vents, releases) and the uncopy on a retained
+pair-sum marginal, through their parsed rows. `suffixCells` are the cells that must be clean before the
+suffix, `suffix_stage` keeps each pair's labels and multiplies by the recorded vent phases, and `uncopy_stage`
+is the uncopy through the parsed cascade row.
 -/
 
 set_option autoImplicit false
@@ -21,7 +25,7 @@ open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4StepCoherent (bands split_geo copyBase)
 open HoareLoop4StepChannel (ventSign)
 open HoareUnloop3StepCells (cascade_congr)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin pair_of_two_family marginal_stage
   meets_invariant supported_of_satCells satCells_of_marginal)
 open LookupPP (ppAct ppAct_bands)

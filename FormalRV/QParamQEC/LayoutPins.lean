@@ -1,25 +1,16 @@
-/-
-  FormalRV.QParamQEC.LayoutPins
-  ───────────────────────────────
-  **PINS FOR `Layout` — the addressing controls, and the idle-resource laws.**
-
-  Sibling of `Layout.lean` (house rule: spec ⟂ proof).  No `native_decide`.
-
-  ⚠ **Nothing large is instantiated.**  Per the standing rule — and the 647 s kernel crash that
-  taught it — the scale laws in §3 are proved PARAMETRICALLY, and the concrete pins use
-  `rotatedSurface 3` and Steane.  The GE2021-scale number (10 000 patches at `d = 27`) is computed
-  by `scripts/validation/check_qec_resource_model.py`, not by the kernel.
-
-  ## The control that matters most
-
-  §2's `xWtAt_out_of_range_is_none`.  `ResourceModel.xLogicalWt` returns `0` past the end of a
-  logical basis, so an out-of-range address would price a surgery at **zero ancillas** — a silent
-  free lunch, and exactly the `.getD`-shaped vacuity this repository keeps finding.  `xWtAt` is
-  `Option`-valued precisely to make that unrepresentable, and this theorem is the proof it works.
--/
 import FormalRV.QParamQEC.Layout
 import FormalRV.QEC.Codes.Surface.RotatedSurface
 import FormalRV.QEC.Logical
+
+/-!
+# Checks for `.qec` layout addressing and idle resources
+
+This module checks `Layout` on a small declaration `demoDecl`: its totals and idle CNOTs per round, and
+the addressing controls, which refuse an out-of-range block, an out-of-range logical index and an unknown
+family. `xWtAt_out_of_range_is_none` shows that an out-of-range address cannot be priced at zero
+ancillas, unlike the raw weight (`raw_xLogicalWt_is_zero_out_of_range`). The scale laws are proved
+parametrically (`idleCxOver_linear`, `familyCxPerRound_scales`), so no large code is instantiated.
+-/
 
 namespace FormalRV.QParamQEC
 
@@ -40,7 +31,7 @@ theorem demo_totalLogical : totalLogical demoDecl = 6 := rfl
 theorem demo_idle_per_round : idleCxOver demoDecl 1 = 144 := rfl
 theorem demo_idle_over_ten_rounds : idleCxOver demoDecl 10 = 1440 := rfl
 
-/-! ## §2. ★★ THE ADDRESSING CONTROLS.
+/-! ## §2. The addressing controls.
 
 A checker that accepted everything would satisfy `demo_addr_ok` alone.  The three refusals are
 what give it teeth, and the fourth theorem is the one that matters. -/
@@ -56,7 +47,7 @@ theorem demo_addr_logical_out_of_range : addrOK demoDecl ⟨"P", 0, 1⟩ = false
 /-- An undeclared family is REFUSED. -/
 theorem demo_addr_unknown_family : addrOK demoDecl ⟨"Q", 0, 0⟩ = false := rfl
 
-/-- **★★ THE SILENT-ZERO CONTROL.**  An out-of-range logical index yields `none`, NOT a weight of
+/-- **THE SILENT-ZERO CONTROL.**  An out-of-range logical index yields `none`, NOT a weight of
 `0`.  `xLogicalWt` would return `0` here (`List.getD` past the end), which would price the surgery
 at zero ancillas — free, and wrong.  `Option` makes that unrepresentable. -/
 theorem xWtAt_out_of_range_is_none : xWtAt demoDecl ⟨"P", 0, 1⟩ = none := rfl
@@ -64,10 +55,10 @@ theorem xWtAt_out_of_range_is_none : xWtAt demoDecl ⟨"P", 0, 1⟩ = none := rf
 /-- And the same for an undeclared family, where a flat model would also read `0`. -/
 theorem xWtAt_unknown_family_is_none : xWtAt demoDecl ⟨"Q", 0, 0⟩ = none := rfl
 
-/-- ⚠ The gap the control closes, made explicit: the RAW function does return `0` out of range. -/
+/-- The gap the control closes, made explicit: the RAW function does return `0` out of range. -/
 theorem raw_xLogicalWt_is_zero_out_of_range : xLogicalWt (rotatedSurface 3) 1 = 0 := rfl
 
-/-! ## §3. ★ THE SCALE LAWS — parametric, so no large code is ever instantiated.
+/-! ## §3. The scale laws — parametric, so no large code is ever instantiated.
 
 These are what let a 10 000-patch declaration be priced without the kernel touching a `d = 27`
 check matrix.  The concrete GE2021-scale numbers come from the Python cross-check. -/

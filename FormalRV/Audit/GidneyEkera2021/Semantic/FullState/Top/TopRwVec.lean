@@ -2,6 +2,17 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVector
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBound
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Bridge
 
+/-!
+# The runway reference state at the vector level
+
+This module proves that the ideal runway family, indexed by the two coset indices and the packed
+exponent word, is the reference `rwIdealKet` (`rw_ideal_eq`). The running residue is the signed modular
+label of the reversed exponent registers (`rres_packed`, from the straddled window product: a window may
+cross from the first register into the second, and the last may run past the second's end). The second
+base is Ekerå's `g^{f(N)}`, `f(N) = (N − 1)/2 − 2^m` (ePrint 2017/1122, App. A.2), so the label's
+logarithm is the short `d = (p − 1)/2 + (q − 1)/2 − 2^m`; `normSq_amp` computes the amplitude's weight.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -30,14 +41,14 @@ open FormalRV.Audit.GidneyEkera2021.HoareArithmeticReference (packedInputEquiv
   packedInputEquiv_val)
 open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (straddled_register_product_signed)
 open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.QParamSpec.CorpusShor.QftInv (revN_lt revN_revN)
+open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 
 theorem eWin_window (wE e j : Nat) : eWin wE e j = FormalRV.Shor.WindowedArith.window wE e j := by
   unfold eWin FormalRV.Shor.WindowedArith.window
   rw [Nat.shiftRight_eq_div_pow, ← pow_mul, Nat.mul_comm]
 
-/-- ★ the running residue of a packed exponent word is its EH signed label -/
+/-- the running residue of a packed exponent word is its EH signed label -/
 theorem rres_packed (g gInv p q wE nM ℓ m a b : Nat)
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
     (hg : g.Coprime (p * q)) (hInv : g * gInv % (p * q) = 1 % (p * q))
@@ -79,7 +90,7 @@ theorem rtw_ideal_word {dim pb wb xw ctrl PL na nb : Nat} (hpw : pb + PL ≤ wb)
           (writeBits (strideWires wb 1 PL) w
             (writeBits (strideWires pb 1 PL) u (update (fun _ ↦ false) ctrl true))))) := by
   unfold word
-  apply HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q _
   simp only [writeBits_one_apply, rtwN, testBit_setRegN, Nat.zero_testBit]
   rw [Nat.add_comm a, Nat.testBit_two_pow_mul_add b ha]
@@ -90,7 +101,7 @@ theorem rtw_ideal_word {dim pb wb xw ctrl PL na nb : Nat} (hpw : pb + PL ≤ wb)
     | (rw [show q = ctrl by omega, Nat.sub_self, update_eq]; rfl)
     | (rw [update_neq _ _ _ _ (by omega)])
 
-/-- ★★ the ideal runway family is the runway reference state -/
+/-- the ideal runway family is the runway reference state -/
 theorem rw_ideal_eq (dim P G cm g gInv p q wE nM pb wb xw ctrl ℓ m : Nat)
     (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hp2 : p ≠ 2) (hq2 : q ≠ 2)
     (hg : g.Coprime (p * q)) (hInv : g * gInv % (p * q) = 1 % (p * q))

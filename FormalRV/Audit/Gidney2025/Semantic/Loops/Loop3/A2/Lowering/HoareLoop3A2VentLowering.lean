@@ -2,9 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Sy
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Lowering
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometry
 
-/-! Lowering of the vent extracted from the parsed A2 candidate. The canonical
-source is unchanged. This binds the proposed statement to the maintained command;
-it does not yet prove the third-loop source row. -/
+/-!
+# Lowering of the A2 candidate's vent
+
+This module lowers the vent extracted from the parsed A2 candidate, binding the proposed statement to the
+maintained command: `record_base` places its records, and `cell_lower`, `row_lower` and `vent_lower`
+lower one cell, one row and the whole vent. The canonical source is unchanged, and this module does not
+prove the third-loop source row.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -61,7 +66,7 @@ theorem row_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (b : Nat) :
       (("b", b) :: callEnv v) aenv - (GExpr.lit 0).eval
       (("b", b) :: callEnv v) aenv = 2 ^ (2 * v "w3") := by
     simp [callEnv, nexpr_eval]
-  rw [hn, zRow, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hn, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v) 0 _ _ (2 ^ (2 * v "w3"))
     (fun s _ ↦ ?_)
   simpa [values] using cell_lower G v aenv _ b s
@@ -75,7 +80,7 @@ theorem vent_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
   have hn : (GExpr.add (.var "ell") (.lit 1)).eval (callEnv v) aenv -
       (GExpr.lit 0).eval (callEnv v) aenv = v "ell" + 1 := by
     simp [callEnv, nexpr_eval]
-  rw [hn, ventCommand, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hn, ventCommand, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v) 0 _ _ (v "ell" + 1) (fun b _ ↦ ?_)
   have hr : (GExpr.add (.add (.var "cb") (.var "ell")) (.var "b")).eval
       (("b", (GExpr.lit 0).eval (callEnv v) aenv + b) :: callEnv v) aenv =

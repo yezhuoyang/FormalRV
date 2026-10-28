@@ -64,7 +64,7 @@ the installed listing (`derive-contracts`, `min-arms`, `reuse-instances`), the b
 options and the two check options (`atom-bounds`, `point-checks`), was stopped by a memory watchdog in C6
 spans of `pnPrimeStep` after 7.5 hours, when another session's compile left under 3.5 GB free. Before it
 stopped it had passed P1-P6 (K6 on every unit, all 94 restored from their P6 checkpoints), C1, C2 and C4,
-and written its dumps. `compiler/test/sysc_listing_replay.ml` ran the rest of the checks from those dumps,
+and written its dumps. `compiler/tools/sysc_listing_replay.ml` ran the rest of the checks from those dumps,
 in parts. The commands, binaries and every part's output are in [SystemChecks.log](SystemChecks.log).
 
 * The dumped listing has the installed listing's lines exactly; the installed file adds only the

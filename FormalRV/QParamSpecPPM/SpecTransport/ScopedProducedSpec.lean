@@ -2,9 +2,14 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedPacketProducer
 import FormalRV.QParamSpecPPM.SpecTransport.ScopedExactSpecTransport
 import FormalRV.QParamSpecPPM.SpecTransport.ScopedApproximateSpecTransport
 
-/-! One source-specification endpoint for every tree admitted by the shared producer.
-The client gives source correctness and explicit syntax/layout/budget checks. The producer
-constructs all target quantum, local-frame and clean-resource evidence internally. -/
+/-!
+# Source-specification endpoint for produced trees
+
+This module gives one source-specification endpoint for every tree admitted by the shared producer:
+`correct`, `exact_source` and `approximate_source`, with the compiler pins in `Pins`. The client gives
+source correctness and explicit syntax, layout and budget checks; the producer constructs all target
+quantum, local-frame and clean-resource evidence internally.
+-/
 
 set_option autoImplicit false
 

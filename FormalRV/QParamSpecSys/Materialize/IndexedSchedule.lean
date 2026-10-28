@@ -1,13 +1,20 @@
 import FormalRV.QParamSpecSys.Materialize.Materialize
 
 /-!
-An indexed ordering of one exact, already materialized operation list.
+# Indexed ordering of a materialized operation list
 
-Original IDs survive even when two operations are syntactically identical. A witness selects
-every ID exactly once and requires chronological starts. Neither condition establishes quantum,
-record, route, or lifetime legality. Those remain separate evidence over the selected operations.
-In particular, callers must justify the predicates supplied to `RespectsStream`; arbitrary stream
-labels cannot establish independence. No operation, timestamp, duration, or resource is rewritten.
+This module defines an indexed ordering of one exact, already materialized operation list: `select`,
+the `Witness` (with `Witness.ops_perm`, `Witness.position`, `Witness.idEquiv`), the stream predicate
+`RespectsStream` and the reader `read` (`read_order`); the `Controls` namespace checks acceptances and
+refusals. Original IDs survive even when two operations are syntactically identical. A witness selects
+every ID exactly once and requires chronological starts.
+
+## Scope
+
+Neither condition establishes quantum, record, route or lifetime legality; those are separate evidence
+over the selected operations. Callers must justify the predicates supplied to `RespectsStream`, since
+arbitrary stream labels cannot establish independence. No operation, timestamp, duration or resource is
+rewritten.
 -/
 
 namespace FormalRV.QParamSpecSys.IndexedSchedule

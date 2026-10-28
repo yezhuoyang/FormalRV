@@ -1,10 +1,10 @@
-# D2: local QEC protocols and resources
+# Local QEC protocol contracts and resources
 
-**Closed 2026-09-19.** All five protocol families and the listed rejection categories pass.
+This gate covers five protocol families and the listed rejection categories.
 
 `NativeLocalContracts.ofChecks` joins the existing independent
 passes; it accepts no additional exporter-supplied protocol proof. The ordinary, formal-renamed
-and loop-renamed artifact types use the same theorem. D3 remains responsible for composing
+and loop-renamed artifact types use the same theorem. Whole-resource composition remains responsible for composing
 these local demands through loops, calls and recursion into a family resource bound.
 
 ## Fixed inventory and conclusions
@@ -65,10 +65,4 @@ The previous selected-code identity test demonstrably accepted the collision.
 - Native `code_selection`, `measurement_manifest`, `lowering_plan` and `surgery_semantics`
   cover the repair and the Surface/Steane/multiple-logical/non-CSS protocol paths.
 
-The targeted Lean audit passed (4,114 build jobs), including all 14 new clean-proof checks.
-The final local-contract module also passed with the preparation and extraction demand
-theorems. Native `service_ports` passes its shared bit/qubit
-width and malformed decoder/allocation controls. Both saved local artifacts regenerate
-identically; the manifest remains 51 QEC sources and 27 ordinary system inputs.
-
-This is the fixed D2 gate. It does not add a new milestone or certify global composition.
+This is the local-protocol gate. It does not certify global composition.

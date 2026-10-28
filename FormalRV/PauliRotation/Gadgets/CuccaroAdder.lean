@@ -1,32 +1,26 @@
-/-
-  FormalRV.PauliRotation.Gadgets.CuccaroAdder
-  ───────────────────────────────────────────
-  THE CUCCARO–DKM RIPPLE-CARRY FAMILY, compiled to Pauli rotations through
-  the verified pipeline (`GateBridge.lean`): the n-bit adder and its
-  constant-arithmetic variants (add-const, sub-const, compare, the
-  mod-reduce halves).
-
-  Every gadget gets the uniform pair:
-    • SYMBOLIC rotation T-count (all sizes/placements), by composing the
-      generic `gateRotSchedule_countPi8 : countPi8 = Gate.tcount` with the
-      family's existing anchored `tcount_*` theorem;
-    • the optimizer-leg CORRECTNESS instance at a small concrete size
-      (`gateRotSchedule_denote`, side conditions kernel-checked by `decide`).
-
-  HONESTY: "correctness" = the parallel layers denote exactly the naive
-  gate-by-gate rotation sequence; the dictionary leg (sequence = Gate
-  unitary up to global phase) is the layer's known open item
-  (`PauliRotation/README.md`).
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderResource
 import FormalRV.Arithmetic.Cuccaro.CuccaroVariantsResource
+
+/-!
+# The Cuccaro ripple-carry adder family compiled to Pauli rotations
+
+This module compiles the Cuccaro–DKM ripple-carry family to Pauli rotations through `GateBridge`:
+the n-bit adder `cuccaroRot`, add-constant and subtract-constant (`cuccaroAddConstRot`,
+`cuccaroSubConstRot`), compare (`cuccaroCompareRot`) and the mod-reduce halves
+(`cuccaroSubForwardRot`, `cuccaroSubReverseRot`). Each gadget's symbolic rotation T-count
+(`cuccaroRot_countPi8` and the other `_countPi8` theorems) composes
+`gateRotSchedule_countPi8 : countPi8 = Gate.tcount` with the family's anchored `tcount` theorem, at
+all sizes and placements. The correctness instances at small sizes (`cuccaroRot_denote_4`,
+`cuccaroAddConstRot_denote_3`) state, through `gateRotSchedule_denote`, that the parallel layers
+denote exactly the naive gate-by-gate rotation sequence.
+-/
 
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1. The n-bit Cuccaro adder. -/
 
@@ -37,7 +31,7 @@ def cuccaroRot (bits q_start : Nat) : RotProg :=
 /-- **Rotation T-count = `14·bits`**, all sizes and placements. -/
 theorem cuccaroRot_countPi8 (bits q_start : Nat) :
     countPi8 (cuccaroRot bits q_start) = 14 * bits := by
-  rw [cuccaroRot, gateRotSchedule_countPi8, cuccaro_adder_tcount]
+  rw [cuccaroRot, gateRotSchedule_countPi8, tcount_cuccaro_n_bit_adder_full]
 
 /-- Correctness instance (4-bit adder on its own 9 qubits). -/
 theorem cuccaroRot_denote_4 :

@@ -54,7 +54,7 @@ parallel rail is forbidden. Concretely, in order of preference:
 2. extend `Circ.toBaseCom` (a new arm, or a lemma about an existing one);
 3. add the missing arrow on the **target** side and use it from the canonical path.
 
-⚠ **The known gap that pushes people off-path:** there is no `Com → BaseUCom` extractor, so a purely
+**The known gap that pushes people off-path:** there is no `Com → BaseUCom` extractor, so a purely
 unitary circuit can currently only be spoken about through the density semantics. That single
 missing arrow is why unitary statements went elsewhere (`denoteU`, `toEGate`, `Circ.toGate`).
 Building it is a **merge** — it absorbs what those rails provided — not a new path.

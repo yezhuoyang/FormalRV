@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackDelta
 import FormalRV.QParamSpec.Hoare.SourceRows
 
-/-! The canonical parsed add-back conditional row, at its actual placed command. -/
+/-!
+# The canonical parsed add-back conditional row
+
+This module proves the canonical parsed add-back conditional row at its actual placed command. It reads the
+parsed fields (`source_fields`, `binders_shape`, `layout_of_requires`), obtains the row at a placement from
+the conditional-adder callee (`at_from_child`, `at_row`), and proves `placed`, `prepared` and `parsed`, with
+the admission `minimal_admission`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -31,14 +38,14 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (h : SProp'.holds gDefs F c row.requires) :
     Layout (v "dim") (v "base") (v "bits") (v "cb") (v "rOff") := by
   have val (n : String) := valN_var gDefs F c n (v n) (hv n)
-  exact ⟨le_of_holds _ _ _ _ _ 1 _ (valN_lit _ _ _ _) (val "bits") h.1,
+  exact ⟨le_of_holds _ _ _ _ _ 1 _ (evalF_lit_any _ _ _ _) (val "bits") h.1,
     le_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (val "base")
+      (evalF_add_nat _ _ _ _ _ _ _ (val "base")
         (HoareModAddBackCondition.width_value F c v hv)) (val "cb") h.2.1,
     le_of_holds _ _ _ _ _ _ _ (val "bits") (val "rOff") h.2.2.1,
     le_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (val "cb") (val "rOff")) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (val "cb") (val "rOff")) (evalF_lit_any _ _ _ _))
       (val "dim") h.2.2.2⟩
 
 theorem at_from_child (F : Nat) (c : Ctx) (v : String → Nat)
@@ -73,7 +80,7 @@ theorem placed (F : Nat) (c : Ctx) (v : String → Nat)
   intro m hm a hreq
   have hm' : m < 2 := by
     change m < toN (SExpr.evalF gDefs (F + 1) c (.lit 2)) at hm
-    rwa [valN_toN (valN_lit gDefs (F + 1) c 2)] at hm
+    rwa [valN_toN (evalF_lit_any gDefs (F + 1) c 2)] at hm
   exact at_row F (reading c a m) (values v m) (reading_values c v a m hv) hr hm' hreq
 
 theorem prepared (F : Nat) (c : Ctx) (v : String → Nat)

@@ -23,8 +23,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair MixAct XCov_czCom XCov_writeCell)
 open FormalRV.QParamSpec.BasisCZ (czCom)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT
-  XCov_H XCov_X XCov_meas)
+open FormalRV.QParamSpec.Basis (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT XCov_H XCov_X XCov_meas)
 open GEWordContract (relCell)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_succ maj3B testBit_add_eq_carry_xor)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
@@ -44,7 +43,7 @@ section Labels
 
 variable (zB cB nL ctl K : Nat)
 
-/-- ★ the adder after the release of carries `j, …, nL - 2`: carries below `j` kept, register bits
+/-- the adder after the release of carries `j, …, nL - 2`: carries below `j` kept, register bits
 from `j` the sum's, bits `1 … j - 1` still XORed with their carry-ins -/
 def revLab (F : Nat → Bool) (j : Nat) : Nat → Bool := fun w ↦
   if cB ≤ w ∧ w < cB + j then cin zB nL (addC ctl K) F (w - cB + 1)
@@ -86,7 +85,7 @@ theorem sum_bit (F : Nat → Bool) {l : Nat} (hl : l < nL) :
 variable (hctl : ¬ ChainW zB cB nL (nL - 1) ctl) (hsep : zB + nL ≤ cB ∨ cB + (nL - 1) ≤ zB)
 include hctl hsep
 
-/-- ★ the top bit takes its sum -/
+/-- the top bit takes its sum -/
 theorem top_step {F : Nat → Bool} (h2 : 2 ≤ nL) :
     topA zB cB nL ctl K (fwdLab zB cB nL (addC ctl K) F (nL - 1)) = revLab zB cB nL ctl K F (nL - 1) := by
   unfold ChainW at hctl
@@ -125,7 +124,7 @@ theorem rev_release {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j + 1 < nL
   cases F ctl <;> cases K.testBit j <;> cases F (zB + j) <;>
     cases carryAtB (addC ctl K F) (zWord zB nL F) j <;> rfl
 
-/-- ★ reverse cell `j` releases carry `j` and completes sum bit `j` -/
+/-- reverse cell `j` releases carry `j` and completes sum bit `j` -/
 theorem rev_step {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j + 1 < nL)
     (hF : F (cB + j) = false) :
     revCellA zB cB ctl K j (revLab zB cB nL ctl K F (j + 1)) = revLab zB cB nL ctl K F j := by
@@ -163,7 +162,7 @@ theorem final_release {F : Nat → Bool} (h2 : 2 ≤ nL) (hK : K.testBit 0 = tru
   simp only [cin, hZ, testBit_addC, hK, carryAtB, maj3B]
   cases F ctl <;> cases F zB <;> rfl
 
-/-- ★ the last release clears carry `0` and adds the control into bit `0` -/
+/-- the last release clears carry `0` and adds the control into bit `0` -/
 theorem final_step {F : Nat → Bool} (h2 : 2 ≤ nL) (hK : K.testBit 0 = true) (hF0 : F cB = false) :
     finalA zB cB ctl (revLab zB cB nL ctl K F 1) = revLab zB cB nL ctl K F 0 := by
   unfold ChainW at hctl
@@ -184,7 +183,7 @@ theorem final_step {F : Nat → Bool} (h2 : 2 ≤ nL) (hK : K.testBit 0 = true) 
     split_ifs <;> first | rfl | omega
 
 omit hctl hsep in
-/-- ★ the first cell takes the first carry -/
+/-- the first cell takes the first carry -/
 theorem init_step {F : Nat → Bool} (h1 : 1 ≤ nL) (hF0 : F cB = false) :
     initA zB cB ctl K F = fwdLab zB cB nL (addC ctl K) F 1 := by
   have hZ : (zWord zB nL F).testBit 0 = F zB := by
@@ -247,7 +246,7 @@ noncomputable def ctlTog2 (j : Nat) : BaseCom dim :=
     Com.useq (Com.embedU (BaseUCom.CNOT ctl (cB + j - 1))) (Com.embedU (BaseUCom.CNOT ctl (zB + j)))
   else Com.cskip
 
-/-- ★ reverse cell `j`, its record on `r` -/
+/-- reverse cell `j`, its record on `r` -/
 noncomputable def revC (j r : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.CNOT (cB + j - 1) (cB + j)))
     (Com.useq (ctlTog cB ctl K j) (Com.useq (Com.embedU (BaseUCom.H (cB + j)))
@@ -256,7 +255,7 @@ noncomputable def revC (j r : Nat) : BaseCom dim :=
             (Com.embedU (BaseUCom.X (cB + j)))) Com.cskip)
           (ctlTog2 zB cB ctl K j)))))
 
-/-- ★ the last release, its record on `r`, when the constant is odd -/
+/-- the last release, its record on `r`, when the constant is odd -/
 noncomputable def finC (r : Nat) : BaseCom dim :=
   if K.testBit 0 then
     Com.useq (Com.embedU (BaseUCom.H cB)) (Com.useq (writeCell dim cB r)
@@ -318,7 +317,7 @@ macro "add_facts" ly:term : tactic => `(tactic| (
 
 variable {r0 : Nat}
 
-/-- ★ reverse cell `j` on a pair whose carry `j`, after the spread and the toggle, is the AND of
+/-- reverse cell `j` on a pair whose carry `j`, after the spread and the toggle, is the AND of
 the toggled carry below and the register bit: carry `j` released, its record a fair bit -/
 theorem revC_pair (Ly : AddLay dim zB cB nL ctl r0) {j k : Nat} (h1 : 1 ≤ j) (hj : j + 1 < nL)
     (hk : k < nL - 1) (L L' : Nat → Bool) (hLr : L (r0 + k) = false) (hLr' : L' (r0 + k) = false)
@@ -358,7 +357,7 @@ theorem revC_pair (Ly : AddLay dim zB cB nL ctl r0) {j k : Nat} (h1 : 1 ≤ j) (
       (ctlTog2_pair (by omega) (by omega) (by omega) (by omega) (by omega) _ _)]
   rfl
 
-/-- ★ the last release on a pair whose carry `0` is the control AND bit `0` -/
+/-- the last release on a pair whose carry `0` is the control AND bit `0` -/
 theorem finC_pair (Ly : AddLay dim zB cB nL ctl r0) (hK : K.testBit 0 = true) (L L' : Nat → Bool)
     (hLr : L (r0 + (nL - 2)) = false) (hLr' : L' (r0 + (nL - 2)) = false)
     (hL : L cB = (L ctl && L zB)) (hL' : L' cB = (L' ctl && L' zB)) :
@@ -405,7 +404,7 @@ theorem top_pair (Ly : AddLay dim zB cB nL ctl r0) (L L' : Nat → Bool) :
   · simp only [Bool.and_true, if_true]
     rw [embedU_CNOT_pair dim _ _ (by omega) (by omega) (by omega), one_smul]
 
-/-- ★ reverse cell `j` does not see an `X` on a wire it does not touch -/
+/-- reverse cell `j` does not see an `X` on a wire it does not touch -/
 theorem revC_xcov (Ly : AddLay dim zB cB nL ctl r0) {j r w : Nat} (h1 : 1 ≤ j) (hj : j + 1 < nL)
     (hw : w < dim) (hwz : w ≠ zB + j) (hwc : w ≠ cB + j) (hwc' : w ≠ cB + j - 1) (hwctl : w ≠ ctl) (hwr : w ≠ r) :
     XCov dim w (revC (dim := dim) zB cB ctl K j r) := by
@@ -445,7 +444,7 @@ section Whole
 
 variable {dim : Nat} (zB cB nL ctl K r0 : Nat)
 
-/-- ★★ **The controlled constant adder**, as `jcScCtrlAddConst` lowers: the first carry, the forward
+/-- **The controlled constant adder**, as `jcScCtrlAddConst` lowers: the first carry, the forward
 sweep, the top bit, the reverse sweep (records `r0 + k`), the last release (record `r0 + nL - 2`) -/
 noncomputable def ctrlAddCom : BaseCom dim :=
   Com.useq (initC zB cB ctl K)
@@ -468,7 +467,7 @@ def AddClean (F : Nat → Bool) : Prop :=
 
 variable {zB cB nL ctl K r0}
 
-/-- ★★★ **The controlled constant adder as a measuring relabelling**: on labels with clear carries
+/-- **The controlled constant adder as a measuring relabelling**: on labels with clear carries
 and records, the register gains `K` when the control is set (`revLab … 0`), modulo `2^nL`; its
 records are a uniform mixture -/
 theorem ctrlAdd_mix (Ly : AddLay dim zB cB nL ctl r0) :
@@ -526,10 +525,10 @@ theorem ctrlAdd_mix (Ly : AddLay dim zB cB nL ctl r0) :
         (by rw [hoff G _ _ (by omega) (by omega)]; exact hG.2 _ (by omega))
         (final_release hctl hsep (by omega) hK0) (final_release hctl hsep (by omega) hK0)),
       final_step hctl hsep (by omega) hK0 hF0, final_step hctl hsep (by omega) hK0 hG0, mix_smul, smul_smul,
-      ← FormalRV.Examples.Lookup.SegCohGeneric.mix_append]
+      ← FormalRV.QParamSpec.Basis.mix_append]
     simp only [if_true, List.length_append, List.length_singleton, pow_succ]
 
-/-- ★ the adder never touches a wire off its register, carries, control and records -/
+/-- the adder never touches a wire off its register, carries, control and records -/
 theorem ctrlAdd_avoids (Ly : AddLay dim zB cB nL ctl r0) {w : Nat} (hwz : w < zB ∨ zB + nL ≤ w)
     (hwc : w < cB ∨ cB + (nL - 1) ≤ w) (hwctl : w ≠ ctl) (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) :
     FormalRV.QParamSpec.Hoare.ComAvoids w (ctrlAddCom (dim := dim) zB cB nL ctl K r0) := by
@@ -551,14 +550,14 @@ theorem ctrlAdd_avoids (Ly : AddLay dim zB cB nL ctl r0) {w : Nat} (hwz : w < zB
     · exact .cskip
   · unfold revC ctlTog2
     refine .useq (ComAvoids_CNOT (by omega) (by omega)) (.useq (hT _ (by omega) (by omega))
-      (.useq (ComAvoids_H (by omega)) (.useq (ComAvoids_writeCell (by omega) (by omega))
+      (.useq (ComAvoids_H (by omega)) (.useq (FormalRV.QParamSpec.Hoare.ComAvoids.writeCell _ _ _ (by omega) (by omega))
         (.useq (.meas _ (by omega) (.useq (ComAvoids_czCom (by omega) (by omega))
           (ComAvoids_X (by omega))) .cskip) ?_))))
     split
     · exact .useq (ComAvoids_CNOT hwctl (by omega)) (ComAvoids_CNOT hwctl (by omega))
     · exact .cskip
   · unfold finC; split
-    · exact .useq (ComAvoids_H (by omega)) (.useq (ComAvoids_writeCell (by omega) (by omega))
+    · exact .useq (ComAvoids_H (by omega)) (.useq (FormalRV.QParamSpec.Hoare.ComAvoids.writeCell _ _ _ (by omega) (by omega))
         (.useq (.meas _ (by omega) (.useq (ComAvoids_czCom hwctl (by omega)) (ComAvoids_X (by omega)))
           .cskip) (ComAvoids_CNOT hwctl (by omega))))
     · exact .cskip

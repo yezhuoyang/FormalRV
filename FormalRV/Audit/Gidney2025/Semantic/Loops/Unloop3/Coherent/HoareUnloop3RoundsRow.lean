@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsParse
 
 /-!
-The coherent `gUnloop3Rounds` row at the lowered loop, from the round's parsed row
-alone (each trip's `requires` rebuilt by `roundReq_of` from the rounds' own `requires`; the swap's
-row enters through the round's `hS` as before).
+# Coherent gUnloop3Rounds row from the round's parsed row
+
+This module proves the coherent `gUnloop3Rounds` row at the lowered loop, from the round's parsed row alone:
+each trip's `requires` is rebuilt by `roundReq_of` from the rounds' own `requires`, and the swap's row enters
+through the round's `hS`. `rs_blockAt`, `rs_block` and `rs_source_row` are the row at one binder context, over
+its parsed binders `∀ i ∀ rec ∀α`, and at the lowered loop.
 -/
 
 set_option autoImplicit false
@@ -37,25 +40,25 @@ fits the residue width. -/
 theorem rounds_extra (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hTa : T.At c)
     (hr : SProp'.holds l3Defs (roundFuel F v) c draftRounds.requires) :
-    CWFN v + L4WN v ≤ v "cb" ∧ T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3") := by
+    CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" ∧ T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3") := by
   obtain ⟨hW, -, -, e2, e3, -, -, -, htop⟩ := hr
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit l3Defs fl c n
+  have lit (n : Nat) := evalF_lit_any l3Defs fl c n
   have hW2 : 2 ≤ v "W3a" := le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "W3a") hW
   have hfl2 : fl = (fl - 2) + 2 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
   have hple := le_of_holds _ _ _ _ _ _ _ hpv
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "ell")) e2
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "ell")) e2
   have hell := le_of_holds _ _ _ _ _ _ _ (vv "ell")
-    (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
   change SProp'.holds l3Defs fl c (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb"))
     at htop
-  have htopN : v "top" + CWFN v + L4WN v ≤ v "cb" :=
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "top")
+  have htopN : v "top" + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" :=
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "top")
       (cwfE_value fl c v hv hW2)) (l4wE_value fl c v hv)) (vv "cb") htop
   exact ⟨by omega, le_trans hple (Nat.pow_le_pow_right (by norm_num) hell)⟩
 
@@ -67,13 +70,13 @@ theorem rounds_p_two (F : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨-, -, -, -, -, e4, -, -, -⟩ := hr
   set fl := roundFuel F v with hfl
   have hfl2 : fl = (fl - 2) + 2 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
-  exact le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hpv e4
+  exact le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hpv e4
 
-/-- ★ The coherent `gUnloop3Rounds` row at one binder context. -/
+/-- The coherent `gUnloop3Rounds` row at one binder context. -/
 theorem rs_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -88,9 +91,9 @@ theorem rs_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
   have hp1 : 1 < T.pr (w "i") := by have := rounds_p_two _ cc w hv T hTa hr; omega
   set G := rsFuel F w - 1 with hGdef
   have hG : rsFuel F w = G + 1 := by
-    rw [hGdef]; unfold rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   intro ρ hρ
   rw [rs_assumes] at hρ
   rw [rs_ensures]
@@ -159,7 +162,7 @@ theorem rs_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
   exact rs_blockAt F _ (bindValues (bindValues v "i" i) "rec" rec) aenv tb
     (fun s ↦ bind_values _ _ (bind_values c v hv "i" i) "rec" rec s) ht hb T (by exact hTa) hS hr
 
-/-- ★★ The coherent `gUnloop3Rounds` source row at the lowered loop, from the round's
+/-- The coherent `gUnloop3Rounds` source row at the lowered loop, from the round's
 parsed row (the swap's through `hS`). -/
 theorem rs_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

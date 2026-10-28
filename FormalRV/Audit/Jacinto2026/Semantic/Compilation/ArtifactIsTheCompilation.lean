@@ -28,13 +28,13 @@ open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 qppm_file_def jcArtifact from "FormalRV/Audit/Jacinto2026/Jacinto2026.qppm"
 
-/-- ★★★ **Every gadget of the artifact is the compilation of the inlined source gadget of the
+/-- **Every gadget of the artifact is the compilation of the inlined source gadget of the
 same name** by the rule-based pass chain with the plain-CCZ form (`compileGadgetsW false .plainOpen`). -/
 theorem gadgets_are_the_compilation :
     compileGadgetsW false .plainOpen jcInlinedGadgets = some jcArtifact.gadgets := by
   qppm_kernel_rfl
 
-/-- ★★★ **The artifact's program body is the compilation of the inlined program.** -/
+/-- **The artifact's program body is the compilation of the inlined program.** -/
 theorem program_is_the_compilation :
     (compileKW false .plainOpen jcInlinedProgram).map printed = some jcArtifact.prog := by
   qppm_kernel_rfl

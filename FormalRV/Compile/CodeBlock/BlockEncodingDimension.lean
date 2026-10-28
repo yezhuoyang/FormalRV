@@ -1,7 +1,15 @@
 import FormalRV.Compile.CodeBlock.BlockEncodingFamily
 
-/-! The full common eigenspace of a compositional block certificate has exactly its declared
-logical Hilbert-space dimension. No product-state restriction or extra range assumption is used. -/
+/-!
+# Dimension of the codespace of a block certificate
+
+This module shows that the full common eigenspace of a compositional block certificate has exactly its
+declared logical Hilbert-space dimension: `Certificate.logical_dimension` gives
+`finrank (codespace c.checks) = card L`, through the linear equivalence `Certificate.linearEquiv`, and
+`repeated_logical_dimension` gives the same for uniform block families. No product-state restriction or
+extra range assumption is used.
+-/
+
 namespace FormalRV.Compile.BlockEncoding
 
 open scoped Matrix

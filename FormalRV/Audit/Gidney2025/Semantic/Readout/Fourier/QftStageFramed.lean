@@ -5,12 +5,14 @@ import FormalRV.QParamSpec.Basis.BasisAct
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 /-!
-The spectator-framed `gQftStage` row (approved 2026-09-29). The rest of the machine is carried
-coherently as a family `Σ z Σ s α(z + 2^dim*s) …` whose stage wire holds `|±⟩_s`. The row is a
-`given` row on the stage's record: the record is classical after the stage, and the branch that
-read `r` is `Σ z α(z + 2^dim*r) |z⟩ ⊗ |r⟩_stage ⊗ |r⟩_record` (not normalized). Proved from the
-gadget's lowered body `H; writeCell`: `H` turns each member's `|±⟩_s` into `|s⟩`, and the
-measurement keeps only the pairs that agree on the stage wire.
+# The spectator-framed `gQftStage` row
+
+This module proves the spectator-framed `gQftStage` given row at its lowered body (`source_row`). The rest
+of the machine is carried coherently as a family `Σ z Σ s α(z + 2^dim*s) …` whose stage wire holds `|±⟩_s`.
+The row is a `given` row on the stage's record: the record is classical after the stage, and the branch that
+read `r` is `Σ z α(z + 2^dim*r) |z⟩ ⊗ |r⟩_stage ⊗ |r⟩_record` (not normalized). The proof runs on the
+gadget's lowered body `H; writeCell`: `H` turns each member's `|±⟩_s` into `|s⟩`, and the measurement keeps
+only the pairs that agree on the stage wire.
 -/
 
 set_option autoImplicit false
@@ -26,8 +28,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open ResourceProof (gDefs)
-open HoareReadoutContracts (evalF_div_any)
-open HoareQftMeasureValues (evalF_sqrt evalF_omega)
+open HoareQftMeasureValues (evalF_omega)
 open ScatterBandFramed (spectBand spect)
 open HoareQftStageContract (RowCtx names Geometry stageWire recordWire recordSlot stageCom
   stage_wires record_wires slot_wires geometry_of_requires sqrt_two_ne_zero)
@@ -86,14 +87,9 @@ noncomputable def uvec (dim q mb : Nat) (a : Nat → ℂ) (m : Nat) :
     Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   ∑ z ∈ Finset.range (2 ^ dim), a (z + 2 ^ dim * m) • f_to_vec dim (outLab dim q mb z (m.testBit 0))
 
-theorem writeBits_one (q x : Nat) (f : BasisFn) :
-    writeBits [q] x f = update f q (x.testBit 0) := by
-  show setAt f q (x.testBit 0) = _
-  exact setAt_eq_update _ _ _
-
 theorem spect_wires (F : Nat) {v : String → Nat} {c : Ctx} (hc : RowCtx v c) :
     spectBand.wires gDefs F c = List.range (v "dim") := by
-  rw [spectBand, wires_range_q gDefs F c _ _ 0 (v "dim") (valN_lit _ _ _ _)
+  rw [spectBand, wires_range_q gDefs F c _ _ 0 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))]
   simp [strideWires]
 
@@ -118,8 +114,8 @@ theorem basis_out (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (z 
 theorem idx_val (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (b : String)
     (z s : Nat) (hz : c.lookupVar "z" = (z : ℂ)) (hs : c.lookupVar b = (s : ℂ)) :
     toN (SExpr.evalF gDefs F c (idxE b)) = z + 2 ^ v "dim" * s :=
-  valN_toN (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hz)
-    (valN_mul _ _ _ _ _ _ _ (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  valN_toN (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hz)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))) (valN_var _ _ _ _ _ hs)))
 
 theorem amp_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (z s x : Nat)
@@ -128,23 +124,23 @@ theorem amp_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (z s x
     SExpr.evalF gDefs F c ampIn =
       c.lookupAmp "α" (z + 2 ^ v "dim" * s) * om s x / ((Real.sqrt 2 : ℝ) : ℂ) := by
   have hsx : SExpr.evalF gDefs F c ((SExpr.var "s").mul (.var "x")) = ((s * x : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hs) (valN_var _ _ _ _ _ hx)
-  have h2 : SExpr.evalF gDefs F c (.lit 2) = ((2 : Nat) : ℂ) := valN_lit _ _ _ _
+    evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hs) (valN_var _ _ _ _ _ hx)
+  have h2 : SExpr.evalF gDefs F c (.lit 2) = ((2 : Nat) : ℂ) := evalF_lit_any _ _ _ _
   have h2' : ((2 : Nat) : ℂ) ≠ 0 := by norm_num
   rw [ampIn, evalF_div_any, evalF_mul_any, evalF_amp, idx_val F v c hc "s" z s hz hs,
-    evalF_omega, hsx, h2, if_neg h2', evalF_sqrt, h2, om]
+    evalF_omega, hsx, h2, if_neg h2', evalF_sqrt_any, h2, om]
   norm_num
 
 theorem vec_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
     Ket.toVec gDefs F c (v "dim") inKet =
       vin (v "dim") (v "base" + v "k") (v "mb") (c.lookupAmp "α") := by
   rw [inKet, FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names]))))]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
-  rw [FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _ (valN_lit _ _ _ 2)]
+  rw [FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)]
   refine Finset.sum_congr rfl (fun s _ ↦ ?_)
-  rw [FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _ (valN_lit _ _ _ 2)]
+  rw [FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   have hc3 := ((hc.bind "z" (by simp [names]) (z : ℂ)).bind "s" (by simp [names]) (s : ℂ)).bind
     "x" (by simp [names]) (x : ℂ)
@@ -163,7 +159,7 @@ theorem vec_out (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (r : 
     Ket.toVec gDefs F c (v "dim") outKet =
       uvec (v "dim") (v "base" + v "k") (v "mb") (c.lookupAmp "α") r := by
   rw [outKet, FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names]))))]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   have hc1 := hc.bind "z" (by simp [names]) (z : ℂ)
@@ -186,14 +182,14 @@ theorem wires_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
   simp only [decide_eq_true_eq, not_not]
   simp only [inKet, Ket.wires, List.mem_flatMap]
   refine ⟨0, ?_, 0, ?_, 0, ?_, ?_⟩
-  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))), List.bind_eq_flatMap,
       List.pure_def, List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
-  · simp only [valN_toN (valN_lit gDefs F _ 2), List.bind_eq_flatMap, List.pure_def,
+  · simp only [valN_toN (evalF_lit_any gDefs F _ 2), List.bind_eq_flatMap, List.pure_def,
       List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, by decide, by simp⟩
-  · simp only [valN_toN (valN_lit gDefs F _ 2), List.bind_eq_flatMap, List.pure_def,
+  · simp only [valN_toN (evalF_lit_any gDefs F _ 2), List.bind_eq_flatMap, List.pure_def,
       List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, by decide, by simp⟩
   · simp only [inW, Writer.wires, List.mem_append]
@@ -211,7 +207,7 @@ theorem wires_out (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
   simp only [decide_eq_true_eq, not_not]
   simp only [outKet, Ket.wires, List.mem_flatMap]
   refine ⟨0, ?_, ?_⟩
-  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))), List.bind_eq_flatMap,
       List.pure_def, List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
@@ -241,7 +237,7 @@ theorem had_pair (dim q : Nat) (hq : q < dim) (g : BasisFn) (s : Nat) (hs : s < 
   have t0 : Nat.testBit 0 0 = false := rfl
   have t1 : Nat.testBit 1 0 = true := rfl
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Matrix.mul_add,
-    Matrix.mul_smul, FormalRV.QParam.Ex1.uc_eval_H_eq_pad, f_to_vec_H_proved dim q hq,
+    Matrix.mul_smul, uc_eval_H_eq, f_to_vec_H_proved dim q hq,
     update_eq, update_idem, t0, t1]
   interval_cases s
   · simp only [om_zero, t0, smul_add, smul_smul, Bool.false_eq_true, if_false, if_true]
@@ -298,7 +294,7 @@ theorem p0_vmid (dim q mb : Nat) (hq : q < dim) (hne : q ≠ mb) (a : Nat → �
   rw [proj_vmid dim q mb hq hne a false, uvec]
   rfl
 
-/-- ★ The stage's channel on the family: the two readings, each a coherent family. -/
+/-- The stage's channel on the family: the two readings, each a coherent family. -/
 theorem channel (dim q mb : Nat) (hq : q < dim) (hmb : mb < dim) (hne : q ≠ mb)
     (a : Nat → ℂ) :
     c_eval (stageCom dim q mb) (vin dim q mb a * (vin dim q mb a)ᴴ) =
@@ -382,7 +378,7 @@ theorem rowAt (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (hg : G
     rw [satisfiesKetStab_eq_full _ _ _ _ _ _ (wires_out F v c hc), vec_out F v c hc r hr]
     rfl
 
-/-- ★ The spectator-framed `gQftStage` given row at its lowered body. -/
+/-- The spectator-framed `gQftStage` given row at its lowered body. -/
 theorem source_row (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
     SourceRow row gDefs F c (v "dim") (stageCom (v "dim") (v "base" + v "k") (v "mb")) := by
   unfold SourceRow RecordRows.Row
@@ -392,7 +388,7 @@ theorem source_row (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
   have hca : RowCtx v { c.withVar "r" ((r : Nat) : ℂ) with
       amps := ("α", α) :: (c.withVar "r" ((r : Nat) : ℂ)).amps } :=
     ⟨hcr.values, hcr.record_base⟩
-  have hr2 : r < 2 := by rwa [valN_toN (valN_lit _ _ _ _)] at hr
+  have hr2 : r < 2 := by rwa [valN_toN (evalF_lit_any _ _ _ _)] at hr
   exact rowAt F v _ hca (geometry_of_requires F v _ hca hreq) r hr2
     (by simp [Ctx.withVar, Ctx.lookupVar])
 

@@ -1,10 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphChannel
 
+/-!
+# Matching a caller's coherent family with the readout row
+
+This module matches a caller's finite coherent family with the parsed readout row by summing fiber
+amplitudes (`fiber`, `regroup`): `row_on_superposition` reads the row on a caller's superposition whose
+labels map into the row's indices.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Match a caller's finite coherent family with the parsed row by summing fiber amplitudes. -/
 
 namespace FormalRV.Audit.Gidney2025
 

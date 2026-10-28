@@ -1,8 +1,14 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProgramComposition
 
-/-! Source sequence association with explicit elaboration-fuel checks. Only sequence nodes
-are rearranged. The certificate is syntactic data; its checker supplies every fuel-stability
-premise from the existing `groundAfter` theorem, including inside gadget environments. -/
+/-!
+# Source sequence association with fuel checks
+
+This module reassociates source sequences with explicit elaboration-fuel checks; only sequence nodes are
+rearranged. The certificate `Shape` is syntactic data (`atoms`, `Shape.atoms_eq`), and its checker
+`Shape.check` supplies every fuel-stability premise from `groundAfter`, including inside
+gadget environments. `Shape.sound` and `packet` are the soundness results, with `Related` the channel
+relation.
+-/
 
 set_option autoImplicit false
 

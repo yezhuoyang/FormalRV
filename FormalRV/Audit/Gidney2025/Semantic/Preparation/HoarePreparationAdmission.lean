@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrep
 
-/-! Caller admission for the two state-preparation rows in the canonical program.
-All bounds come from the parsed top guard. State handoffs and outcomes are separate obligations. -/
+/-!
+# Caller admission for the two state-preparation rows
+
+This module discharges caller admission for the two state-preparation rows in the canonical program. All
+bounds come from the parsed top guard: `scatter_pre_of_top` derives the mask preparation's guard and
+`gradient_pre_of_top` derives the gradient preparation's guard, with `g` bound to `gradBits`. State handoffs
+and outcomes are separate obligations.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 12000
 set_option maxHeartbeats 1500000
@@ -36,7 +43,7 @@ theorem scatter_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (.and (.cmp .lt (.lit 0) (.var "maskBits"))
       (.allLt "k" (.var "maskBits") (.cmp .lt
         (.add (.add (.var "accBase") (.mul (.lit 3) (.var "k"))) (.lit 1)) (.var "dim"))))
-  refine ⟨holds_lt _ _ _ _ _ 0 (v "maskBits") (valN_lit _ _ _ _)
+  refine ⟨holds_lt _ _ _ _ _ 0 (v "maskBits") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hva "maskBits")) (by omega), ?_⟩
   intro k hk
   rw [valN_toN (valN_var _ _ _ _ _ (hva "maskBits"))] at hk
@@ -44,10 +51,10 @@ theorem scatter_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat)
       (ca.withVar "k" (k : ℂ)).lookupVar name = (v name : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hva name
   exact holds_lt _ _ _ _ _ (v "accBase" + 3 * k + 1) (v "dim")
-    (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (vk "accBase" (by decide)))
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-        (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])))) (valN_lit _ _ _ _))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+        (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])))) (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ (vk "dim" (by decide))) (by omega)
 
 /-- The actual gradient call binds g to gradBits. Its entire row guard is derived. -/
@@ -67,17 +74,17 @@ theorem gradient_pre_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (.and (.cmp .lt (.lit 0) (.var "g"))
       (.allLt "k" (.var "g") (.cmp .lt
         (.add (.add (.var "gradBase") (.mul (.lit 3) (.var "k"))) (.lit 1)) (.var "dim"))))
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ vg) (by omega), ?_⟩
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ vg) (by omega), ?_⟩
   intro k hk
   rw [valN_toN (valN_var _ _ _ _ _ vg)] at hk
   have vk (name : String) (hne : name ≠ "k") (hng : name ≠ "g") :
       (cg.withVar "k" (k : ℂ)).lookupVar name = (v name : ℂ) := by
     simpa [cg, Ctx.withVar, Ctx.lookupVar, Ne.symm hne, Ne.symm hng] using hv name
   exact holds_lt _ _ _ _ _ (v "gradBase" + 3 * k + 1) (v "dim")
-    (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (vk "gradBase" (by decide) (by decide)))
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-        (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])))) (valN_lit _ _ _ _))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+        (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])))) (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ (vk "dim" (by decide) (by decide))) (by omega)
 
 #verify_clean scatter_pre_of_top

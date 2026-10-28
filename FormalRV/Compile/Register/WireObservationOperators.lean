@@ -1,9 +1,15 @@
 import FormalRV.Compile.Register.WireObservationChart
-import FormalRV.Compile.Register.LogicalSubsystemActions
-import FormalRV.Compile.Register.LogicalSubsystemObservation
+import FormalRV.Compile.Register.Logical.LogicalSubsystemActions
+import FormalRV.Compile.Register.Logical.LogicalSubsystemObservation
 
-/-! A wire chart transports local operators as well as partial traces. The operator law is
-derived from the selected/inactive bit laws, independently of the spectator coordinates. -/
+/-!
+# Operator transport by wire observation charts
+
+A wire chart transports local operators as well as partial traces (`transport`). The operator law is derived
+from the selected and inactive bit laws, independently of the spectator coordinates. `subsystem` turns a
+logical subsystem split into a chart, and `axis` transports a single addressed Pauli axis through any chart.
+-/
+
 namespace FormalRV.Compile.WireObservationOperators
 
 open FormalRV.PauliRotation FormalRV.PPM.Prog

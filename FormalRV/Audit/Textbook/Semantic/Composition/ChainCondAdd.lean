@@ -1,46 +1,38 @@
-/-
-  FormalRV.Audit.Vanilla.ChainCondAdd —
-  ★★★★★★★★ **THE SECOND LINK: `prepMasked ⨾ adder ⨾ prepMasked` IS THE `condAdd` ROW — BY THE
-  CALLEE ROWS, NOT BY THE CUCCARO THEOREM.**
-
-  ── WHAT THIS IS ─────────────────────────────────────────────────────────────
-  `condAdd_correct` (`Audit/Textbook/Proof.lean`) proves the `condAdd` block for the circuit
-  `caPM ⨾ adder ⨾ caPM` by re-running `cuccaro_adder_correct_full` inside a basis relabel.  It
-  does NOT cite the `adder` row or the `prepMasked` row: delete either row and `condAdd_correct`
-  still compiles.  That is precisely the insensitivity the user's goal forbids.
-
-  This file proves the SAME `(block, circuit)` obligation — `condAdd_from_chain` — from
-    • `prepMasked_correct`      (the `prepMasked` row, called twice), and
-    • `adder_correct_via_chain` (the `adder` row, itself chained from `majChain`/`umaChainRev`),
-  through the CELL-LEVEL CALL RULE `CellStep.ofCall` (`QParamSpec/SpecTripleCallFrame.lean`).
-  Nothing about the adder's arithmetic is re-proved; only its LOCALITY (`cuccaro_adder_within`)
-  and WELL-TYPEDNESS (`cuccaro_n_bit_adder_full_wellTyped`) are cited, which are typing facts.
-
-  ── WHY THE SEQUENCE RULES DID NOT FIT ───────────────────────────────────────
-  Every link above `adder` is a CALL WITH A FRAME: the callee's block binds ITS OWN variables
-  (`adder` binds `u`,`v` under `n`; `prepMasked` binds `u`,`f` under `bits`), names ITS OWN wires
-  (the adder never mentions the `flag` wire that `condAdd` carries through it), and is
-  instantiated at DIFFERENT VALUES at each call site (the second `prepMasked` sees `u = f·cst`,
-  not the caller's `u`).  `seqBasisWriter` needs A's post to BE B's pre as one parsed assertion in
-  one context; no such assertion exists between `condAdd`'s three statements.  The honest
-  composition is on CELLS: a callee's row, read through `specTriple_meets`, says "on the wires
-  the callee's `ensures` names, the output bit is the named one" — for ANY instantiation of its
-  binders.  `CellStep.ofCall` turns that into a step on the caller's cell list, with the frame
-  (`hframe`) and locality (`hcongr`) of the callee circuit as the only extra input.
-
-  ── THE SHAPE ────────────────────────────────────────────────────────────────
-  `caCells B bits FL odd even fl` is the caller's cell list at each of the four states:
-    (B,0) · odd-band = `odd` · even-band = `even` · (FL, fl)
-  State 0 = parsed `assumes` (`ca_assumes_cells`), state 3 = parsed `ensures` (`ca_ensures_cells`);
-  `pm_link` and `adder_link` are the three steps, each a `CellStep.ofCall` whose `Lpre` is the
-  CALLEE's own `writerCells` at the callee's instantiated context, and whose `hpostW` is the
-  callee's row.  So: change any `ensures` text in `prepMasked`, `adder`, `majChain`, or
-  `umaChainRev`, and this file breaks.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainCondAdd`
--/
 import FormalRV.Audit.Textbook.Semantic.Arithmetic.Adders.ChainAdder
-import FormalRV.QParamSpec.SpecTripleCallFrame
+import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
+
+/-!
+# Textbook Shor: the `condAdd` row from its `prepMasked` and `adder` callee rows
+
+`condAdd_correct` (`Proof`) proves the `condAdd` block for the circuit `caPM ⨾ adder ⨾ caPM` by re-running
+`cuccaro_adder_correct_full` inside a basis relabel, without citing the `adder` or `prepMasked` row. This
+module proves the same `(block, circuit)` obligation, `condAdd_from_chain`, from `prepMasked_correct`
+(called twice) and `adder_correct_via_chain` (the `adder` row, itself chained from
+`majChain`/`umaChainRev`), through the cell-level call rule `CellStep.ofCall`. Nothing about the adder's
+arithmetic is re-proved; only its locality (`cuccaro_adder_within`) and well-typedness
+(`cuccaro_n_bit_adder_full_wellTyped`) are cited. Changing any `ensures` text in `prepMasked`, `adder`,
+`majChain` or `umaChainRev` breaks this module.
+
+## Why the sequence rules do not fit
+
+Every link above `adder` is a call with a frame: the callee's block binds its own variables (`adder` binds
+`u`, `v` under `n`; `prepMasked` binds `u`, `f` under `bits`), names its own wires (the adder never mentions
+the `flag` wire `condAdd` carries through it), and is instantiated at different values at each call site
+(the second `prepMasked` sees `u = f·cst`). `seqBasisWriter` needs A's post to be B's pre as one parsed
+assertion in one context, and no such assertion exists between `condAdd`'s three statements. The
+composition is therefore on cells: a callee's row, read through `specTriple_meets`, fixes the output bit
+on the wires the callee's `ensures` names, for any instantiation of its binders, and `CellStep.ofCall`
+turns that into a step on the caller's cell list, with the frame (`hframe`) and locality (`hcongr`) of the
+callee circuit as the only extra input.
+
+## The shape
+
+`caCells B bits FL odd even fl` is the caller's cell list at each of the four states: `(B,0)`, the odd band
+`odd`, the even band `even` and `(FL, fl)`. State 0 is the parsed `assumes` (`ca_assumes_cells`), state 3
+the parsed `ensures` (`ca_ensures_cells`); `pm_link` and `adder_link` are the three steps, each a
+`CellStep.ofCall` whose `Lpre` is the callee's own `writerCells` at the callee's instantiated context and
+whose `hpostW` is the callee's row.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -54,7 +46,7 @@ open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1  the three cell shapes — the caller's window, the callee's windows -/
 
@@ -149,7 +141,7 @@ theorem adCells_consistent (B bits u v : Nat) : Consistent (adCells B bits u v) 
   subst h2 <;> subst g2 <;>
   first | rfl | (exfalso; omega) | (rw [show i = j by omega])
 
-/-! ## §2  the parsed writers, NAMED, and their cells -/
+/-! ## §2  the parsed writers, named, and their cells -/
 
 /-- `prepMasked`'s `assumes` writer — as `prepMasked_assumes` states it. -/
 def pmAssumesW : Writer :=
@@ -222,9 +214,9 @@ theorem ca_ensures_cells (Fc : Nat) (cc : Ctx) (B bits FL C ju jf : Nat)
       (SExpr.mod (SExpr.add (.var "u") (SExpr.mul (.var "f") (.var "cst")))
         (SExpr.pow (.lit 2) (.var "bits")))) = (ju + jf*C) % 2^bits :=
     valN_toN (valN_mod _ _ _ _ _ (ju + jf*C) (2^bits)
-      (valN_add _ _ _ _ _ ju (jf*C) (valN_var _ _ _ _ _ huc)
-        (valN_mul _ _ _ _ _ jf C (valN_var _ _ _ _ _ hfvc) (valN_var _ _ _ _ _ hcc)))
-      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn) (Nat.two_pow_pos bits))
+      (evalF_add_nat _ _ _ _ _ ju (jf*C) (valN_var _ _ _ _ _ huc)
+        (evalF_mul_nat _ _ _ _ _ jf C (valN_var _ _ _ _ _ hfvc) (valN_var _ _ _ _ _ hcc)))
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn) (Nat.two_pow_pos bits))
   rw [caEnsuresW, caEnsuresWG]
   simp only [writerCells_tensor]
   rw [cellsEq_ketConst_one shDefs Fc cc false _ B (wires_carry shDefs Fc cc B hb),
@@ -268,7 +260,7 @@ theorem pm_ensures_cells (Fc : Nat) (cc : Ctx) (B bits FL C u f : Nat)
     sh_xorN_value u (f*C) bits Fc cc _ _ _
       (fun F' => valN_var shDefs F' cc "bits" bits hnc)
       (fun F' => valN_var shDefs F' cc "u" u huc)
-      (fun F' => valN_mul shDefs F' cc _ _ f C
+      (fun F' => evalF_mul_nat shDefs F' cc _ _ f C
         (valN_var shDefs F' cc "f" f hfvc) (valN_var shDefs F' cc "cst" C hcc))
   rw [pmEnsuresW, writerCells_tensor,
       cellsEq_ketE_one shDefs (Fc + (bits+1)) cc _ _ FL f
@@ -303,8 +295,8 @@ theorem ad_ensures_cells (Fc : Nat) (cc : Ctx) (B N u v : Nat)
       (SExpr.mod (SExpr.add (.var "u") (.var "v")) (SExpr.pow (.lit 2) (.var "n"))))
       = (u + v) % 2^N :=
     valN_toN (valN_mod _ _ _ _ _ (u + v) (2^N)
-      (valN_add _ _ _ _ _ u v (valN_var _ _ _ _ _ huc) (valN_var _ _ _ _ _ hvc))
-      (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn) (Nat.two_pow_pos N))
+      (evalF_add_nat _ _ _ _ _ u v (valN_var _ _ _ _ _ huc) (valN_var _ _ _ _ _ hvc))
+      (valN_pow _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn) (Nat.two_pow_pos N))
   rw [postW]
   simp only [writerCells_tensor]
   rw [cellsEq_ketConst_one shDefs Fc cc false _ B (wires_carry shDefs Fc cc B hb),
@@ -332,9 +324,9 @@ theorem caPM_pair (dim B C FL bits : Nat) (hfd : FL < dim) (hdim : B + 2*bits + 
   · simp only [if_neg hb]
     exact IsPairChannel.cskip dim
 
-/-! ## §4  THE LINKS — each a `CellStep.ofCall` on the CALLEE's row -/
+/-! ## §4  The links — each a `CellStep.ofCall` on the CALLEE's row -/
 
-/-- ★ `prepMasked` as a step on the caller's cells.  `Lpre` is `prepMasked`'s OWN `assumes`
+/-- `prepMasked` as a step on the caller's cells.  `Lpre` is `prepMasked`'s OWN `assumes`
     cells at the instantiated context; `hpostW` is `prepMasked_correct` read through
     `specTriple_meets`.  `e` is whatever value has the bits of `xorN bits u (f·cst)` —
     the caller supplies the bit identity it needs (`0 ⊕ x = x`, `x ⊕ x = 0`). -/
@@ -359,12 +351,12 @@ theorem pm_link (F : Nat) (cc : Ctx) (dim bits B C FL : Nat) (u odd jf : Nat)
   rw [prepMasked_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs (F + (bits+1)) cc
       (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow shDefs (F + (bits+1)) cc _ _ 2 bits (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow shDefs (F + (bits+1)) cc _ _ 2 bits (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hnc))]
     exact hu
   have hjf' : jf < toN (SExpr.evalF shDefs (F + (bits+1))
       (cc.withVar "u" ((u : Nat) : ℂ)) (SExpr.lit 2)) := by
-    rw [valN_toN (valN_lit shDefs (F + (bits+1)) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
+    rw [valN_toN (evalF_lit_any shDefs (F + (bits+1)) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
     exact hjf2
   set cc1 := (cc.withVar "u" ((u : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hcc1
   have hbc1 : cc1.lookupVar "base" = (B : ℂ) := by
@@ -455,7 +447,7 @@ theorem pm_link (F : Nat) (cc : Ctx) (dim bits B C FL : Nat) (u odd jf : Nat)
       show FL = FL ∨ ∃ j, j < bits ∧ FL = B + 2*j + 2
       exact Or.inl rfl
 
-/-- ★ `adder` as a step on the caller's cells.  The callee binds `n := bits`; its `assumes` cells
+/-- `adder` as a step on the caller's cells.  The callee binds `n := bits`; its `assumes` cells
     are the carry + both bands (no flag), its `ensures` is `postW` — the row is
     `adder_correct_via_chain`, i.e. the `majChain`/`umaChainRev` chain.  The flag rides through
     by the adder's LOCALITY (`cuccaro_adder_within`). -/
@@ -483,7 +475,7 @@ theorem adder_link (F : Nat) (cc : Ctx) (dim bits B FL : Nat) (u v : Nat) (fl : 
   rw [adder_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs (F + (2*bits+1)) c2
       (SExpr.pow (.lit 2) (.var "n"))) := by
-    rw [valN_toN (valN_pow shDefs (F + (2*bits+1)) c2 _ _ 2 bits (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow shDefs (F + (2*bits+1)) c2 _ _ 2 bits (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hnc2))]
     exact hu
   have hn2u : (c2.withVar "u" ((u : Nat) : ℂ)).lookupVar "n" = (bits : ℂ) := by
@@ -491,7 +483,7 @@ theorem adder_link (F : Nat) (cc : Ctx) (dim bits B FL : Nat) (u v : Nat) (fl : 
   have hv' : v < toN (SExpr.evalF shDefs (F + (2*bits+1)) (c2.withVar "u" ((u : Nat) : ℂ))
       (SExpr.pow (.lit 2) (.var "n"))) := by
     rw [valN_toN (valN_pow shDefs (F + (2*bits+1)) (c2.withVar "u" ((u : Nat) : ℂ)) _ _ 2 bits
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn2u))]
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn2u))]
     exact hv
   set cc2 := (c2.withVar "u" ((u : Nat) : ℂ)).withVar "v" ((v : Nat) : ℂ) with hcc2
   have hbc3 : cc2.lookupVar "base" = (B : ℂ) := by
@@ -586,9 +578,9 @@ theorem adder_link (F : Nat) (cc : Ctx) (dim bits B FL : Nat) (u v : Nat) (fl : 
       omega
     · exact Or.inr (Or.inr (Or.inr hp))
 
-/-! ## §5  THE ROW — `condAdd` from its three callees -/
+/-! ## §5  The row — `condAdd` from its three callees -/
 
-/-- ★★★★★★ **`condAdd` FROM THE CHAIN.**  Same block, same circuit as `condAdd_correct`; the proof
+/-- **`condAdd` FROM THE CHAIN.**  Same block, same circuit as `condAdd_correct`; the proof
     cites `prepMasked_correct` (twice) and `adder_correct_via_chain` (which cites
     `majChain_correct` and `umaChainRev_correct`) and NOTHING about the adder's arithmetic. -/
 theorem condAdd_from_chain (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
@@ -617,11 +609,11 @@ theorem condAdd_from_chain (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
     rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar]
   have hfvc' : cc.lookupVar "f" = ((jf : Nat) : ℂ) := by rw [hccx]; rfl
   have hjuN : ju < 2^bits := by
-    rw [valN_toN (valN_pow shDefs F c _ _ 2 bits (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow shDefs F c _ _ 2 bits (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hnc))] at hju
     exact hju
   have hjf2 : jf < 2 := by
-    simpa [valN_toN (valN_lit shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
+    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
   have hfCb : jf * C < 2^bits := by
     interval_cases jf
     · simp

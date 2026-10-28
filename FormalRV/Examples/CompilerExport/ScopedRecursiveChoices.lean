@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedRecursiveCorrect
+import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveCorrect
 import FormalRV.Examples.CompilerExport.ScopedOverwriteCorrect
 import FormalRV.Examples.CompilerExport.ChoiceSpine
 import FormalRV.Examples.CompilerExport.NestedChoiceFixture

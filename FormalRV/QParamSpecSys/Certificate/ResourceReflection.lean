@@ -1,10 +1,13 @@
 import FormalRV.QParamSpecSys.Certificate.ProgramResourceBounds
 
 /-!
-Cache computed data as ordinary Lean definitions so later proofs do not repeatedly expand
-the interpreter. These commands prove nothing. A certificate must still prove the materialize
-and lifetime equations against the cached values in the kernel. Inconsistent reflected data
-therefore cannot produce a resource certificate.
+# Caching computed data for resource certificates
+
+This module defines the commands `sys_trace`, `sys_ledger`, `sys_order` and `sys_nat`, which cache
+computed data as ordinary Lean definitions so later proofs do not repeatedly expand the interpreter.
+These commands prove nothing. A certificate must still prove the materialize and lifetime equations
+against the cached values in the kernel, so inconsistent reflected data cannot produce a resource
+certificate.
 -/
 
 namespace FormalRV.QParamSpecSys.ResourceReflection

@@ -1,26 +1,18 @@
-/-
-  FormalRV.Audit.Gidney2025.Resource.Program — §33: **`gidney2025`, THE TWENTY-FIFTH COLUMN —
-  THE WHOLE-PROGRAM COLUMN.**
-
-  §33a ⚠ THE SUBJECT IS NOT A `Circ.call` — the program's body is a `.seq`, so the weld is stated
-  against the elaborated PROGRAM, not against a call that does not exist; §33b the six
-  `Ctx`-general value lemmas this column needs; §33c the ledger and the circuit half; §33d the
-  parsed `resource` line, the context and the block; §33e the weld; §33f ⚠⚠ the controls, AND THE
-  ONE PRECONDITION THE ARTIFACT DOES NOT STATE.
-
-  ★ The admissibility of the point this column is welded at is a separate theorem:
-  `FormalRV/Audit/Gidney2025/ResourceWitnessAdmissible.lean`, which turned a Python measurement
-  into a proof stated against the parse so it cannot rot.
-
-  Split out of `Gidney2025/ResourceProof.lean` on 2026-08-26; content byte-identical.
-
-  ⚠ THE `private` KEYWORD WAS DROPPED FROM 36 HELPER LEMMAS ACROSS THE LANE, AND FROM NOTHING
-  ELSE.  Seventeen of them are spent across what are now module boundaries (`qft_*` by §33,
-  `l2_*`/`u2_*`/`l3Total_*` by §31, `evalF_sum_fin` by §30/§31/§32/§33), and a `private` cannot
-  cross one.  THE SPLIT IS WHAT MADE THOSE CROSSINGS VISIBLE — inside one 17,101-line file they
-  were invisible.  Every statement and every proof is unchanged.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
+
+/-!
+# Gidney 2025 resource column for the whole program `gidney2025`
+
+This module proves the whole-program resource column of Gidney 2025 (§33). The program's body is a `.seq`,
+not a `Circ.call`, so the weld is stated against the elaborated program (`gidney2025_is_not_a_gadget`,
+`gProgC_has_calls`, `gidney2025_program_is_the_parse`). It restates six value lemmas at an arbitrary `Ctx`
+(`toffQft_app_value`, ..., `cliffApprox_app_value`), builds the ledger `topCost` and the circuit half
+`gidney2025_elab_cost`, proves the five keys of `topCost` and the block (`gidney2025_R_count_parsed`), and
+welds the column `gidney2025_R_count_parsed_holds`. §33f gives the controls
+`gidney2025_column_is_satisfiable` and `gidney2025_unelaborated_program_refuses_to_price`, and names the one
+precondition the artifact does not state. The admissibility of the point the column is welded at is proved
+separately in `ResourceWitnessAdmissible`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -35,14 +27,14 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ### §33a THE SUBJECT IS NOT A `Circ.call`
+/-! ### §33a The subject is not a `Circ.call`
 
 `gidney2025` is a `program` block, so it is ABSENT from `gGadgets`.  The subject is
 `elabAt gGadgets aenv 64 env gProgC`, where `gProgC` is `prog_def` — the file's own program
-circuit.  ⚠ A future agent must NOT reach for the `.call` shape: there is nothing to find, and
+circuit.  A future agent must NOT reach for the `.call` shape: there is nothing to find, and
 there is therefore no `elab_call_idM` peel at the top.
 
-★ **BUT THE CIRCUIT HALF IS STILL SYMBOLIC HERE, AND THAT IS BETTER THAN GE2021's §24 MANAGED.**
+**BUT THE CIRCUIT HALF IS STILL SYMBOLIC HERE, AND THAT IS BETTER THAN GE2021's §24 MANAGED.**
 What the missing call peel costs is the ability to SUBSTITUTE the program's parameters; it does not
 cost the ability to compose.  The body is a right-nested six-statement `⨾` spine over five calls
 and one `for`, and `Grover.cost_seq` runs over it exactly as it does inside a gadget, with the
@@ -50,13 +42,13 @@ parameters read off `env` through hypotheses.  So the circuit half below is `∀
 hypotheses, not a single point. -/
 
 
-/-- ★ The program is NOT in the gadget environment — `prog_env` binds gadgets only. -/
+/-- The program is NOT in the gadget environment — `prog_env` binds gadgets only. -/
 theorem gidney2025_is_not_a_gadget : GadgetEnv.find gGadgets "gidney2025" = none := rfl
 
 /-- …and the program circuit is not already inlined: it still carries calls before elaboration. -/
 theorem gProgC_has_calls : Circ.hasCall gProgC = true := rfl
 
-/-- ★ THE PARSE, `rfl`, off the `repr` dump (`scripts/ProbeG25ProgBody.lean`). -/
+/-- THE PARSE, `rfl`, off the `repr` dump. -/
 def topBody : Circ :=
   Circ.seq
     (Circ.forRange
@@ -717,9 +709,9 @@ def topBody : Circ :=
 
 theorem gidney2025_program_is_the_parse : gProgC = topBody := rfl
 
-/-! ### §33b THE SIX `Ctx`-GENERAL VALUE LEMMAS THIS COLUMN NEEDS
+/-! ### §33b The six `Ctx`-general value lemmas this column needs
 
-⚠⚠ **A `Ctx`-PINNED VALUE LEMMA CANNOT BE SPENT AT A WIDER CONTEXT.**  §17's `toffQft_evalF` /
+**A `Ctx`-PINNED VALUE LEMMA CANNOT BE SPENT AT A WIDER CONTEXT.**  §17's `toffQft_evalF` /
 `measQft_evalF` / `cliffQft_evalF` are stated at `gCtxQ` and at the argument `SExpr`s `.var "w"` /
 `.var "g"`; the program's `resource` line reads `toffQft(mx, gradBits)` and `toffQft(my, gradBits)`
 at the PROGRAM context.  §32's `toffApprox_evalF` / `measApprox_evalF` / `cliffApprox_evalF` are
@@ -761,7 +753,7 @@ theorem measQft_app_value (F : Nat) (c : Ctx) (wE gE : SExpr) (wv gv : Nat)
       (evalF_sub_nat gDefs F c1 _ _ gv 1 hg1 (by rw [evalF_var_any, hg']) (evalF_lit_any _ _ _ _)))
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★ `cliffQft(w, g)` at an arbitrary `Ctx`.  ⚠ THE `Σ` IS OVER `k < w − 1` AND READS
+/-- `cliffQft(w, g)` at an arbitrary `Ctx`.  THE `Σ` IS OVER `k < w − 1` AND READS
     `min(g, w − k)` — the REFLECTED index; `qft_cliff_sum` is what turns it into the circuit's
     `min(g, k + 2)`, and that reflection is §17's, not restated here. -/
 theorem cliffQft_app_value (F : Nat) (c : Ctx) (wE gE : SExpr) (wv gv : Nat)
@@ -783,7 +775,7 @@ theorem cliffQft_app_value (F : Nat) (c : Ctx) (wE gE : SExpr) (wv gv : Nat)
     (fun k => 2 * (min gv (wv - k) - 1) + (14 * gv - 15)) ?_ ?_
   · rw [evalF_sub_nat gDefs (F + 2) c1 _ _ wv 1 hw1 (by rw [evalF_var_any, hw'])
       (evalF_lit_any _ _ _ _)]
-    exact toN_of_natCast _
+    exact toN_natCast _
   · intro i hi
     have hwv : (c1.withVar "k" ((i : ℕ) : ℂ)).lookupVar "w" = ((wv : ℕ) : ℂ) := by
       rw [Ctx.withVar]; rw [← hw']; simp [Ctx.lookupVar]
@@ -795,9 +787,9 @@ theorem cliffQft_app_value (F : Nat) (c : Ctx) (wE gE : SExpr) (wv gv : Nat)
     exact cliffGrad_app_value F _ _ _ _ gv wv i (by rw [evalF_var_any, hgv])
       (by rw [evalF_var_any, hwv]) (by rw [evalF_var_any, hkv]) (by omega) hg2 (by omega)
 
-/-! #### §33b-ii THE THREE `Approx` LINES, RE-STATED `Ctx`-GENERAL
+/-! #### §33b-ii The three `Approx` lines, re-stated `Ctx`-general
 
-⚠ §32's `toffApprox_evalF` / `measApprox_evalF` / `cliffApprox_evalF` are pinned to `gCtxAM`.
+§32's `toffApprox_evalF` / `measApprox_evalF` / `cliffApprox_evalF` are pinned to `gCtxAM`.
 These are the same proofs at an arbitrary `Ctx` and an arbitrary argument `SExpr`; ON MERGE the
 three §32 wrappers become one-line instantiations of these. -/
 
@@ -847,7 +839,7 @@ theorem toffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
   refine evalF_sum_fin (F + 5) c1 "i" _ _ Pv
     (fun k => (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                  psv o1v o3bv o3cv o4v tanf tbar k).toff) ?_ ?_
-  · rw [evalF_var_any, hnP1]; exact toN_of_natCast _
+  · rw [evalF_var_any, hnP1]; exact toN_natCast _
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
     have hup : ∀ (s : String), ("i" == s) = false → c2.lookupVar s = c1.lookupVar s := by
@@ -906,7 +898,7 @@ theorem measApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
   refine evalF_sum_fin (F + 5) c1 "i" _ _ Pv
     (fun k => (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                  psv o1v o3bv o3cv o4v tanf tbar k).meas) ?_ ?_
-  · rw [evalF_var_any, hnP1]; exact toN_of_natCast _
+  · rw [evalF_var_any, hnP1]; exact toN_natCast _
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
     have hup : ∀ (s : String), ("i" == s) = false → c2.lookupVar s = c1.lookupVar s := by
@@ -920,7 +912,7 @@ theorem measApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
       (by omega) hcl2 hclD hWa
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ `cliffApprox(nP)` at an arbitrary `Ctx` — the one line that reads the primes. -/
+/-- `cliffApprox(nP)` at an arbitrary `Ctx` — the one line that reads the primes. -/
 theorem cliffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
     (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
      psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
@@ -1006,7 +998,7 @@ theorem cliffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
   refine evalF_sum_fin (F + 7) c1 "i" _ _ Pv
     (fun k => (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                  psv o1v o3bv o3cv o4v tanf tbar k).cliff) ?_ ?_
-  · rw [evalF_var_any, hnP1]; exact toN_of_natCast _
+  · rw [evalF_var_any, hnP1]; exact toN_natCast _
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
     have hup : ∀ (s : String), ("i" == s) = false → c2.lookupVar s = c1.lookupVar s := by
@@ -1030,12 +1022,12 @@ theorem cliffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
       (pAtN_ge_two j) rfl rfl hD2 hm2 hcl2 hclD
       (lt_of_lt_of_le (by have := pAtN_le j; omega) hclbig) hWa hWb
 
-/-! ### §33c THE LEDGER AND THE CIRCUIT HALF -/
+/-! ### §33c The ledger and the circuit half -/
 
 theorem cost_elab_H {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (q : GExpr) :
     (elabAt gGadgets aenv (f + 1) env (Circ.H q)).costN? 0 lenv aenv = some { cliff := 1 } := rfl
 
-/-- ★ THE PROGRAM'S FIRST STATEMENT IS `m` HADAMARDS AND NOTHING ELSE — and `m` is read off the
+/-- THE PROGRAM'S FIRST STATEMENT IS `m` HADAMARDS AND NOTHING ELSE — and `m` is read off the
     ELABORATION ENVIRONMENT, not off an argument: the program takes none. -/
 theorem cost_H_band {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (mv : Nat)
     (hmv : (GExpr.var "m").eval env aenv = mv) :
@@ -1048,11 +1040,11 @@ theorem cost_H_band {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (mv : Nat)
     (fun k _ => cost_elab_H lenv _ f _)) ?_
   simp [Cost.mk.injEq]
 
-/-- ★★ `gidney2025` IS SIX STATEMENTS: `m` Hadamards, the whole approximate modexp, the accumulator
+/-- `gidney2025` IS SIX STATEMENTS: `m` Hadamards, the whole approximate modexp, the accumulator
     release, the gradient state, and TWO semiclassical QFT read-offs — in exactly the nesting
     `Grover.cost_seq` produces off the right-nested `⨾` spine.
 
-⚠ `mzDescCost (eFv + 2)` IS `mzDescending(f + 1, …)` WITH `f = eFv + 1`.  The `+1` is the
+`mzDescCost (eFv + 2)` IS `mzDescending(f + 1, …)` WITH `f = eFv + 1`.  The `+1` is the
 artifact's; the `eFv` shift is ours, and it exists so `1 ≤ f` is carried by the SHAPE rather than
 by a hypothesis that could be forgotten. -/
 def topCost (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -1065,16 +1057,16 @@ def topCost (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
           + (qftTotal mxv jg + qftTotal myv jg))))
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **`gidney2025`'s CIRCUIT HALF — AND IT IS SYMBOLIC, NOT AT A POINT.**
+/-- **`gidney2025`'s CIRCUIT HALF — AND IT IS SYMBOLIC, NOT AT A POINT.**
 
-⚠⚠ FUEL `f + 64`, FLOOR COMPUTED FROM THE PARSE.  There is NO call peel at the top: the subject is
+FUEL `f + 64`, FLOOR COMPUTED FROM THE PARSE.  There is NO call peel at the top: the subject is
 `prog_def`'s own `Circ`, so the body sits at the fuel given, not one below it.  The right-nested
 six-statement spine then puts `s₁` at `F₀−1`, `s₂` at `F₀−2`, `s₃` at `F₀−3`, `s₄` at `F₀−4` and
 the LAST TWO — both `gQftMeasure`s — at `F₀−5`.  The six demands are `2`, `62`, `6`, `4`, `24`,
 `24`, so the six floors are `3`, **`64`**, `9`, `8`, `29`, `29`.  The maximum is `gApproxModexp`'s
 at the SECOND statement — neither the first nor the last.
 
-★ **WHAT THE MISSING PEEL ACTUALLY COSTS.**  It costs the ability to SUBSTITUTE the program's
+**WHAT THE MISSING PEEL ACTUALLY COSTS.**  It costs the ability to SUBSTITUTE the program's
 parameters — there is no `elab_call_idM` to instantiate them.  It does NOT cost the ability to
 COMPOSE: `Grover.cost_seq` runs over a `program` body exactly as it does inside a gadget, with the
 parameters read off `env` through value hypotheses.  So this half is `∀ env aenv`, and GE2021's
@@ -1134,12 +1126,12 @@ theorem gidney2025_elab_cost {aenv : ArrEnv} (env lenv : VarEnv) (f : Nat)
             (gQftMeasure_elab_cost env lenv (f + 35) _ _ _ _ _ MapExpr.idM rfl myv jg
               hmy hgb)))))
 
-/-! ### §33d THE PARSED `resource` LINE, THE CONTEXT, AND THE BLOCK -/
+/-! ### §33d The parsed `resource` line, the context, and the block -/
 
-/-- ★ PINNED OFF THE PARSE, `rfl`.  ⚠ The `t:` arm is the ONLY one in this file with an `iteCmp`
+/-- PINNED OFF THE PARSE, `rfl`.  The `t:` arm is the ONLY one in this file with an `iteCmp`
     at the TOP of an `add`, and the `clifford:` arm is a SEVEN-summand left-associated chain —
     neither shape survives a guessed transcription, which is why this was dumped from
-    `qparmspec_def` (`scripts/ProbeG25TopResource.lean`) before it was written. -/
+    `qparmspec_def` before it was written. -/
 theorem gidney2025_resource_is_the_parse :
     gTopReq.resource =
       [ (ResKey.toffoli,
@@ -1167,7 +1159,7 @@ theorem gidney2025_resource_is_the_parse :
                      (.app "cliffQft" [.var "mx", .var "gradBits"]))
                (.app "cliffQft" [.var "my", .var "gradBits"])) ] := rfl
 
-/-- ★★ TWENTY-FIVE VARIABLES AND TWO ARRAY CHANNELS — every name the five program-level lines
+/-- TWENTY-FIVE VARIABLES AND TWO ARRAY CHANNELS — every name the five program-level lines
     reach for. -/
 noncomputable def gCtxTop (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3av o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) : Ctx :=
@@ -1206,7 +1198,7 @@ theorem gCtxTop_arrs (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv
       = ((tbar j : ℕ) : ℂ) := by
   constructor <;> simp [Ctx.lookupArr, gCtxTop]
 
-/-! #### §33d-ii THE FIVE KEYS OF `topCost` -/
+/-! #### §33d-ii The five keys of `topCost` -/
 
 theorem topCost_toff (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) :
@@ -1269,7 +1261,7 @@ theorem topCost_cliff (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv tr
   rw [approxCost_cliff, ← qft_cliff_sum mxv jg hmx, ← qft_cliff_sum myv jg hmy]
   omega
 
-/-- ★ THE `t:` ARM'S `iteCmp`, AT A PLAIN WIDTH.  ⚠ STATED AT `gv`, NOT AT `jg + 2`: with the
+/-- THE `t:` ARM'S `iteCmp`, AT A PLAIN WIDTH.  STATED AT `gv`, NOT AT `jg + 2`: with the
     `+2` in the statement `simp [cmpHolds, h]` leaves `3 ≤ ↑jg + 2` over ℝ and does not close.
     §8 got away with the one-liner because its width was a bare variable; this is the same proof
     with the shape restored. -/
@@ -1279,19 +1271,19 @@ theorem evalF_gradBits_ite (c : Ctx) (gv : Nat) (hg : c.lookupVar "gradBits" = (
   rw [evalF_iteCmp', evalF_lit', evalF_var', hg, evalF_lit', evalF_lit']
   by_cases h : 3 ≤ gv <;> simp [cmpHolds, h]
 
-/-! #### §33d-iii ★★★★★★ **THE BLOCK HOLDS OF THE LEDGER** -/
+/-! #### §33d-iii The block holds of the ledger -/
 
 set_option maxHeartbeats 4000000 in
-/-- ★ FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.  The block also declares `qubits` — no, it does
+/-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.  The block also declares `qubits` — no, it does
     not: `spec gidney2025` writes exactly these five, so for once "five of the nine" costs nothing.
 
-⚠⚠⚠ **EIGHT OF THESE NINE HYPOTHESES *ARE* `spec gidney2025`'s OWN.**  Measured, not assumed:
+**EIGHT OF THESE NINE HYPOTHESES *ARE* `spec gidney2025`'s OWN.**  Measured, not assumed:
 `2 ≤ cl`, `cl ≤ D`, `2 ≤ W3a`, `1 ≤ mx`, `1 ≤ my` and `W1*w1 < m + w1` are conjuncts of it;
 `2 ≤ D` follows from `2 ≤ cl ∧ cl ≤ D`; `0 < W3b` follows from `ell ≤ W3b*w3 ∧ 2 ≤ ell`.  **The one
 absent from THIS theorem is `65171 ≤ 2^cl`** — i.e. `pAt(i) − 1 < 2^cl`, which `spec gOnePrime`
 states and neither of its two callers does.
 
-⚠⚠ **AND A CORRECTION TO MY OWN FIRST COUNT, WHICH SAID "THE ONE".**  That was right about the
+**AND A CORRECTION TO MY OWN FIRST COUNT, WHICH SAID "THE ONE".**  That was right about the
 SPEC half and wrong about the COLUMN.  `gidney2025_R_count_parsed_holds` needs two more that this
 theorem does not: `Pmod[i] = pAt(i)` and `Pm1[i] = pAt(i) − 1`, on the CIRCUIT side, where the
 elaborated program reads the arrays and this ledger reads `pAtN`.  `spec gidney2025`'s `requires`
@@ -1485,16 +1477,16 @@ theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eL
     refine congrArg _ ?_
     rw [topCost_cliff (hmx := hmx) (hmy := hmy)]
 
-/-! ### §33e ★★★★★★ **`gidney2025` — THE TWENTY-FIFTH COLUMN, WELDED** -/
+/-! ### §33e `gidney2025` — the twenty-fifth column, welded -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★★★★★★ **THE WHOLE-PROGRAM COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+/-- **THE WHOLE-PROGRAM COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
     ELABORATED PROGRAM, at ABSTRACT widths, against a REAL `Tanf` AND a REAL `Tbar`.
 
-★ FAITHFULNESS, SAID ONCE MORE AT THE TOP: Gidney 2025 publishes **Toffolis and qubits**
+FAITHFULNESS, SAID ONCE MORE AT THE TOP: Gidney 2025 publishes **Toffolis and qubits**
 (`tbl:logical-costs`) and `Additions|Lookups|Phaseups|Toffolis` (`tbl:subroutine-tallies`).  There
 is NO Clifford, T or measurement column in the paper, so those three keys say "the circuit agrees
-with our own `resource` line", never "the circuit agrees with Gidney".  ⚠ And `specCostOK`
+with our own `resource` line", never "the circuit agrees with Gidney".  And `specCostOK`
 constrains five keys of the nine — `spec gidney2025` happens to write exactly those five, so for
 this one block "five of nine" costs nothing. -/
 theorem gidney2025_R_count_parsed_holds
@@ -1542,10 +1534,10 @@ theorem gidney2025_R_count_parsed_holds
     (gidney2025_R_count_parsed dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       psv o1v o3av o3bv o3cv o4v mxv myv jg tanf tbar hD2 hm2 hcl2 hclD hclbig hWa hWb hmx hmy)
 
-/-! ### §33f ⚠⚠ THE CONTROLS, AND THE ONE PRECONDITION THE ARTIFACT DOES NOT STATE -/
+/-! ### §33f The controls, and the one precondition the artifact does not state -/
 
-/-- ★ THE WITNESS ENVIRONMENT.  Every value here is a row of
-    `python scripts/checks/ProbeG25OnePrimeAdmissible.py --top`. -/
+/-- THE WITNESS ENVIRONMENT.  Every value here is a row of
+    `python3 scripts/checks/ProbeG25OnePrimeAdmissible.py --top`. -/
 def gTopEnv : VarEnv :=
   [ ("m", 4), ("maskBits", 1), ("P", 2)
   , ("W1", 2), ("w1", 2), ("D", 21), ("cl", 17)
@@ -1557,10 +1549,6 @@ def gTopEnv : VarEnv :=
   , ("helpBase", 217), ("addrBase", 271), ("ppBase", 279), ("top", 295)
   , ("recBase", 34949), ("recTop", 35065), ("ehLogD", 3) ]
 
-def gTopArr : ArrEnv :=
-  [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
-  , ("Pmod", pAtN), ("Pm1", fun k => pAtN k - 1) ]
-
 /-- A concrete witness for the parsed resource column. The cost context binds the
 parameters needed to evaluate that column. `ResourceWitnessAdmissible.gAdmCtx`
 extends it with the layout parameters and proves all 49 conjuncts of the actual
@@ -1571,12 +1559,12 @@ The witness uses two primes, unequal QFT widths, and `gradBits = 4`, so the prim
 sum, the two QFT costs, and the non-Clifford rotation count are exercised. This
 theorem establishes `SpecCost`; semantic correctness remains a separate proof. -/
 theorem gidney2025_column_is_satisfiable :
-    SpecCost gTopEnv gTopArr (elabAt gGadgets gTopArr (1 + 64) gTopEnv gProgC) gTopReq gDefs 64
+    SpecCost gTopEnv gAMArr (elabAt gGadgets gAMArr (1 + 64) gTopEnv gProgC) gTopReq gDefs 64
       (gCtxTop 35065 4 1 2 2 2 21 17 2 9 8 15 2 9 23 14000000 8192 0 1024 2048 3072 4096 3 1 2
         (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)) :=
   gidney2025_R_count_parsed_holds 35065 4 1 2 2 2 21 17 2 9 8 15 2 9 23 14000000
     8192 0 1024 2048 3072 4096 3 1 2
-    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) gTopEnv gTopEnv 1 gTopArr
+    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) gTopEnv gTopEnv 1 gAMArr
     rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
     rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
     (fun k _ => rfl) (fun k _ => rfl)
@@ -1584,11 +1572,11 @@ theorem gidney2025_column_is_satisfiable :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
 
-/-- ⚠ `gidney2025` IS A `program` BLOCK, SO THERE IS NO `.call` TO REFUSE — the `∃` in `SpecCost`
+/-- `gidney2025` IS A `program` BLOCK, SO THERE IS NO `.call` TO REFUSE — the `∃` in `SpecCost`
     is still load-bearing, but what it excludes here is an UNDER-FUELLED elaborate: at fuel `0`
     the program is still a `.call`-carrying `Circ` and `Circ.cost?` is `none`. -/
 theorem gidney2025_unelaborated_program_refuses_to_price :
-    Circ.cost? gTopEnv gTopArr gProgC = none := by
+    Circ.cost? gTopEnv gAMArr gProgC = none := by
   rw [gidney2025_program_is_the_parse]; rfl
 
 #print axioms gidney2025_is_not_a_gadget

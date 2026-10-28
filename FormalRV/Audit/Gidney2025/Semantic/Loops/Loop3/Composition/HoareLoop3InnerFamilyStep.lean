@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InnerMarginal
 
-/-! The exact branch-weight and packed-reading handoff for successive inner iterations. -/
+/-!
+# Branch-weight and packed-reading handoff between inner iterations
+
+This module proves the exact branch-weight and packed-reading handoff for successive inner iterations.
+`weight` is the branch weight, and `selected_target_succ` shows that the next selected family has exactly one
+more factor of one half in density weight; `records` lists the saved records, placed by `records_fit` and
+`records_outside`.
+-/
 
 set_option autoImplicit false
 
@@ -18,10 +25,6 @@ open HoareDlogTables (Tables)
 
 noncomputable def weight (k : Nat) : ℂ := (1 / 2) ^ k
 
-theorem reading_low (k m n : Nat) (hm : m < 2 ^ k) :
-    (m + 2 ^ k * n) % 2 ^ k = m := by
-  simp [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hm]
-
 theorem reading_high (k m n : Nat) (hm : m < 2 ^ k) :
     (m + 2 ^ k * n) / 2 ^ k = n := by
   rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt hm, Nat.zero_add]
@@ -36,7 +39,7 @@ theorem selected_target_succ (T : Tables) (Q : Nat) (c : Ctx) (v : String → Na
       weight (k + 1) • superOf (v "dim") S
         (evolve T Q c v j S x r a f (k + 1) (m + 2 ^ k * n.val)).1
         (evolve T Q c v j S x r a f (k + 1) (m + 2 ^ k * n.val)).2 := by
-  rw [evolve, reading_low k m n.val hm, reading_high k m n.val hm]
+  rw [evolve, FormalRV.Audit.Gidney2025.HoareCompareCoherent.pack_mod k m n.val hm, reading_high k m n.val hm]
   simp only [selectedTarget, smul_smul, weight, pow_succ]
 
 def records (v : String → Nat) (j k : Nat) : List Nat :=
@@ -104,7 +107,6 @@ theorem records_outside (v : String → Nat) (h : HoareLoop3Layout.Layout v)
     unfold HoareLoop3Layout.slot
     omega
 
-#verify_clean reading_low
 #verify_clean reading_high
 #verify_clean selected_target_succ
 #verify_clean records_length

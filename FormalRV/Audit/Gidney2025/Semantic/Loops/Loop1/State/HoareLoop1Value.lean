@@ -1,6 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Lookup
 
-/-! The parsed first loop accumulates the lookup values across exponent windows. -/
+/-!
+# Accumulated value of the parsed first loop
+
+This module shows that the parsed first loop accumulates the lookup values across exponent windows.
+`pyLoop1At_app_value` evaluates the source's window loop `pyLoop1At`, including arbitrary cleanly bounded
+input, to the input plus the window sum `windowSum` modulo `2^d`, and `pyLoop1_app_value` gives the same
+checked accumulator value for the canonical `pyLoop1` wrapper.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000
@@ -8,7 +16,7 @@ set_option maxHeartbeats 1000000
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Value
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open ResourceProof (gDefs evalF_iteCmp_any)
+open ResourceProof (gDefs)
 open HoareDlogValues HoareLoop1Lookup HoareDlogTables
 
 def windowSum (T : Tables) (j p W1 D w i y : Nat) : Nat :=
@@ -77,14 +85,14 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
       simp [cc, evalF_var_any, Ctx.lookupVar]
     have vprev (f : Nat) : SExpr.evalF gDefs f cc prev = (j : ℂ) := by
       simpa only [Nat.add_sub_cancel] using
-        valN_sub gDefs f cc _ _ (j + 1) 1 (vJ f) (valN_lit _ _ _ _) (by omega)
+        valN_sub gDefs f cc _ _ (j + 1) 1 (vJ f) (evalF_lit_any _ _ _ _) (by omega)
     have vpow (f : Nat) : SExpr.evalF gDefs f cc power = ((2 ^ d : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ 2 d (valN_lit _ _ _ _) (vD f)
+      valN_pow _ _ _ _ _ 2 d (evalF_lit_any _ _ _ _) (vD f)
     have va (f : Nat) : SExpr.evalF gDefs f cc address =
         ((y / 2 ^ (j * w) % 2 ^ w : Nat) : ℂ) :=
       valN_mod _ _ _ _ _ _ _
-        (valN_shr _ _ _ _ _ _ _ (vY f) (valN_mul _ _ _ _ _ _ _ (vprev f) (vW f)))
-        (valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) (vW f)) (Nat.two_pow_pos _)
+        (valN_shr _ _ _ _ _ _ _ (vY f) (evalF_mul_nat _ _ _ _ _ _ _ (vprev f) (vW f)))
+        (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (vW f)) (Nat.two_pow_pos _)
     have cW1 : cc.lookupVar "W1" = (W1 : ℂ) := by simpa [cc, Ctx.lookupVar] using hW1
     have hrec := ih F cc prev (.var "nP") (.var "mxW") (.var "DW") (.var "wW")
       (.var "i") (.var "x0") (.var "y") hT cW1 (vprev _) (vP _) (vM _) (vD _)
@@ -101,7 +109,7 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
     have hval := valN_mod gDefs (F + j + w + 8) cc _ _
       ((x + windowSum T j p W1 d w i y) % 2 ^ d +
         delta T p W1 d w i j (y / 2 ^ (j * w) % 2 ^ w) % 2 ^ d) (2 ^ d)
-      (valN_add _ _ _ _ _ _ _ hrec hlookup) (vpow _) (Nat.two_pow_pos _)
+      (evalF_add_nat _ _ _ _ _ _ _ hrec hlookup) (vpow _) (Nat.two_pow_pos _)
     simpa only [windowSum, Finset.sum_range_succ, ← Nat.add_mod, Nat.add_assoc] using hval
 
 /-- The canonical pyLoop1 wrapper has the same checked accumulator value. -/

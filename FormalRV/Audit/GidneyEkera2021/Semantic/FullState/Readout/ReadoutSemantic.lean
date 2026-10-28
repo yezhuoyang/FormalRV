@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureSemantic
 
+/-!
+# The whole row of `readout` with its records and outcomes
+
+This module proves the authored row of `readout`, records and `outcomes` included, for the leaf's own
+command (`ro_semantic`). At each word the row's input is that word alone, so the leaf's output is the
+post word: the records hold the active register's word and read it with probability `1`
+(`ro_ensures_eq`, `ro_outcomes`). The record band is read from the row's record base and the gadget's
+declared width.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -34,9 +44,9 @@ theorem ro_cwires (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
     roCBandE.wires newDefs (F + 5) c = strideWires cb 1 (roWS bits g L) := by
   have ⟨_, _, hwc, _⟩ := G
   have vw := roRW_value (F + 2) c hc
-  have vwb := valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "wBase" wb)) vw
+  have vwb := evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "wBase" wb)) vw
   have vlo := valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb)) vwb (by omega)
-  have vhi := valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  have vhi := valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ (hc.get "cb" cb)) vw) vwb (by omega)
   simp only [roCBandE, Band.wires, valN_toN vlo, valN_toN vhi, hrb, beq_self_eq_true, if_true]
   rw [strideWires_one_eq,
@@ -44,7 +54,7 @@ theorem ro_cwires (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
       by omega]
   exact List.map_congr_left (fun j _ ↦ by omega)
 
-/-- ★★ **`readout`'s authored row, records and `outcomes` included**, for the leaf's own
+/-- **`readout`'s authored row, records and `outcomes` included**, for the leaf's own
 command. -/
 theorem ro_semantic (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
     (hc : Binds c (roBinds dim bits g L pb wb nM cb)) (hrb : c.recBase = wb + roWS bits g L) :
@@ -76,7 +86,7 @@ theorem ro_semantic (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
   have hval : toN (SExpr.evalF newDefs (F + 5) (c.withVar "z" (z : ℂ)) roU) =
       getRegN z (roA pb wb nM) (roWS bits g L) :=
     valN_toN (getReg_value newDefs new_getReg_lookup (F + 4) _ _ _ _ z _ _
-      (valN_var _ _ _ _ _ (lk_top c "z" (z : ℂ))) (roAB_value _ _ hcz (by omega))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (roAB_value _ _ hcz (by omega))
       (roRW_value (F + 1) _ hcz))
   have hbits : ∀ i, i < roWS bits g L →
       (roQN (roA pb wb nM) cb (roWS bits g L) z).testBit (cb + i) =

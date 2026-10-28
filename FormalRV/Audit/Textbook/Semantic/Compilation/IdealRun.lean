@@ -16,6 +16,10 @@ synthesised rotations, so no `synthEps` table enters, unlike the printed `E` of
 `artifact_meets_printed_spec`.
 -/
 
+open FormalRV.QParamSpec.CorpusShorRow.ReqDecode (sh_outcomes_pin)
+
+open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 100000
@@ -37,7 +41,7 @@ open FormalRV.Audit.Vanilla.ErrorBudget (rowApproxError)
 open FormalRV.SQIRPort (invFact)
 open scoped ComplexOrder
 
-/-- ★★★★★ **One run without logical error.**  The stage's ideal channel finds the order with
+/-- **One run without logical error.**  The stage's ideal channel finds the order with
 probability at least `4 / (π²·K(N)) − rowApproxError m`, and at most `1`. -/
 theorem ideal_run_success
     (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
@@ -76,9 +80,9 @@ theorem ideal_run_success
     have hd' := outcomes_on_data Fs (c.withVar "r" ((j : Nat) : ℂ)) m rec (rec + m + m) (G.gm _)
       (by rw [withVar_recBase, hrb]) le_rfl
     have hw := happ.outcomes (by omega) hd' ρ hvρ ha hcl
-    rw [source_outcomes] at hw
+    rw [sh_outcomes_pin] at hw
     obtain ⟨p, hp, hclose⟩ := hw
-    have hp' : (SExpr.evalF shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) shBound).re ≤ p := hp
+    have hp' : (SExpr.evalF shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) vanillaShorBound).re ≤ p := hp
     rw [shBound_re shDefs Fs _ N (G.gN _)] at hp'
     have hεE : ε ≤ rowApproxError m :=
       hε.trans ((program_budget [] f (shorEnv m bits N aa ainv rec) m rfl hinst).trans
@@ -101,7 +105,7 @@ theorem ideal_run_success
         ≤ 1 := by simpa [eventProb] using h1
     exact h2.trans h3
 
-/-- ★★ **Anti-vacuity: the hypotheses hold at the unit's witness point.**  `m = 4`, `bits = 3`,
+/-- **Anti-vacuity: the hypotheses hold at the unit's witness point.**  `m = 4`, `bits = 3`,
 `N = 3`, `a = ainv = 2`, `rec = 19`, the order `j = 2`, in the block's own context
 (`blockCtx`): the reading of the parameters, the record base, the row's `requires` and its guard
 are theorems there, so `ideal_run_success` applies at every layout the footprint fits. -/
@@ -136,7 +140,7 @@ theorem ideal_run_at_witness (dim Bmax Rmax ab mb ma : Nat)
     refine ⟨_, row_width, ?_⟩
     rw [shor_blockCtx_recBase, evalF_add_nat _ _ _ _ _ 4 19
       (by rw [evalF_var_any]; exact hv "m" (by decide))
-      (by rw [evalF_var_any]; exact hv "rec" (by decide)), FormalRV.QParamSpec.BasisRail.toN_cast]
+      (by rw [evalF_var_any]; exact hv "rec" (by decide)), toN_natCast]
   case hreq =>
     show SProp'.holds shDefs 20 _ shShorReq.requires
     rw [shor_requires_split]

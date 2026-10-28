@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepCells
 
-/-! # `gLoop4`, LOWERED
+/-! # `gLoop4`, lowered
 
 `for 0 ≤ j < W4` over `gLoop4Step` at the trip's table offset `tOff + j*2*2^w4` and record base
 `cb + j*S`: the loop lowers to the fold of the step's lowered command at the trip values (§2),
@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.Hoare
 open ResourceProof (gGadgets)
 open HoareLoop4Admission (stepValues stepSize stepArguments stepParameters loopParameters)
 
-/-! ## §1 THE PARSED BODY -/
+/-! ## §1 The parsed body -/
 
 /-- one step's record consumption `2*(2^w4 - w4) + 5*f + 2^(w4 // 2) + 2^(w4 - w4 // 2) - w4` -/
 def sizeG : GExpr :=
@@ -48,7 +48,7 @@ def substitution (v : String → Nat) : List (String × GExpr) :=
 theorem filter_j (v : String → Nat) :
     (substitution v).filter (fun p ↦ p.1 != "j") = substitution v := rfl
 
-/-! ## §2 THE TRIP COMMAND AND THE LOWERED UNIT -/
+/-! ## §2 The trip command and the lowered unit -/
 
 /-- the step's lowered command at trip `j` with accumulator binder `a` -/
 noncomputable def stepCmd (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) (j a : Nat) :
@@ -60,7 +60,7 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
     BaseCom (v "dim") :=
   (List.range (v "W4")).foldl (fun acc j ↦ Com.useq acc (stepCmd v aenv tb j 0)) Com.cskip
 
-/-! ## §3 THE LOWERING -/
+/-! ## §3 The lowering -/
 
 theorem trip_args (v : String → Nat) (j a : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (stepArgs.map (fun e ↦ e.subst (substitution v))).map
@@ -90,7 +90,7 @@ theorem trip_lower (G : Nat) (v : String → Nat) (j a : Nat) (aenv : ArrEnv) (e
   exact HoareLoop4StepLowering.call_lower G (stepValues v j a) aenv _ tb hT hf _
     (trip_args v j a env aenv)
 
-/-- ★ the accumulator binder is not a formal of the step: the trip command is the same at every
+/-- the accumulator binder is not a formal of the step: the trip command is the same at every
 value of it (both lower the same parsed call) -/
 theorem step_cmd_irrelevant (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb)) (hf : 1 ≤ v "f") (j a : Nat) :
@@ -108,11 +108,11 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
       aenv (v "dim") env 0 = _
   rw [elab_forRange]
   simp only [nexpr_eval, Nat.sub_zero, Nat.zero_add]
-  rw [command, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "W4")
     (fun j _ ↦ trip_lower G v j 0 aenv env tb hT hf)
 
-/-- ★ the parsed call, at any caller arguments evaluating to its formals -/
+/-- the parsed call, at any caller arguments evaluating to its formals -/
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat) (hT : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hf : 1 ≤ v "f") (args : List GExpr)

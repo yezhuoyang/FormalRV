@@ -2,12 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftStageFramed
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictSuffix
 
 /-!
-The framed `gQftStage` row read by its caller on basis pairs. From the parsed given row alone
-(any command `C` meeting `SourceRow`), every pair of labels with a clean record moves, on the
-reading `k` of the record, to the pair with the stage wire and the record set to `k`, with the
-Hadamard amplitude `ω(k·b, 2)/√2` of the stage bit `b`; the output is classical on the record.
-A label is the family member at the inverse-Hadamard amplitude table `αf`; pairs follow by
-polarization over the two-point family (`pair_of_two_family`).
+# The framed `gQftStage` row on basis pairs
+
+This module reads the framed `gQftStage` row on basis pairs, as its caller does. From the parsed given row
+alone (any command `C` meeting `SourceRow`), every pair of labels with a clean record moves, on the reading
+`k` of the record, to the pair with the stage wire and the record set to `k`, with the Hadamard amplitude
+`ω(k·b, 2)/√2` of the stage bit `b` (`stage_pair`); the output is classical on the record
+(`stage_classical`). A label is the family member at the inverse-Hadamard amplitude table `αf`; pairs follow
+by polarization over the two-point family (`pair_of_two_family`).
 -/
 
 set_option autoImplicit false
@@ -23,24 +25,12 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open ResourceProof (gDefs)
 open ScatterBandFramed (spect)
-open HoareQftStageContract (RowCtx names Geometry recordSlot slot_wires requires_of_geometry
-  sqrt_two_ne_zero sqrt_two_mul_self)
+open HoareQftStageContract (RowCtx names Geometry recordSlot slot_wires requires_of_geometry sqrt_two_ne_zero)
 open HoareLoop3Coherent (keyBranch branchLin)
 open QftStageFramed (row inLab outLab om vin uvec vec_in vec_out wires_in wires_out row_binders
   row_assumes row_ensures row_given om_zero om_one_zero om_one_one)
 
 /-! ### Labels as family members -/
-
-theorem f_to_vec_congr_below (dim : Nat) (f g : Nat → Bool) (h : ∀ i, i < dim → f i = g i) :
-    f_to_vec dim f = f_to_vec dim g := by
-  unfold f_to_vec
-  rw [funbool_to_nat_congr dim f g h]
-
-theorem spect_at (dim z i : Nat) (hi : i < dim) : spect dim z i = z.testBit i := by
-  have e := writeBits_stride_at 0 1 z (by decide) dim (fun _ ↦ false) i hi
-  have hr : strideWires 0 1 dim = List.range dim := by simp [strideWires]
-  rw [hr, show 0 + 1 * i = i by omega] at e
-  exact e
 
 /-- the stage bit of a label, as a number -/
 def bit (f : Nat → Bool) (q : Nat) : Nat := if f q then 1 else 0
@@ -75,7 +65,7 @@ theorem αf_at (dim q : Nat) (f : Nat → Bool) (z s : Nat) (hz : z < 2 ^ dim) :
 
 theorem inLab_self (dim q mb : Nat) (f : Nat → Bool) (hmb : f mb = false) :
     f_to_vec dim (inLab dim q mb (bitWord f dim) (f q)) = f_to_vec dim f := by
-  apply f_to_vec_congr_below
+  apply f_to_vec_congr
   intro i hi
   unfold inLab
   by_cases h1 : i = mb
@@ -83,11 +73,11 @@ theorem inLab_self (dim q mb : Nat) (f : Nat → Bool) (hmb : f mb = false) :
   · rw [update_neq _ _ _ _ h1]
     by_cases h2 : i = q
     · subst h2; rw [update_eq]
-    · rw [update_neq _ _ _ _ h2, spect_at _ _ _ hi, testBit_bitWord _ _ _ hi]
+    · rw [update_neq _ _ _ _ h2, FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hi, testBit_bitWord _ _ _ hi]
 
 theorem outLab_self (dim q mb : Nat) (f : Nat → Bool) (k : Nat) :
     f_to_vec dim (outLab dim q mb (bitWord f dim) (k.testBit 0)) = f_to_vec dim (sπ q mb k f) := by
-  apply f_to_vec_congr_below
+  apply f_to_vec_congr
   intro i hi
   unfold outLab sπ
   by_cases h1 : i = mb
@@ -95,7 +85,7 @@ theorem outLab_self (dim q mb : Nat) (f : Nat → Bool) (k : Nat) :
   · rw [update_neq _ _ _ _ h1, update_neq _ _ _ _ h1]
     by_cases h2 : i = q
     · subst h2; rw [update_eq, update_eq]
-    · rw [update_neq _ _ _ _ h2, update_neq _ _ _ _ h2, spect_at _ _ _ hi,
+    · rw [update_neq _ _ _ _ h2, update_neq _ _ _ _ h2, FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hi,
         testBit_bitWord _ _ _ hi]
 
 theorem sum_single (dim : Nat) {M : Type} [AddCommMonoid M] (zf : Nat) (hzf : zf < 2 ^ dim)
@@ -104,12 +94,12 @@ theorem sum_single (dim : Nat) {M : Type} [AddCommMonoid M] (zf : Nat) (hzf : zf
   rw [Finset.sum_eq_single_of_mem zf (Finset.mem_range.mpr hzf)
     (fun z hz hne ↦ h z (Finset.mem_range.mp hz) hne)]
 
-/-- ★ the family member at `αf` is the label -/
+/-- the family member at `αf` is the label -/
 theorem vin_αf (dim q mb : Nat) (f : Nat → Bool) (hmb : f mb = false) :
     vin dim q mb (αf dim q f) = f_to_vec dim f := by
   have hzf : bitWord f dim < 2 ^ dim := bitWord_lt _ _
   have hne := sqrt_two_ne_zero
-  have h2 := sqrt_two_mul_self
+  have h2 := sqrt2_mul_sqrt2
   unfold vin
   rw [sum_single dim _ hzf _ (fun z hzl hz ↦ Finset.sum_eq_zero (fun s _ ↦ Finset.sum_eq_zero
     (fun x _ ↦ by rw [αf_at _ _ _ _ _ hzl, if_neg hz]; simp)))]
@@ -214,10 +204,10 @@ theorem at_row (k : Nat) (hk : k < 2) (α : Nat → ℂ) :
     RecordRows.At row.given row gDefs F (actx c k α) (v "dim") C := by
   unfold SourceRow RecordRows.Row at hrow
   rw [row_binders] at hrow
-  exact hrow k (by rw [valN_toN (valN_lit _ _ _ _)]; exact hk) α
+  exact hrow k (by rw [valN_toN (evalF_lit_any _ _ _ _)]; exact hk) α
     (requires_of_geometry F v _ (actx_row hc k α) hg)
 
-/-- ★ The row on one family: classical on the record, and the branch at `k` is `uvec`. -/
+/-- The row on one family: classical on the record, and the branch at `k` is `uvec`. -/
 theorem fam_post (k : Nat) (hk : k < 2) (α : Nat → ℂ) :
     ClassicalOnWires (v "dim") [v "mb"]
         (c_eval C (vin (v "dim") (v "base" + v "k") (v "mb") α *
@@ -252,7 +242,7 @@ theorem fam_post (k : Nat) (hk : k < 2) (α : Nat → ℂ) :
     simp only [selectedRecord, keyBranch, slot_wires F v _ hca hg.records_after,
       valN_toN (valN_var _ _ _ _ _ hr)]
 
-/-- ★ The stage's branch rows on basis pairs with clean records. -/
+/-- The stage's branch rows on basis pairs with clean records. -/
 theorem stage_pair (k : Nat) (hk : k < 2) (f g : Nat → Bool) (hf : f (v "mb") = false)
     (hg' : g (v "mb") = false) :
     keyBranch (v "dim") [v "mb"] k (c_eval C (outerOf (v "dim") f g)) =
@@ -269,7 +259,7 @@ theorem stage_pair (k : Nat) (hk : k < 2) (f g : Nat → Bool) (hf : f (v "mb") 
       exact (fam_post F v c hc hg C hrow k hk _).2)
   simpa using hp
 
-/-- ★ The stage's output on basis pairs with clean records is classical on the record. -/
+/-- The stage's output on basis pairs with clean records is classical on the record. -/
 theorem stage_classical (f g : Nat → Bool) (hf : f (v "mb") = false)
     (hg' : g (v "mb") = false) :
     ClassicalOnWires (v "dim") [v "mb"] (c_eval C (outerOf (v "dim") f g)) := by

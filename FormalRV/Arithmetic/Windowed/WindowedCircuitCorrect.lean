@@ -1,42 +1,32 @@
-/-
-  FormalRV.Shor.WindowedCircuit.WindowedCircuitCorrect — the adder-generic
-  windowed-multiplier VALUE theorem.
-
-  HEADLINE (`windowedMulCircuitOf_correct`): for ANY adder `A` satisfying the
-  layout-parametric `Adder` interface, the full windowed multiplier
-  `windowedMulCircuitOf A w bits a numWin`, run on the input state
-  `mulInputOf A w bits numWin y` (ctrl set, integer `y` encoded in the
-  y-register, everything else clean), leaves
-
-      (a · y) mod 2^bits
-
-  in the accumulator (`decodeAccOf A · (1+2w) bits`), provided `0 < w`,
-  `y < 2^(w·numWin)` and the adder's ancilla block starts clean.
-
-  Proof: invariant induction over the window-steps.  After `j` steps the state
-  `g` satisfies the four-part invariant `StepInv`:
-    (F)  frame: `g` agrees with the input off the adder block;
-    (D)  the addend register is clean (all `false`);
-    (C)  the adder's ancilla block is clean (`A.ancClean`);
-    (V)  the augend register decodes to `(Σ_{k<j} a·(2^w)^k·windowₖ(y)) mod 2^bits`.
-  Each window-step is tracked through its five sub-gates
-  (copy · read · add · unread · uncopy) using the proven selection/frame lemmas
-  of `WindowedLookupSelect` / `WindowedCopySemantics` and the `Adder` contract.
-  The final bridge to `a·y` is `WindowedArith.windowed_mul`.
-
-  Corollaries: the Cuccaro and Gidney instances with the `ancClean`
-  precondition discharged concretely.
-
-  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
--/
 import FormalRV.Arithmetic.Windowed.WindowedLookupSelect
 import FormalRV.Arithmetic.Windowed.WindowedCopySemantics
 import FormalRV.Arithmetic.Adder.Cuccaro
 import FormalRV.Arithmetic.Adder.Gidney
 
+/-!
+# Adder-generic value correctness of the windowed multiplier
+
+This module proves `windowedMulCircuitOf_correct`: for any adder `A` meeting the layout-parametric `Adder`
+interface, the windowed multiplier `windowedMulCircuitOf A w bits a numWin`, run on the input state
+`mulInputOf A w bits numWin y` (ctrl set, `y` encoded in the y-register, everything else clean), leaves
+`(a · y) mod 2^bits` in the accumulator, provided `0 < w`, `y < 2^(w·numWin)` and the adder's ancilla
+block starts clean. The proof is an induction over the window steps with the four-part invariant `StepInv`
+(frame, clean addend, clean ancillas, accumulator value), which each copy, read, add, unread and uncopy
+step preserves (`stepInv_stepT`, `stepInv_foldT`) by the selection and frame lemmas of
+`WindowedLookupSelect` and `WindowedCopySemantics`; `WindowedArith.windowed_mul` closes it. The
+corollaries `windowedMulCircuit_correct_cuccaro` and `windowedMulCircuit_correct_gidney` discharge the
+clean-ancilla precondition for the Cuccaro and Gidney adders.
+
+After `j` window steps the state `g` satisfies `StepInv`: (F) `g` agrees with the input off the adder
+block; (D) the addend register is all `false`; (C) the adder's ancilla block is clean (`A.ancClean`);
+(V) the augend register decodes to `(Σ_{k<j} a·(2^w)^k·windowₖ(y)) mod 2^bits`. The accumulator is
+read by `decodeAccOf A` with the adder block starting at `1 + 2*w`. The file uses no `sorry`, `native_decide` or axioms beyond
+the standard ones.
+-/
+
 namespace FormalRV.Shor.WindowedCircuit
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §1. The generic input state. -/
 
@@ -46,7 +36,7 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
     (Generic version of the Cuccaro-shaped `mulInput`.) -/
 def mulInputOf (A : Adder) (w bits numWin y : Nat) : Nat → Bool := fun p =>
   if p = ulookup_ctrl_idx then true
-  else encodeReg (1 + 2 * w + A.span bits) (numWin * w) y p
+  else FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y p
 
 /-- `mulInputOf` reads `true` at the control qubit. -/
 theorem mulInputOf_ctrl (A : Adder) (w bits numWin y : Nat) :
@@ -59,21 +49,21 @@ theorem mulInputOf_ctrl (A : Adder) (w bits numWin y : Nat) :
 theorem mulInputOf_low (A : Adder) (w bits numWin y p : Nat)
     (hp0 : p ≠ ulookup_ctrl_idx) (hpy : p < 1 + 2 * w + A.span bits) :
     mulInputOf A w bits numWin y p = false := by
-  unfold mulInputOf encodeReg
+  unfold mulInputOf FormalRV.QParam.Ex1.bandAssign
   rw [if_neg hp0, if_neg (by omega)]
 
-/-- Off the control qubit, `mulInputOf` is the `encodeReg` encoding of `y`. -/
+/-- Off the control qubit, `mulInputOf` is the `FormalRV.QParam.Ex1.bandAssign` encoding of `y`. -/
 theorem mulInputOf_eq_encodeReg (A : Adder) (w bits numWin y p : Nat)
     (hp : p ≠ ulookup_ctrl_idx) :
     mulInputOf A w bits numWin y p
-      = encodeReg (1 + 2 * w + A.span bits) (numWin * w) y p := by
+      = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y p := by
   unfold mulInputOf
   rw [if_neg hp]
 
 /-! ## §2. Decoding a register holding the bits of `M`: `decodeReg = M % 2^n`.
 
 `decodeReg_eq_mod_of_testBit` and `decodeReg_eq_zero` live beside `decodeReg` in
-`Arithmetic/Adder.lean` (namespace `FormalRV.BQAlgo`, opened here). -/
+`Arithmetic/Adder.lean` (namespace `FormalRV.Arithmetic`, opened here). -/
 
 /-! ## §3. The window-step invariant. -/
 
@@ -224,7 +214,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
       (by unfold ulookup_address_idx; omega)
   have hg_y : ∀ i, i < w →
       g ((1 + 2 * w + A.span bits) + j * w + i)
-        = encodeReg (1 + 2 * w + A.span bits) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y
             ((1 + 2 * w + A.span bits) + j * w + i) := by
     intro i hi
     rw [hF _ (hy_out i hi)]
@@ -353,7 +343,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
     exact hg3_addr i hi
   have hg4_y : ∀ i, i < w →
       g4 ((1 + 2 * w + A.span bits) + j * w + i)
-        = encodeReg (1 + 2 * w + A.span bits) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y
             ((1 + 2 * w + A.span bits) + j * w + i) := by
     intro i hi
     rw [hg4_frame _ (hy_ne_pos i hi), hg3_frame _ (hy_out i hi),

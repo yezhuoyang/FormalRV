@@ -1,6 +1,12 @@
 import FormalRV.QParamSpecSys.CallExecution.CallBorrowedView
 
-/-! Active borrowed leases remain locked to return in the canonical opaque-call ledger. -/
+/-!
+# Borrowed leases stay locked in the opaque-call ledger
+
+This module proves that active borrowed leases remain locked to return in the canonical opaque-call
+ledger. `Locked` states the invariant; `initial_locked`, `untouched_lease`, `step_locked`, `run_locked`
+and `prefix_locked` show that it holds initially and is preserved by every step, run and prefix.
+-/
 namespace FormalRV.QParamSpecSys.CallBorrowedLocks
 open FormalRV.System.SysProg Lifetimes CallMemory CallMemorySeparation
 set_option autoImplicit false

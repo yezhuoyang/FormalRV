@@ -1,7 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Channel
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareLeafContracts
 
-/-! Concrete scalar contexts and closed source rows for the candidate's arithmetic callees. -/
+/-!
+# Callee contexts and closed rows of the A2 candidate
+
+This module gives concrete scalar contexts and closed source rows for the A2 candidate's arithmetic
+callees. It defines the subtraction, release and add-back contexts (`subContext`, `releaseContext`,
+`backContext`) with their values, and proves the callees' rows at them: the two copies (`copies`, from
+the cascade row), the power product (`product`), the subtraction (`subtract`), the release (`release`)
+and the add-back (`back`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -81,7 +89,7 @@ theorem back_values (c : Ctx) (v : String → Nat)
 theorem copies (K : Nat) (c : Ctx) (v : String → Nat) (high : Bool) :
     Block SemanticProof.gCxCascReq SemanticProof.gDefs (K + (v "w3" + 1))
       (HoareCascadeContract.context c (HoareLoop3CopyContract.values v high))
-      (v "dim") (HoareLoop3A2Lowering.copyC v high) :=
+      (v "dim") (HoareLoop3CopyContract.copyC v high) :=
   HoareCascadeContract.block K c (HoareLoop3CopyContract.values v high)
 
 theorem product (R : Nat) (c : Ctx) (v : String → Nat)

@@ -1,8 +1,18 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.OrderAndContinuedFractionDefs
 
+/-!
+# Invariants of the continued-fraction state `cf_aux_full`
+
+This module proves structural facts about the ported continued-fraction iteration: the
+step-at-the-end expression `cf_aux_full_succ_step`, invariance of the output under extra depth after
+termination (`cf_aux_full_depth_invariant`), and stability of the Euclidean iteration once it has
+terminated (`eucl_iter_stable`). `nondiv_of_not_terminated_zero` derives `o % m ≠ 0` from
+non-termination of Mathlib's `GenContFract.of (o/m)` at step 0.
+-/
+
 namespace FormalRV.SQIRPort
 
-/-- **cf_aux_full's "step at end" expression** (added 2026-05-24): when the
+/-- **cf_aux_full's "step at end" expression**: when the
 Euclidean iteration hasn't terminated at step N (i.e., `.2 > 0`), one extra
 iteration `cf_aux_full (N+1)` equals applying ONE cf_aux step to the output
 of `cf_aux_full N`. The step's `a = oN/mN` where `(oN, mN) = euclidean_iter N o m`.
@@ -83,8 +93,8 @@ theorem cf_aux_full_succ_step :
     rw [h_unfold]
     rw [h_eucl_shift]
 
-/-- **cf_aux_full's output is invariant under extra depth, post-termination**
-(added 2026-05-24): if there exists `j ≤ N` with `(euclidean_iter j o m).2 = 0`
+/-- **cf_aux_full's output is invariant under extra depth, post-termination**: if there
+exists `j ≤ N` with `(euclidean_iter j o m).2 = 0`
 (cf_aux's Euclidean reaches termination within `N` steps), then adding one
 more depth (`N+1`) doesn't change the output.
 
@@ -150,7 +160,7 @@ theorem cf_aux_full_depth_invariant :
       exact ih m (o % m) p_curr ((o / m) * p_curr + p_prev)
               q_curr ((o / m) * q_curr + q_prev) h_ih_cond
 
-/-- **Euclidean iteration is monotone-terminating** (added 2026-05-24):
+/-- **Euclidean iteration is monotone-terminating**:
 once `(euclidean_iter j o m).2 = 0` (cf_aux's m_arg hit 0 at step j),
 the iteration stays terminated at all subsequent steps `j + k`. Proven by
 induction on `j` with universal quantification over `o` and `m` (allowing
@@ -196,8 +206,7 @@ theorem eucl_iter_stable :
       exact h_succ
 
 
-/-- **Derive `o % m ≠ 0` from non-termination at step 0** (Phase 3
-r_found_1 base case prep, added 2026-05-24 tick 73): when
+/-- **Derive `o % m ≠ 0` from non-termination at step 0**: when
 `GenContFract.of (o/m)` is not terminated at step 0 (i.e., the stream
 hasn't ended), the fractional part is non-zero, which for `v = o/m`
 means `o % m ≠ 0`. -/
@@ -214,10 +223,5 @@ theorem nondiv_of_not_terminated_zero (o m : Nat)
   show Int.fract (((o : Nat) : ℝ) / ((m : Nat) : ℝ)) = 0
   rw [Int.fract_div_natCast_eq_div_natCast_mod, h_mod]
   simp
-
--- (cf_aux_full_matches_mathlib_zero moved later — depends on mathlib_*_eq_* defs.)
--- (The old scaffold `TODO_cf_aux_full_matches_mathlib` was deleted 2026-05-24 —
---  superseded by the proven `cf_aux_full_matches_mathlib_strong` after the
---  general bridge invariant landed.)
 
 end FormalRV.SQIRPort

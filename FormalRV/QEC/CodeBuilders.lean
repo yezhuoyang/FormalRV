@@ -1,30 +1,18 @@
-/-
-  FormalRV.QEC.CodeBuilders — generic code constructors: block-diagonal
-  DIRECT SUM and CSS DUAL, with validity-preservation theorems.
-
-  ## Why (refactor goal 4)
-
-  The multi-patch surgery demos hand-rolled both constructions twice:
-  `SurgeryDemoMerge.surface3x2_qec` / `surface3x3_qec` build block-diagonal
-  direct sums by hand, and `SurgeryDemoCNOT.surface3x2_dual` /
-  `surface3x3_dual` hand-swap `hx`/`hz`.  Here both become generic helpers
-  with PARAMETRIC validity preservation:
-
-    * `CSSCode.directSum`  — `[[n₁+n₂, k₁+k₂]]` two independent patches as
-      one code; preserves `well_shaped` and `css_condition` (the cross-block
-      orthogonality is proven, not assumed);
-    * `CSSCode.dual`       — swap X/Z checks; preserves both (via the
-      GF(2) `dotBit` symmetry).
-
-  The corpus hand-rolled instances are pinned equal to the generic builders
-  (`decide` on the matrices), so the demos can be re-pointed at will.
-
-  No Mathlib.  No `sorry`, no `axiom`.
--/
-
 import FormalRV.QEC.CSSCode
 import FormalRV.QEC.LogicalMeasurementGeneral
 import FormalRV.QEC.LatticeSurgery.SurgeryDemoCNOT
+
+/-!
+# Direct sum and dual of CSS codes, with validity preservation
+
+This module defines two generic CSS-code constructors: `CSSCode.directSum`, the block-diagonal
+union of two codes as one `[[n₁+n₂, k₁+k₂]]` code, and `CSSCode.dual`, which swaps the X and Z
+checks. It proves that both preserve `well_shaped`, `css_condition` and `valid`
+(`CSSCode.dual_valid`, `CSSCode.directSum_valid`), the cross-block orthogonality of the direct sum
+following from GF(2) padding lemmas on `dotBit`. The last section shows by `decide` that the
+hand-built surgery-demo codes `surface3x2_qec` and `surface3x2_dual` equal the generic builders
+applied to two `surface3` patches (`surface3x2_hx_eq_directSum`, `surface3x2_dual_hx_eq`, …).
+-/
 
 namespace FormalRV.QEC
 
@@ -191,7 +179,7 @@ theorem CSSCode.directSum_valid (c₁ c₂ : CSSCode)
   exact ⟨CSSCode.directSum_well_shaped c₁ c₂ h₁.1 h₂.1,
          CSSCode.directSum_css_condition c₁ c₂ h₁.1 h₂.1 h₁.2 h₂.2⟩
 
-/-! ## Corpus pins: the hand-rolled instances ARE the generic builders -/
+/-! ## Corpus pins: the hand-rolled instances are the generic builders -/
 
 open FormalRV.LatticeSurgery.SurgeryDemoMerge
 open FormalRV.LatticeSurgery.SurgeryDemoCNOT

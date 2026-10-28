@@ -99,7 +99,7 @@ window, ten rounds of the block's 35,399 syndrome bits through one 624 bits/µs 
 The cold `.qec` is `../Counterfactual_q1048k_reset_read/Gidney2025.qec/`; `gadgets.sysspec` is
 `../Counterfactual_q1051k_ws/`'s; the instance is `../Instance/rsa2048.inputs` (md5
 `93f5c785d4855f9e91f16c7be37bebf7`), for the compile's `--point` and the VM's `--inputs` alike. Read stage
-folders only through `python scripts/program_sources.py join DIR OUT`.
+folders only through `python3 scripts/program_sources.py join DIR OUT`.
 
 ## Reproducing
 
@@ -121,3 +121,5 @@ From the repository root, with `N=FormalRV/Audit/Gidney2025/Resource/Inputs/Inst
 
        OCAMLRUNPARAM=s=8M,o=60 FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000 \
          FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 resource_vm.exe g25.sysprog --json --validate-resources --inputs $N
+
+**Listing.** The compiled listing `Gidney2025.sysprog/` was removed on 2026-10-26: it is compiled output, regenerable from this folder's inputs with the compiler and options above, and it is in git at `e4d8062db`. The verdict JSON beside it is kept.

@@ -1,39 +1,26 @@
-/-
-  FormalRV.Shor.ProgramAdapters.EGateFlatten
-  ──────────────────────────────────────────
-  SHARED INFRASTRUCTURE: the total ATOM FLATTENER for `Gate` / `EGate`, and its soundness.
-
-  ## Which obligation this discharges
-
-  NONE.  This is a third IR bridge beside `CircGateBridge` and `CircEGateBridge`: a way to turn a
-  LIST equality (decidable in linear time) into an equality of ACTIONS at every state, quotienting
-  away the two action-neutral differences that block a `rfl`/`decide` transport —
-
-  * `.seq` ASSOCIATION      (`eflat (.seq a b) = eflat a ++ eflat b`), and
-  * `Gate.I` PADDING        (`gflat .I = []`).
-
-  It carries no GE2021 content, no configuration, and no obligation vocabulary, which is why it
-  lives beside the other bridges rather than inside a certificate.
-
-  ## What this module DELIBERATELY does not import
-
-  * `FormalRV.Contract.*` — the flattener is an IR fact, not an obligation.
-  * `FormalRV.Shor.Program.GateLang` / `CircEGateBridge` / `CircEGateRail` — nothing here mentions
-    `Circ`; a `Circ` consumer composes this with `toEGate` itself.
-  * `MeasUncomputeAt` — no QROM, no `pos` map, no depth induction.
-
-  Its entire mathematical import is `FormalRV.Shor.MeasUncompute` (for `EGate`).
-
-  Every declaration below moved VERBATIM out of `GE2021QROMForall` §4.
--/
 import FormalRV.Shor.MeasUncompute
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Atom flattener for `Gate` and `EGate` and its soundness
+
+This module defines the atom flatteners `gflat` (a `Gate` to its non-identity atoms) and `eflat` (an
+`EGate` to its reversible and measured atoms), which quotient away `.seq` association and `Gate.I`
+padding, so that an equality of atom lists, decidable in linear time, transports to an equality of
+actions at every state. The T-count is a function of the atom list (`gflat_tcount`, `eflat_tcount`,
+`tcount_eq_of_eflat_eq`), the atom list has the same action as the term
+(`applyNat_eq_eapply_eflat`), and equal atom lists give equal actions (`applyNat_eq_of_eflat_eq`);
+`eflat_quotients_association_and_padding` shows `eflat` is not injective. `eflat_foldl_seq` and
+`range_map_desc` support flattening arguments over loops for all parameters. It is an IR bridge
+beside `CircGateBridge` and `CircEGateBridge`, with `MeasUncompute` (for `EGate`) as its only
+mathematical import, and discharges no obligation.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.EGateFlatten
 
 open FormalRV.Shor.MeasUncompute (EGate)
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 set_option autoImplicit false
 
@@ -86,7 +73,7 @@ theorem eflat_tcount (e : EGate) : ((eflat e).map atomTcount).sum = EGate.tcount
       show ((eflat a ++ eflat b).map atomTcount).sum = EGate.tcount a + EGate.tcount b
       rw [List.map_append, List.sum_append, ih1, ih2]
 
-/-- **★ Same atoms ⇒ same T-count.**  The cost half of `LowersToReader`: any `eflat` equality —
+/-- **Same atoms ⇒ same T-count.**  The cost half of `LowersToReader`: any `eflat` equality —
 which is exactly what `LowersToReader` asserts — transports a T-count across it with no re-proof.
 
 The TOFFOLI analogue already exists as `CircEGateRail.toffoli_eq_of_eflat_eq`, proved through
@@ -96,7 +83,7 @@ theorem tcount_eq_of_eflat_eq {a b : EGate} (h : eflat a = eflat b) :
     EGate.tcount a = EGate.tcount b := by
   rw [← eflat_tcount a, ← eflat_tcount b, h]
 
--- ⚠ NO Toffoli bridge here: `CircEGateRail.toffoli_eq_of_eflat_eq` (`CircEGateRail.lean:432`)
+-- NO Toffoli bridge here: `CircEGateRail.toffoli_eq_of_eflat_eq` (`CircEGateRail.lean:432`)
 -- already proves it, via `numCCX` rather than via `tcount`.  Use that one.
 
 /-- The action of a single atom. -/
@@ -135,7 +122,7 @@ theorem applyNat_eq_eapply_eflat (g : EGate) (f : Nat → Bool) :
       show EGate.applyNat b (EGate.applyNat a f) = _
       rw [show eflat (EGate.seq a b) = eflat a ++ eflat b from rfl, eapply_append, ← iha, ← ihb]
 
-/-- **★ The transport principle.**  Equal atom lists ⟹ equal actions at EVERY state.  This is the
+/-- **The transport principle.**  Equal atom lists ⟹ equal actions at EVERY state.  This is the
 lemma that makes the shipped program's identification a kernel `decide` on 43 list elements instead
 of an impossible `decide` on an exponential closure chain. -/
 theorem applyNat_eq_of_eflat_eq {g h : EGate} (hf : eflat g = eflat h) (f : Nat → Bool) :
@@ -151,7 +138,7 @@ theorem eflat_quotients_association_and_padding :
       = eflat (EGate.seq (EGate.base (Gate.CX 0 1))
                  (EGate.base (Gate.seq Gate.I (Gate.CX 2 3)))) := by decide
 
-/-! ## ★ Loop infrastructure for FORALL-PARAMETER flattening arguments
+/-! ## Loop infrastructure for forall-parameter flattening arguments
 
 Two general facts, added because every `∀`-parameter lowering proof over a `forRange` needs them
 and both were absent.  `Circ.toGate` / `toEGate` / `toBaseCom` all emit a loop as a LEFT FOLD of

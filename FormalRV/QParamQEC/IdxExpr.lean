@@ -1,40 +1,30 @@
-/-
-  FormalRV.QParamQEC.IdxExpr
-  ──────────────────────────
-  **THE `.qec` LANGUAGE'S INDEX EXPRESSION — and it is THE ONE CARRIER.**
-
-  Owner's rule: the `.qec` language is defined in `QParamQEC/` and `QParamSpecQEC/`, nowhere else.
-  `IdxExpr` is that language's index algebra, and since the one-carrier migration
-  (`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §9) it IS `FormalRV.Symbolic.NExpr`: an `abbrev`, with
-  the constructor names this layer always wrote (`arr` for the table read, an alias of `idx`) and
-  its evaluator and printer re-exported in this namespace, so that every `(lo hi : IdxExpr)`,
-  every `| .arr nm i =>` and every `e.eval env` in `QEC/`, `System/` and `Audit/` keeps resolving.
-
-  ## ⚠ THE FILE MOVES; THE NAMESPACE DOES NOT
-  The NAMESPACE stays `FormalRV.QEC.Parametric`, because it is a separate axis and changing it
-  buys nothing: dozens of files write `(lo hi : IdxExpr)` while opening only that namespace.
-  ⚠ Renaming it does not fail loudly — `autoBound` turns the unresolved `IdxExpr` into an
-  IMPLICIT UNIVERSE VARIABLE and the error surfaces far away as *"field projection operates on
-  types of the form `C ...`"* (measured at `RoutingContract.lean:145`).
-
-  ## ⚠ WHY THIS DOES NOT INVERT THE LAYERING
-  `QEC/Kernel/Syntax.lean` uses `IdxExpr` for every field of `QECStmt`, so the kernel must import
-  this module.  This module imports ONLY `FormalRV.Core.Symbolic.NExpr`, which imports nothing:
-  `scripts/checks/check_layering.py` R2 forbids `FormalRV/QEC/` from importing `FormalRV.Shor.*`, and
-  `Core/Symbolic` is not that.  The former duplication against `GExpr` — the reason this type
-  once could not reuse it — is gone: both are the same inductive.
-
-  ## The constructors this layer gains
-  The union carrier has `ifLt` (the one conditional of a multi-band wire map) and `recBand` (a
-  record band read as a value), which the `.qec` grammar never writes.  An exhaustive `match` in
-  this layer handles them like any other arm; `fmt` prints them in the spelling the OCaml `.qec`
-  printer gives them, so a listing that carried one would still round-trip.
-
-  ⚠ `GExpr.prettyP` (the program dialect) parenthesises `+`/`-` on the right; `IdxExpr.fmt` below
-  is precedence-driven and `QParamSys/RoundTrip.lean` is the control that holds it to that.
--/
 import FormalRV.Core.Symbolic.NExpr
 import FormalRV.Core.Symbolic.EvalSimpCore
+
+/-!
+# The `.qec` index expression `IdxExpr`
+
+This module defines `IdxExpr`, the index algebra of the `.qec` language, as an `abbrev` of
+`FormalRV.Symbolic.NExpr`, with the constructor names this layer uses (`arr` for a table read, an alias
+of `idx`) and its evaluator equations (`eval_lit`, `eval_add`, `eval_arr`, ...) and printer (`fmt`,
+`pretty`) re-exported. The namespace stays `FormalRV.QEC.Parametric`, so every existing
+`(lo hi : IdxExpr)` in `QEC/`, `System/` and `Audit/` keeps resolving.
+
+The single carrier is described in `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.1. Renaming the
+namespace would not fail loudly: in a file that opens only the old namespace, auto-binding turns the
+unresolved `IdxExpr` into an implicit variable and the error surfaces far from the cause.
+
+Layering: `QEC/Kernel/Syntax.lean` uses `IdxExpr` for the indices of `QECStmt`, so the QEC kernel
+depends on this module; it in turn imports only `FormalRV.Core.Symbolic` modules, which the rule
+that `FormalRV/QEC/` may not import `FormalRV.Shor.*` permits.
+
+The union carrier has two constructors the `.qec` grammar never writes, `ifLt` (the conditional of
+a multi-band wire map) and `recBand` (a record band read as a value); an exhaustive match in this
+layer handles them like any other arm, and `fmt` prints them always bracketed, in the program
+dialect's spellings, so a listing that carried one would still round-trip. `fmt` is
+precedence-driven (left operands at the operator's level, right operands one level tighter), and
+`FormalRV/QParamSys/RoundTrip.lean` checks it against its reader.
+-/
 
 namespace FormalRV.QEC.Parametric
 
@@ -52,7 +42,7 @@ namespace IdxExpr
 
 /-! The constructor names of the carrier, as REAL declarations in this namespace (a `@[match_pattern]`
 abbreviation resolves in patterns and in terms, and — unlike an `export` alias — through a
-restricted `open … (IdxExpr)`).  ⚠ The binders are typed `IdxExpr`, not `NExpr`: field notation on a
+restricted `open … (IdxExpr)`).  The binders are typed `IdxExpr`, not `NExpr`: field notation on a
 receiver typed `IdxExpr` (`recE.add x`) accepts a function only if one of its parameters is typed literally
 like the receiver. -/
 @[match_pattern] abbrev var (s : String) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.var s
@@ -78,12 +68,12 @@ abbrev IdxArrEnv : Type := FormalRV.Symbolic.ArrEnv
 -- supplied table is assumed.
 export FormalRV.Symbolic (tableMaximum)
 
-/-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.  ★ THE ONE EVALUATOR,
+/-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.  THE ONE EVALUATOR,
 `FormalRV.Symbolic.NExpr.eval`, on this layer's function environment; `aenv` is DEFAULTED, so every
 existing call site compiles unchanged; `simp [nexpr_eval, …]` (the equations below) gives
-every proof the shapes it was written against.  ★ A TOKEN, not a declaration, for the reason
+every proof the shapes it was written against.  A TOKEN, not a declaration, for the reason
 `GateLang.lean` gives: every spelling elaborates to the one constant.
-⚠ An unbound table reads `0`, exactly as an unbound `var` does.  That is a silent default and the
+An unbound table reads `0`, exactly as an unbound `var` does.  That is a silent default and the
 reason `witness` must declare every table a file mentions; the parser is what refuses the gap, not
 this function. -/
 syntax "IdxExpr.eval" (ppSpace colGt term:max)+ : term
@@ -153,7 +143,7 @@ def fmt (prec : Nat) : IdxExpr → String
   -- Nested powers are parenthesized on either side, matching the executable OCaml printer.
   -- The reader remains right-associative; the extra exponent parentheses preserve that AST.
   | .pow a b => wrapP (prec > 30) (fmt 31 a ++ "^" ++ fmt 31 b)
-  -- ★ A table read binds tighter than every operator and needs no parentheses of its own: the
+  -- A table read binds tighter than every operator and needs no parentheses of its own: the
   --   brackets ARE the delimiter.  Printed at prec 0 INSIDE them, so `tSynth[j+1]` keeps its `+`.
   | .idx nm i => nm ++ "[" ++ fmt 0 i ++ "]"
   -- `/` and `%` bind exactly as `*` does (level 20, LEFT associative), matching every

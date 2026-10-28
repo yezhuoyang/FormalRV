@@ -1,17 +1,3 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderPostStates
-  ───────────────────────────────────────────────────────────────
-  The basis-state "semantic shadow" of the Gidney adder: for each gate / cascade
-  in `RippleCarryAdderDef.lean`, the `Nat → Bool` post-state function describing
-  its classical action, plus the `Prop`-valued correctness invariants the proofs
-  reason about. **Definitions only — no proofs.**
-
-  This is internal PROOF VOCABULARY: the supporting files
-  (`RippleCarryAdderForwardAndCost`, `RippleCarryAdderClassicalBridge`,
-  `RippleCarryAdderDecideWitnesses`, `RippleCarryAdderPropagationReverse`,
-  `RippleCarryAdderUncomputeCascade`) state their lemmas against these. The
-  reader-facing headlines are in `RippleCarryAdderCorrectness.lean`.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Correctness
@@ -20,7 +6,22 @@ import FormalRV.PPM.Magic.GidneyAND
 import Mathlib.Tactic.IntervalCases
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderSpec
 
-namespace FormalRV.BQAlgo
+/-!
+# Basis-state post-states and invariants of the Gidney adder
+
+This module defines the classical action of each gate and cascade of `RippleCarryAdderDef` as a
+`Nat → Bool` post-state function, together with the `Prop`-valued invariants the proofs track; it contains
+no proofs. The post-states include `gidney_first_bit_post_state`, `gidney_bit_step_faithful_post_state`,
+their reverse forms such as `gidney_interior_bit_reverse_post_state`, and the cascades
+`gidney_forward_faithful_full_post_state`, `gidney_final_cx_cascade_post_state` and
+`gidney_full_reverse_post_state`. It also defines the index hypothesis `BitDisjointness` and the invariants
+`Gidney.propagation_step_invariant`, `Gidney.post_forward_final_cx_invariant`,
+`Gidney.post_full_reverse_invariant` and `Gidney.reverse_step_invariant`, stated against `Adder.carry` and
+`adder_sum_bit_classical`. The supporting modules state their lemmas against these definitions, and the
+headline theorems are in `RippleCarryAdderCorrectness`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -255,4 +256,4 @@ def Gidney.reverse_step_invariant
     (post (target_idx j) = adder_sum_bit_classical a b j)
     ∧ (post (read_idx j) = a.testBit j)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

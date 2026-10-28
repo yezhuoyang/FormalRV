@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.HierarchicalCoverage
+import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalCoverage
 import FormalRV.Compile.FileCertificate.FileFuel
 import FormalRV.Examples.CompilerExport.RotationContextFixture
 

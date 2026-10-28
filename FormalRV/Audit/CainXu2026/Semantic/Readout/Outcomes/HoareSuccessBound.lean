@@ -5,10 +5,15 @@ import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareStraddledRecoverB
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTRequires
 import FormalRV.Audit.CainXu2026.Semantic.Preparation.HoarePreparationRequires
 
-/-! The numerical success theorem consumes CainXu's parsed input clauses: the per-bit inverse QFT
-of the arithmetic reference reads an outcome from which Ekerå's lattice step recovers the short
-logarithm with probability at least `1 − ehTail − 2^{−ehB}`. The circuit-to-reference handoff is
-proved separately from the gadget contracts. -/
+/-!
+# Cain–Xu numerical success bound
+
+This module proves `fourier_success_of_top`: from Cain–Xu's parsed input clauses, the per-bit inverse QFT of
+the arithmetic reference reads an outcome from which Ekerå's lattice step recovers the short logarithm with
+probability at least `1 − ehTail − 2^{−ehB}`. `goodWord` is the recoverable exponent-word predicate on the
+exact source word split. The circuit-to-reference handoff is proved separately from the gadget contracts.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
@@ -52,8 +57,8 @@ theorem fourier_success_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat
     tauto
   have hts : v "tSize" = 2 ^ (v "wExp" + v "wMul") := eq_of_holds _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ (hv "tSize"))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "wExp"))
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "wExp"))
         (valN_var _ _ _ _ _ (hv "wMul")))) ht
   have htable := HoareSuccessTables.table_entries_of_top F c v T hv hT htop
   rw [hg.gap, hg.piece] at htable

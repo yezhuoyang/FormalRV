@@ -4,10 +4,14 @@ import FormalRV.Compile.Execution.ExecutionObservation
 import FormalRV.Compile.Preparation.PreparationProjectedExecution
 
 /-!
-Physical preparation receipts retain the logical simulation and also certify its probability
-interpretation. Every delivered resource uses an isometric encoder, and the final observation
-has a checked Gram equation on the actual parent codespaces. Consequently it cannot conceal
-an incorrectly scaled physical branch. All evidence consists of finite operator equations.
+# Physical preparation receipts with branch probabilities
+
+Physical preparation receipts retain the logical simulation and also certify its probability interpretation.
+In `Evidence`, every delivered resource uses an isometric encoder (`Evidence.delivery_trace`), and the final
+observation has a checked Gram equation on the actual parent codespaces, so it cannot conceal an incorrectly
+scaled physical branch. `Evidence.correct` retains each physical branch weight and every event on the
+source-visible C and M records (`eventWeight_observe`), for arbitrary input operators. All evidence consists
+of finite operator equations.
 -/
 
 namespace FormalRV.Compile.PhysicalPreparation

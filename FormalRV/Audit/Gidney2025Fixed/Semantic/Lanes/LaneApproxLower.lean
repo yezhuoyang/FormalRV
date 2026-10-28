@@ -51,7 +51,7 @@ variable (G : Nat) (TB : Tables) (u : String → Nat) (hu : Concrete.LaneFacts u
   (hPmod : ∀ i < u "P", arrAt aenv "Pmod" i = TB.pr i)
 include hu hT hv hPm1 hPmod
 
-/-- ★★ the parsed call `gApproxModexpL(cb)` lowers to the mask, the lane prime loop, the tail -/
+/-- the parsed call `gApproxModexpL(cb)` lowers to the mask, the lane prime loop, the tail -/
 theorem approx_call_lowerL (cbE : GExpr) (hcb : cbE.eval env aenv = u "cb") :
     (elabAt lGadgets aenv (G + 71) env (.call "gApproxModexpL" [cbE] .idM)).toBaseCom aenv
       (u "dim") env 0 = some (aCmdL TB u aenv tb) := by
@@ -78,7 +78,7 @@ theorem approx_call_lowerL (cbE : GExpr) (hcb : cbE.eval env aenv = u "cb") :
 
 end lower
 
-/-- ★★★ the parsed call `gApproxModexpL(cb)` lowers to a command at which the lane approximate
+/-- the parsed call `gApproxModexpL(cb)` lowers to a command at which the lane approximate
 row holds -/
 theorem approx_call_rowL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
     (env : VarEnv) (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hTT : TB.At c)

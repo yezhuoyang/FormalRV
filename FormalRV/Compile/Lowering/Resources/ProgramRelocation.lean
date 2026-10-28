@@ -1,8 +1,16 @@
 import FormalRV.Compile.Lowering.Resources.LogicalRelocation
 
-/-! Relocate all four resource namespaces in retained QEC syntax. Logical operands and
-classical selectors move only when their producers belong to the relocated scope. Calls
-retain their positional ABI; loops, guards, preparation states and code names remain explicit. -/
+/-!
+# Relocation of the four resource namespaces in QEC syntax
+
+This module relocates all four resource namespaces (`Offsets`) in retained QEC syntax: `band`, `selector`,
+`statement`, `protocol` and `program` shift each construct. Logical operands and classical selectors move only
+when their producers belong to the relocated scope (`selector_imported`, `selector_local`). Calls retain their
+positional ABI (`callArgs`, `call_length`), and loops, guards, preparation states and code names remain
+explicit; `band_at`, `band_width`, `spine`, `protocol_instructions` and `protocol_read` give the semantics of
+the relocated syntax.
+-/
+
 namespace FormalRV.Compile.ProgramRelocation
 
 open FormalRV.QParamQEC.Syntax

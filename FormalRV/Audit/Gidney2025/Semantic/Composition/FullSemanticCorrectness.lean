@@ -1,70 +1,61 @@
-/-
-  FormalRV.Audit.Gidney2025.FullSemanticCorrectness —
-  ★★★★★★★ **THE FULL SEMANTIC CORRECTNESS OF GIDNEY 2025, WITH THE `.prog` AS ONE CONJUNCT.**
-
-  ## §0 THE SHAPE, AND WHY IT IS THE RIGHT ONE
-
-  Read against arXiv:2505.15917 (`Library/2505.15917/source/main.tex`), the algorithm is four
-  stages, and `Gidney2025.prog`'s top-level `program gidney2025` is exactly those four:
-
-  | paper                                        | artifact                                     |
-  |----------------------------------------------|----------------------------------------------|
-  | uniform superposition over exponents          | `for b < m: H(expBase+b)`                    |
-  | mask `s` uniform on `[0, ⌈SN⌉)` (§2.2)        | `scatterBand`: `for b < maskBits: H(acc+3b+1)`|
-  | approximate residue modexp `f̃` (§2.1, CFS)    | `gApproxModexp` → `gPrimes`                  |
-  | measure the MASKED output (no uncompute)      | `mzDescending`                               |
-  | Ekerå–Håstad two-register readout (§2.3)      | `gGradientPrep` + two `gQftMeasure`          |
-
-  and the artifact's own `spec gidney2025` states the correctness:
-
-      assumes   {{ |0⟩_q[0, top) }}
-      ensures   {{ |0⟩_dlogBand ⊗ |0⟩_accBand }}
-      outcomes  Pr[ ehGoodPair(mx-my, my, ehLogD, c[cb, cb+mx), c[cb+mx+…, …+my))
-                    ∧ c[cb, cb+mx) ≠ 0 ] ≥ 1/8
-
-  ★ So "the `.prog` is correct" and "the algorithm factors `N`" are not two tracks: the `outcomes`
-  line IS the Ekerå–Håstad good-pair claim, and what remains is number theory.  This file states
-  that composition, with the `.prog` obligation appearing as a hypothesis and a conjunct.
-
-  ## §1 WHAT IS ASSUMED, AND WHY THAT IS LEGITIMATE
-
-  The paper itself does not prove these; it assumes them, and says so:
-
-  * **Assumption 2** (boxed, main.tex l.788): *"When using a superposition mask that covers a
-    proportion `S` of the output space, the cost … can be roughly estimated by multiplying the
-    expected number of shots by `1/(1-S)`."*  Gidney proves the RANDOMIZED case
-    (`E|β_k|² = w/P` at `k=0`, else `(1-w/P)/(P-1)`) and then writes *"conjecture that this
-    randomized analysis applies to the actual values of `R` that appear when factoring"*,
-    validating it by Monte Carlo (fig. masked-success-rate).
-  * **The Coppersmith step** (main.tex l.~543): *"I'll continue the analysis while pretending that
-    the signal and quantum Fourier transform are being worked on modulo a multiple of the period
-    (`MP`) rather than modulo a power of 2 (`2^m`)."*
-  * **Assumption 1** — the modular deviation of the truncated CFS reconstruction is `≤ ε`.
-
-  Carried here as NAMED `Prop`s with those citations, never as `axiom`s.  ⚠ The masking infidelity
-  `1 - |⟨ψ₁|ψ̃₁⟩|² ≤ ε/S` (eq:max-infidelity) is NOT in this list — the paper PROVES it, and the
-  tree proves its analogue (`EHWeldedStateOverlap.ehGlobalLinearDeficit_le`).
-
-  ## §2 WHAT IS PROVED HERE
-
-  §4's `factor_from_short_dlog`: the recovered short discrete logarithm `d` DETERMINES a nontrivial
-  factorisation — `p ∣ N`, `1 < p < N`, and `p·(d - p + 2) = N`.  This is the conjunct the paper's
-  RSA setting turns a recovered `d` into, and it is genuine arithmetic, not an assumption.
-
-  ## §V ⚠ WHAT THIS IS NOT
-
-  It does NOT prove the `.prog`'s `outcomes` row — that row is an open obligation and appears here
-  as the hypothesis `hMeasuredOutcomesRow`.  What this file establishes is that the row is SUFFICIENT: given it,
-  plus the paper's own assumptions, plus arithmetic, the algorithm factors `N`.  Anyone who closes
-  the row closes the theorem.  ⚠ Nor does it replace
-  `Capstone/CleanEndToEndFinal.ourEH_end_to_end_clean_final` (axiom-clean, rebuilt 2026-08-29),
-  which carries the STATE-side success-mass floor on the real welded circuit; that theorem's
-  circuit is a Lean-side gate, and tying it to this artifact is a separate open arrow.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.QParamSpec.OutcomesBornBound
+
+/-!
+# Full semantic correctness of Gidney 2025, with the program row as a conjunct
+
+This module states the full semantic correctness of Gidney 2025 with the `.prog`'s top row as a
+hypothesis and a conjunct. `gidney2025_factors_N` consumes the artifact's parsed `outcomes` row
+(`hMeasuredOutcomesRow`, read off `Gidney2025.prog` as `gTopReq`) through
+`outcomes_row_is_a_born_bound`, which unfolds it into a bound on the Born probability of the parsed
+`outcomes` predicate over the lowered program's output, and concludes that every record satisfying that
+predicate determines a proper nontrivial divisor of `N` (`factor_from_short_dlog`). The module does not
+prove the `outcomes` row; it shows that the row is sufficient: given it, the paper's own assumptions and
+arithmetic, the algorithm factors `N`, and whoever closes the row closes the theorem.
+
+## The shape
+
+Read against arXiv:2505.15917 (`Library/2505.15917/source/main.tex`), the algorithm is four stages, and
+the top-level `program gidney2025` of `Gidney2025.prog` is exactly those stages:
+
+* uniform superposition over exponents: `for b < m: H(expBase+b)`;
+* mask `s` uniform on `[0, ⌈SN⌉)` (§2.2): `scatterBand`, `for b < maskBits: H(acc+3b+1)`;
+* approximate residue modexp `f̃` (§2.1, CFS): `gApproxModexp`, which calls `gPrimes`;
+* measurement of the masked output, with no uncompute: `mzDescending`;
+* Ekerå–Håstad two-register readout (§2.3): `gGradientPrep` and two `gQftMeasure`.
+
+The artifact's own `spec gidney2025` states the correctness, and its `outcomes` line is the
+Ekerå–Håstad good-pair claim, so "the `.prog` is correct" and "the algorithm factors `N`" are not two
+tracks: what remains after the row is number theory.
+
+## What is assumed
+
+The paper does not prove these; it assumes them, and says so. They are carried as named `Prop`s with
+their citations, never as `axiom`s (`Assumption1_ModularDeviation`, `Assumption2_MaskedPeriodFinding`,
+`CoppersmithModMPApproximation`, `EHRecoversShortDlog`, collected in `PaperAssumptionLedger`):
+
+* Assumption 2 (boxed, main.tex l.788): "When using a superposition mask that covers a proportion `S`
+  of the output space, the cost … can be roughly estimated by multiplying the expected number of shots
+  by `1/(1-S)`." Gidney proves the randomized case (`E|β_k|² = w/P` at `k=0`, else `(1-w/P)/(P-1)`)
+  and conjectures that the randomized analysis applies to the actual values of `R` that appear when
+  factoring, validating it by Monte Carlo (fig. masked-success-rate).
+* The Coppersmith step (main.tex l.~543): the analysis pretends that the signal and quantum Fourier
+  transform are worked on modulo a multiple of the period (`MP`) rather than modulo a power of 2 (`2^m`).
+* Assumption 1: the modular deviation of the truncated CFS reconstruction is at most `ε`.
+
+The masking infidelity `1 - |⟨ψ₁|ψ̃₁⟩|² ≤ ε/S` (eq:max-infidelity) is not in this list: the paper proves
+it.
+
+## What is proved
+
+`factor_from_short_dlog`: the recovered short discrete logarithm `d` determines a nontrivial
+factorisation, `p ∣ N`, `1 < p < N` and `p·(d - p + 2) = N`. This is the conjunct the paper's RSA
+setting turns a recovered `d` into, and it is arithmetic, not an assumption. The controls
+`rsa_setting_inhabited`, `factor_witness_is_nontrivial` and `paper_ledger_satisfiable` show the
+hypotheses satisfiable, and `conjunct2_needs_no_prog_control` shows that the factorisation half alone
+holds for any artifact, so the Born bound that only `hMeasuredOutcomesRow` supplies is what ties the
+theorem to the program.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -78,15 +69,12 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open Matrix
 
-/-! ## §3 THE ARTIFACT, PINNED
+/-! ## §3 The artifact, pinned
 
 Cheap `rfl` pins so a drifting `.prog` moves these lines rather than silently changing what the
 theorem below is about. -/
 
-/-- The block this file is about is the one the artifact NAMES `gidney2025`. -/
-theorem top_block_is_the_program : gTopReq.unit = "gidney2025" := rfl
-
-/-- ★ **THE ARTIFACT'S TOP-LEVEL CLAIM IS A LOWER-BOUNDED EVENT PROBABILITY.**  Its `outcomes` line
+/-- **THE ARTIFACT'S TOP-LEVEL CLAIM IS A LOWER-BOUNDED EVENT PROBABILITY.**  Its `outcomes` line
 is a single `Pr[ … ] ≥ …` — the Ekerå–Håstad good-pair bound.  (The predicate carries the `∧
 c[cb, cb+mx) ≠ 0` conjunct INSIDE the `Pr[…]`, which is why this is one `prPred` and not an
 `Outcomes.and`.) -/
@@ -98,16 +86,16 @@ theorem top_outcomes_is_a_probability_lower_bound :
 theorem top_assumes_is_present : gTopReq.assumes ≠ none := by
   intro h; exact absurd h (by decide)
 
-/-! ## §4 THE NUMBER THEORY — PROVED
+/-! ## §4 The number theory — proved
 
 In the Ekerå–Håstad RSA setting the short discrete logarithm is `d = p + q - 2` for `N = p·q`
 (main.tex §2.3).  Recovering `d` therefore determines the factorisation: `q = d - p + 2`. -/
 
-/-- ★★★★★ **A RECOVERED SHORT DISCRETE LOG DETERMINES A NONTRIVIAL FACTOR.**  From the RSA
+/-- **A RECOVERED SHORT DISCRETE LOG DETERMINES A NONTRIVIAL FACTOR.**  From the RSA
 structure `N = p·q`, `d = p + q - 2` with both factors at least `2`: `p` divides `N`, is a proper
 nontrivial divisor, and satisfies the paper's own recovery identity `p·(d - p + 2) = N`.
 
-★ PROVED, not assumed — this is the arithmetic that turns the `outcomes` line's good pair into a
+PROVED, not assumed — this is the arithmetic that turns the `outcomes` line's good pair into a
 factorisation, and it is the same conjunct
 `CleanEndToEndFinal.ourEH_end_to_end_clean_final` carries. -/
 theorem factor_from_short_dlog (N d p q : Nat)
@@ -121,7 +109,7 @@ theorem factor_from_short_dlog (N d p q : Nat)
     have hq' : d - p + 2 = q := by omega
     rw [hq', hN]
 
-/-! ## §5 THE PAPER'S OWN ASSUMPTIONS, NAMED
+/-! ## §5 The paper's own assumptions, named
 
 Each is a `Prop` carrying the paper's own words; none is an `axiom`, so every consumer shows them
 in its hypothesis list. -/
@@ -153,29 +141,26 @@ classical number theory and is assumed here exactly as the paper assumes it. -/
 def EHRecoversShortDlog {α : Type} (good : α → Prop) (recover : α → Nat) (d : Nat) : Prop :=
   ∀ a, good a → recover a = d
 
-/-! ## §6 ★★★★★★★ THE FULL SEMANTIC CORRECTNESS THEOREM
+/-! ## §6 The full semantic correctness theorem
 
-⚠⚠ **THE FIRST DRAFT OF THIS SECTION WAS VACUOUS AND IS RETRACTED.**  It concluded
-`specOutcomesOf gTopReq … ∧ (∀ a, good a → … factor …)`, whose first conjunct is the hypothesis
-restated (`A → A`) and whose second conjunct's proof never mentions the `.prog` at all — so it held
+**THE VACUOUS FORM OF THIS THEOREM IS AVOIDED.**  A conclusion
+`specOutcomesOf gTopReq … ∧ (∀ a, good a → … factor …)` has a first conjunct that is the hypothesis
+restated (`A → A`) and a second conjunct whose proof never mentions the `.prog` at all — so it holds
 for ANY artifact, including one that computes nothing.  §8's `conjunct2_needs_no_prog_control`
 exhibits that defect as a compiled theorem rather than a note.
 
-★ **THE FIX: THE ARTIFACT'S ROW IS *CONSUMED*, NOT RESTATED.**  §6 unfolds
+**THE ARTIFACT'S ROW IS *CONSUMED*, NOT RESTATED.**  §6 unfolds
 `specOutcomesOf gTopReq …` — at the top-level block, whose `binders` are EMPTY — into an explicit
 inequality on the BORN PROBABILITY of the parsed `outcomes` predicate over the LOWERED program's
 output state `c_eval C ρ₀`.  Delete `hMeasuredOutcomesRow` and that inequality is unavailable: nothing else in
 this file bounds a Born probability. -/
 
-/-- The three parse facts §6 needs, all `rfl` off the artifact: the top block has no `∀` prefix, it
-has an `assumes`, and its `outcomes` is a `Pr[…] ≥ …`. -/
-theorem top_block_parse_shape :
-    ∃ (pre : Assertion) (pr : SProp') (bound : SExpr),
-      gTopReq.binders = [] ∧ gTopReq.assumes = some pre
-      ∧ gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge bound :=
-  ⟨_, _, _, rfl, rfl, rfl⟩
+/- The three parse facts §6 needs are `rfl` off the artifact: the top block has no `∀` prefix, it
+has an `assumes`, and its `outcomes` is a `Pr[…] ≥ …` (pinned once, for every version, as
+`AllShorVersionsBornBound.gidney2025_parse_shape`). The block is the one the artifact names
+`gidney2025` (`ResourceProof.gTopReq_names_its_unit`). -/
 
-/-- ★★★★★★ **THE ARTIFACT'S ROW *IS* A BORN BOUND ON THE LOWERED PROGRAM.**
+/-- **THE ARTIFACT'S ROW *IS* A BORN BOUND ON THE LOWERED PROGRAM.**
 
 `specOutcomesOf gTopReq de fuel c dim C` unfolds — using only the parse facts above — to
 
@@ -194,12 +179,12 @@ theorem outcomes_row_is_a_born_bound
       ≤ (eventProb de fuel c dim
           (c_eval C (Assertion.toVec de fuel c dim pre
             * (Assertion.toVec de fuel c dim pre)ᴴ)) pr).re := by
-  -- ★ ONE ROUTE: the generic unfolding in `QParamSpec/OutcomesBornBound.lean`, so every
+  -- ONE ROUTE: the generic unfolding in `QParamSpec/OutcomesBornBound.lean`, so every
   -- paper's final theorem consumes its parsed row through the SAME lemma.
   exact specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound
     hbind hass hout trivial hMeasuredOutcomesRow
 
-/-- ★★★★★★★ **GIDNEY 2025 FACTORS `N` — AND THE `.prog` ROW IS WHAT PAYS FOR IT.**
+/-- **GIDNEY 2025 FACTORS `N` — AND THE `.prog` ROW IS WHAT PAYS FOR IT.**
 
 * **(A)** `hMeasuredOutcomesRow` — the artifact's own obligation, read off `Gidney2025.prog` by
   `qparmspec_def` (`gTopReq`) and USED, not restated.
@@ -214,7 +199,7 @@ Conclusion, both halves about the SAME event — the one the artifact's `outcome
    bound, over the LOWERED program `C`; and
 2. every record satisfying it determines a proper nontrivial divisor of `N`.
 
-★ `hMeasuredOutcomesRow` is consumed by (1) and nothing else supplies a Born bound, so deleting it breaks the
+`hMeasuredOutcomesRow` is consumed by (1) and nothing else supplies a Born bound, so deleting it breaks the
 theorem — which is exactly what `conjunct2_needs_no_prog_control` shows the first draft failed. -/
 theorem gidney2025_factors_N
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
@@ -238,7 +223,7 @@ theorem gidney2025_factors_N
   rw [hEH v hv]
   exact factor_from_short_dlog N d p q hN hd hp hq
 
-/-! ## §7 THE PAPER'S ASSUMPTION LEDGER — what closing `hMeasuredOutcomesRow` will cost -/
+/-! ## §7 The paper's assumption ledger — what closing `hMeasuredOutcomesRow` will cost -/
 
 /-- The three things arXiv:2505.15917 does **not** prove, bundled.  Closing the artifact's
 `outcomes` row means discharging the quantum analysis that rests on exactly these. -/
@@ -251,7 +236,7 @@ structure PaperAssumptionLedger (dev : Nat → Nat) (eps m : Nat)
   /-- The Coppersmith mod-`MP` step (main.tex l.~543, "I'll continue … pretending"). -/
   coppersmith : CoppersmithModMPApproximation m qftErr
 
-/-! ## §8 ANTI-VACUITY CONTROLS -/
+/-! ## §8 Anti-vacuity controls -/
 
 /-- **CONTROL (1) — THE RSA SETTING IS INHABITED.**  `N = 15 = 3·5`, `d = 3 + 5 - 2 = 6`. -/
 theorem rsa_setting_inhabited :
@@ -270,10 +255,10 @@ theorem paper_ledger_satisfiable :
   , masking := le_of_eq (by norm_num)
   , coppersmith := by unfold CoppersmithModMPApproximation; norm_num }
 
-/-- ⚠ **CONTROL (4) — THE VACUITY OF THE RETRACTED DRAFT, AS A THEOREM.**  The old §6's non-trivial
-conjunct proves with NO artifact hypothesis at all: only `hEH` and arithmetic.  Contrast the
-current §6, whose conjunct (1) is a Born bound that `hMeasuredOutcomesRow` alone supplies.  Kept compiled so the
-defect cannot be re-introduced silently. -/
+/-- **CONTROL (4) — THE VACUOUS FORM, AS A THEOREM.**  The non-trivial conjunct of the vacuous
+form described in §6 proves with NO artifact hypothesis at all: only `hEH` and arithmetic.
+Contrast §6, whose conjunct (1) is a Born bound that `hMeasuredOutcomesRow` alone supplies.
+Compiled so the defect cannot be introduced silently. -/
 theorem conjunct2_needs_no_prog_control {α : Type}
     (good : α → Prop) (recover : α → Nat) (d N p q : Nat)
     (hEH : EHRecoversShortDlog good recover d)

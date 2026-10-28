@@ -16,7 +16,7 @@ No Lean module checks the files of this folder.
 From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_machine_parameters
+python3 -m unittest ftq_vm.test_machine_parameters
 ```
 
 Use the parameters and machine declared by this example. Negative controls are
@@ -37,9 +37,9 @@ black-box gadget composition is tested by the existing GadgetServices/CallMemory
 Run from the repository root:
 
 ```powershell
-python -m unittest ftq_vm.test_machine_parameters
+python3 -m unittest ftq_vm.test_machine_parameters
 dune runtest --root ftq_vm/ocaml
-python -m ftq_vm.sysprog FormalRV/Examples/MachineParameters/ancilla_overlap.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/MachineParameters/ancilla_overlap.sysprog
 ```
 
 The first command executes all 25 valid files and 25 invalid counterparts with the Python VM and

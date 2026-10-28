@@ -1,14 +1,19 @@
-import FormalRV.QParamPPM.QuarterRotEncapsulation
+import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 import FormalRV.QParamSpecPPM.Semantics.CleanLowering
 
 /-!
-# ★★★★★ THE H LOOP — `for 0 ≤ i < n:` OF THE PPM `H` CELL ENCAPSULATES `n` HADAMARDS
+# The `H` loop: `n` compiled PPM `H` cells encapsulate `n` Hadamards
 
-The owner's rule: never reason about the `2^(9n)` measurement branches of `n` compiled Hadamards.
-The `H` cell is proved ONCE (`hCell_encapsulates`: three quarter-rotations on clean ancillas are
-`H_Q` up to a resource-local junk), and this file folds that ONE fact along a loop with the
-generic fold rule `encapsulatesGateOn_foldl_from_skip`.  What the fold rule wants — and what
-this file discharges from WIRE ARITHMETIC ALONE — is:
+This module proves that a loop `for 0 ≤ i < n:` of compiled PPM `H` cells lowers `n` Hadamards up
+to the folded junk, on inputs clean on the shared ladder ancilla and every record
+(`hLoop_lowers`, and `hLoop_lowers_affine` for the `.prog` layout `H` on `off + k`).  The wire
+hypotheses are collected in `LoopWires`.
+
+No reasoning is done about the `2^(9n)` measurement branches of `n` compiled Hadamards.  The `H`
+cell is proved once (`hCell_encapsulates`: three quarter-rotations on clean ancillas are `H_Q` up
+to a resource-local junk), and this file folds that fact along a loop with the generic fold rule
+`encapsulatesGateOn_foldl_from_skip`.  The fold rule's obligations are discharged from wire
+arithmetic alone:
 
 | obligation | discharged by |
 |---|---|
@@ -16,19 +21,18 @@ this file discharges from WIRE ARITHMETIC ALONE — is:
 | trip `k`'s junk commutes with trip `j`'s gate | `qrJunk_commutes_onWire`: `Q j` is none of `k`'s ancillas/records |
 | trip `k` leaves trip `j`'s clean set clean | `qrJunk_keeps_clean` ×3 and `cleanOn_conjBy_pad`: `k`'s wires miss `j`'s records, and `M` is untouched by the junk |
 
-⚠ THE LADDER ANCILLA `M` IS SHARED BY EVERY TRIP.  That is why the fold rule carries the STRONG
+The ladder ancilla `M` is shared by every trip.  That is why the fold rule carries the strong
 preservation hypothesis (`CleanOn (W k) ρ → CleanOn (W j) ρ → CleanOn (W j) (c_eval (F k) ρ)`):
-trip `k` may only be trusted to return `M` clean when it FOUND `M` clean, which is exactly what
-`hCell_encapsulates` says and exactly what a cleanliness-free fold could not use.
+trip `k` returns `M` clean only when it found `M` clean, which is what `hCell_encapsulates` says.
 
-★ THE WIRES ARE ABSTRACT FUNCTIONS OF THE TRIP INDEX (`Q i`, `A i k`, `R i m`, shared `M`) so
-that ONE theorem serves the program loop (`Q i = off + i`), the `nparH` gadget loop
+The wires are abstract functions of the trip index (`Q i`, `A i k`, `R i m`, shared `M`) so that
+one theorem serves the program loop (`Q i = off + i`), the `nparH` gadget loop
 (`Q i = off + base + i`) and any relabelling the emitter chooses.  The hypotheses are three list
 statements — in range, no duplicates within a trip, disjoint across trips — each of which is an
 `omega` at any concrete affine instantiation.
 
-★ THE TRIP BODY IS ALSO ABSTRACT (`F k`, with `c_eval (F k) = c_eval (hCellF … k)` pointwise),
-because the artifact's body is one FLAT right-nested chain of fifteen leaves while the proved
+The trip body is also abstract (`F k`, with `c_eval (F k) = c_eval (hCellF … k)` pointwise),
+because the artifact's body is one flat right-nested chain of fifteen leaves while the proved
 cell is grouped by rotation — `c_eval` cannot tell them apart, `rw` can.
 -/
 set_option autoImplicit false
@@ -43,7 +47,7 @@ open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamSpecPPM.Junk
 open Matrix
 
-/-! ## §1 THE WIRES OF A TRIP -/
+/-! ## §1 The wires of a trip -/
 
 /-- Trip `i`'s nine record slots: `R i 0 … R i 8`, three per rotation `(rr, r0, r1)`. -/
 def hCellRec (R : Nat → Nat → Nat) (i : Nat) : List Nat :=
@@ -59,7 +63,7 @@ ancilla, then the private twelve. -/
 def hCellWires (Q : Nat → Nat) (M : Nat) (A R : Nat → Nat → Nat) (i : Nat) : List Nat :=
   Q i :: M :: hCellPriv A R i
 
-/-- The wires trip `i` must FIND clean: the shared ancilla and its own records.  ⚠ Not the
+/-- The wires trip `i` must FIND clean: the shared ancilla and its own records.  Not the
 rotation ancillas — each is reset by its own `mzInto`. -/
 def hCellClean (M : Nat) (R : Nat → Nat → Nat) (i : Nat) : List Nat :=
   M :: hCellRec R i
@@ -80,7 +84,7 @@ noncomputable def hCellJ (dim : Nat) (A R : Nat → Nat → Nat) (i : Nat) :
   hCellJunk dim (A i 0) (R i 0) (R i 1) (R i 2) (A i 1) (R i 3) (R i 4) (R i 5)
     (A i 2) (R i 6) (R i 7) (R i 8)
 
-/-! ## §2 WIRE ARITHMETIC, ONCE -/
+/-! ## §2 Wire arithmetic, once -/
 
 /-- From one trip's `Nodup`: the data wire and the ladder ancilla miss every private wire, and
 miss each other. -/
@@ -147,7 +151,7 @@ theorem data_misses_clean (H : LoopWires dim n Q M A R) {k j : Nat} (hk : k < n)
 
 end LoopWires
 
-/-! ## §3 THE THREE FOLD OBLIGATIONS -/
+/-! ## §3 The three fold obligations -/
 
 /-- **(leaf)** Trip `k` encapsulates `H (Q k)` — `hCell_encapsulates` at trip `k`'s wires. -/
 theorem hCellF_encapsulates {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat → Nat → Nat}
@@ -174,7 +178,7 @@ theorem hCellJ_commutes {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat →
   · exact qrJunk_commutes_onWire hQj hA2 hR6 hR7 hR8 (onWire_H dim (Q j))
 
 /-- **(preservation)** Trip `k`, on an input clean on ITS wires, leaves a different trip `j`'s
-clean set clean.  ★ This is where the shared `M` is paid for: the trip is rewritten to
+clean set clean.  This is where the shared `M` is paid for: the trip is rewritten to
 `junk ∘ H_(Q k)` by the leaf — which needs `M` clean on entry — and the junk then provably
 touches only `k`'s own ancillas and records. -/
 theorem hCellF_preserves {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat → Nat → Nat}
@@ -199,9 +203,9 @@ theorem hCellF_preserves {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat �
     exact ⟨hwd, hwp _ (by simp [hCellPriv]), hwp _ (by simp [hCellPriv]),
       hwp _ (by simp [hCellPriv]), hwp _ (by simp [hCellPriv])⟩
 
-/-! ## §4 ★★★★★ THE LOOP -/
+/-! ## §4 The loop -/
 
-/-- ★★★★★ **`n` COMPILED `H` CELLS LOWER `n` HADAMARDS, UP TO THE FOLDED JUNK, ON INPUTS CLEAN
+/-- **`n` COMPILED `H` CELLS LOWER `n` HADAMARDS, UP TO THE FOLDED JUNK, ON INPUTS CLEAN
 ON `M` AND EVERY RECORD.**
 
 The trip bodies `F k` are whatever the artifact lowers to, tied to the proved cell only through

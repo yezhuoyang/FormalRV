@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepMid
 
 /-!
-Forward third-loop step, statements 9-11: the saved-sign modular add-back through its parsed
-conditional row (one record branch at a time), then the two uncopies through their parsed
-cascade rows, on a retained pair-sum marginal. The uncopies commute with every branch of the
-saved record.
+# Forward third-loop step, statements 9-11: add-back and uncopies
+
+This module covers statements 9-11 of the forward third-loop step on a retained pair-sum marginal: the
+saved-sign modular add-back through its parsed conditional row, one record branch at a time
+(`back_rows`, `back_pair`, `back_stage`), then the two uncopies through their parsed cascade rows
+(`uncopy_pair`, `uncopy_stage`). The add-back's placement is `backVals`/`backCtx`, its clean input cells
+`backCells`, and its output label and phase of a reading of the saved sign `backL` and `backPhase`. The
+uncopies commute with every branch of the saved record (`uncopy_branch`).
 -/
 
 set_option autoImplicit false
@@ -21,10 +25,11 @@ open FormalRV.QParamSpec.SeqBasisWriter (labelOf expand_outerOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareLoop3LookupContract (StepLayout)
-open HoareLoop3A2Lowering (backBase backC copyC)
+open HoareLoop3A2Lowering (backBase backC)
+open HoareLoop3CopyContract (copyC)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open ReadoutGraphSupport (Meets Supported evalLin marginal_stage meets_invariant)
-open HoareUnloop3StepCells (selectLin)
+open HoareUnloop3StepCells (selectLin accW)
 open HoareModAddBackChain (wrap result)
 
 /-! ### The add-back's placement -/
@@ -72,10 +77,6 @@ theorem back_rows (B : Nat) (c : Ctx) (v : String → Nat)
 
 /-! ### Admission and labels -/
 
-/-- The helper's rail 1 word. -/
-def rail1W (v : String → Nat) (f : Nat → Bool) : Nat :=
-  bitWord (fun k ↦ f (v "helpBase" + (3 * k + 1))) (v "ell" + 1)
-
 /-- The add-back's clean input cells: flag, rails 0 and 2, local records and the saved record. -/
 def backCells (v : String → Nat) : List (Nat × Bool) :=
   (v "helpBase" + ModAddBackRow.flagW (v "ell"), false) ::
@@ -117,7 +118,7 @@ theorem backCells_off (v : String → Nat) (g : Geo v) :
 theorem input_facts (v : String → Nat) (g : Geo v) (f : Nat → Bool)
     (hf : Meets (backCells v) f) :
     HoareModAddBackLabels.InputFacts (v "helpBase") (v "ell") (backBase v)
-      (v "rslot" - backBase v) (rail1W v f) f := by
+      (v "rslot" - backBase v) (accW v f) f := by
   have := g.slot
   have mem (p : Nat × Bool) (hp : p ∈ backCells v) : f p.1 = p.2 := hf p hp
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -140,20 +141,20 @@ theorem input_facts (v : String → Nat) (g : Geo v) (f : Nat → Bool)
 /-- The add-back's output label of a reading of the saved sign. -/
 def backL (v : String → Nat) (m : Nat) (f : Nat → Bool) : Nat → Bool :=
   HoareModAddBackFamily.label (v "helpBase") (v "ell") (backBase v) (v "rslot" - backBase v)
-    (bitWord f (v "dim")) (result (v "ell") (v "modulus") (rail1W v f)) m
+    (bitWord f (v "dim")) (result (v "ell") (v "modulus") (accW v f)) m
 
 /-- The add-back's phase of a reading of the saved sign. -/
 noncomputable def backPhase (v : String → Nat) (m : Nat) (f : Nat → Bool) : ℂ :=
-  (-1 : ℂ) ^ (m * wrap (v "ell") (rail1W v f))
+  (-1 : ℂ) ^ (m * wrap (v "ell") (accW v f))
 
 theorem input_vec (v : String → Nat) (g : Geo v) (f : Nat → Bool)
     (hf : Meets (backCells v) f) :
     f_to_vec (v "dim") (HoareModAddBackSourceConsume.inputLabel (backVals v)
-      (bitWord f (v "dim"), rail1W v f)) = f_to_vec (v "dim") f := by
+      (bitWord f (v "dim"), accW v f)) = f_to_vec (v "dim") f := by
   apply f_to_vec_congr
   intro q hq
   exact (HoareModAddBackBasisLabels.input_label (v "dim") (v "helpBase") (v "ell") (backBase v)
-    (v "rslot" - backBase v) (rail1W v f) f
+    (v "rslot" - backBase v) (accW v f) f
     (HoareLoop3A2ArithmeticLabels.input_cells _ _ _ _ _ f (input_facts v g f hf)) q hq).symm
 
 /-! ### The add-back on a pair -/
@@ -175,7 +176,7 @@ theorem back_pair (B : Nat) (c : Ctx) (v : String → Nat)
       (backVals v "bits") (backVals v "cb") (backVals v "rOff") :=
     HoareLoop3A2Parameters.back_layout v h
   let canon : Bool → HoareModAddBackFamily.Index := fun z ↦
-    (bitWord (if z then f' else f) (v "dim"), rail1W v (if z then f' else f))
+    (bitWord (if z then f' else f) (v "dim"), accW v (if z then f' else f))
   have hcan : ∀ i ∈ (Finset.univ : Finset Bool),
       canon i ∈ HoareModAddBackFamily.indices (backVals v "dim") (backVals v "bits") := by
     intro i _
@@ -247,7 +248,7 @@ theorem backL_keep (v : String → Nat) (g : Geo v) (m : Nat) (f : Nat → Bool)
 
 theorem rail1W_congr (v : String → Nat) (f f' : Nat → Bool)
     (h : ∀ k < v "ell" + 1, f (v "helpBase" + (3 * k + 1)) = f' (v "helpBase" + (3 * k + 1))) :
-    rail1W v f = rail1W v f' :=
+    accW v f = accW v f' :=
   bitWord_congr _ _ _ h
 
 theorem backL_congr (v : String → Nat) (g : Geo v) (m : Nat) (f f' : Nat → Bool)
@@ -255,7 +256,7 @@ theorem backL_congr (v : String → Nat) (g : Geo v) (m : Nat) (f f' : Nat → B
     ∀ q, q < v "dim" → q ∉ midRecs v → backL v m f q = backL v m f' q := by
   have := g.help_addr; have := g.addr_pp; have := g.pp_cb; have := g.back_eq
   have := g.slot; have := g.slot_dim; have := g.pow_gt
-  have hr : rail1W v f = rail1W v f' := rail1W_congr v f f' (fun k hk ↦
+  have hr : accW v f = accW v f' := rail1W_congr v f f' (fun k hk ↦
     hoff _ (by omega) (fun hm ↦ by have := (mem_midRecs v g _).mp hm; omega))
   intro q hq hqm
   unfold backL HoareModAddBackFamily.label HoareConstAddCoherent.labIn
@@ -295,9 +296,9 @@ theorem back_stage (B : Nat) (c : Ctx) (v : String → Nat)
         backPhase v m.val e * star (backPhase v m.val e') * (1 / 2 : ℂ)
       have := g.help_addr; have := g.addr_pp; have := g.pp_cb; have := g.pow_gt
       have := g.back_eq
-      have r1 : rail1W v f = rail1W v e := rail1W_congr v f e (fun k hk ↦
+      have r1 : accW v f = accW v e := rail1W_congr v f e (fun k hk ↦
         (hoff _ (by omega) (fun hm ↦ by have := (mem_midRecs v g _).mp hm; omega)).1)
-      have r2 : rail1W v f' = rail1W v e' := rail1W_congr v f' e' (fun k hk ↦
+      have r2 : accW v f' = accW v e' := rail1W_congr v f' e' (fun k hk ↦
         (hoff _ (by omega) (fun hm ↦ by have := (mem_midRecs v g _).mp hm; omega)).2)
       unfold backPhase
       rw [r1, r2])

@@ -2,9 +2,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerPro
 import FormalRV.QParamSpec.Hoare.PairRange
 
 /-!
-Coherent power-product preparation. The proof uses the existing gate actions and the same
-two loops and arithmetic invariants as `Semantic.PowerProduct`, with the canonical Hoare
-range rule. It retains off-diagonal pairs rather than inferring coherence from basis densities.
+# Coherent power-product preparation
+
+This module proves the coherent action of the power-product preparation on arbitrary pairs and finite
+superpositions (`inner_pair`, `outer_pair`, `whole_pair`, `whole_superposition`). The proof uses the
+gate actions, the two loops and the arithmetic invariants of this folder's `PowerProduct` module with
+the canonical Hoare range rule, and keeps
+off-diagonal pairs rather than inferring coherence from basis densities. `parsed_call_lower` shows that
+this command is the lowering of the parsed gadget call.
 -/
 
 set_option autoImplicit false
@@ -17,7 +22,7 @@ open FormalRV.QParam
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 

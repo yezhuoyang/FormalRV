@@ -25,7 +25,7 @@ open FormalRV.QParamPPM.QuarterRotEncapsulation (mzIntoComC)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
-/-- ★ **A record-controlled block**: the body's command under the record's wire. -/
+/-- **A record-controlled block**: the body's command under the record's wire. -/
 theorem AllocatedAs.condM {cfg : Placement} {st st' : ACursor} {ae : ArrEnv} {dim : Nat}
     {env : VarEnv} {p : QParamPPMAST} {C : BaseCom dim} (name wire : GExpr)
     (hlookup : (st.cmap.find? (fun e ↦ e.1 == name)).map Prod.snd = some wire)
@@ -97,8 +97,8 @@ theorem cz_allocated (s : ACursor) (site m : Nat → GExpr) (u v : GExpr)
     (h01 : m 0 ≠ m 1) (h23 : m 2 ≠ m 3) (h45 : m 4 ≠ m 5) :
     AllocatedAs cfg s (czAfter cfg s m) ae dim env
       (QParamPPMAST.seqAll (czList site m u v)) (czCom cfg ae dim env s site m u v) :=
-  allocated_append (NamedQuarterAllocation.allocated cfg s ae dim env (site 0) _ _ h01 _)
-    (allocated_append (NamedQuarterAllocation.allocated cfg _ ae dim env (site 1) _ _ h23 _)
+  QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ (NamedQuarterAllocation.allocated cfg s ae dim env (site 0) _ _ h01 _)
+    (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ (NamedQuarterAllocation.allocated cfg _ ae dim env (site 1) _ _ h23 _)
       (NamedQuarterAllocation.allocated cfg _ ae dim env (site 2) _ _ h45 _))
 
 /-- The cursors after each `CZ` block. -/
@@ -116,7 +116,7 @@ variable (site : Nat → GExpr) (a b c : GExpr)
 noncomputable def zFrame (x : GExpr) : BaseCom dim :=
   frameCom ae dim env cfg.ancBase cfg.dataOff [⟨x, .z, .q⟩]
 
-/-- ★ The command the scoped `|CCZ>` template allocates to. -/
+/-- The command the scoped `|CCZ>` template allocates to. -/
 noncomputable def cczAllocCom : BaseCom dim :=
   let M := cfg.measAnc.eval env ae
   let W := fun k : Nat ↦ (cczRec cfg st m k).eval env ae
@@ -142,7 +142,7 @@ noncomputable def cczAllocCom : BaseCom dim :=
     (Com.useq (Com.meas (W 0) (Com.meas (W 2) (F b) Com.cskip) Com.cskip)
       (Com.meas (W 1) (Com.meas (W 2) (F a) Com.cskip) Com.cskip)))))))))))))))
 
-/-- ★★ **The scoped `|CCZ>` template allocates to `cczAllocCom`**, for distinct keys. -/
+/-- **The scoped `|CCZ>` template allocates to `cczAllocCom`**, for distinct keys. -/
 theorem ccz_allocated (hm : Function.Injective m) :
     AllocatedAs cfg st (cczAfter cfg st m) ae dim env
       (QParamPPMAST.seqAll (cczList site m a b c))

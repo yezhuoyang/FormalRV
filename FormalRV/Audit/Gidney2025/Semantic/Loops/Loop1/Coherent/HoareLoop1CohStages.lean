@@ -2,15 +2,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohAdde
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Readout.HoareLoop1ReadoutGraph
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1ProductRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1CopyRows
-import FormalRV.Audit.Semantic.Shared.Arithmetic.PhaseProducts.HoarePowerProductContracts
+import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareLeafContracts
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoarePowerProductRelease
 
 /-!
-The stages of a `gLoop1` window as branch-invariant stages. Each callee is read through its
-parsed row on every family of labels it admits (the copy and uncopy `cxCascade`, `powerProduct`,
-the placed `gidneyAddNoCarry`, `powerProductRelease`); the table and the vent are the parent's
-own statements. Every label map commutes with writes to the record region (`frames_*`), so the
-stage conditions hold on the labels cut to the register.
+# Stages of a `gLoop1` window as branch-invariant stages
+
+This module reads the stages of a `gLoop1` window as branch-invariant stages. Each callee is read through
+its parsed row on every family of labels it admits: the copy and uncopy `cxCascade` (`copy_rows`),
+`powerProduct` (`pp_rows`), the placed `gidneyAddNoCarry` (`adder_rows`) and `powerProductRelease`
+(`release_rows`); the table and the vent are the parent's own statements (`table_rows`, `vent_rows`).
+Every label map commutes with writes to the record region (`frames_*`), so the stage conditions hold on
+the labels cut to the register (`stage_frames`, `rows_of_reading`).
 -/
 
 set_option autoImplicit false
@@ -134,7 +137,7 @@ theorem superOf_trunc {dim : Nat} {ι : Type} (S : Finset ι) (a : ι → ℂ) (
   unfold superOf
   simp only [outerOf_trunc]
 
-/-- ★ Stage rows from a reading on every family of admitted labels, on the cut labels. -/
+/-- Stage rows from a reading on every family of admitted labels, on the cut labels. -/
 theorem rows_of_reading {dim : Nat} (C : BaseCom dim) (R B : List Nat)
     (Adm : (Nat → Bool) → Prop) (φ : (Nat → Bool) → ℂ) (π₀ : (Nat → Bool) → Nat → Bool)
     (hread : ∀ (b : Bool → ℂ) (Fm : Bool → Nat → Bool), (∀ z, Adm (Fm z)) →
@@ -155,7 +158,7 @@ theorem rows_of_reading {dim : Nat} (C : BaseCom dim) (R B : List Nat)
   simp only [hφT] at e
   exact e
 
-/-- ★ A stage whose map commutes with writes to the records, read on the cut labels. -/
+/-- A stage whose map commutes with writes to the records, read on the cut labels. -/
 theorem stage_frames {dim cb : Nat} {ι : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hB : ∀ w ∈ B, w < dim) (hR : ∀ w ∈ R, w < dim)
     (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w) (hWR : ∀ w ∈ R, ∀ q ∈ W, q ≠ w)
@@ -202,7 +205,7 @@ theorem copy_frames : FramesIn (fun s ↦ v "cb" ≤ s) (copyAct v j) := by
     (fun i hi ↦ by omega) (fun i hi ↦ by omega) (fun i hi ↦ by omega))
 
 include G hj in
-/-- ★ the copy (and uncopy) stage rows, from the `cxCascade` row on every family -/
+/-- the copy (and uncopy) stage rows, from the `cxCascade` row on every family -/
 theorem copy_rows (F : Nat) (c : Ctx) (B : List Nat) :
     ∀ f g, True → True →
       forgetRest (v "dim") ([] ++ B) (c_eval (copyCommand v j) (outerOf (v "dim") f g)) =
@@ -225,7 +228,7 @@ theorem pp_frames : FramesIn (fun s ↦ v "cb" ≤ s) (ppAct (v "w1") (v "addrBa
     G.addr_pp)).mono (fun _ hs ↦ le_trans G.pp_cb hs)
 
 include G j in
-/-- ★ the power-product stage rows, from the `powerProduct` row on every clean family -/
+/-- the power-product stage rows, from the `powerProduct` row on every clean family -/
 theorem pp_rows (F : Nat) (c : Ctx) (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (B : List Nat) :
     ∀ f g, PpClean v f → PpClean v g →
       forgetRest (v "dim") ([] ++ B) (c_eval (ppCommand v) (outerOf (v "dim") f g)) =
@@ -262,7 +265,7 @@ theorem table_frames (aenv : ArrEnv) : FramesIn (fun s ↦ v "cb" ≤ s) (tblAct
     (fun i hi ↦ by omega))
 
 include G in
-/-- ★ the table stage rows: the parent's own inline `CX` statements -/
+/-- the table stage rows: the parent's own inline `CX` statements -/
 theorem table_rows (aenv : ArrEnv) (B : List Nat) :
     ∀ f g, True → True →
       forgetRest (v "dim") ([] ++ B) (c_eval (tableCommand v j aenv) (outerOf (v "dim") f g)) =
@@ -288,7 +291,7 @@ theorem adder_frames :
   exact framesIn_of_frames (frames_addAct _ _ _ (by omega))
 
 include G hj in
-/-- ★ the adder stage rows, from the placed `gidneyAddNoCarry` row at `dlogBase` -/
+/-- the adder stage rows, from the placed `gidneyAddNoCarry` row at `dlogBase` -/
 theorem adder_rows (F : Nat) (c : Ctx) (B : List Nat) :
     ∀ f g, AdderAdm (v "D" - 2) (v "cb" + j * HoareLoop1LookupContract.recordStride v)
         (v "dlogBase") f →
@@ -357,7 +360,7 @@ theorem vent_family (aenv : ArrEnv) (m : Nat) {ι : Type} (S : Finset ι) (β : 
   | zero =>
     intro _
     show superOf (v "dim") S β _ = _
-    refine superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
+    refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
     simp
   | succ n ih =>
     intro hn
@@ -370,7 +373,7 @@ theorem vent_family (aenv : ArrEnv) (m : Nat) {ι : Type} (S : Finset ι) (β : 
       cif_phase_superOf (v "dim") S _ _ (mxBase v j + n) (by rw [mxBase_eq]; omega)
         (zRow v j aenv n) (zph v (arrAt aenv "Tanf") j n) (zRow_pair v aenv G j n)
         (m.testBit n) (fun x hx ↦ hF x hx n (by omega))]
-    refine superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
+    refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
     dsimp only
     rw [Finset.prod_range_succ, mul_assoc]
 
@@ -387,7 +390,7 @@ theorem key_bit (a n m : Nat) (f : Nat → Bool) (h : keyL (strideWires a 1 n) f
   exact e
 
 include G hj in
-/-- ★ the vent's keyed rows: on a pair of labels reading one record word, the vent is the
+/-- the vent's keyed rows: on a pair of labels reading one record word, the vent is the
 diagonal phase `ventPhi` -/
 theorem vent_rows (aenv : ArrEnv) (R B : List Nat) :
     ∀ m < 2 ^ (strideWires (mxBase v j) 1 (v "D")).length, ∀ f g, True → True →
@@ -418,7 +421,7 @@ theorem vent_rows (aenv : ArrEnv) (R B : List Nat) :
           (fun z ↦ if z then g else f)
       unfold ventCommand
       rw [e]
-      refine superOf_congr_amp _ _ _ _ _ (fun z _ ↦ ?_)
+      refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun z _ ↦ ?_)
       cases z
       · simp only [Bool.false_eq_true, if_false]
         rw [hphi f hkf]
@@ -443,7 +446,7 @@ theorem release_frames :
     (v "ppBase") G.addr_pp)).mono (fun _ hs ↦ le_trans G.pp_cb hs)
 
 include G hj in
-/-- ★ the release stage rows, from the `powerProductRelease` row on every admitted family -/
+/-- the release stage rows, from the `powerProductRelease` row on every admitted family -/
 theorem release_rows (F : Nat) (c : Ctx) (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (B : List Nat) :
     ∀ f g, RelAdm v j f → RelAdm v j g →
       forgetRest (v "dim") (HoareAddNoCarryCoherent.recs (relBase v j) (lk v) ++ B)

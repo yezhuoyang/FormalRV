@@ -34,8 +34,8 @@ deduplicated.
 Validation:
 
 ```sh
-python -m unittest ftq_vm.test_guard_assembly
-python -m unittest discover -s ftq_vm
+python3 -m unittest ftq_vm.test_guard_assembly
+python3 -m unittest discover -s ftq_vm
 ```
 
 ## Check this example
@@ -43,7 +43,7 @@ python -m unittest discover -s ftq_vm
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_guard_assembly
+python3 -m unittest ftq_vm.test_guard_assembly
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

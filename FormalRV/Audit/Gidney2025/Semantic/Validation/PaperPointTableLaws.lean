@@ -1,18 +1,26 @@
-/-
-  FormalRV.Audit.Gidney2025.PaperPointTables, the table laws — the two table-law conjuncts
-  (leaves 57 and 58) of the parsed top `requires` at the RSA-2048 paper point `pctx` of
-  `PaperPointTables`.
-
-  §1  the evaluator `evp` and the value lemmas at fuel `F + 44000`.
-  §2  one lemma per clause of leaf 57, symbolic in every bound variable; the two leaves.
-
-  The clause shapes (`cL1`, …, `cL58`, `leaf57_eq`, `leaf58_eq`) are the parsed syntax, shared with
-  `WitnessTablesAt`.  Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem
-  `RSA2048Residue.primes_bounds` at the bound index `i < 21696`; nothing is enumerated.  No `sorry`,
-  no `axiom`, no `native_decide`; `decide` only discharges string-literal name disequalities inside
-  `evp`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointTables
+
+/-!
+# The two table-law conjuncts at the RSA-2048 paper point
+
+This module proves the two table-law conjuncts (leaves 57 and 58) of the parsed top `requires` at the
+RSA-2048 paper point `pctx` of `PaperPointTables`, in the same namespace. `leaf57_holds` gives every
+per-prime table law (loop-1, loop-3 forward, negated and coherent-pair, loop-4 blocks, and the transposed
+phase tables) for all `21696` primes, and `leaf58_holds` shows that the top table reads back
+`lookup1(P, mx, D, w1, P, j, addr)`, both at every fuel above `44000`.
+
+## Section map
+
+- §1 the evaluator `evp` and the value lemmas at fuel `F + 44000`;
+- §2 one lemma per clause of leaf 57, symbolic in every bound variable, and the two leaves.
+
+## Conventions
+
+The clause shapes (`cL1`, …, `cL58`, `leaf57_eq`, `leaf58_eq`) are the parsed syntax, shared with
+`WitnessTablesAt`. Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem
+`RSA2048Residue.primes_bounds` at the bound index `i < 21696`; nothing is enumerated. `decide` only
+discharges string-literal name disequalities inside `evp`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,8 +31,7 @@ namespace FormalRV.Audit.Gidney2025.PaperPointTables
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
-open FormalRV.QParamSpec.BasisRail (bitN toN_cast valN_mod valN_sub valN_mul valN_pow valN_lit
-  valN_shr holds_eq holds_lt holds_le bit_value_gen)
+open FormalRV.QParamSpec.BasisRail (bitN valN_mod valN_sub valN_pow valN_shr holds_eq holds_lt holds_le bit_value_gen)
 open FormalRV.Audit.Gidney2025.WitnessPoint (leaf gAdmDefs gAdmDefs_is_gDefs)
 open FormalRV.Audit.Gidney2025.WitnessTables (anfTab anfFoldN_anfTab tbarOf tbarOf_bitN)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFuel lookupVal_value_at)
@@ -35,19 +42,16 @@ open FormalRV.Audit.Gidney2025.HoareLoop3Values (lookup3c_app_value lookup3a_app
 open FormalRV.Audit.Gidney2025.HoareContributionValues
   (windowContribution windowContribution_le lookup4_app_value modInv_app_value)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
-open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_self lv_withVar_ne ev_pow
-  natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and
-  val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c
-  cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
+open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_ne natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
 open FormalRV.Shor.Witness.RSA2048Residue (primes gens dwT primes_bounds)
 
 /-! ## §1  The evaluator and the value lemmas at fuel `F + 44000` -/
 
-/-- ★ evaluate a fuel-free arithmetic `SExpr` in a paper-point context to a natural number: every
+/-- evaluate a fuel-free arithmetic `SExpr` in a paper-point context to a natural number: every
 subtraction is discharged as a natural one by `omega`, then the two sides compare in `ℕ`. -/
 macro "evp" : tactic => `(tactic| (simp (disch := first | omega | decide) only [evalF_add_any,
-    evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, ev_pow, evalF_fdiv_any,
-    lv_withVar_self, lv_withVar_ne, sv, sl,
+    evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, evalF_pow_any, evalF_fdiv_any,
+    lookupVar_withVar_shadows, lv_withVar_ne, sv, sl,
     pv_P, pv_W1, pv_w1, pv_D, pv_w3, pv_W3a, pv_W3b, pv_ell, pv_w4, pv_W4, pv_f,
     pv_trunc, pv_primeStride, pv_offL1, pv_offL3b, pv_offL3c, pv_offL4, pv_mx, pv_my, pv_cl,
     toI_natCast, zpow_natCast, ← Nat.cast_add, ← Nat.cast_mul, ← Nat.cast_pow, natCast_sub_of_le,
@@ -67,7 +71,7 @@ theorem fuelL1 : anfFuel 6 32 (2 ^ 6) + 2 ≤ 44000 := by unfold anfFuel; norm_n
 theorem fuelL3 : anfFuel 6 22 (2 ^ 6) + 2 ≤ 44000 := by unfold anfFuel; norm_num
 theorem fuelL4 : anfFuel 5 34 (2 ^ 5) + 2 ≤ 44000 := by unfold anfFuel; norm_num
 
-/-- ★ a `lookupVal` over a block holding `anfTab a W g` reads back `g addr % 2^W`. -/
+/-- a `lookupVal` over a block holding `anfTab a W g` reads back `g addr % 2^W`. -/
 theorem lv_read (F : Nat) (c : Ctx) (harr : ∀ j, c.lookupArr "Tanf" j = ((tanfR j : Nat) : ℂ))
     (a W tOff addr : Nat) (g : Nat → Nat) (hF : anfFuel a W (2 ^ a) + 2 ≤ 44000)
     (htab : ∀ s, s < 2 ^ a → tanfR (tOff + s) = anfTab a W g s) (haddr : addr < 2 ^ a)
@@ -161,7 +165,7 @@ theorem lookup4_K (F : Nat) (c : Ctx) (hc : Good c) (W I J A : SExpr) (i j a : N
     FormalRV.Shor.Witness.RSA2048.N 2015 hP hN ht (hW _) (hI _) (hJ _) (hA _)
   rwa [show F + 43990 + 5 + 5 = F + 44000 by omega] at h
 
-/-- ★ the transposed-table bit law at a block `base` whose split multiplier is `m = 2^h`. -/
+/-- the transposed-table bit law at a block `base` whose split multiplier is `m = 2^h`. -/
 theorem bit_law (F : Nat) (c : Ctx) (hc : Good c) (TbE TaE bE mHE : SExpr)
     (base b mL mH m : Nat) (hm : 2 ^ hOfR base = m) (hmL : mL < m)
     (hr : b * m + mL < 4096) (hmH : mH < 8)
@@ -173,10 +177,10 @@ theorem bit_law (F : Nat) (c : Ctx) (hc : Good c) (TbE TaE bE mHE : SExpr)
       (.cmp .eq (.app "bit" [.idx "Tbar" TbE, mHE]) (.app "bit" [.idx "Tanf" TaE, bE])) := by
   have h1 : ∀ f, SExpr.evalF gDefs f c (.idx "Tbar" TbE)
       = ((tbarR (base * 4096 + b * m + mL) : Nat) : ℂ) := by
-    intro f; rw [evalF_idx_any, hTb, toN_cast]; exact hc.tbar _
+    intro f; rw [evalF_idx_any, hTb, toN_natCast]; exact hc.tbar _
   have h2 : ∀ f, SExpr.evalF gDefs f c (.idx "Tanf" TaE)
       = ((tanfR (base + mL + m * mH) : Nat) : ℂ) := by
-    intro f; rw [evalF_idx_any, hTa, toN_cast]; exact hc.tanf _
+    intro f; rw [evalF_idx_any, hTa, toN_natCast]; exact hc.tanf _
   have hlaw := tbarOf_bitN hOfR 8 tanfR base b mL mH (by rw [hm]; exact hmL)
     (by rw [hm]; exact hr) hmH
   rw [hm] at hlaw
@@ -428,7 +432,7 @@ theorem cL3bK2_holds (F i u2 : Nat) (hi : i < 21696) (hu2 : u2 < 5) :
         (cRd_holds F i u2 k2 (13 - k2) hi hu2 (by omega) eB2 (fun a f => by evp))
         (cTb_holds F i u2 k2 (13 - k2) hu2 (by omega) eB2 (fun _ _ _ _ f => by evp))))))
 
-/-- ★★★ **LEAF 57 HOLDS AT THE PAPER POINT**: every per-prime table law of the parsed top
+/-- **LEAF 57 HOLDS AT THE PAPER POINT**: every per-prime table law of the parsed top
 `requires` (loop-1, loop-3 forward/negated/coherent-pair, loop-4 blocks, and the transposed phase
 tables), for all `21696` primes, at every fuel above `44000`. -/
 theorem leaf57_holds (F : Nat) :
@@ -440,7 +444,7 @@ theorem leaf57_holds (F : Nat) :
       (holds_and (cT3c_holds F i) (holds_allLt _ _ _ _ _ _ 5 (by evp)
         (fun u2 hu2 => holds_and (cL3bK_holds F i u2 hi hu2) (cL3bK2_holds F i u2 hi hu2)))))))
 
-/-- ★★★ **LEAF 58 HOLDS AT THE PAPER POINT**: the top table (`i := P = 21696`) reads back
+/-- **LEAF 58 HOLDS AT THE PAPER POINT**: the top table (`i := P = 21696`) reads back
 `lookup1(P, mx, D, w1, P, j, addr)`. -/
 theorem leaf58_holds (F : Nat) :
     SProp'.holds gAdmDefs (F + 44000) pctx (leaf 58) := by

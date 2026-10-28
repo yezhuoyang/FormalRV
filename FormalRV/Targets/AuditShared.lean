@@ -6,12 +6,16 @@ import FormalRV.Audit.Semantic.Shared.Composition.RecursiveDefinesAndFuel
 import FormalRV.Audit.Semantic.Shared.Composition.SpecLinesThatBindNothing
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.UniformOutcomes
-import FormalRV.Audit.Semantic.Shared.Composition.Hoare
+import FormalRV.Audit.Semantic.CrossPaper.Composition.AllShorVersionsBornBound
+import FormalRV.Audit.Semantic.CrossPaper.Composition.ShorSucceedsWithBoundedProbability
+import FormalRV.Audit.Semantic.CrossPaper.Composition.SemanticEnforcement
+import FormalRV.Audit.Semantic.CrossPaper.Composition.TableLayout
+import FormalRV.Audit.Semantic.CrossPaper.Preparation.CosetBoundary
 
 /-!
 # Build target `FormalRV.Targets.AuditShared`
 
-Cross-paper audit statements (`FormalRV/Audit/Semantic`): shared Hoare composition and readout outcomes. It imports all three papers.
+Cross-paper audit statements (`FormalRV/Audit/Semantic`): shared composition rules and readout outcomes, and the statements that compare papers.
 
 Build it with `lake build FormalRV.Targets.AuditShared`. It is part of `FormalRV.Targets.All`, not of the default target.
 -/

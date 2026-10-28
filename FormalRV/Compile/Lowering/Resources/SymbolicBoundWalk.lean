@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Resources.BoundInterval
 
-/-! Executable certified interval analysis for all cases of the R1 symbolic bound walk.
-Each recursive result contains lexical freedom and the interval law for every valuation.
-Unsupported exponent combinations and captured endpoints are explicit refusals. -/
+/-!
+# Certified symbolic bound walk
+
+This module gives executable certified interval analysis for all cases of the R1 symbolic bound walk (`walk`,
+`generate`, `boundOver`). Each recursive result carries lexical freedom and the interval law for every
+valuation (`sound`, `independent_bound`, `reservation`), and unsupported exponent combinations and captured
+endpoints are explicit refusals.
+-/
+
 namespace FormalRV.Compile.SymbolicBoundWalk
 
 open FormalRV.QEC.Parametric (IdxExpr)

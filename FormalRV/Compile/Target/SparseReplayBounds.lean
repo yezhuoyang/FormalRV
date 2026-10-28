@@ -1,7 +1,14 @@
 import FormalRV.Compile.Target.SparseReplayRefinement
 
-/-! Derive allocation ceilings from canonical sparse replay and its output bounds. Skipped
-guards reserve their decoded ceiling; no selected-branch allocation summary is assumed. -/
+/-!
+# Allocation ceilings from canonical sparse replay
+
+This module derives allocation ceilings from canonical sparse replay and its output bounds
+(`atom_monotone`, `atom_end_ceiling`, `atoms_backward`, `Derivation.backward_bound`,
+`Derivation.ceiling_bound`). Skipped guards reserve their decoded ceiling; no selected-branch
+allocation summary is assumed.
+-/
+
 namespace FormalRV.Compile.SparseReplay
 
 open GuardedPreparationCursor (Cursor)

@@ -1,6 +1,13 @@
-import FormalRV.Compile.Execution.GuardedTargetExecution
+import FormalRV.Compile.Execution.Guarded.GuardedTargetExecution
 
-/-! Additional syntax and call budgets preserve every successful independent QEC expansion. -/
+/-!
+# Target expansion stable under additional budgets
+
+This module proves that additional syntax and call budgets preserve every successful independent QEC
+expansion. `Refines` relates two results (`refl`, `bind`, `mapM`), and `expand_add`, `expand_le` and
+`denote_le` state the stability of expansion and its denotation.
+-/
+
 namespace FormalRV.Compile.TargetFuel
 
 open FormalRV.QParamQEC.Syntax GuardedTargetExecution

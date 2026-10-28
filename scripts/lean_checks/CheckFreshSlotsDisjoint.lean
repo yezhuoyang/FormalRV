@@ -3,7 +3,7 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckFreshSlotsDisjoint.lean
 
-  ⚠⚠ THE REASON THIS FILE EXISTS.  One commit ago I reported "199/227 units translate" as if reach
+  THE REASON THIS FILE EXISTS.  One commit ago I reported "199/227 units translate" as if reach
   were correctness; it was not — `recOf` did not freshen the `m` slot, and the sound number was
   14/227.  `toCircFresh` (ToCirc §5c) now allocates a distinct slot per site and a distinct BLOCK
   per loop trip, and the coverage census is back to 199/227.
@@ -13,7 +13,7 @@
   record wire a `Circ.measure` writes, and count duplicates.  A single duplicate means an XOR that
   cancels two outcomes, which is the whole defect.
 
-  ★ IT ALSO REPORTS THE WIRE RANGE, because freshness is not enough on its own: the allocated
+  IT ALSO REPORTS THE WIRE RANGE, because freshness is not enough on its own: the allocated
   record band must not overlap the data qubits, the `anc` region, or the parity ancilla.  Those are
   caller obligations and this prints what a caller has to separate.
 -/
@@ -28,7 +28,7 @@ open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- Every record wire a `Circ` writes, with loops UNROLLED at `env`.  ⚠ Unrolling is the point: a
+/-- Every record wire a `Circ` writes, with loops UNROLLED at `env`.  Unrolling is the point: a
 static walk sees one `measure` per site and would report perfect freshness for a loop that writes
 the same wire on every trip. -/
 partial def recWrites (aenv : ArrEnv) : VarEnv → Circ → List Nat
@@ -59,7 +59,7 @@ def census (ws : List Nat) : Nat × Nat × Nat × Nat × Nat :=
   let hi := ws.foldl (fun acc s => max acc s) 0
   (ws.length, d.length, worst, lo, hi)
 
-/-- ★ The `m` region starts at 2000 here, so an allocated slot is `≥ 2000` and a source record
+/-- The `m` region starts at 2000 here, so an allocated slot is `≥ 2000` and a source record
 (`c`) is below it.  Both are counted, separately. -/
 def probeUnit (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : Option (Nat × Nat × Nat) :=
   match toCircFreshInlined genv 64 (.lit 1000) (.lit 2000) (.lit 999) p with
@@ -70,7 +70,7 @@ def probeUnit (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : Option (N
       some (t, d, worst)
 
 def probe (nm : String) : IO (Nat × Nat × Nat) := do
-  -- ⚠⚠ HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
+  -- HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
   --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
   --   paper row in this report was either an abandoned orphan or an empty string.
   let txt ← try FormalRV.ProgramSource.readText (← resolveQppm nm) catch _ => pure ""
@@ -82,7 +82,7 @@ def probe (nm : String) : IO (Nat × Nat × Nat) := do
     | none => IO.println s!"  {pad nm 16} — program does not translate (see the coverage census)"
               return (0, 0, 0)
     | some (t, d, worst) =>
-      -- ⚠⚠ ZERO WRITES SATISFIES "all distinct" VACUOUSLY.  `cuccaro`/`gidney`/`modmult` are
+      -- ZERO WRITES SATISFIES "all distinct" VACUOUSLY.  `cuccaro`/`gidney`/`modmult` are
       --   LIBRARIES — gadget definitions with no top-level program — so their program body is
       --   empty and a ✅ there would be evidence of nothing.  Labelled, not counted.
       let verdict := if t == 0 then "— library: no program, VACUOUS"
@@ -91,7 +91,7 @@ def probe (nm : String) : IO (Nat × Nat × Nat) := do
       return (t, d, if t == d then 0 else 1)
 
 def main : IO Unit := do
-  -- ⚠⚠ SELF-TEST.  `recWrites` returning [] would report every file as perfectly fresh, and a
+  -- SELF-TEST.  `recWrites` returning [] would report every file as perfectly fresh, and a
   --   version that did not UNROLL would miss exactly the defect this checks.  Both are shown.
   let loopSame : Circ := .forRange "i" (.lit 0) (.lit 3) (.measure (.lit 9) (.lit 2000))
   let loopFresh : Circ := .forRange "i" (.lit 0) (.lit 3) (.measure (.lit 9) (.add (.lit 2000) (.var "i")))
@@ -106,7 +106,7 @@ def main : IO Unit := do
   IO.println ""
   let mut bad := 0
   let mut tot := 0
-  -- ⚠ WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
+  -- WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
   for nm in corpusUnits do
     let (t, _, b) ← probe nm
     tot := tot + t; bad := bad + b

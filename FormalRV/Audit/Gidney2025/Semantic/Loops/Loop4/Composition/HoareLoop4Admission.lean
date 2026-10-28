@@ -1,14 +1,22 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeRecordPrefix
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
-import FormalRV.QParamSpec.QParamCtxCongr
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.Audit.Gidney2025.Semantic.Bindings.HoareSourceFields
 
-/-! Admission for the actual fourth-loop calls. The accumulator is a word modulo
-`trunc`, at least the truncated modulus (`Mtrunc(modN, shT) ≤ trunc`, the parent row's own
-conjunct), and each iteration owns a fresh record interval. These guard proofs do not assume
-circuit correctness.
-The truncation modulus is the source's `Mtrunc(modN, shT) = modN // 2^shT` at the row's own
-`modN`, `shT` (no instance constant). -/
+/-!
+# Admission for the fourth-loop calls
+
+This module proves admission for the actual fourth-loop calls. The accumulator is a word modulo `trunc`, at
+least the truncated modulus (`Mtrunc(modN, shT) ≤ trunc`, the parent row's own conjunct), and each iteration
+owns a fresh record interval. These guard proofs do not assume circuit correctness. The truncation modulus is
+the source's `Mtrunc(modN, shT) = modN // 2^shT` at the row's own `modN`, `shT` (no instance constant).
+
+The two rows' `requires` split into a table law and an arithmetic guard (`step_requires_split`,
+`loop_requires_split`); `step_requires_of_loop`, `loop_requires_of_one_prime` and `step_requires_of_primes`
+transfer the guards from the prime loop down to each step, `prefixAccumulator` is the modular prefix of the
+loop's lookup sum, and `step_accumulator_at_prefix` and `loop_accumulator_value` show that the step output
+advances it to the accumulator in the parsed ensures.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -25,9 +33,9 @@ open ResourceProof (gDefs gGadgets gL4Req gL4StepReq gOnePrimeReq)
 open HoareUnloop3RecordSource (forwardBase loopWidth fourthWidth parentEnv)
 open HoarePrimeStepAdmission (recordWidth scratchWidth)
 
-/-! ## The two rows' `requires`: a table law, then the arithmetic guard (2026-09-15)
+/-! ## The two rows' `requires`: a table law, then the arithmetic guard
 
-Both rows ensure the LOGICAL contribution `lookup4Val`; the word the circuit adds is the ANF
+Both rows ensure the logical contribution `lookup4Val`; the word the circuit adds is the ANF
 table's, so each row's `requires` opens with the law binding the two (as `gLoop3`'s does). The
 arithmetic conjuncts are what the guards below read; the laws are read numerically by the rows'
 own proofs, at their own fuel. -/
@@ -83,13 +91,13 @@ theorem size_value (F : Nat) (c : Ctx) (v : String → Nat)
     SExpr.evalF gDefs F c sizeExpr = (stepSize v : ℂ) := by
   have vv (n : String) := valN_var gDefs F c n (v n) (hv n)
   have vh := valN_fdiv gDefs F c (.var "w4") (.lit 2) (v "w4") 2
-    (vv "w4") (valN_lit _ _ _ _) (by omega)
+    (vv "w4") (evalF_lit_any _ _ _ _) (by omega)
   have vl := valN_sub gDefs F c (.var "w4") (.fdiv (.var "w4") (.lit 2))
     (v "w4") (v "w4" / 2) (vv "w4") vh (Nat.div_le_self _ _)
-  have ph := valN_pow gDefs F c (.lit 2) _ 2 _ (valN_lit _ _ _ _) vh
-  have pl := valN_pow gDefs F c (.lit 2) _ 2 _ (valN_lit _ _ _ _) vl
+  have ph := valN_pow gDefs F c (.lit 2) _ 2 _ (evalF_lit_any _ _ _ _) vh
+  have pl := valN_pow gDefs F c (.lit 2) _ 2 _ (evalF_lit_any _ _ _ _) vl
   have pw := valN_pow gDefs F c (.lit 2) (.var "w4") 2 (v "w4")
-    (valN_lit _ _ _ _) (vv "w4")
+    (evalF_lit_any _ _ _ _) (vv "w4")
   simp only [sizeExpr, evalF_add_any, evalF_sub_any, evalF_mul_any, ph, pl, pw,
     evalF_var_any, evalF_lit_any, hv]
   simp only [stepSize, Nat.cast_sub (step_size_subtraction v), Nat.cast_add, Nat.cast_mul,
@@ -313,7 +321,7 @@ theorem prefix_value (F : Nat) (c : Ctx) (n t : Nat)
       (by rw [withVar_j_lookup _ _ _ (by decide), ht])
     rw [he, toN_natCast]
   simpa only [partialSum, foldl_range_add_eq_sum] using
-    valN_sum gDefs F c "j" (.lit j) lookupBody j _ (valN_lit _ _ _ _) (fun k _ ↦ hc k)
+    valN_sum gDefs F c "j" (.lit j) lookupBody j _ (evalF_lit_any _ _ _ _) (fun k _ ↦ hc k)
 
 theorem prefix_succ (F : Nat) (c : Ctx) (j : Nat) :
     partialSum F c (j + 1) = partialSum F c j +
@@ -322,7 +330,7 @@ theorem prefix_succ (F : Nat) (c : Ctx) (j : Nat) :
 
 /-- No prefix inequality is assumed: it follows from the parsed lookup expression.  The member's
 accumulator `acc0 < trunc` (the row's amplitude binder `Σ acc0 < trunc`) supplies `0 < trunc`, which
-the arithmetic guard `Mtrunc(modN, shT) ≤ trunc` alone no longer implies. -/
+the arithmetic guard `Mtrunc(modN, shT) ≤ trunc` alone does not imply. -/
 theorem step_requires_of_source_prefix (F : Nat) (c : Ctx) (v : String → Nat) (j : Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
     (hr : SProp'.holds gDefs (F + 1) c gL4Req.requires) (hj : j < v "W4")
@@ -376,7 +384,7 @@ theorem loop_guard_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     have hw : (recordWidth v : Int) = HoarePrimeRecordWidth.widthInt v :=
       Int.toNat_of_nonneg (HoarePrimeRecordWidth.widthInt_nonneg v hD hcl hW3)
     rw [HoarePrimeRecordWidth.width_app_value F c v (.lit 1) 1 hv
-      (valN_lit _ _ _ _), ← hw]
+      (evalF_lit_any _ _ _ _), ← hw]
     simp
   have vp (n : String) := evalF_pow_two_var gDefs (F + 1) c n (v n) (hv n)
   have hs :
@@ -436,7 +444,7 @@ theorem loop_arith_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
   (loop_arith_iff F (loopCtx c v a) (loopValues v a) (loop_values c v a hv)).mpr
     (loop_guard_of_one_prime F c v hv hr a)
 
-/-- ⚠ The complete loop requires needs the loop's table law, which `gOnePrime`'s own `requires`
+/-- The complete loop requires needs the loop's table law, which `gOnePrime`'s own `requires`
 does not carry (nor `gLoop3`'s): it is stated here as the caller's open obligation. -/
 theorem loop_requires_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -687,7 +695,7 @@ theorem loop_accumulator_value (F : Nat) (c : Ctx) (v : String → Nat)
         (valN_var _ _ _ _ _ (hv "W4")) (fun k _ ↦ hc k)
   rw [loop_accumulator_shape]
   exact valN_mod _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "acc0")) hs)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "acc0")) hs)
     (valN_var _ _ _ _ _ (hv "trunc")) hp
 
 /-- Evaluate the actual step output without assuming a circuit or table implementation. -/
@@ -698,7 +706,7 @@ theorem step_accumulator_value (F : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨x, _, hx⟩ := lookup_body_bounded F c (v "modN") (v "shT") (hv "modN") (hv "shT")
   rw [hx, toN_natCast, step_accumulator_shape]
   exact valN_mod _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "acc")) hx)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "acc")) hx)
     (valN_var _ _ _ _ _ (hv "trunc")) hp
 
 open FormalRV.QParamSpec.QParamSpec.DefCongr
@@ -762,7 +770,7 @@ theorem step_accumulator_at_prefix (F : Nat) (c : Ctx) (v : String → Nat) (j :
     rw [lookup_step_context, hx]
   rw [step_accumulator_shape]
   have he := valN_mod gDefs F (stepCtx c v j a) _ _ (a + x) (v "trunc")
-    (valN_add _ _ _ _ _ _ _ ha hx') ht hp
+    (evalF_add_nat _ _ _ _ _ _ _ ha hx') ht hp
   have hs := prefix_accumulator_succ F c v j
   rw [hx, toN_natCast] at hs
   simpa only [a, hs] using he

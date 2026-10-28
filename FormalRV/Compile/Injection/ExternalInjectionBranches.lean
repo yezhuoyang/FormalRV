@@ -1,9 +1,17 @@
 import FormalRV.Compile.Preparation.PreparationPositivity
-import FormalRV.QParamPPM.TInjectionAlgebra
+import FormalRV.QParamPPM.T.TInjectionAlgebra
 
-/-! External classical records for the two-measurement injection prefix. The first outcome
-survives the second write exactly when the record slots differ. Quantum branches are the
-existing source instrument branches; no quantum encoding of classical records is assumed. -/
+/-!
+# External classical records of the two-measurement injection prefix
+
+This module models the external classical records of the two-measurement injection prefix: `runPrefix` runs
+the prefix on record slots (`Slot`) and `branch` gives each outcome pair. `prefix_expansion` and
+`corrected_expansion` expand the prefix, without and with the guarded correction, into its four branches;
+`write_other` and `branch_records` show that the first outcome survives the second write exactly when the
+record slots differ. The quantum branches are the source instrument branches (`branch_quantum`,
+`corrected_branch_quantum`); no quantum encoding of classical records is assumed.
+-/
+
 namespace FormalRV.Compile.ExternalInjectionBranches
 
 open FormalRV.QParamPPM FormalRV.PauliRotation
@@ -67,8 +75,8 @@ theorem branch_quantum {n : Type*} [Fintype n]
         ((if b then C else 1) * (projHalf B b * (projHalf A a * W))) ρ := by
   cases b <;>
     simp [branch, gate, measuredState, EncodingIsometry.encodeDensity, Matrix.conjTranspose_mul,
-      PreparationPositivity.projector_hermitian A hA,
-      PreparationPositivity.projector_hermitian B hB, Matrix.mul_assoc]
+      FormalRV.PauliRotation.projHalf_hermitian A hA,
+      FormalRV.PauliRotation.projHalf_hermitian B hB, Matrix.mul_assoc]
 
 theorem corrected_branch_quantum {n : Type*} [Fintype n]
     (A B C U : Density d) (hA : A.conjTranspose = A) (hB : B.conjTranspose = B)

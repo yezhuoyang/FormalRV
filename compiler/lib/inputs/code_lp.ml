@@ -5,7 +5,7 @@
    seeds FormalRV/QEC/Instances.lean:122-127 (`A_lp20`, ℓ = 75, 3×7) and
    :149-155 (`A_lpproc`, ℓ = 33, 3×5).
 
-   ★★ NOTHING HERE IS TRANSCRIBED FROM A PAPER.  The check matrices are CONSTRUCTED
+   NOTHING HERE IS TRANSCRIBED FROM A PAPER.  The check matrices are CONSTRUCTED
      by that port and the derived numbers agree with the tree's own, independently:
 
        lpproc   n = (3² + 5²)·33 = 1122   rank Hx = rank Hz = 487   k = n − 974 = 148
@@ -16,7 +16,7 @@
      lp20_n / lp20_k / lp20_d = 4350 / 1224 / 20.  Two derived ranks matching two
      asserted dimensions is the evidence that the port is the same construction.
 
-   ★ THE LOGICALS ARE THE TREE'S OWN, by value, as the hex bitsets
+   THE LOGICALS ARE THE TREE'S OWN, by value, as the hex bitsets
      `lp20Imported_lxBits` / `_lzBits` (LP20BasisImport.lean:35,1262) and
      `lpprocImported_*` (LPProcBasisImport.lean:35,186), decoded exactly as
      `FormalRV.QEC.bitsToVec` decodes them (bit i = data qubit i).  Re-verified
@@ -26,14 +26,14 @@
        · no logical is inside the corresponding stabiliser row space;
        · Hx·Hzᵀ = 0.
 
-   ⚠⚠ `d` IS THE PAPER'S UPPER BOUND, NOT A DERIVED DISTANCE.  `CodeRegistry.lean:19,21`
+   `d` IS THE PAPER'S UPPER BOUND, NOT A DERIVED DISTANCE.  `CodeRegistry.lean:19,21`
      writes `[[4350, 1224, ≤20]]` and `[[1122, 148, ≤20]]` with the `≤` deliberately:
      no minimum-weight computation exists for either code, in this tree or here.
      `Code.rounds` reads `d`, so every syndrome band derived from these blocks is
      derived from a BOUND — the honest direction (more rounds than a smaller true
      distance would need), and it is not a measured distance.
 
-   ⚠⚠ bb18 = [[248,10,18]] IS **NOT** HERE.  `LPNeutralAtomLedger.lean:58` carries the
+   bb18 = [[248,10,18]] IS **NOT** HERE.  `LPNeutralAtomLedger.lean:58` carries the
      bare triple `(248, 10, 18)` and `Codegen.lean:49` names it in prose; the CODE —
      the (l, m, A, B) bivariate-bicycle seed — exists nowhere in `FormalRV/`.
      `L4_Code.lean:52-54`'s `cainxu_code` is a [[144,12,12]] placeholder with

@@ -3,8 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunC
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab5
 
 /-!
-The unit's calls against its master label: the relations the label lemmas take, from the unit's
-own `requires`.
+# The unit's calls against its master label
+
+This module derives, from the unit's own `requires`, the relations the label lemmas take for each call of
+the unit against its master label: `w1_rel` for the first loop, `w3_rel` for the third loop, `w4_rel` for
+the fourth loop and `w5_rel` for the reverse third loop.
 -/
 
 set_option autoImplicit false
@@ -16,7 +19,7 @@ namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareLoop3Coherent (givenW savedN spanN endN mzB recPosV nRec)
-open HoareUnloop3Coherent (recWires recNN recPosW cbFN CWFN L4WN lkN owN swN topW allW RWn)
+open HoareUnloop3Coherent (recWires recNN recPosW cbFN CWFN lkN owN swN topW allW RWn)
 open HoareUnloop3RoundsCells (withU2)
 open HoareLoop4Admission (stepSize)
 
@@ -30,7 +33,7 @@ section rel2
 variable (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤ TB.pr (v "i"))
 include N hp
 
-/-- ★ the third loop against the master label -/
+/-- the third loop against the master label -/
 theorem w3_rel : L3Rel v (w3v TB v) := by
   have L := w3_layout TB v N hp
   have gr := HoareLoop3FinalReadout.geometry (w3v TB v) L
@@ -59,11 +62,11 @@ theorem w3_given4 (q : Nat) (hq : q ∈ givenW (w3v TB v)) :
   · exact Or.inl h
   · exact Or.inr ⟨h.1, by omega⟩
 
-/-- ★ the first loop against the master label -/
+/-- the first loop against the master label -/
 theorem w1_rel : L1Rel v (w1v v) (givenW (w3v TB v)) :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, N.addr_pp1, N.pp_top1, w3_given4 TB v N hp⟩
 
-/-- ★ the fourth loop against the master label -/
+/-- the fourth loop against the master label -/
 theorem w4_rel : L4Rel v (w4v v) (givenW (w3v TB v)) := by
   have hW4 : 0 < v "W4" := by
     rcases Nat.eq_zero_or_pos (v "W4") with h0 | h0
@@ -83,9 +86,9 @@ theorem w5_recw : recWires (withU2 (w5v TB v) 0) = givenW (w3v TB v) := by
     show (v "W3a" - 2) * (v "W3b" + v "ell" + 1) = (v "W3a" - 2) * (v "W3b" + (v "ell" + 1))
     rw [Nat.add_assoc]
   have hcbF : cbFN (withU2 (w5v TB v) 0) = cb3 v := by
-    show cb5 v - 0 * _ - CWFN (withU2 (w5v TB v) 0) - L4WN (withU2 (w5v TB v) 0) = cb3 v
-    have e1 : CWFN (withU2 (w5v TB v) 0) = l3W v := rfl
-    have e2 : L4WN (withU2 (w5v TB v) 0) = l4W v := rfl
+    show cb5 v - 0 * _ - CWFN (withU2 (w5v TB v) 0) - HoareUnloop3RecordSource.fourthWidth (withU2 (w5v TB v) 0) = cb3 v
+    have e1 : CWFN (withU2 (w5v TB v) 0) = HoareLoop3Coherent.spanN v := rfl
+    have e2 : HoareUnloop3RecordSource.fourthWidth (withU2 (w5v TB v) 0) = HoareUnloop3RecordSource.fourthWidth v := rfl
     rw [e1, e2, Nat.zero_mul, Nat.sub_zero]
     unfold cb5 cb4; omega
   rw [hn]
@@ -95,7 +98,7 @@ theorem w5_recw : recWires (withU2 (w5v TB v) 0) = givenW (w3v TB v) := by
   rw [hcbF]
   rfl
 
-/-- ★ the reverse third loop against the master label -/
+/-- the reverse third loop against the master label -/
 theorem w5_rel : U3Rel v (w5v TB v) (givenW (w3v TB v)) := by
   have g := N.geo
   have := g.res_help; have := N.resW

@@ -1,6 +1,15 @@
 import FormalRV.QParamSpecPPM.GateDictionary.GateDictionary
 import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryPauli
 
+/-!
+# Commutation of Pauli-product rotation axes
+
+This module proves when the Pauli products of rotation axes commute. `products` shows that two lists of
+pairwise commuting monoid elements have commuting products, `same_kind` that one Pauli on two wires
+commutes with itself, and `axes` that the axis products of two rotations with distinct, in-range wires
+commute when their factors commute pairwise.
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.AxisProductCommute

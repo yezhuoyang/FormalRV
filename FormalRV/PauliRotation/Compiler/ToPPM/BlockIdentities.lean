@@ -1,16 +1,15 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.BlockIdentities
-  ────────────────────────────────────────────
-  Remaining prerequisites for the π/8 teleport-block identities:
-
-    • `yMat_mulVec` — the `Y_t` action collapse (bit flip with `±i` phase),
-    • `mulVec_yn_tensorHigh` — ancilla `Y_n`: `(α, β) ↦ (−iβ, iα)`,
-    • `axisMat_snoc_split` — the lowering's joint axis `P ++ [Z_n]` splits
-      off its ancilla factor (disjoint supports, order-free),
-    • `mulVec_joint_tensorHigh` — the joint axis acts as
-      `data-action ⊗ (α, −β)`.
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.TensorHigh
+
+/-!
+# Ancilla-axis lemmas for the π/8 teleport block
+
+This module proves the vector identities used by the π/8 teleport-block proofs, over the split
+`tensorHigh` of a data state and a top ancilla. `yMat_mulVec` gives the action of `Y_t` as a bit
+flip with a `±i` phase, and `mulVec_yn_tensorHigh` its action on the ancilla, `(α, β) ↦ (−iβ, iα)`.
+`axisMat_snoc_split` splits an axis whose last factor lies above all others into the product of the
+two parts, and `mulVec_joint_tensorHigh` shows that the joint axis `P ++ [Z_n]` acts as the data
+action tensored with `(α, −β)`.
+-/
 
 namespace FormalRV.PauliRotation
 

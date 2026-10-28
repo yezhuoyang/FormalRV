@@ -1,6 +1,6 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedEffectLoopContextReturn
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopReservation
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopFamilyOrigins
+import FormalRV.Compile.Lowering.Scoped.EffectLoop.ScopedEffectLoopContextReturn
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopReservation
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopFamilyOrigins
 import FormalRV.Examples.CompilerExport.ScopedLoopRecordExports
 
 /-! The actual guarded preparation loop returns both contexts and its complete reservation.

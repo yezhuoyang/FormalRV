@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.Admission.Arith
+import FormalRV.Compile.SysPasses.ProverFacts
 
 /-!
 # Gidney2025 admission: one prime, all primes, the tail, the approximate modexp
@@ -25,7 +26,7 @@ theorem ok_tail : GadgetOK Q D ae "tailAfterPrimes" := by
   gadget_intro
   obtain ⟨rfl, hpre⟩ := hpre
   have h1 := pow_halves hpre.1.1
-  have h2 := two_pow_le (show lk "w1" / 2 ≤ lk "w1" by omega)
+  have h2 := FormalRV.Compile.SysPasses.ProverFacts.pow_mono _ _ (show lk "w1" / 2 ≤ lk "w1" by omega)
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval, paritySel, parBodyOK,
     FormalRV.Descent.Passes.srcL, FormalRV.Descent.Passes.srcI, FormalRV.Descent.Passes.parLeaf,
     FormalRV.Descent.Passes.leafFree, FormalRV.Descent.Passes.leafWires,

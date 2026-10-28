@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecPPM.ErrorRows.SpecErrorEmission
 import FormalRV.QParamSpecPPM.ErrorRows.ErrorDefinitions
 
-/-! Composition of emitted error bounds with explicitly checked definition resolution. -/
+/-!
+# Emitted error bounds with checked definition resolution
+
+This module composes emitted error bounds with explicitly checked definition resolution. It defines
+`approxAssertionHolds`, `approxSpecTriple`, `conditions` and `exactConditions`, and proves `wellFormed`,
+`assertion_of_source`, `spec_of_source`, `spec_of_old_source` and `spec_of_exact_source`.
+-/
 
 set_option autoImplicit false
 
@@ -35,7 +41,7 @@ noncomputable def approxSpecTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c
   underBinders de fuel b.binders c fun c' =>
     match b.assumes, b.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         approxAssertionHolds de fuel c' dim post ρin (c_eval C ρin)
     | _, _ => False
 
@@ -119,7 +125,7 @@ noncomputable def conditions (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   underBinders de fuel source.binders c fun c' =>
     match source.assumes, source.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         ErrorDefinitions.wellFormed de fuel c' { post with err := compiler } ∧
         ErrorDefinitions.wellFormed de fuel c' { post with err := some continuity } ∧
         ‖c_eval Cp ρin - J c' (c_eval Cs ρin)‖ ≤
@@ -189,7 +195,7 @@ noncomputable def exactConditions (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
   underBinders de fuel source.binders c fun c' =>
     match source.assumes, source.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         post.err = none ∧
         ErrorDefinitions.wellFormed de fuel c' { post with err := compiler } ∧
         ‖c_eval Cp ρin - J c' (c_eval Cs ρin)‖ ≤

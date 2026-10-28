@@ -1,10 +1,12 @@
-/-
-  FormalRV.QParamSpec.Basis.SExprNatPins — `sexpr_nat` on the shapes of the audit lanes, ending
-  with the fourth pilot twin: the `toffL3` body of `OnePrime.lean:705-740` evaluated in one
-  tactic call instead of a seven-deep `valN` term tree.
--/
 import FormalRV.QParamSpec.Basis.SExprNat
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Checks for the `sexpr_nat` tactic
+
+This module checks `sexpr_nat` on expression shapes from the audit lanes, ending with the `toffL3` body
+(`toffL3Body`), whose value `toffL3_body_value` is evaluated in one tactic call.
+-/
 
 namespace FormalRV.QParamSpec.BasisRail.SExprNatPins
 

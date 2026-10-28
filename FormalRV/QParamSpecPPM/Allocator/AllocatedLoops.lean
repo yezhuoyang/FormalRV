@@ -1,8 +1,14 @@
 import FormalRV.QParamSpecPPM.Allocator.ContextualAllocation
 import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 
-/-! Loop representations use the actual allocator once, and exact body representations at
-each parameter value. In particular no loop-channel equality is supplied as a premise. -/
+/-!
+# Allocator representations of loops
+
+This module represents loops through the actual allocator, used once, with exact body representations at
+each parameter value. `eval_foldl_congr` is the fold lemma, and `AllocatedAs.forRange` and
+`AllocatedAs.forRange_uniform` give the loop representations. No loop-channel equality is supplied as a
+premise.
+-/
 
 set_option autoImplicit false
 

@@ -2,9 +2,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateValue
 
 /-!
-The scalar state recurrence is the arithmetic of the maintained source-pass
-actions. These lemmas use their existing value invariant and retain source-word
-padding, so subsequent source windows read the correct finite-register word.
+# The scalar state recurrence from the source-pass actions
+
+This module proves that the scalar state recurrence of the modular exponentiation is the arithmetic of
+the source-pass actions. Both passes give the exact finite-register arithmetic (`pass_word_bits`,
+`multiplicationAction_words`), and the complete data fold realizes the source recurrence
+(`modexp_fold_words`); source-word padding is kept, so later windows read the correct finite-register
+word.
 -/
 
 set_option autoImplicit false
@@ -14,7 +18,7 @@ set_option maxHeartbeats 1000000
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedStateAction
 
 open scoped BigOperators
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.WindowedArith
 open FormalRV.QParamSpec.BasisRail
 open HoareLoadedArithmetic HoareLoadedLoop HoareLoadedModExp HoareLoadedStateValue
@@ -35,7 +39,7 @@ private theorem pass_word_bits (we wm n es src rb count e y x m pass ts : Nat)
       f' (rb + i) = (updateN n we wm x y e m pass count ts T).testBit i) ∧
     (∀ i, i < we → f' (es + i) = e.testBit i) := by
   have hd : decodeReg (fun i => rb + i) n f = x := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ _ _ _ (fun i hi => htgt i (hi.trans_le hcover)),
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ _ _ _ (fun i hi => htgt i (hi.trans_le hcover)),
       Nat.mod_eq_of_lt hx]
   have hf := loaded_fold_values we wm n es src rb count e y
     (fun k => ((2 * m + pass) * count + k) * ts) T

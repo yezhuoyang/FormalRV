@@ -27,6 +27,6 @@ status are stated there.
 <details>
 <summary>Additional modules in this directory</summary>
 
-[AncBand](AncBand.lean), [CodeRegistry](CodeRegistry.lean), [Examples](Examples.lean), [FilePins](FilePins.lean), [FromQec](FromQec.lean), [FromQecPins](FromQecPins.lean), [Layout](Layout.lean), [LayoutPins](LayoutPins.lean), [OfGExprPins](OfGExprPins.lean), [Render](Render.lean), [ResourceModel](ResourceModel.lean), [ResourceModelPins](ResourceModelPins.lean), [Statements](Statements.lean), [StatementsPins](StatementsPins.lean), [SurfaceFill](SurfaceFill.lean), [TableMaxFileControls](TableMaxFileControls.lean).
+[CodeRegistry](CodeRegistry.lean), [FilePins](FilePins.lean), [FromQec](FromQec.lean), [FromQecPins](FromQecPins.lean), [Layout](Layout.lean), [LayoutPins](LayoutPins.lean), [OfGExprPins](OfGExprPins.lean), [Render](Render.lean), [ResourceModel](ResourceModel.lean), [ResourceModelPins](ResourceModelPins.lean), [Statements](Statements.lean), [StatementsPins](StatementsPins.lean), [TableMaxFileControls](TableMaxFileControls.lean).
 
 </details>

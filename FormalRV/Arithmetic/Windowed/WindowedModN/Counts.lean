@@ -1,9 +1,18 @@
-/- WindowedModN — §12 exact Toffoli/T counts.
-   Part of `WindowedModN` (the `WindowedModN.lean` shim re-exports all parts). -/
 import FormalRV.Arithmetic.Windowed.WindowedModN.Fold
 
+/-!
+# Exact T counts of the per-window mod-N windowed multiplier
+
+This module, part of `WindowedModN`, computes the exact T counts of the mod-N circuit. Per window there
+are four table reads (`4·14·w·2^w` T) and four stages of `14·bits` T each (the Cuccaro add, the constant
+compare, the conditional subtract and the register-compare flag uncompute), while copies and prepares are
+T-free. It proves `tcount_regCompareXor`, `tcount_modNReduceFlag`, `tcount_modNLookupAddStep`,
+`tcount_windowedModNStep` (`56·w·2^w + 56·bits`) and the closed form `tcount_windowedModNMulCircuit`,
+`numWin · (56·w·2^w + 56·bits)`.
+-/
+
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §12. Toffoli/T-counts (kernel-clean, exact).
 

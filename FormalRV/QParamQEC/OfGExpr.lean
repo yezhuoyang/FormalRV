@@ -2,27 +2,32 @@ import FormalRV.QParamQEC.File
 import FormalRV.QParam.GateLang
 
 /-!
-Translation from source parameter expressions to QEC index expressions.
+# Translation of source parameter expressions into QEC index expressions
 
-Variables, natural literals, addition, truncated subtraction, multiplication, powers, division,
-remainder, and table reads map directly. `ifLt` uses a 0/1 Iverson bracket to select one branch.
-All three source predicates (`isZero`, `nonzero`, `testBit`) have derived bracket expressions;
-`testBit c n` compares `(c / 2^n) % 2` with 1. A nested runtime record-band read is refused, since
-the target index algebra has no runtime register. The OCaml source expression type additionally
-has a bounded-sum constructor for resource columns; that constructor also has no index image.
+This module translates source parameter expressions into QEC index expressions: `ofGExpr` translates one
+expression, `ofGExprs` a list (stopping at the first refusal), `ofGPred` a parameter predicate into a 0/1
+loop guard, and `refuse` reports an unsupported constructor. Variables, natural literals, addition,
+truncated subtraction, multiplication, powers, division, remainder, and table reads map directly.
+`ifLt` uses a 0/1 Iverson bracket to select one branch. All three source predicates (`isZero`,
+`nonzero`, `testBit`) have derived bracket expressions; `testBit c n` compares `(c / 2^n) % 2` with 1.
+A nested runtime record-band read is refused, since the target index algebra has no runtime register.
+The OCaml source expression type additionally has a bounded-sum constructor for resource columns; that
+constructor also has no index image.
 
-Both Lean evaluators use Nat arithmetic, including `a / 0 = 0` and `a % 0 = a`. The OCaml
-`idx_eval` witness helper instead raises for a zero divisor and uses machine integers; agreement
-with that helper requires defined, nonoverflowing arithmetic. This module does not change it.
+## Arithmetic and environments
 
-Scalar and table environments must be supplied by consumers. Lean's evaluators default an
-unbound scalar or table element to zero, so evaluation alone does not establish that a file's
-parameters were bound. The translation preserves expression trees and does not use ring
-identities for truncated subtraction. `ifLt` duplicates its guard expressions, so nested guards
-can increase target syntax size even though the bracket semantics remains exact.
+Both Lean evaluators use Nat arithmetic, including `a / 0 = 0` and `a % 0 = a`. The OCaml `idx_eval`
+witness helper instead raises for a zero divisor and uses machine integers; agreement with that helper
+requires defined, nonoverflowing arithmetic. This module does not change it.
 
-Definitions are kept here; `OfGExprPins` supplies finite evaluator controls and the existing
-general Iverson-bracket lemmas. These are distinct from whole-compiler correctness.
+Scalar and table environments must be supplied by consumers. Lean's evaluators default an unbound scalar
+or table element to zero, so evaluation alone does not establish that a file's parameters were bound.
+The translation preserves expression trees and does not use ring identities for truncated subtraction.
+`ifLt` duplicates its guard expressions, so nested guards can increase target syntax size even though
+the bracket semantics remains exact.
+
+Definitions are kept here; `OfGExprPins` supplies finite evaluator controls and the existing general
+Iverson-bracket lemmas. These are distinct from whole-compiler correctness.
 -/
 
 namespace FormalRV.QParamQEC
@@ -51,7 +56,7 @@ def ofGExpr : GExpr → Except String IdxExpr
   | .idx n i => do return .arr n (← ofGExpr i)
   -- the one carrier: a table maximum is its own image
   | .tableMax n b => do return .tableMax n (← ofGExpr b)
-  -- ★ THE DERIVED ARM.  `ltI x y * a + (1 - ltI x y) * b`; see §C and `ifLt_image_eval`.
+  -- THE DERIVED ARM.  `ltI x y * a + (1 - ltI x y) * b`; see §C and `ifLt_image_eval`.
   | .ifLt x y a b => do
       let x' ← ofGExpr x
       let y' ← ofGExpr y

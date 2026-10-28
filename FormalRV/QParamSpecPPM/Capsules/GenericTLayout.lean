@@ -1,7 +1,7 @@
 import FormalRV.QParamSpecPPM.Capsules.GenericTAllocation
 import FormalRV.QParamSpecPPM.Capsules.GenericQuarterCapsule
-import FormalRV.QParamPPM.GenericTProduction
-import FormalRV.QParamPPM.TRecordAllocation
+import FormalRV.QParamPPM.T.GenericTProduction
+import FormalRV.QParamPPM.T.TRecordAllocation
 
 /-!
 # The T emitter's symbolic SSA layout equals its proved physical command

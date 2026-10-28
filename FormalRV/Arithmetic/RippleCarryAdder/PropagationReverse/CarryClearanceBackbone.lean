@@ -1,13 +1,21 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.CarryClearanceBackbone
-  BACKBONE (part 4/4): the arbitrary-n cascade carry-clearance inductions and the
-  headline `gidney_adder_full_faithful_no_measurement_patched_clears_carries`,
-  plus the trailing patched=unpatched / unpatched-frame / update-commute helpers.
-  Builds on `PatchedCarryLemmas`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.PropagationReverse.PatchedCarryLemmas
 
-namespace FormalRV.BQAlgo
+/-!
+# Carry clearance of the patched Gidney adder for arbitrary width
+
+This module proves by induction that the patched reverse cascades clear the carry register:
+`patched_propagation_reverse_cascade_clears_carries` for the propagation cascade and
+`patched_full_reverse_cascade_clears_carries` for the full reverse cascade. The headline
+`gidney_adder_full_faithful_no_measurement_patched_clears_carries` states that the patched full adder on
+`adder_input_F (n + 2) a b` leaves every `carry_idx i` with `i ≤ n + 1` false. It also proves that each
+patched step agrees with its unpatched step off the patched carry
+(`patched_interior_reverse_eq_unpatched_at_non_ci` and its first and last variants), frame lemmas for the
+unpatched steps, and commutation lemmas such as
+`unpatched_propagation_reverse_commute_update_at_c_above` showing that the unpatched cascade commutes with
+an update at a carry above its range. It builds on `PatchedCarryLemmas`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -145,10 +153,10 @@ The patched full faithful no-measurement Gidney adder, applied to the
 standard two-operand input `adder_input_F (n+2) a b`, leaves every
 carry position `carry_idx i` (for `i ≤ n+1`) cleared to `false`.
 
-Proof: combine the Tick C wrappers (forward + final_cx applyNat
-identities), the existing `Gidney.post_forward_final_cx_invariant_holds`
-(Iter 188 + Iter 189), and the new
-`patched_full_reverse_cascade_clears_carries` cascade theorem above. -/
+Proof: combine the forward `Gate.applyNat` wrappers (forward + final_cx
+applyNat identities), `Gidney.post_forward_final_cx_invariant_holds`,
+and the `patched_full_reverse_cascade_clears_carries` cascade theorem
+above. -/
 theorem gidney_adder_full_faithful_no_measurement_patched_clears_carries
     (n a b : Nat) (ha : a < 2^(n + 2)) (hb : b < 2^(n + 2)) :
     ∀ i, i ≤ n + 1 →
@@ -248,17 +256,6 @@ cascade commute), the entire cascade commutes with the update.
 Specializing at the position being queried (≠ `carry_idx (m+1)`)
 gives the input independence statement. -/
 
-/-- Two `update`s at different positions commute. -/
-theorem update_update_comm (f : Nat → Bool) (a b : Nat) (u w : Bool) (h : a ≠ b) :
-    update (update f a u) b w = update (update f b w) a u := by
-  funext k
-  by_cases h_ka : k = a
-  · subst h_ka; rw [update_neq _ _ _ _ h, update_eq, update_eq]
-  · by_cases h_kb : k = b
-    · subst h_kb; rw [update_eq, update_neq _ _ _ _ (Ne.symm h), update_eq]
-    · rw [update_neq _ _ _ _ h_kb, update_neq _ _ _ _ h_ka,
-          update_neq _ _ _ _ h_ka, update_neq _ _ _ _ h_kb]
-
 /-- `applyNat (CX c t)` commutes with `update _ p v` when `p` is
 disjoint from both `c` and `t`. -/
 theorem applyNat_CX_commute_update_disjoint
@@ -268,7 +265,7 @@ theorem applyNat_CX_commute_update_disjoint
       = update (Gate.applyNat (Gate.CX c t) f) p v := by
   simp only [Gate.applyNat_CX, update_neq _ _ _ _ h_p_t.symm,
              update_neq _ _ _ _ h_p_c.symm]
-  exact update_update_comm f p t v _ h_p_t
+  exact update_comm f p t v _ h_p_t
 
 /-- `applyNat (CCX a b c)` commutes with `update _ p v` when `p` is
 disjoint from `a`, `b`, and `c`. -/
@@ -279,7 +276,7 @@ theorem applyNat_CCX_commute_update_disjoint
       = update (Gate.applyNat (Gate.CCX a b c) f) p v := by
   simp only [Gate.applyNat_CCX, update_neq _ _ _ _ h_p_a.symm,
              update_neq _ _ _ _ h_p_b.symm, update_neq _ _ _ _ h_p_c.symm]
-  exact update_update_comm f p c v _ h_p_c
+  exact update_comm f p c v _ h_p_c
 
 /-- Sequential composition of gates commutes with `update _ p v`
 when each constituent gate does. -/
@@ -369,4 +366,4 @@ theorem unpatched_propagation_reverse_commute_update_at_c_above (m : Nat) :
       rw [unpatched_interior_reverse_commute_update_at_c_above (k' + 1) (by omega) g j (by omega) v]
       rw [ih _ v j (by omega)]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

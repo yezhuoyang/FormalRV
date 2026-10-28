@@ -1,43 +1,34 @@
-/-
-  FormalRV.Arithmetic.Adder.TwoBaseBoundedAdder
-  ──────────────────────────────────────────────
-  A TWO-BASE, bounded, width-aware adder interface — the abstraction the faithful
-  Gidney two-register product-add wants:
-
-      b += a*k          (accumulator b, multiplicand a in their OWN blocks)
-      a -= b*kInv
-
-  The accumulator and the addend live at INDEPENDENT base offsets `accBase` /
-  `addBase`, each a contiguous (or stride-based) block, rather than the rigid
-  single-base packing `addend = augend + n` of the single-base interface.
-
-  This SUPERSEDES the earlier single-base `BoundedAdder` (now removed): it keeps
-  the same two corrections forced by a contiguous layout —
-    • width-aware indices `accIdx n accBase i` / `addIdx n addBase i`, and
-    • bounded disjointness (`i, j < n`) —
-  and adds a `valid : n → accBase → addBase → Prop` predicate so an instance can
-  declare exactly which base layouts it supports.  All correctness obligations are
-  conditioned on `valid`.
-
-  Two instances:
-    • `Adder.toTwoBaseBounded` — every single-base `Adder` is a degenerate two-base
-      adder with `accBase = addBase` (`valid := addBase = accBase`).  So this is a
-      strict generalization: existing Cuccaro/Gidney `Adder`s feed any consumer
-      written against this interface, with no re-proof and no change to `Adder`.
-    • `contiguousPackedAdder` (in `ContiguousTransport.lean`) — the contiguous
-      Cuccaro transport, packed at `addBase = accBase + n` (`valid := addBase =
-      accBase + n`); the convenience specialization that the §1–§4 transport built.
-
-  NOTE on scope (honest): the footprint used by `frame`/`wellTyped` is the single
-  bounding interval `[accBase, accBase + span n)` anchored at `accBase`.  `valid`
-  is expected to place the addend block inside it (`accBase ≤ addBase`, addend
-  fits).  A fully-relocatable footprint (addend block BELOW `accBase`, or far away
-  with a disjoint-union footprint) is a further generalization, deliberately not
-  built here.  Whether to instead globally bound/refactor `Adder` is a separate
-  library-level checkpoint requiring an instance/consumer audit. -/
 import FormalRV.Arithmetic.Adder
 
-namespace FormalRV.BQAlgo
+/-!
+# Two-base bounded adder interface
+
+This module defines `TwoBaseBoundedAdder`, a width-aware adder interface whose accumulator and addend
+live at independent base offsets `accBase` and `addBase`, as the faithful Gidney two-register product-add
+(`b += a*k`, `a -= b*kInv`) needs. Its indices `accIdx n accBase i` and `addIdx n addBase i` take the
+width, disjointness `acc_add_disjoint` is bounded to `i, j < n`, and every layout-dependent obligation
+(`sumCorrect`, `addendRestored`, `ancRestored`, `frame`, `wellTyped`) is conditioned on a predicate
+`valid n accBase addBase`; the footprint is the bounding interval
+`[accBase, accBase + span n accBase addBase)`. It also defines `Adder.toTwoBaseBounded`, which views every
+single-base `Adder` as the degenerate case `addBase = accBase`; the contiguous instance
+`contiguousPackedAdder` is in `ContiguousTransport.lean`.
+
+## Instances
+
+* `Adder.toTwoBaseBounded` has `valid := addBase = accBase`, so the existing Cuccaro and Gidney
+  `Adder`s serve any consumer of this interface without re-proof and without changing `Adder`.
+* `contiguousPackedAdder` is the contiguous Cuccaro transport packed at `addBase = accBase + n`
+  (`valid := addBase = accBase + n`).
+
+## Scope
+
+The footprint used by `frame` and `wellTyped` is a single bounding interval anchored at `accBase`,
+so `valid` must place the addend block inside it (`accBase ≤ addBase`, addend fitting below the top).
+A fully relocatable footprint, with the addend block below `accBase` or far away under a
+disjoint-union footprint, is not provided by this interface.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -138,4 +129,4 @@ def Adder.toTwoBaseBounded (A : Adder) : TwoBaseBoundedAdder where
     intro n accBase addBase f g hv hagree hclean; subst addBase
     exact A.ancClean_ext n accBase f g hagree hclean
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

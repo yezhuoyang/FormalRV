@@ -1,13 +1,21 @@
-import FormalRV.QParamSpec.Hoare.CoherentPairs
-import FormalRV.QParamSpec.Hoare.RecordMixtureConsume
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Record.RecordMixtureConsume
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSemantic
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphConsume
+
+/-!
+# The complete readout channel from the authored conditional rows
+
+This module reconstructs the complete readout channel by consuming every authored conditional row. Four
+amplitude instances of the parsed row determine every cross term (`selected_pairs`), the source rows also
+establish full record classicality for cross terms (`classical_pairs`), and `mixed_graph` consumes the same
+parsed row on arbitrary finite linear combinations of graph pairs, including mixed spectators.
+`parsed_mixed_graph` binds that consequence to the actual parsed gadget and evaluated arguments.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Reconstruct the complete readout channel by consuming every authored conditional row. -/
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -32,17 +40,17 @@ theorem requires_of_geometry (F : Nat) (c : Ctx) (v : String → Nat) (hc : Valu
     (hg : Geometry v) (ht : v "top" ≤ v "cb") : SProp'.holds defs F c row.requires := by
   rw [ReadoutGraphSourceCheck.new_guard]
   have hv (s : String) (hs : s ∈ names) := var_value F c v hc s hs
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv _ (by simp [names]))
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv _ (by simp [names]))
     hg.stride_pos, ?_, holds_le _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
       (hv _ (by simp [names])) hg.record_fit, ?_,
     holds_le _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])) ht⟩
   · intro k hk
     rw [valN_toN (hv _ (by simp [names]))] at hk
     have hck := ReadoutGraphSource.values_bind hc "k" (by simp [names]) (k : ℂ)
     exact holds_lt _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (var_value _ _ v hck _ (by simp [names]))
-        (valN_mul _ _ _ _ _ _ _ (var_value _ _ v hck _ (by simp [names]))
+      (evalF_add_nat _ _ _ _ _ _ _ (var_value _ _ v hck _ (by simp [names]))
+        (evalF_mul_nat _ _ _ _ _ _ _ (var_value _ _ v hck _ (by simp [names]))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
       (var_value _ _ v hck _ (by simp [names])) (hg.data_fit k hk)
   · intro i hi j hj
@@ -51,10 +59,10 @@ theorem requires_of_geometry (F : Nat) (c : Ctx) (v : String → Nat) (hc : Valu
     have hcij := ReadoutGraphSource.values_bind hci "j" (by simp [names]) (j : ℂ)
     rw [valN_toN (var_value _ _ v hci _ (by simp [names]))] at hj
     exact holds_ne _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (var_value _ _ v hcij _ (by simp [names]))
-        (valN_mul _ _ _ _ _ _ _ (var_value _ _ v hcij _ (by simp [names]))
+      (evalF_add_nat _ _ _ _ _ _ _ (var_value _ _ v hcij _ (by simp [names]))
+        (evalF_mul_nat _ _ _ _ _ _ _ (var_value _ _ v hcij _ (by simp [names]))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
-      (valN_add _ _ _ _ _ _ _ (var_value _ _ v hcij _ (by simp [names]))
+      (evalF_add_nat _ _ _ _ _ _ _ (var_value _ _ v hcij _ (by simp [names]))
         (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))) (hg.separated i j hi hj)
 
 theorem geometry_values (v : String → Nat) (hg : Geometry v) (m : Nat) :
@@ -81,7 +89,7 @@ theorem selected (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
         (c_eval C (inputState v a b)) = outputState v a b m := by
   have hc' := reading_values c v hc m.val a b
   have hm : m.val < toN (SExpr.evalF defs (F + 2) c bound) := by
-    rw [bound, valN_toN (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    rw [bound, valN_toN (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (var_value _ _ v hc _ (by simp [names])))]
     exact m.isLt
   unfold SourceRow RecordRows.Row at rows

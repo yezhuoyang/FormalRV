@@ -1,11 +1,23 @@
-/- ForwardFaithfulness — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.ConditionalAddStateEq
 
-namespace FormalRV.BQAlgo
+/-!
+# Commute lemmas and first steps of the controlled Gidney modular adder
+
+This module proves the commute lemmas that chain the eight sub-gates of `controlledModAddConstGate` on
+multi-update states, and the first part of its correctness. `prepareMaskedConstRead_commute_update_outer`
+and `conditionalAddConstGate_commute_update_outer` let a sub-gate commute past an `update` outside its
+read/write set, and `conditionalAddConstGate_state_eq_with_outer` lifts the conditional add's state
+equation past an outer update. With the identity lemmas for a false flag it proves
+`controlledModAddConstGate_correct_false` (with the control bit clear the whole pipeline is the identity)
+and the step lemmas `controlled_step1_true` to `controlled_step4_true` for a set control bit. It is the
+fourth part of `Gidney.ForwardFaithfulness`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ### Tick 6c — Commute lemmas for chaining `controlledModAddConstGate`
+/-! ### Commute lemmas for chaining `controlledModAddConstGate`
 
 To prove `controlledModAddConstGate_correct` we need to chain step-eq's
 across 8 sub-gates where each step's natural input is a *multi-update*
@@ -153,7 +165,7 @@ theorem conditionalAddConstGate_identity_when_flag_false_with_outer
   show (x + 0) % 2^bits = x
   rw [Nat.add_zero, Nat.mod_eq_of_lt hx]
 
-/-- **Tick 6g HEADLINE — `controlBit = false` branch of `controlledModAddConstGate_correct`**.
+/-- **`controlBit = false` branch of `controlledModAddConstGate_correct`.**
 When the control bit is `false`, the entire 8-step controlled
 modular-add pipeline is identity: target / read / carry / flag all
 unchanged.  Proved by chaining 8 identity rewrites. -/
@@ -343,7 +355,7 @@ theorem controlled_step4_true
   have h_ctrl_ne_flag : controlIdx ≠ flagIdx := by omega
   have h_flag_ne_ctrl : flagIdx ≠ controlIdx := h_ctrl_ne_flag.symm
   -- Swap update order: flagIdx OUTER, controlIdx INNER → controlIdx OUTER, flagIdx INNER
-  rw [update_update_comm _ controlIdx flagIdx true (decide ((x + c) < N)) h_ctrl_ne_flag]
+  rw [update_comm _ controlIdx flagIdx true (decide ((x + c) < N)) h_ctrl_ne_flag]
   -- Now: update (update ad-inp-F flagIdx flag) controlIdx true. flagIdx INNER, controlIdx OUTER.
   rw [conditionalAddConstGate_state_eq_with_outer (bits + 1) N flagIdx controlIdx
         (subConstPow2WideSpec bits N (x + c)) (decide ((x + c) < N)) true
@@ -357,7 +369,7 @@ theorem controlled_step4_true
     exact h_arith_eq
   rw [h_bridge]
   -- Swap back: controlIdx OUTER, flagIdx INNER → flagIdx OUTER, controlIdx INNER
-  rw [update_update_comm _ flagIdx controlIdx (decide ((x + c) < N)) true h_flag_ne_ctrl]
+  rw [update_comm _ flagIdx controlIdx (decide ((x + c) < N)) true h_flag_ne_ctrl]
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

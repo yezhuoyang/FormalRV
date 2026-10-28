@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedCall
 
+/-!
+# A loop of measuring rows with consecutive record bands
+
+This module proves `margLoop` and `margLoopFrom`: a loop whose cell `k` records into its own band of
+consecutive record wires, and which neither reads nor writes the earlier records (`BandFrame` over the
+records before it), can forget all records at the end. The loop is sequenced by `MargAction.afterS`, one
+cell at a time; `st k` is the word before cell `k` with the records cleared, and `margLoopFrom` starts
+after earlier records.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -23,7 +33,7 @@ open scoped ComplexOrder
 theorem gapRest_empty (dim a : Nat) (ha : a ≤ dim) : restWires dim (gapWires dim a a) = [] :=
   List.eq_nil_iff_forall_not_mem.mpr (fun w hw ↦ by have := (mem_gapRest ha w).mp hw; omega)
 
-/-- ★★ **The measured loop, after earlier records.** `st k` is the word before cell `k`, records
+/-- **The measured loop, after earlier records.** `st k` is the word before cell `k`, records
 cleared. -/
 theorem margLoopFrom {dim c0 : Nat} (off : Nat → Nat) (C : Nat → BaseCom dim)
     (inp out st : Nat → Nat → Nat) :
@@ -60,8 +70,8 @@ theorem margLoopFrom {dim c0 : Nat} (off : Nat → Nat) (C : Nat → BaseCom dim
       fun w hw ↦ (mem_gapRest hd' w).mp hw
     have hRn : ∀ w ∈ restWires dim (gapWires dim (off n) (off (n + 1))),
         off n ≤ w ∧ w < off (n + 1) := fun w hw ↦ (mem_gapRest hd w).mp hw
-    have hρ' := c_eval_posSemidef
-      ((List.range n).foldl (fun a k ↦ Com.useq a (C k)) Com.cskip) hρ
+    have hρ' := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+      ((List.range n).foldl (fun a k ↦ Com.useq a (C k)) Com.cskip) _ hρ
     have s := (hC n (by omega)).afterS (fun x ↦ inp n x = x) (gapRest_lt hd) (gapRest_lt hd')
       (fun w hw ↦ (hI n (by omega)).setFrame (hB w hw).1 (hB w hw).2)
       (fun _ _ hx ↦ hx) (fun x _ _ w hw ↦ (hO n (by omega)).1 x w (hB w hw).1 (hB w hw).2)
@@ -74,7 +84,7 @@ theorem margLoopFrom {dim c0 : Nat} (off : Nat → Nat) (C : Nat → BaseCom dim
       forgetRest_perm dim (gapRest_split2 (a := c0) (b := off n) (c := off (n + 1))
         (h0 n (by omega)) hle hd), s, hfun]
 
-/-- ★★ **The measured loop.** `st k` is the word before cell `k`, records cleared; cell `k`
+/-- **The measured loop.** `st k` is the word before cell `k`, records cleared; cell `k`
 records into `[cb + k·M, cb + k·M + M)`. -/
 theorem margLoop {dim cb M : Nat} (C : Nat → BaseCom dim) (inp out st : Nat → Nat → Nat) :
     ∀ (n : Nat), cb + n * M ≤ dim →

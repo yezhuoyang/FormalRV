@@ -1,9 +1,12 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedArithmetic
 
 /-!
-The multiplication-pass invariant for the already proved loaded-cell data action.
-Each source window is unchanged by an accumulator update, so the exact output word
-is the sum of the actual table entries modulo the physical target word size.
+# The multiplication-pass invariant of the loaded-cell action
+
+This module proves the multiplication-pass invariant for the loaded-cell data action. Each source window
+is unchanged by an accumulator update (`loaded_decode_off`, `decoded_window_of_word`), so the exact
+output word is the sum of the table entries modulo the physical target word size (`loaded_fold_word`,
+`loaded_fold_values`).
 -/
 
 set_option autoImplicit false
@@ -12,7 +15,7 @@ set_option maxRecDepth 8192
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedLoop
 
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic
 open Finset
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
@@ -35,7 +38,7 @@ theorem loaded_decode_target (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
       (decodeReg (fun i => rb + i) n f + T (tOff +
         (decodeReg (fun i => es + i) we f + 2 ^ we * decodeReg (fun i => ss + i) wm f))) %
           2 ^ n := by
-  have h := FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit (fun i => rb + i) n
+  have h := FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit (fun i => rb + i) n
     ((decodeReg (fun i => rb + i) n f + T (tOff +
       (decodeReg (fun i => es + i) we f + 2 ^ we * decodeReg (fun i => ss + i) wm f))) % 2 ^ n)
     (loadedAddAction we wm n es ss rb tOff T f) (by
@@ -66,8 +69,8 @@ theorem loaded_fold_word (we wm n es src rb count : Nat) (off : Nat → Nat) (T 
       funext q
       simp only [List.range_zero, List.foldl_nil, range_zero, sum_empty, Nat.add_zero]
       by_cases hq : rb ≤ q ∧ q < rb + n
-      · rw [if_pos hq, Nat.mod_eq_of_lt (BabbushQROM.decodeReg_lt_two_pow _ _ _)]
-        have h := BabbushQROM.decodeReg_testBit (fun i => rb + i) n f (q - rb) (by omega)
+      · rw [if_pos hq, Nat.mod_eq_of_lt (FormalRV.Arithmetic.decodeReg_lt_two_pow _ _ _)]
+        have h := FormalRV.Arithmetic.decodeReg_testBit (fun i => rb + i) n f (q - rb) (by omega)
         simpa only [Nat.add_sub_of_le hq.1] using h.symm
       · rw [if_neg hq]
   | succ k ih =>
@@ -88,7 +91,7 @@ theorem loaded_fold_word (we wm n es src rb count : Nat) (off : Nat → Nat) (T 
           (decodeReg (fun i => rb + i) n f +
             ∑ j ∈ range k, T (off j + (decodeReg (fun i => es + i) we f +
               2 ^ we * decodeReg (fun i => src + j * wm + i) wm f))) % 2 ^ n := by
-        apply FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit
+        apply FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit
         intro i hi
         change ((List.range k).foldl _ f) (rb + i) = _
         rw [hg]
@@ -115,7 +118,7 @@ The caller's full-register writer also supplies zero padding beyond the signific
 theorem decoded_window_of_word (wm src k y : Nat) (f : Nat → Bool)
     (hbits : ∀ i, i < (k + 1) * wm → f (src + i) = y.testBit i) :
     decodeReg (fun i => src + k * wm + i) wm f = (y >>> (k * wm)) % 2 ^ wm := by
-  apply FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit
+  apply FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit
   intro i hi
   have hb := hbits (k * wm + i) (by nlinarith)
   simpa only [Nat.add_assoc, Nat.testBit_shiftRight, Nat.add_comm, Nat.add_left_comm] using hb
@@ -137,7 +140,7 @@ theorem loaded_fold_values (we wm n es src rb count e y : Nat)
           ∑ j ∈ range count, T (off j + e + 2 ^ we * ((y >>> (j * wm)) % 2 ^ wm))) %
             2 ^ n).testBit (q - rb) else f q) := by
   have heRead : decodeReg (fun i => es + i) we f = e := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ _ _ _ hebits, Nat.mod_eq_of_lt heb]
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ _ _ _ hebits, Nat.mod_eq_of_lt heb]
   have hsum : (∑ j ∈ range count, T (off j + (decodeReg (fun i => es + i) we f +
       2 ^ we * decodeReg (fun i => src + j * wm + i) wm f))) =
       ∑ j ∈ range count, T (off j + e + 2 ^ we * ((y >>> (j * wm)) % 2 ^ wm)) := by

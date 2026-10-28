@@ -1,17 +1,21 @@
 import FormalRV.QParamSpec.GateLocality
 
-/-! ★ **A BASIS ROW'S CELL STEP DETERMINES THE GATE'S CLASSICAL ACTION.**  A `CellStep` on a
-gate command says every state supported on the `L` cells lands on the `M` cells; read at the
-pure basis state the `L` cells name, with the gate local to those cells and `M` naming the same
-wires, that is the equation `Gate.applyNat g (cells L) = cells M`.  This is what lets a BASIS row
-feed the reverse bridge (`BasisToCoherent`) for a COHERENT row about the same gate. -/
+/-!
+# Classical gate action from a basis row's cell step
+
+A `CellStep` on a gate command says every state supported on the `L` cells lands on the `M` cells. This
+module reads that fact at the pure basis state the `L` cells name: with the gate local to those cells and
+`M` naming the same wires, `applyNat_eq_of_cellStep` gives the equation `Gate.applyNat g (cells L) =
+cells M`. The helpers `cellsFn`, `cellsFn_meets` and `cellStep_meets'` build that basis state. This lets
+a basis row feed the reverse bridge in `BasisToCoherent` for a coherent row about the same gate.
+-/
 
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
 open FormalRV.Framework FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail FormalRV.BQAlgo
+open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail FormalRV.Arithmetic
 
 /-- the basis state a cell list names (seed `false` everywhere else) -/
 def cellsFn (L : List (Nat × Bool)) : BasisFn :=
@@ -21,17 +25,9 @@ theorem cellsFn_meets (L : List (Nat × Bool)) (hcons : Consistent L) :
     ∀ p ∈ L, cellsFn L p.1 = p.2 := fun p hp =>
   foldl_setAt_eq L _ p.1 p.2 ⟨p, hp, rfl⟩ (fun q hq hqp => hcons q hq p hp hqp)
 
-theorem foldl_setAt_off' : ∀ (ps : List (Nat × Bool)) (f : BasisFn) (w : Nat),
-    (∀ q ∈ ps, q.1 ≠ w) → (ps.foldl (fun g p => setAt g p.1 p.2) f) w = f w
-  | [], _, _, _ => rfl
-  | p :: ps, f, w, h => by
-    rw [List.foldl_cons, foldl_setAt_off' ps _ w (fun q hq => h q (List.mem_cons_of_mem _ hq))]
-    simp only [setAt]
-    rw [if_neg (by simpa using Ne.symm (h p List.mem_cons_self))]
-
 theorem cellsFn_off (L : List (Nat × Bool)) (q : Nat) (hq : ¬ ∃ p ∈ L, p.1 = q) :
     cellsFn L q = false :=
-  foldl_setAt_off' L _ q (fun p hp he => hq ⟨p, hp, he⟩)
+  foldl_setAt_notMem L _ q (fun p hp he => hq ⟨p, hp, he⟩)
 
 /-- a cell step on a pair channel, read at the basis state its `L` cells name -/
 theorem cellStep_meets' {dim : Nat} {C : BaseCom dim} {π : BasisFn → BasisFn}
@@ -42,7 +38,7 @@ theorem cellStep_meets' {dim : Nat} {C : BaseCom dim} {π : BasisFn → BasisFn}
   rw [hpair.pure] at hout
   exact meets_of_satCells_pure dim M hM _ hout
 
-/-- ★ **THE CLASSICAL ACTION FROM THE CELL STEP.**  With the gate local to the `L` wires and `M`
+/-- **THE CLASSICAL ACTION FROM THE CELL STEP.**  With the gate local to the `L` wires and `M`
 naming exactly those wires, the named basis state maps to the named basis state. -/
 theorem applyNat_eq_of_cellStep {dim : Nat} (g : Gate) (hwt : Gate.WellTyped dim g)
     (L M : List (Nat × Bool)) (h : CellStep dim (gateCom dim g) L M)

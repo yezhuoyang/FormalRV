@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftStage
 
 /-!
-★★ The framed `gQftMeasure` given row as a record-writing stage of the branch invariant in the
-gradient frame. Each branch of its reading `r` moves an admitted label to the label with the data
-word reversed and the records written, weighted by the parsed readout phase `qφ`, once the
-adders' records are forgotten.
+# Readout as a record-writing stage in the gradient frame
+
+This module proves `qft_stage`: the framed `gQftMeasure` given row is a record-writing stage of the branch
+invariant in the gradient frame. Each branch of its reading `r` moves an admitted label to the label with
+the data word reversed and the records written, weighted by the parsed readout phase `qφ`, once the
+adders' records are forgotten. `frameL` reads a command in the gradient frame, and `classical_frame`
+shows that a classical state stays classical under a frame change that fixes the record projectors.
 -/
 
 set_option autoImplicit false
@@ -75,7 +78,7 @@ variable (F : Nat) (v : String → Nat) (c : Ctx) (hc : HoareQftMeasureValues.Ro
 include hc N hrow
 
 
-/-- ★ the readout as a stage of the branch invariant, in the gradient frame -/
+/-- the readout as a stage of the branch invariant, in the gradient frame -/
 theorem qft_stage {ι : Type} (W B : List Nat)
     (hoff : ∀ q, q ∈ W ∨ q ∈ B → q < v "dim" ∧ ¬ Named (HoareQftMeasureValues.inst v 0) q)
     (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w)
@@ -187,8 +190,8 @@ theorem qft_stage {ι : Type} (W B : List Nat)
     show Uᴴ * forgetRest (v "dim") B (forgetRest (v "dim") (Bn Q (v "w" - 1))
         ((qφ Q k f * star (qφ Q k g)) •
           (U * outerOf (v "dim") (qπ Q k f) (qπ Q k g) * Uᴴ))) * U = _
-    rw [← forgetRest_append, GEWordContract.forgetRest_smul',
-      gU_forget _ _ _ _ (hK _ hRB3), GEWordContract.forgetRest_smul', Matrix.mul_smul,
+    rw [← forgetRest_append, forgetRest_smul,
+      gU_forget _ _ _ _ (hK _ hRB3), forgetRest_smul, Matrix.mul_smul,
       Matrix.smul_mul]
     congr 1
     simp only [← Matrix.mul_assoc]

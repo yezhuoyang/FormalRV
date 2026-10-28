@@ -7,13 +7,28 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning.QStartTargetAndWorkspacePorts
 
-namespace FormalRV.BQAlgo
+/-!
+# q_start-parametric step-gate position facts and carry-in restoration
+
+This module proves what the `q_start`-parametric modular-multiplier step gate
+`modmult_step_gate_qstart` leaves at positions it must keep clean on `mult_input_F_qstart`: a `false`
+position outside its workspace, flag and control stays `false` (`modmult_step_at_untouched_pos_qstart`),
+and position `0` and every position above the multiplier register stay `false`
+(`modmult_step_flag0_false_qstart`, `modmult_step_above_layout_false_qstart`). It ports the carry-in
+restoration chain of the modular add-constant gates, ending in
+`style_controlledModAddConst_gate_carry_in_restored_qstart`, and shows that the controlled wrapper
+commutes with the whole install stack (`style_controlledModAddConst_gate_commute_install_qstart`).
+The headline `modmult_step_carry_in_restored_qstart` states that the step gate leaves the carry-in at
+`q_start` `false`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## R7d^xxix-L-3.15e.2 — q_start-parametric step-gate position
-       helpers (above-layout / flag0 / carry-in restored).
+/-! ## q_start-parametric step-gate position helpers
+       (above-layout / flag0 / carry-in restored).
 
-Three position-level helpers needed by the eventual
+Three position-level helpers used by the
 `modmult_step_state_eq_qstart` proof.  The above-layout and
 flag0 cases route through a shared `_step_at_untouched_pos_qstart`
 helper; the carry-in case routes through the
@@ -287,4 +302,4 @@ theorem modmult_step_carry_in_restored_qstart
     ((a * 2^j) % N) acc (mult_control_idx_qstart bits q_start j) flagPos (m.testBit j)
     hbits hN_pos hN hN2 (Nat.mod_lt _ hN_pos) hacc h_ctrl_out h_flag_out h_ctrl_ne_flag
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

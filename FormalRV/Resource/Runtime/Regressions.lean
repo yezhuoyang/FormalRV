@@ -1,4 +1,5 @@
 import FormalRV.Resource.Runtime.Compose
+import FormalRV.Resource.Runtime.LongestPath
 
 /-!
 # Runtime certificates: the formula corrections, as theorems
@@ -25,11 +26,10 @@ open FormalRV.Resource.Runtime
 def Certifies (c : Contract) (ready : List ℕ) (events : List Event) (ts : List Timed) : Prop :=
   ts.map Timed.ev = events ∧ Valid c ready ts
 
-/-! ## §1. Barrier layers are not the asynchronous makespan -/
+/-! ## §1. Barrier layers are not the asynchronous makespan
 
-/-- Services: ideal, a 10-tick service and a 1-tick service; no caps, no factories. -/
-def twoChains : Contract :=
-  { tickNs := 1, services := [Contract.ideal, { ticks := 10 }, { ticks := 1 }], factory := none }
+Services (`twoChainContract`, `LongestPath`): ideal, a 10-tick service and a 1-tick service; no caps,
+no factories. -/
 
 def a₁ : Event := { quantum := [0], service := 1 }
 def a₂ : Event := { quantum := [0], service := 2 }
@@ -51,18 +51,18 @@ theorem valid_of_checks {c : Contract} {ts : List Timed} (_hnone : c.factory = n
   ⟨hd, hdeps, capOK_of_capAtStarts hcap, by rw [hreq]; exact ⟨by simp, List.Pairwise.nil⟩,
    fun _ => hreq⟩
 
-theorem async_certifies : Certifies twoChains [] chains asyncCert :=
+theorem async_certifies : Certifies twoChainContract [] chains asyncCert :=
   ⟨rfl, valid_of_checks rfl (by decide) (by decide) (by decide) (by decide)⟩
 
-theorem layered_certifies : Certifies twoChains [] chains layeredCert :=
+theorem layered_certifies : Certifies twoChainContract [] chains layeredCert :=
   ⟨rfl, valid_of_checks rfl (by decide) (by decide) (by decide) (by decide)⟩
 
-theorem async_makespan : makespan twoChains asyncCert = 11 := by decide
-theorem layered_makespan : makespan twoChains layeredCert = 20 := by decide
+theorem async_makespan : makespan twoChainContract asyncCert = 11 := by decide
+theorem layered_makespan : makespan twoChainContract layeredCert = 20 := by decide
 
 /-- No certificate of the two chains beats 11: chain 0 alone takes 10 + 1. -/
-theorem chains_lower_bound {ts : List Timed} (h : Certifies twoChains [] chains ts) :
-    11 ≤ makespan twoChains ts := by
+theorem chains_lower_bound {ts : List Timed} (h : Certifies twoChainContract [] chains ts) :
+    11 ≤ makespan twoChainContract ts := by
   obtain ⟨hev, hv⟩ := h
   have hlen : ts.length = 4 := by simpa [chains] using congrArg List.length hev
   have h₁ : ts[0].ev = a₁ := by
@@ -74,17 +74,17 @@ theorem chains_lower_bound {ts : List Timed} (h : Certifies twoChains [] chains 
   have hconf : ts[0].ev.Conflicts ts[1].ev := by rw [h₁, h₂]; decide
   have hdep := (List.pairwise_iff_getElem.mp hv.deps) 0 1 (by omega) (by omega) (by omega) hconf
   have h1lt : 1 < ts.length := by omega
-  have hfin := finish_le_makespan twoChains (List.getElem_mem h1lt)
-  have hd₁ : twoChains.dur ts[0].ev = 10 := by rw [h₁]; rfl
-  have hd₂ : twoChains.dur ts[1].ev = 1 := by rw [h₂]; rfl
+  have hfin := finish_le_makespan twoChainContract (List.getElem_mem h1lt)
+  have hd₁ : twoChainContract.dur ts[0].ev = 10 := by rw [h₁]; rfl
+  have hd₂ : twoChainContract.dur ts[1].ev = 1 := by rw [h₂]; rfl
   simp only [finish, hd₁, hd₂] at hdep hfin
   omega
 
 /-- **The barrier formula is not the asynchronous makespan.** Both are valid certificates of
 the same program; the synchronized layers take 20 ticks, the asynchronous optimum 11. -/
 theorem barrier_is_not_asynchronous :
-    makespan twoChains asyncCert = 11 ∧ makespan twoChains layeredCert = 20 ∧
-      (∀ ts, Certifies twoChains [] chains ts → 11 ≤ makespan twoChains ts) :=
+    makespan twoChainContract asyncCert = 11 ∧ makespan twoChainContract layeredCert = 20 ∧
+      (∀ ts, Certifies twoChainContract [] chains ts → 11 ≤ makespan twoChainContract ts) :=
   ⟨async_makespan, layered_makespan, fun _ h => chains_lower_bound h⟩
 
 /-! ## §2. The layered formula is a barrier chain -/
@@ -198,7 +198,7 @@ def free₀ : Event := { quantum := [0], service := 0 }
 def slow₀ : Event := { quantum := [0], service := 1 }
 
 /-- A zero-duration event still orders its successor on the same wire. -/
-theorem zero_duration_keeps_order : ¬ DepsOK twoChains [⟨free₀, 3, 0⟩, ⟨slow₀, 0, 0⟩] := by
+theorem zero_duration_keeps_order : ¬ DepsOK twoChainContract [⟨free₀, 3, 0⟩, ⟨slow₀, 0, 0⟩] := by
   decide
 
 def measure₅ : Event := { quantum := [0], writes := [5], service := 2 }
@@ -206,14 +206,14 @@ def guard₅ : Event := { quantum := [1], reads := [5], service := 0 }
 
 /-- A guard does not read a record before its measurement finishes. -/
 theorem premature_consumer_refused :
-    ¬ DepsOK twoChains [⟨measure₅, 0, 0⟩, ⟨guard₅, 0, 0⟩] ∧
-      DepsOK twoChains [⟨measure₅, 0, 0⟩, ⟨guard₅, 1, 0⟩] := by
+    ¬ DepsOK twoChainContract [⟨measure₅, 0, 0⟩, ⟨guard₅, 0, 0⟩] ∧
+      DepsOK twoChainContract [⟨measure₅, 0, 0⟩, ⟨guard₅, 1, 0⟩] := by
   decide
 
 /-- Missing and duplicated events are not certificates. -/
 theorem coverage_refused :
-    ¬ Certifies twoChains [] chains [⟨a₁, 0, 0⟩, ⟨a₂, 10, 0⟩, ⟨b₁, 0, 0⟩] ∧
-      ¬ Certifies twoChains [] chains
+    ¬ Certifies twoChainContract [] chains [⟨a₁, 0, 0⟩, ⟨a₂, 10, 0⟩, ⟨b₁, 0, 0⟩] ∧
+      ¬ Certifies twoChainContract [] chains
         [⟨a₁, 0, 0⟩, ⟨a₂, 10, 0⟩, ⟨a₂, 11, 0⟩, ⟨b₁, 0, 0⟩, ⟨b₂, 1, 0⟩] :=
   ⟨fun h => absurd h.1 (by decide), fun h => absurd h.1 (by decide)⟩
 
@@ -252,16 +252,34 @@ theorem bestBound_mem (S : Finset ℚ) (h : S.Nonempty) : bestBound S h ∈ S :=
 theorem bestBound_le (S : Finset ℚ) (h : S.Nonempty) : ∀ b ∈ S, bestBound S h ≤ b :=
   fun b hb => Finset.min'_le S b hb
 
-#verify_clean barrier_is_not_asynchronous
-#verify_clean layered_bound
-#verify_clean static_branch_worst_case
-#verify_clean minmax_ge_maxmin
-#verify_clean branch_costs_minmax
-#verify_clean zero_duration_keeps_order
-#verify_clean premature_consumer_refused
-#verify_clean coverage_refused
-#verify_clean factory_offset_carried
-#verify_clean factory_inventory_refused
-#verify_clean bestBound_mem
+/-! These results use only the standard axioms: Lean's `#print axioms`, pinned by `#guard_msgs` (the
+resource layer imports no proof gate). -/
+
+/-- info: 'FormalRV.Resource.Runtime.Regressions.barrier_is_not_asynchronous' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in #print axioms barrier_is_not_asynchronous
+/-- info: 'FormalRV.Resource.Runtime.Regressions.layered_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms layered_bound
+/-- info: 'FormalRV.Resource.Runtime.Regressions.static_branch_worst_case' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms static_branch_worst_case
+/-- info: 'FormalRV.Resource.Runtime.Regressions.minmax_ge_maxmin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms minmax_ge_maxmin
+/-- info: 'FormalRV.Resource.Runtime.Regressions.branch_costs_minmax' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms branch_costs_minmax
+/-- info: 'FormalRV.Resource.Runtime.Regressions.zero_duration_keeps_order' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms zero_duration_keeps_order
+/-- info: 'FormalRV.Resource.Runtime.Regressions.premature_consumer_refused' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms premature_consumer_refused
+/-- info: 'FormalRV.Resource.Runtime.Regressions.coverage_refused' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms coverage_refused
+/-- info: 'FormalRV.Resource.Runtime.Regressions.factory_offset_carried' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
+#guard_msgs in #print axioms factory_offset_carried
+/-- info: 'FormalRV.Resource.Runtime.Regressions.factory_inventory_refused' depends on axioms: [propext] -/
+#guard_msgs in #print axioms factory_inventory_refused
+/-- info: 'FormalRV.Resource.Runtime.Regressions.bestBound_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms bestBound_mem
 
 end FormalRV.Resource.Runtime.Regressions

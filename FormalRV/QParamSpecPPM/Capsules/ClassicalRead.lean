@@ -1,8 +1,15 @@
 import FormalRV.QParamSpecPPM.Capsules.RetainedConditionalFrame
 
-/-! Structural read-only access to retained records. A measurement node reads its guard;
-only its branches can write it. This deliberately differs from `ComFresh`, which forbids
-reads as well as writes. The predicate contains no channel-correctness premise. -/
+/-!
+# Read-only access to retained records
+
+This module defines `ReadOnly`, structural read-only access to a retained record: a measurement node
+reads its guard and only its branches can write it. This differs from `ComFresh`, which forbids reads as
+well as writes (`ReadOnly.of_fresh`). It proves that read-only commands commute with the record
+projectors and dephasing (`ReadOnly.commutesOp`, `ReadOnly.dephase_commutes`) and preserve classicality
+(`ReadOnly.preserves_classical`, `conditional_preserves_classical`). The predicate contains no
+channel-correctness premise.
+-/
 
 set_option autoImplicit false
 

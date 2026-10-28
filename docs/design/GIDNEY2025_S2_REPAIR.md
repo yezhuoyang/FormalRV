@@ -134,7 +134,7 @@ def eI (u) (x : ℕ × ℕ) : ℕ := (x.2 + fExact u x.1 / 2 ^ u "shT") % tModN 
     EXACT two-register QFT (explicit Fourier sum, as in `ModularFourier`) -/
 noncomputable def maskedIdealMass (u) : ℝ := ∑ e < tModN u, ∑ j k, [EHGoodPair … j k ∧ j ≠ 0] *
   ‖∑ y < 2^m, ∑ s < W, [eI u (y,s) = e] * ω(y,j,k)‖² / (2^(2m) * W)
-/-- ★ Assumption 2 (ml.785-792): a mask covering S = W/(N≫t) of the output space costs ≤ a factor 1−S. -/
+/-- Assumption 2 (ml.785-792): a mask covering S = W/(N≫t) of the output space costs ≤ a factor 1−S. -/
 def Assumption2 (u) : Prop := (1 - (2:ℝ) ^ u "maskBits" / tModN u) * idealMass u ≤ maskedIdealMass u
 ```
 

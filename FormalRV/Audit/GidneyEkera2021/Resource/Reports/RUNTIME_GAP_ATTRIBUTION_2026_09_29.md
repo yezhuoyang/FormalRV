@@ -167,7 +167,7 @@ Inputs, in [`../Inputs/RuntimeGap`](../Inputs/RuntimeGap):
   contracts including `factory_autoccz`, and `route_latency_ns: 100`. `paper_route1000.machine` is
   the same machine with 1,000 ns routes.
 - `gadgets.sysspec` has one contract per gadget at the machine's capacities, with qubits and runtime
-  unbounded (written by [`make_staged_inputs.py`](../Tools/make_staged_inputs.py)).
+  unbounded (written by `make_staged_inputs.py`).
 - `execution.inputs` is the A.2 paper point (RSA-2048).
 
 Source. The one-zone, parity-unlookup `.qppm` is formalrv-3c's GE2021 source switch, which is staged
@@ -183,10 +183,10 @@ Steps (binaries from `compiler/_build/default/bin`):
    It takes 10–20 minutes. Without `,late-items` the figure is 24.74 d. Add `,recursion-share` for the
    VM-conformant variant (26.74 d without `late-items`).
 3. Program bound: `python ../Tools/sysprog_span.py OUT execution.inputs`. For a callee's terms, use
-   [`sysprog_span_terms.py`](../Tools/sysprog_span_terms.py) `OUT execution.inputs GADGET`.
+   `sysprog_span_terms.py` `OUT execution.inputs GADGET`.
 4. VM: `resource_vm.exe OUT --json --validate-resources --inputs execution.inputs` with
    `FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000`.
 
 R2 (comparison only). The recipe is formalrv-d5's one-zone compile script
 (`compiler/_scratch/onezone_parity/grid/compile.py`) with `FORMALRV_STREAM_DECODE` removed. Evaluate
-its terms with [`r2_span_terms.py`](../Tools/r2_span_terms.py) `LISTING execution.inputs GADGET`.
+its terms with `r2_span_terms.py` `LISTING execution.inputs GADGET`.

@@ -1,10 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 
+/-!
+# Constant measured words recover the basis-input channel
+
+This module shows that constant measured words recover the basis-input channel while retaining spectators:
+with a constant word the readout sign is a constant phase (`sign_unit`, `constant_phase`), and
+`row_on_basis_family` reads the parsed readout row on a basis family with clean records.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Constant measured words recover the basis-input channel while retaining spectators. -/
 
 namespace FormalRV.Audit.Gidney2025
 

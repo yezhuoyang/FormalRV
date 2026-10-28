@@ -1,21 +1,21 @@
 {
   "generation": {
-    "cpu_seconds": 24.364666999999997,
-    "certificate_md5": "86b1cce0cd486d8ee14dcbcb11d7b323",
+    "cpu_seconds": 17.034309999999998,
+    "certificate_md5": "90ab1e3937f0ed00134db5a4f6d55502",
     "runtime": {
-      "exact_ns": "701164313189000",
-      "seconds": 701164.313189,
-      "hours": 194.76786477472223,
-      "days": 8.115327698946759
+      "exact_ns": "737579721344906",
+      "seconds": 737579.721344906,
+      "hours": 204.88325592914055,
+      "days": 8.536802330380857
     },
     "engine": {
       "unit_forms": 97,
       "unit_instances": 31215,
       "unit_applications_computed": 3828104,
-      "memo_hits": 3827504,
+      "memo_hits": 3827488,
       "certificates_checked": 0,
-      "certificates": 570,
-      "longest_unit_alone_ticks": 13330,
+      "certificates": 586,
+      "longest_unit_alone_ticks": 14039986,
       "unit_gadgets": [
         "accYSwapG", "cxCascade", "gGradientPrep", "gQftStage__Cold",
         "gQftStage__Hot2", "gidneyAddNoCarry", "gidneyCompare", "lookupPP",
@@ -29,7 +29,7 @@
     }
   },
   "detail": {
-    "longest_path_ticks": 701164313189,
+    "longest_path_ticks": 737579721344906,
     "coverage": {
       "toffolis_in_source_census": "3186566451",
       "syndrome_or_merge_rounds_events": "40027573702",
@@ -43,19 +43,19 @@
       "unit_forms": 97,
       "unit_instances": 31215,
       "unit_applications_computed": 3828104,
-      "memo_hits": 3827504,
-      "certificates_checked": 600,
-      "certificates": 570,
-      "longest_unit_alone_ticks": 13330,
-      "walk_cpu_seconds": 0.9456360000000004
+      "memo_hits": 3827488,
+      "certificates_checked": 616,
+      "certificates": 586,
+      "longest_unit_alone_ticks": 14039986,
+      "walk_cpu_seconds": 1.1455550000000017
     }
   },
-  "cpu_seconds": 25.344558999999997,
+  "cpu_seconds": 18.218718,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/84db1f58-4b2a-40c8-b520-8e3f78dda55d/scratchpad/hrs/Gidney2025Fixed.qec2.cert",
-    "md5": "86b1cce0cd486d8ee14dcbcb11d7b323",
-    "unit_schedules": 570,
-    "checked": 600
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/84db1f58-4b2a-40c8-b520-8e3f78dda55d/scratchpad/fr/hrs/Gidney2025Fixed.qec.cert",
+    "md5": "90ab1e3937f0ed00134db5a4f6d55502",
+    "unit_schedules": 586,
+    "checked": 616
   },
   "mode": "check",
   "theorems": [
@@ -69,12 +69,12 @@
     "FormalRV.Resource.Runtime.satisfies_runtime"
   ],
   "services": {
-    "label": "Gidney2025.qec",
+    "label": "Gidney2025Fixed.qec",
     "tick": {
-      "exact_ns": "1000",
-      "seconds": 1e-06,
-      "hours": 2.7777777777777777e-10,
-      "days": 1.1574074074074074e-11
+      "exact_ns": "1",
+      "seconds": 1e-09,
+      "hours": 2.777777777777778e-13,
+      "days": 1.1574074074074075e-14
     },
     "services": [
       {
@@ -98,19 +98,19 @@
       {
         "name": "decode_reaction",
         "duration": {
-          "exact_ns": "10000",
-          "seconds": 1e-05,
-          "hours": 2.777777777777778e-09,
-          "days": 1.1574074074074075e-10
+          "exact_ns": "12598",
+          "seconds": 1.2598e-05,
+          "hours": 3.4994444444444443e-09,
+          "days": 1.4581018518518517e-10
         }
       },
       {
         "name": "magic_state_production",
         "duration": {
-          "exact_ns": "150000",
-          "seconds": 0.00015,
-          "hours": 4.166666666666667e-08,
-          "days": 1.7361111111111113e-09
+          "exact_ns": "162000",
+          "seconds": 0.000162,
+          "hours": 4.5e-08,
+          "days": 1.875e-09
         }
       }
     ],
@@ -129,12 +129,12 @@
       {
         "name": "decode",
         "source": "Library/2505.15917/source/main.tex:91",
-        "text": "A decode makes its outcome usable 10 us (the reaction time) after the rounds it reads."
+        "text": "A decode makes its outcome usable one reaction time after the rounds it reads. Each decode is scaled from the paper's 10 us at d = 25 by (d/25)^3, the syndrome volume of a d-round window at a fixed decoder speed (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933): 10 us x (27/25)^3 = 12.598 us at d = 27."
       },
       {
         "name": "magic",
         "source": "Library/2505.15917/source/main.tex:1189,1192",
-        "text": "A CCZ, AutoCCZ or T state is produced 150 us after its production starts; productions are not limited in number at this layer."
+        "text": "A CCZ, AutoCCZ or T state is produced 6d = 162 us after its production starts (the paper's 150 rounds at d = 25 scaled with the data distance); productions are not limited in number at this layer."
       },
       {
         "name": "per_prime_constants",
@@ -237,16 +237,18 @@
     },
     {
       "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qec.runtime",
-      "joined_bytes_md5": "086cb102a1b1d7cce9cf5ea676077de1"
+      "joined_bytes_md5": "d2956d3ad01499ee160aee250c0f4041"
     },
     {
-      "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/../../../Gidney2025/Resource/Runtime/Gidney2025.qec.services",
-      "joined_bytes_md5": "d3509b678584254527f6e725baf272fa"
+      "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qec.services",
+      "joined_bytes_md5": "5559e68b7420d5e9da891b337bef62b8"
     }
   ],
   "producing_executable_md5": "a49f49269c7200d100192e4d3ae7b7e3",
-  "uncommitted_sources": [],
-  "source_revision": "02ec750cbb66c8f15dff51a8cdc390f3acf2bb80",
+  "uncommitted_sources": [
+    "FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/Gidney2025Fixed.qec.runtime"
+  ],
+  "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
   "label": "Gidney2025Fixed.qec",
   "layer": "qec",
   "paper": "gidney2025fixed",
@@ -256,35 +258,35 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "701164313189000",
-      "seconds": 701164.313189,
-      "hours": 194.76786477472223,
-      "days": 8.115327698946759
+      "exact_ns": "737579721344906",
+      "seconds": 737579.721344906,
+      "hours": 204.88325592914055,
+      "days": 8.536802330380857
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
     "local_wire_lifetime": {
-      "exact_ns": "232159861151785000",
-      "seconds": 232159861.151785,
-      "hours": 64488.85031994028,
-      "days": 2687.0354299975115
+      "exact_ns": "244448555377536064",
+      "seconds": 244448555.37753606,
+      "hours": 67902.37649376002,
+      "days": 2829.2656872400007
     }
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "701164313189000",
-      "seconds": 701164.313189,
-      "hours": 194.76786477472223,
-      "days": 8.115327698946759
+      "exact_ns": "737579721344906",
+      "seconds": 737579.721344906,
+      "hours": 204.88325592914055,
+      "days": 8.536802330380857
     },
     "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "59fc109364053a834cf06569e8be967c",
-    "spec_md5": "086cb102a1b1d7cce9cf5ea676077de1",
-    "source_revision": "02ec750cbb66c8f15dff51a8cdc390f3acf2bb80",
+    "check_report_md5": "cfeee1b19fa1f42aaa6c1528e3273c1c",
+    "spec_md5": "e458a302521b7daec2dba457b2fa0897",
+    "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

@@ -1,56 +1,51 @@
-/-
-  FormalRV.QPE.ControlCompileAdequacy — the control compiler's ADEQUACY,
-  stated against the wire footprint `q ∉ u.support`, plus the subsumption of
-  the hand-written controlled-phase arm.
-
-  WHAT THIS FILE IS.  The control compiler `BaseUCom.control`
-  (Core/UnitaryOps.lean:991 — seq ↦ seq of controls, `R` ↦ ABC decomposition
-  `controlled_R` WITH the control-wire phase, CNOT ↦ the proved CCX tree) and
-  its adequacy proof `SQIRPort.uc_eval_control_eq_proj_decomp`
-  (QPE/ControlledGates.lean:907, hypotheses `q < dim` + `is_fresh q c` +
-  `WellTyped dim c`) both PREDATE this lane; they are REUSED, not re-derived.
-  This file:
-
-    §1  restates adequacy in the `q ∉ u.support` phrasing the compiler surface
-        (`Core/ControlCompile.lean`) exports, and instantiates it on a named
-        circuit so the hypotheses are visibly satisfiable (not vacuous);
-    §2  proves the hand-written 5-gate controlled-phase route
-        (`Framework.BaseUCom.controlled_Rz`, which is definitionally the term
-        `Circ.toBaseCom` emits for `.ctrl q (.Rz t k)` —
-        GateLangLower.lean:95-97) SEMANTICALLY EQUAL to the general compiled
-        route `control q (Rz λ t)`: ONE convention, the special arm is
-        subsumed;
-    §3  records the counts of both routes, and states the `Circ.costN?`
-        pricing FINDING (reported, deliberately NOT fixed here).
-
-  ── FINDING (costN? n=1 vs compiled reality; flag, do not silently fix) ──
-  `crzCost k` (Shor/Program/GateLang.lean:1130) prices a singly-controlled
-  `Rz _ k` as TWO rotations at index k+1 plus 2 Cliffords, citing
-  `CRz(θ) = Rz(θ/2)·CX·Rz(-θ/2)·CX`.  That identity holds for the SYMMETRIC
-  (det-1) Rz convention only.  The language's own `Rz q k` is the ASYMMETRIC
-  phase gate `diag(1, e^{-iπ/2^k})` (GateLangLower.lean:62-76), and BOTH real
-  routes emit THREE phase rotations at index k+1 (+ 2 CNOT):
-    • the emitted ctrl-arm (GateLangLower.lean:101-110, = `controlled_Rz`):
-      `Rz(λ/2) q ; CX ; Rz(-λ/2) t ; CX ; Rz(λ/2) t` — 3 rotations
-      (`oneQCountU_framework_controlled_Rz` below), the first being the
-      control-wire phase that the symmetric convention does not need;
-    • the general compiler `control q (Rz λ t)`: 4 R + 2 CNOT
-      (`Resource/ControlCount.lean`), the 4th being the degenerate identity
-      rotation `R 0 0 0` of the ABC scheme.
-  So `costN?` at n = 1 under-counts every controlled phase by one rotation at
-  index k+1 (at k = 0 it prices `{cliff := 3}` — the H·CX·H CZ route — while
-  the emitted term is 3 S-class phase gates + 2 CX = 5 Cliffords).  Separately,
-  `costN?` REFUSES `.H` under a control (`| .H _ => if n == 0 … else none`)
-  and `.Rz` under ≥ 2 controls, though the BaseUCom alphabet {R, CNOT} is now
-  closed under control (adequacy below) — the Circ-level coster does not know
-  the compiler exists.  Which side should change is a design decision for the
-  owner; neither is silently edited here.
--/
 import FormalRV.Core.ControlCompile
 import FormalRV.QPE.ControlledGates
 import FormalRV.Resource.UComCount
 import FormalRV.Resource.ControlCount
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Adequacy of the control compiler on the wire footprint
+
+This module restates the adequacy of the control compiler `BaseUCom.control` in the `q ∉ u.support`
+form that `Core/ControlCompile` exports: for a well-typed body `u`,
+`uc_eval (control q u) = pad_u dim q proj0 + pad_u dim q proj1 * uc_eval u`
+(`control_compile_adequate`), reusing `uc_eval_control_eq_proj_decomp` from `ControlledGates`, with
+an instance showing that the hypotheses are satisfiable. It proves that the hand-written
+controlled-phase route `BaseUCom.controlled_Rz` has the same semantics as the compiled route
+`control q (Rz λ t)` (`controlled_Rz_eq_control_route`), and counts three one-qubit rotations and
+two CNOTs in the emitted route (`oneQCountU_framework_controlled_Rz`,
+`cnotCountU_framework_controlled_Rz`). Its `#verify_clean` gates cover the compiler surface, this
+adequacy result and the costs of `Resource/ControlCount`.
+
+## What is reused
+
+The compiler (`Core/UnitaryOps.lean`: `seq` to the sequence of controls, `R` to the ABC
+decomposition `controlled_R` with the control-wire phase, CNOT to the proved CCX) and its adequacy
+proof `uc_eval_control_eq_proj_decomp` (hypotheses `q < dim`, `is_fresh q c`, `WellTyped dim c`)
+are reused, not re-derived. §1 converts freshness through `not_mem_support_iff_is_fresh`. In §2,
+`BaseUCom.controlled_Rz` is definitionally the term `Circ.toBaseCom` emits for `.ctrl q (.Rz t k)`
+(`Shor/Program/GateLangLower.lean`), so the special arm is subsumed by the general compiler: one
+convention, not two. §3 records the counts of both routes.
+
+## The `crzCost` pricing finding
+
+`crzCost k` (`QParam/GateLang.lean`, the `n = 1` arm of `Circ.costN?`) prices a singly-controlled
+`Rz _ k` as two rotations at index `k+1` plus two Cliffords, citing
+`CRz(θ) = Rz(θ/2)·CX·Rz(-θ/2)·CX`. That identity holds for the symmetric (det-1) Rz only; the
+language's `Rz q k` is the asymmetric phase gate `diag(1, e^{-iπ/2^k})`, and both real routes emit
+three phase rotations at index `k+1` plus two CNOTs:
+
+- the emitted arm `Rz(λ/2) q ; CX ; Rz(-λ/2) t ; CX ; Rz(λ/2) t`, whose first rotation is the
+  control-wire phase that the symmetric convention does not need
+  (`oneQCountU_framework_controlled_Rz`);
+- the general compiler `control q (Rz λ t)`, 4 R + 2 CNOT (`oneQCountU_controlled_R`), the fourth
+  being the degenerate identity rotation `R 0 0 0` of the ABC scheme.
+
+So `costN?` at `n = 1` undercounts every controlled phase by one rotation at index `k+1`; at
+`k = 0` it prices `{cliff := 3}` (the H·CX·H route) while the emitted term is three S-class phase
+gates and two CX, five Cliffords. The finding is reported here, not fixed.
+-/
 
 namespace FormalRV.SQIRPort
 
@@ -86,11 +81,11 @@ example :
     (by simp [BaseUCom.CNOT])
     (UCom.WellTyped.app2 (by norm_num) (by norm_num) (by norm_num))
 
-/-! ## §2 — The hand-written controlled-phase arm is SUBSUMED -/
+/-! ## §2 — The hand-written controlled-phase arm is subsumed -/
 
 /-- **One convention, not two.**  The hand-written 5-gate controlled-phase
     route (`Framework.BaseUCom.controlled_Rz` — definitionally the term the
-    frozen lowering emits for `.ctrl q (.Rz t k)`, GateLangLower.lean:95-110)
+    frozen lowering emits for `.ctrl q (.Rz t k)`, `Shor/Program/GateLangLower.lean`)
     has EXACTLY the semantics of the general compiled route
     `control q (Rz λ t)`; both equal `pad_ctrl q t (rotation 0 0 λ)`.
     Syntactically they differ (3 Rz + 2 CNOT vs 4 R + 2 CNOT with a
@@ -111,7 +106,7 @@ theorem controlled_Rz_eq_control_route {dim : Nat} (q t : Nat)
   rw [h1, h2]
 
 /-! ## §3 — Counts of the two routes (the `costN?` finding's Lean-checked
-    numbers; the finding itself is the header block above). -/
+    numbers; the finding itself is stated in the module docstring). -/
 
 /-- The emitted ctrl-phase arm carries THREE one-qubit rotations… -/
 @[simp] theorem oneQCountU_framework_controlled_Rz {dim : Nat}

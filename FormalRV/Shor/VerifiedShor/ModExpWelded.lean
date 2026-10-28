@@ -1,29 +1,26 @@
-/-
-  FormalRV.Arithmetic.ModMult.ModExpWelded — WS1a: the WELDED modexp theorem.
-
-  Audit gap H5/H6: the verified Shor *semantics* rode on the family
-  `f_modmult_circuit_verified_bits`, while the RSA-2048 *resource counts* rode on
-  DIFFERENT, never-semantically-verified `Gate`/`EGate` chains. This file welds
-  semantics + well-typedness + resource count onto ONE term — the same family the
-  headline `Shor_correct_verified_no_modmult_axioms` already consumes.
-
-  The weld is airtight by `family_iterate_gate` (rfl): the gate the count is taken
-  on IS the gate underlying iterate `i` of the verified family.
-
-  No `sorry`, no new `axiom`, no `native_decide`. Reuses:
-    • semantics:  `f_modmult_circuit_verified_bits_MMI`        (ModMulImpl)
-    • well-typed: `f_modmult_circuit_verified_bits_uc_well_typed`
-    • per-gate T-count: `tcount_sqir_modmult_MCP_gate_shor` = 112·bits² (constant)
--/
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.VerifiedShorTheorem
-import FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily
+import FormalRV.Shor.VerifiedShor.ModMul.CircuitImpl
 import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Verifier.ProofGate
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 import FormalRV.Arithmetic.ModExp
 
-namespace FormalRV.BQAlgo
+/-!
+# Success bound and resource count of Shor on one modular-exponentiation term
+
+This module puts the Shor semantics, well-typedness and resource count on one term, the verified
+family `f_modmult_circuit_verified_bits` that the headline `Shor_correct_verified_no_modmult_axioms`
+consumes. Iterate `i` of that family is, by `rfl`, the `Gate.toUCom` of the gate whose count is
+taken (`family_iterate_gate`), so the per-iterate T-count is `112·bits²`
+(`tcount_verified_family_iterate`) and the chain over `m` iterates totals `m · 112·bits²`
+(`tcount_verified_modexp_chain`). `shor_modexp_welded` and `shor_resource_welded` state the success
+bound and the count in one theorem about one circuit, and `shor_resource_welded_one_object` states
+them on the single syntactic per-iterate gate `shorModExpGate` (`family_eq_toUCom_shorModExpGate`)
+at the relaxed setting with canonical bit width.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -42,7 +39,7 @@ theorem tcount_verified_family_iterate (a ainv N bits i : Nat)
     (hodd : Odd N) (h1 : 1 < N) :
     tcount (modmult_MCP_gate bits N ((a ^ (2 ^ i)) % N) ((ainv ^ (2 ^ i)) % N))
       = 112 * bits ^ 2 := by
-  apply tcount_sqir_modmult_MCP_gate_shor
+  apply modmult_tcount
   · exact (ZMod.coprime_mod_iff_coprime (a ^ (2 ^ i)) N).mpr (coprime_pow a N (2 ^ i) hcop_a)
   · exact (ZMod.coprime_mod_iff_coprime (ainv ^ (2 ^ i)) N).mpr (coprime_pow ainv N (2 ^ i) hcop_ainv)
   · exact coprime_pow_mod_pos ainv N (2 ^ i) h1 hcop_ainv
@@ -62,7 +59,7 @@ theorem tcount_verified_modexp_chain (a ainv N bits m : Nat)
       tcount_verified_family_iterate a ainv N bits i hcop_a hcop_ainv hodd h1)
   rw [h, Finset.sum_const, Finset.card_range, smul_eq_mul]
 
-/-- **★ WS1a — the WELDED modexp theorem.** ONE family
+/-- **WS1a — the WELDED modexp theorem.** ONE family
 (`f_modmult_circuit_verified_bits`, the term the verified Shor success theorem
 consumes) simultaneously carries:
   (i)   the modular-multiplication SEMANTICS (`ModMulImpl`: iterate `i` is `×a^(2^i) mod N`);
@@ -84,7 +81,7 @@ theorem shor_modexp_welded (a ainv N m bits : Nat)
   · exact f_modmult_circuit_verified_bits_uc_well_typed a ainv N bits hbits (by omega) hN hN2
   · exact tcount_verified_modexp_chain a ainv N bits m hcop_a hcop_ainv hodd (by omega)
 
-/-- **★ WS1a — success bound AND resource count, one theorem, one circuit.**
+/-- **WS1a — success bound AND resource count, one theorem, one circuit.**
 Chains the welded family into the verified Shor success theorem: at the canonical
 register size `bits = log₂(2N)+1`, the SAME family `f_modmult_circuit_verified_bits`
 both (i) drives order-finding to success probability `≥ κ/(log₂N)⁴` and (ii) has the
@@ -108,7 +105,7 @@ theorem shor_resource_welded (a r N m ainv : Nat)
   · exact tcount_verified_modexp_chain a ainv N (Nat.log2 (2 * N) + 1) m
       hcop_a hcop_ainv hodd h1
 
-/-! ## WS1a' — success AND count on ONE SYNTACTIC GATE (the bridge made load-bearing).
+/-! ## WS1a' — success and count on one syntactic gate (the bridge made load-bearing).
 
 The `shor_resource_welded` above states both facts but names two terms of two types (the count on
 the raw `Gate`, the success on the `BaseUCom` family); `family_iterate_gate` related them but was
@@ -132,7 +129,7 @@ theorem family_eq_toUCom_shorModExpGate (a ainv N bits : Nat) :
       = f_modmult_circuit_verified_bits a ainv N bits := by
   funext i; exact (family_iterate_gate a ainv N bits i).symm
 
-/-- **★ WS1a' — Standard Shor: success AND resource count on ONE syntactic gate. ★**  Both
+/-- **WS1a' — Standard Shor: success AND resource count on ONE syntactic gate. **  Both
     (i) the order-finding success bound `≥ κ/(log₂N)⁴` and (ii) the exact total T-count `m·112·bits²`
     are stated about the SAME per-iterate syntactic gate `shorModExpGate` — success via the
     PROVEN `family_iterate_gate` lift (now load-bearing through `family_eq_toUCom_shorModExpGate`),
@@ -158,11 +155,11 @@ theorem shor_resource_welded_one_object (a r N m ainv : Nat)
     exact tcount_verified_modexp_chain a ainv N (Nat.log2 (2 * N) + 1) m
       hcop_a hcop_ainv hodd h1
 
-/-! ## Anti-cheat gate: the build FAILS if these stop being axiom-clean. -/
+/-! ## Anti-cheat gate: the build fails if these stop being axiom-clean. -/
 
 #verify_clean shor_modexp_welded
 #verify_clean tcount_verified_modexp_chain
 #verify_clean shor_resource_welded
 #verify_clean shor_resource_welded_one_object
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

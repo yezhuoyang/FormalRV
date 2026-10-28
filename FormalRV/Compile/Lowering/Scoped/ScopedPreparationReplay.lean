@@ -1,7 +1,12 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSequenceContext
+import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceContext
 
-/-! Accepted source preparation constructs the matcher for the actual relocated state
-delivery. Its source index, allocation band and updated active ports are derived. -/
+/-!
+# Matcher of relocated state delivery
+
+This module proves `matched`: accepted source preparation constructs the matcher for the actual relocated
+state delivery, deriving its source index, allocation band and updated active ports (`shape`).
+-/
+
 namespace FormalRV.Compile.ScopedPreparationReplay
 
 open FormalRV.QParamPPM

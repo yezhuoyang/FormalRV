@@ -1,7 +1,7 @@
 (* ────────────────────────────────────────────────────────────────────────────
    THE .qec PRINTER.  Term in, ARTIFACT TEXT out.
 
-   ★ THE TEXT IS THE FIRST-CLASS CITIZEN — owner's standing rule.  So this
+   THE TEXT IS THE FIRST-CLASS CITIZEN — owner's standing rule.  So this
    printer's output must be exactly what FormalRV/QParamQEC/ParserProgram.lean
    reads back: the round-trip (A0b) is what makes every theorem about the term
    a theorem about the FILE.
@@ -41,7 +41,7 @@ let fmt_region : region -> string = function
 let fmt_band (b : band) : string = "[" ^ pp (fold_pr b.lo) ^ "," ^ pp (fold_pr b.hi) ^ ")"
 
 (** What a guard is conditioned on — `c[0,3)`, `syndrome[0,72)`, or `seam`.
-    ⚠ THE REGISTER IS NAMED, exactly as `decode` names its own.  It printed `c[<idx>]` for every
+    THE REGISTER IS NAMED, exactly as `decode` names its own.  It printed `c[<idx>]` for every
       selector, which named a bit in a register the guard had nothing to do with; see
       `Qec_ast.csel`. *)
 let fmt_csel (sel : Qec_ast.csel list) : string =
@@ -59,7 +59,7 @@ let fmt_target (_fam : string) (t : ltarget) : string =
   String.concat " "
     (List.map
        (fun f ->
-         (* ★ THE FACTOR'S OWN FAMILY, not the program's.  An `anc` factor
+         (* THE FACTOR'S OWN FAMILY, not the program's.  An `anc` factor
             printed as `Q[...]` put two disjoint registers into one address
             space — A5b failing in the emitted text, not merely unproved. *)
          Printf.sprintf "%s[%s[%s][%s]]%s"
@@ -207,7 +207,7 @@ let stmt_lines (fam : string) (s : stmt) : string list =
       [ Printf.sprintf "decode rounds=%s %s%s" (pp (fold_pr r)) (creg_pretty rg)
           (fmt_band b) ]
   | Magic (k, c, None) -> [ Printf.sprintf "%s magic %s" (pp (fold_pr c)) (magic_pretty k) ]
-  (* ★ THE STATE IS NAMED AND SO IS ITS BLOCK.  `prepare` rather than `magic`,
+  (* THE STATE IS NAMED AND SO IS ITS BLOCK.  `prepare` rather than `magic`,
      because no factory is involved — the same word the `.qppm` uses. *)
   | PrepState (s, PFresh b) ->
       [ Printf.sprintf "prepare %s -> LogicalAncilla%s" (pstate_pretty s) (fmt_band b) ]
@@ -216,7 +216,7 @@ let stmt_lines (fam : string) (s : stmt) : string list =
           f.lfam (pp (fold_pr f.patch)) (pp (fold_pr f.logical)) ]
   | Magic (k, c, Some b) ->
       [ Printf.sprintf "%s magic %s -> LogicalAncilla%s" (pp (fold_pr c)) (magic_pretty k) (fmt_band b) ]
-  (* ★ THE NEW SURFACE FORM.                                            [A4a] *)
+  (* THE NEW SURFACE FORM.                                            [A4a] *)
   | Frame t -> [ "frame " ^ fmt_target fam t ]
   | ParityRec (v, n, m, s, b) ->
       [ Printf.sprintf "parity c%s <- \xe2\x8a\x95 %s < %s . (%s \xe2\x88\xa7 %s)"
@@ -239,7 +239,7 @@ let stmt_lines (fam : string) (s : stmt) : string list =
           (pp (fold_pr r.rmagic)) (pp (fold_pr r.rrounds)) (fmt_band r.ranc)
           (fmt_band r.rbits) (if r.rcommuting then "proved" else "required") ]
   | CondFrame (sel, t) ->
-      (* ★ THE SELECTOR NAMES ITS REGISTER, exactly as `decode` above already does.  `frame on
+      (* THE SELECTOR NAMES ITS REGISTER, exactly as `decode` above already does.  `frame on
          c[0,3)` is the XOR-parity of a declared band; `frame on seam` is the open merge's parity,
          whose bits belong to R2.  It printed `frame on c[<idx>]` for both, which named a bit in a
          register the guard had nothing to do with — see `Qec_ast.csel`. *)
@@ -253,12 +253,12 @@ let rec prog_lines (fam : string) (ind : int) (p : prog) : string list =
   | ForRange (v, lo, hi, b) ->
       (indent ind ^ Printf.sprintf "for %s <= %s < %s:" (pp (fold_pr lo)) v (pp (fold_pr hi)))
       :: prog_lines fam (ind + 1) b
-  (* ★ THE GUARD IS A BLOCK, in the same spelling the `.qppm` uses one layer up —
+  (* THE GUARD IS A BLOCK, in the same spelling the `.qppm` uses one layer up —
      `when <selector>:` and an indented body.  The selector prints its REGISTER,
      exactly as `frame on c[0,3)` already does. *)
   | Guard (sel, b) ->
       (indent ind ^ Printf.sprintf "when %s:" (fmt_csel sel)) :: prog_lines fam (ind + 1) b
-  (* ★ ONE LINE, whatever the callee holds — the printed size of a call IS the
+  (* ONE LINE, whatever the callee holds — the printed size of a call IS the
      parametricity claim made visible. *)
   | Call (nm, args) ->
       [ indent ind
@@ -358,7 +358,7 @@ let render (f : qec_file) : string =
 
 type counts = { merges : int; extracts : int; decodes : int; allocs : int; magic : int
               ; frames : int; calls : int; loops : int; rots : int; logmeas : int
-              (* ★ GUARDED BLOCKS THE ARTIFACT KEEPS.  Its companion is
+              (* GUARDED BLOCKS THE ARTIFACT KEEPS.  Its companion is
                  `drops.cond_flattened`, which counts the ones it could NOT keep;
                  with `QECProg.guard` that number is 0 and this one is the census. *)
               ; guards : int
@@ -386,7 +386,7 @@ let rec count (a : counts) (p : prog) : counts =
       | MeasLogical _ -> { a with logmeas = a.logmeas + 1 }
       | Decode _ -> { a with decodes = a.decodes + 1 }
       | Alloc _ -> { a with allocs = a.allocs + 1 }
-      (* ⚠ NOT `magic`.  A stabiliser state costs no distilled resource, and
+      (* NOT `magic`.  A stabiliser state costs no distilled resource, and
          folding it into that column is exactly the fivefold T inflation R1.12
          refuses. *)
       | PrepState _ -> { a with preps = a.preps + 1 }

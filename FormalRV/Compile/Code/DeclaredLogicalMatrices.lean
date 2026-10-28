@@ -1,7 +1,15 @@
 import FormalRV.Compile.Code.SignedPauliMatrix
 
-/-! The complete quantum X/Z commutation table derived from the declaration checker.
-These are the written mixed, signed representatives, with no encoding premise. -/
+/-!
+# The quantum X/Z commutation table of the declared logicals
+
+This module derives the complete quantum X/Z commutation table from the declaration checker, for the
+written mixed, signed representatives and with no encoding premise. The logical operators `X` and `Z` are
+involutions (`x_involution`, `z_involution`); `xz_same` and `xz_distinct` give anticommutation at the same
+index and commutation at distinct indices, `xx_commutes` and `zz_commutes` the commutation within an axis,
+and `x_parent` / `z_parent` relate them to the selected parent words.
+-/
+
 namespace FormalRV.Compile.DeclaredLogicalMatrices
 
 open FormalRV.QParamQEC.Syntax FormalRV.Framework.PauliSem FormalRV.PauliRotation

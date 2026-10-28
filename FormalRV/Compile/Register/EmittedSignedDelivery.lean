@@ -1,10 +1,17 @@
-import FormalRV.Compile.Register.SignedPlacedDelivery
+import FormalRV.Compile.Register.Signed.SignedPlacedDelivery
 import FormalRV.Compile.Preparation.PreparationDeliveryLayout
 import FormalRV.Compile.Preparation.PreparationPositivity
 
-/-! Generate signed magic-state delivery from the emitted band and actual virtual placement.
-Every resource bit is tied to that band's selected wire; no caller-supplied permutation,
-encoder matrix, or delivery equation enters the construction. -/
+/-!
+# Signed delivery from the emitted band
+
+This module generates signed magic-state delivery from the emitted band and actual virtual placement. From an
+accepted delivery check (`checked_parts`), `wire` and `positions` tie every resource bit to that band's
+selected wire (`wire_injective`, `capacity`, `selected_bit`), and `placed` and `carrier` build the delivery
+with `encoder_exact`, `isometry`, `trace` and `positive`. No caller-supplied permutation, encoder matrix or
+delivery equation enters the construction.
+-/
+
 namespace FormalRV.Compile.EmittedSignedDelivery
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.QParamBinding
+import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.Verifier.ProofGate
 
 /-!

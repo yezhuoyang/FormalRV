@@ -1,27 +1,16 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.Loop2RowCorrect —
-  ★★★★★★★★ **`Gidney2025.prog`'s `gLoop2` MEETS ITS SPEC.**
-
-  The row itself.  Everything it consumes is already proved:
-
-    * the CHANNEL   — `Loop2Row.MxLC_gLoop2_full`, the loop as a mixture ledger on the block's own
-                      declared record band `(D-cl)*(D+cl-2)`;
-    * the LOWERING  — `Loop2Row.gLoop2_lower`, the artifact's own `Circ.call "gLoop2"`;
-    * the VALUE     — `Loop2LoopValue.gPyLoop2_value`, `pyLoop2` as the `loop2StepNat` fold;
-    * the JOIN      — `Loop2FoldState.l2Fold_target{,_carry,_helper}`, the ledger's bit-action read
-                      at all three of the `ensures`' bands.
-
-  ⚠ THE `ensures` IS A THREE-FACTOR TENSOR — carry band `|0>`, data band `pyLoop2`, helper band
-  `|0>` — so the row asserts ancilla cleanliness AND the arithmetic.  Both come from the same
-  whole-basis-function equality; see `Loop2FoldState` §3b.
-
-  ⚠ THE ROW'S FUEL IS ITS `ensures` TEXT, NOT ITS CIRCUIT.  `pyLoop2` is a RECURSIVE define, so the
-  clause needs `2*(D-cl) + F + 6`; at less it silently reads `= 0`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2FoldState
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2Core
+
+/-!
+# `gLoop2` row pin and strided constant-band cells
+
+This module keeps two facts about `gLoop2`'s parsed row. `gL2Row_is_a_full_triple` pins that the row has
+both an `assumes` and an `ensures` (`specTriple` reads a missing `ensures` as `False`), and
+`writerCells_strided_const_mem` reads one cell of a strided `ketConst` band, the cleanliness companion of
+`StridedBand.writerCells_strided_mem`, which the reverse loop reuses. The loop's row is not proved here:
+`spec gLoop2` is a coherent, spectator-scoped row at the gadget's declared `D+2`-cell register, proved
+one trip at a time from the step row in `HoareLoop2Source` (`parsed_contract`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -46,13 +35,13 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §1 THE PIN -/
+/-! ## §1 The pin -/
 
-/-- ⚠ ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
 theorem gL2Row_is_a_full_triple :
     (gL2Row.assumes.isSome && gL2Row.ensures.isSome) = true := rfl
 
-/-! ## §3 ONE CELL OF A STRIDED `ketConst`
+/-! ## §3 One cell of a strided `ketConst`
 
 `StridedBand.writerCells_strided_mem` does the `ketE` factor.  The two cleanliness factors need the
 same fact for a `ketConst`, which is the easier half — the value is the constant. -/
@@ -75,10 +64,8 @@ theorem writerCells_strided_const_mem (de : FormalRV.QParamSpec.QParamSpec.DefEn
   simp only [List.getElem_map, List.getElem_range] at hget
   simp [hget]
 
-/-! ★ RETIRED (2026-09-16): the basis-lane loop row proof `gLoop2_correct` (a `specTriple` on the
-old `∀ x0 < modulus * 2^(D-cl) .` writer shape, read off the trips' channels) and its two
-call-bound restatements are gone with the spec: `spec gLoop2` is a coherent, spectator-scoped
-row at the gadget's declared `D+2`-cell register now, proved ONE TRIP AT A TIME FROM THE STEP ROW
-in `HoareLoop2Coherent` (`parsed_contract`).  §3 above stays: the reverse loop reuses it. -/
+/-! `spec gLoop2` is a coherent, spectator-scoped row at the gadget's declared `D+2`-cell
+register, proved one trip at a time from the step row in `HoareLoop2Coherent`
+(`parsed_contract`).  The reverse loop reuses §3 above. -/
 
 end FormalRV.Audit.Gidney2025.Loop2RowCorrect

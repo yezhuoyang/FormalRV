@@ -1,7 +1,14 @@
 import FormalRV.Compile.System.Physical.SignedEncoderTableau
 
-/-! The final acceptance rule of backwards signed encoder validation. Positive I/Z rows
-stabilize the actual normalized zero state at every width, with no nonzero-state assumption. -/
+/-!
+# Zero-state acceptance rule for signed encoder validation
+
+This module gives the final acceptance rule of backwards signed encoder validation. The rule `ready`
+accepts positive I/Z rows, and `ready_sound` and `zero_stabilized` show that such rows stabilize the
+actual normalized zero `state` at every width (`normalized`, `nonzero`), with no nonzero-state
+assumption.
+-/
+
 namespace FormalRV.Compile.EncoderZeroState
 
 open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation

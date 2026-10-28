@@ -19,11 +19,10 @@ frequency `r` itself: record bit `u` is bit `u` of the frequency, least signific
 is how `keyL`/`bitWord` read the records. (With `g < w` the stages `d ≥ g` are dropped; that is
 the approximation T7 bounds, and it does not reorder the bits.)
 
-**Finding S14.** The top's parsed `outcomes` event (`TopDist.goodM`, from
-`wordRev(mx, c[cb, cb + mx))` in `main.spec.prog`) evaluates the Ekerå–Håstad good-pair
-predicate at `bitReverseVal` of the two readout words, while `idealMass`/`ehProb` take the
-frequency itself. By this module the readout word is already the frequency, so the event is read
-bit-reversed. See docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S14.
+**Finding S14.** By this module the readout word is the frequency itself, which is what
+`idealMass`/`ehProb` take; so the top's parsed `outcomes` event (`TopDist.goodM`) evaluates the
+Ekerå–Håstad good-pair predicate at the two record words as recorded, with no bit reversal. See
+docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S14.
 -/
 
 set_option autoImplicit false
@@ -50,7 +49,7 @@ theorem sum_bitN_two_pow_reflect (n w : Nat) :
     ∑ u ∈ range w, bitN n (w - 1 - u) * 2 ^ (w - 1 - u) = n % 2 ^ w := by
   rw [sum_range_reflect (fun v ↦ bitN n v * 2 ^ v) w, sum_bitN_two_pow]
 
-/-- ★ At full precision (`u < g`) the phase word of stage `u` is the record word's low `u + 1`
+/-- At full precision (`u < g`) the phase word of stage `u` is the record word's low `u + 1`
 bits, shifted to the top of the gradient: `2^(g-1-u) * (r mod 2^(u+1))`. -/
 theorem term_eq (Q : Inst) (u : Nat) (hu : u < Q.g) :
     term Q u = 2 ^ (Q.g - 1 - u) * (Q.r % 2 ^ (u + 1)) := by
@@ -70,7 +69,7 @@ theorem term_eq (Q : Inst) (u : Nat) (hu : u < Q.g) :
   rw [he, pow_add]
   ring
 
-/-- ★★ **At full precision the readout phase is the Fourier kernel of the record word.** With
+/-- **At full precision the readout phase is the Fourier kernel of the record word.** With
 at least as many gradient bits as data bits, `2^w * qftReadPhase(w, g, r, x)` is
 `2^g * (x mod 2^w) * r` up to a multiple of `2^(g+w)`: the phase `ω(P)` is
 `exp(2πi · x · r / 2^w)`, the record word `r` itself being the frequency. -/
@@ -96,7 +95,7 @@ theorem P_kernel (Q : Inst) (x : Nat) (hg : Q.w ≤ Q.g) :
           (Q.r % 2 ^ (u + 1) + 2 ^ (u + 1) * (Q.r / 2 ^ (u + 1))) := by rw [hABC]; ring
     _ = bitN x (Q.w - 1 - u) * 2 ^ (Q.w - 1 - u) * Q.r * 2 ^ Q.g := by rw [hsplit, ← hAB]; ring
 
-/-- ★★ the same on the phase: `ω(P) = exp(2πi · (x mod 2^w) · r / 2^w)` -/
+/-- the same on the phase: `ω(P) = exp(2πi · (x mod 2^w) · r / 2^w)` -/
 theorem ω_P_kernel (Q : Inst) (x : Nat) (hg : Q.w ≤ Q.g) :
     ω Q (P Q 0 x : ℤ) =
       Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((x % 2 ^ Q.w * Q.r : ℕ) : ℂ) /

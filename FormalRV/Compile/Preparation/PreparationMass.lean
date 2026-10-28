@@ -1,11 +1,16 @@
 import FormalRV.Compile.Preparation.PhysicalPreparation
 
 /-!
-Total physical branch trace for accepted preparation executions. Checked ordinary observables
-give complete projective measurements and unitary frames. Isometric named-state delivery gives
-trace-preserving resets. The actual global code-space invariant justifies every surgery step,
-and list execution preserves total trace through all branches, calls, loops, and frame guards.
-The result concerns arbitrary complex input operators; normalized inputs have total mass one.
+# Total physical branch trace of preparation executions
+
+This module proves total physical branch trace for accepted preparation executions, with `mass` the summed
+trace of a list of branches. Checked ordinary observables give complete projective measurements and unitary
+frames (`projective_trace`, `frame_trace`), and isometric named-state delivery gives trace-preserving resets.
+The actual global code-space invariant justifies every surgery step (`checked_leaf_mass`,
+`checked_leaf_preserves`), and list execution preserves total trace through all branches, calls, loops and
+frame guards (`run_mass`). `PhysicalPreparation.Evidence.mass_preserved` and
+`PhysicalPreparation.Evidence.output_mass` apply this to the accepted target execution. The result concerns
+arbitrary complex input operators; normalized inputs have total mass one.
 -/
 
 namespace FormalRV.Compile.PreparationMass

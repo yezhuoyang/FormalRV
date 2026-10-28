@@ -1,6 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackDelta
 
-/-! The existing cell lists are the input and output labels of the conditional family. -/
+/-!
+# Add-back cell lists as conditional-family labels
+
+This module shows that the existing add-back cell lists are the input and output labels of the conditional
+family: `input_facts`, `input_label`, `output_facts`, `output_fit` and `output_off_records`.
+-/
 
 set_option autoImplicit false
 

@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace FormalRV.Descent.Passes.P2bContract
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+open FormalRV.SQIRPort.ControlChannel
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 
@@ -35,7 +35,7 @@ theorem callOK_call {n : String} {args : List GExpr} {m : MapExpr} (h : callOK g
     simp only [hd, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
     exact ⟨d, rfl, h.1.1, h.1.2, h.2⟩
 
-/-- ★★★ **P2b's body rule is sound**, to every fuel. -/
+/-- **P2b's body rule is sound**, to every fuel. -/
 theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S)
     (hgs' : GadgetsOK gs') : ∀ F, BodyIH slots gs gs' S ae dim F := by
   intro F
@@ -84,7 +84,7 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
         have ht : off + q.eval env ae < dim := wt_app1 hwt
         have hct : off + cwE.eval env ae ≠ off + q.eval env ae :=
           fun e ↦ hcB (by simp [e, BaseUCom.H, UCom.support])
-        rw [comMat_hCom hc ht hct, comMat_embedU, uc_eval_H]
+        rw [comMat_hCom hc ht hct, comMat_embedU, uc_eval_H_eq]
     | rz q k =>
         rw [GAt.unique hP (gat_crz gs' ae dim env off cwE q k)]
         refine ⟨_, gat_Rz gs ae dim env off q k, trivial, trivial, fun hf ↦ agreeOn_of_eq ?_⟩

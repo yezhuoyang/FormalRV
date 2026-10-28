@@ -2,16 +2,19 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryLabel
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareForwardSource
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseSource
 
-/-! The measured no-carry adder as a chain of its callees' rows. The forward sweep and the
-cascade act on machine words as their full-register rows say; each measured release acts on the
-words of its relation class as its relation-class row says, forgetting its fresh record. The
-words reaching release `k` are of class `0` (the carry wire holds `read ∧ ¬target`,
-`HoareAddNoCarryLabels.rev_release_int`/`rev_release_first`), so the chain of marginals
-(`GEWordContract.MargAction.afterS`) carries any superposition of clean input words to the
-superposition of their added words, with every record forgotten. `chainP` is the chain at a
-placement (the rows placed, approved 2026-09-29): the label maps are the base-0 maps shifted
-(`fwdFold_shift`, `casFold_shift`, `revAct_shift`). No callee body is read here: the callees enter
-only through their word actions, which the rows determine. -/
+/-!
+# The measured no-carry adder as a chain of its callees' rows
+
+This module composes the measured no-carry adder from its callees' rows. The forward sweep and the cascade
+act on machine words as their full-register rows say; each measured release acts on the words of its
+relation class as its relation-class row says, forgetting its fresh record. The words reaching release `k`
+are of class `0` (the carry wire holds `read ∧ ¬target`,
+`HoareAddNoCarryLabels.rev_release_int`/`rev_release_first`; here `wk_props`), so the chain of marginals
+(`GEWordContract.MargAction.afterS`) carries any superposition of clean input words to the superposition of
+their added words, every record forgotten: `chain`. `chainP` is the chain at a placement, where the label
+maps are the base-0 maps shifted (`fwdFold_shift`, `casFold_shift`, `revAct_shift`). No callee body is read:
+the callees enter only through their word actions.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -192,7 +195,7 @@ theorem release_cls (J k : Nat) (hk : k ≤ J) (g : Nat → Bool) (F : Nat → B
     rw [hr]
     cases g (3 * (m + 1)) <;> cases g (3 * (m + 1) + 1) <;> rfl
 
-/-- ★ the arithmetic invariant: after `k` releases a clean input word is at the labels of
+/-- the arithmetic invariant: after `k` releases a clean input word is at the labels of
 `HoareAddNoCarryLabels`, and it is admitted by release `k` -/
 theorem wk_props (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (x : Nat) (hx : x < 2 ^ dim) (hc : Clean J cb x) :
@@ -282,7 +285,7 @@ theorem outK_clrN (J cb k : Nat) (hk : k ≤ J) (hcb : 3*(J+2) ≤ cb) (B : List
       rw [GEWordContract.testBit_clrN, if_neg (fun h ↦ by have := (hB r h).1; omega)]) q hq
   · rw [hloc.2 _ q hq, hloc.2 _ q hq, GEWordContract.testBit_clrN]
 
-/-- ★★ The chain: the cascade and the releases carry any superposition of clean words to the
+/-- The chain: the cascade and the releases carry any superposition of clean words to the
 superposition of their added words, once every record is forgotten. -/
 theorem chain (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (Cf Cc : BaseCom dim) (Cr : Nat → BaseCom dim)
@@ -312,8 +315,8 @@ theorem chain (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (fun z ↦ vFwdNat J (u z)) β (fun z hz ↦ ⟨hlt z hz, rfl⟩) (fun _ _ w hw ↦ by simp at hw)
   simp only [forgetRest_nil] at h1 h2
   have hpos0 : (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ))).PosSemidef := by
-    apply GEWordContract.c_eval_posSemidef
-    apply GEWordContract.c_eval_posSemidef
+    apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
     exact GEWordContract.wordKet_posSemidef dim u β
   -- the releases, one marginal at a time
   have hloop : ∀ k, k ≤ J + 1 →
@@ -335,7 +338,7 @@ theorem chain (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
       have hprev := ih (by omega)
       have hpos : (c_eval ((List.range k).foldl (fun acc k ↦ Com.useq acc (Cr k)) Com.cskip)
           (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ)))).PosSemidef :=
-        GEWordContract.c_eval_posSemidef _ hpos0
+        FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ hpos0
       have hstep := (hr k (by omega)).afterS (adm J cb k) (by simp; omega)
         (fun w hw ↦ by have := (mem_recsD cb k w).mp hw; omega)
         (fun w hw ↦ by
@@ -585,7 +588,7 @@ theorem start_bits (J off x : Nat) :
   rw [testBit_placeW_shift off _ _ (fun y ↦ cas_bits y (J+2)),
     testBit_placeW_shift off _ _ (fun y ↦ fwd_bits y J), ← fwdFold_shift, ← casFold_shift]
 
-/-- ★ the arithmetic invariant at the placement -/
+/-- the arithmetic invariant at the placement -/
 theorem wk_propsP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (x : Nat) (hx : x < 2 ^ dim) (hc : CleanP J cb off x) :
     ∀ k, k ≤ J + 1 →
@@ -659,7 +662,7 @@ theorem outK_clrNP (J cb off k : Nat) (hk : k ≤ J) (hcb : off + 3*(J+2) ≤ cb
       rw [GEWordContract.testBit_clrN, if_neg (fun h ↦ by have := (hB r h).1; omega)]) q hq
   · rw [hloc.2 _ q hq, hloc.2 _ q hq, GEWordContract.testBit_clrN]
 
-/-- ★★ The chain at a placement: the placed cascade and releases carry any superposition of
+/-- The chain at a placement: the placed cascade and releases carry any superposition of
 clean words to the superposition of their added words, once every record is forgotten. -/
 theorem chainP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     (Cf Cc : BaseCom dim) (Cr : Nat → BaseCom dim)
@@ -689,8 +692,8 @@ theorem chainP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1
     (fun _ _ w hw ↦ by simp at hw)
   simp only [forgetRest_nil] at h1 h2
   have hpos0 : (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ))).PosSemidef := by
-    apply GEWordContract.c_eval_posSemidef
-    apply GEWordContract.c_eval_posSemidef
+    apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
     exact GEWordContract.wordKet_posSemidef dim u β
   have hloop : ∀ k, k ≤ J + 1 →
       forgetRest dim (recsD cb k)
@@ -711,7 +714,7 @@ theorem chainP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1
       have hprev := ih (by omega)
       have hpos : (c_eval ((List.range k).foldl (fun acc k ↦ Com.useq acc (Cr k)) Com.cskip)
           (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ)))).PosSemidef :=
-        GEWordContract.c_eval_posSemidef _ hpos0
+        FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving _ _ hpos0
       have hstep := (hr k (by omega)).afterS (admP J cb off k) (by simp; omega)
         (fun w hw ↦ by have := (mem_recsD cb k w).mp hw; omega)
         (fun w hw ↦ by

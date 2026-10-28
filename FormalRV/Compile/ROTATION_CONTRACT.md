@@ -48,8 +48,8 @@ synthesized using that many finite magic states. A later approximate implementat
 and prove its error bound. Geometry, noise thresholds and factory fidelity are outside M4.
 
 The proof connects independently expanded source/target ASTs. Universal loop/call resource
-rebasing and producer coverage remain M5; raw-parser/ordinary-command certification and the
-OCaml implementation refinement remain M6/M8. Legacy flat file certification remains narrower;
+rebasing and producer coverage remain open, as do raw-parser/ordinary-command certification and
+the OCaml implementation refinement. Legacy flat file certification remains narrower;
 use the common dynamic producer for exact `ppmrot`.
 
 ## Bugs found by regeneration
@@ -61,9 +61,9 @@ also retain the rotation's addressed code blocks and service workspace. The corp
 helper now uses the existing guarded atomic replacement instead of truncating an open artifact.
 
 The corrected accounting exposes three pre-existing missing loop bounds in
-`Shor/Shor.qppm`, `Shor/Shor_LP2.qppm`, and `Shor/ShorLegacy.qppm`: their
+`Shor/Shor.qppm` and `Shor/ShorLegacy.qppm` (and the since-removed `Shor_LP2.qppm`): their
 `qftInv` rotation workspace depends on `synthAnc[i-s+2]` (or `i-t+2`). No proved dominating
 pitch is supplied for those table reads. They are explicitly refused instead of allocating
 zero workspace. Their previous QEC files were not regenerated or certified by this review.
-M5 must provide a sound symbolic resource bound/summary and prove its rebasing/freshness;
+A sound symbolic resource bound/summary with a proof of its rebasing/freshness is required;
 restoring these examples must not reinstate the omitted accounting or guess a table maximum.

@@ -2,8 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Fram
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupRow
 
 /-!
-The framed gLoop4Step row: from the requires' table laws and the parsed callee rows, the lowered
-step meets the framed spec at every binding of the prime index and every amplitude family.
+# Framed gLoop4Step row from the table laws and callee rows
+
+This module proves the framed `gLoop4Step` row: from the `requires`' table laws and the parsed callee rows,
+the lowered step meets the framed spec at every binding of the prime index and every amplitude family.
+`StepCallees` collects the parsed callee rows, `row_block` is the framed row over every prime index and
+amplitude family, `callees_at` supplies each callee from its proved parsed row, and `source_row_closed` is the
+framed source row with no callee premise.
 -/
 
 set_option autoImplicit false
@@ -129,7 +134,7 @@ theorem row_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
         ∑ t ∈ Tn, forgetRest (v "dim") (stepBand v) (X t) :=
     c_eval_finset_sum _ _ _
   unfold superOf
-  simp only [lin, FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+  simp only [lin, forgetRest_smul]
   refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun x' hx' ↦ ?_))
   congr 1
   have hxl := prem x hx
@@ -266,7 +271,7 @@ noncomputable def callees_at (Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv 
         (ReadoutGraphSemantic.absolute_values c (mxVal w (rec2 w))) rfl
       htb := fun k ↦ hbR k }
 
-/-- ★★ The framed `gLoop4Step` source row with no callee premise: at the lowered parsed body,
+/-- The framed `gLoop4Step` source row with no callee premise: at the lowered parsed body,
 every callee row discharged by its proved parsed row. -/
 theorem source_row_closed (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))

@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecSys.Machine.DecodeBatching
 
-/-! Unbounded parametric decoder input: the transfer time is derived from the existing
-classical bandwidth. This arithmetic supports a transfer-then-compute implementation; it
-does not change the current fixed-duration decoder opcode or certify a paper program.
+/-!
+# Parametric decoder input transfer time
+
+This module derives the transfer time of unbounded parametric decoder input from the classical
+bandwidth: `transfer` and `finish`, with `transfer_le_iff`, `covered`, `reservation_fits`,
+`every_transfer_lower` and `every_sequential_job_lower`. `ge2021` and `ge2021_fixed_window` evaluate one
+parameter set. This arithmetic supports a transfer-then-compute implementation; it does not change the
+fixed-duration decoder opcode or certify a paper program.
 -/
 namespace FormalRV.QParamSpecSys.DecoderInputTime
 set_option autoImplicit false

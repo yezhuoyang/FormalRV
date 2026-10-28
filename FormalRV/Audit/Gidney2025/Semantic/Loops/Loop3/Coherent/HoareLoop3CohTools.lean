@@ -1,9 +1,13 @@
+import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepRow
 
 /-!
-Generic tools for the coherent `gLoop3` row: a retained-marginal stage on a weighted pure family,
-support of a state whose marginal is a family admitted by cells that depend on a key word read
-from other wires, and splitting sums over binary words.
+# Generic tools for the coherent gLoop3 row
+
+This module provides generic tools for the coherent `gLoop3` row: a retained-marginal stage on a weighted pure
+family (`fam_stage`), support of a state whose marginal is a family admitted by cells that depend on a key
+word read from other wires (`keyL`, `keyBranch`, `keyed_supported`), and splitting sums over binary words
+(`QParamSpec.BasisAdaptiveReadout.sum_range_mul_split`, `sum_split`).
 -/
 
 set_option autoImplicit false
@@ -222,22 +226,11 @@ theorem keyed_supported {dim : Nat} {ι : Type} (ws : List Nat) (hws : ∀ w ∈
 
 /-! ### Words -/
 
-theorem sum_blocks {M : Type*} [AddCommMonoid M] (A : Nat) (F : Nat → M) :
-    ∀ n, ∑ x ∈ Finset.range (A * n), F x =
-      ∑ y ∈ Finset.range n, ∑ x ∈ Finset.range A, F (x + A * y)
-  | 0 => by simp
-  | n + 1 => by
-    rw [show A * (n + 1) = A * n + A by ring, Finset.sum_range_add, sum_blocks A F n,
-      Finset.sum_range_succ]
-    congr 1
-    refine Finset.sum_congr rfl (fun x _ ↦ ?_)
-    rw [Nat.add_comm]
-
 theorem sum_split {M : Type*} [AddCommMonoid M] (a b : Nat) (F : Nat → M) :
     ∑ x ∈ Finset.range (2 ^ (a + b)), F x =
       ∑ y ∈ Finset.range (2 ^ b), ∑ x ∈ Finset.range (2 ^ a), F (x + 2 ^ a * y) := by
   rw [pow_add]
-  exact sum_blocks (2 ^ a) F (2 ^ b)
+  exact QParamSpec.BasisAdaptiveReadout.sum_range_mul_split (2 ^ a) F (2 ^ b)
 
 #verify_clean fam_stage
 #verify_clean supported_of_family
@@ -246,7 +239,6 @@ theorem sum_split {M : Type*} [AddCommMonoid M] (a b : Nat) (F : Nat → M) :
 #verify_clean keyBranch_forgetRest
 #verify_clean keyBranch_diag
 #verify_clean keyed_supported
-#verify_clean sum_blocks
 #verify_clean sum_split
 
 end FormalRV.Audit.Gidney2025.HoareLoop3Coherent

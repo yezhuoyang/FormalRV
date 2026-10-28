@@ -1,9 +1,13 @@
 import FormalRV.QParamSpecPPM.Regions.ApproximateRegionComposition
 
-/-! Descending execution over explicitly allocated record intervals. The additional
-local contract preserves earlier disjoint private intervals, including the shared
-parity workspace. It is not inferred from an approximation bound. This permits
-the actual descending-binder allocation without relabeling physical records.
+/-!
+# Descending execution over allocated record intervals
+
+This module handles descending execution over explicitly allocated record intervals. Its `Capsule` adds a
+local contract that preserves earlier disjoint private intervals, including the shared parity workspace;
+that contract is not inferred from an approximation bound. `Capsule.seq_backward`, `skip`, `Chain`,
+`Chain.foldl`, `Chain.closed` and `foldDown` compose such capsules. This permits the actual
+descending-binder allocation without relabeling physical records.
 -/
 
 set_option autoImplicit false

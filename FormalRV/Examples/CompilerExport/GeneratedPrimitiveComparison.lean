@@ -1,6 +1,6 @@
 import FormalRV.Compile.SyntaxComparison.FlatBodyComparison
-import FormalRV.Compile.Lowering.Scoped.ScopedProgramFraming
-import FormalRV.Compile.Lowering.RecordCompiler.CallEntryState
+import FormalRV.Compile.Lowering.Scoped.Program.ScopedProgramFraming
+import FormalRV.Compile.Lowering.RecordCompiler.Call.CallEntryState
 import FormalRV.Examples.CompilerExport.RotationContextFixture
 
 /-! The actual rotation example supplies a measurement/preparation/ppmrot prefix. Compare its

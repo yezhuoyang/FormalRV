@@ -1,3 +1,0 @@
-spec gMultiplicationRwLoaded:
-  resource { qubits: 8412799 total, runtime: 2535908437424 ns, service_window: 0 .. 2535908437424 ns, gates: 1519232 total, factories: 9 total, decoders: 992 total, classical_data_bandwidth: 3142048 bits/us, qubit_routing_bandwidth: 1602700 qubits/us, ancilla_bandwidth: 6284096 qubits/us }
-

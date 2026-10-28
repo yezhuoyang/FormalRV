@@ -3,12 +3,16 @@ import FormalRV.QParamSpecPPM.Production.ProductionDraftStructure
 import FormalRV.QParamSpecPPM.ScopedPackets.SourceRunGrouping
 import FormalRV.QParamSpecPPM.ScopedPackets.TargetSequenceCut
 
-/-! A conservative obligation generator for the structural producer. It reads the actual
-pending compiler and scoper at every closed region. A checked source reassociation groups
-coherent runs across mixed sequence boundaries, preserving non-sequence nodes. Whole coherent
-runs are selected before structural dispatch. The actual parent allocator comparison remains
-mandatory. Successful construction alone is not a certificate: generated conditions must
-be proved. -/
+/-!
+# Conservative obligation generator for the structural producer
+
+This module is a conservative obligation generator for the structural producer. `buildDraft` reads the
+actual pending compiler and scoper at every closed region; a checked source reassociation
+(`associateDraft`) groups `coherent` runs across mixed sequence boundaries, preserving non-sequence
+nodes, and whole coherent runs are selected before structural dispatch. The actual parent allocator
+comparison stays mandatory. `build` returns a `Generated` record, and successful construction alone is
+not a certificate: its generated conditions must be proved (`Generated.checked`).
+-/
 
 set_option autoImplicit false
 
@@ -170,7 +174,7 @@ noncomputable def buildDraft (ctx : Context) : (sf : Nat) → (st : Cursor) → 
               let d := call name args g pg hg hp child
               finishDraft out next (by simpa only [hm] using d)
         else none
-      -- ★ THE EMBED ARM. The child is drafted at `off + shift`; everything else is inherited.
+      -- THE EMBED ARM. The child is drafted at `off + shift`; everything else is inherited.
       -- This is the node that blocks whole-program Shor through the production route.
       | .embed shift body => do
         match out with

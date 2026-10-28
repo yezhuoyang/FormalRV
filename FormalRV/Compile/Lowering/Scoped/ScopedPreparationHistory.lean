@@ -1,7 +1,13 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSequenceSyntax
+import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceSyntax
 
-/-! Placing a preparation moves every new port, including all three CCZ ports, while
-preserving earlier imported ports. A skipped preparation reserves space without an active write. -/
+/-!
+# Port history of placed preparations
+
+This module shows that placing a preparation moves every new port, including all three CCZ ports, while
+preserving earlier imported ports (`actual`, `shape`, `represented`, `writes`, `placed`). A skipped
+preparation reserves space without an active write.
+-/
+
 namespace FormalRV.Compile.ScopedPreparationHistory
 
 open FormalRV.QParamPPM (MagicSpecies)

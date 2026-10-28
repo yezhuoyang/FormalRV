@@ -1,15 +1,24 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInputLayout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareContractChain
-import FormalRV.QParamSpec.Hoare.MeasuringRow
-import FormalRV.QParamSpec.Basis.ReadoutEventFrame
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
 import FormalRV.QParamSpec.ExprLemmas
 import FormalRV.QParamSpec.Hoare.Semantic
-import FormalRV.QParamSpec.Hoare.ExpMeasureContract
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 
-/-! Terminal measurement admission from the parsed CainXu top guard. The command,
-positive-state lifting rule and measurement-row consumer are the maintained shared ones. -/
+/-!
+# Cain–Xu terminal measurement admission
+
+This module derives the admission of the terminal measurement from the parsed Cain–Xu top guard.
+`BandGeometry` is the numeric geometry read from the top requirement (the two `2·bits + 1` registers, the
+exponent band and its copy band), `terminalValues` names the prepared control for the shared terminal
+interfaces, and `terminal_geometry_of_top` derives the geometry from the top row, with `chain_records_eq`
+relating the chain's records. The measurement command, the positive-state lifting rule and the
+measurement-row consumer are the shared ones.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 16000

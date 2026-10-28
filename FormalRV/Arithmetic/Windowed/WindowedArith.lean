@@ -1,23 +1,21 @@
-/-
-  FormalRV.Shor.WindowedArith — Phase D, the parametric windowed-arithmetic core.
-
-  Gidney's windowed multiplication (arXiv:1905.07682) computes `k · x` by splitting
-  `x` into `w`-bit windows and, for each window, looking up `k · windowⱼ(x)` from a
-  precomputed table and adding it shifted by `j·w`.  The reason this computes the
-  right product is the base-`2^w` (windowed) digit expansion — pure number theory,
-  independent of the QROM gate realization:
-
-      x = Σⱼ windowⱼ(x) · (2^w)^j,     windowⱼ(x) = (x / (2^w)^j) % 2^w   (x < (2^w)^n)
-
-  hence  k · x = Σⱼ (k · windowⱼ(x)) · (2^w)^j.
-
-  This file proves both (parametric in window size `w` and window count `n`),
-  generalizing the hard-wired `windowSize = 2` model in `WindowedShorConnection`.
-  Kernel-clean.
--/
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic
+
+/-!
+# Windowed digit expansion and windowed multiplication identities
+
+This module proves the number theory behind Gidney's windowed arithmetic (arXiv:1905.07682), independent
+of the QROM gate realization and parametric in the window size `w` and window count `n`. With
+`window w x j` the `j`-th base-`2^w` digit, `windowed_expansion` writes any `x < (2^w)^n` as the weighted
+sum of its windows and `windowed_mul` gives `k · x = Σⱼ (k · windowⱼ(x)) · (2^w)^j`, while `windowed_exp`
+and `windowed_exp_modProduct` are the multiplicative analogues for exponent windows. For the modular
+product-add it defines the table entry `tableValue` and the per-window fold `windowedLookupFold`, and
+proves `windowed_modProductAdd` and `windowedLookupFold_eq_modmul` (from a zero accumulator the fold
+computes `(a·x) mod N`). It also proves the address split `address_concat` used by the exponent-window
+lookup and states the obligation `WindowedExpCorrect` for the composition over all exponent windows.
+These results generalize the window-size-2 model of `WindowedShorConnection`.
+-/
 
 namespace FormalRV.Shor.WindowedArith
 
@@ -183,11 +181,8 @@ def modPow (g e N : Nat) : Nat := g ^ e % N
 /-- **Named obligation — Gidney 1905.07682 l.502** ("we have tested that the above code
     returns the correct result in randomly chosen cases").  A value map `windowedExp`
     realizes windowed modular EXPONENTIATION when, on input `x` and exponent `e`, it
-    yields `(x · g^e) mod N`.  The single exponent-window multiply-add is now
-    PROVEN at the Gate level (`expWindowPassOf_correct`, `WindowedExpStep.lean` —
-    adder-generic, via the concatenated exp‖mul lookup address); what this named
-    obligation still tracks is the GLOBAL composition over all `n_e/c_exp`
-    windows (per-pass accumulator hand-off + inverse-clear + swap), the
+    yields `(x · g^e) mod N`: the composition over all `n_e/c_exp` windows
+    (per-pass accumulator hand-off + inverse-clear + swap), the
     empirically-validated fact of Gidney l.502. -/
 def WindowedExpCorrect (windowedExp : Nat → Nat → Nat) (g N : Nat) : Prop :=
   ∀ e x, windowedExp e x = (x * modPow g e N) % N

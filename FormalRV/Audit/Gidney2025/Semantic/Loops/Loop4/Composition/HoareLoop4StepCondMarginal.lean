@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepSecondLookup
 
 /-!
-Fourth-loop step: the conditional arm on the flag record. The selected reading runs the parsed
-second lookup, comparator and second readout; the unselected reading is the identity. Both are
-carried as one retained marginal through statement 15.
+# Fourth-loop step: conditional arm on the flag record
+
+This module carries the fourth-loop step's conditional arm on the flag record. The selected reading runs the
+parsed second lookup, comparator and second readout; the unselected reading is the identity. Both are carried
+as one retained marginal through statement 15. `s15Label` and `s15Weight` are the marginal's labels and
+weights, `cond_after_addback` treats each outcome of the second readout, and `cond_marginal` gives the
+statement as one retained marginal.
 -/
 
 set_option autoImplicit false
@@ -26,7 +30,7 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareUnloop3StepCells (recordProj branch_outerOf)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets Supported)
@@ -75,7 +79,7 @@ theorem flag_marginal
     simpa only [S14I, s14Coeff, s14Label, s14g, Fintype.sum_prod_type,
       Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
       FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf,
-      FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul, mul_assoc] using hrow
+      forgetRest_smul, smul_smul, mul_assoc] using hrow
   rw [hflag]
   unfold forgetRest
   rw [c_eval_finset_sum]
@@ -219,7 +223,7 @@ theorem readout2_after_addback
     let sel := fun f : Nat → Bool ↦ if f (fixSlot v) = true then (1 : ℂ) else 0
     let sp := HoareCompareConsume.carryPhase (v "accBase") (v "f" + 1)
     let sgn := ReadoutGraphCaller.pairSign (ReadoutGraphSemantic.absoluteValues
-      (mxVal v (rec2 v))) (fun z ↦ table2 v aenv (mxAddress v z)) m2
+      (mxVal v (rec2 v))) (fun z ↦ table2 v aenv (Loop4FirstReadoutGraph.address v z)) m2
     let rd := HoareXReadoutInstrument.branch (v "accBase") 3 (rec2 v) (v "f" + 1) m2.val
     forgetRest (v "dim") (cmpRecs v ++ (R2 ++ rs))
         (RecordPartition.branch (v "dim") (rec2 v) (v "f" + 1) m2
@@ -278,7 +282,7 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareUnloop3StepCells (recordProj branch_outerOf)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported marginal_stage satCells_of_marginal
   supported_of_satCells meets_invariant)
 open scoped BigOperators ComplexOrder
@@ -312,7 +316,7 @@ theorem postCells_rs (v : String → Nat) (h : Layout v) : ∀ p ∈ postCells v
   intro p hp' q hq
   obtain ⟨j, hj, rfl⟩ := (HoareAddNoCarryCoherent.mem_recs _ _ _).mp hq
   simp only [postCells, rail0, carryZ, flagC, flag, ModAddBackRow.flagW, ppZ, recL2, recCmp,
-    recMx2, recRelL, recRelH, List.mem_append, mem_wordCells, mem_zeroBandCells,
+    recMx2, recRelL, recRelH, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
     List.mem_singleton] at hp'
   rcases hp' with (((((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | rfl) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩ <;>
@@ -345,7 +349,7 @@ noncomputable def s15Weight (v : String → Nat) (aenv : ArrEnv) (table : Nat �
   let sp := HoareCompareConsume.carryPhase (v "accBase") (v "f" + 1)
   let sgn := fun m : Fin (2 ^ (v "f" + 1)) ↦ ReadoutGraphCaller.pairSign
     (ReadoutGraphSemantic.absoluteValues (mxVal v (rec2 v)))
-    (fun z ↦ table2 v aenv (mxAddress v z)) m
+    (fun z ↦ table2 v aenv (Loop4FirstReadoutGraph.address v z)) m
   Sum.elim
     (fun y ↦ w y.2 * (sel (Fl y.2) * star (sel (Gl y.2))) * 1 *
       (sp (out2 v aenv (Fl y.2)) * star (sp (out2 v aenv (Gl y.2)))) *
@@ -484,7 +488,7 @@ theorem cond_after_addback (m2 : Fin (2 ^ (v "f" + 1))) :
       if ewWord (rec2 v) (v "f" + 1) f = m2.val then (1 : ℂ) else 0
     let sp := HoareCompareConsume.carryPhase (v "accBase") (v "f" + 1)
     let sgn := ReadoutGraphCaller.pairSign (ReadoutGraphSemantic.absoluteValues
-      (mxVal v (rec2 v))) (fun z ↦ table2 v aenv (mxAddress v z)) m2
+      (mxVal v (rec2 v))) (fun z ↦ table2 v aenv (Loop4FirstReadoutGraph.address v z)) m2
     let rd := HoareXReadoutInstrument.branch (v "accBase") 3 (rec2 v) (v "f" + 1) m2.val
     forgetRest (v "dim") (cmpRecs v ++ (R2 ++ rs))
         (RecordPartition.branch (v "dim") (rec2 v) (v "f" + 1) m2
@@ -524,7 +528,7 @@ theorem cond_after_addback (m2 : Fin (2 ^ (v "f" + 1))) :
     change RecordPartition.branch _ _ _ m2 (_ + _) = _
     simp only [RecordPartition.branch, Matrix.mul_add, Matrix.add_mul]
     rfl
-  rw [hsplit, FormalRV.QParamSpec.BasisForget.forgetRest_add]
+  rw [hsplit, forgetRest_add]
   congr 1
   · exact readout2_after_addback F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow
       cAB hcAB hrAB callees clean lookupRow2 cmpRow mxRow2 m2
@@ -646,13 +650,13 @@ theorem cond_marginal :
       = forgetRest (v "dim") K (c_eval (mx2Cmd v) sigma3) + forgetRest (v "dim") K
           (recordProj (v "dim") (fixSlot v) false
             (c_eval (step14Cmd v aenv) (superOf (v "dim") S a lab))) := by
-        rw [hsplit, FormalRV.QParamSpec.BasisForget.forgetRest_add]
+        rw [hsplit, forgetRest_add]
     _ = (∑ m, forgetRest (v "dim") K (Sel m)) + forgetRest (v "dim") K Uns := by
         rw [hcl, hun]
         congr 1
         exact Finset.sum_congr rfl (fun m _ ↦ hsel m)
     _ = _ := by
-        rw [Fintype.sum_sum_type, FormalRV.QParamSpec.BasisForget.forgetRest_add,
+        rw [Fintype.sum_sum_type, forgetRest_add,
           Fintype.sum_prod_type, ← hsum]
 
 end

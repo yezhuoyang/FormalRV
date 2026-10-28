@@ -1,6 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwProg
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwRecover
 
+/-!
+# The runway top row's bound from its decoded `requires`
+
+The retained state after the rows of `ge2021Ideal` with runways is the parsed inverse QFT applied to the
+actual runway family `rwV5`. This module proves that this family is the vector-level family
+(`rwV5_eq`) and that the decoded top `requires` bounds the probability of reading an outcome recoverable
+by Ekerå's lattice step by at least `1 − ehTail − 2^{−ehB}` (`rw_top_bound`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -38,7 +47,7 @@ theorem rwV5_eq (dim : Nat) (T : Nat → Nat)
   unfold rwV5
   simp only [topB4_eq]
 
-/-- ★★ the decoded top `requires` bounds the recoverable-outcome probability of the rows'
+/-- the decoded top `requires` bounds the recoverable-outcome probability of the rows'
 state -/
 theorem rw_top_bound (v : String → Nat) (T tb : Nat → Nat) (R : RwTopReq v T tb) :
     let P := (v "bits" + v "gSep" - 1) / v "gSep"

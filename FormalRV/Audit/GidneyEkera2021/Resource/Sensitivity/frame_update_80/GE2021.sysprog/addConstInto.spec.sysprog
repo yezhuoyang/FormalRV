@@ -1,3 +1,0 @@
-spec addConstInto:
-  resource { qubits: 3955165 total, runtime: 754046040 ns, service_window: 0 .. 753879160 ns, gates: 429248 total, factories: 4 total, decoders: 572 total, classical_data_bandwidth: 861952 bits/us, qubit_routing_bandwidth: 259364 qubits/us, ancilla_bandwidth: 303056 qubits/us }
-

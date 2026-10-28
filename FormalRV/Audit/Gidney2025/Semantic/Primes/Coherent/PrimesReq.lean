@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStageP
 
 /-!
-The framed `gPrimes` row as parsed: its family columns, and each prime's call context. A clause
-that reads none of the names a call rebinds holds alike at the caller's and the callee's context.
+# The framed `gPrimes` row as parsed
+
+This module parses the framed `gPrimes` row as `prow` and names its family columns: the family `pfam`, the
+`assumes` writer `pIn` and the `ensures` writer `pOut`. It then splits the clauses into their parts and
+sorts the callee's clauses at each prime's call context into the caller's per-prime clauses (`loopSrc`) and
+its global clauses (`globSrc`). A clause that reads none of the names a call rebinds holds alike at the
+caller's and the callee's context (`loopSrc_ok`, `globSrc_ok`).
 -/
 
 set_option autoImplicit false
@@ -98,7 +103,7 @@ theorem holds_of_conjs (de : DefEnv) (F : Nat) (c : Ctx) :
       exact ⟨h 0 (by simp [nconj]), ihr (fun j hj ↦ h (j + 1) (by simp [nconj]; omega))⟩
   | _ => intro h; exact h 0 (by simp [nconj])
 
-/-- ★ a clause that reads none of `S` holds alike at contexts that agree off `S` -/
+/-- a clause that reads none of `S` holds alike at contexts that agree off `S` -/
 theorem holds_agree (S : List String) (hS : OnePrimeFramed.Subst.envOK gDefs S = true)
     (F : Nat) (P : SProp') (hok : OnePrimeFramed.Subst.okP gDefs S [] [] P = true) (c1 c2 : Ctx)
     (hag : OnePrimeFramed.Subst.Ag S c1 c2) :
@@ -190,7 +195,7 @@ def okFree (S : List String) : SProp' → Bool
   | .exLt _ bd bo => av gDefs S bd && appFree bd && okFree S bo
   | .allAmp _ _ => false
 
-/-- ★ such a clause holds alike at contexts agreeing off `S` -/
+/-- such a clause holds alike at contexts agreeing off `S` -/
 theorem holds_free (F : Nat) (S : List String) :
     ∀ P : SProp', okFree S P = true → ∀ c1 c2 : Ctx, Ag S c1 c2 →
       (SProp'.holds gDefs F c1 P ↔ SProp'.holds gDefs F c2 P) := by
@@ -258,7 +263,7 @@ theorem vk_cb (u : String → Nat) (k : Nat) : vk u k "cb" = u "cb" + k * pW u :
   simp only [vk, bindValues]; rfl
 
 theorem pW_vk (u : String → Nat) (k : Nat) : pW (vk u k) = pW u := by
-  simp [pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W, OnePrimeFramed.u3W,
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
     HoareLoop1LookupContract.recordStride, vk, bindValues]
 
 theorem ag_glob (c : Ctx) (u : String → Nat) (k : Nat) :

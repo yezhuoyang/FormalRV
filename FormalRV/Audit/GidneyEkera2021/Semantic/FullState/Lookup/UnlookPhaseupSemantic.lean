@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseupRow
 
+/-!
+# `ge2021UnlookPhaseup` with its fair-record outcomes
+
+This module proves the authored row of `ge2021UnlookPhaseup`, its fair-record `outcomes` included
+(`upp_semantic`), for the loop followed by any command meeting the `maskedPhaseParity` row. On a valid
+input the loop leaves the record mixture `(1/2)^W · mix` of the uncomputed superposition (`upp_pair`);
+the pre and post word maps have the same fibres (`upp_fibres`), so each record reads `1` with
+probability `1/2`. `upp_parsedCall` gives the parsed call and its row from the parity call's parsed call
+and row alone.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -21,7 +32,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets posOf tripOff)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_add mix_smul)
+open FormalRV.QParamSpec.Basis (mix mix_add mix_smul)
 open GEWordContract
 open Matrix
 
@@ -45,7 +56,7 @@ theorem uppOutN_keep {W pb ps sl ss cb : Nat} {q : Nat}
   rw [uppOutN, testBit_setRegN, if_neg (fun h ↦ hc ⟨h.1, by omega⟩), uppQN,
     testBit_posSetN_off _ _ _ _ _ _ _ q hq]
 
-/-- ★ the loop's pre and post word maps have the same fibres -/
+/-- the loop's pre and post word maps have the same fibres -/
 theorem upp_fibres {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
     (G : UPPGeom dim W pb ps sl ss kL kH pl ph cb) (z z' : Nat) :
     uppPreN W pb ps sl ss kL kH pl ph tv cb tb z = uppPreN W pb ps sl ss kL kH pl ph tv cb tb z' ↔
@@ -107,7 +118,7 @@ theorem upp_fibres {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat
     intro q hq hc
     rw [← uppOutN_keep hq hc z, ← uppOutN_keep hq hc z', h]
 
-/-- ★★ **`ge2021UnlookPhaseup`'s authored row, fair-record `outcomes` included**, for the loop
+/-- **`ge2021UnlookPhaseup`'s authored row, fair-record `outcomes` included**, for the loop
 followed by any command meeting `maskedPhaseParity`'s row. -/
 theorem upp_semantic (F dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat → Nat)
     (c : Ctx) (hc : Binds c (uppBinds dim W pb ps sl ss kL kH pl ph tv cb))
@@ -195,7 +206,7 @@ theorem upp_semantic (F dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat →
     rw [e]
     simp [CmpOp.relR, SExpr.evalF]
 
-/-- ★★★ **`ge2021UnlookPhaseup`, the parsed call and its row**, from `maskedPhaseParity`'s parsed
+/-- **`ge2021UnlookPhaseup`, the parsed call and its row**, from `maskedPhaseParity`'s parsed
 call and row alone -/
 theorem upp_parsedCall (F G dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat → Nat)
     (c : Ctx) (hc : Binds c (uppBinds dim W pb ps sl ss kL kH pl ph tv cb)) (aenv : ArrEnv)

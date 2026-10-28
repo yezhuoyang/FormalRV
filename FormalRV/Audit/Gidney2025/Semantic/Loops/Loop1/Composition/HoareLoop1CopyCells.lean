@@ -2,8 +2,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Copy
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeCells
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupAgreement
 
-/-! The clipped copy calls establish and clear the actual lookup address while preserving
-the whole exponent and any caller cells outside their two bands. -/
+/-!
+# Address copy cells of the first loop
+
+This module shows that the clipped copy calls establish and clear the actual lookup address while
+preserving the whole exponent and any caller cells outside their two bands. `window_lt` fits the full
+window into the clipped copy width, by the zero padding beyond the exponent; `parsed_cells` consumes the
+source row for both parsed copy calls with their caller-derived guards; `toggle_registers` shows that a
+clipped cascade toggles the complete padded address and keeps the exponent; and `parsed_registers` that
+the first and last calls prepare and erase the full lookup address. No copy-input or copy-output handoff
+is assumed.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -21,6 +30,13 @@ open ResourceProof (gDefs gGadgets gL1Req)
 
 def wordCells (base stride n x : Nat) : List (Nat × Bool) :=
   (List.range n).map (fun k ↦ (base + stride * k, x.testBit k))
+
+theorem mem_wordCells (base stride n x : Nat) (p : Nat × Bool) :
+    p ∈ wordCells base stride n x ↔ ∃ k, k < n ∧ p = (base + stride * k, x.testBit k) := by
+  simp only [wordCells, List.mem_map, List.mem_range]
+  constructor
+  · rintro ⟨k, hk, rfl⟩; exact ⟨k, hk, rfl⟩
+  · rintro ⟨k, hk, rfl⟩; exact ⟨k, hk, rfl⟩
 
 def window (v : String → Nat) (j y : Nat) := y / 2 ^ (j * v "w1") % 2 ^ v "w1"
 

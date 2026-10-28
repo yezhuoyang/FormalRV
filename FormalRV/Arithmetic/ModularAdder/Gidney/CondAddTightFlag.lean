@@ -1,44 +1,29 @@
-/-
-  FormalRV.Arithmetic.ModularAdder.Gidney.CondAddTightFlag —
-  **`conditionalAddConstGate`'s STATE EQUATION AT `3*bits ≤ flagIdx`, NOT `3*bits + 2`.**
-
-  `conditionalAddConstGate_state_eq` (`ForwardFaithfulness/ConditionalAddStateEq.lean`) carries
-
-      hflagIdx : adder_n_qubits bits ≤ flagIdx      i.e.  3*bits + 2 ≤ flagIdx
-
-  and `Gidney2025.prog`'s `gLoop2Step` calls `conditionalAddPNC(n, 3*n+1, …)` — a width-`n`
-  adder with its flag at `3*n+1`, ONE BELOW THE BOUND.  That is not an accident of the port: the
-  flag IS `target_idx n`, the bit `l2fix` tests, so it necessarily sits inside the adder's
-  DECLARED width even though the adder never touches it (`WellTypedTight`: the span is `3*n`).
-
-  ★★ **THE ROUTE AVOIDS RE-DERIVING THE FIVE LEMMAS UNDER THAT HYPOTHESIS.**  Instead of weakening
-  `_clean` and its four siblings, §2 observes that at a KNOWN flag value the masked prep simply IS
-  the unmasked one:
-
-      applyNat (prepareMaskedConstRead bits N flagIdx) Z
-        = applyNat (prepareConstRead bits (if Z flagIdx then N else 0)) Z
-
-  so the whole conditional gate collapses onto `addConstGate`, whose `_state_eq_general` has NO
-  flag hypothesis at all.  The flag then rides through as an `update` above the band, by
-  `applyNat_commute_update_above_dim` at the TIGHT `WellTyped (3*bits)`.
-
-  ⚠ That is the only place the tight bound is needed, and it is exactly why `WellTypedTight`
-  exists: at `3*bits + 2` the commute step does not reach `flagIdx = 3*bits + 1`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.UncomputeCascade.WellTypedTight
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.ConditionalAddStateEq
 import FormalRV.Arithmetic.ModularAdder.Gidney.ForwardFaithfulness.DirtyFlagWorkspaceAndUncompute
 
+/-!
+# State equation of the conditional constant add at the tight flag bound
+
+This module proves the state equation of `conditionalAddConstGate` under `3 * bits ≤ flagIdx` instead of
+the `adder_n_qubits bits = 3 * bits + 2 ≤ flagIdx` that `conditionalAddConstGate_state_eq` requires. The
+tighter bound admits `Gidney2025.prog`'s `gLoop2Step`, which calls `conditionalAddPNC(n, 3*n+1, …)` with the
+flag at `target_idx n`, inside the adder's declared width but untouched by it. Rather than re-deriving the
+lemmas under the weaker hypothesis, it shows that the preparations are `WellTyped` on `3 * bits` qubits
+(`prepareConstRead_wt_at`, `prepareMaskedConstRead_wt_at`) and that at a known flag value the masked
+preparation is the unmasked one, so the conditional gate collapses onto `addConstGate`
+(`condAdd_is_addConst_at_known_flag`). The headline `condAddGate_state_eq_tight` then carries the flag
+through as an `update` above the tight band.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.BQAlgo
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 
-/-! ## §1 THE TWO PREPS ARE `WellTyped (3 * bits)` TOO
+/-! ## §1 The two preps are `WellTyped (3 * bits)` too
 
 `prepareConstRead` writes only `read_idx k = 3k` for `k < bits`, so its span is `3*bits - 2`; the
 shipped bound is again `adder_n_qubits`.  The masked one additionally READS `flagIdx`, so its
@@ -58,7 +43,7 @@ theorem prepareConstRead_wt_at (D : Nat) : ∀ (bits c : Nat), 0 < D → 3 * bit
       · rw [if_neg hb]; exact hD
 
 
-/-- ★★★★ the MASKED prep's tight bound.  Unlike `prepareConstRead` it also READS `flagIdx`, so the
+/-- the MASKED prep's tight bound.  Unlike `prepareConstRead` it also READS `flagIdx`, so the
 band has to contain the flag — and the CX needs the flag distinct from every read wire, which is
 the SAME `h_disj` that `prepareMaskedConstRead_yields_input_F` asks for. -/
 theorem prepareMaskedConstRead_wt_at (D : Nat) :
@@ -77,13 +62,13 @@ theorem prepareMaskedConstRead_wt_at (D : Nat) :
         exact ⟨hf, by unfold read_idx; omega, hdisj k (by omega)⟩
       · rw [if_neg hb]; exact hD
 
-/-! ## §2 AT A KNOWN FLAG VALUE, THE MASKED PREP **IS** THE UNMASKED ONE
+/-! ## §2 At a known flag value, the masked prep is the unmasked one
 
 The whole content of the file, and it splits cleanly by the flag: `CX flagIdx t` on a state whose
 `flagIdx` reads `true` is `X t`, and on one that reads `false` is the IDENTITY.  The preps never
 write `flagIdx`, so the value survives every earlier step of the induction.
 
-⚠ Stating it as one lemma with `if flag then N else 0` does NOT work: `cases flag` leaves the
+Stating it as one lemma with `if flag then N else 0` does NOT work: `cases flag` leaves the
 `ite` unreduced inside a `Gate`, and every subsequent `rw` misses.  Two lemmas, no `ite`. -/
 
 theorem prepareConstRead_zero_id :
@@ -149,7 +134,7 @@ theorem masked_is_id_flag_false (flagIdx : Nat) :
         exact update_self Z (read_idx k)
       · rw [if_neg hb]; rfl
 
-/-! ## §3 …SO THE CONDITIONAL GATE COLLAPSES ONTO `addConstGate` -/
+/-! ## §3 …so the conditional gate collapses onto `addConstGate` -/
 
 theorem condAdd_is_addConst_at_known_flag (bits N flagIdx : Nat) (flag : Bool) (Z : Nat → Bool)
     (hbits : 2 ≤ bits) (hZ : Z flagIdx = flag) (hflag : 3 * bits ≤ flagIdx) :
@@ -182,9 +167,9 @@ theorem condAdd_is_addConst_at_known_flag (bits N flagIdx : Nat) (flag : Bool) (
       rw [masked_is_id_flag_false flagIdx bits N Y2 hY2flag hdisj,
           prepareConstRead_zero_id bits Y2]
 
-/-! ## §4 ★★★★★★★ THE STATE EQUATION, AT THE TIGHT HYPOTHESIS
+/-! ## §4 The state equation, at the tight hypothesis
 
-⚠ `3 * bits ≤ flagIdx`, where the shipped lemma wants `3 * bits + 2 ≤ flagIdx`.  Both give the
+`3 * bits ≤ flagIdx`, where the shipped lemma wants `3 * bits + 2 ≤ flagIdx`.  Both give the
 same conclusion; this one admits `gLoop2Step`'s `flagIdx = 3*n + 1`. -/
 
 theorem condAddGate_state_eq_tight (bits N flagIdx x : Nat) (flag : Bool)
@@ -208,4 +193,4 @@ theorem condAddGate_state_eq_tight (bits N flagIdx x : Nat) (flag : Bool)
             | true => simpa using hN
             | false => simpa using Nat.pos_of_ne_zero (by positivity)) hx]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

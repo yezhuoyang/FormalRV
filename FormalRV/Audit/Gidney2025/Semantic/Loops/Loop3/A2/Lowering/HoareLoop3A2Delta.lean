@@ -1,8 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Contexts
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2PostFamily
 
-/-! Single-label specializations of the exact five-index source family.
-These are the basis instances needed when a parent consumes the coherent conditional row. -/
+/-!
+# Single-label specializations of the A2 source family
+
+This module specializes the exact five-index source family to single labels. The index encoding
+`encode` is injective (`encode_injective`), the Dirac table `delta` at one index gives the amplitude
+context `deltaCtx` (`delta_amplitude`, `sum_delta`), and there the input family is one basis vector and
+the output family is `√(1/2)` times the phased basis vector of the output label (`input_vector`,
+`output_vector`). These are the basis instances needed when a parent consumes the coherent conditional
+row.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -46,16 +54,16 @@ theorem index_value (F : Nat) (c : Ctx) (v : String → Nat)
   have hc := context_values c v p hv
   have vv (n : String) := valN_var gDefs F (context c p) n _ (hc n)
   have pd := valN_pow gDefs F (context c p) (.lit 2) (.var "dim") 2 (v "dim")
-    (valN_lit _ _ _ _) (vv "dim")
+    (evalF_lit_any _ _ _ _) (vv "dim")
   have pw := valN_pow gDefs F (context c p) (.lit 2) (.var "w3") 2 (v "w3")
-    (valN_lit _ _ _ _) (vv "w3")
+    (evalF_lit_any _ _ _ _) (vv "w3")
   have pa := valN_pow gDefs F (context c p) (.lit 2) (.mul (.lit 2) (.var "w3"))
-    2 (2 * v "w3") (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv "w3"))
-  exact valN_add _ _ _ _ _ _ _ (vv "z") (valN_mul _ _ _ _ _ _ _ pd
-    (valN_add _ _ _ _ _ _ _ (vv "addr") (valN_mul _ _ _ _ _ _ _ pa
-      (valN_add _ _ _ _ _ _ _ (vv "x") (valN_mul _ _ _ _ _ _ _ pw
-        (valN_add _ _ _ _ _ _ _ (vv "y") (valN_mul _ _ _ _ _ _ _ pw (vv "b"))))))))
+    2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "w3"))
+  exact evalF_add_nat _ _ _ _ _ _ _ (vv "z") (evalF_mul_nat _ _ _ _ _ _ _ pd
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "addr") (evalF_mul_nat _ _ _ _ _ _ _ pa
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "x") (evalF_mul_nat _ _ _ _ _ _ _ pw
+        (evalF_add_nat _ _ _ _ _ _ _ (vv "y") (evalF_mul_nat _ _ _ _ _ _ _ pw (vv "b"))))))))
 
 theorem amplitude_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (p : Index) :

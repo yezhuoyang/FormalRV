@@ -1,12 +1,20 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CarryClean
-import FormalRV.QParamSpec.Hoare.BasisSupport
-import FormalRV.QParamSpec.SpecTripleMeasFrame
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
+import FormalRV.QParamSpec.Triple.SpecTripleMeasFrame
 
-/-! The carry-free measured adder's arithmetic on basis cells, from its maintained mixture
-ledger and the measured-adder arithmetic theorem, and the binding of its parsed row. The row is
-the coherent spectator-framed `∀α` row (approved 2026-09-28); it is proved from its callees'
-rows in `HoareAddNoCarryRow`. The cell contracts below read the lowered body and are what the
-placed callers (`@ shift(…)`) use; the unplaced row does not speak about a shifted command. -/
+/-!
+# Carry-free measured adder: cell contracts and parsed row bindings
+
+This module gives the carry-free measured adder's arithmetic on basis cells, from its mixture ledger and the
+measured-adder arithmetic theorem, and binds its parsed row. `arithmetic_cells` shows that the carry-free
+action adds modulo its width and cleans every in-band carry; `basis_support` and `basis_support_at` lift
+this to the measured channel for every admitted basis input, with arbitrary spectators and fresh physical
+records; `cells_contract`, `cells_contract_at` and `frame_contract_at` are the cell contracts that the
+placed callers (`@ shift(…)`) use. It also states the row's writers and cells (`input`, `output`,
+`rail_cells`, `carry_cells`, `input_cells`, `output_cells`). The row is the coherent spectator-framed `∀α`
+row, proved from its callees' rows in `HoareAddNoCarryRow`; the unplaced row does not speak about a shifted
+command.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -21,7 +29,7 @@ open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder FormalRV.Examples.MeasAdder.Spec
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open ConstAdders CarryClean
 
 qparmspec_def row from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
@@ -205,10 +213,10 @@ def output : Writer := (readWriter.tensor sumWriter).tensor carryWriter
 theorem band_wires (F n r : Nat) (c : Ctx) (hn : c.lookupVar "n" = (n : ℂ)) :
     Band.wires ResourceProof.gDefs F c (band r) = strideWires r 3 n := by
   rw [band, wires_strided_q _ _ _ _ _ _ r (3 * n + r) 3
-    (valN_lit _ _ _ _)
-    (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn)) (valN_lit _ _ _ _))
-    (valN_lit _ _ _ _) (by decide)]
+    (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn)) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _) (by decide)]
   simp only [Nat.add_sub_cancel_right]
   congr 1
   omega
@@ -234,8 +242,8 @@ theorem input_cells (F n cb a b : Nat) (c : Ctx) (hn : c.lookupVar "n" = (n : �
       strideWires cb 1 (n - 1) := by
     simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _ cb (cb + (n - 1))
       (valN_var _ _ _ _ _ hcb)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb)
-        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (valN_lit _ _ _ _) hn1))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb)
+        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) hn1))
   rw [input, writerCells_tensor, writerCells_tensor, writerCells_tensor, readWriter,
     targetWriter, rail_cells F n 0 a c _ hn (valN_var _ _ _ _ _ ha),
     rail_cells F n 1 b c _ hn (valN_var _ _ _ _ _ hb), carry_cells F n c hn,
@@ -249,8 +257,8 @@ theorem output_cells (F n a b : Nat) (c : Ctx) (hn : c.lookupVar "n" = (n : ℂ)
     rail_cells F n 0 a c _ hn (valN_var _ _ _ _ _ ha),
     rail_cells F n 1 ((a + b) % 2 ^ n) c _ hn
       (valN_mod _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hb))
-        (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hb))
+        (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
         (Nat.two_pow_pos n)), carry_cells F n c hn]
   rfl
 

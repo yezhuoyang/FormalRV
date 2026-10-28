@@ -1,17 +1,13 @@
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.Verifier.ProofGate
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
-
 /-!
-# `FormalRV.Audit.GidneyEkera2021.Semantic.IdealIQFTRead` — `gIdealIQFTRead`'s row
+# One trip of the semi-classical inverse QFT: `gIdealIQFTRead`
 
-★★★★★★ **ONE OUTER TRIP OF THE SEMI-CLASSICAL INVERSE QFT, AS THE ARTIFACT WRITES IT.**  The unit
-is `GE2021.prog`'s
+The unit is the gadget of `GE2021.prog`
 
     gadget gIdealIQFTRead[q: expWire + (m + 1)*wExp](wExp, expWire, m, nA):
       for 0 ≤ i < wExp:
@@ -20,50 +16,32 @@ is `GE2021.prog`'s
             Rz(expWire + m*wExp + i, m*wExp + i - u)
         H(expWire + m*wExp + i)
 
-and the block proved here is that file's own `spec gIdealIQFTRead:` — read off disk by
-`qparmspec_def geIQRReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"`, NEVER a hand-built
-`SpecBlock`.  Its three binders split the exponent register into a settled prefix `p`, the
-already-transformed middle `x` of width `ladderLen(wExp, nA, m, 0)`, and this trip's fresh window
-`z` of width `wExp`; the `ensures` is the `Σ y < 2^wExp` with coefficient
+with its block `spec gIdealIQFTRead` in the same source. The circuit is a suffix of the inverse-QFT ladder
+of the textbook lane, so nothing new is proved about rotations: `iqrCom` and `iqrMat` are `ascCom` and
+`ascMat` over the `QftInv` stages based at `expWire + L`, with `L = iqrFloor wExp m nA`, running
+stages `D … D + wExp - 1` with `D = iqrDepth wExp m nA = m*wExp - L`. This module proves the lowering of
+the parsed call rung by rung, stage by stage and loop by loop (`iqr_rung_lower`, `iqr_stage_lower`,
+`iqr_lower`), that the three-band input and two-band output writers are one `bandOverW` over the
+background (`iqr_writeBits_splice`, `iqr_writeBits_eq_bandOverW`), that the ladder acts on the window
+(`iqr_ladder_acts`, `iqr_acts`), and the value chain of the `rev` define (`ge_rev_lookup`,
+`ge_rev_value`).
+
+## The block
+
+Its three binders split the exponent register into a settled prefix `p`, the already-transformed middle
+`x` of width `ladderLen(wExp, nA, m, 0)`, and this trip's fresh window `z` of width `wExp`; the
+`ensures` is the `Σ y < 2^wExp` with coefficient
 `(1/sqrt(2^wExp)) * ω(-rev(z, wExp)*(x + 2^ladderLen*y), 2^(ladderLen + wExp))`.
 
-## How it is proved
+## Scope
 
-★ **The circuit is a SUFFIX of the ladder the vanilla lane already proved.**  Nothing new is
-proved about rotations here.  `iqrCom`/`iqrMat` are `ascCom`/`ascMat` over
-`stageCom dim (expWire + L) (D + ·)` — the SAME `QftInv` stages `Shor.prog`'s inverse QFT is
-built from — with
-
-* `L = iqrFloor wExp mv nA = (m*wExp // nA)*nA`, the block's own floor, and
-* `D = iqrDepth wExp mv nA = m*wExp - L`, which is exactly `ladderLen(wExp, nA, m, 0)` (§5).
-
-so this unit runs stages `D … D + wExp - 1` of one ladder based at `expWire + L`.
-
-§1  the LOWERING: `elabAt` of the parsed `.call` is that `ascCom`, rung by rung
-    (`iqr_rung_lower`), stage by stage (`iqr_stage_lower`), loop by loop (`iqr_lower`).
-§2  the three-band `assumes`/two-band `ensures` writers are ONE `bandOverW` over the `p`
-    background (`iqr_writeBits_splice`, `iqr_writeBits_eq_bandOverW`).
-§3  the ladder ACTS: an induction on the number of stages, each step `stage_step_over`.
-§4  the matrix side, assembled: `c_eval_iqrCom` turns the `Com` into `iqrMat`, and `iqr_acts`
-    reads the whole window off `iqr_ladder_acts`.
-§5  the two `define` value chains the block spends — `rev` and `ladderLen` — pinned against
-    `geDefs.find?` and evaluated to `revN`/`iqrDepth`.
-§6–§9  the parse: binders, `assumes`, `ensures`, `qWidth`, the four band `wires`, the coefficient.
-§10 **THE ROW**: `gIdealIQFTRead_correct : specTriple geIQRReq geDefs (F+2) c dim (iqrCom …)`.
-§11 the two halves meet (`gIdealIQFTRead_spec_is_about_the_parsed_call`), plus anti-vacuity.
-§12 the `resource` column, welded to the elaborated call's `Circ.cost?`.
-
-⚠ `qubits` IS NOT A KEY OF THIS BLOCK.  The `resource` line carries exactly
-`toffoli, t, clifford, rot, meas`; `geIQRReq_resource_is_the_parse` pins that list, so a `qubits`
-key reappearing in the artifact turns this file RED rather than being read as `True`.
-
-⚠ THE ROW IS NOT VACUOUS.  `gIdealIQFTRead_is_satisfiable` exhibits `wExp = 1, expWire = 0, m = 1,
-nA = 2, dim = 2`, where the floor is `0` and the single stage really runs one controlled rotation
-and one `H`; `iqrCom_witness_is_not_skip` says that circuit is not `cskip`, and
-`geIQRReq_requires_is_inhabited` discharges the block's own `requires` at that point.
-
-No `sorry`, no `axiom`, no `native_decide`, no hand-built `SpecBlock`.
+The module states the parse's expressions (`iqrLE`, `iqrLAD`) and parameter lookups (`IQRParamsAt`),
+but the sections for the bands' wires, the coefficient, the row, the meeting of parse and call, and the
+`resource` column (§8–§12) hold no theorem about the row; this module does not prove the row.
 -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
@@ -74,10 +52,10 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW)
--- ⚠ `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+-- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 open Matrix
@@ -91,12 +69,12 @@ theorem iqrFloor_le (wExp mv nA : Nat) : iqrFloor wExp mv nA ≤ mv * wExp :=
 /-- `D = ladderLen(wExp, nA, m, 0)`, in ℕ. -/
 def iqrDepth (wExp mv nA : Nat) : Nat := mv * wExp - iqrFloor wExp mv nA
 
-/-- ★ the circuit `gIdealIQFTRead` lowers to: stages `D … D+wExp-1` of the SAME swap-free
+/-- the circuit `gIdealIQFTRead` lowers to: stages `D … D+wExp-1` of the SAME swap-free
     inverse-QFT ladder the vanilla lane already proved, over the band starting at `expWire + L`. -/
 noncomputable def iqrCom (dim base' D w : Nat) : BaseCom dim :=
   ascCom (fun j => stageCom dim base' (D + j)) w
 
-/-! ## §1a THE SUBSTITUTED BODY -/
+/-! ## §1a The substituted body -/
 
 variable {aenv : ArrEnv}
 
@@ -123,7 +101,7 @@ theorem iqr_body_subst (wExp expWire mv nA : Nat) (eenv : VarEnv)
                         (.var "i")))) :=
   ⟨_, rfl, by rw [← hw, ← he, ← hmv, ← hn]; rfl⟩
 
-/-! ## §1b THE PER-STAGE LOWERING -/
+/-! ## §1b The per-stage lowering -/
 
 /-- the body of one outer trip, with `i` still a variable. -/
 def iqrCell (wExp expWire mv nA : Nat) : Circ :=
@@ -231,7 +209,7 @@ theorem iqr_lower (dim wExp expWire mv nA f : Nat) (venv eenv : VarEnv)
     (fun j => stageCom dim (expWire + iqrFloor wExp mv nA) (iqrDepth wExp mv nA + j)) (fun k => ?_) _
   exact iqr_stage_lower dim wExp expWire mv nA k f venv eenv
 
-/-! ## §2 THE BAND WRITE IS `bandOverW` -/
+/-! ## §2 The band write is `bandOverW` -/
 
 theorem iqr_writeBits_eq_bandOverW (b n V : Nat) (g : BasisFn) :
     writeBits (strideWires b 1 n) V g = bandOverW g (fun i => b + i) n V := by
@@ -253,7 +231,7 @@ theorem iqr_writeBits_eq_bandOverW (b n V : Nat) (g : BasisFn) :
       FormalRV.QParam.Ex1W.bandOverW_off g (fun i => b + i) V n w (fun i hi => h i hi)
     rw [h1, h2]
 
-/-- ★ the THREE-band `assumes` writer, as ONE `bandOverW` over the `p` background. -/
+/-- the THREE-band `assumes` writer, as ONE `bandOverW` over the `p` background. -/
 theorem iqr_writeBits_splice (b D wd x z : Nat) (g : BasisFn) (hx : x < 2 ^ D) :
     writeBits (strideWires (b + D) 1 wd) z (writeBits (strideWires b 1 D) x g)
       = bandOverW g (fun i => b + i) (D + wd) (x + 2 ^ D * z) := by
@@ -304,7 +282,7 @@ theorem iqr_writeBits_splice (b D wd x z : Nat) (g : BasisFn) (hx : x < 2 ^ D) :
           omega
       rw [hA, hB, hC]
 
-/-! ## §3 THE PARTIAL LADDER — stages `D … D+j-1`, over the already-transformed low band -/
+/-! ## §3 The partial ladder — stages `D … D+j-1`, over the already-transformed low band -/
 
 noncomputable def iqrPsi (bg : Nat → Bool) (dim base' n' D j x z : Nat) :
     Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
@@ -389,7 +367,7 @@ theorem iqr_ladder_acts (dim base' n' D wd x z : Nat) (bg : Nat → Bool)
             ph_shift, ph_add, ph_add, ph_double]
         ring
 
-/-! ## §4 THE MATRIX SIDE, ASSEMBLED -/
+/-! ## §4 The matrix side, assembled -/
 
 noncomputable def iqrMat (dim base' D w : Nat) : Square dim :=
   ascMat (fun t => stageMat dim base' (D + t)) w
@@ -411,7 +389,7 @@ theorem iqr_acts (dim base' n' D w x z : Nat) (bg : Nat → Bool)
   rw [Nat.div_eq_of_lt hz]
   simp
 
-/-! ## §5 THE TWO `define` VALUE CHAINS THE BLOCK SPENDS -/
+/-! ## §5 The two `define` value chains the block spends -/
 
 def geRevBody : SExpr :=
   SExpr.sum "i" (.var "n")
@@ -460,24 +438,24 @@ theorem ge_rev_value (F : Nat) (c : Ctx) (Z W : SExpr) (z w : Nat)
   rw [valN_sum geDefs (F+1) c' "i" (.var "n") _ w (fun k => bitN z k * 2 ^ (w - 1 - k))
         (valN_var _ _ _ _ _ hn')
         (fun k hk => by
-          refine valN_mul _ _ _ _ _ (bitN z k) (2 ^ (w - 1 - k)) ?_ ?_
+          refine evalF_mul_nat _ _ _ _ _ (bitN z k) (2 ^ (w - 1 - k)) ?_ ?_
           · exact bit_value_gen geDefs ge_bit_lookup F (c'.withVar "i" ((k : Nat) : ℂ))
               (.var "x") (.var "i") z k (valN_var _ _ _ _ _ (hx' _))
               (valN_var _ _ _ _ _ (hi2 k))
-          · refine valN_pow _ _ _ _ _ 2 (w - 1 - k) (valN_lit _ _ _ _) ?_
+          · refine valN_pow _ _ _ _ _ 2 (w - 1 - k) (evalF_lit_any _ _ _ _) ?_
             refine valN_sub _ _ _ _ _ (w - 1) k ?_ (valN_var _ _ _ _ _ (hi2 k)) (by omega)
             exact valN_sub _ _ _ _ _ w 1 (valN_var _ _ _ _ _ (hn2 _))
-              (valN_lit _ _ _ _) (by omega))]
+              (evalF_lit_any _ _ _ _) (by omega))]
   rw [revN, ge_revBitsN_foldl]
 
-/-! ## §6 THE PARSE -/
+/-! ## §6 The parse -/
 
 def iqrLE : SExpr := (((SExpr.var "m").mul (.var "wExp")).fdiv (.var "nA")).mul (.var "nA")
 def iqrHIA : SExpr := (SExpr.var "expWire").add iqrLE
 def iqrHIB : SExpr := (SExpr.var "expWire").add ((SExpr.var "m").mul (.var "wExp"))
 def iqrHIC : SExpr := (SExpr.var "expWire").add (((SExpr.var "m").add (.lit 1)).mul (.var "wExp"))
 def iqrLAD : SExpr := SExpr.app "ladderLen" [.var "wExp", .var "nA", .var "m", .lit 0]
-/-! ## §7 THE FOUR PARAMETER LOOKUPS, AND WHAT THEY DETERMINE -/
+/-! ## §7 The four parameter lookups, and what they determine -/
 
 structure IQRParamsAt (cc : Ctx) (wExp expWire mv nA : Nat) : Prop where
   lw : cc.lookupVar "wExp" = ((wExp : Nat) : ℂ)
@@ -485,26 +463,12 @@ structure IQRParamsAt (cc : Ctx) (wExp expWire mv nA : Nat) : Prop where
   lm : cc.lookupVar "m" = ((mv : Nat) : ℂ)
   ln : cc.lookupVar "nA" = ((nA : Nat) : ℂ)
 
-theorem iqr_lookupVar_withVar_ne (cc : Ctx) (v u : String) (zz : ℂ) (h : (v == u) = false) :
-    (cc.withVar v zz).lookupVar u = cc.lookupVar u := by
-  simp only [Ctx.withVar, Ctx.lookupVar, List.find?_cons, h]
+/-! ## §10 The row -/
 
-/-! ## §8 THE FOUR BANDS' WIRES -/
+/-! ## §12 The `resource` column
 
-/-! ## §9 THE `ensures` COEFFICIENT -/
-
-/-! ## §10 THE ROW -/
-
-theorem iqr_lookupVar_withVar_self (cc : Ctx) (v : String) (zz : ℂ) :
-    (cc.withVar v zz).lookupVar v = zz := by
-  simp [Ctx.withVar, Ctx.lookupVar]
-
-/-! ## §11 THE TWO HALVES MEET, AND THE ANTI-VACUITY WITNESSES -/
-
-/-! ## §12 THE `resource` COLUMN
-
-⚠ The three cost `define`s (`tIdealRead`, `cliffIdealRead`, `rotIdealRead`) and the elaborated
-call's `Circ.cost?` are `Resource/Loops.lean`'s work; all that happens here is that the SAME parsed
+The three cost `define`s (`tIdealRead`, `cliffIdealRead`, `rotIdealRead`) and the elaborated
+call's `Circ.cost?` are the work of `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops/IdealIQFT.lean`; all that happens here is that the SAME parsed
 block whose `ensures` §10 proved is the one whose `resource` line is checked. -/
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
@@ -512,7 +476,7 @@ open FormalRV.Audit.GidneyEkera2021.ResourceProof
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-/-! ## THE GATE — every theorem in this file, axiom-checked. -/
+/-! ## The gate — every theorem in this file, axiom-checked. -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqrFloor_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_body_subst
@@ -528,5 +492,3 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ge_rev_lookup
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ge_revBitsN_foldl
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ge_rev_value
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_lookupVar_withVar_ne
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_lookupVar_withVar_self

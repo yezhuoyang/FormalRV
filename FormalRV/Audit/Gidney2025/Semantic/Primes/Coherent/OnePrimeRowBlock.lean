@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBasis2
 
 /-!
-★★★ The framed `gOnePrime` row: its `assumes` is the master family on input, its body carries it
-call by call, and its `ensures` is the master family on output once this prime's records are
-forgotten.
+# The framed `gOnePrime` row's family and writer wires
+
+This module prepares the framed `gOnePrime` row: its `assumes` is the master family on input, its body
+carries it call by call, and its `ensures` is the master family on output once this prime's records are
+forgotten. It defines the family's members and amplitudes (`OS`, `oamp`) and the member output label
+`outLabel`, gives the family's vector member by member (`ofam_vector`), and shows that the `assumes` names
+every wire (`oIn_covers`) while the `ensures` names every wire but this prime's records (`oOut_mem`).
 -/
 
 set_option autoImplicit false
@@ -11,6 +15,8 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
+
+open HoarePrimeCoherentInput (amplitudeIndex)
 
 open HoareDlogTables (Tables)
 open scoped BigOperators ComplexOrder
@@ -25,7 +31,6 @@ open FormalRV.QParamSpec.BasisForget (mem_restWires)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)
 open HoareLoop3Coherent (givenW)
-open HoareLoop1Contract (mem_stride1 mem_stride3)
 
 /-- the family's members and amplitudes -/
 def OS (v : String → Nat) : Finset (Nat × Nat × Nat) :=
@@ -57,14 +62,14 @@ theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
       ∑ x ∈ OS v, oamp c v x •
         f_to_vec (v "dim") (basisOf gDefs FL (mctx c x) w (fun _ ↦ false)) := by
   rw [ofam, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [OS, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "m") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm))]
+    (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
@@ -81,10 +86,10 @@ theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
   have hw' := mctx_values c v hv (z, y, a)
   have hvv : ∀ s, s ∉ ["z", "y", "a"] → (mctx c (z, y, a)).lookupVar s = (v s : ℂ) :=
     fun s hs => by rw [hw', mval_ne v _ s hs]
-  have hidx : SExpr.evalF gDefs FL (mctx c (z, y, a)) oIdx =
+  have hidx : SExpr.evalF gDefs FL (mctx c (z, y, a)) amplitudeIndex =
       ((z + 2 ^ v "dim" * (y + 2 ^ v "m" * a) : Nat) : ℂ) := by
-    unfold oIdx; valn hvv, hw'
-  show SExpr.evalF gDefs FL (mctx c (z, y, a)) (.amp "α" oIdx) = _
+    unfold amplitudeIndex; valn hvv, hw'
+  show SExpr.evalF gDefs FL (mctx c (z, y, a)) (.amp "α" amplitudeIndex) = _
   rw [SExpr.evalF, hidx, toN_natCast]
   rfl
 
@@ -110,10 +115,10 @@ theorem ofam_wires_of (w : Writer) (q : Nat)
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
       ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ)).lookupVar s = (v s : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using hv s
-  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (v "dim") (valN_lit _ _ _ _)
+  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hv "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (v "m")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
   have b3 : SExpr.evalF gDefs FL ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ))
       aBnd = ((v "trunc" : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (hvz "trunc" (by decide) (by decide))
@@ -160,10 +165,10 @@ theorem core_mem (d e : SExpr) (q : Nat) :
     unfold e3f1; valn hvv, hw
   have vr (s : String) (h : s ∉ ["z", "y", "a"]) :
       SExpr.evalF gDefs FL cx (.var s) = (v s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'
   have w3 := wires_range_q gDefs FL cx _ _ _ _ eM' (vr "dlogBase" (by decide))
@@ -217,19 +222,19 @@ theorem rec_ends :
   have := N.W3a2
   have hrb1 : v "recBase" + (v "i" + 1) * ((v "W3a" - 2) * v "W3b" + 2) = rb v + rs v := by
     unfold rb rs; ring
-  refine ⟨valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
+  refine ⟨evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
       (cw_value FL c v hv N x _ _ (fun f ↦ valN_sub _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (hvv "P" (by decide))) (valN_var _ _ _ _ _ (hvv "i" (by decide)))
         g.i_lt.le) hFL), ?_, ?_, ?_⟩
-  · have := valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
-      (cw_value FL c v hv N x 1 _ (fun f ↦ valN_lit _ _ _ _) hFL)
+  · have := evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
+      (cw_value FL c v hv N x 1 _ (fun f ↦ evalF_lit_any _ _ _ _) hFL)
     rwa [Nat.one_mul] at this
   · unfold rbE rsE; valn hvv, hw
     all_goals omega
   · rw [← hrb1]; unfold rbE rsE; valn hvv, hw
     all_goals omega
 
-/-- ★ the `assumes` names every wire -/
+/-- the `assumes` names every wire -/
 theorem oIn_covers (q : Nat) (hq : q < v "dim") :
     q ∈ Writer.wires gDefs FL (mctx c x) oIn := by
   have hw := mctx_values c v hv x
@@ -251,7 +256,7 @@ theorem oIn_covers (q : Nat) (hq : q < v "dim") :
   rw [cm]
   omega
 
-/-- ★ the `ensures` names every wire but this prime's records -/
+/-- the `ensures` names every wire but this prime's records -/
 theorem oOut_mem (q : Nat) :
     q ∈ Writer.wires gDefs FL (mctx c x) oOut ↔
       q < v "dim" ∧ ¬ (v "cb" ≤ q ∧ q < v "cb" + pW v) ∧ ¬ (rb v ≤ q ∧ q < rb v + rs v) := by

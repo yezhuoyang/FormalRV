@@ -1,5 +1,6 @@
 import FormalRV.QParamSpecPPM.Capsules.ConditionalFrameClosure
-import FormalRV.QParamPPM.GenericQuarterProduction
+import FormalRV.QParamPPM.Quarter.GenericQuarterProduction
+import FormalRV.QParamPPM.T.GenericTProduction
 
 /-!
 # Applied-frame closure of the complete T resource channel
@@ -15,12 +16,9 @@ namespace FormalRV.QParamSpecPPM.TFrameClosure
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.GenericQuarterProduction
+open FormalRV.QParamPPM.GenericTProduction (positiveJ)
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.CheckedCompilation
 open FormalRV.QParamSpecPPM.ConditionalCapsule FormalRV.QParamSpecPPM.QuarterFrameClosure
-
-noncomputable def positiveJ (dim A ar a0 a1 B br b0 b1 : Nat) :
-    DensityMat dim → DensityMat dim :=
-  conditionalJ a0 (qrJunk dim B br b0 b1) ∘ qrJunk dim A ar a0 a1
 
 noncomputable def negativeJ (dim A ar a0 a1 B br b0 b1 C cr c0 c1 : Nat) :
     DensityMat dim → DensityMat dim :=

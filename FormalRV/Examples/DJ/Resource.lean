@@ -1,33 +1,15 @@
-/-
-  FormalRV.Examples.DJ.Resource — ★★★★★
-
-  **`DJ.prog`'s `dj` — the resource column for the corpus's first whole PROGRAM.**
-
-  `dj` is six statements: an `H` layer, `X`, `H`, the oracle, a second `H` layer, and a
-  measure-and-correct loop.  Its `clifford` is `3*n + 2 + popCountBelow(n, a)` and every term of
-  that is a different shape, which is what makes the row worth stating:
-
-  * `3*n` is THREE loops of `n` — two `H` layers and the `X` inside the `when`;
-  * `+2` is the lone `X(n)` and `H(n)`;
-  * `+ popCountBelow(n, a)` is the ORACLE, whose own row costs the POPCOUNT of `a`, not `n`.
-
-  ⚠ A row that read the oracle as `n` CXs would be right exactly at `a = 2^n − 1`, which is the
-  coincidence `PauliCond` shipped for two sessions.  The control below is chosen off it.
-
-  ⚠⚠ `prog_env` BINDS GADGETS ONLY — a `program` block's circuit comes from `prog_def`, and
-  `djProgC` is that.  The `dj` row was recorded as open for exactly as long as nobody wrote the
-  `prog_def` line.
-
-  ⚠⚠⚠ THE MEASUREMENT SLOT IS NOT WHAT THE TEXT SAYS.  `measure i ↦ c[i]` parses to
-  `Circ.measure (var "i") (add (add (var "n") (lit 1)) (var "i"))` — the classical base (`q: n+1`)
-  is ADDED by the loader.  The same thing happens in `MeasAdder.prog`, where a recorded finding
-  about an "unsatisfiable `requires`" turned out to be an artefact of reading the text instead of
-  the parse.  Nothing here depends on the slot's value (a measurement costs `meas := 1` wherever it
-  records), but the pin below states it so the next reader does not have to rediscover it.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Primer.Resource
+
+/-!
+# Resource column of the Deutsch–Jozsa program in `DJ.prog`
+
+This module reads the `dj` program of `FormalRV/Examples/DJ/DJ.prog` as a parse (`prog_env`, `prog_def`,
+`qparmspec_def`) and proves its resource row: `dj_cost` computes the Clifford count `3*n + 2 + popCountBelow(n, a)`
+(two `H` layers and the corrective `X` loop, the lone `X(n)` and `H(n)`, and the oracle, which costs the popcount of
+`a`), and `dj_specCostOK` checks it against the declared `resource` line. The oracle's cost is imported from
+`FormalRV.Examples.Primer.Resource`, since `DJ.prog` uses the primer.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisCostAlgebra
 
@@ -42,17 +24,17 @@ open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq cost_unrol
 open FormalRV.Examples.Primer.Resource
   (pG djOracleHas djOracle_cost_at popCountBelow_app_eval_gen)
 
-/-! ## §1 THE FILE, AS A PARSE -/
+/-! ## §1 The file, as a parse -/
 
 prog_env djG from "FormalRV/Examples/DJ/DJ.prog"
 prog_def djC from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_defs djD from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_def rdj from "FormalRV/Examples/DJ/DJ.prog" for "dj"
 
-/-- ★★ THE CROSSING — `DJ.prog` `use`s `primer.prog`, and this is the whole dependency. -/
+/-- THE CROSSING — `DJ.prog` `use`s `primer.prog`, and this is the whole dependency. -/
 theorem djG_has_djOracle : djOracleHas djG := rfl
 
-/-- ⚠⚠⚠ **THE PARSE, PINNED — INCLUDING THE MEASUREMENT SLOT.**  The text writes `c[i]`; the
+/-- **THE PARSE, PINNED — INCLUDING THE MEASUREMENT SLOT.**  The text writes `c[i]`; the
     circuit carries `n + 1 + i`. -/
 theorem djC_is_the_parse :
     djC = Circ.seq (Circ.forRange "i" (GExpr.lit 0) (GExpr.var "n") (Circ.H (GExpr.var "i")))
@@ -83,9 +65,9 @@ theorem rdj_parse :
 
 theorem rdj_resource_is_not_empty : rdj.resource ≠ [] := by rw [rdj_parse]; simp
 
-/-! ## §2 ★★★★★★ THE PROGRAM'S PRICE
+/-! ## §2 The program's price
 
-⚠ THE FUEL IS `F + 9` AND EVERY UNIT IS SPENT: six right-nested statements put the last two at
+THE FUEL IS `F + 9` AND EVERY UNIT IS SPENT: six right-nested statements put the last two at
 `F + 4`, the measure-and-correct cell at `F + 3`, its `measure`/`cif` at `F + 2`, and the `X` INSIDE
 the `when` at `F + 1`.  At `F + 8` that `X` lands on a symbolic `F` where `elabAt` is STUCK, and the
 failure reads as a `rfl` mismatch on a primitive rather than as a wrong number. -/
@@ -107,7 +89,7 @@ theorem dj_cost (F N A : Nat) (env : List (String × Nat)) :
       = some ({ cliff := N } : Cost) := by
     rw [cost_unrollAsc_const e [] 0 ({ cliff := 1 } : Cost) (fun _ => rfl) (N - 0)]
     simp
-  -- ★ the measure-and-correct cell is CONSTANT in `k`: one record and one `X`, wherever they land.
+  -- the measure-and-correct cell is CONSTANT in `k`: one record and one `X`, wherever they land.
   have hMC : (FormalRV.QParam.unrollAsc
       (fun k => FormalRV.QParam.elabAt djG [] (F+3) (("i", 0+k) :: e)
         (Circ.seq
@@ -121,7 +103,7 @@ theorem dj_cost (F N A : Nat) (env : List (String × Nat)) :
   have hOr := djOracle_cost_at djG djG_has_djOracle (F+1) N A e
   have hX : Circ.cost? e [] (Circ.X (GExpr.lit N)) = some ({ cliff := 1 } : Cost) := rfl
   have hHn : Circ.cost? e [] (Circ.H (GExpr.lit N)) = some ({ cliff := 1 } : Cost) := rfl
-  -- ⚠ the SHAPE is pinned as a `Circ` equation, not inside the `costN?` goal: a `show` that
+  -- the SHAPE is pinned as a `Circ` equation, not inside the `costN?` goal: a `show` that
   --   carries the whole six-statement chain AND its `.costN?` tail mis-nests by one paren and the
   --   error reads as "a placeholder cannot be used where a function is expected".
   have hshape : FormalRV.QParam.elabAt djG [] (F + 9) e djC
@@ -149,7 +131,7 @@ theorem dj_cost (F N A : Nat) (env : List (String × Nat)) :
   try and_intros
   all_goals (first | trivial | omega)
 
-/-! ## §3 THE COLUMN -/
+/-! ## §3 The column -/
 
 theorem dj_specCostOK (F : Nat) (c : Ctx) (N A : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ)) :
@@ -163,15 +145,15 @@ theorem dj_specCostOK (F : Nat) (c : Ctx) (N A : Nat)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 3*N + 2 + popcN A N)
-      (valN_add djD (F+2) c _ _ (3*N + 2) (popcN A N)
-        (valN_add djD (F+2) c _ _ (3*N) 2
-          (valN_mul djD (F+2) c _ _ 3 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
-          (valN_lit _ _ _ _))
+      (evalF_add_nat djD (F+2) c _ _ (3*N + 2) (popcN A N)
+        (evalF_add_nat djD (F+2) c _ _ (3*N) 2
+          (evalF_mul_nat djD (F+2) c _ _ 3 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
+          (evalF_lit_any _ _ _ _))
         (popCountBelow_app_eval_gen djD rfl rfl F c (SExpr.var "n") (SExpr.var "a") N A
           (by rw [evalF_var_any]; exact hn) (by rw [evalF_var_any]; exact ha)))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := N) (by rw [evalF_var_any]; exact hn)
-  · trivial   -- ⚠ `depth` is NOT a `specCostOK` key — and it is the only key mentioning `djDepth`
+  · trivial   -- `depth` is NOT a `specCostOK` key — and it is the only key mentioning `djDepth`
   · trivial   -- width
   · trivial   -- ops
   · trivial   -- qubits
@@ -190,9 +172,9 @@ theorem dj_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N A : Nat)
   have h2 := hcol _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- ⚠⚠ INHABITED, AND OFF THE COINCIDENCE.  At `n = 5, a = 21` the row is `3·5 + 2 + 3 = 20`; a
+/-- INHABITED, AND OFF THE COINCIDENCE.  At `n = 5, a = 21` the row is `3·5 + 2 + 3 = 20`; a
     reading that priced the oracle at the WIDTH would say `22`, and the row refuses it.
-    ★ At `a = 2^n − 1` the two agree — `popcN 31 5 = 5` — which is exactly why the control is not
+    At `a = 2^n − 1` the two agree — `popcN 31 5 = 5` — which is exactly why the control is not
     taken there. -/
 theorem dj_refutes_the_width_oracle (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((5 : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((21 : ℕ) : ℂ)) :

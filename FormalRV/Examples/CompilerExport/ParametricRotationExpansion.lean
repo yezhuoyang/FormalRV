@@ -1,4 +1,4 @@
-import FormalRV.Compile.Execution.ParametricExpansion
+import FormalRV.Compile.Execution.Parametric.ParametricExpansion
 import FormalRV.Compile.Execution.CheckedExecution
 import FormalRV.Compile.Lowering.Resources.ResourcePitch
 import FormalRV.Examples.CompilerExport.ParametricFixtures

@@ -1,23 +1,13 @@
-/-
-  FormalRV.QParamSpec.Oracles — EVERY ORACLE, EXPLICITLY DEFINED AS A PARAMETRIC CIRCUIT.
-  ═══════════════════════════════════════════════════════════════════════════
-  ⚠ NO `prim` ANYWHERE IN THE EXERCISE SUITE.  Every name a program calls is defined here, in the
-  language itself, as a `Circ` parametric in its inputs.  This is not tidiness: `Circ.toBaseCom`
-  REFUSES `.prim` (GateLangLower.lean:151) and `Circ.toGate` sends it to the identity, so a program
-  containing an uninterpreted primitive cannot travel the canonical proof path at all.  Defining the
-  oracles ELIMINATES that gap rather than working around it.
-
-  ⚠⚠ CONSEQUENCE FOR §5: the repo's frozen `shorProgram` (ShorFull.lean:33) uses THREE prims —
-  `npar_H`, `QFTinv`, `measure_phase` — whose meaning lives in a name→definition dictionary, not in
-  a circuit.  `FormalRV.QParamSpec.Programs.shor` is therefore NOT that term: it is the same algorithm with the
-  three primitives REPLACED BY THEIR DEFINITIONS.  A sibling, deliberately, and the exercise says so
-  rather than pretending to prove things about the frozen object.
-
-  The secret data (DJ's `a`, Grover's `s`) are PARAMETERS, resolved at elaboration by `GPred.testBit`
-  — the compile-time branch.  So one gadget covers the whole family of oracles, and the spec's `W`
-  quantifies over the parameter instead of over an opaque environment.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# The exercise gadget library
+
+This module defines `exerciseGadgets`, the gadget environment holding every oracle and helper the five
+exercise programs call, each written as a parametric `Circ` rather than an uninterpreted `prim`, because
+`Circ.toBaseCom` refuses `prim`. The `shor` exercise program is therefore Shor's algorithm with its three
+primitives replaced by their definitions, not the `shorProgram` term with `prim` stages.
+-/
 
 namespace FormalRV.QParamSpec.Oracles
 
@@ -27,7 +17,7 @@ open GExpr Circ
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
--- ⚠ NOT `private`: a spec file must be able to name these in a `simp` set, and a
+-- NOT `private`: a spec file must be able to name these in a `simp` set, and a
 -- `private def` in another module cannot be named at all.  Same fix as Programs.lean.
 def v (s : String) : GExpr := var s
 /-- A gadget call AT THE IDENTITY PLACEMENT.  Construction-only abbreviation (it never appears
@@ -67,7 +57,7 @@ def exerciseGadgets : GadgetEnv :=
                 (Circ.CZ n0 n1) }
 
     -- ── §1 Deutsch–Jozsa oracle ────────────────────────────────────────────────
-    -- ★ ONE PARAMETRIC GADGET FOR THE WHOLE PROMISE CLASS.  f_a(x) = a·x mod 2, realised by a CNOT
+    -- ONE PARAMETRIC GADGET FOR THE WHOLE PROMISE CLASS.  f_a(x) = a·x mod 2, realised by a CNOT
     -- from input i onto the target exactly where bit i of `a` is set (`testBit`, resolved at
     -- ELABORATION).  Then:  a = 0 ⟹ f ≡ 0, CONSTANT;  a ≠ 0 ⟹ f is BALANCED (a linear functional
     -- on F₂ⁿ is either zero or exactly 2-to-1).  So the spec's W is a condition on a NUMBER, not on
@@ -95,10 +85,10 @@ def exerciseGadgets : GadgetEnv :=
     , body := forRange "i" n0 (v "n") (Circ.H (add (v "base") (v "i"))) }
 
     -- The INVERSE QFT, textbook, on [base, base+n), followed by the bit reversal.
-    -- ⚠ The language's `Rz q k` carries angle −π/2^k, i.e. −2π/2^(k+1); the inverse QFT is exactly
+    -- The language's `Rz q k` carries angle −π/2^k, i.e. −2π/2^(k+1); the inverse QFT is exactly
     -- the NEGATIVE-angle direction, so `cphase` is used directly (no sign gymnastics).  For target
     -- wire i the controls are the earlier wires t < i at angle index (i − t).
-    -- ⚠ The bit reversal is EXPLICIT (three CNOTs per swap) because `Circ` has no swap constructor —
+    -- The bit reversal is EXPLICIT (three CNOTs per swap) because `Circ` has no swap constructor —
     -- and a spec omitting it would be FALSE, as `SPECS.md` §H1 records.
   , { name := "qftInv", params := ["n","base"]
     , doc := "inverse QFT on [base, base+n), INCLUDING the bit reversal"
@@ -112,7 +102,7 @@ def exerciseGadgets : GadgetEnv :=
                   (gc "swapW" [ add (v "base") (v "i")
                               , sub (sub (add (v "base") (v "n")) n1) (v "i") ]) }
 
-    -- ★ `cb` IS THE RECORD BASE, and it is a PARAMETER because this is a shared library gadget:
+    -- `cb` IS THE RECORD BASE, and it is a PARAMETER because this is a shared library gadget:
     -- the same entry is inlined into programs of different widths, so it cannot know any one
     -- program's device layout.  Its own slot namespace is 0-based (`c[cb+i]` in the surface reads
     -- as "slot `i` of my register, allocated at `cb`"); the CALLER supplies `cb`.

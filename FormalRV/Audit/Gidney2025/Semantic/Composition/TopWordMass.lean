@@ -2,37 +2,38 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopFamComplete
 import FormalRV.Audit.Gidney2025.Semantic.Composition.MaskedStateDistance
 
 /-!
-★★★ The program's success mass against the ideal word's, under the program's own readout
-(finding S2, stage 6, theorem T6).
+# Program success mass against the ideal word's (theorem T6)
 
-`wordMassOn good u e` is the mass of an event `good` on the two readout words for the masked
-state holding the word `e` (`MaskedStateDistance.wordKet`), read by the top's measured
-accumulator, gradient preparation and two readouts: the same branch weights as `TopDist.topDist`,
-with the word and the event left free. `wordMass u e` is its value at the parsed `outcomes` event
-`goodM`; at the program's word it is `TopRow3.progMass` by definition (`progMass_eq_wordMass`),
-and at the ideal word `eI` it is the mass the design calls `mass_K(eI)`.
+This module proves theorem T6 of finding S2, stage 6: the program's success mass against the ideal
+word's, under the program's own readout. `wordMassOn good u e` is the mass of an event `good` on the two
+readout words for the masked state holding the word `e` (`MaskedStateDistance.wordKet`), read by the
+top's measured accumulator, gradient preparation and two readouts: the same branch weights as
+`TopDist.topDist`, with the word and the event left free. `wordMass u e` is its value at the parsed
+`outcomes` event `goodM`; at the program's word it is `TopRow3.progMass` by definition
+(`progMass_eq_wordMass`), and at the ideal word `eI` it is the mass the design calls `mass_K(eI)`.
+
+## The transfer
 
 `sqrt_wordMassOn_sub_le`: for any two words and any event,
-`√(mass of e) ≥ √(mass of e') − √(wordDist e e')`. The difference of the two masked states is one
-signed family (`diff_ket`), whose branch vectors are the differences of the branch vectors
-(`diff_famVec`); the readout's branches carry exactly its weight
-(`TopFamComplete.fam_complete`), and the root of an event's mass is Lipschitz in the vector
-(`PureEventSqrt.sqrt_branch_event_sub_le`).
+`√(mass of e) ≥ √(mass of e') − √(wordDist e e')`. The difference of the two masked states is one signed
+family (`diff_ket`), whose branch vectors are the differences of the branch vectors (`diff_famVec`); the
+readout's branches carry exactly its weight (`TopFamComplete.fam_complete`), and the root of an event's
+mass is Lipschitz in the vector (`PureEventSqrt.sqrt_branch_event_sub_le`). `sqrt_progMass_ge` is that
+statement at `e = eA`, `e' = eI` and the event `goodM` (T6); `sqrt_progMass_ge_of_top` adds T5,
+`√progMass ≥ √(wordMass eI) − √(2δ/W)`, and `progMass_ge_sq_of_top` squares it.
 
-`sqrt_progMass_ge` is that statement at `e = eA`, `e' = eI` and the event `goodM` (T6);
-`sqrt_progMass_ge_of_top` adds T5, `√progMass ≥ √(wordMass eI) − √(2δ/W)`, and
-`progMass_ge_sq_of_top` squares it.
+The event `goodM` reads the two readout words as recorded, the two measured frequencies (finding S14);
+nothing in this module depends on which event it is (`sqrt_wordMassOn_sub_le` holds for every event on
+the readout words).
 
-The event `goodM` reads the two readout words as recorded, the two measured frequencies (finding
-S14, owner decision 2026-10-11): nothing in this module depends on which event it is
-(`sqrt_wordMassOn_sub_le` holds for every event on the readout words).
+## Hypotheses
 
-**Hypotheses.** T6 needs the layout facts `TopNum u` (read off the `requires`) and a context that
-realises the values, for the callees' rows; nothing about the words or the event. The combined
-statements come in two forms. `sqrt_progMass_ge_of_top` and `progMass_ge_sq_of_top` read the parsed
-`requires` and nothing else: the reconstruction law `CrtUnits` is its 65th conjunct since
-2026-10-11 (finding S12, `AccumulatorDeviation.crtUnits_of_top`). `sqrt_progMass_ge_of_crtUnits` and
-`progMass_ge_sq_of_crtUnits` carry the law as a hypothesis on the tables, as before.
+T6 needs the layout facts `TopNum u` (read off the `requires`) and a context that realises the values,
+for the callees' rows; nothing about the words or the event. The combined statements come in two forms.
+`sqrt_progMass_ge_of_top` and `progMass_ge_sq_of_top` read the parsed `requires` and nothing else: the
+reconstruction law `CrtUnits` is its 65th conjunct (finding S12, `AccumulatorDeviation.crtUnits_of_top`).
+`sqrt_progMass_ge_of_crtUnits` and `progMass_ge_sq_of_crtUnits` carry the law as a hypothesis on the
+tables.
 -/
 
 set_option autoImplicit false
@@ -51,18 +52,18 @@ open FormalRV.QParamSpec.BasisPureEventDistance (sqrt_branch_event_sub_le)
 open ResourceProof (gDefs)
 open HoareResidueReconstruction (CrtUnits)
 
-/-- ★ **The mass of an event on the two readout words, for the masked state holding a word.**
+/-- **The mass of an event on the two readout words, for the masked state holding a word.**
 The masked state that holds the word `e` (`wordKet u e`) is read by the top's own measured
 accumulator, gradient preparation and two readouts; `wordMassOn good u e` is the weight of the
 readout words `M` that the event `good` accepts. -/
 noncomputable def wordMassOn (good : Nat → Prop) (u : String → Nat) (e : Nat × Nat → Nat) : ℝ :=
   ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),
     if good M then
-      (Matrix.trace (superOf (u "dim") (S2 u) (ampK u (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (e x)) M)
+      (Matrix.trace (superOf (u "dim") (PrimesFramed.SxQ u) (ampK u (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (e x)) M)
         (labK u (fun x ↦ L2 u x.1 (e x)) M))).re
     else 0
 
-/-- ★ **The good-outcome mass of a word under the program's readout**: the event is the parsed
+/-- **The good-outcome mass of a word under the program's readout**: the event is the parsed
 `outcomes` event `goodM`. It is `progMass` at the program's word (`progMass_eq_wordMass`) and is
 defined for every word, the ideal one included. -/
 noncomputable def wordMass (u : String → Nat) (e : Nat × Nat → Nat) : ℝ :=
@@ -72,7 +73,7 @@ noncomputable def wordMass (u : String → Nat) (e : Nat × Nat → Nat) : ℝ :
 theorem progMass_eq_wordMass (T : Tables) (u : String → Nat) :
     progMass T u = wordMass u (eA T u) := rfl
 
-/-- ★ **The program's mass of an event on the two readout words**: `wordMassOn` at the program's
+/-- **The program's mass of an event on the two readout words**: `wordMassOn` at the program's
 masked word `eA`. The parsed event gives `progMass` (`progMass_eq_progMassOn`). -/
 noncomputable def progMassOn (good : Nat → Prop) (T : Tables) (u : String → Nat) : ℝ :=
   wordMassOn good u (eA T u)
@@ -84,7 +85,7 @@ theorem progMass_eq_progMassOn (T : Tables) (u : String → Nat) :
 /-- the branch vector of the masked state holding the word `e` -/
 noncomputable def wordVec (u : String → Nat) (e : Nat × Nat → Nat) (M : Nat) :
     Matrix (Fin (2 ^ u "dim")) (Fin 1) ℂ :=
-  famVec u (S2 u) (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (e x)) M
+  famVec u (PrimesFramed.SxQ u) (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (e x)) M
 
 theorem wordMassOn_eq_sum (good : Nat → Prop) (u : String → Nat) (e : Nat × Nat → Nat) :
     wordMassOn good u e = ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),
@@ -115,7 +116,7 @@ def diffLab (u : String → Nat) (e e' : Nat × Nat → Nat) (p : (Nat × Nat) �
 
 /-- the signed family's vector is the difference of the two masked states -/
 theorem diff_ket (u : String → Nat) (e e' : Nat × Nat → Nat) :
-    ∑ p ∈ S2 u ×ˢ (Finset.univ : Finset Bool),
+    ∑ p ∈ PrimesFramed.SxQ u ×ˢ (Finset.univ : Finset Bool),
         diffAmp u p • f_to_vec (u "dim") (diffLab u e e' p) = wordKet u e - wordKet u e' := by
   rw [Finset.sum_product]
   simp only [Fintype.sum_bool, diffAmp, diffLab, if_true, Bool.false_eq_true, if_false, neg_smul]
@@ -124,7 +125,7 @@ theorem diff_ket (u : String → Nat) (e e' : Nat × Nat → Nat) :
 
 /-- the signed family's branch vectors are the differences of the branch vectors -/
 theorem diff_famVec (u : String → Nat) (e e' : Nat × Nat → Nat) (M : Nat) :
-    famVec u (S2 u ×ˢ (Finset.univ : Finset Bool)) (diffAmp u) (diffLab u e e') M =
+    famVec u (PrimesFramed.SxQ u ×ˢ (Finset.univ : Finset Bool)) (diffAmp u) (diffLab u e e') M =
       wordVec u e M - wordVec u e' M := by
   unfold famVec
   rw [Finset.sum_product]
@@ -138,14 +139,14 @@ variable (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)
   (hrb : c.recBase = u "top") (N : TopNum u)
 include hu hrb N
 
-/-- ★★★ **T6, on words and for any event.** For any two words `e`, `e'` and any event on the
+/-- **T6, on words and for any event.** For any two words `e`, `e'` and any event on the
 two readout words, the root of the event's mass for the masked state holding `e` is at least the
 root of its mass for the state holding `e'`, less the distance of the two states. The readout is
 the program's own; nothing is assumed of the words or of the event. -/
 theorem sqrt_wordMassOn_sub_le (good : Nat → Prop) (e e' : Nat × Nat → Nat) :
     Real.sqrt (wordMassOn good u e') - Real.sqrt (wordDist u e e') ≤
       Real.sqrt (wordMassOn good u e) := by
-  have hcomp := fam_complete c u hu hrb N (S2 u ×ˢ (Finset.univ : Finset Bool)) (diffAmp u)
+  have hcomp := fam_complete c u hu hrb N (PrimesFramed.SxQ u ×ˢ (Finset.univ : Finset Bool)) (diffAmp u)
     (diffLab u e e') (fun p _ ↦ L2_clean u N _ _)
   rw [diff_ket] at hcomp
   have hdist : wordDist u e e' = ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),
@@ -159,7 +160,7 @@ theorem sqrt_wordMassOn_sub_le (good : Nat → Prop) (e e' : Nat × Nat → Nat)
   rw [wordMassOn_eq_sum, wordMassOn_eq_sum, hdist]
   exact sqrt_branch_event_sub_le _ good (wordVec u e) (wordVec u e')
 
-/-- ★★★ **T6.** The root of the program's good-outcome mass is at least the root of the ideal
+/-- **T6.** The root of the program's good-outcome mass is at least the root of the ideal
 word's mass under the same readout and the same event, less the distance of the program's masked
 state from the ideal masked state. -/
 theorem sqrt_progMass_ge (T : Tables) :
@@ -175,7 +176,7 @@ variable (FL : Nat) (c : Ctx) (T : Tables) (u : String → Nat)
   (hr : SProp'.holds gDefs FL c trow.requires)
 include hu hrb hTab hr
 
-/-- ★★★ **T5 and T6 together, for any event, with the reconstruction law as a hypothesis.**
+/-- **T5 and T6 together, for any event, with the reconstruction law as a hypothesis.**
 Under the parsed `requires` of `gidney2025` and the reconstruction law `CrtUnits`, for every event
 `good` on the two readout words: `√(program's mass) ≥ √(ideal word's mass) − √(2δ/W)`, with
 `δ = accDelta u` and `W = 2^maskBits`. -/
@@ -189,7 +190,7 @@ theorem sqrt_progMassOn_ge_of_crtUnits (good : Nat → Prop)
   unfold progMassOn
   linarith
 
-/-- ★★★ **T5 and T6 together, with the reconstruction law as a hypothesis.** Under the parsed
+/-- **T5 and T6 together, with the reconstruction law as a hypothesis.** Under the parsed
 `requires` of `gidney2025` and the reconstruction law `CrtUnits`:
 `√progMass ≥ √(mass of the ideal word) − √(2δ/W)`, with `δ = accDelta u` and `W = 2^maskBits`. -/
 theorem sqrt_progMass_ge_of_crtUnits (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
@@ -211,7 +212,7 @@ theorem progMass_ge_sq_of_crtUnits (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ F
   calc _ ≤ Real.sqrt (progMass T u) ^ 2 := pow_le_pow_left₀ (sub_nonneg.mpr hle) h 2
     _ = progMass T u := Real.sq_sqrt h0
 
-/-- ★★★ **T5 and T6 together, for any event, from the parsed `requires` alone**:
+/-- **T5 and T6 together, for any event, from the parsed `requires` alone**:
 `√(program's mass) ≥ √(ideal word's mass) − √(2δ/W)` for every event on the readout words. -/
 theorem sqrt_progMassOn_ge_of_top (good : Nat → Prop)
     (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :
@@ -221,7 +222,7 @@ theorem sqrt_progMassOn_ge_of_top (good : Nat → Prop)
   sqrt_progMassOn_ge_of_crtUnits FL c T u hu hrb hTab hr good hFL
     (crtUnits_of_top FL c T u hu hTab hr (by omega))
 
-/-- ★★★ **T5 and T6 together, from the parsed `requires` alone** (finding S12):
+/-- **T5 and T6 together, from the parsed `requires` alone** (finding S12):
 `√progMass ≥ √(mass of the ideal word) − √(2δ/W)`, with `δ = accDelta u` and `W = 2^maskBits`. -/
 theorem sqrt_progMass_ge_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :
     Real.sqrt (wordMass u (eI u)) -

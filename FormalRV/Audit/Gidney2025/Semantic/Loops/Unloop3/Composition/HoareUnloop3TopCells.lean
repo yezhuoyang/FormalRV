@@ -1,7 +1,8 @@
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Input
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3TopLowering
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzCells
 
-/-! # `gUnloop3`: THE ROW, ON THE CELLS RAIL
+/-! # `gUnloop3`: the row, on the cells rail
 
 The unit's `requires` discharges every round's geometry (§1 — the chain's arithmetic: windows fit
 their registers, every slot lies above every band), so the rounds are their parsed ROW
@@ -33,17 +34,14 @@ open HoareUnloop3RoundCells (Geometry swap_avoids vent_frame satCells_meas_frame
   round_layout)
 open HoareUnloop3RoundLowering (halfBValues withCb withCb_cb withCb_ne)
 open HoareUnloop3HalfCells (StepReq bandWidth_trip)
-open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC ppLoZ ppHiZ ppRestZ ppLoP
-  ppHiP addrLo addrHi relW widthE relE geo mem_zeroBand_add fit_of_zeroBand addrBand ppBand
-  carryBand flagBand exists_word addr_orig triple_conj xorNN_cancel)
-open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_wordCells
-  mem_map_range)
+open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC ppLoZ ppHiZ ppRestZ ppLoP ppHiP addrLo addrHi relW widthE relE geo mem_zeroBand_add fit_of_zeroBand addrBand carryBand flagBand exists_word addr_orig triple_conj xorNN_cancel)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_map_range)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder
 
-/-! ## §1 THE UNIT'S `requires` DISCHARGES EVERY ROUND -/
+/-! ## §1 The unit's `requires` discharges every round -/
 
 /-- the unit's eighteen `requires` conjuncts, as ℕ facts -/
 structure TopLayout (v : String → Nat) : Prop where
@@ -82,11 +80,11 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs F c gU3Req.requires) : TopLayout v := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs F c n
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, -⟩ := hr
   have hW3a : 2 ≤ v "W3a" := le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "W3a") h3
   have hp2 := valN_pow gDefs F c _ _ 2 (2 * v "w3") (lit 2)
-    (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))
   have hw3 : v "w3" < 2 ^ v "w3" := Nat.lt_two_pow_self
   have hrelv : SExpr.evalF gDefs F c relE = ((2 * (2 ^ v "w3" - v "w3" - 1) : Nat) : ℂ) :=
     HoareUnloop3HalfCells.rel_at F c (v "w3") (vv "w3")
@@ -94,29 +92,29 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "w3") h2, hW3a,
     lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "W3b") h4,
     le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "modulus") h5,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "D") (lit 2)))) (vv "resBase") h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "helpBase") h7,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "addrBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "D") (lit 2)))) (vv "resBase") h6,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "helpBase") h7,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a)
-        (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
           (HoareUnloop3StepCells.width_value F c v hv))))
-        (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2)) hrelv) (vv "recBase") h11,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "recBase")
-      (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a) (vv "W3b")))
+        (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2)) hrelv) (vv "recBase") h11,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "recBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a) (vv "W3b")))
       (lit 2)) (vv "recTop") h12,
     le_of_holds _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h13,
-    le_of_holds _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (vv "W3a") (vv "w3")) (vv "D") h14,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")))) (vv "helpBase") h15,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h16,
+    le_of_holds _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3")) (vv "D") h14,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")))) (vv "helpBase") h15,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h16,
     le_of_holds _ _ _ _ _ _ _ (vv "top") (vv "cb") h17⟩
 
 /-- the round's record consumption -/
@@ -148,7 +146,7 @@ theorem step_facts (v : String → Nat) (u2 : Nat) (hu2 : u2 < v "W3a" - 2)
 theorem bandWidth_halfB (w : String → Nat) : bandWidth (halfBValues w) = bandWidth w := rfl
 theorem bandWidth_withCb (w : String → Nat) (c : Nat) : bandWidth (withCb w c) = bandWidth w := rfl
 
-/-- ★ THE CHAIN'S ARITHMETIC: every trip of HalfA of every round satisfies the step's `requires`,
+/-- THE CHAIN'S ARITHMETIC: every trip of HalfA of every round satisfies the step's `requires`,
 from the unit's own conjuncts -/
 theorem step_req_of_top_A (v : String → Nat) (h : TopLayout v) (u2 : Nat)
     (hu2 : u2 < v "W3a" - 2) (k2 : Nat) (hk2 : k2 < v "W3b") :
@@ -185,7 +183,7 @@ theorem step_req_of_top_A (v : String → Nat) (h : TopLayout v) (u2 : Nat)
   · omega
   · omega
 
-/-- ★ and every trip of HalfB -/
+/-- and every trip of HalfB -/
 theorem step_req_of_top_B (v : String → Nat) (h : TopLayout v) (u2 : Nat)
     (hu2 : u2 < v "W3a" - 2) (k2 : Nat) (hk2 : k2 < v "W3b") :
     StepReq (HoareUnloop3HalfLowering.trip (halfBValues (trip v u2)) true k2) := by
@@ -240,7 +238,7 @@ theorem geometry_of_top (v : String → Nat) (h : TopLayout v) : Geometry' v := 
     have := h.band_rec
     omega
 
-/-! ## §2 THE DLOG WORD RIDES THROUGH THE ROUNDS -/
+/-! ## §2 The dlog word rides through the rounds -/
 
 /-- the dlog rail -/
 def dlogW (v : String → Nat) (dlog : Nat) : List (Nat × Bool) :=
@@ -268,7 +266,7 @@ theorem dlog_cell_copy (w : String → Nat) (h : Layout w) (hD : ∀ p ∈ dlogW
             HoareLoop3CopyContract.values w true "tStride" * i)) := by
   have := h.help_addr; have := h.dlog_res; have := h.res_help
   simp only [HoareLoop3CopyContract.values, if_true]
-  obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+  obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
   dsimp only
   by_cases hin : w "j" * w "w3" ≤ k ∧ k < w "j" * w "w3" + w "w3"
   · left
@@ -286,7 +284,7 @@ theorem avoids_useq_right {dim q : Nat} {a b : BaseCom dim} (h : ComAvoids q (Co
   cases h; assumption
 
 
-/-! ## §3 THE TAIL'S CELL PIECES -/
+/-! ## §3 The tail's cell pieces -/
 
 /-- one release's record count -/
 def relC (v : String → Nat) : Nat := 2 ^ v "w3" - v "w3" - 1
@@ -365,7 +363,7 @@ theorem band_split (p : Nat × Bool) :
 theorem dlogW_split (dlog : Nat) (p : Nat × Bool) :
     p ∈ dlogW v dlog ↔ p ∈ dlogWin v dlog ∨ p ∈ dlogRest v dlog := by
   have h4 := (tgeo v h).2.2.2.1
-  simp only [dlogW, dlogWin, dlogRest, mem_wordCells]
+  simp only [dlogW, dlogWin, dlogRest, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells]
   constructor
   · rintro ⟨k, hk, rfl⟩
     by_cases hlt : k < 2 * v "w3"
@@ -406,7 +404,7 @@ theorem fits (res dlog x lo hi : Nat) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     intro p hp <;>
     (try simp only [addrC, carryZ, flagC, resW, dlogW, helpW, dlogWin, dlogRest, addrLo, addrHi,
-      ppZ, ppLoZ, ppHiZ, ppRestZ, ppLoP, ppHiP, List.mem_singleton, mem_wordCells,
+      ppZ, ppLoZ, ppHiZ, ppRestZ, ppLoP, ppHiP, List.mem_singleton, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, mem_map_range, HoareUnloop3StepLowering.flag] at hp) <;>
     (try obtain ⟨k, hk, rfl⟩ := hp) <;> (try dsimp only) <;>
     (first
@@ -435,7 +433,7 @@ theorem ppZ_split (p : Nat × Bool) : p ∈ ppZ v ↔ p ∈ ppLoZ v ∨ p ∈ pp
 
 end geometry
 
-/-! ## §4 THE TEN STATEMENTS -/
+/-! ## §4 The ten statements -/
 
 /-- the unit's own value map satisfies the step's `Layout` at every round's trip: the address
 and product geometry the tail's own statements need, read once at trip `(0, 0)` -/
@@ -477,7 +475,7 @@ theorem mz_avoids (v : String → Nat) (q : Nat)
   unfold mzCmd
   show ComAvoids q (ExE.comAsc (MzOutcomes.mzCell (v "dim") (v "helpBase" + 1) 3 (base v))
     (v "ell" + 1))
-  rw [HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   apply ComAvoids.foldl_range
   intro k hk
   exact .useq (ComAvoids.writeCell q _ _ (hq k hk).1 (hq k hk).2)
@@ -502,7 +500,7 @@ theorem t2 (v : String → Nat) (h : TopLayout v) (L : List (Nat × Bool))
       rcases hp with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩ <;> dsimp only
       · exact fMz (base v + k, false) ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
       · exact fH (v "helpBase" + 1 + 3 * k, Nat.testBit 0 k)
-          ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
+          ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
     all_goals
       intro p hp
       simp only [List.mem_append, HoareReadoutContracts.dataCells, mem_zeroBandCells,
@@ -521,11 +519,11 @@ theorem t2 (v : String → Nat) (h : TopLayout v) (L : List (Nat × Bool))
       mem_map_range, mzV] at hp
     rcases hp with (⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | hp
     · exact fH (v "helpBase" + 1 + 3 * k, Nat.testBit 0 k)
-        ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩)
     · exact fMz (base v + k, false) ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
     · exact hL p hp
   · intro p hp
-    simp only [List.mem_append, helpW, mem_wordCells, HoareReadoutContracts.dataCells,
+    simp only [List.mem_append, helpW, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, HoareReadoutContracts.dataCells,
       mem_map_range, mzV] at hp ⊢
     rcases hp with ⟨k, hk, rfl⟩ | hp
     · exact Or.inl (Or.inl ⟨k, hk, rfl⟩)
@@ -603,18 +601,6 @@ theorem copy_geometry (v : String → Nat) (h : TopLayout v) :
     show v "dlogBase" + 1 + 3 * i ≠ v "addrBase" + 1 * j
     omega
 
-theorem xorNN_zero_left (n x : Nat) (hx : x < 2 ^ n) : xorNN n 0 x = x := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  by_cases hk : k < n
-  · rw [testBit_xorNN _ _ _ _ hk, Nat.zero_testBit, Bool.false_xor]
-  · have h1 := Nat.testBit_lt_two_pow (xorNN_lt n 0 x |>.trans_le (Nat.pow_le_pow_right
-      (by norm_num) (le_refl _)))
-    rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (xorNN_lt n 0 x)
-      (Nat.pow_le_pow_right (by norm_num) (Nat.not_lt.mp hk))),
-      Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num)
-        (Nat.not_lt.mp hk)))]
-
 /-- the copy ROW at the dlog word: the address goes from `y` to `y ⊕ a` -/
 theorem copy_row (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog y : Nat)
     (hy : y < 2 ^ (2 * v "w3")) :
@@ -642,7 +628,7 @@ theorem t4 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : Li
   obtain ⟨fAx, -⟩ := fits v h 0 dlog (aW v dlog) 0 0
   have ha : aW v dlog < 2 ^ (2 * v "w3") := Nat.mod_lt _ (Nat.two_pow_pos _)
   have core := copy_row c v h dlog 0 (Nat.two_pow_pos _)
-  rw [xorNN_zero_left _ _ ha] at core
+  rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ ha] at core
   refine triple_lists (R := dlogRest v dlog ++ L) (fit_app fW fA0) (fit_app fRest hL)
     (fit_app fW fAx) ?_ (fit_app (fit_app fA0 fD) hL) ?_ core ?_
   · intro p hp
@@ -658,13 +644,13 @@ theorem t4 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : Li
       change i < 2 * v "w3" at hi
       show p.1 ≠ v "dlogBase" + 1 + 3 * i
       rcases List.mem_append.mp hp with hp | hp
-      · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
+      · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
       · exact (hoff p hp).1 i hi
     · intro i hi
       change i < 2 * v "w3" at hi
       show p.1 ≠ v "addrBase" + 1 * i
       rcases List.mem_append.mp hp with hp | hp
-      · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+      · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
         have := h.dlog_res; have := h.res_help; have := h.help_addr
         dsimp only; omega
       · exact (hoff p hp).2 i hi
@@ -682,7 +668,7 @@ theorem t10 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : L
   have core := copy_row c v h dlog (aW v dlog) ha
   have hz : xorNN (2 * v "w3") (aW v dlog) (aW v dlog) = 0 := by
     have := xorNN_cancel (2 * v "w3") 0 (aW v dlog) (Nat.two_pow_pos _)
-    rwa [xorNN_zero_left _ _ ha] at this
+    rwa [HoareLoop1LookupAgreement.xor_zero_bounded _ _ ha] at this
   rw [hz] at core
   refine triple_lists (R := dlogRest v dlog ++ L) (fit_app fW fAx) (fit_app fRest hL)
     (fit_app fW fA0) ?_ (fit_app (fit_app fAx fD) hL) ?_ core ?_
@@ -699,13 +685,13 @@ theorem t10 (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog : Nat) (L : L
       change i < 2 * v "w3" at hi
       show p.1 ≠ v "dlogBase" + 1 + 3 * i
       rcases List.mem_append.mp hp with hp | hp
-      · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
+      · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp; dsimp only; omega
       · exact (hoff p hp).1 i hi
     · intro i hi
       change i < 2 * v "w3" at hi
       show p.1 ≠ v "addrBase" + 1 * i
       rcases List.mem_append.mp hp with hp | hp
-      · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hp
+      · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
         have := h.dlog_res; have := h.res_help; have := h.help_addr
         dsimp only; omega
       · exact (hoff p hp).2 i hi
@@ -731,7 +717,7 @@ theorem t7 (v : String → Nat) (h : TopLayout v) (tb : Nat → Nat) (L : List (
   exact satCells_outerOf L hL f f hf hf
 
 
-/-! ## §5 THE WHOLE UNIT ON THE CELLS RAIL -/
+/-! ## §5 The whole unit on the cells rail -/
 
 theorem relH_eq (v : String → Nat) (h : TopLayout v) :
     relHCmd v = PPRelease.ppReleaseCom (v "dim") (v "w3") (v "addrBase" + v "w3")
@@ -743,15 +729,13 @@ theorem relH_eq (v : String → Nat) (h : TopLayout v) :
   rw [e]
 
 
-/-! ## §6 THE PARSED ROW -/
+/-! ## §6 The parsed row -/
 
 def resBand : Band :=
   .strided .q ((SExpr.var "resBase").add (.lit 1))
     (((SExpr.var "resBase").add ((SExpr.lit 3).mul ((SExpr.var "ell").add (.lit 1)))).add (.lit 1))
     (.lit 3)
-def dlogBand : Band :=
-  .strided .q ((SExpr.var "dlogBase").add (.lit 1))
-    (((SExpr.var "dlogBase").add ((SExpr.lit 3).mul (.var "D"))).add (.lit 1)) (.lit 3)
+
 def helpBand : Band :=
   .strided .q ((SExpr.var "helpBase").add (.lit 1))
     (((SExpr.var "helpBase").add ((SExpr.lit 3).mul ((SExpr.var "ell").add (.lit 1)))).add (.lit 1))
@@ -762,15 +746,15 @@ def recBand : Band :=
 
 /-- the parsed `assumes` -/
 def rowInput : Writer :=
-  ((((((Writer.ketConst false addrBand).tensor (.ketConst false ppBand)).tensor
+  ((((((Writer.ketConst false addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
-    (.ketE (.var "res") resBand)).tensor (.ketE (.var "dlog") dlogBand)).tensor
+    (.ketE (.var "res") resBand)).tensor (.ketE (.var "dlog") HoareLoop3Input.exponentBand)).tensor
     (.ketConst false recBand)
 /-- the parsed `ensures` -/
 def rowOutput : Writer :=
-  ((((((Writer.ketConst false resBand).tensor (.ketE (.var "dlog") dlogBand)).tensor
+  ((((((Writer.ketConst false resBand).tensor (.ketE (.var "dlog") HoareLoop3Input.exponentBand)).tensor
     (.ketConst false helpBand)).tensor (.ketConst false addrBand)).tensor
-    (.ketConst false ppBand)).tensor (.ketConst false carryBand)).tensor (.ketConst false flagBand)
+    (.ketConst false HoareLoop3StepWriters.productBand)).tensor (.ketConst false carryBand)).tensor (.ketConst false flagBand)
 
 section writers
 variable (f : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -782,71 +766,71 @@ theorem strided_wires (baseS : String) (n : Nat) (nE : SExpr)
       (((SExpr.var baseS).add ((SExpr.lit 3).mul nE)).add (.lit 1)) (.lit 3)) =
       strideWires (v baseS + 1) 3 n := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (k : Nat) := valN_lit gDefs f c k
+  have lit (k : Nat) := evalF_lit_any gDefs f c k
   have hhi : SExpr.evalF gDefs f c (((SExpr.var baseS).add ((SExpr.lit 3).mul nE)).add (.lit 1)) =
       ((v baseS + 1 + 3 * n : Nat) : ℂ) := by
-    rw [valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv baseS)
-      (valN_mul _ _ _ _ _ _ _ (lit 3) hn)) (lit 1)]
+    rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv baseS)
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) hn)) (lit 1)]
     push_cast; ring
   rw [wires_strided_q _ _ _ _ _ _ (v baseS + 1) (v baseS + 1 + 3 * n) 3
-    (valN_add _ _ _ _ _ _ _ (vv baseS) (lit 1)) hhi (lit 3) (by decide),
+    (evalF_add_nat _ _ _ _ _ _ _ (vv baseS) (lit 1)) hhi (lit 3) (by decide),
     Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
 
 theorem res_cells : writerCells gDefs f c (.ketE (.var "res") resBand) = resW v (v "res") := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (k : Nat) := valN_lit gDefs f c k
+  have lit (k : Nat) := evalF_lit_any gDefs f c k
   unfold resBand
   rw [cellsEq_ketE_stride _ _ _ _ _ (v "resBase" + 1) 3 (v "ell" + 1) (v "res")
-    (strided_wires f c v hv "resBase" (v "ell" + 1) _ (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))
+    (strided_wires f c v hv "resBase" (v "ell" + 1) _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))
     (valN_toN (vv "res"))]
   rfl
 
 theorem res_zero_cells : writerCells gDefs f c (.ketConst false resBand) = resW v 0 := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (k : Nat) := valN_lit gDefs f c k
+  have lit (k : Nat) := evalF_lit_any gDefs f c k
   unfold resBand
   rw [cellsEq_ketConst_stride _ _ _ _ _ (v "resBase" + 1) 3 (v "ell" + 1)
-    (strided_wires f c v hv "resBase" (v "ell" + 1) _ (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))]
+    (strided_wires f c v hv "resBase" (v "ell" + 1) _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))]
   simp only [resW, wordCells, Nat.zero_testBit]
 
-theorem dlog_cells : writerCells gDefs f c (.ketE (.var "dlog") dlogBand) = dlogW v (v "dlog") := by
+theorem dlog_cells : writerCells gDefs f c (.ketE (.var "dlog") HoareLoop3Input.exponentBand) = dlogW v (v "dlog") := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  unfold dlogBand
+  unfold HoareLoop3Input.exponentBand
   rw [cellsEq_ketE_stride _ _ _ _ _ (v "dlogBase" + 1) 3 (v "D") (v "dlog")
     (strided_wires f c v hv "dlogBase" (v "D") _ (vv "D")) (valN_toN (vv "dlog"))]
   rfl
 
 theorem help_cells : writerCells gDefs f c (.ketConst false helpBand) = helpW v 0 := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (k : Nat) := valN_lit gDefs f c k
+  have lit (k : Nat) := evalF_lit_any gDefs f c k
   unfold helpBand
   rw [cellsEq_ketConst_stride _ _ _ _ _ (v "helpBase" + 1) 3 (v "ell" + 1)
-    (strided_wires f c v hv "helpBase" (v "ell" + 1) _ (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))]
+    (strided_wires f c v hv "helpBase" (v "ell" + 1) _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))]
   simp only [helpW, wordCells, Nat.zero_testBit]
 
 theorem addr_zero_cells : writerCells gDefs f c (.ketConst false addrBand) =
     zeroBandCells (v "addrBase") (2 * v "w3") := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold addrBand
   rw [HoareLoop1Contract.range_zero f c _ _ (v "addrBase") (v "addrBase" + 2 * v "w3")
-    (vv "addrBase") (valN_add _ _ _ _ _ _ _ (vv "addrBase") (valN_mul _ _ _ _ _ _ _ (lit 2)
+    (vv "addrBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (evalF_mul_nat _ _ _ _ _ _ _ (lit 2)
       (vv "w3"))), Nat.add_sub_cancel_left]
 
 theorem rec_cells (hW : 2 ≤ v "W3a") :
     writerCells gDefs f c (.ketConst false recBand) = zeroBandCells (v "cb") (total v) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold recBand bandE
   rw [HoareLoop1Contract.range_zero f c _ _ (v "cb") (v "cb" + total v) (vv "cb")
     (by
       unfold total
-      have := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _
+      have := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _
           (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW)
-          (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
             (HoareUnloop3StepCells.width_value f c v hv))))
-        (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2))
+        (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2))
         (HoareUnloop3HalfCells.rel_at f c (v "w3") (vv "w3"))
       rw [this]; push_cast; ring), Nat.add_sub_cancel_left]
 
@@ -870,7 +854,7 @@ end writers
 
 theorem addr_zero_mem (v : String → Nat) (p : Nat × Bool) :
     p ∈ addrC v 0 ↔ p ∈ zeroBandCells (v "addrBase") (2 * v "w3") := by
-  simp only [addrC, mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+  simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
 
 
 /-- the two binders' values -/

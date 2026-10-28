@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Calls.FramedOperandNormalization
 import FormalRV.Compile.SyntaxComparison.TargetReplayEquivalence
 
-/-! Compare frame updates, decoded conditional frames and symbolic rotations at syntax level.
-Every interpreted field is retained; only arithmetic and lexical depth are normalized. -/
+/-!
+# Syntax comparison of frame updates and symbolic rotations
+
+This module compares frame updates, decoded conditional frames and symbolic rotations at syntax level.
+Each primitive is read into `Data` (`read`, `Read`), normalized by `Data.normal` with
+`Data.normal_action`, and `generate` returns a `Certificate` whose `Certificate.actions` gives equal
+target actions. Every interpreted field is retained; only arithmetic and lexical depth are normalized.
+-/
+
 namespace FormalRV.Compile.PrimitiveSyntaxComparison
 
 open FormalRV.QParamQEC.Syntax

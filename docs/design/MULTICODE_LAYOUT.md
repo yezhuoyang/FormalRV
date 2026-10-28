@@ -58,7 +58,7 @@ Full-paper resource validation remains 0/3.
 
 ## Transfer using existing PPM
 
-[`Ppm_transfer.move_and_reset`](../../compiler/lib/ppm_transfer.mli) composes
+[`Ppm_transfer.move_and_reset`](../../compiler/lib/qppm_passes/ppm_transfer.mli) composes
 ordinary PPM measurements and conditional Pauli frames. The
 [authored example](../../compiler/examples/multicode/transfer.qppm) contains the
 same sequence as retained gadgets: transfer memory to processor, apply logical
@@ -127,8 +127,7 @@ independent VM admission; it is not itself an admission result.
 The fresh retained-call compilation finishes within the 180-second stage limit
 and passes native admission under the unchanged component machine: 5,526
 resident data qubits, an 8,530-qubit peak bound and a 539,716,011,000 ns reservation
-horizon. Its hash-bound report is
-`compiler/_scratch/transfer_actual_codes_retained/RESULT.json`.
+horizon.
 `scheduler_expansion.ml` checks shared and nested budgets, cached-call reuse,
 distinct physical frames and complete fallback preservation. The 26 native
 hand-calculated schedule cases, 100,000-instruction scaling cases, guarded
@@ -148,9 +147,8 @@ under the unchanged 11,033-qubit, 1-bit/us component machine: 5,526 resident dat
 qubits, an 8,665-qubit peak bound and a 539,716,011,000 ns reservation horizon.
 These bounds describe the generic canonical construction and its explicit
 maintenance, not the paper's bridge or complete workload. Full-size quantum
-statevector simulation and a formal proof are not claimed. The hash-bound run
-report is `compiler/_scratch/transfer_actual_codes_inline/RESULT.json`; its
-status separately records whether negative controls have completed. The first
+statevector simulation and a formal proof are not claimed. The status of the
+hash-bound run report separately records whether negative controls have completed. The first
 no-decoder control exceeded the runner's former 120-second limit; that timeout
 is not evidence of rejection. Large explicit runs can now select their runner
 timeout without changing VM admission rules.
@@ -191,9 +189,7 @@ with a reference. Four missing-correction mutations fail. Five generated-stage
 cases and ten invalid-interface refusals pass in `transfer_protocol.ml`.
 The authored example independently passes resource admission at 39 resident
 data qubits, an 85-qubit peak and a 487,300 ns reservation horizon under its
-explicit test machine. The result is in
-`compiler/_scratch/streaming_example.resource.json`; generated stages and logs
-use the same scratch prefix. No paper-named program is substituted.
+explicit test machine. No paper-named program is substituted.
 All nine isolated-build PPM/VM integration methods now pass, covering fourteen
 complete public-stage comparisons across mapping, transfer and streaming,
 plus reduced-capacity rejection controls and wide-syndrome maintenance.
@@ -209,7 +205,7 @@ coverage is in [multicode_layout.ml](../../compiler/test/multicode_layout.ml),
 [test_multicode_layout.py](../../ftq_vm/test_multicode_layout.py).
 
 From `compiler`, run `dune runtest --build-dir _build_resource_continuation -j 2`.
-From the root, run `python -m unittest ftq_vm.test_multicode_layout -v`.
+From the root, run `python3 -m unittest ftq_vm.test_multicode_layout -v`.
 The latter generates QEC/SysProg from authored PPM in temporary storage, compares
 the separate public compiler stages, and checks both the native resource VM and
 the literal Python VM. It includes reduced-capacity rejection controls. The
@@ -225,20 +221,17 @@ also pass. The initial combined discovery encountered a build-directory lock
 in the new class setup; its successful separate rerun is recorded separately,
 and the test now uses a temporary OCaml build directory to avoid that collision.
 The isolated-build rerun also passes all four methods.
-The full native compiler `dune runtest` also exits successfully; its log is
-`compiler/_scratch/multicode_runtest_final.log`. It ran against the exporter
+The full native compiler `dune runtest` also exits successfully. It ran against the exporter
 snapshot built for this check. Concurrent compact-proof-export refactoring and
 its Lean certificates are validated separately by the ongoing compiler-proof
 task; this result does not cover later exporter edits.
 
 The authored mixed-code example is independently admitted at 39 resident data
 qubits, 81 peak qubits and 415,100 ns under its explicit test machine. These are
-example-specific resource ceilings, not paper estimates. Compact disposable
-logs are under `compiler/_scratch/multicode_*`; no generated paper stages were
+example-specific resource ceilings, not paper estimates. No generated paper stages were
 changed by this implementation.
 The authored transfer/process/return example separately admits at 39 resident
-data qubits, 92 peak qubits and 847,300 ns. Its reproduction logs and the current
-transfer/maintenance checks are under `compiler/_scratch/transfer_*`.
+data qubits, 92 peak qubits and 847,300 ns.
 
 Two implementation defects encountered during this work were corrected:
 retained-call record bases are resolved by formal name instead of counting

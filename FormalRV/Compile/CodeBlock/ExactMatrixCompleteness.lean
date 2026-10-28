@@ -1,7 +1,15 @@
 import FormalRV.Compile.CodeBlock.ExactMatrixEncoder
 import FormalRV.Compile.Code.FastEncodingCompleteness
 
-/-! Completeness of signed-amplitude encoders, checked against the actual stabilizer projector. -/
+/-!
+# Completeness of signed-amplitude encoders
+
+This module checks the completeness of signed-amplitude encoders against the actual stabilizer projector
+(`projected`, `check`). An accepted `Certificate` fixes every stabilizer (`Certificate.stabilizer`,
+`Certificate.projector_fixed`), relates the scaled projector to the encoder (`Certificate.scaled_projector`,
+`Certificate.reconstruct`), and has exactly the codespace as its range (`Certificate.range_iff`).
+-/
+
 namespace FormalRV.Compile.ExactMatrixCompleteness
 
 open FormalRV.QParamQEC.Syntax

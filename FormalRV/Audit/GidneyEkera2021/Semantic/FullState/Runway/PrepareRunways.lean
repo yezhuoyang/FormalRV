@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunways
 
+/-!
+# The word arithmetic of `gePrepareRunways`
+
+This module parses the `gePrepareRunways` gadget of `GE2021.prog` (`rwPrep`) and composes its two
+callees' rows only: the `cosetPrepFromZero` row prepares the padded coset of `k` in binary, and the
+`geInsertRunways` row inserts every runway into each coset branch. The two uniform indices merge into
+one: branch `t` has coset seed `t mod 2^cm` and runway digits `t / 2^cm` (`prOutN`, `pr_action`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -107,7 +116,7 @@ theorem pr_out (z j t : Nat) (hj : j < 2 ^ cm) :
 
 end PrWords
 
-/-- ★ the two rows compose to the prepared runway cosets -/
+/-- the two rows compose to the prepared runway cosets -/
 theorem pr_action {dim bits cm gSep N Ninv k reg acc add : Nat}
     (G : PrGeom dim bits cm gSep N Ninv k reg acc add) {C₁ C₂ : BaseCom dim}
     (p1 : PairAction C₁ (fun z ↦ prepZeroN (bits + cm) reg acc add z)

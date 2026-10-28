@@ -1,11 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedLoop
-import FormalRV.QParamSpec.Basis.CosetSupport
-import FormalRV.QParamSpec.Basis.CosetReadout
+import FormalRV.QParamSpec.Basis.Coset.CosetSupport
+import FormalRV.QParamSpec.Basis.Coset.CosetReadout
 
 /-!
-Finite physical-basis support facts for the already proved loaded lookup/add action.
-The permutation below is derived from that existing action on physical basis indices;
-it introduces no alternative gate, state, or program semantics.
+# Physical-basis support of the loaded lookup/add action
+
+This module proves finite physical-basis support facts for the loaded lookup/add action. The permutation
+`loadedPermutation` is derived from that action on physical basis indices (`loaded_index_injective`,
+`loadedPermutation_basis`) and introduces no other gate, state or program semantics. It bounds the
+labelled support of a coset family under the action (`loaded_coset_support_card_le_two`,
+`loaded_labelled_support_card_le`) and describes it as an image (`bandCosetSupport_eq_image`).
 -/
 
 set_option autoImplicit false
@@ -14,7 +18,7 @@ namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedSupport
 
 open scoped BigOperators symmDiff Classical
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetReadout
@@ -28,7 +32,7 @@ theorem loaded_index_congr (dim we wm n es ss rb tOff : Nat) (T : Nat → Nat)
     (f g : Nat → Bool) (hfg : funbool_to_nat dim f = funbool_to_nat dim g) :
     funbool_to_nat dim (loadedAddAction we wm n es ss rb tOff T f) =
       funbool_to_nat dim (loadedAddAction we wm n es ss rb tOff T g) := by
-  have hb := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim f g hfg
+  have hb := funbool_to_nat_agree dim f g hfg
   have hd (base len : Nat) (hfit : base + len ≤ dim) :
       decodeReg (fun i ↦ base + i) len f = decodeReg (fun i ↦ base + i) len g := by
     apply decodeReg_congr
@@ -52,7 +56,7 @@ theorem loaded_index_injective (dim we wm n es ss rb tOff : Nat) (T : Nat → Na
     (hfg : funbool_to_nat dim (loadedAddAction we wm n es ss rb tOff T f) =
       funbool_to_nat dim (loadedAddAction we wm n es ss rb tOff T g)) :
     funbool_to_nat dim f = funbool_to_nat dim g := by
-  have hb := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ hfg
+  have hb := funbool_to_nat_agree dim _ _ hfg
   have hd (base len : Nat) (hfit : base + len ≤ dim) :
       decodeReg (fun i ↦ base + i) len (loadedAddAction we wm n es ss rb tOff T f) =
         decodeReg (fun i ↦ base + i) len (loadedAddAction we wm n es ss rb tOff T g) := by
@@ -72,13 +76,13 @@ theorem loaded_index_injective (dim we wm n es ss rb tOff : Nat) (T : Nat → Na
       2 ^ we * decodeReg (fun i ↦ ss + i) wm g))) hdr
   change decodeReg (fun i ↦ rb + i) n f % 2 ^ n =
     decodeReg (fun i ↦ rb + i) n g % 2 ^ n at hr
-  rw [Nat.mod_eq_of_lt (BabbushQROM.decodeReg_lt_two_pow _ _ _),
-    Nat.mod_eq_of_lt (BabbushQROM.decodeReg_lt_two_pow _ _ _)] at hr
+  rw [Nat.mod_eq_of_lt (FormalRV.Arithmetic.decodeReg_lt_two_pow _ _ _),
+    Nat.mod_eq_of_lt (FormalRV.Arithmetic.decodeReg_lt_two_pow _ _ _)] at hr
   apply funbool_to_nat_congr
   intro q hq
   by_cases ht : rb ≤ q ∧ q < rb + n
-  · have hf := BabbushQROM.decodeReg_testBit (fun i ↦ rb + i) n f (q - rb) (by omega)
-    have hg := BabbushQROM.decodeReg_testBit (fun i ↦ rb + i) n g (q - rb) (by omega)
+  · have hf := FormalRV.Arithmetic.decodeReg_testBit (fun i ↦ rb + i) n f (q - rb) (by omega)
+    have hg := FormalRV.Arithmetic.decodeReg_testBit (fun i ↦ rb + i) n g (q - rb) (by omega)
     rw [hr] at hf
     simpa only [Nat.add_sub_of_le ht.1] using hf.symm.trans hg
   · have h := hb q hq
@@ -140,7 +144,7 @@ theorem loaded_write_target (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
       exact hdisj i hi (by omega))
   have hr : decodeReg (fun i ↦ rb + i) n (writeBits (strideWires rb 1 n) x bg) =
       x % 2 ^ n := by
-    apply FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit
+    apply FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit
     intro i hi
     simpa only [Nat.one_mul] using writeBits_stride_at rb 1 x (by omega) n bg i hi
   funext q

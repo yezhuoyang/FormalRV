@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.MultiplyAddColumn
 
+/-!
+# Runway resource column: a two-pass multiplication
+
+This module proves the runway resource column of `gMultiplicationRwLoaded`
+(`gMultiplicationRwLoaded_rw_R_count_parsed_holds`), a multiplication made of two runway passes
+(`mulRwCost`). Its `resource` line is the passes' line doubled; `pair_value` evaluates the two passes'
+`clifford` sum as the source writes it. The modular exponentiation that repeats it is in `ModExpColumn`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -37,18 +46,6 @@ theorem lookup_self (c : Ctx) (v : String) (x : Nat) :
 
 /-! ### `gMultiplicationRwLoaded` -/
 
-theorem gMultiplicationRwLoaded_rw_defines :
-    ∃ d : GadgetDef, GadgetEnv.find ResourceProof.geGadgets "gMultiplicationRwLoaded" = some d
-      ∧ d.params = ["wExp", "wMul", "W", "bits", "gSep", "pieceLen", "pBase", "wBase",
-                    "outBase", "addrZone", "eBase", "eWin", "m", "numWin", "numWinMul", "tSize",
-                    "ctrl", "cb"]
-      ∧ d.body = mrwBody (.var "wExp") (.var "wMul") (.var "W") (.var "bits") (.var "gSep")
-          (.var "pieceLen") (.var "pBase") (.var "wBase") (.var "outBase") (.var "addrZone")
-          (.var "eBase")
-          (.var "eWin") (.var "m") (.var "numWin") (.var "numWinMul") (.var "tSize")
-          (.var "ctrl") (.var "cb") :=
-  ⟨_, rfl, rfl, rfl⟩
-
 /-- the two passes of a multiplication -/
 def mulRwCost (we wm Wv b g p mv nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
   maRwCost we wm Wv b g p mv 0 nwm tsz tT + maRwCost we wm Wv b g p mv 1 nwm tsz tT
@@ -67,7 +64,7 @@ theorem gMultiplicationRwLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv
       = some (mulRwCost (weE.eval eenv aenv) (wmE.eval eenv aenv) (WE.eval eenv aenv)
           (bE.eval eenv aenv) (gE.eval eenv aenv) (pE.eval eenv aenv) (mE.eval eenv aenv)
           (nwmE.eval eenv aenv) (tszE.eval eenv aenv) tT) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := gMultiplicationRwLoaded_rw_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.Audit.GidneyEkera2021.ResourceProof.gMultiplicationRwLoaded_defines
   set we := weE.eval eenv aenv
   set wm := wmE.eval eenv aenv
   have hsub : d.body.substE (d.params.zip
@@ -136,12 +133,12 @@ theorem pair_value (F : Nat) (c : Ctx) (we wm Wv b g p mv nwm tsz : Nat) (tT tB 
   unfold pairE
   rw [valN_sum ResourceProof.geDefs (F + 6) c "p" (.lit 2) _ 2
     (fun q ↦ ((b + g - 1) / g - 1) * (14 * (p - g) + 22) + maCliffN we wm Wv b g p mv q nwm tsz tT)
-    (valN_lit _ _ _ _) ?_, foldl_range_add_eq_sum]
+    (evalF_lit_any _ _ _ _) ?_, foldl_range_add_eq_sum]
   · rfl
   intro q _
   have u := fun (s : String) (hs : s ≠ "p") (x : Nat) (h : c.lookupVar s = (x : ℂ)) ↦
     lookup_under c "p" q s hs x h
-  exact valN_add _ _ _ _ _ _ _
+  exact evalF_add_nat _ _ _ _ _ _ _
     (foldPair_values (F + 2) _ b g p hb hg hgp (u _ (by decide) _ hbv) (u _ (by decide) _ hgv)
       (u _ (by decide) _ hpv)).2
     (maSum_value F _ "p" (by decide) we wm Wv b g p mv q nwm tsz tT tB hb hg hnw
@@ -209,7 +206,7 @@ theorem gMultiplicationRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv nwm tsz
     valN_var ResourceProof.geDefs f c s x h
   have lws : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "wExp") (.var "wMul")) =
       ((we + wm : ℕ) : ℂ) := fun f ↦
-    valN_add _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f) (xg _ _ (look "wMul" wm (by simp))
+    evalF_add_nat _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f) (xg _ _ (look "wMul" wm (by simp))
         f)
   have ht : SExpr.evalF ResourceProof.geDefs 64 c (.app "toffLookupAdd"
       [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"]) =
@@ -235,24 +232,24 @@ theorem gMultiplicationRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv nwm tsz
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).toff : ℤ) = _
     rw [f1]
-    exact toI_of_natCast_eq (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hnv ht) htf))
+    exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hnv ht) htf))
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).t : ℤ) = _
     rw [f2]
-    exact toI_of_natCast_eq (valN_mul _ _ _ _ _ 14 _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hnv ht) htf))
+    exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ 14 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hnv ht) htf))
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).cliff : ℤ) = _
     rw [f3]
     exact toI_of_natCast_eq hpair
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).rot : ℤ) = _
     rw [f4]
-    exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+    exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).meas : ℤ) = _
     rw [f5]
-    exact toI_of_natCast_eq (valN_mul _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hnv) hme)
+    exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hnv) hme)
 
-/-- ★ the `gMultiplicationRwLoaded` column -/
+/-- the `gMultiplicationRwLoaded` column -/
 theorem gMultiplicationRwLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p mv nwm tsz : Nat)
     (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hgp : g ≤ p)
     (hnw : (nwm - 1) * wm ≤ vwWidthN ((b + g - 1) / g) g p) (hw2 : 2 ≤ we + wm) (env : VarEnv)

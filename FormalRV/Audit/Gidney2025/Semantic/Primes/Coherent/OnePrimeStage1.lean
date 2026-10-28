@@ -2,9 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStages
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohPair
 
 /-!
-The first loop as a stage of the branch invariant: its window labels are spectator-local on its
-exponent, dlog, address, product and record bands, so its parsed row's member pairs move every
-admitted label.
+# The first loop as a branch-invariant stage
+
+This module makes the first loop a stage of the branch invariant: its window labels are spectator-local on
+its exponent, dlog, address, product and record bands (its region `Reg1`; `lab_spect1`, `lab_reg1`), so its
+parsed row's member pairs move every admitted label (`l1_stage`).
 -/
 
 set_option autoImplicit false
@@ -59,12 +61,12 @@ theorem words1_reg (w : String → Nat) (hexp : w "expBase" + w "m" ≤ w "dim")
     (hdl : w "dlogBase" + 3 * w "D" ≤ w "dim") (f f' : Nat → Bool)
     (h : ∀ q, q < w "dim" → Reg1 w q → f q = f' q) : words1 w f = words1 w f' := by
   unfold words1
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inl ⟨by omega, by omega⟩)),
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+    FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inr (Or.inl ⟨by omega, by omega⟩)))]
 
-/-- ★ the first loop as a stage of the branch invariant, from its parsed row -/
+/-- the first loop as a stage of the branch invariant, from its parsed row -/
 theorem l1_stage (F : Nat) (cc0 : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, cc0.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc0.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -111,7 +113,7 @@ theorem l1_stage (F : Nat) (cc0 : Ctx) (w : String → Nat) (aenv : ArrEnv)
         ((mem_indices w _).mpr ⟨hz, Finset.mem_range.mp hx1.1, Finset.mem_range.mp hx1.2⟩)
         ((mem_indices w _).mpr ⟨hz', Finset.mem_range.mp hx2.1, Finset.mem_range.mp hx2.2⟩))
     T amp lb rho I hlab
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
     (fun _ _ _ _ _ _ ↦ rfl)
 
 #verify_clean l1_stage

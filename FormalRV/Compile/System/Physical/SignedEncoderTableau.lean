@@ -1,9 +1,16 @@
 import FormalRV.Compile.System.Physical.SignedEncoderTensor
 import FormalRV.Compile.System.Physical.EncoderWirePlacement
 
-/-! Arbitrary-width signed Pauli rows with bounded, distinct addressed local Clifford updates.
-The semantic function reuses `opsMat`; local proof composition neither expands a statevector
-nor assumes unsigned spectators. OCaml array correspondence is a separate refinement step. -/
+/-!
+# Arbitrary-width signed Pauli tableau rows
+
+This module defines arbitrary-width signed Pauli rows (`Row`) with bounded, distinct addressed local
+Clifford updates (`Instruction`, `update`). The semantic function reuses `opsMat` (`observable`,
+`matrix`); `update_transport`, `localLaw` and `word` show that every finite addressed word is
+interpreted by the established chronological matrix product. Local proof composition neither expands a
+statevector nor assumes unsigned spectators. OCaml array correspondence is a separate refinement step.
+-/
+
 namespace FormalRV.Compile.SignedEncoderTableau
 
 open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation

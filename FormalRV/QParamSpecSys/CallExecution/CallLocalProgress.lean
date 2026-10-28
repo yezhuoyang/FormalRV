@@ -2,9 +2,13 @@ import FormalRV.QParamSpecSys.CallExecution.CallEntryExecution
 import FormalRV.QParamSpecSys.CallExecution.CallInternalSnapshot
 
 /-!
-Derive each callee state from its own certified instruction order and its actual entry leases.
-The caller tracks only the consumed prefix; it supplies neither the next local ledger nor a
-local space proof. This is physical-memory composition, not protocol or quantum refinement.
+# Callee progress from certified local instruction order
+
+This module derives each callee state from its own certified instruction order and its actual entry
+leases. `Entry` and `Progress` describe a callee's position; `Progress.covered`, `Progress.next`,
+`Progress.finished`, `enter_progress`, `Progress.global_next` and `Progress.global_return` advance it.
+The caller tracks only the consumed prefix and supplies neither the next local ledger nor a local space
+proof. This is physical-memory composition, not protocol or quantum refinement.
 -/
 namespace FormalRV.QParamSpecSys.CallLocalProgress
 open FormalRV.System.SysProg Lifetimes CallLifetimeContract SourceServices
@@ -28,27 +32,6 @@ structure Progress {timing : SysParams} {env : String → Nat}
   partition : ordered env ops = done ++ todo
   frame : callee.frame = (id, memorySummary storage memory)
   executed : run timing env done entry = some callee.localState
-
-/-- Every live key either existed at entry or was explicitly allocated by the executed prefix. -/
-theorem run_origins {timing : SysParams} {env : String → Nat}
-    {before after : Ledger} {ops : List SysOp}
-    (ran : run timing env ops before = some after) :
-    after.live.map Lease.key ⊆
-      before.live.map Lease.key ++ ops.flatMap (LifetimeFrame.opened env) := by
-  induction ops generalizing before with
-  | nil =>
-    cases Option.some.inj ran
-    simp
-  | cons op ops ih =>
-    obtain ⟨middle, first, tail⟩ := Option.bind_eq_some_iff.mp ran
-    intro key member
-    have origin := ih tail member
-    rcases List.mem_append.mp origin with previous | later
-    · rw [step_eq_advance first, advance_live_keys] at previous
-      rcases List.mem_append.mp previous with old | fresh
-      · exact List.mem_append_left _ (List.mem_filter.mp old).1
-      · exact List.mem_append_right _ (List.mem_append_left _ fresh)
-    · exact List.mem_append_right _ (List.mem_append_right _ later)
 
 /-- Unlike rebasing only live leases, this constructs the exact canonical local ledger and peak. -/
 theorem snapshot_exists {timing : SysParams} {env : String → Nat}
@@ -92,7 +75,7 @@ theorem Progress.covered {timing : SysParams} {env : String → Nat}
   intro key member
   obtain ⟨lease, live, equal⟩ := List.mem_map.mp member
   obtain ⟨live, privateKey⟩ := List.mem_filter.mp live
-  have origin := run_origins progress.executed (List.mem_map.mpr ⟨lease, live, equal⟩)
+  have origin := run_live_origin progress.executed (List.mem_map.mpr ⟨lease, live, equal⟩)
   rcases List.mem_append.mp origin with old | allocated
   · have borrowed := admitted.keys.mem_iff.mp old
     have : key ∈ callee.summary.borrowed := by simpa [summaryEq, memorySummary] using borrowed
@@ -154,7 +137,6 @@ theorem Progress.finished {timing : SysParams} {env : String → Nat}
     rw [summaryEq] at member ⊢
     exact storage.returned_ready (List.mem_filter.mp member).1
 
-#verify_clean run_origins
 #verify_clean snapshot_exists
 #verify_clean Progress.covered
 #verify_clean Progress.next

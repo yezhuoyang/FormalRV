@@ -1,11 +1,19 @@
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4FirstReadoutGraph
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
+
+/-!
+# Comparison readout of the fourth step with its retained address
+
+The fourth step's comparison readout consumes the row with its retained address. `values` are the readout's
+call values (placed by `geometry`), `Loop4FirstReadoutGraph.address` and `beta` the retained address and rail word,
+`retained_address` and `measured_word` read them off the caller's labels, and `second_readout` is the
+readout's result.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 2500000
-
-/-! The fourth step's comparison readout consumes the row with its retained address. -/
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -46,16 +54,13 @@ theorem geometry (v : String → Nat) (h : Layout v) : Geometry (values v) := by
   · change mx2Base v + (v "f" + 1) ≤ v "dim"
     omega
 
-noncomputable def address (v : String → Nat) (z : Nat) : Nat :=
-  bitWord (fun k ↦ z.testBit (v "addrBase" + k)) (v "w4")
-
 noncomputable def beta (v : String → Nat) (tanf : Nat → Nat) (z : Nat) : Nat :=
   AnfFold.anfFoldN tanf (v "w4") (v "f" + 1) (v "tOff" + 2 ^ v "w4")
-    (address v z) (2 ^ v "w4")
+    (Loop4FirstReadoutGraph.address v z) (2 ^ v "w4")
 
 theorem retained_address (v : String → Nat) (h : Layout v) (tanf : Nat → Nat)
     (sp : Nat → Bool) (a r m1 : Nat) :
-    address v (canonical (values v) (g8 v tanf sp a r m1)) = addr v r := by
+    Loop4FirstReadoutGraph.address v (canonical (values v) (g8 v tanf sp a r m1)) = addr v r := by
   apply (bitWord_eq_iff _ _ _ (addr_lt v r)).mpr
   intro k hk
   obtain ⟨har, hra, hrp, hap, hpt, htc, hbd, hpw⟩ := seps v h

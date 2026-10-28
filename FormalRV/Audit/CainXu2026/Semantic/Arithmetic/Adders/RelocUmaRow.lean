@@ -1,11 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocMajRow
 
-/-! The parsed `relocUmaChainRev` row: the reversed UMA half of the relocated Cuccaro adder, on
-the actual lowered fold, for every admitted `x, y < 2^n`.  Its input is the MAJ half's output
-shape; its output is the sum modulo `2^n` with the addend restored and the carry wire clean.
-The action is read through the maintained whole-adder transport: the input basis state IS the
-MAJ half applied to the relocated encoding, and `MAJ ; UMA` on that encoding is the relocated
-adder. -/
+/-!
+# Setup for the parsed `relocUmaChainRev` row
+
+This module prepares the parsed `relocUmaChainRev` row, the reversed UMA half of the relocated Cuccaro
+adder, whose input is the MAJ half's output and whose output is the sum modulo `2^n` with the addend
+restored and the carry wire clean. It defines the sum word `sumE` and the writer `outWriter`, proves that
+the UMA fold is local and well typed (`umaGate_gIn`, `umaGate_local`, `umaGate_wellTyped`), and gives the
+encoding facts `encReloc_off` and `not_mWin`. The row itself on the lowered fold (§3) is not proved in this
+module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -16,7 +20,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets relocUmaChainRev_lower)
 open FormalRV.Audit.CainXu2026.RelocWords
@@ -63,7 +67,7 @@ theorem umaGate_wellTyped (dim n accBase addBase : Nat) (L : Layout dim n accBas
     exact cuccaro_UMA_wellTyped dim _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega)
 
-/-! ## §2 The input basis state IS the MAJ half applied to the relocated encoding -/
+/-! ## §2 The input basis state is the MAJ half applied to the relocated encoding -/
 
 theorem encReloc_off (n accBase addBase x y q : Nat) (hv : accBase + n ≤ addBase)
     (hq : q < accBase ∨ (accBase + n ≤ q ∧ q < addBase) ∨ addBase + n < q) :
@@ -81,7 +85,5 @@ theorem not_mWin (n accBase addBase q : Nat) (hv : accBase + n ≤ addBase)
     fun h => hq (Or.inr (Or.inl ⟨q - addBase, by omega, by omega⟩))
   have h3 : q ≠ addBase + n := fun h => hq (Or.inr (Or.inr h))
   omega
-
-/-! ## §3 The row on the lowered fold, then bound to the parsed call -/
 
 end FormalRV.Audit.CainXu2026.RelocUmaRow

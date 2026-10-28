@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.SubRunway
 
+/-!
+# Full-state row of `geShiftUp` from its `accYSwapG` rows
+
+This module parses the `geShiftUp` gadget of `GE2021.prog` (`rwShift`) and proves its row from its
+`accYSwapG` rows only. Descending single-qubit swaps move a band up by `s` into a clear gap above it, and
+the gap ends up below the band (`shiftStep`, `shift_word`, `sh_action`). The results are
+`sh_parsedCall` and `sh_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -111,7 +120,7 @@ theorem shift_trips {base n s : Nat} (hs : 0 < s) (z : Nat) :
             · rw [if_pos h3, if_neg (by omega), if_neg (by omega)]
             · rw [if_neg h3, if_neg (by omega), if_neg (by omega)]
 
-/-- ★ the loop's word: the band moved up by `s`, the gap below it -/
+/-- the loop's word: the band moved up by `s`, the gap below it -/
 theorem shift_word {base n s : Nat} (hs : 0 < s) (z : Nat) :
     foldWord (shiftStep base n s) n (setRegN z (base + n) s 0) =
       setRegN (setRegN z (base + n) s 0) base (n + s) (2 ^ s * getRegN z base n) := by
@@ -154,8 +163,8 @@ theorem shP_value (F : Nat) (cc : Ctx) {z n s base : Nat} (hz : cc.lookupVar "z"
     (hb : cc.lookupVar "base" = (base : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc shP = (setRegN z (base + n) s 0 : ℂ) :=
   setReg_value newDefs new_setReg_lookup F cc _ _ _ _ z (base + n) s 0 (valN_var _ _ _ _ _ hz)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hn))
-    (valN_var _ _ _ _ _ hs) (valN_lit _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hn))
+    (valN_var _ _ _ _ _ hs) (evalF_lit_any _ _ _ _)
 
 theorem shQ_value (F : Nat) (cc : Ctx) {z n s base : Nat} (hz : cc.lookupVar "z" = (z : ℂ))
     (hn : cc.lookupVar "n" = (n : ℂ)) (hs : cc.lookupVar "s" = (s : ℂ))
@@ -163,8 +172,8 @@ theorem shQ_value (F : Nat) (cc : Ctx) {z n s base : Nat} (hz : cc.lookupVar "z"
     SExpr.evalF newDefs (F + 2) cc shQ = (shOutN n s base z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ _ base (n + s) _
     (shP_value F cc hz hn hs hb) (valN_var _ _ _ _ _ hb)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (valN_var _ _ _ _ _ hs))
-    (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 s (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hs))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (valN_var _ _ _ _ _ hs))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 s (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hs))
       (getReg_value newDefs new_getReg_lookup F cc _ _ _ z base n (valN_var _ _ _ _ _ hz)
         (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hn)))
 
@@ -176,16 +185,16 @@ theorem sh_geom (F : Nat) (c : Ctx) {dim n s base : Nat} (hc : Binds c (shBinds 
     (hr : SProp'.holds newDefs F c rwShift.requires) : ShGeom dim n s base := by
   obtain ⟨h1, h2⟩ := hr
   have v := fun (x : String) (y : Nat) (h : c.lookupVar x = (y : ℂ)) ↦ valN_var newDefs F c x y h
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "s" s)) h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "s" s)) h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (v _ _ (hc.get "base" base)) (v _ _ (hc.get "n" n))) (v _ _ (hc.get "s" s)))
       (v _ _ (hc.get "dim" dim)) h2⟩
 
 theorem sh_req (F : Nat) (c : Ctx) {dim n s base : Nat} (hc : Binds c (shBinds dim n s base))
     (G : ShGeom dim n s base) : SProp'.holds newDefs F c rwShift.requires := by
   have v := fun (x : String) (y : Nat) (h : c.lookupVar x = (y : ℂ)) ↦ valN_var newDefs F c x y h
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "s" s)) G.hs,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "s" s)) G.hs,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (v _ _ (hc.get "base" base)) (v _ _ (hc.get "n" n))) (v _ _ (hc.get "s" s)))
       (v _ _ (hc.get "dim" dim)) G.hfit⟩
 
@@ -201,7 +210,7 @@ theorem sh_action {dim n s base : Nat} (G : ShGeom dim n s base) (Cm : Nat → B
     (fun z hz ↦ setRegN_lt hz (by omega))
   exact h.congr (fun z _ ↦ by rw [shift_word G.hs z]; rfl)
 
-/-- ★★ **`geShiftUp` FROM ITS `accYSwapG` ROWS.** -/
+/-- **`geShiftUp` FROM ITS `accYSwapG` ROWS.** -/
 theorem sh_parsedCall (F dim n s base : Nat) (c : Ctx) (hc : Binds c (shBinds dim n s base))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

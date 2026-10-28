@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.Coset
 
+/-!
+# Full-state row of the `copyWindowTo` leaf
+
+This module parses the `copyWindowTo` gadget of `GE2021.prog` and proves its full-state row from its own
+gates: the leaf's `CX` trips copy window `j` of the exponent register onto the address register
+(`cw_fold_eq`, `cw_pairAction`). The row keeps the source's recursive `copyWindow` define, whose value is
+the canonical table's (`cw_transfer`). The results are `cw_block`, `cw_parsedCall` and `cw_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -14,7 +23,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs copyWindowN
@@ -154,13 +163,13 @@ theorem cw_geom (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     (hr : SProp'.holds newDefs (F + 1) c newCW.requires) : CWGeom dim w yBase j addrBase := by
   obtain ⟨h1, hdisj, hsrc, htgt⟩ := hr
   have vw := valN_var newDefs (F + 1) c _ _ (hc.get "w" w)
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vw h1, fun i hi i2 hi2 ↦ ?_, ?_, ?_⟩
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vw h1, fun i hi i2 hi2 ↦ ?_, ?_, ?_⟩
   · have hci := hc.bind "i" (by simp) (i : ℂ)
     have e := hdisj i (by rw [valN_toN vw]; exact hi) i2
       (by rw [valN_toN (valN_var _ _ _ _ _ (hci.get "w" w))]; exact hi2)
     have hcj := hci.bind "i2" (by simp) (i2 : ℂ)
     have hcji : ((c.withVar "i" (i : ℂ)).withVar "i2" (i2 : ℂ)).lookupVar "i" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     refine ne_of_holds _ _ _ _ _ (yBase + j * w + i) (addrBase + i2) ?_ ?_ e
     · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
@@ -170,7 +179,7 @@ theorem cw_geom (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
       exact ge_copyTgt_value F _ _ _ addrBase i2 (valN_var _ _ _ _ _ (hcj.get "addrBase" addrBase))
-        (valN_var _ _ _ _ _ (lk_top _ _ _))
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · refine le_of_holds _ _ _ _ _ (yBase + j * w + w) dim ?_
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) hsrc
     rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
@@ -189,13 +198,13 @@ theorem cw_req (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     (hc : Binds c (cwBinds dim w yBase j addrBase)) (G : CWGeom dim w yBase j addrBase) :
     SProp'.holds newDefs (F + 1) c newCW.requires := by
   have vw := valN_var newDefs (F + 1) c _ _ (hc.get "w" w)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vw G.hw, fun i hi i2 hi2 ↦ ?_, ?_, ?_⟩
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vw G.hw, fun i hi i2 hi2 ↦ ?_, ?_, ?_⟩
   · rw [valN_toN vw] at hi
     have hci := hc.bind "i" (by simp) (i : ℂ)
     rw [valN_toN (valN_var _ _ _ _ _ (hci.get "w" w))] at hi2
     have hcj := hci.bind "i2" (by simp) (i2 : ℂ)
     have hcji : ((c.withVar "i" (i : ℂ)).withVar "i2" (i2 : ℂ)).lookupVar "i" = (i : ℂ) :=
-      lk_ne _ (by decide) (lk_top _ _ _)
+      lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     refine holds_ne _ _ _ _ _ (yBase + j * w + i) (addrBase + i2) ?_ ?_ (G.hdisj i hi i2 hi2)
     · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
@@ -205,7 +214,7 @@ theorem cw_req (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
       exact ge_copyTgt_value F _ _ _ addrBase i2 (valN_var _ _ _ _ _ (hcj.get "addrBase" addrBase))
-        (valN_var _ _ _ _ _ (lk_top _ _ _))
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · refine holds_le _ _ _ _ _ (yBase + j * w + w) dim ?_
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) G.hsrc
     rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
@@ -220,7 +229,7 @@ theorem cw_req (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     exact ge_copyTgt_value F _ _ _ addrBase w (valN_var _ _ _ _ _ (hc.get "addrBase" addrBase))
       (valN_var _ _ _ _ _ (hc.get "w" w))
 
-/-- ★ The new full-state `copyWindowTo` row, from the leaf's own gates. -/
+/-- The new full-state `copyWindowTo` row, from the leaf's own gates. -/
 theorem cw_block (F dim w yBase j addrBase : Nat) (c : Ctx)
     (hc : Binds c (cwBinds dim w yBase j addrBase)) :
     Block newCW newDefs (F + 2 * w + 2) c dim (cwCom dim w yBase j addrBase) := by
@@ -230,7 +239,7 @@ theorem cw_block (F dim w yBase j addrBase : Nat) (c : Ctx)
   intro g hreq
   exact cw_pairAction (cw_geom (F + 2 * w + 1) _ (hc.amp g) hreq)
 
-/-- ★ The parsed `copyWindowTo` call meets its full-state row. -/
+/-- The parsed `copyWindowTo` call meets its full-state row. -/
 theorem cw_parsedCall (F G dim w yBase j addrBase : Nat) (c : Ctx)
     (hc : Binds c (cwBinds dim w yBase j addrBase)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

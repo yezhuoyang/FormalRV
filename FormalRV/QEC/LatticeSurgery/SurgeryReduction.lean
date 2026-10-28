@@ -1,54 +1,43 @@
-/-
-  FormalRV.LatticeSurgery.SurgeryReduction — the OPERATIONAL reduction: a logical
-  Pauli-product-measurement command reduces to running the surgery gadget as a
-  concrete stabilizer PROGRAM (a "surgery schedule").
-
-  Path A, step (1) (John 2026-06-02).  `SurgeryCorrect.surgery_implements_logical_
-  measurement` already proves, axiom-free and code-generally, the OPERATOR-level
-  facts (R) eigenvalue extraction + (N) non-disturbance + commuting family.  Here
-  we LIFT that from a static operator identity to a STATE-TRANSFORMATION property
-  of an actual PPM PROGRAM EXECUTION: the surgery merge, written as a `StabProgram`
-  (one `StabOp.meas` per merged X-check) and run by `StabProgram.runProgram`,
-  induces the merge state-map `measureChecks`, and the readout (R) / non-
-  disturbance (N) hold OF THAT EXECUTION.
-
-  We choose the SIMPLEST CORRECT schedule — one measurement per merged check, the
-  all-`+1` outcome branch — not an optimized minimum-space-time-volume schedule
-  (John 2026-06-02: correctness first; the optimized schedule, when supplied, is
-  verified by the SAME `verify_surgery_gadget` + this reduction, since both are
-  code- and gadget-general).
-
-  ## What is GENUINELY NEW vs reused (honesty, per CLAUDE.md)
-
-  * NEW (the only new operational content): `runProgram_map_meas_nil` /
-    `surgery_schedule_runs_as_merge` — running the merge schedule as a program
-    EQUALS the `measureChecks` state-map.  This makes "running the surgery gadget"
-    a first-class program execution (a peer of `hProgram`/`cnotProgram` in
-    `StabProgram`), not a bare fold.
-  * REUSED: (R) from `surgery_implements_logical_measurement`.1; (N) from
-    `surgery_preserves_commuting_logical`.  The lift re-exposes these as
-    properties of `runProgram …`.
-
-  ## Honest residue (stays a CONTRACT — NOT closed here)
-
-  This is the STABILIZER-LAYER reduction.  It does NOT reach
-  `ShorPPMEndToEnd`, whose `MagicBasisPPMState` carries a PURELY CLASSICAL
-  `bits : Nat → Bool` semantics (a `measurePauliKind Z` there is a deterministic
-  bit-flip macro, NOT a projective ±1 measurement).  Connecting the two needs the
-  Gottesman–Knill refinement (computational bits = the +1 sector of a stabilizer
-  state) — a separate multi-step bridge, left explicit.  Also out of scope:
-  (i) the full-state equality `measureChecks … = apply_PPM_pos s (xRow target)`,
-  which is FALSE as a raw equality (the merged code has more qubits than the data
-  code; they coincide only after the unformalized ancilla detach/projection,
-  qianxu App. C Step 3); (ii) `teleportCCX` (non-Clifford, no stabilizer
-  semantics); (iii) merged-code distance / fault tolerance.
-
-  No Mathlib.  Pure List / the PauliString algebra + the Gottesman update.
-  No `sorry`, no `axiom`.
--/
-
 import FormalRV.QEC.LatticeSurgery.SurgeryCorrect
 import FormalRV.PPM.Compiler.StabProgram
+
+/-!
+# Logical Pauli measurement reduced to a surgery schedule program
+
+This module lifts the operator-level surgery correctness of `SurgeryCorrect` to the execution of a
+stabilizer program: the merge written as a `StabProgram` with one `StabOp.meas` per merged check and
+run by `runProgram` equals the merge state map `measureChecks` (`runProgram_map_meas_nil`,
+`surgery_schedule_runs_as_merge`). The headline `logical_PPM_reduces_to_surgery_schedule` states
+that, for a verified gadget, this program is the merge, reads out the target logical signed by the
+parity of the merged-check outcomes, and preserves every logical commuting with the measured checks;
+`logical_PPM_Z_reduces_to_surgery_schedule` is the Z-type dual. The reduction is at the stabilizer
+layer only: it does not connect to a classical bit-level PPM semantics, model the ancilla detach, or
+address merged-code distance.
+
+## Schedule
+
+The schedule is the simplest correct one: one measurement per merged check, on the all-`+1`
+outcome branch (the empty outcome list), not an optimised minimum space-time-volume schedule. An
+optimised schedule would be verified by the same `verify_surgery_gadget` and this reduction, since
+both are code- and gadget-general. The only new operational content is `runProgram_map_meas_nil` /
+`surgery_schedule_runs_as_merge`, which make running the gadget a program execution, a peer of
+`hProgram` and `cnotProgram` in `StabProgram`. Readout (R) is reused from
+`surgery_implements_logical_measurement` and non-disturbance (N) from
+`surgery_preserves_commuting_logical`.
+
+## Not covered
+
+* A classical bit-level semantics, in which measuring Z is a deterministic bit update rather than a
+  projective ±1 measurement, needs a Gottesman–Knill refinement (computational bits as the +1
+  sector of a stabilizer state); that bridge is not built here.
+* The full-state equality `measureChecks … = apply_PPM_pos s (xRow target)` is false as a raw
+  equality: the merged code has more qubits than the data code, and the two coincide only after
+  the ancilla detach/projection (Cain–Xu App. C, Step 3), which is not formalised.
+* Non-Clifford steps such as a teleported CCX have no stabilizer semantics.
+* Merged-code distance and fault tolerance.
+
+No `sorry`, no `axiom`.
+-/
 
 namespace FormalRV.Framework.SurgeryReduction
 
@@ -85,7 +74,7 @@ theorem surgery_schedule_runs_as_merge (g : SurgeryGadget) (s : StabilizerState)
   exact runProgram_map_meas_nil _ s
 
 /-! ## (2) The headline reduction: the logical PPM command reduces to the surgery
-    SCHEDULE-PROGRAM, with readout (R) and non-disturbance (N) holding of the
+    schedule-program, with readout (R) and non-disturbance (N) holding of the
     execution. -/
 
 /-- **The logical Pauli-product-measurement command reduces to the surgery
@@ -124,7 +113,7 @@ theorem logical_PPM_reduces_to_surgery_schedule
     rw [surgery_schedule_runs_as_merge]
     exact surgery_preserves_commuting_logical g L s hmem hcomm
 
-/-! ## (3) The Z-TYPE DUAL (closing (2): both measurement bases).
+/-! ## (3) The Z-type dual (closing (2): both measurement bases).
 
     `runProgram_map_meas_nil` is Pauli-generic, so the Z-type surgery (measuring
     the merged Z-checks `merged_stabilizers_Z`, for a logical Z̄) reduces the same

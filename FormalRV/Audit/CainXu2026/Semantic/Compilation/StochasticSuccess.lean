@@ -1,12 +1,12 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.PrintedSpec
-import FormalRV.Descent.Passes.LocatedStochastic
+import FormalRV.Descent.Passes.Noise.StochasticValue
 
 /-!
 # `CainXu2026.qppm` under independent stochastic faults: a success bound that stays positive
 
 `PrintedSpec.success_probability_value` subtracts the located logical error from the noiseless
 bound; once that error exceeds `1 − ehTail − 2^{−ehB} − E` the printed row proves nothing.  Under
-independent stochastic faults (`Descent/Passes/LocatedStochastic.lean`: each location of the run,
+independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location of the run,
 whatever happened before it, runs as intended with probability at least `1 − q`), every
 realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 
@@ -16,7 +16,7 @@ realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most 
 printed synthesis budget, is subtracted, and the logical error multiplies.  The artifact states these obligations itself, in its `noise` block (`faults`, `success`,
 `shots`; `QParamSpecPPM/Surface/NoiseSurface.lean`): `fault_clauses` shows the printed lines are the
 row's, `success_probability_printed` proves the `success` line, and `expected_runs_printed` the
-`shots` line (`Descent/Passes/LocatedStochastic.lean`, `expected_runs_le`).  A location may be one step, an idle
+`shots` line (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`, `expected_runs_le`).  A location may be one step, an idle
 carrier-round or a whole gadget, so the run's locations are counted as the machine executes them
 (a Cuccaro UMA fused to one CCZ state is one location).
 
@@ -51,13 +51,13 @@ noncomputable def zeroCtx (F : Nat) (c : Ctx) : Ctx :=
   withLoc c 0 0 0 (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nL)
     (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nT) ((0 : Nat) : ℂ)
 
-/-- ★ **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
+/-- **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
 paper fault model; its `success` line keeps the row's outcome less its logical-error term (the
 source bound less the synthesis budget), multiplied by `exp(−Λ)`; its `shots` line's bound is that
 same bound. -/
 theorem fault_clauses :
     cxNoise.faults = some NoiseSurface.paperFaults ∧
-      cxNoise.success = some (widen readBound CxTop.sTop.outcomes) ∧
+      cxNoise.success = some (widen readBound FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes) ∧
       cxNoise.shots = some (.sub GidneyEkera2021.HoareReadoutEvent.recBound readBound) :=
   ⟨rfl, rfl, rfl⟩
 
@@ -67,7 +67,7 @@ theorem success_line :
       (.sub GidneyEkera2021.HoareReadoutEvent.recBound readBound)) := by
   rw [fault_clauses.2.1, source_outcomes]; rfl
 
-/-- ★★★★★★★ **The printed `success` line of `CainXu2026.qppm`, proved.**  Under the hypotheses of
+/-- **The printed `success` line of `CainXu2026.qppm`, proved.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the event `P` of the
 printed line `Pr[ P ]  ≥  exp(-Λ) * (b)` with probability at least `exp(−Λ)·b`, from every admitted
@@ -116,13 +116,13 @@ theorem success_probability_printed
     hD hA hR hM f F' sites r hfit hsites hrec
   -- the ideal run, at zero rates, meets the printed row
   have hrs0 : (⟨0, 0, 0⟩ : LocRates).Nonneg := ⟨le_rfl, le_rfl, le_rfl⟩
-  have hrow0 : LocatedRow cxRow cxRow_defs (F + 6) (zeroCtx F c) (v "dim") D
+  have hrow0 : NoisyRow cxRow cxRow_defs (F + 6) (zeroCtx F c) (v "dim") D
       (pool ma mb (mb + r)) cxRow_traceNormError (c_eval actual) :=
     hrow ⟨0, 0, 0⟩ hrs0 0 (c_eval actual) (locatedGround_ideal hrs0 hden hok).1
   have hagree := withLoc_agree c 0 0 0 (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nL)
     (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nT) ((0 : Nat) : ℂ)
   have hsucc := success_probability hrow0 ρ hvρ ha hcl
-  have hL0 : (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) lsumE).re = 0 :=
+  have hL0 : (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) SpecText.programLterm).re = 0 :=
     lsumE_zero cxRow_defs (F + 6) c _ _ _
   rw [hL0, sub_zero] at hsucc
   rw [evalF_sub_any, Complex.sub_re]
@@ -131,12 +131,12 @@ theorem success_probability_printed
   rw [hwidth, row_defs] at hrecord'
   have hbase : c.recBase = v "ctrlWire" + 1 := by
     obtain ⟨width, hw, hcw⟩ := hrecord'
-    rw [show CxTop.sTop.qWidth = some (.add (.var "ctrlWire") (.lit 1)) from rfl,
+    rw [show FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth = some (.add (.var "ctrlWire") (.lit 1)) from rfl,
       Option.some.injEq] at hw
     subst hw
     rw [hcw, evalF_add_nat _ _ _ _ _ (v "ctrlWire") 1 (by rw [evalF_var_any, hv])
-      (by rw [evalF_lit_any]), FormalRV.QParamSpec.BasisRail.toN_cast]
-  have htop := (CxTop.top_req_iff (F + 6) c).mp hreq'
+      (by rw [evalF_lit_any]), toN_natCast]
+  have htop := (FormalRV.Audit.CainXu2026.CxTop.top_req_iff (F + 6) c).mp hreq'
   have hd := outcomes_on_data F c v D hv hbase htop hdata
   obtain ⟨hde, -, -, hfo⟩ := noise_fresh
   have hd0 := (outcomesOnData_congr cxRow_defs locNames hde (F + 6) (zeroCtx F c) c hagree D _
@@ -151,7 +151,7 @@ theorem success_probability_printed
     GidneyEkera2021.HoareReadoutEvent.eventRec hwd ρ hvρ.1 _ hsucc
 
 
-/-- ★★★★★★★ **`CainXu2026.qppm` under independent stochastic faults.**  Under the hypotheses of
+/-- **`CainXu2026.qppm` under independent stochastic faults.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` recovers with probability
 at least `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget, from every
@@ -203,7 +203,7 @@ theorem success_probability_fault
     (v "ehR0") (v "ehB") h5 (hlook _ (by decide)) (hlook _ (by decide)) (hlook _ (by decide))
     (hlook _ (by decide)) (hlook _ (by decide))] at h
 
-/-- ★★ **The printed `shots` line of `CainXu2026.qppm`, proved.**  If every run, whatever happened
+/-- **The printed `shots` line of `CainXu2026.qppm`, proved.**  If every run, whatever happened
 in the runs before it, fails with probability at most `1 − exp(−Λ)·b`, `b` the printed bound (as
 `success_probability_printed` gives every run of the artifact under faults of budget `Λ`), the
 expected number of runs up to the first that recovers is at most `1 / (exp(−Λ)·b)`. -/
@@ -249,26 +249,16 @@ noncomputable def cxRateL : ℝ := 14 / 10 ^ 11
 
 /-- The rate caps of the `.qppm`'s locations over the full program's longest path. -/
 noncomputable def cxCaps : List ℝ :=
-  List.replicate 75383547200 cxRateBlock ++
-    List.replicate 11078678128 cxRateCCZ ++ List.replicate 25606545 cxRateT ++
-    List.replicate 10019993748560 cxRateL
+  capsOf [(75383547200, cxRateBlock), (11078678128, cxRateCCZ), (25606545, cxRateT),
+    (10019993748560, cxRateL)]
 
-theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 := by
-  intro c hc
-  simp only [cxCaps, List.mem_append, List.mem_replicate] at hc
-  rcases hc with ((⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩) | ⟨-, rfl⟩
-  · unfold cxRateBlock; norm_num
-  · unfold cxRateCCZ; norm_num
-  · unfold cxRateT; norm_num
-  · unfold cxRateL; norm_num
+/-- Every rate cap of the `.qppm`'s locations lies in `[0, 1)`. -/
+theorem cx_caps_mem : ∀ c ∈ cxCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by norm_num [cxRateBlock, cxRateCCZ, cxRateT, cxRateL])
 
-/-- ★ **The budget of the `.qppm`'s locations** is at most `1,456.1`. -/
+/-- **The budget of the `.qppm`'s locations** is at most `1,456.1`. -/
 theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 14561 / 10 := by
-  rw [cxCaps, List.map_append, List.map_append, List.map_append, List.sum_append,
-    List.sum_append, List.sum_append, budget_replicate, budget_replicate, budget_replicate,
-    budget_replicate]
-  unfold cxRateBlock cxRateCCZ cxRateT cxRateL
-  norm_num
+  rw [cxCaps, capsOf_budget]; norm_num [cxRateBlock, cxRateCCZ, cxRateT, cxRateL]
 
 #verify_clean fault_clauses
 #verify_clean success_probability_printed

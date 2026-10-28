@@ -182,7 +182,7 @@ def main():
                   f"eps={float(c['eps']):.3e}", flush=True)
     import os
     base = os.path.dirname(out)
-    ns = 'FormalRV.Descent.Passes.CliffordTCerts'
+    ns = 'FormalRV.Descent.Passes.CliffordT.CliffordTCerts'
     NL = "\n"
     with open(os.path.join(base, 'CliffordTCerts.lean'), 'w', encoding='utf-8') as f:
         f.write("import FormalRV.Descent.Passes.ExactQuat" + NL + NL)
@@ -212,7 +212,7 @@ def main():
     chunks = [(emin, 13), (14, 23), (24, emax)]
     for i, (lo, hi) in enumerate(chunks, 1):
         with open(os.path.join(base, 'CliffordTChecks' + str(i) + '.lean'), 'w', encoding='utf-8') as f:
-            f.write("import FormalRV.Descent.Passes.CliffordTCerts" + NL + NL)
+            f.write("import FormalRV.Descent.Passes.CliffordT.CliffordTCerts" + NL + NL)
             f.write("/-! Kernel checks of the word certificates for `" + str(lo) + " ≤ e ≤ " + str(hi) + "`. -/" + NL + NL)
             f.write("set_option autoImplicit false" + NL + "set_option maxRecDepth 100000" + NL + NL)
             f.write("namespace " + ns + NL + NL + "open FormalRV.Descent.Passes.ExactQuat" + NL + NL)

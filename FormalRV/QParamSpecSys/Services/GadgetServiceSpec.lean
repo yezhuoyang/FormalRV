@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecSys.Services.GadgetServices
 import FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
 
-/-! Bind modular service certificates to the complete, unit-checked named specification fields. -/
+/-!
+# Gadget service certificates bound to named specification fields
+
+This module binds modular service certificates to the complete, unit-checked named specification fields:
+`readProfile` reads a gadget's profile, `AuthoredGroup` packages a certified group, `certify` produces
+one, and `AuthoredGroup.load_bound` is its load bound.
+-/
 namespace FormalRV.QParamSpecSys.GadgetServiceSpec
 open FormalRV.System.SysProg GadgetServices
 

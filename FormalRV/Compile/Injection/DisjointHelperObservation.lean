@@ -1,5 +1,5 @@
-import FormalRV.Compile.Register.DisjointLogicalChart
-import FormalRV.Compile.Injection.CanonicalHelperDiscard
+import FormalRV.Compile.Register.Disjoint.DisjointLogicalChart
+import FormalRV.Compile.Injection.Canonical.CanonicalHelperDiscard
 import FormalRV.Compile.Register.CanonicalPreparationChart
 
 /-! A data observation factors through discarding any disjoint helper. The remaining

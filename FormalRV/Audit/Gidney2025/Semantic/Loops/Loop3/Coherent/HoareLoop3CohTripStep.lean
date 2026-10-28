@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTrip
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentInnerCall
 
 /-!
-One step of the coherent `gLoop3` row's outer trip as a record-writing branch stage.
-The step's parsed row, read at the parent's call context, moves every reading's branch from the
-trip family after `k` steps to the family after `k + 1` steps: its saved reading is appended to the
-key, its borrow sign to the amplitude, and its local record band joins the forgotten bands.
+# One step of a coherent gLoop3 trip as a branch stage
+
+This module proves one step of the coherent `gLoop3` row's outer trip as a record-writing branch stage. The
+step's parsed row, read at the parent's call context, moves every reading's branch from the trip family after
+`k` steps to the family after `k + 1` steps: its saved reading is appended to the key, its borrow sign to the
+amplitude, and its local record band joins the forgotten bands. `tripAmp` and `tripLab` are the trip family's
+amplitudes and labels, and `step_stage` is the step from its parsed row alone.
 -/
 
 set_option autoImplicit false
@@ -28,6 +31,7 @@ open HoareLoop3A2InnerInvariant (accumulator)
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open ReadoutGraphSupport (Meets)
+open HoareUnloop3StepCells (accW)
 
 /-! ### Where the forgotten bands lie -/
 
@@ -157,7 +161,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ A trip label meets the step's admission cells. -/
+/-- A trip label meets the step's admission cells. -/
 theorem labAt_meets (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     Meets (stepCells (stepV v u k)) (labAt T v u k M z d) := by
   have e1 := h.dlog_residue; have e3 := h.residue_helper; have e4 := h.helper_address
@@ -286,7 +290,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (
     HoareLoop3RecordGuard.loopRow.requires)
 include hv h ht hT hold
 
-/-- ★ Step `k` of trip `u`: the trip family after `k` steps goes to the family after `k + 1`
+/-- Step `k` of trip `u`: the trip family after `k` steps goes to the family after `k + 1`
 steps, from the step's parsed row alone. -/
 theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : List Nat)
     (hB : BandOK v u k B) (a : Idx → ℂ) (rho : DensityMat (v "dim"))
@@ -392,7 +396,7 @@ theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : Li
   rw [hWN] at I'
   have hlen : (recW v u (k + 1)).length = (recW v u k).length + 1 := by
     rw [recW_length, recW_length]; omega
-  refine I'.congr' (recW_lt_dim v h u (k + 1) hu hk) (fun m hm x _ ↦ ?_)
+  refine brInv_congr I' (recW_lt_dim v h u (k + 1) hu hk) (fun m hm x _ ↦ ?_)
     (fun m hm x _ q _ ↦ ?_)
   · unfold tripAmp tripLab
     rw [step_phi F c v hv h aenv ht T hT hold u k _ _ _ _ hu hk, mul_assoc,

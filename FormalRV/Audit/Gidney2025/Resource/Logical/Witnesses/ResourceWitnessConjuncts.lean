@@ -1,22 +1,3 @@
-/-
-The conjuncts of the parsed Gidney2025 top `requires` at the admissibility witness point
-(`WitnessPoint.admCtx tanf tbar`), for any lookup tables: every conjunct other than the two
-table laws (leaves 57 and 58 of the 65) holds, at every fuel above 400 (`adm_of_tables`).
-`ResourceWitnessAdmissible` adds the constructed tables, the resource column and the control.
-
-2026-10-10 (finding S2, 64 conjuncts): the instance is data of the context. The witness instance
-is the 40-bit fixture with all six of its primes (`WitnessPoint.admParams`, `admArrs`,
-`admTables`): the two window-table clauses `dwAt(w1, i, j, a) < pAt(i) - 1` and
-`powMod(gpAt(i), dwAt(w1, i, j, a), pAt(i)) = winProd(w1, mx, j, a) % pAt(i)` are checked at the
-stored logarithms (`dwW_law`); `trunc = Mtrunc(modN, shT) = modN // 2^shT = 730295`;
-`modN^W1 ≤ resProd(P)` and `2^f * bmodAbs(resProd(P), modN) < modN` at the product of the six
-primes (`HoareContributionValues.resProdN_fixture`, `L mod modN = 27501`); and
-`baseG^ehLogD * baseH ≡ 1 (mod modN)` at `baseH = 478606674682`.
-
-2026-10-11 (finding S12, 65 conjuncts): the last conjunct
-`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`HoareResidueReconstruction.crtClause`)
-holds because the six fixture primes are distinct (`adm_crtUnits`).
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareResidueReconstruction
@@ -25,6 +6,27 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAfter
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogBounds
 import FormalRV.Shor.EkeraHastad.SourceEvent
 import Mathlib.Tactic.NormNum.PowMod
+
+/-!
+# Gidney 2025 top `requires`: the conjuncts other than the table laws
+
+This module proves the conjuncts of the parsed Gidney 2025 top `requires` at the admissibility witness point
+(`WitnessPoint.admCtx tanf tbar`), for any lookup tables: every conjunct other than the two table laws
+(leaves 57 and 58 of the 65) holds at every fuel above 400 (`adm_of_tables`). `ResourceWitnessAdmissible`
+adds the constructed tables, the resource column and the control.
+
+## The witness instance
+
+The instance is the 40-bit fixture with all six of its primes (`WitnessPoint.admParams`, `admArrs`,
+`admTables`). The two window-table clauses `dwAt(w1, i, j, a) < pAt(i) - 1` and
+`powMod(gpAt(i), dwAt(w1, i, j, a), pAt(i)) = winProd(w1, mx, j, a) % pAt(i)` are checked at the stored
+logarithms (`dwW_law`); `trunc = Mtrunc(modN, shT) = modN // 2^shT = 730295` (`mtruncVal`);
+`modN^W1 ≤ resProd(P)` and `2^f * bmodAbs(resProd(P), modN) < modN` hold at the product of the six primes
+(`HoareContributionValues.resProdN_fixture`, `L mod modN = 27501`); and
+`baseG^ehLogD * baseH ≡ 1 (mod modN)` at `baseH = 478606674682`. The last conjunct
+`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`HoareResidueReconstruction.crtClause`) holds
+because the six fixture primes are distinct (`adm_crtUnits`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -47,7 +49,7 @@ open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables EntryCtx entryBound entry
   entryBound_iff entryLaw_iff)
 open FormalRV.Shor.Witness (winProd)
 
-/-! ## THE CONJUNCTS OTHER THAN THE TABLE LAWS -/
+/-! ## The conjuncts other than the table laws -/
 
 theorem valNapp2 (de : DefEnv) (fu : Nat) (c : Ctx) (nm p1 p2 : String) (bd : SExpr)
     (a1 a2 : SExpr) (x1 x2 r : Nat)
@@ -80,7 +82,7 @@ theorem mtruncVal (tanf tbar : Nat → Nat) (F : Nat) :
       ("tSh", ((20 : Nat) : ℂ))] ++ (admCtx tanf tbar).vars } (SExpr.var "nMod")
     (SExpr.pow (SExpr.lit 2) (SExpr.var "tSh")) 765770679491 (2 ^ 20)
     (valN_var _ _ _ _ _ rfl)
-    (valN_pow _ _ _ _ _ 2 20 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    (valN_pow _ _ _ _ _ 2 20 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     (by norm_num)
   rw [h]; norm_num
 
@@ -99,7 +101,7 @@ private theorem winProdW (j a : Nat) (hj : j < 2) (ha : a < 4) :
     winProd 2 478606674682 765770679491 2 3 4 j a = wpW (j * 4 + a) := by
   interval_cases j <;> interval_cases a <;> decide
 
-/-- ★ the stored window logarithms `DLW[(i*W1 + j)*2^w1 + a] = dwW ((i*2 + j)*2^2 + a)` at the
+/-- the stored window logarithms `DLW[(i*W1 + j)*2^w1 + a] = dwW ((i*2 + j)*2^2 + a)` at the
 witness primes satisfy the two parsed table clauses: below `pAt(i) - 1`, and `gpAt(i)^e` is the
 window product `winProd(w1, mx, j, a)` modulo `pAt(i)`. -/
 theorem dwW_law (i j a : Nat) (hi : i < 6) (hj : j < 2) (ha : a < 4) :
@@ -111,7 +113,7 @@ theorem dwW_law (i j a : Nat) (hi : i < 6) (hj : j < 2) (ha : a < 4) :
     norm_num [dwW, wpW, pAtN, HoarePrimeArithmetic.gpAtN] <;>
     (apply powmod_of_zmod (by norm_num); try push_cast; reduce_mod_char)
 
-/-- ★ the six primes of the fixture are distinct primes, so the witness tables satisfy the
+/-- the six primes of the fixture are distinct primes, so the witness tables satisfy the
 reconstruction law `CrtUnits` (the 65th conjunct of the parsed `requires`) -/
 theorem adm_crtUnits : HoareResidueReconstruction.CrtUnits admTables 6 :=
   HoareResidueReconstruction.crtUnits_of_distinct_primes admTables 6
@@ -147,11 +149,11 @@ theorem adm_entry_range (tanf tbar : Nat → Nat) (F i j a : Nat)
   have hW1 : ((admCtx tanf tbar).withVar "i" (i : ℂ)).lookupVar "W1" = ((2 : Nat) : ℂ) := rfl
   have hw1 : (((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "w1" =
       ((2 : Nat) : ℂ) := rfl
-  rw [valN_toN (valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
+  rw [valN_toN (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
   exact ⟨by simpa only [evalF_var_any, adm_P, toN_natCast] using hi,
     by simpa only [evalF_var_any, hW1, toN_natCast] using hj, by simpa using ha⟩
 
-/-- ★★ Every conjunct of the parsed top `requires` except the two table laws holds at the
+/-- Every conjunct of the parsed top `requires` except the two table laws holds at the
 witness, for any tables and every fuel above 400. -/
 theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
     (h57 : SProp'.holds gAdmDefs (F + 400) (admCtx tanf tbar) (leaf 57))
@@ -166,7 +168,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
   case t57 => exact h57
   case t58 => exact h58
   case mpos =>
-    exact holds_le gAdmDefs (F + 400) (admCtx tanf tbar) _ _ 1 730295 (valN_lit _ _ _ _)
+    exact holds_le gAdmDefs (F + 400) (admCtx tanf tbar) _ _ 1 730295 (evalF_lit_any _ _ _ _)
       (mtruncVal tanf tbar F) (by norm_num)
   case tpin =>
     exact holds_eq gAdmDefs (F + 400) (admCtx tanf tbar) _ _ 730295 730295
@@ -195,21 +197,21 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
         ← FormalRV.Shor.EkeraHastad.SourceEvent.bmodAbs_nat_eq_abs_cresid _ _ (by norm_num)]
       norm_num
     exact holds_lt gDefs (F + 400) (admCtx tanf tbar) _ _ (2 ^ 24 * 27501) 765770679491
-      (valN_mul _ _ _ _ _ _ _
-        (valN_pow _ _ _ _ _ 2 24 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (adm_f tanf tbar))) hb)
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 24 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (adm_f tanf tbar))) hb)
       (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num)
   case hrel =>
     rw [gAdmDefs_is_gDefs]
     exact holds_eq gDefs (F + 400) (admCtx tanf tbar) _ _
       (2 ^ 3 % 765770679491 * 478606674682 % 765770679491) 1
       (valN_mod _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _
           (powMod_app_value (F + 399) (admCtx tanf tbar) _ _ _ 2 3 765770679491
             (valN_var _ _ _ _ _ (adm_baseG tanf tbar)) (valN_var _ _ _ _ _ (adm_ehLogD tanf tbar))
             (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num))
           (valN_var _ _ _ _ _ (adm_baseH tanf tbar)))
         (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num))
-      (valN_lit _ _ _ _) (by norm_num)
+      (evalF_lit_any _ _ _ _) (by norm_num)
   case crt =>
     rw [gAdmDefs_is_gDefs]
     change SProp'.holds gDefs ((F + 396) + 4) (admCtx tanf tbar)
@@ -243,17 +245,17 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
         (.mul (.sub (.app "pAt" [.var "i"]) (.lit 1))
           (.pow (.lit 2) (.sub (.var "D") (.var "cl"))))
         = (((pAtN i - 1) * 2 ^ (21 - 18) : Nat) : ℂ) :=
-      valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ 1 hpi (valN_lit _ _ _ _) (by omega))
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ 1 hpi (evalF_lit_any _ _ _ _) (by omega))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ 21 18 (vD _) (vcl _) (by norm_num)))
     have la (s : String) (j : Nat) : c.lookupArr s j = (admCtx tanf tbar).lookupArr s j := rfl
     have hci : c.lookupVar "i" = (i : ℂ) := by simp [hc, Ctx.withVar, Ctx.lookupVar]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?fermat, ?window, ?compat⟩
     case fermat =>
       apply holds_eq gDefs (F + 400) c _ _ (gpAtN i ^ (pAtN i - 1) % pAtN i) 1 ?_
-        (valN_lit _ _ _ _) (prime_unit_power i)
+        (evalF_lit_any _ _ _ _) (prime_unit_power i)
       exact powMod_app_value (F + 399) c _ _ _ (gpAtN i) (pAtN i - 1) (pAtN i) hgi
-        (valN_sub _ _ _ _ _ _ 1 hpi' (valN_lit _ _ _ _) (by omega)) hpi' hp1
+        (valN_sub _ _ _ _ _ _ 1 hpi' (evalF_lit_any _ _ _ _) (by omega)) hpi' hp1
     case window =>
       intro x0 hx0
       rw [gAdmDefs_is_gDefs, vbound, toN_natCast] at hx0
@@ -274,16 +276,16 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
           (.sub (.app "pAt" [.var "i"]) (.lit 1)) = ((pAtN i - 1 : Nat) : ℂ) := by
         have h := pAt_app_value (F + 397) c' (.var "i") i (vi' _) pAtN hTc.1
         rw [show F + 397 + 2 = 2 * (21 - 18) + (F + 388) + 5 by omega] at h
-        exact valN_sub _ _ _ _ _ _ 1 h (valN_lit _ _ _ _) (by omega)
+        exact valN_sub _ _ _ _ _ _ 1 h (evalF_lit_any _ _ _ _) (by omega)
       have hloop := Loop2LoopValue.gPyLoop2_value (F + 388) c' (.var "D") (.var "cl")
         (.sub (.app "pAt" [.var "i"]) (.lit 1)) (.var "x0") 21 18 (pAtN i - 1) x0
         (vD' _) (vcl' _) hp' (vx _) (by norm_num)
       rw [show 2 * (21 - 18) + (F + 388) + 6 = F + 400 by omega] at hloop
       rw [gAdmDefs_is_gDefs]
       apply holds_lt gDefs (F + 400) c' _ _ _ (2 ^ 18) (valN_mod _ _ _ _ _ _ (2 ^ 18) hloop
-        (valN_pow _ _ _ _ _ 2 18 (valN_lit _ _ _ _) (vcl' _)) (by positivity))
-      · exact valN_pow _ _ _ _ _ 2 18 (valN_lit _ _ _ _)
-          (valN_mul _ _ _ _ _ 9 2
+        (valN_pow _ _ _ _ _ 2 18 (evalF_lit_any _ _ _ _) (vcl' _)) (by positivity))
+      · exact valN_pow _ _ _ _ _ 2 18 (evalF_lit_any _ _ _ _)
+          (evalF_mul_nat _ _ _ _ _ 9 2
             (valN_var _ _ _ _ _ ((lv' "W3a" (by decide)).trans
               ((lv "W3a" (by decide)).trans (adm_W3a tanf tbar))))
             (valN_var _ _ _ _ _ ((lv' "w3" (by decide)).trans
@@ -338,7 +340,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
       ((lv "D" (by decide) (by decide)).trans (adm_D tanf tbar))
       ((lv "w1" (by decide) (by decide)).trans (adm_w1 tanf tbar))
       ((lv "W1" (by decide) (by decide)).trans (adm_W1 tanf tbar))
-      (valN_add _ _ _ _ _ i 1 (vi _) (valN_lit _ _ _ _)) (vy _)
+      (evalF_add_nat _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _)) (vy _)
     have hbound := HoareDlogBounds.current_sum_lt admTables 2 2 y 6 2 i 21 18
       (by norm_num) (prime_table_facts i).1.one_lt
       (fun k hk a ha => (dwW_law i k a hi' hk (by simpa using ha)).1)
@@ -350,10 +352,10 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
         (.mul (.sub (.app "pAt" [.var "i"]) (.lit 1))
           (.pow (.lit 2) (.sub (.var "D") (.var "cl"))))
         = (((pAtN i - 1) * 2 ^ (21 - 18) : Nat) : ℂ) :=
-      valN_mul _ _ _ _ _ _ _
-        (valN_sub _ _ _ _ _ _ 1 hpi (valN_lit _ _ _ _)
+      evalF_mul_nat _ _ _ _ _ _ _
+        (valN_sub _ _ _ _ _ _ 1 hpi (evalF_lit_any _ _ _ _)
           (by have := (prime_table_facts i).1.one_lt; omega))
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ 21 18
             (valN_var _ _ _ _ _ ((lv "D" (by decide) (by decide)).trans (adm_D tanf tbar)))
             (valN_var _ _ _ _ _ ((lv "cl" (by decide) (by decide)).trans (adm_cl tanf tbar)))
@@ -380,10 +382,10 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
       ((lv "D" (by decide)).trans (adm_D tanf tbar))
       ((lv "w1" (by decide)).trans (adm_w1 tanf tbar))
       ((lv "W1" (by decide)).trans (adm_W1 tanf tbar))
-      (valN_add _ _ _ _ _ 6 1
-        (valN_var _ _ _ _ _ ((lv "P" (by decide)).trans (adm_P tanf tbar))) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ 6 1
+        (valN_var _ _ _ _ _ ((lv "P" (by decide)).trans (adm_P tanf tbar))) (evalF_lit_any _ _ _ _))
       (vy _)
-    exact holds_eq gDefs _ c _ _ 0 0 (by rw [hz]; simp) (valN_lit _ _ _ _) rfl
+    exact holds_eq gDefs _ c _ _ 0 0 (by rw [hz]; simp) (evalF_lit_any _ _ _ _) rfl
   case dwBound =>
     intro i hi j hj a ha
     obtain ⟨hi', hj', ha'⟩ := adm_entry_range tanf tbar F i j a hi hj ha

@@ -28,6 +28,5 @@ authored qubit/time envelope and service profile; the selected program schedule 
 checked against its envelope. Symbolic or otherwise unsupported scheduling still
 requires the separate Lean/VM admission path; compilation is not a resource proof.
 
-`scripts/tests/test_system_contract_input.py` tests the actual driver and independent VM,
-including understated qubit/time bounds. `compiler/test/system_contract_input.ml`
-also tests the R1/R2 API and contract parser. No Lean module checks the files of this folder.
+`compiler/test/system_contract_input.ml` tests the R1/R2 API and contract parser. No Lean module
+checks the files of this folder.

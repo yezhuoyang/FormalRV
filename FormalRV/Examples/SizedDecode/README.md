@@ -71,7 +71,7 @@ readout Lean certificate remains open, as do all three complete paper resource c
 From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_sized_decode
+python3 -m unittest ftq_vm.test_sized_decode
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

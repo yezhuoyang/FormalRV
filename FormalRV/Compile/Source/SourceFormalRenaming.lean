@@ -1,13 +1,20 @@
 import FormalRV.Compile.Source.LoopRenaming
 import FormalRV.Compile.Artifact.SourceFileEquality
 
-/-! The resource boundary for separating gadget formals from global dimensions.
-The checker retains the public source header and positional interface, and checks the
-entire rewritten body against the language's capture-avoiding substitution. It deliberately
-rejects additional loop alpha-renaming; that requires its own source connection.
+/-!
+# Renaming gadget formals apart from global dimensions
 
-The numerical theorem covers simultaneous fresh renamings, including arbitrary arrays and
-nonmonotone resource expressions. It does not assert full recursive instrument equivalence. -/
+This module gives the resource boundary for separating gadget formals from global dimensions. The
+checker (`gadgetCheck`, `checkFile`) retains the public source header and positional interface, and
+checks the entire rewritten body against the language's capture-avoiding `substitution`. It
+deliberately rejects additional loop alpha-renaming; that requires its own source connection.
+
+The numerical theorems `global_capacity` and `simultaneous` cover simultaneous fresh renamings,
+including arbitrary arrays and nonmonotone resource expressions, and `gadget_body`, `gadget_fresh`,
+`body_index`, `public_header` and `declared_body` derive their premises from an accepted check. The
+module does not assert full recursive instrument equivalence.
+-/
+
 namespace FormalRV.Compile.SourceFormalRenaming
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

@@ -2,11 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Seco
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4CompareConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 
-/-! Abstract marginal transport for an explicitly supplied command.
+/-!
+# Marginal transport for an explicitly supplied command
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module proves abstract marginal transport for an explicitly supplied command: `marginal_transport` shows
+that a command avoiding a record interval inside the step's band preserves equality of the marginals that
+forget it. It contains no proof that uses callee-body locality, and none of the claims that depended on such
+proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -28,7 +31,6 @@ open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4Admission (stepSize)
 open HoareXReadoutInstrument (phase)
-open HoareLoop1Coherent (superOf_congr_amp)
 open ResourceProof (gDefs gCmpReq)
 
 theorem marginal_transport (v : String → Nat) (h : Layout v) (base width : Nat)

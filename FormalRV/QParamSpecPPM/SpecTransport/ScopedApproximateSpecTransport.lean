@@ -3,12 +3,15 @@ import FormalRV.QParamSpecPPM.SpecTransport.CleanApproximationWitness
 import FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved
 
 /-!
-Mechanical transfer of an already approximate source specification. An arbitrary source
-comparison matrix need not have clean private wires. The existing forgetting map canonicalizes
-those wires, preserving the source postcondition and fixing the actual clean source output.
-Its explicitly computed amplification is included in the inherited source-error coefficient.
-Thus clients provide wire and scalar budget checks, never a semantic post-preservation premise.
-This is a proof-witness construction: no reset is inserted into the compiled program.
+# Transfer of approximate source specifications
+
+This module transfers an already approximate source specification mechanically (`Inputs`,
+`conditions_of_lowering`, `compiled_spec`, `compiled_spec_resolved`). An arbitrary source comparison
+matrix need not have clean private wires: the forgetting map canonicalizes them, preserving the source
+postcondition and fixing the actual clean source output, and its explicitly computed amplification is
+included in the inherited source-error coefficient. Clients provide wire and scalar budget checks, never a
+semantic post-preservation premise. This is a proof-witness construction: no reset is inserted into the
+compiled program.
 -/
 
 set_option autoImplicit false
@@ -18,7 +21,7 @@ namespace FormalRV.QParamSpecPPM.ScopedApproximateSpecTransport
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
-open FormalRV.QParamSpecPPM.ApproximateSpec (inputDensity errorValue)
+open FormalRV.QParamSpecPPM.ApproximateSpec (errorValue)
 open FormalRV.QParamSpecPPM.ScopedProgramComposition
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open scoped Matrix.Norms.L2Operator
@@ -33,7 +36,7 @@ noncomputable def Inputs (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     | some pre, some post =>
         ErrorDefinitions.wellFormed de fuel c' { post with err := compiler } ∧
         ErrorDefinitions.wellFormed de fuel c' { post with err := some continuity } ∧
-        CleanOn dim W (inputDensity de fuel c' dim pre) ∧
+        CleanOn dim W (QParamSpec.Hoare.PreparedState de fuel c' dim pre) ∧
         ε ≤ errorValue de fuel c' { post with err := compiler } ∧
         effectiveContinuity ≤ (SExpr.evalF de fuel c' continuity).re ∧
         PostconditionLocality.postWiresBelow de fuel c' D post

@@ -1,8 +1,18 @@
-import FormalRV.QParamSpec.RenameCongr
+import FormalRV.QParamSpec.Congr.RenameCongr
 import FormalRV.QParamSpec.Parser
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.Verifier.ProofGate
 
+/-!
+# Checks for mapped (indexed) bands in the spec language
+
+This module proves how a mapped band `c[map k < n . position]` lays out its wires: `mapped_wires` unfolds
+`Band.wires` for `Band.mapped`, with `mapped_length`, `mapped_zero` and `mapped_binder` as consequences,
+and `old_range` restates the wires of an ordinary range band. Its `#eval` checks run the parser on mapped
+bands, require refusals for a quantum band in `given`, a classical band in a quantum writer and a
+non-identifier binder, and parse the audited paper sources and the parameter-dependent third-loop record
+selection with the mapped-band extension.
+-/
 
 set_option autoImplicit false
 

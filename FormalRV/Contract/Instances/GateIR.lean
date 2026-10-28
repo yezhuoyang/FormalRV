@@ -1,42 +1,26 @@
-/-
-  FormalRV.Contract.Instances.GateIR
-  ──────────────────────────────────
-  The reversible-classical IR (`FormalRV.Framework.Gate`) as an INSTANCE of the
-  generic contract vocabulary.
-
-  `Contract.Obligation` is deliberately IR-agnostic, so it names no gate, no
-  wire and no cost.  This module supplies, once for the whole repo, the data
-  that every `Gate`-level gadget certificate needs:
-
-    * the interpretation      — `Gate.applyNat` acting on `Nat → Bool`;
-    * the sequential law      — `Gate.seq`, with `run_seq` by `rfl`;
-    * the three cost models   — T-count, gate count, depth, each proved
-                                ADDITIVE over `Gate.seq`;
-    * the static predicate    — `Gate.WellTyped dim`;
-    * the wire observation    — a single qubit as a `Nat`-valued reading, with
-                                the bridge back to its Boolean form.
-
-  Every `Gate`-level gadget in the repo — Cuccaro's controlled modular adder,
-  Gidney's adder, the unary lookup, the windowed multiplier — can now be
-  certified through ONE vocabulary instead of restating it.
-
-  ## Layering note
-
-  This module imports `FormalRV.Arithmetic.Correctness` for `Gate.applyNat` and
-  `Gate.WellTyped`.  Those are IR-SEMANTICS definitions that happen to be filed
-  under `Arithmetic/` (recorded in `TECHNICAL_DEBT.md` §D as a cohesion defect —
-  "generic `Gate` lemmas inside specialized files"); they are not gadget
-  correctness.  `Contract.Obligation` and `Contract.Transfer` import nothing
-  from `FormalRV` at all, so the OBLIGATION layer stays pure and only the
-  INSTANCE layer touches an IR — which is the intended shape.
--/
 import FormalRV.Contract.Transfer
 import FormalRV.Arithmetic.Correctness
+
+/-!
+# Reversible-classical `Gate` IR as a contract instance
+
+This module instantiates the generic contract vocabulary of `Contract.Obligation` for
+`FormalRV.Framework.Gate`, once for every `Gate`-level gadget certificate. It supplies the interpretation
+`interp` over `Gate.applyNat`, the sequential law `sequential`, the wire and register observations `wire`
+and `register` (with `wire_eq_zero_iff`), the static predicate `wellTyped`, and the T-count, gate-count
+and depth cost models `tcountModel`, `gcountModel` and `depthModel`, each proved additive over `Gate.seq`
+(`tcountAdditive`, `gcountAdditive`, `depthAdditive`).
+
+The module imports `FormalRV.Arithmetic.Correctness` only for the IR semantics `Gate.applyNat` and
+`Gate.WellTyped`, which are filed under `Arithmetic/` although they are not gadget correctness.
+`Contract.Obligation` and `Contract.Transfer` import nothing from `FormalRV`, so only this instance layer
+depends on an IR.
+-/
 
 namespace FormalRV.Contract.GateIR
 
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 universe u
 
@@ -121,7 +105,7 @@ def gcountModel : CostModel Gate Nat := { name := "gcount", eval := Gate.gcount 
 /-- Sequential depth. -/
 def depthModel : CostModel Gate Nat := { name := "depth", eval := Gate.depth }
 
--- ★ These three took an `inState : Cfg → (Nat → Bool)` that their proofs
+-- These three took an `inState : Cfg → (Nat → Bool)` that their proofs
 -- (`⟨fun _ _ => rfl⟩`) never used: `Additive` was stated over `Sequential φ`, so
 -- naming a cost fact required fixing an interpretation.  With `Additive` over
 -- `SeqOp` the parameter is gone, and with it the reason a resource claim about

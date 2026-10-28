@@ -1,10 +1,17 @@
 import FormalRV.Compile.SyntaxComparison.ProtocolSyntaxComparison
-import FormalRV.Compile.Lowering.Walk.LocalLowering
+import FormalRV.Compile.Lowering.Walk.Local.LocalLowering
 import FormalRV.Compile.SyntaxComparison.PrimitiveSyntaxComparison
 
-/-! Compare straight-line preparation, surgery and primitive bodies without evaluating parameters.
-The finite matcher retains exact delivery species, all eight protocol instructions and the
-continuation. Control constructs are explicitly outside this first syntax-matching fragment. -/
+/-!
+# Syntax comparison of straight-line target bodies
+
+This module compares straight-line preparation, surgery and primitive bodies without evaluating
+parameters. The finite matcher `generate` returns a `Compared` derivation (with `Compared.budget`) that
+retains exact delivery species, all eight protocol instructions and the continuation, and
+`Compared.construct` turns it into a `Certificate`; `delivery` handles the preparation step. Control
+constructs are explicitly outside this syntax-matching fragment.
+-/
+
 namespace FormalRV.Compile.FlatBodyComparison
 
 open FormalRV.QParamQEC.Syntax

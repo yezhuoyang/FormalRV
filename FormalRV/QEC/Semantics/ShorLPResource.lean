@@ -1,57 +1,49 @@
-/-
-  FormalRV.QEC.Semantics.ShorLPResource
-  ─────────────────────────────────────
-  **★★★★★★ THE BARRIER: A RESOURCE COLUMN LICENSED BY A VERIFIED GADGET.**
-
-  This is Cain–Xu's architecture with two substitutions — our Vanilla-Shor PPM workload in place of
-  theirs, and the small `lp15` in place of their `LP^{3×5}_{33}` — and one addition: the parallel
-  column is no longer an assumption.
-
-  ## ⚠ THE BARRIER, PRECISELY
-
-  `BatchSurgery` proves the cost identities
-
-  ```
-      progCycles (surgeryBatchBlock L d ts) = d            -- one merge, t operators
-      progCycles (serialBlocks     L d ts) = t · d         -- t merges
-  ```
-
-  and `BatchSurgery.columns_cannot_tell_real_from_fake` proves that **the columns alone cannot
-  distinguish a genuine `t`-operator batch from `t` copies of one operator**.  So quoting the
-  batched figure required a licence from outside the cost model.  Until now that licence was
-  `BatchWitness.witnessedBatch` — a Boolean: a rank check plus a library lookup.
-
-  Now it is `Compile.Layer.all_decode`: an identity between operators on `(ℂ²)^{⊗17}` saying each of
-  the layer's targets is genuinely decoded from the single merge.  §2 is the theorem that ties them.
-
-  ## ★ THE SUBSTITUTIONS, AND WHAT THEY COST
-
-  * **Algorithm.**  Vanilla Shor compiles to a `PPMProg` (`Descent/FactoringBridge.lean`,
-    hypothesis-free at `N = 15`).  Its measurement count enters here as a PARAMETER `nPPM`.
-
-    ⚠ **A CORRECTION.**  An earlier draft of this header said the count could not be computed
-    because the program is `noncomputable`, its rotations carrying `ℝ` angles.  That is FALSE:
-    `Rot.angle : RAngle` is the `π/2^exp` form with `exp : Nat`, and `Rot` derives `DecidableEq`,
-    which is impossible through `ℝ`.  The pipeline is computable and the `noncomputable` marker on
-    `exactShorPPMFrame` is redundant.  The right column is not `PPMProg.length` but
-    `Parametric.SurgeryFlat.progMergesP` (`SurgeryFlat.lean:123`) — the merge count a surgery
-    schedule actually pays, and the one `emittedRounds = d · progMergesP` already consumes.
-    Instantiating it at `exactShorPPMFrame` is open work, not an impossibility.
-  * **Code.**  `lp15 = [[15,3]]`, so `m` blocks carry `3m` logical qubits and `15m` physical.  The
-    verified gadget adds `2` ancillas and measures `t = 2` operators per merge.
-
-  ## ⚠ WHAT IS STILL AN INPUT, NOT A RESULT
-
-  The code distance `d` is an input (`CSSCode.lean:103` calls it "an honest residue"), and the
-  number of syndrome cycles per merge is `Θ(d)` by assumption, as in every paper in `Library/`.
-  Per the project's scope decision, distance, decoding and noise are deliberately not modelled.  So
-  the claim is a *cycle-count* claim conditional on `d`, and §5 states that.
-
-  No `sorry`, no `axiom`, no `native_decide`, no proof by enumeration.
--/
 import FormalRV.QEC.Semantics.LogicalPPMCompile
 import FormalRV.QEC.Semantics.BatchSurgery
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Merge and cycle counts licensed by a verified lp15 schedule
+
+This module states Cain–Xu's architecture with the Vanilla-Shor PPM workload and the small `lp15`
+code, with the parallel cost column licensed by a verified gadget rather than assumed. A
+`Schedule g` is a list of layers on the gadget `g` with merge, bit, qubit and cycle counts
+(`Schedule.merges`, `Schedule.bits`, `Schedule.qubits`, `Schedule.cycles`), all decoding by
+`Schedule.all_decode`, and `verified_layer_licenses_batching` ties the batched cycle count of
+`BatchSurgery` to a layer whose targets are all decoded from one merge. `lp15Schedule` is a
+one-merge, two-bit, 17-qubit instance (`lp15Schedule_correct`). For a workload of `nPPM`
+measurements, entered as a parameter, `mergesFor` and `cyclesFor` give the merge and cycle counts at
+width `w`, and `parallel_halves_the_cycles` shows that width 2 halves the cycles; the code distance
+`d` is an input, so these are cycle counts conditional on `d`.
+
+## The licence
+
+`BatchSurgery` proves the cost identities
+
+    progCycles (surgeryBatchBlock L d ts) = d          -- one merge, t operators
+    progCycles (serialBlocks     L d ts) = t · d       -- t merges
+
+and `BatchSurgery.columns_cannot_tell_real_from_fake` shows that these columns cannot tell a genuine
+`t`-operator batch from `t` copies of one operator, so quoting the batched figure needs a licence
+from outside the cost model. Here the licence is `Compile.Layer.all_decode`, an identity between
+operators on `(ℂ²)^{⊗17}` saying that each target of the layer is decoded from the single merge;
+§2 ties it to the cost identities.
+
+## Substitutions and inputs
+
+* The code is `lp15 = [[15,3]]` in place of Cain–Xu's `LP^{3×5}_{33}`: `m` blocks carry `3m`
+  logical and `15m` physical qubits, and the verified gadget adds 2 ancillas and measures `t = 2`
+  operators per merge.
+* The workload's measurement count enters as the parameter `nPPM` and is not instantiated from a
+  compiled Shor program here. For a surgery schedule the count to use is the merge count
+  `progMergesP` (`QEC/Parametric/SurgeryFlat.lean`), the one `emittedRounds = d · progMergesP`
+  already consumes, not the program length.
+* The code distance `d` is an input and the syndrome rounds per merge are `Θ(d)` by assumption;
+  distance, decoding and noise are not modelled, so the claim is a cycle count conditional on `d`
+  (§5).
+
+No `sorry`, no `axiom`, no `native_decide`.
+-/
 
 namespace FormalRV.QEC.Semantics.Res
 
@@ -66,7 +58,7 @@ open FormalRV.QEC.Semantics.BS
 open FormalRV.QEC.Semantics.Compile
 open FormalRV.QEC.Semantics.LPSuite
 
-/-! ## §1. ★★★ A VERIFIED SCHEDULE. -/
+/-! ## §1. A verified schedule. -/
 
 /-- **A SCHEDULE OF VERIFIED LAYERS.**  Every layer is realised by the same gadget, and the two
 gadget-level facts are carried once rather than per layer. -/
@@ -92,7 +84,7 @@ def Schedule.qubits (_ : Schedule g) : Nat := g.dataN + g.ancillaN
 /-- Cycles, at `d` syndrome rounds per merge. -/
 def Schedule.cycles (S : Schedule g) (d : Nat) : Nat := S.merges * d
 
-/-- **★★★★★ EVERY MEASUREMENT IN THE SCHEDULE DECODES.**  The whole schedule is correct at the
+/-- **EVERY MEASUREMENT IN THE SCHEDULE DECODES.**  The whole schedule is correct at the
 operator level, not just one layer. -/
 theorem Schedule.all_decode (S : Schedule g) :
     ∀ L ∈ S.layers, ∀ R ∈ L, ∀ out : List Bool, R.rows.length = out.length →
@@ -102,12 +94,12 @@ theorem Schedule.all_decode (S : Schedule g) :
           • bigProj (R.rows.map (rowMat g.mergedN)) out :=
   fun L _ R hR out hout => Layer.all_decode L S.hiso S.hwid R hR out hout
 
-/-! ## §2. ★★★★★★ THE LICENCE.
+/-! ## §2. The licence.
 
 `BatchSurgery` gives the two cost identities; `columns_cannot_tell_real_from_fake` says the columns
 alone do not justify preferring the first.  A verified layer does. -/
 
-/-- **★★★★★★ A VERIFIED LAYER LICENSES THE BATCHED COST COLUMN.**
+/-- **A VERIFIED LAYER LICENSES THE BATCHED COST COLUMN.**
 
 Left: the batched block costs ONE surgery window, whatever the layer's width.  Right: the serial
 form pays a window per operator.  The hypothesis is not a Boolean witness — it is that every target
@@ -127,7 +119,7 @@ theorem verified_layer_licenses_batching (L : Layer g)
   refine ⟨batch_cycles Lay d env ts, ?_, batch_seams Lay d env ts⟩
   rw [serial_cycles, hwidth]
 
-/-- **★★★ THE SPEEDUP, IN THE HONEST UNIT.**  A schedule of `w`-wide verified layers extracting `B`
+/-- **THE SPEEDUP, IN THE HONEST UNIT.**  A schedule of `w`-wide verified layers extracting `B`
 bits uses `B / w` merges where the serial form uses `B`.  Stated as a product so no `Nat` division
 can truncate silently. -/
 theorem sum_widths (w : Nat) : ∀ (ls : List (Layer g)), (∀ L ∈ ls, L.width = w) →
@@ -139,7 +131,7 @@ theorem sum_widths (w : Nat) : ∀ (ls : List (Layer g)), (∀ L ∈ ls, L.width
       simp only [List.map_cons, List.sum_cons, List.length_cons, hL, hr]
       ring
 
-/-- **★★★ THE SPEEDUP, IN THE HONEST UNIT.**  A schedule of `w`-wide verified layers extracting `B`
+/-- **THE SPEEDUP, IN THE HONEST UNIT.**  A schedule of `w`-wide verified layers extracting `B`
 bits uses `B / w` merges where the serial form uses `B`.  Stated as a product so no `Nat` division
 can truncate silently. -/
 theorem schedule_merge_count (S : Schedule g) (w : Nat)
@@ -147,7 +139,7 @@ theorem schedule_merge_count (S : Schedule g) (w : Nat)
     S.bits = S.merges * w :=
   sum_widths w S.layers huniform
 
-/-! ## §3. ★★★★★ THE `lp15` INSTANCE — CAIN–XU'S ARCHITECTURE, SMALL CODE, VERIFIED. -/
+/-! ## §3. The `lp15` instance — Cain–xu's architecture, small code, verified. -/
 
 /-- One merge of the verified `t = 2` gadget. -/
 def lp15Schedule : Schedule lpBatch2 where
@@ -158,7 +150,7 @@ def lp15Schedule : Schedule lpBatch2 where
 theorem lp15Schedule_merges : lp15Schedule.merges = 1 := rfl
 theorem lp15Schedule_bits : lp15Schedule.bits = 2 := rfl
 
-/-- **★★★★★ TWO LOGICAL BITS FROM ONE MERGE, AND BOTH ARE PROVED.** -/
+/-- **TWO LOGICAL BITS FROM ONE MERGE, AND BOTH ARE PROVED.** -/
 theorem lp15Schedule_correct :
     lp15Schedule.bits = 2 ∧ lp15Schedule.merges = 1
     ∧ (∀ L ∈ lp15Schedule.layers, ∀ R ∈ L, ∀ out : List Bool, R.rows.length = out.length →
@@ -170,7 +162,7 @@ theorem lp15Schedule_correct :
 /-- The qubit footprint: `15` data plus `2` ancilla. -/
 theorem lp15Schedule_qubits : lp15Schedule.qubits = 17 := rfl
 
-/-! ## §4. ★★★ THE VANILLA-SHOR WORKLOAD.
+/-! ## §4. The vanilla-Shor workload.
 
 The measurement count enters as a parameter because the compiled program is `noncomputable`.  These
 are the cost columns Cain–Xu quote, with `t = 2` supplied by a verified gadget instead of assumed. -/
@@ -181,13 +173,13 @@ def mergesFor (nPPM w : Nat) : Nat := (nPPM + w - 1) / w
 /-- Cycles, at `d` rounds per merge. -/
 def cyclesFor (nPPM w d : Nat) : Nat := mergesFor nPPM w * d
 
-/-- **★★★ LOW-RATE IS THE `w = 1` CASE**, which is what Cain–Xu's own costed architectures use
+/-- **LOW-RATE IS THE `w = 1` CASE**, which is what Cain–Xu's own costed architectures use
 (`main.tex:446`): one logical operator per gadget. -/
 theorem mergesFor_one (nPPM : Nat) : mergesFor nPPM 1 = nPPM := by
   unfold mergesFor
   omega
 
-/-- **★★★★★ THE VERIFIED `t = 2` GADGET HALVES THE MERGE COUNT** — exactly, on even workloads.
+/-- **THE VERIFIED `t = 2` GADGET HALVES THE MERGE COUNT** — exactly, on even workloads.
 This is the resource consequence of the parallel PPM, and it is now backed by
 `lp15Schedule_correct` rather than by a Boolean witness. -/
 theorem mergesFor_two (j : Nat) : mergesFor (2 * j) 2 = j := by
@@ -198,7 +190,7 @@ theorem cyclesFor_two (j d : Nat) : cyclesFor (2 * j) 2 d = j * d := by
   unfold cyclesFor
   rw [mergesFor_two]
 
-/-- **★★★★★ THE HEADLINE COMPARISON.**  For an even workload, the verified parallel gadget costs
+/-- **THE HEADLINE COMPARISON.**  For an even workload, the verified parallel gadget costs
 half the cycles of the serial architecture — and the qubit price is exactly the ancilla register. -/
 theorem parallel_halves_the_cycles (j d : Nat) :
     cyclesFor (2 * j) 1 d = 2 * j * d
@@ -208,11 +200,11 @@ theorem parallel_halves_the_cycles (j d : Nat) :
   unfold cyclesFor
   rw [mergesFor_one]
 
-/-! ## §5. ⚠ WHAT THIS IS AND IS NOT.
+/-! ## §5. What this is and is not.
 
 Stated as theorems so the boundary cannot be lost. -/
 
-/-- **⚠★★★ THE CYCLE COUNT IS CONDITIONAL ON `d`.**  `d` is an input to the code, not derived; the
+/-- **THE CYCLE COUNT IS CONDITIONAL ON `d`.**  `d` is an input to the code, not derived; the
 number of syndrome rounds per merge is `Θ(d)` by the same assumption every paper in `Library/`
 makes.  Exhibited: the count scales linearly in `d`, so it is a statement about the schedule, never
 about fault tolerance. -/
@@ -220,13 +212,13 @@ theorem cycles_scale_in_d (j d : Nat) : cyclesFor (2 * j) 2 (2 * d) = 2 * cycles
   rw [cyclesFor_two, cyclesFor_two]
   ring
 
-/-- **⚠★★ AND THE WIDTH IS `2`, NOT `k`.**  `lp15` carries three logical qubits and the verified
+/-- **AND THE WIDTH IS `2`, NOT `k`.**  `lp15` carries three logical qubits and the verified
 gadget batches two of them; a `t = 3` layer on this code is not shipped, so the halving is the
 honest figure and not an asymptotic claim. -/
 theorem width_is_two_not_three : lp15Layer.width = 2 ∧ lp15Layer.width ≠ 3 := by
   refine ⟨rfl, by decide⟩
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean Schedule.all_decode
 #verify_clean verified_layer_licenses_batching

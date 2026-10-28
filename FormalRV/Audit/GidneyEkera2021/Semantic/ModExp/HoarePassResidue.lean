@@ -2,9 +2,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPassError
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareTableRequires
 
 /-!
-The ideal reference of a complete loaded source pass has the intended modular value.
-The table offsets are the actual parsed source schedule, and the full physical source
-coset representative is reduced away only after all windows have been summed.
+# The ideal residue of a complete loaded source pass
+
+This module proves that the ideal reference of a complete loaded source pass has the intended modular
+value. The table offsets are the parsed source schedule (`packed_window_address_lt`,
+`source_loaded_addend_lt`), and the physical source coset representative is reduced away only after all
+windows have been summed (`source_pass_sum`, `passResidue_end`, `two_pass_residue_end`). Exchanging the
+roles of the two coset seeds reindexes them without moving any qubit (`swapCosetSeeds`,
+`two_coset_roles_support`, `two_coset_roles_ket`).
 -/
 
 set_option autoImplicit false
@@ -12,7 +17,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoarePassResidue
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParamSpec.BasisRail
@@ -45,8 +50,8 @@ theorem source_loaded_addend_lt
     T (((2 * m + pass) * windows + k) * tSize +
       (decodeReg (fun i ↦ es + i) we bg +
         2 ^ we * decodeReg (fun i ↦ src + k * wm + i) wm bg)) < N := by
-  have he := BabbushQROM.decodeReg_lt_two_pow (fun i ↦ es + i) we bg
-  have hw := BabbushQROM.decodeReg_lt_two_pow (fun i ↦ src + k * wm + i) wm bg
+  have he := FormalRV.Arithmetic.decodeReg_lt_two_pow (fun i ↦ es + i) we bg
+  have hw := FormalRV.Arithmetic.decodeReg_lt_two_pow (fun i ↦ src + k * wm + i) wm bg
   have ha : decodeReg (fun i ↦ es + i) we bg +
       2 ^ we * decodeReg (fun i ↦ src + k * wm + i) wm bg < tSize := by
     rw [pow_add] at hts

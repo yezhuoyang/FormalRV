@@ -9,12 +9,12 @@
      `magic_in |K> -> LogicalAncilla[lo, hi)`;
    - every call of it is preceded by `alloc LogicalAncilla[base + lo, base + hi)` and
      `1 magic |K> -> LogicalAncilla[base + lo, base + hi)` in the caller (base = the call's
-     `rv_logicalancillabase` argument): formalrv-54's straight-line shape, the same blocks the callee
+     `rv_logicalancillabase` argument): the straight-line shape, the same blocks the callee
      named, delivered right before the call.  No statement moves across another, so the base case
      needs no commutation law: `alloc` is a no-op and the bands coincide (Lean `enter_logical`).
    The result is checked by the authoritative `Qec_magic_in.validate`; a candidate it refuses is
    left as it was, and the refusal is reported.  The argument above does not depend on the state's
-   kind; the Lean `.qec` semantics names |AutoCCZ> only once formalrv-53's `MagicKind.autoCczState`
+   kind; the Lean `.qec` semantics names |AutoCCZ> only once `MagicKind.autoCczState`
    lands (shared AST rebuild, 2026-10). *)
 open Qec_ast
 open Gexpr

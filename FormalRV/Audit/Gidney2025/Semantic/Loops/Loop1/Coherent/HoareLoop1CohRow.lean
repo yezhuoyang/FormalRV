@@ -2,11 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohWind
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Contract
 
 /-!
-The coherent `gLoop1` row at the lowered parent, from its callees' parsed rows alone. The
-`assumes` family is the retained family of window-`0` labels; every window carries the retained
-family of its labels to the next one (`window_step`), its records forgotten; after `W1` windows
-the family is the `ensures`, whose unnamed wires are exactly those records. The rail value is the
-source's `pyLoop1` through the parsed table law (`HoareLoop1Contract.dl_eq_accumulator`).
+# Coherent `gLoop1` row at the lowered parent
+
+This module proves the coherent `gLoop1` row at the lowered parent from its callees' parsed rows alone
+(`l1_blockAt`, `l1_block`, `l1_row`). The `assumes` family is the retained family of window-`0` labels;
+every window carries the retained family of its labels to the next one (`window_step`, chained by
+`trips` over the first windows `upTo`), its records forgotten; after `W1` windows the family is the
+`ensures`, whose unnamed wires are exactly those records. The rail value is the source's `pyLoop1`
+through the parsed table law (`HoareLoop1Contract.dl_eq_accumulator`).
 -/
 
 set_option autoImplicit false
@@ -42,7 +45,7 @@ theorem upTo_succ (v : String → Nat) (aenv : ArrEnv) (n : Nat) (rho : DensityM
   unfold upTo
   rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, c_eval_useq]
 
-/-- ★ the windows below `n` carry the window-`0` family to the retained window-`n` family -/
+/-- the windows below `n` carry the window-`0` family to the retained window-`n` family -/
 theorem trips (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar n = (v n : ℂ))
     (G : Geo v) (aenv : ArrEnv) {ι : Type} (S : Finset ι) (a : ι → ℂ) (sp : ι → Nat → Bool)
     (x0 y : ι → Nat) (hsp : ∀ x ∈ S, ∀ q, v "dim" ≤ q → sp x q = false)
@@ -61,7 +64,7 @@ theorem trips (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.lookupVar 
     rw [upTo_succ]
     exact window_step F c v hv G aenv n (by omega) S a sp x0 y hsp _ hp he
 
-/-- ★★ The coherent `gLoop1` row at one binding of its binders. -/
+/-- The coherent `gLoop1` row at one binding of its binders. -/
 theorem l1_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, cc.lookupVar s = (v s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -85,7 +88,7 @@ theorem l1_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
             (fun p ↦ basisOf gDefs (fuel F v) (context cc p) input (fun _ ↦ false)) :=
       family_density (fuel F v) cc v hv input rfl
     rw [hd]
-    exact superOf_congr_lab _ _ _ _ _ (fun p hp ↦
+    exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun p hp ↦
       input_basis (fuel F v) _ v (context_values cc v hv p) G tanf p.1 p.2.1 p.2.2
         (context_z _ _) (context_y _ _) (context_x0 _ _) ((mem_indices v p).mp hp).1)
   have hpos : ρ.PosSemidef := by
@@ -108,7 +111,7 @@ theorem l1_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
             (fun p ↦ basisOf gDefs (fuel F v) (context cc p) output (fun _ ↦ false)) :=
       family_density (fuel F v) cc v hv output rfl
     rw [hd]
-    refine superOf_congr_lab _ _ _ _ _ (fun p hp ↦ ?_)
+    refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun p hp ↦ ?_)
     obtain ⟨hz, hy, hx⟩ := (mem_indices v p).mp hp
     exact output_basis F _ v (context_values cc v hv p) G T hT tanf p.1 p.2.1 p.2.2
       (context_z _ _) (context_y _ _) (context_x0 _ _) hz hx
@@ -127,7 +130,7 @@ theorem l1_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv)
     ← forgetRest_absorb_subset _ _ _ hsub hfit (superOf _ _ _ _)]
   exact congrArg _ hfin
 
-/-- ★★★ The coherent `gLoop1` row at the lowered parent, from its callees' parsed rows. -/
+/-- The coherent `gLoop1` row at the lowered parent, from its callees' parsed rows. -/
 theorem l1_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (T : Tables) (hT : T.At c) :

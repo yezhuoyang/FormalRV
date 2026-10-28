@@ -3,9 +3,12 @@ import Mathlib.Data.Finset.Card
 import FormalRV.Verifier.ProofGate
 
 /-!
-Finite homogeneous-pool placement. A change of the live-key set can preserve the slot of
-every retained key: only newly live keys need assignments from the unused complement.
-These are finite-set lemmas, not a second ownership ledger or a geometric routing model.
+# Finite homogeneous-pool placement
+
+This module proves finite homogeneous-pool placement lemmas: `placement_exists`, `placement_card_le` and
+`extend_placement`. A change of the live-key set can preserve the slot of every retained key; only newly
+live keys need assignments from the unused complement. These are finite-set lemmas, not a second
+ownership ledger or a geometric routing model.
 -/
 
 namespace FormalRV.QParamSpecSys.PoolEmbedding

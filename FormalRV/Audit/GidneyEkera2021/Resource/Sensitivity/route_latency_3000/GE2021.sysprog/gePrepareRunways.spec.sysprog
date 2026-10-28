@@ -1,3 +1,0 @@
-spec gePrepareRunways:
-  resource { qubits: 8497017 total, runtime: 6368600045331 ns, service_window: 0 .. 6368600045331 ns, gates: 1975969 total, factories: 27 total, decoders: 2723 total, classical_data_bandwidth: 3964688 bits/us, qubit_routing_bandwidth: 129276 qubits/us, ancilla_bandwidth: 6849024 qubits/us }
-

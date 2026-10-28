@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.PlacedSparseReplay
+import FormalRV.Compile.Lowering.Scoped.Placed.PlacedSparseReplay
 import FormalRV.Examples.CompilerExport.ScopedLoopExit
 import FormalRV.Examples.CompilerExport.LoopContinuationFixture
 

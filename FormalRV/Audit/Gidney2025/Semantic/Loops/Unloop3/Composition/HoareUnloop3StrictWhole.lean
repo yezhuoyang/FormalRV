@@ -1,9 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictFamily
 
 /-!
-Reverse step as one channel: the strict wrap sign on family labels, the saved-reading phase, and
-the whole strict step on the input family.
+# Strict reverse step of the third loop as one channel
+
+This module assembles the third loop's strict reverse step `strictStep` as one channel. It proves the strict
+wrap sign on family labels (`strict_wrap_sign`), the saved-reading phase (`step_saved_phase`), statements
+3-23 with the record band forgotten (`step_pure`), and `step_whole`: on an input family, each input pair
+with agreeing saved bits keeps its amplitude times the saved bit's wrap phase of both inputs.
 -/
+
+open FormalRV.Audit.Gidney2025.HoareLoop3CopyContract (copyC)
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -103,7 +109,7 @@ variable (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (sTab : Nat → Nat
   (hpp : ∀ k < 2 ^ (2 * v "w3"), f (v "ppBase" + k) = false)
   (hrec : ∀ k < lkRecords v, f (v "cb" + k) = false)
   (hin : mxSubInput v (fun _ ↦ 0) f)
-  (hcl : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v, f p.1 = p.2)
+  (hcl : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v, f p.1 = p.2)
   (hacc : accW v f < v "modulus")
 include h hfirst hsecond hmod hs hpp hrec hin hcl hacc
 
@@ -179,12 +185,12 @@ theorem c15L_family (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (sTab : 
     (hppf : ∀ k < 2 ^ (2 * v "w3"), f (v "ppBase" + k) = false)
     (hrecf : ∀ k < lkRecords v, f (v "cb" + k) = false)
     (hinf : mxSubInput v (fun _ ↦ 0) f)
-    (hclf : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v, f p.1 = p.2)
+    (hclf : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v, f p.1 = p.2)
     (haccf : accW v f < v "modulus")
     (hppg : ∀ k < 2 ^ (2 * v "w3"), g (v "ppBase" + k) = false)
     (hrecg : ∀ k < lkRecords v, g (v "cb" + k) = false)
     (hing : mxSubInput v (fun _ ↦ 0) g)
-    (hclg : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v, g p.1 = p.2)
+    (hclg : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v, g p.1 = p.2)
     (haccg : accW v g < v "modulus") :
     c15L v aenv (fun _ ↦ 0) q (lsLabel v aenv f) (lsLabel v aenv g) =
       (if f (v "cb" + v "rOff") = g (v "cb" + v "rOff") then
@@ -233,7 +239,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported pairSum pairKernel)
 open scoped BigOperators ComplexOrder
 
@@ -252,7 +258,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
   (cAB : Ctx) (hcAB : ∀ n, cAB.lookupVar n = (addbackValues v n : ℂ))
   (hrAB : cAB.recBase = 3 * (v "ell" + 2))
@@ -311,7 +317,7 @@ theorem step_saved_phase (htable : ∀ n, table n = 0) (sTab : Nat → Nat)
   refine Finset.sum_congr rfl (fun q _ ↦ Finset.sum_congr rfl (fun x hx ↦
     Finset.sum_congr rfl (fun x' hx' ↦ ?_)))
   have hcl (y : ι) (hy : y ∈ S) :
-      ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v, lab y p.1 = p.2 :=
+      ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v, lab y p.1 = p.2 :=
     fun p hp' ↦ clean y hy p (by simp only [List.mem_append] at hp' ⊢; tauto)
   rw [c15L_family v h aenv sTab hfirst hsecond hmod hs q (lab x) (lab x')
     (hpp x hx) (hrec x hx) (hin x hx) (hcl x hx) (hacc x hx)
@@ -448,7 +454,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 
@@ -472,11 +478,11 @@ theorem band_agree (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (q : R15 
     (hppf : ∀ k < 2 ^ (2 * v "w3"), f (v "ppBase" + k) = false)
     (hrecf : ∀ k < lkRecords v, f (v "cb" + k) = false)
     (hinf : mxSubInput v (fun _ ↦ 0) f)
-    (hclf : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v, f p.1 = p.2)
+    (hclf : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v, f p.1 = p.2)
     (hppg : ∀ k < 2 ^ (2 * v "w3"), g (v "ppBase" + k) = false)
     (hrecg : ∀ k < lkRecords v, g (v "cb" + k) = false)
     (hing : mxSubInput v (fun _ ↦ 0) g)
-    (hclg : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v, g p.1 = p.2)
+    (hclg : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v, g p.1 = p.2)
     (hsv : f (v "cb" + v "rOff") = g (v "cb" + v "rOff")) (w : Nat) (hw : w ∈ stepBand v) :
     HoareLoop3CoherentCopies.uncopied v (s15LabelL v aenv q (lsLabel v aenv f)) w =
       HoareLoop3CoherentCopies.uncopied v (s15LabelL v aenv q (lsLabel v aenv g)) w := by
@@ -498,7 +504,7 @@ theorem band_agree (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (q : R15 
   -- the two admitted statement-4 labels
   have prep (u : Nat → Bool) (hpp : ∀ k < 2 ^ (2 * v "w3"), u (v "ppBase" + k) = false)
       (hrec : ∀ k < lkRecords v, u (v "cb" + k) = false) (hin : mxSubInput v (fun _ ↦ 0) u)
-      (hcl : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v, u p.1 = p.2) :
+      (hcl : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v, u p.1 = p.2) :
       Meets (extCells v) (lsLabel v aenv u) ∧
         (∀ x, x < v "dim" → v "ppBase" + 2 ^ (2 * v "w3") ≤ x →
           v "helpBase" + 3 * (v "ell" + 1) ≤ x → lsLabel v aenv u x = u x) :=
@@ -628,7 +634,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
   (cAB : Ctx) (hcAB : ∀ n, cAB.lookupVar n = (addbackValues v n : ℂ))
   (hrAB : cAB.recBase = 3 * (v "ell" + 2))
@@ -712,7 +718,7 @@ theorem step_pure (htable : ∀ n, table n = 0) (sTab : Nat → Nat)
     (fun _ ↦ rfl) sTab hfirst hsecond hmod hs hacc
   dsimp only at hsp
   have hcl (y : ι) (hy : y ∈ S) :
-      ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v, lab y p.1 = p.2 :=
+      ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v, lab y p.1 = p.2 :=
     fun p hp' ↦ clean y hy p (by simp only [List.mem_append] at hp' ⊢; tauto)
   have lin {τ : Type} (T : Finset τ) (X : τ → DensityMat (v "dim")) :
       forgetRest (v "dim") B (∑ t ∈ T, X t) = ∑ t ∈ T, forgetRest (v "dim") B (X t) :=
@@ -752,7 +758,7 @@ theorem step_pure (htable : ∀ n, table n = 0) (sTab : Nat → Nat)
     · exact fun w hw ↦ band_agree v h aenv q0 (lab x) (lab x') (hpp x hx) (hrec x hx)
         (hin x hx) (hcl x hx) (hpp x' hx') (hrec x' hx') (hin x' hx') (hcl x' hx') hsx w hw
   rw [lin, lin]
-  simp only [lin, FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+  simp only [lin, forgetRest_smul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [Finset.sum_comm]
@@ -789,7 +795,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 
@@ -797,7 +803,7 @@ open scoped BigOperators ComplexOrder
 products, vents and releases, and the two uncopies. -/
 noncomputable def strictStep (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) :
     BaseCom (v "dim") :=
-  .useq (.useq (copyCmd v true) (copyCmd v false))
+  .useq (.useq (copyC v true) (copyC v false))
     (.useq (step14Cmd v aenv) (.useq (condCmd v aenv) (.useq (suffixCmd v tb)
       (uncopyCmd v))))
 
@@ -816,7 +822,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
   (cAB : Ctx) (hcAB : ∀ n, cAB.lookupVar n = (addbackValues v n : ℂ))
   (hrAB : cAB.recBase = 3 * (v "ell" + 2))
@@ -874,9 +880,9 @@ theorem step_whole (lab0 : ι → Nat → Bool)
       c_eval (uncopyCmd v) (c_eval (suffixCmd v tb) (c_eval (condCmd v aenv)
         (c_eval (step14Cmd v aenv) (superOf (v "dim") S a lab)))) := by
     show c_eval (uncopyCmd v) (c_eval (suffixCmd v tb) (c_eval (condCmd v aenv)
-      (c_eval (step14Cmd v aenv) (c_eval (.useq (copyCmd v true) (copyCmd v false))
+      (c_eval (step14Cmd v aenv) (c_eval (.useq (copyC v true) (copyC v false))
         (superOf (v "dim") S a lab0))))) = _
-    rw [show c_eval (.useq (copyCmd v true) (copyCmd v false)) (superOf (v "dim") S a lab0) =
+    rw [show c_eval (.useq (copyC v true) (copyC v false)) (superOf (v "dim") S a lab0) =
       superOf (v "dim") S a (fun x ↦ HoareLoop3CoherentCopies.copied v (lab0 x)) from hcp, hlab]
   rw [hstep]
   exact step_pure F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow clean cAB

@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCallBoundary
 import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 
-/-! Call provenance for raw compiler output and the existing printed artifact normalization.
-This is syntax provenance only. Actual target semantics are still constructed by the
-producer and tied to the chosen artifact by its full scoped-execution pin. -/
+/-!
+# Call provenance for raw and printed compiler output
+
+This module records call provenance for raw compiler output and the printed artifact normalization:
+`Linked`, `Linked.of_raw` and `Linked.of_printed`. This is syntax provenance only; actual target
+semantics are constructed by the producer and tied to the chosen artifact by its full scoped-execution
+pin.
+-/
 
 set_option autoImplicit false
 

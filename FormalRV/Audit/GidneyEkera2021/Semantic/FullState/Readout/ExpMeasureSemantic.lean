@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
 
+/-!
+# The whole row of `gExpAllMeasure` with its outcomes
+
+This module proves the authored row of `gExpAllMeasure`, `outcomes` included, for the leaf's own command
+(`er_semantic`). At each word the row's input is that word alone (`valid_allCells`), so the leaf's output
+is the post word and the records read the exponent word with probability `1` (`bandReadsProb_word`,
+`er_outcomes`). The record band is read from the row's record base and the gadget's declared width.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -53,7 +62,7 @@ theorem er_outcomes :
     newEM.outcomes = .prCmp (.range .c ((SExpr.var "cb").sub ((SExpr.var "expWire").add emN))
       (((SExpr.var "cb").add emN).sub ((SExpr.var "expWire").add emN))) emE .eq (.lit 1) := rfl
 
-/-- ★★ **`gExpAllMeasure`'s authored row, `outcomes` included**, for the leaf's own command. -/
+/-- **`gExpAllMeasure`'s authored row, `outcomes` included**, for the leaf's own command. -/
 theorem er_semantic (F dim wE xw nM cb : Nat) (c : Ctx)
     (hc : Binds c (erBinds dim wE xw nM cb)) (hrb : c.recBase = xw + nM * wE) :
     underBinders newDefs (F + 3) newEM.binders c (fun cc ↦
@@ -87,9 +96,9 @@ theorem er_semantic (F dim wE xw nM cb : Nat) (c : Ctx)
     simp only [outcomesHolds]
     have hcz' := hcz
     have vn := emN_value (F + 3) _ (hcz'.get "wExp" wE) (hcz'.get "numMults" nM)
-    have vrn := valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcz'.get "expWire" xw)) vn
+    have vrn := evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcz'.get "expWire" xw)) vn
     have vlo := valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcz'.get "cb" cb)) vrn (by omega)
-    have vhi := valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    have vhi := valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (hcz'.get "cb" cb)) vn) vrn (by omega)
     have hw : Band.wires newDefs (F + 3) (c.withVar "z" (z : ℂ))
         (.range .c ((SExpr.var "cb").sub ((SExpr.var "expWire").add emN))

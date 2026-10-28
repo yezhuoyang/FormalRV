@@ -3,7 +3,7 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckPPMToCircCoverage.lean
 
-  ★★★ THIS IS THE AUDIT, AND IT IS THE OWNER'S STANDARD STATED AS A SCRIPT:
+  THIS IS THE AUDIT, AND IT IS THE OWNER'S STANDARD STATED AS A SCRIPT:
 
       *list the leaves your model refuses; if the interesting ones are on that list, you have not
       proved what you think.*
@@ -13,7 +13,7 @@
   `.call`.  A docstring asserting "none of those occurs in the corpus" is worth nothing; this walks
   all fourteen artifacts, every gadget body and every program, and COUNTS them.
 
-  ⚠⚠ AND IT REPORTS THE REFUSALS BY KIND, not a pass/fail.  A single number would hide which leaf
+  AND IT REPORTS THE REFUSALS BY KIND, not a pass/fail.  A single number would hide which leaf
   is responsible, and the five are not equally interesting: a surviving `.rot` would mean `injectT`
   did not run (a real defect), while a `.call` is the boundary `Circ.toBaseCom` itself already has.
 -/
@@ -42,7 +42,7 @@ def Refused.add (a b : Refused) : Refused :=
 
 def Refused.total (r : Refused) : Nat := r.rot + r.pRot + r.frmC + r.cczP + r.call
 
-/-- ⚠ A WORKLIST, for the reason `eventsIn` cannot lower `Lookup`: per-node recursion over a
+/-- A WORKLIST, for the reason `eventsIn` cannot lower `Lookup`: per-node recursion over a
 corpus-sized AST blows the interpreter stack.  Children are pushed onto the list instead. -/
 partial def refusedIn (acc : Refused) : List QParamPPMAST → Refused
   | []      => acc
@@ -55,7 +55,7 @@ partial def refusedIn (acc : Refused) : List QParamPPMAST → Refused
       | .call _ _ _           => refusedIn { acc with call := acc.call + 1 } ps
       | .app a b | .ite _ a b => refusedIn acc (a :: b :: ps)
       | .cond _ b | .embed _ b => refusedIn acc (b :: ps)
-      -- ★ a refused leaf under a negated guard is still refused: walk the body
+      -- a refused leaf under a negated guard is still refused: walk the body
       | .condNot _ b          => refusedIn acc (b :: ps)
       -- not a refused leaf: `allocCircAt` lowers it (`ToCirc.prepAutoCirc`)
       | .prepAutoCcz _        => refusedIn acc ps
@@ -66,7 +66,7 @@ def pad (s : String) (w : Nat) : String := s ++ String.ofList (List.replicate (w
 
 /-- One unit: does it translate BARE and AFTER INLINING, and which leaves stopped it?
 
-⚠ BOTH numbers are reported.  The bare one is the arrow's own reach; the inlined one is the reach
+BOTH numbers are reported.  The bare one is the arrow's own reach; the inlined one is the reach
 once `.call` — a STRUCTURAL boundary, not a physical one — is removed.  Collapsing them into one
 figure would hide which of the two a future regression moved. -/
 def unitLine (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : String × Bool × Bool × Refused :=
@@ -76,7 +76,7 @@ def unitLine (genv : PPMGadgetEnv) (nm : String) (p : QParamPPMAST) : String × 
   (nm, bare, inl, r)
 
 def probe (nm : String) : IO (Nat × Nat × Refused) := do
-  -- ⚠⚠ HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
+  -- HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
   --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
   --   paper row in this report was either an abandoned orphan or an empty string.
   let txt ← try FormalRV.ProgramSource.readText (← resolveQppm nm) catch _ => pure ""
@@ -103,7 +103,7 @@ def probe (nm : String) : IO (Nat × Nat × Refused) := do
     return (inlN, tot, agg)
 
 def main : IO Unit := do
-  -- ⚠⚠ SELF-TEST FIRST.  `refusedIn` returning 0 everywhere and `toCirc` returning `some`
+  -- SELF-TEST FIRST.  `refusedIn` returning 0 everywhere and `toCirc` returning `some`
   --   everywhere would print a perfect score.  Both are shown SEEING a refusal, including one
   --   buried under a loop and a `cond` — the shape a shallow walk misses.
   let buried : QParamPPMAST :=
@@ -118,7 +118,7 @@ def main : IO Unit := do
     return
   IO.println "[self-test] the walk sees a `rot` under a loop+cond, and `toCirc` refuses it: OK"
   IO.println ""
-  -- ⚠ WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
+  -- WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
   let names := corpusUnits
   let mut okN := 0
   let mut tot := 0

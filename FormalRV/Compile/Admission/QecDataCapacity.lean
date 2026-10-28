@@ -1,8 +1,15 @@
 import FormalRV.Compile.Artifact.ArtifactSurface
 
-/-! Resolve one data-register capacity before maintenance and physical totals are derived.
-The typed family is authoritative; a redundant header must agree with it for every valuation.
-An untyped legacy library retains an explicitly unknown capacity. -/
+/-!
+# Data-register capacity of a QEC file
+
+This module resolves one data-register capacity before maintenance and physical totals are derived. `admit`
+returns the `Resolved` family and block count: the typed family is authoritative, and a redundant header
+must agree with it for every valuation (`equal`, `equal_eval`); an untyped legacy library retains an
+explicitly unknown capacity (`legacy`). `typed`, `missing_typed`, `checked` and `physical_exact` state what
+`admit`, `checkFile` and `physical` return.
+-/
+
 namespace FormalRV.Compile.QecDataCapacity
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)

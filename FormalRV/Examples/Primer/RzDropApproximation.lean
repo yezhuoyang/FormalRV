@@ -1,6 +1,7 @@
 import FormalRV.QParamSpecPPM.Semantics.Approximation
 import FormalRV.QParam.ExB_HPhase
 import FormalRV.Descent.LadderProd
+import FormalRV.QParamSpecPPM.GateDictionary.RzDictionary
 
 /-!
 # A concrete approximation: truncate the primer's Rz ladder
@@ -16,13 +17,14 @@ namespace FormalRV.Examples.Primer.RzDropApproximation
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParam.ExB Matrix
+open FormalRV.QParamSpecPPM.RzDictionary (dropRz_error_at rz_channel_lipschitz_at)
 open scoped Matrix.Norms.L2Operator
 
 /-- The actual one-qubit Rz command has the diagonal used by `Descent.ApproxError`. -/
 theorem rz_matrix (θ : ℝ) :
     uc_eval (BaseUCom.Rz θ 0 : BaseUCom 1) =
       Matrix.diagonal ![1, Complex.exp ((θ : ℂ) * Complex.I)] := by
-  rw [uc_eval_Rz_eq_pad, pad_u_dim_eq_one]
+  rw [uc_eval_Rz_eq, pad_u_dim_eq_one]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [rotation, Matrix.diagonal]
 
@@ -163,75 +165,10 @@ theorem dropRz_three_exponent_not_exact :
     (show Real.pi / 8 < Real.pi by linarith [Real.pi_pos])
   linarith
 
-/-- The existing basis-action theorem identifies the actual padded Rz matrix at any wire. -/
-theorem rz_matrix_at (dim q : Nat) (hq : q < dim) (θ : ℝ) :
-    uc_eval (BaseUCom.Rz θ q : BaseUCom dim) = Matrix.diagonal (fun k : Fin (2 ^ dim) =>
-      if nat_to_funbool dim k.val q then Complex.exp ((θ : ℂ) * Complex.I) else 1) := by
-  apply matrix_eq_of_basis_action
-  intro k
-  rw [FormalRV.Descent.LadderProd.diagonal_mul_basis_vector,
-    basis_vector_eq_f_to_vec_nat dim k.val k.isLt, f_to_vec_Rz_uc_eval dim q hq θ]
-
-/-- The full-register Rz norm bound is independent of the spectator-register dimension. -/
-theorem rz_norm_le_one_at (dim q : Nat) (hq : q < dim) (θ : ℝ) :
-    ‖uc_eval (BaseUCom.Rz θ q : BaseUCom dim)‖ ≤ 1 := by
-  rw [rz_matrix_at dim q hq θ]
-  apply FormalRV.Descent.LadderProd.norm_diagonal_le_of_entries _ 1 zero_le_one
-  intro k
-  split <;> simp [Complex.norm_exp]
-
-/-- The same matrix drop bound on the entire register, proved using its existing diagonal
-norm toolkit and chord-to-arc bound. -/
-theorem rz_drop_matrix_error_at (dim q : Nat) (hq : q < dim) (θ : ℝ) :
-    ‖uc_eval (BaseUCom.Rz θ q : BaseUCom dim) - 1‖ ≤ |θ| := by
-  rw [rz_matrix_at dim q hq θ]
-  apply FormalRV.Descent.LadderProd.norm_diagonal_sub_one_le _ _ (abs_nonneg θ)
-  intro k
-  split
-  · exact FormalRV.Framework.ApproxQFT.dropRotationError_le θ
-  · simp
-
-/-- Full-register density error: spectators may be entangled with the rotated data qubit. -/
-theorem dropRz_error_at (dim q : Nat) (hq : q < dim) (θ : ℝ) (ρ : DensityMat dim) :
-    ‖c_eval Com.cskip ρ - c_eval (Com.embedU (BaseUCom.Rz θ q)) ρ‖ ≤
-      (2 * |θ|) * ‖ρ‖ := by
-  let U : DensityMat dim := uc_eval (BaseUCom.Rz θ q)
-  have hδ : ‖(1 : DensityMat dim) - U‖ ≤ |θ| := by
-    rw [norm_sub_rev]
-    exact rz_drop_matrix_error_at dim q hq θ
-  have h := norm_conjugation_sub_le (1 : DensityMat dim) U ρ hδ
-  have hn : ‖(1 : DensityMat dim)‖ + ‖U‖ ≤ 2 := by
-    simpa only [one_add_one_eq_two] using add_le_add
-      FormalRV.Descent.LadderProd.norm_one_le_one (rz_norm_le_one_at dim q hq θ)
-  calc
-    _ ≤ (|θ| * (‖(1 : DensityMat dim)‖ + ‖U‖)) * ‖ρ‖ := by
-      simpa only [c_eval, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one] using h
-    _ ≤ (|θ| * 2) * ‖ρ‖ :=
-      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hn (abs_nonneg θ)) (norm_nonneg _)
-    _ = (2 * |θ|) * ‖ρ‖ := by rw [mul_comm |θ| 2]
-
 /-- An actual local capsule for every valid data-wire address and arbitrary register width. -/
 theorem dropRz_capsule_at (dim q : Nat) (hq : q < dim) (θ : ℝ) :
     ApproxEncapsulatesGateOn [] (Com.cskip : BaseCom dim) (BaseUCom.Rz θ q) id (2 * |θ|) :=
   fun ρ _ => dropRz_error_at dim q hq θ ρ
-
-/-- The full-register Rz density channel does not amplify the chosen norm. -/
-theorem rz_channel_lipschitz_at (dim q : Nat) (hq : q < dim) (θ : ℝ)
-    (σ τ : DensityMat dim) :
-    ‖c_eval (Com.embedU (BaseUCom.Rz θ q)) σ -
-      c_eval (Com.embedU (BaseUCom.Rz θ q)) τ‖ ≤ ‖σ - τ‖ := by
-  let U := uc_eval (BaseUCom.Rz θ q : BaseUCom dim)
-  have hsplit : U * σ * Uᴴ - U * τ * Uᴴ = U * (σ - τ) * Uᴴ := by noncomm_ring
-  change ‖U * σ * Uᴴ - U * τ * Uᴴ‖ ≤ ‖σ - τ‖
-  rw [hsplit]
-  calc
-    _ ≤ (‖U‖ * ‖σ - τ‖) * ‖Uᴴ‖ := (norm_mul_le _ _).trans
-      (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-    _ = (‖U‖ * ‖σ - τ‖) * ‖U‖ := by rw [Matrix.l2_opNorm_conjTranspose]
-    _ ≤ (1 * ‖σ - τ‖) * 1 :=
-      mul_le_mul (mul_le_mul_of_nonneg_right (rz_norm_le_one_at dim q hq θ) (norm_nonneg _))
-        (rz_norm_le_one_at dim q hq θ) (norm_nonneg _) (by positivity)
-    _ = ‖σ - τ‖ := by simp
 
 /-- Arbitrary register size, valid data-wire address, angle, and repetition count; the
 source remains the existing `rzChainCom`, and the proof uses the existing clean fold. -/
@@ -268,7 +205,6 @@ theorem dropRz_exponent_loop_bound_at (dim q : Nat) (hq : q < dim) (n j : Nat) :
 #verify_clean FormalRV.Examples.Primer.RzDropApproximation.dropRz_loop
 #verify_clean FormalRV.Examples.Primer.RzDropApproximation.dropRz_exponent_loop_bound
 #verify_clean FormalRV.Examples.Primer.RzDropApproximation.dropRz_three_exponent_not_exact
-#verify_clean FormalRV.Examples.Primer.RzDropApproximation.rz_matrix_at
 #verify_clean FormalRV.Examples.Primer.RzDropApproximation.dropRz_capsule_at
 #verify_clean FormalRV.Examples.Primer.RzDropApproximation.dropRz_loop_at
 #verify_clean FormalRV.Examples.Primer.RzDropApproximation.dropRz_exponent_loop_bound_at

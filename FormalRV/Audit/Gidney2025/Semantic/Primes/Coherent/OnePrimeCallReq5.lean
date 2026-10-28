@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCallReq3
 
 /-!
-The reverse third loop's `requires` at its call context and every reading, from the unit's
-`requires`.  One clause subtracts past zero at `W3a = 2`, so it is read over `ℤ`.
+# Call `requires` of the reverse third loop at every reading
+
+This module derives the reverse third loop's `requires` at its call context `ctx5` and at every reading from
+the unit's `requires` (`req5`). One clause subtracts past zero at `W3a = 2`, so it is read over `ℤ` through
+the integer-value lemmas `HoareUnloop3HalfCells.valZ_sub` and `holds_leZ`.
 -/
 
 set_option autoImplicit false
@@ -22,20 +25,6 @@ open Subst
 
 /-! ### Integer values -/
 
-theorem valZ_of_nat {de : DefEnv} {F : Nat} {c : Ctx} {e : SExpr} {n : Nat}
-    (h : SExpr.evalF de F c e = ((n : ℕ) : ℂ)) : SExpr.evalF de F c e = (((n : ℤ)) : ℂ) := by
-  rw [h]; push_cast; rfl
-
-theorem valZ_add (de : DefEnv) (F : Nat) (c : Ctx) (a b : SExpr) (x y : ℤ)
-    (ha : SExpr.evalF de F c a = (x : ℂ)) (hb : SExpr.evalF de F c b = (y : ℂ)) :
-    SExpr.evalF de F c (.add a b) = ((x + y : ℤ) : ℂ) := by
-  simp only [SExpr.evalF, ha, hb]; push_cast; ring
-
-theorem valZ_sub (de : DefEnv) (F : Nat) (c : Ctx) (a b : SExpr) (x y : ℤ)
-    (ha : SExpr.evalF de F c a = (x : ℂ)) (hb : SExpr.evalF de F c b = (y : ℂ)) :
-    SExpr.evalF de F c (.sub a b) = ((x - y : ℤ) : ℂ) := by
-  simp only [SExpr.evalF, ha, hb]; push_cast; ring
-
 theorem valZ_mul (de : DefEnv) (F : Nat) (c : Ctx) (a b : SExpr) (x y : ℤ)
     (ha : SExpr.evalF de F c a = (x : ℂ)) (hb : SExpr.evalF de F c b = (y : ℂ)) :
     SExpr.evalF de F c (.mul a b) = ((x * y : ℤ) : ℂ) := by
@@ -49,10 +38,10 @@ theorem holds_leZ (de : DefEnv) (F : Nat) (c : Ctx) (l r : SExpr) (a b : ℤ)
 /-- the integer value tree of a clause: sums, differences and products over `ℤ`, every other
 node a natural value -/
 macro "valz " hv:term "," hw:term : tactic => `(tactic| repeat' (first
-  | apply valZ_add
-  | apply valZ_sub
+  | apply HoareUnloop3HalfCells.valZ_add
+  | apply HoareUnloop3HalfCells.valZ_sub
   | apply valZ_mul
-  | (apply valZ_of_nat; valn $hv, $hw)))
+  | (apply HoareUnloop3HalfCells.valZ_nat; valn $hv, $hw)))
 
 /-! ### The call context -/
 
@@ -96,7 +85,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String → Nat
   (hr : SProp'.holds gDefs FL c oprow.requires) (m : Nat) (α : ℕ → ℂ)
 include hFL hv hT N hr
 
-/-- ★ the reverse third loop's `requires` at its call context, at every reading -/
+/-- the reverse third loop's `requires` at its call context, at every reading -/
 theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
     (ampC ((ctx5 TB c v).withVar "rec" (m : ℂ)) α) draftTop.requires := by
   show SProp'.holds gDefs FL _ draftTop.requires
@@ -168,15 +157,15 @@ theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
   have e1 : bindValues (w5v TB v) "rec" m "cb" = cb5 v := rfl
   have e2 : bindValues (w5v TB v) "rec" m "recBase" = rb v := rfl
   have e3 : bindValues (w5v TB v) "rec" m "modulus" = TB.pr (v "i") := rfl
-  have h5 : cb5 v = v "cb" + v "W1" * HoareLoop1LookupContract.recordStride v + l2W v + l3W v +
-      l4W v := by unfold cb5 cb4 cb3 cb2; omega
+  have h5 : cb5 v = v "cb" + v "W1" * HoareLoop1LookupContract.recordStride v + l2W v + HoareLoop3Coherent.spanN v +
+      HoareUnloop3RecordSource.fourthWidth v := by unfold cb5 cb4 cb3 cb2; omega
   -- the clause read over `ℤ`
   have hZ : SProp'.holds gDefs FL c5 (conj 17 draftTop.requires) := by
     have hN : v "top" + (v "W3a" - 2) * (v "W3b" * (2 ^ (2 * v "w3") - 2 * v "w3" +
-        3 * v "ell") + v "ell" + 1) + 2 * v "ell" + 2 + l4W v ≤
+        3 * v "ell") + v "ell" + 1) + 2 * v "ell" + 2 + HoareUnloop3RecordSource.fourthWidth v ≤
         cb5 v + (v "W3b" * (2 ^ (2 * v "w3") - 2 * v "w3" + 3 * v "ell") + v "ell" + 1) := by
-      rw [h5]; unfold l3W; omega
-    unfold l4W at hN
+      rw [h5]; unfold HoareLoop3Coherent.spanN; omega
+    unfold HoareUnloop3RecordSource.fourthWidth at hN
     have s1 : 2 ≤ v "W3a" := N.W3a2
     have s2 : 2 * v "w3" ≤ 2 ^ (2 * v "w3") := by omega
     have s3 : v "w4" ≤ 2 ^ v "w4" := by omega
@@ -196,7 +185,7 @@ theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
     ?_, hl22, hl23, hl24, hl25, ?_⟩
   all_goals first
     | (apply holds_le <;> valnx hvv, hw, hpA
-       all_goals first | omega | (simp only [e1, e2, e3, l3W, l4W, u3W] at *; omega))
+       all_goals first | omega | (simp only [e1, e2, e3, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, u3W] at *; omega))
     | (apply holds_lt <;> valnx hvv, hw, hpA
        all_goals first | omega | (simp only [e1, e2, e3] at *; omega))
     | (apply holds_eq <;> valnx hvv, hw, hpA

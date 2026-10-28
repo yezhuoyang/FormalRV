@@ -1,26 +1,23 @@
-/-
-  FormalRV.QEC.Codes.LiftedProduct.LPChain — the lifted-product family's
-  END-TO-END test case (see `../README.md` for the pipeline charter).
-
-  The code: `lpTiny = liftedProduct 3 [[[0],[1]]] 1 2` — [[15, 3, d]]
-  (3 logical qubits COMPUTED; d asserted 3, consumed only by the
-  `3·τ_s ≥ 2d` bound with τ_s = 2).
-
-  The paper-scale LP corpus (lp16/lp20/lp24, 2610–5278 columns) stays in
-  `QEC/Instances.lean`: `well_shaped` is closed parametrically
-  (`LPInstancesValid`, via `liftedProduct_well_shaped`), the `css_condition`
-  at that scale is the documented open `LPCssCondition` programme.  This
-  folder demonstrates the FULL chain on the family's kernel-checkable member.
-
-  No Mathlib.  No `sorry`; no project axioms (kernel `decide` throughout).
--/
-
 import FormalRV.QEC.LatticeSurgery.XSurgeryBuilder
 import FormalRV.QEC.Circuit.CircuitSemantics
 import FormalRV.QEC.Circuit.ExtractionCount
 import FormalRV.QEC.LogicalFinder
 import FormalRV.QEC.StabilizerCode
 import FormalRV.QEC.LPInstancesValid
+
+/-!
+# End-to-end lifted-product pipeline on the 15-qubit code `lpTiny`
+
+This module runs the full pipeline on `lpTiny = liftedProduct 3 [[[0],[1]]] 1 2`, a 15-qubit
+lifted-product code small enough for kernel `decide`. It proves the code well shaped and CSS
+(`lpTiny_stabilizer_valid`), computes its three logical operators (`lpTiny_k`,
+`lpTiny_lx_certified`), and builds and verifies an X̄ lattice-surgery gadget
+(`lpTinyXSurgery_verifies`). It then shows that the compiled extraction circuit measures the merged
+code and reads out the logical (`lpTiny_circuit_measures_merged`, `lpTiny_circuit_readout`), takes
+its width, CNOT and measurement counts from the parametric counting theorems, and schedules two
+parallel measurements in 2 cycles (`lp_par_duration`). `lp_corpus_well_shaped` re-exports the
+well-shapedness of the paper-scale codes `lp16`, `lp20` and `lp24` from `LPInstancesValid`.
+-/
 
 set_option maxRecDepth 16384
 
@@ -48,7 +45,7 @@ theorem lp_corpus_well_shaped :
     ∧ FormalRV.QEC.Instances.lp24.well_shaped = true :=
   FormalRV.QEC.LPInstancesValid.lp_codes_well_shaped
 
-/-! ## 2. Logical operators, COMPUTED -/
+/-! ## 2. Logical operators, computed -/
 
 theorem lpTiny_k : numLogicals lpTiny = 3 := by decide
 theorem lpTiny_lx_genuine : logicalX_genuine lpTiny = true := by decide
@@ -112,7 +109,7 @@ theorem lpTiny_circuit_readout (signs : List Bool)
   extraction_measures_readout lpTinyXSurgery (by decide) signs
     (by decide) (by decide) hsig (by decide)
 
-/-! ## 5. Independent resource counts — via the PARAMETRIC theorems -/
+/-! ## 5. Independent resource counts — via the parametric theorems -/
 
 theorem lpTiny_circuit_width :
     FormalRV.Resource.widthC

@@ -1,8 +1,14 @@
 import FormalRV.QParamSys.FromSys
 import FormalRV.Verifier.ProofGate
 
-/-! Resource-bearing lists share the QEC delimiter reader. Commas inside table maxima
-and brackets inside table reads must not split fields or erase gadget capacities. -/
+/-!
+# Table maxima and table reads in resource-bearing lists
+
+Resource-bearing lists share the QEC delimiter reader. This module's executable checks (`call_read`,
+`sites_read`, `bands_read`, `totals_read`, `gadget_preserves_totals` and the refusal checks) show that
+commas inside table maxima and brackets inside table reads do not split fields or erase gadget
+capacities.
+-/
 namespace FormalRV.QParamSys.TableMaxRoundTrip
 open Parser FormalRV.System.SysProg FormalRV.QEC.Parametric
 

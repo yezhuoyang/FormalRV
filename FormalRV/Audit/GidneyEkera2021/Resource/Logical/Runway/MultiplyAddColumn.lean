@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.LoadedAddColumn
 
+/-!
+# Runway resource column: one multiplication pass with folded runways
+
+This module proves the runway resource column of `gMultiplyAddRwLoaded`
+(`gMultiplyAddRwLoaded_rw_R_count_parsed_holds`): one pass folds the source's runways, runs the unchanged
+window loop over the loaded lookup-addition with a folded window, and unfolds (`maRwCost`). Its `toffoli`
+line adds `toffFoldPair` and its `clifford` line `cliffFoldPair`; `maSum_value` evaluates the per-window
+`clifford` sum.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -215,8 +225,8 @@ theorem maSum_value (F : Nat) (c : Ctx) (ps : String) (hps : ps ≠ "k")
     le_trans (Nat.mul_le_mul_right wm (by omega)) hnw
   have hvw := vwWidth_value (F + 2) ck _ _ _ b g p hb hg (xs _ _ (u _ (by decide) _ hbv) _)
     (xs _ _ (u _ (by decide) _ hgv) _) (xs _ _ (u _ (by decide) _ hpv) _)
-  have hmin := valN_min _ _ _ _ _ _ _ (xs _ _ (u _ (by decide) _ hwm) _)
-    (valN_sub _ _ _ _ _ _ _ hvw (valN_mul _ _ _ _ _ _ _ (xs _ _ lk _)
+  have hmin := FormalRV.QParamSpec.QParamSpec.evalF_min_nat _ _ _ _ _ _ _ (xs _ _ (u _ (by decide) _ hwm) _)
+    (valN_sub _ _ _ _ _ _ _ hvw (evalF_mul_nat _ _ _ _ _ _ _ (xs _ _ lk _)
       (xs _ _ (u _ (by decide) _ hwm) _)) hk')
   have hcl : SExpr.evalF ResourceProof.geDefs (F + 6) ck (.app "cliffLookupAdd" [.add (.var "wExp")
       (.var "wMul"),
@@ -225,18 +235,18 @@ theorem maSum_value (F : Nat) (c : Ctx) (ps : String) (hps : ps ≠ "k")
       ((cliffLookupAddN (we + wm) Wv b g p (((2 * mv + passv) * nwm + k) * tsz) tT : ℕ) :
         ℂ) := by
     exact ResourceProof.cliffLookupAdd_value F ck _ _ _ _ _ _ (we + wm) Wv b g p _ tT
-      (by omega) (fun f ↦ valN_add _ _ _ _ _ _ _ (xg _ _ (u _ (by decide) _ hwe) f)
+      (by omega) (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (xg _ _ (u _ (by decide) _ hwe) f)
         (xg _ _ (u _ (by decide) _ hwm) f))
       (xg _ _ (u _ (by decide) _ hW)) (xg _ _ (u _ (by decide) _ hbv))
       (xg _ _ (u _ (by decide) _ hgv)) (xg _ _ (u _ (by decide) _ hpv))
-      (fun f ↦ valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+      (fun f ↦ evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
           (xg _ _ (u _ (by decide) _ hmv) f)) (xg _ _ (u _ hps _ hpass) f))
         (xg _ _ (u _ (by decide) _ hnwm) f)) (xg _ _ lk f)) (xg _ _ (u _ (by decide) _ hts) f))
       harrT
-  exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (xs _ _ (u _ (by decide) _ hwe) _))
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hmin)) hcl
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (xs _ _ (u _ (by decide) _ hwe) _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hmin)) hcl
 
 def tfpBody : SExpr :=
   .mul (.mul (.lit 2) (.sub (.app "pieceCount" [.var "bits", .var "gSep"]) (.lit 1)))
@@ -277,10 +287,10 @@ theorem foldPair_values (F : Nat) (c : Ctx) (b g p : Nat) (hb : 0 < b) (hg : 0 <
         fun f ↦ by
       rw [evalF_var_any]; simp [c1, Ctx.lookupVar]
     unfold tfpBody
-    exact valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
-      (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) c1 b g hg lb lg) (valN_lit _ _ _ _) hP1))
-      (app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup (F + 2) c1 _ _
-        (valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (lp _) (lg _) hgp) (valN_lit _ _ _ _)))
+    exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+      (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) c1 b g hg lb lg) (evalF_lit_any _ _ _ _) hP1))
+      (app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup (F + 2) c1 _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (lp _) (lg _) hgp) (evalF_lit_any _ _ _ _)))
   · rw [evalF_app_any ResourceProof.geDefs (F + 3) c _ _ _ _ res_cliffFoldPair_lookup]
     simp only [List.map_cons, List.map_nil, valN_var _ _ _ _ _ hbv, valN_var _ _ _ _ _ hgv,
       valN_var _ _ _ _ _ hpv, List.zip_cons_cons, List.zip_nil_right, List.cons_append,
@@ -295,10 +305,10 @@ theorem foldPair_values (F : Nat) (c : Ctx) (b g p : Nat) (hb : 0 < b) (hg : 0 <
         fun f ↦ by
       rw [evalF_var_any]; simp [c1, Ctx.lookupVar]
     unfold cfpBody
-    exact valN_mul _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) c1 b g hg lb lg) (valN_lit _ _ _ _) hP1)
-      (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 14)
-        (valN_sub _ _ _ _ _ _ _ (lp _) (lg _) hgp)) (valN_lit _ _ _ _))
+    exact evalF_mul_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) c1 b g hg lb lg) (evalF_lit_any _ _ _ _) hP1)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 14)
+        (valN_sub _ _ _ _ _ _ _ (lp _) (lg _) hgp)) (evalF_lit_any _ _ _ _))
 
 /-! ### The `gMultiplyAddRwLoaded` column -/
 
@@ -368,7 +378,7 @@ theorem gMultiplyAddRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv passv nwm 
     valN_var ResourceProof.geDefs f c s x h
   have lws : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "wExp") (.var "wMul")) =
       ((we + wm : ℕ) : ℂ) := fun f ↦
-    valN_add _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f) (xg _ _ (look "wMul" wm (by simp))
+    evalF_add_nat _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f) (xg _ _ (look "wMul" wm (by simp))
         f)
   have ht : SExpr.evalF ResourceProof.geDefs 64 c (.app "toffLookupAdd"
       [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"]) =
@@ -394,22 +404,22 @@ theorem gMultiplyAddRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv passv nwm 
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · show ((maRwCost we wm Wv b g p mv passv nwm tsz tT).toff : ℤ) = _
     rw [f1]
-    exact toI_of_natCast_eq (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hnv ht) htf)
+    exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hnv ht) htf)
   · show ((maRwCost we wm Wv b g p mv passv nwm tsz tT).t : ℤ) = _
     rw [f2]
-    exact toI_of_natCast_eq (valN_mul _ _ _ _ _ 7 _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hnv ht) htf))
+    exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hnv ht) htf))
   · show ((maRwCost we wm Wv b g p mv passv nwm tsz tT).cliff : ℤ) = _
     rw [f3]
-    exact toI_of_natCast_eq (valN_add _ _ _ _ _ _ _ hcf hsum)
+    exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _ hcf hsum)
   · show ((maRwCost we wm Wv b g p mv passv nwm tsz tT).rot : ℤ) = _
     rw [f4]
-    exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+    exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · show ((maRwCost we wm Wv b g p mv passv nwm tsz tT).meas : ℤ) = _
     rw [f5]
-    exact toI_of_natCast_eq (valN_mul _ _ _ _ _ _ _ hnv hme)
+    exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ _ _ hnv hme)
 
-/-- ★ the `gMultiplyAddRwLoaded` column -/
+/-- the `gMultiplyAddRwLoaded` column -/
 theorem gMultiplyAddRwLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p mv passv nwm tsz : Nat)
     (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hgp : g ≤ p)
     (hnw : (nwm - 1) * wm ≤ vwWidthN ((b + g - 1) / g) g p) (hw2 : 2 ≤ we + wm) (env : VarEnv)

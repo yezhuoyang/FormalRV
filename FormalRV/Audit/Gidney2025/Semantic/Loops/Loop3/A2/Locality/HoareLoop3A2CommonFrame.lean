@@ -1,6 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3WriterAlgebra
 
-/-! The common source writer names every region changed by the coherent channel. -/
+/-!
+# Regions named by the common A2 source writer
+
+This module shows that the common source writer names every region changed by the coherent channel:
+`common_wires` reads its wires, `helper_mem`, `flag_mem`, `address_mem` and `product_mem` place the
+helper, the flag, the address and the product band among them, and `frame` gives the resulting frame.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -31,9 +37,9 @@ theorem flag_mem (F : Nat) (c : Ctx) (v : String → Nat)
     v "helpBase" + ModAddBackRow.flagW (v "ell") ∈
       Writer.wires gDefs F c (common e) := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have he := valN_add gDefs F c _ _ _ 2 (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-    (valN_mul _ _ _ _ _ 3 _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ 1 (vv "ell") (valN_lit _ _ _ _)))) (valN_lit _ _ _ _)
+  have he := evalF_add_nat gDefs F c _ _ _ 2 (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+    (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ 1 (vv "ell") (evalF_lit_any _ _ _ _)))) (evalF_lit_any _ _ _ _)
   have hm : v "helpBase" + ModAddBackRow.flagW (v "ell") ∈
       Band.wires gDefs F c (.one .q flagExpr) := by
     rw [flagExpr, wires_one_q _ _ _ _ _ he]
@@ -46,8 +52,8 @@ theorem address_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (i : Nat) (hi : i < 2 * v "w3") :
     v "addrBase" + i ∈ Writer.wires gDefs F c (common e) := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have he := valN_add gDefs F c _ _ _ _ (vv "addrBase")
-    (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "w3"))
+  have he := evalF_add_nat gDefs F c _ _ _ _ (vv "addrBase")
+    (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "w3"))
   have hm : v "addrBase" + i ∈ Band.wires gDefs F c addressBand := by
     rw [addressBand, wires_range_q _ _ _ _ _ _ _ (vv "addrBase") he,
       Nat.add_sub_cancel_left]
@@ -60,9 +66,9 @@ theorem product_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (i : Nat) (hi : i < 2 ^ (2 * v "w3")) :
     v "ppBase" + i ∈ Writer.wires gDefs F c (common e) := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have he := valN_add gDefs F c _ _ _ _ (vv "ppBase")
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "w3")))
+  have he := evalF_add_nat gDefs F c _ _ _ _ (vv "ppBase")
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "w3")))
   have hm : v "ppBase" + i ∈ Band.wires gDefs F c productBand := by
     rw [productBand, wires_range_q _ _ _ _ _ _ _ (vv "ppBase") he,
       Nat.add_sub_cancel_left]

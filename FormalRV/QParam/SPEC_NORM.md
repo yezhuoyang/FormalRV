@@ -5,7 +5,7 @@ PRIORITY, so that two people (or two agents) writing a spec for the same gadget 
 obligations in the same order, and a missing obligation is *visible as a missing line* rather than
 silently absent.
 
-⚠ **The rule that motivates all of this:** the reason this project accumulated sixteen semantics and five
+**The rule that motivates all of this:** the reason this project accumulated sixteen semantics and five
 overlapping spec systems is that each author wrote down the obligations *they* cared about. A fixed
 format makes omission conspicuous.
 
@@ -40,7 +40,7 @@ same as none.
 reused).
 
 **Why separate:** the resource path and the correctness path are independent below `elab`; they share
-only elaboration. A resource claim never touches the state semantics. ⚠ **`depth` is a parallelism
+only elaboration. A resource claim never touches the state semantics. **`depth` is a parallelism
 claim**: where depth is below the gate count, the wire-disjointness is part of the obligation.
 
 ### 5. `N` — NON-VACUITY — **guards all of the above**

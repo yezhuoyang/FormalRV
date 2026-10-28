@@ -1,6 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationCall
 
+/-!
+# The parsed row of `gMultiplicationRwLoaded` with runways
+
+This module parses the runway multiplication (`rwMul`) and states its row: it pins the runway defines
+`rwMulP` and `rwMulW` (`new_rwMulP_lookup`, `new_rwMulW_lookup`), defines the row's words (`rmPreE`,
+`rmQE`) and proves its binders, assumes and ensures (`rm_binders`, `rm_assumes`, `rm_ensures`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -58,9 +66,9 @@ theorem rwPassApp_value (F Fq : Nat) (cc : Ctx) (X Y : SExpr)
     valN_var newDefs (F + 3 * ((bits + G - 1) / G - 1) + 9) cc s n h
   exact rwPass_value F cc _ bits G L wE wM x y e m pass nW tSize T harrT hb hg hGL (by
     simp only [rwPassApp, List.map_cons, List.map_nil, v _ _ hB, v _ _ hG, v _ _ hL, v _ _ hwE,
-      v _ _ hwM, v _ _ he, v _ _ hm, v _ _ hn, v _ _ ht, hX, hY, valN_lit])
+      v _ _ hwM, v _ _ he, v _ _ hm, v _ _ hn, v _ _ ht, hX, hY, evalF_lit_any])
 
-/-- ★ `rwMulP` and `rwMulW` -/
+/-- `rwMulP` and `rwMulW` -/
 theorem rmPW_value (F Fq : Nat) (c : Ctx) (As : List SExpr)
     (bits G L wE wM x y e m nW tSize : Nat) (hFq : Fq = F + 3 * ((bits + G - 1) / G - 1) + 11)
     (T : Nat → Nat) (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) (hb : 0 < bits)
@@ -86,7 +94,7 @@ theorem rmPW_value (F Fq : Nat) (c : Ctx) (As : List SExpr)
       rfl rfl rfl rfl rfl rfl rfl rfl rfl hX hY
   have hm2 : SExpr.evalF newDefs (F + 3 * ((bits + G - 1) / G - 1) + 11) c'
       ((SExpr.var "m").mod (.lit 2)) = ((m % 2 : Nat) : ℂ) :=
-    valN_mod _ _ _ _ _ _ _ (x' "m" m rfl _) (valN_lit _ _ _ 2) (by norm_num)
+    valN_mod _ _ _ _ _ _ _ (x' "m" m rfl _) (evalF_lit_any _ _ _ 2) (by norm_num)
   have inner := fun (X Y : SExpr) (x1 y1 : Nat)
       (hX : ∀ fu, SExpr.evalF newDefs fu c' X = (x1 : ℂ))
       (hY : ∀ fu, SExpr.evalF newDefs fu c' Y = (y1 : ℂ)) ↦
@@ -97,7 +105,7 @@ theorem rmPW_value (F Fq : Nat) (c : Ctx) (As : List SExpr)
     simp only [rwMulParams, List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right,
       List.cons_append, List.nil_append]
     unfold rwMulPBody rmPN
-    refine valN_iteCmp_eq _ _ _ _ _ _ _ (m % 2) 0 _ hm2 (valN_lit _ _ _ _) (fun h ↦ ?_)
+    refine valN_iteCmp_eq _ _ _ _ _ _ _ (m % 2) 0 _ hm2 (evalF_lit_any _ _ _ _) (fun h ↦ ?_)
       (fun h ↦ ?_)
     · rw [if_pos h]
       exact pa (F + 1) (F + 3 * ((bits + G - 1) / G - 1) + 10) (by omega) _ _ 1 _ _
@@ -110,7 +118,7 @@ theorem rmPW_value (F Fq : Nat) (c : Ctx) (As : List SExpr)
     simp only [rwMulParams, List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right,
       List.cons_append, List.nil_append]
     unfold rwMulWBody rmWN
-    refine valN_iteCmp_eq _ _ _ _ _ _ _ (m % 2) 0 _ hm2 (valN_lit _ _ _ _) (fun h ↦ ?_)
+    refine valN_iteCmp_eq _ _ _ _ _ _ _ (m % 2) 0 _ hm2 (evalF_lit_any _ _ _ _) (fun h ↦ ?_)
       (fun h ↦ ?_)
     · rw [if_pos h]
       exact pa (F + 1) (F + 3 * ((bits + G - 1) / G - 1) + 10) (by omega) _ _ 0 _ _
@@ -173,9 +181,9 @@ theorem rmPreE_value (F : Nat) (cc : Ctx) {z : Nat}
         (2 * nW * laM (wE + wM) W) z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 7) cc _ _ _ _ _ cb (2 * nW * laM (wE + wM) W) 0
     (mrClrE_value F cc (rz_of_rm h) hz hg) (valN_var _ _ _ _ _ (h.get "cb" cb))
-    (rmNR_value (F + 3) cc h) (valN_lit _ _ _ _)
+    (rmNR_value (F + 3) cc h) (evalF_lit_any _ _ _ _)
 
-/-- ★ the post word: the two registers hold `rwMulP` and `rwMulW` -/
+/-- the post word: the two registers hold `rwMulP` and `rwMulW` -/
 theorem rmQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     (h : Binds cc (rmBinds dim wE wM W bits g L pb wb ob az eb ew m nWin nW tSize ctrl cb))
     (harrT : ∀ j, cc.lookupArr "T" j = ((T j : Nat) : ℂ))
@@ -189,7 +197,7 @@ theorem rmQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
       SExpr.evalF newDefs fu cc mrPcL = (((bits + g - 1) / g * L : Nat) : ℂ) :=
     fun fu hfu ↦ by
       obtain ⟨F1, rfl⟩ : ∃ F1, fu = F1 + 2 := ⟨fu - 2, by omega⟩
-      exact valN_mul _ _ _ _ _ _ _ (mrPc_value F1 cc (rz_of_rm h) hg)
+      exact evalF_mul_nat _ _ _ _ _ _ _ (mrPc_value F1 cc (rz_of_rm h) hg)
         (v _ _ (h.get "pieceLen" L) (F1 + 2))
   have hA : ∀ Fq, 3 ≤ Fq → rmArgs.map (fun a ↦ SExpr.evalF newDefs Fq cc a) =
       [bits, g, L, wE, wM, getRegN z pb ((bits + g - 1) / g * L),

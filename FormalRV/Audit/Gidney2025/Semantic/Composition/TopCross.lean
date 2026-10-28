@@ -4,11 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Examples.Lookup.RealiserGeneric
 
 /-!
-A positive, Hermitian-preserving linear map that sends two pure inputs to two basis projectors
-sends their cross term onto the two off-diagonal basis entries between them. So the cross term
-vanishes once any wire on which the two basis labels differ is forgotten. This is how a caller
-reads the measured stage `mzDescending` on two members measuring different words: from its
-parsed row at each member alone, by positivity, without the gadget's body.
+# Cross terms of a positive map sending members to basis projectors
+
+This module shows that a positive, Hermitian-preserving linear map that sends two pure inputs to two
+basis projectors sends their cross term onto the two off-diagonal basis entries between them
+(`cross_diag`, `cross_line`), so the cross term vanishes once any wire on which the two basis labels
+differ is forgotten (`cross_forget`). This is how a caller reads the measured stage `mzDescending` on two
+members measuring different words: from its parsed row at each member alone, by positivity, without the
+gadget's body.
 -/
 
 set_option autoImplicit false
@@ -159,18 +162,14 @@ theorem outerOf_diag (a : Nat → Bool) (i : Fin (2 ^ dim)) :
     conjTranspose_apply, f_to_vec_apply]
   split_ifs <;> simp
 
-/-- the basis label of the index of a label -/
-noncomputable def idxOf (a : Nat → Bool) : Fin (2 ^ dim) :=
-  ⟨funbool_to_nat dim a, funbool_to_nat_lt dim a⟩
-
 theorem outerOf_idx (a b : Nat → Bool) :
-    outerOf dim (labelOf dim (idxOf a)) (labelOf dim (idxOf b)) = outerOf dim a b := by
+    outerOf dim (labelOf dim (ReadoutGraphSupport.indexOf dim a)) (labelOf dim (ReadoutGraphSupport.indexOf dim b)) = outerOf dim a b := by
   unfold outerOf
   rw [FormalRV.QParamSpec.SeqBasisWriter.f_to_vec_labelOf,
     FormalRV.QParamSpec.SeqBasisWriter.f_to_vec_labelOf]
   rfl
 
-/-- ★ The cross term of two members sent to two basis projectors vanishes once a wire on which
+/-- The cross term of two members sent to two basis projectors vanishes once a wire on which
 the two projectors differ is forgotten. -/
 theorem cross_forget (Phi : DensityMat dim →ₗ[ℂ] DensityMat dim)
     (hpsd : ∀ X : DensityMat dim, X.PosSemidef → (Phi X).PosSemidef)
@@ -180,31 +179,31 @@ theorem cross_forget (Phi : DensityMat dim →ₗ[ℂ] DensityMat dim)
     (K : List Nat) (hK : ∀ w ∈ K, w < dim) (w : Nat) (hw : w ∈ K) (hne : a w ≠ b w) :
     forgetRest dim K (Phi (u * vᴴ)) = 0 := by
   have hwd : w < dim := hK w hw
-  have hab : (idxOf a : Fin (2 ^ dim)) ≠ idxOf b := by
+  have hab : (ReadoutGraphSupport.indexOf dim a : Fin (2 ^ dim)) ≠ ReadoutGraphSupport.indexOf dim b := by
     intro h
     have h' : funbool_to_nat dim a = funbool_to_nat dim b := congrArg Fin.val h
     exact hne (FormalRV.Examples.Lookup.RealiserGeneric.funbool_to_nat_inj_below dim a b h' w hwd)
-  have hdA (i : Fin (2 ^ dim)) : Phi (u * uᴴ) i i ≠ 0 → i = idxOf a := by
+  have hdA (i : Fin (2 ^ dim)) : Phi (u * uᴴ) i i ≠ 0 → i = ReadoutGraphSupport.indexOf dim a := by
     rw [hA, outerOf_diag]
     intro h
     split_ifs at h with hh
     · exact Fin.ext hh
     · exact absurd rfl h
-  have hdB (i : Fin (2 ^ dim)) : Phi (v * vᴴ) i i ≠ 0 → i = idxOf b := by
+  have hdB (i : Fin (2 ^ dim)) : Phi (v * vᴴ) i i ≠ 0 → i = ReadoutGraphSupport.indexOf dim b := by
     rw [hB, outerOf_diag]
     intro h
     split_ifs at h with hh
     · exact Fin.ext hh
     · exact absurd rfl h
   have hmem (i : Fin (2 ^ dim)) (h : Phi (u * uᴴ) i i ≠ 0 ∨ Phi (v * vᴴ) i i ≠ 0) :
-      i = idxOf a ∨ i = idxOf b := by
+      i = ReadoutGraphSupport.indexOf dim a ∨ i = ReadoutGraphSupport.indexOf dim b := by
     rcases h with h | h
     · exact Or.inl (hdA i h)
     · exact Or.inr (hdB i h)
   have hterm (i j : Fin (2 ^ dim)) :
       forgetRest dim K (Phi (u * vᴴ) i j • outerOf dim (labelOf dim i) (labelOf dim j)) = 0 := by
     by_cases hz : Phi (u * vᴴ) i j = 0
-    · rw [hz, zero_smul, GEWordContract.forgetRest_zero]
+    · rw [hz, zero_smul, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_zero]
     have hi : Phi (u * uᴴ) i i ≠ 0 ∨ Phi (v * vᴴ) i i ≠ 0 := by
       by_contra hc
       push Not at hc
@@ -217,7 +216,7 @@ theorem cross_forget (Phi : DensityMat dim →ₗ[ℂ] DensityMat dim)
       rintro rfl
       obtain ⟨h1, h2⟩ := cross_diag Phi hpsd hherm u v i hz
       exact hab ((hdA i h1).symm.trans (hdB i h2))
-    rw [GEWordContract.forgetRest_smul']
+    rw [FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul]
     rcases hmem i hi with rfl | rfl <;> rcases hmem j hj with rfl | rfl
     · exact absurd rfl hij
     · rw [outerOf_idx, HoareUnloop3StepCells.forgetRest_outerOf_zero K hK a b w hw hne, smul_zero]

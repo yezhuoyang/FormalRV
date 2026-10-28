@@ -1,7 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2ExactFrame
 
-/-! The representative family returned by the channel has zero local scratch.
-This concerns its representative after marginalization, not measured branch values. -/
+/-!
+# Zero local scratch of the A2 channel's output
+
+This module proves `scratch_zero`: the representative family returned by the channel has zero local
+scratch. This concerns its representative after marginalization, not measured branch values.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

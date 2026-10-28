@@ -13,6 +13,6 @@ rejects moving caller reuse to 999 ns or the internal release to 1001 ns.
 Run the VM checks from the repository root:
 
 ```text
-python -m unittest ftq_vm.test_compiled_maintenance ftq_vm.test_mixed_calls
+python3 -m unittest ftq_vm.test_compiled_maintenance ftq_vm.test_mixed_calls
 dune runtest --root ftq_vm/ocaml
 ```

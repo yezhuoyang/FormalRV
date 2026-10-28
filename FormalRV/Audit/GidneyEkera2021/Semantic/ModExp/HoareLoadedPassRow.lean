@@ -2,20 +2,21 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpWriters
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableContract
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceLayoutValue
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
-import FormalRV.QParamSpec.Hoare.PreparedFrame
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 
-/-! ★ **GE2021's `gMultiplyAddRwLoaded` ROW (one windowed pass of the loaded arithmetic) AS A
-`Block`.**  The row is a full-register coherent family (`Σ z e x y`, every wire named) with a
-measured record band.  Its `Block` is the density statement on the exact prepared input
-(`PreparedAt.block_of_full_input`): the parsed pass command's channel is the maintained
-`HoareLoadedPass.parsed_pass_channel` (the fold of the loaded cells), the per-term action is
-`HoareLoadedLoop.loaded_fold_values`, and the `ensures` family is reached after forgetting the
-fresh record band (`forgetRest_normalized_mix`).  The writer normal form follows
-`HoareLoadedModExpWriters` with the pass row's own band endpoints. -/
+/-!
+# Layout of GE2021's `gMultiplyAddRwLoaded` row
+
+This module states the band endpoints of GE2021's `gMultiplyAddRwLoaded` row (one windowed pass of the
+loaded arithmetic) — `exponentStop`, `recordStop`, with `HoareLoadedModExpWriters.zoneStop` — and
+`Layout`, the geometry its `requires` states. `Layout.family` shows that every member of the row's
+full-register family (`Σ z e x y`, every wire named) meets that layout. The sections for the row's
+superposition, normal form, pass action and `Block` hold no declarations in this module.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -34,25 +35,18 @@ open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.BQAlgo (decodeReg)
+open FormalRV.Arithmetic (decodeReg)
 open ResourceProof (geDefs geGadgets geMulAddReq measLookupAddN)
-open HoareLoadedPass (zoneSpan recordSpan)
+open HoareLoadedPass (recordSpan)
 open HoareLoadedArithmetic (loadedAddAction)
 open HoareLoadedLoop (loaded_fold_values)
 open HoareLoadedStateValue (passSumN)
 open HoareLookupAddWriters (rangeValue_at rangeZero_at)
 open HoareSourceLayoutValue (registerWidth windowWidth zone_stride_value)
 
-/-! ## §0 The parsed row -/
-
-/-! ## §1 The family as a superposition -/
-
-/-! ## §2 The tensor's pointwise normal form -/
-
 /-! ## §3 The supported layout and the writers' values -/
 
-def zoneStop (v : String → Nat) : Nat :=
-  v "addrZone" + v "numWinMul" * zoneSpan (v "wExp") (v "wMul")
+open HoareLoadedModExpWriters (zoneStop)
 def exponentStop (v : String → Nat) : Nat := v "eBase" + (v "eWin" + 1) * v "wExp"
 def recordStop (v : String → Nat) : Nat :=
   v "cb" + v "numWinMul" * recordSpan (v "wExp") (v "wMul") (v "W")
@@ -73,10 +67,6 @@ structure Layout (v : String → Nat) : Prop where
   control_records : v "ctrl" < v "cb"
   records_fit : recordStop v ≤ v "dim"
   word_fit : v "W" ≤ v "bits"
-
-/-! ## §4 The input family is ready for the pass channel -/
-
-/-! ## §5 The pass acts on the exact input tensor -/
 
 /-! ## §6 Records are excluded from the output; every wire is named by the input -/
 
@@ -100,9 +90,5 @@ theorem Layout.family (v : String → Nat) (h : Layout v) (z e x y : Nat) :
   · simpa [familyValues] using hcr
   · simpa [familyValues, recordStop] using hdim
   · simpa [familyValues] using hW
-
-/-! ## §7 The parsed `requires` -/
-
-/-! ## §8 The row, its `Block`, and the parsed call -/
 
 end FormalRV.Audit.GidneyEkera2021.HoareLoadedPassRow

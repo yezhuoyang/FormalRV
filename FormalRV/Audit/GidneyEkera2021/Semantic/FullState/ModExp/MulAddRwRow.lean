@@ -1,6 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplyAddCall
 
+/-!
+# The parsed row of `gMultiplyAddRwLoaded` with runways
+
+This module parses the runway multiply-add pass (`rwMA`) and states its row. The pre word clears both
+registers' carry cells, the lookup-output area, the zones and the records and sets the control; the post
+word writes the source define `rwPassSum` into the target. It pins the runway defines `vwWord` and
+`rwPassSum` (`new_vwWord_lookup`, `new_rwPass_lookup`), defines the row's words (`mrClrE`, `mrPreE`,
+`mrQE`) and proves its binders, assumes and ensures.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -54,7 +64,7 @@ theorem new_rwPass_lookup : newDefs.find? (fun p => p.1 == "rwPassSum") =
     some ("rwPassSum", { params := ["bits", "gSep", "pieceLen", "wExp", "wMul", "x", "y", "e",
       "m", "pass", "numWinMul", "tSize"], body := rwPassBody }) := rfl
 
-/-- ★ `vwWord` of a pattern -/
+/-- `vwWord` of a pattern -/
 theorem vwWord_value (F : Nat) (c : Ctx) (Be Ge Le Ye : SExpr) (bits G L y : Nat)
     (hb : 0 < bits) (hg : 0 < G) (hGL : G ≤ L)
     (hB : SExpr.evalF newDefs (F + 3 * ((bits + G - 1) / G - 1) + 8) c Be = (bits : ℂ))
@@ -79,14 +89,14 @@ theorem vwWord_value (F : Nat) (c : Ctx) (Be Ge Le Ye : SExpr) (bits G L y : Nat
   set cv : Ctx := c'.withVar "v" (v : ℂ)
   have x := fun (s : String) (n : Nat) (h : cv.lookupVar s = (n : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu cv s n h
-  refine valN_mul _ _ _ _ _ _ _ ?_ (valN_pow _ _ _ _ _ 2 v (valN_lit _ _ _ _) (x "v" v rfl _))
+  refine evalF_mul_nat _ _ _ _ _ _ _ ?_ (valN_pow _ _ _ _ _ 2 v (evalF_lit_any _ _ _ _) (x "v" v rfl _))
   exact bit_value_gen newDefs new_bit_lookup (F + 3 * (P - 1) + 7) cv _ _ _ _
     (rwFolded_value F cv _ _ _ _ _ bits G L 0 y hb hg hGL (x "bits" bits rfl _)
-      (x "gSep" G rfl _) (x "pieceLen" L rfl _) (valN_lit _ _ _ _) (x "y" y rfl _))
+      (x "gSep" G rfl _) (x "pieceLen" L rfl _) (evalF_lit_any _ _ _ _) (x "y" y rfl _))
     (vwPos_value (F + 3 * (P - 1) + 3) cv _ _ _ _ _ bits G L 0 v hb hg (x "bits" bits rfl _)
-      (x "gSep" G rfl _) (x "pieceLen" L rfl _) (valN_lit _ _ _ _) (x "v" v rfl _))
+      (x "gSep" G rfl _) (x "pieceLen" L rfl _) (evalF_lit_any _ _ _ _) (x "v" v rfl _))
 
-/-- ★ `rwPassSum`: the target after the pass's windows -/
+/-- `rwPassSum`: the target after the pass's windows -/
 theorem rwPass_value (F : Nat) (c : Ctx) (As : List SExpr)
     (bits G L wE wM x y e m pass nW tSize : Nat) (T : Nat → Nat)
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) (hb : 0 < bits) (hg : 0 < G)
@@ -122,7 +132,7 @@ theorem rwPass_value (F : Nat) (c : Ctx) (As : List SExpr)
   have p2 : ∀ (cc : Ctx) (a : SExpr) (n : Nat),
       SExpr.evalF newDefs (F + 3 * (P - 1) + 9) cc a = (n : ℂ) →
       SExpr.evalF newDefs (F + 3 * (P - 1) + 9) cc ((SExpr.lit 2).pow a) = ((2 ^ n : Nat) : ℂ) :=
-    fun cc a n h ↦ valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) h
+    fun cc a n h ↦ valN_pow _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) h
   have hsum : SExpr.evalF newDefs (F + 3 * (P - 1) + 9) cp (.sum "k" (.var "numWinMul") rwPassTerm)
       = ((∑ j ∈ Finset.range nW, (T (((2 * m + pass) * nW + j) * tSize + e + 2 ^ wE *
           ((vwWordN P G L y / 2 ^ (j * wM)) % 2 ^ wM)) / 2 ^ (p * G)) % 2 ^ G : Nat) : ℂ) := by
@@ -140,14 +150,14 @@ theorem rwPass_value (F : Nat) (c : Ctx) (As : List SExpr)
     have hidx : SExpr.evalF newDefs (F + 3 * (P - 1) + 9) ck rwPassIdx =
         ((((2 * m + pass) * nW + j) * tSize + e + 2 ^ wE *
           ((vwWordN P G L y / 2 ^ (j * wM)) % 2 ^ wM) : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-          (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (xk "m" m rfl _)) (xk "pass" pass rfl _))
+      evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (xk "m" m rfl _)) (xk "pass" pass rfl _))
           (xk "numWinMul" nW rfl _)) (xk "k" j rfl _)) (xk "tSize" tSize rfl _))
         (xk "e" e rfl _))
-        (valN_mul _ _ _ _ _ _ _ (p2 _ _ _ (xk "wExp" wE rfl _))
+        (evalF_mul_nat _ _ _ _ _ _ _ (p2 _ _ _ (xk "wExp" wE rfl _))
           (valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ hw
-            (valN_mul _ _ _ _ _ _ _ (xk "k" j rfl _) (xk "wMul" wM rfl _)))
+            (evalF_mul_nat _ _ _ _ _ _ _ (xk "k" j rfl _) (xk "wMul" wM rfl _)))
             (p2 _ _ _ (xk "wMul" wM rfl _)) (Nat.two_pow_pos _)))
     have hT : SExpr.evalF newDefs (F + 3 * (P - 1) + 9) ck (.idx "T" rwPassIdx) =
         ((T (((2 * m + pass) * nW + j) * tSize + e + 2 ^ wE *
@@ -155,15 +165,15 @@ theorem rwPass_value (F : Nat) (c : Ctx) (As : List SExpr)
       rw [evalF_idx_any, valN_toN hidx]
       exact harrT _
     exact valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ hT
-      (valN_mul _ _ _ _ _ _ _ (xk "p" p rfl _) (xk "gSep" G rfl _)))
+      (evalF_mul_nat _ _ _ _ _ _ _ (xk "p" p rfl _) (xk "gSep" G rfl _)))
       (p2 _ _ _ (xk "gSep" G rfl _)) (Nat.two_pow_pos _)
-  exact valN_mul _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
+    (valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ (xp "x" x rfl _)
-        (valN_mul _ _ _ _ _ _ _ (xp "p" p rfl _) (xp "pieceLen" L rfl _)))
+        (evalF_mul_nat _ _ _ _ _ _ _ (xp "p" p rfl _) (xp "pieceLen" L rfl _)))
         (p2 _ _ _ (xp "pieceLen" L rfl _)) (Nat.two_pow_pos _)) hsum)
       (p2 _ _ _ (xp "pieceLen" L rfl _)) (Nat.two_pow_pos _))
-    (p2 _ _ _ (valN_mul _ _ _ _ _ _ _ (xp "p" p rfl _) (xp "pieceLen" L rfl _)))
+    (p2 _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (xp "p" p rfl _) (xp "pieceLen" L rfl _)))
 
 /-! ### The row's words -/
 
@@ -231,7 +241,7 @@ theorem mrClrE_value (F : Nat) (cc : Ctx) {z : Nat}
   have hNZ : SExpr.evalF newDefs (F + 5) cc lwZsE = ((lwS wE wM : Nat) : ℂ) := by
     exact zs_value (F + 2) cc _ _ wE wM (valN_var _ _ _ _ _ (h.get "wExp" wE))
       (valN_var _ _ _ _ _ (h.get "wMul" wM))
-  have hPL := fun (F1 : Nat) ↦ valN_mul _ _ _ _ _ _ _ (mrPc_value F1 cc h hg)
+  have hPL := fun (F1 : Nat) ↦ evalF_mul_nat _ _ _ _ _ _ _ (mrPc_value F1 cc h hg)
     (v _ _ (h.get "pieceLen" L) (F1 + 2))
   have hOW : SExpr.evalF newDefs (F + 4) cc laOutWE =
       (((bits + g - 1) / g * (L + 1) : Nat) : ℂ) :=
@@ -244,13 +254,13 @@ theorem mrClrE_value (F : Nat) (cc : Ctx) {z : Nat}
       (setReg_value newDefs new_setReg_lookup (F + 4) cc _ _ _ _ _ ob _ 0
         (setReg_value newDefs new_setReg_lookup (F + 3) cc _ _ _ _ _ _ _ 0
           (setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ z _ _ 0 (v _ _ hz _)
-            (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "pBase" pb) _) (hPL F)) (mrPc_value F cc h hg)
-            (valN_lit _ _ _ _))
-          (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "wBase" wb) _) (hPL (F + 1)))
-          (mrPc_value (F + 1) cc h hg) (valN_lit _ _ _ _))
-        (v _ _ (h.get "outBase" ob) _) hOW (valN_lit _ _ _ _))
-      (v _ _ (h.get "addrZone" az) _) hNZ (valN_lit _ _ _ _))
-    (v _ _ (h.get "ctrl" ctrl) _) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+            (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "pBase" pb) _) (hPL F)) (mrPc_value F cc h hg)
+            (evalF_lit_any _ _ _ _))
+          (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "wBase" wb) _) (hPL (F + 1)))
+          (mrPc_value (F + 1) cc h hg) (evalF_lit_any _ _ _ _))
+        (v _ _ (h.get "outBase" ob) _) hOW (evalF_lit_any _ _ _ _))
+      (v _ _ (h.get "addrZone" az) _) hNZ (evalF_lit_any _ _ _ _))
+    (v _ _ (h.get "ctrl" ctrl) _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 theorem mrNR_value (F : Nat) (cc : Ctx)
     (h : Binds cc (mrBinds dim wE wM W bits g L pb wb ob az eb ew m pass nWin nW tSize ctrl cb)) :
@@ -271,7 +281,7 @@ theorem mrPreE_value (F : Nat) (cc : Ctx) {z : Nat}
   setReg_value newDefs new_setReg_lookup (F + 7) cc _ _ _ _ _ cb (nW * laM (wE + wM) W) 0
     (mrClrE_value F cc (rz_of_mr h) hz hg) (valN_var _ _ _ _ _ (h.get "cb" cb))
     (mrNR_value (F + 3) cc h)
-    (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 theorem mrTg_value (fu : Nat) (cc : Ctx)
     (h : Binds cc (mrBinds dim wE wM W bits g L pb wb ob az eb ew m pass nWin nW tSize ctrl cb))
@@ -285,7 +295,7 @@ theorem mrSr_value (fu : Nat) (cc : Ctx)
     SExpr.evalF newDefs fu cc maSrE = ((pb + ((m + pass) % 2) * (wb - pb) : Nat) : ℂ) := by
   exact maSr_value fu cc (ma_of_mr h) hpw
 
-/-- ★ the post word: the target holds `rwPassSum` of the target and the source -/
+/-- the post word: the target holds `rwPassSum` of the target and the source -/
 theorem mrQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     (h : Binds cc (mrBinds dim wE wM W bits g L pb wb ob az eb ew m pass nWin nW tSize ctrl cb))
     (harrT : ∀ j, cc.lookupArr "T" j = ((T j : Nat) : ℂ))
@@ -298,7 +308,7 @@ theorem mrQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
   set P := (bits + g - 1) / g with hP
   have v := fun (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu cc s x hs
-  have hPL := fun (F1 : Nat) ↦ valN_mul _ _ _ _ _ _ _
+  have hPL := fun (F1 : Nat) ↦ evalF_mul_nat _ _ _ _ _ _ _
     (mrPc_value F1 cc (rz_of_mr h) hg)
     (v _ _ (h.get "pieceLen" L) (F1 + 2))
   have g1 : SExpr.evalF newDefs (F + 3 * (P - 1) + 9) cc (.app "getReg" [.var "z", maTgE, mrPcL]) =

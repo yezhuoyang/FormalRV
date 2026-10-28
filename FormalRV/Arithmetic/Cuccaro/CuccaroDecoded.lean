@@ -1,30 +1,20 @@
-/-
-  FormalRV.BQAlgo.CuccaroDecoded — integer-level decoded specification
-  of the exact-budget full Cuccaro adder.
-
-  Tick 44 bridges the bit-level symbolic correctness of
-  `cuccaro_n_bit_adder_full` (proved in `CuccaroFull.lean`) to the
-  Nat-level statement
-    `cuccaro_target_val bits q_start (output) = (a + b + c_in) % 2^bits`
-  using the framework's existing `Adder.carry`/`Adder.sumfb` machinery
-  (proved in `RippleCarryAdder.lean`).
-
-  This is the natural next step toward closing the original SQIR
-  placeholder axioms: the adder primitive now matches the integer
-  arithmetic spec, exposing a clean composable interface.
-
-  Structure of this file:
-  - decoders: `cuccaro_target_val`, `cuccaro_read_val`.
-  - decoder sanity lemmas on `cuccaro_input_F`.
-  - `cuccaro_target_val_eq_sum_when_bits_match` (generic bit-stream→Nat).
-  - `cuccaro_carry_eq_Adder_carry` (bridge to framework `Adder.carry`).
-  - decoded correctness theorems for the full adder.
-  - packaged primitive `cuccaro_n_bit_adder_full_primitive`.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroFull
 import FormalRV.Arithmetic.RippleCarryAdder
 
-namespace FormalRV.BQAlgo
+/-!
+# Integer-level decoded correctness of the full Cuccaro adder
+
+This module lifts the bit-level correctness of `cuccaro_n_bit_adder_full` from `CuccaroFull` to the
+Nat-level statement that the target register decodes to `(a + b + c_in) % 2^bits`, using the
+`Adder.carry`/`Adder.sumfb` machinery of `RippleCarryAdder`. It defines the register decoders
+`cuccaro_target_val` and `cuccaro_read_val`, bridges the chain carry to the framework carry
+(`cuccaro_carry_eq_Adder_carry`), and proves the decoded results
+`cuccaro_n_bit_adder_full_target_decode_carry`, `cuccaro_n_bit_adder_full_read_decode` and
+`cuccaro_n_bit_adder_full_carry_in_decode`. `CuccaroAdderCorrectness` packages them with
+well-typedness on `2*bits + 1` qubits as `cuccaro_adder_correct_full`.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -232,19 +222,6 @@ theorem cuccaro_n_bit_adder_full_target_decode_carry
   rw [show b + a + c_in.toNat = a + b + c_in.toNat from by ring] at h
   exact h
 
-/-- **HEADLINE — decoded target-register correctness for carry-in
-`false`.**  After running the full Cuccaro adder on
-`cuccaro_input_F q_start false a b`, the target register decodes to
-`(a + b) % 2^bits`. -/
-theorem cuccaro_n_bit_adder_full_target_decode
-    (bits q_start a b : Nat) (ha : a < 2^bits) (hb : b < 2^bits) :
-    cuccaro_target_val bits q_start
-        (Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
-          (cuccaro_input_F q_start false a b))
-      = (a + b) % 2^bits := by
-  have := cuccaro_n_bit_adder_full_target_decode_carry bits q_start a b false ha hb
-  simpa [Bool.toNat] using this
-
 /-- **Decoded read-register restoration.**  After running the full
 Cuccaro adder, the read register still decodes to `a`. -/
 theorem cuccaro_n_bit_adder_full_read_decode
@@ -274,41 +251,4 @@ theorem cuccaro_n_bit_adder_full_carry_in_decode
       (cuccaro_input_F q_start c_in a b)]
   exact cuccaro_input_F_at_c_in q_start c_in a b
 
-/-! ## Packaged exact-budget Cuccaro adder primitive (Deliverable E).
-
-Bundles WellTyped + target decode + read restored + carry-in restored
-into a single theorem so downstream consumers (controlled add-constant,
-modular reduction, modular multiplication) can rely on a single import.
-
-Dimension statement: `q_start + (2*bits + 1)`, matching the form
-`q_start + 2*n + 1` used by `cuccaro_n_bit_adder_full_wellTyped`. -/
-
-/-- **HEADLINE — exact-budget Cuccaro adder primitive.**
-For any `bits`, `q_start`, and `a, b < 2^bits`, the full Cuccaro adder:
-- is WellTyped at dimension `q_start + (2*bits + 1)`;
-- writes `(a + b) % 2^bits` into the target register;
-- preserves the read register `a`;
-- restores the carry-in qubit (when initialized to `false`). -/
-theorem cuccaro_n_bit_adder_full_primitive
-    (bits q_start a b : Nat) (ha : a < 2^bits) (hb : b < 2^bits) :
-    Gate.WellTyped (q_start + (2 * bits + 1))
-        (cuccaro_n_bit_adder_full bits q_start)
-    ∧ cuccaro_target_val bits q_start
-          (Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
-            (cuccaro_input_F q_start false a b))
-        = (a + b) % 2^bits
-    ∧ cuccaro_read_val bits q_start
-          (Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
-            (cuccaro_input_F q_start false a b))
-        = a
-    ∧ Gate.applyNat (cuccaro_n_bit_adder_full bits q_start)
-          (cuccaro_input_F q_start false a b) q_start = false := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · -- WellTyped at dim = q_start + (2*bits + 1).
-    apply cuccaro_n_bit_adder_full_wellTyped bits q_start
-    omega
-  · exact cuccaro_n_bit_adder_full_target_decode bits q_start a b ha hb
-  · exact cuccaro_n_bit_adder_full_read_decode bits q_start a b false ha
-  · exact cuccaro_n_bit_adder_full_carry_in_decode bits q_start a b false
-
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

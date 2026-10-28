@@ -1,9 +1,13 @@
 import FormalRV.Compile.Preparation.CanonicalDelivery
 
 /-!
-Finite address certificates for ideal delivery at arbitrary virtual placements. The carrier's
-selected bits are exactly the emitted band, its spectators are the remaining physical bits,
-and its encoder is the checked code's fixed one-port or three-block resource encoder. These
+# Address certificates for delivery at virtual placements
+
+This module gives finite address certificates for ideal delivery at arbitrary virtual placements. In a
+`Certificate`, checked by `check`, the carrier's `selected` bits are exactly the emitted band, its
+`spectators` are the remaining physical bits (gathered by `bits`, position zero least significant), and its
+encoder is the checked code's fixed one-port or three-block resource encoder (`Certificate.addresses`,
+`Certificate.declared_block`, `Certificate.isometry`, `Certificate.normalized`, `Certificate.trace`). These
 conditions prevent a service and an observation from silently agreeing on the wrong block.
 -/
 

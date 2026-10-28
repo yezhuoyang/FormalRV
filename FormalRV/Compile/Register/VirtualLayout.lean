@@ -1,7 +1,13 @@
-import FormalRV.Compile.Register.InventoryPhysicalLayout
+import FormalRV.Compile.Register.Inventory.InventoryPhysicalLayout
 
-/-! Derive the finite inventory layout check from bounded, injective virtual placement.
-Every physical coordinate of each code block is included, even outside logical support. -/
+/-!
+# Inventory layout check from injective placement
+
+This module derives the finite inventory layout check from bounded, injective virtual placement: `Valid`
+states the placement conditions, `Valid.checked` gives the check and `Valid.extend` extends it to more
+factors. Every physical coordinate of each code block is included, even outside logical support.
+-/
+
 namespace FormalRV.Compile.VirtualLayout
 
 open AddressedPauliMatrix TranslationValidation

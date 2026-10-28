@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.Resources.AffinePlacement
 
-/-! The natural-number index translation used by R1, including its arithmetic encoding of
-conditional indices. Runtime record values are refused as static resource indices. -/
+/-!
+# Natural-number source index translation
+
+This module defines the natural-number index translation used by R1: `lower` translates a source
+`GExpr` into an `IdxExpr`, and `choose` is its arithmetic encoding of conditional indices
+(`choose_eval`). `sound` proves that a successful translation evaluates to the source value. Runtime
+record values are refused as static resource indices.
+-/
+
 namespace FormalRV.Compile.SourceIndex
 
 open FormalRV.Shor.Program.GateLang (GExpr VarEnv ArrEnv)

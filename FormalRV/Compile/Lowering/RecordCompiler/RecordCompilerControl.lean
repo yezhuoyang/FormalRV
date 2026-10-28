@@ -1,7 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerCertificate
 
-/-! Recursive guard and embedding composition. Guard joins erase the flat record cache;
-recursive history extensions preserve precisely the records visible on each branch. -/
+/-!
+# Guard and embedding composition for recursive receipts
+
+This module composes runtime guards and embeddings for recursive receipts: `guard` and `guardOutput` build the
+guard receipt and its returned state, and `embed` the embedding receipt. Guard joins erase the flat record
+cache (`erase`, `erase_valid`), while recursive history extensions preserve precisely the records visible on
+each branch.
+-/
+
 namespace FormalRV.Compile.RecordCompilerControl
 
 open FormalRV.QParamPPM

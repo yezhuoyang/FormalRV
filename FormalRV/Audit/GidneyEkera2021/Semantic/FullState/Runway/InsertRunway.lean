@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.ShiftUp
 
+/-!
+# The word arithmetic of `geInsertRunway`
+
+This module parses the `geInsertRunway` gadget of `GE2021.prog` (`rwIns`) and composes its three callees'
+rows only: the upper part moves up by the runway length, the freed runway is put in uniform
+superposition by the `hadamards` row, and the `geSubRunway` row subtracts the runway value from the upper
+part. In branch `d` the runway holds `d` and the upper part has lost `d` modulo its width (`insOutN`,
+`ins_action`); `valN_modSubAny` reads the parser's `(a - b) % m` for every `b`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -37,7 +47,7 @@ theorem valN_modSubAny (de : DefEnv) (fuel : Nat) (c : Ctx) (a b m : SExpr) (x y
       ring, Int.add_mul_emod_self_left]
     rfl
   have hc : ((x : ℂ) - (y : ℂ)) = (((x : ℤ) - (y : ℤ) : ℤ) : ℂ) := by push_cast; ring
-  simp only [SExpr.evalF, ha, hb, hm, toI_cast]
+  simp only [SExpr.evalF, ha, hb, hm, toI_natCast]
   rw [hc, toI_intCast, if_neg hMz, hk]
   norm_cast
 

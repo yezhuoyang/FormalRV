@@ -1,3 +1,3 @@
 spec conditionalAddPNC:
-  resource { qubits: 581483 total, runtime: 23392578 ns, service_window: 0 .. 23392578 ns, gates: 76068 total, factories: 4 total, decoders: 540 total, classical_data_bandwidth: 781416 bits/us, qubit_routing_bandwidth: 74520 qubits/us, ancilla_bandwidth: 322416 qubits/us }
+  resource { qubits: 581483 total, runtime: 24079081 ns, service_window: 0 .. 24079081 ns, gates: 76068 total, factories: 4 total, decoders: 756 total, classical_data_bandwidth: 781416 bits/us, qubit_routing_bandwidth: 74520 qubits/us, ancilla_bandwidth: 322416 qubits/us }
 

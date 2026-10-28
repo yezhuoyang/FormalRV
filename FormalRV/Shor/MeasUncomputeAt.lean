@@ -1,59 +1,32 @@
-/-
-  FormalRV.Shor.MeasUncomputeAt — the POSITION-PARAMETERIZED measured lookup-add:
-  the layout-correct supersession of `MeasUncompute.babbushLookupAdd` for VALUE purposes.
-
-  ## Why this file exists (the W ≥ 2 layout defect, proven elsewhere)
-
-  `MeasUncompute.unaryQROM` hard-codes its output word at the STRIDE-1 positions
-  `outBase + j`, while the Cuccaro adder of `MeasUncompute.babbushLookupAdd` consumes
-  its addend at the STRIDE-2 positions `q_start + 2·j + 2`.  A contiguous word meets a
-  stride-2 register in at most ONE position, so for every word width `W ≥ 2` the
-  looked-up value never reaches the accumulator — PROVEN in
-  `MeasUncomputeValue.babbushLookupAdd_misses_table` (the accumulator update is
-  independent of the table), with the only honest regime being `W = 1`,
-  `outBase = q_start + 2` (`babbushLookupAddValueSpecOn_holds`).
-
-  ## The fix (ADDITIVE: no existing file is modified)
-
-  `unaryQROMAt` takes a position MAP `pos : Nat → Nat` (exactly as the Gate-level
-  `lookupReadAt` does) in place of the hard-coded `fun j => outBase + j`; ONLY the
-  leaf word-CNOT targets change — the merged-AND tree (CCX/CX/measure recursion) is
-  identical.  `babbushLookupAddAt` instantiates `pos := addendIdx q_start`
-  (`= fun j => q_start + 2·j + 2`), writing the table word DIRECTLY onto the Cuccaro
-  addend register, then adds, then measure-clears the addend.
-
-  ## What is proven here
-
-  * **Selection at any depth** (`unaryQROMAt_selects_word`, `_frame`, `_anc_cleared`):
-    the `pos`-parameterized QROM XORs exactly the addressed table row into the word
-    positions `pos j`, clears its AND-ancillas, and touches nothing else — the same
-    depth induction as `MeasUncomputeValue.unaryQROM_selects_word`, with `pos j` in
-    place of `outBase + j` and an explicit `pos`-injectivity hypothesis where the
-    original used stride-1 facts.
-  * **Value-correctness at ARBITRARY `W ≤ bits`**
-    (`babbushLookupAddAtValueSpecOn_holds`): on every clean input with the table
-    value in range (`T addr < 2^W`) and no accumulator overflow, the measured
-    lookup-add realises `acc ↦ acc + T addr` — the statement the original could only
-    support at `W = 1`.
-  * **Counts preserved** (`tcount_unaryQROMAt`, `toffoli_babbushLookupAddAt`,
-    `toffoli_babbushLookupAddAt_eq_original`): the position map costs nothing — the
-    babbush `2^w − 1` Toffoli read and the `(2^w − 1) + 2·bits` lookup-add total are
-    unchanged, and the ×2 measurement saving vs the Gate-level double-read
-    `lookupAddAt` holds for the layout-CORRECT circuit
-    (`measUncomputeAt_saves_a_read`, `measUncomputeAt_read_cost_identity`).
-
-  ## Audit guidance
-
-  Import THIS module for the measured lookup-add with correct semantics at any word
-  width.  The COUNT theorems of `MeasUncompute` (`toffoli_babbushLookupAdd`, …)
-  remain valid — the defect is purely in the value layout, and the counts here agree
-  with them exactly.
--/
 import FormalRV.Shor.MeasUncomputeValue
+
+/-!
+# Position-parameterized measured lookup-add, value-correct at any word width
+
+`MeasUncompute.unaryQROM` writes its output word at stride-1 positions while the Cuccaro adder of
+`babbushLookupAdd` reads its addend at stride 2, so for word width `W ≥ 2` the looked-up value never
+reaches the accumulator (`MeasUncomputeValue.babbushLookupAdd_misses_table`). This module defines
+`unaryQROMAt`, which takes a position map `pos` for the leaf word targets, and `babbushLookupAddAt`,
+which writes the table word directly onto the addend register (`pos := addendIdx q_start`), adds,
+and measure-clears the addend. It proves the selection, frame and ancilla-clearing lemmas
+(`unaryQROMAt_selects_word`, `unaryQROMAt_frame`, `unaryQROMAt_anc_cleared`) and the guarded value
+spec at any `W ≤ bits` (`babbushLookupAddAtValueSpecOn_holds`: `acc ↦ acc + T addr` on clean,
+in-range inputs, inhabited by `cleanLookupAddAtInput_nonempty`). The position map costs nothing:
+`toffoli_babbushLookupAddAt_eq_original` keeps the original counts, and
+`measUncomputeAt_saves_a_read` keeps the saving over the double-read `lookupAddAt`.
+
+The Cuccaro addend sits at `addendIdx q_start j = q_start + 2·j + 2`. A contiguous word meets that
+stride-2 register in at most one position, so the original is value-correct only at `W = 1` with
+`outBase = q_start + 2` (`babbushLookupAddValueSpecOn_holds`). `unaryQROMAt` changes only the leaf
+word-CNOT targets; the merged-AND tree (CCX/CX/measure recursion) is that of `unaryQROM`, and the
+selection proof replaces the original's stride-1 facts by injectivity of `pos` below `W`. The defect is
+purely in the value layout, so the count theorems of `MeasUncompute` (`toffoli_babbushLookupAdd`) stay
+valid; use this module for the measured lookup-add with correct semantics at any word width.
+-/
 
 namespace FormalRV.Shor.MeasUncomputeAt
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 open FormalRV.Shor.WindowedCircuit FormalRV.Shor.WindowedLookupAdd
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.WindowedEndToEnd
@@ -242,8 +215,8 @@ theorem unaryQROMAt_anc_cleared (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
           unaryQROMAt_anc_cleared pos W T addrBase ancBase d (ancBase + d) base _ i
             (by omega)]
 
-/-! ## §5. THE SELECTION LEMMA: `unaryQROMAt` XORs exactly the addressed table row
-into the word at `pos` — at ANY depth, for ANY injective position map. -/
+/-! ## §5. The selection lemma: `unaryQROMAt` XORs exactly the addressed table row
+into the word at `pos` — at any depth, for any injective position map. -/
 
 /-- **THE `unaryQROMAt` SELECTION LEMMA.**  On a state whose AND-ancillas
 `ancBase + i` (`i < d`) are clean, with the tree's registers pairwise disjoint from
@@ -387,7 +360,7 @@ theorem unaryQROMAt_selects_word (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
     have hne_out : pos j ≠ ancBase + d := Ne.symm (h_anc_out d j hlt hj)
     rw [hg, Function.update_of_ne hne_out, hs5, Gate.applyNat_CX,
         update_neq _ _ _ _ hne_out, v4 j hj, hs3_out j hj, v2 j hj]
-    simp only [decodeReg_succ]
+    simp only [decodeReg_succ_eq]
     by_cases hb : f (addrBase + d) = true
     · have hidx : decodeReg (fun i => addrBase + i) d f
           + (if f (addrBase + d) = true then 2 ^ d else 0)
@@ -405,7 +378,7 @@ theorem unaryQROMAt_selects_word (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
       simp only [Bool.and_false, Bool.false_and, Bool.xor_false, Bool.not_false,
                  Bool.and_true]
 
-/-! ## §6. The guarded value-spec at ARBITRARY word width — what the original could
+/-! ## §6. The guarded value-spec at arbitrary word width — what the original could
 only support at `W = 1`. -/
 
 /-- **The guarded value-spec for the layout-correct measured lookup-add** — the
@@ -441,7 +414,7 @@ def CleanLookupAddAtInput (w W bits addrBase ancBase q_start : Nat) (T : Nat →
   ∧ decodeReg (fun i => q_start + 2 * i + 1) bits f
       + T (decodeReg (fun i => addrBase + i) w f) < 2 ^ bits
 
-/-- **★ HEADLINE — the guarded value-spec HOLDS at EVERY word width `W ≤ bits`.**
+/-- **HEADLINE — the guarded value-spec HOLDS at EVERY word width `W ≤ bits`.**
 With the QROM address/ancilla registers off the adder block, the layout-correct
 measured lookup-add `babbushLookupAddAt` realises one lookup-add step on every
 clean input, with the honest decoders
@@ -567,7 +540,7 @@ def babbushLookupAddAtValueSpecOn_holds
   rw [hsplit, hmzdec, hsum, haug1, hadd1, Nat.mod_eq_of_lt hover]
 
 /-! ## §7. Non-vacuity: the guard family is inhabited and the layout hypotheses are
-satisfiable at EVERY word width — including the `W ≥ 2` regime the original
+satisfiable at every word width — including the `W ≥ 2` regime the original
 provably cannot serve. -/
 
 /-- **Non-vacuity of the guard**: the clean-input family is inhabited (for any

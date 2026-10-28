@@ -1,9 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesReq2
 
 /-!
-The loop's bookkeeping: the row's fuel (every prime's unit fuel), the residue accumulated by the
-first `k` primes, the loop label after `k` primes (every record clean), each prime's label in the
-caller's names, and the records forgotten by the first `k` primes.
+# Bookkeeping of the prime loop
+
+This module sets up the prime loop's bookkeeping: the row's fuel `pFuel` (every prime's unit fuel), the
+residue `pre` accumulated by the first `k` primes, the loop label `glab` after `k` primes (every record
+clean, the accumulator word reduced modulo `trunc`), each prime's master label `labU` in the caller's names,
+the records `Bk` forgotten by the first `k` primes, and the ordering facts of the row's `requires` (`PGeo`,
+derived by `p_geo`).
 -/
 
 set_option autoImplicit false
@@ -32,7 +36,7 @@ theorem ovh_vk (u : String → Nat) (k : Nat) :
   simp [OnePrimeFramed.ovh, OnePrimeFramed.o1, OnePrimeFramed.o2, OnePrimeFramed.o3,
     OnePrimeFramed.o4, OnePrimeFramed.o5, vk, bindValues]
 
-/-- ★ the `k`-th prime's unit fuel is the row's fuel -/
+/-- the `k`-th prime's unit fuel is the row's fuel -/
 theorem unit_fuel_k (F : Nat) (u : String → Nat) (k : Nat) (hk : k ≤ u "P") :
     OnePrimeFramed.unitFuel (F + 2 * (u "P" - k)) (vk u k) = pFuel F u := by
   unfold OnePrimeFramed.unitFuel OnePrimeFramed.opFuel pFuel
@@ -94,7 +98,7 @@ def labU (u : String → Nat) (cbk rbk z y d e : Nat) (q : Nat) : Bool :=
 theorem rs_vk (u : String → Nat) (k : Nat) : rs (vk u k) = rs u := by
   unfold rs; simp (disch := decide) only [vk_ne]
 
-/-- ★ the `k`-th prime's label in the caller's names -/
+/-- the `k`-th prime's label in the caller's names -/
 theorem oneLab_vk (u : String → Nat) (k : Nat) (hk : k ≤ u "P") (z y d e : Nat) :
     oneLab (vk u k) [] z y d e 0 0 =
       labU u (u "cb" + k * pW u) (u "recBase" + k * rs u) z y d e := by
@@ -171,28 +175,28 @@ theorem p_geo (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (u : String → Nat)
     PGeo u := by
   obtain ⟨p2, p8, p11, p37, p38, p39, p21, p23, pM, pMt⟩ := p_layout FL hFL c u hu hr
   have VC (s : String) := valN_var gDefs FL c s (u s) (hu s)
-  have L (n : Nat) := valN_lit gDefs FL c n
-  have A (s : String) (n : Nat) := valN_add _ _ _ _ _ _ _ (VC s) (L n)
-  have M3 (s : String) (n : Nat) := valN_mul _ _ _ _ _ _ _ (L 3) (A s n)
+  have L (n : Nat) := evalF_lit_any gDefs FL c n
+  have A (s : String) (n : Nat) := evalF_add_nat _ _ _ _ _ _ _ (VC s) (L n)
+  have M3 (s : String) (n : Nat) := evalF_mul_nat _ _ _ _ _ _ _ (L 3) (A s n)
   have p3 : 0 < u "P" := lt_of_holds _ _ _ _ _ _ _ (L 0) (VC "P") (holds_conj _ _ _ 3 _ hr)
   have p24 : u "trunc" ≤ 2 ^ u "f" := le_of_holds _ _ _ _ _ _ _ (VC "trunc")
     (valN_pow _ _ _ _ _ _ _ (L 2) (VC "f")) (holds_conj _ _ _ 24 _ hr)
   have p25 : u "expBase" + u "m" ≤ u "dlogBase" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (VC "expBase") (VC "m")) (VC "dlogBase") (holds_conj _ _ _ 25 _ hr)
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "expBase") (VC "m")) (VC "dlogBase") (holds_conj _ _ _ 25 _ hr)
   have p26 : u "dlogBase" + 3 * (u "D" + 2) ≤ u "accBase" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (VC "dlogBase") (M3 "D" 2)) (VC "accBase") (holds_conj _ _ _ 26 _ hr)
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "dlogBase") (M3 "D" 2)) (VC "accBase") (holds_conj _ _ _ 26 _ hr)
   have p27 : u "accBase" + 3 * (u "f" + 2) ≤ u "resBase" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (VC "accBase") (M3 "f" 2)) (VC "resBase") (holds_conj _ _ _ 27 _ hr)
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "accBase") (M3 "f" 2)) (VC "resBase") (holds_conj _ _ _ 27 _ hr)
   have p28 : u "resBase" + 3 * (u "ell" + 2) ≤ u "helpBase" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (VC "resBase") (M3 "ell" 2)) (VC "helpBase")
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "resBase") (M3 "ell" 2)) (VC "helpBase")
     (holds_conj _ _ _ 28 _ hr)
   have p29 : u "helpBase" + 3 * (u "ell" + 2) ≤ u "addrBase" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (VC "helpBase") (M3 "ell" 2)) (VC "addrBase")
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "helpBase") (M3 "ell" 2)) (VC "addrBase")
     (holds_conj _ _ _ 29 _ hr)
   have p31 : u "addrBase" + u "w1" ≤ u "ppBase" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (VC "addrBase") (VC "w1")) (VC "ppBase") (holds_conj _ _ _ 31 _ hr)
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "addrBase") (VC "w1")) (VC "ppBase") (holds_conj _ _ _ 31 _ hr)
   have p33 : u "ppBase" + 2 ^ u "w1" ≤ u "top" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (VC "ppBase") (valN_pow _ _ _ _ _ _ _ (L 2) (VC "w1"))) (VC "top")
+    (evalF_add_nat _ _ _ _ _ _ _ (VC "ppBase") (valN_pow _ _ _ _ _ _ _ (L 2) (VC "w1"))) (VC "top")
     (holds_conj _ _ _ 33 _ hr)
   have p36 : u "top" ≤ u "dim" := le_of_holds _ _ _ _ _ _ _ (VC "top") (VC "dim")
     (holds_conj _ _ _ 36 _ hr)

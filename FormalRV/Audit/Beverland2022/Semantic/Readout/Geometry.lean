@@ -218,12 +218,12 @@ theorem beverland_multiplication_geometry (F : Nat) (c : Ctx) (v : String → Na
   have vz := zs_value (F + 5) c (.var "wExp") (.var "wMul") (v "wExp") (v "wMul")
     (valN_var _ _ _ _ _ (hv "wExp")) (valN_var _ _ _ _ _ (hv "wMul"))
   have hze := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "addrZone")) vz)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "addrZone")) vz)
     (valN_var _ _ _ _ _ (hv "expWire")) hz
   have vn := ceilDiv_value newDefs new_ceilDiv_lookup (F + 7) c
     (.add (.var "bits") (.var "cm")) (.var "wMul")
     (v "bits" + v "cm") (v "wMul")
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "bits"))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "bits"))
       (valN_var _ _ _ _ _ (hv "cm")))
     (valN_var _ _ _ _ _ (hv "wMul")) (by omega)
   have hnW := eq_of_holds _ _ _ _ _ _ _
@@ -283,12 +283,12 @@ theorem beverland_window_count (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [SProp'.holds] at hreq ⊢
     tauto
   have hwe : v "wExp" = 5 := eq_of_holds _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (hv "wExp")) (valN_lit _ _ _ _) hw
+    (valN_var _ _ _ _ _ (hv "wExp")) (evalF_lit_any _ _ _ _) hw
   rw [beverland_arithmetic_definitions] at hn
   have vn := ceilDiv_value newDefs new_ceilDiv_lookup (F + 7) c
     (.add (.var "nA") (.var "ehL")) (.var "wExp")
     (v "nA" + v "ehL") (v "wExp")
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "nA"))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "nA"))
       (valN_var _ _ _ _ _ (hv "ehL")))
     (valN_var _ _ _ _ _ (hv "wExp")) (by omega)
   have hm := eq_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "numMults")) vn hn

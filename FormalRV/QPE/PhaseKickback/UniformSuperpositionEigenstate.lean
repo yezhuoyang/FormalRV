@@ -1,5 +1,15 @@
-/- PhaseKickback — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QPE.PhaseKickback.ControlSideLinearity
+
+/-!
+# Uniform superposition from Hadamards and the unconditional pre-QFT QPE theorem
+
+This module, part 4 of `PhaseKickback`, proves that a data-register gate acts on `kron_vec χ ψ`
+through `ψ` alone for any control state (`pad_u_shifted_kron_vec_factors`) and that the Hadamard
+column on `|0^m⟩ ⊗ ψ` gives the uniform superposition `(1/√2^m) · ∑_x |x⟩ ⊗ ψ`
+(`npar_H_kron_zeros_eq_uniform_sum`). It shows that this state is an eigenstate of each shifted
+oracle (`shifted_oracle_eigen_on_uniform_control_sum`) and concludes the unconditional pre-QFT QPE
+eigenstate theorem `QPE_pre_QFT_on_eigenstate`, stated with `phase_projector_product`.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
@@ -37,7 +47,7 @@ theorem kron_zeros_succ (m : Nat) :
       = kron_vec (FormalRV.Framework.kron_zeros m)
                  (FormalRV.Framework.kron_zeros 1) := by
   unfold FormalRV.Framework.kron_zeros
-  rw [kron_vec_basis_eq_basis_combine m 1
+  rw [kron_vec_of_basis_combine m 1
         (⟨0, Nat.two_pow_pos m⟩) (⟨0, Nat.two_pow_pos 1⟩)]
   congr 1
 
@@ -85,8 +95,8 @@ theorem uniform_sum_succ_split (m : Nat) :
   rw [show ((0 : Fin 2) : Fin (2^1)) = ⟨0, Nat.two_pow_pos 1⟩ from rfl]
   rw [show ((1 : Fin 2) : Fin (2^1)) = ⟨1, by simp⟩ from rfl]
   rw [h0, h1]
-  rw [← kron_vec_basis_eq_basis_combine m 1 x ⟨0, Nat.two_pow_pos 1⟩]
-  rw [← kron_vec_basis_eq_basis_combine m 1 x ⟨1, by simp⟩]
+  rw [← kron_vec_of_basis_combine m 1 x ⟨0, Nat.two_pow_pos 1⟩]
+  rw [← kron_vec_of_basis_combine m 1 x ⟨1, by simp⟩]
 
 /-- Single-qubit `m=1` scalar special case. -/
 private theorem inv_sqrt_two_pow_one :
@@ -107,7 +117,7 @@ superposition `(1/√2^m) · ∑_x |x⟩`. Requires `0 < m` because at
 - m=1 base: `H_zero_eq_plus` + scalar special case.
 - m+1 step: split via `kron_zeros_succ`, IH for prefix m H-gates via
   `uc_eval_npar_H_kron_vec`, then the final H gate at position m via
-  `pad_u_shifted_kron_vec_factors` + `pad_u_one_zero_eq` +
+  `pad_u_shifted_kron_vec_factors` + `pad_u_dim_eq_one` +
   `hMatrix_mul_basis_zero`; reassemble with kron-vec linearity and
   `uniform_sum_succ_split`. -/
 theorem npar_H_kron_zeros_pure_eq_uniform_sum :
@@ -147,7 +157,7 @@ theorem npar_H_kron_zeros_pure_eq_uniform_sum :
         rw [ih_app]
         rw [show pad_u (k + 1) k hMatrix = pad_u (k + 1) (k + 0) hMatrix from by rfl]
         rw [pad_u_shifted_kron_vec_factors (by omega : 0 < 1) hMatrix _ _]
-        rw [pad_u_one_zero_eq]
+        rw [pad_u_dim_eq_one]
         rw [show (FormalRV.Framework.kron_zeros 1 : Matrix (Fin 2) (Fin 1) ℂ)
               = FormalRV.Framework.basis_vector 2 0 from rfl]
         rw [hMatrix_mul_basis_zero]

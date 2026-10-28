@@ -3,15 +3,21 @@ import FormalRV.Compile.Validation.ValidatedSurgery
 import Mathlib.Algebra.BigOperators.Group.List.Lemmas
 
 /-!
-Concrete quantum interpretation of virtual-addressed, possibly multiblock Pauli products.
-Logical representatives come from the actual code declaration. Every physical block wire is
-placed injectively within the ambient width, and different used block addresses cannot alias.
-The certificate checks commutation on the resulting signed dense supports, then derives the
-matrix laws; it does not assume an operator equality or a whole-program simulation.
+# Quantum interpretation of addressed multiblock Pauli products
 
-All theorems quantify over arbitrary widths, placements, and parameter environments. Input
-codespace membership remains explicit. Code rank, distance, encoding isometries, and fault
-tolerance of external preparation/decoding services are separate obligations.
+This module gives a concrete quantum interpretation of virtual-addressed, possibly multiblock Pauli
+products. Logical representatives come from the actual code declaration. Every physical block wire is
+placed injectively within the ambient width (`layoutValid`, `addresses_distinct`), and different used block
+addresses cannot alias. The certificate `checkAddressed` checks commutation on the resulting signed dense
+supports and then derives the matrix laws (`checkAddressed_sound`, `product_quantum`); it does not assume an
+operator equality or a whole-program simulation. `checked_measurement_correct` is the endpoint: output
+accepted by `checkConcreteMeasurement` implements the source projective branch on arbitrary inputs in the
+declared addressed parent code spaces. Examples check mixed Steane and LP2 products and refuse aliased
+blocks, aliased families, out-of-range blocks and missing logicals.
+
+All theorems quantify over arbitrary widths, placements and parameter environments. Input codespace
+membership remains explicit. Code rank, distance, encoding isometries, and fault tolerance of external
+preparation/decoding services are separate obligations.
 -/
 
 namespace FormalRV.Compile.AddressedPauliMatrix

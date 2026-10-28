@@ -1,10 +1,15 @@
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4FirstReadoutGraph
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LookupContract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepCells
 
 /-!
-Fourth-loop step: the first lookup, the subtraction and the first readout through their parsed
-rows, on the mixed output of the lookup (the readout records are classical).
+# Fourth-loop step: first lookup, subtraction and first readout
+
+This module carries the fourth-loop step's first lookup, subtraction and first readout through their parsed
+rows, on the mixed output of the lookup (the readout records are classical). `mxSubInput` is the input support
+required by the subtraction and readout assertions, and `mx_readout_after_lookup` composes the three calls
+using their parsed assertions and retained postconditions.
 -/
 
 set_option autoImplicit false
@@ -22,7 +27,7 @@ open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells triple_of_blockAt)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareLoop1CopyCells (wordCells)
 open HoareUnloop3StepCells (fit_of_zeroBand)
 open Matrix
@@ -32,13 +37,9 @@ theorem acc_addr (v : String → Nat) (h : Layout v) :
     v "accBase" + 3 * (v "f" + 2) ≤ v "addrBase" := by
   have := h.acc_res; have := h.res_addr; omega
 
-/-- The retained physical address determines the table word measured by either readout. -/
-noncomputable def mxAddress (v : String → Nat) (z : Nat) : Nat :=
-  bitWord (fun k ↦ z.testBit (v "addrBase" + k)) (v "w4")
-
 theorem mx_retained_address (v : String → Nat) (h : Layout v) (rec : Nat)
     (hr : v "cb" ≤ rec) (f : Nat → Bool) :
-    mxAddress v (ReadoutGraphCaller.canonical
+    Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical
       (ReadoutGraphSemantic.absoluteValues (mxVal v rec)) f) =
       bitWord (fun k ↦ f (v "addrBase" + k)) (v "w4") := by
   apply (bitWord_eq_iff _ _ _ (bitWord_lt _ _)).mpr
@@ -79,7 +80,7 @@ theorem mx_table_family (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   apply ReadoutGraphCaller.row_on_graph F rc rv hc rfl
     (ReadoutGraphCells.absolute_geometry _ hg) (Nat.zero_le rec) _
     (ReadoutGraphSemantic.state_rows F rc rv hc rfl)
-    S α lab (fun z ↦ table (mxAddress v z)) hf
+    S α lab (fun z ↦ table (Loop4FirstReadoutGraph.address v z)) hf
   intro x hx k hk
   rw [mx_retained_address v h rec hr]
   exact hw x hx k hk
@@ -194,7 +195,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
       intro m p hp' q hq
       have hq' := hrs q hq
       simp only [L, List.mem_append, rail0, carryZ, recSub, recMx1,
-        mem_wordCells, mem_zeroBandCells] at hp'
+        FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
       rcases hp' with ((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩ <;>
         dsimp only <;> omega)
     (by
@@ -203,7 +204,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
       intro x hx hxword p hp'
       have hx' := hl x hx
       simp only [L, List.mem_append, rail0, carryZ, recSub, recMx1,
-        mem_wordCells, mem_zeroBandCells] at hp'
+        FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells] at hp'
       rcases hp' with ((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩
       · have hw := hx'.2.2.2 k hk
         change _ = (table (ewWord (v "addrBase") (v "w4") (lab x))).testBit k at hw
@@ -220,7 +221,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro k hk
       have hf := hz _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_right _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
       simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hf
     · intro k hk
       exact hz _ (List.mem_append_left _ (List.mem_append_right _
@@ -229,7 +230,7 @@ theorem mx_input_of_marginal (v : String → Nat) (h : Layout v) (table : Nat �
       exact hz _ (List.mem_append_right _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
     · intro k hk
       exact hz _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
   exact ⟨conv i hcorr.1, conv j hcorr.2⟩
 
 #verify_clean mx_input_of_marginal
@@ -357,10 +358,10 @@ theorem mx_subtraction_graph_entries (F : Nat) (c : Ctx) (v : String → Nat) (h
     ∀ i j : Fin (2 ^ v "dim"), rho i j ≠ 0 →
       (∀ k < v "f" + 1, labelOf (v "dim") i (recordBase v + v "f" + k) = false) ∧
       (∀ k < v "f" + 1, labelOf (v "dim") i (v "accBase" + 3 * k) =
-        (table (mxAddress v (ReadoutGraphCaller.canonical rv (labelOf (v "dim") i)))).testBit k) ∧
+        (table (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv (labelOf (v "dim") i)))).testBit k) ∧
       (∀ k < v "f" + 1, labelOf (v "dim") j (recordBase v + v "f" + k) = false) ∧
       (∀ k < v "f" + 1, labelOf (v "dim") j (v "accBase" + 3 * k) =
-        (table (mxAddress v (ReadoutGraphCaller.canonical rv (labelOf (v "dim") j)))).testBit k) :=
+        (table (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv (labelOf (v "dim") j)))).testBit k) :=
     by
   dsimp only
   let readBase := recordBase v + v "f"
@@ -404,7 +405,7 @@ theorem mx_subtraction_graph_entries (F : Nat) (c : Ctx) (v : String → Nat) (h
       omega) rs
     (fun q hq ↦ by have := bounds q hq; change q < v "dim"; omega) ?_ ?_ ?_
     _ (c_eval_psd_preserving C input hpos) _ hm table
-    (fun z ↦ table (mxAddress v z)) ?_ ?_ i j hij
+    (fun z ↦ table (Loop4FirstReadoutGraph.address v z)) ?_ ?_ i j hij
   · intro q hq w hw
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hw
     have := List.mem_range.mp hk
@@ -471,7 +472,7 @@ theorem mx_readout_after_subtraction (F : Nat) (c : Ctx) (v : String → Nat) (h
         BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v))) :
     let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
     let rho := c_eval (subCmd v) input
-    let beta : Nat → ℂ := fun z ↦ (table (mxAddress v z) : ℂ)
+    let beta : Nat → ℂ := fun z ↦ (table (Loop4FirstReadoutGraph.address v z) : ℂ)
     let amp : Fin (2 ^ v "dim") → Nat → ℂ := fun i ↦
       Pi.single (ReadoutGraphCaller.canonical rv (labelOf (v "dim") i)) (1 : ℂ)
     ∀ m : Fin (2 ^ (v "f" + 1)),
@@ -504,9 +505,9 @@ theorem mx_readout_after_subtraction (F : Nat) (c : Ctx) (v : String → Nat) (h
   have hexp : c_eval (subCmd v) input =
       ∑ ij : Fin (2 ^ v "dim") × Fin (2 ^ v "dim"),
         c_eval (subCmd v) input ij.1 ij.2 •
-          (graphKet rv (fun z ↦ (table (mxAddress v z) : ℂ)) (amp ij.1) *
-            (graphKet rv (fun z ↦ (table (mxAddress v z) : ℂ)) (amp ij.2))ᴴ) :=
-    ReadoutGraphCaller.graph_pair_expansion rv hg (fun z ↦ table (mxAddress v z))
+          (graphKet rv (fun z ↦ (table (Loop4FirstReadoutGraph.address v z) : ℂ)) (amp ij.1) *
+            (graphKet rv (fun z ↦ (table (Loop4FirstReadoutGraph.address v z) : ℂ)) (amp ij.2))ᴴ) :=
+    ReadoutGraphCaller.graph_pair_expansion rv hg (fun z ↦ table (Loop4FirstReadoutGraph.address v z))
       (c_eval (subCmd v) input) hs
   intro m
   have hrow := ReadoutGraphSemantic.state_rows F rc rv
@@ -516,7 +517,7 @@ theorem mx_readout_after_subtraction (F : Nat) (c : Ctx) (v : String → Nat) (h
     _ hrow (Finset.univ : Finset (Fin (2 ^ v "dim") × Fin (2 ^ v "dim")))
     (fun ij ↦ c_eval (subCmd v) input ij.1 ij.2)
     (fun ij ↦ amp ij.1) (fun ij ↦ amp ij.2)
-    (fun z ↦ (table (mxAddress v z) : ℂ)) m
+    (fun z ↦ (table (Loop4FirstReadoutGraph.address v z) : ℂ)) m
   rw [← hexp] at hm
   exact hm
 
@@ -541,7 +542,7 @@ theorem mx_readout_after_lookup (F : Nat) (c : Ctx) (v : String → Nat) (h : La
     let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
     let rho := c_eval (.useq (lookup1Cmd v aenv) (subCmd v))
       (superOf (v "dim") S a lab)
-    let beta : Nat → ℂ := fun z ↦ (outputTable (mxAddress v z) : ℂ)
+    let beta : Nat → ℂ := fun z ↦ (outputTable (Loop4FirstReadoutGraph.address v z) : ℂ)
     let amp : Fin (2 ^ v "dim") → Nat → ℂ := fun i ↦
       Pi.single (ReadoutGraphCaller.canonical rv (labelOf (v "dim") i)) (1 : ℂ)
     let command : BaseCom (v "dim") := .useq (lookup1Cmd v aenv)

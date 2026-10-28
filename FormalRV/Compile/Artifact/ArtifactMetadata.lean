@@ -1,14 +1,18 @@
 import FormalRV.Compile.Artifact.ArtifactIndexParse
 
 /-!
-Compatibility of the information-bearing QEC AST with its printed surface. The accepted
-fragment reconstructs data-factor binding depths, selector depths, extraction parent metadata,
-deterministically from printed declarations and lexical scope. It refuses
-metadata that cannot be recovered this way. In particular, passing a text equality never licenses
-an arbitrary unprinted parent list or a captured selector from a different loop level.
+# Compatibility of the QEC AST metadata with its printed surface
 
-This is deliberately conservative for prepared ancilla bindings and inherited selectors.
-Their general surface-to-binding reconstruction is a separate extension, not an assumption here.
+This module checks the information-bearing QEC AST against its printed surface. The accepted fragment
+reconstructs data-factor binding depths, selector depths and extraction parent metadata deterministically
+from printed declarations and lexical scope (`statement`, `program`, `file`, `sourceFile`), and refuses
+metadata that cannot be recovered this way: passing a text equality never licenses an arbitrary unprinted
+parent list or a captured selector from a different loop level. `validation_ignores_file_totals`,
+`expansion_ignores_file_totals` and `quantum_check_ignores_file_totals` show that the checks do not read
+the file totals.
+
+This is deliberately conservative for prepared ancilla bindings and inherited selectors; their general
+surface-to-binding reconstruction is a separate extension, not an assumption here.
 -/
 
 namespace FormalRV.Compile.ArtifactMetadata

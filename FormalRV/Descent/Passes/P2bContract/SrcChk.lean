@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace FormalRV.Descent.Passes.P2bContract
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+open FormalRV.SQIRPort.ControlChannel
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
@@ -160,11 +160,5 @@ theorem srcChk_ctrl {bd F : Nat} {env : VarEnv} {off : Nat} {cw : GExpr} {b : Ci
       if RzHeadFree b then (srcChk gs ae bd F env off b).map (fun r ↦ ((off + cw.eval env ae) :: r.1, false))
       else none := by
   cases b <;> first | exact absurd rfl (hb _ _) | rfl
-
-theorem wt_ccx_of {a b t : Nat} (ha : a < dim) (hb : b < dim) (ht : t < dim) (hab : a ≠ b)
-    (hat : a ≠ t) (hbt : b ≠ t) : UCom.WellTyped dim (BaseUCom.CCX a b t : BaseUCom dim) := by
-  simp only [BaseUCom.CCX, BaseUCom.CNOT, BaseUCom.H, BaseUCom.T, BaseUCom.TDAG, WellTyped_seq_iff,
-    WellTyped_app1_iff, WellTyped_app2_iff]
-  tauto
 
 end FormalRV.Descent.Passes.P2bContract

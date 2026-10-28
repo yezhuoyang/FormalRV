@@ -2,12 +2,17 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Swap.HoareSharedSwapRo
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.Arithmetic.Cuccaro.CuccaroCorrectness
 
-/-! ★ **GE2021's `cuccaroMAJ` / `cuccaroUMA` ROWS.**  Both are coherent triple Σ-kets over three
-single wires (`Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2v + 4z) * (|u⟩_a ⊗ |v⟩_b ⊗ |z⟩_cin)`), the
-leaves of GE2021's shared-file adder subtree.  They are proved from the two cells' classical
-actions (`Arithmetic/Cuccaro/CuccaroCorrectness`) through the reverse bridge, in its finite-sum
-form; the callers (`relocMajChain`, `relocUmaChainRev`) will consume them by the Dirac reading
-exactly as `accYSwapG` consumes `cxCascade`.  Axiom-clean: see the verifier gates. -/
+/-!
+# Context, geometry and lowerings for GE2021's `cuccaroMAJ` and `cuccaroUMA` rows
+
+This module prepares GE2021's `cuccaroMAJ` and `cuccaroUMA` rows, the leaves of GE2021's shared-file adder
+subtree. Both rows are coherent triple Σ-kets over three single wires
+(`Σ u < 2 . Σ v < 2 . Σ z < 2 . α(u + 2v + 4z) * (|u⟩_a ⊗ |v⟩_b ⊗ |z⟩_cin)`). The module gives the rows'
+requirement `mReq`, context `MCtx` and geometry `MGeom` (three distinct wires below `dim`), and the
+lowerings of the parsed calls at `geGadgets` (`cuccaroMAJ_lower`, `cuccaroUMA_lower`). The sections for the
+reverse bridge, the basis states and cell actions, the rows' vectors and the two rows themselves are empty:
+this module does not prove the two rows.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -20,14 +25,10 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.Framework.Boolean (majority)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets)
-
-/-! ## §1 The reverse bridge over a finite set of basis terms -/
-
-/-! ## §2 A triple Σ-ket as one finite sum over `((u, v), z)` -/
 
 /-! ## §3 The two rows, pinned; context; geometry -/
 
@@ -65,11 +66,7 @@ structure MGeom (dim a b cin : Nat) : Prop where
   hb : b < dim
   hc : cin < dim
 
-/-! ## §4 The basis states on the three wires, and the two cells' actions -/
-
-/-! ## §5 The rows' vectors and wires -/
-
-/-! ## §6 ★ The two rows, and their parsed calls -/
+/-! ## §6 The two rows, and their parsed calls -/
 
 /-- the parsed `cuccaroMAJ` call, at `geGadgets` -/
 theorem cuccaroMAJ_lower {aenv : ArrEnv} (dim a b cin G : Nat) (env venv : List (String × Nat)) :

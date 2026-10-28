@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.RecursivePortPreservationFixture
-import FormalRV.Compile.Lowering.Walk.EffectPortReturn
+import FormalRV.Compile.Lowering.Walk.Effect.EffectPortReturn
 import FormalRV.Compile.Lowering.Walk.PortPreparation
 import FormalRV.Compile.Artifact.ArtifactText
 

@@ -1,10 +1,14 @@
 import FormalRV.QParamSpecPPM.Source.SourceScopedSubstitution
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCallBoundary
 
-/-! Encapsulate an already-produced structural body at its actual source call boundary.
-Loops and resolved nested calls are permitted. The executable capture/resolution checks
-replace the old binder-free restriction, preserving all child resource and error guarantees.
-Target lookup and hygienic scoping use the existing ScopedCallBoundary.inline_id theorem. -/
+/-!
+# Structural bodies at a source call boundary
+
+This module encapsulates an already produced structural body at its actual source call boundary
+(`packet`, `guarded_packet`). Loops and resolved nested calls are permitted: executable capture and
+resolution checks stand in for a binder-free restriction and preserve all child resource and error
+guarantees. Target lookup and hygienic scoping use `ScopedCallBoundary.inline_id`.
+-/
 
 set_option autoImplicit false
 

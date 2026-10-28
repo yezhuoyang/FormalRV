@@ -20,7 +20,7 @@
    `⊕` fuses a trailing leaf with a leading one, which is exactly why a run is
    maximal across arbitrary `seq`/`skip` nesting.
 
-   ★ SEMANTIC CONTRACT: exact.  Every leaf rule is the matrix identity
+   SEMANTIC CONTRACT: exact.  Every leaf rule is the matrix identity
      `Π dict g = g` (up to global phase) already proved for the Lean twin of the
      table (`Descent/CoherentPPM.lean` `gateRotsSym`, `DictBridge`).  The distinctness
      list `dist g` is the leaf's OWN operand-distinctness precondition, carried as

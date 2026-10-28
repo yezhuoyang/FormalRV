@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.LayoutRules
+import FormalRV.Compile.Passes.Layout.LayoutRules
 
 /-!
 # Structural Boolean equality, for checks the kernel evaluates

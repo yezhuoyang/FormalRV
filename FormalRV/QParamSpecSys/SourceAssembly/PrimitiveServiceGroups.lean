@@ -1,8 +1,14 @@
 import FormalRV.QParamSpecSys.SourceAssembly.SourceServices
 import FormalRV.QParamSpecSys.Services.ServiceSweepAdmission
 
-/-! Package primitive services using the canonical instruction weights. This service-only view
-does not erase opaque calls or discharge lifetime, timing-validity, source or protocol obligations. -/
+/-!
+# Primitive service groups
+
+This module packages primitive services using the canonical instruction weights: `reservation`,
+`group`, `groups` and `registry`, with `profile_capacity`, `singleton_peak`, `accepted`, `exact_ops`,
+`exact_claims`, `parent_eq` and `registry_primitive`. This service-only view does not erase opaque calls
+or discharge lifetime, timing-validity, source or protocol obligations.
+-/
 namespace FormalRV.QParamSpecSys.PrimitiveServiceGroups
 open FormalRV.System.SysProg MachineContract GadgetServices
 set_option autoImplicit false

@@ -71,7 +71,7 @@ variable (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
 include hu ht hr
 
 include hT in
-/-- ★ lane `k`'s first-trip table is the window row of its first prime -/
+/-- lane `k`'s first-trip table is the window row of its first prime -/
 theorem tab_first : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     anfFoldN (arrAt aenv "Tanf") (u "w1") (u "D")
       ((u "P" + u "K" + 1 + k) * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a (2 ^ u "w1") =
@@ -85,7 +85,7 @@ theorem tab_first : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     rw [valN_toN (valN_var _ _ _ "W1" _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hu "W1"))]
     exact hj)
   have h3 := h2 a (by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 (u "w1") (valN_lit _ _ _ _) (valN_var _ _ _ "w1" _ (by
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 (u "w1") (evalF_lit_any _ _ _ _) (valN_var _ _ _ "w1" _ (by
       simpa [Ctx.withVar, Ctx.lookupVar] using hu "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at h3
@@ -95,12 +95,12 @@ theorem tab_first : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     ((u "P" + u "K" + 1 + k) * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a
     (by have := pFuel_fold F u; omega) _
     (V "w1" (by decide) (by decide) (by decide)) (V "D" (by decide) (by decide) (by decide))
-    (fun f ↦ valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
         (V "P" (by decide) (by decide) (by decide) f) (V "K" (by decide) (by decide) (by decide) f))
-        (valN_lit _ _ _ _)) (cK_k c k j a f)) (V "primeStride" (by decide) (by decide) (by decide) f))
+        (evalF_lit_any _ _ _ _)) (cK_k c k j a f)) (V "primeStride" (by decide) (by decide) (by decide) f))
       (V "offL1" (by decide) (by decide) (by decide) f))
-      (valN_mul _ _ _ _ _ _ _ (cK_j c k j a f) (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (cK_j c k j a f) (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (V "w1" (by decide) (by decide) (by decide) f))))
     (cK_a c k j a)
   obtain ⟨G, hG⟩ : ∃ G, pFuel F u = G + 3 :=
@@ -110,12 +110,12 @@ theorem tab_first : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     (u "P") (u "w1") (k * (u "P" / u "K")) j a (u "W1") TB hT
     (by simpa [cK, Ctx.withVar, Ctx.lookupVar] using hu "W1")
     (V "P" (by decide) (by decide) (by decide) _) (V "w1" (by decide) (by decide) (by decide) _)
-    (valN_mul _ _ _ _ _ _ _ (cK_k c k j a _) (valN_fdiv _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (cK_k c k j a _) (valN_fdiv _ _ _ _ _ _ _
       (V "P" (by decide) (by decide) (by decide) _) (V "K" (by decide) (by decide) (by decide) _) hK))
     (cK_j c k j a _) (cK_a c k j a _)
   rw [← hG] at hd
   have hm := valN_mod gDefs (pFuel F u) (cK c k j a) _ _ _ _ hd
-    (valN_pow _ _ _ _ _ 2 (u "D") (valN_lit _ _ _ _) (V "D" (by decide) (by decide) (by decide) _))
+    (valN_pow _ _ _ _ _ 2 (u "D") (evalF_lit_any _ _ _ _) (V "D" (by decide) (by decide) (by decide) _))
     (Nat.two_pow_pos _)
   change toI (SExpr.evalF gDefs (pFuel F u) (cK c k j a) _) =
     toI (SExpr.evalF gDefs (pFuel F u) (cK c k j a) _) at h3
@@ -123,7 +123,7 @@ theorem tab_first : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   exact_mod_cast h3
 
 include hT in
-/-- ★ lane `k`'s tail table is the serial step into the next lane's first prime -/
+/-- lane `k`'s tail table is the serial step into the next lane's first prime -/
 theorem tab_tail : ∀ k, k + 1 < u "K" → ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     anfFoldN (arrAt aenv "Tanf") (u "w1") (u "D")
       ((u "P" + 1 + k) * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a (2 ^ u "w1") =
@@ -134,12 +134,12 @@ theorem tab_tail : ∀ k, k + 1 < u "K" → ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   have VC (s : String) (f : Nat) := valN_var gDefs f c s (u s) (hu s)
   have h := holds_conj _ _ _ 57 _ hr
   have h1 := h k (by
-    rw [valN_toN (valN_sub _ _ _ _ _ _ _ (VC "K" _) (valN_lit _ _ _ 1) (by omega))]; omega)
+    rw [valN_toN (valN_sub _ _ _ _ _ _ _ (VC "K" _) (evalF_lit_any _ _ _ 1) (by omega))]; omega)
   have h2 := h1 j (by
     rw [valN_toN (valN_var _ _ _ "W1" _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hu "W1"))]
     exact hj)
   have h3 := h2 a (by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 (u "w1") (valN_lit _ _ _ _) (valN_var _ _ _ "w1" _ (by
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 (u "w1") (evalF_lit_any _ _ _ _) (valN_var _ _ _ "w1" _ (by
       simpa [Ctx.withVar, Ctx.lookupVar] using hu "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at h3
@@ -149,12 +149,12 @@ theorem tab_tail : ∀ k, k + 1 < u "K" → ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     ((u "P" + 1 + k) * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a
     (by have := pFuel_fold F u; omega) _
     (V "w1" (by decide) (by decide) (by decide)) (V "D" (by decide) (by decide) (by decide))
-    (fun f ↦ valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (V "P" (by decide) (by decide) (by decide) f) (valN_lit _ _ _ _)) (cK_k c k j a f))
+    (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (V "P" (by decide) (by decide) (by decide) f) (evalF_lit_any _ _ _ _)) (cK_k c k j a f))
         (V "primeStride" (by decide) (by decide) (by decide) f))
       (V "offL1" (by decide) (by decide) (by decide) f))
-      (valN_mul _ _ _ _ _ _ _ (cK_j c k j a f) (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (cK_j c k j a f) (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (V "w1" (by decide) (by decide) (by decide) f))))
     (cK_a c k j a)
   obtain ⟨G, hG⟩ : ∃ G, pFuel F u = G + u "w1" + 7 :=
@@ -162,7 +162,7 @@ theorem tab_tail : ∀ k, k + 1 < u "K" → ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   have hn (f : Nat) : SExpr.evalF gDefs f (cK c k j a)
       (.mul (.add (.var "k") (.lit 1)) (.fdiv (.var "P") (.var "K"))) =
         (((k + 1) * (u "P" / u "K") : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (cK_k c k j a f) (valN_lit _ _ _ _))
+    evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (cK_k c k j a f) (evalF_lit_any _ _ _ _))
       (valN_fdiv _ _ _ _ _ _ _ (V "P" (by decide) (by decide) (by decide) f)
         (V "K" (by decide) (by decide) (by decide) f) hK)
   have hd := lookup1_app_value G (cK c k j a) _ (.var "mx") (.var "D") (.var "w1") _ (.var "j")
@@ -177,7 +177,7 @@ theorem tab_tail : ∀ k, k + 1 < u "K" → ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   exact_mod_cast h3
 
 omit hT in
-/-- ★ the slot the last lane's tail reads is zero -/
+/-- the slot the last lane's tail reads is zero -/
 theorem tab_zero : ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     anfFoldN (arrAt aenv "Tanf") (u "w1") (u "D")
       ((u "P" + 1 + (u "K" - 1)) * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a
@@ -185,13 +185,13 @@ theorem tab_zero : ∀ j < u "W1", ∀ a < 2 ^ u "w1",
   intro j hj a ha
   have hK : 0 < u "K" := by
     have VC (s : String) (f : Nat) := valN_var gDefs f c s (u s) (hu s)
-    exact lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 0) (VC "K" _) (holds_conj _ _ _ 25 _ hr)
+    exact lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 0) (VC "K" _) (holds_conj _ _ _ 25 _ hr)
   have hPK : u "P" + 1 + (u "K" - 1) = u "P" + u "K" := by omega
   rw [hPK]
   have h := holds_conj _ _ _ 58 _ hr
   have h1 := h j (by rw [valN_toN (valN_var _ _ _ "W1" _ (hu "W1"))]; exact hj)
   have h2 := h1 a (by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 (u "w1") (valN_lit _ _ _ _) (valN_var _ _ _ "w1" _ (by
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 (u "w1") (evalF_lit_any _ _ _ _) (valN_var _ _ _ "w1" _ (by
       simpa [Ctx.withVar, Ctx.lookupVar] using hu "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at h2
@@ -208,14 +208,14 @@ theorem tab_zero : ∀ j < u "W1", ∀ a < 2 ^ u "w1",
     ((u "P" + u "K") * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a
     (by have := pFuel_fold F u; omega) _
     (V "w1" (by decide) (by decide)) (V "D" (by decide) (by decide))
-    (fun f ↦ valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (V "P" (by decide) (by decide) f) (V "K" (by decide) (by decide) f))
+    (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (V "P" (by decide) (by decide) f) (V "K" (by decide) (by decide) f))
         (V "primeStride" (by decide) (by decide) f)) (V "offL1" (by decide) (by decide) f))
-      (valN_mul _ _ _ _ _ _ _ (vj f) (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (V "w1" (by decide) (by decide) f))))
     va
   change toI (SExpr.evalF gDefs (pFuel F u) cc _) = toI (SExpr.evalF gDefs (pFuel F u) cc _) at h2
-  rw [hl, valN_lit, toI_natCast, toI_natCast] at h2
+  rw [hl, evalF_lit_any, toI_natCast, toI_natCast] at h2
   exact_mod_cast h2
 
 end tabs

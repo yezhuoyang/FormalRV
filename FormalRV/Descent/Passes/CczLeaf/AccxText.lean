@@ -67,7 +67,7 @@ def accxTail (m : Nat → GExpr) (a b t : GExpr) : List QParamPPMAST :=
   , .cond ⟨m 5, .m⟩ (.frameP [⟨t, .x, .q⟩]) ]
 
 /-- The S-ACCX template as an instruction list: sites `s 0 … s 8`, keys `m 0 … m 17`.  Bracketed
-head, pair, pair, pair, tail — the shape `accx_allocated` decomposes with `allocated_append`. -/
+head, pair, pair, pair, tail — the shape `accx_allocated` decomposes with `QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append`. -/
 def accxList (s m : Nat → GExpr) (a b t : GExpr) : List QParamPPMAST :=
   accxHead s m a b t ++
     (accxPairList m (m 0) ⟨b, .z, .q⟩ (m 1) ⟨t, .x, .q⟩ (m 2) (s 3) (s 4) 6 ++
@@ -75,7 +75,7 @@ def accxList (s m : Nat → GExpr) (a b t : GExpr) : List QParamPPMAST :=
         (accxPairList m (m 2) ⟨a, .z, .q⟩ (m 0) ⟨b, .z, .q⟩ (m 1) (s 7) (s 8) 14 ++
           accxTail m a b t)))
 
-/-- ★ **The S-ACCX template at a parameter point** is the instruction list at the evaluated site,
+/-- **The S-ACCX template at a parameter point** is the instruction list at the evaluated site,
 record base and operands. -/
 theorem inst_accx (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
     (s mb a b t : GExpr) :
@@ -85,7 +85,7 @@ theorem inst_accx (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
   simp [accxTelAt, accxPairAt, mAt, QParamPPMAST.seqAll, inst, litE, litF, litC, accxList,
     accxHead, accxPairList, accxTail, litFrom, FormalRV.Symbolic.NExpr.eval]
 
-/-- ★ **The scoper on the ground S-ACCX template**: its nine sites become the next nine fresh
+/-- **The scoper on the ground S-ACCX template**: its nine sites become the next nine fresh
 ones; nothing else changes.  Every guard up to the last pair reads an ancilla and prepares nothing,
 so the scoper keeps the nine site bindings through it; the data-only guards of the tail end with
 the empty map. -/

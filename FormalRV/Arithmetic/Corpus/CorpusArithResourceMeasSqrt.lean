@@ -1,34 +1,21 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceMeasSqrt — ★★★★★★
-
-  **`measuredsqrt.prog`'s THREE ROWS — the measured unlookup, priced.**
-
-  These were the last three rows in `FormalRV/Arithmetic/` recorded as blocked on self-recursion.
-  They are not: the recursion is `phPhaseupSkeleton`'s and it was closed one lane over. What stood
-  between was TWO SPECIALISATIONS, and both are removed rather than worked around.
-
-  ⚠⚠⚠ **A. THE CALLEE'S `_cost` WAS PINNED TO ONE `prog_env`.** `phPhaseupSkeleton_cost` was stated
-  at `phG`; this file elaborates at `msG` (40 gadgets against 37). `rfl` transport DOES NOT WORK —
-  `elabAt` matches FUEL first, so at a symbolic fuel both sides are stuck before `GadgetEnv.find` is
-  ever consulted. What transports is the LOOKUP: four names, four `rfl`s, below.
-
-  ⚠⚠⚠ **B. A LOOP OVER A SELF-RECURSION.** `msuMeasWordUncompute` is a `for` whose cell reaches
-  `ulGrayWalk`, and `cost_call_forRange_sum_env` needs `groundAfter genv fc cell = true` at a
-  NUMERAL `fc` — which can never hold above a recursion (`groundAfter` bottoms out at `isGround`,
-  and `isGround (.call _) = false` unconditionally). ★ But `groundAfter` is used ONLY to move the
-  cell's price from the cell's env to the caller's, and the raw `Grover.cost_call_forRange_sum`
-  asks for it at the caller's env directly. Every `_cost` lemma on the path now carries a `lenv`
-  DECOUPLED from its elaboration env, so the raw rule applies with no transport at all.
-
-  ★ THE ONE GENUINELY NEW SHAPE HERE IS `Circ.cif`. `costN? n (.cif _ b)` is `b.costN? 0` when
-  `n = 0` — i.e. the WORST-CASE branch, which is what a `resource` line means (see
-  [[resource-lines-are-worst-case-bounds-not-expectations]]). `msuMeasBitUncompute` is the first row
-  in this tree whose price comes through a measurement-conditioned branch.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourcePhaseup
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
+
+/-!
+# Resource rows for `measuredsqrt.prog`: the measured unlookup
+
+This module prices the three resource rows `msuMeasBitUncompute`, `msuMeasWordUncompute` and
+`msuAddThenUnlookup` of `MeasuredSqrtUnlookup/measuredsqrt.prog` over the file's own `prog_env msG`
+(40 gadgets). The callee `phPhaseupSkeleton_cost` from `CorpusArithResourcePhaseup` is reused through
+four gadget-lookup `rfl`s (`msG_has_gw`, `msG_has_oh`, `msG_has_pw`, `msG_has_ps`), and each `_cost`
+lemma carries a pricing env `lenv` separate from its elaboration env, so the loop of
+`msuMeasWordUncompute`, whose cell reaches the self-recursive `ulGrayWalk`, is priced by the raw
+`cost_call_forRange_sum` with no `groundAfter` side condition. `msuMeasBitUncompute_cost` prices the
+measurement-conditioned `Circ.cif` at its worst-case branch, and the skeleton's counts are named `skT`
+and `skC` (the `.prog` defines `skTof` and `skCliff`). Each row has a `_specCostOK` and a
+`_refutes_a_wrong_clifford` negative control, and `the_measured_addThenUnlookup` checks one instance.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
@@ -44,14 +31,14 @@ open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas)
 open FormalRV.QParamSpec.CorpusArithResourcePhaseup
   (ohHas pwHas psHas ohSum ps1 ps2 v_ohSum_gen v_oh1_gen v_ps2_gen phPhaseupSkeleton_cost)
 
-/-! ## §1 THE FILE, AND THE FOUR CROSSINGS -/
+/-! ## §1 The file, and the four crossings -/
 
 prog_env msG from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
 qparmspec_defs msD from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
 
 theorem msG_is_the_file : msG.length = 40 := rfl
 
-/-- ★★★★★★ **THE CROSSINGS — four `rfl`s, and they are the WHOLE environment dependency.** -/
+/-- **THE CROSSINGS — four `rfl`s, and they are the WHOLE environment dependency.** -/
 theorem msG_has_gw : gwHas msG := rfl
 theorem msG_has_oh : ohHas msG := rfl
 theorem msG_has_pw : pwHas msG := rfl
@@ -66,14 +53,14 @@ theorem ms_bit_lookup : msD.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
-/-- ★ `ccAdder` over this file's env — cited through the `use` chain. -/
+/-- `ccAdder` over this file's env — cited through the `use` chain. -/
 theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
     Circ.cost? lenv aenv (elabAt msG aenv (F+9) eenv
         (Circ.call "ccAdder" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } :=
   FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv aenv
 
-/-! ## §2 THE SKELETON'S TWO NUMBERS, NAMED — they are `skTof` and `skCliff` -/
+/-! ## §2 The skeleton's two numbers, named — they are `skTof` and `skCliff` -/
 
 /-- the skeleton's toffoli count — `skTof(w1, w2)`. -/
 abbrev skT (W1 W2 : Nat) : Nat := 4*(2^W1 - 1) + 2*(2^W2 - 1)
@@ -83,7 +70,7 @@ abbrev skC (W1 W2 : Nat) (TVa : Nat → Nat) (TO : Nat) : Nat :=
   6*(2^W1 - 1) + 3*(2^W2 - 1)
     + 2 * (∑ k ∈ Finset.range (2^W1), popcN (TVa (TO + k * 2^W2)) (2^W1))
 
-/-! ## §3 ★★★★★★ `msuMeasBitUncompute` — H, MEASURE, and a CONDITIONED skeleton -/
+/-! ## §3 `msuMeasBitUncompute` — H, measure, and a conditioned skeleton -/
 
 qparmspec_def rMB from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
   for "msuMeasBitUncompute"
@@ -100,7 +87,7 @@ theorem msuMeasBitUncompute_resource_is_the_parse :
 theorem msuMeasBitUncompute_resource_is_not_empty : rMB.resource ≠ [] := by
   rw [msuMeasBitUncompute_resource_is_the_parse]; simp
 
-/-- ★★★★★★ **THE PRICED PARSE.**  ⚠ `Circ.cif` costs its BODY: `costN? 0 (.cif _ b) = b.costN? 0`,
+/-- **THE PRICED PARSE.**  `Circ.cif` costs its BODY: `costN? 0 (.cif _ b) = b.costN? 0`,
     the WORST-CASE branch, which is what a `resource` line means.  The `+2` Cliffords are the `H`
     outside the `when` and the `X` inside it — a row that had counted only one of them would be
     short by exactly `1` at every parameter, and no sampled point could tell which. -/
@@ -158,7 +145,7 @@ theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE cbE : GExpr) (TVa
                            + 2 * (∑ k ∈ Finset.range (2^W1),
                                     popcN (TVa (TO + k * 2^W2)) (2^W1)) + 1,
                 rot := 0, meas := 0 } : Cost) := by
-    -- ⚠ `.cif` at `n = 0` IS its body — the worst-case branch, and it is `rfl`.
+    -- `.cif` at `n = 0` IS its body — the worst-case branch, and it is `rfl`.
     show Circ.cost? lenv aenv
         (Circ.seq (elabAt msG aenv (g+1) env
             (Circ.call "phPhaseupSkeleton"
@@ -171,7 +158,7 @@ theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE cbE : GExpr) (TVa
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, skT, skC]
   and_intros <;> first | trivial | omega
 
-/-! ### §3b THE `define`s AS VALUES — `skTof` and `skCliff` -/
+/-! ### §3b The `define`s as values — `skTof` and `skCliff` -/
 
 abbrev skTofBody : SExpr := SExpr.add (SExpr.mul (SExpr.lit 4) ps1) (SExpr.mul (SExpr.lit 2) ps2)
 
@@ -179,7 +166,7 @@ abbrev skCliffBody : SExpr :=
   SExpr.add (SExpr.add (SExpr.mul (SExpr.lit 6) ps1) (SExpr.mul (SExpr.lit 3) ps2))
     (SExpr.mul (SExpr.lit 2) ohSum)
 
-/-- ★ the two `define`s ARE `phPhaseupSkeleton`'s own `toffoli` and `clifford` lines, character for
+/-- the two `define`s ARE `phPhaseupSkeleton`'s own `toffoli` and `clifford` lines, character for
     character — so this file owes no new Σ reasoning at all.  `rfl` is what proves that. -/
 theorem ms_skTof_lookup : msD.find? (fun p => p.1 == "skTof")
     = some ("skTof", { params := ["w1","w2"], body := skTofBody }) := rfl
@@ -211,7 +198,7 @@ theorem v_skTof (F : Nat) (c : Ctx) (W1 W2 : Nat)
     SExpr.evalF msD (F+3) c (SExpr.app "skTof" [SExpr.var "w1", SExpr.var "w2"])
       = ((skT W1 W2 : Nat) : ℂ) := by
   rw [skTof_unfold (F+2) c _ _, valN_var _ _ _ _ _ hw1, valN_var _ _ _ _ _ hw2]
-  exact valN_add msD (F+2) _ _ _ (4*(2^W1 - 1)) (2*(2^W2 - 1))
+  exact evalF_add_nat msD (F+2) _ _ _ (4*(2^W1 - 1)) (2*(2^W2 - 1))
     (v_oh1_gen msD (F+2) _ W1 4 rfl) (v_ps2_gen msD (F+2) _ W2 2 rfl)
 
 theorem v_skCliff (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
@@ -223,14 +210,14 @@ theorem v_skCliff (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
       = ((skC W1 W2 TVa TO : Nat) : ℂ) := by
   rw [skCliff_unfold (F+2) c _ _ _, valN_var _ _ _ _ _ hw1, valN_var _ _ _ _ _ hw2,
     valN_var _ _ _ _ _ hto]
-  exact valN_add msD (F+2) _ _ _ (6*(2^W1 - 1) + 3*(2^W2 - 1)) _
-    (valN_add msD (F+2) _ _ _ (6*(2^W1 - 1)) (3*(2^W2 - 1))
+  exact evalF_add_nat msD (F+2) _ _ _ (6*(2^W1 - 1) + 3*(2^W2 - 1)) _
+    (evalF_add_nat msD (F+2) _ _ _ (6*(2^W1 - 1)) (3*(2^W2 - 1))
       (v_oh1_gen msD (F+2) _ W1 6 rfl) (v_ps2_gen msD (F+2) _ W2 3 rfl))
-    (valN_mul msD (F+2) _ _ _ 2 _ (valN_lit _ _ _ _)
+    (evalF_mul_nat msD (F+2) _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (v_ohSum_gen msD ms_popc_lookup ms_bit_lookup F _ W1 W2 TO TVa rfl rfl rfl
         (fun n => by simpa using hTc n)))
 
-/-! ### §3c THE COLUMN -/
+/-! ### §3c The column -/
 
 theorem msuMeasBitUncompute_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
     (hw1 : c.lookupVar "w1" = ((W1 : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2 : ℕ) : ℂ))
@@ -245,10 +232,10 @@ theorem msuMeasBitUncompute_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := skT W1 W2) (v_skTof F c W1 W2 hw1 hw2)
   · exact toI_of_natCast_eq (m := 7 * skT W1 W2)
-      (valN_mul msD (F+3) c _ _ 7 _ (valN_lit _ _ _ _) (v_skTof F c W1 W2 hw1 hw2))
+      (evalF_mul_nat msD (F+3) c _ _ 7 _ (evalF_lit_any _ _ _ _) (v_skTof F c W1 W2 hw1 hw2))
   · exact toI_of_natCast_eq (m := skC W1 W2 TVa TO + 2)
-      (valN_add msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
-        (valN_lit _ _ _ _))
+      (evalF_add_nat msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
+        (evalF_lit_any _ _ _ _))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
 
@@ -274,18 +261,18 @@ theorem msuMeasBitUncompute_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2 
 #print axioms msuMeasBitUncompute_refutes_a_wrong_clifford
 
 
-/-! ## §4 ★★★★★★ `msuMeasWordUncompute` — THE LOOP OVER THE SELF-RECURSION
+/-! ## §4 `msuMeasWordUncompute` — the loop over the self-recursion
 
-⚠⚠⚠ This is the row the campaign called "⛔ self-recursion" for three passes.  It is a `for` whose
+This is the row the campaign called "⛔ self-recursion" for three passes.  It is a `for` whose
 CELL reaches `ulGrayWalk`, and `cost_call_forRange_sum_env` cannot price it: that rule needs
 `groundAfter genv fc cell = true` at a NUMERAL `fc`, and `groundAfter` bottoms out at `isGround`
 with `isGround (.call _) = false` UNCONDITIONALLY, taking BOTH branches of an `ite` without
 evaluating the predicate — so a `d != 0` recursion never terminates syntactically and no `fc` helps.
 
-★ AND THE RULE IT WRAPS DOES NOT NEED IT.  `groundAfter` is used ONLY to move the cell's price from
+AND THE RULE IT WRAPS DOES NOT NEED IT.  `groundAfter` is used ONLY to move the cell's price from
 the cell's `VarEnv` to the caller's; the raw `Grover.cost_call_forRange_sum` asks for it at the
 caller's env directly.  `msuMeasBitUncompute_cost` carries a DECOUPLED `lenv`, so it applies as it
-stands.  ⚠ NO NEW RAIL — the loop rule is the one that was already there. -/
+stands.  NO NEW RAIL — the loop rule is the one that was already there. -/
 
 qparmspec_def rMW from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
   for "msuMeasWordUncompute"
@@ -306,7 +293,7 @@ theorem msuMeasWordUncompute_resource_is_the_parse :
 theorem msuMeasWordUncompute_resource_is_not_empty : rMW.resource ≠ [] := by
   rw [msuMeasWordUncompute_resource_is_the_parse]; simp
 
-/-- ★★★★★★ **THE PRICED PARSE.**  ⚠ The cell's price does NOT move with `j`: the loop index reaches
+/-- **THE PRICED PARSE.**  The cell's price does NOT move with `j`: the loop index reaches
     only the `pos` wire, and a wire index does not change a gate count.  So this is the CONSTANT
     cell case of the sum rule, and the `W` factor is `Finset.sum_const`. -/
 theorem msuMeasWordUncompute_cost (WD PB PS W1 W2 BASE TO CB f : Nat) (TVa : Nat → Nat)
@@ -348,8 +335,8 @@ theorem v_skW (F : Nat) (c : Ctx) (W1 W2 WDv m : Nat)
         (SExpr.mul (SExpr.mul (SExpr.lit m) (SExpr.var "W"))
           (SExpr.app "skTof" [SExpr.var "w1", SExpr.var "w2"]))
       = (((m * WDv) * skT W1 W2 : Nat) : ℂ) :=
-  valN_mul msD (F+3) c _ _ (m * WDv) _
-    (valN_mul msD (F+3) c _ _ m WDv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hwd))
+  evalF_mul_nat msD (F+3) c _ _ (m * WDv) _
+    (evalF_mul_nat msD (F+3) c _ _ m WDv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hwd))
     (v_skTof F c W1 W2 hw1 hw2)
 
 theorem msuMeasWordUncompute_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO WDv : Nat)
@@ -365,12 +352,12 @@ theorem msuMeasWordUncompute_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO WDv : Nat)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := WDv * skT W1 W2)
-      (valN_mul msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd) (v_skTof F c W1 W2 hw1 hw2))
+      (evalF_mul_nat msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd) (v_skTof F c W1 W2 hw1 hw2))
   · exact toI_of_natCast_eq (m := (7 * WDv) * skT W1 W2) (v_skW F c W1 W2 WDv 7 hw1 hw2 hwd)
   · exact toI_of_natCast_eq (m := WDv * (skC W1 W2 TVa TO + 2))
-      (valN_mul msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd)
-        (valN_add msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
-          (valN_lit _ _ _ _)))
+      (evalF_mul_nat msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd)
+        (evalF_add_nat msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
+          (evalF_lit_any _ _ _ _)))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := WDv) (valN_var _ _ _ _ _ hwd)
 
@@ -396,7 +383,7 @@ theorem msuMeasWordUncompute_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2
 #print axioms msuMeasWordUncompute_specCostOK
 #print axioms msuMeasWordUncompute_refutes_a_wrong_clifford
 
-/-! ## §5 ★★★★★★ `msuAddThenUnlookup` — add, then the measured unlookup -/
+/-! ## §5 `msuAddThenUnlookup` — add, then the measured unlookup -/
 
 qparmspec_def rMA from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
   for "msuAddThenUnlookup"
@@ -467,19 +454,19 @@ theorem msuAddThenUnlookup_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO WDv BITS : N
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 2*BITS + WDv * skT W1 W2)
-      (valN_add msD (F+3) c _ _ (2*BITS) _
-        (valN_mul msD (F+3) c _ _ 2 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
-        (valN_mul msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd) (v_skTof F c W1 W2 hw1 hw2)))
+      (evalF_add_nat msD (F+3) c _ _ (2*BITS) _
+        (evalF_mul_nat msD (F+3) c _ _ 2 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
+        (evalF_mul_nat msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd) (v_skTof F c W1 W2 hw1 hw2)))
   · exact toI_of_natCast_eq (m := 14*BITS + (7 * WDv) * skT W1 W2)
-      (valN_add msD (F+3) c _ _ (14*BITS) _
-        (valN_mul msD (F+3) c _ _ 14 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+      (evalF_add_nat msD (F+3) c _ _ (14*BITS) _
+        (evalF_mul_nat msD (F+3) c _ _ 14 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
         (v_skW F c W1 W2 WDv 7 hw1 hw2 hwd))
   · exact toI_of_natCast_eq (m := 4*BITS + WDv * (skC W1 W2 TVa TO + 2))
-      (valN_add msD (F+3) c _ _ (4*BITS) _
-        (valN_mul msD (F+3) c _ _ 4 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
-        (valN_mul msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd)
-          (valN_add msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
-            (valN_lit _ _ _ _))))
+      (evalF_add_nat msD (F+3) c _ _ (4*BITS) _
+        (evalF_mul_nat msD (F+3) c _ _ 4 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
+        (evalF_mul_nat msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd)
+          (evalF_add_nat msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
+            (evalF_lit_any _ _ _ _))))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := WDv) (valN_var _ _ _ _ _ hwd)
 
@@ -504,10 +491,10 @@ theorem msuAddThenUnlookup_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2 T
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- ⚠ INHABITED at `(w1,w2,tOff,W,bits) = (2,1,0,4,3)` over `[5,3,9,14,7,1,2,15]`:
+/-- INHABITED at `(w1,w2,tOff,W,bits) = (2,1,0,4,3)` over `[5,3,9,14,7,1,2,15]`:
     the skeleton's Clifford is `18 + 3 + 2·8 = 37`, so one measured bit costs `39`, the word costs
     `4·39 = 156`, and the row costs `12 + 156 = 168`.
-    ★ THE `+2` PER BIT IS WHAT THIS PINS: a row that had counted only the `X` (or only the `H`)
+    THE `+2` PER BIT IS WHAT THIS PINS: a row that had counted only the `X` (or only the `H`)
     would give `4·38 + 12 = 164`. -/
 theorem the_measured_addThenUnlookup :
     4*3 + 4 * (skC 2 1 (fun i => [5,3,9,14,7,1,2,15].getD i 0) 0 + 2) = 168

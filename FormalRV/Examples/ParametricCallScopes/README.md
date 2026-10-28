@@ -36,7 +36,7 @@ explicitly add a 3 bits/us call reservation to 4 bits/us measurement traffic: ca
 6 fails and 7 passes. Other service-axis variants test declared reservations; they do not
 claim to execute factory, routing or ancilla instructions in this particular example.
 
-Run `python -m ftq_vm run-sysprog FormalRV/Examples/ParametricCallScopes/fast.sysprog --json`
+Run `python3 -m ftq_vm run-sysprog FormalRV/Examples/ParametricCallScopes/fast.sysprog --json`
 or `dune runtest --root ftq_vm/ocaml` from the repository root.
 
 Limits: these are system-level examples, not QEC compiler correctness proofs.

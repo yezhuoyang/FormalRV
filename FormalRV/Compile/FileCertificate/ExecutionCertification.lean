@@ -1,9 +1,12 @@
 import FormalRV.Compile.Execution.EncodedExecution
 
 /-!
-An explicitly checked certificate is accepted by its executable producer when that producer
-receives the same witness. These lemmas reuse component proofs instead of repeatedly reducing
-large raw-file certifier computations. They do not assert acceptance without a certificate.
+# Producer equalities for explicitly checked execution certificates
+
+An explicitly checked certificate is accepted by its executable producer when that producer receives the
+same witness. This module states these lemmas (`checked_certify`, `rank_certify`, `ranked_certify`,
+`encoded_certify`, `encoded_check`), which reuse component proofs instead of repeatedly reducing large
+raw-file certifier computations. They do not assert acceptance without a certificate.
 -/
 
 namespace FormalRV.Compile.ExecutionCertification

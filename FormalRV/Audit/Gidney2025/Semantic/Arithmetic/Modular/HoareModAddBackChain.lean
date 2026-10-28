@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCaller
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.FlagRelease
 
-/-! Add-back copies the wrap bit, consumes the conditional-adder source contract,
-and releases the copied bit into its separate fresh persistent record. -/
+/-!
+# Add-back chain: copy the wrap bit, conditional add, release
+
+This module composes the add-back: it copies the wrap bit, consumes the conditional-adder source contract,
+and releases the copied bit into its separate fresh persistent record. It states the `Layout`, data and
+records, the input and output assertions and the wrap bit (`wrap`, `result`, with
+`result_encoded_subtraction` and `result_encoded_subtraction_mod`), the steps `copy_cells` and
+`release_cells`, and the composite `command` with `sequence`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

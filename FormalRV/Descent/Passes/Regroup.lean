@@ -75,7 +75,7 @@ theorem fuse_leaves {A B : RotIR} {r : Run} (h : r ∈ leavesL (fuse A B)) :
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
 
-/-- ★ **Every P3 run is faithful to its source gates.** -/
+/-- **Every P3 run is faithful to its source gates.** -/
 theorem dict_faithful {c : Circ} {R : RotIR} (h : Dict c R) : Faithful R := by
   induction h with
   | x q | cx a b | ccx a b c | h q | rz q k | ctrlRz a b k =>
@@ -168,7 +168,7 @@ inductive SrcEquiv : Circ → Circ → Prop where
       SrcEquiv b b' → SrcEquiv (.forRangeDown v hi b) (.forRangeDown v hi b')
   | ite (p : GPred) {x x' y y' : Circ} :
       SrcEquiv x x' → SrcEquiv y y' → SrcEquiv (.ite p x y) (.ite p x' y')
-  /-- ★ A record parity IS its per-record loop: `for v < n: if cond: when c[src]: body`. -/
+  /-- A record parity IS its per-record loop: `for v < n: if cond: when c[src]: body`. -/
   | parUnfold (v : String) (n k : GExpr) (q : GPred) (b : Circ) :
       SrcEquiv (.cifPar v n k q b) (.forRange v (.lit 0) n (.ite q (.cif k b) .skip))
 
@@ -195,7 +195,7 @@ theorem equiv_chain_flat : ∀ c : Circ, SrcEquiv c (chain (flat c))
   | .call _ _ _ | .ctrl _ _ | .embed _ _ | .ite _ _ _ | .forRange _ _ _ _ | .forRangeH _ _ _ _
   | .forRangeDown _ _ _ | .cifPar _ _ _ _ _ => .refl _
 
-/-- ★ Same atoms, same sequence. -/
+/-- Same atoms, same sequence. -/
 theorem equiv_of_flat {c c' : Circ} (h : flat c = flat c') : SrcEquiv c c' :=
   .trans (equiv_chain_flat c) (h ▸ .symm (equiv_chain_flat c'))
 
@@ -227,7 +227,7 @@ def rawShiftFree : Circ → Bool
   | .cifPar _ _ _ _ b => rawShiftFree b
   | _ => true
 
-/-- ★★ **The regrouped source is the source, up to association and `skip` units.** -/
+/-- **The regrouped source is the source, up to association and `skip` units.** -/
 theorem dict_regroup {c : Circ} {R : RotIR} (h : Dict c R) (hs : rawShiftFree c = true) :
     SrcEquiv (srcL R) c := by
   induction h with

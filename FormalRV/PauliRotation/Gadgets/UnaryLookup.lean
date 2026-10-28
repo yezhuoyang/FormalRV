@@ -1,28 +1,24 @@
-/-
-  FormalRV.PauliRotation.Gadgets.UnaryLookup
-  ──────────────────────────────────────────
-  THE BABBUSH-STYLE QROM LOOKUPS, compiled to Pauli rotations
-  (`GateBridge.lean`):
-
-    • `unary_lookup_multi_iteration` — the faithful unary-iteration lookup
-      (per-address prefix-AND compute/uncompute): `14·n_addr` T per
-      iteration, `14·n_addr·|iters|` total;
-    • `grayLookupReadAt` — the Gray-code/sawtooth read: `14·(2^w − 1)` T,
-      the factor-`w` saving over the faithful read (selection contract
-      proven identical in `UnaryLookupGrayCode.lean`).
-
-  Both compile exactly (Toffoli-class).  NB the Gray-code module lives in
-  namespace `FormalRV.Shor.WindowedCircuit`, not `BQAlgo`.
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupGateDerivations
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupGrayCode
+
+/-!
+# QROM lookups compiled to Pauli rotations
+
+This module compiles the Babbush-style QROM lookups to Pauli rotations through `GateBridge`: the
+faithful unary-iteration lookup `unary_lookup_multi_iteration` (`unaryLookupRot`), with per-address
+prefix-AND compute and uncompute, at `14·n_addr` T per iteration and `14·n_addr·|iters|` in total
+(`unaryLookupRot_countPi8`), and the Gray-code sawtooth read `grayLookupReadAt` (`grayLookupRot`),
+at `14·(2^w − 1)` T (`grayLookupRot_countPi8`). The selection contract of the two reads is proven
+identical in `UnaryLookupGrayCode.lean`, whose definitions live in namespace
+`FormalRV.Shor.WindowedCircuit`.
+-/
 
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1. The faithful unary-iteration lookup. -/
 

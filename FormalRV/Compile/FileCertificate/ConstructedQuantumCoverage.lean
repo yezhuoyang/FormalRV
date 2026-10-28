@@ -1,10 +1,15 @@
 import FormalRV.Compile.FileCertificate.ConstructedTraversal
 import FormalRV.Compile.FileCertificate.PhysicalFileCoverage
 
-/-! Connect automatically constructed source/emission receipts to whole-file quantum coverage.
-The derivations, intermediate cursors and loop summaries are obtained from one executable
-construction. Its acceptance still needs to be proved for arbitrary successful OCaml lowering;
-the local code, source, allocation and layout conditions below retain their existing meaning. -/
+/-!
+# Constructed receipts and whole-file quantum coverage
+
+This module connects automatically constructed source/emission receipts to whole-file quantum coverage
+(`complete`, `complete_allocated`). The derivations, intermediate cursors and loop summaries are obtained
+from one executable construction. Its acceptance still needs to be proved for arbitrary successful OCaml
+lowering; the local code, source, allocation and layout conditions retain their existing meaning.
+-/
+
 namespace FormalRV.Compile.ConstructedQuantumCoverage
 
 open FormalRV.QParamQEC.Syntax (SourceFile File)

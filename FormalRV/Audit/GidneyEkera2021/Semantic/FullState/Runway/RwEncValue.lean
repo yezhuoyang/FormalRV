@@ -1,10 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.InsertRunway
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwEnc
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwEnc
+
+/-!
+# The source's runway-encoding defines as values
+
+This module pins the runway-encoding defines of the source as the parser reads them (`rwDigit`,
+`rwUpper`, `rwPiece`, `rwEnc`; `new_rwDigit_lookup`, `new_rwUpper_lookup`, `new_rwPiece_lookup`,
+`new_rwEnc_lookup`) and proves their values on machine words, with the fold lemmas `foldl_dsum` and
+`foldl_pieces`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
-
-/-! The runway-encoding defines of the source, as values. -/
 
 namespace GERunway
 
@@ -61,22 +68,6 @@ namespace GERunway
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open GEWordContract
 
-theorem valN_iteCmp_lt (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
-    (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
-    (hthen : x < y → SExpr.evalF de fuel c a = (n : ℂ))
-    (helse : ¬ x < y → SExpr.evalF de fuel c b = (n : ℂ)) :
-    SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.lt l r a b) = (n : ℂ) := by
-  have hstep : SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.lt l r a b)
-      = if cmpHolds CmpOp.lt (SExpr.evalF de fuel c l) (SExpr.evalF de fuel c r)
-        then SExpr.evalF de fuel c a else SExpr.evalF de fuel c b := by
-    conv_lhs => rw [SExpr.evalF]
-  have hc : cmpHolds CmpOp.lt ((x : Nat) : ℂ) ((y : Nat) : ℂ) = decide (x < y) := by
-    simp [cmpHolds]
-  rw [hstep, hl, hr, hc]
-  by_cases h : x < y
-  · rw [if_pos (by simp [h])]; exact hthen h
-  · rw [if_neg (by simp [h])]; exact helse h
-
 theorem rwDigit_value (de : DefEnv)
     (hl : de.find? (fun p => p.1 == "rwDigit") =
       some ("rwDigit", { params := ["cc", "cm", "q"], body := rwDigitBody }))
@@ -93,8 +84,8 @@ theorem rwDigit_value (de : DefEnv)
   have vm : SExpr.evalF de F c' (.var "cm") = (cm : ℂ) := valN_var _ _ _ _ _ rfl
   have vq : SExpr.evalF de F c' (.var "q") = (q : ℂ) := valN_var _ _ _ _ _ rfl
   unfold rwDigitBody rwDigitN
-  rw [valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ t _ vc (valN_mul _ _ _ _ _ _ _ vq vm))
-    (valN_pow _ _ _ _ _ 2 cm (valN_lit _ _ _ _) vm) (Nat.two_pow_pos _),
+  rw [valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ t _ vc (evalF_mul_nat _ _ _ _ _ _ _ vq vm))
+    (valN_pow _ _ _ _ _ 2 cm (evalF_lit_any _ _ _ _) vm) (Nat.two_pow_pos _),
     Nat.shiftRight_eq_div_pow]
 
 theorem foldl_dsum (G cm t : Nat) : ∀ p,
@@ -129,22 +120,22 @@ theorem rwUpper_value (de : DefEnv)
       (rwDsumN G cm t p : ℂ) := by
     rw [valN_sum de (F + 2) c' "q" _ _ p (fun q ↦ rwDigitN cm t q * 2 ^ ((q + 1) * G))
       (v _ _ rfl _) (fun q _ ↦ ?_), foldl_dsum]
-    have lq : (c'.withVar "q" (q : ℂ)).lookupVar "q" = (q : ℂ) := lk_top _ _ _
+    have lq : (c'.withVar "q" (q : ℂ)).lookupVar "q" = (q : ℂ) := lookupVar_withVar_shadows _ _ _
     have lc : (c'.withVar "q" (q : ℂ)).lookupVar "cc" = (t : ℂ) := lk_ne _ (by decide) rfl
     have lm : (c'.withVar "q" (q : ℂ)).lookupVar "cm" = (cm : ℂ) := lk_ne _ (by decide) rfl
     have lg : (c'.withVar "q" (q : ℂ)).lookupVar "gSep" = (G : ℂ) := lk_ne _ (by decide) rfl
-    exact valN_mul _ _ _ _ _ _ _
+    exact evalF_mul_nat _ _ _ _ _ _ _
       (rwDigit_value de hd (F + 1) _ _ _ _ t cm q (valN_var _ _ _ _ _ lc)
         (valN_var _ _ _ _ _ lm) (valN_var _ _ _ _ _ lq))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lq) (valN_lit _ _ _ _))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lq) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ lg)))
   unfold rwUpperBody rwUpperN
   rw [valN_shr _ _ _ _ _ _ _ (valN_modSubAny _ _ _ _ _ _ _ _ _ (v _ _ rfl _) hsum
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (v _ _ rfl _) (v _ _ rfl _)) (v _ _ rfl _)))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ rfl _) (v _ _ rfl _)) (v _ _ rfl _)))
       (Nat.two_pow_pos _))
-    (valN_mul _ _ _ _ _ _ _ (v _ _ rfl _) (v _ _ rfl _)), Nat.shiftRight_eq_div_pow]
+    (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ rfl _) (v _ _ rfl _)), Nat.shiftRight_eq_div_pow]
 
 end GERunway
 
@@ -177,13 +168,13 @@ theorem rwPiece_value (de : DefEnv)
   have hU := rwUpper_value de hu hd (F + 1) c' _ _ _ _ _ _ G cm P g t p (v "gSep" G rfl _)
     (v "cm" cm rfl _) (v "pc" P rfl _) (v "g" g rfl _) (v "cc" t rfl _) (v "p" p rfl _)
   unfold rwPieceBody rwPieceN
-  apply valN_iteCmp_lt _ _ _ _ _ _ _ (p + 1) P _
-    (valN_add _ _ _ _ _ _ _ (v "p" p rfl _) (valN_lit _ _ _ _)) (v "pc" P rfl _)
+  apply valN_if_lt _ _ _ _ _ _ _ (p + 1) P _
+    (evalF_add_nat _ _ _ _ _ _ _ (v "p" p rfl _) (evalF_lit_any _ _ _ _)) (v "pc" P rfl _)
   · intro h
     rw [if_pos h]
-    exact valN_add _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ hU
-      (valN_pow _ _ _ _ _ 2 G (valN_lit _ _ _ _) (v "gSep" G rfl _)) (Nat.two_pow_pos _))
-      (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 G (valN_lit _ _ _ _) (v "gSep" G rfl _))
+    exact evalF_add_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ hU
+      (valN_pow _ _ _ _ _ 2 G (evalF_lit_any _ _ _ _) (v "gSep" G rfl _)) (Nat.two_pow_pos _))
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 G (evalF_lit_any _ _ _ _) (v "gSep" G rfl _))
         (rwDigit_value de hd (F + 3) c' _ _ _ t cm p (v "cc" t rfl _) (v "cm" cm rfl _)
           (v "p" p rfl _)))
   · intro h; rw [if_neg h]; exact hU
@@ -230,17 +221,17 @@ theorem rwEnc_value (de : DefEnv)
   rw [valN_sum de (F + 7) c' "p" _ _ ((bits + G - 1) / G)
     (fun p ↦ rwPieceN G cm ((bits + G - 1) / G) g t p * 2 ^ (p * (G + cm)))
     (hPC c' (F + 5) rfl rfl) (fun p _ ↦ ?_), foldl_pieces]
-  have lp : (c'.withVar "p" (p : ℂ)).lookupVar "p" = (p : ℂ) := lk_top _ _ _
+  have lp : (c'.withVar "p" (p : ℂ)).lookupVar "p" = (p : ℂ) := lookupVar_withVar_shadows _ _ _
   have lb : (c'.withVar "p" (p : ℂ)).lookupVar "bits" = (bits : ℂ) := lk_ne _ (by decide) rfl
   have lG : (c'.withVar "p" (p : ℂ)).lookupVar "gSep" = (G : ℂ) := lk_ne _ (by decide) rfl
   have lc : (c'.withVar "p" (p : ℂ)).lookupVar "cm" = (cm : ℂ) := lk_ne _ (by decide) rfl
   have lg : (c'.withVar "p" (p : ℂ)).lookupVar "g" = (g : ℂ) := lk_ne _ (by decide) rfl
   have lt : (c'.withVar "p" (p : ℂ)).lookupVar "cc" = (t : ℂ) := lk_ne _ (by decide) rfl
-  exact valN_mul _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
     (rwPiece_value de hl hu hd (F + 2) _ _ _ _ _ _ _ G cm _ g t p (valN_var _ _ _ _ _ lG)
       (valN_var _ _ _ _ _ lc) (hPC _ (F + 4) lb lG) (valN_var _ _ _ _ _ lg)
       (valN_var _ _ _ _ _ lt) (valN_var _ _ _ _ _ lp))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lp)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lG) (valN_var _ _ _ _ _ lc))))
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lp)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lG) (valN_var _ _ _ _ _ lc))))
 
 end GERunway

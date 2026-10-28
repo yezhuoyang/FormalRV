@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackWriter
 
 /-!
-The finite coherent envelope uses the existing assertion interpreter, including its nested
-scalar products. No normalization of the amplitude family is assumed or inferred.
+# Add-back finite coherent envelope
+
+This module builds the finite coherent envelope of the proposed add-back row with the existing assertion
+interpreter, including its nested scalar products: the context and values, the amplitude index, `phase` and
+`scale`, the `family` and `target`, with `family_vector`, `family_density` and `target_vector`. No
+normalization of the amplitude family is assumed or inferred.
 -/
 
 set_option autoImplicit false
@@ -67,7 +71,7 @@ theorem phase_value (F : Nat) (c : Ctx) (v : String → Nat)
   have he : SExpr.evalF gDefs (F + 1) c
       (.mul (.var "m") (.app "bit" [.var "b", .var "bits"])) =
         ((v "m" * wrap (v "bits") (v "b") : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m")) hb
+    evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m")) hb
   rw [phase, evalF_pow_any, he, toI_natCast, evalF_neg_any, evalF_lit_any]
   simp only [Nat.cast_one, zpow_natCast]
 
@@ -77,7 +81,7 @@ theorem family_vector (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ i ∈ indices (v "dim") (v "bits"), coeff post c v i • f_to_vec (v "dim")
         (basisOf gDefs (F + 1) (context c i) (writer post) (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [indices, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
@@ -86,15 +90,15 @@ theorem family_vector (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   have hw' : SExpr.evalF gDefs (F + 1) (c.withVar "z" (z : ℂ)) widthE =
       ((v "bits" + 1 : Nat) : ℂ) := HoareModAddSub.width_value _ _ _ hw
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "bits" + 1)
-    (valN_lit _ _ _ _) hw')]
+    (evalF_lit_any _ _ _ _) hw')]
   apply Finset.sum_congr rfl
   intro b _
   have hc := context_values c v (z, b) hv
   have hi : SExpr.evalF gDefs (F + 1) (context c (z, b)) ampIndex =
       (encode (v "dim") (z, b) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "z"))
-      (valN_mul _ _ _ _ _ _ _
-        (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc "dim")))
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "z"))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc "dim")))
         (valN_var _ _ _ _ _ (hc "b")))
   have ha : SExpr.evalF gDefs (F + 1) (context c (z, b)) (.amp "α" ampIndex) =
       amplitude c (v "dim") (z, b) := by
@@ -118,7 +122,7 @@ theorem family_density (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
           (if post then v "m" else 0)) := by
   change Ket.toVec _ _ _ _ _ * (Ket.toVec _ _ _ _ _)ᴴ = _
   rw [family_vector post F c v hv, ← superOf_eq_ket]
-  apply HoareConstAddCoherent.superOf_congr
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr
   intro i hi
   exact HoareModAddBackWriter.writer_basis post F (context c i) (values v i)
     (context_values c v i hv) h ((HoareModAddBackFamily.mem_indices _ _ i).mp hi).1

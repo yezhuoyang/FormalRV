@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureSteps
-import FormalRV.QParamSpec.Hoare.RecordRelativePlacement
+import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 
-/-! # `gQftMeasure`'s PARSED COLUMNS, EVALUATED
+/-! # `gQftMeasure`'s parsed columns, evaluated
 
 The five columns of `spec gQftMeasure`, pinned to the parse (§0), and their meaning on the
 row's instance: the guard gives the geometry (§1), the bands give the wires (§2), the parsed
@@ -20,11 +20,10 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gQftReq gBit_app_value)
-open HoareReadoutContracts (evalF_div_any)
 open HoareQftMeasureState
 open HoareQftMeasureSteps (S amp nrm)
 
-/-! ## §0 THE PARSE, PINNED -/
+/-! ## §0 The parse, pinned -/
 
 def rail0B : Band := .strided .q (.var "gradBase")
   ((SExpr.var "gradBase").add ((SExpr.lit 3).mul (.var "g"))) (.lit 3)
@@ -61,9 +60,8 @@ def outWriter : Writer :=
 def outputKet : Ket := .sum "k" ((SExpr.lit 2).pow (.var "g")) (.smul outAmp (.w outWriter))
 
 theorem unit_pin : gQftReq.unit = "gQftMeasure" := rfl
-/-- 2026-09-30: the parsed row is now the spectator-framed coherent family (`∀ r < 2^w . ∀α`,
-a `given` record, `outcomes none`), proved in `QftFramedRow`; the earlier basis-level
-`assumes`/`ensures`/`outcomes` pins were removed. `inputKet`/`outputKet` describe one member. -/
+/-- The parsed row is the spectator-framed coherent family (`∀ r < 2^w . ∀α`, a `given` record,
+`outcomes none`), proved in `QftFramedRow`. `inputKet`/`outputKet` describe one member. -/
 theorem binders_shape :
     gQftReq.binders = [("r", some ((SExpr.lit 2).pow (.var "w"))), ("α", none)] := rfl
 theorem requires_shape : gQftReq.requires =
@@ -95,17 +93,12 @@ theorem qftReadPhase_lookup :
       ∧ d.params = ["w", "g", "r", "x"] ∧ d.body = phaseBody :=
   ⟨_, rfl, rfl, rfl⟩
 
-def revBody : SExpr :=
-  .sum "i" (.var "n")
-    (.mul (.app "bit" [.var "x", .var "i"])
-      ((SExpr.lit 2).pow (((SExpr.var "n").sub (.lit 1)).sub (.var "i"))))
-
 theorem wordRev_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "wordRev") = some ("wordRev", d)
-      ∧ d.params = ["n", "x"] ∧ d.body = revBody :=
+      ∧ d.params = ["n", "x"] ∧ d.body = FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ## §1 THE GUARD IS THE GEOMETRY -/
+/-! ## §1 The guard is the geometry -/
 
 def names : List String := ["base", "w", "gradBase", "g", "cb", "dim", "top"]
 
@@ -144,35 +137,35 @@ theorem geo_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v 
     (hr : r < 2 ^ v "w") (hreq : SProp'.holds gDefs F c gQftReq.requires) : Geo (inst v r) := by
   rw [requires_shape] at hreq
   obtain ⟨h1, h2, h3, h5, h6, h7, h8⟩ := hreq
-  have hw : 0 < v "w" := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  have hw : 0 < v "w" := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     (hv F v c hc "w" (by simp [names])) h1
-  have hg : 2 ≤ v "g" := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  have hg : 2 ≤ v "g" := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     (hv F v c hc "g" (by simp [names])) h2
   have hgb : v "gradBase" + 3 * v "g" ≤ v "base" ∨
       (v "base" + v "w" ≤ v "gradBase" ∧ v "gradBase" + 3 * v "g" ≤ v "top") := by
     rcases h3 with h4 | ⟨h4a, h4b⟩
     · exact Or.inl (le_of_holds _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (hv F v c hc "gradBase" (by simp [names]))
-          (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv F v c hc "g" (by simp [names]))))
+        (evalF_add_nat _ _ _ _ _ _ _ (hv F v c hc "gradBase" (by simp [names]))
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv F v c hc "g" (by simp [names]))))
         (hv F v c hc "base" (by simp [names])) h4)
     · exact Or.inr ⟨le_of_holds _ _ _ _ _ _ _
-          (valN_add _ _ _ _ _ _ _ (hv F v c hc "base" (by simp [names]))
+          (evalF_add_nat _ _ _ _ _ _ _ (hv F v c hc "base" (by simp [names]))
             (hv F v c hc "w" (by simp [names])))
           (hv F v c hc "gradBase" (by simp [names])) h4a,
         le_of_holds _ _ _ _ _ _ _
-          (valN_add _ _ _ _ _ _ _ (hv F v c hc "gradBase" (by simp [names]))
-            (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv F v c hc "g" (by simp [names]))))
+          (evalF_add_nat _ _ _ _ _ _ _ (hv F v c hc "gradBase" (by simp [names]))
+            (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv F v c hc "g" (by simp [names]))))
           (hv F v c hc "top" (by simp [names])) h4b⟩
   have hbt : v "base" + v "w" ≤ v "top" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (hv F v c hc "base" (by simp [names]))
+    (evalF_add_nat _ _ _ _ _ _ _ (hv F v c hc "base" (by simp [names]))
       (hv F v c hc "w" (by simp [names]))) (hv F v c hc "top" (by simp [names])) h5
   have hcd : v "cb" + v "w" + (v "w" - 1) * (v "g" - 1) ≤ v "dim" := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (hv F v c hc "cb" (by simp [names]))
+    (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (hv F v c hc "cb" (by simp [names]))
         (hv F v c hc "w" (by simp [names])))
-      (valN_mul _ _ _ _ _ _ _
-        (valN_sub _ _ _ _ _ _ _ (hv F v c hc "w" (by simp [names])) (valN_lit _ _ _ _) (by omega))
-        (valN_sub _ _ _ _ _ _ _ (hv F v c hc "g" (by simp [names])) (valN_lit _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_sub _ _ _ _ _ _ _ (hv F v c hc "w" (by simp [names])) (evalF_lit_any _ _ _ _) (by omega))
+        (valN_sub _ _ _ _ _ _ _ (hv F v c hc "g" (by simp [names])) (evalF_lit_any _ _ _ _)
           (by omega))))
     (hv F v c hc "dim" (by simp [names])) h7
   have htc : v "top" ≤ v "cb" := le_of_holds _ _ _ _ _ _ _
@@ -182,7 +175,7 @@ theorem geo_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v 
         (v "base" + v "w" ≤ v "gradBase" ∧ v "gradBase" + 3 * v "g" ≤ v "cb")
       omega, by show v "base" + v "w" ≤ v "cb"; omega, hcd, hr⟩
 
-/-! ## §2 THE BANDS ARE THE WIRES -/
+/-! ## §2 The bands are the wires -/
 
 section wires
 variable (Q : Inst) (F : Nat) (c : Ctx)
@@ -194,33 +187,33 @@ include hgb hg in
 theorem rail0_wires : Band.wires gDefs F c rail0B = strideWires Q.gradBase 3 Q.g := by
   rw [rail0B, wires_strided_q gDefs F c _ _ _ Q.gradBase (Q.gradBase + 3 * Q.g) 3
     (valN_var _ _ _ _ _ hgb)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg)))
-    (valN_lit _ _ _ _) (by norm_num)]
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg)))
+    (evalF_lit_any _ _ _ _) (by norm_num)]
   congr 1; omega
 
 include hgb hg in
 theorem rail1_wires : Band.wires gDefs F c rail1B = strideWires (Q.gradBase + 1) 3 Q.g := by
   rw [rail1B, wires_strided_q gDefs F c _ _ _ (Q.gradBase + 1) (Q.gradBase + 3 * Q.g + 1) 3
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb) (valN_lit _ _ _ _))
-    (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg))) (valN_lit _ _ _ _))
-    (valN_lit _ _ _ _) (by norm_num)]
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb) (evalF_lit_any _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg))) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _) (by norm_num)]
   congr 1; omega
 
 include hgb hg in
 theorem rail2_wires : Band.wires gDefs F c rail2B = strideWires (Q.gradBase + 2) 3 Q.g := by
   rw [rail2B, wires_strided_q gDefs F c _ _ _ (Q.gradBase + 2) (Q.gradBase + 3 * Q.g + 2) 3
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb) (valN_lit _ _ _ _))
-    (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg))) (valN_lit _ _ _ _))
-    (valN_lit _ _ _ _) (by norm_num)]
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb) (evalF_lit_any _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgb)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg))) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _) (by norm_num)]
   congr 1; omega
 
 include hbase hw in
 theorem data_wires : Band.wires gDefs F c dataB = strideWires Q.base 1 Q.w := by
   rw [dataB, wires_range_q gDefs F c _ _ Q.base (Q.base + Q.w) (valN_var _ _ _ _ _ hbase)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hbase) (valN_var _ _ _ _ _ hw))]
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hbase) (valN_var _ _ _ _ _ hw))]
   congr 1; omega
 
 include hcb hw hg in
@@ -228,11 +221,11 @@ theorem rec_wires (hw1 : 1 ≤ Q.w) (hg1 : 1 ≤ Q.g) :
     Band.wires gDefs F c recB = strideWires Q.cb 1 (Q.w + (Q.w - 1) * (Q.g - 1)) := by
   rw [recB, wires_range_q gDefs F c _ _ Q.cb (Q.cb + Q.w + (Q.w - 1) * (Q.g - 1))
     (valN_var _ _ _ _ _ hcb)
-    (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb) (valN_var _ _ _ _ _ hw))
-      (valN_mul _ _ _ _ _ _ _
-        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hw) (valN_lit _ _ _ _) hw1)
-        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hg) (valN_lit _ _ _ _) hg1)))]
+    (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb) (valN_var _ _ _ _ _ hw))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hw) (evalF_lit_any _ _ _ _) hw1)
+        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hg) (evalF_lit_any _ _ _ _) hg1)))]
   congr 1; omega
 
 include hcb hw in
@@ -241,7 +234,7 @@ theorem slot_wires (htop : c.lookupVar "top" = (c.recBase : ℂ))
     Band.wires gDefs F c slotB = (List.range Q.w).map (fun j ↦ Q.cb + j) := by
   have hb := valN_var gDefs F c "cb" _ hcb
   have ht := valN_var gDefs F c "top" _ htop
-  have hhi := valN_add gDefs F c _ _ _ _ hb (valN_var _ _ _ _ _ hw)
+  have hhi := evalF_add_nat gDefs F c _ _ _ _ hb (valN_var _ _ _ _ _ hw)
   have hlo := valN_sub gDefs F c _ _ _ _ hb ht hrec
   have hhi' := valN_sub gDefs F c _ _ _ _ hhi ht (by omega)
   have he := FormalRV.QParamSpec.Hoare.RecordPlacement.relative_range_wires
@@ -325,10 +318,10 @@ theorem outWriter_wires (Q : Inst) (F : Nat) (c : Ctx) (h : Vals Q c) :
 theorem mem_input_wires (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c) (q : Nat) :
     q ∈ Ket.wires gDefs F c inputKet ↔ q ∈ allW Q := by
   have hbw : toN (SExpr.evalF gDefs F c ((SExpr.lit 2).pow (.var "w"))) = 2 ^ Q.w :=
-    valN_toN (valN_pow _ _ _ _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.w))
+    valN_toN (valN_pow _ _ _ _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.w))
   have hbg : ∀ z : ℂ, toN (SExpr.evalF gDefs F (c.withVar "x" z) ((SExpr.lit 2).pow (.var "g")))
       = 2 ^ Q.g := fun z ↦
-    valN_toN (valN_pow _ _ _ _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (h.x z).g))
+    valN_toN (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (h.x z).g))
   rw [inputKet, mem_wires_sum gDefs F c "x" _ _ (2 ^ Q.w) hbw]
   constructor
   · rintro ⟨a, _, hq⟩
@@ -346,7 +339,7 @@ theorem mem_input_wires (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c
 theorem mem_output_wires (Q : Inst) (F : Nat) (c : Ctx) (h : Vals Q c) (q : Nat) :
     q ∈ Ket.wires gDefs F c outputKet ↔ q ∈ outW Q := by
   have hbg : toN (SExpr.evalF gDefs F c ((SExpr.lit 2).pow (.var "g"))) = 2 ^ Q.g :=
-    valN_toN (valN_pow _ _ _ _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.g))
+    valN_toN (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.g))
   rw [outputKet, mem_wires_sum gDefs F c "k" _ _ (2 ^ Q.g) hbg]
   constructor
   · rintro ⟨a, _, hq⟩
@@ -356,13 +349,6 @@ theorem mem_output_wires (Q : Inst) (F : Nat) (c : Ctx) (h : Vals Q c) (q : Nat)
     refine ⟨0, Nat.two_pow_pos _, ?_⟩
     rw [wires_smul, wires_w, outWriter_wires Q F _ (h.k _)]
     exact hq
-
-theorem mem_strideWires (a st n q : Nat) :
-    q ∈ strideWires a st n ↔ ∃ j, j < n ∧ q = a + st * j := by
-  simp only [strideWires, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
 
 theorem outside_of_not_mem (Q : Inst) (q : Nat) (hq : q ∉ allW Q) :
     HoareQftMeasureLowering.Outside Q.base Q.w Q.gradBase Q.g Q.cb q := by
@@ -389,17 +375,13 @@ theorem rec_not_out (Q : Inst) (G : Geo Q) (i : Nat) : Q.cb + i ∉ outW Q := by
   simp only [outW, List.mem_append, mem_strideWires, not_or, not_exists, not_and]
   refine ⟨⟨⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩, fun j hj ↦ ?_⟩, fun j hj ↦ ?_⟩ <;> omega
 
-/-! ## §3 THE NUMBERS -/
+/-! ## §3 The numbers -/
 
 theorem evalF_omega (de : DefEnv) (F : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de F c (.omega a b) =
       if SExpr.evalF de F c b = 0 then 1
       else Complex.exp (2 * (Real.pi : ℂ) * Complex.I * SExpr.evalF de F c a /
         SExpr.evalF de F c b) := by
-  simp only [SExpr.evalF]
-
-theorem evalF_sqrt (de : DefEnv) (F : Nat) (c : Ctx) (a : SExpr) :
-    SExpr.evalF de F c (.sqrt a) = ((Real.sqrt (SExpr.evalF de F c a).re : ℝ) : ℂ) := by
   simp only [SExpr.evalF]
 
 /-- the parsed `qftReadPhase` body is `P 0` -/
@@ -425,22 +407,22 @@ theorem phase_body_value (Q : Inst) (F : Nat) (c : Ctx) (x : Nat)
       rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hx
     have huu : (c.withVar "u" ((u : ℕ) : ℂ)).lookupVar "u" = (u : ℂ) :=
       lookupVar_withVar_shadows _ _ _
-    refine valN_mul gDefs (F + 1) _ _ _ _ _
+    refine evalF_mul_nat gDefs (F + 1) _ _ _ _ _
       (gBit_app_value F _ _ _ x (Q.w - 1 - u) (valN_var _ _ _ _ _ hxu)
         (valN_sub _ _ _ _ _ _ _
-          (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hwu) (valN_lit _ _ _ _) (by omega))
+          (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hwu) (evalF_lit_any _ _ _ _) (by omega))
           (valN_var _ _ _ _ _ huu) (by omega))) ?_
-    refine valN_add gDefs (F + 1) _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _
+    refine evalF_add_nat gDefs (F + 1) _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _
         (gBit_app_value F _ _ _ Q.r u (valN_var _ _ _ _ _ hru) (valN_var _ _ _ _ _ huu))
-        (valN_pow _ _ _ _ _ 2 (Q.g - 1) (valN_lit _ _ _ _)
-          (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgu) (valN_lit _ _ _ _) hg1))) ?_
+        (valN_pow _ _ _ _ _ 2 (Q.g - 1) (evalF_lit_any _ _ _ _)
+          (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgu) (evalF_lit_any _ _ _ _) hg1))) ?_
     unfold a
     rw [← foldl_range_add_eq_sum]
     refine valN_sum gDefs (F + 1) _ "d" _ _ (min Q.g (u + 1))
       (fun d ↦ if d = 0 then 0 else HoareQftMeasureState.bitN Q.r (u - d) * 2 ^ (Q.g - d - 1)) ?_ ?_
     · rw [evalF_min_any, valN_var _ _ _ _ _ hgu,
-        valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ huu) (valN_lit _ _ _ _)]
+        evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ huu) (evalF_lit_any _ _ _ _)]
       simp only [Complex.natCast_re]
       by_cases hle : Q.g ≤ u + 1
       · rw [if_pos (by exact_mod_cast hle)]
@@ -462,19 +444,19 @@ theorem phase_body_value (Q : Inst) (F : Nat) (c : Ctx) (x : Nat)
       have hdd : ((c.withVar "u" ((u : ℕ) : ℂ)).withVar "d" ((d : ℕ) : ℂ)).lookupVar "d" =
           (d : ℂ) := lookupVar_withVar_shadows _ _ _
       refine valN_iteCmp_eq gDefs (F + 1) _ _ _ _ _ d 0 _ (valN_var _ _ _ _ _ hdd)
-        (valN_lit _ _ _ _) (fun h0 ↦ ?_) (fun hne ↦ ?_)
+        (evalF_lit_any _ _ _ _) (fun h0 ↦ ?_) (fun hne ↦ ?_)
       · dsimp only
-        rw [if_pos h0]; exact valN_lit _ _ _ _
+        rw [if_pos h0]; exact evalF_lit_any _ _ _ _
       · dsimp only
         rw [if_neg hne]
-        exact valN_mul _ _ _ _ _ _ _
+        exact evalF_mul_nat _ _ _ _ _ _ _
           (gBit_app_value F _ _ _ Q.r (u - d) (valN_var _ _ _ _ _ hrd)
             (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hud) (valN_var _ _ _ _ _ hdd) hdu))
-          (valN_pow _ _ _ _ _ 2 (Q.g - d - 1) (valN_lit _ _ _ _)
+          (valN_pow _ _ _ _ _ 2 (Q.g - d - 1) (evalF_lit_any _ _ _ _)
             (valN_sub _ _ _ _ _ _ _
               (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hgd) (valN_var _ _ _ _ _ hdd)
                 (by omega))
-              (valN_lit _ _ _ _) (by omega)))
+              (evalF_lit_any _ _ _ _) (by omega)))
 
 theorem phase_value (Q : Inst) (F : Nat) (c : Ctx) (x : Nat)
     (hw : c.lookupVar "w" = (Q.w : ℂ)) (hg : c.lookupVar "g" = (Q.g : ℂ))
@@ -514,8 +496,8 @@ theorem revN_testBit (Q : Inst) (j : Nat) (hj : j < Q.w) :
 
 theorem rev_body_value (Q : Inst) (F : Nat) (c : Ctx) (hn : c.lookupVar "n" = (Q.w : ℂ))
     (hx : c.lookupVar "x" = (Q.r : ℂ)) (hw1 : 1 ≤ Q.w) :
-    SExpr.evalF gDefs (F + 1) c revBody = ((revN Q : ℕ) : ℂ) := by
-  unfold revBody revN
+    SExpr.evalF gDefs (F + 1) c FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody = ((revN Q : ℕ) : ℂ) := by
+  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody revN
   rw [← foldl_range_add_eq_sum]
   refine valN_sum gDefs (F + 1) c "i" _ _ Q.w
     (fun i ↦ HoareQftMeasureState.bitN Q.r i * 2 ^ (Q.w - 1 - i)) (valN_var _ _ _ _ _ hn) ?_
@@ -526,11 +508,11 @@ theorem rev_body_value (Q : Inst) (F : Nat) (c : Ctx) (hn : c.lookupVar "n" = (Q
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hx
   have hii : (c.withVar "i" ((i : ℕ) : ℂ)).lookupVar "i" = (i : ℂ) :=
     lookupVar_withVar_shadows _ _ _
-  refine valN_mul _ _ _ _ _ _ _
+  refine evalF_mul_nat _ _ _ _ _ _ _
     (gBit_app_value F _ _ _ Q.r i (valN_var _ _ _ _ _ hxi) (valN_var _ _ _ _ _ hii))
-    (valN_pow _ _ _ _ _ 2 (Q.w - 1 - i) (valN_lit _ _ _ _)
+    (valN_pow _ _ _ _ _ 2 (Q.w - 1 - i) (evalF_lit_any _ _ _ _)
       (valN_sub _ _ _ _ _ _ _
-        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hni) (valN_lit _ _ _ _) hw1)
+        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hni) (evalF_lit_any _ _ _ _) hw1)
         (valN_var _ _ _ _ _ hii) (by omega)))
 
 theorem rev_value (Q : Inst) (F : Nat) (c : Ctx) (hw : c.lookupVar "w" = (Q.w : ℂ))
@@ -555,9 +537,9 @@ theorem inAmp_value (Q : Inst) (F : Nat) (c : Ctx) (x k : Nat)
     SExpr.evalF gDefs (F + 2) c inAmp = amp Q 0 x k := by
   unfold amp nrm ω
   rw [inAmp, evalF_div_any, evalF_omega, evalF_sub_any, evalF_neg_any,
-    phase_value Q F c x hw hg hr hx hg1, evalF_var_any, hk, evalF_mul_any, evalF_sqrt, evalF_sqrt,
-    valN_pow gDefs (F + 2) c _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg),
-    valN_pow gDefs (F + 2) c _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw),
+    phase_value Q F c x hw hg hr hx hg1, evalF_var_any, hk, evalF_mul_any, evalF_sqrt_any, evalF_sqrt_any,
+    valN_pow gDefs (F + 2) c _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg),
+    valN_pow gDefs (F + 2) c _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw),
     if_neg (two_pow_cast_ne Q.g), div_eq_mul_one_div]
   simp only [Nat.sub_zero, Complex.natCast_re]
   push_cast
@@ -569,14 +551,14 @@ theorem outAmp_value (Q : Inst) (F : Nat) (c : Ctx) (k : Nat)
     SExpr.evalF gDefs (F + 2) c outAmp = amp Q Q.w 0 k := by
   unfold amp nrm ω
   rw [P_top Q Q.w le_rfl, outAmp, evalF_div_any, evalF_omega, evalF_neg_any, evalF_var_any, hk,
-    evalF_sqrt, valN_pow gDefs (F + 2) c _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg),
+    evalF_sqrt_any, valN_pow gDefs (F + 2) c _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg),
     if_neg (two_pow_cast_ne Q.g), div_eq_mul_one_div]
   simp only [Nat.sub_self, pow_zero, Real.sqrt_one, Complex.ofReal_one, one_mul, Nat.cast_zero,
     neg_zero, zero_sub, Complex.natCast_re]
   push_cast
   ring_nf
 
-/-! ## §4 THE WRITERS WRITE THE LABELS -/
+/-! ## §4 The writers write the labels -/
 
 /-- the `ensures` label: the final label with the outcome records forgotten -/
 def labE (Q : Inst) (k : Nat) : Nat → Bool :=
@@ -716,7 +698,7 @@ theorem out_basis (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c) (k :
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by
         have := ho.grad (1 + 3 * i) (by omega); omega)]
 
-/-! ## §5 THE TWO KETS ARE THE STATE FAMILY'S VECTORS -/
+/-! ## §5 The two kets are the state family's vectors -/
 
 theorem sum_toVec (de : DefEnv) (F dim : Nat) (c : Ctx) (v : String) (bound : SExpr)
     (body : Ket) (n : Nat) (hn : SExpr.evalF de F c bound = (n : ℂ)) :
@@ -730,13 +712,13 @@ theorem input_vec (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c) :
       ∑ p ∈ S Q 0, amp Q 0 p.1 p.2 • f_to_vec Q.dim (lab Q 0 0 p.1 p.2) := by
   have hg1 : 1 ≤ Q.g := by have := G.g2; omega
   rw [inputKet, sum_toVec _ _ _ _ _ _ _ (2 ^ Q.w)
-    (valN_pow _ _ _ _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.w))]
+    (valN_pow _ _ _ _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.w))]
   unfold S
   rw [Nat.sub_zero, Finset.sum_product]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   have hx := h.x ((x : ℕ) : ℂ)
   rw [sum_toVec _ _ _ _ _ _ _ (2 ^ Q.g)
-    (valN_pow _ _ _ _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hx.g))]
+    (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hx.g))]
   refine Finset.sum_congr rfl (fun k _ ↦ ?_)
   have hxk := hx.k ((k : ℕ) : ℂ)
   have hkv : ((c.withVar "x" ((x : ℕ) : ℂ)).withVar "k" ((k : ℕ) : ℂ)).lookupVar "k" = (k : ℂ) :=
@@ -750,7 +732,7 @@ theorem output_vec (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c) :
     Ket.toVec gDefs (F + 2) c Q.dim outputKet =
       ∑ k ∈ Finset.range (2 ^ Q.g), amp Q Q.w 0 k • f_to_vec Q.dim (labE Q k) := by
   rw [outputKet, sum_toVec _ _ _ _ _ _ _ (2 ^ Q.g)
-    (valN_pow _ _ _ _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.g))]
+    (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.g))]
   refine Finset.sum_congr rfl (fun k _ ↦ ?_)
   have hk := h.k ((k : ℕ) : ℂ)
   have hkv : (c.withVar "k" ((k : ℕ) : ℂ)).lookupVar "k" = (k : ℂ) :=

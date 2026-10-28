@@ -1,97 +1,40 @@
-/-
-  FormalRV.Arithmetic.Windowed.WindowedInPlace — the IN-PLACE windowed
-  multiplier and its pass-composition (the structural core of windowed modexp).
-
-  Replays the Gidney `modMultInPlace` algorithm (OOPmul(a) ; SWAP ; OOPmul(−a⁻¹),
-  `ModularAdder/Gidney/Def.lean`) at the WINDOWED level, with mod-2^bits
-  arithmetic and an arbitrary `Adder` backend:
-
-  * **Stage 1 — generalized pass.**  `windowedMulCircuitOf` run from ANY state
-    satisfying the window-step invariant with partial sum `acc₀` (not just the
-    clean `mulInputOf` with `acc₀ = 0`) leaves `(acc₀ + a·y) mod 2^bits` in the
-    accumulator (`stepInv_full_pass`, `windowedMulCircuitOf_correct_acc`); the
-    concrete nonzero-accumulator input `mulInputAccOf` instantiates it.
-  * **Stage 2 — the acc↔y swap.**  `accYSwap A w bits`, three interleaved
-    CX cascades between the accumulator (`A.augendIdx`) and the y-register,
-    exchanges the two registers and frames everything else (`accYSwap_apply`),
-    by the generic cascade engine of `WindowedCopySemantics`.
-  * **Stage 3 — in-place multiply.**  For `a` invertible mod 2^bits
-    (`a·ainv ≡ 1`), `windowedMulInPlace = pass(a) ; swap ; pass(2^bits − ainv)`
-    maps the `MulReady`-shaped state with y-register `y` to the `MulReady`
-    state with y-register `(a·y) mod 2^bits` — accumulator and ancillas
-    restored CLEAN (`windowedMulInPlace_correct`).  The cancellation
-    `(y + (2^bits − ainv)·(a·y mod 2^bits)) ≡ 0` is `mod_inv_cancel_identity`.
-  * **Stage 4 — pass-composition.**  `windowedMulInPlaceSeq`, the k-fold
-    in-place multiply by constants `aₖ`, computes `y ← (Π aₖ)·y mod 2^bits`
-    (`windowedMulInPlaceSeq_correct`); the modular-exponentiation instance
-    `windowedExpInPlace` with CLASSICAL exponent windows
-    `aₖ = g^((2^wE)^k · windowₖ(e))` computes `y ← g^e·y mod 2^bits`
-    (`windowedExpInPlace_correct`).  The quantum-selected version (windows
-    read from an exponent register via `expWindowPassOf`) is the documented
-    next step, NOT attempted here.
-
-  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
--/
 import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
 
+/-!
+# In-place windowed multiplier and its pass composition
+
+This module replays Gidney's `modMultInPlace` (multiply by `a` out of place, swap, multiply by `−a⁻¹`) at
+the windowed level, with mod-`2^bits` arithmetic and an arbitrary `Adder` backend. A pass of
+`windowedMulCircuitOf` from any state satisfying the window-step invariant with partial sum `acc₀` leaves
+`(acc₀ + a·y) mod 2^bits` in the accumulator (`stepInv_full_pass`, `windowedMulCircuitOf_correct_acc`),
+and `accYSwap`, three interleaved CX cascades, exchanges the accumulator and the y-register
+(`accYSwap_apply`). For `a` invertible mod `2^bits`, `windowedMulInPlace` (pass by `a`, swap, pass by
+`2^bits − ainv`) maps a `MulReady` state with y-register `y` to the `MulReady` state with y-register
+`(a·y) mod 2^bits`, accumulator and ancillas clean (`windowedMulInPlace_correct`). The k-fold product
+`windowedMulInPlaceSeq` computes `y ← (Π aₖ)·y mod 2^bits` (`windowedMulInPlaceSeq_correct`), and with
+classical exponent windows `windowedExpInPlace` computes `y ← g^e·y mod 2^bits`
+(`windowedExpInPlace_correct`); the closing note describes the quantum-selected exponent windows that
+`WindowedExpCorrect` would need as the next step.
+
+The replayed algorithm is `modMultInPlace` of `ModularAdder/Gidney/Def.lean`. The generalized pass
+is instantiated by the concrete nonzero-accumulator input `mulInputAccOf`; `accYSwap` frames every
+other wire through the generic cascade engine of `WindowedCopySemantics`; and the cancellation
+`(y + (2^bits − ainv)·(a·y mod 2^bits)) ≡ 0` behind the second pass is `mod_inv_cancel_identity`.
+The exponent windows are classical constants `aₖ = g^((2^wE)^k · windowₖ(e))`; reading them from an
+exponent register is not attempted here.
+-/
+
 namespace FormalRV.Shor.WindowedCircuit
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §1. Register-decode bit lemmas: reading individual bits back out. -/
 
-/-- A `n`-bit register decode is `< 2^n`. -/
-theorem decodeReg_lt_two_pow (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
-    decodeReg idx n f < 2 ^ n := by
-  induction n with
-  | zero => simp [decodeReg]
-  | succ k ih =>
-    rw [decodeReg_succ_eq]
-    have h2 : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by rw [pow_succ]; omega
-    by_cases hb : f (idx k)
-    · rw [if_pos hb]; omega
-    · rw [if_neg hb]; omega
-
-/-- **Decode determines the bits.**  Bit `i` of `decodeReg idx n f` is exactly
-    the state bit at `idx i` — the converse of `decodeReg_eq_mod_of_testBit`,
-    by uniqueness of binary digits.  (No injectivity of `idx` needed: the
-    decode SUM indexes over `i`, reading `f (idx i)` once per `i`.) -/
-theorem decodeReg_testBit (idx : Nat → Nat) (n : Nat) (f : Nat → Bool)
-    (i : Nat) (hi : i < n) :
-    (decodeReg idx n f).testBit i = f (idx i) := by
-  induction n with
-  | zero => omega
-  | succ k ih =>
-    have hlt : decodeReg idx k f < 2 ^ k := decodeReg_lt_two_pow idx k f
-    rw [decodeReg_succ_eq]
-    by_cases hik : i = k
-    · subst hik
-      by_cases hb : f (idx i)
-      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_eq,
-            Nat.testBit_lt_two_pow hlt, hb]
-        rfl
-      · rw [if_neg hb, Nat.add_zero, Nat.testBit_lt_two_pow hlt]
-        cases hh : f (idx i)
-        · rfl
-        · exact absurd hh hb
-    · have hik' : i < k := by omega
-      by_cases hb : f (idx k)
-      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_gt hik', ih hik']
-      · rw [if_neg hb, Nat.add_zero, ih hik']
-
-/-- `encodeReg` at an in-range offset reads bit `i`. -/
-theorem encodeReg_at (base len x i : Nat) (hi : i < len) :
-    encodeReg base len x (base + i) = x.testBit i := by
-  unfold encodeReg
-  rw [if_pos ⟨by omega, by omega⟩]
-  congr 1
-  omega
-
-/-- `encodeReg` above the register reads `false`. -/
+/-- `FormalRV.QParam.Ex1.bandAssign` above the register reads `false`. -/
 theorem encodeReg_high (base len x p : Nat) (hp : base + len ≤ p) :
-    encodeReg base len x p = false := by
-  unfold encodeReg
+    FormalRV.QParam.Ex1.bandAssign base len x p = false := by
+  unfold FormalRV.QParam.Ex1.bandAssign
   rw [if_neg (by omega)]
 
 /-! ## §2. Writing a register: `writeReg` and the nonzero-accumulator input. -/
@@ -570,7 +513,7 @@ theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
     rw [h1F _ (hy_off i),
         mulInputOf_eq_encodeReg A w bits numWin y _
           (by unfold ulookup_ctrl_idx; omega),
-        encodeReg_at _ _ _ i (by omega)]
+        QParam.Ex1.bandAssign_band_bit _ _ _ i (by omega)]
   -- ── The swap: accumulator ↔ y-register ────────────────────────────────
   obtain ⟨hsw_acc, hsw_y, hsw_fr⟩ := accYSwap_apply A w bits s1 hinj
   rw [← hs2def] at hsw_acc hsw_y hsw_fr
@@ -585,7 +528,7 @@ theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
         rw [hsw_y i hi, h1aug i hi,
             mulInputOf_eq_encodeReg A w bits numWin _ _
               (by unfold ulookup_ctrl_idx; omega),
-            encodeReg_at _ _ _ i (by omega)]
+            QParam.Ex1.bandAssign_band_bit _ _ _ i (by omega)]
       · push Not at hpy
         have hpa : ∀ i, i < bits → p ≠ A.augendIdx (1 + 2 * w) i :=
           fun i hi heq => hp (heq ▸ A.augendIdx_inBlock bits (1 + 2 * w) i hi)
@@ -773,7 +716,7 @@ theorem windowedMulInPlace_value (A : Adder) (w bits a ainv numWin y : Nat)
     rw [hF _ (by unfold inBlock; omega),
         mulInputOf_eq_encodeReg A w bits numWin _ _
           (by unfold ulookup_ctrl_idx; omega),
-        encodeReg_at _ _ _ i (by omega)]
+        QParam.Ex1.bandAssign_band_bit _ _ _ i (by omega)]
   rw [decodeReg_eq_mod_of_testBit _ bits (a * y % 2 ^ bits) _ hbit, Nat.mod_mod]
 
 /-- Cuccaro accumulator positions `q + 2i + 1` are pairwise distinct. -/
@@ -865,17 +808,16 @@ theorem windowedExpInPlace_correct_cuccaro (w bits numWin wE nE g e y : Nat)
   exact mulInputOf_low cuccaroAdder w bits numWin y _
     (by unfold ulookup_ctrl_idx; omega) (by omega)
 
-/-! ## Named next-stage obligation (NOT attempted here).
+/-! ## Not proved here: quantum-selected exponent windows
 
-**Quantum-selected exponent windows.**  `windowedExpInPlace` takes the
-exponent windows CLASSICALLY (`aₖ = g^((2^wE)^k·windowₖ(e))` for a fixed `e`).
-The full `WindowedExpCorrect` requires the QUANTUM version: each window value
-is read from an exponent REGISTER (an `expWindowPassOf`-style lookup selecting
-the multiplication constant per window), so that the circuit acts correctly on
-every basis state `|e⟩` simultaneously.  That needs (i) a lookup layer
-selecting among the `2^wE` constants `g^((2^wE)^k·v)` and their inverses, and
-(ii) a frame argument that the exponent register is preserved through each
-in-place round — both are layered ON TOP of the `MulReady`-composition proved
-here, which is exactly the per-basis-state engine that proof will fold. -/
+`windowedExpInPlace` takes the exponent windows classically
+(`aₖ = g^((2^wE)^k·windowₖ(e))` for a fixed `e`). The full `WindowedExpCorrect`
+requires the quantum version: each window value is read from an exponent register
+(a lookup selecting the multiplication constant per window), so that the circuit
+acts correctly on every basis state `|e⟩` simultaneously. That needs (i) a lookup
+layer selecting among the `2^wE` constants `g^((2^wE)^k·v)` and their inverses, and
+(ii) a frame argument that the exponent register is preserved through each in-place
+round. Both sit on top of the per-basis-state `MulReady` composition proved in this
+file. -/
 
 end FormalRV.Shor.WindowedCircuit

@@ -62,6 +62,6 @@ simulator.
 From the repository root:
 
 ```powershell
-python -m unittest ftq_vm.test_guarded_instrument
-python -m ftq_vm.guard_paths FormalRV/Examples/GuardedInstrument/guard_read.sysprog
+python3 -m unittest ftq_vm.test_guarded_instrument
+python3 -m ftq_vm.guard_paths FormalRV/Examples/GuardedInstrument/guard_read.sysprog
 ```

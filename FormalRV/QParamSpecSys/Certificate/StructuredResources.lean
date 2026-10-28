@@ -2,15 +2,21 @@ import FormalRV.QParamSpecSys.Materialize.Materialize
 import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
 /-!
-One resource-certificate path for bounded system loops and calls at an explicit file witness.
-The source remains structured. Its declaratively justified verification trace is checked by the
-same allocation, protocol and service interpreters as a straight-line file. No call span or
-representative loop iteration can replace the operations actually executed.
+# Resource certificates for bounded loops and calls
 
-This certifies the explicit-coordinate system semantics. It neither infers an unprinted gadget
-frame nor establishes equivalence to a source compiler's hidden calling convention. Runtime guards,
-recursive calls and unresolved arrays remain unsupported. Full expansion is intended for bounded
-instances; Composition supplies the invariant rules needed for scalable parametric proofs.
+This module gives one resource-certificate path for bounded system loops and calls at an explicit file
+witness (`witnessDeclared`, `totalsClosed`, `FileCertificate`, `certifyFile`). The source stays
+structured, and its declaratively justified verification trace is checked by the same allocation,
+protocol and service interpreters as a straight-line file (`region_ops`, `source_expanded`,
+`prefix_qubits_fit`, `services_fit`). No call span or representative loop iteration can replace the
+operations actually executed.
+
+## Scope
+
+This certifies the explicit-coordinate system semantics. It neither infers an unprinted gadget frame nor
+establishes equivalence to a source compiler's hidden calling convention. Runtime guards, recursive calls
+and unresolved arrays are unsupported. Full expansion is intended for bounded instances; the
+`Composition` modules supply the invariant rules needed for scalable parametric proofs.
 -/
 
 namespace FormalRV.QParamSpecSys.StructuredResources

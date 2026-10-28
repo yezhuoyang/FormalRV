@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3TopLabels
 
 /-!
-The top row's parsed `assumes` and `ensures` as finite superpositions over the members
-`(z, dlog)`: the labels are `tpIn`/`tpOut`, the `assumes` residue is `pyLoop3 = l3Old(W3a-2)`,
-the `ensures` coefficient carries the rounds' sign; the `assumes` names every wire and the
-`ensures` leaves the top's record region unnamed.
+# Top row's parsed assumes and ensures as finite superpositions
+
+This module reads the top row's parsed `assumes` and `ensures` as finite superpositions over the members
+`(z, dlog)`: the labels are `tpIn`/`tpOut` (`tp_in_vector`, `tp_out_vector`), the `assumes` residue is
+`pyLoop3 = l3Old(W3a-2)` (`py_value`), the `ensures` coefficient carries the rounds' sign; the `assumes` names
+every wire (`tp_in_rest`) and the `ensures` leaves the top's record region unnamed (`tp_out_region`).
 -/
 
 set_option autoImplicit false
@@ -24,12 +26,10 @@ open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open HoareLoop3Values (lookup3c_app_value)
 open HoareLoop3Outer (outer_app_value)
-open HoareUnloop3StepCells (bandWidth relW addrBand ppBand carryBand flagBand rail0Band
-  rail1Band)
+open HoareUnloop3StepCells (bandWidth relW addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3StepLowering (flag)
 open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareLookupWriters (clearBand)
-open HoareConstAddCoherent (mem_strideWires mem_stride1)
 open HoareUnloop3RoundsCells (withU2)
 
 /-! ### The top's values -/
@@ -42,23 +42,23 @@ theorem relE_value :
     SExpr.evalF l3Defs fl ck HoareUnloop3StepCells.relE = ((2 * relW v : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (v s) (hw s)
   have h1 : v "w3" < 2 ^ v "w3" := Nat.lt_two_pow_self
-  exact valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_sub _ _ _ _ _ _ _
-    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")) (vv "w3") h1.le)
-    (valN_lit _ _ _ 1) (by omega))
+  exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (valN_sub _ _ _ _ _ _ _
+    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")) (vv "w3") h1.le)
+    (evalF_lit_any _ _ _ 1) (by omega))
 
-theorem topEndE_value (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb") :
+theorem topEndE_value (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb") :
     SExpr.evalF l3Defs fl ck topEndE = ((v "cb" + topW v : Nat) : ℂ) := by
   have e : v "cb" + topW v = v "cb" + allW v + 2 * v "ell" + 2 + 2 * relW v := by
     unfold topW; ring
   rw [e]
-  exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "cb")) (allE_value ck v hw ha htop0 fl))
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_var _ _ _ _ _ (hw "ell"))))
-    (valN_lit _ _ _ 2)) (relE_value fl ck v hw)
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "cb")) (allE_value ck v hw ha htop0 fl))
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (valN_var _ _ _ _ _ (hw "ell"))))
+    (evalF_lit_any _ _ _ 2)) (relE_value fl ck v hw)
 
 end vals
 
-/-- ★ `pyLoop3(w3, W3a, W3b, i, dlog)` at the `l3Defs` table is the forward residue after
+/-- `pyLoop3(w3, W3a, W3b, i, dlog)` at the `l3Defs` table is the forward residue after
 `W3a-2` rounds. -/
 theorem py_value (G : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ha : 2 ≤ v "W3a") (T : Tables) (hT : T.At c) (hp1 : 1 < T.pr (v "i"))
@@ -87,13 +87,13 @@ theorem py_value (G : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupV
   have vd (f : Nat) : SExpr.evalF gDefs f cc (.var "dlog") = (v "dlog" : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vU (f : Nat) : SExpr.evalF gDefs f cc ((SExpr.var "WA").sub (.lit 2)) =
-      ((v "W3a" - 2 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _ (vA f) (valN_lit _ _ _ 2) ha
+      ((v "W3a" - 2 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _ (vA f) (evalF_lit_any _ _ _ 2) ha
   have vlo (f : Nat) : SExpr.evalF gDefs f cc
       ((SExpr.var "dlog").mod ((SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "wW")))) =
       ((v "dlog" % 2 ^ (2 * v "w3") : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ _ (vd f)
-      (valN_pow _ _ _ _ _ 2 (2 * v "w3") (valN_lit _ _ _ _)
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vw f))) (Nat.two_pow_pos _)
+      (valN_pow _ _ _ _ _ 2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vw f))) (Nat.two_pow_pos _)
   have hinit := lookup3c_app_value (H + 2 * (v "W3a" - 2) + v "W3b" + 4) cc _ _ (v "i")
     (v "dlog" % 2 ^ (2 * v "w3")) (vi _) (vlo _) T hT hp1
   have hout := outer_app_value (v "W3a" - 2) (H + 3) cc ((SExpr.var "WA").sub (.lit 2))
@@ -111,7 +111,7 @@ theorem py_value (G : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupV
 
 section bands
 variable (F : Nat) (ck : Ctx) (v : String → Nat) (hw : ∀ s, ck.lookupVar s = (v s : ℂ))
-  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
 include hw ha htop0
 
 theorem tp_bands :
@@ -149,7 +149,7 @@ end tvals
 
 section parse
 variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
   (T : Tables) (hT : T.At c) (hp1 : 1 < T.pr (v "i"))
   (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3"))
   (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)

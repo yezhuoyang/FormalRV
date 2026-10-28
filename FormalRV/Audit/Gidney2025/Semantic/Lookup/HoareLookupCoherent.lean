@@ -2,8 +2,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePow
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 import FormalRV.QParamSpec.Hoare.PairRange
 
-/-! The actual ANF lookup preserves coherent address/output correlations. The two
-power-product stages reuse the existing shared proofs; the table uses the canonical loop rule. -/
+/-!
+# Coherent ANF lookup action
+
+This module shows that the actual ANF lookup preserves coherent address/output correlations. The two
+power-product stages reuse the existing shared proofs (`whole_pair`, `release_pair`), and the table uses
+the canonical loop rule: `table_pair` gives the table loop's action on a pair of basis labels, and
+`lookup_action_off` shows that the lookup's action leaves every wire off its bands unchanged.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

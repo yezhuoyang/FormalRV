@@ -1,7 +1,14 @@
 import FormalRV.Compile.CodeBlock.CanonicalLogicalAction
 
-/-! Every generated logical-X orbit has the canonical logical Pauli actions checked by
-CertifiedCodeBlock. The bit toggle keeps the phase of each declared physical representative. -/
+/-!
+# Logical Pauli actions of generated logical-X orbits
+
+This module shows that every generated logical-X orbit has the canonical logical Pauli actions checked by
+`CertifiedCodeBlock`: `candidate_x`, `candidate_z` and `candidate_y` give the three actions, and
+`candidate_logical_check` shows the existing finite logical checker accepts every generated orbit, with all
+three axes. The bit toggle keeps the phase of each declared physical representative (`run_toggle`).
+-/
+
 namespace FormalRV.Compile.LogicalEncoderActions
 
 open FormalRV.QParamQEC.Syntax FormalRV.PauliRotation

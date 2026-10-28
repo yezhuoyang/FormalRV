@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2WriterAction
 import FormalRV.QParamSpec.Hoare.SourceRows
 
-/-! The source's full spectator input determines the complete physical state. -/
+/-!
+# Exact physical state of the A2 candidate input
+
+The source's full spectator input determines the complete physical state. `input_mem` and `family_mem` show
+that the input writer and its amplitude family name every wire below `dim`, `input_rest` that no wire is left
+unnamed, and `input_exact` that every density satisfying the row's `assumes` is the prepared state of that
+family.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -19,7 +26,7 @@ theorem input_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (q : Nat) (hq : q < v "dim") :
     q ∈ Writer.wires gDefs F c input := by
   have hm : q ∈ Band.wires gDefs F c (.range .q (.lit 0) (.var "dim")) := by
-    rw [wires_range_q _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    rw [wires_range_q _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv "dim")), Nat.sub_zero]
     exact List.mem_map.mpr ⟨q, List.mem_range.mpr hq, by simp⟩
   rw [HoareLoop3A2WriterAction.input_shape]

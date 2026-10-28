@@ -13,7 +13,7 @@ Specifications and the text reader are in [QParamSpec](../QParamSpec/README.md);
 These links point to the current source files; theorem hypotheses and proof
 status are stated there.
 
-- [GateLang.lean](GateLang.lean)
+- [GateLang.lean](GateLang.lean), the index of its parts in [GateLang/](GateLang/)
 - [GateLangLemmas.lean](GateLangLemmas.lean)
 - [Elab.lean](Elab.lean)
 - [Unitary.lean](Unitary.lean)

@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.HoarePrepPlacement
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCaller
 
-/-! The shifted conditional-adder chain consumes both placed preparation contracts
-and the placed measured-adder source contract. Physical records stay absolute. -/
+/-!
+# Shifted conditional-adder chain
+
+This module composes the conditional adder at a caller offset from both placed preparation contracts and the
+placed measured-adder source contract, with physical records absolute. It states the `Layout`, the records
+and intermediate states (`records`, `tail`, `state`), the steps `prep_step`, `adder_source` and
+`adder_step`, and the composite `command` with `sequence`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -10,7 +16,7 @@ set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareConditionalAddPlacement
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.SeqBasisWriter

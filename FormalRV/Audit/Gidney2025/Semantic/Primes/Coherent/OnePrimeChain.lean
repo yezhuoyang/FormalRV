@@ -6,9 +6,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunD
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeReq3
 
 /-!
-The framed `gOnePrime` body on its master family, call by call: the six calls' stages composed
-on the branch invariant, the third loop's records merged, and the state left once every call's
-records are forgotten.
+# The framed `gOnePrime` body on its master family
+
+This module runs the framed `gOnePrime` body (`body`) on its master family, call by call: the six calls'
+stages composed on the branch invariant, the third loop's records merged, and the state left once every
+call's records (`allRecs`) are forgotten. `one_prime_chain` states that each member then holds the next
+prime's dlog word and its accumulator plus the prime's contributions, modulo `trunc`.
 -/
 
 set_option autoImplicit false
@@ -114,7 +117,7 @@ noncomputable def body : BaseCom (v "dim") :=
 
 include N Vv hp hpl hpc hv1 ht1 hT1 hr1 hv2 hr2 hv3 ht3 hT3 hr3 hrb3 hv4 ht4 hb4 hT4 hr4 hv5 ht5 hb5
   hT5 hr5 hv6 hr6 hS in
-/-- ★★ the unit's body on its master family: once every call's records are forgotten, each
+/-- the unit's body on its master family: once every call's records are forgotten, each
 member holds the next prime's dlog word and its accumulator plus the prime's contributions,
 modulo `trunc` -/
 theorem one_prime_chain :
@@ -221,8 +224,8 @@ theorem one_prime_chain :
     rcases List.mem_append.mp hx with h4 | h3
     · rw [HoareAddNoCarryCoherent.mem_recs] at h4
       obtain ⟨k, hk, rfl⟩ := h4
-      have hband : v "W4" * stepSize (w4v v) = l4W v := R4r.band
-      have h45 : cb5 v = cb4 v + l4W v := rfl
+      have hband : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v := R4r.band
+      have h45 : cb5 v = cb4 v + HoareUnloop3RecordSource.fourthWidth v := rfl
       refine ⟨⟨by omega, by omega⟩, fun q hq he ↦ ?_⟩
       rcases hWpos q hq with h5 | h5 <;> omega
     · exact ⟨by have := (hB3 x h3).1; omega, fun q hq ↦ hWB3 x h3 q hq⟩

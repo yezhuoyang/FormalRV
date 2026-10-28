@@ -1,27 +1,3 @@
-/-
-  FormalRV.Shor.ProgramAdapters.Equiv — the AST ≡ repo-gate bridge.
-
-  Goal: show the AST gadgets act on basis states exactly like the repo's proven `Gate` objects, so
-  the existing correctness proofs (`modmult_correct`, `ModMulImpl`,
-  `Shor_correct_parametric_modmult`, …) transfer to the AST program with no re-proving.
-
-  Two notions appear here.
-
-  * SYNTACTIC (the goal, and what is now proved up to the capstone `modMulMCP_toGate`):
-    `Circ.toGate env c = g` — the AST translates to the repo's `Gate` object as a TERM. Nothing has
-    to be re-proved and no semantic bridge is needed: every existing theorem about the repo object
-    is literally a theorem about the AST program.
-
-    This works because the language has THREE loop constructors covering the three association
-    shapes the repo actually uses: `forRange` (left-assoc accumulate, `I` first — `modmult_prefix_gate`,
-    `cuccaro_prepareConstRead`, `modmult_swap_acc_mult_aux`, `reverse_register_swap_aux`),
-    `forRangeH` (head-first, `I` last — `cuccaro_maj_chain`), and `forRangeDown` (descending
-    accumulate — `cuccaro_uma_chain_reverse`, `cuccaro_maj_chain_inv`).
-
-  * SEMANTIC (`Represents env c g := ∀ f, c.applyNat env f = Gate.applyNat g f`): the weaker
-    fallback, insensitive to `Gate.seq` association. Kept for the one gadget whose library form uses
-    the other association (`majChain`; see the Status note at the end of the file).
--/
 import FormalRV.Shor.Program.Gadgets
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Correctness
@@ -31,6 +7,24 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 import FormalRV.Arithmetic.ModMult.ModMultDef
 
+/-!
+# The AST gadgets translate to the repository's verified `Gate` terms
+
+This module shows that the `Circ` gadgets of `shorGadgets` are the repository's proven `Gate`
+objects, so existing correctness proofs (`modmult_correct`, `ModMulImpl`,
+`Shor_correct_var`) transfer to the AST program without re-proving. The main notion
+is syntactic, `Circ.toGate env c = g`: with the three loop rules `toGate_forRange`,
+`toGate_forRangeH` and `toGate_forRangeDown` covering the three association shapes the repository
+uses, it proves term equality bottom-up for the constant reads, the Cuccaro chains and adder, the
+swap family, the add-constant family and comparators, the controlled modular add, and the
+multipliers, up to the capstone `modMulMCP_toGate`:
+`Circ.toGate [] (cModMulMCP bits N a ainv) = modmult_MCP_gate bits N a ainv`. The weaker semantic
+notion `Represents` (equal action on basis states) covers the library's `majChain`, which uses
+`forRange` where the repository's chain recurses head-first (`majChain_represents`).
+`decide`-checked anchors pin the hand-written concrete circuits to the gadget-library expansion at
+small sizes.
+-/
+
 namespace FormalRV.Shor.ProgramAdapters.Equiv
 
 
@@ -39,13 +33,13 @@ namespace FormalRV.Shor.ProgramAdapters.Equiv
 -- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
 open FormalRV.Shor.Program
 open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program.Gadgets
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 
 /-- The AST program `c` (under `env`) acts on basis states exactly like the repo gate `g`. -/
 def Represents (env : List (String × Nat)) (c : Circ) (g : Gate) : Prop :=
   ∀ f, Circ.applyNat env c f = Gate.applyNat g f
 
-/-! ## The language's state update IS the repo's `update` (definitional). -/
+/-! ## The language's state update is the repo's `update` (definitional). -/
 
 theorem setBit_eq_update (f : Nat → Bool) (q : Nat) (b : Bool) : setBit f q b = update f q b := rfl
 
@@ -125,18 +119,14 @@ theorem majChain_represents (n q : Nat) :
   simpa using h
 
 
-/-! ## From here on: SYNTACTIC equality, bottom-up to `modmult_MCP_gate`.
+/-! ## Syntactic equality, bottom-up to `modmult_MCP_gate`
 
-The rest of this file replaces the semantic route above with term-level equalities
-(`Circ.toGate env c = g`), in the dependency order
-loop rules → chains → adder → constant reads → add-constant family → comparators → `cAddModN` →
-`modMulConst` → `modMulInPlace` → `encodeAdapter` → `modMulMCP`.
+The rest of this file proves term-level equalities (`Circ.toGate env c = g`), in the dependency
+order loop rules → chains → adder → constant reads → add-constant family → comparators →
+`cAddModN` → `modMulConst` → `modMulInPlace` → `encodeAdapter` → `modMulMCP`.
 
 The `ctrl` constructor never appears inside the arithmetic gadgets (the repo's `controlled_powers`
-applies control at the `BaseUCom` level, above `Gate`), so no `ctrl` rule is needed for this transfer.
--/
-
-
+applies control at the `BaseUCom` level, above `Gate`), so no `ctrl` rule is needed. -/
 
 /-! ## General accumulate-loop rule (each accumulate gadget is then a 3-line application). -/
 
@@ -195,7 +185,7 @@ theorem toGate_forRangeH (env) (v : String) (bodyOf : Nat → Circ)
       rw [← e2]
       exact ih2
 
-/-! ## SYNTACTIC equivalence: the AST translates to the repo's exact `Gate` term.
+/-! ## Syntactic equivalence: the AST translates to the repo's exact `Gate` term.
 
 `Circ.toGate` builds the accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is precisely how the
 repo's loop gadgets recurse (`aux 0 = I`, `aux (k+1) = seq (aux k) (cell k)`). For those gadgets the
@@ -292,7 +282,7 @@ def noVar (v : String) : GExpr → Bool
   | .idx _ i => noVar v i
   | .tableMax _ i => noVar v i
   | .ifLt x y a b => noVar v x && noVar v y && noVar v a && noVar v b
-  -- ★ a record band reads all three of its index expressions (`GExpr.recBand`, §7).
+  -- a record band reads all three of its index expressions (`GExpr.recBand`, §7).
   | .recBand lo hi st => noVar v lo && noVar v hi && noVar v st
 
 /-- Binding a variable that `e` does not mention leaves `e`'s value unchanged. -/
@@ -337,7 +327,7 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
       simp only [noVar, Bool.and_eq_true] at h
       simp [nexpr_eval, ihlo h.1.1, ihhi h.1.2, ihst h.2]
 
-/-! ## Step 1 — the DESCENDING loop rule (`forRangeDown`).
+/-! ## Step 1 — the descending loop rule (`forRangeDown`).
 
 `toGate` of a `forRangeDown` folds LEFT over `(range n).reverse`, i.e. it builds
 `((I ; cell_{n-1}) ; cell_{n-2}) ; … ; cell_0` — exactly the repo's descending chain recursion
@@ -426,7 +416,7 @@ theorem majChainInv_toGate (env) (n q : Nat) :
     (fun _ => rfl) (fun _ _ => rfl)
     (by intro k; simp [cMajInvBody, Circ.toGate, nexpr_eval, cuccaro_MAJ_inv]) n
 
-/-! ## Step 3 — THE adder. -/
+/-! ## Step 3 — the adder. -/
 
 /-- AST `adder` at concrete parameters: `majChain ; umaChainRev`. -/
 def cAdder (n q : Nat) : Circ :=
@@ -438,7 +428,7 @@ theorem adder_toGate (env) (n q : Nat) :
   rw [cAdder, toGate_seq, majChain_toGate_env, umaChainRev_toGate]
   rfl
 
-/-! ## Step 4 — the constant reads, with a SYMBOLIC constant.
+/-! ## Step 4 — the constant reads, with a symbolic constant.
 
 Above `cAddModN` the constant is `(a·2^w) mod N`, i.e. it mentions the enclosing loop variable `w`,
 so `prepConst` / `prepMasked` must be stated for a `GExpr` constant, not a `Nat`. The only side
@@ -783,7 +773,7 @@ theorem modMulInPlaceG_toGate (env) (bits : Nat) (NE aE ainvE : GExpr)
         (by simp [noVar, hNb, hib]) (by simp [noVar, hNw, hiw])]
   rfl
 
-/-! ## Step 10 — CAPSTONE: the MCP-layout multiplier.
+/-! ## Step 10 — capstone: the MCP-layout multiplier.
 
 The AST places the in-place multiplier with `embed bits (…)`, whose `toGate` is `gateShift bits`;
 `gateShift` is the frozen language's own copy of the repo's `Gate.shift`, and the two agree. -/
@@ -819,7 +809,7 @@ theorem modMulMCP_toGate (bits N a ainv : Nat) :
       gateShift_eq_shift]
   rfl
 
-/-! ## Faithfulness anchors: the concrete `Circ`s above ARE the gadget-library expansion.
+/-! ## Faithfulness anchors: the concrete `Circ`s above are the gadget-library expansion.
 
 Each `cX` above was written by hand as "the `shorGadgets` body of `X` with its parameters
 substituted". These `decide`-checked examples pin that down at concrete instances, so the hand
@@ -866,20 +856,15 @@ example : Circ.expand shorGadgets 16 (.call "adder" [.lit 3, .lit 2] MapExpr.idM
 example : Circ.expand shorGadgets 16 (.call "modMulInPlace" [.lit 2, .lit 3, .lit 2, .lit 2] MapExpr.idM)
         = cModMulInPlaceG 2 (.lit 3) (.lit 2) (.lit 2) := by decide
 
-/-! ## Status
+/-! ## Summary
 
-PROVED SYNTACTICALLY (as `Gate` terms, `toGate` of the AST = the repo object):
+Proved syntactically (as `Gate` terms, `toGate` of the AST = the repo object):
 `prepConst`, `prepMasked`, `majChain` (`forRangeH` form), `majChainInv`, `umaChainRev`, `adder`,
 `qubitSwap`, `swapAccMult`, `revRegSwap`, `encodeAdapter`, `addConst`, `condAdd`, `condSub`,
 `compareConst`, `ctrlCompare`, `cAddModN`, `modMulConst`, `modMulInPlace`, and the capstone
-`modMulMCP` (`modMulMCP_toGate`).
-
-OPEN / KNOWN DIFFERENCE: `shorGadgets`'s `majChain` is `forRange` where it should be `forRangeH`
-(a one-constructor change in `Gadgets.lean`, which this file is not allowed to make). With that one
-change, `Circ.expand shorGadgets fuel (call "modMulMCP" […])` is byte-identical to `cModMulMCP`
-(verified by `decide` at bits = 2, 3, 4). Until then, `cModMulMCP` is the `forRangeH` variant of the
-library program, and the library's own `forRange` variant is covered SEMANTICALLY by
-`majChain_represents`. -/
+`modMulMCP` (`modMulMCP_toGate`).  `shorGadgets`'s `majChain` is the `forRangeH` form, so
+`Circ.expand shorGadgets fuel (call "modMulMCP" […])` is `cModMulMCP` (checked by `decide` above);
+the `forRange` variant of the chain is covered semantically by `majChain_represents`. -/
 
 end FormalRV.Shor.ProgramAdapters.Equiv
 #verify_clean FormalRV.Shor.ProgramAdapters.Equiv.modMulMCP_toGate

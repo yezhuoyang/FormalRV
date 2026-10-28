@@ -1,13 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2Coherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2StepSource
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphTransport
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 /-!
-The `gLoop2` source row from the parsed row of its step. The step row is polarized on clean step
-labels; each trip then acts on the mixed state of the loop through those pair rows, carried by
-the retained marginal after forgetting the records of the earlier trips. No callee body is read.
+# `gLoop2` source row from its step's parsed row
+
+This module proves the `gLoop2` source row from the parsed row of its step (`block`, `source_row`) and
+binds it to the literal parsed call (`parsed_contract`). The step row is polarized on clean step labels
+(`step_on_members`, `step_on_clean`); each trip then acts on the mixed state of the loop through those
+pair rows, carried by the retained marginal after forgetting the records of the earlier trips (`trips`).
+No callee body is read.
 -/
 
 set_option autoImplicit false
@@ -28,8 +32,7 @@ open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.QParam.ExE (comAsc)
 open ResourceProof (gDefs gGadgets)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (superOf_congr)
-open HoareLoop2StepCoherent (stepRow labS labSOut superOf_product)
+open HoareLoop2StepCoherent (stepRow labS labSOut)
 open Loop2Row (l2Cell l2W gLoop2_lower)
 open Loop2Arith (loop2StepNat)
 open ReadoutGraphSupport (Meets supported_of_satCells satCells_of_marginal meets_invariant
@@ -133,7 +136,7 @@ theorem step_on_members (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
       superOf_eq_ket] using pure b) (Pi.single true 1) (Pi.single false 1)
   simpa [ik, ok, canon, outerOf, Fintype.sum_bool, Pi.single_apply] using hc
 
-/-- ★ The step row on the pair of any two clean labels. -/
+/-- The step row on the pair of any two clean labels. -/
 theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : HoareLoop2StepCoherent.Values c dim n cl modulus dlogBase cb)
     (h : HoareLoop2StepCoherent.Layout dim n cl modulus dlogBase cb)
@@ -151,11 +154,11 @@ theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (HoareLoop2StepCoherent.mem_indices _ _ _).mpr ⟨bitWord_lt _ _, bitWord_lt _ _⟩
   have ef : f_to_vec dim f = f_to_vec dim (labS dlogBase n cb (stepCanon dim dlogBase n f).1
       (stepCanon dim dlogBase n f).2) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦
+    f_to_vec_congr _ _ _ (fun w hw ↦
       (labS_stepCanon dim dlogBase n cb f hf w hw).symm)
   have eg : f_to_vec dim g = f_to_vec dim (labS dlogBase n cb (stepCanon dim dlogBase n g).1
       (stepCanon dim dlogBase n g).2) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦
+    f_to_vec_congr _ _ _ (fun w hw ↦
       (labS_stepCanon dim dlogBase n cb g hg w hw).symm)
   have hm := step_on_members F c dim n cl modulus dlogBase cb hv h _ _ (mem f) (mem g) rs hrs C hB
   simpa only [outerOf, ef, eg] using hm
@@ -163,7 +166,7 @@ theorem step_on_clean (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
 /-! ### The trips, one at a time, through the step row on the mixed state -/
 
 open FormalRV.QParamSpec.BasisMxLCFold (bandOffset bandOffset_zero) in
-/-- ★ After `k` trips, forgetting the record bands of the trips before `k`, the state is the
+/-- After `k` trips, forgetting the record bands of the trips before `k`, the state is the
 family at the `k`-fold step value. Each trip is the step row on the mixed state. -/
 theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) (h : Layout dim D cl modulus dlogBase cb)
@@ -218,7 +221,7 @@ theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     let wt : ι × ι → ℂ := fun p ↦ α p.1 * star (α p.2)
     have he : forgetRest dim Bk sigma = forgetRest dim Bk
         (∑ p ∈ S ×ˢ S, wt p • outerOf dim (M p.1) (M p.2)) := by
-      rw [← superOf_product]
+      rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
       exact ih
     let L := stepCells dlogBase nk cbk
     have hLdim : ∀ p ∈ L, p.1 < dim := by
@@ -311,7 +314,7 @@ theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       (c_eval (l2Cell dim D cl modulus dlogBase cb k) sigma)]
     change forgetRest dim Bk1 (forgetRest dim (Rk ++ Bk)
       (evalLin (l2Cell dim D cl modulus dlogBase cb k) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset dim _ Bk1 hsub hfit, superOf_product]
+    rw [hstage, forgetRest_absorb_subset dim _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]
@@ -350,7 +353,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     exact output_basis F (contextI c p) dim D cl modulus dlogBase cb
       (contextI_values c dim D cl modulus dlogBase cb hv p) h p.1 p.2 (contextI_z c p)
       (contextI_x0 c p) hp.1
-  rw [superOf_congr dim _ _ _ _ hin, superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   set B := recs cb (bandOffset (l2W D) (D - cl)) with hB
   have ht : forgetRest dim B (c_eval (command dim D cl modulus dlogBase cb)
       (superOf dim (indices dim D cl modulus) (amplitude c dim)
@@ -372,7 +375,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   rw [← forgetRest_absorb_subset dim B rsOut hsub hfit, ht,
     forgetRest_absorb_subset dim B rsOut hsub hfit]
 
-/-- ★★ THE `gLoop2` ROW: its parsed binder, `requires`, `assumes` and `ensures`, on the
+/-- THE `gLoop2` ROW: its parsed binder, `requires`, `assumes` and `ensures`, on the
 lowered chain of trips, from the step row -/
 theorem block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :
@@ -399,7 +402,7 @@ theorem block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   · rw [input_names_all (fuel F D cl) cc dim D cl modulus dlogBase cb hvc h] at hq
     exact (List.not_mem_nil hq).elim
 
-/-- ★ The `gLoop2` source row at the lowered chain of trips. -/
+/-- The `gLoop2` source row at the lowered chain of trips. -/
 theorem source_row (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :
     SourceRow loopRow gDefs (fuel F D cl) c dim (command dim D cl modulus dlogBase cb) :=

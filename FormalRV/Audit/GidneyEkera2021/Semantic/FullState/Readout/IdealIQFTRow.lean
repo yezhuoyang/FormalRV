@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTBitSpec
 
+/-!
+# GE2021's `gIdealIQFT` row from its read rows
+
+This module parses the `gIdealIQFT` gadget of `GE2021.prog` (`newIQFT`) and proves its row from its
+`gIdealIQFTRead` rows: `gIdealIQFT(expWire, nE, nA)` runs one `gIdealIQFTRead(1, expWire, p, nA)` per
+exponent bit `p < nE`. The text layer is `GEIQFTBit` and the fold is `CxIQFT.iqft_fold_of_facts` at
+`w = 1`; the results are `iqft_parsedCall`, `iqft_req` and `iqft_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -34,7 +43,7 @@ theorem newIQFT_facts {fu : Nat} {cc : Ctx} {E nE nA dim : Nat} (h : IQFTParS cc
   obtain ⟨c1, c2, c3, c4⟩ := hr
   exact iqfs_decode h hd c1 c2 c3 c4
 
-/-- ★★ **`gIdealIQFT` FROM ITS `gIdealIQFTRead` ROWS**, one per exponent bit. -/
+/-- **`gIdealIQFT` FROM ITS `gIdealIQFTRead` ROWS**, one per exponent bit. -/
 theorem iqft_parsedCall (F G dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,
@@ -76,7 +85,7 @@ theorem iqft_req (fu : Nat) (cc : Ctx) {E nE nA dim : Nat} (h : IQFTParS cc E nE
     SProp'.holds newDefs fu cc newIQFT.requires :=
   iqfs_encode h hd h1 h2 h3 h4
 
-/-- ★ the `gIdealIQFT` row's pair action, read from the row alone -/
+/-- the `gIdealIQFT` row's pair action, read from the row alone -/
 theorem iqft_rowAction (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (h1 : 0 < nA) (h2 : nA < nE) (h3 : nE - nA ≤ nA)
     (h4 : E + nE ≤ dim) (C : BaseCom dim) (hrow : Block newIQFT newDefs (F + 3) c dim C) :

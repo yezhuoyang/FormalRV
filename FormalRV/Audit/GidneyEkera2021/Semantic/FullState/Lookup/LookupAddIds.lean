@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LookupAddWords
 
+/-!
+# The words along the three rows of `gLaRunwayAt`
+
+This module computes the words of `gLaRunwayAt` along its three rows: the lookup's word is the entry
+XORed into the cleared position wires (`la_x1_eq`), the runway add admits it (`la_A1`, `la_A2`), and its
+sum is the source's `runwayLookupAdd` (`la_sum_eq`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -52,7 +60,7 @@ theorem la_pos_band (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) {i : N
       posWireN ob 1 g (L + 1) i + 1 ≤ ob + P * (L + 1) :=
   la_pos_lt G.hg G.hgL (by have := G.hWP; omega)
 
-/-- ★ the lookup's word: the entry XORed into the cleared position wires -/
+/-- the lookup's word: the entry XORed into the cleared position wires -/
 theorem la_x1_eq (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat) :
     laX1 P L g ob w W ab anc pl ph ctrl tOff cb T z =
       posXorN ob 1 g (L + 1) (laPreN P L ob w anc pl ph ctrl cb W z)
@@ -111,7 +119,7 @@ theorem la_A2 (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat) :
   · push_neg at hq
     rw [setRegSN_off (Nat.succ_pos L) hq]
 
-/-- ★ the runway add's sum is the source's `runwayLookupAdd` -/
+/-- the runway add's sum is the source's `runwayLookupAdd` -/
 theorem la_sum_eq (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat)
     (hY : T (tOff + getRegN z ab w) < 2 ^ W) :
     rwSumSO L rb ob (laX1 P L g ob w W ab anc pl ph ctrl tOff cb T z) P =

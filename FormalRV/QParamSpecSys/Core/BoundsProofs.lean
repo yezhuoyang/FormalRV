@@ -1,51 +1,31 @@
-/-
-  FormalRV/QParamSpecSys/BoundsProofs.lean — ★★★ **WHY `lowerBound` IS A *BOUND*.**
-
-  ## §0. THE GAP THIS FILE CLOSES
-
-  `Bounds.lean` COMPUTES two numbers and takes their maximum.  Nothing in that file says either
-  number is a lower bound on anything: `isProvablyOptimal` compares two computations, and until the
-  theorems below existed, agreement between them was a COINCIDENCE — two functions of the same list
-  happening to return the same `Nat`.
-
-  ⚠⚠⚠ **A LOWER BOUND IS A UNIVERSALLY QUANTIFIED STATEMENT AND A `def` CANNOT BE ONE.**  What has
-  to be proved is that the number is a property of the dependence GRAPH which EVERY feasible
-  schedule satisfies.  Three statements, in order of strength:
-
-      (T2)  scheduleFeasible → criticalPath   ≤ achievedMakespan
-      (T3)  scheduleFeasible → areaBoundAll   ≤ achievedMakespan
-      (T4)  scheduleFeasible → lowerBound     ≤ achievedMakespan
-      (T5)  lowerBound is INVARIANT under re-timing — so (T4) transfers to EVERY schedule of the
-            same program, which is what makes `isProvablyOptimal` a CERTIFICATE rather than a
-            coincidence.  `optimal_certificate` is the headline.
-
-  ## §0b. THE ANTI-VACUITY POSITION, STATED UP FRONT
-
-  ⚠⚠ THE HYPOTHESIS `scheduleFeasible` IS THE WHOLE CONTENT AND IT MUST BE SHOWN TO BE LOAD-BEARING.
-  §11a exhibits `badPair`, a two-instruction list on which `criticalPath = 200 > 100 =
-  achievedMakespan` — so (T2) is NOT true merely because its conclusion always holds.  Likewise
-  `overPair` refutes (T3) without feasibility.  And the bound is neither always attained nor never
-  attained: `tightPair` attains it, `slackPair` does not.
-
-  ⚠ (T3) AND (T4) CARRY A SECOND HYPOTHESIS, `(ts.map Task.idx).Nodup`, and it is NOT decoration:
-  `others ts b` deletes BY `idx`, so a duplicated index would delete two tasks and the load split in
-  §7 would be false.  §10 proves it holds of every list `tasksOfRegion` builds, so the hypothesis is
-  not vacuously unsatisfiable — the trap `unsatisfiable-hypothesis-passes-every-gate` records.
-
-  ⚠ House rule: definitions live in `Bounds.lean`/`Schedule.lean`, proofs here (spec ⟂ proof).
-  The only exception is the fixtures of §11, which are CONTROLS and belong beside the theorem they
-  falsify.
-
-  ⚠ THE IMPORT OF `Laws` IS FOR `sortBy_perm` ALONE — `breaks` is a `sortBy`, and §7 needs to know
-  that sorting the breakpoints neither loses nor invents one.  Re-deriving it here would be a second
-  vocabulary for the same notion.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Core.FoldMax
 import FormalRV.QParamSpecSys.Core.Bounds
 import FormalRV.QParamSpecSys.Core.Laws
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Proofs that the makespan bounds are lower bounds
+
+This module proves that the numbers computed in `Bounds` bound every feasible schedule. The critical path
+bounds every start and hence the makespan (`chainStart_le_start`, `criticalPath_le_achieved`), a feasible
+schedule bounds the load at every instant so the area bound holds (`load_le_cap_of_feasible`,
+`areaBoundAll_le_achieved`), and together `lowerBound_le_achieved`. The bound is a property of the
+program, not of the schedule (`lowerBound_retime`), which gives `optimal_certificate`. Controls show that
+the `Nodup` hypothesis is satisfiable and that the conclusion fails without it.
+
+The section titles below label the statements; each assumes `scheduleFeasible`, and (T3) and (T4) also
+assume `(ts.map Task.idx).Nodup`:
+
+* (T1) the critical path bounds every start;
+* (T2) `criticalPath ≤ achievedMakespan`;
+* (T3) `areaBoundAll ≤ achievedMakespan`;
+* (T4) `lowerBound ≤ achievedMakespan`;
+* (T5) `lowerBound` is invariant under re-timing, so (T4) holds for every schedule of the same program,
+  which makes `isProvablyOptimal` a certificate rather than a coincidence of two computations.
+
+Definitions live in `Bounds.lean` and `Schedule.lean`; this file holds proofs only, except the §11
+fixtures, which are controls kept beside the theorems they falsify.
+-/
 
 namespace FormalRV.QParamSpecSys
 
@@ -54,14 +34,14 @@ open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 
 namespace BoundsProofs
 
-/-! ## §1. THE FOLD LEMMAS — reusable, and the only induction the critical-path proof needs.
+/-! ## §1. The fold lemmas — reusable, and the only induction the critical-path proof needs.
 
-⚠ EVERY COLUMN IN `Bounds.lean` IS A `List.foldl`, so a bound on one is a comparison of two folds.
+EVERY COLUMN IN `Bounds.lean` IS A `List.foldl`, so a bound on one is a comparison of two folds.
 `foldl_mono` is that comparison, stated once: if each element's contribution is dominated pointwise
 and the seeds are ordered, the folds are ordered. -/
 
 /-- **THE WORKHORSE.**  Two folds over the SAME list, compared elementwise.
-★ `F` and `G` are arbitrary — the `match depBetween …` shape of `chainStart`/`releaseOf` is not
+`F` and `G` are arbitrary — the `match depBetween …` shape of `chainStart`/`releaseOf` is not
 special, so the same lemma serves both §3 and §4. -/
 theorem foldl_mono {α : Type} (F G : Nat → α → Nat) :
     ∀ (l : List α), (∀ a ∈ l, ∀ x y : Nat, x ≤ y → F x a ≤ G y a) →
@@ -82,7 +62,7 @@ theorem foldl_max_ge_init {α : Type} (f : α → Nat) :
   | nil => intro i; simp
   | cons a t ih => intro i; exact le_trans (le_max_left i (f a)) (ih _)
 
-/-- …and it dominates every element.  ★ This is what makes `achievedMakespan` an upper bound on each
+/-- …and it dominates every element.  This is what makes `achievedMakespan` an upper bound on each
 task's own finish, which §6 needs in order to fit every window inside `[0, M)`. -/
 theorem foldl_max_ge_mem {α : Type} (f : α → Nat) :
     ∀ (l : List α) (i : Nat) (a : α), a ∈ l → f a ≤ l.foldl (fun acc x => max acc (f x)) i := by
@@ -98,26 +78,9 @@ theorem foldl_max_ge_mem {α : Type} (f : α → Nat) :
 
 -- foldl_max_le: the ONE copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
 
-/-! ### §1b. The same four, for a bare `List Nat` max-fold.  ★ §7 picks a SWEEP INSTANT as the
+/-! ### §1b. The same four, for a bare `List Nat` max-fold.  §7 picks a sweep instant as the
 largest start below `u`, and `natMax_eq_or_mem` is what says that instant is one of the starts —
 i.e. one of the breakpoints `fitsAtB` actually tested, not an invented time. -/
-
-theorem natMax_ge_init : ∀ (l : List Nat) (i : Nat), i ≤ l.foldl max i := by
-  intro l
-  induction l with
-  | nil => intro i; simp
-  | cons a t ih => intro i; exact le_trans (le_max_left i a) (ih _)
-
-theorem natMax_ge_mem : ∀ (l : List Nat) (i x : Nat), x ∈ l → x ≤ l.foldl max i := by
-  intro l
-  induction l with
-  | nil => intro i x hx; cases hx
-  | cons a t ih =>
-      intro i x hx
-      simp only [List.foldl_cons]
-      rcases List.mem_cons.mp hx with rfl | hx'
-      · exact le_trans (le_max_right i x) (natMax_ge_init t _)
-      · exact ih _ x hx'
 
 theorem natMax_le : ∀ (l : List Nat) (i m : Nat), i ≤ m → (∀ x ∈ l, x ≤ m) → l.foldl max i ≤ m := by
   intro l
@@ -127,7 +90,7 @@ theorem natMax_le : ∀ (l : List Nat) (i m : Nat), i ≤ m → (∀ x ∈ l, x 
       intro i m him h
       exact ih _ m (max_le him (h a (by simp))) (fun x hx => h x (List.mem_cons_of_mem a hx))
 
-/-- ★ THE MAXIMUM IS ATTAINED — either at the seed or at an element.  A max-fold that could return
+/-- THE MAXIMUM IS ATTAINED — either at the seed or at an element.  A max-fold that could return
 some third number would let §7 test an instant no `fitsAtB` sweep ever visited. -/
 theorem natMax_eq_or_mem : ∀ (l : List Nat) (i : Nat), l.foldl max i = i ∨ l.foldl max i ∈ l := by
   intro l
@@ -143,9 +106,9 @@ theorem natMax_eq_or_mem : ∀ (l : List Nat) (i : Nat), l.foldl max i = i ∨ l
         · right; rw [h, hm]; simp
       · right; exact List.mem_cons_of_mem a h
 
-/-! ## §2. WHAT FEASIBILITY GIVES YOU, unpacked once. -/
+/-! ## §2. What feasibility gives you, unpacked once. -/
 
-/-- **THE RELEASE HALF OF `scheduleFeasible`.**  ★ This is the ONLY consequence of feasibility that
+/-- **THE RELEASE HALF OF `scheduleFeasible`.**  This is the ONLY consequence of feasibility that
 the critical-path bound uses: the resource half (`fitsAtB`) plays no part in §3/§4, which is exactly
 the sense in which the critical path is "a bound no amount of hardware can beat". -/
 theorem releaseOf_le_start (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
@@ -154,7 +117,7 @@ theorem releaseOf_le_start (P : SysParams) (bg : Res → Nat) (cap : Res → Opt
   simp only [scheduleFeasible, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hf
   exact (hf b hb).1
 
-/-- **THE RESOURCE HALF.**  ⚠ AT `b.start` AND WITH THE WHOLE REGION'S BREAKPOINTS — the exact
+/-- **THE RESOURCE HALF.**  AT `b.start` AND WITH THE WHOLE REGION'S BREAKPOINTS — the exact
 spelling `scheduleFeasible` uses, so §7 may not silently sweep a different instant set. -/
 theorem fitsAtB_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) (hf : scheduleFeasible P bg cap ts = true) (b : Task) (hb : b ∈ ts) :
@@ -174,9 +137,9 @@ theorem fitsAtB_load (bg : Res → Nat) (cap : Res → Option Nat) (bks : List N
   rw [hc] at h2
   simpa using h2
 
-/-! ## §3. ★★★ **(T1) THE CRITICAL PATH IS A LOWER BOUND ON EVERY START.** -/
+/-! ## §3. (T1) the critical path is a lower bound on every start. -/
 
-/-- **★★★ THE CHAIN ENDING AT `b` CANNOT HAVE STARTED LATER THAN `b` DID.**
+/-- **THE CHAIN ENDING AT `b` CANNOT HAVE STARTED LATER THAN `b` DID.**
 
 This is the theorem that turns `chainStart` from a computation into a bound.  The induction is on the
 FUEL, and the step is the observation that `chainStart`'s fold and `releaseOf`'s fold range over the
@@ -184,7 +147,7 @@ SAME predecessors with the SAME edge weights — `releaseOf` uses `a.start + occ
 `chainStart a + occ`, with `occ = a.siteHold` on a `.site` edge and `a.dur` otherwise in BOTH — so
 the induction hypothesis dominates the folds termwise.
 
-⚠ IT HOLDS AT EVERY FUEL, NOT ONLY AT `ts.length`.  Stating it only at the fixed point would make the
+IT HOLDS AT EVERY FUEL, NOT ONLY AT `ts.length`.  Stating it only at the fixed point would make the
 bound depend on the fuel budget being large enough, which is a defect this layer has hit before. -/
 theorem chainStart_le_start (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) (hf : scheduleFeasible P bg cap ts = true) :
@@ -199,7 +162,7 @@ theorem chainStart_le_start (P : SysParams) (bg : Res → Nat) (cap : Res → Op
       refine foldl_mono _ _ ts ?_ 0 0 (le_refl 0)
       intro a ha x y hxy
       have hIH := ih a ha
-      -- ⚠ THE EDGE KINDS ARE SPLIT, NOT COLLAPSED: `.site` releases at `siteFin` and the other two
+      -- THE EDGE KINDS ARE SPLIT, NOT COLLAPSED: `.site` releases at `siteFin` and the other two
       --   at `fin`, and `chainStart`'s `occ` makes exactly the same split.  A single arm here would
       --   be a bound computed with a different release rule — i.e. about a different program.
       cases depBetween P a b with
@@ -217,9 +180,9 @@ theorem chainStart_le_start (P : SysParams) (bg : Res → Nat) (cap : Res → Op
               simp only [relEnd, Task.fin]
               exact max_le_max hxy (by omega)
 
-/-! ## §4. ★★★ **(T2) HENCE THE CRITICAL PATH BOUNDS THE MAKESPAN.** -/
+/-! ## §4. (T2) hence the critical path bounds the makespan. -/
 
-/-- **★★★ NO FEASIBLE SCHEDULE OF THIS PROGRAM FINISHES BEFORE ITS LONGEST CHAIN.**
+/-- **NO FEASIBLE SCHEDULE OF THIS PROGRAM FINISHES BEFORE ITS LONGEST CHAIN.**
 
 `criticalPath` maxes `chainStart … b + b.dur` over `b`; `achievedMakespan` maxes `b.fin = b.start +
 b.dur`.  §3 dominates the first by the second termwise, and `foldl_mono` lifts it. -/
@@ -232,9 +195,9 @@ theorem criticalPath_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res �
   have h := chainStart_le_start P bg cap ts hf ts.length b hb
   exact max_le_max hxy (by simp only [Task.fin]; omega)
 
-/-! ## §5. THE SUM ALGEBRA — `foldl (+)` is `List.sum`, and `loadAt` is a filtered sum.
+/-! ## §5. The sum algebra — `foldl (+)` is `List.sum`, and `loadAt` is a filtered sum.
 
-★ NOTHING HERE IS ABOUT SCHEDULING.  It is the arithmetic §6 needs, kept separate so that the
+NOTHING HERE IS ABOUT SCHEDULING.  It is the arithmetic §6 needs, kept separate so that the
 counting argument reads as a counting argument. -/
 
 theorem foldl_add_eq_sum {α : Type} (f : α → Nat) :
@@ -260,7 +223,7 @@ theorem loadAt_eq_sum (bg : Res → Nat) (ts : List Task) (u : Nat) (r : Res) :
 theorem loadAt_nil (bg : Res → Nat) (u : Nat) (r : Res) : loadAt bg [] u r = bg r := by
   simp [loadAt_eq_sum]
 
-/-- ⚠ THE WINDOW IS SPELLED `a.start + a.dur`, NOT `a.fin`, AND THAT IS NOT COSMETIC.  Rewriting
+/-- THE WINDOW IS SPELLED `a.start + a.dur`, NOT `a.fin`, AND THAT IS NOT COSMETIC.  Rewriting
 `Task.fin` inside the statement leaves the `Decidable` instance mentioning `a.fin` while the
 proposition mentions `a.start + a.dur`, and every later `rw` then fails to match. -/
 theorem loadAt_cons (ts : List Task) (a : Task) (u : Nat) (r : Res) :
@@ -275,7 +238,7 @@ theorem loadAt_cons (ts : List Task) (a : Task) (u : Nat) (r : Res) :
           simpa [Task.fin] using h), if_neg h]; simp
 
 /-- `∑_{u<M} [s ≤ u < s+d] · w = w·d`, provided the window fits inside `[0, M)`.
-★ THIS IS THE WHOLE "AREA" IDEA: a task's contribution to the total work is its demand counted once
+THIS IS THE WHOLE "AREA" IDEA: a task's contribution to the total work is its demand counted once
 per instant it is running. -/
 theorem sum_indicator (M s d w : Nat) (h : s + d ≤ M) :
     (∑ u ∈ Finset.range M, (if s ≤ u ∧ u < s + d then w else 0)) = w * d := by
@@ -307,11 +270,11 @@ theorem filter_map_sum_le {α : Type} (f : α → Nat) (p q : α → Bool) :
         · simp only [if_pos hq, List.map_cons, List.sum_cons]; omega
         · simp only [if_neg hq]; exact ht
 
-/-- **★★ PULLING ONE TASK OUT OF A FILTERED SUM — AND `Nodup` IS WHAT MAKES IT AN EQUALITY.**
+/-- **PULLING ONE TASK OUT OF A FILTERED SUM — AND `Nodup` IS WHAT MAKES IT AN EQUALITY.**
 
 `others ts b` deletes by `idx`.  With a duplicated index it would delete MORE than `b`, the identity
 below would become a strict `>`, and §7's chain would break in the unsafe direction (the bound would
-be claimed on too small a load).  ⚠ This is the single place the `Nodup` hypothesis is used. -/
+be claimed on too small a load).  This is the single place the `Nodup` hypothesis is used. -/
 theorem taskSum_split (f : Task → Nat) (p : Task → Bool) :
     ∀ (l : List Task) (b : Task), b ∈ l → (l.map Task.idx).Nodup → p b = true →
       ((l.filter p).map f).sum
@@ -352,23 +315,23 @@ theorem loadAt_mono (ts : List Task) (u v : Nat) (r : Res)
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hp ⊢
   exact h a ha hp.1 hp.2
 
-/-- **EVERY START IS A BREAKPOINT.**  ⚠ `breaks` SORTS AND DEDUPLICATES, and both steps have to be
+/-- **EVERY START IS A BREAKPOINT.**  `breaks` SORTS AND DEDUPLICATES, and both steps have to be
 shown transparent to membership or §7's chosen instant might not be one the sweep visited.
-★ `Laws.sortBy_perm` is that fact for the sort, and it is CITED, not restated. -/
+`Laws.sortBy_perm` is that fact for the sort, and it is CITED, not restated. -/
 theorem mem_breaks_of_mem (ts : List Task) (a : Task) (ha : a ∈ ts) : a.start ∈ breaks ts := by
   simp only [breaks]
   refine (Laws.sortBy_perm _ _).mem_iff.mpr ?_
   refine List.mem_eraseDups.mpr ?_
   exact List.mem_flatMap.mpr ⟨a, ha, by simp⟩
 
-/-! ## §6. ★★★ **(T3a) THE COUNTING CORE OF THE AREA BOUND.**
+/-! ## §6. (T3a) the counting core of the area bound.
 
-⚠⚠ THIS HALF IS PURE COUNTING AND HAS NO `scheduleFeasible` IN IT.  Work equals the integral of the
+THIS HALF IS PURE COUNTING AND HAS NO `scheduleFeasible` IN IT.  Work equals the integral of the
 instantaneous load; if the load never exceeds `c` on `[0, M)` and every window ends by `M`, the work
 is at most `c·M`.  §7 is the other half — that a feasible schedule really does bound the load at
 EVERY instant, not just at the ones `fitsAtB` tested. -/
 
-/-- **★★★ WORK IS THE INTEGRAL OF THE LOAD.**  An EQUALITY, not an inequality: with every window
+/-- **WORK IS THE INTEGRAL OF THE LOAD.**  An EQUALITY, not an inequality: with every window
 inside `[0, M)` nothing is lost off either end. -/
 theorem workOn_eq_sum_load (M : Nat) (r : Res) :
     ∀ (ts : List Task), (∀ a ∈ ts, a.fin ≤ M) →
@@ -395,7 +358,7 @@ theorem workOn_le_cap_mul (M c : Nat) (r : Res) (ts : List Task)
 
 /-- **THE CEILING IS THE RIGHT ROUNDING.**  `⌈w/c⌉ ≤ M ↔ w ≤ c·M`; rounding down would give a number
 smaller than one every schedule exceeds, which is not a bound.
-⚠ THE `none` AND `c = 0` ARMS ARE `0 ≤ M` — an axis with no declared ceiling imposes no area
+THE `none` AND `c = 0` ARMS ARE `0 ≤ M` — an axis with no declared ceiling imposes no area
 constraint, and the theorem must not pretend otherwise. -/
 theorem areaBound_le (cap : Res → Option Nat) (ts : List Task) (r : Res) (M : Nat)
     (h : ∀ c, cap r = some c → 0 < c → workOn ts r ≤ c * M) : areaBound cap ts r ≤ M := by
@@ -416,9 +379,9 @@ theorem areaBound_le (cap : Res → Option Nat) (ts : List Task) (r : Res) (M : 
         have := (Nat.div_lt_iff_lt_mul hcpos).mpr hlt
         omega
 
-/-! ## §7. ★★★ **(T3b) A FEASIBLE SCHEDULE BOUNDS THE LOAD AT *EVERY* INSTANT.**
+/-! ## §7. (T3b) a feasible schedule bounds the load at *every* instant.
 
-⚠⚠⚠ **`fitsAtB` TESTS BREAKPOINTS, AND §6 NEEDS ALL OF `[0, M)`.**  The gap is real and this is
+**`fitsAtB` TESTS BREAKPOINTS, AND §6 NEEDS ALL OF `[0, M)`.**  The gap is real and this is
 where it is closed.  Given an arbitrary instant `u`:
 
   * if NO task is running at `u`, the load is `0` and there is nothing to prove;
@@ -428,8 +391,8 @@ where it is closed.  Given an arbitrary instant `u`:
     window), and EVERY task running at `u` is already running at `v` — because its start is `≤ u`,
     hence `≤ v` by maximality, and `v ≤ u` is before its finish.
 
-  ★ So `load(u) ≤ load(v) ≤ c`, and the load at the untested instant is bounded by the tested one.
-  ⚠ THE DIRECTION IS LOAD-BEARING: `v ≤ u` and the active set only GROWS going back to `v`. -/
+  So `load(u) ≤ load(v) ≤ c`, and the load at the untested instant is bounded by the tested one.
+  THE DIRECTION IS LOAD-BEARING: `v ≤ u` and the active set only GROWS going back to `v`. -/
 theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) (hf : scheduleFeasible P bg cap ts = true)
     (hnd : (ts.map Task.idx).Nodup) (r : Res) (c : Nat) (hc : cap r = some c) (u : Nat) :
@@ -441,7 +404,7 @@ theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res �
         ∃ v, b.start ≤ v ∧ v ≤ u ∧ (v = b.start ∨ ∃ a ∈ ts, a.start = v)
              ∧ (∀ a ∈ ts, a.start ≤ u → a.start ≤ v) := by
       refine ⟨((ts.map Task.start).filter (fun s => decide (s ≤ u))).foldl max b.start,
-              natMax_ge_init _ _, ?_, ?_, ?_⟩
+              FormalRV.Core.foldl_max_ge_init _ _, ?_, ?_, ?_⟩
       · refine natMax_le _ _ u hbs ?_
         intro x hx
         rw [List.mem_filter] at hx
@@ -453,7 +416,7 @@ theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res �
           obtain ⟨a, ha, hav⟩ := List.mem_map.mp h.1
           exact Or.inr ⟨a, ha, hav⟩
       · intro a ha hau
-        refine natMax_ge_mem _ b.start a.start ?_
+        refine FormalRV.Core.le_foldl_max _ b.start a.start ?_
         rw [List.mem_filter]
         exact ⟨List.mem_map_of_mem ha, by simpa using hau⟩
     have hmem : v ∈ b.start :: (breaks ts).filter
@@ -492,18 +455,18 @@ theorem load_le_cap_of_feasible (P : SysParams) (bg : Res → Nat) (cap : Res �
       exact hex ⟨a, ha, hp.1, hp.2⟩
     simp [loadAt_eq_sum, noBackground, hnil]
 
-/-! ## §8. ★★★ **(T3) AND (T4) — THE BOUNDS, ASSEMBLED.** -/
+/-! ## §8. (T3) and (T4) — the bounds, assembled. -/
 
-/-- **★★★ (T3) ON ONE AXIS.**  Total work over capacity is a lower bound on the makespan.
+/-- **(T3) ON ONE AXIS.**  Total work over capacity is a lower bound on the makespan.
 
-⚠⚠ **THE AREA BOUND DIVIDES BY THE FULL CAPACITY AND IGNORES THE BACKGROUND, SO IT IS WEAKER THAN IT
+**THE AREA BOUND DIVIDES BY THE FULL CAPACITY AND IGNORES THE BACKGROUND, SO IT IS WEAKER THAN IT
 COULD BE — AND THAT IS THE SAFE DIRECTION.**  `idle_extract` consumes `bg .decoders` lanes for the
 whole makespan, so the capacity actually available to the tasks is `cap − bg` and `⌈work/(cap−bg)⌉`
 would be a LARGER, still-valid bound.  `areaBound` (`Bounds.lean` §4) divides by `cap`, so this
-theorem proves the weaker claim.  ★ A reader must not upgrade it: the number certified here is
+theorem proves the weaker claim.  A reader must not upgrade it: the number certified here is
 `⌈work/cap⌉`, not the strongest area bound available.
 
-⚠ `bg` IS UNCONSTRAINED IN THE HYPOTHESIS, and that is deliberate — feasibility against a LARGER
+`bg` IS UNCONSTRAINED IN THE HYPOTHESIS, and that is deliberate — feasibility against a LARGER
 background is a STRONGER assumption, so quantifying over `bg` makes the theorem apply to the
 `noBackground` checks the corpus actually runs as well as to the loaded ones. -/
 theorem areaBound_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
@@ -516,7 +479,7 @@ theorem areaBound_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res → 
   · intro a ha; exact foldl_max_ge_mem Task.fin ts 0 a ha
   · intro u _; exact load_le_cap_of_feasible P bg cap ts hf hnd r c hc u
 
-/-- **★★★ (T3) OVER ALL FIVE AXES.** -/
+/-- **(T3) OVER ALL FIVE AXES.** -/
 theorem areaBoundAll_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (ts : List Task) (hf : scheduleFeasible P bg cap ts = true)
     (hnd : (ts.map Task.idx).Nodup) :
@@ -525,10 +488,10 @@ theorem areaBoundAll_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res �
   exact FormalRV.Core.foldl_max_le _ Res.all 0 _ (Nat.zero_le _)
     (fun r _ => areaBound_le_achieved P bg cap ts hf hnd r)
 
-/-- **★★★★ (T4) THE LOWER BOUND IS A LOWER BOUND.**
+/-- **(T4) THE LOWER BOUND IS A LOWER BOUND.**
 
 BOTH halves are established — the critical path by §4 and the area bound by §8 — so `lowerBound`,
-their maximum, is one too.  ⚠ It is still NOT the optimum: the two relaxations do not see each
+their maximum, is one too.  It is still NOT the optimum: the two relaxations do not see each
 other, and a resource-constrained optimum can exceed both.  `boundGap`'s docstring says so and this
 theorem does not upgrade it. -/
 theorem lowerBound_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
@@ -537,16 +500,16 @@ theorem lowerBound_le_achieved (P : SysParams) (bg : Res → Nat) (cap : Res →
     lowerBound P cap ts ≤ achievedMakespan ts :=
   max_le (criticalPath_le_achieved P bg cap ts hf) (areaBoundAll_le_achieved P bg cap ts hf hnd)
 
-/-! ## §9. ★★★ **(T5) THE BOUND IS A PROPERTY OF THE PROGRAM, NOT OF THE SCHEDULE.**
+/-! ## §9. (T5) the bound is a property of the program, not of the schedule.
 
-⚠⚠⚠ **WITHOUT THIS, §8 IS ONLY ABOUT THE ONE LIST IT IS HANDED.**  `lowerBound P cap ts` is a
+**WITHOUT THIS, §8 IS ONLY ABOUT THE ONE LIST IT IS HANDED.**  `lowerBound P cap ts` is a
 function of `ts`, and `ts` carries the `start` times — so on its face §8 says "this schedule is no
 shorter than a number computed from this schedule".  The theorems here say the number does not
 depend on the start times at all: `depBetween` reads `idx`/`sites`/`writes`/`reads`/`adaptive`/
 `isDecode`, `chainStart` adds `dur`/`siteHold`, `workOn` adds `demand` — and none of them reads
 `start`.  Re-timing therefore leaves `lowerBound` FIXED, and §8 applies to every re-timing at once.
 
-★ THAT is what makes `isProvablyOptimal` a certificate. -/
+THAT is what makes `isProvablyOptimal` a certificate. -/
 
 /-- Re-timing does not move the dependence graph — `depBetween` never reads `start`. -/
 theorem depBetween_retime (P : SysParams) (g : Task → Nat) (a b : Task) :
@@ -584,20 +547,20 @@ theorem areaBoundAll_retime (cap : Res → Option Nat) (g : Task → Nat) (ts : 
     areaBoundAll cap (ts.map (fun a => { a with start := g a })) = areaBoundAll cap ts := by
   simp only [areaBoundAll, areaBound, workOn_retime]
 
-/-- **★★★★ THE LOWER BOUND IS RE-TIMING INVARIANT.** -/
+/-- **THE LOWER BOUND IS RE-TIMING INVARIANT.** -/
 theorem lowerBound_retime (P : SysParams) (cap : Res → Option Nat) (g : Task → Nat)
     (ts : List Task) :
     lowerBound P cap (ts.map (fun a => { a with start := g a })) = lowerBound P cap ts := by
   simp only [lowerBound, criticalPath_retime, areaBoundAll_retime]
 
-/-- **★★★★★ THE CERTIFICATE, AS A THEOREM.**
+/-- **THE CERTIFICATE, AS A THEOREM.**
 
 `isProvablyOptimal` on a feasible listing means: NO re-timing of the same instructions is both
-feasible and shorter.  ⚠ "THE SAME INSTRUCTIONS" IS THE SCOPE, and it is the honest one — the
+feasible and shorter.  "THE SAME INSTRUCTIONS" IS THE SCOPE, and it is the honest one — the
 statement quantifies over start times, not over compilations.  A different lowering of the same
 `.sysprog` is a different `ts` and this says nothing about it.
 
-★ `bg'` IS ALLOWED TO DIFFER: the rival schedule may even be checked against a SMALLER background
+`bg'` IS ALLOWED TO DIFFER: the rival schedule may even be checked against a SMALLER background
 load, and it still cannot beat the bound.  That direction is the safe one. -/
 theorem optimal_certificate (P : SysParams) (cap : Res → Option Nat) (ts : List Task)
     (hnd : (ts.map Task.idx).Nodup) (hopt : isProvablyOptimal P cap ts = true)
@@ -611,10 +574,10 @@ theorem optimal_certificate (P : SysParams) (cap : Res → Option Nat) (ts : Lis
   rw [h1, ← lowerBound_retime P cap g ts]
   exact lowerBound_le_achieved P bg' cap _ hf' hnd'
 
-/-! ## §10. ⚠⚠ **THE `Nodup` HYPOTHESIS IS NOT AN UNSATISFIABLE ONE.**
+/-! ## §10. The `Nodup` hypothesis is not an unsatisfiable one.
 
 `unsatisfiable-hypothesis-passes-every-gate` is the trap: a theorem whose hypothesis nothing can
-meet is true and worthless.  ★ THIS SECTION DISCHARGES IT AT THE SOURCE — every list `tasksOfRegion`
+meet is true and worthless.  THIS SECTION DISCHARGES IT AT THE SOURCE — every list `tasksOfRegion`
 builds has distinct `idx`s, because it `filterMap`s a `zipIdx` and every arm copies the tag straight
 into the field.  So §8's second hypothesis is free on the pipeline and never has to be assumed. -/
 
@@ -650,7 +613,7 @@ theorem zipIdx_snd_nodup {α : Type} (l : List α) : ((l.zipIdx).map Prod.snd).N
   rw [List.zipIdx_map_snd]
   exact List.nodup_range' 1
 
-/-- **★★★ EVERY REGION THE LAYER BUILDS HAS DISTINCT INDICES.**  ⚠ ALL FIVE ARMS ARE CHECKED,
+/-- **EVERY REGION THE LAYER BUILDS HAS DISTINCT INDICES.**  ALL FIVE ARMS ARE CHECKED,
 including the two that produce NOTHING (`skip`, `seq`) and the `call` arm's `none` — an unresolvable
 callee must not be able to smuggle a task with a foreign index. -/
 theorem tasksOfRegion_idx_nodup (P : SysParams) (env : String → Nat) (G : List SysGadget)
@@ -694,7 +657,7 @@ theorem tasksOfRegion_idx_nodup (P : SysParams) (env : String → Nat) (G : List
       subst h
       rfl
 
-/-- **★★★★ THE FORM THE ARTIFACTS ACTUALLY NEED.**  On a region read off a `.sysprog`, feasibility
+/-- **THE FORM THE ARTIFACTS ACTUALLY NEED.**  On a region read off a `.sysprog`, feasibility
 ALONE implies the bound — the `Nodup` side condition is discharged by §10. -/
 theorem lowerBound_le_achieved_region (P : SysParams) (env : String → Nat) (G : List SysGadget)
     (p : SysProg) (bg : Res → Nat) (cap : Res → Option Nat)
@@ -702,7 +665,7 @@ theorem lowerBound_le_achieved_region (P : SysParams) (env : String → Nat) (G 
     lowerBound P cap (tasksOfRegion P env G p) ≤ achievedMakespan (tasksOfRegion P env G p) :=
   lowerBound_le_achieved P bg cap _ hf (tasksOfRegion_idx_nodup P env G p)
 
-/-! ## §11. ⚠⚠⚠ **THE CONTROLS.**
+/-! ## §11. The controls.
 
 A bound theorem is worthless if its conclusion is true anyway, and this one is easy to write that
 way: `criticalPath` and `achievedMakespan` are both maxima over the same list, and a careless reader
@@ -718,7 +681,7 @@ guessed):
   slackPair   true       200    50   200      600    …and not always attained — not an equality
   optPair     true       100   200   200      200    the AREA half is load-bearing in `lowerBound` -/
 
-/-- ★ A FIXTURE PARAMETER POINT.  `depBetween` reads only `decoderLatencyNs`, and no fixture below
+/-- A FIXTURE PARAMETER POINT.  `depBetween` reads only `decoderLatencyNs`, and no fixture below
 carries an `adaptive`/`isDecode` flag, so every field here is inert — deliberately, so that these
 controls test the THEOREM and not a machine table. -/
 private def Pc : SysParams :=
@@ -726,7 +689,7 @@ private def Pc : SysParams :=
   , routeLatencyNs := 100, decoderLatencyNs := 1000, magicLatencyNs := 2000, frameUpdateNs := 40 }
 
 /-- One fixture task: index `i`, start `s`, duration `d`, one site `data[q]`, demand `dem` on
-`gates` ALONE.  ⚠ ON `gates` ALONE, and that is not tidiness: a `fun _ => dem` fixture loads all five
+`gates` ALONE.  ON `gates` ALONE, and that is not tidiness: a `fun _ => dem` fixture loads all five
 axes at once, so a control meant to straddle the gate limit can fire on `factories` instead and
 "pass" for a reason that has nothing to do with what is under test. -/
 private def mkT (i s d q dem : Nat) : Task :=
@@ -735,14 +698,14 @@ private def mkT (i s d q dem : Nat) : Task :=
   , adaptive := false, isDecode := false
   , demand := fun r => if r == Res.gates then dem else 0 }
 
-/-- Every axis capped at 4.  ⚠ NO `none` ANYWHERE — an unbounded axis can never witness a block, and
+/-- Every axis capped at 4.  NO `none` ANYWHERE — an unbounded axis can never witness a block, and
 a control resting on one would pass for free. -/
 private def capC : Res → Option Nat := fun _ => some 4
 
-/-! ### §11a. ⚠⚠⚠ **THE NEGATIVE CONTROL — the conclusion is FALSE without the hypothesis.**
+/-! ### §11a. The negative control — the conclusion is false without the hypothesis.
 
 `badPair` runs two instructions on the SAME qubit AT THE SAME INSTANT.  `depBetween` draws a site
-edge, so the chain is 200 ns long, but the listing claims to finish in 100.  ★ This is not a bound
+edge, so the chain is 200 ns long, but the listing claims to finish in 100.  This is not a bound
 that happens to be loose — it is the bound VIOLATED, and it is only possible because the listing is
 infeasible.  Delete `scheduleFeasible` from (T2) and this is the counterexample. -/
 private def badPair : List Task := [mkT 0 0 100 0 1, mkT 1 0 100 0 1]
@@ -750,10 +713,10 @@ private def badPair : List Task := [mkT 0 0 100 0 1, mkT 1 0 100 0 1]
 #guard !scheduleFeasible Pc noBackground capC badPair
 #guard criticalPath Pc badPair == 200
 #guard achievedMakespan badPair == 100
-/-! ★ AND SO, EXPLICITLY: (T2)'s CONCLUSION IS FALSE HERE. -/
+/-! AND SO, EXPLICITLY: (T2)'s CONCLUSION IS FALSE HERE. -/
 #guard achievedMakespan badPair < criticalPath Pc badPair
 
-/-- ⚠ AND THE SAME FOR THE AREA HALF, WHICH `badPair` CANNOT TEST — its area bound is only 50, so it
+/-- AND THE SAME FOR THE AREA HALF, WHICH `badPair` CANNOT TEST — its area bound is only 50, so it
 would leave (T3) true for the wrong reason.  `overPair` runs two instructions on DISJOINT qubits
 (hence NO dependence edge, `criticalPath = 100`) each demanding all four gate slots at once: eight
 gate-slots against a cap of four.  The area bound is 200 and the listing claims 100. -/
@@ -763,10 +726,10 @@ private def overPair : List Task := [mkT 0 0 100 0 4, mkT 1 0 100 1 4]
 #guard criticalPath Pc overPair == 100
 #guard areaBoundAll capC overPair == 200
 #guard achievedMakespan overPair == 100
-/-! ★ (T3)'s CONCLUSION, FALSE. -/
+/-! (T3)'s CONCLUSION, FALSE. -/
 #guard achievedMakespan overPair < areaBoundAll capC overPair
 
-/-! ### §11b. ★★ **AND IT IS SATISFIABLE — IN BOTH DIRECTIONS.**
+/-! ### §11b. And it is satisfiable — in both directions.
 
 A bound that is never attained is a weak bound; one that is always attained is an equality wearing a
 `≤`.  Neither is the case. -/
@@ -786,11 +749,11 @@ private def slackPair : List Task := [mkT 0 0 100 0 1, mkT 1 500 100 0 1]
 #guard criticalPath Pc slackPair == 200
 #guard achievedMakespan slackPair == 600
 
-/-! ### §11c. ⚠⚠ **THE AREA HALF IS LOAD-BEARING IN `lowerBound`, NOT DECORATION.**
+/-! ### §11c. The area half is load-bearing in `lowerBound`, not decoration.
 
 `optPair` is two SATURATING instructions on DISJOINT qubits, run one after the other.  No dependence
 edge orders them, so the critical path sees only 100 — and the schedule takes 200.  The AREA bound is
-what proves that 200 is optimal.  ★ Drop `areaBoundAll` from `lowerBound` and this listing stops
+what proves that 200 is optimal.  Drop `areaBoundAll` from `lowerBound` and this listing stops
 being certifiable; `isProvablyOptimal` would read `false` on an optimal schedule. -/
 private def optPair : List Task := [mkT 0 0 100 0 4, mkT 1 100 100 1 4]
 
@@ -800,17 +763,15 @@ private def optPair : List Task := [mkT 0 0 100 0 4, mkT 1 100 100 1 4]
 #guard lowerBound Pc capC optPair == 200
 #guard achievedMakespan optPair == 200
 #guard isProvablyOptimal Pc capC optPair
-/-! ★ THE CRITICAL PATH ALONE WOULD HAVE MISSED IT. -/
+/-! THE CRITICAL PATH ALONE WOULD HAVE MISSED IT. -/
 #guard criticalPath Pc optPair < achievedMakespan optPair
 
-/-! ## §12. THE VERIFIER GATE — every theorem above, checked for `sorryAx` and stray axioms. -/
+/-! ## §12. The verifier gate — every theorem above, checked for `sorryAx` and stray axioms. -/
 
 #verify_clean foldl_mono
 #verify_clean foldl_max_ge_init
 #verify_clean foldl_max_ge_mem
 #verify_clean FormalRV.Core.foldl_max_le
-#verify_clean natMax_ge_init
-#verify_clean natMax_ge_mem
 #verify_clean natMax_le
 #verify_clean natMax_eq_or_mem
 

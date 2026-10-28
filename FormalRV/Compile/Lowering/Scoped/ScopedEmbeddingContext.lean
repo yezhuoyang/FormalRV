@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedResourceContext
 
-/-! Embedded data placement composes source offsets while retaining the scoped ancilla,
-record and resource context. Return restores only the caller's data placement. -/
+/-!
+# Scoped context of embedded data placement
+
+This module composes source offsets for embedded data placement while retaining the scoped ancilla, record and
+resource context (`enter`, `resources_enter`); return restores only the caller's data placement (`leave`,
+`resources_leave`).
+-/
+
 namespace FormalRV.Compile.ScopedEmbeddingContext
 
 theorem enter (valid : ScopedCursorContext.Invariant cfg offset above env ctx state cursor)

@@ -4,8 +4,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Prod
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1MarginalRules
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1TailRows
 
-/-! First-loop windows and range composition consume copy, product, readout and release rows.
-The adder still uses its coherent implementation channel; that source handoff remains open. -/
+/-!
+# First-loop window chain over the consumed callee rows
+
+This module sets up the chain of first-loop windows over the callee rows they consume: the section
+`Chain` takes, for every window `j < W1`, the parsed copy rows (`gCxCascReq`), product rows
+(`g25PowerProductReq`), release rows (`HoarePowerProductRelease.releaseReq`) and readout source rows as
+hypotheses. It states no theorem over them. The adder still uses its coherent implementation channel;
+its source handoff remains open.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -19,7 +26,6 @@ open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisForget (forgetRest_smul)
 open FormalRV.QParam.Ex1W (bandOverW)
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)

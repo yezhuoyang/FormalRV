@@ -21,7 +21,8 @@ OPEN: L2 is not checked on 5 units within its budget, and 25 overlapping trip lo
    1,663 merges, 154 representative alternatives, 1,091 dispatched merges, 0 unverified, 20 side
    conditions); C4 (syscalls, group bounds); C5 (its counts were not printed: replayed below).
 
-2. The replays: compiler/test/sysc_listing_replay.ml on those dumps, from the worktree root, each with
+2. The replays: compiler/tools/sysc_listing_replay.ml (in compiler/test/ at the commits named below) on
+   those dumps, from the worktree root, each with
      OCAMLRUNPARAM=o=40 SYSC_PROFILE=1 SYSC_REPLAY_OPTS=<the options above>
      SYSC_REPLAY_POINT=FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs
    and the selection of its part below. Binaries: render and L1 by the replay tool at 696f9a4c's

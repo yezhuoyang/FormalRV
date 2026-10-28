@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2PostWriter
 
-/-! The candidate writers admit the existing parent's concrete cell state.
-The input spectator is the complete incoming basis label. Output admission uses
-the parsed writer's cells and the physical separation of the persistent record. -/
+/-!
+# A2 candidate writers on the parent's basis labels
+
+This module shows that the candidate writers admit the existing parent's concrete cell state. The input
+spectator is the complete incoming basis label (`input_exact`); output admission uses the parsed
+writer's cells and the physical separation of the persistent record (`retained_subset`,
+`retained_consistent`, `output_meets`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -35,7 +40,7 @@ theorem input_exact (F : Nat) (c : Ctx) (v : String → Nat)
   split
   · rfl
   have vv (n : String) := valN_var gDefs F c n (v n) (hv n)
-  simp only [basisOf, wires_range_q _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv "dim"),
+  simp only [basisOf, wires_range_q _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "dim"),
     Nat.sub_zero, valN_toN (vv "z"), HoareConstAddCoherent.writeBits_ite1, Nat.zero_add]
   rw [if_pos (show 0 ≤ q ∧ q < v "dim" from ⟨Nat.zero_le _, hq⟩), hz,
     testBit_bitWord f (v "dim") q hq]

@@ -1,20 +1,28 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopReq
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
-import FormalRV.QParamSpec.Basis.ReadoutEvent
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.Shor.EkeraHastad.SourceEvent
 import FormalRV.Shor.EkeraHastad.NonzeroSuccess
+import FormalRV.Audit.Semantic.Shared.Composition.ShorSucceedsWithBoundedProbability
 
 /-!
-The parsed `outcomes` event of the framed `gidney2025` row, read as a bound on the output
-density's selected diagonal. A transcription of `OutcomesChain`'s reading (whose module this
-private tree cannot import) for `trow`; the event predicate is the artifact's own, `rfl`.
+# Parsed `outcomes` event of the framed `gidney2025` row
+
+This module reads the parsed `outcomes` event of the framed `gidney2025` row as a bound on the output
+density's selected diagonal (`t_source_outcome_iff`). It transcribes `OutcomesChain`'s reading, whose
+module this tree cannot import here, for `trow`; the event predicate `tPred` is the artifact's own, by
+`rfl`. `t_source_event_iff` shows that the parsed event is the analytic good-pair test on the two record
+words as recorded, with the first word nonzero, and `t_source_event_width` that the probability reader
+covers exactly the two output words and their intervening records.
+
+## The record words
 
 The event reads the two record words as recorded (finding S14 of
-docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, owner decision 2026-10-11): `c[cb, cb + mx)` and
-`c[cb + mx + (mx-1)*(gradBits-1), … + my)`, with record `base + j` at bit `j` (`bitWord`). They are
-the two measured frequencies (`TopQftKernel.qφ_kernel`); no bit reversal is applied to them. The
-reversal `wordRev` belongs to the data wires, where the `ensures` of `gQftMeasure` has it
-(`Readout/Fourier/HoareQftMeasureValues`).
+docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md): `c[cb, cb + mx)` and
+`c[cb + mx + (mx-1)*(gradBits-1), … + my)` (`tBand1`, `tBand2`), with record `base + j` at bit `j`
+(`bitWord`). They are the two measured frequencies (`TopQftKernel.qφ_kernel`); no bit reversal is applied
+to them. The reversal `wordRev` belongs to the data wires, where the `ensures` of `gQftMeasure` has it
+(`HoareQftMeasureValues`).
 -/
 
 set_option autoImplicit false
@@ -30,11 +38,6 @@ open FormalRV.Framework FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
-
-theorem evalF_one_eighth' (de : DefEnv) (fuel : Nat) (c : Ctx) :
-    (SExpr.evalF de fuel c ((SExpr.lit 1).div (SExpr.lit 8))).re = 1 / 8 := by
-  simp only [SExpr.evalF]
-  norm_num
 
 /-- the first record band — `c[cb, cb + mx)` -/
 def tBand1 : SExpr :=
@@ -85,13 +88,13 @@ theorem t_second_base_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hx : 1 ≤ v "mx") (hg : 1 ≤ v "gradBits") :
     SExpr.evalF gDefs F c tBase2 =
       ((v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) : Nat) : ℂ) := by
-  apply valN_add
-  · exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
+  apply evalF_add_nat
+  · exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
       (valN_var _ _ _ _ _ (hv "mx"))
-  · exact valN_mul _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "mx")) (valN_lit _ _ _ _) hx)
+  · exact evalF_mul_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "mx")) (evalF_lit_any _ _ _ _) hx)
       (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "gradBits"))
-        (valN_lit _ _ _ _) hg)
+        (evalF_lit_any _ _ _ _) hg)
 
 /-- Both words are read from their authored record bands, including the adder-record gap: record
 `base + j` is bit `j` of the word. -/
@@ -105,9 +108,9 @@ theorem t_source_words_value (F : Nat) (c : Ctx) (v : String → Nat)
         (v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + j)) (v "my") : ℂ) := by
   have base2 := t_second_base_value F c v hv hx hg
   exact ⟨evalF_bandRead_eq_bitWord _ _ _ .c _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")) (valN_var _ _ _ _ _ (hv "mx"))),
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")) (valN_var _ _ _ _ _ (hv "mx"))),
     evalF_bandRead_eq_bitWord _ _ _ .c _ _ _ _ base2
-      (valN_add _ _ _ _ _ _ _ base2 (valN_var _ _ _ _ _ (hv "my")))⟩
+      (evalF_add_nat _ _ _ _ _ _ _ base2 (valN_var _ _ _ _ _ (hv "my")))⟩
 
 /-- The actual parsed event is the analytic good-pair test on the two record words as recorded,
 with the first word nonzero. -/
@@ -139,9 +142,9 @@ theorem t_source_event_width (F : Nat) (c : Ctx) (v : String → Nat)
     (hx : 1 ≤ v "mx") (hg : 1 ≤ v "gradBits") :
     eventWidth gDefs F c tPred =
       v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + v "my" := by
-  have h1 := valN_toN (valN_add gDefs F c _ _ _ _
+  have h1 := valN_toN (evalF_add_nat gDefs F c _ _ _ _
     (valN_var _ _ _ _ _ (hv "cb")) (valN_var _ _ _ _ _ (hv "mx")))
-  have h2 := valN_toN (valN_add gDefs F c _ _ _ _
+  have h2 := valN_toN (evalF_add_nat gDefs F c _ _ _ _
     (t_second_base_value F c v hv hx hg) (valN_var _ _ _ _ _ (hv "my")))
   unfold eventWidth
   rw [t_cBands]
@@ -178,7 +181,7 @@ theorem t_source_outcome_iff (F dim : Nat) (c : Ctx) (v : String → Nat)
   unfold specOutcomes
   rw [t_outcomes]
   change _ ≤ (eventProb _ _ _ _ _ _).re ↔ _
-  have hb := evalF_one_eighth'
+  have hb := FormalRV.Audit.ShorSucceedsWithBoundedProbability.evalF_one_eighth
     gDefs (F + 3) c
   rw [hb, eventProb_re_eq_selected_sum gDefs (F + 3) c dim ρ tPred fit]
   simp only [Finset.sum_filter]

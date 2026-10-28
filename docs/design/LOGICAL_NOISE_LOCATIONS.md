@@ -59,7 +59,7 @@ A **location** is one of:
   the compiler's ideal-scope correctness: the `.qppm` semantics are proved; the `.qec` and `.sysprog`
   steps are the compiler's and the VM's job.
 
-**Theorem** (`FormalRV/Descent/Passes/LocationNoise.lean`, standard axioms):
+**Theorem** (`FormalRV/Descent/Passes/Noise/LocationNoise.lean`, standard axioms):
 
 - `chain_close`: a run of channels whose step `t` is within `δ_t` of its ideal channel is within
   `Σ δ_t` (the hybrid argument).
@@ -120,7 +120,7 @@ is charged once per round and never per instruction.
   - A trace-preserving run whose steps are each followed by a location failing with probability `ε_t`
     moves any event's probability by at most `Σ ε_t`.
   - The printed `L` is exactly that sum over the schedule's locations.
-- **The scheduled layer prints `L`.** `compiler/_scratch/noise_loc/location_bound.py` reads:
+- **The scheduled layer prints `L`.** A scratch script, `location_bound.py`, reads:
   - the VM's `location` report (counts over the compiled schedule);
   - a noise spec (JSON, each rate with its source; for example `cainxu_paper_rates.json`);
   - the proved exact part and `E`.
@@ -135,8 +135,8 @@ is charged once per round and never per instruction.
 
 - **The VM counters are merged into the canonical VM** `ftq_vm/ocaml/resource_vm.ml` (formalrv-d5,
   2026-09-29): all three patches replayed byte-identically. Counting-only runs report status
-  `LOCATION_COUNT_ONLY`. The development fork `compiler/_scratch/vm_bigint/v44loc` keeps the patch
-  scripts and tests. They report:
+  `LOCATION_COUNT_ONLY`. The patches were developed in a scratch fork of the VM. The counters
+  report:
   - the time integral of the frame's own allocations, all of them and those of at least
     `FORMALRV_VM_LOC_BLOCK` qubits, plus the data register for the whole run;
   - the maintained-block integral, for `spec maintenance` listings;
@@ -150,7 +150,7 @@ is charged once per round and never per instruction.
   - hand-computed patch, call, loop and overlapping-loop tests all match.
 - **`FORMALRV_VM_LOC_COUNT_ONLY=1`** skips capacity and budget refusals, which do not affect the
   counts. This reads listings whose contracts are too tight; the output is marked `count_only`.
-- **`compiler/_scratch/noise_loc/location_bound.py`** turns a VM report into `V`, `M`, `Q`, `L` at
+- **`location_bound.py`** (the scratch script above) turns a VM report into `V`, `M`, `Q`, `L` at
   given rates, and the break-even rates. `V` is the qubit-time of block allocations divided by
   (data qubits per block × the listing's round duration): an upper bound on carrier-rounds.
 - **First real listing:** the GE2021 readout component at RSA-2048 width
@@ -200,5 +200,5 @@ about 63× the paper's per-run time. That gap belongs to the runtime ledger.
 - `Q_CCZ ≈ 1.1·10¹⁰` (compiled Toffolis). At the paper's `μ_CCZ ≈ 10⁻¹⁰` this term alone is 1.1.
 - `V` waits on the counters. The kernel schedule is 27.8× the paper's time with H4 granted.
 
-**Build (2026-09-29 17:58).** `FormalRV/Descent/Passes/LocationNoise.lean` was built in the shared cache,
+**Build (2026-09-29 17:58).** `FormalRV/Descent/Passes/Noise/LocationNoise.lean` was built in the shared cache,
 in 03's combined build: 6 accepts, 0 rejects, 0 warnings.

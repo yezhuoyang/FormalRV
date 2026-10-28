@@ -45,7 +45,7 @@ theorem brInv_widen {dim : Nat} {ι : Type} {W R X B : List Nat} {S : Finset ι}
     BrInv W (X ++ B) S amp lab rho := by
   have e (σ : DensityMat dim) :
       forgetRest dim (X ++ B) σ = forgetRest dim X (forgetRest dim (R ++ B) σ) := by
-    rw [forgetRest_append dim X B, forgetRest_append dim R B, GEWordContract.forgetRest_comm dim X B,
+    rw [forgetRest_append dim X B, forgetRest_append dim R B, FormalRV.QParamSpec.Hoare.forget_comm dim X B,
       forgetRest_absorb_subset dim R X hRX hR]
   exact ⟨I.pos, I.cl, fun m hm ↦ by rw [e, e, I.br m hm], I.key⟩
 
@@ -163,7 +163,7 @@ noncomputable def LaneSys.accAfter (TB : Tables) (k y e : Nat) : Nat :=
     TB.pr (k * R.Lp + t)) (L.v "W4")) % L.v "trunc"
 
 include LG RG in
-/-- ★ lane `k`'s rest of prime `k*Lp + t` on the lanes' master family: with lane `k` holding the
+/-- lane `k`'s rest of prime `k*Lp + t` on the lanes' master family: with lane `k` holding the
 next prime's dlog word, the five calls move every member's accumulator word by the prime's
 contributions, and the prime's band is forgotten -/
 theorem lane_rest (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat) (k : Nat) (hk : k < L.K)
@@ -214,7 +214,7 @@ theorem lane_rest (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat) (k : Nat) (hk
       C.hb5 C.hT5 C.hr5 C.c6 C.hv6 C.hr6)
     (fun x hx ↦ (restRecs_reg TB (L.vr R k t) N C.hp C.F2 C.F5 C.F6 aenv tb C.c2 C.hv2 C.hr2 C.cc5
         C.hv5 C.ht5 C.hb5 C.hT5 C.hr5 C.c6 C.hv6 C.hr6 x hx).2)
-  refine HoareLoop1Coherent.brInv_congr I2 hW (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 hW (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, he, hd⟩ := hT x hx
   rw [words_mlab L LG R t RG _ k hk _ _ _ _ jv hy (he1 _ he)]
   exact rOut_mlab L LG R t RG _ TB k hk _ _ _ _ jv hd q hq
@@ -296,7 +296,7 @@ theorem oR_off (k' k : Nat) (hkk : k' < k) (hk : k < L.K) (x : Nat) (hx : x ∈ 
   rcases hb with h | h <;> omega
 
 include LG RG in
-/-- ★ the rests of a trip's `K` lanes, `gRestL`, on the lanes' master family: with every lane
+/-- the rests of a trip's `K` lanes, `gRestL`, on the lanes' master family: with every lane
 holding its next prime's dlog word, each lane's rest moves every member's accumulator word by its
 prime's contributions, and each prime's band is forgotten -/
 theorem lane_rests (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat)

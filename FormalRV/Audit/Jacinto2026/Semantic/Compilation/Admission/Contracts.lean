@@ -1,5 +1,5 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Inlined
-import FormalRV.Descent.Passes.AdmitContractIntro
+import FormalRV.Descent.Passes.Admit.AdmitContractIntro
 
 /-!
 # Jacinto2026 admission: the contracts
@@ -32,7 +32,7 @@ variable (Q D : Nat)
 
 /-! ## Preconditions -/
 
-/-- ★ **The program's register layout**, read through an environment: the exponent wires below the
+/-- **The program's register layout**, read through an environment: the exponent wires below the
 two multiplicand registers `aBase`, `bBase` of `jL` wires, then the carries from `cBase`, whose
 last wire is the target's first (`tBase + 1 = cBase + jL`), and the target's `bits` wires up to the
 quantum width `Q`; room in the carries for the unary encoding of an exponent window and its
@@ -137,7 +137,7 @@ abbrev rk (e : VarEnv) (k : Nat) : Nat := val e "wExp" + val e "wMul" + k
 
 /-! ## The contract table -/
 
-/-- ★ **The Jacinto2026 contracts.**  Every call is identity-placed (offset `0`); the measured
+/-- **The Jacinto2026 contracts.**  Every call is identity-placed (offset `0`); the measured
 adder's members are inlined into `jcAdder` and get `False`. -/
 def K : String → Contract
   | "hadamards" => ⟨fun e o ↦ o = 0 ∧ val e "base" + val e "n" ≤ Q, fun _ ↦ 0⟩
@@ -189,7 +189,7 @@ def K : String → Contract
 
 variable (ae : ArrEnv)
 
-/-- ★ **A gadget meets its contract** in the inlined source. -/
+/-- **A gadget meets its contract** in the inlined source. -/
 abbrev GadgetOK (g : String) : Prop :=
   GadgetKP jcInlinedLit (SynthOK D ae) D ae (K Q D) g
 

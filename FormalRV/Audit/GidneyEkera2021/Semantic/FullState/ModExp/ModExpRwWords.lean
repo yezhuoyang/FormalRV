@@ -1,4 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The words of the runway modular-exponentiation loop
+
+This module defines the words of the multiplication loop of the runway `gModExpIdealLoaded`.
+Multiplication `m` reads exponent window `m` and updates both registers; after `r` of them the registers
+hold the two halves of the source define `rwModState` at `r` (`reSN`, `reStN`, layout `RELay`). It
+proves that each multiplication admits and advances the word before it (`re_adm`, `re_step`), and
+sequences the multiplications by `margLoop` (`re_chain`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -21,21 +32,6 @@ open Matrix
 section RState
 
 variable (T : Nat → Nat) (P g L wE wM : Nat)
-
-def rsStepN (s e m nW tSize : Nat) : Nat :=
-  rmPN T P g L wE wM (s % 2 ^ (P * L)) (s / 2 ^ (P * L)) ((e >>> (m * wE)) % 2 ^ wE) m nW tSize +
-    2 ^ (P * L) *
-      rmWN T P g L wE wM (s % 2 ^ (P * L)) (s / 2 ^ (P * L)) ((e >>> (m * wE)) % 2 ^ wE) m nW tSize
-
-def rsStateN (x y e nW tSize : Nat) : Nat → Nat
-  | 0 => x + 2 ^ (P * L) * y
-  | r + 1 => rsStepN T P g L wE wM (rsStateN x y e nW tSize r) e r nW tSize
-
-theorem rm_bounds (x y e m nW tSize : Nat) :
-    rmPN T P g L wE wM x y e m nW tSize < 2 ^ (P * L) ∧
-      rmWN T P g L wE wM x y e m nW tSize < 2 ^ (P * L) := by
-  unfold rmPN rmWN
-  split_ifs <;> exact ⟨mrAcc_lt _ _ _ _ _ _ _ _ _ _ _ _ _ _, mrAcc_lt _ _ _ _ _ _ _ _ _ _ _ _ _ _⟩
 
 theorem rs_bound (x y e nW tSize r : Nat) (hx : x < 2 ^ (P * L)) (hy : y < 2 ^ (P * L)) :
     rsStateN T P g L wE wM x y e nW tSize r < 2 ^ (P * L) * 2 ^ (P * L) := by
@@ -142,7 +138,7 @@ theorem re_get (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) (r z : N
         Bool.true_and, Bool.true_and, Nat.add_assoc]
     · rw [decide_eq_false hi, Bool.false_and, Bool.false_and]
 
-/-- ★ multiplication `m` takes the word before it to the word before `m + 1` -/
+/-- multiplication `m` takes the word before it to the word before `m + 1` -/
 theorem re_step (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) {m : Nat} (hm : m < nM)
     (z : Nat) :
     setRegN (rmQN T P g L pb wb ob az (lwS wE wM) ctrl (xw + m * wE) m nW tSize wE wM
@@ -185,7 +181,7 @@ theorem re_step (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) {m : Na
     simp (disch := omega) only [mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
       Nat.zero_testBit, Nat.sub_self]
 
-/-- ★ multiplication `m` admits the word before it -/
+/-- multiplication `m` admits the word before it -/
 theorem re_adm (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) {m : Nat} (hm : m < nM)
     (z : Nat) :
     mrPreN P L pb wb ob az (lwS wE wM) ctrl (cb + m * (2 * nW * laM (wE + wM) W))
@@ -297,7 +293,7 @@ theorem re_final (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) (z : N
   rw [Nat.add_sub_cancel_left, setRegN_comm (b := cb) (b' := pb) (Or.inr (by omega)),
     setRegN_comm (b := cb) (b' := wb) (Or.inr (by omega))]
 
-/-- ★★ the multiplications in sequence, by `margLoop` -/
+/-- the multiplications in sequence, by `margLoop` -/
 theorem re_chain (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) (C : Nat → BaseCom dim)
     (hC : ∀ m, m < nM → MargAction (C m)
       (mrPreN P L pb wb ob az (lwS wE wM) ctrl (cb + m * (2 * nW * laM (wE + wM) W))

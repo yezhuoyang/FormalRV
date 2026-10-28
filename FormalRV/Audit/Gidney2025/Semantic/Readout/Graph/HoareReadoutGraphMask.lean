@@ -1,10 +1,16 @@
 import FormalRV.QParamSpec.Basis.Rail
 
+/-!
+# Algebra of the readout mask
+
+This module gives the algebra of the mask authored in the coherent readout row: `mask` is `1` on labels
+clean on the data and record bands (`Clean`) and `0` elsewhere (`mask_eq`, `mask_nonzero_iff`), so a masked
+sum is the sum over the clean members (`masked_sum`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Algebra of the mask authored in the prospective coherent readout row. -/
 
 set_option autoImplicit false
 

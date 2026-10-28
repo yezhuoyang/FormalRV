@@ -1,13 +1,14 @@
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.PrintedSpec
-import FormalRV.Audit.Zhou2025.Semantic.Driver.Top
+import FormalRV.Audit.Zhou2025.Semantic.Composition.Top
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.StochasticSuccess
 import FormalRV.Shor.Witness.RSA2048
+import FormalRV.Descent.Passes.Noise.StochasticValue
 
 /-!
 # `Zhou2025.qppm` under independent stochastic faults, and the bound at Table II
 
 `PrintedSpec.success_probability_value` subtracts the located logical error from the noiseless
-bound.  Under independent stochastic faults (`Descent/Passes/LocatedStochastic.lean`: each location
+bound.  Under independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location
 of the run, whatever happened before it, runs as intended with probability at least `1 − q`),
 every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 
@@ -75,7 +76,7 @@ noncomputable def zeroCtx (F : Nat) (c : Ctx) : Ctx :=
   withLoc c 0 0 0 (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nL)
     (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nT) ((0 : Nat) : ℂ)
 
-/-- ★ **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
+/-- **The printed fault-free obligations are the row's.**  The noise block's `faults` line is the
 paper fault model; its `success` line keeps the row's outcome less its logical-error term (the
 source bound less the synthesis budget), multiplied by `exp(−Λ)`; its `shots` line's bound is that
 same bound. -/
@@ -90,7 +91,7 @@ theorem success_line :
     zhNoise.success = some (.prPred eventRec .ge (.sub recBound recycledBound)) := by
   rw [fault_clauses.2.1, source_outcomes]; rfl
 
-/-- ★★★ **The source contract, from the row's own premises**: its `requires`, its tables and its
+/-- **The source contract, from the row's own premises**: its `requires`, its tables and its
 record base (`Driver.source_contract`, read through the printed row's clauses). -/
 theorem source_holds (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
@@ -109,7 +110,7 @@ theorem source_holds (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : Str
   rw [hwidth, row_defs] at hrecord
   exact Driver.source_contract F env [] aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
 
-/-- ★★★★★★★★ **`Zhou2025.qppm` meets its own printed `spec program:` row on a machine with
+/-- **`Zhou2025.qppm` meets its own printed `spec program:` row on a machine with
 located logical errors**: `artifact_meets_printed_spec`, the source contract discharged. -/
 theorem artifact_meets_row
     (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
@@ -140,7 +141,7 @@ theorem artifact_meets_row
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (v "dim") → Square (v "dim")),
       LocatedGround rs (ctPolicy aenv) zhArtifact.gadgets f F' aenv (v "dim") ab mb ma env
         zhArtifact.prog N V →
-      LocatedRow zhRow zhRow_defs (F + 6)
+      NoisyRow zhRow zhRow_defs (F + 6)
         (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nL)
           (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nT) (V : ℂ))
         (v "dim") D (pool ma mb (mb + r)) zhRow_traceNormError N :=
@@ -148,7 +149,7 @@ theorem artifact_meets_row
     (source_holds F env aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq) hsyn hwL hwT hfuel D Bmax
     Rmax ab mb ma hdata hD hA hR hM
 
-/-- ★★★★★★★ **The printed `success` line of `Zhou2025.qppm`.**  Under
+/-- **The printed `success` line of `Zhou2025.qppm`.**  Under
 the hypotheses of `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of
 the artifact with stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the
 event `P` of the printed line `Pr[ P ]  ≥  exp(-Λ) * (b)` with probability at least `exp(−Λ)·b`,
@@ -198,13 +199,13 @@ theorem success_probability_printed
     hM f F' sites r hfit hsites hrec
   -- the ideal run, at zero rates, meets the printed row
   have hrs0 : (⟨0, 0, 0⟩ : LocRates).Nonneg := ⟨le_rfl, le_rfl, le_rfl⟩
-  have hrow0 : LocatedRow zhRow zhRow_defs (F + 6) (zeroCtx F c) (v "dim") D
+  have hrow0 : NoisyRow zhRow zhRow_defs (F + 6) (zeroCtx F c) (v "dim") D
       (pool ma mb (mb + r)) zhRow_traceNormError (c_eval actual) :=
     hrow ⟨0, 0, 0⟩ hrs0 0 (c_eval actual) (locatedGround_ideal hrs0 hden hok).1
   have hagree := withLoc_agree c 0 0 0 (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nL)
     (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nT) ((0 : Nat) : ℂ)
   have hsucc := success_probability hrow0 ρ hvρ ha hcl
-  have hL0 : (SExpr.evalF zhRow_defs (F + 6) (zeroCtx F c) lsumE).re = 0 :=
+  have hL0 : (SExpr.evalF zhRow_defs (F + 6) (zeroCtx F c) SpecText.programLterm).re = 0 :=
     lsumE_zero zhRow_defs (F + 6) c _ _ _
   rw [hL0, sub_zero] at hsucc
   rw [evalF_sub_any, Complex.sub_re]
@@ -226,7 +227,7 @@ theorem success_probability_printed
   exact fault_event_ge hden hN hlt Λ hΛ zhRow_defs (F + 6) (zeroCtx F c) eventRec hwd ρ hvρ.1 _
     hsucc
 
-/-- ★★★★★★★ **`Zhou2025.qppm` under independent stochastic faults, evaluated
+/-- **`Zhou2025.qppm` under independent stochastic faults, evaluated
 contract.**  The printed `success` line with its source bound read: the run recovers with
 probability at least `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget. -/
 theorem success_probability_fault
@@ -276,7 +277,7 @@ theorem success_probability_fault
     (v "ehR0") (v "ehB") h5 (hlook _ (by decide)) (hlook _ (by decide)) (hlook _ (by decide))
     (hlook _ (by decide)) (hlook _ (by decide))] at h
 
-/-- ★★ **The printed `shots` line of `Zhou2025.qppm`.**  If every run, whatever happened in the
+/-- **The printed `shots` line of `Zhou2025.qppm`.**  If every run, whatever happened in the
 runs before it, fails with probability at most `1 − exp(−Λ)·b`, `b` the printed bound, the
 expected number of runs up to the first that recovers is at most `1 / (exp(−Λ)·b)`. -/
 theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
@@ -292,7 +293,7 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
 
 /-! ## The numbers at Table II -/
 
-/-- ★ **The padding guard at Table II holds at `ehB = 7` for every modulus `N ≥ 2^2047`**: the
+/-- **The padding guard at Table II holds at `ehB = 7` for every modulus `N ≥ 2^2047`**: the
 coset-index floor `⌈2^2060 / N⌉` is at most `2^13`. -/
 theorem guard_at_point (N : Nat) (hN : 2 ^ 2047 ≤ N) :
     4 ^ (7 + 1) * (2 * 1010 * (22 * 544 + (2 ^ 2060 + N - 1) / N + 1)) ≤ 2 ^ 43 := by
@@ -317,7 +318,7 @@ theorem guard_fails_at_witness :
   decide +kernel
 
 set_option exponentiation.threshold 5000 in
-/-- ★ **The exact part of the bound at the point**: `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−7}`,
+/-- **The exact part of the bound at the point**: `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−7}`,
 less `10^{−4}`, is at least `0.9879`. -/
 theorem noiseless_at_point :
     (9879 / 10000 : ℝ) ≤ 1 - FormalRV.Shor.EkeraHastad.Recover.ehTail 1003 1023 (2 ^ 1030)
@@ -325,7 +326,7 @@ theorem noiseless_at_point :
   simp only [FormalRV.Shor.EkeraHastad.Recover.ehTail]
   norm_num
 
-/-- ★★ **The printed synthesis budget at Table II is at most `10^{−4}`**, with the context's
+/-- **The printed synthesis budget at Table II is at most `10^{−4}`**, with the context's
 `synthEps` table the certified per-depth error. -/
 theorem printed_budget_at_point (fuel : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, name ∉ locNames → c.lookupVar name = (v name : ℂ)) (Rq : ZhReq v)
@@ -350,57 +351,29 @@ noncomputable def zhRateMagic : ℝ := 16 / 10 ^ 12
 
 /-- The rate caps of the recorded run's locations. -/
 noncomputable def zhCaps : List ℝ :=
-  List.replicate (3907808077122805 + 8980017578638) geRateBlock ++
-    List.replicate (6902206416 + 30279832) zhRateMagic ++
-    List.replicate 6812096143 geRateL
+  capsOf [(3907808077122805 + 8980017578638, geRateBlock), (6902206416 + 30279832, zhRateMagic),
+    (6812096143, geRateL)]
 
-theorem zh_caps_mem : ∀ c ∈ zhCaps, 0 ≤ c ∧ c < 1 := by
-  intro c hc
-  simp only [zhCaps, List.mem_append, List.mem_replicate] at hc
-  rcases hc with (⟨-, rfl⟩ | ⟨-, rfl⟩) | ⟨-, rfl⟩
-  · unfold geRateBlock; norm_num
-  · unfold zhRateMagic; norm_num
-  · unfold geRateL; norm_num
+/-- Every rate cap of the recorded run's locations lies in `[0, 1)`. -/
+theorem zh_caps_mem : ∀ c ∈ zhCaps, 0 ≤ c ∧ c < 1 :=
+  capsOf_mem (by norm_num [geRateBlock, zhRateMagic, geRateL])
 
-/-- ★ **The budget of the recorded run's locations** is at most `4.03`. -/
+/-- **The budget of the recorded run's locations** is at most `4.03`. -/
 theorem zh_budget : (zhCaps.map (fun q ↦ q / (1 - q))).sum ≤ 403 / 100 := by
-  rw [zhCaps, List.map_append, List.map_append, List.sum_append, List.sum_append,
-    budget_replicate, budget_replicate, budget_replicate]
-  unfold geRateBlock zhRateMagic geRateL
-  norm_num
+  rw [zhCaps, capsOf_budget]; norm_num [geRateBlock, zhRateMagic, geRateL]
 
 /-- `exp(0.03) ≤ 1.0305`. -/
-theorem exp_3_le : Real.exp (3 / 100) ≤ 10305 / 10000 := by
-  have hb := Real.exp_bound (x := 3 / 100) (by rw [abs_of_nonneg (by norm_num)]; norm_num)
-    (n := 10) (by norm_num)
-  have hb2 := (abs_le.mp hb).2
-  norm_num [Finset.sum_range_succ, Nat.factorial] at hb2
-  linarith
+theorem exp_3_le : Real.exp (3 / 100) ≤ 10305 / 10000 :=
+  exp_le_of_taylor (by norm_num) (by norm_num) (by norm_num [Finset.sum_range_succ, Nat.factorial])
 
-/-- ★★ **The bound at the paper's rates**: `exp(−4.03) · s ≥ 0.0175` for a noiseless bound
+/-- **The bound at the paper's rates**: `exp(−4.03) · s ≥ 0.0175` for a noiseless bound
 `s ≥ 0.9879`. -/
 theorem zh_value (s : ℝ) (hs : 9879 / 10000 ≤ s) :
-    (175 : ℝ) / 10 ^ 4 ≤ Real.exp (-(403 / 100)) * s := by
-  have hpos : 0 < Real.exp (403 / 100) := Real.exp_pos _
-  have hE : Real.exp (403 / 100) ≤ 2.7182818286 ^ 4 * (10305 / 10000) := by
-    have e : Real.exp (403 / 100) = Real.exp 1 ^ 4 * Real.exp (3 / 100) := by
-      rw [← Real.exp_nat_mul, ← Real.exp_add]; norm_num
-    rw [e]
-    have h4 : Real.exp 1 ^ 4 ≤ 2.7182818286 ^ 4 :=
-      pow_le_pow_left₀ (Real.exp_pos 1).le Real.exp_one_lt_d9.le 4
-    exact mul_le_mul h4 exp_3_le (Real.exp_pos _).le (by positivity)
-  have hK : (175 : ℝ) / 10 ^ 4 ≤ 9879 / 10000 * (Real.exp (403 / 100))⁻¹ := by
-    rw [← div_eq_mul_inv, le_div_iff₀ hpos]
-    calc (175 : ℝ) / 10 ^ 4 * Real.exp (403 / 100)
-        ≤ 175 / 10 ^ 4 * (2.7182818286 ^ 4 * (10305 / 10000)) :=
-          mul_le_mul_of_nonneg_left hE (by norm_num)
-      _ ≤ 9879 / 10000 := by norm_num
-  rw [Real.exp_neg]
-  calc (175 : ℝ) / 10 ^ 4 ≤ 9879 / 10000 * (Real.exp (403 / 100))⁻¹ := hK
-    _ ≤ (Real.exp (403 / 100))⁻¹ * s := by
-      rw [mul_comm]; exact mul_le_mul_of_nonneg_left hs (inv_nonneg.mpr hpos.le)
+    (175 : ℝ) / 10 ^ 4 ≤ Real.exp (-(403 / 100)) * s :=
+  le_exp_neg_mul_of_exp_le (exp_nat_add_le (n := 4) (by norm_num) exp_3_le) (by norm_num)
+    (by norm_num) hs
 
-/-- ★★★★★★★ **The success probability at Table II.**  At the paper
+/-- **The success probability at Table II.**  At the paper
 point of `zhou2025` (Table II, `ℓ = 1003`, `m = 1023`, `A = 2^1030`, `r₀ = 2^1006`, `ehB = 7`), with
 the context's `synthEps` table the certified per-depth error, every realisation of the artifact
 whose locations' fault budget is at most `4.03` (the listing of record at the paper's rates,

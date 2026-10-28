@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecSys.Materialize.Materialize
 
-/-! Lift a local instruction transformation through the existing finite system materializer.
-The proof covers every syntax branch and preserves refusal, including guards and recursion.
-The two local obligations concern closure and substitution; no expanded execution certificate
-is an input. This is a structural traversal rule, not a quantum correctness theorem. -/
+/-!
+# Local instruction transformations lifted through the system materializer
+
+This module lifts a local instruction transformation (`Morphism`, applied by `program` and `gadget`)
+through the existing finite system materializer. `expanded`, `declarations` and `materialized` cover
+every syntax branch and preserve refusal, including guards and recursion. The two local obligations
+concern closure and substitution; no expanded execution certificate is an input. This is a structural
+traversal rule, not a quantum correctness theorem.
+-/
 
 namespace FormalRV.Compile.SystemTraversal
 open FormalRV.System.SysProg FormalRV.QParamSpecSys Materialize

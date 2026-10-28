@@ -3,8 +3,16 @@ import FormalRV.Compile.Lowering.Records.RecordFamilies
 import FormalRV.Compile.Lowering.Calls.CallReturn
 import FormalRV.Compile.Lowering.Walk.EnvironmentTransport
 
-/-! Record-family semantics independent of a particular body compiler. Per-iteration scalar
-histories establish the exact retained family, including duplicate and skipped measurement rows. -/
+/-!
+# Record-family semantics from per-iteration histories
+
+This module gives record-family semantics independent of a particular body compiler: per-iteration scalar
+histories establish the exact retained family, including duplicate and skipped measurement rows. `iteration`,
+`slot`, `row` and `actual` describe each iteration's rows, `row_eq`, `actual_eq`, `known` and `tracked` relate
+them to the family, and `exportsAt`, `exported_row`, `execute_eq` and `sequential_tracked` cover the exported
+rows and sequential execution. The declarations share the namespace `LoopRecordHistory`.
+-/
+
 namespace FormalRV.Compile.LoopRecordHistory
 
 open FormalRV.QEC.Parametric (IdxExpr)

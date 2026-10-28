@@ -36,7 +36,7 @@ variable {gs gs' : GadgetEnv} {ae : ArrEnv} {dim bd : Nat} {slots : SlotTable}
 def GoodR (wt : Bool) (R : Nat → Prop) (x : Option (List Nat × Bool)) : Prop :=
   ∃ r, x = some r ∧ (wt = true → r.2 = true) ∧ ∀ w ∈ r.1, R w
 
-/-- ★ **The source check passes at every fuel from `n` on**, with every named wire in `R` and,
+/-- **The source check passes at every fuel from `n` on**, with every named wire in `R` and,
 when `wt`, every gate well typed. -/
 def SrcEv (gs : GadgetEnv) (ae : ArrEnv) (bd : Nat) (wt : Bool) (R : Nat → Prop) (n : Nat)
     (env : VarEnv) (off : Nat) (c : Circ) : Prop :=
@@ -225,7 +225,7 @@ theorem SrcEv.call {g : String} {d : GadgetDef} {args : List GExpr} {m : MapExpr
     (hle : k ≤ n) : SrcEv gs ae bd wt R (n + 1) env off (.call g args m) :=
   srcEv_succ fun F hF ↦ by simpa only [srcChk, hd] using h F (by omega)
 
-/-- ★★ **What the frame needs of a controlled body's execution**, from the check at every fuel:
+/-- **What the frame needs of a controlled body's execution**, from the check at every fuel:
 well typed, and off the control and the clean wires when these lie outside the region. -/
 theorem SrcEv.fct (hgs : GadgetsOK gs) (hbd : bd ≤ dim) {b : Circ} (hb : callOK gs b = true)
     (h : SrcEv gs ae bd true R n env off b) {c : Nat} {W : List Nat} (hc : ¬ R c)
@@ -235,7 +235,7 @@ theorem SrcEv.fct (hgs : GadgetsOK gs) (hbd : bd ≤ dim) {b : Circ} (hb : callO
   exact ⟨h2 (ht rfl), fun hm ↦ hc (hw c (h1 c (leafWires_sub_allW B c hm))),
     fun w hm hl ↦ hW w hm (hw w (h1 w (leafWires_sub_allW B w hl)))⟩
 
-/-- ★★ **A source execution names no wire outside the region.** -/
+/-- **A source execution names no wire outside the region.** -/
 theorem SrcEv.noTouch (hgs : GadgetsOK gs) (hbd : bd ≤ dim) {c : Circ} (hc : callOK gs c = true)
     (h : SrcEv gs ae bd wt R n env off c) {W : List Nat} (hW : ∀ w ∈ W, ¬ R w) (C : BaseCom dim)
     (hC : GAt gs ae dim env off c C) : NoTouch W C := by
@@ -268,7 +268,7 @@ def flatB (slots : SlotTable) (gs gs' : GadgetEnv) (S : String → List String) 
         | none => false
     | _ => false
 
-/-- ★★★ **A body without a window meets the slot conditions at every parameter point** where the
+/-- **A body without a window meets the slot conditions at every parameter point** where the
 frame's scratch wire is clean: the only condition that reads the point is the one at a `CCX`. -/
 theorem winOK_of_flat : ∀ (F : Nat) (c : Circ), flatB slots gs gs' S F c = true →
     ∀ (env : VarEnv) (off cv av : Nat) (W : List Nat), off + av ∈ W →
@@ -320,7 +320,7 @@ theorem winOK_of_flat : ∀ (F : Nat) (c : Circ), flatB slots gs gs' S F c = tru
 /-! ## §3. A basis state that is zero on the clean wires -/
 
 open Matrix in
-/-- ★ `|f⟩⟨f|` is clean on in-range wires where `f` is `false`.  ⚠ `hW` is needed: a wire outside
+/-- `|f⟩⟨f|` is clean on in-range wires where `f` is `false`.  `hW` is needed: a wire outside
 the register makes `cleanP` zero. -/
 theorem clean_basis {dim : Nat} (W : List Nat) (f : Nat → Bool)
     (hW : ∀ w ∈ W, w < dim) (hf : ∀ w ∈ W, f w = false) :

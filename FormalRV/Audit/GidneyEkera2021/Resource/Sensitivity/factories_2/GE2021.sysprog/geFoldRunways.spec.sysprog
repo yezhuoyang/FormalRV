@@ -1,3 +1,0 @@
-spec geFoldRunways:
-  resource { qubits: 3672760 total, runtime: 18923255 ns, service_window: 0 .. 18923255 ns, gates: 285978 total, factories: 2 total, decoders: 1016 total, classical_data_bandwidth: 1852295 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 1137412 qubits/us }
-

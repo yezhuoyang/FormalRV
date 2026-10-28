@@ -1,7 +1,15 @@
 import FormalRV.Compile.NativePlan.NativePlanAllocation
 
-/-! Regression for Lookup's repeated recursive resource summaries. `summary` is left
-arbitrary, so acceptance covers all parameter values and table interpretations. -/
+/-!
+# Repeated recursive resource summaries in allocation checks
+
+This module is a regression for Lookup's repeated recursive resource summaries. The summary variable
+`summary` is left arbitrary, so acceptance covers all parameter values and table interpretations:
+`repeated_summary_checked` and `repeated_summary_bound` accept `lower ≤ upper` although
+`old_residual_incomplete` shows that the plain residual does not vanish, and missing constants or
+coefficients, distinct terms and repeated consumption are refused while reordered terms are accepted.
+-/
+
 namespace FormalRV.Examples.ResourceComposition.Coefficients
 open FormalRV.Compile
 open FormalRV.QEC.Parametric (IdxExpr)

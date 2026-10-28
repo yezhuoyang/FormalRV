@@ -80,7 +80,7 @@ With the repository's OCaml environment loaded, build `test/scheduled_extraction
 Run
 `dune runtest --root ftq_vm/ocaml` for the focused VM cases
 (`ftq_vm/ocaml/test/cases/scheduled_extraction.cases`).
-The broader regression command is `python -m unittest discover -s ftq_vm -p 'test_*.py'`.
+The broader regression command is `python3 -m unittest discover -s ftq_vm -p 'test_*.py'`.
 
 The current validation passed all 204 VM tests.
 The compiler's circuit regressions also passed 128 readout pullbacks, 1868 preserved observables

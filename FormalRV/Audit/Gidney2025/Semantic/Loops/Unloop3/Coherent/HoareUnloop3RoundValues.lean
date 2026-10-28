@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundArith
 
 /-!
-The halves' accumulators and HalfB's wrap phase at the round's table values. On the
-new residue `fsum(old)` HalfA's accumulator is `old`; from it HalfB's accumulator returns to `0`,
-and each HalfB trip's wrap bit is the complement of the matching forward step's.
+# Halves' accumulators and HalfB's wrap phase at the round's table values
+
+This module evaluates the halves' accumulators and HalfB's wrap phase at the round's table values. On the new
+residue `fsum(old)` HalfA's accumulator is `old` (`accN_eq`, the reverse partial sum `asumA`); from it HalfB's
+accumulator returns to `0` (`accNB_eq`, the partial sum `bsum`), and each HalfB trip's wrap bit is the
+complement of the matching forward step's (`phK_eq`).
 -/
 
 set_option autoImplicit false
@@ -40,9 +43,9 @@ theorem l3iN_term (T : Tables) (w i j k y x : Nat) (hy : y < 2 ^ w) :
   rw [h1, h2]
 
 theorem l3aN_term (T : Tables) (w i j k y x : Nat) (hy : y < 2 ^ w) :
-    l3aN T w i j k (y + 2 ^ w * x) = term (T.pr i) (cN T w i j x) w k y := by
+    HoareLoop3TableAgreement.contribution T w i j k (y + 2 ^ w * x) = term (T.pr i) (cN T w i j x) w k y := by
   obtain ⟨h1, h2⟩ := addr_split w y x hy
-  unfold l3aN term cN
+  unfold HoareLoop3TableAgreement.contribution term cN
   rw [h1, h2]
 
 theorem tripA_tOff (v : String → Nat) (k : Nat) (hk : k < v "W3b") :
@@ -127,7 +130,7 @@ theorem pos_mod : 0 < v "modulus" := by
   have := hN.p_two
   rw [hN.mod_p]; omega
 
-/-- ★ HalfA's accumulator is the reverse partial sum `asumA` of the inverse terms. -/
+/-- HalfA's accumulator is the reverse partial sum `asumA` of the inverse terms. -/
 theorem accN_eq (x r : Nat) (hx : x < 2 ^ v "w3") : ∀ n, n ≤ v "W3b" →
     accN v tanf x r n = asumA (T.pr (v "i")) (ciN T (v "w3") (v "i") (v "W3a" - 1 - v "u2") x)
       (v "w3") (v "W3b") r n
@@ -149,7 +152,7 @@ theorem accN_eq (x r : Nat) (hx : x < 2 ^ v "w3") : ∀ n, n ≤ v "W3b" →
       hN.mod_p]
     rfl
 
-/-- ★ HalfB's accumulator is the partial sum `bsum` of the negated forward terms. -/
+/-- HalfB's accumulator is the partial sum `bsum` of the negated forward terms. -/
 theorem accNB_eq (x r a0 : Nat) (hx : x < 2 ^ v "w3") (ha0 : a0 < T.pr (v "i")) : ∀ n,
     n ≤ v "W3b" → accNB v tanf a0 x r n =
       bsum (T.pr (v "i")) (cN T (v "w3") (v "i") (v "W3a" - 1 - v "u2") x) (v "w3") (v "W3b") r
@@ -174,7 +177,7 @@ theorem accNB_eq (x r a0 : Nat) (hx : x < 2 ^ v "w3") (ha0 : a0 < T.pr (v "i")) 
       hN.mod_p]
     rfl
 
-/-- ★ HalfB's trip phase: its wrap bit, from its table values. -/
+/-- HalfB's trip phase: its wrap bit, from its table values. -/
 theorem phK_eq (m x r a0 : Nat) (hx : x < 2 ^ v "w3") (ha0 : a0 < T.pr (v "i")) (n : Nat)
     (hn : n < v "W3b") :
     phK v tanf m a0 x r n = (-1 : ℂ) ^ (mB m v n *

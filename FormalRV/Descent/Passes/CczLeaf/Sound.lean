@@ -1,7 +1,7 @@
 import FormalRV.Descent.Passes.CczLeaf.Channel
 import FormalRV.QParamPPM.CczTeleport.Unitary
 import FormalRV.QParamPPM.CczTeleport.Junk
-import FormalRV.Descent.Passes.GroundMixed
+import FormalRV.Descent.Passes.Ground.GroundMixed
 
 /-!
 # The `|CCZ>` template is a capsule for its seven rotations
@@ -51,7 +51,7 @@ variable {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable {eps : Synthesis.Request → ℝ}
 
 set_option maxHeartbeats 1600000 in
-/-- ★★★ **The `|CCZ>` template is one capsule for the seven rotations of a Toffoli**, with error
+/-- **The `|CCZ>` template is one capsule for the seven rotations of a Toffoli**, with error
 zero, from any scoper base and allocator state: twelve sites, 36 records. -/
 theorem rotsSound_ccz (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)
     (A K : Nat) (a b c : GExpr)
@@ -104,7 +104,7 @@ theorem rotsSound_ccz (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (e
       nab nac nbc (by omega) (by omega) hmeas
     refine ⟨_, 0, by rw [budget_free eps _ (free_ccz _ _ _ _ _)], hall, ?_⟩
     rw [hbase, ← Nat.add_assoc]
-    refine (OCapsule.of_exact_unitary (cczP qa qb qc) (cczP_unitary nab nac nbc)
+    refine (OCapsule.of_unitary (cczP qa qb qc) (cczP_unitary nab nac nbc)
       (fun w hw ↦ cczP_within qa qb qc w (by
         simp only [List.mem_cons, List.not_mem_nil, or_false, qa, qb, qc]; omega))
       (Nat.le_add_right _ _) (by omega) (by omega) hmeas (fun ρ hρ ↦ hlow ρ hρ)

@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LanePrimesLower
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneRowBlock
 
 /-!
-# ★★★ The parsed `gPrimesL` call and its row
+# The parsed `gPrimesL` call and its row
 
 The parsed call `gPrimesL(cb)` lowers to a command at which `gPrimesL`'s parsed spec row holds
 (`primes_call_rowL`): the lowering is the lane prime loop in the parsed order (`primes_call_lower`),
@@ -57,12 +57,12 @@ theorem tables_atL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat)
     rw [evalF_idx_any, valN_toN (valN_var _ _ _ _ _ hci)]
     exact h i
   have h2p : 2 ≤ TB.pr i :=
-    le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) hpa (holds_conj _ _ _ 0 _ hrk)
+    le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) hpa (holds_conj _ _ _ 0 _ hrk)
   exact ⟨eq_of_holds _ _ _ _ _ _ _ (hidx "Pmod" hPmA) hpa (holds_conj _ _ _ 3 _ hrk),
     eq_of_holds _ _ _ _ _ _ _ (hidx "Pm1" hPm1A)
-      (valN_sub _ _ _ _ _ _ _ hpa (valN_lit _ _ _ 1) (by omega)) (holds_conj _ _ _ 4 _ hrk)⟩
+      (valN_sub _ _ _ _ _ _ _ hpa (evalF_lit_any _ _ _ 1) (by omega)) (holds_conj _ _ _ 4 _ hrk)⟩
 
-/-- ★★ the lane prime loop's spec block, at the parsed order of its command -/
+/-- the lane prime loop's spec block, at the parsed order of its command -/
 theorem p_blockLR (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -81,7 +81,7 @@ theorem p_blockLR (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv :
   rw [primesCmdR_eval u LF TB aenv tb ρ]
   exact h ρ hρ
 
-/-- ★★★ the parsed call `gPrimesL(cb)` lowers to a command at which `gPrimesL`'s parsed row
+/-- the parsed call `gPrimesL(cb)` lowers to a command at which `gPrimesL`'s parsed row
 holds -/
 theorem primes_call_rowL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)
     (env : VarEnv) (tb : Nat → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hTT : TB.At c)

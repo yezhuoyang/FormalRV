@@ -2,15 +2,20 @@ import FormalRV.QParamSpecPPM.Regions.RegionComposition
 import FormalRV.QParamSpecPPM.Certificates.ExactChannelBounds
 
 /-!
-Approximate composition over explicit intervals of fresh VM records. The actual
-command's preservation of future clean records is independent of its approximation
-bound. Error and all amplification factors are carried explicitly and generated at
-each sequence step; no parent channel estimate is an input to a composition rule.
+# Approximate composition over fresh record intervals
 
-The strong frame/locality fields cover coherent operations and private classical
-controls. A condition on a retained source record needs a separate classical-state
-invariant: this module does not assert that dephasing such a record preserves an
-arbitrary retained state.
+This module composes approximate local certificates over explicit intervals of fresh VM records. A
+`Capsule` records the actual command's preservation of future clean records independently of its
+approximation bound. Error and all amplification factors are carried explicitly and generated at each
+sequence step (`Capsule.seqConditions`, `Capsule.seq`, `ampFoldL`, `Chain`, `fold`); no parent channel
+estimate is an input to a composition rule. `of_exact`, `of_exact_channel` and `Capsule.to_exact` relate
+exact and approximate capsules.
+
+## Scope
+
+The strong frame and locality fields cover coherent operations and private classical controls. A
+condition on a retained source record needs a separate classical-state invariant: this module does not
+assert that dephasing such a record preserves an arbitrary retained state.
 -/
 
 set_option autoImplicit false

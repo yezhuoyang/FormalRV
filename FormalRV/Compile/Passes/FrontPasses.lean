@@ -1,5 +1,5 @@
-import FormalRV.Compile.Passes.ReadoutPass
-import FormalRV.Compile.Passes.FusePassSound
+import FormalRV.Compile.Passes.Readout.ReadoutPass
+import FormalRV.Compile.Passes.Fuse.FusePassSound
 
 /-!
 # L3 ∘ L4: from the source program to VQEC, composed

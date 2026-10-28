@@ -26,7 +26,7 @@ on `}}`), so no consumer of that reader can take such a row for an exact one.
 `qppm_tracenorm_def` makes the parse of an artifact's row a Lean constant, with the trust boundary
 of `qppm_compilation_def`: the parser and the `ToExpr` reflection.
 
-Two printed forms are read besides the plain row (row errors on every spec row, 2026-10-03):
+Two printed forms are read besides the plain row:
 
 * a record-conditioned row prints its `given` clause on the `ensures` line, before the bound,
   `ensures {{ B }} given c[…] = m  within ||Tr_anc(.)||_1 <= W`; `cut` returns it as the two clauses
@@ -117,7 +117,7 @@ def boundUnresolved (de : DefEnv) (bound : Option SExpr) (given : Option (Band �
     | none => {}
   ((nb ++ ng).apps.eraseDups).filter (fun x ↦ !(de.map Prod.fst).contains x)
 
-/-- ★ **The artifact's `spec <unit>:` row, with its trace-norm bound.**  The program row takes its
+/-- **The artifact's `spec <unit>:` row, with its trace-norm bound.**  The program row takes its
 record base from the `program[q: …]` header, as `BoundContract` does. -/
 def rowOf (src : String) (f : QppmFile) (unit : String) : Except String Row := do
   let pc ← SpecParse.pctxOf f
@@ -226,7 +226,7 @@ def stripBodies (src : String) : String := Id.run do
     out := out.push l
   return "\n".intercalate out.toList
 
-/-- ★ **A row read in the artifact's whole definition table**: its `define`s, then the noise
+/-- **A row read in the artifact's whole definition table**: its `define`s, then the noise
 block's count functions. -/
 def rowOfLoc (src : String) (f : QppmFile) (unit : String) : Except String Row :=
   rowOf src { f with defines := f.defines ++ countDefines src } unit

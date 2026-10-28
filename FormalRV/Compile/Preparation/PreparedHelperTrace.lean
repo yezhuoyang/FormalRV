@@ -1,9 +1,16 @@
-import FormalRV.Compile.Execution.PreparationObservation
+import FormalRV.Compile.Execution.Preparation.PreparationObservation
 import FormalRV.Compile.Preparation.PreparationStates
 import FormalRV.Compile.Preparation.PreparationPositivity
 
-/-! Reading and discarding a reset helper leaves a scalar-weighted spectator state.
-The spectator input may be entangled with the old helper before reset. -/
+/-!
+# Reading and discarding a reset helper
+
+Reading and discarding a reset helper leaves a scalar-weighted spectator state; the spectator input may be
+entangled with the old helper before reset. This module proves the general laws `tensor_trace`,
+`readout_reset`, `projector_tensor` and `projector_reindex`, and for the Y state `yDensity` the readout
+weights and resets `y_readout_weight`, `y_readout_reset` and `y_tensor_readout`.
+-/
+
 namespace FormalRV.Compile.PreparedHelperTrace
 
 open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation
@@ -66,7 +73,7 @@ theorem y_readout_weight (outcome : Bool) :
     fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
   have hn : Matrix.trace yDensity = 1 :=
     PreparationStates.ket_normalized .yState
-  rw [PreparationPositivity.projector_hermitian σx hh,
+  rw [FormalRV.PauliRotation.projHalf_hermitian σx hh,
     Matrix.trace_mul_comm (projHalf σx outcome * yDensity),
     ← Matrix.mul_assoc, FormalRV.QEC.Semantics.Instr.projHalf_idem hx outcome]
   cases outcome <;>

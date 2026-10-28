@@ -1,10 +1,16 @@
 import FormalRV.QParam.Ex1_HBandWires
 
+/-!
+# The `mxPut` insertion agrees with the band writer
+
+This module shows that the numeric insertion authored by `mxPut` agrees with the maintained band writer:
+`packed` places the bits of a word on distinct wires, and `packed_bits` shows that adding it to a word clean
+on those wires is `bandOverW`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! The numeric insertion authored by mxPut agrees with the maintained band writer. -/
 
 set_option autoImplicit false
 
