@@ -2094,10 +2094,10 @@
   },
   {
     "name": "Passes: fuse-fanout soundness (fan merge, extraction over the family range)",
-    "paths": "FormalRV/Compile/Passes/{ExtractBlocks,Locality,MagicDelivery}.lean, FormalRV/Compile/Passes/Fuse/{FanGuard,FanObligation,FuseFan}.lean, FormalRV/Compile/Passes/Layout/LayoutSoundFanM.lean",
+    "paths": "FormalRV/Compile/Passes/{ExtractBlocks,Locality,MagicDelivery}.lean, FormalRV/Compile/Passes/Fuse/{FanGuard,FanObligation,FuseFan}.lean, FormalRV/Compile/Passes/Layout/LayoutSoundFanM.lean, FormalRV/Compile/Passes/Layout/LayoutSoundFanM/*.lean",
     "status": "core",
     "level": "proof",
-    "purpose": "Soundness of the optional fuse-fanout pass (OCaml Lower_fuse.match_fan with fan_guard, Lower_alloc.fan_block). FanGuard: the printed guard 1-(1-c/2^lo%2^n) is 1 iff a trip is selected. Locality: Model.Local (disjoint-block commutation, logical product law) and its instance for codeModelM. ExtractBlocks: extraction over any code-space block list whose checks commute with the merged logical. FuseFan: the fan-out loop as one controlled product. LayoutSoundFanM: simK_fan_all, simK_fanBlock (the printed block simulates the source loop), simulates_fanArm/simulates_fan. FanObligation: FanOK/FCallOK, discharged by fanOK_of_noFan for fan-free programs. LayoutRulesM holds the Lays rules fanArm/fan.",
+    "purpose": "Soundness of the optional fuse-fanout pass (OCaml Lower_fuse.match_fan with fan_guard, Lower_alloc.fan_block). FanGuard: the printed guard 1-(1-c/2^lo%2^n) is 1 iff a trip is selected. Locality: Model.Local (disjoint-block commutation, logical product law) and its instance for codeModelM. ExtractBlocks: extraction over any code-space block list whose checks commute with the merged logical. FuseFan: the fan-out loop as one controlled product. LayoutSoundFanM (the index of LayoutSoundFanM/{FanTemplate,FusedFanBlock,PrintedFanBlock}): simK_fan_all, simK_fanBlock (the printed block simulates the source loop), simulates_fanArm/simulates_fan. FanObligation: FanOK/FCallOK, discharged by fanOK_of_noFan for fan-free programs. LayoutRulesM holds the Lays rules fanArm/fan.",
     "add_here": "Fan-out lemmas and the Lays fan rule's soundness; model laws belong in Locality.",
     "entry_points": "LayoutM.simK_fan_all; LayoutM.simK_fanBlock; LayoutM.simulates_fan; QecSemantics.FanOK; QecSemantics.fanOK_of_noFan; FanGuard.guard_one_iff; LayoutM.codeModelM_local"
   },
