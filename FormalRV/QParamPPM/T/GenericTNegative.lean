@@ -24,10 +24,6 @@ noncomputable def negativeCommand (dim A B C M ar a0 a1 br b0 b1 cr c0 c1 : Nat)
   Com.useq (positiveCommand dim A B M ar a0 a1 br b0 b1 P F)
     (Com.useq (quarterCommand dim C M cr c0 c1 P F) F)
 
-noncomputable def negativeJ (dim A ar a0 a1 B br b0 b1 C cr c0 c1 : Nat) :
-    DensityMat dim → DensityMat dim :=
-  qrJunk dim C cr c0 c1 ∘ positiveJ dim A ar a0 a1 B br b0 b1
-
 theorem negative_channel (dim A B C M ar a0 a1 br b0 b1 cr c0 c1 : Nat)
     (P : PauliProduct)
     (ha : Resources dim A M ar a0 a1) (hb : Resources dim B M br b0 b1)
@@ -42,7 +38,7 @@ theorem negative_channel (dim A B C M ar a0 a1 br b0 b1 cr c0 c1 : Nat)
     (ρ : DensityMat dim)
     (hρ : CleanOn dim [M, ar, a0, a1, br, b0, b1, cr, c0, c1] ρ) :
     c_eval (negativeCommand dim A B C M ar a0 a1 br b0 b1 cr c0 c1 P F) ρ =
-      negativeJ dim A ar a0 a1 B br b0 b1 C cr c0 c1
+      QParamSpecPPM.TFrameClosure.negativeJ dim A ar a0 a1 B br b0 b1 C cr c0 c1
         (conjBy (rotOf (-(Real.pi / 8)) (paulis dim P)) ρ) := by
   have hsub : ∀ w ∈ [A, B, M, ar, a0, a1, br, b0, b1],
       w ∈ [A, B, C, M, ar, a0, a1, br, b0, b1, cr, c0, c1] := by

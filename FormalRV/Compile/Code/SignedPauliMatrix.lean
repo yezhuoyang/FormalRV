@@ -47,10 +47,6 @@ noncomputable def signedMatrix (n : Nat) (p : PauliString) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   phaseScalar p.phase • opsMat n (fun i ↦ pauliBQ (pauliAt p i))
 
-/-- `PPMDenote.pauli_conjTranspose`, under the name the generated `CompilerExport` controls cite. -/
-theorem pauliBQ_hermitian (p : FormalRV.BQCode.Pauli) : p.toMatrix.conjTranspose = p.toMatrix :=
-  FormalRV.PPM.Semantics.PPMDenote.pauli_conjTranspose p
-
 theorem opsMat_hermitian (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) :
     (opsMat n f).conjTranspose = opsMat n f := by
   induction n generalizing f with
@@ -59,7 +55,7 @@ theorem opsMat_hermitian (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) :
       have h := Matrix.conjTranspose_reindex finProdFinEquiv finProdFinEquiv
         (Matrix.kroneckerMap (· * · : ℂ → ℂ → ℂ)
           (opsMat n (fun i ↦ f (i + 1))) (f 0).toMatrix)
-      rw [Matrix.conjTranspose_kronecker, ih, pauliBQ_hermitian] at h
+      rw [Matrix.conjTranspose_kronecker, ih, PPM.Semantics.PPMDenote.pauli_conjTranspose] at h
       exact h
 
 theorem signedMatrix_hermitian (n : Nat) (p : PauliString)

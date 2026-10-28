@@ -34,7 +34,7 @@ theorem local_inverse (g : SignedEncoderWord.Step) :
   | cnot =>
       symm
       exact FormalRV.QEC.Semantics.CanonicalSurgery.controlledCheck_hermitian _
-        (SignedPauliMatrix.pauliBQ_hermitian (SignedPauliMatrix.pauliBQ .X))
+        (PPM.Semantics.PPMDenote.pauli_conjTranspose (SignedPauliMatrix.pauliBQ .X))
 
 def undo {n : Nat} (a : Instruction n) : Instruction n := {a with gate := inverseStep a.gate}
 

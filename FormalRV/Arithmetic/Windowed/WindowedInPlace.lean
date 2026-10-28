@@ -31,14 +31,6 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §1. Register-decode bit lemmas: reading individual bits back out. -/
 
-/-- `FormalRV.QParam.Ex1.bandAssign` at an in-range offset reads bit `i`. -/
-theorem encodeReg_at (base len x i : Nat) (hi : i < len) :
-    FormalRV.QParam.Ex1.bandAssign base len x (base + i) = x.testBit i := by
-  unfold FormalRV.QParam.Ex1.bandAssign
-  rw [if_pos ⟨by omega, by omega⟩]
-  congr 1
-  omega
-
 /-- `FormalRV.QParam.Ex1.bandAssign` above the register reads `false`. -/
 theorem encodeReg_high (base len x p : Nat) (hp : base + len ≤ p) :
     FormalRV.QParam.Ex1.bandAssign base len x p = false := by
@@ -521,7 +513,7 @@ theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
     rw [h1F _ (hy_off i),
         mulInputOf_eq_encodeReg A w bits numWin y _
           (by unfold ulookup_ctrl_idx; omega),
-        encodeReg_at _ _ _ i (by omega)]
+        QParam.Ex1.bandAssign_band_bit _ _ _ i (by omega)]
   -- ── The swap: accumulator ↔ y-register ────────────────────────────────
   obtain ⟨hsw_acc, hsw_y, hsw_fr⟩ := accYSwap_apply A w bits s1 hinj
   rw [← hs2def] at hsw_acc hsw_y hsw_fr
@@ -536,7 +528,7 @@ theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
         rw [hsw_y i hi, h1aug i hi,
             mulInputOf_eq_encodeReg A w bits numWin _ _
               (by unfold ulookup_ctrl_idx; omega),
-            encodeReg_at _ _ _ i (by omega)]
+            QParam.Ex1.bandAssign_band_bit _ _ _ i (by omega)]
       · push Not at hpy
         have hpa : ∀ i, i < bits → p ≠ A.augendIdx (1 + 2 * w) i :=
           fun i hi heq => hp (heq ▸ A.augendIdx_inBlock bits (1 + 2 * w) i hi)
@@ -724,7 +716,7 @@ theorem windowedMulInPlace_value (A : Adder) (w bits a ainv numWin y : Nat)
     rw [hF _ (by unfold inBlock; omega),
         mulInputOf_eq_encodeReg A w bits numWin _ _
           (by unfold ulookup_ctrl_idx; omega),
-        encodeReg_at _ _ _ i (by omega)]
+        QParam.Ex1.bandAssign_band_bit _ _ _ i (by omega)]
   rw [decodeReg_eq_mod_of_testBit _ bits (a * y % 2 ^ bits) _ hbit, Nat.mod_mod]
 
 /-- Cuccaro accumulator positions `q + 2i + 1` are pairwise distinct. -/

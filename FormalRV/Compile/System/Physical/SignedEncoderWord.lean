@@ -103,7 +103,7 @@ theorem matrix_isometry (g : Step) : (matrix g)ᴴ * matrix g = 1 := by
   | cnot =>
       dsimp only [matrix, cx, pauli]
       rw [FormalRV.QEC.Semantics.CanonicalSurgery.controlledCheck_hermitian _
-        (pauliBQ_hermitian (pauliBQ .X))]
+        (PPM.Semantics.PPMDenote.pauli_conjTranspose (pauliBQ .X))]
       apply FormalRV.QEC.Semantics.CanonicalSurgery.controlledCheck_involution
       ext i j
       fin_cases i <;> fin_cases j <;>

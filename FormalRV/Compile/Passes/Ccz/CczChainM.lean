@@ -42,14 +42,6 @@ variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : P
 variable (E : Encoding M N dc lw k) (qcall : CallAlgebra (Fin (2 ^ width)))
   (qcallOK : Env → String → List IdxExpr → Prop)
 
-variable (M) in
-
-theorem Layout.KOK.seq {env : Env} {a b : Prog} {Ka Kb : Kernel (Fin (2 ^ width))}
-    (ha : Layout.KOK M qcall env a Ka) (hb : Layout.KOK M qcall env b Kb) :
-    Layout.KOK M qcall env (.seq a b) (Ka.andThen Kb) :=
-  ⟨implementsOn_seq M env qcall ha.1 hb.1 ha.2.1, carries_andThen ha.2.1 hb.2.1,
-    Kernel.andThen_additive ha.2.2 hb.2.2⟩
-
 set_option maxHeartbeats 16000000 in
 /-- **The teleported `CCZ`, run**: its kernel, and on an encoded branch its branches, one per
 index of `cczJ`, each keeping the records below the cursor and viewed as `w · CCZ (view R) CCZ†`,

@@ -56,7 +56,7 @@ private theorem mulInputOf_cuccaro_y_bit (w bits numWin v i : Nat)
       = v.testBit i := by
   rw [mulInputOf_cuccaro_encodeReg w bits numWin v _
         (by unfold ulookup_ctrl_idx; omega)]
-  exact encodeReg_at _ _ _ i hi
+  exact QParam.Ex1.bandAssign_band_bit _ _ _ i hi
 
 /-! ## §2. Stage 1 — the generalized mod-N pass (nonzero initial accumulator).
 
