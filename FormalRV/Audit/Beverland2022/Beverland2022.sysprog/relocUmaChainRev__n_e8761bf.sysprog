@@ -1,8 +1,5 @@
-gadget relocUmaChainRev__n_e8761bf[data: 338*((ctrl + 2)/2), ancilla: 1366430*cm + rv_anc + 1366430, c: 5670*cm + rv_ic + rv_qrec + 5670, syndrome: 1506960*cm + rv_is + rv_qsyn + 4368*(1 - (1 - ((qecParam18 + rv_database)/2 - (cm + qecParam18 + rv_database + 1)/2 + ((cm + qecParam18 + rv_database + 1)/2 - (qecParam18 + rv_database)/2)))) + 4368*(1 - (1 - ((rv_database + (cm + qecParam18 - 1))/2 - (qecParam18 + rv_database)/2 + ((cm + qecParam18 + rv_database)/2 - (rv_database + (qecParam18 - 1))/2)))) + 1821456](n, accBase, qecParam18, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 26143770*cm + 26143770 ns:
-  for 0 <= qecSpecial6 < cm + 1 every 26143770 ns:
-    case 1 - (1 - (cm - qecSpecial6)):
-      1:
-        @0 ns  call cuccaroUMA(cm + qecParam18 - (qecSpecial6 + 1), accBase + cm - qecSpecial6, cm + qecParam18 - qecSpecial6, rv_database, 756966*qecSpecial6 + 378483, 104*qecSpecial6 + 52, 751296*qecSpecial6 + rv_qsyn + 375648, 5460*qecSpecial6 + rv_qrec + 2730, 1366430*qecSpecial6 + rv_anc + 683215, 4368*qecSpecial6 + rv_is + 2184, 210*qecSpecial6 + rv_ic + 105)
-      0:
-        @0 ns  call cuccaroUMA(cm + qecParam18 + 1, accBase, qecParam18, rv_database, 756966*qecSpecial6, 104*qecSpecial6, 751296*qecSpecial6 + rv_qsyn, 5460*qecSpecial6 + rv_qrec, 1366430*qecSpecial6 + rv_anc, 4368*qecSpecial6 + rv_is, 210*qecSpecial6 + rv_ic)
+gadget relocUmaChainRev__n_e8761bf[data: 169*ctrl + 169, ancilla: 669018*cm + rv_anc + 669018, c: 13208*cm + rv_ic + rv_qrec + 13208, syndrome: 709800*cm + rv_is + rv_qsyn + 2184*(1 - (1 - (cm - 1 + (cm + qecParam18 - (qecParam18 - 1))))) + 1043952](n, accBase, qecParam18, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2993660*cm + 2993660 ns:
+  for 0 <= qecSpecial6 < cm every 2993660 ns:
+    @0 ns  call cuccaroUMA(cm + qecParam18 - (qecSpecial6 + 1), accBase + cm - qecSpecial6, cm + qecParam18 - qecSpecial6, rv_database, 713232*qecSpecial6 + 356616, 104*qecSpecial6 + 52, 707616*qecSpecial6 + rv_qsyn + 353808, 5434*qecSpecial6 + rv_qrec + 2717, 669018*qecSpecial6 + rv_anc, 2184*qecSpecial6 + rv_is, 7774*qecSpecial6 + rv_ic)
+  @2993660*cm ns  call cuccaroUMA(cm + qecParam18 + 1, accBase, qecParam18, rv_database, 713232*cm, 104*cm, 707616*cm + rv_qsyn, 5434*cm + rv_qrec, 669018*cm + rv_anc, 2184*cm + rv_is, 7774*cm + rv_ic)
 

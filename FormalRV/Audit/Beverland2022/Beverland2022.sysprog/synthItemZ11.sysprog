@@ -1,0 +1,3 @@
+gadget synthItemZ11[data: 169*ctrl + 169, ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](w0, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 40 ns:
+  @0 ns  pauli_frame_update  X data[169*rv_database + 169*w0], X data[169*rv_database + 169*w0 + 13], X data[169*rv_database + 169*w0 + 26], X data[169*rv_database + 169*w0 + 39], X data[169*rv_database + 169*w0 + 52], X data[169*rv_database + 169*w0 + 65], X data[169*rv_database + 169*w0 + 78], X data[169*rv_database + 169*w0 + 91], X data[169*rv_database + 169*w0 + 104], X data[169*rv_database + 169*w0 + 117], X data[169*rv_database + 169*w0 + 130], X data[169*rv_database + 169*w0 + 143], X data[169*rv_database + 169*w0 + 156]
+

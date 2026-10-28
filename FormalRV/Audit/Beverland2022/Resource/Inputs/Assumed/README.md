@@ -34,8 +34,8 @@ The VM binds the parameters of the compiled `.sysprog`, not those of the source.
 The listing is compiled at `Assumed.inputs`, which folds `bits`, `wExp` and `wMul`
 into it, so they are not its parameters and are left out. `w`, `ehM`, `ehD`,
 `ehA`, `ehR0` and `ehB` stay on the listing's parameter line although no
-instruction reads them; they are bound to 0. Every other value is the one in
-`Assumed.inputs`.
+instruction reads them; they are bound to 0. The listing reads the tables `T`, `Tbar`, `synthAnc`
+and `synthBits` but not `tSynth`, which is left out. Every other value is the one in `Assumed.inputs`.
 
 ## `assumed_ns_e4.machine` (the machine)
 
@@ -67,11 +67,9 @@ rounded up); 2,880 gates (every factory measure qubit in one layer);
 28,800 bits/µs (each of those outcomes per 100 ns readout); and 169 qubits/µs
 of routing (one output patch per µs, as in the GE2021 audit).
 
-The two `spec inputs.maintenance` lines restate the maintenance inputs of the
-listing, which the strict VM (`--require-specs`) requires word for word:
-`(ctrl + 2)/2` two-tile `SurfaceTwoQubit` blocks (the 4,231 blocks of the data
-register) and, for `Surface`, no block and one logical ancilla. The System
-listing is compiled against this file.
+The listing (single-tile `Surface` blocks for every wire, background maintenance) prints no maintenance
+inputs, so the file restates none; the strict VM (`--require-specs`) would require them word for word. The
+System listing is compiled against this file.
 
 The file is in the canonical form `qec_sys_staged --canonical-machine` prints.
 Factory output remains the paper's 99%-confidence round model, not a

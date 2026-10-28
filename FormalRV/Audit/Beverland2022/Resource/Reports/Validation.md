@@ -1,9 +1,10 @@
-# Validation status — 2026-10-26
+# Validation status — 2026-10-28
 
 ## Completion percentage
 
-**Full-stack implementation milestone completion: 62.5% (5 of 8 complete), as of
-26 October 2026; change since the previous report: +12.5 percentage points (milestone 6).**
+**Full-stack implementation milestone completion: 50% (4 of 8 complete), as of
+28 October 2026; change since the previous report: 0 percentage points (milestone 6 of the
+two-tile listing this stage replaced is superseded, row 6).**
 The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
@@ -20,8 +21,8 @@ Component VM results and equation replay do not close whole-paper milestones.
 | 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Complete distance-13 surface-code QEC: 8,286,107 bytes; parser readback passed before installation. |
 | 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial. By user decision of 20 October 2026 the 73 loop-parametric Clifford quarter sites in 13 bodies stay as resource-charged capsules, reported as an over-count against the paper's free Cliffords, not eliminated. Open: two-tile packing, the fast-block measurement-ancilla region and extraction schedule, and k=2 preparation/readout preserving the spectator logical. |
 | 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: cm, nA, ehL and ten machine services are now chosen by us (user decision of 19 October 2026; `Inputs/Assumed`), which is a reported gap, not the paper's values; seven rich-predicate projection gaps and 144 layout obligations remain. |
-| 6. Complete paper System schedule generated and admitted | Complete | Admitted at the assumed point, not for every parameter value. The strict System compile (no report-only mode) with `point-checks` (user decision of 26 October 2026) writes the installed listing byte for byte (md5 9eab67df) and exits 0: C5 4,699 separations proved, 20 of them at the point only; C6 trips 0 not proved; C6 spans 52,802 ends proved, 424 of them at the point only, 0 not proved ([SystemAdmission.log](SystemAdmission.log)). Caveats: the point is ours, not the paper's, and the listing's layout side conditions are open (milestone 5). |
-| 7. Independent resource VM validates the full-paper listing | Complete | The whole-program listing at the assumed point (`Beverland2022.sysprog`, md5 9eab67df) is RESOURCE_VALIDATED by the VM (`d43525ef`) in strict `--require-specs` mode: D_sys 1,013,392,518,762,011,170 ns (32.1 years), peak 2,864,563 qubits of 8,720,000 (`Reports/HierarchicalRuntime/Beverland2022.system.json`). Caveats: the point is ours (milestone 5), the listing is admitted at that point only (milestone 6), and its classical-memory figures are hulled upper bounds (owner decision of 21 October; the verdict does not depend on them). |
+| 6. Complete paper System schedule generated and admitted | Open | Open: at the assumed point the System stage writes the whole-program listing (`Beverland2022.sysprog`, md5 3ad8e8e4; GE2021's System options without pipeline-loops) in report-only mode: 21 C5 allocation separations, 1 C6 span and 3 overlapping C6 loops are not proved, so it is not admitted, and the point is ours, not the paper's. The two-tile listing this stage replaced (md5 9eab67df, 32.1 years) was admitted at the assumed point with `point-checks` on 26 October (C5, C6 spans and trips all proved; commit c06635fe, receipt `Reports/SystemAdmission.log` there). By user decision of 28 October 2026 that admission is superseded with the two-tile stage; it does not carry over, and this listing's open items have not yet been checked with `point-checks`. |
+| 7. Independent resource VM validates the full-paper listing | Complete | The whole-program listing at the assumed point (`Beverland2022.sysprog`, md5 3ad8e8e4; single-tile surface d=13, each lookup table entry one fan-out merge) is RESOURCE_VALIDATED by the VM in strict `--require-specs` mode: D_sys 42,709,554,377,381,104 ns (494.3 days), peak 3,124,970 qubits of 8,720,000 (`Reports/HierarchicalRuntime/Beverland2022.system.json`). Caveats: the point is ours (milestone 5), the compiler wrote the listing in report-only mode (milestone 6), the Jones Toffoli helpers still execute their Clifford quarter rotations, and the classical-memory figures are hulled upper bounds (owner decision of 21 October; the verdict does not depend on them). |
 | 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: no admitted full-program result to compare with the published target point. |
 
 Every subsequent progress report should state the current percentage, completed
@@ -1392,50 +1393,3 @@ milestone.
     reports a layer without a report as a blocked row.
   - Stage-folder member names over 64 characters are shortened, so that the new QEC's clone names
     stay within Windows' and git's path limit.
-
-### System schedule admitted at the assumed point (26 October 2026)
-
-Completion is **62.5% (5/8), change +12.5 percentage points (milestone 6)**. Next open milestones: 4
-(two-tile packing, the fast-block measurement-ancilla region, k=2 preparation and readout), 5 (the
-paper's own inputs; the listing's layout side conditions) and 8.
-
-**Compile.** `qec_sys_staged` built from `696f9a4c` (main's staged compiler with this branch's rules as
-options, `docs/design/QEC_TO_SYS_PASSES.md` §4.6a), on the installed QEC, machine and point:
-
-`--opt derive-contracts,min-arms,opaque-keys,presence-cap,empty-ranges,atom-bounds,point-checks`
-
-The run is strict (no `SYSC_LISTING_REPORT_ONLY`), with `OCAMLRUNPARAM=o=40` and
-`FORMALRV_HEAP_BUDGET_MB=9000`. It **exits 0** after 1,705 s. Its listing is byte for byte the
-installed `Beverland2022.sysprog` (joined md5 `9eab67df`), the one the VM validated in strict mode on
-21 October. The receipt is [SystemAdmission.log](SystemAdmission.log).
-
-**What the options do.**
-- `opaque-keys`, `presence-cap` and `empty-ranges` are the rules of the compiler that wrote the
-  installed listing (`b4f571ab`).
-- `atom-bounds` and `point-checks` act only in the listing checks that run after P6 (C5 and C6), so the
-  listing is the same with or without them.
-- `point-checks` takes each obligation the symbolic proof leaves open and decides it at the assumed
-  point. The unit's formals are replaced by their values over the instances called there, and the loop
-  indices stay symbolic over their ranges.
-
-**Checks.**
-- C5: 4,699 separations of ancilla allocations proved, 0 not proved. 20 of them hold at the point only:
-  the trips of `bvRecycled` whose ancillas follow the synthesized word lengths.
-- C6 trips: 0 not proved, 0 overlapping loops unverified.
-- C6 spans: 52,802 ends proved within their unit's declared span, 0 not compared, 0 not proved. 424 of
-  them hold at the point only.
-- L1, L2 and L3 as before.
-
-The report-only listing of 20 October had left 21 C5, 282 C6 span and 7 C6 trip items open. Three rules
-close the last C6 items at the point:
-- an end whose remainders by a literal k only make it larger is bounded with each remainder at k - 1
-  (the word walk's `(10*u1 + q27) % 2048`);
-- a clocked loop's starts after its base are proved at the point;
-- a loop of at most one trip is read at its only index (the tail multiplication `for t1 < numMults % 2`).
-
-The cases are in `compiler/test/c5_at_point.ml`, `c6_at_point.ml` and `sysc_lin_fact_atoms.ml`.
-
-**Not used.** The same compile with `fact-contexts` and `normal-keys` (at `735c8f8b`, where
-`normal-keys` still held the opaque keys) instead of `opaque-keys` also admits its listing, but that listing is a different one (md5 `9e6fcc8b`). It times the word walk's
-trips in `bvRecycled` by five times the sum at the largest index, where the installed listing reads
-each trip's sum. It has no VM verdict and is not installed.

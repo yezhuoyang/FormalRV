@@ -1,7 +1,7 @@
 # Reports
 
-**Full-stack implementation milestone completion: 62.5% (5/8), as of
-26 October 2026.** See the [shared completion rubric and remaining milestones](Validation.md#completion-percentage).
+**Full-stack implementation milestone completion: 37.5% (3/8), as of
+18 October 2026.** See the [shared completion rubric and remaining milestones](Validation.md#completion-percentage).
 This is the overall audit status, not this component's proof coverage or a time estimate.
 
 - [Validation.md](Validation.md): what was run, current results, and open obligations.
@@ -10,9 +10,6 @@ This is the overall audit status, not this component's proof coverage or a time 
 - [LogicalCheck.log](LogicalCheck.log): exact regeneration comparison.
 - [QecGeneration.log](QecGeneration.log): ordinary surface-code generation diagnostics.
 - [SystemRefusal.log](SystemRefusal.log): production refusal of missing machine inputs.
-- [SystemAdmission.log](SystemAdmission.log): 2026-10-26 strict System compile at the assumed point
-  (`point-checks`): exit 0, the installed listing byte for byte, every C5 and C6 listing check proved,
-  20 C5 separations and 424 C6 span ends at the point only (milestone 6).
 - [PublicRequires.log](PublicRequires.log): 2026-10-18 partial-input contract probe;
   six public or derived inputs were supplied. Exit 3, 61 conditions hold and 256
   remain undecidable. This probe and the earlier wrong-size negative control are historical; neither was rerun on the current fused QEC. This checks retained QEC conditions, not missing source conditions

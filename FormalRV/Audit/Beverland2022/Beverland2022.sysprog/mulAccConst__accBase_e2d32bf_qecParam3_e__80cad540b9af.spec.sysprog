@@ -1,3 +1,3 @@
 spec mulAccConst__accBase_e2d32bf_qecParam3_ecde9b7_qecParam4_e21d47c_srcBase_e63db1:
-  resource { qubits: 1073851 total, runtime: 238046643061440 ns, service_window: 0 .. 238046643061440 ns, gates: 6180 total, factories: 2 total, decoders: 42 total, classical_data_bandwidth: 58419 bits/us, qubit_routing_bandwidth: 1185 qubits/us, ancilla_bandwidth: 11790 qubits/us }
+  resource { qubits: 1333537 total, runtime: 27836768767624 ns, service_window: 0 .. 27836768767624 ns, gates: 60584 total, factories: 18 total, decoders: 422 total, classical_data_bandwidth: 601846 bits/us, qubit_routing_bandwidth: 3342 qubits/us, ancilla_bandwidth: 343610 qubits/us }
 

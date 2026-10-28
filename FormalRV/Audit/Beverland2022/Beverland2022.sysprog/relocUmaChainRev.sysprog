@@ -1,8 +1,6 @@
-gadget relocUmaChainRev[data: 338*((ctrl + 2)/2), ancilla: 1366430*n + rv_anc, c: 210*n + rv_ic + rv_qrec + 5460*(n - 1) + 5460, syndrome: 4368*n + rv_is + rv_qsyn + 1502592*(n - 1) + 4368*(1 - (1 - (qecParam18/2 - (n + qecParam18)/2 + ((n + qecParam18)/2 - qecParam18/2)))) + 4368*(1 - (1 - ((n + qecParam18 - 1)/2 - (n + qecParam18 - (n - 1 + 2))/2 + ((n + qecParam18 - 2)/2 - (n + qecParam18 - (n - 1 + 1))/2)))) + 1817088](n, accBase, qecParam18, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 26143770*n ns:
-  for 0 <= qecSpecial6 < n every 26143770 ns:
-    case 1 - (1 - (n - (qecSpecial6 + 1))):
-      1:
-        @0 ns  call cuccaroUMA(n + qecParam18 - (qecSpecial6 + 2), accBase + n - (qecSpecial6 + 1), n + qecParam18 - (qecSpecial6 + 1), 0, 756966*qecSpecial6 + 378483, 104*qecSpecial6 + 52, 751296*qecSpecial6 + rv_qsyn + 375648, 5460*qecSpecial6 + rv_qrec + 2730, 1366430*qecSpecial6 + rv_anc + 683215, 4368*qecSpecial6 + rv_is + 2184, 210*qecSpecial6 + rv_ic + 105)
-      0:
-        @0 ns  call cuccaroUMA(n + qecParam18, accBase, qecParam18, 0, 756966*qecSpecial6, 104*qecSpecial6, 751296*qecSpecial6 + rv_qsyn, 5460*qecSpecial6 + rv_qrec, 1366430*qecSpecial6 + rv_anc, 4368*qecSpecial6 + rv_is, 210*qecSpecial6 + rv_ic)
+gadget relocUmaChainRev[data: 169*ctrl + 169, ancilla: rv_anc + 669018*(n - 1) + 669018*(n - (n - 1)), c: rv_ic + rv_qrec + 13208*(n - 1) + 7774*(n - (n - 1)) + 5434, syndrome: rv_is + rv_qsyn + 1417416*(n - 1) + 2184*(n - (n - 1)) + 2184*(1 - (1 - n)) + 2184*(1 - (1 - (n + qecParam18 - (n + qecParam18 - (n - 1 + 1) + 2) + (n + qecParam18 - (n + qecParam18 - (n - 1 + 2) + 1))))) + 1729728](n, accBase, qecParam18, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 2993660*(n - 1) + 2993660*(n - (n - 1)) ns:
+  for 0 <= qecSpecial6 < n - 1 every 2993660 ns:
+    @0 ns  call cuccaroUMA(n + qecParam18 - (qecSpecial6 + 2), accBase + n - (qecSpecial6 + 1), n + qecParam18 - (qecSpecial6 + 1), rv_database, 713232*qecSpecial6 + 356616, 104*qecSpecial6 + 52, 707616*qecSpecial6 + rv_qsyn + 353808, 5434*qecSpecial6 + rv_qrec + 2717, 669018*qecSpecial6 + rv_anc, 2184*qecSpecial6 + rv_is, 7774*qecSpecial6 + rv_ic)
+  for n - 1 <= qecSpecial6 < n every 2993660 ns:
+    @2993660*(n - 1) ns  call cuccaroUMA(n + qecParam18, accBase, qecParam18, rv_database, 713232*qecSpecial6, 104*qecSpecial6, 707616*qecSpecial6 + rv_qsyn, 5434*qecSpecial6 + rv_qrec, rv_anc + 669018*(n - 1) + 669018*(qecSpecial6 - (n - 1)), rv_is + 2184*(n - 1) + 2184*(qecSpecial6 - (n - 1)), rv_ic + 7774*(n - 1) + 7774*(qecSpecial6 - (n - 1)))
 

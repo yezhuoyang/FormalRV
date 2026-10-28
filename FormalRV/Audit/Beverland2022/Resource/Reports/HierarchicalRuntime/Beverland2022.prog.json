@@ -1,6 +1,6 @@
 {
   "generation": {
-    "cpu_seconds": 276.844,
+    "cpu_seconds": 81.78100000000001,
     "certificate_md5": "a6f021c6b5a32c6cb950b8f115bf502f",
     "runtime": {
       "exact_ns": "42142042534800",
@@ -29,7 +29,8 @@
     "longest_path_ticks": 8104238949,
     "coverage": {
       "toffolis_scheduled": "2728213246",
-      "toffolis_in_source_census": "2728213246"
+      "toffolis_in_source_census": "2728213246",
+      "toffolis_by_service": { "psspc_toffoli": "2728213246" }
     },
     "engine": {
       "unit_forms": 637,
@@ -39,12 +40,12 @@
       "certificates_checked": 646,
       "certificates": 646,
       "longest_unit_alone_ticks": 12552,
-      "walk_cpu_seconds": 237.59399999999994
+      "walk_cpu_seconds": 52.07799999999999
     }
   },
-  "cpu_seconds": 517.25,
+  "cpu_seconds": 135.031,
   "certificate": {
-    "file": "C:/Users/yezhu/AppData/Local/Temp/claude/c--Users-yezhu-Documents-FormalRV/fef33959-6d73-4d71-8e6e-232690087584/scratchpad/hrs/Beverland2022.prog.cert",
+    "file": "D:/formalrv_work/b22-install-20261027/out/prog.cert",
     "md5": "a6f021c6b5a32c6cb950b8f115bf502f",
     "unit_schedules": 646,
     "checked": 646
@@ -142,7 +143,7 @@
     ]
   },
   "options": "none: the stage is read as installed; no compiler option applies at this layer",
-  "program_md5": "0261615759833082d8241b0c7f3412a9",
+  "program_md5": "0a45532dad44135731b3a64ea24114a9",
   "artifacts": [
     {
       "path": "FormalRV/Audit/Beverland2022/Beverland2022.prog",
@@ -154,24 +155,16 @@
     },
     {
       "path": "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.prog.runtime",
-      "joined_bytes_md5": "e6ccd93e78d57b02ebe9f661b9304789"
+      "joined_bytes_md5": "948816c7bcb26eddb4eb70a06519b6c3"
     },
     {
       "path": "FormalRV/Audit/Beverland2022/Resource/Runtime\\Beverland2022.prog.services",
       "joined_bytes_md5": "83737d88542f4feab16abf135234c8d0"
     }
   ],
-  "producing_executable_md5": "c667df82996a97ff257adbe19c892dd1",
-  "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/beverland_psspc_cases.ml",
-    "compiler/analysis/system_sensitivity/dune",
-    "compiler/analysis/system_sensitivity/export_hierarchy.ml",
-    "compiler/analysis/system_sensitivity/hierarchical_runtime/qec_plan.ml",
-    "compiler/analysis/system_sensitivity/hierarchical_runtime/qppm_plan.ml",
-    "compiler/analysis/system_sensitivity/shot_count.ml",
-    "compiler/analysis/system_sensitivity/shot_count_cases.ml"
-  ],
-  "source_revision": "unknown",
+  "producing_executable_md5": "f6681a9fbd178086556bba815bbe4bd4",
+  "uncommitted_sources": [],
+  "source_revision": "78abbda727532abe34725bb17261ffb4106fcc28",
   "label": "Beverland2022.prog",
   "layer": "prog",
   "paper": "beverland",
@@ -202,13 +195,14 @@
       "hours": 11.706122926333334,
       "days": 0.4877551219305556
     },
+    "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "ae2bafe488bd76aa916958646c052135",
+    "check_report_md5": "2eea524943e8b6f384a7baa05973a0cc",
     "spec_md5": "948816c7bcb26eddb4eb70a06519b6c3",
-    "source_revision": "unknown",
+    "source_revision": "78abbda727532abe34725bb17261ffb4106fcc28",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

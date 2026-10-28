@@ -22,7 +22,7 @@ the shared adaptive-kernel isometry theorem.
 The source phase also has the exact closed form
 `exp(-2*pi*i*(p mod 2^u)/2^(u+1))`. The shared stage/kernel conjugation lemmas
 preserve the input and outcome word order. The source-derived mathematical kernel
-is now proved equal to `star (fourierK w r x)` for every width `w`, outcome `r`,
+is proved equal to `star (fourierK w r x)` for every width `w`, outcome `r`,
 and input word `x`. The proof reuses the existing negative Fourier phase laws through
 the shared `kern_phase_character` theorem; it assumes no kernel-correctness premise.
 This fixes the sign and exact coefficient without reversing the outcome word.

@@ -1,7 +1,0 @@
-gadget logicalFrameZ___SurfaceTwoQubit[data: dbase + 338, ancilla: 0, c: 0, syndrome: 0](sel, dbase) spans 40 ns:
-  case sel:
-    0:
-      @0 ns  pauli_frame_update  Z data[dbase:dbase + 12]
-    1:
-      @0 ns  pauli_frame_update  Z data[dbase + 312:dbase + 325]
-
