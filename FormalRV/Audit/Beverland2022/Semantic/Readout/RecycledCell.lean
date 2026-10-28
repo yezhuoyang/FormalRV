@@ -389,7 +389,7 @@ theorem beverland_readout_kernel_isometry (w : Nat) :
 #verify_clean beverland_readout_kernel_isometry
 
 open FormalRV.QParamSpec.BasisAdaptiveReadout
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 
 /-- The source-derived adaptive kernel is the existing negative Fourier phase,
 with the same input and outcome word order. -/

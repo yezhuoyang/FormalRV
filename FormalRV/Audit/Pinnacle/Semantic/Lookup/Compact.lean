@@ -33,6 +33,7 @@ open FormalRV.Examples.Lookup.ListDriver
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Audit.Gidney2025.PPRelease (relCell lamCZ)
 open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_cell_pair)
+open FormalRV.QParamSpec.Basis (mix mix_add mix_smul)
 
 prog_env compactGadgets from "FormalRV/Arithmetic/PowerProductLookup/powerproduct.prog"
 

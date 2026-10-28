@@ -265,7 +265,7 @@ theorem beverland_cycle_channel
             (hadS n • ∑ y ∈ Finset.range (2 ^ n), word dim (out (setRegN z' eb n y)))ᴴ := by
       simp only [Matrix.conjTranspose_smul, Matrix.conjTranspose_sum, Matrix.smul_mul,
         Matrix.mul_smul, Matrix.sum_mul, Matrix.mul_sum, Finset.smul_sum, smul_smul,
-        c_eval_finset_sum, c_eval_smul, forgetRest_sum', forgetRest_smul']
+        c_eval_finset_sum, c_eval_smul, forgetRest_sum', forgetRest_smul]
       apply Finset.sum_congr rfl
       intro y hy
       apply Finset.sum_congr rfl
