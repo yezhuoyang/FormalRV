@@ -234,7 +234,6 @@ parameter_scope                    4
 piS_help                           2
 piS_off                            2
 piS_res                            2
-pieces_one                         2
 popc_value_gen                     2
 port_bounds_checked                11
 postCells_fit                      2

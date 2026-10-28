@@ -318,6 +318,7 @@ open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
+open FormalRV.QParamSpec.CorpusShor (val_var)
 open GEWordContract CxLevelWords
 open Matrix
 
@@ -338,10 +339,6 @@ theorem row_at (b : SpecBlock) (fu dim : Nat) (c : Ctx) (G : Gate) (E : SExpr)
 theorem lk_amp {c : Ctx} {s : String} {y : ℂ} (a : Nat → ℂ) (h : c.lookupVar s = y) :
     (ampCtx c a).lookupVar s = y := h
 
-theorem toN_var {de : DefEnv} {f : Nat} {c : Ctx} {s : String} {n : Nat}
-    (h : c.lookupVar s = (n : ℂ)) : toN (SExpr.evalF de f c (.var s)) = n := by
-  rw [valN_var _ _ _ _ _ h, toN_natCast]
-
 theorem stride_fit {qb st n dim : Nat} (hst : 0 < st) (hfit : qb + st * n ≤ dim) :
     ∀ k, k < n → qb + st * k < dim := fun k hk ↦ by
   have := Nat.mul_lt_mul_of_pos_left hk hst; omega
@@ -361,7 +358,7 @@ theorem notB_block (F dim n qb st : Nat) (c : Ctx) (hd : c.lookupVar "dim" = (di
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
     exact xWord_value F _ _ _ _ _ n z qb st
-      (toN_var (lk_ne _ (by decide) hn))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
   · intro a hreq
@@ -396,7 +393,7 @@ theorem initP_block (F dim n qa qb st : Nat) (c : Ctx) (hd : c.lookupVar "dim" =
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
     exact cxWord_value F _ _ _ _ _ _ _ n z qa st qb st
-      (toN_var (lk_ne _ (by decide) hn))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
@@ -445,7 +442,7 @@ theorem sumIn_block (F dim n qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim" =
     have hst := lk_amp a hst
     have hqz := lk_amp a hqz
     exact cxWord_value F _ _ _ _ _ _ _ n z qz 1 qb st
-      (toN_var (lk_ne _ (by decide) hn))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
@@ -501,7 +498,7 @@ theorem initG_block (F dim n qa qb st qz : Nat) (c : Ctx) (hd : c.lookupVar "dim
     have hst := lk_amp a hst
     have hqz := lk_amp a hqz
     exact ccxWord_value F _ _ _ _ _ _ _ _ _ n z qa st qb st (qz + 1) 1
-      (toN_var (lk_ne _ (by decide) hn))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))

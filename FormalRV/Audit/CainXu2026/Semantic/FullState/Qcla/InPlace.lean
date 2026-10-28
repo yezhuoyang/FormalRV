@@ -25,6 +25,7 @@ open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qclaSumIn_lower_gate)
+open FormalRV.QParamSpec.CorpusShor (val_var)
 open GEWordContract CxLevelWords
 open Matrix
 
@@ -56,7 +57,8 @@ theorem sumIn_rowAction {F dim m qb st qz : Nat} {cc : Ctx} {C : BaseCom dim}
     have hst := lk_amp a hst
     have hqz := lk_amp a hqz
     exact cxWord_value F _ _ _ _ _ _ _ m z qz 1 qb st
-      (toN_var (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
   · have hd := lk_amp a hd
@@ -84,7 +86,8 @@ theorem notB_rowAction {F dim m qb st : Nat} {cc : Ctx} {C : BaseCom dim}
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
     exact xWord_value F _ _ _ _ _ m z qb st
-      (toN_var (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
   · have hd := lk_amp a hd
     have hn := lk_amp a hn

@@ -425,6 +425,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets cx_carryWord_lookup
   cx_carryAt_lookup cx_maj3_lookup cx_bit_lookup cx_carryWord_value carryAtBody maj3Body
   qclaInitP_lower_gate qclaInitG_lower_gate qclaNotB_lower_gate)
+open FormalRV.QParamSpec.CorpusShor (val_var)
 open GEWordContract CxLevelWords
 open Matrix
 
@@ -520,7 +521,8 @@ theorem initP_rowAction {F dim m qa qb st : Nat} {cc : Ctx} {C : BaseCom dim}
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
     exact cxWord_value F _ _ _ _ _ _ _ m z qa st qb st
-      (toN_var (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
   · have hd := lk_amp a hd
@@ -558,7 +560,8 @@ theorem initG_rowAction {F dim n qa qb st qz : Nat} {cc : Ctx} {C : BaseCom dim}
     have hst := lk_amp a hst
     have hqz := lk_amp a hqz
     exact ccxWord_value F _ _ _ _ _ _ _ _ _ n z qa st qb st (qz + 1) 1
-      (toN_var (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (evalF_lit_any _ _ _ _))
