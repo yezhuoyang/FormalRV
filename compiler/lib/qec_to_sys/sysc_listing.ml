@@ -1857,8 +1857,32 @@ let round_key ~(port : bool) ~(code : string option) ~(phase : string option) : 
    their censuses proved equal), are the one loop over [lo, hi) where lo <= c.  Their census is
    written as that loop's: the same count at every valuation, in the form the demand has (the
    prover reads a sum as an atom and does not split one over two ranges). *)
+(* Where L2 is (development: the replay tool prints it every 30 s under SYSC_C6_STATS=1): the
+   step, then the loop binders around the node the census reads *)
+let l2_where : string list ref = ref []
+let l2_count = ref 0
+let at_step (what : string) (f : unit -> 'a) : 'a =
+  Sysc_prove.check_deadline ();
+  let saved = !l2_where in
+  l2_where := what :: saved;
+  Fun.protect ~finally:(fun () -> l2_where := saved) f
+
+(* SYSC_L2_TRACE=FILE (development): the time of a census step *)
+let census_trace (what : string) (f : unit -> 'a) : 'a =
+  at_step what @@ fun () ->
+  match Sys.getenv_opt "SYSC_L2_TRACE" with
+  | None -> f ()
+  | Some file ->
+      let t0 = Unix.gettimeofday () in
+      let r = f () in
+      let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
+      Printf.fprintf oc "census %s: %.2f s\n" what (Unix.gettimeofday () -. t0);
+      close_out oc;
+      r
+
 let cut_loops_census (v1 : string) (lo1 : idx) (hi1 : idx) (c1 : unit -> census)
     (v2 : string) (lo2 : idx) (hi2 : idx) (c2 : unit -> census) : census option =
+  census_trace ("cut loops " ^ v1 ^ "/" ^ v2) @@ fun () ->
   match fold lo2, fold hi2 with
   | Lit 0, Sub (hi, c) when fold hi1 = fold (Sub (hi, Sub (hi, c))) && Sysc_prove.geq c lo1 ->
       let c1 = c1 () and c2 = c2 () in
@@ -1885,19 +1909,24 @@ let cut_loops_census (v1 : string) (lo1 : idx) (hi1 : idx) (c1 : unit -> census)
 let range_pair (census_of : S.prog -> census) (a : S.prog) (b : S.prog) : S.prog option =
   match a, b with
   | S.ForRange (v1, lo1, hi1, step, b1), S.ForRange (v2, lo2, hi2, _, b2)
-    when v1 = v2 && fold lo2 = fold hi1
+    when census_trace ("range bounds " ^ v1) (fun () -> v1 = v2 && fold lo2 = fold hi1
          && (match fold hi1 with Sub (h, Sub (h', Lit _)) -> h = h' | _ -> false)
          && not (List.mem v1 (Sysc_ir.expr_vars lo1)) && not (List.mem v1 (Sysc_ir.expr_vars hi1))
          && not (List.mem v1 (Sysc_ir.expr_vars hi2))
-         && Sysc_prove.geq hi1 lo1 && Sysc_prove.geq hi2 hi1 ->
+         && Sysc_prove.geq hi1 lo1 && Sysc_prove.geq hi2 hi1) ->
       let c1 = census_of b1 and c2 = census_of b2 in
       let at k (cs : census) = Option.value ~default:(Lit 0) (List.assoc_opt k cs) in
-      if List.for_all (fun k -> Sysc_prove.equal (at k c1) (at k c2))
-           (List.sort_uniq compare (List.map fst c1 @ List.map fst c2))
+      if census_trace ("range pair " ^ v1) (fun () -> List.for_all (fun k -> Sysc_prove.equal (at k c1) (at k c2))
+           (List.sort_uniq compare (List.map fst c1 @ List.map fst c2)))
       then Some (S.ForRange (v1, lo1, hi2, step, b1)) else None
   | _ -> None
 
+(* the census of a listing body by node: a body is a tree whose loops the checks below read more
+   than once (a pair of loops is read for the join, then again as two parts) *)
+module ProgNodes = Hashtbl.Make (struct type t = S.prog let equal = ( == ) let hash = Hashtbl.hash end)
+
 let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
+  let memo = ProgNodes.create 64 in
   (* consecutive ranges of one loop (`call-ranges`) joined, whichever way the sequence nests: the
      sequence with the pair replaced by the one loop.  The last pair asked is kept, so that the
      arm below does not make the pair's proofs twice. *)
@@ -1914,7 +1943,10 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
           | S.ForRange _, S.ForRange _ -> range_pair go a b
           | _ -> None in
         asked := Some (a, b, r); r
-  and go (p : S.prog) : census = match p with
+  and go (p : S.prog) : census = match ProgNodes.find_opt memo p with
+    | Some c -> c
+    | None -> let c = go_node p in ProgNodes.add memo p c; c
+  and go_node (p : S.prog) : census = match p with
     | S.Skip -> []
     | S.Seq (a, b) when (match ranges a b with Some _ -> true | None -> false) ->
         go (Option.get (ranges a b))
@@ -1940,7 +1972,9 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
                cadd acc [ ((if invented r.S.rreg r.S.rbase then k ^ "+" else k), r.S.rlen) ]) [] o.S.reads
          | S.RequestMagic k -> [ (magic_key k, Lit 1) ]
          | _ -> [])
-    | S.ForRange (v, lo, hi, _, b) -> cmap (Sysc_prove.sum_range v lo hi) (go b)
+    | S.ForRange (v, lo, hi, _, b) ->
+        let c = at_step ("loop " ^ v) (fun () -> go b) in
+        at_step ("sum over " ^ v) (fun () -> cmap (Sysc_prove.sum_range v lo hi) c)
     | S.Guard (_, b) | S.GuardNot (_, b) -> under_guard (go b)
     | S.Case (sel, arms) ->
         List.fold_left (fun acc (j, b) ->
@@ -2016,7 +2050,7 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
             [ (added (round_key ~port:false ~code:(tag c) ~phase:(Some ph.Code.pname)), fold (Mul (trips, blocks)))
             ; ("decoded:syndrome+", fold (Mul (Mul (trips, blocks), Lit (checks c (Some ph.Code.pname))))) ])
           [] phases in
-  let stmt (s : Qec_ast.stmt) : census = match s with
+  let stmt (s : Qec_ast.stmt) : census = incr l2_count; match s with
     | Qec_ast.MergeOp (tgt, Some m) -> e.dseam <- Some (tgt, m.Qec_ast.mname, m.Qec_ast.mfan); []
     | Qec_ast.Split _ -> e.dseam <- None; []
     | Qec_ast.Extract (rounds, site) ->
@@ -2151,12 +2185,12 @@ let qec_census (e : demand_env) (p : Qec_ast.prog) : census =
   let rec go (p : Qec_ast.prog) : census = match p with
     | Qec_ast.Skip -> []
     | Qec_ast.Stmt s -> stmt s
-    | Qec_ast.Seq (a, b) -> let x = go a in cadd x (go b)
+    | Qec_ast.Seq (a, b) -> let x = go a in let y = go b in at_step "add" (fun () -> cadd x y)
     | Qec_ast.ForRange (v, lo, hi, b) ->
         let seam = e.dseam in
-        let c = go b in
+        let c = at_step ("qec loop " ^ v) (fun () -> go b) in
         if e.dseam != seam then e.dseam <- None;
-        cmap (Sysc_prove.sum_range v lo hi) c
+        at_step ("qec sum over " ^ v) (fun () -> cmap (Sysc_prove.sum_range v lo hi) c)
     | Qec_ast.Guard (_, b) ->
         let seam = e.dseam in
         let c = go b in
@@ -2184,6 +2218,54 @@ type demand_report =
    name has one value).  It then holds at the point, not at every parameter value. *)
 let l2_point_envs : (string -> Sysc_box.env list) option ref = ref None
 let l2_split_fuel = 64
+
+(* Option `census-forms` (a check option): L2 reads the listing's census and the demand in one form,
+   the nested presences simplified at every depth (`Sysc_prove.simp_presence_deep`) and then the
+   literals and like terms of every sum collected (`Gexpr.norm`), both exact over the naturals.
+   Pinnacle's pnLoop1: the listing's `1 - ((p - 1) + (1 - (1 - (1 - y))))` is the demand's
+   presence p = `1 - (1 - y)`, and its `121 + (33 + (29 + x))` the demand's `183 + x`, inside sums
+   the prover keys by their bodies; without the option it split on them for hours. *)
+let census_forms = ref false
+let census_form (e : idx) : idx = Gexpr.norm (Sysc_prove.simp_presence_deep (fold e))
+
+(* `census-forms`, then: the summands the census and the demand share are removed before the proof
+   (addition over the naturals is cancellative: c + x >= c + y iff x >= y, and so for =).  A product
+   of names and literals with a sum is distributed first (exact), so that W1*(a + b) meets
+   W1*a + W1*b.  The summands are compared as shared DAGs (`Gexpr.equal_shared`).  pnLoop1's
+   `decoded:c`: a common summand of 517 KB over 127 bit-count presences, which the prover
+   normalized for every case it split. *)
+let census_terms (e : idx) : idx list =
+  let rec small = function Lit _ | Var _ -> true | Mul (a, b) -> small a && small b | _ -> false in
+  let is_sum = function Add _ -> true | _ -> false in
+  let rec go (f : idx option) (e : idx) : idx list =
+    let by k = Some (match f with None -> k | Some f -> Mul (f, k)) in
+    match e with
+    | Add (a, b) -> go f a @ go f b
+    | Mul (k, s) when small k && is_sum s -> go (by k) s
+    | Mul (s, k) when small k && is_sum s -> go (by k) s
+    | Lit 0 -> []
+    | e -> [ (match f with None -> e | Some k -> Mul (k, e)) ] in
+  go None (fold e)
+let cancel_common (listing : idx) (demand : idx) : idx * idx =
+  let rec remove x = function
+    | [] -> None
+    | y :: r -> if Gexpr.equal_shared x y then Some r else Option.map (fun r -> y :: r) (remove x r) in
+  let rest_l, rest_d = List.fold_left (fun (ls, ds) t -> match remove t ds with
+    | Some ds -> (ls, ds)
+    | None -> (t :: ls, ds)) ([], census_terms demand) (census_terms listing) in
+  let sum l = List.fold_left (fun a b -> Add (a, b)) (Lit 0) l in
+  (fold (sum (List.rev rest_l)), fold (sum rest_d))
+
+(* A demand of 0 (work the compiler introduces, which the .qec does not name: Pinnacle's surgery
+   rounds) is met by every listing, at every valuation: an index expression denotes a natural.  The
+   entry is equal when the listing folds to 0, more otherwise (no normal form is computed: one of
+   pnLoop1's took 100 s).  Before this rule the prover was asked listing >= 0 like any entry: on
+   pnLoop1's census of surgery rounds (sums over 127 bit-count presences times table bits),
+   minutes per entry and hours per unit. *)
+let zero_demand (listing : idx) (demand : idx) : [ `Equal | `More ] option =
+  if fold demand <> Lit 0 then None
+  else if fold listing = Lit 0 then Some `Equal
+  else Some `More
 
 (* listing >= demand under every environment, with the hulls of both sides over them *)
 let holds_at_point (envs : Sysc_box.env list) (listing : idx) (demand : idx) : bool * Sysc_box.itv * Sysc_box.itv =
@@ -2221,7 +2303,18 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
       let syn = (match reg with S.CSyn | S.CSeam -> true | _ -> false) in
       if name = "program" then Sysc_prove.geq base (if syn then fst extent else snd extent)
       else List.mem (if syn then Sysc_alloc.frame_is else Sysc_alloc.frame_ic) (Sysc_ir.expr_vars base) in
-    let want = qec_census e qbody and have = listing_census ~invented lbody in
+    (* SYSC_L2_TRACE=FILE: the time of each census too *)
+    let unit_timed what f = match Sys.getenv_opt "SYSC_L2_TRACE" with
+      | None -> f ()
+      | Some file ->
+          let t0 = Unix.gettimeofday () in
+          let r = f () in
+          let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
+          Printf.fprintf oc "%s %s: %.2f s\n" name what (Unix.gettimeofday () -. t0);
+          close_out oc;
+          r in
+    let want = at_step (name ^ ": census of the .qec") (fun () -> unit_timed "census of the .qec" (fun () -> qec_census e qbody)) in
+    let have = at_step (name ^ ": census of the listing") (fun () -> unit_timed "census of the listing" (fun () -> listing_census ~invented lbody)) in
     cadence := !cadence + e.dcadence;
     (* per kind of work and guard depth d: the listing's work under at most d guards covers the
        demand under at most d guards (work the listing does unconditionally covers guarded
@@ -2291,9 +2384,32 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
         | Mul (a, b) -> Mul (presence_sums a, presence_sums b)
         | Sub (a, b) -> Sub (presence_sums a, presence_sums b)
         | e -> e in
-      let decide e = if ctx = None then e
+      let decide e =
+        let e = if !census_forms then census_form e else e in
+        if ctx = None then e
         else fold (presence_sums (fold (Sysc_opt.decide_presences ~sums:true (fold e)))) in
-      let h = decide h and w = decide w in
+      (* SYSC_L2_TRACE=FILE (development): per entry, the time of each step and both sides in full *)
+      let trace = Sys.getenv_opt "SYSC_L2_TRACE" in
+      let timed what f = match trace with
+        | None -> f ()
+        | Some file ->
+            let t0 = Unix.gettimeofday () in
+            let r = f () in
+            let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
+            Printf.fprintf oc "%s %s %s: %.2f s\n" name k what (Unix.gettimeofday () -. t0);
+            close_out oc;
+            r in
+      let h = timed "decide listing" (fun () -> decide h) and w = timed "decide demand" (fun () -> decide w) in
+      (match trace with
+       | Some file ->
+           let oc = open_out_gen [ Open_append; Open_creat ] 0o644 file in
+           Printf.fprintf oc "%s %s listing: %s\n%s %s demand: %s\n" name k (pp h) name k (pp w);
+           close_out oc
+       | None -> ());
+      (* the entry is reported with both sides whole; with `census-forms` the proof reads them
+         without the summands they share *)
+      let full_h = h and full_w = w in
+      let h, w = if !census_forms then cancel_common h w else (h, w) in
       (* a loop `presence-split` cut leaves the listing two sums where the demand has one, its
          body holding the presences the cut decided: the demand's sum split there too
          (`Sysc_opt.split_sums`: an identity, every decision proved twice) *)
@@ -2304,18 +2420,22 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
           Printf.eprintf "[split] L2 %s %s: the demand split %s: %s (listing %s)\n%!" name k
             (if w' = w then "(none)" else pp w') (if ok then "proved" else "not proved") (pp h);
         ok in
+      match zero_demand h w with
+      | Some `Equal -> incr exact
+      | Some `More -> more := (name, k, pp full_h, pp full_w) :: !more
+      | None ->
       let envs = Option.map (fun f -> f name) !l2_point_envs in
       let symbolic () =
         if Sysc_prove.equal ?ctx h w then `Equal
         else if Sysc_prove.geq ?ctx h w then `More k
         else if split_demand () then `More (k ^ " (the demand split as the loop was)")
         else `Open in
-      let verdict = match envs with
+      let verdict = timed "symbolic" (fun () -> match envs with
         | None -> symbolic ()
-        | Some _ -> Sysc_prove.with_split_fuel l2_split_fuel symbolic in
-      let point = match verdict, envs with
+        | Some _ -> Sysc_prove.with_split_fuel l2_split_fuel symbolic) in
+      let point = timed "at the point" (fun () -> match verdict, envs with
         | `Open, Some envs -> Some (holds_at_point envs h w)
-        | _ -> None in
+        | _ -> None) in
       match point with
       | Some (true, ih, iw) ->
           incr at_point;
@@ -2325,7 +2445,7 @@ let demand ?only ~(code : Code.block) ~(data_family : string) ~(extent : idx * i
       | _ ->
       match verdict with
       | `Equal -> incr exact
-      | `More k' -> more := (name, k', pp h, pp w) :: !more
+      | `More k' -> more := (name, k', pp full_h, pp full_w) :: !more
       | `Open ->
       begin
         (* not proved: sample valuations, to tell a listing that is short from a goal the
@@ -2342,10 +2462,10 @@ verdict %s
 listing %s
 demand %s
 
-" name k verdict (pp h) (pp w);
+" name k verdict (pp full_h) (pp full_w);
              close_out oc
          | None -> ());
-        unproved := (name, k ^ " [" ^ verdict ^ "]", pp h, pp w) :: !unproved
+        unproved := (name, k ^ " [" ^ verdict ^ "]", pp full_h, pp full_w) :: !unproved
       end) rows in
   let unchecked = ref [] in
   List.iter (fun (g : S.gadget) ->
@@ -3025,7 +3145,10 @@ let records ?only ~(machine : M.t) (f : S.sys_file) : records =
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
+  l2_where := [];
+  l2_count := 0;
   l2_point_envs := None;
+  census_forms := false;
   Hashtbl.reset key_memo;
   Hashtbl.reset fan_cells;
   masked_slots := false;

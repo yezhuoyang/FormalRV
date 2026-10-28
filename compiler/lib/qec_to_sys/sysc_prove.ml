@@ -289,6 +289,19 @@ let ge0 (c : ctx) (p : poly) : bool =
                       @ List.concat (List.mapi (fun i g -> List.filteri (fun j _ -> j >= i) linear
                                                            |> List.map (fun h -> pmul g h)) linear)) p)))
 
+(* A deadline in processor seconds (`Sys.time`) for a replay tool's check of one unit (None: none):
+   the normal form, read every 4096 new nodes, raises [Deadline] once it has passed.  The compiler
+   sets none. *)
+exception Deadline
+let deadline : float option ref = ref None
+let deadline_ticks = ref 0
+let check_deadline () =
+  match !deadline with
+  | None -> ()
+  | Some t ->
+      incr deadline_ticks;
+      if !deadline_ticks land 4095 = 0 && Sys.time () > t then raise Deadline
+
 let atom (k : string) (e : idx) : poly =
   if not (Hashtbl.mem atom_expr k) then Hashtbl.replace atom_expr k e;
   patom k
@@ -315,7 +328,7 @@ let rec poly (c : ctx) (e : idx) : poly =
   | _ ->
       match Phys.find_opt c.memo e with
       | Some p -> p
-      | None -> let p = drop_zeros c (poly_uncached c e) in Phys.replace c.memo e p; p
+      | None -> check_deadline (); let p = drop_zeros c (poly_uncached c e) in Phys.replace c.memo e p; p
 
 and poly_uncached (c : ctx) (e : idx) : poly =
   let opaque () = atom ("{" ^ pp e ^ "}") e in
@@ -784,12 +797,7 @@ let threshold (w : string) (n : idx) (body : idx) : idx option =
 (* Nested presences, exactly over the naturals: a presence (`1 - x`, or `1 - (1 - x)`) is 0 or
    1, so a presence minus 1 is 0, `1 - (1 - (1 - x))` is `1 - x`, a presence of a presence is
    itself, and 1 minus something at least 1 is 0.  (How a peeled loop's guards nest.) *)
-let rec simp_presence (e : idx) : idx =
-  let e = match e with
-    | Add (a, b) -> Add (simp_presence a, simp_presence b)
-    | Mul (a, b) -> Mul (simp_presence a, simp_presence b)
-    | Sub (a, b) -> Sub (simp_presence a, simp_presence b)
-    | e -> e in
+let presence_step (e : idx) : idx =
   let presence = function Sub (Lit 1, _) -> true | _ -> false in
   match fold e with
   | Sub (p, Lit 1) when presence p -> Lit 0
@@ -797,6 +805,47 @@ let rec simp_presence (e : idx) : idx =
   | Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x))) -> Sub (Lit 1, x)
   | Sub (Lit 1, Sub (Lit 1, p)) when presence p -> p
   | e -> e
+let rec simp_presence (e : idx) : idx =
+  presence_step (match e with
+    | Add (a, b) -> Add (simp_presence a, simp_presence b)
+    | Mul (a, b) -> Mul (simp_presence a, simp_presence b)
+    | Sub (a, b) -> Sub (simp_presence a, simp_presence b)
+    | e -> e)
+
+(* The same rules at every depth, in a sum's bound and body and under a quotient, a remainder, a
+   power and a table index too, each shared node once (`Sysc_listing.census_form`).  Pinnacle's
+   listing writes a bit-count presence p = 1 - (1 - y) of pnLoop1's census as
+   1 - ((p - 1) + (1 - (1 - (1 - y)))), which is p again.  A node is matched as rewritten, not
+   folded (one fold at the end: folding each node walked its DAG again), and a node whose
+   children are unchanged is kept, so that the caches by node still meet it. *)
+let simp_presence_deep (e : idx) : idx =
+  let presence = function Sub (Lit 1, _) -> true | _ -> false in
+  let step (e : idx) : idx = match e with
+    | Sub (p, Lit 1) when presence p -> Lit 0
+    | Sub (Lit 1, Add (_, Lit k)) | Sub (Lit 1, Add (Lit k, _)) when k >= 1 -> Lit 0
+    | Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, x))) -> Sub (Lit 1, x)
+    | Sub (Lit 1, Sub (Lit 1, p)) when presence p -> p
+    | Add (Lit 0, x) | Add (x, Lit 0) -> x
+    | e -> e in
+  let memo = Gexpr.IndexNodes.create 64 in
+  let rec go (e : idx) : idx = match Gexpr.IndexNodes.find_opt memo e with
+    | Some r -> r
+    | None ->
+        let two make a b = let a' = go a and b' = go b in if a' == a && b' == b then e else make a' b' in
+        let one make a = let a' = go a in if a' == a then e else make a' in
+        let r = match e with
+          | Lit _ | Var _ | IfLt _ | RecBand _ -> e
+          | Add (a, b) -> step (two (fun a b -> Add (a, b)) a b)
+          | Sub (a, b) -> step (two (fun a b -> Sub (a, b)) a b)
+          | Mul (a, b) -> step (two (fun a b -> Mul (a, b)) a b)
+          | Pow (a, b) -> two (fun a b -> Pow (a, b)) a b
+          | Div (a, b) -> two (fun a b -> Div (a, b)) a b
+          | Mod (a, b) -> two (fun a b -> Mod (a, b)) a b
+          | Arr (t, a) -> one (fun a -> Arr (t, a)) a
+          | TableMax (t, a) -> one (fun a -> TableMax (t, a)) a
+          | Sum (w, n, b) -> two (fun n b -> Sum (w, n, b)) n b in
+        Gexpr.IndexNodes.add memo e r; r in
+  fold (go e)
 
 (* The number of w in [0, n) with X - (w + c) >= 1, X and c free of w: the w below X - c,
    min(n, X - c) = n - (n - (X - c)) over the naturals. *)
@@ -842,6 +891,8 @@ let sum_range (v : string) (lo : idx) (hi : idx) (body : idx) : idx =
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
 let reset () =
   split_fuel := None;
+  deadline := None;
+  deadline_ticks := 0;
   Hashtbl.reset atom_expr;
   Hashtbl.reset monus_atoms;
   Hashtbl.reset div_atoms;

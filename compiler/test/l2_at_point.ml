@@ -39,4 +39,43 @@ let () =
   check "control: no fuel, no split: the goal is not proved"
     (not (Sysc_prove.with_split_fuel 0 (fun () -> Sysc_prove.geq (fst goal) (snd goal))));
   check "the fuel is restored after the cut" (!Sysc_prove.split_fuel = None);
+  (* a demand of 0 is met by any listing; equal only where the listing folds to 0 *)
+  check "a census against a demand of 0 is more" (Sysc_listing.zero_demand listing (Lit 0) = Some `More);
+  check "a listing that folds to 0 equals a demand of 0"
+    (Sysc_listing.zero_demand (Mul (Lit 0, Var "W")) (Mul (Var "W", Lit 0)) = Some `Equal);
+  check "control: a demand that is not 0 is left to the proof" (Sysc_listing.zero_demand listing demand = None);
+  (* `census-forms`: pnLoop1's listing form of a presence p = 1 - (1 - y) under a sum,
+     1 - ((p - 1) + (1 - (1 - (1 - y)))), is p; the shallow rules do not enter the sum *)
+  let y = Sub (Var "pop", Lit 1) in
+  let p = Sub (Lit 1, Sub (Lit 1, y)) in
+  let listed = Sub (Lit 1, Add (Sub (p, Lit 1), Sub (Lit 1, Sub (Lit 1, Sub (Lit 1, y))))) in
+  let under body = Mul (Var "W", Sum ("v", Lit 127, Mul (body, Lit 183))) in
+  check "the listing's form of a presence is the presence" (fold (Sysc_prove.simp_presence listed) = fold p);
+  check "under a sum: the deep rules reach it" (fold (Sysc_prove.simp_presence_deep (under listed)) = fold (under p));
+  check "control: the shallow rules do not enter a sum" (fold (Sysc_prove.simp_presence (under listed)) <> fold (under p));
+  check "control: a presence of a non-presence is kept" (fold (Sysc_prove.simp_presence_deep (under p)) = fold (under p));
+  (* and its literals split over a sum's body, 121 + (33 + (29 + x)), are the demand's 183 + x *)
+  let x = Mod (Var "pop", Lit 14) in
+  let body lits = Mul (p, List.fold_right (fun k a -> Add (Lit k, a)) lits x) in
+  check "census form: the listing's body is the demand's"
+    (Sysc_listing.census_form (under (Mul (listed, List.fold_right (fun k a -> Add (Lit k, a)) [ 121; 33; 29 ] x)))
+     = Sysc_listing.census_form (under (body [ 183 ])));
+  check "control: other literals stay apart"
+    (Sysc_listing.census_form (under (body [ 121; 33; 28 ])) <> Sysc_listing.census_form (under (body [ 183 ])));
+  (* the summands both share cancel, W1*(a + b + S) against W1*a + W1*(b) + W1*S *)
+  let s = under (body [ 183 ]) and a = Mul (Var "D", Lit 183) and b = Mul (Sub (Var "D", Lit 2), Lit 427) in
+  let l = Mul (Var "W1", Add (Add (a, b), s)) and d = Add (Add (Mul (Var "W1", a), Mul (Var "W1", b)), Mul (Var "W1", s)) in
+  check "the shared summands cancel to nothing" (Sysc_listing.cancel_common l d = (Lit 0, Lit 0));
+  (match Sysc_listing.cancel_common (Add (l, Var "e")) d with
+   | (Var "e", Lit 0) -> ()
+   | _ -> check "a summand of one side only stays" false);
+  check "control: a summand of another factor does not cancel"
+    (Sysc_listing.cancel_common l (Add (Add (Mul (Var "W1", a), Mul (Var "W1", b)), Mul (Var "W2", s))) <> (Lit 0, Lit 0));
+  (* a replay's budget per unit: a passed deadline stops the normal form; none set, nothing stops *)
+  let big = List.fold_left (fun a i -> Add (a, Mul (Var ("x" ^ string_of_int i), Lit (i + 1)))) (Lit 0) (List.init 5000 Fun.id) in
+  Sysc_prove.deadline := Some (Sys.time () -. 1.0);
+  check "a passed deadline stops the normal form"
+    (match Sysc_prove.geq big (Lit 0) with _ -> false | exception Sysc_prove.Deadline -> true);
+  Sysc_prove.deadline := None;
+  check "control: without a deadline the goal is proved" (Sysc_prove.geq (Add (big, Var "y")) (Lit 0));
   print_endline "l2 at point: a census is decided at each instance of the point; a larger demand, a hull, an unknown name or no fuel decides nothing"

@@ -37,7 +37,8 @@ let () =
   (* SYSC_C6_STATS=1: a heartbeat of where K6 and C6 are, every 30 s *)
   if Sys.getenv_opt "SYSC_C6_STATS" = Some "1" then
     ignore (Thread.create (fun () -> while true do
-      Thread.delay 30.0; Printf.eprintf "[where] %s\n%!" !Sysc_keep.k6_where done) ());
+      Thread.delay 30.0; Printf.eprintf "[where] %s; L2 %s (%d statements)\n%!" !Sysc_keep.k6_where
+        (String.concat " / " (List.rev !Sysc_listing.l2_where)) !Sysc_listing.l2_count done) ());
   (* SYSC_REPLAY_C5=1: the path is a C5 dump (SYSC_C5_DUMP); C5 on its units (SYSC_C5_UNITS
      selects), every open separation printed *)
   if Sys.getenv_opt "SYSC_REPLAY_C5" = Some "1" then begin
@@ -288,7 +289,9 @@ let () =
            l.Sysc_listing.round_checks l.Sysc_listing.alternatives ])
    | None -> ());
   (* SYSC_REPLAY_L2_EACH=1: L2 one unit at a time, each named on stdout before it runs (the
-     profile names a unit only when it ends: a unit that does not end shows here as the last) *)
+     profile names a unit only when it ends: a unit that does not end shows here as the last).
+     SYSC_REPLAY_L2_BUDGET=s: each unit within s processor seconds (`Sysc_prove.deadline`); a unit
+     over it is reported NOT CHECKED, with no verdict *)
   let l2 only =
     let d = Sysc_listing.demand ~only ~code:checked.Sysc.lcode ~data_family:checked.Sysc.lfamily
         ~extent:checked.Sysc.lextent checked.Sysc.lqec file in
@@ -299,10 +302,14 @@ let () =
     :: List.map (fun x -> "NOT PROVED: " ^ line x) d.Sysc_listing.unproved in
   (match units "SYSC_REPLAY_L2" with
    | Some only when Sys.getenv_opt "SYSC_REPLAY_L2_EACH" = Some "1" ->
+       let budget = Option.map float_of_string (Sys.getenv_opt "SYSC_REPLAY_L2_BUDGET") in
        part "L2" only (fun () -> List.concat_map (fun u ->
          Printf.printf "L2 unit %s: started\n%!" u;
          let t0 = Unix.gettimeofday () in
-         let r = l2 [ u ] in
+         Sysc_prove.deadline := Option.map (fun b -> Sys.time () +. b) budget;
+         let r = try l2 [ u ] with Sysc_prove.Deadline ->
+           [ Printf.sprintf "NOT CHECKED: over the budget of %.0f processor seconds" (Option.get budget) ] in
+         Sysc_prove.deadline := None;
          Printf.printf "L2 unit %s: %.1f s\n%!" u (Unix.gettimeofday () -. t0);
          List.map (fun l -> u ^ ": " ^ l) r) (List.filter (fun u -> List.mem u all_units) only))
    | Some only -> part "L2" only (fun () -> l2 only)
