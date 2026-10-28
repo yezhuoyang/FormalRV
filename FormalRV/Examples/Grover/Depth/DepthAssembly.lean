@@ -787,5 +787,3 @@ end FormalRV.Examples.Grover.Spec
 #verify_clean FormalRV.Examples.Grover.Spec.grover_supportsOf_is_the_accepted_walk
 #verify_clean FormalRV.Examples.Grover.Spec.grover_circDepth_canonical
 #verify_clean FormalRV.Examples.Grover.Spec.grover_R_depth_on_the_accepted_walk
-
-
