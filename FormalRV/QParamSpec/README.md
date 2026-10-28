@@ -26,7 +26,7 @@ before it can justify a coherent or entangled caller.
 | [QParam/](QParam/) | The spec language in layers (grammar: [GRAMMAR.md](QParam/GRAMMAR.md)): numeric tower and logic, state assertions, parser, the obligation as a Lean constant (`qparmspec_def`), its meaning on the canonical path, the structural rules of the resource judgment and the context congruence. | [QParamExpr](QParam/QParamExpr.lean), [QParamParser](QParam/QParamParser.lean), [QParamMeaning](QParam/QParamMeaning.lean), [QParamCompose](QParam/QParamCompose.lean) |
 | [Triple/](Triple/) | Composition rules for `specTriple`: consequence, sequence through a basis-writer middle, the call and frame rule (also for a measuring callee) and the loop rule. | [SpecTripleConseq](Triple/SpecTripleConseq.lean), [SpecTripleSeqBasisWriter](Triple/SpecTripleSeqBasisWriter.lean), [SpecTripleCallFrame](Triple/SpecTripleCallFrame.lean), [SpecTripleLoop](Triple/SpecTripleLoop.lean) |
 
-Files here: [Parser](Parser.lean) and [Show](Show.lean) (`.prog` text to `Circ` and back),
+Files here: [Parser](Parser.lean) (an index of its parts in [Parser/](Parser/)) and [Show](Show.lean) (`.prog` text to `Circ` and back),
 [FromProg](FromProg.lean) (`prog_def`), [Programs](Programs.lean) and [ProgramsQ](ProgramsQ.lean) (the
 parametric programs and their gadget blocks, each the parse of its file),
 [GadgetLibrary](GadgetLibrary.lean) (the gadget environment they resolve against),

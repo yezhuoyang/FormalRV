@@ -317,9 +317,9 @@
   },
   {
     "name": "QParamSpec program front end (.prog parser and loaders)",
-    "paths": "FormalRV/QParamSpec/{FromProg,GadgetLibrary,Oracles,Parser,ParserCheck,ParserRecordReadCheck,PathResolveCheck,Programs,ProgramsQ,Show}.lean, FormalRV/QParamSpec/Core/{Ledger,Normalise,PlacementLimit,ProgramSource,ProgramStr,SourceLoad,SpecAst}.lean",
+    "paths": "FormalRV/QParamSpec/{FromProg,GadgetLibrary,Oracles,Parser,ParserCheck,ParserRecordReadCheck,PathResolveCheck,Programs,ProgramsQ,Show}.lean, FormalRV/QParamSpec/Parser/*.lean, FormalRV/QParamSpec/Core/{Ledger,Normalise,PlacementLimit,ProgramSource,ProgramStr,SourceLoad,SpecAst}.lean",
     "status": "core",
-    "purpose": ".prog text -> Circ (Parser.lean, namespace Exercise.Parser), the `prog_def`/`spec_def` commands (FromProg.lean), stage-folder readers (Core/ProgramSource.lean `readText`, Core/ProgramStr.lean `program_str`), the old GExpr-based spec AST SProp (Core/SpecAst.lean). Reader changes go here; all program text must be read through ProgramSource.",
+    "purpose": ".prog text -> Circ (Parser.lean, the index of Parser/{Declarations,Expressions,StatementsAndFile,DeclarationChecks,RecordBand}, namespace Exercise.Parser), the `prog_def`/`spec_def` commands (FromProg.lean), stage-folder readers (Core/ProgramSource.lean `readText`, Core/ProgramStr.lean `program_str`), the old GExpr-based spec AST SProp (Core/SpecAst.lean). Reader changes go here; all program text must be read through ProgramSource.",
     "add_here": "",
     "entry_points": "FromProg.lean (41 importers), Core/ProgramSource.lean (20; FormalRV.ProgramSource.readText), Core/SourceLoad.lean, Parser.lean (parseFile, parseChecked), Programs.lean",
     "level": "component",
