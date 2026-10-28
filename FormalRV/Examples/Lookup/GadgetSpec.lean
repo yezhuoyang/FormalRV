@@ -1143,7 +1143,7 @@ This section is the negative control that makes the X-basis release attributable
   AND-uncompute is Gidney 2018 (arXiv:1709.06648), whose release is the X-basis measurement plus a
   classically-controlled `CZ` — exactly `unaryQROMSegCoh`.
 * `measAdder`'s release is `measANDNRelease` for the same reason, and its Z-basis form survives
-  only as `zBasisReleaseOLD`.
+  only as `zBasisReleaseControl`.
 
 So the program is what differs: `LookupLegacy.prog` calls `unaryQROMCoh` / `unaryQROMSegCoh` — the
 same recursion, the same leaf, the same twelve parameters, and Gidney's X-basis measured
