@@ -1,12 +1,12 @@
 import FormalRV.QParamSpec.Parser.Expressions
 
 /-!
-# Statements and the file reader
+# Statements, headers and the declarations beside circuits
 
 The statement parser `parseBlock`, in which a block opens with a trailing `:`; the gadget and
-program headers (`parseGadgetHead`), named map definitions, `spec` blocks, `define` declarations,
-the `assumes` and `ensures` lines (read by `QParamParser.parseAssertion`, not by a second reader),
-and the whole-file reader `parseFile`.
+program headers (`parseGadgetHead`), named map definitions (`parseMapDef`), `spec` blocks
+(`takeIndented`, `parseSpecBlock`), `define` declarations, and the `assumes` and `ensures` lines,
+which are read by `QParamParser.parseAssertion` rather than a second reader.
 -/
 
 namespace Exercise.Parser
@@ -43,7 +43,7 @@ call gadgets with fifteen-odd arguments and wrap them; the continuation line is 
 than the call, so the reader met it as a nested block (`unparseable statement: gLoop3(...`).  The
 `params` header had the same disease and was fixed corpus-side by repeating the keyword; a
 STATEMENT has no keyword to repeat, so the rule has to live here. -/
-private partial def joinOpenBrackets (t : String) (rest : List String) : String × List String :=
+partial def joinOpenBrackets (t : String) (rest : List String) : String × List String :=
   if netOpen t ≤ 0 then (t, rest)
   else match rest with
     | []      => (t, [])          -- unterminated: hand on so the real parser names the fault
@@ -51,7 +51,7 @@ private partial def joinOpenBrackets (t : String) (rest : List String) : String 
 
 /-- Does this line OPEN a new top-level unit?  The guard that stops `joinHeaderLine` from
     swallowing the rest of the file when a header is genuinely malformed. -/
-private def opensUnit (t : String) : Bool :=
+def opensUnit (t : String) : Bool :=
   t.startsWith "gadget " || t.startsWith "program" || t.startsWith "spec "
 
 /-- **A WRAPPED BLOCK HEADER.**  Brackets alone are not enough: a `gadget`/`program` header
@@ -59,7 +59,7 @@ ends with `:`, and its three parts (`[widths]`, `(formals)`, `:`) can each sit o
 `Gidney2025.prog`'s `ventPhaseup` has exactly that shape, and its brackets BALANCE at the end of
 the second line while the header is still incomplete - joining on brackets alone stopped there and
 handed the width reader a header with no formals. -/
-private partial def joinHeaderLine (t : String) (rest : List String) : String × List String :=
+partial def joinHeaderLine (t : String) (rest : List String) : String × List String :=
   if netOpen t ≤ 0 && t.endsWith ":" then (t, rest)
   else match rest with
     | []      => (t, [])
@@ -69,7 +69,7 @@ private partial def joinHeaderLine (t : String) (rest : List String) : String ×
         else if opensUnit nxt then (t, l :: ls)
         else joinHeaderLine (t ++ " " ++ nxt) ls
 
-private partial def parseBlock (maps : List MapDef) (ind : Nat) :
+partial def parseBlock (maps : List MapDef) (ind : Nat) :
     List String → Except String (Circ × List String)
   | [] => return (Circ.skip, [])
   | ls@(l :: rest) => do
@@ -340,7 +340,7 @@ def parseGadgetHead (t : String) : Except String (String × List String × GExpr
     LOCAL WIRE, and `MapExpr.apply` substitutes `#i`; `#i` cannot be written in a `.prog` file
     (`parseExpr`'s atom rule admits only alphanumerics and `_`), so the binder name in the source
     is arbitrary and unforgeable at the same time. -/
-private def parseMapDef (t : String) : Except String MapDef := do
+def parseMapDef (t : String) : Except String MapDef := do
   match (drp t 4).splitOn "=" with
   | [lhs, rhs] =>
       let lhs := lhs.trim
@@ -378,7 +378,7 @@ and it exists for exactly that reason. -/
 
 /-- Take the lines indented at least `ind`, stopping at the first line that is not.  Blank and
     comment-only lines are dropped (they belong to neither side). -/
-private def takeIndented (ind : Nat) : List String → List String × List String
+def takeIndented (ind : Nat) : List String → List String × List String
   | [] => ([], [])
   | l :: rest =>
       let body := stripComment l
@@ -537,7 +537,7 @@ private def readAssertionLine (amps : List String) (unit kw body : String) : Exp
       else pure ()
 
 /-- Read the body of one `spec <unit>:` block. -/
-private def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (ls : List String)
+def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (ls : List String)
     : ExpM SpecDecl := do
   let mut req : Option SProp := none
   let mut bnds : List String := []
@@ -603,208 +603,5 @@ private def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (
   match req with
   | none   => throw s!"spec `{unit}`: no `requires` line"
   | some r => return { unit := unit, requires := r, binders := bnds }
-
-/-- Parse a whole `.prog` file. -/
-partial def parseFile (src : String) : Except String ProgFile := do
-  let lines := (src.splitOn "\n").map (fun l => l.replace "\r" "")
-  let mut f : ProgFile := {}
-  let mut ls := lines
-  -- PRE-SCAN THE `define` NAMES.  `GRAMMAR.md` §5 admits calls to EARLIER `define`s only,
-  -- and the table below is therefore built as a PREFIX.  Knowing all the names in advance is what
-  -- lets a call to a LATER one be reported as an ORDERING error (`specDefineForwardRef`) instead
-  -- of as "undeclared" — two different fixes, and the message has to name the right one.
-  let mut defNames : List String := []
-  for l in lines do
-    let t := (stripComment l).trim
-    -- `program <name>[…]` IS THE GRAMMAR'S FORM (`GRAMMAR.md:518`: "program blocks are
-    --   NAMED, and the name binds the spec").  Matching only `program[` walked pass 1 past a named
-    --   header into the body — `unknown header line: program shor[q: rec + m, c: m]:`.
-    if t.startsWith "program[" || t.startsWith "program " || t.startsWith "gadget " then break
-    if t.startsWith "define " then
-      let hd := (drp t 7).trim
-      match (hd.toList.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd with
-      | some i => defNames := defNames ++ [(String.mk (hd.toList.take i)).trim]
-      | none   => pure ()
-  -- ── pass 1: header (`params` / `arrays` / `define` / `map`) ──
-  let mut nHdr := 0
-  -- TRUE WHILE THE CURRENT LOGICAL HEADER LINE IS A `define`/`amps` THIS READER SKIPS.
-  --   `QParamParser` owns the `define` column now; this reader keeps `requires` only.
-  let mut inSkipped := false
-  for l in lines do
-    let t := (stripComment l).trim
-    -- `program <name>[…]` IS THE GRAMMAR'S FORM (`GRAMMAR.md:518`: "program blocks are
-    --   NAMED, and the name binds the spec").  Matching only `program[` walked pass 1 past a named
-    --   header into the body — `unknown header line: program shor[q: rec + m, c: m]:`.
-    if t.startsWith "program[" || t.startsWith "program " || t.startsWith "gadget " then break
-    -- ACCUMULATE, not replace: with `use` a file legitimately sees TWO `params` lines (the
-    --   used file's and its own).  Assigning dropped the first, so `DJ.prog` lost
-    --   `primer`'s `theta, phaseNum, phaseDen`.
-    if t.startsWith "params "  then
-      inSkipped := false
-      f := { f with params  := f.params ++ (splitCommas (drp t 7)).filter (fun x => !f.params.contains x) }
-    -- `code` / `witness` — THE PROGRAM'S OWN COMPILATION TARGET AND ITS OWN LEGAL
-    --   PARAMETER SETTING.  THEY WERE READABLE ONLY IN THE `.qppm` AND WRITABLE NOWHERE.
-    --   16 of the 22 shipped artifacts open with `code surface d=3`; no `.prog` declared it,
-    --   so the artifact carried a fact its source did not and could not be the compilation of
-    --   it — `progc --check` reported 16 DIFFERS whose entire divergence was that prologue.
-    --   The artifact's own comment states the rule this arm implements: *"Declared by the
-    --   SOURCE, not by the invocation."*
-    --   SKIPPED HERE, NOT PARSED, exactly as `define`/`amps` are: this reader builds a
-    --   `Circ`, and neither declaration is part of one.  They are carried to the artifact by
-    --   the emitter, which copies the source's preamble verbatim.  Refusing them (the old
-    --   behaviour, via the `unknown header line` fall-through) made every `.prog` that
-    --   declares its own code UNPARSEABLE, which is why the declaration lived only downstream.
-    else if t.startsWith "code " || t.startsWith "witness " then
-      inSkipped := false
-    else if t.startsWith "arrays "  then
-      inSkipped := false
-      f := { f with arrays  := f.arrays ++ (splitCommas (drp t 7)).filter (fun x => !f.arrays.contains x) }
-    -- A `define` SEES ONLY THE `define`s ABOVE IT (`f.defines`), and its refusals ACCUMULATE
-    --   into `f.defineErrs` rather than being thrown — see the `Err` §1c header.
-    -- **SKIPPED, NOT PARSED.**  This reader's `GExpr` has no `Σ`, no `sqrt`, no `⊕`, and its
-    --   only conditional tests `<` — the corpus `define`s use every one of them, so PARSING them
-    --   could only ever REFUSE (`define binom`, `define bit` did exactly that).  The column is
-    --   read by `QParamParser`/`qparmspec_defs`; the call site is still refused loudly by
-    --   `Err.specDefineNotRead`, so nothing is dropped silently.
-    else if t.startsWith "define " then
-      inSkipped := true
-    -- `amps` IS STILL SKIPPED AS A `Circ` DECLARATION, BUT ITS NAMES ARE NOW KEPT — see
-    --   `ProgFile.amps`.  Seven corpus files declare `amps α`, and `primer.prog` (which the
-    --   others `use`) is one of them.
-    else if t.startsWith "amps " then
-      inSkipped := true
-      let ns := FormalRV.QParamSpec.QParamSpec.Parser.parseNameList (drp t 5)
-      f := { f with amps := f.amps ++ ns.filter (fun x => !f.amps.contains x) }
-    else if t.startsWith "map "     then
-      inSkipped := false
-      f := { f with maps := f.maps ++ [← parseMapDef t] }
-    -- THE OLD HEADER LINES ARE GONE.  A program declares its widths in the SAME BRACKET FORM
-    -- as a gadget (`program[q: …, c: …]:`), because it IS one — `checkFile` puts it through the
-    -- identical width and slot checks, and two spellings for one declaration is one too many.
-    else if t.startsWith "qubits " || t.startsWith "records " then
-      throw s!"`qubits`/`records` header lines are gone — declare them like a gadget: \
-               `program[q: <expr>, c: <expr>]:`"
-    -- **A `spec` BLOCK IN HEADER POSITION IS REFUSED — IT USED TO VANISH.**
-    --   Pass 2 begins at `lines.drop nHdr`, i.e. at the FIRST `gadget`/`program` line, so a
-    --   `spec <unit>:` written ABOVE that line can never be read.  It was not refused either: the
-    --   fall-through below is guarded by `!inSkipped`, and ANY preceding `define`/`amps` latches
-    --   that flag TRUE.  The file therefore parsed CLEAN with the whole block GONE — a spec that
-    --   claims nothing, silently.
-    --   The five shipped files escaped by ACCIDENT OF ORDERING, not by design: each happens to
-    --   end its header with a `map` line, which clears the flag.  The design corpus is already in
-    --   the vulnerable shape — `DJ`, `Grover`, `MeasAdder` and `Lookup` all end their
-    --   headers with a `define`.  Tested by `ParserCheck.lean`'s header-spec control, which
-    --   discriminates: the vulnerable shape must REFUSE and the legal placement must still be
-    --   ACCEPTED *with its spec present*.
-    else if t.startsWith "spec " then
-      throw s!"a `spec` block must come AFTER the unit it is about — this one sits in the HEADER, \
-               above the first `gadget`/`program` line, where the reader would never see it.  \
-               Move it below its unit; got: {t}"
-    -- a WRAPPED `define` continues onto the next line; `inSkipped` is that rule.
-    else if !t.isEmpty && !inSkipped then throw s!"unknown header line: {t}"
-    nHdr := nHdr + 1
-  ls := lines.drop nHdr
-  -- ── pass 2: gadget blocks, then the program ──
-  let mut sawProgram := false
-  while !ls.isEmpty do
-    match ls with
-    | [] => break
-    | l :: rest =>
-      -- A BLOCK HEADER WRAPS TOO, and pass 2 does not go through `parseBlock`.
-      let t0 := (stripComment l).trim
-      let (t, rest) :=
-        if opensUnit t0 then joinHeaderLine t0 rest else joinOpenBrackets t0 rest
-      if t.isEmpty then ls := rest
-      else if t.startsWith "program " then
-        -- NAMED PROGRAM.  Same bracket reader as a gadget; the name binds the spec block.
-        let after := (drp t 8).trim
-        let some iOpen := (after.toList.zipIdx.filter (fun q => q.1 == '[')).head?.map Prod.snd
-          | throw s!"a named `program` needs a width bracket — `program <name>[q: …]:`; got: {t}"
-        let nm := (String.mk (after.toList.take iOpen)).trim
-        unless isIdent nm do
-          throw s!"`{nm}` is not a name a `program` may take (`GRAMMAR.md` §4); got: {t}"
-        let brackets := drpR (String.mk (after.toList.drop iOpen)) 1
-        let (_, _, w, cw) ← parseGadgetHead ("gadget " ++ nm ++ brackets ++ "():")
-        let (c, rem) ← parseBlock f.maps 1 rest
-        if c == Circ.skip then throw s!"the `program {nm}[…]:` block is empty"
-        -- ACCUMULATED, NOT ASSIGNED.  A second block used to REPLACE the first silently
-        --   (`GE2021.prog` declares two).  `programs` keeps them all; the legacy
-        --   `prog`/`qubits`/`records`/`progName` fields are set from the FIRST, below.
-        if (f.programs.any (fun d => d.name == nm)) then
-          throw s!"`program {nm}[…]:` is declared twice — unit names are unique within a file"
-        f := { f with programs := f.programs ++ [{ name := nm, qubits := w, records := cw,
-                                                   body := c }] }
-        sawProgram := true
-        ls := rem
-      else if t.startsWith "program[" then
-        -- THE SAME BRACKET READER AS A GADGET.  `parseGadgetHead` wants a `gadget NAME[…](…):`
-        -- shape, so the program is handed to it as the zero-parameter gadget it effectively is.
-        let (_, _, w, cw) ← parseGadgetHead ("gadget program" ++ drpR (drp t 7) 1 ++ "():")
-        let (c, rem) ← parseBlock f.maps 1 rest
-        if c == Circ.skip then throw "the `program[…]:` block is empty"
-        if sawProgram then
-          throw "`program[…]:` is the SECOND program block in this file"
-        f := { f with programs := f.programs ++ [{ name := "program", qubits := w,
-                                                   records := cw, body := c }] }
-        sawProgram := true
-        ls := rem
-      else if t.startsWith "gadget " then
-        let (nm, ps, w, cw) ← parseGadgetHead t
-        let (bodyC, rem) ← parseBlock f.maps 1 rest
-        if bodyC == Circ.skip then throw s!"gadget `{nm}` has an empty body"
-        f := { f with gadgets := f.gadgets ++ [{ name := nm, params := ps, width := w,
-                                                 cwidth := cw, body := bodyC }] }
-        ls := rem
-      -- A `spec <unit>:` BLOCK.  It may appear before or after the unit it is about; the
-      -- unit's EXISTENCE is checked once the whole file is read (`checkFile`, §7), so a spec on a
-      -- gadget declared further down is legal and a spec on a name nothing declares is REFUSED.
-      else if t.startsWith "spec " then
-        unless t.endsWith ":" do
-          throw s!"a spec block opens `spec <unit>:` — the colon is the block opener; got: {t}"
-        let unit := (drpR (drp t 5) 1).trim
-        if unit.isEmpty then throw "a `spec` block must name its unit: `spec <unit>:`"
-        let (inner, rem) := takeIndented 1 rest
-        if inner.isEmpty then throw s!"spec `{unit}`: the block is empty"
-        -- `self := ""` — a `requires` is not inside any `define`, so EVERY declared `define` is
-        --   "earlier" and none of them can be a self-call.
-        let ctx : DefCtx := { defs := f.defines, allNames := defNames, self := ""
-                            , unit := "spec " ++ unit }
-        let (sd, errs) ← (parseSpecBlock ctx f.amps unit inner).run f.defineErrs
-        f := { f with specs := f.specs ++ [sd], defineErrs := errs }
-        ls := rem
-      else throw s!"expected `gadget …:`, `spec …:` or `program[q: …, c: …]:`, got: {t}"
-  -- A file of SHARED CELLS has no program, and `GRAMMAR.md` names `primer.prog` as
-  --   exactly that ("which every other file `use`s").  Demanding a program refused it.
-  unless sawProgram || !f.gadgets.isEmpty do
-    throw "no `program[q: …, c: …]:` section, and no `gadget` either — the file declares nothing"
-  -- RESOLVE THE RECORD BASE, ONCE, NOW THAT THE PROGRAM'S QUBIT WIDTH IS KNOWN.
-  -- Slots are written 0-based and private (`c[0]`, `c[i]`); the physical record wire is
-  -- `<program qubits> + k`, disjoint from the data band by construction.  Doing it here rather
-  -- than at each `c[…]` is what lets a GADGET body — parsed before `program[q: …]` is seen — use
-  -- the same 0-based spelling as the program.
-  -- THE BASE RESOLVES DIFFERENTLY FOR THE PROGRAM AND FOR A GADGET, and the asymmetry is the
-  -- encapsulation:
-  --   * THE PROGRAM owns the device, so its `c[k]` is the physical record wire `qubits + k`.
-  --     Records sit immediately above the data band, disjoint by construction.
-  --   * A GADGET is SHARED — the same library entry is inlined into programs of different widths —
-  --     so it cannot know any program's `qubits`.  Its `c[k]` is `k` in its OWN 0-based namespace,
-  --     and a gadget instantiated more than once takes an explicit base PARAMETER, which the
-  --     caller supplies.  That is allocation, and it is the caller's job.
-  -- EACH PROGRAM RESOLVES ITS OWN BASE.  `c[k]` is wire `<that program's qubits> + k`, and
-  -- with two programs in one file the two bases genuinely differ, so the substitution is per
-  -- program rather than once over a single `prog`.
-  f := { f with programs := f.programs.map (fun (d : ProgramDecl) =>
-                  { d with body    := d.body.substE [(recBaseVar, d.qubits)]
-                         , records := d.records.subst [(recBaseVar, d.qubits)] })
-              , gadgets := f.gadgets.map (fun d =>
-                  { d with body := dropRecBase d.body, cwidth := dropRecBaseE d.cwidth }) }
-  -- THE LEGACY FIELDS ARE THE FIRST PROGRAM.  Every consumer that reads `f.prog` predates
-  -- multi-program files and means "the program"; on the single-program files that is exactly what
-  -- it still is, and on `GE2021.prog` it is `ge2021Ideal`, the one its `spec` calls the
-  -- headline.  `f.programs` is the complete list and is what `checkFile` walks.
-  match f.programs.head? with
-  | none   => return f
-  | some d => return { f with prog := d.body, qubits := d.qubits, records := d.records
-                            , progName := d.name }
 
 end Exercise.Parser

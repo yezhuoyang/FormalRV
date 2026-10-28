@@ -1,8 +1,7 @@
 import FormalRV.QParamSpec.Parser.Declarations
 import FormalRV.QParamSpec.Parser.Expressions
-import FormalRV.QParamSpec.Parser.StatementsAndFile
-import FormalRV.QParamSpec.Parser.DeclarationChecks
-import FormalRV.QParamSpec.Parser.RecordBand
+import FormalRV.QParamSpec.Parser.StatementsAndSpecs
+import FormalRV.QParamSpec.Parser.FileAndChecks
 
 /-!
 # Parser for the `.prog` surface syntax
@@ -45,8 +44,7 @@ are closed and returned as an obligation otherwise, never assumed.
 
 `Declarations` holds the string helpers, the declarations a file carries and the refusal type.
 `Expressions` holds the `define` macro and the parsers of expressions, spec propositions,
-predicates and wire maps. `StatementsAndFile` parses statements, headers, `spec` and `define`
-declarations, `assumes`/`ensures` lines and whole files. `DeclarationChecks` holds the declaration checks and the
-record base across calls. `RecordBand` holds the record band across calls, `checkFile`,
-`parseChecked` and `seq` normalisation.
+predicates and wire maps. `StatementsAndSpecs` parses statements, headers, `spec` and `define`
+declarations and `assumes`/`ensures` lines. `FileAndChecks` holds `parseFile`, the declaration
+checks, the record base and band across calls, `checkFile`, `parseChecked` and `seq` normalisation.
 -/
