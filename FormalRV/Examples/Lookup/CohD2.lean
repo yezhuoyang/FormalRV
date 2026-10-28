@@ -1,58 +1,36 @@
-/-
-  FormalRV.Examples.Lookup.CohD2 — ★★★★★★ **THE `unaryQROMCoh` ROW OF `Lookup.prog`,
-  AT `d = 2`, AGAINST THE REAL LOWERING.**
-
-  ⚠⚠ NOTHING HERE IS NAMED `*_correct`: `scripts/surveys/survey_basis_rows.py` keys a row on that stem and
-  never inspects hypotheses.  Every theorem below that concludes `specTriple lkCohReq …` carries an
-  explicit hypothesis and says so in its name (`_of_lkSeg_row`, `_of_run_bounded`, `_of_residual`).
-
-  ★★★★★★ **THE FINDING.**  `unaryQROMCoh`'s body is ONE call to `unaryQROMSegCoh`, and at the
-  `d = 2` separated point the two ELABORATE TO THE SAME TERM — `lkCoh_elab_is_lkSeg_elab`, by `rfl`.
-  So the `unaryQROMCoh` row is not a second circuit obligation: it is the `u = 1` slice of the
-  sibling row, and §4 proves that as an implication valid for EVERY channel `C`
-  (`lkCoh_row_at_d2_of_lkSeg_row`).  Whatever closes `unaryQROMSegCoh` at `d = 2` closes this row
-  with no new circuit content.
-
-  ★ **MEASURED, NOT ARGUED** (this session, against the lowering dumped from Lean — the op list of
-  `elabAt lkGadgets aenvT 20 env2 lkCohBody`, `dim = 10`, `c_eval` per `Core/DensitySem.lean:46`,
-  `.measure q c ↦ Com.meas q (X c) cskip` and `.cif c b ↦ Com.meas c b' cskip` per
-  `GateLangLower.lean:108/112`):
-
-    exact branch-sum residual  (the §5 `lkCohResidual`)   1.804e-16   over y<4 × 5 α
-                                                          2.443e-15   over y<4 × 60 random complex α
-    marginal (`satisfiesKetStab`, the arm actually owed)   8.882e-16 / 1.243e-14
-    record-band diagonal of the run                       [0.125]×8   — MAXIMALLY MIXED
-    OLD full-`dim` density equality (the arm before the fix)          8.750e-01   ⇒ FALSE
-
-  ⇒ **THIS ROW IS TRUE, AND IT IS TRUE ONLY BECAUSE THE `| none =>` ARM WAS CORRECTED.**  The
-  8.75e-01 gap is exactly the record band the corrected arm forgets.
-
-  ★ CONTROLS (each must BREAK the marginal, and each does):
-    drop the whole `when` block            7.500e-01
-    drop only its CZ (`H;CX;H`)            6.896e-01
-    drop only its `X(ancBase+(d-1))`       7.500e-01
-    drop the `CCX`                         6.896e-01
-    swap the table (target at `T ≡ 2`)     1.000e+00
-    `assumes` at `|0⟩_q[ctlW]` not `|1⟩`   1.000e+00
-    drop ONE table `CX`                    1.000e+00
-    top record slot 9 → data wire 0        1.000e+00
-    ── and the one that must NOT break ──
-    relabel record slots 7 ↔ 9             8.882e-16   (the band is forgotten, so a permutation of
-                                                        it is invisible — the driver is not blind
-                                                        to everything, see the eight lines above)
-
-  ⚠⚠ **WHAT IS *NOT* PROVED, STATED PLAINLY.**  Every theorem concluding `specTriple lkCohReq …`
-  below is CONDITIONAL, and the residual is a statement about the CONCRETE channel `lkSegC`, never
-  `∀ C`.  So it cannot be vacuous — it is true or it is false — but the evidence that it is true is
-  NUMERICAL (the table above), not a proof.  The one hypothesis of `lkCoh_row_at_d2_of_lkSeg_row`
-  is the sibling row itself, and that is satisfiable at the real channel: sweeping
-  `elabAt lkGadgets aenvT 19 env2 lkSegBody` (which §1 proves is THE SAME TERM) over BOTH values of
-  the sibling's `u` binder gives `exact branchSum = 1.804e-16, marginal = 8.882e-16` at `u = 0` and
-  at `u = 1` alike.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.Lookup.SegCohD2
+
+/-!
+# The `unaryQROMCoh` row of `Lookup.prog` at `d = 2`
+
+This module states the `unaryQROMCoh` row at `d = 2` against the real lowering. The gadget's body is one call to
+`unaryQROMSegCoh`, and at this point the two elaborate to the same term (`lkCoh_elab_is_lkSeg_elab`,
+`lkCohC_is_lkSegC`), with the same wires and the sibling's assertions at `u = 1` (`cohInVec_eq`,
+`cohOutVec_eq`). So the row follows from the sibling row for every channel (`lkCoh_row_at_d2_of_lkSeg_row`),
+from a bounded run (`lkCoh_row_at_d2_of_run_bounded`) or from a residual (`lkCoh_row_at_d2_of_residual`,
+`lkCoh_row_at_d2_of_shared_residual`); each theorem names its hypothesis. It also proves that the point
+satisfies the gadget's `requires` and that the binder fits its band (`lkCoh_requires_holds_at_d2`,
+`lkCoh_binder_fits_its_band`).
+
+## Scope
+
+Every theorem concluding `specTriple lkCohReq …` is conditional; none is named `*_correct`. The
+residual `lkCohResidual` is about the concrete channel `lkSegC`, not `∀ C`, so it cannot be vacuous,
+but the evidence that it holds is numerical, not a proof. Against the lowering
+`elabAt lkGadgets aenvT 20 env2 lkCohBody` (`dim = 10`), the exact branch-sum residual is 1.804e-16
+over `y < 4` and five `α` (2.443e-15 over 60 random complex `α`), and the marginal owed by
+`satisfiesKetStab` is 8.882e-16 (1.243e-14). The record band `[7, 8, 9]` ends maximally mixed
+(diagonal 0.125), so a full-`dim` density equality fails by 0.875: the row holds only because the
+ensures is checked on the marginal, with the record band forgotten. The hypothesis of
+`lkCoh_row_at_d2_of_lkSeg_row` is satisfiable at the real channel: the sibling's residual gives the
+same figures at `u = 0` and `u = 1`.
+
+Controls: each mutation that must break the marginal does (dropping the `when` block, its CZ or its
+`X`, the `CCX` or one table `CX`; swapping the table; `assumes` at `|0⟩` on `ctlW`; moving the top
+record slot to a data wire: residual 0.69 to 1.0), while relabelling record slots 7 and 9, invisible
+once the band is forgotten, stays at 8.882e-16.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -65,7 +43,7 @@ namespace FormalRV.Examples.Lookup.CohD2
 
 open FormalRV.Examples.Lookup
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.SegCohD2
 open FormalRV.QParamSpec.QParamSpec
@@ -76,13 +54,13 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 
-/-! ## §1 THE BODY, THE FUEL, AND THE CHANNEL — pinned without a `.getD` default -/
+/-! ## §1 The body, the fuel, and the channel — pinned without a `.getD` default -/
 
 /-- the body of `unaryQROMCoh`, as the file parses it: ONE `call`. -/
 def lkCohBody : Circ :=
   ((lkGadgets.find? (fun g => g.name == "unaryQROMCoh")).map (·.body)).getD Circ.skip
 
-/-- ★ the body really is a single call, and its `segLen`/`segStride` arguments are `W` and `0` —
+/-- the body really is a single call, and its `segLen`/`segStride` arguments are `W` and `0` —
     which is why `env2` (`segLen = 2 = W`, `segStride = 0`) is the RIGHT circuit environment. -/
 theorem lkCohBody_is_one_call :
     lkCohBody =
@@ -97,10 +75,10 @@ theorem lkCoh_ground_fuel :
     isGround (elabAt lkGadgets aenvT 19 env2 lkCohBody) = false
       ∧ isGround (elabAt lkGadgets aenvT 20 env2 lkCohBody) = true := ⟨rfl, rfl⟩
 
-/-- ★★★★★★★ **THE ELABORATED TERMS ARE THE SAME TERM.**  `unaryQROMCoh` supplies
+/-- **THE ELABORATED TERMS ARE THE SAME TERM.**  `unaryQROMCoh` supplies
     `segLen := W`, `segStride := 0` and passes `ctlW`, `base`, `tOff`, `cb` straight through, so at
     `env2` its elaborate is the callee's elaborate ON THE NOSE — not "equivalent", EQUAL.
-    ⚠ This is what makes the whole row a corollary rather than a second proof. -/
+    This is what makes the whole row a corollary rather than a second proof. -/
 theorem lkCoh_elab_is_lkSeg_elab :
     elabAt lkGadgets aenvT 20 env2 lkCohBody = elabAt lkGadgets aenvT 19 env2 lkSegBody := rfl
 
@@ -109,25 +87,25 @@ theorem lkCoh_elab_is_lkSeg_elab :
 theorem lkCoh_lowering_is_total :
     ((elabAt lkGadgets aenvT 20 env2 lkCohBody).toBaseCom aenvT 10 env2 0).isSome = true := rfl
 
-/-- ★★★★★★ **THE CHANNEL — AND IT IS THE SIBLING'S CHANNEL, `lkSegC`.**
-    ⚠ THIS IS THE SHARED PIN.  `lookup` calls `unaryQROMCoh` at `cb = ctlW + 1` (`lkProgC_pin`),
+/-- **THE CHANNEL — AND IT IS THE SIBLING'S CHANNEL, `lkSegC`.**
+    THIS IS THE SHARED PIN.  `lookup` calls `unaryQROMCoh` at `cb = ctlW + 1` (`lkProgC_pin`),
     which at this layout is `6 + 1 = 7` — i.e. `env2` — so the `lookup` row may cite `lkSegC` as the
     channel of its callee without elaborating anything of its own. -/
 theorem lkCohC_is_lkSegC :
     (elabAt lkGadgets aenvT 20 env2 lkCohBody).toBaseCom aenvT 10 env2 0 = some lkSegC := by
   rw [lkCoh_elab_is_lkSeg_elab]; exact lkSegC_is_the_lowering
 
-/-- ★ …and the CIRCUIT's record band is the three wires `[7,8,9]`, written and read.
-    ⚠ At the GROUND fuel 20, not at 19 (`comReady`'s window — `lkSeg_comReady_is_not_ground`). -/
+/-- …and the CIRCUIT's record band is the three wires `[7,8,9]`, written and read.
+    At the GROUND fuel 20, not at 19 (`comReady`'s window — `lkSeg_comReady_is_not_ground`). -/
 theorem lkCoh_recLits_at_d2 : recLits (elabAt lkGadgets aenvT 20 env2 lkCohBody) = [7, 8, 9] := by
   decide
 
 theorem lkCoh_cifLits_at_d2 : cifLits (elabAt lkGadgets aenvT 20 env2 lkCohBody) = [7, 8, 9] := by
   decide
 
-/-! ## §2 THE TWO ASSERTIONS, OFF THE PARSE
+/-! ## §2 The two assertions, off the parse
 
-⚠ `unaryQROMCoh`'s kets are NOT `lkSegKet` at `u = 1` syntactically: the `ctlW` wire is a
+`unaryQROMCoh`'s kets are NOT `lkSegKet` at `u = 1` syntactically: the `ctlW` wire is a
 `Writer.ketConst true` (a CONSTANT), and the `ensures` reads `T[tOff+base+k]` with no `u *` factor.
 §4 proves they DENOTE the same states; here they are pinned to the file. -/
 
@@ -173,7 +151,7 @@ noncomputable def lkCohPreKet : Ket :=
 theorem lkCohPreKet_is_the_parse : lkCohReq.assumes = some { ket := lkCohPreKet } := rfl
 
 /-- the context `underBinders` hands the body — `∀ y < 2^W . ∀α .`, in that order.
-    ⚠ TWO binders, not three: `unaryQROMCoh` has no `u`. -/
+    TWO binders, not three: `unaryQROMCoh` has no `u`. -/
 noncomputable def cohCtxAt (jy : Nat) (g : ℕ → ℂ) : Ctx :=
   { (ctx2.withVar "y" ((jy : Nat) : ℂ)) with
       amps := ("α", g) :: (ctx2.withVar "y" ((jy : Nat) : ℂ)).amps }
@@ -184,12 +162,12 @@ noncomputable def cohInVec (jy : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) 
 noncomputable def cohOutVec (jy : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ :=
   Ket.toVec lkDefs 64 (cohCtxAt jy g) 10 lkCohKet
 
-/-! ## §3 THE BAND, FROM BOTH SIDES, AT THE SAME POINT
+/-! ## §3 The band, from both sides, at the same point
 
-★ §1 computed the record slots the ELABORATED CIRCUIT writes (`[7,8,9]`); here is the set of wires
+§1 computed the record slots the ELABORATED CIRCUIT writes (`[7,8,9]`); here is the set of wires
 the `ensures` does NOT name, and it is the same list. -/
 
-/-- ⚠ `Ket.wires` reads the BANDS, and no band of this block mentions `y` or `α` — so the named set
+/-- `Ket.wires` reads the BANDS, and no band of this block mentions `y` or `α` — so the named set
     is the same at every point of the `∀` prefix, which is what lets ONE `rs` serve the whole row. -/
 theorem lkCoh_wires_at_d2 (jy : Nat) (g : ℕ → ℂ) :
     Ket.wires lkDefs 64 (cohCtxAt jy g) lkCohKet
@@ -203,13 +181,13 @@ theorem lkCoh_restWires_at_d2 (jy : Nat) (g : ℕ → ℂ) :
     restWires 10 (Ket.wires lkDefs 64 (cohCtxAt jy g) lkCohKet) = [7, 8, 9] := by
   rw [lkCoh_wires_at_d2]; decide
 
-/-- ★ the SPEC-side band of the two rows coincides, wire for wire. -/
+/-- the SPEC-side band of the two rows coincides, wire for wire. -/
 theorem lkCoh_wires_eq_lkSeg_wires (jy : Nat) (g : ℕ → ℂ) :
     Ket.wires lkDefs 64 (cohCtxAt jy g) lkCohKet
       = Ket.wires lkDefs 64 (ctxAt jy 1 g) lkSegKet := by
   rw [lkCoh_wires_at_d2, lkSeg_wires_at_d2]
 
-/-! ## §4 ★★★★★★ THE TWO ASSERTIONS DENOTE THE SIBLING'S, AT `u = 1`
+/-! ## §4 The two assertions denote the sibling's, at `u = 1`
 
 `Writer.ketConst true` on the ONE-wire band `q[ctlW]` and `Writer.ketE (.var "u")` at `u = 1` write
 the same bit (`writeBits [6] 1 = setAt · 6 (Nat.testBit 1 0)`); and `xorLow(W, y, u * T[…])` at
@@ -228,14 +206,14 @@ theorem cohOutVec_eq (jy : Nat) (g : ℕ → ℂ) : cohOutVec jy g = outVec jy 1
     Band.wires, SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits,
     setAt, find_bit, find_xorLow, cmpHolds]
 
-/-! ## §5 ★★★★★★★ THE ROW, THREE WAYS — and none of them hides an unbounded binder
+/-! ## §5 The row, three ways — and none of them hides an unbounded binder
 
-⚠⚠ **THE BOUND IS PART OF THE CLAIM.**  `specTriple`'s prefix here is `∀ y < 2^W . ∀α`; the sibling
+**THE BOUND IS PART OF THE CLAIM.**  `specTriple`'s prefix here is `∀ y < 2^W . ∀α`; the sibling
 lane shipped, and then deleted, a reduction whose proof opened that prefix with `intro jy _ …` and
 THREW THE BOUND AWAY — at which point no channel satisfied the hypothesis
 (`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable`).  Every `intro` below keeps its bound. -/
 
-/-- ★★★★★★★ **THE ROW IS A COROLLARY OF THE SIBLING ROW — FOR EVERY CHANNEL.**
+/-- **THE ROW IS A COROLLARY OF THE SIBLING ROW — FOR EVERY CHANNEL.**
     No circuit fact, no numerics, no extra hypothesis: `unaryQROMCoh` at `d = 2` is exactly the
     `u = 1` slice of `unaryQROMSegCoh` at `d = 2`. -/
 theorem lkCoh_row_at_d2_of_lkSeg_row (C : BaseCom 10)
@@ -256,9 +234,9 @@ theorem lkCoh_row_at_d2_of_lkSeg_row (C : BaseCom 10)
   rw [lkCoh_restWires_at_d2 jy g, cohInVec_eq, cohOutVec_eq]
   exact hs'
 
-/-- ★★★★★★ **THE DIRECT REDUCTION**, for a lane that would rather discharge the circuit fact than
+/-- **THE DIRECT REDUCTION**, for a lane that would rather discharge the circuit fact than
     the sibling row.  Identical to `SegCohD2.lkSeg_row_at_d2_of_run_bounded` with the `u` binder
-    dropped.  ⚠ `h`'s `jy` is BOUNDED. -/
+    dropped.  `h`'s `jy` is BOUNDED. -/
 theorem lkCoh_row_at_d2_of_run_bounded (C : BaseCom 10)
     (h : ∀ jy < 4, ∀ g : ℕ → ℂ,
       c_eval C (cohInVec jy g * (cohInVec jy g)ᴴ)
@@ -276,7 +254,7 @@ theorem lkCoh_row_at_d2_of_run_bounded (C : BaseCom 10)
     rw [show (2 ^ 3 : Nat) = 8 from rfl]
     exact lkSeg_branch_core_always_exists _
 
-/-- ★★★★★★★ **THE EXACT REMAINING OBLIGATION for `unaryQROMCoh` at `d = 2`**, against the block's
+/-- **THE EXACT REMAINING OBLIGATION for `unaryQROMCoh` at `d = 2`**, against the block's
     OWN channel `lkSegC` (`lkCohC_is_lkSegC`) — not `∀ C`.
     Numerically true: worst residual `1.804e-16` over `jy < 4` and five `α`, `2.443e-15` over 60
     random complex `α`. -/
@@ -290,7 +268,7 @@ theorem lkCoh_row_at_d2_of_residual (h : lkCohResidual) :
     specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC :=
   lkCoh_row_at_d2_of_run_bounded lkSegC h
 
-/-- ★★★★★ **AND IT IS THE `ju = 1` SLICE OF THE SIBLING'S RESIDUAL** — literally, by the two
+/-- **AND IT IS THE `ju = 1` SLICE OF THE SIBLING'S RESIDUAL** — literally, by the two
     denotation bridges.  So `SegCohD2.lkSegResidual` discharges BOTH rows. -/
 theorem lkCohResidual_of_lkSegResidual (h : lkSegResidual) : lkCohResidual := by
   intro jy hjy g
@@ -301,7 +279,7 @@ theorem lkCoh_row_at_d2_of_lkSeg_residual (h : lkSegResidual) :
     specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC :=
   lkCoh_row_at_d2_of_residual (lkCohResidual_of_lkSegResidual h)
 
-/-- ★★★★★★ **THE SAME RESIDUAL IN THE SIBLING LANE'S OWN VOCABULARY** — not one name from §2
+/-- **THE SAME RESIDUAL IN THE SIBLING LANE'S OWN VOCABULARY** — not one name from §2
     occurs, so this is the form the `unaryQROMSegCoh` lane (and, through `lkProgC_pin`'s
     `cb = ctlW + 1`, the `lookup` lane) can paste without importing this file's definitions. -/
 noncomputable def lkCohResidualShared : Prop :=
@@ -323,13 +301,13 @@ theorem lkCoh_row_at_d2_of_shared_residual (h : lkCohResidualShared) :
     specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC :=
   lkCoh_row_at_d2_of_residual (lkCohResidual_iff_shared.mpr h)
 
-/-! ## §6 ★★★★★★ THE POINT IS ADMITTED, AND THE BINDER CANNOT OVERFLOW ITS BAND
+/-! ## §6 The point is admitted, and the binder cannot overflow its band
 
-⚠⚠ **THE FIRST HALF IS THE ANTI-VACUITY CHECK THE SIBLING LANE LEARNED THE HARD WAY.**  A reduction
+**The first half is the anti-vacuity check.**  A reduction
 stated at a parameter point the block's own `requires` REFUSES is worth nothing; `lkCollideCtx` and
 `lkOverflowCtx` (`Proof.lean` §4) are two such points on this very file.  `ctx2` is not one. -/
 
-/-- ★★★★★★ **EVERY CONJUNCT OF `unaryQROMCoh`'s `requires` HOLDS AT `ctx2`.**
+/-- **EVERY CONJUNCT OF `unaryQROMCoh`'s `requires` HOLDS AT `ctx2`.**
     `d=2, W=2, addr [0,1], anc [2,3], pos [4,5], ctl 6, cb 7, records [7,8,9], dim 10`. -/
 theorem lkCoh_requires_holds_at_d2 : SProp'.holds lkDefs 64 ctx2 lkCohReq.requires := by
   have hd : SExpr.evalF lkDefs 64 ctx2 (SExpr.var "d") = ((2:Nat):ℂ) := valN_var _ _ _ _ _ rfl
@@ -347,32 +325,32 @@ theorem lkCoh_requires_holds_at_d2 : SProp'.holds lkDefs 64 ctx2 lkCohReq.requir
   have hdim : SExpr.evalF lkDefs 64 ctx2 (SExpr.var "dim") = ((10:Nat):ℂ) :=
     valN_var _ _ _ _ _ rfl
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hd (by omega)
-  · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hW (by omega)
-  · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hps (by omega)
+  · exact holds_le _ _ _ _ _ 1 2 (evalF_lit_any _ _ _ _) hd (by omega)
+  · exact holds_le _ _ _ _ _ 1 2 (evalF_lit_any _ _ _ _) hW (by omega)
+  · exact holds_le _ _ _ _ _ 1 1 (evalF_lit_any _ _ _ _) hps (by omega)
   · intro k _
     refine holds_lt _ _ _ _ _ 1 4 ?_ ?_ (by omega)
     · refine valN_idx _ _ _ _ _ (0 + 0 + k) ?_
-      refine valN_add _ _ _ _ _ (0 + 0) k ?_ (valN_var _ _ _ _ _ rfl)
-      exact valN_add _ _ _ _ _ 0 0 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
-    · exact valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)
-  · exact holds_le _ _ _ _ _ 2 2 (valN_add _ _ _ _ _ 0 2 hab hd) hanc (by omega)
-  · exact holds_le _ _ _ _ _ 4 4 (valN_add _ _ _ _ _ 2 2 hanc hd) hpb (by omega)
+      refine evalF_add_nat _ _ _ _ _ (0 + 0) k ?_ (valN_var _ _ _ _ _ rfl)
+      exact evalF_add_nat _ _ _ _ _ 0 0 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
+    · exact valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)
+  · exact holds_le _ _ _ _ _ 2 2 (evalF_add_nat _ _ _ _ _ 0 2 hab hd) hanc (by omega)
+  · exact holds_le _ _ _ _ _ 4 4 (evalF_add_nat _ _ _ _ _ 2 2 hanc hd) hpb (by omega)
   · exact holds_le _ _ _ _ _ 6 6
-      (valN_add _ _ _ _ _ 4 2 hpb (valN_mul _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
+      (evalF_add_nat _ _ _ _ _ 4 2 hpb (evalF_mul_nat _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 6 10 hcw hdim (by omega)
   -- ✅ the `ctlW < cb` repair: `6 < 7`, i.e. `cb = ctlW + 1`, which is what `lkProgC_pin` shows
   --    the reader injects.  Before the repair this clause was absent and `cb = 0` was admissible.
   · exact holds_lt _ _ _ _ _ 6 7 hcw hcb (by omega)
   · exact holds_le _ _ _ _ _ 10 10
-      (valN_sub _ _ _ _ _ 11 1 (valN_add _ _ _ _ _ 7 4 hcb
-        (valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) hd)) (valN_lit _ _ _ _) (by omega))
+      (valN_sub _ _ _ _ _ 11 1 (evalF_add_nat _ _ _ _ _ 7 4 hcb
+        (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) hd)) (evalF_lit_any _ _ _ _) (by omega))
       hdim (by omega)
 
-/-- ★★★★★ **THE BINDER CANNOT OVERFLOW THE BAND ITS VALUE IS WRITTEN INTO.**
+/-- **THE BINDER CANNOT OVERFLOW THE BAND ITS VALUE IS WRITTEN INTO.**
     `y` ranges over `[0, 2^W)` and the `assumes` writes it into the `posStride`-strided band, which
     has exactly `W` wires — so `writeBits` loses no bit of `y` and two distinct binder points never
-    share an input state.  ⚠ THAT IS THE EXACT PROPERTY the deleted `lkSeg_row_at_d2_of_run` broke:
+    share an input state.  THAT IS THE EXACT PROPERTY the deleted `lkSeg_row_at_d2_of_run` broke:
     its `∀ ju : Nat` reached `ju = 2` while `|u⟩_q[ctlW]` is ONE wire (`2^1 = 2 ≤ 2`), so
     `inVec jy 0 = inVec jy 2` with two different targets and NO channel satisfied it
     (`SegCohD2.lkSeg_inVec_collides_u0_u2`). -/

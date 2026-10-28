@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LookupContract
 
-/-! Compose the fourth-loop lookup with the actual arithmetic, readout and inline fixup.
-The ANF array determines the operand; no intended lookup value is silently assumed. -/
+/-!
+# Fourth-loop lookup composed with the arithmetic, readout and fixup
+
+This module composes the fourth-loop lookup with the actual arithmetic, readout and inline fixup. The ANF
+array determines the operand `operand`; no intended lookup value is silently assumed. `frame` is the lookup's
+frame, `frame_disjoint` shows that the lookup leaves every later arithmetic input and fresh record untouched,
+and `handoff` that the child postcondition supplies the operand expected by the arithmetic row.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -90,7 +96,7 @@ theorem handoff (v : String → Nat) (h : StepGuard v) (addr a b : Nat) :
     intro p hp
     rcases List.mem_append.mp hp with hp | hp
     · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
-      exact HoareLookupCells.owned_fit (values v) (lookup_layout v h) false q hq
+      exact HoareLookupContract.owned_lt (values v) (lookup_layout v h) false q hq
     · exact frame_fit v h b p hp
   apply satCells_of_sub _ L _ hL ?_ ρ (satCells_append hρ hf)
   intro p hp

@@ -2,14 +2,19 @@ import FormalRV.Shor.EkeraHastad.EkeraEndToEnd
 import FormalRV.Shor.CFS.EkeraFibreEnergy
 
 /-!
-The Ekerå–Håstad integer-label distribution still has probability at least `1/8`
-of a good pair after excluding first word zero. This strengthens the historical
-analytic theorem to match the nonzero event declared by the audit sources.
+# Ekerå–Håstad success probability on the nonzero event
 
-The proof reuses the existing good-pair count and fibre-count inequality. Removing
-zero loses one generic lower-bound term. The distinct good first word `2^m` has
-zero centered residue, so its phases agree exactly and it supplies two such terms.
-This is an analytic theorem, not a modular-oracle or parsed-program correctness claim.
+This module proves that the Ekerå–Håstad integer-label distribution has probability at least `1/8` of a
+good pair after excluding first word zero (`eh_nonzero_good_probability_ge_eighth`,
+`eh_nonzero_good_event_ge_eighth`, with the `1/6` forms `eh_nonzero_good_probability_ge_sixth` and
+`eh_nonzero_good_event_ge_sixth`). This strengthens `ehShor_per_run_ge_eighth` to match the nonzero event
+declared by the audit sources.
+
+The proof reuses the good-pair count and the fibre-count inequality. Removing zero loses one generic
+lower-bound term. The distinct good first word `2^m` has zero centered residue (`special_word_good`,
+`special_word_residue_zero`), so its phases agree exactly and it supplies two such terms
+(`ehProb_ge_double_of_zero`). This is an analytic theorem, not a modular-oracle or parsed-program
+correctness claim.
 -/
 
 set_option autoImplicit false

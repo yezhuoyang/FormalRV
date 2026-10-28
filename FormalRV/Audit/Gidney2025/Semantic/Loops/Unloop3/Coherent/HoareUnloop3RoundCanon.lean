@@ -1,11 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundUse
 
 /-!
-The round's admission cells for its two halves, and the canonical reading of an
-admitted label as a half's member label. A label meeting HalfA's cells is HalfA's member at its
-own spectator word, window and residue with accumulator `0`; a label meeting HalfB's cells is
-HalfB's member at its own words. The halves' exit maps change a label only on the accumulator
-rail and the half's record band.
+# Round admission cells and canonical half members
+
+This module gives the round's admission cells for its two halves (`cellsA`, `cellsB`, spelled out by `ZA` and
+`ZB`), and the canonical reading of an admitted label as a half's member label. A label meeting HalfA's cells
+is HalfA's member at its own spectator word, window and residue with accumulator `0` (`canonA`); a label
+meeting HalfB's cells is HalfB's member at its own words (`canonB`). The halves' exit maps change a label only
+on the accumulator rail and the half's record band.
 -/
 
 set_option autoImplicit false
@@ -18,7 +20,6 @@ namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
-open HoareConstAddCoherent (mem_strideWires)
 open ReadoutGraphSupport (Meets)
 
 /-! ### Words read off a label -/
@@ -44,12 +45,9 @@ theorem meets_zc (ws : List Nat) (f : Nat → Bool) :
   unfold Meets zc
   simp
 
-/-- The bits of a word on consecutive wires. -/
-def wc (a n m : Nat) : List (Nat × Bool) := (List.range n).map (fun t ↦ (a + t, m.testBit t))
-
 theorem meets_wc (a n m : Nat) (f : Nat → Bool) :
-    Meets (wc a n m) f ↔ ∀ t < n, f (a + t) = m.testBit t := by
-  unfold Meets wc
+    Meets (QParamSpec.Hoare.wordBandCells a n m) f ↔ ∀ t < n, f (a + t) = m.testBit t := by
+  unfold Meets QParamSpec.Hoare.wordBandCells
   simp
 
 theorem meets_append (L M : List (Nat × Bool)) (f : Nat → Bool) :
@@ -70,7 +68,7 @@ def cellsA (v : String → Nat) : List (Nat × Bool) :=
 
 /-- HalfB's cells: its saved bits and its clear wires (not its accumulator rail). -/
 def cellsB (v : String → Nat) : List (Nat × Bool) :=
-  wc (slotB0 v) (v "W3b") (v "ms") ++ zc [flag v] ++
+  QParamSpec.Hoare.wordBandCells (slotB0 v) (v "W3b") (v "ms") ++ zc [flag v] ++
     zc (strideWires (v "helpBase" + 2) 3 (v "ell" + 1)) ++
     zc (strideWires (v "helpBase") 3 (v "ell" + 1)) ++
     zc (strideWires (v "ppBase") 1 (2 ^ (2 * v "w3"))) ++
@@ -146,7 +144,7 @@ theorem at_off (P : Nat → Bool) (a q : Nat) (h : a ≤ q) (hP : P (a + (q - a)
     false = P q := by
   rw [show a + (q - a) = q by omega] at hP; exact hP.symm
 
-/-- ★ A label meeting HalfA's cells is HalfA's member at its own words, accumulator `0`. -/
+/-- A label meeting HalfA's cells is HalfA's member at its own words, accumulator `0`. -/
 theorem canonA (v : String → Nat) (f : Nat → Bool) (hf : Meets (cellsA v) f) (q : Nat)
     (hq : q < v "dim") :
     hLab v (bitWord f (v "dim")) (xW v f) (rW v f) 0 q = f q := by
@@ -205,7 +203,7 @@ theorem canonA (v : String → Nat) (f : Nat → Bool) (hf : Meets (cellsA v) f)
   unfold hEnd at c10
   exact at_off f _ q (by omega) (z.band _ (by omega))
 
-/-- ★ A label meeting HalfB's cells is HalfB's member at its own words. -/
+/-- A label meeting HalfB's cells is HalfB's member at its own words. -/
 theorem canonB (v : String → Nat) (f : Nat → Bool) (hf : Meets (cellsB v) f) (q : Nat)
     (hq : q < v "dim") :
     hLabB v (v "ms") (bitWord f (v "dim")) (xW v f) (rW v f) (aW v f) q = f q := by

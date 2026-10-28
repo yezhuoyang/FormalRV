@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft
 
-/-! Arithmetic leaf prices independent of the third-loop body and its resource row.
-The declaration names and proof terms are retained from Resource.Loop3. -/
+/-!
+# Gidney 2025 modular-adder leaf prices
+
+This module prices the arithmetic leaves that the third loop's step calls, independently of the third loop's
+body and its resource row: it pins and prices `gidneyModAddSub` (`gidneyModAddSub_defines`,
+`gidneyModAddSub_elab_cost`) and `gidneyModAddBackRec` (`gidneyModAddBackRec_defines`,
+`gidneyModAddBackRec_elab_cost`), and defines the step core's cost `l3StepCoreCost`. The declaration names
+and proof terms are those of the third-loop resource module. `HoareLoop3A2Cost` builds on it.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -21,7 +28,7 @@ theorem gidneyModAddSub_defines :
           [GExpr.add (.var "bits") (.lit 1), .var "cb"] MapExpr.idM :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★ a ONE-CALL wrapper: `gidneyModAddSub(bits)` IS `gidneyAddNoCarry(bits+1)`, so it costs
+/-- a ONE-CALL wrapper: `gidneyModAddSub(bits)` IS `gidneyAddNoCarry(bits+1)`, so it costs
     `gidneyAddNoCarry`'s vector at `n = bits + 1` and needs exactly one more fuel level. -/
 theorem gidneyModAddSub_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j : Nat)
@@ -60,10 +67,10 @@ theorem gidneyModAddBackRec_defines :
                                        (.lit 2))))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ★★ **THE PERSISTENT-SLOT TWIN COSTS WHAT THE LOCAL-SLOT ONE COSTS.**  `gidneyModAddBackRec`
+/-! **THE PERSISTENT-SLOT TWIN COSTS WHAT THE LOCAL-SLOT ONE COSTS.**  `gidneyModAddBackRec`
 differs from `gidneyModAddBack` in ONE place — the measurement lands at `c[cb + rOff]` instead of
 `c[cb + bits]` — and `Circ.costN?` prices by CONSTRUCTOR, never by slot, so the vector is
-`backCost` unchanged.  ⚠ Said as a theorem, not as a remark: the two are different `.prog` units
+`backCost` unchanged.  Said as a theorem, not as a remark: the two are different `.prog` units
 and a shared price is a claim about the cost walk, not about the text. -/
 set_option maxHeartbeats 1000000 in
 theorem gidneyModAddBackRec_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)

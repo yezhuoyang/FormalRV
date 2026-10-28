@@ -1,5 +1,13 @@
 import FormalRV.Compile.Lowering.Calls.PublicCall
 
+/-!
+# Public-call arguments exported by the compiler
+
+This module holds, as data, the `arguments` of the public-call example exported by
+`compiler/test/public_calls.ml`: for each call, the callee name, its formal list and the actual compiler
+input and output arguments before the callee formals are installed.
+-/
+
 namespace FormalRV.Examples.PublicCalls
 
 open FormalRV.QEC.Parametric (IdxExpr)

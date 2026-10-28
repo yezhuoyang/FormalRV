@@ -1,10 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTAdmission
 import FormalRV.Audit.CainXu2026.Semantic.Composition.FrameInEnsures
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 
-/-! The actual modexp postcondition feeds the coherent IQFT row. Old measurement records
-are retained in the real run and forgotten only in the assertion's comparison. -/
+/-!
+# Cain–Xu modexp postcondition into the IQFT row
+
+This module feeds the modexp postcondition of the Cain–Xu program into the coherent IQFT row. `modCtx` is
+the context of the renamed formals at program statement 5, including the physical record base, `modValues`
+its numeric values, and `modCtx_values` relates the two. Old measurement records are retained in the real
+run and forgotten only in the assertion's comparison.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 12000

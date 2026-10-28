@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Uma
 
+/-!
+# Full-state row of `relocUmaChainRev` from the `cuccaroUMA` contract
+
+This module parses the `relocUmaChainRev` gadget of `GE2021.prog` and proves its row using only
+`uma_parsedCall` for each trip's command. The row starts where the `relocMajChain` row ends and ends at
+the sum word `addQ`; the UMA ripple (`umaInv`, `umaInv_final`, `uchain_bits`) is about the spec map and
+the arithmetic carry. The parent's loop is lowered to opaque calls in `uchain_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -14,7 +23,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx MGeom mReq)
@@ -314,14 +323,14 @@ theorem chain_requires_of (F : Nat) (c : Ctx) {dim n accBase addBase : Nat}
     (h : ChainCtx c dim n accBase addBase) (L : Layout dim n accBase addBase) :
     SProp'.holds newDefs F c newChain.requires := by
   rw [chain_requires]
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.n) L.positive,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc)
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n) L.positive,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc)
       (valN_var _ _ _ _ _ h.n)) (valN_var _ _ _ _ _ h.add) L.sep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (valN_lit _ _ _ _))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ h.dim) L.fits⟩
 
-/-- ★★ **`relocUmaChainRev` FROM THE UMA ROW.** -/
+/-- **`relocUmaChainRev` FROM THE UMA ROW.** -/
 theorem uchain_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
     (hc : ChainCtx c dim n accBase addBase) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

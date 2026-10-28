@@ -65,7 +65,7 @@ theorem src_gadgets_ok : gadgetsOKB sourceGadgets = true := by
 theorem src_callOK : callOK sourceGadgets sourceProgram = true := by
   qppm_kernel_rfl
 
-/-- ★★ **The slot conditions of P2b on `Shor.prog` at the witness**: every control site's control
+/-- **The slot conditions of P2b on `Shor.prog` at the witness**: every control site's control
 below 27 and outside `Wadd`, every window's copy wire in the current clean set, every `CCX`
 scratch clean, every twin present and equal to `ctrlOneG` of its callee, the twin formals fresh,
 and each controlled body's execution well typed and off its control and `Wadd`. -/
@@ -74,7 +74,7 @@ theorem prog_checked :
       sourceProgram = true := by
   qppm_kernel_rfl
 
-/-- ★ The source program names none of the added wires. -/
+/-- The source program names none of the added wires. -/
 theorem src_wires :
     (srcChk sourceGadgets [] 27 100 witness 0 sourceProgram).map
       (fun r ↦ Wadd.all (fun w ↦ !r.1.contains w)) = some true := by
@@ -102,7 +102,7 @@ theorem outer_scratch_unused :
       sourceProgram = true := by
   qppm_kernel_rfl
 
-/-- ★★★★ **P2b on `Shor.prog`, at the witness**: every execution of the control-eliminated program
+/-- **P2b on `Shor.prog`, at the witness**: every execution of the control-eliminated program
 has an execution of the source as written, with the same channel on every state clean on `Wadd`. -/
 theorem shor_ctrlElim_sound (dim : Nat) (hdim : 27 ≤ dim) {P : BaseCom dim}
     (hP : GAt elaborated.1 [] dim witness 0 elaborated.2 P) :
@@ -126,7 +126,7 @@ theorem shor_ctrlElim_sound (dim : Nat) (hdim : 27 ≤ dim) {P : BaseCom dim}
     rw [hs, Option.map_some, Option.some.injEq] at h
     exact noTouch_of_b hsrc hdim src_callOK hs h C hC
 
-/-- ★★★★★ **`Shor.qppm` at the witness means `Shor.prog` as written, on inputs clean on the added
+/-- **`Shor.qppm` at the witness means `Shor.prog` as written, on inputs clean on the added
 wires.**  For the compiled library `L` and body `T` whose printed forms are the artifact: whenever
 the footprint fits, the artifact's channel `actual`, the control-eliminated source's channel `Cs`
 and the source's channel `C` (with its `ctrl` nodes) satisfy the observable capsule against `Cs`,

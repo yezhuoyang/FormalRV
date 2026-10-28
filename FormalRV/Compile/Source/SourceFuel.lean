@@ -1,7 +1,13 @@
 import FormalRV.Compile.Execution.SourceExecution
 
-/-! Successful static source expansion is stable under additional call fuel. The condition
-checks every retained runtime branch; an unvisited exhausted call is not silently certified. -/
+/-!
+# Source expansion stable under additional call fuel
+
+This module proves that successful static source expansion is stable under additional call fuel
+(`expand_add`, `expand_le`, `eval_le`, with `body_stable`). The condition `ready` checks every retained
+runtime branch (`ready_sequence`); an unvisited exhausted call is not silently certified.
+-/
+
 namespace FormalRV.Compile.SourceFuel
 
 open FormalRV.QParamPPM Instrument SourceExecution

@@ -3,8 +3,14 @@ import FormalRV.Audit.CainXu2026.Semantic.Preparation.HoarePreparationModExp
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInputLayout
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpTables
 
-/-! The six-statement chain's output is the per-bit inverse QFT of the arithmetic reference: the
-`nA + ehL` exponent wires are read one bit at a time (`cxIQFTRead(1, expWire, p, nA)`). -/
+/-!
+# Cain–Xu Fourier reference
+
+This module defines `fourierDensity`, the output of the six-statement chain as a reference state: the
+per-bit inverse QFT (`giqftMat`) of the arithmetic reference `arithmeticVector`, reading the `nA + ehL`
+exponent wires one bit at a time (`cxIQFTRead(1, expWire, p, nA)`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

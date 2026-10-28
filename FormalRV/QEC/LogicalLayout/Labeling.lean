@@ -1,28 +1,18 @@
-/-
-  FormalRV.QEC.LogicalLayout.Labeling
-  ───────────────────────────────────
-  **HONEST LABELING of PPM programs over declared code blocks.**
-
-  Under the consecutive numbering (`GlobalIndex`), labeling a PPM program
-  CHANGES NOTHING: the program's wires already are the global logical
-  indices, so every existing PPM theorem (semantics, counts, lowering)
-  applies verbatim.  This file supplies the VIEW and its obligations:
-
-    • `PPMStmt.qubits` / `PPMProg.qubits` — the wires a program touches,
-      with `qubits ⊆ [0, width)`;
-    • `supports blocks p` — the decidable fitting check
-      `width p ≤ capacity` (every touched wire has a label);
-    • **`labeled_exactly_one`** — under `supports`, every touched wire is
-      EXACTLY ONE logical qubit of exactly one block (valid, round-trips,
-      injective across wires);
-    • the labeled views the QEC lowering will consume: `labeledProduct`
-      (per-factor addresses), `slotsInBlock` (a joint operator's footprint
-      inside one block), `blocksTouched` (which blocks a joint measurement
-      spans — the surgery planning datum);
-    • a renderer: `Measure X[C422₀.1]·Z[BB₁.0]`.
--/
 import FormalRV.QEC.LogicalLayout.GlobalIndex
 import FormalRV.PPM.Syntax.Program
+
+/-!
+# Labeling the wires of a PPM program by logical qubits of code blocks
+
+Under the consecutive numbering of `GlobalIndex`, the wires of a PPM program already are the global
+logical indices, so labeling changes no program and every PPM theorem applies unchanged; this module
+supplies the labeled view. It defines the wires a statement or program touches (`stmtQubits`,
+`progQubits`), all below the program's width (`progQubits_lt_width`), and the decidable fitting
+check `supports blocks p`, under which `labeled_exactly_one` and `labeling_inj` show that every
+touched wire is exactly one valid logical qubit of exactly one block, injectively. It also defines
+the views the QEC lowering consumes, `labeledProduct`, `slotsInBlock` and `blocksTouched`, and a
+renderer (`renderProg`) that prints statements such as `Measure X[C422₀.1]·Z[BB₁.0]`.
+-/
 
 namespace FormalRV.QEC.LogicalLayout
 
@@ -44,7 +34,7 @@ def stmtQubits : PPMStmt → List Nat
   | .frame P => productQubits P
   | .correct _ thn els => productQubits thn ++ productQubits els
   | .correctQ _ thn els => productQubits thn ++ productQubits els
-  -- ★ a record names classical slots; it touches no qubit.
+  -- a record names classical slots; it touches no qubit.
   | .record .. => []
   | .useT q => [q]
   | .useCCZ a b c => [a, b, c]
@@ -113,7 +103,7 @@ theorem progQubits_lt_width (p : PPMProg) :
       · have := stmtQubits_lt_width st q hq; omega
       · have := ih q hq; omega
 
-/-! ## §2. The fitting check and THE LABELING THEOREM. -/
+/-! ## §2. The fitting check and the labeling theorem. -/
 
 /-- **The decidable fitting check**: every wire of the program has a
 logical-qubit label (the program fits in the declared blocks). -/
@@ -196,7 +186,7 @@ def renderStmt (blocks : List CodeBlock) : PPMStmt → String
       s!"p{dst} = Measure {renderProduct blocks P}"
   | .measureSel _ dst Pt Pe =>
       s!"p{dst} = MeasureIf … then {renderProduct blocks Pt} else {renderProduct blocks Pe}"
-  -- ★ `c` is the higher program's record register, `p` is PPM's own — see `PPMStmt.record`.
+  -- `c` is the higher program's record register, `p` is PPM's own — see `PPMStmt.record`.
   | .record dst src => s!"c{dst} := p{src}"
   | .measureSel2 _ _ dst P00 P01 P10 P11 =>
       s!"p{dst} = MeasureSel2 {renderProduct blocks P00} {renderProduct blocks P01} "

@@ -1,11 +1,24 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Rounds
 
+/-!
+# Cain–Xu QCLA carry rows and `qclaComputeInv`, from their callees' rows
+
+This module composes the Cain–Xu carry-lookahead rows. It reads the rounds rows' actions
+(`pRounds_rowAction`, `gRounds_rowAction`, `cRounds_rowAction` and their inverses) and proves `qclaCarry`
+and `qclaCarryInv` from their four rounds rows each (`carry_parsedCall`, `carryInv_parsedCall`), with the
+carry word transferred from the canonical table (`cWordPG_val`) and the joins between rows (`join_P_in`,
+`join_P_out`, ...). It gives the band leaves called inside a gadget and their actions (`initP_parsedCallG`,
+`initP_rowAction`, ...) and proves `computeInv_parsedCall`, `qclaComputeInv` from its three callees' rows.
+It ends with band shapes (`Shape`, `Shape.eq`, `Shape.initG`, `Shape.initP`, ...), which read a machine word
+band by band. `InPlace` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
 /-! ## Composing rows: reparameterisation, chaining, and the rounds rows' actions -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -20,12 +33,12 @@ theorem pRoundsReq_holds {fu : Nat} {c : Ctx} {dim n lg qb st qx : Nat}
     (h : RoundsLk c dim n lg qb st qx) (hn0 : 0 < n) (hst0 : 0 < st)
     (hbx : ∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qx + j) (hfb : qb + st * n ≤ dim)
     (hfx : qx + n ≤ dim) : SProp'.holds cxNewDefs fu c sPRounds.requires :=
-  ⟨holds_lt _ _ _ _ _ 0 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.n) hn0,
-    holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.st) hst0,
+  ⟨holds_lt _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n) hn0,
+    holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.st) hst0,
     bx_holds _ _ _ n qb st qx h.n h.qb h.st h.qx hbx,
     holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n h.qb h.st h.n)
       (valN_var _ _ _ _ _ h.dim) hfb,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.qx)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.qx)
       (valN_var _ _ _ _ _ h.n)) (valN_var _ _ _ _ _ h.dim) hfx⟩
 
 theorem pRounds_rowAction {F dim n lg qb st qx : Nat} {cc : Ctx} {C : BaseCom dim}
@@ -35,8 +48,8 @@ theorem pRounds_rowAction {F dim n lg qb st qx : Nat} {cc : Ctx} {C : BaseCom di
     PairAction C (fun z ↦ setRegN z qx n 0)
       (fun z ↦ word dim (setRegN z qx n (pTreeWordN (lg - 1) n (getRegSN z qb st n)))) :=
   pairAction_of_block sPRounds cxNewDefs _ dim cc C zeroXE treeXE _ _ rfl rfl rfl h.dim
-    (fun a z ↦ zeroXE_value (F + n + lg + 3) (h.word a z) z (lk_top _ _ _))
-    (fun a z ↦ treeXE_value F (h.word a z) z (lk_top _ _ _))
+    (fun a z ↦ zeroXE_value (F + n + lg + 3) (h.word a z) z (lookupVar_withVar_shadows _ _ _))
+    (fun a z ↦ treeXE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
     (fun a ↦ pRoundsReq_holds (h.amp a) hn0 hst0 hbx hfb hfx) hrow
 
 theorem pRoundsInv_rowAction {F dim n lg qb st qx : Nat} {cc : Ctx} {C : BaseCom dim}
@@ -46,8 +59,8 @@ theorem pRoundsInv_rowAction {F dim n lg qb st qx : Nat} {cc : Ctx} {C : BaseCom
     PairAction C (fun z ↦ setRegN z qx n (pTreeWordN (lg - 1) n (getRegSN z qb st n)))
       (fun z ↦ word dim (setRegN z qx n 0)) :=
   pairAction_of_block sPRoundsInv cxNewDefs _ dim cc C treeXE zeroXE _ _ rfl rfl rfl h.dim
-    (fun a z ↦ treeXE_value F (h.word a z) z (lk_top _ _ _))
-    (fun a z ↦ zeroXE_value (F + n + lg + 3) (h.word a z) z (lk_top _ _ _))
+    (fun a z ↦ treeXE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
+    (fun a z ↦ zeroXE_value (F + n + lg + 3) (h.word a z) z (lookupVar_withVar_shadows _ _ _))
     (fun a ↦ pRoundsReq_holds (h.amp a) hn0 hst0 hbx hfb hfx) hrow
 
 theorem treeReq_holds {fu : Nat} {c : Ctx} {dim n lg qb st qz qx : Nat}
@@ -65,8 +78,8 @@ theorem gRounds_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom
     PairAction C (fun z ↦ setRegN (Xn n lg qb st qx z) qz 1 0)
       (fun z ↦ word dim (Zn n lg qb st qz qx z (gTreeWordN lg n (Pz n qb st z) (Gz n qz z)))) :=
   pairAction_of_block sGRounds cxNewDefs _ dim cc C gInE gOutE _ _ rfl rfl rfl h.r.dim
-    (fun a z ↦ gInE_value F (h.word a z) z (lk_top _ _ _))
-    (fun a z ↦ gOutE_value F (h.word a z) z (lk_top _ _ _))
+    (fun a z ↦ gInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
+    (fun a z ↦ gOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
     (fun a ↦ treeReq_holds (h.amp a) T) hrow
 
 theorem gRoundsInv_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom dim}
@@ -75,8 +88,8 @@ theorem gRoundsInv_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : Base
     PairAction C (fun z ↦ Zn n lg qb st qz qx z (gTreeWordN lg n (Pz n qb st z) (Gz n qz z)))
       (fun z ↦ word dim (setRegN (Xn n lg qb st qx z) qz 1 0)) :=
   pairAction_of_block sGRoundsInv cxNewDefs _ dim cc C gOutE gInE _ _ rfl rfl rfl h.r.dim
-    (fun a z ↦ gOutE_value F (h.word a z) z (lk_top _ _ _))
-    (fun a z ↦ gInE_value F (h.word a z) z (lk_top _ _ _))
+    (fun a z ↦ gOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
+    (fun a z ↦ gInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
     (fun a ↦ treeReq_holds (h.amp a) T) hrow
 
 theorem cRounds_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom dim}
@@ -86,9 +99,9 @@ theorem cRounds_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom
       (fun z ↦ word dim (Zn n lg qb st qz qx z (cTreeWordN 0 n (Pz n qb st z) (Gz n qz z)))) :=
   pairAction_of_block sCRounds cxNewDefs _ dim cc C (cTreeE (V "lg")) (cTreeE (L 0)) _ _
     rfl rfl rfl h.r.dim
-    (fun a z ↦ cTreeE_value F (h.word a z) z (lk_top _ _ _) _ lg
+    (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
       (valN_var _ _ _ _ _ (h.word a z).r.lg))
-    (fun a z ↦ cTreeE_value F (h.word a z) z (lk_top _ _ _) _ 0 (valN_lit _ _ _ _))
+    (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (evalF_lit_any _ _ _ _))
     (fun a ↦ treeReq_holds (h.amp a) T) hrow
 
 theorem cRoundsInv_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom dim}
@@ -98,8 +111,8 @@ theorem cRoundsInv_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : Base
       (fun z ↦ word dim (Zn n lg qb st qz qx z (cTreeWordN lg n (Pz n qb st z) (Gz n qz z)))) :=
   pairAction_of_block sCRoundsInv cxNewDefs _ dim cc C (cTreeE (L 0)) (cTreeE (V "lg")) _ _
     rfl rfl rfl h.r.dim
-    (fun a z ↦ cTreeE_value F (h.word a z) z (lk_top _ _ _) _ 0 (valN_lit _ _ _ _))
-    (fun a z ↦ cTreeE_value F (h.word a z) z (lk_top _ _ _) _ lg
+    (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (evalF_lit_any _ _ _ _))
+    (fun a z ↦ cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
       (valN_var _ _ _ _ _ (h.word a z).r.lg))
     (fun a ↦ treeReq_holds (h.amp a) T) hrow
 
@@ -107,7 +120,7 @@ theorem cRoundsInv_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : Base
 #verify_clean gRoundsInv_rowAction
 #verify_clean cRoundsInv_rowAction
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## `qclaCarry` and `qclaCarryInv`, from the four rounds rows each
 
@@ -119,13 +132,13 @@ on the rows' words, plus two tree identities: the last generate tree is the firs
 (`cTreeWordN_top`, needs `n < 2·2^lg`), and carry tree `0` is the carry word
 (`cTreeWordN_bottom`). -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets cx_cWordPG_lookup
   cx_cFromPG_lookup cx_bit_lookup cx_cWordPG_value cFromPGBody)
@@ -178,8 +191,8 @@ theorem cWordPG_val (F : Nat) (c : Ctx) (Ne Pe Ge : SExpr) (n pv gv : Nat)
           simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hnm
           simp [cwNames, hnm]) c,
     show (F + (n + 1)) + 1 = F + (n + 2) from by omega]
-  exact cx_cWordPG_value pv gv n F c _ _ _ (valN_lit _ _ _ _) (valN_lit _ _ _ _)
-    (valN_lit _ _ _ _)
+  exact cx_cWordPG_value pv gv n F c _ _ _ (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 /-! ### Register facts the joins use -/
 
@@ -226,15 +239,15 @@ theorem kInE_value (F : Nat) {c : Ctx} {dim n lg qb st qz qx : Nat}
     (h : TreeRLk c dim n lg qb st qz qx) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF cxNewDefs (F + n + 4) c kInE = (KIn n qz qx z : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + n + 3) c _ _ _ _ _ qz 1 0
-    (zeroXE_value (F + n + 2) h.r z hz) (valN_var _ _ _ _ _ h.qz) (valN_lit _ _ _ _)
-    (valN_lit _ _ _ _)
+    (zeroXE_value (F + n + 2) h.r z hz) (valN_var _ _ _ _ _ h.qz) (evalF_lit_any _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 theorem kOutE_value (F : Nat) {c : Ctx} {dim n lg qb st qz qx : Nat}
     (h : TreeRLk c dim n lg qb st qz qx) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF cxNewDefs (F + n + 4) c kOutE = (KOut n qb st qz qx z : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + n + 3) c _ _ _ _ _ qz (n + 1) _
     (zeroXE_value (F + n + 2) h.r z hz) (valN_var _ _ _ _ _ h.qz)
-    (valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (evalF_lit_any _ _ _ _))
     (fuel_cast (cWordPG_val (F + 1) c _ _ _ n _ _
       (fuel_cast (valN_var _ _ _ _ _ h.r.n) rfl)
       (fuel_cast (cxGetRegS_value (F + n) c _ _ _ _ z qb st n (valN_var _ _ _ _ _ hz)
@@ -242,7 +255,7 @@ theorem kOutE_value (F : Nat) {c : Ctx} {dim n lg qb st qz qx : Nat}
         (by omega))
       (fuel_cast (getReg_value cxNewDefs new_getReg_lookup (F + n + 1) c _ _ _ z (qz + 1) n
         (valN_var _ _ _ _ _ hz)
-        (valN_add _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ h.qz) (valN_lit _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ h.qz) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ h.r.n)) (by omega))) (by omega))
 
 /-- the carry rows' `requires` facts -/
@@ -254,8 +267,8 @@ theorem carryReq {fu : Nat} {c : Ctx} {dim n lg qb st qz qx : Nat}
   obtain ⟨h1, h2, h3, rest⟩ := hr
   refine ⟨TreeFacts.ofHolds h.r.dim h.r.n h.r.qb h.r.st h.qz h.r.qx ⟨h1, h2, rest⟩, ?_⟩
   exact lt_of_holds _ _ _ _ _ n (2 * 2 ^ lg) (valN_var _ _ _ _ _ h.r.n)
-    (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_pow _ _ _ _ _ 2 lg (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.r.lg))) h3
+    (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.r.lg))) h3
 
 /-! ### The joins -/
 
@@ -307,7 +320,7 @@ end Joins
 
 /-! ### `qclaCarry` -/
 
-/-- ★★ **`qclaCarry` FROM ITS FOUR ROUNDS ROWS.** -/
+/-- **`qclaCarry` FROM ITS FOUR ROUNDS ROWS.** -/
 theorem carry_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
     (h : TreeRLk c dim n lg qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -329,8 +342,8 @@ theorem carry_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       (toBaseCom_seq [] venv 0 _ _ _ _ l3 l4))
   · apply block_of_pairAction sCarry cxNewDefs (F + n + 4) dim c _ kInE kOutE
       (KIn n qz qx) (KOut n qb st qz qx) rfl rfl rfl h.r.dim
-    · intro a z; exact kInE_value F (h.word a z) z (lk_top _ _ _)
-    · intro a z; exact kOutE_value F (h.word a z) z (lk_top _ _ _)
+    · intro a z; exact kInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
+    · intro a z; exact kOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       obtain ⟨T, hlg⟩ := carryReq (h.amp a) sCarry rfl hreq
       have a1 := PairAction.congr (PairAction.congr_inp (PairAction.precomp
@@ -348,7 +361,7 @@ theorem carry_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
         (fun z _ ↦ by rw [join_Pinv_out T z, cTreeWordN_bottom])
       exact PairAction.then a1 (PairAction.then a2 (PairAction.then a3 a4))
 
-/-- ★★ **`qclaCarryInv` FROM ITS FOUR ROUNDS ROWS.** -/
+/-- **`qclaCarryInv` FROM ITS FOUR ROUNDS ROWS.** -/
 theorem carryInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
     (h : TreeRLk c dim n lg qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -372,8 +385,8 @@ theorem carryInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       (toBaseCom_seq [] venv 0 _ _ _ _ l3 l4))
   · apply block_of_pairAction sCarryInv cxNewDefs (F + n + 4) dim c _ kOutE kInE
       (KOut n qb st qz qx) (KIn n qz qx) rfl rfl rfl h.r.dim
-    · intro a z; exact kOutE_value F (h.word a z) z (lk_top _ _ _)
-    · intro a z; exact kInE_value F (h.word a z) z (lk_top _ _ _)
+    · intro a z; exact kOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
+    · intro a z; exact kInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       obtain ⟨T, hlg⟩ := carryReq (h.amp a) sCarryInv rfl hreq
       have a1 := PairAction.congr (PairAction.congr_inp (PairAction.precomp
@@ -395,23 +408,24 @@ theorem carryInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
 #verify_clean carry_parsedCall
 #verify_clean carryInv_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## Tools for `qclaComputeInv`: the band leaves inside a gadget, the carry rows' action,
 and the ripple carry word -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets cx_carryWord_lookup
   cx_carryAt_lookup cx_maj3_lookup cx_bit_lookup cx_carryWord_value carryAtBody maj3Body
   qclaInitP_lower_gate qclaInitG_lower_gate qclaNotB_lower_gate)
+open FormalRV.QParamSpec.CorpusShor (val_var)
 open GEWordContract CxLevelWords
 open Matrix
 
@@ -501,13 +515,14 @@ theorem initP_rowAction {F dim m qa qb st : Nat} {cc : Ctx} {C : BaseCom dim}
     (hrow : Block sInitP cxNewDefs (F + 2) cc dim C) :
     PairAction C id (fun z ↦ word dim (cxWN m z qa st qb st)) := by
   refine pairAction_of_block sInitP cxNewDefs (F + 2) dim cc C (.var "z") initPE id _
-    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
+    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
   · have hn := lk_amp a hn
     have hqa := lk_amp a hqa
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
     exact cxWord_value F _ _ _ _ _ _ _ m z qa st qb st
-      (toN_var (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
   · have hd := lk_amp a hd
@@ -515,14 +530,14 @@ theorem initP_rowAction {F dim m qa qb st : Nat} {cc : Ctx} {C : BaseCom dim}
     have hqa := lk_amp a hqa
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
-    exact ⟨holds_lt _ _ _ _ _ 0 m (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) hm0,
-      holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
+    exact ⟨holds_lt _ _ _ _ _ 0 m (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) hm0,
+      holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
       holds_disj _ _ _ _ _ _ _ m m (fun i ↦ qa + st * i) (fun j ↦ qb + st * j)
         (valN_var _ _ _ _ _ hn) (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
         (fun i j ↦ aff_value _ _ _ _ _ _ qa st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqa))
-          (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _)))
+          (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
         (fun i j ↦ aff_value _ _ _ _ _ _ qb st j (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-          (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_top _ _ _)) hab,
+          (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lookupVar_withVar_shadows _ _ _)) hab,
       holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qa st m hqa hst hn) (valN_var _ _ _ _ _ hd) hfa,
       holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st m hqb hst hn) (valN_var _ _ _ _ _ hd) hfb⟩
 
@@ -538,18 +553,19 @@ theorem initG_rowAction {F dim n qa qb st qz : Nat} {cc : Ctx} {C : BaseCom dim}
     (hrow : Block sInitG cxNewDefs (F + 2) cc dim C) :
     PairAction C id (fun z ↦ word dim (ccxWN n z qa st qb st (qz + 1) 1)) := by
   refine pairAction_of_block sInitG cxNewDefs (F + 2) dim cc C (.var "z") initGE id _
-    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
+    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
   · have hn := lk_amp a hn
     have hqa := lk_amp a hqa
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
     have hqz := lk_amp a hqz
     exact ccxWord_value F _ _ _ _ _ _ _ _ _ n z qa st qb st (qz + 1) 1
-      (toN_var (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (val_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqa)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
-      (valN_add _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (valN_lit _ _ _ _))
-      (valN_lit _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (evalF_lit_any _ _ _ _))
+      (evalF_lit_any _ _ _ _)
   · have hd := lk_amp a hd
     have hn := lk_amp a hn
     have hqa := lk_amp a hqa
@@ -565,31 +581,31 @@ theorem initG_rowAction {F dim n qa qb st qz : Nat} {cc : Ctx} {C : BaseCom dim}
           (((ampCtx cc a).withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
           ((SExpr.var s).add ((SExpr.var "st").mul (.var "i"))) = ((v + st * i : Nat) : ℂ) :=
       fun s v hsi hsj h i j ↦ aff_value _ _ _ _ _ _ v st i (lkij s v i j hsi hsj h)
-        (lkij "st" st i j (by decide) (by decide) hst) (lk_ne _ (by decide) (lk_top _ _ _))
+        (lkij "st" st i j (by decide) (by decide) hst) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
     have zj : ∀ i j : Nat, SExpr.evalF cxNewDefs (F + 2)
         (((ampCtx cc a).withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         (((SExpr.var "qz").add (.var "j")).add (.lit 1)) = ((qz + j + 1 : Nat) : ℂ) :=
-      fun i j ↦ valN_add _ _ _ _ _ (qz + j) 1
-        (valN_add _ _ _ _ _ qz j (valN_var _ _ _ _ _ (lkij "qz" qz i j (by decide) (by decide) hqz))
-          (valN_var _ _ _ _ _ (lk_top _ _ _))) (valN_lit _ _ _ _)
+      fun i j ↦ evalF_add_nat _ _ _ _ _ (qz + j) 1
+        (evalF_add_nat _ _ _ _ _ qz j (valN_var _ _ _ _ _ (lkij "qz" qz i j (by decide) (by decide) hqz))
+          (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (evalF_lit_any _ _ _ _)
     have hN := valN_var cxNewDefs (F + 2) (ampCtx cc a) "n" n hn
     have hM : ∀ i : Nat, SExpr.evalF cxNewDefs (F + 2) ((ampCtx cc a).withVar "i" (i : ℂ))
         (.var "n") = (n : ℂ) := fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
-    exact ⟨holds_lt _ _ _ _ _ 0 n (valN_lit _ _ _ _) hN hn0,
-      holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
+    exact ⟨holds_lt _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) hN hn0,
+      holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
       holds_disj _ _ _ _ _ _ _ n n (fun i ↦ qa + st * i) (fun j ↦ qb + st * j) hN hM
         (ai "qa" qa (by decide) (by decide) hqa)
         (fun i j ↦ aff_value _ _ _ _ _ _ qb st j (lkij "qb" qb i j (by decide) (by decide) hqb)
-          (lkij "st" st i j (by decide) (by decide) hst) (lk_top _ _ _)) hab,
+          (lkij "st" st i j (by decide) (by decide) hst) (lookupVar_withVar_shadows _ _ _)) hab,
       holds_disj _ _ _ _ _ _ _ n n (fun i ↦ qa + st * i) (fun j ↦ qz + j + 1) hN hM
         (ai "qa" qa (by decide) (by decide) hqa) zj haz,
       holds_disj _ _ _ _ _ _ _ n n (fun i ↦ qb + st * i) (fun j ↦ qz + j + 1) hN hM
         (ai "qb" qb (by decide) (by decide) hqb) zj hbz,
       holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qa st n hqa hst hn) (valN_var _ _ _ _ _ hd) hfa,
       holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn) (valN_var _ _ _ _ _ hd) hfb,
-      holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ (qz + n) 1
-        (valN_add _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
-        (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hd) hfz⟩
+      holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ (qz + n) 1
+        (evalF_add_nat _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
+        (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hd) hfz⟩
 
 /-! ### The carry rows' actions -/
 
@@ -598,16 +614,16 @@ theorem carryReq_holds {fu : Nat} {c : Ctx} {dim n lg qb st qz qx : Nat}
     (hlg : n < 2 * 2 ^ lg) : SProp'.holds cxNewDefs fu c sCarry.requires := by
   obtain ⟨h1, h2, rest⟩ := T.stateHolds (F := fu) h.r.dim h.r.n h.r.qb h.r.st h.qz h.r.qx
   exact ⟨h1, h2, holds_lt _ _ _ _ _ n (2 * 2 ^ lg) (valN_var _ _ _ _ _ h.r.n)
-    (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_pow _ _ _ _ _ 2 lg (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.r.lg))) hlg, rest⟩
+    (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.r.lg))) hlg, rest⟩
 
 theorem carryInv_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom dim}
     (h : TreeRLk cc dim n lg qb st qz qx) (T : TreeFacts dim n qb st qz qx)
     (hlg : n < 2 * 2 ^ lg) (hrow : Block sCarryInv cxNewDefs (F + n + 4) cc dim C) :
     PairAction C (KOut n qb st qz qx) (fun z ↦ word dim (KIn n qz qx z)) :=
   pairAction_of_block sCarryInv cxNewDefs _ dim cc C kOutE kInE _ _ rfl rfl rfl h.r.dim
-    (fun a z ↦ kOutE_value F (h.word a z) z (lk_top _ _ _))
-    (fun a z ↦ kInE_value F (h.word a z) z (lk_top _ _ _))
+    (fun a z ↦ kOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
+    (fun a z ↦ kInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
     (fun a ↦ carryReq_holds (h.amp a) T hlg) hrow
 
 theorem carry_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom dim}
@@ -615,8 +631,8 @@ theorem carry_rowAction {F dim n lg qb st qz qx : Nat} {cc : Ctx} {C : BaseCom d
     (hlg : n < 2 * 2 ^ lg) (hrow : Block sCarry cxNewDefs (F + n + 4) cc dim C) :
     PairAction C (KIn n qz qx) (fun z ↦ word dim (KOut n qb st qz qx z)) :=
   pairAction_of_block sCarry cxNewDefs _ dim cc C kInE kOutE _ _ rfl rfl rfl h.r.dim
-    (fun a z ↦ kInE_value F (h.word a z) z (lk_top _ _ _))
-    (fun a z ↦ kOutE_value F (h.word a z) z (lk_top _ _ _))
+    (fun a z ↦ kInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
+    (fun a z ↦ kOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _))
     (fun a ↦ carryReq_holds (h.amp a) T hlg) hrow
 
 /-! ### The ripple carry word, by transfer from the canonical table -/
@@ -659,8 +675,8 @@ theorem carryWord_val (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) (n uv vv : Nat)
           simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hnm
           simp [rwNames, hnm]) c,
     show (F + (2 * n + 1)) + 1 = F + (2 * n + 2) from by omega]
-  exact cx_carryWord_value uv vv n F c _ _ _ (valN_lit _ _ _ _) (valN_lit _ _ _ _)
-    (valN_lit _ _ _ _)
+  exact cx_carryWord_value uv vv n F c _ _ _ (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 #verify_clean cxWN_at
 #verify_clean initP_rowAction
@@ -668,7 +684,7 @@ theorem carryWord_val (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) (n uv vv : Nat)
 #verify_clean carryInv_rowAction
 #verify_clean carryWord_val
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## `qclaComputeInv`, from the `qclaCarryInv`, `qclaInitP` and `qclaInitG` rows
 
@@ -681,12 +697,12 @@ With `u = getRegS(z, qa, st, n)` and `v = getRegS(z, qb, st, n)` the row reads
 The carry-inverse row is read at the word whose `qb` band holds `p = (u − u%2) ⊕ v` and whose
 generate band holds `u ∧ v`; its carry word is `carryWord(n, u, v)` by `bitWord_cPG_cmp`. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets cmpP cmpG bitWord_cPG_cmp
   testBit_clear_low testBit_clear_low_zero)
@@ -710,11 +726,11 @@ theorem sc_iff (de : DefEnv) (fuel : Nat) (c : Ctx) (s t : String) (hsi : "i" �
   have hA : ∀ i j : Nat, SExpr.evalF de fuel ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V s).add ((V "st").mul (V "i"))) = ((S + st * i : Nat) : ℂ) :=
     fun i j ↦ aff_value _ _ _ _ _ _ S st i (lk_ne _ hsj (lk_ne _ hsi hS))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _))
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
   have hB : ∀ i j : Nat, SExpr.evalF de fuel ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V t).add (V "j")) = ((T + j : Nat) : ℂ) :=
-    fun i j ↦ valN_add _ _ _ _ _ T j (valN_var _ _ _ _ _ (lk_ne _ htj (lk_ne _ hti hT)))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+    fun i j ↦ evalF_add_nat _ _ _ _ _ T j (valN_var _ _ _ _ _ (lk_ne _ htj (lk_ne _ hti hT)))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   exact ⟨disj_of_holds _ _ c _ _ _ _ n m (fun i ↦ S + st * i) (fun j ↦ T + j)
       (valN_var _ _ _ _ _ hn) hM hA hB,
     holds_disj _ _ c _ _ _ _ n m (fun i ↦ S + st * i) (fun j ↦ T + j)
@@ -731,11 +747,11 @@ theorem ss_iff (de : DefEnv) (fuel : Nat) (c : Ctx) (n S T st : Nat)
   have hA : ∀ i j : Nat, SExpr.evalF de fuel ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V "qa").add ((V "st").mul (V "i"))) = ((S + st * i : Nat) : ℂ) :=
     fun i j ↦ aff_value _ _ _ _ _ _ S st i (lk_ne _ (by decide) (lk_ne _ (by decide) hS))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _))
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))
   have hB : ∀ i j : Nat, SExpr.evalF de fuel ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V "qb").add ((V "st").mul (V "j"))) = ((T + st * j : Nat) : ℂ) :=
     fun i j ↦ aff_value _ _ _ _ _ _ T st j (lk_ne _ (by decide) (lk_ne _ (by decide) hT))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_top _ _ _)
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lookupVar_withVar_shadows _ _ _)
   exact ⟨disj_of_holds _ _ c _ _ _ _ n n (fun i ↦ S + st * i) (fun j ↦ T + st * j)
       (valN_var _ _ _ _ _ hn) hM hA hB,
     holds_disj _ _ c _ _ _ _ n n (fun i ↦ S + st * i) (fun j ↦ T + st * j)
@@ -774,7 +790,7 @@ theorem ciReq {fu : Nat} {c : Ctx} {dim n lg qa qb st qz qx : Nat}
   have hst := h.t.r.st
   have hN1 : ∀ i : Nat, SExpr.evalF cxNewDefs fu (c.withVar "i" (i : ℂ)) ((V "n").add (L 1))
       = ((n + 1 : Nat) : ℂ) :=
-    fun _ ↦ valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (valN_lit _ _ _ _)
+    fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (evalF_lit_any _ _ _ _)
   have hN : ∀ i : Nat, SExpr.evalF cxNewDefs fu (c.withVar "i" (i : ℂ)) (V "n") = (n : ℂ) :=
     fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
   have ab := (ss_iff _ _ c n qa qb st hn h.qa hst h.t.r.qb).mp dab
@@ -783,21 +799,21 @@ theorem ciReq {fu : Nat} {c : Ctx} {dim n lg qa qb st qz qx : Nat}
   have ax := (sc_iff _ _ c "qa" "qx" (by decide) (by decide) (by decide) (by decide) n n qa qx
     st _ hn h.qa hst h.t.r.qx hN).mp dax
   obtain ⟨hbz, hbx, hxz⟩ := tree_disj fu c n qb st qz qx hn h.t.r.qb hst h.t.qz h.t.r.qx dbz dbx dzx
-  have hn1 : 1 < n := lt_of_holds _ _ _ _ _ 1 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) h1
-  have hst0 : 0 < st := lt_of_holds _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) h2
+  have hn1 : 1 < n := lt_of_holds _ _ _ _ _ 1 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) h1
+  have hst0 : 0 < st := lt_of_holds _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) h2
   refine ⟨hn1, lt_of_holds _ _ _ _ _ n (2 * 2 ^ lg) (valN_var _ _ _ _ _ hn)
-    (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_pow _ _ _ _ _ 2 lg (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.t.r.lg))) h3,
+    (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.t.r.lg))) h3,
     ab, fun i hi j hj ↦ az i hi j (by omega), ax,
     le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qa st n h.qa hst hn)
       (valN_var _ _ _ _ _ h.t.r.dim) fa,
     ⟨by omega, hst0, hbz, hbx, hxz,
       le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n h.t.r.qb hst hn)
         (valN_var _ _ _ _ _ h.t.r.dim) fb,
-      le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ (qz + n) 1
-        (valN_add _ _ _ _ _ qz n (valN_var _ _ _ _ _ h.t.qz) (valN_var _ _ _ _ _ hn))
-        (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ h.t.r.dim) fz,
-      le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.t.r.qx)
+      le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ (qz + n) 1
+        (evalF_add_nat _ _ _ _ _ qz n (valN_var _ _ _ _ _ h.t.qz) (valN_var _ _ _ _ _ hn))
+        (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ h.t.r.dim) fz,
+      le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.t.r.qx)
         (valN_var _ _ _ _ _ hn)) (valN_var _ _ _ _ _ h.t.r.dim) fx⟩⟩
 
 /-! ### The words along the row -/
@@ -820,10 +836,6 @@ def ciM3 (z : Nat) : Nat := ccxWN n (ciM2 n qa qb st qz qx z) qa st qb st (qz + 
 def ciOut (z : Nat) : Nat := setRegN (setRegN z qx n 0) qz (n + 1) 0
 
 end Words
-
-theorem getRegSN_lt (z base st n : Nat) : getRegSN z base st n < 2 ^ n := by
-  have := maskN_lt n 0 1 (fun i ↦ bitN z (base + st * i)) Nat.one_pos (fun _ ↦ bitN_lt_two _ _)
-  simpa [getRegSN] using this
 
 section Joins
 
@@ -857,7 +869,7 @@ theorem ci_G (z : Nat) :
       Nat.testBit_lt_two_pow (x := ciU n qa st z) (i := i) (lt_of_lt_of_le (getRegSN_lt z qa st n)
         (Nat.pow_le_pow_right (by decide) (by omega : n ≤ i))), Bool.false_and]
 
-/-- ★ the carry-inverse row's input, at the generate/propagate word, is this row's input -/
+/-- the carry-inverse row's input, at the generate/propagate word, is this row's input -/
 theorem ci_join_in (z : Nat) :
     KOut n qb st qz qx (ciZp n qa qb st qz z) = ciIn n qa qb st qz qx z := by
   show setRegN (setRegN (ciZp n qa qb st qz z) qx n 0) qz (n + 1)
@@ -946,7 +958,7 @@ theorem m3_zk (z k : Nat) (hk : k < n) :
     rw [ciV, testBit_getRegSN, decide_eq_true hk, Bool.true_and]]
   cases (ciU n qa st z).testBit k <;> cases (ciV n qb st z).testBit k <;> rfl
 
-/-- ★ after the three rows the carry band and the tree band are clear and `qb` is `v` again -/
+/-- after the three rows the carry band and the tree band are clear and `qb` is `v` again -/
 theorem ci_join_out (z : Nat) : ciM3 n qa qb st qz qx z = ciOut n qz qx z := by
   apply Nat.eq_of_testBit_eq
   intro q
@@ -1007,12 +1019,12 @@ theorem ciInE_value (F : Nat) {c : Ctx} {dim n lg qa qb st qz qx : Nat}
       z qb st n _ (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ h.t.r.qb)
       (valN_var _ _ _ _ _ h.t.r.st) (valN_var _ _ _ _ _ h.t.r.n)
       (valN_sub _ _ _ _ _ _ _ (hu (F + 2 * n)) (valN_mod _ _ _ _ _ _ 2 (hu (F + 2 * n))
-        (valN_lit _ _ _ _) (by decide)) (Nat.mod_le _ _))
+        (evalF_lit_any _ _ _ _) (by decide)) (Nat.mod_le _ _))
   exact setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + 4) c _ _ _ _ _ qz (n + 1) _
     (setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + 3) c _ _ _ _ _ qx n 0 hx
-      (valN_var _ _ _ _ _ h.t.r.qx) (valN_var _ _ _ _ _ h.t.r.n) (valN_lit _ _ _ _))
+      (valN_var _ _ _ _ _ h.t.r.qx) (valN_var _ _ _ _ _ h.t.r.n) (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ h.t.qz)
-    (valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.t.r.n) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.t.r.n) (evalF_lit_any _ _ _ _))
     (fuel_cast (carryWord_val (F + 2) c _ _ _ n _ _
       (fuel_cast (valN_var _ _ _ _ _ h.t.r.n) rfl)
       (fuel_cast (hu (F + 2 * n + 1)) (by omega)) (fuel_cast (hv (F + 2 * n + 1)) (by omega)))
@@ -1023,13 +1035,13 @@ theorem ciOutE_value (F : Nat) {c : Ctx} {dim n lg qa qb st qz qx : Nat}
     SExpr.evalF cxNewDefs (F + 2 * n + 5) c ciOutE = (ciOut n qz qx z : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + 4) c _ _ _ _ _ qz (n + 1) 0
     (zeroXE_value (F + 2 * n + 3) h.t.r z hz) (valN_var _ _ _ _ _ h.t.qz)
-    (valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.t.r.n) (valN_lit _ _ _ _)) (valN_lit _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.t.r.n) (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 theorem ciZp_lt {dim n lg qa qb st qz qx z : Nat} (K : CmpFacts dim n lg qa qb st qz qx)
     (hz : z < 2 ^ dim) : ciZp n qa qb st qz z < 2 ^ dim :=
   setRegN_lt (xorRegSN_lt K.T.st0 hz (stride_fit K.T.st0 K.T.fb)) (by have := K.T.fz; omega)
 
-/-- ★★ **`qclaComputeInv` FROM ITS THREE CALLEES' ROWS.** -/
+/-- **`qclaComputeInv` FROM ITS THREE CALLEES' ROWS.** -/
 theorem computeInv_parsedCall (F G dim n lg qa qb st qz qx : Nat) (c : Ctx)
     (h : CILk c dim n lg qa qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -1059,8 +1071,8 @@ theorem computeInv_parsedCall (F G dim n lg qa qb st qz qx : Nat) (c : Ctx)
     exact toBaseCom_seq [] venv 0 _ _ _ _ l1 (toBaseCom_seq [] venv 0 _ _ _ _ l2 l3)
   · apply block_of_pairAction sComputeInv cxNewDefs (F + 2 * n + 5) dim c _ ciInE ciOutE
       (ciIn n qa qb st qz qx) (ciOut n qz qx) rfl rfl rfl h.t.r.dim
-    · intro a z; exact ciInE_value F (h.word a z) z (lk_top _ _ _)
-    · intro a z; exact ciOutE_value F (h.word a z) z (lk_top _ _ _)
+    · intro a z; exact ciInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
+    · intro a z; exact ciOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       have K := ciReq (h.amp a) hreq
       have T := K.T
@@ -1100,7 +1112,7 @@ theorem computeInv_parsedCall (F G dim n lg qa qb st qz qx : Nat) (c : Ctx)
 #verify_clean ci_join_out
 #verify_clean computeInv_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## Band shapes: reading a machine word band by band
 
@@ -1110,7 +1122,7 @@ word `z0` had it.  `Shape z0 w fa fb fz fx` records exactly that of `w`; two wor
 shape are equal (`Shape.eq`).  Each callee row's word moves a shape in a way stated once below, so
 a parent composing those rows only tracks four bit functions. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.QParamSpec.BasisRail
 open GEWordContract CxLevelWords
@@ -1131,7 +1143,7 @@ structure Shape (n qa qb st qz qx : Nat) (z0 w : Nat) (fa fb fz fx : Nat → Boo
   x : ∀ v, v < n → w.testBit (qx + v) = fx v
   o : ∀ q, OffAll n qa qb st qz qx q → w.testBit q = z0.testBit q
 
-/-- ★ two words of one shape are equal -/
+/-- two words of one shape are equal -/
 theorem Shape.eq {z0 w w' : Nat} {fa fb fz fx fa' fb' fz' fx' : Nat → Bool}
     (h : Shape n qa qb st qz qx z0 w fa fb fz fx)
     (h' : Shape n qa qb st qz qx z0 w' fa' fb' fz' fx')
@@ -1309,4 +1321,4 @@ end Moves
 #verify_clean Shape.sumIn
 #verify_clean Shape.notB
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves

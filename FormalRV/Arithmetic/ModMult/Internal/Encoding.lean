@@ -1,14 +1,16 @@
-/-
-  FormalRV.Arithmetic.ModMult.Internal.Encoding
-  ───────────────────────────────────────────────────
-  The basis-state INPUT ENCODING for the SQIR modular multiplier: the boolean
-  state functions that place the accumulator and multiplier registers, and its
-  shifted (external-data-register) variant. Used to STATE the correctness
-  theorems. No proofs.
--/
 import FormalRV.Arithmetic.ModMult.ModMultDef
 
-namespace FormalRV.BQAlgo
+/-!
+# Input encoding for the SQIR modular multiplier
+
+This module defines the basis-state input encoding used to state the modular multiplier's
+correctness theorems. `modmult_input_F` places the Cuccaro accumulator state at `q_start = 2` and
+the multiplier bits `m.testBit j` in the control register, and `mult_input_F_shifted` is the same
+encoding shifted up by `bits`, with positions `[0, bits)` reserved for the external data register.
+It contains definitions only.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -27,4 +29,4 @@ the external data register). -/
 def mult_input_F_shifted (bits x acc : Nat) : Nat → Bool :=
   fun q => if q < bits then false else modmult_input_F bits x acc (q - bits)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

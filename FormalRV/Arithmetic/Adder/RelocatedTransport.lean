@@ -1,31 +1,21 @@
-/-
-  FormalRV.Arithmetic.Adder.RelocatedTransport
-  ─────────────────────────────────────────────
-  The RELOCATED contiguous two-base adder: a `TwoBaseBoundedAdder` whose accumulator
-  block `[accBase, accBase+n)` and addend block `[addBase, addBase+n)` are at
-  INDEPENDENT bases, with carry at `addBase + n` (John's convention), built by a
-  GAP-PARAMETERIZED de-interleave relabel of the verified Cuccaro adder.
-
-  This GENERALIZES `contiguousPackedAdder` (the gap-0 / `addBase = accBase+n` case)
-  to any `addBase ≥ accBase + n`.  Motivation (see `Shor/GidneyInPlace/Adder/Def/ProductAddLayout`):
-  the faithful Gidney two-register product-add needs, in pass 2 (`a -= b·kInv`,
-  accumulator `a`), the addend block at `accBase + 2·bits` (register `b` sits in
-  between), which the packed adder cannot host.
-
-  The relabel `relocate accBase addBase n`:
-    carry-in `accBase`           ↦ `addBase + n`        (the global carry)
-    augend bit i (`accBase+2i+1`) ↦ `accBase + i`        (contiguous accumulator)
-    addend bit i (`accBase+2i+2`) ↦ `addBase + i`        (relocated addend)
-    fill `[accBase+2n+1, addBase+n]` ↦ gap `[accBase+n, addBase)`  (bijective filler)
-  It is a genuine permutation of `[accBase, addBase+n]` (identity outside), proven
-  injective by a division-free left inverse — the same method as `deinterleave`.
-
-  SCOPE: this is layout/adder transport only.  It does NOT build the product-add
-  wrapper and proves NO product-add arithmetic.
--/
 import FormalRV.Arithmetic.Adder.ContiguousTransport
 
-namespace FormalRV.BQAlgo
+/-!
+# Relocated contiguous two-base adder by a gap-parameterized relabel
+
+This module builds `relocatedContiguousAdder`, a `TwoBaseBoundedAdder` whose accumulator block
+`[accBase, accBase+n)` and addend block `[addBase, addBase+n)` sit at independent bases with the carry at
+`addBase + n`, valid when `accBase + n ≤ addBase`; it generalizes `contiguousPackedAdder` (the case
+`addBase = accBase + n`). It relabels the verified Cuccaro adder through the permutation `relocate`,
+which also fills the gap `[accBase+n, addBase)` bijectively and is injective via the left inverse
+`relocateInv` (`relocate_injective`). The transported obligations include `relocated_sumCorrect`,
+`relocated_frame` and `relocated_gap_frame`, which shows the gap is left untouched. Section 4
+instantiates the two passes of the product-add layout of `Shor/GidneyInPlace/Adder/Def/ProductAddLayout`
+(`relocated_pass1_valid`, `relocated_pass2_valid`, `relocated_pass2_multiplicand_preserved`); the module
+proves no product-add arithmetic.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -318,4 +308,4 @@ theorem relocated_pass2_multiplicand_preserved (w bits : Nat) (f : Nat → Bool)
   relocated_gap_frame bits (1 + 2 * w) (1 + 2 * w + 2 * bits) f (1 + 2 * w + bits + i)
     (by omega) (by omega) (by omega)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

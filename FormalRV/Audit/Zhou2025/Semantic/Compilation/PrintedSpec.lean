@@ -1,7 +1,7 @@
 import FormalRV.Audit.Zhou2025.Semantic.Compilation.EndToEnd
-import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.ReadBaseEvent
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadBaseEvent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec
-import FormalRV.Descent.Passes.RecycledReadoutBudget
+import FormalRV.Descent.Passes.Budget.RecycledReadoutBudget
 
 /-!
 # `Zhou2025.qppm` meets its own printed specification, given the source contract
@@ -57,7 +57,7 @@ open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest)
 open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop zhou_resource_definitions)
 open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
 open FormalRV.Audit.ReadBaseEvent (eventRec eventWidth_value)
-open FormalRV.Audit.GidneyEkera2021.Compilation (twice_value countS countA count_agree)
+open FormalRV.Audit.GidneyEkera2021.Compilation (countS countA count_agree)
 
 qppm_tracenorm_def zhRow from "FormalRV/Audit/Zhou2025/Zhou2025.qppm" for "program"
 qppm_noise_def zhNoise from "FormalRV/Audit/Zhou2025/Zhou2025.qppm"
@@ -74,7 +74,7 @@ relaxed by the recycled readout's synthesis budget, then by the located logical-
 theorem row_clauses :
     zhRow.requires = zhTop.requires ∧ zhRow.assumes = zhTop.assumes ∧
       zhRow.ensures = zhTop.ensures ∧ zhRow.qWidth = zhTop.qWidth ∧
-      zhRow.outcomes = widen lsumE (widen recycledBound zhTop.outcomes) :=
+      zhRow.outcomes = widen SpecText.programLterm (widen recycledBound zhTop.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -83,7 +83,7 @@ theorem row_defs : zhRow_defs = zhDefs := rfl
 /-- The printed trace-norm bound is the readout's synthesis budget plus twice the located
 logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    zhRow_traceNormError = some (.add recycledBound (.mul (.lit 2) lsumE)) ∧
+    zhRow_traceNormError = some (.add recycledBound (.mul (.lit 2) SpecText.programLterm)) ∧
       zhRow_outcomeError = none :=
   ⟨rfl, rfl⟩
 
@@ -103,7 +103,7 @@ theorem program_budgetR :
       some (.call ["cb"] [.add (.var "ctrl") (.lit 1)] recycledLoopR) := by
   qppm_kernel_rfl
 
-/-- ★★ **The instantiated artifact's certified synthesis budget, depth by depth**: at most
+/-- **The instantiated artifact's certified synthesis budget, depth by depth**: at most
 `recycledWeight ctDepthEps` over the `ehL + nA` exponent bits, at every parameter point and fuel at
 which it instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
@@ -139,24 +139,24 @@ theorem outcomes_on_data (F : Nat) (c : Ctx) (v : String → Nat) (D : Nat)
 
 /-! ## The printed specification -/
 
-/-- ★ **The printed rate declarations** are the ones the theorem assumes. -/
+/-- **The printed rate declarations** are the ones the theorem assumes. -/
 theorem noise_rates : zhNoise.rates = NoiseSurface.paperRates := by decide
 
-/-- ★ **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
+/-- **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
 and compares them with the noise block's definitions. -/
 theorem noise_tables :
     tableOKB .L zhArtifact.gadgets zhNoise.defs countS countA = true ∧
       tableOKB .T zhArtifact.gadgets zhNoise.defs countS countA = true := by
   constructor <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_L`, `N_T` are the program's counts.** -/
+/-- **The printed `N_L`, `N_T` are the program's counts.** -/
 theorem noise_program :
     (renderLin .L zhArtifact.prog).map Lin.toExpr = .ok zhNoise.nL ∧
       (renderLin .T zhArtifact.prog).map Lin.toExpr = .ok zhNoise.nT ∧
       pOK countS countA zhArtifact.prog = true := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
+/-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : zhNoise.nI = .var "V" := rfl
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
@@ -179,9 +179,9 @@ theorem record_base (F : Nat) (c : Ctx) (v : String → Nat)
   rw [show zhTop.qWidth = some (.add (.var "ctrl") (.lit 1)) from rfl, Option.some.injEq] at hw
   subst hw
   rw [hc, evalF_add_nat _ _ _ _ _ (v "ctrl") 1 (by rw [evalF_var_any, hv])
-    (by rw [evalF_lit_any]), FormalRV.QParamSpec.BasisRail.toN_cast]
+    (by rw [evalF_lit_any]), toN_natCast]
 
-/-- ★★★★★★★ **`Zhou2025.qppm` meets its own printed `spec program:` row on a machine with located
+/-- **`Zhou2025.qppm` meets its own printed `spec program:` row on a machine with located
 logical errors, given the source contract**, as parsed from the file.
 
 At every parameter point meeting the row's parsed `requires`, with the context's `synthEps` table
@@ -223,7 +223,7 @@ theorem artifact_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (v "dim") → Square (v "dim")),
       LocatedGround rs (ctPolicy aenv) zhArtifact.gadgets f F' aenv (v "dim") ab mb ma env
         zhArtifact.prog N V →
-      LocatedRow zhRow zhRow_defs (F + 6)
+      NoisyRow zhRow zhRow_defs (F + 6)
         (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nL)
           (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nT) (V : ℂ))
         (v "dim") D (pool ma mb (mb + r)) zhRow_traceNormError N := by
@@ -257,7 +257,7 @@ theorem artifact_meets_printed_spec
     have h3 : v "numMults" * v "wExp" ≤ v "nA" + v "ehL" + v "wExp" - 1 := by
       rw [h1]; exact Nat.div_mul_le_self _ _
     have h4 : m * v "wExp" + v "wExp" ≤ v "numMults" * v "wExp" :=
-      FormalRV.Audit.GidneyEkera2021.Compilation.Admission.mul_step _ hm
+      FormalRV.Descent.Passes.mul_step _ hm
     omega
   have hbound := recycledBound_ge_weight zhRow_defs (F + 6) cN (v "numMults") (v "wExp") (v "ehL")
     (v "nA") ctDepthEps (hvN _ (by decide)) (hvN _ (by decide)) (hvN _ (by decide))
@@ -285,10 +285,10 @@ theorem artifact_meets_printed_spec
   have hd := outcomes_on_data F c v D hv hbase Rq hdata
   have hdN := (outcomesOnData_congr zhRow_defs locNames hde (F + 6) cN c hagree D _ hfo).mpr hd
   have hne : NoNe zhTop.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + 2 * (SExpr.evalF zhRow_defs (F + 6) cN lsumE).re ≤
+  have hEt : ε + 2 * (SExpr.evalF zhRow_defs (F + 6) cN SpecText.programLterm).re ≤
       boundValue zhRow_defs (F + 6) cN zhRow_traceNormError := by
     rw [row_bounds.1]
-    have h2 := twice_value zhRow_defs (F + 6) cN lsumE
+    have h2 := twice_value zhRow_defs (F + 6) cN SpecText.programLterm
     simp only [boundValue, SExpr.evalF, Complex.add_re] at h2 ⊢
     linarith
   exact locatedRow_ext locNames hde hagree hfa hfe hfo happ cNch hclose
@@ -299,24 +299,24 @@ theorem artifact_meets_printed_spec
 recoverable (`ehRecoverable(…)`) with probability at least the printed bound minus `E` and `L`. -/
 theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow zhRow zhRow_defs (F + 6) c dim D pool' zhRow_traceNormError N)
+    (h : NoisyRow zhRow zhRow_defs (F + 6) c dim D pool' zhRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds zhRow_defs (F + 6) c dim zhRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     (SExpr.evalF zhRow_defs (F + 6) c recBound).re -
         (SExpr.evalF zhRow_defs (F + 6) c recycledBound).re -
-        (SExpr.evalF zhRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF zhRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb zhRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
   simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
-/-- ★★ **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
+/-- **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
 with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − L`, the names `ehM, ehL, ehA,
 ehR0, ehB` read in the row's context. -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow zhRow zhRow_defs (F + 6) c dim D pool' zhRow_traceNormError N)
+    (h : NoisyRow zhRow zhRow_defs (F + 6) c dim D pool' zhRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds zhRow_defs (F + 6) c dim zhRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)
@@ -325,7 +325,7 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
     (hB : c.lookupVar "ehB" = (B : ℂ)) :
     1 - FormalRV.Shor.EkeraHastad.Recover.ehTail ℓ m A r - 1 / 2 ^ B -
         (SExpr.evalF zhRow_defs (F + 6) c recycledBound).re -
-        (SExpr.evalF zhRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF zhRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb zhRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h1 := success_probability h ρ hv ha hcl
   rw [row_defs, zhou_resource_definitions] at h1 ⊢

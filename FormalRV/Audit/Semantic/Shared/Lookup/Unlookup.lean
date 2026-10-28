@@ -1,8 +1,8 @@
 import FormalRV.Audit.Semantic.Shared.Lookup.FlatQROM
 import FormalRV.Audit.Semantic.Shared.Lookup.PhaseLeaf
 import FormalRV.Audit.Semantic.Shared.Lookup.UnaryReg
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.ParityRelease
-import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.Audit.Semantic.Shared.FullState.Core.ParityRelease
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 
 /-!
 # The measured unlookup with a unary phase lookup
@@ -24,9 +24,8 @@ namespace FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (ind)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_add mix_smul mix_xConj mix_append XCov XCov_X XCov_useq
-  XCov_CNOT XCov_CCX cEval_mix)
-open FormalRV.Examples.Lookup.ListDriver (xConj xConj_smul)
+open FormalRV.QParamSpec.Basis (mix mix_add mix_smul mix_xConj mix_append XCov XCov_X XCov_useq XCov_CNOT XCov_CCX cEval_mix)
+open FormalRV.QParamSpec.Basis (xConj xConj_smul)
 open FormalRV.QParamSpec.Hoare (XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
 open GEWordContract (relLoop0 relLoopParL_pair recs relCell0 relCell0_xcov)
@@ -44,7 +43,7 @@ def recCount (b e : Nat) (F : Nat → Bool) : Nat :=
 
 variable {msk W cb uB}
 
-/-- ★ on a register one-hot at `e`, the phase leaf's count reads entry `e` only -/
+/-- on a register one-hot at `e`, the phase leaf's count reads entry `e` only -/
 theorem phaseCount_onehot {n e b : Nat} (he : e < n) (F ν : Nat → Bool)
     (hν : ∀ j, j < n → ν j = (j == e))
     (hoff : ∀ i, i < W → cb + i < uB ∨ uB + n ≤ cb + i) :
@@ -89,7 +88,7 @@ variable {dim : Nat} (W cbm aB L uB : Nat) (aw : Nat → Nat) (anc msb D : Nat)
 /-- the phase leaf's mask: record `i` for entry `(b, j)` is the table's bit `i` at `j + 2^L b` -/
 def unlMask (b j i : Nat) : Bool := (v (j + 2 ^ L * b)).testBit i
 
-/-- ★ the unlookup's phase command: encode the low address, sweep the high address with the phase
+/-- the unlookup's phase command: encode the low address, sweep the high address with the phase
 leaf, release the encoding -/
 noncomputable def unlPhaseCom : BaseCom dim :=
   Com.useq (unaryInitCom aB uB L)
@@ -132,12 +131,12 @@ theorem unaryDeinit_xcov (Ug : UGeom dim aB uB L cbd) {w : Nat} (hw : w < dim)
     (hwa : w < aB ∨ aB + L ≤ w) (hwu : w < uB ∨ uB + 2 ^ L ≤ w)
     (hwr : w < cbd ∨ cbd + 2 ^ L ≤ w) : XCov dim w (unaryDeinitCom (dim := dim) aB uB L cbd) := by
   have h1 : 1 ≤ 2 ^ L := Nat.one_le_two_pow
-  refine FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _
+  refine FormalRV.QParamSpec.Basis.XCov_useq dim w _ _
     (XCov_comAsc _ L (fun jj hjj ↦ XCov_comAsc _ _ (fun p hp ↦ ?_))) (XCov_X dim w uB (by omega))
   have hb := dRec_lt_band (cb := cbd) hjj hp
   exact deinitCell_xcov Ug hjj hp hw hwa hwu (by omega)
 
-/-- ★★ **the phase command on a pair of clean labels with equal records**: the label's phase, and
+/-- **the phase command on a pair of clean labels with equal records**: the label's phase, and
 the sweep's and the release's records mixed; nothing else moves -/
 theorem unlPhase_pair (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec cbd)
     (F G : Nat → Bool) (hFG : RecAgree W cbm F G)
@@ -178,7 +177,7 @@ section Unlookup
 variable {dim : Nat} (pos : Nat → Nat) (W cbm aB L uB : Nat) (aw : Nat → Nat) (anc msb D : Nat)
   (rec : Nat → Nat → Nat) (cbd : Nat) (v : Nat → Nat)
 
-/-- ★ **the measured unlookup**: the register on `pos` measured in the `X` basis into
+/-- **the measured unlookup**: the register on `pos` measured in the `X` basis into
 `[cbm, cbm + W)`, then the phase command -/
 noncomputable def unlookupCom : BaseCom dim :=
   Com.useq (relLoop0 pos cbm W) (unlPhaseCom W cbm aB L uB aw anc msb D rec cbd v)
@@ -272,7 +271,7 @@ theorem uClean_phAct (Pg : UnlPos (dim := dim) pos W cbm aB L uB aw anc msb D re
   · rw [hoff _ (fun i hi (e : u = pos i) ↦ (Pg.pos_clean i hi).2.2.2 (e ▸ hu))]
     exact hF.2.2.2 u hu
 
-/-- ★★★ **the measured unlookup on a pair of labels**: when the measured register holds the entry
+/-- **the measured unlookup on a pair of labels**: when the measured register holds the entry
 at each label's address, it is cleared coherently, and every record of the unlookup is a uniform
 mixture -/
 theorem unlookup_pair (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec cbd)
@@ -318,7 +317,7 @@ theorem unlookup_pair (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec 
     (fun i _ j hj a b ↦ unlBit_upd (Pg.rec_addr j hj) i a b) f g (uClean_phAct Pg hfC)
     (uClean_phAct Pg hgC) hfv hgv hfr hgr
 
-/-- ★ the unlookup does not see an `X` on a wire it never touches -/
+/-- the unlookup does not see an `X` on a wire it never touches -/
 theorem unlookup_xcov (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec cbd) {w : Nat}
     (hw : w < dim)
     (hwa : AddrOff aB L uB aw msb D w) (hwc : CleanOff L uB anc D rec cbd w)
@@ -372,7 +371,7 @@ theorem unlookup_xcov (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec 
 abbrev unlRecs (W' cbm' L' D' : Nat) (rec' : Nat → Nat → Nat) (cbd' : Nat) : List Nat :=
   recs cbm' W' ++ (sweepRecs D' rec' ++ deinitRecs L' cbd' L')
 
-/-- ★ the measured unlookup as a measuring relabelling: the register cleared -/
+/-- the measured unlookup as a measuring relabelling: the register cleared -/
 theorem unlookup_mix (Gm : UnlGeom (dim := dim) W cbm aB L uB aw anc msb D rec cbd)
     (Pg : UnlPos (dim := dim) pos W cbm aB L uB aw anc msb D rec cbd) :
     FormalRV.QParamSpec.Hoare.MixAct (unlookupCom (dim := dim) pos W cbm aB L uB aw anc msb D rec cbd v)

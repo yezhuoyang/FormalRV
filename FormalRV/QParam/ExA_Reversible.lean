@@ -1,80 +1,47 @@
-/-
-  FormalRV.QParam.ExA_Reversible — **EXERCISE A: `skip`, `seq`, `X`, `CX`, `CCX`.**
-
-  The contract is `FormalRV/QParam/SPECS.md` §A1 (`skip`), §A2 (`seq`), §A3 (`X`/`CX`/`CCX`).
-  Everything below is stated on the canonical path and nowhere else:
-
-      Circ --[elabAt = Circ.instantiate]--> Circ --[Circ.toBaseCom]--> BaseCom --[c_eval]--> state
-
-  and the resource path (`Circ.cost?` / `Circ.costSymN` / `Layering.opSupports`) is entered from
-  `elab` and never from the correctness path. No legacy rail is used: `Circ.denote`,
-  `Circ.applyNat`, `dSem`, `Circ.runAt`, `toEGate`, `Circ.toGate`, `toGate?`, `toBaseCom!`,
-  `nd_eval`, `flatC`, `denoteU` appear in this file only inside prose (grep-checked). The one-call
-  entry points of `FormalRV/QParam/Unitary.lean` (`circUnitary?`, `circCostSym?`) are REUSED, not
-  re-derived.
-
-  ⚠ One name deserves care, because it is one letter from a forbidden rail: `Gate.applyNat`
-  (`FormalRV.BQAlgo.Gate.applyNat`) IS used, and it is NOT `Circ.applyNat`. It is the TARGET's own
-  reversible-classical semantics — a function `Gate → (Nat → Bool) → (Nat → Bool)`, defined in
-  `Arithmetic/Correctness.lean`, with no `Circ` anywhere in its type. It is the Layer-2 vocabulary
-  `Ex2_AdderCorrect.lean` already composes through. The forbidden `Circ.applyNat` is the rival
-  ON-SYNTAX bit-value interpretation of the LANGUAGE; nothing in this file mentions it.
-
-  ---------------------------------------------------------------------------------------------
-  ## ⚠ THREE DEFECTS IN THE SPEC AS WRITTEN — each one a theorem below, not an opinion
-
-  **D-A3-W. `A3`'s `W` line is INCOMPLETE.** It lists only distinctness (`CX a b` needs `a ≠ b`;
-  `CCX` pairwise distinct) and says nothing about the index BOUND. But the `S` line is a claim
-  about a `dim`-qubit state, and it is false without `wire < dim`: `Gate.WellTyped dim` — the
-  hypothesis of every basis-action lemma in the repo — is `q < dim` for `X`, and
-  `a < dim ∧ b < dim ∧ a ≠ b` for `CX`. `B2`'s `W` line does say "target wire `< dim`", so the
-  omission in `A3` is an inconsistency inside the spec file, not a convention. Carried below as an
-  explicit hypothesis (`hq`, `ha`, `hb`, `hc`), exactly as `B1`'s band condition is.
-
-  **D-A3-N. `A3`'s claim that `CX q q` "falsifies `Circ.reverseOk`" is FALSE.**
-  `Circ.reverseOk` (`GateLang.lean:592`) is a purely CONSTRUCTOR-LEVEL predicate: its arms name
-  `.measure`, `.Rz`, `.call`, `.prim` and fall through with `| _ => true`. It never evaluates an
-  index, so it cannot see that a `CX`'s two wires coincide — `reverseOk_CX_self` below proves
-  `Circ.reverseOk (Circ.CX q q) = true` at ∀ `q`. The *semantic* half of the spec's claim is
-  correct and is proved here (`CX_self_not_involutive`): `CX q q` resets its wire and is not
-  self-inverse. So the repo's own reversibility checker ACCEPTS a term that is not reversible —
-  the spec named the right defect and the wrong detector.
-
-  **D-A2-R. `A2`'s depth clause "equality iff supports meet" is FALSE** (the ⇐ direction).
-  `depth_meet_but_strictly_less` exhibits, at ∀ pair of distinct wires `u ≠ v`,
-
-      a := X u ⨾ X v ⨾ X u   (depth 2)      b := X v   (depth 1)
-      supports MEET (both touch `v`)  and yet  depth (a ⨾ b) = 2 < 3 = depth a + depth b.
-
-  The `≤` half is a theorem here (`circDepth?_seq_le`, ∀ abstract `a`, `b`). "Equality iff supports
-  meet" is not repairable by strengthening the proof: it is arithmetically wrong, because a shared
-  wire can be free at the join. The corrected clause is: `≤` always, with equality when the two
-  ends *serialise on a common wire*, and strict `<` available whenever the join is disjoint
-  (`circDepth?_seq_lt_of_disjoint`, `circDepth?_seq_eq_of_meet`).
-
-  ## ⚠ ONE CORRECTION OF RECORD ABOUT THIS LANE'S OWN INFRASTRUCTURE
-
-  `FormalRV/QParam/Unitary.lean` §7 records "there is no `Circ → layers` function in the tree at
-  all". That is FALSE: `FormalRV/Shor/Program/Layering.lean` has been shipping `opSupports`,
-  `stepSched`, `layerWidths` and `toffoliDepth` — a full ASAP scheduler on `Circ` — since before
-  this suite existed. What is true is narrower and is why §4 below exists: `toffoliDepth` counts
-  **Toffoli layers only** (`stepSched`'s Clifford branch propagates ready-times but occupies no
-  layer, by design — the paper prices Toffolis), so it reports `0` for `X`, for `CX`, and for every
-  Clifford circuit. It therefore cannot state `A3`'s "depth: 1 each". §4 REUSES the shipped
-  support extractor `Layering.opSupports` — the part that is about wires — and adds only the
-  all-gates ASAP fold on top of it.
-
-  Kernel-clean: no `sorry`, no `admit`, no `decide` / `native_decide`, no new axiom;
-  `#verify_clean` on every deliverable.
--/
 import FormalRV.QParam.Unitary
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.Program.Layering
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Verifier.ProofGate
 
+/-!
+# Exercise A: `skip`, `seq` and the reversible leaves
+
+This module proves the specification of `skip`, `seq`, `X`, `CX` and `CCX` from
+`FormalRV/QParam/SPECS.md` on the canonical path `elabAt`, `Circ.toBaseCom`, `c_eval`. It shows that the
+unit laws of `seq` fail syntactically (`seq_skip_left_ne`) but hold after elaboration, proves the target
+action of each leaf (`X_target`, `CX_target`, `CCX_target`) and the composition laws, and states the
+correctness specs (`skip_S`, `X_S`, `CX_S`, `CCX_S`, `seq_S`) through `circUnitary?`. Non-vacuity facts
+such as `CX_self_resets` mark configurations where a leaf misbehaves, and the resource specs are read
+through the shipped cost walks.
+
+The resource path (`Circ.cost?`, `Layering.opSupports`) starts from the elaborated circuit and is
+never entered from the correctness path. `Gate.applyNat`, used by the target-side statements, is
+the target's Boolean-function semantics of a `Gate` (`FormalRV/Arithmetic/Correctness.lean`), not
+an interpretation of `Circ`.
+
+## Three defects in the specification
+
+Each is established by a theorem below.
+- `A3`'s well-formedness line lists only distinctness, but its semantic claim about a `dim`-qubit
+  state is false without `wire < dim` (`Gate.WellTyped`), so the bounds are explicit hypotheses
+  (`hq`, `ha`, `hb`, `hc`).
+- `A3` says `CX q q` falsifies `Circ.reverseOk`. It does not: `reverseOk` is a constructor-level
+  check that accepts `CX q q` for every `q` (`reverseOk_CX_self`), although `CX q q` resets its wire
+  and is not self-inverse (`CX_self_not_involutive`).
+- `A2`'s depth clause "equality iff supports meet" is false in the reverse direction, because a
+  shared wire can be free at the join (`depth_meet_but_strictly_less`). What holds is `≤` always
+  (`circDepth?_seq_le`), equality when the two ends serialise on a common wire
+  (`circDepth?_seq_eq_of_meet`), and strict `<` possible on disjoint supports
+  (`circDepth?_seq_lt_of_disjoint`).
+
+`Layering.toffoliDepth` charges a layer only to Toffolis and is `0` on Clifford circuits, so it
+cannot state `A3`'s "depth 1 each"; §4.2 reuses the extractor `Layering.opSupports` and adds an
+all-gate ASAP fold (`asapDepth`, `circDepth?`). §6 lists what is not closed.
+-/
+
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard (a mistyped identifier
--- silently becomes a fresh universal variable). Off, exactly as in `Lang/Elab.lean`.
+-- silently becomes a fresh universal variable). Off, exactly as in `FormalRV/QParam/Elab.lean`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -83,22 +50,19 @@ namespace FormalRV.QParam.ExA
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open Matrix
 
 /-! ############################################################################################
-    ## §1. LAYER 1 — PURE STRUCTURE.  `Circ = Circ`.
+    ## §1. Layer 1 — pure structure: `Circ = Circ`
 
-    No matrix, no state, no ket, no `dim` appears in this section. Every statement here is an
-    equation or a disequation between `Circ`s.
-
-    The five elaboration rules this exercise needs are ALREADY PROVED in `FormalRV/QParam/Elab.lean`
-    (`elab_skip`, `elab_X`, `elab_CX`, `elab_CCX`, `elab_seq`) and are used, not restated — §1 adds
-    only what those rules do not say.
+    No matrix, state, ket or `dim` appears in this section; every statement is an equation or a
+    disequation between `Circ`s. The elaboration rules `elab_skip`, `elab_X`, `elab_CX`,
+    `elab_CCX` and `elab_seq` (`FormalRV/QParam/Elab.lean`) are used, not restated.
     ############################################################################################ -/
 
-/-! ### §1.1 `A2.S`, first half: the unit laws are **syntactically FALSE**
+/-! ### §1.1 `A2.S`, first half: the unit laws are syntactically false
 
 `Circ` has no smart constructor, so `skip ⨾ a` and `a` are different terms. The spec says so; this
 is the proof, at an ABSTRACT `a`, and it is what makes `A1` non-vacuous: `skip`'s entire content is
@@ -145,7 +109,7 @@ theorem elab_seq_skip_left_ne (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env 
   rw [elab_seq_skip_left]
   exact seq_skip_left_ne _
 
-/-! ### §1.2 `A3.W` is a property of the ELABORATE, and elaboration makes it checkable
+/-! ### §1.2 `A3.W` is a property of the elaborate, and elaboration makes it checkable
 
 The side conditions of `A3` are about the wires a leaf *acts on*, i.e. about the VALUES of its
 index expressions. `Circ` cannot state them (`GExpr` is symbolic), which is precisely why they are
@@ -174,7 +138,7 @@ theorem elab_CCX_lit_distinct (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env 
       ∧ b.eval env aenv ≠ c.eval env aenv :=
   ⟨elab_CCX genv aenv f env a b c, hab, hac, hbc⟩
 
-/-- ⚠ **D-A3-N, THE LAYER-1 HALF — `Circ.reverseOk` CANNOT SEE THE DEFECT.** The spec says
+/-- **D-A3-N, THE LAYER-1 HALF — `Circ.reverseOk` CANNOT SEE THE DEFECT.** The spec says
     `CX q q` "falsifies `Circ.reverseOk`". It does not: `reverseOk` is a constructor-level walk
     (`GateLang.lean:592-597`) whose `CX` case is the catch-all `| _ => true`, so it ACCEPTS
     `CX q q` at ∀ `q` — including `q` an arbitrary symbolic expression it could not evaluate
@@ -186,11 +150,10 @@ theorem reverseOk_CX_self (q : GExpr) : Circ.reverseOk (Circ.CX q q) = true := r
 theorem reverseOk_CCX_self (q : GExpr) : Circ.reverseOk (Circ.CCX q q q) = true := rfl
 
 /-! ############################################################################################
-    ## §2. LAYER 2 — PURE TARGET.
+    ## §2. Layer 2 — pure target
 
-    **`Circ` does not appear anywhere in §2.** Every statement is about `BaseCom` / `BaseUCom` /
-    `Gate` and their own semantics; the section would still typecheck if the language did not
-    exist. That separation is the design under test.
+    `Circ` does not appear in this section: every statement is about `BaseCom` / `BaseUCom` /
+    `Gate` and their own semantics, so the section is independent of the language.
     ############################################################################################ -/
 
 /-! ### §2.1 The one leaf rule, at an abstract reversible gate -/
@@ -215,14 +178,14 @@ theorem X_target {dim : Nat} (hd : 0 < dim) (w : Nat) (hw : w < dim) (f : Nat �
       = pureOf dim (update f w (!f w)) :=
   c_eval_embedU_toUCom_pureOf hd (Gate.X w) hw f
 
-/-- `CX a b : |x⟩ ↦ |x ⊕ x_a · e_b⟩`. ⚠ `hab : a ≠ b` is load-bearing — see §2.4. -/
+/-- `CX a b : |x⟩ ↦ |x ⊕ x_a · e_b⟩`. `hab : a ≠ b` is load-bearing — see §2.4. -/
 theorem CX_target {dim : Nat} (hd : 0 < dim) (a b : Nat) (ha : a < dim) (hb : b < dim)
     (hab : a ≠ b) (f : Nat → Bool) :
     c_eval (Com.embedU (BaseUCom.CNOT a b) : BaseCom dim) (pureOf dim f)
       = pureOf dim (update f b (xor (f b) (f a))) :=
   c_eval_embedU_toUCom_pureOf hd (Gate.CX a b) ⟨ha, hb, hab⟩ f
 
-/-- `CCX a b c : |x⟩ ↦ |x ⊕ (x_a ∧ x_b) · e_c⟩`. ⚠ all three pairwise-distinctness hypotheses are
+/-- `CCX a b c : |x⟩ ↦ |x ⊕ (x_a ∧ x_b) · e_c⟩`. all three pairwise-distinctness hypotheses are
     load-bearing. -/
 theorem CCX_target {dim : Nat} (hd : 0 < dim) (a b c : Nat) (ha : a < dim) (hb : b < dim)
     (hc : c < dim) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat → Bool) :
@@ -232,49 +195,24 @@ theorem CCX_target {dim : Nat} (hd : 0 < dim) (a b c : Nat) (ha : a < dim) (hb :
 
 /-! ### §2.3 `A1.S` and `A2.S` on the target — identity and composition -/
 
-/-- **`A1.S` ON THE TARGET.** `cskip` is the identity channel on EVERY density operator, at every
-    `dim` — not merely on basis states. -/
-theorem cskip_target {dim : Nat} (ρ : DensityMat dim) :
-    c_eval (Com.cskip : BaseCom dim) ρ = ρ := rfl
-
-/-- **`A2.S` ON THE TARGET.** `U(a ⨾ b) = U(b) ∘ U(a)` — the composite of a `useq` is the reversed
-    matrix product, which is the target's own definition of `UCom.seq`. -/
-theorem uc_eval_seq_target {dim : Nat} (u v : BaseUCom dim) :
-    uc_eval (UCom.seq u v) = uc_eval v * uc_eval u := rfl
-
-/-- …and the channel form: `useq` runs `a` first. -/
-theorem c_eval_useq_target {dim : Nat} (A B : BaseCom dim) (ρ : DensityMat dim) :
-    c_eval (Com.useq A B) ρ = c_eval B (c_eval A ρ) := rfl
-
 /-- **THE UNIT LAWS, ON THE TARGET.** `SKIP` is a two-sided unit for `uc_eval` — this is the
     semantic content §1.1 refutes syntactically. `0 < dim` is required and is not decoration:
     `SKIP = ID 0` acts on wire `0`, which must exist. -/
 theorem uc_eval_SKIP_left {dim : Nat} (hd : 0 < dim) (u : BaseUCom dim) :
     uc_eval (UCom.seq BaseUCom.SKIP u) = uc_eval u := by
-  rw [uc_eval_seq_target, uc_eval_SKIP_eq_one hd, Matrix.mul_one]
+  rw [uc_eval_seq, uc_eval_SKIP_eq_one hd, Matrix.mul_one]
 
 theorem uc_eval_SKIP_right {dim : Nat} (hd : 0 < dim) (u : BaseUCom dim) :
     uc_eval (UCom.seq u BaseUCom.SKIP) = uc_eval u := by
-  rw [uc_eval_seq_target, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
+  rw [uc_eval_seq, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
 
-/-! ### §2.4 ⚠ `A3.N` — the FALSE-AT configuration, on the target
+/-! ### §2.4 `A3.N` — the false-at configuration, on the target
 
 The spec's `false at:` for `A3` is `a = b` in `CX`, "where the claimed permutation is not the
 realised one". These four theorems are that refutation, in Boolean-function form (`Gate.applyNat`
 is the target's own reversible-classical semantics) so that nothing about them is hypothetical. -/
 
-/-- **`CX a b` IS SELF-INVERSE — but only when `a ≠ b`.** -/
-theorem CX_involutive (a b : Nat) (hab : a ≠ b) (f : Nat → Bool) :
-    Gate.applyNat (Gate.CX a b) (Gate.applyNat (Gate.CX a b) f) = f := by
-  funext i
-  simp only [Gate.applyNat_CX, update]
-  by_cases hi : i = b
-  · subst hi
-    simp only [if_neg hab]
-    cases f i <;> cases f a <;> rfl
-  · simp only [if_neg hi]
-
-/-- ⚠ **AT `a = b` THE GATE IS NOT THE CNOT: IT RESETS THE WIRE.** `|x⟩ ↦ |x ⊕ x_q · e_q⟩` would be
+/-- **AT `a = b` THE GATE IS NOT THE CNOT: IT RESETS THE WIRE.** `|x⟩ ↦ |x ⊕ x_q · e_q⟩` would be
     the identity on the target wire; the realised permutation writes `false`. ∀ `q`, ∀ input. -/
 theorem CX_self_resets (q : Nat) (f : Nat → Bool) :
     Gate.applyNat (Gate.CX q q) f = update f q false := by
@@ -284,7 +222,7 @@ theorem CX_self_resets (q : Nat) (f : Nat → Bool) :
   · subst hi; cases f i <;> rfl
   · simp only [if_neg hi]
 
-/-- ⚠ **…AND IT IS THEREFORE NOT SELF-INVERSE.** The witness is any state with the wire set, and it
+/-- **…AND IT IS THEREFORE NOT SELF-INVERSE.** The witness is any state with the wire set, and it
     is exhibited at ∀ `q`: applying `CX q q` twice does not return the input. This is the semantic
     content the spec attributes (wrongly, see `reverseOk_CX_self`) to `Circ.reverseOk`. -/
 theorem CX_self_not_involutive (q : Nat) (f : Nat → Bool) (hf : f q = true) :
@@ -296,7 +234,7 @@ theorem CX_self_not_involutive (q : Nat) (f : Nat → Bool) (hf : f q = true) :
   rw [hf] at h'
   exact Bool.noConfusion h'
 
-/-- ⚠ **THE SAME DEFECT IN `CCX`**, at a coincident control and target: the gate becomes an
+/-- **THE SAME DEFECT IN `CCX`**, at a coincident control and target: the gate becomes an
     `AND`-controlled reset rather than a Toffoli. -/
 theorem CCX_control_eq_target_resets (a q : Nat) (f : Nat → Bool) (hfa : f a = true)
     (hfq : f q = true) :
@@ -304,7 +242,7 @@ theorem CCX_control_eq_target_resets (a q : Nat) (f : Nat → Bool) (hfa : f a =
   simp only [Gate.applyNat_CCX, update, hfa, hfq]
   rfl
 
-/-! ### §2.5 `A3.N` — the state a leaf MOVES, on the target
+/-! ### §2.5 `A3.N` — the state a leaf moves, on the target
 
 `f_to_vec`/`pureOf` are injective enough to see a single flipped bit; without that, "the gadget
 moves a state" is not sayable and every `S` above could hold of the identity. -/
@@ -336,7 +274,7 @@ private theorem pureOf_diag_ne (dim : Nat) (g : Nat → Bool) (i : Fin (2 ^ dim)
     (hi : i.val ≠ funbool_to_nat dim g) : pureOf dim g i i = 0 := by
   simp [pureOf, Matrix.mul_apply, Matrix.conjTranspose_apply, f_to_vec_apply, hi]
 
-/-- **★ THE STATE REALLY MOVES.** Flipping one in-range bit changes the density operator — so an
+/-- **THE STATE REALLY MOVES.** Flipping one in-range bit changes the density operator — so an
     `S` theorem whose right-hand side is `pureOf dim (update f w (!f w))` is not a theorem about
     the identity channel. ∀ `dim`, ∀ wire in range, ∀ input. -/
 theorem pureOf_ne_of_flip {dim w : Nat} (hw : w < dim) (f : Nat → Bool) :
@@ -352,11 +290,11 @@ theorem pureOf_ne_of_flip {dim w : Nat} (hw : w < dim) (f : Nat → Bool) :
   exact zero_ne_one h1
 
 /-! ############################################################################################
-    ## §3. COMPOSITION — **THE C-SPEC.**
+    ## §3. Composition — the C-spec
 
-    One theorem per constructor, joining §1 and §2 through the shipped one-call entry point
-    `Lang.circUnitary?` (`elab → lower → extract`). Every statement is ∀ `dim`, ∀ index
-    EXPRESSION, ∀ environment, ∀ offset, ∀ gadget library, ∀ fuel above the floor.
+    One theorem per constructor, joining §1 and §2 through the one-call entry point
+    `circUnitary?` (`elab → lower → extract`). Every statement holds for all `dim`, index
+    expressions, environments, offsets, gadget libraries and fuel above the floor.
     ############################################################################################ -/
 
 /-! ### §3.1 The extraction values — what each constructor lowers to -/
@@ -389,7 +327,7 @@ theorem circUnitary?_CCX {dim : Nat} (a b c : GExpr) (env : VarEnv) (off : Nat)
   rw [circUnitary?_eq, elab_CCX]; rfl
 
 /-- **THE COMPOSITION RULE.** Both operands extract ⇒ the sequence extracts to their composite,
-    with the fuel dropping by exactly one level — the discipline `Lang/Elab.lean` records. Stated
+    with the fuel dropping by exactly one level — the discipline `FormalRV/QParam/Elab.lean` records. Stated
     at ABSTRACT `a`, `b`: this is the `A2.W` obligation ("both operands lower") discharged as a
     hypothesis rather than assumed. -/
 theorem circUnitary?_seq {dim : Nat} (a b : Circ) (env : VarEnv) (off : Nat) (genv : GadgetEnv)
@@ -418,12 +356,12 @@ theorem circUnitary?_seq {dim : Nat} (a b : Circ) (env : VarEnv) (off : Nat) (ge
       rw [hsplit, Option.bind_some]
       exact comUnitary_useq ha hb
 
-/-! ### §3.2 ★ THE C-SPEC
+/-! ### §3.2 The C-spec
 
 Each theorem names the LOWERED COMMAND, not only the unitary: a conclusion mentioning only `u`
 would carry the `Circ` decoratively. -/
 
-/-- **★ `A1.S` — `skip` IS THE IDENTITY, at every `dim`, on EVERY density operator.**
+/-- **`A1.S` — `skip` IS THE IDENTITY, at every `dim`, on EVERY density operator.**
     Not just on basis states: `skip`'s content is that its channel is `id`. -/
 theorem skip_S {dim : Nat} (hd : 0 < dim) (env : VarEnv) (off : Nat) (genv : GadgetEnv)
     (aenv : ArrEnv) (fuel : Nat) :
@@ -436,7 +374,7 @@ theorem skip_S {dim : Nat} (hd : 0 < dim) (env : VarEnv) (off : Nat) (genv : Gad
   refine ⟨C, hC, fun ρ => ?_⟩
   rw [hρ ρ, uc_eval_SKIP_eq_one hd, Matrix.one_mul, Matrix.conjTranspose_one, Matrix.mul_one]
 
-/-- **★ `A3.S` for `X`** — `|x⟩ ↦ |x ⊕ e_q⟩`, at ∀ index EXPRESSION and ∀ offset.
+/-- **`A3.S` for `X`** — `|x⟩ ↦ |x ⊕ e_q⟩`, at ∀ index EXPRESSION and ∀ offset.
     `W`: the acted wire `off + q` is in range (see D-A3-W). -/
 theorem X_S {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (off : Nat) (genv : GadgetEnv)
     (aenv : ArrEnv) (f : Nat) (hq : off + q.eval env aenv < dim) (bits : Nat → Bool) :
@@ -449,8 +387,8 @@ theorem X_S {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (off : Nat) (g
     (circUnitary?_X q env off genv aenv f) bits _
     (uc_eval_toUCom_acts_on_basis dim (Gate.X (off + q.eval env aenv)) hq bits)
 
-/-- **★ `A3.S` for `CX`** — `|x⟩ ↦ |x ⊕ x_a · e_b⟩`.
-    ⚠ `hab` is LOAD-BEARING: at `a = b` the realised permutation is a reset (§2.4), so this
+/-- **`A3.S` for `CX`** — `|x⟩ ↦ |x ⊕ x_a · e_b⟩`.
+    `hab` is LOAD-BEARING: at `a = b` the realised permutation is a reset (§2.4), so this
     statement is about a different operator there. -/
 theorem CX_S {dim : Nat} (hd : 0 < dim) (a b : GExpr) (env : VarEnv) (off : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
@@ -468,7 +406,7 @@ theorem CX_S {dim : Nat} (hd : 0 < dim) (a b : GExpr) (env : VarEnv) (off : Nat)
       (Gate.CX (off + a.eval env aenv) (off + b.eval env aenv))
       ⟨ha, hb, by omega⟩ bits)
 
-/-- **★ `A3.S` for `CCX`** — `|x⟩ ↦ |x ⊕ (x_a ∧ x_b) · e_c⟩`. All three distinctness hypotheses are
+/-- **`A3.S` for `CCX`** — `|x⟩ ↦ |x ⊕ (x_a ∧ x_b) · e_c⟩`. All three distinctness hypotheses are
     load-bearing (`Gate.WellTyped` demands them and §2.4 shows why). -/
 theorem CCX_S {dim : Nat} (hd : 0 < dim) (a b c : GExpr) (env : VarEnv) (off : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
@@ -489,7 +427,7 @@ theorem CCX_S {dim : Nat} (hd : 0 < dim) (a b c : GExpr) (env : VarEnv) (off : N
       (Gate.CCX (off + a.eval env aenv) (off + b.eval env aenv) (off + c.eval env aenv))
       ⟨ha, hb, hc, by omega, by omega, by omega⟩ bits)
 
-/-- **★ `A2.S` — `U(a ⨾ b) = U(b) ∘ U(a)`**, at ABSTRACT `a` and `b`. The conclusion is the
+/-- **`A2.S` — `U(a ⨾ b) = U(b) ∘ U(a)`**, at ABSTRACT `a` and `b`. The conclusion is the
     conjugation channel of the composite, written so that `a` is applied first. -/
 theorem seq_S {dim : Nat} (hd : 0 < dim) (a b : Circ) (env : VarEnv) (off : Nat)
     (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (ua ub : BaseUCom dim)
@@ -503,10 +441,10 @@ theorem seq_S {dim : Nat} (hd : 0 < dim) (a b : Circ) (env : VarEnv) (off : Nat)
     circUnitary?_sound hd (a ⨾ b) env off genv aenv (f + 1) (UCom.seq ua ub)
       (circUnitary?_seq a b env off genv aenv f ua ub ha hb)
   refine ⟨C, hC, fun ρ => ?_⟩
-  rw [hρ ρ, uc_eval_seq_target, Matrix.conjTranspose_mul]
+  rw [hρ ρ, uc_eval_seq, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- **★ `A2.S`, THE UNIT LAWS — SEMANTICALLY TRUE.** `skip ⨾ a` and `a` lower to commands with the
+/-- **`A2.S`, THE UNIT LAWS — SEMANTICALLY TRUE.** `skip ⨾ a` and `a` lower to commands with the
     SAME channel, at ∀ density operator — while §1.1 proves the two `Circ`s are different terms.
     This pairing is `A1`'s entire content. -/
 theorem seq_skip_left_S {dim : Nat} (hd : 0 < dim) (a : Circ) (env : VarEnv) (off : Nat)
@@ -538,7 +476,7 @@ theorem seq_skip_right_S {dim : Nat} (hd : 0 < dim) (a : Circ) (env : VarEnv) (o
   obtain ⟨C', hC', hρ', _⟩ := circUnitary?_sound hd a env off genv aenv f ua ha
   exact ⟨C, C', hC, hC', fun ρ => by rw [hρ ρ, hρ' ρ, uc_eval_SKIP_right hd]⟩
 
-/-- **★ `A2.N` — COMPOSITION HAS CONTENT.** `X q ⨾ X q` is the IDENTITY channel on basis states
+/-- **`A2.N` — COMPOSITION HAS CONTENT.** `X q ⨾ X q` is the IDENTITY channel on basis states
     while `X q` is not (`X_moves`, §5) — so `seq` is not a bookkeeping wrapper. ∀ index
     expression, ∀ offset, ∀ input. -/
 theorem seq_X_X_identity {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (off : Nat)
@@ -566,16 +504,16 @@ theorem seq_X_X_identity {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (
     by_cases hi : i = off + q.eval env aenv
     · subst hi; simp
     · simp only [if_neg hi]
-  rw [uc_eval_seq_target, Matrix.mul_assoc, h1, h2, hinv]
+  rw [uc_eval_seq, Matrix.mul_assoc, h1, h2, hinv]
 
 /-! ############################################################################################
-    ## §4. RESOURCE — **THE R-SPEC.**
+    ## §4. Resource — the R-spec
 
-    Independent of §1-§3: nothing below mentions a state, a matrix or a `BaseCom`. Three
-    quantities, exactly as `SPEC_NORM.md` §4 requires: **count**, **depth**, **space**.
+    Independent of §1-§3: nothing below mentions a state, a matrix or a `BaseCom`. The three
+    quantities of `SPEC_NORM.md` §4: count, depth and space.
     ############################################################################################ -/
 
-/-! ### §4.1 COUNT — through the shipped walks
+/-! ### §4.1 Count — through the shipped walks
 
 `Circ.cost?` is the concrete tally and `Lang.circCostSym?` the parametric one; `circCostSym?_sound`
 (reused, not re-proved) says they agree at EVERY environment, which is what makes a count stated
@@ -618,9 +556,9 @@ theorem R_count_symbolic (q a b c : GExpr) (env : VarEnv) (genv : GadgetEnv) (ae
           = some (CostExpr.lit { t := 7, toff := 1 }) :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ### §4.2 DEPTH — the parallelism obligation
+/-! ### §4.2 Depth — the parallelism obligation
 
-⚠ **DEPTH IS NOT A COUNT.** `Cost` is a five-field tally with no layering, so no wrapper over
+**DEPTH IS NOT A COUNT.** `Cost` is a five-field tally with no layering, so no wrapper over
 `cost?` can state it. `Layering.opSupports` (SHIPPED) already extracts, in program order, the wire
 support of every operation — including accumulated `ctrl` and `cif` dependencies. What the shipped
 module then builds on it (`stepSched`) charges a LAYER only to Toffolis, so `toffoliDepth` is `0`
@@ -629,7 +567,7 @@ for `X` and for `CX` and cannot state `A3`'s "depth 1 each".
 §4.2 therefore reuses the extractor and adds the all-gates ASAP fold: an operation runs one tick
 after the latest wire it touches.
 
-⚠ **What is and is not claimed for these numbers.** Every theorem below is an exact statement about
+**What is and is not claimed for these numbers.** Every theorem below is an exact statement about
 `asapDepth` — `= 0`, `= 1`, `= 2` are equalities, not bounds, and `circDepth?_seq_le` is the `≤`.
 That `asapDepth` coincides with the MINIMUM number of wire-disjoint layers at a fixed gate order is
 a standard fact about greedy list scheduling and is **not proved here**; §6 records it. So a depth
@@ -671,7 +609,7 @@ private theorem foldl_max_const_zero :
   | nil => intro m; rfl
   | cons w r ih => intro m; simp only [List.foldl_cons]; rw [ih]; exact Nat.max_zero m
 
-/-- ⚠ RENAMED FROM `foldl_max_le`.  It shares nothing with `FormalRV.Core.foldl_max_le`
+/-- RENAMED FROM `foldl_max_le`.  It shares nothing with `FormalRV.Core.foldl_max_le`
 (`Core/FoldMax.lean`) but the old name: that one bounds ONE fold by a constant, this one
 compares TWO folds with an offset.  Six other files proved the bound lemma under the shared
 name; a seventh proving a different proposition under it is the reason a name collision is a
@@ -758,7 +696,7 @@ private theorem dep_append :
       simp only [List.cons_append, dep, srun, List.foldl_cons, ih (sstep st s) l₂]
       exact (Nat.max_assoc _ _ _).symm
 
-/-- **★ `A2.R` DEPTH: `depth (a ⨾ b) ≤ depth a + depth b`,** at the level of operation lists. -/
+/-- **`A2.R` DEPTH: `depth (a ⨾ b) ≤ depth a + depth b`,** at the level of operation lists. -/
 theorem asapDepth_append_le (l₁ l₂ : List (List Nat)) :
     asapDepth (l₁ ++ l₂) ≤ asapDepth l₁ + asapDepth l₂ := by
   simp only [asapDepth, dep_append l₁ (fun _ => 0) l₂]
@@ -816,7 +754,7 @@ theorem CCX_R_depth (a b c : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     circDepth? env aenv (Circ.CCX a b c) = some 1 := by
   rw [circDepth?_CCX_eq, asapDepth_singleton]
 
-/-- ⚠★★★ **THE CORRECTION OF RECORD, AS A THEOREM — not as a remark.** The shipped
+/-- **THE CORRECTION OF RECORD, AS A THEOREM — not as a remark.** The shipped
     `Layering.toffoliDepth` cannot state `A3.R`: it returns `0` for `X` and `0` for `CX`, at ∀
     wires, because `stepSched`'s Clifford branch propagates ready-times without occupying a layer.
     `A3.R` demands "depth: 1 each", so the shipped number would REFUTE the spec rather than prove
@@ -832,7 +770,7 @@ theorem toffoliDepth_blind_to_cliffords (a b c : GExpr) (env : VarEnv) (aenv : A
       ∧ circDepth? env aenv (Circ.CCX a b c) = some 1 :=
   ⟨rfl, rfl, rfl, X_R_depth a env aenv, CCX_R_depth a b c env aenv⟩
 
-/-- **★ `A2.R` DEPTH, ON THE LANGUAGE: `≤ depth a + depth b`,** at ABSTRACT `a`, `b`, whenever both
+/-- **`A2.R` DEPTH, ON THE LANGUAGE: `≤ depth a + depth b`,** at ABSTRACT `a`, `b`, whenever both
     have a depth at all. -/
 theorem circDepth?_seq_le (a b : Circ) (env : VarEnv) (aenv : ArrEnv) (da db : Nat)
     (ha : circDepth? env aenv a = some da) (hb : circDepth? env aenv b = some db) :
@@ -849,7 +787,7 @@ theorem circDepth?_seq_le (a b : Circ) (env : VarEnv) (aenv : ArrEnv) (da db : N
   · rw [List.map_append]
     exact asapDepth_append_le _ _
 
-/-! #### ★ THE PARALLELISM OBLIGATION — and the refutation of `A2`'s depth clause
+/-! #### The parallelism obligation — and the refutation of `A2`'s depth clause
 
 `A2.R` says: "`depth ≤ depth a + depth b`, equality iff supports meet". The `≤` is proved above.
 The "iff" is FALSE, and the three theorems below separate the two directions and exhibit the
@@ -874,7 +812,7 @@ theorem circDepth?_seq_eq_of_meet (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     circDepth? env aenv (Circ.X q ⨾ Circ.X q) = some 2 := by
   rw [circDepth?_seq_X_X_eq, asapDepth_two_same]
 
-/-- **★ THE DISJOINTNESS OBLIGATION.** Two `X`s on DISTINCT wires share a layer: depth `1 < 2`.
+/-- **THE DISJOINTNESS OBLIGATION.** Two `X`s on DISTINCT wires share a layer: depth `1 < 2`.
     The wire-disjointness is the whole content — this is `B1`'s "parallel H" phenomenon in its
     smallest form, and it is proved at ∀ pair of index expressions with distinct values, not at a
     numeral. -/
@@ -884,7 +822,7 @@ theorem circDepth?_seq_lt_of_disjoint (q r : GExpr) (env : VarEnv) (aenv : ArrEn
   rw [circDepth?_seq_X_X_eq,
     asapDepth_two_diff _ _ (fun h : 0 + r.eval env aenv = 0 + q.eval env aenv => hqr (by omega))]
 
-/-- ⚠★★★ **D-A2-R — "EQUALITY IFF SUPPORTS MEET" IS FALSE.** At ∀ two distinct wires:
+/-- **D-A2-R — "EQUALITY IFF SUPPORTS MEET" IS FALSE.** At ∀ two distinct wires:
 
       a := X u ⨾ X v ⨾ X u   has depth 2        b := X v   has depth 1
       the supports MEET (`v` is touched by both)   yet   depth (a ⨾ b) = 2 < 3.
@@ -919,12 +857,10 @@ theorem depth_meet_but_strictly_less (u v : GExpr) (env : VarEnv) (aenv : ArrEnv
   · simp [Circ.wires]
   · simp [Circ.wires]
 
-/-! ### §4.3 SPACE — the wires, and the distinctness that makes the count right
+/-! ### §4.3 Space — the wires, and the distinctness that makes the count right
 
-⚠ `space` is a count of DISTINCT wires, so it is exactly where `A3`'s `W` earns its keep: `CX q q`
+`space` is a count of DISTINCT wires, so it is exactly where `A3`'s `W` earns its keep: `CX q q`
 touches ONE wire, not two. `Nodup` + `length` is that statement without a `eraseDups` detour. -/
-
-theorem skip_R_space (env : VarEnv) (aenv : ArrEnv) : Circ.wires env aenv Circ.skip = [] := rfl
 
 theorem X_R_space (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     Circ.wires env aenv (Circ.X q) = [q.eval env aenv]
@@ -950,7 +886,7 @@ theorem CCX_R_space (a b c : GExpr) (env : VarEnv) (aenv : ArrEnv)
       ∧ (Circ.wires env aenv (Circ.CCX a b c)).length = 3 :=
   ⟨rfl, by simp [Circ.wires, hab, hac, hbc], rfl⟩
 
-/-- ⚠ **THE SPACE CLAIM IS FALSE AT `a = b`** — the footprint is one wire, so a caller who budgeted
+/-- **THE SPACE CLAIM IS FALSE AT `a = b`** — the footprint is one wire, so a caller who budgeted
     two has budgeted for a circuit that is not this one. REUSE: `Circ.wires_seq` and friends are
     `WiresFootprint.lean`'s. -/
 theorem CX_R_space_false_at_self (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
@@ -967,7 +903,7 @@ theorem seq_R_space (a b : Circ) (env : VarEnv) (aenv : ArrEnv) (w : Nat) :
     ## §5. NON-VACUITY — a state each gadget MOVES, and a configuration where the spec is FALSE.
     ############################################################################################ -/
 
-/-- **★ `A3.N` MOVES: `|0…0⟩ ↦ |0…1_q…0⟩`.** The `X` C-spec's output state is DIFFERENT from its
+/-- **`A3.N` MOVES: `|0…0⟩ ↦ |0…1_q…0⟩`.** The `X` C-spec's output state is DIFFERENT from its
     input, at ∀ `dim`, ∀ in-range wire, ∀ input — so `X_S` is not a theorem about the identity
     channel. -/
 theorem X_moves {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (off : Nat)
@@ -979,7 +915,7 @@ theorem X_moves {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (off : Nat
   obtain ⟨C, hC, hact⟩ := X_S hd q env off genv aenv f hq bits
   exact ⟨C, hC, by rw [hact]; exact pureOf_ne_of_flip hq bits⟩
 
-/-- **★ `A1.N` — `skip`'s content is the PAIR.** Its own action is vacuous by design; what makes
+/-- **`A1.N` — `skip`'s content is the PAIR.** Its own action is vacuous by design; what makes
     the specification non-empty is that the unit law it satisfies is FALSE syntactically and TRUE
     semantically. Both halves, in one statement, at an ABSTRACT `a`. -/
 theorem skip_N_pair {dim : Nat} (hd : 0 < dim) (a : Circ) (env : VarEnv) (off : Nat)
@@ -992,7 +928,7 @@ theorem skip_N_pair {dim : Nat} (hd : 0 < dim) (a : Circ) (env : VarEnv) (off : 
             ∧ ∀ ρ : DensityMat dim, c_eval C ρ = c_eval C' ρ :=
   ⟨seq_skip_left_ne a, seq_skip_left_S hd a env off genv aenv f ua ha⟩
 
-/-- ⚠★★★ **`A3.N` FALSE AT — `a = b` in `CX`, ATTRIBUTABLY.** On one and the same term, at ∀ wire:
+/-- **`A3.N` FALSE AT — `a = b` in `CX`, ATTRIBUTABLY.** On one and the same term, at ∀ wire:
 
   * the C-spec's hypothesis `hab` FAILS (`q ≠ q` is false), so `CX_S` does not apply;
   * the realised permutation is a RESET, not the claimed `|x⟩ ↦ |x ⊕ x_q · e_q⟩` (which would be
@@ -1008,12 +944,12 @@ theorem CX_N_false_at_self (q : Nat) (f : Nat → Bool) (hf : f q = true) (qe : 
       ∧ Circ.reverseOk (Circ.CX qe qe) = true
       ∧ ∀ a b : Nat, a ≠ b → Gate.applyNat (Gate.CX a b) (Gate.applyNat (Gate.CX a b) f) = f :=
   ⟨CX_self_resets q f, CX_self_not_involutive q f hf, reverseOk_CX_self qe,
-    fun a b hab => CX_involutive a b hab f⟩
+    fun a b hab => applyNat_CX_involution a b hab f⟩
 
-/-- ⚠★★ **THE ENTRY POINT IS NOT VACUOUSLY TOTAL.** `circUnitary?` refuses an un-inlined `call`,
+/-- **THE ENTRY POINT IS NOT VACUOUSLY TOTAL.** `circUnitary?` refuses an un-inlined `call`,
     so none of §3's `∃ C` statements can be satisfied by a lowering that quietly emitted nothing.
 
-    ★ Stated at FUEL `f + 2`, not at fuel `0`: at zero fuel elaboration is the identity and every
+    Stated at FUEL `f + 2`, not at fuel `0`: at zero fuel elaboration is the identity and every
     program is un-elaborated, so a `none` there would prove nothing. Here the good operand really
     is elaborated and the composite is STILL `none` — the bad operand is not carried by the good
     one. The empty gadget library is what makes the call unresolvable (`Elab.elab_call_unknown`:
@@ -1024,46 +960,37 @@ theorem seq_call_eq_none {dim : Nat} (q : GExpr) (n : String) (args : List GExpr
   rw [circUnitary?_eq, elab_seq, elab_X, elab_call_unknown [] aenv f env rfl]
   rfl
 
-/-- ⚠★★ **AND THE COST WALK REFUSES IT TOO** — the resource path has the same non-vacuity, so a
+/-- **AND THE COST WALK REFUSES IT TOO** — the resource path has the same non-vacuity, so a
     `seq` containing an un-costable operand can never report the cost of its good half. -/
 theorem seq_call_cost_none (q : GExpr) (n : String) (args : List GExpr) (env : VarEnv)
     (aenv : ArrEnv) :
     Circ.cost? env aenv (Circ.X q ⨾ Circ.call n args MapExpr.idM) = none := rfl
 
 /-! ############################################################################################
-    ## §6. WHAT IS AND IS NOT CLOSED
+    ## §6. What is and is not closed
 
-    * **CLOSED — `A1`, `A2`, `A3`,** `W`/`S`/`A`/`R`/`N`, ∀-parametric, on the canonical path.
-      `A` is `none borrowed` for all three constructors: no theorem above introduces a workspace
-      wire, and `Circ.wires` of each leaf (§4.3) is exactly its declared operands, so there is no
-      wire to return to `|0⟩`. That is `none` in the spec's sense, stated rather than omitted.
+    * Closed: `A1`, `A2`, `A3` and `W`/`S`/`A`/`R`/`N`, parametric, on the canonical path. `A` is
+      `none borrowed` for all three constructors: no theorem above introduces a workspace wire,
+      and `Circ.wires` of each leaf (§4.3) is exactly its declared operands.
 
-    * **CLOSED — the depth entry point for the reversible fragment.** `circDepth?` is the ASAP
-      depth over `Layering.opSupports`, with the concatenation bound proved at abstract operation
-      lists (`asapDepth_append_le`), so it applies to every gadget, not to these five constructors.
+    * Closed: the depth entry point for the reversible fragment. `circDepth?` is the ASAP depth
+      over `Layering.opSupports`, with the concatenation bound proved at abstract operation lists
+      (`asapDepth_append_le`), so it applies to every gadget.
 
-    * **NOT CLOSED — `asapDepth` is not proved MINIMAL.** Every depth theorem above is an exact
-      statement about the ASAP number; that no wire-disjoint layering of the same gate list is
-      shorter is a standard greedy-scheduling fact and is not proved here. It would need a
-      `ValidLayering` predicate (a layer list whose concatenation is the gate list and whose layers
-      are pairwise wire-disjoint) plus a lower-bound induction. Nothing above depends on it: the
-      `≤` composition law, the `= 1` leaves and the D-A2-R refutation are all statements about the
-      same defined quantity on both sides.
+    * Not proved: that `asapDepth` is minimal. Every depth theorem above is about the ASAP number;
+      that no wire-disjoint layering of the same gate list is shorter would need a `ValidLayering`
+      predicate and a lower-bound induction. Nothing above depends on it.
 
-    * **NOT CLOSED — depth under REORDERING.** ASAP schedules a FIXED gate order. Two gates on
-      disjoint wires commute, so a compiler that reorders can beat these numbers; `circDepth?` is
-      the depth of the circuit AS WRITTEN, which is the object the R-spec prices. Proving the
-      reordering bound needs a commutation theorem on `BaseCom`, which is a Layer-2 fact and does
-      not exist in the tree.
+    * Not proved: depth under reordering. ASAP schedules a fixed gate order, so `circDepth?` is
+      the depth of the circuit as written, which is what the R-spec prices; a reordering bound
+      needs a commutation theorem on `BaseCom`.
 
-    * **NOT CLOSED — `space` as a NUMBER for composites.** §4.3 gives the union law for `seq` and
-      exact `Nodup`/`length` for the leaves. A cardinality for a composite needs
-      `(wires a ++ wires b).eraseDups.length`, i.e. an inclusion-exclusion rule the repo does not
-      have; `G1`'s ancilla-reuse claim is the same missing rule, and `SPECS.md` says so.
+    * Not proved: `space` as a number for composites. §4.3 gives the union law for `seq` and exact
+      `Nodup`/`length` for the leaves; a composite's cardinality needs an inclusion-exclusion rule
+      on `(wires a ++ wires b).eraseDups.length`, the same rule `G1`'s ancilla-reuse claim needs.
 
-    * **PATH GAP (unchanged by this exercise) — `Circ.ctrl` over a `CCX`.** `Gate.ctrlBy` has no
-      three-control gate, so `toBaseCom` refuses it. Nothing here needs it; recorded because a
-      reader may expect `A3` to compose with `D1`.
+    * Path gap: `Circ.ctrl` over a `CCX`. `Gate.ctrlBy` has no three-control gate, so
+      `toBaseCom` refuses it, and `A3` does not compose with `D1`.
     ############################################################################################ -/
 
 end FormalRV.QParam.ExA
@@ -1082,12 +1009,8 @@ end FormalRV.QParam.ExA
 #verify_clean FormalRV.QParam.ExA.X_target
 #verify_clean FormalRV.QParam.ExA.CX_target
 #verify_clean FormalRV.QParam.ExA.CCX_target
-#verify_clean FormalRV.QParam.ExA.cskip_target
-#verify_clean FormalRV.QParam.ExA.uc_eval_seq_target
-#verify_clean FormalRV.QParam.ExA.c_eval_useq_target
 #verify_clean FormalRV.QParam.ExA.uc_eval_SKIP_left
 #verify_clean FormalRV.QParam.ExA.uc_eval_SKIP_right
-#verify_clean FormalRV.QParam.ExA.CX_involutive
 #verify_clean FormalRV.QParam.ExA.CX_self_resets
 #verify_clean FormalRV.QParam.ExA.CX_self_not_involutive
 #verify_clean FormalRV.QParam.ExA.CCX_control_eq_target_resets
@@ -1122,7 +1045,6 @@ end FormalRV.QParam.ExA
 #verify_clean FormalRV.QParam.ExA.circDepth?_seq_eq_of_meet
 #verify_clean FormalRV.QParam.ExA.circDepth?_seq_lt_of_disjoint
 #verify_clean FormalRV.QParam.ExA.depth_meet_but_strictly_less
-#verify_clean FormalRV.QParam.ExA.skip_R_space
 #verify_clean FormalRV.QParam.ExA.X_R_space
 #verify_clean FormalRV.QParam.ExA.CX_R_space
 #verify_clean FormalRV.QParam.ExA.CCX_R_space

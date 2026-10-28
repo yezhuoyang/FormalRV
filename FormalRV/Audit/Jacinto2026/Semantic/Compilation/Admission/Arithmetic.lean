@@ -1,5 +1,5 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Admission.Contracts
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.AdderLower
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.AdderLower
 
 /-!
 # Jacinto2026 admission: the measured adder

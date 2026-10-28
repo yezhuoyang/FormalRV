@@ -1,22 +1,16 @@
-/-
-  FormalRV.QEC.Codes.LiftedProduct.LPFamily — lifted-product codes
-  LP(A, A†) over F₂[x]/(xˡ+1) with ARBITRARY lift size and seed.
-
-  The generator `code l A rA nA` is total: ANY circulant size `l` and ANY
-  `rA × nA` polynomial seed matrix `A` (entries = exponent supports) yield
-  the `[[(rA² + nA²)·l, ·, ·]]` LP check matrices, stabilizer list, compiled
-  extraction circuit, and Stim text.  The compiled-circuit semantics theorem
-  holds for EVERY parameter choice, conditional only on the decidable shape
-  check.  For this family the shape hypothesis is ALREADY closed
-  parametrically: `Algebraic.liftedProduct_well_shaped` (`LPCssCondition`),
-  which is how `lp16/lp20/lp24` (2610–5278 columns) get well-shapedness
-  without any `decide` at scale; the ∀-parameter `css_condition` is the
-  documented open `LPCssCondition` §9 programme.
-
-  No `sorry`; no project axioms (kernel `decide` throughout this file).
--/
-
 import FormalRV.QEC.Codes.LiftedProduct.LPChain
+
+/-!
+# Lifted-product codes LP(A, A†) for arbitrary lift size and seed
+
+This module exposes the lifted-product generator `code l A rA nA` for any circulant size `l` and
+any `rA × nA` polynomial seed `A`, with its check matrices, stabilizers, compiled extraction round
+and Stim text (`checkMatrixX`, `checkMatrixZ`, `stabilizers`, `extractionRound`,
+`extractionStim`). It proves `code_n`, `n = (rA² + nA²)·l`, and `family_extraction_measures`: for
+every parameter choice whose code is well shaped, the compiled round measures exactly the code's
+stabilizers. A second member, `lp25` with lift size 5, is checked valid and its extraction verified
+(`lp25_valid`, `lp25_extraction_measures`).
+-/
 
 set_option maxRecDepth 16384
 
@@ -54,7 +48,7 @@ abbrev extractionStim (l : Nat) (A : List (List Circ)) (rA nA : Nat) : String :=
 theorem code_n (l : Nat) (A : List (List Circ)) (rA nA : Nat) :
     (code l A rA nA).n = (rA * rA + nA * nA) * l := rfl
 
-/-! ## Semantics for EVERY parameter choice -/
+/-! ## Semantics for every parameter choice -/
 
 theorem family_extraction_measures (l : Nat) (A : List (List Circ)) (rA nA : Nat)
     (h : (code l A rA nA).well_shaped = true) :

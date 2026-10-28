@@ -1,15 +1,20 @@
-import FormalRV.QParamSpec.QParamExpr
+import FormalRV.QParamSpec.QParam.QParamExpr
 
 /-!
-Input presence for approximation bounds in the existing specification expression language.
-This checks names and binder scope; `SExpr.evalF` remains the only numerical evaluator.
+# Input presence for approximation bounds
 
-The existing parser's `SpecParse.namesE` checks declared functions and families, but is partial,
-omits scalar scope, and does not establish runtime context presence or definition-fuel adequacy.
-Function applications are therefore refused here until those obligations have a proved checker.
-Arithmetic, explicit arrays and amplitudes, bounded sums/products, and expression conditionals
-remain supported. Domains of arithmetic operations and register-state interpretation retain the
-existing language semantics; this predicate is not a numerical-domain or resource checker.
+This module checks input presence for approximation bounds in the specification expression language:
+`check` and `Supplied` check names and binder scope, and `SExpr.evalF` stays the only numerical
+evaluator. Arithmetic, explicit arrays and amplitudes, bounded sums and products, and expression
+conditionals are supported (`supplied_var`, `supplied_add` and companions); function applications are
+refused (`function_rejected`, `function_family_rejected`), as are missing scalars and arrays.
+
+## Scope
+
+The parser's `SpecParse.namesE` checks declared functions and families, but is partial, omits scalar
+scope, and does not establish runtime context presence or definition-fuel adequacy; this is why function
+applications are refused here. Domains of arithmetic operations and register-state interpretation keep
+the language semantics; this predicate is not a numerical-domain or resource checker.
 -/
 
 set_option autoImplicit false

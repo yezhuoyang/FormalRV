@@ -8,7 +8,7 @@ staged source repair, not a new full-paper resource admission or formal proof.
 
 Review the [source patch](WORKSPACE_REUSE_SOURCE.patch),
 [hash-bound receipt](WORKSPACE_REUSE_AUDIT.json), and
-[reproduction tool](../Tools/check_workspace_reuse.py).
+reproduction tool.
 
 ## What changes
 
@@ -67,15 +67,12 @@ neither is a positive full-resource result.
 
 ## Reproduce
 
-Build `bin/prepare_qppm.exe`, `bin/prepare_qec.exe`, `bin/qec_sys.exe`,
-`bin/main.exe` and `test/prog_channel_export.exe` with dune in the
-`compiler/_build_three_paper_preflight` build directory. Then, from the repo root:
-
-```powershell
-python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_workspace_reuse.py --stage
-python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_workspace_reuse.py --compile
-python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_workspace_reuse.py --tests
-```
+Build `bin/prepare_qppm.exe`, `bin/prepare_qec.exe`, `bin/qec_sys.exe`, `bin/main.exe` and
+`test/prog_channel_export.exe` with dune in the `compiler/_build_three_paper_preflight` build
+directory. The checker that ran the steps below (`--stage`, `--compile`, `--tests`, `--vm`),
+`FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_workspace_reuse.py`, ran once and is no longer
+in the tree; `git show
+565dc7fad:FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_workspace_reuse.py` recovers it.
 
 The compile step records two generations of each QPPM/QEC stage and one complete
 SysProg compilation. It uses the [saved machine and system inputs](../../../Resource/PaperInputs/GE2021/WorkspaceReuse/README.md), copied exactly from the original run.
@@ -84,8 +81,7 @@ SysProg on the native VM with the staged minimum layout, then an over-capacity
 negative control. Missing execution inputs must still be refused.
 
 ```powershell
-python FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_workspace_reuse.py --vm
-python scripts/check_audit_layout.py
+python3 scripts/check_audit_layout.py
 ```
 
 The checker requires the saved generation and system receipts; it does not

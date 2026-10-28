@@ -3,6 +3,19 @@ import FormalRV.Shor.ProgramAdapters.Semantics.BaseCom.CircBaseComBridge
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 
+/-!
+# Full-state phase rows of the masked-phase leaves
+
+This module proves the full-state phase rows of the masked-phase leaves. For `maskedPhaseFlips`
+(Gidney2025, CainXu2026), each `CZ` of the masked grid multiplies a word by `-1` when both of its wires
+hold `1`; the row keeps every word and records the sign (`mpf_pairAction`, `mpf_blockOf`,
+`mpf_rowActionOf`), stated over the gadget table, the define table and the spec block so each paper
+instantiates it with its own parse. For `maskedPhaseParity` (GE2021), cell `(mL, mH)` applies
+`CZ(ppLow + mL, ppHigh + mH)` once for every selected record that reads `1`, so the grid multiplies a
+word with record band `r` by the sign of `parityPhase` (`mppCount_word`); the row and parsed call are
+`mpp_block`, `mpp_rowAction` and `mpp_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -66,7 +79,7 @@ theorem mpf_cell (T z i j lo hi : Nat) :
   unfold bitN
   cases Nat.testBit T j <;> cases Nat.testBit z (lo + i) <;> cases Nat.testBit z (hi + j) <;> rfl
 
-/-- ★ the grid's action: every word keeps its value and gains its sign -/
+/-- the grid's action: every word keeps its value and gains its sign -/
 theorem mpf_pairAction (dim kL kH ppLow ppHigh tOff : Nat) (tb : Nat → Nat)
     (hsep : ppLow + 2 ^ kL ≤ ppHigh) (hdim : ppHigh + 2 ^ kH ≤ dim) :
     PairAction (mpfCom dim (fun i j ↦ Nat.testBit (tb (tOff + i)) j) ppLow ppHigh
@@ -134,16 +147,16 @@ theorem mpfPhaseBody_value (de : DefEnv)
   refine (evalF_sum_nat de (F + 1) c "mL" _ _ (2 ^ kL)
     (fun i ↦ ∑ j ∈ Finset.range (2 ^ kH),
       bitN (tb (tOff + i)) j * bitN z (ppLow + i) * bitN z (ppHigh + j))
-    (by rw [valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.kL)];
-        exact toN_cast _)
+    (by rw [valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.kL)];
+        exact toN_natCast _)
     (fun i _ ↦ ?_)).trans rfl
   have hi := h.bind "mL" (by decide) (i : ℂ)
   have hzi : (c.withVar "mL" (i : ℂ)).lookupVar "z" = (z : ℂ) := lk_ne _ (by decide) hz
-  have hmL : (c.withVar "mL" (i : ℂ)).lookupVar "mL" = (i : ℂ) := lk_top _ _ _
+  have hmL : (c.withVar "mL" (i : ℂ)).lookupVar "mL" = (i : ℂ) := lookupVar_withVar_shadows _ _ _
   refine (evalF_sum_nat de (F + 1) _ "mH" _ _ (2 ^ kH)
     (fun j ↦ bitN (tb (tOff + i)) j * bitN z (ppLow + i) * bitN z (ppHigh + j))
-    (by rw [valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi.kH)];
-        exact toN_cast _)
+    (by rw [valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hi.kH)];
+        exact toN_natCast _)
     (fun j _ ↦ ?_)).trans rfl
   have hj := hi.bind "mH" (by decide) (j : ℂ)
   have hzj : ((c.withVar "mL" (i : ℂ)).withVar "mH" (j : ℂ)).lookupVar "z" = (z : ℂ) :=
@@ -151,19 +164,19 @@ theorem mpfPhaseBody_value (de : DefEnv)
   have hmLj : ((c.withVar "mL" (i : ℂ)).withVar "mH" (j : ℂ)).lookupVar "mL" = (i : ℂ) :=
     lk_ne _ (by decide) hmL
   have hmH : ((c.withVar "mL" (i : ℂ)).withVar "mH" (j : ℂ)).lookupVar "mH" = (j : ℂ) :=
-    lk_top _ _ _
+    lookupVar_withVar_shadows _ _ _
   have hT : SExpr.evalF de F ((c.withVar "mL" (i : ℂ)).withVar "mH" (j : ℂ))
       (SExpr.idx "Tbar" ((SExpr.var "tOff").add (.var "mL"))) = ((tb (tOff + i) : Nat) : ℂ) := by
-    rw [evalF_idx_any, valN_toN (valN_add de F _ _ _ tOff i
+    rw [evalF_idx_any, valN_toN (evalF_add_nat de F _ _ _ tOff i
       (valN_var _ _ _ _ _ hj.off) (valN_var _ _ _ _ _ hmLj))]
     exact hj.arr (tOff + i)
-  exact valN_mul _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen de hbit F _ _ _ (tb (tOff + i)) j hT (valN_var _ _ _ _ _ hmH))
       (bit_value_gen de hbit F _ _ _ z (ppLow + i) (valN_var _ _ _ _ _ hzj)
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hj.lo) (valN_var _ _ _ _ _ hmLj))))
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hj.lo) (valN_var _ _ _ _ _ hmLj))))
     (bit_value_gen de hbit F _ _ _ z (ppHigh + j) (valN_var _ _ _ _ _ hzj)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hj.hi) (valN_var _ _ _ _ _ hmH)))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hj.hi) (valN_var _ _ _ _ _ hmH)))
 
 def mpfS : SExpr :=
   (SExpr.neg (.lit 1)).pow (.app "maskedPhase" [.var "kL", .var "kH", .var "ppLow",
@@ -216,11 +229,11 @@ theorem mpf_geomOf (b : SpecBlock) (hb : b.requires = mpfReq) (de : DefEnv) (F :
     ppLow + 2 ^ kL ≤ ppHigh ∧ ppHigh + 2 ^ kH ≤ dim := by
   rw [hb] at hr
   exact ⟨le_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
-      (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
+      (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh)) hr.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
-      (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
+      (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) hr.2⟩
 
 /-- the requires, from the geometry -/
@@ -229,11 +242,11 @@ theorem mpf_reqOf (b : SpecBlock) (hb : b.requires = mpfReq) (de : DefEnv) (F : 
     (hsep : ppLow + 2 ^ kL ≤ ppHigh) (hdim : ppHigh + 2 ^ kH ≤ dim) :
     SProp'.holds de F c b.requires := by
   rw [hb]
-  exact ⟨holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
-      (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
+  exact ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
+      (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh)) hsep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
-      (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
+      (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) hdim⟩
 
 /-- the output column of a phase row whose phase evaluates to the grid's sign -/
@@ -250,7 +263,7 @@ theorem mpf_phaseCol (de : DefEnv) (fuel dim kL kH ppLow ppHigh tOff : Nat) (tb 
     (fun z ↦ valN_var _ _ _ _ _ (wordVar c g z))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
 
-/-- ★ The masked grid meets every full-state phase row whose phase is the grid's sign and whose
+/-- The masked grid meets every full-state phase row whose phase is the grid's sign and whose
 `requires` gives the two tables' geometry. -/
 theorem mpf_blockOf (b : SpecBlock) (de : DefEnv) (fuel dim kL kH ppLow ppHigh tOff : Nat)
     (tb : Nat → Nat) (c : Ctx) (S : SExpr) (hbind : b.binders = [("α", none)])
@@ -310,7 +323,7 @@ theorem ind_and4 (A B C D : Bool) :
       (if C then 1 else 0) * (if D then 1 else 0)) := by
   cases A <;> cases B <;> cases C <;> cases D <;> rfl
 
-/-- ★ the grid's sign count on a word with record band `r` is `parityPhase` -/
+/-- the grid's sign count on a word with record band `r` is `parityPhase` -/
 theorem mppCount_word (W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (z r : Nat)
     (hlh : pl + 2 ^ kL ≤ ph) (hhc : ph + 2 ^ kH ≤ cb) :
     mppCount (mppMsk W kL tv tb) pl ph cb W (2 ^ kL) (2 ^ kH) (Nat.testBit (setRegN z cb W r)) =
@@ -411,26 +424,26 @@ theorem parityPhase_valueD (de : DefEnv)
     ("z", (z : ℂ))] ++ c.vars }
   refine (evalF_sum_nat de (G + 2) c' "i" (.var "W") _ W
     (fun i ↦ bitN r i * mpfCount kL kH pl ph (tripOff W kL tv i) tb z)
-    (by rw [evalF_var_any]; exact toN_cast W) (fun i _ ↦ ?_)).trans rfl
+    (by rw [evalF_var_any]; exact toN_natCast W) (fun i _ ↦ ?_)).trans rfl
   have vr : ∀ (s : String) (x : Nat), (c'.withVar "i" (i : ℂ)).lookupVar s = (x : ℂ) → ∀ fu,
       SExpr.evalF de fu (c'.withVar "i" (i : ℂ)) (.var s) = (x : ℂ) :=
     fun s x h fu ↦ valN_var _ _ _ _ _ h
   have hv : ∀ (s : String) (x : Nat), c'.lookupVar s = (x : ℂ) → s ≠ "i" → ∀ fu,
       SExpr.evalF de fu (c'.withVar "i" (i : ℂ)) (.var s) = (x : ℂ) :=
     fun s x h hs fu ↦ vr s x (lk_ne _ (Ne.symm hs) h) fu
-  have hi := vr "i" i (lk_top _ _ _)
+  have hi := vr "i" i (lookupVar_withVar_shadows _ _ _)
   have hkL := hv "kL" kL rfl (by decide)
   have hW := hv "W" W rfl (by decide)
   have harr' : ∀ j, (c'.withVar "i" (i : ℂ)).lookupArr "Tbar" j = ((tb j : Nat) : ℂ) := harr
-  exact valN_mul _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
     (bit_value_gen de hbit (G + 1) _ _ _ r i (hv "r" r rfl (by decide) _) (hi _))
     (maskedPhase_valueD de hmp hbit G _ _ _ _ _ _ _ kL kH pl ph (tripOff W kL tv i) z tb harr'
       (hkL _) (hv "kH" kH rfl (by decide) _) (hv "ppLow" pl rfl (by decide) _)
       (hv "ppHigh" ph rfl (by decide) _)
-      (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (hv "tOff" tv rfl (by decide) _)
-          (valN_mul _ _ _ _ _ _ _ (hW _) (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (hkL _))))
-        (valN_mul _ _ _ _ _ _ _ (hi _) (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (hkL _))))
+      (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (hv "tOff" tv rfl (by decide) _)
+          (evalF_mul_nat _ _ _ _ _ _ _ (hW _) (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
+        (evalF_mul_nat _ _ _ _ _ _ _ (hi _) (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
       (hv "z" z rfl (by decide) _))
 
 theorem new_parityPhase_lookup : newDefs.find? (fun p => p.1 == "parityPhase") =
@@ -464,7 +477,7 @@ theorem mppR_binds {c : Ctx} {dim W kL kH pl ph tv cb : Nat}
     Binds (c.withVar "r" (r : ℂ)) (("r", r) :: mppBinds dim W kL kH pl ph tv cb) := by
   intro p hp
   rcases List.mem_cons.mp hp with rfl | hp
-  · exact lk_top _ _ _
+  · exact lookupVar_withVar_shadows _ _ _
   · exact (hc.bind "r" (by simp) _) p hp
 
 theorem mppE_value (F : Nat) (cc : Ctx) {dim W kL kH pl ph tv cb r z : Nat}
@@ -488,7 +501,7 @@ theorem mppS_value (F : Nat) (cc : Ctx) {dim W kL kH pl ph tv cb r z : Nat} {tb 
     (valN_var _ _ _ _ _ (h.get "ppHigh" ph)) (valN_var _ _ _ _ _ (h.get "tOff" tv))
     (valN_var _ _ _ _ _ (h.get "r" r)) (valN_var _ _ _ _ _ hz)
 
-/-- ★ the grid's action at one record band: every word keeps its value and gains its sign -/
+/-- the grid's action at one record band: every word keeps its value and gains its sign -/
 theorem mpp_pairAction (dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (r : Nat)
     (hlh : pl + 2 ^ kL ≤ ph) (hhc : ph + 2 ^ kH ≤ cb) (hcd : cb + W ≤ dim) :
     PairAction (mppCom dim (mppMsk W kL tv tb) pl ph cb W (2 ^ kL) (2 ^ kH))
@@ -511,26 +524,26 @@ theorem mpp_geom (F : Nat) (c : Ctx) {dim W kL kH pl ph tv cb : Nat}
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb))
     (hr : SProp'.holds newDefs F c newMPP.requires) :
     pl + 2 ^ kL ≤ ph ∧ ph + 2 ^ kH ≤ cb ∧ cb + W ≤ dim :=
-  ⟨le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" pl))
-      (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
+  ⟨le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" pl))
+      (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ph)) hr.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ph))
-      (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ph))
+      (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "cb" cb)) hr.2.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb))
       (valN_var _ _ _ _ _ (hc.get "W" W))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) hr.2.2⟩
 
 /-- the requires, from the geometry -/
 theorem mpp_req (F : Nat) (c : Ctx) {dim W kL kH pl ph tv cb : Nat}
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb)) (hlh : pl + 2 ^ kL ≤ ph)
     (hhc : ph + 2 ^ kH ≤ cb) (hcd : cb + W ≤ dim) : SProp'.holds newDefs F c newMPP.requires :=
-  ⟨holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" pl))
-      (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
+  ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" pl))
+      (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ph)) hlh,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ph))
-      (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ph))
+      (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "cb" cb)) hhc,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb))
       (valN_var _ _ _ _ _ (hc.get "W" W))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) hcd⟩
 
 /-- the output column at one record band -/
@@ -547,7 +560,7 @@ theorem mpp_phaseCol (F dim W kL kH pl ph tv cb r : Nat) (tb : Nat → Nat) (c :
     (fun z ↦ mppE_value F _ (hc.word (by simp) g z) (wordVar c g z))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 
-/-- ★ the row at one record band -/
+/-- the row at one record band -/
 theorem mpp_blockR (F dim W kL kH pl ph tv cb r : Nat) (tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (("r", r) :: mppBinds dim W kL kH pl ph tv cb))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ)) :
@@ -565,7 +578,7 @@ theorem mpp_blockR (F dim W kL kH pl ph tv cb r : Nat) (tb : Nat → Nat) (c : C
       obtain ⟨h1, h2, h3⟩ := mpp_geom _ _ (hc'.amp g) hr
       exact mpp_pairAction dim W kL kH pl ph tv cb tb r h1 h2 h3)
 
-/-- ★★ **`maskedPhaseParity`'s row, on the lowered grid**: at every record band -/
+/-- **`maskedPhaseParity`'s row, on the lowered grid**: at every record band -/
 theorem mpp_block (F dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ)) :
@@ -576,7 +589,7 @@ theorem mpp_block (F dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
   intro r _
   exact mpp_blockR F dim W kL kH pl ph tv cb r tb _ (mppR_binds hc r) harr
 
-/-- ★ the row's action at every record band, read from the row alone -/
+/-- the row's action at every record band, read from the row alone -/
 theorem mpp_rowAction (F dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
@@ -588,7 +601,7 @@ theorem mpp_rowAction (F dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : 
   have hcr' : Binds (c.withVar "r" (r : ℂ)) (mppBinds dim W kL kH pl ph tv cb) :=
     fun p hp ↦ hcr p (List.mem_cons_of_mem _ hp)
   have hW : toN (SExpr.evalF newDefs (F + 3) c ((SExpr.lit 2).pow (.var "W"))) = 2 ^ W :=
-    valN_toN (valN_pow _ _ _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "W" W)))
+    valN_toN (valN_pow _ _ _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "W" W)))
   exact pairAction_of_blockR mppA newDefs (F + 3) dim _ C mppE _ _ _ mppA_binders mpp_assumes
     mpp_ensures (hcr.get "dim" dim)
     (fun g _ z ↦ mppE_value F _ (hcr.word (by simp) g z) (wordVar _ g z))
@@ -627,7 +640,7 @@ theorem mpp_defines :
   ⟨_, rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 4000000 in
-/-- ★ the parsed `maskedPhaseParity` call lowers to the grid of parity cells -/
+/-- the parsed `maskedPhaseParity` call lowers to the grid of parity cells -/
 theorem mpp_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     (W kL kH pl ph tv cb : Nat) (tb : Nat → Nat)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb)) :
@@ -698,7 +711,7 @@ theorem mpp_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     simp [GPred.eval, nexpr_eval, htb, mppMsk, tripOff]
   rw [hrec, hsel, parCell]
 
-/-- ★★ **`maskedPhaseParity`, the parsed call and its row** -/
+/-- **`maskedPhaseParity`, the parsed call and its row** -/
 theorem mpp_parsedCall (F G dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb)) (aenv : ArrEnv)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))

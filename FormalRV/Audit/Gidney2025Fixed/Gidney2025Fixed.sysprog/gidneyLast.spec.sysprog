@@ -1,3 +1,3 @@
 spec gidneyLast:
-  resource { qubits: 30306 total, runtime: 327127 ns, service_window: 0 .. 327127 ns, gates: 20147 total, factories: 1 total, decoders: 45 total, classical_data_bandwidth: 45038 bits/us, qubit_routing_bandwidth: 6561 qubits/us, ancilla_bandwidth: 55364 qubits/us }
+  resource { qubits: 30306 total, runtime: 344323 ns, service_window: 0 .. 344323 ns, gates: 20147 total, factories: 1 total, decoders: 66 total, classical_data_bandwidth: 45031 bits/us, qubit_routing_bandwidth: 6561 qubits/us, ancilla_bandwidth: 55364 qubits/us }
 

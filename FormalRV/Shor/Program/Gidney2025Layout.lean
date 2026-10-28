@@ -1,75 +1,56 @@
-/-
-  FormalRV.Shor.Program.Gidney2025Layout — the REGISTER MAP of the Gidney-2025 algorithm, and
-  the qubit-count model that goes with it.
-
-  ## Why this file exists
-
-  `Gidney2025PaperCost` reconstructs the paper's TOFFOLI count and validates it against all seven
-  rows of `assets/gen/logical-cost-table.tex`. Nothing reconstructed the other published column.
-  That column is the paper's headline — "less than a million noisy qubits" is a QUBIT claim — and
-  until now the repo had no object for it: `Cost` (GateLang.lean:1028) has fields
-  `t / toff / cliff / rot / meas` and no width field, `Circ` has no allocate/deallocate
-  constructor, and `Row` (Gidney2025PaperCost.lean:99) has no `qubits` field.
-
-  The gap had a concrete consequence. `gidney2025PaperProgram` lays every window in a FRESH block
-  (`k*256`, `k*128`, `i*512`; `rowsTop = (P+1)*W1*256`), so at `|P| = 20806` its wire footprint tops
-  out at 1,139,904,384 — 814,799x the paper's 1399. No `#guard` could see it, because moving a
-  register changes no gate count. Reproducing the paper's qubit number requires the program to
-  REUSE its registers, and that requires a register map. This is that map.
-
-  ## ★ The result: the published Qubits column is the five-register sum
-
-  `logical-cost-table.tex`'s `Qubits` column is exactly
-
-      m + 2f + 2ℓ + len m
-
-  on ALL SEVEN rows, with zero error, while `f`, `ℓ`, `m` and `len m` vary independently between
-  rows (`f` runs 28..40, `ℓ` takes 18/21/24, `m` runs 640..5120). That is not a fit; it is the
-  decomposition
-
-      m          Q_exponent
-    + (ℓ + len m) Q_dlog
-    + f           Q_result
-    + ℓ           Q_residue
-    + f           one f-wide working register
-
-  i.e. the REUSED five-register working set, independent of `|P|`. Which is the paper's whole
-  point: the residue system has ~21000 primes and the qubit count does not grow with it.
-
-  ## Three different qubit numbers appear at `n = 2048`, and they answer different questions
-
-  | value | where | what it is |
-  |---|---|---|
-  | 1399 | `logical-cost-table.tex` (generated), and the shipped config's `estimated_logical_qubits` | `m + 2f + 2ℓ + len m` — exact on all 7 rows; the REGISTER SUM |
-  | 1409 | main.tex:1167 prose | the value of `m + f + 3ℓ + 3 len m` (the loop1 / Exit-Outer-Loop row of tbl:subroutine-qubit-tallies) |
-  | 1432 | — | the value of `m + 3f + 2ℓ + len m` (the loop4 row), which is the MAXIMUM of that table |
-
-  ⚠ Two prose sentences do not match the formulas printed beside them. **Both are single-sentence
-  slips with no downstream consequence, and neither is used by any result in the paper** — the
-  cost table uses 1399 and the physical estimate uses 131. They are recorded here only so that a
-  reader reconciling the numbers is not left thinking the reconciliation failed.
-
-  * main.tex:1167 names the loop4 row and its formula `m+3f+2ℓ+len m` — correctly, it IS the
-    maximum — and then prints `1409`. That formula evaluates to 1432; 1409 is the loop1 row's
-    value. Since 1432 > 1409, the sentence's *claim* (loop4 is the peak) is right either way.
-  * main.tex:1169 writes "the remaining `3f+2ℓ+len m` = 131". The formula gives 152. But
-    `3f + ℓ + len m = 131` **exactly**, so the number is a real evaluation and the two differ by a
-    single `ℓ` — one of the two carries an extra term. 131 is then used consistently for every
-    physical figure downstream (177112, 1537, 897864), so the sub-million headline is internally
-    coherent whichever way the discrepancy is resolved.
-
-  `Audit/Gidney2025/Verifier.lean:44-46` already records the `131`/`1409` observation; what is new
-  here is the seven-row `m + 2f + 2ℓ + len m` identity, the 1432 value, and the `3f + ℓ + len m`
-  reading of 131.
-
-  This file defines all three formulas separately, names which published number each one is, and
-  does NOT collapse them. `tableQubits` is the one a rebuilt program should reproduce, because it
-  is the only one the paper's own generated table and shipped config agree on, and because it is a
-  register sum — the one thing a wire-indexed DSL with no allocator can express.
-
-  No `sorry`, no `native_decide`, no new `axiom`.
--/
 import FormalRV.Shor.Program.Gidney2025PaperCost
+
+/-!
+# Register map and qubit-count model of the Gidney 2025 algorithm
+
+This module defines the five reused registers of Gidney 2025's `approx_modexp` (`Regs`: exponent,
+dlog, result, residue and one `f`-wide helper), stacked from wire 0 (`expBase` … `scratchBase`,
+`total`), proves they are disjoint bands (`exp_dlog_disjoint`, `dlog_residue_disjoint`,
+`residue_result_disjoint`, `residue_helper_disjoint`, `persistent_below_scratch`), and derives their
+widths from a cost-table row (`regsOf`). It keeps the three published qubit formulas separate:
+`tableQubits` (`m + 2f + 2ℓ + len m`, the register sum), `tallyPeakLoop4` and `tallyLoop1`, and its
+`#guard`s check that `tableQubits` reproduces all seven rows of the `Qubits` column of
+`logical-cost-table.tex` (`publishedQubits`) while the other two miss every row. The count does not
+depend on the number of primes `|P|`; `wireBudget` is the bound a register-reusing program's
+footprint must meet, which `Gidney2025Paper` checks as a footprint guard at two different prime
+counts. `Gidney2025PaperCost` reconstructs the paper's Toffoli column; this module supplies the
+qubit column, which a gate count cannot see (moving a register changes no gate count).
+
+## The register decomposition
+
+The `Qubits` column is `m + 2f + 2ℓ + len m` on all seven rows with zero error, while `f` (28 to 40),
+`ℓ` (18, 21 or 24), `m` (640 to 5120) and `len m` vary independently between rows, so it is a
+decomposition rather than a fit:
+
+      m              Q_exponent
+    + (ℓ + len m)    Q_dlog
+    + f              Q_result
+    + ℓ              Q_residue
+    + f              one f-wide working register
+
+This is the reused five-register working set, independent of `|P|`: the residue system has about
+21000 primes and the qubit count does not grow with it.
+
+## Three qubit numbers at n = 2048
+
+| value | source                                       | formula                                       |
+|-------|----------------------------------------------|-----------------------------------------------|
+| 1399  | `logical-cost-table.tex`, shipped config     | `m + 2f + 2ℓ + len m` (`tableQubits`)         |
+| 1409  | main.tex:1167 prose                          | `m + f + 3ℓ + 3 len m` (`tallyLoop1`)         |
+| 1432  | not printed                                  | `m + 3f + 2ℓ + len m` (`tallyPeakLoop4`)      |
+
+`tallyLoop1` is the loop1 / Exit-Outer-Loop row of tbl:subroutine-qubit-tallies and `tallyPeakLoop4`
+its loop4 row, the table's maximum.
+
+Two prose sentences do not match the formulas printed beside them; both are single-sentence slips
+with no downstream consequence (the cost table uses 1399, the physical estimate 131). main.tex:1167
+names the loop4 row and its formula, correctly the maximum, then prints 1409, the loop1 value; its
+claim holds either way since 1432 > 1409. main.tex:1169 writes "the remaining `3f+2ℓ+len m` = 131":
+the formula gives 152, but `3f + ℓ + len m` is 131 exactly, so the two differ by one `ℓ`; 131 is used
+consistently for every physical figure downstream (177112, 1537, 897864). `tableQubits` is the
+formula a rebuilt program should reproduce: the generated table and the shipped config agree on it,
+and it is a register sum, the one thing a wire-indexed DSL with no allocator can express.
+-/
 
 namespace FormalRV.Shor.Program.Gidney2025Layout
 
@@ -166,7 +147,7 @@ def regsOf (r : Row) : Regs :=
 
 /-! ## §2. The three published qubit formulas, kept separate
 
-Each is named for the number it actually produces. See the header for why they disagree. -/
+Each is named for the number it actually produces. See the module docstring for why they disagree. -/
 
 /-- **`logical-cost-table.tex`'s `Qubits` column** — the generated table, and the number the
     shipped `ExecutionConfig` calls `estimated_logical_qubits`. Exact on all seven rows. -/
@@ -184,14 +165,14 @@ def tallyLoop1 (r : Row) : Nat := r.m + r.f + 3 * r.ell + 3 * lenm r
 /-- The `Qubits` column of `assets/gen/logical-cost-table.tex`, transcribed. -/
 def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
 
-/-! ## §3. ★★★ VALIDATION -/
+/-! ## §3. Validation -/
 
--- ★ The published Qubits column IS `m + 2f + 2ℓ + len m`, exactly, on every row.
+-- The published Qubits column IS `m + 2f + 2ℓ + len m`, exactly, on every row.
 #guard
   rep s!"tableQubits reproduces all 7 published Qubits values: {table.map tableQubits} vs {publishedQubits}"
     (table.map tableQubits == publishedQubits)
 
--- ★ NEGATIVE CONTROL: the other two formulas miss EVERY row, so the hit above is not an accident
+-- NEGATIVE CONTROL: the other two formulas miss EVERY row, so the hit above is not an accident
 -- of a formula family that all happen to be close.
 #guard
   rep s!"NEGATIVE CONTROL: tallyPeakLoop4 = {table.map tallyPeakLoop4} matches no published row"
@@ -200,29 +181,29 @@ def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
   rep s!"NEGATIVE CONTROL: tallyLoop1 = {table.map tallyLoop1} matches no published row"
     ((table.map tallyLoop1).zip publishedQubits |>.all (fun p => p.1 != p.2))
 
--- ★ HOW THE PUBLISHED COLUMN RELATES TO THE PYTHON'S REGISTERS — stated exactly, not rounded.
+-- How the published column relates to the Python's registers, stated exactly.
 --
--- The python allocates `Q_helper` at `ℓ+1` (py:178).  The published column's fifth term is `f`.
+-- The Python allocates `Q_helper` at `ℓ+1` (py:178).  The published column's fifth term is `f`.
 -- They are not the same register: `m + 2f + 2ℓ + len m` decomposes as
 --     m  +  (ℓ + len m)  +  f  +  ℓ  +  f
---     exp     dlog        result residue  ONE f-WIDE SCRATCH
+--     exp     dlog        result residue  one f-wide scratch
 -- i.e. the table charges loop4's f-wide temporary (main.tex:1095, "loop4 … Temporary Qubits 2f")
 -- as the fifth band and lets `Q_helper` live inside it, which is sound exactly when `f ≥ ℓ+1`.
--- It also omits both `+1` wraparound qubits that the python allocates.
+-- It also omits both `+1` wraparound qubits that the Python allocates.
 --
--- So the difference is `f − ℓ − 3`, and it is NOT a constant across rows.  Recorded as an
--- identity rather than absorbed into either side.
+-- So the difference is `f − ℓ − 3`, and it is not a constant across rows; the guard states it as
+-- an identity rather than absorbing it into either side.
 #guard
   rep s!"tableQubits − fiveRegisterTotal = f − ℓ − 3 on every row: {table.map (fun r => (tableQubits r, (regsOf r).total, r.f - r.ell - 3))}"
     (table.all (fun r => tableQubits r + (r.ell + 3) == (regsOf r).total + r.f))
 
--- ★ ...and `f ≥ ℓ+1` on every row, which is the side condition that makes `Q_helper` fit inside
+-- ...and `f ≥ ℓ+1` on every row, which is the side condition that makes `Q_helper` fit inside
 -- the f-wide scratch band.  Without it the table's decomposition would be unsound.
 #guard
   rep s!"f ≥ ℓ+1 on every row: {table.map (fun r => (r.f, r.ell))}"
     (table.all (fun r => r.ell + 1 ≤ r.f))
 
--- ★ WHICH ROW EACH PUBLISHED NUMBER IS. main.tex:1167 names the loop4 row (correctly — it is the
+-- WHICH ROW EACH PUBLISHED NUMBER IS. main.tex:1167 names the loop4 row (correctly — it is the
 -- maximum) and prints 1409, which is the loop1 row's value; the loop4 formula gives 1432. The
 -- sentence's claim survives either reading, since 1432 > 1409. Pinned so a later reader does not
 -- conclude the reconciliation failed.
@@ -232,7 +213,7 @@ def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
     (tallyPeakLoop4 r == 1432 && tallyLoop1 r == 1409 && tableQubits r == 1399
       && tallyLoop1 r < tallyPeakLoop4 r)
 
--- ★ main.tex:1169's "the remaining `3f+2ℓ+len m` = 131": the formula gives 152, but
+-- main.tex:1169's "the remaining `3f+2ℓ+len m` = 131": the formula gives 152, but
 -- `3f + ℓ + len m` gives 131 EXACTLY — so the number is a real evaluation and the two differ by a
 -- single `ℓ`. Recorded with both readings rather than declared an error.
 #guard
@@ -260,13 +241,13 @@ def rsa2048Regs : Regs := regsOf rsa2048
       && rsa2048Regs.residueBase == 1346 && rsa2048Regs.helperBase == 1368
       && rsa2048Regs.scratchBase == 1390)
 
-/-! ## §5. ★ THE INVARIANT A REBUILT PROGRAM MUST SATISFY
+/-! ## §5. The invariant a rebuilt program must satisfy
 
 The paper's claim is not "1399 qubits at `|P| = 20806`"; it is that the qubit count **does not
 depend on `|P|` at all**. That is the checkable form, it is what the current program violates by
 814,799x, and it is what `Gidney2025Paper`'s footprint guards are stated against. -/
 
--- ⚠ There is deliberately NO theorem here of the form "the total does not depend on |P|".
+-- There is deliberately NO theorem here of the form "the total does not depend on |P|".
 -- `regsOf` takes a `Row`, and `Row` has no `|P|` field, so any such statement would be a
 -- tautology that proves nothing about the program — the repo has been burned by exactly that
 -- kind of vacuous certificate. The real content is a property of the CIRCUIT, not of this map:

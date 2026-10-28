@@ -1,9 +1,13 @@
 import FormalRV.QParamSpecSys.CallLeases.LifetimeLeaseRefinement
 
-/-! Retain the caller's borrowed-key order when a local proof uses another lease-list order.
-The existing lifetime interpreter only filters, updates and appends leases. Its protected input
-projection is therefore unchanged by private allocation/release. Readiness and peaks still come
-from the canonical execution relation; order alone supplies neither resource nor ownership proof.
+/-!
+# Caller input order under reordered local lease lists
+
+This module keeps the caller's borrowed-key order when a local proof uses another lease-list order. The
+lifetime interpreter only filters, updates and appends leases, so its protected input projection is
+unchanged by private allocation and release (`privateOnly`, `advance_projected`, `run_projected`,
+`returned_order`, `run_permuted`). Readiness and peaks still come from the canonical execution relation;
+order alone supplies neither resource nor ownership proof.
 -/
 namespace FormalRV.QParamSpecSys.LifetimeInputOrder
 open FormalRV.System.SysProg Lifetimes LifetimeLeaseRefinement

@@ -1,8 +1,10 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
 
 /-!
-Compose source multiplication passes while retaining prior measurement records.
-All data actions below are folds of the previously proved loaded-cell action.
+# Folds of the loaded-cell action outside the target
+
+The source multiplication passes are folds of the loaded-cell action `loadedAddAction`. This module
+proves `pass_fold_off`: such a fold leaves every wire outside the target register unchanged.
 -/
 
 set_option autoImplicit false

@@ -5,7 +5,7 @@ and decoder builders, where separately maintained counts could disagree with emi
 
 ## The common abstraction now in use
 
-`compiler/lib/service_ports.mli` exposes an abstract payload with separate `bits` and `qubits`
+`compiler/lib/inputs/service_ports.mli` exposes an abstract payload with separate `bits` and `qubits`
 types. Its constructors own the addresses and derive the width; callers cannot update a cached
 width independently. Concatenation preserves both port order and the sum of widths.
 
@@ -26,11 +26,9 @@ producer-selected port bundle is the common truth; multiplicity is a separate co
 
 ## Guarantees and their boundaries
 
-`FormalRV/Compile/ServicePorts.lean` proves for every parameter environment that the constructed
-payload width equals its enumerated footprint, for both bits and qubits. The encoding theorems
-connect that footprint to actual system record/site ranges, including zero-sized spans.
-The same exact-size admission theorem applies to either unit. Concatenation adds widths, and
-the decoder transfer bound covers every encoded record, including appended flags.
+The constructors fix each payload's width to its enumerated footprint, for both bits and qubits.
+Concatenation adds widths, and the decoder transfer charge covers every encoded record,
+including appended flags.
 
 These are constructor semantics, not a proof of arbitrary OCaml execution or normalization.
 The native exact-size check uses the existing symbolic normalizer; its end-to-end connection
@@ -55,7 +53,6 @@ Reuse these boundaries rather than adding another per-opcode counting algorithm.
 migrations should change actual production constructors and retain independent negative controls.
 This table is not a new list of proof-only milestones.
 
-The factory migration is described in [the canonical contract checkpoint](../../docs/history/compile/CANONICAL_CONTRACT_CHECKPOINT.md).
 The reusable `Contract_fields` schema owns names and dimensions, requires every field exactly
 once, normalizes units, and derives printing from the checked values. `Factory_decl.t` is
 abstract: callers cannot independently replace its declaration or workspace metadata.
@@ -75,20 +72,4 @@ The shared boundary refuses those cases before clock or pending-input mutation. 
 well-formed `[x,x)` input remains supported. Allocation checks now likewise reject the same
 literal and symbolic reversals before changing allocation state.
 
-`ServicePortsAudit.lean` checks the saved omission and missing-input outputs; it reuses the
-existing protocol checker to reject the decoder with no reads. The symbolic theorem checks
-the actual printed trip-count expression for all n, without claiming a parsed QEC simulation.
 The native `service_ports` test exercises the public compiler and shared constructors.
-
-Validation targets: service ports, factory output/latency, contracted extraction/maintenance/
-addressed extraction, sized decode, delivery extents, magic scope, surgery semantics, atomic
-decode and decode batching. Regenerate DeliveryPorts and ContractedExtraction artifacts and
-compare against the saved, independently checked inputs. Relevant logs are
-`compiler/_scratch/service-ports-final-native.log` and `service-ports-final-lean.log`.
-
-All 12 selected native suites passed. All 23 regenerated artifacts match after refreshing two
-stale Lean source fixtures (`AddressedSource` and `MaintenanceSource`) to the earlier native
-header fix: three declared data blocks must remain three in `tQubits`. Emitted QEC/system
-programs did not change. The regenerated fixture audits are checked separately in
-`compiler/_scratch/service-ports-regenerated-lean.log`; artifact comparisons are recorded in
-`compiler/_scratch/service-ports-artifacts-result.log`.

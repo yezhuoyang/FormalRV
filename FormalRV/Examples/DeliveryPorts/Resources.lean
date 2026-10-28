@@ -3,6 +3,20 @@ import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Examples.DeliveryPorts.Source
 import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
+/-!
+# Magic-state delivery ports in compiled T and CCZ requests
+
+This module certifies the scheduled resources of the compiled delivery examples in `FormalRV/Examples/DeliveryPorts/`
+(`t_serial`, `t_parallel`, `t_slow_prepare`, `t_slow_factory` and `ccz_serial` `.sysprog` files) and checks the
+emitted ports against the compiler inputs `tSource` and `cczSource`: the `.qec` texts match the sources
+(`t_source_text`, `ccz_source_text`), each delivery uses the typed port for its species (`typed_ports`,
+`machine_variants_preserve_ports`), the allocation covers exactly the code-sized batch (`actual_allocation_ports`),
+and the programs contain only preparation instructions (`complete_instruction_coverage`). It also proves that every
+output lies in the source allocation (`output_ownership`), that paired outputs are disjoint (`output_separation`),
+and that factory workspaces are returned after each delivery (`t_factory_workspaces_returned`,
+`ccz_factory_workspaces_returned`).
+-/
+
 namespace FormalRV.Examples.DeliveryPorts
 open FormalRV.Compile FormalRV.System.SysProg FormalRV.QParamSpecSys
 open FormalRV.QParamQEC.Syntax (MagicKind)

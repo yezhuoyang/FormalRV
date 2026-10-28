@@ -1,7 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1AdderContract
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutOutcomes
 
-/-! The first loop's parsed X-readout call: caller-derived admission and the actual source row. -/
+/-!
+# First loop's parsed X-readout call
+
+This module binds the first loop's parsed X-readout call (`parsed_readout`, a call of `mxDescending` with
+`readoutArgs`) to the actual source row, with the admission derived by the caller.
+`geometry_at_iteration` derives the readout's geometry at each iteration from the loop layout,
+`call_lower` lowers the call, and `readout_contract_at_iteration` applies all three source binders with
+the actual call's state and exact outcome clauses.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -95,7 +103,7 @@ theorem call_lower (dim W base stride cb G : Nat) (env : VarEnv) (aenv : ArrEnv)
 theorem binder_bound (F : Nat) (v : String → Nat) (j : Nat) (cc : Ctx)
     (hcc : RowCtx (values v j) cc) (a : Nat) (ha : a < 2 ^ v "D") :
     a < toN (SExpr.evalF gDefs F cc ((SExpr.lit 2).pow (.var "W"))) := by
-  rw [valN_toN (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  rw [valN_toN (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hcc.values _ (by simp [names]))))]
   exact ha
 
@@ -135,7 +143,7 @@ theorem readout_contract_at_iteration (F G : Nat) (c : Ctx) (v : String → Nat)
     have req := ReadoutGraphChannel.requires_of_geometry (F + 2) _ _ hc' hg' (Nat.zero_le _)
     have hm' : m < 2 ^ vv "W" := by
       rwa [ReadoutGraphSourceCheck.bound,
-        valN_toN (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+        valN_toN (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
           (ReadoutGraphAssertions.var_value _ _ vv hc _ (by
             simp [ReadoutGraphAssertions.names])))] at hm
     refine ⟨req, ?_⟩

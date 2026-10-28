@@ -3,11 +3,16 @@ import FormalRV.Core.PadAction.PadActionComposite.SevenTPhaseCancellation
 import FormalRV.PPM.Rules.CliffordConj
 
 /-!
-Phase-correct local Clifford rules for the encoded-state preparer. The existing extraction
-CNOT rule intentionally omits phases outside its restricted observable class. These tables
-retain those phases and are checked against the existing physical gate matrices. They are
-local matrix lemmas, not a replacement circuit interpreter or a whole-compiler certificate.
+# Phase-correct local Clifford rules for the encoded-state preparer
+
+This module gives phase-correct local Clifford rules for the encoded-state preparer. The existing
+extraction CNOT rule intentionally omits phases outside its restricted observable class; the tables
+`single` (over the gates `Single`) and `cnot` retain those phases and are checked against the existing
+physical gate matrices (`gate`, `cx`, `pair`) by `single_dagger`, `single_conjugation` and
+`cnot_conjugation`. They are local matrix lemmas, not a replacement circuit interpreter or a
+whole-compiler certificate.
 -/
+
 namespace FormalRV.Compile.SignedEncoderPrimitives
 
 open Matrix FormalRV.Framework FormalRV.Framework.PauliSem

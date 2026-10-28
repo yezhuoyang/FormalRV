@@ -68,7 +68,7 @@ Reproduce from the repository root (with the OCaml toolchain on PATH):
 cd compiler
 dune exec --build-dir _build_system_contracts test/extraction_targets.exe -- ../FormalRV/Examples/ExtractionTargets
 cd ..
-python -m unittest ftq_vm.test_extraction_targets
+python3 -m unittest ftq_vm.test_extraction_targets
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -81,7 +81,7 @@ compositional loop/call integration.
 Run the [VM regression](../../../ftq_vm/test_extraction_targets.py) from the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_extraction_targets
+python3 -m unittest ftq_vm.test_extraction_targets
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

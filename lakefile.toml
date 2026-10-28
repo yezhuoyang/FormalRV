@@ -7,39 +7,13 @@ name = "mathlib"
 scope = "leanprover-community"
 version = "git#v4.29.1"
 
+# The library; `FormalRV.lean` is its root and the default target, `FormalRV/Targets/` the paper targets.
+# Each `lean` worker stops at 8 GB (`-M 8000`): a clean build error, not an out-of-memory crash; a file
+# that reaches it is split. Lake runs one worker per task thread of the `lake` process, so cap them with
+# `LEAN_NUM_THREADS=2 lake build ...` (CI sets the same cap in .github/workflows/lean_action_ci.yml).
 [[lean_lib]]
 name = "FormalRV"
-# MEMORY SAFETY (machine: 64 GB; crashed twice from Lean OOM). Two independent caps:
-#  (1) per-process: each `lean` worker ABORTS (clean build error, not a crash) at 8 GB. Normal
-#      (split) files use ~1-2 GB; this catches runaways and flags files that need splitting.
-#  (2) parallelism: Lake 5.0 REMOVED the `-j` flag. Its job concurrency = the `lake` process's
-#      task threads, capped by LEAN_NUM_THREADS *on the lake process itself*. So build with
-#        LEAN_NUM_THREADS=2 lake build …
-#      (2 workers × ≤8 GB). Default (~12 workers on this machine) risks OOM when several
-#      monolith modules build simultaneously. CI (16 GB runner) sets the same cap in
-#      .github/workflows/lean_action_ci.yml.
-#  (3) [!] `--tstack` WAS HERE AND IS NOT NEEDED ANY MORE - the fix landed upstream.
-#      `FormalRV/QParamQEC/IdxRead.lean`s `lexAux` recurses once per token, and the R2
-#      emitter used to write declared widths as unfolded chains: `Shor.sysprog`s worst
-#      line was 565,635 characters and the corpus was 152 MB, so reading one crashed the
-#      interpreter with a NATIVE stack overflow (exit 0xC0000409 - a build failure with no
-#      file and no line).  `Gexpr.norm` now sums an `Add` spines literals AND collects its
-#      like terms (`a*p + a*q = a*(p + q)`), printer-side only: worst line 17,120, corpus
-#      29 MB, and all three big listings round-trip on the DEFAULT stack.
-#      [!!] `norm` is deliberately NOT in `Gexpr.fold`: `Ppmc` prints through that one and
-#      `progc --check` is 20/22 byte-identical against the Lean emitter.
 moreLeanArgs = ["-M", "8000"]
-
-# ⚠⚠★★★★★★ THE `Exercise` LIBRARY WAS RETIRED ON 2026-08-21, BY OWNER'S INSTRUCTION.
-# Its 67 modules now live under `FormalRV/QParamSpec/` and are part of the `FormalRV` library; the root
-# aggregator `Exercise.lean` became `FormalRV/QParamSpec.lean`.  Only `Exercise/programs/*.prog` and the
-# suite's `.md`/`.tex` prose stay behind — `FormalRV/QParamSpec/FromProg.lean` hardcodes the `"Exercise/"`
-# prefix when it reads them, so those paths are deliberately UNCHANGED.
-#
-# ⚠ THIS INVERTS THE INVARIANT THE RETIRED STANZA RECORDED: *"a SEPARATE library so it cannot
-# disturb the project tree; it IMPORTS FormalRV, never the reverse."*  The spec layer imports
-# `FormalRV.QParamSpec.Programs` / `.Core.Ledger` / `.GadgetLibrary`, so it could not move without them,
-# and they could not move without the parser.  `lake build FormalRV` now builds the suite too.
 
 # The verified normaliser as a service for the OCaml compiler (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md
 # §3.6): `lake build nexpr_canon`, then `qppmc … --canon` talks to .lake/build/bin/nexpr_canon.

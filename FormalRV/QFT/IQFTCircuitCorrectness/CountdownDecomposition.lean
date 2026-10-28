@@ -1,5 +1,17 @@
-/- IQFTCircuitCorrectness — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QFT.IQFTCircuitCorrectness.CircuitActionColumns
+
+/-!
+# Countdown decomposition of the inverse-QFT layer and its basis actions
+
+This module, part 3 of `IQFTCircuitCorrectness`, decomposes `real_QFTinv_layer n` into
+`bit_reversal_swaps n` followed by the countdown of inverse-QFT phase ladders
+(`real_QFTinv_layer_decomp`, `real_QFTinv_layer_acts`, `countdown_succ_acts`). It computes the
+action on basis vectors `f_to_vec` of the bit-reversal SWAP cascade
+(`bit_reversal_swaps_acts_on_f_to_vec`) and of one phase ladder
+(`inverse_qft_phase_ladder_acts_on_f_to_vec`), and proves the entry decomposition
+`IQFT_matrix_succ_entry_decomp`. It ends with the QPE eigenstate theorem under the hypothesis of
+inverse-QFT matrix correctness, `real_QPE_on_eigenstate_from_IQFT_correct`.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework

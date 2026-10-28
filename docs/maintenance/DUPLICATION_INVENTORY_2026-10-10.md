@@ -1,6 +1,6 @@
 # Duplication inventory, 2026-10-10
 
-[Documentation guide](../README.md) · [Soundness audit](SOUNDNESS_AUDIT_2026-10-10.md) · raw lists (a dated snapshot): [`duplication-2026-10-10/`](duplication-2026-10-10) · earlier lemma list: [DUPLICATES_2026-10-04.md](DUPLICATES_2026-10-04.md)
+[Documentation guide](../README.md) · [Soundness audit](SOUNDNESS_AUDIT_2026-10-10.md) · raw lists (a dated snapshot): [`duplication-2026-10-10/`](duplication-2026-10-10) · open items after the reorganization: [REORGANIZATION_2026-10-28.md](REORGANIZATION_2026-10-28.md)
 
 Read-only survey of `C:\Users\yezhu\GitRepos\FormalRV` at `9da114a3` plus the uncommitted work in the shared tree. Nothing was edited or built. Paths are relative to `FormalRV/` unless they start with `scripts/`, `compiler/`, `ftq_vm/` or `docs/`.
 

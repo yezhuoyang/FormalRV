@@ -1,12 +1,18 @@
-/-
-  FormalRV.Arithmetic.ModExp.ModExpDef
-  The verified modular-exponentiation ORACLE FAMILY: the squared-power chain of
-  in-place modular multipliers (iterate i multiplies by a^(2^i) mod N). Relocated
-  from MCPBridge so the modexp gadget lives in its own folder, built on ModMult.
--/
 import FormalRV.Arithmetic.ModMult
 
-namespace FormalRV.BQAlgo
+/-!
+# Modular-exponentiation oracle family: definitions
+
+This module defines the modular-exponentiation oracle as the squared-power chain of in-place modular
+multipliers built on `ModMult`: iterate `i` multiplies by `a^(2^i) mod N`, with `ainv^(2^i) mod N`
+as its inverse. `our_modmult_family` is the instance on `modMultInPlaceShor` (ancilla
+`adder_n_qubits (bits+1) + 1`), well-typed at every iterate by `our_modmult_family_uc_well_typed`.
+`modexpOracleFamily` is the same construction over any per-constant modmult gate builder, and
+`modexpFamilyMCP` instantiates it on the SQIR-layout `modmult_MCP_gate` (ancilla
+`sqir_modmult_rev_anc bits`).
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -40,7 +46,7 @@ theorem our_modmult_family_uc_well_typed
       multBits hbits h_multBits_le h_multBits_pos)
 
 
-/-! ## Generic modexp oracle — parametric over ANY verified modmult.
+/-! ## Generic modexp oracle — parametric over any verified modmult.
 
     The point of the modularized design: ModExp does not care which modmult
     implementation (or how many ancilla qubits it uses). Given any per-constant
@@ -63,4 +69,4 @@ noncomputable def modexpFamilyMCP (bits N a ainv : Nat) :
   modexpOracleFamily (bits + sqir_modmult_rev_anc bits) N a ainv
     (fun c cinv => modmult_MCP_gate bits N c cinv)
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

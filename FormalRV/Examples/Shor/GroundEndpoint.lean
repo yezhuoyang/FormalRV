@@ -1,7 +1,7 @@
 import FormalRV.Examples.Shor.ArtifactIsTheCompilation
-import FormalRV.Descent.Passes.P2bEndpoint
+import FormalRV.Descent.Passes.P2b.P2bEndpoint
 import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
-import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.Ground.GroundAdmit
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Surface.FromQppm
 import FormalRV.QParamSpecPPM.Surface.KernelSyntax
@@ -41,7 +41,7 @@ theorem admitted :
       (synthOKB 27 []) witness 0 R) = some true := by
   qppm_kernel_rfl
 
-/-- ★★★ **`Shor.qppm` at the witness point is an observable capsule for the control-eliminated
+/-- **`Shor.qppm` at the witness point is an observable capsule for the control-eliminated
 `Shor.prog`**, at every layout its footprint fits: there are a compiled library `L` and body `T`
 whose printed forms are the artifact's, and the endpoint holds for them against the unit P2b
 produces. -/

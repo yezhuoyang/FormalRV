@@ -1,14 +1,21 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FaithfulBackbone
-  BACKBONE (part 5/5): the faithful full forward/reverse cascade — costs
-  (`tcount_gidney_adder_full_faithful_no_measurement` = 14·(n+2)), basis-state
-  correctness (`gidney_adder_forward_faithful_full_correct`), cascade-level
-  reversibility (`..._fwd_rev_eq_one`), and the measurement-gap factor.
-  Builds on `LastBitAndSkeletonRev`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.LastBitAndSkeletonRev
 
-namespace FormalRV.BQAlgo
+/-!
+# Faithful full forward cascade of the Gidney adder: correctness, inverse and cost
+
+This module proves the main results for the faithful `(n+2)`-bit Gidney adder. On basis states the forward
+cascade acts as `gidney_forward_faithful_full_post_state` (`gidney_adder_forward_faithful_full_correct`,
+built on `gidney_adder_forward_with_propagation_correct`), and the final CX cascade acts as
+`gidney_final_cx_cascade_post_state` (`gidney_final_cx_cascade_correct`).
+`gidney_adder_forward_faithful_full_fwd_rev_eq_one` shows that the forward cascade followed by its reverse
+is the identity matrix. On cost, the forward cascade has T-count `7 * (n + 2)`
+(`tcount_gidney_adder_forward_faithful_full`), the same as the skeleton (`gidney_cost_skeleton_eq_faithful`),
+and the full no-measurement adder has `14 * (n + 2)` (`tcount_gidney_adder_full_faithful_no_measurement`),
+twice the measurement-uncompute count (`gidney_adder_full_faithful_no_measurement_vs_measurement_factor`).
+It builds on `LastBitAndSkeletonRev`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -67,12 +74,11 @@ theorem tcount_gidney_adder_forward_faithful_full (n : Nat) :
         tcount_gidney_adder_bit_step_faithful_last]
   omega
 
-/-- **Cost-equivalence (Iter 53 review-gap closure).** The COST-ONLY skeleton forward pass
+/-- **Cost-equivalence.** The COST-ONLY skeleton forward pass
     (`gidney_adder_forward`, which is *not* semantically the adder) and the semantically-correct
     faithful forward pass (`gidney_adder_forward_faithful_full`, proven on basis states) have the
-    **same T-count**.  (The Shor cost model now binds *directly* to the faithful adder via
-    `adderToff_eq`; this records that the deprecated skeleton was always cost-equivalent — the
-    gates it omits are carry-propagation CXs, which are T-free.) -/
+    **same T-count**: the gates the skeleton omits are carry-propagation CXs, which are
+    T-free. -/
 theorem gidney_cost_skeleton_eq_faithful (n : Nat) :
     tcount (gidney_adder_forward (n + 2))
       = tcount (gidney_adder_forward_faithful_full (n + 2)) := by
@@ -95,7 +101,7 @@ theorem gcount_gidney_adder_forward_faithful_full (n : Nat) :
   omega
 
 /-- Concrete: 4-bit faithful Gidney adder = 28 T-gates = 4 Toffolis.
-    (Matches `qq_gidney_adder.py` for a 4-bit instance.) -/
+    (Matches Qrisp's `qq_gidney_adder.py` for a 4-bit instance.) -/
 example : tcount (gidney_adder_forward_faithful_full 4) = 28 :=
   tcount_gidney_adder_forward_faithful_full 2
 
@@ -150,14 +156,14 @@ theorem gidney_adder_forward_with_propagation_correct
                 d.hri d.hti d.hci d.hcim1 d.hri1 d.hti1
                 d.h_rt d.h_rc d.h_tc d.h_cc d.h_ci_ri1 d.h_ci_ti1
 
-/-- **Faithful full forward cascade correctness** (Phase A review
-    anchor at the basis-state level): on `(n+2)`-bit input `f`, the
+/-- **Faithful full forward cascade correctness** (at the
+    basis-state level): on `(n+2)`-bit input `f`, the
     cascade `gidney_adder_forward_faithful_full (n+2)` acts as
     `gidney_forward_faithful_full_post_state (n+2)` on basis states.
 
     Combines `gidney_adder_forward_with_propagation_correct`
-    (propagation, this iter) with `gidney_adder_bit_step_faithful_last_correct`
-    (last bit, Iter 67). Single dim-bound hypothesis `3*(n+2) ≤ dim`
+    (propagation, above) with `gidney_adder_bit_step_faithful_last_correct`
+    (last bit). Single dim-bound hypothesis `3*(n+2) ≤ dim`
     covers all qubits including the (n+1)-th carry. -/
 theorem gidney_adder_forward_faithful_full_correct
     (dim : Nat) (hdim : 0 < dim) (f : Nat → Bool) (n : Nat)
@@ -174,7 +180,7 @@ theorem gidney_adder_forward_faithful_full_correct
               (gidney_propagation_post_state (n + 1) f))
   apply gate_seq_acts_on_basis dim _ _ f
           (gidney_propagation_post_state (n + 1) f) _
-  · -- Propagation cascade correctness (just proven above)
+  · -- Propagation cascade correctness (proved above)
     exact gidney_adder_forward_with_propagation_correct dim hdim f (n + 1)
             (by omega)
   · -- Last-bit correctness at position n+1
@@ -256,17 +262,18 @@ theorem tcount_gidney_adder_forward_faithful_full_reverse (n : Nat) :
 
 /-- **Cascade-level forward · reverse = identity** for the propagation
     cascade. By structural recursion on `n`: collapse the middle
-    `interior fwd · interior rev` pair via Iter 82's
-    `..._interior_fwd_rev_eq_one`, then apply IH.
+    `interior fwd · interior rev` pair via
+    `gidney_adder_bit_step_faithful_interior_fwd_rev_eq_one`, then apply IH.
 
     Base cases:
     - n = 0: both are Gate.I; product is ID·ID = 1.
-    - n = 1: just first_fwd · first_rev = 1 by Iter 81's involution.
+    - n = 1: just first_fwd · first_rev = 1 by the first-bit involution
+      `gidney_adder_bit_step_faithful_first_fwd_rev_eq_one`.
 
     Inductive step n+2: `(forward (n+1) ; interior (n+1)) ;
                          (interior_reverse (n+1) ; reverse (n+1))`.
     Reassociate matrix product, collapse middle interior pair via
-    Iter 82, drop via Matrix.one_mul, apply IH on forward (n+1) ·
+    the interior involution, drop via Matrix.one_mul, apply IH on forward (n+1) ·
     reverse (n+1). -/
 theorem gidney_adder_forward_with_propagation_fwd_rev_eq_one
     (dim : Nat) (hdim : 0 < dim) :
@@ -280,7 +287,7 @@ theorem gidney_adder_forward_with_propagation_fwd_rev_eq_one
              uc_eval (Gate.toUCom dim (Gate.I : Gate)) = 1
       rw [Gate.toUCom_I, uc_eval_ID_eq_one hdim, Matrix.one_mul]
   | 1    , hbd => by
-      -- propagation 1 = first; apply Iter 81's first-bit involution.
+      -- propagation 1 = first; apply the first-bit involution.
       show uc_eval (Gate.toUCom dim
               (Gate.seq gidney_adder_bit_step_faithful_first
                         gidney_adder_bit_step_faithful_first_reverse)) = 1
@@ -324,7 +331,8 @@ theorem gidney_adder_forward_with_propagation_fwd_rev_eq_one
 /-- **Faithful full forward · reverse = identity (cascade level)**
     for the `(n+2)`-bit Gidney adder. Combines
     `..._with_propagation_fwd_rev_eq_one` (propagation cascade) +
-    Iter 69's `..._last_fwd_rev_id` (last bit) via matrix reassociation. -/
+    the last-bit fwd · rev identity (cf. `..._last_fwd_rev_id`) via matrix
+    reassociation. -/
 theorem gidney_adder_forward_faithful_full_fwd_rev_eq_one
     (dim : Nat) (hdim : 0 < dim) (n : Nat)
     (hbd : 3 * (n + 2) ≤ dim) :
@@ -341,15 +349,13 @@ theorem gidney_adder_forward_faithful_full_fwd_rev_eq_one
                           (gidney_adder_forward_with_propagation_reverse (n + 1)))) = 1 := by
     apply gidney_adder_forward_with_propagation_fwd_rev_eq_one dim hdim (n + 1)
     omega
-  -- Iter 69's last-bit fwd·rev acts on f_to_vec; we need its matrix-level form.
-  -- Iter 69's `..._faithful_last_fwd_rev_id` is f_to_vec form;
-  -- We need to extract a matrix-level lemma. Let's use matrix_eq_of_basis_action.
-  -- Actually, we have it from Iter 67 last-bit's f_to_vec correctness composed with
-  -- the reverse direction. Let me use a direct approach:
+  -- `gidney_adder_bit_step_faithful_last_fwd_rev_id` is in f_to_vec form;
+  -- we need a matrix-level form, so prove it directly:
   -- last_(n+1) followed by last_reverse_(n+1) at gate level is exactly CCX·CX·CX·CCX,
   -- which is uc_eval CCX * uc_eval CX * uc_eval CX * uc_eval CCX in matrix form.
   -- CX·CX = 1 and CCX·CCX = 1, so the product is 1.
-  -- Construct this inline (like Iter 69 did at the f_to_vec level, but matrix-level):
+  -- Construct this inline (as `..._last_fwd_rev_id` does at the f_to_vec level, but
+  -- matrix-level):
   have hlast : uc_eval (Gate.toUCom dim
                 (Gate.seq (gidney_adder_bit_step_faithful_last (n + 1))
                           (gidney_adder_bit_step_faithful_last_reverse (n + 1)))) = 1 := by
@@ -433,17 +439,17 @@ example : tcount (gidney_adder_full_faithful_no_measurement 4) = 56 :=
 example : tcount (gidney_adder_full_faithful_no_measurement 33) = 14 * 33 :=
   tcount_gidney_adder_full_faithful_no_measurement 31
 
-/-- **Gate-faithful no-measurement vs measurement-trick factor**
-    (Iter 88). Strengthens `gidney_full_vs_measurement_uncompute_factor`
-    (Iter 25, simplified bit-step) to the **gate-faithful** Gidney
+/-- **Gate-faithful no-measurement vs measurement-trick factor.**
+    Strengthens `gidney_full_vs_measurement_uncompute_factor`
+    (simplified bit-step) to the **gate-faithful** Gidney
     adder. The faithful encoding emits the same Toffoli count (14n
-    T-gates), but is now backed by `qq_gidney_adder.py`'s full gate
-    sequence and the Phase A semantic/structural correctness chain
-    (Iter 65/57/67 per-bit + Iter 80 cascade forward + Iter 83
-    matrix-level inverse + Iter 86 reverse correctness).
+    T-gates), and follows Qrisp's `qq_gidney_adder.py` full gate
+    sequence, with the semantic/structural correctness chain
+    (per-bit, cascade forward, matrix-level inverse and reverse
+    correctness).
 
-    The factor of 2 remains the **measurement-uncomputation review
-    gap**: faithful no-measurement T-count = 14n = 2 · (measurement
+    The factor of 2 is the **measurement-uncomputation gap**:
+    faithful no-measurement T-count = 14n = 2 · (measurement
     paper-claim count 7n). -/
 theorem gidney_adder_full_faithful_no_measurement_vs_measurement_factor
     (n : Nat) :
@@ -453,4 +459,4 @@ theorem gidney_adder_full_faithful_no_measurement_vs_measurement_factor
       gidney_adder_full_with_measurement_uncompute_tcount_eq]
   omega
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

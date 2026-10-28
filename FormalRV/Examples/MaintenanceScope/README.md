@@ -36,14 +36,14 @@ An unused shadow in a zero-origin round body happens to preserve execution; the 
 that distinction rather than confusing VM admission with the compiler's stricter scope rule.
 
 Regenerate with `maintenance_scope.exe OUTPUT_DIRECTORY`. Validate with
-`python -m unittest ftq_vm.test_maintenance_scope`.
+`python3 -m unittest ftq_vm.test_maintenance_scope`.
 
 ## Check this example
 
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_maintenance_scope
+python3 -m unittest ftq_vm.test_maintenance_scope
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

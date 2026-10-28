@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.BitReadoutBudget
+import FormalRV.Descent.Passes.Budget.BitReadoutBudget
 import FormalRV.Audit.Textbook.Resource.Logical.ErrorBudget.ApproxError
 import FormalRV.Audit.Textbook.Semantic.Compilation.PrintedRow
 
@@ -65,7 +65,7 @@ theorem qftLoopR_eval (w : Nat → ℝ) (ae : ArrEnv) (env : VarEnv) (n : Nat)
   simp only [List.sum_map_mul_left]
   ring
 
-/-- ★★ **The instantiated artifact's certified synthesis budget** is at most the transform's
+/-- **The instantiated artifact's certified synthesis budget** is at most the transform's
 depth-weighted budget, at every parameter point and fuel at which it instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (m : Nat)
     (hm : (GExpr.var "m").eval env aenv = m) {Gp : List QParamPPMAST}
@@ -77,19 +77,19 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (m : Nat)
   apply qftLoopR_eval
   simpa [nexpr_eval] using hm
 
-/-- ★★ **The printed budget is at least the depth-weighted budget**, when every `synthEps[k]` is
+/-- **The printed budget is at least the depth-weighted budget**, when every `synthEps[k]` is
 at least `w k`. -/
 theorem qftBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (m : Nat) (w : Nat → ℝ)
     (hm : c.lookupVar "m" = (m : ℂ)) (hsyn : ∀ k, w k ≤ (c.lookupArr "synthEps" k).re) :
     qftWeight w m ≤ (SExpr.evalF de fuel c qftBound).re := by
   unfold qftBound qftWeight
   refine evalF_sum_re_ge _ _ _ _ _ _ m _
-    (by rw [evalF_var_any, hm]; exact FormalRV.QParamSpec.BasisRail.toN_cast m) ?_
+    (by rw [evalF_var_any, hm]; exact toN_natCast m) ?_
   intro i _
   set ci := c.withVar "rv_i" ((i : ℕ) : ℂ)
   have hi : ci.lookupVar "rv_i" = ((i : ℕ) : ℂ) := by simp [ci, lookupVar_withVar]
   refine evalF_sum_re_ge _ _ _ _ _ _ i _
-    (by rw [evalF_var_any, hi]; exact FormalRV.QParamSpec.BasisRail.toN_cast i) ?_
+    (by rw [evalF_var_any, hi]; exact toN_natCast i) ?_
   intro s hs
   set cs := ci.withVar "rv_s" ((s : ℕ) : ℂ)
   have hs' : cs.lookupVar "rv_s" = ((s : ℕ) : ℂ) := by simp [cs, lookupVar_withVar]
@@ -102,7 +102,7 @@ theorem qftBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (m : Nat) (w : N
       (evalF_sub_nat _ _ _ _ _ _ _ (by omega) (by rw [evalF_var_any, hi'])
         (by rw [evalF_var_any, hs']))
       (by rw [evalF_lit_any])
-  rw [evalF_mul_any, evalF_lit_any, evalF_idx_any, hidx, FormalRV.QParamSpec.BasisRail.toN_cast,
+  rw [evalF_mul_any, evalF_lit_any, evalF_idx_any, hidx, toN_natCast,
     lookupArr_withVar, lookupArr_withVar,
     show (((3 : ℕ)) : ℂ) = (((3 : ℝ)) : ℂ) by push_cast; rfl, Complex.re_ofReal_mul]
   exact mul_le_mul_of_nonneg_left (hsyn _) (by norm_num)

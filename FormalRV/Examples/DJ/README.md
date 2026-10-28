@@ -453,7 +453,7 @@ source, rather than just importing an older compiled constant.
 The physical checks currently demonstrate a missing obligation:
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/DJ/DJ.sysprog --json
+python3 -m ftq_vm.sysprog FormalRV/Examples/DJ/DJ.sysprog --json
 ```
 
 **Expected: rejection.** The detailed VM reports `MISSING_SPEC`; this is a useful

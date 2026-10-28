@@ -1,4 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Prefix
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
+
+/-!
+# Statements 7-8 of `ge2021Ideal`: the two measuring rows
+
+This module proves `top_meas`, the two measuring statements of `ge2021Ideal` on the retained state. Each
+measuring call enters through its per-word row and its command's well-formedness only. On any positive
+state with clear copy band and record bands, the exponent records after both statements read the exponent
+band's distribution before them, the exponent band and the scratch cells end clear, and the trace is
+kept.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -52,7 +63,7 @@ theorem append_lt {dim : Nat} {L M : List (Nat × Bool)} (h1 : ∀ p ∈ L, p.1 
   · exact h1 p hp
   · exact h2 p hp
 
-/-- ★★ statements 7 and 8 on the retained state -/
+/-- statements 7 and 8 on the retained state -/
 theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
     (hxr : xw + n ≤ rb) (hrc : rb + n ≤ cb7) (hcc : cb7 + n ≤ cb8) (hfit : cb8 + RW ≤ dim)
     (hab : ab + RW ≤ cb7)

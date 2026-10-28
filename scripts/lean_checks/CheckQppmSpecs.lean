@@ -3,7 +3,7 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckQppmSpecs.lean
 
-  ⚠⚠ THE EMITTER DERIVING A NUMBER IS NOT EVIDENCE THAT THE NUMBER IS RIGHT.  It derived them from
+  THE EMITTER DERIVING A NUMBER IS NOT EVIDENCE THAT THE NUMBER IS RIGHT.  It derived them from
   the `QParamPPMAST` it held in memory; this reads the FILE BACK OFF DISK, recounts from the PARSED
   program, and compares.  A printer bug, a reader bug, or a spec attached to the wrong unit all
   show up here and cannot show up in the emitter.
@@ -17,11 +17,11 @@
     within            ==  resource.synthEps      (the bound must be the count it is built from)
     within present   <=>  synthEps ≠ 0           (both directions — see below)
 
-  ⚠⚠ THE `<=>` IS THE LOAD-BEARING ONE.  The convention is that an EXACT postcondition carries no
+  THE `<=>` IS THE LOAD-BEARING ONE.  The convention is that an EXACT postcondition carries no
   `within` suffix, so a unit that DOES approximate and is missing one claims exactness BY OMISSION.
   Checking only "if present then right" would pass that file.  Both directions are checked.
 
-  ## ⚠ TWO DEFECTS THIS FILE SHIPPED, BOTH OF WHICH MADE IT AGREE WITH NOTHING
+  ## TWO DEFECTS THIS FILE SHIPPED, BOTH OF WHICH MADE IT AGREE WITH NOTHING
 
   **1. IT TESTED THE OLD ERROR RULE.**  It required `within == magicT·epsT`.  That model was
   retired: a distilled `|T⟩` is PERFECT, so injection is EXACT and π/2, π/4, π/8 all compile with
@@ -37,7 +37,7 @@
   The constant is now shared with the emitter's spelling and the self-test asserts it against a
   line lifted from a real artifact.
 
-  ⚠ COMPARISON IS UP TO ASSOCIATIVITY AND COMMUTATIVITY, NOT ON THE STRING, AND NOT ON `foldE`
+  COMPARISON IS UP TO ASSOCIATIVITY AND COMMUTATIVITY, NOT ON THE STRING, AND NOT ON `foldE`
   ALONE.  `foldE` folds only a literal-against-a-literal, so it cannot reassociate: the reader's
   `seqAll` builds a right-nested `.app` chain, so a body the emitter counted as `14` comes back
   from the parse as `1+(1+(1+…))` — the same number, a different tree, and 223 reported
@@ -55,14 +55,14 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- The `.qppm` corpus.  ⚠⚠ IT WAS WRITTEN OUT HERE — a hand-written 14 against an emitter that
+/-- The `.qppm` corpus.  IT WAS WRITTEN OUT HERE — a hand-written 14 against an emitter that
 writes 22, so `Shor`, `ShorLegacy`, `CainXu2026` and the `9x` ladder had no spec check at all.
 The reasoning "written out, so a file DISAPPEARING is visible" is right about deletion and blind to
 ADDITION, which is the direction this corpus actually moves.  `corpusUnits` sits beside
 `srcOf`/`dstOf`, so a program lands in the emitter and in every gate at once. -/
 def corpus : List String := corpusUnits
 
-/-- ★ THE ONE SPELLING OF THE BOUND, shared by the printer and this reader.  The two drifting
+/-- THE ONE SPELLING OF THE BOUND, shared by the printer and this reader.  The two drifting
 apart is exactly what made this checker blind. -/
 def withinMark : String := "within ||.|| <= "
 
@@ -71,7 +71,7 @@ def withinMark : String := "within ||.|| <= "
 floor division is `//`. -/
 def traceNormMark : String := "within ||Tr_anc(.)||_1 <= "
 
-/-! ## §1. ⚠ AC NORMALISATION — the counts are equal as NUMBERS, not as TREES. -/
+/-! ## §1. AC NORMALISATION — the counts are equal as NUMBERS, not as TREES. -/
 
 /-- Flatten a `+` chain. -/
 partial def addends : GExpr → List GExpr
@@ -97,7 +97,7 @@ def sortE (l : List GExpr) : List GExpr := l.foldl (fun acc x => insertE x acc) 
 /-- **THE NORMAL FORM.**  `+` and `·` are flattened, their literals folded into one, the remaining
 terms sorted, and the chain rebuilt left-nested.  Everything else recurses into its children.
 
-⚠ `-` IS MONUS AND STAYS OPAQUE.  It is neither associative nor commutative over `ℕ`, so
+`-` IS MONUS AND STAYS OPAQUE.  It is neither associative nor commutative over `ℕ`, so
 reassociating it would make this checker accept counts that are genuinely different. -/
 partial def normE : GExpr → GExpr
   | .add a b =>
@@ -153,7 +153,7 @@ def withinOf (lines : List String) : Option String :=
       | [_, rhs] => some rhs.trim
       | _        => none))
 
-/-- ⚠ COMPARE COUNTS, NOT TEXT — and say which side failed.  A value the expression reader cannot
+/-- COMPARE COUNTS, NOT TEXT — and say which side failed.  A value the expression reader cannot
 read is a DIFFERENT defect from a value that disagrees, and reporting them as one sent the last
 session looking for arithmetic bugs that were parse failures. -/
 inductive CmpResult | agree | differs | unreadable
@@ -170,7 +170,7 @@ structure Fail where
   what : String
 
 def checkFile (nm : String) : IO (Nat × List Fail) := do
-  -- ⚠⚠⚠ **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
+  -- **THE HARDCODED `PPM/Examples/` PATH — the papers do not live there.**  `dstOf` routes
   --   `GE2021`, `Gidney2025` and `CainXu2026` to `Audit/<Paper>/`, so this read two
   --   abandoned 2026-08-29 orphans and never saw a shipping paper artifact.  `resolveQppm` consults
   --   the same table the emitter writes through.
@@ -190,7 +190,7 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
       | some (_, lines) =>
         let c := (body.countsWith memo).fold
         checked := checked + 1
-        -- ★ THE FOUR COUNTED KEYS.  `synthEps` is one of them: it is the key the error bound is
+        -- THE FOUR COUNTED KEYS.  `synthEps` is one of them: it is the key the error bound is
         --   built from, and leaving it unchecked let the bound be checked against nothing.
         for (k, actual) in [("meas", c.meas), ("frame", c.frame), ("magicT", c.magicT),
                             ("synthEps", c.synthEps)] do
@@ -204,7 +204,7 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
               | .differs =>
                   fails := fails ++
                     [⟨nm, unit, s!"{k}: file says `{d}`, body counts `{(canon actual).pretty}`"⟩]
-        -- ★★ THE ERROR BOUND, BOTH DIRECTIONS — AND IT RIDES ON `synthEps`, NOT ON `magicT`.
+        -- THE ERROR BOUND, BOTH DIRECTIONS — AND IT RIDES ON `synthEps`, NOT ON `magicT`.
         --   A distilled |T⟩ is perfect, so consuming one is exact; a gadget of nothing but
         --   Toffolis approximates nothing and must carry NO bound.
         let exact := isZeroE c.synthEps
@@ -216,7 +216,7 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
             [⟨nm, unit, s!"synthesises nothing yet states a bound `{w}`"⟩]
         | none,   true  => pure ()      -- exact, correctly silent
         | some w, false =>
-            -- ⚠ A BOUND IS SPEC TEXT: `//` is floor division there and `/` is EXACT, so a bare
+            -- A BOUND IS SPEC TEXT: `//` is floor division there and `/` is EXACT, so a bare
             --   `/` does not denote the count's floor division.  Translate `//` to the body
             --   surface's `/` and refuse the bare one.
             if (w.replace "//" "").contains '/' then
@@ -232,14 +232,14 @@ def checkFile (nm : String) : IO (Nat × List Fail) := do
     return (checked, fails)
 
 def main : IO Unit := do
-  -- ★ A CHECKER THAT CANNOT FAIL IS NOT A CHECKER.  Each comparison is shown ACCEPTING a value
+  -- A CHECKER THAT CANNOT FAIL IS NOT A CHECKER.  Each comparison is shown ACCEPTING a value
   --   that differs only by association and REJECTING one that is genuinely wrong — and the bound
   --   reader is shown against a line lifted verbatim from an artifact, which is the assertion the
   --   previous version got wrong by testing a spelling nothing emits.
   let realLine := "  ensures      {{ |y⟩_q[b] }}  " ++ withinMark ++ "(n·synthEps[k+1])"
   let checks : List (String × Bool) :=
     [ -- AC: the same count built the two ways the emitter and the reader build it
-      -- ⚠ THE MONUS SHAPE MUST MATCH ON BOTH SIDES — `n-3` and `n-2-1` are deliberately NOT
+      -- THE MONUS SHAPE MUST MATCH ON BOTH SIDES — `n-3` and `n-2-1` are deliberately NOT
       --   equated, since reassociating monus would let a genuinely different count through.
       ("reassociation accepted",
         cmpCount "14+(n-2-1)·14" (.add (.lit 1) (.add (.lit 1) (.add (.lit 12)

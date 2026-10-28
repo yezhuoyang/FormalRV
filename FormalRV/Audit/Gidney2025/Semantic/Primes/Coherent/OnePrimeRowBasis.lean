@@ -3,8 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowShape
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionValues
 
 /-!
-The row's writers at one member of its family, pointwise: the `assumes` writer writes the master
-family's input label, the `ensures` writer its output label.
+# The `gOnePrime` row's `assumes` writer at one member
+
+This module evaluates the row's writers at one member of its family, pointwise: band-by-band skip and hit
+lemmas (`wb_skip1`, `wb_hit1`, `cl_skip1`, `cl_hit1` and their rail-3 forms), a member's context `mctx`, the
+record width `cw_value`, and `in_basis`, which shows that the `assumes` writer writes the master family's
+input label. The `ensures` writer is handled in `OnePrimeRowBasis2`.
 -/
 
 set_option autoImplicit false
@@ -18,42 +22,41 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bindValues bind_values)
-open HoareLoop1Contract (writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 open HoarePrimeRecordWidth (width_app_value)
 
 /-! ### One band at one wire: skipped, or hit -/
 
 theorem wb_skip1 (a n x : Nat) (f : Nat → Bool) (q : Nat) (h : ¬ (a ≤ q ∧ q < a + n)) :
-    writeBits (strideWires a 1 n) x f q = f q := by rw [writeBits_ite1, if_neg h]
+    writeBits (strideWires a 1 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, if_neg h]
 theorem wb_hit1 (a n x : Nat) (f : Nat → Bool) (q : Nat) (h : a ≤ q ∧ q < a + n) :
-    writeBits (strideWires a 1 n) x f q = x.testBit (q - a) := by rw [writeBits_ite1, if_pos h]
+    writeBits (strideWires a 1 n) x f q = x.testBit (q - a) := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, if_pos h]
 theorem wb_skip3 (a n x : Nat) (f : Nat → Bool) (q : Nat)
     (h : ¬ (a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0)) :
-    writeBits (strideWires a 3 n) x f q = f q := by rw [writeBits_ite3, if_neg h]
+    writeBits (strideWires a 3 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, if_neg h]
 theorem wb_hit3 (a n x : Nat) (f : Nat → Bool) (q : Nat)
     (h : a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0) :
     writeBits (strideWires a 3 n) x f q = x.testBit ((q - a) / 3) := by
-  rw [writeBits_ite3, if_pos h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, if_pos h]
 theorem cl_skip1 (a n : Nat) (g : Nat → Bool) (q : Nat) (h : ¬ (a ≤ q ∧ q < a + n)) :
     (strideWires a 1 n).foldl (fun g w ↦ setAt g w false) g q = g q := by
-  rw [clear_ite1, if_neg h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, if_neg h]
 theorem cl_hit1 (a n : Nat) (g : Nat → Bool) (q : Nat) (h : a ≤ q ∧ q < a + n) :
     (strideWires a 1 n).foldl (fun g w ↦ setAt g w false) g q = false := by
-  rw [clear_ite1, if_pos h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, if_pos h]
 theorem cl_skip3 (a n : Nat) (g : Nat → Bool) (q : Nat)
     (h : ¬ (a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0)) :
     (strideWires a 3 n).foldl (fun g w ↦ setAt g w false) g q = g q := by
-  rw [clear_ite3, if_neg h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, if_neg h]
 theorem cl_hit3 (a n : Nat) (g : Nat → Bool) (q : Nat)
     (h : a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0) :
     (strideWires a 3 n).foldl (fun g w ↦ setAt g w false) g q = false := by
-  rw [clear_ite3, if_pos h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, if_pos h]
 
 /-- one wire's branch: skip every band above the one it sits in, read that band, decide the
 label's tests, then compare the two bits -/
 macro "cl_branch " hh:term "," q:term : tactic => `(tactic| (
   simp (disch := omega) only [wb_skip1, wb_hit1, wb_skip3, wb_hit3, cl_skip1, cl_hit1, cl_skip3,
-    cl_hit3, testBit_div_pow, if_pos, if_neg] <;>
+    cl_hit3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | exact ($hh $q (by omega)).symm | exact $hh $q (by omega)))
 
 theorem mod3 (n : Nat) : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
@@ -93,7 +96,7 @@ theorem cw_value (k : Nat) (K : SExpr) (hK : ∀ f, SExpr.evalF gDefs f (mctx c 
   push_cast; ring
 
 include hT in
-/-- ★ the `assumes` writer at a member writes the master family's input label -/
+/-- the `assumes` writer at a member writes the master family's input label -/
 theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^ v "dim") :
     basisOf gDefs FL (mctx c x) oIn (fun _ ↦ false) =
       oneLab v [] x.1 x.2.1 (dAf TB v x.2.1) x.2.2 0 0 := by
@@ -143,7 +146,7 @@ theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^
     unfold e3f1; valn hvv, hw
   have ecw : SExpr.evalF gDefs FL cx (.add (.var "cb") cwPi) =
       ((v "cb" + (v "P" - v "i") * pW v : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
       (cw_value FL c v hv N x _ _ (fun f ↦ valN_sub _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (hvv "P" (by decide)))
         (valN_var _ _ _ _ _ (hvv "i" (by decide))) g.i_lt.le) (by omega))
@@ -152,10 +155,10 @@ theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^
     all_goals omega
   have vr (s : String) (h : s ∉ ["z", "y", "a"]) :
       SExpr.evalF gDefs FL cx (.var s) = (v s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   -- the bands
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'

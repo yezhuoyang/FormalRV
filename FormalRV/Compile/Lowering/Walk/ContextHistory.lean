@@ -1,9 +1,16 @@
-import FormalRV.Compile.Lowering.Walk.LocalGuardContext
+import FormalRV.Compile.Lowering.Walk.Local.LocalGuardContext
 
-/-! Compositional differences between compiler contexts. Histories contain only new writes,
-in newest-first execution order. Unlike an absolute tracking invariant, this interface fixes
-the incoming map and ledger, so a callee cannot manufacture or replace the caller's history.
-Reservation is deliberately separate: a skipped guard has empty writes and nonempty capacity. -/
+/-!
+# Relative histories between compiler contexts
+
+This module defines compositional differences between compiler contexts: a `History` contains only new writes,
+in newest-first execution order, and `Valid`, `Relates`, `Delta` and `Branches` relate two contexts and their
+cursors. Unlike an absolute tracking invariant, this interface fixes the incoming map and ledger, so a callee
+cannot manufacture or replace the caller's history. Reservation is deliberately separate: a skipped guard has
+empty writes and nonempty capacity. `refl`, `trans`, `step`, `close_taken` and `close_skipped` compose and
+close the histories.
+-/
+
 namespace FormalRV.Compile.ContextHistory
 
 open TranslationValidation (Environment)

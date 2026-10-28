@@ -6,10 +6,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailWindow
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryCoherent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 
-/-! # THE FIRST LOOP ON A COHERENT FAMILY, WITH ITS VENT (repair A, 2026-09-15)
+/-! # The first loop on a coherent family, with its vent
 
 The lowered parsed `gLoop1` body (`HoareLoop1Lowering.command`: `W1` windows of copy ; power
-product ; ANF table ; measured adder ; X-readout ; vent ; release ; uncopy) on ANY superposition
+product ; ANF table ; measured adder ; X-readout ; vent ; release ; uncopy) on any superposition
 of labels of the row's shape.  Every leaf is a maintained channel theorem: the copy
 (`HoareTailWindow.copy_family`), the power product (`HoarePowerProductCoh.whole_superposition`),
 the ANF table (`HoareLookupCoherent.table_pair`), the measured adder
@@ -17,17 +17,14 @@ the ANF table (`HoareLookupCoherent.table_pair`), the measured adder
 (`HoareXReadoutInstrument.chain_family`), the vent (`vent_step`: a diagonal `Z` row under each
 readout record) and the release (`HoarePPReleaseCoh.release_superposition`).
 
-★ THE VENT CANCELS THE READOUT'S PHASE.  The X-readout of the lookup word `a` with outcome `m`
+The vent cancels the readout's phase.  The X-readout of the lookup word `a` with outcome `m`
 marks its branch with `(-1)^{popcount(m ∧ a)}` (`chain_family`'s `phase`).  On the live one-hot
 tree `pp[S] = [S ⊆ addr]` the vent's `Z`s apply, for every set outcome bit `b`,
 `(-1)^{#{S ⊆ addr : bit b of the cube entry T_S}}`, and bit `b` of the ANF word `a` is exactly
 that count mod 2 (`TableLoop.tblAcc_eq_anfFold_bit`), so the two signs cancel (`phase_cancel`).
 After the window the readout branches differ only in their record wires, so their sum is the
-record MIXTURE (`sum_branch_mix`): a window is `state j ↦ (1/2)^stride · mix (its records)
-(state (j+1))` with NO phase left on the exponent register (`window_eval`), and the whole body
-chains through the accumulating mixture (`command_eval`).  Before the repair
-(`tmp/HoareLoop1Coherent.lean.v1`, validated 2026-09-15) the same development ended in the
-sign `sgn D m (tv j y)` on every branch — the compiled form of the source's "OPEN FINDING".
+record mixture (`sum_branch_mix`): a window is `state j ↦ (1/2)^stride · mix (its records)
+(state (j+1))` with no phase left on the exponent register.
 
 No `sorry`, no `axiom`, no `native_decide`. -/
 
@@ -39,15 +36,14 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cif_pair_channel cifKappa cifSem
-  rzPhase embedU_Rz_pair rzPhase_neg_pi_true)
+  rzPhase embedU_Rz_pair rzPhase_neg_pi_true superOf_congr superOf_map superOf_congr_amp)
 open FormalRV.QParamSpec.Hoare (ComAvoids xConj_superOf)
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.BasisTransport
 open FormalRV.QParamSpec.BasisMeasChain (Frames Frames_fixes)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_zero bandOverW_succ bandOverW_at bandOverW_off)
-open FormalRV.Examples.Lookup.ListDriver (xConj)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_smul mix_append mix_nil mix_add mix_cons
-  mix_xConj cEval_mix XCov)
+open FormalRV.QParamSpec.Basis (xConj)
+open FormalRV.QParamSpec.Basis (mix mix_smul mix_append mix_nil mix_add mix_cons mix_xConj cEval_mix XCov)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct ppCom ppAct_bands relAct_clears_pp
   FixesOn_ppAct FixesOn_relAct relFold_miss Frames_ppAct tblAcc_congr)
@@ -72,34 +68,10 @@ open HoareLoop1Lowering (copyCommand ppCommand tableCommand adderCommand mxBase 
   ventCommand relBase releaseCommand iterationCommand command)
 open HoareTailWindow (copy_family)
 
-/-! ## §0 FAMILY CONGRUENCES (local copies of `HoareQftMeasureSteps`', whose module sits above
+/-! ## §0 Family congruences (local copies of `HoareQftMeasureSteps`', whose module sits above
 the tail row and so cannot be imported here) -/
 
-theorem superOf_map {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
-    (C : BaseCom dim) (π : (Nat → Bool) → Nat → Bool)
-    (h : ∀ x ∈ S, ∀ y ∈ S,
-      c_eval C (outerOf dim (F x) (F y)) = outerOf dim (π (F x)) (π (F y))) :
-    c_eval C (superOf dim S α F) = superOf dim S α (fun x ↦ π (F x)) := by
-  unfold superOf
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [c_eval_finset_sum]
-  refine Finset.sum_congr rfl (fun y hy ↦ ?_)
-  rw [c_eval_smul, h x hx y hy]
-
-theorem superOf_congr_amp {ι : Type} (dim : Nat) (S : Finset ι) (α β : ι → ℂ)
-    (F : ι → Nat → Bool) (h : ∀ x ∈ S, α x = β x) : superOf dim S α F = superOf dim S β F := by
-  unfold superOf
-  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
-  rw [h x hx, h y hy]
-
-theorem superOf_congr_lab {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
-    (F G : ι → Nat → Bool) (h : ∀ x ∈ S, F x = G x) : superOf dim S α F = superOf dim S α G := by
-  unfold superOf
-  refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
-  rw [h x hx, h y hy]
-
-/-- ★ a record-controlled DIAGONAL command on a family whose record is deterministic: the
+/-- a record-controlled DIAGONAL command on a family whose record is deterministic: the
 labels stay, the branch amplitude picks up the body's phase when the record is set -/
 theorem cif_phase_superOf {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
     (F : ι → Nat → Bool) (n : Nat) (hn : n < dim) (T : BaseCom dim) (ω : (Nat → Bool) → ℂ)
@@ -146,15 +118,7 @@ theorem xConj_finset_sum {κ : Type} (dim w : Nat) (s : Finset κ) (f : κ → D
   unfold xConj
   rw [Finset.mul_sum, Finset.sum_mul]
 
-theorem bandOverW_congr (bg : Nat → Bool) (wire : Nat → Nat) :
-    ∀ n (x y : Nat), (∀ k, k < n → x.testBit k = y.testBit k) →
-      bandOverW bg wire n x = bandOverW bg wire n y
-  | 0, _, _, _ => rfl
-  | n + 1, x, y, h => by
-    rw [bandOverW_succ, bandOverW_succ, bandOverW_congr bg wire n x y (fun k hk ↦ h k (by omega)),
-      h n (by omega)]
-
-/-- ★ THE BRANCHES OF A CLEAN RECORD BAND SUM TO ITS MIXTURE: when the family's labels agree
+/-- THE BRANCHES OF A CLEAN RECORD BAND SUM TO ITS MIXTURE: when the family's labels agree
 off the band and the band starts clean, summing the label over every word on the band is
 `mix` over the band's wires -/
 theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
@@ -179,7 +143,7 @@ theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
         superOf dim S α (fun x ↦ bandOverW (F x) wire (n + 1) m) =
           superOf dim S α (fun x ↦ bandOverW (F x) wire n m) := by
       intro m hm
-      refine superOf_congr_lab dim S α _ _ (fun x hx ↦ ?_)
+      refine superOf_congr dim S α _ _ (fun x hx ↦ ?_)
       rw [bandOverW_succ, Nat.testBit_lt_two_pow (Finset.mem_range.mp hm)]
       have h := update_self (bandOverW (F x) wire n m) (wire n)
       rw [h0 x hx m] at h
@@ -189,10 +153,10 @@ theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
           xConj dim (wire n) (superOf dim S α (fun x ↦ bandOverW (F x) wire n m)) := by
       intro m hm
       rw [xConj_superOf dim (wire n) (hlt n (by omega))]
-      refine superOf_congr_lab dim S α _ _ (fun x hx ↦ ?_)
+      refine superOf_congr dim S α _ _ (fun x hx ↦ ?_)
       rw [bandOverW_succ, Nat.testBit_two_pow_add_eq,
         Nat.testBit_lt_two_pow (Finset.mem_range.mp hm),
-        bandOverW_congr (F x) wire n (2 ^ n + m) m (fun k hk ↦ Nat.testBit_two_pow_add_gt hk m),
+        FormalRV.QParam.Ex1W.bandOverW_congr (F x) wire n (2 ^ n + m) m (fun k hk ↦ Nat.testBit_two_pow_add_gt hk m),
         h0 x hx m]
     rw [hsplit, Finset.sum_range_add, Finset.sum_congr rfl hlow, Finset.sum_congr rfl hhigh,
       ← xConj_finset_sum, ih, List.range_succ, List.map_append, List.map_cons, List.map_nil,
@@ -210,7 +174,7 @@ theorem sum_smul_mix (dim : Nat) (s : Finset Nat) (W : List Nat) (c : ℂ)
   change ∑ m ∈ s, c • mixL dim W (X m) = c • mixL dim W (∑ m ∈ s, X m)
   simp only [map_sum, Finset.smul_sum]
 
-/-! ## §1 GEOMETRY AND THE RECORD LAYOUT OF A WINDOW -/
+/-! ## §1 Geometry and the record layout of a window -/
 
 /-- the release records per window -/
 def lk (v : String → Nat) : Nat := 2 ^ v "w1" - v "w1" - 1
@@ -290,7 +254,7 @@ theorem mem_allRecs (v : String → Nat) (G : Geo v) (n q : Nat) :
       · exact Or.inl ⟨h1, h⟩
       · exact Or.inr ⟨by omega, h2⟩
 
-/-! ## §2 THE LABEL FAMILY -/
+/-! ## §2 The label family -/
 
 /-- the exponent slice window `j` copies into the address register -/
 def slice (v : String → Nat) (j y : Nat) : Nat := (y >>> (j * v "w1")) % 2 ^ width v j
@@ -413,7 +377,7 @@ theorem classify (G : Geo v) (q : Nat) :
 
 end Reads
 
-/-! ## §3 ONE WINDOW AS A LABEL ACTION -/
+/-! ## §3 One window as a label action -/
 
 section Window
 
@@ -537,7 +501,7 @@ theorem g3_off (G : Geo v) (q : Nat) (hq : ∀ k, k < v "D" → q ≠ v "dlogBas
   exact (tbl_outer_fold tanf (v "tOff" + j * 2 ^ v "w1") (v "ppBase") (v "dlogBase") 3 (v "D")
     (by omega) (by omega) _ (2 ^ v "w1")).1 q hq
 
-/-- ★ the table writes the ANF word of the window's slice onto rail 0 -/
+/-- the table writes the ANF word of the window's slice onto rail 0 -/
 theorem g3_rail0 (G : Geo v) (hj : j < v "W1") (k : Nat) (hk : k < v "D") :
     g3 v tanf sp x0 y j (v "dlogBase" + 3 * k) = (tv v tanf j y).testBit k := by
   have := G.dlog_addr; have := G.addr_pp
@@ -679,7 +643,7 @@ theorem g6_high (G : Geo v) (q : Nat) (hq : v "ppBase" + 2 ^ v "w1" ≤ q) :
   have hpow : 2 ^ (v "w1" - i) ≤ 2 ^ v "w1" := Nat.pow_le_pow_right (by omega) (by omega)
   omega
 
-/-- ★ the release returns every product cell to `|0⟩` -/
+/-- the release returns every product cell to `|0⟩` -/
 theorem g6_pp (G : Geo v) (hj : j < v "W1") (s : Nat) (hs : s < 2 ^ v "w1") :
     g6 v tanf sp x0 y j m (v "ppBase" + s) = false :=
   relAct_clears_pp (v "w1") (v "addrBase") (v "ppBase") (slice v j y) s G.w_pos G.addr_pp _ hs
@@ -699,7 +663,7 @@ theorem g6_spectator (G : Geo v) (q : Nat)
 
 /-! ### the window -/
 
-/-- ★ the window on the label family: rail 1 gains the window word, the readout records of
+/-- the window on the label family: rail 1 gains the window word, the readout records of
 window `j` hold `m`, nothing else moves -/
 theorem winAct_lab (G : Geo v) (hj : j < v "W1") :
     winAct v tanf sp x0 y j m =
@@ -781,7 +745,7 @@ theorem winAct_lab (G : Geo v) (hj : j < v "W1") :
       bandOverW_off _ _ _ _ _ (fun k hk ↦ by omega),
       lab_out v tanf sp x0 y _ q ⟨h1, h2, h3, h4, h5⟩]
 
-/-! ## §4 THE PHASES: THE READOUT'S AND THE VENT'S, AND THEIR CANCELLATION -/
+/-! ## §4 The phases: the readout's and the vent's, and their cancellation -/
 
 /-- the phase the vent's `Z` row for readout bit `b` puts on a label -/
 noncomputable def zph (b : Nat) (f : Nat → Bool) : ℂ :=
@@ -804,7 +768,7 @@ theorem prod_sign (tOff b : Nat) (sel : Nat → Bool) : ∀ A : Nat,
     generalize sel A = s
     cases t <;> cases u <;> cases s <;> simp
 
-/-- ★ on the live one-hot tree the vent's row for bit `b` is exactly `(-1)^{bit b of the
+/-- on the live one-hot tree the vent's row for bit `b` is exactly `(-1)^{bit b of the
 window word}` -/
 theorem zph_eq (G : Geo v) (hj : j < v "W1") (b : Nat) (hb : b < v "D") :
     zph v tanf j b (g5 v tanf sp x0 y j m) = if (tv v tanf j y).testBit b then -1 else 1 := by
@@ -833,7 +797,7 @@ theorem phase_eq (G : Geo v) (hj : j < v "W1") :
   refine Finset.prod_congr rfl (fun k hk ↦ ?_)
   rw [g4_rail0 v tanf sp x0 y j G hj k (Finset.mem_range.mp hk)]
 
-/-- ★★ THE VENT CANCELS THE READOUT'S PHASE, branch by branch -/
+/-- THE VENT CANCELS THE READOUT'S PHASE, branch by branch -/
 theorem phase_cancel (G : Geo v) (hj : j < v "W1") :
     phase (v "dlogBase") 3 (v "D") m (g4 v tanf sp x0 y j) *
       ∏ b ∈ Finset.range (v "D"),
@@ -847,7 +811,7 @@ theorem phase_cancel (G : Geo v) (hj : j < v "W1") :
 
 end Window
 
-/-! ## §5 THE COMMANDS AVOID THE RECORDS THEY DO NOT OWN -/
+/-! ## §5 The commands avoid the records they do not own -/
 
 theorem copyCommand_eq (v : String → Nat) (j : Nat) :
     copyCommand v j = gateCom (v "dim") (ascGate (cascGateS (v "expBase" + j * v "w1") 1
@@ -943,7 +907,7 @@ theorem iteration_avoids (v : String → Nat) (aenv : ArrEnv) (G : Geo v) (n : N
   · exact release_avoids v n q (fun i hi ↦ by omega) (fun s hs ↦ by omega)
       (fun i hi ↦ by rw [relBase_eq]; omega)
 
-/-! ## §6 THE CHANNEL -/
+/-! ## §6 The channel -/
 
 section Channel
 
@@ -1010,7 +974,7 @@ theorem vent_fold (G : Geo v) (j : Nat) (hj : j < v "W1") (m : Nat) (β : ι →
     dsimp only
     rw [Finset.prod_range_succ, mul_assoc]
 
-/-- ★★ THE VENT: on branch `m` it multiplies the readout's phase away and leaves the label -/
+/-- THE VENT: on branch `m` it multiplies the readout's phase away and leaves the label -/
 theorem vent_step (G : Geo v) (j : Nat) (hj : j < v "W1") (m : Nat) :
     c_eval (ventCommand v j aenv)
         (superOf (v "dim") S

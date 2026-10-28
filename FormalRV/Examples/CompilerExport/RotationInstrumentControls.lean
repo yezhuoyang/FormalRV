@@ -1,4 +1,4 @@
-import FormalRV.Compile.Injection.SelectedRotationInstrument
+import FormalRV.Compile.Injection.Selected.SelectedRotationInstrument
 import FormalRV.Examples.CompilerExport.RotationCertificate
 
 /-! All symbolic exponent values, both signs and both emitted axes implement the exact

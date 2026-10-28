@@ -1,12 +1,20 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProductRelease
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.FoldAlgebra
 
 /-!
-Coherent action of the parsed power-product release with explicit fresh records.
-The proof reuses the existing release pair rule and the source body's lowering.
+# Coherent action of the parsed power-product release
+
+This module proves the coherent action of the parsed power-product release with explicit fresh records,
+reusing the release pair rule and the source body's lowering. Each release cell preserves every pair
+whose ancilla holds the AND its `CZ` corrects (`release_cell_pair`); the measured sweep keeps all
+address coherences while clearing the product wires and writing independent fair bits to the record
+band (`measured_sweep_pair`); and the full recorded release, copy-back and reset included, acts on
+arbitrary coherent pairs and finite amplitude families (`release_pair`, `release_superposition`).
+`parsed_call_lower` binds this to the parsed GE2021 call (`parsed_call_superposition`), and
+`release_pair_mix` and `release_superposition_mix` let earlier record mixtures pass through.
 -/
 
 set_option autoImplicit false
@@ -23,8 +31,8 @@ open FormalRV.Audit.Gidney2025.PPRelease
 open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.BasisForget
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 open FormalRV.QParamSpec.Hoare

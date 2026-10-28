@@ -2,8 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Power
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeReduction
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeAdmission
 
-/-! Discharge the prime loop's parsed reduction/exponentiation compatibility law.
-The recurrence meanings are proved independently and joined at the source boundary. -/
+/-!
+# The prime loop's reduction/exponentiation compatibility law
+
+This module discharges the prime loop's parsed reduction/exponentiation compatibility law. The recurrence
+meanings are proved independently and joined at the source boundary: `source_compatibility` shows that the
+nested source expressions agree at every admitted input exponent, and `compatibility_of_top` discharges the
+caller clause `compatibilityClause` from the canonical top guard, which states the clause itself in its
+per-prime conjunct.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000
@@ -45,10 +53,10 @@ theorem source_compatibility (F : Nat) (c : Ctx) (D cl w wa wb i x0 : Nat)
     (valN_var _ _ _ _ _ hi) T.pr hT.1
   have hloop := Loop2LoopValue.gPyLoop2_value G c _ _ _ _ D cl (T.pr i - 1) x0
     (valN_var _ _ _ _ _ hD) (valN_var _ _ _ _ _ hclv)
-    (valN_sub _ _ _ _ _ _ 1 hpi (valN_lit _ _ _ _) (by omega))
+    (valN_sub _ _ _ _ _ _ 1 hpi (evalF_lit_any _ _ _ _) (by omega))
     (valN_var _ _ _ _ _ hxv) hcl
   have hred := valN_mod gDefs (2 * (D - cl) + G + 6) c _ _ _ (2 ^ cl) hloop
-    (valN_pow _ _ _ _ _ 2 cl (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hclv))
+    (valN_pow _ _ _ _ _ 2 cl (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hclv))
     (Nat.two_pow_pos cl)
   rw [Loop2Reduction.loop_low_eq_remainder D cl (T.pr i - 1) x0 hcl
     (by omega) hwidth hx] at hred
@@ -99,9 +107,9 @@ theorem compatibility_clause_of_callees (de : DefEnv) (F : Nat) (c : Ctx) :
          exact hp.2.2.2.2.2.2.2)
       | obtain ⟨hfield, hreq⟩ := hreq
 
-/-- Discharge the actual caller clause from the canonical top guard. Since 2026-09-30 the top
-guard states the clause itself (propagated verbatim from `spec gApproxModexp`, together with
-`W3a*w3 ≤ cl` in place of `cl ≤ W3a*w3`), so it is read off the per-prime conjunct. -/
+/-- Discharge the actual caller clause from the canonical top guard. The top guard states the
+clause itself (propagated verbatim from `spec gApproxModexp`, together with `W3a*w3 ≤ cl`), so it
+is read off the per-prime conjunct. -/
 theorem compatibility_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (_hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (htop : SProp'.holds gDefs

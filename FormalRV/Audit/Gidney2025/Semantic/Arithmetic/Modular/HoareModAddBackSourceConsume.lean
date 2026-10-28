@@ -1,8 +1,15 @@
-import FormalRV.QParamSpec.Hoare.CoherentPairs
-import FormalRV.QParamSpec.Hoare.RecordMixtureConsume
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Record.RecordMixtureConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceCells
 
-/-! A coherent parent applies the canonical conditional row at its fiber amplitude. -/
+/-!
+# Canonical add-back row on a coherent parent
+
+This module applies the canonical conditional add-back row to a coherent parent at its fiber amplitude: the
+labels `inputLabel` and `outputLabel`, the fiber amplitude `fiberAmp` (`fiber_encode`, `amplitude_fiber`),
+the prepared input and output, and the row on a superposition, on pairs and on a mixture
+(`row_on_superposition`, `row_on_pairs`, `row_on_mixture`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -75,7 +82,7 @@ theorem prepared_input (F : Nat) (c : Ctx) (v : String → Nat)
   rw [he]
   rw [HoareConstAddConsume.superOf_reindex (v "dim") S (indices (v "dim") (v "bits"))
     a _ (inputLabel v) canon hcan (fun _ _ ↦ rfl)]
-  apply HoareConstAddConsume.superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro k hk
   simp only [coeff, Bool.false_eq_true, if_false, mul_one]
   exact amplitude_fiber c _ _ m S a canon hcan k hk
@@ -101,7 +108,7 @@ theorem prepared_output (F : Nat) (c : Ctx) (v : String → Nat)
   congr 1
   rw [HoareConstAddConsume.superOf_reindex (v "dim") S (indices (v "dim") (v "bits"))
     _ _ (outputLabel v m) canon hcan (fun _ _ ↦ rfl)]
-  apply HoareConstAddConsume.superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro k hk
   change amplitude (reading c (fiberAmp (v "dim") S a canon) m) (v "dim") k *
     (-1 : ℂ) ^ (m * wrap (v "bits") k.2) = _
@@ -163,7 +170,6 @@ theorem row_on_superposition (F : Nat) (c : Ctx) (v : String → Nat)
 
 open Matrix
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
-open FormalRV.QParamSpec.BasisForget (forgetRest_add forgetRest_smul)
 
 /-- The parsed conditional row determines both indices of every coherent cross term. -/
 theorem row_on_pairs (F : Nat) (c : Ctx) (v : String → Nat)

@@ -1,40 +1,25 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.SubmaskIsPowerProduct —
-  ★★★★★★ **STEP 1 OF `lookupPP`: GIDNEY-2025's `isSubmask` IS GIDNEY–EKERÅ-2021's `ppSpec`.**
-
-  `lookupPP` is the highest-leverage open row in `Gidney2025.prog` — it gates `gLoop1`,
-  `gLoop3Step`, `gLoop4Step` and `gUnloop3Step`.  Its body is
-
-      powerProduct(a, addrBase, ppBase) ; <ANF table CX loop> ; powerProductRelease(…)
-
-  and **the first stage is already proved, in the other paper's lane.**
-  `Audit/GidneyEkera2021/Semantic/PowerProduct.lean` proves `specTriple gePPReq`, with
-  `ppWhole_basis` giving `powerProduct`'s whole basis action and `ppFold_bands` its per-cell value.
-  The two `.prog`s declare the gadget BYTE FOR BYTE identically (`Gidney2025.prog:2087` vs
-  `GE2021.prog:760`), so the circuit half transports.
-
-  ⚠ **WHAT DOES NOT TRANSPORT IS THE `define`.**  The two papers spell the same function
-  differently — GE2021 as a product, Gidney as a recursion:
-
-      ge:   define ppSpec(k, a, S)     = Π j < k . (1 - bit(S,j) + bit(S,j)*bit(a,j))
-      g25:  define isSubmask(0, s, a)  = 1
-            define isSubmask(n+1, s, a)= isSubmask(n, s, a) * (1 - bit(s,n) * (1 - bit(a,n)))
-
-  ★ They are the same function, and §2 is the proof at the arithmetic level: the two FACTORS agree
-  pointwise, and they agree only because a `bit` is `≤ 1` — ℕ subtraction is MONUS, so
-  `1 - b*(1-c)` and `1 - b + b*c` coincide exactly on bits and differ off them.
-
-  ⚠ NOTE THE ARGUMENT ORDER FLIP: `isSubmask(k, S, a)` is `ppSpec(k, a, S)`.  Mask first in one,
-  address first in the other.  That is exactly the kind of thing a "same gadget, copy the proof"
-  move gets wrong, so it is pinned here rather than assumed.
-
-  ── STATUS ───────────────────────────────────────────────────────────────────
-  §1 the parse pin, §2 the arithmetic bridge.  The remaining `lookupPP` work is recorded at the
-  bottom of this file so the next session starts from a list, not a re-derivation.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Gidney 2025's `isSubmask` is Gidney–Ekerå 2021's `ppSpec`
+
+This module bridges the first stage of `lookupPP`, whose body is
+`powerProduct(a, addrBase, ppBase) ; <ANF table CX loop> ; powerProductRelease(…)`. The two programs declare
+`powerProduct` identically, so the circuit half transports from Gidney–Ekerå 2021's `PowerProduct` module;
+what does not transport is the `define`, which the two papers spell differently:
+
+  ge:   define ppSpec(k, a, S)      = Π j < k . (1 - bit(S,j) + bit(S,j)*bit(a,j))
+  g25:  define isSubmask(0, s, a)   = 1
+        define isSubmask(n+1, s, a) = isSubmask(n, s, a) * (1 - bit(s,n) * (1 - bit(a,n)))
+
+§1 pins the parsed recursive `define` (`g_isSubmask_lookup`). §2 proves that the two factors agree pointwise
+(`subFactor_eq_ppFactor`, `subProd_eq_ppProd`, `subProd_eq_indicator`), because a `bit` is `≤ 1`: ℕ
+subtraction is monus, so `1 - b*(1-c)` and `1 - b + b*c` coincide on bits and differ off them
+(`the_two_factors_differ_off_bits`). §4 evaluates `isSubmask` (`isSubmask_value_at`) and concludes
+`isSubmask_is_the_power_product`. The argument order flips: `isSubmask(k, S, a)` is `ppSpec(k, a, S)`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,9 +30,9 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppFactor ppProd ppUpto)
 open FormalRV.QParamSpec.BasisRail
-  (bitN bit_value_gen valN_var valN_lit valN_sub valN_mul valN_iteCmp_eq)
+  (bitN bit_value_gen valN_var valN_sub valN_iteCmp_eq)
 
-/-! ## §1.  THE PARSE PIN — what the parser made of the recursive `define`.
+/-! ## §1.  The parse pin — what the parser made of the recursive `define`.
 
 A recursive `define` is compiled into ONE body guarded by `iteCmp .eq <recvar> 0`
 (the shape `Loop2LoopValue.gPyLoop2At_lookup` records for `pyLoop2At`).  Pinning it here means a
@@ -65,9 +50,9 @@ theorem g_isSubmask_lookup :
                   (SExpr.app "bit" [SExpr.var "a", (SExpr.var "n").sub (SExpr.lit 1)])))))
       := ⟨_, rfl, rfl, rfl⟩
 
-/-! ## §2.  THE ARITHMETIC BRIDGE — the two papers' factors are one function.
+/-! ## §2.  The arithmetic bridge — the two papers' factors are one function.
 
-⚠ This is where ℕ-subtraction is spent.  `1 - b*(1-c)` (Gidney) and `1 - b + b*c` (GE2021) are
+This is where ℕ-subtraction is spent.  `1 - b*(1-c)` (Gidney) and `1 - b + b*c` (GE2021) are
 equal **on bits and nowhere else**: at `b = 2, c = 0` the first is `0` (monus) and the second is
 `0` too, but at `b = 2, c = 1` they are `0` and `1`.  So the hypothesis `b ≤ 1` is load-bearing,
 and §2b ships the witness that says so. -/
@@ -75,18 +60,18 @@ and §2b ships the witness that says so. -/
 /-- Gidney's factor, as a `Nat` function. -/
 def subFactor (a S j : Nat) : Nat := 1 - bitN S j * (1 - bitN a j)
 
-/-- ★★★★★ **THE TWO PAPERS' FACTORS AGREE.** -/
+/-- **THE TWO PAPERS' FACTORS AGREE.** -/
 theorem subFactor_eq_ppFactor (a S j : Nat) : subFactor a S j = ppFactor a S j := by
   have hS := FormalRV.QParamSpec.BasisRail.bitN_lt_two S j
   have ha := FormalRV.QParamSpec.BasisRail.bitN_lt_two a j
   have hS' : bitN S j = 0 ∨ bitN S j = 1 := by omega
   have ha' : bitN a j = 0 ∨ bitN a j = 1 := by omega
   simp only [subFactor, ppFactor]
-  -- ⚠ NOT `omega`: both spellings are NONLINEAR in the two bits, so the tactic sees
+  -- NOT `omega`: both spellings are NONLINEAR in the two bits, so the tactic sees
   --   `bitN S j * bitN a j` as an opaque atom.  Four cases, each a numeral.
   rcases hS' with h | h <;> rcases ha' with h' | h' <;> rw [h, h']
 
-/-- ★ …hence Gidney's whole submask predicate is GE2021's power product, at every prefix length.
+/-- …hence Gidney's whole submask predicate is GE2021's power product, at every prefix length.
 The argument order flips: `isSubmask(m, S, a)` is `ppSpec(m, a, S)`. -/
 def subProd (a S : Nat) : Nat → Nat
   | 0     => 1
@@ -100,14 +85,14 @@ theorem subProd_eq_ppProd (a S : Nat) : ∀ m : Nat, subProd a S m = ppProd a S 
       show subProd a S m * subFactor a S m = ppProd a S m * ppFactor a S m
       rw [ih, subFactor_eq_ppFactor]
 
-/-- ★ …and therefore Gidney's submask predicate is GE2021's `ppUpto` indicator, which is the form
+/-- …and therefore Gidney's submask predicate is GE2021's `ppUpto` indicator, which is the form
 `ppFold_bands` states `powerProduct`'s cells in. -/
 theorem subProd_eq_indicator (a S m : Nat) :
     subProd a S m = if ppUpto a S m then 1 else 0 := by
   rw [subProd_eq_ppProd]
   exact FormalRV.Audit.GidneyEkera2021.SemanticProof.ppProd_eq a S m
 
-/-! ### §2b.  ⚠ THE CONTROL — `bit ≤ 1` IS LOAD-BEARING, NOT DECORATION.
+/-! ### §2b.  The control — `bit ≤ 1` is load-bearing, not decoration.
 
 Off bits the two spellings genuinely differ, so `subFactor_eq_ppFactor` is not an identity that
 would have held for any operands.  This is the witness. -/
@@ -115,13 +100,13 @@ would have held for any operands.  This is the witness. -/
 theorem the_two_factors_differ_off_bits :
     (1 - 2 * (1 - 1)) ≠ (1 - 2 + 2 * 1) := by decide
 
-/-! ## §4.  ★★★★★★★ `isSubmask` AS A VALUE — the `evalF` half of the bridge.
+/-! ## §4.  `isSubmask` as a value — the `evalF` half of the bridge.
 
 §1/§2 pinned the parse and proved the ARITHMETIC identical.  This is the step that makes it usable
 in a row: the recursive `define`, evaluated through `SExpr.evalF`, IS `subProd` — and therefore
 (§2) is GE2021's `ppProd`, the form `SemanticProof.ppFold_bands` states `powerProduct`'s cells in.
 
-⚠ THE FUEL IS `F + (n+1)`, NOT A NUMERAL, AND IT IS IN THE STATEMENT.  Entering the call costs one
+THE FUEL IS `F + (n+1)`, NOT A NUMERAL, AND IT IS IN THE STATEMENT.  Entering the call costs one
 level; the recursive call and the two `bit` calls sit at the same depth below it, so the bound grows
 by ONE per level — the same accounting `BasisRail.xorN_value_at` carries, for the same reason.  A
 row citing `isSubmask(a, …)` at a fixed numeral fuel would be true only for `a` below it. -/
@@ -155,7 +140,7 @@ theorem isSubmask_unfold (F : Nat) (c : Ctx) (N S A : SExpr) :
   rw [g_isSubmask_lookup_at]
   rfl
 
-/-- ★★★★★★★ **`isSubmask(n, s, a)` IS `subProd a s n`**, at fuel `F + (n+1)`. -/
+/-- **`isSubmask(n, s, a)` IS `subProd a s n`**, at fuel `F + (n+1)`. -/
 theorem isSubmask_value_at (mask addr : Nat) :
     ∀ (n F : Nat) (c : Ctx) (Ne Se Ae : SExpr),
       SExpr.evalF gDefs (F + n) c Ne = (n : ℂ) →
@@ -171,8 +156,8 @@ theorem isSubmask_value_at (mask addr : Nat) :
       have hf : F + (0+1) = F + 1 := by omega
       rw [hf, isSubmask_unfold F c Ne Se Ae, hN]
       refine valN_iteCmp_eq gDefs F _ _ _ _ _ 0 0 (subProd addr mask 0)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Ne Se Ae hN hS hA
@@ -190,7 +175,7 @@ theorem isSubmask_value_at (mask addr : Nat) :
           = ((K:Nat):ℂ) := by
         intro f
         have h := valN_sub gDefs f c' (SExpr.var "n") (SExpr.lit 1) (K+1) 1 (hvn f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hrec : SExpr.evalF gDefs (F + (K+1)) c'
           (SExpr.app "isSubmask" [(SExpr.var "n").sub (SExpr.lit 1), SExpr.var "s", SExpr.var "a"])
@@ -206,7 +191,7 @@ theorem isSubmask_value_at (mask addr : Nat) :
         have e : F + (K+1) = (F+K) + 1 := by omega
         rw [e]; exact bit_value_gen gDefs g_bit_lookup_at (F+K) c' _ _ addr K (hva _) (hpred _)
       refine valN_iteCmp_eq gDefs (F + (K+1)) c' _ _ _ _ (K+1) 0 (subProd addr mask (K+1))
-        (hvn _) (valN_lit _ _ _ _) ?_ ?_
+        (hvn _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         have hbA := FormalRV.QParamSpec.BasisRail.bitN_lt_two addr K
@@ -215,13 +200,13 @@ theorem isSubmask_value_at (mask addr : Nat) :
             ((SExpr.lit 1).sub (SExpr.app "bit" [SExpr.var "a",
               (SExpr.var "n").sub (SExpr.lit 1)]))
             = (((1 - bitN addr K : Nat)) : ℂ) :=
-          valN_sub _ _ _ _ _ 1 (bitN addr K) (valN_lit _ _ _ _) hba (by omega)
+          valN_sub _ _ _ _ _ 1 (bitN addr K) (evalF_lit_any _ _ _ _) hba (by omega)
         have hprod : SExpr.evalF gDefs (F + (K+1)) c'
             ((SExpr.app "bit" [SExpr.var "s", (SExpr.var "n").sub (SExpr.lit 1)]).mul
               ((SExpr.lit 1).sub (SExpr.app "bit" [SExpr.var "a",
                 (SExpr.var "n").sub (SExpr.lit 1)])))
             = (((bitN mask K * (1 - bitN addr K) : Nat)) : ℂ) :=
-          valN_mul _ _ _ _ _ _ _ hbs hinner
+          evalF_mul_nat _ _ _ _ _ _ _ hbs hinner
         have hle : bitN mask K * (1 - bitN addr K) <= 1 := by
           rcases (by omega : bitN mask K = 0 ∨ bitN mask K = 1) with h | h <;> rw [h] <;> omega
         have hfac : SExpr.evalF gDefs (F + (K+1)) c'
@@ -232,10 +217,10 @@ theorem isSubmask_value_at (mask addr : Nat) :
             = ((subFactor addr mask K : Nat) : ℂ) := by
           simpa [subFactor] using
             valN_sub _ _ _ _ _ 1 (bitN mask K * (1 - bitN addr K))
-              (valN_lit _ _ _ _) hprod hle
-        exact valN_mul _ _ _ _ _ (subProd addr mask K) (subFactor addr mask K) hrec hfac
+              (evalF_lit_any _ _ _ _) hprod hle
+        exact evalF_mul_nat _ _ _ _ _ (subProd addr mask K) (subFactor addr mask K) hrec hfac
 
-/-- ★★★ …and therefore, through §2, `isSubmask` evaluates to GE2021's power product — the exact
+/-- …and therefore, through §2, `isSubmask` evaluates to GE2021's power product — the exact
 form `SemanticProof.ppFold_bands` gives `powerProduct`'s cells in.  This is the join. -/
 theorem isSubmask_is_the_power_product (mask addr n F : Nat) (c : Ctx) (Ne Se Ae : SExpr)
     (hN : SExpr.evalF gDefs (F + n) c Ne = (n : ℂ))
@@ -245,18 +230,18 @@ theorem isSubmask_is_the_power_product (mask addr n F : Nat) (c : Ctx) (Ne Se Ae
       = ((ppProd addr mask n : Nat) : ℂ) := by
   rw [isSubmask_value_at mask addr n F c Ne Se Ae hN hS hA, subProd_eq_ppProd]
 
-/-! ## §3.  WHAT `lookupPP` STILL NEEDS — the list, so the next session does not re-derive it.
+/-! ## §3.  What `lookupPP` still needs — the list, so the next session does not re-derive it.
 
 Done here: the `define` bridge (§1, §2).  Available already, in the OTHER paper's lane:
   * `SemanticProof.ppWhole_basis`  — `powerProduct`'s whole basis action
   * `PowerProduct.ppFold_bands`   — its per-cell value, as `ppUpto`
   * `PowerProduct.pp_lower`       — its lowering
   * `ANF.anf_eval_decodeReg`      — the Möbius identity, if a lane ever needs `lookupVal = T[addr]`
-    (⚠ `lookupPP`'s own `ensures` does NOT: it cites `lookupVal`, which is DEFINED as the ANF fold,
+    (`lookupPP`'s own `ensures` does NOT: it cites `lookupVal`, which is DEFINED as the ANF fold,
      so the row matches the circuit's fold directly and needs no Möbius step)
 
 Still open, in dependency order:
-  1. `anfFold` evaluated — the recursive `define` at its fuel, mirroring `Loop2LoopValue` (⚠ cost
+  1. `anfFold` evaluated — the recursive `define` at its fuel, mirroring `Loop2LoopValue` (cost
      is per-level and must be in the statement, never a numeral).
   2. the table loop `for S . for jOut . if bit(Tanf[tOff+S], jOut) = 1 : CX(ppBase+S, …)` as a
      `BasisFn` map — a doubly-nested `forRange` with a parameter `ite`, so `elab_forRange` twice

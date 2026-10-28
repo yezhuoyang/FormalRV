@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.Admission.Runways
+import FormalRV.Compile.SysPasses.ProverFacts
 
 /-!
 # GE2021 admission: the lookup gadgets
@@ -19,49 +20,12 @@ open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 
 /-! ## Powers of two -/
 
-theorem two_pow_lt {i k : Nat} (h : i < k) : 2 ^ i < 2 ^ k :=
-  Nat.pow_lt_pow_right (by norm_num) h
-
-theorem two_pow_succ_le {i k : Nat} (h : i + 1 ≤ k) : 2 * 2 ^ i ≤ 2 ^ k := by
-  have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) h
-  rw [pow_succ] at this
-  linarith
-
-theorem lt_two_pow' (n : Nat) : n < 2 ^ n := Nat.lt_two_pow_self
-
-theorem one_le_two_pow' (n : Nat) : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-
-/-- `(2^i − 1)·2^(k−i) = 2^k − 2^(k−i)` for `i ≤ k`. -/
-theorem release_offset {i k : Nat} (h : i ≤ k) :
-    (2 ^ i - 1) * 2 ^ (k - i) = 2 ^ k - 2 ^ (k - i) := by
-  have hk : 2 ^ k = 2 ^ i * 2 ^ (k - i) := by rw [← pow_add]; congr 1; omega
-  rw [hk, Nat.sub_mul, one_mul]
-
-/-- `2^(k−i) = 2·2^(k−1−i)` for `i < k`. -/
-theorem half_pow {i k : Nat} (h : i < k) : 2 ^ (k - i) = 2 * 2 ^ (k - 1 - i) := by
-  rw [← pow_succ']
-  congr 1
-  omega
-
 /-- The powers a recursion step on a nonzero depth needs. -/
 theorem step_pow {x : Nat} (h : ¬x = 0) :
     2 ^ (x - 1) ≤ 2 ^ x ∧ 2 ^ x = 2 * 2 ^ (x - 1) ∧ 2 ≤ 2 ^ x := by
   have e : 2 ^ x = 2 * 2 ^ (x - 1) := by rw [← pow_succ']; congr 1; omega
   have := Nat.one_le_two_pow (n := x - 1)
   refine ⟨?_, e, ?_⟩ <;> omega
-
-theorem rev_lt {j W : Nat} (h : j < W) : W - 1 - j < W := by omega
-
-/-- A runway position below `W ≤ bits = gSep` is the piece's base plus its index. -/
-theorem runway_pos {rb L g b W j : Nat} (hg : g = b) (hW : W ≤ b) (hj : j < W) :
-    rb + L + (L + 1) * (j / g) + j % g = rb + L + j := by
-  subst hg
-  rw [Nat.div_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega), mul_zero, add_zero]
-
-/-- One runway piece when `gSep = bits`. -/
-theorem pieces_one {b g : Nat} (hg : g = b) (hb : 0 < b) : (b + g - 1) / g = 1 := by
-  subst hg
-  exact Nat.div_eq_of_lt_le (by omega) (by omega)
 
 variable (Q D : Nat) (ae : ArrEnv) (hQD : Q ≤ D)
 
@@ -86,11 +50,11 @@ theorem ok_powerProduct : GadgetOK Q D ae "powerProduct" := by
     at *
   generalize (Option.map (fun x => x.2) (List.find? (fun p => p.1 == "addrBase") env)).getD 0 = ab
     at *
-  have h2k := two_pow_succ_le (i := 0) (k := k) (by omega)
+  have h2k := FormalRV.Compile.SysPasses.ProverFacts.pow_double 0 k (by omega)
   refine ⟨by leaf_ok, fun i hi ↦ ⟨?_, fun S hS ↦ ?_⟩⟩
   · have := two_pow_lt (show 1 + i < k by omega)
     leaf_ok
-  · have := two_pow_succ_le (show 1 + i + 1 ≤ k by omega)
+  · have := FormalRV.Compile.SysPasses.ProverFacts.pow_double _ _ (show 1 + i + 1 ≤ k by omega)
     leaf_ok
 
 include hQD in

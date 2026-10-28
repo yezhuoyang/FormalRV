@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerIteration
 
-/-! Rebind both an allocation counter and a source iterator. Imported ports and records must
-be independent of both names. Resource positions may depend on either name; a single ordered
-frontier comparison suffices, with no fictitious intermediate allocation state. -/
+/-!
+# Rebinding an allocation counter and a source iterator together
+
+This module rebinds both an allocation counter and a source iterator (`environment`, `context`). Imported
+ports and records must be independent of both names (`port_tracks`, `tracks`), while resource positions may
+depend on either; `transfer` shows that a single ordered frontier comparison suffices, with no fictitious
+intermediate allocation state.
+-/
+
 namespace FormalRV.Compile.LoopPairContext
 
 open TranslationValidation (Environment)

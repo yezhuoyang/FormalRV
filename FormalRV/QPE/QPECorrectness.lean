@@ -1,28 +1,18 @@
-/-
-  FormalRV.QPE.QPECorrectness
-  ───────────────────────────
-  THE semantic-correctness theorems for Quantum Phase Estimation, on an
-  ABSTRACT (black-box) oracle family `f : Nat → BaseUCom anc`.  These are the
-  QPE-generic results — they make NO reference to modular exponentiation (that
-  instantiation is Shor's job: `Shor/PostQFT/QPEModmultEigenstate.lean`).
-
-  Relocated here (2026-06-10) out of `QFT/IQFTRecursiveArbitrary.lean`, where
-  they had been developed alongside the inverse-QFT correctness but did not
-  belong: they are QPE's semantics, not the QFT's.  The QFT file now holds only
-  the inverse-QFT correctness + the SQIRPort↔Framework bridges they depend on,
-  which this file imports.
-
-  THE headline:
-    • `QPE_var_on_eigenstate_from_real_QFTinv`  — MSB-first: for an eigenstate
-      `ψ` of each oracle `f i` with eigenvalue `qpeEigenvalue m i θ`, running
-      `QPE_var m anc f` on `|0^m⟩ ⊗ ψ` yields `qpe_phase_state m θ ⊗ ψ`.
-    • `QPE_var_lsb_on_eigenstate_from_real_QFTinv` — the LSB-first analogue
-      (eigenvalue `exp(2πi · 2^i · θ)`), the convention Shor uses.
-  Both are UNCONDITIONAL (no `h_IQFT` hypothesis) — the inverse-QFT matrix
-  correctness is now proven for arbitrary `n`.  The measurement peak bound
-  `qpe_prob_peak_bound` (≥ 4/π²) lives in `QPEAmplitude.lean`.
--/
 import FormalRV.QFT.IQFTRecursiveArbitrary
+
+/-!
+# QPE correctness on an abstract oracle family
+
+This module proves the semantic correctness of quantum phase estimation for a black-box oracle
+family `f : Nat → BaseUCom anc`, with no reference to modular exponentiation. For a common
+eigenstate `ψ` of the oracles, running `QPE_var m anc f` on `|0^m⟩ ⊗ ψ` yields
+`qpe_phase_state m θ ⊗ ψ` (`QPE_var_on_eigenstate_from_real_QFTinv`, MSB-first), and
+`QPE_var_lsb_on_eigenstate_from_real_QFTinv` is the LSB-first form with eigenvalues
+`exp(2πi · 2^i · θ)`, exposed as `qpe_on_eigenstate_correct`. Both are unconditional, through the
+lifted inverse-QFT layer (`real_QFTinv_layer_lifted_on_kron`). The peak bound `qpe_prob_peak_bound`
+is in `QPEAmplitude`, and Shor's modular-exponentiation instance is in
+`Shor/PostQFT/QPEModmultEigenstate.lean`.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
@@ -164,17 +154,17 @@ MSB-first weight at oracle index `i`. The `ModMulImpl`-style oracle family
 `f i = U^{2^i}` instead gives LSB-first weight `2^i` at oracle index `i`.
 The two conventions differ by an index reversal `i ↔ m - 1 - i`.
 
-This section defines `QPE_var_lsb m anc f` — a wrapper that pre-reverses
+`QPE_var_lsb m anc f` is a wrapper that pre-reverses
 the oracle family, so that the underlying MSB-first QPE machinery
 (`QPE_var_on_eigenstate_from_real_QFTinv`) can be applied to an
-LSB-first eigenvalue hypothesis. Together with the upcoming modular-
-multiplier eigenstate eigenvalue theorem in LSB form, this is the
-convention bridge that unblocks `QPE_MMI_correct`. -/
+LSB-first eigenvalue hypothesis.  With the modular-multiplier eigenstate
+eigenvalue theorem in LSB form, it is the convention bridge used by
+`QPE_MMI_correct`. -/
 
--- Note: `revIndex`, `revIndex_lt`, and `QPE_var_lsb` moved to
--- `Shor.lean` (2026-05-27) so `Shor_final_state` can be defined in
--- terms of `QPE_var_lsb`. They remain accessible here via the
--- `namespace FormalRV.SQIRPort` shared between files.
+-- `revIndex`, `revIndex_lt` and `QPE_var_lsb` are defined in
+-- `Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean`, so that
+-- `Shor_final_state` can be defined in terms of `QPE_var_lsb`; they are accessible here through
+-- the shared `namespace FormalRV.SQIRPort`.
 
 /-- **Eigenvalue bridge**: the framework's MSB-first `qpeEigenvalue m j θ`
 at reversed index `j = m - 1 - i` equals the natural LSB-first eigenvalue

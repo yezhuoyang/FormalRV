@@ -1,6 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordLayout
 
-/-! The packed record map is exactly the ordered collection of live record bands. -/
+/-!
+# Saved-record collection of the third loop
+
+The packed record map is exactly the ordered collection of live record bands. `collection` is that ordered
+collection; `mapped_wires_eq`, `collection_length`, `collection_nodup` and `collection_fit` give its wires,
+length, distinctness and bounds.
+-/
 
 set_option autoImplicit false
 

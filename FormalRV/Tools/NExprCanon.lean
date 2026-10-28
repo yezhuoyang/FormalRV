@@ -1,27 +1,14 @@
-/-
-  FormalRV.Tools.NExprCanon — **THE VERIFIED NORMALISER AS A SERVICE for the OCaml compiler.**
-
-  `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.6, revised 2026-09-21: there is ONE expression
-  system.  The OCaml compiler does not keep a copy of the normaliser; it runs this executable
-  (`lake build nexpr_canon`) as a child process and sends it expressions in a structural,
-  dialect-free form, one request per line, and reads the canonical structure back.  Printing
-  stays with the compiler's own printers, whose bytes the round-trip pins hold equal to Lean's.
-
-  The executable imports only `FormalRV.Core.Symbolic.Poly` (zero further imports), so it
-  links in seconds and everything it computes is `norm`, `Poly.toExpr` and `Poly.le?` — the
-  functions with the theorems `norm_eval`, `canon_eval` and `le_of_norm_le` behind them.
-
-  PROTOCOL (stdin → stdout, one line each, flushed per line):
-    `norm <e>`       → `ok <toExpr (norm e)>`
-    `le <a> <b>`     → `ok true` | `ok false`   (the conservative order `Poly.le?`)
-    `eq <a> <b>`     → `ok true` | `ok false`   (`norm a = norm b`)
-    anything else    → `err <message>`
-  with `<e>` an S-expression over the `NExpr` constructors:
-    (v NAME) (l NAT) (+ a b) (- a b) (* a b) (/ a b) (^ a b) (% a b)
-    (arr NAME i) (if x y a b) (tmax NAME b)
-  NAME is a run of non-space, non-parenthesis characters.
--/
 import FormalRV.Core.Symbolic.Poly
+
+/-!
+# Verified expression normaliser as a line service
+
+This module is the executable `nexpr_canon` that the OCaml compiler runs as a child process instead of
+keeping its own normaliser. It reads one request per line (`norm`, `le`, `eq`) in a structural form
+(`tokenize`, `parseS`), answers with `norm`, `Poly.toExpr` and `Poly.le?` (`answer`), whose correctness
+is `norm_eval`, `canon_eval` and `le_of_norm_le`, and prints the canonical structure back (`print`,
+`main`). It imports only `FormalRV.Core.Symbolic.Poly`.
+-/
 
 open FormalRV.Symbolic
 

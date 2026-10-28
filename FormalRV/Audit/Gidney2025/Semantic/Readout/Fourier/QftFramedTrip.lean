@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedFamily
 
 /-!
-The framed `gQftMeasure` readout as branch-invariant stages. The stage calls are read through
-their rows (`StageRows`, from the framed `gQftStage` row), the adder calls through theirs
-(`AdderRows`, from the placed `gidneyAddNoCarry` row); the kickback cells are the unit's own body.
-A stage moves the canonical family of `u` stages to that of `u + 1` (`stage_step`, with
-`hcomb_core`), and a trip moves it to the pre-stage family (with `reindex_core`).
+# Stages, kickbacks and adders of the framed `gQftMeasure` readout
+
+This module treats the framed `gQftMeasure` readout as branch-invariant stages. The stage calls are read
+through their rows (`StageRows`, from the framed `gQftStage` row), the adder calls through theirs
+(`AdderRows`, from the placed `gidneyAddNoCarry` row); the kickback cells are the unit's own body. A stage
+moves the canonical family of `u` stages to that of `u + 1` (`stage_step`, with `hcomb_core`); within a trip
+the kickback moves labels by `kickAct` (`kick_step`) and the adder by `addAct`, its records joining the
+forgotten wires (`adder_step`), and the trip moves the family to the pre-stage family (with `reindex_core`).
 -/
 
 set_option autoImplicit false
@@ -28,8 +31,7 @@ open HoareAddNoCarryCoherent (cnot_pair)
 open HoareAddNoCarryLabels (addAct)
 open HoareAddNoCarryChain (recsD mem_recsD)
 open HoareLoop3Coherent (BrInv keyL keyBranch keyL_congr stage_plain stage_branch)
-open HoareLoop1Coherent (trunc trunc_lt trunc_of_high outerOf_trunc keep_of_framesIn
-  pi_of_framesIn stage_keyed agree_of_key brInv_congr AdderAdm FramesIn)
+open HoareLoop1Coherent (trunc trunc_lt trunc_of_high outerOf_trunc keep_of_framesIn pi_of_framesIn stage_keyed agree_of_key AdderAdm FramesIn)
 open FormalRV.Examples.MeasAdder.Spec (cxA)
 
 /-! ### The readout slots -/
@@ -116,7 +118,7 @@ theorem Wr_lt (u : Nat) (hu : u ≤ Q.w) : ∀ w ∈ Wr Q u, w < Q.dim := by
 
 /-! ### The stage -/
 
-/-- ★ The stage `u` moves the pre-stage family to the canonical family of `u + 1` stages. -/
+/-- The stage `u` moves the pre-stage family to the canonical family of `u + 1` stages. -/
 theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
     (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < Q.dim) (C : BaseCom Q.dim) (R : StageRows Q u C)
     (rho : DensityMat Q.dim)
@@ -250,7 +252,7 @@ theorem kickFree_B (B : List Nat) (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < Q.
   have := (hB w hw).1; have := G.grad_sep; have := G.base_cb
   refine ⟨?_, ?_, ?_⟩ <;> omega
 
-/-- ★ The kickback of trip `u` on the invariant: labels move by `kickAct`. -/
+/-- The kickback of trip `u` on the invariant: labels move by `kickAct`. -/
 theorem kick_step (u : Nat) (hu : u < Q.w) (B : List Nat)
     (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < Q.dim) {ι : Type} (S : Finset ι)
     (a : Nat → ι → ℂ) (L : Nat → ι → Nat → Bool) (rho : DensityMat Q.dim)
@@ -285,7 +287,7 @@ theorem kick_step (u : Nat) (hu : u < Q.w) (B : List Nat)
         rw [keyL_congr _ _ f (fun q hq ↦ trunc_lt f (hW q hq)),
           keyL_congr _ _ g (fun q hq ↦ trunc_lt g (hW q hq)), hf, hg])]
       simp only [mul_one, star_one, one_smul])
-  exact brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
 
 /-! ### The adder -/
 
@@ -300,7 +302,7 @@ theorem adderRec_top (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w) :
     rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ (by omega)
   omega
 
-/-- ★ The adder of trip `u` on the invariant: labels move by `addAct`, its records join the
+/-- The adder of trip `u` on the invariant: labels move by `addAct`, its records join the
 forgotten wires. -/
 theorem adder_step (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
     (B : List Nat) (hB : ∀ w ∈ B, Q.cb + Q.w ≤ w ∧ w < adderRec Q.w Q.g Q.cb u)
@@ -344,7 +346,7 @@ theorem adder_step (u : Nat) (hu : 1 ≤ u) (huw : u < Q.w)
     (fun f g hf hg ↦ by
       rw [forgetRest_append, forgetRest_append, R.rows f g hf hg]
       simp only [mul_one, star_one, one_smul])
-  exact brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr h hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
 
 /-! ### The trip -/
 

@@ -3,10 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeRecordPrefix
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeStepAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Locality.HoareUnloop3RecordSource
 
-/-! Storage admission for the actual gOnePrime → gLoop3 call. The parent
-source guard supplies every register and record bound. Table admission and
-coherent state transfer remain separate obligations.  The callee's `modulus` is the context's
-prime `Pmod[i]`, i.e. `T.pr i` for the tables `T` the context carries (`T.At c`). -/
+/-!
+# Storage admission for the gOnePrime to gLoop3 call
+
+This module proves storage admission for the actual `gOnePrime` → `gLoop3` call. The parent source guard
+supplies every register and record bound; table admission and coherent state transfer remain separate
+obligations. The callee's `modulus` is the context's prime `Pmod[i]`, that is `T.pr i` for the tables `T` the
+context carries (`T.At c`). `layout_of_one_prime` derives all fields the loop proof needs at this caller,
+`argument_values` evaluates the arguments the parent passes, `modulus_of_one_prime` reads the modulus, and
+`layout_of_primes` supplies the layout at every executed prime iteration.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -50,20 +56,12 @@ theorem storage_of_parents (de : DefEnv) (F : Nat) (c : Ctx) :
     ResourceProof.gPrimesReq, gOnePrimeReq, storageClause, SProp'.holds]
   tauto
 
-/-- The first four calls fit the prime allocation, including the fourth-loop
-record band. All source integer subtractions agree with the natural widths. -/
-theorem fourth_prefix_le_width (v : String → Nat)
-    (hD : 2 ≤ v "D") (hcl : v "cl" ≤ v "D") (ha : 2 ≤ v "W3a") :
-    forwardBase v + loopWidth v + HoareUnloop3RecordSource.fourthWidth v ≤
-      v "cb" + recordWidth v :=
-  HoarePrimeRecordPrefix.fourth_prefix_le_width v hD hcl ha
-
 /-- The third call's entire local interval is a prefix of the prime allocation.
 Subtractions are justified before comparing the natural and source integer widths. -/
 theorem forward_prefix_le_width (v : String → Nat)
     (hD : 2 ≤ v "D") (hcl : v "cl" ≤ v "D") (ha : 2 ≤ v "W3a") :
     forwardBase v + loopWidth v ≤ v "cb" + recordWidth v :=
-  (Nat.le_add_right _ _).trans (fourth_prefix_le_width v hD hcl ha)
+  (Nat.le_add_right _ _).trans (HoarePrimeRecordPrefix.fourth_prefix_le_width v hD hcl ha)
 
 /-- All eighteen fields needed by the complete loop proof follow at this caller.
 In particular, the ordinary scratch interval ends before the per-prime persistent
@@ -77,7 +75,7 @@ theorem layout_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
       unfold gOnePrimeReq at hr
       simp only [SProp'.holds] at hr ⊢
       tauto
-    exact le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    exact le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (ResourceProof.pAt_app_value F c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i"))
         T.pr hT.1) hm
   have hb : SProp'.holds gDefs (F + 2) c
@@ -94,11 +92,11 @@ theorem layout_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     Int.toNat_of_nonneg (HoarePrimeRecordWidth.widthInt_nonneg v hD hcl ha)
   have vw : SExpr.evalF gDefs (F + 2) c (.app "cWidthPrimes" [.lit 1]) =
       (recordWidth v : ℂ) := by
-    rw [width_app_value (F + 1) c v (.lit 1) 1 hv (valN_lit _ _ _ _), ← hw]
+    rw [width_app_value (F + 1) c v (.lit 1) 1 hv (evalF_lit_any _ _ _ _), ← hw]
     simp
   have vp := valN_pow gDefs (F + 2) c (.lit 2) (.mul (.lit 2) (.var "w3"))
-    2 (2 * v "w3") (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "w3")))
+    2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "w3")))
   have hs :
       2 ≤ v "ell" ∧ 0 < v "w3" ∧ v "ell" ≤ v "W3b" * v "w3" ∧
       v "W3a" * v "w3" ≤ v "D" ∧
@@ -249,6 +247,5 @@ theorem layout_of_primes (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
 
 #verify_clean storage_of_parents
 #verify_clean forward_prefix_le_width
-#verify_clean fourth_prefix_le_width
 
 end FormalRV.Audit.Gidney2025.HoareLoop3CallerLayout

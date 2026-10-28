@@ -1,9 +1,9 @@
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QParamSpec.Hoare.Physical
-import FormalRV.QParamSpec.Hoare.UnitaryFrame
+import FormalRV.QParamSpec.Hoare.Frame.UnitaryFrame
 import FormalRV.QParamSpec.Hoare.Semantic
-import FormalRV.QParamSpec.Hoare.Outcomes
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Readout.Outcomes
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.Hoare.PreparedComposition
 import FormalRV.Verifier.ProofGate

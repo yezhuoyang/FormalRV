@@ -1,5 +1,5 @@
 import FormalRV.Examples.CompilerExport.RotationContext
-import FormalRV.Compile.Lowering.Walk.HierarchicalSparse
+import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSparse
 
 /-! Apply constructed sparse lowering to the real rotation/guard source fixture after an
 arbitrary unused logical allocation prefix. No replay checker success is a premise. -/

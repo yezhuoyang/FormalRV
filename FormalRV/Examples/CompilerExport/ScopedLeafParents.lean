@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSequenceLowering
+import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceLowering
 import FormalRV.Examples.CompilerExport.RelocatedProgram
 
 /-! Compile the saved loop's actual Y preparation and measurement through the scoped leaf

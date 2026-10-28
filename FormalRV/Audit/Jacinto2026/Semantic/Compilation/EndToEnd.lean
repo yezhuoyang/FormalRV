@@ -1,9 +1,9 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.ArtifactIsTheCompilation
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Admission.Top
-import FormalRV.Audit.Jacinto2026.Semantic.Driver.Top
-import FormalRV.Descent.Passes.GroundSpec
-import FormalRV.Descent.Passes.GroundAdmit
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Audit.Jacinto2026.Semantic.Composition.Top
+import FormalRV.Descent.Passes.Ground.GroundSpec
+import FormalRV.Descent.Passes.Ground.GroundAdmit
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 /-!
@@ -56,7 +56,7 @@ theorem inlined_shift_free :
       jcInlinedGadgets.all (fun d ↦ rawShiftFree d.body) = true := by
   refine ⟨?_, ?_⟩ <;> qppm_kernel_rfl
 
-/-- ★★★ **The source row holds of every command the inlined source eventually lowers to**: the
+/-- **The source row holds of every command the inlined source eventually lowers to**: the
 proved row of the source (`jc_top_semantic_full`), through the eventual lowering and map
 inlining's soundness. -/
 theorem inlined_source_contract (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx)
@@ -80,7 +80,7 @@ theorem inlined_source_contract (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
   exact jc_top_semantic_full F f env venv aenv c v T KC KCbar hv hargs hrecord hT hTT hKC hKCb
     hKCT hKCbT hreq
 
-/-- ★★★ **The inlined program is admitted at every point meeting the row's `requires`**, from the
+/-- **The inlined program is admitted at every point meeting the row's `requires`**, from the
 contracts, with the quantum width `tBase + bits`. -/
 theorem program_admitted (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T : Nat → Nat) (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -96,7 +96,7 @@ theorem program_admitted (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v :
     (Admission.main_admitted (v "tBase" + v "bits") D aenv v T env hargs
       (jc_req_of_requires F c v T hv hT hreq) rfl hdata R hR)
 
-/-- ★★★★★★★ **`Jacinto2026.qppm` meets `jacinto2026` at every parameter point meeting the row's
+/-- **`Jacinto2026.qppm` meets `jacinto2026` at every parameter point meeting the row's
 `requires`**: a fitted realisation exists, and every fitted realisation within the machine's
 regions meets the row (its `ensures` and `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`) within
 the certified synthesis budget `Σ ctEps` of the instantiated artifact's requests.  No source
@@ -153,7 +153,7 @@ theorem artifact_meets_spec_e2e
   rw [hLp, hTp] at hden hinst
   exact ⟨actual, ε, Gp, hden, hinst, hε, happ⟩
 
-/-- ★★★★★★★ **The same, at most `2·10⁻⁹` per synthesis request** of the instantiated artifact
+/-- **The same, at most `2·10⁻⁹` per synthesis request** of the instantiated artifact
 (`ct_budget_le`). -/
 theorem artifact_meets_spec_ct
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
@@ -186,7 +186,7 @@ theorem artifact_meets_spec_ct
       hKCbT hreq D Bmax Rmax ab mb ma hdata hD hA hR hM).2 f F' sites r hfit hsites hrec
   exact ⟨actual, ε, Gp, hden, hinst, hε.trans (ct_budget_le _ _ _ _ _ _ hinst), happ⟩
 
-/-- ★★★ **The artifact passes the located checker at every admitted, fitted point**, from the pins
+/-- **The artifact passes the located checker at every admitted, fitted point**, from the pins
 and the admission of the inlined source. -/
 theorem artifact_checked
     (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat) (T : Nat → Nat)

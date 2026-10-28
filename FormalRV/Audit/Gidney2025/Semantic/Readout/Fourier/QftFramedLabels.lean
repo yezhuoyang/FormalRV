@@ -3,11 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureSteps
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohStages
 
 /-!
-The labels of the framed `gQftMeasure` family. A label is the retained readout label `lab` on the
-row's named wires (gradient band, data word, record band) and the spectator word `z` on every
-other wire (`labZ`). The kickback, the placed adder and the stage move only named wires
-(`FramesIn`), so the retained trip identity (`trip_labels`) and stage identities
-(`update_stage_*`) hold on every spectator.
+# Spectator labels of the framed `gQftMeasure` family
+
+This module defines the labels of the framed `gQftMeasure` family. A label is the retained readout label
+`lab` on the row's named wires (gradient band, data word, record band) and the spectator word `z` on every
+other wire (`labZ`). The kickback, the placed adder and the stage move only named wires (`FramesIn`), so the
+retained trip identity (`trip_labels`) and stage identities (`update_stage_*`) hold on every spectator
+(`trip_labZ`, `stage_labZ`).
 -/
 
 set_option autoImplicit false
@@ -175,7 +177,7 @@ theorem framesIn_revAct (k : Nat) (hk : k ≤ J) : FramesIn (OffBand off J) (rev
         (framesIn_update _ _ _ (h _ (by omega) (by omega)))
     exact H g s b hs
 
-/-- ★ an adder of width `J + 2` at `off` leaves every wire outside `[off, off + 3(J + 2))` alone,
+/-- an adder of width `J + 2` at `off` leaves every wire outside `[off, off + 3(J + 2))` alone,
 below the band as well as above it -/
 theorem framesIn_addAct_out : FramesIn (OffBand off J) (addAct off J) := by
   have h := offBand_not off J
@@ -238,7 +240,7 @@ theorem trunc_writeAll (Q : Inst) (z : Nat) (L : Nat → Bool)
     trunc Q.dim (writeAll (spectW Q) z.testBit L) = writeAll (spectW Q) z.testBit L :=
   trunc_of_high _ (fun i hi ↦ writeAll_high Q z L hL i hi)
 
-/-- ★ kick, adder, unkick on a spectator label: the gradient rail becomes
+/-- kick, adder, unkick on a spectator label: the gradient rail becomes
 `(kickWord + k) % 2^g` and nothing else changes -/
 theorem trip_labZ (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w)
     (z x k : Nat) :
@@ -268,7 +270,7 @@ theorem stage_lab (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k : Nat)
     rw [update_stage_hi Q G u hu x k hx, update_stage_self Q G u hu x k hx,
       update_stage_rec Q G u hu x k hx]
 
-/-- ★ the stage on a spectator label -/
+/-- the stage on a spectator label -/
 theorem stage_labZ (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (z x k : Nat)
     (hx : x < 2 ^ (Q.w - 1 - u)) (hi : Bool) :
     update (update (labZ Q z u u ((if hi then 2 ^ (Q.w - 1 - u) else 0) + x) k) (dataW Q u)

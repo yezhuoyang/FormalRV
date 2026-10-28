@@ -1,6 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2InstantiatedLeaves
 
-/-! The parsed candidate vent after call-by-value substitution, in any caller environment. -/
+/-!
+# A2 candidate vent after literal substitution
+
+This module lowers the parsed candidate vent after call-by-value substitution, in any caller environment:
+`source_shape` reads the substituted vent, and `cell_lower`, `row_lower` and `vent_lower` lower one cell,
+one row and the whole vent.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -12,7 +18,7 @@ open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_cif)
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering (ventS ventC values)
-open HoareLoop3A2InstantiatedLeaves (substitution params)
+open HoareLoop3A2CallCost (substitution)
 open HoareLoop1Lowering (zRow mxBase ventCommand)
 
 def cell (v : String → Nat) : Circ :=
@@ -26,7 +32,7 @@ theorem source_shape (v : String → Nat) : ventS.substE (substitution v) =
           (cell v))) := by
   rw [ventS, HoareLoop3A2VentLowering.source_shape]
   simp [HoareLoop3A2VentLowering.cell, cell, Circ.substE, GPred.subst, FormalRV.Symbolic.NExpr.subst,
-    substitution, params]
+    substitution, HoareLoop3StepCall.params]
 
 theorem cell_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     (b s : Nat) (hb : (GExpr.var "b").eval eenv aenv = b)
@@ -60,7 +66,7 @@ theorem row_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) 
   change (unrollAsc (fun s ↦ elabAt candidate aenv (G + 2)
     (("S", 0 + s) :: ("b", b) :: env) (cell v)) (2 ^ (2 * v "w3") - 0)).toBaseCom
       aenv (v "dim") env 0 = _
-  rw [Nat.sub_zero, zRow, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [Nat.sub_zero, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (2 ^ (2 * v "w3")) (fun s _ ↦ ?_)
   simpa [values, HoareLoop3A2VentLowering.values] using cell_lower G v aenv _ env b s
     (by simp [nexpr_eval]) (by simp [nexpr_eval])
@@ -73,7 +79,7 @@ theorem vent_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (.cif (.add (.add (.lit (v "cb")) (.lit (v "ell"))) (.var "b"))
       (.forRange "S" (.lit 0) (.pow (.lit 2) (.mul (.lit 2) (.lit (v "w3"))))
         (cell v)))) (v "ell" + 1 - 0)).toBaseCom aenv (v "dim") env 0 = _
-  rw [Nat.sub_zero, ventC, ventCommand, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [Nat.sub_zero, ventC, ventCommand, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "ell" + 1) (fun b _ ↦ ?_)
   have hr : (GExpr.add (.add (.lit (v "cb")) (.lit (v "ell"))) (.var "b")).eval
       (("b", 0 + b) :: env) aenv = mxBase (values v) 0 + b := by

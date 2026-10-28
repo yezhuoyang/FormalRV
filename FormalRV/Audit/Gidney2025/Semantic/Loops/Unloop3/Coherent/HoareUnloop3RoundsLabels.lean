@@ -3,10 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsChain
 
 /-!
-The rounds row's member labels, as its parsed `assumes` and `ensures` writers write
-them at a member `(z, dlog)`, and how they meet each trip's round labels: after `u` trips the
-running label is the `assumes` label with its residue slots holding `l3Old(W3a-2-u)`, which is a
-member of trip `u`'s round at `z` with the rounds' record region cleared.
+# Rounds row's member labels
+
+This module gives the rounds row's member labels `rsIn` and `rsOut`, as its parsed `assumes` and `ensures`
+writers write them at a member `(z, dlog)`, and the trip values (`rt_` lemmas) through which they meet each
+trip's round labels: after `u` trips the running label is the `assumes` label with its residue slots holding
+`l3Old(W3a-2-u)`, which is a member of trip `u`'s round at `z` with the rounds' record region cleared.
 -/
 
 set_option autoImplicit false
@@ -30,8 +32,7 @@ open HoareUnloop3RoundsCells (withU2)
 
 section tripv
 variable (v : String → Nat) (u : Nat)
-theorem rt_cb : trip v u "cb" = v "cb" + u * (2 * v "W3b" * bandWidth v) := rfl
-theorem rt_u2 : trip v u "u2" = u := rfl
+
 theorem rt_w3 : trip v u "w3" = v "w3" := rfl
 theorem rt_W3a : trip v u "W3a" = v "W3a" := rfl
 theorem rt_W3b : trip v u "W3b" = v "W3b" := rfl
@@ -48,13 +49,13 @@ theorem rt_top : trip v u "top" = v "top" := rfl
 theorem rt_i : trip v u "i" = v "i" := rfl
 theorem rt_rec : trip v u "rec" = v "rec" := rfl
 theorem rt_modulus : trip v u "modulus" = v "modulus" := rfl
-theorem rt_bw : bandWidth (trip v u) = bandWidth v := rfl
+
 theorem rt_slotA : slotA (trip v u) = slotA v := rfl
 theorem rt_flag : flag (trip v u) = flag v := rfl
 theorem rt_RWn : RWn (trip v u) = RWn v := rfl
 theorem rt_recNN : recNN (trip v u) = recNN v := rfl
 theorem rt_CWFN : CWFN (trip v u) = CWFN v := rfl
-theorem rt_L4WN : L4WN (trip v u) = L4WN v := rfl
+theorem rt_L4WN : HoareUnloop3RecordSource.fourthWidth (trip v u) = HoareUnloop3RecordSource.fourthWidth v := rfl
 theorem rt_isRes (q : Nat) : isRes (trip v u) q ↔ isRes v q := Iff.rfl
 theorem rt_updRes : updRes (trip v u) = updRes v := rfl
 
@@ -62,9 +63,9 @@ theorem rt_recPosW : recPosW (trip v u) = recPosW (withU2 v 0) := by
   funext t
   change recPosN (v "w3") (v "W3a") (v "W3b") (v "ell") (v "recBase")
       (v "cb" + u * (2 * v "W3b" * bandWidth v) - u * (2 * v "W3b" * bandWidth v) - CWFN v -
-        L4WN v) t =
+        HoareUnloop3RecordSource.fourthWidth v) t =
     recPosN (v "w3") (v "W3a") (v "W3b") (v "ell") (v "recBase")
-      (v "cb" - 0 * (2 * v "W3b" * bandWidth v) - CWFN v - L4WN v) t
+      (v "cb" - 0 * (2 * v "W3b" * bandWidth v) - CWFN v - HoareUnloop3RecordSource.fourthWidth v) t
   rw [Nat.add_sub_cancel, Nat.zero_mul, Nat.sub_zero]
 
 theorem rt_recWires : recWires (trip v u) = recWires (withU2 v 0) := by

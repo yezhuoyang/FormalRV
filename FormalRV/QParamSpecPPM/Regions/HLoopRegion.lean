@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecPPM.Regions.HRegion
 import FormalRV.QParamSpecPPM.Capsules.JunkFoldSupport
 
-/-! Exact parametric H layers with fresh contiguous VM regions. -/
+/-!
+# Exact parametric H layers in contiguous VM regions
+
+This module gives exact parametric H layers with fresh contiguous VM regions. `Regions` is the layout
+side condition, `cellClean`, `clean`, `F`, `S`, `J`, `command`, `source` and `junk` describe the layer,
+and `lowering`, `preserves_clean`, `commutes` and `frame_closed` are its exact contract.
+-/
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.HLoopRegion

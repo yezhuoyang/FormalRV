@@ -1,9 +1,16 @@
 import FormalRV.Compile.Validation.FrameComposition
 import FormalRV.Compile.Validation.ParentCount
 
-/-! Relocate virtual resources without changing scalar evaluation or code metadata.
-The selected logical family moves injectively; distinct parents and commuting operands
-are preserved. Physical, record, and syndrome histories move in separate namespaces. -/
+/-!
+# Relocating virtual resources in a resource frame
+
+This module relocates virtual resources without changing scalar evaluation or code metadata (`band`, `parent`,
+`port`, `factor`, `environment`, `eval`). The selected logical family moves injectively (`parent_injective`),
+and distinct parents and commuting operands are preserved (`ground_factor`, `ground_target`, `commute`,
+`commuting`, `parent_key`, `parent_count`, `logical`). Physical, record and syndrome histories move in
+separate namespaces, and `disjoint_band` shows a shifted band keeps disjointness.
+-/
+
 namespace FormalRV.Compile.ResourceFrame
 
 open FormalRV.QParamQEC.Syntax

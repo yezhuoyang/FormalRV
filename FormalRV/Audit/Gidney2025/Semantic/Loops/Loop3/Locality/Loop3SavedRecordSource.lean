@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.Loop3SavedRecordCollection
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Layout
 
-/-! The current parsed third-loop guard supplies the saved-record map's geometry. -/
+/-!
+# Saved-record map geometry from the parsed third-loop guard
+
+The parsed third-loop guard supplies the saved-record map's geometry. `count`, `selected` and `packedWire`
+define the map, `wrap_wire` and `swap_wire` place its two kinds of record, and `properties_of_requires`
+derives its properties from the parsed `requires`.
+-/
 
 set_option autoImplicit false
 

@@ -1,38 +1,21 @@
-/-
-  FormalRV.PPM.Magic.MagicStateTeleport — the measurement-based gate
-  teleportation protocol for the `T` gate, proved correct on state
-  vectors (Ask 2, item 2).
-
-  ## The protocol
-
-  To apply `T` to a data qubit `|ψ⟩` using one `|T⟩ = (|0⟩+ω|1⟩)/√2`
-  magic state (ω = e^{iπ/4}):
-
-    1. prepare `|ψ⟩ ⊗ |T⟩`;
-    2. apply `CNOT` (data controls the magic ancilla);
-    3. measure the ancilla in the `Z` basis;
-       * outcome 0 ⇒ the data qubit is `T|ψ⟩` (no correction);
-       * outcome 1 ⇒ apply the Clifford correction `S` ⇒ `T|ψ⟩`.
-
-  This is the canonical *measurement-and-correct* gate teleportation: a
-  non-Clifford gate is realised by consuming a magic state, a Clifford
-  (CNOT) interaction, a measurement, and a Clifford (S) Pauli/phase
-  correction.  Both measurement branches are proved here for an
-  arbitrary input `|ψ⟩`, sorry-free.
-
-  ## Honesty boundary
-
-  * This is the **state-vector** correctness of the protocol (unnormalised
-    post-measurement states; the `1/√2` / `ω/√2` factors are the Born
-    amplitudes).  Outcome probabilities and the renormalisation are the
-    Born-rule layer (`prob_outcome`), not re-derived here.
-  * The analogous CCZ gate teleportation (Litinski's 6-PPM protocol) acts
-    on a 6-qubit register (64×64); its Bell-measurement step is left
-    cited.  The `T` protocol here is the fully-proved measurement-
-    teleportation instance.
--/
 import FormalRV.Core.NDSem
 import FormalRV.PPM.Rules.EightTToCCZScheme
+
+/-!
+# T-gate teleportation through a magic state, on state vectors
+
+This module proves the measurement-based teleportation of a `T` gate for an arbitrary one-qubit
+input `ψ`: prepare `ψ ⊗ |T⟩` (`tKet`), apply a CNOT from the data to the ancilla, measure the
+ancilla in the Z basis (`projLow0`, `projLow1`), and on outcome 1 apply the correction `S` on the
+data (`Shigh`). Outcome 0 leaves `T|ψ⟩` (`Tdata ψ`) on the data with no correction
+(`t_teleport_outcome_0`), outcome 1 gives `T|ψ⟩` after the correction (`t_teleport_outcome_1`), and
+`t_teleport_data_is_T` states both branches together. The post-measurement states are unnormalised,
+with the Born amplitudes `1/√2` and `ω/√2` as scalars; outcome probabilities are not derived here.
+
+Notation: `ω = e^{iπ/4}`, `|T⟩ = (|0⟩ + ω|1⟩)/√2` and `T = diag(1, ω)`. The probabilities and
+renormalisation belong to the Born-rule layer (`prob_outcome`). The analogous CCZ teleportation
+(Litinski's 6-PPM protocol, on a 6-qubit register) is not treated in this file.
+-/
 
 namespace FormalRV.Framework.MagicStateTeleport
 

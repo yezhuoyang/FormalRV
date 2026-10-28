@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedParse
 
 /-!
-★ The spectator-framed `gQftMeasure` given row at its lowered body. The stage calls are read
-through the framed `gQftStage` row and the adder calls through the placed `gidneyAddNoCarry`
-row, each at its call's arguments; the kickback cells are the unit's own body. The parsed
-`assumes` is the canonical family of no stage, the unit ends in the canonical family of `w`
-stages (`run`), and its branch `r` is the parsed `ensures` once the adders' records are forgotten.
+# The spectator-framed `gQftMeasure` given row
+
+This module proves the spectator-framed `gQftMeasure` given row at its lowered body (`gqft_source_row`). The
+stage calls are read through the framed `gQftStage` row and the adder calls through the placed
+`gidneyAddNoCarry` row, each at its call's arguments (`stage_rows`, `adder_rows_q`); the kickback cells are
+the unit's own body. The parsed `assumes` is the canonical family of no stage, the unit ends in the
+canonical family of `w` stages (`run`), and its branch `r` is the parsed `ensures` once the adders' records
+are forgotten (`post_of_inv`).
 -/
 
 set_option autoImplicit false
@@ -174,7 +177,7 @@ theorem post_of_inv (Q : Inst) (G : Geo Q) (F : Nat) (cc : Ctx) (hQV : QV Q cc) 
       I.br r (by rw [Wr_length]; exact hrw), vec_out Q G F cc hQV r hrw hrv,
       FormalRV.QParamSpec.BasisTransport.superOf_eq_ket]
 
-/-- ★★ The spectator-framed `gQftMeasure` given row at its lowered body. -/
+/-- The spectator-framed `gQftMeasure` given row at its lowered body. -/
 theorem gqft_source_row (F : Nat) (v : String → Nat) (c : Ctx)
     (hc : HoareQftMeasureValues.RowCtx v c) :
     SourceRow mrow gDefs (F + 2) c (v "dim")
@@ -191,7 +194,7 @@ theorem gqft_source_row (F : Nat) (v : String → Nat) (c : Ctx)
   have hvv (s : String) (hs : s ∈ HoareQftMeasureValues.names) :=
     HoareQftMeasureValues.hv (F + 2) v _ hcr s hs
   have hrw : r < 2 ^ v "w" := by
-    rwa [valN_toN (valN_pow gDefs (F + 2) c _ _ 2 (v "w") (valN_lit _ _ _ _)
+    rwa [valN_toN (valN_pow gDefs (F + 2) c _ _ 2 (v "w") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values "w" (by simp [HoareQftMeasureValues.names]))))] at hr
   have G := HoareQftMeasureValues.geo_of_requires (F + 2) v _ hcr r hrw hreq
   have hreq' := hreq

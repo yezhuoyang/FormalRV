@@ -1,6 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductFamilyRows
 
-/-! The coherent release clause and its actual parsed call, including width zero. -/
+/-!
+# Coherent release clause and its parsed call
+
+This module proves the coherent `powerProductRelease` row and its parsed call, including width zero: the
+source fields and bounds (`release_fields`, `keep_bound_value`, `source_bounds`), the row `block` and the
+parsed call `parsed_block`, with the witness context `releaseWitnessCtx` and `small_requires`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -34,10 +40,10 @@ theorem keep_bound_value (F : Nat) (c : Ctx) (v : String → Nat)
       (.sub (.var "cb") (.add (.var "ppBase") (.pow (.lit 2) (.var "k")))) (.lit 1)) =
       ((v "cb" - (v "ppBase" + 2 ^ v "k") + 1 : Nat) : ℂ) := by
   have va (n : String) := valN_var gDefsHere F c n (v n) (hv n)
-  exact valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (va "cb")
-    (valN_add _ _ _ _ _ _ _ (va "ppBase")
-      (valN_pow _ _ _ _ _ 2 (v "k") (valN_lit _ _ _ _) (va "k"))) hcb)
-    (valN_lit _ _ _ _)
+  exact evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (va "cb")
+    (evalF_add_nat _ _ _ _ _ _ _ (va "ppBase")
+      (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (va "k"))) hcb)
+    (evalF_lit_any _ _ _ _)
 
 theorem source_bounds (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -47,10 +53,10 @@ theorem source_bounds (F : Nat) (c : Ctx) (v : String → Nat)
   change _ ∧ _ ∧ _ at hr
   have va (n : String) := valN_var gDefsHere (F + 2) c n (v n) (hv n)
   exact ⟨le_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (va _) (va _)) (va _) hr.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _)
-      (valN_pow _ _ _ _ _ 2 (v "k") (valN_lit _ _ _ _) (va _))) (va _) hr.2.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _)
+      (evalF_add_nat _ _ _ _ _ _ _ (va _) (va _)) (va _) hr.1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _)
+      (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (va _))) (va _) hr.2.1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _)
       (width_value (F + 2) c _ (hv _))) (va _) hr.2.2⟩
 
 /-- Actual source assumes/ensures on every state, with no prepared-input restriction. -/
@@ -109,14 +115,14 @@ theorem small_requires : releaseReq.pre gDefsHere 2 (releaseWitnessCtx 0) ∧
     have hcb := valN_var gDefsHere 2 c "cb" (k + 2 ^ k) rfl
     have hdim := valN_var gDefsHere 2 c "dim" (k + 2 ^ k + (2 ^ k - k - 1)) rfl
     have hp : SExpr.evalF gDefsHere 2 c (.pow (.lit 2) (.var "k")) =
-        ((2 ^ k : Nat) : ℂ) := valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) hk
+        ((2 ^ k : Nat) : ℂ) := valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) hk
     change _ ∧ _ ∧ _
     refine ⟨?_, ?_, ?_⟩
-    · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hab hk) hpp
+    · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hab hk) hpp
         (by omega)
-    · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hpp hp) hcb (Nat.le_refl _)
+    · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hpp hp) hcb (Nat.le_refl _)
     · exact holds_le _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ hcb (width_value 2 c k rfl)) hdim (Nat.le_refl _)
+        (evalF_add_nat _ _ _ _ _ _ _ hcb (width_value 2 c k rfl)) hdim (Nat.le_refl _)
   exact ⟨fun keep _ alpha ↦ admitted 0 keep alpha, fun keep _ alpha ↦ admitted 2 keep alpha⟩
 
 #verify_clean release_fields

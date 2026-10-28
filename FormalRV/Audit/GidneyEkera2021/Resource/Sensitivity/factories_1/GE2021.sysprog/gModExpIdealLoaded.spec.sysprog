@@ -1,3 +1,0 @@
-spec gModExpIdealLoaded:
-  resource { qubits: 8412799 total, runtime: 2356377731434056 ns, service_window: 0 .. 2356377731434056 ns, gates: 1531200 total, factories: 1 total, decoders: 2176 total, classical_data_bandwidth: 3166800 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 6333600 qubits/us }
-

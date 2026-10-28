@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecLower
 
+/-!
+# Decoded lookup: `decodedQROMSegCoh`'s row, proved
+
+This module proves the row of Cain–Xu's decoded lookup. `dq_state` follows the lowered command stage by
+stage on every superposition of the admitted words, the un-levels' records forgotten; `dq_final` reads the
+output word, `dq_block` is the row of the lowered lookup at GE2021's table, and `dq_parsedCall` is the
+parsed `decodedQROMSegCoh` call and its row: every parsed call elaborated at fuel 17 or more lowers to a
+command that meets the row. The rows of `cxLaRunwayAt`, `cxLaAt` and the modular exponentiation rest on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 
@@ -16,19 +26,19 @@ under the control, the flag and copy band clear, the records forgotten.
 literal gates from that fuel on, whatever the depth (its un-level calls sit five sequences and
 one loop deep and need fuel 10 themselves). -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open GEWordContract
 open GEFullStatePilot (newDefs uqHI gate_afterS wordKet_congr)
-open CxFixup (pfDefs pf_agree pf_closed)
+open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
 open CxGenvCongr (block_defEnv_congr)
 open Matrix
 open scoped ComplexOrder
@@ -66,7 +76,7 @@ theorem dq_final (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     · rfl
     · rw [testBit_posXorN_off _ _ _ _ _ _ W q hpos]
 
-/-- ★★★ **THE LOOKUP, ON EVERY SUPERPOSITION OF ITS ADMITTED WORDS.** -/
+/-- **THE LOOKUP, ON EVERY SUPERPOSITION OF ITS ADMITTED WORDS.** -/
 theorem dq_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     (T : Nat → Nat) (α : Nat → ℂ) :
     forgetRest dim (restWires dim (gapWires dim cb (cb + 2 ^ d - 1)))
@@ -97,7 +107,7 @@ theorem dq_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     (fun z ↦ dqSt W pb ps sl ss fB cb d (fvJ d ab ctl 0 z) 0 0 z)
     (fun z hz ↦ dqSt_lt G _ _ _ hz) (fun z hz ↦ dqSt_lt G _ _ _ hz)
     (fun z _ ↦ cxOn_state G 0 0 z) rfl
-  have hρ1 := c_eval_posSemidef (gateCom dim (Gate.CX ctl fB)) hρ0
+  have hρ1 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (gateCom dim (Gate.CX ctl fB)) _ hρ0
   -- the copies
   have s2 := gate_afterS (cpGate d ab (fB + 2 ^ d)) (cpGate_wt G) hcbd (cpGate_gin G) [] hnil _
     hρ1 α
@@ -105,7 +115,7 @@ theorem dq_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     (fun z ↦ dqSt W pb ps sl ss fB cb d (fvJ d ab ctl 0 z) (cvR (d - 1) z ab d) 0 z)
     (fun z hz ↦ dqSt_lt G _ _ _ hz) (fun z hz ↦ dqSt_lt G _ _ _ hz)
     (fun z _ ↦ cpGate_state G _ 0 z) s1
-  have hρ2 := c_eval_posSemidef (gateCom dim (cpGate d ab (fB + 2 ^ d))) hρ1
+  have hρ2 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (gateCom dim (cpGate d ab (fB + 2 ^ d))) _ hρ1
   -- the levels
   have s3 := gate_afterS (ascGate (fun j ↦ lvGate j fB (fB + 2 ^ d)) d) (lvAll_wt G) hcbd
     (lvAll_gin G) [] hnil _ hρ2 α
@@ -113,8 +123,8 @@ theorem dq_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     (fun z ↦ dqSt W pb ps sl ss fB cb d (fvJ d ab ctl d z) (cvR (d - 1) z ab d) 0 z)
     (fun z hz ↦ dqSt_lt G _ _ _ hz) (fun z hz ↦ dqSt_lt G _ _ _ hz)
     (fun z _ ↦ lvAll_state G 0 z) s2
-  have hρ3 := c_eval_posSemidef
-    (gateCom dim (ascGate (fun j ↦ lvGate j fB (fB + 2 ^ d)) d)) hρ2
+  have hρ3 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
+    (gateCom dim (ascGate (fun j ↦ lvGate j fB (fB + 2 ^ d)) d)) _ hρ2
   -- the table rows
   have hwr := wr_pairAction (dim := dim) (d := d) (W := W) (fB := fB) (pb := pb) (ps := ps)
     (sl := sl) (ss := ss) (base := base) (tOff := tOff) (T := T) G.hinj
@@ -127,13 +137,13 @@ theorem dq_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     (fun z ↦ dqSt W pb ps sl ss fB cb d (fvJ d ab ctl d z) (cvR (d - 1) z ab d) 0 z)
     (fun z hz ↦ ⟨dqSt_lt G _ _ _ hz, trivial⟩) s3
   simp only [wr_state G base tOff T] at s4
-  have hρ4 := c_eval_posSemidef (wrCom dim W fB pb ps sl ss base tOff d T) hρ3
+  have hρ4 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (wrCom dim W fB pb ps sl ss base tOff d T) _ hρ3
   -- the un-levels
   have s5 := ulAll_step G (fun z ↦ bitN z ctl * T (tOff + base + getRegN z ab d)) _ hρ4 α s4
     d le_rfl
   rw [Nat.sub_self d, Nat.pow_zero, show cb + (2 ^ d - 1) = cb + 2 ^ d - 1 by omega] at s5
-  have hρ5 := c_eval_posSemidef ((List.range d).foldl (fun acc t ↦ Com.useq acc
-    (ulCom dim (d - 1 - t) fB (fB + 2 ^ d) (cb + (2 ^ t - 1) * 2 ^ (d - t)))) Com.cskip) hρ4
+  have hρ5 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving ((List.range d).foldl (fun acc t ↦ Com.useq acc
+    (ulCom dim (d - 1 - t) fB (fB + 2 ^ d) (cb + (2 ^ t - 1) * 2 ^ (d - t)))) Com.cskip) _ hρ4
   have hB5 : ∀ w ∈ restWires dim (gapWires dim cb (cb + 2 ^ d - 1)),
       cb ≤ w ∧ w < cb + 2 ^ d - 1 := fun w hw ↦ (mem_gapRest hcbd w).mp hw
   -- the copies, cleared
@@ -145,7 +155,7 @@ theorem dq_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
       (bitN z ctl * T (tOff + base + getRegN z ab d)) z)
     (fun z hz ↦ dqSt_lt G _ _ _ hz) (fun z hz ↦ dqSt_lt G _ _ _ hz)
     (fun z _ ↦ cpInvGate_state G _ _ z) s5
-  have hρ6 := c_eval_posSemidef (gateCom dim (cpInvGate d ab (fB + 2 ^ d))) hρ5
+  have hρ6 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving (gateCom dim (cpInvGate d ab (fB + 2 ^ d))) _ hρ5
   -- the control's flag, cleared
   have s7 := gate_afterS (Gate.CX ctl fB) (cx_wt G) hcbd (cx_gin G) _ hB5 _ hρ6 α
     (fun z ↦ dqSt W pb ps sl ss fB cb d (fvJ d ab ctl 0 z) 0
@@ -160,7 +170,7 @@ end State
 
 /-! ### The row -/
 
-/-- ★★ the row of the lowered lookup, at GE2021's table, whose defines the spec reads -/
+/-- the row of the lowered lookup, at GE2021's table, whose defines the spec reads -/
 theorem dq_block (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat → Nat)
     (c : Ctx) (hc : Binds c (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ)) :
@@ -180,7 +190,7 @@ theorem dq_block (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat �
   · exact block_of_not_req sDQx newDefs (F + 2 * W + 2) dim c _ dq_binders
       (fun g hr ↦ hG (dq_geom (F + 2 * W + 1) _ (hc.amp g) (dq_requires ▸ hr)))
 
-/-- ★★★ **`decodedQROMSegCoh`, THE PARSED CALL AND ITS ROW.** Every parsed call of the decoded
+/-- **`decodedQROMSegCoh`, THE PARSED CALL AND ITS ROW.** Every parsed call of the decoded
 lookup, elaborated at fuel 17 or more, lowers to a command that meets the gadget's row. -/
 theorem dq_parsedCall (F f dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat → Nat)
     (c : Ctx) (hc : Binds c (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb))
@@ -192,9 +202,9 @@ theorem dq_parsedCall (F f dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T 
           [GExpr.lit d, GExpr.lit W, GExpr.lit ab, GExpr.lit fB, GExpr.lit pb, GExpr.lit ps,
             GExpr.lit sl, GExpr.lit ss, GExpr.lit ctl, GExpr.lit base, GExpr.lit tOff,
             GExpr.lit cb] MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sDQx CxFullLeaves.cxNewDefs (F + 2 * W + 2) c dim C :=
+      ∧ Block sDQx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * W + 2) c dim C :=
   ⟨_, dq_lower f dim d W ab fB pb ps sl ss ctl base tOff cb T aenv hT eenv venv,
-    (block_defEnv_congr newDefs CxFullLeaves.cxNewDefs pfDefs pf_agree pf_closed
+    (block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree pf_closed
       (F + 2 * W + 2) sDQx
       (by delta sDQx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
         Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])
@@ -206,4 +216,4 @@ theorem dq_parsedCall (F f dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T 
 #verify_clean dq_block
 #verify_clean dq_parsedCall
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

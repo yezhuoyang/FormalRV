@@ -1,28 +1,34 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.InteriorBit
-  Faithful INTERIOR bit-step (part 2/5): its basis-state correctness, T and gate
-  counts, matrix-level reversibility, and the per-bit BitDisjointness derivation.
-  Builds on `SkeletonCost`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.SkeletonCost
 
-namespace FormalRV.BQAlgo
+/-!
+# Faithful interior bit step of the Gidney adder
+
+This module proves the facts about the faithful interior bit step `gidney_adder_bit_step_faithful_interior i`
+(a CCX, a carry-chain CX and two propagation CXs). `gidney_adder_bit_step_faithful_interior_correct` shows
+that it maps the basis state of `f` to that of `gidney_bit_step_faithful_post_state i f`, and
+`gidney_adder_bit_step_faithful_interior_fwd_rev_eq_one` proves that forward followed by reverse is the
+identity matrix. It counts 7 T and 4 gates per step and `7 * n` T for the interior cascade
+(`tcount_gidney_adder_forward_faithful_interior`), the same T-count as the simplified cascade
+(`faithful_and_simplified_tcount_agree`). It also proves
+`gidney_adder_bit_step_0_correct` for the simplified step 0 and derives `BitDisjointness` from a single
+dimension bound (`bit_disjointness_of_dim_bound`, `bit_disjointness_for_cascade`). It builds on
+`SkeletonCost`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ## Correctness theorems (Iter 52, 2026-05-12)
+/-! ## Correctness theorems
 
-    **First real semantic-correctness theorems for the review** —
-    proving that the Lean Gate IR construction actually computes the
-    function it claims to. Per CLAUDE.md hard rule "arithmetic-only
-    verifications don't count": these are the review upgrades from
-    "scaffolded" (count-only) to "verified" (count + semantics).
+    Semantic-correctness theorems for the adder's bit steps: on a
+    classical basis state, the Gate IR construction computes the
+    function it claims to, not only the gate count.
 
     Uses the reusable bridge `gate_ccx_acts_on_basis` (and `_cx_`,
-    `_seq_`) from
-    [BQAlgo/Correctness.lean](BQAlgo/Correctness.lean). -/
+    `_seq_`) from `FormalRV/Arithmetic/Correctness.lean`. -/
 
 /-- **`gidney_adder_bit_step 0` correctness**: on a classical basis
     state, the i=0 step XORs `(read[0] ∧ target[0])` into `carry[0]`.
@@ -58,7 +64,7 @@ theorem tcount_gidney_adder_bit_step_faithful_interior (i : Nat) :
 
 /-- Gate count of the faithful interior bit-step: **4 gates** (vs the
     simplified encoding's 2). The 2 extra CXs are the propagation
-    CXs the Iter 19 encoding was missing. -/
+    CXs the simplified encoding omits. -/
 theorem gcount_gidney_adder_bit_step_faithful_interior (i : Nat) :
     gcount (gidney_adder_bit_step_faithful_interior i) = 4 := by
   unfold gidney_adder_bit_step_faithful_interior
@@ -72,7 +78,7 @@ example : gcount (gidney_adder_bit_step_faithful_interior 3) = 4 := by decide
 
 /-- **T-count of the faithful interior cascade is `7n`**, matching the
     paper-claimed q_A Toffolis per q_A-bit adder. Same headline count
-    as the Iter 20 simplified cascade — the propagation CXs are
+    as the simplified cascade `gidney_adder_forward` — the propagation CXs are
     tcount-zero so they don't change the T-count, only the gate
     count. -/
 theorem tcount_gidney_adder_forward_faithful_interior (n : Nat) :
@@ -86,7 +92,7 @@ theorem tcount_gidney_adder_forward_faithful_interior (n : Nat) :
     simp [tcount, ih, tcount_gidney_adder_bit_step_faithful_interior]
     omega
 
-/-- **Gate count is `4n`** (vs the Iter 20 simplified cascade's `2n`).
+/-- **Gate count is `4n`** (vs the simplified cascade's `2n`).
     This is the **honest gate-count comparison** between the
     Lean-faithful encoding and qianxu Fig. 4(a). -/
 theorem gcount_gidney_adder_forward_faithful_interior (n : Nat) :
@@ -108,7 +114,7 @@ example : gcount (gidney_adder_forward_faithful_interior 33) = 132 := by decide
 
 /-- The faithful cascade matches the simplified cascade's T-count
     (both 7n) but NOT its gate count (simplified: ~2n; faithful: 4n).
-    This formalizes the review narrative: paper's "q_A Toffolis" count
+    In words: the paper's "q_A Toffolis" count
     is preserved by either encoding, but only the faithful encoding
     correctly implements the carry. -/
 theorem faithful_and_simplified_tcount_agree (n : Nat) :
@@ -117,8 +123,8 @@ theorem faithful_and_simplified_tcount_agree (n : Nat) :
   rw [tcount_gidney_adder_forward_faithful_interior,
       tcount_gidney_adder_forward]
 
-/-- **Faithful bit-step correctness on classical basis states**
-    (Iter 57). For `i ≥ 1` interior bits, the four-gate sequence
+/-- **Faithful bit-step correctness on classical basis states**.
+    For `i ≥ 1` interior bits, the four-gate sequence
     acts on `f_to_vec dim f` to produce the chained-update state
     `gidney_bit_step_faithful_post_state i f`. Proved by three
     applications of the reusable `gate_seq_acts_on_basis` bridge
@@ -169,7 +175,8 @@ theorem gcount_gidney_adder_bit_step_faithful_interior_reverse (i : Nat) :
 
 /-- **Interior forward · reverse = identity** at matrix level. The 3
     CXs cancel pairwise (CNOT involution × 3) and the CCX-pair
-    cancels. Mirrors Iter 81's first-bit pattern but with one more
+    cancels. Mirrors the first-bit pattern
+    (`gidney_adder_bit_step_faithful_first_fwd_rev_eq_one`) but with one more
     gate (4 gates → 4 involution pairs). -/
 theorem gidney_adder_bit_step_faithful_interior_fwd_rev_eq_one
     (dim i : Nat)
@@ -281,13 +288,12 @@ theorem gidney_adder_bit_step_faithful_interior_fwd_rev_eq_one
                          (BaseUCom.CCX (read_idx i) (target_idx i) (carry_idx i))) = 1
   exact CCX_CCX_eq_one dim _ _ _ hri hti hci h_rt h_rc h_tc
 
-/-- **Parametric BitDisjointness derivation (Iter 61)**: all 12
+/-- **Parametric BitDisjointness derivation**: all 12
     disjointness conditions follow from a single dim-size bound
     `3*i + 5 ≤ dim` (covering the highest qubit index `target_idx
     (i+1) = 3i+4`), plus `1 ≤ i` (so `carry_idx (i-1)` is a distinct
-    qubit). Reduces the review interface from 12 manual conditions to
-    a single `omega`-style bound, per the new CLAUDE.md hard rule on
-    reusable framework + readability. -/
+    qubit). Reduces the interface from 12 manual conditions to
+    a single `omega`-style bound. -/
 theorem bit_disjointness_of_dim_bound (dim i : Nat)
     (h1 : 1 ≤ i) (hd : 3 * i + 5 ≤ dim) :
     BitDisjointness dim i where
@@ -322,4 +328,4 @@ theorem bit_disjointness_for_cascade (dim n : Nat) (h : 3 * n + 5 ≤ dim) :
     used by the interior bit-step. -/
 example : 3 * 33 + 5 ≤ 104 := by decide
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

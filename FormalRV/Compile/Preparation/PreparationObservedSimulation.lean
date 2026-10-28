@@ -1,14 +1,15 @@
 import FormalRV.Compile.Execution.ObservedPreparationExecution
 
 /-!
-Whole execution under a changing active-register observation. The logical source interpreter
-is independent of physical allocation. Every preparation can leave entangled discarded blocks
-behind, while record lookup still follows the latest writer. Local certificates contain finite
-operator diagrams; this theorem never assumes source/target channel equality.
+# Simulation under a changing active-register observation
 
-Producing those diagrams and proving that the initial observation represents the intended
-logical input are separate certificate obligations, rather than implicit consequences of the
-syntactic compiler matcher.
+This module proves simulation of the whole execution under a changing active-register observation. The logical
+source interpreter is independent of physical allocation. Every preparation can leave entangled discarded
+blocks behind, while record lookup still follows the latest writer. `Compatible` and `Simulates` state the
+local certificates, which contain finite operator diagrams; `atom_correct`, `derivation_correct` and
+`execution_correct`, the last over the actual parametric AST semantics, never assume source/target channel
+equality. Producing those diagrams and proving that the initial observation represents the intended logical
+input are separate certificate obligations, not implicit consequences of the syntactic compiler matcher.
 -/
 
 namespace FormalRV.Compile.PreparationObservedSimulation

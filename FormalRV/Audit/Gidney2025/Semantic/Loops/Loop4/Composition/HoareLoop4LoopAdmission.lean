@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LawNumeric
 
-/-! Every fourth-loop table clause is transferred to the rebased callee context.  The lookup
-values are the context's tables (`T.At c`); `0 < trunc` is read off the comparison clause
-(`trunc_pos_of_requires`), the arithmetic guard `Mtrunc(modN, shT) ≤ trunc` alone not implying it. -/
+/-!
+# Fourth-loop table clauses at the rebased callee context
+
+Every fourth-loop table clause is transferred to the rebased callee context. The lookup values are the
+context's tables (`T.At c`); `0 < trunc` is read off the comparison clause (`trunc_pos_of_requires`), since
+the arithmetic guard `Mtrunc(modN, shT) ≤ trunc` alone does not imply it. `step_laws_of_loop`,
+`step_requires_of_loop` and `step_requires_at_amplitude` give the step's `requires` at every amplitude.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -108,7 +113,7 @@ theorem step_requires_at_amplitude (F : Nat) (c : Ctx) (v : String → Nat)
   step_requires_at F c v hv hr tanf tb ht hb T hT j hj a ha _
     (HoareLoop1Contract.ampCtx_values _ _ (step_values c v j a hv) α) ht hb hT
 
-/-- ★ `0 < trunc` from the loop's own comparison clause at window `0` (the arithmetic guard
+/-- `0 < trunc` from the loop's own comparison clause at window `0` (the arithmetic guard
 `Mtrunc(modN, shT) ≤ trunc` alone does not give it). -/
 theorem trunc_pos_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

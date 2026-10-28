@@ -1,47 +1,42 @@
-/-
-  FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderCorrectness
-  ───────────────────────────────────────────────────────────
-  VALUE correctness for the measured Gidney adder family — the FAITHFUL sum on the
-  target register, for both the uncontrolled (`a + b`) and the controlled
-  (`ctrl ? (a+b) : b`) adders.  Imports only the shared base `MeasuredAdderDef`;
-  every proof here is byte-for-byte the one that used to live in
-  `GidneyMeasured.lean` / `GidneyMeasuredControlled.lean`.
-
-  ## Why the value is still `a + b` (the frame argument, uncontrolled)
-
-  Each measured reverse step equals the unitary reverse step followed by clearing
-  its own carry (`*_eq` lemmas, in Def).  Crucially, the carry an interior step
-  writes is read by NO later (lower-index) step, so forcing it to `false` is
-  INVISIBLE to every `read`/`target` output of the remaining cascade
-  (`gidneyMeasFullReverse_rt`, via `propagation_reverse_clear_carry_insensitive`).
-  Hence:
-    • `target` after the measured adder = `target` after the reversible adder
-      = `(a + b) % 2^bits`  (REUSING `gidney_adder_full_faithful_no_measurement_target_correct`);
-    • the carry register is `false` everywhere (`gidneyMeasFullReverse` clears it).
-
-  ## Why the value is `ctrl ? (a+b) : b` (the reuse argument, controlled)
-
-  After the mask, the adder-block sub-state is **literally**
-  `adder_input_F n (if ctrl then a else 0) b` (read register = the gated addend,
-  target = `b`, carries = 0).  The control bit and the source register live at
-  HIGH indices (`≥ adder_n_qubits = 3n+2`), and the measured adder only ever
-  touches indices `< 3n+2` (`gidneyAdderMeasured_boundedBy`).  A clean
-  index-congruence (`EGate.applyNat_congr_lt`) swaps the masked state for the
-  literal `adder_input_F`, and we REUSE `gidneyAdderMeasured_correct` verbatim —
-  NO arithmetic is re-proved.
-
-  Refs: Gidney arXiv:1709.06648 (temporary AND); Cain–Xu 2026.
--/
 import FormalRV.Arithmetic.MeasuredAdder.MeasuredAdderDef
+
+/-!
+# Value correctness of the measured Gidney adder family
+
+This module proves that the measured Gidney adder writes the faithful sum to its target register:
+`gidneyAdderMeasured_correct` gives `target[i] = (a + b).testBit i` with every carry released to
+`false`, and `gidneyAdderMeasured_target_val` the decoded value `(a + b) % 2^(n+2)`. The proof reuses
+the reversible adder's target correctness, because the measured reverse agrees with the unitary
+reverse on every read/target wire (`gidneyMeasFullReverse_rt`). For the controlled adder,
+`gidneyAdderMeasuredControlled_correct` and `gidneyAdderMeasuredControlled_target_val` give
+`(if cval = 1 then a + b else b) % 2^(n+2)`: after the mask the adder block is literally
+`adder_input_F n (if ctrl then a else 0) b`, and the index congruence `EGate.applyNat_congr_lt`
+lets the uncontrolled theorem apply unchanged. The definitions come from `MeasuredAdderDef`.
+
+## Proof structure
+
+* Uncontrolled: each measured reverse step equals the unitary reverse step followed by clearing its
+  own carry (`gidneyMeasFirstReverse_eq` and its interior and last forms). The carry an interior step
+  writes is read by no later (lower-index) step, so clearing it is invisible to every read and
+  target output of the remaining cascade (`propagation_reverse_clear_carry_insensitive`). The target
+  is therefore the reversible adder's, `(a + b) % 2^bits` by
+  `gidney_adder_full_faithful_no_measurement_target_correct`, and the carry register ends `false`.
+* Controlled: the control bit and the source register live at indices at or above
+  `adder_n_qubits = 3n+2`, while the measured adder touches only indices below `3n+2`
+  (`gidneyAdderMeasured_boundedBy`), so the masked state can be swapped for the literal
+  `adder_input_F` and `gidneyAdderMeasured_correct` reused; no arithmetic is re-proved.
+
+References: Gidney, arXiv:1709.06648 (temporary logical-AND); Cain–Xu 2026.
+-/
 
 namespace FormalRV.Arithmetic.MeasuredAdder
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 
-/-! ## §1. Value correctness (uncontrolled): the FAITHFUL sum `(a+b) % 2^bits`. -/
+/-! ## §1. Value correctness (uncontrolled): the faithful sum `(a+b) % 2^bits`. -/
 
 /-- **Value correctness of the measured adder — FAITHFUL `a + b`.**  On the clean
 two-operand input `adder_input_F (n+2) a b`, the measured Gidney adder writes the
@@ -55,11 +50,10 @@ The target value is REUSED verbatim from the reversible adder's correctness
 (`gidney_adder_full_faithful_no_measurement_target_correct`): the measured reverse
 agrees with the reversible reverse on every `target` position
 (`gidneyMeasFullReverse_rt`), and the reversible adder's target is the sum.  The
-carries are released by the measurement-uncompute (`gidneyMeasFullReverse_carry_clear`);
-the quantum (density-layer) justification of that reset is the NEGATED-input
-`MeasuredANDNUncompute.measANDNUncompute_outer` — at fire time each carry holds
-`read ∧ ¬target` (post-final-CX), so the plain `measANDUncompute_perfect` model does
-not literally apply (see `FormalRV.Shor.MeasuredAdderCarryPhys`). -/
+carries are released by the measurement-uncompute (`gidneyMeasFullReverse_carry_clear`).
+At fire time each carry holds `read ∧ ¬target` (post-final-CX), so the quantum
+(density-layer) justification of that reset is the NEGATED-input form of the measured
+AND-uncompute; the plain `measANDUncompute_perfect` model does not literally apply. -/
 theorem gidneyAdderMeasured_correct
     (n a b q_start : Nat) (ha : a < 2 ^ (n + 2)) (hb : b < 2 ^ (n + 2)) :
     ∀ i, i < n + 2 →
@@ -103,7 +97,7 @@ theorem gidneyAdderMeasured_target_val
   have := (gidneyAdderMeasured_correct n a b q_start ha hb i hi).1
   rwa [adder_sum_bit_classical] at this
 
-/-! ## §2. Value correctness (controlled) — the CONTROLLED sum `ctrl ? (a+b) : b`.
+/-! ## §2. Value correctness (controlled) — the controlled sum `ctrl ? (a+b) : b`.
 
 We split the controlled adder as `mask ; measured-adder`.  The mask turns the
 clean input into `adder_input_F (n+2) (if cval=1 then a else 0) b` ON the adder

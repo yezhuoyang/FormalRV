@@ -3,21 +3,24 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Cohe
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Locality.HoareLoop1Frame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.State.HoareLoop1Value
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupAgreement
-import FormalRV.QParamSpec.Hoare.PreparedFrame
-import FormalRV.QParamSpec.Basis.MixedEventDistance
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
-/-! # THE `gLoop1` ROW (coherent, 2026-09-15)
+/-! # The coherent `gLoop1` row: parsed family and cells
 
-The parsed first-loop spec — `∀ i < P + 1 . ∀α .` over the family
-`Σ y < 2^m . Σ x0 < 2^D . α(y + 2^m·x0) · |…⟩` — as a `Block` bound to the parsed body.  The
-channel is `HoareLoop1Coherent.command_eval`: the window words enter rail 1 (their sum is the
-source's `pyLoop1`, through the parsed table law `HoareLoop1LookupAgreement.table_agreement`),
-every record leaves as a uniform mixture, and the `ensures` forgets exactly those records
-(`forgetRest_normalized_mix`).  The same channel at a single label gives the basis cells
-triple the tail row consumes (`command_cells`). -/
+The parsed first-loop spec is `∀ i < P + 1 . ∀α .` over the family
+`Σ y < 2^m . Σ x0 < 2^D . α(y + 2^m·x0) · |…⟩`.  This module states its parts: the source's
+window lookups and accumulated value (`increment`, `accumulator`, `dl_eq_accumulator`, §1; their
+sum is the source's `pyLoop1` through the parsed table law
+`HoareLoop1LookupAgreement.table_agreement`), the parsed writers and family (`input`, `output`,
+`family`, §2), the writers' cells, wires and basis functions (§3, §4), the family as a density
+(`family_density`, §5), the lowered body's locality (`command_avoids_outside`, §6), and the
+basis cells triple the tail row consumes, read off the parsed row at one label
+(`cells_of_block`, §7, §8).  The row itself, a `Block` bound to the parsed body, is
+`HoareLoop1Coherent.l1_block` (`Coherent/HoareLoop1CohRow`). -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -34,8 +37,8 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf outerOf_self superOf_singleton)
 open FormalRV.QParamSpec.BasisForget (forgetRest_pure clearOn mem_restWires restWires_lt)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_cons mix_nil)
-open FormalRV.Examples.Lookup.ListDriver (xConj σx_conjTranspose uc_eval_X_eq)
+open FormalRV.QParamSpec.Basis (mix mix_cons mix_nil)
+open FormalRV.QParamSpec.Basis (xConj)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParamSpec.BasisMixedEventDistance (forgetRest_normalized_mix)
@@ -48,7 +51,7 @@ open HoareLoop1Lowering (command iterationCommand)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareDlogTables (Tables)
 
-/-! ## §1 THE ARITHMETIC: THE WINDOW WORDS ARE THE SOURCE'S LOOKUPS -/
+/-! ## §1 The arithmetic: the window words are the source's lookups -/
 
 /-- the source's lookup for window `j` -/
 def increment (T : Tables) (v : String → Nat) (j y : Nat) : Nat :=
@@ -95,7 +98,7 @@ theorem slice_eq_window (v : String → Nat) (G : Geo v) (j y : Nat) (hj : j < v
 /-- the record-stride fuel of the row (the lookup agreement's, at the loop's own offset) -/
 def fuel (F : Nat) (v : String → Nat) := HoareLoop1LookupAgreement.fuel (F + v "W1" + 2) v
 
-/-- ★ the window word the table writes IS the source's lookup (mod `2^D`), by the parsed law -/
+/-- the window word the table writes IS the source's lookup (mod `2^D`), by the parsed law -/
 theorem tv_eq_increment (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs (fuel F v) c gL1Req.requires) (aenv : ArrEnv)
@@ -109,7 +112,7 @@ theorem tv_eq_increment (F : Nat) (c : Ctx) (v : String → Nat)
   exact HoareLoop1LookupAgreement.table_agreement (F + v "W1" + 2) c v hv hr _ ht T hT j
     (window v j y) hj (Nat.mod_lt _ (Nat.two_pow_pos _))
 
-/-- ★ the dlog rail after `n` windows is the source's accumulator -/
+/-- the dlog rail after `n` windows is the source's accumulator -/
 theorem dl_eq_accumulator (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs (fuel F v) c gL1Req.requires) (aenv : ArrEnv)
@@ -126,7 +129,7 @@ theorem dl_eq_accumulator (F : Nat) (c : Ctx) (v : String → Nat)
     rw [ih (by omega), tv_eq_increment F c v hv hr aenv ht T hT n y (by omega) hy, Nat.add_mod_mod,
       Nat.add_comm, accumulator_succ]
 
-/-! ## §2 THE PARSED WRITERS AND THE FAMILY -/
+/-! ## §2 The parsed writers and the family -/
 
 def addressBand : Band := .range .q (.var "addrBase") (.add (.var "addrBase") (.var "w1"))
 def productBand : Band := .range .q (.var "ppBase")
@@ -193,7 +196,7 @@ theorem ensures_shape : gL1Req.ensures = some { ket := family output } := rfl
 theorem binders_shape : gL1Req.binders = [("i", some (.add (.var "P") (.lit 1))),
   ("α", none)] := rfl
 
-/-! ## §3 THE WRITERS' CELLS (the tail row reads these) -/
+/-! ## §3 The WRITERS' cells (the tail row reads these) -/
 
 theorem range_zero (F : Nat) (c : Ctx) (L H : SExpr) (lo hi : Nat)
     (hL : SExpr.evalF gDefs F c L = (lo : ℂ)) (hH : SExpr.evalF gDefs F c H = (hi : ℂ)) :
@@ -232,7 +235,7 @@ theorem data_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (r
     by_cases hr : r = 0 <;> simp [hr, evalF_var_any, evalF_lit_any, evalF_add_any,
       evalF_mul_any, hd, hD, Nat.cast_add, Nat.cast_mul, add_assoc, add_comm]
   rw [dataBand, wires_strided_q _ _ _ _ _ _ (v "dlogBase" + r)
-    (v "dlogBase" + r + 3 * v "D") 3 hlo hhi (valN_lit _ _ _ _) (by decide),
+    (v "dlogBase" + r + 3 * v "D") 3 hlo hhi (evalF_lit_any _ _ _ _) (by decide),
     Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
 
 theorem data_word (F : Nat) (c : Ctx) (v : String → Nat)
@@ -256,59 +259,37 @@ theorem band_cells (F : Nat) (c : Ctx) (v : String → Nat)
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
   constructor
   · simpa only [Nat.add_sub_cancel_left] using range_zero F c _ _ _ _ (vv "addrBase")
-      (valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w1"))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w1"))
   · constructor
     · simpa only [Nat.add_sub_cancel_left] using range_zero F c _ _ _ _ (vv "ppBase")
-        (valN_add _ _ _ _ _ _ _ (vv "ppBase")
-          (valN_pow _ _ _ _ _ 2 (v "w1") (valN_lit _ _ _ _) (vv "w1")))
+        (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
+          (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _) (vv "w1")))
     · simpa only [Nat.add_sub_cancel_left] using range_word F c _ _ _ _ _ _ (vv "y")
-        (vv "expBase") (valN_add _ _ _ _ _ _ _ (vv "expBase") (vv "m"))
+        (vv "expBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "expBase") (vv "m"))
 
 theorem stride_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (hD : 2 ≤ v "D") : SExpr.evalF gDefs F c strideExpr = (recordStride v : ℂ) := by
   have vv (s : String) (h0 : s ≠ "z") (h1 : s ≠ "y") (h2 : s ≠ "x0") :=
     valN_var gDefs F c s (v s) (hv s h0 h1 h2)
   have hw : v "w1" ≤ 2 ^ v "w1" := Nat.le_of_lt Nat.lt_two_pow_self
-  exact valN_sub _ _ _ _ _ _ 2 (valN_add _ _ _ _ _ _ _
+  exact valN_sub _ _ _ _ _ _ 2 (evalF_add_nat _ _ _ _ _ _ _
     (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "w1")
-      (valN_lit _ _ _ _) (vv "w1" (by decide) (by decide) (by decide)))
+      (evalF_lit_any _ _ _ _) (vv "w1" (by decide) (by decide) (by decide)))
       (vv "w1" (by decide) (by decide) (by decide)) hw)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv "D" (by decide) (by decide) (by decide))))
-    (valN_lit _ _ _ _) (by omega)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "D" (by decide) (by decide) (by decide))))
+    (evalF_lit_any _ _ _ _) (by omega)
 
 theorem records_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : LoopLayout v) :
     writerCells gDefs F c (.ketConst false recordBand) = futureRecords v 0 := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
   have hh := range_zero F c _ _ (v "cb") (v "cb" + v "W1" * recordStride v) (vv "cb")
-    (valN_add _ _ _ _ _ _ _ (vv "cb")
-      (valN_mul _ _ _ _ _ _ _ (vv "W1") (stride_value F c v (values_of c v hv) h.adder_width)))
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb")
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") (stride_value F c v (values_of c v hv) h.adder_width)))
   simpa only [Nat.add_sub_cancel_left, futureRecords, recordStart, Nat.zero_mul,
     Nat.add_zero, Nat.sub_zero] using hh
 
-/-! ## §4 THE WRITERS' WIRES AND BASIS FUNCTIONS -/
-
-theorem mem_strideWires (a st n q : Nat) :
-    q ∈ strideWires a st n ↔ ∃ j, j < n ∧ q = a + st * j := by
-  simp only [strideWires, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, hj, rfl⟩
-
-/-- membership in a stride-1 band is a linear condition -/
-theorem mem_stride1 (a n q : Nat) : q ∈ strideWires a 1 n ↔ a ≤ q ∧ q < a + n := by
-  rw [mem_strideWires]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; omega
-  · intro h; exact ⟨q - a, by omega, by omega⟩
-
-/-- … and in a stride-3 band -/
-theorem mem_stride3 (a n q : Nat) :
-    q ∈ strideWires a 3 n ↔ a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0 := by
-  rw [mem_strideWires]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; omega
-  · intro h; exact ⟨(q - a) / 3, by omega, by omega⟩
+/-! ## §4 The WRITERS' wires and basis functions -/
 
 /-- the five band ends, evaluated -/
 theorem ends_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (hD : 2 ≤ v "D") :
@@ -320,17 +301,17 @@ theorem ends_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (h
   have vv (s : String) (h0 : s ≠ "z") (h1 : s ≠ "y") (h2 : s ≠ "x0") :=
     valN_var gDefs F c s (v s) (hv s h0 h1 h2)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · exact valN_add _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
+  · exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
       (vv _ (by decide) (by decide) (by decide))
-  · exact valN_add _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv _ (by decide) (by decide) (by decide)))
-  · exact valN_add _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
+  · exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv _ (by decide) (by decide) (by decide)))
+  · exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
       (vv _ (by decide) (by decide) (by decide))
-  · exact valN_add _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
-      (valN_pow _ _ _ _ _ 2 (v "w1") (valN_lit _ _ _ _)
+  · exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
+      (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _)
         (vv _ (by decide) (by decide) (by decide)))
-  · exact valN_add _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
-      (valN_mul _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
+  · exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
         (stride_value F c v hv hD))
 
 theorem band_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (hD : 2 ≤ v "D") :
@@ -348,7 +329,7 @@ theorem band_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (h
       (v "ppBase") (v "ppBase" + 2 ^ v "w1") (vv _ (by decide) (by decide) (by decide)) e4
   · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
       (v "expBase") (v "expBase" + v "m") (vv _ (by decide) (by decide) (by decide))
-      (valN_add _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
         (vv _ (by decide) (by decide) (by decide)))
   · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
       (v "cb") (v "cb" + v "W1" * recordStride v) (vv _ (by decide) (by decide) (by decide)) e5
@@ -373,7 +354,7 @@ theorem spect_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   obtain ⟨e1, e2, e3, e4, e5⟩ := ends_value F c v hv hD
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa only [Nat.sub_zero] using wires_range_q gDefs F c _ _ 0 (v "expBase")
-      (valN_lit _ _ _ _) (vv _ (by decide) (by decide) (by decide))
+      (evalF_lit_any _ _ _ _) (vv _ (by decide) (by decide) (by decide))
   · exact wires_range_q gDefs F c _ _ _ _ e1 (vv _ (by decide) (by decide) (by decide))
   · exact wires_range_q gDefs F c _ _ _ _ e2 (vv _ (by decide) (by decide) (by decide))
   · exact wires_range_q gDefs F c _ _ _ _ e3 (vv _ (by decide) (by decide) (by decide))
@@ -451,43 +432,6 @@ theorem output_no_record (v : String → Nat) (G : Geo v) (q : Nat) (hq : q ∈ 
 
 /-! ### the writers, pointwise: every step is an `if` on the wire -/
 
-theorem writeBits_ite1 (a n x : Nat) (f : Nat → Bool) (q : Nat) :
-    writeBits (strideWires a 1 n) x f q =
-      if a ≤ q ∧ q < a + n then x.testBit (q - a) else f q := by
-  split_ifs with h
-  · have := writeBits_stride_at a 1 x (by decide) n f (q - a) (by omega)
-    rwa [show a + 1 * (q - a) = q by omega] at this
-  · exact writeBits_stride_off a 1 x n f q (fun i hi ↦ by omega)
-
-theorem writeBits_ite3 (a n x : Nat) (f : Nat → Bool) (q : Nat) :
-    writeBits (strideWires a 3 n) x f q =
-      if a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0 then x.testBit ((q - a) / 3) else f q := by
-  split_ifs with h
-  · have := writeBits_stride_at a 3 x (by decide) n f ((q - a) / 3) (by omega)
-    rwa [show a + 3 * ((q - a) / 3) = q by omega] at this
-  · exact writeBits_stride_off a 3 x n f q (fun i hi ↦ by omega)
-
-theorem clear_ite1 (a n : Nat) (g : Nat → Bool) (q : Nat) :
-    (strideWires a 1 n).foldl (fun g w ↦ setAt g w false) g q =
-      if a ≤ q ∧ q < a + n then false else g q := by
-  split_ifs with h
-  · exact foldl_setAtBit_mem false _ g q
-      ((mem_strideWires a 1 n q).mpr ⟨q - a, by omega, by omega⟩)
-  · exact foldl_setAtBit_notMem false _ g q (fun hm ↦ by
-      obtain ⟨j, hj, rfl⟩ := (mem_strideWires a 1 n _).mp hm; omega)
-
-theorem clear_ite3 (a n : Nat) (g : Nat → Bool) (q : Nat) :
-    (strideWires a 3 n).foldl (fun g w ↦ setAt g w false) g q =
-      if a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0 then false else g q := by
-  split_ifs with h
-  · exact foldl_setAtBit_mem false _ g q
-      ((mem_strideWires a 3 n q).mpr ⟨(q - a) / 3, by omega, by omega⟩)
-  · exact foldl_setAtBit_notMem false _ g q (fun hm ↦ by
-      obtain ⟨j, hj, rfl⟩ := (mem_strideWires a 3 n _).mp hm; omega)
-
-theorem testBit_div_pow (z l j : Nat) : (z / 2 ^ l).testBit j = z.testBit (l + j) := by
-  rw [← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight]
-
 /-- the input writer on a clean background writes the coherent lane's label at the spectator
 background `z` -/
 theorem input_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (G : Geo v)
@@ -516,8 +460,8 @@ theorem input_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (
     exponentW, operandW, carryW, addressW, productW, basisOf]
   simp only [hA, hP, hE, hR, s0, s1, s2, s3, s4, s5, hD0, hD1, hD2, vz, vy, vx, vs _ _ e1,
     vs _ _ e2, vs _ _ e3, vs _ _ e4, vs _ _ e5]
-  simp (config := { maxSteps := 4000000 }) only [writeBits_ite1, writeBits_ite3, clear_ite1,
-    clear_ite3, testBit_div_pow]
+  simp (config := { maxSteps := 4000000 }) only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
   simp only [lab, dl]
   rcases (show q < v "expBase" ∨ (v "expBase" ≤ q ∧ q < v "expBase" + v "m") ∨
       (v "expBase" + v "m" ≤ q ∧ q < v "dlogBase") ∨
@@ -589,8 +533,8 @@ theorem output_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) 
     exponentW, operandW, carryW, addressW, productW, basisOf]
   simp only [hA, hP, hE, hR, s0, s1, s2, s3, s4, s5, hD0, hD1, hD2, vz, vy, vr, vs _ _ e1,
     vs _ _ e2, vs _ _ e3, vs _ _ e4, vs _ _ e5]
-  simp (config := { maxSteps := 4000000 }) only [writeBits_ite1, writeBits_ite3, clear_ite1,
-    clear_ite3, testBit_div_pow]
+  simp (config := { maxSteps := 4000000 }) only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
   simp only [lab, hs]
   rcases (show q < v "expBase" ∨ (v "expBase" ≤ q ∧ q < v "expBase" + v "m") ∨
       (v "expBase" + v "m" ≤ q ∧ q < v "dlogBase") ∨
@@ -608,7 +552,7 @@ theorem output_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) 
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE FAMILY AS A DENSITY -/
+/-! ## §5 The family as a density -/
 
 abbrev Index := Nat × Nat × Nat
 
@@ -656,20 +600,20 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ p ∈ indices v, amplitude c v p •
         f_to_vec (v "dim") (basisOf gDefs F (context c p) w (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [indices, Finset.product_eq_sprod, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "m") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm))]
+    (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hD : ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar "D" = (v "D" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "D"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "D") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hD))]
+    (valN_pow _ _ _ _ _ 2 (v "D") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hD))]
   apply Finset.sum_congr rfl
   intro x _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
@@ -677,15 +621,15 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
   have hindex : SExpr.evalF gDefs F
       (((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).withVar "x0" (x : ℂ)) ampIdx =
       (encode v (z, y, x) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "dim"))
-      · apply valN_add
+      · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-        · apply valN_mul
-          · exact valN_pow _ _ _ _ _ 2 (v "m") (valN_lit _ _ _ _)
+        · apply evalF_mul_nat
+          · exact valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _)
               (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"))
           · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -713,21 +657,21 @@ theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat)
   · intro hq
     refine ⟨0, ?_, 0, ?_, 0, ?_, ?_⟩
     · have hb := valN_pow gDefs F c (.lit 2) (.var "dim") 2 (v "dim")
-        (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
+        (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
       simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · have hm : (c.withVar "z" (0 : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
         simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
       have hb := valN_pow gDefs F (c.withVar "z" 0) (.lit 2) (.var "m") 2 (v "m")
-        (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+        (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
       simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · have hD : ((c.withVar "z" (0 : ℂ)).withVar "y" (0 : ℂ)).lookupVar "D" = (v "D" : ℂ) := by
         simpa [Ctx.withVar, Ctx.lookupVar] using hv "D"
       have hb := valN_pow gDefs F ((c.withVar "z" 0).withVar "y" 0) (.lit 2) (.var "D") 2
-        (v "D") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hD)
+        (v "D") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hD)
       simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
@@ -755,7 +699,7 @@ theorem rest_is_record (F : Nat) (c : Ctx) (v : String → Nat)
   rw [family_mem F c v hv output _ (fun a b d ↦ output_wires F _ v (valuesC c v hv a b d) G.D2)]
   exact output_covers v G w hlt hc
 
-/-! ## §6 THE CHANNEL ON THE PARSED FAMILY, THE PREPARED ROW, THE BLOCK -/
+/-! ## §6 The channel on the parsed family, the prepared row, the block -/
 
 theorem winRecs_length (v : String → Nat) (G : Geo v) (j : Nat) :
     (winRecs v j).length = recordStride v := by
@@ -819,7 +763,7 @@ theorem command_avoids_outside (v : String → Nat) (G : Geo v) (aenv : ArrEnv) 
   · exact release_avoids v j q (fun i hi ↦ by omega) (fun s hs ↦ by omega)
       (fun i hi ↦ by rw [relBase_eq]; omega)
 
-/-- ★ every wire at or above the whole record band is avoided by the whole body (the tail's
+/-- every wire at or above the whole record band is avoided by the whole body (the tail's
 own record bands ride along) -/
 theorem command_avoids_above (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -846,7 +790,7 @@ theorem withI_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
   · simpa [Ctx.withVar, Ctx.lookupVar, withI, hi, Ne.symm hi] using hv s
 
 
-/-! ## §7 THE SAME CHANNEL AT ONE LABEL: THE CELLS TRIPLE THE TAIL ROW CONSUMES -/
+/-! ## §7 The same channel at one label: the cells triple the tail row consumes -/
 
 /-- the row's `assumes`, as a cell list (the writer's own tensor order) -/
 def inCells (v : String → Nat) (y x0 : Nat) : List (Nat × Bool) :=
@@ -862,19 +806,12 @@ def outCells (v : String → Nat) (y sum : Nat) : List (Nat × Bool) :=
     wordCells (v "dlogBase" + 0) 3 (v "D") 0) ++ zeroBandCells (v "addrBase") (v "w1")) ++
     products v
 
-theorem mem_wordCells (base stride n x : Nat) (p : Nat × Bool) :
-    p ∈ wordCells base stride n x ↔ ∃ k, k < n ∧ p = (base + stride * k, x.testBit k) := by
-  simp only [wordCells, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨k, hk, rfl⟩; exact ⟨k, hk, rfl⟩
-  · rintro ⟨k, hk, rfl⟩; exact ⟨k, hk, rfl⟩
-
 theorem inCells_fit (v : String → Nat) (G : Geo v) (y x0 : Nat) :
     ∀ p ∈ inCells v y x0, p.1 < v "dim" := by
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb
   have := G.w1_pow; have := G.cb_dim
   intro p hp
-  simp only [inCells, List.mem_append, mem_zeroBandCells, mem_wordCells, products,
+  simp only [inCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products,
     futureRecords, recordStart, Nat.sub_zero, Nat.zero_mul, Nat.add_zero] at hp
   rcases hp with ((((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) <;> dsimp only <;> omega
@@ -884,7 +821,7 @@ theorem outCells_fit (v : String → Nat) (G : Geo v) (y sum : Nat) :
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb
   have := G.w1_pow; have := G.cb_dim
   intro p hp
-  simp only [outCells, List.mem_append, mem_zeroBandCells, mem_wordCells, products] at hp
+  simp only [outCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products] at hp
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) <;> dsimp only <;> omega
 
@@ -895,7 +832,7 @@ theorem lab_of_cells (v : String → Nat) (G : Geo v) (tanf : Nat → Nat) (y x0
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb
   have := G.w1_pow; have := G.D2
   have hcell : ∀ p, p ∈ inCells v y x0 → f p.1 = p.2 := hf
-  simp only [inCells, List.mem_append, mem_zeroBandCells, mem_wordCells, products,
+  simp only [inCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products,
     futureRecords, recordStart, Nat.sub_zero, Nat.zero_mul, Nat.add_zero,
     Nat.zero_testBit] at hcell
   funext q
@@ -938,7 +875,7 @@ theorem cells_of_lab (v : String → Nat) (G : Geo v) (tanf : Nat → Nat) (y x0
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb
   have := G.w1_pow; have := G.D2
   intro p hp
-  simp only [outCells, List.mem_append, mem_zeroBandCells, mem_wordCells, products,
+  simp only [outCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products,
     Nat.zero_testBit, Nat.add_zero] at hp
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) <;> dsimp only
@@ -949,11 +886,6 @@ theorem cells_of_lab (v : String → Nat) (G : Geo v) (tanf : Nat → Nat) (y x0
   · exact lab_addr v tanf f x0 y _ G k hk
   · exact lab_pp v tanf f x0 y _ G k hk
 
-theorem satCells_add' {dim : Nat} {L : List (Nat × Bool)} {ρ σ : DensityMat dim}
-    (hρ : satCells dim L ρ) (hσ : satCells dim L σ) : satCells dim L (ρ + σ) := by
-  unfold satCells at hρ hσ ⊢
-  rw [Matrix.mul_add, Matrix.add_mul, hρ, hσ]
-
 /-- a record mixture keeps every cell off its wires -/
 theorem satCells_mix {dim : Nat} (L : List (Nat × Bool)) :
     ∀ (R : List Nat), (∀ p ∈ L, ∀ w ∈ R, p.1 ≠ w) → ∀ ρ : DensityMat dim,
@@ -962,13 +894,13 @@ theorem satCells_mix {dim : Nat} (L : List (Nat × Bool)) :
   | w :: t, hd, ρ, h => by
     rw [mix_cons]
     have ht := satCells_mix L t (fun p hp w' hw' ↦ hd p hp w' (List.mem_cons_of_mem _ hw')) ρ h
-    refine satCells_add' ht ?_
+    refine satCells_add ht ?_
     have hx := satCells_frame_of_avoids L
       (fun p hp ↦ ComAvoids.embedU (BaseUCom.X w) (hd p hp w List.mem_cons_self)) _ ht
     simpa only [c_eval_embedU, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, xConj]
       using hx
 
-/-! ## §8 THE PARSED ROW CONSUMED AT ONE LABEL — THE CELLS TRIPLE FROM THE `Block` ALONE
+/-! ## §8 The parsed row consumed at one label — the cells triple from the `Block` alone
 
 A consumer that must go through the parsed row takes the `Block` — proved above, or
 hypothesised — instantiates the prime binder at the caller's index and the amplitude binder at
@@ -1063,11 +995,11 @@ theorem outCells_named (F : Nat) (c : Ctx) (v : String → Nat)
   have := G.w1_pow; have := G.cb_dim
   intro p hp w hw
   have hrec := rest_is_record F _ v (ampCtx_values c v hv _) G w hw
-  simp only [outCells, List.mem_append, mem_zeroBandCells, mem_wordCells, products] at hp
+  simp only [outCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products] at hp
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) <;> dsimp only <;> omega
 
-/-- ★ THE CELLS TRIPLE FROM THE PARSED ROW ALONE: the `Block` (proved here or hypothesised),
+/-- THE CELLS TRIPLE FROM THE PARSED ROW ALONE: the `Block` (proved here or hypothesised),
 at the caller's prime index and the one-label amplitude, gives the basis reading the tail row
 consumes — through the row's own `assumes` and `ensures`, never through the channel -/
 theorem cells_of_block (F : Nat) (c : Ctx) (v : String → Nat)
@@ -1094,8 +1026,8 @@ theorem cells_of_block (F : Nat) (c : Ctx) (v : String → Nat)
     unfold Block at hB
     rw [binders_shape] at hB
     refine hB (v "i") ?_ (delta v z y x0) (hpre _)
-    rw [valN_toN (valN_add gDefs (fuel F v) c _ _ (v "P") 1
-      (valN_var _ _ _ _ _ (hv "P")) (valN_lit _ _ _ _))]
+    rw [valN_toN (evalF_add_nat gDefs (fuel F v) c _ _ (v "P") 1
+      (valN_var _ _ _ _ _ (hv "P")) (evalF_lit_any _ _ _ _))]
     exact hi
   -- the family's one-label members: the basis input itself, and the output label
   have hin : Ket.toVec gDefs (fuel F v) cc (v "dim") (family input) = f_to_vec (v "dim") f := by

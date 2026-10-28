@@ -2,10 +2,10 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.HoareReadoutEvent
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.HoareSuccessConditions
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
-import FormalRV.Descent.Passes.BitReadoutBudget
-import FormalRV.Descent.Passes.CliffordTDepth
+import FormalRV.Descent.Passes.Budget.BitReadoutBudget
+import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
-import FormalRV.Descent.Passes.LocatedAdmit
+import FormalRV.Descent.Passes.Noise.LocatedAdmit
 
 /-!
 # `CainXu2026.qppm` meets its own printed specification, on a machine with located logical errors
@@ -30,7 +30,7 @@ the bit-serial inverse QFT and `pL * N_L + pT * N_T + pI * N_I` the located logi
 separate terms.
 `artifact_meets_printed_spec` proves the row, as parsed, for every located realisation of the
 artifact (`LocatedGround`, `LocatedNoise.lean`) with at most `V` idle locations, under the
-certified Clifford+T synthesis policy (`LocatedRow`):
+certified Clifford+T synthesis policy (`NoisyRow`):
 
 * from every admitted input `ρ`, the machine's output `ρ'` has a state `σ` meeting `ensures` with
   `‖Tr_anc (ρ' − σ)‖₁ ≤ E + 2·L` (trace norm, after tracing out the ancillas and records);
@@ -87,24 +87,24 @@ abbrev readBound : SExpr := bitBound (.add (.var "ehL") (.var "nA"))
 /-- The artifact's row states the source row's clauses, text for text, and its outcome bound
 relaxed by the synthesis budget, then by the located logical-error term. -/
 theorem row_clauses :
-    cxRow.requires = CxTop.sTop.requires ∧ cxRow.assumes = CxTop.sTop.assumes ∧
-      cxRow.ensures = CxTop.sTop.ensures ∧ cxRow.qWidth = CxTop.sTop.qWidth ∧
-      cxRow.outcomes = widen lsumE (widen readBound CxTop.sTop.outcomes) :=
+    cxRow.requires = FormalRV.Audit.CainXu2026.CxTop.sTop.requires ∧ cxRow.assumes = FormalRV.Audit.CainXu2026.CxTop.sTop.assumes ∧
+      cxRow.ensures = FormalRV.Audit.CainXu2026.CxTop.sTop.ensures ∧ cxRow.qWidth = FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth ∧
+      cxRow.outcomes = widen SpecText.programLterm (widen readBound FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
-theorem row_defs : cxRow_defs = CxFullLeaves.cxNewDefs := rfl
+theorem row_defs : cxRow_defs = FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs := rfl
 
 /-- The printed trace-norm bound is the bit-serial readout's synthesis budget plus twice the
 located logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    cxRow_traceNormError = some (.add readBound (.mul (.lit 2) lsumE)) ∧
+    cxRow_traceNormError = some (.add readBound (.mul (.lit 2) SpecText.programLterm)) ∧
       cxRow_outcomeError = none :=
   ⟨rfl, rfl⟩
 
 /-- The source outcome: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB`. -/
 theorem source_outcomes :
-    CxTop.sTop.outcomes = .prPred GidneyEkera2021.HoareReadoutEvent.eventRec .ge
+    FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes = .prPred GidneyEkera2021.HoareReadoutEvent.eventRec .ge
       GidneyEkera2021.HoareReadoutEvent.recBound := rfl
 
 /-! ## The synthesis requests of the artifact -/
@@ -129,7 +129,7 @@ theorem program_countE :
         bitLoopE) := by
   qppm_kernel_rfl
 
-/-- ★★ **The instantiated artifact has `windowCount` synthesis requests**, at every parameter point
+/-- **The instantiated artifact has `windowCount` synthesis requests**, at every parameter point
 and fuel at which it instantiates. -/
 theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
@@ -156,7 +156,7 @@ theorem program_budgetR :
         bitLoopR) := by
   qppm_kernel_rfl
 
-/-- ★★ **The instantiated artifact's certified synthesis budget, depth by depth**: at most
+/-- **The instantiated artifact's certified synthesis budget, depth by depth**: at most
 `windowWeight ctDepthEps` at one bit per window, at every parameter point and fuel at which it
 instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
@@ -176,7 +176,7 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → 
 /-! ## The outcome records are data -/
 
 theorem event_width_new (F : Nat) (c : Ctx) :
-    eventWidth CxFullLeaves.cxNewDefs (F + 6) c GidneyEkera2021.HoareReadoutEvent.eventRec =
+    eventWidth FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c GidneyEkera2021.HoareReadoutEvent.eventRec =
       eventWidth GidneyEkera2021.ResourceProof.geDefs (F + 6) c
         GidneyEkera2021.HoareReadoutEvent.eventRec :=
   HoareReadoutEvent.event_width_same F c
@@ -187,7 +187,7 @@ theorem outcomes_on_data (F : Nat) (c : Ctx) (v : String → Nat) (D : Nat)
     (hbase : c.recBase = v "ctrlWire" + 1)
     (htop : SProp'.holds cxDefs (F + 6) c cxTopReq.requires)
     (hdata : v "ctrlWire" + 1 + v "recSlots" ≤ D) :
-    OutcomesOnData cxRow_defs (F + 6) c D CxTop.sTop.outcomes := by
+    OutcomesOnData cxRow_defs (F + 6) c D FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes := by
   have hg := HoareModExpInputLayout.topGeometry_of_top (F + 1) c v hv htop
   have hw := GidneyEkera2021.HoareReadoutEvent.eventWidth_valueRec (F + 1) c (v "wExp")
     (v "wMul") (v "W") (v "numMults") (v "numWinMul") (v "nA") (v "ehL") (hv "wExp")
@@ -209,33 +209,33 @@ def countS : List String := ["dim"]
 /-- The tables the count expressions read. -/
 def countA : List String := ["T", "Tbar"]
 
-/-- ★ **The printed rate declarations** are the ones the theorem assumes. -/
+/-- **The printed rate declarations** are the ones the theorem assumes. -/
 theorem noise_rates : cxNoise.rates = NoiseSurface.paperRates := by decide
 
-/-- ★ **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
+/-- **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
 and compares them with the noise block's definitions. -/
 theorem noise_tables :
     tableOKB .L cxArtifact.gadgets cxNoise.defs countS countA = true ∧
       tableOKB .T cxArtifact.gadgets cxNoise.defs countS countA = true := by
   constructor <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_L`, `N_T` are the program's counts.** -/
+/-- **The printed `N_L`, `N_T` are the program's counts.** -/
 theorem noise_program :
     (renderLin .L cxArtifact.prog).map Lin.toExpr = .ok cxNoise.nL ∧
       (renderLin .T cxArtifact.prog).map Lin.toExpr = .ok cxNoise.nT ∧
       pOK countS countA cxArtifact.prog = true := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
+/-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : cxNoise.nI = .var "V" := rfl
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
 /-- The row's clauses and definitions read no name of the noise specification. -/
 theorem noise_fresh :
     DefEnvFresh cxRow_defs locNames ∧
-      FreshOff locNames (stateVarsOf CxTop.sTop.assumes) ∧
-      FreshOff locNames (stateVarsOf CxTop.sTop.ensures) ∧
-      FreshOff locNames (outcomesVarsOf CxTop.sTop.outcomes) := by
+      FreshOff locNames (stateVarsOf FormalRV.Audit.CainXu2026.CxTop.sTop.assumes) ∧
+      FreshOff locNames (stateVarsOf FormalRV.Audit.CainXu2026.CxTop.sTop.ensures) ∧
+      FreshOff locNames (outcomesVarsOf FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes) := by
   refine ⟨defEnvFresh_ofK ?_, stateFresh_ofK ?_, stateFresh_ofK ?_, outcomesFresh_ofK ?_⟩ <;>
     qppm_kernel_rfl
 
@@ -257,7 +257,7 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
     · rw [hT, ← hTT]; rfl
     · rw [hB]; simp [nexpr_eval, hTB]
 
-/-- ★★★ **The artifact passes the located checker at every admitted, fitted point.**  From the
+/-- **The artifact passes the located checker at every admitted, fitted point.**  From the
 pins, the admission of the source program at every parameter point meeting the row's `requires`
 (`Admission.main_admitted`) and the layout, with no per-point computation: the hypotheses are among
 those of `artifact_meets_spec_e2e`.  With `locatedGround_trace_eq` it makes every located
@@ -266,7 +266,7 @@ theorem artifact_checked
     (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    (hreq : SProp'.holds CxFullLeaves.cxNewDefs (F + 6) c CxTop.sTop.requires)
+    (hreq : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c FormalRV.Audit.CainXu2026.CxTop.sTop.requires)
     (D Bmax Rmax ab mb ma : Nat)
     (hdata : v "ctrlWire" + 1 + v "recSlots" ≤ D)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
@@ -277,7 +277,7 @@ theorem artifact_checked
       cxArtifact.prog = true := by
   -- the row's layout, by the audit's own decoders
   have htop : SProp'.holds cxDefs (F + 6) c cxTopReq.requires :=
-    (CxTop.top_req_iff (F + 6) c).mp hreq
+    (FormalRV.Audit.CainXu2026.CxTop.top_req_iff (F + 6) c).mp hreq
   have htop5 : SProp'.holds cxDefs ((F + 1) + 5) c cxTopReq.requires := htop
   have htop3 : SProp'.holds cxDefs ((F + 3) + 3) c cxTopReq.requires := htop
   have hg := HoareModExpInputLayout.topGeometry_of_top (F + 1) c v hv htop5
@@ -308,12 +308,7 @@ theorem artifact_checked
   rw [hLp, hTp] at h
   exact h
 
-/-- The value of the printed `2 * L`. -/
-theorem twice_value (de : DefEnv) (F : Nat) (c : Ctx) (x : SExpr) :
-    (SExpr.evalF de F c (.mul (.lit 2) x)).re = 2 * (SExpr.evalF de F c x).re := by
-  simp [SExpr.evalF]
-
-/-- ★★★★★★★ **`CainXu2026.qppm` meets its own printed `spec program:` row on a machine with
+/-- **`CainXu2026.qppm` meets its own printed `spec program:` row on a machine with
 located logical errors**, as parsed from the file.
 
 At every parameter point meeting the row's parsed `requires`, with the context's `synthEps` table
@@ -361,7 +356,7 @@ theorem artifact_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (v "dim") → Square (v "dim")),
       LocatedGround rs (ctPolicy aenv) cxArtifact.gadgets f F' aenv (v "dim") ab mb ma env
         cxArtifact.prog N V →
-      LocatedRow cxRow cxRow_defs (F + 6)
+      NoisyRow cxRow cxRow_defs (F + 6)
         (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nL)
           (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nT) (V : ℂ))
         (v "dim") D (pool ma mb (mb + r)) cxRow_traceNormError N := by
@@ -391,7 +386,7 @@ theorem artifact_meets_printed_spec
   have hnE : toN (SExpr.evalF cxRow_defs (F + 6) cN (.add (.var "ehL") (.var "nA"))) =
       v "nA" + v "ehL" := by
     rw [evalF_add_nat _ _ _ _ _ (v "ehL") (v "nA") (by rw [evalF_var_any, hvN "ehL" (by decide)])
-      (by rw [evalF_var_any, hvN "nA" (by decide)]), FormalRV.QParamSpec.BasisRail.toN_cast,
+      (by rw [evalF_var_any, hvN "nA" (by decide)]), toN_natCast,
       Nat.add_comm]
   have hbound := bitBound_ge_weight cxRow_defs (F + 6) cN _ (v "nA" + v "ehL") (v "nA")
     ctDepthEps hnE (hvN "nA" (by decide)) hsyn
@@ -416,19 +411,19 @@ theorem artifact_meets_printed_spec
   -- the record base, the outcome window, and the row
   have hbase : c.recBase = v "ctrlWire" + 1 := by
     obtain ⟨width, hw, hc⟩ := hrecord
-    rw [show CxTop.sTop.qWidth = some (.add (.var "ctrlWire") (.lit 1)) from rfl,
+    rw [show FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth = some (.add (.var "ctrlWire") (.lit 1)) from rfl,
       Option.some.injEq] at hw
     subst hw
     rw [hc, evalF_add_nat _ _ _ _ _ (v "ctrlWire") 1 (by rw [evalF_var_any, hv])
-      (by rw [evalF_lit_any]), FormalRV.QParamSpec.BasisRail.toN_cast]
-  have htop := (CxTop.top_req_iff (F + 6) c).mp hreq
+      (by rw [evalF_lit_any]), toN_natCast]
+  have htop := (FormalRV.Audit.CainXu2026.CxTop.top_req_iff (F + 6) c).mp hreq
   have hd := outcomes_on_data F c v D hv hbase htop hdata
   have hdN := (outcomesOnData_congr cxRow_defs locNames hde (F + 6) cN c hagree D _ hfo).mpr hd
-  have hne : NoNe CxTop.sTop.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + 2 * (SExpr.evalF cxRow_defs (F + 6) cN lsumE).re ≤
+  have hne : NoNe FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
+  have hEt : ε + 2 * (SExpr.evalF cxRow_defs (F + 6) cN SpecText.programLterm).re ≤
       boundValue cxRow_defs (F + 6) cN cxRow_traceNormError := by
     rw [row_bounds.1]
-    have h2 := twice_value cxRow_defs (F + 6) cN lsumE
+    have h2 := twice_value cxRow_defs (F + 6) cN SpecText.programLterm
     simp only [boundValue, SExpr.evalF, Complex.add_re] at h2 ⊢
     linarith
   exact locatedRow_ext locNames hde hagree hfa hfe hfo happ cNch hclose
@@ -440,13 +435,13 @@ recoverable (`ehRecoverable(…)`) with probability at least the printed bound m
 `E` the synthesis budget and `L` the located logical-error term `pL * N_L + pT * N_T + pI * N_I`. -/
 theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow cxRow cxRow_defs (F + 6) c dim D pool' cxRow_traceNormError N)
+    (h : NoisyRow cxRow cxRow_defs (F + 6) c dim D pool' cxRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds cxRow_defs (F + 6) c dim cxRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     (SExpr.evalF cxRow_defs (F + 6) c GidneyEkera2021.HoareReadoutEvent.recBound).re -
         (SExpr.evalF cxRow_defs (F + 6) c readBound).re -
-        (SExpr.evalF cxRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF cxRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb cxRow_defs (F + 6) c dim (N ρ) GidneyEkera2021.HoareReadoutEvent.eventRec).re :=
     by
   have h2 := (h.2.2 ρ hv ha hcl).2
@@ -467,12 +462,12 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
 #verify_clean noise_tables
 #verify_clean noise_program
 #verify_clean artifact_meets_printed_spec
-/-- ★★ **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
+/-- **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
 with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − L`, the names `ehM, ehL, ehA,
 ehR0, ehB` read in the row's context. -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow cxRow cxRow_defs (F + 6) c dim D pool' cxRow_traceNormError N)
+    (h : NoisyRow cxRow cxRow_defs (F + 6) c dim D pool' cxRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds cxRow_defs (F + 6) c dim cxRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)
@@ -481,7 +476,7 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
     (hB : c.lookupVar "ehB" = (B : ℂ)) :
     1 - FormalRV.Shor.EkeraHastad.Recover.ehTail ℓ m A r - 1 / 2 ^ B -
         (SExpr.evalF cxRow_defs (F + 6) c readBound).re -
-        (SExpr.evalF cxRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF cxRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb cxRow_defs (F + 6) c dim (N ρ) GidneyEkera2021.HoareReadoutEvent.eventRec).re := by
   have h1 := success_probability h ρ hv ha hcl
   have hdefs : cxRow_defs = cxDefs := rfl

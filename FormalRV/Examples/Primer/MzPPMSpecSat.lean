@@ -3,11 +3,12 @@ import FormalRV.Examples.DJ.ParsedArtifacts
 import FormalRV.QParamPPM.MeasureResetCore
 import FormalRV.QParamSpecPPM.Semantics.WriterArmVacuity
 import FormalRV.QParamSpecPPM.Surface.FromQppm
+import FormalRV.QParamPPM.Quarter.QuarterRotPin
 
 /-!
 # `mz` ⊨ ITS `.qppm` SPEC — the first `ppmSpecSat` row closed by LOCAL PPM correctness
 
-★★★★ **WHAT THIS FILE PROVES.**  The gadget `mz(q0, cb)` of `primer.qppm` (and, byte for
+**WHAT THIS FILE PROVES.**  The gadget `mz(q0, cb)` of `primer.qppm` (and, byte for
 byte, of `DJ.qppm`) is
 
     measure Z[q0] -> c[cb]; if c[cb] { frame X[q0] }
@@ -20,24 +21,24 @@ and its parsed spec block `mz` (`Primer/SpecTargets.lean`) says: under
 applied to the COMPILED circuit — no branch enumeration, no vector calculation, one support
 transformer per leaf.
 
-★ THE ARTIFACT IS THE OBJECT.  `mzBodyP` is pinned (`mz_body_in_primer`, `mz_body_in_dj`) to the
+THE ARTIFACT IS THE OBJECT.  `mzBodyP` is pinned (`mz_body_in_primer`, `mz_body_in_dj`) to the
 gadget body the PARSER produced, and `mz_lowers` pins the lowering of THAT body through
 `toCircFreshInlined` + `Circ.toBaseCom` to `mzComC`.  Nothing here transcribes the `.qppm` by hand
 as the object under proof; the transcriptions are checked against the parse by `decide`/`rfl`.
 
-⚠⚠ **THE ROW IS FALSE FOR AN ARBITRARY `measAnc`.**  `measP` borrows the measurement ancilla
+**THE ROW IS FALSE FOR AN ARBITRARY `measAnc`.**  `measP` borrows the measurement ancilla
 `measAnc` as the target of a CNOT ladder; if the compiler were told to use `q0`'s own wire, or a
 wire outside `dim`, the channel is wrong or ZERO.  The main theorem therefore takes the hypothesis
 `hma` (in range, distinct from `q0` and `cb`), and `mz_ppmSpecSat_at_cb_succ` discharges it from the
 parsed `requires` at the canonical placement `measAnc := cb + 1` — the `cb + 2 ≤ dim` conjunct is
 EXACTLY the room for that ancilla.
 
-⚠⚠ **THE CLEANLINESS OF THE OTHER WIRES IS SUPPLIED BY THE SPEC LANGUAGE, NOT ASSUMED.**  The
+**THE CLEANLINESS OF THE OTHER WIRES IS SUPPLIED BY THE SPEC LANGUAGE, NOT ASSUMED.**  The
 `assumes` ket names only `q[q0]`; `Ket.toVec` starts from the all-`false` basis function, so every
 wire the ket does not name is `|0⟩` — `mz_input_clean` proves that for any `k ≠ q0`, which is what
 lets the ancilla `measAnc` and the record `cb` enter `mz_lands_in_zero` clean.
 
-⚠ **NON-VACUITY, TWICE.**  `mz_is_satisfiable` exhibits a point of the `requires`;
+**NON-VACUITY, TWICE.**  `mz_is_satisfiable` exhibits a point of the `requires`;
 `mz_vacuous_when_measAnc_out_of_range` shows the companion defect the handoff warned about: at
 `dim ≤ measAnc` the channel is identically `0` and the writer arm holds for NOTHING
 (`WriterArmVacuity`), so a row stated without `hma` would be provable there and empty.
@@ -65,25 +66,25 @@ open FormalRV.Examples.Primer.SpecTargets (mz mz_defs)
 open FormalRV.Examples.DJ.ArtifactIsTheCompilation (djQppm)
 open Matrix
 
-/-! ## §1 THE ARTIFACTS — the gadget body, pinned to BOTH parses -/
+/-! ## §1 The artifacts — the gadget body, pinned to both parses -/
 
 qppm_file_def primerQppm from "FormalRV/Examples/Primer/primer.qppm"
 
-/-- The body of `mz(q0, cb)` as the parser produces it.  ⚠ A transcription — pinned below. -/
+/-- The body of `mz(q0, cb)` as the parser produces it.  A transcription — pinned below. -/
 def mzBodyP : QParamPPMAST :=
   .app (.measP [⟨.var "q0", .z, .q⟩] ⟨.var "cb", .c⟩)
        (.cond ⟨.var "cb", .c⟩ (.frameP [⟨.var "q0", .x, .q⟩]))
 
-/-- ★ `primer.qppm` declares `mz` with exactly this body. -/
+/-- `primer.qppm` declares `mz` with exactly this body. -/
 theorem mz_body_in_primer :
     primerQppm.gadgets.find? (·.name == "mz") = some ⟨"mz", ["q0", "cb"], mzBodyP⟩ := rfl
 
-/-- ★ `DJ.qppm` declares the SAME `mz`, byte for byte (memory: two papers share gadgets, so
+/-- `DJ.qppm` declares the SAME `mz`, byte for byte (memory: two papers share gadgets, so
 share the proof). -/
 theorem mz_body_in_dj :
     djQppm.gadgets.find? (·.name == "mz") = some ⟨"mz", ["q0", "cb"], mzBodyP⟩ := rfl
 
-/-! ## §2 THE SPEC BLOCK, PINNED -/
+/-! ## §2 The spec block, pinned -/
 
 /-- The `assumes` ket: `cos θ |0⟩_q[q0] + ω(phaseNum/phaseDen)·sin θ |1⟩_q[q0]`. -/
 def mzKet : Ket :=
@@ -104,7 +105,7 @@ theorem mz_requires_pin :
           (SProp'.and (.cmp .le ((SExpr.var "cb").add (.lit 2)) (.var "dim"))
             (.cmp .le ((SExpr.var "q0").add (.lit 1)) (.var "cb")))) := rfl
 
-/-! ## §3 THE LOWERING, PINNED — `mzBodyP` compiles to `mzComC` -/
+/-! ## §3 The lowering, pinned — `mzBodyP` compiles to `mzComC` -/
 
 /-- The `Circ` that `toCircFreshInlined` produces from `mzBodyP` (fuel `8`, as every template
 uses — `inlineCalls` recurses on the fuel, so it must be a literal). -/
@@ -116,7 +117,7 @@ def mzCirc (ma : GExpr) : Circ :=
                                (.seq .skip .skip)))))
        (.cif (.var "cb") (.seq .skip (.X (.add (.lit 0) (.var "q0")))))
 
-/-- ★★★ **THE COMPILER OUTPUT IS `mzComC`** at the wires the environment names.  This is the pin
+/-- **THE COMPILER OUTPUT IS `mzComC`** at the wires the environment names.  This is the pin
 that `MeasureResetCore` §6 owed: `mzComC` is not a hand-built circuit but the image of the parsed
 gadget under the lowering. -/
 theorem mz_lowers (genv : PPMGadgetEnv) (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
@@ -130,9 +131,9 @@ theorem mz_lowers (genv : PPMGadgetEnv) (aenv : ArrEnv) (dim : Nat) (env : VarEn
   simp only [mzCirc, Circ.toBaseCom, nexpr_eval, Nat.zero_add]
   rfl
 
-/-! ## §4 READING THE PARSED `requires` -/
+/-! ## §4 Reading the parsed `requires` -/
 
-/-- What the `requires` says at a point of `ctxOfEnv`, in ℕ.  ⚠ Read off the PARSE
+/-- What the `requires` says at a point of `ctxOfEnv`, in ℕ.  Read off the PARSE
 (`mz_requires_pin`), not restated. -/
 theorem mz_pre_reads (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : ArrEnv)
     (hpre : mz.pre de fuel (ctxOfEnv dim env)) :
@@ -148,31 +149,19 @@ theorem mz_pre_reads (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : ArrEn
   have hlc := ctxOfEnv_lookupVar dim env aenv "cb" (by decide)
   have hd : (ctxOfEnv dim env).lookupVar "dim" = ((dim : ℕ) : ℂ) := rfl
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hlq, hlc, hd] at hq hcb hqc
-  -- ⚠ a `.lit 2` evaluates to the CAST `((2 : ℕ) : ℂ)`, so fold the sum back into ℕ before `toI`.
+  -- a `.lit 2` evaluates to the CAST `((2 : ℕ) : ℂ)`, so fold the sum back into ℕ before `toI`.
   simp only [← Nat.cast_add, toI_natCast] at hq hcb hqc
   omega
 
-/-! ## §5 SMALL BASIS FACTS (restated locally — their home `Primer/StabArm.lean` sits on a
+/-! ## §5 Small basis facts (restated locally — their home `Primer/StabArm.lean` sits on a
 broken import chain; see the session handoff) -/
 
--- `setAt_ne` lives beside `setAt` in `QParamSpec/QParamAst.lean`.
+-- `setAt_ne` lives beside `setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`.
 
 -- `proj_false_on_denote_sum` (`proj w false` fixes a sum of basis vectors all `false` at `w`) lives
 -- in `Core/GateDecompositions.lean`.
 
-/-- A pure state whose vector is fixed by `proj k b` has support at `k = b`. -/
-theorem suppAt_outer (dim k : Nat) (b : Bool) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
-    (hv : BaseUCom.proj k dim b * v = v) : SuppAt dim k b (v * vᴴ) := by
-  have hv' : vᴴ * BaseUCom.proj k dim b = vᴴ := by
-    have := congrArg conjTranspose hv
-    rwa [Matrix.conjTranspose_mul, BaseUCom.proj_conjTranspose] at this
-  show BaseUCom.proj k dim b * (v * vᴴ) * BaseUCom.proj k dim b = v * vᴴ
-  calc BaseUCom.proj k dim b * (v * vᴴ) * BaseUCom.proj k dim b
-      = (BaseUCom.proj k dim b * v) * (vᴴ * BaseUCom.proj k dim b) := by
-        simp only [Matrix.mul_assoc]
-    _ = v * vᴴ := by rw [hv, hv']
-
-/-- ★ **THE SPEC LANGUAGE PINS EVERY UNNAMED WIRE TO `|0⟩`.**  `Ket.toVec` starts from the
+/-- **THE SPEC LANGUAGE PINS EVERY UNNAMED WIRE TO `|0⟩`.**  `Ket.toVec` starts from the
 all-`false` basis function and `mzKet` writes only `q0`, so the input is supported at `false` on
 every other in-range wire. -/
 theorem mz_input_clean (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : ArrEnv)
@@ -180,7 +169,7 @@ theorem mz_input_clean (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : Arr
     SuppAt dim k false
       (Ket.toVec de fuel (ctxOfEnv dim env) dim mzKet
         * (Ket.toVec de fuel (ctxOfEnv dim env) dim mzKet)ᴴ) := by
-  apply suppAt_outer
+  apply FormalRV.QParamPPM.QuarterRotPin.suppAt_outer_of_proj_fix
   have hq0 : toN (SExpr.evalF de fuel (ctxOfEnv dim env) (.var "q0"))
       = (GExpr.var "q0").eval env aenv := by
     simp only [SExpr.evalF, ctxOfEnv_lookupVar dim env aenv "q0" (by decide), toN, toI_natCast,
@@ -200,7 +189,7 @@ theorem mz_input_clean (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : Arr
   · exact setAt_ne (fun _ => false) _ k false hkq
   · exact setAt_ne (fun _ => false) _ k true hkq
 
-/-! ## §6 THE ROW -/
+/-! ## §6 The row -/
 
 /-- The writer projector of `|0⟩_q[q0]` is the single-wire projector at `q0`. -/
 theorem mz_writer_proj (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : ArrEnv) :
@@ -214,7 +203,7 @@ theorem mz_writer_proj (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : Arr
       * BaseUCom.proj (0 + toN (SExpr.evalF de fuel (ctxOfEnv dim env) (.var "q0"))) dim false = _
   rw [hq0, Nat.zero_add, Matrix.one_mul]
 
-/-- ★★★★ **`mz` ⊨ ITS SPEC**, for every measurement-ancilla placement that is in range and off
+/-- **`mz` ⊨ ITS SPEC**, for every measurement-ancilla placement that is in range and off
 the two wires the gadget names.  The proof is one support transformer (`mz_lands_in_zero`) on
 the pinned compilation. -/
 theorem mz_ppmSpecSat_of_measAnc (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv)
@@ -255,7 +244,7 @@ theorem mz_ppmSpecSat_of_measAnc (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv
     (mz_input_clean de fuel dim env aenv _ hma1 hma2)
     (mz_input_clean de fuel dim env aenv _ (by omega) (by omega))
 
-/-- ★★★ **AT THE CANONICAL PLACEMENT `measAnc := cb + 1`** the hypothesis is the parsed
+/-- **AT THE CANONICAL PLACEMENT `measAnc := cb + 1`** the hypothesis is the parsed
 `requires`: `cb + 2 ≤ dim` is the room for the ancilla and `q0 + 1 ≤ cb` keeps it off `q0`. -/
 theorem mz_ppmSpecSat_at_cb_succ (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv)
     (aenv : ArrEnv) (ab mb : GExpr) :
@@ -263,12 +252,12 @@ theorem mz_ppmSpecSat_at_cb_succ (de : DefEnv) (fuel : Nat) (genv : PPMGadgetEnv
   apply mz_ppmSpecSat_of_measAnc
   intro dim env hpre
   obtain ⟨hq, hcb, hqc⟩ := mz_pre_reads de fuel dim env aenv hpre
-  -- ⚠ `simp only [nexpr_eval]` would also open the `.var` arms and desynchronise the atoms.
+  -- `simp only [nexpr_eval]` would also open the `.var` arms and desynchronise the atoms.
   rw [show (GExpr.add (.var "cb") (.lit 1)).eval env aenv = (GExpr.var "cb").eval env aenv + 1
         from rfl]
   omega
 
-/-! ## §7 NON-VACUITY -/
+/-! ## §7 Non-vacuity -/
 
 /-- The `requires` is inhabited: `dim = 3`, `q0 = 0`, `cb = 1`, `phaseDen = 1`. -/
 theorem mz_is_satisfiable (de : DefEnv) (fuel : Nat) : ppmSpecSat_nonvacuous mz de fuel := by
@@ -280,7 +269,7 @@ theorem mz_is_satisfiable (de : DefEnv) (fuel : Nat) : ppmSpecSat_nonvacuous mz 
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     simp [SProp'.holds, CmpOp.rel, SExpr.evalF, ctxOfEnv, Ctx.lookupVar, toI]
 
-/-- ⚠⚠ **THE COMPANION DEFECT.**  With the measurement ancilla OUT OF RANGE the compiled channel
+/-- **THE COMPANION DEFECT.**  With the measurement ancilla OUT OF RANGE the compiled channel
 is identically zero, so the writer arm holds for nothing — a row stated without `hma` would be
 "proved" here and mean nothing (`WriterArmVacuity`). -/
 theorem mz_vacuous_when_measAnc_out_of_range (dim q c ma : Nat) (hma : dim ≤ ma)

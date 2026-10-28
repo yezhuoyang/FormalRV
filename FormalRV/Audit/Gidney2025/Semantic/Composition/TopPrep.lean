@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopQftBr
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCanon
 
 /-!
-The framed `gGradientPrep` row as the entry into the gradient frame. The row, polarized over its
-amplitude table, sends a pair of members with a clear gradient band to the pair dressed by the
-fixed gradient unitary `gU`; read in the frame, the stage moves no label.
+# Gradient preparation as the entry into the gradient frame
+
+This module reads the framed `gGradientPrep` row as the entry into the gradient frame. The row,
+polarized over its amplitude table, sends a pair of members with a clear gradient band to the pair
+dressed by the fixed gradient unitary `gU` (`gp_vec`, `gp_row`, `gp_pair`); read in the frame `frameP`,
+the stage moves no label (`prep_stage`).
 -/
 
 set_option autoImplicit false
@@ -60,16 +63,16 @@ theorem gp_req (F dim A M : Nat) (c : Ctx) (h : GradientPrepFramed.Vals dim A M 
     (.allLt "k" (.var "g") (.cmp .lt
       (.add (.add (.var "gradBase") (.mul (.lit 3) (.var "k"))) (.lit 1))
       (.var "dim"))))
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.hM) hM,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.hM) hM,
     ?_⟩
   intro i hi
   rw [valN_toN (valN_var _ _ _ _ _ h.hM)] at hi
   have hk := h.bind "k" (by decide) (by decide) (by decide) (i : ℂ)
   have hki : (c.withVar "k" (i : ℂ)).lookupVar "k" = (i : ℂ) :=
     lookupVar_withVar_shadows _ _ _
-  exact holds_lt _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ hk.hA) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-      (valN_var _ _ _ _ _ hki))) (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hk.hd)
+  exact holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ hk.hA) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+      (valN_var _ _ _ _ _ hki))) (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hk.hd)
     (by have := hfit i hi; omega)
 
 section prep
@@ -139,7 +142,7 @@ theorem gp_pair (z z' : Nat) (hz : z < 2 ^ dim) (hz' : z' < 2 ^ dim) :
   rw [hd z hz, hd z' hz'] at hp
   exact hp
 
-/-- ★ the entry into the gradient frame moves no admitted label -/
+/-- the entry into the gradient frame moves no admitted label -/
 theorem prep_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hB : ∀ w ∈ B, w < dim) (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w)
     (hBoff : ∀ q ∈ B, ∀ i, i < M → wire A i ≠ q)
@@ -168,7 +171,7 @@ theorem prep_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
     rw [star_one, mul_one, one_smul]
     have e : outerOf dim f g = outerOf dim (lin dim A M (bitWord f dim))
         (lin dim A M (bitWord g dim)) :=
-      OnePrimeFramed.outerOf_congr_below _ _ _ _ _ (fun q hq ↦ (hcanon f hf q hq).symm)
+      HoareUnloop3Coherent.outerOf_congr _ _ _ _ (fun q hq ↦ (hcanon f hf q hq).symm)
         (fun q hq ↦ (hcanon g hg q hq).symm)
     rw [e, frameP_apply, gp_pair F dim A M c h hM hfit C hblock _ _ (bitWord_lt _ _)
       (bitWord_lt _ _)]
@@ -179,7 +182,7 @@ theorem prep_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
     (fun w hw ↦ absurd hw List.not_mem_nil) S amp lab rho I Adm hAdm hlab
     (frameP dim A M C) (frameP_psd dim A M C) (fun _ ↦ 1) id (fun _ _ _ _ ↦ rfl)
     (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ hag w hw hwB ↦ hag w hw hwB) (fun _ _ _ _ _ ↦ rfl) rows
-  exact HoareLoop1Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
 
 end prep
 

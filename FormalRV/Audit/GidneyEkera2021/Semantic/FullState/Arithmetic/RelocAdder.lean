@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.UmaChain
 
+/-!
+# Full-state row of `relocAdder` from its two chain rows
+
+This module parses the `relocAdder` gadget of `GE2021.prog` and proves its row from its two callees'
+rows only. `adder_parsedCall` uses each half through its parsed call theorem (`chain_parsedCall` for the
+MAJ chain, `uchain_parsedCall` for the reverse UMA chain); the MAJ row's output word is the UMA row's
+input word, so the rows compose as stated. `adder_rowAction` is the composite's action.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -25,7 +34,7 @@ theorem adder_assumes : newAdder.assumes = some { ket := fullKet chainP } := rfl
 theorem adder_ensures : newAdder.ensures = some { ket := fullKet addQ } := rfl
 theorem adder_requires : newAdder.requires = newChain.requires := rfl
 
-/-- ★★ **`relocAdder` FROM THE TWO CHAIN ROWS.** Each half is used only through its parsed call
+/-- **`relocAdder` FROM THE TWO CHAIN ROWS.** Each half is used only through its parsed call
 theorem; the MAJ row's output word is the UMA row's input word, so the rows compose as stated. -/
 theorem adder_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
     (hc : ChainCtx c dim n accBase addBase) (aenv : ArrEnv) (env venv : List (String × Nat)) :

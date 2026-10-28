@@ -1,22 +1,14 @@
-/-
-  FormalRV.Resource.PPMCount
-  ──────────────────────────
-  The canonical, INDEPENDENT resource counters for the PPM program IR
-  (`PPM/Syntax/Program.lean` — John's `c2 = Measure X[0]Z[1]X[3]` /
-  `if c2 == 1 then …` syntax).
-
-  Same discipline as the rest of `Resource/`: this file imports ONLY the leaf
-  IR (which itself imports nothing), never a semantics, compiler, or gadget
-  builder — so a count theorem `countMeas (compilePPM g) = n` cannot fudge the
-  count; the number is forced by the program's syntax tree, and a skeptic can
-  `#eval` the counters on any constructed program without reading a proof.
-
-  TIME counters: measurements, corrections (statements and worst-case fired
-  frame ops), magic-state consumption (T / CCZ).  SPACE: the IR's own
-  `PPMProg.width` (qubits) and `PPMProg.cwidth` (classical outcome slots) are
-  re-exposed through the same interface.
--/
 import FormalRV.PPM.Syntax.Program
+
+/-!
+# Resource counters for the PPM program IR
+
+This module defines independent counters for the PPM program IR, importing only that IR: measurements
+(`countMeas`), corrections (`countCorrect`) and magic-state consumption (`countMagicT`, `countMagicCCZ`,
+`countMagic`), built from per-statement counters. It proves that each counter is additive over program
+concatenation (`countMeas_append` and the others) and that the classical width equals the measurement
+count (`cwidth_eq_countMeas`).
+-/
 
 namespace FormalRV.Resource
 

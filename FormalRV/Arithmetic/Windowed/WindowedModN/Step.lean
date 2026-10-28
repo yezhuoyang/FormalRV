@@ -1,9 +1,18 @@
-/- WindowedModN — §7 per-window mod-N lookup-add step + full circuit.
-   Part of `WindowedModN` (the `WindowedModN.lean` shim re-exports all parts). -/
 import FormalRV.Arithmetic.Windowed.WindowedModN.Reduction
 
+/-!
+# Per-window mod-N lookup-add step and the full mod-N windowed circuit
+
+This module, part of `WindowedModN`, defines the circuits of the per-window mod-N multiplier on the Cuccaro
+layout of the product-adder multiplier plus one comparison flag above the y-register.
+`modNLookupAddStep` computes `acc ← (acc + T[v]) mod N` as read, add, unread, `modNReduceFlag`, read,
+`regCompareXor`, unread: the word is cleared before the reduction because the Cuccaro comparator borrows
+the addend register, and re-read so that `regCompareXor` can clear the flag. `windowedModNStep` wraps it in the window copy with table entry `WindowedArith.tableValue`,
+`windowedModNMul` folds the steps, and `windowedModNMulCircuit` fixes the standard layout.
+-/
+
 namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §7. The per-window mod-N lookup-add step and the full circuit.
 

@@ -1,4 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MultiplicationCall
+
+/-!
+# The words of the `gModExpIdealLoaded` multiplication loop
+
+This module defines the words of the multiplication loop of `gModExpIdealLoaded`. Multiplication `m`
+reads exponent window `m` and updates both registers; after `r` of them the registers hold the two
+halves of the production state, the source's `geModState` (`meSN`, `meStN`, layout `MELay`). It proves
+that each multiplication admits and advances the word before it (`me_adm`, `me_step`), and sequences the
+multiplications through any rows that fix and write those words (`me_chainV`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -59,7 +70,7 @@ theorem me_get (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (r z : Nat
   have ⟨hwE, hwM, hb, hnwr, hpw, hwz, hze, hec, hcc, hcbd⟩ := G
   refine ⟨?_, ?_, fun m hm ↦ ?_⟩
   · unfold meStN
-    rw [getRegN_setRegN_out (by omega), getRegN_setRegN_same, Nat.mod_mod]
+    rw [getRegN_setRegN_off (by omega), getRegN_setRegN_same, Nat.mod_mod]
   · unfold meStN
     rw [getRegN_setRegN_same, Nat.mod_eq_of_lt]
     rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos bits)]
@@ -76,7 +87,7 @@ theorem me_get (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (r z : Nat
         Bool.true_and, Bool.true_and, Nat.add_assoc]
     · rw [decide_eq_false hi, Bool.false_and, Bool.false_and]
 
-/-- ★ multiplication `m` takes the word before it to the word before `m + 1` -/
+/-- multiplication `m` takes the word before it to the word before `m + 1` -/
 theorem me_step (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat} (hm : m < nM)
     (z : Nat) :
     setRegN (mulQN T bits pb wb az (nW * lwS wE wM) ctrl (xw + m * wE) m nW tSize wE wM
@@ -118,7 +129,7 @@ theorem me_step (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat}
     simp (disch := omega) only [maPreN, maClrN, testBit_setRegN_in, testBit_setRegN_out,
       Nat.zero_testBit, Nat.sub_self]
 
-/-- ★ multiplication `m` admits the word before it -/
+/-- multiplication `m` admits the word before it -/
 theorem me_adm (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) {m : Nat} (hm : m < nM)
     (z : Nat) :
     maPreN bits pb wb az (nW * lwS wE wM) ctrl (cb + m * (2 * nW * laM (wE + wM) W))
@@ -220,7 +231,7 @@ theorem me_final (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (z : Nat
   rw [Nat.add_sub_cancel_left, setRegN_comm (b := cb) (b' := pb) (Or.inr (by omega)),
     setRegN_comm (b := cb) (b' := wb) (Or.inr (by omega))]
 
-/-- ★ the multiplications in sequence, each read through any row that fixes the word before it
+/-- the multiplications in sequence, each read through any row that fixes the word before it
 and writes the word after it, on inputs precomposed with `v` -/
 theorem me_chainV (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (C : Nat → BaseCom dim)
     (inp out : Nat → Nat → Nat)

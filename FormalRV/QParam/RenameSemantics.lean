@@ -28,7 +28,7 @@ section
 
 variable {dim : Nat} (σ : Equiv.Perm (Fin dim))
 
-/-- ★★ **Renaming a circuit's wires conjugates its matrix.** -/
+/-- **Renaming a circuit's wires conjugates its matrix.** -/
 theorem uc_eval_renameWires :
     ∀ u : BaseUCom dim,
       uc_eval (UCom.renameWires (permWire σ) u) = permOp σ * uc_eval u * (permOp σ)ᴴ
@@ -47,7 +47,7 @@ theorem uc_eval_renameWires :
   | .app3 _ _ _ _ => by
       simp only [UCom.renameWires, uc_eval, Matrix.mul_zero, Matrix.zero_mul]
 
-/-- ★★★ **Renaming a program's wires conjugates its channel.** -/
+/-- **Renaming a program's wires conjugates its channel.** -/
 theorem c_eval_renameWires :
     ∀ (C : BaseCom dim) (ρ : DensityMat dim),
       c_eval (Com.renameWires (permWire σ) C) (permOp σ * ρ * (permOp σ)ᴴ) =

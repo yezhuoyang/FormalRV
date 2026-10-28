@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.ObsLeaves
+import FormalRV.Descent.Passes.Observable.ObsLeaves
 import FormalRV.Descent.Passes.SpecTransport
 import FormalRV.QParamPPM.MeasureResetCore
 import Mathlib.Analysis.Matrix.Spectrum
@@ -36,7 +36,7 @@ variable {dim : Nat}
 
 /-! ## The trace norm of a Hermitian matrix -/
 
-/-- ★ **The trace norm** `‖A‖₁ = Σ |λᵢ(A)|` of a Hermitian matrix. -/
+/-- **The trace norm** `‖A‖₁ = Σ |λᵢ(A)|` of a Hermitian matrix. -/
 noncomputable def traceNorm {A : Square dim} (hA : A.IsHermitian) : ℝ :=
   ∑ i, |hA.eigenvalues i|
 
@@ -76,7 +76,7 @@ theorem trace_mul_diagonal' (N : Square dim) (d : Fin (2 ^ dim) → ℂ) :
     (N * diagonal d).trace = ∑ i, N i i * d i := by
   simp [Matrix.trace, Matrix.mul_diagonal]
 
-/-- ★ **Hölder**: an observable sees at most the trace norm. -/
+/-- **Hölder**: an observable sees at most the trace norm. -/
 theorem trace_obs_le {O A : Square dim} (hO : Obs O) (hA : A.IsHermitian) :
     ‖(O * A).trace‖ ≤ traceNorm hA := by
   set U := (hA.eigenvectorUnitary : Square dim)
@@ -173,15 +173,6 @@ theorem two_by_two (V : Matrix (Fin 2) (Fin 2) ℂ) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [proj0, proj1, σx]
 
-theorem σx_proj1 : σx * proj1 = proj0 * σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, proj1, σx, Matrix.mul_apply]
-
-theorem σx_proj0 : σx * proj0 = proj1 * σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, proj1, σx, Matrix.mul_apply]
-
-theorem σx_conjTranspose : σxᴴ = σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [σx]
-
 /-- The dual of a reset commutes with the wire's projectors and its flip. -/
 theorem reset_dual_comm {R : Type*} [Ring R] {P0 P1 X M : R}
     (h00 : P0 * P0 = P0) (h11 : P1 * P1 = P1) (h01 : P0 * P1 = 0) (h10 : P1 * P0 = 0)
@@ -201,7 +192,7 @@ theorem reset_dual_comm {R : Type*} [Ring R] {P0 P1 X M : R}
       hXX, hX0, hX1, mul_zero, add_zero, zero_add, mul_one]
   exact add_comm _ _
 
-/-- ★ **The dual of resetting wire `w` is trivial on `w`**: resetting forgets the wire, so an
+/-- **The dual of resetting wire `w` is trivial on `w`**: resetting forgets the wire, so an
 observable seen through it cannot depend on the wire. -/
 theorem commutesAt_dualC_resetAt {w : Nat} (hw : w < dim) (M : Square dim) :
     CommutesAt (dualC (resetAt dim w) M) w := by
@@ -213,15 +204,15 @@ theorem commutesAt_dualC_resetAt {w : Nat} (hw : w < dim) (M : Square dim) :
         uc_eval (BaseUCom.X w : BaseUCom dim)) * BaseUCom.proj w dim true +
       (BaseUCom.proj w dim false)ᴴ * M * BaseUCom.proj w dim false = _
     rw [BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose,
-      FormalRV.QParamPPM.MeasureResetCore.uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
+      uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
     rfl
   have h00 : P0 * P0 = P0 := BaseUCom.proj_mul_proj w dim false
   have h11 : P1 * P1 = P1 := BaseUCom.proj_mul_proj w dim true
   have h01 : P0 * P1 = 0 := BaseUCom.proj_mul_proj_ne w dim false true (by decide)
   have h10 : P1 * P0 = 0 := BaseUCom.proj_mul_proj_ne w dim true false (by decide)
   have hXX : X * X = 1 := by rw [pad_u_mul_pad_u, σx_mul_σx, pad_u_id hw]
-  have hX0 : X * P0 = P1 * X := by rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_proj0]
-  have hX1 : X * P1 = P0 * X := by rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_proj1]
+  have hX0 : X * P0 = P1 * X := by rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_mul_proj0]
+  have hX1 : X * P1 = P0 * X := by rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_mul_proj1]
   obtain ⟨c0, c1, cX⟩ := reset_dual_comm (M := M) h00 h11 h01 h10 hXX hX0 hX1
   intro V
   rw [e]
@@ -236,20 +227,13 @@ theorem commutesAt_dualC_resetAt {w : Nat} (hw : w < dim) (M : Square dim) :
   rw [hV]
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, c0, c1, c0X, c1X]
 
-/-- Resetting a list of device wires: well formed, and fresh on every wire it does not list. -/
-theorem comOK_resetChain : ∀ rs : List Nat, (∀ w ∈ rs, w < dim) → ComOK (resetChain dim rs)
-  | [], _ => ComOK.cskip
-  | w :: t, h =>
-      ComOK.useq (ComOK.meas (h w (by simp)) (ComOK.embedU (UCom.WellTyped.app1 (h w (by simp))))
-        ComOK.cskip) (comOK_resetChain t fun v hv ↦ h v (by simp [hv]))
-
 theorem fresh_resetChain (v : Nat) : ∀ rs : List Nat, v ∉ rs → ComFresh v (resetChain dim rs)
   | [], _ => trivial
   | w :: t, h => by
       have hvw : v ≠ w := fun e ↦ h (by simp [e])
       exact ⟨⟨hvw, hvw, trivial⟩, fresh_resetChain v t fun hv ↦ h (by simp [hv])⟩
 
-/-- ★ **The dual of resetting a list of wires is trivial on every one of them.** -/
+/-- **The dual of resetting a list of wires is trivial on every one of them.** -/
 theorem commutesAt_dualC_resetChain :
     ∀ rs : List Nat, (∀ w ∈ rs, w < dim) → ∀ (M : Square dim), ∀ w ∈ rs,
       CommutesAt (dualC (resetChain dim rs) M) w
@@ -270,12 +254,12 @@ def ancWires (D dim : Nat) : List Nat := (List.range dim).filter (fun w ↦ D �
 theorem mem_ancWires {D w : Nat} : w ∈ ancWires D dim ↔ D ≤ w ∧ w < dim := by
   simp [ancWires, and_comm]
 
-/-- ★★★ **`DClose` is the trace norm of the data marginal.**  For Hermitian `X − Y`:
+/-- **`DClose` is the trace norm of the data marginal.**  For Hermitian `X − Y`:
 `sup {|tr (O (X − Y))| : −1 ≤ O ≤ 1, O trivial on anc} ≤ ε  ⟺  ‖Tr_anc (X − Y)‖₁ ≤ ε`. -/
 theorem dClose_iff_traceNormLe {D : Nat} {X Y : Square dim} (hH : (X - Y).IsHermitian) (ε : ℝ) :
     DClose D ε X Y ↔ TraceNormLe (forgetRest dim (ancWires D dim) (X - Y)) ε := by
   have hdev : ∀ w ∈ ancWires D dim, w < dim := fun w hw ↦ (mem_ancWires.mp hw).2
-  have hok := comOK_resetChain (dim := dim) (ancWires D dim) hdev
+  have hok := FormalRV.QParamSpec.BasisForget.comOK_resetChain (dim := dim) (ancWires D dim) hdev
   constructor
   · intro h
     have hA : (forgetRest dim (ancWires D dim) (X - Y)).IsHermitian := c_eval_isHermitian _ hH

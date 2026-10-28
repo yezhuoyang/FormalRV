@@ -10,9 +10,10 @@ The syntax and field meanings are documented in
 
 ## Existing resource certificate commands
 
-For the computed-argument VM example and the direct-extraction boundary, see
-[the caller-scope audit](CALLER_SCOPE_AUDIT.md). It records the distinction between completed
-translation validation and the still-open universal compiler theorem.
+`Compile/Extraction/DirectExtraction` validates a complete direct positive-CSS extraction followed by decode
+against the declared code, its data family, round count, ancilla and syndrome bands and the
+machine's operation durations. This is translation validation of that fragment, not universal
+correctness of the OCaml compiler.
 
 `ResourceCertificateCommand` emits `vm_certificate` from every successful
 `sys_certify_*` invocation. This bundles the existing physical execution certificate with
@@ -157,46 +158,9 @@ Factory-capacity controls now update the redundant scheduling header consistentl
 require `SERVICE_CAPACITY`. This fixes earlier tests that could stop at `HEADER_MISMATCH`
 before exercising the intended resource invariant.
 
-## Remaining end-to-end obligations
+## Proof boundary
 
-This interface does not prove universal correctness of the OCaml QEC compiler.
-The complete VM examples still check primitive physical execution independently; they do not replace that check for arbitrary large programs.
-
-On 2026-09-09, `scripts/vm_audits/audit_system_paper_inputs.py` refused all three current paper artifacts
-with `MISSING_SPEC`: their legacy text has no machine and program specification blocks.
-The script records SHA-256 hashes of the exact byte snapshots sent to the strict parser.
-It performs no execution and claims no paper resource theorem. These inputs must be
-regenerated consistently with explicit machine/factory assumptions and resolved table
-inputs before full physical paper certificates can be constructed. Prepending a default
-machine to legacy schedules would not establish that consistency. Source-level paper
-theorems elsewhere in the repository are distinct from this physical VM obligation.
-
-Reproduce from the repository root:
-
-```text
-python -m unittest discover -s ftq_vm -p "test_*.py"
-dune runtest --root ftq_vm/ocaml
-python scripts/vm_audits/audit_system_paper_inputs.py --output compiler/_scratch/resource-review/PAPER_VM_READINESS.json
-```
-
-The final command intentionally exits with status 1 when an input is refused.
-
-### Quantified pulse work and small scheduled code checks
-
-The small examples exposed and fixed a compiler scheduling defect: local-zero R2 gadget
-frames were summarized before the renderer's address rebasing. Using the existing export
-transformation removes false dependencies and restores real record dependencies. The actual
-optimizer now obtains the verified LP2 parallel schedule at 17400 ns instead of 32800 ns.
-The example README records exact bounds, reproduction commands, and remaining proof boundaries.
-No paper program was changed or newly claimed verified in this work.
-
-### Symbolic mixed-batch bodies
-
-`CallMemoryIterations` preserves global call IDs and canonical event ordering while composing
-local memory proofs.
-
-The independent VM audit covers seven count/epoch combinations through 1002 iterations.
-
-Three additional nested `.sysprog` fixtures vary preparation latency, gate latency, and ancilla
-bandwidth. Their final times are 2000, 4500, and 8750 ns with two qubits. See
-`Examples/GadgetServices/MACHINE_VARIANTS.md`. The updated full VM suite passes 214 tests.
+This interface does not prove universal correctness of the OCaml QEC compiler. The complete VM
+examples still check primitive physical execution independently; they do not replace that check
+for arbitrary large programs. `CallMemoryIterations` preserves global call IDs and canonical event
+ordering while composing local memory proofs.

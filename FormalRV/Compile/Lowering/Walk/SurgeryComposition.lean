@@ -2,9 +2,16 @@ import FormalRV.Compile.Validation.ParentCount
 import FormalRV.Compile.Execution.SurgeryEmission
 import FormalRV.Compile.Source.SourceComposition
 
-/-! Generate local measurement matching from the R1 template and distinct-parent arithmetic.
-No successful protocol check or leaf matching receipt is a premise. Source factor grounding,
-commutation, declared logical bounds and incoming cursor ceilings are local obligations. -/
+/-!
+# Local measurement matching from the R1 template
+
+This module generates local measurement matching from the R1 template and distinct-parent arithmetic:
+`protocol` is the surgery protocol for a target, `width` its merged width (`exact_width`, `width_bound`),
+`checked` its protocol check, and `measurement` the measurement derivation. No successful protocol check or
+leaf matching receipt is a premise. Source factor grounding, commutation, declared logical bounds and incoming
+cursor ceilings are local obligations.
+-/
+
 namespace FormalRV.Compile.SurgeryComposition
 
 open FormalRV.QParamPPM

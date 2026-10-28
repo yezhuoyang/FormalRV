@@ -1,41 +1,20 @@
-/-
-  FormalRV.QEC.Circuit.PhysCircuit — the LOW-LEVEL SYNTACTIC circuit IR of the
-  QEC layer.
+/-!
+# The syntactic physical circuit IR of the QEC layer
 
-  ## Charter (John, 2026-06-10)
+This module defines the low-level physical circuit IR in which syndrome-extraction circuits exist
+as Lean objects: `MeasBasis`, `PhysOp` (basis preparation, CNOT, basis measurement), `PhysCircuit`
+(a list of operations), `CheckBlock` (one ancilla, one CNOT fan over a stabilizer support, one
+measurement), `Round` (a list of check blocks), the check-row supports `rowSupport`, and the Stim
+serialization `toStim`. Every qubit index is a virtual qubit (a bare `Nat`), with no placement,
+routing or time; those belong to the `FormalRV.System` layer. Syndrome and surgery ancillas are
+explicit indices in the syntax, so the counters of `FormalRV/Resource/QECCircuitCount.lean` can
+count them, and the semantics lives in `CircuitSemantics.lean`. The file imports nothing, so the
+resource counters can import it without seeing any gadget constructor or proof.
 
-  The QEC layer creates and verifies the syntactic object needed for
-  fault-tolerant Shor **assuming infinitely many qubits**: every qubit index
-  here is a VIRTUAL qubit (a bare `Nat`), allocation is free, and there is no
-  placement, routing, hardware mapping, or wallclock time.  Whether a finite
-  machine can realise this demand in a given time is the `FormalRV.System`
-  layer's question, not ours.
-
-  ## What this file is
-
-  The minimal physical-operation vocabulary needed so that syndrome-extraction
-  circuits exist as LEAN OBJECTS rather than only as emitted Stim strings
-  (`QEC/LatticeSurgery/StimEmit.lean`):
-
-    * `PhysOp`     — basis preparation (reset), CNOT, basis measurement;
-    * `PhysCircuit`— a sequential list of `PhysOp`s;
-    * `CheckBlock` — the structured unit of syndrome extraction: one ancilla,
-                     one CNOT fan over a stabilizer support, one measurement
-                     (exactly the `RX/CX…/MX` and `R/CX…/M` blocks Stim sees);
-    * `Round`      — a list of check blocks (one syndrome-extraction round);
-    * Stim serialization `toStim`, so the legacy string emitter becomes a
-      serializer OF this IR (bridge theorems in `SyndromeExtraction.lean`).
-
-  Because syndrome ancillas, surgery ancillas, and (later) teleportation
-  ancillas are explicit indices IN the syntax tree, the independent tree-walk
-  counters in `FormalRV/Resource/QECCircuitCount.lean` can count exactly the
-  overhead the top layer neglects.  Semantics (the circuit implements the
-  intended Pauli-product measurement) lives in `CircuitSemantics.lean`.
-
-  This file is a LEAF: it imports nothing, so the resource counters can import
-  it without seeing any gadget constructor or proof (the `Resource/` charter).
-
-  No Mathlib.  Pure Bool / Nat / List.  Decidable everywhere.
+The QEC layer assumes unboundedly many qubits and free allocation; whether a finite machine realises
+the demand in a given time is the `FormalRV.System` layer's question. A `CheckBlock` is exactly the
+`RX/CX…/MX` or `R/CX…/M` block Stim sees, so the string emitter `QEC/LatticeSurgery/StimEmit.lean` is a
+serializer of this IR, with the bridge theorems in `SyndromeExtraction.lean`.
 -/
 
 namespace FormalRV.QEC.Circuit

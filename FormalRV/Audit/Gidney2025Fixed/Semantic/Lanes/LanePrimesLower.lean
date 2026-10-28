@@ -802,7 +802,7 @@ theorem p1_values (cb : Nat) :
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
   simp (disch := decide) [p1, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvP u aenv env hv, pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W,
+    hvP u aenv env hv, pW, OnePrimeFramed.l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, recordStride, Nat.mul_assoc]
   all_goals rfl
 
@@ -814,7 +814,7 @@ theorem p2_values (cb : Nat) :
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
   simp (disch := decide) [p2, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvP u aenv env hv, pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W,
+    hvP u aenv env hv, pW, OnePrimeFramed.l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, recordStride, Nat.mul_assoc]
   all_goals rfl
 
@@ -826,7 +826,7 @@ theorem p3_values (cb t : Nat) :
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
   simp (disch := decide) [p3, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvP u aenv env hv, pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W,
+    hvP u aenv env hv, pW, OnePrimeFramed.l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, recordStride, Nat.mul_assoc]
   all_goals rfl
 
@@ -838,7 +838,7 @@ theorem p4_values (cb t : Nat) :
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
   simp (disch := decide) [p4, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvP u aenv env hv, pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W,
+    hvP u aenv env hv, pW, OnePrimeFramed.l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, recordStride, Nat.mul_assoc]
   all_goals rfl
 
@@ -850,7 +850,7 @@ theorem p5_values (cb : Nat) :
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
   simp (disch := decide) [p5, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvP u aenv env hv, pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W,
+    hvP u aenv env hv, pW, OnePrimeFramed.l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, recordStride, Nat.mul_assoc]
   all_goals rfl
 
@@ -910,7 +910,7 @@ theorem trips_shift (u : String → Nat) (TB : Tables) (aenv : ArrEnv) (tb : Nat
     simp only [ExE.comAsc, c_eval_useq]
     rw [Nat.add_comm 1 m]
 
-/-- ★ the lane prime loop in the parsed order evaluates as the lane prime loop -/
+/-- the lane prime loop in the parsed order evaluates as the lane prime loop -/
 theorem primesCmdR_eval (u : String → Nat) (hu : Concrete.LaneFacts u) (TB : Tables) (aenv : ArrEnv)
     (tb : Nat → Nat) (ρ : DensityMat (u "dim")) :
     c_eval (primesCmdR u TB aenv tb) ρ =
@@ -960,7 +960,7 @@ theorem primes_subst (cb : Nat) : primesDef.body.substE (primesDef.params.zip [.
   rw [primes_body, primesBodyP_shape]; rfl
 
 include hu hT hv hPm1 hPmod in
-/-- ★★★ the parsed call `gPrimesL(cb)` lowers to the lane prime loop in the parsed order -/
+/-- the parsed call `gPrimesL(cb)` lowers to the lane prime loop in the parsed order -/
 theorem primes_call_lower (G : Nat) (cbE : GExpr) (hcb : cbE.eval env aenv = u "cb") :
     (elabAt lGadgets aenv (G + 68) env (.call "gPrimesL" [cbE] .idM)).toBaseCom aenv (u "dim") env 0 =
       some (primesCmdR u TB aenv tb) := by

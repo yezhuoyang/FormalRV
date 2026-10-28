@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareSweep
 import FormalRV.QParamSpec.Basis.RecordStateValidity
 
-/-! The adder's AND-NOT release is not the inverse of the comparator's AND computation.
-The existing measured-release pair rule exposes the residual record-dependent phase. -/
+/-!
+# The adder's AND-NOT release is not the comparator's inverse
+
+This module shows that the adder's AND-NOT release is not the inverse of the comparator's AND computation:
+the measured-release pair rule exposes a residual record-dependent phase (`andnPhase`, `andn_phase_pair`,
+`andn_on_and`). It defines the legacy command (`legacyCommand`, `legacy_lower`), proves that after
+forgetting the records it loses the pair (`legacy_loses_pair`), and gives an explicit counterexample input
+whose output differs (`output_differs`, `legacy_counterex`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -86,13 +93,13 @@ theorem witness_update (a r s : Bool) :
 theorem witness_clear (a r s : Bool) (q : Nat) (hq : q ≠ 3 ∧ q ≠ 9 ∧ q ≠ 10) :
     update (witness a r s) q false = witness a r s := by
   have hz : witness a r s q = false := by simp [witness, hq.1, hq.2.1, hq.2.2]
-  simpa only [hz] using FormalRV.Examples.MeasAdder.Spec.update_self (witness a r s) q
+  simpa only [hz] using update_self (witness a r s) q
 
 theorem cx_inert (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hne : c ≠ t)
     (f g : Nat → Bool) (hf : f c = false) (hg : g c = false) :
     c_eval (.embedU (BaseUCom.CNOT c t) : BaseCom dim) (outerOf dim f g) = outerOf dim f g := by
   rw [embedU_CNOT_pair dim c t hc ht hne, one_smul]
-  simp only [hf, hg, Bool.xor_false, FormalRV.Examples.MeasAdder.Spec.update_self]
+  simp only [hf, hg, Bool.xor_false, update_self]
 
 theorem first_release_pair (a b r : Bool) :
     c_eval (maFirstRevComAt 11 0 10) (outerOf 11 (witness a r false) (witness b r false)) =
@@ -134,8 +141,7 @@ noncomputable def legacyCommand : BaseCom 11 :=
       (.useq (.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) 8))
         (.useq (.embedU (BaseUCom.CNOT 5 8)) (maRevCom 11 0 9))))
 
-/-- The old parsed body, retained only as a regression witness. The pre-repair source
-hash and checked binding are recorded in `tmp/comparator-before-repair.json`. -/
+/-- The comparator's parsed body before its repair, kept as a regression witness. -/
 def legacyBody : Circ :=
   Circ.seq
             (Circ.call "gidneyForward" [.var "n"] MapExpr.idM)
@@ -158,14 +164,14 @@ theorem legacy_lower :
   rfl
 
 theorem witness_forward (a r s : Bool) :
-    FormalRV.BQAlgo.Gate.applyNat (HoareForwardSource.forwardGate 0) (witness a r s) =
+    FormalRV.Arithmetic.Gate.applyNat (HoareForwardSource.forwardGate 0) (witness a r s) =
       witness a r s := by
   funext q
   by_cases h3 : q = 3 <;> by_cases h9 : q = 9 <;> by_cases h10 : q = 10 <;>
     simp_all [HoareForwardSource.forwardGate, HoareForwardSource.propGate,
       HoareForwardSource.propCellGate, HoareForwardSource.firstGate,
       HoareForwardSource.lastGate, FormalRV.QParamSpec.BasisRail.ascGate,
-      FormalRV.BQAlgo.Gate.applyNat, witness, update]
+      FormalRV.Arithmetic.Gate.applyNat, witness, update]
 
 theorem legacy_pair (a b : Bool) :
     c_eval legacyCommand (outerOf 11 (witness a false false) (witness b false false)) =

@@ -49,7 +49,7 @@ dune exec test/selector_bands.exe -- --export ../FormalRV/Examples/SelectorTrans
 From the repository root, run the selector audit with:
 
 ```text
-python -m unittest ftq_vm.test_selector_transport
+python3 -m unittest ftq_vm.test_selector_transport
 ```
 
 These results close this selector
@@ -63,7 +63,7 @@ Validation at this checkpoint: the complete OCaml test suite,
 From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_selector_transport
+python3 -m unittest ftq_vm.test_selector_transport
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

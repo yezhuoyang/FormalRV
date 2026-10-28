@@ -12,7 +12,7 @@ Nested calls evaluate actual arguments in the caller before binding the callee. 
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_frame_materialization
+python3 -m unittest ftq_vm.test_frame_materialization
 ```
 
 Use the parameters and machine declared by this example. Negative controls are
@@ -53,7 +53,7 @@ for the tested `k <= 3`, not a universally sized symbolic resource contract.
 Independent audit: `ftq_vm/test_frame_materialization.py` checks both profiles at
 `n=0,1,2,3`, actual chronological execution on every basis state and a coherent input,
 and rejection of overlapping calls sharing a borrowed wire or an undersized gadget
-time contract. Run `python -m unittest ftq_vm.test_frame_materialization` from the
+time contract. Run `python3 -m unittest ftq_vm.test_frame_materialization` from the
 repository root.
 
 Remaining scope: general mixed physical/frame

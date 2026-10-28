@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.HoareUnloop2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.HoareOnePrimeTools
 
 /-!
-The second loop's and its reversal's parsed rows on pairs of their members, polarized over their
-amplitude tables (`family_pair`): with the loop's records forgotten, every pair of input labels
-moves to the pair of output labels.
+# Second-loop rows on pairs of members
+
+This module reads the second loop's and its reversal's parsed rows on pairs of their members, polarized over
+their amplitude tables (`family_pair`): with the loop's records forgotten, every pair of input labels moves
+to the pair of output labels. `l2_pair` gives the `gLoop2` row and `u2_pair` the `gUnloop2` row on a pair of
+members; `ampC` is the amplitude table they share.
 -/
 
 set_option autoImplicit false
@@ -41,7 +44,7 @@ theorem enc2_inj (dim : Nat) (p q : Nat × Nat) (hp : p.1 < 2 ^ dim) (hq : q.1 <
 section loop2
 open HoareLoop2Coherent
 
-/-- ★ the `gLoop2` row on a pair of its members -/
+/-- the `gLoop2` row on a pair of its members -/
 theorem l2_pair (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb)
     (hr : ∀ α, SProp'.holds gDefs (fuel F D cl) (ampC c α) loopRow.requires)
@@ -92,8 +95,9 @@ end loop2
 
 section unloop2
 open HoareUnloop2Coherent
+open HoareLoop2Coherent (labL)
 
-/-- ★ the `gUnloop2` row on a pair of its members -/
+/-- the `gUnloop2` row on a pair of its members -/
 theorem u2_pair (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb)
     (hr : ∀ α, SProp'.holds gDefs (fuel F D cl) (ampC c α) loopRow.requires)

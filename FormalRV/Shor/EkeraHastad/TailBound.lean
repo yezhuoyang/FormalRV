@@ -194,7 +194,7 @@ theorem sin_sq_ge (α M : ℝ) (hM : 0 < M) (hα : |α| ≤ M / 2) :
     _ ≤ |Real.sin (Real.pi * α / M)| ^ 2 := pow_le_pow_left₀ h0 hj 2
     _ = Real.sin (Real.pi * α / M) ^ 2 := sq_abs _
 
-/-- ★ **Each outcome with nonzero argument `α` has probability at most `2^m / (2^{ℓ+1} α²)`.** -/
+/-- **Each outcome with nonzero argument `α` has probability at most `2^m / (2^{ℓ+1} α²)`.** -/
 theorem ehProb_le (ℓ m d j k : ℕ) (hℓm : 1 ≤ ℓ + m)
     (hα : cresid ((d : ℤ) * j + 2 ^ m * k) (2 ^ (ℓ + m)) ≠ 0) :
     ehProb ℓ m d j k ≤ (2 : ℝ) ^ m /
@@ -281,7 +281,7 @@ theorem sum_range_inv_sq_le (A q : ℝ) (hA : 0 < A) (hq : 0 < q) (N : ℕ) :
     have : 0 < 1 / (q * (A + q * n)) := by positivity
     linarith
 
-/-- ★ **Distinct points `≥ A`, pairwise congruent mod `q`, have `∑ 1/v² ≤ 1/A² + 1/(qA)`.** -/
+/-- **Distinct points `≥ A`, pairwise congruent mod `q`, have `∑ 1/v² ≤ 1/A² + 1/(qA)`.** -/
 theorem sum_inv_sq_progression {ι : Type*} (s : Finset ι) (v : ι → ℤ) (A q : ℕ) (hA : 0 < A)
     (hq : 0 < q) (hge : ∀ i ∈ s, (A : ℤ) ≤ v i)
     (hdvd : ∀ i ∈ s, ∀ i' ∈ s, (q : ℤ) ∣ v i - v i')
@@ -378,7 +378,7 @@ theorem arg_inj (ℓ m d j k k' : ℕ) (hk : k < 2 ^ ℓ) (hk' : k' < 2 ^ ℓ)
   have := Int.eq_zero_of_abs_lt_dvd h4 h5
   omega
 
-/-- ★ **One row of the tail**: for fixed `j`, the pairs with argument at least `A` in absolute
+/-- **One row of the tail**: for fixed `j`, the pairs with argument at least `A` in absolute
 value have total probability at most `2^m/2^ℓ · (1/A² + 1/(2^m A))`. -/
 theorem eh_row_far_le (ℓ m d j : ℕ) (hℓm : 1 ≤ ℓ + m) (A : ℕ) (hA : 0 < A) :
     ∑ k ∈ Finset.range (2 ^ ℓ), (if (A : ℤ) ≤ |arg ℓ m d j k| then ehProb ℓ m d j k else 0) ≤
@@ -436,7 +436,7 @@ theorem eh_row_far_le (ℓ m d j : ℕ) (hℓm : 1 ≤ ℓ + m) (A : ℕ) (hA : 
   rw [hsplit]
   nlinarith [mul_le_mul_of_nonneg_left hpos hc0, mul_le_mul_of_nonneg_left hneg hc0]
 
-/-- ★★ **The Ekerå–Håstad tail**: the pairs with argument at least `A` in absolute value have
+/-- **The Ekerå–Håstad tail**: the pairs with argument at least `A` in absolute value have
 total probability at most `2^{2m}/A² + 2^m/A`. -/
 theorem eh_far_le (ℓ m d : ℕ) (hℓm : 1 ≤ ℓ + m) (A : ℕ) (hA : 0 < A) :
     ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ),
@@ -449,7 +449,7 @@ theorem eh_far_le (ℓ m d : ℕ) (hℓm : 1 ≤ ℓ + m) (A : ℕ) (hA : 0 < A)
   rw [show (2 : ℝ) ^ (2 * m) = ((2 : ℝ) ^ m) ^ 2 by rw [← pow_mul, mul_comm], pow_add]
   field_simp
 
-/-- ★★★ **At `A = 2^{m+τ}` the tail is at most `2^{-2τ} + 2^{-τ}`.** -/
+/-- **At `A = 2^{m+τ}` the tail is at most `2^{-2τ} + 2^{-τ}`.** -/
 theorem eh_far_le_pow (ℓ m d τ : ℕ) (hℓm : 1 ≤ ℓ + m) :
     ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ),
       (if (2 : ℤ) ^ (m + τ) ≤ |arg ℓ m d j k| then ehProb ℓ m d j k else 0) ≤
@@ -473,7 +473,7 @@ theorem cresid_dvd (u : ℤ) (n : ℕ) : ((2 : ℤ) ^ n) ∣ u - cresid u (2 ^ n
   push_cast at this
   exact this
 
-/-- ★ **The centered residue has the least absolute value in its class.** -/
+/-- **The centered residue has the least absolute value in its class.** -/
 theorem abs_cresid_le_of_dvd (u r : ℤ) (n : ℕ) (hn : 1 ≤ n) (h : ((2 : ℤ) ^ n) ∣ r - u) :
     |cresid u (2 ^ n)| ≤ |r| := by
   have hb := abs_cresid_le u n hn
@@ -523,7 +523,7 @@ theorem abs_cresid_sub_le (a b : ℤ) (n : ℕ) (hn : 1 ≤ n) :
 
 /-! ## The marginal of the first word -/
 
-/-- ★ **Every outcome has probability at most `2/2^{ℓ+m}`.** -/
+/-- **Every outcome has probability at most `2/2^{ℓ+m}`.** -/
 theorem ehProb_le_max (ℓ m d j k : ℕ) : ehProb ℓ m d j k ≤ 2 / (2 : ℝ) ^ (ℓ + m) := by
   unfold ehProb
   have hterm : ∀ e ∈ ehE ℓ m, Complex.normSq (∑ b ∈ ehBe ℓ m d e,
@@ -594,7 +594,7 @@ theorem near_card_le (ℓ m d j : ℕ) :
   have := Finset.card_le_card_of_injOn ψ hmem hinj
   simpa using this
 
-/-- ★★ **The first word is at most six times uniform**: `∑_k ehProb(j,k) ≤ 6/2^{ℓ+m}`. -/
+/-- **The first word is at most six times uniform**: `∑_k ehProb(j,k) ≤ 6/2^{ℓ+m}`. -/
 theorem eh_marginal_le (ℓ m d j : ℕ) (hℓm : 1 ≤ ℓ + m) :
     ∑ k ∈ Finset.range (2 ^ ℓ), ehProb ℓ m d j k ≤ 6 / (2 : ℝ) ^ (ℓ + m) := by
   have hsplit : ∀ k ∈ Finset.range (2 ^ ℓ), ehProb ℓ m d j k =
@@ -643,7 +643,7 @@ theorem mem_cands (ℓ m τ d j k : ℕ) (hd : d < 2 ^ m)
     (hclose : |arg ℓ m d j k| < (2 : ℤ) ^ (m + τ)) : d ∈ cands ℓ m τ j k :=
   Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hd, hclose⟩
 
-/-- ★ **An outcome has at most `cnt j` candidates.** -/
+/-- **An outcome has at most `cnt j` candidates.** -/
 theorem card_cands_le (ℓ m τ j k : ℕ) (hℓm : 1 ≤ ℓ + m) :
     (cands ℓ m τ j k).card ≤ cnt ℓ m τ j := by
   rcases (cands ℓ m τ j k).eq_empty_or_nonempty with h | ⟨d₀, hd₀⟩
@@ -710,7 +710,7 @@ theorem count_scaled_le (v N B : ℕ) :
   rw [Finset.card_range, Nat.card_Ico]
   omega
 
-/-- ★ **For `0 < |x| < 2^m ≤ 2^n`, at most `2B + |x|` first words `j < 2^n` put `xj` within `B`
+/-- **For `0 < |x| < 2^m ≤ 2^n`, at most `2B + |x|` first words `j < 2^n` put `xj` within `B`
 of a multiple of `2^n`.** -/
 theorem count_x_le (n m B : ℕ) (hmn : m ≤ n) (x : ℤ) (hx0 : x ≠ 0) (hx : |x| < 2 ^ m) :
     ((Finset.range (2 ^ n)).filter (fun j : ℕ ↦ |cresid (x * (j : ℤ)) (2 ^ n)| < (B : ℤ))).card ≤
@@ -829,7 +829,7 @@ theorem count_x_le (n m B : ℕ) (hmn : m ≤ n) (x : ℤ) (hx0 : x ≠ 0) (hx :
       _ ≤ 2 * B + a := by nlinarith
   simpa only [P] using hfinal
 
-/-- ★★ **The candidate counts sum to at most `2^{ℓ+m} + 2^{m+1}(2^{m+τ+2} + 2^m)`.** -/
+/-- **The candidate counts sum to at most `2^{ℓ+m} + 2^{m+1}(2^{m+τ+2} + 2^m)`.** -/
 theorem sum_cnt_le (ℓ m τ : ℕ) :
     ∑ j ∈ Finset.range (2 ^ (ℓ + m)), cnt ℓ m τ j ≤
       2 ^ (ℓ + m) + 2 ^ (m + 1) * (2 * 2 ^ (m + τ + 1) + 2 ^ m) := by
@@ -873,7 +873,7 @@ theorem sum_cnt_le (ℓ m τ : ℕ) :
     omega
   exact Nat.add_le_add_left (Nat.mul_le_mul_right (2 * B + 2 ^ m) hI) _
 
-/-- ★ **The outcomes whose first word has more than `V` candidates have probability at most
+/-- **The outcomes whose first word has more than `V` candidates have probability at most
 `6·(∑_j cnt j) / (2^{ℓ+m}·V)`** (the first word is at most six times uniform; Markov). -/
 theorem eh_bad_le (ℓ m d τ V : ℕ) (hℓm : 1 ≤ ℓ + m) (hV : 0 < V) :
     ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ),
@@ -897,7 +897,7 @@ theorem eh_bad_le (ℓ m d τ V : ℕ) (hℓm : 1 ≤ ℓ + m) (hV : 0 < V) :
   rw [← Finset.mul_sum, ← Finset.sum_div]
   field_simp
 
-/-- ★★★ **The failure mass of the Ekerå–Håstad outcome distribution.** An outcome `(j, k)`
+/-- **The failure mass of the Ekerå–Håstad outcome distribution.** An outcome `(j, k)`
 succeeds when its argument is below `2^{m+τ}` (so `d` is among its candidates, `mem_cands`) and
 its first word has at most `V` candidates (`card_cands_le`). The other outcomes have total
 probability at most `2^{-2τ} + 2^{-τ} + 6(2^{ℓ+m} + 2^{m+1}(2^{m+τ+2} + 2^m))/(2^{ℓ+m} V)`. -/
@@ -943,7 +943,7 @@ theorem eh_fail_le (ℓ m d τ V : ℕ) (hℓm : 1 ≤ ℓ + m) (hV : 0 < V) :
 
 /-! ## Plain enumeration: the expected number of candidates -/
 
-/-- ★★★ **The expected number of candidates of one run.** The classical step lists every
+/-- **The expected number of candidates of one run.** The classical step lists every
 candidate of the observed pair (`cands`) and tests each; `d` is on the list whenever the pair is
 close (`mem_cands`). Over the Ekerå–Håstad outcome distribution the list has expected length at
 most `6·(2^{ℓ+m} + 2^{m+1}(2^{m+τ+2} + 2^m))/2^{ℓ+m}`. -/
@@ -1032,7 +1032,7 @@ theorem ehProb_le_inv_sin (ℓ m d j k : ℕ) (s : ℝ) (hs : 0 < s)
   · rfl
   · exact mul_le_mul_of_nonneg_right hcard (by positivity)
 
-/-- ★ **Small-angle per-outcome bound**: for `0 < |α|` and `32|α| < 2^{ℓ+m}`,
+/-- **Small-angle per-outcome bound**: for `0 < |α|` and `32|α| < 2^{ℓ+m}`,
 `ehProb ≤ (41/100)·2^m/(2^{ℓ+1}α²)`. -/
 theorem ehProb_le_small (ℓ m d j k : ℕ) (hα : arg ℓ m d j k ≠ 0)
     (hsmall : 32 * |arg ℓ m d j k| < (2 : ℤ) ^ (ℓ + m)) :
@@ -1145,7 +1145,7 @@ theorem eh_row_band_le (ℓ m d j : ℕ) (A : ℕ) (hA : 0 < A) :
   rw [← mul_assoc, hsplit]
   nlinarith [mul_le_mul_of_nonneg_left hpos hc0, mul_le_mul_of_nonneg_left hneg hc0]
 
-/-- ★★★ **The tight Ekerå–Håstad tail**: the outcomes with `|α| ≥ 2^{m+τ}` have probability at
+/-- **The tight Ekerå–Håstad tail**: the outcomes with `|α| ≥ 2^{m+τ}` have probability at
 most `(41/100)(2^{-2τ} + 2^{-τ}) + 2^{2m}/(2^{ℓ+m-5})² + 2^m/2^{ℓ+m-5}`. -/
 theorem eh_far_tight (ℓ m d τ : ℕ) (hℓm : 5 ≤ ℓ + m) :
     ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ),

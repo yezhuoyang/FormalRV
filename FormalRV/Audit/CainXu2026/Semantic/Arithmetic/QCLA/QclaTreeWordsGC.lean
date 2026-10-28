@@ -1,14 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaTreeWords
 
-/-! The carry-lookahead generate and carry words, as the source `define`s state them.
+/-!
+# The QCLA generate and carry tree words, as the source defines them
 
-`gTreeWord(L, n, p, g)` is the `qz` band after the first `L` generate levels: wire `j ≥ 1` holds
-the block generate `gSpan p g (j - 2^e) (2^e)` with `e` the largest level at most `L` whose block
-boundary divides `j` (`lowPow(L, j)`), and wire `0` holds the zero carry-in.
-`cTreeWord(s, n, p, g)`
-is that band once every carry level `≥ s` has run: wires whose valuation is `≥ s` hold the true
-carry `gSpan p g 0 j`, the others still hold their generate-level value.  Both are evaluated to
-Lean words at sufficient fuel; nothing here is about a channel. -/
+This module evaluates the carry-lookahead generate and carry words of the source `define`s.
+`gTreeWord(L, n, p, g)` is the `qz` band after the first `L` generate levels: wire `j ≥ 1` holds the block
+generate `gSpan p g (j - 2^e) (2^e)`, with `e` the largest level at most `L` whose block boundary divides
+`j` (`lowPow(L, j)`), and wire `0` holds the zero carry-in. `cTreeWord(s, n, p, g)` is that band once every
+carry level `≥ s` has run: wires of valuation `≥ s` hold the true carry `gSpan p g 0 j`, the others their
+generate-level value. The module defines the mirrors `lowPowN`, `gTreeBitB`, `gTreeWordN`, `cTreeBitB` and
+`cTreeWordN`, pins the parsed bodies (`GCTreeDefs`) and evaluates them (`gBlock_value`, `lowPow_value`,
+`gTreeWord_value`, `cTreeWord_value`). Nothing here is about a channel.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -123,8 +126,8 @@ theorem gBlock_value (de : DefEnv) (hd : GCTreeDefs de) (pv gv a : Nat) :
                                         ("g", SExpr.evalF de F c Ge),
                                         ("a", SExpr.evalF de F c Ae)] ++ c.vars } with hcc
       refine valN_iteCmp_eq de F cc _ _ _ _ 0 0 (boolN (gSpan pv gv a 0))
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Me Pe Ge Ae hM hP hG hA
@@ -143,11 +146,11 @@ theorem gBlock_value (de : DefEnv) (hd : GCTreeDefs de) (pv gv a : Nat) :
       have hpred : ∀ f, SExpr.evalF de f cc (SExpr.sub (.var "m") (.lit 1))
           = ((K : Nat) : ℂ) := by
         intro f
-        have h := valN_sub de f cc (.var "m") (.lit 1) (K + 1) 1 (hvm f) (valN_lit _ _ _ _)
+        have h := valN_sub de f cc (.var "m") (.lit 1) (K + 1) 1 (hvm f) (evalF_lit_any _ _ _ _)
           (by omega)
         simpa using h
       have hidx : ∀ f, SExpr.evalF de f cc (SExpr.add (.var "a") (SExpr.sub (.var "m") (.lit 1)))
-          = ((a + K : Nat) : ℂ) := fun f => valN_add _ _ _ _ _ _ _ (hva f) (hpred f)
+          = ((a + K : Nat) : ℂ) := fun f => evalF_add_nat _ _ _ _ _ _ _ (hva f) (hpred f)
       have hrec : SExpr.evalF de (F + (K + 1)) cc
           (SExpr.app "gBlock" [SExpr.sub (.var "m") (.lit 1), .var "p", .var "g", .var "a"])
           = ((boolN (gSpan pv gv a K) : Nat) : ℂ) :=
@@ -163,14 +166,14 @@ theorem gBlock_value (de : DefEnv) (hd : GCTreeDefs de) (pv gv a : Nat) :
         rw [show F + (K + 1) = (F + K) + 1 from by omega]
         exact bit_value_gen de hd.bit (F + K) cc _ _ pv (a + K) (hvp _) (hidx _)
       refine valN_iteCmp_eq de (F + (K + 1)) cc _ _ _ _ (K + 1) 0
-        (boolN (gSpan pv gv a (K + 1))) (hvm _) (valN_lit _ _ _ _) ?_ ?_
+        (boolN (gSpan pv gv a (K + 1))) (hvm _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         have hval : Nat.xor (bitN gv (a + K)) (bitN pv (a + K) * boolN (gSpan pv gv a K))
             = boolN (gSpan pv gv a (K + 1)) := by
           rw [bitN_eq_boolN, bitN_eq_boolN, boolN_xor_mul]; rfl
         rw [← hval]
-        exact valN_xor _ _ _ _ _ _ _ hbg (valN_mul _ _ _ _ _ _ _ hbp hrec)
+        exact valN_xor _ _ _ _ _ _ _ hbg (evalF_mul_nat _ _ _ _ _ _ _ hbp hrec)
 
 /-! ## §4 `lowPow(e, j)` is `lowPowN j e` -/
 
@@ -196,8 +199,8 @@ theorem lowPow_value (de : DefEnv) (hd : GCTreeDefs de) (j : Nat) :
       set cc : Ctx := { c with vars := [("e", ((0 : Nat) : ℂ)), ("j", (j : ℂ))] ++ c.vars }
         with hcc
       refine valN_iteCmp_eq de F cc _ _ _ _ 0 0 (lowPowN j 0)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Ee Je hE hJ
@@ -212,26 +215,26 @@ theorem lowPow_value (de : DefEnv) (hd : GCTreeDefs de) (j : Nat) :
       have hpred : ∀ f, SExpr.evalF de f cc (SExpr.sub (.var "e") (.lit 1))
           = ((K : Nat) : ℂ) := by
         intro f
-        have h := valN_sub de f cc (.var "e") (.lit 1) (K + 1) 1 (hve f) (valN_lit _ _ _ _)
+        have h := valN_sub de f cc (.var "e") (.lit 1) (K + 1) 1 (hve f) (evalF_lit_any _ _ _ _)
           (by omega)
         simpa using h
       have hsucc : ∀ f, SExpr.evalF de f cc (SExpr.add (SExpr.sub (.var "e") (.lit 1)) (.lit 1))
-          = ((K + 1 : Nat) : ℂ) := fun f => valN_add _ _ _ _ _ _ _ (hpred f) (valN_lit _ _ _ _)
+          = ((K + 1 : Nat) : ℂ) := fun f => evalF_add_nat _ _ _ _ _ _ _ (hpred f) (evalF_lit_any _ _ _ _)
       have hmod : ∀ f, SExpr.evalF de f cc
           (SExpr.mod (.var "j")
             ((SExpr.lit 2).pow (SExpr.add (SExpr.sub (.var "e") (.lit 1)) (.lit 1))))
           = ((j % 2 ^ (K + 1) : Nat) : ℂ) := fun f =>
         valN_mod de f cc _ _ j (2 ^ (K + 1)) (hvj f)
-          (valN_pow de f cc _ _ 2 (K + 1) (valN_lit _ _ _ _) (hsucc f)) (Nat.two_pow_pos _)
+          (valN_pow de f cc _ _ 2 (K + 1) (evalF_lit_any _ _ _ _) (hsucc f)) (Nat.two_pow_pos _)
       have hrec : SExpr.evalF de (F + (K + 1)) cc
           (SExpr.app "lowPow" [SExpr.sub (.var "e") (.lit 1), .var "j"])
           = ((lowPowN j K : Nat) : ℂ) := ih F cc _ _ (hpred _) (hvj _)
       refine valN_iteCmp_eq de (F + (K + 1)) cc _ _ _ _ (K + 1) 0 (lowPowN j (K + 1))
-        (hve _) (valN_lit _ _ _ _) ?_ ?_
+        (hve _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       intro _
       refine valN_iteCmp_eq de (F + (K + 1)) cc _ _ _ _ (j % 2 ^ (K + 1)) 0 (lowPowN j (K + 1))
-        (hmod _) (valN_lit _ _ _ _) ?_ ?_
+        (hmod _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro h0
         rw [show lowPowN j (K + 1) = K + 1 from by simp only [lowPowN, h0, if_true]]
         exact hsucc _
@@ -291,10 +294,10 @@ theorem gTreeBit_value (de : DefEnv) (hd : GCTreeDefs de) (L n pv gv j : Nat) (h
   have hvj : ∀ f, SExpr.evalF de f cc (SExpr.var "j") = ((j : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   refine valN_iteCmp_eq de (F + n + L + 2) cc _ _ _ _ j 0 (boolN (gTreeBitB L pv gv j))
-    (hvj _) (valN_lit _ _ _ _) ?_ ?_
+    (hvj _) (evalF_lit_any _ _ _ _) ?_ ?_
   · intro h0
     rw [show gTreeBitB L pv gv j = false from by simp only [gTreeBitB, h0, if_true]]
-    exact valN_lit _ _ _ _
+    exact evalF_lit_any _ _ _ _
   intro hne
   have hj1 : 1 ≤ j := Nat.pos_of_ne_zero hne
   have hlow : ∀ f, L + 1 ≤ f →
@@ -304,7 +307,7 @@ theorem gTreeBit_value (de : DefEnv) (hd : GCTreeDefs de) (L n pv gv j : Nat) (h
     rwa [show f - (L + 1) + (L + 1) = f from by omega] at this
   have hwidth : ∀ f, L + 1 ≤ f →
       SExpr.evalF de f cc ((SExpr.lit 2).pow lowPowCall) = ((2 ^ lowPowN j L : Nat) : ℂ) :=
-    fun f hf => valN_pow de f cc _ _ 2 (lowPowN j L) (valN_lit _ _ _ _) (hlow f hf)
+    fun f hf => valN_pow de f cc _ _ 2 (lowPowN j L) (evalF_lit_any _ _ _ _) (hlow f hf)
   have hoff : ∀ f, L + 1 ≤ f →
       SExpr.evalF de f cc (SExpr.sub (.var "j") ((SExpr.lit 2).pow lowPowCall))
         = ((j - 2 ^ lowPowN j L : Nat) : ℂ) :=
@@ -341,9 +344,9 @@ theorem gTreeWord_value (de : DefEnv) (hd : GCTreeDefs de) (L n pv gv F : Nat) (
                                     ("g", (gv : ℂ))] ++ c.vars } with hcc
   refine Eq.trans (valN_sum de (F + n + L + 3) cc "j" _ _ (n + 1)
     (fun j => boolN (gTreeBitB L pv gv j) * 2 ^ j)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)) (fun j hj => ?_)) ?_
-  · refine valN_mul _ _ _ _ _ _ _ ?_
-      (valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)) (fun j hj => ?_)) ?_
+  · refine evalF_mul_nat _ _ _ _ _ _ _ ?_
+      (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     exact gTreeBit_value de hd L n pv gv j (by omega) F _ _ _ _ _ (valN_var _ _ _ _ _ rfl)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
   · rw [gTreeWordN, bitWord_eq_foldl]
@@ -383,17 +386,17 @@ theorem cTreeBit_value (de : DefEnv) (hd : GCTreeDefs de) (s n pv gv j : Nat) (h
   have hvj : ∀ f, SExpr.evalF de f cc (SExpr.var "j") = ((j : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   refine valN_iteCmp_eq de (F + 2 * n + 3) cc _ _ _ _ j 0 (boolN (cTreeBitB s n pv gv j))
-    (hvj _) (valN_lit _ _ _ _) ?_ ?_
+    (hvj _) (evalF_lit_any _ _ _ _) ?_ ?_
   · intro h0
     rw [show cTreeBitB s n pv gv j = false from by simp only [cTreeBitB, h0, if_true]]
-    exact valN_lit _ _ _ _
+    exact evalF_lit_any _ _ _ _
   intro hne
   have hlow : SExpr.evalF de (F + 2 * n + 3) cc (SExpr.app "lowPow" [.var "n", .var "j"])
       = ((lowPowN j n : Nat) : ℂ) := by
     have := lowPow_value de hd j n (F + n + 2) cc _ _ (hvn _) (hvj _)
     rwa [show F + n + 2 + (n + 1) = F + 2 * n + 3 from by omega] at this
   refine valN_iteCmp_le de (F + 2 * n + 3) cc _ _ _ _ (lowPowN j n + 1) s _
-    (valN_add _ _ _ _ _ _ _ hlow (valN_lit _ _ _ _)) (hvs _) ?_ ?_
+    (evalF_add_nat _ _ _ _ _ _ _ hlow (evalF_lit_any _ _ _ _)) (hvs _) ?_ ?_
   · intro hle
     rw [show cTreeBitB s n pv gv j = gTreeBitB n pv gv j from by
       simp only [cTreeBitB, hne, if_false, hle, if_true]]
@@ -405,7 +408,7 @@ theorem cTreeBit_value (de : DefEnv) (hd : GCTreeDefs de) (s n pv gv j : Nat) (h
     have hF : F + 2 * n + 3 = (F + 2 * n + 2 - j) + (j + 1) := by omega
     rw [hF]
     exact gBlock_value de hd pv gv 0 j (F + 2 * n + 2 - j) cc _ _ _ _ (hvj _) (hvp _) (hvg _)
-      (valN_lit _ _ _ _)
+      (evalF_lit_any _ _ _ _)
 
 theorem cTreeWord_unfold (de : DefEnv) (hd : GCTreeDefs de) (F : Nat) (c : Ctx)
     (Se Ne Pe Ge : SExpr) :
@@ -430,9 +433,9 @@ theorem cTreeWord_value (de : DefEnv) (hd : GCTreeDefs de) (s n pv gv F : Nat) (
                                     ("g", (gv : ℂ))] ++ c.vars } with hcc
   refine Eq.trans (valN_sum de (F + 2 * n + 4) cc "j" _ _ (n + 1)
     (fun j => boolN (cTreeBitB s n pv gv j) * 2 ^ j)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)) (fun j hj => ?_)) ?_
-  · refine valN_mul _ _ _ _ _ _ _ ?_
-      (valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)) (fun j hj => ?_)) ?_
+  · refine evalF_mul_nat _ _ _ _ _ _ _ ?_
+      (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     exact cTreeBit_value de hd s n pv gv j (by omega) F _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
       (valN_var _ _ _ _ _ rfl)

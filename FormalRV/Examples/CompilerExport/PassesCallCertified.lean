@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.Certify
+import FormalRV.Compile.Passes.Certify.Certify
 import FormalRV.Examples.CompilerExport.PassesCallValidation
 import FormalRV.Examples.CompilerExport.GeneralCodeBlockReceipt
 

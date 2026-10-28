@@ -2,7 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Copy
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1ProductRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1MarginalRules
 
-/-! The first loop's release and uncopy consume their source rows. -/
+/-!
+# Release and uncopy of the first loop from their rows
+
+This module proves `tail_of_rows`: the first loop's release and uncopy consume their source rows. From a
+supplied copy row and release row, the window's last two statements carry a family of window-`j` labels
+to the family of window-`(j+1)` labels with the readout record word written, once the window's records
+`winRecs` are forgotten.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -60,7 +67,7 @@ theorem tail_of_rows (F : Nat) (c : Ctx) (v : String → Nat) (G : Geo v)
     · exact Loop1ProductRows.release_of_row F c v G hv j hj releaseRow S a tanf sp x0 y m
   rw [Loop1CopyRows.copy_of_row F c v G j hj copyRow]
   exact congrArg (forgetRest (v "dim") (winRecs v j))
-    (superOf_congr_lab (v "dim") S a _ _
+    (FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr (v "dim") S a _ _
       (fun x _ ↦ winAct_lab v tanf (sp x) (x0 x) (y x) j m G hj))
 
 #verify_clean tail_of_rows

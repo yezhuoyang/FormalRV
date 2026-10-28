@@ -1,27 +1,19 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.TBlock
-  ───────────────────────────────────
-  **B1 — THE π/8 TELEPORT-BLOCK IDENTITIES.**
-
-  The lowering's T-block on data axis `P` with the `|T⟩` ancilla at wire `n`:
-
-      c_a = Measure  P·Z[n]
-      c_b = MeasureIf c_a then Y[n] else X[n]      (selective destruction)
-      if c_b == 1 then frame P
-
-  This file proves the four outcome branches in matrix-land: applying the
-  branch projectors to `ψ ⊗ |T⟩` (amplitudes `(1, e^{iπ/4})`, the `1/√2`
-  normalizations tracked in the explicit Born scalars) yields
-
-      (scalar) • (correction ∘ e^{−iπ/8 P}) ψ ⊗ (collapsed ancilla)
-
-  with the data correction `P` exactly when the SECOND outcome is `1` —
-  i.e. the emitted `correct [c_b] P` statement is the right one, on every
-  branch.  The proofs are coefficient-wise `ring` identities after the
-  double-angle substitution `π/4 = 2·(π/8)`; no Pythagorean relation and
-  no normalization conventions are needed.
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.BlockIdentities
+
+/-!
+# Branch identities of the π/8 teleport block
+
+This module proves the outcome branches of the T block that lowers a π/8 rotation on a Z/X axis `P`
+with the `|T⟩` ancilla at wire `n`: measure `P·Z[n]`, measure `Y[n]` or `X[n]` according to the
+first outcome, and apply `P` when the second outcome is 1. With the branch projector
+`projHalf M b = (1 + (−1)^b M)/2`, each branch (`tBlock_branch_00`, `tBlock_branch_01`,
+`tBlock_branch_10`, `tBlock_branch_11`) equals an explicit scalar times `rotOf (π/8)` of `P` applied
+to `ψ`, with an extra factor `P` exactly when the second outcome is 1, tensored with the collapsed
+ancilla; the proofs are `ring` identities after `π/4 = 2·(π/8)`. `tBlock_branch_10_X` and
+`tBlock_branch_11_X` treat measuring `X` instead of `Y` after first outcome 1, as the `CoherentPPM`
+emitter does, and show that this gives `rotOf (−π/8)`, the rotation of the opposite sign, which the
+emitter repairs with a gated π/4 rotation.
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -44,6 +36,11 @@ theorem projHalf_mulVec {d : Type*} [Fintype d] [DecidableEq d]
   unfold projHalf
   rw [smul_mulVec, Matrix.add_mulVec, Matrix.one_mulVec, smul_mulVec]
 
+/-- The branch projector of a Hermitian observable is Hermitian. -/
+theorem projHalf_hermitian {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ)
+    (hA : A.conjTranspose = A) (b : Bool) : (projHalf A b).conjTranspose = projHalf A b := by
+  cases b <;> simp [projHalf, hA]
+
 theorem tensorHigh_amps_add (n : Nat) (α α' β β' : ℂ) (ψ : Fin (2 ^ n) → ℂ) :
     tensorHigh n (α + α') (β + β') ψ
       = tensorHigh n α β ψ + tensorHigh n α' β' ψ := by
@@ -52,10 +49,6 @@ theorem tensorHigh_amps_add (n : Nat) (α α' β β' : ℂ) (ψ : Fin (2 ^ n) �
       = (if (m : Nat).testBit n then β else α) * ψ (lowBits n m)
         + (if (m : Nat).testBit n then β' else α') * ψ (lowBits n m)
   by_cases h : (m : Nat).testBit n <;> simp [h] <;> ring
-
-theorem tensorHigh_amps_smul (n : Nat) (c α β : ℂ) (ψ : Fin (2 ^ n) → ℂ) :
-    tensorHigh n (c * α) (c * β) ψ = c • tensorHigh n α β ψ :=
-  tensorHigh_smul n c α β ψ
 
 /-! ## §2. The T-block branches. -/
 
@@ -204,19 +197,19 @@ theorem tBlock_branch_10 (n : Nat) (P : PauliProduct)
     linear_combination ((Complex.I + 1)
       * (ψ (lowBits n m) + ((axisMat n P).mulVec ψ) (lowBits n m)) / 2) * h45
 
-/-! ### ⚠⚠ THE TWO `X`-ON-THE-`a=1`-BRANCH CASES — what the EMITTER does, not what `lowerRot` does.
+/-! ### The two `X`-on-the-`a=1`-branch cases — what the emitter does, not what `lowerRot` does.
 
 `lowerRot`'s π/8 arm measures a TWISTED basis on the `a = 1` branch (`measureSel [c] (Y | X)`), which
 is what `tBlock_branch_10`/`_11` above are about.  `CoherentPPM`'s `injectTRot` cannot express that —
 the parametric AST has `cond` but no negated `cond`, so it cannot select between two axes — and it
 measures `X` on BOTH branches instead, repairing the difference with a gated `quarterRot`.
 
-★ THE REPAIR IS NECESSARY, AND THESE TWO LEMMAS ARE WHY: measuring `X` on the `a = 1` branch lands
+THE REPAIR IS NECESSARY, AND THESE TWO LEMMAS ARE WHY: measuring `X` on the `a = 1` branch lands
 on `rotOf (−π/8)`, the rotation with the WRONG SIGN.  Composing with the gated π/4 gives
 `exp(+iπP/8)·exp(−iπP/4) = exp(−iπP/8)`, which is the intended rotation — so the emitter's extra
 gadget is not redundancy, it is the correction for this sign. -/
 
-/-- **Branch (a=1, b=0), X-destruction** — the emitter's route.  ⚠ `rotOf (−π/8)`: the sign is
+/-- **Branch (a=1, b=0), X-destruction** — the emitter's route.  `rotOf (−π/8)`: the sign is
 INVERTED relative to `tBlock_branch_00`, and that inversion is exactly what the gated `quarterRot`
 repairs. -/
 theorem tBlock_branch_10_X (n : Nat) (P : PauliProduct)

@@ -85,7 +85,7 @@ theorem rdRot_lower (hsd : ∀ t, sE.eval (("d", 1 + t) :: env) aenv = sE.eval e
   rw [h]
   simp [rotCells, FormalRV.Symbolic.NExpr.eval]
 
-/-- ★ **A readout stage lowers to the shared stage cell.** -/
+/-- **A readout stage lowers to the shared stage cell.** -/
 theorem rdStage_lower (hsd : ∀ t, sE.eval (("d", 1 + t) :: env) aenv = sE.eval env aenv) :
     (elabAt genv aenv (N + 5) env (rdStage (.lit c0) sE)).toBaseCom aenv dim venv 0 =
       some (stageCell dim (rdQ.eval env aenv) ((rdRec (.lit c0) sE).eval env aenv)
@@ -100,7 +100,7 @@ theorem rdStage_lower (hsd : ∀ t, sE.eval (("d", 1 + t) :: env) aenv = sE.eval
       aenv dim venv 0 = _
   simp [Circ.toBaseCom, writeCell, FormalRV.Symbolic.NExpr.eval]
 
-/-- ★ **A window's readout lowers to the shared window of stages**: stage `i` is evaluated at
+/-- **A window's readout lowers to the shared window of stages**: stage `i` is evaluated at
 `i` bound in the environment. -/
 theorem rdRead_lower (wE : GExpr)
     (hsd : ∀ i t, sE.eval (("d", 1 + t) :: ("i", i) :: env) aenv = sE.eval (("i", i) :: env) aenv) :
@@ -125,7 +125,7 @@ theorem rdRead_lower (wE : GExpr)
   rw [h]
   simp [windowCells, FormalRV.Symbolic.NExpr.eval]
 
-/-- ★ **The lowered readout, evaluated, is `qpeRead`**: the window wires from `xw`, the records
+/-- **The lowered readout, evaluated, is `qpeRead`**: the window wires from `xw`, the records
 from `c0 + rb`, read position `s`, width `w`. -/
 theorem rdRead_qpe (wE : GExpr) {xw rb nA s w : Nat} (hw : wE.eval env aenv = w)
     (hx : ∀ i, (GExpr.var "expWire").eval (("i", i) :: env) aenv = xw)

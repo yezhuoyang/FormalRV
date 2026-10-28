@@ -1,16 +1,23 @@
 import FormalRV.Compile.System.Protocol.SystemSurgery
 
 /-!
-The exact ordered signed word read from a system check determines its ideal check-ancilla
-instrument. Each primitive word matrix is interpreted with the existing `controlledCheck`
-or `targetParity` matrix, in execution order. Reset, the actual H preparation, measurement
-basis, and discarding the fresh check ancilla are retained explicitly.
+# Ideal check-ancilla instrument of a retained surgery word
+
+This module shows that the exact ordered signed word read from a system check determines its ideal
+check-ancilla instrument. `wordUnitary` interprets each primitive word matrix with the existing
+`controlledCheck` or `targetParity` matrix, in execution order (`wordUnitary_eq`), and `wordBranch`
+retains reset, the actual H `preparation`, the measurement basis (`readout`) and discarding the fresh
+check ancilla. `wordBranch_eq_extractCheck`, `checkBranch_eq_extractCheck` and `checkBranch_eq`
+identify the branch of a recognized check with the canonical measurement instrument, and
+`checksBranch` with `checksBranch_eq` composes a sequence of checks.
+
+## Scope
 
 This is a matrix interpretation of the recognizer's retained word. It does not establish an
-address-permutation correspondence with an independent Boolean `SysOp` gate semantics, or a
-physical reset/routing/decoder implementation. In particular, adjoining a surgery carrier to
-a signed Pauli list is not silently identified with the canonical surgery tensor coordinate.
-The resource and source-spine certificates remain separate premises on the same actual trace.
+address-permutation correspondence with an independent Boolean `SysOp` gate semantics, or a physical
+reset/routing/decoder implementation. Adjoining a surgery carrier to a signed Pauli list is not
+silently identified with the canonical surgery tensor coordinate. The resource and source-spine
+certificates remain separate premises on the same actual trace.
 -/
 
 namespace FormalRV.Compile.SystemSurgeryQuantum

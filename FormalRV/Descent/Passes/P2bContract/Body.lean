@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.P2bContract.Rel
-import FormalRV.Descent.Passes.P2b
+import FormalRV.Descent.Passes.P2b.P2b
 import FormalRV.Descent.Passes.SourceSubst
 
 /-!
@@ -22,8 +22,7 @@ set_option autoImplicit false
 namespace FormalRV.Descent.Passes.P2bContract
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
-open FormalRV.QParamSpec.CorpusShorRow.ControlLift (leafWT_useq_iff leafWT_embedU_iff)
+open FormalRV.SQIRPort.ControlChannel
 open FormalRV.Shor.Program.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
@@ -105,13 +104,9 @@ theorem gat_ctrlH (env : VarEnv) (off : Nat) (cw q : GExpr) :
     (gat_crz gs ae dim env off cw q (.lit 0))).seq
     (((((r 1).seq h).seq (((r 0).seq (r 1)).seq (r 2))).seq h).seq ((r 0).seq (r 1)))
 
-theorem uc_eval_H (t : Nat) : uc_eval (BaseUCom.H t : BaseUCom dim) = pad_u dim t hMatrix := by
-  show pad_u dim t (rotation (Real.pi / 2) 0 Real.pi) = _
-  rw [rotation_H]
-
 theorem comMat_eR (k t : Nat) : comMat (eR k t : BaseCom dim) = pad_u dim t (Rk k) := rfl
 
-theorem comMat_eH (t : Nat) : comMat (eH t : BaseCom dim) = pad_u dim t hMatrix := uc_eval_H t
+theorem comMat_eH (t : Nat) : comMat (eH t : BaseCom dim) = pad_u dim t hMatrix := uc_eval_H_eq dim t
 
 theorem comMat_negCom (t : Nat) : comMat (negCom t : BaseCom dim) = pad_u dim t Uneg := by
   simp only [negCom, comMat_useq, comMat_eR, comMat_eH, pad_u_mul_pad_u, Uneg, Matrix.mul_assoc]
@@ -237,7 +232,7 @@ def FreshTwin (S : String → List String) (d : GadgetDef) : Prop :=
   ctlCwParam ∉ d.params ∧ ctlAncParam ∉ d.params ∧ ctlCwParam ∉ readsC S d.body ∧
     ctlAncParam ∉ readsC S d.body ∧ NoBind (.var ctlCwParam) (.var ctlAncParam) d.body
 
-/-- ★ **The slot conditions along `ctrlOneG`'s arms, at a parameter point.**  `cv`/`av` are the
+/-- **The slot conditions along `ctrlOneG`'s arms, at a parameter point.**  `cv`/`av` are the
 frame's control and scratch, relative to `off`; `W` the wires clean on entry.  A `CCX` needs the
 scratch clean; a window needs its copy wire clean, and its inner frame is clean on `W` minus the
 copy wire; every callee needs its twin and fresh twin formals. -/
@@ -294,7 +289,7 @@ theorem eval_twin_anc (d : GadgetDef) (args : List GExpr) (env : VarEnv) (cv av 
   have h : (ctlCwParam == ctlAncParam) = false := beq_eq_false_iff_ne.mpr ctl_params_ne
   rw [eval_var_lookup, twinEnv]; simp [List.find?, h]
 
-/-- ★★ **A call to a twin.**  The twin's execution is its body's at the bound environment; its
+/-- **A call to a twin.**  The twin's execution is its body's at the bound environment; its
 body is `ctrlOneG` of the callee's, so one fuel level down the frame relation holds between the
 callee's body and the twin's, with the twin's formals bound to the call's control and scratch. -/
 theorem twin_step (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S)

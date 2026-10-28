@@ -1,5 +1,19 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwCount
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwCount
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The ideal runway state and its exponent band after the inverse QFT
+
+In the ideal runway state both registers hold coset encodings `cosetEnc r a`, the value
+`r + (a mod 2^cm)·N` with the runway digits `a >> cm`, every index equally weighted. This module proves
+that the encoding is injective (`cosetEnc_inj`, `rw_active_coset_index_iff`), so the exponent band's Born
+probabilities are the two-coset residue fibres (`rw_uniform_two_coset_band_probability`) and the ideal
+state has the Ekerå–Håstad probability of the one-piece reference
+(`rw_modular_coset_spectrum_probability`). For the reference input `rwIdealKet` it proves the inverse
+QFT's output family and probability (`rw_parsed_iqft_coset_probability`) and a good-pair probability of
+at least one eighth (`rw_ideal_iqft_selected_ge_eighth`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -32,9 +46,6 @@ open FormalRV.Shor.EkeraHastad.EkeraEndToEnd (ehProb)
 open FormalRV.QParamSpec.CorpusShor (revN)
 
 /-! ### The coset encoding is injective -/
-
-theorem cosetEnc_lt (G cm P N r a : Nat) : cosetEnc G cm P N r a < 2 ^ (P * (G + cm)) :=
-  rwEnc_lt _ _ _ _ _
 
 theorem coset_value_lt {P G cm N r j : Nat} (hcap : N ≤ 2 ^ (P * G)) (hr : r < N)
     (hj : j < 2 ^ cm) : r + j * N < 2 ^ (P * G + cm) := by
@@ -310,7 +321,7 @@ theorem rw_parsed_iqft_coset_probability (activeHigh : Bool)
   exact rw_modular_coset_spectrum_probability activeHigh dim P G cm N pBase wBase EW
     g ℓ m d bg hg hN hd hP hguard hsep hbefore hfit hcap out
 
-/-- ★★ the ideal runway state's nonzero good-pair probability after the inverse QFT is at
+/-- the ideal runway state's nonzero good-pair probability after the inverse QFT is at
 least one eighth -/
 theorem rw_ideal_iqft_selected_ge_eighth (activeHigh : Bool)
     (dim P G cm N pBase wBase EW we nm g ℓ m d : Nat) [NeZero N]

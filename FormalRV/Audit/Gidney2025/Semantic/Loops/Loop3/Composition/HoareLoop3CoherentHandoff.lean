@@ -3,8 +3,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2Write
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2BasisLabels
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Channel
 
-/-! The actual conditional output writer supplies the next coherent caller's cell facts.
-The argument reads the source writer and retains its spectator bits; it uses no channel row. -/
+/-!
+# Next coherent caller's cell facts from the conditional output writer
+
+The actual conditional output writer supplies the next coherent caller's cell facts. The argument reads the
+source writer and retains its spectator bits; it uses no channel row. The main theorem `next_inner` shows that
+every basis label of the selected source output admits the next iteration's input; `writer_outside` and
+`source_outside` are the spectator facts it uses.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -108,7 +114,7 @@ theorem next_inner (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   have hfuture (p : Nat × Bool) (hp : p ∈ future v j (k + 1)) :
       basisOf gDefs F c output (fun _ ↦ false) p.1 = p.2 := by
     rw [writer_outside F c (sourceValues v j k f x r b m) hv f rfl p.1
-      (future_fit v h j (k + 1) p hp)
+      (HoareLoop3InnerHandoff.future_fit v h j (k + 1) p hp)
       (source_outside v j k f x r b m p.1 (future_outside v h j k hj0 hj hk hs p hp))]
     exact hf p (List.mem_append_right _ (future_next v j k p hp))
   intro p hp

@@ -1,6 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunwaysCall
 
+/-!
+# `geCopyFoldedWindow` from its own CX gates
+
+This module parses the `geCopyFoldedWindow` gadget of `GE2021.prog` (`rwCopy`) and lowers it to its own
+gates: window `k` of the folded source's virtual word is copied into the address band by three CX loops,
+over the non-top pieces' low `gSep` wires, the top piece, and the fold carries. `cxLoop` is one CX loop
+as the lowering emits it; `cf_lower` shows the parsed call elaborates to the three unrolled loops
+(`cfCom`), `cf_gates` that their gates are the virtual window's gates, and `cf_pair` that the loops copy
+the virtual window into the address band.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -145,7 +156,7 @@ theorem cf_gates (bits G L R W k addr : Nat) :
   unfold cfGates cfS1 cfT1 cfS2 cfT2 cfS3 cfT3
   rw [e1, e2, e3, e4, e5]
 
-/-- ★ the three loops copy the virtual window into the address band -/
+/-- the three loops copy the virtual window into the address band -/
 theorem cf_pair {dim bits G L R W k addr : Nat} (hb : 0 < bits) (hG : 0 < G) (hGL : G ≤ L)
     (hsep : R + (bits + G - 1) / G * (L + 1) ≤ addr) (hfit : addr + W ≤ dim) :
     PairAction (cfCom bits G L R W k addr dim) id

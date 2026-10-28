@@ -1,7 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBasis
 
 /-!
-The row's `ensures` writer at one member of its family writes the master family's output label.
+# The `gOnePrime` row's `ensures` writer at one member
+
+This module shows that the row's `ensures` writer at one member of its family writes the master family's
+output label (`out_basis`), using the accumulator word the `ensures` writes (`acc_value`).
 -/
 
 set_option autoImplicit false
@@ -15,7 +18,6 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bindValues bind_values)
-open HoareLoop1Contract (writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 
 section member
 variable (FL : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -48,10 +50,10 @@ theorem acc_value (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL) (htr 
     rw [HoareContributionValues.residueValue_of_lt _ _ _ _ _ _ _ hp1]
     rfl
   rw [← hc]
-  exact valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "a")) e)
+  exact valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "a")) e)
     (valN_var _ _ _ _ _ (hvv "trunc" (by decide))) htr
 
-/-- ★ the `ensures` writer at a member writes the master family's output label -/
+/-- the `ensures` writer at a member writes the master family's output label -/
 theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
     (hz : x.1 < 2 ^ v "dim") (htr : 0 < v "trunc") :
     basisOf gDefs FL (mctx c x) oOut (fun _ ↦ false) =
@@ -89,7 +91,7 @@ theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
       (hvv "P" (by decide))
       (hvv "mx" (by decide)) (hvv "D" (by decide)) (hvv "w1" (by decide))
       (hvv "W1" (by decide))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "i" (by decide))) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "i" (by decide))) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ (hw "y"))
     rw [valN_toN e, HoareDlogValues.dPrevN_succ_row]
     rfl
@@ -106,14 +108,14 @@ theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
     unfold e3f1; valn hvv, hw
   have ecw : SExpr.evalF gDefs FL cx (.add (.var "cb") cwPi) =
       ((v "cb" + (v "P" - v "i") * pW v : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
       (cw_value FL c v hv N x _ _ (fun f ↦ valN_sub _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (hvv "P" (by decide)))
         (valN_var _ _ _ _ _ (hvv "i" (by decide))) g.i_lt.le) (by omega))
   have ecw1 : SExpr.evalF gDefs FL cx (.add (.var "cb") (cwE (.lit 1))) =
       ((v "cb" + pW v : Nat) : ℂ) := by
-    have := valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
-      (cw_value FL c v hv N x 1 _ (fun f ↦ valN_lit _ _ _ _) (by omega))
+    have := evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
+      (cw_value FL c v hv N x 1 _ (fun f ↦ evalF_lit_any _ _ _ _) (by omega))
     rwa [Nat.one_mul] at this
   have erb : SExpr.evalF gDefs FL cx (rbE (.var "i")) = ((rb v : Nat) : ℂ) := by
     unfold rbE rsE; valn hvv, hw
@@ -124,10 +126,10 @@ theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
     all_goals omega
   have vr (s : String) (h : s ∉ ["z", "y", "a"]) :
       SExpr.evalF gDefs FL cx (.var s) = (v s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'
   have w3 := wires_range_q gDefs FL cx _ _ _ _ eM' (vr "dlogBase" (by decide))

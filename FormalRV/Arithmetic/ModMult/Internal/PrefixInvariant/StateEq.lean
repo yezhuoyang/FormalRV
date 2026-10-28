@@ -8,12 +8,26 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant.StepPositions
 
-namespace FormalRV.BQAlgo
+/-!
+# Step and prefix state equalities and the constant-multiplier target decode
+
+This module proves `modmult_step_state_eq`: one step `modmult_step_gate bits N a j` sends
+`modmult_input_F bits m acc` to `modmult_input_F bits m acc'`, where `acc'` is
+`(acc + (a * 2^j) % N) % N` when bit `j` of `m` is set and `acc` otherwise;
+`modmult_step_state_eq_qstart` is the version with free `q_start`,
+`flagPos` and `dim`. By induction on `k`, `modmult_prefix_state_eq` shows that the prefix gate turns
+`modmult_input_F bits m 0` into `modmult_input_F bits m (modmult_acc_spec N a m k)`, with the corollary
+`modmult_prefix_target_decode`. The headline `modmult_const_gate_target_decode` states that after
+`modmult_const_gate bits N a` the target register decodes to `(a * m) % N`, and
+`modmult_const_gate_target_decode_qstart` is its `q_start`-parametric port.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 76 — Deliverable D: One-step state equality. -/
+/-! ## One-step state equality -/
 
-/-- **Deliverable D — One-step state equality (function-level).**
+/-- **One-step state equality (function-level).**
 
 After applying the step gate to `modmult_input_F bits m acc`, the
 state is exactly `modmult_input_F bits m acc'` where
@@ -112,8 +126,7 @@ theorem modmult_step_state_eq
         rw [cuccaro_input_F_at_a 2 ((q - 4) / 2) false 0 acc']
         exact (Nat.zero_testBit _).symm
 
-/-! ## R7d^xxix-L-3.15e.4 — q_start-parametric one-step state
-       equality.
+/-! ## q_start-parametric one-step state equality.
 
 `funext q` case split mirrors the hard-coded `modmult_step_state_eq`
 (line 2182) but generalised to free `q_start`, `flagPos`, and `dim`.
@@ -245,9 +258,9 @@ theorem modmult_step_state_eq_qstart
               rw [cuccaro_input_F_at_a q_start ((q - q_start - 2) / 2) false 0 acc']
               exact (Nat.zero_testBit _).symm
 
-/-! ## Tick 76 — Deliverables E/F: Prefix invariant + target decode. -/
+/-! ## Prefix invariant and target decode -/
 
-/-- **Deliverable E — Prefix state equality.**
+/-- **Prefix state equality.**
 
 By induction on `k`, the prefix gate's output on `modmult_input_F bits m 0`
 equals `modmult_input_F bits m (acc_spec ... k)`.  Uses
@@ -275,7 +288,7 @@ theorem modmult_prefix_state_eq
     -- Both sides are def-eq via the `acc_spec` recurrence.
     rfl
 
-/-- **Deliverable F — Prefix target decode (corollary of E).**
+/-- **Prefix target decode (corollary of `modmult_prefix_state_eq`).**
 
 The decoded target after applying the prefix gate equals the
 accumulator spec at `k`. -/
@@ -291,9 +304,9 @@ theorem modmult_prefix_target_decode
     Nat.lt_of_lt_of_le (modmult_acc_spec_lt N a m k hN_pos) hN
   exact mult_input_target_decode bits m (modmult_acc_spec N a m k) h_lt
 
-/-! ## Tick 76 — Deliverable G: Full modular multiplier target theorem. -/
+/-! ## Full modular multiplier target theorem -/
 
-/-- **Deliverable G — Full modular multiplier target theorem.**
+/-- **Full modular multiplier target theorem.**
 
 After applying `modmult_const_gate bits N a` to
 `modmult_input_F bits m 0`, the target register decodes to `(a*m) % N`. -/
@@ -308,18 +321,18 @@ theorem modmult_const_gate_target_decode
   rw [modmult_prefix_target_decode bits N a m bits hbits hN_pos hN hN2 (le_refl _)]
   exact modmult_acc_spec_eq_mul_mod bits N a m hN_pos hm
 
-/-! ## R7d^xxix-L-3.15e.5 — q_start-parametric multi-step
-       constant-multiplier target decode (headline).
+/-! ## q_start-parametric multi-step constant-multiplier target
+       decode.
 
-Final sub-tick of L-3.15e.  Composes:
+Composes:
 - a one-line q_start port of `mult_input_target_decode` (line
   115) to read the initial accumulator from the encoded input state;
 - a prefix state-equality (`_prefix_state_eq_qstart`) by induction on
-  `k`, consuming the L-3.15e.4 `_step_state_eq_qstart` + the existing
+  `k`, consuming `_step_state_eq_qstart` (above) + the
   q_start-INDEPENDENT `modmult_acc_spec` recurrence;
 - a prefix target-decode corollary (`_prefix_target_decode_qstart`);
-- the headline `_const_gate_target_decode_qstart`, closed via the
-  pre-existing q_start-independent `_acc_spec_eq_mul_mod`. -/
+- the main theorem `_const_gate_target_decode_qstart`, closed via the
+  q_start-independent `_acc_spec_eq_mul_mod`. -/
 
 /-- q_start-parametric: decoded target of the initial input state
 equals the accumulator value (assuming `acc < 2^bits`).  Port of
@@ -386,8 +399,7 @@ theorem modmult_prefix_target_decode_qstart
   exact mult_input_target_decode_qstart bits q_start m
     (modmult_acc_spec N a m k) h_lt
 
-/-- **R7d^xxix-L-3.15e.5 HEADLINE: q_start-parametric full modular
-multiplier target decode.**
+/-- **q_start-parametric full modular multiplier target decode.**
 
 After applying `modmult_const_gate_qstart bits q_start N a
 flagPos` to `mult_input_F_qstart bits q_start m 0`, the target
@@ -409,4 +421,4 @@ theorem modmult_const_gate_target_decode_qstart
         hbits hN_pos hN hN2 (le_refl _) h_flag_lt_qstart h_workspace h_dim_covers_mult]
   exact modmult_acc_spec_eq_mul_mod bits N a m hN_pos hm
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Family
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometry
 
-/-! Instantiating each source family index preserves the physical step layout.
-The context extension changes precisely the five source binder values. -/
+/-!
+# Source family contexts of the A2 step
+
+This module shows that instantiating each source family index preserves the physical step layout: the
+index's values `values` extend the step's values (`context_values`), changing precisely the five source
+binder values, and keep the layout (`layout`); `mem_indices` characterises the family's index set.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

@@ -1,8 +1,13 @@
 import FormalRV.Shor.Program.GateLangLower
 
 /-!
-A circuit that reads no table, over a gadget closure that reads none either, elaborates and
-lowers alike under every array environment.
+# Table-free circuits lower alike under every array environment
+
+A circuit that reads no table, over a gadget closure that reads none either, elaborates and lowers alike
+under every array environment. This module defines the table-free expressions, predicates and circuits
+(`eAF`, `pAF`, `cAF`), the closure condition `Closed` on a set of gadgets, and the covering condition
+`Good`, and proves `lower_congr`: a covered circuit elaborates and lowers alike under every array
+environment.
 -/
 
 set_option autoImplicit false
@@ -266,7 +271,7 @@ def Good (c : Circ) : Prop := cAF c = true ∧ ∀ n ∈ callsOf c, n ∈ R
 omit hR in
 theorem good_parts {c : Circ} (h : Good R c) : cAF c = true ∧ ∀ n ∈ callsOf c, n ∈ R := h
 
-/-- ★ elaboration does not read the array environment -/
+/-- elaboration does not read the array environment -/
 theorem inst_congr : ∀ (f : Nat) (env : VarEnv) (c : Circ), Good R c →
     Circ.instantiate genv a1 f env c = Circ.instantiate genv a2 f env c ∧
       cAF (Circ.instantiate genv a1 f env c) = true := by
@@ -415,7 +420,7 @@ theorem toBaseCom_ctrl (a : ArrEnv) (dim : Nat) (q : GExpr) (b : Circ)
       | none => none := by
   cases b <;> first | rfl | exact absurd ⟨_, _, rfl⟩ hb
 
-/-- ★ lowering does not read the array environment -/
+/-- lowering does not read the array environment -/
 theorem toBaseCom_congr (a1 a2 : ArrEnv) (dim : Nat) :
     ∀ c : Circ, cAF c = true → ∀ (env : VarEnv) (off : Nat),
       c.toBaseCom a1 dim env off = c.toBaseCom a2 dim env off := by
@@ -470,7 +475,7 @@ theorem toBaseCom_congr (a1 a2 : ArrEnv) (dim : Nat) :
         fun env' => ih h.2 env' off
       simp only [Circ.toBaseCom, eval_eAF env a1 a2 hi h.1, hb]
 
-/-- ★★ a covered circuit elaborates and lowers alike under every array environment -/
+/-- a covered circuit elaborates and lowers alike under every array environment -/
 theorem lower_congr (genv : GadgetEnv) (R : List String) (hR : Closed genv R) (a1 a2 : ArrEnv)
     (f : Nat) (env : VarEnv) (c : Circ) (hc : Good R c) (dim : Nat) (venv : VarEnv) (off : Nat) :
     (Circ.instantiate genv a1 f env c).toBaseCom a1 dim venv off =

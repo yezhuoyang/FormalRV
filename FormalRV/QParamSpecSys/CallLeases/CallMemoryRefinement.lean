@@ -2,8 +2,12 @@ import FormalRV.QParamSpecSys.SourceAssembly.SourceServices
 import FormalRV.QParamSpecSys.Execution.LifetimeInterleaving
 
 /-!
-Connect an opaque private reservation to canonical local allocation prefixes. A physical snapshot
-counts caller-owned borrowed inputs once and adds only the private complement of each active call.
+# Opaque private reservations and local allocation prefixes
+
+This module connects an opaque private reservation to canonical local allocation prefixes. A physical
+`Snapshot` counts caller-owned borrowed inputs once and adds only the private complement of each active
+call, described by a `LocalSnapshot` (`of_local_prefix`). The main results are `private_at_prefix`,
+`borrowed_partition`, `private_sum_bound`, `Snapshot.live_bound`, `run_two` and `source_machine_bound`.
 -/
 namespace FormalRV.QParamSpecSys.CallMemoryRefinement
 open FormalRV.System.SysProg Lifetimes CallLifetimeContract SourceServices

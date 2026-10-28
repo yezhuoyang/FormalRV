@@ -1,6 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3ParentSyntax
 
-/-! The outer iteration's argument environment, independent of a step implementation. -/
+/-!
+# Argument environment of the third loop's outer iteration
+
+This module defines `outerEnv`, the outer iteration's argument environment (the parent environment extended
+with `j`), independent of a step implementation.
+-/
 
 set_option autoImplicit false
 

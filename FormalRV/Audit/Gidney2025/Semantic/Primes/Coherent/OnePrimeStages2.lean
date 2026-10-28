@@ -1,11 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStages
 
 /-!
-Spectator-local stages that write or read records. A branching stage writes the records `N` on
-its region and, at each reading `k` of them, moves every member pair by its branch rows
-(`stage_local_branch`, from `stage_branch`). A keyed stage reads the invariant's records `W`:
-its member labels hold the reading on `W`, and its rows hold at each reading
-(`stage_local_keyed`, from `stage_keyed`).
+# Spectator-local stages that write or read records
+
+This module gives the spectator-local stages that write or read records. A branching stage writes the
+records `N` on its region and, at each reading `k` of them, moves every member pair by its branch rows
+(`stage_local_branch`, from `stage_branch`). A keyed stage reads the invariant's records `W`: its member
+labels hold the reading on `W`, and its rows hold at each reading (`stage_local_keyed`, from `stage_keyed`).
 -/
 
 set_option autoImplicit false
@@ -21,7 +22,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareLoop3Coherent (BrInv keyL keyBranch keyL_congr)
 
-/-- ★ a spectator-local stage writing the records `N` on its region, from its member branch rows -/
+/-- a spectator-local stage writing the records `N` on its region, from its member branch rows -/
 theorem stage_local_branch {dim : Nat} {ι κ : Type} (W B R N : List Nat)
     (hW : ∀ w ∈ W, w < dim) (hB : ∀ w ∈ B, w < dim) (hR : ∀ w ∈ R, w < dim)
     (hN : ∀ w ∈ N, w < dim)
@@ -64,7 +65,8 @@ theorem stage_local_branch {dim : Nat} {ι κ : Type} (W B R N : List Nat)
   have hcongr (f g : Nat → Bool) (hf : Adm f) (hg : Adm g) :
       outerOf dim f g = outerOf dim (Lin (bitWord f dim) (words f))
         (Lin (bitWord g dim) (words g)) :=
-    outerOf_congr_below dim _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm) (fun q hq ↦ (hg.2 q hq).symm)
+    HoareUnloop3Coherent.outerOf_congr (dim := dim) _ _ _ _
+      (fun q hq ↦ (hf.2 q hq).symm) (fun q hq ↦ (hg.2 q hq).symm)
   exact HoareLoop3Coherent.stage_branch W B R N hW hB hR hN hWB hWR hNB hNR T amp lab rho I Adm
     hAdm hlab C (fun k f ↦ κw k (words f)) (fun k f ↦ Lout k (bitWord f dim) (words f))
     (fun k f _ w hw ↦ local_spect Reg words (Lout k) (hout_sp k) f w (hB w hw) (hBreg w hw))
@@ -85,7 +87,7 @@ theorem stage_local_branch {dim : Nat} {ι κ : Type} (W B R N : List Nat)
 
 #verify_clean stage_local_branch
 
-/-- ★ a spectator-local stage reading the invariant's records `W`: its member labels at a
+/-- a spectator-local stage reading the invariant's records `W`: its member labels at a
 reading hold the reading on `W`, and its rows hold at each reading -/
 theorem stage_local_keyed {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hB : ∀ w ∈ B, w < dim) (hR : ∀ w ∈ R, w < dim)
@@ -169,10 +171,10 @@ theorem stage_local_keyed {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : �
             (Lout (keyL W g) (bitWord g dim) (words g)))
       rw [show outerOf dim f g = outerOf dim (Lin (keyL W f) (bitWord f dim) (words f))
           (Lin (keyL W g) (bitWord g dim) (words g)) from
-        outerOf_congr_below dim _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm)
+        HoareUnloop3Coherent.outerOf_congr (dim := dim) _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm)
           (fun q hq ↦ (hg.2 q hq).symm), hkf, hkg, forgetRest_append, forgetRest_append,
         hpair m hm _ (bitWord_lt _ _) _ hf.1 _ (bitWord_lt _ _) _ hg.1])
-  exact HoareLoop1Coherent.brInv_congr I1 hW
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW
     (fun m hm x hx ↦ by show amp m x * κw (keyL W (lab m x)) _ = _; rw [I.key m hm x hx])
     (fun m hm x hx q _ ↦ by show Lout (keyL W (lab m x)) _ _ q = _; rw [I.key m hm x hx])
 

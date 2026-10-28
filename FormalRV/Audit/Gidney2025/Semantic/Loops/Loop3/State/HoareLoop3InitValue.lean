@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InitCalls
 
-/-! The first executed lookup initializes the intended modular power, by its
-parsed source table clause and the existing coherent lookup implementation.  The prime and
-generator are the context's tables (`T.At c`). -/
+/-!
+# Initial modular power from the first gLoop3 lookup
+
+The first executed lookup initializes the intended modular power, by its parsed source table clause and the
+existing coherent lookup implementation. The prime and generator are the context's tables (`T.At c`). `actual`
+and `intended` are the looked-up and intended values, `tableLaw` is the table clause, and `source_table_law`
+and `table_agreement` read it from the source and show the two values agree.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -54,15 +59,15 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
-  have vn (f : Nat) := valN_mul gDefs f cc _ _ 2 (v "w3")
-    (valN_lit _ _ _ _) (vv f "w3" (by decide))
-  have vw (f : Nat) := valN_add gDefs f cc _ _ (v "ell") 1
-    (vv f "ell" (by decide)) (valN_lit _ _ _ _)
+  have vn (f : Nat) := evalF_mul_nat gDefs f cc _ _ 2 (v "w3")
+    (evalF_lit_any _ _ _ _) (vv f "w3" (by decide))
+  have vw (f : Nat) := evalF_add_nat gDefs f cc _ _ (v "ell") 1
+    (vv f "ell" (by decide)) (evalF_lit_any _ _ _ _)
   have hs := source_table_law (fuel F v) c hr
   have he := hs addr (by
     rw [valN_toN (valN_pow gDefs (fuel F v) c _ _ 2 (2 * v "w3")
-      (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ 2 (v "w3")
-        (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "w3"))))]
+      (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ 2 (v "w3")
+        (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "w3"))))]
     exact ha)
   have hl := lookupVal_value_at tanf (2 * v "w3") (v "ell" + 1) (v "tOff") addr
     (F + 2) cc ht _ _ _ _ vn vw (fun f ↦ vv f "tOff" (by decide)) va

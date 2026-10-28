@@ -17,14 +17,6 @@ open FormalRV.Audit.CainXu2026.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 
-theorem mul_step {k n : Nat} (s : Nat) (h : k < n) : k * s + s ≤ n * s := by
-  have := Nat.mul_le_mul_right s (show k + 1 ≤ n by omega)
-  rw [Nat.succ_mul] at this
-  exact this
-
-theorem par_cases (a : Nat) : (a % 2 = 0 ∧ (a + 1) % 2 = 1) ∨ (a % 2 = 1 ∧ (a + 1) % 2 = 0) := by
-  omega
-
 variable (Q D : Nat) (ae : ArrEnv) (hQD : Q ≤ D)
 
 include hQD in

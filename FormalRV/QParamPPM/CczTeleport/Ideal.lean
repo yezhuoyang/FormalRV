@@ -101,7 +101,7 @@ theorem tPhase7_norm : tPhase7 * star tPhase7 = 1 := by
   simp only [star_mul', star_pow, hs, hs']
   rw [show e' ^ 4 * e ^ 3 * (e ^ 4 * e' ^ 3) = (e * e') ^ 7 by ring, he, one_pow]
 
-/-- ★ **P3's `ccz(a, b, c)` group is `CCZ`** on the wire operators, up to a phase. -/
+/-- **P3's `ccz(a, b, c)` group is `CCZ`** on the wire operators, up to a phase. -/
 theorem denote_cczRots {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r ≠ s) :
     RotN.denoteSeq n
       [⟨false, ⟨3⟩, [⟨q, .z⟩]⟩, ⟨false, ⟨3⟩, [⟨r, .z⟩]⟩, ⟨false, ⟨3⟩, [⟨s, .z⟩]⟩,
@@ -121,7 +121,7 @@ theorem denote_cczRots {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r 
 open FormalRV.QParamSpecPPM.PendingApproximation (idealRotations)
 open FormalRV.QParamPPM (cczRotsSym)
 
-/-- ★★ **The ideal semantics of the seven rotations is the template's `CCZ`.** -/
+/-- **The ideal semantics of the seven rotations is the template's `CCZ`.** -/
 theorem ccz_ideal {dim : Nat} (env : FormalRV.Shor.Program.GateLang.VarEnv)
     (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (off : Nat)
     (a b c : FormalRV.Shor.Program.GateLang.GExpr) (q r s : Fin dim)

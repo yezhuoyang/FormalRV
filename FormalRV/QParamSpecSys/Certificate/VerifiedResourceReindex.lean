@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 
-/-! Change only a physical certificate's source index. Transport the two source-dependent
-proof fields, keeping operations and ledger directly available. Casting the entire certificate
-can make a later resource observation reduce a source-sized equality proof just to read data. -/
+/-!
+# Reindexing a physical certificate's source
+
+This module defines `reindex`, which changes only a physical certificate's source index: it transports
+the two source-dependent proof fields and keeps operations and ledger directly available (`ops`,
+`ledger`). Casting the entire certificate could make a later resource observation reduce a source-sized
+equality proof just to read data.
+-/
 namespace FormalRV.QParamSpecSys.VerifiedResourceReindex
 open FormalRV.System.SysProg VerifiedResources
 set_option autoImplicit false

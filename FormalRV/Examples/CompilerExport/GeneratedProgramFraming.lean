@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedProgramFraming
+import FormalRV.Compile.Lowering.Scoped.Program.ScopedProgramFraming
 import FormalRV.Compile.Lowering.RecordCompiler.SymbolicCallEntry
 import FormalRV.Examples.CompilerExport.GeneratedScopedProgram
 import FormalRV.Examples.CompilerExport.ScopedRecursiveChoices

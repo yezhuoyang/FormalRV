@@ -5,7 +5,18 @@ import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
-namespace FormalRV.BQAlgo
+/-!
+# The verified SQIR Shor theorem
+
+This module proves the final verified Shor theorem `Shor_correct_with_sqir_verified_modmult_usable`:
+under `BasicSettingRelaxed` and `VerifiedCircuitSizing`, with `a · ainv ≡ 1 (mod N)`, Shor's
+algorithm with the verified SQIR multiplier family `f_modmult_circuit_verified_bits` succeeds with
+probability at least `κ/(log₂ N)⁴`, with no residual sizing hypothesis.
+`Shor_correct_with_sqir_verified_modmult_canonical_bits` is the corollary at
+`bits = Nat.log2 (2*N) + 1`, and `Shor_correct_verified_no_modmult_axioms` is the headline alias.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 /-! ### Task 8 — Final usable verified SQIR Shor theorem. -/
@@ -55,18 +66,12 @@ theorem Shor_correct_with_sqir_verified_modmult_canonical_bits
     (Nat.log2 (2*N) + 1) ainv h_basic_r
     (VerifiedCircuitSizing_canonical_pow2_succ N hN_pos) h_inv
 
-/-! ## Tick 84 — Final review, alias, and Phase summary.
+/-! ## Alias, and which Shor theorem to cite
 
-### Documentation: which Shor theorem to cite
-
-The original SQIR `Shor_correct` and `Shor_correct_var` theorems
-(`PostQFT.lean`) depend on the placeholder axioms
-`f_modmult_circuit`, `f_modmult_circuit_MMI`, and
-`f_modmult_circuit_uc_well_typed` (declared in `Shor.lean:4570-4711`).
-Confirmed by `lean_verify Shor_correct` listing these axioms.
-
-The **verified** Shor theorem to cite for the kernel-clean,
-axiom-free result is one of:
+`Shor_correct_var` (`FormalRV/Shor/PostQFT/PostQFTCompletion.lean`) is
+parametric in the oracle: it takes `ModMulImpl` and well-typedness as
+hypotheses.  The **verified** Shor theorem, with the oracle discharged,
+is one of:
 
 - `Shor_correct_with_sqir_verified_modmult_usable`: takes
   `BasicSettingRelaxed`, `VerifiedCircuitSizing`, and the modular
@@ -75,16 +80,12 @@ axiom-free result is one of:
   the sizing is auto-discharged at `bits = Nat.log2 (2*N) + 1`.
 
 These theorems use the verified SQIR modular multiplier
-(`f_modmult_circuit_verified_bits` → `modmult_MCP_gate`) and
-NOT the placeholder `f_modmult_circuit`.  Their axiom dependency is
-exactly `[propext, Classical.choice, Quot.sound]` (the standard kernel).
+(`f_modmult_circuit_verified_bits` → `modmult_MCP_gate`), not SQIR's
+`f_modmult_circuit`.  Their axiom dependency is exactly
+`[propext, Classical.choice, Quot.sound]` (the standard kernel). -/
 
-**Do not cite `Shor_correct` or `Shor_correct_var` as the verified
-result** — they remain in the codebase for historical compatibility
-but rely on placeholder axioms. -/
-
-/-- **Verified Shor's algorithm correctness theorem (no placeholder
-axioms).**  Alias for `Shor_correct_with_sqir_verified_modmult_canonical_bits`
+/-- **Verified Shor's algorithm correctness theorem (the oracle
+discharged).**  Alias for `Shor_correct_with_sqir_verified_modmult_canonical_bits`
 under a name that signals its axiom-free status. -/
 theorem Shor_correct_verified_no_modmult_axioms
     (a r N m ainv : Nat)
@@ -96,4 +97,4 @@ theorem Shor_correct_verified_no_modmult_axioms
       ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
   Shor_correct_with_sqir_verified_modmult_canonical_bits a r N m ainv h_basic_r h_inv
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

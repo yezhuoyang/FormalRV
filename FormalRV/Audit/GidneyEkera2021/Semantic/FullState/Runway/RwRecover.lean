@@ -23,7 +23,7 @@ open FormalRV.Audit.GidneyEkera2021.HoareIdealOutcome (recoverable_ge_of_ehProb)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqftCom)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 
-/-- ★★★ **The ideal runway state's inverse QFT reads a recoverable outcome with probability at
+/-- **The ideal runway state's inverse QFT reads a recoverable outcome with probability at
 least `1 − ehTail`**, whenever the output state has trace one. -/
 theorem rw_ideal_iqft_recoverable_ge (activeHigh : Bool)
     (dim P G cm N pBase wBase EW we nm g ℓ m d A r₀ : Nat) [NeZero N]

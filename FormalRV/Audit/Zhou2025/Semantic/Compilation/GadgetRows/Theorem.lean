@@ -28,7 +28,7 @@ open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Zhou2025.Compilation
 open FormalRV.Audit.GidneyEkera2021.Compilation (countS countA)
 
-/-- ★★★★★★★ **Every gadget row of `Zhou2025.qppm` meets its printed located row, conditional on its
+/-- **Every gadget row of `Zhou2025.qppm` meets its printed located row, conditional on its
 source row.**  For every gadget row `d` of the artifact (`zhRows`, `zh_names`), at every parameter
 point where the gadget's source row holds of its elaborated call (`hsrc`), the call meets the
 gadget's admission contract `Admission.ZK Q D` (`hpre`, `Q ≤ D`), the outcome records are data,
@@ -58,7 +58,7 @@ theorem zhou2025_gadget_rows
       some (sites, r) → sites ≤ Bmax → r ≤ Rmax →
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
       LocatedGround rs (ctPolicy ae) zhArtifact.gadgets f F' ae dim ab mb ma env (printed Tg) N V →
-      LocatedRow (blockOf d.art) xZH_defs F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
+      NoisyRow (blockOf d.art) xZH_defs F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D
         (pool ma mb (mb + r)) d.art.bound N := by
   have hg := gadgets_are_the_compilation
   rw [compileGadgetsW_raw false .autoOpen] at hg

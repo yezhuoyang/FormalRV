@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Loops.CompiledLoopContext
 
-/-! A checked retained-loop rule for a statically single iteration. The body uses the original
-imports, as in production R1. Accepted lowering constructs the replay and both returned
-histories; no re-entry or next-iteration room assumption is needed. -/
+/-!
+# Retained-loop rule for a statically single iteration
+
+This module gives a checked retained-loop rule for a statically single iteration: `lower` produces a `Result`
+when the binder is `hygienic`, and the body uses the original imports, as in production R1. `Result.count`,
+`enter`, `Result.exit` and `Result.correct` show that accepted lowering constructs the replay and both
+returned histories, with `Result.program`, `Result.close` and `Result.decoding` giving the emitted program,
+the closed state and its decoding; no re-entry or next-iteration room assumption is needed.
+-/
+
 namespace FormalRV.Compile.SingleTripLoop
 
 open FormalRV.QParamPPM

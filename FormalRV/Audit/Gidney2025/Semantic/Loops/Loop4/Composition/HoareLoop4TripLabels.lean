@@ -4,8 +4,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Loop
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopFamily
 
 /-!
-The fourth loop's trip labels: the loop-4 label read by the framed step row, the step's exit on
-it, and the lowered loop as a fold of its trips.
+# Fourth-loop trip labels
+
+This module gives the fourth loop's trip labels: the loop-4 label read by the framed step row
+(`lab0_meets_cells`), the step's exit on it (`outLab_canon`), and the lowered loop as a fold of its trips
+(`tripsCmd`, `command_trips`).
 -/
 
 set_option autoImplicit false
@@ -36,11 +39,6 @@ open ReadoutGraphSupport (Meets supported_of_satCells satCells_of_marginal meets
 open HoareLoop1CopyCells (wordCells)
 open scoped BigOperators ComplexOrder
 
-theorem superOf_pairs {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) :
-    superOf dim S α F = ∑ p ∈ S ×ˢ S, (α p.1 * star (α p.2)) • outerOf dim (F p.1) (F p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
 /-- The loop-4 label reads its spectator word only off every band it names. -/
 theorem lab0_sp_eq (w : String → Nat) (sp sp' : Nat → Bool) (a r q : Nat)
     (hq : Outside w q → sp q = sp' q) : lab0 w sp a r q = lab0 w sp' a r q := by
@@ -52,7 +50,7 @@ theorem lab0_meets_cells (w : String → Nat) (h : Layout w) (sp : Nat → Bool)
     (hr : r < 2 ^ (w "ell" + 1)) : Meets (stepCellsL w) (lab0 w sp a r) := by
   obtain ⟨har, hra, hrp, hap, hpt, htc, hbd, hpw⟩ := HoareLoop4StepCoherent.seps w h
   intro p hp
-  simp only [stepCellsL, List.mem_append, HoareTailRow.mem_wordCells, mem_zeroBandCells,
+  simp only [stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
     List.mem_map, List.mem_range] at hp
   rcases hp with (((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨t, ht, rfl⟩)
@@ -83,7 +81,7 @@ theorem canonOf_lab0 (w : String → Nat) (h : Layout w) (sp : Nat → Bool) (a 
   intro k hk
   exact HoareLoop4StepCoherent.lab0_res w sp a r h k (by omega)
 
-/-- ★ The framed step's exit on a loop-4 label is the label at the next accumulator. -/
+/-- The framed step's exit on a loop-4 label is the label at the next accumulator. -/
 theorem outLab_canon (T : Tables) (w : String → Nat) (h : Layout w) (z a r : Nat)
     (hz : z < 2 ^ w "dim") (ha : a < 2 ^ (w "f" + 1)) (hr : r < 2 ^ (w "ell" + 1)) :
     outLab T w (canonOf w (lab0 w (fun q ↦ z.testBit q) a r)) =
@@ -121,7 +119,6 @@ theorem label_step (v : String → Nat) (p : HoareLoop4Family.Index) (k a : Nat)
   HoareLoop4LoopLabels.lab0_stepValues v p.1 a p.2.1 k 0 hz
 
 
-#verify_clean superOf_pairs
 #verify_clean lab0_sp_eq
 #verify_clean lab0_meets_cells
 #verify_clean accW_lab0

@@ -1,3 +1,0 @@
-spec gLaRunwayAt:
-  resource { qubits: 10826901 total, runtime: 2606738743 ns, service_window: 0 .. 2606738743 ns, gates: 1843617 total, factories: 27 total, decoders: 2535 total, classical_data_bandwidth: 3690960 bits/us, qubit_routing_bandwidth: 573440 qubits/us, ancilla_bandwidth: 6190912 qubits/us }
-

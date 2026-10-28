@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutPhysicalWeights
 
-/-! Lookup graph inputs retain their distinguishing information after X readout.
-The measured word is a function of a disjoint retained address. This concrete
-criterion permits repeated family indices and preserves the exact uniform bound. -/
+/-!
+# Lookup graph inputs keep their information after X readout
+
+This module shows that lookup graph inputs retain their distinguishing information after X readout when the
+measured word is a function of a disjoint retained address (`graph_index_iff`). This concrete criterion
+permits repeated family indices and preserves the exact uniform bound (`uniform_weight`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -35,10 +39,10 @@ theorem graph_index_iff (dim W base stride cb ab aw m : Nat) (hst : 0 < stride)
       funbool_to_nat dim f = funbool_to_nat dim g := by
   constructor
   · intro he
-    have he' := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ he
+    have he' := funbool_to_nat_agree dim _ _ he
     have haddr : bitWord (fun i ↦ f (ab + i)) aw =
         bitWord (fun i ↦ g (ab + i)) aw := by
-      apply FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr
+      apply FormalRV.QParamSpec.Hoare.bitWord_congr
       intro i hi
       have hh := he' (ab + i) (by omega)
       simpa only [branch_off _ _ _ _ _ _ _ (had i hi) (har i hi)] using hh
@@ -46,7 +50,7 @@ theorem graph_index_iff (dim W base stride cb ab aw m : Nat) (hst : 0 < stride)
       intro k hk
       rw [hf k hk, hg k hk, haddr]) hr).mp he
   · intro he
-    have he' := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ he
+    have he' := funbool_to_nat_agree dim _ _ he
     exact (branch_index_iff dim base stride cb W m f g hst hsep
       (fun k hk ↦ he' _ (hdata k hk)) hr).mpr he
 

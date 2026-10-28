@@ -220,7 +220,7 @@ It does not reduce the lookup's time:
 
 ## 10. M1: declared exit frames (2026-09-29, scratch)
 
-**Rule** (`compiler/_scratch/qopt/rules_pbcx.py`, qopt rule `pbcx`).
+**Rule** (`rules_pbcx.py`, qopt rule `pbcx`; qopt is a scratch tool, not in the repository).
 - A gadget that ends (possibly inside its trailing `if`/`else`) with `when c[r]:` holding only quarters on
   Z-type data axes loses that tail. The tail is a record-conditioned diagonal Clifford D^c, such as the CZ
   fix-up of a measured AND.
@@ -242,7 +242,7 @@ It does not reduce the lookup's time:
     emitted as `when c[r]: when m[k]: frame Z q[a]`, and the generator is dropped.
   - A statement that touches D in any other way, any call or loop, or the end of the list flushes D: its
     instantiated exit is emitted right after the last statement D acted on.
-- `.qec` preparation skips `exit` blocks, like `spec` blocks (parser, scratch fork `compiler/_scratch/pbc/tree`).
+- `.qec` preparation skips `exit` blocks, like `spec` blocks (parser, scratch fork).
 
 **Validation** (`qopt/pbcx_check.py`).
 - Each site is checked numerically, with `fragcheck` and the sparse simulator: the child's exit plus the
@@ -364,7 +364,7 @@ One lowering covers all of them, and it reuses the record-selected merges that M
 
 **Syntax.** `Z q[e .. f]` is the product of `Z q[j]` for e ≤ j ≤ f.
 - `.qppm` factor field `upto`, parsed from a top-level `..` inside `q[...]` / `data[...]`
-  (scratch fork `compiler/_scratch/pbc/tree`).
+  (scratch fork).
 - `qppm_sim` expands it, so the numeric checks see it.
 
 **Rule** (`qopt/rules_pbcm2.py`, rule `pbcm2`).
@@ -729,7 +729,7 @@ CX(ctrl→anc)^{m1} and CZ(ctrl,addr)^{m2}. They commute with one another.
 
 ### 16f. M4 and M3 at the `.qppm` layer (2026-09-29 late, scratch)
 
-**Passes** (`compiler/_scratch/qopt`):
+**Passes** (scratch qopt rules):
 - `rules_pbcm4.py`, applied after M1 (`kern_m12` → `kern_m124`);
 - `rules_pbcm3.py`, applied after it (→ `kern_m1234`).
 

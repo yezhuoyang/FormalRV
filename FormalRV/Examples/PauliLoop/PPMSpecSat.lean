@@ -1,32 +1,3 @@
-/-
-  FormalRV.Examples.PauliLoop.PPMSpecSat
-  ──────────────────────────────────────
-  **`PauliLoop` — A PARAMETRIC LOOP SATISFIES ITS `.qppm` SPEC — `ppmSpecSat`, not a restatement.**
-
-  | program | the arm it forces |
-  |---|---|
-  | `for 0≤i<n: X(i)` | `forRange` — the first PARAMETRIC rung |
-
-  This is one rung of the five-rung Pauli ladder.  The ladder's shared reasoning — why these five
-  are provable at all, what they do NOT depend on, and the three things a reader should check — is
-  in `FormalRV/Examples/PauliLadder.lean`, which also conjoins all five in one statement.
-
-  ★ THE OBLIGATION IS THE PARSE.  The `SpecBlock` below is `qppm_source_row_def` (P8 v3,
-  2026-10-03): the source's exact row read in the `.qppm`'s own definitions, beside the row the
-  `.qppm` prints (`…Spec_artifact`, its own `within ||Tr_anc(.)||_1` bound); §T proves in the kernel
-  that the printed row is the exact row transported.  Nothing is hand-written.
-
-  ★ THE `.prog` SIDE IS PROVED, NOT ASSUMED — `Proof.lean`'s `_correct` in this same folder.
-
-  ⚠ THE TRANSPORT IS AT THE CHANNEL, AND IT HAS TO BE.  `ppmSpecSat_of_denote_eq` wants
-  `ppmDenote … = src.toBaseCom …`, which is FALSE here for a structural reason: the compiled
-  program carries a seed `skip` and a placement offset the source does not.  `specTriple` reads the
-  command only through `c_eval C ρin`, so the honest hypothesis is `c_equiv`.
-
-  ⚠ NON-VACUITY.  The `ppmSpecSat` below is paired with a satisfiable-precondition witness.  An
-  unsatisfiable `requires` makes the obligation TRUE and empty.
--/
-
 import FormalRV.QParamSpecPPM.Semantics.Obligation
 import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
@@ -36,6 +7,18 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Semantics.FoldInduction
 import FormalRV.QParamSpecPPM.Capsules.FrameLeaf
 import FormalRV.Examples.PauliLoop.Proof
+
+/-!
+# `PauliLoop` satisfies its `.qppm` spec
+
+This module proves that the compiled artifact `FormalRV/Examples/PauliLoop/PauliLoop.qppm` satisfies its spec
+for the program `for 0≤i<n: X(i)`, the first parametric rung of the Pauli ladder, at every `n`. It reads the
+artifact and its source row (`loopQppm`, `loopSpec`), shows the `.qppm` spec is the `.prog` spec column by
+column (`loop_columns`), derives the band bound from the precondition (`loop_pre_gives_le`), computes the
+lowering (`loop_lowers`), and proves `loop_ppmSpecSat` with the satisfiability witness `loop_is_satisfiable`. It
+also proves `loop_artifact_is_the_compilation`, binds the wrong artifact `PauliLoopBadBound.qppm` that
+`PauliLadder` shows refused, and proves `loopSpec_transport`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -67,16 +50,16 @@ theorem loop_columns :
   ∧ loopSpec.assumes = loopReq.assumes ∧ loopSpec.ensures = loopReq.ensures :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## §6 ★★★★★ RUNG 3 — `PauliLoop`, A PARAMETRIC LOOP
+/-! ## §6 Rung 3 — `PauliLoop`, a parametric loop
 
-★ THE FIRST RUNG THAT IS NOT A FIXED CIRCUIT.  `n` is symbolic, so the lowering is a fold over
+THE FIRST RUNG THAT IS NOT A FIXED CIRCUIT.  `n` is symbolic, so the lowering is a fold over
 `List.range n` and the theorem holds at every `n` at once — §3's two inductions are what carry it.
 
-⚠ THE VALUE OF `n` IS READ OUT OF THE ENVIRONMENT THE CIRCUIT IS BUILT AT, not chosen.  That is
+THE VALUE OF `n` IS READ OUT OF THE ENVIRONMENT THE CIRCUIT IS BUILT AT, not chosen.  That is
 what `ctxOfEnv_lookupVar` is for: the spec and the circuit must be at the SAME point, and making
 that possible is the whole reason `ppmSpecSat` has the shape it does. -/
 
-/-- ⚠ THE PRECONDITION IS THE ONLY SOURCE OF `n ≤ dim`, and it must be read THROUGH the binder:
+/-- THE PRECONDITION IS THE ONLY SOURCE OF `n ≤ dim`, and it must be read THROUGH the binder:
 `SpecBlock.pre` wraps `requires` in `underBinders`, so the conjunction is reachable only after
 picking a `v` — and the bound is `2^n`, which is positive, so `v = 0` is admissible. -/
 theorem loop_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) (aenv : ArrEnv)
@@ -89,7 +72,7 @@ theorem loop_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) 
   rw [show loopSpec.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] from rfl] at h
   have hbound : toN (SExpr.evalF de fuel (ctxOfEnv dim env) ((SExpr.lit 2).pow (.var "n")))
       = 2 ^ N :=
-    valN_toN (valN_pow de fuel _ _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hlk))
+    valN_toN (valN_pow de fuel _ _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hlk))
   have h0 : SProp'.holds de fuel ((ctxOfEnv dim env).withVar "v" ((0:Nat):ℂ))
       (SProp'.and (.cmp .lt (.lit 0) (.var "n")) (.cmp .le (.var "n") (.var "dim"))) :=
     h 0 (by rw [hbound]; exact Nat.two_pow_pos N)
@@ -101,7 +84,7 @@ theorem loop_pre_gives_le (de : DefEnv) (fuel : Nat) (dim : Nat) (env : VarEnv) 
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF, hlk2, hd2, toI_natCast] at hle
   omega
 
-/-- ★ **WHAT `PauliLoop.qppm` LOWERS TO** — a fold, at a symbolic trip count. -/
+/-- **WHAT `PauliLoop.qppm` LOWERS TO** — a fold, at a symbolic trip count. -/
 theorem loop_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr) :
     ppmDenote [] 8 aenv dim ab mb ma env loopQppm.prog
       = some ((List.range ((GExpr.var "n").eval env aenv)).foldl
@@ -119,21 +102,21 @@ theorem loop_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr
   simp only [nexpr_eval, Nat.sub_zero, leaf_frameX aenv dim env]
   exact foldl_option_some _ _ _
 
-/-- ★★★★★★ **`PauliLoop` SATISFIES ITS `.qppm` SPEC, AT EVERY `n`.** -/
+/-- **`PauliLoop` SATISFIES ITS `.qppm` SPEC, AT EVERY `n`.** -/
 theorem loop_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     ppmSpecSat loopSpec de fuel [] 8 aenv ab mb ma loopQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)
   refine ⟨_, (List.range ((GExpr.var "n").eval env aenv)).foldl
               (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X k))) Com.cskip,
     loop_lowers aenv dim env ab mb ma,
-    c_equiv_foldl _ _ (fun k => cskip_leaf _) _ _ _ (c_equiv_refl _), ?_⟩
-  exact specTriple_congr_fields loop_columns.1.symm loop_columns.2.2.1.symm
+    c_equiv_foldl _ _ (fun k => BaseCom.c_cskip_useq _) _ _ _ (c_equiv_refl _), ?_⟩
+  exact specTriple_of_fields _ _ _ _ _ _ _ loop_columns.1.symm loop_columns.2.2.1.symm
     loop_columns.2.2.2.symm
     (loop_correct de fuel _ dim ((GExpr.var "n").eval env aenv)
       (ctxOfEnv_lookupVar dim env aenv "n" (by decide))
       (loop_pre_gives_le de fuel dim env aenv hpre))
 
-/-- ⚠ `92`'s BINDER BOUND IS `2^n`, NOT A LITERAL, so this cannot reuse `90`'s witness even though
+/-- `92`'s BINDER BOUND IS `2^n`, NOT A LITERAL, so this cannot reuse `90`'s witness even though
 the two `requires` columns are identical: `SpecBlock.pre` carries the binder prefix. -/
 theorem loop_is_satisfiable (de : DefEnv) (fuel : Nat) :
     ppmSpecSat_nonvacuous loopSpec de fuel := by
@@ -153,16 +136,16 @@ theorem loop_artifact_is_the_compilation :
 
 qppm_file_def badBoundQppm from "FormalRV/Examples/PauliLoop/PauliLoopBadBound.qppm"
 
-/-! ## §T ★ THE PRINTED ROWS ARE THE TRANSPORT OF THESE EXACT ROWS (P8 v3, 2026-10-03)
+/-! ## §T The printed rows are the transport of these exact rows
 
-Each artifact row now carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
+Each artifact row carries its own error bound `within ||Tr_anc(.)||_1 <= E_g + 2 * (L_g)`, its
 outcomes relaxed by the same (`=` split into two one-sided bounds).  The constants above are the
 SOURCE's exact rows, read by the strict reader in this artifact's own `amps`/`define` table
 (`qppm_source_row_def`); `X_artifact` is the row the artifact prints (`SpecText.artRow`).  The
 kernel checks that the printed row is `SpecText.transportRow` of the exact one with the unit's own
 logical-error term `L_g = pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I` (`L = pL * N_L + pT * N_T +
-pI * N_I` for the program) and no synthesis budget.  Everything proved above about the exact rows
-is unchanged. -/
+pI * N_I` for the program) and no synthesis budget.  Everything proved above is about the exact
+rows. -/
 
 open FormalRV.Descent.Passes in
 theorem loopSpec_transport :

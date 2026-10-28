@@ -1,3 +1,0 @@
-spec mulAccConst:
-  resource { qubits: 6082877 total, runtime: 1851373073956 ns, service_window: 0 .. 1851373073956 ns, gates: 1488256 total, factories: 2 total, decoders: 2115 total, classical_data_bandwidth: 3077984 bits/us, qubit_routing_bandwidth: 584080 qubits/us, ancilla_bandwidth: 6155968 qubits/us }
-

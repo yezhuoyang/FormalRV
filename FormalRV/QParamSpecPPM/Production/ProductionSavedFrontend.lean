@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecPPM.Production.ProductionFrontendSpec
 
-/-! Generate the same structural proof against an actual saved program. The existing source
-compiler still runs; the saved synthesis/scoping result guides the existing draft builder.
-Every changed leaf must satisfy an implemented lowering rule and every enclosing allocation
-must pass its generated check. No saved-channel equality or target specification is assumed. -/
+/-!
+# Structural proof generation against a saved program
+
+This module generates the same structural proof against an actual saved program. The source compiler
+still runs; the saved synthesis and scoping result (`Stage`, `stage`) guides the draft builder in
+`build`. Every changed leaf must satisfy an implemented lowering rule and every enclosing allocation must
+pass its generated check. No saved-channel equality or target specification is assumed. The results are
+`Generated.execution`, `Generated.correct`, `Generated.exact_source` and `Generated.approximate_source`.
+-/
 
 set_option autoImplicit false
 

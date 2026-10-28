@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
 
+/-!
+# Full-state row of `relocMajChain` from the `cuccaroMAJ` contract
+
+This module parses the `relocMajChain` gadget of `GE2021.prog` and proves its row using nothing about MAJ
+but its parsed row: each trip's command comes from `maj_parsedCall` as an opaque command. The ripple
+arithmetic is about the spec word functions (`majN`, `chainN`, the invariant `majInv`, `chain_bits`), so
+it holds for any MAJ implementation that meets the same row. The parent's loop is lowered to opaque calls
+in `chain_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -15,7 +25,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs)
 open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx MGeom mReq)
@@ -112,7 +122,7 @@ theorem middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
       (by intro nm hnm
           simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hnm
           simp [adderNames, hnm]) c]
-  exact ge_middle_value F c _ _ _ n x y (valN_lit _ _ _ _) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+  exact ge_middle_value F c _ _ _ n x y (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 structure ChainCtx (c : Ctx) (dim n accBase addBase : Nat) : Prop where
   dim : c.lookupVar "dim" = (dim : ℂ)
@@ -134,8 +144,8 @@ theorem chainP_value (F : Nat) (c : Ctx) {dim n accBase addBase : Nat}
     (h : ChainCtx c dim n accBase addBase) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF newDefs (F + 1) c chainP = (setRegN z (addBase + n) 1 0 : ℂ) :=
   setReg_value newDefs new_setReg_lookup F c _ _ _ _ z (addBase + n) 1 0 (valN_var _ _ _ _ _ hz)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n))
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n))
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 theorem chainBody_value (F : Nat) (c' : Ctx) (n accBase addBase w : Nat)
     (hn : c'.lookupVar "n" = (n : ℂ)) (ha : c'.lookupVar "accBase" = (accBase : ℂ))
@@ -154,8 +164,8 @@ theorem chainBody_value (F : Nat) (c' : Ctx) (n accBase addBase w : Nat)
   have s2 := setReg_value newDefs new_setReg_lookup (F + 5) c' _ _ _ _ _ addBase n _ s1
     (vd _) (vn _) (middle_value (F + 2) c' _ _ _ n _ _ (vn _) (gA (F + 3)) (gD (F + 3)))
   exact setReg_value newDefs new_setReg_lookup (F + 6) c' _ _ _ _ _ (addBase + n) 1 _ s2
-    (valN_add _ _ _ _ _ _ _ (vd _) (vn _)) (valN_lit _ _ _ _)
-    (bit_value_gen newDefs new_bit_lookup (F + 5) c' _ _ _ 0 (gD (F + 4)) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ _ _ (vd _) (vn _)) (evalF_lit_any _ _ _ _)
+    (bit_value_gen newDefs new_bit_lookup (F + 5) c' _ _ _ 0 (gD (F + 4)) (evalF_lit_any _ _ _ _))
 
 theorem chainQ_value (F : Nat) (c : Ctx) {dim n accBase addBase : Nat}
     (h : ChainCtx c dim n accBase addBase) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
@@ -173,11 +183,11 @@ theorem chain_layout (F : Nat) (cc : Ctx) {dim n accBase addBase : Nat}
     (hr : SProp'.holds newDefs F cc newChain.requires) : Layout dim n accBase addBase := by
   rw [chain_requires] at hr
   obtain ⟨h1, h2, h3⟩ := hr
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.n) h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc)
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n) h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc)
       (valN_var _ _ _ _ _ h.n)) (valN_var _ _ _ _ _ h.add) h2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (valN_lit _ _ _ _))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ h.dim) h3⟩
 
 /-! ### The arithmetic of the spec functions -/
@@ -215,9 +225,9 @@ theorem majority_carry (x y k : Nat) :
     majority (carryB k x y) (x.testBit k) (y.testBit k) = carryB (k + 1) x y := by
   rw [← adder_carry_eq_carryB x y (k + 1), ← adder_carry_eq_carryB x y k]
   show _ = xor (xor (Nat.testBit x k && Nat.testBit y k)
-      (Nat.testBit y k && FormalRV.BQAlgo.Adder.carry false k _ _))
-    (Nat.testBit x k && FormalRV.BQAlgo.Adder.carry false k _ _)
-  cases FormalRV.BQAlgo.Adder.carry false k (fun i => Nat.testBit x i) (fun i => Nat.testBit y i)
+      (Nat.testBit y k && FormalRV.Arithmetic.Adder.carry false k _ _))
+    (Nat.testBit x k && FormalRV.Arithmetic.Adder.carry false k _ _)
+  cases FormalRV.Arithmetic.Adder.carry false k (fun i => Nat.testBit x i) (fun i => Nat.testBit y i)
     <;> cases x.testBit k <;> cases y.testBit k <;> rfl
 
 theorem majA_zero (n addBase : Nat) : majA n addBase 0 = addBase + n := by simp [majA]
@@ -441,7 +451,7 @@ theorem chain_cell_elab (F n accBase addBase k : Nat) (aenv : ArrEnv) (env : Var
     exact call3_args "cuccaroMAJ" ⟨_, rfl⟩ rfl (F + 3) aenv _ _ _ _ _
       (by simp [nexpr_eval, majA, hk]; omega)
 
-/-- ★★ **`relocMajChain` FROM THE MAJ ROW.** The only fact about each trip's command is the one
+/-- **`relocMajChain` FROM THE MAJ ROW.** The only fact about each trip's command is the one
 `maj_parsedCall` states: it is the lowering of the MAJ call, and it meets the MAJ row. -/
 theorem chain_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
     (hc : ChainCtx c dim n accBase addBase) (aenv : ArrEnv) (env venv : List (String × Nat)) :

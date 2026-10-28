@@ -1,18 +1,25 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.FinalCXLayer
-  Part 2/4: final-CX cascade frame/action lemmas, `Gidney.post_forward_final_cx_invariant_holds`,
-  the no-reverse false-conjecture negations, and the reverse-direction in-bits +
-  first-bit-reverse classical-action lemmas. Builds on `ForwardInvariant`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.DecideWitnesses.ForwardInvariant
 
-namespace FormalRV.BQAlgo
+/-!
+# Final-CX layer of the Gidney adder and the first reverse-step lemmas
+
+This module proves the frame and action lemmas of the final-CX cascade (`target_j ⊕= read_j`), such as
+`gidney_final_cx_cascade_preserves_carry` and `gidney_final_cx_cascade_target_action`, and composes them
+into `Gidney.post_forward_final_cx_invariant_holds`, which leaves `a_j ⊕ b_j` in each target position. The
+negations `gidney_classical_action_without_reverse_is_false` and
+`gidney_classical_action_unprovable_at_1_plus_1` show that forward plus final-CX alone does not compute the
+sum. It then gives the reverse-step lemmas `gidney_interior_bit_reverse_post_state_in_bits`,
+`gidney_last_bit_reverse_post_state_in_bits` and `gidney_first_bit_reverse_preserves`, with `decide`
+witnesses that the reverse cascade restores the sum bits. It builds on `ForwardInvariant`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ### Final-CX cascade frame conditions + action (Iter 184, 2026-05-13)
+/-! ### Final-CX cascade frame conditions + action
 
     The final-CX cascade applies `target_j ⊕= read_j` for j ∈ 0..n-1.
     Three structural properties needed to compose with the
@@ -94,30 +101,25 @@ theorem gidney_final_cx_cascade_target_action
         rw [update_neq _ _ _ _ h_ne]
         exact ih (by omega)
 
-/-- **Parametric `post_forward_final_cx_invariant_holds`** (Iter 189,
-    2026-05-13). For any n ≥ 2 with valid bounds, applying
+/-- **Parametric `post_forward_final_cx_invariant_holds`**. For any
+    n ≥ 2 with valid bounds, applying
     `gidney_final_cx_cascade_post_state n` to the post-forward state
     `gidney_forward_faithful_full_post_state n (adder_input_F n a b)`
     yields a state satisfying `Gidney.post_forward_final_cx_invariant`.
 
-    **This is THE parametric provable end-state theorem at the
-    forward + final-CX layer**, per Iter 182's review finding.
-    Composes Iter 188's `post_last_bit_invariant_holds` with
-    Iter 184's 4 final-CX structural lemmas:
-    - **carry_j**: `final_cx_cascade_preserves_carry` + Iter 188 →
-      `c_{j+1}`. ✓
-    - **read_j**: `final_cx_cascade_preserves_read` + Iter 188 →
-      `a_j ⊕ c_j`. ✓
-    - **target_j**: `final_cx_cascade_target_action` (j < n) →
-      `f(t_j) ⊕ f(r_j)`. From Iter 188: `f(t_j) = b_j ⊕ c_j`,
-      `f(r_j) = a_j ⊕ c_j`. So target_j post-CX = `(b_j ⊕ c_j) ⊕
-      (a_j ⊕ c_j) = a_j ⊕ b_j`. The c_j contributions cancel — this
-      is exactly Iter 182's review finding made parametric. ✓
+    This is the parametric end-state theorem at the forward + final-CX
+    layer. It composes `Gidney.post_last_bit_invariant_holds` with the
+    final-CX structural lemmas:
+    - carry_j: `gidney_final_cx_cascade_preserves_carry` → `c_{j+1}`.
+    - read_j: `gidney_final_cx_cascade_preserves_read` → `a_j ⊕ c_j`.
+    - target_j: `gidney_final_cx_cascade_target_action` (j < n) →
+      `f(t_j) ⊕ f(r_j)`. The forward invariant gives `f(t_j) = b_j ⊕ c_j`
+      and `f(r_j) = a_j ⊕ c_j`, so target_j post-CX = `(b_j ⊕ c_j) ⊕
+      (a_j ⊕ c_j) = a_j ⊕ b_j`: the c_j contributions cancel.
 
-    The remaining gap to the headline `gidney_classical_action`:
-    target_j is `a_j ⊕ b_j` here, but `sum_j = a_j ⊕ b_j ⊕ c_j`.
-    The reverse cascade (separate, awaits Iter 191+ + John's QUESTIONS.md
-    #1 approval) re-XORs c_j into target_j to produce sum_j. -/
+    Target_j is `a_j ⊕ b_j` here, while `sum_j = a_j ⊕ b_j ⊕ c_j`. The
+    reverse cascade re-XORs c_j into target_j to produce sum_j
+    (`gidney_classical_action_with_reverse`). -/
 theorem Gidney.post_forward_final_cx_invariant_holds (n a b : Nat)
     (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n) :
     Gidney.post_forward_final_cx_invariant n a b
@@ -142,22 +144,13 @@ theorem Gidney.post_forward_final_cx_invariant_holds (n a b : Nat)
     generalize Adder.carry false j a.testBit b.testBit = c
     cases a.testBit j <;> cases b.testBit j <;> cases c <;> rfl
 
-/-- **Phase A end-to-end review finding (negation, proven 2026-05-22)**:
-    the conjecture *"the Gidney adder's forward + final-CX cascade alone
-    (no reverse cascade) computes the classical sum"* is FALSE.
-
-    HISTORY: this slot used to hold a sorried theorem named
-    `TODO_gidney_classical_action` asserting the (false) positive form.
-    Iter 182 (2026-05-13) supplied a machine-checked counterexample at
-    (n=2, a=1, b=1) — see `gidney_classical_action_unprovable_at_1_plus_1`
-    below — proving that the positive form was unprovable as stated.
-    The corrected headline `gidney_classical_action_with_reverse`
-    (proven at line ~5709) is the canonical semantic-correctness theorem.
-
-    The honest record of the review finding lives here as a proven
-    negation theorem (no sorry): the universally-quantified positive
-    conjecture is impossible because it fails at the specific witness
-    (n=2, a=1, b=1, i=1). -/
+/-- **Forward + final-CX alone does not compute the sum**: the
+    conjecture *"the Gidney adder's forward + final-CX cascade alone
+    (no reverse cascade) computes the classical sum"* is false. The
+    universally quantified statement fails at the witness
+    (n=2, a=1, b=1, i=1); see `gidney_classical_action_unprovable_at_1_plus_1`
+    below. The semantic-correctness theorem, with the reverse cascade,
+    is `gidney_classical_action_with_reverse`. -/
 theorem gidney_classical_action_without_reverse_is_false :
     ¬ (∀ (n a b : Nat), 0 < n → a < 2^n → b < 2^n →
         ∀ i, i < n →
@@ -170,37 +163,33 @@ theorem gidney_classical_action_without_reverse_is_false :
   revert this
   decide
 
-/-- **REVIEW FINDING (Iter 182, 2026-05-13)**: machine-checked
-    counterexample establishing that `TODO_gidney_classical_action`
-    is UNPROVABLE as currently stated.
+/-- **Counterexample at (n=2, a=1, b=1)**: forward + final-CX alone
+    does not leave the sum bits on the target register.
 
     For the instance `(n=2, a=1, b=1)` (all hypotheses satisfied:
-    `0 < 2`, `1 < 4`, `1 < 4`), the conclusion `∀ i, i < 2,
+    `0 < 2`, `1 < 4`, `1 < 4`), the statement `∀ i, i < 2,
     forward+final-CX(target_i) = (a+b).testBit i` fails at `i=1`:
-    - Forward+final-CX on `adder_input_F 2 1 1` yields target_1 = 0
-      (decide-witnessed at lines ~2395-2404 via `inputF_1_plus_1`).
+    - Forward+final-CX on `adder_input_F 2 1 1` yields target_1 = 0.
     - `(1+1).testBit 1 = 2.testBit 1 = 1`.
     - 0 ≠ 1. ∎
 
     The forward + final-CX cascade produces `target_j = a_j ⊕ b_j`
     for `j ≥ 1` (the two `c_j` contributions from forward propagation
     cancel via the final-CX `t_j ⊕= r_j`). But the classical sum is
-    `sum_j = a_j ⊕ b_j ⊕ c_j`, which is OFF by `c_j` whenever
+    `sum_j = a_j ⊕ b_j ⊕ c_j`, which is off by `c_j` whenever
     `c_j = 1`.
 
-    **The full Gidney adder requires the REVERSE cascade.** Its
-    per-step `CX(c_{j-1}, t_j)` re-XORs `c_j` into target_j, fixing
-    the gap. Hence the headline theorem should be:
+    The full Gidney adder requires the reverse cascade. Its per-step
+    `CX(c_{j-1}, t_j)` re-XORs `c_j` into target_j. The headline
+    theorem is therefore stated with the reverse cascade:
     ```
-    gidney_forward_faithful_full_reverse_post_state n
+    gidney_full_reverse_post_state n
       (gidney_final_cx_cascade_post_state n
         (gidney_forward_faithful_full_post_state n (adder_input_F n a b)))
       (target_idx i) = adder_sum_bit_classical a b i
     ```
-    (i.e., forward + final-CX + REVERSE, applied left-to-right.)
-
-    See QUESTIONS.md (entry 2026-05-13 #1) for the proposed
-    theorem-statement fix awaiting John's approval. -/
+    (forward + final-CX + reverse, applied left-to-right); it is
+    `gidney_classical_action_with_reverse`. -/
 theorem gidney_classical_action_unprovable_at_1_plus_1 :
     ¬ (∀ i, i < 2 →
         gidney_final_cx_cascade_post_state 2
@@ -212,11 +201,11 @@ theorem gidney_classical_action_unprovable_at_1_plus_1 :
   revert h1
   decide
 
-/-- **Decide-witness for full reverse on (n=2, a=1, b=1)** (Iter 191).
+/-- **Decide-witness for full reverse on (n=2, a=1, b=1)**.
     Confirms that applying the reverse cascade to the post-final-CX
-    state of (1+1) restores `target_1 = 1 = sum_1`, fixing the
-    Iter 182 counterexample. The reverse cascade DOES compute the
-    sum bits — Iter 106's older comment was wrong. -/
+    state of (1+1) restores `target_1 = 1 = sum_1`, resolving the
+    counterexample above. The reverse cascade does compute the
+    sum bits. -/
 example :
     let post := gidney_full_reverse_post_state 2
                   (gidney_final_cx_cascade_post_state 2
@@ -224,7 +213,7 @@ example :
     post (target_idx 0) = adder_sum_bit_classical 1 1 0
     ∧ post (target_idx 1) = adder_sum_bit_classical 1 1 1 := by decide
 
-/-- **Decide-witness on (n=3, a=3, b=1)** (Iter 191). Multi-bit. -/
+/-- **Decide-witness on (n=3, a=3, b=1)**. Multi-bit. -/
 example :
     let post := gidney_full_reverse_post_state 3
                   (gidney_final_cx_cascade_post_state 3
@@ -233,9 +222,8 @@ example :
     ∧ post (target_idx 1) = adder_sum_bit_classical 3 1 1
     ∧ post (target_idx 2) = adder_sum_bit_classical 3 1 2 := by decide
 
-/-- **Interior-bit reverse in-bits structural lemma (PROVEN, Iter 195,
-    2026-05-13)**. Analog of Iter 167's `gidney_interior_bit_post_state_in_bits`
-    for the reverse direction. Captures the pure structural action of
+/-- **Interior-bit reverse in-bits structural lemma**. Analog of
+    `gidney_interior_bit_post_state_in_bits` for the reverse direction. Captures the pure structural action of
     `gidney_interior_bit_reverse_post_state i` on an arbitrary input
     `f` (no input invariant assumed).
 
@@ -302,9 +290,8 @@ theorem gidney_interior_bit_reverse_post_state_in_bits
     rw [update_neq _ _ _ _ h_ci_ti1.symm, update_neq _ _ _ _ h_ci_ti1.symm,
         update_neq _ _ _ _ h_ri1_ti1.symm, update_eq]
 
-/-- **Last-bit reverse in-bits structural lemma (PROVEN, Iter 195,
-    2026-05-13)**. Analog of Iter 169's `gidney_last_bit_post_state_in_bits`
-    for the reverse direction.
+/-- **Last-bit reverse in-bits structural lemma**. Analog of
+    `gidney_last_bit_post_state_in_bits` for the reverse direction.
 
     The last-bit-reverse has only 2 gates (no propagation), so it
     only modifies `c_i`:
@@ -326,24 +313,21 @@ theorem gidney_last_bit_reverse_post_state_in_bits
   rw [update_eq, update_eq,
       update_neq _ _ _ _ h_ri_ci, update_neq _ _ _ _ h_ti_ci]
 
-/-- **First-bit reverse classical-action lemma (PROVEN, Iter 193,
-    2026-05-13)**. Analog of Iter 165's `gidney_first_bit_preserves`
-    for the reverse direction.
+/-- **First-bit reverse classical-action lemma**. Analog of
+    `gidney_first_bit_preserves` for the reverse direction.
 
     Given a state `f` matching the post-forward-final-CX invariant at
     positions {r_0, t_0, c_0, r_1, t_1}, applying
     `gidney_first_bit_reverse_post_state` produces:
-    - **post(c_0) = a_0** (a "dirty carry" — restored to a_0, NOT to
-      false. This is consistent with Iter 106's older "dirty carries"
-      observation in the file's reverse smoke tests.)
+    - **post(c_0) = a_0** (a "dirty carry": restored to a_0, not to
+      false).
     - **post(r_1) = a_1** (carry XOR'd out, restored to input).
-    - **post(t_1) = sum_1 = a_1 ⊕ b_1 ⊕ c_1** — the SUM BIT. The
+    - **post(t_1) = sum_1 = a_1 ⊕ b_1 ⊕ c_1** — the sum bit. The
       reverse cascade's first step XORs c_1 into target_1, completing
       the sum that the forward+final-CX had pending.
 
-    This is the CRITICAL semantic step that fixes the Iter 182 review
-    finding: the reverse re-XORs the math carry (which the qubit c_0
-    holds post-forward) into target_1.
+    This is the step that completes the sum: the reverse re-XORs the
+    math carry (which the qubit c_0 holds post-forward) into target_1.
 
     The dirty post(c_0) = a_0 calculation:
       post(c_0) = c_1 ⊕ (r_0 ∧ t_0)
@@ -404,7 +388,7 @@ theorem gidney_first_bit_reverse_preserves
         h_t1, h_c0]
 
 /-- **Decide-witness for `gidney_first_bit_reverse_preserves` on
-    (a=1, b=1)** (Iter 193). Validates the lemma statement holds
+    (a=1, b=1)**. Validates the lemma statement holds
     for the post-forward+final-CX state of the (1+1) instance. -/
 example :
     let f := gidney_final_cx_cascade_post_state 2
@@ -417,7 +401,7 @@ example :
               (Adder.carry false 1 (1 : Nat).testBit (1 : Nat).testBit) := by
   decide
 
-/-- **Decide-witness on (a=3, b=1) at n=3** (Iter 193). Multi-bit. -/
+/-- **Decide-witness on (a=3, b=1) at n=3**. Multi-bit. -/
 example :
     let f := gidney_final_cx_cascade_post_state 3
               (gidney_forward_faithful_full_post_state 3 (adder_input_F 3 3 1))
@@ -429,22 +413,8 @@ example :
               (Adder.carry false 1 (3 : Nat).testBit (1 : Nat).testBit) := by
   decide
 
-/- **PROPOSED RESTATED HEADLINE** (Iter 191, 2026-05-13; Iter 213
-   SUPERSEDED). The parametric semantic-correctness theorem with
-   the REVERSE cascade included, fixing the Iter 182 review finding
-   (the existing `TODO_gidney_classical_action` is unprovable as stated).
-
-   **Status (Iter 213)**: SUPERSEDED by `gidney_classical_action_with_reverse_assembled`
-   + `gidney_classical_action_with_reverse` (final, derived) at the end
-   of this file. Both are FULLY PROVEN parametrically. The original
-   `TODO_gidney_classical_action_with_reverse` sorried theorem at this
-   location has been removed; see the proven version at end of file.
-
-   Originally sorried; the proof structure now decomposes via
-   `assembled`'s case-split on i ∈ {0, 1, ≥ 2}. -/
-
-/-- **Decide-witness on (n=2, a=1, b=1)** (Iter 197). Validates the
-    richer Iter 197 invariant on the Iter 182 counterexample case. -/
+/-- **Decide-witness on (n=2, a=1, b=1)**. Validates the
+    `post_full_reverse_invariant` on the counterexample case above. -/
 example :
     Gidney.post_full_reverse_invariant 2 1 1
       (gidney_full_reverse_post_state 2
@@ -456,7 +426,7 @@ example :
   | 1, _ => refine ⟨?_, ?_⟩ <;> decide
   | _ + 2, h => omega
 
-/-- **Decide-witness on (n=3, a=3, b=1)** (Iter 197). Multi-bit. -/
+/-- **Decide-witness on (n=3, a=3, b=1)**. Multi-bit. -/
 example :
     Gidney.post_full_reverse_invariant 3 3 1
       (gidney_full_reverse_post_state 3
@@ -470,9 +440,9 @@ example :
   | _ + 3, h => omega
 
 /-- **Smoke decide-witness at k=n=2, (a,b) = (1,1)** (the
-    Iter 182 counterexample case). When the step index equals
+    counterexample case above). When the step index equals
     the register width, the predicate covers every j and matches
-    the witnessed `post_full_reverse_invariant` at line 4615. -/
+    the witnessed `post_full_reverse_invariant` above. -/
 example :
     Gidney.reverse_step_invariant 2 2 1 1
       (gidney_full_reverse_post_state 2
@@ -484,4 +454,4 @@ example :
   | 1, _ => refine ⟨?_, ?_⟩ <;> decide
   | _ + 2, h => omega
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

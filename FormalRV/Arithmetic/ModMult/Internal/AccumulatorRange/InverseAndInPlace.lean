@@ -8,10 +8,24 @@ import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.PrefixInvariant
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.SwapConcrete
 
-namespace FormalRV.BQAlgo
+/-!
+# Modular-inverse uncompute and the in-place modular multiplier state equality
+
+This module proves `modmult_inverse_clear_arith`: when `(a * ainv) % N = 1`, adding
+`((N - ainv) % N) * ((a * x) % N)` to `x` gives `0` mod `N`. With it,
+`modmult_inplace_candidate_state_eq` shows that the in-place wrapper (multiply by `a`, swap
+accumulator and multiplier, multiply by `(N - ainv) % N`) sends `modmult_input_F bits x 0` to
+`modmult_input_F bits ((a * x) % N) 0`, and `modmult_inplace_candidate_state_eq_qstart` is the same
+statement for the `q_start`-parametric wrapper. The `q_start` clean bundle
+`modmult_inplace_candidate_clean_qstart` (with `modmult_inplace_candidate_target_decode_qstart` and
+`modmult_inplace_candidate_mult_bit_qstart`) reads off a zero target and read register, `false` at every
+position below `q_start` and at the top carry, and the multiplier register decoding to `(a * x) % N`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## Tick 77 — Task 4: Modular inverse arithmetic. -/
+/-! ## Task 4: Modular inverse arithmetic. -/
 
 /-- **Modular inverse clear arithmetic.**
 
@@ -77,7 +91,7 @@ theorem modmult_inverse_clear_arith
     rw [h_RpX_eq] at h_eq_split
     omega
 
-/-! ## Tick 77 — Task 5: In-place target theorem. -/
+/-! ## Task 5: In-place target theorem. -/
 
 /-- **In-place modular multiplier candidate target theorem.**
 
@@ -110,12 +124,11 @@ theorem modmult_inplace_candidate_state_eq
   congr 1
   exact modmult_inverse_clear_arith N a ainv x hN_pos hx h_ainv_le h_inv
 
-/-! ## R7d^xxix-L-3.15g.2 — Headline: q_start in-place modular
-       multiplier state equality.
+/-! ## q_start in-place modular multiplier state equality.
 
 Built on:
-- `modmult_const_gate_state_eq_from_qstart` (this file, L-3.15g).
-- `modmult_swap_acc_mult_apply_qstart` (this file, L-3.15g.2 above).
+- `modmult_const_gate_state_eq_from_qstart` (`PrefixInvariant/CleanBundle.lean`).
+- `modmult_swap_acc_mult_apply_qstart` (`AccumulatorRange/SwapQStart.lean`).
 - `modmult_inverse_clear_arith` (q_start-INDEPENDENT, above). -/
 
 /-- q_start port of `modmult_inplace_candidate_state_eq`.
@@ -156,10 +169,11 @@ theorem modmult_inplace_candidate_state_eq_qstart
   congr 1
   exact modmult_inverse_clear_arith N a ainv x hN_pos hx h_ainv_le h_inv
 
-/-! ## R7d^xxix-L-3.15h — q_start in-place-clean bundle (the MCP
-       prerequisite immediately below the MCP layer).
+/-! ## q_start in-place-clean bundle (the MCP prerequisite
+       immediately below the MCP layer).
 
-The hard-coded MCP headline at line 4218 wraps the in-place candidate
+The hard-coded MCP gate `modmult_MCP_gate` (`ModMultDef`, proved
+correct by `modmult_correct`) wraps the in-place candidate
 inside a `Gate.shift bits ∘ reverse_register_swap` adapter (which
 re-encodes between the external `encodeDataZeroAnc` layout and the
 internal SQIR layout).  That outer adapter is built on the fixed
@@ -167,22 +181,22 @@ internal SQIR layout).  That outer adapter is built on the fixed
 and would need a parallel q_start-parametric reverse-register adapter
 plus its disjointness / well-typed / correctness chain to lift.
 
-Per the L-3.15h fallback policy, this sub-tick lands the **clean
-bundle immediately below the MCP layer** (the q_start port of
-`modmult_inplace_candidate_clean`, line 3733).  The bundle
-restates the in-place state-eq pointwise via the existing q_start
-decoded-helper layer (lines 2488–2640), and is the input that an
-adapter-bridge MCP port would consume verbatim.
+This section gives the **clean bundle immediately below the MCP
+layer** (the q_start port of `modmult_inplace_candidate_clean` in
+`CleanBundleAndAdapter.lean`).  The bundle restates the in-place
+state-eq pointwise via the q_start decoded-helper layer, and is the
+input that an adapter-bridge MCP port would consume verbatim.
 
 Concretely the bundle yields:
 - decoded target = 0;
 - decoded read = 0;
 - every position below `q_start` is `false` (the q_start generalisation
-  of the old `flag_0`/`flag_1` conjuncts);
+  of the fixed-layout bundle's `flag_0`/`flag_1` conjuncts);
 - top-carry = `false`;
 - multiplier register decodes to `((a*x) % N).testBit k`.
 
-Deferred to L-3.15h.2 (full MCP port):
+The full q_start MCP port is not defined in this repository; it
+would consist of:
 - `sqir_modmult_rev_anc_qstart`, `sqir_total_dim_qstart`;
 - `sqir_mult_input_F_shifted_qstart` (shift by `bits`);
 - `sqir_encode_to_mult_adapter_qstart` + disjointness/WellTyped/
@@ -238,7 +252,7 @@ The clean bundle restating the in-place state-eq pointwise:
 * `cuccaro_target_val = 0`;
 * `cuccaro_read_val = 0`;
 * every position below `q_start` is `false` (q_start generalisation of
-  the old `flag_0`/`flag_1` conjuncts at positions 0 and 1);
+  the fixed-layout `flag_0`/`flag_1` conjuncts at positions 0 and 1);
 * top-carry position `q_start + 2*bits` is `false`;
 * multiplier-bit decoding at every `mult_control_idx_qstart bits q_start k`
   equals `((a*x) % N).testBit k`. -/
@@ -289,4 +303,4 @@ theorem modmult_inplace_candidate_clean_qstart
     rw [h_state]
     exact mult_input_control_bit_qstart bits q_start ((a * x) % N) 0 k hk
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

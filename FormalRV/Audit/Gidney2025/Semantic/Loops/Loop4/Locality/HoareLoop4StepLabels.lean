@@ -3,21 +3,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Cohe
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 
-/-! # The fourth loop's step on a label family — the labels (2026-09-16)
+/-! # The fourth loop's step on a label family: the labels
 
-The eight errors in the earlier draft are repaired. The pointwise development includes the
-second lookup/readout, the two power products and their releases. `g15_eq` restores the entire
-label after the products are released. The coherent source-row wrapper now imports this
-helper into `FormalRV.Audit.Hoare`; this module alone is not a completed source row.
-
-`gLoop4Step`'s lowered body (`HoareLoop4StepLowering.command`) on ONE basis label of the row's
+`gLoop4Step`'s lowered body (`HoareLoop4StepLowering.command`) on one basis label of the row's
 shape, statement by statement: the trip's values (§1), the input label (§2), the stage labels as
 compositions of the callees' basis actions (§3) and the pointwise facts each channel theorem
-needs of them (§4).  The channel itself is `HoareLoop4StepChannel`; the row is above it.
+needs of them (§4), through the second lookup and readout, the two power products and their
+releases; `g15_eq` shows that the entire label is restored after the products are released.
+The channel itself is `HoareLoop4StepChannel`, and the row is proved above it; this module alone
+is not a source row.
 
 The readouts' outcomes are parameters of the labels: `m1` (the first X-readout, `f+1` bits),
-`m` (the flag), `m2` (the second X-readout, on the `m = 1` branch).  See
-`DesignReview_2026_09_04/GidneyLoop4StepCoherent_2026_09_16.md`. -/
+`m` (the flag), `m2` (the second X-readout, on the `m = 1` branch). -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -48,7 +45,7 @@ open HoareLoop4StepCells (Layout geo lk relW relWH)
 open HoareLoop4Admission (stepSize)
 open HoareLoop4Window (window window_bit)
 
-/-! ## §1 THE TRIP'S VALUES -/
+/-! ## §1 The trip's values -/
 
 section Values
 variable (v : String → Nat) (tanf : Nat → Nat) (acc res : Nat)
@@ -93,17 +90,12 @@ theorem accOut_eq_result :
   unfold accOut HoareModAddBackChain.result HoareModAddBackChain.wrap wrapN wrapB
   rfl
 
-theorem anfFoldN_lt (tb : Nat → Nat) (a W tOff ad : Nat) :
-    ∀ A, anfFoldN tb a W tOff ad A < 2 ^ W
-  | 0 => by simp [anfFoldN]
-  | A + 1 => by simp only [anfFoldN]; exact xorNN_lt _ _ _
-
-theorem t1_lt : t1 v tanf res < 2 ^ (v "f" + 1) := anfFoldN_lt _ _ _ _ _ _
-theorem t2_lt : t2 v tanf res < 2 ^ (v "f" + 1) := anfFoldN_lt _ _ _ _ _ _
+theorem t1_lt : t1 v tanf res < 2 ^ (v "f" + 1) := WitnessTables.anfFoldN_lt _ _ _ _ _ _
+theorem t2_lt : t2 v tanf res < 2 ^ (v "f" + 1) := WitnessTables.anfFoldN_lt _ _ _ _ _ _
 
 end Values
 
-/-! ## §2 THE INPUT LABEL -/
+/-! ## §2 The input label -/
 
 section Label
 variable (v : String → Nat) (sp : Nat → Bool) (acc res : Nat)
@@ -244,7 +236,7 @@ theorem lab0_out (q : Nat) (hq : Outside v q) : lab0 v sp acc res q = sp q := by
 
 end Label
 
-/-! ## §3 THE STAGE LABELS -/
+/-! ## §3 The stage labels -/
 
 section Stages
 variable (v : String → Nat) (tanf : Nat → Nat) (sp : Nat → Bool) (acc res : Nat)
@@ -320,7 +312,7 @@ noncomputable def g16 (m1 m m2 : Nat) : Nat → Bool :=
 
 end Stages
 
-/-! ## §4 THE STAGES, POINTWISE -/
+/-! ## §4 The stages, pointwise -/
 
 section Pointwise
 variable (v : String → Nat) (tanf : Nat → Nat) (sp : Nat → Bool) (acc res : Nat)

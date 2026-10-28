@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.Defs
 
+/-!
+# GE2021 gadget rows: count functions and row checks
+
+This module proves three kernel facts: `f_cnt` shows that every entry of `geCnt` is a count function,
+`f_body` that the bodies of the source definitions call no count function, and `f_checks` that every
+row of `geRows` passes `rowChecks`. The checks run by `qppm_kernel_rfl`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 100000
 

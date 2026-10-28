@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.Basics
 
+/-!
+# Full-state row of `geSubRunway` from its callees' rows
+
+This module parses the `geSubRunway` gadget of `GE2021.prog` (`rwSub`) and proves its row from its five
+callees' rows only: complement the upper part, copy the runway into the work band, add, uncopy and
+complement again, so the upper part loses the runway value modulo `2^n` (`ones_add_ones`, `sub_word`,
+`sub_action`). `valN_modSub` reads the parser's `(a - b) % m` with a signed difference; the results are
+`sub_parsedCall` and `sub_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -84,7 +94,7 @@ theorem valN_modSub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b m : SExpr) (x y M 
       Int.add_mul_emod_self_left]
     rfl
   have hc : ((x : ℂ) - (y : ℂ)) = (((x : ℤ) - (y : ℤ) : ℤ) : ℂ) := by push_cast; ring
-  simp only [SExpr.evalF, ha, hb, hm, toI_cast]
+  simp only [SExpr.evalF, ha, hb, hm, toI_natCast]
   rw [hc, toI_intCast, if_neg hMz, hk]
   norm_cast
 
@@ -214,8 +224,8 @@ theorem subP_value (F : Nat) (cc : Ctx) {z n add : Nat} (hz : cc.lookupVar "z" =
     (hn : cc.lookupVar "n" = (n : ℂ)) (ha : cc.lookupVar "addBase" = (add : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc subP = (setRegN z add (n + 1) 0 : ℂ) :=
   setReg_value newDefs new_setReg_lookup F cc _ _ _ _ z add (n + 1) 0 (valN_var _ _ _ _ _ hz)
-    (valN_var _ _ _ _ _ ha) (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (valN_lit _ _ _ _))
-    (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ ha) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _)
 
 theorem subQ_value (F : Nat) (cc : Ctx) {z n cm rB uB add : Nat}
     (hz : cc.lookupVar "z" = (z : ℂ)) (hn : cc.lookupVar "n" = (n : ℂ))
@@ -233,7 +243,7 @@ theorem subQ_value (F : Nat) (cc : Ctx) {z n cm rB uB add : Nat}
         (valN_var _ _ _ _ _ hn))
       (getReg_value newDefs new_getReg_lookup F cc _ _ _ z rB cm vz (valN_var _ _ _ _ _ hr)
         (valN_var _ _ _ _ _ hcm))
-      (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (valN_pow _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
       (Nat.two_pow_pos n) hrl)
 
 theorem sub_geom (F : Nat) (c : Ctx) {dim n cm rB uB add : Nat}
@@ -247,11 +257,11 @@ theorem sub_geom (F : Nat) (c : Ctx) {dim n cm rB uB add : Nat}
   have vu := v _ _ (hc.get "uBase" uB)
   have va := v _ _ (hc.get "addBase" add)
   have vd := v _ _ (hc.get "dim" dim)
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc h1, le_of_holds _ _ _ _ _ _ _ vc vn h2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vc) vu h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vu vn) va h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vn)
-      (valN_lit _ _ _ _)) vd h5⟩
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc h1, le_of_holds _ _ _ _ _ _ _ vc vn h2,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vc) vu h3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vu vn) va h4,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vn)
+      (evalF_lit_any _ _ _ _)) vd h5⟩
 
 theorem sub_req (F : Nat) (c : Ctx) {dim n cm rB uB add : Nat}
     (hc : Binds c (subBinds dim n cm rB uB add)) (G : SubGeom dim n cm rB uB add) :
@@ -263,11 +273,11 @@ theorem sub_req (F : Nat) (c : Ctx) {dim n cm rB uB add : Nat}
   have vu := v _ _ (hc.get "uBase" uB)
   have va := v _ _ (hc.get "addBase" add)
   have vd := v _ _ (hc.get "dim" dim)
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc G.hcm, holds_le _ _ _ _ _ _ _ vc vn G.hcn,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vc) vu G.hru,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vu vn) va G.hua,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vn)
-      (valN_lit _ _ _ _)) vd G.hfit⟩
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm, holds_le _ _ _ _ _ _ _ vc vn G.hcn,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vc) vu G.hru,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vu vn) va G.hua,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vn)
+      (evalF_lit_any _ _ _ _)) vd G.hfit⟩
 
 /-- the carry cell stays clear through the complement and the copy -/
 theorem sub_carry {dim n cm rB uB add : Nat} (G : SubGeom dim n cm rB uB add) (z : Nat) :
@@ -327,7 +337,7 @@ theorem sub_action {dim n cm rB uB add : Nat} (G : SubGeom dim n cm rB uB add)
   rw [sub_word G z]
   rfl
 
-/-- ★★ **`geSubRunway` FROM ITS FIVE CALLS' ROWS.** -/
+/-- **`geSubRunway` FROM ITS FIVE CALLS' ROWS.** -/
 theorem sub_parsedCall (F dim n cm rB uB add : Nat) (c : Ctx)
     (hc : Binds c (subBinds dim n cm rB uB add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

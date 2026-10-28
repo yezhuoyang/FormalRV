@@ -4,12 +4,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Adde
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Coherent
 
 /-!
-The measured adder of a `gLoop1` window, read by its caller from the adder's placed row alone.
-The row at one placement, polarized over its amplitude table (`BlockAt.pair_of_linear_kets`),
-moves every pair of members to the pair of added members once the record band is forgotten
-(`word_pair`). A clean machine word is the member at its own spectator and lane words
-(`member_self`), so on labels whose carry rail and record band are clean the row moves the pair
-to the pair of `addAct` labels (`adder_label_pair`).
+# Measured adder of a `gLoop1` window, from its placed row
+
+This module reads the measured adder of a `gLoop1` window from the adder's placed row alone. The row at
+one placement, polarized over its amplitude table (`BlockAt.pair_of_linear_kets`), moves every pair of
+members to the pair of added members once the record band is forgotten (`word_pair`). A clean machine
+word is the member at its own spectator and lane words (`member_self`), so on labels whose carry rail and
+record band are clean (`AdderAdm`) the row moves the pair to the pair of `addAct` labels
+(`adder_label_pair`).
 -/
 
 set_option autoImplicit false
@@ -36,7 +38,7 @@ open HoareAddNoCarryLabels (addAct)
 /-- the word a label holds on lane `r` of the placed adder -/
 def laneWord (off n r x : Nat) : Nat := bitWord (fun i ↦ x.testBit (off + 3 * i + r)) n
 
-/-- ★ a clean word is the member at its own spectator and lane words -/
+/-- a clean word is the member at its own spectator and lane words -/
 theorem member_self (dim J cb off x : Nat) (hx : x < 2 ^ dim) (hc : CleanP J cb off x) :
     inWordP dim off (J + 2) cb x (laneWord off (J + 2) 0 x) (laneWord off (J + 2) 1 x) = x := by
   apply Nat.eq_of_testBit_eq
@@ -121,7 +123,7 @@ theorem recF_perm (dim cb k : Nat) (hd : cb + k ≤ dim) : (recF dim cb k).Perm 
   · intro hw; omega
   · intro hw; omega
 
-/-- ★ The placed row at one placement moves every pair of members to the pair of added
+/-- The placed row at one placement moves every pair of members to the pair of added
 members once the record band is forgotten. -/
 theorem word_pair (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
     (C : Nat → BaseCom dim) (hrow : PlacedRow HoareAddNoCarry.row gDefs F c dim C)
@@ -148,13 +150,13 @@ theorem word_pair (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
   have hlook (α : Nat → ℂ) : (ampCtx c' α).lookupAmp "α" = α :=
     funext (GEWordContract.ampCtx_amp c' α)
   have hreq (α : Nat → ℂ) : SProp'.holds gDefs F (ampCtx c' α) HoareAddNoCarry.row.requires :=
-    ⟨holds_le _ _ _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hva α).hn) hn,
-      holds_le _ _ _ _ _ (off + 3 * n) cb (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hba α))
-        (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hva α).hn)))
+    ⟨holds_le _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hva α).hn) hn,
+      holds_le _ _ _ _ _ (off + 3 * n) cb (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hba α))
+        (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hva α).hn)))
         (valN_var _ _ _ _ _ (hva α).hcb) hcb,
-      holds_le _ _ _ _ _ (cb + (n - 1)) dim (valN_add _ _ _ _ _ _ _
+      holds_le _ _ _ _ _ (cb + (n - 1)) dim (evalF_add_nat _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (hva α).hcb)
-        (valN_sub _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (hva α).hn) (valN_lit _ _ _ _) (by omega)))
+        (valN_sub _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (hva α).hn) (evalF_lit_any _ _ _ _) (by omega)))
         (valN_var _ _ _ _ _ (hva α).hdim) hd⟩
   unfold Block at hblk
   have hrowα : ∀ α, BlockAt addB gDefs F (ampCtx c' α) dim (C off) := fun α ↦ hblk α (hreq α)
@@ -213,10 +215,7 @@ theorem bits_bitWord (dim : Nat) (f : Nat → Bool) : Nat.testBit (bitWord f dim
   · exact testBit_bitWord f dim q hq
   · exact testBit_bitWord_high f dim q (by omega)
 
-theorem bitWord_bits (dim y : Nat) (hy : y < 2 ^ dim) : bitWord (Nat.testBit y) dim = y :=
-  (bitWord_eq_iff _ _ _ hy).mpr (fun _ _ ↦ rfl)
-
-/-- ★ the adder's row on a pair of admitted labels: the pair of `addAct` labels, once the
+/-- the adder's row on a pair of admitted labels: the pair of `addAct` labels, once the
 record band is forgotten -/
 theorem adder_label_pair (F dim J cb off : Nat) (c : Ctx) (h : Vals c dim (J + 2) cb)
     (C : Nat → BaseCom dim) (hrow : PlacedRow HoareAddNoCarry.row gDefs F c dim C)
@@ -244,8 +243,8 @@ theorem adder_label_pair (F dim J cb off : Nat) (c : Ctx) (h : Vals c dim (J + 2
       rw [hbits, bits_bitWord]
       rfl
     rw [← e]
-    conv_lhs => rw [← bitWord_bits dim _ hlt]
-    exact (FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+    conv_lhs => rw [← FormalRV.QParamSpec.Hoare.bitWord_testBit_lt hlt]
+    exact (f_to_vec_congr dim _ _
       (fun q hq ↦ (testBit_bitWord _ dim q hq).symm)).symm
   rw [outer_label_word dim f g]
   have hp := word_pair F dim (J + 2) cb off c h C hrow hoff (by omega) hcb (by omega)

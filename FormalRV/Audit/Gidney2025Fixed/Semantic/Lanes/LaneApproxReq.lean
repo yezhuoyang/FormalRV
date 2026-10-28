@@ -94,10 +94,10 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat)
   (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hr : SProp'.holds gDefs FL c arowL.requires)
 include hFL hu hr
 
-/-- ★ the lane prime loop's `requires`, from the row's -/
+/-- the lane prime loop's `requires`, from the row's -/
 theorem a_prowL : SProp'.holds gDefs FL c prowL.requires := by
   have VC (s : String) := valN_var gDefs FL c s (u s) (hu s)
-  have L (n : Nat) := valN_lit gDefs FL c n
+  have L (n : Nat) := evalF_lit_any gDefs FL c n
   have p4 : 2 ≤ u "D" := le_of_holds _ _ _ _ _ _ _ (L 2) (VC "D") (holds_conj _ _ _ 4 _ hr)
   have p10 : u "cl" ≤ u "D" := le_of_holds _ _ _ _ _ _ _ (VC "cl") (VC "D")
     (holds_conj _ _ _ 10 _ hr)
@@ -105,11 +105,11 @@ theorem a_prowL : SProp'.holds gDefs FL c prowL.requires := by
   have p38 : u "cb" + (u "P" * pW u + tailWidth u) ≤ u "recBase" := by
     obtain ⟨G, hG⟩ : ∃ G, FL = G + 2 := ⟨FL - 2, by omega⟩
     subst hG
-    exact le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (VC "cb")
+    exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "cb")
       (cwa_value G c u hu (.var "P") (u "P") (valN_var _ _ _ _ _ (hu "P")) p4 p10 p13))
       (VC "recBase") (holds_conj _ _ _ 38 _ hr)
   have n48 : SProp'.holds gDefs FL c (conj 48 prowL.requires) :=
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (VC "cb")
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "cb")
       (cw_at FL (by omega) c u hu p4 p10 p13 (.var "P") (u "P") (valN_var _ _ _ _ _ (hu "P"))))
       (VC "recBase") (by omega)
   refine holds_of_conjs _ _ _ _ (fun j hj ↦ ?_)

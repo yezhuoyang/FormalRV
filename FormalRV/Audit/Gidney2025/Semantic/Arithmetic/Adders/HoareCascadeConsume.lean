@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 
-/-! Consume the parsed cascade row on a caller's finite coherent family.
+/-!
+# Cascade row on a caller's finite coherent family
 
-The amplitude at each source index is the sum over its caller fiber. The row argument supplies
-the channel equation; this adapter does not invoke the cascade's implementation channel.
+This module consumes the parsed `cxCascade` row on a caller's finite coherent family. The amplitude at each
+source index is the sum over its caller fiber (`fiberAmp`, `fiberAmp_encode`); the caller's state is
+reindexed into the parsed row and read from its `ensures` (`row_on_family`), and with the packing
+`canonical` the row determines the cascade on every finite caller superposition (`row_on_superposition`).
+The row supplies the channel equation; the cascade's implementation channel is not invoked.
 -/
 
 set_option autoImplicit false
@@ -21,7 +25,7 @@ open FormalRV.QParamSpec.BasisCascade FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open HoareCascadeContract
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 open SemanticProof (gDefs gCxCascReq cc_binders cc_assumes cc_ensures ccPreT ccPostT)
 
 def ampCtx (c : Ctx) (g : Nat → ℂ) : Ctx := { c with amps := ("α", g) :: c.amps }
@@ -56,7 +60,7 @@ theorem prepared_family (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v
   rw [family_density F _ v h target t ht]
   rw [superOf_reindex (v "dim") S (indices v) α _ (label v t) canon hcan
     (fun _ _ ↦ rfl)]
-  apply superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
   change (ampCtx c (fiberAmp v S α canon)).lookupAmp "α" (encode v p) = _
   simp only [ampCtx, Ctx.lookupAmp, List.find?_cons, beq_self_eq_true]

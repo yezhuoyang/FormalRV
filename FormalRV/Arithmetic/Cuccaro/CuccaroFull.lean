@@ -1,36 +1,22 @@
-/-
-  FormalRV.BQAlgo.CuccaroFull — the BOUNDARY-CORRECTED Cuccaro adder.
-
-  Tick 42: per the third-party Python sanity check
-  (`scripts/check_cuccaro_adder.py`), the existing
-  `cuccaro_n_bit_adder_skeleton` (forward MAJ-chain + forward UMA-chain)
-  is NOT a correct in-place adder for n ≥ 2 — it fails 606 of 680 test
-  cases. The fix is to **REVERSE the UMA chain order**: apply
-  `UMA_{n-1}, UMA_{n-2}, ..., UMA_1, UMA_0` (descending) rather than
-  `UMA_0, ..., UMA_{n-1}` (ascending). With that single structural fix,
-  the simulator passes all 680 cases (n = 1..4, c_in ∈ {F, T}, all
-  a, b < 2^n).
-
-  This module defines the corrected `cuccaro_n_bit_adder_full` and
-  proves WellTyped. Semantic correctness on the chain level is left as
-  the next-tick deliverable.
-
-  Layout (matches `cuccaro_input_F` in `BQAlgo/CuccaroCorrectness.lean`):
-  - pos q_start + 0: c_in (carry-in).
-  - pos q_start + 2i + 1: bit i of b (target register; becomes (a+b+c_in) mod 2^n).
-  - pos q_start + 2i + 2: bit i of a (read register; preserved).
-  - Total: 2*n + 1 qubits.
-
-  This matches SQIR's `modmult_rev_anc n = 2*n + 1` budget EXACTLY,
-  making this the natural exact-budget primitive for closing the
-  original SQIR placeholders.
--/
 import FormalRV.Core.Gate
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderDef
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 import FormalRV.Arithmetic.Cuccaro.CuccaroCorrectness
 
-namespace FormalRV.BQAlgo
+/-!
+# T-count, well-typedness and symbolic correctness of the full Cuccaro adder
+
+This module proves the properties of `cuccaro_n_bit_adder_full` (defined in `CuccaroAdderDef`), the
+boundary-corrected Cuccaro adder whose UMA chain runs in descending order, on the `2*n + 1`-qubit
+layout of `cuccaro_input_F`. It proves the T-count `tcount_cuccaro_n_bit_adder_full` (`14 * n`),
+well-typedness `cuccaro_n_bit_adder_full_wellTyped`, frame lemmas below and above the support, and
+the MAJ-chain invariants stated with the classical carry `cuccaro_carry`. The headline
+`cuccaro_n_bit_adder_full_correct` shows the adder restores the carry-in and the read register and
+writes the sum bit `c_i ⊕ b_i ⊕ a_i` at each target position, using the local identities
+`cuccaro_UMA_undo_MAJ_a`, `cuccaro_UMA_undo_MAJ_b` and `cuccaro_UMA_undo_MAJ_c`.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -146,19 +132,16 @@ example : Gate.WellTyped 5 (cuccaro_n_bit_adder_full 2 0) :=
 
 The corrected full adder's semantic correctness reduces to a chain
 invariant on the MAJ phase plus an unzip invariant on the reverse UMA
-phase.  This tick lands the SINGLE-STEP relation for the MAJ chain, in
-purely symbolic form (no specific n), as a foundation for the next
-tick's induction.
+phase.  This section proves the single-step relation for the MAJ chain,
+in symbolic form (no specific n), used by the chain induction.
 
-The key fact: applying `cuccaro_MAJ q_start (q_start+1) (q_start+2)` to
-an arbitrary state `f` changes only the three positions in
-`{q_start, q_start+1, q_start+2}`, with the EXACT symbolic formulas
-proved in Tick 41 (`cuccaro_MAJ_at_a/b/c/other`).  Composition with
-`cuccaro_maj_chain k (q_start+2)` then leaves the first three positions
-of THAT step untouched (since the recursive chain only touches
-`[q_start+2, q_start+2k+2]`).
-
-This gives a clean "step lemma" usable in the chain induction. -/
+Applying `cuccaro_MAJ q_start (q_start+1) (q_start+2)` to an arbitrary
+state `f` changes only the three positions in
+`{q_start, q_start+1, q_start+2}`, with the symbolic formulas
+`cuccaro_MAJ_at_a/b/c/other` of `CuccaroCorrectness`.  Composition with
+`cuccaro_maj_chain k (q_start+2)` then leaves the positions below
+`q_start + 2` untouched, since the recursive chain only touches
+`[q_start+2, q_start+2k+2]`. -/
 
 /-- **Frame lemma for the MAJ chain: positions strictly below
 `q_start` are unchanged.**  The chain touches only qubits
@@ -308,7 +291,7 @@ theorem cuccaro_maj_chain_at_first_a
   simp only [Gate.applyNat_seq]
   -- The recursive chain at q_start + 2 doesn't touch q_start (below).
   rw [cuccaro_maj_chain_frame_below n (q_start + 2) _ q_start (by omega)]
-  -- Now reduces to the local MAJ semantics from Tick 41.
+  -- Now reduces to the local MAJ semantics (`cuccaro_MAJ_at_a`).
   apply cuccaro_MAJ_at_a <;> omega
 
 /-- **First MAJ-chain step at position `q_start + 1` (the first MAJ's `b` wire).**
@@ -325,7 +308,7 @@ theorem cuccaro_maj_chain_at_first_b
   rw [cuccaro_maj_chain_frame_below n (q_start + 2) _ (q_start + 1) (by omega)]
   apply cuccaro_MAJ_at_b <;> omega
 
-/-! ## Tick 43 — Full MAJ-chain symbolic semantics.
+/-! ## Full MAJ-chain symbolic semantics.
 
 We pin down what every position of the MAJ-chain's output state is, as a
 purely symbolic function of the input state `f` and `q_start`.  The
@@ -490,7 +473,7 @@ theorem cuccaro_maj_chain_at_top_carry
     -- Goal: cuccaro_carry (MAJ_0_output) (q_start + 2) k = cuccaro_carry f q_start (k+1).
     exact cuccaro_carry_after_MAJ0_shift q_start f k
 
-/-! ## Tick 43 — Reverse-UMA chain semantics: first single-step lemma.
+/-! ## Reverse-UMA chain semantics: first single-step lemma.
 
 Now begin the unzip side.  The reverse UMA chain processes UMA_{n-1}
 first, then UMA_{n-2}, ..., then UMA_0.  Each UMA_i acts on the
@@ -514,9 +497,7 @@ generic 3-position version here. -/
 
 /-- **Algebraic UMA-after-MAJ identity (a-wire).**  Applying UMA to the
 state after a MAJ on the same triple restores the original `a` value at
-the a-wire.  ★ This is now the ONLY version: the closed 3-bit `decide` counterpart
-`MAJ_then_UMA_restores_a` was deleted 2026-08-13 along with the duplicate `Fin n → Bool` gate
-semantics it was stated in (see the reap note in `CuccaroCorrectness.lean`). -/
+the a-wire. -/
 theorem cuccaro_UMA_undo_MAJ_a
     (a b c : Nat) (h_ab : a ≠ b) (h_ac : a ≠ c) (h_bc : b ≠ c) (f : Nat → Bool) :
     Gate.applyNat (cuccaro_UMA a b c)
@@ -560,7 +541,7 @@ theorem cuccaro_UMA_undo_MAJ_b
   unfold Boolean.majority
   cases f a <;> cases f b <;> cases f c <;> rfl
 
-/-! ## Tick 43 — Full adder correctness (carry-in restoration).
+/-! ## Full adder correctness (carry-in restoration).
 
 We now prove that the full Cuccaro adder restores its carry-in
 qubit `q_start` to its original value. This is one of the three
@@ -841,35 +822,4 @@ theorem cuccaro_n_bit_adder_full_correct
   · exact fun i hi => cuccaro_n_bit_adder_full_sum_bit n q_start f i hi
   · exact fun i hi => cuccaro_n_bit_adder_full_a_restored n q_start f i hi
 
-/-! ## Status note (Tick 43).
-
-**ALL THREE POSITIONAL INVARIANTS LANDED, KERNEL-CLEAN.**
-
-Theorems landed this tick:
-- `cuccaro_carry` definition.
-- `cuccaro_carry_after_MAJ0_shift` (the algebraic shift lemma).
-- **MAJ-chain forward invariant** (3 positional theorems):
-  `cuccaro_maj_chain_at_carry_a`, `cuccaro_maj_chain_at_b_xor`,
-  `cuccaro_maj_chain_at_top_carry`.
-- **UMA-undoes-MAJ algebraic identities** at the 3-position local
-  level: `cuccaro_UMA_undo_MAJ_a/b/c`.
-- **Full-adder correctness — all three positional invariants**:
-  `cuccaro_n_bit_adder_full_carry_in_restored`,
-  `cuccaro_n_bit_adder_full_sum_bit`,
-  `cuccaro_n_bit_adder_full_a_restored`, and their conjunction
-  `cuccaro_n_bit_adder_full_correct`.
-
-All headlines: `[propext, Quot.sound]` only (kernel-clean).
-
-The symbolic Cuccaro adder spec is now fully verified.  Next-tick
-deliverable: bridge `cuccaro_carry`/sum-bit formulas to integer
-arithmetic (`cuccaroAdderSpec = (a + b) % 2^bits`) and to the framework
-`Adder.carry`/`Adder.sumfb` so that decoded outputs match the natural
-arithmetic spec. After that, build controlled modular add-constant
-toward the SQIR-axiom-closure pipeline.
-
-The original SQIR placeholder axioms remain NOT closed; this tick
-delivers the COMPLETE symbolic semantic correctness of the
-exact-budget primitive adder. -/
-
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

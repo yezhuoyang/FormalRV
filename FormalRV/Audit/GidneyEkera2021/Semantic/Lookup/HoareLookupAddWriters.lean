@@ -1,13 +1,19 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.Examples.Lookup.LookupGeneric
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 import FormalRV.QParamSpec.Basis.BasisAct
+import FormalRV.Audit.Semantic.Shared.FullState.Core.WordContract
 
 /-!
-The coherent lookup-add family is extracted from the audited `.prog` quantum assertions.
-These adapters reuse `Ket.toVec`, `basisOf`, and the existing finite-sum lemmas;
-there is no additional assertion evaluator or quantum state semantics.
+# The coherent lookup-add family from the parsed assertions
+
+This module extracts the coherent lookup-add family from the quantum assertions of the audited `.prog`.
+The adapters reuse `Ket.toVec`, `basisOf` and the existing finite-sum lemmas, with no additional
+assertion evaluator or state semantics: `familyKet` and `familyContext` are the parsed two-sum envelope
+and its context, `familyKet_toVec` evaluates it (with the single-piece case `familyKet_toVec_single_piece`),
+and `familyKet_density` shows that both source quantum columns denote the coherent density family
+`writerFamily`.
 -/
 
 set_option autoImplicit false
@@ -49,9 +55,9 @@ theorem amplitude_value (de : DefEnv) (fuel w a x : Nat) (c : Ctx)
   have hv : SExpr.evalF de fuel cx amplitudeIndex =
       ((a + 2 ^ w * x : Nat) : ℂ) := by
     unfold amplitudeIndex
-    exact valN_add _ _ _ _ _ a _ (valN_var _ _ _ _ _ ha)
-      (valN_mul _ _ _ _ _ (2 ^ w) x
-        (valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw'))
+    exact evalF_add_nat _ _ _ _ _ a _ (valN_var _ _ _ _ _ ha)
+      (evalF_mul_nat _ _ _ _ _ (2 ^ w) x
+        (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw'))
         (valN_var _ _ _ _ _ hx))
   have he : SExpr.evalF de fuel cx (.amp "α" amplitudeIndex) =
       cx.lookupAmp "α" (toN (SExpr.evalF de fuel cx amplitudeIndex)) := by
@@ -71,7 +77,7 @@ theorem familyKet_toVec (de : DefEnv) (fuel dim w bound : Nat) (c : Ctx)
         c.lookupAmp "α" (a + 2 ^ w * x) •
           f_to_vec dim (basisOf de fuel (familyContext c a x) writer (fun _ => false)) := by
   rw [familyKet, toVec_sum,
-    valN_toN (valN_pow de fuel c _ _ 2 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))]
+    valN_toN (valN_pow de fuel c _ _ 2 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))]
   rw [finset_range_sum_eq_list]
   simp only [List.bind_eq_flatMap, List.pure_def, map_flatMap_singleton]
   congr 1
@@ -99,8 +105,8 @@ theorem accumulatorBound_value (F bits gSep pieceLen : Nat) (c : Ctx)
         (((bits + gSep - 1) / gSep : Nat) : ℂ) :=
     HoareRunwayValue.piece_count_value F bits gSep c hb hg hbg
   unfold accumulatorBound
-  exact valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ pieceLen hcount (valN_var _ _ _ _ _ hp))
+  exact valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ pieceLen hcount (valN_var _ _ _ _ _ hp))
 
 /-- At the top program's single-piece geometry, the actual parsed family has an
 address index and one `bits`-bit accumulator. The general row is not narrowed. -/
@@ -156,26 +162,7 @@ theorem familyKet_density (F dim w bits : Nat) (c : Ctx)
   simp only [familyIndices, Finset.product_eq_sprod, Finset.sum_product,
     familyAmplitude, writerFamily]
 
-private abbrev rangeValue (e lo hi : SExpr) : Writer := .ketE e (.range .q lo hi)
 private abbrev rangeZero (lo hi : SExpr) : Writer := .ketConst false (.range .q lo hi)
-
-/-- Read a parsed contiguous value writer by the existing `writeBits` lemmas. -/
-theorem rangeValue_at (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (value lo hi : SExpr) (v l h q : Nat) (f : BasisFn)
-    (hv : SExpr.evalF de fuel c value = (v : ℂ))
-    (hl : SExpr.evalF de fuel c lo = (l : ℂ))
-    (hh : SExpr.evalF de fuel c hi = (h : ℂ)) :
-    basisOf de fuel c (rangeValue value lo hi) f q =
-      if l ≤ q ∧ q < h then v.testBit (q - l) else f q := by
-  simp only [basisOf, wires_range_q de fuel c lo hi l h hl hh, valN_toN hv]
-  by_cases hq : l ≤ q ∧ q < h
-  · rw [if_pos hq]
-    have hq' : l + 1 * (q - l) = q := by omega
-    rw [← hq']
-    simpa only [hq'] using writeBits_stride_at l 1 v (by decide) (h - l) f (q - l)
-      (by omega)
-  · rw [if_neg hq]
-    exact writeBits_stride_off l 1 v (h - l) f q (by intro i hi; omega)
 
 /-- Read a parsed clean contiguous writer by the existing constant-write lemmas. -/
 theorem rangeZero_at (de : DefEnv) (fuel : Nat) (c : Ctx)
@@ -187,7 +174,7 @@ theorem rangeZero_at (de : DefEnv) (fuel : Nat) (c : Ctx)
   simp only [basisOf, wires_range_q de fuel c lo hi l h hl hh]
   by_cases hq : l ≤ q ∧ q < h
   · rw [if_pos hq]
-    apply foldl_setAtC_mem
+    apply foldl_setAtBit_mem
     simp only [strideWires, List.mem_map, List.mem_range]
     exact ⟨q - l, by omega, by omega⟩
   · rw [if_neg hq]
@@ -202,7 +189,6 @@ theorem rangeZero_at (de : DefEnv) (fuel : Nat) (c : Ctx)
 #verify_clean accumulatorBound_value
 #verify_clean familyKet_toVec_single_piece
 #verify_clean familyKet_density
-#verify_clean rangeValue_at
 #verify_clean rangeZero_at
 
 end FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters

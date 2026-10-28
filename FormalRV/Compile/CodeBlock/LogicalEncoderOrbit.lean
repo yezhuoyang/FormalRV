@@ -1,7 +1,14 @@
 import FormalRV.Compile.CodeBlock.LogicalEncoderCandidate
 
-/-! Exact finite logical-X orbits and their norm/eigenvalue laws. The executable sparse
-column construction is identified with the same orbit; signs are Gaussian integers. -/
+/-!
+# Exact finite logical-X orbits
+
+This module defines exact finite logical-X orbits (`run`, over the Gaussian integers `GI`) and proves their
+norm and eigenvalue laws (`run_inner`, `run_eigen`, `selected_sign`), with the exact logical operators
+`xExact` and `zExact` (`x_unitary`, `z_hermitian`, `zx_sign`). The executable sparse column construction is
+identified with the same orbit (`sparse_fold`, `column_run`, `column_inner`); signs are Gaussian integers.
+-/
+
 namespace FormalRV.Compile.LogicalEncoderOrbit
 
 open FormalRV.QParamQEC.Syntax CodeInterpretation SignedPauliMatrix ExactCodeEncoder

@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3StepBack
 
 /-!
-The whole forward third-loop step on a coherent input family, from its callees' parsed rows:
-the output's saved record is classical, and each reading of it, with the local record band
-forgotten, is half of the pure family carrying the saved-sign phase and the step's output labels.
-The readout readings sum out: each carries the uniform weight `(1/2)^(ell+1)`.
+# Whole forward third-loop step on a coherent family
+
+This module proves `step_channel`: the whole forward third-loop step on a coherent input family, from its
+callees' parsed rows. The output's saved record is classical, and each reading of it, with the local
+record band forgotten, is half of the pure family carrying the saved-sign phase and the step's output
+labels `outL`. The readout readings sum out, each carrying the uniform weight `(1/2)^(ell+1)`.
+`StepIn` names the clean input cells the channel reads, and `mid_supported` shows that a positive state
+whose subtraction marginal is an admitted family is supported on admitted labels.
 -/
 
 set_option autoImplicit false
@@ -25,11 +29,12 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off)
 open HoareLoop3LookupContract (StepLayout)
-open HoareLoop3A2Lowering (backBase copyC productC tableC subtractC readoutC ventC releaseC
-  backC)
+open HoareLoop3A2Lowering (backBase productC tableC subtractC readoutC ventC releaseC backC)
+open HoareLoop3CopyContract (copyC)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open ReadoutGraphSupport (Meets Supported)
 open GidneyEkera2021.SemanticProof (ppUpto)
+open HoareUnloop3StepCells (accW)
 
 /-! ### The input family's cells -/
 
@@ -50,11 +55,6 @@ section Labels
 variable (v : String → Nat) (g : Geo v) (aenv : ArrEnv) (f : Nat → Bool) (hf : StepIn v f)
 include g hf
 
-omit g hf in
-theorem cp_off (q : Nat) (hq : q < v "addrBase" ∨ v "addrBase" + 2 * v "w3" ≤ q) :
-    HoareLoop3CoherentCopies.copied v f q = f q :=
-  HoareLoop3CoherentCopies.copied_off v f q hq
-
 omit hf in
 theorem cp_pp : 0 < 2 * v "w3" := by have := g.w_pos; omega
 
@@ -62,21 +62,21 @@ theorem cp_carry : ∀ i < v "ell" + 1,
     HoareLoop3CoherentCopies.copied v f (v "helpBase" + (3 * i + 2)) = false := by
   intro i hi
   have := g.help_addr
-  rw [cp_off v f _ (Or.inl (by omega))]
+  rw [HoareLoop3CoherentCopies.copied_off v f _ (Or.inl (by omega))]
   exact hf.rail2 i hi
 
 theorem cp_zero_pp : ∀ i < 2 ^ (2 * v "w3"),
     HoareLoop3CoherentCopies.copied v f (v "ppBase" + i) = false := by
   intro i hi
   have := g.addr_pp
-  rw [cp_off v f _ (Or.inr (by omega))]
+  rw [HoareLoop3CoherentCopies.copied_off v f _ (Or.inr (by omega))]
   exact hf.pp i hi
 
 theorem cp_zero_rail0 : ∀ i < v "ell" + 1,
     HoareLoop3CoherentCopies.copied v f (v "helpBase" + 3 * i) = false := by
   intro i hi
   have := g.help_addr
-  rw [cp_off v f _ (Or.inl (by omega))]
+  rw [HoareLoop3CoherentCopies.copied_off v f _ (Or.inl (by omega))]
   exact hf.rail0 i hi
 
 omit g hf in
@@ -90,7 +90,7 @@ theorem cp_band (q : Nat) (hlo : v "cb" ≤ q)
     (hhi : q < v "cb" + HoareLoop3State.recordCount v) :
     HoareLoop3CoherentCopies.copied v f q = false := by
   have := g.addr_pp; have := g.pp_cb; have := g.pow_gt
-  rw [cp_off v f _ (Or.inr (by omega))]
+  rw [HoareLoop3CoherentCopies.copied_off v f _ (Or.inr (by omega))]
   exact hf.band q hlo hhi
 
 theorem subL_frame (q : Nat) (hq : v "helpBase" + 3 * (v "ell" + 1) ≤ q)
@@ -134,7 +134,7 @@ theorem subL_mid : MidAdm v aenv (subL v aenv f) := by
 theorem core_facts (b : Nat)
     (hb : ∀ k < v "ell" + 1, f (v "helpBase" + (3 * k + 1)) = b.testBit k) :
     HoareModAddBackLabels.InputFacts (v "helpBase") (v "ell") (backBase v)
-      (v "rslot" - backBase v) ((table v aenv (cAddr v f) + b) % 2 ^ (v "ell" + 1))
+      (v "rslot" - backBase v) ((HoareUnloop3StepCells.anf1 v aenv (cAddr v f) + b) % 2 ^ (v "ell" + 1))
       (coreL v (subL v aenv f)) := by
   have := g.help_addr; have := g.addr_pp; have := g.pp_cb; have := g.back_eq
   have := g.pow_gt; have := g.ell2; have := g.slot
@@ -144,15 +144,15 @@ theorem core_facts (b : Nat)
     (cp_pp v g) (by omega) (g.help_addr) (g.addr_pp) (cp_carry v g f hf) (mxRec v) (backBase v)
     (v "rslot" - backBase v) (cAddr v f) b (by unfold mxRec; omega) (by unfold mxRec; omega)
     (cp_zero_pp v g f hf) (cp_addr v f) (cp_zero_rail0 v g f hf)
-    (by rw [cp_off v f _ (Or.inl (by unfold ModAddBackRow.flagW; omega))]; exact hf.flag)
-    (fun k hk ↦ by rw [cp_off v f _ (Or.inl (by omega))]; exact hb k hk)
+    (by rw [HoareLoop3CoherentCopies.copied_off v f _ (Or.inl (by unfold ModAddBackRow.flagW; omega))]; exact hf.flag)
+    (fun k hk ↦ by rw [HoareLoop3CoherentCopies.copied_off v f _ (Or.inl (by omega))]; exact hb k hk)
     (fun k hk ↦ cp_band v g f hf _ (by unfold mxRec; omega) (by unfold mxRec; omega))
     (fun k hk ↦ cp_band v g f hf _ (by omega) (by omega))
     (by rw [show backBase v + (v "rslot" - backBase v) = v "rslot" by omega,
-      cp_off v f _ (Or.inr (by omega))]; exact hf.slot)
+      HoareLoop3CoherentCopies.copied_off v f _ (Or.inr (by omega))]; exact hf.slot)
 
 theorem core_meets : Meets (backCells v) (coreL v (subL v aenv f)) := by
-  have hi := core_facts v g aenv f hf (rail1W v f)
+  have hi := core_facts v g aenv f hf (accW v f)
     (fun k hk ↦ (testBit_bitWord (fun k ↦ f (v "helpBase" + (3 * k + 1))) _ k hk).symm)
   intro p hp
   have hm := backCells_mem v p hp
@@ -170,9 +170,9 @@ theorem core_meets : Meets (backCells v) (coreL v (subL v aenv f)) := by
     rwa [show backBase v + (v "rslot" - backBase v) = v "rslot" by omega] at e
 
 theorem core_rail1 :
-    rail1W v (coreL v (subL v aenv f)) =
-      (table v aenv (cAddr v f) + rail1W v f) % 2 ^ (v "ell" + 1) := by
-  have hi := core_facts v g aenv f hf (rail1W v f)
+    accW v (coreL v (subL v aenv f)) =
+      (HoareUnloop3StepCells.anf1 v aenv (cAddr v f) + accW v f) % 2 ^ (v "ell" + 1) := by
+  have hi := core_facts v g aenv f hf (accW v f)
     (fun k hk ↦ (testBit_bitWord (fun k ↦ f (v "helpBase" + (3 * k + 1))) _ k hk).symm)
   apply (bitWord_eq_iff _ _ _ (Nat.mod_lt _ (Nat.two_pow_pos _))).mpr
   intro k hk
@@ -185,14 +185,14 @@ end Labels
 /-- The admission cells of the readout, vent and release at one address. -/
 noncomputable def midCells (v : String → Nat) (aenv : ArrEnv) (m : Nat) : List (Nat × Bool) :=
   (zeroBandCells (mxRec v) (v "ell" + 1) ++
-    (List.range (v "ell" + 1)).map (fun k ↦ (v "helpBase" + 3 * k, (table v aenv m).testBit k))) ++
+    (List.range (v "ell" + 1)).map (fun k ↦ (v "helpBase" + 3 * k, (HoareUnloop3StepCells.anf1 v aenv m).testBit k))) ++
   ((List.range (2 ^ (2 * v "w3"))).map (fun j ↦ (v "ppBase" + j, ppUpto m j (2 * v "w3"))) ++
     zeroBandCells (relBase v) (backBase v - relBase v))
 
 theorem midCells_mem (v : String → Nat) (aenv : ArrEnv) (m : Nat) (p : Nat × Bool)
     (hp : p ∈ midCells v aenv m) :
     (∃ k < v "ell" + 1, p = (mxRec v + k, false)) ∨
-    (∃ k < v "ell" + 1, p = (v "helpBase" + 3 * k, (table v aenv m).testBit k)) ∨
+    (∃ k < v "ell" + 1, p = (v "helpBase" + 3 * k, (HoareUnloop3StepCells.anf1 v aenv m).testBit k)) ∨
     (∃ j < 2 ^ (2 * v "w3"), p = (v "ppBase" + j, ppUpto m j (2 * v "w3"))) ∨
     (∃ k < backBase v - relBase v, p = (relBase v + k, false)) := by
   simp only [midCells, List.mem_append, mem_zeroBandCells, List.mem_map, List.mem_range] at hp
@@ -279,12 +279,6 @@ theorem mid_supported (v : String → Nat) (g : Geo v) (aenv : ArrEnv)
 
 /-! ### The whole step -/
 
-theorem superOf_pairs {ι : Type} (dim : Nat) (S : Finset ι) (a : ι → ℂ)
-    (F : ι → Nat → Bool) :
-    superOf dim S a F = ∑ p ∈ S ×ˢ S, (a p.1 * star (a p.2)) • outerOf dim (F p.1) (F p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
 theorem branch_psd {dim : Nat} (base width : Nat) (m : Fin (2 ^ width)) (rho : DensityMat dim)
     (h : rho.PosSemidef) : (RecordPartition.branch dim base width m rho).PosSemidef := by
   have e := h.mul_mul_conjTranspose_same (RecordPartition.projector dim base width m)
@@ -299,7 +293,7 @@ noncomputable def outL (v : String → Nat) (aenv : ArrEnv) (m : Nat) (f : Nat �
 noncomputable def outPhase (v : String → Nat) (aenv : ArrEnv) (m : Nat) (f : Nat → Bool) : ℂ :=
   backPhase v m (coreL v (subL v aenv f))
 
-/-- ★ The whole lowered forward step on a coherent input family, through its callees' parsed
+/-- The whole lowered forward step on a coherent input family, through its callees' parsed
 rows: the saved record is classical, and each reading of it, with the local record band
 forgotten, is half of the pure family with the saved-sign phase and the output labels. -/
 theorem step_channel (F R B : Nat) (c : Ctx) (v : String → Nat)
@@ -343,7 +337,7 @@ theorem step_channel (F R B : Nat) (c : Ctx) (v : String → Nat)
   let w : ι × ι → ℂ := fun p ↦ a p.1 * star (a p.2)
   have he4' : forgetRest (v "dim") (recSub v) ρ4 = forgetRest (v "dim") (recSub v)
       (∑ p ∈ T, w p • outerOf (v "dim") (subL v aenv (lab0 p.1)) (subL v aenv (lab0 p.2))) := by
-    rw [he4, superOf_pairs]
+    rw [he4, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   have hmeet4 : ∀ p ∈ T, w p ≠ 0 → MidAdm v aenv (subL v aenv (lab0 p.1)) ∧
       MidAdm v aenv (subL v aenv (lab0 p.2)) := fun p hp _ ↦
     ⟨hmid p.1 (Finset.mem_product.mp hp).1, hmid p.2 (Finset.mem_product.mp hp).2⟩
@@ -440,9 +434,9 @@ theorem step_channel (F R B : Nat) (c : Ctx) (v : String → Nat)
       rfl
     rw [Finset.sum_congr rfl (fun mr _ ↦ hterm mr), Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ,
-      ← FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+      ← forgetRest_smul]
     congr 1
-    rw [superOf_pairs, Finset.smul_sum, Finset.smul_sum]
+    rw [Shor.ProgramAdapters.CircPairRail.superOf_pairs, Finset.smul_sum, Finset.smul_sum]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
     rw [smul_smul, smul_smul]
     congr 1
@@ -465,7 +459,6 @@ theorem step_channel (F R B : Nat) (c : Ctx) (v : String → Nat)
 #verify_clean midAdm_meets
 #verify_clean midAdm_of_meets
 #verify_clean mid_supported
-#verify_clean superOf_pairs
 #verify_clean branch_psd
 #verify_clean step_channel
 

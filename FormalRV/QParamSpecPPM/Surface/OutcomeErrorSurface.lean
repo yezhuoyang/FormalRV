@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.QParamParser
+import FormalRV.QParamSpec.QParam.QParamParser
 
 /-!
 # An explicit approximation budget for the outcome column

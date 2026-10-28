@@ -78,16 +78,16 @@ def params : List (String × Nat) :=
     ("ehR0", 2 ^ 1006),
     ("ehB", 8)]
 
-/-- ★ **The arithmetic clauses of GE2021's decoded `requires` hold at the GidneyEkera2021Fixed point.** -/
+/-- **The arithmetic clauses of GE2021's decoded `requires` hold at the GidneyEkera2021Fixed point.** -/
 theorem point_checks : numericOK params = true := by decide +kernel
 
-/-- ★★ **GE2021's parsed top `requires` holds at the GidneyEkera2021Fixed point.** -/
+/-- **GE2021's parsed top `requires` holds at the GidneyEkera2021Fixed point.** -/
 theorem requires_at_point (F : Nat) : SProp'.holds newDefs (F + 6) (ctxOf params) newTop.requires :=
   requires_holds_of params (by simp [paramOf, params]) (by simp [paramOf, params])
     (by simp [paramOf, params]) (by simp [paramOf, params]) (by simp [paramOf, params])
     (by simp [paramOf, params]) point_checks F
 
-/-- ★★★ **The source program is correct at the GidneyEkera2021Fixed point**: GE2021's parsed program, at these
+/-- **The source program is correct at the GidneyEkera2021Fixed point**: GE2021's parsed program, at these
 windows, runways and padding, lowers to a command that meets its parsed `assumes`/`ensures` and
 reads a recoverable outcome with probability at least `1 − ehTail(1003, 1023, 2^1030, 2^1006) −
 2^{−8} ≥ 0.99` (GE2021's `rw_top_semantic`, through `PointWitness.source_row_of`). -/

@@ -2,8 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCallReq
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionBounds
 
 /-!
-The second loop's, its reversal's and the fourth loop's `requires` at their call contexts, from
-the unit's `requires`.
+# Call `requires` of the second loop, its reversal and the fourth loop
+
+This module derives the `requires` of the second loop, its reversal and the fourth loop at their call
+contexts (`ctx2`, `ctx4`) from the unit's `requires`: `req2` for the second loop, `req6` for the reverse
+second loop and `req4` for the fourth loop, with the truncation facts they need (`mtrunc_at`, `op_trunc`).
 -/
 
 set_option autoImplicit false
@@ -36,13 +39,13 @@ theorem op_p : 2 ≤ TB.pr (v "i") ∧ TB.pr (v "i") - 1 < 2 ^ v "cl" ∧
     TB.pr (v "i") ≤ 2 ^ v "ell" := by
   have hpa := pAt_at c TB v hv FL hFL c (hv "i") hT
   have h2 : 2 ≤ TB.pr (v "i") :=
-    le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) hpa (holds_conj _ _ _ 0 _ hr)
+    le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) hpa (holds_conj _ _ _ 0 _ hr)
   refine ⟨h2, ?_, ?_⟩
-  · exact lt_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpa (valN_lit _ _ _ _) (by omega))
-      (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "cl")))
+  · exact lt_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpa (evalF_lit_any _ _ _ _) (by omega))
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "cl")))
       (holds_conj _ _ _ 1 _ hr)
   · exact le_of_holds _ _ _ _ _ _ _ hpa
-      (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "ell")))
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "ell")))
       (holds_conj _ _ _ 2 _ hr)
 
 omit hr in
@@ -55,7 +58,7 @@ theorem mtrunc_at (c' : Ctx) (hn : c'.lookupVar "modN" = (v "modN" : ℂ))
 
 /-- the unit's truncated modulus is positive: the row's last clause `1 ≤ Mtrunc(modN, shT)` -/
 theorem op_mpos : 1 ≤ v "modN" / 2 ^ v "shT" :=
-  le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 1) (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT"))
+  le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 1) (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT"))
     (holds_conj _ _ _ 56 _ hr)
 
 /-- the unit's accumulator modulus is at least the truncated modulus: the row's clause
@@ -110,7 +113,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String → Nat
   (hr : SProp'.holds gDefs FL c oprow.requires) (α : ℕ → ℂ)
 include hFL hv hT N hr
 
-/-- ★ the second loop's `requires` at its call context -/
+/-- the second loop's `requires` at its call context -/
 theorem req2 : SProp'.holds gDefs FL (ampC (ctx2 TB c v (cb2 v)) α)
     HoareLoop2Coherent.loopRow.requires := by
   have hw : ∀ s, (ampC (ctx2 TB c v (cb2 v)) α).lookupVar s = (w2v TB v (cb2 v) s : ℂ) :=
@@ -137,7 +140,7 @@ theorem req2 : SProp'.holds gDefs FL (ampC (ctx2 TB c v (cb2 v)) α)
     | (apply holds_lt <;> valn hvv, hw
        all_goals first | omega | (simp only [w2v_md, w2v_cb, l2W] at *; omega))
 
-/-- ★ the reverse second loop's `requires` at its call context -/
+/-- the reverse second loop's `requires` at its call context -/
 theorem req6 : SProp'.holds gDefs FL (ampC (ctx2 TB c v (cb6 v)) α)
     HoareUnloop2Coherent.loopRow.requires := by
   have hw : ∀ s, (ampC (ctx2 TB c v (cb6 v)) α).lookupVar s = (w2v TB v (cb6 v) s : ℂ) :=
@@ -192,7 +195,7 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (v : String → Nat)
   (hr : SProp'.holds gDefs FL c oprow.requires) (α : ℕ → ℂ)
 include hFL hv N hr
 
-/-- ★ the fourth loop's `requires` at its call context -/
+/-- the fourth loop's `requires` at its call context -/
 theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
   set c4 := ampC (ctx4 c v) α with hc4
   have hw : ∀ s, c4.lookupVar s = (w4v v s : ℂ) := ctx4_values c v hv
@@ -218,7 +221,7 @@ theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
   have := g.rb_top; have := g.recTop_dim
   have hb := one_prime_band v g; have hrb := rb_ge' v g
   have hc := cb6_end v
-  have : cb4 v + l4W v ≤ v "cb" + pW v := by unfold pW cb4 cb3 cb2; omega
+  have : cb4 v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" + pW v := by unfold pW cb4 cb3 cb2; omega
   have hW4 : 1 ≤ v "W4" := by
     have e := N.ellW4
     rcases Nat.eq_zero_or_pos (v "W4") with h | h
@@ -239,7 +242,7 @@ theorem req4 : SProp'.holds gDefs FL (ampC (ctx4 c v) α) gL4Req.requires := by
   all_goals first
     | exact hM
     | (apply holds_le <;> valn hvv, hw
-       all_goals first | omega | (simp only [hc4c, l4W] at *; omega))
+       all_goals first | omega | (simp only [hc4c, HoareUnloop3RecordSource.fourthWidth] at *; omega))
     | (apply holds_lt <;> valn hvv, hw
        all_goals omega)
     | (apply holds_eq <;> valn hvv, hw

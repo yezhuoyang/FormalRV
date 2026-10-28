@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLower2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.HoareOnePrimeTools
 
 /-!
-The framed `gOnePrime` row on a pair of its members: polarized over its amplitude table, the
-lowered body moves the pair of input labels to the pair of output labels once this prime's
-records are forgotten.
+# The framed `gOnePrime` row on a pair of members
+
+This module states the framed `gOnePrime` row on a pair of its members (`op_pair`): polarized over its
+amplitude table, the lowered body moves the pair of input labels to the pair of output labels once this
+prime's records are forgotten. It first shows that the row's requirement reads no amplitude table
+(`oprow_amp_free`) and that the member encoding `oEnc` is injective (`oEnc_inj`).
 -/
 
 set_option autoImplicit false
@@ -176,7 +179,7 @@ theorem out_col (α : ℕ → ℂ) :
   simp only [oamp, oEnc, ampC_lookup, outLabel]
 
 include ht hb in
-/-- ★★ the framed `gOnePrime` row on a pair of its members -/
+/-- the framed `gOnePrime` row on a pair of its members -/
 theorem op_pair (p q : Nat × Nat × Nat) (hp : p ∈ OS v) (hq : q ∈ OS v) :
     forgetRest (v "dim") (oR v) (c_eval (bodyR TB v aenv tb)
         (outerOf (v "dim") (L0 TB v (dAf TB v) p) (L0 TB v (dAf TB v) q))) =

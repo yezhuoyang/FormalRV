@@ -1,7 +1,15 @@
 import FormalRV.QParamSpecSys.CallLeases.CallMemoryReturn
 import FormalRV.QParamSpecSys.Execution.LifetimeReadiness
 
-/-! A callee proves its body once; a caller supplies only owned, ready input leases and history. -/
+/-!
+# Callee readiness from owned input leases
+
+A callee proves its body once; a caller supplies only owned, ready input leases and history. This module
+adds the readiness lemmas `Certificate.starts_after_entry`, `Certificate.run_ready` and
+`Certificate.ready_prefix` to `CallLifetimeContract`, and in `CallEntryReadiness` proves
+`entry_borrowed_ready`, `entry_physical_ready` and `entry_shape` and defines `initialSnapshot` and
+`enter`.
+-/
 namespace FormalRV.QParamSpecSys.CallLifetimeContract
 open FormalRV.System.SysProg Lifetimes
 set_option autoImplicit false

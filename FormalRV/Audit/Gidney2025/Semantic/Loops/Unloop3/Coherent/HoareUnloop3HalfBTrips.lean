@@ -2,11 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Hal
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfBLabels
 
 /-!
-The trips of `gUnloop3HalfB`, each through the parsed `gUnloop3Step` row
+# Trips of gUnloop3HalfB through the parsed step row
+
+This module runs the trips of `gUnloop3HalfB`, each through the parsed `gUnloop3Step` row
 (`HoareUnloop3StepCells.source_row_closed`) at the trip's context and the trip's saved reading
-`bitN ms (W3b-1-k)`: after `k` trips, forgetting the record bands of those trips, the state is
-the half's family at the `k`-th accumulator with every member's amplitude multiplied by the
-product of the trips' row phases `(-1)^(m_j * wrap_j)`.
+`bitN ms (W3b-1-k)`: after `k` trips, forgetting the record bands of those trips, the state is the half's
+family at the `k`-th accumulator with every member's amplitude multiplied by the product of the trips' row
+phases `(-1)^(m_j * wrap_j)` (`tripsB`). `accNB`, `phK` and `phiK` are the accumulator, a trip's phase and the
+phase product, and `tripB_blockAt` is the trip's row with its `requires` rebuilt from the half's.
 -/
 
 set_option autoImplicit false
@@ -157,7 +160,7 @@ theorem tripCtxB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar 
 theorem tripCtxB_arr (c : Ctx) (v : String → Nat) (k : Nat) (nm : String) (n : Nat) :
     (tripCtxB c v k).lookupArr nm n = c.lookupArr nm n := rfl
 
-/-- ★ The trip's row, from the proved parsed step row, at every amplitude table with the
+/-- The trip's row, from the proved parsed step row, at every amplitude table with the
 trip's saved reading: its `requires` rebuilt from the half's. -/
 theorem tripB_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -225,7 +228,7 @@ variable (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (mem i).2.2.2 < v "modulus")
 include hv ht hb h hf hmem
 
-/-- ★ After `k` trips, forgetting the record bands of those trips, the state is the half's
+/-- After `k` trips, forgetting the record bands of those trips, the state is the half's
 family at the `k`-th accumulator, each amplitude times its product of trip phases. -/
 theorem tripsB : ∀ k, k ≤ v "W3b" →
     forgetRest (v "dim") (recs (v "cb") (k * bandWidth v))
@@ -284,7 +287,7 @@ theorem tripsB : ∀ k, k ≤ v "W3b" →
     let wt : ι × ι → ℂ := fun p ↦ A p.1 * star (A p.2)
     have he : forgetRest (v "dim") Bk sigma = forgetRest (v "dim") Bk
         (∑ p ∈ S ×ˢ S, wt p • outerOf (v "dim") (M p.1) (M p.2)) := by
-      rw [← superOf_pairs]
+      rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
       exact ih
     let wk := trip v true k
     let mk := mB ms v k
@@ -444,7 +447,7 @@ theorem tripsB : ∀ k, k ≤ v "W3b" →
       (c_eval (stepCmd v true aenv tb k) sigma)]
     change forgetRest (v "dim") Bk1 (forgetRest (v "dim") (Rk ++ Bk)
       (evalLin (stepCmd v true aenv tb k) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, superOf_pairs]
+    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [hfin p.1 h1p, hfin p.2 h2p]

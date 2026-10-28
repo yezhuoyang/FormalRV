@@ -4,9 +4,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage3b
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab4
 
 /-!
-The framed `gOnePrime` body's first three calls on its master family: the first loop moves the
-dlog word to `D1 y`, the second to `E2 y`, and the third branches on its records, writing the
-residue `py y` and the reading.
+# First call of the framed `gOnePrime` body on its master family
+
+This module sets up the framed `gOnePrime` body's first three calls on its master family `L0`: the first
+loop moves the dlog word to `D1 y`, the second to `E2 y`, and the third branches on its records, writing the
+residue `py3 y` and the reading. It defines the call values `w1v` and `w3v` and proves the first loop's step
+on the master family (`run1`); `OnePrimeRunA2` and `OnePrimeRunA3` give the second and third calls.
 -/
 
 set_option autoImplicit false
@@ -81,7 +84,7 @@ noncomputable def L0 (x : Nat × Nat × Nat) : Nat → Bool :=
   oneLab v (givenW (w3v TB v)) x.1 x.2.1 (dA x.2.1) x.2.2 0 0
 
 include h R1 hS hmd hv1 ht1 hT1 hr1 in
-/-- ★ the first loop on the master family -/
+/-- the first loop on the master family -/
 theorem run1 :
     BrInv [] (restWires (v "dim") (Ket.wires gDefs (HoareLoop1Contract.fuel F (w1v v)) cc1
         (HoareLoop1Contract.family HoareLoop1Contract.output)) ++ []) S (fun _ ↦ a)
@@ -102,7 +105,7 @@ theorem run1 :
         exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr hy, Finset.mem_range.mpr hd⟩
       · exact l1_lab v (w1v v) _ h R1 x.1 x.2.1 (dA x.2.1) (arrAt aenv "Tanf") x.2.2 0 0 0 hd hy
           hd q (by rw [← R1.dim]; exact hq))
-  refine HoareLoop1Coherent.brInv_congr I1 (by simp) (fun _ _ _ _ ↦ rfl)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (by simp) (fun _ _ _ _ ↦ rfl)
     (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, hd, hD⟩ := hS x hx
   exact l1_lab v (w1v v) _ h R1 x.1 x.2.1 (dA x.2.1) (arrAt aenv "Tanf") x.2.2 0 0 (v "W1") hd hy

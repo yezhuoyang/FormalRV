@@ -1,33 +1,20 @@
-/-
-  FormalRV.Examples.MeasAdder.ShiftedLedger —
-  **THE MEASURED REVERSE SWEEP'S TWO CELLS, AT A BASE.**
-
-  `Gidney2025.prog` writes five step gadgets under `@ shift(off)`, and `MeasAdderShift` supplied
-  the map half (`shiftMap`).  This is the channel half — and it is far smaller than it looks,
-  because tracing `MxLC_ncTail` down shows the base-zero assumption bottoms out in exactly TWO
-  per-cell lemmas:
-
-      MxLC_maFirstRev   the last trip of the reverse sweep
-      MxLC_maIntRev     an interior trip
-
-  Everything ELSE was already offset-ready: `maIntRevComAt` / `maFirstRevComAt` are defined at an
-  offset (with `_zero` specialisations), `ncCell_eq_maCells` takes `off`, `MxLC_revLoop` is generic
-  over the cell, `ma_cx_chan` and `mxInto_chan_mixture` take arbitrary wires, and
-  `maFix_fixes_smul_pureOf` already carries an `off`.  `MxLC dim CB m` itself never moves, because
-  `Circ.toBaseCom`'s `.measure` arm deliberately leaves the RECORD index unshifted.
-
-  ★★ So no permutation-conjugation transport is needed.  The offset versions are the SAME proofs
-  with `off + ·` wires, and the data maps become `shiftMap off (…)` by `MeasAdderShift` §3.
-
-  ⚠ **`cxA_shift` READS `x + b`, THE CELLS ARE WRITTEN `off + x`.**  Same number, different term,
-  so every use needs the commutation.  That is the friction the two shift conventions
-  (`shiftGate`'s `q + b` against `gateShift`'s `off + q`) push down into this file.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Examples.MeasAdder.Shift
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
+
+/-!
+# The measured adder's reverse-sweep and forward cells at an offset
+
+This module gives the channel half of placing the measured adder under `@ shift(off)`, as the step gadgets of
+`Gidney2025.prog` are: quantum wires move to `off + q` while the record index stays unshifted, so `MxLC dim CB m`
+does not move and the data maps become `shiftMap off (...)` from `MeasAdder.Shift`. It proves the offset fixup
+and release (`mlrFixAt_fixes`, `ma_release_chanAt`), the two reverse-sweep cell lemmas `MxLC_maFirstRevAt` and
+`MxLC_maIntRevAt`, the loop and the carry-free tail at a base (`MxLC_revLoopAt`, `MxLC_ncTailAt`), and on the
+forward side the shifted cell actions (`cxAct_shift`, `vFirstAct_shift`, `vIntAct_shift`), the fold lemma
+`foldl_shiftMap` and the forward cells' basis action (`fpCell_zero_basisAt`, `fpCell_succ_basisAt`), with
+anti-vacuity checks that the shifted cell differs from the unshifted one.
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -45,7 +32,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell ncCell_eq_maCells)
 
-/-! ## §1 THE FIXUP AND THE RELEASE, AT A BASE
+/-! ## §1 The fixup and the release, at a base
 
 `mlrFix` is the `X ; CZ ; X` block a measured release conjugates by; `mxInto_chan_mixture` asks
 only that it be INERT on a scalar multiple of a basis state.  `maFix_fixes_smul_pureOf` already
@@ -78,10 +65,10 @@ theorem ma_release_chanAt (dim off I CB : Nat) (hd : off + (3 * I + 2) < dim) (h
   rw [bandMix_zero, bandMix_zero, Nat.add_zero, smul_add]
   exact add_comm _ _
 
-/-! ## §2 THE TWO CELLS
+/-! ## §2 The two cells
 
 `MxLC_maFirstRev` / `MxLC_maIntRev` verbatim, with `off + ·` wires, and the data map read through
-`MeasAdderShift` §3.  ⚠ Each `cxA_shift` use needs `Nat.add_comm`, because the shift lemmas are
+`MeasAdderShift` §3.  Each `cxA_shift` use needs `Nat.add_comm`, because the shift lemmas are
 stated `x + b` and the cells are written `off + x`. -/
 
 theorem vMFirst_shift (off : Nat) :
@@ -196,7 +183,7 @@ theorem MxLC_maIntRevAt (dim off I CB : Nat) (hI : 1 ≤ I) (hd : off + (3 * I +
       (by omega) (by omega) (by omega) f)
     h2 (Frames_cxA CB (off + (3 * I + 2)) (off + (3 * (I + 1) + 1)) (by omega) (by omega))
 
-/-! ## §3 THE REVERSE SWEEP'S LOOP, AT A BASE
+/-! ## §3 The reverse sweep's loop, at a base
 
 `MxLC_revLoop` is generic over the cell CIRCUIT but not over the cell MAP — it names `vMInt` and
 `vRevSeg` outright.  This is the same six-line induction with `shiftMap off` on both, and the step
@@ -232,9 +219,9 @@ theorem MxLC_revLoopAt {dim : Nat} (off : Nat) (cell : Nat → BaseCom dim) (cb 
         (Frames_mono (Frames_shiftMap off (3 * (J - m) + 5) (vMInt (J - m))
           (Frames_vMInt (3 * (J - m) + 5) (J - m) (by omega))) (by omega))
 
-/-! ## §4 …AND THE WHOLE CARRY-FREE TAIL
+/-! ## §4 …and the whole carry-free tail
 
-`MxLC_ncTail` verbatim at an offset.  ⚠ Note what is NOT here: no `maIntRevComAt_zero` /
+`MxLC_ncTail` verbatim at an offset.  Note what is NOT here: no `maIntRevComAt_zero` /
 `maFirstRevComAt_zero`, because `ncCell_eq_maCells` already produces the `At` forms directly — the
 base-zero version had to specialise them, this one does not. -/
 
@@ -273,7 +260,7 @@ theorem MxLC_ncTailAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
       (Frames_vRevSeg (3 * J + 5) J (by omega) J)) (by omega))
     (Frames_mono (Frames_shiftMap off 5 vMFirst (Frames_vMFirst 5 (by omega))) (by omega))
 
-/-! ## §5 THE FORWARD SWEEP'S ACTIONS, AT A BASE
+/-! ## §5 The forward sweep's actions, at a base
 
 `cxAct` / `ccxAct` are `CorpusMeasAdder`'s names for the two primitives (`MeasAdder` calls the
 first `cxA` — same function, two names, and `cas_fold` is stated over THIS one).  Everything in the
@@ -345,7 +332,7 @@ theorem vIntAct_shift (off I : Nat) :
       ← cxAct_shift off (3 * I + 2) (3 * (I + 1) + 1)]
   simp only [Nat.add_comm]
 
-/-! ## §6 A SHIFTED FOLD IS THE SHIFT OF THE FOLD
+/-! ## §6 A shifted fold is the shift of the fold
 
 Generic in the action, so it serves the forward sweep and the final cascade alike.  This is
 `shiftMap_comp` iterated, and it is why no per-trip reasoning is needed. -/
@@ -385,7 +372,7 @@ theorem cxAct_foldAt (off W : Nat) (f : BasisFn) :
   funext h
   exact cas_fold W h
 
-/-! ## §7 THE FORWARD CELL'S CHANNEL, AT A BASE
+/-! ## §7 The forward cell's channel, at a base
 
 `fpCell dim off k` was already defined at an offset; only its two BASIS lemmas were pinned at `0`.
 Both proofs are the shipped ones with `off + ·` wires — `c_eval_ccx_basis` / `c_eval_cx_basis`
@@ -424,7 +411,7 @@ theorem fpCell_succ_basisAt (dim off J : Nat) (h : off + (3 * (J + 1) + 4) < dim
       show fpAct (J + 1) = vIntAct (J + 1) from rfl, vIntAct_shift off (J + 1)]
   rfl
 
-/-! ## §V ANTI-VACUITY — the shifted cell is NOT the unshifted one
+/-! ## §V Anti-vacuity — the shifted cell is not the unshifted one
 
 At `off = 0` the two coincide (`maFirstRevComAt_zero`), which is exactly why a control is needed:
 without one, a reader cannot tell whether §2 says anything beyond the base case. -/

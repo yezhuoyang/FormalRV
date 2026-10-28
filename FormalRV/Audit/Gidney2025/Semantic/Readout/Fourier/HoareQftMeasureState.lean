@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureLowering
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryCoherent
 
-/-! # THE SEMICLASSICAL READOUT'S STATE FAMILY — THE LABELS AND THE NUMBERS
+/-! # The semiclassical readout's state family — the labels and the numbers
 
 `gQftMeasure`'s row fixes, for an outcome word `r`, the coherent input whose readout is `r` with
 probability one.  After `s` stages the state is the family `Σ_{x < 2^(w-s)} Σ_{k < 2^g}
@@ -23,7 +23,7 @@ open FormalRV.Examples.MeasAdder.Spec (cxA)
 open HoareAddNoCarryLabels (addAct final_read final_target_sum final_carry final_rest)
 open HoareQftMeasureLowering (kickTrips adderRec Outside)
 
-/-! ## §1 THE INSTANCE, ITS GEOMETRY, ITS WIRES -/
+/-! ## §1 The instance, its geometry, its wires -/
 
 /-- one readout instance: the parsed formals and the outcome word `r` -/
 structure Inst where
@@ -70,7 +70,7 @@ theorem kickTrips_eq (Q : Inst) (u : Nat) : kickTrips Q.g u = min Q.g (u + 1) - 
 
 theorem kickT_eq (Q : Inst) (m : Nat) : kickT Q m = rail0 Q (Q.g - (1 + m) - 1) := rfl
 
-/-! ## §2 THE LABEL FUNCTION AND ITS READS -/
+/-! ## §2 The label function and its reads -/
 
 /-- the label after `sd` measured data wires and `sr` written outcome records: gradient rail 1
 holds `k`, the low `w - sd` data wires hold `x`, the top `sd` hold the bits of `r` reversed
@@ -175,7 +175,7 @@ theorem classify (Q : Inst) (G : Geo Q) (i : Nat) :
         · intro j hj; omega
         · intro j hj; omega
 
-/-! ## §3 THE KICKBACK WORD AND ITS BITS -/
+/-! ## §3 The kickback word and its bits -/
 
 def bitN (n i : Nat) : Nat := if n.testBit i then 1 else 0
 
@@ -301,7 +301,7 @@ theorem kickWord_zero (Q : Inst) (hg : 1 ≤ Q.g) (x : Nat) : kickWord Q 0 x = 0
   rw [a_zero Q hg]
   simp
 
-/-! ## §4 THE KICKBACK FOLD AS A LABEL ACTION -/
+/-! ## §4 The kickback fold as a label action -/
 
 /-- cell `m` of trip `u` on a label: `CX(ctrl, rail0 (g-2-m))` if the record it reads is set -/
 def cellAct (Q : Inst) (u m : Nat) (f : Nat → Bool) : Nat → Bool :=
@@ -367,7 +367,7 @@ theorem kickAct_spec (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (f : Nat �
           exact ih2 m (by omega)
   exact key _ le_rfl
 
-/-! ## §5 THE TRIP'S LABEL IDENTITY -/
+/-! ## §5 The trip's label identity -/
 
 theorem rail0_eq_kickT (Q : Inst) (u j m : Nat) (hm : m < kickTrips Q.g u) :
     rail0 Q j = kickT Q m ↔ j = Q.g - 2 - m := by
@@ -468,7 +468,7 @@ theorem trip_labels (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k : Nat) 
     exact lab_congr_k Q _ _ _ _ _ _
       (fun j' hj' ↦ by unfold rail1; exact ho.grad (3 * j' + 1) (by omega))
 
-/-! ## §6 THE PHASE `ω` AND THE PARSED PHASE WORD -/
+/-! ## §6 The phase `ω` and the parsed phase word -/
 
 /-- `ω(m) = exp(2πi m / 2^g)` on an integer argument -/
 noncomputable def ω (Q : Inst) (m : ℤ) : ℂ :=
@@ -564,7 +564,7 @@ theorem P_split (Q : Inst) (u : Nat) (hu : u < Q.w) (x : Nat) (hx : x < 2 ^ (Q.w
   · rw [P_succ Q u _ hu, bitN, testBit_top _ _ hx, hlow]
     simp
 
-/-! ## §7 THE STAGE SPLIT OF THE LABELS -/
+/-! ## §7 The stage split of the labels -/
 
 section stage
 variable (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k : Nat) (hx : x < 2 ^ (Q.w - 1 - u))

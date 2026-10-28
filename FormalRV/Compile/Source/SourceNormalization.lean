@@ -1,8 +1,15 @@
 import FormalRV.Compile.Source.SourceLoopNormalization
 
-/-! Compose existing positional formal renaming with independently checked loop renaming.
-The intermediate source is constructed from the original source and actual formal names;
-neither a replacement source body nor a resource inequality is supplied by the exporter. -/
+/-!
+# Composed formal and loop renaming of source files
+
+This module composes the existing positional formal renaming with the independently checked loop
+renaming. `checkFile` builds the intermediate source `formals` from the original source and the actual
+formal names, and `formal_stage`, `loop_stage`, `program` and `public_header` give the two stages and
+their composition; neither a replacement source body nor a resource inequality is supplied by the
+exporter.
+-/
+
 namespace FormalRV.Compile.SourceNormalization
 open FormalRV.QParamQEC.Syntax FormalRV.QParamPPM
 

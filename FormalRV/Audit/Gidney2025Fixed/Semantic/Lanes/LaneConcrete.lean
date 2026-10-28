@@ -150,7 +150,7 @@ theorem window_fits (k t : Nat) (hk : k < u "K") (ht : t < u "P" / u "K")
 variable (hu : LaneFacts u)
 include hu
 
-/-- ★ every lane's rest valuation meets Gidney2025's one-prime facts -/
+/-- every lane's rest valuation meets Gidney2025's one-prime facts -/
 theorem vr_num (k t : Nat) (hk : k < u "K") (ht : t < u "P" / u "K") :
     OPNum ((lanes u).vr (rest u) k t) := by
   have := hu.K_pos; have := hu.KP; have := hu.cl2; have := hu.clD; have := hu.D2
@@ -262,7 +262,7 @@ theorem trip_disj (t : Nat) (ht : t < u "P" / u "K") (k k' q : Nat) (hk : k < u 
     · have e3 := hband _ _ h'
       rcases hr with h1 | h1 | h1 | h1 <;> rcases hr' with h2 | h2 | h2 | h2 <;> omega
 
-/-- ★ every trip's lane system meets the facts its labels read -/
+/-- every trip's lane system meets the facts its labels read -/
 theorem trip_geo (t : Nat) (ht : t < u "P" / u "K") : LaneGeo ((trips u).trip (rest u) t) := by
   rw [trip_eq]
   have := hu.exp_dlog; have := hu.dstride; have := hu.dlog_acc; have := hu.acc_buf
@@ -344,7 +344,7 @@ theorem tail_disj (k k' q : Nat) (hk : k < u "K") (hk' : k' < u "K")
     · have e3 := hband _ _ h'
       rcases hr with h1 | h1 | h1 | h1 <;> rcases hr' with h2 | h2 | h2 | h2 <;> omega
 
-/-- ★ the tail's lane system meets the facts its labels read -/
+/-- the tail's lane system meets the facts its labels read -/
 theorem tail_geo : LaneGeo (trips u).tail := by
   rw [tail_eq]
   have := hu.exp_dlog; have := hu.dstride; have := hu.dlog_acc; have := hu.acc_buf
@@ -431,7 +431,7 @@ theorem tail_buf : BufGeo (trips u).tail (u "bufBase") (u "top") := by
   exact buf_of hu (tailPre u) rfl rfl rfl rfl rfl (fun k _ ↦ by simp only [tailPre]; omega)
     (fun k k' q hk hk' hr hr' ↦ tail_disj hu k k' q hk hk' hr hr')
 
-/-- ★ every trip's rests meet the facts their labels read -/
+/-- every trip's rests meet the facts their labels read -/
 theorem trip_rest (t : Nat) (ht : t < u "P" / u "K") :
     RestGeo ((trips u).trip (rest u) t) (rest u) t := by
   have := hu.exp_dlog; have := hu.dstride; have := hu.dlog_acc; have := hu.acc_buf
@@ -515,7 +515,7 @@ open AnfFold (anfFoldN) in
 open FormalRV.Shor.Program.GateLang (ArrEnv) in
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt) in
 open HoareLoop3Coherent (BrInv) in
-/-- ★★★ the lane program's prime loop at a valuation meeting the lane facts, from its tables
+/-- the lane program's prime loop at a valuation meeting the lane facts, from its tables
 and its rests' contexts: the trips and the tail leave every prime's contributions in the
 accumulator, the last lane's register holding the last prime's dlog word, the other lanes clean,
 and every record forgotten -/

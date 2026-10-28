@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2PostWriter
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Contexts
 
-/-! The parsed five-sum postcondition forgets exactly its local scratch band. -/
+/-!
+# Footprint of the parsed A2 postcondition
+
+This module shows that the parsed five-sum postcondition forgets exactly its local scratch band:
+`sum_mem_const` and `family_mem_const` read the wires a constant sum family names, `target_mem` places
+the target's wires, and `output_rest` identifies the unnamed wires of the output with the scratch band.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -43,20 +49,20 @@ theorem family_mem_const (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat
     q ∈ Ket.wires defs F c (family coef phase w) ↔ P := by
   unfold family
   apply sum_mem_const defs F c "z" _ _ (2 ^ v "dim") q P
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
     (Nat.two_pow_pos _)
   intro z hz
   have hw0 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   apply sum_mem_const defs F _ "addr" _ _ (2 ^ (2 * v "w3")) q P
-    (valN_pow _ _ _ _ _ 2 (2 * v "w3") (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw0)))
+    (valN_pow _ _ _ _ _ 2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw0)))
     (Nat.two_pow_pos _)
   intro ad had
   have hw1 : ((c.withVar "z" (z : ℂ)).withVar "addr" (ad : ℂ)).lookupVar "w3" =
       (v "w3" : ℂ) := by simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   apply sum_mem_const defs F _ "x" _ _ (2 ^ v "w3") q P
-    (valN_pow _ _ _ _ _ 2 (v "w3") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1))
+    (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))
     (Nat.two_pow_pos _)
   intro x hx
   have hw2 : Ctx.lookupVar
@@ -64,7 +70,7 @@ theorem family_mem_const (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat
       "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   apply sum_mem_const defs F _ "y" _ _ (2 ^ v "w3") q P
-    (valN_pow _ _ _ _ _ 2 (v "w3") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw2))
+    (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw2))
     (Nat.two_pow_pos _)
   intro y hy
   have he : Ctx.lookupVar (Ctx.withVar
@@ -72,8 +78,8 @@ theorem family_mem_const (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat
       "y" (y : ℂ)) "ell" = (v "ell" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   apply sum_mem_const defs F _ "b" _ _ (2 ^ (v "ell" + 1)) q P
-    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ he) (valN_lit _ _ _ _)))
+    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ he) (evalF_lit_any _ _ _ _)))
     (Nat.two_pow_pos _)
   intro b hb
   exact hwriter (z, ad, x, y, b)

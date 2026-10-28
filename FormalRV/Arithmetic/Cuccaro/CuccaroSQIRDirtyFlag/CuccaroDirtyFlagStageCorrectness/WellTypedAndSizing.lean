@@ -1,25 +1,31 @@
-/- CuccaroDirtyFlagStageCorrectness — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.DirtyFlagArithmeticAndPostState
 
-namespace FormalRV.BQAlgo
+/-!
+# Dirty-flag adder at the SQIR layout: typing, sizing, below-workspace flag
+
+This module proves `sqir_style_modAddConst_dirtyFlag_candidate_wellTyped_sqir_layout`,
+well-typedness of the dirty-flag modular adder at the SQIR layout `q_start = 2`, `flagPos = 1`,
+`dim = sqir_modmult_rev_anc bits`, and the sizing lemma `BasicSetting_twoN_le_pow_succ`, which
+derives `2 * N ≤ 2^(n + 1)` from `BasicSetting` so the adder is instantiated at `bits := n + 1`. It
+then generalizes the comparator and dirty-flag stage theorems to a flag either below or above the
+workspace (`sqir_style_compareConst_candidate_flag_general`,
+`sqir_style_modAddConst_dirtyFlag_target_decode_general`), ending with the bundle
+`sqir_style_modAddConst_dirtyFlag_clean_except_flag_general`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 60 — Deliverable D: SQIR-layout WellTyped specialization.
+/-! ## SQIR-layout WellTyped specialization
 
 The SQIR-exact layout uses `q_start = 2`, `flagPos = 1`, and the
-SQIR-faithful dimension `sqir_modmult_rev_anc bits = 3 * bits + 11`.
-This layout places the flag BELOW the workspace.  We can prove
-WellTyped at this layout directly — but the semantic theorems
-(target_decode, workspace) currently require `h_flag_above`, since
-the SQIR-style comparator's flag theorem was set up with flag above
-workspace.  Extending the semantic theorems to handle below-workspace
-flag is deferred to a later tick (it requires adapting
-`sqir_style_compareConst_candidate_flag` and the corresponding
-workspace_restored / frame_outside lemmas).  See the "Honesty
-disclosures" section below. -/
+SQIR-faithful dimension `sqir_modmult_rev_anc bits = 3 * bits + 11`,
+which places the flag below the workspace.  The `_general` theorems
+below state the semantic results (target decode, workspace) under
+`hflag_out`, which covers a flag below or above the workspace. -/
 
-/-- **Deliverable D (partial) — WellTyped at the exact SQIR layout
+/-- **WellTyped at the exact SQIR layout
 `q_start = 2, flagPos = 1, dim = sqir_modmult_rev_anc bits`.** -/
 theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped_sqir_layout
     (bits N c : Nat) (hbits : 1 ≤ bits) :
@@ -32,14 +38,14 @@ theorem sqir_style_modAddConst_dirtyFlag_candidate_wellTyped_sqir_layout
   · intros i _; omega
   · omega
 
-/-! ## Tick 60 — Deliverable E: sizing relation from `BasicSetting`.
+/-! ## Sizing relation from `BasicSetting`
 
-`BasicSetting` (Shor.lean §3) provides `N < 2^n ≤ 2 * N`.  The dirty-
+`FormalRV.SQIRPort.BasicSetting` provides `N < 2^n ≤ 2 * N`.  The dirty-
 flag mod-N add requires `2 * N ≤ 2^bits`.  Choosing `bits := n + 1`
-yields `2 * N ≤ 2^(n + 1)` directly from `N < 2^n`.  Trying to use
-`bits = n` does NOT work, since `2^n ≤ 2 * N` runs the wrong way. -/
+yields `2 * N ≤ 2^(n + 1)` directly from `N < 2^n`; `bits = n` does
+not work, since `2^n ≤ 2 * N` runs the wrong way. -/
 
-/-- **HEADLINE Deliverable E — sizing relation: `BasicSetting a r N m n`
+/-- **Sizing relation: `BasicSetting a r N m n`
 implies `2 * N ≤ 2^(n + 1)`.**
 
 Reading: Shor's data register width is `n` bits; the dirty-flag
@@ -58,7 +64,7 @@ theorem BasicSetting_twoN_le_pow_succ
       _ = 2 ^ (n + 1) := by rw [Nat.pow_succ]; ring
   omega
 
-/-! ## Tick 61 — Below-workspace flag generalizations + SQIR-exact layout.
+/-! ## Below-workspace flag generalizations + SQIR-exact layout.
 
 The semantic theorems landed in Ticks 59–60 require
 `h_flag_above : q_start + 2*bits + 1 ≤ flagPos`.  The SQIR-exact
@@ -168,7 +174,7 @@ theorem sqir_style_compareConst_candidate_workspace_restored_at_general
     · rw [cuccaro_maj_chain_inv_after_chain_eq_id bits q_start
           (Gate.applyNat (cuccaro_prepareConstRead bits q_start (2^bits - N)) f)]
 
-/-- **Generalized compare-state equality** (Tick 59 Deliverable B,
+/-- **Generalized compare-state equality** (`sqir_dirty_modadd_after_compare_state_eq`
 relaxed to `hflag_out`). -/
 theorem sqir_dirty_modadd_after_compare_state_eq_general
     (bits q_start N c x flagPos : Nat)
@@ -208,8 +214,8 @@ theorem sqir_dirty_modadd_after_compare_state_eq_general
       exact sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos
         _ q hq h_q_outside
 
-/-- **Generalized dirty-flag mod-N add target decode** (Tick 59 D,
-relaxed to `hflag_out`). -/
+/-- **Generalized dirty-flag mod-N add target decode**
+(`sqir_style_modAddConst_dirtyFlag_target_decode` relaxed to `hflag_out`). -/
 theorem sqir_style_modAddConst_dirtyFlag_target_decode_general
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
@@ -238,7 +244,8 @@ theorem sqir_style_modAddConst_dirtyFlag_target_decode_general
         h_flag_distinct hflag_out]
   exact sqir_dirty_modadd_arith bits N x c hN_pos hN hN2 hx hc
 
-/-- **Generalized workspace conjuncts** (Tick 60 A, relaxed to `hflag_out`). -/
+/-- **Generalized workspace conjuncts** (`sqir_style_modAddConst_dirtyFlag_read_decode` and
+its siblings, relaxed to `hflag_out`). -/
 theorem sqir_style_modAddConst_dirtyFlag_read_decode_general
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
@@ -316,8 +323,9 @@ theorem sqir_style_modAddConst_dirtyFlag_flag_value_general
   exact sqir_conditionalAddConstGate_flag_preserved bits q_start (2^bits - N) (x + c) flagPos
       (decide (N ≤ x + c)) h_flag_distinct hflag_out
 
-/-- **Generalized clean-except-flag bundle** (Tick 60 C, relaxed to
-`hflag_out`).  Supports both above- AND below-workspace flag. -/
+/-- **Generalized clean-except-flag bundle**
+(`sqir_style_modAddConst_dirtyFlag_clean_except_flag` relaxed to `hflag_out`).  Supports both
+above- and below-workspace flag. -/
 theorem sqir_style_modAddConst_dirtyFlag_clean_except_flag_general
     (bits q_start N c x flagPos dim : Nat)
     (hbits : 1 ≤ bits)
@@ -364,4 +372,4 @@ theorem sqir_style_modAddConst_dirtyFlag_clean_except_flag_general
       hbits hN_pos hN hN2 hx hc h_flag_distinct hflag_out
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -1,7 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepInputFamily
 
 /-!
-Fourth-loop step: with both vents applied, every lookup-table readout sign cancels.
+# Fourth-loop step with both vents applied
+
+This module shows that, with both vents applied, every lookup-table readout sign of the fourth-loop step
+cancels (`step_vented`). `s15Weight_split` splits the statement-15 weight into its table signs, and
+`tableSign_mul_self` shows that a table sign squares to one.
 -/
 
 set_option autoImplicit false
@@ -24,7 +28,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)
@@ -40,7 +45,7 @@ theorem s15Weight_split (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (tab
       tableSign v (arrAt aenv "Tanf") (v "tOff") x.1.val (labelOf (v "dim") i)
     let sg := fun u : Nat → Bool ↦ y.elim (fun z ↦ ReadoutGraphCaller.pairSign
       (ReadoutGraphSemantic.absoluteValues (mxVal v (rec2 v)))
-      (fun q ↦ table2 v aenv (mxAddress v q)) z.1 u) (fun _ ↦ 1)
+      (fun q ↦ table2 v aenv (Loop4FirstReadoutGraph.address v q)) z.1 u) (fun _ ↦ 1)
     s15Weight v aenv table S a lab y = s15Vented v aenv table S a lab y *
       (T x.2.2.1 * star (T x.2.2.2) * (sg (out2 v aenv (s14Label v x x.2.2.1)) *
         star (sg (out2 v aenv (s14Label v x x.2.2.2))))) := by

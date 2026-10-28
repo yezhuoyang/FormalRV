@@ -1,69 +1,45 @@
-/-
-  FormalRV.Examples.Shor.Structure — **THE STRUCTURAL COLUMN OF `FormalRV/QParamSpec/Shor.lean`.**
-
-  Discharges `shorSpec`'s slots 1 and 2 —
-
-    * `shor_lowers`    (slot 1, `hLow`)
-    * `shor_loopsLive` (slot 2, `hLoops`, via `FormalRV.Examples.Shor.Slots.ShorElabIsGround`)
-
-  — by the per-gadget ledger `FormalRV/QParamSpec/DJ.lean` §12.1–12.2 and
-  `FormalRV/QParamSpec/MeasAdderStructure.lean` §S1–§S4 already run twice: one `*_defines` + one
-  `*_elab_*` per gadget in `FormalRV.QParamSpec.Programs.shor`'s call closure, composed with
-  `FormalRV.QParam.isGround_unroll{Asc,Head,Down}` and `FormalRV/QParamSpec/Norm.lean`'s `lower_*`
-  introduction rules.  Nothing here evaluates `m`, `bits`, `N`, `a`, `ainv`, `rec` or `dim`.
-
-  ## ⚠ WHY THIS MATTERS BEYOND BEING ONE SLOT
-
-  `shor_S_holds` and `shor_A_holds` both read *"∀ C, `shorLower dim env = some C` → …"*.  A lowering
-  that REFUSED at every `W`-admitted point would discharge both for free — the
-  `supportsOf`/`getD` refusal-satisfiability class this repo already records once.  `shor_lowers`
-  is the only obligation that excludes it, and `ShorSlots` §2.4 records the concern.  With
-  `shor_lowers_holds` below, slots 3 and 4 are no longer refusal-satisfiable: the lowering EXISTS
-  at every `W`-admitted point, and it does at least one operation.
-
-  ## ⚠ THE THREE THINGS THAT ARE NEW HERE RELATIVE TO THE TWO PRIOR RUNS
-
-  1. **TWENTY-FIVE gadgets, and `FormalRV.QParam.ground_of_elab` discharges NONE of them whole.**
-     That theorem wants `hasCall = false`; Shor's tree is call-dense (`adder` calls `majChain`
-     calls `MAJ`, six levels down from `modMulMCP`), so every level is the structural walk.
-  2. **ALL THREE loop constructors occur** — `forRange` (eight gadgets: `nparH`, `qftInv` ×3,
-     `measurePhase`, `prepConst`, `prepMasked`, `swapAccMult`, `revRegSwap`, `modMulConst`, plus
-     the program's own modexp loop), `forRangeH` (`majChain`) and `forRangeDown` (`majChainInv`,
-     `umaChainRev`).  `unrollHead` re-indexes its cell family at each peel and `downFrom` has no
-     seed-independent peel, so the three need three different inductions; they are
-     `GA_unrollAsc` / `GA_unrollHead` / `GA_downFrom` below.
-  3. ★★★ **THE MODEXP LOOP NEEDS A *BOUNDED* UNROLLING RULE, AND THAT IS NOT A CONVENIENCE.**
-     `Norm.lean`'s `lower_unrollAsc` asks the cell to lower at EVERY `k`.  That hypothesis is not
-     available for Shor's modexp cell: the cell is `ctrl j (embed m B)`, the ONLY control rule in
-     the tree (`Norm.lean`'s `lower_ctrl_of_fresh`, and `FormalRV.Examples.Shor.Slots.ctrl_embed_lowers` on top of
-     it) has a FRESHNESS side condition, and freshness fails at `k = m` — `B`'s lowest wire is
-     `encodeAdapter`'s `revRegSwap(bits, 0, …)`, i.e. local `0`, i.e. absolute `m`, which is the
-     control wire itself.  `lower_unrollAsc_lt` (§0.2) is the bounded form, and the bound `k < m`
-     is `W4`'s own content (`Shor.lean` §3: *"the modexp control is wire `j < m` and the body sits
-     at offset `m`"*).
-
-     ⚠ **WHAT IS AND IS NOT CHECKED HERE.**  That the ∀-`k` form is UNUSABLE is a fact about the
-     available rules and is what this file demonstrates by needing the bounded one.  That it is
-     also FALSE — that `Circ.toBaseCom` really returns `none` at `k = m` on this cell — is NOT
-     compiled here: `Circ.toBaseCom` is `noncomputable`, so there is no `rfl` route, and the
-     support argument through the whole compiled multiplier was not done.  The MECHANISM is
-     recorded on a two-gate witness by `Norm.lean`'s `comReady_does_not_imply_lowering`
-     (`ctrl q (X q)` passes every syntactic guard and the lowering refuses it); do not read the
-     paragraph above as a compiled refutation at Shor's own cell.
-
-  ## ⚠ THE FUEL IS A SHAPE, AND THE BOUND PROVED HERE IS **NOT** THE MEASURED FLOOR
-
-  `shorProg_elab_isGround` is proved at `f + 31`, composed from the per-gadget budgets
-  (`1 + depth(body)` for a leaf, `1 + structure` for a caller).  The MEASURED floor is `29`
-  (`#eval` at `bits ≥ 3`), so the proved bound carries `2` of slack and this file does not claim
-  otherwise.  What matters for the slots is that `shorFuel = 64 = 33 + 31` clears it, so every
-  statement below is about the object `shor_S`, `shor_A` and `shor_N_moves` are about, and
-  `shorProg_elab_is_not_ground_at_28` is the attributable negative control that fuel is
-  load-bearing at all (`FormalRV.QParam.elab_fuel_zero`: under-fuelling is SILENT).
--/
 import FormalRV.Examples.Shor.Slots
 import FormalRV.QParamSpec.Core.Ledger
 import FormalRV.QParam.GateLangLemmas
+
+/-!
+# Structural column of vanilla Shor
+
+This module discharges the first two slots of the vanilla Shor record: `shor_lowers_holds` (the elaborated
+program lowers, with at least one operation, at every `W`-admitted point, so the `S` and `A` slots cannot be
+met by a refusing lowering) and `shor_loopsLive_holds`, through `shorElabIsGround_holds`. It walks the call
+closure of `FormalRV.QParamSpec.Programs.shor`, from `MAJ` and `UMA` up to `modMulMCP`, `nparH`, `qftInv` and
+`measurePhase`, with one `*_defines` and one `*_elab_GA` lemma per gadget, where `GA` bundles groundness,
+the unitary fragment, control-freedom and `comReady`; the three loop constructors use `GA_unrollAsc`,
+`GA_unrollHead` and `GA_downFrom`, and the modexp loop uses the bounded rule `lower_unrollAsc_lt`, because
+the control rule's freshness condition holds only for trips `k < m`. Groundness is proved at fuel `f + 31`
+(`shorProg_elab_isGround`), with the controls `shorProg_elab_is_not_ground_at_28` and
+`shorProg_elab_is_ground_at_29`, and `shorSpec_structuralSlotsFilled` assembles the record.
+
+## Proof structure
+
+The ledger composes the per-gadget lemmas with `FormalRV.QParam.isGround_unrollAsc`,
+`isGround_unrollHead`, `isGround_downFrom` and the `lower_*` introduction rules; nothing evaluates
+`m`, `bits`, `N`, `a`, `ainv`, `rec` or `dim`. `FormalRV.QParam.ground_of_elab` discharges no gadget
+whole: it needs `hasCall = false`, and Shor's tree is call-dense (`modMulMCP` reaches `MAJ` six
+levels down). All three loop constructors occur: `forRange` (`nparH`, `qftInv`, `measurePhase`,
+`prepConst`, `prepMasked`, `swapAccMult`, `revRegSwap`, `modMulConst` and the program's modexp loop),
+`forRangeH` (`majChain`) and `forRangeDown` (`majChainInv`, `umaChainRev`). `unrollHead` re-indexes its
+cell family at each peel and `downFrom` has no seed-independent peel, hence three inductions.
+
+## The bounded unrolling rule
+
+`lower_unrollAsc` asks the cell to lower at every `k`. Shor's modexp cell is `ctrl j (embed m B)`,
+and the only control rule, `lower_ctrl_of_fresh` (with `ctrl_embed_lowers` on top), needs the control
+to be fresh in the body. That fails at `k = m`: `B`'s lowest wire is `encodeAdapter`'s
+`revRegSwap(bits, 0, …)`, local `0`, absolute `m`, the control wire itself. So the ∀-`k` form is
+unusable with the available rules, and `lower_unrollAsc_lt` uses the bound `k < m`, which is the
+content of the layout clause W4 (the modexp control is wire `j < m` and the body sits at offset
+`m`). That `Circ.toBaseCom` actually refuses Shor's cell at `k = m` is not compiled (the lowering is
+noncomputable); the mechanism is compiled only on the two-gate witness
+`comReady_does_not_imply_lowering` (`ctrl q (X q)`).
+-/
+
 open FormalRV.Examples.Shor.Spec
 
 set_option autoImplicit false
@@ -78,13 +54,13 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt isGround unitaryFrag)
 
--- ⚠ A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat in the scratch copy of this file for every
+-- A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat in the scratch copy of this file for every
 -- verification run and ERRORED every time; it is absent only so the shipped file is EXIT=0.
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §0. THE SPELLING HELPERS, THE PLACEMENT LEMMA, AND THE BOUNDED UNROLLING RULE
 
-⚠ `v`, `n0`–`n2`, `gcall`, `ctrlIdx`, `targIdx` are `private def`s of
+`v`, `n0`–`n2`, `gcall`, `ctrlIdx`, `targIdx` are `private def`s of
 `FormalRV.Shor.Program.Gadgets`, so the gadget bodies below cannot NAME them.  These are the same
 definitions re-declared, which keeps §1 readable and keeps every `_defines` a `rfl`. -/
 
@@ -99,37 +75,25 @@ def ctrlIdx (bits j : GExpr) : GExpr := GExpr.add (GExpr.add n2 (GExpr.add (GExp
 /-- `modmult_target_idx i = 2 + 2·i + 1`. -/
 def targIdx (i : GExpr) : GExpr := GExpr.add (GExpr.add n2 (GExpr.mul n2 i)) n1
 
-/-! ### §0.1 ⚠ THE IDENTITY PLACEMENT SURVIVES SUBSTITUTION
+/-! ### §0.1 The identity placement survives substitution
 
 `FormalRV.QParam.elab_call_idM`'s hypothesis is `m.isId = true`.  Inside a gadget BODY the call's
 map has been through `MapExpr.subst`, and `(MapExpr.subst σ MapExpr.idM).isId = true` is NOT `rfl`
 at a symbolic `σ` — `MapExpr.subst` rewrites `.gen (.var "#i")` through `σ` with `#i` filtered out,
 and the filter is what has to be reasoned about.  Both prior runs sidestepped this by pinning the
 argument lists so `σ` computed; at Shor's twenty-five gadgets that is not affordable, so the fact
-is proved once, ∀ `σ`. -/
+is proved once, ∀ `σ` (`MapExpr.subst_idM` in `GateLang`). -/
 
-theorem find?_filter_idx : ∀ σ : List (String × GExpr),
-    ((σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar)) = none := by
-  intro σ
-  induction σ with
-  | nil => rfl
-  | cons p ps ih =>
-      by_cases h : p.1 = idxVar
-      · simp [h, ih]
-      · simp [h, ih]
-
-/-- ★ **THE IDENTITY MAP IS A FIXED POINT OF PARAMETER SUBSTITUTION**, ∀ `σ`. -/
-theorem subst_idM (σ : List (String × GExpr)) : MapExpr.subst σ MapExpr.idM = MapExpr.idM := by
-  simp only [MapExpr.subst, MapExpr.idM, FormalRV.Symbolic.NExpr.subst, find?_filter_idx σ]
-
+/-- The identity map is a fixed point of parameter substitution (`MapExpr.subst_idM`), so it
+    stays syntactically the identity. -/
 theorem subst_idM_isId (σ : List (String × GExpr)) :
-    (MapExpr.subst σ MapExpr.idM).isId = true := by rw [subst_idM]; rfl
+    (MapExpr.subst σ MapExpr.idM).isId = true := by rw [MapExpr.subst_idM]; rfl
 
-/-! ### §0.2 ★★★ THE BOUNDED UNROLLING RULE — see the header, point 3 -/
+/-! ### §0.2 The bounded unrolling rule — see the module doc -/
 
 /-- **THE ELABORATED ASCENDING LOOP LOWERS WHEN EVERY CELL *BELOW THE TRIP COUNT* DOES.**
 
-    ⚠ `Norm.lean`'s `lower_unrollAsc` asks for `∀ k`, which is FALSE of Shor's modexp loop: at
+    `Norm.lean`'s `lower_unrollAsc` asks for `∀ k`, which is FALSE of Shor's modexp loop: at
     `k ≥ m` the control wire `j = k` lies inside the body placed at offset `m`, and
     `Com.control?` correctly refuses.  `unrollAsc g n` only ever applies `g` at `k < n`, so this
     is the rule the program actually satisfies. -/
@@ -144,9 +108,9 @@ theorem lower_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) {g : Nat → Circ} {env :
       rw [FormalRV.QParam.unrollAsc_succ]
       exact lower_seq aenv (ih (fun k hk => hg k (by omega))) (hg n (by omega))
 
-/-! ### §0.3 THE `0 < comOps` PLUMBING
+/-! ### §0.3 The `0 < comOps` plumbing
 
-⚠ `0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
+`0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
 satisfies `= some C` and proves nothing (`Norm.lean:78`). -/
 
 /-- An `H` leaf lowers to ONE `Com.embedU` — the named, parameter-independent witness that makes
@@ -171,14 +135,14 @@ theorem lower_unrollAsc_ops {dim : Nat} (aenv : ArrEnv) {g : Nat → Circ} {env 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §1. THE BUNDLE `GA`, AND ITS INTRODUCTION RULES
 
-★ **WHY A BUNDLE AND NOT FOUR WALKS.**  The modexp body has to satisfy FOUR predicates before
+**WHY A BUNDLE AND NOT FOUR WALKS.**  The modexp body has to satisfy FOUR predicates before
 `FormalRV.Examples.Shor.Slots.ctrl_embed_lowers` fires: `isGround` (there is no `BaseCom` otherwise), `unitaryFrag`
 and `ctrlFree` (both are hypotheses of `Norm.lean`'s `control?_isSome_of_fresh` — a controlled
 MEASUREMENT is not a controlled unitary, and a nested control is multi-control), and `comReady`
 (which with `ctrlFree` gives the lowering outright, `Norm.lean:254`).  Walking Shor's twenty-two
 arithmetic gadgets four times is four times the file for no extra content; `GA` walks once.
 
-⚠ `GA` is NOT available for `measurePhase` — that gadget MEASURES, so `unitaryFrag` is `false` by
+`GA` is NOT available for `measurePhase` — that gadget MEASURES, so `unitaryFrag` is `false` by
 construction.  §3 handles it with the two facts it can have (`isGround`, and the lowering by
 `Norm.lean`'s introduction rules), which is all the top level needs of it: `measurePhase` is not
 under a control. -/
@@ -193,7 +157,7 @@ theorem GA_H (q : Nat) : GA (Circ.H (.lit q)) := ⟨rfl, rfl, rfl, rfl⟩
 theorem GA_CX (a b : Nat) : GA (Circ.CX (.lit a) (.lit b)) := ⟨rfl, rfl, rfl, rfl⟩
 theorem GA_CCX (a b c : Nat) : GA (Circ.CCX (.lit a) (.lit b) (.lit c)) := ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ★ The controlled PHASE is admitted, and that is `ctrlFree`'s repaired arm: `Circ.toBaseCom`
+/-- The controlled PHASE is admitted, and that is `ctrlFree`'s repaired arm: `Circ.toBaseCom`
     has a DEDICATED `CRz` arm that never consults `Com.control?`, so `qftInv`'s rungs are inside
     the fragment even though they are `.ctrl` nodes. -/
 theorem GA_ctrlRz (q t k : Nat) : GA (Circ.ctrl (.lit q) (Circ.Rz (.lit t) (.lit k))) :=
@@ -219,7 +183,7 @@ theorem GA_ite {p : Prop} [Decidable p] {a b : Circ} (ha : GA a) (hb : GA b) :
   · rw [if_pos h]; exact ha
   · rw [if_neg h]; exact hb
 
-/-- ★ Shor's gate-admissibility column as an instance of the ONE traversal — see
+/-- Shor's gate-admissibility column as an instance of the ONE traversal — see
     `FormalRV/QParamSpec/Core/Ledger.lean`. -/
 def GALedger : FormalRV.QParamSpec.Core.Ledger Unit :=
   FormalRV.QParamSpec.Core.Ledger.ofProp GA GA_skip (fun ha hb => GA_seq ha hb)
@@ -228,7 +192,7 @@ theorem GA_unrollAsc {g : Nat → Circ} (hg : ∀ k, GA (g k)) (n : Nat) :
     GA (FormalRV.QParam.unrollAsc g n) :=
   GALedger.unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl) n (fun k _ => hg k)
 
-/-- ⚠ Generalised over the cell family: `unrollHead` peels at the FRONT and re-indexes. -/
+/-- Generalised over the cell family: `unrollHead` peels at the FRONT and re-indexes. -/
 theorem GA_unrollHead : ∀ (n : Nat) (g : Nat → Circ), (∀ k, GA (g k)) →
     GA (FormalRV.QParam.unrollHead g n) := by
   intro n
@@ -239,7 +203,7 @@ theorem GA_unrollHead : ∀ (n : Nat) (g : Nat → Circ), (∀ k, GA (g k)) →
       rw [FormalRV.QParam.unrollHead_succ]
       exact GA_seq (hg 0) (ih _ (fun k => hg (k + 1)))
 
-/-- ⚠ Generalised over the SEED: the descending shape has no seed-independent peel rule. -/
+/-- Generalised over the SEED: the descending shape has no seed-independent peel rule. -/
 theorem GA_downFrom : ∀ (n : Nat) (g : Nat → Circ) (seed : Circ), (∀ k, GA (g k)) → GA seed →
     GA (FormalRV.QParam.downFrom g seed n) := by
   intro n
@@ -253,7 +217,7 @@ theorem GA_downFrom : ∀ (n : Nat) (g : Nat → Circ) (seed : Circ), (∀ k, GA
 theorem GA_unrollDown (g : Nat → Circ) (n : Nat) (hg : ∀ k, GA (g k)) :
     GA (FormalRV.QParam.unrollDown g n) := GA_downFrom n g Circ.skip hg GA_skip
 
-/-- ★ **THE FRAGMENT LOWERS.**  `comReady && ctrlFree` is exactly `Norm.lean`'s totality
+/-- **THE FRAGMENT LOWERS.**  `comReady && ctrlFree` is exactly `Norm.lean`'s totality
     hypothesis, so a `GA` term needs no separate lowering walk. -/
 theorem GA_lowers {dim : Nat} (aenv : ArrEnv) {c : Circ} (h : GA c) (env : VarEnv) (off : Nat) :
     (c.toBaseCom aenv dim env off).isSome = true :=
@@ -262,16 +226,16 @@ theorem GA_lowers {dim : Nat} (aenv : ArrEnv) {c : Circ} (h : GA c) (env : VarEn
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §2. THE LEDGER — TWENTY-FIVE GADGETS, `_defines` + `_elab_GA`
 
-⚠ `GadgetDef` carries `doc : String`, so a `genv.find nm = some ⟨…⟩` equation is prose-sensitive
+`GadgetDef` carries `doc : String`, so a `genv.find nm = some ⟨…⟩` equation is prose-sensitive
 and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params = … ∧ d.body = …` shape
-(`DJ.lean:930`) is the one to use, and this is it.  ★ Each `_defines` is `⟨_, rfl, rfl, rfl⟩`
+(`DJ.lean:930`) is the one to use, and this is it.  Each `_defines` is `⟨_, rfl, rfl, rfl⟩`
 against `shorGenv = FormalRV.QParamSpec.GadgetLibrary.fullEnv`, so if a gadget body is edited, THIS FILE BREAKS —
 which is the point of transcribing them.
 
-⚠ THE FUEL BUDGETS COMPOSE: leaves `4`, chains `6`, `adder 8`, `condAdd 11`, `cAddModN 17`,
+THE FUEL BUDGETS COMPOSE: leaves `4`, chains `6`, `adder 8`, `condAdd 11`, `cAddModN 17`,
 `modMulConst 19`, `modMulInPlace 22`, `modMulMCP 26`, and the program `31`. -/
 
-/-! ### §2.1 THE CUCCARO CELLS AND THE THREE-CNOT SWAPS -/
+/-! ### §2.1 The Cuccaro cells and the three-CNOT swaps -/
 
 theorem MAJ_defines :
     ∃ d : GadgetDef, shorGenv.find "MAJ" = some d
@@ -341,7 +305,7 @@ theorem qubitSwap_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List 
   simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX]
   exact GA_seq (GA_CX _ _) (GA_seq (GA_CX _ _) (GA_CX _ _))
 
-/-- ⚠ `swapW` is `FormalRV.QParamSpec.Oracles`'s, `qubitSwap` is `Gadgets`'s, and they are DIFFERENT ENTRIES
+/-- `swapW` is `FormalRV.QParamSpec.Oracles`'s, `qubitSwap` is `Gadgets`'s, and they are DIFFERENT ENTRIES
     of `shorGenv` with the same body.  Both are reachable from `FormalRV.QParamSpec.Programs.shor`
     (`swapW` through `qftInv`'s bit reversal, `qubitSwap` through `revRegSwap`/`swapAccMult`), so
     both are in the ledger; the duplication is the environment's, not this file's. -/
@@ -362,7 +326,7 @@ theorem swapW_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExp
   simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX]
   exact GA_seq (GA_CX _ _) (GA_seq (GA_CX _ _) (GA_CX _ _))
 
-/-! ### §2.2 THE THREE RIPPLE CHAINS — one per loop constructor -/
+/-! ### §2.2 The three ripple chains — one per loop constructor -/
 
 theorem majChain_defines :
     ∃ d : GadgetDef, shorGenv.find "majChain" = some d
@@ -438,7 +402,7 @@ theorem adder_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExp
   exact GA_seq (majChain_elab_GA aenv env f _ _ (subst_idM_isId _))
     (umaChainRev_elab_GA aenv env f _ _ (subst_idM_isId _))
 
-/-! ### §2.3 THE CONSTANT READS — a compile-time branch on the bits of the constant -/
+/-! ### §2.3 The constant reads — a compile-time branch on the bits of the constant -/
 
 theorem prepConst_defines :
     ∃ d : GadgetDef, shorGenv.find "prepConst" = some d
@@ -478,7 +442,7 @@ theorem prepMasked_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List
     FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip]
   exact GA_unrollAsc (fun _ => GA_ite (GA_CX _ _) GA_skip) _
 
-/-! ### §2.4 THE ADD-CONSTANT FAMILY AND THE COMPARISONS -/
+/-! ### §2.4 The add-constant family and the comparisons -/
 
 theorem condAdd_defines :
     ∃ d : GadgetDef, shorGenv.find "condAdd" = some d
@@ -566,10 +530,10 @@ theorem ctrlCompare_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : Lis
         (GA_seq (majChainInv_elab_GA aenv env f _ _ (subst_idM_isId _))
           (prepMasked_elab_GA aenv env (f + 2) _ _ (subst_idM_isId _)))))
 
-/-! ### §2.5 THE MOD-REDUCTION CORE
+/-! ### §2.5 The mod-reduction core
 
-⚠ `cAddModN` opens with `ite (isZero c) skip …` — the ZERO-CONSTANT GUARD that `Shor.lean` §6
-records as the reason `R_depth` was FALSE without `W3`.  It is a compile-time branch, so `GA_ite`
+`cAddModN` opens with `ite (isZero c) skip …` — the ZERO-CONSTANT GUARD that `FormalRV/Examples/Shor/GadgetSpec.lean`
+records as the reason `R_depth` is FALSE without `W3`.  It is a compile-time branch, so `GA_ite`
 takes BOTH arms and this proof never learns whether `c = 0`; the guard is a fact about the
 program's WIRES, not about whether it lowers. -/
 
@@ -599,7 +563,7 @@ theorem cAddModN_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List G
       (GA_seq (condSub_elab_GA aenv env f _ _ (subst_idM_isId _))
         (GA_seq (ctrlCompare_elab_GA aenv env f _ _ (subst_idM_isId _)) (GA_CX _ _))))
 
-/-! ### §2.6 THE SWAPS AND THE LAYOUT ADAPTERS -/
+/-! ### §2.6 The swaps and the layout adapters -/
 
 theorem swapAccMult_defines :
     ∃ d : GadgetDef, shorGenv.find "swapAccMult" = some d
@@ -651,7 +615,7 @@ theorem encodeAdapter_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : L
   simp only [gc, Circ.substE, List.map_cons, List.map_nil]
   exact revRegSwap_elab_GA aenv env f _ _ (subst_idM_isId _)
 
-/-! ### §2.7 THE MODULAR MULTIPLIER -/
+/-! ### §2.7 The modular multiplier -/
 
 theorem modMulConst_defines :
     ∃ d : GadgetDef, shorGenv.find "modMulConst" = some d
@@ -695,11 +659,11 @@ theorem modMulInPlace_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : L
     (GA_seq (swapAccMult_elab_GA aenv env (f + 13) _ _ (subst_idM_isId _))
       (modMulConst_elab_GA aenv env f _ _ (subst_idM_isId _)))
 
-/-- ★★★ **THE WHOLE MODULAR MULTIPLIER IS IN THE CONTROLLABLE FRAGMENT — ∀ `bits`, `N`, `a`,
+/-- **THE WHOLE MODULAR MULTIPLIER IS IN THE CONTROLLABLE FRAGMENT — ∀ `bits`, `N`, `a`,
     `ainv`, ∀ `env`, ∀ `aenv`, ∀ fuel ≥ 26.**
 
     This is the object `FormalRV.Examples.Shor.Slots.ctrl_embed_lowers` takes as its abstract body `B`, and its four
-    conjuncts are exactly that lemma's four hypotheses.  ⚠ Nothing here evaluates `bits`: the
+    conjuncts are exactly that lemma's four hypotheses.  Nothing here evaluates `bits`: the
     eight loop nodes below it (`revRegSwap`, `swapAccMult`, `modMulConst`, `prepMasked`,
     `prepConst`, `majChain`, `majChainInv`, `umaChainRev`) are handled at ABSTRACT trip counts and
     the three compile-time `ite`s (`prepConst`, `prepMasked`, `cAddModN`'s zero-constant guard) by
@@ -726,9 +690,9 @@ theorem modMulMCP_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List 
     (GA_seq (GA_embed (modMulInPlace_elab_GA aenv env f _ _ (subst_idM_isId _)))
       (encodeAdapter_elab_GA aenv env (f + 16) _ _ (subst_idM_isId _)))
 
-/-! ### §2.8 THE THREE STAGES THAT WERE `prim`s IN THE FROZEN PROGRAM
+/-! ### §2.8 The three stages that were `prim`s in the frozen program
 
-⚠ `FormalRV.QParamSpec.Programs.shor` REPLACES `npar_H`, `QFTinv` and `measure_phase` by their DEFINITIONS
+`FormalRV.QParamSpec.Programs.shor` REPLACES `npar_H`, `QFTinv` and `measure_phase` by their DEFINITIONS
 (`FormalRV/QParamSpec/Emit.lean:99-101`), which is what puts it on the canonical path at all: `Circ.toBaseCom`
 refuses every `prim` (`Norm.lean`'s `lower_prim_never`).  These three theorems are the price and
 the payoff. -/
@@ -739,7 +703,7 @@ theorem nparH_defines :
       ∧ d.body = Circ.forRange "i" n0 (v "n") (Circ.H (GExpr.add (v "base") (v "i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★ **THE `H` BAND'S ELABORATE, AS A CLOSED FORM.**  Stronger than `GA`, and it is what the
+/-- **THE `H` BAND'S ELABORATE, AS A CLOSED FORM.**  Stronger than `GA`, and it is what the
     `0 < comOps` witness needs: `unrollAsc` of literal `H` leaves at an abstract trip count, with
     the trip count PINNED to `nE`'s value. -/
 theorem nparH_elab_shape (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : GExpr) :
@@ -758,7 +722,7 @@ theorem nparH_elab_GA (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : GExp
   rw [nparH_elab_shape]
   exact GA_unrollAsc (fun _ => GA_H _) _
 
-/-- ★ …and it DOES SOMETHING, as soon as the register is non-empty.  ⚠ `0 < nE` is `W1`'s
+/-- …and it DOES SOMETHING, as soon as the register is non-empty.  `0 < nE` is `W1`'s
     `0 < m`, and it is the ONLY place `W` is used in the whole of `shor_lowers`. -/
 theorem nparH_elab_lower_ops {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
     (nE baseE : GExpr) (off : Nat) (hn : 0 < nE.eval eenv aenv) :
@@ -783,10 +747,10 @@ theorem qftInv_defines :
                                   , GExpr.sub (GExpr.sub (GExpr.add (v "base") (v "n")) n1) (v "i") ])) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ★★ **THE INVERSE QFT, INCLUDING ITS BIT REVERSAL, IS IN THE FRAGMENT** — ∀ `n`, ∀ `base`,
+/-- **THE INVERSE QFT, INCLUDING ITS BIT REVERSAL, IS IN THE FRAGMENT** — ∀ `n`, ∀ `base`,
     ∀ fuel ≥ 7.
 
-    ⚠ The rungs are `Circ.cphase b t k = .ctrl b (.Rz t k)` — quantum CONTROLS.  They lower
+    The rungs are `Circ.cphase b t k = .ctrl b (.Rz t k)` — quantum CONTROLS.  They lower
     because `Circ.toBaseCom`'s DEDICATED `CRz` arm (`GateLangLower.lean:105`) precedes the general
     `.ctrl` arm and emits one `Com.embedU` unconditionally, which is precisely the arm
     `Norm.lean`'s `ctrlFree` was widened to admit.  A `ctrlFree` that refused every `.ctrl` would
@@ -805,12 +769,12 @@ theorem qftInv_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GEx
     (GA_H _)) _) ?_
   exact GA_unrollAsc (fun _ => swapW_elab_GA aenv _ f _ _ (subst_idM_isId _)) _
 
-/-- ⚠ **THE RECORD BASE IS A PARAMETER, `cb`, AND THE SLOT IS `cb + i` — NOT `rec + i`.**
+/-- **THE RECORD BASE IS A PARAMETER, `cb`, AND THE SLOT IS `cb + i` — NOT `rec + i`.**
     `measurePhase` is a SHARED library gadget: the same entry is inlined into programs of different
     widths, so it cannot know any one program's device layout, and its own slot namespace is
     0-based.  `FormalRV.QParamSpec.Programs.shor` supplies `cb := rec + m` at the call site (`ShorLegacy.prog`:
     `measurePhase(m, 0, rec, rec+m)`), which is where the program's records sit — immediately above
-    its `rec + m` qubits.  ⚠ `rec` SURVIVES as the third parameter: it is the gadget's own
+    its `rec + m` qubits.  `rec` SURVIVES as the third parameter: it is the gadget's own
     `q: rec + n` width declaration, not a record index. -/
 theorem measurePhase_defines :
     ∃ d : GadgetDef, shorGenv.find "measurePhase" = some d
@@ -819,7 +783,7 @@ theorem measurePhase_defines :
           (Circ.mzInto (GExpr.add (v "base") (v "i")) (GExpr.add (v "cb") (v "i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- ⚠ **`measurePhase` IS OUTSIDE `GA` BY CONSTRUCTION** — it MEASURES, so `unitaryFrag` is
+/-- **`measurePhase` IS OUTSIDE `GA` BY CONSTRUCTION** — it MEASURES, so `unitaryFrag` is
     `false` and `Norm.lean`'s `control?_isSome_of_fresh` cannot see it.  That is not a gap: the
     stage is not under a control.  The two facts the top level needs of it are proved separately,
     and this is the first. -/
@@ -838,10 +802,10 @@ theorem measurePhase_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (arg
 /-- …and the second: the record band LOWERS.  One `Norm.lean` introduction rule per constructor —
     `measure`, `cif`, `X` — exactly DJ's `recordBand_elab_lowers`, at Shor's parameters.
 
-    ★ The cell is `Circ.mzInto (base+i) (cb+i)` = `measure (base+i) (cb+i) ⨾ cif (cb+i)
+    The cell is `Circ.mzInto (base+i) (cb+i)` = `measure (base+i) (cb+i) ⨾ cif (cb+i)
     (X (base+i))`, NOT the old `Circ.mzRecord`: the measurement now writes the record slot
     itself, so the `CX` copy-out leg — and with it one `seq` level of both the elaboration and
-    the lowering chain — is gone.  ⚠ The slot expression is `cb + i`, the gadget's OWN 0-based
+    the lowering chain — is gone.  The slot expression is `cb + i`, the gadget's OWN 0-based
     namespace offset by the caller-supplied base; neither this proof nor the fuel budget below
     depends on which expression the caller passes for `cb`. -/
 theorem measurePhase_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
@@ -867,12 +831,12 @@ theorem isGround_ctrl_embed {q o : Nat} {B : Circ} (h : isGround B = true) :
     isGround (Circ.ctrl (.lit q) (Circ.embed (.lit o) B)) = true := by
   simp [FormalRV.QParam.isGround, FormalRV.QParam.isLitE, h]
 
-/-- **★★★★★ THE WHOLE VANILLA-SHOR PROGRAM ELABORATES GROUND — ∀ `m`, `bits`, `N`, `a`, `ainv`,
+/-- **THE WHOLE VANILLA-SHOR PROGRAM ELABORATES GROUND — ∀ `m`, `bits`, `N`, `a`, `ainv`,
     `rec`, ∀ `env`, ∀ `aenv`, ∀ fuel ≥ 31.**
 
     Layer 1 of `shor_lowers`: `Circ.toBaseCom` returns `none` on any surviving `.call`, `.ite`,
     `forRange*` or `.inv`, so without this there is no `BaseCom` for `shor_S`, `shor_A` or
-    `shor_N_moves` to be about.  ⚠ Nothing here evaluates any parameter — the FOURTEEN loop nodes
+    `shor_N_moves` to be about.  Nothing here evaluates any parameter — the FOURTEEN loop nodes
     of the closure are handled at abstract trip counts and the three compile-time `ite`s by
     `GA_ite`, so it is a ∀-width statement and not a measurement at one size. -/
 theorem shorProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
@@ -887,30 +851,30 @@ theorem shorProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
   refine FormalRV.QParam.isGround_unrollAsc (fun _ => ?_) _
   exact isGround_ctrl_embed (modMulMCP_elab_GA aenv _ f _ _ rfl).1
 
-/-- ★ **DISCHARGED — `FormalRV.Examples.Shor.Slots.ShorElabIsGround`.**  `shorFuel = 64 = 33 + 31`, so this is a
+/-- **DISCHARGED — `FormalRV.Examples.Shor.Slots.ShorElabIsGround`.**  `shorFuel = 64 = 33 + 31`, so this is a
     statement about the object `shorLower` is defined on and not about some other fuel. -/
 theorem shorElabIsGround_holds : ShorElabIsGround :=
   fun env => shorProg_elab_isGround shorAenv env 33
 
-/-- **★★★★★ DISCHARGED — `shorSpec`'s SLOT 2, `shor_loopsLive`.**  One line, from groundness.
+/-- **DISCHARGED — `shorSpec`'s SLOT 2, `shor_loopsLive`.**  One line, from groundness.
 
-    ⚠⚠ AND THAT IS EXACTLY WHY THE FIELD IS VACUOUS — `Shor.lean` §8 says so in prose and
-    `ShorSlots` §4.2 in code: the proof never mentions `m`, never uses `hw`, and goes through
-    verbatim at `m = 0` where the elaborate is gate-free.  ★ The obligation that does the work is
+    AND THAT IS EXACTLY WHY THE FIELD IS VACUOUS — `FormalRV/Examples/Shor/GadgetSpec.lean` §8 says so
+    in prose and `FormalRV/Examples/Shor/Slots.lean` §4.2 in code: the proof never mentions `m`, never uses `hw`, and goes through
+    verbatim at `m = 0` where the elaborate is gate-free.  The obligation that does the work is
     `FormalRV.Examples.Shor.Slots.shor_loopsLiveSource_holds`, on the SOURCE, where the `forRange`s still exist. -/
 theorem shor_loopsLive_holds : shor_loopsLive :=
   shor_loopsLive_of_elab_isGround shorElabIsGround_holds
 
-/-! ### §3.1 THE LOWERING
+/-! ### §3.1 The lowering
 
-⚠ THE MODEXP CELL IS THE WHOLE DIFFICULTY, AND IT IS WHERE `W4` IS SPENT.  Every other stage is a
+THE MODEXP CELL IS THE WHOLE DIFFICULTY, AND IT IS WHERE `W4` IS SPENT.  Every other stage is a
 `GA` term (`Norm.lean:254` lowers it outright) or `measurePhase` (§2.8).  The cell is
 `ctrl j (embed m B)`, and `Com.control?` refuses when `j` lies in the body's support — so the cell
 lowers at `k < m` and NOT beyond, which is why §0.2's bounded rule exists. -/
 
-/-- ★★★ **SHOR'S MODEXP LOOP LOWERS**, ∀ `dim`, ∀ `env`, ∀ fuel ≥ 26 per cell.
+/-- **SHOR'S MODEXP LOOP LOWERS**, ∀ `dim`, ∀ `env`, ∀ fuel ≥ 26 per cell.
 
-    ⚠ Compare `FormalRV.Examples.Shor.Slots.shor_modexp_cell_lowers`, which is the same fact at ONE pinned
+    Compare `FormalRV.Examples.Shor.Slots.shor_modexp_cell_lowers`, which is the same fact at ONE pinned
     `(m, bits, N, a, ainv)` with the Boolean guards discharged by `rfl` on a closed elaborate.
     This is the ∀-parametric version: the guards come from `modMulMCP_elab_GA`, and the freshness
     side condition from the loop bound alone. -/
@@ -939,10 +903,10 @@ theorem shorModexpLoop_lowers {dim : Nat} (env : VarEnv) (f : Nat) :
   simp only [nexpr_eval] at hk ⊢
   omega
 
-/-- **★★★★★ THE WHOLE VANILLA-SHOR PROGRAM LOWERS, AND DOES AT LEAST ONE OPERATION** — ∀ `dim`,
+/-- **THE WHOLE VANILLA-SHOR PROGRAM LOWERS, AND DOES AT LEAST ONE OPERATION** — ∀ `dim`,
     ∀ `env`, ∀ fuel ≥ 31, at every point with `0 < m`.
 
-    ⚠ `0 < comOps` is not decoration.  The positive witness is the LAST `H` of the `nparH` band,
+    `0 < comOps` is not decoration.  The positive witness is the LAST `H` of the `nparH` band,
     whose lowering is a single `Com.embedU` leaf; it needs `0 < m` and nothing else, and `0 < m`
     is `W1`. -/
 theorem shorProg_elab_lower_ops {dim : Nat} (env : VarEnv) (f : Nat)
@@ -959,32 +923,32 @@ theorem shorProg_elab_lower_ops {dim : Nat} (env : VarEnv) (f : Nat)
       (GA_lowers shorAenv (qftInv_elab_GA shorAenv env (f + 21) _ _ rfl) env 0)
       (measurePhase_elab_lowers shorAenv env env (f + 22) _ _ rfl 0)
 
-/-- **★★★★★★ DISCHARGED — `shorSpec`'s SLOT 1, `shor_lowers`.**  ∀ `dim`, ∀ `env`, at every
+/-- **DISCHARGED — `shorSpec`'s SLOT 1, `shor_lowers`.**  ∀ `dim`, ∀ `env`, at every
     `W`-admitted point: the elaboration of vanilla Shor lowers into the canonical IR, and the
     result does at least one operation.
 
-    ★ WHAT IT CONSUMES FROM `W`, AND IT IS ONE CLAUSE: `W1`'s `0 < m`, twice — once for the
+    WHAT IT CONSUMES FROM `W`, AND IT IS ONE CLAUSE: `W1`'s `0 < m`, twice — once for the
     `nparH` band's `0 < comOps` witness, and once (as `k < m` under the loop bound) for the modexp
     control's freshness.  `W2`–`W6` are NOT used, and saying so is part of the discharge: this
     slot is a statement about the COMPILER's domain, and the arithmetic preconditions are
     load-bearing for `S`/`A`/`R`, not for this.
 
-    ⚠⚠ **AND IT REMOVES A REAL VACUITY.**  `shor_S_holds` and `shor_A_holds` are both guarded by
+    **AND IT REMOVES A REAL VACUITY.**  `shor_S_holds` and `shor_A_holds` are both guarded by
     `shorLower dim env = some C`; until this theorem existed, a lowering that refused everywhere
     would have discharged both for free (`ShorSlots` §2.4). -/
 theorem shor_lowers_holds : shor_lowers := by
   intro dim env hw
   exact shorProg_elab_lower_ops (dim := dim) env 33 (shor_W_hm hw)
 
-/-! ### §3.2 THE NEGATIVE CONTROL, AND WHAT IT IS AND IS NOT
+/-! ### §3.2 The negative control, and what it is and is not
 
-⚠ **THE PROVED BOUND `31` IS NOT THE MEASURED FLOOR.**  `#eval` puts the floor at `29` for
+**THE PROVED BOUND `31` IS NOT THE MEASURED FLOOR.**  `#eval` puts the floor at `29` for
 `bits ≥ 3` (and lower at `bits ≤ 2`, where `prepConst`/`prepMasked` and the ripple chains are
 shallower), so §3's `f + 31` carries `2` of slack — the per-gadget budgets are `1 + depth(body)`,
 which over-counts wherever a caller's own `seq` nesting already covers a callee's.  This is stated
 rather than papered over: the bound is SOUND and it is not tight.
 
-★ What the control below does establish, and it is the thing that matters: fuel is LOAD-BEARING.
+What the control below does establish, and it is the thing that matters: fuel is LOAD-BEARING.
 `FormalRV.QParam.elab_fuel_zero` makes under-elaboration SILENT — at fuel `0` elaboration is the
 identity and hands back an un-inlined `call`, which `Circ.toBaseCom` then refuses with no
 diagnostic.  At `28`, at a real Shor instance, the program is NOT ground; so `shorFuel = 64` is
@@ -996,7 +960,7 @@ doing work and is not decoration. -/
 def fuelProbeEnv : VarEnv :=
   [("m", 3), ("bits", 3), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 40)]
 
-/-- ⚠ **NEGATIVE CONTROL, AND IT IS ATTRIBUTABLE.**  At `28` the elaborate is NOT ground — a
+/-- **NEGATIVE CONTROL, AND IT IS ATTRIBUTABLE.**  At `28` the elaborate is NOT ground — a
     closed `Bool` computation, so `rfl`. -/
 theorem shorProg_elab_is_not_ground_at_28 :
     isGround (elabAt shorGenv [] 28 fuelProbeEnv FormalRV.QParamSpec.Programs.shor) = false := rfl
@@ -1009,26 +973,24 @@ theorem shorProg_elab_is_ground_at_29 :
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §4. THE SLOT PIN -/
 
-/-- ★ TYPE-LEVEL PIN: this is EXACTLY `shorSpec`'s first argument, not a lookalike. -/
+/-- TYPE-LEVEL PIN: this is EXACTLY `shorSpec`'s first argument, not a lookalike. -/
 theorem hLow_discharged :
     ∀ (dim : Nat) (env : VarEnv), shor_W dim env →
       ∃ C : BaseCom dim, shorLower dim env = some C ∧ 0 < comOps C :=
   shor_lowers_holds
 
-/-- ★ TYPE-LEVEL PIN: this is EXACTLY `shorSpec`'s second argument. -/
+/-- TYPE-LEVEL PIN: this is EXACTLY `shorSpec`'s second argument. -/
 theorem hLoops_discharged :
     ∀ (dim : Nat) (env : VarEnv), shor_W dim env →
       loopsRun shorAenv env
         (elabAt shorGenv shorAenv (shorFuel env) env FormalRV.QParamSpec.Programs.shor) = true :=
   shor_loopsLive_holds
 
-/-- **★★★★★★ `shorSpec` WITH SLOTS 1, 2 AND 8 SUPPLIED AND SLOT 3 REDUCED TO THE RAIL BRIDGE.**
+/-- **`shorSpec` WITH SLOTS 1, 2 AND 8 SUPPLIED AND SLOT 3 REDUCED TO THE RAIL BRIDGE.**
 
-    ⚠ It is still a FUNCTION and not a `GadgetSpec`: `hR` is in the argument list and
-    `Shor.lean` §9a's `shor_R_holds_is_false` refutes that argument outright (`ShorSlots` §3
-    corrects WHY — the guilty object is `xCtrlCost`'s DOMAIN — not WHETHER).  What the pin records
-    is that FOUR of the eight are no longer a lane's problem: the eighth is a theorem, the first
-    and second are theorems, and the third has become the rail bridge. -/
+    It is still a FUNCTION and not a `GadgetSpec`: `hR` is in the argument list.  What the pin
+    records is that FOUR of the eight are discharged: the eighth is a theorem, the first and second
+    are theorems, and the third is the rail bridge. -/
 noncomputable def shorSpec_structuralSlotsFilled
     (hBridge : ShorRailBridge) (hA : shor_A_holds) (hR : shor_R_holds)
     (hRd : shor_R_depth_holds) (hN : shor_N_moves_holds) : GadgetSpec :=
@@ -1045,7 +1007,6 @@ theorem shorSpec_structuralSlotsFilled_carries_the_circuit
 #print axioms shor_lowers_holds
 #print axioms shor_loopsLive_holds
 
-#verify_clean FormalRV.Examples.Shor.Structure.subst_idM
 #verify_clean FormalRV.Examples.Shor.Structure.lower_unrollAsc_lt
 #verify_clean FormalRV.Examples.Shor.Structure.lower_unrollAsc_ops
 #verify_clean FormalRV.Examples.Shor.Structure.GA_lowers

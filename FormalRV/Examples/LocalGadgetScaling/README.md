@@ -93,7 +93,7 @@ lowering and release (16.219 and 122.250 CPU seconds in that probe) and advances
 `cuccaroUMA` lowering and release. The full probe still reaches its 180-second wall limit during
 `cuccaroUMA` release. Whole-scope symbolic completion bounds remain expensive. These timings
 are diagnostic, not stable benchmarks or a complete paper compilation. No paper resource
-certificate follows. The log is `compiler/_scratch/resource-review/PRIVATE_CLOCK_RELEASE_PROFILE.log`.
+certificate follows.
 
 The subsequent registered-Cuccaro review constructs loop, surgery-round, factor-ladder and
 batched-magic durations at time zero, then shifts their endpoints once. Release completion
@@ -153,7 +153,7 @@ dune runtest --root ftq_vm/ocaml
 lake build FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs
 ```
 
-`compiler/test/profile_lowering.ml` reports phase timings without writing paper artifacts.
+
 Set `FORMALRV_PROFILE=1` for per-gadget R2 diagnostics. Its default code, when the input omits a
 code declaration, is explicitly reported as diagnostic surface distance 3. The supplied example
 machine is not an authenticated specification for any of the audited papers.

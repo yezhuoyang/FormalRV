@@ -22,8 +22,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair embedU_Rz
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair MixAct XCov_czCom XCov_writeCell)
 open FormalRV.QParamSpec.BasisCZ (czCom)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT
-  XCov_H XCov_X XCov_meas)
+open FormalRV.QParamSpec.Basis (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT XCov_H XCov_X XCov_meas)
 open GEWordContract (relCell)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_succ maj3B)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
@@ -51,7 +50,7 @@ variable (hsep : xB + nL ≤ cB ∨ cB + nL ≤ xB)
 include hsep
 
 omit hsep in
-/-- ★ the first carry -/
+/-- the first carry -/
 theorem cmp_init {F : Nat → Bool} (h1 : 1 ≤ nL) (hF0 : F cB = false) :
     cmpInitA xB cB Kb F = fwdLab xB cB nL (fun _ ↦ Kb) F 1 := by
   have hZ : (zWord xB nL F).testBit 0 = F xB := by
@@ -66,7 +65,7 @@ theorem cmp_init {F : Nat → Bool} (h1 : 1 ≤ nL) (hF0 : F cB = false) :
     cases hK : Kb.testBit 0 <;> cases F xB <;> simp [hF0]
   · cases Kb.testBit 0 <;> simp (disch := omega) [update_neq, if_neg]
 
-/-- ★ the first carry uncomputed -/
+/-- the first carry uncomputed -/
 theorem cmp_init_back {F : Nat → Bool} (h1 : 1 ≤ nL) (hF0 : F cB = false) :
     cmpInitA xB cB Kb (fwdLab xB cB nL (fun _ ↦ Kb) F 1) = F := by
   have hZ : (zWord xB nL F).testBit 0 = F xB := by
@@ -101,7 +100,7 @@ theorem cmp_release {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j < nL) :
   simp only [cin, carryAtB_succ, hZ]
   cases Kb.testBit j <;> cases F (xB + j) <;> cases carryAtB Kb (zWord xB nL F) j <;> rfl
 
-/-- ★ reverse cell `j` releases carry `j` and restores register bit `j` -/
+/-- reverse cell `j` releases carry `j` and restores register bit `j` -/
 theorem cmp_rev_step {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j < nL)
     (hF : F (cB + j) = false) :
     cmpRevA xB cB Kb j (fwdLab xB cB nL (fun _ ↦ Kb) F (j + 1)) = fwdLab xB cB nL (fun _ ↦ Kb) F j := by
@@ -141,7 +140,7 @@ noncomputable def constTog (i : Nat) : BaseCom dim :=
 noncomputable def cmpInitC : BaseCom dim :=
   if Kb.testBit 0 then Com.embedU (BaseUCom.CNOT xB cB) else Com.cskip
 
-/-- ★ reverse cell `j`, its record on `r` -/
+/-- reverse cell `j`, its record on `r` -/
 noncomputable def cmpRevC (j r : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.CNOT (cB + j - 1) (cB + j)))
     (Com.useq (constTog cB Kb j) (Com.useq (Com.embedU (BaseUCom.H (cB + j)))
@@ -150,7 +149,7 @@ noncomputable def cmpRevC (j r : Nat) : BaseCom dim :=
             (Com.embedU (BaseUCom.X (cB + j)))) Com.cskip)
           (Com.useq (constTog cB Kb j) (Com.embedU (BaseUCom.CNOT (cB + j - 1) (xB + j))))))))
 
-/-- ★★ **The comparator's phase**, as `jcScComparePhase` lowers: the first carry, the forward
+/-- **The comparator's phase**, as `jcScComparePhase` lowers: the first carry, the forward
 sweep, `Z` on the top carry, the reverse sweep (records `r0 + k`), the first carry uncomputed -/
 noncomputable def cmpCom (r0 : Nat) : BaseCom dim :=
   Com.useq (cmpInitC xB cB Kb)
@@ -197,7 +196,7 @@ theorem cmpInitC_pair (hx : xB < dim) (hc : cB < dim) (hne : xB ≠ cB) (L L' : 
 
 variable {r0 : Nat}
 
-/-- ★ reverse cell `j` on a pair meeting its release condition -/
+/-- reverse cell `j` on a pair meeting its release condition -/
 theorem cmpRevC_pair (Ly : CmpLay dim xB cB nL r0) {j k : Nat} (h1 : 1 ≤ j) (hj : j < nL)
     (hk : k < nL - 1) (L L' : Nat → Bool) (hLr : L (r0 + k) = false) (hLr' : L' (r0 + k) = false)
     (hL : (togA cB (fun _ ↦ Kb) j (update L (cB + j) (xor (L (cB + j)) (L (cB + j - 1))))) (cB + j) =
@@ -250,7 +249,7 @@ theorem cmpRevC_xcov (Ly : CmpLay dim xB cB nL r0) {j r w : Nat} (h1 : 1 ≤ j) 
           (XCov_skip dim _)) (XCov_useq dim _ _ _ hT
             (XCov_CNOT dim _ _ _ hw (by omega) (by omega) (by omega) hwc' hwx))))))
 
-/-- ★ the comparator does not see an `X` on a wire off its register, carries and records -/
+/-- the comparator does not see an `X` on a wire off its register, carries and records -/
 theorem cmp_xcov (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hw : w < dim)
     (hwx : w < xB ∨ xB + nL ≤ w) (hwc : w < cB ∨ cB + nL ≤ w) (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) :
     XCov dim w (cmpCom (dim := dim) xB cB nL Kb r0) := by
@@ -268,9 +267,8 @@ theorem cmp_xcov (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hw : w < dim)
   · exact XCov_X dim _ _ (by omega)
   · exact XCov_skip dim _
 
-open FormalRV.QParamSpec.Hoare (ComAvoids ComAvoids_CNOT ComAvoids_CCX ComAvoids_H ComAvoids_X
-  ComAvoids_Rz ComAvoids_czCom ComAvoids_writeCell ComAvoids_comAsc) in
-/-- ★ the comparator never touches a wire off its register, carries and records -/
+open FormalRV.QParamSpec.Hoare (ComAvoids ComAvoids_CNOT ComAvoids_CCX ComAvoids_H ComAvoids_X ComAvoids_Rz ComAvoids_czCom ComAvoids_comAsc) in
+/-- the comparator never touches a wire off its register, carries and records -/
 theorem cmp_avoids (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hwx : w < xB ∨ xB + nL ≤ w)
     (hwc : w < cB ∨ cB + nL ≤ w) (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) :
     ComAvoids w (cmpCom (dim := dim) xB cB nL Kb r0) := by
@@ -288,7 +286,7 @@ theorem cmp_avoids (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hwx : w < xB ∨ xB 
       (ComAvoids_comAsc _ _ (fun k hk ↦ ?_)) hI)))
   unfold cmpRevC
   exact .useq (ComAvoids_CNOT (by omega) (by omega)) (.useq (hT _ (by omega) (by omega))
-    (.useq (ComAvoids_H (by omega)) (.useq (ComAvoids_writeCell (by omega) (by omega))
+    (.useq (ComAvoids_H (by omega)) (.useq (FormalRV.QParamSpec.Hoare.ComAvoids.writeCell _ _ _ (by omega) (by omega))
       (.useq (.meas _ (by omega) (.useq (ComAvoids_czCom (by omega) (by omega))
         (ComAvoids_X (by omega))) .cskip) (.useq (hT _ (by omega) (by omega))
           (ComAvoids_CNOT (by omega) (by omega)))))))
@@ -297,7 +295,7 @@ theorem cmp_avoids (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hwx : w < xB ∨ xB 
 noncomputable def cmpSign (xB nL Kb : Nat) (F : Nat → Bool) : ℂ :=
   rzPhase (-Real.pi) (cin xB nL (fun _ ↦ Kb) F nL)
 
-/-- ★★★ **The comparator's phase**: on labels with clear carries and records, the command
+/-- **The comparator's phase**: on labels with clear carries and records, the command
 multiplies `|F⟩⟨G|` by the two labels' signs, its records a uniform mixture; nothing else moves -/
 theorem cmp_pair (Ly : CmpLay dim xB cB nL r0) (F G : Nat → Bool)
     (hF : CarriesClear cB nL F ∧ ∀ k, k < nL - 1 → F (r0 + k) = false)

@@ -1,9 +1,15 @@
 import FormalRV.Compile.NativePlan.NativePlanWindows
 import FormalRV.Compile.Lowering.Loops.LoopBodySlots
 
-/-! Compose the native symbolic pitches with all four allocation windows. The local windows
-are the induction hypothesis for a loop body, discharged for primitives by NativePlanWindows.
-No parameter sampling is involved, and arbitrary table environments are retained. -/
+/-!
+# Loop pitches composed with the allocation windows
+
+This module composes the native symbolic pitches with all four allocation windows: `advance` and `schedule`
+place the trips, and `scheduled`, `pitch_room` and `windows` prove the composition. The local windows are the
+induction hypothesis for a loop body, discharged for primitives by `NativePlanWindows`. No parameter sampling
+is involved, and arbitrary table environments are retained.
+-/
+
 namespace FormalRV.Compile.NativePlanLoopWindows
 open NativeLoweringPlan NativePlanReservations NativePlanWindows TranslationValidation
 open ReservationTraversal (Bases Ordered Window Windows)
@@ -39,7 +45,7 @@ theorem pitch_room (accepted : pitches v lo hi demand pitch = true)
   simp only [pitches, Bool.and_eq_true] at accepted
   have bounded {a b : IdxExpr} (h : pitchCheck v lo hi a b = true) :
       (EnvironmentTransport.bind env v (env.eval lo + i)).eval a ≤ env.eval b := by
-    rw [LoopBodySlots.bind_eval]
+    rw [CallBinderSubstitution.bound_eval]
     exact pitch_bound h _ _ _ (by change env.eval lo ≤ env.eval lo + i; omega)
       (by change env.eval lo + i < env.eval hi; omega)
   simp only [Ordered, bases, Nat.zero_add]

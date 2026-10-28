@@ -1,8 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.HoarePrepCallCells
 import FormalRV.Arithmetic.GateShift
 
-/-! Place the existing preparation source contracts using the maintained gate-shift
-law and cell-support rules. No preparation arithmetic is reproved here. -/
+/-!
+# Placing the preparation contracts at a caller base
+
+This module places the existing preparation source contracts using the maintained gate-shift law and
+cell-support rules; no preparation arithmetic is reproved here. `gate_contract_at` transports a gate
+contract through its classical shift law, `source_cells` consumes the actual source Block at its local
+coordinates and places its input and output assertions, including the conditional preparation's control
+flag, and `frame` shows that the placed preparation changes only its placed read rail, so later physical
+records and the conditional flag survive preparation and unpreparation.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -10,7 +18,7 @@ set_option maxHeartbeats 800000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepPlacement
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.SeqBasisWriter

@@ -1,8 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryPlacement
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupContract
 
-/-! The actual shifted adder call in the first loop consumes its source-bound arithmetic contract.
-This derives layout admission; surrounding state handoffs are separate obligations. -/
+/-!
+# Shifted adder call of the first loop and its contract
+
+This module shows that the actual shifted adder call in the first loop (`adderStatement`,
+`parsed_adder`) consumes its source-bound arithmetic contract (`adder_contract_at_iteration`), the call
+lowered at an arbitrary iteration with absolute records retained (`adder_lower`). It derives the layout
+admission: the caller allocates a whole trip covering the adder's record sub-band
+(`layout_at_iteration`), adder, readout and release consume exactly one trip's allocation in that time
+order (`record_partition`), and the adder preserves the following readout's fresh records
+(`readout_records_preserved`). The surrounding state handoffs are separate obligations.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

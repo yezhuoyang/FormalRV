@@ -1,37 +1,36 @@
-/-
-  FormalRV.QEC.Addressing — the LOGICAL ADDRESSING layer.
-
-  In a qLDPC block the `k` logical qubits are not physically separable;
-  addressing a SUBSET `S` (e.g. {2,5,7} of a `[[144,12,12]]` block) for a
-  PPM is a compilation concern.  This file makes the split explicit:
-
-  (a) the `LogicalBasis` is the TRUSTED address book the user provides
-      (index `i ↦` physical support of X̄_i / Z̄_i; its `valid` /
-      `pairs_delta` δ_ij invariant is what makes index `i` a genuine
-      separable logical qubit);
-
-  (b) `selectZ S` forms the addressed operator `∏_{i∈S} Z̄_i` (EASY —
-      GF(2) sum of supports), and `addressedTargetZ` is the surgery
-      `target_pauli`;
-
-  (c) SYNTHESIZING the ancilla system + connection `f_X'` so that
-      `ker(H_X'^T)` addresses exactly `S` is the HARD compilation (qianxu
-      dynamic ancilla, `O(exp k)` gadgets) — done by the implementer, NOT
-      here;
-
-  (d) VERIFYING a provided gadget measures exactly the addressed product
-      is DECIDABLE via `SurgeryGadget.targets_logical_correctly`
-      (`row_combination span_witness merged_hx = addressedTargetZ S anc`)
-      plus `surgery_readout_operator` / `surgery_eigenvalue`.
-
-  So: the user provides the logical-Z definitions ⟹ addressed-PPM
-  verification is decidable.  Synthesis hard, verification easy.
-
-  No Mathlib.  Pure Bool / Nat / List + `decide`.
--/
-
 import FormalRV.QEC.Logical
 import FormalRV.QEC.Instances
+
+/-!
+# Addressing a subset of the logical qubits of a code block
+
+In a qLDPC block the `k` logical qubits are not physically separable, so addressing a subset `S`
+for a PPM is a compilation concern. Given the user's `LogicalBasis` as the trusted address book,
+this module defines `selectZ` and `selectX`, the support of the product of the selected logical
+`Z̄_i` (or `X̄_i`) as the GF(2) sum of their supports, and `addressedTargetZ` and
+`addressedTargetX`, the surgery target for that product, with the characterization lemmas
+`selectZ_nil`, `selectZ_cons`, `selectZ_single` and their X-side forms. Synthesizing an ancilla
+system that addresses exactly `S` is not done here; checking that a given gadget measures the
+addressed product is decidable through `SurgeryGadget.targets_logical_correctly`.
+`addressing_demo` works the construction out on the `[[4,2,2]]` block, and the module uses no
+Mathlib.
+
+## Trust and verification split
+
+- Trusted input: the `LogicalBasis` maps index `i` to the physical supports of `X̄_i` and `Z̄_i`
+  (e.g. the subset `{2,5,7}` of a `[[144,12,12]]` block). Its `valid` check, in particular the
+  δ_ij pairing `pairs_delta`, is what makes index `i` a genuine separable logical qubit.
+- Synthesis (not here): building the ancilla system and connection `f_X'` so that `ker(H_X'^T)`
+  addresses exactly `S` is the hard compilation step (qianxu's dynamic ancilla, `O(exp k)`
+  gadgets), left to the implementer.
+- Verification (decidable): for a provided gadget, `SurgeryGadget.targets_logical_correctly`
+  checks `row_combination span_witness merged_hx = target_pauli` with
+  `target_pauli = addressedTargetZ S ancilla_n`; `surgery_readout_operator` and
+  `surgery_eigenvalue` then give the measured operator and its outcome parity.
+
+So once the user supplies the logical-Z definitions, addressed-PPM verification is decidable,
+even though synthesis is hard.
+-/
 
 namespace FormalRV.QEC
 

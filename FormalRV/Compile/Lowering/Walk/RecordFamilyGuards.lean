@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Records.RecordFamilies
 import FormalRV.Compile.Lowering.Walk.GuardExports
 
-/-! Guard return weakens new scalar and retained-family records. Both the actual body
-history and an empty skipped history satisfy the same returned producer context. -/
+/-!
+# Guard return for retained record families
+
+Guard return weakens new scalar and retained-family records (`weaken`). Both the actual body history (`taken`)
+and an empty skipped history (`skipped`, `empty`) satisfy the same returned producer context; `known`,
+`writes` and `represented` give the meaning of a weakened export.
+-/
+
 namespace FormalRV.Compile.RecordFamilyGuards
 
 open RecordFamilies

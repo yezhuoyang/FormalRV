@@ -1,16 +1,21 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 import FormalRV.QParamSpec.Hoare.RangeBasisContract
-import FormalRV.QParamSpec.BlockFieldCongr
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.BlockFieldCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareRelClassCore
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.PlacedWords
 
-/-! Source-bound forward-adder rows. `gidneyFirst`, `gidneyInterior` and `finalCxCascade` carry
-placed full-register rows `∀ base < dim .` `Σ z < 2^dim . α(z) * |z⟩_q[0, dim)` →
-`|z % 2^base + 2^base * f(z >> base)⟩_q[0, dim)` (approved 2026-09-29), proved from their own
-`CCX`/`CX` gates shifted by the placement. `gidneyForwardProp`'s placed row is proved from its
-callees' placed rows alone (their word actions composed along its loop), and `gidneyForward`'s
-basis row from its own gates. -/
+/-!
+# Source-bound forward-adder rows
+
+This module proves the source-bound rows of the forward adder cells. `gidneyFirst`, `gidneyInterior` and
+`finalCxCascade` carry placed full-register rows `∀ base < dim .` `Σ z < 2^dim . α(z) * |z⟩_q[0, dim)` →
+`|z % 2^base + 2^base * f(z >> base)⟩_q[0, dim)`, proved from their own `CCX`/`CX` gates shifted by the
+placement (`gidneyFirst_block`, `gidneyInterior_block`, `finalCxCascade_block`). `gidneyForwardProp`'s
+placed row (`gidneyForwardProp_block`) is proved from its callees' placed rows alone, their word actions
+composed along its loop, and `gidneyForward`'s basis row (`gidneyForward_block`) from its own gates. The
+`_parsed` theorems bind each row to the parsed gadget.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -19,7 +24,7 @@ set_option maxHeartbeats 3000000
 namespace FormalRV.Audit.Gidney2025.HoareForwardSource
 
 open scoped Matrix
-open FormalRV.Framework FormalRV.BQAlgo FormalRV.QParam
+open FormalRV.Framework FormalRV.Arithmetic FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr
@@ -208,7 +213,7 @@ theorem var_value (de : DefEnv) (F : Nat) (c : Ctx) (a : Nat → ℂ) (z : Nat) 
     SExpr.evalF de F ((ampCtx c a).withVar "z" (z : ℂ)) (.var s) = (n : ℂ) :=
   valN_var _ _ _ _ _ (by rw [lookupVar_withVar_ne' _ _ _ _ (Ne.symm hs)]; exact h)
 
-/-- ★ `gidneyFirst`'s placed row, from its own gates shifted by the placement. -/
+/-- `gidneyFirst`'s placed row, from its own gates shifted by the placement. -/
 theorem gidneyFirst_block (F dim : Nat) (c : Ctx) (hdim : c.lookupVar "dim" = (dim : ℂ)) :
     PlacedRow gidneyFirstRow gDefs (F+7) c dim
       (fun off ↦ gateCom dim (shiftGate off firstGate)) := by
@@ -228,13 +233,13 @@ theorem gidneyFirst_block (F dim : Nat) (c : Ctx) (hdim : c.lookupVar "dim" = (d
     have hba : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "base" = (off : ℂ) :=
       base_value c off
     have hd : off + 5 ≤ dim := le_of_holds _ _ _ _ _ _ dim
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ hda) hr
     exact GEWordContract.gate_pairAction dim (shiftGate off firstGate)
       (shift_wellTyped off dim 5 firstGate hd (first_geometry 5 le_rfl).1)
       (placeW off (vFwdNat 0)) (fun z q _ ↦ shift_bits off firstGate _ first_bits z q)
 
-/-- ★ `gidneyInterior`'s placed row, from its own gates shifted by the placement. -/
+/-- `gidneyInterior`'s placed row, from its own gates shifted by the placement. -/
 theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (i : ℂ))
     (hdim : c.lookupVar "dim" = (dim : ℂ)) :
     PlacedRow gidneyInteriorRow gDefs (F+8) c dim
@@ -260,9 +265,9 @@ theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (
         base_value c off
       have hia : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "i" = (i : ℂ) := hci
       have hd : off + 3*i + 5 ≤ dim := le_of_holds _ _ _ _ _ _ dim
-        (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
-          (valN_mul _ _ _ _ _ 3 i (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hia)))
-          (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hda) hr.2
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
+          (evalF_mul_nat _ _ _ _ _ 3 i (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hia)))
+          (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hda) hr.2
       exact GEWordContract.gate_pairAction dim (shiftGate off (interiorGate i))
         (shift_wellTyped off dim (3*i+5) _ (by omega)
           (interior_geometry (3*i+5) i hi le_rfl).1)
@@ -270,9 +275,9 @@ theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (
   · apply GEWordContract.block_of_not_req _ gDefs _ dim _ _ rfl
     intro a hr
     have hia : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "i" = (i : ℂ) := hci
-    exact hi (le_of_holds _ _ _ _ _ 1 i (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hia) hr.1)
+    exact hi (le_of_holds _ _ _ _ _ 1 i (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hia) hr.1)
 
-/-- ★ `finalCxCascade`'s placed row, from its own gates shifted by the placement. -/
+/-- `finalCxCascade`'s placed row, from its own gates shifted by the placement. -/
 theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (n : ℂ))
     (hdim : c.lookupVar "dim" = (dim : ℂ)) :
     PlacedRow finalCxCascadeRow gDefs (F+(2*n+5)) c dim
@@ -298,9 +303,9 @@ theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (
         base_value c off
       have hna : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "n" = (n : ℂ) := hcn
       have hd : off + 3*n - 1 ≤ dim := le_of_holds _ _ _ _ _ _ dim
-        (valN_sub _ _ _ _ _ _ 1 (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
-          (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna)))
-          (valN_lit _ _ _ _) (by omega)) (valN_var _ _ _ _ _ hda) hr.2
+        (valN_sub _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
+          (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna)))
+          (evalF_lit_any _ _ _ _) (by omega)) (valN_var _ _ _ _ _ hda) hr.2
       exact GEWordContract.gate_pairAction dim (shiftGate off (cascadeGate n))
         (shift_wellTyped off dim (3*n-1) _ (by omega)
           (cascade_geometry (3*n-1) n hn le_rfl).1)
@@ -308,7 +313,7 @@ theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (
   · apply GEWordContract.block_of_not_req _ gDefs _ dim _ _ rfl
     intro a hr
     have hna : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "n" = (n : ℂ) := hcn
-    exact hn (le_of_holds _ _ _ _ _ 1 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna) hr.1)
+    exact hn (le_of_holds _ _ _ _ _ 1 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna) hr.1)
 
 /-! ### `gidneyForwardProp`, from its callees' rows -/
 
@@ -347,7 +352,7 @@ theorem gidneyFirst_pairs (F dim off : Nat) (c : Ctx) (C : BaseCom dim) (hd : of
       exact placed_value (F+7) _ a off z "vFirst" [] (vFwdNat 0) (base_value c off)
         (ma_vFirst_value F _ _ _ (shr_value _ _ a off z (base_value c off))))
     (fun a ↦ holds_le _ _ _ _ _ _ dim
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value c off)) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value c off)) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ (dim_value c off dim hdim)) hd) hrow
 
 theorem gidneyInterior_pairs (F dim off k : Nat) (c : Ctx) (C : BaseCom dim) (hk : 1 ≤ k)
@@ -368,13 +373,13 @@ theorem gidneyInterior_pairs (F dim off k : Nat) (c : Ctx) (C : BaseCom dim) (hk
       exact placed_value (F+8) _ a off z "vInt" [.var "i"] (vIntNat k) (base_value c off)
         (ma_vInt_value F _ _ _ k _ (var_value _ _ _ a z "i" k (by decide) hci')
           (shr_value _ _ a off z (base_value c off)) hk))
-    (fun a ↦ ⟨holds_le _ _ _ _ _ 1 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hci') hk,
-      holds_le _ _ _ _ _ _ dim (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_var _ _ _ _ _ (base_value c off)) (valN_mul _ _ _ _ _ 3 k (valN_lit _ _ _ _)
-          (valN_var _ _ _ _ _ hci'))) (valN_lit _ _ _ _))
+    (fun a ↦ ⟨holds_le _ _ _ _ _ 1 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hci') hk,
+      holds_le _ _ _ _ _ _ dim (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (valN_var _ _ _ _ _ (base_value c off)) (evalF_mul_nat _ _ _ _ _ 3 k (evalF_lit_any _ _ _ _)
+          (valN_var _ _ _ _ _ hci'))) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ (dim_value c off dim hdim)) hd⟩) hrow
 
-/-- ★ `gidneyForwardProp`'s placed row, at one placement, from its callees' placed rows: the
+/-- `gidneyForwardProp`'s placed row, at one placement, from its callees' placed rows: the
 loop body's trip `k` is the call whose command is `cell k`; only the callees' parsed rows are
 consumed. -/
 theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCom dim)
@@ -403,7 +408,7 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
         (base_value c off)
         (ma_vFwd_value _ (m-1) F _ _ _
           (fun f ↦ valN_sub _ _ _ _ _ m 1 (var_value _ f _ a z "nSeg" m (by decide) hcm)
-            (valN_lit _ _ _ _) hm1)
+            (evalF_lit_any _ _ _ _) hm1)
           (fun f ↦ shr_value f _ a off z (base_value c off)))
     · intro a _
       have hcells : ∀ k, k < m → PairAction (cell k) (fun z ↦ z)
@@ -458,10 +463,10 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
       base_value c off
     have hma : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "nSeg" = (m : ℂ) := hcm
     apply hm
-    exact ⟨le_of_holds _ _ _ _ _ 1 m (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hma) hr.1,
-      le_of_holds _ _ _ _ _ _ dim (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_var _ _ _ _ _ hba) (valN_mul _ _ _ _ _ 3 m (valN_lit _ _ _ _)
-          (valN_var _ _ _ _ _ hma))) (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hda) hr.2⟩
+    exact ⟨le_of_holds _ _ _ _ _ 1 m (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hma) hr.1,
+      le_of_holds _ _ _ _ _ _ dim (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (valN_var _ _ _ _ _ hba) (evalF_mul_nat _ _ _ _ _ 3 m (evalF_lit_any _ _ _ _)
+          (valN_var _ _ _ _ _ hma))) (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hda) hr.2⟩
 
 theorem prop_cells (dim : Nat) (k : Nat) : gateCom dim (propCellGate k) = fpCell dim 0 k := by
   cases k <;> simp [propCellGate, firstGate, interiorGate, gateCom, fpCell]
@@ -472,7 +477,7 @@ theorem prop_cells_at (dim off k : Nat) :
   | zero => simp [propCellGate, firstGate, gateCom, fpCell, shiftGate, Nat.add_comm]
   | succ j => simp [propCellGate, interiorGate, gateCom, fpCell, shiftGate, Nat.add_comm]
 
-/-- ★★ `gidneyForwardProp`'s placed row at its lowered loop, from the placed rows of
+/-- `gidneyForwardProp`'s placed row at its lowered loop, from the placed rows of
 `gidneyFirst` and `gidneyInterior` (proved above from their own gates). -/
 theorem gidneyForwardProp_block (F dim m : Nat) (c : Ctx)
     (hc : c.lookupVar "nSeg" = (m : ℂ)) (hdim : c.lookupVar "dim" = (dim : ℂ)) :

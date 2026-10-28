@@ -1,7 +1,19 @@
-/- PowerOfTwoCase — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.ModularAdder.Gidney.PowerOfTwoCase.WidenedModAddPipeline
 
-namespace FormalRV.BQAlgo
+/-!
+# Frame lemmas for the faithful Gidney adder's bit steps and cascades
+
+This module proves that the steps and cascades of the faithful Gidney adder leave every position above their
+support unchanged. The per-step lemmas cover the first, interior and last bit steps and their reverse and
+reverse-patched variants (`gidney_adder_bit_step_faithful_first_preserves_above`,
+`gidney_adder_bit_step_faithful_interior_reverse_patched_preserves_above` and their siblings), each with a
+bound derived from the bit index. The cascade lemmas `gidney_adder_forward_with_propagation_preserves_above`
+and `gidney_adder_forward_with_propagation_reverse_patched_preserves_above` preserve positions at or above
+`3 * k + 2`. These frames are what lift the weak normal forms of the widened pipeline to full state
+equations. It is the fourth part of `Gidney.PowerOfTwoCase`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -133,4 +145,4 @@ theorem gidney_adder_forward_with_propagation_reverse_patched_preserves_above
                   (k+1) f p (by omega)
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

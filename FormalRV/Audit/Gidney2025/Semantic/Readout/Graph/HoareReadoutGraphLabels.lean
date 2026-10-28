@@ -1,11 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphInsertion
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutPhysicalWeights
 
+/-!
+# Label identities of the readout insertion
+
+This module proves label identities of the readout insertion with no source contract assumed: overwriting a
+clean band and then zeroing it restores the label (`zero_restore`), the readout branch of a packed data word
+is the packed record word (`branch_packed`), and overwriting clean bands is injective
+(`clean_overwrite_injective`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Checked after the unchanged insertion draft; no source contract is assumed. -/
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -45,7 +52,7 @@ theorem clean_overwrite_injective (dim n x y a b : Nat) (wire : Nat → Nat)
     (hyc : ∀ k < n, y.testBit (wire k) = false)
     (he : funbool_to_nat dim (bandOverW (Nat.testBit x) wire n a) =
       funbool_to_nat dim (bandOverW (Nat.testBit y) wire n b)) : x = y := by
-  have same := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ he
+  have same := funbool_to_nat_agree dim _ _ he
   apply Nat.eq_of_testBit_eq
   intro q
   by_cases hq : q < dim

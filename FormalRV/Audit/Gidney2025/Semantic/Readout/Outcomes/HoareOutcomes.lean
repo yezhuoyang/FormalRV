@@ -1,8 +1,8 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.MzOutcomes
 import FormalRV.QParamSpec.Hoare.Semantic
-import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 import FormalRV.QParamSpec.Hoare.PairSupport
-import FormalRV.QParamSpec.Basis.MxLCFold
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 
 /-!
 # Gidney's parsed measurement and its Born column

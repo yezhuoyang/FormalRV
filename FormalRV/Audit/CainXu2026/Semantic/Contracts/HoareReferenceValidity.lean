@@ -4,8 +4,15 @@ import FormalRV.Audit.CainXu2026.Semantic.Preparation.HoarePreparationRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
 import FormalRV.QParamSpec.Basis.RecordStateValidity
 
-/-! Normalization is derived from the existing arithmetic permutations and IQFT
-isometry. It is not an extra premise on the actual program or its output. -/
+/-!
+# Cain–Xu reference validity from the top row
+
+This module derives the normalization of the Cain–Xu references from the existing arithmetic permutations
+and the IQFT isometry: `arithmetic_normalized_of_top` normalizes the arithmetic reference and
+`fourier_validState_of_top` shows the Fourier reference is a valid state, both at a context admitted by the
+parsed top row. Normalization is not an extra premise on the program or its output.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000

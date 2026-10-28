@@ -4,9 +4,9 @@ policy and under truncation, for `simcirc.py`, into `compiler/_scratch/cliffordt
 the repository root:
 `lake env lean --tstack=4000000 scripts/cliffordt/ExportCirc.lean`.
 -/
-import FormalRV.Descent.Passes.CliffordTPolicy
-import FormalRV.Descent.Passes.GroundEndpoint
-import FormalRV.Descent.Passes.BudgetCount
+import FormalRV.Descent.Passes.CliffordT.CliffordTPolicy
+import FormalRV.Descent.Passes.Ground.GroundEndpoint
+import FormalRV.Descent.Passes.Budget.BudgetCount
 
 set_option maxRecDepth 100000
 namespace ExportCirc

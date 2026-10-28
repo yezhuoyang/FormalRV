@@ -1,6 +1,12 @@
 import FormalRV.QParamSpecSys.CallMemory.CallLifetimeContract
 
-/-! Borrowed storage remains live at every prefix, justifying subtraction from a local peak. -/
+/-!
+# Borrowed storage stays live at every prefix
+
+This module proves that borrowed storage remains live at every prefix (`step_preserves_key`,
+`run_preserves_key`, `borrowed_at_prefix`), which justifies subtracting it from a local peak
+(`private_length_bound`, `private_at_prefix`).
+-/
 namespace FormalRV.QParamSpecSys.CallBorrowedPreservation
 open FormalRV.System.SysProg Lifetimes CallLifetimeContract
 set_option autoImplicit false

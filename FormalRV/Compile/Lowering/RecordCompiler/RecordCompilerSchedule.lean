@@ -1,8 +1,13 @@
 import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerIteration
 
-/-! Compositional receipt iteration along an arbitrary binder schedule. Reentry is needed only
-between actual trips. The final body is replayed directly, without requiring an artificial
-terminal binder to denote a fresh allocation slot. -/
+/-!
+# Receipt iteration along a binder schedule
+
+This module iterates a compositional receipt along an arbitrary binder schedule (`through`, `complete`).
+Reentry is needed only between actual trips, and the final body is replayed directly, without requiring an
+artificial terminal binder to denote a fresh allocation slot.
+-/
+
 namespace FormalRV.Compile.RecordCompilerSchedule
 
 open FormalRV.QParamPPM

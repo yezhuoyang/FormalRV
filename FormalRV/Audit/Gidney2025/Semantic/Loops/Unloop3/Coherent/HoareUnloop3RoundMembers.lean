@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundRow
 
 /-!
-The round row read by a caller. On the pair of any two of its members the lowered
-round acts, with its record band forgotten, as the pair of their `ensures` labels times their
-phases; read from the round's parsed row alone by polarization.
+# Round row on pairs of its members
+
+This module reads the round row from a caller. On the pair of any two of its members the lowered round acts,
+with its record band forgotten, as the pair of their `ensures` labels times their phases (`rdR_members`), read
+from the round's parsed row alone by polarization; `rdR_family` is the row on its whole family at one
+amplitude table.
 -/
 
 set_option autoImplicit false
@@ -54,7 +57,7 @@ variable (F : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (hr : ∀ g, SProp'.holds l3Defs (rdFuel F w) (ampCtxA c g) draftRound.requires)
 include hv ht hb hT hS hr
 
-/-- ★ The round row on its whole family at one amplitude table. -/
+/-- The round row on its whole family at one amplitude table. -/
 theorem rdR_family (g : Nat → ℂ) :
     forgetRest (w "dim") (recs (w "cb") (2 * w "W3b" * bandWidth w))
       (c_eval (HoareUnloop3RoundLowering.command w aenv tb) (vInR T w g * (vInR T w g)ᴴ)) =
@@ -70,9 +73,9 @@ theorem rdR_family (g : Nat → ℂ) :
     le_trans hN.p_le (Nat.pow_le_pow_right (by norm_num) hN.ell_le)
   have hp1 : 1 < T.pr (w "i") := hN.p_two
   set G := rdFuel F w - 1 with hGdef
-  have hG : rdFuel F w = G + 1 := by rw [hGdef]; unfold rdFuel roundFuel tabFuel; omega
+  have hG : rdFuel F w = G + 1 := by rw [hGdef]; unfold rdFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold rdFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rdFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hin : Ket.toVec l3Defs (G + 1) cc (w "dim") rdInKet = vInR T w g := by
     rw [rd_in_vector G cc w hvc gg T hT hp1 hcap hGF, vInR_apply]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
@@ -107,7 +110,7 @@ theorem encR_injective (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w)
   have e2 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he)
   exact Prod.ext e1 e2
 
-/-- ★ The round row on the pair of any two of its members, with their phase products. -/
+/-- The round row on the pair of any two of its members, with their phase products. -/
 theorem rdR_members (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w) :
     forgetRest (w "dim") (recs (w "cb") (2 * w "W3b" * bandWidth w))
       (c_eval (HoareUnloop3RoundLowering.command w aenv tb)

@@ -1,5 +1,14 @@
-/- PadActionGateEntry — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.PadAction.PadActionGateEntry.PhaseGateEntries
+
+/-!
+# Hadamard basis action, `uc_eval` bridges and phase-gate commutation
+
+This module proves `f_to_vec_H_proved`, the f-coordinate action of H, and the `uc_eval` forms of the per-gate
+lemmas (`f_to_vec_X_uc_eval`, `f_to_vec_T_uc_eval`, `f_to_vec_TDAG_uc_eval`, `f_to_vec_H_uc_eval`). It proves that
+the diagonal phase gates commute with σz and with each other (`tMatrix_commutes_σz`, `T_S_eq_S_T`, `Z_T_eq_T_Z`,
+...), the sequence helpers `uc_eval_seq_mul`, `mul_add_state` and `mul_smul_state`, and `f_to_vec_SWAP`, the
+three-CNOT swap of two qubits.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex

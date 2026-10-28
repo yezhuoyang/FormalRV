@@ -1,29 +1,24 @@
-/-
-  FormalRV.BQAlgo.MCPBridge — promotion of a Gate-IR Boolean
-  semantics into the `MultiplyCircuitProperty` shape required by
-  `SQIRPort/Shor.lean`.
-
-  This module imports both `BQAlgo.Correctness` (the structural
-  `Gate.applyNat` → `f_to_vec` adapter) and `SQIRPort.Shor` (the
-  declarations of `uc_eval` and `MultiplyCircuitProperty`).  The single
-  exported theorem is `toUCom_satisfies_MultiplyCircuitProperty_of_applyNat`:
-  given a `Gate` IR term `g` together with an encoding `encode` of
-  data-register inputs into bit-functions, and proofs that
-
-    (a) `f_to_vec (n+anc) (encode x) = basis_vector … (x · 2^anc)`, and
-    (b) `f_to_vec (n+anc) (Gate.applyNat g (encode x))
-           = basis_vector … ((a · x mod N) · 2^anc)`,
-
-  conclude that `Gate.toUCom (n+anc) g` satisfies
-  `MultiplyCircuitProperty a N n anc`.  This is the exact statement
-  consumed by `f_modmult_circuit_MMI`.
--/
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Shor.MainAlgorithm
 import FormalRV.Shor.PostQFT
 import FormalRV.Arithmetic.ModularAdder
 
-namespace FormalRV.BQAlgo
+/-!
+# Promotion of Gate-IR Boolean semantics to `MultiplyCircuitProperty`
+
+This module turns a `Gate` term's Boolean semantics into the `MultiplyCircuitProperty` shape that
+`f_modmult_circuit_MMI` requires.
+`toUCom_satisfies_MultiplyCircuitProperty_of_applyNat` concludes `MultiplyCircuitProperty a N n anc` for
+`Gate.toUCom (n+anc) g` from basis-state facts about an input encoding, and the `_ext` and
+`_encodeDataZeroAnc` variants reduce the obligation to the Boolean equation
+`Gate.applyNat g (encode x) = encode ((a * x) % N)` for the canonical encoding `encodeDataZeroAnc`
+(data in the `n` most significant positions, ancilla zero). It also proves the well-typedness bridge
+`uc_well_typed_toUCom_of_Gate_WellTyped`, the layout conversion
+`reverse_register_swap_encodeDataZeroAnc_to_mult_state_init`, `BasicSetting` constructors at canonical
+Shor dimensions and the qubit count `modMultInPlaceShor_qubit_count`.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -41,10 +36,10 @@ Given a well-typed `Gate` term `g` on `n+anc` qubits, plus an encoding
 
 the compiled `Gate.toUCom (n+anc) g` satisfies
 `MultiplyCircuitProperty a N n anc`.  This is the exact precondition
-demanded by `f_modmult_circuit_MMI` in `SQIRPort/Shor.lean`; once a
-constructive `Gate`-level modular multiplier `g_modmult` is supplied
-with the two encoding lemmas (i)/(ii), the axiom can be discharged
-by `toUCom_satisfies_MultiplyCircuitProperty_of_applyNat`. -/
+SQIR's axiom `f_modmult_circuit_MMI` (`Shor.v`) states; a
+constructive `Gate`-level modular multiplier `g_modmult` with the
+two encoding lemmas (i)/(ii) meets it by
+`toUCom_satisfies_MultiplyCircuitProperty_of_applyNat`. -/
 theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat
     {a N n anc : Nat} {g : Gate}
     (h_wt : Gate.WellTyped (n + anc) g)
@@ -390,7 +385,7 @@ theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat_encodeDataZeroAnc
     exact f_to_vec_encodeDataZeroAnc (Nat.lt_of_lt_of_le hyN hN)
   · exact h_apply
 
-/-! ## Tick 11 — `Gate.WellTyped` → `uc_well_typed` bridge.
+/-! ## `Gate.WellTyped` → `uc_well_typed` bridge.
 
 A general bridge from our Gate-IR well-typedness predicate to the
 UCom-level `uc_well_typed`.  This is the structural ingredient
@@ -415,15 +410,14 @@ theorem uc_well_typed_toUCom_of_Gate_WellTyped
     (dim : Nat) (g : Gate) (h : Gate.WellTyped dim g) :
     FormalRV.SQIRPort.uc_well_typed (Gate.toUCom dim g) := by
   unfold FormalRV.SQIRPort.uc_well_typed
-  exact FormalRV.BQAlgo.wellTyped_toUCom_of_Gate_WellTyped dim g h
+  exact FormalRV.Arithmetic.wellTyped_toUCom_of_Gate_WellTyped dim g h
 
 /-- **`f_modmult_gate_family` is `uc_well_typed` at every iterate.**
 The analog of `f_modmult_circuit_uc_well_typed` for our gate family
 (at the Shor-compatible total dimension `multBits + (adder_n_qubits
-(bits+1) + 1)`).  Note: this discharges the well-typedness obligation
-for OUR family, not directly for the SQIR-derived `f_modmult_circuit`
-(which is itself a top-level axiom; see QUESTIONS.md 2026-05-28 03:24
-for the in-place/layout gap analysis). -/
+(bits+1) + 1)`).  This is well-typedness for this family, not for
+SQIR's `f_modmult_circuit`, whose layout differs
+(`sqir_axiom_closure_obstruction`). -/
 theorem f_modmult_gate_family_uc_well_typed
     (bits N a multBits : Nat) (hbits : 1 ≤ bits) :
     ∀ i, FormalRV.SQIRPort.uc_well_typed
@@ -433,7 +427,7 @@ theorem f_modmult_gate_family_uc_well_typed
   exact uc_well_typed_toUCom_of_Gate_WellTyped _ _
     (f_modmult_gate_family_wellTyped bits N a multBits hbits i)
 
-/-! ## Tick 22 — Semantic bridge: encodeDataZeroAnc → mult_state_init.
+/-! ## Semantic bridge: encodeDataZeroAnc → mult_state_init.
 
 The layout-conversion theorem: applying `reverse_register_swap` to
 `encodeDataZeroAnc multBits (adder_n_qubits (bits+1) + 1) x` (data x at
@@ -541,7 +535,7 @@ theorem reverse_register_swap_encodeDataZeroAnc_to_mult_state_init
         rw [encodeDataZeroAnc_anc hx h_j_lt]
       · rw [encodeDataZeroAnc_oob h_anc_pos h_ge]
 
-/-! ## Tick 23 — Reverse SWAP involution + converse bridge. -/
+/-! ## Reverse SWAP involution + converse bridge. -/
 
 /-- **Reverse-pairing SWAP is involutive.**  Applying
 `reverse_register_swap multBits 0 (adder_n_qubits (bits+1))` twice
@@ -636,27 +630,7 @@ theorem reverse_register_swap_mult_state_init_to_encodeDataZeroAnc
   exact reverse_register_swap_involution bits multBits hbits h_multBits_le
           (encodeDataZeroAnc multBits (adder_n_qubits (bits + 1) + 1) y)
 
-/-! ## Tick 24 — Layout-converting in-place multiplier (Shor-shaped). -/
-
-/-! ## Tick 25 — `MultiplyCircuitProperty` discharged. -/
-
-/-! ## Tick 26 — Squared-power family + per-iterate WellTyped. -/
-
-/-! ## Tick 27 — MCP modular-reduction invariance + per-iterate MCP. -/
-
-/-! ## Tick 28 — `Shor_correct` for our concrete gate family. -/
-
-/-! ## Tick 29 — Coprimality helpers for cleaner user-facing hypotheses.
-
-The end-to-end Shor theorem (`Shor_correct_with_our_family`) takes
-explicit `∀ i, 0 < a^(2^i) % N` and similar hypotheses.  For Shor's
-intended use (where `gcd(a, N) = 1`), these follow from a single
-coprimality assumption.  These lemmas package the standard
-number-theoretic derivations. -/
-
-/-! ## Tick 30 — Inverse-derived coprimality + bundled Shor theorem. -/
-
-/-! ## Tick 31 — Convenience constructors for `BasicSetting` + `Coprime 2 N`. -/
+/-! ## Convenience constructors for `BasicSetting` + `Coprime 2 N`. -/
 
 /-- **Constructor for `BasicSetting`.**  Bundles the four
 component conditions into the single anonymous-constructor form. -/
@@ -679,11 +653,7 @@ theorem coprime_two_of_odd (N : Nat) (h_odd : Odd N) : Nat.Coprime 2 N :=
 theorem coprime_two_iff_odd (N : Nat) : Nat.Coprime 2 N ↔ Odd N :=
   Nat.coprime_two_left
 
-/-! ## Tick 32 — Shor at canonical Shor dimensions. -/
-
-/-! ## Tick 33 — Concrete instantiation example (N=15, a=7). -/
-
-/-! ## Tick 34 — Reusable `BasicSetting` at canonical Shor dimensions. -/
+/-! ## Reusable `BasicSetting` at canonical Shor dimensions. -/
 
 /-- **`BasicSetting` at canonical Shor dimensions.**  For any `1 < N`,
 `0 < a < N`, and `Order a r N`, the `BasicSetting` predicate holds at
@@ -725,9 +695,7 @@ theorem BasicSetting_at_canonical_dim
   exact BasicSetting_intro a r N (Nat.log2 (2 * N^2)) (Nat.log2 (2 * N))
     h_a_pos h_a_lt h_ord h_m_upper h_m_lower h_n_upper h_n_lower
 
-/-! ## Tick 35 — Second concrete instantiation: N=21, a=2. -/
-
-/-! ## Tick 36 — Total qubit count of `modMultInPlaceShor`. -/
+/-! ## Total qubit count of `modMultInPlaceShor`. -/
 
 /-- **Total qubit count of `modMultInPlaceShor` at canonical Shor
 dimensions.**  The gate occupies `4 * Nat.log2 (2 * N) + 6` qubits.
@@ -755,10 +723,10 @@ theorem modMultInPlaceShor_qubit_count (bits multBits : Nat) :
   unfold adder_n_qubits
   ring
 
-/-! ## Tick 37 — `BasicSetting` from coprimality at canonical dim. -/
+/-! ## `BasicSetting` from coprimality at canonical dim. -/
 
 /-- **`BasicSetting` at canonical Shor dim from coprimality alone.**
-Variant of `BasicSetting_at_canonical_dim` (Tick 34) that takes
+Variant of `BasicSetting_at_canonical_dim` that takes
 `Nat.Coprime a N` instead of `Order a r N`, and uses `r := ord a N`
 as the order.  The `Order` proof is derived internally via
 `ord_Order`. -/
@@ -772,57 +740,34 @@ theorem BasicSetting_at_canonical_dim_from_coprime
     h_N_gt_one h_a_pos h_a_lt
     (FormalRV.SQIRPort.ord_Order a N h_a_pos h_a_lt h_cop)
 
-/-! ## Tick 38 — Parametric Shor + thin instantiation wrapper.
+/-! ## Parametric Shor + thin instantiation wrapper.
 
 **Finding:** `FormalRV.SQIRPort.Shor_correct_var` (in `PostQFT.lean`)
 is ALREADY fully parametric in `n` and `anc` and the family `u`.
 The ONLY place `modmult_rev_anc n` is hardcoded is `Shor_correct`'s
 concrete instantiation, NOT in the abstract Shor pipeline.
 
-Therefore no refactoring of the Shor proof is required.  We expose
-`Shor_correct_parametric_modmult` as the explicit parametric form
-and `Shor_correct_with_our_family_from_parametric` as the thin
-instantiation wrapper.
+Therefore no refactoring of the Shor proof is required:
+`Shor_correct_with_our_family_from_parametric` (`ModExpCorrectness`) is
+the thin instantiation wrapper over `Shor_correct_var`.
 
-**Original SQIR axioms unchanged:** `f_modmult_circuit`,
-`f_modmult_circuit_MMI`, `f_modmult_circuit_uc_well_typed` in
-`SQIRPort/Shor.lean` remain placeholders for the SQIR-size circuit
-(`anc = 2*n + 1`).  Our concrete verified replacement
+**SQIR's axioms** `f_modmult_circuit`, `f_modmult_circuit_MMI` and
+`f_modmult_circuit_uc_well_typed` (`Shor.v`) are not declared here;
+they describe the SQIR-size circuit (`anc = 2*n + 1`).  Our concrete
+verified replacement
 `our_modmult_family` has a larger ancilla count (`anc =
 adder_n_qubits (multBits + 1) + 1`) and is handled by the parametric
 theorem below. -/
 
-/-- **HEADLINE: Parametric Shor success-probability bound.**
+/-- **Documentation theorem: the ancilla count of the verified family.**
 
-Direct re-export of `FormalRV.SQIRPort.Shor_correct_var` (in
-`PostQFT.lean`), highlighting that this theorem is already
-parametric in:
-- `n` (data register size).
-- `anc` (ancilla count — ANY natural number).
-- `u : Nat → BaseUCom (n + anc)` (the modmult family).
-
-No hardcoding of `modmult_rev_anc n`.  Any family satisfying
-`BasicSetting`, `ModMulImpl`, and per-iterate `uc_well_typed` yields
-the canonical Shor success-probability bound `≥ κ / (Nat.log2 N)^4`. -/
-theorem Shor_correct_parametric_modmult
-    (a r N m n anc : Nat)
-    (f : Nat → FormalRV.SQIRPort.BaseUCom (n + anc))
-    (h_basic : FormalRV.SQIRPort.BasicSetting a r N m n)
-    (h_mmi : FormalRV.SQIRPort.ModMulImpl a N n anc f)
-    (h_wt : ∀ i, i < m → FormalRV.SQIRPort.uc_well_typed (f i)) :
-    FormalRV.SQIRPort.probability_of_success a r N m n anc f
-      ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
-  FormalRV.SQIRPort.Shor_correct_var a r N m n anc f h_basic h_mmi h_wt
-
-/-- **Documentation theorem: SQIR placeholder axioms remain unchanged.**
-
-The original SQIR `f_modmult_circuit a ainv N n` (with `BaseUCom (n +
-modmult_rev_anc n)` shape) and its companion axioms remain placeholders
-in `SQIRPort/Shor.lean`.  The concrete verified replacement is
+SQIR's `f_modmult_circuit a ainv N n` (with `BaseUCom (n +
+modmult_rev_anc n)` shape) and its companion axioms are not declared
+in this repository.  The concrete verified replacement is
 `our_modmult_family bits N a ainv multBits` with `BaseUCom (multBits +
 (adder_n_qubits (bits + 1) + 1))` shape.
 
-The parametric Shor theorem `Shor_correct_parametric_modmult` accepts
+The parametric Shor theorem `FormalRV.SQIRPort.Shor_correct_var` accepts
 EITHER shape (or any other satisfying the predicate-level hypotheses),
 so no dimension splicing or `modmult_rev_anc` redefinition is needed.
 
@@ -835,7 +780,7 @@ theorem sqir_placeholder_axioms_status :
       = multBits + 3 * bits + 6 := by
   intro bits multBits; unfold adder_n_qubits; ring
 
-/-! ## Tick 39 — Bundled per-iterate hypothesis generator + clean final theorem.
+/-! ## Bundled per-iterate hypothesis generator + clean final theorem.
 
 All 5 per-iterate hypotheses required by
 `Shor_correct_with_our_family_from_parametric` are derivable from
@@ -846,21 +791,19 @@ THREE base assumptions:
 
 The intermediate `Nat.Coprime a N` and `Nat.Coprime ainv N` follow from
 `a * ainv % N = 1` via `coprime_of_mul_mod_one` and
-`coprime_inv_of_mul_mod_one` (Tick 30).
+`coprime_inv_of_mul_mod_one` (`ModExpCorrectness`).
 
 No countercondition: every per-iterate hypothesis genuinely follows
 from coprimality + the inverse relation; none are weakened or faked. -/
 
-/-- **Deliverable D: Final review theorem documenting the project state.**
+/-- **Qubit counts of the verified family against SQIR's layout.**
 
-This theorem packages three structural facts as a triple-conjunction:
-1. The verified replacement gate's total qubit count formula.
-2. The ancilla-count comparison with SQIR's `modmult_rev_anc n`.
-3. The fact that SQIR's `f_modmult_circuit`-family axioms remain
-   untouched placeholders (independent of our verified replacement).
-
-Each conjunct is decidable / provable; the theorem serves as a
-documentation anchor for the final project state. -/
+Three facts as a conjunction:
+1. The verified replacement gate's total qubit count at the canonical
+   Shor dimension.
+2. Its ancilla count `3 * bits + 6`, against SQIR's `modmult_rev_anc n`.
+3. The total dimension `multBits + 3 * bits + 6` of `our_modmult_family`,
+   which is separate from SQIR's `f_modmult_circuit` layout. -/
 theorem final_review_status :
     -- (1) Total qubit count of our family at canonical Shor dim.
     (∀ N, Nat.log2 (2 * N) + (adder_n_qubits (Nat.log2 (2 * N) + 1) + 1)
@@ -869,8 +812,8 @@ theorem final_review_status :
     -- Concretely: our (3*bits + 6) - SQIR's (2*bits + 1) = bits + 5 more ancilla.
     (∀ bits : Nat,
         adder_n_qubits (bits + 1) + 1 = 3 * bits + 6) ∧
-    -- (3) Original SQIR axioms remain as placeholders for the SQIR-size circuit;
-    --     the verified replacement is `our_modmult_family` (separate gate).
+    -- (3) SQIR's axioms describe the SQIR-size circuit; the verified
+    --     replacement is `our_modmult_family` (separate gate).
     (∀ bits multBits : Nat,
         multBits + (adder_n_qubits (bits + 1) + 1)
         = multBits + 3 * bits + 6) := by
@@ -879,70 +822,15 @@ theorem final_review_status :
   · intro bits; unfold adder_n_qubits; ring
   · intro bits multBits; unfold adder_n_qubits; ring
 
-/-! ## Tick 40 — Formal dimension-mismatch theorem (blocks fake SQIR axiom closure).
+/-! ## Dimension mismatch with SQIR's layout
 
-**Goal of this tick (per user task spec):** decide between (A) starting
-an SQIR/RCIR port, (B) starting an exact-budget circuit, (C) landing a
-formal dimension-mismatch theorem.
-
-**Status assessment** (Step 2 of the task):
-
-- **Route A — existing SQIR/RCIR port.** Inspection (`grep -l RCIR
-  lean/FormalRV`) finds:
-    * `BQAlgo/RCIR.lean` is a 19-line backward-compat alias
-      `abbrev RCIRGate := Framework.Gate`. NO semantic content for
-      a modular multiplier.
-    * `BQAlgo/Cuccaro.lean` has Cuccaro MAJ/UMA cells + an n-bit
-      adder "skeleton" + T-count theorems. No semantic correctness
-      proved for the n-bit adder.
-    * `BQAlgo/CuccaroCorrectness.lean` only proves single-cell
-      semantic correctness (`cuccaro_UMA_undo_MAJ_b` etc.; the older
-      `MAJ_then_UMA_writes_sum` form was reaped 2026-08-13) — no n-bit
-      adder semantics, no modular reduction, no modular multiplier.
-  **Verdict**: no existing exact-budget skeleton can be completed
-  in one tick.
-
-- **Route B — new exact-budget circuit.** Requires building a fresh
-  reversible modular multiplier in `BaseUCom (n + 2n + 1) = BaseUCom
-  (3n + 1)`.  Multi-week engineering (full Cuccaro adder semantics +
-  modular reduction + multiplier composition).  NOT a one-tick
-  deliverable.
-
-- **Route C — embedding from our family.** Provably IMPOSSIBLE: our
-  family's dimension `multBits + (adder_n_qubits (bits + 1) + 1)`
-  EXCEEDS SQIR's `n + modmult_rev_anc n` at every `n ≥ 1`.  See
-  `our_modmult_family_dim_strictly_exceeds_sqir` below.
-
-**Therefore this tick lands Deliverable A (dimension mismatch theorem)
-and Deliverable C (documentation).** Route B remains the only honest
-path to closing the original axioms, and it is multi-tick. -/
-
-/-! **Deliverable C — documentation block.**
-
-Original SQIR axiom closure requires constructing a circuit of type
-`Nat → BaseUCom (n + modmult_rev_anc n) = Nat → BaseUCom (3n + 1)`
-satisfying `ModMulImpl a N n (modmult_rev_anc n)`.
-
-**The verified replacement family `our_modmult_family` CANNOT be used
-to close these axioms** because its dimension is strictly larger (`4n
-+ 6` vs `3n + 1`, difference `n + 5`).  The above theorems
+`our_modmult_family` cannot be used at SQIR's `f_modmult_circuit` type
+`Nat → BaseUCom (n + modmult_rev_anc n) = Nat → BaseUCom (3n + 1)`: its
+dimension is strictly larger (`4n + 6` against `3n + 1`, a difference of
+`n + 5`).  `ModExpCorrectness` proves this
 (`our_modmult_family_anc_strictly_exceeds_sqir`,
 `our_modmult_family_dim_strictly_exceeds_sqir`, `sqir_anc_ne_our_anc`,
-`sqir_axiom_closure_obstruction`) PREVENT any future "fake closure"
-that points the SQIR axioms at our gate — the Lean kernel would
-reject the type mismatch.
+`sqir_axiom_closure_obstruction`), so the kernel rejects any use of this
+family at that type. -/
 
-**The next viable route to honest closure is Route B**: construct an
-exact-budget modular multiplier using either:
-- A Cuccaro-style in-place adder with `n + 1` workspace bits
-  (existing `BQAlgo/Cuccaro.lean` provides an n-bit ADDER skeleton
-  but no semantic correctness; this is multi-tick work).
-- A QFT-based modular adder (no QFT infrastructure currently in the
-  repo).
-- A direct port of SQIR `RCIR.v` + `ModMult.v` (multi-week effort).
-
-**Status of this tick: C — Formal dimension mismatch theorem landed;
-original closure requires new exact-budget circuit (Route B,
-multi-week).** -/
-
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

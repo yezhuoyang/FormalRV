@@ -1,33 +1,34 @@
-/-
-  FormalRV.Audit.UniformOutcomes —
-  ★★★★★★★★ **A MEASURED RECORD BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
-
-  The `outcomes` column of the three papers has exactly NINE lines.  Four are deterministic
-  (`Pr[c[...] = v] = 1`) and all four are proved.  The remaining five are genuinely probabilistic:
-
-      ge2021Unlookup   Pr[ c[posWire(...)] = 1 ]  =  1/2          -- one measured bit
-      gQftMeasure      Pr[ c[cb, cb+w) = r ]      =  1/2^w        -- a measured word
-      gidney2025                                  >= 1/8          -- Ekera-Hastad good pair
-      ge2021Ideal / cainxu2026                    >= 1/16         -- the same, minus the
-                                                                  -- finite-coset error budget
-
-  `DeterministicOutcomes` cannot touch any of them: its endgame is "the projector STABILISES the
-  state", which forces probability `1`.  This file is the tool the first two need — and it is the
-  same object the measured lanes already produce, because `MxLC`'s output IS `bandMix`.
-
-  ── THE STATEMENT ─────────────────────────────────────────────────────────────
-  `bandMix dim cb m g` is the uniform mixture over the `2^m` readings of the band
-  `[cb, cb+m)`.  Reading it at ANY value `v` gives `2^-m` — no hypothesis on `v` at all, which is
-  what makes it a UNIFORM law rather than a value-specific one.
-
-  ⚠ THE `Pr = 0` SIDE IS WHAT MAKES IT WORK.  The tree had only `bandReadsProb_of_support` (the
-  projector fixes the state ⇒ probability = trace).  A mixture needs the OTHER side too: the branch
-  whose top slot disagrees with `v` must ANNIHILATE.  That is `bandProj_mul_f_to_vec`, built for
-  `TrivialCircuitFailsTheOutcomesColumn` — the same lemma, reused.
--/
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.Examples.MeasAdder.GadgetSpec
+
+/-!
+# A measured record band reads every value with probability `2^-m`
+
+This module proves the uniform law for a measured record band: `bandMix dim cb m g`, the uniform mixture
+over the `2^m` readings of the band `[cb, cb+m)`, reads any value `v` with probability `2^-m`
+(`bandMix_reads_uniformly`), with no hypothesis on `v`. `DeterministicOutcomes` cannot give such a law,
+since its endgame (the projector stabilises the state) forces probability `1`; the measured lanes produce
+exactly this object, because `MxLC`'s output is `bandMix`. Supporting lemmas peel the band projector one
+wire at a time (`bandProj_singleton`, `bandProj_append_one`, `Bridge.recWires_succ`,
+`Bridge.recWires_length`), and
+`proj_bandMix` shows a projector above the band either fixes the mixture or kills it.
+`uniform_is_not_the_deterministic_law` is the anti-vacuity check.
+
+## The `Pr = 0` side
+
+`bandReadsProb_of_support` covers the side where the projector fixes the state, so the probability is the
+trace. A mixture needs the other side too: the branch whose top slot disagrees with `v` must annihilate.
+That is `bandProj_mul_f_to_vec`, the lemma `TrivialCircuitFailsTheOutcomesColumn` also uses.
+
+## Lines this serves
+
+Of the probabilistic `outcomes` lines in the papers, the uniform law is the tool for the measured-bit and
+measured-word shapes, `ge2021Unlookup` (`Pr[ c[posWire(...)] = 1 ] = 1/2`) and `gQftMeasure`
+(`Pr[ c[cb, cb+w) = r ] = 1/2^w`); the good-pair bounds of `gidney2025`, `ge2021Ideal` and `cainxu2026` need
+other machinery.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -37,17 +38,18 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail (pureOf)
+open FormalRV.QParamSpec.QParamSpec.Bridge (recWires_succ recWires_length)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open Matrix
 
-/-! ## §1  THE BAND PROJECTOR PEELS ITS TOP WIRE. -/
+/-! ## §1  The band projector peels its top wire. -/
 
 theorem bandProj_singleton (dim w : Nat) (b : Bool) :
     bandProj dim [w] (fun _ => b) = BaseUCom.proj w dim b := by
   show (1 : Square dim) * BaseUCom.proj w dim b = _
   rw [Matrix.one_mul]
 
-/-- ★★★ **THE APPEND LAW.**  `bandProj` folds left over the band's `zipIdx`, so appending one wire
+/-- **THE APPEND LAW.**  `bandProj` folds left over the band's `zipIdx`, so appending one wire
 multiplies on the RIGHT by its projector — at index `ws.length`, which is exactly the bit position
 the new wire carries. -/
 theorem bandProj_append_one (dim : Nat) (ws : List Nat) (w : Nat) (bitAt : Nat → Bool) :
@@ -57,22 +59,9 @@ theorem bandProj_append_one (dim : Nat) (ws : List Nat) (w : Nat) (bitAt : Nat �
   rw [List.zipIdx_append, List.foldl_append]
   simp [bandProj]
 
-/-- ★ …and the record band peels the same way. -/
-theorem recWires_succ (cb m : Nat) :
-    FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb (m + 1)
-      = FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m ++ [cb + m] := by
-  show (List.range (m + 1)).map (fun j => cb + j) = _
-  rw [List.range_succ, List.map_append]
-  rfl
+/-! ## §2  A projector above the band either fixes the mixture or kills it.
 
-theorem recWires_length (cb m : Nat) :
-    (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m).length = m := by
-  show ((List.range m).map (fun j => cb + j)).length = m
-  simp
-
-/-! ## §2  A PROJECTOR ABOVE THE BAND EITHER FIXES THE MIXTURE OR KILLS IT.
-
-⚠ Both directions are needed, and only one existed in the tree.  `bandMix dim cb m` varies the
+Both directions are needed, and only one existed in the tree.  `bandMix dim cb m` varies the
 slots `[cb, cb+m)` and NOTHING else, so a wire at or above `cb + m` still reads `g w` in every
 branch — hence the two-way `if`. -/
 theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
@@ -108,15 +97,15 @@ theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
         rfl
       · rw [if_neg h, if_neg h, if_neg h, add_zero, smul_zero]
 
-/-! ## §3  ★★★★★★★★ THE UNIFORM LAW. -/
+/-! ## §3  The uniform law. -/
 
-/-- ★★★★★★★★ **A MEASURED BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
+/-- **A MEASURED BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
 
 No hypothesis on `v`: that is what makes this the UNIFORM law.  The two hypotheses are the band
 fitting the register and the band being clean on the input — both `requires` conjuncts wherever a
 `.prog` block measures.
 
-★ The induction is the band's own recursion: the top slot's projector kills exactly one of the two
+The induction is the band's own recursion: the top slot's projector kills exactly one of the two
 branches (§2), and the survivor is the IH at width `m`. -/
 theorem bandMix_reads_uniformly (dim cb : Nat) :
     ∀ (m v : Nat) (g : BasisFn), (∀ i : Nat, i < m → cb + i < dim) →
@@ -179,9 +168,9 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
               = ((1 : ℂ) / 2) ^ m from this, smul_eq_mul]
           ring
 
-/-! ## §V  ⚠⚠ ANTI-VACUITY — the law is about a MIXTURE, not a basis state. -/
+/-! ## §V  Anti-vacuity — the law is about a mixture, not a basis state. -/
 
-/-- ★★ **A PURE STATE DOES NOT READ UNIFORMLY.**  At `m = 1` the mixture reads `1/2`; the pure
+/-- **A PURE STATE DOES NOT READ UNIFORMLY.**  At `m = 1` the mixture reads `1/2`; the pure
 state `bandMix … 0` (which IS `pureOf`) reads its own value with probability `1`.  So the law is
 not a restatement of `bandReadsProb_of_support`. -/
 theorem uniform_is_not_the_deterministic_law : ((1 : ℂ) / 2) ^ 1 ≠ ((1 : ℂ) / 2) ^ 0 := by
@@ -189,8 +178,6 @@ theorem uniform_is_not_the_deterministic_law : ((1 : ℂ) / 2) ^ 1 ≠ ((1 : ℂ
 
 #verify_clean FormalRV.Audit.UniformOutcomes.bandProj_singleton
 #verify_clean FormalRV.Audit.UniformOutcomes.bandProj_append_one
-#verify_clean FormalRV.Audit.UniformOutcomes.recWires_succ
-#verify_clean FormalRV.Audit.UniformOutcomes.recWires_length
 #verify_clean FormalRV.Audit.UniformOutcomes.proj_bandMix
 #verify_clean FormalRV.Audit.UniformOutcomes.bandMix_reads_uniformly
 #verify_clean FormalRV.Audit.UniformOutcomes.uniform_is_not_the_deterministic_law

@@ -2,8 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxLab
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBasis
 
 /-!
-The approximate modexp row's writers at one member of its family, pointwise: the `assumes` writer
-writes the clean master label, the `ensures` writer the master label with the accumulated residue.
+# Approximate modexp row writers at one input member
+
+This module evaluates the approximate modexp row's writers at one member of its family, pointwise. It
+defines the member context `actx` and values `aval`, computes where the approximate records end at an
+input and an output member (`ecwa_in`, `ecwa_out`), and proves `ain_basis`: the `assumes` writer at an
+input member writes the clean master label. The `ensures` writer, which writes the master label with the
+accumulated residue, is evaluated in `ApproxBasis2`.
 -/
 
 set_option autoImplicit false
@@ -36,7 +41,7 @@ theorem aval_ne (u : String → Nat) (x : Nat × Nat) (s : String) (h : s ∉ ["
   simp only [aval, bindValues, if_neg h.1, if_neg h.2]
 
 theorem pW_aval (u : String → Nat) (x : Nat × Nat) : pW (aval u x) = pW u := by
-  simp [pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W, OnePrimeFramed.u3W,
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
     HoareLoop1LookupContract.recordStride, aval, bindValues]
 
 theorem tw_aval (u : String → Nat) (x : Nat × Nat) : tailWidth (aval u x) = tailWidth u := by
@@ -68,7 +73,7 @@ theorem ecwa_in (x : Nat × Nat) :
     (by rw [aval_ne u x "D" (by decide), aval_ne u x "cl" (by decide)]; exact hcl)
     (by rw [aval_ne u x "W3a" (by decide)]; exact ha)
   rw [pW_aval, tw_aval] at this
-  exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
+  exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
 
 omit L in
 /-- the approximate records' end at an output member -/
@@ -85,9 +90,9 @@ theorem ecwa_out (x : Nat × Nat × Nat) :
     (by rw [pval_ne u x "D" (by decide), pval_ne u x "cl" (by decide)]; exact hcl)
     (by rw [pval_ne u x "W3a" (by decide)]; exact ha)
   rw [PrimesFramed.pW_pval, tw_pval] at this
-  exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
+  exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
 
-/-- ★ the `assumes` writer at an input member writes the clean master label -/
+/-- the `assumes` writer at an input member writes the clean master label -/
 theorem ain_basis (x : Nat × Nat) (hz : x.1 < 2 ^ u "dim") :
     basisOf gDefs FL (actx c x) aIn (fun _ ↦ false) = labA u x.1 x.2 0 0 := by
   set cx := actx c x with hcx
@@ -116,10 +121,10 @@ theorem ain_basis (x : Nat × Nat) (hz : x.1 < 2 ^ u "dim") :
   have ecw := ecwa_in FL hFL c u hu hD hcl ha x
   have vr (s : String) (h : s ∉ ["z", "y"]) :
       SExpr.evalF gDefs FL cx (.var s) = (u s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'
   have w3 := wires_range_q gDefs FL cx _ _ _ _ eM' (vr "dlogBase" (by decide))

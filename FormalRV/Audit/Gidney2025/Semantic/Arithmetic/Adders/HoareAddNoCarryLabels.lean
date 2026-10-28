@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarry
 
-/-! # THE MEASURED NO-CARRY ADDER'S LABELS, WIRE BY WIRE
+/-! # The measured no-carry adder's labels, wire by wire
 
 The basis actions of the adder's three phases at an offset `off` (the forward carry sweep
 `fpCell`, the final `CX` cascade, the measured reverse cells `ncCell`), spelt as the label a
@@ -18,9 +18,9 @@ namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryLabels
 
 open FormalRV.Framework
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
-/-! ## §1 THE CARRY CHAIN OF A LABEL -/
+/-! ## §1 The carry chain of a label -/
 
 /-- the classical carry into position `k` of the label's two data rails -/
 def carryOf (off : Nat) (f : Nat → Bool) (k : Nat) : Bool :=
@@ -43,7 +43,7 @@ theorem maj_release (a b c : Bool) :
     xor (xor (xor (a && b) (b && c)) (a && c)) c = ((xor a c) && !(xor a b)) := by
   cases a <;> cases b <;> cases c <;> rfl
 
-/-! ## §2 THE FOUR UPDATE READS -/
+/-! ## §2 The four update reads -/
 
 theorem cxA_eq (x y : Nat) (f : Nat → Bool) : cxA x y f y = xor (f y) (f x) := update_eq _ _ _
 theorem cxA_ne (x y w : Nat) (f : Nat → Bool) (h : w ≠ y) : cxA x y f w = f w :=
@@ -60,7 +60,7 @@ every read of a nested update whatever the spelling of the wires -/
 theorem upd_eq (f : Nat → Bool) (c i : Nat) (v : Bool) (h : i = c) : update f c v i = v := by
   subst h; exact update_eq _ _ _
 
-/-! ## §3 THE FORWARD SWEEP -/
+/-! ## §3 The forward sweep -/
 
 /-- the action of `fpCell dim off k` on a label -/
 def fwdAct (off : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
@@ -268,7 +268,7 @@ theorem fwd_props (off n : Nat) (f : Nat → Bool)
     rw [fwdFold_succ]
     exact fwd_step off n f _ (ih (fun j hj ↦ hclean j (by omega))) (hclean n (by omega))
 
-/-! ## §4 THE CASCADE -/
+/-! ## §4 The cascade -/
 
 /-- the action of the `n` cascade `CX`s (`CX (off + 3k) (off + 3k + 1)`, `k < n`) -/
 def casFold (off n : Nat) (f : Nat → Bool) : Nat → Bool :=
@@ -346,7 +346,7 @@ theorem cas_props (off J : Nat) (f : Nat → Bool)
     exact hf.rest w (fun j hj ↦ (hw j (by omega)).2.2)
       (fun j hj ↦ ⟨(hw j hj).1, (hw j hj).2.1⟩)
 
-/-! ## §5 THE MEASURED REVERSE -/
+/-! ## §5 The measured reverse -/
 
 /-- the three `CX`s of the interior reverse cell at position `I ≥ 1`, before its release
 (`maIntRevComAt dim off I CB`) -/
@@ -412,7 +412,7 @@ theorem rev_props_zero (off J : Nat) (f g : Nat → Bool) (h : CasProps off J f 
   targetPend := fun j hj ↦ h.target j (by omega)
   rest := h.rest
 
-/-- ★ the release invariant of the interior cell `k < J` (position `I = J - k ≥ 1`): after its
+/-- the release invariant of the interior cell `k < J` (position `I = J - k ≥ 1`): after its
 three `CX`s the carry wire reads `read ∧ ¬target` -/
 theorem rev_release_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J k f g)
     (hk : k < J) :
@@ -437,7 +437,7 @@ theorem rev_release_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J
   rw [hcI, hcI1, hrI, htI, carryOf_succ off f (m + 1)]
   exact maj_release _ _ _
 
-/-- ★ the release invariant of the first cell (position `0`) -/
+/-- the release invariant of the first cell (position `0`) -/
 theorem rev_release_first (off J : Nat) (f g : Nat → Bool) (h : RevProps off J J f g) :
     revPre0 off g (off + 2) = (revPre0 off g (off + 0) && !revPre0 off g (off + 1)) := by
   have hc0 : g (off + 2) = carryOf off f 1 := by
@@ -575,7 +575,7 @@ theorem rev_props (off J : Nat) (f g : Nat → Bool) (h : CasProps off J f g) :
       rw [hkeq] at this
       exact rev_step_first off J f _ this
 
-/-! ## §6 THE WHOLE ACTION AND ITS VALUES -/
+/-! ## §6 The whole action and its values -/
 
 /-- the adder's label action: forward sweep, cascade, measured reverse -/
 def addAct (off J : Nat) (f : Nat → Bool) : Nat → Bool :=
@@ -625,7 +625,7 @@ theorem final_rest (off J : Nat) (f : Nat → Bool)
     addAct off J f w = f w :=
   (add_props off J f hclean).rest w hw
 
-/-- ★ the target rail carries the sum: on a label reading `a` and `b`, bit `j` of `(a + b)` -/
+/-- the target rail carries the sum: on a label reading `a` and `b`, bit `j` of `(a + b)` -/
 theorem final_target_sum (off J : Nat) (f : Nat → Bool)
     (hclean : ∀ j, j ≤ J + 1 → f (off + 3 * j + 2) = false) (a b : Nat)
     (ha : ∀ j, j ≤ J + 1 → f (off + 3 * j) = a.testBit j)

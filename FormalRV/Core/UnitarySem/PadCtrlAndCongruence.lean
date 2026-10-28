@@ -1,5 +1,15 @@
-/- UnitarySem — Part6 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.UnitarySem.SkipIdEquivalences
+
+/-!
+# Controlled padding identities and congruence of sequencing
+
+This module proves the basic identities of `pad_ctrl`: identity, zero, scaling, negation, addition and
+subtraction (`pad_ctrl_id`, `pad_ctrl_add`, ...), its out-of-range cases (`pad_ctrl_target_oob`,
+`pad_ctrl_control_oob`), and `pad_ctrl_same_qubit`, which collapses it to `pad_u dim n (proj0 + proj1 * A)` when
+control and target coincide. It also proves
+cubes of the padded Paulis and H, `ID_equiv_SKIP` with the SKIP unit laws `SKIP_id_l` and `SKIP_id_r`, and that
+sequencing is congruent for circuit equivalence (`useq_congruence`).
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex
@@ -150,44 +160,5 @@ theorem useq_congruence_r {dim : Nat} {c₁ c₁' : BaseUCom dim} (c₂ : BaseUC
     (h₁ : UCom.equiv c₁ c₁') :
     UCom.equiv (UCom.seq c₁ c₂) (UCom.seq c₁' c₂) :=
   useq_congruence h₁ (UCom.equiv_refl c₂)
-
-/-! ## Roadmap (each is one or more autoresearch ticks)
-
-  Filling in this file's sorries unlocks Shor-correctness work. Priority:
-
-  1. **`pad_u`**: implement via Kronecker products
-     `(I ^⊗ n) ⊗ M ⊗ (I ^⊗ (dim - n - 1))`. ~50 lines + `simp` lemmas.
-     Reference: `SQIR/QuantumLib/Pad.v` lines ~50-150 in original Coq.
-
-  2. **`pad_ctrl`**: implement via case-split on m < n vs m > n. The
-     control on qubit m and target on qubit n is more delicate; SQIR
-     uses helper `pad_ctrl1`/`pad_ctrl2` for the two orderings. ~80 lines.
-
-  3. **Single-qubit gate matrix lemmas**: prove
-     `rotation_H : rotation (π/2) 0 π = !![1/√2, 1/√2; 1/√2, -1/√2] / √2`
-     and similarly for X, Y, Z, T, S. Each is `simp` + `Real.cos_pi_div_two`
-     etc. ~5 lines each, ~10 lemmas total.
-
-  4. **Self-inverse properties**: `X · X = I`, `H · H = I`, `T · T = S`,
-     `CNOT · CNOT = I`. These are circuit-equivalence lemmas of the form
-     `seq (X n) (X n) ≡ ID n`. They follow from (3) once `pad_u` is in place.
-
-  5. **CCX correctness**: prove that the 7-T `CCX` decomposition (defined
-     in `QuantumGate.lean`) has the same semantics as the abstract
-     Toffoli matrix. This is the single biggest milestone in the early
-     framework — it bridges RCIR-level (where CCX is primitive) to
-     unitary-level (where it's a long sequence). SQIR proves this in
-     `GateDecompositions.v`; ~200 lines.
-
-  6. **QFT and QPE**: build on top of the above. See
-     `Framework/QFT.lean` and `Framework/QPE.lean` (not yet created).
-
-  7. **Shor-end-to-end**: the Mt. Everest. Combines (6) with
-     `Framework.Gate` (RCIR adders/multipliers) via a "lift" relating the
-     two semantic levels. ~years of research-level work in any proof
-     assistant.
-
--/
-
 
 end FormalRV.Framework

@@ -1,8 +1,14 @@
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.QParamQEC.TableMax
 
-/-! Raw surface controls for QEC-only finite table maxima, including commas nested inside
-headers and half-open bands. Source expressions must refuse the target-only constructor. -/
+/-!
+# Surface controls for QEC-only table maxima
+
+This module checks raw surface controls for QEC-only finite table maxima, including commas nested inside
+headers and half-open bands (`header_fields`, `band_read`, `nested_bound`, `malformed_band`). Source
+expressions must refuse the target-only constructor (`source_refuses`, `source_nested_refuses`).
+-/
+
 namespace FormalRV.Compile.TableMaxReadControls
 
 open FormalRV.QEC.Parametric (IdxExpr)

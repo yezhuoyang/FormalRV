@@ -1,10 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSource
 
+/-!
+# Outcome and state clauses of one parsed readout run
+
+This module shows that the authored outcome and state clauses refer to the same parsed readout run: the
+outcome clause (`outcomes`), the state rows at each reading (`state_rows`), the semantic rows at the
+implementation `mxChain` (`semantic_rows`), the lowering of the `mxDescending` call to `mxChain` (`lower`),
+and the rows of the parsed call (`parsed_rows`), also at the absolute context where literal gadget calls are
+lowered at offset zero (`absoluteContext`, `absolute_parsed_rows`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! The authored outcome and state clauses refer to the same parsed readout run. -/
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -32,7 +40,7 @@ theorem outcomes (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     RecordPlacement.relative_range_wires _ _ _ _ _ _ _ hb hlo hhi
   have vm := valN_toN (var_value (F + 2) c v hc "mr" (by simp [names]))
   have vp : SExpr.evalF defs (F + 2) c bound = ((2 ^ v "W" : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (var_value _ _ v hc _ (by simp [names]))
   let m : Fin (2 ^ v "W") := ⟨v "mr", hm⟩
   have hp := ReadoutGraphDensity.uniform F c v hc hg.stride_pos hg.data_fit hg.record_fit
@@ -40,7 +48,7 @@ theorem outcomes (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   unfold specOutcomes
   rw [ReadoutGraphSourceCheck.outcome]
   change (bandReadsProb _ _ _ _).re = (SExpr.evalF _ _ _ _).re
-  rw [hw, vm, hp, HoareReadoutContracts.evalF_div_any, evalF_lit_any, vp]
+  rw [hw, vm, hp, evalF_div_any, evalF_lit_any, vp]
   norm_cast
 
 theorem at_row (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
@@ -84,7 +92,7 @@ theorem state_rows (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   have hb : m < 2 ^ v "W" := by
     rw [bound] at hm
     rwa [valN_toN (valN_pow defs (F + 2) c (.lit 2) (.var "W") 2 (v "W")
-      (valN_lit _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
+      (evalF_lit_any _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
   simpa only [values, if_false, if_true, String.reduceEq] using
     ReadoutGraphSource.row_at F (reading c m a b) (values v m) (reading_values c v hc m a b)
       hr hb hreq
@@ -99,7 +107,7 @@ theorem semantic_rows (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   have hb : m < 2 ^ v "W" := by
     rw [bound] at hm
     rwa [valN_toN (valN_pow defs (F + 2) c (.lit 2) (.var "W") 2 (v "W")
-      (valN_lit _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
+      (evalF_lit_any _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
   simpa only [values, if_false, if_true, String.reduceEq] using
     at_row F (reading c m a b) (values v m) (reading_values c v hc m a b) hr hb hreq
 

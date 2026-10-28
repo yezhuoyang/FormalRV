@@ -1,9 +1,15 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProgramComposition
 import FormalRV.QParamSpecPPM.Regions.ApproximateRegionBackward
 
-/-! The other two production loop orders. The right-associated form changes command syntax
-but not execution order. Descending loops execute high resource indices first and therefore use
-the stronger local preservation contract for both earlier and later disjoint record intervals. -/
+/-!
+# Right-associated and descending production loops
+
+This module covers the other two production loop orders. The right-associated form
+(`region_foldr`, `Packet.forRangeH`) changes command syntax but not execution order. Descending loops
+execute high resource indices first and therefore use the stronger local preservation contract for both
+earlier and later disjoint record intervals (`BackwardPacket`, `BackwardPacket.toPacket`,
+`BackwardPacket.forRangeDown`).
+-/
 
 set_option autoImplicit false
 

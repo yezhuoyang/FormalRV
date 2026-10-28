@@ -1,14 +1,23 @@
-/- WindowedShorConnection — Â§5d foundational atoms for swap involutivity.
-   Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.Residual
 
-namespace FormalRV.BQAlgo.WindowedShorConnection
+/-!
+# The windowed SWAP loader is an involution
+
+This module proves the atoms for SWAP involutivity: a `qubit_swap` is an involution
+(`qubit_swap_involutive`), commutes with a disjoint update (`qubit_swap_update_comm`) and with a
+disjoint swap (`qubit_swap_comm`), and the SWAP loader commutes with disjoint updates and swaps
+(`windowedSwapLoadAdapter_update_frame`, `windowedSwapLoadAdapter_comm_swap`). From them
+`windowedSwapLoadAdapter_involutive` shows the loader is its own inverse, and
+`windowed_unload_concrete` closes the unload step of the in-place multiplier at the concrete layout.
+-/
+
+namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open VerifiedShor
-open VerifiedShor.Windowed
+open FormalRV.Arithmetic
+open FormalRV.Shor.VerifiedShor
+open FormalRV.Shor.VerifiedShor.Windowed
 
 /-! ## §5d. Foundational atoms for `windowedSwapLoadAdapter_involutive`.
 
@@ -240,4 +249,4 @@ theorem windowed_unload_concrete (bits anc y : Nat)
       g)
 
 
-end FormalRV.BQAlgo.WindowedShorConnection
+end FormalRV.Arithmetic.WindowedShorConnection

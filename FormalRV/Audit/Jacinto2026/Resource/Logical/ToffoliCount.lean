@@ -254,7 +254,7 @@ theorem gidneyForwardProp_placed (f : Nat) (env lenv : VarEnv) (a b mE : GExpr) 
     show f + 7 = (f + 6) + 1 from rfl, FormalRV.QParam.elab_forRange]
   show (unrollAsc _ (mE.eval env aenv)).costN? 0 lenv aenv = _
   rw [hmE]
-  refine Eq.trans (FormalRV.Examples.MeasAdder.Spec.cost_unrollAsc_head_rest lenv aenv 0
+  refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest lenv aenv 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ j) ?_
   · rw [show f + 6 = (f + 5) + 1 from rfl, FormalRV.QParam.elab_ite,
       if_neg (show ¬ (GPred.nonzero (.var "i")).eval (("i", (GExpr.lit 0).eval env aenv + 0) :: env) aenv
@@ -1009,7 +1009,7 @@ theorem jcRecycled_toff (v : String → Nat) (F : Nat) (hF : multAddK v + 40 ≤
 theorem jcProgram_is_the_call :
     jcProgram = Circ.call "jcRecycled" [.add (.var "tBase") (.var "bits")] (MapExpr.gen (.var "#i")) := rfl
 
-/-- ★★ **The parsed program prices, and its Toffoli field is `jcT`**, at every point whose
+/-- **The parsed program prices, and its Toffoli field is `jcT`**, at every point whose
 environment reads `v` and whose register has at least two bits. -/
 theorem jacinto_toffoli (v : String → Nat) (F : Nat) (hF : multAddK v + 40 ≤ F) (env lenv : VarEnv)
     (hv : Globals env aenv v) (hbits : 2 ≤ v "bits") :
@@ -1041,7 +1041,7 @@ theorem coset_at_point (v : String → Nat) (hv : MonolithicPoint v) : cosetT v 
   simp only [hodd, pow_zero, Nat.one_mul, h8]
   decide
 
-/-- ★★★ **At the monolithic point the parsed source has 1,591,270,802 Toffolis**: 606 windowed
+/-- **At the monolithic point the parsed source has 1,591,270,802 Toffolis**: 606 windowed
 multiplications of `2 · (415 · 3,158 + 2,168)` and two coset initialisers of 116,173.  The paper's
 own formulas give about `1.590 × 10⁹` (App. J states "on the order of 10¹⁰", finding J5). -/
 theorem jacinto_toffoli_at_point (v : String → Nat) (hv : MonolithicPoint v) : jcT v = 1591270802 := by
@@ -1050,7 +1050,7 @@ theorem jacinto_toffoli_at_point (v : String → Nat) (hv : MonolithicPoint v) :
   obtain ⟨-, -, -, -, h5, h6, -, -⟩ := hv
   simp only [jcT, multAddT, hs, hl, hc, h5, h6]
 
-/-- ★★★ The elaborated parsed program at the monolithic point prices with that Toffoli field. -/
+/-- The elaborated parsed program at the monolithic point prices with that Toffoli field. -/
 theorem jacinto_toffoli_monolithic (v : String → Nat) (hv : MonolithicPoint v) (F : Nat)
     (hF : 200 ≤ F) (env lenv : VarEnv) (hg : Globals env aenv v) :
     ∃ c : Cost, (elabAt jcGadgets aenv F env jcProgram).costN? 0 lenv aenv = some c

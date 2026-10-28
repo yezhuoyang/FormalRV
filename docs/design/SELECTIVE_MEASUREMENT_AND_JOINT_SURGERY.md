@@ -2,8 +2,8 @@
 
 Status 2026-09-28: approved by the owner (§5) and implemented as general compiler passes. There is no new
 machine service. The passes are in the main compiler (`compiler/lib`, applied 2026-09-28, uncommitted), all opt-in;
-default output is byte-identical to before (`compiler/_scratch/cx_tree/PORTING.md` §7). Lean: one additive
-leaf module (§2.6). No existing Lean declaration is changed.
+default output is byte-identical to before. Lean: one additive leaf module (§2.6). No existing Lean
+declaration is changed.
 
 ## 0. What is proposed
 
@@ -23,10 +23,11 @@ paper.
   (`FormalRV/QParamQEC/File.lean`, `QEC/Semantics/BatchSem.lean`).
 - R2 refuses both (`rules2.ml`) because they carry no ancilla, check or outcome descriptor. The additions
   here bring them back with full descriptors.
-- `FORMALRV_AUTOCCZ` (`compiler/_scratch/ge_perf_tree2`, owner-approved 2026-09-26; being ported) also removes
+- `FORMALRV_AUTOCCZ` (owner-approved 2026-09-26; being ported from a scratch tree, now the optional pass
+  `autoccz` in `compiler/lib/qppm_to_qec/optional_passes.ml`) also removes
   the CCZ fix-ups from the data. It uses an AutoCCZ state (Gidney & Fowler 2019): 9 magic blocks, each fix-up a
   destructive single-block readout in a record-chosen basis. The twist of §2.3 uses 3 blocks and record-selected
-  readouts. The two trade factory output against readout surgeries; porting notes in `compiler/_scratch/cx_tree/PORTING.md`.
+  readouts. The two trade factory output against readout surgeries.
 
 ## 1. Why these two
 
@@ -136,8 +137,7 @@ This is exp(−iπ/8·P) on every branch. It replaces ppmc's form, `when m[r0]: 
 second surgery on the data.
 
 **(CCZ) CCZ-state teleportation with twisted readouts.** This is the CZ-conjugated basis of `measureSel2`.
-It is verified here on all 64 branches: `scratchpad/ccztwist.py`, reproduced in
-`compiler/_scratch/qopt/tests`.
+It is verified on all 64 branches by a scratch script.
 ```
 M(Z_a Z_x) -> ma;  M(Z_b Z_y) -> mb;  M(Z_c Z_z) -> mc
 measure X x Z y^mc Z z^mb -> sx
@@ -186,9 +186,9 @@ selector's decode precedes the merge, through the existing `require_addressed_de
 
 ### 2.6 Lean: an additive leaf module
 
-`FormalRV/PPM/Semantics/SelectedMeasurement.lean` (namespace `FormalRV.PPM.Prog`) is not imported by the
-aggregator, so no existing module rebuilds. `lake build FormalRV.PPM.Semantics.SelectedMeasurement` succeeds
-(8 jobs, no warnings), and its theorems use only `propext` and `Quot.sound`:
+`FormalRV/PPM/Semantics/SelectedMeasurement.lean` (namespace `FormalRV.PPM.Prog`) was never imported by a
+build target and was archived with the other unbuilt modules in commit a3fb04978; restore it from there. Its
+theorems used only `propext` and `Quot.sound`:
 - `SelFactor`, `selectedProduct` and `stepSelected`: a selected measurement is the ground executor's own
   `measure` of the product selected by the outcomes recorded so far (§2.2).
 - `stepSelected_eq_measureSel`: with one selector group it steps exactly as `measureSel` (the X/Y readout of
@@ -337,8 +337,7 @@ block stay concurrent as the paper writes them. That is the granted assumption H
 | CCZ/Toffoli in lookups and adders (all three papers) | CCZ coupling + 3 guarded CZ/CX fix-up layers on data | CCZ coupling; twisted readouts on the magic block | — |
 | Parallel Toffoli layers on LP blocks (CainXu, qLDPC papers) | VM refuses (the paper's H4) | — | granted as H4 and reported; withheld by `PAR_SERIAL_SHARED` (kernel ×14.7) |
 
-**Measured on the CainXu lookup-addition kernel** (`te/sw/g31_base`, `g33_tw`, `g33_b`; compiler cx31/cx33; full
-ledger in `compiler/_scratch/cainxu-sys-20260926/te/GAP_LEDGER.md` v4):
+**Measured on the CainXu lookup-addition kernel** (`te/sw/g31_base`, `g33_tw`, `g33_b`; compiler cx31/cx33):
 
 | Kernel | Per lookup-addition | Modexp | × claim |
 |---|---|---|---|

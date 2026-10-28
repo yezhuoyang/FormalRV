@@ -1,6 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.QParam.ExE_Loops
+import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge
 
 /-!
 # The measured Gidney adder on three separate registers, as commands
@@ -115,7 +115,7 @@ noncomputable def revCom (n r : Nat) : BaseCom dim :=
     (Com.useq (comAsc (fun k ↦ revInt dim aB bB cB (n - 2 - k) (r + 1 + k)) (n - 2))
       (revFirst dim aB bB cB (r + n - 1)))
 
-/-- ★ **The measured adder with its carry tail**: the target on `[bB, bB + L)` becomes the sum
+/-- **The measured adder with its carry tail**: the target on `[bB, bB + L)` becomes the sum
 with the `n`-bit addend modulo `2^L`; records `[r0, r0 + L - 1)`. -/
 noncomputable def adderCom (n L r0 : Nat) : BaseCom dim :=
   Com.useq (fwdCom dim aB bB cB n)

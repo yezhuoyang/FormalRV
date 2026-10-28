@@ -1,8 +1,13 @@
 import FormalRV.Compile.Execution.ObservedPreparationExecution
 
 /-!
-Concrete finite Kraus diagrams for active-register replacement. They account for arbitrary
-entanglement with discarded old registers, and contain no channel-equality assumptions.
+# Kraus diagrams for active-register replacement
+
+This module gives concrete finite Kraus diagrams for active-register replacement: `discardRight`,
+`discardMiddle` and `reset` with their runs, the composite `reset_rebind_diagram`, and the relabelling
+`transport` and `transport_diagram` of virtual basis coordinates. They account for arbitrary entanglement with
+discarded old registers and contain no channel-equality assumptions. `logical_carrier_operator` shows that
+canonical logical carriers are exactly the transported reset Kraus matrices.
 -/
 
 namespace FormalRV.Compile.PreparationLayout

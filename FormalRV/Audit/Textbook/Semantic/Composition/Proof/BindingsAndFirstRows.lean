@@ -1,0 +1,712 @@
+import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.QParamSpec.QParam.QParamFromProg
+import FormalRV.QParamSpec.FromProg
+-- THE RELEASE CALCULUS.  `measurePhase` (§17) is a measure-and-fix-up band, which is exactly
+--    what `FormalRV.Examples.Grover.Readout.ez_recordBandAt` is about.  Do NOT re-derive it here — the same import
+--    is what `Corpus/MeasAdder/Proof.lean` and `Corpus/Primer/Proof.lean` already do.
+import FormalRV.Examples.Grover.Readout
+-- THE PREVIOUS DESIGN'S VERIFIED ARITHMETIC.  `Shor.prog`'s `MAJ`/`majChain`/
+--    `umaChainRev`/`adder` ARE the Cuccaro tree; reuse it, never re-derive it.
+import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
+-- for `cuccaro_target_val_testBit` / `cuccaro_read_val_testBit`: the BITWISE form
+-- the corpus's `ensures` cells are written in.
+import FormalRV.Arithmetic.Adder.Cuccaro
+-- for `cuccaro_maj_chain_inv` and `_after_chain_eq_id` — the INVERSE chain lives here,
+-- not in `CuccaroFull.lean` alongside the forward one.
+import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
+import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
+import FormalRV.Arithmetic.BitReverseVal
+import FormalRV.Arithmetic.ModMult.ModMultCorrectness
+import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
+import FormalRV.QParamSpec.ExprLemmas
+import FormalRV.QParamSpec.Basis.Readout.IQFTLadder
+import FormalRV.Arithmetic.Corpus.CorpusArithCuccaroRail
+import FormalRV.Shor.ProgramAdapters.Equiv
+
+/-!
+# `Shor.prog` bound to Lean, its pins and its first rows
+
+The program half `shGadgets` (`prog_env`, 25 gadgets, `shGadgets_count`) and the `define` table
+`shDefs` read from `FormalRV/Examples/Shor/Shor.prog`; the 26 spec blocks (`shShorReq`,
+`shModMulMCPReq`, `shCAddModNReq`, `shAdderReq` and the rest) with their `rfl` presence pins; and
+the first basis rows through `BasisRail.specTriple_of_basis_relabel`: `swapW_correct`,
+`qubitSwapW_correct`, `shMaj_correct`, `uma_correct` and `majinv_correct`, with the two value lemmas
+every `⊕`/`*` ensures uses.
+-/
+
+open FormalRV.QParamSpec.BasisZeroAt
+open FormalRV.QParamSpec.BasisAncillaFreshness
+
+namespace FormalRV.QParamSpec.CorpusShor
+
+open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Shor.Program.GateLang
+open FormalRV.Framework
+open FormalRV.QParamSpec.BasisRail
+
+/-! ## §1 The program and spec halves, from the file
+
+REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
+dependency. After editing `Shor.prog`, change THIS file (not just `touch` it: lake hashes
+content) or the constants below silently keep the OLD parse. -/
+
+prog_env shGadgets from "FormalRV/Examples/Shor/Shor.prog"
+qparmspec_defs shDefs from "FormalRV/Examples/Shor/Shor.prog"
+
+/-! ## §2 The twenty-six blocks -/
+
+qparmspec_def shShorReq from "FormalRV/Examples/Shor/Shor.prog" for "shor"
+qparmspec_def shNparHReq from "FormalRV/Examples/Shor/Shor.prog" for "nparH"
+qparmspec_def shModMulMCPReq from "FormalRV/Examples/Shor/Shor.prog" for "modMulMCP"
+qparmspec_def shModMulInPlaceReq from "FormalRV/Examples/Shor/Shor.prog" for "modMulInPlace"
+qparmspec_def shModMulConstReq from "FormalRV/Examples/Shor/Shor.prog" for "modMulConst"
+qparmspec_def shCAddModNReq from "FormalRV/Examples/Shor/Shor.prog" for "cAddModN"
+qparmspec_def shCondAddReq from "FormalRV/Examples/Shor/Shor.prog" for "condAdd"
+qparmspec_def shAdderReq from "FormalRV/Examples/Shor/Shor.prog" for "adder"
+qparmspec_def shMajChainReq from "FormalRV/Examples/Shor/Shor.prog" for "majChain"
+qparmspec_def shMAJReq from "FormalRV/Examples/Shor/Shor.prog" for "MAJ"
+qparmspec_def shUmaChainRevReq from "FormalRV/Examples/Shor/Shor.prog" for "umaChainRev"
+qparmspec_def shUMAReq from "FormalRV/Examples/Shor/Shor.prog" for "UMA"
+qparmspec_def shCompareConstReq from "FormalRV/Examples/Shor/Shor.prog" for "compareConst"
+qparmspec_def shCondSubReq from "FormalRV/Examples/Shor/Shor.prog" for "condSub"
+qparmspec_def shCtrlCompareReq from "FormalRV/Examples/Shor/Shor.prog" for "ctrlCompare"
+qparmspec_def shQftInvReq from "FormalRV/Examples/Shor/Shor.prog" for "qftInv"
+qparmspec_def shSwapWReq from "FormalRV/Examples/Shor/Shor.prog" for "swapW"
+qparmspec_def shMeasurePhaseReq from "FormalRV/Examples/Shor/Shor.prog" for "measurePhase"
+qparmspec_def shQubitSwapReq from "FormalRV/Examples/Shor/Shor.prog" for "qubitSwap"
+qparmspec_def shRevRegSwapReq from "FormalRV/Examples/Shor/Shor.prog" for "revRegSwap"
+qparmspec_def shEncodeAdapterReq from "FormalRV/Examples/Shor/Shor.prog" for "encodeAdapter"
+qparmspec_def shPrepMaskedReq from "FormalRV/Examples/Shor/Shor.prog" for "prepMasked"
+qparmspec_def shPrepConstReq from "FormalRV/Examples/Shor/Shor.prog" for "prepConst"
+qparmspec_def shSwapAccMultReq from "FormalRV/Examples/Shor/Shor.prog" for "swapAccMult"
+qparmspec_def shMajChainInvReq from "FormalRV/Examples/Shor/Shor.prog" for "majChainInv"
+qparmspec_def shMAJinvReq from "FormalRV/Examples/Shor/Shor.prog" for "MAJinv"
+
+/-! ## §3 The pins -/
+
+theorem shGadgets_count : shGadgets.length = 25 := rfl
+
+theorem shShorReq_present : (shShorReq.assumes.isSome && shShorReq.ensures.isSome) = true := rfl
+theorem shNparHReq_present : (shNparHReq.assumes.isSome && shNparHReq.ensures.isSome) = true := rfl
+theorem shModMulMCPReq_present : (shModMulMCPReq.assumes.isSome && shModMulMCPReq.ensures.isSome) = true := rfl
+theorem shModMulInPlaceReq_present : (shModMulInPlaceReq.assumes.isSome && shModMulInPlaceReq.ensures.isSome) = true := rfl
+theorem shModMulConstReq_present : (shModMulConstReq.assumes.isSome && shModMulConstReq.ensures.isSome) = true := rfl
+theorem shCAddModNReq_present : (shCAddModNReq.assumes.isSome && shCAddModNReq.ensures.isSome) = true := rfl
+theorem shCondAddReq_present : (shCondAddReq.assumes.isSome && shCondAddReq.ensures.isSome) = true := rfl
+theorem shAdderReq_present : (shAdderReq.assumes.isSome && shAdderReq.ensures.isSome) = true := rfl
+theorem shMajChainReq_present : (shMajChainReq.assumes.isSome && shMajChainReq.ensures.isSome) = true := rfl
+theorem shMAJReq_present : (shMAJReq.assumes.isSome && shMAJReq.ensures.isSome) = true := rfl
+theorem shUmaChainRevReq_present : (shUmaChainRevReq.assumes.isSome && shUmaChainRevReq.ensures.isSome) = true := rfl
+theorem shUMAReq_present : (shUMAReq.assumes.isSome && shUMAReq.ensures.isSome) = true := rfl
+theorem shCompareConstReq_present : (shCompareConstReq.assumes.isSome && shCompareConstReq.ensures.isSome) = true := rfl
+theorem shCondSubReq_present : (shCondSubReq.assumes.isSome && shCondSubReq.ensures.isSome) = true := rfl
+theorem shCtrlCompareReq_present : (shCtrlCompareReq.assumes.isSome && shCtrlCompareReq.ensures.isSome) = true := rfl
+theorem shQftInvReq_present : (shQftInvReq.assumes.isSome && shQftInvReq.ensures.isSome) = true := rfl
+theorem shSwapWReq_present : (shSwapWReq.assumes.isSome && shSwapWReq.ensures.isSome) = true := rfl
+theorem shMeasurePhaseReq_present : (shMeasurePhaseReq.assumes.isSome && shMeasurePhaseReq.ensures.isSome) = true := rfl
+theorem shQubitSwapReq_present : (shQubitSwapReq.assumes.isSome && shQubitSwapReq.ensures.isSome) = true := rfl
+theorem shRevRegSwapReq_present : (shRevRegSwapReq.assumes.isSome && shRevRegSwapReq.ensures.isSome) = true := rfl
+theorem shEncodeAdapterReq_present : (shEncodeAdapterReq.assumes.isSome && shEncodeAdapterReq.ensures.isSome) = true := rfl
+theorem shPrepMaskedReq_present : (shPrepMaskedReq.assumes.isSome && shPrepMaskedReq.ensures.isSome) = true := rfl
+theorem shPrepConstReq_present : (shPrepConstReq.assumes.isSome && shPrepConstReq.ensures.isSome) = true := rfl
+theorem shSwapAccMultReq_present : (shSwapAccMultReq.assumes.isSome && shSwapAccMultReq.ensures.isSome) = true := rfl
+theorem shMajChainInvReq_present : (shMajChainInvReq.assumes.isSome && shMajChainInvReq.ensures.isSome) = true := rfl
+theorem shMAJinvReq_present : (shMAJinvReq.assumes.isSome && shMAJinvReq.ensures.isSome) = true := rfl
+
+/-! ## §4 The first Shor rows, discharged
+
+Three cells, all `basis → basis`, all through `BasisRail.specTriple_of_basis_relabel`.
+`swapW` and `qubitSwap` are the same three-CNOT cell under two names; `MAJ` is the primer's cell
+with `cw` for `cin` and its `define` table taken from THIS file (`shDefs`).
+
+These rows are the reason `Shor.prog`'s seventeen bad wire references were found: the
+lowering pins below do not hold against the old bodies.  `MAJ` lowered to `CCX (off+A) (off+B) 0`
+— carry wire pinned to qubit 0 — and `shMaj_lower` is what refused it.
+
+AND A BUILD TRAP: a `.prog` edit does NOT invalidate this module's olean, and `lake` hashes
+CONTENT so a bare `touch` does not either.  The pins passed against a STALE parse until this file
+itself was changed. -/
+
+open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+
+theorem swapW_binders : shSwapWReq.binders
+    = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
+theorem swapW_assumes : shSwapWReq.assumes
+    = some { ket := .w (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                                (.ketE (.var "v") (.one .q (.var "b")))) } := rfl
+theorem swapW_ensures : shSwapWReq.ensures
+    = some { ket := .w (.tensor (.ketE (.var "v") (.one .q (.var "a")))
+                                (.ketE (.var "u") (.one .q (.var "b")))) } := rfl
+theorem swapW_lower (dim A B off : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("a",A),("b",B)]
+        (Circ.call "swapW" [GExpr.var "a", GExpr.var "b"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (off+A) (off+B)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+B) (off+A)))
+                          (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
+
+set_option maxHeartbeats 1000000 in
+theorem swapW_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
+    (hA : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
+            ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
+            ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "b")) = B)
+    (hAd : A < dim) (hBd : B < dim) (hne : A ≠ B) :
+    specTriple shSwapWReq de fuel c dim
+      (Com.useq (Com.embedU (BaseUCom.CNOT A B))
+        (Com.useq (Com.embedU (BaseUCom.CNOT B A))
+                  (Com.embedU (BaseUCom.CNOT A B)))) := by
+  refine specTriple_of_basis_relabel shSwapWReq de fuel c dim _ _ _
+    (fun c' => setAt (setAt (fun _ => false) A
+                  (Nat.testBit (toN (SExpr.evalF de fuel c' (SExpr.var "v"))) 0))
+                B (Nat.testBit (toN (SExpr.evalF de fuel c' (SExpr.var "u"))) 0))
+    swapW_assumes swapW_ensures rfl rfl ?_
+  rw [swapW_binders]
+  intro ju hju jv hjv
+  set cc := (c.withVar "u" (ju : ℂ)).withVar "v" (jv : ℂ) with hcc
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have hu : toN (SExpr.evalF de fuel cc (SExpr.var "u")) = ju := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar, rt]
+  have hv : toN (SExpr.evalF de fuel cc (SExpr.var "v")) = jv := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar, rt]
+  have hwa : Band.wires de fuel cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires de fuel cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwa, hwb, hu, hv, List.zipIdx, List.map, List.cons_append,
+               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl
+    · exact ⟨hAd, by simp [setAt, hne, hu, hv]⟩
+    · exact ⟨hBd, by simp [setAt, hu, hv]⟩
+  · have hin : basisOf de fuel cc (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                    (.ketE (.var "v") (.one .q (.var "b")))) (fun _ => false)
+        = setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) := by
+      simp [basisOf, writeBits, hwa, hwb, hu, hv, List.zipIdx]
+    rw [hin]
+    simp only [hu, hv]
+    show c_eval (Com.embedU (BaseUCom.CNOT A B))
+           (c_eval (Com.embedU (BaseUCom.CNOT B A))
+             (c_eval (Com.embedU (BaseUCom.CNOT A B))
+               (f_to_vec dim _ * (f_to_vec dim _)ᴴ))) = _
+    set g := setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) with hgd
+    rw [c_eval_cx_basis dim A B hAd hBd hne g]
+    set f1 := update g B (xor (g B) (g A)) with hf1
+    rw [c_eval_cx_basis dim B A hBd hAd (Ne.symm hne) f1]
+    set f2 := update f1 A (xor (f1 A) (f1 B)) with hf2
+    rw [c_eval_cx_basis dim A B hAd hBd hne f2]
+    have hfin : update f2 B (xor (f2 B) (f2 A))
+        = setAt (setAt (fun _ => false) A (Nat.testBit jv 0)) B (Nat.testBit ju 0) := by
+      -- the swap's middle wire cancels: `x ⊕ (y ⊕ x) = y`, total on Bool
+      have bx : ∀ x y : Bool, (x ^^ (y ^^ x)) = y := by decide
+      have by' : ∀ x y : Bool, ((y ^^ x) ^^ y) = x := by decide
+      funext k
+      simp only [hf2, hf1, hgd, update, setAt]
+      by_cases h0 : k = A <;> by_cases h1 : k = B <;>
+        simp [h0, h1, hne, Ne.symm hne, bx, by']
+    rw [hfin]
+    rfl
+
+theorem qubitSwapW_binders : shQubitSwapReq.binders
+    = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
+theorem qubitSwapW_assumes : shQubitSwapReq.assumes
+    = some { ket := .w (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                                (.ketE (.var "v") (.one .q (.var "b")))) } := rfl
+theorem qubitSwapW_ensures : shQubitSwapReq.ensures
+    = some { ket := .w (.tensor (.ketE (.var "v") (.one .q (.var "a")))
+                                (.ketE (.var "u") (.one .q (.var "b")))) } := rfl
+theorem qubitSwapW_lower (dim A B off : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("a",A),("b",B)]
+        (Circ.call "qubitSwap" [GExpr.var "a", GExpr.var "b"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (off+A) (off+B)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+B) (off+A)))
+                          (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
+
+set_option maxHeartbeats 1000000 in
+theorem qubitSwapW_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
+    (hA : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
+            ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
+            ((c.withVar "u" z1).withVar "v" z2) (SExpr.var "b")) = B)
+    (hAd : A < dim) (hBd : B < dim) (hne : A ≠ B) :
+    specTriple shQubitSwapReq de fuel c dim
+      (Com.useq (Com.embedU (BaseUCom.CNOT A B))
+        (Com.useq (Com.embedU (BaseUCom.CNOT B A))
+                  (Com.embedU (BaseUCom.CNOT A B)))) := by
+  refine specTriple_of_basis_relabel shQubitSwapReq de fuel c dim _ _ _
+    (fun c' => setAt (setAt (fun _ => false) A
+                  (Nat.testBit (toN (SExpr.evalF de fuel c' (SExpr.var "v"))) 0))
+                B (Nat.testBit (toN (SExpr.evalF de fuel c' (SExpr.var "u"))) 0))
+    qubitSwapW_assumes qubitSwapW_ensures rfl rfl ?_
+  rw [qubitSwapW_binders]
+  intro ju hju jv hjv
+  set cc := (c.withVar "u" (ju : ℂ)).withVar "v" (jv : ℂ) with hcc
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have hu : toN (SExpr.evalF de fuel cc (SExpr.var "u")) = ju := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar, rt]
+  have hv : toN (SExpr.evalF de fuel cc (SExpr.var "v")) = jv := by
+    simp only [SExpr.evalF, hcc]; simp [Ctx.withVar, Ctx.lookupVar, rt]
+  have hwa : Band.wires de fuel cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires de fuel cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwa, hwb, hu, hv, List.zipIdx, List.map, List.cons_append,
+               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl
+    · exact ⟨hAd, by simp [setAt, hne, hu, hv]⟩
+    · exact ⟨hBd, by simp [setAt, hu, hv]⟩
+  · have hin : basisOf de fuel cc (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                    (.ketE (.var "v") (.one .q (.var "b")))) (fun _ => false)
+        = setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) := by
+      simp [basisOf, writeBits, hwa, hwb, hu, hv, List.zipIdx]
+    rw [hin]
+    simp only [hu, hv]
+    show c_eval (Com.embedU (BaseUCom.CNOT A B))
+           (c_eval (Com.embedU (BaseUCom.CNOT B A))
+             (c_eval (Com.embedU (BaseUCom.CNOT A B))
+               (f_to_vec dim _ * (f_to_vec dim _)ᴴ))) = _
+    set g := setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0) with hgd
+    rw [c_eval_cx_basis dim A B hAd hBd hne g]
+    set f1 := update g B (xor (g B) (g A)) with hf1
+    rw [c_eval_cx_basis dim B A hBd hAd (Ne.symm hne) f1]
+    set f2 := update f1 A (xor (f1 A) (f1 B)) with hf2
+    rw [c_eval_cx_basis dim A B hAd hBd hne f2]
+    have hfin : update f2 B (xor (f2 B) (f2 A))
+        = setAt (setAt (fun _ => false) A (Nat.testBit jv 0)) B (Nat.testBit ju 0) := by
+      -- the swap's middle wire cancels: `x ⊕ (y ⊕ x) = y`, total on Bool
+      have bx : ∀ x y : Bool, (x ^^ (y ^^ x)) = y := by decide
+      have by' : ∀ x y : Bool, ((y ^^ x) ^^ y) = x := by decide
+      funext k
+      simp only [hf2, hf1, hgd, update, setAt]
+      by_cases h0 : k = A <;> by_cases h1 : k = B <;>
+        simp [h0, h1, hne, Ne.symm hne, bx, by']
+    rw [hfin]
+    rfl
+
+/-! ### MAJ — same cell as the primer's, but its `define` table is `shDefs` -/
+
+theorem shMaj_binders : shMAJReq.binders
+    = [("u", some (.lit 2)), ("v", some (.lit 2)), ("w", some (.lit 2))] := rfl
+theorem shMaj_assumes : shMAJReq.assumes
+    = some { ket := .w (.tensor (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                                         (.ketE (.var "v") (.one .q (.var "b"))))
+                                (.ketE (.var "w") (.one .q (.var "cw")))) } := rfl
+theorem shMaj_ensures : shMAJReq.ensures
+    = some { ket := .w (.tensor (.tensor (.ketE (.xor (.var "u") (.var "w")) (.one .q (.var "a")))
+                                         (.ketE (.xor (.var "v") (.var "w")) (.one .q (.var "b"))))
+                                (.ketE (.app "maj3" [.var "u", .var "v", .var "w"])
+                                       (.one .q (.var "cw")))) } := rfl
+theorem shMaj_lower (dim A B CW off : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("a",A),("b",B),("cw",CW)]
+        (Circ.call "MAJ" [GExpr.var "a", GExpr.var "b", GExpr.var "cw"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B),("cw",CW)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CNOT (off+CW) (off+B)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+CW) (off+A)))
+                          (Com.embedU (BaseUCom.CCX (off+A) (off+B) (off+CW))))) := rfl
+
+theorem shMaj3_lookup : shDefs.find? (fun p => p.1 == "maj3")
+    = some ("maj3", { params := ["u","v","w"],
+                      body := (SExpr.var "w").xor
+                                (SExpr.mul ((SExpr.var "u").xor (SExpr.var "w"))
+                                           ((SExpr.var "v").xor (SExpr.var "w"))) }) := rfl
+
+set_option maxHeartbeats 1000000 in
+theorem shMaj3_unfold (fuel : Nat) (c : Ctx) (a b d : SExpr) :
+    SExpr.evalF shDefs (fuel+1) c (SExpr.app "maj3" [a, b, d])
+      = SExpr.evalF shDefs fuel
+          { c with vars := [("u", SExpr.evalF shDefs fuel c a),
+                            ("v", SExpr.evalF shDefs fuel c b),
+                            ("w", SExpr.evalF shDefs fuel c d)] ++ c.vars }
+          ((SExpr.var "w").xor
+            (SExpr.mul ((SExpr.var "u").xor (SExpr.var "w"))
+                       ((SExpr.var "v").xor (SExpr.var "w")))) := by
+  conv_lhs => rw [SExpr.evalF]
+  rw [shMaj3_lookup]
+  rfl
+
+set_option maxHeartbeats 1000000 in
+theorem shMaj3_value (F : Nat) (c : Ctx) (ju jv jw : Nat)
+    (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ)) (hw : c.lookupVar "w" = (jw:ℂ)) :
+    toN (SExpr.evalF shDefs (F+1) c (SExpr.app "maj3" [.var "u", .var "v", .var "w"]))
+      = Nat.xor jw ((Nat.xor ju jw) * (Nat.xor jv jw)) := by
+  rw [shMaj3_unfold]
+  simp only [SExpr.evalF, majctx_u, majctx_v, majctx_w, hu, hv, hw]
+  norm_num [toN, toI]
+  congr 1
+  rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
+
+set_option maxHeartbeats 2000000 in
+theorem shMaj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
+    (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF shDefs (F+1)
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF shDefs (F+1)
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "b")) = B)
+    (hC : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF shDefs (F+1)
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "cw")) = CIN)
+    (hAd : A < dim) (hBd : B < dim) (hCd : CIN < dim)
+    (hAB : A ≠ B) (hAC : A ≠ CIN) (hBC : B ≠ CIN) :
+    specTriple shMAJReq shDefs (F+1) c dim
+      (Com.useq (Com.embedU (BaseUCom.CNOT CIN B))
+        (Com.useq (Com.embedU (BaseUCom.CNOT CIN A))
+                  (Com.embedU (BaseUCom.CCX A B CIN)))) := by
+  unfold specTriple
+  rw [shMaj_binders]
+  intro ju hju jv hjv jw hjw
+  show (match shMAJReq.assumes, shMAJReq.ensures with
+        | some pre, some post => _
+        | _, _ => False)
+  rw [shMaj_assumes, shMaj_ensures]
+  simp only [Assertion.asWriter, underBinders, Assertion.toVec]
+  rw [toVec_of_isBasis _ _ _ _ _ (by rfl)]
+  set cc := ((c.withVar "u" (ju:ℂ)).withVar "v" (jv:ℂ)).withVar "w" (jw:ℂ) with hcc
+  -- the three binder bounds, as plain numerals
+  have h2 : ∀ (cx : Ctx), toN (SExpr.evalF shDefs (F+1) cx (SExpr.lit 2)) = 2 := by
+    intro cx; simp [SExpr.evalF, toN, toI]
+  rw [h2] at hju hjv hjw
+  -- the three binder values, read back out of the context
+  have hlu : cc.lookupVar "u" = (ju:ℂ) := by rw [hcc]; rfl
+  have hlv : cc.lookupVar "v" = (jv:ℂ) := by rw [hcc]; rfl
+  have hlw : cc.lookupVar "w" = (jw:ℂ) := by rw [hcc]; rfl
+  have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
+  have hu : toN (SExpr.evalF shDefs (F+1) cc (SExpr.var "u")) = ju := by
+    simp only [SExpr.evalF, hlu]; exact rt ju
+  have hv : toN (SExpr.evalF shDefs (F+1) cc (SExpr.var "v")) = jv := by
+    simp only [SExpr.evalF, hlv]; exact rt jv
+  have hw : toN (SExpr.evalF shDefs (F+1) cc (SExpr.var "w")) = jw := by
+    simp only [SExpr.evalF, hlw]; exact rt jw
+  -- the three bands
+  have hwa : Band.wires shDefs (F+1) cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires shDefs (F+1) cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  have hwc : Band.wires shDefs (F+1) cc (Band.one Space.q (SExpr.var "cw")) = [CIN] := by
+    simp [Band.wires, hcc, hC]
+  have hgdef : basisOf shDefs (F+1) cc
+      ((Writer.tensor (Writer.ketE (SExpr.var "u") (Band.one Space.q (SExpr.var "a")))
+                      (Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.var "b")))).tensor
+        (Writer.ketE (SExpr.var "w") (Band.one Space.q (SExpr.var "cw")))) (fun _ => false)
+      = setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+              CIN (Nat.testBit jw 0) := by
+    simp [basisOf, writeBits, hwa, hwb, hwc, hu, hv, hw, List.zipIdx]
+  rw [hgdef]
+  set g := setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+             CIN (Nat.testBit jw 0) with hg
+  have hgA : g A = Nat.testBit ju 0 := by simp [hg, setAt, hAB, hAC]
+  have hgB : g B = Nat.testBit jv 0 := by simp [hg, setAt, hBC]
+  have hgC : g CIN = Nat.testBit jw 0 := by simp [hg, setAt]
+  show satisfiesWriter shDefs (F+1) cc dim _
+      (c_eval (Com.embedU (BaseUCom.CCX A B CIN))
+        (c_eval (Com.embedU (BaseUCom.CNOT CIN A))
+          (c_eval (Com.embedU (BaseUCom.CNOT CIN B)) _)))
+  rw [c_eval_cx_basis dim CIN B hCd hBd (Ne.symm hBC) g]
+  set f1 := update g B (xor (g B) (g CIN)) with hf1
+  rw [c_eval_cx_basis dim CIN A hCd hAd (Ne.symm hAC) f1]
+  set f2 := update f1 A (xor (f1 A) (f1 CIN)) with hf2
+  rw [c_eval_ccx_basis dim A B CIN hAd hBd hCd hAB hAC hBC f2]
+  set f3 := update f2 CIN (xor (f2 CIN) (f2 A && f2 B)) with hf3
+  have hf3A : f3 A = xor (Nat.testBit ju 0) (Nat.testBit jw 0) := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+  have hf3B : f3 B = xor (Nat.testBit jv 0) (Nat.testBit jw 0) := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+  have hf3C : f3 CIN = xor (Nat.testBit jw 0)
+      ((xor (Nat.testBit ju 0) (Nat.testBit jw 0)) && (xor (Nat.testBit jv 0) (Nat.testBit jw 0))) := by
+    simp only [hf3, hf2, hf1, update]
+    simp [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC, hgA, hgB, hgC]
+  refine satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _) ?_
+  show Writer.proj shDefs (F+1) cc dim _ * _ = _
+  rw [writer_tensor_is_mul, writer_tensor_is_mul,
+      writer_ketE_is_padBand, writer_ketE_is_padBand, writer_ketE_is_padBand, hwa, hwb, hwc]
+  simp only [padBand, List.zipIdx, List.foldl, one_mul]
+  -- the three ensures bits ARE the three evolved wires
+  have ea : Nat.testBit (toN (SExpr.evalF shDefs (F+1) cc
+      ((SExpr.var "u").xor (SExpr.var "w")))) 0 = f3 A := by
+    rw [hf3A]
+    simp only [SExpr.evalF, hlu, hlw]
+    rw [rt, rt, rt]
+    exact Nat.testBit_xor _ _ _
+  have eb : Nat.testBit (toN (SExpr.evalF shDefs (F+1) cc
+      ((SExpr.var "v").xor (SExpr.var "w")))) 0 = f3 B := by
+    rw [hf3B]
+    simp only [SExpr.evalF, hlv, hlw]
+    rw [rt, rt, rt]
+    exact Nat.testBit_xor _ _ _
+  have ec : Nat.testBit (toN (SExpr.evalF shDefs (F+1) cc
+      (SExpr.app "maj3" [.var "u", .var "v", .var "w"]))) 0 = f3 CIN := by
+    rw [hf3C, shMaj3_value F cc ju jv jw hlu hlv hlw]
+    have cu : ju = 0 ∨ ju = 1 := by omega
+    have cv : jv = 0 ∨ jv = 1 := by omega
+    have cw : jw = 0 ∨ jw = 1 := by omega
+    rcases cu with rfl|rfl <;> rcases cv with rfl|rfl <;> rcases cw with rfl|rfl <;> decide
+  rw [ea, eb, ec]
+  have p0 : BaseUCom.proj A dim (f3 A) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim A hAd _ f3 rfl
+  have p1 : BaseUCom.proj B dim (f3 B) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim B hBd _ f3 rfl
+  have p2 : BaseUCom.proj CIN dim (f3 CIN) * f_to_vec dim f3 = f_to_vec dim f3 :=
+    f_to_vec_proj_eq dim CIN hCd _ f3 rfl
+  calc (BaseUCom.proj A dim (f3 A) * BaseUCom.proj B dim (f3 B) * BaseUCom.proj CIN dim (f3 CIN))
+        * (f_to_vec dim f3 * (f_to_vec dim f3)ᴴ)
+      = BaseUCom.proj A dim (f3 A) * (BaseUCom.proj B dim (f3 B)
+          * (BaseUCom.proj CIN dim (f3 CIN) * f_to_vec dim f3)) * (f_to_vec dim f3)ᴴ := by
+        simp [Matrix.mul_assoc]
+    _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p2, p1, p0]
+
+/-! ## §5 `UMA` and `MAJinv` — the adder's other two cells
+
+Same three-gate shape as `MAJ`, and neither needs a `define`: their `ensures` is written in `⊕`
+and `*` directly.  `val_xor` / `val_mul_var` / `val_var` below reduce ANY such expression to a `Nat`
+one, and are reusable across the whole corpus — every `⊕`/`*` `ensures` goes through them.
+
+`u * v` is AND only because the binders bound `u`,`v` below 2.  The proof does not assume it: the
+eight-way `rcases` on `u,v,w ∈ {0,1}` is what discharges it, so a binder that ever widened would
+break this and not silently mean something else. -/
+
+-- the three ensures expressions, as the file writes them
+abbrev eA : SExpr := (SExpr.var "u").xor ((SExpr.var "w").xor
+                        (SExpr.mul (SExpr.var "u") (SExpr.var "v")))
+abbrev eC : SExpr := (SExpr.var "w").xor (SExpr.mul (SExpr.var "u") (SExpr.var "v"))
+abbrev eB_uma : SExpr := (SExpr.var "v").xor ((SExpr.var "u").xor
+                            ((SExpr.var "w").xor (SExpr.mul (SExpr.var "u") (SExpr.var "v"))))
+abbrev eB_inv : SExpr := (SExpr.var "v").xor ((SExpr.var "w").xor
+                            (SExpr.mul (SExpr.var "u") (SExpr.var "v")))
+
+theorem uma_binders : shUMAReq.binders
+    = [("u", some (.lit 2)), ("v", some (.lit 2)), ("w", some (.lit 2))] := rfl
+theorem uma_assumes : shUMAReq.assumes
+    = some { ket := .w (.tensor (.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                                         (.ketE (.var "v") (.one .q (.var "b"))))
+                                (.ketE (.var "w") (.one .q (.var "cw")))) } := rfl
+theorem uma_ensures : shUMAReq.ensures
+    = some { ket := .w (.tensor (.tensor (.ketE eA (.one .q (.var "a")))
+                                         (.ketE eB_uma (.one .q (.var "b"))))
+                                (.ketE eC (.one .q (.var "cw")))) } := rfl
+theorem majinv_ensures : shMAJinvReq.ensures
+    = some { ket := .w (.tensor (.tensor (.ketE eA (.one .q (.var "a")))
+                                         (.ketE eB_inv (.one .q (.var "b"))))
+                                (.ketE eC (.one .q (.var "cw")))) } := rfl
+theorem majinv_binders : shMAJinvReq.binders = shUMAReq.binders := rfl
+theorem majinv_assumes : shMAJinvReq.assumes = shUMAReq.assumes := rfl
+
+theorem uma_lower (dim A B CW off : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("a",A),("b",B),("cw",CW)]
+        (Circ.call "UMA" [GExpr.var "a", GExpr.var "b", GExpr.var "cw"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B),("cw",CW)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (off+A) (off+B) (off+CW)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+CW) (off+A)))
+                          (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
+theorem majinv_lower (dim A B CW off : Nat) :
+    (FormalRV.QParam.elabAt shGadgets [] 8 [("a",A),("b",B),("cw",CW)]
+        (Circ.call "MAJinv" [GExpr.var "a", GExpr.var "b", GExpr.var "cw"] MapExpr.idM)).toBaseCom
+          [] dim [("a",A),("b",B),("cw",CW)] off
+      = some (Com.useq (Com.embedU (BaseUCom.CCX (off+A) (off+B) (off+CW)))
+                (Com.useq (Com.embedU (BaseUCom.CNOT (off+CW) (off+A)))
+                          (Com.embedU (BaseUCom.CNOT (off+CW) (off+B))))) := rfl
+
+/-! ### two value lemmas — reusable for every `⊕`/`*` ensures in the corpus -/
+
+theorem val_xor (de : DefEnv) (fuel : Nat) (c : Ctx) (X Y : SExpr) :
+    toN (SExpr.evalF de fuel c (SExpr.xor X Y))
+      = Nat.xor (toN (SExpr.evalF de fuel c X)) (toN (SExpr.evalF de fuel c Y)) := by
+  simp only [SExpr.evalF]; exact toN_natCast _
+
+theorem val_mul_var (de : DefEnv) (fuel : Nat) (c : Ctx) (ju jv : Nat)
+    (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ)) :
+    toN (SExpr.evalF de fuel c (SExpr.mul (.var "u") (.var "v"))) = ju * jv := by
+  simp only [SExpr.evalF, hu, hv]
+  norm_num [toN, toI]
+  rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
+
+theorem val_var (de : DefEnv) (fuel : Nat) (c : Ctx) (s : String) (j : Nat)
+    (h : c.lookupVar s = (j:ℂ)) : toN (SExpr.evalF de fuel c (SExpr.var s)) = j := by
+  simp only [SExpr.evalF, h]; exact toN_natCast _
+
+set_option maxHeartbeats 2000000 in
+theorem uma_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
+    (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "b")) = B)
+    (hC : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "cw")) = CW)
+    (hAd : A < dim) (hBd : B < dim) (hCd : CW < dim)
+    (hAB : A ≠ B) (hAC : A ≠ CW) (hBC : B ≠ CW) :
+    specTriple shUMAReq de fuel c dim
+      (Com.useq (Com.embedU (BaseUCom.CCX A B CW))
+        (Com.useq (Com.embedU (BaseUCom.CNOT CW A))
+                  (Com.embedU (BaseUCom.CNOT A B)))) := by
+  refine specTriple_of_basis_relabel shUMAReq de fuel c dim _ _ _
+    (fun c' =>
+      setAt (setAt (setAt (fun _ => false)
+        A (Nat.testBit (toN (SExpr.evalF de fuel c' eA)) 0))
+        B (Nat.testBit (toN (SExpr.evalF de fuel c' eB_uma)) 0))
+        CW (Nat.testBit (toN (SExpr.evalF de fuel c' eC)) 0))
+    uma_assumes uma_ensures rfl rfl ?_
+  rw [uma_binders]
+  intro ju hju jv hjv jw hjw
+  have hlit2 : ∀ (cx : Ctx), toN (SExpr.evalF de fuel cx (SExpr.lit 2)) = 2 := by
+    intro cx; simp [SExpr.evalF, toN, toI]
+  rw [hlit2] at hju hjv hjw
+  set cc := ((c.withVar "u" (ju:ℂ)).withVar "v" (jv:ℂ)).withVar "w" (jw:ℂ) with hcc
+  have hlu : cc.lookupVar "u" = (ju:ℂ) := by rw [hcc]; rfl
+  have hlv : cc.lookupVar "v" = (jv:ℂ) := by rw [hcc]; rfl
+  have hlw : cc.lookupVar "w" = (jw:ℂ) := by rw [hcc]; rfl
+  have hu := val_var de fuel cc "u" ju hlu
+  have hv := val_var de fuel cc "v" jv hlv
+  have hw := val_var de fuel cc "w" jw hlw
+  -- the three ensures VALUES
+  have vC : toN (SExpr.evalF de fuel cc eC) = Nat.xor jw (ju * jv) := by
+    rw [val_xor, hw, val_mul_var de fuel cc ju jv hlu hlv]
+  have vA : toN (SExpr.evalF de fuel cc eA) = Nat.xor ju (Nat.xor jw (ju * jv)) := by
+    rw [val_xor, hu, vC]
+  have vB : toN (SExpr.evalF de fuel cc eB_uma)
+      = Nat.xor jv (Nat.xor ju (Nat.xor jw (ju * jv))) := by
+    rw [val_xor, hv, vA]
+  have hwa : Band.wires de fuel cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires de fuel cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  have hwc : Band.wires de fuel cc (Band.one Space.q (SExpr.var "cw")) = [CW] := by
+    simp [Band.wires, hcc, hC]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwa, hwb, hwc, List.zipIdx, List.map, List.cons_append,
+               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl
+    · exact ⟨hAd, by simp [setAt, hAB, hAC]⟩
+    · exact ⟨hBd, by simp [setAt, hBC]⟩
+    · exact ⟨hCd, by simp [setAt]⟩
+  · have hin : basisOf de fuel cc
+        ((Writer.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                        (.ketE (.var "v") (.one .q (.var "b")))).tensor
+          (.ketE (.var "w") (.one .q (.var "cw")))) (fun _ => false)
+        = setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+                CW (Nat.testBit jw 0) := by
+      simp [basisOf, writeBits, hwa, hwb, hwc, hu, hv, hw, List.zipIdx]
+    rw [hin]
+    simp only [vA, vB, vC]
+    show c_eval (Com.embedU (BaseUCom.CNOT A B))
+           (c_eval (Com.embedU (BaseUCom.CNOT CW A))
+             (c_eval (Com.embedU (BaseUCom.CCX A B CW))
+               (f_to_vec dim _ * (f_to_vec dim _)ᴴ))) = _
+    set g := setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+               CW (Nat.testBit jw 0) with hgd
+    rw [c_eval_ccx_basis dim A B CW hAd hBd hCd hAB hAC hBC g]
+    set f1 := update g CW (xor (g CW) (g A && g B)) with hf1
+    rw [c_eval_cx_basis dim CW A hCd hAd (Ne.symm hAC) f1]
+    set f2 := update f1 A (xor (f1 A) (f1 CW)) with hf2
+    rw [c_eval_cx_basis dim A B hAd hBd hAB f2]
+    have hfin : update f2 B (xor (f2 B) (f2 A))
+        = setAt (setAt (setAt (fun _ => false)
+            A (Nat.testBit (Nat.xor ju (Nat.xor jw (ju*jv))) 0))
+            B (Nat.testBit (Nat.xor jv (Nat.xor ju (Nat.xor jw (ju*jv)))) 0))
+            CW (Nat.testBit (Nat.xor jw (ju*jv)) 0) := by
+      have cu : ju = 0 ∨ ju = 1 := by omega
+      have cv : jv = 0 ∨ jv = 1 := by omega
+      have cw2 : jw = 0 ∨ jw = 1 := by omega
+      funext k
+      simp only [hf2, hf1, hgd, update, setAt]
+      rcases cu with rfl|rfl <;> rcases cv with rfl|rfl <;> rcases cw2 with rfl|rfl <;>
+        by_cases h0 : k = A <;> by_cases h1 : k = B <;> by_cases h2 : k = CW <;>
+        simp_all [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC] <;> try decide
+    rw [hfin]
+    rfl
+
+set_option maxHeartbeats 2000000 in
+theorem majinv_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
+    (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)
+    (hB : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "b")) = B)
+    (hC : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
+            (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "cw")) = CW)
+    (hAd : A < dim) (hBd : B < dim) (hCd : CW < dim)
+    (hAB : A ≠ B) (hAC : A ≠ CW) (hBC : B ≠ CW) :
+    specTriple shMAJinvReq de fuel c dim
+      (Com.useq (Com.embedU (BaseUCom.CCX A B CW))
+        (Com.useq (Com.embedU (BaseUCom.CNOT CW A))
+                  (Com.embedU (BaseUCom.CNOT CW B)))) := by
+  refine specTriple_of_basis_relabel shMAJinvReq de fuel c dim _ _ _
+    (fun c' =>
+      setAt (setAt (setAt (fun _ => false)
+        A (Nat.testBit (toN (SExpr.evalF de fuel c' eA)) 0))
+        B (Nat.testBit (toN (SExpr.evalF de fuel c' eB_inv)) 0))
+        CW (Nat.testBit (toN (SExpr.evalF de fuel c' eC)) 0))
+    majinv_assumes majinv_ensures rfl rfl ?_
+  rw [majinv_binders]
+  intro ju hju jv hjv jw hjw
+  have hlit2 : ∀ (cx : Ctx), toN (SExpr.evalF de fuel cx (SExpr.lit 2)) = 2 := by
+    intro cx; simp [SExpr.evalF, toN, toI]
+  rw [hlit2] at hju hjv hjw
+  set cc := ((c.withVar "u" (ju:ℂ)).withVar "v" (jv:ℂ)).withVar "w" (jw:ℂ) with hcc
+  have hlu : cc.lookupVar "u" = (ju:ℂ) := by rw [hcc]; rfl
+  have hlv : cc.lookupVar "v" = (jv:ℂ) := by rw [hcc]; rfl
+  have hlw : cc.lookupVar "w" = (jw:ℂ) := by rw [hcc]; rfl
+  have hu := val_var de fuel cc "u" ju hlu
+  have hv := val_var de fuel cc "v" jv hlv
+  have hw := val_var de fuel cc "w" jw hlw
+  -- the three ensures VALUES
+  have vC : toN (SExpr.evalF de fuel cc eC) = Nat.xor jw (ju * jv) := by
+    rw [val_xor, hw, val_mul_var de fuel cc ju jv hlu hlv]
+  have vA : toN (SExpr.evalF de fuel cc eA) = Nat.xor ju (Nat.xor jw (ju * jv)) := by
+    rw [val_xor, hu, vC]
+  have vB : toN (SExpr.evalF de fuel cc eB_inv)
+      = Nat.xor jv (Nat.xor jw (ju * jv)) := by
+    rw [val_xor, hv, vC]
+  have hwa : Band.wires de fuel cc (Band.one Space.q (SExpr.var "a")) = [A] := by
+    simp [Band.wires, hcc, hA]
+  have hwb : Band.wires de fuel cc (Band.one Space.q (SExpr.var "b")) = [B] := by
+    simp [Band.wires, hcc, hB]
+  have hwc : Band.wires de fuel cc (Band.one Space.q (SExpr.var "cw")) = [CW] := by
+    simp [Band.wires, hcc, hC]
+  refine ⟨?_, ?_⟩
+  · intro p hp
+    simp only [writerCells, hwa, hwb, hwc, List.zipIdx, List.map, List.cons_append,
+               List.nil_append, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl
+    · exact ⟨hAd, by simp [setAt, hAB, hAC]⟩
+    · exact ⟨hBd, by simp [setAt, hBC]⟩
+    · exact ⟨hCd, by simp [setAt]⟩
+  · have hin : basisOf de fuel cc
+        ((Writer.tensor (.ketE (.var "u") (.one .q (.var "a")))
+                        (.ketE (.var "v") (.one .q (.var "b")))).tensor
+          (.ketE (.var "w") (.one .q (.var "cw")))) (fun _ => false)
+        = setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+                CW (Nat.testBit jw 0) := by
+      simp [basisOf, writeBits, hwa, hwb, hwc, hu, hv, hw, List.zipIdx]
+    rw [hin]
+    simp only [vA, vB, vC]
+    show c_eval (Com.embedU (BaseUCom.CNOT CW B))
+           (c_eval (Com.embedU (BaseUCom.CNOT CW A))
+             (c_eval (Com.embedU (BaseUCom.CCX A B CW))
+               (f_to_vec dim _ * (f_to_vec dim _)ᴴ))) = _
+    set g := setAt (setAt (setAt (fun _ => false) A (Nat.testBit ju 0)) B (Nat.testBit jv 0))
+               CW (Nat.testBit jw 0) with hgd
+    rw [c_eval_ccx_basis dim A B CW hAd hBd hCd hAB hAC hBC g]
+    set f1 := update g CW (xor (g CW) (g A && g B)) with hf1
+    rw [c_eval_cx_basis dim CW A hCd hAd (Ne.symm hAC) f1]
+    set f2 := update f1 A (xor (f1 A) (f1 CW)) with hf2
+    rw [c_eval_cx_basis dim CW B hCd hBd hBC.symm f2]
+    have hfin : update f2 B (xor (f2 B) (f2 CW))
+        = setAt (setAt (setAt (fun _ => false)
+            A (Nat.testBit (Nat.xor ju (Nat.xor jw (ju*jv))) 0))
+            B (Nat.testBit (Nat.xor jv (Nat.xor jw (ju*jv))) 0))
+            CW (Nat.testBit (Nat.xor jw (ju*jv)) 0) := by
+      have cu : ju = 0 ∨ ju = 1 := by omega
+      have cv : jv = 0 ∨ jv = 1 := by omega
+      have cw2 : jw = 0 ∨ jw = 1 := by omega
+      funext k
+      simp only [hf2, hf1, hgd, update, setAt]
+      rcases cu with rfl|rfl <;> rcases cv with rfl|rfl <;> rcases cw2 with rfl|rfl <;>
+        by_cases h0 : k = A <;> by_cases h1 : k = B <;> by_cases h2 : k = CW <;>
+        simp_all [hAB, hAC, hBC, Ne.symm hAB, Ne.symm hAC, Ne.symm hBC] <;> try decide
+    rw [hfin]
+    rfl
+
+end FormalRV.QParamSpec.CorpusShor

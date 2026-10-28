@@ -1,11 +1,15 @@
 import FormalRV.QParamSpecSys.Certificate.HeaderTiming
 
 /-!
-Authored machine and scoped time/qubit budgets over the existing strict resource certificate.
-All fields come from the same source text as QParamSys. Missing or duplicate required fields
-fail. Gadget budgets use a name prefix; the unprefixed budget belongs to the whole program.
-Factory implementation reservations are assumptions, checked against each emitted request.
-No alternative resource interpreter or peak calculation is introduced.
+# Authored machine and scoped resource budgets
+
+This module reads authored machine and scoped time and qubit budgets over the strict resource
+certificate: `required`, `Budget` (`readBudget`, `Budget.check`, `Budget.sound`), `readFactory` and
+`machineBinds`. All fields come from the same source text as QParamSys, and missing or duplicate required
+fields fail (`missing_budget_refused`, `duplicate_budget_refused`, `incomplete_factory_refused`). Gadget
+budgets use a name prefix; the unprefixed budget belongs to the whole program. Factory implementation
+reservations are assumptions, checked against each emitted request. No alternative resource interpreter
+or peak calculation is introduced.
 -/
 
 namespace FormalRV.QParamSpecSys.AuthoredResourceSpec

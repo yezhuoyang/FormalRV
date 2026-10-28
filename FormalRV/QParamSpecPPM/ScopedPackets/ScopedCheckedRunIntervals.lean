@@ -1,10 +1,13 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedRunIntervals
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunEndpoint
 
-/-! Checked compact runs from scalar interval bounds. The source checker and
-the merger's structural axis invariant establish every data-axis obligation.
-An executable backend check admits the surviving primitive depths. All private
-resource obligations are then derived from actual compact prefix positions.
+/-!
+# Checked compact runs from scalar interval bounds
+
+This module derives checked compact runs from scalar interval bounds. The source checker and the merger's
+structural axis invariant establish every data-axis obligation (`merged_axes`, `data_valid`), and the
+executable `backendCheck` (`backend_checked`) admits the surviving primitive depths. All private resource
+obligations are then derived from actual compact prefix positions (`layout`), giving `correct`.
 -/
 
 set_option autoImplicit false

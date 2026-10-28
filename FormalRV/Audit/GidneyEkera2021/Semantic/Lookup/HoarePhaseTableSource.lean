@@ -2,8 +2,12 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTablePacking
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 
 /-!
-The actual source definitions `gePhaseCoeff` and `gePhaseWord`, evaluated through
-the maintained QParamSpec evaluator and connected to the proved finite table algebra.
+# The source phase-table defines, evaluated
+
+This module evaluates the source definitions `gePhaseCoeff` and `gePhaseWord` through the QParamSpec
+evaluator and connects them to the finite table algebra. It pins their bodies to the parse
+(`coefficient_lookup`, `word_lookup`), proves their values (`coefficient_value`, `word_value`), and
+shows that equal source words give equal packed words (`word_eq_of_source_equality`).
 -/
 
 set_option autoImplicit false
@@ -90,21 +94,21 @@ theorem coefficient_value (F : Nat) (c : Ctx) (WE TE IE SE : SExpr) (w tOff i s 
     ("i", (i : ℂ)), ("s", (s : ℂ))] ++ c.vars }
   change SExpr.evalF geDefs (F + 2) c' coefficientBody = _
   unfold coefficientBody phaseCoeffN
-  apply valN_mod geDefs (F + 2) c' _ _ _ 2 _ (valN_lit _ _ _ _) (by decide)
+  apply valN_mod geDefs (F + 2) c' _ _ _ 2 _ (evalF_lit_any _ _ _ _) (by decide)
   have hsum := valN_sum geDefs (F + 2) c' "a" (.pow (.lit 2) (.var "w")) coefficientTerm (2 ^ w)
     (fun a => bitN (T (tOff + a)) i * ppProd s a w)
-    (valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
   apply Eq.trans (hsum ?_)
   · rw [foldl_range_add_eq_sum]
   · intro a ha
     let ca : Ctx := c'.withVar "a" (a : ℂ)
     change SExpr.evalF geDefs (F + 2) ca _ = _
-    apply valN_mul geDefs (F + 2) ca _ _ _ _
+    apply evalF_mul_nat geDefs (F + 2) ca _ _ _ _
     · apply bit_value_gen geDefs ge_bit_lookup (F + 1) ca _ _ (T (tOff + a)) i
       · rw [evalF_idx_any]
         have hadd : SExpr.evalF geDefs (F + 1) ca (.add (.var "tOff") (.var "a")) =
             ((tOff + a : Nat) : ℂ) :=
-          valN_add _ _ _ _ _ tOff a
+          evalF_add_nat _ _ _ _ _ tOff a
             (valN_var _ _ _ _ _ (by simp [ca, c', Ctx.withVar, Ctx.lookupVar]))
             (valN_var _ _ _ _ _ (by simp [ca, Ctx.withVar, Ctx.lookupVar]))
         rw [valN_toN hadd]
@@ -143,27 +147,27 @@ theorem word_value (F : Nat) (c : Ctx) (WE TE IE LE : SExpr) (w tOff i lo : Nat)
   have hsum := valN_sum geDefs (F + 3) c' "hi" (.pow (.lit 2) (.app "halfHi" [.var "w"])) wordTerm
     (2 ^ (w - w / 2))
     (fun j => phaseCoeffN w (fun a => bitN (T (tOff + a)) i) (lo + 2 ^ (w / 2) * j) * 2 ^ j)
-    (valN_pow _ _ _ _ _ 2 (w - w / 2) (valN_lit _ _ _ _)
+    (valN_pow _ _ _ _ _ 2 (w - w / 2) (evalF_lit_any _ _ _ _)
       (ResourceProof.halfHi_value (F + 2) c' (.var "w") w (valN_var _ _ _ _ _ rfl)))
   apply Eq.trans (hsum ?_)
   · rw [foldl_range_add_eq_sum]
   · intro j hj
     let cj : Ctx := c'.withVar "hi" (j : ℂ)
     change SExpr.evalF geDefs (F + 3) cj _ = _
-    apply valN_mul geDefs (F + 3) cj _ _ _ _
+    apply evalF_mul_nat geDefs (F + 3) cj _ _ _ _
     · apply coefficient_value F cj _ _ _ _ w tOff i (lo + 2 ^ (w / 2) * j) T
       · exact valN_var _ _ _ _ _ (by simp [cj, c', Ctx.withVar, Ctx.lookupVar])
       · exact valN_var _ _ _ _ _ (by simp [cj, c', Ctx.withVar, Ctx.lookupVar])
       · exact valN_var _ _ _ _ _ (by simp [cj, c', Ctx.withVar, Ctx.lookupVar])
-      · apply valN_add geDefs (F + 2) cj _ _ lo (2 ^ (w / 2) * j)
+      · apply evalF_add_nat geDefs (F + 2) cj _ _ lo (2 ^ (w / 2) * j)
         · exact valN_var _ _ _ _ _ (by simp [cj, c', Ctx.withVar, Ctx.lookupVar])
-        · exact valN_mul _ _ _ _ _ (2 ^ (w / 2)) j
-            (valN_pow _ _ _ _ _ 2 (w / 2) (valN_lit _ _ _ _)
+        · exact evalF_mul_nat _ _ _ _ _ (2 ^ (w / 2)) j
+            (valN_pow _ _ _ _ _ 2 (w / 2) (evalF_lit_any _ _ _ _)
               (ResourceProof.halfLo_value (F + 1) cj (.var "w") w
                 (valN_var _ _ _ _ _ (by simp [cj, c', Ctx.withVar, Ctx.lookupVar]))))
             (valN_var _ _ _ _ _ (by simp [cj, Ctx.withVar, Ctx.lookupVar]))
       · exact hT
-    · exact valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _)
+    · exact valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (by simp [cj, Ctx.withVar, Ctx.lookupVar]))
 
 /-- A source equality guard supplies the actual natural packed table entry.
@@ -183,7 +187,7 @@ theorem word_eq_of_source_equality (F : Nat) (c : Ctx)
   change toI (SExpr.evalF geDefs (F + 4) c (.idx "Tbar" OE)) =
     toI (SExpr.evalF geDefs (F + 4) c (.app "gePhaseWord" [WE, TE, IE, LE])) at hguard
   rw [word_value F c WE TE IE LE w tOff i lo T hw ht hi hl hT,
-    evalF_idx_any, valN_toN ho, hTbar, toI_cast, toI_cast] at hguard
+    evalF_idx_any, valN_toN ho, hTbar, toI_natCast, toI_natCast] at hguard
   exact_mod_cast hguard
 
 #verify_clean coefficient_lookup

@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Resources.ResourcePitch
 
-/-! Whole-loop reservation checks from local checks. Each iteration may contain any number
-of bands, including a nested loop or both outcomes of retained guards. -/
+/-!
+# Whole-loop reservation checks from local checks
+
+This module derives whole-loop reservation checks from local checks (`schedule`, `schedule_check`,
+`schedule_with_prefix`). Each iteration may contain any number of bands, including a nested loop or both
+outcomes of retained guards.
+-/
+
 namespace FormalRV.Compile.ResourceComposition
 
 open TranslationValidation ResourcePitch

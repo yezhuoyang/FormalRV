@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictPairs
 
 /-!
-Fourth-loop step: the conditional second lookup on the flag record, after the add-back and the
-flag readout, through the parsed lookup row on the retained pair-sum marginal.
+# Fourth-loop step: conditional second lookup on the flag record
+
+This module carries the fourth-loop step's conditional second lookup on the flag record, after the add-back
+and the flag readout, through the parsed lookup row on the retained pair-sum marginal. `cond_lookup_branch`
+and `lookup2_after_addback` are the main results; `addback_readout_off` shows that the add-back and readout
+keep the incoming label away from the accumulator and the step's add-back records.
 -/
 
 set_option autoImplicit false
@@ -25,7 +29,7 @@ open ResourceProof (gDefs)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open HoareUnloop3StepCells (recordProj)
@@ -245,7 +249,7 @@ theorem lookup2_after_addback (F : Nat) (c : Ctx) (v : String → Nat) (h : Layo
     let outputTable : Nat → Nat := fun addr ↦ xorNN (v "f" + 1) (table addr)
       (AnfFold.anfFoldN (arrAt aenv "Tanf") (v "w4") (v "f" + 1)
         (v "tOff") addr (2 ^ (v "w4")))
-    let beta : Nat → ℂ := fun z ↦ (outputTable (mxAddress v z) : ℂ)
+    let beta : Nat → ℂ := fun z ↦ (outputTable (Loop4FirstReadoutGraph.address v z) : ℂ)
     let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
     let f := labelOf (v "dim")
     let b := fun i ↦ bitWord (fun k ↦ f i (v "accBase" + (3 * k + 1))) (v "f" + 1)
@@ -312,7 +316,7 @@ theorem lookup2_after_addback (F : Nat) (c : Ctx) (v : String → Nat) (h : Layo
     simpa only [I, cf, lf, lg, g, kappa, phase, outLabel, rho, b, f, beta, rv, outputTable,
       C, headCmd, Fintype.sum_prod_type, Matrix.conjTranspose_smul, Matrix.smul_mul,
       Matrix.mul_smul, FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf,
-      FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul, mul_assoc] using hrow
+      forgetRest_smul, smul_smul, mul_assoc] using hrow
   have he : forgetRest (v "dim") rs sigma =
       forgetRest (v "dim") rs (∑ x ∈ (Finset.univ : Finset I),
         cf x • outerOf (v "dim") (lf x) (lg x)) := by

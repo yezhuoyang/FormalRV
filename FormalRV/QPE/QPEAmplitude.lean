@@ -1,34 +1,19 @@
-/-
-  FormalRV.Framework.QPEAmplitude — pure-math QPE amplitude/probability.
-
-  Standalone analytic development of the ideal Quantum Phase Estimation
-  amplitude/probability expressions. No circuit semantics, no SQIR, no
-  Hilbert-space tensor infrastructure — just the Dirichlet-kernel
-  arithmetic the QPE Born-rule analysis ultimately reduces to.
-
-  The single ideal amplitude at output `y` for phase `θ` on an
-  `m`-bit precision register is
-
-      qpe_amp m y θ
-        = (1 / 2^m) · ∑_{x : Fin (2^m)} exp(2πi · x · (θ - y/2^m))
-
-  and the Born probability of outcome `y` is
-
-      qpe_prob m y θ  =  ‖qpe_amp m y θ‖².
-
-  This file establishes the basic definitions and the easy
-  "exact-phase" lemma (`θ = y/2^m → qpe_amp = 1`). The geometric-
-  series closed form and the 4/π² Dirichlet peak bound are future
-  ticks; this is the foundation they will build on.
-
-  Standalone in scope: imports only Mathlib, exports a namespaced
-  collection of defs/lemmas. No dependency on `FormalRV.SQIRPort.Shor`
-  or `FormalRV.Framework.QPE` (the circuit-level file).
--/
-
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.Real.Pi.Bounds
+
+/-!
+# The ideal QPE amplitude and the 4/π² peak bound
+
+This module develops the analytic side of quantum phase estimation without circuit semantics: the
+ideal amplitude `qpe_amp m y θ = (1/2^m) · ∑_x exp(2πi·x·(θ - y/2^m))` and the outcome probability
+`qpe_prob m y θ = ‖qpe_amp m y θ‖²`. It proves the exact-phase case (`qpe_amp_eq_one_of_exact`), the
+geometric-series closed form (`qpe_sum_geom_eq`) and sine formula (`qpe_sum_norm`) of the sum, and
+the peak bound `qpe_prob_peak_bound`: when the phase discrepancy is at most 1/2 the probability is
+at least `4/π²`. It also defines the ideal phase-register state `qpe_phase_state`, whose squared
+amplitudes are `qpe_prob` (`normSq_qpe_phase_state_apply`), and proves Parseval's identity for
+finite orthonormal families (`normSq_sum_apply_orth`).
+-/
 
 namespace FormalRV.Framework
 

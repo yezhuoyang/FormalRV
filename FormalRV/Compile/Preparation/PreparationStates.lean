@@ -1,10 +1,15 @@
-import FormalRV.Compile.Execution.PreparationExecution
+import FormalRV.Compile.Execution.Preparation.PreparationExecution
 import FormalRV.Compile.Code.ExactCodeEncoder
 
 /-!
-Normalization and code-space properties of the concrete preparation states. The logical
-T/Y/CCZ vectors are normalized here; an accepted finite encoder certificate then proves
-normalization and every declared stabilizer equation for the encoded T/Y carrier.
+# Normalization and code-space properties of preparation states
+
+This module proves normalization and code-space properties of the concrete preparation states. The logical T,
+Y and CCZ vectors are normalized (`ket_normalized`), and isometric encoding preserves the normalization
+(`encoded_normalized`). An accepted finite encoder certificate then gives the port encoder `portEncoder` and
+the block carrier `encodedCarrier`, with normalization and every declared stabilizer equation for the encoded
+T/Y carrier (`portEncoder_isometry`, `portEncoder_stabilizer`, `encodedCarrier_normalized`,
+`encodedCarrier_respects`).
 -/
 
 namespace FormalRV.Compile.PreparationStates

@@ -1,50 +1,31 @@
-/-
-  FormalRV.Arithmetic.Cuccaro.CuccaroVariantsResource
-  ───────────────────────────────────────────────────
-  THE time-resource (T-count) theorems for every DERIVED Cuccaro gadget —
-  closing the audit gap "the variants have semantics + WellTyped but no count
-  theorems" (arithmetic-gadget audit, 2026-06-10).
-
-  Every theorem is ANCHORED: the left-hand side is the independent tree-walker
-  `Gate.tcount` (= `Resource.countT` via the bridge in `Resource/GateCount.lean`)
-  applied to THE SAME syntactic object the variant's semantic-correctness
-  theorem verifies.  Nothing here can cheat — the counters live in their own
-  world and the numbers are forced by the trees.
-
-  Closed forms (per `bits`-bit gadget; preparations are X/CX-only, hence T-free):
-
-    cuccaro_prepareConstRead              0
-    cuccaro_addConstGate                  14·bits     (prepare ; adder ; prepare)
-    cuccaro_subConstGate                  14·bits     (= addConst (2^bits − N))
-    cuccaro_compareConstForwardGate        7·bits     (prepare ; MAJ chain)
-    cuccaro_subConstForward/ReverseOnly    7·bits each
-    cuccaro_maj_chain_inv                  7·bits
-    sqir_prepareMaskedConstRead            0
-    sqir_conditionalAdd/SubConstGate      14·bits
-    sqir_style_compareConst_candidate     14·bits     (compute ; CX ; uncompute)
-    sqir_controlledCompareConst           14·bits
-    sqir_style_modAddConst_skeleton       28·bits
-    sqir_style_modAddConst_dirtyFlag      42·bits
-    sqir_style_modAddConst_clean_*        56·bits     (the ModularAdder/Cuccaro gate)
-    sqir_style_controlledModAddConst_*    56·bits
-
-  NOTE: the SQIR-chain prerequisite lemmas (prepare/conditional/comparator/
-  controlled-candidate counts) are PRIVATE here because `ModMult/Internal/
-  ToffoliCount.lean` declares public twins of the same names (it is in this
-  file's downstream import closure via the ModularAdder umbrella).  Follow-up
-  consolidation: make THIS file the canonical home and have ModMult import it.
-
-  Cross-check: the proven ModMult composite `modmult_tcount = 112·bits²`
-  is exactly `2 × bits × 56·bits` — `bits` controlled mod-adds at `56·bits`
-  each, forward + uncompute.  The per-gadget counts here are the missing
-  per-layer anchors beneath that composite.
--/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSubConst
 import FormalRV.Arithmetic.Cuccaro.CuccaroModReduce
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRModAdd
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroModularAddDefinitions
 
-namespace FormalRV.BQAlgo
+/-!
+# T-counts of the derived Cuccaro gadgets
+
+This module proves closed-form T-counts for every derived Cuccaro gadget, each stated with
+`Gate.tcount` on the same gate its correctness theorem verifies. The constant preparations are
+T-free; `tcount_cuccaro_addConstGate` and `tcount_cuccaro_subConstGate` give `14 * bits`, the
+comparator and subtract halves `7 * bits`, `tcount_sqir_style_modAddConst_skeleton` `28 * bits`, the
+dirty-flag modular adder `42 * bits`, and `tcount_sqir_style_modAddConst_clean_gate` and
+`tcount_sqir_style_controlledModAddConst_gate` `56 * bits` (0 when `c = 0`). The comparator and
+conditional-gate lemmas are private because `FormalRV/Arithmetic/ModMult/Internal/ToffoliCount.lean`
+declares public lemmas of the same names; `bits` controlled modular adds at `56 * bits`, forward and uncompute,
+account for `modmult_tcount = 112·bits²`.
+
+The T-free preparations are `cuccaro_prepareConstRead` and `sqir_prepareMaskedConstRead` (X and CX
+only). One MAJ chain, forward (`cuccaro_compareConstForwardGate` and the subtract-forward and
+subtract-reverse halves) or inverse (`cuccaro_maj_chain_inv`), costs `7 * bits`; the SQIR comparator
+`sqir_style_compareConst_candidate` (compute, CX, uncompute), `sqir_controlledCompareConst` and the
+flag-conditioned `sqir_conditionalAddConstGate` and `sqir_conditionalSubConstGate` cost `14 * bits`
+each. `Gate.tcount` agrees with the independent counter `countT` of `FormalRV/Resource/GateCount.lean`
+by `countT_eq_tcount`.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -247,4 +228,4 @@ example : tcount (cuccaro_addConstGate 4 0 11) = 56 := by decide
 example : tcount (cuccaro_compareConstForwardGate 4 0 11) = 28 := by decide
 example : tcount (sqir_style_modAddConst_clean_gate 3 5 2) = 168 := by decide
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

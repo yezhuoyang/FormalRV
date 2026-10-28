@@ -1,8 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProductRelease
-import FormalRV.QParamSpec.Hoare.MeasuredOrder
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredOrder
 
-/-! Shared footprints of the maintained power-product compute and release commands. -/
+/-!
+# Footprints of the power-product compute and release commands
+
+This module proves the footprints shared by the power-product commands: the compute command touches only
+its address and product registers (`command_avoids`), each release cell avoids the wires it does not name
+(`release_cell_avoids`), and every release record lies in its authored measurement budget
+(`release_avoids`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

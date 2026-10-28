@@ -1,47 +1,32 @@
-/-
-  FormalRV.Shor.Program.GateLangLower — lowering `Circ` into the repo's FULL quantum IR.
-
-  `Circ.toGate?` targets `Gate` = X/CX/CCX, the reversible-classical fragment, so it refuses
-  `H`, `Rz`, `measure` and `cif` — exactly the constructors GE2021's interleaved, recycled
-  semi-classical QFT is made of.  The fix is to lower into a richer target.  The repo already
-  has one:
-
-      UCom U dim   : seq | app1 | app2 | app3            -- carries H, Rz, CNOT, …
-      Com  U dim   : cskip | useq | embedU | meas        -- `meas n c₁ c₂` = measure wire `n`,
-                                                            run `c₁` if 1, `c₂` if 0
-
-  `Com.meas` is measurement WITH classical branching, so our `measure`/`cif` pair lowers
-  directly, and the derived `mz q c = measure q c ; cif c (X q)` becomes
-  `Com.meas q (X q) cskip` — measure, flip back if it read 1.  That is measure-and-reset stated
-  as what it physically is.
-
-  ## The classical-bit convention
-
-  Our `measure q c` stores an outcome in classical register slot `c`, and `cif c body` may use
-  it arbitrarily later.  `Com.meas` instead FUSES measurement with its use, so a stored bit has
-  no direct counterpart.  We therefore lower under the convention that a classical slot is
-  identified with the wire it was measured from, i.e. `cif c body ↦ Com.meas c body cskip`.
-  This is sound because measuring an already-collapsed wire is idempotent — re-measuring
-  returns the same outcome — so repeated uses of one measurement lower to repeated `meas` on a
-  wire that has already collapsed.  Programs must therefore use `measure q q`.
-
-  ## An honest limitation, stated up front
-
-  Every gate in the target is NONCOMPUTABLE: `BaseUCom.H`/`X`/`Rz`/`CNOT` live inside
-  `noncomputable section` (Core/QuantumGate.lean:71-204) because they carry real angles, and
-  `Gate.toUCom` is a `noncomputable def`.  So this lowering CANNOT be `#eval`-ed, flattened, or
-  numerically welded the way `toGate?` was.  Anything proved about it has to be proved, not
-  evaluated.  That is a property of the repo's quantum IR, not of this lowering — and it is
-  precisely why the reversible fragment was the part we could check numerically.
--/
 import FormalRV.QParam.GateLang
 import FormalRV.Core.GateToUComDef
 import FormalRV.Core.ControlCompile
 
+/-!
+# Lowering `Circ` into the density IR `BaseCom`
+
+`Circ.toGate?` targets the reversible fragment `X`/`CX`/`CCX` and refuses `H`, `Rz`, `measure` and
+`cif`; this module lowers `Circ` into `BaseCom` instead (`Circ.toBaseCom`), whose `Com.meas` is
+measurement with classical branching. `Circ.comReady` is the accepted fragment (no un-inlined `call`,
+unresolved `inv` or `prim`), and `Circ.toBaseCom_of_parBody` and `Circ.toBaseCom_isSome_of_parBody`
+cover parallel bodies. The target gates are noncomputable (`BaseUCom.H`, `X`, `Rz`, `CNOT` and
+`Gate.toUCom` carry real angles), so the lowering cannot be evaluated and is reasoned about by proof.
+
+## The classical-record convention
+
+`Com` has no classical store, so a record lives on a wire. `measure q c` lowers to
+`Com.meas q (X c) cskip`, which flips record wire `c` on outcome 1, and `cif c body` lowers to
+`Com.meas c body cskip`, which runs `body` exactly when record `c` reads 1; neither record index is
+shifted by the `embed` offset, as in `Circ.runAt`. The flip writes `c XOR outcome`, so it is an
+assignment only under two disciplines: records start at `|0⟩`, a precondition on the input state that
+the lowering cannot enforce, and each slot is written at most once, which `checkFile` in
+`FormalRV/QParamSpec/Parser.lean` enforces.
+-/
+
 namespace FormalRV.Shor.Program.GateLang
 
 open FormalRV.Framework
-open FormalRV.BQAlgo (Gate.toUCom)
+open FormalRV.Arithmetic (Gate.toUCom)
 
 /-- The fragment `toBaseCom` accepts: anything except an un-inlined `call`, an unresolved
     `inv`, or a `prim` (a NAMED unitary has no `BaseCom` body — lowering it would silently
@@ -50,7 +35,7 @@ def Circ.comReady : Circ → Bool
   | .call _ _ _       => false
   | .prim _ _         => false
   | .cif _ b | .ctrl _ b | .embed _ b => b.comReady
-  -- ★ a record parity lowers only over a `Circ.parBody` body (one unitary leaf)
+  -- a record parity lowers only over a `Circ.parBody` body (one unitary leaf)
   | .cifPar _ _ _ _ b => Circ.parBody b
   | .ite _ a b | .seq a b => a.comReady && b.comReady
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.comReady
@@ -73,59 +58,45 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   | .CX a b,    env, off =>
       some (Com.embedU (BaseUCom.CNOT (off + a.eval env aenv) (off + b.eval env aenv)))
   | .CCX a b c, env, off =>
-      some (Com.embedU (FormalRV.BQAlgo.Gate.toUCom dim
+      some (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim
         (Gate.CCX (off + a.eval env aenv) (off + b.eval env aenv) (off + c.eval env aenv))))
   | .H q,       env, off => some (Com.embedU (BaseUCom.H (off + q.eval env aenv)))
   | .Rz q k,    env, off =>
       some (Com.embedU
         (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (k.eval env aenv))) (off + q.eval env aenv)))
-  -- ★★★ MEASURE, AND ACTUALLY RECORD IT.  The second index is no longer discarded.
+  -- Measure and record.  `Com` has no classical store (`c_eval` threads one density matrix), so
+  -- the record lives on a wire: measure the qubit and, on outcome 1, flip the record wire, the
+  -- construction of the feed-forward rail (`CircBaseComFF`: `Com.meas j (embedU (X r)) cskip`).
+  -- The record keeps the outcome after the source qubit is reset or reused, so a later `cif c`
+  -- reads it without re-measuring.
   --
-  -- This arm used to read `| .measure q _, env, off => Com.meas (off + q) cskip cskip` — it
-  -- PATTERN-MATCHED THE RECORD INDEX AWAY, so the outcome was stored nowhere and a later `cif c`
-  -- could only recover it by RE-MEASURING the source qubit.  That is why `Circ.classicalOK`
-  -- demanded `q == c`: the alias was not a convention, it was the only way the value survived.
-  --
-  -- `Com` has no classical store (`c_eval` threads one density matrix), so the record lives on a
-  -- WIRE: measure the qubit and, on outcome 1, flip the record wire.  Same construction the
-  -- feed-forward rail uses (`CircBaseComFF`: `Com.meas j (embedU (X r)) cskip`), now on the
-  -- canonical one.  The record keeps holding the outcome after the source qubit is reset or
-  -- reused — exactly what the aliased form could not do.
-  --
-  -- ⚠⚠⚠ **THIS WRITES `r := r₀ XOR outcome`, NOT `r := outcome`, AND THE DIFFERENCE IS A
-  -- PRECONDITION AND A DISCIPLINE.**  `Com` has no way to CLEAR a wire, so:
-  --   (i)  RECORDS START AT |0>.  That is the contract, and it is what makes the XOR an
-  --        assignment.  It is a precondition on the INPUT STATE, not something this arm can
-  --        enforce — nothing in `toBaseCom` inspects the initial value of wire `c`.
-  --   (ii) A SLOT IS WRITTEN AT MOST ONCE.  A second `measure _ -> c[k]` would XOR the second
-  --        outcome onto the first and destroy both.  `FormalRV/QParamSpec/Parser.lean`'s `checkFile` REFUSES
-  --        a program that writes a slot twice, which is where (ii) is actually enforced.
+  -- This writes `r := r₀ XOR outcome`, not `r := outcome`.  `Com` cannot clear a wire, so:
+  --   (i)  records start at |0>.  This is a precondition on the input state, and it makes the
+  --        XOR an assignment; nothing in `toBaseCom` inspects the initial value of wire `c`.
+  --   (ii) a slot is written at most once.  A second `measure _ -> c[k]` would XOR the second
+  --        outcome onto the first; `FormalRV/QParamSpec/Parser.lean`'s `checkFile` refuses a
+  --        program that writes a slot twice.
   -- Under (i) and (ii) the record holds the outcome, and a `cif` on it reads exactly that.
   --
-  -- ⚠ THE RECORD INDEX IS **NOT** SHIFTED BY `off`.  `Circ.runAt` does not shift it either
-  -- (`rd s.c (c.eval env aenv)` against `rd s.q (off + …)`), so this is the arm-for-arm image of
-  -- the reference semantics rather than a second convention.  Measured: zero measurements sit
-  -- under an `embed` anywhere in the five programs or their gadget closure, so no existing term
-  -- changes meaning; the choice only binds programs written from here on.
-  -- ★★★ THE RECORD INDEX IS RESOLVED AGAINST THE UNIT'S RECORD BASE (2026-08-31).  `c[j]` is
-  -- 0-BASED PER UNIT, so its absolute wire is `recBaseOf env + j` — the same place `blockCtx.rbase`
-  -- makes `eventProb` read.  Before this the arm wrote the RAW `j`, and the two disagreed; see
-  -- `recBaseVar`'s docstring for the `Shor.prog` defect that exposed it.
+  -- The record index is not shifted by `off`.  `Circ.runAt` does not shift it either
+  -- (`rd s.c (c.eval env aenv)` against `rd s.q (off + …)`), so this arm is the image of the
+  -- reference semantics.  The index is already absolute: the spec parser resolves a 0-based slot
+  -- `c[j]` against the program's record base (`recBaseVar` in `QParamSpec/Parser.lean`).
   | .measure q c, env, off =>
       some (Com.meas (off + q.eval env aenv)
               (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip)
   -- classical feedback: `meas c body cskip` runs `body` exactly when RECORD `c` reads 1.
-  -- ⚠ THE GUARD MUST USE THE SAME RESOLUTION AS THE WRITE ABOVE, or a `cif` reads a wire the
+  -- THE GUARD MUST USE THE SAME RESOLUTION AS THE WRITE ABOVE, or a `cif` reads a wire the
   -- `measure` never wrote.
   | .cif c b,   env, off =>
       match b.toBaseCom aenv dim env off with
       | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip)
       | none    => none
-  -- ★★ A RECORD PARITY LOWERS PER RECORD — the reviewed lowering (RECORD_PARITY_GUARD.md §7):
+  -- A RECORD PARITY LOWERS PER RECORD — the reviewed lowering (RECORD_PARITY_GUARD.md §7):
   --   `Com.meas rec(k) B' cskip` for every selected `k < n`, in order, `cskip` for the rest — the
   --   image of `forRange v 0 n (ite cond (cif rec body) skip)`.  For an involutive body the
   --   product is the body applied once iff the parity is 1.  No fresh wire.
-  --   ⚠ ONLY OVER A `Circ.parBody` BODY — one unitary leaf — so a lowered parity always carries its
+  --   ONLY OVER A `Circ.parBody` BODY — one unitary leaf — so a lowered parity always carries its
   --   body's lowering (and cost), selected record or not; any other body is refused.
   | .cifPar v n c q b, env, off =>
       match Circ.parBody b with
@@ -141,7 +112,7 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
           | some x, some y => some (Com.useq x y)
           | _, _ => none)
         (some Com.cskip)
-  -- ★ CONTROLLED PHASE — this arm must precede the general `.ctrl` arm below.
+  -- CONTROLLED PHASE — this arm must precede the general `.ctrl` arm below.
   --
   -- `Circ.CZ a b = .ctrl a (.Rz b 0)` and `Circ.cphase a b k = .ctrl a (.Rz b k)`
   -- (GateLang.lean:202/204).  The general `.ctrl` arm routes its body through
@@ -168,41 +139,24 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
             (UCom.seq (BaseUCom.Rz (-(lam / 2)) ct)
               (UCom.seq (BaseUCom.CNOT cq ct)
                 (BaseUCom.Rz (lam / 2) ct))))))
-  -- ★ GENERAL QUANTUM CONTROL — REWIRED (2026-08-13) through the Core control compiler.
+  -- General quantum control, through the Core control compiler.
   --
-  -- Lower the BODY (recursively, so `H`/`Rz`/nested loops are all in range — the old
-  -- route through `Circ.toGate?` + `Gate.ctrlBy` refused every body outside {I,X,CX}
-  -- because `Gate` has no 3-control gate), then compile the control with
-  -- `Com.control?` (Core/ControlCompile.lean §4): per-`embedU`-leaf `BaseUCom.control`
-  -- — {R, CNOT} is CLOSED under one control (ABC decomposition + the proved CCX tree) —
-  -- guarded per leaf by the adequacy hypothesis `control ∉ leaf.support`, with
+  -- Lower the body (recursively, so `H`/`Rz`/nested loops are all in range), then compile the
+  -- control with `Com.control?` (Core/ControlCompile.lean §4): per-`embedU`-leaf
+  -- `BaseUCom.control` — {R, CNOT} is closed under one control (ABC decomposition + the proved
+  -- CCX tree) — guarded per leaf by the adequacy hypothesis `control ∉ leaf.support`, with
   -- `cskip ↦ cskip` and `meas ↦ none`.
   --
-  -- ⚠ Deliberately NOT "extract the composite unitary and control it": the extractor
-  -- maps `cskip` to `SKIP = ID 0`, a gate AT WIRE 0, and every unrolled loop lowers
-  -- with a `cskip` seed — the whole-body route is NON-UNITARY at control wire 0 over
-  -- any loop (numerics: .recycle_design/validate_ctrl_arm_rewire.py, check N1a).
+  -- The arm does not extract the composite unitary and control it: the extractor maps `cskip`
+  -- to `SKIP = ID 0`, a gate at wire 0, and every unrolled loop lowers with a `cskip` seed, so
+  -- the whole-body route is not unitary at control wire 0 over any loop.
   --
-  -- A MEASURED body under `ctrl` stays `none` (`Com.control?`'s `meas` arm): a
-  -- controlled measurement is not a controlled unitary, and refusing is the correct
-  -- semantics — the caller must restructure, not this arm reinterpret.
+  -- A measured body under `ctrl` stays `none` (`Com.control?`'s `meas` arm): a controlled
+  -- measurement is not a controlled unitary, so the caller must restructure.
   --
-  -- ⚠⚠ ADEQUACY IS NOT PROVED, AND THE TWO CITATIONS THAT SAID IT WAS DID NOT EXIST.
-  -- This comment used to read: "Adequacy: `FormalRV/QParam/CtrlRewire.lean` (projector
-  -- formula for the compiled term); regression vs the old route:
-  -- `FormalRV.QParam.ExD.ctrl_rewire_regression`."  Checked 2026-08-14: the FILE has never
-  -- existed, and the named regression is declared NOWHERE — the only occurrence of either
-  -- string in the repository was this comment pointing at itself.  So every controlled body
-  -- this arm brings into range has a `BaseCom` term and NO theorem saying that term means
-  -- "controlled".  `Core/ControlCompile.lean:239-242` says the same thing from the other
-  -- side ("Adequacy ... lives downstream where the extractor is visible").
-  --
-  -- WHAT IS ACTUALLY PROVED about this arm, and it is syntax only:
-  --   `FormalRV.QParam.Ex4.toBaseCom_ctrl_arm`                     — what the arm emits
-  --   `FormalRV.QParam.Ex4.toBaseCom_ctrl_{ctrl_Rz,embed_Rz,seq_Rz,X}_lowers`
-  --   `FormalRV.QParam.Ex4.toBaseCom_ctrl_on_own_wire_is_refused`  — the `CX q q` gain
-  -- The SEMANTIC obligation — `c_eval` of the compiled term is the controlled channel — is
-  -- OPEN.  Do not cite this arm as adequate until it is discharged.
+  -- What the arm emits is `FormalRV.QParam.ExJK.toBaseCom_ctrl_arm`.  That the compiled term is
+  -- the controlled channel is `c_eval_control?_eq` in
+  -- `FormalRV.SQIRPort.ControlChannel` (`QPE/ControlCompileChannel.lean`).
   | .ctrl q b,  env, off =>
       match b.toBaseCom aenv dim env off with
       | some bc => Com.control? (off + q.eval env aenv) bc
@@ -240,7 +194,7 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- a NAMED unitary has no `BaseCom` body; refuse rather than emit nothing
   | .prim _ _,  _,   _   => none
 
-/-- ★ An admitted record-parity body (`Circ.parBody`) lowers, at every environment and offset, to ONE
+/-- An admitted record-parity body (`Circ.parBody`) lowers, at every environment and offset, to ONE
     unitary leaf. -/
 theorem Circ.toBaseCom_of_parBody (aenv : ArrEnv) (dim : Nat) {b : Circ} (hb : Circ.parBody b = true)
     (env : VarEnv) (off : Nat) : ∃ U, b.toBaseCom aenv dim env off = some (Com.embedU U) := by
@@ -256,21 +210,11 @@ theorem Circ.toBaseCom_isSome_of_parBody (aenv : ArrEnv) (dim : Nat) {b : Circ}
   obtain ⟨U, hU⟩ := Circ.toBaseCom_of_parBody aenv dim hb env off
   rw [hU]; rfl
 
-/-! ⚠ LANE REAP 2026-08-13 — `Circ.toBaseCom!` DELETED (was here).  It read
-
-      noncomputable def Circ.toBaseCom! aenv dim env c := (c.toBaseCom aenv dim env 0).getD Com.cskip
-
-and it is a VACUITY GENERATOR, not a convenience.  `.getD Com.cskip` turns a lowering FAILURE
-into a true theorem about the IDENTITY circuit: any weld `toBaseCom! … = X` over a fragment
-this lowering refuses (`.call`, `.inv`, `.prim` — see the three `none` arms above) still
-type-checks the moment `X` happens to be `cskip`, and a specification satisfied by `cskip` is
-satisfied by nothing.  ⚠ The failure is REAL, not hypothetical: the refusal arms are reachable
-from ordinary un-expanded `Circ.call`.
-
-Its only five call sites (`Shor/Program/SemiClassicalWeld.lean`) are migrated to
-`Circ.toBaseCom … = some …`, which is strictly stronger — it proves the lowering TOTAL at that
-point instead of assuming it.  ★ Callers must handle the `Option`.  Do not re-add a total
-wrapper: there is no honest default, because `cskip` is a legitimate program and therefore
-cannot double as "failed". -/
+/-! There is no total wrapper `(c.toBaseCom aenv dim env 0).getD Com.cskip`.  It would turn a
+lowering failure into a theorem about the identity circuit: any equation over a fragment this
+lowering refuses (`.call`, `.inv`, `.prim` — the `none` arms above) would hold as soon as the
+other side is `cskip`, and a specification satisfied by `cskip` is satisfied by nothing.  Callers
+state `Circ.toBaseCom … = some …`, which proves the lowering total at that point, and handle the
+`Option`.  `cskip` is a legitimate program, so it cannot double as "failed". -/
 
 end FormalRV.Shor.Program.GateLang

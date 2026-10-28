@@ -73,7 +73,12 @@ theorem satisfies_chain {c : Contract} (hc : 0 ≤ c.tickNs) {s : List ℕ} {us 
   refine ⟨chain us, chain_events us, hv, le_trans ?_ hb⟩
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast hm) hc
 
-#verify_clean satisfies_runtime
-#verify_clean satisfies_chain
+/-! These results use only the standard axioms: Lean's `#print axioms`, pinned by `#guard_msgs` (the
+resource layer imports no proof gate). -/
+
+/-- info: 'FormalRV.Resource.Runtime.satisfies_runtime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms satisfies_runtime
+/-- info: 'FormalRV.Resource.Runtime.satisfies_chain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms satisfies_chain
 
 end FormalRV.Resource.Runtime

@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsReqOf
 
 /-!
-The rounds row read by a caller. Its `ensures` leaves exactly the rounds' record
-region unnamed; on the pair of any two of its members the lowered loop acts, with that region
-forgotten, as the pair of their `ensures` labels times their phases — read from the rounds' parsed
-row alone by polarization, its `requires` rebuilt by `roundsReq_of` at every amplitude table.
+# Rounds row on pairs of its members
+
+This module reads the rounds row from a caller. Its `ensures` leaves exactly the rounds' record region unnamed
+(`rs_out_rest`); on the pair of any two of its members the lowered loop acts, with that region forgotten, as
+the pair of their `ensures` labels times their phases (`rsR_members`), read from the rounds' parsed row alone
+by polarization, its `requires` rebuilt by `roundsReq_of` at every amplitude table.
 -/
 
 set_option autoImplicit false
@@ -28,13 +30,12 @@ open HoareDlogTables (Tables)
 open HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
 open HoareUnloop3StepCells (bandWidth)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (mem_strideWires mem_stride1)
 open HoareUnloop3RoundsLowering (trip)
 
 /-! ### The rest wires of the rounds' `ensures` -/
 
 theorem rs_out_rest (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+    (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
     (T : Tables) (hTa : T.At c) (hp1 : 1 < T.pr (v "i"))
     (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3"))
     (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)
@@ -124,14 +125,14 @@ theorem rs_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl c s (v s) (hv s)
   have hfl2 : fl = (fl - 2) + 2 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hfl3 : fl = (fl - 3) + 3 := by
-    unfold roundFuel tabFuel at hfl; omega
+    unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact ResourceProof.pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr
       hTa.1
-  have hp2 : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hpv e4
+  have hp2 : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hpv e4
   have hferm : T.gr (v "i") ^ (T.pr (v "i") - 1) % T.pr (v "i") = 1 := by
     have hpw : SExpr.evalF l3Defs fl c (.app "powMod" [.app "gpAt" [.var "i"],
         .sub (.app "pAt" [.var "i"]) (.lit 1), .app "pAt" [.var "i"]]) =
@@ -142,15 +143,15 @@ theorem rs_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       have vp := ResourceProof.pAt_app_value (fl - 3) c (.var "i") (v "i") vi T.pr hTa.1
       exact powMod_app_value (fl - 3 + 2) c _ _ _ (T.gr (v "i")) (T.pr (v "i") - 1)
         (T.pr (v "i")) (gpAt_app_value (fl - 3) c (.var "i") (v "i") vi T.gr hTa.2.1)
-        (valN_sub _ _ _ _ _ _ 1 vp (valN_lit _ _ _ _) (by omega)) vp (by omega)
-    exact eq_of_holds _ _ _ _ _ _ _ hpw (valN_lit _ _ _ 1) e5
+        (valN_sub _ _ _ _ _ _ 1 vp (evalF_lit_any _ _ _ _) (by omega)) vp (by omega)
+    exact eq_of_holds _ _ _ _ _ _ _ hpw (evalF_lit_any _ _ _ 1) e5
   change SProp'.holds l3Defs fl c (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb"))
     at htop
   exact ⟨hW2, eq_of_holds _ _ _ _ _ _ _ (vv "modulus") hpv e1,
-    le_of_holds _ _ _ _ _ _ _ hpv (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "ell")) e2,
+    le_of_holds _ _ _ _ _ _ _ hpv (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "ell")) e2,
     hp2, hferm,
-    le_of_holds _ _ _ _ _ _ _ (vv "ell") (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "top")
+    le_of_holds _ _ _ _ _ _ _ (vv "ell") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "top")
       (cwfE_value fl c v hv hW2)) (l4wE_value fl c v hv)) (vv "cb") htop, hT⟩
 
 section fam
@@ -162,7 +163,7 @@ variable (F : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (N : RsNum T w (arrAt aenv "Tanf") tb)
 include F hv ht hb hTa hS N
 
-/-- ★ The rounds row on its whole family at one amplitude table. -/
+/-- The rounds row on its whole family at one amplitude table. -/
 theorem rsR_family (g : Nat → ℂ) :
     forgetRest (w "dim") (recs (w "cb") (allW w))
       (c_eval (HoareUnloop3RoundsLowering.command w aenv tb) (vInS T w g * (vInS T w g)ᴴ)) =
@@ -174,7 +175,7 @@ theorem rsR_family (g : Nat → ℂ) :
   have hBA := rs_blockAt F cc w aenv tb hvc (fun n ↦ by rw [ampCtxA_arr]; exact ht n)
     (fun n ↦ by rw [ampCtxA_arr]; exact hb n) T hTa hS hr
   have hW2 := N.W3a2
-  have htop0 : CWFN w + L4WN w ≤ w "cb" := by have := N.top; omega
+  have htop0 : CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" := by have := N.top; omega
   have hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3") :=
     le_trans N.p_le (Nat.pow_le_pow_right (by norm_num) N.ell_le)
   have hp1 : 1 < T.pr (w "i") := by have := N.p_two; omega
@@ -190,9 +191,9 @@ theorem rsR_family (g : Nat → ℂ) :
       rw [show w "W3a" - 2 = (w "W3a" - 3) + 1 by omega, Nat.add_mul, one_mul]
     omega
   set G := rsFuel F w - 1 with hGdef
-  have hG : rsFuel F w = G + 1 := by rw [hGdef]; unfold rsFuel roundFuel tabFuel; omega
+  have hG : rsFuel F w = G + 1 := by rw [hGdef]; unfold rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hin : Ket.toVec l3Defs (G + 1) cc (w "dim") rsInKet = vInS T w g := by
     rw [rs_in_vector G cc w hvc hW2 htop0 T hTa hp1 hcap hGF, vInS_apply]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
@@ -216,7 +217,7 @@ theorem rsR_family (g : Nat → ℂ) :
   rw [rs_out_rest G cc w hvc hW2 htop0 T hTa hp1 hcap hGF hg, hout] at hE
   exact hE
 
-/-- ★ The rounds row on the pair of any two of its members, with their phase products. -/
+/-- The rounds row on the pair of any two of its members, with their phase products. -/
 theorem rsR_members (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w) :
     forgetRest (w "dim") (recs (w "cb") (allW w))
       (c_eval (HoareUnloop3RoundsLowering.command w aenv tb)

@@ -21,12 +21,12 @@ so is the open window without its closing `Q(Z_t)` (Cuccaro's `UMA`), followed b
 kernel (`qppm_kernel_rfl`), with no `native_decide`.
 
 What this buys, and what it does not:
-* ★ Every one of the 63 gadget bodies and the program body is exactly what the verified rules
+* Every one of the 63 gadget bodies and the program body is exactly what the verified rules
   produce from the source; the OCaml compiler is not trusted for it.
-* ★ By the allocation theorem (`Alloc.fits`, through `compileGadgetsW_no_reuse`), no gadget body
+* By the allocation theorem (`Alloc.fits`, through `compileGadgetsW_no_reuse`), no gadget body
   and no program body of the artifact prepares an ancilla site twice or writes an outcome record
   twice, in any execution, at any parameter point.
-* ⚠ It is a statement about SYNTAX and RESOURCE LAYOUT.  The channel semantics of the chain (P3–P5
+* It is a statement about SYNTAX and RESOURCE LAYOUT.  The channel semantics of the chain (P3–P5
   soundness composed with the per-template capsules) is the next obligation; the source rows proved
   in this audit transfer to the artifact only through it.
 -/
@@ -44,24 +44,24 @@ prog_env cxSourceGadgets from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 prog_def cxSourceProgram from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 qppm_file_def cxArtifact from "FormalRV/Audit/CainXu2026/CainXu2026.qppm"
 
-/-- ★★★ **Every gadget of the artifact is the compilation of the source gadget of the same name**,
+/-- **Every gadget of the artifact is the compilation of the source gadget of the same name**,
 in the same order, with the same formals. -/
 theorem gadgets_are_the_compilation :
     compileGadgetsW false .plainOpen cxSourceGadgets = some cxArtifact.gadgets := by
   qppm_kernel_rfl
 
-/-- ★★★ **The artifact's program body is the compilation of the source program.** -/
+/-- **The artifact's program body is the compilation of the source program.** -/
 theorem program_is_the_compilation :
     (compileKW false .plainOpen cxSourceProgram).map printed = some cxArtifact.prog := by
   qppm_kernel_rfl
 
-/-- ★★ **No gadget body of `GE2021.qppm` reuses a resource**: in every execution and at every
+/-- **No gadget body of `GE2021.qppm` reuses a resource**: in every execution and at every
 parameter point, its ancilla sites and its outcome records are pairwise distinct. -/
 theorem gadgets_no_reuse (t : PPMGadget) (ht : t ∈ cxArtifact.gadgets)
     (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (claims ρ aenv t.body env).Nodup :=
   compileGadgetsW_no_reuse gadgets_are_the_compilation t ht ρ aenv env
 
-/-- ★★ **Nor does its program body.** -/
+/-- **Nor does its program body.** -/
 theorem program_no_reuse (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
     (claims ρ aenv cxArtifact.prog env).Nodup :=
   printedW_no_reuse program_is_the_compilation ρ aenv env

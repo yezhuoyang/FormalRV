@@ -2,10 +2,15 @@ import FormalRV.QParamSpecSys.SourceChecks.SourceCompletion
 import FormalRV.QParamSpecSys.Execution.LifetimeFrame
 
 /-!
-Whole-call quantum exclusion for the actual finite source, before call boundaries are erased.
-Sibling calls exclude shared identities throughout their spans. Calls also exclude sibling
-primitive uses, including zero-duration release events. Nested calls are checked in their own
-parent scope. Argument binding, operation instantiation and call expansion reuse Materialize.
+# Whole-call quantum exclusion for the source
+
+This module checks whole-call quantum exclusion for the actual finite source, before call boundaries are
+erased. A `Region` is a primitive use or a call span; `interferes`, `compatible` and `Safe` define
+exclusion, `Exposes` and `Block` relate regions to the source, and `compile` and `certify` produce the
+`Certificate` (`safe_primitives`, `compatible_disjoint`, `Block.pairwise_disjoint`). Sibling calls exclude
+shared identities throughout their spans, and calls also exclude sibling primitive uses, including
+zero-duration release events. Nested calls are checked in their own parent scope. Argument binding,
+operation instantiation and call expansion reuse `Materialize`.
 -/
 namespace FormalRV.QParamSpecSys.SourceOwnership
 set_option autoImplicit false

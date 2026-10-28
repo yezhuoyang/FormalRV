@@ -1,30 +1,18 @@
-/-
-  FormalRV.Shor.Program.Gadgets — THE gadget library: every Shor arithmetic gadget, named,
-  parameterized, and DEFINED exactly once.
-
-  A program calls gadgets (`cAddModN(bits=…, q=…, N=…, c=…, ctrl=…, flag=…)`) so it stays readable,
-  and `Circ.expand shorGadgets fuel` inlines the calls down to X/CX/CCX — the readable program and
-  the elementary circuit are the same object by construction.
-
-  Layering (each gadget defined in terms of the ones above it):
-      MAJ, UMA, MAJinv                elementary Cuccaro cells
-      majChain, umaChainRev, majChainInv
-      adder                           = majChain ; umaChainRev
-      prepConst, prepMasked           constant reads (branch on the bits of the constant)
-      addConst, condAdd, condSub      add-constant family
-      compareConst, ctrlCompare       comparisons vs a constant
-      cAddModN                        controlled modular add-constant (the mod-reduction core)
-      qubitSwap, swapAccMult, revRegSwap, encodeAdapter
-      modMulConst, modMulInPlace, modMulMCP     the modular multiplier
-
-  Positions: a gadget is written ONCE at its natural base (the repo's `q_start = 2`, `flag = 1`
-  convention); PLACEMENT into a larger register is the `embed` construct, which translates to exactly
-  the repo's `Gate.shift`. No gadget carries an `off` parameter.
-
-  Binder convention (capture-avoidance): gadget bodies bind only `k`,`b`,`w`,`s`,`r`; no gadget
-  PARAMETER uses those names, and callers bind `j` — so no argument is ever captured.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# The Shor arithmetic gadget library
+
+This module defines `shorGadgets`, the library in which every Shor arithmetic gadget is named,
+parameterized and defined once; a program calls gadgets by name, and `Circ.expand shorGadgets fuel`
+inlines the calls down to `X`, `CX` and `CCX`, so the readable program and the elementary circuit
+are the same object. The gadgets are layered from the Cuccaro cells `MAJ`, `UMA`, `MAJinv` through
+the adder chains, constant preparation, the add-constant and comparison families and the controlled
+modular add `cAddModN`, to the swaps and adapters and the modular multipliers `modMulConst`,
+`modMulInPlace` and `modMulMCP`. Each gadget is written once at its natural base (`q_start = 2`,
+`flag = 1`) and placed into a larger register with `embed`, which translates to `Gate.shift`. Gadget
+bodies bind only `k`, `b`, `w`, `s`, `r` and callers bind `j`, so no argument is captured.
+-/
 
 namespace FormalRV.Shor.Program.Gadgets
 

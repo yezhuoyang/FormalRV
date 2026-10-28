@@ -1,20 +1,22 @@
-/-
-  FormalRV.Framework.QuantumLib — Lean implementation of the QuantumLib
-  helpers SQIR depends on.
-
-  Originally axiomatized; now being converted to real definitions one by one.
-  Each axiom that gets discharged here lets a downstream sorry in QPE.lean,
-  GateDecompositions.lean, or Shor/Order.lean become attackable.
-
-  Status: PARTIAL. Core state-vector helpers are defined; some
-  Shor-specific helpers (modmult, probability_of_success) remain
-  axiomatized pending circuit-implementation work.
--/
 import FormalRV.Core.UnitarySem
 import Mathlib.Data.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.OrderOfElement
+
+/-!
+# QuantumLib state-vector helpers used by the SQIR translation
+
+This module implements in Lean the QuantumLib helpers that SQIR depends on. It defines the big-endian
+encoding `funbool_to_nat`, the basis states `basis_vector`, `f_to_vec` and `kron_zeros`, the state-vector
+tensor product `kron_vec` with its index maps `kron_vec_high`, `kron_vec_low`, `kron_vec_combine` and
+`kronEquiv`, the unit-norm predicate `Pure_State_Vector`, the overlap probability `probability_of_outcome`,
+and the function update `update`, together with their evaluation, linearity, normalization and
+orthogonality lemmas (for example `f_to_vec_kron_split`, `kron_vec_normSq_sum`,
+`probability_of_outcome_basis` and `Pure_State_Vector_kron`). It also defines the Shor-specific helpers
+`ord` (multiplicative order via `orderOf` in `ZMod N`), `modinv`, `modmult_rev_anc` and the success-probability
+constant `kappa`.
+-/
 
 namespace FormalRV.Framework
 
@@ -304,7 +306,7 @@ theorem funbool_to_nat_block_split (a b : Nat) (f : Nat → Bool) :
       have hab : a + (b + 1) = (a + b) + 1 := by ring
       rw [hab]; simp only [funbool_to_nat]; rw [ih, pow_succ]; ring
 
-/-- **★ Bit-vector TENSOR SPLIT for basis states** (foundational; no QPE dependency).
+/-- **Bit-vector TENSOR SPLIT for basis states** (foundational; no QPE dependency).
     `f_to_vec (a+b) f = kron_vec (f_to_vec a f) (f_to_vec b (f ∘ (a+·)))` — the high `a` bits ⊗ the low `b`
     bits, matching `kron_vec_combine j k = j·2^b + k`.  The reusable lemma the two-register QFT bridge needs. -/
 theorem f_to_vec_kron_split (a b : Nat) (f : Nat → Bool) :
@@ -564,7 +566,7 @@ theorem probability_of_outcome_self {n : Nat}
   unfold Pure_State_Vector at h
   rw [key, h, Complex.ofReal_one, Complex.normSq_one]
 
-/-! ## Shor-specific helpers (still axiomatized — pending circuit translation) -/
+/-! ## Shor-specific helpers -/
 
 /-- Multiplicative order of `a` mod `N`: smallest positive `r` with
     `a^r ≡ 1 mod N`, or `0` if no such `r` exists (i.e., `a` is not a
@@ -580,10 +582,6 @@ noncomputable def modinv (a N : Nat) : Nat :=
 
 /-- Number of ancilla qubits used by the modular-mult subcircuit. -/
 def modmult_rev_anc (n : Nat) : Nat := 2 * n  -- placeholder
-
--- (removed 2026-06-09) Dead `FormalRV.Framework` axioms `f_modmult_circuit` and
--- `probability_of_success` deleted: they shadowed the live `FormalRV.SQIRPort`
--- symbols of the same name and were never referenced by the verified chain.
 
 /-- Shor's success-probability constant κ = 4 · e⁻² / π² ≈ 0.055. -/
 noncomputable def kappa : ℝ := 4 * Real.exp (-2) / Real.pi ^ 2
@@ -629,6 +627,14 @@ theorem update_apply (f : Nat → Bool) (c i : Nat) (v : Bool) :
 @[simp] theorem update_neq (f : Nat → Bool) (c i : Nat) (v : Bool) (h : i ≠ c) :
     update f c v i = f i := by simp [update, h]
 
+/-- `update` is Mathlib's `Function.update` on `Nat → Bool`. -/
+theorem update_eq_Function_update (f : Nat → Bool) (c : Nat) (v : Bool) :
+    update f c v = Function.update f c v := by
+  funext j
+  by_cases h : j = c
+  · subst h; rw [update_eq, Function.update_self]
+  · rw [update_neq f c j v h, Function.update_of_ne h]
+
 /-- Two updates at the same index: only the latter one survives. -/
 @[simp] theorem update_idem (f : Nat → Bool) (n : Nat) (v₁ v₂ : Bool) :
     update (update f n v₁) n v₂ = update f n v₂ := by
@@ -667,6 +673,32 @@ theorem funbool_to_nat_congr (n : Nat) (f g : Nat → Bool)
       have hk : f k = g k := hfg k (Nat.lt_succ_self k)
       have h_lt : ∀ i, i < k → f i = g i := fun i hi => hfg i (Nat.lt_succ_of_lt hi)
       rw [ih h_lt, hk]
+
+/-- `f_to_vec n f` only depends on `f` at indices `[0, n)`. -/
+theorem f_to_vec_congr (n : Nat) (f g : Nat → Bool) (hfg : ∀ i, i < n → f i = g i) :
+    f_to_vec n f = f_to_vec n g := by
+  unfold f_to_vec
+  rw [funbool_to_nat_congr n f g hfg]
+
+/-- **Binary-digit uniqueness.**  Two bit-functions with equal `funbool_to_nat n` value agree on
+    `[0,n)` (the converse of `funbool_to_nat_congr`). -/
+theorem funbool_to_nat_agree (n : Nat) (f g : Nat → Bool)
+    (h : funbool_to_nat n f = funbool_to_nat n g) :
+    ∀ k, k < n → f k = g k := by
+  induction n with
+  | zero => intro k hk; omega
+  | succ m ih =>
+      rw [funbool_to_nat_succ, funbool_to_nat_succ] at h
+      have h1 : (if f m then (1 : Nat) else 0) < 2 := by split <;> omega
+      have h2 : (if g m then (1 : Nat) else 0) < 2 := by split <;> omega
+      have hA : funbool_to_nat m f = funbool_to_nat m g := by omega
+      have hbit : f m = g m := by
+        have hb : (if f m then (1 : Nat) else 0) = (if g m then (1 : Nat) else 0) := by omega
+        by_cases hfm : f m <;> by_cases hgm : g m <;> simp_all
+      intro k hk
+      rcases Nat.lt_or_ge k m with hkm | hkm
+      · exact ih hA k hkm
+      · rw [show k = m by omega]; exact hbit
 
 /-! ## Pure_State_Vector closure lemmas -/
 
@@ -910,5 +942,10 @@ theorem Pure_State_Vector_kron_f_to_vec {a b : Nat} (f g : Nat → Bool) :
   Pure_State_Vector_kron _ _
     (Pure_State_Vector_f_to_vec a f)
     (Pure_State_Vector_f_to_vec b g)
+
+/-- A sign applied twice cancels: `(-1)^n · (-1)^n = 1`. -/
+theorem neg_one_pow_mul_self (n : Nat) : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by
+  rw [← mul_pow]
+  norm_num
 
 end FormalRV.Framework

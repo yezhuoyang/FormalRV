@@ -1,16 +1,17 @@
-/-
-  FormalRV.Shor.Program.Gidney2025ResidueDistance: the cyclic distance `devNum T a b` of
-  `Gidney2025Residue` (the numerator of the paper's modular deviation `Δ_T(a - b)`), as a
-  distance on the circle of `T` points.
-
-  `devNum_cast` reads it as the smaller of the two integer residues of `a - b`; it depends on its
-  arguments modulo `T` only (`devNum_mod_left`, `devNum_mod_right`), is invariant under a common
-  shift (`devNum_add_left`), and is at most `|D|` whenever `a = b + D` up to a multiple of `T`
-  (`devNum_le_natAbs`).
--/
 import Mathlib.Tactic
 import FormalRV.Shor.Program.Gidney2025Residue
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Cyclic distance `devNum` on the residues modulo `T`
+
+This module studies the cyclic distance `devNum T a b` of `Gidney2025Residue`, the numerator of the
+paper's modular deviation `Δ_T(a - b)`, as a distance on the circle of `T` points. `devNum_cast`
+reads it as the smaller of the two integer residues of `a - b`; it is symmetric (`devNum_comm`),
+depends on its arguments modulo `T` only (`devNum_mod_left`, `devNum_mod_right`), is invariant under
+a common shift (`devNum_add_left`), and is at most `|D|` whenever `a = b + D` up to a multiple of
+`T` (`devNum_le_natAbs`).
+-/
 
 set_option autoImplicit false
 
@@ -62,7 +63,7 @@ private theorem emod_le_self_of_nonneg {D T : ℤ} (hD : 0 ≤ D) (hT : 0 < T) :
   have := mul_nonneg hT.le (Int.ediv_nonneg hD hT.le)
   omega
 
-/-- ★ A word that differs from another by an integer `D` up to a multiple of `T` is within cyclic
+/-- A word that differs from another by an integer `D` up to a multiple of `T` is within cyclic
 distance `|D|` of it. -/
 theorem devNum_le_natAbs (T a b : ℕ) (D m : ℤ) (h : (a : ℤ) = b + D + T * m) :
     devNum T a b ≤ D.natAbs := by

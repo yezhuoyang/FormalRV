@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLoop1
 
 /-!
-The loop label at each prime: on the prime's region it is the prime's input label, off it the
-prime keeps it, and after the prime it is the next loop label; the records earlier primes forget
-lie off the prime's region.
+# The loop label at each prime
+
+This module relates the loop label to each prime: on the prime's region `RegU` it is the prime's input label
+(`stage_in`), off it the prime keeps it (`labU_off`), and after the prime it is the next loop label
+(`stage_out`); the records earlier primes forget lie below `dim` and off the prime's region (`Bk_off`).
 -/
 
 set_option autoImplicit false
@@ -99,7 +101,7 @@ variable (TB : Tables) (u : String → Nat) (G : PGeo u) (k : Nat) (hk : k < u "
 include G hk
 
 omit hk in
-/-- ★ a loop label's region words are its exponent word and its accumulator word, a residue of
+/-- a loop label's region words are its exponent word and its accumulator word, a residue of
 `trunc` -/
 theorem words_glab (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") :
     wordsP (vk u k) (glab TB u k x) = (x.2.1, (x.2.2 + pre TB u k x.2.1) % u "trunc") := by
@@ -110,12 +112,12 @@ theorem words_glab (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") :
       (G.trunc_f.trans (Nat.pow_le_pow_right (by norm_num) (Nat.le_succ _)))
   unfold wordsP
   simp (disch := decide) only [vk_ne]
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr (fun j ↦ glab TB u k x (u "expBase" + j))
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr (fun j ↦ glab TB u k x (u "expBase" + j))
       (fun j ↦ x.2.1.testBit j) _ (fun j hj ↦ ?_),
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr
+    FormalRV.QParamSpec.Hoare.bitWord_congr
       (fun j ↦ glab TB u k x (u "accBase" + 1 + 3 * j))
       (fun j ↦ ((x.2.2 + pre TB u k x.2.1) % u "trunc").testBit j) _ (fun j hj ↦ ?_),
-    HoareLoop4StepCells.bitWord_testBit_mod, HoareLoop4StepCells.bitWord_testBit_mod,
+    HoareUnloop3StepCells.bitWord_testBit_mod, HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt he]
   all_goals
     beta_reduce
@@ -156,7 +158,7 @@ theorem Bk_off (q : Nat) (hq : q ∈ Bk u k) :
   unfold RegU
   omega
 
-/-- ★ the prime's input label, read at a loop label, is the loop label -/
+/-- the prime's input label, read at a loop label, is the loop label -/
 theorem stage_in (N : OnePrimeFramed.OPNum (vk u k)) (hp : 2 ≤ TB.pr (vk u k "i"))
     (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") (q : Nat) (hq : q < u "dim") :
     OnePrimeFramed.L0 TB (vk u k) (dAf TB (vk u k))
@@ -167,7 +169,7 @@ theorem stage_in (N : OnePrimeFramed.OPNum (vk u k)) (hp : 2 ≤ TB.pr (vk u k "
   · exact labU_reg u _ _ _ _ _ _ _ _ _ _ (Nat.le_add_right _ _) (Nat.le_add_right _ _) hR
   · rw [labU_spect u _ _ _ _ _ _ q hR, testBit_bitWord _ _ _ hq]
 
-/-- ★ the prime's output label, read at a loop label, is the next loop label -/
+/-- the prime's output label, read at a loop label, is the next loop label -/
 theorem stage_out (hp1 : 1 < TB.pr k) (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m")
     (q : Nat) (hq : q < u "dim") :
     OnePrimeFramed.outLabel TB (vk u k)

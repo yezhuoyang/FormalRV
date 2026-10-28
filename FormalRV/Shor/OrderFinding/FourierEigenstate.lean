@@ -1,28 +1,16 @@
-/-
-  FormalRV.Shor.OrderFinding.FourierEigenstate — the BASIS-GENERIC cyclic-shift
-  orbit eigenstate.
-  ════════════════════════════════════════════════════════════════════════════
-
-  The standard-Shor eigenvalue proof (`modmult_eigenstate_combined_eigen_lsb`)
-  used exactly one encoding-specific fact — the single-orbit SHIFT action
-  `uc_eval (f i) · |a^j mod N⟩ = |a^(2^i+j) mod N⟩` — and then ran pure `Fin r`
-  Fourier algebra (reindex `sum_fin_add_mod`, phase extraction
-  `character_vector_shift_identity`).  This file FACTORS that algebra out, once,
-  parametric over an ARBITRARY orbit basis `φ : Fin r → QState d`:
-
-      if a linear operator `M` cyclically shifts the orbit basis by `s`
-          (`M · φ_j = φ_{(s+j) mod r}`),
-      then the Fourier eigenstate `Σ_j character_vector(r,k,j) · φ_j` is an
-      eigenstate of `M` with eigenvalue `exp(2π·i · s · k / r)`.
-
-  `modmult_eigenstate_combined_eigen_lsb` is then a ONE-LINE instantiation
-  (`φ_j = |a^j mod N⟩|0⟩_anc`, `M = uc_eval (f i)`, `s = 2^i`), and so is the
-  GE2021 coset eigenstate (`φ_j = |coset(a^j mod N)⟩`).  The hard phase algebra is
-  proven HERE, once, and reused.
-
-  Kernel-clean: no `sorry`, no `native_decide`, no axioms beyond the prelude.
--/
 import FormalRV.Shor.OrderFinding.Eigenstate
+
+/-!
+# Fourier eigenstate of a cyclic shift over an arbitrary orbit basis
+
+This module factors out the Fourier algebra of the Shor eigenvalue proof once, for an arbitrary
+orbit basis `φ : Fin r → QState d`. It defines
+`fourierEigenstate r φ k = ∑_j character_vector r k j • φ j` and proves
+`fourierEigenstate_eigen_lsb`: if a linear operator cyclically shifts the basis by `s`
+(`M · φ_j = φ_{(s+j) mod r}`), the Fourier eigenstate is an eigenstate of `M` with eigenvalue
+`exp(2π i · s · k / r)`. The standard Shor eigenstate (`φ_j = |a^j mod N⟩|0⟩`) and the GE2021 coset
+eigenstate (`φ_j = |coset(a^j mod N)⟩`) are instances.
+-/
 
 namespace FormalRV.SQIRPort
 

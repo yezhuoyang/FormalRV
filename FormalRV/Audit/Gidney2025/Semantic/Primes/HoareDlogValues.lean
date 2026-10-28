@@ -1,9 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 
-/-! The window-table rows the first loop reads, at the instance's tables `T`
-(`HoareDlogTables.Tables`): `dwAtP(nP, wW, i, j, a)` is `DLW[(i*W1 + j)*2^wW + a]`, and `0` from
-the prime index `nP` on; `dwPrev` is the row of the previous prime, `0` before the first. These
-values are used by the accumulator's telescoping invariant, without an assumed table law. -/
+/-!
+# The window-table rows the first loop reads
+
+This module evaluates the window-table rows the first loop reads, at the instance's tables `T`
+(`HoareDlogTables.Tables`): `dwAtP(nP, wW, i, j, a)` is `DLW[(i*W1 + j)*2^wW + a]`, and `0` from the prime
+index `nP` on (`dwAtP_app_value`); `dwPrev` is the row of the previous prime, `0` before the first
+(`dwPrev_app_value`). The accumulator's telescoping invariant uses these values, without an assumed table
+law.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000
@@ -71,7 +77,7 @@ theorem dwAtP_app_value (F : Nat) (c : Ctx) (P W I J A : SExpr) (p w i j a W1 : 
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "a") = (a : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   exact valN_iteCmp_le gDefs (F + 2) cc _ _ _ _ p i _ (vp _) (vi _)
-    (fun h ↦ by rw [dAtN, if_pos h]; exact valN_lit _ _ _ _)
+    (fun h ↦ by rw [dAtN, if_pos h]; exact evalF_lit_any _ _ _ _)
     (fun h ↦ by
       rw [dAtN, if_neg h]
       exact dwAt_app_value F cc _ _ _ _ w i j a W1 (vw _) (vi _) (vj _) (va _)
@@ -107,13 +113,13 @@ theorem dwPrev_app_value (F : Nat) (c : Ctx) (P W I J A : SExpr) (p w i j a W1 :
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "a") = (a : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
-  exact valN_iteCmp_eq gDefs (F + 3) cc _ _ _ _ i 0 _ (vi _) (valN_lit _ _ _ _)
-    (fun h ↦ by rw [dPrevN, if_pos h]; exact valN_lit _ _ _ _)
+  exact valN_iteCmp_eq gDefs (F + 3) cc _ _ _ _ i 0 _ (vi _) (evalF_lit_any _ _ _ _)
+    (fun h ↦ by rw [dPrevN, if_pos h]; exact evalF_lit_any _ _ _ _)
     (fun h ↦ by
       rw [dPrevN, if_neg h]
       exact dwAtP_app_value F cc _ _ _ _ _ p w (i - 1) j a W1 T hT
         (by simpa [cc, Ctx.lookupVar] using hW1) (vp _) (vw _)
-        (valN_sub _ _ _ _ _ i 1 (vi _) (valN_lit _ _ _ _) (by omega)) (vj _) (va _))
+        (valN_sub _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _) (by omega)) (vj _) (va _))
 
 #verify_clean dAtN_lt
 #verify_clean dwAtP_app_value

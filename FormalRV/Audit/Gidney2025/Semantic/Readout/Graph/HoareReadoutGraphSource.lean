@@ -1,12 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphDensity
 import FormalRV.QParamSpec.Hoare.SourceRows
-import FormalRV.QParamSpec.Hoare.RecordRelativePlacement
+import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
+
+/-!
+# The conditional readout row of the parsed specification
+
+This module proves the conditional Hoare row owned by the actual parsed readout specification at the
+implementation `mxChain`: the geometry it needs (`geometry`), the exact prepared input (`input_exact`), the
+classicality of the record band (`classical`), and the row at each admitted reading (`row_at`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! A conditional Hoare row owned by the actual parsed readout specification. -/
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -36,9 +42,9 @@ theorem geometry (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   rw [ReadoutGraphSourceCheck.new_guard] at hreq
   obtain ⟨hs, hf, hr, hsep, ht⟩ := hreq
   have vv (s : String) (h : s ∈ names) := var_value F c v hc s h
-  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv _ (by simp [names])) hs,
+  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv _ (by simp [names])) hs,
     ?_, le_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names])))
       (vv _ (by simp [names])) hr, ?_⟩,
     le_of_holds _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names])) ht⟩
   · intro k hk
@@ -46,8 +52,8 @@ theorem geometry (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     have vk := valN_var defs F (c.withVar "k" (k : ℂ)) "k" k
       (by simp [Ctx.withVar, Ctx.lookupVar])
     exact lt_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (var_value _ _ v ck _ (by simp [names]))
-        (valN_mul _ _ _ _ _ _ _ (var_value _ _ v ck _ (by simp [names])) vk))
+      (evalF_add_nat _ _ _ _ _ _ _ (var_value _ _ v ck _ (by simp [names]))
+        (evalF_mul_nat _ _ _ _ _ _ _ (var_value _ _ v ck _ (by simp [names])) vk))
       (var_value _ _ v ck _ (by simp [names]))
       (hf k (by rwa [valN_toN (vv _ (by simp [names]))]))
   · intro i j hi hj
@@ -56,16 +62,16 @@ theorem geometry (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     have hij := hsep i (by rwa [valN_toN (vv _ (by simp [names]))]) j
       (by rwa [valN_toN (var_value _ _ v ci _ (by simp [names]))])
     exact ne_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (var_value _ _ v cij _ (by simp [names]))
-        (valN_mul _ _ _ _ _ _ _ (var_value _ _ v cij _ (by simp [names]))
+      (evalF_add_nat _ _ _ _ _ _ _ (var_value _ _ v cij _ (by simp [names]))
+        (evalF_mul_nat _ _ _ _ _ _ _ (var_value _ _ v cij _ (by simp [names]))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
-      (valN_add _ _ _ _ _ _ _ (var_value _ _ v cij _ (by simp [names]))
+      (evalF_add_nat _ _ _ _ _ _ _ (var_value _ _ v cij _ (by simp [names]))
         (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))) hij
 
 theorem input_mem (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     (q : Nat) (hq : q < v "dim") : q ∈ Ket.wires defs F c inputKet := by
   have hb : toN (SExpr.evalF defs F c (.pow (.lit 2) (.var "dim"))) = 2 ^ v "dim" :=
-    valN_toN (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    valN_toN (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (var_value _ _ v hc _ (by simp [names])))
   have hd (z : ℂ) : SExpr.evalF defs F (c.withVar "z" z) (.var "dim") = (v "dim" : ℂ) :=
     var_value _ _ v (values_bind hc "z" (by simp [names]) z) _ (by simp [names])
@@ -108,7 +114,7 @@ theorem endpoints (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   · exact valN_toN (valN_sub _ _ _ _ _ _ _
       (vv _ (by simp [names])) (vv _ (by simp [names])) ht)
   · exact valN_toN (valN_sub _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names])))
       (vv _ (by simp [names])) (by omega))
 
 theorem classical (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v) (hg : Geometry v) :

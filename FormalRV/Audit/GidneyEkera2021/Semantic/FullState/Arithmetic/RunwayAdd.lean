@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Preparation.CopyWindow
 
+/-!
+# Full-state row of `gRunwayAdd` from its `relocAdder` rows
+
+This module parses the `gRunwayAdd` gadget of `GE2021.prog` and proves its row from `relocAdder` rows
+only. Piece `k` adds the addend slot `[outBase + k*(pieceLen+1), +pieceLen)` of the shared lookup-output
+area into its accumulator band through one `relocAdder` call; the row clears every slot's carry and ends
+with the runway prefix holding every piece's sum (`rw_loop`). The size defines are pinned to the
+canonical table's text, and the row is `rwa_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -149,8 +159,8 @@ theorem rwClearBody_value (F : Nat) (c' : Ctx) {bits gSep L ob z : Nat}
     bits gSep (v _ _ hb _) (v _ _ hg _) hpos
   exact setRegS_value newDefs new_bit_lookup new_xorRegS_lookup new_getRegS_lookup
     new_setRegS_lookup F c' _ _ _ _ _ z _ (L + 1) _ 0 (v _ _ hz _)
-    (valN_add _ _ _ _ _ _ _ (v _ _ ho _) (v _ _ hl _))
-    (valN_add _ _ _ _ _ _ _ (v _ _ hl _) (valN_lit _ _ _ _)) pc (valN_lit _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (v _ _ ho _) (v _ _ hl _))
+    (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hl _) (evalF_lit_any _ _ _ _)) pc (evalF_lit_any _ _ _ _)
 
 def rwP : SExpr :=
   .app "runwayClearWord" [.var "bits", .var "gSep", .var "pieceLen", .var "outBase", .var "z"]
@@ -206,15 +216,15 @@ theorem rwa_geom (F : Nat) (c : Ctx) {dim bits gSep L rb ob : Nat}
     (hr : SProp'.holds newDefs (F + 3) c newRWA.requires) : RwaGeom dim bits gSep L rb ob := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hr
   have h := rwLk_of c hc
-  have hg := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.gSep) h1
-  exact ⟨hg, lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.bits) h2,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.len) h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run)
-      (valN_mul _ _ _ _ _ _ _
+  have hg := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.gSep) h1
+  exact ⟨hg, lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.bits) h2,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.len) h3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run)
+      (evalF_mul_nat _ _ _ _ _ _ _
         (pieceCount_value newDefs new_pieceCount_lookup new_ceilDiv_lookup (F + 1) c _ _
           bits gSep (valN_var _ _ _ _ _ h.bits) (valN_var _ _ _ _ _ h.gSep) hg)
         (valN_var _ _ _ _ _ h.len))) (valN_var _ _ _ _ _ h.out) h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.out)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.out)
       (slotWidth_value newDefs "outWidth" new_outWidth_lookup new_pieceCount_lookup
         new_ceilDiv_lookup F c _ _ _ bits gSep L (valN_var _ _ _ _ _ h.bits)
         (valN_var _ _ _ _ _ h.gSep) (valN_var _ _ _ _ _ h.len) hg))
@@ -224,21 +234,21 @@ theorem rwa_req (F : Nat) (c : Ctx) {dim bits gSep L rb ob : Nat}
     (hc : Binds c (rwaBinds dim bits gSep L rb ob)) (G : RwaGeom dim bits gSep L rb ob) :
     SProp'.holds newDefs (F + 3) c newRWA.requires := by
   have h := rwLk_of c hc
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.gSep) G.hg,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.bits) G.hb,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.len) G.hL,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run)
-      (valN_mul _ _ _ _ _ _ _
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.gSep) G.hg,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.bits) G.hb,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.len) G.hL,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run)
+      (evalF_mul_nat _ _ _ _ _ _ _
         (pieceCount_value newDefs new_pieceCount_lookup new_ceilDiv_lookup (F + 1) c _ _
           bits gSep (valN_var _ _ _ _ _ h.bits) (valN_var _ _ _ _ _ h.gSep) G.hg)
         (valN_var _ _ _ _ _ h.len))) (valN_var _ _ _ _ _ h.out) G.hob,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.out)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.out)
       (slotWidth_value newDefs "outWidth" new_outWidth_lookup new_pieceCount_lookup
         new_ceilDiv_lookup F c _ _ _ bits gSep L (valN_var _ _ _ _ _ h.bits)
         (valN_var _ _ _ _ _ h.gSep) (valN_var _ _ _ _ _ h.len) G.hg))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) G.hfit⟩
 
-/-- ★★ **`gRunwayAdd` FROM ITS `relocAdder` ROWS.** -/
+/-- **`gRunwayAdd` FROM ITS `relocAdder` ROWS.** -/
 theorem rwa_parsedCall (F dim bits gSep L rb ob : Nat) (c : Ctx)
     (hc : Binds c (rwaBinds dim bits gSep L rb ob)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

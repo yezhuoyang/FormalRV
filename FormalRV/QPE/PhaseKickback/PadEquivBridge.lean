@@ -1,5 +1,18 @@
-/- PhaseKickback — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.QPE.PhaseKickback.ShiftedCascade
+
+/-!
+# Data-side `pad_u` factorization through `kron_vec`
+
+This module, part 2 of `PhaseKickback`, proves the index identity
+`padEquiv_combined_eq_kron_combine` and from it that a single-qubit gate on the shifted data
+register acts on a basis Kronecker state through the data factor alone
+(`pad_u_shifted_kron_basis_factors`). With the basis decomposition `vec_eq_sum_basis` and linearity
+it extends this to a basis control vector and any data state, for `pad_u`, for `pad_ctrl` and for
+whole shifted circuits (`pad_u_shifted_kron_basis_control_vec`,
+`pad_ctrl_shifted_kron_basis_control_vec`, `uc_eval_map_qubits_shift_kron_basis_control_vec`). It
+concludes that a data-register eigenstate of `f` gives an eigenstate of the shifted oracle with the
+same eigenvalue (`lifted_oracle_eigen_on_kron_basis_control_vec`).
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
@@ -53,7 +66,7 @@ data-side basis.
 Proof outline:
 1. Rewrite `kron_vec (basis_vector x) (basis_vector y)` as
    `basis_vector (kron_vec_combine x y)` via
-   `kron_vec_basis_eq_basis_combine`.
+   `kron_vec_of_basis_combine`.
 2. After `ext r`, extract column entries using `mul_basis_vector_apply`.
 3. Decompose `y` and `kron_vec_low r` via `padEquiv anc n`.
 4. Apply the bridge `padEquiv_combined_eq_kron_combine` to express
@@ -74,7 +87,7 @@ theorem pad_u_shifted_kron_basis_factors
                    FormalRV.Framework.basis_vector (2^anc) y.val) := by
   have h_combined : m + n < m + anc := by omega
   have h_size : m + anc - (m + n) - 1 = anc - n - 1 := by omega
-  rw [kron_vec_basis_eq_basis_combine]
+  rw [kron_vec_of_basis_combine]
   ext r col
   have hcol : col = (0 : Fin 1) := Subsingleton.elim _ _
   subst hcol

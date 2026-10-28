@@ -2,7 +2,14 @@ import FormalRV.QParamQEC.StringPrefix
 import FormalRV.QParamQEC.File
 import FormalRV.Verifier.ProofGate
 
-/-! The full-file reader must use the same nested-comma rules as the independent AST reader. -/
+/-!
+# Nested-comma controls for the full-file QEC reader
+
+This module checks that the full-file reader uses the same nested-comma rules as the independent AST
+reader: `range_read` and `header_read` read ranges and headers that contain `tablemax`, and
+`malformed_range_refused` refuses a malformed range.
+-/
+
 namespace FormalRV.QParamQEC.TableMaxFileControls
 
 open File FormalRV.QEC.Parametric

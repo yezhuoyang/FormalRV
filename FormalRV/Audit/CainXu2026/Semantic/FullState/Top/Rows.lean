@@ -15,6 +15,14 @@ import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareFourierReference
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.HoareLayout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState
 
+/-!
+# Cain–Xu top-level statements' rows, read as actions
+
+This module reads the rows of Cain–Xu's top-level statements as actions: `coset_rowAction` is the
+`cosetPrepFromZero` row's pair action, and `iqx_rowAction` the `cxIQFT` row's, with the parameters
+`iqxBinds` and the `requires` conjuncts from the layout facts (`iqx_req`). `Names` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -23,7 +31,7 @@ set_option maxHeartbeats 1000000
 `cosetPrepFromZero` and `cxIQFT` enter the top-level composition through their rows only: the
 row with its `requires` (encoded from layout facts) gives the command's action. -/
 
-namespace CxCoset
+namespace FormalRV.Audit.CainXu2026.CxCoset
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -31,15 +39,15 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open GEWordContract
 open GEFullStatePilot (prepZeroN cosetP CosetGeom hadS)
 
-/-- ★ the `cosetPrepFromZero` row's pair action, read from the row alone -/
+/-- the `cosetPrepFromZero` row's pair action, read from the row alone -/
 theorem coset_rowAction (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     (hc : Binds c (cosetBinds "kOff" dim bits cm N Ninv k reg acc add))
     (G : CosetGeom dim bits cm N Ninv k reg acc add) (C : BaseCom dim)
-    (hrow : Block sCoset CxFullLeaves.cxNewDefs (F + 5) c dim C) :
+    (hrow : Block sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) c dim C) :
     PairAction C (fun z ↦ prepZeroN bits reg acc add z)
       (fun z ↦ hadS cm • ∑ j ∈ Finset.range (2 ^ cm),
         word dim (setRegN (prepZeroN bits reg acc add z) reg bits (k + j * N))) :=
-  pairAction_of_blockK sCoset CxFullLeaves.cxNewDefs (F + 5) dim c C cosetP _ _ _ sCoset_binders
+  pairAction_of_blockK sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) dim c C cosetP _ _ _ sCoset_binders
     sCoset_assumes sCoset_ensures (hc.get "dim" dim)
     (fun g z ↦ by
       have h := hc.word (by simp) g z
@@ -52,7 +60,7 @@ theorem coset_rowAction (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
 
 #verify_clean coset_rowAction
 
-end CxCoset
+end FormalRV.Audit.CainXu2026.CxCoset
 
 namespace CxIQFT
 
@@ -81,36 +89,36 @@ theorem iqx_req (F : Nat) (c : Ctx) {dim w E nE nA bits g L wM nW anz az : Nat}
     (hnW : 0 < nW) (hg : 0 < g) (hL : 2 < L)
     (hgL : g ≤ L) (haz : anz + (bits + g - 1) / g * (2 * L + 1) ≤ az)
     (hze : az + nW * lwS w wM ≤ E) :
-    SProp'.holds CxFullLeaves.cxNewDefs (F + 3) c sIQFT.requires := by
+    SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c sIQFT.requires := by
   obtain ⟨e1, e2, e3, e4⟩ :=
-    iqfs_encode (de := CxFullLeaves.cxNewDefs) (fu := F + 3) (iqx_par hc) (hc.get "dim" dim)
+    iqfs_encode (de := FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs) (fu := F + 3) (iqx_par hc) (hc.get "dim" dim)
       h1 h2 h3 h4
   have v := fun (s : String) (x : Nat) (hs : c.lookupVar s = (x : ℂ)) ↦
-    valN_var CxFullLeaves.cxNewDefs (F + 3) c s x hs
-  have hrw := regWidth_value CxFullLeaves.cxNewDefs CxFullLeaves.new_regWidth_lookup
-    CxFullLeaves.new_pieceCount_lookup CxFullLeaves.new_ceilDiv_lookup F c _ _ _ bits g L
+    valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c s x hs
+  have hrw := regWidth_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs FormalRV.Audit.CainXu2026.CxFullLeaves.new_regWidth_lookup
+    FormalRV.Audit.CainXu2026.CxFullLeaves.new_pieceCount_lookup FormalRV.Audit.CainXu2026.CxFullLeaves.new_ceilDiv_lookup F c _ _ _ bits g L
     (valN_var _ _ _ _ _ (hc.get "bits" bits))
     (valN_var _ _ _ _ _ (hc.get "gSep" g)) (valN_var _ _ _ _ _ (hc.get "pieceLen" L)) hg
   exact ⟨e1, e2, e3,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "numWinMul" nW)) hnW,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "gSep" g)) hg,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "pieceLen" L)) hL,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "numWinMul" nW)) hnW,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "gSep" g)) hg,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "pieceLen" L)) hL,
     holds_le _ _ _ _ _ _ _ (v _ _ (hc.get "gSep" g)) (v _ _ (hc.get "pieceLen" L)) hgL,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ (hc.get "anzBase" anz)) hrw)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "anzBase" anz)) hrw)
       (v _ _ (hc.get "addrZone" az)) haz,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ (hc.get "addrZone" az))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "addrZone" az))
       (maNZ_valueD _ CxLW.cx_lwBuild F c (hc.get "numWinMul" nW) (hc.get "wExp" w)
         (hc.get "wMul" wM)))
       (v _ _ (hc.get "expWire" E)) hze, e4⟩
 
-/-- ★ the `cxIQFT` row's pair action, read from the row alone -/
+/-- the `cxIQFT` row's pair action, read from the row alone -/
 theorem iqx_rowAction (F dim w E nE nA bits g L wM nW anz az : Nat) (c : Ctx)
     (hc : Binds c (iqxBinds dim w E nE nA bits g L wM nW anz az))
     (h1 : 0 < nA) (h2 : nA < nE) (h3 : nE - nA ≤ nA) (h4 : E + nE ≤ dim)
     (hnW : 0 < nW) (hg : 0 < g) (hL : 2 < L)
     (hgL : g ≤ L) (haz : anz + (bits + g - 1) / g * (2 * L + 1) ≤ az)
     (hze : az + nW * lwS w wM ≤ E) (C : BaseCom dim)
-    (hrow : Block sIQFT CxFullLeaves.cxNewDefs (F + 3) c dim C) :
+    (hrow : Block sIQFT FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c dim C) :
     PairAction C id (iqftState dim E 1 nA nE) :=
   iqfs_rowAct cx_iqr_lk sIQFT sIQFT_binders sIQFT_assumes sIQFT_ensures F dim E nE nA c
     (iqx_par hc) (hc.get "dim" dim) h2

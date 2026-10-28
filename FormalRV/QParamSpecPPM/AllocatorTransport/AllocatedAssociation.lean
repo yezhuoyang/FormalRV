@@ -1,8 +1,14 @@
 import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedSequences
 
-/-! Checked reassociation of already scoped target statements. Loop, branch and placement
-nodes are opaque atoms here: their bodies and layouts are not normalized. Every rule preserves
-both returned allocator components and the represented channel, by inverting the real allocator. -/
+/-!
+# Checked reassociation of scoped target statements
+
+This module reassociates already scoped target statements. `Shape` records a checked reassociation
+(with `Shape.reverse`), `Shape.allocated` shows that every rule preserves both returned allocator
+components and the represented channel by inverting the real allocator, and `join`, `normalize` and
+`relate` compute shapes. Loop, branch and placement nodes are opaque atoms here: their bodies and layouts
+are not normalized.
+-/
 
 set_option autoImplicit false
 

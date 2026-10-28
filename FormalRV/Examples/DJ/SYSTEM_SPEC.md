@@ -41,7 +41,7 @@ specification is `spec factory`.
 From the repository root, this command exposes the missing contracts:
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/DJ/DJ.sysprog --json
+python3 -m ftq_vm.sysprog FormalRV/Examples/DJ/DJ.sysprog --json
 ```
 
 **Expected: rejection.** The detailed VM rejects the current listing with

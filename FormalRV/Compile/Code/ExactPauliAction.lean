@@ -1,9 +1,13 @@
 import FormalRV.Compile.Code.ExactCodeEncoder
 
 /-!
-Sparse computational-basis action of the exact signed Pauli matrices. A Pauli has one nonzero
-entry per column; the recursive action computes its destination and its full Gaussian phase.
-This supports orbit checks without constructing or reducing dense physical matrices.
+# Sparse computational-basis action of exact signed Paulis
+
+A Pauli has one nonzero entry per column. This module computes that entry recursively: `single`, `action`
+and `signed` give the destination and the full Gaussian phase for one site, a Pauli word and a signed
+Pauli, with `single_entry`, `action_entry`, `signed_entry` and the injectivity of the destination map
+(`signed_destination_injective`). This supports orbit checks without constructing or reducing dense physical
+matrices.
 -/
 
 namespace FormalRV.Compile.ExactPauliAction

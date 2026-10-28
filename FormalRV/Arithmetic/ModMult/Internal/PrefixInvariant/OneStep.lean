@@ -7,11 +7,23 @@ import FormalRV.Arithmetic.ModMult.Internal.QStart
 import FormalRV.Arithmetic.ModMult.Internal.Family
 import FormalRV.Arithmetic.ModMult.Internal.BitPositioning
 
-namespace FormalRV.BQAlgo
+/-!
+# One-step state characterization of the modular-multiplier step gate
+
+This module proves the base case `modmult_prefix_target_decode_zero` of the prefix invariant and that one
+step `modmult_step_gate bits N a j` keeps every multiplier control bit as `m.testBit k`
+(`modmult_step_preserves_all_control_bits`, via `style_controlledModAddConst_gate_commute_install`).
+The headline `modmult_step_state_normal` combines target decode, workspace preservation and control-bit
+preservation into one characterization of the step gate's output. It also proves the converse
+extraction lemmas `cuccaro_target_val_eq_implies_bits_match` and `cuccaro_read_val_eq_implies_bits_match`,
+and `modmult_acc_spec_eq_mul_mod`: for `m < 2^bits` the bit-by-bit accumulator spec equals `(a * m) % N`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 74 — Deliverable F: Prefix invariant starter. -/
+/-! ## Prefix invariant base case -/
 
 /-- **Prefix invariant — base case (`k = 0`).**
 
@@ -26,7 +38,7 @@ theorem modmult_prefix_target_decode_zero
   rw [Gate.applyNat_I]
   exact mult_input_target_decode bits m 0 (Nat.two_pow_pos bits)
 
-/-! ## Tick 75 — Deliverable A: All control bits preserved by one step. -/
+/-! ## All control bits preserved by one step -/
 
 /-- **Function-level commute of step gate with install.**
 
@@ -107,11 +119,12 @@ theorem style_controlledModAddConst_gate_commute_install
             (m.testBit k) _ h_out h_ne_flag h_ne_ctrl_j]
       rw [ih]
 
-/-- **Deliverable A — All control bits preserved by one step.**
+/-- **All control bits preserved by one step.**
 
 The one-step gate `modmult_step_gate bits N a j` preserves every
 multiplier control bit `k < bits` as `m.testBit k`.  This generalizes
-Tick 74's Deliverable D from `k = j` to all `k < bits`. -/
+the control-bit conjunct of `modmult_step_workspace` from `k = j` to
+all `k < bits`. -/
 theorem modmult_step_preserves_all_control_bits
     (bits N a m acc j k : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -131,17 +144,14 @@ theorem modmult_step_preserves_all_control_bits
           ((a * 2^j) % N) bits _]
     exact install_mult_bits_skip_j_at_mult_k_eq bits m j bits k _ hk h_kj
 
-/-! ## Tick 75 — Converse target/read-value extraction (utility). -/
+/-! ## Converse target/read-value extraction (utility). -/
 
 /-- **Converse to `cuccaro_target_val_eq_sum_when_bits_match`.**
 
 For `S < 2^bits`, if `cuccaro_target_val bits q_start f = S`, then each
 target bit `i < bits` matches `S.testBit i`.  By uniqueness of binary
 representation.  Useful for deducing per-bit info from a target_val
-equality.
-
-This is a forward-looking utility lemma; in Tick 75 it is not yet
-consumed by `modmult_step_state_eq` (deferred to Tick 76). -/
+equality. -/
 theorem cuccaro_target_val_eq_implies_bits_match
     (bits q_start S : Nat) (f : Nat → Bool)
     (hS : S < 2^bits) (h : cuccaro_target_val bits q_start f = S) :
@@ -225,12 +235,12 @@ theorem cuccaro_read_val_eq_implies_bits_match
         have h_eq : S = cuccaro_read_val n q_start f := by omega
         rw [h_eq]
 
-/-! ## Tick 75 — Deliverable B: One-step state-normal theorem. -/
+/-! ## One-step state-normal theorem -/
 
-/-- **Deliverable B — One-step state-normal theorem.**
+/-- **One-step state-normal theorem.**
 
-Combines Tick 74's target decode + Tick 74 workspace preservation +
-Deliverable A's all-control-bits preservation into a unified finite-
+Combines `modmult_step_target_decode`, `modmult_step_workspace` and
+`modmult_step_preserves_all_control_bits` into a unified finite-
 state characterization of the step gate's output. -/
 theorem modmult_step_state_normal
     (bits N a j m acc : Nat) (hbits : 1 ≤ bits)
@@ -266,7 +276,7 @@ theorem modmult_step_state_normal
     exact modmult_step_preserves_all_control_bits bits N a m acc j k
       hbits hN_pos hN hN2 hacc hj hk
 
-/-! ## Tick 75 — Deliverable E: Accumulator-spec equals modular product. -/
+/-! ## Accumulator-spec equals modular product -/
 
 /-- **Strong recurrence form.** -/
 theorem modmult_acc_spec_eq_mul_mod_pow
@@ -291,7 +301,7 @@ theorem modmult_acc_spec_eq_mul_mod_pow
       simp only [Bool.false_eq_true, if_false, Nat.add_zero]
       exact ih
 
-/-- **Deliverable E — Accumulator-spec equals modular product.**
+/-- **Accumulator-spec equals modular product.**
 
 For `m < 2^bits`, the bit-by-bit accumulator equals `(a * m) % N`. -/
 theorem modmult_acc_spec_eq_mul_mod
@@ -300,4 +310,4 @@ theorem modmult_acc_spec_eq_mul_mod
   rw [modmult_acc_spec_eq_mul_mod_pow N a m bits hN_pos]
   rw [Nat.mod_eq_of_lt hm]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

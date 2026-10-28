@@ -1,16 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddCoherent
 
-/-! # `gidneyCompare` as a coherent leaf row at its placement (2026-09-16)
+/-! # `gidneyCompare` as a coherent leaf row at its placement
 
 The measured comparator on the register placed at `base`: `spec gidneyCompare` is
-`∀ base < dim . ∀α .` over `Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` in ABSOLUTE
+`∀ base < dim . ∀α .` over `Σ z < 2^dim . Σ x < 2^(2*n) . α(z + 2^dim*x)` in absolute
 coordinates — every wire named on entry (the register word `z` on the slice below the record band
 and on the slice above it, the two operand rails, the carry rail, the flag and the clean record
 band), the record band — measured by the release — unnamed on exit, the comparison sign
-`(-1)^cmpCarry(n, x%2^n, x>>n)` on the coefficient.  The row is proved from the LOWERED BODY
-(`HoareCompareSweep.compare_family`, the channel the old relative-coordinate row rested on): this
-unit is an arithmetic primitive and the boundary of the coherent chain.
+`(-1)^cmpCarry(n, x%2^n, x>>n)` on the coefficient.  The row is proved from the lowered body
+(`HoareCompareSweep.compare_family`): this unit is an arithmetic primitive and the boundary of the
+coherent chain.
 
 §1 the row;  §2 the label;  §3 the channel;  §4 the family as a density;  §5 the row at its
 placement (`placed`, `placed_row`, `parsed_at`);  §6 the cells reading the per-basis consumers
@@ -24,14 +24,14 @@ set_option maxHeartbeats 2000000
 namespace FormalRV.Audit.Gidney2025.HoareCompareCoherent
 
 open scoped BigOperators ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf outerOf_self)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.QParamSpec.BasisMixedEventDistance (forgetRest_normalized_mix)
 open FormalRV.QParamSpec.BasisForget (mem_restWires restWires_lt)
@@ -40,10 +40,9 @@ open ResourceProof (gDefs gGadgets gCmpReq)
 open HoareCompareSweep (comparisonPhase compare_family records_as_source_band)
 open HoareCompareSource (sourceCommand source_command_agrees)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (PlacedRow superOf_congr writeBits_ite1 writeBits_ite3 clear_ite1
-  clear_ite3 testBit_div_pow mem_strideWires mem_stride1 mem_stride3 recs_length)
+open HoareConstAddCoherent (PlacedRow writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 
-/-! ## §1 THE ROW -/
+/-! ## §1 The row -/
 
 def baseE : SExpr := .var "base"
 def railEnd : SExpr := .add baseE (.mul (.lit 3) (.var "n"))
@@ -105,13 +104,13 @@ structure Values (c : Ctx) (dim off n cb : Nat) : Prop where
 
 theorem layout_of_requires (F dim off n cb : Nat) (c : Ctx) (hv : Values c dim off n cb)
     (hr : SProp'.holds gDefs F c gCmpReq.requires) : LayoutAt dim off n cb := by
-  have hn := le_of_holds _ _ _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hn) hr.1
+  have hn := le_of_holds _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hn) hr.1
   have hs := le_of_holds _ _ _ _ _ (off + 3 * n + 3) cb
-    (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
-      (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hn))) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
+      (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hn))) (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ hv.hcb) hr.2.1
   have hfit := le_of_holds _ _ _ _ _ (cb + n) dim
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hn))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hn))
     (valN_var _ _ _ _ _ hv.hdim) hr.2.2
   exact ⟨hn, by omega, hfit⟩
 
@@ -122,11 +121,11 @@ theorem requires_of_layout (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values
   have vc := valN_var gDefs F c "cb" cb hv.hcb
   have vd := valN_var gDefs F c "dim" dim hv.hdim
   have vbase := valN_var gDefs F c "base" off hv.hbase
-  have vend := valN_add gDefs F c railEnd (.lit 3) (off + 3 * n) 3
-    (valN_add gDefs F c baseE _ off (3 * n) vbase
-      (valN_mul gDefs F c (.lit 3) (.var "n") 3 n (valN_lit _ _ _ _) vn)) (valN_lit _ _ _ _)
-  have vrec := valN_add gDefs F c (.var "cb") (.var "n") cb n vc vn
-  exact ⟨holds_le _ _ _ _ _ 2 n (valN_lit _ _ _ _) vn h.width,
+  have vend := evalF_add_nat gDefs F c railEnd (.lit 3) (off + 3 * n) 3
+    (evalF_add_nat gDefs F c baseE _ off (3 * n) vbase
+      (evalF_mul_nat gDefs F c (.lit 3) (.var "n") 3 n (evalF_lit_any _ _ _ _) vn)) (evalF_lit_any _ _ _ _)
+  have vrec := evalF_add_nat gDefs F c (.var "cb") (.var "n") cb n vc vn
+  exact ⟨holds_le _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) vn h.width,
     holds_le _ _ _ _ _ _ _ vend vc (by have := h.records_after; omega),
     holds_le _ _ _ _ _ _ _ vrec vd h.records_fit⟩
 
@@ -139,7 +138,7 @@ theorem values_of_three (c : Ctx) (off n cb dim : Nat)
     by simpa [Ctx.withVar, Ctx.lookupVar] using hv.2.1,
     by simp [Ctx.withVar, Ctx.lookupVar]⟩
 
-/-! ## §2 THE LABEL -/
+/-! ## §2 The label -/
 
 /-- the family's label, on both sides: the two operand rails at the placement, the carry rail,
 the flag and the records clean, the register word everywhere else -/
@@ -178,21 +177,12 @@ theorem lab_rec (off n cb z x k : Nat) (hk : k < n) (hsep : off + (3 * n + 3) �
 
 /-! ### two operand words packed into one family index -/
 
-theorem pack_lt (n a b : Nat) (ha : a < 2 ^ n) (hb : b < 2 ^ n) :
-    a + 2 ^ n * b < 2 ^ (2 * n) := by
-  rw [show 2 * n = n + n by omega, pow_add]
-  nlinarith [Nat.two_pow_pos n]
-
 theorem pack_mod (n a b : Nat) (ha : a < 2 ^ n) : (a + 2 ^ n * b) % 2 ^ n = a := by
   simp [Nat.add_mod, Nat.mod_eq_of_lt ha]
 
 theorem pack_shr (n a b : Nat) (ha : a < 2 ^ n) : (a + 2 ^ n * b) >>> n = b := by
   rw [Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
     Nat.div_eq_of_lt ha, Nat.zero_add]
-
-theorem shr_lt (n x : Nat) (hx : x < 2 ^ (2 * n)) : x >>> n < 2 ^ n := by
-  rw [Nat.shiftRight_eq_div_pow, Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _)]
-  simpa only [show 2 * n = n + n by omega, pow_add] using hx
 
 theorem phase_unit (n a b : Nat) :
     comparisonPhase n a b * star (comparisonPhase n a b) = 1 := by
@@ -207,7 +197,7 @@ theorem lab_rail1 (off n cb z a b : Nat) (ha : a < 2 ^ n) (i : Nat) (hi : i < n)
     lab off n cb z (a + 2 ^ n * b) (off + (3 * i + 1)) = b.testBit i := by
   rw [lab_target off n cb z _ i hi, pack_shr n a b ha]
 
-/-! ## §3 THE CHANNEL -/
+/-! ## §3 The channel -/
 
 theorem channel {ι : Type} (dim off n cb : Nat) (h : LayoutAt dim off n cb)
     (S : Finset ι) (α : ι → ℂ) (z x : ι → Nat) (hx : ∀ i ∈ S, x i < 2 ^ (2 * n)) :
@@ -219,13 +209,13 @@ theorem channel {ι : Type} (dim off n cb : Nat) (h : LayoutAt dim off n cb)
   rw [source_command_agrees dim off n cb]
   have hc := compare_family dim off n cb h.width h.records_after h.records_fit S α
     (fun i ↦ x i % 2 ^ n) (fun i ↦ x i >>> n) (fun i ↦ lab off n cb (z i) (x i))
-    (fun i hi ↦ ⟨Nat.mod_lt _ (Nat.two_pow_pos _), shr_lt n (x i) (hx i hi),
+    (fun i hi ↦ ⟨Nat.mod_lt _ (Nat.two_pow_pos _), FormalRV.Audit.Gidney2025.HoareCascadeCells.shr_lt n (x i) (hx i hi),
       fun i hi ↦ ⟨lab_read off n cb _ _ i hi, lab_target off n cb _ _ i hi,
         lab_carry off n cb _ _ i hi⟩,
       fun k hk ↦ lab_rec off n cb _ _ k hk hra, lab_flag off n cb _ _⟩)
   simpa only [records_as_source_band, recs] using hc
 
-/-! ## §4 THE FAMILY AS A DENSITY -/
+/-! ## §4 The family as a density -/
 
 abbrev Index := Nat × Nat
 
@@ -282,8 +272,8 @@ theorem contextI_x (c : Ctx) (p : Index) : (contextI c p).lookupVar "x" = (p.2 :
 
 theorem bound_value (F : Nat) (c : Ctx) (n : Nat) (hn : c.lookupVar "n" = (n : ℂ)) :
     SExpr.evalF gDefs F c bound = ((2 ^ (2 * n) : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 (2 * n) (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+  valN_pow _ _ _ _ _ 2 (2 * n) (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
 
 theorem operand_values (F : Nat) (c : Ctx) (n x : Nat) (hn : c.lookupVar "n" = (n : ℂ))
     (hx : c.lookupVar "x" = (x : ℂ)) :
@@ -292,7 +282,7 @@ theorem operand_values (F : Nat) (c : Ctx) (n x : Nat) (hn : c.lookupVar "n" = (
   have vn := valN_var gDefs F c "n" n hn
   have vx := valN_var gDefs F c "x" x hx
   exact ⟨valN_mod _ _ _ _ _ _ _ vx
-    (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) vn) (Nat.two_pow_pos _),
+    (valN_pow _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) vn) (Nat.two_pow_pos _),
     by simpa only [Nat.shiftRight_eq_div_pow] using valN_shr _ _ _ _ _ _ _ vx vn⟩
 
 def carryBody : SExpr :=
@@ -318,7 +308,7 @@ theorem phase_value (F : Nat) (c : Ctx) (n x : Nat) (hn : c.lookupVar "n" = (n :
     change SExpr.evalF gDefs F cc
       (.iteCmp .le (.pow (.lit 2) (.var "n")) (.add (.var "a") (.var "b"))
         (.lit 1) (.lit 0)) = _
-    have hp := valN_pow gDefs F cc (.lit 2) (.var "n") 2 n (valN_lit _ _ _ _)
+    have hp := valN_pow gDefs F cc (.lit 2) (.var "n") 2 n (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simp [cc, Ctx.lookupVar]))
     rw [SExpr.evalF, hp]
     simp only [cmpHolds, evalF_add_any, evalF_var_any, evalF_lit_any, cc, Ctx.lookupVar,
@@ -336,7 +326,7 @@ theorem family_vector (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c di
         f_to_vec dim (basisOf gDefs (F + 1) (contextI c p) (if phased then output else input)
           (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
+    (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
   simp only [indices, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
@@ -347,10 +337,10 @@ theorem family_vector (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c di
   have hv2 := values_withVar _ dim off n cb hv1 "x" (by decide) (x : ℂ)
   have hindex : SExpr.evalF gDefs (F + 1) ((c.withVar "z" (z : ℂ)).withVar "x" (x : ℂ)) ampIdx =
       ((z + 2 ^ dim * x : Nat) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv2.hdim)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv2.hdim)
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   have hamp : SExpr.evalF gDefs (F + 1) ((c.withVar "z" (z : ℂ)).withVar "x" (x : ℂ))
       (.amp "α" ampIdx) = amplitude c dim (z, x) := by
@@ -384,17 +374,17 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim o
       ((off + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using valN_var gDefs F c "base" off hv.hbase
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((off + 3 * n + r : Nat) : ℂ) := by
     have he : SExpr.evalF gDefs F c railEnd = ((off + 3 * n : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
-        (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hn))
+      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
+        (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hn))
     by_cases hr : r = 0
     · subst hr; simpa using he
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ he (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (off + r) (off + 3 * n + r) 3 hlo hhi
-    (valN_lit _ _ _ _) (by decide),
+    (evalF_lit_any _ _ _ _) (by decide),
     show off + 3 * n + r - (off + r) + 3 - 1 = 3 * n + 3 - 1 by omega,
     stride_cells n 3 (by decide)]
 
@@ -403,10 +393,10 @@ theorem ends_value (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim o
     SExpr.evalF gDefs F c recStart = (cb : ℂ) ∧
     SExpr.evalF gDefs F c recEnd = ((cb + n : Nat) : ℂ) := by
   have he : SExpr.evalF gDefs F c railEnd = ((off + 3 * n : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
-      (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hn))
-  exact ⟨valN_add _ _ _ _ _ _ _ he (valN_lit _ _ _ _), valN_var _ _ _ _ _ hv.hcb,
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hn)⟩
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
+      (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hn))
+  exact ⟨evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _), valN_var _ _ _ _ _ hv.hcb,
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hn)⟩
 
 /-- the input writer's wires, in tensor order -/
 def inputList (dim off n cb : Nat) : List Nat :=
@@ -425,7 +415,7 @@ theorem core_wires (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim o
       (((strideWires 0 1 (cb - 0) ++ strideWires (off + 0) 3 n) ++ strideWires (off + 1) 3 n) ++
         strideWires (off + 2) 3 n) ++ [off + 3 * n + 2] := by
   obtain ⟨hfl, hc, _⟩ := ends_value F c dim off n cb hv
-  have s0 := wires_range_q gDefs F c (.lit 0) recStart 0 cb (valN_lit _ _ _ _) hc
+  have s0 := wires_range_q gDefs F c (.lit 0) recStart 0 cb (evalF_lit_any _ _ _ _) hc
   have sf := wires_one_q gDefs F c flagAt _ hfl
   simp only [core, spectLow, Writer.wires, rail_wires F c dim off n cb hv, s0, sf,
     List.append_assoc]
@@ -451,21 +441,21 @@ theorem output_wires (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim
 theorem input_covers (dim off n cb : Nat) (h : LayoutAt dim off n cb) (q : Nat)
     (hq : q < dim) : q ∈ inputList dim off n cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [inputList, List.mem_append, mem_stride1, mem_stride3, List.mem_singleton]
+  simp only [inputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3, List.mem_singleton]
   omega
 
 /-- the `ensures` names every wire but the record band … -/
 theorem output_covers (dim off n cb : Nat) (h : LayoutAt dim off n cb) (q : Nat)
     (hq : q < dim) (hrec : ¬ (cb ≤ q ∧ q < cb + n)) : q ∈ outputList dim off n cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3, List.mem_singleton]
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3, List.mem_singleton]
   omega
 
 /-- … and no record wire -/
 theorem output_no_record (dim off n cb : Nat) (h : LayoutAt dim off n cb) (q : Nat)
     (hq : q ∈ outputList dim off n cb) : ¬ (cb ≤ q ∧ q < cb + n) := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3, List.mem_singleton] at hq
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3, List.mem_singleton] at hq
   omega
 
 /-! ### the writers, pointwise -/
@@ -485,7 +475,7 @@ theorem input_basis (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim 
   have hR0 := rail_wires F c dim off n cb hv 0
   have hR1 := rail_wires F c dim off n cb hv 1
   have hR2 := rail_wires F c dim off n cb hv 2
-  have s0 := wires_range_q gDefs F c (.lit 0) recStart 0 cb (valN_lit _ _ _ _) hc
+  have s0 := wires_range_q gDefs F c (.lit 0) recStart 0 cb (evalF_lit_any _ _ _ _) hc
   have sf := wires_one_q gDefs F c flagAt _ hfl
   have sr := wires_range_q gDefs F c recStart recEnd cb (cb + n) hc hce
   have st := wires_range_q gDefs F c recEnd (.var "dim") (cb + n) dim hce
@@ -525,7 +515,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim
   have hR0 := rail_wires F c dim off n cb hv 0
   have hR1 := rail_wires F c dim off n cb hv 1
   have hR2 := rail_wires F c dim off n cb hv 2
-  have s0 := wires_range_q gDefs F c (.lit 0) recStart 0 cb (valN_lit _ _ _ _) hc
+  have s0 := wires_range_q gDefs F c (.lit 0) recStart 0 cb (evalF_lit_any _ _ _ _) hc
   have sf := wires_one_q gDefs F c flagAt _ hfl
   have st := wires_range_q gDefs F c recEnd (.var "dim") (cb + n) dim hce
     (valN_var _ _ _ _ _ hv.hdim)
@@ -552,7 +542,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE ROW AT ITS PLACEMENT -/
+/-! ## §5 The row at its placement -/
 
 /-- the member context at complex binder values (the family's sums iterate `↑j`) -/
 def ctxC (c : Ctx) (a b : ℂ) : Ctx := (c.withVar "z" a).withVar "x" b
@@ -565,7 +555,7 @@ theorem family_mem (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim o
     (phased : Bool) (L : List Nat)
     (hL : ∀ a b : ℂ, Writer.wires gDefs F (ctxC c a b) (if phased then output else input) = L)
     (q : Nat) : q ∈ Ket.wires gDefs F c (family phased) ↔ q ∈ L := by
-  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hv.hdim)
   have hb : ∀ a : ℂ, SExpr.evalF gDefs F (c.withVar "z" a) bound = ((2 ^ (2 * n) : Nat) : ℂ) :=
     fun a ↦ bound_value F _ n (values_withVar c dim off n cb hv "z" (by decide) a).hn
@@ -658,7 +648,7 @@ theorem source_channel (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c d
     simp only [if_true]
     exact output_basis (F + 1) (contextI c p) dim off n cb (contextI_values c dim off n cb hv p)
       h p.1 p.2 (contextI_z c p) (contextI_x c p) hp.1
-  rw [superOf_congr dim _ _ _ _ hin, superOf_congr dim _ _ _ _ hout]
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
   have hc := channel dim off n cb h (indices dim n) (coeff c dim n false)
     (fun p ↦ p.1) (fun p ↦ p.2) (fun p hp ↦ ((mem_indices dim n p).mp hp).2)
   rw [hc]
@@ -683,7 +673,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim off
   have key := forgetRest_normalized_mix dim (recs cb n) _
     (records_rest (F + 1) c dim off n cb hv h)
     (PreparedState gDefs (F + 1) c dim { ket := family true })
-  rw [recs_length] at key
+  rw [FormalRV.Audit.Gidney2025.HoareAddNoCarryCoherent.recs_length] at key
   exact key
 
 /-- the amplitude binder does not touch the numeric values -/
@@ -699,7 +689,7 @@ theorem values_withBase (c : Ctx) (dim off0 n cb : Nat) (hv : Values c dim off0 
     by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hcb,
     by simp [Ctx.withVar, Ctx.lookupVar]⟩
 
-/-- ★★ THE ROW'S CLAUSE at one amplitude, proved from the lowered body -/
+/-- THE ROW'S CLAUSE at one amplitude, proved from the lowered body -/
 theorem block_clause (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim off n cb)
     (α : ℕ → ℂ)
     (hr : SProp'.holds gDefs (F + 1) { c with amps := ("α", α) :: c.amps } gCmpReq.requires) :
@@ -727,7 +717,7 @@ theorem placed (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim off n
   intro α hr
   exact block_clause F c dim off n cb hv α hr
 
-/-- ★★ THE ROW AT EVERY PLACEMENT -/
+/-- THE ROW AT EVERY PLACEMENT -/
 theorem placed_row (F : Nat) (c : Ctx) (dim off0 n cb : Nat) (hv : Values c dim off0 n cb) :
     PlacedRow gCmpReq gDefs (F + 1) c dim (fun off ↦ sourceCommand dim off n cb) :=
   fun off _ ↦ placed F _ dim off n cb (values_withBase c dim off0 n cb hv off)
@@ -748,7 +738,7 @@ theorem parsed_at (F G : Nat) (c : Ctx) (dim off n cb : Nat) (hn : 2 ≤ n)
     HoareCompareSource.call_lower G dim off n cb hn eenv lenv aenv args he,
     placed F c dim off n cb hv, rfl⟩
 
-/-! ## §6 THE PLACED ROW CONSUMED AT ONE LABEL — THE CELLS TRIPLE FROM THE ROW ALONE -/
+/-! ## §6 The placed row consumed at one label — the cells triple from the row alone -/
 
 def ampCtx (c : Ctx) (g : ℕ → ℂ) : Ctx := { c with amps := ("α", g) :: c.amps }
 
@@ -778,7 +768,7 @@ theorem family_delta (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim
     rw [coeff, delta_amplitude c dim n p0 hm p hp, if_neg hne, zero_mul, zero_smul]
   · intro h; exact absurd hm h
 
-/-- ★ THE CELLS TRIPLE FROM THE PLACED ROW ALONE: the row read at the Dirac amplitude of one
+/-- THE CELLS TRIPLE FROM THE PLACED ROW ALONE: the row read at the Dirac amplitude of one
 basis input; the `ensures`' sign is a unit and the projector does not see it -/
 theorem cells_of_placed (F : Nat) (c : Ctx) (dim off n cb : Nat)
     (hv : Values c dim off n cb) (h : LayoutAt dim off n cb)
@@ -798,7 +788,7 @@ theorem cells_of_placed (F : Nat) (c : Ctx) (dim off n cb : Nat)
   set z := bitWord f dim with hz
   have hzlt : z < 2 ^ dim := bitWord_lt f dim
   set x := a + 2 ^ n * b with hx
-  have hxlt : x < 2 ^ (2 * n) := pack_lt n a b ha hb
+  have hxlt : x < 2 ^ (2 * n) := FormalRV.Audit.Gidney2025.HoareCascadeCells.packed_lt n a b ha hb
   have hm : (z, x) ∈ indices dim n := (mem_indices dim n _).mpr ⟨hzlt, hxlt⟩
   set cc : Ctx := ampCtx c (delta dim (z, x)) with hcc
   have hvc : Values cc dim off n cb := values_amps c dim off n cb hv _

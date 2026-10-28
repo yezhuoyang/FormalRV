@@ -3,11 +3,25 @@ import Mathlib.Data.Nat.Bitwise
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
 
-namespace FormalRV.BQAlgo
+/-!
+# Swap semantics and the in-place Gidney modular multiplier
+
+This module proves the end-to-end correctness of the in-place Gidney modular multiplier.
+`mult_target_swap_on_mult_input_F` shows that the multiplier-target swap exchanges the two registers of
+`mult_input_F` when `multBits ≤ bits + 1` and both values are below `2^multBits`. The headline
+`modMultInPlace_correct` shows that `modMultInPlace bits N a ainv multBits` maps
+`mult_state_init bits multBits x` to `mult_input_F bits multBits 0 ((a * x) % N)`, so the multiplier
+register holds `a * x mod N` and the adder is zeroed, given `a * ainv % N = 1`, `x < N` and non-zero
+per-bit constants. It also proves well-typedness and position-level semantics of the reverse-pairing
+swap `reverse_register_swap` (`reverse_register_swap_wellTyped`, `reverse_register_swap_aux_at_A`,
+`reverse_register_swap_aux_at_B`).
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ### Tick 18 — SWAP semantics on `mult_input_F`. -/
+/-! ### SWAP semantics on `mult_input_F`. -/
 
 /-- **HEADLINE: SWAP exchanges multiplier-register and target-register
 values on `mult_input_F`.** Applied to `mult_input_F bits multBits x m`
@@ -148,7 +162,7 @@ theorem mult_target_swap_on_mult_input_F
           · rw [h_mod, h_decide_false]; simp
           · rw [h_mod]
 
-/-! ### Tick 19 — End-to-end in-place modular multiplier correctness. -/
+/-! ### End-to-end in-place modular multiplier correctness. -/
 
 /-- **HEADLINE: `modMultInPlace` is a correct in-place modular
 multiplier.**  Applied to `mult_state_init bits multBits x` (multiplier
@@ -385,4 +399,4 @@ theorem reverse_register_swap_aux_at_B
         rw [update_neq _ _ _ _ h_pos_B_ne_Ak]
         exact ih hj' hk_n
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -1,28 +1,16 @@
-/-
-  FormalRV.QParamSys.FromSys
-  ──────────────────────────
-  **`sys_def name from "…/f.sysprog"` — DECLARE A CONSTANT AS THE PARSE OF A LISTING.**
-
-  The system layer's analogue of `qec_def` (`QParamQEC/FromSys.lean`'s sibling), `qppm_file_def` and
-  `qparmspec_def`, and it exists for the same reason all of those do: **the obligation must BE the
-  parse.**  Until this command existed, a Lean statement about `DJ.sysprog` could only be a
-  statement about the `SysProg` term that PRINTED it — the file itself was never read back, so text
-  and term could drift with nothing to detect it.
-
-  ⚠ `addAndCompile`, NOT `addDecl` — `addDecl` installs for the kernel only, and every downstream
-  `#guard` then fails with *"Failed to find LCNF signature"*.  Same hard-won detail as `qec_def`.
-
-  ⚠⚠ **THE STALENESS TRAP.**  Editing a `.sysprog` changes nothing Lake tracks, so importers REPLAY
-  and a stale `olean` answers.  After editing a listing, make a CONTENT change to the `.lean` that
-  reads it before believing any build result.
-
-  ⚠ THE `ToExpr` FOR `IdxExpr` IS IMPORTED, NOT RE-DERIVED.  `QParamQEC.FromQec` already declares
-  it; deriving it a second time here would clash the moment any module imported both.  The import
-  direction is the compilation direction anyway — `.qec` lowers to `.sysprog`.
--/
 import FormalRV.QParamSys.Parser
 import FormalRV.QParamQEC.FromQec
 import Lean.Elab.Command
+
+/-!
+# The `sys_def` command: a constant defined as the parse of a `.sysprog` listing
+
+This module defines the command `sys_def name from "…/f.sysprog"` (`elabSysDef`), which declares a
+constant equal to the parse of a system listing, so that a statement about the listing is about the file
+itself. It installs the declaration with `addAndCompile`, gives reflection instances and structural
+equality, and runs a text-level fidelity check at build time (`certifyText`, `checkText`,
+`TextCertificate`) through the command `#sys_roundtrip` (`elabSysRoundTrip`).
+-/
 
 namespace FormalRV.QParamSys
 
@@ -30,7 +18,7 @@ open Lean Lean.Elab FormalRV.System.SysProg FormalRV.QParamSys.Parser
 
 /-! ## Reflection instances.
 
-⚠ Derived HERE rather than by editing `System/SysProg.lean`, which sits under 40+ downstream
+Derived HERE rather than by editing `System/SysProg.lean`, which sits under 40+ downstream
 modules; an instance may live anywhere, so it lives with the command that needs it. -/
 deriving instance Lean.ToExpr for TimeUnit
 deriving instance Lean.ToExpr for Time
@@ -41,7 +29,7 @@ deriving instance Lean.ToExpr for Site
 deriving instance Lean.ToExpr for SysOpKind
 deriving instance Lean.ToExpr for SysOp
 deriving instance Lean.ToExpr for SysProg
--- ⚠ `SysGadget` MENTIONS `SysProg`, so it must be derived AFTER it — `deriving instance` resolves
+-- `SysGadget` MENTIONS `SysProg`, so it must be derived AFTER it — `deriving instance` resolves
 --   in declaration order and a gadget table is a `List SysGadget`.
 deriving instance Lean.ToExpr for Totals
 deriving instance Lean.ToExpr for SysGadget
@@ -51,7 +39,7 @@ deriving instance Lean.ToExpr for SysFile
 /-! ## Structural equality.
 
 Needed by every `#guard` that compares a parse against an expected program — including the
-round-trip.  ⚠ `SysOp` carries an `IdxExpr` list and a `Time`; both already decide. -/
+round-trip.  `SysOp` carries an `IdxExpr` list and a `Time`; both already decide. -/
 deriving instance DecidableEq for Time
 deriving instance DecidableEq for RecordBand
 deriving instance DecidableEq for SysOpKind
@@ -87,20 +75,20 @@ def elabSysDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-! ## ★★ THE TEXT-LEVEL FIDELITY CHECK, RUN AT BUILD TIME.
+/-! ## The text-level fidelity check, run at build time.
 
 `sys_def` proves a listing PARSES.  It does not prove the parse is FAITHFUL — a reader that dropped
 every clause it did not recognise would still bind a term.  This command closes that: it re-prints
 what it read and demands the ORIGINAL CHARACTERS back, line for line.
 
-⚠ Nothing is stored.  The alternative — carrying the source text in the `olean` so a `#guard` could
+Nothing is stored.  The alternative — carrying the source text in the `olean` so a `#guard` could
 compare it — would put half a megabyte of `GE2021.sysprog` into the build for a check that only
 ever needs to run once, at the moment the file is read. -/
 
-/-- The lines a listing's program occupies.  ⚠ Uses `Parser.isBodyLine` rather than repeating the
+/-- The lines a listing's program occupies.  Uses `Parser.isBodyLine` rather than repeating the
 predicate: a second copy that drifted would make a listing fail to round-trip against itself. -/
 private def bodyLines (src : String) : List String :=
-  -- ⚠⚠ `Parser.splitLines`, NOT `splitOn "\n"` — AND THIS EXACT BUG HAD ALREADY HAPPENED ONCE.
+  -- `Parser.splitLines`, NOT `splitOn "\n"` — AND THIS EXACT BUG HAD ALREADY HAPPENED ONCE.
   --   `splitLines` is CRLF-tolerant and its own docstring records why: "a tool that rewrote a
   --   listing on Windows converted every line ending, and `#sys_roundtrip` then reported that the
   --   text differed while printing two lines that looked IDENTICAL".  This function bypassed it, so

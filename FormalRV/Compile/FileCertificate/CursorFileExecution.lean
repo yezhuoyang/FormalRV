@@ -1,8 +1,14 @@
 import FormalRV.Compile.FileCertificate.CursorReplayLocals
 import FormalRV.Compile.FileCertificate.CursorReplayProbability
 
-/-! File execution with generated branch-local quantum observations and ideal signed delivery.
-Source bounds and the initial cursor are explicit finite-stage obligations for the producer. -/
+/-!
+# File execution with branch-local observations and signed delivery
+
+This module states file execution with generated branch-local quantum observations (`observation`) and ideal
+signed delivery (`leaf`), in the theorem `correct`. Source bounds and the initial cursor are explicit
+finite-stage obligations for the producer.
+-/
+
 namespace FormalRV.Compile.CursorFileExecution
 
 open FormalRV.QParamPPM

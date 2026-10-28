@@ -3,9 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Roun
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopLowering
 import FormalRV.QParamSpec.Hoare.LoweringEnv
 
-/-! The executed inner third-loop range multiplies the residue by one exponent
-window's modular power. Its invariant includes the complete future caller state.  The
-generator is the context's table `Gpr[i]`: `factor` and `accumulator` take the tables `T`. -/
+/-!
+# Inner third-loop range: lowering and accumulator
+
+This module treats the executed inner third-loop range `statement` (`source_shape`: a `forRange "k"` up
+to `W3b`), which multiplies the residue by one exponent window's modular power. It lowers each step and
+the whole range (`step_lower`, `step_ground`, `lower`), defines the window factor `factor` and the
+running `accumulator` with its recursion (`accumulator_zero`, `accumulator_succ`), and places the inner
+state at entry in the ready frame (`ready_entry`). The generator is the context's table `Gpr[i]`:
+`factor` and `accumulator` take the tables `T`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -69,7 +76,7 @@ theorem lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
     Nat.sub_zero, Nat.zero_add]
   change (unrollAsc (fun k ↦ elabAt candidate aenv (G + 45) (callEnv v j k)
     HoareLoop3A2ParentCall.statement) (v "W3b")).toBaseCom aenv (v "dim") (outerEnv v j) 0 = _
-  rw [command, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv (outerEnv v j) 0 _ _ _ (fun k _ ↦ hs k)
 
 def factor (T : Tables) (v : String → Nat) (j x : Nat) :=
@@ -90,15 +97,15 @@ theorem accumulator_succ (T : Tables) (v : String → Nat) (j k x r : Nat)
   have hx : window (v "w3") j x < 2 ^ v "w3" := Nat.mod_lt _ (Nat.two_pow_pos _)
   have hy : window (v "w3") k r < 2 ^ v "w3" := Nat.mod_lt _ (Nat.two_pow_pos _)
   unfold HoareLoop3Address.copied
-  rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ (HoareLoop3Address.packed_lt _ _ _ hy hx)]
-  have hlo : HoareLoop3Address.packed (v "w3")
+  rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ (HoareCascadeFamily.packed_lt _ _ _ hy hx)]
+  have hlo : HoareCascadeFamily.packed (v "w3")
       (window (v "w3") k r) (window (v "w3") j x) % 2 ^ v "w3" = window (v "w3") k r := by
-    unfold HoareLoop3Address.packed
+    unfold HoareCascadeFamily.packed
     rw [Nat.add_comm, Nat.mul_comm (2 ^ v "w3")]
     exact Nat.mul_add_mod_of_lt hy
-  have hhi : HoareLoop3Address.packed (v "w3")
+  have hhi : HoareCascadeFamily.packed (v "w3")
       (window (v "w3") k r) (window (v "w3") j x) / 2 ^ v "w3" = window (v "w3") j x := by
-    unfold HoareLoop3Address.packed
+    unfold HoareCascadeFamily.packed
     rw [Nat.add_comm, Nat.mul_add_div (Nat.two_pow_pos _), Nat.div_eq_of_lt hy, Nat.add_zero]
   unfold contribution
   rw [hlo, hhi]

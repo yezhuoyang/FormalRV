@@ -1,39 +1,30 @@
 import FormalRV.Examples.MeasAdder.Ancilla
+
+/-!
+# The Grover readout band as a release of the measured input wires
+
+This module proves that a readout loop of `Circ.mzInto` cells releases each wire it measures, driving it
+back to `|0⟩`; it is the dual of `Ancilla.kz_recordBand`, which covers the wires the loop does not name.
+The release is non-uniform across trips, so it uses the loop rule `ez_unrollAsc_release`, and the generic
+forms `ez_recordBandAtWires`, `ez_recordBandAt` and `ez_recordBand` hold over any gadget environment `genv`,
+band width, record base and offset, provided the qubit band and the record band are disjoint (`hband`).
+For Grover, `grover_zeroAt_inputs` shows that every input wire `i < n` ends at `|0⟩`, and
+`grover_zeroAt_below_records` combines it with `Ancilla.grover_zeroAt_above_inputs` to cover the whole band
+`[0, rec + n)` that the `.prog` `ensures` names; `grover_hband_is_satisfiable` and
+`grover_zeroAt_inputs_is_not_vacuous` are the controls.
+
+`kz_recordBand` is a freshness claim, uniform across trips, so the `Ledger Unit` walk `kz_unrollAsc` proves
+it; a release is asymmetric (trip `i` clears wire `i`, and the other trips must only not disturb it), which
+is why it needs the non-uniform rule. Nothing in the generic forms is Grover-specific: any band of
+`measure i -> c[i]` followed by `when c[i]: X(i)` is an instance. The disjointness hypothesis `hband` is
+load-bearing: a release conditioned on a record reading is false from a dirty slot
+(`FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell`), and the slot stays clean only because the
+bands do not overlap, which is the `.prog` rule that records live above the qubits.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
-
-/-!
-# THE READOUT BAND, AS A RELEASE — the dual of `kz_recordBand`
-
-`FormalRV.Examples.Grover.Ancilla.kz_recordBand` says what the readout loop does to a wire it never names: nothing.
-This file says what it does to the wires it DOES name — it RELEASES them, driving each measured
-input wire back to `|0⟩`.
-
-⚠⚠ **THE TWO ARE NOT THE SAME THEOREM AND CANNOT BE.**  `kz_recordBand` is a freshness claim and is
-uniform across the trips, so `kz_unrollAsc` (a `Ledger Unit` walk) proves it.  A release is
-ASYMMETRIC — trip `i` is the one that clears wire `i`, and the other trips merely have to not
-disturb it — so it needs `FormalRV.Examples.Grover.Ancilla.ez_unrollAsc_release`, which is the non-uniform loop rule.
-
-★ **NOTHING HERE IS GROVER-SPECIFIC.**  The statement is over an arbitrary gadget environment
-`genv`, band width `nE`, record base `recE` and offset `off`.  Grover's readout loop is an instance;
-so is any lane that writes `measure i -> c[i]` + `when c[i]: X(i)` over a band.
-
-⚠⚠ **THE `genv` BINDER WAS ONCE `groverGenv`, AND THAT WAS A LATENT DEFECT, NOT A NAME.**  This
-module shipped without `set_option autoImplicit false` — which **60 of its sibling modules under
-`FormalRV/QParamSpec/` carry** — and `groverGenv` is NOT in scope here (`Grover` is opened
-selectively, for `ZeroAt` only).  So the identifier did not fail to resolve: it silently became a
-fresh auto-bound implicit `{groverGenv : GadgetEnv}`.  The theorem still elaborated, still verified
-clean, and was *more* general than written — but it was **not the theorem the author typed**, and a
-reader would reasonably have believed it was pinned to Grover's environment.  ★ The `set_option`
-lines at the top of this file are the fix; the explicit `{genv}` binder is what makes the generality
-INTENDED rather than accidental.
-
-⚠ **THE DISJOINTNESS HYPOTHESIS IS LOAD-BEARING.**  A release conditioned on a record reading is
-FALSE from a dirty slot (`FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell`), and the slot stays clean only
-because the qubit band and the record band do not overlap.  `hband` is that, and it is exactly the
-`.prog` language's own "records live above the qubits" rule.
--/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -53,9 +44,9 @@ open FormalRV.QParamSpec.BasisZeroAt (zeroAt_pureOf)
 open FormalRV.Examples.Grover.Ancilla (kz_hBand kz_groverIterations
   grover_zeroAt_above_inputs grover_A_lowering_exists_at_n_four)
 
-/-- ★ **`ez_mzInto` WITH THE TWO WIRE INDICES SUPPLIED AS EQUATIONS.**
+/-- **`ez_mzInto` WITH THE TWO WIRE INDICES SUPPLIED AS EQUATIONS.**
 
-⚠ NOT a restatement for taste.  At a use site the cell comes out of `elabAt`, so its indices are
+NOT a restatement for taste.  At a use site the cell comes out of `elabAt`, so its indices are
 `GExpr.lit (GExpr.eval (("i", …) :: env) aenv …)` — defeq to the bare numbers but not syntactically
 equal, and unification will not close that gap while inferring `e`/`c'` at the same time.  Taking
 `Q`/`S` as parameters with proof obligations moves the work to `simp`, where it belongs. -/
@@ -64,23 +55,23 @@ theorem ez_mzInto_at {dim : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e 
     EZ dim Q S aenv envL off (Circ.mzInto e c') := by
   subst hQ; subst hS; exact ez_mzInto aenv envL off e c' h
 
-/-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + wire i` — AT AN ARBITRARY WIRE FAMILY.**
+/-- **THE READOUT BAND RELEASES WIRE `off + wire i` — AT AN ARBITRARY WIRE FAMILY.**
 
 This is `ez_recordBandAt` with `B + x` replaced by `wire x`, and it is the version the corpus
 actually needs: `Gidney2025.prog`'s `mzDescending` measures `base + stride*k`, which is NOT of
 the form `B + k` at any `B` unless `stride = 1`.
 
-⚠⚠ **WHAT `B + x` WAS REALLY DOING WAS INJECTIVITY, AND NOTHING ELSE.**  Read the old proof: `B + x`
+**WHAT `B + x` WAS REALLY DOING WAS INJECTIVITY, AND NOTHING ELSE.**  Read the old proof: `B + x`
 is spent in exactly four `omega`s, and every one of them is discharging `wire i ≠ wire j` for
 `i ≠ j`.  The cross-band facts all route through `hband` already.  So the contiguous form was never
 the mathematical content — it was one family that happens to be injective, and `hinj` below is the
 hypothesis that was hiding inside the arithmetic.
 
-★ `iv` IS A PARAMETER TOO.  Shor's `measurePhase` loops on `i`; Gidney's `mzDescending` loops on
+`iv` IS A PARAMETER TOO.  Shor's `measurePhase` loops on `i`; Gidney's `mzDescending` loops on
 `k`.  The name reaches the proof only through the environment `elab_forRange` extends, so making it
 a binder costs nothing and stops a second copy of this induction from existing for `k`.
 
-★ `hinj` IS BOUNDED (`a, b < nE.eval env aenv`), for the same reason `hband` is: an unbounded
+`hinj` IS BOUNDED (`a, b < nE.eval env aenv`), for the same reason `hband` is: an unbounded
 version would be unsatisfiable for a family that wraps, and `mzDescending`'s own `requires` only
 separates the wires it actually visits.  See `grover_hband_is_satisfiable` for the sibling trap. -/
 theorem ez_recordBandAtWires {genv : GadgetEnv} {dim : Nat}
@@ -141,18 +132,18 @@ theorem ez_recordBandAtWires {genv : GadgetEnv} {dim : Nat}
     · show R + i ≠ off + qE.eval ((iv, 0 + j) :: env) aenv
       rw [hQ]; exact fun hh => hband (0 + j) i hjn hi hh.symm
 
-/-- ★★★★★★ **A LOOP OF BARE MEASUREMENTS LEAVES EVERY MEASURED WIRE'S BIT ALONE.**
+/-- **A LOOP OF BARE MEASUREMENTS LEAVES EVERY MEASURED WIRE'S BIT ALONE.**
 
 The release lemmas above are about driving a wire to `|0⟩`.  This one is the OTHER readout shape:
 `for i: measure (band i) ↦ c[rec i]` with **no fixup at all**, whose band comes back carrying
 exactly what it carried — a Z-measurement of a Z-eigenstate has a determinate outcome and does not
 disturb it.  `GE2021.prog`'s `readout` is that gadget.
 
-⚠ THE TRACKED WIRE IS ONE THE LOOP MEASURES, so `kz_measure`/`pz_meas` cannot be used at ANY trip:
+THE TRACKED WIRE IS ONE THE LOOP MEASURES, so `kz_measure`/`pz_meas` cannot be used at ANY trip:
 they demand `q ≠ m`.  `FormalRV.Examples.Grover.Ancilla.bitAt_meas_self` is the leaf that covers `q = m`, and
 `kb_measure` dispatches on the two cases.
 
-★ THE ONLY HYPOTHESIS IS THE RECORD/DATA SEPARATION — the wires may repeat, overlap or be listed
+THE ONLY HYPOTHESIS IS THE RECORD/DATA SEPARATION — the wires may repeat, overlap or be listed
 in any order; nothing here needs them distinct from each other. -/
 theorem kb_measureBandAt {genv : GadgetEnv} {dim : Nat}
     (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
@@ -169,13 +160,13 @@ theorem kb_measureBandAt {genv : GadgetEnv} {dim : Nat}
   rw [h0]
   exact hCe (0 + i) (by simpa using hi)
 
-/-- ★★★★★★ **THE X-BASIS READOUT BAND ALSO RELEASES** — `H` before every measurement.
+/-- **THE X-BASIS READOUT BAND ALSO RELEASES** — `H` before every measurement.
 
 `Gidney2025.prog`'s `mxDescending` is `mzDescending` with an `H(base + stride*k)` in front of
 each cell.  The released wire is the one the `H` acts on, and the RECORD slot is untouched by it,
 so the release argument is unchanged.
 
-⚠ **THIS IS NOT A SECOND INDUCTION, AND THAT MATTERS FOR `one-canonical-proof-path`.**  The
+**THIS IS NOT A SECOND INDUCTION, AND THAT MATTERS FOR `one-canonical-proof-path`.**  The
 induction is `ez_unrollAsc_release`, which both this lemma and `ez_recordBandAtWires` merely
 INSTANTIATE — each discharges the same three premises for its own cell shape.  What differs is one
 `kz_H` / `ez_seq_left` wrapper per premise and nothing else; the loop is walked once, in
@@ -201,7 +192,7 @@ theorem ez_recordBandAtWiresH {genv : GadgetEnv} {dim : Nat}
       FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
     refine ez_seq_left (kz_H aenv envL off _ ?_) ?_
     · show R + i ≠ off + qE.eval ((iv, 0 + i) :: env) aenv
-      -- ⚠ `Nat.zero_add` is a REAL step: `wire (0 + i)` and `wire i` are distinct ATOMS to
+      -- `Nat.zero_add` is a REAL step: `wire (0 + i)` and `wire i` are distinct ATOMS to
       --   `omega`, which does not reduce under an opaque `wire`.
       rw [hQ, Nat.zero_add]; exact fun hh => hband i i hi hi hh.symm
     · show EZ dim (off + wire i) (R + i) aenv envL off (Circ.mzInto _ _)
@@ -253,20 +244,20 @@ theorem ez_recordBandAtWiresH {genv : GadgetEnv} {dim : Nat}
     · show R + i ≠ off + qE.eval ((iv, 0 + j) :: env) aenv
       rw [hQ]; exact fun hh => hband (0 + j) i hjn hi hh.symm
 
-/-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + (B + i)` — THE BASED FORM.**
+/-- **THE READOUT BAND RELEASES WIRE `off + (B + i)` — THE BASED FORM.**
 
 The loop `for 0 ≤ i < nE: measure qE -> c[cE]; when c[cE]: X(qE)` leaves the measured wire at `|0⟩`,
 from every input state clean at that wire's own record slot.  `qE` and `cE` are arbitrary index
 EXPRESSIONS, constrained only to walk the two bands at unit stride (`hQ`/`hCe`).
 
-⚠⚠ **THE BASE HAD TO BE A TERM, NOT THE `off` SHIFT, AND THAT IS WHY THIS LEMMA EXISTS.**  The
+**THE BASE HAD TO BE A TERM, NOT THE `off` SHIFT, AND THAT IS WHY THIS LEMMA EXISTS.**  The
 first version of this file measured the bare loop variable (`Circ.mzInto (.var "i") …`), which is
 Grover's readout — its band starts at `0`.  `Shor.prog`'s `measurePhase` measures `base + i`, and
 `off` CANNOT absorb that: `off` is the wire shift `toBaseCom` applies to the whole lowered circuit,
 so moving `base` into it would move the RECORD slot too, and the record index is deliberately NOT
 shifted (`GateLangLower.lean:108`).  The base belongs in the GExpr, where the parse puts it.
 
-★ THE THREE PREMISES OF `ez_unrollAsc_release`, DISCHARGED:
+THE THREE PREMISES OF `ez_unrollAsc_release`, DISCHARGED:
   * trip `i` ESTABLISHES — that is `FormalRV.Examples.MeasAdder.Ancilla.ez_mzInto`, i.e. the surface statement pair;
   * trips `j > i` PRESERVE the wire — they name `B + j` and `R + j`, neither of which is `B + i`;
   * trips `j < i` PRESERVE the slot — they name `B + j` and `R + j`, neither of which is `R + i`.
@@ -283,17 +274,17 @@ theorem ez_recordBandAt {genv : GadgetEnv} {dim : Nat}
       (elabAt genv aenv (g + 5) env
         (Circ.forRange "i" (.lit 0) nE (Circ.mzInto qE cE))) :=
   ez_recordBandAtWires (genv := genv) (dim := dim) aenv env envL g off "i" nE qE cE
-    -- ⚠ NOT `by omega`: the goal is the BETA-REDEX `(fun x => B + x) a ≠ (fun x => B + x) b`, and
+    -- NOT `by omega`: the goal is the BETA-REDEX `(fun x => B + x) a ≠ (fun x => B + x) b`, and
     --   `omega` does not beta-reduce, so it sees two opaque atoms.  `Nat.add_left_cancel` unifies
     --   up to defeq and needs no reduction step.
     (fun x => B + x) R hQ hCe (fun _ _ _ _ hne hh => hne (Nat.add_left_cancel hh)) hband i hi
 
-/-- ★★★★★★ **THE READOUT BAND RELEASES WIRE `off + i`** — Grover's shape, where the band starts
+/-- **THE READOUT BAND RELEASES WIRE `off + i`** — Grover's shape, where the band starts
 at `0` and the loop measures the bare index.
 
-★ **THIS IS `ez_recordBandAt` AT `qE := .var "i"`, `B := 0`, AND IT IS DERIVED, NOT RE-PROVED.**
+**THIS IS `ez_recordBandAt` AT `qE := .var "i"`, `B := 0`, AND IT IS DERIVED, NOT RE-PROVED.**
 The two shapes are one rule; keeping a second induction here would be the `one-canonical-proof-path`
-mistake in miniature.  ⚠ `0 + a` is not defeq to `a` (`Nat.add` recurses on its SECOND argument), so
+mistake in miniature.  `0 + a` is not defeq to `a` (`Nat.add` recurses on its SECOND argument), so
 the `simpa`s below are REAL steps, not cosmetics. -/
 theorem ez_recordBand {genv : GadgetEnv} {dim : Nat}
     (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
@@ -312,14 +303,14 @@ theorem ez_recordBand {genv : GadgetEnv} {dim : Nat}
     (fun a b ha hb => by simpa using hband a b ha hb) i hi
   simpa using h
 
-/-- ⚠⚠ **THE `hband` HYPOTHESIS HAD TO BE BAND-BOUNDED, AND THE UNBOUNDED FORM WAS VACUOUS.**
+/-- **THE `hband` HYPOTHESIS HAD TO BE BAND-BOUNDED, AND THE UNBOUNDED FORM WAS VACUOUS.**
 
 `ez_recordBand` was first written with `hband : ∀ a b, off + a ≠ R + b` — no bounds — and that
 version is UNSATISFIABLE at exactly the parameters it exists to serve: Grover has `off = 0` and
 `R = rec + n`, so `a := rec + n, b := 0` reads `rec + n ≠ rec + n`.  A theorem whose hypothesis no
 instance can meet proves nothing about any program, and it would have compiled and verified clean.
 
-★ THIS IS THE SATISFIABILITY WITNESS, so the bounded form is not merely weaker — it is REACHABLE.
+THIS IS THE SATISFIABILITY WITNESS, so the bounded form is not merely weaker — it is REACHABLE.
 Grover's own precondition supplies it: the readout band is `[0, n)`, the record band is
 `[rec + n, rec + 2n)`, and `GroverW.hanc`/`hrec` put `n ≤ anc ≤ rec`. -/
 theorem grover_hband_is_satisfiable (n anc rec : Nat) (hanc : n ≤ anc)
@@ -328,31 +319,31 @@ theorem grover_hband_is_satisfiable (n anc rec : Nat) (hanc : n ≤ anc)
   intro a b ha _ h
   omega
 
-/-- ★★★★★★ **THE INPUT BAND IS RELEASED — the last per-wire fact the parsed `ensures` was waiting on.**
+/-- **THE INPUT BAND IS RELEASED — the last per-wire fact the parsed `ensures` was waiting on.**
 
 `FormalRV/Examples/Grover/GroverLegacy.prog` reads `ensures {{ |0⟩_q[0, rec + n) }}` and records it as STATED, NOT
-PROVED, with `grover_A_holds` supplying "the ancilla third only".  `FormalRV.Examples.Grover.Parsed.lean` names what was
+PROVED, with `grover_A_holds` supplying "the ancilla third only".  `FormalRV/Examples/Grover/Parsed.lean` names what was
 left — the input band `[0, n)` — and prescribes the fix: `kz_groverProg`'s first two factors with
 `hr` DROPPED.  That is `kz_groverIterations`, and this is the assembly it exists for.
 
-★ THREE FACTORS, COMPOSED BY A RULE, NOT BY UNFOLDING `c_eval`:
+THREE FACTORS, COMPOSED BY A RULE, NOT BY UNFOLDING `c_eval`:
   * the slot `rec+n+i` starts clean               — `zeroAt_pureOf`, needs `rec+n+i < dim` from `hdim`;
   * `H` band and `k` iterations PRESERVE it       — `kz_hBand` / `kz_groverIterations`, both applied
     AT A RECORD WIRE, which is exactly why `kz_groverIterations` carries no `hr`;
   * the readout loop RELEASES wire `0+i` from it  — `ez_recordBand`.
 `FormalRV.Examples.MeasAdder.Ancilla.cz_seq_right` welds them: `KZ` at the SLOT on the prefix, `CZc` (= `EZ … 0`) on the
-suffix.  ★ That rule is the one the second-rail merge left standing — using it here is what makes
+suffix.  That rule is the one the second-rail merge left standing — using it here is what makes
 this an INSTANCE of the release calculus rather than a fourth hand-rolled composition.
 
-⚠ `0 + i` IS NOT DEFEQ TO `i`.  `Nat.add` recurses on its SECOND argument, so `0 + i` does not
+`0 + i` IS NOT DEFEQ TO `i`.  `Nat.add` recurses on its SECOND argument, so `0 + i` does not
 reduce; `ez_recordBand` releases wire `off + i` and the closing `rwa [Nat.zero_add]` is a REAL step.
 A bare `exact` fails with a type mismatch — verified, not assumed.
 
-⚠ THE `show` IS LOAD-BEARING: `rw [elab_seq]` cannot see through the `prog_def` constant
+THE `show` IS LOAD-BEARING: `rw [elab_seq]` cannot see through the `prog_def` constant
 `groverProg` ("Did not find an occurrence of the pattern"), so the three-factor text must be spelled
 out.  It is pinned by `Programs.grover_contains_the_diffusion`, which is `rfl`.
 
-⚠ WHAT THIS DOES **NOT** DO: it does not discharge `FormalRV.Examples.Grover.Parsed.grover_A_parsed`.  That is a
+WHAT THIS DOES **NOT** DO: it does not discharge `FormalRV.Examples.Grover.Parsed.grover_A_parsed`.  That is a
 `specTriple`, routed through `Meaning.satisfiesWriter_ketConst_of_support`, and `QParamMeaning` is
 not in this file's import closure. -/
 theorem grover_zeroAt_inputs (dim n k s anc rec : Nat)
@@ -399,7 +390,7 @@ theorem grover_zeroAt_inputs (dim n k s anc rec : Nat)
     (zeroAt_pureOf dim (rec + n + i) _ hsd rfl)
   rwa [Nat.zero_add] at hres
 
-/-- ★★★★★ **THE WHOLE BAND `[0, rec+n)` — the band the `.prog`'s `ensures` actually names.**
+/-- **THE WHOLE BAND `[0, rec+n)` — the band the `.prog`'s `ensures` actually names.**
 Input band by the release above; `[n, rec+n)` by `grover_zeroAt_above_inputs`.  Two theorems, one
 `by_cases`, and the `ensures` band is covered end to end at the per-wire level. -/
 theorem grover_zeroAt_below_records (dim n k s anc rec : Nat)
@@ -410,10 +401,10 @@ theorem grover_zeroAt_below_records (dim n k s anc rec : Nat)
   · exact grover_zeroAt_inputs dim n k s anc rec hW q h C hC
   · exact grover_zeroAt_above_inputs dim n k s anc rec hW q (by omega) hq C hC
 
-/-- ★ **CONTROL — NOT REFUSAL-SATISFIABLE, AND ATTRIBUTABLE.**  A `∀ C, … = some C → …` is met by
-REFUSAL, so the lowering is exhibited FIRST (`0 < comOps C`).  ⚠ The witness is NOT rebuilt:
+/-- **CONTROL — NOT REFUSAL-SATISFIABLE, AND ATTRIBUTABLE.**  A `∀ C, … = some C → …` is met by
+REFUSAL, so the lowering is exhibited FIRST (`0 < comOps C`).  The witness is NOT rebuilt:
 `FormalRV.Examples.Grover.Ancilla.grover_A_lowering_exists_at_n_four` already exhibits it at this exact point.
-★ Wires `0..3` lie in `[0, n)`, which `grover_zeroAt_above_inputs` (`hlo : n ≤ q`) CANNOT produce —
+Wires `0..3` lie in `[0, n)`, which `grover_zeroAt_above_inputs` (`hlo : n ≤ q`) CANNOT produce —
 that is what makes this control attributable to `grover_zeroAt_inputs` and not to §6b. -/
 theorem grover_zeroAt_inputs_is_not_vacuous :
     ∃ C : BaseCom 16, groverLower 16 4 1 9 4 8 = some C ∧ 0 < comOps C
@@ -423,7 +414,7 @@ theorem grover_zeroAt_inputs_is_not_vacuous :
     (FormalRV.Examples.Grover.Spec.GroverW.mk (by omega) (by norm_num) (by omega) (by omega)
       (by omega)) i hi C hC⟩
 
-/-! ## §V. THE VERIFIER GATE -/
+/-! ## §V. The verifier gate -/
 
 #print axioms ez_mzInto_at
 #print axioms ez_recordBandAt
@@ -441,5 +432,3 @@ theorem grover_zeroAt_inputs_is_not_vacuous :
 #verify_clean FormalRV.Examples.Grover.Readout.grover_zeroAt_inputs_is_not_vacuous
 
 end FormalRV.Examples.Grover.Readout
-
--- reparse-2026-08-29

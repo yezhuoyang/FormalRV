@@ -1,22 +1,16 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.RotStep
-  ────────────────────────────────────
-  **THE SINGLE-ROTATION STEP THEOREMS**: one rotation's lowered block,
-  executed by the branch semantics `progDenote`, equals an explicit
-  branch scalar times the rotation's OWN matrix semantics `Rot.denote`
-  applied to the data — uniformly on every outcome branch (the emitted
-  `correct` statement cancels the teleport's Pauli residue).
-
-    • `lowerRot_denote_free`    — π and π/2 (no ancilla, width `n`),
-    • `lowerRot_denote_quarter` — the |Y⟩ S-block (ancilla at wire `n`),
-    • `lowerRot_denote_eighth`  — the |T⟩/|T†⟩ T-block (selective
-                                   destruction, both chiralities).
-
-  The data factor is `(Rot.denote n r).mulVec ψ` in every case, so the
-  program induction composes these to `(seqDenote n rs).mulVec ψ` — the
-  rotation layer's own semantics.
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.TBlockNeg
+
+/-!
+# One lowered rotation block equals the rotation on every branch
+
+This module proves that the lowered block of one rotation, executed by `progDenote`, equals an
+explicit branch scalar (`rotScalar`) times the rotation's own matrix `Rot.denote` applied to the
+data, on every outcome branch, with the ancilla going from `ancInAmp` to `ancOutAmp`. The three
+cases are `lowerRot_denote_free` (π and π/2, no ancilla), `lowerRot_denote_quarter` (the `|Y⟩` S
+block) and `lowerRot_denote_eighth` (the `|T⟩` and `|T†⟩` T block with selective destruction).
+Because the data factor is `(Rot.denote n r).mulVec ψ` in every case, the program induction composes
+these steps to `seqDenote`.
+-/
 
 namespace FormalRV.PauliRotation
 

@@ -3,11 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopOrtho
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedRow
 
 /-!
-The framed `gQftMeasure` row's two family columns at one basis label in the gradient frame.
-A label with a clear gradient band and clear records, dressed with the gradient state, is the
-row's `assumes` column at the table `αf` (by the column orthogonality of the parsed readout
-phase), and at that table the `ensures` column of reading `r` is the label with the data word
-reversed and the records written, dressed alike, times the readout phase `qφ`.
+# Readout row's family columns at one label in the gradient frame
+
+This module evaluates the framed `gQftMeasure` row's two family columns at one basis label in the
+gradient frame. A label with a clear gradient band and clear records (`QAdm`), dressed with the gradient
+state, is the row's `assumes` column at the table `αf` (`in_f`, by the column orthogonality of the parsed
+readout phase), and at that table the `ensures` column of reading `r` is the label with the data word
+reversed and the records written (`qπ`), dressed alike, times the readout phase `qφ` (`out_f`).
 -/
 
 set_option autoImplicit false
@@ -198,7 +200,7 @@ theorem in_coef (Q : Inst) (hg : 1 ≤ Q.g) (f : Nat → Bool) (x k : Nat) (hx :
     ring
   · rw [zero_mul]
 
-/-- ★ an admitted label dressed with the gradient state is the `assumes` column at its table -/
+/-- an admitted label dressed with the gradient state is the `assumes` column at its table -/
 theorem in_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (hf : QAdm Q f) :
     inV Q (αf Q f) = gU Q.dim Q.gradBase Q.g * f_to_vec Q.dim f := by
   have hg1 : 1 ≤ Q.g := by have := G.g2; omega
@@ -225,7 +227,7 @@ theorem in_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (hf : QAdm Q f) :
   refine Finset.sum_congr rfl (fun k _ ↦ ?_)
   rw [← Finset.sum_smul, in_coef Q hg1 f _ k hxf, if_pos rfl]
   congr 1
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   rw [← labZ_k Q G (Qr Q 0) ⟨rfl, rfl⟩]
   by_cases hb : ∃ j, j < Q.g ∧ q = ScatterBandFramed.wire Q.gradBase j
@@ -238,7 +240,7 @@ theorem in_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (hf : QAdm Q f) :
     rw [bandOverW_off _ _ _ Q.g q (fun i hi h ↦ hb i hi h),
       bandOverW_off _ _ _ Q.g q (fun i hi h ↦ hb i hi h), labZ_adm Q G f hf q hq]
 
-/-- ★ at a label's table the `ensures` column of reading `r` is the read label, dressed -/
+/-- at a label's table the `ensures` column of reading `r` is the read label, dressed -/
 theorem out_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (r : Nat)
     (hr : r < 2 ^ Q.w) :
     outV Q r (αf Q f) = qφ Q r f • (gU Q.dim Q.gradBase Q.g * f_to_vec Q.dim (qπ Q r f)) := by
@@ -279,7 +281,7 @@ theorem out_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (r : Nat)
   unfold camp
   rw [if_pos (Nat.mod_eq_of_lt hr), αf_at Q f _ _ hzf, if_pos rfl, hamp k, smul_smul]
   congr 1
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q _
   unfold qπ QftMeasureFramed.clab
   exact (labZ_k Q G (Qr Q r) ⟨rfl, rfl⟩ _ _ _ _ k q).symm

@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLower
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimePair
 
 /-!
-The framed `gPrimes` row on a pair of its members: polarized over its amplitude table, the prime
-loop moves the pair of input loop labels to the pair of output loop labels once every prime's
-records are forgotten.
+# The framed `gPrimes` row on a pair of members
+
+This module states the framed `gPrimes` row on a pair of its members (`p_pair`): polarized over its
+amplitude table, the prime loop moves the pair of input loop labels to the pair of output loop labels once
+every prime's records are forgotten. It first shows that the row's requirement reads no amplitude table
+(`prow_amp_free`) and that the member encoding `pEnc` is injective (`pEnc_inj`).
 -/
 
 set_option autoImplicit false
@@ -21,7 +24,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
-open OnePrimeFramed (pW ampC ampC_lookup)
+open OnePrimeFramed (pW ampC ampC_lookup oamp)
 open HoareOnePrimeCoherent (famCol family_pair)
 open HoareDlogTables (Tables)
 
@@ -107,7 +110,7 @@ theorem p_in_col (α : ℕ → ℂ) :
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   obtain ⟨hz, -, hs⟩ := (mem_PT u x).mp hx
   rw [in_basis _ h1 _ TB u hua G p2 p8 p11 x hz hs]
-  simp only [pamp, pEnc, ampC_lookup]
+  simp only [oamp, pEnc, ampC_lookup]
 
 include hT in
 /-- the `ensures` family column -/
@@ -122,10 +125,10 @@ theorem p_out_col (α : ℕ → ℂ) :
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   obtain ⟨hz, -, -⟩ := (mem_PT u x).mp hx
   rw [out_basis _ h1 _ TB u hua hT G p2 p8 p11 x (by unfold pFuel OnePrimeFramed.ovh; omega) hz]
-  simp only [pamp, pEnc, ampC_lookup]
+  simp only [oamp, pEnc, ampC_lookup]
 
 include ht hb hT in
-/-- ★★ the framed `gPrimes` row on a pair of its members -/
+/-- the framed `gPrimes` row on a pair of its members -/
 theorem p_pair (p q : Nat × Nat × Nat) (hp : p ∈ PT u) (hq : q ∈ PT u) :
     forgetRest (u "dim") (pR u) (c_eval (loopC TB u aenv tb (u "P"))
         (outerOf (u "dim") (glab TB u 0 p) (glab TB u 0 q))) =

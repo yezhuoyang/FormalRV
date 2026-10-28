@@ -122,3 +122,5 @@ FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_ABSTRACT_TABLE_ARGS=1 FORMALRV_VM_STRU
 ## Interpretation limits
 
 The raised classical bandwidth was needed for this historical reservation envelope; the later fixed-VM, maintenance-aware schedule fits the unchanged bandwidth. Do not present this old refusal as a demonstrated bandwidth defect in the paper. Both the source-to-cold-stage proof boundary and the independent route-before-gate validation limit remain material; see the [paper gap table](../../../README.md#gaps-assumptions-and-differences).
+
+**Listing.** The compiled listing `g25_fan3m.sysprog/` was removed on 2026-10-26: it is compiled output, regenerable from this folder's inputs with the compiler and options above, and it is in git at `e4d8062db`. The verdict JSON beside it is kept.

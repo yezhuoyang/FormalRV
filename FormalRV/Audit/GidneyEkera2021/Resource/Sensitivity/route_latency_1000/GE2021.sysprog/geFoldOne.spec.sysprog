@@ -1,3 +1,0 @@
-spec geFoldOne:
-  resource { qubits: 3032490 total, runtime: 29062290 ns, service_window: 0 .. 29062290 ns, gates: 772600 total, factories: 6 total, decoders: 2128 total, classical_data_bandwidth: 3879610 bits/us, qubit_routing_bandwidth: 387562 qubits/us, ancilla_bandwidth: 2382296 qubits/us }
-

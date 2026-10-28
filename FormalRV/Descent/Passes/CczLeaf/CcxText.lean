@@ -43,7 +43,7 @@ def ccxList (s m : Nat → GExpr) (a b t : GExpr) : List QParamPPMAST :=
   , .cond ⟨m 0, .m⟩ (.cond ⟨m 2, .m⟩ (.frameP [⟨b, .z, .q⟩]))
   , .cond ⟨m 1, .m⟩ (.cond ⟨m 2, .m⟩ (.frameP [⟨a, .z, .q⟩])) ]
 
-/-- ★ **The S-CCX template at a parameter point** is the instruction list at the evaluated
+/-- **The S-CCX template at a parameter point** is the instruction list at the evaluated
 site, record base and operands. -/
 theorem inst_ccx (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
     (s mb a b t : GExpr) :
@@ -54,7 +54,7 @@ theorem inst_ccx (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
     litF, litC, ccxList, cnotList, czList, litFrom, NamedQuarterAllocation.instructions,
     FormalRV.Symbolic.NExpr.eval, Nat.add_assoc]
 
-/-- ★ **The scoper on the ground S-CCX template**: its twelve sites become the next twelve
+/-- **The scoper on the ground S-CCX template**: its twelve sites become the next twelve
 fresh ones; nothing else changes. -/
 theorem scopeL_ccx (genv : PPMGadgetEnv) (F bb A : Nat) (am : AMap) (m : Nat → GExpr)
     (a b t : GExpr) :

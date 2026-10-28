@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedRow
 
+/-!
+# The words of `gLaRwAtLoaded` with a folded source
+
+This module defines the words of `gLaRwAtLoaded` reading a folded source: the exponent window is copied
+as before, window `k` of the folded source's virtual word is xor-ed into the zone, the lookup-add adds the
+addressed entry into the target, and both copies are undone (`lrX2` to `lrX4`, layout `LRLay`). The
+virtual window reads only the source register, which no other step touches (`vw_congr`, `lr_src`); the
+module proves `lr_addr`, `lr_A3` and `lr_final`, the folded-source counterparts of the loaded words'
+facts.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -231,7 +242,7 @@ theorem lr_tgt (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Nat)
     simp (disch := omega) only [lrX2, lwX1, lwPreN, lwClrN, testBit_xorRegN_out,
       testBit_cwN_out, testBit_setRegN_out])
 
-/-- ★ the lookup-add admits the loaded word -/
+/-- the lookup-add admits the loaded word -/
 theorem lr_A3 (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Nat) :
     laPreN P L ob (wE + wM) (zb + (wE + wM)) (zb + 2 * (wE + wM))
       (zb + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) ctrl cb W
@@ -252,7 +263,7 @@ theorem lr_A3 (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Nat) 
       testBit_xorRegN_in, testBit_xorRegN_out, testBit_setRegN_in, testBit_setRegN_out,
       Nat.zero_testBit, Nat.sub_self]
 
-/-- ★ after the uncopies: the target holds `runwayLookupAdd`, the zone is clear again -/
+/-- after the uncopies: the target holds `runwayLookupAdd`, the zone is clear again -/
 theorem lr_final (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Nat) :
     copyWindowN (lrX4 P L g tg ob zb ctrl cb eb ew sr k wE wM W tOff T z) wE eb ew zb wE =
       setRegN (lrQN P L g tg ob zb (lwS wE wM) ctrl eb ew sr k wE wM tOff T z) cb

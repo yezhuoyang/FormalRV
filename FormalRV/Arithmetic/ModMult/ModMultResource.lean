@@ -1,20 +1,17 @@
-/-
-  FormalRV.Arithmetic.ModMult.ModMultResource
-  ───────────────────────────────────────────────────
-  THE resource theorem for the SQIR-faithful in-place modular multiplier, and
-  the theorem tying the resource to the SAME gate the correctness theorem
-  verifies.
-
-  Headlines:
-    • `modmult_tcount`   — EXACT T-count = 112·bits²  (an equality, not a bound).
-    • `modmult_verified` — resource AFTER correctness: the one gate is both
-      MultiplyCircuitProperty-correct AND has T-count 112·bits².
--/
 import FormalRV.Arithmetic.ModMult.ModMultDef
 import FormalRV.Arithmetic.ModMult.Internal.ToffoliCount
 import FormalRV.Arithmetic.ModMult.ModMultCorrectness
 
-namespace FormalRV.BQAlgo
+/-!
+# T-count of the verified in-place modular multiplier
+
+This module proves the exact T-count `modmult_tcount`: `modmult_MCP_gate bits N a ainv` has T-count
+equal to `112·bits²` for any base `a` and inverse `ainv` coprime to an odd modulus `N > 1`. The
+theorem `modmult_verified` ties the count to the same gate the correctness theorem verifies: the one
+gate is both `MultiplyCircuitProperty`-correct (`modmult_correct`) and exactly `112·bits²` T-gates.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -26,8 +23,11 @@ equality, computed structurally from the construction. -/
 theorem modmult_tcount (bits N a ainv : Nat)
     (hcop : Nat.Coprime a N) (hcopinv : Nat.Coprime ainv N)
     (hpos : 0 < ainv) (hlt : ainv < N) (hodd : Odd N) (h1 : 1 < N) :
-    tcount (modmult_MCP_gate bits N a ainv) = 112 * bits ^ 2 :=
-  tcount_sqir_modmult_MCP_gate_shor bits N a ainv hcop hcopinv hpos hlt hodd h1
+    tcount (modmult_MCP_gate bits N a ainv) = 112 * bits ^ 2 := by
+  apply tcount_sqir_modmult_MCP_gate_eq
+  · exact fun j _ => modmult_step_const_ne_zero a N hcop hodd h1 j
+  · have hc : Nat.Coprime ((N - ainv) % N) N := coprime_modsub ainv N hcopinv hpos hlt
+    exact fun j _ => modmult_step_const_ne_zero ((N - ainv) % N) N hc hodd h1 j
 
 /-- **SQIR modular multiplier — verified-with-resource (resource AFTER
 correctness).** The single gate `modmult_MCP_gate bits N a ainv` is
@@ -44,4 +44,4 @@ theorem modmult_verified (bits N a ainv : Nat)
   ⟨modmult_correct bits N a ainv hbits hN_pos hN hN2 h_ainv_le h_inv,
    modmult_tcount bits N a ainv hcop hcopinv hpos hlt hodd h1⟩
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

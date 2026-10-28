@@ -4,7 +4,7 @@ import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesClose
 /-!
 # `ChainOutcomes` — THE `outcomes` COLUMN OF `Shor.prog`, FED BY THE CHAIN
 
-★★★★★★★ `vanillaShor_outcomes_via_chain` proves the PARSED `outcomes` row
+`vanillaShor_outcomes_via_chain` proves the PARSED `outcomes` row
 (`specOutcomesOf shShorReq …`) with every hypothesis discharged, and with the modular arithmetic
 under it being the CHAINED `modMulMCP` row (`ChainShor.modexpLoop_mcpState_via_chain`) — not the
 arithmetic-layer equation `modmult_MCP_gate_apply_encode` the legacy
@@ -33,6 +33,8 @@ Fuel: the spec side is read at a GENERAL fuel `Fs` with two lower bounds (`bits 
 `RowClose.shProgC_elab_split`.
 -/
 
+open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
+
 namespace FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 
 open FormalRV.Shor.Program.GateLang
@@ -41,7 +43,7 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_useq)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShor.QftInv (qftInvCom stageCom swp rung_lower rungCell ascCom ph)
+open FormalRV.QParamSpec.QftInv (qftInvCom stageCom swp rung_lower rungCell ascCom ph)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 open FormalRV.QParamSpec.BasisAncillaFreshness (lower_seq_inv)
 open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
@@ -55,16 +57,15 @@ open FormalRV.QParamSpec.CorpusShorRow.Modexp (loopCom mcpState modexpAcc mcpTri
   outerRelabel_modexpLoop bandOver_eq_mcpState shor_R_is_revN)
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel outerRelabel_carries_a_superposition
   bandOver bandOver_eq_bandOverW)
-open FormalRV.QParamSpec.CorpusShorRow.ControlLift (ctrlRelabel)
 open FormalRV.QParamSpec.CorpusShorRow.Chain (modexpLoop_mcpState_via_chain)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.Ex1 (hBandCom bandAssign hBandCom_makes_uniform_over)
 open FormalRV.Examples.Grover.Spec.Read (recLoop)
 open FormalRV.SQIRPort (r_found invFact Order)
-open FormalRV.BQAlgo (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
+open FormalRV.Arithmetic (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
 open Matrix
 
-/-! ## §1  THE `qftInv` CALL LOWERS AT ANY CALLER ENVIRONMENT
+/-! ## §1  The `qftInv` call lowers at any caller environment
 
 `QftInv.stage_lower` / `qftInv_lower` (Proof.lean) lower the BODY at a literal environment.  The
 program calls `qftInv(m, 0)` with `m` a VARIABLE of the caller's env, and `elab_call_idM` inlines
@@ -109,7 +110,7 @@ theorem swapcell_lower_lit (dim bv nv k F : Nat) (env venv : VarEnv) :
                (Com.embedU (BaseUCom.CNOT (0 + (bv + k)) (0 + (bv + nv - 1 - k)))))) = _
   simp only [Nat.zero_add, swp]
 
-/-- ★★★★★ **THE `qftInv` CALL, LOWERED AT THE CALLER.**  `n`/`base` are arbitrary `GExpr`s
+/-- **THE `qftInv` CALL, LOWERED AT THE CALLER.**  `n`/`base` are arbitrary `GExpr`s
     evaluated in the caller's `env`; the result is `QftInv.qftInvCom` at those values. -/
 theorem qftInv_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
     (elabAt shGadgets [] (fu + 8) env
@@ -117,7 +118,7 @@ theorem qftInv_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
       = some (qftInvCom dim (bE.eval env []) (nE.eval env [])) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := qftInv_defines
   show (elabAt shGadgets [] (fu + 7 + 1) env _).toBaseCom [] dim venv 0 = _
-  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 7) env hfind [nE, bE] idm_isId,
+  rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 7) env hfind [nE, bE] MapExpr.idm_isId,
       hparams, hbody]
   show (elabAt shGadgets [] (fu + 6 + 1) env
     (Circ.seq
@@ -160,7 +161,7 @@ theorem qftInv_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
           swapcell_lower_lit dim (bE.eval env []) (nE.eval env []) (0 + k) fu env venv) _]
   rfl
 
-/-! ## §2  THE LOOP SEMANTICS, VIA THE CHAIN
+/-! ## §2  The loop semantics, via the chain
 
 Statement-identical twins of `Modexp.shorLoop_carries_the_nparH_superposition`,
 `WireA.shorLoop_at_the_real_cells` and `WireA.nparH_then_loop`, each plus `hnp`.  The ONLY change
@@ -169,7 +170,7 @@ in the proofs is `modexpLoop_mcpState ↦ modexpLoop_mcpState_via_chain` at the 
 theorem shorLoop_carries_the_nparH_superposition_via_chain {dim : Nat}
     (m bits N aa ainv : Nat) (cell : Nat → BaseCom dim) (α : Nat → ℂ)
     (hcell : ∀ j, j < m → OuterRelabel dim (cell j)
-      (ctrlRelabel j (FormalRV.BQAlgo.Gate.applyNat (mcpTripG m bits N aa ainv j))))
+      (Shor.ProgramAdapters.CircPairRail.cifSem j (FormalRV.Arithmetic.Gate.applyNat (mcpTripG m bits N aa ainv j))))
     (hbits : 1 ≤ bits) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
     (hnp : ∀ j, N ≠ 2 ^ j) :
     c_eval (loopCom cell m)
@@ -232,7 +233,7 @@ theorem nparH_then_loop_via_chain (dim m bits N aa ainv R : Nat)
   exact shorLoop_at_the_real_cells_via_chain dim m bits N aa ainv
     (fun _ => ((Real.sqrt 2 / 2 : ℂ)) ^ m) hb1 hdim hN hN2 hinv hnp
 
-/-! ## §3  THE THREE MECHANICAL DECODES
+/-! ## §3  The three mechanical decodes
 
 `vanillaShor_outcomes_closed` took `hbound` and `hw` as hypotheses.  Both are readings of the
 parsed text: the bound `4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1
@@ -282,15 +283,15 @@ private theorem castList_eq_map (l : List ℕ) :
       List.singleton_append] at ih ⊢
     rw [ih]
 
-/-- ★ the parsed bound evaluates to `4 / (π² · invFact N)`: the sum counts the `k ≤ log₂ N` with
+/-- the parsed bound evaluates to `4 / (π² · invFact N)`: the sum counts the `k ≤ log₂ N` with
 `(k + 1)! ≤ N`, the product being `(k + 1)!`. -/
 theorem shBound_re (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
     (hN : SExpr.evalF de F c (SExpr.var "N") = (N : ℂ)) :
-    (SExpr.evalF de F c shBound).re = 4 / (Real.pi ^ 2 * (invFact N : ℝ)) := by
+    (SExpr.evalF de F c vanillaShorBound).re = 4 / (Real.pi ^ 2 * (invFact N : ℝ)) := by
   have hN' : c.lookupVar "N" = (N : ℂ) := by simpa only [SExpr.evalF] using hN
-  have hcx : SExpr.evalF de F c shBound
+  have hcx : SExpr.evalF de F c vanillaShorBound
       = (((4 / (Real.pi ^ 2 * (invFact N : ℝ)) : ℝ)) : ℂ) := by
-    simp only [shBound, SExpr.evalF, hN', toI_natCast, toN_natCast, zpow_natCast,
+    simp only [vanillaShorBound, SExpr.evalF, hN', toI_natCast, toN_natCast, zpow_natCast,
       lookupVar_withVar_shadows, lookupVar_withVar_ne' _ "k" "N" _ (by decide), cmpHolds,
       Complex.natCast_re, decide_eq_true_eq, castList_eq_map, List.foldl_map,
       toN_natCast_add_one, foldl_mul_succ, Nat.cast_le]
@@ -299,17 +300,16 @@ theorem shBound_re (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
     ring
   rw [hcx, Complex.ofReal_re]
 
-/-- ⚠ NOT `rfl` (`cBands` folds through `.app`'s argument list) — `simp` it is. -/
+/-- NOT `rfl` (`cBands` folds through `.app`'s argument list) — `simp` it is. -/
 theorem shPred_cBands : shPred.cBands = [(SExpr.lit 0, SExpr.var "m")] := by
   simp [shPred, SProp'.cBands, SExpr.cBands]
 
-/-- ★ the window `eventProb` reads off `shPred` is `m`.
+/-- the window `eventProb` reads off `shPred` is `m`.
 
-⚠ 2026-09-04: `Meaning.eventWidth` is the maximum band EXTENT (`hi`), not the maximum band WIDTH
-(`hi - lo`) — the repair that made an OFFSET band readable at all.  `shPred`'s only `c`-band is
-`c[0, m)`, whose `lo` is the literal `0`, so this theorem proves the SAME NUMBER it proved before;
-`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` is that fact in general, and it is
-why this file's `outcomes` row is untouched by the repair. -/
+`Meaning.eventWidth` is the maximum band extent (`hi`), not the maximum band width (`hi - lo`), so
+that an offset band is readable.  `shPred`'s only `c`-band is `c[0, m)`, whose `lo` is the literal
+`0`, so the two readings give the same number here;
+`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` is that fact in general. -/
 theorem shPred_width (de : DefEnv) (F : Nat) (c : Ctx) (m : Nat)
     (hm : SExpr.evalF de F c (SExpr.var "m") = (m : ℂ)) :
     eventWidth de F c shPred = m := by
@@ -317,10 +317,10 @@ theorem shPred_width (de : DefEnv) (F : Nat) (c : Ctx) (m : Nat)
   rw [shPred_cBands]
   simp [SExpr.evalF, hm, toN, toI]
 
-/-- ★★★ **AND THE OLD READING GAVE THE SAME NUMBER HERE** — the no-op, instantiated at the one
-`outcomes` row this repository has actually proved.  `shPred`'s band starts at the literal `0`, so
-`Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` applies and the Born sum
-`vanillaShor_outcomes_via_chain` bounds is TERM FOR TERM the sum it bounded before 2026-09-04. -/
+/-- The maximum-band-width reading gives the same event probability here.  `shPred`'s band starts
+at the literal `0`, so `Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` applies and
+the Born sum `vanillaShor_outcomes_via_chain` bounds is, term for term, the sum at the
+maximum-band-width window (`eventWidthByMaxBandWidth`). -/
 theorem shor_outcomes_is_untouched_by_the_extent_repair
     (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (ρ : FormalRV.Framework.DensityMat dim) :
     eventProbAtWidth de F c dim ρ shPred (eventWidthByMaxBandWidth de F c shPred)
@@ -331,23 +331,19 @@ theorem shor_outcomes_is_untouched_by_the_extent_repair
   rcases List.mem_singleton.mp hb with rfl
   simp [SExpr.evalF, toN, toI]
 
-/-- ★ a variable read is fuel-blind (`evalF`'s `.var` arm ignores the fuel). -/
+/-- a variable read is fuel-blind (`evalF`'s `.var` arm ignores the fuel). -/
 theorem evalF_var_fuel_blind (de : DefEnv) (f g : Nat) (c : Ctx) (s : String) :
     SExpr.evalF de f c (SExpr.var s) = SExpr.evalF de g c (SExpr.var s) := by
   simp [SExpr.evalF]
 
-/-- ★ …and blind to the register override `eventProb` installs (`lookupVar` reads `vars` only). -/
+/-- …and blind to the register override `eventProb` installs (`lookupVar` reads `vars` only). -/
 theorem evalF_var_regs_blind (de : DefEnv) (f g : Nat) (c : Ctx) (R : Nat → Bool) (s : String) :
     SExpr.evalF de f { c with regs := R } (SExpr.var s) = SExpr.evalF de g c (SExpr.var s) := by
   simp [SExpr.evalF, Ctx.lookupVar]
 
-theorem evalF_add_at (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
-    SExpr.evalF de f c (.add a b) = SExpr.evalF de f c a + SExpr.evalF de f c b := by
-  simp [SExpr.evalF]
+/-! ## §4  The assembly -/
 
-/-! ## §4  THE ASSEMBLY -/
-
-/-- ★★★★★ **THE PROGRAM LOWERS TO FOUR NAMED PIECES** — `nparH`, the controlled-modexp loop,
+/-- **THE PROGRAM LOWERS TO FOUR NAMED PIECES** — `nparH`, the controlled-modexp loop,
     `qftInv`, `measurePhase` — each by its own call-level lowering lemma.  Nothing is unrolled. -/
 theorem shProgC_lowers_to_four (dim m bits N aa ainv rec F : Nat) (C : BaseCom dim)
     (hC : (elabAt shGadgets [] (F + 20 + 12) (shorEnv m bits N aa ainv rec) shProgC).toBaseCom
@@ -375,7 +371,7 @@ theorem shProgC_lowers_to_four (dim m bits N aa ainv rec F : Nat) (C : BaseCom d
   subst hCn' hC2' hCq' hCm'
   rfl
 
-/-- ★ **What both routes prove of `nparH ⨾ loop` on the prepared state**: the uniform
+/-- **What both routes prove of `nparH ⨾ loop` on the prepared state**: the uniform
     superposition over the exponent, each branch carrying its modular power.  The chained gadget
     rows prove it when `N` is not a power of two (`nparH_then_loop_via_chain`); the direct circuit
     proof proves it at every modulus (`WireA.nparH_then_loop`). -/
@@ -390,7 +386,7 @@ def LoopOnPrepared (dim m bits N aa : Nat) (C : BaseCom dim) : Prop :=
           ((Real.sqrt 2 / 2 : ℂ)) ^ m
             • f_to_vec dim (mcpState m bits y (modexpAcc m N aa m y)))ᴴ
 
-/-- ★★★★★★ **THE STATE THE RECORD LOOP READS** — the block's `assumes` state, pushed through
+/-- **THE STATE THE RECORD LOOP READS** — the block's `assumes` state, pushed through
     `nparH ⨾ loop ⨾ qftInv` at the program's own lowering, from the loop fact. -/
 theorem shor_final_state_of_loop (dim m bits N aa ainv rec F : Nat) (C : BaseCom dim)
     (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
@@ -417,13 +413,13 @@ theorem shor_final_state_of_loop (dim m bits N aa ainv rec F : Nat) (C : BaseCom
       qftInv_on_the_loop_output dim m bits N aa ((Real.sqrt 2 / 2 : ℂ) ^ m) (by omega)]
 
 open scoped Classical in
-/-- ★★★★★★ **THE PER-OUTCOME BORN TERM** — `vanillaShor_outcomes_closed`'s `hterm`, DISCHARGED
+/-- **THE PER-OUTCOME BORN TERM** — `vanillaShor_outcomes_closed`'s `hterm`, DISCHARGED
     at the block's own context: the `assumes` state decodes to the loaded basis state
     (`shAssW_basis` + `shor_R_is_revN`), the circuit is the four pieces, the record wires are
     `[rec+m, rec+2m)` (`hrb`), the predicate decodes to `r_found` (`rFound_is_r_found`), and the
     Born read is `qpeAvg` (`shorBandRead_eq_avg_qpe_prob`).
 
-    ⚠ `Order aa j N` is taken here, not `j < N`: it comes from the row's own guard
+    `Order aa j N` is taken here, not `j < N`: it comes from the row's own guard
     (`shAnt_decode`) at the call site. -/
 theorem shor_hterm_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim)
@@ -460,7 +456,7 @@ theorem shor_hterm_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
       = f_to_vec dim (bandAssign m bits (revN bits 1)) := by
     show Ket.toVec shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW) = _
     exact shAssW_basis shDefs Fs _ dim m bits (revN bits 1) (G.gm _)
-      (by rw [evalF_add_at, G.gm, G.gbits]; push_cast; ring) (G.gdim _) hR
+      (by rw [evalF_add_any, G.gm, G.gbits]; push_cast; ring) (G.gdim _) hR
   -- (2) the circuit, and the record wires
   rw [hpre, shor_final_state_of_loop dim m bits N aa ainv rec F C hrec hdim hloop hC,
         withVar_recBase, hrb]
@@ -490,7 +486,7 @@ theorem shor_hterm_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
       split_ifs at hne ⊢ <;> first | rfl | exact absurd rfl hne
     rw [h0, zero_mul, Complex.ofReal_zero]
 
-/-- ★★★★★★★ **THE `outcomes` ROW OF `Shor.prog`, VIA THE CHAIN.**  Every hypothesis of
+/-- **THE `outcomes` ROW OF `Shor.prog`, VIA THE CHAIN.**  Every hypothesis of
     `OutcomesClose.vanillaShor_outcomes_closed` is discharged; the modular arithmetic underneath
     is the CHAINED `modMulMCP` row.  Generic in the context `c` (a `ShorGrounding` + the record
     base); `vanillaShor_outcomes_via_chain_at_blockCtx` instantiates it at the block's own ctx. -/
@@ -507,7 +503,7 @@ theorem vanillaShor_outcomes_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ct
             [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
     specOutcomesOf shShorReq shDefs Fs c dim C := by
   refine vanillaShor_outcomes_row_of_bound shDefs Fs c dim C m bits N aa ainv rec G
-    { ket := .w shAssW } shPred shBound _ sh_assumes sh_outcomes_pin
+    { ket := .w shAssW } shPred vanillaShorBound _ sh_assumes sh_outcomes_pin
     (fun j => shBound_re shDefs Fs _ N (G.gN _)) ?_
   intro j hjN hg
   have hbasic := shAnt_decode shDefs Fs c m bits N aa ainv rec dim j G (by omega) hg
@@ -519,7 +515,7 @@ theorem vanillaShor_outcomes_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ct
   exact shor_bound_of_peak_invFact aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
     (fun i hi => qpeAvg_peak m j i hjpos hi)
 
-/-- ★★★★★★★ **THE `outcomes` ROW, VIA THE CHAIN**: the loop fact from the chained gadget rows
+/-- **THE `outcomes` ROW, VIA THE CHAIN**: the loop fact from the chained gadget rows
     (`modMulMCP`'s row, down to the adder chains), which need `N` not a power of two, because
     `modMulConst`'s own `requires` asks every constant `(a·2^w) mod N` to be positive. -/
 theorem vanillaShor_outcomes_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
@@ -537,7 +533,7 @@ theorem vanillaShor_outcomes_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : 
     (nparH_then_loop_via_chain dim m bits N aa ainv (revN bits 1) rfl (by omega) hbits
       (by omega) hN h2N hinv hnp) F C hC
 
-/-- ★★★★★★★ **THE `outcomes` ROW AT EVERY MODULUS**: the loop fact from the direct circuit proof
+/-- **THE `outcomes` ROW AT EVERY MODULUS**: the loop fact from the direct circuit proof
     of the controlled multiplication (`WireA.nparH_then_loop`).  No hypothesis on `N` beyond the
     row's own `requires`. -/
 theorem vanillaShor_outcomes_direct (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
@@ -554,7 +550,7 @@ theorem vanillaShor_outcomes_direct (Fs dim m bits N aa ainv rec : Nat) (c : Ctx
     (FormalRV.QParamSpec.CorpusShorRow.WireA.nparH_then_loop dim m bits N aa ainv
       (revN bits 1) rfl (by omega) hbits (by omega) hN h2N hinv) F C hC
 
-/-- ★★★★★★★ …at the block's OWN context, where the grounding and the record base are theorems
+/-- …at the block's OWN context, where the grounding and the record base are theorems
     (`shorGrounding_at_blockCtx`, `shor_blockCtx_recBase`): no reading is assumed. -/
 theorem vanillaShor_outcomes_via_chain_at_blockCtx (Fs dim m bits N aa ainv rec : Nat)
     (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
@@ -573,7 +569,7 @@ theorem vanillaShor_outcomes_via_chain_at_blockCtx (Fs dim m bits N aa ainv rec 
 
 end FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 
-/-! ## §5  AXIOM GATE -/
+/-! ## §5  Axiom gate -/
 
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.stage_lower_lit
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.swapcell_lower_lit
@@ -586,7 +582,6 @@ end FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shPred_width
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_var_fuel_blind
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_var_regs_blind
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_add_at
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shProgC_lowers_to_four
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_final_state_of_loop
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_hterm_of_loop

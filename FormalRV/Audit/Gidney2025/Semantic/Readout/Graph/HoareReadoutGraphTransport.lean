@@ -1,12 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSupport
 import FormalRV.QParamSpec.Hoare.MarginalComposition
-import FormalRV.QParamSpec.Hoare.ResetFrame
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Examples.Lookup.RealiserGeneric
 
 /-!
-Mixed-state transport for parsed rows: pair sums over admitted labels, the retained
-marginal of a linear map from its pair rows, and one chained stage that forgets one more band.
+# Mixed-state transport for parsed rows
+
+This module gives mixed-state transport for parsed rows: pair sums over admitted labels (`pairSum`,
+`Supported`, `supported_pairs`), the retained marginal of a linear map from its pair rows
+(`pairMap_conditions`), and one chained stage that forgets one more band (`marginal_stage`).
+`satCells_of_marginal` derives the next stage's cell precondition from a positive state's pair-sum marginal.
 -/
 
 set_option autoImplicit false
@@ -97,7 +101,7 @@ theorem forgetRest_outerOf_cases (dim : Nat) : ∀ (rs : List Nat) (f g : Nat �
     · rw [if_neg hfg, zero_smul]
       left
       refine ⟨⟨w, List.mem_cons_self, hfg⟩, ?_⟩
-      simpa using FormalRV.QParamSpec.BasisForget.forgetRest_smul dim t 0 (0 : DensityMat dim)
+      simpa using FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul dim t 0 (0 : DensityMat dim)
 
 /-- Summing a pair map against a matrix's entries is linear in the matrix. -/
 noncomputable def pairSum (dim : Nat) (K : Fin (2 ^ dim) → Fin (2 ^ dim) → DensityMat dim) :
@@ -287,14 +291,14 @@ theorem pairMap_conditions {dim : Nat} (rs K : List Nat) (hK : ∀ w ∈ K, w < 
         forgetRest dim K (kappa f' g' • outerOf dim (pi f') (pi g'))) := by
   constructor
   · intro f g hf hg ⟨w, hw, hne⟩
-    rw [FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+    rw [FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul]
     rcases forgetRest_outerOf_cases dim K (pi f) (pi g) hK with ⟨_, hz⟩ | ⟨hagree, _⟩
     · rw [hz, smul_zero]
     · exact absurd ((hkeep f hf w hw).symm.trans ((hagree w (hsub w hw)).trans
         (hkeep g hg w hw))) hne
   · intro f g f' g' hf hg hf' hg' hoff hon hon'
-    rw [FormalRV.QParamSpec.BasisForget.forgetRest_smul,
-      FormalRV.QParamSpec.BasisForget.forgetRest_smul,
+    rw [FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
+      FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
       hkappa f g f' g' hf hg hf' hg' hoff]
     congr 1
     have same (w : Nat) (hw : w ∈ K) : (pi f w = pi g w ↔ pi f' w = pi g' w) := by
@@ -380,7 +384,7 @@ theorem marginal_stage {dim : Nat} {ι : Type} (rs R : List Nat) (hrs : ∀ w �
     (hmeet x hx hz).2]
   show w x • forgetRest dim (R ++ rs) (kappa (F x) (G x) • outerOf dim (pi (F x)) (pi (G x))) =
     (w x * kappa (F x) (G x)) • forgetRest dim (R ++ rs) (outerOf dim (pi (F x)) (pi (G x)))
-  rw [FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul]
+  rw [FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul, smul_smul]
 
 /-- The next stage's cell precondition follows from a positive state's pair-sum marginal. -/
 theorem satCells_of_marginal {dim : Nat} {ι : Type} (K : List Nat) (hK : ∀ w ∈ K, w < dim)

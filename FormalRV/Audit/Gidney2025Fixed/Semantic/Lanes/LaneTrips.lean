@@ -60,7 +60,7 @@ variable (L : LaneSys) (LG : LaneGeo L) (buf fb : Nat) (BG : BufGeo L buf fb)
   (hfbc : ∀ k, k < L.K → fb ≤ L.rc k)
 
 include LG BG hexp hfbd F hv hfb hfbc in
-/-- ★ a trip's first loop as a stage of the branch invariant: every lane runs all `W1`
+/-- a trip's first loop as a stage of the branch invariant: every lane runs all `W1`
 windows, and every lane's loop-1 records are forgotten -/
 theorem trip_stage (B : List Nat)
     (hB : ∀ w ∈ B, w < L.v "dim" ∧ fb ≤ w ∧
@@ -88,7 +88,7 @@ section Next
 variable (L L' : LaneSys) (LG : LaneGeo L) (LG' : LaneGeo L') (tanf : Nat → Nat)
 
 include LG LG' in
-/-- ★ after a trip's `W1` windows the master label is the next trip's master label at window `0`,
+/-- after a trip's `W1` windows the master label is the next trip's master label at window `0`,
 every lane holding the dlog word it reached: the two trips' lanes share their registers, and
 each trip's record band lies in the prime loop's record band, which the spectator word holds
 clean -/

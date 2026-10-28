@@ -6,9 +6,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareLeafContracts
 import FormalRV.QParamSpec.Hoare.SourceRows
 
 /-!
-The coherent `lookupPP` source row from its callees' parsed rows. The product preparation is the
-parsed `powerProduct` row, the table is the gadget's own CX loop, and the release is the parsed
-`powerProductRelease` row (whose records the lookup's `ensures` forgets). No callee body is read.
+# Coherent `lookupPP` row from its callees' rows
+
+This module proves the coherent `lookupPP` source row from its callees' parsed rows (`source_row`,
+`block`). The product preparation is the parsed `powerProduct` row at the lookup's values
+(`prodContext`), the table is the gadget's own CX loop (`table_channel`), and the release is the parsed
+`powerProductRelease` row, whose records the lookup's `ensures` forgets (`row_channel`). No callee body
+is read. `parsed_call_contract` applies the row to actual parsed calls at arbitrary evaluated arguments.
 -/
 
 set_option autoImplicit false
@@ -206,7 +210,7 @@ theorem block (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     rw [input_names_all _ cc v hv' h] at hq
     exact absurd hq List.not_mem_nil
 
-/-- ★ The coherent `lookupPP` source row at the lowered parsed body. -/
+/-- The coherent `lookupPP` source row at the lowered parsed body. -/
 theorem source_row (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (tanf : Nat → Nat) (ht : ∀ j, c.lookupArr "Tanf" j = (tanf j : ℂ)) :
     SourceRow gLookupPPReq gDefs (fuel F v) c (v "dim") (command v tanf) :=

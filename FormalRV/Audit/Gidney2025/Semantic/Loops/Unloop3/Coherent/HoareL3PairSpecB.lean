@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpec
 
 /-!
-The coherent `gUnloop3HalfB` row (repair A: the forward saved bits are the record
-binder `ms`, named on both sides), parsed from the source, with its writers pinned to the
-parse by `rfl`.
+# Coherent gUnloop3HalfB row as writers
+
+This module parses the coherent `gUnloop3HalfB` row from the source, with the forward saved bits as the record
+binder `ms`, named on both sides, and pins its writers to the parse by `rfl` (`hb_binders`, `hb_given`,
+`hb_assumes`, `hb_ensures`, `hb_requires`). `savedBandB` is the half's saved band and `tBE` its table base.
 -/
 
 set_option autoImplicit false
@@ -12,7 +14,7 @@ set_option maxRecDepth 16000
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
 open FormalRV.QParamSpec.QParamSpec
-open HoareUnloop3StepCells (widthE addrBand ppBand carryBand flagBand rail0Band rail1Band)
+open HoareUnloop3StepCells (widthE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3HalfCells (jS kS blockBody)
 
 qparmspec_def draftHB from
@@ -56,7 +58,7 @@ def hbFam (body : Ket) : Ket :=
 def hbInW : Writer :=
   ((((((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "dim"))).tensor
     (.ketE (.var "x") dlogWinBand)).tensor (.ketE (.var "r") resBand)).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketE (.var "a") rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketConst false halfBand)).tensor (.ketE (.var "ms") savedBandB)
@@ -65,7 +67,7 @@ def hbOutW : Writer :=
   ((((((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "cb"))).tensor
     (.ketE ((SExpr.var "z").shr halfEndE) (.range .q halfEndE (.var "dim")))).tensor
     (.ketE (.var "x") dlogWinBand)).tensor (.ketE (.var "r") resBand)).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketE accBE rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketE (.var "ms") savedBandB)

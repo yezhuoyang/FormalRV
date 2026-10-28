@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecSys.Services.GadgetServiceComposition
 import FormalRV.QParamSpecSys.Services.GadgetServiceSpec
 
-/-! Finite admission of the existing full-call reservation loads, sampled at their starts. -/
+/-!
+# Finite admission of full-call reservation loads
+
+This module admits the full-call reservation loads finitely, sampled at their starts: `fits` with
+`fits_sound`, `parentFits` with `parentFits_sound`, and `composed`.
+-/
 namespace FormalRV.QParamSpecSys.ReservationAdmission
 open FormalRV.System.SysProg MachineContract GadgetServices
 set_option autoImplicit false

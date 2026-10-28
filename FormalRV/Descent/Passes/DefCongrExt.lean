@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.GenvCongr
 import FormalRV.Descent.Passes.SpecTransport
-import FormalRV.Descent.Passes.NoisyCongr
+import FormalRV.Descent.Passes.Noise.NoisyCongr
 
 /-!
 # The located row's clauses under a larger definition table
@@ -138,7 +138,7 @@ theorem outcomesOnData_defEnv_congr (fuel : Nat) (c : Ctx) (D : Nat) :
         outcomesOnData_defEnv_congr fuel c D r (memR ho)]
 
 include hag hcl in
-/-- ★★★ **A source row's semantic contract moves to a larger table** that agrees on the names
+/-- **A source row's semantic contract moves to a larger table** that agrees on the names
 the row reaches. -/
 theorem semanticAt_defEnv_congr (fuel : Nat) (c : Ctx) (b : SpecBlock) (C : BaseCom dim)
     (hb : ∀ x ∈ rowAppsOf b, x ∈ S) :

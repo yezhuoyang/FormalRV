@@ -3,13 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
 
 /-!
-Generic tools for the coherent `gLoop1` row. A window of `gLoop1` is a chain of callee rows and
-parent statements carried through the record-branch invariant `HoareLoop3Coherent.BrInv`. The
-stage conditions a label map owes (it keeps the forgotten wires and reads nothing there) follow
-from its commuting with writes to those wires (`FramesIn`), read on the label cut to the register
-(`trunc`). The vent is a record-controlled stage: its rows hold on pairs of labels reading one
-record word (`stage_keyed`). After a window the readout branches differ only on their records,
-at one weight, and merge into one retained family (`merge_records`).
+# Generic tools for the coherent `gLoop1` row
+
+This module provides generic tools for the coherent `gLoop1` row. A window of `gLoop1` is a chain of
+callee rows and parent statements carried through the record-branch invariant `HoareLoop3Coherent.BrInv`.
+The stage conditions a label map owes (it keeps the forgotten wires and reads nothing there) follow from
+its commuting with writes to those wires (`FramesIn`, `keep_of_framesIn`, `pi_of_framesIn`), read on the
+label cut to the register (`trunc`). The vent is a record-controlled stage: its rows hold on pairs of
+labels reading one record word (`stage_keyed`). After a window the readout branches differ only on their
+records, at one weight, and merge into one retained family (`merge_records`).
 -/
 
 set_option autoImplicit false
@@ -25,7 +27,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open GEWordContract (forgetRest_sum' forgetRest_smul' forgetRest_comm forgetRest_perm)
+open GEWordContract (forgetRest_sum' forgetRest_perm)
 open ReadoutGraphSupport (Supported evalLin)
 open HoareLoop3Coherent (BrInv keyL keyBranch keyL_congr lin_stage sum_branches branch_of_parts
   keyBranch_marginal)
@@ -49,7 +51,7 @@ theorem trunc_of_high {dim : Nat} (f : Nat → Bool) (hf : ∀ q, dim ≤ q → 
 theorem outerOf_trunc (dim : Nat) (f g : Nat → Bool) :
     outerOf dim (trunc dim f) (trunc dim g) = outerOf dim f g := by
   have hc : ∀ h : Nat → Bool, f_to_vec dim (trunc dim h) = f_to_vec dim h := fun h ↦
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _
+    f_to_vec_congr dim _ _
       (fun q hq ↦ trunc_lt h hq)
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
   rw [hc f, hc g]
@@ -107,13 +109,13 @@ theorem FramesIn.write_all {P : Nat → Prop} {F : (Nat → Bool) → Nat → Bo
     rw [ih (fun s' hs' ↦ hL s' (List.mem_cons_of_mem _ hs')),
       h g s (val s) (hL s List.mem_cons_self)]
 
-/-- ★ a map read on the cut label keeps the forgotten wires -/
+/-- a map read on the cut label keeps the forgotten wires -/
 theorem keep_of_framesIn {dim : Nat} (B : List Nat) (hB : ∀ w ∈ B, w < dim) (P : Nat → Prop)
     (hBP : ∀ w ∈ B, P w) (F : (Nat → Bool) → Nat → Bool) (hF : FramesIn P F)
     (f : Nat → Bool) (w : Nat) (hw : w ∈ B) : F (trunc dim f) w = f w := by
   rw [hF.fixes _ w (hBP w hw), trunc_lt f (hB w hw)]
 
-/-- ★ a map read on the cut label reads no forgotten wire -/
+/-- a map read on the cut label reads no forgotten wire -/
 theorem pi_of_framesIn {dim : Nat} (B : List Nat) (hB : ∀ w ∈ B, w < dim) (P : Nat → Prop)
     (hBP : ∀ w ∈ B, P w) (F : (Nat → Bool) → Nat → Bool) (hF : FramesIn P F)
     (f f' : Nat → Bool) (hag : ∀ w, w < dim → w ∉ B → f w = f' w) (w : Nat) (hw : w ∉ B) :
@@ -164,7 +166,7 @@ variable {dim : Nat} {ι : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
   (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w) (hWR : ∀ w ∈ R, ∀ q ∈ W, q ≠ w)
 include hW hB hR hWB hWR
 
-/-- ★ A stage whose rows hold on pairs reading one record word of `W`: each branch moves by
+/-- A stage whose rows hold on pairs reading one record word of `W`: each branch moves by
 its rows. -/
 theorem stage_keyed (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → ι → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B S amp lab rho)
@@ -254,7 +256,7 @@ theorem superOf_forget {dim : Nat} {ι : Type} (K : List Nat) (S : Finset ι) (b
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [forgetRest_sum']
   refine Finset.sum_congr rfl (fun y hy ↦ ?_)
-  rw [forgetRest_smul', h x hx y hy]
+  rw [forgetRest_smul, h x hx y hy]
 
 theorem superOf_smul_amp {dim : Nat} {ι : Type} (S : Finset ι) (κ : ℂ) (a : ι → ℂ)
     (F : ι → Nat → Bool) :
@@ -277,7 +279,7 @@ theorem agree_of_key (W : List Nat) (f g : Nat → Bool) (h : keyL W f = keyL W 
     List.getElem?_eq_getElem hj, Option.getD_some] at e
   exact e
 
-/-- ★ After a window: branches that differ only on their records `W`, at one weight `κ` with
+/-- After a window: branches that differ only on their records `W`, at one weight `κ` with
 `2^|W| |κ|² = 1`, merge into one retained family once `W` is forgotten with `B`. -/
 theorem merge_records {dim : Nat} {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
     (S : Finset ι) (a : ι → ℂ) (κ : ℂ) (hκ : (2 ^ W.length : ℂ) * (κ * star κ) = 1)
@@ -292,7 +294,7 @@ theorem merge_records {dim : Nat} {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W
   have hbranch (m : Nat) (hm : m < 2 ^ W.length) :
       forgetRest dim W (superOf dim S (fun x ↦ κ * a x) (lab m)) =
         (κ * star κ) • superOf dim S a L := by
-    rw [superOf_smul_amp, forgetRest_smul']
+    rw [superOf_smul_amp, forgetRest_smul]
     congr 1
     refine superOf_forget W S a (lab m) L (fun x hx y hy ↦ ?_)
     rw [HoareUnloop3StepCells.forgetRest_outerOf_congr W hW (lab m x) (lab m y) (L x) (L y)
@@ -303,33 +305,18 @@ theorem merge_records {dim : Nat} {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W
   rw [forgetRest_perm dim (List.perm_append_comm : (W ++ B).Perm (B ++ W)),
     forgetRest_perm dim (List.perm_append_comm : (W ++ B).Perm (B ++ W)),
     FormalRV.QParamSpec.Hoare.forgetRest_append, FormalRV.QParamSpec.Hoare.forgetRest_append,
-    forgetRest_comm dim W B (superOf dim S a L), hclean]
+    forget_comm dim W B (superOf dim S a L), hclean]
   conv_lhs => rw [sum_branches W rho I.cl]
   rw [forgetRest_sum', forgetRest_sum']
   have hterm : ∀ m : Fin (2 ^ W.length),
       forgetRest dim W (forgetRest dim B (keyBranch dim W m.val rho)) =
         (κ * star κ) • forgetRest dim B (superOf dim S a L) := by
     intro m
-    rw [I.br m.val m.isLt, forgetRest_comm, hbranch m.val m.isLt, forgetRest_smul']
+    rw [I.br m.val m.isLt, forget_comm, hbranch m.val m.isLt, forgetRest_smul]
   rw [Finset.sum_congr rfl (fun m _ ↦ hterm m), Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   push_cast
   rw [hκ, one_smul]
-
-/-- a branch invariant is kept when labels and amplitudes agree on its readings and members -/
-theorem brInv_congr {dim : Nat} {ι : Type} {W B : List Nat} {S : Finset ι}
-    {amp amp' : Nat → ι → ℂ} {lab lab' : Nat → ι → Nat → Bool} {rho : DensityMat dim}
-    (I : BrInv W B S amp lab rho) (hW : ∀ w ∈ W, w < dim)
-    (ha : ∀ m < 2 ^ W.length, ∀ x ∈ S, amp m x = amp' m x)
-    (hl : ∀ m < 2 ^ W.length, ∀ x ∈ S, ∀ q, q < dim → lab m x q = lab' m x q) :
-    BrInv W B S amp' lab' rho := by
-  refine ⟨I.pos, I.cl, fun m hm ↦ ?_, fun m hm x hx ↦ ?_⟩
-  · rw [I.br m hm]
-    congr 1
-    exact HoareUnloop3Coherent.superOf_congr2 _ _ _ _ _ _ (fun x hx ↦ ha m hm x hx)
-      (fun x hx q hq ↦ hl m hm x hx q hq)
-  · rw [← keyL_congr W _ _ (fun q hq ↦ hl m hm x hx q (hW q hq))]
-    exact I.key m hm x hx
 
 #verify_clean merge_records
 

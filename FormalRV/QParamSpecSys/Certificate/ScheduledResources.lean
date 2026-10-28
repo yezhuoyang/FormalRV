@@ -3,15 +3,22 @@ import FormalRV.QParamSpecSys.Execution.LifetimeFrame
 import FormalRV.QParamSpecSys.Certificate.HeaderTiming
 
 /-!
-Resource admission for an explicit indexed ordering of the actual materialized instructions.
-Every touched quantum key and every read/write record retains its original instruction-ID
-projection. The existing strict checker then checks the entire ordered list, including route
-state: named projections alone need not preserve an inherited route spanning several streams.
+# Resource admission for an indexed instruction ordering
+
+This module admits resources for an explicit indexed ordering of the actual materialized instructions.
+Every touched quantum key and every read or write record keeps its original instruction-ID projection
+(`quantumKeys`, `recordKeys`, `quantumStream`, `recordStream`, `preservesNamedOrder`, `quantum_order`,
+`record_order`). The strict checker then checks the entire ordered list, including route state: named
+projections alone need not preserve an inherited route spanning several streams. The `FileCertificate`
+is produced by `certifyFile` and `certifyFromHeader`, and gives `ordered_bounds`, `prefix_qubits_fit`,
+`services_fit` and `raw_services_fit`.
+
+## Scope
 
 This is a resource and named-dependency certificate. It does not prove that reordered primitive
-instruments commute or that the complete original source has the same quantum meaning. No
-quantum equivalence follows merely from a permutation, chronology or successful resource check.
-The allocation ledger, protocol, service windows and factory contracts are reused unchanged.
+instruments commute or that the complete original source has the same quantum meaning; no quantum
+equivalence follows merely from a permutation, chronology or successful resource check. The allocation
+ledger, protocol, service windows and factory contracts are reused unchanged.
 -/
 
 namespace FormalRV.QParamSpecSys.ScheduledResources

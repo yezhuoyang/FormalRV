@@ -3,10 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StepValue
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3ModularValue
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Values
 
-/-! The source table law determines the arithmetic contribution independently
-of the old forward-step semantic binding. Existing declarations retain their names.
-The prime and generator are the context's tables (`T.At c`): `contribution` takes the tables `T`,
-and `modulus_facts` reads `modulus = pAt(i)` as `modulus = T.pr i`. -/
+/-!
+# Arithmetic contribution from the third-loop source table law
+
+The source table law determines the arithmetic contribution. The prime and generator are the context's tables
+(`T.At c`): `contribution` takes the tables `T`, and `modulus_facts` reads `modulus = pAt(i)` as
+`modulus = T.pr i`. `table_agreement` extracts the table premise from the parsed outer row, including every
+executed index and address, and `intended_result` shows that the proved step adds exactly the logical modular
+contribution selected by the outer-loop call.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -66,7 +71,7 @@ theorem modulus_facts (F : Nat) (c : Ctx) (v : String → Nat)
     repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
   have vp := pAt_app_value F c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hT.1
   have vw := valN_pow gDefs (F + 2) c (.lit 2) (.var "ell") 2 (v "ell")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "ell"))
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "ell"))
   have hm : v "modulus" = T.pr (v "i") := by
     simpa only [SProp'.holds, CmpOp.rel, vp, evalF_var_any, hv, toI_natCast,
       Nat.cast_inj] using he
@@ -80,7 +85,7 @@ theorem modulus_two_le (F : Nat) (c : Ctx) (v : String → Nat)
   have he : SProp'.holds gDefs F c (.cmp .le (.lit 2) (.var "modulus")) := by
     unfold loopRow at hr
     repeat' first | exact hr.1 | obtain ⟨_, hr⟩ := hr
-  exact le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "modulus")) he
+  exact le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "modulus")) he
 
 /-- The table premise is extracted from the parsed outer row, including every
 executed index and address; it is not another caller hypothesis. -/
@@ -115,23 +120,23 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
-  have vwidth (f : Nat) := valN_add gDefs f cc _ _ (v "ell") 1
-    (vv _ _ (by decide) (by decide) (by decide)) (valN_lit _ _ _ _)
-  have vaddress (f : Nat) := valN_mul gDefs f cc _ _ 2 (v "w3")
-    (valN_lit _ _ _ _) (vv _ _ (by decide) (by decide) (by decide))
+  have vwidth (f : Nat) := evalF_add_nat gDefs f cc _ _ (v "ell") 1
+    (vv _ _ (by decide) (by decide) (by decide)) (evalF_lit_any _ _ _ _)
+  have vaddress (f : Nat) := evalF_mul_nat gDefs f cc _ _ 2 (v "w3")
+    (evalF_lit_any _ _ _ _) (vv _ _ (by decide) (by decide) (by decide))
   have vpower (f : Nat) := valN_pow gDefs f cc _ _ 2 (2 * v "w3")
-    (valN_lit _ _ _ _) (vaddress f)
-  have vj (f : Nat) := valN_add gDefs f cc _ _ u 2 (vu f) (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _) (vaddress f)
+  have vj (f : Nat) := evalF_add_nat gDefs f cc _ _ u 2 (vu f) (evalF_lit_any _ _ _ _)
   have vo (f : Nat) : SExpr.evalF gDefs f cc offset = (tableOffset v (u + 2) k : ℂ) :=
-    valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (vv f _ (by decide) (by decide) (by decide)) (vpower f))
-      (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (vj f) (vv f _ (by decide) (by decide) (by decide)))
+    evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv f _ (by decide) (by decide) (by decide)) (vpower f))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (vv f _ (by decide) (by decide) (by decide)))
         (vk f)) (vpower f))
   have hs := source_table_law (fuel F v) c hr
   have he := hs u (by
     rw [valN_toN (valN_sub _ _ _ _ _ (v "W3a") 2
-      (valN_var _ _ _ _ _ (hv "W3a")) (valN_lit _ _ _ _) hwa)]
+      (valN_var _ _ _ _ _ (hv "W3a")) (evalF_lit_any _ _ _ _) hwa)]
     exact hu) k (by
     rw [valN_toN (valN_var gDefs (fuel F v) (c.withVar "u" (u : ℂ))
       "W3b" (v "W3b") (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "W3b"))]
@@ -139,8 +144,8 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
     rw [valN_toN (valN_pow gDefs (fuel F v)
       ((c.withVar "u" (u : ℂ)).withVar "k" (k : ℂ))
       (.lit 2) (.mul (.lit 2) (.var "w3")) 2 (2 * v "w3")
-      (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ 2 (v "w3")
-        (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (by
+      (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ 2 (v "w3")
+        (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
           simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"))))]
     exact ha)
   have hl := lookupVal_value_at tanf (2 * v "w3") (v "ell" + 1)
@@ -157,7 +162,7 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
   change SExpr.evalF gDefs (fuel F v) cc logical =
     (contribution T (v "w3") (v "i") (u + 2) k addr : ℂ) at hi
   have vc := valN_pow gDefs (fuel F v) cc (.lit 2) (.add (.var "ell") (.lit 1))
-    2 (v "ell" + 1) (valN_lit _ _ _ _) (vwidth _)
+    2 (v "ell" + 1) (evalF_lit_any _ _ _ _) (vwidth _)
   have vt := valN_mod gDefs (fuel F v) cc _ _ _ (v "modulus")
     (valN_sub _ _ _ _ _ _ _
       (vv _ "modulus" (by decide) (by decide) (by decide)) hi (Nat.le_of_lt hq))
@@ -197,7 +202,7 @@ theorem intended_result (F : Nat) (c : Ctx) (v : String → Nat)
       (v "ell" + 1) (tableOffset v (u + 2) k) addr (2 ^ (2 * v "w3"))) + b) %
         2 ^ (v "ell" + 1)) = _
   rw [HoareConstAddChain.xor_zero_mod,
-    Nat.mod_eq_of_lt (HoareLoop3StepValue.fold_lt _ _ _ _ _ _),
+    Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _),
     table_agreement F c v hv hr (arrAt aenv "Tanf") ht T hT u k addr hu hk ha]
   exact HoareLoop3ModularValue.positive_contribution _ _ _ _ hm.2 hq hb
 

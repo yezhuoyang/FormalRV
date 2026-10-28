@@ -33,7 +33,7 @@ def withOwn : LaneSys :=
 
 theorem withOwn_Reg (k q : Nat) : L.withOwn.Reg k q ↔ L.Reg k q := Iff.rfl
 
-/-- ★ with pairwise disjoint lane regions, a wire's owner is the lane whose region holds it -/
+/-- with pairwise disjoint lane regions, a wire's owner is the lane whose region holds it -/
 theorem withOwn_some (hdisj : ∀ k k' q, k < L.K → k' < L.K → L.Reg k q → L.Reg k' q → k = k')
     (q k : Nat) : L.withOwn.own q = some k ↔ k < L.K ∧ L.Reg k q := by
   show (List.range L.K).find? (fun k ↦ decide (L.Reg k q)) = some k ↔ _

@@ -1,12 +1,12 @@
 {
   "generation": {
-    "cpu_seconds": 395.703463,
-    "certificate_md5": "6f1af53e45f1b89801a0ef792d54dfad",
+    "cpu_seconds": 230.27374500000002,
+    "certificate_md5": "0e892a25873fbbcb2295e58e23ab95da",
     "runtime": {
-      "exact_ns": "10069152040000",
-      "seconds": 10069.15204,
-      "hours": 2.796986677777778,
-      "days": 0.11654111157407408
+      "exact_ns": "14531601027040",
+      "seconds": 14531.60102704,
+      "hours": 4.036555840844445,
+      "days": 0.16818982670185187
     },
     "engine": {
       "unit_forms": 46,
@@ -15,7 +15,7 @@
       "memo_hits": 7087322,
       "certificates_checked": 0,
       "certificates": 59,
-      "longest_unit_alone_ticks": 83680,
+      "longest_unit_alone_ticks": 63329024,
       "unit_gadgets": [
         "accYSwapG", "cPrepConst", "cPrepMasked", "copyWindowTo",
         "cxCascade", "gExpAllMeasure", "gIdealIQFT", "gRunwayAdd",
@@ -27,7 +27,7 @@
     }
   },
   "detail": {
-    "longest_path_ticks": 20138304080,
+    "longest_path_ticks": 14531601027040,
     "coverage": {
       "toffolis_scheduled": "6908051520",
       "toffolis_in_source_census": "6908051520"
@@ -39,14 +39,14 @@
       "memo_hits": 7087322,
       "certificates_checked": 59,
       "certificates": 59,
-      "longest_unit_alone_ticks": 83680,
-      "walk_cpu_seconds": 235.59745399999997
+      "longest_unit_alone_ticks": 63329024,
+      "walk_cpu_seconds": 186.78434700000003
     }
   },
-  "cpu_seconds": 631.8733520000001,
+  "cpu_seconds": 417.776103,
   "certificate": {
-    "file": "compiler/_scratch/us2026-20261022/hrs/GE2021Fixed.prog.cert",
-    "md5": "6f1af53e45f1b89801a0ef792d54dfad",
+    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/84db1f58-4b2a-40c8-b520-8e3f78dda55d/scratchpad/fr/hrs/GE2021Fixed.prog.cert",
+    "md5": "0e892a25873fbbcb2295e58e23ab95da",
     "unit_schedules": 59,
     "checked": 59
   },
@@ -64,19 +64,19 @@
   "services": {
     "label": "GE2021Fixed.prog",
     "tick": {
-      "exact_ns": "500",
-      "seconds": 5e-07,
-      "hours": 1.3888888888888888e-10,
-      "days": 5.787037037037037e-12
+      "exact_ns": "1",
+      "seconds": 1e-09,
+      "hours": 2.777777777777778e-13,
+      "days": 1.1574074074074075e-14
     },
     "services": [
       {
         "name": "reaction_limited_carry_toffoli",
         "duration": {
-          "exact_ns": "10000",
-          "seconds": 1e-05,
-          "hours": 2.777777777777778e-09,
-          "days": 1.1574074074074075e-10
+          "exact_ns": "15136",
+          "seconds": 1.5136e-05,
+          "hours": 4.204444444444444e-09,
+          "days": 1.7518518518518519e-10
         }
       },
       {
@@ -94,7 +94,7 @@
       {
         "name": "carry_toffoli",
         "source": "Library/1905.09749/source/main.tex:872-873",
-        "text": "Every Toffoli of a ripple-carry adder (runway pieces, folding, coset preparation) completes in one 10-us reaction time, its CCZ state included (GE2021's model, independent of the distance)."
+        "text": "Every Toffoli of a ripple-carry adder (runway pieces, folding, coset preparation) completes in one reaction time, its CCZ state included (GE2021's model). Each decode is scaled from the paper's 10 us at d = 27 by (d/27)^3, the syndrome volume of a d-round window at a fixed decoder speed (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933): 10 us x (31/27)^3 = 15.136 us at d = 31."
       },
       {
         "name": "lookup_toffoli",
@@ -165,21 +165,19 @@
     },
     {
       "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.runtime",
-      "joined_bytes_md5": "617746ebbfbcce3dec3e476b3e77f181"
+      "joined_bytes_md5": "02920b185b87a26ae000aff7ec9ae935"
     },
     {
       "path": "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.services",
-      "joined_bytes_md5": "34be8ab721925b7973c1997feaa9fe13"
+      "joined_bytes_md5": "6f9e5f47ff7c39bf55c5fd91cf41f0a0"
     }
   ],
-  "producing_executable_md5": "ce358d23ad719396c59c25fc57181afb",
+  "producing_executable_md5": "a49f49269c7200d100192e4d3ae7b7e3",
   "uncommitted_sources": [
-    "compiler/analysis/system_sensitivity/shot_count.ml",
-    "compiler/analysis/system_sensitivity/shot_count_cases.ml",
-    "compiler/lib/qppm_to_qec/optional_passes.ml",
-    "compiler/lib/qppm_to_qec/rules1.ml", "compiler/test/dune"
+    "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.runtime",
+    "FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/GE2021Fixed.prog.services"
   ],
-  "source_revision": "cd5f848fd4207f7892324229c1f47f3ca6bf20fc",
+  "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
   "label": "GE2021Fixed.prog",
   "layer": "prog",
   "paper": "ge2021fixed",
@@ -189,10 +187,10 @@
   "status": "ESTABLISHED",
   "result": {
     "runtime": {
-      "exact_ns": "10069152040000",
-      "seconds": 10069.15204,
-      "hours": 2.796986677777778,
-      "days": 0.11654111157407408
+      "exact_ns": "14531601027040",
+      "seconds": 14531.60102704,
+      "hours": 4.036555840844445,
+      "days": 0.16818982670185187
     },
     "within_written_bound": true,
     "slack": { "exact_ns": "0", "seconds": 0.0, "hours": 0.0, "days": 0.0 },
@@ -205,19 +203,19 @@
   },
   "written_specification": {
     "bound": {
-      "exact_ns": "10069152040000",
-      "seconds": 10069.15204,
-      "hours": 2.796986677777778,
-      "days": 0.11654111157407408
+      "exact_ns": "14531601027040",
+      "seconds": 14531.60102704,
+      "hours": 4.036555840844445,
+      "days": 0.16818982670185187
     },
     "walk": [],
     "meaning": "The longest path of the stage's dependency graph at the inputs, every primitive priced by the written services, times the tick, is at most the bound (Lean: FormalRV.Resource.Runtime.longestPath; the earliest-start certificate attains it, longestPath_attained). Finite limits (caps, factories, batches) are System assumptions."
   },
   "failures": [],
   "settled": {
-    "check_report_md5": "053e11d80aeb0e361ae70efc6f803115",
-    "spec_md5": "617746ebbfbcce3dec3e476b3e77f181",
-    "source_revision": "cd5f848fd4207f7892324229c1f47f3ca6bf20fc",
+    "check_report_md5": "3da89b27741de325502d417baf183b71",
+    "spec_md5": "150371708510d1564558cfdc4130a338",
+    "source_revision": "ae8cf381058434fa4685d6d7af030229e6319b5b",
     "meaning": "the written bound was compared with the checked runtime after the check; the program, inputs, services and certificate are the ones the check read"
   }
 }

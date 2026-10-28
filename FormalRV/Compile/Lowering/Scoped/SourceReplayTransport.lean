@@ -1,9 +1,15 @@
-import FormalRV.Compile.Lowering.Walk.SourceExpansionTransport
-import FormalRV.Compile.Lowering.Scoped.ScopedSparseReplay
+import FormalRV.Compile.Lowering.Walk.Source.SourceExpansionTransport
+import FormalRV.Compile.Lowering.Scoped.Sparse.ScopedSparseReplay
 
-/-! Source context transport preserves exact atom matching and the canonical sparse replay
-derivation. Target syntax, cursor histories, preparation species, resource bands and record
-destinations remain fixed. This lets administrative target binders coexist with source replay. -/
+/-!
+# Source context transport for sparse replay
+
+This module proves that source context transport preserves exact atom matching and the canonical sparse replay
+derivation (`factor`, `factors`, `ordinary`, `preparation`, `replay`). Target syntax, cursor histories,
+preparation species, resource bands and record destinations remain fixed, which lets administrative target
+binders coexist with source replay.
+-/
+
 namespace FormalRV.Compile.SourceReplayTransport
 
 open FormalRV.QParamPPM

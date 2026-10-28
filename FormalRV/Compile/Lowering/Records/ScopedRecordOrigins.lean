@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Resources.ProgramRelocation
 import FormalRV.Compile.Lowering.Records.RecordFamilies
 
-/-! Record origins distinguish imported producers from local producers during relocation.
-Scalar selector synthesis preserves newest-writer barriers. A retained family is an explicit
-refusal here until a symbolic family-selector rule supplies its index inversion. -/
+/-!
+# Record origins for scoped relocation
+
+This module tags record exports with their origin (`Export`), distinguishing imported producers from local
+producers during relocation (`erase`, `shift`, `move`, `movePair`). Scalar selector synthesis (`readOne`,
+`resolve`, `selector`) preserves newest-writer barriers, as `readOne_sound`, `resolve_sound`, `lookup`,
+`readOne_move`, `resolve_move` and `selector_move` prove. A retained family is refused explicitly here, since
+resolving it needs the index inversion that a symbolic family-selector rule supplies.
+-/
+
 namespace FormalRV.Compile.ScopedRecordOrigins
 
 open FormalRV.QParamPPM (CReg)

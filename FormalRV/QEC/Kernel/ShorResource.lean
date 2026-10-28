@@ -1,46 +1,36 @@
-/-
-  FormalRV.QEC.Kernel.ShorResource
-  ────────────────────────────────
-  **VANILLA SHOR AT RSA SCALE, ON OUR DEVICE CONTRACT — and the comparison with GE2021.**
-
-  The first end-to-end resource figure for the indexed parametric Vanilla Shor program, on GE2021's
-  hardware constants, under the `d`-rounds-per-merge cycle model.
-
-  ## THE MODEL, IN ONE PLACE
-
-      Toffolis            R · A · T                with R = 2n, A = n, T = 2n−1
-      seams / Toffoli     8                        Cain–Xu 8T→CCZ
-      IQFT                Σ_{i<R} i(i−1)           depth-weighted ladder, CUBIC
-      cycles              d · seams                the owner's cycle model
-      wall clock          cycles × 1 µs            GE2021's surface-code cycle
-      physical qubits     W · 2(d+1)²              GE2021's patch footprint, W = 5n logical qubits
-
-  ## ⚠ WHAT IS PROVED HERE AND WHAT IS DEFINED
-
-  The closed forms below (`three_mul_iqftSeams`, and the numerals) are PROVED.  The identification of
-  `iqftSeamsN R` with `Resource.progMerges` of the compiled ladder is NOT proved here — that is a
-  loop-summation obligation over the triangular nest, and it is named in §5 rather than assumed.  So
-  this module is an arithmetic model whose per-rotation weight is welded to the program
-  (`ShorIndexed.rotWeight_dominates`) and whose aggregate is a closed form.
-
-  ## ⚠ AND WHAT THE COMPARISON WITH GE2021 MEANS
-
-  GE2021 reports 20 million physical qubits and 8 hours at n = 2048.  Our figure is for a DIFFERENT
-  ALGORITHM on a DIFFERENT CLOCK, and every deviation is recorded in §4 as arithmetic:
-
-      textbook vs windowed arithmetic     ~12.7× more Toffolis
-      8T→CCZ vs one AutoCCZ               ~2.67× more seams per Toffoli
-      d rounds/merge vs 10 µs reaction    ~2.7× more time per merge at d = 27
-      no error budget                     d is an INPUT, not an optimisation output
-
-  Vanilla Shor being far more expensive than GE2021 is the expected result, not a defect.  The number
-  is only meaningful carrying those four lines.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §6.
--/
 import FormalRV.QEC.Kernel.DeviceContract
 import FormalRV.QEC.Kernel.ShorIndexed
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Textbook Shor resource figures at RSA scale, compared with GE2021
+
+This module is an arithmetic model of the indexed textbook Shor's resources on GE2021's hardware
+constants under the `d`-rounds-per-merge cycle model: seams (`modexpSeamsAt`, `iqftSeamsN`,
+`totalSeamsAt`, with the seams per Toffoli of the magic architecture as a parameter), cycles
+`cyclesAt` and physical qubits `physQubitsAt W d = W · 2(d+1)²`. It proves the closed form
+`three_mul_iqftSeams` and the figures at RSA-1024 and RSA-2048 (`total_seams_2048`, `cycles_2048`,
+`hours_2048`, `physQubits_2048`, and the one-CCZ column `cczArch_hours_2048`), records the
+deviations from GE2021 (`deviation_ledger`, `time_ratio`, `volume_exceeds_ge2021`), and gives the
+decoder load `checksPerRoundAt` (`decoder_load_2048`). The identification of `iqftSeamsN` with
+`Resource.progMerges` of the compiled ladder is not proved in this module; `ShorGrounded` builds on
+it to prove that. The per-rotation weight is tied to the program by `ShorIndexed.rotWeight_dominates`;
+the aggregate here is a closed form.
+
+## Model
+
+* Toffolis: `R · A · T` with `R = 2n`, `A = n`, `T = 2n − 1` (`toffolisAt`);
+* seams per Toffoli: 8 for Cain–Xu 8T→CCZ (`cainXuSeamsPerToffoli`), 3 for one CCZ per Toffoli
+  (`cczArchSeamsPerToffoli`, this repository's figure, not GE2021's);
+* IQFT: `Σ_{i<R} i(i−1)` seams, the depth-weighted ladder, cubic in `R`;
+* cycles: `d · seams` (`d` rounds per merge); wall clock: cycles × GE2021's 1 µs cycle;
+* physical qubits: `W · 2(d+1)²` with `W = 5n` logical patches.
+
+The comparison with GE2021 (20 million qubits, 8 hours at `n = 2048`) is between different
+algorithms on different clocks, and the figures are only meaningful with the deviations of §4 and
+the unproved inputs of §5 (`W = 5n` and `d = 27` supplied, no error budget) attached. That textbook
+Shor costs far more than GE2021 is the expected result.
+-/
 
 namespace FormalRV.QEC.Kernel.ShorResource
 
@@ -60,7 +50,7 @@ def iqftSeamsN : Nat → Nat
   | 0 => 0
   | R + 1 => iqftSeamsN R + rowSeams R
 
-/-! ### ★★ THE MAGIC ARCHITECTURE IS A PARAMETER.
+/-! ### The magic architecture is a parameter.
 
 TWO SEPARATE FACTS, and only the first is the paper's.
 
@@ -72,14 +62,14 @@ one.  Costing eight `|T⟩` per Toffoli while claiming GE2021's hardware was an 
 side.  In the paper's own normalised metric our 8 T count as FOUR Toffoli-equivalents against its
 one — a 4× inflation, not 8×.
 
-**⚠ NOT IN GE2021 — do not attribute this to the paper.**  How many lattice-surgery SEAMS an AutoCCZ
+**NOT IN GE2021 — do not attribute this to the paper.**  How many lattice-surgery SEAMS an AutoCCZ
 consumption costs.  The paper counts no seams anywhere; its only per-CCZ surgery accounting is a
 fixup-box HEIGHT — 3 rows of logical qubits, an AREA budget (`cz_fixups_box_height = 3`).  The `3`
 below is OUR source layer's figure (`Parametric.stmtMerges (.magicCCZ …) = 3`), not the paper's, and
 the name says `cczArch` rather than `ge2021` for exactly that reason.  That GE2021 supplies no seam
 count is itself a gap, catalogued in `SystemGaps`. -/
 
-/-- Seams one Toffoli costs under the one-CCZ architecture.  ⚠ OURS, not GE2021's — see above. -/
+/-- Seams one Toffoli costs under the one-CCZ architecture.  OURS, not GE2021's — see above. -/
 def cczArchSeamsPerToffoli : Nat := 3
 /-- Seams one Toffoli costs under Cain–Xu 8T→CCZ. -/
 def cainXuSeamsPerToffoli : Nat := 8
@@ -96,9 +86,9 @@ def totalSeamsAt (spt R A T : Nat) : Nat := modexpSeamsAt spt R A T + iqftSeamsN
 /-- Total seams under Cain–Xu. -/
 def totalSeamsN (R A T : Nat) : Nat := totalSeamsAt cainXuSeamsPerToffoli R A T
 
-/-! ## §2. ★★ THE CLOSED FORM. -/
+/-! ## §2. The closed form. -/
 
-/-- **★★ THE IQFT LADDER IS CUBIC.**  `3 · iqftSeamsN (R+2) = (R+2)(R+1)R`, at every `R`, with no
+/-- **THE IQFT LADDER IS CUBIC.**  `3 · iqftSeamsN (R+2) = (R+2)(R+1)R`, at every `R`, with no
 `Nat` subtraction anywhere in the statement.
 
 This is the fix for the defect that made the ladder quadratic: a depth-blind rotation would give
@@ -111,12 +101,12 @@ theorem three_mul_iqftSeams : ∀ R : Nat, 3 * iqftSeamsN (R + 2) = (R + 2) * (R
       show (R + 2) * (R + 1) * R + 3 * ((R + 2) * (R + 1)) = _
       ring
 
-/-- **★ AND IT REALLY IS CUBIC, NOT QUADRATIC** — doubling the register multiplies the ladder by
+/-- **AND IT REALLY IS CUBIC, NOT QUADRATIC** — doubling the register multiplies the ladder by
 about eight, not four.  The negative control against the depth-blind model. -/
 theorem iqft_is_cubic : 3 * iqftSeamsN 66 = 66 * 65 * 64 ∧ 3 * iqftSeamsN 34 = 34 * 33 * 32 :=
   ⟨three_mul_iqftSeams 64, three_mul_iqftSeams 32⟩
 
-/-! ## §3. ★★ THE FIGURES. -/
+/-! ## §3. The figures. -/
 
 /-- Toffolis of textbook Shor at `n` bits: `R·A·T` with `R = 2n`, `A = n`, `T = 2n−1`. -/
 def toffolisAt (n : Nat) : Nat := (2 * n) * (n * (2 * n - 1))
@@ -169,23 +159,23 @@ theorem total_seams_2048 : totalSeamsN 4096 2048 4095 = 297700515840 := by
   rw [totalSeamsN, totalSeamsAt, iqft_seams_4096]
   norm_num [modexpSeamsAt, cainXuSeamsPerToffoli]
 
-/-- **★★ CYCLES AT RSA-2048.**  `d · seams` at `d = 27`. -/
+/-- **CYCLES AT RSA-2048.**  `d · seams` at `d = 27`. -/
 theorem cycles_2048 : cyclesAt 27 4096 2048 4095 = 8037913927680 := by
   rw [cyclesAt, cyclesArch, show totalSeamsAt cainXuSeamsPerToffoli 4096 2048 4095 = 297700515840
         from total_seams_2048]
 
-/-- **★★ WALL CLOCK AT RSA-2048.**  At GE2021's 1 µs cycle: `8.038e12` cycles is `8.038e6` seconds,
+/-- **WALL CLOCK AT RSA-2048.**  At GE2021's 1 µs cycle: `8.038e12` cycles is `8.038e6` seconds,
 i.e. **2232 hours = 93 days**. -/
 theorem hours_2048 :
     cyclesAt 27 4096 2048 4095 * ge2021HW.cycleTimeNs / 3600000000000 = 2232 := by
   rw [cycles_2048]
   norm_num [ge2021HW]
 
-/-- **★★ PHYSICAL QUBITS AT RSA-2048.**  `W = 5n = 10240` logical patches at `2(d+1)² = 1568`
+/-- **PHYSICAL QUBITS AT RSA-2048.**  `W = 5n = 10240` logical patches at `2(d+1)² = 1568`
 physical qubits each: **16 056 320 ≈ 1.6 × 10⁷**. -/
 theorem physQubits_2048 : physQubitsAt 10240 27 = 16056320 := by norm_num [physQubitsAt]
 
-/-! ## §4. ★★ THE COMPARISON WITH GE2021. -/
+/-! ## §4. The comparison with ge2021. -/
 
 /-- GE2021's headline, as recorded constants: 20 million physical qubits, 8 hours, at `n = 2048`,
 `d = 27`, `p = 1e-3` (`1905.09749`, title and `anc/estimate_costs.py`). -/
@@ -193,7 +183,7 @@ def ge2021Qubits : Nat := 20000000
 def ge2021Hours : Nat := 8
 def ge2021Toffolis : Nat := 2700000000
 
-/-- **★★ OUR QUBIT COUNT IS THE SAME ORDER AS GE2021's** — 16.1 M against 20 M, and BELOW it.
+/-- **OUR QUBIT COUNT IS THE SAME ORDER AS GE2021's** — 16.1 M against 20 M, and BELOW it.
 
 That is not an improvement: it is the consequence of counting `5n` logical qubits for textbook Shor
 against GE2021's windowed register, on the SAME patch footprint.  We are cheaper in space and vastly
@@ -201,14 +191,14 @@ more expensive in time, which is exactly the trade a non-windowed algorithm make
 theorem qubits_same_order : physQubitsAt 10240 27 < ge2021Qubits := by
   rw [physQubits_2048]; decide
 
-/-- **★★ AND OUR RUNTIME IS EXACTLY 279× GE2021's.**  2232 hours against 8.
+/-- **AND OUR RUNTIME IS EXACTLY 279× GE2021's.**  2232 hours against 8.
 
-⚠ An earlier draft wrote 2233 here — a float rounding carried in from a scratch calculation.  `Nat`
+An earlier draft wrote 2233 here — a float rounding carried in from a scratch calculation.  `Nat`
 division floors, and the `#verify_clean` gate rejected it with `⊢ False`.  Recorded because the
 number, not the proof, was the thing that was wrong. -/
 theorem time_ratio : 2232 = 279 * ge2021Hours := by decide
 
-/-- **★★ WHERE THE TIME GOES — the deviation ledger, as arithmetic.**
+/-- **WHERE THE TIME GOES — the deviation ledger, as arithmetic.**
 
 1. Textbook vs windowed arithmetic: `34.35e9` Toffolis against GE2021's `~2.7e9` — **12.7×**.
 2. Cain–Xu 8T→CCZ vs one AutoCCZ (3 seams): **2.67×** seams per Toffoli.
@@ -224,7 +214,7 @@ theorem deviation_ledger :
   refine ⟨toffolis_2048, ?_, by decide, rfl, rfl⟩
   rw [toffolis_2048]; decide
 
-/-- **★ AND THE IQFT IS NOW A REAL SUMMAND.**  Under the old depth-blind model the ladder was
+/-- **AND THE IQFT IS NOW A REAL SUMMAND.**  Under the old depth-blind model the ladder was
 `R² − R = 16 773 120` seams at `R = 4096`; depth-weighted it is `22 889 717 760` — **1365×** more,
 and 7.7% of the whole program rather than 0.006%. -/
 theorem iqft_is_no_longer_negligible :
@@ -234,32 +224,32 @@ theorem iqft_is_no_longer_negligible :
   refine ⟨by decide, iqft_seams_4096, ?_⟩
   rw [iqft_seams_4096]; decide
 
-/-! ## §3b. ★★ THE ONE-CCZ COLUMN — GE2021's magic UNIT, our seam count.
+/-! ## §3b. The one-CCZ column — GE2021's magic unit, our seam count.
 
 The same program with one CCZ per Toffoli, the unit GE2021 is explicit about.  The three-seams-per-CCZ
 figure is ours; the paper counts no seams.  §4 compares on this column because the MAGIC UNIT is the
 part the paper commits to. -/
 
-/-- **★★ MODEXP SEAMS UNDER GE2021's MAGIC UNIT** at RSA-2048: `R·A·T·3`. -/
+/-- **MODEXP SEAMS UNDER GE2021's MAGIC UNIT** at RSA-2048: `R·A·T·3`. -/
 theorem cczArch_modexp_seams_2048 :
     modexpSeamsAt cczArchSeamsPerToffoli 4096 2048 4095 = 103054049280 := by
   norm_num [modexpSeamsAt, cczArchSeamsPerToffoli]
 
-/-- **★★ TOTAL SEAMS, GE2021-CONSISTENT.** -/
+/-- **TOTAL SEAMS, GE2021-CONSISTENT.** -/
 theorem cczArch_total_seams_2048 :
     totalSeamsAt cczArchSeamsPerToffoli 4096 2048 4095 = 125943767040 := by
   rw [totalSeamsAt, cczArch_modexp_seams_2048, iqft_seams_4096]
 
-/-- **★★ CYCLES, GE2021-CONSISTENT**, at `d = 27`. -/
+/-- **CYCLES, GE2021-CONSISTENT**, at `d = 27`. -/
 theorem cczArch_cycles_2048 :
     cyclesArch cczArchSeamsPerToffoli 27 4096 2048 4095 = 3400481710080 := by
   rw [cyclesArch, cczArch_total_seams_2048]
 
-/-- **★★ WALL CLOCK ON THE ONE-CCZ COLUMN: 944 HOURS ≈ 39 DAYS.**
+/-- **WALL CLOCK ON THE ONE-CCZ COLUMN: 944 HOURS ≈ 39 DAYS.**
 
 Vanilla Shor on GE2021's hardware constants and magic unit, under the `d`-rounds-per-merge clock.
 
-⚠ The CLOCK is ours too.  GE2021 charges adder Toffolis one ~10 µs REACTION each and reserves
+The CLOCK is ours too.  GE2021 charges adder Toffolis one ~10 µs REACTION each and reserves
 `d · cycle_time` for lookups only; it has no rounds-per-merge constant.  At `d = 27` our model
 charges `3 · 27 = 81 µs` per Toffoli where the paper charges ~10 µs — so this column inflates time
 ~8× against the paper's clock before any algorithmic difference. -/
@@ -268,21 +258,21 @@ theorem cczArch_hours_2048 :
       = 944 := by
   rw [cczArch_cycles_2048]; norm_num [ge2021HW]
 
-/-- **★★ AND THE MAGIC DEMAND IS IN CCZ STATES, NOT `|T⟩`** — `R·A·T` of them, the unit GE2021
+/-- **AND THE MAGIC DEMAND IS IN CCZ STATES, NOT `|T⟩`** — `R·A·T` of them, the unit GE2021
 reports.  Against the paper's ~3 × 10⁹ for windowed Shor, textbook Shor needs 3.4 × 10¹⁰. -/
 theorem cczArch_magic_2048 : 4096 * (2048 * 4095) = 34351349760 := by norm_num
 
-/-- **★ THE ARCHITECTURE CHOICE IS WORTH 2.67× IN SEAMS** — the factor that was silently inflating
+/-- **THE ARCHITECTURE CHOICE IS WORTH 2.67× IN SEAMS** — the factor that was silently inflating
 our comparison while we costed 8T against GE2021's hardware. -/
 theorem magic_arch_ratio :
     cainXuSeamsPerToffoli * 100 = cczArchSeamsPerToffoli * 266 + 2 := by decide
 
-/-- **★★ IN GE2021's OWN "Toffoli+T/2" METRIC, EIGHT `|T⟩` IS FOUR TOFFOLI-EQUIVALENTS**, against the
+/-- **IN GE2021's OWN "Toffoli+T/2" METRIC, EIGHT `|T⟩` IS FOUR TOFFOLI-EQUIVALENTS**, against the
 paper's one.  So the magic inflation in the metric the paper actually publishes is 4×, not 8× — the
 number to quote when comparing magic budgets. -/
 theorem toffoli_plus_t_half_metric : 8 / 2 = 4 ∧ 4 = 4 * 1 := ⟨rfl, rfl⟩
 
-/-! ## §4b. ★★ THE DECODER IS THE BINDING CONSTRAINT — a check GE2021 cannot make.
+/-! ## §4b. The decoder is the binding constraint — a check ge2021 cannot make.
 
 A rotated distance-`d` patch carries `d² − 1` stabilizer checks, and EVERY resident patch is measured
 every round.  So the board's syndrome load per round is `W · (d² − 1)`.  GE2021 has no decoder
@@ -292,18 +282,18 @@ fails. -/
 /-- Board syndrome load per round: every resident patch, every round. -/
 def checksPerRoundAt (W d : Nat) : Nat := W * (d * d - 1)
 
-/-- **★★ AT RSA-2048 THE BOARD PRODUCES 7 454 720 CHECKS PER ROUND.**  10 240 patches × 728. -/
+/-- **AT RSA-2048 THE BOARD PRODUCES 7 454 720 CHECKS PER ROUND.**  10 240 patches × 728. -/
 theorem decoder_load_2048 : checksPerRoundAt 10240 27 = 7454720 := by
   norm_num [checksPerRoundAt]
 
-/-- **★★ THE LOAD EXCEEDS OUR ASSUMED DECODER SERVICE — by 1.86×, not 18×.**
+/-- **THE LOAD EXCEEDS OUR ASSUMED DECODER SERVICE — by 1.86×, not 18×.**
 
-⚠ AN EARLIER REVISION OF THIS THEOREM CLAIMED 18×.  That was a DROPPED ZERO: I set
+AN EARLIER REVISION OF THIS THEOREM CLAIMED 18×.  That was a DROPPED ZERO: I set
 `ge2021HW.decoderService := 400 000` while stating in the header that it came from
 `ge2021Board.decoderChecksPerRound`, which is `4 000 000`.  The corrected statement is that the load
 exceeds the service by between one and two times.
 
-⚠ AND THE CONSTANT IS ARBITRARY.  `4 000 000` is a repo number with no derivation from GE2021 or from
+AND THE CONSTANT IS ARBITRARY.  `4 000 000` is a repo number with no derivation from GE2021 or from
 any hardware source, so "the load exceeds it by k×" is a fact about OUR invented constant.  What is
 defensible without it is the LOAD itself — see `SystemGaps`, where the criticism is restated as a
 requirement rather than a violation. -/
@@ -313,25 +303,7 @@ theorem decoder_load_exceeds_assumed_service :
   rw [decoder_load_2048]
   exact ⟨by decide, by decide⟩
 
-/-! ### ⚠ RETRACTED: `vanilla_infeasible_on_assumed_decoder`.
-
-An earlier revision proved
-
-    ∀ M S env budget (p : QECProg), ¬ Feasible M ge2021HW S env 27 (checksPerRoundAt 10240 27) budget p
-
-and named it "Vanilla Shor at RSA-2048 is infeasible on this decoder".  It is CHEATING, three ways:
-
-* `p` never appears in the proof — five of `Feasible`'s six conjuncts are discarded.  Instantiate
-  `p := .skip` and it says the EMPTY program is infeasible.  The statement carries exactly one bit:
-  `7454720 > 4000000`.
-* The name attributes to Vanilla Shor a fact that mentions no program.
-* The budget it fails is our own invented constant.
-
-Deleted rather than renamed.  What remains defensible is `decoder_load_exceeds_assumed_service`
-above — a comparison of two numbers, labelled as such — and the program-independent REQUIREMENT in
-`SystemGaps`. -/
-
-/-! ## §5. ★ WHAT IS NOT PROVED, NAMED.
+/-! ## §5. What is not proved, named.
 
 * `iqftSeamsN R = Resource.progMerges (compileK L d iqftI)` — the loop-summation over the triangular
   nest.  The PER-ROTATION weight is welded (`ShorIndexed.rotWeight_dominates`); the aggregate here is
@@ -343,13 +315,13 @@ above — a comparison of two numbers, labelled as such — and the program-inde
   ~110× GE2021's and would demand a larger distance.
 * Idle error correction is not in the cycle count. -/
 
-/-- **★ THE HONEST CAVEAT, AS A THEOREM.**  Our spacetime volume is far larger than GE2021's at the
+/-- **THE HONEST CAVEAT, AS A THEOREM.**  Our spacetime volume is far larger than GE2021's at the
 same distance, so `d = 27` is imported, not justified: qubits × hours is ~224× theirs. -/
 theorem volume_exceeds_ge2021 :
     ge2021Qubits * ge2021Hours < physQubitsAt 10240 27 * 2232 := by
   rw [physQubits_2048]; decide
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean three_mul_iqftSeams
 #verify_clean iqft_is_cubic

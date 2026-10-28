@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRun2
 
 /-!
-★★ The approximate modexp's run: the mask, the prime loop and the tail, each through its own
-framed row, carry the input family to the output family once the primes' and the tail's records
-are forgotten.
+# Run of the approximate modexp on its input family
+
+This module proves `approx_run`: the mask, the prime loop and the tail, each through its own framed row,
+carry the approximate modexp's input family to the output family once the primes' and the tail's records
+are forgotten. `hrp` and `hrt` supply the prime loop's and the tail's `requires`, and `a_lay` the layout
+the labels read, from the row's `requires`.
 -/
 
 set_option autoImplicit false
@@ -23,7 +26,7 @@ open ResourceProof (gDefs)
 open HoareLoop3Coherent (BrInv)
 open OnePrimeFramed (pW dAf holds_conj)
 open PrimesFramed (vk pre PT mem_PT pR loopC pFuel p_stage p_geo pFuel_pos SxQ prow)
-open TailFramed (tR t_stage)
+open TailFramed (tR t_stage tamp)
 open ScatterBandFramed (wire)
 open FormalRV.QParam.Ex1W (hBandComW)
 open HoareDlogTables (Tables)
@@ -52,17 +55,17 @@ theorem a_lay : ALay u := by
   have G := p_geo _ (pFuel_pos _ u) c u hu (hrp F c u hu hr)
   obtain ⟨-, -, -, -, p38, -, -, p33, -⟩ := a_facts _ (aFuel_two F u) c u hu hr
   have p31 : u "addrBase" + u "w1" ≤ u "ppBase" :=
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "addrBase"))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "addrBase"))
       (valN_var _ _ _ _ _ (hu "w1"))) (valN_var _ _ _ _ _ (hu "ppBase")) (holds_conj _ _ _ 31 _ hr)
   exact ⟨G, p38, p33, p31⟩
 
 include ht hb hT in
-/-- ★★ the run on the input family -/
+/-- the run on the input family -/
 theorem approx_run :
     forgetRest (u "dim") (tR (tv u) ++ (pR u ++ []))
         (c_eval (HoareTailRow.command (tv u) aenv tb) (c_eval (loopC TB u aenv tb (u "P"))
           (c_eval (hBandComW (u "dim") (wire (u "accBase")) (u "maskBits"))
-            (superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0))))) =
+            (superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labA u x.1 x.2 0 0))))) =
       forgetRest (u "dim") (tR (tv u) ++ (pR u ++ []))
         (superOf (u "dim") (PT u) (aoutAmp c u)
           (fun t ↦ labA u t.1 t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))) := by
@@ -86,7 +89,7 @@ theorem approx_run :
         exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr hy, Finset.mem_range.mpr hs⟩
       · rw [wordsQ_labA u L x.1 x.2.1 x.2.2 hy hs]
         exact p_in_labA TB u L x.1 x.2.1 x.2.2 q hs hq)
-  have I1' := HoareLoop1Coherent.brInv_congr I1 (fun _ h ↦ absurd h List.not_mem_nil)
+  have I1' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ labA u t.1 t.2.1 (dAf TB (vk u (u "P")) t.2.1)
       ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
@@ -110,7 +113,7 @@ theorem approx_run :
         exact Finset.mem_range.mpr hy
       · rw [wordsT_labA u _ _ _ _ hy]
         exact t_in_labA TB u L _ x.1 x.2.1 _ q hq)
-  have I2' := HoareLoop1Coherent.brInv_congr I2 (fun _ h ↦ absurd h List.not_mem_nil)
+  have I2' := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ _ _ _ ↦ rfl)
     (lab' := fun _ t ↦ labA u t.1 t.2.1 0 ((t.2.2 + pre TB u (u "P") t.2.1) % u "trunc"))
     (fun _ _ x hx q hq ↦ by

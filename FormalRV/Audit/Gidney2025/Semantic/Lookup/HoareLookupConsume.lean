@@ -1,12 +1,17 @@
-import FormalRV.QParamSpec.Hoare.CoherentCells
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-!
-Consume the actual coherent lookup row on a finite caller family. Fiber amplitudes retain
-interference between repeated labels. The conclusion determines a retained marginal; no
-distribution on the lookup's discarded records is inferred from the supplied Block.
+# Consuming the coherent lookup row on a caller family
+
+This module consumes the actual coherent lookup row on a finite caller family. Fiber amplitudes
+(`fiberAmp`) retain interference between repeated labels; `row_on_family` reads the result from the
+parsed row's `ensures` column, `row_on_superposition` admits every caller family with fresh product and
+record bands through the canonical index `canonical`, and `row_preserves_cells` derives the preserved
+cells from the source postcondition, including on its mixed output. The conclusion determines a retained
+marginal; no distribution on the lookup's discarded records is inferred from the supplied block.
 -/
 
 set_option autoImplicit false
@@ -22,7 +27,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLookupWriters HoareLookupContract
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 open HoareCascadeConsume (superOf_congr_on)
 open ResourceProof (gDefs)
 open LookupPP AnfFold
@@ -77,7 +82,7 @@ theorem prepared_family (fresh : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   simp_rw [member_value fresh F cc v hv' h tanf ht']
   rw [superOf_reindex (v "dim") S (indices v) α _ (familyLabel fresh v tanf)
     canon hcan (fun _ _ ↦ rfl)]
-  apply superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
   change fiberAmp v S α canon (encode v p) = _
   exact fiberAmp_encode v S α canon hcan p hp

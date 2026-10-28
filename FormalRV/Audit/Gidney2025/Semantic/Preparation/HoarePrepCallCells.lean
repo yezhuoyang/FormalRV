@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.HoarePrepContracts
 
-/-! Instantiate the preparation source Blocks and retain the untouched caller cells.
-Both constant-addition wrappers use this interface for preparation and unpreparation. -/
+/-!
+# Preparation source blocks at the caller's cells
+
+This module instantiates the preparation source Blocks and retains the untouched caller cells:
+`source_cells` consumes the source Block rather than assuming the local cell transformer, and `frame` shows
+that the preparations change only the read rail, so all target, carry and record cells survive. Both
+constant-addition wrappers use this interface for preparation and unpreparation.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -9,7 +15,7 @@ set_option maxHeartbeats 400000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepCallCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam FormalRV.Arithmetic
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
@@ -49,12 +55,12 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
     change ∀ x : Nat, x < _ → _ at hc
     have hb := hc x (by
       rw [valN_toN (valN_pow gDefs (W+1) (context c v) _ _ 2 W
-        (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (by simp [context, v, values, Ctx.lookupVar])))]
+        (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by simp [context, v, values, Ctx.lookupVar])))]
       exact hx)
     have hr : SProp'.holds gDefs (W+1) cc constRow.requires := by
       unfold constRow
       exact holds_le _ _ _ _ _ (3*W) dim
-        (valN_mul _ _ _ _ _ 3 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+        (evalF_mul_nat _ _ _ _ _ 3 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
         (valN_var _ _ _ _ _ (by simp [cc, context, v, values, Ctx.withVar, Ctx.lookupVar])) hW
     have hh := cellStep_of_blockAt (pre := { ket := .w (.ketE (.var "x") readBand) })
       (post := { ket := .w (.ketE (xorValue (.var "d")) readBand) })
@@ -77,10 +83,10 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
         (gateCom dim (prepareMaskedConstRead W d flag)) := by
       simpa only [Nat.zero_add] using masked_block 0 c v
     change ∀ b : Nat, b < _ → ∀ x : Nat, x < _ → _ at hc
-    have hb := hc s (by rw [valN_toN (valN_lit gDefs (W+1) (context c v) 2)]; exact hs) x
+    have hb := hc s (by rw [valN_toN (evalF_lit_any gDefs (W+1) (context c v) 2)]; exact hs) x
       (by
         rw [valN_toN (valN_pow gDefs (W+1) ((context c v).withVar "b" (s : ℂ)) _ _ 2 W
-          (valN_lit _ _ _ _) (valN_var _ _ _ _ _
+          (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _
             (by simp [context, v, values, Ctx.withVar, Ctx.lookupVar])))]
         exact hx)
     have hr : SProp'.holds gDefs (W+1) cc maskedRow.requires := by
@@ -106,7 +112,7 @@ theorem source_cells (masked : Bool) (dim W d flag s x : Nat) (c : Ctx)
       simpa only [Nat.zero_add] using
         AnfFold.bitXor_value_at x (s*d) W 0 cc _ _ _ (valN_var _ _ _ _ _ hw)
           (valN_var _ _ _ _ _ hx')
-          (valN_mul _ _ _ _ _ s d (valN_var _ _ _ _ _ hs') (valN_var _ _ _ _ _ hp))
+          (evalF_mul_nat _ _ _ _ _ s d (valN_var _ _ _ _ _ hs') (valN_var _ _ _ _ _ hp))
     rw [writerCells_tensor, writerCells_tensor, hfc,
       read_cells _ cc W x _ hw (valN_var _ _ _ _ _ hx'),
       read_cells _ cc W (xorNN W x (s*d)) _ hw hvalue] at hh

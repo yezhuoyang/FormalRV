@@ -3,17 +3,19 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointRequires
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous
 
 /-!
-The Ekerå–Håstad `s = 1` RSA-2048 point of the prime-lane program `Gidney2025FixedLanes`, at which
-its parsed top `requires` (`Lanes.trowL`, 78 conjuncts) holds: Gidney2025Fixed's instance
-(`PointTables`, `P = 50064` primes, a multiple of `K = 16`) with the lanes' layout (`top = 8164`).
+# The lane program's top `requires` holds at the `s = 1` RSA-2048 point
 
-* The conjuncts the lane program takes verbatim from Gidney2025's top `requires` and that read no
-  name of the lanes' layout (the instance tables, the residue system, the table leaves, the
-  Ekerå–Håstad instance) hold at Gidney2025Fixed's point (`PointRequires`) and carry over to the
-  lane context, which agrees with it off those names (`serial_at`).
-* The layout conjuncts are arithmetic at the lane point's values; the lanes' record top
-  (`recTopL`) and the lanes' tables (`LanePointTables.cLF_holds`, `cLT_holds`, `cLZ_holds`) are
-  proved here.
+This module proves `lane_point_satisfies_requires`: at the Ekerå–Håstad `s = 1` RSA-2048 point of the
+prime-lane program `Gidney2025FixedLanes`, its parsed top `requires` (`Lanes.trowL`, 78 conjuncts) holds.
+The point is Gidney2025Fixed's instance (`PointTables`, `P = 50064` primes, a multiple of `K = 16`) with the
+lanes' layout (`top = 8164`).
+
+- The conjuncts the lane program takes verbatim from Gidney2025's top `requires` and that read no name of
+  the lanes' layout (the instance tables, the residue system, the table leaves, the Ekerå–Håstad instance)
+  hold at Gidney2025Fixed's point (`PointRequires`) and carry over to the lane context, which agrees with it
+  off those names (`serial_at`).
+- The layout conjuncts are arithmetic at the lane point's values; the lanes' record top (`recTopL`) and the
+  lanes' tables (`LanePointTables.cLF_holds`, `cLT_holds`, `cLZ_holds`) are proved here.
 
 The statement is at every fuel `F + 101028`: `dlogAfter(P+1, y)` unfolds `P + 1 = 50065` times.
 -/
@@ -55,7 +57,7 @@ theorem pW_uL : OnePrimeFramed.pW uL = 84876 := by
 /-- no definition of the program reads a name of the lanes' layout -/
 theorem envOK_layout : OnePrimeFramed.Subst.envOK gDefs layoutNames = true := by decide
 
-/-- ★ a conjunct of Gidney2025's parsed top `requires` that reads no name of the lanes' layout holds
+/-- a conjunct of Gidney2025's parsed top `requires` that reads no name of the lanes' layout holds
 at the lane point: it holds at Gidney2025Fixed's point, whose context agrees with the lane point's
 off those names. -/
 theorem serial_at (F i : Nat)
@@ -66,7 +68,7 @@ theorem serial_at (F i : Nat)
   exact (PrimesFramed.holds_agree layoutNames envOK_layout _ _ hok pctx pctxL ag_pctxL).mp
     (OnePrimeFramed.holds_conj _ _ _ i _ h)
 
-/-- ★★★ **EVERY CONJUNCT OF THE LANE PROGRAM'S PARSED TOP `requires` HOLDS AT THE LANE POINT**,
+/-- **EVERY CONJUNCT OF THE LANE PROGRAM'S PARSED TOP `requires` HOLDS AT THE LANE POINT**,
 with the certified residue-system tables, at every fuel above `101028`. -/
 theorem lane_point_satisfies_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 101028) pctxL Lanes.trowL.requires := by
@@ -105,8 +107,8 @@ theorem lane_point_satisfies_requires (F : Nat) :
   case recTopL =>
     rw [gAdmDefs_is_gDefs]
     exact holds_le gDefs (F + 101028) pctxL _ _ _ 12485130275
-      (valN_add _ _ _ _ _ _ 1852368 (valN_add _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ 4249403071 987712 (valN_var _ _ _ _ _ pvL_recBase) (by evpL))
+      (evalF_add_nat _ _ _ _ _ _ 1852368 (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ 4249403071 987712 (valN_var _ _ _ _ _ pvL_recBase) (by evpL))
         (PrimesFramed.cw_at (F + 101028) (by omega) pctxL uL hu_L (by decide) (by decide)
           (by decide) _ 96999 (by evpL)))
         (by evpL))

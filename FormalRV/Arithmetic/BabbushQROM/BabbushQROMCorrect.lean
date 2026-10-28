@@ -1,20 +1,20 @@
-/-
-  FormalRV.Arithmetic.BabbushQROM.BabbushQROMCorrect
-  ───────────────────────────────────────────────────
-  Semantic correctness of the Babbush QROM read, in the established
-  `Gate.applyNat` funbool idiom (see `Arithmetic/Correctness.lean` and
-  `UnaryLookup/UnaryLookupIterationCorrectness.lean`).
-
-  The load-bearing claim: on a clean input the read XORs `T[address]` into the
-  word register.  We build it bottom-up:
-    1. `leafCopy` semantics — controlled word copy.
-    2. tree word-wire action — the shared-selection-tree read (induction).
--/
 import FormalRV.Arithmetic.BabbushQROM.BabbushQROMDef
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Verifier.ProofGate
 
-namespace FormalRV.BQAlgo.BabbushQROM
+/-!
+# Semantic correctness of the Babbush QROM read
+
+This module proves, in the `Gate.applyNat` Boolean-function semantics, that on a clean input the Babbush
+QROM read XORs `T[address]` into the word register. It builds the result bottom-up: the controlled word
+copy `leafCopyFrom` (`leafCopyFrom_frame`, `leafCopyFrom_at_word`), the frame of the shared selection tree
+(`qromTree_frame`), and the tree's word-wire action `qromTree_word_action`, proved by induction. The
+headline `babbushQROMRead_word_action` states that with the root control set and address value
+`a < 2^nAddr` on the address wires, each word wire `word J` becomes `f (word J) XOR (T a).testBit J`.
+Kernel-checked `decide` smoke tests on a two-bit address and word layout close the file.
+-/
+
+namespace FormalRV.Arithmetic.BabbushQROM
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -151,9 +151,9 @@ theorem qromTree_frame (addr word anc : Nat → Nat) (nWord : Nat) (T : Nat → 
 
 /-! ## Value at `sel` and address wires is preserved by the whole tree
 
-`sel` and every address wire are only ever used as CONTROLS (never targets), so
-the tree preserves them.  These follow from `qromTree_frame` once we know
-`sel` / `addr t` are outside the word register and the anc block. -/
+`sel` and every address wire are used only as controls, never as targets, so
+the tree preserves them: this is `qromTree_frame` at positions outside the word
+register and the ancilla block. -/
 
 /-! ## The address-read decomposition helper -/
 
@@ -208,7 +208,7 @@ theorem head_child_values (sel ai c1 c0 : Nat) (f : Nat → Bool)
     simp only [Gate.applyNat_CX, Gate.applyNat_CCX,
       update_neq _ _ _ _ h_ai_c0, update_neq _ _ _ _ h_ai_c1]
 
-/-! ## MAIN: shared-selection-tree word action
+/-! ## Main: shared-selection-tree word action
 
 For a subtree `qromTree d i base sel v` on a clean input where address value `a`
 is present on the low `d` address wires (`f (addr t) = a.testBit t` for `t < d`)
@@ -437,7 +437,7 @@ theorem qromTree_word_action (addr word anc : Nat → Nat) (nWord : Nat) (T : Na
     cases hb : a.testBit i <;> cases hs : f sel <;>
       simp [hb, hs, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
 
-/-! ## HEADLINE: the Babbush QROM read XORs `T[address]` into the word register
+/-! ## Headline: the Babbush QROM read XORs `T[address]` into the word register
 
 Instantiating `qromTree_word_action` at the read's entry point (`d = nAddr`,
 `base = 0`, `sel = root`, `v = 0`).  With the root control held `true` and the
@@ -516,4 +516,4 @@ example : Gate.applyNat (babbushQROMRead 2 2 smA smW smAn 30 smT) smf0 11 = fals
 
 end SmokeTests
 
-end FormalRV.BQAlgo.BabbushQROM
+end FormalRV.Arithmetic.BabbushQROM

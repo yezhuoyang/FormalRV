@@ -1,9 +1,16 @@
+import FormalRV.Compile.Lowering.Calls.CallBinderSubstitution
 import FormalRV.Compile.Lowering.Loops.LoopBodyLowering
-import FormalRV.Compile.Lowering.Walk.LoopBinderContext
+import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 
-/-! Derive all four iteration-room inequalities from the envelopes produced by accepted body
-lowering. These operations position resource counters only: relocating the body instructions
-and its port/record exports remains a separate obligation. -/
+/-!
+# Iteration-room inequalities for loop-body slots
+
+This module derives all four iteration-room inequalities from the envelopes produced by accepted body
+lowering: `index`, `start` and `finish` position the resource counters of an iteration, and `index_eval`,
+`step` and `room` prove the slot arithmetic. These operations position resource counters only; relocating the
+body instructions and its port and record exports remains a separate obligation.
+-/
+
 namespace FormalRV.Compile.LoopBodySlots
 
 open FormalRV.QEC.Parametric (IdxExpr)
@@ -40,20 +47,6 @@ def finish (result : Result cfg entry serial source binder lo hi) (outer : State
       { result.body.after.bindings with
         next := .add begin.bindings.next result.body.after.bindings.next } }
 
-theorem bind_eval (env : Environment) (binder : String) (value : Nat) (x : IdxExpr) :
-    (bind env binder value).eval x =
-      x.eval (IndexScope.bind (fun name ↦ (env.vars.lookup name).getD 0) binder value)
-        env.arrays := by
-  have scalars : (fun name ↦ ((bind env binder value).vars.lookup name).getD 0) =
-      IndexScope.bind (fun name ↦ (env.vars.lookup name).getD 0) binder value := by
-    funext name
-    by_cases equal : name = binder
-    · subst name; simp [EnvironmentTransport.bind, IndexScope.bind]
-    · simp [EnvironmentTransport.bind, IndexScope.bind, List.lookup, equal,
-        beq_eq_false_iff_ne.mpr equal]
-  simp only [Environment.eval, scalars]
-  rfl
-
 theorem index_eval (env : Environment) (binder : String) (lo base pitch : IdxExpr)
     (loFree : IndexScope.absent binder lo = true)
     (baseFree : IndexScope.absent binder base = true)
@@ -86,7 +79,7 @@ theorem step (certificate : BoundInterval.Certificate binder lo hi x) (env : Env
     (bind env binder _).eval x ≤ _
   rw [index_eval env binder lo base certificate.upper loFree baseFree certificate.upper_free,
     index_eval env binder lo base certificate.upper loFree baseFree certificate.upper_free,
-    bind_eval]
+    CallBinderSubstitution.bound_eval]
   rw [Nat.add_mul, Nat.one_mul]
   change _ ≤ env.eval certificate.upper at bounded
   omega
@@ -103,7 +96,6 @@ theorem room (result : Result cfg entry serial source binder lo hi) (env : Envir
     step result.syndrome env outer.syndrome loFree baseFree.2.2.1 i inside,
     step result.logical env outer.bindings.next loFree baseFree.2.2.2 i inside⟩
 
-#verify_clean bind_eval
 #verify_clean index_eval
 #verify_clean step
 #verify_clean room

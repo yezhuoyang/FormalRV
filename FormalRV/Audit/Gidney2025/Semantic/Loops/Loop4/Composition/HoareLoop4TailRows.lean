@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4PhaseConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.State.HoareLoop4StepOutput
 
-/-! Both phaseup grids on the step's thirteenth-stage labels, whose records are fixed.
+/-!
+# Both phaseup grids on the fourth step's thirteenth-stage labels
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module applies both phaseup grids on the step's thirteenth-stage labels, whose records are fixed:
+`phaseA_step` and `phaseB_step` multiply each member's amplitude by the grid's masked-phase signs over the
+records that read `1`. It contains no proof that uses callee-body locality, and none of the claims that
+depended on such proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -17,13 +20,12 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix cEval_mix)
+open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open HoareAddNoCarryCoherent (recs mem_recs XCov_of_avoids)
 open HoareLoop4StepCoherent HoareLoop4StepChannel HoareLoop4StepLowering
 open HoareLoop4StepCells (Layout lk relW relWH)
 open HoareLoop4StepComposition (tailCommand branchPhase all_phases_cancel)
 open HoareLoop4StepOutput (records forget_finalBranch)
-open HoareLoop1Coherent (superOf_congr_amp)
 section Tail
 variable {ι : Type} (v : String → Nat) (h : Layout v)
   (tanf tb : Nat → Nat)

@@ -15,7 +15,6 @@ status are stated there.
 
 - [Def.lean](Def.lean)
 - [Correctness.lean](Correctness.lean)
-- [Resource.lean](Resource.lean)
 - [PowerOfTwoCase.lean](PowerOfTwoCase.lean)
 - [ForwardFaithfulness.lean](ForwardFaithfulness.lean)
 - [ControlledPipeline.lean](ControlledPipeline.lean)

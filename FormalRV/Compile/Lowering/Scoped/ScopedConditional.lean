@@ -1,8 +1,14 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedRecordWrites
+import FormalRV.Compile.Lowering.Scoped.Record.ScopedRecordWrites
 
-/-! Conditional-frame emission reads tagged record histories and prepared-port origins.
-The executable result supplies the exact selector and operands to both syntax decoding and
-source replay. Scalar uncertainty and unsupported retained families remain explicit errors. -/
+/-!
+# Scoped conditional-frame emission
+
+This module emits conditional frames from tagged record histories and prepared-port origins: `lower` produces
+a `Result` whose exact selector and operands feed both syntax decoding and source replay
+(`Result.instruction`, `Result.move`, `Result.action`, `Result.atomic`, `Result.decoding`, `Result.replay`).
+Scalar uncertainty and unsupported retained families remain explicit errors.
+-/
+
 namespace FormalRV.Compile.ScopedConditional
 
 open FormalRV.QParamPPM

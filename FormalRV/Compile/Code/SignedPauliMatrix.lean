@@ -1,16 +1,22 @@
 import FormalRV.Compile.Code.CodeInterpretation
 import FormalRV.PauliRotation.Semantics.CommBridge
 import FormalRV.QParamPPM.Instrument
+import FormalRV.PPM.Semantics.PPMDenote
 
 /-!
-The signed stabilizer representation has a concrete quantum interpretation. Its real-phase
-and commutation checks imply Hermiticity, involution, and matrix commutation; they are no longer
-separate matrix assumptions. The proof reuses the existing tensor Pauli interpreter and its
-commutation-sign theorem, retaining the signed representation's complete global phase.
+# Matrix semantics of the signed stabilizer representation
 
-The bridge applies at the declared width. A state being in the code space remains a necessary
-input-state premise. Rank, distance, and the correctness of arbitrary external wire layouts
-are not asserted here.
+This module gives the signed stabilizer representation a concrete quantum interpretation `signedMatrix`.
+Its real-phase and commutation checks imply Hermiticity, involution and matrix commutation
+(`signedMatrix_hermitian`, `signedMatrix_involution`, `signedMatrix_commutes`), so these are not separate
+matrix assumptions. The proof reuses the existing tensor Pauli interpreter and its commutation-sign theorem,
+retaining the signed representation's complete global phase. `checked_code_measurement` is the concrete
+code-to-instrument endpoint: it covers every positive number of new-check rounds, parent extraction,
+final-pair decoding, split, and arbitrary entangled inputs in the declared code space, with no independent
+matrix or operator correctness hypotheses.
+
+The bridge applies at the declared width. A state being in the code space remains a necessary input-state
+premise. Rank, distance, and the correctness of arbitrary external wire layouts are not asserted here.
 -/
 
 namespace FormalRV.Compile.SignedPauliMatrix
@@ -41,10 +47,6 @@ noncomputable def signedMatrix (n : Nat) (p : PauliString) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   phaseScalar p.phase • opsMat n (fun i ↦ pauliBQ (pauliAt p i))
 
-theorem pauliBQ_hermitian (p : FormalRV.BQCode.Pauli) : p.toMatrix.conjTranspose = p.toMatrix := by
-  cases p <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [FormalRV.BQCode.Pauli.toMatrix, Matrix.conjTranspose_apply]
-
 theorem opsMat_hermitian (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) :
     (opsMat n f).conjTranspose = opsMat n f := by
   induction n generalizing f with
@@ -53,7 +55,7 @@ theorem opsMat_hermitian (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) :
       have h := Matrix.conjTranspose_reindex finProdFinEquiv finProdFinEquiv
         (Matrix.kroneckerMap (· * · : ℂ → ℂ → ℂ)
           (opsMat n (fun i ↦ f (i + 1))) (f 0).toMatrix)
-      rw [Matrix.conjTranspose_kronecker, ih, pauliBQ_hermitian] at h
+      rw [Matrix.conjTranspose_kronecker, ih, PPM.Semantics.PPMDenote.pauli_conjTranspose] at h
       exact h
 
 theorem signedMatrix_hermitian (n : Nat) (p : PauliString)

@@ -2,7 +2,15 @@ import FormalRV.Compile.Code.CodeRankCertificate
 import FormalRV.Compile.Code.PauliWordMatrix
 import FormalRV.Compile.Code.ExactCodeEncoder
 
-/-! Dependency-sign consistency derived from actual quantum code vectors. -/
+/-!
+# Dependency-sign consistency from quantum code vectors
+
+This module derives the dependency-sign consistency of a code declaration from actual quantum code vectors:
+`signed_consistent_of_nonzero_fixed` from a nonzero vector fixed by every signed check,
+`signed_consistent_of_isometry` from an isometry into the codespace, and `encoder_signed_consistent` from an
+exact-arithmetic encoder certificate. `rankCertificateOfEncoder` builds a rank certificate from such an
+encoder.
+-/
 
 namespace FormalRV.Compile.CodeRankQuantum
 

@@ -1,8 +1,14 @@
 import FormalRV.Compile.NativePlan.NativePlanAllocation
 
-/-! Bounds for native prepared-port metadata. Loop bodies reset their local allocator to
-zero; inherited ports must be checked against their producer's enclosing reservation.
-Unknown ports remain barriers and cannot establish a successful lookup. -/
+/-!
+# Bounds of native prepared-port metadata
+
+This module bounds native prepared-port metadata. Loop bodies reset their local allocator to zero, so
+inherited ports are checked against their producer's enclosing reservation (`Frames`, `capacity`, `portCheck`,
+`stateCheck`, `check`, `checkFile`). Unknown ports remain barriers and cannot establish a successful lookup
+(`lookup_member`, `lookup_reserved`, `enclosing_port_separated`, `file_lookup_reserved`).
+-/
+
 namespace FormalRV.Compile.NativePlanPortBounds
 open NativeLoweringPlan NativePlanOperands TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)

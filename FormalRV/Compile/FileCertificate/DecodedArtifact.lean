@@ -2,10 +2,13 @@ import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.FileCertificate.EncodedArtifact
 
 /-!
-Independent surface decoding followed by checked logical-to-physical execution. Neither AST is
-supplied by the caller or OCaml exporter: both are produced by the total restricted reader.
-Unsupported surface forms refuse. The receipt identifies the decoder's actual results and then
-proves their code dimension, sign consistency, isometric encoding and branch/record agreement.
+# Surface decoding followed by checked logical-to-physical execution
+
+This module decodes both surfaces independently and then checks logical-to-physical execution (`check`,
+`certify`, `Certificate`). Neither AST is supplied by the caller or the OCaml exporter: both are produced by
+the total restricted reader, and unsupported surface forms refuse. The receipt identifies the decoder's
+actual results (`Certificate.ast_unique`) and proves their code dimension, sign consistency, isometric
+encoding and branch/record agreement (`check_sound`, `Certificate.correct`).
 -/
 
 namespace FormalRV.Compile.DecodedArtifact

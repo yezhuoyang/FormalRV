@@ -1,12 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 import FormalRV.QParamSpec.Hoare.Semantic
-import FormalRV.QParamSpec.Basis.ReadoutEvent
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.QParam.Ex1_ParallelH
 
 /-!
-The actual top-level all-zero assertion determines the normalized input density.
-This consumes the maintained writer-projector meaning and `ValidState`; it does
-not replace the parsed assertion by a separately prepared-state premise.
+# The top-level all-zero assertion determines the input density
+
+This module proves that the parsed top-level all-zero `assumes` determines the normalized input density,
+through the writer-projector meaning and `ValidState` rather than a separately prepared-state premise.
+Full-band zero support and unit trace give the zero density (`zero_projector`, `zero_density`,
+`normalized_zero_support`), and the parsed `assumes` row has that shape (`parsed_assumes_shape`,
+`parsed_assumes_eq_zero`).
 -/
 
 set_option autoImplicit false

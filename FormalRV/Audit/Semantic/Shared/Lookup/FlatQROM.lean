@@ -56,7 +56,7 @@ noncomputable def relStep (k t : Nat) : BaseCom dim :=
   Com.useq (togCell anc msb D k)
     (blockComg dim (anc + k) (ctlQ anc msb D (k + 1)) (aw k) (rec k t))
 
-/-- ★ one step of the flat iteration: the leaf at entry `2^(D+1) - 1 - t`, then the releases, the
+/-- one step of the flat iteration: the leaf at entry `2^(D+1) - 1 - t`, then the releases, the
 top bit's flip, the toggle and the recomputations that `t + 1` calls for -/
 noncomputable def flatStep (t : Nat) : BaseCom dim :=
   Com.useq (leaf (ctlQ anc msb D 0) (2 ^ (D + 1) - 1 - t))
@@ -71,7 +71,7 @@ noncomputable def flatStep (t : Nat) : BaseCom dim :=
               ladCell aw anc msb D (D - 1 - i) else Com.cskip) D
           else Com.cskip))))
 
-/-- ★★ **the flat unary iteration**: the ladder, then `2^(D+1)` steps -/
+/-- **the flat unary iteration**: the ladder, then `2^(D+1)` steps -/
 noncomputable def flatCom : BaseCom dim :=
   Com.useq (comAsc (fun i ↦ ladCell aw anc msb D (D - 1 - i)) D)
     (comAsc (flatStep aw anc msb D leaf rec) (2 ^ (D + 1)))
@@ -223,7 +223,7 @@ theorem step_lower (d s i : Nat) (hs : 2 ^ (d + 1) ∣ s) (hi : i < 2 ^ d) :
     have h1 : (i + 1) % 2 ^ d = i + 1 := Nat.mod_eq_of_lt (by omega)
     split_ifs <;> first | contradiction | omega | simp only [List.append_nil, List.nil_append, List.append_assoc]
 
-/-- ★ **a level-`d` lookup is a block of `2^d` flat steps**, its ladder below `d` first -/
+/-- **a level-`d` lookup is a block of `2^d` flat steps**, its ladder below `d` first -/
 theorem block_atoms : ∀ (d : Nat), d ≤ D → ∀ (base cb : Nat), 2 ^ d ∣ base →
     base + 2 ^ d ≤ 2 ^ (D + 1) →
     atoms (qromCom aw anc leaf (flatRecOf D rec) d (ctlQ anc msb D d) base cb) =
@@ -290,7 +290,7 @@ theorem atoms_flatStep (t : Nat) :
               (if (t + 1) % 2 ^ (D + 1) ≠ 0 then recA aw anc msb D D t else [])))) := by
   simp only [flatStep, atoms, atoms_comAsc, atoms_ite, relA, togA, recA]
 
-/-- ★★★ **the flat unary iteration has the split lookup's atoms**, its records grouped by level -/
+/-- **the flat unary iteration has the split lookup's atoms**, its records grouped by level -/
 theorem flat_atoms (cb : Nat) :
     atoms (flatCom aw anc msb D leaf rec) =
       atoms (splitCom aw anc leaf (flatRecOf D rec) D msb cb) := by
@@ -358,7 +358,7 @@ theorem flat_atoms (cb : Nat) :
   rw [hF, hU, hL]
   simp only [ladA, List.append_assoc]
 
-/-- ★★★ **the flat unary iteration is the split lookup**, as a channel -/
+/-- **the flat unary iteration is the split lookup**, as a channel -/
 theorem flat_eq_split (cb : Nat) (ρ : DensityMat dim) :
     c_eval (flatCom aw anc msb D leaf rec) ρ =
       c_eval (splitCom aw anc leaf (flatRecOf D rec) D msb cb) ρ :=
@@ -455,7 +455,7 @@ theorem recsOf_nodup_flat (hcb : ∀ k b c c', recOf k b c = recOf k b c') :
             (by rw [Nat.zero_mul]; show _ = recOf d base 0; rw [← hcb d base cb 0]; exact hab)
           omega
 
-/-- ★ the level-grouped layout from `cbR`: level `k`'s `2^(D-k)` records follow the lower levels',
+/-- the level-grouped layout from `cbR`: level `k`'s `2^(D-k)` records follow the lower levels',
 the record of the subtree closing after step `t` at index `(t+1)/2^(k+1) - 1` -/
 def levelRec (cbR D k t : Nat) : Nat :=
   cbR + (2 ^ (D + 1) - 2 ^ (D + 1 - k)) + (t + 1) / 2 ^ (k + 1) - 1
@@ -502,7 +502,7 @@ theorem levelRec_recs_nodup (cbR D cb : Nat) :
       levelRec_node 0 (by omega) hj'] at he
     exact levelRec_inj (by omega) hj (by omega) hj' he)
 
-/-- ★ **the split lookup's records in the level-grouped layout**: distinct, and in
+/-- **the split lookup's records in the level-grouped layout**: distinct, and in
 `[cbR, cbR + 2^(D+1) - 2)` -/
 theorem levelRec_split (cbR D cb : Nat) :
     (splitRecs (flatRecOf D (levelRec cbR D)) D cb).Nodup ∧

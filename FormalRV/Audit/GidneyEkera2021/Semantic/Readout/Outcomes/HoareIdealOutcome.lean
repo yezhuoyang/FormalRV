@@ -1,15 +1,23 @@
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareCosetIQFT
-import FormalRV.QParamSpec.Basis.ExpMeasureReadout
+import FormalRV.QParamSpec.Basis.Readout.ExpMeasureReadout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutEvent
-import FormalRV.QParamSpec.Basis.ReadoutEventFrame
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
 import FormalRV.Shor.EkeraHastad.NonzeroSuccess
 
 /-!
-The actual ideal IQFT and exponent measurement satisfy the source's selected nonzero
-good-pair event. The arithmetic comparison must establish closeness to the maintained
-`idealCosetKet`; no probability or output-distribution premise is introduced here.
+# GE2021 ideal IQFT outcome: the nonzero good-pair event has probability ≥ 1/8
+
+This module proves that the actual ideal IQFT and exponent measurement of GE2021 satisfy the source's
+selected nonzero good-pair event. `QParamSpec.Hoare.bitWord_testBit_mod` and `bitWord_testBit_high` identify the source
+word decoder with the low residue and the high quotient of a packed reading;
+`packed_nonzero_good_event_ge_eighth` keeps the analytic one-eighth bound when the two readout words are
+packed into one physical band; and `ideal_iqft_selected_ge_eighth` bounds the selected exponent-band
+probability of the parsed IQFT command (`giqftCom`) below by `1/8` on the maintained `idealCosetKet`
+input. The arithmetic comparison must establish closeness to `idealCosetKet`; no probability or
+output-distribution premise is introduced here.
 -/
 
 set_option autoImplicit false
@@ -33,23 +41,13 @@ open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 open FormalRV.Shor.EkeraHastad.EkeraEndToEnd (ehProb)
 open FormalRV.Shor.EkeraHastad.NonzeroSuccess
 
-/-- The existing source word decoder computes the low natural-number residue. -/
-theorem bitWord_testBit_mod (v n : Nat) : bitWord (Nat.testBit v) n = v % 2 ^ n := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  by_cases hi : i < n
-  · rw [testBit_bitWord _ _ _ hi]
-    simp [Nat.testBit_mod_two_pow, hi]
-  · rw [testBit_bitWord_high _ _ _ (by omega)]
-    simp [Nat.testBit_mod_two_pow, hi]
-
 /-- The source's high word is natural division of the bounded packed reading. -/
 theorem bitWord_testBit_high (v na nb : Nat) (hv : v < 2 ^ (na + nb)) :
     bitWord (fun i ↦ Nat.testBit v (na + i)) nb = v / 2 ^ na := by
   have hbits : (fun i ↦ Nat.testBit v (na + i)) = Nat.testBit (v / 2 ^ na) := by
     funext i
     simp only [Nat.testBit_div_two_pow, Nat.add_comm]
-  rw [hbits, bitWord_testBit_mod]
+  rw [hbits, QParamSpec.Hoare.bitWord_testBit_mod]
   apply Nat.mod_eq_of_lt
   rw [Nat.div_lt_iff_lt_mul (by positivity)]
   simpa only [pow_add, Nat.mul_comm] using hv
@@ -79,7 +77,7 @@ theorem packed_nonzero_good_event_ge_eighth (ℓ m d : Nat)
     rw [← Fin.sum_univ_eq_sum_range]
     apply Finset.sum_congr rfl
     intro v _
-    rw [bitWord_testBit_mod, bitWord_testBit_high _ _ _ v.isLt]
+    rw [QParamSpec.Hoare.bitWord_testBit_mod, bitWord_testBit_high _ _ _ v.isLt]
   rw [hdecode]
   have hpack :
       (∑ v : Fin (2 ^ ((ℓ + m) + ℓ)),
@@ -166,7 +164,6 @@ include hweCtx hwmCtx hWCtx hnmCtx hnwCtx hnaCtx hMCtx hLCtx hDCtx hreq
 
 end ParsedMeasurement
 
-#verify_clean bitWord_testBit_mod
 #verify_clean bitWord_testBit_high
 #verify_clean packed_nonzero_good_event_ge_eighth
 #verify_clean ideal_iqft_selected_ge_eighth

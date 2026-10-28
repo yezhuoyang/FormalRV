@@ -1,9 +1,16 @@
 import FormalRV.Compile.System.Physical.SignedEncoderWord
 import FormalRV.Compile.System.Protocol.SystemTensorPermutation
 
-/-! Signed local encoder rules inside the existing arbitrary-width Pauli tensor semantics.
-The two selected low wires have the canonical target/control tensor order. Arbitrary spectators
-retain their full Pauli labels, including Y. These are matrix identities, not a new interpreter. -/
+/-!
+# Signed local encoder rules in the Pauli tensor semantics
+
+This module places the signed local encoder rules inside the existing arbitrary-width Pauli tensor
+semantics. The two selected low wires have the canonical target/control tensor order (`pairIndex`,
+`tensor_pair`), and `placed` embeds a two-wire step; `placed_conjugation` and `placed_isometry` give its
+laws, with arbitrary spectators retaining their full Pauli labels (`letters`), including Y. These are
+matrix identities, not a new interpreter.
+-/
+
 namespace FormalRV.Compile.SignedEncoderTensor
 
 open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation

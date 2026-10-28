@@ -1,10 +1,17 @@
 import FormalRV.Compile.Lowering.Records.SymbolicSelectorRange
 import FormalRV.Compile.Lowering.Records.ScopedRecordOrigins
 
-/-! Symbolic selectors for a single affine writer in a retained loop. The producer searches
-the arithmetic inverse and lexical reader binders, checks re-substitution and range containment,
-and returns a proof receipt. The emitted band keeps the producer base and iteration pitch.
-No loop expansion, outcome history or index-inversion proof is supplied by its caller. -/
+/-!
+# Symbolic selectors for a single affine loop writer
+
+This module produces symbolic selectors for a single affine writer in a retained loop: `produce` (with
+`choose`) searches the arithmetic inverse and lexical reader binders, checks re-substitution and range
+containment, and returns a proof `Receipt`. The emitted band keeps the producer base and iteration pitch
+(`Receipt.band`, `Receipt.range`, `Receipt.band_at`), and `Receipt.latest`, `Receipt.lookup` and
+`Receipt.relocated` give the selected writer. No loop expansion, outcome history or index-inversion proof is
+supplied by the caller.
+-/
+
 namespace FormalRV.Compile.SymbolicFamilySelector
 
 open FormalRV.QParamPPM (CReg)

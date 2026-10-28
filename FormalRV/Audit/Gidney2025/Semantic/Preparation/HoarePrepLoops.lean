@@ -1,11 +1,11 @@
-import FormalRV.QParamSpec.Hoare.RecordOrderSelection
+import FormalRV.QParamSpec.Hoare.Record.RecordOrderSelection
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState
-import FormalRV.QParamSpec.Hoare.BasisSupport
-import FormalRV.QParamSpec.Hoare.PreparedFrame
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
 import FormalRV.QParamSpec.Hoare.Semantic
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.QParamSpec.Hoare
-import FormalRV.QParamSpec.Basis.PhaseBandBasis
+import FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis
 
 /-!
 # Preparation loops through the common Hoare rules
@@ -35,7 +35,7 @@ theorem hband (dim : Nat) (wire : Nat → Nat) (n : Nat) (ρ : DensityMat dim) :
     (fun k ↦ Com.embedU (BaseUCom.H (wire k) : BaseUCom dim))
     (fun k σ ↦ σ = bandMatW dim wire k * ρ * (bandMatW dim wire k)ᴴ) n
     (fun k _ ↦ Triple.exactState (by
-      rw [c_eval_embedU, uc_eval_H_eq_padW]
+      rw [c_eval_embedU, uc_eval_H_eq]
       change _ = (pad_u dim (wire k) hMatrix * bandMatW dim wire k) * ρ *
         (pad_u dim (wire k) hMatrix * bandMatW dim wire k)ᴴ
       rw [Matrix.conjTranspose_mul]

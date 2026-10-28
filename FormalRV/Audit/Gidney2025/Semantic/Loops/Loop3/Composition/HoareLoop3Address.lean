@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StateCore
 
-/-! Relate the two copied address halves to the single packed source binder.
-The source's XOR expression is exactly the address presented to lookup. -/
+/-!
+# Packed address of the third step's two copied halves
+
+This module relates the two copied address halves to the single packed source binder. `low` and `high`
+split the address and `HoareCascadeFamily.packed` joins it, `xor_packed` shows that the source's XOR expression is exactly the
+address presented to lookup, and `registers_packed_mem`, `registers_input_mem` and `registers_output_mem`
+identify the source register cells with the two cascade register lists.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -12,10 +18,11 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop3Address
 open FormalRV.QParamSpec.BasisRail
 open HoareLoop1CopyCells (wordCells)
 open HoareLoop3State (registers controls address)
+open HoareCascadeFamily (packed packed_lt)
 
 def low (w a : Nat) := a % 2 ^ w
 def high (w a : Nat) := a / 2 ^ w
-def packed (w lo hi : Nat) := lo + 2 ^ w * hi
+
 noncomputable def copied (v : String → Nat) (x y a : Nat) :=
   xorNN (2 * v "w3") a (packed (v "w3") y x)
 
@@ -27,12 +34,6 @@ theorem high_lt (w a : Nat) (ha : a < 2 ^ (2 * w)) : high w a < 2 ^ w := by
 
 theorem pack_parts (w a : Nat) : packed w (low w a) (high w a) = a :=
   Nat.mod_add_div _ _
-
-theorem packed_lt (w lo hi : Nat) (hl : lo < 2 ^ w) (hh : hi < 2 ^ w) :
-    packed w lo hi < 2 ^ (2 * w) := by
-  unfold packed
-  rw [show 2 * w = w + w by omega, pow_add]
-  nlinarith [Nat.two_pow_pos w]
 
 theorem word_packed (base w lo hi : Nat) (hl : lo < 2 ^ w) :
     wordCells base 1 (2 * w) (packed w lo hi) =

@@ -1,21 +1,19 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.GadgetLowering
-  ───────────────────────────────────────────
-  **THE GADGET-TO-PPM CAPSTONE**: gluing the preservation theorem
-  (`lowerFlat_denote`) to the dictionary capstone
-  (`gateRots_denote_applyNat`):
-
-      every compiled Gate-IR gadget's LOWERED PPM PROGRAM implements the
-      gadget's own Boolean semantics, up to `gphase` and the explicit
-      branch scalar, tensored with the ancilla collapses — on EVERY
-      measurement branch.
-
-  `gateRots_kinds` discharges the Z/X side condition once and for all
-  (every dictionary axis is Z/X by construction).
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.Induction
 import FormalRV.PauliRotation.Correctness.Assembly
 import FormalRV.PauliRotation.Correctness.ShorEndToEnd
+
+/-!
+# Lowered PPM programs of compiled gadgets implement the gadgets
+
+This module joins the preservation theorem `lowerFlat_denote` with the dictionary theorem
+`gateRots_denote_applyNat`, after `gateRots_kinds` shows that every axis the dictionary emits is of
+kind Z or X. `lowerGate_denote` proves that for every Gate-IR gadget and every measurement branch,
+the lowered PPM program applied to `ψ` with its ancillas equals the branch scalar times `gphase g`
+times the gadget's Boolean semantics `applyMat m g` on the data, tensored with the collapsed
+ancillas. `lowerH_denote` proves the same for a single Hadamard, which the Gate IR does not contain,
+and `lowerShorQPE_denote` for the full QPE circuit of an H layer, an oracle and the banded inverse
+QFT (with `kinds_qpe` for its axes).
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -98,7 +96,7 @@ theorem gateRots_kinds (g : FormalRV.Framework.Gate) :
       · exact ihg r h' f hf
       · exact ihh r h' f hf
 
-/-! ## §2. THE GADGET-LOWERING CAPSTONE. -/
+/-! ## §2. The gadget-lowering capstone. -/
 
 /-- **EVERY GATE-IR GADGET LOWERS TO PPM SEMANTICS-PRESERVINGLY**: on every
 measurement branch, the lowered PPM program of the compiled gadget, applied
@@ -122,9 +120,9 @@ theorem lowerGate_denote (m : Nat) (g : FormalRV.Framework.Gate)
       gateRots_denote_applyNat m g hops hw,
       smul_mulVec, stateOver_smul, smul_smul]
 
-/-! ## §2b. ★★★★★ **THE HADAMARD ROW, STANDALONE.**
+/-! ## §2b. The Hadamard row, standalone.
 
-⚠⚠ **`H` WAS NOT COVERED BY `lowerGate_denote` AND NOTHING SAID SO.**  `Framework.Gate` is exactly
+**`H` WAS NOT COVERED BY `lowerGate_denote` AND NOTHING SAID SO.**  `Framework.Gate` is exactly
 `I | X | CX | CCX | seq` (`Core/Gate.lean:29`), so the capstone above says nothing whatever about a
 Hadamard.  The only place `H`'s lowering had a matrix-level theorem was BUNDLED inside
 `lowerShorQPE_denote`, as one factor of a QPE stage — unusable for any other caller, and invisible
@@ -134,7 +132,7 @@ Every ingredient already existed: `hGate_bounded` (the two syntactic side condit
 `kinds_hGate` (the third), and `hGate_denote` (the semantics, `Correctness/CircuitIdentities.lean`).
 This is their composition, and nothing else. -/
 
-/-- ★★★★★ **THE HADAMARD LOWERS CORRECTLY**, as a theorem about `H` alone.  The three π/4 rotations
+/-- **THE HADAMARD LOWERS CORRECTLY**, as a theorem about `H` alone.  The three π/4 rotations
 the dictionary emits for `hGate q`, lowered to PPM and run on any state, give the generalized
 Hadamard about `(X_q + Z_q)/√2` with the explicit global phase `−i`, up to the same branch scalar
 every other gadget carries. -/
@@ -224,7 +222,7 @@ theorem kinds_qpe (k : Nat) (oracle : List Rot)
     · exact horacle r h'
     · exact kinds_aqft2 k r h'
 
-/-! ## §4. THE FULL SHOR LOWERING. -/
+/-! ## §4. The full Shor lowering. -/
 
 /-- **THE FULL SHOR/QPE CIRCUIT LOWERS TO PPM SEMANTICS-PRESERVINGLY**: on
 every measurement branch, the lowered PPM program of the complete compiled

@@ -1,15 +1,20 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.ZeroTable.ZeroTableWitness
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CosetPrep
-import FormalRV.QParamSpec.Basis.CosetPrepBasis
+import FormalRV.QParamSpec.Basis.Coset.CosetPrepBasis
 import FormalRV.QParamSpec.GateLocality
-import FormalRV.QParamSpec.Hoare.UnitaryFrame
+import FormalRV.QParamSpec.Hoare.Frame.UnitaryFrame
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.Examples.Lookup.SegCohGeneric
 
 /-!
-The shared zero-table witness needs only support on untouched preparation cells.
-This proof preserves arbitrary work states and uses the existing coset command.
-The exact source lowering of the full prefix is a separate obligation.
+# Zero-table regression: the preparation prefix
+
+This module defines the preparation prefix for the shared zero-table witness: the protected wires
+`protectedWire` (work addends and carries, QROM ancillas, the zero exponent and all fresh records), their
+clean cells `cells`, the first four statements of the checked program AST `source`, and the corresponding
+command `command` (two `cosetCom` preparations, a Hadamard band and an `X` on the control). The witness needs
+only support on the untouched preparation cells, preserving arbitrary work states; the exact source
+lowering of the full prefix is a separate obligation, and this module states no theorem about it.
 -/
 
 set_option autoImplicit false

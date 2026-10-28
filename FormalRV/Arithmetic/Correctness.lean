@@ -1,39 +1,23 @@
-/-
-  FormalRV.BQAlgo.Correctness — REUSABLE correctness primitives for
-  Gate-IR-encoded arithmetic circuits.
-
-  ## Status (2026-05-12)
-
-  This module provides the bridge from `Gate` IR (in `Framework.Gate`)
-  to classical-basis-state semantics (in `Framework.PadAction`'s
-  `f_to_vec` infrastructure), so that any future arithmetic-circuit
-  review can state correctness theorems of the form:
-
-  > on classical input `f : Nat → Bool`, running the circuit produces
-  > the basis state corresponding to the expected output function.
-
-  Per CLAUDE.md hard rule "build a reusable framework, not one-off
-  proofs", lemmas in this file are stated generically over Gate IR
-  constructions. They are then applied to specific circuits
-  (`gidney_adder_bit_step`, `prefix_and_step`, ...) in their own files.
-
-  **Reusable primitives (this file):**
-  - `gate_ccx_acts_on_basis`: Gate.CCX's classical-state action
-  - `gate_cx_acts_on_basis`: Gate.CX's classical-state action
-  - `gate_x_acts_on_basis`: Gate.X's classical-state action
-  - `gate_seq_acts_on_basis`: sequential composition propagation
-
-  **Application sites (other files):**
-  - `BQAlgo/RippleCarryAdder.lean`: `gidney_adder_bit_step` correctness
-  - `BQAlgo/UnaryLookup.lean`: `prefix_and_step` correctness
-  - (future) Gidney measurement-AND with extended Gate IR
--/
 import FormalRV.Core.Gate
 import FormalRV.Core.PadAction
 import FormalRV.Arithmetic.GateToUCom
 import FormalRV.Verifier.ProofGate  -- for `#verify_clean` (Lean-only; no FormalRV deps, no cycle)
 
-namespace FormalRV.BQAlgo
+/-!
+# Basis-state correctness primitives for Gate-IR circuits
+
+This module bridges the `Gate` IR to classical basis-state semantics in the `f_to_vec` infrastructure,
+so that an arithmetic circuit's correctness can be stated as: on classical input `f : Nat → Bool`, the
+circuit produces the basis state of the expected output. It proves the per-gate actions
+`gate_ccx_acts_on_basis`, `gate_cx_acts_on_basis` and `gate_x_acts_on_basis`, their involutions, and
+`gate_seq_acts_on_basis`, and defines the Boolean-function semantics `Gate.applyNat`. The adapter
+`uc_eval_toUCom_acts_on_basis` shows that for a well-typed `g` the matrix `uc_eval (Gate.toUCom dim g)`
+sends `f_to_vec dim f` to `f_to_vec dim (Gate.applyNat g f)`, and `Gate.applyNat_oob` shows that positions
+at or above `dim` are untouched. It also holds the generic lemmas `f_to_vec_congr` and
+`funbool_to_nat_agree`.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -83,10 +67,9 @@ theorem gate_cx_acts_on_basis (dim c t : Nat)
 
 /-! ## X (bit-flip) classical-state action
 
-    Listed in the status block as a planned primitive; added here as
-    a 2-line lift of `f_to_vec_X_uc_eval` via `Gate.toUCom_X`. Useful
-    for Iter 55's faithful Gidney bit-step proofs where X gates
-    pre-XOR carry bits into next-bit operands. -/
+    A 2-line lift of `f_to_vec_X_uc_eval` via `Gate.toUCom_X`. Useful
+    for bit-step proofs where X gates pre-XOR carry bits into next-bit
+    operands. -/
 
 /-- A `Gate.X n` applied to a classical basis state flips bit `n`.
     Derived from `Framework.PadAction.f_to_vec_X_uc_eval`. -/
@@ -105,7 +88,8 @@ theorem gate_x_acts_on_basis (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 /-- Applying `Gate.CX c t` twice to a classical basis state restores
     the original state. SQIR/SQIR/Equivalences.v line 109 analog
     (CNOT involution) lifted to the Gate IR / basis-action level.
-    Direct lift of `f_to_vec_CNOT_CNOT` from `Framework/PadAction.lean`. -/
+    Direct lift of `f_to_vec_CNOT_CNOT` from
+    `FormalRV/Core/PadAction/PadActionGateEntry/CompositionalInverseIdentities.lean`. -/
 theorem gate_cx_cx_id_on_basis (dim c t : Nat)
     (hc : c < dim) (ht : t < dim) (hct : c ≠ t) (f : Nat → Bool) :
     uc_eval (Gate.toUCom dim (Gate.seq (Gate.CX c t) (Gate.CX c t)))
@@ -138,7 +122,8 @@ theorem gate_ccx_ccx_id_on_basis (dim a b c : Nat)
 /-- Applying `Gate.X n` twice to a classical basis state restores the
     original state. SQIR/SQIR/Equivalences.v line 68 analog (X_X_id)
     lifted to the Gate IR / basis-action level. Direct lift of
-    `f_to_vec_X_X` from `Framework/PadAction.lean`. Completes the
+    `f_to_vec_X_X` from
+    `FormalRV/Core/PadAction/PadActionGateEntry/CompositionalInverseIdentities.lean`. Completes the
     three-gate involution family (X, CX, CCX). -/
 theorem gate_x_x_id_on_basis (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     uc_eval (Gate.toUCom dim (Gate.seq (Gate.X n) (Gate.X n)))
@@ -173,8 +158,8 @@ theorem gate_seq_acts_on_basis (dim : Nat) (g₁ g₂ : Gate)
 The single reusable bridge from the Gate IR's Boolean-function
 semantics (a transformation `Nat → Bool → Nat → Bool`) to the
 matrix-level `uc_eval (Gate.toUCom dim g) * f_to_vec dim f` form
-required by `MultiplyCircuitProperty` and the modular-multiplier
-axioms (`f_modmult_circuit_MMI`).
+required by `MultiplyCircuitProperty` (SQIR's modular-multiplier
+axiom `f_modmult_circuit_MMI`).
 
 Without this adapter, every arithmetic-circuit correctness proof must
 hand-roll the structural induction (X, CX, CCX, seq) when lifting from
@@ -216,14 +201,14 @@ def Gate.applyNat : Gate → (Nat → Bool) → (Nat → Bool)
 `Gate` IR term `g`, the matrix action of `uc_eval (Gate.toUCom dim g)`
 on the classical basis state `f_to_vec dim f` equals the basis state
 of `Gate.applyNat g f`. Proved by structural induction on `g`, using
-the existing per-gate basis action lemmas plus
+the per-gate basis action lemmas plus
 `gate_seq_acts_on_basis` for composition.
 
-**Usage path to `f_modmult_circuit_MMI`**: given a future modular
+**Usage path to `f_modmult_circuit_MMI`**: given a modular
 multiplier `g_modmult : Gate` with a Boolean-function correctness
 theorem `Gate.applyNat g_modmult (encode_pair x 0) = encode_pair (a*x%N) 0`,
 combine with this adapter and `f_to_vec_eq_basis_padEquiv` (in
-`Framework/PadAction.lean`) to obtain the
+`FormalRV/Core/PadAction/PadActionGateEntry/EntryFormulaAndBasisAction.lean`) to obtain the
 `uc_eval ... * basis_vector ... = basis_vector ...` shape that
 `MultiplyCircuitProperty` requires. -/
 theorem uc_eval_toUCom_acts_on_basis (dim : Nat) (g : Gate)
@@ -322,46 +307,57 @@ theorem Gate.applyNat_oob
       rw [ih₂ hwt₂ (Gate.applyNat g₁ f)]
       exact ih₁ hwt₁ f
 
-end FormalRV.BQAlgo
+/-- **Input locality.**  A `dim`-well-typed gate's action on every qubit `< dim` depends ONLY on the
+    input restricted to `[0, dim)` — it never reads or writes outside its declared register. -/
+theorem applyNat_congr_lt (dim : Nat) :
+    ∀ (g : Gate), Gate.WellTyped dim g → ∀ (f f' : Nat → Bool),
+      (∀ p, p < dim → f p = f' p) → ∀ q, q < dim → Gate.applyNat g f q = Gate.applyNat g f' q := by
+  intro g h_wt f f' hagree
+  induction g generalizing f f' with
+  | I => intro p hp; exact hagree p hp
+  | X q =>
+      have hq : q < dim := h_wt
+      intro p hp
+      show update f q (!f q) p = update f' q (!f' q) p
+      by_cases hpq : p = q
+      · rw [hpq, update_eq, update_eq, hagree q hq]
+      · rw [update_neq f q p _ hpq, update_neq f' q p _ hpq]
+        exact hagree p hp
+  | CX c t =>
+      obtain ⟨hc, ht, _⟩ := h_wt
+      intro p hp
+      show update f t (xor (f t) (f c)) p = update f' t (xor (f' t) (f' c)) p
+      by_cases hpt : p = t
+      · rw [hpt, update_eq, update_eq, hagree t ht, hagree c hc]
+      · rw [update_neq f t p _ hpt, update_neq f' t p _ hpt]
+        exact hagree p hp
+  | CCX a b c =>
+      obtain ⟨ha, hb, hc, _, _, _⟩ := h_wt
+      intro p hp
+      show update f c (xor (f c) (f a && f b)) p
+        = update f' c (xor (f' c) (f' a && f' b)) p
+      by_cases hpc : p = c
+      · rw [hpc, update_eq, update_eq, hagree a ha, hagree b hb, hagree c hc]
+      · rw [update_neq f c p _ hpc, update_neq f' c p _ hpc]
+        exact hagree p hp
+  | seq g₁ g₂ ih₁ ih₂ =>
+      obtain ⟨hwt₁, hwt₂⟩ := h_wt
+      intro p hp
+      show Gate.applyNat g₂ (Gate.applyNat g₁ f) p
+         = Gate.applyNat g₂ (Gate.applyNat g₁ f') p
+      exact ih₂ hwt₂ (Gate.applyNat g₁ f) (Gate.applyNat g₁ f')
+              (fun i hi => ih₁ hwt₁ f f' hagree i hi) p hp
 
-namespace FormalRV.SQIRPort
+/-- `CX` is self-inverse (under `c ≠ t`): the control is preserved, so the target
+    is XOR-ed with the same control bit twice. -/
+theorem applyNat_CX_involution (c t : Nat) (h : c ≠ t) (f : Nat → Bool) :
+    Gate.applyNat (Gate.CX c t) (Gate.applyNat (Gate.CX c t) f) = f := by
+  show update (update f t (xor (f t) (f c))) t
+      (xor ((update f t (xor (f t) (f c))) t) ((update f t (xor (f t) (f c))) c)) = f
+  rw [update_eq, update_neq f t c (xor (f t) (f c)) h,
+      Bool.xor_assoc, Bool.xor_self, Bool.xor_false, update_idem, update_self]
 
-/-- `f_to_vec n` depends on `f` only through positions `< n`.
-    (Moved here from `FormalRV/QFT/IQFTRecursiveArbitrary.lean` so the generic congruence lives in a
-    low, broadly-reusable arithmetic file — same namespace/name — instead of a QFT leaf.) -/
-theorem f_to_vec_congr (n : Nat) (f g : Nat → Bool)
-    (hfg : ∀ i, i < n → f i = g i) :
-    FormalRV.Framework.f_to_vec n f = FormalRV.Framework.f_to_vec n g := by
-  unfold FormalRV.Framework.f_to_vec
-  rw [FormalRV.Framework.funbool_to_nat_congr n f g hfg]
+end FormalRV.Arithmetic
 
-end FormalRV.SQIRPort
-
-namespace FormalRV.Framework
-
-/-- **Binary-digit uniqueness.**  Two bit-functions with equal `funbool_to_nat n` value agree on `[0,n)`.
-    Generic (depends only on `funbool_to_nat_succ`).  Canonical low home, next to `funbool_to_nat_congr`
-    (the converse).  NB: an identical lemma is also present as
-    `FormalRV.Shor.GidneyInPlace.GatePerm.funbool_to_nat_agree`; that GidneyInPlace copy can later be made
-    to reuse this one (kept separate for now to avoid GidneyInPlace churn). -/
-theorem funbool_to_nat_agree (n : Nat) (f g : Nat → Bool)
-    (h : funbool_to_nat n f = funbool_to_nat n g) :
-    ∀ k, k < n → f k = g k := by
-  induction n with
-  | zero => intro k hk; omega
-  | succ m ih =>
-      rw [funbool_to_nat_succ, funbool_to_nat_succ] at h
-      have h1 : (if f m then (1 : Nat) else 0) < 2 := by split <;> omega
-      have h2 : (if g m then (1 : Nat) else 0) < 2 := by split <;> omega
-      have hA : funbool_to_nat m f = funbool_to_nat m g := by omega
-      have hbit : f m = g m := by
-        have hb : (if f m then (1 : Nat) else 0) = (if g m then (1 : Nat) else 0) := by omega
-        by_cases hfm : f m <;> by_cases hgm : g m <;> simp_all
-      intro k hk
-      rcases Nat.lt_or_ge k m with hkm | hkm
-      · exact ih hA k hkm
-      · rw [show k = m by omega]; exact hbit
-
-end FormalRV.Framework
 
 #verify_clean FormalRV.Framework.funbool_to_nat_agree

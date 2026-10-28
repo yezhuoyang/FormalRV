@@ -1,23 +1,17 @@
-/-
-  FormalRV.PauliRotation.Correctness.CCZRow
-  ─────────────────────────────
-  THE CCZ ROW: the seven π/8 rotations of the dictionary's CCZ phase
-  polynomial (`cczGate x y z`) denote EXACTLY the CCZ diagonal — entry `−1`
-  precisely on basis states with all three bits set — with the explicit
-  global phase `e^{−iπ/8}`.
-
-  The derivation is fully structural, using the whole library at once:
-    • every axis is a product of single-`Z` diagonals
-      (`axisMat_cons_split` + `axisMat_single_z_diag`);
-    • `rotOf` of a diagonal is a diagonal (`rotOf_diagonal`);
-    • the seven diagonals multiply pointwise (`diagonal_mul_diagonal`);
-    • each per-basis factor is a UNIT PHASE `e^{∓iπ/8}` and the product
-      folds by exponent addition (`phaseC_add`) — the eight parity cases
-      give exponent `−π/8` everywhere except the all-set case, where
-      `7π/8 = −π/8 + π` flips the sign.  This is the formal content of the
-      `EightTToCCZScheme` phase polynomial at the matrix level.
--/
 import FormalRV.PauliRotation.Semantics.BasisAction
+
+/-!
+# The CCZ row of the gate dictionary
+
+This module proves `ccz_rots_denote`: the seven π/8 rotations of the CCZ phase polynomial
+(`cczGate x y z`) denote the CCZ diagonal `cczMat`, whose entry is `−1` exactly on the basis states
+with all three bits set, with the explicit global phase `e^{−iπ/8}`. The proof is structural: every
+axis is a product of single-`Z` diagonals (`axisMat_cons_split`, `axisMat_zz_diag`,
+`axisMat_zzz_diag`), `rotOf` of a diagonal is a diagonal (`rotOf_diagonal`), the seven diagonals
+multiply pointwise, and each per-basis factor is a unit phase `e^{∓iπ/8}` that folds by exponent
+addition (`phaseC_add`). The eight parity cases give exponent `−π/8` everywhere except the all-set
+case, where `7π/8 = −π/8 + π` flips the sign.
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -102,7 +96,7 @@ theorem neg_one_eq_phaseC_pi : (-1 : ℂ) = phaseC Real.pi := by
   rw [phaseC_eq]
   simp
 
-/-! ## §3. The CCZ matrix and THE CCZ ROW. -/
+/-! ## §3. The CCZ matrix and the CCZ row. -/
 
 /-- **The CCZ diagonal**: `−1` exactly on the all-three-bits-set states. -/
 noncomputable def cczMat (n x y z : Nat) :

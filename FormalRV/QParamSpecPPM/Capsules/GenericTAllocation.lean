@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Capsules.GenericRotationAllocation
-import FormalRV.QParamPPM.TPreparation
+import FormalRV.QParamPPM.T.TPreparation
 
 /-!
 # The production T allocator, represented by the actual component commands

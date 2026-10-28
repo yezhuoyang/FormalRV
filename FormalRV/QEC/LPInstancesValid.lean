@@ -1,22 +1,15 @@
-/-
-  FormalRV.QEC.LPInstancesValid — the PARAMETRIC `liftedProduct_well_shaped` instantiated at
-  the ACTUAL paper codes lp16 / lp20 / lp24, NATIVE-FREE.
-
-  `Instances.lean` flags `well_shaped`/`css_condition` for these codes as residues "infeasible
-  to elaborate" at the ~2600/4350/5278-column scale (only the `n`-count is discharged there).
-  But the well_shaped half is NOT scale-bound: `liftedProduct_well_shaped` (proved
-  parametrically in `LPCssCondition.lean`) needs only the 3×7 SEED's shape, which is a tiny
-  `decide`.  So `well_shaped` for the real codes follows with NO `decide`/`native_decide` on
-  the big matrices — the parametric proof paying off on the paper instances.
-
-  This closes the `well_shaped` half of `code.valid` (the verifier's `hCSS`) for lp16/lp20/lp24.
-  (`css_condition` remains the in-progress half — see `LPCssCondition.lean` §9.)
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
-
 import FormalRV.QEC.LPCssCondition
 import FormalRV.QEC.Instances
+
+/-!
+# Well-shapedness of the lifted-product codes lp16, lp20 and lp24
+
+This module instantiates the parametric `liftedProduct_well_shaped` of `LPCssCondition` at the paper
+codes `lp16`, `lp20` and `lp24` (`lp16_well_shaped`, `lp20_well_shaped`, `lp24_well_shaped`,
+combined in `lp_codes_well_shaped`). The only `decide`s are on the shape of the 3×7 seed, not on the
+check matrices of 2610 to 5278 columns, so this gives the `well_shaped` half of `code.valid` for
+these codes without `native_decide`. The `css_condition` half is not proved here.
+-/
 
 namespace FormalRV.QEC.LPInstancesValid
 

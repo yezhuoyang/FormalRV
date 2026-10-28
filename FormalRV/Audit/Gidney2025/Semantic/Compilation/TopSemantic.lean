@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow4
-import FormalRV.Descent.Passes.GroundChannel
+import FormalRV.Descent.Passes.Ground.GroundChannel
 
 /-!
 # The `gidney2025` row as a semantic contract
@@ -14,11 +14,10 @@ way.
   (`TopRow2.clean_input`, trace `1`).
 * Validity of the output needs the source channel to preserve trace.  That is a hypothesis here;
   at a point where the source is admitted it is `GroundChannel.source_tracePres`.
-* The paper's Assumption 2 stays an explicit hypothesis (owner decision, 2026-09-30), stated on
+* The paper's Assumption 2 is an explicit hypothesis, stated on
   the instance's ideal masked state: `Assumption2 u` (`Composition/TopAssumption2`). With it comes
-  `SuccessMargin u` (a numeric inequality on the instance). The readout gap of theorem T7 of the S2
-  repair is proved from the `requires` (`Composition/TopReadoutGap.readoutGap_of_top`) and is no
-  hypothesis.
+  `SuccessMargin u` (a numeric inequality on the instance). The readout gap is proved from the `requires`
+  (`Composition/TopReadoutGap.readoutGap_of_top`) and is not a hypothesis.
 -/
 
 set_option autoImplicit false
@@ -46,7 +45,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (hu : ∀ s, c.lo
   (hrb : c.recBase = u "top")
 include hu hrb
 
-/-- ★★★ **The `gidney2025` row with any `outcomes` column as a semantic contract** at `topCmd` of
+/-- **The `gidney2025` row with any `outcomes` column as a semantic contract** at `topCmd` of
 any approximate modexp with the start invariant: its `requires`, `assumes` and `ensures` are the parsed row's, and the column holds at the
 program's output from `|0⟩` (`hO`), under trace preservation of the lowered program. -/
 theorem top_semantic_of_outcomes_at (CA : BaseCom (u "dim")) (I2 : StartInv T u CA)
@@ -64,7 +63,7 @@ theorem top_semantic_of_outcomes_at (CA : BaseCom (u "dim")) (I2 : StartInv T u 
   -- the input is the all-zero state
   have hrange : Band.wires gDefs (topFuel F u) c (.range .q (.lit 0) (.var "dim")) =
       List.range (u "dim") := by
-    rw [wires_range_q _ _ _ _ _ 0 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")),
+    rw [wires_range_q _ _ _ _ _ 0 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")),
       Nat.sub_zero, strideWires_zero_one]
   have hAs : AssertionHolds gDefs (topFuel F u) c (u "dim") trow.assumes ρ := hpre.1
   have hρ' : bandProj (u "dim") (List.range (u "dim")) (fun _ ↦ false) * ρ *
@@ -113,7 +112,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hv : ∀ s, (GExpr.var s).eval env aenv = u s)
 include hu hrb ht hb hTab hPmA hPm1A hT hv
 
-/-- ★★★ **The `gidney2025` row with any `outcomes` column as a semantic contract** at the lowered
+/-- **The `gidney2025` row with any `outcomes` column as a semantic contract** at the lowered
 program: its `requires`, `assumes` and `ensures` are the parsed row's, and the column holds at the
 program's output from `|0⟩` (`hO`), under trace preservation of the lowered program. -/
 theorem top_semantic_of_outcomes (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
@@ -128,7 +127,7 @@ theorem top_semantic_of_outcomes (hr : SProp'.holds gDefs (topFuel F u) c trow.r
   exact top_semantic_of_outcomes_at F c T u hu hrb _
     (start_inv (F + 1) c T u hu hTab (top_num _ c u hu hr) _ hra hrowA) hr O hO htp
 
-/-- ★★★ **The `gidney2025` row as a semantic contract** at the lowered program, under the paper's
+/-- **The `gidney2025` row as a semantic contract** at the lowered program, under the paper's
 Assumption 2 (`Assumption2 u`), the instance's margin (`SuccessMargin u`) and trace preservation
 of the lowered program. -/
 theorem top_semantic (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)

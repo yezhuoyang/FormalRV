@@ -1,7 +1,7 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.EndToEnd
-import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.ReadBaseEvent
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadBaseEvent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec
-import FormalRV.Descent.Passes.SplitReadoutBudget
+import FormalRV.Descent.Passes.Budget.SplitReadoutBudget
 
 /-!
 # `Jacinto2026.qppm` meets its own printed specification
@@ -52,18 +52,16 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctEps_le_depth ctDepthL ctDepthT)
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
-open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions)
+open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions
+  source_outcomes)
 open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
 open FormalRV.Audit.ReadBaseEvent (eventRec eventWidth_value)
-open FormalRV.Audit.GidneyEkera2021.Compilation (twice_value)
 
 qppm_tracenorm_def jcRow from "FormalRV/Audit/Jacinto2026/Jacinto2026.qppm" for "program"
 qppm_noise_def jcNoise from "FormalRV/Audit/Jacinto2026/Jacinto2026.qppm"
 
-/-! ## The source outcome -/
-
-/-- The source outcome: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB`, GE2021's bound. -/
-theorem source_outcomes : jcTop.outcomes = .prPred eventRec .ge recBound := rfl
+/- The source outcome, `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB` (GE2021's bound), is
+`Driver.source_outcomes`. -/
 
 /-! ## The printed row -/
 
@@ -74,7 +72,7 @@ theorem row_clauses :
     jcRow.requires = jcTop.requires ∧ jcRow.assumes = jcTop.assumes ∧
       jcRow.ensures = jcTop.ensures ∧
       jcRow.qWidth = some (.add (.var "bits") (.var "tBase")) ∧
-      jcRow.outcomes = widen lsumE (widen splitBound jcTop.outcomes) :=
+      jcRow.outcomes = widen SpecText.programLterm (widen splitBound jcTop.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -83,7 +81,7 @@ theorem row_defs : jcRow_defs = jcDefs := rfl
 /-- The printed trace-norm bound is the readout's synthesis budget plus twice the located
 logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    jcRow_traceNormError = some (.add splitBound (.mul (.lit 2) lsumE)) ∧
+    jcRow_traceNormError = some (.add splitBound (.mul (.lit 2) SpecText.programLterm)) ∧
       jcRow_outcomeError = none :=
   ⟨rfl, rfl⟩
 
@@ -114,7 +112,7 @@ theorem program_budgetR :
       some (.call ["cb"] [.add (.var "bits") (.var "tBase")] splitLoopR) := by
   qppm_kernel_rfl
 
-/-- ★★ **The instantiated artifact's certified synthesis budget, depth by depth**: at most
+/-- **The instantiated artifact's certified synthesis budget, depth by depth**: at most
 `splitWeight ctDepthEps` over the `ehL + nA` exponent bits, at every parameter point and fuel at
 which it instantiates. -/
 theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → Nat)
@@ -155,24 +153,24 @@ def countS : List String := ["dim"]
 /-- The tables the count expressions read: the lookup table and the coset tables. -/
 def countA : List String := ["T", "KC", "KCbar"]
 
-/-- ★ **The printed rate declarations** are the ones the theorem assumes. -/
+/-- **The printed rate declarations** are the ones the theorem assumes. -/
 theorem noise_rates : jcNoise.rates = NoiseSurface.paperRates := by decide
 
-/-- ★ **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
+/-- **The printed count functions are the gadgets'**: the kernel renders every gadget's counts
 and compares them with the noise block's definitions. -/
 theorem noise_tables :
     tableOKB .L jcArtifact.gadgets jcNoise.defs countS countA = true ∧
       tableOKB .T jcArtifact.gadgets jcNoise.defs countS countA = true := by
   constructor <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_L`, `N_T` are the program's counts.** -/
+/-- **The printed `N_L`, `N_T` are the program's counts.** -/
 theorem noise_program :
     (renderLin .L jcArtifact.prog).map Lin.toExpr = .ok jcNoise.nL ∧
       (renderLin .T jcArtifact.prog).map Lin.toExpr = .ok jcNoise.nT ∧
       pOK countS countA jcArtifact.prog = true := by
   refine ⟨?_, ?_, ?_⟩ <;> qppm_kernel_rfl
 
-/-- ★ **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
+/-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : jcNoise.nI = .var "V" := rfl
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
@@ -218,7 +216,7 @@ theorem record_base (F : Nat) (c : Ctx) (v : String → Nat)
     Option.some.injEq] at hw
   subst hw
   rw [hc, evalF_add_nat _ _ _ _ _ (v "tBase") (v "bits") (by rw [evalF_var_any, hv])
-    (by rw [evalF_var_any, hv]), FormalRV.QParamSpec.BasisRail.toN_cast]
+    (by rw [evalF_var_any, hv]), toN_natCast]
 
 /-- No full window starts past the last exponent bit. -/
 theorem windows_fit (v : String → Nat) (T : Nat → Nat) (Rq : JcReq v T) :
@@ -230,7 +228,7 @@ theorem windows_fit (v : String → Nat) (T : Nat → Nat) (Rq : JcReq v T) :
   rw [h3] at h1 ⊢
   omega
 
-/-- ★★★★★★★ **`Jacinto2026.qppm` meets its own printed `spec program:` row on a machine with
+/-- **`Jacinto2026.qppm` meets its own printed `spec program:` row on a machine with
 located logical errors**, as parsed from the file, from the row's premises alone.
 
 At every parameter point meeting the row's parsed `requires`, with the context's and the program's
@@ -274,7 +272,7 @@ theorem artifact_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (v "dim") → Square (v "dim")),
       LocatedGround rs (ctPolicy aenv) jcArtifact.gadgets f F' aenv (v "dim") ab mb ma env
         jcArtifact.prog N V →
-      LocatedRow jcRow jcRow_defs (F + 6)
+      NoisyRow jcRow jcRow_defs (F + 6)
         (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF jcNoise.defs (F + 6) c jcNoise.nL)
           (SExpr.evalF jcNoise.defs (F + 6) c jcNoise.nT) (V : ℂ))
         (v "dim") D (pool ma mb (mb + r)) jcRow_traceNormError N := by
@@ -327,10 +325,10 @@ theorem artifact_meets_printed_spec
   have hd := outcomes_on_data F c v T D hv hbase Rq hdata
   have hdN := (outcomesOnData_congr jcRow_defs locNames hde (F + 6) cN c hagree D _ hfo).mpr hd
   have hne : NoNe jcTop.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + 2 * (SExpr.evalF jcRow_defs (F + 6) cN lsumE).re ≤
+  have hEt : ε + 2 * (SExpr.evalF jcRow_defs (F + 6) cN SpecText.programLterm).re ≤
       boundValue jcRow_defs (F + 6) cN jcRow_traceNormError := by
     rw [row_bounds.1]
-    have h2 := twice_value jcRow_defs (F + 6) cN lsumE
+    have h2 := twice_value jcRow_defs (F + 6) cN SpecText.programLterm
     simp only [boundValue, SExpr.evalF, Complex.add_re] at h2 ⊢
     linarith
   exact locatedRow_ext locNames hde hagree hfa hfe hfo happ cNch hclose
@@ -341,24 +339,24 @@ theorem artifact_meets_printed_spec
 recoverable (`ehRecoverable(…)`) with probability at least the printed bound minus `E` and `L`. -/
 theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow jcRow jcRow_defs (F + 6) c dim D pool' jcRow_traceNormError N)
+    (h : NoisyRow jcRow jcRow_defs (F + 6) c dim D pool' jcRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds jcRow_defs (F + 6) c dim jcRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     (SExpr.evalF jcRow_defs (F + 6) c recBound).re -
         (SExpr.evalF jcRow_defs (F + 6) c splitBound).re -
-        (SExpr.evalF jcRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF jcRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb jcRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
   simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
-/-- ★★ **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
+/-- **The printed success bound, evaluated**: the outcome is recoverable by Ekerå's lattice step
 with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − L`, the names `ehM, ehL, ehA,
 ehR0, ehB` read in the row's context. -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow jcRow jcRow_defs (F + 6) c dim D pool' jcRow_traceNormError N)
+    (h : NoisyRow jcRow jcRow_defs (F + 6) c dim D pool' jcRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds jcRow_defs (F + 6) c dim jcRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)
@@ -367,14 +365,13 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
     (hB : c.lookupVar "ehB" = (B : ℂ)) :
     1 - FormalRV.Shor.EkeraHastad.Recover.ehTail ℓ m A r - 1 / 2 ^ B -
         (SExpr.evalF jcRow_defs (F + 6) c splitBound).re -
-        (SExpr.evalF jcRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF jcRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb jcRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h1 := success_probability h ρ hv ha hcl
   rw [row_defs, jacinto_resource_definitions] at h1 ⊢
   rw [recBound_value (F + 5) c m ℓ A r B h5 hM hL hA hR hB] at h1
   exact h1
 
-#verify_clean source_outcomes
 #verify_clean row_clauses
 #verify_clean row_bounds
 #verify_clean quiet_lib

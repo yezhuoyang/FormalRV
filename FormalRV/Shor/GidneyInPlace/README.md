@@ -1,6 +1,6 @@
 # In-place windowed coset multiplication
 
-This directory retains design notes and gate-reversibility infrastructure for the two-register construction. The former full capstone modules are absent; the current paper audit is the source of implementation status.
+This directory retains the gate-reversibility infrastructure for the two-register construction. The former full capstone modules are absent; the current paper audit is the source of implementation status.
 
 ## A small example
 
@@ -15,4 +15,3 @@ status are stated there.
 
 - [Gate/Def/GateReversible.lean](Gate/Def/GateReversible.lean)
 
-Design notes: [two-register construction](GIDNEY_INPLACE_DESIGN.md), [coset multiplier](COSET_MULTIPLIER_DESIGN.md).

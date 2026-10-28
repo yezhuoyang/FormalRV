@@ -163,19 +163,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Compile/Lowering/Scoped/ScopedSparseRecordHistory.lean, FormalRV/Compile/Lowering/Scoped/ScopedSparseHistories.lean",
-  "action": "merge",
-  "kind": "duplicate",
-  "evidence": "Two 36-line modules with the same statement shape. ScopedSparseRecordHistory.correct_records is a five-line projection of ScopedSparseHistories.correct_histories (it drops the port-history conjunct). Each has one importer.",
-  "confidence": "medium",
-  "files": 2,
-  "lines": 72,
-  "verdict": "uncertain",
-  "references": "Read both files. Both declare `namespace FormalRV.Compile.ScopedSparseReplay`; correct_records is a projection of correct_histories (drops the ScopedPortHistory conjunct). Importers: ScopedSparseHistories <- ScopedSparseRecordHistory only; ScopedSparseRecordHistory <- ScopedRecursiveRecordCorrect only. No reference to either basename in compiler/, scripts/, .github, ftq_vm, docs or FormalRV.lean. Both mtime 2026-09-10, both in the root build, both outside the live closure. The merge is technically clean (same namespace, one import line to rewrite in ScopedRecursiveRecordCorrect.lean), but it saves 36 lines in a family the inventory itself proposes to archive or delete. Merging first is wasted work if the Scoped* family is retired; decide the family's fate first.",
-  "inventory": "compile-flat-Q-Z+passes",
-  "date": "2026-10-02"
- },
- {
   "paths": "FormalRV/QParamSpecPPM/**/Certified*.lean, FormalRV/QParamSpecPPM/**/Production*.lean, FormalRV/QParamSpecPPM/**/Guarded*.lean",
   "action": "archive",
   "kind": "legacy",
@@ -186,32 +173,6 @@
   "verdict": "refuted-in-use",
   "references": "1) scripts/emitters/EmitQppmExamples.lean:29-33 (tracked, modified 2026-10-02 08:41, the Lean .qppm emitter named in compiler/lib/{ppmc,prog,progc}.ml and compiler/README.md) imports QParamSpecPPM.{SpecErrorSurface,BoundContract,ResourceExpressions,RecursiveResourceExpressions,ReverseGadgets}. scripts/*.lean are not in graph.json, so the inventory's importer closure missed this. Downward closure of those five imports = 47 non-root QParamSpecPPM modules; 30 of them are in the 'CA-only' set: CleanApproximationWitness, CliffordRunContraction, CliffordRunPacket, ContractiveHRegion, ControlledRzTruncation, ProductionCompile, ProductionDraft, ProductionDraftStructure, ProductionFrontend, ProductionFrontendSpec, ProductionSavedFrontend, ReservedCostFold, ResourceContraction, ResourceDerivationSoundness, ResourceExpressions, ResourceFunctionCalls, ResourceFunctionComposition, ResourceIndexSoundness, RetainedFramePacket, ScopedApproximateSpecTransport, ScopedCheckedRunBackward, ScopedCheckedRunLoops, ScopedPacketProducer, ScopedProducedCalls, ScopedProducedSpec, ScopedProductionBounds, ScopedProgramLoops, SourceRunGrouping, SpecErrorSurface, TargetSequenceCut. 2) The dated audit that must move with them is itself read by path from live code: compiler/test/quantum_emission.ml:103 (\"Audit/CompilationApproximation_2026_09_05/ScopedInheritedRz.prog\"; test owned by in-flight formalrv-46), scripts/lean_checks/CheckReverseArtifact.lean:21 (ex-grover-before-reverse.txt), scripts/rewriters/strip_name_prefixes.py:149. 3) 95 .py/.ps1 validators inside that audit dir name QParamSpecPPM modules as lake targets. Empty searches: ftq_vm/, .github/workflows, lakefile.toml, FormalRV.lean, compiler/{lib,bin} for the remaining module names. My recount: 307 non-root QParamSpecPPM modules; 264 have the dated audit as their ONLY external sink (25,802 lines), not 283. After removing the 30 needed by EmitQppmExamples, 234 modules (21,573 lines) have no live consumer outside the dated audit. Of those 234, nine have mtime >= 09-29 (AllocatedCursorFacts, CertifiedFuel, ClosedCompilationReflection, CompileDiagnostics, FreshRecordConsumption, InputZeroClean, LegacyOperationResources, ProductionReflection, SpecErrorReflection); the timestamps cluster at 10-01 14:07 / 18:49 with dozens of other files, so they look like a mechanical rewrite (prefix strip / stage-folder change), not active work. Owner is unknown: formalrv-0e and formalrv-46 both disclaim the audit, and 46 says the older Lean compiler these proofs target is 'not certified dead'. Also note EmitQppmExamples imports ResourceExpressions, which the handoff doc (docs/maintenance/PROG_TO_QPPM_HANDOFF_2026-10-02.md:128) lists as failing to build: either the emitter is currently broken or that record is stale. Needs the user's decision; an archive must cut at the 234-module set, not at name prefixes.",
   "inventory": "qparamspec-sys-ppm",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/QParamSpec/Hoare/RecordCollection.lean",
-  "action": "review",
-  "kind": "dead-module",
-  "evidence": "Untracked, in_root_build=0, 0 importers, 92 lines, 2026-09-19. Mentioned only in Gidney audit reports (CONTRACT_CHAIN_GAP_MAP.md, CHAIN_STATUS_PAPERS.md, DesignReview_2026_09_04) as supporting algebra for the loop-3 record set; the audit proofs now use Loop3SavedRecordCollection instead. Ask formalrv-0e before removing.",
-  "confidence": "low",
-  "files": 1,
-  "lines": 92,
-  "verdict": "needs-owner",
-  "references": "graph.json importers: []. No `import FormalRV.QParamSpec.Hoare.RecordCollection` anywhere under FormalRV/. Prose mentions in FormalRV/Audit/Gidney2025/Semantic/Reports/CONTRACT_CHAIN_GAP_MAP.md:1689,1727,2218, FormalRV/Audit/Semantic/Reports/CHAIN_STATUS_PAPERS.md:1454,1492,2008, and DesignReview_2026_09_04 notes and FullChainValidation.json:18200. Not listed in QParamSpec/Hoare/README.md. No hits in scripts/, compiler/, .github/. Dead as code; the Gidney reports that cite it belong to formalrv-0e, so ask before removing.",
-  "inventory": "qparam-spec-descent-core",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Descent/Passes/{BitReadoutBudget,GroundChannel,AdmitContractPlaced}.lean, FormalRV/QParamSpec/Hoare/KrausCommutation.lean, FormalRV/Verifier/ProofSharing.lean",
-  "action": "review",
-  "kind": "other",
-  "evidence": "All untracked and in_root_build=0, but each is imported by off-root modules that are live audit tops or tests: BitReadoutBudget by the three Audit/*/Semantic/Compilation/PrintedSpec modules; GroundChannel by Audit/Gidney2025/.../TopSemantic; AdmitContractPlaced by Audit/Gidney2025/.../Admission/Contracts; KrausCommutation by Compile/SystemPrimitiveChannels and QParamSpecSys/ChannelSchedule; ProofSharing by Examples/DecoderPorts/Local, Examples/HierarchicalScalability/Proofs and two QParamSpecSys *Tests. Keep. The real problem is that the root target does not reach them, so they are not compiled by default.",
-  "confidence": "high",
-  "files": 5,
-  "lines": 713,
-  "verdict": "refuted-in-use",
-  "references": "graph.json importers: BitReadoutBudget <- Audit/{CainXu2026,Gidney2025,GidneyEkera2021}/Semantic/Compilation/PrintedSpec; GroundChannel <- Audit.Gidney2025.Semantic.Compilation.TopSemantic; AdmitContractPlaced <- Audit.Gidney2025.Semantic.Compilation.Admission.Contracts; KrausCommutation <- Compile.SystemPrimitiveChannels, QParamSpecSys.ChannelSchedule; ProofSharing <- Examples.DecoderPorts.Local, Examples.HierarchicalScalability.Proofs, QParamSpecSys.ClosedCallMemoryOneTests, QParamSpecSys.UniformCallSpecificationsTests. All in use; inventory's keep is right. GroundChannel and AdmitContractPlaced are formalrv-0e's and were modified 2026-10-01.",
-  "inventory": "qparam-spec-descent-core",
   "date": "2026-10-02"
  },
  {
@@ -356,19 +317,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/QEC/Kernel/{Bridge,ExtractionWeld,Independence,LPPPM,LPWeight,LowerCorrect,MagicWeld,Refinement,Sensitivity,ShorBoard,SystemGaps,Timing}.lean",
-  "action": "archive",
-  "kind": "dead-module",
-  "evidence": "12 modules, 2,612 lines, each with zero Lean importers; FormalRV.lean imports them directly. Last touched 08-04 to 09-22. They are terminal study theorems of the predecessor Kernel program object. Six more (Adaptive, LocalInstr, Phases, Routing, plus the Shor* chain ShorD25/ShorIndexed/ShorGrounded/ShorFeasible/ShorResource feeding ShorBoard and Sensitivity) are used only by these leaves.",
-  "confidence": "medium",
-  "files": 12,
-  "lines": 2612,
-  "verdict": "confirmed-safe",
-  "references": "graph.json: all 12 have importers == [] and are tracked, unmodified, mtime 08-04..09-22. Corpus grep (scripts/, ftq_vm/, .github/, docs/, compiler/{lib,bin,test}+dune, lakefile.toml, claims.yaml, README/AGENTS/MachineSpectable) for module name, path and basename: no path or module hit. Only prose hits: docs/design/SYMBOLIC_ARITHMETIC_PLAN.md:928 names Kernel.Bridge/Refinement/MagicWeld as modules repaired in the 09-22 NExpr migration. FormalRV.lean imports each directly (lines must be removed). Safe for these 12 leaves only. Not searched: compiler/_scratch (forbidden) and other agents' scratch mirrors. Archiving drops them from the default target; if they must still compile after future NExpr/QEC syntax changes, nobody will notice breakage.",
-  "inventory": "shor-arith-qec-math",
-  "date": "2026-10-02"
- },
- {
   "paths": "FormalRV/QEC/Parametric/{Adversarial,LoopSound,PhysProgCorrect,RenderCheck,PhysProg,Render}.lean",
   "action": "review",
   "kind": "legacy",
@@ -378,19 +326,6 @@
   "lines": 1003,
   "verdict": "refuted-in-use",
   "references": "scripts/emitters/print_qec_program.lean:13 `import FormalRV.QEC.Parametric.Render` (live script entry point). scripts/checks/check_one_syntax_per_layer.py:111 lists PhysStmtS/PhysProgS from Parametric/PhysProg.lean. docs/maintenance/CONSOLIDATION_2026-09-29.md:211 and docs/design/SYMBOLIC_ARITHMETIC_PLAN.md:904,956 treat RenderCheck as a committed pin (`2^k^2`). No Lean importer outside the six (graph.json). Render and RenderCheck are in use (script + regression pin). PhysProg/PhysProgCorrect/Adversarial/LoopSound have no consumer but PhysProg is named in a check script's allowlist. The inventory's statement that EmitPhysExtraction/CheckNatPolyAgreement/CanonExprLines import QEC.Parametric is wrong: they import System.PhysicalLowering, QParamSpec.Parser, QParamQEC.IdxRead, Core.Symbolic.Canon; only print_qec_program.lean imports Parametric.",
-  "inventory": "shor-arith-qec-math",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/QEC/Semantics/{BatchSem,BatchWitness,LayerScheduleW,MixedAxisLoss,ProgramAdmission,SpaceColumn,SyscallInsertion}.lean",
-  "action": "review",
-  "kind": "dead-module",
-  "evidence": "7 modules, 1,628 lines; the first six have zero importers, and SyscallInsertion is used only by them. Root-only leaves, last touched 08-04 to 09-02.",
-  "confidence": "medium",
-  "files": 7,
-  "lines": 1628,
-  "verdict": "confirmed-safe",
-  "references": "graph.json: six have importers == []; SyscallInsertion <- ProgramAdmission only. Not reachable from outside the area. Text hits are prose only: docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md (BatchSem), docs/design/QEC_SURFACE_DESIGN.md and docs/history/refactoring/PROMPT_QEC_LANGUAGE.md (SpaceColumn). No hit in scripts/, compiler/, ftq_vm/, .github/. All tracked, unmodified, mtime 08-04..09-02. BatchSem imports Kernel.StmtSem, so it must move with the Kernel island. Two design docs would get stale references.",
   "inventory": "shor-arith-qec-math",
   "date": "2026-10-02"
  },
@@ -430,32 +365,6 @@
   "lines": 4806,
   "verdict": "needs-owner",
   "references": "graph.json: no transitive importer outside the 12; all tracked, unmodified, mtime 08-04..09-22 (none in the last 3 days). No hit in scripts/, compiler/, ftq_vm/, .github/, claims.yaml. docs/maintenance/CONSOLIDATION_2026-09-29.md:211,215 names ReadCellLowering as a pin and SweepDeferral as repaired; SYMBOLIC_ARITHMETIC_PLAN.md:929 names ReadCellLowering. CallFactorsLower imports Semantics/BaseCom/CircBaseComCongr, so it couples this island to the Semantics island. GE2021 lane (formalrv-71 / 46) should decide; scripts/checks/check_layering.py R10/R11 has a baseline keyed on GE2021.Adder.Layout / Runway.Layout module names that must stay valid.",
-  "inventory": "shor-arith-qec-math",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Shor/ProgramAdapters/{EflatCongr,SignedLoop,EraseH}.lean , ProgramAdapters/Workspace/Witness.lean , ProgramAdapters/Gidney2025/Program/{HoareDensity,SuperpositionLift}.lean",
-  "action": "review",
-  "kind": "dead-module",
-  "evidence": "6 modules, 1,168 lines, no consumer outside the area; EraseH is used only by other islands. HoareDensity was edited 09-30 (record-based cif repair), so it is maintained but unused.",
-  "confidence": "low",
-  "files": 6,
-  "lines": 1168,
-  "verdict": "needs-owner",
-  "references": "graph.json: no external transitive importer. HoareDensity is git-modified (_M), mtime 09-30, cited in docs/maintenance/GIDNEY2025_CLOSURE_2026-09-30.md and CONSOLIDATION_2026-09-29.md:214. EraseH mtime 09-29. No hit in scripts/compiler/ftq_vm/.github. HoareDensity and EraseH were edited within the 3-day window; uncommitted hunks exist in HoareDensity. EflatCongr, SignedLoop, Workspace/Witness, SuperpositionLift (mtime 08-04..08-14) have no reference anywhere and are the safest of the six.",
-  "inventory": "shor-arith-qec-math",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Shor/ProgramAdapters/Semantics/Core/{CircCostLoops,CircForRangeChannel,CircGround,CircHasCallFold,CircRunAtDenote,DenoteCongruence,CircLitSub,CircSubst}.lean , Semantics/BaseCom/{CircBaseComCPTP,CircBaseComCongr,RecordFragment}.lean , Semantics/Measured/CircUnitaryLine.lean , Semantics/Pair/CircPairFragment.lean",
-  "action": "review",
-  "kind": "other",
-  "evidence": "13 modules, 7,378 lines, no consumer outside the area in the import graph. Several were edited 09-29 to 10-01 (CircGround 1,722 lines, RecordFragment 1,765 lines), and CONSOLIDATION_2026-09-29.md lists them as installed and passing, so they are probably terminal results of in-flight lanes. Do not delete; ask the owners whether a consumer is planned.",
-  "confidence": "low",
-  "files": 13,
-  "lines": 7378,
-  "verdict": "needs-owner",
-  "references": "graph.json: only external importer is GE2021.CallFactorsLower <- CircBaseComCongr (itself an island). CircGround, RecordFragment, CircBaseComCPTP are git-modified (_M) with mtime 09-30/10-01; CircRunAtDenote, CircSubst, CircBaseComCongr, CircUnitaryLine, CircPairFragment mtime 09-29. scripts/checks/check_layering.py:204 has a tier pattern `*.CircCostLoops`. GIDNEY2025_CLOSURE_2026-09-30.md cites RecordFragment, CircPairFragment, CircBaseComCPTP. 8 of 13 touched in the last 3 days with uncommitted hunks: in flight. Consumers may exist in compiler/_scratch mirrors, which I was not allowed to search.",
   "inventory": "shor-arith-qec-math",
   "date": "2026-10-02"
  },
@@ -519,39 +428,6 @@
   "confidence": "",
   "verdict": "refuted-in-use",
   "references": "graph.json: FormalRV.QEC.Kernel.FactoryModel imports ShorFeasible and ShorResource; FactoryModel <- FormalRV.System.Machine, whose transitive importer closure is 1,737 modules (Audit/Gidney2025 Surface25 etc.). Chain ShorD25 -> ShorIndexed -> ShorResource -> ShorGrounded -> ShorFeasible -> FactoryModel is entirely live. Also MachineSpectable.md:649 cites FormalRV/QEC/Kernel/ShorResource.lean:192-194 and docs/design/SYSTEM_MODEL_ASSUMPTIONS.md cites FormalRV/QEC/Kernel/ShorIndexed.lean. The inventory's claim is false for all five. Only ShorBoard, Sensitivity, SystemGaps (leaves) and Routing (importer: ShorBoard only) are dead in that family. The proposal itself says to keep FactoryModel in place, which contradicts archiving Shor*.",
-  "inventory": "shor-arith-qec-math",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/QEC/Kernel/{Adaptive,LocalInstr,Phases,Routing}.lean (+ StabUpdate, StmtSem, which the inventory omitted)",
-  "action": "archive (via structure_proposal)",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "graph.json: Adaptive <- {MagicWeld, StmtSem}; Phases <- StmtSem; LocalInstr <- StabUpdate <- Phases; StmtSem <- {Kernel.LowerCorrect, QEC.Semantics.BatchSem}; Routing <- ShorBoard. Transitive external closure ends only in dead leaves. Not reachable from any module outside the area (my reachability pass lists 18 Kernel modules, including StabUpdate and StmtSem). No text hits in scripts/compiler/ftq_vm/.github. Only safe if archived together with LowerCorrect, MagicWeld, ShorBoard AND QEC/Semantics/BatchSem; the inventory's list omits StabUpdate and StmtSem, so its 31-module count is incomplete and moving the listed set alone would break imports.",
-  "inventory": "shor-arith-qec-math",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/QEC/LatticeSurgery/VerifiedMergedCode.lean",
-  "action": "review",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "graph.json importers == []; only text hit in the whole corpus is the import line in FormalRV.lean. Tracked, unmodified, mtime 09-05. 107 lines; negligible build cost. Not checked: FormalRV/QEC/LatticeSurgery/{README,ARCHITECTURE}.md prose.",
-  "inventory": "shor-arith-qec-math",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Shor/Program/QCLA.lean",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "confirmed-safe",
-  "references": "graph.json importers == []. scripts/probes/QCLASymbolicCostRSA.lean contains the string 'Shor.Program.QCLA' only in prose; it imports FormalRV.Shor.Program.GE2021QCLA (a different module, not in modules.tsv under Shor/Program, so that script may already be stale). The inventory's claim that the script imports Program.QCLA and CostSymDemo is wrong; the script does not need to be retired with them, but it should be checked on its own because its import target GE2021QCLA does not exist under FormalRV/Shor/Program (17 modules listed there).",
   "inventory": "shor-arith-qec-math",
   "date": "2026-10-02"
  },
@@ -752,32 +628,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Audit/Resource/Reports/{GENERATION_STATUS_20260920.json,*_CONTINUATION.json,THREE_PAPER_PIPELINE_CHECKPOINT.json}",
-  "action": "review",
-  "kind": "history-doc",
-  "evidence": "Dated snapshot and per-session continuation JSON (6 files) next to the current GENERATION_STATUS.json; the Audit README already calls the stored QPPM snapshots stale relative to the emitter. Check scripts/check_paper_generation.py before removing.",
-  "confidence": "low",
-  "files": 6,
-  "lines": null,
-  "verdict": "refuted-in-use",
-  "references": "THREE_PAPER_PIPELINE_CHECKPOINT.json is read at run time by FormalRV/Audit/GidneyEkera2021/Resource/Tools/check_execution_inputs.py:123-125 (takes `ge2021_system_attempt` sysprog/qec hashes). LOOP_RECORD_PRESERVATION_CONTINUATION.json is the 'current executable receipt' in docs/design/PAPER_PIPELINE_CONTINUATION.md:5 and Resource/PaperInputs/OCAML_RESOURCE_STATUS.md:47; INCOMING_RECORD_, NESTED_RECORD_, RECORD_SELECTION_CONTINUATION.json are linked from OCAML_RESOURCE_STATUS.md:68,78,79; RESOURCE_CONTINUATION.{json,md} from :92. GENERATION_STATUS_20260920.json is named by GENERATION_STATUS.json:141 (`previous_report`). scripts/check_paper_generation.py has no reference to any of them. Only GENERATION_STATUS_20260920.json is a plain superseded snapshot (one JSON field points at it). The checkpoint is a live tool input and must not move without editing check_execution_inputs.py. Most carry mtime 2026-10-02 08:41.",
-  "inventory": "audit-papers",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/Gidney2025/Semantic/Reports/History/{comparator-before-repair.json,HoareLoop4LoopCells.before-coherent-consumer.lean.txt}",
-  "action": "review",
-  "kind": "history-doc",
-  "evidence": "Before-repair snapshots kept inside the paper tree; CLEANUP_2026-09-19.md placed them there deliberately. Inventory only: folder is owned and in flight.",
-  "confidence": "low",
-  "files": 2,
-  "lines": null,
-  "verdict": "needs-owner",
-  "references": "Owned by formalrv-0e (FormalRV/Audit/Gidney2025/**). comparator-before-repair.json mtime 2026-10-02 08:41; the .lean.txt 2026-09-16. Reference search not run beyond the inventory's (owned tree, inventory only). Leave to the owner.",
-  "inventory": "audit-papers",
-  "date": "2026-10-02"
- },
- {
   "paths": "compiler/lib/prog_to_qppm/{ppmc,progc,passes,prog_check,ppm_ssa}.ml, compiler/lib/prog_to_qppm/pass_*.ml, compiler/lib/syntax/prog.ml",
   "action": "merge",
   "kind": "duplicate",
@@ -882,32 +732,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "scripts/_dbg.lean, scripts/_dbg2.lean, scripts/g25_wrap.py, scripts/probes/AdvVentAudit.lean, scripts/probes/AdvVentAudit2.lean",
-  "action": "delete",
-  "kind": "scratch",
-  "evidence": "Zero references anywhere. g25_wrap.py hardcodes a session scratchpad path (…/448b6f16-d487-4408-bbe2-3725f53b97f9/scratchpad). AdvVentAudit.lean and AdvVentAudit2.lean read g25_old.prog from that same dead scratchpad to re-measure commit 1a80ee5a. _dbg.lean and _dbg2.lean are debug dumps dated 08-25.",
-  "confidence": "high",
-  "files": 5,
-  "lines": 409,
-  "verdict": "done",
-  "references": "DONE 2026-10-02 by formalrv-83 (see docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md, status). Zero hits for each stem across .github, scripts, ftq_vm, compiler/{lib,bin,test,examples,*.md}, docs, notes, root files and all FormalRV .lean/.md/.py/.json. The hardcoded scratchpad .../448b6f16-d487-4408-bbe2-3725f53b97f9/scratchpad no longer exists (AdvVentAudit.lean:96, AdvVentAudit2.lean:97, g25_wrap.py:3), so none of the three can run. One mention inside compiler/_scratch/program-folders/agents/lean.report.md (a rewrite log). All five are tracked. The 10-02 08:41 mtime on AdvVentAudit*.lean is the stage-folder rewrite (readFile -> ProgramSource.readText, `70_Gidney2025` -> `Gidney2025`), not Gidney-owner work. They read FormalRV/Audit/Gidney2025/Gidney2025.prog, but only read it; tell formalrv-0e as a courtesy.",
-  "inventory": "vm-scripts-ci",
-  "date": "2026-10-02"
- },
- {
-  "paths": "scripts/probes/Probe*.lean (except those in the dead-import group), scripts/Refute*.lean, scripts/_DumpSysSpec.lean, scripts/probes/_ProbeBounds.lean, scripts/_ProbeSchedule.lean, scripts/_SweepCaps.lean, scripts/_WhereTime.lean, scripts/ge_probe_topcost.lean, scripts/ge_probe_topres.lean, scripts/probes/BisectMeasCounters.lean, scripts/probes/Census*.lean, scripts/probes/Measure*.lean, scripts/VerifyPlanNames.lean",
-  "action": "archive",
-  "kind": "scratch",
-  "evidence": "One-off diagnostics. About 45 have zero references; the rest appear only in Lean comments or history docs. Many read paths that no longer exist: FormalRV/QParamSpec/Corpus/** (ProbeBandRegression has 10 missing paths; CensusCompiledVsProved, MeasureRotMerge, MeasureRotMergeSoundness and ProbeRecRegress have 5 each), FormalRV/QEC/Examples (ProbeBatchDisjoint, ProbeGadgetRegisterArgs, ProbeResourceControl, ProbePPMColumn, ProbeQecRoundTrip, ProbeStabDecl), FormalRV/System/Exercises (the four _*.lean, ProbePaperArtifactsParse), FormalRV/PPM/Examples (ProbeQppmBind, ProbeQppmCensus, ProbeAuditPapers). Their imports all resolve to root-build modules, so they keep no extra Lean alive. Exceptions to keep: ProbeSpecPreflight.lean (1,937 lines, referenced by ProbeG25OnePrimeAdmissible.py and 3 Lean files) and ProbeG25OnePrimeAdmissible.py (in CI).",
-  "confidence": "medium",
-  "files": 75,
-  "lines": 6500,
-  "verdict": "unchecked",
-  "references": "",
-  "inventory": "vm-scripts-ci",
-  "date": "2026-10-02"
- },
- {
   "paths": "scripts/checks/system_ledger.tsv, scripts/checks/check_system_ledger.py",
   "action": "review",
   "kind": "legacy",
@@ -943,17 +767,6 @@
   "lines": null,
   "verdict": "confirmed-safe",
   "references": "`git ls-files | grep __pycache__` is empty; git check-ignore confirms .gitignore:20 and ftq_vm/.gitignore:1 cover them. Already untracked and ignored: nothing to do in git. Deleting from disk is harmless.",
-  "inventory": "vm-scripts-ci",
-  "date": "2026-10-02"
- },
- {
-  "paths": "scripts/probes/{BisectMeasCounters,CensusCompiledVsProved,MeasureRotMerge,ProbeBatchDisjoint,ProbeQecRoundTrip,ProbeRecRegress,ProbeResourceControl}.lean",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "uncertain",
-  "references": "Prose only: scripts/lean_checks/CheckCliffordsSurviveLowering.lean and docs/history/refactoring/PROMPT_QPARAMPPM_FRESH_SESSION.md (BisectMeasCounters); notes/PPM/ppm-compilation.tex (CensusCompiledVsProved); scripts/probes/MeasureRotMergeSoundness.lean (MeasureRotMerge); scripts/Probe{GadgetRegisterArgs,PPMColumn,RegistryBasis}.lean (ProbeBatchDisjoint); docs/history/refactoring/PROMPT_QEC_LANGUAGE.md (ProbeQecRoundTrip, ProbeResourceControl); FormalRV/Arithmetic/{HANDOFF_SPECS,PROGS}.md (ProbeRecRegress). No executable user. Safe to archive if the sibling probes that cite them go to the same place; ProbeRecRegress is named as a regression control in two Arithmetic handoff documents, so ask the Arithmetic owner.",
   "inventory": "vm-scripts-ci",
   "date": "2026-10-02"
  },
@@ -1008,32 +821,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Audit/{Babbush2026,Peng2022,Pinnacle,Xu2024,Gidney2025,GidneyEkera2021}/Semantic/Reports/PreviousOverview.md, FormalRV/Audit/Semantic/Reports/PreviousAuditOverview.md",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "Old per-paper READMEs preserved at the audit reorganisation. FormalRV/Audit/README.md says 'Earlier overviews are retained in Semantic/Reports as historical records'. The six PreviousOverview.md files have 58 of 81 links broken. For Babbush, Peng, Pinnacle and Xu, this file is the only content of Reports/ and the Semantic README links to it. Gidney2025's copy is under formalrv-0e ownership.",
-  "confidence": "medium",
-  "files": 7,
-  "lines": null,
-  "verdict": "needs-owner",
-  "references": "PreviousOverview: linked from GidneyEkera2021/Semantic/README.md; itself links into DesignReview_2026_09_04 and SESSION_HANDOFF_2026-07-22. PreviousAuditOverview: no referrer found anywhere (grep over FormalRV, docs, scripts, compiler, ftq_vm). Both mtime 10-01. PreviousAuditOverview.md is the one unreferenced file here and the safest to archive, but its 10-01 mtime puts it under the 3-day rule.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/Reports/{SESSION_HANDOFF_2026-07-22,AGENT_PROMPT_2026_09_24,GE2021_SEMANTIC_HANDOFF_2026_09_24,GE2021_CLOSE_PLAN}.md, FormalRV/Audit/GidneyEkera2021/Resource/Reports/GE2021_HANDOFF_2026_09_24.md, FormalRV/Audit/Semantic/Reports/{CHAIN_STATUS_PAPERS_HISTORY_2026_09_09,HANDOFF_CHAIN_PAPER_LANES}.md, FormalRV/Audit/Resource/Reports/{RESOURCE_CONTINUATION,THREE_PAPER_COMPILATION_CONTINUATION,CLEANUP}.md",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "Handoffs dated 07-22 to 09-24, superseded by docs/maintenance/CONSOLIDATION_2026-09-29.md and the layout / parity / Ekerå A.2 switches of 09-27 to 10-02. FormalRV/Audit/README.md still links THREE_PAPER_COMPILATION_CONTINUATION, so fix that link. Not individually read; classification is by name, date and the later closure records.",
-  "confidence": "low",
-  "files": 10,
-  "lines": null,
-  "verdict": "needs-owner",
-  "references": "All linked from GidneyEkera2021/Semantic/README.md or Resource/README.md. GE2021_SEMANTIC_HANDOFF_2026_09_24.md is also cited by GE2021_ASSERTION_INVENTORY_2026_09_24.md and GE2021_EKERA_A2_SWITCH_2026_09_28.md; AGENT_PROMPT by Audit/Semantic/Reports/CHAIN_STATUS_PAPERS.md. No code references. mtimes: 10-01, 10-02 (1,235 lines), 10-01, 10-01. GE2021_SEMANTIC_HANDOFF was modified today and is cited by the 09-28 Ekerå A.2 switch record; it reads as a live running handoff, not a superseded one. The inventory classified these by filename without reading them. GE2021 lane (a8/25) must decide.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
   "paths": "FormalRV/Arithmetic/HANDOFF_PROG_SWEEP.md, FormalRV/Arithmetic/HANDOFF_RESOURCE.md, FormalRV/Arithmetic/HANDOFF_SPECS.md, FormalRV/Shor/Program/{HANDOFF_GIDNEY2025,MERGE_PLAN}.md, FormalRV/Shor/GidneyInPlace/INPLACE_DISCHARGE_PLAN.md, FormalRV/QParamSpec/QParam/{PLAN_ARITHMETIC_PORT,PLAN_CORPUS_PROOFS,PROMPT_ARITHMETIC_PORT_AGENT,TRANSPLANT}.md, FormalRV/Examples/*/{HANDOFF,RESOURCE_HANDOFF,PROOF_AGENT_HANDOFF,MIXED_PLAN_NEXT,SOURCE_PLANS}.md",
   "action": "review",
   "kind": "history-doc",
@@ -1043,19 +830,6 @@
   "lines": 4200,
   "verdict": "unchecked",
   "references": "",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "docs/maintenance/CLEANUP_2026-09-19.md",
-  "action": "archive",
-  "kind": "history-doc",
-  "evidence": "A completed one-off cleanup record. Keep it as history; docs/README.md links it.",
-  "confidence": "high",
-  "files": 1,
-  "lines": 75,
-  "verdict": "confirmed-safe",
-  "references": "docs/README.md:13 only. No code reference. Moving it to docs/history requires updating docs/README.md:13; low value, leaving it is equally fine.",
   "inventory": "docs-knowledge",
   "date": "2026-10-02"
  },
@@ -1093,61 +867,6 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "FormalRV/Audit/Gidney2025/Semantic/Reports/PreviousOverview.md",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "needs-owner",
-  "references": "FormalRV/Audit/Gidney2025/Semantic/README.md links it. Owned by formalrv-0e (FormalRV/Audit/Gidney2025/**, in flight). Inventory only; do not touch.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/GidneyEkera2021/Semantic/Reports/SESSION_HANDOFF_2026-07-22.md",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "needs-owner",
-  "references": "scripts/validation/legacy/validate_prep_reconciliation.py:6 (docstring mention, under a 'legacy' folder, not a path read); GidneyEkera2021/Semantic/README.md; GidneyEkera2021/Semantic/Reports/PreviousOverview.md. mtime 09-19. Oldest and least contested of the set; safe to move to a History subfolder once the README link is updated. Listed as needs-owner only because the lane README indexes it.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/Semantic/Reports/{CHAIN_STATUS_PAPERS_HISTORY_2026_09_09,HANDOFF_CHAIN_PAPER_LANES}.md",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "needs-owner",
-  "references": "CHAIN_STATUS_PAPERS_HISTORY: linked from the current CHAIN_STATUS_PAPERS.md. HANDOFF_CHAIN_PAPER_LANES: no referrer found. Both mtime 10-02. Modified today. HANDOFF_CHAIN_PAPER_LANES is unreferenced, 69 lines.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Audit/Resource/Reports/{RESOURCE_CONTINUATION,THREE_PAPER_COMPILATION_CONTINUATION,CLEANUP}.md",
-  "action": "archive",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "THREE_PAPER_COMPILATION_CONTINUATION.md: FormalRV/Audit/README.md:69, FormalRV/Audit/Resource/PaperInputs/OCAML_RESOURCE_STATUS.md, and docs/maintenance/GIDNEY2025_COMPILE_HANDOFF_2026-10-01.md (a live handoff dated yesterday). RESOURCE_CONTINUATION.md: OCAML_RESOURCE_STATUS.md. CLEANUP.md: no referrer by the string 'Reports/CLEANUP'; mtime 10-02. THREE_PAPER_COMPILATION_CONTINUATION is cited by a current handoff, so it is not superseded in practice. CLEANUP.md was modified today (38 lines): someone is maintaining a cleanup record there; coordinate with that agent instead of archiving it.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Arithmetic/HANDOFF_{PROG_SWEEP,RESOURCE,SPECS}.md",
-  "action": "review",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "HANDOFF_RESOURCE.md: FormalRV/Arithmetic/Corpus/{CorpusArithResourceModAddChain,CorpusArithResourceModExp,CorpusArithResourceSmall}.lean (docstrings). HANDOFF_SPECS.md: FormalRV/Arithmetic/Corpus/CorpusArithModularAdder.lean. HANDOFF_PROG_SWEEP.md: only HANDOFF_SPECS.md. All mtime 10-01. Docstring citations from live corpus modules; these act as the design record for the Arithmetic corpus. Keep next to the code or move with a stub.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
   "paths": "FormalRV/QParamSpec/QParam/{PLAN_ARITHMETIC_PORT,PLAN_CORPUS_PROOFS,PROMPT_ARITHMETIC_PORT_AGENT,TRANSPLANT}.md",
   "action": "review",
   "kind": "",
@@ -1155,17 +874,6 @@
   "confidence": "",
   "verdict": "refuted-in-use",
   "references": "PLAN_ARITHMETIC_PORT.md: scripts/generators/build_arith_ledger.py:4,14,21,94,222; scripts/checks/check_arith_dead_code.py:17; scripts/checks/check_arith_progs.py:63 (printed in output); scripts/checks/check_arith_prog_pairing.py:4; scripts/checks/check_prog_no_dup_gadget.py:18,192 (printed); FormalRV/Arithmetic/Corpus/CorpusArithCuccaro.lean; FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean. TRANSPLANT.md: scripts/checks/check_arith_prog_pairing.py:15; Corpus/{CorpusArithCuccaro,CorpusArithGidney,CorpusArithModularAdder}.lean; FormalRV/Arithmetic/PROGS.md; FormalRV/Audit/CainXu2026/Semantic/Arithmetic/Adders/RelocAdder.lean; Audit/CainXu2026/Semantic/Preparation/Prep.lean. PLAN_CORPUS_PROOFS.md (mtime 10-02): PLAN_ARITHMETIC_PORT.md. PROMPT_ARITHMETIC_PORT_AGENT.md: no referrer. PLAN_ARITHMETIC_PORT and TRANSPLANT are the specification five checker scripts are written against (stage ids §S0, §S2, §S9 cited); they are current, not history. Only PROMPT_ARITHMETIC_PORT_AGENT.md is a candidate, and it was touched 10-01.",
-  "inventory": "docs-knowledge",
-  "date": "2026-10-02"
- },
- {
-  "paths": "FormalRV/Shor/Program/{HANDOFF_GIDNEY2025,MERGE_PLAN}.md, FormalRV/Shor/GidneyInPlace/INPLACE_DISCHARGE_PLAN.md",
-  "action": "review",
-  "kind": "",
-  "evidence": "",
-  "confidence": "",
-  "verdict": "refuted-in-use",
-  "references": "HANDOFF_GIDNEY2025.md: no referrer in *.lean/*.ml/*.py/*.yml/*.md under FormalRV, scripts, compiler/{lib,bin,test}, ftq_vm, .github, docs. MERGE_PLAN.md: only FormalRV/Shor/Program/{GIDNEY_PROGRAMS,LANGUAGE_RECONCILIATION}.md. INPLACE_DISCHARGE_PLAN.md: only FormalRV/Shor/GidneyInPlace/README.md. mtimes 07-26, 07-25, 06-22. Safe to archive (move, with the three Markdown links updated). HANDOFF_GIDNEY2025 describes the pre-.prog Lean-AST program and is not in formalrv-0e's declared area (that is FormalRV/Audit/Gidney2025/**). Re-checked 2026-10-05: linked from Shor/GidneyInPlace/README.md, Shor/Program/GIDNEY_PROGRAMS.md and LANGUAGE_RECONCILIATION.md. Not archived.",
   "inventory": "docs-knowledge",
   "date": "2026-10-02"
  },
@@ -1215,7 +923,7 @@
   "files": 24,
   "lines": null,
   "verdict": "unchecked",
-  "references": "",
+  "references": "2026-10-27: no library module imports Examples any more. The general declarations the library took from Examples moved into the library (QParamSpec/Basis/{RecordMixture,FlipCovariance,MinusKickback}, Basis/CostAlgebra cost_unrollAsc_head_rest, QParamSpecPPM/GateDictionary/RzDictionary rz_*_at), QParamBridge's DJ and Grover alias theorems moved to Examples/DJ/GadgetSpec and Examples/Grover/GadgetSpec, Placement names Oracles.exerciseGadgets, and the unused Examples imports were deleted. Still open: three library modules import Audit (Arithmetic/Corpus/CorpusArithCuccaro and QParamSpec/Basis/Readout/IQFTUniform import Audit.Textbook.Semantic.Composition.Proof; Descent/Passes/P2bContract/Clean imports Audit.Textbook.Semantic.Composition.ControlMatrixLift), and the program-file path literals. ",
   "inventory": "build-cost",
   "date": "2026-10-02"
  },
@@ -1250,7 +958,7 @@
   "evidence": "30 import edges from 24 core modules (FormalRV/QParamSpec.lean, QParamSpec/**, QParamSpecPPM/RzDictionary.lean, Arithmetic/Corpus/CorpusArith*.lean) into Examples/Audit.",
   "confidence": "",
   "verdict": "needs-owner",
-  "references": "Recomputed from graph.json: exactly 30 edges from 24 root-build core modules to 13 targets, matching the inventory, plus one from FormalRV._probe_g25prog. 292 root-build core modules have an Examples/Audit module in their import closure (QParamSpec 108, QParamSpecPPM 95, Descent 42, Arithmetic 25, Compile 15, QParamPPM 7). The count is correct, but the inventory missed a second coupling that an import-graph fix does not remove: core Lean reads Examples/Audit program files by path at elaboration time. FormalRV/QParamSpec/Programs.lean:79-87, ProgramsQ.lean:34-36, ParserCheck.lean:83-87, PathResolveCheck.lean:36-40 bind FormalRV/Examples/{DJ,Grover,MeasAdder,Lookup,Shor}/*Legacy.prog; QParamSpec/Core/SourceLoad.lean:44 hardcodes the 'FormalRV/Examples/' fallback prefix; QParamSpec/IndexedBandChecks.lean:75-77 reads the three Audit .prog files. In total 10 QParamSpec, 4 QParamSpecPPM, 4 Arithmetic, 1 QParamSys, 1 QParamQEC, 1 PPM files contain an Examples/ or Audit/ path literal. So 'core' cannot be made independent of the Examples directory by cutting imports alone. The targets (Grover/GadgetSpec with 27 direct importers, Textbook/Semantic/Composition/Proof at 9,294 lines) are shared by many lanes; this needs one owner and one shared build.",
+  "references": "2026-10-27: no library module imports Examples any more. The general declarations the library took from Examples moved into the library (QParamSpec/Basis/{RecordMixture,FlipCovariance,MinusKickback}, Basis/CostAlgebra cost_unrollAsc_head_rest, QParamSpecPPM/GateDictionary/RzDictionary rz_*_at), QParamBridge's DJ and Grover alias theorems moved to Examples/DJ/GadgetSpec and Examples/Grover/GadgetSpec, Placement names Oracles.exerciseGadgets, and the unused Examples imports were deleted. Still open: three library modules import Audit (Arithmetic/Corpus/CorpusArithCuccaro and QParamSpec/Basis/Readout/IQFTUniform import Audit.Textbook.Semantic.Composition.Proof; Descent/Passes/P2bContract/Clean imports Audit.Textbook.Semantic.Composition.ControlMatrixLift), and the program-file path literals. Recomputed from graph.json: exactly 30 edges from 24 root-build core modules to 13 targets, matching the inventory, plus one from FormalRV._probe_g25prog. 292 root-build core modules have an Examples/Audit module in their import closure (QParamSpec 108, QParamSpecPPM 95, Descent 42, Arithmetic 25, Compile 15, QParamPPM 7). The count is correct, but the inventory missed a second coupling that an import-graph fix does not remove: core Lean reads Examples/Audit program files by path at elaboration time. FormalRV/QParamSpec/Programs.lean:79-87, ProgramsQ.lean:34-36, ParserCheck.lean:83-87, PathResolveCheck.lean:36-40 bind FormalRV/Examples/{DJ,Grover,MeasAdder,Lookup,Shor}/*Legacy.prog; QParamSpec/Core/SourceLoad.lean:44 hardcodes the 'FormalRV/Examples/' fallback prefix; QParamSpec/IndexedBandChecks.lean:75-77 reads the three Audit .prog files. In total 10 QParamSpec, 4 QParamSpecPPM, 4 Arithmetic, 1 QParamSys, 1 QParamQEC, 1 PPM files contain an Examples/ or Audit/ path literal. So 'core' cannot be made independent of the Examples directory by cutting imports alone. The targets (Grover/GadgetSpec with 27 direct importers, Textbook/Semantic/Composition/Proof at 9,294 lines) are shared by many lanes; this needs one owner and one shared build.",
   "inventory": "build-cost",
   "date": "2026-10-02"
  },

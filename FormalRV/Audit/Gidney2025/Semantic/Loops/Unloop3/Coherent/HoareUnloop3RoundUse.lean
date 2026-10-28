@@ -1,12 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfBRow
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVentFullRow
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 
 /-!
-The round's callee rows read by a caller, from their parsed rows only. The coherent
-half rows (`ha_blockAt`, `hb_blockAt`) act on the pair of any two of their members; the vent's
-full-register row (`HoareVentFull.blockAt`) acts on the pair of any two labels carrying its
-record word, multiplying by the two signs. No callee body is read.
+# Round's callee rows read by a caller
+
+This module reads the round's callee rows from their parsed rows only. The coherent half rows (`ha_blockAt`,
+`hb_blockAt`) act on the pair of any two of their members (`rowA_members`, `rowB_members`); the vent's
+full-register row (`HoareVentFull.blockAt`) acts on the pair of any two labels carrying its record word,
+multiplying by the two signs (`rowV_members`). No callee body is read.
 -/
 
 set_option autoImplicit false
@@ -62,7 +64,7 @@ theorem vOutA_apply (v : String → Nat) (tanf : Nat → Nat) (g : Nat → ℂ) 
       f_to_vec (v "dim") (hLab v p.1 p.2.1 p.2.2 (accN v tanf p.2.1 p.2.2 (v "W3b"))) := by
   simp [vOutA, LinearMap.sum_apply]
 
-/-- ★ The HalfA row on its whole family at one amplitude table. -/
+/-- The HalfA row on its whole family at one amplitude table. -/
 theorem rowA_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -119,7 +121,7 @@ theorem hEnc_injective (v : String → Nat) (p q : Nat × Nat × Nat) (hp : p �
   have e3 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he2)
   exact Prod.ext e1 (Prod.ext e2 e3)
 
-/-- ★ The HalfA row on the pair of any two of its members. -/
+/-- The HalfA row on the pair of any two of its members. -/
 theorem rowA_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -184,7 +186,7 @@ theorem vOutB_apply (v : String → Nat) (tanf : Nat → Nat) (g : Nat → ℂ) 
           (accNB v tanf p.2.2.2 p.2.1 p.2.2.1 (v "W3b"))) := by
   simp [vOutB, LinearMap.sum_apply, smul_smul]
 
-/-- ★ The HalfB row on its whole family at one amplitude table. -/
+/-- The HalfB row on its whole family at one amplitude table. -/
 theorem rowB_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -246,7 +248,7 @@ theorem hbEnc_injective (v : String → Nat) (p q : Nat × Nat × Nat × Nat) (h
   have e4 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel he3)
   exact Prod.ext e1 (Prod.ext e2 (Prod.ext e3 e4))
 
-/-- ★ The HalfB row on the pair of any two of its members, with their phase products. -/
+/-- The HalfB row on the pair of any two of its members, with their phase products. -/
 theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -287,8 +289,8 @@ theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
 
 /-! ### The vent on labels carrying its record word -/
 
-open HoareVentFull (lab inK outK draft_assumes draft_ensures wires_rest)
-open HoareVent (Values Geometry)
+open HoareVentFull (inK outK draft_assumes draft_ensures wires_rest)
+open HoareVent (Values Geometry lab)
 
 noncomputable def vInV (v : String → Nat) :
     (Nat → ℂ) →ₗ[ℂ] Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ :=
@@ -297,9 +299,9 @@ noncomputable def vInV (v : String → Nat) :
 noncomputable def vOutV (v : String → Nat) :
     (Nat → ℂ) →ₗ[ℂ] Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ :=
   ∑ z ∈ Finset.range (2 ^ v "dim"), (LinearMap.proj z).smulRight
-    (((-1 : ℂ) ^ HoareVentFull.cnt v z (v "width")) • f_to_vec (v "dim") (lab v z))
+    (((-1 : ℂ) ^ HoareVent.cnt v z (v "width")) • f_to_vec (v "dim") (lab v z))
 
-/-- ★ The vent row on its whole family at one amplitude table (it names every wire). -/
+/-- The vent row on its whole family at one amplitude table (it names every wire). -/
 theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Geometry v) (g : Nat → ℂ) :
     c_eval (HoareVent.command v) (vInV v g * (vInV v g)ᴴ) = vOutV v g * (vOutV v g)ᴴ := by
@@ -310,23 +312,23 @@ theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   have hout := HoareVentFull.family_density F cc v hvc h true
   simp only [Bool.false_eq_true, if_false, if_true] at hin hout
   have hvec1 : vInV v g = ∑ z ∈ Finset.range (2 ^ v "dim"),
-      HoareVentFull.coef cc v false z • f_to_vec (v "dim") (lab v z) := by
+      HoareVent.coef cc v false z • f_to_vec (v "dim") (lab v z) := by
     simp only [vInV, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, HoareVentFull.coef]
+      LinearMap.proj_apply, HoareVent.coef]
     refine Finset.sum_congr rfl (fun z _ ↦ ?_)
     simp [cc, Ctx.lookupAmp]
   have hvec2 : vOutV v g = ∑ z ∈ Finset.range (2 ^ v "dim"),
-      HoareVentFull.coef cc v true z • f_to_vec (v "dim") (lab v z) := by
+      HoareVent.coef cc v true z • f_to_vec (v "dim") (lab v z) := by
     simp only [vOutV, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
-      LinearMap.proj_apply, HoareVentFull.coef, smul_smul]
+      LinearMap.proj_apply, HoareVent.coef, smul_smul]
     refine Finset.sum_congr rfl (fun z _ ↦ ?_)
     simp [cc, Ctx.lookupAmp]
   have hv1 : vInV v g * (vInV v g)ᴴ =
-      superOf (v "dim") (Finset.range (2 ^ v "dim")) (HoareVentFull.coef cc v false)
+      superOf (v "dim") (Finset.range (2 ^ v "dim")) (HoareVent.coef cc v false)
         (lab v) := by
     rw [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket, hvec1]
   have hv2 : vOutV v g * (vOutV v g)ᴴ =
-      superOf (v "dim") (Finset.range (2 ^ v "dim")) (HoareVentFull.coef cc v true)
+      superOf (v "dim") (Finset.range (2 ^ v "dim")) (HoareVent.coef cc v true)
         (lab v) := by
     rw [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket, hvec2]
   have hA : AssertionHolds l3Defs (F + 2) cc (v "dim") draftVent.assumes
@@ -347,12 +349,12 @@ theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   rw [hE, hv2, ← hout]
   rfl
 
-/-- ★ The vent row on the pair of any two of its members: the two record-word signs. -/
+/-- The vent row on the pair of any two of its members: the two record-word signs. -/
 theorem rowV_members (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Geometry v) (z z' : Nat) (hz : z < 2 ^ v "dim") (hz' : z' < 2 ^ v "dim") :
     c_eval (HoareVent.command v) (outerOf (v "dim") (lab v z) (lab v z')) =
-      ((-1 : ℂ) ^ HoareVentFull.cnt v z (v "width") *
-        star ((-1 : ℂ) ^ HoareVentFull.cnt v z' (v "width"))) •
+      ((-1 : ℂ) ^ HoareVent.cnt v z (v "width") *
+        star ((-1 : ℂ) ^ HoareVent.cnt v z' (v "width"))) •
         outerOf (v "dim") (lab v z) (lab v z') := by
   have hc := marginal_pair_of_pure_family (HoareVent.command v) [] (vInV v) (vOutV v)
     (fun g ↦ by rw [forgetRest_nil, forgetRest_nil]; exact rowV_family F c v hv h g)

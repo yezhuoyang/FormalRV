@@ -2,10 +2,19 @@ import FormalRV.QPE.PhaseKickback
 import FormalRV.QPE.QPEAmplitude
 import FormalRV.QFT.IQFTDefinitions
 import FormalRV.QFT.IQFTRecursiveArbitrary
--- QPE-on-modmult-eigenstate theorems relocated here (2026-06-10) out of
--- IQFTRecursiveArbitrary: `QPE_var_lsb_on_modmult_eigenstate`,
--- `orbit_decomposition_combined_matrix`, etc.
 import FormalRV.Shor.PostQFT.QPEModmultEigenstate
+
+/-!
+# QPE on the orbit superposition and the closure of `QPE_MMI_correct`
+
+This module applies the LSB-first QPE circuit `QPE_var_lsb` to the Shor initial state written as the
+`(1/√r)`-weighted sum of combined modular-multiplier eigenstates (`QPE_var_lsb_on_orbit_sum`,
+`QPE_var_lsb_on_Shor_initial_raw`) and identifies the result with the orbit state
+(`Shor_final_state_lsb_eq_shor_orbit_state`). From that state equality,
+`qpe_semantics_measurement_eq_from_lsb` discharges the QPE-semantics hypothesis of
+`QPE_MMI_correct_modulo_qpe_semantics`, giving the theorem `QPE_MMI_correct` (the probability of
+measuring `s_closest m k r` is at least `4/(π² r)`). It then states `Shor_correct_var` on top of it.
+-/
 
 namespace FormalRV.SQIRPort
 open FormalRV.Framework
@@ -148,22 +157,21 @@ theorem Shor_final_state_lsb_eq_shor_orbit_state
   exact QPE_var_lsb_on_Shor_initial_raw a r N hmanc hm h_r_pos h_arN h_min h_N h_N_lt h_N_pos
     f h_modmul h_wt_all
 
-/-! ### Final closure: replacing the `QPE_MMI_correct` axiom
+/-! ### Final closure: `QPE_MMI_correct`
 
-The LSB-pipeline state equality `Shor_final_state_lsb_eq_shor_orbit_state`
-combined with the design change to `Shor_final_state` (which now uses
-`QPE_var_lsb` — see Shor.lean) unlocks the closure of `QPE_MMI_correct`.
+The LSB-pipeline state equality `Shor_final_state_lsb_eq_shor_orbit_state`,
+with `Shor_final_state` defined via `QPE_var_lsb`
+(`FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/ShorStatesAndHeadlineStatements.lean`),
+closes `QPE_MMI_correct`.
 
-The new theorem chain:
+The theorem chain:
 1. `qpe_semantics_measurement_eq_from_lsb`: discharges the
    `h_qpe_semantics` hypothesis of `QPE_MMI_correct_modulo_qpe_semantics`.
-2. `theorem QPE_MMI_correct`: replaces the deleted axiom of the same name.
-3. `theorem Shor_correct_var`: re-declares the (now axiom-free) Shor
-   correctness theorem in this file (moved from Shor.lean since it
-   depends on the new theorem).
-4. `theorem Shor_correct`: re-declares the specialised version. -/
+2. `theorem QPE_MMI_correct`.
+3. `theorem Shor_correct_var`: the axiom-free Shor correctness theorem,
+   stated here because it depends on `QPE_MMI_correct`. -/
 
-/-- **`h_qpe_semantics` discharge.** With `Shor_final_state` now defined
+/-- **`h_qpe_semantics` discharge.** With `Shor_final_state` defined
 via `QPE_var_lsb`, the LSB-pipeline state equality
 `Shor_final_state_lsb_eq_shor_orbit_state` reduces it to a `QState.cast`
 of `shor_orbit_state`, and `prob_partial_meas_cast` strips the cast. -/
@@ -191,7 +199,7 @@ theorem qpe_semantics_measurement_eq_from_lsb
     simp at h_Nsq_lt
     omega
   have hmanc : 0 < m + (n + anc) := by omega
-  -- Shor_final_state and Shor_final_state_lsb are rfl-equal after the design change.
+  -- `Shor_final_state` and `Shor_final_state_lsb` are rfl-equal.
   have h_state_eq : Shor_final_state m n anc f
       = QState.cast (by rw [pow_add, pow_add, mul_assoc])
           (shor_orbit_state a r N m n anc) := by
@@ -202,9 +210,9 @@ theorem qpe_semantics_measurement_eq_from_lsb
       (fun i hi => h_wt i hi)
   rw [h_state_eq, prob_partial_meas_cast]
 
-/-- **HEADLINE: `QPE_MMI_correct` (theorem replacing the axiom).** Same
-statement as the deleted axiom; proof chains through
-`QPE_MMI_correct_modulo_qpe_semantics` (in Shor.lean) +
+/-- **HEADLINE: `QPE_MMI_correct`.** The proof chains through
+`QPE_MMI_correct_modulo_qpe_semantics`
+(`FormalRV/Shor/MainAlgorithm/SuccessProbability/QPEEigenstateAndDimCast.lean`) +
 `qpe_semantics_measurement_eq_from_lsb` (above). -/
 theorem QPE_MMI_correct
     (a r N m n anc k : Nat) (f : Nat → FormalRV.SQIRPort.BaseUCom (n + anc))
@@ -218,9 +226,8 @@ theorem QPE_MMI_correct
   apply QPE_MMI_correct_modulo_qpe_semantics a r N m n anc k f h_basic h_mmi h_wt h_k_lt
   exact qpe_semantics_measurement_eq_from_lsb a r N m n anc k f h_basic h_mmi h_wt
 
-/-- **`Shor_correct_var`** (Coq: `Shor.v:1193`). Re-declared in PostQFT
-since `Shor.lean`'s version was deleted along with the axiom. Now
-uses the proved `QPE_MMI_correct` theorem instead of the axiom. -/
+/-- **`Shor_correct_var`** (Coq: `Shor.v:1193`), from the proved
+`QPE_MMI_correct` theorem. -/
 theorem Shor_correct_var
     (a r N m n anc : Nat) (u : Nat → FormalRV.SQIRPort.BaseUCom (n + anc))
     (h_basic : BasicSetting a r N m n)
@@ -230,12 +237,10 @@ theorem Shor_correct_var
   Shor_correct_var_conditional a r N m n anc u h_basic h_modmul h_wt
     (fun a' r' N' m' n' anc' k' f' h_b h_m h_w h_k =>
       QPE_MMI_correct a' r' N' m' n' anc' k' f' h_b h_m h_w h_k)
-    (fun r' N' h_pos h_le => phi_n_over_n_lowerbound r' N' h_pos h_le)
+    (fun r' N' h_pos h_le => phi_n_over_n_lowerbound_proved r' N' h_pos h_le)
 
--- (removed 2026-06-09) Deprecated `theorem Shor_correct` deleted together with
--- the placeholder axioms `f_modmult_circuit{,_MMI,_uc_well_typed}` it consumed.
 -- The verified, axiom-free headline is
--- `FormalRV.BQAlgo.Shor_correct_verified_no_modmult_axioms` (SQIR-faithful
+-- `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms` (SQIR-faithful
 -- modular multiplier); the oracle-parametric statement is `Shor_correct_var`.
 
 end FormalRV.SQIRPort

@@ -11,7 +11,7 @@ the compile, and a refusal fails that paper: C2, C4, K4-K6, C6 capacity, and the
 L1-L3. Each paper writes into DIR/<paper>/:
   - `<paper>.sysprog`, the listing, as one file;
   - `out.txt` and `err.txt`, the checker report and the phase timings;
-  - with `--dump`, `<paper>.dump` for `compiler/test/sysc_listing_replay` (the C6 dependence and
+  - with `--dump`, `<paper>.dump` for `compiler/tools/sysc_listing_replay` (the C6 dependence and
     span checks and the mutation controls run from it).
 
 Nothing is installed. Replacing an artifact under FormalRV/Audit needs the owner's agreement, and a

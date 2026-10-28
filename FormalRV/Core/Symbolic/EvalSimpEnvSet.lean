@@ -1,17 +1,17 @@
-/-
-  FormalRV.Core.Symbolic.EvalSimpEnvSet — the members of the opt-in companion set `nexpr_env`.
-
-  Import this module (not just `EvalSimpEnv.lean`) to use `simp only [nexpr_eval, nexpr_env, …]`.
-
-  ★ The three variable-lookup lemmas at the end are the ones SIX modules used to prove for
-  themselves (`Ex1_ParallelH`, `ExH_QFT`, `GateLangLemmas`, `Grover/Depth`, two Gidney audit
-  modules), each under its own name: a `cons` of a DIFFERENT name is skipped, a `cons` of the SAME
-  name shadows, an unbound name reads `0`.  Stated once here on the carrier for the
-  association-list environment, and members of the set, so a loop-extended environment
-  (`("j", k) :: env`) is discharged by the set alone.
--/
 import FormalRV.Core.Symbolic.EvalSimpEnv
 import FormalRV.Core.Symbolic.NExpr
+
+/-!
+# Members of the `nexpr_env` companion simp set
+
+This module tags the members of the opt-in simp set `nexpr_env`; import it, not just `EvalSimpEnv.lean`, to use
+`simp only [nexpr_eval, nexpr_env, …]`. The members are the `ScalarEnv` lookup and update lemmas
+(`ScalarEnv.get_varEnv`, `ScalarEnv.get_fun`, …), the `List.find?`/`Option.getD` lookup lemmas, the offset
+identities `Nat.zero_add`, `Nat.add_zero`, `Nat.sub_zero`, and the variable-lookup lemmas it proves on the
+association-list environment: `NExpr.eval_var_cons_ne` (a binding of a different name is skipped),
+`NExpr.eval_var_cons_self` (a binding of the same name shadows) and `NExpr.eval_var_nil`. It also proves
+`NExpr.eval_var_unbound` (an unbound name reads `0`), which is not a member of the set.
+-/
 
 namespace FormalRV.Symbolic
 

@@ -1,10 +1,15 @@
 import FormalRV.Compile.Extraction.DirectExtraction
 import FormalRV.Compile.System.Protocol.SystemSurgeryQuantum
 
-/-! Source-linked direct extraction for signed and non-CSS stabilizer rows.
-Reuse the surgery token/word recognizer and its complete ordered measurement instrument.
-The physical service implementation and noise correction remain separate machine contracts.
+/-!
+# Source-linked direct extraction for signed and non-CSS rows
+
+This module links direct extraction for signed and non-CSS stabilizer rows to its source (`layout`,
+`expected`, `binding`, `check`). It reuses the surgery token/word recognizer and its complete ordered
+measurement instrument (`checked`, `aligned`, `checked_branch`). The physical service implementation and
+noise correction remain separate machine contracts.
 -/
+
 namespace FormalRV.Compile.SignedExtraction
 open FormalRV.System.SysProg FormalRV.QEC.Parametric FormalRV.QParamSpecSys
 open FormalRV.QParamQEC.Syntax (File CodeBlock CodeOper)

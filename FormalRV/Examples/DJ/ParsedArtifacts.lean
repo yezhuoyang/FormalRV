@@ -2,8 +2,11 @@ import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Surface.FromQppm
 
 /-!
-The parsed DJ source and target, independent of any compiler-correctness claim. Keeping their
-original namespace preserves the constants used by gadget and specification proofs.
+# Parsed Deutsch–Jozsa source and target artifacts
+
+This module parses the DJ source `DJ.prog` into `djProgC` and the compiled target `DJ.qppm` into
+`djQppm`, independent of any compiler-correctness claim. Keeping their original namespace
+`ArtifactIsTheCompilation` preserves the constants used by gadget and specification proofs.
 -/
 
 set_option autoImplicit false

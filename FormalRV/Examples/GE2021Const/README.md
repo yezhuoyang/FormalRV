@@ -7,7 +7,7 @@ targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 This directory compiles and certifies the actual `cPrepConst` gadget from the GE2021 paper
 input. The source body, scalar formals and declared totals are copied exactly by
-`compiler/test/ge2021_component.ml`; only the enclosing family extents are specialized to a
+`compiler/tools/ge2021_component.ml`; only the enclosing family extents are specialized to a
 standalone caller. The copied code is checked as the distance-27 surface code.
 
 The witness is `addBase=0, cst=5, n=3, dataBlocks=3`. The machine is copied unchanged from
@@ -35,7 +35,7 @@ dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Const
 
 refuses it with `GADGET_BUDGET`: the VM charges `cPrepConst` the address range of the data
 qubits it touches, 2,161 qubits (`data[0]` to `data[2160]`), against the 81 (`n * 27`) that its
-contract declares. The Python VM (`python -m ftq_vm run-sysprog`) admits the listing at 2,187 qubits
+contract declares. The Python VM (`python3 -m ftq_vm run-sysprog`) admits the listing at 2,187 qubits
 and 120 ns.
 
 The next paper component, `readout`, now compiles its atomic 19,656-bit decode with a parametric

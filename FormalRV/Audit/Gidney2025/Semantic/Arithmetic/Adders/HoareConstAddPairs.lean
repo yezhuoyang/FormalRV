@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 
 /-!
-The placed constant adders' parsed rows on pairs of labels. Polarizing the row at four amplitude
-tables gives every off-diagonal pair of family members; any label whose ancilla rails and record
-band are clean is a family member below `dim`, so the row acts on such pairs from the row alone.
+# Placed constant-adder rows on pairs of labels
+
+This module applies the placed constant adders' parsed rows to pairs of labels. Polarizing the row at four
+amplitude tables gives every off-diagonal pair of family members (`row_on_tables`, `row_on_members`); any
+label whose ancilla rails and record band are clean is a family member below `dim` (`canonical`,
+`canonical_mem`, `labIn_canonical`), so the row acts on such pairs from the row alone (`row_on_clean`).
 -/
 
 set_option autoImplicit false
@@ -183,7 +186,7 @@ theorem canonical_labIn (masked : Bool) (dim off W cb flag : Nat)
     unfold labIn
     rw [if_pos (by omega), if_pos (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega]
 
-/-- ★ The placed row on the pair of any two clean labels; the output labels are the member
+/-- The placed row on the pair of any two clean labels; the output labels are the member
 outputs at the labels' family indices. -/
 theorem row_on_clean (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
     (hv : Values c dim off W cb d flag) (h : LayoutAt masked dim off W cb flag)
@@ -199,10 +202,10 @@ theorem row_on_clean (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
         (labOut masked off W cb flag d pg.1 pg.2.1 pg.2.2)) := by
   intro pf pg
   have ef : f_to_vec dim f = f_to_vec dim (labIn masked off W cb flag pf.1 pf.2.1 pf.2.2) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦
+    f_to_vec_congr _ _ _ (fun w hw ↦
       (labIn_canonical masked dim off W cb flag h f hf w hw).symm)
   have eg : f_to_vec dim g = f_to_vec dim (labIn masked off W cb flag pg.1 pg.2.1 pg.2.2) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun w hw ↦
+    f_to_vec_congr _ _ _ (fun w hw ↦
       (labIn_canonical masked dim off W cb flag h g hg w hw).symm)
   have hm := row_on_members masked F c dim off W cb d flag hv h pf pg
     (canonical_mem masked dim off W flag f) (canonical_mem masked dim off W flag g) rs hrs C hB

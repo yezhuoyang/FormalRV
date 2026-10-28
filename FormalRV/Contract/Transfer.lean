@@ -1,35 +1,23 @@
-/-
-  FormalRV.Contract.Transfer
-  ──────────────────────────
-  The lemmas ABOUT the obligations — kept out of `Contract.Obligation` so that a
-  module may import an obligation without importing one line of proof.
-
-  Three families, each of which is the reason the vocabulary is worth sharing:
-
-  1. **Transport along agreement** (§2).  A weld, a compiler-correctness
-     theorem or a refinement produces `SameAction`; every semantic obligation
-     rides it, in either direction and ACROSS IRs.  This is the contract-level
-     form of the "pointwise agreement lifts the headline" workhorse that
-     `REFACTOR_PLAN_SPEC_DRIVEN.md` B1.9 asks for at the `f`-seam: prove the
-     action once, and the functional and workspace certificates follow without
-     re-deriving anything.
-
-  2. **Sequential composition** (§4).  A pipeline of certified stages is
-     certified.  Stated over the `Sequential` law rather than over one IR's
-     `seq` constructor, so it serves `Gate.seq`, `Circ.seq` and `Com.useq`
-     alike.
-
-  3. **Precondition weakening** (§1).  A consumer whose call site satisfies a
-     STRONGER condition may still use the certificate.  Trivial, and needed
-     constantly, so it is proved once rather than re-`intro`d everywhere.
-
-  What deliberately does NOT transfer, recorded as machine-checked absence
-  rather than as prose: `CostBound`, `LayoutSafe` and `SpaceBound` do not
-  descend along a refinement — they are properties of the emitted TERM, not of
-  its action, and refining to a cheaper or differently-shaped circuit is the
-  entire point.  See §3.
--/
 import FormalRV.Contract.Obligation
+
+/-!
+# Laws of the contract obligations
+
+This module proves the lemmas about the obligations of `Contract.Obligation`, kept apart so that an
+obligation can be imported without any proof. It covers precondition weakening
+(`FunctionalCorrect.mono_pre` and the other `mono_pre` lemmas), reindexing along `Interp.comap`,
+transport of the semantic obligations along `SameAction`, sequential and fold composition
+(`functionalCorrect_seq`, `invariant_foldRun`), and the cost algebra (`CostBound.seq`, `ExactCost.seq`).
+`cost_does_not_descend_along_refines` records that cost does not descend along a refinement. For compiler
+certificates it proves `CompilerRules.sound`, `CompilesTo.comp`, `Anchored.comp`,
+`erasing_compiler_is_not_anchored` and `ApproxCompiles.trans`.
+
+Transport along `SameAction` works in either direction and across IRs, so a weld, compiler
+correctness theorem or refinement carries every semantic obligation without re-derivation.
+Sequential composition is stated over the `Sequential` law, not one IR's `seq`, so it serves
+`Gate.seq`, `Circ.seq` and `Com.useq` alike. `CostBound`, `LayoutSafe` and `SpaceBound` are
+properties of the emitted term, not of its action, so none of them descends along a refinement.
+-/
 
 namespace FormalRV.Contract
 
@@ -84,13 +72,10 @@ theorem CostBound.mono_pre {P : Type x} [LE P] {model : CostModel C P}
     CostBound model Pre' impl b :=
   fun c hc => h c (hp c hc)
 
-/-- **`ExactCost` weakens along the precondition** — the one obligation that was missing a
-`mono_pre`, while three live certificates needed it.
+/-- **`ExactCost` weakens along the precondition**, like every sibling obligation.
 
-`CircEGateRail.lean` ships `segProg_exactCost_tcount` / `_numCCX` / `_gidney`, each stated at
-`Pre := fun _ => True` because that is what `by decide` on a concrete circuit gives, and there was
-no way to move any of them to a real call-site precondition.  Every sibling obligation had this
-lemma; `ExactCost` did not. -/
+A certificate proved by `by decide` on a concrete circuit is stated at `Pre := fun _ => True`;
+this lemma moves it to a real call-site precondition. -/
 theorem ExactCost.mono_pre {P : Type x} {model : CostModel C P}
     {Pre Pre' : Cfg → Prop} {impl : Cfg → C} {p : P}
     (h : ExactCost model Pre impl p) (hp : ∀ c, Pre' c → Pre c) :
@@ -119,7 +104,7 @@ theorem PreservesInvariant.imp {φ : Interp Cfg C S} {Pre : Cfg → Prop}
     PreservesInvariant φ Pre inv' impl :=
   fun c hc => hi c _ hc (h c hc)
 
-/-! ## §1b. CONFIGURATION REINDEXING
+/-! ## §1b. Configuration reindexing
 
 The third structural dimension, and the one the layer was missing.  §1 moves the
 PRECONDITION and §2 moves the INTERPRETATION; neither moves a certificate
@@ -354,7 +339,7 @@ theorem ancillaRestored (h : SameAction φ₁ φ₂ Pre i₁ i₂)
 
 end SameAction
 
-/-! ### §2b. Transport along agreement MODULO A STATE PROJECTION
+/-! ### §2b. Transport along agreement modulo a state projection
 
 `SameAction` equates two `run` functions, so it needs both interpretations to
 share one state type.  The repo's real cross-IR seams do not: the program
@@ -369,7 +354,7 @@ invariant composed with `π`, and the roles come along via `WorkspaceRoles.pull`
 `SameAction` is recovered at `π = id` (`sameAction_iff_simulatesVia_id`), so
 this generalises the §2 rail rather than duplicating it.
 
-★ SCOPE, by construction: only obligations that FACTOR THROUGH `π` transport.
+SCOPE, by construction: only obligations that FACTOR THROUGH `π` transport.
 An obligation about the part of the fine state `π` forgets — a measured outcome
 in the classical register, a feed-forward decision — is outside the image of
 `WorkspaceRoles.pull` and cannot be stated here, let alone proved.  That is the
@@ -500,7 +485,7 @@ theorem ancillaRestored {roles : WorkspaceRoles Cfg S} (h : Refines φ Pre high 
 
 end Refines
 
-/-! ## §3. What does NOT descend — the asymmetry, machine-checked
+/-! ## §3. What does not descend — the asymmetry, machine-checked
 
 `CostBound`, `LayoutSafe` and `SpaceBound` are properties of the emitted term,
 not of its action, so a refinement carries none of them.  Rather than say so in
@@ -555,9 +540,8 @@ theorem functionalCorrect_seq {Pre : Cfg → Prop} {mid : Cfg → S}
 /-- **Composition of two independently certified stages.**  The form a caller
 actually has: stage 2 was certified in its OWN interpretation `ψ` (same IR,
 same action, its own declared entry state), and stage 1's exit state is
-precisely that declared entry state.  This is the composition rule the
-program-level theorems in `REFACTOR_PLAN_SPEC_DRIVEN.md` B1.6 need — neither
-stage's proof mentions the other. -/
+precisely that declared entry state.  This is the composition rule
+program-level theorems need — neither stage's proof mentions the other. -/
 theorem functionalCorrect_seq_of_stages {ψ : Interp Cfg C S} {Pre : Cfg → Prop}
     {decode : Cfg → S → V} {eval : Cfg → V} {i₁ i₂ : Cfg → C}
     (hrun : ψ.run = φ.run)
@@ -589,7 +573,7 @@ contributes nothing beyond landing on stage 2's declared entry state.  Stage 1
 needs no `ResetSafe` certificate of its own — and must not be given one, since
 its reset wires are re-dirtied by stage 2.
 
-⚠ Do NOT copy this shape to `RestoresBorrowed`: see the next theorem. -/
+Do NOT copy this shape to `RestoresBorrowed`: see the next theorem. -/
 theorem resetSafe_seq_of_stages {ψ : Interp Cfg C S} {Pre : Cfg → Prop}
     {roles : WorkspaceRoles Cfg S} {i₁ i₂ : Cfg → C}
     (hrun : ψ.run = φ.run)
@@ -656,7 +640,7 @@ theorem preservesInvariant_seq {Pre : Cfg → Prop} {inv : Cfg → S → Prop}
 
 end Sequential
 
-/-! ## §4b. LOOP / FOLD COMPOSITION
+/-! ## §4b. Loop / fold composition
 
 §4 is BINARY.  A binary law does not compose a loop, and every real program in
 this repo is a `forRange` — over windows, over bits, over primes.  Until this
@@ -673,7 +657,7 @@ Two rules, because a loop crosses in exactly two ways:
 * **an ACCUMULATION** — a reading that each iteration *moves* by a per-index
   amount, so what crosses the loop is a SUM.
 
-★ THE ACCUMULATION RULE CARRIES THE INVARIANT, and that is not decoration.  The
+THE ACCUMULATION RULE CARRIES THE INVARIANT, and that is not decoration.  The
 ∀-state accumulation rule (`inv = fun _ => True`) is TRUE and, on any body whose
 value theorem needs a precondition, instantiable only at `word ≡ 0` — GE2021
 found this adversarially, not from the type checker: at the all-`false` state a
@@ -698,17 +682,16 @@ variable {S' : Type w}
 theorem foldRun_cons (step : Nat → S' → S') (k : Nat) (ks : List Nat) (s : S') :
     foldRun step (k :: ks) s = foldRun step ks (step k s) := rfl
 
-/-- **★★★ AN INVARIANT CROSSES A LOOP — with the step hypothesis restricted to
+/-- **AN INVARIANT CROSSES A LOOP — with the step hypothesis restricted to
 the indices actually visited.**
 
 The `k ∈ ks` guard is not decoration.  A loop body's precondition routinely
 DEPENDS ON THE INDEX — "this window's wires avoid that band", "this stage's
 source register is below that base" — and holds for the trip range and for no
 other `k`.  Demanding preservation at every `k : Nat` would then be unprovable,
-and a caller would fall back to a hand-rolled induction, which is exactly what
-`Audit/Gidney2025/.../CleanBodyWellTyped.lean` did.
+and a caller would fall back to a hand-rolled induction.
 
-★ `S'` is any type, not just a state space.  Gidney2025's consumer folds over
+`S'` is any type, not just a state space.  Gidney2025's consumer folds over
 `Gate` — the accumulated TERM — with `Avoids p` as the invariant, so this rule
 crosses a syntactic fold as readily as a semantic one. -/
 theorem invariant_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop} :
@@ -722,7 +705,7 @@ theorem invariant_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop} :
       exact ih (fun k' hk' t ht => hpres k' (by simp [hk']) t ht)
         (step k s) (hpres k (by simp) s hs)
 
-/-- **★★★ AN INVARIANT CROSSES A LOOP.**  If every iteration re-establishes
+/-- **AN INVARIANT CROSSES A LOOP.**  If every iteration re-establishes
 `inv`, then so does the whole fold, over any index list.  The unguarded form,
 for the common case where the body's step is index-uniform. -/
 theorem invariant_foldRun {step : Nat → S' → S'} {inv : S' → Prop}
@@ -730,7 +713,7 @@ theorem invariant_foldRun {step : Nat → S' → S'} {inv : S' → Prop}
     ∀ (ks : List Nat) (s : S'), inv s → inv (foldRun step ks s) :=
   fun ks => invariant_foldRun_mem ks (fun k _ t ht => hpres k t ht)
 
-/-- **★★★ AN ACCUMULATION CROSSES A LOOP.**  If, at every state satisfying the
+/-- **AN ACCUMULATION CROSSES A LOOP.**  If, at every state satisfying the
 invariant, iteration `k` moves the reading `d` up by `word k`, then the whole
 fold moves it up by `Σ_{k ∈ ks} word k`.
 
@@ -751,15 +734,15 @@ theorem accumulates_foldRun {step : Nat → S' → S'} {inv : S' → Prop}
         List.map_cons, List.sum_cons]
       omega
 
-/-- **★★ THE BOUNDED ACCUMULATION RULE** — `hpres`/`hstep` required only at the indices the fold
+/-- **THE BOUNDED ACCUMULATION RULE** — `hpres`/`hstep` required only at the indices the fold
 visits.
 
-⚠ `invariant_foldRun_mem` (`:714`) already exists for the invariant column; this is the missing twin for
+`invariant_foldRun_mem` (`:714`) already exists for the invariant column; this is the missing twin for
 the accumulation column, and the asymmetry was load-bearing.  A per-iteration step whose proof rests on a
 LAYOUT bound holds for the indices a loop actually visits and fails beyond them — so with the ∀-`k` rule
 above it cannot be fed to the fold at all, even though the fold never reaches the failing index.
 
-★ Concretely, in GE2021: the loaded window geometry frames the sub-tree control wire at every window
+Concretely, in GE2021: the loaded window geometry frames the sub-tree control wire at every window
 EXCEPT `k = 71`, where the control coincides with that window's high power-product base.  `numWin = 2`, so
 the fold never goes near it — but `accumulates_foldRun`'s ∀-`k` hypothesis is unsatisfiable regardless. -/
 theorem accumulates_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop}
@@ -780,7 +763,7 @@ theorem accumulates_foldRun_mem {step : Nat → S' → S'} {inv : S' → Prop}
         hstep k (List.mem_cons_self ..) s hs, List.map_cons, List.sum_cons]
       omega
 
-/-- **★ The ∀-state accumulation rule is the `inv = True` instance** — so it is
+/-- **The ∀-state accumulation rule is the `inv = True` instance** — so it is
 not a second theorem, it is the degenerate one.  See the warning above: this is
 the form that forces `word ≡ 0` on any body with a real precondition. -/
 theorem accumulates_foldRun_trivial {step : Nat → S' → S'}
@@ -813,7 +796,7 @@ theorem CostBound.mono {P : Type x} [Preorder P] {model : CostModel C P}
 with `+`; for `P = Nat` it is `Nat.add_le_add`, for a resource vector it is the
 componentwise version.
 
-★ Stated over `SeqOp`, so NO `Interp` — hence no `Cfg`-indexed state space and no
+Stated over `SeqOp`, so NO `Interp` — hence no `Cfg`-indexed state space and no
 `inState` — is needed to compose a resource claim.  `Cfg` still appears, but only
 as the index of the precondition and the implementations, never as the domain of
 an interpretation. -/
@@ -853,7 +836,7 @@ theorem certifiedGadget_iff {P : Type x} [LE P] {φ : Interp Cfg C S}
   ⟨fun h => ⟨h.functional, h.clean, h.layout, h.cost⟩,
    fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩⟩
 
-/-! ## §7. COMPILER CERTIFICATES — the composition laws
+/-! ## §7. Compiler certificates — the composition laws
 
 `Obligation` §9 states the four compiler obligations; this section proves the
 laws that make them worth sharing.  Each one mirrors something a concrete
@@ -981,7 +964,7 @@ theorem loop (l : G.Loop) (h : ∀ k : Nat, Generated G (G.enter l k ctx) b) :
 
 end Generated
 
-/-- **★ THE ASSEMBLY STEP.**  A compiler that discharges the five rule
+/-- **THE ASSEMBLY STEP.**  A compiler that discharges the five rule
 obligations satisfies its local obligation at every generated source program.
 
 This is what "one rule application per constructor" becomes once the shape is a
@@ -1085,7 +1068,7 @@ theorem Anchored.no_erasure {P : Type x} {srcCost : CostModel Src (Option P)}
   have := (h s t hs hf).symm.trans hp
   exact (Option.some.inj this)
 
-/-- **★ THE ERASING COMPILER IS EXCLUDED, machine-checked.**  A compiler that
+/-- **THE ERASING COMPILER IS EXCLUDED, machine-checked.**  A compiler that
 emits the same empty artifact for every source satisfies every structural law
 and every count-composition law; it fails `Anchored` on the very first source
 whose predicted cost is nonzero, because the right-hand side of the anchor is
@@ -1150,7 +1133,7 @@ This is the payoff of `ParametricSquare`: the parametric compiler is proved
 correct with NO new semantics, by composing the square with whatever the ground
 route already carries. -/
 
-/-- **★ Soundness is inherited.**  The parametric route, elaborated, is sound
+/-- **Soundness is inherited.**  The parametric route, elaborated, is sound
 against the ground route's own reference — one-directionally, which is exactly
 the strength the square provides. -/
 theorem ParametricSquare.compilesSoundly {Pre : Src → Prop} {fp : Src → Option Par}
@@ -1175,7 +1158,7 @@ theorem ParametricSquare.compilesSoundly {Pre : Src → Prop} {fp : Src → Opti
           simp only [Option.map_some, Option.some.injEq] at h2
           exact ⟨r, rfl, ht'.trans h2⟩
 
-/-- **★ The resource anchor is inherited too** — so a parametric compiler needs
+/-- **The resource anchor is inherited too** — so a parametric compiler needs
 no resource proof of its own. -/
 theorem ParametricSquare.anchored {P : Type x} {srcCost : CostModel Src (Option P)}
     {tgtCost : CostModel Tgt P} {Pre : Src → Prop} {fp : Src → Option Par}

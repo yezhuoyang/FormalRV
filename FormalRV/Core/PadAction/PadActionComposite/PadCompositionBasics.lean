@@ -1,8 +1,16 @@
-/- PadActionComposite — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.UnitarySem
 import FormalRV.Core.QuantumLib
 import FormalRV.Core.PadAction.PadActionDefinitions
 import FormalRV.Core.PadAction.PadActionGateEntry
+
+/-!
+# Power and inverse identities for padded phase and Clifford gates
+
+This module proves padded and circuit-level identities for S, S†, T, T†, H and the Paulis: `S_Z_eq_SDAG` and
+`SDAG_Z_eq_S`, triple and quadruple powers such as `S_S_S_eq_SDAG`, `T_T_T_T_eq_Z`, `H_H_H_H_eq_ID` and
+`S_S_S_S_eq_ID`, fifth powers such as `pad_u_tMatrix_pow_five`, and inverse pairs `S_SDAG_eq_id` and
+`SDAG_S_eq_id`, together with their `f_to_vec` forms (`f_to_vec_T_T_T_T`, `f_to_vec_TDAG_then_T`, ...).
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex
@@ -240,7 +248,7 @@ theorem f_to_vec_H_H_H_H (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 /-- `H q ; H q ; H q ; H q ; H q` acts as a single `H q` on `f_to_vec dim f`
     (H⁵ = H, since H⁴ = ID). **Relational form**: H|b⟩ = (|0⟩ ± |1⟩)/√2 is not
     a basis state, so the cleanest statement is `uc_eval(H⁵) · v = uc_eval(H) · v`.
-    Mirrors `f_to_vec_Y_Y_Y_Y_Y` (Iter 133) — same proof structure as Y⁵ since both
+    Mirrors `f_to_vec_Y_Y_Y_Y_Y` — same proof structure as Y⁵ since both
     have order-4 = ID without a closed-form basis-state expression. -/
 theorem f_to_vec_H_H_H_H_H (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq
@@ -268,8 +276,7 @@ theorem f_to_vec_S_S_S_S (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     (S⁵ = S, since S⁴ = ID). **Closed-form** result via `f_to_vec_S_uc_eval`:
     `(if f n then Complex.I else 1) • f_to_vec dim f`. Diagonal-phase variant
     of Z⁵; S maps |b⟩ to i^b |b⟩, so the basis-state action is just a phase
-    factor. Completes the diagonal-phase order-5 family alongside `f_to_vec_Z_Z_Z_Z_Z`
-    (Iter 132 SQIR-tick). -/
+    factor. Completes the diagonal-phase order-5 family alongside `f_to_vec_Z_Z_Z_Z_Z`. -/
 theorem f_to_vec_S_S_S_S_S (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq
               (BaseUCom.S n : BaseUCom dim) (BaseUCom.S n))

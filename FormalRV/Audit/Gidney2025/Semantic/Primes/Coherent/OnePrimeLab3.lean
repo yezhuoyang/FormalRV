@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop3Pair
 
 /-!
-The third loop on labels: a label clean on the loop's zeroed bands is the loop's input label at
-its canonical member (its spectator word, its rail-1 dlog word).
+# The third loop on the unit's master label
+
+This module covers the third loop on labels: a label clean on the loop's zeroed bands (`Zero3`) is the
+loop's input label at its canonical member `canon3` (its spectator word, its rail-1 dlog word), so the loop
+admits it (`l3_cadm`). On the unit's master label, at reading `k`, the loop's output label is the master
+label holding the loop's residue and the reading (`l3_move`).
 -/
 
 set_option autoImplicit false
@@ -28,7 +32,7 @@ def Zero3 (w : String → Nat) (q : Nat) : Prop :=
 noncomputable def canon3 (w : String → Nat) (f : Nat → Bool) : Idx :=
   (bitWord f (w "dim"), bitWord (fun k ↦ f (w "dlogBase" + 1 + 3 * k)) (w "W3a" * w "w3"))
 
-/-- ★ a label clean on the loop's zeroed bands is admitted by the loop -/
+/-- a label clean on the loop's zeroed bands is admitted by the loop -/
 theorem l3_cadm (w : String → Nat) (f : Nat → Bool)
     (hz : ∀ q, q < w "dim" → Zero3 w q → f q = false) :
     CAdm (dim := w "dim") (S0 w) (fun p ↦ lab0 w p.1 p.2) (canon3 w) f := by
@@ -128,7 +132,7 @@ theorem wpos_top (q : Nat) (hq : q ∈ givenW w) : v "top" ≤ q := by
   have := h.top_cb; have hc := cb34 v w h R; have hr := rb_ge v w h R
   rcases R.wpos q hq with h1 | h1 <;> omega
 
-/-- ★ the master label is clean on the third loop's zeroed bands -/
+/-- the master label is clean on the third loop's zeroed bands -/
 theorem l3_zero (q : Nat) (hZ : Zero3 w q) :
     oneLab v (givenW w) z y d e 0 0 q = false := by
   have := h.exp_dlog; have := h.dlog_acc; have := h.acc_res; have := h.res_help
@@ -153,7 +157,7 @@ theorem one_off_res (r r' m m' q : Nat) (hW : q ∉ givenW w)
   rw [if_neg hW, if_neg hW]
   split_ifs <;> rfl
 
-/-- ★ at reading `k` the third loop's output label at its canonical member is the master label
+/-- at reading `k` the third loop's output label at its canonical member is the master label
 holding the loop's residue and the reading -/
 theorem l3_move (k py : Nat) (hpy : py < 2 ^ (v "ell" + 1)) (q : Nat) (hq : q < v "dim") :
     outLab w py k (canon3 w (oneLab v (givenW w) z y d e 0 0)).1

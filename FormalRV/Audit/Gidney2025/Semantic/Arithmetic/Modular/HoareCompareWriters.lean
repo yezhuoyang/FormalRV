@@ -1,14 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareSweep
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
-/-! The comparator's owned wires (the operands' three rails, the flag, the record band) — what
-`HoareCompareContract.command_avoids` and the callers' avoidance lemmas are stated against — and
-the three scalar values a caller's context carries.
+/-!
+# Comparator's owned wires and context values
 
-RETIRED 2026-09-16: the relative-coordinate row (`family`, `family_vector`, `family_density`,
-`placed_assumes`/`placed_ensures`, `requires_iff`, `state`) and its syntactic placement
-(`HoareComparePlacement.row`).  `spec gidneyCompare` is `∀ base < dim . ∀α .` at spectator
-scope now and its row lives in `HoareCompareCoherent`. -/
+This module defines the comparator's owned wires `owned` (the operands' three rails, the flag and, before
+the release, the record band), against which `HoareCompareContract.command_avoids` and the callers'
+avoidance lemmas are stated, and `Values`, the three scalar values a caller's context carries. The
+comparator's row is in `HoareCompareCoherent`.
+-/
 
 set_option autoImplicit false
 

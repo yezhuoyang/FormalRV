@@ -71,7 +71,7 @@ Default and explicit build targets cover different subsets. The following driver
   `.github/workflows/lean_action_ci.yml` build named modules, mostly from `Tests`.
 
 A rename or move breaks these drivers. Before changing a module, run
-`python scripts/codemap/codemap.py dependents <path>` and `status <path>`, and search the drivers
+`python3 scripts/codemap/codemap.py dependents <path>` and `status <path>`, and search the drivers
 above for the module name and the file path.
 
 ## Entry points and related places
@@ -84,8 +84,7 @@ Entry points: `Core/Spec`, `Core/Laws`, `Execution/Lifetimes`, `Execution/Protoc
 
 - New `.sysprog` syntax or reader changes: `FormalRV/QParamSys` and `FormalRV/System/SysProg.lean`.
 - Proofs about `.qec` to `.sysprog` passes: `FormalRV/Compile/SysPasses`.
-- Notes at this root: `VM_CERTIFICATES.md`, `CALLER_SCOPE_AUDIT.md`, `QUANTIFIED_FAMILIES.md`
-  describe proof paths, not a file map.
+- The note at this root, [VM_CERTIFICATES.md](VM_CERTIFICATES.md), describes proof paths, not a file map.
 
 Per-folder purposes: the `QParamSpecSys/<Folder>` entries
 in `docs/codemap/areas.json`. System design: `docs/design/SYSTEM_LAYER_DESIGN.md`,

@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TailPair
 
 /-!
-The tail as a stage of the branch invariant: its member labels are spectator-local on the tail's
-region (the exponent, dlog, address and product bands, and its records), so its framed pair rows
-move every admitted label of the caller.
+# The tail as a stage of the branch invariant
+
+This module proves `t_stage`: the tail is a stage of the branch invariant. Its member labels are
+spectator-local on the tail's region `RegT` (the exponent, dlog, address and product bands, and its
+records; `tl_spect`, `tl_reg`), so its framed pair rows move every admitted label of the caller.
 -/
 
 set_option autoImplicit false
@@ -65,10 +67,10 @@ theorem wordsT_reg (v : String → Nat) (h : Layout v) (g g' : Nat → Bool)
   have := h.exp_dlog; have := h.dlog_addr; have := h.addr_pp
   have : v "ppBase" ≤ v "dim" := le_trans (Nat.le_add_right _ _) h.pp_dim
   unfold wordsT
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
     hg _ (by omega) (Or.inl ⟨by omega, by omega⟩))]
 
-/-- ★ the tail as a stage of the branch invariant, from its framed pair rows -/
+/-- the tail as a stage of the branch invariant, from its framed pair rows -/
 theorem t_stage (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c)
@@ -109,7 +111,7 @@ theorem t_stage (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aenv : A
         ((mem_TS v _).mpr ⟨hz, Finset.mem_range.mp hy⟩)
         ((mem_TS v _).mpr ⟨hz', Finset.mem_range.mp hy'⟩))
     T amp lb rho I hlab
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
     (fun _ _ _ _ _ _ ↦ rfl)
 
 end FormalRV.Audit.Gidney2025.TailFramed

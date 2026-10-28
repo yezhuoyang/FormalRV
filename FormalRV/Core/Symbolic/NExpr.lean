@@ -1,40 +1,39 @@
-/-
-  FormalRV.Core.Symbolic.NExpr — **THE ONE ℕ INDEX LANGUAGE OF EVERY LAYER.**
+/-!
+# The natural-number index language `NExpr`
 
-  `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.1 and §9.  This module has ZERO FormalRV imports,
-  so every layer may import it: `FormalRV/QEC/**` (rule R2 forbids it from importing
-  `FormalRV.Shor.*`), the QParam circuit language, the readers of the generated stages and the
-  audit lanes.
+This module defines `NExpr`, the one natural-number index language of every layer, with its environments
+(`ScalarEnv`, `Env`, `VarEnv`, `ArrEnv`), its one evaluator `NExpr.eval` and the total structural order
+`NExpr.compare` that fixes canonical term order in the normal form of `Poly.lean`. The module has no
+FormalRV imports, so every layer may import it: `FormalRV/QEC` (rule R2 forbids it from importing
+`FormalRV.Shor.*`), the QParam circuit language, the readers of the generated stages and the audit lanes.
+`GExpr` (`FormalRV/QParam/GateLang.lean`) and `IdxExpr` (`FormalRV/QParamQEC/IdxExpr.lean`) are
+`abbrev`s of this type, with their constructor names and methods re-exported in their own namespaces, so
+there is one inductive, one evaluator and one normal form. See `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md`
+§3.1 and §9.
 
-  ★ `GExpr` (`FormalRV/QParam/GateLang.lean`) and `IdxExpr` (`FormalRV/QParamQEC/IdxExpr.lean`)
-  ARE THIS TYPE — `abbrev`s of it, with their constructor names and methods re-exported in their
-  own namespaces so that every existing proof, pattern and dot-notation keeps resolving.  There
-  is one inductive, one evaluator and one normal form (`Poly.lean`).  The two former types differed
-  in three ways, and each difference is settled here:
-    - constructor names: `GExpr.idx` and `IdxExpr.arr` were the same table read; the constructor
-      is `idx` and `arr` is a `@[match_pattern]` alias usable in patterns;
-    - constructor sets: the union (`ifLt` and `recBand` from `GExpr`, `tableMax` from `IdxExpr`);
-      a bounded sum is NOT a constructor — the OCaml compiler abstracts a `Σ` column as an opaque
-      atom before asking the normaliser, which is what the normaliser did with it anyway, and a
-      binder inside the program-layer carrier would make every substitution lemma over it
-      capture-sensitive;
-    - environments: `GExpr.eval` took an association list, `IdxExpr.eval` a function.  The one
-      evaluator takes any `ScalarEnv`; both are instances (the list is the default instance, so
-      the 200+ `e.eval []` call sites still elaborate), and the two `@[simp]` lemmas below give
-      each its old `simp` shape back.
+## One type for `GExpr` and `IdxExpr`
 
-  ⚠ SEMANTICS ARE ℕ'S: `a - b` truncates, `a / 0 = 0`, `a % 0 = a`, an unbound name reads `0`, an
-  unbound table reads `0`.  Nothing here is allowed to be cleverer than `Nat`, because the theorems
-  of `Poly.lean` are stated against THIS evaluator.
+- Constructor names: a table read is the constructor `idx`; `NExpr.arr` is a `@[match_pattern]` alias
+  for it, usable in patterns.
+- Constructor set: the union of both languages (`ifLt` and `recBand` from `GExpr`, `tableMax` from
+  `IdxExpr`). A bounded sum is not a constructor: the OCaml compiler abstracts a `Σ` column as an opaque
+  atom before asking the normaliser, and a binder inside the program-layer carrier would make every
+  substitution lemma over it capture-sensitive.
+- Environments: the one evaluator takes any `ScalarEnv`. Association lists (`VarEnv`, the default
+  instance, so `e.eval []` elaborates) and functions (`Env`) are both instances, and the `@[simp]`
+  lemmas `ScalarEnv.get_varEnv`, `ScalarEnv.get_fun`, `ScalarEnv.update_varEnv` and
+  `ScalarEnv.update_fun` give each its `simp` shape.
 
-  ⚠ EVERY FUNCTION IS STRUCTURAL.  The tactics of plan §3.5 evaluate the normaliser inside the
-  kernel on concrete trees with thousands of nodes; a `termination_by` definition does not
-  reduce there (memory: `wf-recursion-does-not-reduce-in-the-kernel`).
+## Conventions
 
-  ⚠ THE ORDER IS WRITTEN BY HAND, NOT DERIVED.  `NExpr.compare` is the total structural order
-  that fixes canonical term order in the normal form: constructor order as declared below, then
-  fields left to right, strings by code point, naturals numerically.  Append constructors, never
-  insert: the rank is part of the canonical form.
+- Semantics are those of `Nat`: `a - b` truncates, `a / 0 = 0`, `a % 0 = a`, an unbound name reads `0`
+  and an unbound table reads `0`. Nothing here is cleverer than `Nat`, because the theorems of
+  `Poly.lean` are stated against this evaluator.
+- Every function is structural. The tactics of plan §3.5 evaluate the normaliser inside the kernel on
+  concrete trees with thousands of nodes, and a `termination_by` definition does not reduce there.
+- The order is written by hand, not derived. `NExpr.compare` orders terms by constructor order as
+  declared (`NExpr.rank`), then fields left to right, strings by code point and naturals numerically.
+  Append constructors, never insert: the rank is part of the canonical form.
 -/
 
 namespace FormalRV.Symbolic
@@ -141,7 +140,7 @@ def sumBelow (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | n + 1 => sumBelow f n + f n
 
-/-! ### The reserved supplier of RECORD CONTENTS -/
+/-! ### The reserved supplier of record contents -/
 
 /-- ★★★ **THE RESERVED `ArrEnv` KEY A `recBand` READS** — slot `j` ↦ its bit (`0`/nonzero).
 ⚠ **RECORD-INDEXED, NOT WIRE-INDEXED.**  `Ctx.regs` is indexed by WIRE and `Ctx.rbase` is the
@@ -150,7 +149,7 @@ the supplier `recRegsEnv` below, at the one place that knows the base; the node 
 0-based and private, exactly as a `c[k]` slot in a circuit is (`Parser.lean`'s `parseSlot`).
 ★ AN UNSUPPLIED KEY DECODES TO `0`, the same honest neutral `Ctx.regs` already declares for
 itself.  ⚠ `#` cannot occur in a surface identifier, so `#regs` is unforgeable from program
-text — the same guarantee `idxVar` and `recBaseVar` rely on. -/
+text — the same guarantee `idxVar` relies on. -/
 def recRegsArr : String := "#regs"
 
 /-- The `ArrEnv` entry a consumer supplies for `c[band]`, built from a wire-indexed register

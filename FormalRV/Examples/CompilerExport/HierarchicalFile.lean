@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.HierarchicalFile
+import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalFile
 import FormalRV.Examples.CompilerExport.ConstructedGuard
 import FormalRV.Examples.CompilerExport.GuardCompositionFixtures
 

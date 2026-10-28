@@ -2,11 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Rou
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundLowering
 
 /-!
-The coherent `gUnloop3Round` row at the lowered round, from its callees' parsed rows:
+# Coherent gUnloop3Round row from its callees' parsed rows
+
+This module proves the coherent `gUnloop3Round` row at the lowered round, from its callees' parsed rows:
 HalfA's and HalfB's coherent rows (`rowA_members`, `rowB_members`), the vent's full-register row
-(`rowV_members`) and the swap's full-register row (its pair action and bit facts, `hS`/`hT`,
-supplied by the installed `HoareSwapFullRow` at install time).  The prime and generator are the
-context's tables (`T.At c`); `2 ≤ pAt(i)` and Fermat come from the row's `requires` (`round_num`).
+(`rowV_members`) and the swap's full-register row (its pair action and bit facts, `hS`/`hT`, supplied by the
+installed `HoareSwapFullRow`). The prime and generator are the context's tables (`T.At c`); `2 ≤ pAt(i)` and
+Fermat come from the row's `requires` (`round_num`). `rd_blockAt`, `rd_block` and `rd_source_row` are the row
+at one binder context, over its parsed binders, and at the lowered round.
 -/
 
 set_option autoImplicit false
@@ -64,7 +67,7 @@ theorem halfBCtx_values (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVar 
   rw [vb_ne w ms s h2 h1]
   simpa [halfBCtx, Ctx.withVar, Ctx.lookupVar, h1, h2, Ne.symm h1, Ne.symm h2] using hv s
 
-/-- ★ The coherent `gUnloop3Round` row at one binder context. -/
+/-- The coherent `gUnloop3Round` row at one binder context. -/
 theorem rd_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -90,9 +93,9 @@ theorem rd_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
   have hhv := L.vent_hi
   set G := rdFuel F w - 1 with hGdef
   have hG : rdFuel F w = G + 1 := by
-    rw [hGdef]; unfold rdFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rdFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold rdFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold rdFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   -- the callees' pair actions, from their parsed rows
   have rA := rowA_members F cc w aenv tb hv ht hb (fun g' ↦
     halfReq_of false (F + 2 * w "W3b" + 7) (ampCtxA cc g') w tanf tb
@@ -116,10 +119,10 @@ theorem rd_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
     · rw [f3] at hi hj; rw [f1, f2, f4, f5]; omega
   have rV : ∀ z z', z < 2 ^ w "dim" → z' < 2 ^ w "dim" →
       c_eval (HoareUnloop3RoundLowering.ventCmd w)
-        (outerOf (w "dim") (HoareVentFull.lab (vvOf w R) z) (HoareVentFull.lab (vvOf w R) z')) =
-      ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf w R) z (w "ell" + 1) *
-        star ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf w R) z' (w "ell" + 1))) •
-        outerOf (w "dim") (HoareVentFull.lab (vvOf w R) z) (HoareVentFull.lab (vvOf w R) z') := by
+        (outerOf (w "dim") (HoareVent.lab (vvOf w R) z) (HoareVent.lab (vvOf w R) z')) =
+      ((-1 : ℂ) ^ HoareVent.cnt (vvOf w R) z (w "ell" + 1) *
+        star ((-1 : ℂ) ^ HoareVent.cnt (vvOf w R) z' (w "ell" + 1))) •
+        outerOf (w "dim") (HoareVent.lab (vvOf w R) z) (HoareVent.lab (vvOf w R) z') := by
     intro z z' hz hz'
     have := rowV_members F (ventCtx cc (vvOf w R)) (vvOf w R) (ventCtx_values cc (vvOf w R))
       geoV z z' (by rw [f7]; exact hz) (by rw [f7]; exact hz')
@@ -209,7 +212,7 @@ theorem rd_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
     (fun s ↦ bind_values _ _ (bind_values c v hv "i" i) "rec" rec s) ht hb T (by exact hT)
     (hS _) hr
 
-/-- ★★ The coherent `gUnloop3Round` source row at the lowered round, from its callees'
+/-- The coherent `gUnloop3Round` source row at the lowered round, from its callees'
 parsed rows (the swap's through `hS`). -/
 theorem rd_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

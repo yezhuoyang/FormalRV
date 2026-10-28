@@ -92,9 +92,9 @@ CANONICAL = "CANONICAL"
 # MUST delete its line here (tooth 2).
 BASELINE: dict[str, dict[str, str]] = {
     ".prog": {
-        "FormalRV.QParam.GateLang::Circ": CANONICAL + ": the `.prog` syntax",
-        "FormalRV.QParamSpec.Parser::ProgramDecl": "record of the reader (one `program` block); not a program syntax",
-        "FormalRV.QParamSpec.Parser::ProgFile": "record of the reader (a whole `.prog` file); not a program syntax",
+        "FormalRV.QParam.GateLang.CircAndGadgets::Circ": CANONICAL + ": the `.prog` syntax",
+        "FormalRV.QParamSpec.Parser.Declarations::ProgramDecl": "record of the reader (one `program` block); not a program syntax",
+        "FormalRV.QParamSpec.Parser.Declarations::ProgFile": "record of the reader (a whole `.prog` file); not a program syntax",
     },
     ".qppm": {
         "FormalRV.QParamPPM.Ast::QParamPPMAST": CANONICAL + ": the `.qppm` syntax",
@@ -127,8 +127,8 @@ BASELINE: dict[str, dict[str, str]] = {
     },
     # Pass-internal IRs.  OPEN: are they allowed, with a line each?
     "compiler": {
-        "FormalRV.Compile.Passes.Select::VProg": "pass-internal IR of the `.qppm` -> `.qec` chain",
-        "FormalRV.Compile.Passes.Resolved::RProg": "pass-internal IR of the `.qppm` -> `.qec` chain",
+        "FormalRV.Compile.Passes.Select.Select::VProg": "pass-internal IR of the `.qppm` -> `.qec` chain",
+        "FormalRV.Compile.Passes.Allocation.Resolved::RProg": "pass-internal IR of the `.qppm` -> `.qec` chain",
         "FormalRV.Compile.SysPasses.Allocation::Prog": "pass-internal IR of the staged `.qec` -> `.sysprog` chain",
         "FormalRV.Compile.SysPasses.Keep::Prog": "pass-internal IR of the staged `.qec` -> `.sysprog` chain",
         "FormalRV.Compile.SysPasses.Spans::Prog": "pass-internal IR of the staged `.qec` -> `.sysprog` chain",

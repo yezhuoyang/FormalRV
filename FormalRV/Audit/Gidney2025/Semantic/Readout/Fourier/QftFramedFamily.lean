@@ -1,12 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftFramedLabels
 
 /-!
-The canonical families of the framed `gQftMeasure` readout. After `u` stages the record branch
-`M` is `Σ z Σ s Σ x Σ k [s ≡ M mod 2^u] α(z + 2^dim s) amp_s(u, x, k) |labZ_M z u u x k⟩`: the
-readout word `s` sets the amplitude, the branch key `M` sets the label. Two vector identities
-move the family: the gradient reindexing after a trip (`reindex_core`), and the combination of
-the two top data values at a stage (`hcomb_core`), which is `√2 · amp` when the reading is the
-next bit of `s` and cancels otherwise.
+# Canonical families of the framed `gQftMeasure` readout
+
+This module defines the canonical families of the framed `gQftMeasure` readout. After `u` stages the record
+branch `M` is `Σ z Σ s Σ x Σ k [s ≡ M mod 2^u] α(z + 2^dim s) amp_s(u, x, k) |labZ_M z u u x k⟩`: the
+readout word `s` sets the amplitude, the branch key `M` sets the label. Two vector identities move the
+family: the gradient reindexing after a trip (`reindex_core`), and the combination of the two top data
+values at a stage (`hcomb_core`), which is `√2 · amp` when the reading is the next bit of `s` and cancels
+otherwise.
 -/
 
 set_option autoImplicit false
@@ -20,7 +22,7 @@ open Matrix FormalRV.Framework
 open HoareQftMeasureState (Inst Geo lab dataW kickWord a bitN ω P P_split lab_data_lo
   testBit_low_top testBit_top)
 open HoareQftMeasureSteps (amp preAmp nrm amp_split amp_succ shift_sum)
-open HoareQftStageContract (sqrt_two_ne_zero sqrt_two_mul_self)
+open HoareQftStageContract (sqrt_two_ne_zero)
 open QftStageFramed (om om_zero om_one_zero om_one_one)
 
 /-! ### The readout word as a parameter -/
@@ -148,7 +150,7 @@ theorem bit_labZ (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (m z x k : Nat)
 theorem sq2_comb (c : ℂ) :
     c * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) + c * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) =
       ((Real.sqrt 2 : ℝ) : ℂ) * c := by
-  have h2 := sqrt_two_mul_self
+  have h2 := sqrt2_mul_sqrt2
   have hne := sqrt_two_ne_zero
   calc c * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) + c * (1 / ((Real.sqrt 2 : ℝ) : ℂ)) =
         c * (2 * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹) := by ring
@@ -174,7 +176,7 @@ theorem key_eq_iff (m u B k' : Nat) : m + 2 ^ u * B = m + 2 ^ u * k' ↔ B = k' 
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos u) h1
   · rintro rfl; rfl
 
-/-- ★ The combination at stage `u` of one spectator and readout word. -/
+/-- The combination at stage `u` of one spectator and readout word. -/
 theorem hcomb_core (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (s : Nat)
     (hs : s < 2 ^ Q.w) (m k' : Nat) (hm : m < 2 ^ u) (hk' : k' < 2) (z : Nat) (A : ℂ) :
     ∑ x ∈ Finset.range (2 ^ (Q.w - u)), ∑ k ∈ Finset.range (2 ^ Q.g),

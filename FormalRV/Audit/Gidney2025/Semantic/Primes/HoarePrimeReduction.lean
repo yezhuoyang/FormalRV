@@ -2,8 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeArithmetic
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.Loop2Reduction
 
-/-! The prime loop's reduction preserves the modular power that its next gadget
-must compute. Both sides are evaluated from the canonical source definitions. -/
+/-!
+# The prime loop's reduction preserves the modular power
+
+This module shows that the prime loop's reduction preserves the modular power its next gadget must compute
+(`source_reduction_preserves_prime_power`): the expression passed from reduction to modular exponentiation
+has the same modular power as the unreduced exponent. Both sides are evaluated from the canonical source
+definitions, without assuming that identity.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 500000
@@ -32,10 +39,10 @@ theorem source_reduction_preserves_prime_power (F : Nat) (c : Ctx) (D cl i x0 : 
     (valN_var _ _ _ _ _ hi) T.pr hT.1
   have hloop := Loop2LoopValue.gPyLoop2_value (F + 2) c _ _ _ _ D cl (T.pr i - 1) x0
     (valN_var _ _ _ _ _ hD) (valN_var _ _ _ _ _ hclv)
-    (valN_sub _ _ _ _ _ _ 1 hpi (valN_lit _ _ _ _) (by omega))
+    (valN_sub _ _ _ _ _ _ 1 hpi (evalF_lit_any _ _ _ _) (by omega))
     (valN_var _ _ _ _ _ hxv) hcl
   have hmod := valN_mod gDefs (2 * (D - cl) + F + 8) c _ _ _ (2 ^ cl) hloop
-    (valN_pow _ _ _ _ _ 2 cl (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hclv))
+    (valN_pow _ _ _ _ _ 2 cl (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hclv))
     (Nat.two_pow_pos cl)
   rw [Loop2Reduction.loop_low_eq_remainder D cl (T.pr i - 1) x0 hcl
     (by omega) hwidth hx] at hmod

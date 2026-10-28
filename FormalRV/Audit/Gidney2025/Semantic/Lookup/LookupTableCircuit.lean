@@ -1,25 +1,28 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableSyntax
-/-
-  FormalRV.Audit.Gidney2025.Semantic.LookupTableCircuit —
-  ★★★★★★ **STEP 6 OF `lookupPP`: THE ANF TABLE LOOP AS A CIRCUIT, LOWERED FROM THE PARSE.**
-
-  `LookupTableLoop.lean` proves what the middle stage of `lookupPP` DOES to a basis function.
-  This file supplies the two arrows that make that a statement about the artifact:
-
-      the parse  --elabAt-->  ground `Circ`  --toBaseCom-->  `tblAllCom`     (§4)
-      `tblAllCom` on a basis state  =  `tblAll`'s basis function             (§3)
-
-  The body is
-      for 0 <= S < 2^a:
-        for 0 <= jOut < W:
-          if (Tanf[tOff + S] >> jOut) % 2 = 1:
-            CX(ppBase+S, posBase + posStride*jOut)
-
-  and the guard reads an ARRAY parameter, so `elab_ite` decides it during elaboration: the cell is
-  either one `CX` or `skip`, never a runtime branch.  ⚠ That is why `aenv` cannot be `[]` here, as
-  it was for `powerProduct` and `powerProductRelease` — `Tanf` is the table.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering
+
+/-!
+# ANF table loop of `lookupPP` as a lowered circuit
+
+This module turns `LookupTableLoop`'s basis-function statement about the middle stage of `lookupPP` into
+a statement about the artifact, with two arrows: the parse lowers through `elabAt` and `toBaseCom` to the
+command `tblAllCom` (`tbl_cell_lower`, `tbl_inner_lower`, `tbl_loop_lower`), and `tblAllCom` on a basis
+state is `tblAll`'s basis function (`tblAllCom_pure`). `actFold_eq_foldl` identifies the action fold with
+the one `LookupTableLoop` is stated over.
+
+## The loop
+
+The body is
+
+    for 0 <= S < 2^a:
+      for 0 <= jOut < W:
+        if (Tanf[tOff + S] >> jOut) % 2 = 1:
+          CX(ppBase+S, posBase + posStride*jOut)
+
+and the guard reads an array parameter, so `elab_ite` decides it during elaboration: the cell is either
+one `CX` or `skip`, never a runtime branch. That is why `aenv` cannot be `[]` here, as it is for
+`powerProduct` and `powerProductRelease`: `Tanf` is the table.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -37,7 +40,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Audit.Gidney2025.PPRelease (actFold pure_loop)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §2b.  `actFold` IS THE ACTION FOLD `LookupTableLoop` IS STATED OVER. -/
+/-! ## §2b.  `actFold` is the action fold `LookupTableLoop` is stated over. -/
 
 theorem actFold_eq_foldl (act : Nat → BasisFn → BasisFn) :
     ∀ (m : Nat) (f : BasisFn), actFold act m f = (List.range m).foldl (fun g i => act i g) f := by
@@ -50,7 +53,7 @@ theorem actFold_eq_foldl (act : Nat → BasisFn → BasisFn) :
       rw [ih f, List.range_succ, List.foldl_append]
       rfl
 
-/-! ## §3.  THE CIRCUIT, AND WHAT IT DOES TO A BASIS STATE. -/
+/-! ## §3.  The circuit, and what it does to a basis state. -/
 
 /-- one inner trip `(S, j)`, as a command: the compile-time guard has already fired. -/
 noncomputable def tblInnerCom (dim : Nat) (tanf : Nat → Nat)
@@ -69,7 +72,7 @@ noncomputable def tblAllCom (dim : Nat) (tanf : Nat → Nat)
   (List.range A).foldl
     (fun acc S => Com.useq acc (tblOuterCom dim tanf tOff ppBase posBase posStride W S)) Com.cskip
 
-/-- ★ one cell acts as `tblInner`.  ⚠ the `CX` needs its two wires DISTINCT and in range, and both
+/-- one cell acts as `tblInner`.  the `CX` needs its two wires DISTINCT and in range, and both
 come from the block's own `requires` (`posBase + posStride*W <= addrBase <= ppBase`). -/
 theorem tblInnerCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase posStride S j : Nat)
     (hc : ppBase + S < dim) (ht : posBase + posStride * j < dim)
@@ -82,7 +85,7 @@ theorem tblInnerCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase p
     exact c_eval_cx_pure dim (ppBase + S) (posBase + posStride * j) hc ht hne g
   · rw [if_neg h, if_neg h]; rfl
 
-/-- ★★ one outer trip acts as `tblOuter`. -/
+/-- one outer trip acts as `tblOuter`. -/
 theorem tblOuterCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase posStride W S : Nat)
     (hstride : 0 < posStride) (hsep : posBase + posStride * W ≤ ppBase) (hpp : ppBase + S < dim)
     (g : BasisFn) :
@@ -98,7 +101,7 @@ theorem tblOuterCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase p
   rw [tblOuterCom, h, actFold_eq_foldl]
   rfl
 
-/-- ★★★ …and the whole loop acts as `tblAll` — the map `LookupTableLoop` computes. -/
+/-- …and the whole loop acts as `tblAll` — the map `LookupTableLoop` computes. -/
 theorem tblAllCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase posStride W A : Nat)
     (hstride : 0 < posStride) (hsep : posBase + posStride * W ≤ ppBase) (hpp : ppBase + A ≤ dim)
     (g : BasisFn) :
@@ -114,9 +117,9 @@ theorem tblAllCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase pos
   rfl
 
 
-/-! ## §4.  THE LOWERING — the table loop as `Gidney2025.prog` writes it. -/
+/-! ## §4.  The lowering — the table loop as `Gidney2025.prog` writes it. -/
 
-/-- ★★★★★ **THE CELL LOWERS** — and the compile-time branch is DECIDED here, by `elab_ite`, from
+/-- **THE CELL LOWERS** — and the compile-time branch is DECIDED here, by `elab_ite`, from
 the array environment.  `tblBit` is exactly that decision. -/
 theorem tbl_cell_lower (dim tOff ppBase posBase posStride S j gf : Nat) (pbE poE psE toE : GExpr) (aenv : ArrEnv)
     (eenv venv : VarEnv)
@@ -150,7 +153,7 @@ theorem tbl_cell_lower (dim tOff ppBase posBase posStride S j gf : Nat) (pbE poE
     exact toBaseCom_CX aenv dim venv _ _
   · rw [if_neg h, if_neg h]; rfl
 
-/-- ★★★★★ **THE INNER LOOP LOWERS TO `tblOuterCom`.** -/
+/-- **THE INNER LOOP LOWERS TO `tblOuterCom`.** -/
 theorem tbl_inner_lower (dim tOff ppBase posBase posStride W S gf : Nat) (WE pbE poE psE toE : GExpr) (aenv : ArrEnv)
     (eenv venv : VarEnv)
     (hW : WE.eval eenv aenv = W)
@@ -175,7 +178,7 @@ theorem tbl_inner_lower (dim tOff ppBase posBase posStride W S gf : Nat) (WE pbE
     (hto (0 + j)) (hpb (0 + j)) (hpo (0 + j)) (hps (0 + j)) (hSv (0 + j))
     (by simp [nexpr_eval])
 
-/-- ★★★★★★ **THE WHOLE TABLE LOOP LOWERS TO `tblAllCom`** — the command §3 evaluates. -/
+/-- **THE WHOLE TABLE LOOP LOWERS TO `tblAllCom`** — the command §3 evaluates. -/
 theorem tbl_loop_lower (dim a tOff ppBase posBase posStride W gf : Nat) (aE WE pbE poE psE toE : GExpr) (aenv : ArrEnv)
     (env venv : VarEnv)
     (ha : aE.eval env aenv = a)

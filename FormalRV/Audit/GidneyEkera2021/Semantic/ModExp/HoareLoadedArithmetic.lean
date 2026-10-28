@@ -3,7 +3,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
 import FormalRV.QParamSpec.Hoare.PairSupport
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
@@ -11,10 +11,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareUnlookPhaseupCoh
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
 import FormalRV.Examples.Lookup.SegCohSpecSide
 import FormalRV.QParamSpec.Basis.BasisAct
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
+
 /-!
-The loaded lookup/add cell: two coherent address copies, the maintained arithmetic
-channel, then the inverse copies. The source lowering is pinned before composition.
+# The data action of the loaded lookup/add cell
+
+The loaded lookup/add cell makes two coherent address copies, runs the arithmetic channel, then undoes
+the copies. This module defines its data action `loadedAddAction`, expressed with the register decoder:
+only the target word changes, to the target plus the table entry addressed by the two source bands,
+modulo `2^n`.
 -/
 
 set_option autoImplicit false
@@ -30,7 +35,7 @@ open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open HoareCopyWindow
 

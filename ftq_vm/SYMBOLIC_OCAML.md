@@ -3,8 +3,8 @@
 From the repository root:
 
 ```powershell
-python -m ftq_vm run-symbolic PATH.sysprog --json
-python -m unittest ftq_vm.test_resource_paper_scale
+python3 -m ftq_vm run-symbolic PATH.sysprog --json
+python3 -m unittest ftq_vm.test_resource_paper_scale
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -18,13 +18,12 @@ ftq_vm/ocaml/_build/default/resource_vm.exe PATH.sysprog --json
 ```
 
 **Engine VM (2026-09-29).** `ocaml/resource_vm.ml` and `ocaml/symsum.ml` are the engine VM
-developed in `compiler/_scratch/vm_bigint/v44` (history and rules in
+developed as the scratch VM v44 (history and rules in
 `docs/design/DECLARED_TRIP_CLOCKS.md`, steps A–Y5). It keeps this VM's command line and reports
 and adds exact big-integer arithmetic throughout; listing tables, declared `step` loops, `case`
 and `Σ` sums; parametric call summaries with deferred disjointness obligations; residue-class
-and region partitions of loops; and triangular-loop cuts. The replaced file is backed up in
-`compiler/_scratch/vm_bigint/canonical_backup_20260929/`. Against it, the OCaml-VM tests show no
-regression; five tests whose expectations encoded the old VM's limits (32-region split limit,
+and region partitions of loops; and triangular-loop cuts. Against the replaced file, the OCaml-VM
+tests show no regression; five tests whose expectations encoded the old VM's limits (32-region split limit,
 partition limit, native-integer overflow) now check against the literal VM instead.
 
 **No Lean or compiler library is loaded.** OCaml reads the current `.sysprog`
@@ -41,7 +40,7 @@ Generated programs can receive their missing scalar and table values without
 editing a compiled stage:
 
 ```powershell
-python -m ftq_vm run-symbolic PATH.sysprog --inputs execution.witness --json
+python3 -m ftq_vm run-symbolic PATH.sysprog --inputs execution.witness --json
 ```
 
 The input file has one binding per line. Scalar bindings use `n=3`; finite
@@ -511,5 +510,4 @@ The actual Cain–Xu LP24/BB18 code extraction audit is in
 complete physical check matrices and logical bases, direct native compilation,
 repeated-loop admission and invalid-input controls; the BB18 listings and their seven
 controls are cases of `ftq_vm/ocaml/test/cases/cainxu_code_blocks.cases`.
-Full three-paper status and the broader test-suite failures are
-recorded in `FormalRV/Audit/Resource/PaperInputs/OCAML_RESOURCE_STATUS.md`.
+Each paper's current resource status is in its guide under `FormalRV/Audit/<Paper>/README.md`.

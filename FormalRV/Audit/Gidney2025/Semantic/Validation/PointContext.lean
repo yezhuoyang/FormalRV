@@ -1,19 +1,22 @@
-/-
-  FormalRV.Audit.Gidney2025.PointContext — what every concrete parameter point of the generalized
-  `Gidney2025.prog` shares: its context from the point's variables, constructed tables and
-  instance tables (`pointCtx`, with the array lookups and `Tables.At`), the loop-3 block functions
-  of the coherent pair over any instance tables (`v3a`, `v3inv`, `f3c`, `f3a`, `f3b1`, `f3b` and
-  their identities), the predicate that a context carries a point's tables (`GoodAt`), and the
-  `lookup3aInvVal` evaluation over any instance tables.
-
-  The paper point (`PaperPointTables`, `PaperPointTableLaws`) and the Gidney2025Fixed point
-  (`Gidney2025Fixed/Semantic/Validation/PointTables`, `PointTableLaws`) are instances: each defines
-  its variables, its instance tables and its constructed `Tanf`/`Tbar`, and proves the per-point
-  laws that read its literal widths, offsets and fuel.  The block functions here read only `w3 = 3`,
-  `W3b = 7` and the loop-3 word width `ell + 1 = 22`, which both points share.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeSubst
+import FormalRV.Shor.Witness.RSA2048
+
+/-!
+# What every concrete parameter point of `Gidney2025.prog` shares
+
+This module collects what every concrete parameter point of the generalized `Gidney2025.prog` shares: its
+context from the point's variables, constructed tables and instance tables (`pointCtx`, with the array
+lookups and `Tables.At`), the loop-3 block functions of the coherent pair over any instance tables (`v3a`,
+`v3inv`, `f3c`, `f3a`, `f3b1`, `f3b` and their identities), the predicate that a context carries a point's
+tables (`GoodAt`), and the `lookup3aInvVal` evaluation over any instance tables (`lookup3aInv_gval`).
+
+The paper point (`PaperPointTables`, `PaperPointTableLaws`) and the Gidney2025Fixed point
+(`Gidney2025Fixed/Semantic/Validation/PointTables`, `PointTableLaws`) are instances: each defines its
+variables, its instance tables and its constructed `Tanf`/`Tbar`, and proves the per-point laws that read
+its literal widths, offsets and fuel. The block functions here read only `w3 = 3`, `W3b = 7` and the loop-3
+word width `ell + 1 = 22`, which both points share.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -24,16 +27,20 @@ namespace FormalRV.Audit.Gidney2025.PointContext
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
-open FormalRV.QParamSpec.BasisRail (valN_mod valN_mul valN_pow valN_lit valN_shr)
+open FormalRV.QParamSpec.BasisRail (valN_mod valN_pow valN_shr)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs pAt_app_value)
 open FormalRV.Audit.Gidney2025.HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
 open FormalRV.Audit.Gidney2025.HoareContributionValues (modInv_app_value)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
 open FormalRV.Audit.Gidney2025.WitnessTablesAt (g_inv_lookup)
 
+/-- The paper point's modulus exceeds one. -/
+theorem N_gt_one : 1 < FormalRV.Shor.Witness.RSA2048.N :=
+  lt_of_lt_of_le (by norm_num) FormalRV.Shor.Witness.RSA2048.size_clauses.2.2.1
+
 /-! ## §1  The context of a point -/
 
-/-- ★ THE CONTEXT OF A POINT: its variables `params`, the constructed tables `Tanf`/`Tbar`, the
+/-- THE CONTEXT OF A POINT: its variables `params`, the constructed tables `Tanf`/`Tbar`, the
 instance arrays of `TB` (`Pmod = TB.pr`, `Pm1 = TB.pr - 1`, `Gpr = TB.gr`, `DLW = TB.dw`), and the
 record base `rb` at the program's declared width. -/
 noncomputable def pointCtx (params : List (String × Nat)) (tanf tbar : Nat → Nat) (TB : Tables)
@@ -75,7 +82,7 @@ theorem lookup_DLW (j : Nat) :
     (pointCtx params tanf tbar TB rb).lookupArr "DLW" j = ((TB.dw j : Nat) : ℂ) := by
   simp [Ctx.lookupArr, pointCtx]
 
-/-- ★ a point's context carries its instance tables. -/
+/-- a point's context carries its instance tables. -/
 theorem pointCtx_tables : TB.At (pointCtx params tanf tbar TB rb) :=
   ⟨lookup_Pmod, lookup_Gpr, lookup_DLW⟩
 
@@ -101,7 +108,7 @@ theorem find_natEnv_off (S : List String) (s : String) (hs : s ∉ S) :
         if_true] at ih ⊢
       cases q.1 == s <;> simp only [ih]
 
-/-- ★ two contexts of points whose variables agree off `S` (the same list once the names of `S`
+/-- two contexts of points whose variables agree off `S` (the same list once the names of `S`
 are dropped), over the same tables, agree off `S`: a clause that reads no name of `S` holds at
 one exactly when it holds at the other (`PrimesFramed.holds_agree`). -/
 theorem ag_pointCtx (S : List String) {p1 p2 : List (String × Nat)} {tanf tbar : Nat → Nat}
@@ -189,7 +196,7 @@ theorem GoodAt.wv {tanf tbar : Nat → Nat} {TB : Tables} {c : Ctx} (h : GoodAt 
     (s : String) (x : ℂ) : GoodAt tanf tbar TB (c.withVar s x) :=
   ⟨h.tanf, h.tbar, h.tab⟩
 
-/-- ★ a point's context carries the point's tables. -/
+/-- a point's context carries the point's tables. -/
 theorem goodAt_pointCtx (params : List (String × Nat)) (tanf tbar : Nat → Nat) (TB : Tables)
     (rb : Nat) : GoodAt tanf tbar TB (pointCtx params tanf tbar TB rb) :=
   ⟨lookup_Tanf, lookup_Tbar, pointCtx_tables⟩
@@ -230,20 +237,20 @@ theorem lookup3aInv_gval (TB : Tables) (F : Nat) (c : Ctx) (htab : TB.At c) (W I
   have vg (f : Nat) : SExpr.evalF gDefs (f + 2) cc (.app "gpAt" [.var "i"]) =
       ((TB.gr i : Nat) : ℂ) := gpAt_app_value f cc (.var "i") i (vi _) TB.gr htab.2.1
   have vtw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.var "wW") 2 w
-    (valN_lit _ _ _ _) (vw f)
+    (evalF_lit_any _ _ _ _) (vw f)
   have vkw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "k") (.var "wW"))
-    2 (k * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vk f) (vw f))
+    2 (k * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vk f) (vw f))
   have vjw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "j") (.var "wW"))
-    2 (j * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vj f) (vw f))
+    2 (j * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (vw f))
   have vinv := modInv_app_value (F + 2) cc _ _ (TB.gr i) (TB.pr i) (vg (F + 1)) (vp (F + 1)) hp
   have vsh : SExpr.evalF gDefs (F + 4) cc (.shr (.var "addr") (.var "wW")) =
       ((a / 2 ^ w : Nat) : ℂ) :=
     valN_shr gDefs (F + 4) cc _ _ _ _ (va _) (vw _)
   have vpow := powMod_app_value (F + 4) cc _ _ _ ((TB.gr i) ^ (TB.pr i - 2) % TB.pr i)
     ((a / 2 ^ w) * 2 ^ (j * w)) (TB.pr i) vinv
-    (valN_mul _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
-  exact valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
+    (evalF_mul_nat _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
+  exact valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
       (vkw _)) (vp (F + 3)) (by omega)) vpow) (vp (F + 3)) (by omega)
 
 end FormalRV.Audit.Gidney2025.PointContext

@@ -81,12 +81,12 @@ CANONICAL = "CANONICAL"
 # register: one CANONICAL file per language and kind is the target; every other line is a second
 # grammar to retire.  Deleting one MUST delete its line.
 READERS = {
-    ".prog FormalRV/QParamSpec/Parser.lean": CANONICAL + ": `parseFile` (and `parseChecked`, which calls it)",
+    ".prog FormalRV/QParamSpec/Parser/FileAndChecks.lean": CANONICAL + ": `parseFile` (and `parseChecked`, which calls it)",
     ".qppm FormalRV/QParamPPM/File.lean": CANONICAL + ": `parseFile`",
     ".qppm FormalRV/Compile/Artifact/ArtifactRead.lean": "`source`: a second reader, into `SourceFile`",
     ".qppm FormalRV/QParamSpecPPM/Resources/BoundContract.lean": "`readSurface`: calls the canonical `parseFile`",
     ".qppm FormalRV/Examples/CompilerExport/PassesKernelSupport.lean": "`sourceFileNative`: `ArtifactRead.source` on natively split lines",
-    ".qec FormalRV/QParamQEC/File.lean": CANONICAL + ": `parseQecFile`, into the kernel AST",
+    ".qec FormalRV/QParamQEC/File/FileReader.lean": CANONICAL + ": `parseQecFile`, into the kernel AST",
     ".qec FormalRV/QParamQEC/ParserProgram.lean": "`parseProgram`: a second reader, into `List QECStmt`",
     ".qec FormalRV/Compile/Artifact/ArtifactRead.lean": "`target`: a third reader, into `QParamQEC.Syntax.File`",
     ".qec FormalRV/Examples/CompilerExport/PassesKernelSupport.lean": "`targetNative`: `ArtifactRead.target` on natively split lines",
@@ -94,14 +94,14 @@ READERS = {
 }
 PRINTERS = {
     ".prog FormalRV/QParamSpec/Show.lean": CANONICAL + ": `renderFile`",
-    ".prog FormalRV/QParam/GateLang.lean": "`Circ.render`, `Circ.pretty`: the frozen debug printer of the old grammar",
+    ".prog FormalRV/QParam/GateLang/CircAndGadgets.lean": "`Circ.render`, `Circ.pretty`: the frozen debug printer of the old grammar",
     ".qppm FormalRV/QParamPPM/Render.lean": CANONICAL + ": `renderFile`",
     ".qec FormalRV/QParamQEC/Render.lean": CANONICAL + ": `renderFile`",
     ".qec FormalRV/QEC/Kernel/Syntax.lean": "`QECProg.pretty`: a second printer",
     ".qec FormalRV/QEC/Parametric/Render.lean": "`render`: a third printer, of `QecProgS`",
     ".sysprog FormalRV/System/SysProg.lean": CANONICAL + ": `SysProg.pretty`",
     ".sysprog FormalRV/QParamSys/Parser.lean": "`prettySafe`, `prettyFile`",
-    ".sysprog FormalRV/QParamSpecSys/Core/Spec.lean": "`renderSpec`, `renderResource`: the spec text of a program",
+    ".sysprog FormalRV/QParamSpecSys/Core/Spec/ResourceLine.lean": "`renderSpec`, `renderResource`: the spec text of a program",
 }
 
 

@@ -9,7 +9,7 @@ The paper-root stages contain the whole Shor program, with the decoded lookup an
 From the repository root after building the compiler:
 
 ```powershell
-python scripts/regenerate_paper_listings.py --papers CainXu2026 --dump --out compiler/_scratch/readme-cainxu-20261007
+python3 scripts/regenerate_paper_listings.py --papers CainXu2026 --dump --out compiler/_scratch/readme-cainxu-20261007
 ```
 
 The script reads the installed QEC stage, current machine, system contracts and paper-point inputs. It saves the candidate, checker logs and optional dump under scratch and does not install them. With the environment below it gives the installed listing byte for byte; [`../../Tools/Reproduce/reproduce.sh`](../../Tools/Reproduce/reproduce.sh) runs it, compares the result with `CainXu2026.sysprog/` and runs the VM by pieces.

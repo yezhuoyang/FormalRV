@@ -1,3 +1,3 @@
 spec gidneyModAddSub:
-  resource { qubits: 184851 total, runtime: 22683440 ns, service_window: 0 .. 22683440 ns, gates: 76068 total, factories: 4 total, decoders: 540 total, classical_data_bandwidth: 781416 bits/us, qubit_routing_bandwidth: 74520 qubits/us, ancilla_bandwidth: 322416 qubits/us }
+  resource { qubits: 184851 total, runtime: 23349951 ns, service_window: 0 .. 23349951 ns, gates: 76068 total, factories: 4 total, decoders: 756 total, classical_data_bandwidth: 781416 bits/us, qubit_routing_bandwidth: 74520 qubits/us, ancilla_bandwidth: 322416 qubits/us }
 

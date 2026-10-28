@@ -3,14 +3,17 @@ import FormalRV.QParamSpecPPM.ErrorRows.SpecErrorResolved
 import FormalRV.QParamSpecPPM.SpecTransport.PostconditionLocality
 
 /-!
-Reuse an exact source specification at the actual scoped compiler endpoint. The packet derives
-the compiler discrepancy and resource locality from its local rules. The client checks the
-parsed error expression, initial fresh-resource pool, and postcondition wire bounds. In
-particular, no target postcondition, whole-program channel comparison, additional resource-map
-Lipschitz bound, or semantic postcondition-preservation premise is required by this endpoint.
+# Exact source specifications at the scoped compiler endpoint
 
-This module transfers the quantum specification column. Classical and outcome columns remain
-unchanged in the emitted syntax and have their separate semantic transfer theorems.
+This module reuses an exact source specification at the actual scoped compiler endpoint (`Inputs`,
+`conditions_of_lowering`, `compiled_spec`, `compiled_spec_resolved`). The packet derives the compiler
+discrepancy and resource locality from its local rules, and the client checks the parsed error
+expression, the initial fresh-resource pool and the postcondition wire bounds. No target postcondition,
+whole-program channel comparison, additional resource-map Lipschitz bound or semantic
+postcondition-preservation premise is required.
+
+This module transfers the quantum specification column. The classical and outcome columns are unchanged
+in the emitted syntax and have their separate semantic transfer theorems.
 -/
 
 set_option autoImplicit false
@@ -20,7 +23,7 @@ namespace FormalRV.QParamSpecPPM.ScopedExactSpecTransport
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
-open FormalRV.QParamSpecPPM.ApproximateSpec (inputDensity errorValue)
+open FormalRV.QParamSpecPPM.ApproximateSpec (errorValue)
 open FormalRV.QParamSpecPPM.ScopedProgramComposition
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open scoped Matrix.Norms.L2Operator
@@ -35,7 +38,7 @@ noncomputable def Inputs (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     | some pre, some post =>
         post.err = none ∧
         ErrorDefinitions.wellFormed de fuel c' { post with err := compiler } ∧
-        CleanOn dim W (inputDensity de fuel c' dim pre) ∧
+        CleanOn dim W (QParamSpec.Hoare.PreparedState de fuel c' dim pre) ∧
         ε ≤ errorValue de fuel c' { post with err := compiler } ∧
         PostconditionLocality.postWiresBelow de fuel c' D post
     | _, _ => False

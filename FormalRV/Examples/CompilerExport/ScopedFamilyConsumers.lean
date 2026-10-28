@@ -1,6 +1,6 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSequenceReplay
-import FormalRV.Compile.Lowering.Scoped.ScopedRecursiveCorrect
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopScope
+import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceReplay
+import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveCorrect
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopScope
 import FormalRV.Examples.CompilerExport.OrderedFamilySelectors
 
 /-! The actual multiple-writer consumer body is lowered through the common scoped sequence

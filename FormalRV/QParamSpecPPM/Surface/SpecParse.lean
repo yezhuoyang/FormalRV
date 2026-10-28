@@ -1,50 +1,36 @@
-/-
-  FormalRV.QParamSpecPPM.SpecParse
-  ────────────────────────────────
-  **A `.qppm`'s `assumes`/`ensures` AS A PARSE — the step that turns a comment into an obligation.**
-
-  ## WHAT WAS MISSING
-
-  `QppmFile.specs : List (String × List String)` is RAW TEXT, and its only two consumers were the
-  reader that splits the block and the printer that writes it back.  There was no `specTriple`, no
-  `SpecAST`, no obligation of any kind anywhere in `QParamSpecPPM/` — so every semantic clause in
-  all fourteen artifacts was a COMMENT, and "128 units carry a full triple" counted TEXT.
-
-  ★★ AND KEEPING IT AS TEXT WAS RIGHT, FOR THE EMITTER.  `SourceSpecs.specBlocksOf` explains why:
-  the clauses are transferred UNCHANGED, so re-parsing them only to print them back would need a
-  printer agreeing with the reader exactly — a round-trip this corpus has been bitten by nine times.
-  That argument is about EMISSION and it is correct about emission.  It is not an argument about
-  proving.  So this module adds a parse **alongside** the text: the artifact still carries verbatim
-  lines, `CheckQppmRoundTrip` still holds them byte-identical, and the READER additionally folds
-  those same lines into the `SpecBlock` that `QParamMeaning.specTriple` already consumes.
-
-  ## ⚠ THE OBLIGATION IS THE PARSE OF **THIS FILE**, AND OF NOTHING ELSE
-
-  It would be much easier to reuse the `.prog`'s already-parsed block on the grounds that
-  `CheckQppmClauseTransfer` shows the text identical.  That gate is a `lake env lean --run` SCRIPT,
-  not a theorem, and a spec read against another file's dictionary is the pairing risk
-  `QParamFromProg` §2 names.  Everything here — clauses, `amps`, `define` table — comes out of the
-  one `QppmFile`.
-
-  ## ⚠⚠ AND A PARSE IS NOT YET A MEANING — §3 IS THE LOAD-BEARING PART
-
-  `SExpr.evalF`'s `.app` arm is `| none => 0` and `parseAtom` emits `.app f ps` for ANY name,
-  declared or not.  So a block that parses cleanly against an EMPTY `DefEnv` reads every call to a
-  `define`d function as the number ZERO: `ensures {{ Σ x < 2^n . l1Update(n, s, α)(x) * … }}`
-  denotes the ZERO VECTOR, and the "obligation" says the gadget annihilates the state.  Measured on
-  this corpus before `QppmFile.defines` existed: **65 of 126 transferred triples** had at least one
-  unresolved call, including **all 8 of `Grover`'s**.  Nothing textual could see it —
-  `CheckQppmClauseTransfer` was byte-green throughout, because the text was never the problem.
-
-  §3 therefore REFUSES a block with an unresolved name instead of returning it, and `qppm_spec_def`
-  propagates the refusal.  A vacuous spec cannot become a Lean constant on this rail.
--/
 import FormalRV.QParamPPM.File
-import FormalRV.QParamSpec.QParamParser
+import FormalRV.QParamSpec.QParam.QParamParser
 import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.QParamSpecPPM.Surface.CompilationChecks
 import FormalRV.QParamSpecPPM.Surface.OutcomeErrorSurface
 import FormalRV.QParamSpec.Core.ProgramSource
+
+/-!
+# Parsing the `assumes` and `ensures` of a `.qppm` file
+
+This module turns the semantic clauses of a `.qppm` spec block from text into the `SpecBlock` that
+`specTriple` consumes. It reads the artifact's own environment (`envOf`, `pctxOf`), checks that every
+name a clause uses resolves (`namesOfBlock`, `unresolved`), and parses the block (`blockOf`,
+`checkedBlockOf`, `checkedBlockOfFile`). The command `qppm_spec_def` (`elabQppmSpecDef`) declares the
+parsed obligation as a Lean constant.
+
+`QppmFile.specs` holds each block as raw text, and the emitter transfers the clauses unchanged
+(`specBlocksOf`), since re-parsing them only to print them back would need a printer that agrees with
+the reader exactly. The parse is added alongside the text: the artifact still carries the verbatim
+lines, `CheckQppmRoundTrip.lean` still holds them byte-identical, and the reader additionally folds
+them into a `SpecBlock`.
+
+The obligation is the parse of this artifact and of nothing else. It does not reuse the `.prog`'s parsed
+block: `CheckQppmClauseTransfer.lean`, which shows the text identical, is a script and not a theorem,
+and reading a spec against another file's `define` table is the pairing risk `QParamFromProg` §2
+names. Clauses, `amps` and the `define` table all come from one `QppmFile`.
+
+A parse is not yet a meaning. `SExpr.evalF`'s `.app` arm is `| none => 0` and `parseAtom` emits
+`.app f ps` for any name, declared or not, so a block parsed against a `DefEnv` that lacks a `define`
+reads every call to it as zero, and an `ensures` over it can denote the zero vector. This passes every
+textual check. §3 therefore refuses a block with an unresolved name, and `qppm_spec_def` propagates
+the refusal, so a vacuous spec cannot become a Lean constant.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -56,7 +42,7 @@ open FormalRV.QParamSpec.QParamSpec.Parser
 
 namespace FormalRV.QParamSpecPPM.SpecParse
 
-/-! ## §1 THE THREE THINGS THE PPM SPEC SURFACE DOES THAT `QParamParser` REFUSES
+/-! ## §1 The three things the PPM spec surface does that `QParamParser` refuses
 
 Measured, not assumed: fed its own lines verbatim, the reader refuses **all 227** blocks in the
 corpus. `scripts/lean_checks/CheckQppmSpecParse.lean` §1 reports the split and re-measures it on every run.
@@ -67,27 +53,24 @@ corpus. `scripts/lean_checks/CheckQppmSpecParse.lean` §1 reports the split and 
 | `frame`/`magicT`/`synthEps`/`bound` | 60 | the PPM `resource` line is a DIFFERENT VOCABULARY — `ResKey` fixes ten names and none of those four is among them |
 | `within \|\|.\|\| <= e` | 2 | an appended SUFFIX, not part of the ket; `parseAssertion` requires the line to close on `}}` |
 
-⚠⚠ **THE `resource` LINE IS DROPPED, NOT TRANSLATED, AND THAT HAS A CONSEQUENCE TO STATE OUT LOUD.**
+**THE `resource` LINE IS DROPPED, NOT TRANSLATED, AND THAT HAS A CONSEQUENCE TO STATE OUT LOUD.**
 The PPM resource column already has its checker — `Spec.specPPMCostOK`, which reads
 `QppmFile.resource?` and understands those keys.  Feeding it through `SpecBlock` would need a second
 vocabulary and a second checker for the same numbers.  So `SpecBlock.resource` comes back **EMPTY**
 here, and therefore `QParamMeaning.specCostOK` over one of these blocks is **VACUOUSLY TRUE**.
-★ It must never be quoted as a resource result.  This module states the SEMANTIC column only;
+It must never be quoted as a resource result.  This module states the SEMANTIC column only;
 resource stays with `specPPMCostOK`, exactly as `GadgetSpec` splits `R_count` from `R_depth`.
 
-✅⚠⚠ **THE `within` BOUND NOW REACHES THE BLOCK — CORRECTED 2026-08-25.**  It was cut and then
-DISCARDED (`blockOf` opened `let (sem, _) := …`), so an artifact whose `ensures` said
-"within ‖·‖ ≤ ε" produced a `SpecBlock` asserting the EXACT ket — and `Obligation.ppmSpecSat` over
-it was **strictly stronger than its own source**.  That is why `¬ ppmSpecSat` for `rzLadder` /
-`rungCell` refuted the exact READING and not the artifact's claim.  §4 now parses it into
-`Assertion.err`.
+The `within` bound reaches the block.  §4 parses it into `Assertion.err`, so an artifact whose
+`ensures` says "within ‖·‖ ≤ ε" produces a `SpecBlock` that carries the bound rather than one
+asserting the exact ket (over which `Obligation.ppmSpecSat` would be strictly stronger than the
+artifact's own source).
 
-⚠⚠ **CARRIED IS NOT CHECKED.**  `Meaning.specTriple`'s two arms are EQUALITIES; an approximate claim
-needs a NORM on `DensityMat`, which this layer does not have.  So `err` is PARSED and CARRIED and
-not yet consumed — the same split `Obligation.lean` draws for `outcomes`.  Nothing may read a green
-row as evidence that an error bound was verified.
-⚠ And it must end up REAL-valued: `SynthError.nat_bound_unsound_or_trivial` proves an ℕ reading is
-unsound (`0`) or trivial (`≥ 1`), with nothing between. -/
+Carried is not checked.  `Meaning.specTriple`'s two arms are equalities; an approximate claim needs
+a norm on `DensityMat`, which this layer does not have, so a green `specTriple` row is not evidence
+that an error bound was verified.  The bound must be real-valued:
+`SynthError.nat_bound_unsound_or_trivial` proves an ℕ reading is unsound (`0`) or trivial
+(`≥ 1`), with nothing between. -/
 
 /-- Cut the emitter's `within ||.|| <= e` suffix off a line: the line, and the bound if there was
 one. -/
@@ -99,8 +82,8 @@ def cutWithin (l : String) : String × Option String :=
 /-- `·` → `*`.  The one surface difference that reaches these artifacts' semantic lines. -/
 def normOps (l : String) : String := l.replace "·" "*"
 
-/-- ★ **THE SEMANTIC LINES OF A `.qppm` SPEC BLOCK**, in the surface `QParamParser` reads, plus the
-`within` bounds that were cut.  ⚠ ONE COPY — `scripts/lean_checks/CheckQppmSpecParse.lean` imports this rather
+/-- **THE SEMANTIC LINES OF A `.qppm` SPEC BLOCK**, in the surface `QParamParser` reads, plus the
+`within` bounds that were cut.  ONE COPY — `scripts/lean_checks/CheckQppmSpecParse.lean` imports this rather
 than restating it; two copies of a slicer is how a checker comes to agree with a bug instead of
 catching it, which is the reasoning `SourceSpecs.lean` already gives for itself. -/
 def semanticLines (lines : List String) : List String × List String :=
@@ -110,10 +93,10 @@ def semanticLines (lines : List String) : List String × List String :=
     (fun l => !l.trimAscii.toString.startsWith "resource")
   (keep.map (fun l => normOps (cutWithin l).1), keep.filterMap (fun l => (cutWithin l).2))
 
-/-! ## §2 THE ARTIFACT'S OWN ENVIRONMENT -/
+/-! ## §2 The artifact's own environment -/
 
 /-- Fold the artifact's own `define` lines into the two environments `SExpr.evalF` and
-`SProp'.holds` consult.  ⚠ `logicalLines` first: a `define` body may wrap, and `Grover`'s
+`SProp'.holds` consult.  `logicalLines` first: a `define` body may wrap, and `Grover`'s
 `grvAmp` does. -/
 def envOf (f : QppmFile) : Except String (DefEnv × PDefEnv) := do
   let defLines := logicalLines ["define"] f.defines
@@ -127,7 +110,7 @@ def pctxOf (f : QppmFile) : Except String PCtx := do
   let (_, pde) ← envOf f
   return { amps := f.amps, pdefs := pde }
 
-/-! ## §3 ⚠⚠ THE SCOPE CHECK — WITHOUT IT THE PARSE IS DECORATION
+/-! ## §3 The scope check — without it the parse is decoration
 
 Every name a parsed block will look up, in three classes that fail three different ways:
 `.app`/`.appFun` miss to `0` through `DefEnv`; `.amp` misses through `Ctx.lookupAmp`; `.idx` misses
@@ -153,7 +136,7 @@ def Names.dedup (n : Names) : Names :=
 def Names.isEmpty (n : Names) : Bool :=
   n.apps.isEmpty && n.amps.isEmpty && n.idxs.isEmpty
 
-/-- ⚠ EXHAUSTIVE BY CONSTRUCTION — every `SExpr` constructor is listed.  A wildcard arm would make
+/-- EXHAUSTIVE BY CONSTRUCTION — every `SExpr` constructor is listed.  A wildcard arm would make
 the walk silently blind to whichever node the corpus actually uses, which is the same class of
 defect this walk exists to catch one layer down. -/
 partial def namesE : SExpr → Names
@@ -208,7 +191,7 @@ partial def namesO : Outcomes → Names
   | .prPred p _ bd  => namesP p ++ namesE bd
   | .and l r        => namesO l ++ namesO r
 
-/-- ★ EVERY COLUMN, including the binder bounds — a name that appears only in a `∀ v < e .` bound is
+/-- EVERY COLUMN, including the binder bounds — a name that appears only in a `∀ v < e .` bound is
 still a name the evaluator looks up. -/
 def namesOfBlock (b : SpecBlock) : Names :=
   Names.dedup (
@@ -220,7 +203,7 @@ def namesOfBlock (b : SpecBlock) : Names :=
     ++ (b.resource.foldl (fun acc p => acc ++ namesE p.2) {}))
 
 /-- The names this block mentions that the artifact supplies no binding for.  **Each one would
-denote `0`.**  ⚠ `idxs` are NOT included: `synthEps[k]`/`tSynth[k]` are array-valued PARAMETERS
+denote `0`.**  `idxs` are NOT included: `synthEps[k]`/`tSynth[k]` are array-valued PARAMETERS
 resolved from an `ArrEnv` supplied by the lane, not from anything the file declares. -/
 def unresolved (f : QppmFile) (de : DefEnv) (b : SpecBlock) : Names :=
   let ns := namesOfBlock b
@@ -228,7 +211,7 @@ def unresolved (f : QppmFile) (de : DefEnv) (b : SpecBlock) : Names :=
   , amps := ns.amps.filter (fun x => !f.amps.contains x)
   , idxs := [] }
 
-/-! ## §4 THE PARSE -/
+/-! ## §4 The parse -/
 
 /-- One parsed definition environment for all rows of the same artifact. -/
 structure PreparedFile where
@@ -256,7 +239,7 @@ def checkQuantumSuffixes (pc : PCtx) (lines : List String) : Except String Unit 
       if seen then throw "duplicate quantum budget"
       seen := true
 
-/-- ★★★ **THE `.qppm`'s OWN `spec <unit>:` BLOCK, AS A `SpecBlock`** — the thing
+/-- **THE `.qppm`'s OWN `spec <unit>:` BLOCK, AS A `SpecBlock`** — the thing
 `QParamMeaning.specTriple` consumes, built from this artifact's lines against this artifact's
 `amps`/`define` table, and REFUSED if any name in it would denote `0`. -/
 private def blockWithOutcomePrepared (prepared : PreparedFile) (unit : String) :
@@ -275,15 +258,12 @@ private def blockWithOutcomePrepared (prepared : PreparedFile) (unit : String) :
       let (outcomeSem, outcomeError) ← OutcomeErrorSurface.read pc lines
       let (sem, bounds) := semanticLines outcomeSem
       let b0 ← parseSpecBlock pc unit sem
-      -- ★★★★ **ATTACH THE `within ||.|| <= e` BOUND** (2026-08-25).  It used to be cut and DROPPED,
-      --   so an artifact saying "within ε" produced a block asserting the EXACT ket and
-      --   `ppmSpecSat` over it was STRICTLY STRONGER than its own source.  `Assertion.err` is where
-      --   it now lands.
-      -- ⚠ `normOps` FIRST: `semanticLines` normalises `·`→`*` on the KEPT line only, not on the
+      -- Attach the `within ||.|| <= e` bound to `Assertion.err`, so the block is no stronger
+      --   than its source.
+      -- `normOps` first: `semanticLines` normalises `·`→`*` on the kept line only, not on the
       --   bound it cut, so the bound can still carry the surface `·` that `parseExpr` refuses.
-      -- ⚠⚠ A BOUND THAT DOES NOT PARSE IS REFUSED, NOT DROPPED — dropping it is the defect being
-      --   repaired.  Measured before wiring this: both corpus bounds (`rzLadder`, `rungCell`) parse,
-      --   `synthEps[k+1+2]` included, so the refusal costs no unit its statability.
+      -- A bound that does not parse is refused, not dropped.  Both corpus bounds (`rzLadder`,
+      --   `rungCell`) parse, `synthEps[k+1+2]` included.
       let b ← match bounds, b0.ensures with
         | [],  _         => pure b0
         | [e], some post => do
@@ -296,7 +276,7 @@ it to — the bound would be silently discarded."
             throw s!"spec `{unit}` carries {bounds.length} `within ||.|| <= …` bounds; the grammar \
 allows one, on the `ensures` line."
       let u := unresolved f de b
-      -- ⚠⚠ THE REFUSAL THAT MAKES THE PARSE WORTH HAVING.  See the header: an unresolved call is
+      -- THE REFUSAL THAT MAKES THE PARSE WORTH HAVING.  See the module docstring: an unresolved call is
       --   not a missing feature, it is a SILENTLY FALSE READING, and it passes every textual gate.
       if !u.isEmpty then
         throw s!"spec `{unit}` mentions names this artifact cannot resolve — each would denote 0 \
@@ -366,13 +346,13 @@ def blockOfFile (path unit : String) : IO (SpecBlock × DefEnv) := do
       | .error e => throw <| IO.userError s!"{path}: {e}"
       | .ok r    => return r
 
-/-! ## §5 ★★★★ `qppm_spec_def` — **THE OBLIGATION, AS A LEAN CONSTANT**
+/-! ## §5 `qppm_spec_def` — the obligation, as A Lean constant
 
 The mechanism is `qparmspec_def`'s, deliberately: read the file at elaboration time, parse it,
 reflect the result with `ToExpr`, `addAndCompile` a constant.  Same trust boundary, stated in the
 same place — what is trusted is the PARSER and the `ToExpr` reflection, and nothing else.
 
-★ THE PAIR IS EMITTED TOGETHER, AND THAT IS THE POINT.  `qparmspec_def` and `qparmspec_defs` are
+THE PAIR IS EMITTED TOGETHER, AND THAT IS THE POINT.  `qparmspec_def` and `qparmspec_defs` are
 two commands, so a consumer can pair one file's block with another file's `define` table and
 nothing notices.  Here the block and its `DefEnv` come out of ONE `blockOf` call on ONE artifact,
 so the pairing cannot be got wrong. -/

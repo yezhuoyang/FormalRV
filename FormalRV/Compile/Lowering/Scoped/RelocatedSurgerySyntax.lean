@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.RelocatedSurgery
 
-/-! Join relocated surgery replay to the exact action produced by the target decoder.
-Its zero call frame adds syntactic zero offsets; it must not change the record or operands. -/
+/-!
+# Relocated surgery replay versus the decoded action
+
+This module joins relocated surgery replay to the exact action produced by the target decoder (`context`,
+`decoded`, `atom`, `matched`, `replay`, `decoding`, `relocated_decoding`, `replay_spine`). Its zero call frame
+adds syntactic zero offsets, which must not change the record or operands.
+-/
+
 namespace FormalRV.Compile.RelocatedSurgerySyntax
 
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax

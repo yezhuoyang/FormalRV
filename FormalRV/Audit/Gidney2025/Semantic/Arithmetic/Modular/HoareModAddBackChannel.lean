@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackLabe
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-!
-The placed add-back command's selected coherent branches, consuming its conditional-adder row.
-This uses the existing command and its sign-copy gate. An authored source family still has to
-establish the input facts and identify its conditional postcondition with these branches.
+# Add-back command's selected coherent branches
+
+This module gives the placed add-back command's selected coherent branches, consuming its conditional-adder
+row through the existing command and its sign-copy gate: `copy_family` and `command_selected`. An authored
+source family has to establish the input facts and identify its conditional postcondition with these
+branches.
 -/
 
 set_option autoImplicit false
@@ -28,13 +31,13 @@ theorem copy_family (dim off bits cb rOff : Nat) (h : Layout dim off bits cb rOf
     c_eval (.embedU (BaseUCom.CNOT (off + (3 * bits + 1)) (off + flagW bits)))
       (superOf dim S a f) = superOf dim S a (fun i ↦ copied off bits (f i)) := by
   let G : FormalRV.Framework.Gate := .CX (off + (3 * bits + 1)) (off + flagW bits)
-  have hg : FormalRV.BQAlgo.Gate.WellTyped dim G := by
+  have hg : FormalRV.Arithmetic.Gate.WellTyped dim G := by
     have hd := h.records_after
     have hr := h.records_fit
-    simp only [G, FormalRV.BQAlgo.Gate.WellTyped, flagW]
+    simp only [G, FormalRV.Arithmetic.Gate.WellTyped, flagW]
     omega
-  exact HoareConstAddCoherent.superOf_map dim S a f (gateCom dim G)
-    (FormalRV.BQAlgo.Gate.applyNat G) (fun _ _ _ _ ↦ IsPairChannel.gateCom dim G hg _ _)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S a f (gateCom dim G)
+    (FormalRV.Arithmetic.Gate.applyNat G) (fun _ _ _ _ ↦ IsPairChannel.gateCom dim G hg _ _)
 
 theorem command_selected (F dim off bits p cb rOff : Nat) (c : Ctx)
     (h : Layout dim off bits cb rOff) {I : Type} (S : Finset I) (a : I → ℂ)

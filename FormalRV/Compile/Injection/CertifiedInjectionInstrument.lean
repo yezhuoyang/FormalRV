@@ -1,13 +1,22 @@
-import FormalRV.Compile.Injection.SelectedTCorrectness
+import FormalRV.Compile.Injection.Selected.SelectedTCorrectness
+import FormalRV.Compile.Injection.CertifiedRotationInstrument
 import FormalRV.Compile.FileCertificate.DynamicFileQuantum
 
-/-! Complete certified QEC injection instruments, with exact selected-data states and records.
-The receipt supplies the actual surgery, preparation and decoding equations; no component
-channel equality is assumed. Code-family and virtual placement choices stay in the receipt. -/
+/-!
+# Certified QEC injection instruments
+
+This module proves `correct`: a complete certified QEC injection instrument gives the exact selected-data
+states and records, listed by `CertifiedRotationInstrument.outputs` and observed through
+`CertifiedRotationInstrument.observed`. The receipt supplies the actual
+surgery, preparation and decoding equations, and no component channel equality is assumed. Code-family and
+virtual placement choices stay in the receipt.
+-/
+
 namespace FormalRV.Compile.CertifiedInjectionInstrument
 
 open FormalRV.Framework FormalRV.QParamPPM Instrument QuarterRotEncapsulation
 open ObservedPreparationExecution CanonicalSourceExecution CanonicalDataDiscard
+open CertifiedRotationInstrument (outputs observed)
 open AddressedPauliMatrix TranslationValidation
 
 variable {sourceFile : FormalRV.QParamQEC.Syntax.SourceFile} {target :
@@ -16,17 +25,6 @@ variable {sourceFile : FormalRV.QParamQEC.Syntax.SourceFile} {target :
   {place : Placement} {inventory : List GroundFactor} {loopBudget callFuel syntaxBudget : Nat}
   (certificate : DynamicFileQuantum.Certificate sourceFile target environment width dataCapacity
     sourceWidth place inventory loopBudget callFuel syntaxBudget)
-
-noncomputable def outputs (outcomes : TargetExecution.Pair → Bool)
-    (ρ : Density certificate.inputWidth) :=
-  certificate.structural.replay.plan.run (CursorFileExecution.leaf certificate.structural)
-    ⟨DynamicFileStructure.initialCursor environment,
-      ⟨EncodingIsometry.encodeDensity certificate.encoder ρ, outcomes⟩⟩
-
-noncomputable def observed (initial : CReg → Nat → Bool) (outcomes : TargetExecution.Pair → Bool)
-    (ρ : Density certificate.inputWidth) :=
-  (outputs certificate outcomes ρ).map (CursorFileExecution.observation
-    (dataCapacity := dataCapacity) (sourceWidth := sourceWidth) certificate.structural initial)
 
 variable {source : Nat} {H : Type*} [Fintype H] [DecidableEq H]
   {ports : Fin source → Fin sourceWidth}

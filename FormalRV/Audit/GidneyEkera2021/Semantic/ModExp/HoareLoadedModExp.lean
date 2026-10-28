@@ -1,8 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedComposition
 
 /-!
-The actual source modular-exponentiation loop, with alternating arithmetic registers
-and the complete normalized history of fresh measurement records.
+# The source modular-exponentiation loop as a data fold
+
+This module states the source modular-exponentiation loop with alternating arithmetic registers: the
+source alternates the roles of its two registers (`activeBase`, `activeBase_cases`), and each
+multiplication's exact data action is defined only by the two proved source-pass folds
+(`multiplicationAction`). It proves that the multiplication and the whole arithmetic fold preserve the
+wires outside the two data words (`multiplicationAction_off`, `modexp_fold_off`).
 -/
 
 set_option autoImplicit false

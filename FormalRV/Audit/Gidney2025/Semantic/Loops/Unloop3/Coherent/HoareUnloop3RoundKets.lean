@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundParse
 
 /-!
-The round row's parsed kets as vectors (its `ensures` coefficient is the member's
-amplitude times `(-1)^(l3PhaseRound + Σ_k saved bits)`), and their rest wires (none for the
-`assumes`, the round's record band for the `ensures`).
+# Round row's parsed kets as vectors
+
+This module reads the round row's parsed kets as vectors (`rd_in_vector`, `rd_out_vector`; the `ensures`
+coefficient `sgnR` is the member's amplitude times `(-1)^(l3PhaseRound + Σ_k saved bits)`, `rd_sign_value`),
+and their rest wires: none for the `assumes` (`rd_in_rest`), the round's record band for the `ensures`
+(`rd_out_rest`).
 -/
 
 set_option autoImplicit false
@@ -23,7 +26,6 @@ open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
 open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (mem_strideWires mem_stride1)
 
 /-- The `ensures` phase of member `p`. -/
 noncomputable def sgnR (T : Tables) (w : String → Nat) (p : Nat × Nat) : ℂ :=
@@ -51,7 +53,7 @@ theorem rd_sign_value (p : Nat × Nat) :
     apply valN_var; simp [ctxR, Ctx.withVar, Ctx.lookupVar]
   have hu (fl : Nat) : SExpr.evalF l3Defs fl (ctxR c p) uOutE = ((uR w : Nat) : ℂ) :=
     valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vs "W3a" (by decide) (by decide) fl)
-      (valN_lit _ _ _ 3) (by omega)) (vs "u2" (by decide) (by decide) fl) (by omega)
+      (evalF_lit_any _ _ _ 3) (by omega)) (vs "u2" (by decide) (by decide) fl) (by omega)
   have hph := l3PhaseRound_value (F + 1) (ctxR c p) uOutE (.var "rec") (.var "w3") (.var "W3a")
     (.var "W3b") (.var "ell") (.var "i") (.var "dlog") (uR w) (w "rec") (w "w3") (w "W3a")
     (w "W3b") (w "ell") (w "i") p.2 (by unfold uR; omega) (by omega) (hu _)
@@ -76,17 +78,17 @@ theorem rd_sign_value (p : Nat × Nat) :
     have hu' (fl : Nat) : SExpr.evalF l3Defs fl ((ctxR c p).withVar "k" (k : ℂ)) uOutE =
         ((uR w : Nat) : ℂ) :=
       valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (ws "W3a" (by decide) (by decide)
-        (by decide) fl) (valN_lit _ _ _ 3) (by omega)) (ws "u2" (by decide) (by decide)
+        (by decide) fl) (evalF_lit_any _ _ _ 3) (by omega)) (ws "u2" (by decide) (by decide)
         (by decide) fl) (by omega)
-    have := bit_value_gen l3Defs bit_l3' F _ _ _ (w "rec") (uR w * w "W3b" + k)
+    have := bit_value_gen l3Defs bit_l3 F _ _ _ (w "rec") (uR w * w "W3b" + k)
       (ws "rec" (by decide) (by decide) (by decide) _)
-      (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (hu' _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (hu' _)
         (ws "W3b" (by decide) (by decide) (by decide) _)) (vk _))
     exact this
   have hP : SExpr.evalF l3Defs (F + 1) (ctxR c p) rdPhaseE =
       ((phaseN T (w "w3") (w "W3a") (w "W3b") (w "ell") (w "i") (w "rec") p.2 (uR w) +
         (List.range (w "W3b")).foldl (fun acc k ↦ acc + bitN (w "rec") (uR w * w "W3b" + k)) 0 :
-          Nat) : ℂ) := valN_add _ _ _ _ _ _ _ hph hsum
+          Nat) : ℂ) := evalF_add_nat _ _ _ _ _ _ _ hph hsum
   rw [rdSignE, evalF_pow_any, evalF_neg_any, evalF_lit_any, hP, toI_natCast, zpow_natCast]
   unfold sgnR
   norm_num

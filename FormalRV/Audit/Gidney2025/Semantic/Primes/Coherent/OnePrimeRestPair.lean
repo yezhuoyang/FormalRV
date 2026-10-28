@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRestChain
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStageP
 
 /-!
-The five later calls of `gOnePrime` on a pair of members: polarized over two-member families, the
-rest chain (`rest_chain`) moves the pair of the first loop's output labels to the pair of the
-unit's output labels once the five calls' records are forgotten (`rest_pair`). A caller that
-holds other wires (other primes' registers and records) lifts these rows with `stage_local`.
+# The five later `gOnePrime` calls on a pair of members
+
+This module states the five later calls of `gOnePrime` on a pair of members: polarized over two-member
+families, the rest chain (`rest_chain`) moves the pair of the first loop's output labels to the pair of the
+unit's output labels once the five calls' records are forgotten (`rest_pair`). `rest_stage` gives the same
+calls as a stage of the branch invariant. A caller that holds other wires (other primes' registers and
+records) lifts these rows with `stage_local`.
 -/
 
 set_option autoImplicit false
@@ -91,28 +94,24 @@ variable (TB : Tables) (v : String → Nat) (N : OPNum v) (Vv : OPVal TB v) (hp 
 noncomputable def rIn (x : Nat × Nat × Nat) : Nat → Bool :=
   oneLab v (givenW (w3v TB v)) x.1 x.2.1 (D1 v aenv (dAf TB v) x.2.1) x.2.2 0 0
 
-/-- a member's label after the unit -/
-noncomputable def rOut (x : Nat × Nat × Nat) : Nat → Bool :=
-  oneLab v [] x.1 x.2.1 (dAf1 TB v x.2.1)
-    ((x.2.2 + accSum TB v (TB.gr (v "i") ^ dAf1 TB v x.2.1 % TB.pr (v "i")) (v "W4")) % v "trunc")
-    0 0
+/- a member's label after the unit is `outLabel TB v` (`OnePrimeRowBlock`) -/
 
 include N Vv hp hpl hpc hv1 ht1 hT1 hr1 hv2 hr2 hv3 ht3 hT3 hr3 hrb3 hv4 ht4 hb4 hT4 hr4 hv5 ht5 hb5
   hT5 hr5 hv6 hr6 in
-/-- ★★ the five later calls on a pair of members: the pair of the first loop's output labels
+/-- the five later calls on a pair of members: the pair of the first loop's output labels
 moves to the pair of the unit's output labels, the five calls' records forgotten -/
 theorem rest_pair (p q : Nat × Nat × Nat) (hpm : p.2.1 < 2 ^ v "m" ∧ p.2.2 < v "trunc")
     (hqm : q.2.1 < 2 ^ v "m" ∧ q.2.2 < v "trunc") :
     forgetRest (v "dim") (restRecs TB v F2 F5 F6 c2 cc5 c6)
         (c_eval (restBody TB v aenv tb) (outerOf (v "dim") (rIn TB v aenv p) (rIn TB v aenv q))) =
       forgetRest (v "dim") (restRecs TB v F2 F5 F6 c2 cc5 c6)
-        (outerOf (v "dim") (rOut TB v p) (rOut TB v q)) := by
+        (outerOf (v "dim") (outLabel TB v p) (outLabel TB v q)) := by
   set R := restRecs TB v F2 F5 F6 c2 cc5 c6
   -- the chain on any family of members in range
   have chain : ∀ (S : Finset (Nat × Nat × Nat)) (a : Nat × Nat × Nat → ℂ),
       (∀ x ∈ S, x.2.1 < 2 ^ v "m" ∧ x.2.2 < v "trunc") →
       forgetRest (v "dim") R (c_eval (restBody TB v aenv tb) (superOf (v "dim") S a (rIn TB v aenv))) =
-        forgetRest (v "dim") R (superOf (v "dim") S a (rOut TB v)) := fun S a hS ↦
+        forgetRest (v "dim") R (superOf (v "dim") S a (outLabel TB v)) := fun S a hS ↦
     rest_chain TB v N Vv hp hpl hpc F1 F2 F3 F4 F5 F6 aenv tb cc1 hv1 ht1 hT1 hr1 c2 hv2 hr2 cc3
       hv3 ht3 hT3 hr3 hrb3 cc4 hv4 ht4 hb4 hT4 hr4 cc5 hv5 ht5 hb5 hT5 hr5 c6 hv6 hr6 S a hS _
       (HoareLoop3Coherent.brInv_input S a (rIn TB v aenv))
@@ -122,33 +121,33 @@ theorem rest_pair (p q : Nat × Nat × Nat) (hpm : p.2.1 < 2 ^ v "m" ∧ p.2.2 <
     ((ReadoutGraphSupport.evalLin (resetChain (v "dim") R)).comp
       (ReadoutGraphSupport.evalLin (restBody TB v aenv tb)))
     (ReadoutGraphSupport.evalLin (resetChain (v "dim") R)) (tg false) (tg true)
-    (fun t ↦ rIn TB v aenv (if t 0 then q else p)) (fun t ↦ rOut TB v (if t 0 then q else p))
+    (fun t ↦ rIn TB v aenv (if t 0 then q else p)) (fun t ↦ outLabel TB v (if t 0 then q else p))
     (fun _ ↦ 1) (fun b ↦ by
       show forgetRest (v "dim") R (c_eval (restBody TB v aenv tb) (superOf (v "dim") Finset.univ b
           (fun z ↦ rIn TB v aenv (if (if z then tg true else tg false) 0 then q else p)))) =
         forgetRest (v "dim") R (superOf (v "dim") Finset.univ (fun z ↦ b z * 1)
-          (fun z ↦ rOut TB v (if (if z then tg true else tg false) 0 then q else p)))
+          (fun z ↦ outLabel TB v (if (if z then tg true else tg false) 0 then q else p)))
       have e1 : (fun z : Bool ↦ rIn TB v aenv (if (if z then tg true else tg false) 0 then q else p)) =
           fun z ↦ rIn TB v aenv (if z then q else p) := by
         funext z; cases z <;> rfl
-      have e2 : (fun z : Bool ↦ rOut TB v (if (if z then tg true else tg false) 0 then q else p)) =
-          fun z ↦ rOut TB v (if z then q else p) := by
+      have e2 : (fun z : Bool ↦ outLabel TB v (if (if z then tg true else tg false) 0 then q else p)) =
+          fun z ↦ outLabel TB v (if z then q else p) := by
         funext z; cases z <;> rfl
       simp only [mul_one]
       rw [e1, e2]
       by_cases hpq : p = q
       · subst hpq
         simp only [ite_self]
-        rw [superOf_two_eq p (rIn TB v aenv) b, superOf_two_eq p (rOut TB v) b]
+        rw [superOf_two_eq p (rIn TB v aenv) b, superOf_two_eq p (outLabel TB v) b]
         exact chain {p} _ (fun x hx ↦ by rw [Finset.mem_singleton.mp hx]; exact hpm)
-      · rw [superOf_two_ne p q hpq (rIn TB v aenv) b, superOf_two_ne p q hpq (rOut TB v) b]
+      · rw [superOf_two_ne p q hpq (rIn TB v aenv) b, superOf_two_ne p q hpq (outLabel TB v) b]
         exact chain {p, q} _ (fun x hx ↦ by
           rcases Finset.mem_insert.mp hx with h | h
           · rw [h]; exact hpm
           · rw [Finset.mem_singleton.mp h]; exact hqm))
   change forgetRest (v "dim") R (c_eval (restBody TB v aenv tb)
       (outerOf (v "dim") (rIn TB v aenv p) (rIn TB v aenv q))) =
-    forgetRest (v "dim") R ((1 * star 1) • outerOf (v "dim") (rOut TB v p) (rOut TB v q)) at hp
+    forgetRest (v "dim") R ((1 * star 1) • outerOf (v "dim") (outLabel TB v p) (outLabel TB v q)) at hp
   rw [hp, star_one, mul_one, one_smul]
 
 include N hp in
@@ -212,8 +211,8 @@ theorem restRecs_band (x : Nat) (hx : x ∈ restRecs TB v F2 F5 F6 c2 cc5 c6) :
   rcases List.mem_append.mp hx with h4 | hx
   · rw [HoareAddNoCarryCoherent.mem_recs] at h4
     obtain ⟨k, hk, rfl⟩ := h4
-    have hband4 : v "W4" * stepSize (w4v v) = l4W v := (w4_rel TB v N hp).band
-    have h45 : cb5 v = cb4 v + l4W v := rfl
+    have hband4 : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v := (w4_rel TB v N hp).band
+    have h45 : cb5 v = cb4 v + HoareUnloop3RecordSource.fourthWidth v := rfl
     exact Or.inl ⟨by omega, by omega⟩
   rcases List.mem_append.mp hx with h3 | hx
   · have := rest3 TB v N hp x h3
@@ -247,7 +246,7 @@ theorem restRecs_oR (x : Nat) (hx : x ∈ restRecs TB v F2 F5 F6 c2 cc5 c6) : x 
 
 include N Vv hp hpl hpc hv1 ht1 hT1 hr1 hv2 hr2 hv3 ht3 hT3 hr3 hrb3 hv4 ht4 hb4 hT4 hr4 hv5 ht5 hb5
   hT5 hr5 hv6 hr6 in
-/-- ★ the five later calls as a stage of the branch invariant, from their framed pair rows: every
+/-- the five later calls as a stage of the branch invariant, from their framed pair rows: every
 admitted label holding the first loop's output on this prime's region moves to the unit's output -/
 theorem rest_stage (W B : List Nat) (hW : ∀ x ∈ W, x < v "dim") (hB : ∀ x ∈ B, x < v "dim")
     (hWB : ∀ x ∈ B, ∀ q ∈ W, q ≠ x) (hBreg : ∀ x ∈ B, ¬ RegP v x)
@@ -258,13 +257,13 @@ theorem rest_stage (W B : List Nat) (hW : ∀ x ∈ W, x < v "dim") (hB : ∀ x 
       ∀ q, q < v "dim" →
         rIn TB v aenv (bitWord (lb m x) (v "dim"), wordsP v (lb m x)) q = lb m x q) :
     BrInv W (restRecs TB v F2 F5 F6 c2 cc5 c6 ++ B) T amp
-      (fun m x ↦ rOut TB v (bitWord (lb m x) (v "dim"), wordsP v (lb m x)))
+      (fun m x ↦ outLabel TB v (bitWord (lb m x) (v "dim"), wordsP v (lb m x)))
       (c_eval (restBody TB v aenv tb) rho) := by
   have hR := restRecs_reg TB v N hp F2 F5 F6 aenv tb c2 hv2 hr2 cc5 hv5 ht5 hb5 hT5 hr5 c6 hv6 hr6
   have I1 := stage_local W B (restRecs TB v F2 F5 F6 c2 cc5 c6) hW hB (fun x hx ↦ (hR x hx).2) hWB
     (fun x hx q hq he ↦ hWreg q hq (he ▸ (hR x hx).1)) (RegP v) hBreg hWreg (SxP v) (wordsP v)
     (wordsP_reg v N)
-    (fun z x ↦ rIn TB v aenv (z, x)) (fun z x ↦ rOut TB v (z, x))
+    (fun z x ↦ rIn TB v aenv (z, x)) (fun z x ↦ outLabel TB v (z, x))
     (fun z x q hq ↦ by
       beta_reduce; rw [rIn_eq TB v N hp aenv]; exact oneLab_spect v _ _ _ _ q hq)
     (fun z z' x q hq ↦ by
@@ -282,7 +281,7 @@ theorem rest_stage (W B : List Nat) (hW : ∀ x ∈ W, x < v "dim") (hB : ∀ x 
         (z, x) (z', x') ⟨Finset.mem_range.mp hx1.1, Finset.mem_range.mp hx1.2⟩
         ⟨Finset.mem_range.mp hx2.1, Finset.mem_range.mp hx2.2⟩)
     T amp lb rho I hlab
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
     (fun _ _ _ _ _ _ ↦ rfl)
 
 end restpair

@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunRegion
 
-/-! Resource closure for an explicitly relocated list of primitive cells. This
-allows the VM to compact unused reserved sites without changing any data operator. -/
+/-!
+# Resource closure for relocated primitive cells
+
+This module proves resource closure for an explicitly relocated list of primitive cells: under `Support`,
+`frame` gives the frame closure and `capsule` the interval capsule. This allows the VM to compact unused
+reserved sites without changing any data operator.
+-/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.PrimitiveItemsRegion
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang

@@ -1,43 +1,30 @@
-/-
-  FormalRV.Arithmetic.Corpus.CorpusArithResourceBabbushQROM — ★★★★★
-  **`FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog`, BOUND TO LEAN AND PRICED FOR THE FIRST
-  TIME.**
-
-  ⚠⚠ **NOTHING HAD EVER PRICED A ROW OF THIS FILE.**  An earlier handoff recorded it as *"NO FILE
-  EXISTS"*; the next said *"every row surveyed AGREES with its declared block"*.  Both were wrong
-  in different directions — the file has 30 gadgets and parses, but it had no `prog_env` anywhere
-  in the tree, so **a survey was all anyone had ever done and a survey is not a pricing.**  §1
-  binds it; §3/§4 are the first two rows to go through `Circ.cost?`.
-
-  ★ WHAT IS CLOSED HERE: `bqLeafCopy` and `bqLeafCopyRev`, the two LEAF rows.  Measured first, at
-  two table entries with different popcounts (`T[0] = 5 → 2`, `T[3] = 14 → 3`), on BOTH gadgets —
-  four points, all agreeing with `babbushqrom.prog`.  No `.prog` line was touched.
-
-  ★ THE OTHER FIVE ROWS ARE BLOCKED AND IT IS THE CAMPAIGN'S ONE REMAINING STRUCTURAL HOLE.
-  `bqTree`/`bqTreeRev` CALL THEMSELVES, and `bqRead`/`bqReadRev`/`bqLookupAdd` wrap them.
-  `QParamSpec/CostSelfRec.lean` proves the recurrence `T d = (2^d − 1)·p + 2^d·l` but is not yet
-  instantiable — see §5.
-
-  ## ⚠ THE TWO GADGETS ARE THE SAME ACTION AND MUST STILL BE PRICED TWICE
-
-  `bqLeafCopyRev` emits the same CXs in the opposite order.  They share one control and hit
-  DISJOINT targets, so they commute and the basis action is identical — but `Circ.cost?` walks a
-  TERM, and the two terms differ, so one row does not license the other.  ★ What the two proofs
-  share is the RAIL, not the theorem: the forward one is `Grover.sum_bitmask` directly, the
-  reversed one is `Finset.sum_range_reflect` and then the same `sum_bitmask`.
-
-  ⚠⚠ `specCostOK` CONSTRAINS FIVE KEYS — toffoli / t / clifford / rot / meas.  `ops` dispatches to
-  `True`; the `trivial` is on its own line so that stays visible.
-
-  ⚠ REBUILD MARKER: a `.prog` edit does NOT invalidate this olean.  After editing
-  `babbushqrom.prog`, change THIS file or the `rfl`-pinned parses below keep the OLD text.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceCuccaro
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceSmall
 import FormalRV.Arithmetic.Corpus.CorpusArithResourceUnaryLookupIter
-import FormalRV.QParamSpec.CostSelfRec
+import FormalRV.QParamSpec.Cost.CostSelfRec
+
+/-!
+# Resource columns of the Babbush QROM gadgets in `babbushqrom.prog`
+
+This module binds `FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog` through `bqG` and `bqD` (30
+gadgets, including those spliced in by `use ../Cuccaro/cuccaro.prog`, pinned by `bqG_is_the_file`)
+and discharges `specCostOK` for its seven QROM rows. The leaf rows `bqLeafCopy` and `bqLeafCopyRev`
+emit the same commuting CXs in opposite orders, so each is priced on its own term: the forward one
+by `sum_bitmask` directly, the reversed one after `Finset.sum_range_reflect` (`bqLeafCopy_cost_G`,
+`bqLeafCopyRev_cost_G`). The self-recursive trees `bqTree` and `bqTreeRev` are priced by
+`CostSelfRec`'s `cost_selfrec_binary_leafsum_fueled` (`bqTree_cost`, `bqTreeRev_cost`), with the
+tree index carried as `i = d - 1` as the row's `requires` states, and the wrappers `bqRead`,
+`bqReadRev` and `bqLookupAdd` are priced on top of them (`bqRead_cost`, `bqLookupAdd_specCostOK`).
+Negative controls such as `bqTree_refutes_a_wrong_clifford` show that the rows reject a wrong
+Clifford count. `specCostOK` constrains five keys (toffoli, t, clifford, rot, meas); `ops` is not
+constrained.
+
+## Rebuilding
+
+`babbushqrom.prog` is not a Lean dependency: editing it does not invalidate this module's olean.
+After editing the `.prog`, change this file, or the `rfl`-pinned parses keep the old text.
+-/
+
 open FormalRV.QParamSpec.BasisCostAlgebra
 
 open FormalRV.QParamSpec.QParamSpec
@@ -51,17 +38,17 @@ namespace FormalRV.QParamSpec.CorpusArithResourceBabbushQROM
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN sum_bitmask cost_unrollAsc_sum)
 
-/-! ## §1 ★★★★★★ THE FILE, AS A PARSE — the FIRST binding of `babbushqrom.prog` in Lean -/
+/-! ## §1 The file, as a parse — the first binding of `babbushqrom.prog` in Lean -/
 
 prog_env bqG from "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog"
 qparmspec_defs bqD from "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog"
 
-/-- ⚠ ANTI-DRIFT: the file's gadget count, pinned.  A gadget added or removed breaks the build
+/-- ANTI-DRIFT: the file's gadget count, pinned.  A gadget added or removed breaks the build
     here rather than silently changing what the rows below are about. -/
 theorem bqG_is_the_file : bqG.length = 30 := rfl
 
-/-- ★ `popc` and `bit` reach this file through `babbushqrom.prog`'s `use ../Cuccaro/cuccaro.prog`.
-    ⚠ That these lookups succeed AT ALL is the check that the `use` really spliced the defines. -/
+/-- `popc` and `bit` reach this file through `babbushqrom.prog`'s `use ../Cuccaro/cuccaro.prog`.
+    That these lookups succeed AT ALL is the check that the `use` really spliced the defines. -/
 theorem bq_popc_lookup : bqD.find? (fun p => p.1 == "popc")
     = some ("popc", { params := ["n","x"], body := popcBody }) := rfl
 
@@ -70,9 +57,9 @@ theorem bq_bit_lookup : bqD.find? (fun p => p.1 == "bit")
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
 
-/-! ## §2 THE TWO CELLS — a `CX` gated on a bit of an ARRAY entry
+/-! ## §2 The two cells — a `CX` gated on a bit of an array entry
 
-⚠ THE MASK IS AN ARRAY READ (`T[tOff + v]`), so it stays a `GExpr`: `GExpr.idx` and `GExpr.lit`
+THE MASK IS AN ARRAY READ (`T[tOff + v]`), so it stays a `GExpr`: `GExpr.idx` and `GExpr.lit`
 are different constructors and only their VALUES agree.  The value arrives as a hypothesis, and
 that hypothesis is quantified over the `VarEnv` because the loop binder extends it every trip.
 (Free in practice — the mask's indices are literalised, so its value never reads a `VarEnv`.) -/
@@ -139,7 +126,7 @@ theorem leafCellRev_cost (F SEL WB WS NW TV : Nat) (env : VarEnv) (aenv : ArrEnv
           rw [hm]; simpa using h) _ _]
     rfl
 
-/-- ★ the `clifford` line as a VALUE — `popc(nWord, T[tOff+v])`.  ⚠ `hTc` is the SPEC-side table
+/-- the `clifford` line as a VALUE — `popc(nWord, T[tOff+v])`.  `hTc` is the SPEC-side table
     read and it is a SEPARATE hypothesis from the circuit side's: one is `ArrEnv`, the other is
     `Ctx.lookupArr`.  A row that assumed they agreed would be assuming the obligation. -/
 theorem v_leaf (F : Nat) (c : Ctx) (NW TO V TV : Nat)
@@ -153,11 +140,11 @@ theorem v_leaf (F : Nat) (c : Ctx) (NW TO V TV : Nat)
   refine popc_value_gen bqD bq_popc_lookup bq_bit_lookup F c _ _ NW TV
     (valN_var _ _ _ _ _ hnw) ?_
   rw [evalF_idx_any,
-    valN_toN (valN_add bqD (F+1) c _ _ TO V (valN_var _ _ _ _ _ hto) (valN_var _ _ _ _ _ hv))]
+    valN_toN (evalF_add_nat bqD (F+1) c _ _ TO V (valN_var _ _ _ _ _ hto) (valN_var _ _ _ _ _ hv))]
   exact hTc
 
 
-/-! ## §3 ★★★★★★ `bqLeafCopy` — the FORWARD leaf, priced by `sum_bitmask` directly -/
+/-! ## §3 `bqLeafCopy` — the forward leaf, priced by `sum_bitmask` directly -/
 
 qparmspec_def rLC from "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog" for "bqLeafCopy"
 
@@ -213,9 +200,9 @@ theorem bqLeafCopy_specCostOK (F : Nat) (c : Ctx) (NW TO V TV : Nat)
   · exact toI_of_natCast_eq (m := popcN TV NW) (v_leaf F c NW TO V TV hnw hto hv hTc)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
 
-/-- ⚠⚠ THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
 theorem bqLeafCopy_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NW TO V TV : Nat)
     (hnw : c.lookupVar "nWord" = ((NW : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
     (hv : c.lookupVar "v" = ((V : ℕ) : ℂ))
@@ -233,7 +220,7 @@ theorem bqLeafCopy_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NW TO V TV : Na
   rw [← toI_of_natCast_eq (m := popcN TV NW) (v_leaf F c NW TO V TV hnw hto hv hTc)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- ⚠ INHABITED at `nWord = 4`, `T[tOff+v] = 5`: the true `clifford` is `popc(4,5) = 2`. -/
+/-- INHABITED at `nWord = 4`, `T[tOff+v] = 5`: the true `clifford` is `popc(4,5) = 2`. -/
 theorem bqLeafCopy_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
     (hnw : c.lookupVar "nWord" = ((4 : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
     (hv : c.lookupVar "v" = ((V : ℕ) : ℂ))
@@ -246,9 +233,9 @@ theorem bqLeafCopy_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
 #print axioms bqLeafCopy_refutes_a_wrong_clifford
 
 
-/-! ## §4 `bqLeafCopyRev` — THE SAME ACTION, A DIFFERENT TERM, AND IT MUST BE PRICED SEPARATELY
+/-! ## §4 `bqLeafCopyRev` — the same action, a different term, and it must be priced separately
 
-★ The CXs share one control and hit disjoint targets, so reversing the emission order cannot
+The CXs share one control and hit disjoint targets, so reversing the emission order cannot
 change the basis ACTION — the `.prog` margin proves that.  But `Circ.cost?` walks a TERM, and the
 two terms are not equal, so §3 licenses nothing here.  What transfers is the RAIL:
 `Finset.sum_range_reflect` turns the reversed componentwise sum into the forward one and then it is
@@ -312,7 +299,7 @@ theorem bqLeafCopyRev_specCostOK (F : Nat) (c : Ctx) (NW TO V TV : Nat)
   · exact toI_of_natCast_eq (m := popcN TV NW) (v_leaf F c NW TO V TV hnw hto hv hTc)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- ⚠ `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is NOT a `specCostOK` key
 
 theorem bqLeafCopyRev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NW TO V TV : Nat)
     (hnw : c.lookupVar "nWord" = ((NW : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
@@ -343,38 +330,12 @@ theorem bqLeafCopyRev_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
 #print axioms bqLeafCopyRev_refutes_a_wrong_clifford
 
 
-/-! ## §5 ⚠⚠⚠ THE OTHER FIVE ROWS — BLOCKED, AND THE OBSTRUCTION IS MEASURED
+/-! ## §5 `bqTree` — the second Σ-leaf self-recursion, and `i` is not a free index
 
-`bqTree`, `bqTreeRev`, `bqRead`, `bqReadRev`, `bqLookupAdd`.
-
-★ `bqTree` CALLS ITSELF (`babbushqrom.prog`, the `if d != 0` arm), and `bqRead`/`bqReadRev`/
-`bqLookupAdd` wrap it.  No rule on the `unrollAsc`/`unrollDown`/`unrollHead` rail applies, because
-there is no loop constructor in the body at all.
-
-✅ `QParamSpec/CostSelfRec.lean` PROVES THE RECURRENCE — `T 0 = l`, `T (d+1) = p + (T d + T d)` ⟹
-`T d = (2^d − 1)·p + 2^d·l`, one induction, axiom-clean, with a satisfiability witness.
-⚠ **IT IS NOT YET INSTANTIABLE AND THE OBSTRUCTION IS MEASURED, NOT GUESSED.** Unfolding a
-self-recursive skeleton one level gives a RIGHT-NESTED chain, and `elab_seq` spends one fuel per
-nesting level, so the two recursive children land at DIFFERENT fuels (`f − 6` and `f − 8` for
-`phPhaseWalkSkeleton`) while the rule wants both at one depth index.  The next step is a
-fuel-indexed statement (`∀ f, 6·d + 2 ≤ f → …`, induct) or a joint groundness+cost induction.
-
-⚠ `groundAfter` CANNOT HELP HERE, and it is worth knowing why: it is substitution-blind, so it
-cannot see `d` decrease, and it returns `false` for a self-recursive gadget at every numeral fuel.
-That is the exact opposite of its role in `CostCallLoop`, where it made the transport free.
-
-★ CONCRETE-DEPTH INSTANCES PRICE FINE TODAY — `bqTree`'s declared `toffoli: 2^d − 1` is exactly the
-closed form — so the gap is precisely the parametric step.  **SEVENTEEN rows tree-wide sit behind
-this one rule**, which makes it the highest-leverage item left on the campaign, ahead of breadth.
-⚠ DO NOT RE-SURVEY THESE FIVE. -/
-
-
-/-! ## §5 ★★★★★★ `bqTree` — THE SECOND Σ-LEAF SELF-RECURSION, AND `i` IS NOT A FREE INDEX
-
-★ `bqTree` is the same SHAPE as `ulGrayWalk`: a binary self-recursion whose leaves are table reads,
+`bqTree` is the same SHAPE as `ulGrayWalk`: a binary self-recursion whose leaves are table reads,
 so `cost_selfrec_binary_leafsum_fueled` prices it and the lane owes exactly one `Finset` fact.
 
-⚠⚠⚠ **`i` IS DETERMINED BY `d`, AND THE `resource` LINE IS ONLY TRUE BECAUSE IT IS.**  The declared
+**`i` IS DETERMINED BY `d`, AND THE `resource` LINE IS ONLY TRUE BECAUSE IT IS.**  The declared
 `Σ k < 2^d . popc(nWord, T[tOff + v + k])` says the leaves under a node are the CONTIGUOUS block
 `{v … v + 2^d − 1}`.  The body's left child shifts the prefix by `2^i`, so that block is contiguous
 only when `2^i = 2^(d−1)`.  `bqTree`'s own `requires` says `d = i + 1`, so this is the row's stated
@@ -382,23 +343,23 @@ precondition and not a gap — but a family indexed by `d` AND `i` independently
 `hS` that is FALSE, and the failure would look like a wrong Σ rather than a missing hypothesis.
 The family below therefore carries `i = d − 1` in its ARGUMENTS: there is no `i` to get wrong.
 
-⚠ The two children land at the SAME fuel (`f − 6` both) because the node is FIVE statements, not
+The two children land at the SAME fuel (`f − 6` both) because the node is FIVE statements, not
 seven: `seq s1 (seq s2 (seq s3 (seq s4 s5)))` gives `s4` and `s5` the same fuel.  `bqTreeRev`
 reverses the order and its children land at `f − 3` and `f − 4` — different offsets for the same
 recursion, which is why the rule takes two. -/
 
-open FormalRV.QParamSpec.CostSelfRec (scale cost_selfrec_binary_leafsum_fueled)
+open FormalRV.QParamSpec.CostSelfRec (cost_selfrec_binary_leafsum_fueled)
+open FormalRV.Shor.Program.GateLang.Cost (scale)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
-open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 
-/-- ★ `ccAdder` over `babbushqrom.prog`'s own env — cited through the `use` chain. -/
+/-- `ccAdder` over `babbushqrom.prog`'s own env — cited through the `use` chain. -/
 theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
     Circ.cost? lenv aenv (elabAt bqG aenv (F+9) eenv
         (Circ.call "ccAdder" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } :=
   FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv aenv
 
-/-- ★ the only `Finset` fact this lane owes: a range splits at any point. -/
+/-- the only `Finset` fact this lane owes: a range splits at any point. -/
 theorem sum_range_split (m n : Nat) (f : Nat → Nat) :
     ∑ k ∈ Finset.range (m+n), f k
       = (∑ k ∈ Finset.range m, f k) + ∑ k ∈ Finset.range n, f (m+k) := by
@@ -410,7 +371,7 @@ theorem sum_range_split (m n : Nat) (f : Nat → Nat) :
 
 variable (AB AS WB WS NB NS NW TO : Nat) (TVa : Nat → Nat) (aenv : ArrEnv) (env : VarEnv)
 
-/-- the thirteen arguments at a site.  ⚠ `i` is `d − 1` BY CONSTRUCTION — see the header. -/
+/-- the thirteen arguments at a site.  `i` is `d − 1` BY CONSTRUCTION — see the header. -/
 abbrev btArgs (d : Nat) (x : Nat × Nat × Nat) : List GExpr :=
   [GExpr.lit d, GExpr.lit (d - 1), GExpr.lit x.1, GExpr.lit x.2.1, GExpr.lit x.2.2,
    GExpr.lit AB, GExpr.lit AS, GExpr.lit WB, GExpr.lit WS, GExpr.lit NB, GExpr.lit NS,
@@ -424,7 +385,7 @@ abbrev btCR (d f : Nat) (x : Nat × Nat × Nat) : Circ :=
   elabAt bqG aenv f env
     (Circ.call "bqTreeRev" (btArgs AB AS WB WS NB NS NW TO d x) MapExpr.idM)
 
-/-- the site is `(base, sel, v)`.  ⚠ THE LEFT CHILD TAKES THE UPPER HALF OF THE TABLE BLOCK
+/-- the site is `(base, sel, v)`.  THE LEFT CHILD TAKES THE UPPER HALF OF THE TABLE BLOCK
     (`v + 2^d`) and the SECOND ancilla pair; the right child keeps `v`. -/
 abbrev btKidL (d : Nat) (x : Nat × Nat × Nat) : Nat × Nat × Nat :=
   (x.1 + 2, NB + NS * x.1, x.2.2 + 2^d)
@@ -445,7 +406,7 @@ abbrev btThr (d : Nat) : Nat := 6*d + 6
 
 abbrev btThrR (d : Nat) : Nat := 4*d + 6
 
-/-- §5.1 ★★★★★ THE INDEX SPLIT — the whole `Finset` content of both trees. -/
+/-- §5.1 THE INDEX SPLIT — the whole `Finset` content of both trees. -/
 theorem bt_hS : ∀ d x, btS NW TO TVa (d+1) x
     = btS NW TO TVa d (btKidL NB NS d x) + btS NW TO TVa d (btKidR NB NS d x) := by
   intro d x
@@ -458,17 +419,17 @@ theorem bt_hS : ∀ d x, btS NW TO TVa (d+1) x
   refine ⟨trivial, trivial, ?_, trivial, trivial⟩
   rw [hpow, sum_range_split, hL, Nat.add_comm]
 
-/-- ⚠ the REVERSED tree visits the same two children in the opposite order, so its split is the
+/-- the REVERSED tree visits the same two children in the opposite order, so its split is the
     direct one — no `add_comm`. -/
 theorem bt_hS_rev : ∀ d x, btS NW TO TVa (d+1) x
     = btS NW TO TVa d (btKidR NB NS d x) + btS NW TO TVa d (btKidL NB NS d x) := by
   intro d x
   rw [bt_hS NB NS NW TO TVa d x]
-  -- ⚠ `Nat.add_comm` does NOT apply: this is `Cost` addition, and it commutes FIELDWISE.
+  -- `Nat.add_comm` does NOT apply: this is `Cost` addition, and it commutes FIELDWISE.
   simp only [cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-! ### §5.2 THE NODE'S CELLS, NAMED -/
+/-! ### §5.2 The node's cells, named -/
 
 abbrev btCCX (d base sel : Nat) : Circ :=
   Circ.CCX (GExpr.lit sel) (GExpr.add (GExpr.lit AB) (GExpr.mul (GExpr.lit AS) (GExpr.lit d)))
@@ -532,7 +493,7 @@ theorem btRR_norm (g d base sel v : Nat) :
             (btArgs AB AS WB WS NB NS NW TO d (btKidR NB NS d (base, sel, v)))
             MapExpr.idM) := rfl
 
-/-! ### §5.3 THE TWO CIRCUIT OBLIGATIONS FOR `bqTree` -/
+/-! ### §5.3 The two circuit obligations for `bqTree` -/
 
 theorem bt_h0 (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
@@ -591,7 +552,7 @@ theorem bt_hs : ∀ d f x (a b : Cost), btThr (d+1) ≤ f →
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, btP]
   and_intros <;> first | trivial | omega
 
-/-- §5.4 ★★★★★★ **`bqTree`, PRICED AT EVERY DEPTH AND EVERY ADEQUATE FUEL.** -/
+/-- §5.4 **`bqTree`, PRICED AT EVERY DEPTH AND EVERY ADEQUATE FUEL.** -/
 theorem bqTree_cost (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
     (d f base sel v : Nat) (hf : 6*d + 6 ≤ f) :
@@ -604,7 +565,7 @@ theorem bqTree_cost (hTa : ∀ (a b : Nat) (e : VarEnv),
     (bt_hs AB AS WB WS NB NS NW TO aenv env)
     (fun _ _ h => by simp only [btThr] at h ⊢; omega) d f (base, sel, v) hf
 
-/-! ### §5.5 THE SAME TWO OBLIGATIONS FOR `bqTreeRev` — children FIRST, and at DIFFERENT fuels -/
+/-! ### §5.5 The same two obligations for `bqTreeRev` — children first, and at different fuels -/
 
 theorem btr_h0 (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b)) :
@@ -666,7 +627,7 @@ theorem btr_hs : ∀ d f x (a b : Cost), btThrR (d+1) ≤ f →
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, btP]
   and_intros <;> first | trivial | omega
 
-/-- §5.6 ★★★★★★ **`bqTreeRev`, PRICED.**  ⚠ `kidR` is the FIRST child here, so the rule is
+/-- §5.6 **`bqTreeRev`, PRICED.**  `kidR` is the FIRST child here, so the rule is
     instantiated with the sites SWAPPED and `hS` is the reversed split. -/
 theorem bqTreeRev_cost (hTa : ∀ (a b : Nat) (e : VarEnv),
       GExpr.eval e aenv (GExpr.idx "T" (GExpr.add (GExpr.lit a) (GExpr.lit b))) = TVa (a + b))
@@ -684,9 +645,9 @@ theorem bqTreeRev_cost (hTa : ∀ (a b : Nat) (e : VarEnv),
 #print axioms bqTreeRev_cost
 
 
-/-! ## §6 ★★★★★★ THE FIVE COLUMNS — two trees, two reads, one lookup-add -/
+/-! ## §6 The five columns — two trees, two reads, one lookup-add -/
 
-/-- ★ `scale n btP` with the five keys exposed. -/
+/-- `scale n btP` with the five keys exposed. -/
 theorem scale_btP (n : Nat) :
     scale n btP = { t := 7*n, toff := n, cliff := 2*n, rot := 0, meas := 0 } := by
   simp [scale, Nat.mul_comm]
@@ -695,7 +656,7 @@ abbrev bt1 : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "d")) (SExpr
 
 abbrev bn1 : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "nAddr")) (SExpr.lit 1)
 
-/-- the tree's leaf summand — `popc(nWord, T[tOff + v + k])`.  ⚠ LEFT-NESTED: `(tOff + v) + k`. -/
+/-- the tree's leaf summand — `popc(nWord, T[tOff + v + k])`.  LEFT-NESTED: `(tOff + v) + k`. -/
 abbrev btLeafE : SExpr :=
   SExpr.app "popc" [SExpr.var "nWord",
     SExpr.idx "T" (SExpr.add (SExpr.add (SExpr.var "tOff") (SExpr.var "v")) (SExpr.var "k"))]
@@ -709,7 +670,7 @@ abbrev brLeafE : SExpr :=
 
 abbrev brSum : SExpr := SExpr.sum "k" (SExpr.pow (SExpr.lit 2) (SExpr.var "nAddr")) brLeafE
 
-/-- ⚠ `bqLookupAdd` writes the SAME sum with the binder `v`, not `k`. -/
+/-- `bqLookupAdd` writes the SAME sum with the binder `v`, not `k`. -/
 abbrev blLeafE : SExpr :=
   SExpr.app "popc" [SExpr.var "nWord",
     SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]
@@ -723,7 +684,7 @@ theorem v_btSum (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat → Nat)
     SExpr.evalF bqD (F+2) c btSum
       = (((∑ k ∈ Finset.range (2^Dv), popcN (TVa (TOv + Vv + k)) NWv : Nat)) : ℂ) := by
   have hbd : toN (SExpr.evalF bqD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "d"))) = 2^Dv :=
-    valN_toN (valN_pow bqD (F+2) c _ _ 2 Dv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
+    valN_toN (valN_pow bqD (F+2) c _ _ 2 Dv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
   have hpt : ∀ j, j < 2^Dv →
       SExpr.evalF bqD (F+2) (c.withVar "k" ((j : ℕ) : ℂ)) btLeafE
         = (((popcN (TVa (TOv + Vv + j)) NWv : Nat)) : ℂ) := by
@@ -741,14 +702,14 @@ theorem v_btSum (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat → Nat)
           (SExpr.var "k")))
         = (((TVa (TOv + Vv + j) : Nat)) : ℂ) := by
       rw [evalF_idx_any,
-        valN_toN (valN_add bqD (F+1) _ _ _ (TOv + Vv) j
-          (valN_add bqD (F+1) _ _ _ TOv Vv (valN_var _ _ _ _ _ hto') (valN_var _ _ _ _ _ hv'))
+        valN_toN (evalF_add_nat bqD (F+1) _ _ _ (TOv + Vv) j
+          (evalF_add_nat bqD (F+1) _ _ _ TOv Vv (valN_var _ _ _ _ _ hto') (valN_var _ _ _ _ _ hv'))
           (valN_var _ _ _ _ _ hk'))]
       simpa [Ctx.withVar] using hTc (TOv + Vv + j)
     exact popc_value_gen bqD bq_popc_lookup bq_bit_lookup F _ _ _ NWv _
       (valN_var _ _ _ _ _ hnw') hidx
   rw [evalF_sum_nat bqD (F+2) c "k" _ _ (2^Dv)
-        (fun j => popcN (TVa (TOv + Vv + j)) NWv) hbd hpt, list_range_map_sum]
+        (fun j => popcN (TVa (TOv + Vv + j)) NWv) hbd hpt, sum_map_range_eq_finset_sum]
 
 theorem v_brSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
     (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) (hnw : c.lookupVar "nWord" = ((NWv : ℕ) : ℂ))
@@ -758,7 +719,7 @@ theorem v_brSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
       = (((∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv : Nat)) : ℂ) := by
   have hbd : toN (SExpr.evalF bqD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "nAddr")))
       = 2^NAv :=
-    valN_toN (valN_pow bqD (F+2) c _ _ 2 NAv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna))
+    valN_toN (valN_pow bqD (F+2) c _ _ 2 NAv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
   have hpt : ∀ j, j < 2^NAv →
       SExpr.evalF bqD (F+2) (c.withVar "k" ((j : ℕ) : ℂ)) brLeafE
         = (((popcN (TVa (TOv + j)) NWv : Nat)) : ℂ) := by
@@ -773,13 +734,13 @@ theorem v_brSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
         (SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "k")))
         = (((TVa (TOv + j) : Nat)) : ℂ) := by
       rw [evalF_idx_any,
-        valN_toN (valN_add bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
+        valN_toN (evalF_add_nat bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
           (valN_var _ _ _ _ _ hk'))]
       simpa [Ctx.withVar] using hTc (TOv + j)
     exact popc_value_gen bqD bq_popc_lookup bq_bit_lookup F _ _ _ NWv _
       (valN_var _ _ _ _ _ hnw') hidx
   rw [evalF_sum_nat bqD (F+2) c "k" _ _ (2^NAv)
-        (fun j => popcN (TVa (TOv + j)) NWv) hbd hpt, list_range_map_sum]
+        (fun j => popcN (TVa (TOv + j)) NWv) hbd hpt, sum_map_range_eq_finset_sum]
 
 theorem v_blSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
     (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) (hnw : c.lookupVar "nWord" = ((NWv : ℕ) : ℂ))
@@ -789,7 +750,7 @@ theorem v_blSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
       = (((∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv : Nat)) : ℂ) := by
   have hbd : toN (SExpr.evalF bqD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "nAddr")))
       = 2^NAv :=
-    valN_toN (valN_pow bqD (F+2) c _ _ 2 NAv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna))
+    valN_toN (valN_pow bqD (F+2) c _ _ 2 NAv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
   have hpt : ∀ j, j < 2^NAv →
       SExpr.evalF bqD (F+2) (c.withVar "v" ((j : ℕ) : ℂ)) blLeafE
         = (((popcN (TVa (TOv + j)) NWv : Nat)) : ℂ) := by
@@ -804,13 +765,13 @@ theorem v_blSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
         (SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v")))
         = (((TVa (TOv + j) : Nat)) : ℂ) := by
       rw [evalF_idx_any,
-        valN_toN (valN_add bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
+        valN_toN (evalF_add_nat bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
           (valN_var _ _ _ _ _ hv'))]
       simpa [Ctx.withVar] using hTc (TOv + j)
     exact popc_value_gen bqD bq_popc_lookup bq_bit_lookup F _ _ _ NWv _
       (valN_var _ _ _ _ _ hnw') hidx
   rw [evalF_sum_nat bqD (F+2) c "v" _ _ (2^NAv)
-        (fun j => popcN (TVa (TOv + j)) NWv) hbd hpt, list_range_map_sum]
+        (fun j => popcN (TVa (TOv + j)) NWv) hbd hpt, sum_map_range_eq_finset_sum]
 
 /-! ### §6a `bqTree` and `bqTreeRev` — the two tree columns -/
 
@@ -838,18 +799,18 @@ theorem bqTreeRev_resource_is_not_empty : rBTR.resource ≠ [] := by
 
 theorem v_bt1 (F : Nat) (c : Ctx) (Dv m : Nat) (hd : c.lookupVar "d" = ((Dv : ℕ) : ℂ)) :
     SExpr.evalF bqD F c (SExpr.mul (SExpr.lit m) bt1) = (((m * (2^Dv - 1) : Nat)) : ℂ) :=
-  valN_mul bqD F c _ _ m (2^Dv - 1) (valN_lit _ _ _ _)
+  evalF_mul_nat bqD F c _ _ m (2^Dv - 1) (evalF_lit_any _ _ _ _)
     (valN_sub bqD F c _ _ (2^Dv) 1
-      (valN_pow bqD F c _ _ 2 Dv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+      (valN_pow bqD F c _ _ 2 Dv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem v_bt1' (F : Nat) (c : Ctx) (Dv : Nat) (hd : c.lookupVar "d" = ((Dv : ℕ) : ℂ)) :
     SExpr.evalF bqD F c bt1 = (((2^Dv - 1 : Nat)) : ℂ) :=
   valN_sub bqD F c _ _ (2^Dv) 1
-    (valN_pow bqD F c _ _ 2 Dv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
-    (valN_lit _ _ _ _) Nat.one_le_two_pow
+    (valN_pow bqD F c _ _ 2 Dv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
+    (evalF_lit_any _ _ _ _) Nat.one_le_two_pow
 
-/-- ★★★★★★ **THE TREE COLUMN.**  ⚠ Stated ONCE and used for BOTH trees: the two `resource` lines
+/-- **THE TREE COLUMN.**  Stated ONCE and used for BOTH trees: the two `resource` lines
     are the same expression, which is exactly the claim that an uncompute costs what the compute
     did. -/
 theorem bqTree_specCostOK (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat → Nat)
@@ -869,7 +830,7 @@ theorem bqTree_specCostOK (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat �
   · exact toI_of_natCast_eq (m := 7*(2^Dv - 1)) (v_bt1 (F+2) c Dv 7 hd)
   · exact toI_of_natCast_eq
       (m := 2*(2^Dv - 1) + (∑ k ∈ Finset.range (2^Dv), popcN (TVa (TOv + Vv + k)) NWv))
-      (valN_add bqD (F+2) c _ _ (2*(2^Dv - 1)) _ (v_bt1 (F+2) c Dv 2 hd)
+      (evalF_add_nat bqD (F+2) c _ _ (2*(2^Dv - 1)) _ (v_bt1 (F+2) c Dv 2 hd)
         (v_btSum F c Dv NWv TOv Vv TVa hd hnw hto hv hTc))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -904,13 +865,13 @@ theorem bqTree_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- ⚠ INHABITED at `(d, nWord, tOff, v) = (2, 4, 0, 0)` over `[5,3,9,14]`:
+/-- INHABITED at `(d, nWord, tOff, v) = (2, 4, 0, 0)` over `[5,3,9,14]`:
     `2·3 + (2+2+2+3) = 15`. -/
 theorem the_measured_bqTree :
     2*(2^2 - 1) + (∑ k ∈ Finset.range (2^2), popcN ([5,3,9,14].getD (0 + 0 + k) 0) 4) = 15 := by
   decide
 
-/-! ### §6b `bqRead` / `bqReadRev` — the tree at the ROOT -/
+/-! ### §6b `bqRead` / `bqReadRev` — the tree at the root -/
 
 qparmspec_def rBR from "FormalRV/Arithmetic/BabbushQROM/babbushqrom.prog" for "bqRead"
 
@@ -934,7 +895,7 @@ theorem bqRead_resource_is_not_empty : rBR.resource ≠ [] := by
 theorem bqReadRev_resource_is_not_empty : rBRR.resource ≠ [] := by
   rw [bqReadRev_resource_is_the_parse]; simp
 
-/-- ⚠ `substE` leaves `nAddr - 1` UNEVALUATED, so the root call arrives as `sub (lit NA) (lit 1)`
+/-- `substE` leaves `nAddr - 1` UNEVALUATED, so the root call arrives as `sub (lit NA) (lit 1)`
     while the family is written at `lit (NA - 1)`.  One peel on each side. -/
 theorem btRoot_norm (g NA root : Nat) :
     elabAt bqG aenv (g+1) env
@@ -999,16 +960,16 @@ theorem bqReadRev_cost (TVa : Nat → Nat)
 
 theorem v_bn1 (F : Nat) (c : Ctx) (NAv m : Nat) (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) :
     SExpr.evalF bqD F c (SExpr.mul (SExpr.lit m) bn1) = (((m * (2^NAv - 1) : Nat)) : ℂ) :=
-  valN_mul bqD F c _ _ m (2^NAv - 1) (valN_lit _ _ _ _)
+  evalF_mul_nat bqD F c _ _ m (2^NAv - 1) (evalF_lit_any _ _ _ _)
     (valN_sub bqD F c _ _ (2^NAv) 1
-      (valN_pow bqD F c _ _ 2 NAv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+      (valN_pow bqD F c _ _ 2 NAv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem v_bn1' (F : Nat) (c : Ctx) (NAv : Nat) (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) :
     SExpr.evalF bqD F c bn1 = (((2^NAv - 1 : Nat)) : ℂ) :=
   valN_sub bqD F c _ _ (2^NAv) 1
-    (valN_pow bqD F c _ _ 2 NAv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna))
-    (valN_lit _ _ _ _) Nat.one_le_two_pow
+    (valN_pow bqD F c _ _ 2 NAv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
+    (evalF_lit_any _ _ _ _) Nat.one_le_two_pow
 
 theorem bqRead_specCostOK (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
     (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) (hnw : c.lookupVar "nWord" = ((NWv : ℕ) : ℂ))
@@ -1026,7 +987,7 @@ theorem bqRead_specCostOK (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat →
   · exact toI_of_natCast_eq (m := 7*(2^NAv - 1)) (v_bn1 (F+2) c NAv 7 hna)
   · exact toI_of_natCast_eq
       (m := 2*(2^NAv - 1) + (∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv))
-      (valN_add bqD (F+2) c _ _ (2*(2^NAv - 1)) _ (v_bn1 (F+2) c NAv 2 hna)
+      (evalF_add_nat bqD (F+2) c _ _ (2*(2^NAv - 1)) _ (v_bn1 (F+2) c NAv 2 hna)
         (v_brSum F c NAv NWv TOv TVa hna hnw hto hTc))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -1118,12 +1079,12 @@ theorem v_bl (F : Nat) (c : Ctx) (NAv NWv TOv AWv : Nat) (TVa : Nat → Nat)
           (SExpr.mul (SExpr.lit 4) (SExpr.var "addWidth")))
       = (((4*(2^NAv - 1)
             + 2*(∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv) + 4*AWv : Nat)) : ℂ) :=
-  valN_add bqD (F+2) c _ _
+  evalF_add_nat bqD (F+2) c _ _
     (4*(2^NAv - 1) + 2*(∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv)) (4*AWv)
-    (valN_add bqD (F+2) c _ _ (4*(2^NAv - 1)) _ (v_bn1 (F+2) c NAv 4 hna)
-      (valN_mul bqD (F+2) c _ _ 2 _ (valN_lit _ _ _ _)
+    (evalF_add_nat bqD (F+2) c _ _ (4*(2^NAv - 1)) _ (v_bn1 (F+2) c NAv 4 hna)
+      (evalF_mul_nat bqD (F+2) c _ _ 2 _ (evalF_lit_any _ _ _ _)
         (v_blSum F c NAv NWv TOv TVa hna hnw hto hTc)))
-    (valN_mul bqD (F+2) c _ _ 4 AWv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ haw))
+    (evalF_mul_nat bqD (F+2) c _ _ 4 AWv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ haw))
 
 theorem bqLookupAdd_specCostOK (F : Nat) (c : Ctx) (NAv NWv TOv AWv : Nat) (TVa : Nat → Nat)
     (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) (hnw : c.lookupVar "nWord" = ((NWv : ℕ) : ℂ))
@@ -1140,11 +1101,11 @@ theorem bqLookupAdd_specCostOK (F : Nat) (c : Ctx) (NAv NWv TOv AWv : Nat) (TVa 
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 2*(2^NAv - 1) + 2*AWv)
-      (valN_add bqD (F+2) c _ _ _ _ (v_bn1 (F+2) c NAv 2 hna)
-        (valN_mul bqD (F+2) c _ _ 2 AWv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ haw)))
+      (evalF_add_nat bqD (F+2) c _ _ _ _ (v_bn1 (F+2) c NAv 2 hna)
+        (evalF_mul_nat bqD (F+2) c _ _ 2 AWv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ haw)))
   · exact toI_of_natCast_eq (m := 14*(2^NAv - 1) + 14*AWv)
-      (valN_add bqD (F+2) c _ _ _ _ (v_bn1 (F+2) c NAv 14 hna)
-        (valN_mul bqD (F+2) c _ _ 14 AWv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ haw)))
+      (evalF_add_nat bqD (F+2) c _ _ _ _ (v_bn1 (F+2) c NAv 14 hna)
+        (evalF_mul_nat bqD (F+2) c _ _ 14 AWv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ haw)))
   · exact toI_of_natCast_eq
       (m := 4*(2^NAv - 1)
               + 2*(∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv) + 4*AWv)
@@ -1173,7 +1134,7 @@ theorem bqLookupAdd_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NAv NWv TOv AW
         (v_bl F c NAv NWv TOv AWv TVa hna hnw hto haw hTc)] at h1
   exact hk (by exact_mod_cast h1)
 
-/-- ⚠ INHABITED at `(nAddr, nWord, tOff, addWidth) = (2, 4, 0, 3)` over `[5,3,9,14]`:
+/-- INHABITED at `(nAddr, nWord, tOff, addWidth) = (2, 4, 0, 3)` over `[5,3,9,14]`:
     `4·3 + 2·9 + 12 = 42`. -/
 theorem the_measured_bqLookupAdd :
     4*(2^2 - 1) + 2*(∑ k ∈ Finset.range (2^2), popcN ([5,3,9,14].getD (0 + k) 0) 4) + 4*3

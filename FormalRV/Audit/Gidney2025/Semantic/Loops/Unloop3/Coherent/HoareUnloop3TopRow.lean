@@ -3,10 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Top
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3SwapUse
 
 /-!
-The coherent `gUnloop3` row at the lowered unit, from its callees' parsed rows: the
-rounds' row (read by `rsR_members`, its `requires` rebuilt from the top's) on the top's family,
-then the tail (its callee rows and inline readout gates, `tail_pair`) as one retained-marginal
-stage whose admission is blind to the rounds' record region.
+# Coherent gUnloop3 row from its callees' parsed rows
+
+This module proves the coherent `gUnloop3` row at the lowered unit, from its callees' parsed rows: the rounds'
+row (read by `rsR_members`, its `requires` rebuilt from the top's) on the top's family (`tp_stage1`), then the
+tail (its callee rows and inline readout gates, `tail_pair`) as one retained-marginal stage whose admission is
+blind to the rounds' record region (`tp_family`). `tp_block` and `tp_source_row` give the row over its parsed
+binders and at the lowered unit, and `tp_source_row_closed` from its callees' parsed rows alone.
 -/
 
 set_option autoImplicit false
@@ -35,13 +38,6 @@ open HoareAddNoCarryCoherent (recs mem_recs)
 /-- The top row's evaluation fuel. -/
 def tpFuel (F : Nat) (v : String → Nat) : Nat := rsFuel F v
 
-theorem tp_superOf_pairs {ι : Type} (dim : Nat) (S : Finset ι) (a : ι → ℂ)
-    (lab : ι → Nat → Bool) :
-    superOf dim S a lab =
-      ∑ p ∈ S ×ˢ S, (a p.1 * star (a p.2)) • outerOf dim (lab p.1) (lab p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
 section fam
 variable (F : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
   (hv : ∀ s, c.lookupVar s = (w s : ℂ))
@@ -51,7 +47,7 @@ variable (F : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (N : TopNum T w (arrAt aenv "Tanf") tb)
 include F hv ht hb hTa hS N
 
-/-- ★ Stage 1: the rounds' row on the top's family, its record region forgotten. -/
+/-- Stage 1: the rounds' row on the top's family, its record region forgotten. -/
 theorem tp_stage1 (a : Nat × Nat → ℂ) :
     forgetRest (w "dim") (recs (w "cb") (allW w))
       (c_eval (HoareUnloop3RoundsLowering.command w aenv tb)
@@ -89,12 +85,12 @@ theorem tp_stage1 (a : Nat × Nat → ℂ) :
     rw [c_eval_smul, c_eval_smul, smul_smul, star_mul']
     congr 1
     ring
-  rw [tp_superOf_pairs, tp_superOf_pairs]
+  rw [Shor.ProgramAdapters.CircPairRail.superOf_pairs, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   change c_eval (resetChain (w "dim") _) (c_eval _ _) = c_eval (resetChain (w "dim") _) _
   rw [c_eval_finset_sum, c_eval_finset_sum, c_eval_finset_sum]
   exact Finset.sum_congr rfl key
 
-/-- ★ The whole top on its family: the rounds' stage, then the tail as one stage whose admission
+/-- The whole top on its family: the rounds' stage, then the tail as one stage whose admission
 is blind to the rounds' record region. -/
 theorem tp_family (a : Nat × Nat → ℂ) :
     forgetRest (w "dim") (tailRecs w ++ recs (w "cb") (allW w))
@@ -197,7 +193,7 @@ end fam
 #verify_clean tp_stage1
 #verify_clean tp_family
 
-/-- ★ The coherent `gUnloop3` row at one binder context. -/
+/-- The coherent `gUnloop3` row at one binder context. -/
 theorem tp_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -210,15 +206,15 @@ theorem tp_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
     T hTa hr
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18⟩ :=
     top_all w _ tb N
-  have htop0 : CWFN w + L4WN w ≤ w "cb" := by have := N.rs.top; omega
+  have htop0 : CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" := by have := N.rs.top; omega
   have hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3") :=
     le_trans N.rs.p_le (Nat.pow_le_pow_right (by norm_num) N.rs.ell_le)
   have hp1 : 1 < T.pr (w "i") := by have := N.rs.p_two; omega
   set G := tpFuel F w - 1 with hGdef
   have hG : tpFuel F w = G + 1 := by
-    rw [hGdef]; unfold tpFuel rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold tpFuel rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   have hGF : 2 * w "W3a" + 2 * w "W3b" + 30 ≤ G := by
-    rw [hGdef]; unfold tpFuel rsFuel roundFuel tabFuel; omega
+    rw [hGdef]; unfold tpFuel rsFuel roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
   intro ρ hρ
   rw [tp_assumes] at hρ
   rw [tp_ensures]
@@ -265,7 +261,7 @@ theorem tp_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
   exact tp_blockAt F _ (bindValues (bindValues v "i" i) "rec" rec) aenv tb
     (fun s ↦ bind_values _ _ (bind_values c v hv "i" i) "rec" rec s) ht hb T (by exact hTa) hS hr
 
-/-- ★★ The coherent `gUnloop3` source row at the lowered unit, from its callees' parsed
+/-- The coherent `gUnloop3` source row at the lowered unit, from its callees' parsed
 rows (the swap's through `hS`). -/
 theorem tp_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -276,7 +272,7 @@ theorem tp_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (
       (HoareUnloop3TopLowering.command v aenv tb) :=
   (sourceRow_none _ _ _ _ _ _ tp_given).mpr (tp_block F c v aenv tb hv ht hb T hTa hS)
 
-/-- ★★ The coherent `gUnloop3` source row from its callees' parsed rows alone. -/
+/-- The coherent `gUnloop3` source row from its callees' parsed rows alone. -/
 theorem tp_source_row_closed (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

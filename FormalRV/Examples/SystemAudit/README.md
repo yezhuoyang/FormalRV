@@ -79,8 +79,8 @@ In the reuse example, replace the second batch's `ancilla[4:7]` by
 From the repository root:
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/prepare_release.sysprog
-python -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/reuse.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/prepare_release.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/reuse.sysprog
 ```
 
 ## 2. Routing, measurement, decoding, and feedback
@@ -128,7 +128,7 @@ costs as well as readiness obligations.
 | Update the frame at 3599 ns | `DECODE_REQUIRED`: decoding is unfinished |
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/gates_decode_frame.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/gates_decode_frame.sysprog
 ```
 
 Expected: `final_time=3650 ns, peak_qubits=2, reserved_peak_qubits=2, operations=7`.
@@ -168,7 +168,7 @@ exercise three inputs plus one output—`4 × 1000 / 50 = 80 bits/us`—and an
 insufficient-bandwidth control. With the [native VM prerequisites](../../../ftq_vm/README.md):
 
 ```sh
-python -m unittest ftq_vm.test_ocaml_record_parity
+python3 -m unittest ftq_vm.test_ocaml_record_parity
 ```
 
 ## 3. A factory needs workspace as well as output
@@ -207,7 +207,7 @@ Reducing the machine to one gate slot gives `SERVICE_CAPACITY` even though only
 one ordinary gate is printed.
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/factory.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/factory.sysprog
 ```
 
 Expected: `final_time=6000 ns, peak_qubits=4, reserved_peak_qubits=4, operations=5`.
@@ -235,7 +235,7 @@ The VM reports `SERVICE_CAPACITY`, with required 7 and capacity 6.
 The whole-program average, `7 / 1.5 ≈ 4.67 qubits/us`, would miss this overload.
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/overlap_preparation.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/overlap_preparation.sysprog
 ```
 
 The same rule applies to other concurrent services:
@@ -263,9 +263,9 @@ Each measurement reserves `ceil(1000/300) = 4 bits/us`, so their overlap needs
 decoder slots. Each completed syndrome is decoded before return.
 
 ```sh
-python -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/parallel_routes.sysprog
-python -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/parallel_decoders.sysprog
-python -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/parallel_factories.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/parallel_routes.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/parallel_decoders.sysprog
+python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/parallel_factories.sysprog
 ```
 
 ## What is checked, and what is not
@@ -281,7 +281,7 @@ No Lean module checks the files of this folder.
 From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_sysprog
+python3 -m unittest ftq_vm.test_sysprog
 ```
 
 The [VM regression tests](../../../ftq_vm/test_sysprog.py) exercise early use,

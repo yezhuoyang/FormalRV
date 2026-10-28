@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookupWords
 
+/-!
+# The five rows of `ge2021Unlookup` in sequence
+
+This module composes the five rows of `ge2021Unlookup`, each used only through its row's action
+(`unl_chain`). It defines the words after each row (`unlU1` to `unlU5`), proves that each row admits the
+word its predecessor leaves (`unl_adm3`, `unl_adm4`, `unl_adm5`), and shows that after the five rows both
+bands, every position wire and every record are clear (`unl_final`). `unl_products`, `unl_upp_step` and
+`unl_release_tail` are the three stages of the composition.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -104,7 +114,7 @@ theorem getRegN_posSetN_addr (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb)
   getRegN_congr (fun j hj ↦ testBit_posSetN_off _ _ _ _ _ _ _ _
     (fun i hi he ↦ G.hadr i hi (b - ab + j) (by omega) (by rw [← he]; omega)))
 
-/-- ★ the phase-up admits the word after both products -/
+/-- the phase-up admits the word after both products -/
 theorem unl_adm3 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat → Nat}
     (hT : UNLTable W kL kH tOff T tb) (z : Nat) :
     uppPreN W pb ps sl ss kL kH pl ph tOff cb tb (unlU2 W pb ps sl ss w kL kH ab pl ph tOff cb T z)
@@ -135,7 +145,7 @@ theorem unl_adm3 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat �
     have hhi' : ∀ S, S < 2 ^ kH → (unlU2 W pb ps sl ss w kL kH ab pl ph tOff cb T z).testBit
         (ph + S) = ppUpto (getRegN z (ab + kL) kH) S kH := fun S hS ↦ by
       simp (disch := omega) only [unlU2, unlU1, ppPostN, testBit_setRegN_out, testBit_setRegN_in,
-        Nat.add_sub_cancel_left, testBit_ppWordN, getRegN_setRegN_out, unlP_getRegN G z]
+        Nat.add_sub_cancel_left, testBit_ppWordN, getRegN_setRegN_off, unlP_getRegN G z]
     have hp := unl_parity hk hT hj hlo' hhi'
     rw [h]
     simp only [hp, bitN]
@@ -166,7 +176,7 @@ theorem unl_adm4 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat) :
       simp (disch := omega) only [pprPreN, unlU3, uppQN, unlU2, unlU1, ppPostN,
         testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,
         testBit_posSetN_off _ _ _ _ _ _ _ q hq, unlP_band G z, unlP_other G z hq,
-        getRegN_setRegN_out, getRegN_posSetN_addr G, unlP_getRegN G z, testBit_ppWordN]
+        getRegN_setRegN_off, getRegN_posSetN_addr G, unlP_getRegN G z, testBit_ppWordN]
 
 /-- the high release admits the word after the low release -/
 theorem unl_adm5 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat) :
@@ -188,9 +198,9 @@ theorem unl_adm5 (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat) :
       simp (disch := omega) only [pprPreN, unlU4, pprQ, unlU3, uppQN, unlU2, unlU1, ppPostN,
         testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit,
         testBit_posSetN_off _ _ _ _ _ _ _ q hq, unlP_band G z, unlP_other G z hq,
-        getRegN_setRegN_out, getRegN_posSetN_addr G, unlP_getRegN G z, testBit_ppWordN]
+        getRegN_setRegN_off, getRegN_posSetN_addr G, unlP_getRegN G z, testBit_ppWordN]
 
-/-- ★ after the five rows: both bands, every position wire and every record clear -/
+/-- after the five rows: both bands, every position wire and every record clear -/
 theorem unl_final (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) (z : Nat) :
     unlU5 W pb ps sl ss w kL kH ab pl ph tOff cb T z =
       setRegN (unlQN W pb ps sl ss kL kH pl ph z) cb (cb + W + pprM kL + pprM kH - cb) 0 := by
@@ -272,7 +282,7 @@ theorem unl_release_low (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb)
     ρ hρ α (unlU3 W pb ps sl ss w kL kH ab pl ph tOff cb T)
     (fun z hz ↦ ⟨(unl_lt G hz).2.2.2.1, unl_adm4 G z⟩) hret
 
-/-- ★ **The two release rows**, from the retained state after the phase-up (its records
+/-- **The two release rows**, from the retained state after the phase-up (its records
 forgotten) to the row's output. -/
 theorem unl_release_tail (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb)
     (C4 C5 : BaseCom dim)
@@ -306,7 +316,7 @@ theorem unl_release_tail (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb)
       cb + W + pprM kL ≤ w' ∧ w' < cb + W + pprM kL + pprM kH :=
     fun w' hw' ↦ (mem_gapRest (by omega) w').mp hw'
   have s4 := unl_release_low G C4 h4 ρ hρ α hret
-  have hρ4 := c_eval_posSemidef C4 hρ
+  have hρ4 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C4 _ hρ
   have s5 := h5.afterS (fun x ↦ pprPreN (ab + kL) ph kH (cb + W + pprM kL) x = x)
     (gapRest_lt (by omega))
     (fun w' hw' ↦ by
@@ -397,7 +407,7 @@ theorem unl_upp_step (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : N
       have := hR3 w' hw'
       simp (disch := omega) only [testBit_setRegN_in, Nat.zero_testBit])
 
-/-- ★★ **The five rows compose**: the retained state of the command on every admitted
+/-- **The five rows compose**: the retained state of the command on every admitted
 superposition. Each call enters only through its row's action. -/
 theorem unl_chain (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat → Nat}
     (hT : UNLTable W kL kH tOff T tb) (C1 C2 C3 C4 C5 : BaseCom dim)
@@ -424,7 +434,7 @@ theorem unl_chain (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat 
           (cb + W + pprM kL + pprM kH - cb) 0) α)ᴴ := by
   have s2 := unl_products (tOff := tOff) (T := T) G C1 C2 h1 h2 α
   have s3 := unl_upp_step G hT C3 h3 α _ s2
-  have hρ3 := c_eval_posSemidef C3 (s2 ▸ wordKet_posSemidef dim _ α)
+  have hρ3 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C3 _ (s2 ▸ wordKet_posSemidef dim _ α)
   rw [c_eval_useq, c_eval_useq, c_eval_useq, c_eval_useq]
   exact unl_release_tail G C4 C5 h4 h5 _ hρ3 α s3
 

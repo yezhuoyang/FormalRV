@@ -162,8 +162,7 @@ jobs:
       # Two `.sysprog` steps were removed here on 2026-10-03: they ran
       # FormalRV/QParamSys/ExampleCorpus.lean and FormalRV/QParamSpecSys/Pins.lean, which no longer
       # exist. The `.sysprog` corpus is re-checked by the steps below and by the VM checkers; a
-      # cache-proof round-trip and resource-pin step for the current corpus is an open item
-      # (docs/maintenance/REPO_CLEANUP_PLAN_2026-10-02.md, phase 6).
+      # cache-proof round-trip and resource-pin step for the current corpus is an open item.
       # ⚠⚠ Laws: the ONLY place `tightAt` is ever evaluated — the parallelism obligation, its
       # satisfiability control, and the `delayBy` negative control.  It was outside the build graph
       # AND outside CI while its own header claimed both spellings were here.  A `.sysprog` edit
@@ -176,7 +175,13 @@ jobs:
       # a coincidence between two computations.  41 `#verify_clean` acceptances, 0 rejections.
       - name: .sysprog lower-bound meta-theorems (cache-proof)
         run: lake env lean FormalRV/QParamSpecSys/Core/BoundsProofs.lean
-      # Two steps were removed here on 2026-10-06: "Compiled ZZ program upper and lower resource bounds"
-      # and "Compiled system resource corpus" elaborated FormalRV/Examples/QParamPPM/ZZ*Certificate.lean and
-      # FormalRV/Examples/SystemResources/*.lean, which were retired with the broken modules on 2026-10-03
-      # (f70e6f67), so both steps failed on every run.
+      # The Fixed constructions price every machine time that grows with the code distance at their
+      # distance (owner rule 2026-10-26, FormalRV/QParamSpecSys/Machine/DistanceScaling.lean): each
+      # study's DistanceLaw module reads its paper's machine of record and every machine the study
+      # compiles on, and proves the rule of each by `decide`. `lake env lean`, NOT `lake build`, for
+      # the measured reason above: the machine files are not imports, so an edited machine would not
+      # invalidate the olean and `lake build` would replay a stale green.
+      - name: Fixed constructions' distance-scaled machine times (cache-proof)
+        run: |
+          lake env lean FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/DistanceLaw.lean
+          lake env lean FormalRV/Audit/Gidney2025Fixed/Resource/Runtime/DistanceLaw.lean

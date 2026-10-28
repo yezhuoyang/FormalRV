@@ -1,38 +1,45 @@
-/-
-  FormalRV.Audit.Gidney2025.WitnessTablesAt — honest lookup tables at the admissibility witness
-  point (`WitnessPoint.admCtx`), and the two table-law conjuncts of the parsed `spec gidney2025`
-  `requires` (leaves 57 and 58) proved there.
-
-  §1  the block functions: the value each table block must read back, spelled as the value lemmas
-      of the `.prog`'s defines return it (`lookup1`, `lookup3cVal`, `lookup3aVal`,
-      `lookup3aInvVal`, `lookup4Val`).
-  §2  `tanfW` / `tbarW`: every block at base `t` holds `anfTab a W f` for its function `f`, so the
-      `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`); `tbarW` is the
-      transposed table `tbarOf` over `tanfW`.  Regions inside prime `i`'s stride `i*8192`:
-        L1  `[0, 8)`        a = 2, W = 21   loop-1 windows `j < 2`
-        L3c `[1024, 1040)`  a = 4, W = 17   `gpAt(i)^addr % pAt(i)`
-        L3a `[1296, 2192)`  a = 4, W = 17   negated loop-3 windows `q = (u+2)*8 + k`
-        L3b `[3072, 6656)`  a = 4, W = 17   the coherent pair's blocks `2*idx + cube`
-        L4  `[7168, 7240)`  a = 2, W = 25   loop-4 contribution blocks `2*j + cube`
-      and `0` elsewhere.  Leaf 58's top table is prime `6`'s L1 region (the witness has `P = 6`).
-  §3  the fuel-free evaluator `ev` and the value lemmas at fuel `F + 400`.
-  §4  the parsed clauses, spelled out (`leaf57_eq`, `leaf58_eq` are `rfl`).
-  §5  one lemma per clause, symbolic in every bound variable; §6 the two leaves.
-
-  Every law is proved structurally for all indices at once.  No `sorry`, no `axiom`, no
-  `native_decide`; `decide` only discharges string-literal name disequalities inside `ev`.
-  `lookup3aInvVal` is evaluated over `gDefs` here (`lookup3aInv_gval`, the derivation of
-  `HoareUnloop3Coherent.lookup3aInv_app_value`), so this file does not import the loop-3 pair.
-
-  The defines read the instance from the context (`Pmod`, `Gpr`, `DLW`, `modN`, `shT`); here they
-  read the witness instance `WitnessPoint.admTables` (`Good.tab`), so the block functions are
-  stated at `admTables`, `modN = 765770679491`, `shT = 20`, `trunc = 730295`.
--/
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessPoint
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTables
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Lookup
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Values
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionValues
+
+/-!
+# Lookup tables at the Gidney 2025 witness point and the two table laws
+
+This module builds lookup tables at the admissibility witness point (`WitnessPoint.admCtx`) and proves there
+the two table-law conjuncts of the parsed `spec gidney2025` `requires` (leaves 57 and 58): `leaf57_holds`
+and `leaf58_holds`. Every law is proved structurally for all indices at once; `decide` only discharges
+string-literal name disequalities inside the evaluator.
+
+## Section map
+
+- §1 the block functions: the value each table block must read back, as the value lemmas of the `.prog`'s
+  defines return it (`lookup1`, `lookup3cVal`, `lookup3aVal`, `lookup3aInvVal`, `lookup4Val`).
+- §2 `tanfW` / `tbarW`: every block at base `t` holds `anfTab a W f` for its function `f`, so the `.prog`'s
+  `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`); `tbarW` is the transposed table `tbarOf`
+  over `tanfW`.
+- §3 the fuel-free evaluation tactic `ev` and the value lemmas at fuel `F + 400`.
+- §4 the parsed clauses, spelled out (`leaf57_eq` and `leaf58_eq` are `rfl`).
+- §5 one lemma per clause, symbolic in every bound variable (`cL1_holds`, `cL3c_holds`, ...); §6 the two
+  leaves.
+
+## Table regions
+
+Inside prime `i`'s stride `i*8192`:
+
+  L1   [0, 8)        a = 2, W = 21   loop-1 windows j < 2
+  L3c  [1024, 1040)  a = 4, W = 17   gpAt(i)^addr % pAt(i)
+  L3a  [1296, 2192)  a = 4, W = 17   negated loop-3 windows q = (u+2)*8 + k
+  L3b  [3072, 6656)  a = 4, W = 17   the coherent pair's blocks 2*idx + cube
+  L4   [7168, 7240)  a = 2, W = 25   loop-4 contribution blocks 2*j + cube
+
+and `0` elsewhere. Leaf 58's top table is prime `6`'s L1 region (the witness has `P = 6`). `lookup3aInvVal`
+is evaluated over `gDefs` here (`lookup3aInv_gval`), so this module does not import the loop-3 pair. The
+defines read the instance from the context (`Pmod`, `Gpr`, `DLW`, `modN`, `shT`); here they read the witness
+instance `WitnessPoint.admTables`, so the block functions are stated at `admTables`, `modN = 765770679491`,
+`shT = 20`, `trunc = 730295`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -41,8 +48,7 @@ set_option maxRecDepth 40000
 namespace FormalRV.Audit.Gidney2025.WitnessTablesAt
 
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.BasisRail (bitN toN_cast valN_mod valN_sub valN_mul valN_pow valN_lit
-  valN_shr holds_eq holds_lt holds_le bit_value_gen)
+open FormalRV.QParamSpec.BasisRail (bitN valN_mod valN_sub valN_pow valN_shr holds_eq holds_lt holds_le bit_value_gen)
 open FormalRV.Audit.Gidney2025.WitnessPoint
 open FormalRV.Audit.Gidney2025.WitnessTables (anfTab anfFoldN_anfTab tbarOf tbarOf_bitN)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFuel lookupVal_value_at)
@@ -143,7 +149,7 @@ theorem f3b1_hi (i t r a : Nat) (hr : r < 8) :
 
 /-! ## §2  The tables -/
 
-/-- ★ offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
+/-- offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
 noncomputable def tanfAt (i r : Nat) : Nat :=
   if r < 8 then anfTab 2 21 (f1 i (r / 4)) (r % 4)
   else if 1024 ≤ r ∧ r < 1040 then anfTab 4 17 (f3c i) (r - 1024)
@@ -152,13 +158,13 @@ noncomputable def tanfAt (i r : Nat) : Nat :=
   else if 7168 ≤ r ∧ r < 7240 then anfTab 2 25 (f4 i ((r - 7168) / 4)) ((r - 7168) % 4)
   else 0
 
-/-- ★ THE WITNESS `Tanf`: entry `x` is offset `x % 8192` of prime `x / 8192`'s stride. -/
+/-- THE WITNESS `Tanf`: entry `x` is offset `x % 8192` of prime `x / 8192`'s stride. -/
 noncomputable def tanfW (x : Nat) : Nat := tanfAt (x / 8192) (x % 8192)
 
 /-- the split width of a phase block: `w4 // 2 = 1` for the loop-4 bases, `w3 = 2` otherwise -/
 def hOfW (base : Nat) : Nat := if 7168 ≤ base % 8192 then 1 else 2
 
-/-- ★ THE WITNESS `Tbar`: the transposed phase table over `tanfW`. -/
+/-- THE WITNESS `Tbar`: the transposed phase table over `tanfW`. -/
 noncomputable def tbarW : Nat → Nat := tbarOf hOfW 4 tanfW
 
 theorem tanfW_at (i r : Nat) (hr : r < 8192) : tanfW (i * 8192 + r) = tanfAt i r := by
@@ -235,18 +241,11 @@ theorem hOfW_hi (base : Nat) (h : 7168 ≤ base % 8192) : 2 ^ hOfW base = 2 := b
 
 /-! ## §3  The evaluator and the value lemmas at fuel `F + 400` -/
 
-theorem lv_withVar_self (c : Ctx) (s : String) (x : ℂ) : (c.withVar s x).lookupVar s = x := by
-  simp [Ctx.withVar, Ctx.lookupVar]
-
 /-- a name bound by `withVar` shadows only itself -/
 theorem lv_withVar_ne (c : Ctx) (s t : String) (x : ℂ) (h : s ≠ t) :
     (c.withVar t x).lookupVar s = c.lookupVar s := by
   have h' : (t == s) = false := by simpa [beq_iff_eq] using Ne.symm h
   simp [Ctx.withVar, Ctx.lookupVar, h']
-
-theorem ev_pow (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) :
-    SExpr.evalF de f c (.pow a b) = SExpr.evalF de f c a ^ toI (SExpr.evalF de f c b) := by
-  simp [SExpr.evalF]
 
 theorem natCast_sub_of_le (x y : Nat) (h : y ≤ x) :
     ((x : ℂ) - (y : ℂ)) = ((x - y : Nat) : ℂ) := by
@@ -281,11 +280,11 @@ def eB2 : SExpr :=
           (sv "k2")))
       eP16))
 
-/-- ★ evaluate a fuel-free arithmetic `SExpr` in a witness context to a natural number: every
+/-- evaluate a fuel-free arithmetic `SExpr` in a witness context to a natural number: every
 subtraction is discharged as a natural one by `omega`, then the two sides compare in `ℕ`. -/
 macro "ev" : tactic => `(tactic| (simp (disch := first | omega | decide) only [evalF_add_any,
-    evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, ev_pow, evalF_fdiv_any,
-    lv_withVar_self, lv_withVar_ne, sv, sl,
+    evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, evalF_pow_any, evalF_fdiv_any,
+    lookupVar_withVar_shadows, lv_withVar_ne, sv, sl,
     adm_P, adm_W1, adm_w1, adm_D, adm_w3, adm_W3a, adm_W3b, adm_ell, adm_w4, adm_W4, adm_f,
     adm_trunc, adm_primeStride, adm_offL1, adm_offL3b, adm_offL3c, adm_offL4, adm_mx,
     toI_natCast, zpow_natCast, ← Nat.cast_add, ← Nat.cast_mul, ← Nat.cast_pow, natCast_sub_of_le,
@@ -312,7 +311,7 @@ theorem holds_allLt (de : DefEnv) (fu : Nat) (c : Ctx) (x : String) (bd : SExpr)
     (h : ∀ k, k < n → SProp'.holds de fu (c.withVar x (k : ℂ)) bo) :
     SProp'.holds de fu c (.allLt x bd bo) := by
   intro k hk
-  rw [hbd, toN_cast] at hk
+  rw [hbd, toN_natCast] at hk
   exact h k hk
 
 theorem holds_and {de : DefEnv} {fu : Nat} {c : Ctx} {l r : SProp'}
@@ -323,7 +322,7 @@ theorem fuel4 : anfFuel 4 17 (2 ^ 4) + 2 ≤ 400 := by unfold anfFuel; norm_num
 theorem fuel21 : anfFuel 2 21 (2 ^ 2) + 2 ≤ 400 := by unfold anfFuel; norm_num
 theorem fuel25 : anfFuel 2 25 (2 ^ 2) + 2 ≤ 400 := by unfold anfFuel; norm_num
 
-/-- ★ a `lookupVal` over a block holding `anfTab a W g` reads back `g addr % 2^W`. -/
+/-- a `lookupVal` over a block holding `anfTab a W g` reads back `g addr % 2^W`. -/
 theorem lv_read (F : Nat) (c : Ctx) (harr : ∀ j, c.lookupArr "Tanf" j = ((tanfW j : Nat) : ℂ))
     (a W tOff addr : Nat) (g : Nat → Nat) (hF : anfFuel a W (2 ^ a) + 2 ≤ 400)
     (htab : ∀ s, s < 2 ^ a → tanfW (tOff + s) = anfTab a W g s) (haddr : addr < 2 ^ a)
@@ -422,20 +421,20 @@ theorem lookup3aInv_gval (F : Nat) (c : Ctx) (hc : Good c) (W I J K A : SExpr) (
   have vg (f : Nat) : SExpr.evalF gDefs (f + 2) cc (.app "gpAt" [.var "i"]) =
       ((gpAtN i : Nat) : ℂ) := gpAt_app_value f cc (.var "i") i (vi _) gpAtN hc.tab.2.1
   have vtw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.var "wW") 2 w
-    (valN_lit _ _ _ _) (vw f)
+    (evalF_lit_any _ _ _ _) (vw f)
   have vkw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "k") (.var "wW"))
-    2 (k * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vk f) (vw f))
+    2 (k * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vk f) (vw f))
   have vjw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "j") (.var "wW"))
-    2 (j * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vj f) (vw f))
+    2 (j * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (vw f))
   have vinv := modInv_app_value (F + 2) cc _ _ (gpAtN i) (pAtN i) (vg (F + 1)) (vp (F + 1)) hp
   have vsh : SExpr.evalF gDefs (F + 4) cc (.shr (.var "addr") (.var "wW")) =
       ((a / 2 ^ w : Nat) : ℂ) :=
     valN_shr gDefs (F + 4) cc _ _ _ _ (va _) (vw _)
   have vpow := powMod_app_value (F + 4) cc _ _ _ ((gpAtN i) ^ (pAtN i - 2) % pAtN i)
     ((a / 2 ^ w) * 2 ^ (j * w)) (pAtN i) vinv
-    (valN_mul _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
-  exact valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
+    (evalF_mul_nat _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
+  exact valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
       (vkw _)) (vp (F + 3)) (by omega)) vpow) (vp (F + 3)) (by omega)
 
 theorem lookup3aInv_400 (F : Nat) (c : Ctx) (hc : Good c) (W I J K A : SExpr) (i j k a : Nat)
@@ -501,7 +500,7 @@ theorem val_compl (fu : Nat) (c : Ctx) (E P L : SExpr) (w p l : Nat)
   valN_mod _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hE (valN_sub _ _ _ _ _ _ _ hP hL hl)
     ((Nat.sub_le _ _).trans hpw)) hE (Nat.two_pow_pos w)
 
-/-- ★ the transposed-table bit law at a block `base` whose split multiplier is `m = 2^h`. -/
+/-- the transposed-table bit law at a block `base` whose split multiplier is `m = 2^h`. -/
 theorem bit_law (F : Nat) (c : Ctx) (hc : Good c) (TbE TaE bE mHE : SExpr)
     (base b mL mH m : Nat) (hm : 2 ^ hOfW base = m) (hmL : mL < m)
     (hr : b * m + mL < 4096) (hmH : mH < 4)
@@ -513,10 +512,10 @@ theorem bit_law (F : Nat) (c : Ctx) (hc : Good c) (TbE TaE bE mHE : SExpr)
       (.cmp .eq (.app "bit" [.idx "Tbar" TbE, mHE]) (.app "bit" [.idx "Tanf" TaE, bE])) := by
   have h1 : ∀ f, SExpr.evalF gDefs f c (.idx "Tbar" TbE)
       = ((tbarW (base * 4096 + b * m + mL) : Nat) : ℂ) := by
-    intro f; rw [evalF_idx_any, hTb, toN_cast]; exact hc.tbar _
+    intro f; rw [evalF_idx_any, hTb, toN_natCast]; exact hc.tbar _
   have h2 : ∀ f, SExpr.evalF gDefs f c (.idx "Tanf" TaE)
       = ((tanfW (base + mL + m * mH) : Nat) : ℂ) := by
-    intro f; rw [evalF_idx_any, hTa, toN_cast]; exact hc.tanf _
+    intro f; rw [evalF_idx_any, hTa, toN_natCast]; exact hc.tanf _
   have hlaw := tbarOf_bitN hOfW 4 tanfW base b mL mH (by rw [hm]; exact hmL)
     (by rw [hm]; exact hr) hmH
   rw [hm] at hlaw
@@ -774,12 +773,12 @@ def cL58 : SProp' :=
         (.app "lookup1"
           [(sv "P"), (sv "mx"), (sv "D"), (sv "w1"), (sv "P"), (sv "j"), (sv "addr")]))))
 
-/-- ★ leaf 57 of the parsed top `requires`, spelled out — by `rfl`. -/
+/-- leaf 57 of the parsed top `requires`, spelled out — by `rfl`. -/
 theorem leaf57_eq : leaf 57 =
     .allLt "i" (sv "P") (.and cL1 (.and cL3c (.and cL3a (.and (.and cL4a (.and cL4t cL4b))
       (.and cT3c (.allLt "u2" (.sub (sv "W3a") (sl 2)) (.and cL3bK cL3bK2))))))) := rfl
 
-/-- ★ leaf 58 of the parsed top `requires`, spelled out — by `rfl`. -/
+/-- leaf 58 of the parsed top `requires`, spelled out — by `rfl`. -/
 theorem leaf58_eq : leaf 58 = cL58 := rfl
 
 /-! ## §5  The clauses, one lemma each -/
@@ -1022,7 +1021,7 @@ theorem cL3bK2_holds (F i u2 : Nat) (hu2 : u2 < 7) :
 
 /-! ## §6  The two leaves -/
 
-/-- ★★★ **LEAF 57 HOLDS AT THE WITNESS**: every per-prime table law of the parsed top `requires`
+/-- **LEAF 57 HOLDS AT THE WITNESS**: every per-prime table law of the parsed top `requires`
 (loop-1, loop-3 forward/negated/coherent-pair, loop-4 blocks, and the transposed phase tables),
 for all six primes, at every fuel above `400`. -/
 theorem leaf57_holds (F : Nat) :
@@ -1035,7 +1034,7 @@ theorem leaf57_holds (F : Nat) :
       (holds_and (cT3c_holds F i) (holds_allLt _ _ _ _ _ _ 7 (by ev)
         (fun u2 hu2 => holds_and (cL3bK_holds F i u2 hu2) (cL3bK2_holds F i u2 hu2)))))))
 
-/-- ★★★ **LEAF 58 HOLDS AT THE WITNESS**: the top table (`i := P = 6`) reads back
+/-- **LEAF 58 HOLDS AT THE WITNESS**: the top table (`i := P = 6`) reads back
 `lookup1(P, mx, D, w1, P, j, addr)`. -/
 theorem leaf58_holds (F : Nat) :
     SProp'.holds WitnessPoint.gAdmDefs (F + 400) (WitnessPoint.admCtx tanfW tbarW)

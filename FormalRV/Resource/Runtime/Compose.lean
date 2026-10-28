@@ -493,13 +493,24 @@ theorem depsOK_append_frontier_uniform {c : Contract} {wire : ℕ → ℕ} {wm a
     DepsOK c (A ++ B) :=
   depsOK_append_frontier hA hB hcov hres (fun _ => hmarks)
 
-#verify_clean depsOK_append_frontier
-#verify_clean depsOK_append_frontier_uniform
-#verify_clean valid_shift
-#verify_clean valid_append_barrier
-#verify_clean valid_chain
-#verify_clean valid_of_rename
-#verify_clean valid_relabel
-#verify_clean iter_skip
+/-! These results use only the standard axioms: Lean's `#print axioms`, pinned by `#guard_msgs` (the
+resource layer imports no proof gate). -/
+
+/-- info: 'FormalRV.Resource.Runtime.depsOK_append_frontier' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms depsOK_append_frontier
+/-- info: 'FormalRV.Resource.Runtime.depsOK_append_frontier_uniform' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms depsOK_append_frontier_uniform
+/-- info: 'FormalRV.Resource.Runtime.valid_shift' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms valid_shift
+/-- info: 'FormalRV.Resource.Runtime.valid_append_barrier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms valid_append_barrier
+/-- info: 'FormalRV.Resource.Runtime.valid_chain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms valid_chain
+/-- info: 'FormalRV.Resource.Runtime.valid_of_rename' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms valid_of_rename
+/-- info: 'FormalRV.Resource.Runtime.valid_relabel' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms valid_relabel
+/-- info: 'FormalRV.Resource.Runtime.iter_skip' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in #print axioms iter_skip
 
 end FormalRV.Resource.Runtime

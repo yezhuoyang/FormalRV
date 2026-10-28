@@ -1,5 +1,13 @@
 import FormalRV.QParamSpecPPM.Allocator.ContextualAllocation
 
+/-!
+# Allocation of a guarded branch
+
+This module proves `AllocatedAs.ite`: if the two arms of `.ite guard a b` are allocated as commands `A`
+and `B`, the second starting at the first arm's base with the entry cursor map, then the conditional is
+allocated as the command that selects `A` or `B` by `guard.eval`.
+-/
+
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ContextualAllocation

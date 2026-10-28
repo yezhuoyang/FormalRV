@@ -1,4 +1,0 @@
-gadget ventCorrectAt[data: 504158, ancilla: rv_anc, c: rv_ic + rv_qrec, syndrome: rv_is + rv_qsyn](mBase, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 61 ns:
-  for 0 <= qecSpecial104 < 22 every 1 ns:
-    @0 ns  source c[mBase + qecSpecial104] -> pauli_frame_update  Z data[1875*qecSpecial104 + 417908:1875*qecSpecial104 + 417932]
-

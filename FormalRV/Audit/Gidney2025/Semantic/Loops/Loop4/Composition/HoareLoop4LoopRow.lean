@@ -3,9 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Loop
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopWriters
 
 /-!
-The framed gLoop4 row from the framed gLoop4Step row. The parent family's spectator is
-the whole register with the parent's record region clear; each trip is the framed step row on the
-mixed loop state, and the row's rest is exactly the parent's record region.
+# Framed gLoop4 row from the framed gLoop4Step row
+
+This module proves the framed `gLoop4` row from the framed `gLoop4Step` row. The parent family's spectator is
+the whole register with the parent's record region clear; each trip is the framed step row on the mixed loop
+state (`tripsL`), and the row's rest is exactly the parent's record region. `in_vectorL` and `out_vectorL`
+read the parent families, and `loop_source_row` is the framed `gLoop4` source row at the lowered loop, from
+the framed step row at every trip with no callee premise.
 -/
 
 set_option autoImplicit false
@@ -109,7 +113,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (hcan : ∀ x ∈ S, canon x ∈ rowIdx v)
 include hv ht hb hT hr hi hcan
 
-/-- ★ After `k` trips, forgetting the record bands of those trips, the state is the parent family
+/-- After `k` trips, forgetting the record bands of those trips, the state is the parent family
 at the `k`-th accumulator. Each trip is the framed step row on the mixed state. -/
 theorem tripsL : ∀ k, k ≤ v "W4" →
     forgetRest (v "dim") (recs (v "cb") (k * stepSize v))
@@ -180,12 +184,12 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     let wt : ι × ι → ℂ := fun p ↦ α p.1 * star (α p.2)
     have he : forgetRest (v "dim") Bk sigma = forgetRest (v "dim") Bk
         (∑ p ∈ S ×ˢ S, wt p • outerOf (v "dim") (M p.1) (M p.2)) := by
-      rw [← superOf_pairs]
+      rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
       exact ih
     let L := stepCellsL vk
     have hLdim : ∀ p ∈ L, p.1 < v "dim" := by
       intro p hp
-      simp only [L, stepCellsL, List.mem_append, HoareTailRow.mem_wordCells, mem_zeroBandCells,
+      simp only [L, stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
         List.mem_map, List.mem_range] at hp
       have hell := hLk.ell_lt
       rcases hp with (((((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) |
@@ -193,7 +197,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     have hdis : ∀ p ∈ L, ∀ w ∈ Bk, p.1 ≠ w := by
       intro p hp w hw
       have := (memBk w).mp hw
-      simp only [L, stepCellsL, List.mem_append, HoareTailRow.mem_wordCells, mem_zeroBandCells,
+      simp only [L, stepCellsL, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells,
         List.mem_map, List.mem_range] at hp
       have hell := hLk.ell_lt
       rcases hp with (((((⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) | ⟨j, hj, rfl⟩) |
@@ -206,7 +210,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     have hdisA : ∀ w ∈ Bk, ∀ q ∈ accBand vk, q ≠ w := fun w hw q hq ↦ by
       have := (memBk w).mp hw; have := haccBand q hq; omega
     let Adm : (Nat → Bool) → Prop := fun u ↦
-      Meets L u ∧ AvoidsBand (accBand vk) (accBad vk) u
+      Meets L u ∧ HoareUnloop3Coherent.AvoidsBand (accBand vk) (accBad vk) u
     have hAdm : ∀ f f', (∀ w, w < v "dim" → w ∉ Bk → f w = f' w) → Adm f → Adm f' := by
       intro f f' hoff ⟨hm, ha⟩
       refine ⟨meets_invariant Bk L hLdim hdis f f' hoff hm, ?_⟩
@@ -236,12 +240,12 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       rw [superOf_eq_ket]
       exact Matrix.posSemidef_self_mul_conjTranspose _)
     have hsigma : ReadoutGraphSupport.Supported Adm sigma :=
-      supported_and _ _ sigma
+      HoareUnloop3Coherent.supported_and _ _ sigma
         (supported_of_satCells L hLdim sigma
           (satCells_of_marginal Bk hBkdim L hLdim hdis sigma hpos (S ×ˢ S) wt
             (fun p ↦ M p.1) (fun p ↦ M p.2) he (fun p hp hw ↦ ⟨(hmeet p hp hw).1.1,
               (hmeet p hp hw).2.1⟩)))
-        (supported_avoids_of_marginal Bk (accBand vk) hBkdim
+        (HoareUnloop3Coherent.supported_avoids_of_marginal Bk (accBand vk) hBkdim
           (fun q hq ↦ by have := haccBand q hq; omega) hdisA (accBad vk) sigma hpos (S ×ˢ S)
           wt (fun p ↦ M p.1) (fun p ↦ M p.2) he (fun p hp hw ↦ (hmeet p hp hw).1.2))
     let pi : (Nat → Bool) → Nat → Bool := fun u ↦ outLab T vk (canonOf vk u)
@@ -327,7 +331,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       (c_eval (HoareLoop4LoopLowering.stepCmd v aenv tb k 0) sigma)]
     change forgetRest (v "dim") Bk1 (forgetRest (v "dim") (Rk ++ Bk)
       (evalLin (HoareLoop4LoopLowering.stepCmd v aenv tb k 0) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, superOf_pairs]
+    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]
@@ -342,15 +346,15 @@ theorem familyL_vector (F : Nat) (c : Ctx) (v : String → Nat)
         f_to_vec (v "dim")
           (basisOf gDefs F (HoareLoop4LoopFamily.context c p) w (fun _ ↦ false)) := by
   rw [familyL, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [rowIdx, Finset.product_eq_sprod, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hel : (c.withVar "z" (z : ℂ)).lookupVar "ell" = (v "ell" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (valN_lit _ _ _ _)))]
+    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (evalF_lit_any _ _ _ _)))]
   apply Finset.sum_congr rfl
   intro r _
   have ht : ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)).lookupVar "trunc" =
@@ -364,16 +368,16 @@ theorem familyL_vector (F : Nat) (c : Ctx) (v : String → Nat)
   have hc := HoareLoop4LoopFamily.context_values c v (z, r, a) hv
   have hindex : SExpr.evalF gDefs F (HoareLoop4LoopFamily.context c (z, r, a)) ampL =
       (rowEnc v (z, r, a) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (hc "z")
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (hc "dim"))
-      · apply valN_add
+      · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (hc "res")
-        · apply valN_mul
-          · exact valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-              (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "ell")) (valN_lit _ _ _ _))
+        · apply evalF_mul_nat
+          · exact valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+              (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "ell")) (evalF_lit_any _ _ _ _))
           · exact valN_var _ _ _ _ _ (hc "acc0")
   change SExpr.evalF gDefs F (HoareLoop4LoopFamily.context c (z, r, a)) (.amp "α" ampL) = _
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -384,11 +388,11 @@ theorem familyL_mem (F : Nat) (c : Ctx) (v : String → Nat)
     q ∈ Ket.wires gDefs F c (familyL w) ↔
       ∃ p ∈ rowIdx v, q ∈ Writer.wires gDefs F (HoareLoop4LoopFamily.context c p) w := by
   have h0 := valN_pow gDefs F c (.lit 2) (.var "dim") 2 (v "dim")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
   have h1 (z : Nat) : SExpr.evalF gDefs F (c.withVar "z" (z : ℂ))
       (.pow (.lit 2) (.add (.var "ell") (.lit 1))) = ((2 ^ (v "ell" + 1) : Nat) : ℂ) := by
-    apply valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-    apply valN_add _ _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    apply valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+    apply evalF_add_nat _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "ell")
   have h2 (z r : Nat) : SExpr.evalF gDefs F
       ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)) (.var "trunc") = (v "trunc" : ℂ) :=
@@ -493,8 +497,8 @@ theorem in_basisL (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
 theorem loopEnd_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     SExpr.evalF gDefs F c loopEnd = ((v "cb" + v "W4" * stepSize v : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W4"))
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W4"))
       (HoareLoop4Admission.size_value F c v hv))
 
 theorem spectLHL_basis (F : Nat) (c : Ctx) (v : String → Nat)
@@ -506,7 +510,7 @@ theorem spectLHL_basis (F : Nat) (c : Ctx) (v : String → Nat)
   have hsh := valN_shr gDefs F c (.var "z") loopEnd z (v "cb" + v "W4" * stepSize v) hzv hE
   funext q
   simp only [spectLow, spectHighL, basisOf,
-    wires_range_q _ _ _ _ _ 0 (v "cb") (valN_lit _ _ _ 0) (valN_var _ _ _ _ _ (hv "cb")),
+    wires_range_q _ _ _ _ _ 0 (v "cb") (evalF_lit_any _ _ _ 0) (valN_var _ _ _ _ _ (hv "cb")),
     wires_range_q _ _ _ _ _ _ (v "dim") hE (valN_var _ _ _ _ _ (hv "dim")),
     valN_toN hsh, valN_toN hzv, HoareConstAddCoherent.writeBits_ite1]
   have hzq (hq : v "dim" ≤ q) : z.testBit q = false :=
@@ -557,7 +561,7 @@ theorem out_wires_memL (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [spectLow, spectHighL, Writer.wires, List.mem_append]
   rw [wires_range_zero _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")),
     wires_range_q _ _ _ _ _ _ (v "dim") (loopEnd_value F c v hv) (valN_var _ _ _ _ _ (hv "dim")),
-    HoareLookupWriters.mem_stride1, List.mem_range, ← writerCells_map_fst _ _ _ _ rfl]
+    FormalRV.QParamSpec.BasisRail.mem_stride1, List.mem_range, ← writerCells_map_fst _ _ _ _ rfl]
   constructor
   · rintro ((hq | hq) | hq)
     · exact Or.inl hq
@@ -699,7 +703,7 @@ theorem loop_block (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv) (
   exact loop_blockAt F _ (bindValues v "i" i) aenv tb (fun s ↦ hv' s) ht hb T hT hr
     (by simpa [bindValues] using hP)
 
-/-- ★★ The framed `gLoop4` source row at the lowered loop, from the framed step row at
+/-- The framed `gLoop4` source row at the lowered loop, from the framed step row at
 every trip; no callee premise. -/
 theorem loop_source_row (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, cRow.lookupVar s = (v s : ℂ))

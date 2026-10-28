@@ -1,15 +1,19 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeCells
-import FormalRV.QParamSpec.Hoare.CoherentReindex
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.QParamSpec.Basis.ForgetBasis
-import FormalRV.QParamSpec.Hoare.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
 
-/-! Consume the parsed coherent cascade row on arbitrary finite amplitude families of the TWO
-BANDS.  The row names every wire (spectator scope); the band marginal of a state is carried
-through the lowered command because the command avoids every other wire
-(`c_eval_forgetRest_comm`), and on the marginal — a pure family state whose spectator word is
-zero — the row applies at the collected amplitude.  Reindexing retains collisions and all
-off-diagonal terms.  No circuit action is reproved. -/
+/-!
+# Cascade row on arbitrary amplitude families of the two bands
+
+This module consumes the parsed coherent `cxCascade` row on arbitrary finite amplitude families of the two
+bands: `source_family`. The row names every wire; the band marginal of a state is carried through the
+lowered command because the command avoids every other wire (`c_eval_forgetRest_comm`, `rest_avoids`), and
+on the marginal, a pure family state whose spectator word is zero (`vector_forget`), the row applies at the
+collected amplitude. Reindexing retains collisions and all off-diagonal terms (`reindex_vector`). No circuit
+action is reproved.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

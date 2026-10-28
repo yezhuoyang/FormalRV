@@ -1,13 +1,24 @@
 import FormalRV.Shor.MainAlgorithm.SuccessProbability.SpecializedShorVersion
 
+/-!
+# Order and modular-inverse facts, and linearity of `uc_eval`
+
+This module proves the number-theoretic supporting facts of SQIR's `NumTheory.v`: `ord a N`
+satisfies `Order` when `gcd(a, N) = 1` (`ord_Order`), the modular inverse is below the modulus
+(`modinv_upper_bound`), and `a · modinv a N ≡ 1 (mod N)` under `Order a r N`
+(`Order_modinv_correct`). It also lifts `uc_eval` linearity to state-vector superpositions:
+distribution over finite sums (`uc_eval_mul_sum`), scalars (`uc_eval_mul_smul`) and scaled sums
+(`uc_eval_mul_sum_smul`).
+-/
+
 namespace FormalRV.SQIRPort
 
-/-! ### Tier-3 number-theoretic supporting axioms (Coq: `NumTheory.v`) -/
+/-! ### Tier-3 number-theoretic supporting lemmas (Coq: `NumTheory.v`) -/
 
 /-- `ord a N` satisfies the `Order` predicate when `gcd(a, N) = 1` and
 `1 ≤ a < N` (Coq: `NumTheory.v` `ord_Order`).
 
-**Closed 2026-05-23 from the constructive `ord` def**:
+Proof from the constructive `ord` def:
 Existence of a witness `k > 0` with `a^k % N = 1` follows from
 Euler's theorem `Nat.pow_totient_mod_eq_one` (using `1 < N`, which
 follows from `0 < a ∧ a < N`). The minimality clause of `Order`
@@ -30,7 +41,7 @@ theorem ord_Order (a N : Nat) (h_pos : 0 < a) (h_lt : a < N)
 `NumTheory.v` `modinv_upper_bound`).  Required to specialise
 `MultiplyCircuitProperty`'s input range.
 
-**Closed 2026-05-23 from the constructive `modinv` def**:
+Proof from the constructive `modinv` def:
 `Int.emod` of any Int by a positive Int lands in `[0, N)`;
 `Int.toNat` preserves this bound. -/
 theorem modinv_upper_bound (a N : Nat) (h_pos : 1 < N) : modinv a N < N := by
@@ -46,7 +57,7 @@ theorem modinv_upper_bound (a N : Nat) (h_pos : 1 < N) : modinv a N < N := by
 the modular inverse to the order and allows the RCIR multiplier to
 have a "reverse" half.
 
-**Closed 2026-05-23 via Bezout extraction** (Phase 2 axiom #6):
+Proof via Bezout extraction:
 1. From `Order a r N`: derive `Nat.gcd a N = 1` (via `Nat.dvd_mod_iff`)
    and `1 < N` (else `a^r % 1 = 0 ≠ 1`).
 2. Bezout: `Int.gcd_a_modEq` gives `a * Nat.gcdA a N ≡ gcd a N [ZMOD N]`;
@@ -98,13 +109,10 @@ theorem Order_modinv_correct (a N r : Nat) (h_ord : Order a r N) (h_lt : a < N) 
   rw [Nat.ModEq] at h_target_nat
   rw [h_target_nat, h_1_mod]
 
--- (removed 2026-06-09) Deprecated placeholder axioms `f_modmult_circuit_MMI`
--- and `f_modmult_circuit_uc_well_typed` deleted, along with the placeholder
--- `f_modmult_circuit` they referenced.  Use the constructive, proven
--- `FormalRV.BQAlgo.f_modmult_circuit_verified_bits_MMI` /
--- `..._uc_well_typed`; cite
--- `FormalRV.BQAlgo.Shor_correct_verified_no_modmult_axioms` for end-to-end
--- Shor correctness.
+-- The modular-multiplication facts for the constructive circuit are
+-- `FormalRV.Arithmetic.f_modmult_circuit_verified_bits_MMI` and
+-- `FormalRV.Arithmetic.f_modmult_circuit_verified_bits_uc_well_typed`; end-to-end Shor
+-- correctness is `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms`.
 
 /-! ## §10.5. `uc_eval` linearity over state-vector superpositions (Phase 4.D)
 

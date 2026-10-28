@@ -2,11 +2,16 @@ import FormalRV.QParamSpecSys.SSA.WholeTraceSSA
 import FormalRV.QParamSpecSys.Composition.IdentityTransport
 import FormalRV.QParamSpecSys.SSA.SSAFrames
 
-/-! Historical SSA composes from local gadget proofs and reserved identity intervals.
-Intervals reserve names, not live qubits. All retired allocations and factory workspaces
-remain in the histories. Loop bodies may vary with the iteration and parameter environment;
-only their local uniqueness and containment in disjoint frames are required.
-These are preservation rules, not a claim that the OCaml allocator always meets their premises.
+/-!
+# Compositional historical SSA
+
+This module composes historical SSA from local gadget proofs and reserved identity intervals. Intervals
+reserve names, not live qubits, and all retired allocations and factory workspaces stay in the histories.
+The results are `of_histories`, `append_checked`, `transported_histories`, `transported_checked`,
+`bounded_disjoint`, `flatMap_checked`, `loop_checked` and `loop_bounded`, with `Inside` and `Bounded`
+describing intervals. Loop bodies may vary with the iteration and parameter environment; only their local
+uniqueness and containment in disjoint frames are required. These are preservation rules, not a claim
+that the OCaml allocator always meets their premises.
 -/
 namespace FormalRV.QParamSpecSys.WholeTraceSSA
 open FormalRV.System.SysProg IdentityTransport

@@ -1,4 +1,5 @@
-import FormalRV.QParamSpec.QParamCompose
+import FormalRV.QParamSpec.Hoare.Parsed
+import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.QParamSpecPPM.Semantics.KetStabTransport
 import FormalRV.QParamSpecPPM.Semantics.Approximation
 import FormalRV.QParamSpecPPM.Surface.ErrorInputs
@@ -90,11 +91,6 @@ noncomputable def assertionHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
   | some w => satisfiesWriter de fuel c dim w ρ
   | none => satisfiesKetStab de fuel c dim post.ket ρ
 
-/-- Density prepared by the existing parsed `assumes` assertion. -/
-noncomputable def inputDensity (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (pre : Assertion) : DensityMat dim :=
-  Assertion.toVec de fuel c dim pre * (Assertion.toVec de fuel c dim pre)ᴴ
-
 /-- Proximity to an exact output satisfying the parsed quantum postcondition. Scaling by the
 input norm keeps the bound honest for the specification language's unnormalized amplitudes. -/
 noncomputable def approxAssertionHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
@@ -111,7 +107,7 @@ noncomputable def approxSpecTriple (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c
   underBinders de fuel b.binders c (fun c' ↦
     match b.assumes, b.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         approxAssertionHolds de fuel c' dim post ρin (c_eval C ρin)
     | _, _ => False)
 
@@ -206,7 +202,7 @@ noncomputable def sourceError (target : SpecBlock) (de : DefEnv) (fuel : Nat) (c
   underBinders de fuel target.binders c (fun c' ↦
     match target.assumes, target.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         errorWellFormed de fuel c' post ∧
           ‖c_eval compiled ρin - c_eval source ρin‖ ≤ errorValue de fuel c' post * ‖ρin‖
     | _, _ => False)
@@ -280,7 +276,7 @@ noncomputable def sourceJunkError (target : SpecBlock) (de : DefEnv) (fuel : Nat
   underBinders de fuel target.binders c (fun c' ↦
     match target.assumes, target.ensures with
     | some pre, some post =>
-        let ρin := inputDensity de fuel c' dim pre
+        let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
         errorWellFormed de fuel c' post ∧
           junkInvisible de fuel c' dim post (J c') (c_eval source ρin) ∧
           ‖c_eval compiled ρin - J c' (c_eval source ρin)‖ ≤
@@ -321,7 +317,7 @@ theorem approxSpecTriple_of_clean_lowering {source target : SpecBlock}
     (hside : underBinders de fuel target.binders c (fun c' ↦
       match target.assumes, target.ensures with
       | some pre, some post =>
-          let ρin := inputDensity de fuel c' dim pre
+          let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
           errorWellFormed de fuel c' post ∧
             Junk.CleanOn dim (W c') ρin ∧
             Junk.LowersUpToJunkOn (W c') Cp Cs (J c') ∧
@@ -351,7 +347,7 @@ noncomputable def approxLoweringConditions (target : SpecBlock)
     underBinders de fuel target.binders c (fun c' ↦
       match target.assumes, target.ensures with
       | some pre, some post =>
-          let ρin := inputDensity de fuel c' dim pre
+          let ρin := QParamSpec.Hoare.PreparedState de fuel c' dim pre
           errorWellFormed de fuel c' post ∧
             Junk.CleanOn dim (W c') ρin ∧
             Junk.ApproxLowersUpToJunkOn (W c') Cp Cs (J c') (ε c') ∧

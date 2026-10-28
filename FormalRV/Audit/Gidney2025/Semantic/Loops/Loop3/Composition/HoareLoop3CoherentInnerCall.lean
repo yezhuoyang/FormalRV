@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2PhysicalFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3CoherentArithmetic
 
-/-! The parsed inner call consumes its coherent source row on the complete caller invariant. -/
+/-!
+# Parsed inner call consuming its coherent source row
+
+The parsed inner call consumes its coherent source row on the complete caller invariant. `call_values_eq` and
+`call_context_values` evaluate the call's arguments and context, `canonical`, `reading`, `entry` and `post`
+name the call's labels and families, and the main results are `post_of_source` and `output_admits_successor`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -91,7 +97,7 @@ theorem post_of_source (F Q : Nat) (c : Ctx) (v : String → Nat)
   have he := hout.2 m
   refine he.trans ?_
   congr 2
-  apply HoareConstAddConsume.superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro i hi
   change a i * SExpr.evalF gDefs (HoareLoop3StepValue.fuel Q (values v (u + 2) k))
     (entry c v (u + 2) k S a f x r b m.val i) HoareLoop3A2PostFamily.phase = _

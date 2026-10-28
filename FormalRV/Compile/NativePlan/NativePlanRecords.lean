@@ -1,8 +1,15 @@
 import FormalRV.Compile.NativePlan.NativePlanOperands
 
-/-! Check native source-record producers and adaptive selectors. Uncertain, opaque or
-loop-bound exports cannot supply a selector here. Loop-export inversion and global dynamic
-history coherence remain separate: this gate refuses those reads rather than guessing. -/
+/-!
+# Record producers and adaptive selectors of native plans
+
+This module checks native source-record producers and adaptive selectors: `resolve` looks up a selector
+(`lookup_sound`), `publishCheck` and `readCheck` check record publication and reads, `callCheck` and
+`loopCheck` check record exports across calls and loops, and `writesCheck`, `check` and `checkFile` are the
+gate. Uncertain, opaque or loop-bound exports cannot supply a selector here. Loop-export inversion and global
+dynamic history coherence are separate: this gate refuses those reads rather than guessing.
+-/
+
 namespace FormalRV.Compile.NativePlanRecords
 open NativeLoweringPlan NativePlanReservations TranslationValidation
 open FormalRV.QParamQEC.Syntax

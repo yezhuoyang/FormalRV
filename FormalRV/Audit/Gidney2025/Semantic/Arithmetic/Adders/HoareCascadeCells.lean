@@ -1,12 +1,17 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 import FormalRV.QParamSpec.Hoare.PairSupport
-import FormalRV.QParamSpec.Hoare.MeasuringRow
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 
-/-! Fixed-register consequences of the coherent cascade source row.  The row names every wire
-(spectator scope), so a per-basis consumer reads its cells off the row ONE BASIS INPUT AT A TIME:
-each basis state is a member of the family at a Dirac amplitude, whose spectator word is the
-input's own bits (`bitWord`).  No circuit action is reproved. -/
+/-!
+# Cascade row: fixed-register cells, one basis input at a time
+
+This module reads fixed-register consequences off the coherent `cxCascade` source row. The row names every
+wire (spectator scope), so a per-basis consumer reads its cells one basis input at a time: each basis state
+is the family member at a Dirac amplitude (`dirac`, `dirac_sum`) whose spectator word is the input's own
+bits (`label_of_cells`, `cells_of_label`). `source_cells` consumes the source contract at that amplitude,
+retaining both operand registers. No circuit action is reproved.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -77,6 +82,10 @@ theorem packed_lt (n x y : Nat) (hx : x < 2 ^ n) (hy : y < 2 ^ n) :
     x + 2 ^ n * y < 2 ^ (2 * n) := by
   rw [show 2 * n = n + n by omega, pow_add]
   nlinarith [Nat.two_pow_pos n]
+
+theorem shr_lt (n x : Nat) (hx : x < 2 ^ (2 * n)) : x >>> n < 2 ^ n := by
+  rw [Nat.shiftRight_eq_div_pow, Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _)]
+  simpa only [show 2 * n = n + n by omega, pow_add] using hx
 
 theorem packed_values (n x y : Nat) (hx : x < 2 ^ n) :
     (x + 2 ^ n * y) % 2 ^ n = x ∧ (x + 2 ^ n * y) >>> n = y := by

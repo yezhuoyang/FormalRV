@@ -1,9 +1,17 @@
 import FormalRV.Verifier.ProofGate
 import Mathlib.Data.Nat.ModEq
 
-/-! The nonnegative multiplication guard used by OCaml Gexpr.checked_mul. The three local
-measurement products must pass this guard before machine multiplication. This proves the
-arithmetic obligation, not the execution of OCaml or its parser. -/
+/-!
+# Overflow guard for machine resource products
+
+This module states the nonnegative multiplication guard used by the OCaml Gexpr.checked_mul as the predicate
+`admitted`; the three local measurement products must pass it before machine multiplication. `exact_bound`
+proves that an admitted product stays within the limit, and `no_wrap` that its machine-word residue is the
+natural product. `old_parent_width_zero` and `old_reservation_zero` give products that wrap to zero on the
+host's 63-bit OCaml payload, and `guard_rejects_both` shows the guard rejects them. The module proves the
+arithmetic obligation, not the execution of OCaml or its parser.
+-/
+
 namespace FormalRV.Compile.MachineResourceProduct
 
 def admitted (limit x y : Nat) : Prop := x ≤ limit ∧ y ≤ limit ∧ (y = 0 ∨ x ≤ limit / y)
@@ -18,7 +26,7 @@ theorem no_wrap (accepted : admitted limit x y) (word : limit < modulus) :
     (x * y) % modulus = x * y :=
   Nat.mod_eq_of_lt ((exact_bound accepted).trans_lt word)
 
-/-- On the host's 63-bit OCaml payload, eight checks times these rounds used to wrap to zero. -/
+/-- On the host's 63-bit OCaml payload, eight checks times these rounds wrap to zero. -/
 theorem old_parent_width_zero :
     (8 * (1152921504606846976 : Nat)) % 9223372036854775808 = 0 ∧
       0 < 8 * (1152921504606846976 : Nat) := by decide +kernel

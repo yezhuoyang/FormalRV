@@ -1,9 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.LinkedRecordCompilerCertificate
-import FormalRV.Compile.Lowering.Scoped.RecursiveCallReturn
+import FormalRV.Compile.Lowering.Scoped.Recursive.RecursiveCallReturn
 
-/-! Derive caller record returns from the accepted linked body receipt. No execution history
-or per-iteration writes are additional inputs. Full resource/port call return and emitted-call
-linking are separate from this record component. -/
+/-!
+# Caller record returns from a linked body receipt
+
+This module derives caller record returns from the accepted linked body receipt (`generate`, `histories`); no
+execution history or per-iteration writes are additional inputs. Full resource and port call return and
+emitted-call linking are separate from this record component.
+-/
+
 namespace FormalRV.Compile.LinkedCallRecordReturn
 
 open FormalRV.QParamPPM

@@ -52,12 +52,12 @@ The remedy follows classical compiler construction:
 | P7 account | resource columns, `bound:` label | `Ppmc.counts_with` | cost semantics: exact / upper / lower |
 | P8 emit | spec transport, normalise, print | `Progc.assemble` | spec with `within ε`, ε from P5 |
 
-`Passes.to_ppm = P6 ∘ P5 ∘ P4 ∘ P3` (`compiler/lib/passes.ml`).
+`Passes.to_ppm = P6 ∘ P5 ∘ P4 ∘ P3` (`compiler/lib/prog_to_qppm/passes.ml`).
 
 ### 2.1 The intermediate languages
 
 P3–P6 never change the control structure; only the straight-line leaves change. So every
-intermediate IR is one skeleton, parameterised by its leaf type (`compiler/lib/pass_ir.ml`):
+intermediate IR is one skeleton, parameterised by its leaf type (`compiler/lib/prog_to_qppm/pass_ir.ml`):
 
 ```
 Item L ::= Leaf L
@@ -937,8 +937,8 @@ relaxed one-sided bounds; a record-conditioned row reads `ensures {{…}} given 
   `QParamSpecPPM/TraceNormSurface.lean` (`given` and `unspecified` rows; `qppm_locrow_def` adds the
   count functions to the row's table), `QParamSpecPPM/SourceRowSurface.lean` (the source's exact
   row beside the artifact's), `Compile/ArtifactRead.lean` (`idle`, `N_I`).
-- **Emitter**: `compiler/lib/noise_count.ml` (`gadget_lterm`, the `rev_`/`ctl_` names of derived
-  gadgets' count functions), `compiler/lib/progc.ml` (every row, every unit; tests
+- **Emitter**: `compiler/lib/prog_to_qppm/noise_count.ml` (`gadget_lterm`, the `rev_`/`ctl_` names of derived
+  gadgets' count functions), `compiler/lib/prog_to_qppm/progc.ml` (every row, every unit; tests
   `noise_emission`, `trace_norm_emission`).
 - `scripts/noise/noise_counts.py --pL --pT --pI --NI` prints the located sum.
 
@@ -982,7 +982,7 @@ and its program row carries the logical error as its own term, after the synthes
   in a context that binds `pL`, `pT`, `N_L`, `N_T` (`withNoise`); the other clauses do not read
   them (checked by the kernel on structurally recursive mirrors of `varsOf`, since `SExpr.varsOf`
   is well-founded and does not reduce in the kernel).
-- **Emitter** (`compiler/lib/noise_count.ml`, test `compiler/test/noise_emission.ml`). It mirrors
+- **Emitter** (`compiler/lib/prog_to_qppm/noise_count.ml`, test `compiler/test/noise_emission.ml`). It mirrors
   `renderLin` tree for tree; the kernel pins `noise_tables` and `noise_program` compare the parsed
   block with Lean's rendering of the parsed artifact. The OCaml `.qppm` reader accepts the `noise`
   header (`qppm_parse.ml`).
@@ -1085,7 +1085,6 @@ P0 load → P1 `Prog_check.check_file` (any error refuses the unit) → P2 `Prog
 - **No oracle is lost that Lean does not hold:** the fused compiler was the OCaml chain's
   regression oracle. The stored artifacts replace it, and Lean pins them to its own chain
   (`ArtifactIsTheCompilation`).
-- The originals are in `compiler/_scratch/passes-switch-20261002/snapshot`.
 
 ## 7. Next steps, in order
 
@@ -1132,7 +1131,9 @@ P0 load → P1 `Prog_check.check_file` (any error refuses the unit) → P2 `Prog
      `check_elaborated`) instead of trusting the table (owner decision 2026-10-02).
    - The semantic contract `ctrlElim_sound` (exact channel equality on inputs clean on the added
      wires) and `shor_artifact_means_source` (the Shor artifact against `Shor.prog` as written, at
-     the witness) are proved in scratch (`compiler/_scratch/p2b-contract-20261004`), not installed.
+     the witness) are proved in scratch, not installed (both have since been installed, in
+     `FormalRV/Descent/Passes/P2bContract/ProgramMain.lean` and
+     `FormalRV/Examples/Shor/SourceContract.lean`).
      Open: twin existence is checked per point; `cifPar`/`prim` under control are refused.
 7. ~~**P2 hygiene in OCaml.**~~ Done 2026-10-02 (see Migration).
    - ~~Replace the record-base fixpoint with a P1 sort `rec`.~~

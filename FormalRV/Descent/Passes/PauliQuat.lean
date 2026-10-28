@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.ObsBasic
+import FormalRV.Descent.Passes.Observable.ObsBasic
 import FormalRV.QParamSpecPPM.GateDictionary.GateDictionaryPauli
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
@@ -169,7 +169,7 @@ theorem Y_Q : X.Y * X.Q = -(Complex.I • X.P) := by
 noncomputable def qm (u : Quat) : Square dim :=
   (u.a : ℂ) • 1 + (u.b : ℂ) • X.E1 + (u.c : ℂ) • X.E2 + (u.d : ℂ) • X.E3
 
-/-- ★ **Matrices multiply as quaternions.** -/
+/-- **Matrices multiply as quaternions.** -/
 theorem qm_mul (u v : Quat) : X.qm u * X.qm v = X.qm (Quat.mul u v) := by
   simp only [qm, Quat.mul, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.one_mul, Matrix.mul_one, smul_smul, X.E1E1, X.E2E2, X.E3E3, X.E1E2, X.E2E1, X.E2E3,
@@ -329,7 +329,7 @@ theorem trace_le_of_bounds {D ρ : Square dim} {c : ℝ} (hc : 0 < c)
   have := (div_le_iff₀ hc).mp (by simpa [div_eq_inv_mul] using this)
   linarith
 
-/-- ★★ **The error of replacing one unit quaternion by another**, seen by an observable. -/
+/-- **The error of replacing one unit quaternion by another**, seen by an observable. -/
 theorem conj_bound (X : Pair dim) {u v : Quat} (hu : Quat.normSq u = 1)
     (hv : Quat.normSq v = 1) {O : Square dim} (hO : Obs O) {ρ : Square dim}
     (hρ : ρ.PosSemidef) {η t : ℝ} (hη : 1 - (Quat.dot u v) ^ 2 ≤ η) (ht : 0 < t) :

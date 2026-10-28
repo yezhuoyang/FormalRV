@@ -3,7 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRel2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage1
 
 /-!
-Every call of the unit forgets wires of its own record band only.
+# Every unit call forgets only its own record band
+
+This module shows that every call of the unit forgets wires of its own record band only: `rest1`, `rest2`,
+`rest3`, `rest5` and `rest6` state it for the first loop, the second loop, the third loop (its record span),
+the reverse third loop and the reverse second loop, and `rest3_given` shows that the third loop's given
+records are never among its forgotten wires.
 -/
 
 set_option autoImplicit false
@@ -17,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gL1Req)
 open HoareLoop3Coherent (givenW outWires endN spanN)
-open HoareUnloop3Coherent (draftTop tpOutKet tpFuel CWFN L4WN l3Defs)
+open HoareUnloop3Coherent (draftTop tpOutKet tpFuel CWFN l3Defs)
 open HoareLoop4LawNumeric (bindValues bind_values)
 open FormalRV.QParamSpec.BasisForget (mem_restWires)
 
@@ -75,7 +80,7 @@ theorem rest3_given (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤
     (hx : x ∈ restWires (v "dim") (outWires (w3v TB v))) : x ∉ givenW (w3v TB v) :=
   fun hg ↦ (mem_restWires _ _ x hx).2 (given_outWires (w3_geo TB v N hp) x hg)
 
-/-- ★ the reverse third loop forgets wires of its record band only, never a forward record -/
+/-- the reverse third loop forgets wires of its record band only, never a forward record -/
 theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤ TB.pr (v "i"))
     (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tb : Nat → Nat)
     (hv5 : ∀ s, cc5.lookupVar s = (w5v TB v s : ℂ))
@@ -98,9 +103,9 @@ theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : OPNu
     (bindValues (w5v TB v) "rec" 0) _ tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n) TB hT5 (hr5 0 0)
   obtain ⟨a1, a2, a3, -⟩ := HoareUnloop3Coherent.top_all _ _ tb NT
   have ha : 2 ≤ w5v TB v "W3a" := a3
-  have htop0' : CWFN (bindValues (w5v TB v) "rec" 0) + L4WN (bindValues (w5v TB v) "rec" 0) ≤
+  have htop0' : CWFN (bindValues (w5v TB v) "rec" 0) + HoareUnloop3RecordSource.fourthWidth (bindValues (w5v TB v) "rec" 0) ≤
       bindValues (w5v TB v) "rec" 0 "cb" := by have := NT.rs.top; omega
-  have htop0 : CWFN (w5v TB v) + L4WN (w5v TB v) ≤ w5v TB v "cb" := htop0'
+  have htop0 : CWFN (w5v TB v) + HoareUnloop3RecordSource.fourthWidth (w5v TB v) ≤ w5v TB v "cb" := htop0'
   have hcap' : TB.pr (bindValues (w5v TB v) "rec" 0 "i") ≤
       2 ^ (bindValues (w5v TB v) "rec" 0 "W3b" * bindValues (w5v TB v) "rec" 0 "w3") :=
     le_trans NT.rs.p_le (Nat.pow_le_pow_right (by norm_num) NT.rs.ell_le)
@@ -110,12 +115,12 @@ theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : OPNu
   have hG : tpFuel F (w5v TB v) = G + 1 := by
     rw [hGdef]
     unfold tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
-      HoareUnloop3Coherent.tabFuel
+      FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
     omega
   have hGF : 2 * w5v TB v "W3a" + 2 * w5v TB v "W3b" + 30 ≤ G := by
     rw [hGdef]
     unfold tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
-      HoareUnloop3Coherent.tabFuel
+      FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
     omega
   obtain ⟨h1, h2⟩ := u3_rest F (w5v TB v) ha htop0 TB hp1 hcap cc5 hv5 hT5 G hG hGF x hx
   have U := w5_rel TB v N hp

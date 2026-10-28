@@ -1,9 +1,15 @@
 import FormalRV.Compile.Lowering.Records.RecordFamilies
-import FormalRV.Compile.Lowering.Walk.LoopBinderContext
+import FormalRV.Compile.Lowering.Walk.Loop.LoopBinderContext
 
-/-! Retained record histories survive rebinding an unrelated loop variable. The check covers
-family bounds, pitch, base and every body row. A family's own binder shadows the outer value,
-so its bound occurrences in body rows do not falsely invalidate an imported family. -/
+/-!
+# Record families across rebinding a loop variable
+
+Retained record histories survive rebinding an unrelated loop variable. The checks `familyFree` and `free`
+cover family bounds, pitch, base and every body row. A family's own binder shadows the outer value, so its
+bound occurrences in body rows do not falsely invalidate an imported family (`under_inner`). `family_writes`,
+`known`, `writes_eq`, `represents` and `tracks` show that the records are unchanged.
+-/
+
 namespace FormalRV.Compile.RecordFamilyBinderContext
 
 open FormalRV.QEC.Parametric (IdxExpr)

@@ -1,32 +1,35 @@
-/-
-  FormalRV.Audit.Gidney2025.Semantic.LookupTableLoop —
-  ★★★★★★ **STEP 3 OF `lookupPP`: THE ANF TABLE LOOP, AS A `BasisFn` MAP.**
-
-  `lookupPP`'s middle stage is
-
-      for 0 ≤ S < 2^a:
-        for 0 ≤ jOut < W:
-          if (Tanf[tOff + S] >> jOut) % 2 = 1:
-            CX(ppBase+S, posBase + posStride*jOut)
-
-  — a doubly-nested `forRange` whose body is a COMPILE-TIME conditional (`Tanf` is an array
-  parameter, so the guard is decided during elaboration and each trip is either one `CX` or
-  `skip`).
-
-  ── THE STRUCTURAL FACT THAT MAKES IT TRACTABLE ──────────────────────────────
-  Within one outer trip `S`, the inner loop WRITES `posBase + posStride*j` (distinct across `j`
-  because `0 < posStride`) and READS `ppBase + S`, which the block's own `requires` puts strictly
-  ABOVE every output wire:
-
-      posBase + posStride*W ≤ addrBase ∧ addrBase + a ≤ ppBase
-
-  So the inner loop never reads what it has written, and each output cell is computed from the
-  state the trip STARTED in.  ACROSS `S` it is different — every trip writes the SAME output band,
-  which is the point: the loop ACCUMULATES the XOR of the selected table rows.
-
-  §1 the action, §2 the inner fold, §3 the outer fold, §4 the closed form.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.AnfFoldValue
+
+/-!
+# ANF table loop of `lookupPP` as a basis-function map
+
+This module describes the middle stage of `lookupPP`, the ANF table loop, as a `BasisFn` map. It defines
+the action (`tblBit`, `tblInner`, `tblOuter`, `tblAll`), proves the inner fold (`tbl_inner_fold`) and the
+outer fold (`tbl_outer_fold`, with the accumulator `tblAcc`), and identifies the accumulator with bit `j`
+of the ANF fold (`tblBit_eq_testBit`, `tblAcc_eq_anfFold_bit`).
+
+## The loop
+
+    for 0 ≤ S < 2^a:
+      for 0 ≤ jOut < W:
+        if (Tanf[tOff + S] >> jOut) % 2 = 1:
+          CX(ppBase+S, posBase + posStride*jOut)
+
+is a doubly nested `forRange` whose body is a compile-time conditional: `Tanf` is an array parameter, so
+the guard is decided during elaboration and each trip is either one `CX` or `skip`.
+
+## Why it is tractable
+
+Within one outer trip `S`, the inner loop writes `posBase + posStride*j` (distinct across `j` because
+`0 < posStride`) and reads `ppBase + S`, which the block's own `requires` puts strictly above every output
+wire (`posBase + posStride*W ≤ addrBase ∧ addrBase + a ≤ ppBase`). So the inner loop never reads what it
+has written, and each output cell is computed from the state the trip started in. Across `S` every trip
+writes the same output band: the loop accumulates the XOR of the selected table rows.
+
+## Section map
+
+§1 the action, §2 the inner fold, §3 the outer fold, §4 the closed form.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -37,7 +40,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail (bitN)
 open FormalRV.Framework
 
-/-! ## §1.  THE ACTION. -/
+/-! ## §1.  The action. -/
 
 /-- the compile-time guard: bit `j` of the ANF coefficient for monomial `S`. -/
 def tblBit (tanf : Nat → Nat) (tOff S j : Nat) : Bool := bitN (tanf (tOff + S)) j == 1
@@ -62,7 +65,7 @@ noncomputable def tblAll (tanf : Nat → Nat) (tOff ppBase posBase posStride W A
   (List.range A).foldl
     (fun g S => tblOuter tanf tOff ppBase posBase posStride W S g) g
 
-/-! ## §2.  THE INNER FOLD — both halves at once, exactly as `PowerProduct.ppInner_fold`. -/
+/-! ## §2.  The inner fold — both halves at once, exactly as `PowerProduct.ppInner_fold`. -/
 
 theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S : Nat)
     (hstride : 0 < posStride)
@@ -107,7 +110,7 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
         have hjW : j < W := by omega
         have h1 : posStride * j < posStride * W := Nat.mul_lt_mul_of_pos_left hjW hstride
         omega
-      -- ⚠ a TARGETED equation, not `unfold`: unfolding `tblInner` rewrites it INSIDE the
+      -- a TARGETED equation, not `unfold`: unfolding `tblInner` rewrites it INSIDE the
       --   `List.foldl` lambda too, and then `hT`/`hR` no longer match.
       have hIf : ∀ (i : Nat) (g' : BasisFn),
           tblInner tanf tOff ppBase posBase posStride S i g'
@@ -147,7 +150,7 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
           · rw [if_neg hb]; exact ihat j (by omega)
 
 
-/-! ## §3.  THE OUTER FOLD — the loop ACCUMULATES.
+/-! ## §3.  The outer fold — the loop accumulates.
 
 Across `S` every trip writes the SAME output band, so unlike the inner loop this one genuinely
 reads what earlier trips wrote.  What it does NOT disturb is the power-product register: the
@@ -211,7 +214,7 @@ theorem tbl_outer_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W : N
           cases tblAcc tanf tOff (fun S => g (ppBase + S)) j n <;>
           cases (tblBit tanf tOff n j && g (ppBase + n)) <;> rfl
 
-/-! ## §4.  THE CLOSED FORM — the accumulator IS the ANF fold's `j`-th bit.
+/-! ## §4.  The closed form — the accumulator is the ANF fold's `j`-th bit.
 
 This is where the circuit meets `AnfFoldValue.anfFoldN`, i.e. where the `ensures`' `lookupVal`
 becomes what the loop computes.  `sel` is the power-product register, which
@@ -222,7 +225,7 @@ theorem tblBit_eq_testBit (tanf : Nat → Nat) (tOff S j : Nat) :
   unfold tblBit bitN
   by_cases h : Nat.testBit (tanf (tOff + S)) j <;> simp [h]
 
-/-- ★★★★★★★ **THE LOOP'S ACCUMULATOR IS BIT `j` OF THE ANF FOLD.** -/
+/-- **THE LOOP'S ACCUMULATOR IS BIT `j` OF THE ANF FOLD.** -/
 theorem tblAcc_eq_anfFold_bit (tanf : Nat → Nat) (a W tOff addr : Nat) (sel : Nat → Bool)
     (hsel : ∀ S, FormalRV.Audit.Gidney2025.SubmaskPP.subProd addr S a
               = if sel S then 1 else 0)
@@ -252,7 +255,7 @@ theorem tblAcc_eq_anfFold_bit (tanf : Nat → Nat) (a W tOff addr : Nat) (sel : 
       rw [hcontrib]
 
 
-/-! ## §5.  WHERE `lookupPP` STANDS AFTER THIS FILE.
+/-! ## §5.  Where `lookupPP` stands after this file.
 
 DONE — the whole value side and both unitary stages of the body:
   * `powerProduct` — reused from GE2021's lane (`SemanticProof.ppWhole_basis`, `ppFold_bands`,
@@ -266,7 +269,7 @@ DONE — the whole value side and both unitary stages of the body:
 REMAINING:
   1. **`powerProductRelease` — the MEASURING half, and the real remaining cost.**  Per cell it is
      `H ; measure ↦ c[…] ; when c[…] : CZ, X`, so the row's output is a MIXTURE, its driver is
-     `specTriple_of_basis_mixture`, and its ledger is an `MxLC`.  ⚠ GE2021 has NO row for it
+     `specTriple_of_basis_mixture`, and its ledger is an `MxLC`.  GE2021 has NO row for it
      either — `GE2021.prog` declares the gadget with no `spec` block — so nothing transports and
      it is new in BOTH lanes.  On the `gLoop2` calibration this is the ~1,400-line "new shape".
   2. the LOWERING of `lookupPP`'s own body (`elab_call_idM` → `elab_forRange_at` twice → the
@@ -275,7 +278,7 @@ REMAINING:
      (`Audit/CompositionRuleHasTeeth.seqWriter_hpres_has_teeth`) and the `⊗` split is available
      (`satisfiesWriter_tensor`).
 
-⚠ AND THE CONSUMPTION CONSTRAINT STANDS: `AnfFoldValue` §3 shows `lookupVal` needs fuel
+AND THE CONSUMPTION CONSTRAINT STANDS: `AnfFoldValue` §3 shows `lookupVal` needs fuel
 `F + 2^a*(W+2) + a + 3`, exponential in the window size.  A consumer at a numeral fuel gets the
 true value only for very small `a`. -/
 

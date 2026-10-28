@@ -3,6 +3,17 @@ import FormalRV.Examples.SignedExtraction.five
 import FormalRV.Examples.SignedExtraction.yy
 import FormalRV.Compile.Extraction.ExtractionMeasurementCount
 
+/-!
+# Negative controls for the signed-extraction checker
+
+This module checks that the committed `five.sysprog` and `five_negative.sysprog` artifacts are the programs certified
+in `five` and `five_negative` (`five_artifact_current`, `five_negative_artifact_current`), and that the
+signed-extraction checker refuses mutated operation lists: a dropped sign gate (`missing_sign_refused`), a wrong
+controlled axis, a missing or early decoder, missing zero or plus preparations, missing measurements and truncated
+rounds (`wrong_controlled_axis_refused`, ..., `truncated_rounds_refused`). It also proves the measurement counts
+`complete_measurement_count` and `eight_measurements`.
+-/
+
 namespace FormalRV.Examples.SignedExtraction.Controls
 open FormalRV.System.SysProg FormalRV.Compile
 set_option maxRecDepth 100000

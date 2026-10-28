@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Records.SymbolicPorts
 
-/-! Compress arbitrary finite writes into one set of uncertainty barriers. Each barrier keeps
-all matching writes in their original newest-first order. Overlapping barriers therefore agree
-on the newest value; the complete active map is preserved, not merely accepted lookups. -/
+/-!
+# Collapsing finite port writes into uncertainty barriers
+
+This module compresses arbitrary finite port writes into one set of uncertainty barriers: `pack` groups the
+writes each barrier `accepts`, keeping all matching writes in their original newest-first order, so
+overlapping barriers agree on the newest value. `pack_valid`, `pack_read` and `pack_exact` prove the packed
+history reproduces the complete active map, not merely accepted lookups, and `collapse` applies this to port
+exports.
+-/
+
 namespace FormalRV.Compile.PortBarrierCollapse
 
 open TranslationValidation (Environment)

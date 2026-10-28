@@ -16,9 +16,11 @@ set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
+open FormalRV.Contract.CircIR (eval_var_here)
+
 open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.Gidney2025
-open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
+open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets tailCopyWidth)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_CX)
 open FormalRV.QParamSpec.BasisRail (gateCom ascGate toBaseCom_unrollAsc_gate)
 open FormalRV.QParamSpec.BasisCascade (cascGateS)
@@ -33,18 +35,16 @@ theorem win_find : GadgetEnv.find lGadgets "gWin" = some winDef := rfl
 
 theorem win_params : winDef.params = ["tBase", "tStride", "cStride", "cb"] := rfl
 
-/-- the window's slice width, as parsed -/
-def wE : GExpr := .ifLt (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1"))) (.var "w1")
-  (.sub (.var "m") (.mul (.var "j") (.var "w1")))
+/- the window's slice width, as parsed, is `ResourceProof.tailCopyWidth` -/
 
 /-- the copy onto the buffer -/
 def cascC : Circ :=
-  .call "cxCascade" [wE, .lit 1, .add (.var "expBase") (.mul (.var "j") (.var "w1")), .lit 1,
-    .var "bufBase"] .idM
+  .call "cxCascade" [tailCopyWidth, .lit 1, .add (.var "expBase") (.mul (.var "j") (.var "w1")),
+    .lit 1, .var "bufBase"] .idM
 
 /-- the fan-out onto every lane's address register -/
 def fanC : Circ :=
-  .forRange "i" (.lit 0) wE (.forRange "k" (.lit 0) (.var "K")
+  .forRange "i" (.lit 0) tailCopyWidth (.forRange "k" (.lit 0) (.var "K")
     (.CX (.add (.var "bufBase") (.var "i")) (.add (.add (.var "addrBase")
       (.mul (.sub (.sub (.var "K") (.lit 1)) (.var "k")) (.var "restStride"))) (.var "i"))))
 
@@ -103,7 +103,7 @@ theorem hvj (j : Nat) (s : String) (hs : s ∈ winNames) :
   rw [var_cons _ _ _ _ _ (by intro h; subst h; simp [winNames] at hs)]; exact hv s hs
 
 include hv in
-theorem wE_eval (j : Nat) : wE.eval (("j", j) :: env) aenv = width L.v j := by
+theorem wE_eval (j : Nat) : tailCopyWidth.eval (("j", j) :: env) aenv = width L.v j := by
   show (if (GExpr.var "w1").eval (("j", j) :: env) aenv <
       (GExpr.var "m").eval (("j", j) :: env) aenv - (GExpr.var "j").eval (("j", j) :: env) aenv *
         (GExpr.var "w1").eval (("j", j) :: env) aenv
@@ -111,7 +111,7 @@ theorem wE_eval (j : Nat) : wE.eval (("j", j) :: env) aenv = width L.v j := by
     else (GExpr.var "m").eval (("j", j) :: env) aenv - (GExpr.var "j").eval (("j", j) :: env) aenv *
         (GExpr.var "w1").eval (("j", j) :: env) aenv) = _
   rw [hvj L aenv env hv j "w1" (by simp [winNames]), hvj L aenv env hv j "m" (by simp [winNames]),
-    var_head]
+    eval_var_here]
   unfold width
   split <;> omega
 
@@ -122,7 +122,8 @@ theorem fan_lower (G : Nat) (venv : VarEnv) (j : Nat)
     (elabAt gGadgets aenv (G + 3) (("j", j) :: env) fanC).toBaseCom aenv (L.v "dim") venv 0 =
       some (gateCom (L.v "dim") (L.fanGate (L.v "bufBase") j)) := by
   rw [fanC, elab_forRange]
-  have hn : wE.eval (("j", j) :: env) aenv - (GExpr.lit 0).eval (("j", j) :: env) aenv =
+  have hn : tailCopyWidth.eval (("j", j) :: env) aenv
+      - (GExpr.lit 0).eval (("j", j) :: env) aenv =
       width L.v j := by
     rw [wE_eval L aenv env hv j]; rfl
   rw [hn]
@@ -160,7 +161,7 @@ theorem fan_lower (G : Nat) (venv : VarEnv) (j : Nat)
       (GExpr.lit 0).eval (("j", j) :: env) aenv + i) :: ("j", j) :: env) aenv =
         L.v "bufBase" + i := by
     show (GExpr.var "bufBase").eval _ aenv + (GExpr.var "i").eval _ aenv = _
-    rw [hF "bufBase" (by simp [winNames]), var_cons _ _ _ _ _ (by decide), var_head]
+    rw [hF "bufBase" (by simp [winNames]), var_cons _ _ _ _ _ (by decide), eval_var_here]
     show _ + (0 + i) = _; rw [Nat.zero_add]
   have hb : (GExpr.add (.add (.var "addrBase") (.mul (.sub (.sub (.var "K") (.lit 1)) (.var "k"))
       (.var "restStride"))) (.var "i")).eval (("k", (GExpr.lit 0).eval (("i",
@@ -171,7 +172,7 @@ theorem fan_lower (G : Nat) (venv : VarEnv) (j : Nat)
       (GExpr.var "k").eval _ aenv) * (GExpr.var "restStride").eval _ aenv +
         (GExpr.var "i").eval _ aenv = _
     rw [hF "addrBase" (by simp [winNames]), hF "K" (by simp [winNames]),
-      hF "restStride" (by simp [winNames]), var_head, var_cons _ _ _ _ _ (by decide), var_head, hK]
+      hF "restStride" (by simp [winNames]), eval_var_here, var_cons _ _ _ _ _ (by decide), eval_var_here, hK]
     show _ + (_ - 1 - (0 + k)) * _ + (0 + i) = _
     rw [Nat.zero_add, Nat.zero_add]
   rw [ha, hb]
@@ -187,8 +188,8 @@ theorem casc_lower (G : Nat) (venv : VarEnv) (j : Nat) :
     (L.v "expBase" + j * L.v "w1") 1 (L.v "bufBase") G (("j", j) :: env) venv aenv
   rw [elab_call_idM gGadgets aenv (G + 2) _ hd _ rfl] at h
   rw [cascC, elab_call_idM gGadgets aenv (G + 2) _ hd _ rfl]
-  have hl : [wE, GExpr.lit 1, .add (.var "expBase") (.mul (.var "j") (.var "w1")), .lit 1,
-      .var "bufBase"].map (fun e ↦ GExpr.lit (e.eval (("j", j) :: env) aenv)) =
+  have hl : [tailCopyWidth, GExpr.lit 1, .add (.var "expBase") (.mul (.var "j") (.var "w1")),
+      .lit 1, .var "bufBase"].map (fun e ↦ GExpr.lit (e.eval (("j", j) :: env) aenv)) =
       [.lit (width L.v j), .lit 1, .lit (L.v "expBase" + j * L.v "w1"), .lit 1,
         .lit (L.v "bufBase")] := by
     simp only [List.map_cons, List.map_nil]
@@ -197,7 +198,7 @@ theorem casc_lower (G : Nat) (venv : VarEnv) (j : Nat) :
         aenv = L.v "expBase" + j * L.v "w1" := by
       show (GExpr.var "expBase").eval _ aenv + (GExpr.var "j").eval _ aenv *
         (GExpr.var "w1").eval _ aenv = _
-      rw [hvj L aenv env hv j "expBase" (by simp [winNames]), var_head,
+      rw [hvj L aenv env hv j "expBase" (by simp [winNames]), eval_var_here,
         hvj L aenv env hv j "w1" (by simp [winNames])]
     rw [h1, hvj L aenv env hv j "bufBase" (by simp [winNames])]
     rfl
@@ -217,15 +218,15 @@ theorem cores_lower (G : Nat) (venv : VarEnv) (j tB tS cS cb : Nat) (hD1 : 1 ≤
   have hKn : (GExpr.var "K").eval (("j", j) :: env) aenv - (GExpr.lit 0).eval (("j", j) :: env) aenv
       = L.K := by
     rw [hvj L aenv env hv j "K" (by simp [winNames]), hK]; rfl
-  rw [hKn, LaneSys.laneCores, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hKn, LaneSys.laneCores, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ L.K (fun k hk ↦ ?_)
   set E := ("k", (GExpr.lit 0).eval (("j", j) :: env) aenv + k) :: ("j", j) :: env with hE
   have hF (s : String) (hs : s ∈ winNames) : (GExpr.var s).eval E aenv = L.v s := by
     rw [hE, var_cons _ _ _ _ _ (by intro h; subst h; simp [winNames] at hs)]
     exact hvj L aenv env hv j s hs
-  have hk0 : (GExpr.var "k").eval E aenv = k := by rw [hE, var_head]; show 0 + k = k; omega
+  have hk0 : (GExpr.var "k").eval E aenv = k := by rw [hE, eval_var_here]; show 0 + k = k; omega
   have hj0 : (GExpr.var "j").eval E aenv = j := by
-    rw [hE, var_cons _ _ _ _ _ (by decide), var_head]
+    rw [hE, var_cons _ _ _ _ _ (by decide), eval_var_here]
   rw [FormalRV.QParamSpec.Hoare.toBaseCom_env_congr _ (l1_elab_ground G aenv E _) _ aenv venv E 0,
     l1_call_lower G (L.v "dim") aenv E _ j (L.dl k) (L.ad k) (L.pp k) (L.tO k)
       (L.rc k + j * recordStride L.v) (L.v "w1") (L.v "D") ?_ (hF "w1" (by simp [winNames]))
@@ -252,7 +253,7 @@ theorem cores_lower (G : Nat) (venv : VarEnv) (j tB tS cS cb : Nat) (hD1 : 1 ≤
     rfl
 
 include hv hK in
-/-- ★ one window: the copy, the fan-out, every lane's core, the fan-out and the copy -/
+/-- one window: the copy, the fan-out, every lane's core, the fan-out and the copy -/
 theorem win_cell_lower (G : Nat) (venv : VarEnv) (j tB tS cS cb : Nat) (hD1 : 1 ≤ L.v "D")
     (hdl : ∀ k < L.K, L.dl k = L.v "dlogBase" + (L.K - 1 - k) * L.v "dlogStride")
     (had : ∀ k < L.K, L.ad k = L.v "addrBase" + (L.K - 1 - k) * L.v "restStride")
@@ -282,7 +283,7 @@ theorem win_cell_lower (G : Nat) (venv : VarEnv) (j tB tS cS cb : Nat) (hD1 : 1 
   exact casc_lower L aenv env hv (G + 29) venv j
 
 include hv hK in
-/-- ★★ the parsed call `gWin(tBase, tStride, cStride, cb)` lowers to the lanes' trip command -/
+/-- the parsed call `gWin(tBase, tStride, cStride, cb)` lowers to the lanes' trip command -/
 theorem win_call_lower (G : Nat) (args : List GExpr) (tB tS cS cb : Nat)
     (hargs : args.map (fun e ↦ e.eval env aenv) = [tB, tS, cS, cb]) (hD1 : 1 ≤ L.v "D")
     (hdl : ∀ k < L.K, L.dl k = L.v "dlogBase" + (L.K - 1 - k) * L.v "dlogStride")
@@ -298,7 +299,7 @@ theorem win_call_lower (G : Nat) (args : List GExpr) (tB tS cS cb : Nat)
     elab_forRange]
   have hW : (GExpr.var "W1").eval env aenv - (GExpr.lit 0).eval env aenv = L.v "W1" := by
     rw [hv "W1" (by simp [winNames])]; rfl
-  rw [hW, LaneSys.tripCmd, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hW, LaneSys.tripCmd, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (L.v "W1") (fun j _ ↦ ?_)
   have h := win_cell_lower L aenv env hv hK G env ((GExpr.lit 0).eval env aenv + j) tB tS cS cb hD1
     hdl had hpp htO hrc

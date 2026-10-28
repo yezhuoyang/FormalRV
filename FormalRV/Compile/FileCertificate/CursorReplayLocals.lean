@@ -1,8 +1,14 @@
-import FormalRV.Compile.Register.CursorPreparationReplay
+import FormalRV.Compile.Register.Cursor.CursorPreparationReplay
 import FormalRV.Compile.FileCertificate.CursorReachability
 
-/-! Generate quantum local laws from finite source/target checks and reachable cursors.
-No per-leaf quantum model or channel equation is supplied by the caller. -/
+/-!
+# Quantum local laws from finite checks and reachable cursors
+
+This module generates the quantum local laws (`Law`) of cursor replay from finite source/target checks and
+reachable cursors (`matching`, `matched`, `plan`). No per-leaf quantum model or channel equation is supplied
+by the caller.
+-/
+
 namespace FormalRV.Compile.CursorReplayLocals
 
 open FormalRV.QParamPPM

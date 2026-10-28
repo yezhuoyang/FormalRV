@@ -18,14 +18,10 @@ set_option autoImplicit false
 namespace FormalRV.Descent.Passes.P2bContract
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+open FormalRV.SQIRPort.ControlChannel
 open Matrix
 
 variable {dim : Nat}
-
-theorem uc_eval_X (t : Nat) : uc_eval (BaseUCom.X t : BaseUCom dim) = pad_u dim t σx := by
-  show pad_u dim t (rotation Real.pi 0 Real.pi) = _
-  rw [rotation_X]
 
 theorem uc_eval_CNOT (c t : Nat) :
     uc_eval (BaseUCom.CNOT c t : BaseUCom dim) = pad_u dim c proj0 + pad_u dim c proj1 * pad_u dim t σx :=
@@ -37,7 +33,7 @@ theorem uc_eval_Rz (lam : ℝ) (t : Nat) :
 /-- `X t` under control `c` is `CX c t`, exactly. -/
 theorem cnot_frame (c t : Nat) :
     uc_eval (BaseUCom.CNOT c t : BaseUCom dim) = frameM dim c (uc_eval (BaseUCom.X t : BaseUCom dim)) := by
-  rw [uc_eval_CNOT, uc_eval_X]; rfl
+  rw [uc_eval_CNOT, uc_eval_X_eq]; rfl
 
 /-- `CX a t` under control `c` is `CCX c a t`, exactly. -/
 theorem ccx_frame {c a t : Nat} (hc : c < dim) (ha : a < dim) (ht : t < dim) (hca : c ≠ a)
@@ -60,7 +56,7 @@ theorem crz_frame {c t : Nat} (hc : c < dim) (ht : t < dim) (hct : c ≠ t) (lam
   have h := FormalRV.SQIRPort.uc_eval_controlled_Rz_eq_pad_ctrl (dim := dim) c t hc ht hct lam
   exact h
 
-/-- ★ **The three Toffolis through a clean scratch wire are the controlled Toffoli.**  On every
+/-- **The three Toffolis through a clean scratch wire are the controlled Toffoli.**  On every
 basis state with `s = 0`: the first writes `c ∧ a` to `s`, the second flips `t` by `s ∧ b`, the
 third restores `s`. -/
 theorem toffoli3_agree {W : List Nat} (hW : ∀ w ∈ W, w < dim) {c a b t s : Nat} (hsW : s ∈ W)

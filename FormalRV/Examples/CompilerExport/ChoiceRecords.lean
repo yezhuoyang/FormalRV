@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.ChoiceLowering
+import FormalRV.Compile.Lowering.Walk.Choice.ChoiceLowering
 import FormalRV.Compile.FileCertificate.FileFuel
 import FormalRV.Examples.CompilerExport.ChoiceRecordsFixture
 

@@ -119,7 +119,7 @@ noncomputable def approxSpecOutcomesOf (b : SpecBlock) (e : Option SExpr)
     budgetWellFormed de fuel c' e ∧
       match b.assumes with
       | some pre => outcomesWithin de fuel c' dim
-          (c_eval C (inputDensity de fuel c' dim pre)) (budgetValue de fuel c' e) b.outcomes
+          (c_eval C (QParamSpec.Hoare.PreparedState de fuel c' dim pre)) (budgetValue de fuel c' e) b.outcomes
       | none => b.outcomes = .none)
 
 /-- Omitting the probability annotation recovers the existing exact outcome checker. -/

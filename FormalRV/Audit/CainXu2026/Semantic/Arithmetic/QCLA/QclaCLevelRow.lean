@@ -1,10 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaGLevelRow
 
-/-! The parsed `qclaCLevel` row: one carry level `s` (0-based) of the carry-lookahead tree on the
-actual lowered gate.  The `qz` band is `cTreeWord(s+1, n, p, g)` before and `cTreeWord(s, …)`
-after (`b = 0`) — the wires of 2-adic valuation exactly `s` go from their generate-tree value to
-the final carry — or the reverse (`b = 1`).  Forward by the maintained per-level value lemmas,
-backward by the involution.  Bound to the canonical source. -/
+/-!
+# One carry level of the QCLA tree: the `qclaCLevel` row's facts
+
+This module serves the parsed `qclaCLevel` row, one carry level `s` of the carry-lookahead tree: the `qz`
+band goes from `cTreeWord(s+1, n, p, g)` to `cTreeWord(s, …)` (`b = 0`), so the wires of 2-adic valuation
+exactly `s` go from their generate-tree value to the final carry, or the reverse (`b = 1`). It proves the
+level gate's locality (`cLevelGate_local`), the carry word wire by wire (`cTreeBitB_wire0`,
+`cTreeBitB_tree`, `cTreeBitB_final`, `carry_reads`) and one carry level on a basis state of the row's shape
+(`clevel_value`, `clevel_action`). The binding, the `Block` row on the lowered gate and its converse (§0,
+§5, §6) are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -15,7 +21,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (pBase pBlock_lt_n cLevelGate cLevel_zero_value
   cLevel_up_value cLevelGate_off cLevelGate_involutive cLevelGate_wellTyped cLevelGate_gIn
@@ -24,10 +30,6 @@ open FormalRV.Audit.CainXu2026.QclaTreeWords
 open FormalRV.Audit.CainXu2026.QclaPLevelRow
 open FormalRV.Audit.CainXu2026.QclaGLevelRow (pzxWin GRowCtx lowPowN_zero lowPowN_succ
   gTreeBitB_wire0)
-
-/-! ## §0 The binding and the parse pins -/
-
-/-! ## §1 Layout -/
 
 /-! ## §2 The writers evaluate to the cells (row fuel `F + 3n + 5`) -/
 
@@ -38,11 +40,6 @@ theorem cLevelGate_local (n qb st qz qx m : Nat) :
     (fun w hw => Or.inr (Or.inr ⟨w, hw, rfl⟩)))
 
 /-! ## §3 The carry word, wire by wire -/
-
-theorem lt_two_pow (e : Nat) : e < 2 ^ e := by
-  induction e with
-  | zero => norm_num
-  | succ k ih => rw [pow_succ]; omega
 
 theorem pow_le_mul (a r : Nat) (hr : 1 ≤ r) : a ≤ a * r := by
   have := Nat.mul_le_mul_left a hr
@@ -67,7 +64,7 @@ theorem lowPowN_ge (j : Nat) : ∀ e k, k ≤ e → 2 ^ k ∣ j → k ≤ lowPow
 theorem lowPowN_odd (n e r : Nat) (hle : 2 ^ e * (2 * r + 1) ≤ n) :
     lowPowN (2 ^ e * (2 * r + 1)) n = e := by
   have hen : e ≤ n := by
-    have := lt_two_pow e
+    have := (Nat.lt_two_pow_self (n := e))
     have := pow_le_mul (2 ^ e) (2 * r + 1) (by omega)
     omega
   apply le_antisymm
@@ -108,7 +105,7 @@ theorem carry_reads (n qz pv gv e : Nat) (f : BasisFn)
   · have hne : 2 ^ (e + 1) * r ≠ 0 := (Nat.mul_pos (Nat.two_pow_pos _) (by omega)).ne'
     have hge : e + 1 ≤ lowPowN (2 ^ (e + 1) * r) n :=
       lowPowN_ge _ n (e + 1)
-        (by have := lt_two_pow (e + 1); have := pow_le_mul (2 ^ (e + 1)) r hr; omega)
+        (by have := (Nat.lt_two_pow_self (n := (e + 1))); have := pow_le_mul (2 ^ (e + 1)) r hr; omega)
         (Nat.dvd_mul_right _ _)
     rw [hz _ hle, cTreeBitB_final _ _ _ _ _ hne (by omega)]
 
@@ -144,7 +141,7 @@ theorem clevel_value (n qb st qz qx pv gv Lv e : Nat) (hst : 0 < st) (heL : e �
         conv_lhs => rw [hu, hu']
         ring⟩
       have hvn : lowPowN j n + 1 ≤ n := by
-        have := lt_two_pow (lowPowN j n + 1)
+        have := (Nat.lt_two_pow_self (n := (lowPowN j n + 1)))
         have := Nat.le_of_dvd (Nat.pos_of_ne_zero hj0) hd'
         omega
       have := lowPowN_ge j n (lowPowN j n + 1) hvn hd'
@@ -217,7 +214,7 @@ theorem clevel_value (n qb st qz qx pv gv Lv e : Nat) (hst : 0 < st) (heL : e �
   · rw [cLevelGate_off n qb st qz qx e f _ (fun r _ hle => Ne.symm (hzx _ hle w hw))]
     exact hx w hw
 
-/-- ★ the level's action on ANY basis state of the row's `assumes` shape, both directions -/
+/-- the level's action on ANY basis state of the row's `assumes` shape, both directions -/
 theorem clevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hsL : s ≤ Lv)
     (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
     (hzx : ∀ j, j ≤ n → ∀ w, w < n → qz + j ≠ qx + w) (f : BasisFn)
@@ -281,9 +278,5 @@ theorem clevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hsL : s
     refine ⟨h1, fun j hj => ?_, fun w hw => ?_⟩
     · rw [h2 j hj, cTreeWordN, testBit_bitWord _ (n + 1) j (by omega)]
     · rw [h3 w hw, pTreeWordN, testBit_bitWord _ n w hw]
-
-/-! ## §5 The row: `Block` on the lowered level gate, then bound to the parsed call -/
-
-/-! ## §6 The converse: a caller that knows the layout discharges the parsed `requires` -/
 
 end FormalRV.Audit.CainXu2026.QclaCLevelRow

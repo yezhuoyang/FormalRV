@@ -7,7 +7,7 @@
    but its Lean side (the L4 operand map, the L5 multi-family layout) is not proved yet:
    [describe] says so on every such run, and it is never called verified end to end.
    R1 (`Rules1`) compiles the rest until those passes join the chain; [lowering_of] says which
-   one runs and why.  On every covered input the two produce the same bytes (`test/r1_corpus_oracle.exe --chain`, on the four
+   one runs and why.  On every covered input the two produce the same bytes (`tools/r1_corpus_oracle.exe --chain`, on the four
    corpora, by default and with each chain pass). *)
 
 (** The optional passes only R1 implements. *)

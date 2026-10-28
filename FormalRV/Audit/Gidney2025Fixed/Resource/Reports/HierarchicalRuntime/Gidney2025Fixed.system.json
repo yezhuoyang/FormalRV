@@ -5,8 +5,8 @@
  "status": "ESTABLISHED",
  "evidence_class": "OCAML_VM_STRICT_REQUIRE_SPECS",
  "meaning": "B_sys = D_sys, the runtime field of the listing's written program specification (printed by derive-contracts); the VM in strict --require-specs mode validates that the printed schedule meets every gadget, maintenance and program specification and the machine capacities (P_sys |= T_sys <= D_sys).",
- "source_revision": "b75107210",
- "binaries_built_from": "qec_sys_staged and resource_vm: the tree at b75107210 (resource_vm.ml sha1 0919f047, the VM of every installed verdict), built with dune in private build folders; the listing digest identifies the compiled program",
+ "source_revision": "ae8cf3810",
+ "binaries_built_from": "qec_sys_staged and resource_vm: the tree at ae8cf3810 (compiler and VM sources as at 328924f5f; resource_vm.ml sha1 0919f047, the VM of every installed verdict), built with dune in compiler/_build and ftq_vm/ocaml/_build; the listing digest identifies the compiled program",
  "vm_source_sha1": "0919f047321b7a1525c494d5014c39c79892eeb6",
  "recipe": {
   "qppm": "Gidney2025's .qppm after the line `code surface d=27` (Semantic/Compilation/ArtifactIsG25: the parsed artifact is Gidney2025's)",
@@ -17,7 +17,7 @@
  "artifacts": [
   {
    "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.machine",
-   "md5": "ec69dc55719e53769360938bb24403e8"
+   "md5": "6f863d9357e2ab16993a5690d5996a10"
   },
   {
    "path": "FormalRV/Audit/Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs",
@@ -25,11 +25,11 @@
   }
  ],
  "qec_md5": "b70c1c29ef83d1927fca64a7aac3c588",
- "listing_md5": "2561f8e0249bd2f8c4d1243d3403e028",
+ "listing_md5": "9a61c3984d29f7783d442575d3666271",
  "vm_report": "FormalRV/Audit/Gidney2025Fixed/Resource/Reports/PointOfRecord/vm.json",
  "listing_installed": "FormalRV/Audit/Gidney2025Fixed/Gidney2025Fixed.sysprog",
  "written_specification": {
-  "program_runtime_ns": "2763825129468018",
+  "program_runtime_ns": "2826285906761919",
   "program_qubits": 927926048,
   "origin": "derive-contracts: the compiler prints the program contract; the listing's spec program line (its qubits field is the program's total allocation; the VM's peak is below)."
  },
@@ -37,39 +37,44 @@
   "status": "RESOURCE_VALIDATED",
   "mode": "resource-only-upper-bound",
   "require_specs": true,
-  "runtime_upper_bound_ns": 2763825129468018,
+  "runtime_upper_bound_ns": 2826285906761919,
   "peak_qubits_upper_bound": 2287136,
   "service_reservations": {
    "max_parallel_gates": 549411,
    "factories": 12,
-   "decoders": 2621,
+   "decoders": 3735,
    "classical_data_bandwidth": 3192318,
    "qubit_routing_bandwidth": 396450,
    "ancilla_bandwidth": 2347508
   },
-  "listing_md5": "2561f8e0249bd2f8c4d1243d3403e028",
+  "listing_md5": "9a61c3984d29f7783d442575d3666271",
   "inputs_md5": "b5851a5071550636e23b7cf42ce37091",
-  "machine_md5": "ec69dc55719e53769360938bb24403e8"
+  "machine_md5": "6f863d9357e2ab16993a5690d5996a10"
  },
  "result": {
-  "runtime_ns": "2763825129468018",
-  "hours": 767.729202630005,
-  "days": 31.988716776250207
+  "runtime_ns": "2826285906761919",
+  "hours": 785.0794185449774,
+  "days": 32.71164243937406
  },
  "failures": [],
- "compile_seconds": 438,
- "vm_seconds": 797,
- "vm_peak_gb": 5.28,
+ "compile_seconds": 520,
+ "vm_seconds": 918,
+ "vm_peak_gb": 5.27,
  "assumptions": [
   {
    "name": "machine",
    "source": "OURS",
-   "text": "Gidney2025's paper-machine rule per surface-code tile (Gidney2025/Resource/Inputs/Paper/README.md) at d = 27 on a 3.6 M-qubit board, 12 factories, 1 M qubits/us of routing (Resource/Inputs/README.md)."
+   "text": "Gidney2025's paper-machine rule per surface-code tile (Gidney2025/Resource/Inputs/Paper/README.md) at d = 27 on a 3.6 M-qubit board, 12 factories, 1 M qubits/us of routing, two decoders per patch (6,748) for the slower decode (Resource/Inputs/README.md)."
+  },
+  {
+   "name": "reaction",
+   "source": "OURS (Skoric et al., arXiv:2209.08552; Higgott and Gidney, arXiv:2303.15933)",
+   "text": "A decode's compute latency is the paper's 10 us at d = 25 scaled by (27/25)^3, the syndrome volume of a d-round window at a fixed decoder speed: decoder_latency_model 12598 + 1000*n/728 ns."
   },
   {
    "name": "factory",
    "source": "Library/2505.15917/source/main.tex:1189,1192",
-   "text": "Gidney2025's factory contracts at d = 27 tile sizes, a state ready 150 us after its request."
+   "text": "Gidney2025's factory contracts at d = 27 tile sizes: a CCZ or AutoCCZ state ready 6d = 162 us after its request (the paper's 150 rounds at d = 25 are six lattice-surgery periods of d rounds); the cultivated T state's 23 us unchanged."
   }
  ]
 }

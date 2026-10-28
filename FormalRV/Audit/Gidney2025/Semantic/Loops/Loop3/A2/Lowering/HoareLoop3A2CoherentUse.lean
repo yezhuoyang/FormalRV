@@ -1,8 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2Basis
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2TargetDensity
-import FormalRV.QParamSpec.DefEnvCongr
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 
-/-! Consume the actual conditional step row on one coherent input for both readings. -/
+/-!
+# Conditional A2 step row on one coherent input
+
+This module consumes the actual conditional step row on one coherent input for both readings of the
+saved record. The input ket `inputKet` calls no definition (`input_calls`) and does not read the reading
+`m` (`input_fresh`), so its vector and density are the same at every reading (`reading_agree`,
+`input_vector_reading`, `input_density_reading`); `selected_from_source` lets all conditional readings
+consume the same coherent density, with no phase erased.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

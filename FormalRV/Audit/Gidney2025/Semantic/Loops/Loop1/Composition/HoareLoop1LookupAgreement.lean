@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupContract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Lookup
 
-/-! Connect the executed ANF table to the arithmetic lookup required by the actual
-first-loop source row. Both sides are interpreted by their maintained value proofs. -/
+/-!
+# Executed ANF table against the first loop's arithmetic lookup
+
+This module connects the executed ANF table to the arithmetic lookup required by the actual first-loop
+source row. `table_agreement` shows that every executed ANF lookup (`actual`, the source's `lookupVal` at
+the window's table offset) equals the arithmetic source lookup (`intended`, `lookup1`) under the parsed
+table law. Both sides are interpreted by their maintained value proofs.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -55,16 +61,16 @@ theorem table_agreement (F : Nat) (c : Ctx) (v : String → Nat)
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have vo (f : Nat) : SExpr.evalF gDefs f cc offset =
       ((v "tOff" + j * 2 ^ v "w1" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv f _ (by decide) (by decide))
-      (valN_mul _ _ _ _ _ _ _ (vj f)
-        (valN_pow _ _ _ _ _ 2 (v "w1") (valN_lit _ _ _ _)
+    evalF_add_nat _ _ _ _ _ _ _ (vv f _ (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ (vj f)
+        (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _)
           (vv f _ (by decide) (by decide))))
   have hs' := hs j (by
     rw [valN_toN (valN_var _ _ _ _ _ (hv "W1"))]
     exact hj)
   have he := hs' addr (by
     rw [valN_toN (valN_pow gDefs (fuel F v) (c.withVar "j" (j : ℂ)) _ _ 2 (v "w1")
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (by
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
         simpa [Ctx.withVar, Ctx.lookupVar] using hv "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at he

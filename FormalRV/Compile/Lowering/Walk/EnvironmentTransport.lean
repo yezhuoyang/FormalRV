@@ -1,7 +1,15 @@
-import FormalRV.Compile.Lowering.Walk.ChoiceLowering
+import FormalRV.Compile.Lowering.Walk.Choice.ChoiceLowering
 
-/-! Extensional transport across administrative scalar bindings. The target environment is
-retained in measurement actions; only index-dependent context assertions are transported. -/
+/-!
+# Transport across administrative scalar bindings
+
+This module defines extensional transport across administrative scalar bindings: `Equivalent` relates two
+environments with the same scalar values, tables and resource counters, and `bind` adds an administrative
+binding (`bind_equivalent`). The target environment is retained in measurement actions; only index-dependent
+context assertions are transported (`Equivalent.ports`, `Equivalent.records`, `Equivalent.invariant`,
+`Equivalent.sparse`, `Equivalent.conditions`, `Equivalent.branches`).
+-/
+
 namespace FormalRV.Compile.EnvironmentTransport
 
 open TranslationValidation (Environment)

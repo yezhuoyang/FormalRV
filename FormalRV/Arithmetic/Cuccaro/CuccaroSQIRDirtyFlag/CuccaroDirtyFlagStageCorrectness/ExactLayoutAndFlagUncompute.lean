@@ -1,16 +1,29 @@
-/- CuccaroDirtyFlagStageCorrectness — Part3 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag.CuccaroDirtyFlagStageCorrectness.WellTypedAndSizing
 
-namespace FormalRV.BQAlgo
+/-!
+# Dirty-flag modular adder at the exact SQIR layout and flag-uncompute lemmas
+
+This module specializes the comparator and dirty-flag modular adder theorems to the SQIR layout
+`q_start = 2`, `flagPos = 1`, `dim = sqir_modmult_rev_anc bits`
+(`sqir_style_compareConst_candidate_clean_sqir_layout`,
+`sqir_style_modAddConst_dirtyFlag_clean_except_flag_sqir_layout`) and to `bits := n + 1` under
+`BasicSetting` (`sqir_style_modAddConst_dirtyFlag_clean_except_flag_from_BasicSetting`). For
+uncomputing the flag it proves that the comparator XORs `decide (N ≤ x)` into an arbitrary initial
+flag (`sqir_style_compareConst_candidate_flag_xor`) and the identity
+`decide_c_le_xc_mod_N_eq_not_decide_N_le_xc`: for `0 < c` the comparison of `(x + c) % N` against
+`c` is the negation of the dirty flag.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Tick 61 — SQIR-exact-layout specializations.
+/-! ## SQIR-exact-layout specializations.
 
 `q_start = 2`, `flagPos = 1`, dimension `sqir_modmult_rev_anc bits =
 3 * bits + 11`. -/
 
-/-- **Deliverable A — SQIR-layout comparator flag-copy.** -/
+/-- **SQIR-layout comparator flag-copy.** -/
 theorem sqir_style_compareConst_candidate_flag_sqir_layout
     (bits N x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits) :
@@ -20,7 +33,7 @@ theorem sqir_style_compareConst_candidate_flag_sqir_layout
   sqir_style_compareConst_candidate_flag_general bits 2 N x 1
     hN_pos hN hx (Or.inl (by omega))
 
-/-- **Deliverable B — SQIR-layout clean comparator bundle.** -/
+/-- **SQIR-layout clean comparator bundle.** -/
 theorem sqir_style_compareConst_candidate_clean_sqir_layout
     (bits N x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits) :
@@ -67,7 +80,7 @@ theorem sqir_style_compareConst_candidate_clean_sqir_layout
     rw [h_eq, cuccaro_input_F_at_a 2 (bits - 1) false 0 x]
     simp [Nat.zero_testBit]
 
-/-- **Deliverable C — SQIR-layout dirty-flag mod-N add target decode.** -/
+/-- **SQIR-layout dirty-flag mod-N add target decode.** -/
 theorem sqir_style_modAddConst_dirtyFlag_target_decode_sqir_layout
     (bits N c x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -80,7 +93,7 @@ theorem sqir_style_modAddConst_dirtyFlag_target_decode_sqir_layout
   sqir_style_modAddConst_dirtyFlag_target_decode_general bits 2 N c x 1
     hbits hN_pos hN hN2 hx hc (by intros i _; omega) (Or.inl (by omega))
 
-/-- **Deliverable D — SQIR-layout dirty-flag mod-N add clean-except-flag bundle.** -/
+/-- **SQIR-layout dirty-flag mod-N add clean-except-flag bundle.** -/
 theorem sqir_style_modAddConst_dirtyFlag_clean_except_flag_sqir_layout
     (bits N c x : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -112,7 +125,7 @@ theorem sqir_style_modAddConst_dirtyFlag_clean_except_flag_sqir_layout
   · intros i _; omega
   · exact Or.inl (by omega)
 
-/-- **Deliverable E — BasicSetting-based SQIR-layout corollary.**
+/-- **BasicSetting-based SQIR-layout corollary.**
 Combines the SQIR-layout bundle with the sizing relation from
 `BasicSetting`.  Instantiates `bits := n + 1` as the canonical
 workspace width per `BasicSetting_twoN_le_pow_succ`. -/
@@ -150,30 +163,32 @@ theorem sqir_style_modAddConst_dirtyFlag_clean_except_flag_from_BasicSetting
   exact sqir_style_modAddConst_dirtyFlag_clean_except_flag_sqir_layout (n + 1) N c x
     (by omega) hN_pos hN_le hN2 hx hc
 
-/-! ## Tick 62 — Flag-uncomputation infrastructure.
+/-! ## Flag-uncomputation infrastructure
 
-The Tick 61 SQIR-layout bundle exposes a dirty flag holding
-`decide (N ≤ x + c)`.  To clean it, we observe an arithmetic identity:
+The SQIR-layout bundle above exposes a dirty flag holding
+`decide (N ≤ x + c)`.  To clean it, use the arithmetic identity
 
   For `0 < c`, `x < N`, `c < N`, `0 < N`:
     `decide (c ≤ (x + c) % N) = ! decide (N ≤ x + c)`.
 
-So running `compareConst(c)` on the post-dirty-flag state would XOR
+Running `compareConst(c)` on the post-dirty-flag state XORs
 `decide (c ≤ (x+c) % N) = ! decide (N ≤ x+c)` into the flag, giving
-`decide (N ≤ x+c) XOR ! decide (N ≤ x+c) = true`.  A subsequent
+`decide (N ≤ x+c) XOR ! decide (N ≤ x+c) = true`, and a subsequent
 `X(flagPos)` flips this to `false`, restoring the flag.
 
-We prove (Task 1) the comparator's general flag-XOR semantics, the
-arithmetic identity, and define the clean candidate.  Full flag
-restoration is deferred to Tick 63 because composing the XOR semantics
-with the dirty-flag bundle requires a function-level state equality
-that we don't yet have (the existing dirty-flag bundle only exposes
-DECODED workspace properties, not bit-level state equality).
+This section proves the comparator's general flag-XOR semantics and the
+arithmetic identity.  The flag restoration itself,
+`sqir_style_modAddConst_clean_candidate_flag_restored`, also needs the
+bit-level state equality `sqir_style_modAddConst_dirtyFlag_state_eq`.
 
-The c = 0 case is special: the dirty flag is already `false` after
-`dirtyFlag(c=0)`, so cleanup is trivially identity — but the current
-clean candidate over-cleans it.  We carry the precondition `0 < c`
-for the clean candidate. -/
+At `c = 0` the dirty flag is already `false` and this cleanup would
+over-clean it, so the clean candidate carries `0 < c`; the wrapper
+`sqir_style_modAddConst_clean_gate` is the identity at `c = 0`.
+
+SQIR's `modadder21` cleans the flag with
+`bcx 1 ; swapper02 ; bcinv comparator01 ; swapper02` rather than
+`compareConst(c) ; X`; a port of that sequence (with `swapper02` and
+`bcinv`) is not formalized here. -/
 
 /-- Helper for the XOR flag theorem: the inner `(prepare; maj)` block
 at `q_start + 2*bits` (top carry) equals `decide (N ≤ x)` even when
@@ -200,7 +215,7 @@ lemma prepareMaj_at_top_eq_after_update
   simp only [Gate.applyNat_seq] at h_carry
   exact h_carry
 
-/-- **HEADLINE Task 1 — comparator flag-XOR semantics.**  For any
+/-- **Comparator flag-XOR semantics.**  For any
 initial flag value `flag`, the SQIR-style comparator at `flagPos`
 returns `flag XOR decide (N ≤ x)`.  This is the key polarity result
 needed for any flag-uncomputation construction. -/
@@ -256,7 +271,7 @@ theorem sqir_style_compareConst_candidate_flag_xor_sqir_layout
   sqir_style_compareConst_candidate_flag_xor bits 2 N x 1 flag
     hN_pos hN hx (Or.inl (by omega))
 
-/-! ## Tick 62 — Arithmetic identity for flag uncomputation. -/
+/-! ## Arithmetic identity for flag uncomputation. -/
 
 /-- **HEADLINE — arithmetic identity for clean candidate.**  For
 `0 < c`, `x < N`, `c < N`, the comparator's result on the reduced
@@ -283,60 +298,4 @@ theorem decide_c_le_xc_mod_N_eq_not_decide_N_le_xc
     have h_c_le_xc : c ≤ x + c := by omega
     simp [Nat.not_le.mpr h, h_c_le_xc]
 
-/-! ## Status note (Tick 62).
-
-Landed (all kernel-clean):
-- `sqir_style_compareConst_candidate_flag_xor` — comparator
-  flag-XOR semantics for arbitrary initial flag.
-- `sqir_style_compareConst_candidate_flag_xor_sqir_layout` —
-  SQIR-layout corollary.
-- `decide_c_le_xc_mod_N_eq_not_decide_N_le_xc` — the arithmetic
-  identity making the cleanup XOR cancel.
-- `sqir_style_modAddConst_clean_candidate` — clean-candidate
-  definition for `0 < c < N`.
-
-Empirical validation (Python, `scripts/check_sqir_modadder21_flag_uncompute.py`):
-clean candidate passes target/read/carry/flag tests for all
-`(bits, N, c, x)` with `bits ∈ {1..5}, 0 < N, 2N ≤ 2^bits, 0 < c < N,
-x < N`.  Fails (as expected) for `c = 0` because
-`compareConst(0)` is not implementable in the `bits` register.
-
-**Not yet landed (deferred to Tick 63 — Phase 2 finalization):**
-- `sqir_style_modAddConst_clean_candidate_flag_restored` (full flag
-  restoration).  Blocker: composing the XOR semantics with the
-  dirty-flag stage requires a function-level state equality
-  `applyNat dirtyFlag (update cuccaro_input_F flagPos false)
-  = update (cuccaro_input_F false 0 ((x+c)%N)) flagPos (decide(N ≤ x+c))`.
-  The existing dirty-flag bundle exposes DECODED workspace properties
-  only (cuccaro_read_val = 0, cuccaro_target_val = (x+c)%N), not
-  per-position bit values.  Closing this requires bit-level workspace
-  theorems for the dirty-flag candidate.
-
-**SQIR `modadder21` faithfulness:** the Coq sequence uses
-`bcx 1 ; swapper02 ; bcinv comparator01 ; swapper02` instead of our
-`compareConst(c) ; X`.  Empirically the two cleanup mechanisms
-agree for all tested cases (`0 < c < N`).  Full Coq-faithful port
-including `swapper02` and `bcinv` is deferred unless it becomes
-necessary for the next layer.
-
-**Original SQIR placeholder axioms NOT YET CLOSED.**  This tick
-makes incremental progress toward Phase 2 finalization.  The
-clean-flag mod-N add is the immediate next milestone.
-
-### Next tick should
-1. **Bit-level workspace theorems for `sqir_style_modAddConst_dirtyFlag_candidate`** —
-   per-position bit values at target/read/carry positions.
-2. **Post-dirtyFlag state equality** — combine with bit-level
-   workspace + frame_outside to get the full function-level state.
-3. **Flag restoration for `sqir_style_modAddConst_clean_candidate`** —
-   compose Task 1's XOR theorem with the state equality and the
-   arithmetic identity.
-4. **Workspace restoration for the clean candidate** — show
-   compareConst's workspace-restored property holds after the
-   composition, so target/read/carry stay at the dirty-flag values.
-5. **Clean modular add bundle** — WellTyped + target = (x+c)%N
-   + workspace restored + flag = false.
-6. **Optional**: c = 0 wrapper. -/
-
-
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

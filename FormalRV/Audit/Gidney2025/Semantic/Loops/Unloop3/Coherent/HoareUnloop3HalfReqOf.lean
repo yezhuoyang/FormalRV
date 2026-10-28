@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Hal
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareL3PairSpecB
 
 /-!
-The converse of `HoareUnloop3HalfCells.block_req` — a half's parsed per-trip block
-`blockBody high (.var "cb")` holds at a context whose values are the half's, given the step's
-numeric layout at that trip. With the table laws this rebuilds a half's parsed `requires` at a
-caller's call context (the caller supplies only numeric facts read from its own `requires`).
+# A half's parsed requires rebuilt from numeric facts
+
+This module proves the converse of `HoareUnloop3HalfCells.block_req`: a half's parsed per-trip block
+`blockBody high (.var "cb")` holds at a context whose values are the half's, given the step's numeric layout
+at that trip (`blockBody_of_stepReq`). With the table laws (`TabsAt`, `tripTables_of`) this rebuilds a half's
+parsed `requires` at a caller's call context (`halfReq_of`); the caller supplies only numeric facts read from
+its own `requires`.
 -/
 
 set_option autoImplicit false
@@ -25,19 +28,19 @@ open HoareUnloop3HalfLowering (trip)
 open HoareUnloop3HalfCells (StepReq withK2 k2_values blockBody jS kS slotS slotAS slotBS cbK
   pow2E lk_at rel_at width_at)
 
-/-- ★ The per-trip block from the step's layout at the trip. -/
+/-- The per-trip block from the step's layout at the trip. -/
 theorem blockBody_of_stepReq (F : Nat) (ck : Ctx) (w : String → Nat)
     (hw : ∀ s, ck.lookupVar s = (w s : ℂ)) (high : Bool) (k2 : Nat) (hk2 : k2 < w "W3b")
     (hk2v : w "k2" = k2) (h : StepReq (trip w high k2)) :
     SProp'.holds gDefs F ck (blockBody high (.var "cb")) := by
   have vv (s : String) := valN_var gDefs F ck s (w s) (hw s)
   have vk : SExpr.evalF gDefs F ck (.var "k2") = (k2 : ℂ) := by rw [vv "k2", hk2v]
-  have lit (n : Nat) := valN_lit gDefs F ck n
+  have lit (n : Nat) := evalF_lit_any gDefs F ck n
   have hwd := width_at F ck w (vv "w3") (vv "ell")
   have hp2 := valN_pow gDefs F ck _ _ 2 (2 * w "w3") (lit 2)
-    (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))
   have hcb : SExpr.evalF gDefs F ck (cbK (.var "cb")) = ((w "cb" + k2 * bandWidth w : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _ vk hwd)
+    evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ vk hwd)
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩ := h
   simp only [HoareUnloop3HalfLowering.trip_j, HoareUnloop3HalfLowering.trip_k,
     HoareUnloop3HalfLowering.trip_cb] at h4 h5 h11 h13 h14 h16
@@ -57,12 +60,12 @@ theorem blockBody_of_stepReq (F : Nat) (ck : Ctx) (w : String → Nat)
   have hslot : ∃ sN : Nat, SExpr.evalF gDefs F ck (slotS high) = (sN : ℂ) ∧
       trip w high k2 "rOff" = sN - (w "cb" + k2 * bandWidth w) := by
     cases high
-    · refine ⟨w "recBase" + (w "W3a" - 2) * w "W3b", valN_add _ _ _ _ _ _ _ (vv "recBase")
-        (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) (by omega))
+    · refine ⟨w "recBase" + (w "W3a" - 2) * w "W3b", evalF_add_nat _ _ _ _ _ _ _ (vv "recBase")
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) (by omega))
           (vv "W3b")), rfl⟩
     · refine ⟨w "recBase" + (w "W3a" - 3 - w "u2") * w "W3b" + w "W3b" - 1 - k2, ?_, rfl⟩
-      exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (vv "recBase") (valN_mul _ _ _ _ _ _ _
+      exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (vv "recBase") (evalF_mul_nat _ _ _ _ _ _ _
           (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 3) (by omega))
             (vv "u2") (by omega)) (vv "W3b"))) (vv "W3b")) (lit 1) (by omega)) vk (by
           have : 0 < bandWidth w := HoareUnloop3HalfCells.bandWidth_pos w h1
@@ -83,27 +86,27 @@ theorem blockBody_of_stepReq (F : Nat) (ck : Ctx) (w : String → Nat)
     holds_lt _ _ _ _ _ _ _ hk' (vv "W3b") h5,
     holds_le _ _ _ _ _ _ _ hwd hsub h6,
     holds_le _ _ _ _ _ _ _ (vv "dlogBase") (vv "helpBase") h7,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2))))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2))))
       (vv "addrBase") h8,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "addrBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hcb (lk_at F _ (w "w3") (vv "w3")))
-        (valN_mul _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_at F _ (w "w3") (vv "w3")))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcb (lk_at F _ (w "w3") (vv "w3")))
+        (evalF_mul_nat _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_at F _ (w "w3") (vv "w3")))
       (vv "recTop") (by
         have hB : 2 * (2 ^ (2 * w "w3") - 2 * w "w3" - 1) + 5 * w "ell" + 5 +
             2 * (2 ^ w "w3" - w "w3" - 1) = bandWidth w := rfl
         omega),
-    holds_lt _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hcb hsub) (vv "recTop") h12,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase")
-      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ hj (lit 1)))
+    holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcb hsub) (vv "recTop") h12,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ hj (lit 1)))
         (vv "w3"))) (vv "resBase") h13,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase")
-      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ hk' (lit 1)))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ hk' (lit 1)))
         (vv "w3"))) (vv "helpBase") h14,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h15,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h15,
     holds_le _ _ _ _ _ _ _ (vv "top") hcb h16,
     holds_le _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h17⟩
 
@@ -124,25 +127,25 @@ theorem tripTE_value (high : Bool) (f : Nat) (cc : Ctx) (w : String → Nat) (k2
   have eW3b := e "W3b" (by simp)
   have ek := e "k2" (by simp)
   rw [hk2v] at ek
-  have hjv := valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ eW3a (valN_lit gDefs f cc 1)
+  have hjv := valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ eW3a (evalF_lit_any gDefs f cc 1)
     (by omega)) eu2 (by omega)
   have hp2 := pow2E_value gDefs f cc (w "w3") (e "w3" (by simp))
   cases high
   · rw [trip_tOff_false]
     unfold tripTEA
-    refine valN_add _ _ _ _ _ _ _ (e "tOff" (by simp)) ?_
-    exact valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
-      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ hjv (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) eW3b)) eW3b)
-        (valN_lit _ _ _ 1) (by omega)) ek (by omega))) hp2
+    refine evalF_add_nat _ _ _ _ _ _ _ (e "tOff" (by simp)) ?_
+    exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ hjv (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) eW3b)) eW3b)
+        (evalF_lit_any _ _ _ 1) (by omega)) ek (by omega))) hp2
   · rw [trip_tOff_true]
     unfold tripTEB
-    refine valN_add _ _ _ _ _ _ _ (e "tOff" (by simp)) ?_
-    exact valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
-      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hjv
-          (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) eW3b)) eW3b) eW3b)
-        (valN_lit _ _ _ 1) (by omega)) ek (by omega))) hp2
+    refine evalF_add_nat _ _ _ _ _ _ _ (e "tOff" (by simp)) ?_
+    exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hjv
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) eW3b)) eW3b) eW3b)
+        (evalF_lit_any _ _ _ 1) (by omega)) ek (by omega))) hp2
 
 /-- Both halves' table laws at one trip. -/
 structure TabsAt (w : String → Nat) (tanf tb : Nat → Nat) (k2 : Nat) : Prop where
@@ -151,20 +154,20 @@ structure TabsAt (w : String → Nat) (tanf tb : Nat → Nat) (k2 : Nat) : Prop 
   tabB : TabNum w tanf (HoareUnloop3HalfLowering.trip w true k2 "tOff")
   ventB : VentNum w tanf tb (HoareUnloop3HalfLowering.trip w true k2 "tOff")
 
-/-- ★ The per-trip table conjunct from the numeric table laws. -/
+/-- The per-trip table conjunct from the numeric table laws. -/
 theorem tripTables_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat → Nat)
     (hw : ∀ s, ck.lookupVar s = (w s : ℂ))
     (ht : ∀ n, ck.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, ck.lookupArr "Tbar" n = (tb n : ℂ)) (k2 : Nat) (hk2v : w "k2" = k2)
     (hk2 : k2 < w "W3b") (hj : 2 ≤ w "W3a" - 1 - w "u2") (hmod : w "modulus" ≤ 2 ^ w "ell")
     (h : TabsAt w tanf tb k2) :
-    SProp'.holds gDefs (tabFuel F w) ck tripTables := by
-  have hm : SProp'.holds gDefs (tabFuel F w) ck modLe :=
+    SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck tripTables := by
+  have hm : SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck modLe :=
     holds_le _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "modulus"))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hw "ell"))) hmod
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hw "ell"))) hmod
   have tab (high : Bool) (T : Nat) (hT : T = HoareUnloop3HalfLowering.trip w high k2 "tOff")
       (hn : TabNum w tanf T) :
-      SProp'.holds gDefs (tabFuel F w) ck (tabAddr (if high then tripTEB else tripTEA)) :=
+      SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck (tabAddr (if high then tripTEB else tripTEA)) :=
     (tabAddr_iff F ck w tanf hw ht hmod _ T (fun f a ↦ by
       rw [hT]
       exact tripTE_value high f _ w k2 (fun s hs ↦ by
@@ -174,9 +177,9 @@ theorem tripTables_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat �
         hk2v hk2 hj)).mpr hn
   have vent (high : Bool) (T : Nat) (hT : T = HoareUnloop3HalfLowering.trip w high k2 "tOff")
       (hn : VentNum w tanf tb T) :
-      SProp'.holds gDefs (tabFuel F w) ck (ventLaw (if high then tripTEB else tripTEA)) := by
-    have hf : tabFuel F w = (F + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1)
-        (2 ^ (2 * w "w3")) + 2) + 1 := by unfold tabFuel; omega
+      SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck (ventLaw (if high then tripTEB else tripTEA)) := by
+    have hf : FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w = (F + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1)
+        (2 ^ (2 * w "w3")) + 2) + 1 := by unfold FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel; omega
     rw [hf]
     exact (ventLaw_iff _ ck w tanf tb hw ht hb _ T (fun f k b lo hi ↦ by
       rw [hT]
@@ -200,7 +203,7 @@ theorem tabsAt_k2 (v : String → Nat) (tanf tb : Nat → Nat) (k2 : Nat) (h : T
   obtain ⟨h1, h2, h3, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
 
-/-- ★ A half's parsed `requires`, rebuilt from numeric facts at any context reading the
+/-- A half's parsed `requires`, rebuilt from numeric facts at any context reading the
 half's values. -/
 theorem halfReq_of (high : Bool) (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -208,18 +211,18 @@ theorem halfReq_of (high : Bool) (F : Nat) (c : Ctx) (v : String → Nat) (tanf 
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hW : 0 < v "W3b")
     (hreq : ∀ k2 < v "W3b", StepReq (trip v high k2))
     (htab : ∀ k2 < v "W3b", TabsAt v tanf tb k2) (hmod : v "modulus" ≤ 2 ^ v "ell") :
-    SProp'.holds l3Defs (tabFuel F v) c
+    SProp'.holds l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c
       (if high then draftHB.requires else draftHA.requires) := by
-  have body : SProp'.holds l3Defs (tabFuel F v) c
+  have body : SProp'.holds l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c
       (.and (.cmp .lt (.lit 0) (.var "W3b"))
         (.and (.allLt "k2" (.var "W3b") (blockBody high (.var "cb")))
           (.allLt "k2" (.var "W3b") tripTables))) := by
-    have vW := valN_var l3Defs (tabFuel F v) c "W3b" (v "W3b") (hv "W3b")
-    refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vW hW, ?_, ?_⟩
+    have vW := valN_var l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c "W3b" (v "W3b") (hv "W3b")
+    refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vW hW, ?_, ?_⟩
     · rw [allLt_iff_de _ _ _ _ _ _ _ vW]
       intro k2 hk2
       have hvk := k2_values c v hv k2
-      refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (tabFuel F v)
+      refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v)
         _ ?_ _).mp ?_
       · cases high
         · exact blockBody_calls
@@ -230,7 +233,7 @@ theorem halfReq_of (high : Bool) (F : Nat) (c : Ctx) (v : String → Nat) (tanf 
       intro k2 hk2
       have hvk := k2_values c v hv k2
       have hj : 2 ≤ v "W3a" - 1 - v "u2" := (hreq 0 (by omega)).j2
-      refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (tabFuel F v)
+      refine (holds_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v)
         _ tripTables_calls _).mp ?_
       have h := htab k2 hk2
       exact tripTables_of F _ (withK2 v k2) tanf tb hvk

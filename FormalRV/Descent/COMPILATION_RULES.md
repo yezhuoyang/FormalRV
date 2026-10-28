@@ -93,7 +93,7 @@ All 79 leaves are `X` / `CX` / `CCX`. **The entire residual is 1 `ctrl` + 3 `pri
 | pass | what it removes | Lean |
 |---|---|---|
 | `Circ.expand genv fuel` | `call` | `GateLang.lean:434` (pre-existing) |
-| `Circ.pushEmbed` | `embed` (offsets pushed to leaves) | `Descent/PushEmbed.lean` |
+| `Circ.pushEmbed` | `embed` (offsets pushed to leaves) | removed from the tree (formerly `Descent/PushEmbed.lean`) |
 | `Circ.elimCtrl` | `ctrl` (ancilla-mediated) | `Descent/CtrlElim.lean` |
 | prim expansion | `prim` | `Descent/Prims.lean` |
 

@@ -1,21 +1,14 @@
-/-
-  FormalRV.QEC.GF2Linear — GF(2) linear-algebra primitives over the
-  `BoolVec`/`BoolMat` carrier of `LDPCMatrix`.
-
-  This is the missing primitive flagged by the code-framework design
-  (`notes/topic-qec-code-framework.md`): everything downstream — the CSS
-  commutation condition `H_X H_Z^T = 0`, the logical-qubit count
-  `k = n − rank H_X − rank H_Z`, kernel/logical extraction — needs GF(2)
-  linear algebra absent from `LDPCMatrix.lean`.
-
-  This file provides the inner-product / orthogonality layer (the part
-  the CSS condition needs); rank/echelon/nullspace are a later module.
-
-  Extends the SAME namespace `FormalRV.Framework.LDPC` as `LDPCMatrix`.
-  No Mathlib.  Pure Bool / Nat / List + `decide`.
--/
-
 import FormalRV.QEC.LDPCMatrix
+
+/-!
+# GF(2) inner product, transpose and orthogonality
+
+This module adds the GF(2) inner-product layer to the `BoolVec`/`BoolMat` carrier of `LDPCMatrix`,
+in the same namespace `FormalRV.Framework.LDPC`. It defines `dotBit` (the parity of the overlap of
+two vectors), `transpose`, `mat_mul_transpose` and `orthogonal`, the CSS commutation test
+`H_X · H_Zᵀ = 0`, and proves `dotBit_comm` and `orthogonal_iff`. Smoke tests check the Steane X and
+Z checks orthogonal by `decide`; rank and row reduction are in `GF2Rank`.
+-/
 
 namespace FormalRV.Framework.LDPC
 

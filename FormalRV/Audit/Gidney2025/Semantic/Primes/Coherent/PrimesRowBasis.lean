@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLoop3
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRowBasis
 
 /-!
-The `gPrimes` row's writers at one member of its family, pointwise: the `assumes` writer writes
-the loop label before the first prime, the `ensures` writer the loop label after the last.
+# The `gPrimes` row's `assumes` writer at one member
+
+This module evaluates the `gPrimes` row's writers at one member of its family, pointwise: from a member's
+context `pctx` (the spectator word, the exponent and the input accumulator), `in_basis` shows that the
+`assumes` writer writes the loop label before the first prime. The `ensures` writer is handled in
+`PrimesRowBasis2`.
 -/
 
 set_option autoImplicit false
@@ -17,7 +21,6 @@ open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open HoareLoop4LawNumeric (bindValues bind_values)
-open HoareLoop1Contract (testBit_div_pow)
 open OnePrimeFramed (wb_skip1 wb_hit1 wb_skip3 wb_hit3 cl_skip1 cl_hit1 cl_skip3 cl_hit3 mod3
   e3D e3f2 e3f1 eM zs clr clr3 core cwE pW dAf)
 
@@ -30,7 +33,7 @@ macro "pl_branch " hh:term "," hs:term "," q:term : tactic => `(tactic| (
   simp (disch := omega) only [OnePrimeFramed.wb_skip1, OnePrimeFramed.wb_hit1,
     OnePrimeFramed.wb_skip3, OnePrimeFramed.wb_hit3, OnePrimeFramed.cl_skip1,
     OnePrimeFramed.cl_hit1, OnePrimeFramed.cl_skip3, OnePrimeFramed.cl_hit3,
-    HoareLoop1Contract.testBit_div_pow, if_pos, if_neg] <;>
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | hi_close $hh, $q | hi_close $hs, _))
 
 /-- a member's context: the spectator word, the exponent and the input accumulator -/
@@ -51,7 +54,7 @@ theorem pval_ne (u : String → Nat) (x : Nat × Nat × Nat) (s : String) (h : s
   simp only [pval, bindValues, if_neg h.1, if_neg h.2.1, if_neg h.2.2]
 
 theorem pW_pval (u : String → Nat) (x : Nat × Nat × Nat) : pW (pval u x) = pW u := by
-  simp [pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W, OnePrimeFramed.u3W,
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
     HoareLoop1LookupContract.recordStride, pval, bindValues]
 
 section member
@@ -74,9 +77,9 @@ theorem ecw_at :
     (by rw [pval_ne u x "W3a" (by decide)]; exact ha) (.var "P") (u "P")
     (valN_var _ _ _ _ _ (hvv "P" (by decide)))
   rw [pW_pval] at this
-  exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
+  exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
 
-/-- ★ the `assumes` writer at a member writes the loop label before the first prime -/
+/-- the `assumes` writer at a member writes the loop label before the first prime -/
 theorem in_basis (hz : x.1 < 2 ^ u "dim") (hs : x.2.2 < 2 ^ u "maskBits") :
     basisOf gDefs FL (pctx c x) pIn (fun _ ↦ false) = glab TB u 0 x := by
   set cx := pctx c x with hcx
@@ -106,10 +109,10 @@ theorem in_basis (hz : x.1 < 2 ^ u "dim") (hs : x.2.2 < 2 ^ u "maskBits") :
   have ecw := ecw_at FL hFL c u hu hD hcl ha x
   have vr (s : String) (h : s ∉ ["z", "y", "s"]) :
       SExpr.evalF gDefs FL cx (.var s) = (u s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'
   have w3 := wires_range_q gDefs FL cx _ _ _ _ eM' (vr "dlogBase" (by decide))

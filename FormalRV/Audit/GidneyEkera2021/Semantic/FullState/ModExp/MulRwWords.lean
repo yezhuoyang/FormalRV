@@ -1,4 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulAddRwCall2
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The words of the two passes of a runway multiplication
+
+This module defines the words of `gMultiplicationRwLoaded`'s two passes. Pass `0` adds into the register
+that `(m + 1) % 2` selects and pass `1` into the other one, reading the register pass `0` wrote; the
+source defines `rwMulP` and `rwMulW` name the two results by the parity of `m` (layout `RMLay`). It
+proves that each pass admits the word it receives (`rm_adm0`, `rm_adm1`), that after both passes the two
+registers hold `rwMulP` and `rwMulW` (`rm_final`), and composes the passes (`rm_chain`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -19,17 +30,6 @@ open Matrix
 open scoped ComplexOrder
 
 section RMWords
-
-/-- the multiplication's `pBase` result (the source define `rwMulP`) -/
-def rmPN (T : Nat → Nat) (P g L wE wM x y e m nW tSize : Nat) : Nat :=
-  if m % 2 = 0 then
-    mrAccN T P g L m 1 nW tSize wE wM x (mrAccN T P g L m 0 nW tSize wE wM y x e nW) e nW
-  else mrAccN T P g L m 0 nW tSize wE wM x y e nW
-
-/-- the multiplication's `wBase` result (the source define `rwMulW`) -/
-def rmWN (T : Nat → Nat) (P g L wE wM x y e m nW tSize : Nat) : Nat :=
-  if m % 2 = 0 then mrAccN T P g L m 0 nW tSize wE wM y x e nW
-  else mrAccN T P g L m 1 nW tSize wE wM y (mrAccN T P g L m 0 nW tSize wE wM x y e nW) e nW
 
 def rmQN (T : Nat → Nat) (P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z : Nat) : Nat :=
   setRegN (setRegN (mrClrN P L pb wb ob az nZ ctrl z) pb (P * L)
@@ -292,7 +292,7 @@ theorem rm_fO1 (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb
       getRegN_congr (y := y) (fun j hj ↦ hxy (tg + j) (Or.inl (by omega))),
       getRegN_congr (y := y) (fun j hj ↦ hxy (eb + ew * wE + j) (Or.inl (by omega)))]
 
-/-- ★ after both passes: the two registers hold `rwMulP` and `rwMulW` -/
+/-- after both passes: the two registers hold `rwMulP` and `rwMulW` -/
 theorem rm_final (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb) (z : Nat) :
     setRegN (mrQN T P g L pb wb ob sr tg az (lwS wE wM) ctrl (eb + ew * wE) m 1 nW tSize wE wM
       (rmX1 T P g L pb wb ob tg sr az (lwS wE wM) ctrl cb (laM (wE + wM) W) (eb + ew * wE) m nW
@@ -336,7 +336,7 @@ theorem rm_final (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl 
       simp (disch := omega) only [mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
         Nat.zero_testBit, Nat.sub_self]
 
-/-- ★★ the two passes in sequence -/
+/-- the two passes in sequence -/
 theorem rm_chain (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb)
     (C0 C1 : BaseCom dim)
     (h0 : MargAction C0 (mrPreN P L pb wb ob az (lwS wE wM) ctrl cb (nW * laM (wE + wM) W))
@@ -374,7 +374,7 @@ theorem rm_chain (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl 
     (fun z hz ↦ ⟨rm_lt0 G hz, rm_adm0 G z⟩) (fun z _ q hq ↦ by
       have := hR0 q hq
       simp (disch := omega) only [testBit_setRegN_in, Nat.zero_testBit])
-  have hρ0 := c_eval_posSemidef C0 (wordKet_posSemidef dim
+  have hρ0 := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving C0 _ (wordKet_posSemidef dim
     (mrPreN P L pb wb ob az (lwS wE wM) ctrl cb (2 * nW * laM (wE + wM) W)) α)
   have s1 := h1.afterS (fun x ↦ mrPreN P L pb wb ob az (lwS wE wM) ctrl
       (cb + nW * laM (wE + wM) W) (nW * laM (wE + wM) W) x = x)

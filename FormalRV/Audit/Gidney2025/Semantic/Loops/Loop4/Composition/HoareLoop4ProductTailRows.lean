@@ -2,11 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Rele
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4TailRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4ConditionalRows
 
-/-! Parsed product and release row premises for the fourth-step tail.
+/-!
+# Parsed product and release row premises of the fourth-step tail
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module defines `ProductRows` and `ReleaseRows`, the parsed product and release row premises of the
+fourth-step tail. It contains no proof that uses callee-body locality, and none of the claims that depended on
+such proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -26,7 +28,6 @@ open HoareLoop4TailRows (phaseA_step phaseB_step)
 open HoareLoop4ProductConsume (context compute_low compute_high)
 open HoareLoop4ReleaseConsume (release_low release_high)
 open HoareLoop4ConditionalRows (marginal_transport)
-open HoareLoop1Coherent (superOf_congr_amp)
 open TransplantedLeafSpecs (g25PowerProductReq)
 open TransplantedLeafSpecs.Row (gDefsHere)
 

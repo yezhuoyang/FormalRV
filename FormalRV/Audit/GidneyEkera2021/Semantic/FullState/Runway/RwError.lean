@@ -1,7 +1,21 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwTable
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwSupport
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwSupport
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwWords
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwIdeal
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The runway modular exponentiation stays near the ideal coset family
+
+This module tracks register contents as triples `(e, X, Y)`: the exponent, `pBase`'s pieces and
+`wBase`'s pieces. The ideal stage `k` (`idealT`) holds the coset encodings of the running residue and of
+`0` in the two registers, their roles alternating with `k`, with every index present. A multiplication
+maps an ideal triple with good indices to the next ideal stage (`ideal_step_goodJ`); the steps are
+injective on the registers' range (`stepT_inj`), so after `nM` multiplications the actual and ideal
+supports differ by at most `2·nM` times the bad indices (`support_symmDiffJ`), and the bad indices are
+few (`badSet_cardJ`). The `J` forms take a floor `J0` on the coset index; the plain forms are GE2021's
+instances.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -116,10 +130,6 @@ theorem stepE_injective (k : Nat) :
 
 end Stages
 
-/-- the index set: both registers' indices and the exponent -/
-def ixSet (Pcm n : Nat) : Finset ((Nat × Nat) × Nat) :=
-  (Finset.range (2 ^ Pcm) ×ˢ Finset.range (2 ^ Pcm)) ×ˢ Finset.range (2 ^ n)
-
 /-- the ideal stage `k`: the running residue's coset in the active register, `0`'s in the other -/
 def idealT (G cm P N : Nat) (r : Nat → Nat → Nat) (k : Nat) (x : (Nat × Nat) × Nat) :
     Nat × Nat × Nat :=
@@ -152,7 +162,7 @@ section Step
 
 variable (T : Nat → Nat) {P G L cm N nW tSize wE W : Nat}
 
-/-- ★ multiplication `k` maps an ideal triple with good indices (coset parts at least `J0`) into
+/-- multiplication `k` maps an ideal triple with good indices (coset parts at least `J0`) into
 the next ideal stage -/
 theorem ideal_step_goodJ (r F Fi : Nat → Nat → Nat) {k e n J0 : Nat} (hL : L = G + cm) (hP : 0 < P)
     (hG : 0 < G) (hN : 0 < N) (hcap : N ≤ 2 ^ (P * G))
@@ -195,7 +205,7 @@ theorem ideal_step_goodJ (r F Fi : Nat → Nat → Nat) {k e n J0 : Nat} (hL : L
       simp only [if_pos hk1, if_neg hk, mrAcc_addPN, hres]
       rw [hu', hv']
 
-/-- ★ multiplication `k` maps an ideal triple with good indices into the next ideal stage -/
+/-- multiplication `k` maps an ideal triple with good indices into the next ideal stage -/
 theorem ideal_step_good (r F Fi : Nat → Nat → Nat) {k e n : Nat} (hL : L = G + cm) (hP : 0 < P)
     (hG : 0 < G) (hN : 0 < N) (hcap : N ≤ 2 ^ (P * G))
     (hwrap : P = 1 ∨ 2 ^ ((P - 1) * G + cm + 1) ≤ N) (hr : ∀ k e, r k e < N)
@@ -217,14 +227,6 @@ end Step
 
 /-! ### The actual stages and the support bound -/
 
-/-- the register contents after `k` actual multiplications, from the prepared cosets -/
-def physT (T : Nat → Nat) (P G L cm N wE W nW tSize k : Nat) (x : (Nat × Nat) × Nat) :
-    Nat × Nat × Nat :=
-  (x.2, rsStateN T P G L wE W (cosetEnc G cm P N 1 x.1.1) (cosetEnc G cm P N 0 x.1.2) x.2 nW tSize k
-      % 2 ^ (P * L),
-    rsStateN T P G L wE W (cosetEnc G cm P N 1 x.1.1) (cosetEnc G cm P N 0 x.1.2) x.2 nW tSize k
-      / 2 ^ (P * L))
-
 open Classical in
 /-- the indices with a bad register, for the coset floor `J0` -/
 noncomputable def badSetJ (J0 P cm nW n : Nat) : Finset ((Nat × Nat) × Nat) :=
@@ -234,7 +236,7 @@ noncomputable def badSetJ (J0 P cm nW n : Nat) : Finset ((Nat × Nat) × Nat) :=
 noncomputable def badSet (P cm nW n : Nat) : Finset ((Nat × Nat) × Nat) := badSetJ 1 P cm nW n
 
 open Classical in
-/-- ★★ after `nM` multiplications the actual and ideal supports differ by at most `2·nM` times
+/-- after `nM` multiplications the actual and ideal supports differ by at most `2·nM` times
 the bad indices, for the coset floor `J0` -/
 theorem support_symmDiffJ (T : Nat → Nat) {P G L cm N nW tSize wE W nM n J0 : Nat}
     (r F Fi : Nat → Nat → Nat) (hL : L = G + cm) (hP : 0 < P) (hG : 0 < G)
@@ -320,7 +322,7 @@ theorem support_symmDiffJ (T : Nat → Nat) {P G L cm N nW tSize wE W nM n J0 : 
     Finset.card_range, smul_eq_mul]
 
 open Classical in
-/-- ★★ after `nM` multiplications the actual and ideal supports differ by at most `2·nM` times
+/-- after `nM` multiplications the actual and ideal supports differ by at most `2·nM` times
 the bad indices -/
 theorem support_symmDiff (T : Nat → Nat) {P G L cm N nW tSize wE W nM n : Nat}
     (r F Fi : Nat → Nat → Nat) (hL : L = G + cm) (hP : 0 < P) (hG : 0 < G)
@@ -341,7 +343,7 @@ theorem support_symmDiff (T : Nat → Nat) {P G L cm N nW tSize wE W nM n : Nat}
   support_symmDiffJ T r F Fi hL hP hG hcap (by rwa [Nat.one_mul]) hr hr0 hres hFF h0 h0lt h1 h1lt
 
 open Classical in
-/-- ★ the bad indices are few, for the coset floor `J0` -/
+/-- the bad indices are few, for the coset floor `J0` -/
 theorem badSet_cardJ (J0 P cm nW n : Nat) (hP : 0 < P) :
     (badSetJ J0 P cm nW n).card ≤ 2 * ((P * nW + J0) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n := by
   have hb : ((Finset.range (2 ^ (P * cm))).filter (fun a ↦ ¬ GoodIxJ J0 P cm nW a)).card ≤
@@ -366,7 +368,7 @@ theorem badSet_cardJ (J0 P cm nW n : Nat) (hP : 0 < P) :
   omega
 
 open Classical in
-/-- ★ the bad indices are few -/
+/-- the bad indices are few -/
 theorem badSet_card (P cm nW n : Nat) (hP : 0 < P) :
     (badSet P cm nW n).card ≤ 2 * ((P * nW + 1) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n :=
   badSet_cardJ 1 P cm nW n hP

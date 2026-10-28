@@ -1,8 +1,14 @@
 import FormalRV.Compile.Execution.ExecutionMatch
 
-/-! The supported source placement convention is affine on the flat logical wire index.
-Embedding changes its base before quotient/remainder resolution into a high-rate code block.
-Identity gadget calls retain the caller's placement while rebinding scalar arguments. -/
+/-!
+# Affine source placement on the flat logical wire index
+
+This module states the supported source placement convention, affine on the flat logical wire index
+(`AtBase`). Embedding changes its base before quotient and remainder resolution into a high-rate code block
+(`embedded`, `factor`, `logical_in_range`, `reconstruct`), and identity gadget calls retain the caller's
+placement while rebinding scalar arguments (`called`, `bound`).
+-/
+
 namespace FormalRV.Compile.AffinePlacement
 
 open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang

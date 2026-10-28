@@ -1,8 +1,14 @@
-import FormalRV.Compile.Register.InventoryDeliveryModel
+import FormalRV.Compile.Register.Inventory.InventoryDeliveryModel
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 
-/-! Codespace, positivity and total branch mass for the generated inventory service and
-the actual guarded target interpreter. Skipped guards preserve their input branch exactly. -/
+/-!
+# Codespace, positivity and branch mass of the inventory service
+
+This module proves codespace preservation, positivity and total branch mass for the generated inventory
+service (`leaf`) and the actual guarded target interpreter (`preserves`, `positive`, `mass`). Skipped guards
+preserve their input branch exactly (`guarded`).
+-/
+
 namespace FormalRV.Compile.InventoryExecutionProperties
 
 open AddressedPauliMatrix TranslationValidation PreparationExecution
@@ -52,7 +58,7 @@ theorem positive (action : TargetExecution.Action)
       (AddressedExecution.checked_action_laws code width place inventory _ checked).1
     have hp := positive.mul_mul_conjTranspose_same
       (projHalf (protocol.plan (AddressedExecution.model width place) code env).observable outcome)
-    rwa [PreparationPositivity.projector_hermitian _ hh outcome] at hp
+    rwa [FormalRV.PauliRotation.projHalf_hermitian _ hh outcome] at hp
   | rotation request | frame factors =>
     intro next hn
     simp only [leaf, TargetExecution.densityLeaf, List.mem_singleton] at hn

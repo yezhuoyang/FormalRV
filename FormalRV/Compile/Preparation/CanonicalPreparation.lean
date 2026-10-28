@@ -2,10 +2,16 @@ import FormalRV.Compile.Execution.CanonicalSourceExecution
 import FormalRV.Compile.Execution.ObservedPreparationExecution
 
 /-!
-Canonical logical source preparation uses only the declared logical register capacity and the
-source destination. A contiguous one- or three-qubit port is separated from its high/low
-spectators by a finite basis equivalence. Physical codes, allocation bands, and observation
-witnesses do not enter this source model. Bounds are checked before a carrier is constructed.
+# Canonical logical source preparation
+
+Canonical logical source preparation uses only the declared logical register capacity and the source
+destination. A contiguous one- or three-qubit port is separated from its high and low spectators by a finite
+basis equivalence (`middleLast`, `partition`, `partition_port`, `partition_spectator`), with source wire zero
+the least significant basis bit. `carrier` builds the reset carrier, `model` the logical model and
+`sourceLeaf` the leaf algebra, which returns an error for an out-of-bounds ordinary source factor. Bounds are
+checked before a carrier is constructed (`checkLeaf`, `check`, with `checkLeaf_sound`, `check_sound`), and
+`eval_correct` states the resulting evaluation. Physical codes, allocation bands and observation witnesses do
+not enter this source model.
 -/
 
 namespace FormalRV.Compile.CanonicalPreparation

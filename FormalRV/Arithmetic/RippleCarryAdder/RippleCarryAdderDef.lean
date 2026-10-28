@@ -1,33 +1,20 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderDef
-  ───────────────────────────────────────────────────────
-  THE definition of the **Gidney** ripple-carry adder, as concrete `Gate`-IR
-  data. **Just the circuit — no specs, no proofs, no post-states.**
-
-  THE adder is `gidney_adder`: a forward faithful cascade, then a final-CX
-  cascade (stamps the sum), then a reverse cascade, on `3*n + 2` qubits with
-  the registers interleaved LSB-first:
-    • read[i]   = 3*i      (the `a` register; preserved)
-    • target[i] = 3*i + 1  (the `b` register; becomes bit i of (a+b))
-    • carry[i]  = 3*i + 2  (carry chain; LEFT DIRTY by the base adder)
-
-  `gidney_adder_full_faithful_no_measurement_patched` is the carry-clearing
-  variant — same target/read action, but it also returns the carry register to
-  0. That patched adder is the one the modular-adder layer builds on.
-
-  Where everything else lives (one file per job):
-    • Classical spec / encoding / decoders : `RippleCarryAdderSpec.lean`
-    • Basis-state post-states + invariants  : `RippleCarryAdderPostStates.lean`
-    • Cost-only skeleton (NOT this adder)   : `RippleCarryAdderCostSkeleton.lean`
-    • Correctness theorems                  : `RippleCarryAdderCorrectness.lean`
-    • Resource theorems (T / qubits / RSA)  : `RippleCarryAdderResource.lean`
-    • Worked example + OpenQASM             : `RippleCarryAdderExample.lean`
-
-  Refs: Gidney, arXiv:1709.06648; Qrisp `qq_gidney_adder.py`.
--/
 import FormalRV.Core.Gate
 
-namespace FormalRV.BQAlgo
+/-!
+# Gidney ripple-carry adder circuit
+
+This module defines the Gidney ripple-carry adder (Gidney, arXiv:1709.06648; Qrisp `qq_gidney_adder.py`)
+as `Gate` data, with no specs or proofs. The registers interleave LSB-first on
+`adder_n_qubits n = 3 * n + 2` qubits: `read_idx i = 3*i` holds `a` and is preserved,
+`target_idx i = 3*i + 1` holds `b` and becomes bit `i` of `a + b`, and `carry_idx i = 3*i + 2` is the
+carry chain. The adder `gidney_adder` (an alias for `gidney_adder_full_faithful_no_measurement`) runs the
+faithful forward cascade `gidney_adder_forward_faithful_full`, the final-CX cascade
+`gidney_final_cx_cascade` and the reverse cascade, and leaves the carries dirty. The patched variant
+`gidney_adder_full_faithful_no_measurement_patched` adds a `CX(read[i], carry[i])` to each reverse step,
+which also clears the carry register; the modular-adder layer builds on it.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -150,7 +137,7 @@ def gidney_adder_forward_faithful_full_reverse : Nat → Gate
   | n + 2   => Gate.seq (gidney_adder_bit_step_faithful_last_reverse (n + 1))
                         (gidney_adder_forward_with_propagation_reverse (n + 1))
 
-/-! ## THE adder -/
+/-! ## The adder -/
 
 /-- **Full no-measurement faithful Gidney adder** (`n+2` bits): forward faithful
 cascade ; final-CX cascade ; faithful reverse cascade. Total T-count `14·(n+2)`.
@@ -165,7 +152,7 @@ def gidney_adder_full_faithful_no_measurement : Nat → Gate
 
 /-- **THE canonical, semantically-correct Gidney ripple-carry adder.** Alias for
 `gidney_adder_full_faithful_no_measurement`. This is the adder the Shor cost
-model binds to (`adderToff_eq`) and the canonical name downstream code uses. -/
+model binds to and the canonical name downstream code uses. -/
 def gidney_adder (n : Nat) : Gate := gidney_adder_full_faithful_no_measurement n
 
 /-! ## Patched (carry-clearing) variant
@@ -216,4 +203,4 @@ def gidney_adder_full_faithful_no_measurement_patched : Nat → Gate
                   (gidney_final_cx_cascade (n + 2)))
         (gidney_adder_forward_faithful_full_reverse_patched (n + 2))
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

@@ -4,9 +4,14 @@ import FormalRV.QParamSpecSys.CallMemory.CallMemory
 import FormalRV.QParamSpecSys.CallMemory.LocalCallContract
 
 /-!
-Source-bound admission for service profiles and opaque private-memory frames. The same traversal
-retains every call and loop trip, binds local proofs to canonical operations, and checks parent
-reservations without using child idle gaps. Physical lifetime/protocol certificates remain shared.
+# Source-bound service and private-memory admission
+
+This module admits service profiles and opaque private-memory frames against the source. The same
+traversal (`compile`, `compileUsing`) keeps every call and loop trip, binds local proofs to canonical
+operations through the `Registry` (`Registry.localProof`, `Registry.localProof_eq`), and checks parent
+reservations without using child idle gaps. `certify` and `certifyBlock` produce the `Certificate`, with
+`Certificate.services_fit`, `Certificate.machine_check` and `Certificate.memory_prefix`. Physical
+lifetime and protocol certificates stay shared.
 -/
 namespace FormalRV.QParamSpecSys.SourceServices
 open FormalRV.System.SysProg FormalRV.QEC.Parametric FormalRV.QParamSys.Parser

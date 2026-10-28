@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundLabels
 
 /-!
-The round's geometry from its parsed `requires`: the two new conjuncts (the forward
-records' base above `top`, the exponent register below the residue), the halves' layouts at
-their call values, and the vent's record band.
+# Round geometry from its parsed requires
+
+This module reads the round's geometry from its parsed `requires`: the two new conjuncts (the forward records'
+base above `top`, the exponent register below the residue; `rd_extra`), the halves' layouts at their call
+values (`hlay_of_round`, `hlayB_of_round`), the round's geometry (`rdGeo_of`), and the vent's record band
+(`rlink_of`).
 -/
 
 set_option autoImplicit false
@@ -32,7 +35,7 @@ def dlogRegE : SExpr :=
 /-- The round's two new geometry conjuncts. -/
 theorem rd_extra (F : Nat) (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVar s = (w s : ℂ))
     (hr : SProp'.holds l3Defs F c draftRound.requires) :
-    w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + L4WN w ≤ w "cb" ∧
+    w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" ∧
       w "dlogBase" + 3 * (w "W3a" * w "w3") ≤ w "resBase" := by
   have geo := round_old F c w hv hr
   have hj := (geo.reqA 0 geo.pos).j2
@@ -41,11 +44,11 @@ theorem rd_extra (F : Nat) (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupV
   have vv (s : String) := valN_var l3Defs F c s (w s) (hv s)
   change SProp'.holds l3Defs F c (.cmp .le topE (.var "cb")) at etop
   change SProp'.holds l3Defs F c (.cmp .le dlogRegE (.var "resBase")) at edl
-  refine ⟨le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (vv "top") (valN_mul _ _ _ _ _ _ _ (vv "u2")
+  refine ⟨le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "top") (evalF_mul_nat _ _ _ _ _ _ _ (vv "u2")
       (bw2E_value F c w hv))) (cwfE_value F c w hv (by omega))) (l4wE_value F c w hv))
-    (vv "cb") etop, le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase")
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (valN_mul _ _ _ _ _ _ _ (vv "W3a") (vv "w3"))))
+    (vv "cb") etop, le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3"))))
     (vv "resBase") edl⟩
 
 /-- HalfB's step layouts at its call values. -/
@@ -89,7 +92,7 @@ theorem rlink_of (w : String → Nat) (g : RdGeo w) : RLink w := by
     rw [show w "W3a" - 2 = (w "W3a" - 3) + 1 by omega, Nat.add_mul, one_mul]
   have hlk : 2 * w "w3" + 1 ≤ 2 ^ (2 * w "w3") := Nat.lt_two_pow_self
   refine ⟨?_, ?_, g.res_help2⟩ <;>
-  · simp only [ventBase, uR, CWFN, L4WN, lkN, owN, swN] at *
+  · simp only [ventBase, uR, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN] at *
     omega
 
 #verify_clean rd_extra

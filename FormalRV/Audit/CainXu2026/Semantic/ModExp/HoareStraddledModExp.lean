@@ -1,12 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
 
 /-!
-The one-piece loaded modular exponentiation for any factor table. Multiplication `m` adds
+# One-piece loaded modular exponentiation with straddled windows
+
+This module proves the one-piece loaded modular exponentiation for any factor table. Multiplication `m` adds
 `fac m e · y` in its first pass and `(N − facInv m e) · (fac m e · y mod N)` in its second, with
-`fac m e · facInv m e ≡ 1 (mod N)`. The exponent register may be narrower than the windows read
-(`expBits ≤ mults·we`): the windows past its end read declared zero wires. This is
-`HoareModExpError` with the factor and the register width as parameters; CainXu2026's straddled
-windows (`HoareStraddledExponent.factorSN`) are its instance.
+`fac m e · facInv m e ≡ 1 (mod N)` (`tableF`, `tableF_window_sum`, `second_pass_clearsF`). The exponent
+register may be narrower than the windows read (`expBits ≤ mults·we`): the windows past its end read
+declared zero wires (`exponent_background_bitsP`). The main result `modexp_vector_errorF` states that the
+loop's vector and the two-coset reference (`idealFamilyF`) are normalized and their squared distance is at
+most `2·K/2^cm`, with `K = 2·m·windows` additions. This is `HoareModExpError` with the factor and the
+register width as parameters; Cain–Xu's straddled windows (`HoareStraddledExponent.factorSN`) are its
+instance.
 -/
 
 set_option autoImplicit false
@@ -14,7 +19,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.CainXu2026.HoareStraddledModExp
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParamSpec.BasisPermutationOverlap
@@ -77,8 +82,8 @@ theorem source_loaded_addend_ltF (bits N we wm m pass windows tSize es src k : N
     T (((2 * m + pass) * windows + k) * tSize +
       (decodeReg (fun i ↦ es + i) we bg +
         2 ^ we * decodeReg (fun i ↦ src + k * wm + i) wm bg)) < N := by
-  have he := BabbushQROM.decodeReg_lt_two_pow (fun i ↦ es + i) we bg
-  have hw := BabbushQROM.decodeReg_lt_two_pow (fun i ↦ src + k * wm + i) wm bg
+  have he := FormalRV.Arithmetic.decodeReg_lt_two_pow (fun i ↦ es + i) we bg
+  have hw := FormalRV.Arithmetic.decodeReg_lt_two_pow (fun i ↦ src + k * wm + i) wm bg
   have ha : decodeReg (fun i ↦ es + i) we bg +
       2 ^ we * decodeReg (fun i ↦ src + k * wm + i) wm bg < tSize := by
     rw [pow_add] at hts
@@ -306,7 +311,7 @@ theorem exponent_background_bitsP (bits base EW expBits word exp we m : Nat)
       (window we exp m).testBit i := by
   intro i hi
   rw [writeBits_stride_off base 1 word bits _ (EW + m * we + i) (by intros; omega),
-    window_testBit we exp m i hi]
+    Shor.WindowedCircuit.window_testBit we exp m i hi]
   by_cases hm : m * we + i < expBits
   · simpa only [Nat.one_mul, Nat.add_assoc] using
       writeBits_stride_at EW 1 exp (by omega) expBits bg (m * we + i) hm
@@ -503,7 +508,7 @@ theorem ideal_index_injectiveF
   · intro e; exact Nat.mod_lt _ hN
   · intro _; exact hN
 
-/-- ★★ the loop's vector and the reference are normalised, and their squared distance is at most
+/-- the loop's vector and the reference are normalised, and their squared distance is at most
 `2·K/2^cm`, `K = 2·m·windows` additions -/
 theorem modexp_vector_errorF
     (dim bits cm N we wm mults windows tSize pb wb EW expBits : Nat)

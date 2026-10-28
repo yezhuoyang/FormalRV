@@ -2,13 +2,17 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaTreeWordsGC
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaLocality
 import FormalRV.QParamSpec.Hoare.Cells
 
-/-! The parsed `qclaPLevel` row: one propagate level of the carry-lookahead tree, on the actual
-lowered gate, for every admitted `p`, both toggle directions `b`, and every level `s ≥ 1`.
+/-!
+# One propagate level of the QCLA tree: the `qclaPLevel` row's facts
 
-The row states the `qx` band as `pTreeWord(s-1, n, p)` before and `pTreeWord(s, n, p)` after when
-`b = 0`, and the reverse when `b = 1` (the level is an involution).  The forward direction is the
-maintained per-level value lemma; the reverse is the maintained involution.  Bound to the
-canonical source. -/
+This module serves the parsed `qclaPLevel` row, one propagate level `s ≥ 1` of the carry-lookahead tree: the
+`qx` band goes from `pTreeWord(s-1, n, p)` to `pTreeWord(s, n, p)` when `b = 0` and back when `b = 1` (the
+level is an involution). It defines the define table `de`, the bands `pBand` and `xBand`, the `Layout` and
+context `RowCtx`, the cells `pxCells` and window `pxWin`; it proves the level gate's locality
+(`pLevelGate_local`), the writers' values (`xWord_value`) and one level on a basis state whose `qx` band
+holds the tree word below it (`level_value`, `level_action`). The `Block` row on the lowered gate and its
+converse (§5, §6) are not proved in this module.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -19,7 +23,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (pBase pBase_step pBase_mono pBlock_lt_n pLevelGate
   pLevel_one_value pLevel_up_value pLevelGate_off pLevelGate_involutive pLevelGate_wellTyped
@@ -91,7 +95,7 @@ theorem xWord_value (F : Nat) (cc : Ctx) (b hi lo : Nat) (Hi Lo : SExpr)
     (hhi : SExpr.evalF de F cc Hi = (hi : ℂ)) (hlo : SExpr.evalF de F cc Lo = (lo : ℂ)) :
     SExpr.evalF de F cc (xWord Hi Lo) = (sel b hi lo : ℂ) := by
   unfold xWord sel
-  exact valN_iteCmp_eq de F cc _ _ _ _ b 1 _ (valN_var _ _ _ _ _ hb) (valN_lit _ _ _ _)
+  exact valN_iteCmp_eq de F cc _ _ _ _ b 1 _ (valN_var _ _ _ _ _ hb) (evalF_lit_any _ _ _ _)
     (fun h => by rw [if_pos h]; exact hhi) (fun h => by rw [if_neg h]; exact hlo)
 
 theorem px_wires_P (Fc : Nat) (cc : Ctx) (qb st n : Nat) (hst : 0 < st)
@@ -102,8 +106,8 @@ theorem px_wires_P (Fc : Nat) (cc : Ctx) (qb st n : Nat) (hst : 0 < st)
     (.strided .q (.var "qb") ((SExpr.var "qb").add ((SExpr.var "st").mul (.var "n")))
       (.var "st")) = _
   rw [wires_strided_q de Fc cc _ _ _ qb (qb + st * n) st (valN_var _ _ _ _ _ hqb)
-        (valN_add _ _ _ _ _ qb (st * n) (valN_var _ _ _ _ _ hqb)
-          (valN_mul _ _ _ _ _ st n (valN_var _ _ _ _ _ hs) (valN_var _ _ _ _ _ hn)))
+        (evalF_add_nat _ _ _ _ _ qb (st * n) (valN_var _ _ _ _ _ hqb)
+          (evalF_mul_nat _ _ _ _ _ st n (valN_var _ _ _ _ _ hs) (valN_var _ _ _ _ _ hn)))
         (valN_var _ _ _ _ _ hs) hst,
     show qb + st * n - qb + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
 
@@ -112,7 +116,7 @@ theorem px_wires_X (Fc : Nat) (cc : Ctx) (qx n : Nat)
     Band.wires de Fc cc xBand = strideWires qx 1 n := by
   show Band.wires de Fc cc (.range .q (.var "qx") ((SExpr.var "qx").add (.var "n"))) = _
   rw [wires_range_q de Fc cc _ _ qx (qx + n) (valN_var _ _ _ _ _ hqx)
-        (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx) (valN_var _ _ _ _ _ hn)),
+        (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx) (valN_var _ _ _ _ _ hn)),
     show qx + n - qx = n from by omega]
 
 /-! ## §4 One level, on a basis state whose `qx` band holds the tree word below it -/
@@ -199,7 +203,7 @@ theorem level_value (n qb st qx pv m : Nat) (hst : 0 < st) (f : BasisFn)
 theorem sel_one (hi lo : Nat) : sel 1 hi lo = hi := if_pos rfl
 theorem sel_ne {b : Nat} (hb : b ≠ 1) (hi lo : Nat) : sel b hi lo = lo := if_neg hb
 
-/-- ★ the level's action on ANY basis state of the row's `assumes` shape: forward for `b = 0`
+/-- the level's action on ANY basis state of the row's `assumes` shape: forward for `b = 0`
 by the value lemma, backward for `b = 1` by the involution. -/
 theorem level_action (n qb st qx s pv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w) (f : BasisFn)
@@ -247,9 +251,5 @@ theorem level_action (n qb st qx s pv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     obtain ⟨h1, h2⟩ := level_value n qb st qx pv m hst f hfb hx hbx
     refine ⟨h1, fun w hw => ?_⟩
     rw [h2 w hw, pTreeWordN, testBit_bitWord _ n w hw]
-
-/-! ## §5 The row: `Block` on the lowered level gate, then bound to the parsed call -/
-
-/-! ## §6 The converse: a caller that knows the layout discharges the parsed `requires` -/
 
 end FormalRV.Audit.CainXu2026.QclaPLevelRow

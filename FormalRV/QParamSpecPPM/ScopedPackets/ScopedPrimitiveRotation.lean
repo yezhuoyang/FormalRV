@@ -2,9 +2,13 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedPrimitiveSyntax
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRotation
 import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRelocation
 
-/-! Local production certificates after actual resource scoping. Syntax scoping
-and physical allocation are proved separately and joined here. The chosen model
-site is related to the fresh scoping base only by its evaluated address.
+/-!
+# Local production certificates after resource scoping
+
+This module gives local production certificates after actual resource scoping. Syntax scoping (`output`,
+`nextBase`, `nextMap`, `preparationCount`, `inline`) and physical allocation (`allocated`) are proved
+separately and joined in `certified`. The chosen model site is related to the fresh scoping base only by
+its evaluated address.
 -/
 
 set_option autoImplicit false

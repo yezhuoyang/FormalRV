@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.GuardCompositionFixtures
-import FormalRV.Compile.Execution.GuardedCycle
-import FormalRV.Compile.Execution.ParametricExpansion
+import FormalRV.Compile.Execution.Guarded.GuardedCycle
+import FormalRV.Compile.Execution.Parametric.ParametricExpansion
 import FormalRV.Compile.Execution.CheckedExecution
 import FormalRV.Compile.FileCertificate.DynamicFileStructure
 

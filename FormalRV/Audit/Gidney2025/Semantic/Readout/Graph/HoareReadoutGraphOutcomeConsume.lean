@@ -1,10 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphCaller
 
+/-!
+# The source outcome column on a caller's graph family
+
+This module consumes the source outcome column of the readout row on a caller's graph family: it evaluates
+the prepared input at each reading (`reading_input`), proves the uniform outcome weight (`uniform`), and
+shows that on a caller's graph family every reading `m` has probability `1 / 2^W` (`graph`).
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! Consume the source outcome column on a caller's graph family. -/
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -15,7 +21,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.Audit.Gidney2025.HoareReadoutContracts (Geometry evalF_div_any)
+open FormalRV.Audit.Gidney2025.HoareReadoutContracts (Geometry)
 open ReadoutGraphValues (defs)
 open ReadoutGraphSourceCheck (row inputKet bound recordBand)
 open ReadoutGraphAssertions (Values names var_value)
@@ -43,7 +49,7 @@ theorem uniform (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
       (c_eval C (inputState v a b))).re = 1 / (2 : ℝ) ^ v "W" := by
   have hc' := reading_values c v hc m.val a b
   have hm : m.val < toN (SExpr.evalF defs (F + 2) c bound) := by
-    rw [bound, valN_toN (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    rw [bound, valN_toN (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (var_value _ _ v hc _ (by simp [names])))]
     exact m.isLt
   rw [ReadoutGraphSourceCheck.binders] at rows
@@ -62,7 +68,7 @@ theorem uniform (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   have vm := valN_toN (var_value (F + 2) _ _ hc' "mr" (by simp [names]))
   have vp : SExpr.evalF defs (F + 2) (reading c m.val a b) bound =
       ((2 ^ v "W" : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (var_value _ _ _ hc' _ (by simp [names]))
   unfold specOutcomes at ho
   rw [ReadoutGraphSourceCheck.outcome] at ho
@@ -93,7 +99,7 @@ theorem graph (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   · have hp := uniform F c v hc hr hg ht C rows (ReadoutGraphReindex.fiber S a label)
       (fun z ↦ (beta z : ℂ)) (by rw [hi]; exact hv) m
     rwa [hi] at hp
-  · apply FormalRV.QParamSpec.Hoare.f_to_vec_congr
+  · apply f_to_vec_congr
     intro q hq
     exact (ReadoutGraphCaller.input_bits v hg (f i) beta (hf i hi) (hw i hi) q hq).symm
 

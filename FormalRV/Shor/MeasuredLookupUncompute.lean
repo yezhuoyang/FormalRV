@@ -1,58 +1,36 @@
-/-
-  FormalRV.Shor.MeasuredLookupUncompute — Gidney's measurement-based
-  LOOKUP-uncompute at the LOGICAL layer (density-matrix semantics on
-  `Com`/`c_eval`), generalizing the single-ancilla AND case
-  (`FormalRV.Shor.MeasuredANDUncompute`) to the W-bit word register of a
-  QROM lookup.
-
-  Gidney–Ekerå (arXiv:1905.09749 §C.3, Fig. C.2; Berry et al. arXiv:1902.02134):
-  to uncompute a W-qubit QROM word register holding `T[addr]`, instead of
-  paying a second full lookup, X-MEASURE each word qubit and apply a
-  classically-controlled PHASE FIXUP on the address register (a phase lookup),
-  then release the word qubits as `|0⟩`.
-
-  This file is ADDER/LOOKUP-AGNOSTIC: the per-bit phase fixup is an ABSTRACT
-  family of unitaries `P j : BaseUCom dim` with a diagonal-action hypothesis
-
-      `uc_eval (P j) * |f⟩ = (-1)^(φ j f) • |f⟩`
-
-  for an abstract per-bit phase predicate `φ j : (Nat → Bool) → Bool` that
-  does NOT depend on the word-register bits.  In the QROM instance
-  `φ j f = (T (decodeAddr f)).testBit j`, computed from the address only —
-  the CONSTRUCTION of a concrete phase-lookup circuit realizing `P j`
-  (and its Toffoli count) is the NEXT stage and is deliberately not built
-  here; `measWordUncompute_qrom` is the thin instantiation it plugs into.
-
-  The channel processes the word SEQUENTIALLY, one qubit at a time
-  (avoiding a 2^W-branch measurement tree): for each `j = 0, 1, …, W-1`
-  (increasing order; the recursion peels the LAST bit `W-1` off the back,
-  so bit `W-1` runs last):
-
-      `H (pos j) ; meas (pos j) (P j ; X (pos j)) skip`
-
-  HEADLINE (`measWordUncompute_perfect`): on every state of the
-  "lookup-computed family" `ψ = Σ_{i ∈ s} α_i |g i⟩` with
-  `g i (pos j) = φ j (g i)` for all `j < W` on the support,
-
-      `c_eval (measWordUncompute dim pos P W) (ψψᴴ) = ψ'ψ'ᴴ`
-
-  where `ψ' = Σ_{i ∈ s} α_i |g i with ALL word bits cleared⟩` — the perfect
-  uncompute: coefficients intact, word released as `|0…0⟩`.
-
-  Proof architecture:
-    * per-qubit step (`measBitUncompute_perfect`) — EXACTLY the
-      `measANDUncompute_perfect` proof shape with abstract `φ j` in place
-      of `f a && f b`;
-    * induction over `W` — after clearing bit `j`, the family still
-      satisfies the hypotheses for the remaining bits, via φ's
-      word-independence (`phase_clearWord`) and update commutation
-      (`clearWord_apply_ne`).
-
-  Machinery REUSED from `MeasuredANDUncompute`: `conj_outer_product`,
-  `smul_outer_product`, `sqrt2_half_mul_self/star`, `measAND_branch0`
-  (the outcome-0 branch is φ-independent and is reused verbatim).
--/
 import FormalRV.Shor.MeasuredANDUncompute
+
+/-!
+# Measurement-based lookup uncompute of a W-bit word register
+
+This module generalizes `MeasuredANDUncompute` from one AND ancilla to the W-bit word register of a
+QROM lookup (Gidney–Ekerå arXiv:1905.09749 §C.3; Berry et al. arXiv:1902.02134): each word qubit is
+X-measured and, on outcome 1, a phase fixup `P j` is applied and the qubit is reset
+(`measBitUncompute`), one bit at a time (`measWordUncompute`). The fixup is abstract: any unitary
+acting on basis states as the sign `(-1)^(φ j f)` of a phase predicate that does not read the word
+bits. `measWordUncompute_perfect` proves that on every lookup-computed superposition (word bit `j`
+equal to `φ j` on the support) the channel outputs the same superposition with the whole word
+cleared (`clearWord`), coefficients intact; the per-qubit step is `measBitUncompute_perfect`.
+`measWordUncompute_qrom` instantiates `φ j f` as bit `j` of the table entry at the decoded address,
+the interface a concrete phase-lookup circuit plugs into.
+
+## Conventions and scope
+
+The construction is Fig. C.2 of arXiv:1905.09749. The fixup hypothesis is
+`uc_eval (P j) * |f⟩ = (-1)^(φ j f) • |f⟩`, and each step is
+`H (pos j) ; meas (pos j) (P j ; X (pos j)) skip`. Bits are processed one at a time, which avoids a
+`2^W`-branch measurement tree, in increasing `j`: the recursion peels the last bit off the back, so bit
+`W-1` runs last. A concrete circuit realizing `P j` and its Toffoli count are not built here.
+
+## Proof structure
+
+The per-qubit step `measBitUncompute_perfect` has exactly the shape of `measANDUncompute_perfect`, with
+`φ j` in place of the AND. The word case is an induction over `W`: after bit `j` is cleared the family
+still meets the hypotheses for the remaining bits, by the word-independence of `φ` (`phase_clearWord`)
+and update commutation (`clearWord_apply_ne`). From `MeasuredANDUncompute` it reuses
+`conj_outer_product`, `smul_outer_product` and `measAND_branch0` (the outcome-0 branch does not depend
+on `φ`).
+-/
 
 namespace FormalRV.Shor.MeasuredLookupUncompute
 
@@ -220,7 +198,7 @@ theorem measBitUncompute_perfect {dim : Nat} {ι : Type*} (q : Nat) (hq : q < di
     (measAND_branch0 q hq s α g)
     (measBit_branch1 q hq P φj hP hφ s α g hbit)
 
-/-! ## HEADLINE: the W-fold word uncompute -/
+/-! ## Headline: the W-fold word uncompute -/
 
 /-- **HEADLINE (density level)**: Gidney's measurement-based LOOKUP-uncompute
     is the PERFECT uncompute on the lookup-computed family.  For every finite

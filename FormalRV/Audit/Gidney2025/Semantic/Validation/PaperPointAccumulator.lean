@@ -5,8 +5,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.AccumulatorDeviation
 # The accumulator word at the RSA-2048 paper point (finding S2, stage 6, theorem T4)
 
 `Composition.AccumulatorDeviation.eA_near_eI_of_top` needs the parsed `requires` and nothing else:
-since 2026-10-11 the reconstruction law `CrtUnits` of the prime table is its 65th conjunct (finding
-S12).  At the paper point the `requires` is proved (`PaperPointRequires`), the law included:
+the reconstruction law `CrtUnits` of the prime table is its 65th conjunct (finding S12).  At the paper point the `requires` is proved (`PaperPointRequires`), the law included:
 
 * `paper_point_crtUnits` (declared in `PaperPointRequires`, which uses it for the 65th conjunct):
   the 21696 entries of `TR.pr` are primes (`prime_and_order`, the Lucas certificates) and pairwise
@@ -32,7 +31,7 @@ open PaperPointRequires (paper_point_satisfies_parsed_requires)
 open TopFramed (trow trow_requires eA eI accDelta devDelta_paper_point eA_near_eI_of_top)
 open FormalRV.Shor.Program.Gidney2025Residue (devNum)
 
-/-- ★★ **T4 at the RSA-2048 paper point, with no hypothesis left.** For every exponent word of
+/-- **T4 at the RSA-2048 paper point, with no hypothesis left.** For every exponent word of
 `m = 1280` bits and every mask value, the accumulator word is within cyclic distance `168516` of
 the ideal word, on the circle of `trunc = N >> 2015 = 4753864465` points. -/
 theorem paper_point_accumulator (u : String → Nat) (hu : ∀ s, pctx.lookupVar s = (u s : ℂ))

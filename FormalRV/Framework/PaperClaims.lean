@@ -1,20 +1,12 @@
-/-
-  FormalRV.PaperClaims — canonical index of every major resource claim
-  in the papers under review.
+/-!
+# Index of the resource claims of the papers under review
 
-  Per CLAUDE.md "Paper-claim-first workflow", each `paper_claim_*` is the
-  paper's stated number (with citation). Verification modules import from
-  here and prove `*_meets_paper_claim` (or fail to). This file is data
-  only — no theorems. If a number is wrong here, fix it; the verification
-  cascade will re-run.
-
-  Naming convention: `<bibkey>_<what>_<units>`. Always carry units in the
-  identifier (`_qubits`, `_toffolis`, `_cycles`, `_microseconds`,
-  `_milliseconds`, `_days`).
-
-  Approximations: where the paper writes "≈" we record the central value
-  and note the approximation in the docstring. Where the paper writes "≤"
-  we record the upper bound and the docstring carries that.
+This module records the resource numbers that the reviewed papers state, each as a `Nat` constant named
+`<bibkey>_<what>_<units>` with its citation in the docstring, such as `qianxu_bb18_n_qubits` and
+`qianxu_tau_s_numerator`. Where a paper writes an approximation the constant holds the central value, and
+where it writes a bound the constant holds the bound. Verification modules import these constants and
+prove that their derived values meet them; the file itself proves only a few such checks, such as
+`gidney_n_bit_adder_meets_qianxu_E3`.
 -/
 
 namespace FormalRV.PaperClaims
@@ -95,7 +87,7 @@ def qianxu_E9_evaluated (q_w k_p : Nat) : Nat :=
   qianxu_E9_lookup_formula_numerator * q_w / (k_p - 3)
 
 /-- Word length `q_w` for the RSA-2048 lookup, **as read from
-    qianxu p. 23-24 (close reading 2026-05-12 12:32 PDT)**. The
+    qianxu p. 23-24**. The
     paper uses `q_w = 33`. Combined with `k_p = 10` below, the E9
     formula evaluates as `15·33/(10−3) = 495/7 ≈ 70.71`, which the
     paper rounds to `71 τ_s` (the value appearing in Eq. E10).
@@ -121,12 +113,11 @@ def qianxu_E9_q_w_RSA2048_alt_candidate : Nat := 19
 def qianxu_E9_k_p_RSA2048_alt_candidate : Nat := 7
 
 /-! ### Cuccaro adder gate-derived per-bit Toffoli count
-    (anchored from PyCircuits gate-sequence extraction, 2026-05-12) -/
+    (anchored from the PyCircuits gate-sequence extraction) -/
 
 /-- Per-bit Toffoli count derived from Qrisp's Cuccaro adder
     implementation (one Toffoli per forward MAJ at each bit + one
-    per reverse UMA = 2 per bit). Source:
-    `PyCircuits/adders/CUCCARO_GATE_SEQUENCE.md` — read directly from
+    per reverse UMA = 2 per bit). Source: Qrisp's
     `qrisp/src/qrisp/alg_primitives/arithmetic/adders/cuccaro_adder.py`.
     This is NOT a paper-claim def; it is a gate-derived review anchor.
     See `cuccaro_total_toffolis_n_bit_adder` below for the n-bit
@@ -146,8 +137,7 @@ example : cuccaro_total_toffolis_n_bit_adder 4 = 8 := by decide
 /-- Cross-binding: at qianxu's 25 τ_s/Toffoli for adders, the n-bit
     Cuccaro adder costs `2n × 25 = 50n τ_s`. If qianxu's Eq. E3
     `τ_adder ≈ 25 q_A τ_s` is total adder cost (not per Toffoli),
-    this implies a factor-of-2 disambiguation flagged in
-    `PyCircuits/adders/CUCCARO_GATE_SEQUENCE.md`. -/
+    this implies a factor-of-2 disambiguation. -/
 def cuccaro_total_tau_s_n_bit_adder (n : Nat) : Nat :=
   cuccaro_total_toffolis_n_bit_adder n * qianxu_per_toffoli_adder_se_tau_s
 
@@ -156,16 +146,13 @@ def cuccaro_total_tau_s_n_bit_adder (n : Nat) : Nat :=
 example : cuccaro_total_tau_s_n_bit_adder 4 = 200 := by decide
 
 /-! ### Gidney adder gate-derived per-bit Toffoli count
-    (anchored from PyCircuits/adders/GIDNEY_GATE_SEQUENCE.md,
-    extracted from `qrisp/.../adders/gidney/qq_gidney_adder.py`,
-    2026-05-12)
+    (extracted from Qrisp's `qrisp/.../adders/gidney/qq_gidney_adder.py`)
 
     **This is qianxu's actual reference adder** (p. 22: "we analyze
     the Gidney variant [107]"), not classic Cuccaro. The Cuccaro
     anchors above are kept for comparison only. -/
 
 /-- Per-bit Toffoli count of Qrisp's Gidney adder. Source:
-    `PyCircuits/adders/GIDNEY_GATE_SEQUENCE.md` — read directly from
     `qrisp/src/qrisp/alg_primitives/arithmetic/adders/gidney/qq_gidney_adder.py`.
 
     **Key difference from Cuccaro**: Gidney's `mcx(method="gidney")`
@@ -246,7 +233,7 @@ example :
       - qianxu_E9_evaluated qianxu_E9_q_w_RSA2048 qianxu_E9_k_p_RSA2048
       ≤ 1 := by decide
 
-/-! ### Gate-derived lookup count anchor (Iter 15, 2026-05-12)
+/-! ### Gate-derived lookup count anchor
 
     Per qianxu p. 23 ("the complete circuit uses 2q_a + q_w qubits,
     2^q_a Toffolis, and 2^q_a mid-circuit measurements [115]"), the
@@ -295,7 +282,7 @@ def qianxu_E9_full_lookup_tau_s_RSA2048 : Nat :=
 
 example : qianxu_E9_full_lookup_tau_s_RSA2048 = 22720 := by decide
 
-/-! ### Controlled-adder anchor (Eq. E4, Iter 16, 2026-05-12)
+/-! ### Controlled-adder anchor (Eq. E4)
 
     Per qianxu p. 22 Eq. E4: `τ_ctl-adder = 30 q_A τ_s` for a q_A-bit
     controlled addition. The controlled variant adds **q_A extra
@@ -761,11 +748,11 @@ example :
     (qianxu_per_toffoli_adder_se_tau_s + qianxu_per_toffoli_lookup_se_tau_s) / 2
       ≠ qianxu_E10_tau_Toff_RSA_se_tau_s := by decide
 
-/-! ### RSA-2048 adder size + verified-tier T-count anchors (Iter 263, 2026-05-14)
+/-! ### RSA-2048 adder size + verified-tier T-count anchors
 
-    With the adder semantically Verified (Iter 213) and the parametric
-    T-count theorem proven, the RSA-2048 max adder size (q_A = 33,
-    qianxu p. 22) gives a concrete verified-correctness T-cost. -/
+    With the adder semantically verified and the parametric T-count
+    theorem proved, the RSA-2048 max adder size (q_A = 33, qianxu
+    p. 22) gives a concrete verified-correctness T-cost. -/
 
 /-- **q_A for RSA-2048**, the maximum adder size in the RSA-2048 Shor's
     circuit. Source: qianxu p. 22 ("we use q_A/k_add computation units
@@ -773,26 +760,26 @@ example :
     max adder is 33 bits (= 99 / 3 = 33 wide). -/
 def qianxu_q_A_RSA2048 : Nat := 33
 
-/-- **Verified-tier T-count for RSA-2048 adder** (Iter 263 anchor).
+/-- **Verified-tier T-count for RSA-2048 adder.**
     `14 × q_A = 462 T-gates per adder use`, derived from the verified
     parametric theorem `tcount_gidney_adder_full_faithful_no_measurement`
-    (Iter 88 + Iter 213's semantic correctness). -/
+    and the adder's semantic correctness. -/
 def gidney_adder_RSA2048_T_count_verified : Nat := 14 * qianxu_q_A_RSA2048
 
 example : gidney_adder_RSA2048_T_count_verified = 462 := by decide
 
-/-- **Verified-tier T-count for one RSA-2048 lookup iteration**
-    (Iter 263 anchor). `14 × q_a = 84 T-gates per iter`, derived from
-    Iter 14's `tcount_unary_lookup_iteration` + Iter 241's semantic correctness. -/
+/-- **Verified-tier T-count for one RSA-2048 lookup iteration.**
+    `14 × q_a = 84 T-gates per iter`, derived from
+    `tcount_unary_lookup_iteration` and the lookup's semantic correctness. -/
 def unary_lookup_iteration_RSA2048_T_count_verified : Nat :=
   14 * qianxu_E9_q_a_RSA2048
 
 example : unary_lookup_iteration_RSA2048_T_count_verified = 84 := by decide
 
-/-- **Verified-tier T-count for the full no-measurement RSA-2048 lookup**
-    (Iter 263 anchor). `14 × q_a × 2^q_a = 5376 T-gates total`, derived
-    from Iter 14's `tcount_unary_lookup_multi_iteration` + Iter 257's
-    semantic correctness. This is the **upper bound** without Gidney
+/-- **Verified-tier T-count for the full no-measurement RSA-2048 lookup.**
+    `14 × q_a × 2^q_a = 5376 T-gates total`, derived from
+    `tcount_unary_lookup_multi_iteration` and the lookup's semantic
+    correctness. This is the **upper bound** without Gidney
     measurement trick + Gray-code amortization. -/
 def unary_lookup_multi_RSA2048_no_meas_T_count_verified : Nat :=
   14 * qianxu_E9_q_a_RSA2048 * (2 ^ qianxu_E9_q_a_RSA2048)

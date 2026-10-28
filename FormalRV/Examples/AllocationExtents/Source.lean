@@ -1,5 +1,14 @@
 import FormalRV.QParamQEC.Syntax
 
+/-!
+# Typed QEC inputs of the allocation-extent example
+
+This module holds the exact typed QEC inputs exported by the compiler regression
+`compiler/test/allocation_extents.ml`, as data: `source` and `oversizedSource` are
+`FormalRV.QParamQEC.Syntax.File` values for the bounded source allocation capabilities described in this
+folder's README.
+-/
+
 namespace FormalRV.Examples.AllocationExtents
 -- Exact typed QEC inputs exported by the compiler regression.
 def source : FormalRV.QParamQEC.Syntax.File :=

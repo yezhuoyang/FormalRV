@@ -3,8 +3,17 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPR
 import FormalRV.Shor.GidneyInPlace.Gate.Def.GateReversible
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircGateBridge
 
-/-! Coherent measured inversion of the comparator's actual forward carry cells.
-The channel semantics and AND-release rule are reused from the shared proof interfaces. -/
+/-!
+# Coherent measured inversion of the comparator's forward carry cells
+
+This module proves the coherent measured inversion of the comparator's forward carry cells, reusing the
+channel semantics and the AND-release rule of the shared proof interfaces. It places the forward gates at a
+caller's offset (`propAt`, `forwardAt`), defines the corrected source loop's cells (`compareCell`,
+`cellTail`, `cellForward`) and proves that one measured inverse restores both coherent labels, leaving a
+fair independent record (`cell_inverse_pair`). Over the forward prefixes (`forwardPrefix`, `releasePrefix`)
+it proves `prefix_inverse_pair` and `forward_inverse_pair`: the complete measured inverse restores the data
+at every admitted width.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -12,7 +21,7 @@ set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareSweep
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.Hoare
@@ -20,8 +29,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.GidneyInPlace.GateReversible
 open HoareForwardSource
 open PPRelease (lamCZ)
-open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 
 /-- The maintained forward gates at a caller's quantum offset. -/
@@ -154,7 +163,7 @@ theorem cell_inverse_pair (dim off n cb k : Nat) (hn : 2 ≤ n) (hk : k < n)
   have clear (u : Nat → Bool) (hu : u q = false) :
       update (Gate.applyNat (.CCX a b q) u) q false = u := by
     simp only [Gate.applyNat, update_idem]
-    simpa only [hu] using FormalRV.Examples.MeasAdder.Spec.update_self u q
+    simpa only [hu] using update_self u q
   have carry (u : Nat → Bool) (hu : u q = false) :
       Gate.applyNat (.CCX a b q) u q =
         (Gate.applyNat (.CCX a b q) u a && Gate.applyNat (.CCX a b q) u b) := by
@@ -295,9 +304,9 @@ theorem prefix_inverse_pair (dim off n cb m : Nat) (hn : 2 ≤ n) (hm : m ≤ n)
       rw [forward_prefix_succ off n m hn hmn, forward_prefix_succ off n m hn hmn,
         hcell, c_eval_add, c_eval_smul, c_eval_smul, ih' false, ih' true]
       have hf0 : update f r false = f := by
-        simpa only [hrf] using FormalRV.Examples.MeasAdder.Spec.update_self f r
+        simpa only [hrf] using update_self f r
       have hg0 : update g r false = g := by
-        simpa only [hrg] using FormalRV.Examples.MeasAdder.Spec.update_self g r
+        simpa only [hrg] using update_self g r
       have hx : outerOf dim (update f r true) (update g r true) =
           xConj dim r (outerOf dim f g) := by
         rw [xConj_outerOf dim r hr, hrf, hrg, Bool.not_false]

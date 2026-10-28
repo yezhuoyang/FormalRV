@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecSys.Composition.ResourceTransport
 
-/-! Reuse execution proofs under injective resource renaming and changed scalar environments.
-The local relation checks evaluated instruction fields, never execution success or a resource
-bound. Cardinalities, opcode payloads and times must agree; identities may change injectively.
-This resource/protocol rule does not establish a quantum channel equation or source expansion.
+/-!
+# Execution proofs under injective renaming and changed environments
+
+This module reuses execution proofs under injective resource renaming and changed scalar environments.
+A `Renaming` (`Renaming.ofIndices`, `Renaming.comp`, `Renaming.resource`) maps identities, and the local
+relation `OpImage` checks evaluated instruction fields, never execution success or a resource bound:
+cardinalities, opcode payloads and times must agree, while identities may change injectively. The
+transport results are `memory_run`, `protocol_run` and `protocol_complete`. This resource and protocol
+rule does not establish a quantum channel equation or source expansion.
 -/
 namespace FormalRV.QParamSpecSys.IdentityTransport
 open FormalRV.System.SysProg FormalRV.QEC.Parametric

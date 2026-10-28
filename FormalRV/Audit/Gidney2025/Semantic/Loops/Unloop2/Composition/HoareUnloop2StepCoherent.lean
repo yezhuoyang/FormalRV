@@ -2,12 +2,18 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2Value
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdderMaps
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.Unloop2Row
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2StepCoherent
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Coherent gUnloop2Step row: fields, labels and family
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps the source interfaces, lowering, geometry and label algebra of the coherent `gUnloop2Step`
+row: its fields and geometry (`source_fields`, `Layout`, `layout_of_requires`, `requires_of_layout`), the
+labels through its two leaves (`labS`, `labMid`, `labFin`; `labFin_eq` gives the parsed `unloop2Step` value),
+the family as a density (`family_vector`, `family_density`), the writers on a clean background (`input_basis`,
+`output_basis`), and the lowered body `command` (`command_is_lowering`). It contains no caller proof that uses
+a callee body or callee-body locality, and none of the semantic claims that depended on such proofs; the
+composition is to be rebuilt through parsed pre/postconditions.
 -/
 
 set_option autoImplicit false
@@ -17,7 +23,7 @@ set_option maxHeartbeats 2000000
 namespace FormalRV.Audit.Gidney2025.HoareUnloop2StepCoherent
 
 open scoped BigOperators ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Framework FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic FormalRV.Arithmetic
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
@@ -28,12 +34,10 @@ open FormalRV.QParamSpec.BasisForget (mem_restWires restWires_lt)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs gGadgets)
 open HoarePrepCallCells (amount)
+open HoareLoop2StepCoherent (labS inputList outputList)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareConstAddCoherent (labIn labOut LayoutAt labIn_of_facts labOut_flag labOut_rail0
-  labOut_rail1 labOut_rail2 commandAt context context_values writeBits_ite1 writeBits_ite3
-  clear_ite1 clear_ite3 testBit_div_pow mem_stride1 mem_stride3)
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp row_on_superposition placed_const
-  placed_masked)
+open HoareConstAddCoherent (labIn labOut LayoutAt labIn_of_facts labOut_flag labOut_rail0 labOut_rail1 labOut_rail2 commandAt context context_values writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
+open HoareConstAddConsume (superOf_reindex row_on_superposition placed_const placed_masked)
 open ConstAdders (l2P)
 open Loop2Arith (l2thrNat unloop2StepNat unloop2Step_is_composite thr_lt_of_modulus_lt
   gUnloop2Step_value)
@@ -41,7 +45,7 @@ open Unloop2StepRow (u2C)
 open Unloop2Row (gUnloop2Step_lower)
 open ConstAdderMaps (testBit_split sub_mod_zero)
 
-/-! ## §1 THE ROW -/
+/-! ## §1 The row -/
 
 def railEnd : SExpr := .add (.var "dlogBase") (.mul (.lit 3) (.add (.var "n") (.lit 2)))
 def recStart : SExpr := .var "cb"
@@ -127,23 +131,23 @@ theorem ends_value (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     SExpr.evalF gDefs F c recEnd = ((cb + 2 * n - 1 : Nat) : ℂ) := by
   have hb := valN_var gDefs F c "dlogBase" dlogBase hv.hdb
   have hn := valN_var gDefs F c "n" n hv.hn
-  refine ⟨hb, valN_add _ _ _ _ _ _ _ hb (valN_mul _ _ _ _ _ 3 (n + 2) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ hn (valN_lit _ _ _ _))),
+  refine ⟨hb, evalF_add_nat _ _ _ _ _ _ _ hb (evalF_mul_nat _ _ _ _ _ 3 (n + 2) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ hn (evalF_lit_any _ _ _ _))),
     valN_var _ _ _ _ _ hv.hcb, ?_⟩
   exact valN_sub _ _ _ _ _ (cb + 2 * n) 1
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb)
-      (valN_mul _ _ _ _ _ 2 n (valN_lit _ _ _ _) hn)) (valN_lit _ _ _ _) h1
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb)
+      (evalF_mul_nat _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) hn)) (evalF_lit_any _ _ _ _) h1
 
 theorem layout_of_requires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb)
     (hr : SProp'.holds gDefs F c stepRow.requires) : Layout dim n cl modulus dlogBase cb := by
   have hn := valN_var gDefs F c "n" n hv.hn
   have hcl := valN_var gDefs F c "cl" cl hv.hcl
-  have h2 : 2 ≤ n := le_of_holds _ _ _ _ _ 2 n (valN_lit _ _ _ _) hn hr.1
+  have h2 : 2 ≤ n := le_of_holds _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) hn hr.1
   obtain ⟨_, he, hc, hce⟩ := ends_value F c dim n cl modulus dlogBase cb hv (by omega)
   exact ⟨h2, le_of_holds _ _ _ _ _ cl n hcl hn hr.2.1,
     lt_of_holds _ _ _ _ _ modulus (2 ^ cl) (valN_var _ _ _ _ _ hv.hmd)
-      (valN_pow _ _ _ _ _ 2 cl (valN_lit _ _ _ _) hcl) hr.2.2.1,
+      (valN_pow _ _ _ _ _ 2 cl (evalF_lit_any _ _ _ _) hcl) hr.2.2.1,
     le_of_holds _ _ _ _ _ _ _ he hc hr.2.2.2.1,
     le_of_holds _ _ _ _ _ _ _ hce (valN_var _ _ _ _ _ hv.hdim) hr.2.2.2.2⟩
 
@@ -154,20 +158,14 @@ theorem requires_of_layout (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : N
   have hcl := valN_var gDefs F c "cl" cl hv.hcl
   obtain ⟨_, he, hc, hce⟩ := ends_value F c dim n cl modulus dlogBase cb hv
     (by have := h.width; omega)
-  exact ⟨holds_le _ _ _ _ _ 2 n (valN_lit _ _ _ _) hn h.width,
+  exact ⟨holds_le _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) hn h.width,
     holds_le _ _ _ _ _ cl n hcl hn h.cl_le,
     holds_lt _ _ _ _ _ modulus (2 ^ cl) (valN_var _ _ _ _ _ hv.hmd)
-      (valN_pow _ _ _ _ _ 2 cl (valN_lit _ _ _ _) hcl) h.md_lt,
+      (valN_pow _ _ _ _ _ 2 cl (evalF_lit_any _ _ _ _) hcl) h.md_lt,
     holds_le _ _ _ _ _ _ _ he hc h.records_after,
     holds_le _ _ _ _ _ _ _ hce (valN_var _ _ _ _ _ hv.hdim) h.records_fit⟩
 
-/-! ## §2 THE LABELS: THE STEP'S FAMILY, AND THE TWO LEAF LABELS IT PASSES THROUGH -/
-
-def labS (dlogBase n cb z x : Nat) (q : Nat) : Bool :=
-  if dlogBase ≤ q ∧ q < dlogBase + 3 * (n + 2) then
-    (if (q - dlogBase) % 3 = 1 then x.testBit ((q - dlogBase) / 3) else false)
-  else if cb ≤ q ∧ q < cb + (2 * n - 1) then false
-  else z.testBit q
+/-! ## §2 The labels: the step's family, and the two leaf labels it passes through -/
 
 def labSOut (n cl modulus dlogBase cb z x : Nat) : Nat → Bool :=
   labS dlogBase n cb z (unloop2StepNat cl modulus x n)
@@ -344,7 +342,7 @@ theorem labMid_is_leaf2 (dim n cl modulus dlogBase cb z x : Nat)
     rw [if_neg (by omega), if_neg (fun e ↦ by cases e.1), if_neg (by omega)]
     exact (testBit_bitWord_high _ _ _ (by omega)).symm
 
-/-- ★ the final label is the parsed `unloop2Step` value -/
+/-- the final label is the parsed `unloop2Step` value -/
 theorem labFin_eq (dim n cl modulus dlogBase cb z x : Nat)
     (h : Layout dim n cl modulus dlogBase cb) (hz : z < 2 ^ dim) :
     labFin dim n cl modulus dlogBase cb (z, x) = labSOut n cl modulus dlogBase cb z x := by
@@ -390,7 +388,7 @@ theorem labFin_eq (dim n cl modulus dlogBase cb z x : Nat)
   · rw [if_neg (by omega), if_neg (by omega), testBit_bitWord_high _ _ _ (by omega)]
     exact (labS_high dim n cl modulus dlogBase cb z _ h hz q (by omega)).symm
 
-/-! ## §3 THE FAMILY AS A DENSITY -/
+/-! ## §3 The family as a density -/
 
 abbrev Index := Nat × Nat
 
@@ -432,23 +430,23 @@ theorem family_vector (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
         f_to_vec dim (basisOf gDefs F (contextI c p) w (fun _ ↦ false)) := by
   simp only [family]
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
+    (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
   simp only [indices, Finset.product_eq_sprod, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hn : (c.withVar "z" (z : ℂ)).lookupVar "n" = (n : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv.hn
-  rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (n + 2) (valN_lit _ _ _ _)
-    (valN_add _ _ _ _ _ n 2 (valN_var _ _ _ _ _ hn) (valN_lit _ _ _ _)))]
+  rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (n + 2) (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ n 2 (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _)))]
   apply Finset.sum_congr rfl
   intro x _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
   have hindex : SExpr.evalF gDefs F ((c.withVar "z" (z : ℂ)).withVar "x" (x : ℂ)) ampIdx =
       (encode dim (z, x) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hdim))
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   change SExpr.evalF gDefs F _ (.amp "α" ampIdx) • _ = _
@@ -471,35 +469,22 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     Band.wires gDefs F c (rail r) = strideWires (dlogBase + r) 3 (n + 2) := by
   have hb := valN_var gDefs F c "dlogBase" dlogBase hv.hdb
   have he : SExpr.evalF gDefs F c railEnd = ((dlogBase + 3 * (n + 2) : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ hb (valN_mul _ _ _ _ _ 3 (n + 2) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ n 2 (valN_var _ _ _ _ _ hv.hn) (valN_lit _ _ _ _)))
+    evalF_add_nat _ _ _ _ _ _ _ hb (evalF_mul_nat _ _ _ _ _ 3 (n + 2) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ n 2 (valN_var _ _ _ _ _ hv.hn) (evalF_lit_any _ _ _ _)))
   have hlo : SExpr.evalF gDefs F c (if r = 0 then .var "dlogBase" else
       .add (.var "dlogBase") (.lit r)) = ((dlogBase + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using hb
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ hb (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ hb (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((dlogBase + 3 * (n + 2) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using he
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ he (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (dlogBase + r) (dlogBase + 3 * (n + 2) + r) 3 hlo hhi
-    (valN_lit _ _ _ _) (by decide),
+    (evalF_lit_any _ _ _ _) (by decide),
     show dlogBase + 3 * (n + 2) + r - (dlogBase + r) + 3 - 1 = 3 * (n + 2) + 3 - 1 by omega,
     stride_cells (n + 2) 3 (by decide)]
-
-def inputList (dim n dlogBase cb : Nat) : List Nat :=
-  (((((strideWires 0 1 dlogBase ++ strideWires (dlogBase + 0) 3 (n + 2)) ++
-    strideWires (dlogBase + 1) 3 (n + 2)) ++ strideWires (dlogBase + 2) 3 (n + 2)) ++
-    strideWires (dlogBase + 3 * (n + 2)) 1 (cb - (dlogBase + 3 * (n + 2)))) ++
-    strideWires cb 1 (cb + 2 * n - 1 - cb)) ++
-    strideWires (cb + 2 * n - 1) 1 (dim - (cb + 2 * n - 1))
-
-def outputList (dim n dlogBase cb : Nat) : List Nat :=
-  ((((strideWires 0 1 dlogBase ++ strideWires (dlogBase + 0) 3 (n + 2)) ++
-    strideWires (dlogBase + 1) 3 (n + 2)) ++ strideWires (dlogBase + 2) 3 (n + 2)) ++
-    strideWires (dlogBase + 3 * (n + 2)) 1 (cb - (dlogBase + 3 * (n + 2)))) ++
-    strideWires (cb + 2 * n - 1) 1 (dim - (cb + 2 * n - 1))
 
 theorem core_wires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) (hn : 1 ≤ cb + 2 * n) (e : SExpr) :
@@ -508,7 +493,7 @@ theorem core_wires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
         strideWires (dlogBase + 1) 3 (n + 2)) ++ strideWires (dlogBase + 2) 3 (n + 2)) ++
         strideWires (dlogBase + 3 * (n + 2)) 1 (cb - (dlogBase + 3 * (n + 2))) := by
   obtain ⟨hb, he, hc, _⟩ := ends_value F c dim n cl modulus dlogBase cb hv hn
-  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (valN_lit _ _ _ _) hb
+  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs F c railEnd recStart (dlogBase + 3 * (n + 2)) cb he hc
   simp only [core, spect0, spectW, Writer.wires, rail_wires F c dim n cl modulus dlogBase cb hv,
     s0, s1, Nat.sub_zero, List.append_assoc]
@@ -535,21 +520,21 @@ theorem output_wires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
 theorem input_covers (dim n cl modulus dlogBase cb : Nat) (h : Layout dim n cl modulus dlogBase cb)
     (q : Nat) (hq : q < dim) : q ∈ inputList dim n dlogBase cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [inputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [inputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 theorem output_covers (dim n cl modulus dlogBase cb : Nat)
     (h : Layout dim n cl modulus dlogBase cb) (q : Nat) (hq : q < dim)
     (hrec : ¬ (cb ≤ q ∧ q < cb + 2 * n - 1)) : q ∈ outputList dim n dlogBase cb := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3]
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3]
   omega
 
 theorem output_no_record (dim n cl modulus dlogBase cb : Nat)
     (h : Layout dim n cl modulus dlogBase cb) (q : Nat) (hq : q ∈ outputList dim n dlogBase cb) :
     ¬ (cb ≤ q ∧ q < cb + 2 * n - 1) := by
   have := h.width; have := h.records_after; have := h.records_fit
-  simp only [outputList, List.mem_append, mem_stride1, mem_stride3] at hq
+  simp only [outputList, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, mem_stride3] at hq
   omega
 
 theorem family_mem (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
@@ -558,7 +543,7 @@ theorem family_mem (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     q ∈ Ket.wires gDefs F c (family w) ↔ q ∈ L := by
   have hn : ∀ a : ℂ, (c.withVar "z" a).lookupVar "n" = (n : ℂ) := fun a ↦
     (values_withVar c dim n cl modulus dlogBase cb hv "z" (by decide) a).hn
-  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hv.hdim)
   simp only [family, Ket.wires, List.mem_flatMap]
   constructor
@@ -570,7 +555,7 @@ theorem family_mem (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · simp only [valN_toN (valN_pow gDefs F _ (.lit 2) (.add (.var "n") (.lit 2)) 2 (n + 2)
-        (valN_lit _ _ _ _) (valN_add _ _ _ _ _ n 2 (valN_var _ _ _ _ _ (hn 0)) (valN_lit _ _ _ _))),
+        (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ n 2 (valN_var _ _ _ _ _ (hn 0)) (evalF_lit_any _ _ _ _))),
         List.bind_eq_flatMap, List.pure_def, List.mem_flatMap, List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · rwa [show (c.withVar "z" (0 : ℂ)).withVar "x" (0 : ℂ) = ctxC c 0 0 from rfl, hL]
@@ -611,7 +596,7 @@ theorem records_rest (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (by have := h.width; omega))] at hw
   exact output_no_record dim n cl modulus dlogBase cb h w hw ⟨h1, h2⟩
 
-/-! ## §4 THE WRITERS ON A CLEAN BACKGROUND ARE THE LABELS -/
+/-! ## §4 The writers on a clean background are the labels -/
 
 theorem input_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) (h : Layout dim n cl modulus dlogBase cb)
@@ -623,7 +608,7 @@ theorem input_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   have hR0 := rail_wires F c dim n cl modulus dlogBase cb hv 0
   have hR1 := rail_wires F c dim n cl modulus dlogBase cb hv 1
   have hR2 := rail_wires F c dim n cl modulus dlogBase cb hv 2
-  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (valN_lit _ _ _ _) hb
+  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs F c railEnd recStart (dlogBase + 3 * (n + 2)) cb he hc
   have sr := wires_range_q gDefs F c recStart recEnd cb (cb + 2 * n - 1) hc hce
   have st := wires_range_q gDefs F c recEnd (.var "dim") (cb + 2 * n - 1) dim hce
@@ -668,7 +653,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   have hR1 := rail_wires (F + 4) c dim n cl modulus dlogBase cb hv 1
   have hR2 := rail_wires (F + 4) c dim n cl modulus dlogBase cb hv 2
   have s0 := wires_range_q gDefs (F + 4) c (.lit 0) (.var "dlogBase") 0 dlogBase
-    (valN_lit _ _ _ _) hb
+    (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs (F + 4) c railEnd recStart (dlogBase + 3 * (n + 2)) cb he hc
   have st := wires_range_q gDefs (F + 4) c recEnd (.var "dim") (cb + 2 * n - 1) dim hce
     (valN_var _ _ _ _ _ hv.hdim)
@@ -696,7 +681,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 ★ THE CHANNEL THROUGH THE TWO LEAF ROWS (masked first, then the constant adder) -/
+/-! ## §5 The channel through the two leaf rows (masked first, then the constant adder) -/
 
 /-- the lowered body: the two placed leaves in sequence (`gUnloop2Step_lower`) -/
 noncomputable def command (dim n cl modulus dlogBase cb : Nat) : BaseCom dim :=
@@ -713,7 +698,7 @@ theorem command_is_lowering (dim m cl modulus dlogBase cb G : Nat) (env : VarEnv
   gUnloop2Step_lower dim m cl modulus dlogBase cb G env env
 
 
-/-! ## §6 THE PREPARED ROW, THE BLOCK, THE PARSED CONTRACT -/
+/-! ## §6 The prepared row, the block, the parsed contract -/
 
 
 #verify_clean source_fields

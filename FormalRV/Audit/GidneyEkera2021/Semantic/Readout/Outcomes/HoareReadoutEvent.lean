@@ -1,11 +1,19 @@
-import FormalRV.QParamSpec.Basis.ReadoutEvent
-import FormalRV.QParamSpec.Basis.ReadoutRecordFrame
-import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.SuccessEventBindings
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
+import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.SuccessEventBindings
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 
 /-!
-Readout interpretation for the actual parsed GE2021 top outcome. The source expressions
-below are projections of that parsed row, not a replacement event or probability model.
+# GE2021 top readout event: the parsed good-pair outcome and its probability
+
+This module interprets the actual parsed GE2021 top `outcomes`. It defines the record-band start
+`readStart`, the two exponent words `firstWord` and `secondWord`/`secondWordNE`, and the good-pair events
+`event` and `eventNE` (the second word ending at `nA + ehL`, the event GE2021 reads), with `rfl` shape pins
+against the parsed row. `event_holds_iff` and `event_holds_iffNE` show that the parsed event is the analytic
+nonzero good-pair predicate on the two decoded readout words, and `eventProb_eq_diagonal_of_geometry`,
+`eventProb_eq_exponent_band_of_geometry` and their `NE` forms express its probability as a diagonal sum
+and as the exponent band's reading probability. The source expressions are projections of the parsed row,
+not a replacement event or probability model.
 -/
 
 set_option autoImplicit false
@@ -154,7 +162,7 @@ theorem eventWidth_value (F : Nat) (c : Ctx) (we wm W nm nw na nb : Nat)
   simp [eventWidth, event_shape, nonzeroGoodPairTest, firstWord_shape,
     secondWord_shape, readStart_shape, SProp'.cBands, SExpr.cBands,
     evalF_add_any, evalF_mul_any, evalF_var_any, hs, hna, hnm, hwe,
-    ← Nat.cast_mul, ← Nat.cast_add, FormalRV.QParamSpec.BasisRail.toN_cast, hnt]
+    ← Nat.cast_mul, ← Nat.cast_add, toN_natCast, hnt]
   omega
 
 /-! ### GE2021's event: the second word ends at `nA + ehL` -/
@@ -229,7 +237,7 @@ theorem eventWidth_valueNE (F : Nat) (c : Ctx) (we wm W nm nw na nb : Nat)
   rw [readStart_shape] at hs
   simp [eventWidth, eventNE, nonzeroGoodPairTest, firstWord_shape, secondWordNE,
     readStart_shape, SProp'.cBands, SExpr.cBands, evalF_add_any, evalF_var_any, hs, hna, hL,
-    ← Nat.cast_add, FormalRV.QParamSpec.BasisRail.toN_cast]
+    ← Nat.cast_add, toN_natCast]
 
 section SelectedEvent
 

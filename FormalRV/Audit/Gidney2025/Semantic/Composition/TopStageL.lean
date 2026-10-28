@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohBranch
 
 /-!
-The branch-invariant stages of `HoareLoop3Coherent` through any positive linear map in place of
-a lowered command: a stage writing no record (`stage_plainL`) and a stage writing records
-(`stage_branchL`). The top of `gidney2025` runs its readout in a frame where the gradient
-register's state is a basis label, and its stages there are such maps.
+# Branch-invariant stages through positive linear maps
+
+This module states the branch-invariant stages of `HoareLoop3Coherent` through any positive linear map
+in place of a lowered command: a stage writing no record (`stage_plainL`) and a stage writing records
+(`stage_branchL`). The top of `gidney2025` runs its readout in a frame where the gradient register's
+state is a basis label, and its stages there are such maps.
 -/
 
 set_option autoImplicit false
@@ -29,7 +31,7 @@ variable {dim : Nat} {ι : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
   (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w) (hWR : ∀ w ∈ R, ∀ q ∈ W, q ≠ w)
 include hW hB hR hWB hWR
 
-/-- ★ `stage_plain` through a positive linear map -/
+/-- `stage_plain` through a positive linear map -/
 theorem stage_plainL (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → ι → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B S amp lab rho)
     (Adm : (Nat → Bool) → Prop)
@@ -101,7 +103,7 @@ variable {dim : Nat} {ι : Type} (W B R N : List Nat) (hW : ∀ w ∈ W, w < dim
   (hNB : ∀ w ∈ B, ∀ q ∈ N, q ≠ w) (hNR : ∀ w ∈ R, ∀ q ∈ N, q ≠ w)
 include hW hB hR hN hWB hWR hNB hNR
 
-/-- ★ `stage_branch` through a positive linear map -/
+/-- `stage_branch` through a positive linear map -/
 theorem stage_branchL (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → ι → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B S amp lab rho)
     (Adm : (Nat → Bool) → Prop)

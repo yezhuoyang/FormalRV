@@ -2,11 +2,15 @@ import FormalRV.Compile.Artifact.ArtifactIndexParse
 import FormalRV.Compile.Artifact.SourceFileEquality
 
 /-!
-A total reader for a restricted, information-bearing QPPM/QEC surface. It preserves parameter
-expressions and ascending loops, and refuses unsupported forms. It constructs ASTs directly
-from the artifact's lines; no OCaml-exported AST is an input. Resource-only legacy projections
-and partial string parsers are not used. The accepted QEC measurement protocol spells out its
-allocation, |+> preparation, named merge, parent extraction, decoded records and split.
+# Total reader for the QPPM/QEC artifact surface
+
+This module is a total reader for a restricted, information-bearing QPPM/QEC surface: `source` reads a
+source file and `target` a QEC file. It preserves parameter expressions and ascending loops, and refuses
+unsupported forms. It constructs ASTs directly from the artifact's lines; no OCaml-exported AST is an
+input, and resource-only legacy projections and partial string parsers are not used. The accepted QEC
+measurement protocol spells out its allocation, `|+>` preparation, named merge, parent extraction, decoded
+records and split. The reader also parses the `noise` block (`readNoise`), and `toSource_correct` shows
+that converting an index expression to source syntax preserves its value.
 -/
 
 namespace FormalRV.Compile.ArtifactRead
@@ -497,7 +501,7 @@ def readWitness (text : List Char) : Option (List (String × Nat)) :=
 
 /-! ### The `noise` block
 
-The counts are printed by `compiler/lib/noise_count.ml`: levels 1 atoms, 2 `^` (right),
+The counts are printed by `compiler/lib/prog_to_qppm/noise_count.ml`: levels 1 atoms, 2 `^` (right),
 4 `* // %` (left), 5 `+ -` (left); `if` and `Σ` take atoms and appear bare only at the top of an
 expression. The reader parses exactly that grammar. -/
 

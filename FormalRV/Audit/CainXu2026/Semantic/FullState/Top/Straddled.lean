@@ -1,6 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Chain
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareStraddledModExp
 
+/-!
+# Cain–Xu straddled exponent: `nE` Hadamarded wires in a band of `nM·wE`
+
+This module composes the eight top-level statements with the `nA + ehL` Hadamarded exponent wires on the
+first wires of the modexp's `numMults·wExp` band. `top_word_actualS` shows that each modexp output word is
+the generic loop's family at exponent width `nE`, `topV6S` is the state after the per-bit inverse QFT with
+the modexp records forgotten, and `top_chainS` chains the eight statements, each through its row.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -14,7 +23,7 @@ width `nE` (`top_word_actualS`), and the eight statements compose with the per-b
 over the `nE` wires and the exponent measurement of those `nE` wires (`top_chainS`), the rest of
 the band staying clear. -/
 
-namespace CxTop
+namespace FormalRV.Audit.CainXu2026.CxTop
 
 open scoped ComplexOrder
 open FormalRV.Framework FormalRV.Framework.BaseCom
@@ -29,7 +38,7 @@ open GEWordContract
 open GEFullStatePilot
 open Matrix
 
-/-- ★ each mod-exp output word is the generic loop's family at exponent width `nE`: the exponent
+/-- each mod-exp output word is the generic loop's family at exponent width `nE`: the exponent
 is written on the band's first `nE` wires and read by the windows over the whole band -/
 theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb MR nE : Nat}
     (T : Nat → Nat) (hN : 1 < N) (hcap : N * 2 ^ cm ≤ 2 ^ bits) (hcover : bits ≤ nW * wM)
@@ -105,7 +114,7 @@ theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb
   have hfold := HoareLoadedStateAction.modexp_fold_words wE wM bits pb wb xw nM nW tSize e
     (1 + j * N) (j' * N) T f0 hcover (by omega) (by omega) hx hy hpb hwb hexp
   unfold word
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   change _ = ((List.range nM).foldl
     (fun g m ↦ HoareLoadedModExp.multiplicationAction wE wM bits pb wb xw m nW tSize T g) f0) q
@@ -162,11 +171,11 @@ theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb
 forgotten -/
 noncomputable def topV6S (dim : Nat) (T : Nat → Nat)
     (bits cm N pb wb az nZ ctrl xw nM wE wM nW tSize MR nA nE : Nat) : Vec dim :=
-  ∑ x ∈ topS4 cm nE, topB4 cm nE • BandSup dim xw nE (iqftK 1 nA nE)
+  ∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE • BandSup dim xw nE (iqftK 1 nA nE)
     (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR
       (topU4 bits N pb wb xw nE ctrl x.2 x.1.1 x.1.2))
 
-/-- ★★ the eight statements, each through its row, with the exponent on the first `nE` wires of
+/-- the eight statements, each through its row, with the exponent on the first `nE` wires of
 the mod-exp's band. The mod-exp row is read through any row that fixes the prepared words and
 writes `topOut5` of them (`hfix5`, `hout5`). -/
 theorem top_chainS
@@ -236,7 +245,7 @@ theorem top_chainS
     simp only [hu4d]
     rw [hU, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)])
   -- statement 5
-  have hmp : ∀ x ∈ topS4 cm nE, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
+  have hmp : ∀ x ∈ GERunway.ixSet cm nE, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
     fun x _ ↦ ⟨lt4 x, hfix5 x.2 x.1.1 x.1.2⟩
   have hout5' : ∀ x, out5 (u4 x) =
       topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x) :=
@@ -247,7 +256,7 @@ theorem top_chainS
     have := hR5 w hw
     unfold topOut5
     rw [testBit_setRegN_in (by omega) (by omega), Nat.zero_testBit]
-  have s5 := m5.on_sum hR5lt (topS4 cm nE) (fun _ ↦ topB4 cm nE) u4 hmp
+  have s5 := m5.on_sum hR5lt (GERunway.ixSet cm nE) (fun _ ↦ topB4 cm nE) u4 hmp
     (fun x _ w hw ↦ by rw [hout5']; exact hout0 _ w hw)
   beta_reduce at s5
   simp only [hout5'] at s5
@@ -256,9 +265,9 @@ theorem top_chainS
   have hρ5 : ρ5.PosSemidef := c_eval_psd_preserving _ _
     (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _
       (c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)))))
-  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ topS4 cm nE, topB4 cm nE •
+  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE •
       word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))) *
-      (∑ x ∈ topS4 cm nE, topB4 cm nE •
+      (∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE •
         word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x)))ᴴ := by
     rw [hρ5d, s4]
     exact s5
@@ -270,7 +279,7 @@ theorem top_chainS
     exact i6
   have c6 := forget_comm_bandSup (iqftK 1 nA nE) i6' R5 hR5lt
     (fun w hw ↦ Or.inr (by have := hR5 w hw; omega)) ρ5
-  have s6 := i6'.on_sum (topS4 cm nE) (fun _ ↦ topB4 cm nE)
+  have s6 := i6'.on_sum (GERunway.ixSet cm nE) (fun _ ↦ topB4 cm nE)
     (fun x ↦ topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))
     (fun x _ ↦ ⟨topOut5_lt T (dim := dim) (by omega) (by omega) (by omega) (by omega) (lt4 x),
       rfl⟩)
@@ -359,4 +368,4 @@ theorem top_chainS
 
 #verify_clean top_chainS
 
-end CxTop
+end FormalRV.Audit.CainXu2026.CxTop

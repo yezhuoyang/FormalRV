@@ -2,6 +2,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwWindow
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareStraddledExponent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareModularTableValue
 
+/-!
+# The pass tables sum to the factor times the decoded source
+
+Window `k`'s table entry adds the factor times the source define `geSourceWindow`, the window's virtual
+bits at their virtual weights (`srcWinN`, with `tableRwN` for `geTableValue`). Over a pass's windows
+these weights are the decode identity's (`src_windows_sum`), so this module proves that the entries sum
+to the factor, or the inverse's negation, times the decoded source modulo `N` (`table_sum_rw`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -34,7 +43,7 @@ theorem bitN_window (z k W i : Nat) (hi : i < W) :
   apply bitN_congr
   rw [Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, decide_eq_true hi, Bool.true_and]
 
-/-- ★ the pass's windows of the virtual word, at the virtual weights, decode the source -/
+/-- the pass's windows of the virtual word, at the virtual weights, decode the source -/
 theorem src_windows_sum {P G L W nW : Nat} (hP : 0 < P) (hG : 0 < G) (hGL : G < L)
     (hL2 : L < 2 * G) (hcover : vwWidthN P G L ≤ nW * W) (y : Nat) :
     ∑ k ∈ Finset.range nW, srcWinN P G L W k ((vwWordN P G L y >>> (k * W)) % 2 ^ W) =
@@ -60,7 +69,7 @@ theorem src_windows_sum {P G L W nW : Nat} (hP : 0 < P) (hG : 0 < G) (hGL : G < 
   rw [hF]
   simp only [if_pos (Finset.mem_range.mp hv)]
 
-/-- ★★ a pass's entries sum to the factor (or the inverse's negation) times the decoded
+/-- a pass's entries sum to the factor (or the inverse's negation) times the decoded
 source, modulo `N` -/
 theorem table_sum_rw {P G L W nW N g gInv wE nA nE m pass e : Nat} (hP : 0 < P) (hG : 0 < G)
     (hGL : G < L) (hL2 : L < 2 * G) (hcover : vwWidthN P G L ≤ nW * W) (he : e < 2 ^ wE)

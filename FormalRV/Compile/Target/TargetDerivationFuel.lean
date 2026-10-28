@@ -1,7 +1,12 @@
 import FormalRV.Compile.Target.TargetComposition
 
-/-! Increase call fuel in a constructed target derivation, preserving its syntax budget,
-resolved gadget table and exact decoded tree. This also applies inside guards and loops. -/
+/-!
+# Extra call fuel in target derivations
+
+This module increases the call fuel of a constructed target derivation (`add`, `of_le`), preserving its
+syntax budget, resolved gadget table and exact decoded tree. This also applies inside guards and loops.
+-/
+
 namespace FormalRV.Compile.TargetDerivationFuel
 
 open TargetComposition (Derivation)

@@ -5,11 +5,11 @@
             FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean  (srcOf / dstOf / the slicers)
             FormalRV/QParamSpec/Core/SourceLoad.lean (`use` expansion)
 
-   ★ THE `resource` LINE IS DERIVED, NEVER TRANSCRIBED.  Every key is COUNTED off
+   THE `resource` LINE IS DERIVED, NEVER TRANSCRIBED.  Every key is COUNTED off
    the parametric program with calls resolved through the gadget memo, so the
    file states what it actually costs rather than what someone believed.
 
-   ⚠ THE SEMANTIC CLAUSES ARE INHERITED VERBATIM, and that is correctness, not
+   THE SEMANTIC CLAUSES ARE INHERITED VERBATIM, and that is correctness, not
    laziness: the compiler compiles the SAME circuit, so the states a gadget
    assumes and ensures are unchanged by lowering it.  Re-deriving them here
    would be a second statement of the same thing.
@@ -58,8 +58,8 @@ let split_file (ls : string list) : string list * string list =
   in
   go [] ls
 
-(** ⚠ PATHS RESOLVE RELATIVE TO THE USING FILE'S DIRECTORY FIRST, then the repo
-    root.  ⚠ A cycle or a runaway chain is REFUSED, never silently truncated. *)
+(** PATHS RESOLVE RELATIVE TO THE USING FILE'S DIRECTORY FIRST, then the repo
+    root.  A cycle or a runaway chain is REFUSED, never silently truncated. *)
 let rec expand_uses (fuel : int) (seen : string list) (p : string) : string =
   if fuel = 0 then err "`use` chain too deep at `%s` — cycle, or more than 8 files deep" p;
   if List.mem p seen then err "`use` cycle: `%s` is already in scope" p;
@@ -90,7 +90,7 @@ let load_prog (p : string) : string = expand_uses 8 [] p
 
 (* ── §2.  THE LOCATION TABLE — `SourceSpecs.srcOf` / `dstOf`.
 
-   ⚠⚠ THEY ARE DUALS AND MUST STAY DUALS.  Restoring only `dstOf` (as happened
+   THEY ARE DUALS AND MUST STAY DUALS.  Restoring only `dstOf` (as happened
    once) leaves the emitter able to WRITE to the right place and unable to READ.
    ─────────────────────────────────────────────────────────────────────────── *)
 
@@ -185,7 +185,7 @@ let dst_of : string -> string = stage_of ".qppm"
 let qec_of : string -> string = stage_of ".qec"
 let sysprog_of : string -> string = stage_of ".sysprog"
 
-(** ★★ ONE LIST — `SourceSpecs.corpusUnits`, and every producer reads it. *)
+(** ONE LIST — `SourceSpecs.corpusUnits`, and every producer reads it. *)
 let corpus_units =
   [ "primer"; "DJ"; "Grover"; "MeasAdder"; "Lookup"; "Shor"; "GE2021"
   ; "Gidney2025"; "CainXu2026"; "cuccaro"; "gidney"; "modmult"; "DJLegacy"; "GroverLegacy"
@@ -209,7 +209,7 @@ let rec_base_table (gs : gadget_decl list) : string -> int option =
   let tbl = fst (Prog_check.rec_sorts gs) in
   fun nm -> List.assoc_opt (callee_of nm) tbl
 
-(** ★ `Lit 0` IS SPECIAL-CASED so a surface base of `0` yields the program's
+(** `Lit 0` IS SPECIAL-CASED so a surface base of `0` yields the program's
     width EXACTLY, not `w + 0` — which is what keeps the elaborated circuit
     character-identical to the legacy spelling. *)
 let rebase_rec_args (rb : string -> int option) (base : gexpr) (c : circ) : circ =
@@ -350,8 +350,8 @@ let materialize_reverses (f : prog_file) : prog_file =
   in
   {f with fgadgets = gs @ close (List.length gs + 1) []}
 
-(** ★★ EACH PROGRAM RESOLVES ITS OWN BASE; a GADGET's `c[k]` is `k` in its own
-    0-based namespace, so the base is not `0` — it is ABSENT.  ⚠ Substituting
+(** EACH PROGRAM RESOLVES ITS OWN BASE; a GADGET's `c[k]` is `k` in its own
+    0-based namespace, so the base is not `0` — it is ABSENT.  Substituting
     `0` would leave `0 + e`, a DIFFERENT `GExpr` and so a different circuit. *)
 let resolve_bases (f : prog_file) : prog_file =
   { f with
@@ -367,7 +367,7 @@ let resolve_bases (f : prog_file) : prog_file =
         (fun d -> { d with dbody = drop_rec_base d.dbody; dcwidth = drop_rec_base_e d.dcwidth })
         f.fgadgets }
 
-(** ⚠ NOT IDEMPOTENT — exactly one application per pipeline, and this is it. *)
+(** NOT IDEMPOTENT — exactly one application per pipeline, and this is it. *)
 let resolve_rec_args (f : prog_file) : prog_file =
   let rb = rec_base_table f.fgadgets in
   { f with
@@ -385,7 +385,7 @@ let memo_pass (gs : ppm_gadget list) (seed : memo) : memo =
       m @ [ (g.qname, (g.qparams, fold_counts (counts_with m' g.qbody))) ])
     [] gs
 
-(** ⚠⚠ ONE PASS IN DECLARATION ORDER IS NOT ENOUGH, AND THE FAILURE IS SILENT.
+(** ONE PASS IN DECLARATION ORDER IS NOT ENOUGH, AND THE FAILURE IS SILENT.
     `Lookup` declares `unaryQROMCoh` before the `unaryQROMSegCoh` it calls, so
     a single forward pass scored that call `0` and the file's magic count read
     `0` — a plausible number, not an error. *)
@@ -395,7 +395,7 @@ let build_memo (gs : ppm_gadget list) : memo =
   go n []
 
 let rec callees_of : Qppm_ast.ast -> string list = function
-  (* ⚠ THROUGH `callee_of`, like every other by-name lookup.  A reversed call
+  (* THROUGH `callee_of`, like every other by-name lookup.  A reversed call
      named a gadget the closure could not find, so `recursive_gadgets` and the
      `bound:` label were computed against an incomplete graph.  Byte-neutral on
      this corpus — `mcz` already reaches `andChain` through its FORWARD call — and
@@ -407,7 +407,7 @@ let rec callees_of : Qppm_ast.ast -> string list = function
   | ForRange (_, _, _, b) | ForRangeH (_, _, _, b) | ForRangeDown (_, _, b) -> callees_of b
   | _ -> []
 
-(** ⚠⚠ `memoGaps` CANNOT FIND THESE.  After the fixpoint a recursive gadget IS
+(** `memoGaps` CANNOT FIND THESE.  After the fixpoint a recursive gadget IS
     in the memo — put there by an earlier pass — so no call looks unresolved.
     What the memo holds for it is a BOUNDED UNROLLING.  Recursion has to be
     found in the CALL GRAPH. *)
@@ -427,9 +427,9 @@ let recursive_gadgets (gs : ppm_gadget list) : string list =
   let closed = go (min (List.length gs) 8) direct in
   List.filter_map (fun (n, cs) -> if List.mem n cs then Some n else None) closed
 
-(* ── §6.  ★ THE ARTIFACT. ────────────────────────────────────────────────── *)
+(* ── §6.  THE ARTIFACT. ────────────────────────────────────────────────── *)
 
-(** ⚠⚠ PARENTHESISE A COMPOUND ERROR BUDGET: `·` binds tighter than `+`, so
+(** PARENTHESISE A COMPOUND ERROR BUDGET: `·` binds tighter than `+`, so
     `7+(n-2-1)·7·epsT` reads as `7 + ((n-3)·7·epsT)` — NOT the budget. *)
 let paren_e (e : gexpr) : string =
   let f = fold_e e in
@@ -438,14 +438,14 @@ let paren_e (e : gexpr) : string =
 let within_suffix = "  within ||.|| <= "
 let probability_suffix = "  within probability <= "
 
-(** ★ THE NORM A ROW STATES.  The verified pass chain (`Descent/Passes`) proves, for the artifact
+(** THE NORM A ROW STATES.  The verified pass chain (`Descent/Passes`) proves, for the artifact
     it compiles, `‖Tr_anc (ρ' − σ)‖₁ ≤ E`: the output `ρ'` is within `E` in trace norm, after
     tracing out the ancillas and records it allocates, of a state `σ` meeting the source's
     `ensures`; and every outcome probability moves by at most `E`
     (`Descent/Passes/TraceNormSpec.lean`, `TraceNorm.dClose_iff_traceNormLe`).  A row compiled
     through that chain says so: `within ||Tr_anc(.)||_1 <= E`, and its outcome bounds relaxed by
     `E` (`≥ q` to `≥ q - E`, `≤ q` to `≤ q + E`), with no `2^(2*dim)` readout factor.
-    ⚠ The operator-norm reading of `within ||.||` is NOT what that chain proves: it compares whole
+    The operator-norm reading of `within ||.||` is NOT what that chain proves: it compares whole
     states, fresh-resource junk included.  The paper units are compiled through the chain; the
     other units keep the spelling their existing proofs read. *)
 let trace_norm_metric = ref false
@@ -515,7 +515,7 @@ let widen_outcomes (e : string) (outcome : string) : string =
         else err "cannot read the comparison of outcome `%s`" t in
   String.concat " ∧ " (List.map widen_one (split_top "∧" outcome))
 
-(** ⚠⚠ A BUDGET IS PRINTED IN THE SPEC SURFACE, NOT THE BODY SURFACE.  A body index reads `/` as
+(** A BUDGET IS PRINTED IN THE SPEC SURFACE, NOT THE BODY SURFACE.  A body index reads `/` as
     FLOOR division (`GExpr`); the spec reader (`QParamParser`) reads `/` as EXACT division over ℂ
     and `//` as floor.  `nA·((m·wExp)/nA)` in a `within` bound therefore meant `m·wExp` — the
     budget of `GE2021` and `CainXu2026` undercounted the synthesis requests of every
@@ -680,7 +680,7 @@ let annotate_outcomes ?readout_continuity quantum_budget lines =
   if trim quantum_budget = "0" && !logical_term = None then lines
   else if bare = "" || bare = "none" then lines
   else if !trace_norm_metric then begin
-    (* ★ Under the trace norm a probability moves by at most the same `E`, whatever the input's
+    (* Under the trace norm a probability moves by at most the same `E`, whatever the input's
        normalization: the bound itself is relaxed, with no readout factor. *)
     if authored <> None then
       err "an authored `within probability` allowance cannot be restated under the trace norm";
@@ -760,7 +760,7 @@ let annotate_quantum ?continuity quantum_budget lines =
         replace_logical_clause "ensures" (bare ^ suffix ^ total) lines
       end
 
-(** ★ AN EXACT POSTCONDITION CARRIES NO SUFFIX, and that is the COMMON case.
+(** AN EXACT POSTCONDITION CARRIES NO SUFFIX, and that is the COMMON case.
 
     A spec block holds specification clauses only. A `verify …` line is not specification
     syntax: the verifier's proof obligations are fixed on the Lean side
@@ -792,9 +792,9 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   let c = fold_counts (counts_with m prog) in
   let rec_ = recursive_gadgets gs in
   let is_lib = render_body 2 prog = [] in
-  (* ★★★ **THE LABEL FOLLOWS THE COUNTING RULE, NOT THE CALL GRAPH.** [2026-09-04]
+  (* **THE LABEL FOLLOWS THE COUNTING RULE, NOT THE CALL GRAPH.** [2026-09-04]
 
-     ⚠⚠⚠ IT WAS `exact` FOR EVERY NON-RECURSIVE UNIT, and recursion is not the
+     IT WAS `exact` FOR EVERY NON-RECURSIVE UNIT, and recursion is not the
        only thing that stops a count being exact.  `counts_with` returns a CEILING
        for `Ite` (both branches summed), for `Cond` (a guarded body charged
        unconditionally) and for a loop column closed at its dominating endpoint —
@@ -803,7 +803,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
        frame update per SET BIT of `cst`: zero at `n=4, cst=0`, against a contract
        claiming exactly four.  The transformation was right and its stated
        resource was false.
-     ★ FOUR-WAY, IN ONE COMMIT.  Fixing only the `exact` half would leave the
+     FOUR-WAY, IN ONE COMMIT.  Fixing only the `exact` half would leave the
        other direction knowingly wrong: a recursive unit whose count also took a
        ceiling arm is neither a lower bound nor an upper one, and says so. *)
   let bound =
@@ -851,7 +851,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
     Fun.protect ~finally:(fun () -> logical_term := None) (fun () ->
       spec_lines ?continuity:(List.assoc_opt "program" continuity)
         ?readout_continuity:(List.assoc_opt "program" readout_continuity) c prog_inh) in
-  (* ★ THE GLOBAL NOISE SPECIFICATION of a paper program: the rates, the program's step counts,
+  (* THE GLOBAL NOISE SPECIFICATION of a paper program: the rates, the program's step counts,
      the fault-free obligations of its row and every gadget's count function. *)
   let hdr_noise =
     if !trace_norm_metric then
@@ -896,7 +896,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   in
   Artifact_io.without_comments (String.concat "\n" (hdr @ gs_txt @ prog_txt @ spec_txt) ^ "\n")
 
-(* ── §7.  ★ THE COMPILER, END TO END. ────────────────────────────────────── *)
+(* ── §7.  THE COMPILER, END TO END. ────────────────────────────────────── *)
 
 (** P2 — the source-to-source elaboration: record bases, record arguments, control
     elimination (`Shor.prog` wraps its modexp stage in `ctrl j:`, which has no PPM
@@ -938,7 +938,7 @@ let compile_path (path : string) : string =
   | [] -> assemble f src_lines gs Qppm_ast.Nop (Lit 0) (Lit 0) "program"
   | d :: _ -> assemble f src_lines gs (Passes.to_ppm d.pbody) d.pqubits d.precords d.pname
 
-(** ★ THE OPTIONAL PASSES OF EACH UNIT.  A canonical artifact is compiled with exactly the
+(** THE OPTIONAL PASSES OF EACH UNIT.  A canonical artifact is compiled with exactly the
     options listed here, so its Lean pin states the same option set.  `S-CCZ`
     (`Pass_select.ccz_enabled`) is on for no unit yet. *)
 let uses_ccz (_nm : string) : bool = false

@@ -1,6 +1,6 @@
 # The Parametric Shor Program — full specification
 
-*Generated from the Lean definitions by `scripts/emitters/EmitShorProgram.lean`. Do not hand-edit.*
+*Rendered from the Lean definitions in [ShorFull.lean](ShorFull.lean) and [Gadgets.lean](Gadgets.lean). The emitter script that produced it is no longer in the repository; update this listing whenever those definitions change.*
 
 Everything is **parametric**: `m` (phase qubits), `bits` (data width), `N` (modulus),
 `a` (base), `ainv` (its inverse mod `N`). Nothing is unrolled to a concrete instance.

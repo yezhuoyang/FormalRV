@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsLabels
 
 /-!
-Where the rounds' labels meet each trip's round labels. The forward records sit
-below the rounds' base or on the saved band; after `u` trips the running label (the `assumes`
-label with residue `l3Old(W3a-2-u)`) is trip `u`'s round `assumes` label at `z` with the rounds'
-region cleared; after the last trip it is the rounds' `ensures` label.
+# Where the rounds' labels meet each trip's round labels
+
+This module shows where the rounds' labels meet each trip's round labels. The forward records sit below the
+rounds' base or on the saved band (`rec_where`); after `u` trips the running label (the `assumes` label with
+residue `l3Old(W3a-2-u)`) is trip `u`'s round `assumes` label at `z` with the rounds' region cleared
+(`meet_in`, with `zClr` the cleared word); after the last trip it is the rounds' `ensures` label (`meet_out`).
 -/
 
 set_option autoImplicit false
@@ -45,7 +47,7 @@ theorem mx_below (w : String → Nat) (g : RdGeo w) (t : Nat) (ht : t < recNN w)
     Nat.mul_le_mul_right _ (by omega)
   have hsplit : (w "W3a" - 2) * owN w = (w "W3a" - 3) * owN w + owN w := by
     rw [show w "W3a" - 2 = (w "W3a" - 3) + 1 by omega, Nat.add_mul, one_mul]
-  unfold cbFN CWFN L4WN lkN owN swN at *
+  unfold cbFN CWFN HoareUnloop3RecordSource.fourthWidth lkN owN swN at *
   omega
 
 #verify_clean mx_below
@@ -81,7 +83,7 @@ theorem trip_all :
     flag v = v "helpBase" + 3 * (v "ell" + 1) + 2 ∧
     slotA v = v "recBase" + (v "W3a" - 2) * v "W3b" ∧
     v "resBase" + 3 * (v "ell" + 2) ≤ v "helpBase" ∧
-    v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v + L4WN v ≤
+    v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
       v "cb" + u * (2 * v "W3b" * bandWidth v) ∧
     v "cb" + u * (2 * v "W3b" * bandWidth v) + 2 * v "W3b" * bandWidth v ≤ v "recBase" ∧
     v "dlogBase" + 3 * (v "W3a" * v "w3") ≤ v "resBase" ∧
@@ -97,7 +99,7 @@ theorem trip_all :
   rw [h17] at h12
   refine ⟨h1, h2, h3, h5, h6, h7, h8, h9, h10, ?_, ?_, h13, h14, h15, h16, rfl, hrh, htop, hbr,
     hdo, ?_⟩
-  · have ht' : v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v + L4WN v ≤
+  · have ht' : v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
         v "cb" + u * (2 * v "W3b" * bandWidth v) := htop
     omega
   · exact h12
@@ -163,7 +165,7 @@ variable (T : Tables) (v : String → Nat) (u : Nat) (g : RdGeo (trip v u))
   (hun : u < v "W3a" - 2) (hreg : v "cb" + allW v ≤ v "recBase")
 include g hun hreg
 
-/-- ★ After `u` trips the running label is trip `u`'s round `assumes` label at `z` with the
+/-- After `u` trips the running label is trip `u`'s round `assumes` label at `z` with the
 rounds' region cleared. -/
 theorem meet_in (z d q : Nat) (hq : q < v "dim") :
     updRes v (rsIn T v z d) (oldN T (v "w3") (v "i") d (v "W3a" - 2 - u)) q =
@@ -188,8 +190,8 @@ theorem meet_in (z d q : Nat) (hq : q < v "dim") :
   show _ = writeBits (recWires (trip v u)) (v "rec") (inIn T (trip v u) (zClr v z) d) q
   rw [rt_recWires, lab_off0 v u g _ q hrec, inIn_ite, rsInIn_ite, Nat.sub_zero,
     zClr_testBit v z q hq]
-  simp only [rt_cb, rt_u2, rt_w3, rt_W3a, rt_W3b, rt_ell, rt_dlogBase, rt_resBase, rt_addrBase,
-    rt_ppBase, rt_helpBase, rt_dim, rt_i, rt_bw, rt_slotA, rt_flag, rt_RWn]
+  simp only [HoareUnloop3RoundsLowering.trip_cb, HoareUnloop3RoundsLowering.trip_u2, rt_w3, rt_W3a, rt_W3b, rt_ell, rt_dlogBase, rt_resBase, rt_addrBase,
+    rt_ppBase, rt_helpBase, rt_dim, rt_i, HoareUnloop3RoundsCells.bandWidth_trip, rt_slotA, rt_flag, rt_RWn]
   by_cases hr : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
   · rw [if_pos hr]
@@ -205,7 +207,7 @@ theorem meet_in (z d q : Nat) (hq : q < v "dim") :
     q < v "cb" + u * (2 * v "W3b" * bandWidth v) + 2 * v "W3b" * bandWidth v) by omega)]
   simp only [if_neg hr, if_neg creg]
 
-/-- ★ After the last trip the running label is the rounds' `ensures` label. -/
+/-- After the last trip the running label is the rounds' `ensures` label. -/
 theorem meet_out (z d q : Nat) (hq : q < v "dim") :
     updRes v (rsIn T v z d) (oldN T (v "w3") (v "i") d 0) q = rsOut T v z d q := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19,

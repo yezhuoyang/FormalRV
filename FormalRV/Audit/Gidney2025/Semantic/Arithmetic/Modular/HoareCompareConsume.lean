@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-!
-Consume the placed comparison row on a finite caller family. Fiber amplitudes preserve repeated
-labels, and the output carries the comparison phase before taking its density. Only the retained
-marginal is promised; no distribution on the discarded comparison records is assumed.
+# Placed comparison row on a finite caller family
+
+This module consumes the placed comparison row on a finite caller family. Fiber amplitudes preserve repeated
+labels (`fiberAmp`, `fiberAmp_encode`, `coeff_fiber`), and the output carries the comparison `phase` before
+taking its density (`prepared_family`, `row_on_family`, `row_on_superposition`). Only the retained marginal
+is promised; no distribution on the discarded comparison records is assumed.
 -/
 
 set_option autoImplicit false
@@ -22,7 +25,7 @@ open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareCompareCoherent
 open HoareCompareSweep (comparisonPhase)
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 open HoareCascadeConsume (superOf_congr_on)
 open ResourceProof (gDefs gCmpReq)
 
@@ -90,7 +93,7 @@ theorem prepared_family (phased : Bool) (F : Nat) (c : Ctx) (dim off n cb : Nat)
     (fun p ↦ basisOf gDefs (F + 1) (contextI cc p)
       (if phased then output else input) (fun _ ↦ false)) canon hcan
     (fun i hi ↦ member_value phased (F + 1) cc dim off n cb hv' h _ (hcan i hi))]
-  exact superOf_congr_amp dim _ _ _ _
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp dim _ _ _ _
     (fun p hp ↦ coeff_fiber c dim n phased S α canon hcan p hp)
 
 theorem row_on_family (F : Nat) (c : Ctx) (dim off n cb : Nat)

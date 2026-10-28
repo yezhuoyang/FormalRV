@@ -1,3 +1,0 @@
-spec gExpAllMeasure:
-  resource { qubits: 2413287 total, runtime: 1065747 ns, service_window: 0 .. 1065747 ns, gates: 184448 total, factories: 0 total, decoders: 524 total, classical_data_bandwidth: 1238736 bits/us, qubit_routing_bandwidth: 275100 qubits/us, ancilla_bandwidth: 762944 qubits/us }
-

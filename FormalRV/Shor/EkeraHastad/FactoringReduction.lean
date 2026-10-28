@@ -3,9 +3,14 @@ import Mathlib.Tactic.Ring
 import FormalRV.Verifier.ProofGate
 
 /-!
-The public exponent `N + 1` agrees with the factor sum for a product of distinct primes.
-This is the classical reduction behind the second modular base in Ekerå–Håstad factoring.
-It is independent of the quantum program, its tables, and its success probability.
+# Classical reduction behind Ekerå–Håstad factoring
+
+This module proves that the public exponent `N + 1` agrees with the factor sum for a product of distinct
+primes (`pow_semiprime_add_one_modEq`, `pow_semiprime_add_one_mod`); this is the classical reduction
+behind the second modular base in Ekerå–Håstad factoring. It also proves injectivity of modular powers
+under a bounded short-period guard (`unitOfCoprime_pow_ne_one_of_bounded_guard`,
+`pow_mod_injOn_Iio_of_bounded_guard`, `modular_zpow_injOn_support`). It is independent of the quantum
+program, its tables and its success probability.
 -/
 
 set_option autoImplicit false

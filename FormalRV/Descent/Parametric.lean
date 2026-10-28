@@ -2,16 +2,24 @@ import FormalRV.Descent.PPMCompile
 import FormalRV.Verifier.ProofGate
 
 /-!
-  THE PARAMETRIC PPM PROGRAM.
+# Parametric PPM programs and the parametric compiler
 
-  `Circ.rots?` evaluates every `GExpr` to a `Nat`, so its output is a GROUND program — one artifact
-  per parameter tuple.  That is backwards: `m` is a PARAMETER, not a constant.  The compiler must
-  map a PARAMETRIC AST to a PARAMETRIC AST, changing only the GATES and leaving every parameter and
-  every loop exactly where it was.
+`Circ.rots?` evaluates every `GExpr` to a `Nat`, so its output is a ground program, one artifact per
+parameter tuple. This module defines the parametric route instead: `Circ.toPPMSym` maps a parametric
+`Circ` to a parametric `PPMSym`, changing only the gates and leaving every parameter and every loop
+exactly where it was. The leaves are symbolic gates (`GateS`); ancillas and outcome slots are never
+named but allocated by the elaborator `PPMSym.elab`, exactly as `lowerFlat` threads them. So the
+parametric PPM program is the `Circ` skeleton with `X`/`CX`/`CCX` leaves reinterpreted as their PPM
+blocks.
 
-  Design: the leaves are SYMBOLIC GATES.  Ancillas and outcome slots are never named — they are
-  allocated by the elaborator, exactly as `lowerFlat` already threads them.  So the parametric PPM
-  program is the `Circ` skeleton with `X`/`CX`/`CCX` leaves reinterpreted as their PPM blocks.
+## The commuting square
+
+`paramPPM` and `groundPPM` compare the two routes on concrete parameter tuples. The per-rule obligation
+`SqAt` says that if the parametric compiler succeeds, its instantiation is the ground compilation; the
+rules `P_Skip` through `P_ForRangeH` prove it for each constructor, `sqAt` assembles them, and
+`toPPMSym_elab` shows that the parametric compilation instantiates to the ground one at every
+environment. Every semantic theorem proved about the ground route therefore transfers to the parametric
+route.
 -/
 
 namespace FormalRV.Descent
@@ -87,8 +95,8 @@ def PPMSym.rots (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSym → List Rot
 def PPMSym.elab (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (p : PPMSym) : PPMProg :=
   lowerFlat a s (PPMSym.rots env aenv off p)
 
-/-! ## VALIDATION FIRST: does the parametric route agree with the ground route on the REAL
-vanilla-Shor arithmetic, at several DIFFERENT parameter tuples? -/
+/-! ## Validation first: does the parametric route agree with the ground route on the real
+vanilla-Shor arithmetic, at several different parameter tuples? -/
 
 def paramPPM (bits N a ainv : Nat) : PPMProg :=
   match Circ.toPPMSym (shorArith bits N a ainv) with
@@ -98,7 +106,7 @@ def paramPPM (bits N a ainv : Nat) : PPMProg :=
 def groundPPM (bits N a ainv : Nat) : PPMProg :=
   (Circ.toPPM? [] [] 0 40 0 (shorArith bits N a ainv)).getD []
 
--- ★ THE COMMUTING SQUARE, numerically, at four parameter tuples
+-- THE COMMUTING SQUARE, numerically, at four parameter tuples
 #guard paramPPM 2 3 2 2 == groundPPM 2 3 2 2
 #guard paramPPM 2 3 1 1 == groundPPM 2 3 1 1
 #guard paramPPM 3 5 2 3 == groundPPM 3 5 2 3
@@ -107,7 +115,7 @@ def groundPPM (bits N a ainv : Nat) : PPMProg :=
 #eval (paramPPM 2 3 2 2).length
 #eval (paramPPM 3 5 2 3).length
 
-/-! ## THE COMMUTING SQUARE, rule by rule.
+/-! ## The commuting square, rule by rule.
 
 **Soundness direction.**  `SqAt` says: *if* the parametric compiler produces a program, then
 instantiating it gives exactly what the ground compiler produces.  Failure to compile is not a
@@ -267,7 +275,7 @@ theorem P_ForRangeH {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}
     simp only [hk]
     exact foldr_some_bridge _ _
 
-/-- **★ THE SQUARE COMMUTES.**  One rule application per constructor. -/
+/-- **THE SQUARE COMMUTES.**  One rule application per constructor. -/
 theorem sqAt : ∀ (c : Circ) (env : VarEnv) (aenv : ArrEnv) (off : Nat), SqAt env aenv off c := by
   intro c
   induction c with
@@ -290,7 +298,7 @@ theorem sqAt : ∀ (c : Circ) (env : VarEnv) (aenv : ArrEnv) (off : Nat), SqAt e
   | forRangeH v lo hi b ih => exact fun e a o => P_ForRangeH (fun k => ih _ a o)
   | forRangeDown v hi b ih => exact fun e a o => P_ForRangeDown (fun k => ih _ a o)
 
-/-- **★★ THE PARAMETRIC COMPILATION INSTANTIATES TO THE GROUND ONE**, at every environment.
+/-- **THE PARAMETRIC COMPILATION INSTANTIATES TO THE GROUND ONE**, at every environment.
 Therefore every semantic theorem already proved about the ground route transfers verbatim. -/
 theorem toPPMSym_elab (c : Circ) (p : PPMSym) (h : Circ.toPPMSym c = some p)
     (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) :

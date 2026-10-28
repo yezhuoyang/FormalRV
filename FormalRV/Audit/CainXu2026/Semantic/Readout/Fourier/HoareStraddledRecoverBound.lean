@@ -3,16 +3,19 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareStraddledExponent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTRecoverBound
 
 /-!
-The one-piece loaded modular exponentiation with straddled exponent windows reads a recoverable
-outcome with probability at least `1 − ehTail − 2^{−B}` after the per-bit inverse QFT.
+# Recovery bound for the straddled one-piece modular exponentiation
 
-The table of multiplication `j` holds `factorSN` (`HoareStraddledExponent`): a window may cross
-from the first exponent register into the second, and the last may run past the second's end.
-The windows' factors multiply to `g^a·(g^{f(N)})^{−b}`, `f(N) = (N − 1)/2 − 2^m` (Ekerå, ePrint
-2017/1122, App. A.2), so the reference is the two-coset input `idealCosetKet` with the short
-logarithm `d = (p − 1)/2 + (q − 1)/2 − 2^m` (`arithmetic_reference_eq_cosetKetS`). The actual
-loop is within `2√δ` of it, `δ = 2·mults·count/2^cm` (`modexp_vector_errorF`), and the padding
-guard `4^{B+1}·2·mults·count ≤ 2^cm` makes `2√δ ≤ 2^{−B}`.
+This module proves `pure_iqft_selected_ge_recoverableS`: the one-piece loaded modular exponentiation with
+straddled exponent windows reads a recoverable outcome with probability at least `1 − ehTail − 2^{−B}` after
+the per-bit inverse QFT.
+
+The table of multiplication `j` holds `factorSN` (`HoareStraddledExponent`; here `tableValueSN`): a window
+may cross from the first exponent register into the second, and the last may run past the second's end. The
+windows' factors multiply to `g^a·(g^{f(N)})^{−b}`, `f(N) = (N − 1)/2 − 2^m` (Ekerå, ePrint 2017/1122, App.
+A.2), so the reference is the two-coset input `idealCosetKet` with the short logarithm
+`d = (p − 1)/2 + (q − 1)/2 − 2^m` (`arithmetic_reference_eq_cosetKetS`). The actual loop is within `2√δ` of
+it, `δ = 2·mults·count/2^cm` (`modexp_vector_errorF`), and the padding guard `4^{B+1}·2·mults·count ≤ 2^cm`
+makes `2√δ ≤ 2^{−B}`.
 -/
 
 set_option autoImplicit false
@@ -27,7 +30,7 @@ open FormalRV.QParamSpec.BasisCosetReadout
 open FormalRV.QParamSpec.BasisPureEventDistance
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.QParamSpec.CorpusShor.QftInv (revN_lt revN_revN)
+open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail two_sqrt_error_le_pow)
 open FormalRV.Audit.GidneyEkera2021
 open HoareLoadedNormalization HoarePassResidue HoareLoadedModExp HoareWindowValue
@@ -113,7 +116,7 @@ private theorem uniform_coset_sum_order (dim cm na nb : Nat) (C H : ℂ)
       intro a _
       exact Fin.sum_univ_eq_sum_range (fun b ↦ (C * H) • F a b ij.1 ij.2) (2 ^ nb)
 
-/-- ★★ the straddled loop's reference is the two-coset input of the parsed IQFT/readout, with the
+/-- the straddled loop's reference is the two-coset input of the parsed IQFT/readout, with the
 short logarithm of the offset base -/
 theorem arithmetic_reference_eq_cosetKetS
     (dim bits cm g gInv p q we mults pb wb EW ℓ m : Nat) (bg : Nat → Bool)
@@ -183,7 +186,7 @@ theorem arithmetic_reference_eq_cosetKetS
           ((Real.sqrt 2 / 2 : ℂ) ^ (2 * ℓ + m))
           (fun a b i j ↦ f_to_vec dim (basis a b i j))
 
-/-- ★★★ **The per-bit inverse QFT on the straddled loop's vector reads a recoverable outcome with
+/-- **The per-bit inverse QFT on the straddled loop's vector reads a recoverable outcome with
 probability at least `1 − ehTail − 2^{−B}`.** Only numeric, table, factorisation and period
 premises appear. -/
 theorem pure_iqft_selected_ge_recoverableS

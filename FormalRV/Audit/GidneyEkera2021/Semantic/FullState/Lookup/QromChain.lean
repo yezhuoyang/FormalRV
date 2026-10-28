@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromFrame
 
+/-!
+# The words along one level of `unaryQROMSegCoh`
+
+This module defines the words along one level of the unary QROM `unaryQROMSegCoh`. Level `d + 1` runs
+`CCX(ctrl, a, t)`, the upper half, `CX(ctrl, t)`, the lower half, `CX(ctrl, t)` and the cell, and both
+halves enter only through the lookup's own row at depth `d`. Its input `uqPreN` has the ancillas
+and records clear and its output `uqQN` has the entry XORed into the position wires under control. The
+geometry is `UQGeom` (with `UQGeom.child` for each half), the intermediate words are `uqU1` to `uqU6`,
+and `uq_final` shows that after the level the entry is XORed in with every ancilla and record clear.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -75,10 +86,6 @@ def uqU5 (W pb ps sl ss ab anc ctl base tOff cb d : Nat) (T : Nat → Nat) (z : 
 def uqU6 (W pb ps sl ss ab anc ctl base tOff cb d : Nat) (T : Nat → Nat) (z : Nat) : Nat :=
   setRegN (setRegN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) (anc + d) 1 0)
     (cb + 2 ^ (d + 1) - 2) 1 0
-
-theorem bitN_mul_zero (x a b : Nat) :
-    (bitN x a * bitN x b).testBit 0 = (x.testBit a && x.testBit b) := by
-  unfold bitN; cases x.testBit a <;> cases x.testBit b <;> rfl
 
 theorem getRegN_posXorN_off {pb ps sl ss z v n b k : Nat}
     (h : ∀ i, i < n → ∀ j, j < k → posWireN pb ps sl ss i ≠ b + j) :
@@ -163,7 +170,7 @@ theorem uq_A6 (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) :
       (bitN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) ctl *
         bitN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) (ab + d)) =
       uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z :=
-    setRegN_self (fun S hS ↦ by rw [show S = 0 by omega, Nat.add_zero, bitN_mul_zero, ht, hc, ha])
+    setRegN_self (fun S hS ↦ by rw [show S = 0 by omega, Nat.add_zero, testBit_bitN_mul, ht, hc, ha])
   have e2 : setRegN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) (cb + 2 ^ (d + 1) - 2) 1 0 =
       uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z :=
     setRegN_zero_self (fun S hS ↦ by rw [show S = 0 by omega, Nat.add_zero, hr])
@@ -181,7 +188,7 @@ theorem uq_regions (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (q : Nat
   have := Nat.pow_succ 2 d
   omega
 
-/-- ★ after the level: the entry XORed in, every ancilla and record clear -/
+/-- after the level: the entry XORed in, every ancilla and record clear -/
 theorem uq_final (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) :
     uqU6 W pb ps sl ss ab anc ctl base tOff cb d T z =
       setRegN (uqQN W pb ps sl ss ab anc ctl base tOff (d + 1) T z) cb
@@ -208,7 +215,7 @@ theorem uq_final (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) 
       testBit_posXorN_off pb ps sl ss _ _ W (anc + d) pt,
       testBit_posXorN_off pb ps sl ss _ _ W ctl pc,
       testBit_posXorN_off pb ps sl ss _ _ W (ab + d) pa,
-      getRegN_setRegN_out, getRegN_ccxN, getRegN_cxN, getRegN_posXorN_off gA]
+      getRegN_setRegN_off, getRegN_ccxN, getRegN_cxN, getRegN_posXorN_off gA]
     rw [getRegN_succ]
     unfold bitN
     cases hc : z.testBit ctl <;> cases ha : z.testBit (ab + d) <;>

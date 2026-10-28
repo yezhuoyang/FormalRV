@@ -1,4 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwPrefix
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
+
+/-!
+# The eight statements of `ge2021Ideal` with runways compose
+
+This module composes the eight statements of the runway top program, each callee entering through its
+row's action only (`rw_top_chain`, over the layout `RwTopGeom`). Statements 1-4 give the prepared coset
+superposition (`rw_prefix`); the mod-exp row admits its words and writes the actual register pair
+`physT` with its records forgotten (`rw_pre_fix`, `rw_out5`); the inverse QFT row commutes with
+forgetting those records and moves the state again; the exponent measurement carries the exponent band's
+distribution to the exponent records and clears the band, and the readout keeps them (`rw_meas`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -103,7 +115,7 @@ theorem rtw_get_wide {pb wb xw n B ctrl PL : Nat} (hpw : pb + PL ≤ wb) (hwx : 
         if_neg (by omega), if_neg (by omega)]
     · rw [decide_eq_false hB, Bool.false_and]
 
-/-- ★ the mod-exp row's output on a prepared word is the actual register pair; the exponent is
+/-- the mod-exp row's output on a prepared word is the actual register pair; the exponent is
 written on the band's first `n` wires and read by the windows over the whole band -/
 theorem rw_out5 (T : Nat → Nat) {P G L cm N pb wb ob az nZ xw nM wE wM nW tSize ctrl MR n : Nat}
     (hL : L = G + cm) (hpw : pb + P * (L + 1) ≤ wb) (hwo : wb + P * (L + 1) ≤ ob)
@@ -136,7 +148,7 @@ theorem rw_out5 (T : Nat → Nat) {P G L cm N pb wb ob az nZ xw nM wE wM nW tSiz
 
 /-! ### Statements 7-8 -/
 
-/-- ★★ the exponent measurement and the readout on the retained state: the exponent records read
+/-- the exponent measurement and the readout on the retained state: the exponent records read
 the exponent band's distribution before them, the exponent band and the scratch cells end clear,
 and the trace is kept -/
 theorem rw_meas {dim n xw cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
@@ -226,7 +238,7 @@ theorem rw_meas {dim n xw cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
 
 /-! ### The chain -/
 
-/-- ★★ the eight statements with runways, each through its row. The exponent is the first `nE`
+/-- the eight statements with runways, each through its row. The exponent is the first `nE`
 wires of the `nM·wE` band; the band's other wires stay clear throughout. -/
 theorem rw_top_chain {dim bits cm N G L P pb wb ob add az nZ xw ctrl wE wM nM nW tSize nA nE MR
     ab RW : Nat} (T : Nat → Nat)

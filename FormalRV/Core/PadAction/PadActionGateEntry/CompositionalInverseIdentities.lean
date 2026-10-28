@@ -1,5 +1,14 @@
-/- PadActionGateEntry — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge
+
+/-!
+# Repeated-gate and mutual-inverse identities on basis states
+
+This module proves compositional identities at the `f_to_vec` level, such as `f_to_vec_Rz_Rz` (angles add),
+`f_to_vec_X_X`, `f_to_vec_Z_Z_Z_Z`, `f_to_vec_CNOT_CNOT` and `f_to_vec_S_SDAG`, the matrix products
+`tMatrix_mul_tdagMatrix`, `sMatrix_mul_sdagMatrix` and `sMatrix_pow_three`, their padded forms
+(`pad_u_tMatrix_tdagMatrix`, `pad_u_sMatrix_sdagMatrix`, ...), and `SDAG_SDAG_eq_Z`, `σz_mul_sMatrix` and
+`σz_mul_sdagMatrix`.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex
@@ -177,7 +186,7 @@ theorem f_to_vec_SDAG_S (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 
 /-- `exp(iπ/4) * exp(-iπ/4) = 1` (inline version, used before exp_pi4_mul_exp_neg_pi4
     is declared). -/
-theorem exp_pi4_mul_exp_neg_pi4_aux :
+theorem exp_pi4_mul_exp_neg_pi4 :
     Complex.exp (Complex.I * (Real.pi / 4))
       * Complex.exp (-(Complex.I * (Real.pi / 4))) = 1 := by
   rw [← Complex.exp_add]
@@ -189,14 +198,14 @@ theorem tMatrix_mul_tdagMatrix : tMatrix * tdagMatrix = σi := by
   unfold tMatrix tdagMatrix σi
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, exp_pi4_mul_exp_neg_pi4_aux]
+    simp [Matrix.mul_apply, Fin.sum_univ_two, exp_pi4_mul_exp_neg_pi4]
 
 /-- `tdagMatrix * tMatrix = σi`. -/
 theorem tdagMatrix_mul_tMatrix : tdagMatrix * tMatrix = σi := by
   unfold tMatrix tdagMatrix σi
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm, exp_pi4_mul_exp_neg_pi4_aux]
+    simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm, exp_pi4_mul_exp_neg_pi4]
 
 /-- `sMatrix * sdagMatrix = σi` (S and S† are inverses at the matrix level). -/
 theorem sMatrix_mul_sdagMatrix : sMatrix * sdagMatrix = σi := by

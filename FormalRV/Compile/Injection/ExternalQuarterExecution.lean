@@ -1,10 +1,18 @@
 import FormalRV.Compile.Injection.ExternalInjectionBranches
-import FormalRV.QParamPPM.GenericQuarterBranch
-import FormalRV.QParamPPM.GenericTChannel
-import FormalRV.QParamPPM.GenericQuarterPhysical
+import FormalRV.QParamPPM.Quarter.GenericQuarterBranch
+import FormalRV.QParamPPM.T.GenericTChannel
+import FormalRV.QParamPPM.Quarter.GenericQuarterPhysical
 
-/-! The quarter capsule's actual measurement and correction order with external records.
-Both outcomes and the negative sign are retained before applying the quantum algebra. -/
+/-!
+# Quarter capsule execution with external records
+
+This module follows the quarter capsule's actual measurement and correction order with external records: `run`
+executes it and `branch` gives each outcome pair, with both outcomes and the negative sign retained before the
+quantum algebra applies. `expansion` and `records` give the four branches and their record writes,
+`positive_quantum`, `positive_channel` and `channel` give the quantum channel under the Pauli relations, and
+`branch_sum` distributes a branch over a sum of inputs.
+-/
+
 namespace FormalRV.Compile.ExternalQuarterExecution
 
 open FormalRV.QParamPPM FormalRV.PauliRotation Instrument ExternalInjectionBranches
@@ -60,8 +68,8 @@ theorem positive_quantum {width : Nat} (A B C : Density (Fin (2 ^ width)))
         (conjBy (projHalf B b) (conjBy (projHalf A a) (conjBy W ρ)))) := by
   cases a <;> cases b <;>
     simp [branch, gate, measuredState, EncodingIsometry.encodeDensity,
-      conjBy, PreparationPositivity.projector_hermitian A hA,
-      PreparationPositivity.projector_hermitian B hB]
+      conjBy, FormalRV.PauliRotation.projHalf_hermitian A hA,
+      FormalRV.PauliRotation.projHalf_hermitian B hB]
 
 theorem positive_channel {width : Nat} (A B C W : Density (Fin (2 ^ width)))
     (hAh : A.conjTranspose = A) (hBh : B.conjTranspose = B)

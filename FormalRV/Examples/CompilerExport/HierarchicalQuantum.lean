@@ -1,6 +1,6 @@
 import FormalRV.Examples.CompilerExport.HierarchicalFile
 import FormalRV.Examples.CompilerExport.ConstructedGuardQuantum
-import FormalRV.Compile.Lowering.Walk.HierarchicalCoverage
+import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalCoverage
 import FormalRV.Compile.FileCertificate.CertifiedFuel
 
 /-! The actual nested-guard output and constructed complete file have quantum certificates.

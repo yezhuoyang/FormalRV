@@ -1,7 +1,13 @@
 import FormalRV.QParamSpecPPM.Capsules.HCompilerCertificate
 import FormalRV.QParamSpecPPM.Capsules.ResourceCommutation
 
-/-! The existing H cell in contiguous VM regions, with explicit resource closure. -/
+/-!
+# The H cell in contiguous VM regions
+
+This module places the H cell in contiguous VM regions with explicit resource closure. It defines the
+`clean` and `privateWires` lists, the `command`, `leafJunk` and `junk`, and proves `lowering`,
+`leaf_preserves`, `junk_preserves`, `command_preserves`, `frame_closed` and `junk_commutes`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 200000

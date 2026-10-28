@@ -33,5 +33,5 @@ No Lean module checks the files of this folder.
 Recheck from the repository root:
 
 ```powershell
-python -m unittest ftq_vm.test_current_paper_extraction
+python3 -m unittest ftq_vm.test_current_paper_extraction
 ```

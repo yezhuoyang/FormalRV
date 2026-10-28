@@ -3,8 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Phas
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4ProductConsume
 
 /-!
-Fourth-loop step: the two power products (unequal halves), the two record-conditioned vent loops
-and the two releases, each through its parsed row, on coherent families.
+# Fourth-loop step: products, vent loops and releases
+
+This module carries the fourth-loop step's two power products (unequal halves), the two record-conditioned
+vent loops and the two releases, each through its parsed row, on coherent families. `products_family`,
+`vent_family` and `releases_family` treat each stage, `products_release_cancel` shows that both releases
+restore the original data labels, and `products_vents_releases_family` composes all six calls.
 -/
 
 set_option autoImplicit false

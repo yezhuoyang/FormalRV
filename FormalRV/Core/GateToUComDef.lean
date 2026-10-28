@@ -1,23 +1,19 @@
-/-
-  FormalRV.Core.GateToUComDef — the PURE structural translation `Gate.toUCom`
-  (BQ-Algo `Gate` IR → Framework `BaseUCom`) and its `rfl` unfolding lemmas.
-
-  This is the Core-safe home for the translation function so that the `Resource/`
-  counting layer can bridge `Gate`-level counts to `BaseUCom`/`BaseCom` counts
-  WITHOUT importing the Arithmetic/gadget/optimizer layer (the Resource charter —
-  see `FormalRV/Resource/README.md` and `scripts/checks/check_layering.py` R3 — forbids
-  counters from seeing gadget builders or proofs).
-
-  It imports ONLY the Core IRs.  The heavier SEMANTIC preservation theorems
-  (`uc_eval (toUCom (optimize_full g)) = …`, well-typedness, the CCX/I optimizer
-  bridges) stay in `FormalRV.Arithmetic.GateToUCom`, which re-imports this module
-  (so every existing consumer of `Gate.toUCom` is unaffected — same fully-qualified
-  name `FormalRV.BQAlgo.Gate.toUCom`).
--/
 import FormalRV.Core.Gate
 import FormalRV.Core.QuantumGate
 
-namespace FormalRV.BQAlgo
+/-!
+# Structural translation of the `Gate` IR into `BaseUCom`
+
+This module defines `Gate.toUCom`, the purely structural translation of the reversible `Gate` IR into
+`BaseUCom dim` (`I`, `X`, `CX`, `CCX` map to their direct analogues and `Gate.seq` to `UCom.seq`), with the
+`rfl` unfolding lemmas `Gate.toUCom_I`, `Gate.toUCom_X`, `Gate.toUCom_CX`, `Gate.toUCom_CCX` and
+`Gate.toUCom_seq`. It imports only the Core IRs, so the `Resource/` counting layer can bridge `Gate`-level
+counts to `BaseUCom`/`BaseCom` counts without importing the arithmetic, gadget or optimizer layers. The
+semantic preservation theorems (well-typedness, `uc_eval` of optimized circuits, the optimizer bridges) live
+in `FormalRV.Arithmetic.GateToUCom`, which imports this module.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -52,4 +48,4 @@ noncomputable def Gate.toUCom (dim : Nat) : Gate → BaseUCom dim
     Gate.toUCom dim (Gate.seq g₁ g₂)
       = UCom.seq (Gate.toUCom dim g₁) (Gate.toUCom dim g₂) := rfl
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

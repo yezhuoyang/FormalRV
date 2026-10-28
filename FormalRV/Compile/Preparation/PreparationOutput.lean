@@ -2,12 +2,15 @@ import FormalRV.Compile.Execution.ObservedPreparationExecution
 import FormalRV.Compile.Execution.ExecutionEncoding
 
 /-!
-Final observations must describe every modeled output wire, including wires never measured.
-Data addresses use their fixed logical indices; ancilla addresses come from the final, most
-recent port bindings. The finite address check is separate from exact complex Kraus equations.
-Those equations relate actual declared physical X/Z representatives to canonical logical words.
-No caller-supplied source quantum model enters this receipt. Trace preservation remains the
-separate Gram-certificate obligation of the physical execution endpoint.
+# Final output observation of every modeled wire
+
+Final observations must describe every modeled output wire, including wires never measured. `resolve` gives
+data wires their fixed logical indices and ancilla wires the final, most recent port bindings (`resolve_data`,
+`resolve_ancilla`, `resolve_bound`). The finite address check (`checkPort`, `checkWire`, `check`) is separate
+from the exact complex Kraus equations of a `Certificate`, which relate the actual declared `physical` X/Z
+representatives to `canonical` logical words (`Certificate.left_natural`, `Certificate.right_natural`,
+`Certificate.measurement`, `Certificate.conjugation`). No caller-supplied source quantum model enters this
+receipt. Trace preservation is the separate Gram-certificate obligation of the physical execution endpoint.
 -/
 
 namespace FormalRV.Compile.PreparationOutput

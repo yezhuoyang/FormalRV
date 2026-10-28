@@ -1,58 +1,32 @@
-/-
-  FormalRV.QParamSpec.Basis.MeasChainBasis —
-  ★★★★★★ **THE MEASURING-CALLEE COMPOSITION PRIMITIVES, ON THE RAIL.**
-
-  ## §0 WHY THIS FILE EXISTS
-
-  Every canonical composition rule of `QParamSpec/SpecTripleCallFrame.lean` takes
-
-      hpair : IsPairChannel dim C π  :=  ∀ f g, c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)
-
-  — `CellStep.ofCall` (:232), `.seq` (:287), `.ofCallLocal` (:544), `.ofCallCells` (:559),
-  `CellStep.ofRow` / `.ofFrame` (`GateLocality.lean` §4/§5), and `SpecTriple.seqBasisWriter`
-  through `ChainFrame`.  **A pair channel maps a coherence to a coherence; a MEASUREMENT maps it
-  to a MIXTURE.**  So that rule table composes UNITARY callees only, and measurement-based
-  uncomputation — the GE2021 unlookup, the Gidney carry-free adder — is out of its reach.
-
-  The corpus already has the calculus a measuring callee DOES satisfy: the mixture ledger
-  `MxLC dim base k C F`, "`C` sends `pureOf f` to the `2^k`-fold record band `bandMix dim base k
-  (F f)` whenever the band starts clean".  It was written inside `FormalRV/Examples/MeasAdder/`,
-  which is ABOVE the rail — `Examples/MeasAdder` imports `QParamSpec` three times, so no rail file
-  may import it back.  ⇒ the primitives were unreachable from any rail module, and the two rail
-  files that needed them (`Basis/MxLCFold.lean`, `Basis/ForgetMix.lean`) had to reach UP with
-  `import FormalRV.Examples.MeasAdder.Proof`, an inverted edge.
-
-  **This file is the ONE home of those primitives.**  Everything here was MOVED, not copied:
-
-  | name | old home |
-  |---|---|
-  | `bandMix`, `bandMix_zero`, `bandMix_succ_low` | `Examples/MeasAdder/GadgetSpec.lean` |
-  | `Frames`, `Frames_fixes`, `Frames_mono`, `Frames_id`, `Frames_comp` | `Examples/MeasAdder/State.lean` |
-  | `MxL_push`, `MxL_push'` | `Examples/MeasAdder/State.lean` |
-  | `bandMix_conjT`, `bandMix_support` | `Examples/MeasAdder/Proof.lean` §18 P1 |
-  | `MxLC`, `MxLC_seq'`, `MxLC_pure_seq` | `Examples/MeasAdder/Proof.lean` §18 P4 |
-  | `specTriple_of_writer_support` | `Examples/MeasAdder/Proof.lean` §13a |
-
-  The old modules keep the names reachable at their old addresses by `export` (an ALIAS of this
-  file's constant — `grep` for the definition finds exactly ONE site), so no lane file grows a
-  second proof path and none has to be re-elaborated to keep working.
-
-  ⚠ WHAT DID **NOT** MOVE, on purpose: `MxL` / `StL` / `MxL_seq` / `MxL_seq'` (the `Circ`-level
-  ledger — those mention `Circ.toBaseCom`, i.e. the elaborator, and are used only inside the
-  MeasAdder lane), and every `bandMix`/`MxLC` fact that names a MeasAdder gadget (`vMInt`,
-  `vRevSeg`, `bandMix_one_is_the_release`, `mxInto_chan_mixture`, `MxLC_revLoop`).
-
-  ⚠ TWO `pureOf`s LIVE IN THIS TREE (`CircTwoRailBridge.pureOf` and `BasisRail.pureOf`, DEFEQ,
-  both `f_to_vec dim f * (f_to_vec dim f)ᴴ`).  Each statement below keeps the SPELLING it had in
-  its old home, so every existing `rw` against it still matches syntactically: `bandMix` and the
-  two pushes speak `CircTwoRailBridge.pureOf`, `MxLC` and the row driver speak `BasisRail.pureOf`.
-  Changing that is not a cleanup, it is a break.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Composition primitives for measuring callees
+
+This module provides the rail for composing callees that measure, which the pair-channel rules of
+`SpecTripleCallFrame` cannot handle because a measurement maps a coherence to a mixture. It defines the
+record-band mixture `bandMix`, the bit actions `Frames` that are blind at and above a wire, and the
+`BaseCom`-level mixture ledger `MxLC` with its composition `MxLC_seq'`. `MxL_push` pushes a channel
+through a band, and `specTriple_of_writer_support` drives a non-relabelling row.
+
+Every composition rule of `SpecTripleCallFrame` takes an `IsPairChannel dim C π` hypothesis,
+`c_eval C (outerOf dim f g) = outerOf dim (π f) (π g)` for all `f`, `g`. A pair channel maps a
+coherence to a coherence, so those rules compose unitary callees only, and measurement-based
+uncomputation (the GE2021 unlookup, the Gidney carry-free adder) is out of their reach. A measuring
+callee satisfies instead `MxLC dim base k C F`: `C` sends `pureOf f` to the `2^k`-fold record band
+`bandMix dim base k (F f)` whenever the band starts clean.
+
+This module holds the gadget-free primitives on the rail, since `FormalRV/Examples/MeasAdder/`
+imports the rail and cannot be imported back. The `Circ`-level ledger `MxL` and every fact that
+names a MeasAdder gadget stay in that example.
+
+Two `pureOf`s are in use, `CircTwoRailBridge.pureOf` and `BasisRail.pureOf`, both
+`f_to_vec dim f * (f_to_vec dim f)ᴴ` and definitionally equal. Each statement keeps its spelling so
+that existing rewrites match syntactically: `bandMix` and the two pushes use
+`CircTwoRailBridge.pureOf`, while `MxLC` and the row driver use `BasisRail.pureOf`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -66,13 +40,13 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail (pureOf)
 open Matrix
 
-/-! ## §1 `bandMix` — THE RECORD BAND
+/-! ## §1 `bandMix` — the record band
 
 `bandMix dim cb m g` is the `2^m`-fold, PROPERLY NORMALISED mixture over the outcomes of the `m`
 record slots `[cb, cb+m)`, on top of the core assignment `g`.  It depends on the program through
 `cb` and `m` ONLY: its recursion generates all `2^m` assignments of that slot SET with equal
 weight, so it is a symmetric function of the set and says nothing about which release wrote which
-slot.  ⚠ The corollary is worth stating plainly: NOTHING in this definition pins which outcome
+slot.  The corollary is worth stating plainly: NOTHING in this definition pins which outcome
 lands in which slot; if that is wanted it is a NEW clause. -/
 
 /-- The record band: `m` clean slots at `cb`, mixed. -/
@@ -80,18 +54,18 @@ noncomputable def bandMix (dim cb : Nat) : Nat → (Nat → Bool) → DensityMat
   | 0,   g => FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim g
   | m+1, g => ((1 : ℂ) / 2) • (bandMix dim cb m g + bandMix dim cb m (update g (cb + m) true))
 
-/-- ★ At zero releases the mixture IS the pure state, so a pure ledger is the `m = 0` instance of
+/-- At zero releases the mixture IS the pure state, so a pure ledger is the `m = 0` instance of
 a mixture ledger and nothing has been traded away. -/
 theorem bandMix_zero (dim cb : Nat) (g : Nat → Bool) :
     bandMix dim cb 0 g = FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim g := rfl
 
-/-- **★★★★★★ THE BAND PEELS FROM THE BOTTOM TOO, AT *EVERY* WIDTH.**
+/-- **THE BAND PEELS FROM THE BOTTOM TOO, AT *EVERY* WIDTH.**
 
 `bandMix` is DEFINED peeling the TOP slot `cb + m`.  This says the BOTTOM slot `cb` may be peeled
 instead, re-basing the residual band to `[cb+1, cb+1+m)`, and the two land on the SAME matrix.
 ∀ `m`, ∀ `g`, ∀ `cb`, ∀ `dim` — no width instantiated, nothing decided.
 
-★★★ **THIS IS THE ORDER-BLINDNESS STATEMENT.**  A measuring program's release order is not the
+**THIS IS THE ORDER-BLINDNESS STATEMENT.**  A measuring program's release order is not the
 definition's peel order: a reverse sweep that allocates record slots in TIME order writes the
 BOTTOM slot FIRST and the TOP slot LAST, while `bandMix` peels the top first.  This lemma is
 exactly what lets the ledger be composed in the PROGRAM's direction — it carries `MxL_push'` and
@@ -122,7 +96,7 @@ theorem bandMix_succ_low (dim cb : Nat) :
       simp only [smul_add]
       abel
 
-/-! ## §2 `bandMix` IS HERMITIAN AND LIVES UNDER ANY PROJECTOR THAT ONLY READS BELOW THE BAND -/
+/-! ## §2 `bandMix` is Hermitian and lives under any projector that only reads below the band -/
 
 theorem bandMix_conjT (dim cb : Nat) : ∀ (m : Nat) (g : BasisFn),
     (bandMix dim cb m g)ᴴ = bandMix dim cb m g := by
@@ -151,13 +125,13 @@ theorem bandMix_support (dim cb : Nat) (P : DensityMat dim) : ∀ (m : Nat) (g :
           rw [hh k hk, update_neq g (cb+m) k true (by omega)]))]
       rfl
 
-/-! ## §3 `Frames` — A BIT-ACTION THAT IS BLIND AT AND ABOVE A WIRE
+/-! ## §3 `Frames` — a bit-action that is blind at and above a wire
 
-⚠ THE WIRE ARGUMENTS OF `Frames_comp` ARE EXPLICIT ON PURPOSE.  `fun f => ?G (?F f)` is not a
+THE WIRE ARGUMENTS OF `Frames_comp` ARE EXPLICIT ON PURPOSE.  `fun f => ?G (?F f)` is not a
 higher-order pattern, so with them implicit Lean solves `?G := the whole thing`, `?F := id` and
 the "proof" ends up being about a different pair of maps than the one written. -/
 
-/-- **`F` IS BLIND AT AND ABOVE `B`.**  It neither writes nor reads any wire `≥ B`.  ★ ONE
+/-- **`F` IS BLIND AT AND ABOVE `B`.**  It neither writes nor reads any wire `≥ B`.  ONE
 predicate for both halves: `Frames_fixes` gets "does not read" out of "does not write" by taking
 the written value to be the value already there. -/
 def Frames (B : Nat) (F : (Nat → Bool) → (Nat → Bool)) : Prop :=
@@ -181,10 +155,10 @@ theorem Frames_comp (B : Nat) (F G : (Nat → Bool) → (Nat → Bool))
   show G (F (update g s b)) = _
   rw [hF g s b hs, hG (F g) s b hs]
 
-/-! ## §4 PUSHING A CHANNEL THROUGH A BAND — BOTH DIRECTIONS -/
+/-! ## §4 Pushing a channel through a band — both directions -/
 
-/-- **★★★★★★ THE STEP THAT MAKES THE LEDGER COMPOSE (DESCENDING).**  Push a channel that writes
-the BOTTOM `m` slots through a mixture already spread over the TOP `k` slots.  ★ The whole proof
+/-- **THE STEP THAT MAKES THE LEDGER COMPOSE (DESCENDING).**  Push a channel that writes
+the BOTTOM `m` slots through a mixture already spread over the TOP `k` slots.  The whole proof
 is superoperator linearity (`c_eval_add` / `c_eval_smul`) plus `hFb` — and `hFb` is where the
 "record base is above everything the data touches" side condition is spent: the later channel must
 move the top slots along unchanged. -/
@@ -212,17 +186,17 @@ theorem MxL_push {dim : Nat} (base m : Nat) (B : BaseCom dim)
           + bandMix dim base (m + k) (update (Fb g) (base + (m + k)) true))
       rw [show base + (m + k) = base + m + k from by omega]
 
-/-- **★★★★★★ THE ASCENDING PUSH — THE ONE A TIME-ORDERED RELEASE SWEEP NEEDS.**  Push a channel
+/-- **THE ASCENDING PUSH — THE ONE A TIME-ORDERED RELEASE SWEEP NEEDS.**  Push a channel
 `B` that writes the TOP `k` slots `[T, T+k)` through a mixture already spread over the BOTTOM `m`
 slots `[base, base+m)`, where `base + m = T`.
 
-⚠ **THIS IS NOT `MxL_push` WITH THE ARGUMENTS SWAPPED, AND THREE INDUCTIONS FAIL BEFORE THIS ONE.**
+**THIS IS NOT `MxL_push` WITH THE ARGUMENTS SWAPPED, AND THREE INDUCTIONS FAIL BEFORE THIS ONE.**
 `bandMix` is defined peeling the TOP slot, so pushing through a BOTTOM-indexed mixture cannot peel
 where the definition does.  Inducting on `m` peeling the top of the lower band leaves an INTERIOR
 hole; inducting on `k` changes `hB`'s shape because `hB` is indexed by `k` and the circuit `B` is
 fixed.  What works is `bandMix_succ_low`: peel the BOTTOM slot `base`, re-base the residual band to
 `base+1`, and induct on `m` with the TOP base `T` HELD FIXED — the step goes `(base, m+1) →
-(base+1, m)` and `(base+1) + m = base + (m+1) = T`, so `hB` never moves.  ★ `hFb` is spent exactly
+(base+1, m)` and `(base+1) + m = base + (m+1) = T`, so `hB` never moves.  `hFb` is spent exactly
 once, to commute `Fb` past the bottom-slot write. -/
 theorem MxL_push' {dim : Nat} (Bw T k : Nat) (Bc : BaseCom dim)
     (Fb : (Nat → Bool) → (Nat → Bool))
@@ -254,9 +228,9 @@ theorem MxL_push' {dim : Nat} (Bw T k : Nat) (Bc : BaseCom dim)
         show m + 1 + k = (m + k) + 1 from by omega,
         bandMix_succ_low dim base (m + k) (Fb g)]
 
-/-! ## §5 `MxLC` — THE `BaseCom`-LEVEL MIXTURE LEDGER, AND R2
+/-! ## §5 `MxLC` — the `BaseCom`-level mixture ledger, and R2
 
-⚠ THIS IS THE RULE THE `hpair` TABLE CANNOT STATE.  `MxLC dim base k C F` is what a MEASURING
+THIS IS THE RULE THE `hpair` TABLE CANNOT STATE.  `MxLC dim base k C F` is what a MEASURING
 callee satisfies: on a clean record band it maps a pure basis state to the band mixture over the
 core `F f`.  `MxLC_seq'` composes two such callees; `MxLC_pure_seq` composes a UNITARY prefix with
 a measuring tail.  Neither asks for `IsPairChannel`, and neither can be derived from it. -/
@@ -267,12 +241,12 @@ def MxLC (dim base k : Nat) (C : BaseCom dim) (F : BasisFn → BasisFn) : Prop :
   ∀ f : BasisFn, (∀ i, i < k → f (base + i) = false) →
     c_eval C (pureOf dim f) = bandMix dim base k (F f)
 
-/-- **★★★★★★ R2 — TWO MEASURING CALLEES COMPOSE.**  `A` runs FIRST and writes the BOTTOM `m`
+/-- **R2 — TWO MEASURING CALLEES COMPOSE.**  `A` runs FIRST and writes the BOTTOM `m`
 slots `[base, base+m)`; `B` runs SECOND and writes the TOP `k` slots `[base+m, base+m+k)`.
 Together they write `[base, base+N)` with the composed bit action.  Both actions must be blind at
 and above `Bw ≤ base`.
 
-★ `N` is a separate argument with `hN : m + k = N` rather than a literal `m + k` because use sites
+`N` is a separate argument with `hN : m + k = N` rather than a literal `m + k` because use sites
 need the total in the form `j+2`, and `1 + (j+1)` is not DEFEQ to `j+2` (`Nat.add` recurses on the
 right).  Threading the equation is the difference between a rule that applies and one that needs a
 `rw` on the goal at every call. -/
@@ -291,7 +265,7 @@ theorem MxLC_seq' {dim : Nat} (Bw base m k N : Nat) (A B : BaseCom dim)
         show base+m+i = base+(m+i) from by omega]
       exact hf (m+i) (by omega))
 
-/-- ★ The specialisation for a MEASUREMENT-FREE prefix meeting a measured tail: `A` writes no
+/-- The specialisation for a MEASUREMENT-FREE prefix meeting a measured tail: `A` writes no
 record slot at all, so there is no band for the composition order to be wrong about. -/
 theorem MxLC_pure_seq {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
     (Fa Fb : BasisFn → BasisFn) (hBw : Bw ≤ base)
@@ -304,7 +278,7 @@ theorem MxLC_pure_seq {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
   exact hb (Fa f) (fun i hi => by
     rw [Frames_fixes hFa f (base+i) (by omega)]; exact hf i hi)
 
-/-! ## §6 THE DRIVER FOR A NON-RELABELLING ROW
+/-! ## §6 The driver for a non-relabelling row
 
 `BasisRail.specTriple_of_basis_relabel` bakes in `c_eval C (pureOf …) = pureOf (act …)`, which a
 MIXTURE can never meet.  This is the same theorem with that conjunct REMOVED: it does the
@@ -329,7 +303,7 @@ theorem specTriple_of_writer_support
   rw [toVec_of_isBasis _ _ _ _ _ hpre]
   exact hc'
 
-/-! ## §7 THE GATE -/
+/-! ## §7 The gate -/
 
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.bandMix_zero
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.bandMix_succ_low

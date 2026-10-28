@@ -1,20 +1,13 @@
-/-
-  FormalRV.Resource.Interface
-  ───────────────────────────
-  The unified, IR-agnostic resource-counting interface.
-
-  Every circuit IR in the project (`Gate`, `BaseUCom`, and — to be migrated —
-  the PPM / lattice-surgery IRs) exposes the SAME two honest counters through one
-  typeclass: a CNOT count and a total gate count.  IR-specific counters that have
-  no cross-IR meaning stay in their own module (`countT`/`countToffoli` on the
-  reversible `Gate` IR; `oneQCountU` on the unitary `BaseUCom` IR).
-
-  This is the single, separate "resource system": it depends only on the IRs,
-  never on the circuit builders or the correctness proofs, so a count cannot be
-  influenced by a proof.
--/
 import FormalRV.Resource.GateCount
 import FormalRV.Resource.UComCount
+
+/-!
+# IR-agnostic resource-counting interface
+
+This module defines the typeclass `HasResourceCount`, through which every circuit IR exposes a CNOT count
+and a total gate count. Counters with no cross-IR meaning stay in their IR's own module. The interface
+depends only on the IRs, never on circuit builders or correctness proofs.
+-/
 
 namespace FormalRV.Resource
 

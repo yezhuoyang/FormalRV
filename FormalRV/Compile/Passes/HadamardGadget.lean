@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.FusionAlgebra
+import FormalRV.Compile.Passes.Fuse.FusionAlgebra
 
 /-!
 # The `H` gadget (`fuse-h`)

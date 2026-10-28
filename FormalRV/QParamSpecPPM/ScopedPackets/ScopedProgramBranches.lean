@@ -3,16 +3,21 @@ import FormalRV.QParamSpecPPM.Allocator.AllocatedBranches
 import FormalRV.QParamSpecPPM.Regions.ApproximateRegionBackward
 
 /-!
-Placement and parameter branches of the actual scoped compiler. Placement changes only data
-addresses; the resource origins and both components of the record cursor remain unchanged.
-Both parameter branches are allocated, with disjoint sequential reservations and no escaping
-branch-local record bindings, even though only the selected branch executes.
+# Placement and parameter branches of the scoped compiler
 
-The branch's approximation and amplification factors are selected by the same parameter guard.
-Its clean-input contract is weakened to the entire reserved interval. No channel fact about the
-enclosing branch is a premise. Preserving the earlier unused arm additionally uses the existing
-local backward-preservation contract; it is not inferred from an approximation estimate.
-These rules make no claim about retained-record classical feed-forward.
+This module handles placement and parameter branches of the actual scoped compiler. Placement changes
+only data addresses; the resource origins and both components of the record cursor are unchanged
+(`AllocatedAs.embed`, `Packet.embed`, `Packet.call_placed`). Both parameter branches are allocated, with
+disjoint sequential reservations and no escaping branch-local record bindings, even though only the
+selected branch executes (`Capsule.ite`, `Packet.ite`).
+
+## Branch bounds
+
+The branch's approximation and amplification factors are selected by the same parameter guard, and its
+clean-input contract is weakened to the entire reserved interval (`Capsule.envelope`). No channel fact
+about the enclosing branch is a premise. Preserving the earlier unused arm also uses the local
+backward-preservation contract (`Capsule.ite_preserves_unused`); it is not inferred from an
+approximation estimate. These rules make no claim about retained-record classical feed-forward.
 -/
 
 set_option autoImplicit false

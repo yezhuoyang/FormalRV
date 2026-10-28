@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeChain
 
 /-!
-The framed `gOnePrime` body after its first loop, on its master family: the five later calls'
-stages composed on the branch invariant, from the family the first loop leaves. A caller that
-runs the first loop elsewhere (the window-major prime lanes of `Gidney2025Fixed`, whose lanes run
-loop 1 one window at a time) composes this chain after its own first loop.
+# The framed `gOnePrime` body after its first loop
+
+This module runs the framed `gOnePrime` body after its first loop (`restBody`) on its master family: the
+five later calls' stages composed on the branch invariant, from the family the first loop leaves.
+`rest_chain` states that once every call's records (`restRecs`) are forgotten, each member holds its dlog
+word and its accumulator plus the prime's contributions, modulo `trunc`. A caller that runs the first loop
+elsewhere (the window-major prime lanes of `Gidney2025Fixed`, which run loop 1 one window at a time)
+composes this chain after its own first loop.
 -/
 
 set_option autoImplicit false
@@ -89,7 +93,7 @@ noncomputable def restBody : BaseCom (v "dim") :=
 
 include N Vv hp hpl hpc hv1 ht1 hT1 hr1 hv2 hr2 hv3 ht3 hT3 hr3 hrb3 hv4 ht4 hb4 hT4 hr4 hv5 ht5 hb5
   hT5 hr5 hv6 hr6 hS in
-/-- ★★ the unit's five later calls on the family the first loop leaves: once every call's records
+/-- the unit's five later calls on the family the first loop leaves: once every call's records
 are forgotten, each member holds its dlog word and its accumulator plus the prime's
 contributions, modulo `trunc` (the first loop's context `cc1` only gives that word's value) -/
 theorem rest_chain (rho1 : DensityMat (v "dim"))
@@ -186,8 +190,8 @@ theorem rest_chain (rho1 : DensityMat (v "dim"))
     rcases List.mem_append.mp hx with h4 | h3
     · rw [HoareAddNoCarryCoherent.mem_recs] at h4
       obtain ⟨k, hk, rfl⟩ := h4
-      have hband : v "W4" * stepSize (w4v v) = l4W v := R4r.band
-      have h45 : cb5 v = cb4 v + l4W v := rfl
+      have hband : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v := R4r.band
+      have h45 : cb5 v = cb4 v + HoareUnloop3RecordSource.fourthWidth v := rfl
       refine ⟨⟨by omega, by omega⟩, fun q hq he ↦ ?_⟩
       rcases hWpos q hq with h5 | h5 <;> omega
     · exact ⟨by have := (hB3 x h3).1; omega, fun q hq ↦ hWB3 x h3 q hq⟩

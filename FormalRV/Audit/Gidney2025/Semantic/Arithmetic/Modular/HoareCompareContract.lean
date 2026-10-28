@@ -2,14 +2,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareSource
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareWriters
 import FormalRV.QParamSpec.Hoare.GateAvoids
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
-import FormalRV.QParamSpec.Hoare.PreparedFrame
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
-/-! The comparator's lowered body avoids every wire it does not own.
+/-!
+# Comparator body avoids the wires it does not own
 
-The ROW — `spec gidneyCompare`, `∀ base < dim . ∀α .` at spectator scope — is
-`HoareCompareCoherent` (2026-09-16); the relative-coordinate `source_channel`/`prepared`/
-`block_at`/`block`/`parsed_contract` this module used to carry are retired with it. -/
+This module proves `command_avoids`: the comparator's lowered body avoids every wire it does not own
+(`HoareCompareWriters.owned`). The comparator's row, `spec gidneyCompare` as `∀ base < dim . ∀α .` at
+spectator scope, is proved in `HoareCompareCoherent`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

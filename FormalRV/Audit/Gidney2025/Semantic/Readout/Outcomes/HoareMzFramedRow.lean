@@ -1,17 +1,21 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutCore
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
-import FormalRV.QParamSpec.Hoare.BasisToCoherent
-import FormalRV.QParamSpec.Hoare.ExpMeasure
-import FormalRV.QParamSpec.Hoare.BasisSupport
+import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
 
-/-! The spectator-framed `mzDescending` row approved on 2026-09-28: the same circuit, with the
-rest of the machine carried coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`), the measured
-rail `|x⟩` reset to `|0⟩` and the records `|x⟩_q[cb, cb + W)` named.
+/-!
+# The spectator-framed `mzDescending` row
 
-`block` proves the row from the gadget's own lowered body (`mzChain`, a fold of measure/record and
-reset cells). `row_cells`, `row_frame`, `row_lists`, `chain_frame` and `chain_lists` are the
-caller's readings: they use the parsed row only, the caller's retained cells being carried by the
-row's spectator family. `HoareReadoutContracts.mz_semantic` adds the row's Born column. -/
+This module proves the spectator-framed `mzDescending` row: the same circuit, with the rest of the machine
+carried coherently (`Σ z < 2^dim . α(z) * |z⟩_q[0, dim) ⊗ …`), the measured rail `|x⟩` reset to `|0⟩` and
+the records `|x⟩_q[cb, cb + W)` named. `block` proves the row from the gadget's own lowered body (`mzChain`,
+a fold of measure/record and reset cells). `row_cells`, `row_frame`, `row_lists`, `chain_frame` and
+`chain_lists` are the caller's readings: they use the parsed row only, the caller's retained cells being
+carried by the row's spectator family. The last section adds the row's Born column
+(`HoareReadoutContracts.mz_semantic`) and binds every source binder row to the parsed gadget call
+(`mz_parsed_contract`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -39,14 +43,13 @@ qparmspec_def mzRow from
 
 def spectBand : Band := .range .q (.lit 0) (.var "dim")
 def recBand : Band := .range .q (.var "cb") ((SExpr.var "cb").add (.var "W"))
-def railBand : Band := .strided .q (.var "base")
-  ((SExpr.var "base").add ((SExpr.var "stride").mul (.var "W"))) (.var "stride")
+
 def inW : Writer :=
   ((Writer.ketE (.var "z") spectBand).tensor (.ketConst false recBand)).tensor
-    (.ketE (.var "x") railBand)
+    (.ketE (.var "x") SemanticProof.mzBand)
 def outW : Writer :=
   ((Writer.ketE (.var "z") spectBand).tensor (.ketE (.var "x") recBand)).tensor
-    (.ketConst false railBand)
+    (.ketConst false SemanticProof.mzBand)
 def fam (w : Writer) : Ket :=
   .sum "z" ((SExpr.lit 2).pow (.var "dim")) (.smul (.amp "α" (.var "z")) (.w w))
 
@@ -77,15 +80,15 @@ theorem geometry_of_requires (de : DefEnv) (F : Nat) (v : String → Nat) (c : C
   rw [row_requires, SemanticProof.mz_requires_is_the_parse] at hr
   obtain ⟨hst, hdata, hrec, hsep⟩ := hr
   have hv (s : String) (hs : s ∈ names) := valN_var de F c s _ (hc s hs)
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv _ (by simp [names])) hst,
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv _ (by simp [names])) hst,
     ?_, le_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
       (hv _ (by simp [names])) hrec, ?_⟩
   · intro k hk
     have hck := hc.bind "k" (by simp [names]) (k : ℂ)
     exact lt_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
       (valN_var _ _ _ _ _ (hck _ (by simp [names])))
       (hdata k (by rwa [valN_toN (hv _ (by simp [names]))]))
@@ -95,26 +98,26 @@ theorem geometry_of_requires (de : DefEnv) (F : Nat) (v : String → Nat) (c : C
     have hij := hsep i (by rwa [valN_toN (hv _ (by simp [names]))]) j
       (by rwa [valN_toN (valN_var _ _ _ _ _ (hci _ (by simp [names])))])
     exact ne_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
         (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))) hij
 
 theorem requires_of_geometry (de : DefEnv) (F : Nat) (v : String → Nat) (c : Ctx)
     (hc : Values c v) (hg : Geometry v) : SProp'.holds de F c mzRow.requires := by
   rw [row_requires, SemanticProof.mz_requires_is_the_parse]
   have hv (s : String) (hs : s ∈ names) := valN_var de F c s _ (hc s hs)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv _ (by simp [names]))
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv _ (by simp [names]))
     hg.stride_pos, ?_, holds_le _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
       (hv _ (by simp [names])) hg.record_fit, ?_⟩
   · intro k hk
     rw [valN_toN (hv _ (by simp [names]))] at hk
     have hck := hc.bind "k" (by simp [names]) (k : ℂ)
     exact holds_lt _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
       (valN_var _ _ _ _ _ (hck _ (by simp [names]))) (hg.data_fit k hk)
   · intro i hi j hj
@@ -123,10 +126,10 @@ theorem requires_of_geometry (de : DefEnv) (F : Nat) (v : String → Nat) (c : C
     have hcij := hci.bind "j" (by simp [names]) (j : ℂ)
     rw [valN_toN (valN_var _ _ _ _ _ (hci _ (by simp [names])))] at hj
     exact holds_ne _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
         (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))) (hg.separated i j hi hj)
 
 /-! ### Family members -/
@@ -215,20 +218,20 @@ theorem band_values (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc :
     (hg : Geometry v) :
     Band.wires de F c spectBand = List.range (v "dim") ∧
     Band.wires de F c recBand = strideWires (v "cb") 1 (v "W") ∧
-    Band.wires de F c railBand = strideWires (v "base") (v "stride") (v "W") := by
+    Band.wires de F c SemanticProof.mzBand = strideWires (v "base") (v "stride") (v "W") := by
   have hv (s : String) (hs : s ∈ names) := valN_var de F c s _ (hc s hs)
   refine ⟨?_, ?_, ?_⟩
-  · rw [spectBand, wires_range_q _ _ _ _ _ 0 (v "dim") (valN_lit _ _ _ _)
+  · rw [spectBand, wires_range_q _ _ _ _ _ 0 (v "dim") (evalF_lit_any _ _ _ _)
       (hv _ (by simp [names])), Nat.sub_zero, strideWires_zero_one]
   · rw [recBand, wires_range_q _ _ _ _ _ (v "cb") (v "cb" + v "W")
       (hv _ (by simp [names]))
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))),
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))),
       Nat.add_sub_cancel_left]
-  · rw [railBand, wires_strided_q _ _ _ _ _ _ (v "base")
+  · rw [SemanticProof.mzBand, wires_strided_q _ _ _ _ _ _ (v "base")
       (v "base" + v "stride" * v "W") (v "stride")
       (hv _ (by simp [names]))
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names]))
-        (valN_mul _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names]))
+        (evalF_mul_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))))
       (hv _ (by simp [names])) hg.stride_pos,
       Nat.add_sub_cancel_left, stride_cells _ _ hg.stride_pos]
 
@@ -264,7 +267,7 @@ theorem fam_vector (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc : 
     Ket.toVec de F c (v "dim") (fam w) =
       ∑ z ∈ Finset.range (2 ^ v "dim"), c.lookupAmp "α" z • f_to_vec (v "dim") (lab z) := by
   rw [fam, toVec_sum_amp _ _ _ _ _ _ _ _ hw,
-    valN_toN (valN_pow de F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    valN_toN (valN_pow de F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc _ (by simp [names])))), ← finset_range_sum_eq_list]
   exact Finset.sum_congr rfl (fun z _ ↦ by simp only [hl])
 
@@ -273,7 +276,7 @@ theorem fam_mem (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc : Val
     q ∈ Ket.wires de F c (fam (((Writer.ketE (.var "z") spectBand).tensor w1).tensor w2)) := by
   simp only [fam, Ket.wires, List.mem_flatMap, Writer.wires, List.mem_append]
   refine ⟨0, ?_, ?_⟩
-  · simp only [valN_toN (valN_pow de F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  · simp only [valN_toN (valN_pow de F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc _ (by simp [names])))), List.bind_eq_flatMap, List.pure_def,
       List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
@@ -293,26 +296,6 @@ theorem fam_names_all (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc
   exact fam_mem de F c v hc hg w1 w2 q hq
 
 /-! ### The body's action on the family (the gadget's own proof) -/
-
-theorem mzFold_wire_zero (base stride cb N : Nat) (hst : 0 < stride)
-    (hsep : ∀ a b : Nat, a < N → b < N → base + stride * a ≠ cb + b) :
-    ∀ W, W ≤ N → ∀ (f : BasisFn) (i : Nat), i < W →
-      mzFold base stride cb W f (base + stride * i) = false := by
-  intro W
-  induction W with
-  | zero => intro _ _ i hi; omega
-  | succ M ih =>
-    intro hM f i hi
-    rw [mzFold_succ]
-    show update (update _ (cb + M) _) (base + stride * M) false (base + stride * i) = false
-    by_cases hiM : i = M
-    · subst hiM; exact update_eq _ _ _
-    · have hne : base + stride * i ≠ base + stride * M := by
-        intro he
-        exact hiM (Nat.eq_of_mul_eq_mul_left hst (Nat.add_left_cancel he))
-      rw [update_neq _ _ _ _ hne,
-        update_neq _ _ _ _ (fun he ↦ hsep i M (by omega) (by omega) he)]
-      exact ih (by omega) f i (by omega)
 
 theorem mzFold_off (base stride cb : Nat) :
     ∀ W (f : BasisFn) (q : Nat), (∀ k < W, q ≠ base + stride * k ∧ q ≠ cb + k) →
@@ -363,7 +346,7 @@ theorem fold_lin (v : String → Nat) (hg : Geometry v) (x z : Nat) :
       lin_rail v hg x z k hk, lout_rec v hg x z k hk]
   · by_cases hd : ∃ k < v "W", q = v "base" + v "stride" * k
     · obtain ⟨k, hk, rfl⟩ := hd
-      rw [mzFold_wire_zero _ _ _ (v "W") hg.stride_pos hg.separated (v "W") le_rfl _ k hk,
+      rw [HoareOutcomes.mzFold_wire_zero _ _ _ (v "W") hg.stride_pos hg.separated (v "W") le_rfl _ k hk,
         lout_rail v x z k hk]
     · have hq : ∀ k < v "W", q ≠ v "base" + v "stride" * k ∧ q ≠ v "cb" + k :=
         fun k hk ↦ ⟨fun he ↦ hd ⟨k, hk, he⟩, fun he ↦ hr ⟨k, hk, he⟩⟩
@@ -373,9 +356,9 @@ theorem chain_family (v : String → Nat) (hg : Geometry v) (x : Nat) (a : Nat �
     c_eval (mzChain (v "dim") (v "base") (v "stride") (v "cb") (v "W"))
       (superOf (v "dim") (Finset.range (2 ^ v "dim")) a (lin v x)) =
       superOf (v "dim") (Finset.range (2 ^ v "dim")) a (lout v x) := by
-  rw [HoareCascadeContract.superOf_map _ _ _ _ _
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ _ _ _ _
     (mzFold (v "base") (v "stride") (v "cb") (v "W"))]
-  · exact HoareCascadeContract.superOf_congr _ _ _ _ _ (fun z _ ↦ fold_lin v hg x z)
+  · exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun z _ ↦ fold_lin v hg x z)
   · intro z _ z' _
     exact chain_pair (v "dim") (v "base") (v "stride") (v "cb") (v "W") hg.stride_pos
       hg.data_fit hg.record_fit hg.separated (v "W") le_rfl _ _
@@ -421,7 +404,7 @@ theorem blockAt (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Val
   rw [hin, fam_density de F c v hv outW rfl (lout v x) (basis_out de F c v hv hg x hx)]
   exact chain_family v hg x _
 
-/-- ★★ The approved spectator-framed `mzDescending` row, from the gadget's own lowered body,
+/-- The approved spectator-framed `mzDescending` row, from the gadget's own lowered body,
 at every measured value `x < 2^W` and every amplitude table. -/
 theorem block (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) :
     Block mzRow de F c (v "dim")
@@ -448,7 +431,7 @@ theorem dirac_sum (dim z0 : Nat) (hz : z0 < 2 ^ dim) (G : Nat → Matrix (Fin (2
   · intro z _ hne; simp [dirac, hne]
   · intro h; exact absurd (Finset.mem_range.mpr hz) h
 
-/-- ★ Consume the parsed row at the input's own Dirac amplitude: the rail is reset, the records
+/-- Consume the parsed row at the input's own Dirac amplitude: the rail is reset, the records
 carry the measured word, and every other cell is retained. -/
 theorem row_cells (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (hg : Geometry v) (C : BaseCom (v "dim"))
@@ -481,7 +464,7 @@ theorem row_cells (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : V
   unfold Block at hb
   rw [row_binders] at hb
   have hxb : x < toN (SExpr.evalF de F c ((SExpr.lit 2).pow (.var "W"))) := by
-    rw [valN_toN (valN_pow de F c _ _ 2 (v "W") (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow de F c _ _ 2 (v "W") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv _ (by simp [names]))))]
     exact hx
   let cc : Ctx := { c.withVar "x" (x : ℂ) with amps := ("α", dirac z0) :: c.amps }
@@ -598,7 +581,7 @@ theorem out_fit (v : String → Nat) (hg : Geometry v) (x : Nat) :
     dsimp only
     omega
 
-/-- ★ The row consumed at any measured word, with retained caller cells `R`. -/
+/-- The row consumed at any measured word, with retained caller cells `R`. -/
 theorem row_cells_any (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (hg : Geometry v) (C : BaseCom (v "dim")) (rows : Block mzRow de F c (v "dim") C)
     (x : Nat) (R : List (Nat × Bool)) (hR : ∀ p ∈ R, p.1 < v "dim")
@@ -609,7 +592,7 @@ theorem row_cells_any (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv
     R hR hRa
   rwa [dataCells_mod, recordCells_mod] at h
 
-/-- ★ The row consumed with the caller's own cell lists: every output cell is produced by the
+/-- The row consumed with the caller's own cell lists: every output cell is produced by the
 row (rail reset, records = `x`) or retained from the input off the rail and the records. -/
 theorem row_frame (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (hg : Geometry v) (C : BaseCom (v "dim")) (rows : Block mzRow de F c (v "dim") C)
@@ -646,7 +629,7 @@ theorem rowContext_values (v : String → Nat) : Values (rowContext v) v := by
   simp only [names, List.mem_cons, List.not_mem_nil, or_false] at hs
   rcases hs with rfl | rfl | rfl | rfl | rfl <;> simp [rowContext, names, Ctx.lookupVar]
 
-/-- ★ `row_frame` at the lowered sweep, its row supplied by `block`. -/
+/-- `row_frame` at the lowered sweep, its row supplied by `block`. -/
 theorem chain_frame (v : String → Nat) (hg : Geometry v) (x : Nat)
     (I O : List (Nat × Bool)) (hI : ∀ p ∈ I, p.1 < v "dim")
     (hin : ∀ p ∈ zeroBandCells (v "cb") (v "W") ++ dataCells v x, p ∈ I)
@@ -656,7 +639,7 @@ theorem chain_frame (v : String → Nat) (hg : Geometry v) (x : Nat)
   row_frame ResourceProof.gDefs 0 (rowContext v) v (rowContext_values v) hg _
     (block _ _ _ v (rowContext_values v)) x I O hI hin hout
 
-/-- ★ `row_lists` at the lowered sweep, its row supplied by `block`. -/
+/-- `row_lists` at the lowered sweep, its row supplied by `block`. -/
 theorem chain_lists (v : String → Nat) (hg : Geometry v) (x : Nat)
     (R I O : List (Nat × Bool)) (hR : ∀ p ∈ R, p.1 < v "dim")
     (hRa : ∀ p ∈ R, railAvoid v p.1) (hI : ∀ p ∈ I, p.1 < v "dim")
@@ -708,7 +691,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open SemanticProof MzOutcomes HoareOutcomes
 open Matrix
 
-/-- ★ The parsed `mzDescending` row at one row context, its Born column included: the framed
+/-- The parsed `mzDescending` row at one row context, its Born column included: the framed
 family's state columns from `HoareMzFramedRow.blockAt`, and the record band, which every member
 of the output family sets to `x`, read with probability one from a normalized input. -/
 theorem mz_semantic (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)

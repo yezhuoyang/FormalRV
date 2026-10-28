@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohRow
 
 /-!
-Generic tools for the coherent `gOnePrime` row. A callee row whose `assumes` and `ensures` are
-finite families `Σ p ∈ S . α(enc p) · |L p⟩` over one index set, with a fixed forgotten band,
-moves every pair of members to the pair of output members (`family_pair`), polarized over its
-amplitude table alone. The branches of the third-loop records merge with a per-branch weight
+# Generic family tools for the coherent `gOnePrime` row
+
+This module provides generic tools for the coherent `gOnePrime` row. A callee row whose `assumes` and
+`ensures` are finite families `Σ p ∈ S . α(enc p) · |L p⟩` over one index set (`famCol`), with a fixed
+forgotten band, moves every pair of members to the pair of output members (`family_pair`), polarized over
+its amplitude table alone. The branches of the third-loop records merge with a per-branch weight
 (`merge_records_signed`).
 -/
 
@@ -38,7 +40,7 @@ theorem famCol_single (dim : Nat) {ι : Type} (S : Finset ι) (enc : ι → Nat)
   rw [Finset.sum_eq_single_of_mem p hp (fun q hq hne ↦ by
     rw [if_neg (fun h ↦ hne (henc q hq p hp h)), zero_smul]), if_pos rfl, one_smul]
 
-/-- ★ A family-shaped row, polarized over its amplitude table, moves every pair of input
+/-- A family-shaped row, polarized over its amplitude table, moves every pair of input
 members to the pair of output members once its forgotten band `R` is reset. -/
 theorem family_pair (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (ctx : (Nat → ℂ) → Ctx)
     (C : BaseCom dim) (pre post : Assertion) (R : List Nat)
@@ -64,9 +66,9 @@ theorem family_pair (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (ctx : (Nat �
 /-! ### Merging branches of one weight modulus -/
 
 open HoareLoop3Coherent (BrInv keyL keyBranch sum_branches)
-open GEWordContract (forgetRest_sum' forgetRest_smul' forgetRest_comm forgetRest_perm)
+open GEWordContract (forgetRest_sum' forgetRest_perm)
 
-/-- ★ Branches that differ only on their records `W`, with a per-branch weight `κ m` of one
+/-- Branches that differ only on their records `W`, with a per-branch weight `κ m` of one
 modulus (`2^|W| |κ m|² = 1`), merge into one retained family once `W` is forgotten. -/
 theorem merge_records_signed {dim : Nat} {ι : Type} (W B : List Nat)
     (hW : ∀ w ∈ W, w < dim) (S : Finset ι) (a : ι → ℂ) (κ : Nat → ℂ)
@@ -82,7 +84,7 @@ theorem merge_records_signed {dim : Nat} {ι : Type} (W B : List Nat)
   have hbranch (m : Nat) (hm : m < 2 ^ W.length) :
       forgetRest dim W (superOf dim S (fun x ↦ κ m * a x) (lab m)) =
         (κ m * star (κ m)) • superOf dim S a L := by
-    rw [HoareLoop1Coherent.superOf_smul_amp, forgetRest_smul']
+    rw [HoareLoop1Coherent.superOf_smul_amp, forgetRest_smul]
     congr 1
     refine HoareLoop1Coherent.superOf_forget W S a (lab m) L (fun x hx y hy ↦ ?_)
     rw [HoareUnloop3StepCells.forgetRest_outerOf_congr W hW (lab m x) (lab m y) (L x) (L y)
@@ -94,7 +96,7 @@ theorem merge_records_signed {dim : Nat} {ι : Type} (W B : List Nat)
   rw [forgetRest_perm dim (List.perm_append_comm : (W ++ B).Perm (B ++ W)),
     forgetRest_perm dim (List.perm_append_comm : (W ++ B).Perm (B ++ W)),
     FormalRV.QParamSpec.Hoare.forgetRest_append, FormalRV.QParamSpec.Hoare.forgetRest_append,
-    forgetRest_comm dim W B (superOf dim S a L), hclean]
+    forget_comm dim W B (superOf dim S a L), hclean]
   conv_lhs => rw [sum_branches W rho I.cl]
   rw [forgetRest_sum', forgetRest_sum']
   have hterm : ∀ m : Fin (2 ^ W.length),
@@ -105,7 +107,7 @@ theorem merge_records_signed {dim : Nat} {ι : Type} (W B : List Nat)
     have hne : (2 ^ W.length : ℂ) ≠ 0 := pow_ne_zero _ two_ne_zero
     have e : κ m.val * star (κ m.val) = 1 / (2 ^ W.length : ℂ) := by
       field_simp; linear_combination hk
-    rw [I.br m.val m.isLt, forgetRest_comm, hbranch m.val m.isLt, forgetRest_smul', e]
+    rw [I.br m.val m.isLt, forget_comm, hbranch m.val m.isLt, forgetRest_smul, e]
   rw [Finset.sum_congr rfl (fun m _ ↦ hterm m), Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   have hne : (2 ^ W.length : ℂ) ≠ 0 := pow_ne_zero _ two_ne_zero

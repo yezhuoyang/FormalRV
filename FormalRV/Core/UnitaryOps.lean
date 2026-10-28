@@ -1,21 +1,18 @@
-/-
-  FormalRV.Framework.UnitaryOps — circuit operations beyond `useq`.
-
-  Lean translation of `SQIR/SQIR/UnitaryOps.v` (1482 LOC of Coq).
-  This file builds on `Framework.UnitarySem`. SQIR's UnitaryOps.v contains:
-    - inversion (`invert`)
-    - control / classical projection
-    - iteration (`niter`)
-    - parallel composition (`npar`)
-    - reversal of qubits
-
-  Many lemmas in this file depend on `pad_ctrl` (currently sorried) and
-  on per-gate matrix equivalences. Where dependencies aren't filled, we
-  state the theorem and `sorry` it with a clear note.
-
-  Status: scaffolding. Each translation goes in dependency order.
--/
 import FormalRV.Core.UnitarySem
+
+/-!
+# Circuit operations beyond sequencing: inversion, iteration, control
+
+This module is a Lean translation of `SQIR/SQIR/UnitaryOps.v`, built on `Core/UnitarySem.lean`. It defines
+inversion `invert` (with `invert_invert`, `WellTyped_invert` and per-gate lemmas such as `invert_T` and
+`invert_H`), the well-typedness lemmas of the standard gates (`CNOT_well_typed`, `CCX_well_typed`, …),
+iteration `niter` (with `uc_eval_niter`, `niter_add`, `niter_mul` and gate-power identities such as
+`niter_eight_T_eq_ID` and `niter_two_H_eq_ID`), parallel composition `npar` and `npar_H`, and the classical
+projectors `bool_to_matrix` and `proj` (with `proj_mul_proj` and `proj_true_add_proj_false`). It also defines
+the controlled rotation `controlled_R` (the Nielsen–Chuang decomposition with a control-side phase), the
+control compiler `control` (`app1` to `controlled_R`, `CNOT` to `CCX`), and the freshness predicate
+`is_fresh` with its `fresh_*` lemmas.
+-/
 
 namespace FormalRV.Framework
 

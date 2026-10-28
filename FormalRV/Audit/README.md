@@ -22,7 +22,7 @@ flowchart LR
 
 One more study uses the same route in the other direction: [Textbook Shor on the Gidney–Ekerå machine](Textbook/README.md) keeps the architecture and replaces the algorithm by the textbook one, to show what the optimizations buy.
 
-Construction studies close a gap instead of exposing one. [GidneyEkera2021Fixed](GidneyEkera2021Fixed/README.md) keeps Gidney–Ekerå's program (a `use` of `GE2021.prog`, no copy) and changes what its design leaves free: distance 31, windows 3/3, eight carry runways, and a 31.5 M-qubit machine by GE2021's own per-tile rule. The VM validates 4.758 days per run, and Lean proves a success of at least 0.9432 per run: at most 5.04 days expected, where GE2021's verified figure is 6,984 years. [Gidney2025Fixed](Gidney2025Fixed/README.md) keeps Gidney 2025's program the same way and changes the Ekerå–Håstad tradeoff to `s = 1` (one run recovers the logarithm), the distances to 27 hot and 13 inner yoked, and the machine to the paper's per-tile rule on a 3.6 M-qubit board: the VM validates 31.99 days per run and Lean proves a success of at least 0.7817 per run, at most 40.92 days expected, where Gidney2025's verified figure is 4.1 years.
+Construction studies close a gap instead of exposing one. [GidneyEkera2021Fixed](GidneyEkera2021Fixed/README.md) keeps Gidney–Ekerå's program (a `use` of `GE2021.prog`, no copy) and changes what its design leaves free: distance 31, windows 3/3, eight carry runways, and a 31.5 M-qubit machine by GE2021's own per-tile rule, whose decode (10 µs scaled by the cube of the distance) and factory cycle grow with the distance. The VM validates 4.876 days per run, and Lean proves a success of at least 0.9423 per run: at most 5.17 days expected, where GE2021's verified figure is 6,984 years. [Gidney2025Fixed](Gidney2025Fixed/README.md) keeps Gidney 2025's program the same way and changes the Ekerå–Håstad tradeoff to `s = 1` (one run recovers the logarithm), the distances to 27 hot and 13 inner yoked, and the machine to the paper's per-tile rule on a 3.6 M-qubit board, with the decode and the CCZ factory scaled with the distance: the VM validates 32.71 days per run and Lean proves a success of at least 0.7796 per run, at most 41.96 days expected, where Gidney2025's verified figure is 4.1 years.
 
 Further audits started on 2026-10-17, chosen from the [literature survey](../../docs/reference/SHOR_AUDIT_LITERATURE_2026-10-17.md) for what the three above do not cover:
 
@@ -49,9 +49,9 @@ The three established reconstruction folders have authored source, generated sta
 Run from the repository root after the [build prerequisites](../../README.md):
 
 ```powershell
-python scripts/build/build_hoare.py --list
-python scripts/regenerate_paper_listings.py --help
-python scripts/check_audit_layout.py
+python3 scripts/build/build_hoare.py --list
+python3 scripts/regenerate_paper_listings.py --help
+python3 scripts/check_audit_layout.py
 ```
 
 These list source-binding modules selected for refresh, describe fresh candidate generation, and check repository layout. They do not establish a new resource result. Fresh compilation uses today's compiler and inputs; paper guides identify the saved inputs and logs for dated results.

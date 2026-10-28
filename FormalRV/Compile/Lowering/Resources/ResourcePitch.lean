@@ -1,9 +1,17 @@
-import FormalRV.Compile.Execution.DynamicFileScope
+import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 import Mathlib.Data.Finset.Lattice.Fold
 
-/-! Uniform resource schedules for finite parametric loops. Demands may be arbitrary table
-lookups: a finite supremum is a justified envelope, with no monotonicity assumption. These
-semantic summaries do not assert that a bounded supremum is expressible in the target grammar. -/
+/-!
+# Uniform resource schedules for finite parametric loops
+
+This module gives uniform resource schedules for finite parametric loops: the demand of each iteration may be
+an arbitrary table lookup, and its finite supremum `envelope` is a justified envelope, with no monotonicity
+assumption (`demand_le`, `envelope_le`). `band`, `ordered`, `bounded`, `separated`, `different_trips`,
+`same_trip` and `after_loop` place each trip in its own band, and `uniform_check` checks a schedule;
+`zero_endpoint_counterexample` and `shrinking_pitch_counterexample` show where the side conditions are needed.
+These semantic summaries do not assert that a bounded supremum is expressible in the target grammar.
+-/
+
 namespace FormalRV.Compile.ResourcePitch
 
 open TranslationValidation

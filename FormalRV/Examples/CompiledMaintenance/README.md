@@ -53,7 +53,7 @@ unknown calls, arity, and all scalar payload fields. The printer no longer inven
 Run from the repository root, with OCaml/dune on PATH:
 
 ```text
-python -m unittest ftq_vm.test_compiled_maintenance
+python3 -m unittest ftq_vm.test_compiled_maintenance
 dune runtest --root ftq_vm/ocaml
 ```
 
@@ -90,7 +90,7 @@ The overall formalization goal remains incomplete.
 From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_compiled_maintenance
+python3 -m unittest ftq_vm.test_compiled_maintenance
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

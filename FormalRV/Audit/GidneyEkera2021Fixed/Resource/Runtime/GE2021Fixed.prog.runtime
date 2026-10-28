@@ -9,4 +9,4 @@ timed gRunwayAdd reaction_limited_carry_toffoli
 timed relocAdder reaction_limited_carry_toffoli
 timed unaryQROMSegCoh double_access_lookup_toffoli
 timed ge2021Unlookup double_access_lookup_toffoli
-bound 10069152040000 ns
+bound 14531601027040 ns

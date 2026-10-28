@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepSideFactors
 
 /-!
-Fourth-loop step: the reading weights sum to one, and off the step's record band neither the
-add-back output nor a statement-15 side depends on the readings.
+# Fourth-loop step: reading weights and reading-independent labels
+
+This module shows that the fourth-loop step's reading weights sum to one (`readW_sum`), and that off the
+step's record band neither the add-back output (`s14gL_offB`) nor a statement-15 side (`s15LabelL_offB`)
+depends on the readings.
 -/
 
 set_option autoImplicit false
@@ -23,7 +26,6 @@ open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4Admission (stepSize)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
-open HoareTailRow (mem_wordCells)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 

@@ -1,9 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
-import FormalRV.QParamSpec.Hoare.ReadoutContract
+import FormalRV.QParamSpec.Hoare.Readout.ReadoutContract
 
-/-! The parsed residue readout contract, including its classical equation and Born outcome.
-The source guard supplies all geometry; the existing loop theorem handles arbitrary spectators. -/
+/-!
+# GE2021 parsed residue readout row: binding context
+
+This module sets up the parsed residue readout contract of GE2021, with its classical equation and Born
+outcome. It defines the scalar parameter list `names` and the context predicate `RowCtx`, which says that
+the scalar bindings are the actual gadget arguments and that classical bands use physical addresses
+(`recBase = 0`), and proves `RowCtx.bind`: binding a name outside `names` preserves the predicate. The
+source guard supplies all geometry; the existing loop theorem handles arbitrary spectators.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

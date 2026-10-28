@@ -1,40 +1,50 @@
-/-
-  FormalRV.Audit.Gidney2025Fixed.PointTables — the Ekerå–Håstad `s = 1` RSA-2048 instance of
-  Gidney2025Fixed, its instance tables and the constructed lookup tables `Tanf`/`Tbar`, shared by
-  the two programs run at it: the generalized `Gidney2025.prog` (this module's context `pctx`) and
-  the prime-lane program `Gidney2025FixedLanes` (`LanePointTables.pctxL`, `K = 16` lanes of
-  `Lp = 3129` primes). The table-law conjuncts of the parsed top `requires` are proved at `pctx` in
-  `PointTableLaws` (same namespace). The module instantiates, at this instance, the construction
-  `Gidney2025/Semantic/Validation/PaperPointTables` makes at the paper's.
-
-  §1  the instance (`params`, the values of `Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs`
-      and of its specialization `spec.args`) and the instance tables `TR = ⟨primes, gens, dwT⟩` of
-      the kernel-checked residue-system certificates `FormalRV.Shor.Witness.RSA2048ResidueL16`
-      (`P = 50064` primes, a multiple of `K`).
-  §2  the block functions and the tables: every block at base `t` holds `anfTab a W f` for its
-      function `f`, so the `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`);
-      `tbarR` is the transposed table `tbarOf` over `tanfR`.  Regions inside block `i ≤ P`'s stride
-      `i*65536`:
-        L1  `[0, 32384)`      a = 6, W = 33   loop-1 windows `j < 506`
-        L3c `[32384, 32448)`  a = 6, W = 22   `gpAt(i)^addr % pAt(i)`
-        L3a `[33344, 35584)`  a = 6, W = 22   negated loop-3 windows `q = (u+2)*7 + k`
-        L3b `[39232, 48192)`  a = 6, W = 22   the coherent pair's blocks `2*idx + cube`
-        L4  `[50112, 50432)`  a = 5, W = 36   loop-4 contribution blocks `2*j + cube`
-      and `0` elsewhere; leaf 58's top table is block `P`'s L1 region.  Past `P`, the lane
-      program's tables, in the L1 region of
-        block `P + 1 + k`, `k < K - 1`  lane `k`'s tail table `lookup1(P', mx, D, w1, P', j, ·)`,
-                                        `P' = (k+1)·Lp`: the last word of lane `k` cleared,
-        block `P + K`                   lane `K - 1`'s tail table: `0`,
-        block `P + K + 1 + k`, `k < K`  lane `k`'s first-trip table `dwAtP(P, w1, k·Lp, j, ·) mod 2^D`,
-      and `0` elsewhere. `Gidney2025.prog` reads no block past `P` (its `Tanf` input is the prefix
-      `bound[P·65536 + 32384]`). Then the context `pctx` and its values.
-
-  Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem
-  `RSA2048ResidueL16.primes_bounds` at the bound index `i < 50064`; nothing is enumerated.  No
-  `sorry`, no `axiom`, no `native_decide`; `decide +kernel` evaluates `N / 2^2013` once.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PointContext
 import FormalRV.Shor.Witness.RSA2048ResidueL16.Logs
+
+/-!
+# Instance, context and tables of the Gidney2025Fixed `s = 1` point
+
+This module builds the Ekerå–Håstad `s = 1` RSA-2048 instance of Gidney2025Fixed, its instance tables `TR`
+and the constructed lookup tables `Tanf`/`Tbar` (`tanfR`, `tbarR`), shared by the two programs run at it:
+the generalized `Gidney2025.prog` (this module's context `pctx`) and the prime-lane program
+`Gidney2025FixedLanes` (`LanePointTables.pctxL`, `K = 16` lanes of `Lp = 3129` primes). The table-law
+conjuncts of the parsed top `requires` are proved at `pctx` in `PointTableLaws` (same namespace). The module
+instantiates, at this instance, the construction `Gidney2025/Semantic/Validation/PaperPointTables` makes at
+the paper's.
+
+## Section map
+
+- §1 the instance (`params`, the values of `Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs` and of
+  its specialization `spec.args`) and the instance tables `TR = ⟨primes, gens, dwT⟩` of the kernel-checked
+  residue-system certificates `FormalRV.Shor.Witness.RSA2048ResidueL16` (`P = 50064` primes, a multiple of
+  `K`).
+- §2 the block functions and the tables: every block at base `t` holds `anfTab a W f` for its function `f`,
+  so the `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`); `tbarR` is the transposed
+  table `tbarOf` over `tanfR`. Then the context `pctx` and its values.
+
+## Table regions
+
+The regions inside block `i ≤ P`'s stride `i*65536` are, with `0` elsewhere:
+
+    L1  [0, 32384)       a = 6, W = 33   loop-1 windows j < 506
+    L3c [32384, 32448)   a = 6, W = 22   gpAt(i)^addr % pAt(i)
+    L3a [33344, 35584)   a = 6, W = 22   negated loop-3 windows q = (u+2)*7 + k
+    L3b [39232, 48192)   a = 6, W = 22   the coherent pair's blocks 2*idx + cube
+    L4  [50112, 50432)   a = 5, W = 36   loop-4 contribution blocks 2*j + cube
+
+Leaf 58's top table is block `P`'s L1 region. Past `P` are the lane program's tables, in the L1 region of
+
+    block P + 1 + k, k < K - 1    lane k's tail table lookup1(P', mx, D, w1, P', j, ·),
+                                  P' = (k+1)·Lp: the last word of lane k cleared
+    block P + K                   lane K - 1's tail table: 0
+    block P + K + 1 + k, k < K    lane k's first-trip table dwAtP(P, w1, k·Lp, j, ·) mod 2^D
+
+and `0` elsewhere. `Gidney2025.prog` reads no block past `P` (its `Tanf` input is the prefix
+`bound[P·65536 + 32384]`).
+
+Every per-prime fact (`2 ≤ p`, `p ≤ 2^21`) is the certificate theorem `RSA2048ResidueL16.primes_bounds` at
+the bound index `i < 50064`; nothing is enumerated, and `decide +kernel` evaluates `N / 2^2013` once.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,8 +55,7 @@ namespace FormalRV.Audit.Gidney2025Fixed.PointTables
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
-open FormalRV.QParamSpec.BasisRail (bitN toN_cast valN_mod valN_sub valN_mul valN_pow valN_lit
-  valN_shr holds_eq holds_lt holds_le bit_value_gen)
+open FormalRV.QParamSpec.BasisRail (bitN valN_mod valN_sub valN_pow valN_shr holds_eq holds_lt holds_le bit_value_gen)
 open FormalRV.Audit.Gidney2025.WitnessPoint (leaf gAdmDefs gAdmDefs_is_gDefs)
 open FormalRV.Audit.Gidney2025.WitnessTables (anfTab anfFoldN_anfTab tbarOf tbarOf_bitN)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFuel lookupVal_value_at)
@@ -58,10 +67,7 @@ open FormalRV.Audit.Gidney2025.HoareLoop3Values (lookup3c_app_value lookup3a_app
 open FormalRV.Audit.Gidney2025.HoareContributionValues
   (windowContribution windowContribution_le lookup4_app_value modInv_app_value)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
-open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_self lv_withVar_ne ev_pow
-  natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and
-  val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c
-  cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
+open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_ne natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
 open FormalRV.Shor.Witness.RSA2048ResidueL16 (primes gens dwT primes_bounds)
 open FormalRV.Audit.Gidney2025.PointContext (pointCtx f3c f3a f3b)
 open FormalRV.Audit.Gidney2025
@@ -74,11 +80,11 @@ def prR (n : Nat) : Nat := primes.getD n 0
 /-- their primitive roots -/
 def grR (n : Nat) : Nat := gens.getD n 0
 
-/-- ★ the instance tables: `Pmod = primes`, `Gpr = gens`, `DLW = dwT` (one logarithm per prime,
+/-- the instance tables: `Pmod = primes`, `Gpr = gens`, `DLW = dwT` (one logarithm per prime,
 loop-1 window and address) -/
 noncomputable def TR : Tables := ⟨prR, grR, dwT⟩
 
-/-- ★ every variable of the `s = 1` point: the execution inputs `Gidney2025Fixed.inputs` (`P`,
+/-- every variable of the `s = 1` point: the execution inputs `Gidney2025Fixed.inputs` (`P`,
 `trunc = modN // 2^shT`, `shT = 2013`, `cb`, `recBase`, `recTop`, the table offsets) and the
 specialization `spec.args`'s widths and bases; `modN = RSA2048.N`, `baseH = RSA2048Residue.baseH`,
 `ehLogD = RSA2048.ehD` (the literals are `PaperPointRequires`'s `modN_value`, `baseH_value`,
@@ -140,7 +146,7 @@ noncomputable def f4 (i q a : Nat) : Nat :=
     (2 ^ 36 - (19015457861 - wc4 i (q / 2) a) % 19015457861) % 2 ^ 36
   else 2 ^ 36 - (19015457861 - (19015457861 - wc4 i (q / 2) a) % 19015457861)
 
-/-- ★ offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
+/-- offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
 noncomputable def tanfAt (i r : Nat) : Nat :=
   if r < 32384 then anfTab 6 33 (f1 i (r / 64)) (r % 64)
   else if 32384 ≤ r ∧ r < 32448 then anfTab 6 22 (f3c TR i) (r - 32384)
@@ -165,7 +171,7 @@ noncomputable def laneAt (i r : Nat) : Nat :=
      else 0)
   else 0
 
-/-- ★ THE POINT'S `Tanf`: entry `x` is offset `x % 65536` of block `x / 65536`: a prime's stride
+/-- THE POINT'S `Tanf`: entry `x` is offset `x % 65536` of block `x / 65536`: a prime's stride
 up to the tail block `P`, a lane block past it. -/
 noncomputable def tanfR (x : Nat) : Nat :=
   if x / 65536 ≤ 50064 then tanfAt (x / 65536) (x % 65536) else laneAt (x / 65536) (x % 65536)
@@ -173,7 +179,7 @@ noncomputable def tanfR (x : Nat) : Nat :=
 /-- the split width of a phase block: `w4 // 2 = 2` for the loop-4 bases, `w3 = 3` otherwise -/
 def hOfR (base : Nat) : Nat := if 50112 ≤ base % 65536 then 2 else 3
 
-/-- ★ THE POINT'S `Tbar`: the transposed phase table over `tanfR`. -/
+/-- THE POINT'S `Tbar`: the transposed phase table over `tanfR`. -/
 noncomputable def tbarR : Nat → Nat := tbarOf hOfR 8 tanfR
 
 theorem tanfR_at (i r : Nat) (hi : i ≤ 50064) (hr : r < 65536) :
@@ -291,7 +297,7 @@ theorem hOfR_lo (base : Nat) (h : base % 65536 < 50112) : 2 ^ hOfR base = 8 := b
 theorem hOfR_hi (base : Nat) (h : 50112 ≤ base % 65536) : 2 ^ hOfR base = 4 := by
   unfold hOfR; rw [if_pos h]; rfl
 
-/-- ★ THE POINT'S CONTEXT: the point's variables, the constructed tables, the instance arrays,
+/-- THE POINT'S CONTEXT: the point's variables, the constructed tables, the instance arrays,
 and the record base at the program's declared width `q: top = 3457`. -/
 noncomputable def pctx : Ctx := pointCtx params tanfR tbarR TR 3457
 

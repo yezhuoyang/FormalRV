@@ -1,37 +1,22 @@
-/-
-  **THE LIST-LEVEL RECORD-BAND DRIVER** — the `2^d - 1`-fold analogue of the one-wire
-  `satisfiesKetStab_of_two_branches`, and the artifact the three `Lookup.prog` rows need.
-
-  ⚠⚠ **NOTHING HERE CLOSES A ROW**, and no name ends in `_correct` — `survey_basis_rows.py` keys
-  rows on that stem and never inspects hypotheses.  ⚠ The `d = 2` reduction that used to live in
-  §5 was DELETED on 2026-08-25: it was VACUOUS (unbounded binders). Its corrected, bounded
-  replacement is in `Corpus/Lookup/SegCohD2.lean`.
-
-  ✅ The `| none =>` arm was CORRECTED in `QParamMeaning.lean` (2026-08-25), so these rows are
-  stated against the REAL `specTriple`, not a local copy of a proposed obligation. Before that flip
-  all three Lookup rows were FALSE AS WRITTEN: the record band ends MAXIMALLY MIXED
-  (`diag = [0.125]*8` measured at `d = 2`) while full-`dim` equality demanded `|0>` there.
-
-  ## WHAT IS PROVED (all `#print axioms`-clean; no sorry, no axiom, no native_decide)
-  * §1  blindness of `forgetRest` at an ARBITRARY member of the rest-band, not just its head —
-        the head-only lemma is never applicable, because `restWires` returns ascending order and the
-        wire the top-level `measure` writes is the LAST one.
-  * §2  `satisfiesKetStab_of_branches` / `_of_full_band` — the driver, over any branch list and
-        over every assignment to the record band.  §2c derives the one-wire `_of_two_branches` as
-        the `|rs| = 1` case, so the list driver SUBSUMES it.
-  * §3  BOTH controls: `branch_mixture_accepted_and_full_equality_refuses` (it accepts what the old
-        arm refused) and `list_driver_still_refutes_a_named_wire_error` (it still refuses a real
-        error). A driver that only ever accepts would be worthless.
-  * §5  the `unaryQROMSegCoh` lane at `d = 2`. ⚠ its two REDUCTION theorems were DELETED as VACUOUS
-        — see the §5 note and `Corpus/Lookup/SegCohD2.lean`. ★ BOTH SIDES MEASURED OFF THE PARSE:
-        the wires the `ensures` does not name, and the record slots the ELABORATED CIRCUIT writes,
-        are BOTH `[7, 8, 9]`. Plus `lkSeg_branch_core_always_exists`, which shows the reduction's
-        second conjunct hides no unsatisfiable side condition.
-  * §6  a finding on a SHIPPED lane: Grover's `comReady` pin is three fuel short of `isGround`.
--/
 import FormalRV.Examples.Lookup.Proof
 import FormalRV.QParam.Elab
+import FormalRV.QParamSpec.Basis.RecordMixture
 import FormalRV.Examples.Grover.GadgetSpec
+
+/-!
+# Record-band driver controls and the `unaryQROMSegCoh` lane at `d = 2`
+
+This module exercises the list-level record-band driver of `QParamSpec/Basis/RecordMixture.lean`
+(`satisfiesKetStab_of_branches`) on the Lookup rows, which are stated against `specTriple`, where the record
+band ends maximally mixed. Its controls show that the driver accepts a branch mixture that full-register
+equality refuses (`branch_mixture_accepted_and_full_equality_refuses`) and still refutes an error on a named
+wire (`list_driver_still_refutes_a_named_wire_error`). For `unaryQROMSegCoh` at `d = 2` it measures, off the
+parse, the wires the `ensures` leaves unnamed and the record slots the elaborated circuit writes, shows that
+`comReady = true` is not a witness that elaboration finished (`lkSeg_comReady_is_not_ground`,
+`lkSeg_comReady_fuel_loses_a_record_wire`), and proves `lkSeg_branch_core_always_exists`. No theorem here closes
+a row; the bounded reduction is in `SegCohD2`.
+-/
+
 open FormalRV.QParamSpec
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -45,296 +30,22 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParamSpec.Basis
 open Matrix
 
-/-! ## §0 THE CORRECTED ARM, COPIED (agentARM) — `forgetRest` and `satisfiesKetStab` -/
+/-! ## §0 The corrected arm, copied (agentARM) — `forgetRest` and `satisfiesKetStab` -/
 
 -- `c_eval_resetAt`, `resetAt_blind_to_X`, `resetAt_of_support` and `forgetRest_of_support` live in
--- `QParamSpec/QParamMeaning.lean` §1c′; `proj0_σx_eq` and `proj_eq_pad` in `Core/UComUnitary.lean`;
+-- `FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c′; `proj0_σx_eq` and `proj_eq_pad` in `Core/UComUnitary.lean`;
 -- `pad_sandwich` in `Core/DensitySem.lean`; `pure_diag_one` and `pure_flip_ne` in
 -- `Core/GateDecompositions.lean`; the `|f⟩⟨f| ≠ 0` fact is `CircPairRail.outerOf_self_ne_zero`.
 
-theorem σx_conjTranspose : (σx : Matrix (Fin 2) (Fin 2) ℂ)ᴴ = σx := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
+-- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  ITS ARGUMENT ORDER IS (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
 
-theorem σx_proj1_σx : σx * BaseUCom.bool_to_matrix true * σx
-    = BaseUCom.bool_to_matrix false := by
-  show σx * proj1 * σx = proj0
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
+/-! ## §3 The controls — the driver must accept what full equality refuses,
+    and it must still refuse an error on a named wire.
 
-theorem σx_proj0_eq : σx * BaseUCom.bool_to_matrix false = BaseUCom.bool_to_matrix true * σx := by
-  show σx * proj0 = proj1 * σx
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem uc_eval_X_eq (dim w : Nat) :
-    uc_eval (BaseUCom.X w : BaseUCom dim) = pad_u dim w σx := by
-  show ueval_r dim w BaseUCom.U_X = _
-  simp only [BaseUCom.U_X, ueval_r]
-  rw [rotation_X]
-
--- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  ⚠ ITS ARGUMENT ORDER IS (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
-
-theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
-    forgetRest dim rs (ρ + σ) = forgetRest dim rs ρ + forgetRest dim rs σ :=
-  FormalRV.Framework.BaseCom.c_eval_add _ _ _
-
-theorem forgetRest_zero (dim : Nat) (rs : List Nat) :
-    forgetRest dim rs (0 : DensityMat dim) = 0 :=
-  FormalRV.Framework.BaseCom.c_eval_zero _
-
-theorem forgetRest_head_blind (dim w : Nat) (t : List Nat) (ρ : DensityMat dim) :
-    forgetRest dim (w :: t) (pad_u dim w σx * ρ * pad_u dim w σx) = forgetRest dim (w :: t) ρ := by
-  rw [forgetRest_cons, forgetRest_cons, resetAt_blind_to_X]
-
-/-! ## §1 ★★★★★★ NEW — BLINDNESS AT AN ARBITRARY MEMBER OF THE BAND
-
-`forgetRest_head_blind` only sees a flip on the FIRST rest wire.  A depth-`d` `unaryQROMSegCoh`
-measures into `2^d - 1` wires and `restWires` returns them in ASCENDING order, so the wire the
-top-level `measure` writes is the LAST one — the head-only lemma is never applicable to it.
-
-⚠ THE MISSING STEP IS COMMUTATION, AND IT IS NOT FREE: `resetAt dim v` is built from `pad_u dim v`,
-so moving it past a flip at `w ≠ v` is exactly `pad_u_disjoint_comm'`.  That is proved once here and
-then never appears again. -/
-
-/-- conjugation by an `X` on one wire — the difference between the two branches of one `measure`. -/
-noncomputable def xConj (dim w : Nat) (ρ : DensityMat dim) : DensityMat dim :=
-  pad_u dim w σx * ρ * pad_u dim w σx
-
-theorem xConj_add (dim w : Nat) (ρ σ : DensityMat dim) :
-    xConj dim w (ρ + σ) = xConj dim w ρ + xConj dim w σ := by
-  show pad_u dim w σx * (ρ + σ) * pad_u dim w σx = _
-  rw [Matrix.mul_add, Matrix.add_mul]; rfl
-
-theorem xConj_zero (dim w : Nat) : xConj dim w (0 : DensityMat dim) = 0 := by
-  show pad_u dim w σx * 0 * pad_u dim w σx = 0
-  rw [Matrix.mul_zero, Matrix.zero_mul]
-
-theorem xConj_smul (dim w : Nat) (k : ℂ) (ρ : DensityMat dim) :
-    xConj dim w (k • ρ) = k • xConj dim w ρ := by
-  show pad_u dim w σx * (k • ρ) * pad_u dim w σx = k • (pad_u dim w σx * ρ * pad_u dim w σx)
-  rw [Matrix.mul_smul, Matrix.smul_mul]
-
-/-- `xConj` on a pure density is the pure density of the flipped vector. -/
-theorem xConj_pureV (n w : Nat) (y : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
-    xConj n w (y * yᴴ)
-      = (uc_eval (BaseUCom.X w : BaseUCom n) * y)
-        * (uc_eval (BaseUCom.X w : BaseUCom n) * y)ᴴ := by
-  show pad_u n w σx * (y * yᴴ) * pad_u n w σx = _
-  rw [uc_eval_X_eq, Matrix.conjTranspose_mul, pad_u_conjTranspose, σx_conjTranspose]
-  simp only [Matrix.mul_assoc]
-
-/-- ★★★★★ **A RESET ON ONE WIRE COMMUTES WITH A FLIP ON ANOTHER.**  The two Kraus pads of the reset
-    sit at `v`; the flip sits at `w ≠ v`; `pad_u_disjoint_comm'` moves them past each other. -/
-theorem resetAt_comm_xConj (dim v w : Nat) (hvw : w ≠ v) (ρ : DensityMat dim) :
-    c_eval (resetAt dim v) (xConj dim w ρ) = xConj dim w (c_eval (resetAt dim v) ρ) := by
-  have hmove : ∀ (M : Matrix (Fin 2) (Fin 2) ℂ),
-      pad_u dim v M * pad_u dim w σx = pad_u dim w σx * pad_u dim v M :=
-    fun M => pad_u_disjoint_comm' dim v w M σx (Ne.symm hvw)
-  have hmove' : ∀ (M : Matrix (Fin 2) (Fin 2) ℂ),
-      pad_u dim w σx * pad_u dim v M = pad_u dim v M * pad_u dim w σx :=
-    fun M => pad_u_disjoint_comm' dim w v σx M hvw
-  show c_eval (resetAt dim v) (pad_u dim w σx * ρ * pad_u dim w σx)
-      = pad_u dim w σx * c_eval (resetAt dim v) ρ * pad_u dim w σx
-  rw [c_eval_resetAt, c_eval_resetAt, Matrix.mul_add, Matrix.add_mul]
-  congr 1 <;>
-  · simp only [← Matrix.mul_assoc, hmove]
-    simp only [Matrix.mul_assoc, hmove']
-
-/-- ★★★★★★ **THE BAND IS BLIND TO AN `X` ON *ANY* OF ITS WIRES** — not merely the head.  This is
-    the lemma that makes a `2^d - 1`-wire record band usable. -/
-theorem forgetRest_mem_blind (dim w : Nat) :
-    ∀ (rs : List Nat), w ∈ rs → ∀ (ρ : DensityMat dim),
-      forgetRest dim rs (xConj dim w ρ) = forgetRest dim rs ρ
-  | [],     hw, _ => absurd hw (by simp)
-  | v :: t, hw, ρ => by
-      by_cases hvw : w = v
-      · subst hvw
-        exact forgetRest_head_blind dim w t ρ
-      · have hmem : w ∈ t := by
-          rcases List.mem_cons.mp hw with h | h
-          · exact absurd h hvw
-          · exact h
-        rw [forgetRest_cons, forgetRest_cons, resetAt_comm_xConj dim v w hvw ρ,
-          forgetRest_mem_blind dim w t hmem]
-
-/-! ### §1b THE MASK — a whole SET of wires flipped at once -/
-
-/-- flip every wire in `ms`, outermost first. -/
-noncomputable def flipBy (dim : Nat) : List Nat → DensityMat dim → DensityMat dim
-  | [],     ρ => ρ
-  | w :: t, ρ => xConj dim w (flipBy dim t ρ)
-
-theorem flipBy_nil (dim : Nat) (ρ : DensityMat dim) : flipBy dim [] ρ = ρ := rfl
-
-theorem flipBy_cons (dim w : Nat) (t : List Nat) (ρ : DensityMat dim) :
-    flipBy dim (w :: t) ρ = xConj dim w (flipBy dim t ρ) := rfl
-
-theorem flipBy_add (dim : Nat) :
-    ∀ (ms : List Nat) (ρ σ : DensityMat dim),
-      flipBy dim ms (ρ + σ) = flipBy dim ms ρ + flipBy dim ms σ
-  | [],     _, _ => rfl
-  | w :: t, ρ, σ => by rw [flipBy_cons, flipBy_cons, flipBy_cons, flipBy_add dim t, xConj_add]
-
-theorem flipBy_smul (dim : Nat) :
-    ∀ (ms : List Nat) (k : ℂ) (ρ : DensityMat dim),
-      flipBy dim ms (k • ρ) = k • flipBy dim ms ρ
-  | [],     _, _ => rfl
-  | w :: t, k, ρ => by rw [flipBy_cons, flipBy_cons, flipBy_smul dim t, xConj_smul]
-
-/-- ★★★★★★ **THE MASK-LEVEL BLINDNESS.**  A flip anywhere inside the band is invisible. -/
-theorem forgetRest_flip_blind (dim : Nat) (rs : List Nat) :
-    ∀ (ms : List Nat), (∀ w ∈ ms, w ∈ rs) → ∀ (ρ : DensityMat dim),
-      forgetRest dim rs (flipBy dim ms ρ) = forgetRest dim rs ρ
-  | [],     _, _ => rfl
-  | w :: t, h, ρ => by
-      rw [flipBy_cons, forgetRest_mem_blind dim w rs (h w (by simp)),
-        forgetRest_flip_blind dim rs t (fun u hu => h u (by simp [hu]))]
-
-/-! ## §2 ★★★★★★ THE LIST-LEVEL DRIVER
-
-A depth-`d` measuring block's output is a SUM over measurement branches, one summand per assignment
-to the record band, all differing from a common core by `X`s on record wires.  `bs` is the branch
-list; the driver says the marginal cannot tell them apart. -/
-
-/-- the run of a measuring block, as a branch list over a common core. -/
-noncomputable def branchSum (dim : Nat) (bs : List (List Nat)) (A : DensityMat dim) :
-    DensityMat dim :=
-  (bs.map (fun m => flipBy dim m A)).sum
-
-theorem branchSum_nil (dim : Nat) (A : DensityMat dim) : branchSum dim [] A = 0 := rfl
-
-theorem branchSum_cons (dim : Nat) (m : List Nat) (t : List (List Nat)) (A : DensityMat dim) :
-    branchSum dim (m :: t) A = flipBy dim m A + branchSum dim t A := rfl
-
-theorem branchSum_append (dim : Nat) :
-    ∀ (bs cs : List (List Nat)) (A : DensityMat dim),
-      branchSum dim (bs ++ cs) A = branchSum dim bs A + branchSum dim cs A
-  | [],     cs, A => by rw [List.nil_append, branchSum_nil, zero_add]
-  | m :: t, cs, A => by
-      rw [List.cons_append, branchSum_cons, branchSum_cons, branchSum_append dim t cs, add_assoc]
-
-theorem forgetRest_nsmul (dim : Nat) (rs : List Nat) :
-    ∀ (n : Nat) (ρ : DensityMat dim), forgetRest dim rs (n • ρ) = n • forgetRest dim rs ρ
-  | 0,     ρ => by rw [zero_smul, forgetRest_zero, zero_smul]
-  | n + 1, ρ => by
-      rw [succ_nsmul, forgetRest_add, forgetRest_nsmul dim rs n, succ_nsmul]
-
-/-- ★★★★★★ **THE BAND SEES ONLY THE BRANCH COUNT.**  Every branch collapses onto the same core, so
-    the marginal of the whole run is `|bs| • (marginal of the core)`. -/
-theorem forgetRest_branchSum (dim : Nat) (rs : List Nat) (A : DensityMat dim) :
-    ∀ (bs : List (List Nat)), (∀ m ∈ bs, ∀ w ∈ m, w ∈ rs) →
-      forgetRest dim rs (branchSum dim bs A) = bs.length • forgetRest dim rs A
-  | [],     _ => by rw [branchSum_nil, forgetRest_zero, List.length_nil, zero_smul]
-  | m :: t, h => by
-      rw [branchSum_cons, forgetRest_add, forgetRest_flip_blind dim rs m (h m (by simp)) A,
-        forgetRest_branchSum dim rs A t (fun n hn => h n (by simp [hn])),
-        List.length_cons, succ_nsmul, add_comm]
-
-/-- ★★★★★★★ **THE DRIVER.**  The `2^d - 1`-fold analogue of
-`satisfiesKetStab_of_two_branches`: an arbitrary branch list over an arbitrary record band.
-
-What a measuring lane owes is now exactly THREE things, none of them about the record band's own
-state: (1) the branches only ever flip wires the `ensures` does NOT name; (2) the run is the branch
-sum of a common core `A`; (3) `|bs| • A` is the target.  ⚠ (3) is where the block's real content
-lives — it is the DATA claim, and the driver does not weaken it. -/
-theorem satisfiesKetStab_of_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (kt : Ket) (bs : List (List Nat)) (A ρ : DensityMat dim)
-    (hsub : ∀ m ∈ bs, ∀ w ∈ m, w ∈ restWires dim (Ket.wires de fuel c kt))
-    (hrun : ρ = branchSum dim bs A)
-    (htgt : bs.length • A = Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ) :
-    satisfiesKetStab de fuel c dim kt ρ := by
-  show forgetRest dim (restWires dim (Ket.wires de fuel c kt)) ρ
-      = forgetRest dim (restWires dim (Ket.wires de fuel c kt)) _
-  rw [← htgt, hrun, forgetRest_branchSum dim _ A bs hsub, forgetRest_nsmul]
-
-/-! ### §2b THE CANONICAL BRANCH LIST — every assignment to the record band -/
-
-/-- all `2^|ws|` subsets of `ws`, as masks. -/
-def allMasks : List Nat → List (List Nat)
-  | []     => [[]]
-  | w :: t => allMasks t ++ (allMasks t).map (fun m => w :: m)
-
-theorem allMasks_length : ∀ (ws : List Nat), (allMasks ws).length = 2 ^ ws.length
-  | []     => rfl
-  | w :: t => by
-      show ((allMasks t) ++ (allMasks t).map _).length = _
-      rw [List.length_append, List.length_map, allMasks_length t, List.length_cons]
-      ring
-
-theorem allMasks_sub : ∀ (ws : List Nat), ∀ m ∈ allMasks ws, ∀ w ∈ m, w ∈ ws
-  | [],     m, hm, w, hw => by
-      rw [show allMasks [] = [[]] from rfl] at hm
-      rw [List.mem_singleton.mp hm] at hw
-      exact absurd hw (by simp)
-  | v :: t, m, hm, w, hw => by
-      have hsplit : m ∈ allMasks t ∨ m ∈ (allMasks t).map (fun m => v :: m) :=
-        List.mem_append.mp hm
-      rcases hsplit with h | h
-      · exact List.mem_cons_of_mem v (allMasks_sub t m h w hw)
-      · obtain ⟨m', hm', rfl⟩ := List.mem_map.mp h
-        rcases List.mem_cons.mp hw with rfl | hw'
-        · exact List.mem_cons_self
-        · exact List.mem_cons_of_mem v (allMasks_sub t m' hm' w hw')
-
-/-- ★★★★★★ **ONE MEASUREMENT DOUBLES THE BRANCH LIST.**  This is the induction STEP of a
-    self-recursive measuring gadget, as an equation on the run: the state after the new `measure`
-    is `S + X_w S X_w`, and that is again a `branchSum` — over one more wire. -/
-theorem branchSum_allMasks_cons (dim w : Nat) (t : List Nat) (A : DensityMat dim) :
-    branchSum dim (allMasks (w :: t)) A
-      = branchSum dim (allMasks t) A + xConj dim w (branchSum dim (allMasks t) A) := by
-  have hmap : ∀ (bs : List (List Nat)),
-      branchSum dim (bs.map (fun m => w :: m)) A = xConj dim w (branchSum dim bs A) := by
-    intro bs
-    induction bs with
-    | nil => rw [List.map_nil, branchSum_nil, xConj_zero]
-    | cons m t ih =>
-        rw [List.map_cons, branchSum_cons, branchSum_cons, ih, flipBy_cons, xConj_add]
-  show branchSum dim (allMasks t ++ (allMasks t).map (fun m => w :: m)) A = _
-  rw [branchSum_append, hmap]
-
-theorem branchSum_allMasks_nil (dim : Nat) (A : DensityMat dim) :
-    branchSum dim (allMasks []) A = A := by
-  show branchSum dim [[]] A = A
-  rw [branchSum_cons, branchSum_nil, flipBy_nil, add_zero]
-
-/-- ★★★★★★★ **THE `2^d - 1`-FOLD DRIVER, SPECIALISED TO A FULL RECORD BAND.**  `rs` is the whole
-    rest-set, `2^|rs|` branches, one per assignment to it. -/
-theorem satisfiesKetStab_of_full_band (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (kt : Ket) (A ρ : DensityMat dim)
-    (hrun : ρ = branchSum dim (allMasks (restWires dim (Ket.wires de fuel c kt))) A)
-    (htgt : (2 ^ (restWires dim (Ket.wires de fuel c kt)).length) • A
-      = Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ) :
-    satisfiesKetStab de fuel c dim kt ρ :=
-  satisfiesKetStab_of_branches de fuel c dim kt _ A ρ
-    (allMasks_sub _) hrun (by rwa [allMasks_length])
-
-/-! ### §2c ★ IT SUBSUMES THE ONE-WIRE DRIVER — the two-branch lemma is `|rs| = 1` -/
-
-theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (kt : Ket) (w : Nat) (ρ A : DensityMat dim)
-    (hrest : restWires dim (Ket.wires de fuel c kt) = [w])
-    (hrun : ρ = A + pad_u dim w σx * A * pad_u dim w σx)
-    (htgt : A + A = Ket.toVec de fuel c dim kt * (Ket.toVec de fuel c dim kt)ᴴ) :
-    satisfiesKetStab de fuel c dim kt ρ := by
-  refine satisfiesKetStab_of_branches de fuel c dim kt [[], [w]] A ρ ?_ ?_ ?_
-  · intro m hm u hu
-    rcases List.mem_cons.mp hm with rfl | hm'
-    · exact absurd hu (by simp)
-    · rw [List.mem_singleton.mp hm'] at hu
-      rw [hrest, List.mem_singleton.mp hu]
-      exact List.mem_cons_self
-  · rw [hrun, branchSum_cons, branchSum_cons, branchSum_nil, flipBy_nil, add_zero, flipBy_cons,
-      flipBy_nil]
-    rfl
-  · show 2 • A = _
-    rwa [two_nsmul]
-
-/-! ## §3 ★★★★★★ THE CONTROLS — the driver must ACCEPT what full equality refuses,
-    and it must still REFUSE an error on a NAMED wire.
-
-⚠⚠ Both are at `dim = 3` with a rest-set of **TWO** wires, so neither is the degenerate one-wire
+Both are at `dim = 3` with a rest-set of **TWO** wires, so neither is the degenerate one-wire
 case `satisfiesKetStab_of_two_branches` already covered. -/
 
 /-- an `X` on a wire moves a computational-basis pure state to its neighbour. -/
@@ -346,8 +57,8 @@ theorem xConj_pure (dim w : Nat) (hw : w < dim) (f : BasisFn) :
     σx_conjTranspose]
   simp only [Matrix.mul_assoc]
 
-/-! ### §3a THE PARSED KET both controls use: `{{ |0⟩_q[0] }}` at `dim = 3` — it NAMES wire `0`,
-    so its rest-set is the TWO-wire band `[1,2]`. -/
+/-! ### §3a The parsed ket both controls use: `{{ |0⟩_q[0] }}` at `dim = 3` — it names wire `0`,
+    so its rest-set is the two-wire band `[1,2]`. -/
 
 theorem wit_restWires (de : DefEnv) (fuel : Nat) (c : Ctx) :
     restWires 3 (Ket.wires de fuel c (.w (.ketConst false (.one .q (.lit 0))))) = [1, 2] := by
@@ -356,7 +67,7 @@ theorem wit_restWires (de : DefEnv) (fuel : Nat) (c : Ctx) :
   show restWires 3 (Band.wires de fuel c (Band.one Space.q (SExpr.lit 0))) = [1, 2]
   rw [hb]; rfl
 
-/-- ⚠ **AND THAT REST-SET IS NOT A SINGLETON** — so `satisfiesKetStab_of_two_branches` is
+/-- **AND THAT REST-SET IS NOT A SINGLETON** — so `satisfiesKetStab_of_two_branches` is
     literally inapplicable at this point.  The witnesses below are in the regime the list driver
     was built for. -/
 theorem wit_restWires_is_not_a_singleton : ∀ w : Nat, ([1, 2] : List Nat) ≠ [w] := by
@@ -403,7 +114,7 @@ theorem Q3_keeps (f : BasisFn) (h1 : f 1 = false) (h2 : f 2 = false) :
       proj_false_on_f_to_vec 3 1 (by omega), h1, if_neg (by simp)]
   rw [← Matrix.mul_assoc, hv]
 
-/-- ★★★★★★ **CONTROL 1 — THE DRIVER ACCEPTS A MAXIMALLY MIXED RECORD BAND, WHICH THE `none` ARM'S
+/-- **CONTROL 1 — THE DRIVER ACCEPTS A MAXIMALLY MIXED RECORD BAND, WHICH THE `none` ARM'S
 FULL `dim`-WIDE EQUALITY REFUSES.**
 
 This is the measured defect in miniature and at the RIGHT arity: the numerical run of
@@ -457,7 +168,7 @@ theorem branch_mixture_accepted_and_full_equality_refuses :
     rw [pure_diag_one 3 f0 hlt] at hd
     norm_num at hd
 
-/-- ★★★★★★ **CONTROL 2 — AND IT STILL REFUSES AN ERROR ON A WIRE THE `ensures` NAMES.**  Same
+/-- **CONTROL 2 — AND IT STILL REFUSES AN ERROR ON A WIRE THE `ensures` NAMES.**  Same
 `dim`, same TWO-wire rest-set: a state differing from the target on wire `0` — which the ket names —
 is rejected.  Without this the list driver would be the
 `unsatisfiable-hypothesis-passes-every-gate` pattern in reverse: blind to everything. -/
@@ -491,30 +202,19 @@ theorem list_driver_still_refutes_a_named_wire_error :
   rw [hbad, hgood]
   exact pure_flip_ne 3 0 (by omega)
 
-/-! ## §4 ✅ NO LOCAL COLUMN — `specTriple`'s OWN `| none =>` ARM IS THE CORRECTED ONE
+/-! ## §4 ✅ no local column — `specTriple`'s own `| none =>` arm is the obligation
 
-This section used to carry a `specTripleMarginal` copy of the obligation plus a bridge from the old
-`specTriple`.  Both are gone: `QParamMeaning.specTriple`'s `| none =>` line IS `satisfiesKetStab`
-now, so §5's rows are stated against the REAL obligation and need no bridge.  (The bridge could not
-have survived anyway — it took the OLD `specTriple` as a hypothesis, and after the flip there is no
-old `specTriple` to bridge FROM.) -/
+`QParamMeaning.specTriple`'s `| none =>` line IS `satisfiesKetStab`, so §5's rows are stated
+against the REAL obligation and need no local copy of it and no bridge. -/
 
-#print axioms forgetRest_mem_blind
-#print axioms forgetRest_flip_blind
-#print axioms satisfiesKetStab_of_branches
-#print axioms satisfiesKetStab_of_full_band
-#print axioms satisfiesKetStab_of_two_branches
-#print axioms branchSum_allMasks_cons
-#print axioms allMasks_length
-#print axioms allMasks_sub
 #print axioms branch_mixture_accepted_and_full_equality_refuses
 #print axioms list_driver_still_refutes_a_named_wire_error
 
 end FormalRV.Examples.Lookup.ListDriver
 
-/-! ## §5 ★★★★★★ THE LANE — `unaryQROMSegCoh` AT `d = 2`, WHERE THE RECORD BAND IS THREE WIRES
+/-! ## §5 The lane — `unaryQROMSegCoh` at `d = 2`, where the record band is three wires
 
-⚠⚠ **BOTH SIDES ARE MEASURED OFF THE PARSE AT THE SAME POINT, AND THEY AGREE.**  §5b computes the
+**BOTH SIDES ARE MEASURED OFF THE PARSE AT THE SAME POINT, AND THEY AGREE.**  §5b computes the
 wires the `ensures` does NOT name; §5c computes the record slots the ELABORATED CIRCUIT writes.
 Both are `[7, 8, 9]` — so the driver's `rs` is exactly the block's own record band, and `allMasks`
 of it has `2^3 = 8` branches, matching the measured `diag = [0.125]*8`. -/
@@ -531,7 +231,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Examples.Lookup.ListDriver
 open Matrix
 
-/-! ### §5a THE `ensures` KET, WRITTEN OUT — and the `rfl` that ties it to the FILE -/
+/-! ### §5a The `ensures` ket, written out — and the `rfl` that ties it to the file -/
 
 noncomputable def lkSegKet : Ket :=
   Ket.sum "k" (SExpr.pow (.lit 2) (.var "d"))
@@ -561,7 +261,7 @@ noncomputable def lkSegPre : Assertion := lkSegReq.assumes.getD { ket := lkSegKe
 
 theorem lkSegPre_is_the_parse : lkSegReq.assumes = some lkSegPre := rfl
 
-/-! ### §5b THE `d = 2` SEPARATED POINT — every conjunct of the block's `requires` holds at it
+/-! ### §5b The `d = 2` separated point — every conjunct of the block's `requires` holds at it
     (`addr [0,1]`, `anc [2,3]`, `pos [4,5]`, `ctl 6`, records `[7,8,9]`, `dim 10`). -/
 
 noncomputable def ctx2 : Ctx :=
@@ -578,7 +278,7 @@ noncomputable def ctxAt (jy ju : Nat) (g : ℕ → ℂ) : Ctx :=
       amps := ("α", g) :: ((ctx2.withVar "y" ((jy : Nat) : ℂ)).withVar "u"
         ((ju : Nat) : ℂ)).amps }
 
-/-- ★★★★★★ **THE WIRES THE `ensures` NAMES, AT EVERY BINDER INSTANCE.**  ⚠ `Ket.wires` reads the
+/-- **THE WIRES THE `ensures` NAMES, AT EVERY BINDER INSTANCE.**  `Ket.wires` reads the
     BANDS, and no band of this block mentions `y`, `u` or `α` — so the rest-set is the same at every
     point of the `∀` prefix, which is what makes ONE `rs` serve the whole row. -/
 theorem lkSeg_wires_at_d2 (jy ju : Nat) (g : ℕ → ℂ) :
@@ -589,19 +289,19 @@ theorem lkSeg_wires_at_d2 (jy ju : Nat) (g : ℕ → ℂ) :
   norm_num
   decide
 
-/-- ★★★★★★ **AND THE REST-SET IS THE THREE-WIRE RECORD BAND `[cb, cb+1, cb+2] = [7,8,9]`.** -/
+/-- **AND THE REST-SET IS THE THREE-WIRE RECORD BAND `[cb, cb+1, cb+2] = [7,8,9]`.** -/
 theorem lkSeg_restWires_at_d2 (jy ju : Nat) (g : ℕ → ℂ) :
     restWires 10 (Ket.wires lkDefs 64 (ctxAt jy ju g) lkSegKet) = [7, 8, 9] := by
   rw [lkSeg_wires_at_d2]; decide
 
-/-! ### §5c ★★★★★★ THE CIRCUIT SIDE, AT THE SAME POINT — the SELF-RECURSIVE gadget ELABORATES,
-    and the record slots it writes are the SAME three wires.
+/-! ### §5c The circuit side, at the same point — the self-recursive gadget elaborates,
+    and the record slots it writes are the same three wires.
 
-★ **THE `.call` IS NOT THE BLOCKER.**  `Circ.toBaseCom` refuses an un-inlined `.call`, but at a
+**THE `.call` IS NOT THE BLOCKER.**  `Circ.toBaseCom` refuses an un-inlined `.call`, but at a
 CONCRETE `d` `elabAt` resolves BOTH recursive calls; `isGround` is `true` from fuel 13 (`d = 1`),
 19 (`d = 2`), 25 (`d = 3`).
 
-⚠⚠⚠ **AND `comReady` IS THE WRONG READINESS TEST — SEE §5c′.** -/
+**AND `comReady` IS THE WRONG READINESS TEST — SEE §5c′.** -/
 
 def aenvT : ArrEnv := [("T", fun _ => 1)]
 
@@ -635,7 +335,7 @@ def cifLits : Circ → List Nat
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => cifLits b
   | _                                                            => []
 
-/-! ### §5c′ ⚠⚠⚠ A FINDING — **`comReady = true` IS NOT A WITNESS THAT ELABORATION FINISHED.**
+/-! ### §5c′ A finding — `comReady = true` is not a witness that elaboration finished.
 
 `Circ.comReady` (`GateLangLower.lean:49`) is only "no `.call`, no `.prim`".  `Circ.instantiate`'s
 `| 0, _, c => c` arm returns a fuel-starved subterm RAW, and a raw `measure`/`H`/`X` passes
@@ -647,20 +347,20 @@ MEASURED GAP on this gadget, `comReady` vs `isGround`: `d=1` **7 vs 13**, `d=2` 
 `d=3` **19 vs 25** — six fuel levels every time.  In that window the `d=1` elaborate is call-free
 and contains `measure (ancBase + (d-1)) ↦ (cb + 2^d) - 2` with `ancBase`, `d`, `cb` FREE. -/
 
-/-- ⚠⚠ **THE GAP, COMPILED.**  At fuel 7 the `d = 1` body is `comReady` — so `toBaseCom` does NOT
+/-- **THE GAP, COMPILED.**  At fuel 7 the `d = 1` body is `comReady` — so `toBaseCom` does NOT
     refuse it — and it is NOT ground. -/
 theorem lkSeg_comReady_is_not_ground :
     (elabAt lkGadgets aenvT 7 env1 lkSegBody).comReady = true
       ∧ isGround (elabAt lkGadgets aenvT 7 env1 lkSegBody) = false := ⟨rfl, rfl⟩
 
-/-- ⚠⚠ …and the damage is exactly the record slot: at fuel 7 NO `measure` carries a literal record
+/-- …and the damage is exactly the record slot: at fuel 7 NO `measure` carries a literal record
     index (the one measurement is still the symbolic `(cb + 2^d) - 2`), while the GROUND term at
     fuel 13 records to wire `5`. -/
 theorem lkSeg_symbolic_record_at_comReady_fuel :
     recLits (elabAt lkGadgets aenvT 7 env1 lkSegBody) = []
       ∧ recLits (elabAt lkGadgets aenvT 13 env1 lkSegBody) = [5] := ⟨by decide, by decide⟩
 
-/-- ⚠⚠⚠ **AND HERE IS THE WIRE IT WOULD LAND ON.**  `Circ.toBaseCom` evaluates that surviving
+/-- **AND HERE IS THE WIRE IT WOULD LAND ON.**  `Circ.toBaseCom` evaluates that surviving
     `GExpr` in whatever `VarEnv` it is handed; at the empty env — the shape used all over
     `Arithmetic/Corpus/*` — `lkRecSlot` is `(0 + 2^0) - 2 = 0` by `Nat` monus.  The record would be
     written to WIRE 0, which at this layout is `addrBase`. -/
@@ -672,21 +372,21 @@ theorem lkSeg_ground_fuel :
     isGround (elabAt lkGadgets aenvT 18 env2 lkSegBody) = false
       ∧ isGround (elabAt lkGadgets aenvT 19 env2 lkSegBody) = true := ⟨rfl, rfl⟩
 
-/-- ★★★★★★ **THE CIRCUIT WRITES EXACTLY `[7,8,9]`, AND READS EXACTLY `[7,8,9]`** — `2^d - 1 = 3`
+/-- **THE CIRCUIT WRITES EXACTLY `[7,8,9]`, AND READS EXACTLY `[7,8,9]`** — `2^d - 1 = 3`
     record wires at `cb = 7`, the same list `lkSeg_restWires_at_d2` computes from the SPEC.
-    ⚠ At the GROUND fuel 19, not at the `comReady` fuel 13 (where it is `[7,9]`). -/
+    At the GROUND fuel 19, not at the `comReady` fuel 13 (where it is `[7,9]`). -/
 theorem lkSeg_recLits_at_d2 :
     recLits (elabAt lkGadgets aenvT 19 env2 lkSegBody) = [7, 8, 9] := by decide
 
 theorem lkSeg_cifLits_at_d2 :
     cifLits (elabAt lkGadgets aenvT 19 env2 lkSegBody) = [7, 8, 9] := by decide
 
-/-- ⚠ …and the `comReady` fuel really does give a DIFFERENT, SHORTER record list — this is the
+/-- …and the `comReady` fuel really does give a DIFFERENT, SHORTER record list — this is the
     defect above, on the row this lane is about. -/
 theorem lkSeg_comReady_fuel_loses_a_record_wire :
     recLits (elabAt lkGadgets aenvT 13 env2 lkSegBody) = [7, 9] := by decide
 
-/-- ★★★★ …and at `d = 1` the band is ONE wire (`satisfiesKetStab_of_two_branches`'s regime),
+/-- …and at `d = 1` the band is ONE wire (`satisfiesKetStab_of_two_branches`'s regime),
     at `d = 3` it is SEVEN — `2^d - 1` wide, so the two-branch driver covers only the smallest
     instance of this block and the LIST driver is what the rest needs. -/
 theorem lkSeg_recLits_grows :
@@ -695,14 +395,14 @@ theorem lkSeg_recLits_grows :
       ∧ (recLits (elabAt lkGadgets aenvT 25 env3 lkSegBody)).length = 7 :=
   ⟨by decide, by decide, by decide⟩
 
-/-! ### §5d ★★★★★★★ THE ROW, REDUCED TO ONE CIRCUIT FACT
+/-! ### §5d The row, reduced to one circuit fact
 
 Everything SPEC-side is discharged: the parse, the three-deep `∀` prefix, the `none` dispatch, the
 rest-wire set and the marginal obligation.  What is left is a statement purely about the CIRCUIT,
 and it is exactly the shape the simulation measured — the run is the EIGHT-branch mixture over the
 three record wires of a common core, and eight copies of that core are the target.
 
-⚠ THIS IS A REDUCTION, NOT THE ROW.  `h` is a hypothesis and nothing here proves it. -/
+THIS IS A REDUCTION, NOT THE ROW.  `h` is a hypothesis and nothing here proves it. -/
 
 noncomputable def inVec (jy ju : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ :=
   Assertion.toVec lkDefs 64 (ctxAt jy ju g) 10 lkSegPre
@@ -710,29 +410,21 @@ noncomputable def inVec (jy ju : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) 
 noncomputable def outVec (jy ju : Nat) (g : ℕ → ℂ) : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ :=
   Ket.toVec lkDefs 64 (ctxAt jy ju g) 10 lkSegKet
 
-/-! ⚠⚠⚠ **TWO THEOREMS WERE DELETED FROM HERE ON 2026-08-25: THEY WERE VACUOUS.**
+/-! The `unaryQROMSegCoh` row at `d = 2` is reduced to a run hypothesis in
+`SegCohD2.lkSeg_row_at_d2_of_run_bounded`, whose hypothesis is restricted to `∀ jy < 4, ∀ ju < 2`,
+the bounds of `specTriple`'s prefix `∀ y < 2^W . ∀ u < 2 . ∀α`.  The bounds are needed: the
+`assumes` writes `|u⟩_q[ctlW]` — one wire — so it only sees `Nat.testBit u 0`, while the `ensures`
+writes `|xorLow(W, y, u*T[…])⟩`, which reads bit 1 of `u` too.  So `inVec jy 0 g = inVec jy 2 g`
+exactly while the two targets differ, and the unbounded hypothesis has no model:
+`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable` proves `∀ C, ¬ h`.  The bounded form costs two
+arithmetic facts (`lkSeg_ybound`, `lkSeg_ubound`); on that range the equation holds numerically
+against the real lowering (worst residual `1.8e-16` over 40 points and `3.1e-15` over 240
+random-complex-α points).
 
-`lkSeg_row_at_d2_of_branches` and `lkSeg_row_at_d2_of_run` reduced the `unaryQROMSegCoh` row at
-`d = 2` to a hypothesis quantified `∀ (jy ju : Nat)` — **UNBOUNDED**, because their proofs opened
-`specTriple`'s prefix with `intro jy _ ju _ g` and THREW THE BOUNDS AWAY. `specTriple`'s prefix is
-`∀ y < 2^W . ∀ u < 2 . ∀α`.
+An anti-vacuity witness must be about the whole hypothesis: `lkSeg_branch_core_always_exists`
+below witnesses only its second conjunct. -/
 
-That is not a cosmetic slip. The `assumes` writes `|u⟩_q[ctlW]` — ONE wire — so it only ever sees
-`Nat.testBit u 0`, while the `ensures` writes `|xorLow(W, y, u*T[…])⟩`, which reads bit 1 of `u`
-too. So `inVec jy 0 g = inVec jy 2 g` EXACTLY, while the two targets differ by `1.25e-01`:
-the hypothesis pinned one channel output against two different targets and **no `C` satisfied it**.
-`SegCohD2.lkSeg_run_hypothesis_is_unsatisfiable` PROVES `∀ C, ¬ h`, axiom-clean.
-
-✅ The replacement is `SegCohD2.lkSeg_row_at_d2_of_run_bounded` — identical conclusion, hypothesis
-restricted to `∀ jy < 4, ∀ ju < 2`. It costs exactly two arithmetic facts (`lkSeg_ybound`,
-`lkSeg_ubound`), and on that range the equation is TRUE against the REAL lowering: worst residual
-`1.8e-16` over 40 points and `3.1e-15` over 240 random-complex-α points, with eleven controls.
-
-★ THE LESSON, AND IT COST A COMMIT: this file shipped `lkSeg_branch_core_always_exists` as its
-anti-vacuity check — but that only witnessed the SECOND CONJUNCT of the hypothesis, not that the
-hypothesis as a whole had a MODEL. **An anti-vacuity witness must be about the WHOLE hypothesis.** -/
-
-/-- ⚠ **THE SECOND CONJUNCT CARRIES NO CONTENT ON ITS OWN** — `A := ¼·2⁻¹ · target` solves it for
+/-- **THE SECOND CONJUNCT CARRIES NO CONTENT ON ITS OWN** — `A := ¼·2⁻¹ · target` solves it for
     any target whatsoever.  So `h` above is an equation on `C` ALONE, and the reduction has not
     hidden an unsatisfiable side condition (`unsatisfiable-hypothesis-passes-every-gate`). -/
 theorem lkSeg_branch_core_always_exists (M : DensityMat 10) :
@@ -756,10 +448,9 @@ theorem lkSeg_branch_core_always_exists (M : DensityMat 10) :
 
 end FormalRV.Examples.Lookup.ListDriverLane
 
-/-! ## §6 ⚠⚠ THE SAME GAP ON A SHIPPED LANE — **MOVED TO THE LANE IT IS ABOUT**
+/-! ## §6 The same gap on Grover
 
-§5c′ found that `comReady = true` is not a witness that elaboration finished.  The same gap is on
-`Grover.prog`'s shipped readiness pin (three fuel short), and that finding is about Grover, not
-Lookup — so it lives beside `Grover.prog`, as
-`FormalRV/QParamSpec/Basis/Grover/FuelPin.lean` (`grover_comReady_is_not_ground`, and
-`grover_shipped_fuel_is_ground` discharging it).  Grover itself is SAFE. -/
+§5c′ shows that `comReady = true` is not a witness that elaboration finished.  The same gap is on
+`Grover.prog`'s readiness pin (three fuel short); it is in `FormalRV/Examples/Grover/FuelPin.lean`
+(`grover_comReady_is_not_ground`, with `grover_shipped_fuel_is_ground` showing Grover's own fuel is
+ground). -/

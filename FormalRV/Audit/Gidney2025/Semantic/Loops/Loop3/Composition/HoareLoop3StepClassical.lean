@@ -1,8 +1,14 @@
-import FormalRV.QParamSpec.Hoare.RecordMeasurementFrame
+import FormalRV.QParamSpec.Hoare.Record.RecordMeasurementFrame
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Parameters
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3CoherentCopies
 
-/-! The actual third-step tail makes its saved record classical for every full input state. -/
+/-!
+# Classical saved record of the third-step tail
+
+The actual third-step tail makes its saved record classical for every full input state. `release_classical`
+and `back_classical` treat the release and add-back stages, and `command_classical` the whole tail; only the
+measurement and its untouched record are used, while active data uses source rows.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -15,13 +21,14 @@ open FormalRV.QParamSpec.BasisRail (strideWires)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open HoareLoop3LookupContract (StepLayout)
 open HoareLoop3A2Lowering
+open HoareLoop3CopyContract (copyC)
 open RecordPartition RecordMeasurementFrame
 
 theorem release_classical (dim flag rec : Nat) (hr : rec < dim) (hne : rec ≠ flag)
     (rho : DensityMat dim) :
     ClassicalOn dim rec 1 (c_eval (ModAddBackRow.releaseCell dim flag rec) rho) := by
   simp only [ModAddBackRow.releaseCell, c_eval_useq]
-  exact classical_meas rec hr _ _ (.embedU _ ((BaseUCom.fresh_X _ _).mp hne)) .cskip _
+  exact meas_classical hr (.embedU _ ((BaseUCom.fresh_X _ _).mp hne)) .cskip _
 
 theorem back_classical (v : String → Nat) (h : StepLayout v)
     (rho : DensityMat (v "dim")) :

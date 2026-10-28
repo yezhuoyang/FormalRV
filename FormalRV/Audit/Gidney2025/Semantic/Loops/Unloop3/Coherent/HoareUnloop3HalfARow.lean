@@ -1,11 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3HalfATrips
 
 /-!
-The coherent `gUnloop3HalfA` source row, proved at the lowered half from the parsed
-`gUnloop3Step` row at every trip (`HoareUnloop3StepCells.source_row_closed`, no premise). The
-half's parsed families are read at the `l3Defs` `define` table (`u3Acc` evaluated by its
-recursion; `lookupVal`, `modAddBackVal` and `bit` transported from the production table on the
-names they reach).
+# Coherent gUnloop3HalfA source row
+
+This module proves the coherent `gUnloop3HalfA` source row at the lowered half from the parsed `gUnloop3Step`
+row at every trip (`HoareUnloop3StepCells.source_row_closed`, no premise). The half's parsed families are read
+at the `l3Defs` `define` table (`u3Acc` evaluated by its recursion, `u3Acc_value`; `lookupVal`,
+`modAddBackVal` and `bit` transported from the production table on the names they reach). `ha_in_vector` and
+`ha_out_vector` read the families, and `ha_blockAt`, `ha_block` and `ha_source_row` are the row at one
+amplitude table, over its parsed binder, and at the lowered half.
 -/
 
 set_option autoImplicit false
@@ -26,8 +29,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bindValues bind_values)
-open HoareUnloop3StepCells (bandWidth widthE lkE ellE relE addrBand ppBand carryBand flagBand
-  rail0Band rail1Band)
+open HoareUnloop3StepCells (bandWidth widthE lkE ellE relE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3HalfLowering (trip)
 open HoareUnloop3HalfCells (jS slotAS)
@@ -57,8 +59,8 @@ theorem lookupVal_l3 (tanf : Nat → Nat) (a W T addr F : Nat) (c : Ctx)
   rw [← evalF_defEnv_congr gDefs l3Defs tabNames tab_agree tab_closed _ _
     (by intro x hx; simp [SExpr.appsOf] at hx; simp [tabNames, hx]) c]
   exact AnfFold.lookupVal_value_at tanf a W T addr F c harr _ _ _ _
-    (fun f ↦ valN_lit _ _ _ _) (fun f ↦ valN_lit _ _ _ _) (fun f ↦ valN_lit _ _ _ _)
-    (fun f ↦ valN_lit _ _ _ _)
+    (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _)
+    (fun f ↦ evalF_lit_any _ _ _ _)
 
 def mbNames : List String := ["modAddBackVal", "bit"]
 
@@ -79,8 +81,8 @@ theorem modAddBack_l3 (F : Nat) (c : Ctx) (J P b : Nat) :
       ((ModAddBackRow.modAddBackValNat J P b : Nat) : ℂ) := by
   rw [← evalF_defEnv_congr gDefs l3Defs mbNames mb_agree mb_closed _ _
     (by intro x hx; simp [SExpr.appsOf] at hx; simp [mbNames, hx]) c]
-  exact ModAddBackRow.gModAddBackVal_value F c _ _ _ J P b (valN_lit _ _ _ _) (valN_lit _ _ _ _)
-    (valN_lit _ _ _ _)
+  exact ModAddBackRow.gModAddBackVal_value F c _ _ _ J P b (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 theorem result_eq_mab (ell P b : Nat) (hl : 1 ≤ ell) :
     HoareModAddBackChain.result ell P b = ModAddBackRow.modAddBackValNat (ell - 1) P b := by
@@ -101,12 +103,6 @@ theorem tA_trip (v : String → Nat) (n : Nat) (hn : n < v "W3b") :
   have e : (v "W3a" - 1 - v "u2") * (2 * v "W3b") + v "W3b" - 1 - n =
       (v "W3a" - 1 - v "u2") * (2 * v "W3b") + (v "W3b" - 1 - n) := by omega
   rw [e]; ring
-
-theorem evalF_iteCmp (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
-    SExpr.evalF de f c (.iteCmp op l r a b) =
-      if cmpHolds op (SExpr.evalF de f c l) (SExpr.evalF de f c r) then SExpr.evalF de f c a
-      else SExpr.evalF de f c b := by
-  cases f <;> simp only [SExpr.evalF]
 
 /-- The body context of one `u3Acc` call. -/
 def u3Ctx (c : Ctx) (vals : List ℂ) : Ctx :=
@@ -133,7 +129,7 @@ theorem u3Acc_body :
         body := .iteCmp .eq (.var "n") (.lit 0) (.var "a0")
           (.app "modAddBackVal" [.var "lW", .var "md", sumE]) }) := rfl
 
-/-- ★ `u3Acc(n, …)` at the `l3Defs` table is the half's accumulator after `n` trips. -/
+/-- `u3Acc(n, …)` at the `l3Defs` table is the half's accumulator after `n` trips. -/
 theorem u3Acc_value (v : String → Nat) (tanf : Nat → Nat) (x r F : Nat) (hl : 1 ≤ v "ell") :
     ∀ n, n ≤ v "W3b" → ∀ (c : Ctx) (args : List SExpr),
       (∀ j, c.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ)) →
@@ -147,7 +143,7 @@ theorem u3Acc_value (v : String → Nat) (tanf : Nat → Nat) (x r F : Nat) (hl 
     set K := AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3"))
     rw [show F + 2 * 0 + K + 4 = (F + 2 * 0 + K + 3) + 1 by omega,
       evalF_app_any l3Defs _ c "u3Acc" "u3Acc" args _ u3Acc_body, hargs]
-    rw [evalF_iteCmp]
+    rw [evalF_iteCmp_any]
     simp [SExpr.evalF, Ctx.lookupVar, cmpHolds, accN]
   | n + 1, hn, c, args, harr, hargs => by
     set K := AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) with hK
@@ -169,38 +165,38 @@ theorem u3Acc_value (v : String → Nat) (tanf : Nat → Nat) (x r F : Nat) (hl 
     have vx := hvar "x" x (by simp [hc', u3Ctx, Ctx.lookupVar])
     have vr := hvar "r" r (by simp [hc', u3Ctx, Ctx.lookupVar])
     have harr' : ∀ j, c'.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ) := harr
-    rw [evalF_iteCmp, vn, valN_lit,
+    rw [evalF_iteCmp_any, vn, evalF_lit_any,
       if_neg (by simp [cmpHolds]; exact_mod_cast Nat.succ_ne_zero n)]
     set g := F + 2 * n + K + 4 with hg
     have hsub1 (f : Nat) : SExpr.evalF l3Defs f c' ((SExpr.var "n").sub (.lit 1)) = (n : ℂ) := by
-      have := valN_sub l3Defs f c' _ _ _ _ (vn f) (valN_lit _ _ _ 1) (by omega)
+      have := valN_sub l3Defs f c' _ _ _ _ (vn f) (evalF_lit_any _ _ _ 1) (by omega)
       simpa using this
     have hkk (f : Nat) : SExpr.evalF l3Defs f c' kkE = ((v "W3b" - 1 - n : Nat) : ℂ) :=
-      valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vW f) (valN_lit _ _ _ 1) (by omega))
+      valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vW f) (evalF_lit_any _ _ _ 1) (by omega))
         (hsub1 f) (by omega)
     have hpw (f : Nat) : SExpr.evalF l3Defs f c' ((SExpr.lit 2).pow (.var "wW")) =
-        ((2 ^ v "w3" : Nat) : ℂ) := valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vw f)
+        ((2 ^ v "w3" : Nat) : ℂ) := valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vw f)
     have hT (f : Nat) : SExpr.evalF l3Defs f c' ((SExpr.var "tB").add (((SExpr.lit 2).mul kkE).mul
         ((SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "wW"))))) =
         ((trip v false n "tOff" : Nat) : ℂ) := by
       rw [← tA_trip v n hk]
-      exact valN_add _ _ _ _ _ _ _ (vt f) (valN_mul _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (hkk f))
-        (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+      exact evalF_add_nat _ _ _ _ _ _ _ (vt f) (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (hkk f))
+        (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
           (vw f))))
     have hA (f : Nat) : SExpr.evalF l3Defs f c' ((((SExpr.var "r").shr (kkE.mul (.var "wW"))).mod
         ((SExpr.lit 2).pow (.var "wW"))).add (((SExpr.lit 2).pow (.var "wW")).mul (.var "x"))) =
         ((winR v n r + 2 ^ v "w3" * x : Nat) : ℂ) := by
       unfold winR
-      exact valN_add _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ (vr f)
-        (valN_mul _ _ _ _ _ _ _ (hkk f) (vw f))) (hpw f) (Nat.two_pow_pos _))
-        (valN_mul _ _ _ _ _ _ _ (hpw f) (vx f))
+      exact evalF_add_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ (vr f)
+        (evalF_mul_nat _ _ _ _ _ _ _ (hkk f) (vw f))) (hpw f) (Nat.two_pow_pos _))
+        (evalF_mul_nat _ _ _ _ _ _ _ (hpw f) (vx f))
     have hargsL (f : Nat) : lkArgs.map (SExpr.evalF l3Defs f c') =
         [SExpr.lit (2 * v "w3"), .lit (v "ell" + 1), .lit (trip v false n "tOff"),
           .lit (winR v n r + 2 ^ v "w3" * x)].map (SExpr.evalF l3Defs f c') := by
-      simp only [lkArgs, List.map_cons, List.map_nil, valN_lit, hT, hA]
-      rw [valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vw f),
-        valN_add _ _ _ _ _ _ _ (vl f) (valN_lit _ _ _ 1)]
+      simp only [lkArgs, List.map_cons, List.map_nil, evalF_lit_any, hT, hA]
+      rw [evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vw f),
+        evalF_add_nat _ _ _ _ _ _ _ (vl f) (evalF_lit_any _ _ _ 1)]
     have hL : SExpr.evalF l3Defs g c' (.app "lookupVal" lkArgs) =
         ((AnfFold.anfFoldN tanf (2 * v "w3") (v "ell" + 1) (trip v false n "tOff")
           (winR v n r + 2 ^ v "w3" * x) (2 ^ (2 * v "w3")) : Nat) : ℂ) := by
@@ -215,15 +211,15 @@ theorem u3Acc_value (v : String → Nat) (tanf : Nat → Nat) (x r F : Nat) (hl 
     have hS : SExpr.evalF l3Defs g c' sumE = (((accN v tanf x r n +
         AnfFold.anfFoldN tanf (2 * v "w3") (v "ell" + 1) (trip v false n "tOff")
           (winR v n r + 2 ^ v "w3" * x) (2 ^ (2 * v "w3"))) % 2 ^ (v "ell" + 1) : Nat) : ℂ) :=
-      valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hR hL)
-        (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_add _ _ _ _ _ _ _ (vl g)
-          (valN_lit _ _ _ 1))) (Nat.two_pow_pos _)
+      valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hR hL)
+        (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (evalF_add_nat _ _ _ _ _ _ _ (vl g)
+          (evalF_lit_any _ _ _ 1))) (Nat.two_pow_pos _)
     rw [show F + 2 * (n + 1) + K + 3 = g + 1 by omega,
       FormalRV.Examples.Lookup.LookupGeneric.evalF_app_congr l3Defs _ c' "modAddBackVal" _
         [.lit (v "ell" - 1 + 1), .lit (v "modulus"), .lit ((accN v tanf x r n +
           AnfFold.anfFoldN tanf (2 * v "w3") (v "ell" + 1) (trip v false n "tOff")
             (winR v n r + 2 ^ v "w3" * x) (2 ^ (2 * v "w3"))) % 2 ^ (v "ell" + 1))] (by
-        simp only [List.map_cons, List.map_nil, valN_lit, vl, vm, hS]
+        simp only [List.map_cons, List.map_nil, evalF_lit_any, vl, vm, hS]
         rw [show v "ell" - 1 + 1 = v "ell" by omega]),
       show g + 1 = (F + 2 * n + K + 3) + 2 by omega, modAddBack_l3, accN,
       result_eq_mab _ _ _ hl]
@@ -257,15 +253,15 @@ theorem ha_vector (fl : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
   have h1 (z : Nat) := bind_values c v hv "z" z
   have h2 (z x : Nat) := bind_values _ _ (h1 z) "x" x
   unfold haFam
-  rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ 2)
+  rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
     (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [hIdx, Finset.sum_product]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
-  rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ 2)
+  rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
     (valN_var _ _ _ _ _ (by simpa [bindValues] using h1 z "w3")))]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
-  rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ 2)
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "W3b"))
+  rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "W3b"))
       (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "w3"))))]
   refine Finset.sum_congr rfl (fun r hr ↦ ?_)
   exact hbody (z, x, r) (by simp_all [hIdx])
@@ -275,12 +271,12 @@ theorem ha_amp (fl : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVa
     SExpr.evalF l3Defs fl (hmCtx c p) (.amp "α" haIdx) = c.lookupAmp "α" (hEnc v p) := by
   have hw := hm_values c v hv p
   have vv (s : String) := valN_var l3Defs fl _ s _ (hw s)
-  have lit (n : Nat) := valN_lit l3Defs fl (hmCtx c p) n
+  have lit (n : Nat) := evalF_lit_any l3Defs fl (hmCtx c p) n
   have hi : SExpr.evalF l3Defs fl (hmCtx c p) haIdx = ((hmVals v p "z" + 2 ^ hmVals v p "dim" *
       (hmVals v p "x" + 2 ^ hmVals v p "w3" * hmVals v p "r") : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv "z") (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "dim")) (valN_add _ _ _ _ _ _ _ (vv "x")
-        (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w3")) (vv "r"))))
+    evalF_add_nat _ _ _ _ _ _ _ (vv "z") (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "dim")) (evalF_add_nat _ _ _ _ _ _ _ (vv "x")
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w3")) (vv "r"))))
   rw [evalF_amp, hi, toN_natCast]
   simp [hEnc, hmVals, bindValues, hmCtx, lookupAmp_withVar]
 
@@ -294,7 +290,7 @@ theorem ha_bands (fl : Nat) (cc : Ctx) (w : String → Nat) (hw : ∀ s, cc.look
     dlogWinBand.wires l3Defs fl cc = strideWires (dlogLo w) 3 (w "w3") ∧
     resBand.wires l3Defs fl cc = strideWires (w "resBase" + 1) 3 (w "W3b" * w "w3") ∧
     addrBand.wires l3Defs fl cc = strideWires (w "addrBase") 1 (2 * w "w3") ∧
-    ppBand.wires l3Defs fl cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) ∧
+    HoareLoop3StepWriters.productBand.wires l3Defs fl cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) ∧
     rail0Band.wires l3Defs fl cc = strideWires (w "helpBase") 3 (w "ell" + 1) ∧
     rail1Band.wires l3Defs fl cc = strideWires (w "helpBase" + 1) 3 (w "ell" + 1) ∧
     carryBand.wires l3Defs fl cc = strideWires (w "helpBase" + 2) 3 (w "ell" + 1) ∧
@@ -302,14 +298,14 @@ theorem ha_bands (fl : Nat) (cc : Ctx) (w : String → Nat) (hw : ∀ s, cc.look
     halfBand.wires l3Defs fl cc = strideWires (w "cb") 1 (hEnd w - w "cb") ∧
     slotBand.wires l3Defs fl cc = [slotA w] := by
   have vv (s : String) := valN_var l3Defs fl cc s (w s) (hw s)
-  have lit (n : Nat) := valN_lit l3Defs fl cc n
+  have lit (n : Nat) := evalF_lit_any l3Defs fl cc n
   have hjv : SExpr.evalF l3Defs fl cc jS = ((w "W3a" - 1 - w "u2" : Nat) : ℂ) :=
     valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 1) (by omega)) (vv "u2")
       (by omega)
   have hhe : SExpr.evalF l3Defs fl cc halfEndE = ((hEnd w : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _ (vv "W3b") (widthE_l3 fl cc w hw))
+    evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (widthE_l3 fl cc w hw))
   have hp2 := valN_pow l3Defs fl cc _ _ 2 (2 * w "w3") (lit 2)
-    (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))
   have strided (lo hi : SExpr) (a n : Nat) (hlo : SExpr.evalF l3Defs fl cc lo = (a : ℂ))
       (hhi : SExpr.evalF l3Defs fl cc hi = ((a + 3 * n : Nat) : ℂ)) :
       (Band.strided .q lo hi (.lit 3)).wires l3Defs fl cc = strideWires a 3 n := by
@@ -319,40 +315,40 @@ theorem ha_bands (fl : Nat) (cc : Ctx) (w : String → Nat) (hw : ∀ s, cc.look
   · simpa using wires_range_q l3Defs fl cc _ _ 0 (w "dim") (lit 0) (vv "dim")
   · simpa using wires_range_q l3Defs fl cc _ _ 0 (w "cb") (lit 0) (vv "cb")
   · exact wires_range_q l3Defs fl cc _ _ _ _ hhe (vv "dim")
-  · apply strided _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_mul _ _ _ _ _ _ _ hjv (vv "w3")))) (lit 1))
+  · apply strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ hjv (vv "w3")))) (lit 1))
     have e : w "dlogBase" + 3 * ((w "W3a" - 1 - w "u2") * w "w3") + 1 + 3 * w "w3" =
         w "dlogBase" + 3 * ((w "W3a" - w "u2") * w "w3") + 1 := by
       rw [show w "W3a" - w "u2" = (w "W3a" - 1 - w "u2") + 1 by omega]; ring
     rw [e]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
         (vv "W3a") (vv "u2") (by omega)) (vv "w3")))) (lit 1)
-  · exact strided _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase") (lit 1))
+  · exact strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (lit 1))
       (by
         rw [show w "resBase" + 1 + 3 * (w "W3b" * w "w3") =
           w "resBase" + 3 * (w "W3b" * w "w3") + 1 by ring]
-        exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase")
-          (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3"))))
+        exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase")
+          (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3"))))
           (lit 1))
   · simpa using wires_range_q l3Defs fl cc _ _ _ (w "addrBase" + 2 * w "w3") (vv "addrBase")
-      (valN_add _ _ _ _ _ _ _ (vv "addrBase") (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3")))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")))
   · simpa using wires_range_q l3Defs fl cc _ _ _ (w "ppBase" + 2 ^ (2 * w "w3")) (vv "ppBase")
-      (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2)
-  · exact strided _ _ _ _ (vv "helpBase") (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1))))
-  · apply strided _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase") (lit 1))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2)
+  · exact strided _ _ _ _ (vv "helpBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1))))
+  · apply strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (lit 1))
     rw [show w "helpBase" + 1 + 3 * (w "ell" + 1) = w "helpBase" + 3 * (w "ell" + 1) + 1 by ring]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 1)
-  · apply strided _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase") (lit 2))
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 1)
+  · apply strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (lit 2))
     rw [show w "helpBase" + 2 + 3 * (w "ell" + 1) = w "helpBase" + 3 * (w "ell" + 1) + 2 by ring]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2)
-  · exact wires_one_q _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2))
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2)
+  · exact wires_one_q _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2))
   · exact wires_range_q l3Defs fl cc _ _ _ _ (vv "cb") hhe
-  · exact wires_one_q _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "recBase") (valN_mul _ _ _ _ _ _ _
+  · exact wires_one_q _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "recBase") (evalF_mul_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) (by omega)) (vv "W3b")))
 
 section vals
@@ -396,7 +392,7 @@ theorem ha_out_basis (fl : Nat) (c : Ctx) (v : String → Nat)
     ha_bands fl (hmCtx c p) (hmVals v p) hw hj
   have ez := valN_var l3Defs fl (hmCtx c p) "z" _ (hw "z")
   have hhe : SExpr.evalF l3Defs fl (hmCtx c p) halfEndE = ((hEnd (hmVals v p) : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "cb")) (valN_mul _ _ _ _ _ _ _
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "cb")) (evalF_mul_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (hw "W3b")) (widthE_l3 fl _ _ hw))
   have hz := valN_shr l3Defs fl (hmCtx c p) (.var "z") halfEndE _ _ ez hhe
   rw [← hLab_hm v p, ← hmv_z v p, ← hmv_x v p, ← hmv_r v p]
@@ -406,7 +402,7 @@ theorem ha_out_basis (fl : Nat) (c : Ctx) (v : String → Nat)
 /-! ### The half's row -/
 
 /-- The half row's evaluation fuel. -/
-def haFuel (F : Nat) (v : String → Nat) : Nat := tabFuel (F + 2 * v "W3b" + 7) v
+def haFuel (F : Nat) (v : String → Nat) : Nat := HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 7) v
 
 theorem ha_in_vector (fl : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : HLay v) :
@@ -429,22 +425,22 @@ theorem ha_acc_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
       SExpr.evalF l3Defs fl (hmCtx c p) (.var s) = (v s : ℂ) :=
     valN_var _ _ _ _ _ ((hw s).trans (by rw [hmv_ne v p s hs.1 hs.2.1 hs.2.2]))
   have hf : haFuel F v = (F + 6) + 2 * v "W3b" + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
-      (2 ^ (2 * v "w3")) + 4 := by unfold haFuel tabFuel; omega
+      (2 ^ (2 * v "w3")) + 4 := by unfold haFuel HoareUnloop3StepCells.rowFuel; omega
   rw [hf]
   apply u3Acc_value v (arrAt aenv "Tanf") p.2.1 p.2.2 (F + 6) (by omega) (v "W3b") le_rfl
     (hmCtx c p) _ (fun j ↦ ht j)
   set fl := (F + 6) + 2 * v "W3b" + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
     (2 ^ (2 * v "w3")) + 3
   have hj : SExpr.evalF l3Defs fl (hmCtx c p) jS = ((v "W3a" - 1 - v "u2" : Nat) : ℂ) :=
-    valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv fl "W3a" (by decide)) (valN_lit _ _ _ 1)
+    valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv fl "W3a" (by decide)) (evalF_lit_any _ _ _ 1)
       (by omega)) (vv fl "u2" (by decide)) (by omega)
   have htA : SExpr.evalF l3Defs fl (hmCtx c p) tAE = ((tA v : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv fl "tOff" (by decide)) (valN_mul _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ hj
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv fl "W3b" (by decide)))))
+    evalF_add_nat _ _ _ _ _ _ _ (vv fl "tOff" (by decide)) (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ hj
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv fl "W3b" (by decide)))))
       (pow2E_value l3Defs fl _ (v "w3") (vv fl "w3" (by decide))))
   simp only [accE, List.map_cons, List.map_nil, vv fl "W3b" (by decide), vv fl "w3" (by decide),
-    vv fl "ell" (by decide), vv fl "modulus" (by decide), htA, valN_lit]
+    vv fl "ell" (by decide), vv fl "modulus" (by decide), htA, evalF_lit_any]
   rw [valN_var _ _ _ _ _ ((hw "x").trans (by rw [hmv_x])),
     valN_var _ _ _ _ _ ((hw "r").trans (by rw [hmv_r]))]
 
@@ -466,14 +462,14 @@ theorem ha_wires_mem (fl : Nat) (c : Ctx) (v : String → Nat)
       ∃ p ∈ hIdx v, q ∈ Writer.wires l3Defs fl (hmCtx c p) W := by
   have h1 (z : Nat) := bind_values c v hv "z" z
   have h2 (z x : Nat) := bind_values _ _ (h1 z) "x" x
-  have e0 := valN_pow l3Defs fl c (.lit 2) (.var "dim") 2 _ (valN_lit _ _ _ _)
+  have e0 := valN_pow l3Defs fl c (.lit 2) (.var "dim") 2 _ (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hv "dim"))
   have e1 (z : Nat) := valN_pow l3Defs fl (c.withVar "z" (z : ℂ)) (.lit 2)
-    (.var "w3") 2 (v "w3") (valN_lit _ _ _ _)
+    (.var "w3") 2 (v "w3") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (by simpa [bindValues] using h1 z "w3"))
   have e2 (z x : Nat) := valN_pow l3Defs fl ((c.withVar "z" (z : ℂ)).withVar "x"
     (x : ℂ)) (.lit 2) ((SExpr.var "W3b").mul (.var "w3")) 2 (v "W3b" * v "w3")
-    (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _
+    (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "W3b"))
       (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "w3")))
   have hcast (n : Nat) : (do let j ← List.range n; pure (j : ℂ) : List ℂ) =
@@ -503,7 +499,7 @@ theorem ha_in_rest (fl : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨b0, -⟩ := ha_bands fl _ _ hw hj
   simp only [haInW, Writer.wires, List.mem_append]
   iterate 10 left
-  rw [b0, HoareLookupWriters.mem_stride1, hmv_ne v _ "dim" (by decide) (by decide) (by decide)]
+  rw [b0, FormalRV.QParamSpec.BasisRail.mem_stride1, hmv_ne v _ "dim" (by decide) (by decide) (by decide)]
   omega
 
 theorem ha_out_rest (fl : Nat) (c : Ctx) (v : String → Nat)
@@ -539,18 +535,18 @@ theorem ha_out_rest (fl : Nat) (c : Ctx) (v : String → Nat)
     obtain ⟨-, bl, bhi, -⟩ := bands (0, 0, 0)
     by_cases hq' : q < v "cb"
     · iterate 10 left
-      rw [bl, HoareLookupWriters.mem_stride1, hvv _ "cb" (by decide) (by decide) (by decide)]
+      rw [bl, FormalRV.QParamSpec.BasisRail.mem_stride1, hvv _ "cb" (by decide) (by decide) (by decide)]
       omega
     · iterate 9 left
       right
-      rw [bhi, HoareLookupWriters.mem_stride1, ehE, hvv _ "dim" (by decide) (by decide)
+      rw [bhi, FormalRV.QParamSpec.BasisRail.mem_stride1, ehE, hvv _ "dim" (by decide) (by decide)
         (by decide)]
       unfold hEnd at *
       omega
   · rintro ⟨hlo, hhi⟩ ⟨p, _, hmem⟩
     obtain ⟨-, bl, bhi, bd, br, ba, bp, b0r, b1r, b2r, bf, -, bs⟩ := bands p
     rw [bl, bhi, bd, br, ba, bp, b0r, b1r, b2r, bf, bs, ehE, edl, esl, efl] at hmem
-    simp only [HoareLookupWriters.mem_stride1, HoareConstAddCoherent.mem_strideWires,
+    simp only [FormalRV.QParamSpec.BasisRail.mem_stride1, mem_strideWires,
       List.mem_singleton, hvv p "cb" (by decide) (by decide) (by decide),
       hvv p "dim" (by decide) (by decide) (by decide),
       hvv p "w3" (by decide) (by decide) (by decide),
@@ -602,7 +598,7 @@ theorem ha_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
   intro g hr
   exact ha_blockAt F _ v aenv tb hv ht hb hr
 
-/-- ★★ The coherent `gUnloop3HalfA` source row at the lowered half, from the proved
+/-- The coherent `gUnloop3HalfA` source row at the lowered half, from the proved
 parsed `gUnloop3Step` row at every trip; no premise. -/
 theorem ha_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))

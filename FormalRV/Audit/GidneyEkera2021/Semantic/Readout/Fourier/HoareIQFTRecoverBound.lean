@@ -2,11 +2,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBoun
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverOutcome
 
 /-!
-The recoverable-outcome bound for the PURE readout state, at the vector level:
-`pure_iqft_selected_ge_sixteenth` with the recoverable event of Ekerå's lattice step in place of
-the good pair. The ideal two-coset reference reads a recoverable outcome with probability at least
-`1 − ehTail` (`ideal_iqft_recoverable_ge`); the arithmetic vector is within `2√δ` of it on every
-event, `δ = 2·mults·count/2^cm` (`pure_isometry_event_error`), and the padding guard
+# The recoverable-outcome bound for the pure readout state
+
+This module proves `pure_iqft_selected_ge_recoverable`: `pure_iqft_selected_ge_sixteenth` with the
+recoverable event of Ekerå's lattice step in place of the good pair, at the vector level. The ideal
+two-coset reference reads a recoverable outcome with probability at least `1 − ehTail`
+(`ideal_iqft_recoverable_ge`); the arithmetic vector is within `2√δ` of it on every event,
+`δ = 2·mults·count/2^cm` (`pure_isometry_event_error`); and the padding guard
 `4^{B+1}·2·mults·count ≤ 2^cm` makes `2√δ ≤ 2^{-B}` (`Recover.two_sqrt_error_le_pow`).
 -/
 
@@ -24,7 +26,7 @@ open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail two_sqrt_error_le_pow
 open HoareModExpError HoareArithmeticReference HoareCosetIQFT HoareIQFTIsometry
 open HoareIdealOutcome SemanticProof
 
-/-- ★★★ **The parsed inverse QFT on the actual arithmetic vector reads a recoverable outcome with
+/-- **The parsed inverse QFT on the actual arithmetic vector reads a recoverable outcome with
 probability at least `1 − ehTail − 2^{-B}`.** Only numeric, table, factorization and period
 premises appear. -/
 theorem pure_iqft_selected_ge_recoverable

@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactIsTheCompilation
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 import FormalRV.Descent.Passes.CczLeaf.CliffordT
-import FormalRV.Descent.Passes.GroundAdmit
+import FormalRV.Descent.Passes.Ground.GroundAdmit
 
 /-!
 # `Gidney2025.qppm` means `Gidney2025.prog`
@@ -41,7 +41,7 @@ theorem source_shift_free :
       g25SourceGadgets.all (fun d ↦ rawShiftFree d.body) = true := by
   decide +kernel
 
-/-- ★ What the transport reads of an artifact `A` and its source (gadgets `SG`, program `SP`): the
+/-- What the transport reads of an artifact `A` and its source (gadgets `SG`, program `SP`): the
 artifact is the pass chain's compilation of the source, the library is well formed with no
 captured global, and no source body uses a raw shift. -/
 structure ArtifactPins (SG : GadgetEnv) (SP : Circ) (A : QppmFile) : Prop where
@@ -54,7 +54,7 @@ structure ArtifactPins (SG : GadgetEnv) (SP : Circ) (A : QppmFile) : Prop where
 theorem g25_pins : ArtifactPins g25SourceGadgets g25SourceProgram g25Artifact :=
   ⟨gadgets_are_the_compilation, program_is_the_compilation, source_gadgets_ok, source_shift_free⟩
 
-/-- ★★★★★★ **`Gidney2025.qppm` means its source**, at every parameter point where the source
+/-- **`Gidney2025.qppm` means its source**, at every parameter point where the source
 is admitted: the footprint is computed at some fuel, and whenever it fits the layout, the
 artifact's channel is an observable capsule of the source's within `2·10⁻⁹` per synthesis
 request. -/

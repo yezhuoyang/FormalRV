@@ -1,8 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackEnvelope
 
 /-!
-The proposed source family's input names every physical wire. Its output forgets exactly
-the conditional adder's scratch records, retaining the deferred flag record and spectators.
+# Add-back source family's footprint
+
+This module shows that the proposed add-back source family's input names every physical wire (`wireList`,
+`writer_wires`, `family_mem`, `input_rest`) and that its output forgets exactly the conditional adder's
+scratch records, retaining the deferred flag record and spectators (`output_rest`).
 -/
 
 set_option autoImplicit false
@@ -35,24 +38,24 @@ theorem writer_wires (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   have va (n : String) := valN_var gDefs F c n (v n) (hv n)
   have ve : SExpr.evalF gDefs F c railEnd =
       ((v "base" + 3 * (v "bits" + 1) : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (va "base")
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    evalF_add_nat _ _ _ _ _ _ _ (va "base")
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
         (HoareModAddSub.width_value F (v "bits") c (hv "bits")))
   have vf : SExpr.evalF gDefs F c flagAt =
       ((v "base" + flagW (v "bits") : Nat) : ℂ) := by
     simpa only [flagW, Nat.add_assoc] using
-      valN_add gDefs F c railEnd (.lit 2) _ 2 ve (valN_lit _ _ _ _)
+      evalF_add_nat gDefs F c railEnd (.lit 2) _ 2 ve (evalF_lit_any _ _ _ _)
   have vs : SExpr.evalF gDefs F c scratchEnd = ((v "cb" + v "bits" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (va "cb") (va "bits")
+    evalF_add_nat _ _ _ _ _ _ _ (va "cb") (va "bits")
   have vr : SExpr.evalF gDefs F c recAt = ((v "cb" + v "rOff" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (va "cb") (va "rOff")
+    evalF_add_nat _ _ _ _ _ _ _ (va "cb") (va "rOff")
   have hfl := wires_one_q gDefs F c flagAt _ vf
   have hrec := wires_one_q gDefs F c recAt _ vr
   have hsc := wires_range_q gDefs F c (.var "cb") scratchEnd _ _ (va "cb") vs
   have hz0 := wires_range_q gDefs F c (.lit 0) (.var "dim") _ _
-    (valN_lit _ _ _ _) (va "dim")
+    (evalF_lit_any _ _ _ _) (va "dim")
   have hzl := wires_range_q gDefs F c (.lit 0) (.var "cb") _ _
-    (valN_lit _ _ _ _) (va "cb")
+    (evalF_lit_any _ _ _ _) (va "cb")
   have hzh := wires_range_q gDefs F c scratchEnd (.var "dim") _ _ vs (va "dim")
   cases post <;>
     simp only [writer, core, spectator, wireList, Bool.false_eq_true, if_false, if_true,
@@ -68,17 +71,17 @@ theorem mem_wireList (post : Bool) (v : String → Nat)
   have hr := h.records_fit
   cases post <;>
     simp only [wireList, Bool.false_eq_true, if_false, if_true, List.mem_append,
-      List.mem_singleton, HoareConstAddCoherent.mem_stride1,
-      HoareConstAddCoherent.mem_stride3, flagW, true_implies, false_implies, and_true] <;> omega
+      List.mem_singleton, FormalRV.QParamSpec.BasisRail.mem_stride1,
+      mem_stride3, flagW, true_implies, false_implies, and_true] <;> omega
 
 theorem family_mem (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (q : Nat) :
     q ∈ Ket.wires gDefs F c (family post) ↔ q ∈ wireList post v := by
   have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 (v "dim")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
   have hb (z : Nat) : SExpr.evalF gDefs F (c.withVar "z" (z : ℂ))
       (.pow (.lit 2) HoareModAddBackWriter.widthE) = (2 ^ (v "bits" + 1) : Nat) :=
-    valN_pow _ _ _ _ _ 2 (v "bits" + 1) (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ 2 (v "bits" + 1) (evalF_lit_any _ _ _ _)
       (HoareModAddSub.width_value F _ _ (by
         simpa [Ctx.withVar, Ctx.lookupVar] using hv "bits"))
   have hw (z b : Nat) : Writer.wires gDefs F (context c (z, b)) (writer post) =

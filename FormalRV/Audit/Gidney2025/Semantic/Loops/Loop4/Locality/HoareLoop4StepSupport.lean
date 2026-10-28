@@ -3,11 +3,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoheren
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3TopCells
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionValues
 
-/-! Fourth-step geometry, assertion cells and arithmetic label facts.
+/-!
+# Fourth-step geometry, assertion cells and arithmetic label facts
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module gives the fourth step's geometry, assertion cells and arithmetic label facts, in the namespace
+`HoareLoop4StepCells`. `Layout` and `layout` read the row's geometry from its own `requires`; the cell pieces
+(`addrC`, `ppZ`, `rail0`, `rail1`, `carryZ`, `flagC`, `resW` and the record bands `recL1` to `recRelH`) are
+placed by their `_fit` lemmas; the callee rows are read as cell triples; and `law_numeric` and `prefix_value`
+read the row's table law numerically and show that the prefix leaves the accumulator word the `ensures` names.
+It contains no proof that uses callee-body locality, and none of the claims that depended on such proofs; it
+does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -32,14 +38,14 @@ open HoareLoop4AdderReadout (recordBase nextBase next_base_value)
 open HoareLoop4LookupPrefix (tailBase tail_base_value kept extra)
 open HoareUnloop3StepCells (cellStep_of_coherent_blockAt_phase xorNN_cancel triple_conj
   exists_word mem_zeroBand_add fit_of_zeroBand zeroBand_one fit_of_word)
-open HoareUnloop3TopCells (pow3 xorNN_zero_left)
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells mem_map_range)
+open HoareUnloop3TopCells (pow3)
+open HoareTailRow (triple_lists fit_app satCells_append_iff mem_map_range)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder
 open HoareDlogTables (Tables)
 
-/-! ## §1 THE ROW'S GEOMETRY, FROM ITS OWN `requires` -/
+/-! ## §1 The row's geometry, from its own `requires` -/
 
 /-- the opening lookup's record count -/
 def lk (v : String → Nat) : Nat := 2 ^ v "w4" - v "w4" - 1
@@ -111,7 +117,7 @@ theorem geo (v : String → Nat) (h : Layout v) :
   ⟨h.pow, h.halves, h.half_pos, h.rest_pos, h.half_pow, h.rest_pow, h.prod, h.sum, h.band_dim,
     h.size⟩
 
-/-! ## §2 THE CELL PIECES -/
+/-! ## §2 The cell pieces -/
 
 /-- the address word -/
 def addrC (v : String → Nat) (a : Nat) : List (Nat × Bool) := wordCells (v "addrBase") 1 (v "w4") a
@@ -372,7 +378,7 @@ theorem resW_fit (r : Nat) : ∀ p ∈ resW v r, p.1 < v "dim" := by
 
 end fits
 
-/-! ## §3 THE CALLEE ROWS, AS CELLS TRIPLES -/
+/-! ## §3 The callee rows, as cells triples -/
 
 /-! ### the second lookup row -/
 
@@ -425,7 +431,7 @@ theorem lookup2_mem (v : String → Nat) (h : Layout v) (fresh : Bool) (addr y :
   cases fresh
   · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned,
       Bool.false_eq_true, if_false, List.append_nil, List.mem_append, strideWires,
-      List.mem_range, addrC, rail0, ppZ, mem_wordCells, mem_zeroBandCells, cl_a, cl_W,
+      List.mem_range, addrC, rail0, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, cl_a, cl_W,
       cl_posBase, cl_posStride, cl_addrBase, cl_ppBase, Nat.one_mul, false_and, or_false]
     constructor
     · rintro ⟨q, ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩), rfl⟩
@@ -437,7 +443,7 @@ theorem lookup2_mem (v : String → Nat) (h : Layout v) (fresh : Bool) (addr y :
       · exact ⟨_, Or.inl (Or.inr ⟨i, hi, rfl⟩), by rw [hP i hi]⟩
       · exact ⟨_, Or.inr ⟨i, hi, rfl⟩, by rw [hZ _ (by omega)]⟩
   · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned, if_true,
-      List.mem_append, strideWires, List.mem_range, addrC, rail0, ppZ, recL2, mem_wordCells,
+      List.mem_append, strideWires, List.mem_range, addrC, rail0, ppZ, recL2, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, cl_a, cl_W, cl_posBase, cl_posStride, cl_addrBase, cl_ppBase, cl_cb,
       HoareLookupWriters.records, lk, Nat.one_mul, true_and]
     constructor
@@ -484,7 +490,7 @@ theorem cmp_geometry (v : String → Nat) (h : Layout v) :
   unfold lk at this ⊢
   constructor <;> omega
 
-/-- ★ the comparator ROW (`gidneyCompare`'s parsed block at its placement,
+/-- the comparator ROW (`gidneyCompare`'s parsed block at its placement,
 `HoareCompareCoherent.placed` at the accumulator) read at one basis label: the two operand
 rails, the carry rail and the flag are kept, its record band is consumed -/
 theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
@@ -512,15 +518,15 @@ theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
     apply HoareCompareCoherent.lab_of_facts _ _ _ _ a b ha f
     · intro i hi
       exact hm (v "accBase" + 3 * i, a.testBit i) (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
     · intro i hi
       have := hm (v "accBase" + 1 + 3 * i, b.testBit i) (List.mem_append_left _
         (List.mem_append_left _ (List.mem_append_right _
-          ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
+          ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩))))
       simpa only [show v "accBase" + 1 + 3 * i = v "accBase" + (3 * i + 1) by omega] using this
     · intro i hi
       have := hm (v "accBase" + 2 + 3 * i, (0 : Nat).testBit i) (List.mem_append_left _
-        (List.mem_append_right _ ((mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
+        (List.mem_append_right _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨i, hi, rfl⟩)))
       simpa only [show v "accBase" + 2 + 3 * i = v "accBase" + (3 * i + 2) by omega,
         Nat.zero_testBit] using this
     · have := hm (flag v, false) (List.mem_append_right _ List.mem_cons_self)
@@ -529,11 +535,11 @@ theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
       exact hf (cmpBase v + k, false) (List.mem_append_right _
         ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩))
   · intro p hp
-    simp only [rail0, rail1, carryZ, flagC, List.mem_append, mem_wordCells,
+    simp only [rail0, rail1, carryZ, flagC, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       List.mem_singleton] at hp
     rcases hp with ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | rfl <;> dsimp only <;> omega
   · intro z _ p hp
-    simp only [rail0, rail1, carryZ, flagC, List.mem_append, mem_wordCells,
+    simp only [rail0, rail1, carryZ, flagC, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       List.mem_singleton] at hp
     rcases hp with ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | rfl
     · exact HoareCompareCoherent.lab_rail0 _ _ _ z a b ha i hi
@@ -588,7 +594,7 @@ theorem mx_geometry (v : String → Nat) (h : Layout v) (cb' : Nat)
     change i < v "f" + 1 at hi
     omega
 
-/-- ★ the readout ROW (`mxDescending`, `HoareReadoutContracts.mx_support`) at the accumulator's
+/-- the readout ROW (`mxDescending`, `HoareReadoutContracts.mx_support`) at the accumulator's
 rail 0: fresh records clear the rail -/
 theorem mx_cells (v : String → Nat) (h : Layout v) (c : Ctx) (cb' : Nat)
     (hcb : v "addrBase" ≤ cb') (hfit : cb' + (v "f" + 1) ≤ v "dim") :
@@ -599,13 +605,7 @@ theorem mx_cells (v : String → Nat) (h : Layout v) (c : Ctx) (cb' : Nat)
     (mx_geometry v h cb' hcb hfit)
 
 
-/-! ### the power products, the phase flips, the releases -/
-
-
-/-! ### the copies -/
-
-
-/-! ## §4 SPLITS -/
+/-! ## §4 Splits -/
 
 theorem pp_split (v : String → Nat) (h : Layout v) (p : Nat × Bool) :
     p ∈ ppZ v ↔ p ∈ ppLoZ v ∨ p ∈ ppHiZ v ∨ p ∈ ppRestZ v := by
@@ -644,7 +644,7 @@ theorem addr_split (v : String → Nat) (h : Layout v) (a : Nat) :
 
 theorem carry_split (v : String → Nat) (p : Nat × Bool) :
     p ∈ wordCells (v "accBase" + 2) 3 (v "f" + 2) 0 ↔ p ∈ carryZ v ∨ p ∈ flagC v := by
-  simp only [carryZ, flagC, mem_wordCells, List.mem_singleton, Nat.zero_testBit, flag,
+  simp only [carryZ, flagC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, List.mem_singleton, Nat.zero_testBit, flag,
     ModAddBackRow.flagW]
   constructor
   · rintro ⟨k, hk, rfl⟩
@@ -662,7 +662,7 @@ theorem output_split (v : String → Nat) (b : Nat) (p : Nat × Bool) :
       p ∈ flagC v ∨ p ∈ rail0 v 0 ∨ p ∈ rail1 v b ∨ p ∈ carryZ v := by
   simp only [HoareModAddBackPlacement.output, HoareModAddBackPlacement.data,
     HoareAddNoCarry.dataCellsAt, HoareAddNoCarry.dataCells, HoareAddNoCarry.rail, flagC, rail0,
-    rail1, carryZ, flag, mem_wordCells, List.mem_cons, List.mem_map, List.mem_append,
+    rail1, carryZ, flag, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, List.mem_cons, List.mem_map, List.mem_append,
     List.mem_range, List.not_mem_nil, or_false, Nat.zero_testBit]
   constructor
   · rintro (rfl | ⟨q, ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩), rfl⟩)
@@ -680,7 +680,7 @@ theorem output_split (v : String → Nat) (b : Nat) (p : Nat × Bool) :
 
 theorem pp_word_mem (v : String → Nat) (p : Nat × Bool) :
     p ∈ wordCells (v "ppBase") 1 (2 ^ v "w4") 0 ↔ p ∈ ppZ v := by
-  simp only [ppZ, mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+  simp only [ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
 
 /-- the prefix's retained cells, as the row pieces -/
 theorem kept_mem (v : String → Nat) (h : Layout v) (r a : Nat) (p : Nat × Bool) :
@@ -689,7 +689,7 @@ theorem kept_mem (v : String → Nat) (h : Layout v) (r a : Nat) (p : Nat × Boo
   simp only [addrC, resW]
   tauto
 
-/-! ## §5 THE VALUE: THE ROW'S TABLE LAW AND THE ENSURED WORD -/
+/-! ## §5 The value: the row's table law and the ensured word -/
 
 /-- the fuel at which the row's `lookupVal`/`lookup4Val` reads are meaningful -/
 def fuel (F : Nat) (v : String → Nat) : Nat :=
@@ -729,7 +729,7 @@ theorem guard_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
   ((step_guard_iff (fuel F v - 1) c v hv).mp (by
     rwa [show fuel F v - 1 + 1 = fuel F v by unfold fuel; omega])).2
 
-/-- ★ the row's own table law, read numerically: the ANF word at the step's cube is the encoded
+/-- the row's own table law, read numerically: the ANF word at the step's cube is the encoded
 subtraction operand of the logical contribution -/
 theorem law_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -750,10 +750,10 @@ theorem law_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
-  have vw (f : Nat) := valN_add gDefs f cc _ _ (v "f") 1 (vv f "f" (by decide))
-    (valN_lit _ _ _ _)
+  have vw (f : Nat) := evalF_add_nat gDefs f cc _ _ (v "f") 1 (vv f "f" (by decide))
+    (evalF_lit_any _ _ _ _)
   have he := hlaw addr (by
-    rw [valN_toN (valN_pow gDefs (fuel F v) c _ _ 2 (v "w4") (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow gDefs (fuel F v) c _ _ 2 (v "w4") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv "w4")))]
     exact ha)
   have hl := AnfFold.lookupVal_value_at tanf (v "w4") (v "f" + 1) (v "tOff") addr
@@ -782,10 +782,10 @@ theorem law_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     have : 2 ^ v "f" ≤ 2 ^ (v "f" + 1) := Nat.pow_le_pow_right (by decide) (Nat.le_succ _)
     omega
   have hr' := valN_mod gDefs (fuel F v) cc _ _ _ _
-    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "f" + 1) (valN_lit _ _ _ _) (vw _))
+    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "f" + 1) (evalF_lit_any _ _ _ _) (vw _))
       (valN_mod _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "trunc" (by decide)) hi hsub1)
         (vv _ "trunc" (by decide)) hp) hsub2)
-    (valN_pow _ _ _ _ _ 2 (v "f" + 1) (valN_lit _ _ _ _) (vw _)) (Nat.two_pow_pos _)
+    (valN_pow _ _ _ _ _ 2 (v "f" + 1) (evalF_lit_any _ _ _ _) (vw _)) (Nat.two_pow_pos _)
   change toI (SExpr.evalF gDefs (fuel F v) cc _) = toI (SExpr.evalF gDefs (fuel F v) cc _) at he
   rw [hl, hr', toI_natCast, toI_natCast] at he
   exact_mod_cast he
@@ -811,7 +811,7 @@ theorem prefix_value (F : Nat) (c : Ctx) (v : String → Nat)
       encoded v x := by
     unfold HoareLoop4LookupArithmetic.operand
     rw [HoareConstAddChain.xor_zero_mod,
-      Nat.mod_eq_of_lt (HoareLoop3StepValue.fold_lt _ _ _ _ _ _),
+      Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _),
       law_numeric F c v hv hr _ ht T hT (HoareLoop4Window.window v (v "res"))
         (Nat.mod_lt _ (Nat.two_pow_pos _))]
   rw [hop, encoded_eq_sub v (layout v (guard_of_requires F c v hv hr)) x (by omega), Nat.add_comm,
@@ -832,10 +832,7 @@ theorem prefix_value (F : Nat) (c : Ctx) (v : String → Nat)
     .var "j", HoareLoop4Window.windowExpr]))
   rw [hi, toN_natCast]
 
-/-! ## §6 THE CONDITIONAL COMPARISON BLOCK -/
-
-
-/-! ## §7 THE SUFFIX, STATEMENT BY STATEMENT -/
+/-! ## §7 The suffix, statement by statement -/
 
 section suffix
 variable (v : String → Nat) (h : Layout v)

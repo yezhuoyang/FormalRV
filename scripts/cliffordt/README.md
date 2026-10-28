@@ -2,7 +2,7 @@
 
 [Compiler guide](../../compiler/README.md) · [Logical-noise counts](../noise/README.md)
 
-These tools produce the word certificates behind `FormalRV/Descent/Passes/CliffordTCerts.lean`.
+These tools produce the word certificates behind `FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean`.
 They also check the proved synthesis error numerically, by means independent of the proof. The
 design and results are in [PROG_TO_QPPM_PASSES.md](../../docs/design/PROG_TO_QPPM_PASSES.md), §6.
 
@@ -22,7 +22,7 @@ Requirements: Python 3 with `numpy`, `mpmath` and `pygridsynth` 2.0.0.
 From the repository root, with the dependencies above installed:
 
 ```sh
-python scripts/cliffordt/indep_words.py FormalRV/Descent/Passes/CliffordTCerts.lean
+python3 scripts/cliffordt/indep_words.py FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean
 ```
 
 A small rotation is replaced by a finite Clifford+T word. The checker compares

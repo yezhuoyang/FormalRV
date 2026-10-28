@@ -2,7 +2,7 @@ import FormalRV.Shor.ProgramAdapters.SignedBasisAction
 import FormalRV.Core.GateDecompositions
 
 /-!
-# ★★★★★★ THE MEASURED X-BASIS RELEASE, PER OUTCOME — where the paper's phase kickback comes from
+# THE MEASURED X-BASIS RELEASE, PER OUTCOME — where the paper's phase kickback comes from
 
 `SignedBasisAction.lean` is unitary.  Gidney's `mx_rz` / `del_measure_x` are MEASUREMENTS, and they
 are the source of every phase correction the paper defers into a vent.  This module states what one
@@ -28,7 +28,7 @@ so on outcome `b` the release
 where the kickback becomes a RELATIVE phase: the branches with `f q = true` are negated and the
 others are not, so the state is genuinely changed whenever the outcome is `b = true`.
 
-## ⚠ WHAT IS NOT PROVED HERE, AND MUST NOT BE ASSUMED
+## WHAT IS NOT PROVED HERE, AND MUST NOT BE ASSUMED
 
 1. **That the vent table equals this sign function.**  The paper's `venting_into(V)` records
    `V[a] ^= parity(m & T[a])` and later discharges it with `qpu.z(V[Q_addr])`.  That the recorded
@@ -39,10 +39,7 @@ others are not, so the state is genuinely changed whenever the outcome is `b = t
    §3 is pure linearity.  But it is what makes `f ↦ f[q := b]` injective on the support, hence what
    rules out two branches colliding and interfering.  It is a property of the circuit at that point
    (concretely: "the wraparound qubit really is the borrow bit"), and it must be proved for each
-   release site.  `.recycle_design/validate_g25_vent_phase.py` checks the consequence exactly — the
-   outcome distribution of every measurement is uniform to machine precision at four
-   configurations, which holds iff the measured register is such a function — but numerics are
-   evidence, not proof.
+   release site.
 3. Anything about `Circ`.  Nothing below mentions it.
 -/
 
@@ -56,12 +53,12 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. THE AMPLITUDE OF A RELEASE BRANCH -/
+/-! ## §1. The amplitude of a release branch -/
 
 /-- The per-branch scale of an X-basis measurement: `|±⟩` overlap. -/
 noncomputable def relAmp : ℂ := (Real.sqrt 2 / 2 : ℂ)
 
-/-- **★★★★★★ THE RELEASE BRANCH, ON ONE BASIS STATE.**
+/-- **THE RELEASE BRANCH, ON ONE BASIS STATE.**
 
 On outcome `b`, the X-basis measure-and-reset of wire `q` sets that wire to `b` and multiplies the
 branch by `(-1)^(b ∧ f q)`.  The reset half is what `dSem` records; the sign is what it discards. -/
@@ -78,9 +75,9 @@ theorem release_branch_basis (dim q : Nat) (hq : q < dim) (b : Bool) (f : Nat �
   · rw [h0, h1]
     cases f q <;> simp [sgn, relAmp]
 
-/-! ## §2. THE SIGN IS REAL — two statements, and the difference between them matters
+/-! ## §2. The sign is real — two statements, and the difference between them matters
 
-⚠ A first attempt here took the two branches to be `f[q:=0]` and `f[q:=1]` — the same state apart
+A first attempt here took the two branches to be `f[q:=0]` and `f[q:=1]` — the same state apart
 from the released wire — and claimed the release "maps their sum to their difference".  It does
 not: that input is a `|+⟩` EIGENSTATE on wire `q`, the two images coincide, and the `b = true`
 amplitude is exactly ZERO.  That is `release_on_a_plus_eigenstate` below, and it is a sanity check
@@ -106,7 +103,7 @@ theorem release_on_a_plus_eigenstate (dim q : Nat) (hq : q < dim) (f : Nat → B
     release_branch_basis dim q hq true, h0, h1, e0, e1]
   simp [sgn]
 
-/-- **★★★★★ THE SIGN AS A RELATIVE PHASE.**  Two branches whose released wire is ENTANGLED with the
+/-- **THE SIGN AS A RELATIVE PHASE.**  Two branches whose released wire is ENTANGLED with the
 rest: `y0` has it clear, `y1` has it set, and they differ elsewhere too.  On outcome `b = true` the
 release negates the second branch and not the first, and the two images are distinct basis states —
 so this is a relative phase, not a global one, and it is exactly what the vent must cancel. -/
@@ -119,7 +116,7 @@ theorem release_sign_is_a_relative_phase (dim q : Nat) (hq : q < dim) (y0 y1 : N
     release_branch_basis dim q hq true, h0, h1]
   simp [sgn, sub_eq_add_neg]
 
-/-! ## §3. TRANSPORT TO A SUPERPOSITION — pure linearity, no hypothesis
+/-! ## §3. Transport to a superposition — pure linearity, no hypothesis
 
 This is the statement the vent has to cancel.  Each branch picks up its OWN `(-1)^(b ∧ x i q)`, so
 on outcome `b = true` the release introduces a genuine RELATIVE phase between the branches whose
@@ -134,14 +131,14 @@ theorem release_branch_superposition {ι : Type} (dim q : Nat) (hq : q < dim) (b
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [Matrix.mul_smul, Matrix.mul_smul, release_branch_basis dim q hq b, smul_smul, mul_comm]
 
-/-! ## §4. ★★★★★ THE CANCELLATION SHAPE — and the obligation it isolates
+/-! ## §4. The cancellation shape — and the obligation it isolates
 
 The paper's vent discharge is a phase lookup, `qpu.z(V[Q_addr])`, applied at some later point.  By
 `SignedBasisAction.signed_seq` a later diagonal correction with sign `τ` composes by XOR.  So the
 release-then-correct composite is phase-clean on the support **exactly when `τ` agrees with the
 release's kickback there**.
 
-⚠ Read the hypothesis `hvent` carefully.  It is NOT a licence to assume the vent works — it is the
+Read the hypothesis `hvent` carefully.  It is NOT a licence to assume the vent works — it is the
 obligation, isolated.  Discharging it for the frozen program means proving that the table
 `V[a] ^= parity(m & T[a])` built by `venting_into` really does evaluate, at the address the
 discharge reads, to the flag of the release that wrote it.  That is table arithmetic about
@@ -172,7 +169,7 @@ theorem release_kickback_cancelled_iff {ι : Type} (q : Nat) (b : Bool)
     rw [h i hi]
     cases (b && x i q) <;> rfl
 
-/-! ## §5. NON-VACUITY AND THE ATTRIBUTABLE NEGATIVE CONTROL -/
+/-! ## §5. Non-vacuity and the attributable negative control -/
 
 /-- NON-VACUITY: the `hvent` obligation is satisfiable — take `τ` to be the flag read back off the
 released wire's SOURCE.  (This witness is a function of the branch, which is why the real discharge
@@ -193,7 +190,7 @@ theorem release_vent_obligation_is_satisfiable {ι : Type} (q : Nat) (b : Bool)
   · rename_i hno
     exact absurd ⟨i, hi, rfl⟩ hno
 
-/-- **★ ATTRIBUTABLE NEGATIVE CONTROL — the obligation is NOT vacuous.**
+/-- **ATTRIBUTABLE NEGATIVE CONTROL — the obligation is NOT vacuous.**
 
 If the correction is simply omitted (`τ ≡ false`) then on outcome `b = true` the composite sign is
 `x i q`, which is not `false` on any branch whose released wire was set.  So `hvent` really is

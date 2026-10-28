@@ -1,3 +1,0 @@
-spec readout:
-  resource { qubits: 2341467 total, runtime: 244532 ns, service_window: 0 .. 244532 ns, gates: 713152 total, factories: 0 total, decoders: 2026 total, classical_data_bandwidth: 4052000 bits/us, qubit_routing_bandwidth: 1063650 qubits/us, ancilla_bandwidth: 2949856 qubits/us }
-

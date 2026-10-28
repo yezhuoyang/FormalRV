@@ -1,9 +1,22 @@
-/- PowerOfTwoCase — Part1 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Arithmetic.RippleCarryAdder
 import Mathlib.Data.Nat.Bitwise
 import FormalRV.Arithmetic.ModularAdder.Gidney.Def
 
-namespace FormalRV.BQAlgo
+/-!
+# Power-of-two constant add, underflow flag and conditional add-back target
+
+This module proves the power-of-two case of the Gidney modular adder and the first facts about the
+conditional add-back. `patched_adder_add_const_pow2` and its bundled form show that the patched Gidney adder
+with `c` in the read register writes `(x + c) mod 2^bits` to the target, and
+`patched_adder_sub_const_pow2` gives the wraparound subtraction with read `2^bits - N`. The split-case
+lemmas (`subConstPow2Spec_of_le`, `subConstPow2Spec_of_lt`, `subConstPow2WideSpec_high_bit`) and
+`patched_adder_sub_const_underflow_flag` show that at width `bits + 1` the target's high bit is the
+comparison flag `decide (x < N)`. It also proves the frame lemma `applyNat_commute_update_above_dim` for
+well-typed gates, the action of `prepareMaskedConstRead`, and `conditionalAddConstGate_target_decode`: the
+target becomes `(x + (if flag then N else 0)) mod 2^bits`. It is the first part of `Gidney.PowerOfTwoCase`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -56,7 +69,7 @@ theorem patched_adder_add_const_pow2_bundled
         Gate.applyNat (gidney_adder_full_faithful_no_measurement_patched bits)
           (adder_input_F bits c x) (carry_idx i) = false) := by
   obtain ⟨hwt, _, hr, hc_clear⟩ :=
-    gidney_adder_patched_primitive bits c x hbits hc hx
+    gidney_adder_correct_full bits c x hbits hc hx
   exact ⟨hwt, patched_adder_add_const_pow2 bits c x hbits hc hx, hr, hc_clear⟩
 
 /-- **The patched Gidney adder with `read = 2^bits - N` implements
@@ -151,7 +164,7 @@ theorem subConstPow2WideSpec_high_bit
   · rw [decide_eq_false (by omega)]
     exact subConstPow2WideSpec_high_bit_of_le bits N x hN hx (by omega)
 
-/-- **Gate-level underflow flag theorem** (Deliverable C).
+/-- **Gate-level underflow flag theorem.**
 Instantiating the patched Gidney adder at width `bits + 1` with
 `read = 2^(bits + 1) - N`, the target bit at position `bits` is
 exactly `decide (x < N)`. -/
@@ -201,7 +214,7 @@ theorem testBit_add_two_pow_below
     exact Nat.mul_mod_left (2^(n - i - 1)) 2
   rw [Nat.add_mod, h_2pow_even, Nat.add_zero, Nat.mod_mod]
 
-/-- **Gate-level low-bits theorem** (Deliverable D).  At the widened
+/-- **Gate-level low-bits theorem.**  At the widened
 adder, the lower `bits` target positions decode to the bits of
 `subConstPow2Spec bits N x` — i.e., they hold the wraparound
 subtraction value (mod `2^bits`) just as the narrow adder would. -/
@@ -229,7 +242,7 @@ theorem patched_adder_sub_const_low_bits
   rw [h_rearrange]
   exact testBit_add_two_pow_below _ i bits hi
 
-/-! ### Deliverable B — preservation / read-idx action lemmas -/
+/-! ### Preservation / read-idx action lemmas -/
 
 /-- Outside the read register's `[0, bits)` window, `prepareMaskedConstRead`
 acts as the identity (in particular: target, carry, and `flagIdx` are
@@ -314,7 +327,7 @@ theorem applyNat_commute_update_above_dim
       have h_q_p : q ≠ p := by omega
       simp only [Gate.applyNat_X]
       rw [update_neq _ _ _ _ h_q_p]
-      exact update_update_comm f p q v _ h_q_p.symm
+      exact update_comm f p q v _ h_q_p.symm
   | CX c t =>
       obtain ⟨hc, ht, _⟩ := h_wt
       have h_p_c : p ≠ c := by omega
@@ -331,15 +344,6 @@ theorem applyNat_commute_update_above_dim
       apply applyNat_seq_commute_update _ _ _ _ _ (ih₁ hwt₁) (ih₂ hwt₂)
 
 /-! ### `adder_input_F` evaluation helpers -/
-
-theorem adder_input_F_at_read_idx_eq
-    (n a b j : Nat) (hj : j < n) :
-    adder_input_F n a b (read_idx j) = a.testBit j := by
-  unfold adder_input_F
-  have h_mod : (read_idx j) % 3 = 0 := by unfold read_idx; omega
-  have h_div : (read_idx j) / 3 = j := by unfold read_idx; omega
-  rw [h_mod, h_div]
-  simp [hj]
 
 theorem adder_input_F_eq_outside_read_in_range
     (n a b k : Nat) (h : ∀ j, j < n → k ≠ read_idx j) :
@@ -376,9 +380,9 @@ theorem prepareMaskedConstRead_yields_input_F
       have h_rj_ne_flag : read_idx j ≠ flagIdx := h_k_flag
       rw [prepareMaskedConstRead_at_read_idx bits N flagIdx _ j hj h_disj]
       rw [update_neq _ _ _ _ h_rj_ne_flag, update_eq, update_neq _ _ _ _ h_rj_ne_flag]
-      rw [adder_input_F_at_read_idx_eq bits 0 x j hj]
+      rw [adder_input_F_at_read_idx bits 0 x j hj]
       rw [Nat.zero_testBit, Bool.false_xor]
-      rw [adder_input_F_at_read_idx_eq bits _ x j hj]
+      rw [adder_input_F_at_read_idx bits _ x j hj]
       cases flag with
       | true => simp
       | false => simp [Nat.zero_testBit]
@@ -389,9 +393,7 @@ theorem prepareMaskedConstRead_yields_input_F
       rw [adder_input_F_eq_outside_read_in_range bits 0 x k h_k_read',
           ← adder_input_F_eq_outside_read_in_range bits (if flag then N else 0) x k h_k_read']
 
-/-! ### Deliverable D — target decode theorem
-
-The headline correctness theorem of this iteration. -/
+/-! ### Target decode theorem -/
 
 /-- **Conditional add-back target decode.**  Applied to
 `update (adder_input_F bits 0 x) flagIdx flag` (read register zero,
@@ -437,4 +439,4 @@ theorem conditionalAddConstGate_target_decode
   rw [h_target i hi, Nat.add_comm]
 
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

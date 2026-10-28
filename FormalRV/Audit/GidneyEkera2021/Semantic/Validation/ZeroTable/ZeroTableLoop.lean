@@ -2,22 +2,26 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCopyWindow
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.QParamSpec.Hoare.PairSupport
-import FormalRV.QParamSpec.Hoare.UnitaryFrame
+import FormalRV.QParamSpec.Hoare.Frame.UnitaryFrame
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.Examples.Lookup.SegCohLowering
-import FormalRV.QParamSpec.Basis.RunwayAddBasis
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.ZeroTable.ZeroTableWitness
-import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 
 /-!
-The zero-table source loop keeps its reusable arithmetic and QROM ancillas clean and
-consumes exactly four fresh records per loaded lookup/add. The invariant uses the existing
-cell predicates and record mixture; its program proof uses the canonical range rule.
+# Zero-table regression: the record layout of the source loop
+
+This module defines the record layout for the zero-table source loop of GE2021 at the `ZeroTableWitness`
+dimension: `recordBase i = 72 + 4 * i`, the four-record block `recordBlock`, and the accumulated list
+`records`. The loop keeps its reusable arithmetic and QROM ancillas clean and consumes exactly four fresh
+records per loaded lookup/add; the invariant is to use the existing cell predicates and record mixture, and
+its program proof the canonical range rule. This module states only the layout, not that proof.
 -/
 
 set_option autoImplicit false

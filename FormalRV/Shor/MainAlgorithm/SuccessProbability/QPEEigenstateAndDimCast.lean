@@ -1,77 +1,26 @@
 import FormalRV.Shor.MainAlgorithm.SuccessProbability.Tier3AxiomsAndLinearity
 
+/-!
+# QPE on an eigenstate at `m = 0`, the dimension cast, and the orbit-state reduction
+
+This module proves the base case of QPE on an eigenstate: `QPE_var 0 anc f` is the identity
+(`QPE_var_zero_eq_one`), so it maps `|0^0⟩ ⊗ ψ` to `qpe_phase_state 0 θ ⊗ ψ`
+(`QPE_var_on_eigenstate_zero`). It gives the dimension bridge `dim_assoc_eq` for the combined
+register and the invariance `prob_partial_meas_cast` of partial measurement under `QState.cast`. It
+defines the orbit superposition `shor_orbit_state` and proves
+`QPE_MMI_correct_modulo_qpe_semantics`, the QPE success bound for `Shor_final_state` given that its
+measurement probability equals that of `shor_orbit_state`.
+-/
+
 namespace FormalRV.SQIRPort
 
-/-! ## §11. `QPE_var_on_eigenstate` — semantic foundation for QPE correctness
+/-! ## §11. `QPE_var_on_eigenstate` at `m = 0`
 
-The hook directive (2026-05-24) asked for the central QPE semantic
-theorem: for an eigenstate `ψ` of the family `f` with phase `θ` (i.e.,
-`uc_eval (f i) * ψ = exp(2πi · 2^i · θ) • ψ`), evaluating `QPE_var m anc f`
-on `|0^m⟩ ⊗ ψ` yields `kron_vec (qpe_phase_state m θ) ψ`.
-
-This is the inner semantic step of SQIR's `QPE_semantics_full`
-(`QPEGeneral.v` line 105, ~180 LOC of Coq + multi-file `QuantumLib`
-support). Implementing it in Lean requires:
-
-  1. **CRITICAL (primary blocker)**: replacing the current `control` STUB
-     at `Framework/UnitaryOps.lean:972`. The stub definition is
-
-         control q (UCom.app1 _ _) = SKIP
-
-     which means `control q U` does NOT represent controlled-U when `U`
-     contains single-qubit gates — instead it deletes them. Since QPE's
-     `controlled_powers (lifted f)` is built from `control i (lifted (f i))`
-     and the `f i` family contains the modular-multiplier circuit (which
-     necessarily has single-qubit gates), this stub makes the entire
-     QPE phase-estimation mechanism semantically vacuous for any `f` that
-     isn't a pure-CNOT circuit. A correct implementation requires the
-     full controlled-`R(θ,φ,λ)` Toffoli-style decomposition flagged
-     `TODO(BQAlgo)` at line 962.
-  2. Replacing the `QFTinv n = npar_H n` stub at `Framework/QPE.lean:36`
-     with the real inverse QFT circuit.
-  3. Proving inverse-QFT-on-superposition correctness (the
-     `(1/√2^k) · ∑_x exp(2πi · x · θ) |x⟩ ↦ qpe_phase_state k θ` step).
-  4. Proving the `controlled_powers` cascade: on input
-     `(npar_H k ⊗ I) (|0^k⟩ ⊗ ψ)`, output is
-     `(1/√2^k) · ∑_x exp(2πi · x · θ) |x⟩ ⊗ ψ`. Needs (1).
-  5. Tensor / `pad_u` linearity over `kron_vec` summands. The framework
-     currently has ZERO `pad_u`-on-`kron_vec` interaction lemmas (grep
-     `Framework/` for `pad_u.*kron_vec`).
-  6. The `map_qubits (·+m) ∘ f` shift's preservation of eigenstate action
-     on the `ψ` register (via `pad_u` block-disjoint commutativity).
-
-Per the hook's fallback clause ("If the full theorem is too hard, prove
-the smallest kernel-clean semantic helper and report the exact blocker"),
-this tick delivers the **m = 0 base case** — the ONLY case where the
-theorem can be settled with the current framework, because:
-
-- At `m = 0`, the `controlled_powers (lifted f) 0 = SKIP` by
-  `controlled_powers_zero` — the stubbed `control` is never invoked.
-- The `QFTinv 0 = SKIP` and `npar_H 0 = SKIP`, so the QFTinv stub is
-  also bypassed.
-- The eigenstate hypothesis is vacuously satisfied: the circuit never
-  touches `ψ`.
-
-For any `m ≥ 1`, the stubbed `control` (item 1) is invoked at the
-`(lifted f) 0` step of `controlled_powers`, and the proof becomes
-unsound (it would conclude that `QPE_var 1 anc f * (|0⟩ ⊗ ψ) =
-(H ⊗ I) * (kron_zeros 1 ⊗ ψ)` regardless of `f`'s eigenphase, which
-contradicts the conclusion `kron_vec (qpe_phase_state 1 θ) ψ` for
-nonzero θ). This is not an "infrastructure missing" gap — it's an
-"infrastructure deliberately wrong" gap. **Item 1 must close before
-any m ≥ 1 case is even well-posed.**
-
-**Strict-honesty summary**: The general-m `QPE_var_on_eigenstate`
-theorem **cannot be proven** in this framework as it currently stands —
-not because the proof is hard, but because the `control` primitive
-does not implement what its docstring claims. Any attempt would either
-add `axiom`s (forbidden by the directive) or use `sorry` (forbidden by
-the directive). The only honest, sorry-free, axiom-free deliverable
-is the m = 0 case below, plus this explicit infrastructure-bug report.
-
-Estimated scope to close items 1–6 per `Framework/QPE.lean:357`:
-~1500 LOC (items 1–2 being pure circuit constructions, items 3–6 being
-the multi-file proof body). -/
+For an eigenstate `ψ` of the family `f` with phase `θ`, `QPE_var m anc f` maps `|0^m⟩ ⊗ ψ` to
+`kron_vec (qpe_phase_state m θ) ψ`; the general statement is
+`QPE_var_on_eigenstate_from_real_QFTinv` in `QPE/QPECorrectness.lean`. This section proves the
+`m = 0` case directly: `controlled_powers (lifted f) 0`, `QFTinv 0` and `npar_H 0` are all `SKIP`,
+so the circuit never touches `ψ` and the eigenstate hypothesis is not needed. -/
 
 /-- **QPE_var at m = 0 evaluates to the identity matrix** (when the
 data register is non-empty). Direct unfolding: `QPE_var 0 anc f` is
@@ -89,8 +38,7 @@ theorem QPE_var_zero_eq_one (anc : Nat) (h : 0 < anc)
       FormalRV.Framework.BaseUCom.uc_eval_npar_H_zero_eq_one hd,
       Matrix.one_mul, Matrix.one_mul]
 
-/-- **QPE_var_on_eigenstate — m = 0 base case** (the smallest kernel-clean
-semantic helper per the hook directive).
+/-- **QPE_var_on_eigenstate — m = 0 base case**.
 
 For any data-register state `ψ` and phase `θ`, evaluating `QPE_var 0 anc f`
 on `kron_vec (kron_zeros 0) ψ` yields `kron_vec (qpe_phase_state 0 θ) ψ`.
@@ -187,8 +135,8 @@ theorem prob_partial_meas_cast {m_dim a b : Nat} (h_eq : a = b)
 the (now-proven) orbit-side requirements and the (still-blocked) QPE
 circuit-semantics step.
 
-With Phase 4.A/4.C/4.D/4.E complete (the orbit-side infrastructure in
-`SQIRPort/Eigenstate.lean`), we can substitute the proven β family
+With the orbit-side infrastructure of
+`FormalRV/Shor/OrderFinding/Eigenstate.lean`, we can substitute the proven β family
 (`modmult_eigenstate_combined`) and the orbit-superposition state
 (`shor_orbit_state` below) into the existential, leaving only the
 single state-equality hypothesis `h_qpe_semantics` — which IS the

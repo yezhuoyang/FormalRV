@@ -1,18 +1,3 @@
-/-
-  FormalRV.BQAlgo.GateToUCom — translation from the BQ-Algo `Gate` IR
-  (used for cost accounting + optimization) to the Framework `BaseUCom`
-  (used for semantic reasoning).
-
-  The translation is faithful in the obvious sense: each `Gate`
-  constructor maps to its `BaseUCom` analog, and `seq` becomes
-  `UCom.seq`. This enables lifting BQ-Algo optimization theorems
-  (tcount/gcount monotonicity) to BaseUCom semantic-preservation
-  proofs via the existing `Framework` layer.
-
-  Status: translation function + structural unfolding lemmas. Semantic
-  preservation theorems (e.g., `uc_eval (toUCom (optimize_full g)) =
-  uc_eval (toUCom g)`) are the natural next milestones.
--/
 import FormalRV.Core.Gate
 import FormalRV.Core.QuantumGate
 import FormalRV.Core.PadAction
@@ -29,7 +14,20 @@ import FormalRV.Core.GateToUComDef
 -- bridge live in `FormalRV.Arithmetic.Cuccaro.CuccaroUComBridge`.
 import FormalRV.Arithmetic.Cuccaro.Cuccaro
 
-namespace FormalRV.BQAlgo
+/-!
+# Semantic preservation of the `Gate` optimizer under `Gate.toUCom`
+
+This module builds on the translation `Gate.toUCom` from the `Gate` IR, used for cost accounting and
+optimization, to the Framework `BaseUCom`, used for semantic reasoning; the translation and its unfolding
+lemmas live in `FormalRV.Core.GateToUComDef`. It defines the well-typedness predicate `Gate.WellTyped` and
+proves that the optimizer passes preserve `uc_eval`: the CCX-pair rewrite
+(`uc_eval_toUCom_optimize_ccx_pair_top`), its deep and I-elimination variants, `optimize_full`
+(`uc_eval_toUCom_optimize_full`) and the well-founded fixpoint `optimize_to_fixpoint`
+(`uc_eval_toUCom_optimize_to_fixpoint`, `optimize_to_fixpoint_uc_equiv`), together with well-typedness
+preservation. It also proves `wellTyped_toUCom_of_Gate_WellTyped`, which `MCPBridge` re-exports.
+-/
+
+namespace FormalRV.Arithmetic
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -112,6 +110,28 @@ def Gate.WellTyped (dim : Nat) : Gate → Prop
   | Gate.CX a b       => a < dim ∧ b < dim ∧ a ≠ b
   | Gate.CCX a b c    => a < dim ∧ b < dim ∧ c < dim ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c
   | Gate.seq g₁ g₂    => Gate.WellTyped dim g₁ ∧ Gate.WellTyped dim g₂
+
+/-- **WellTyped monotonicity**: `WellTyped` is preserved under dimension
+enlargement.  Generic helper, applies to any `Gate`. -/
+theorem Gate.WellTyped.mono {dim dim' : Nat} {g : Gate}
+    (h : Gate.WellTyped dim g) (h_le : dim ≤ dim') :
+    Gate.WellTyped dim' g := by
+  induction g with
+  | I =>
+      show 0 < dim'
+      have : 0 < dim := h; omega
+  | X q =>
+      show q < dim'
+      have : q < dim := h; omega
+  | CX a b =>
+      obtain ⟨_, _, hab⟩ := h
+      exact ⟨by omega, by omega, hab⟩
+  | CCX a b c =>
+      obtain ⟨_, _, _, hab, hac, hbc⟩ := h
+      exact ⟨by omega, by omega, by omega, hab, hac, hbc⟩
+  | seq g₁ g₂ ih₁ ih₂ =>
+      obtain ⟨hwt₁, hwt₂⟩ := h
+      exact ⟨ih₁ hwt₁, ih₂ hwt₂⟩
 
 /-- **Unified semantic preservation** for the top-level CCX-pair rewrite.
     Combines the matching-pair case (uses CCX_CCX_eq_one) with all
@@ -513,7 +533,7 @@ theorem wellTyped_toUCom_of_Gate_WellTyped
       obtain ⟨h₁, h₂⟩ := h
       exact UCom.WellTyped.seq (ih₁ h₁) (ih₂ h₂)
 
-/-- **★ REUSABLE BRIDGE (Deliverable 1) — `Gate.WellTyped` ⇒ `UCom.WellTyped (Gate.toUCom …)`.**
+/-- **Reusable bridge — `Gate.WellTyped` ⇒ `UCom.WellTyped (Gate.toUCom …)`.**
     Structural induction on the reversible `Gate`:
       • `I`   → `Gate.toUCom = BaseUCom.ID 0`, well-typed via `ID_well_typed` from `0 < dim`;
       • `X q` → `BaseUCom.X q`, `X_well_typed` from `q < dim`;
@@ -523,9 +543,9 @@ theorem wellTyped_toUCom_of_Gate_WellTyped
         (which walks the whole decomposition tree — the fiddly CCX case is DISCHARGED, not skipped);
       • `seq` → the two IHs.
     This is a definitional synonym for `wellTyped_toUCom_of_Gate_WellTyped` (same statement),
-    provided under the deliverable name requested by the framework-well-typedness reduction. -/
+    under a name in the `Gate` namespace. -/
 theorem Gate.WellTyped_toUCom (dim : Nat) (g : Gate) (h : Gate.WellTyped dim g) :
     UCom.WellTyped dim (Gate.toUCom dim g) :=
   wellTyped_toUCom_of_Gate_WellTyped dim g h
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

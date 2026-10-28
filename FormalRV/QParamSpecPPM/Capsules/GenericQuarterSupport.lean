@@ -2,8 +2,13 @@ import FormalRV.QParamSpecPPM.Capsules.GenericQuarterCapsule
 import FormalRV.QParamSpecPPM.GateDictionary.FrameResourceSupport
 import FormalRV.QParamSpecPPM.Capsules.QuarterFrameClosure
 
-/-! Resource support for the already checked arbitrary-axis quarter capsule. All hypotheses
-below concern evaluated wire addresses; no enclosing compiled-channel equation is assumed. -/
+/-!
+# Resource support for the arbitrary-axis quarter capsule
+
+This module proves resource support for the checked arbitrary-axis quarter capsule: `frame_commutes`,
+`ideal_preserves_clean`, `ideal_commutes_junk`, `exact_channel` and `quarter_preserves_clean`. All
+hypotheses concern evaluated wire addresses; no enclosing compiled-channel equation is assumed.
+-/
 
 set_option autoImplicit false
 

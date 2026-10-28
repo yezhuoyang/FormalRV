@@ -2094,7 +2094,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     Some (b, how = `Kept)
   end in
   (* SYSC_DUMP_LISTING=path: the listing and what its checkers read, for
-     `test/sysc_listing_replay` (a paper listing takes minutes to compile and seconds to check) *)
+     `tools/sysc_listing_replay` (a paper listing takes minutes to compile and seconds to check) *)
   (match Sys.getenv_opt "SYSC_DUMP_LISTING" with
    | Some path ->
        let oc = open_out_bin path in

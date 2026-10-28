@@ -1,11 +1,14 @@
-/-
-  FormalRV.Shor.Program.AuditManifest — the frozen-program build-time digest.
-
-  Anti-cheat (B1.3): these `#guard`s fail the build if the frozen parametric Shor program or the
-  gadget it calls is edited. Because the program is a CLOSED PARAMETRIC term (loops + symbolic
-  parameters), the digest freezes the *generator itself* (B1.2), not one unrolled instance.
--/
 import FormalRV.Shor.Program.ShorFull
+
+/-!
+# Build-time digest of the frozen parametric Shor program
+
+This module holds `#guard`s that fail the build if the frozen parametric Shor program `shorProgram`
+or the gadget library it calls (`shorGadgets`) is edited, and that its expansion
+`Circ.expand shorGadgets 16 shorProgram` leaves no `call`. Because the program is a closed
+parametric term (loops over symbolic parameters), the digest freezes the generator itself rather
+than one unrolled instance.
+-/
 
 namespace FormalRV.Shor.Program.Manifest
 

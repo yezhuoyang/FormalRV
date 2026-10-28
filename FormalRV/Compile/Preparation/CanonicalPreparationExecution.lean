@@ -4,10 +4,15 @@ import FormalRV.Compile.Preparation.PreparationDeliveryLayout
 import FormalRV.Compile.Preparation.PreparationOutput
 
 /-!
-Preparation execution with the caller's canonical logical register interpretation. Source
-Pauli factors and one/three-qubit reset ports depend only on source indices. Every declared
-data input is covered, even if unused, and the physical receipt retains branch probabilities.
-The service and output observation layouts still require their explicit finite witnesses.
+# Preparation execution with the canonical logical register
+
+This module runs preparation execution with the caller's canonical logical register interpretation. `Evidence`
+combines the physical preparation evidence with the canonical source check, declared input, exact code
+encoder, delivery layout and output certificates. Source Pauli factors and one- or three-qubit reset ports
+depend only on source indices. Every declared data input is covered, even if unused
+(`Evidence.declared_input`), and the physical receipt retains branch probabilities: `Evidence.correct` states
+that canonical source output and records agree with the observed physical execution. The service and output
+observation layouts require their own explicit finite witnesses.
 -/
 
 namespace FormalRV.Compile.CanonicalPreparationExecution

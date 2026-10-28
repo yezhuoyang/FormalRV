@@ -1,62 +1,32 @@
-/-
-  FormalRV.QEC.Time.LogicalCycle — LOGICAL-CYCLE time for the QEC layer:
-  parallel vs sequential composition of QEC operations, measured in logical
-  cycles over virtual qubits.  NO hardware time anywhere.
-
-  ## Charter (John, 2026-06-10)
-
-  The QEC layer must "distinguish parallel operation / sequential operation,
-  with a notion of time and logical cycle already — not necessarily detailed
-  to hardware time, but able to differentiate parallel PPM, parallel syndrome
-  extraction, and sequential ones."  Before this file, the repo had three
-  incompatible time notions: per-gadget `tau_s` scalars (logical, but no
-  composition), `scheduleTotalRounds` (logical, but strictly sequential), and
-  the System layer's microsecond SysCall wallclock (hardware — out of bounds
-  for QEC).  This file supplies the missing algebra.
-
-  ## The model
-
-  * `CycleOp` — one QEC-layer operation occupying a RANGE of virtual qubits
-    for a number of logical cycles:
-      - `ppmVia g base`       : a logical PPM realised by lattice surgery;
-                                duration `g.tau_s` cycles; footprint = the
-                                merged block + its syndrome ancillas placed
-                                at `base` (the extraction-circuit width
-                                proven by `ExtractionCount.widthC_*`).
-      - `extractRound c base` : one syndrome-extraction round of a CSS code
-                                block; duration 1 cycle.
-    One logical cycle = one syndrome-measurement round, the standard
-    convention (`tau_s` counts exactly these — `LDPCSurgery`).
-
-  * `CycleSchedule` — `op | seq | par | rep` with
-      duration: op ↦ its cycles, seq ↦ sum, PAR ↦ MAX, rep k ↦ k·_
-    (the cycle-valued analogue of the System layer's `CompressedSchedule`
-    seq/par/rep shape, with µs replaced by logical cycles and zone capacity
-    replaced by virtual-qubit-range disjointness).
-
-  * `wellFormed` — decidable: `par` branches must occupy DISJOINT virtual-
-    qubit ranges.  Allocation is free (infinite virtual qubits), so demand-
-    side parallelism is exactly "the operations touch different qubits".
-
-  ## Honest residue
-
-  Well-formedness is the SYNTACTIC guarantee for parallel composition.  The
-  semantic interchange theorem (a parallel slot of footprint-disjoint PPMs
-  equals every sequential interleaving at the stabilizer level) needs the
-  parametric commutation-preservation laws that `PPMOperational`'s header
-  lists as open; until they land, parallel slots get duration/footprint
-  accounting and decidable well-formedness, with semantics per-op via
-  `CircuitSemantics`.  The System layer remains responsible for whether the
-  demanded parallelism FITS a machine (zones, decoders, routing) — that is
-  deliberately not modeled here.
-
-  No Mathlib.  No `sorry`, no `axiom`.
--/
-
 import FormalRV.QEC.CSSCode
 import FormalRV.QEC.LatticeSurgery.LDPCSurgery
 import FormalRV.QEC.LatticeSurgery.SurgerySchedule
 import FormalRV.QEC.LatticeSurgery.SurgeryDemoSurface
+
+/-!
+# Logical-cycle time for QEC schedules
+
+This module measures QEC-layer time in logical cycles (syndrome-measurement rounds) over virtual
+qubits, with no hardware time. A `CycleOp` is a lattice-surgery PPM (`ppmVia`, lasting the gadget's
+`tau_s` cycles) or one syndrome-extraction round (`extractRound`) placed on a range of virtual
+qubits, and a `CycleSchedule` composes operations with `seq`, `par` and `rep`, whose `duration`
+adds, takes the maximum and multiplies; `wellFormed` decides that `par` branches occupy disjoint
+ranges. It proves the laws `par_le_seq` and `par_halves`, shows that a sequential gadget schedule
+lasts `scheduleTotalRounds` (`seqGadgets_duration`), and checks parallel PPM and parallel extraction
+exemplars (`twoPPM_par_halves`, `twoExtractPar_duration`). Parallel slots get duration and footprint
+accounting only; no stabilizer-level interchange theorem is proved here.
+
+One logical cycle is one syndrome-measurement round, the unit `tau_s` counts in `LDPCSurgery`. An
+operation occupies the range `[base, base + size)`, where `size` is the width of its compiled
+extraction circuit (data qubits, including a merge's surgery ancilla, plus one syndrome ancilla per
+check). Virtual qubits are
+unlimited, so allocation is free and parallel composition needs exactly that the operations touch
+different qubits. `wellFormed` is therefore a syntactic guarantee: the theorem that a slot of
+footprint-disjoint PPMs equals every sequential interleaving at the stabilizer level would need
+parametric commutation-preservation laws, and semantics stays per operation (`CircuitSemantics`).
+Whether the demanded parallelism fits a machine (zones, decoders, routing) is left to the System
+layer and is not modelled here.
+-/
 
 namespace FormalRV.QEC.Time
 

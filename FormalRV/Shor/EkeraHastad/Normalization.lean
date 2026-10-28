@@ -9,7 +9,7 @@ import FormalRV.Shor.EkeraHastad.Recover
 (`sum_ehProb_eq_one`): expanding each fibre's squared amplitude into a double sum over `b, b'`,
 the `k`-sum is a sum of `2^ℓ`-th roots of unity that vanishes unless `b = b'`
 (`sum_roots_of_unity`), and the fibres `e = a − b·d` partition the `2^(ℓ+m) · 2^ℓ` exponent
-pairs (`sum_card_ehBe`).
+pairs (`EkeraLemma7.ehTtot`).
 
 With it, the recoverable event of `Recover.eh_unrecoverable_le` has ideal mass at least
 `1 − ehTail` (`recoverable_mass_ge`), with no state or circuit in the statement: the analogue of
@@ -160,45 +160,7 @@ theorem sum_k_fibre (ℓ m d j : ℕ) (e : ℤ) :
   push_cast
   ring
 
-/-- **The fibres partition the exponent pairs.** When `d < 2^m`, every `e = a − b·d` of an
-exponent pair `a < 2^(ℓ+m)`, `b < 2^ℓ` lies in `ehE`, so the fibres hold `2^(2ℓ+m)` pairs. -/
-theorem sum_card_ehBe (ℓ m d : ℕ) (hd : d < 2 ^ m) :
-    ∑ e ∈ ehE ℓ m, ((ehBe ℓ m d e).card : ℝ) = (2 : ℝ) ^ (2 * ℓ + m) := by
-  have hcount : ∑ e ∈ ehE ℓ m, (ehBe ℓ m d e).card = 2 ^ (2 * ℓ + m) := by
-    simp only [ehBe, Finset.card_filter]
-    rw [Finset.sum_comm]
-    have hb : ∀ b ∈ Finset.range (2 ^ ℓ),
-        (∑ e ∈ ehE ℓ m, if 0 ≤ e + (b : ℤ) * d ∧ e + (b : ℤ) * d < 2 ^ (ℓ + m) then 1 else 0) =
-          2 ^ (ℓ + m) := by
-      intro b hb
-      rw [Finset.mem_range] at hb
-      have hbd : (b : ℤ) * d < 2 ^ (ℓ + m) := by
-        have : (b : ℤ) * d < 2 ^ ℓ * 2 ^ m := by
-          have h1 : (b : ℤ) < 2 ^ ℓ := by exact_mod_cast hb
-          have h2 : (d : ℤ) < 2 ^ m := by exact_mod_cast hd
-          have h0 : (0 : ℤ) ≤ b := by positivity
-          have h0' : (0 : ℤ) ≤ d := by positivity
-          nlinarith
-        rwa [← pow_add] at this
-      rw [← Finset.card_filter]
-      have hset : (ehE ℓ m).filter (fun e ↦ 0 ≤ e + (b : ℤ) * d ∧ e + (b : ℤ) * d < 2 ^ (ℓ + m)) =
-          Finset.Ico (-((b : ℤ) * d)) (2 ^ (ℓ + m) - (b : ℤ) * d) := by
-        ext e
-        simp only [ehE, Finset.mem_filter, Finset.mem_Ioo, Finset.mem_Ico]
-        have : (0 : ℤ) ≤ (b : ℤ) * d := by positivity
-        constructor
-        · rintro ⟨_, h1, h2⟩; constructor <;> linarith
-        · rintro ⟨h1, h2⟩; refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
-      rw [hset, Int.card_Ico]
-      have : 2 ^ (ℓ + m) - (b : ℤ) * d - -((b : ℤ) * d) = 2 ^ (ℓ + m) := by ring
-      rw [this]
-      exact_mod_cast Int.toNat_natCast (2 ^ (ℓ + m))
-    rw [Finset.sum_congr rfl hb, Finset.sum_const, Finset.card_range, smul_eq_mul, ← pow_add]
-    congr 1
-    ring
-  exact_mod_cast hcount
-
-/-- ★★ **The Ekerå–Håstad distribution sums to one** when `d < 2^m`. -/
+/-- **The Ekerå–Håstad distribution sums to one** when `d < 2^m`. -/
 theorem sum_ehProb_eq_one (ℓ m d : ℕ) (hd : d < 2 ^ m) :
     ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ), ehProb ℓ m d j k = 1 := by
   unfold ehProb
@@ -213,7 +175,7 @@ theorem sum_ehProb_eq_one (ℓ m d : ℕ) (hd : d < 2 ^ m) :
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun e _ ↦ sum_k_fibre ℓ m d j e
   rw [Finset.sum_congr rfl hswap, Finset.sum_const, Finset.card_range, ← Finset.mul_sum,
-    sum_card_ehBe ℓ m d hd, nsmul_eq_mul]
+    FormalRV.CFS.EkeraLemma7.ehTtot ℓ m d hd, nsmul_eq_mul]
   push_cast
   rw [← pow_add, ← pow_add]
   have : ℓ + m + (ℓ + (2 * ℓ + m)) = 2 * (2 * ℓ + m) := by ring
@@ -221,7 +183,7 @@ theorem sum_ehProb_eq_one (ℓ m d : ℕ) (hd : d < 2 ^ m) :
   have hpos : (2 : ℝ) ^ (2 * (2 * ℓ + m)) ≠ 0 := by positivity
   field_simp
 
-/-- ★★★ **The recoverable event's ideal mass.** Under the hypotheses of
+/-- **The recoverable event's ideal mass.** Under the hypotheses of
 `Recover.eh_unrecoverable_le`, the Ekerå–Håstad distribution gives the recoverable event mass at
 least `1 − ehTail ℓ m A r₀`. -/
 theorem recoverable_mass_ge (ℓ m d A r₀ : ℕ) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) (hr0 : 0 < r₀)

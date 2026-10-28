@@ -69,7 +69,7 @@ theorem all_ok : ∀ g ∈ cxSourceGadgets.map (·.name), GadgetOK Q D ae g := b
     ok_modExp Q D ae, ok_iqftRead Q D ae hQD, ok_iqft Q D ae, ok_expMeas Q D ae⟩
 
 include hQD in
-/-- ★★★ **The CainXu2026 library meets its admission contracts.** -/
+/-- **The CainXu2026 library meets its admission contracts.** -/
 theorem libK : LibK cxSourceGadgets (SynthOK D ae) D ae (K Q D) := by
   intro g d hd R hR env off hpre
   have hmem : d ∈ cxSourceGadgets := List.mem_of_find?_eq_some hd
@@ -94,7 +94,7 @@ theorem chain_eq (we wm W nm nw : Nat) :
 
 theorem par_two (a : Nat) : a % 2 = 0 ∨ a % 2 = 1 := Nat.mod_two_eq_zero_or_one a
 
-/-- ★★★ **The program body is admitted against the contracts**, at every parameter point meeting
+/-- **The program body is admitted against the contracts**, at every parameter point meeting
 the row's layout. -/
 theorem main_admitted (v : String → Nat) (env : VarEnv)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env ae = v name)

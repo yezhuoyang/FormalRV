@@ -1,12 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
-import FormalRV.QParamSpec.Hoare.Outcomes
-import FormalRV.QParamSpec.Hoare.ExpMeasure
-import FormalRV.QParamSpec.Hoare.Readout
-import FormalRV.QParamSpec.Hoare.ExpMeasureSupport
+import FormalRV.QParamSpec.Hoare.Readout.Outcomes
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasure
+import FormalRV.QParamSpec.Hoare.Readout.Readout
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureSupport
 
-/-! Actual program stages and their density-semantic composition. Each stage below is
-extracted from the checked source binding. The equality pin fixes all eight statements,
-including the record-base resolution performed by the parser. -/
+/-!
+# Cain–Xu program stages
+
+This module splits the checked Cain–Xu program `cxProgC` into its eight sequential statements: `Stages`
+names them (the two coset preparations, the Hadamards, the control initialization, the modular
+exponentiation, the IQFT, the exponent measurement and the work readout) and `stages` extracts them from the
+parsed program. The density-semantic composition of the stages builds on this split.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 4096

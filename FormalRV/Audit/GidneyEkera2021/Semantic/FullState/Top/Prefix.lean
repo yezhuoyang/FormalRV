@@ -1,4 +1,17 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutSemantic
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# Statements 1-4 of `ge2021Ideal`: the coherent prefix
+
+This module proves `top_prefix`: from `|0⟩` the two coset preparations, the exponent Hadamards and the
+program's own `X(ctrl)` give `Σ j, j', e  hadS(cm)²·hadS(n) |topU4 e j j'⟩`, where `pBase` holds
+`1 + j·N`, `wBase` holds `j'·N`, the exponent band holds `e` and the control is set. Each call enters
+only through its row's pair action and the gate through its own bit action; `topU4`,
+`GERunway.ixSet` and `topV4` are the prepared word, index set and state.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -20,16 +33,12 @@ open Matrix
 def topU4 (bits N pb wb xw n ctrl e j j' : Nat) : Nat :=
   setRegN (setRegN (setRegN (setRegN 0 pb bits (1 + j * N)) wb bits (j' * N)) xw n e) ctrl 1 1
 
-/-- the prepared amplitude -/
-noncomputable def topB4 (cm n : Nat) : ℂ := hadS cm * hadS cm * hadS n
-
-/-- the index set of the prepared superposition: `((j, j'), e)` -/
-def topS4 (cm n : Nat) : Finset ((Nat × Nat) × Nat) :=
-  (Finset.range (2 ^ cm) ×ˢ Finset.range (2 ^ cm)) ×ˢ Finset.range (2 ^ n)
+/- the index set of the prepared superposition, `((j, j'), e)`, is `GERunway.ixSet` -/
 
 /-- the prepared state -/
 noncomputable def topV4 (dim bits cm N pb wb xw n ctrl : Nat) : Vec dim :=
-  ∑ x ∈ topS4 cm n, topB4 cm n • word dim (topU4 bits N pb wb xw n ctrl x.2 x.1.1 x.1.2)
+  ∑ x ∈ GERunway.ixSet cm n,
+    topB4 cm n • word dim (topU4 bits N pb wb xw n ctrl x.2 x.1.1 x.1.2)
 
 theorem sum_smul_smul_sum {dim : Nat} {ι κ : Type} (S : Finset ι) (T : Finset κ) (c d : ℂ)
     (f : ι → κ → Vec dim) :
@@ -43,7 +52,7 @@ theorem setRegN_zero_zero (b n : Nat) : setRegN 0 b n 0 = 0 := by
 theorem prepZeroN_zero (bits reg acc add : Nat) : prepZeroN bits reg acc add 0 = 0 := by
   simp only [prepZeroN, setRegN_zero_zero]
 
-/-- ★ statements 1-4 from the coset, Hadamard and gate actions -/
+/-- statements 1-4 from the coset, Hadamard and gate actions -/
 theorem top_prefix {dim bits cm N pb wb acc add xw n ctrl : Nat}
     (hpw : pb + bits ≤ wb) (hwa : wb + bits ≤ acc) (hacc : acc + bits ≤ add)
     (hax : add + bits + 1 ≤ xw) (hxc : xw + n ≤ ctrl) (hcd : ctrl < dim)
@@ -98,7 +107,7 @@ theorem top_prefix {dim bits cm N pb wb acc add xw n ctrl : Nat}
     (fun _ ↦ hadS cm * hadS cm) u2 (fun p _ ↦ ⟨lt2 p, fix3 p⟩)
   beta_reduce at s3
   -- statement 4
-  have s4 := p4.on_sum (topS4 cm n) (fun _ ↦ hadS cm * hadS cm * hadS n) u3
+  have s4 := p4.on_sum (GERunway.ixSet cm n) (fun _ ↦ hadS cm * hadS cm * hadS n) u3
     (fun x _ ↦ ⟨lt3 x, rfl⟩)
   beta_reduce at s4
   have v1 : hadS cm • ∑ j ∈ Finset.range (2 ^ cm), word dim (setRegN 0 pb bits (1 + j * N)) =
@@ -111,9 +120,9 @@ theorem top_prefix {dim bits cm N pb wb acc add xw n ctrl : Nat}
     sum_smul_smul_sum _ _ _ _ (fun j k ↦ word dim (setRegN (u1 j) wb bits (k * N)))
   have v3 : ∑ p ∈ Finset.range (2 ^ cm) ×ˢ Finset.range (2 ^ cm), (hadS cm * hadS cm) •
       (hadS n • ∑ x ∈ Finset.range (2 ^ n), word dim (setRegN (u2 p) xw n x)) =
-      ∑ x ∈ topS4 cm n, (hadS cm * hadS cm * hadS n) • word dim (u3 x) :=
+      ∑ x ∈ GERunway.ixSet cm n, (hadS cm * hadS cm * hadS n) • word dim (u3 x) :=
     sum_smul_smul_sum _ _ _ _ (fun p x ↦ word dim (setRegN (u2 p) xw n x))
-  have v4 : ∑ x ∈ topS4 cm n, (hadS cm * hadS cm * hadS n) • word dim (e4 (u3 x)) =
+  have v4 : ∑ x ∈ GERunway.ixSet cm n, (hadS cm * hadS cm * hadS n) • word dim (e4 (u3 x)) =
       topV4 dim bits cm N pb wb xw n ctrl := by
     unfold topV4 topB4
     refine Finset.sum_congr rfl (fun x _ ↦ ?_)

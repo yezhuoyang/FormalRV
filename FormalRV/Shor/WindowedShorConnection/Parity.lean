@@ -1,14 +1,22 @@
-/- WindowedShorConnection — Â§6 even-bits parity restriction is WLOG.
-   Part of the `WindowedShorConnection` re-export shim (same namespace). -/
 import FormalRV.Shor.WindowedShorConnection.SwapCascade
 
-namespace FormalRV.BQAlgo.WindowedShorConnection
+/-!
+# Even register width is without loss of generality
+
+`windowedForwardGate_apply` needs an even data width `bits`. This module shows that costs nothing:
+the relaxed Shor setting and the verified sizing are monotone in the width
+(`BasicSettingRelaxed_bits_mono`, `VerifiedCircuitSizing_bits_mono`), and for every `N > 0` an even
+width satisfying both exists (`exists_even_bits_sizing`, `exists_even_bits_setting_sizing`), at
+`log₂(2N) + 1` rounded up to even.
+-/
+
+namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
 open FormalRV.Framework (Gate)
-open FormalRV.BQAlgo
-open VerifiedShor
-open VerifiedShor.Windowed
+open FormalRV.Arithmetic
+open FormalRV.Shor.VerifiedShor
+open FormalRV.Shor.VerifiedShor.Windowed
 
 /-! ## §6. Gap 2 — the even-`bits` (parity) restriction is WLOG.
 
@@ -68,4 +76,4 @@ theorem exists_even_bits_setting_sizing
     VerifiedCircuitSizing_bits_mono h0 (by omega)⟩
 
 
-end FormalRV.BQAlgo.WindowedShorConnection
+end FormalRV.Arithmetic.WindowedShorConnection

@@ -4,7 +4,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # The allocation layout of the staged compiler (P5) is disjoint
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.5.  OCaml: `compiler/lib/sysc_alloc.ml`.
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.5.  OCaml: `compiler/lib/qec_to_sys/sysc_alloc.ml`.
 
 Obligation 3 of the compilation: the parameters of the resources the system calls hand out are
 right.  Every group a unit requests (and every call frame it passes down) gets its own band of

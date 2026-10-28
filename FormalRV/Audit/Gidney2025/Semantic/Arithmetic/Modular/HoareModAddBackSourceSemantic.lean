@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddBackRow
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSource
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceConditional
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPhysical
 
-/-! Physical-state and outcome columns for the canonical conditional add-back row. -/
+/-!
+# Add-back conditional row: physical-state and outcome columns
+
+This module proves the physical-state and outcome columns of the canonical conditional add-back row
+(`semantic`, `parsed_semantic`, `parsed_placements`), and in `ModAddBackRow` the same for the
+`gidneyModAddBack` back row (`backInput`, `backOutput`, `back_block`, `back_semantic`,
+`back_parsed_semantic`).
+-/
 
 set_option autoImplicit false
 
@@ -112,13 +119,13 @@ theorem backInput_cells (F bits cb b : Nat) (c : Ctx)
     (hb : c.lookupVar "b" = (b : ℂ)) (q : Nat × Bool) :
     q ∈ writerCells gDefs F c backInput ↔ q ∈ HoareModAddBackChain.input bits cb bits b := by
   have vend : SExpr.evalF gDefs F c (.mul (.lit 3) width) = (3*(bits+1) : Nat) :=
-    valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (width_value F bits c hw)
-  have vrec := valN_add gDefs F c (.var "cb") (.var "bits") cb bits
+    evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (width_value F bits c hw)
+  have vrec := evalF_add_nat gDefs F c (.var "cb") (.var "bits") cb bits
     (valN_var _ _ _ _ _ hc) (valN_var _ _ _ _ _ hw)
   have wz : Band.wires gDefs F c (.strided .q (.lit 0) (.mul (.lit 3) width) (.lit 3)) =
       strideWires 0 3 (bits+1) := by
-    rw [wires_strided_q _ _ _ _ _ _ 0 (3*(bits+1)) 3 (valN_lit _ _ _ _) vend
-      (valN_lit _ _ _ _) (by decide)]
+    rw [wires_strided_q _ _ _ _ _ _ 0 (3*(bits+1)) 3 (evalF_lit_any _ _ _ _) vend
+      (evalF_lit_any _ _ _ _) (by decide)]
     simp only [Nat.sub_zero, stride_cells _ 3 (by decide)]
   rw [backInput]
   simp only [writerCells_tensor, backFlag]
@@ -172,12 +179,12 @@ theorem backLayout (F : Nat) (c : Ctx) (v : String → Nat)
       (.and (.cmp .lt (.var "p") (.pow (.lit 2) (.add (.var "bits") (.lit 1))))
         (.and (.cmp .le (.mul (.lit 3) (.add (.var "bits") (.lit 2))) (.var "cb"))
           (.cmp .le (.add (.add (.var "cb") (.var "bits")) (.lit 1)) (.var "dim")))))) at hr
-  have he := valN_mul gDefs F c (.lit 3) (.add (.var "bits") (.lit 2)) 3 (v "bits"+2)
-    (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "bits"))
-      (valN_lit _ _ _ _))
-  have hf := valN_add gDefs F c (.add (.var "cb") (.var "bits")) (.lit 1)
-    (v "cb"+v "bits") 1 (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
-      (valN_var _ _ _ _ _ (hv "bits"))) (valN_lit _ _ _ _)
+  have he := evalF_mul_nat gDefs F c (.lit 3) (.add (.var "bits") (.lit 2)) 3 (v "bits"+2)
+    (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "bits"))
+      (evalF_lit_any _ _ _ _))
+  have hf := evalF_add_nat gDefs F c (.add (.var "cb") (.var "bits")) (.lit 1)
+    (v "cb"+v "bits") 1 (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
+      (valN_var _ _ _ _ _ (hv "bits"))) (evalF_lit_any _ _ _ _)
   refine ⟨?_, ?_, le_rfl, ?_⟩
   · have h := hr.1
     simp only [SProp'.holds, CmpOp.rel, evalF_lit_any, evalF_var_any, hv,
@@ -264,7 +271,7 @@ theorem back_parsed_semantic (F G : Nat) (c : Ctx) (v : String → Nat)
     · subst n; simp [vv, Ctx.withVar, Ctx.lookupVar]
     · simpa [vv, Ctx.withVar, Ctx.lookupVar, hn, Ne.symm hn] using hv n
   have hlim := valN_pow gDefs (F+2) c (.lit 2) (.add (.var "bits") (.lit 1))
-    2 (v "bits"+1) (valN_lit _ _ _ _) (width_value _ _ _ (hv "bits"))
+    2 (v "bits"+1) (evalF_lit_any _ _ _ _) (width_value _ _ _ (hv "bits"))
   rw [valN_toN hlim] at hb
   simpa only [vv, ↓reduceIte] using
     back_semantic F (c.withVar "b" (b : ℂ)) vv hvv (by simpa only [vv, ↓reduceIte] using hb) hr

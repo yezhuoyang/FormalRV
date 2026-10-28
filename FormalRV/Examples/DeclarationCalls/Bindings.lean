@@ -1,5 +1,13 @@
 import FormalRV.Compile.Lowering.Calls.DeclarationCall
 
+/-!
+# Declaration-call extents exported by the compiler
+
+This module holds, as data, the `cases` of the declaration-call example exported by
+`compiler/test/declaration_calls.ml`: for each call, the exact formal list, the actual arguments, the
+emitted callee extents and the inferred caller extents (`Totals`).
+-/
+
 namespace FormalRV.Examples.DeclarationCalls
 
 open FormalRV.QEC.Parametric (IdxExpr)

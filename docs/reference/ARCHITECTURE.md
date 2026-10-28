@@ -2,9 +2,9 @@
 
 The one-page map a fresh agent (or reviewer) reads **first**. It states the layers, the allowed
 dependency directions, and the frozen boundaries. Detail lives in
-[REFACTOR_PLAN_SPEC_DRIVEN.md](../history/refactoring/REFACTOR_PLAN_SPEC_DRIVEN.md) (the migration plan) and
-[GLOSSARY.md](GLOSSARY.md) (the controlled vocabulary). Headline theorems are indexed in
-[API_INDEX.md](API_INDEX.md); paper claims in `claims.yaml`; known debt in `docs/maintenance/TECHNICAL_DEBT.md`.
+[GLOSSARY.md](GLOSSARY.md) (the controlled vocabulary). The folder map and the naming and comment
+conventions are in the [root README](../../README.md#repository-layout) and [CONVENTIONS.md](CONVENTIONS.md);
+headline results are in the [audit index](../../FormalRV/Audit/README.md).
 
 > **Status (2026-07-24):** this describes the **target** architecture and the rules enforced going
 > forward. The repo is mid-migration (strangler); some current edges violate these rules and are
@@ -137,14 +137,14 @@ Do **not** land micro-contract/adapter proofs inside these; put obligations in n
 ## 5. Build validation (four levels)
 1. **Target build** — local theorem edits.
 2. **Affected-layer build** — a completed micro-contract ticket.
-3. **Reverse-dependent closure** — interface changes & file moves: `python scripts/build/affected_build.py
+3. **Reverse-dependent closure** — interface changes & file moves: `python3 scripts/build/affected_build.py
    --affected <Changed.Module …>` (includes the `HEADLINES`/`Verifier` sentinels; warns at ≥60 %).
 4. **Full / sharded build** — batched checkpoint, nightly, before merging an architectural branch.
 
 `grep`-to-zero is a helper for renames, **not** a validation — module names are also referenced by scripts,
 doc generators, build targets, and CI.
 
-## 6. Baseline (2026-07-24, `python scripts/checks/check_layering.py`)
+## 6. Baseline (2026-07-24, `python3 scripts/checks/check_layering.py`)
 Library = **1601** modules.
 - **HARD (R1–R3) — currently RED (5 violations), pre-existing (importer files unmodified):** `R1`
   `QEC/LogicalLayout/DerivedRoutingBridge → System.Magic.MagicScheduleComplete` and

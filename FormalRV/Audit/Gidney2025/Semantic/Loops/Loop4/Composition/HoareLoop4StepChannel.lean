@@ -3,12 +3,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLab
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareUnlookPhaseupCoh
 
-/-! The fourth step's statement channels on finite coherent families.
+/-!
+# Statement channels of the fourth step on coherent families
 
-These are semantic helpers for the parsed lowering, independent of the step's spec row.
-The conditional comparison has a branch-dependent record mixture: on flag outcome zero its
-records remain clean. The final composition must retain that distinction until records are
-forgotten. A whole-step row and consumption of its callee rows are separate obligations.
+This module gives the fourth step's statement channels on finite coherent families. These are semantic helpers
+for the parsed lowering, independent of the step's spec row: `copy_step`, `flag_copy_step` and
+`flag_readout_step` are the channels, `VentLaw` and `ventSign` the vent's table law and sign, and
+`first_vent_cancel`, `second_vent_cancel` and `flag_compare_cancel` the sign cancellations.
+
+The conditional comparison has a branch-dependent record mixture: on flag outcome zero its records remain
+clean. The final composition must retain that distinction until records are forgotten. A whole-step row and
+consumption of its callee rows are separate obligations.
 -/
 
 set_option autoImplicit false
@@ -25,7 +30,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open HoareLoop4StepCoherent
 open HoareLoop4StepCells (Layout lk relW relWH)
 open HoareLoop4StepLowering
@@ -34,7 +39,7 @@ open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4Admission (stepSize)
 open HoareAddNoCarryCoherent (recs addNoCarry_superposition)
 open HoareXReadoutInstrument (branch phase chain_family)
-open HoareLoop1Coherent (superOf_map superOf_congr_amp cif_phase_superOf)
+open HoareLoop1Coherent (cif_phase_superOf)
 open FormalRV.Audit.GidneyEkera2021.HoareUnlookPhaseupCoh
   (phaseExponent masked_phase_pair)
 
@@ -58,16 +63,16 @@ theorem flag_copy_step (tanf : Nat → Nat) (m1 : Nat) :
         (superOf (v "dim") S α (fun x ↦ g4 v tanf (sp x) (a x) (r x) m1)) =
       superOf (v "dim") S α (fun x ↦ g5 v tanf (sp x) (a x) (r x) m1) := by
   obtain ⟨har, hra, hrp, hap, hpt, htc, hbd, hpw⟩ := seps v h
-  have hwt : FormalRV.BQAlgo.Gate.WellTyped (v "dim")
+  have hwt : FormalRV.Arithmetic.Gate.WellTyped (v "dim")
       (.CX (v "accBase" + (3 * v "f" + 1)) (flag v)) := by
-    simp only [FormalRV.BQAlgo.Gate.WellTyped, flag_eq]
+    simp only [FormalRV.Arithmetic.Gate.WellTyped, flag_eq]
     omega
   let G : FormalRV.Framework.Gate := .CX (v "accBase" + (3 * v "f" + 1)) (flag v)
   change c_eval (gateCom (v "dim") G)
     (superOf (v "dim") S α (fun x ↦ g4 v tanf (sp x) (a x) (r x) m1)) =
     superOf (v "dim") S α
-      (fun x ↦ FormalRV.BQAlgo.Gate.applyNat G (g4 v tanf (sp x) (a x) (r x) m1))
-  exact superOf_map _ S α _ _ (FormalRV.BQAlgo.Gate.applyNat G)
+      (fun x ↦ FormalRV.Arithmetic.Gate.applyNat G (g4 v tanf (sp x) (a x) (r x) m1))
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map _ S α _ _ (FormalRV.Arithmetic.Gate.applyNat G)
     (fun _ _ _ _ ↦ IsPairChannel.gateCom _ G hwt _ _)
 
 omit h in

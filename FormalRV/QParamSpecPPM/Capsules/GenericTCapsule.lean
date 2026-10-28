@@ -1,4 +1,4 @@
-import FormalRV.QParamPPM.GenericTNegative
+import FormalRV.QParamPPM.T.GenericTNegative
 import FormalRV.QParamSpecPPM.Capsules.GenericTLayout
 
 /-!
@@ -119,7 +119,7 @@ theorem negative (r : RotSym) (hn : r.neg = true) (he : r.exp.eval env aenv = 3)
     FlushCertificate.Certificate dim env aenv (cfg.dataOff.eval env aenv) [r]
       [M, s₀, s₁, s₂, s₃, s₄, s₅, s₆, s₇, s₈]
       (injectionCommand cfg st aenv dim env a b c r)
-      (negativeJ dim A s₀ s₁ s₂ B s₃ s₄ s₅ C s₆ s₇ s₈) 0 := by
+      (TFrameClosure.negativeJ dim A s₀ s₁ s₂ B s₃ s₄ s₅ C s₆ s₇ s₈) 0 := by
   obtain ⟨hPd, hPv, hPs⟩ := ground_facts cfg aenv dim env r hq hd hv
   have hF : ∀ ρ, c_eval (frameCom aenv dim env cfg.ancBase cfg.dataOff r.axis) ρ =
       conjBy (paulis dim (groundAxis cfg.ancBase cfg.dataOff aenv env r.axis)) ρ := by

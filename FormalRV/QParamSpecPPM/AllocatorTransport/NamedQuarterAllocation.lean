@@ -1,9 +1,14 @@
 import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedSequences
 import FormalRV.QParamSpecPPM.Capsules.GenericQuarterCapsule
 
-/-! The printed SSA record names may be arbitrary distinct expressions. Only their bindings
-change; preparation, measured operators, frames, and fresh physical slots remain the production
-quarter gadget already proved correct. -/
+/-!
+# Quarter gadgets with arbitrary printed SSA names
+
+The printed SSA record names of a quarter gadget may be arbitrary distinct expressions. This module
+shows that only their bindings change: preparation, measured operators, frames and fresh physical slots
+remain those of the production quarter gadget already proved correct. It defines `instructions`,
+`afterJoint` and `after`, and proves `append_frame_channel` and `allocated`.
+-/
 
 set_option autoImplicit false
 

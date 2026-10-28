@@ -38,7 +38,7 @@ def recBound : SExpr :=
   .sub (.sub (.lit 1) (.app "ehTail" [.var "ehM", .var "ehL", .var "ehA", .var "ehR0"]))
     (.div (.lit 1) (.pow (.lit 2) (.var "ehB")))
 
-/-- ★ GE2021's top `outcomes`: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB` -/
+/-- GE2021's top `outcomes`: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB` -/
 theorem outcomes_shapeRec : geTopReq.outcomes = .prPred eventRec .ge recBound := rfl
 
 theorem ge_ehTail_definition : geDefs.find? (fun p => p.1 == "ehTail") =
@@ -47,7 +47,7 @@ theorem ge_ehTail_definition : geDefs.find? (fun p => p.1 == "ehTail") =
         second := []
         body := ehTailBody "m" "l" "A" "r" }) := rfl
 
-/-- ★★ The parsed bound is `1 − ehTail − 1/2^B`. -/
+/-- The parsed bound is `1 − ehTail − 1/2^B`. -/
 theorem recBound_value (F : Nat) (c : Ctx) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)
     (hM : c.lookupVar "ehM" = (m : ℂ)) (hL : c.lookupVar "ehL" = (ℓ : ℂ))
     (hA : c.lookupVar "ehA" = (A : ℂ)) (hR : c.lookupVar "ehR0" = (r : ℂ))
@@ -77,7 +77,7 @@ private theorem scope_lookup (c c' : Ctx) (hc : Scope c c') (s : String) (hs : s
   · exact ⟨rfl, rfl⟩
   · exact ⟨by simp [Ctx.withVar, Ctx.lookupVar, Ne.symm hs], rfl⟩
 
-/-- ★★ **GE2021's parsed recoverable event is `Recoverable` on its two decoded words.** -/
+/-- **GE2021's parsed recoverable event is `Recoverable` on its two decoded words.** -/
 theorem event_holds_iffRec (F : Nat) (c : Ctx) (we wm W nm nw na m ℓ d A r : Nat)
     (hwe : c.lookupVar "wExp" = (we : ℂ))
     (hwm : c.lookupVar "wMul" = (wm : ℂ))
@@ -136,7 +136,7 @@ theorem eventWidth_valueRec (F : Nat) (c : Ctx) (we wm W nm nw na nb : Nat)
   rw [readStart_shape] at hs
   simp [eventWidth, eventRec, recoverableTest, firstWord_shape, secondWordNE,
     readStart_shape, SProp'.cBands, SExpr.cBands, evalF_add_any, evalF_var_any, hs, hna, hL,
-    ← Nat.cast_add, FormalRV.QParamSpec.BasisRail.toN_cast]
+    ← Nat.cast_add, toN_natCast]
 
 section SelectedEvent
 
@@ -181,7 +181,7 @@ theorem eventProb_eq_diagonal_of_geometryRec (ρ : DensityMat dim) :
     bitWord_subwindow _ _ (measLaChainN we wm W nm nw + na) ℓ (by omega)]
   simp only [Nat.add_assoc]
 
-/-- ★★ **The recoverable event's probability is the exponent band's reading probability, summed
+/-- **The recoverable event's probability is the exponent band's reading probability, summed
 over the recoverable words.** -/
 theorem eventProb_eq_exponent_band_of_geometryRec (ρ : DensityMat dim) :
     eventProb geDefs (F + 6) c dim ρ eventRec =

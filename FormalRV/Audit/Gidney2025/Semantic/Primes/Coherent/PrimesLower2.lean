@@ -1,9 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLower
 
 /-!
-The parsed call `gPrimes(cb)` lowers to the prime loop at any environment that agrees with the
-caller's values off the record base `cb` (the call's own parameter, which the program may also
-bind globally to another value).
+# The `gPrimes` call lowers at any agreeing environment
+
+This module shows that the parsed call `gPrimes(cb)` lowers to the prime loop at any environment that agrees
+with the caller's values off the record base `cb` (`primes_call_lower'`), the call's own parameter, which
+the program may also bind globally to another value. `step_eq` evaluates the loop cell's arguments to the
+prime index and its record base, and `cell_lower'` lowers each cell.
 -/
 
 set_option autoImplicit false
@@ -66,7 +69,7 @@ variable (G : Nat) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (env : Var
   (hD : 2 ≤ u "D") (hcl : u "cl" ≤ u "D") (ha : 2 ≤ u "W3a")
 include hT hv hD hcl ha
 
-/-- ★ the `k`-th loop cell lowers to the `k`-th prime's body -/
+/-- the `k`-th loop cell lowers to the `k`-th prime's body -/
 theorem cell_lower' (k : Nat) (N : OnePrimeFramed.OPNum (vk u k))
     (hPmod : arrAt aenv "Pmod" k = TB.pr k) (hPm1 : arrAt aenv "Pm1" k = TB.pr k - 1) :
     (elabAt gGadgets aenv (G + 62) (("i", k) :: env)
@@ -92,7 +95,7 @@ theorem cell_lower' (k : Nat) (N : OnePrimeFramed.OPNum (vk u k))
     (by rw [vk_i]; exact hPm1) (by rw [vk_i]; exact hPmod) N (.lit k)
     (.lit (u "cb" + k * pW u)) (by rw [vk_i]; rfl) (by rw [vk_cb]; rfl)
 
-/-- ★★ the parsed call `gPrimes(cb)` lowers to the prime loop -/
+/-- the parsed call `gPrimes(cb)` lowers to the prime loop -/
 theorem primes_call_lower' (N : ∀ k < u "P", OnePrimeFramed.OPNum (vk u k))
     (hPmod : ∀ k < u "P", arrAt aenv "Pmod" k = TB.pr k)
     (hPm1 : ∀ k < u "P", arrAt aenv "Pm1" k = TB.pr k - 1)

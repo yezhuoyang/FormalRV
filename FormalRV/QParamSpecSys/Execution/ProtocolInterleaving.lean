@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecSys.Execution.ProtocolFraming
 
-/-! Compose protocol proofs in chronological interleavings
-with separate quantum/record footprints. -/
+/-!
+# Interleaving protocol proofs with separate footprints
+
+This module composes protocol proofs in chronological interleavings with separate quantum and record
+footprints. `Within` and `Covers` state the partition, `valid_of_partition`, `advance_partition`,
+`step_in_partition` and `advance_within` are the step lemmas, and `run_weave` is the composition result.
+-/
 namespace FormalRV.QParamSpecSys.ProtocolInterleaving
 open FormalRV.System.SysProg Protocol ProtocolFraming LifetimeInterleaving
 set_option autoImplicit false

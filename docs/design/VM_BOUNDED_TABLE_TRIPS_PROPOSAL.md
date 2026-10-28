@@ -89,8 +89,8 @@ The same VM patch carries two further changes, both owner-approved.
 ## Addendum (2026-10-04): service-busy windows and record readiness in program order
 
 The merged VM patch carries two more changes. The owner approved both on 2026-10-04: the busy windows
-after reviewing the before/after figures, and the record-readiness fix as cleanup item 2 of
-`docs/maintenance/VM_TEST_FAILURES_2026-10-04.md`.
+after reviewing the before/after figures, and the record-readiness fix as a cleanup of the
+VM test failures of 2026-10-04 (all fixed; `ftq_vm/known_failing_tests.txt` is empty).
 
 - **Service-busy windows.**
   - **The problem.** A summarized call or loop used to hold its peak service reservations (gates,

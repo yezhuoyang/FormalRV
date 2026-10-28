@@ -2,10 +2,24 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag
 import FormalRV.Arithmetic.ModularAdder
 import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Arithmetic.ModMult
-import FormalRV.Shor.VerifiedShor.ShorFromVerifiedModMulFamily
+import FormalRV.Shor.VerifiedShor.ModMul.CircuitImpl
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
-namespace FormalRV.BQAlgo
+/-!
+# Shor correctness at the relaxed setting `BasicSettingRelaxed`
+
+`BasicSettingRelaxed` drops the upper bound `2^bits ≤ 2N` of `BasicSetting`
+(`BasicSettingRelaxed_of_BasicSetting`), and this module re-proves the continued-fraction steps
+under it: `s_closest_ub_relaxed`, `s_closest_injective_relaxed`, the canonical sizing
+`VerifiedCircuitSizing_canonical_pow2_succ`, and `r_found_1_relaxed` through the canonical-width
+bridge `BasicSetting_at_canonical_n_of_BasicSettingRelaxed`. `Shor_correct_var_relaxed_with_bound`
+and `Shor_correct_with_sqir_verified_modmult_relaxed` state the success bound for the verified SQIR
+multiplier with the setup separated into `BasicSettingRelaxed`, `VerifiedCircuitSizing` and a
+residual hypothesis `2 ^ bits ≤ 2 * N`. The QPE chain (`QPE_MMI_correct` and its supports) still
+takes the strict setting, although it uses only `N ≤ 2^n`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
@@ -39,7 +53,7 @@ theorem VerifiedCircuitSizing_canonical_pow2_succ
     have h_strict : 2 * N < 2 ^ (Nat.log2 (2 * N) + 1) := Nat.lt_log2_self
     omega
 
-/-! ## Tick 81 — Relaxed sub-lemmas (copies of original proofs with
+/-! ## Relaxed sub-lemmas (copies of original proofs with
 relaxed hypothesis). -/
 
 /-- **Relaxed s_closest_ub.** -/
@@ -103,19 +117,10 @@ theorem s_closest_injective_relaxed
 discards the n-bound throughout, it lifts to the relaxed setting via a
 constructed-BasicSetting argument with a placeholder upper bound.
 
-Pragmatic implementation: the existing `r_found_1` works at `BasicSetting`,
-which requires `2^n ≤ 2*N`.  We don't have this, but the proof
-doesn't use it.  Rather than re-proving the entire chain, we use the
-relaxed-from-BasicSetting bridge in reverse: state the relaxed theorem
-with an extra `(h_fake : 2^n ≤ 2*N)` parameter that we discard at call
-sites by NOT using this lemma when the bound is unavailable.
-
-For the SQIR `Shor_correct_var` chain, the bound IS available (since
-BasicSetting holds), so the relaxed lemma can fall through to the
-existing one.  For our verified family with `bits = n + 1`, the bound
-is NOT available — but we sidestep this by USING THE EXISTING
-`Shor_correct_var` AT `n = bits` where BasicSetting also holds, which
-is the route we've taken in Tick 80. -/
+The existing `r_found_1` works at `BasicSetting`, which requires `2^n ≤ 2*N`; this lemma takes
+that bound as the separate hypothesis `h_2n_bound`.  For the SQIR `Shor_correct_var` chain the
+bound is available, since `BasicSetting` holds.  `r_found_1_relaxed` below removes the bound
+through the canonical-n bridge. -/
 theorem r_found_1_relaxed_with_bound
     (a r N m n k : Nat) (h_basic_r : BasicSettingRelaxed a r N m n)
     (h_2n_bound : 2 ^ n ≤ 2 * N) (h_k_lt : k < r) (h_coprime : Nat.gcd k r = 1) :
@@ -124,12 +129,10 @@ theorem r_found_1_relaxed_with_bound
   exact FormalRV.SQIRPort.r_found_1 a r N m n k
     ⟨ha, hord, hm, hn, h_2n_bound⟩ h_k_lt h_coprime
 
-/-! ## Tick 81 — Relaxed Shor_correct_var_relaxed_with_bound.
+/-! ## Relaxed Shor_correct_var_relaxed_with_bound.
 
-The relaxed variant still threads the `2^n ≤ 2*N` upper bound through
-because `r_found_1` cannot yet be fully relaxed without re-proving the
-continued-fraction chain.  However, the SIGNATURE makes the upper-bound
-visible as a SEPARATE hypothesis, which clarifies the obstruction. -/
+This variant threads the `2^n ≤ 2*N` upper bound through as a separate
+hypothesis, so the obstruction is visible in the signature. -/
 
 /-- **Relaxed Shor_correct_var (with bound)**: takes the upper bound
 explicitly so that the proof obligations are visible. -/
@@ -145,21 +148,19 @@ theorem Shor_correct_var_relaxed_with_bound
   exact FormalRV.SQIRPort.Shor_correct_var a r N m n anc u
     ⟨ha, hord, hm, hn, h_2n_bound⟩ h_modmul h_wt
 
-/-! ## Tick 81 — Final verified Shor theorem with relaxed setup.
+/-! ## Final verified Shor theorem with relaxed setup.
 
-The final theorem cleanly SEPARATES:
+The final theorem separates:
 - `BasicSettingRelaxed a r N m bits`: the Shor mathematical setup at
   data-register size `bits`.
 - `VerifiedCircuitSizing N bits`: the verified-circuit sizing
   requirements.
-- A residual `2 ^ bits ≤ 2 * N` hypothesis surfaced from the
-  un-relaxed-yet `r_found_1` chain.
+- A residual `2 ^ bits ≤ 2 * N` hypothesis from the `BasicSetting`
+  form of the chain.
 
-The residual hypothesis is the EXACT obstruction documented in the
-Tick 80 caveat — it forces `2^bits = 2*N` (knife-edge case) when
-combined with `VerifiedCircuitSizing`.  Future ticks would relax
-`r_found_1` (via continued-fraction proof restructuring) to remove
-this last constraint. -/
+Combined with `VerifiedCircuitSizing` (`2 * N ≤ 2 ^ bits`), the residual
+hypothesis forces `2^bits = 2*N`.  `Shor_correct_var_relaxed`
+(`RelaxedQPE_MMI.lean`) has no such hypothesis. -/
 theorem Shor_correct_with_sqir_verified_modmult_relaxed
     (a r N m bits ainv : Nat)
     (h_basic_r : BasicSettingRelaxed a r N m bits)
@@ -190,7 +191,7 @@ theorem Shor_correct_with_sqir_verified_modmult_relaxed
     (fun i _ => f_modmult_circuit_verified_bits_uc_well_typed a ainv N bits
                   hbits hN_pos hN hN2 i)
 
-/-! ## Tick 82 — Canonical-n bridge + relaxed continued-fraction chain.
+/-! ## Canonical-n bridge + relaxed continued-fraction chain.
 
 ### Key insight
 Lemma conclusions that do NOT mention `n` (e.g., `r_found_1`,
@@ -226,24 +227,11 @@ theorem r_found_1_relaxed (a r N m bits k : Nat)
     (BasicSetting_at_canonical_n_of_BasicSettingRelaxed a r N m bits h_basic_r)
     h_k_lt h_coprime
 
-/-! ### Blocker for full relaxation: QPE_MMI_correct's deep machinery.
+/-! ### The QPE chain at the relaxed setting
 
-The review shows that `qpe_semantics_measurement_eq_from_lsb` (PostQFT.lean:3330),
-`QPE_MMI_correct_modulo_qpe_semantics` (Shor.lean:4980), and
-`QPE_MMI_correct_assuming_orbit_factorization` all use only
-`h_n_bounds.1.le` (= `N ≤ 2^n`) from BasicSetting — never the upper
-bound `2^n ≤ 2*N`.  However, relaxing them requires re-stating each
-with `BasicSettingRelaxed` and updating callers; this is a 4-6 lemma
-copy-modify chain that requires modifying Shor.lean/PostQFT.lean.
+`qpe_semantics_measurement_eq_from_lsb`, `QPE_MMI_correct_modulo_qpe_semantics` and
+`QPE_MMI_correct_assuming_orbit_factorization` use only `N ≤ 2^n` from `BasicSetting`, never the
+upper bound `2^n ≤ 2*N`.  Their relaxed forms, and `Shor_correct_var_relaxed`, are in
+`RelaxedQPE_MMI.lean`. -/
 
-The Tick 82 review confirms the mathematical relaxability of the
-entire chain.  Implementing it requires either:
-- modifying Shor.lean / PostQFT.lean to weaken the BasicSetting
-  hypothesis everywhere (invasive);
-- or duplicating ~200-300 lines of proof scaffolding in this file.
-
-For Tick 82, we land the canonical-n bridge + `r_found_1_relaxed`
-(which removes one of the residual obstructions) but the QPE_MMI
-chain remains a future-tick blocker.  Status B per task spec. -/
-
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

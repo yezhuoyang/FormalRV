@@ -1,9 +1,12 @@
 import FormalRV.Compile.Execution.EncodedExecution
 
 /-!
-Observable consequences of the checked logical encoder. Decoding returns the actual logical
-source branch density, and every Boolean event on the source-visible C/M records has the same
-weight. These statements retain unnormalized branches and therefore retain their probabilities.
+# Observable consequences of the checked logical encoder
+
+This module states the observable consequences of the checked logical encoder. Decoding (`decodeState`)
+returns the actual logical source branch density (`decode_branches`), and every Boolean event on the
+source-visible C/M records has the same weight (`eventWeight_branches`); `logical_execution_correct`
+combines them. These statements retain unnormalized branches and therefore retain their probabilities.
 -/
 
 namespace FormalRV.Compile.ExecutionObservation

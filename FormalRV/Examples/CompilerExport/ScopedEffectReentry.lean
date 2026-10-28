@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedLoopBodyReentry
+import FormalRV.Compile.Lowering.Scoped.Loop.ScopedLoopBodyReentry
 import FormalRV.Examples.CompilerExport.GuardCompositionFixtures
 import FormalRV.Examples.CompilerExport.MixedLoopRecordsFixture
 

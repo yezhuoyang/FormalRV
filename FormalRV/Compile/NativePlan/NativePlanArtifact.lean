@@ -7,10 +7,19 @@ import FormalRV.Compile.NativePlan.NativePlanRecursion
 import FormalRV.Compile.Admission.QecGlobalCapacity
 import FormalRV.Compile.Admission.QecDataCapacity
 
-/-! Association of a finite native-plan certificate with its actual source and emitted text.
-The source is independently parsed; every significant QEC line is checked against the existing
-total renderer. This binds the plan checks to the artifact but does not replace the remaining
-whole-program resource-composition theorem or prove arbitrary OCaml execution. -/
+/-!
+# Native plan tied to its source and emitted text
+
+This module associates a finite native-plan certificate with its actual source and emitted text
+(`Certificate`). The source is independently parsed; every significant QEC line is checked against the
+existing total renderer (`Certificate.target_lines`), so two certificates for the same target file have the
+same significant text (`Certificate.same_surface`), and every admitted file carries the shared scalar-scope
+invariant (`Certificate.scalar_scope`). The refinements `SelectedCertificate`, `ExtractionCertificate`,
+`RecursionCertificate`, `CapacityCertificate` and `DataCertificate` add the code selection, extraction,
+recursion, capacity and data-width gates. This binds the plan checks to the artifact; it does not by itself
+prove whole-program resource composition or arbitrary OCaml execution.
+-/
+
 namespace FormalRV.Compile.NativePlanArtifact
 open FormalRV.QParamQEC.Syntax NativeLoweringPlan
 

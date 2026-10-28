@@ -37,12 +37,12 @@ before it, runs its ideal step with probability at least `1 - q`, `q` its rate, 
 channel; with `Λ` at least `Σ q/(1 - q)` over the run's locations, the row's outcome `Pr[ P ] ≥ b`
 (`b` the source bound less the synthesis error) holds as `Pr[ P ] ≥ exp(-Λ) * (b)`, and the expected
 number of runs up to the first one that meets `P` is at most `1 / (exp(-Λ) * (b))`.  Their
-semantics is `Descent/Passes/LocatedStochastic.lean` (`FaultAs`, `fault_event_ge`) and
+semantics is `FormalRV/Descent/Passes/Noise/LocatedStochastic.lean` (`FaultAs`, `fault_event_ge`) and
 `Shor/OrderFinding/RepeatedRuns.lean` (`expected_shots_le`); each paper's `StochasticSuccess`
 module proves them of its artifact.
 
-The semantics is `Descent/Passes/LocatedNoise.lean` (`LocRates`, `LocNoise`, `LocatedAs`); the counts' soundness
-is `Descent/Passes/NoiseRender.lean`.  This module is the reader: `noiseOf` parses the block, and
+The semantics is `FormalRV/Descent/Passes/Noise/LocatedNoise.lean` (`LocRates`, `LocNoise`, `LocatedAs`); the counts' soundness
+is `FormalRV/Descent/Passes/Noise/NoiseRender.lean`.  This module is the reader: `noiseOf` parses the block, and
 `qppm_noise_def` makes the parse of an artifact's block a Lean constant.
 -/
 
@@ -56,7 +56,7 @@ open FormalRV.QParamSpec.QParamSpec.Parser
 
 namespace FormalRV.QParamSpecPPM.NoiseSurface
 
-/-- ★ **A parsed noise specification.** -/
+/-- **A parsed noise specification.** -/
 structure NoiseSpec where
   /-- the rate declarations, verbatim -/
   rates : List String
@@ -75,14 +75,14 @@ structure NoiseSpec where
   /-- the count functions `NL_g`, `NT_g` -/
   defs : DefEnv
 
-/-- ★ The rate declarations every paper artifact states. -/
+/-- The rate declarations every paper artifact states. -/
 def paperRates : List String :=
   ["measure, prepare |Y+>      : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pL·tr(ρ)",
    "prepare |T>, prepare |CCZ> : Φ~ = N∘Φ, ||(N - id)(ρ)||_1 <= 2·pT·tr(ρ)",
    "idle                       : ||(N - id)(ρ)||_1 <= 2·pI·tr(ρ)",
    "frame                      : Φ~ = Φ"]
 
-/-- ★ The stochastic fault model every paper artifact states. -/
+/-- The stochastic fault model every paper artifact states. -/
 def paperFaults : String :=
   "Φ~ = (1-q)·Φ + q·Ψ at every location, independently, Ψ any channel; Λ >= Σ q/(1-q)"
 
@@ -134,7 +134,7 @@ def faultsOf (pc : PCtx) (model success shots : String) :
   let e ← parseExpr pc (SpecParse.normOps b)
   return (model, o, e)
 
-/-- ★ **Parse the noise specification** of an artifact's text. -/
+/-- **Parse the noise specification** of an artifact's text. -/
 def noiseOf (pc : PCtx) (src : String) : Except String NoiseSpec := do
   let ls := blockLines src
   if ls.isEmpty then throw "no `noise` block"

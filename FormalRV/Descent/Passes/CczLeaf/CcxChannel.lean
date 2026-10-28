@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.CcxAlloc
 import FormalRV.Descent.Passes.CczLeaf.Channel
-import FormalRV.QParamPPM.CczTeleport.CcxFacts
+import FormalRV.QParamPPM.CczTeleport.Ccx.CcxFacts
 import FormalRV.QParamPPM.CczTeleport.Fresh
 
 /-!
@@ -67,7 +67,7 @@ theorem zxFrame_paulis (u v : GExpr) (ρ : DensityMat dim) :
   rw [frameCom_channel, ← GenericQuarterCapsule.paulis_ground]
   simp [groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, conjBy]
 
-/-- ★ One `CNOT` block's allocated command, at its wires. -/
+/-- One `CNOT` block's allocated command, at its wires. -/
 theorem cnotCom_eq (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : Nat)
     (hn : s.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i) :
     cnotCom cfg ae dim env s site m u v =
@@ -92,14 +92,14 @@ theorem cnotCom_eq (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : N
     Nat.add_assoc]
 
 theorem hP_z' {V : Nat} : hP dim V * pad_u dim V σz * hP dim V = pad_u dim V σx := by
-  rw [hP, pad_u_mul_pad_u, pad_u_mul_pad_u, hMatrix_σz_hMatrix']
+  rw [hP, pad_u_mul_pad_u, pad_u_mul_pad_u, hMatrix_σz_hMatrix]
 
 local notation "aB" => cfg.ancBase.eval env ae
 local notation "mB" => cfg.mBase.eval env ae
 local notation "MA" => cfg.measAnc.eval env ae
 local notation "wU" u => cfg.dataOff.eval env ae + Symbolic.NExpr.eval env ae u
 
-/-- ★ An allocated `CNOT` block is the joint-first `CZ` block conjugated by `H` on the target. -/
+/-- An allocated `CNOT` block is the joint-first `CZ` block conjugated by `H` on the target. -/
 theorem hrel_cnot (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : Nat)
     (hn : s.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i)
     (hu : cfg.dataOff.eval env ae + u.eval env ae < aB)
@@ -175,7 +175,7 @@ theorem czBlock2_layout (u v : GExpr) (n S : Nat)
   rw [h]
   simp only [czJ, Function.comp_apply, Nat.add_assoc]
 
-/-- ★ The allocated S-CCX template has the channel of `ccxCom` at its wires. -/
+/-- The allocated S-CCX template has the channel of `ccxCom` at its wires. -/
 theorem ccxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n S : Nat)
     (hn : st.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i)
     (qa qb qc x y z : Fin dim)
@@ -198,7 +198,7 @@ theorem ccxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GEx
 
 
 set_option maxHeartbeats 3200000 in
-/-- ★★ **The allocated S-CCX template is `CCX` on its operands, then junk**, on every input
+/-- **The allocated S-CCX template is `CCX` on its operands, then junk**, on every input
 clean on the parity workspace and the template's 36 records. -/
 theorem ccx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n S : Nat)
     (hn : st.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i)

@@ -3,7 +3,7 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/CheckMSlotSingleAssignment.lean
 
-  ⚠⚠⚠ THE OWNER'S CONVENTION (2026-08-24): classical bit indices are consecutive, LOCAL to the unit,
+  THE OWNER'S CONVENTION (2026-08-24): classical bit indices are consecutive, LOCAL to the unit,
   start at 0, and **are NEVER REUSED** — single assignment.  PPM carries its own second such
   register (`m`).  Rule 3 is not stylistic: `Circ.toBaseCom`'s `.measure` arm implements a record
   write as an **X on the record wire**, i.e. an XOR into a slot presumed to start at `|0>`, so its
@@ -12,10 +12,10 @@
       "(ii) A SLOT IS WRITTEN AT MOST ONCE.  A second `measure _ -> c[k]` would XOR the second
        outcome onto the first and destroy both."
 
-  ★ SO THIS SCRIPT ASKS THE ONE QUESTION THAT DECIDES WHETHER ANY SEMANTIC THEOREM OVER THE PPM
+  SO THIS SCRIPT ASKS THE ONE QUESTION THAT DECIDES WHETHER ANY SEMANTIC THEOREM OVER THE PPM
   CORPUS CAN BE TRUE: how many times is each `m` slot written, at a real parameter point?
 
-  ⚠ `injectTRot` and `quarterRot` both write LITERAL slots — `m[0]`, `m[1]`, and for a T-injection
+  `injectTRot` and `quarterRot` both write LITERAL slots — `m[0]`, `m[1]`, and for a T-injection
   `m[2..5]`.  Every instance in a program therefore targets the same slots, and every trip of an
   enclosing loop targets them again.  That is the same defect shape `Parser.checkFile` already
   refuses on the `c` register as `Err.recOriginsCollide` and `Err.recOriginLoopInvariant` — but
@@ -32,7 +32,7 @@ open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- ⚠ `mBase` is bound HIGH so an `m` slot cannot be confused with a `c` record: both evaluate into
+/-- `mBase` is bound HIGH so an `m` slot cannot be confused with a `c` record: both evaluate into
 one flat classical index space, and at `mBase = 0` they would alias and this measurement would be
 meaningless. -/
 def aenvHi : ArrEnv := [("mBase", fun _ => 100000)]
@@ -58,7 +58,7 @@ def census (ws : List Nat) : Nat × Nat × Nat :=
   (ws.length, distinct.length, worst)
 
 def probe (nm : String) : IO (Nat × Nat) := do
-  -- ⚠⚠ HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
+  -- HARDCODED `PPM/Examples/` + `catch _ => pure ""` = A UNIT THAT SILENTLY SCORES NOTHING.
   --   The papers live under `Audit/<Paper>/` (`dstOf`); this addressed the old directory, so every
   --   paper row in this report was either an abandoned orphan or an empty string.
   let txt ← try FormalRV.ProgramSource.readText (← resolveQppm nm) catch _ => pure ""
@@ -78,7 +78,7 @@ worst ×{pad (toString mWorst) 5}{pad verdict 10}| c: {cTot} writes, {cDis} slot
     return (mTot, mDis)
 
 def main : IO Unit := do
-  -- ⚠⚠ SELF-TEST.  A `writes` that returned [] would report every file as perfectly
+  -- SELF-TEST.  A `writes` that returned [] would report every file as perfectly
   --   single-assignment.  It is shown counting, and counting THROUGH a `cond` body — where the
   --   T-injection's nested S-correction puts its two measurements.
   let probe1 : List Event := [.measP [⟨0, .z⟩] 7, .cond 0 [.measP [⟨1, .z⟩] 7], .frameP [⟨2, .z⟩]]
@@ -95,7 +95,7 @@ def main : IO Unit := do
   IO.println ""
   let mut tot := 0
   let mut dis := 0
-  -- ⚠ WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
+  -- WAS A HAND-WRITTEN SUBSET; `corpusUnits` is the one list every gate reads.
   for nm in corpusUnits do
     let (a, b) ← probe nm
     tot := tot + a; dis := dis + b

@@ -1,8 +1,14 @@
 import FormalRV.Compile.System.Protocol.SystemTensorPermutation
-import FormalRV.Compile.Execution.PreparationExecution
+import FormalRV.Compile.Execution.Preparation.PreparationExecution
 
-/-! Named one-port resources and the joint CCZ ket are invariant under port permutations.
-This permits explicit conversion between tensor ordering and source destination bit ordering. -/
+/-!
+# Port permutation invariance of named magic states
+
+Named one-port resources and the joint CCZ ket are invariant under port permutations (`ket_invariant`, with
+`ccz_all_ones` and `ccz_index` for CCZ). This permits explicit conversion between tensor ordering and source
+destination bit ordering.
+-/
+
 namespace FormalRV.Compile.MagicStatePermutation
 
 open FormalRV.QParamPPM PreparationExecution SystemTensorPermutation

@@ -2,9 +2,13 @@ import Lean.Elab.Command
 import FormalRV.QParamSpec.Core.ProgramSource
 
 /-!
-Embed fresh UTF-8 artifact contents as explicit character-list strings. The subsequent association theorem
-is kernel checked; this command makes no parsing or semantic claim. Re-run the containing Lean
-file directly after external artifact changes, since Lake does not track arbitrary file reads.
+# Embedding artifact text as character lists
+
+This module defines commands that embed fresh UTF-8 artifact contents as explicit character-list strings:
+`artifact_text_def`, `artifact_string_def`, `artifact_chunked_text_def`, `artifact_chunked_literal_def`,
+`artifact_proof_literal_def` and `artifact_proof_text_def`. The subsequent association theorem is kernel
+checked; these commands make no parsing or semantic claim. Re-run the containing Lean file directly after
+external artifact changes, since Lake does not track arbitrary file reads.
 -/
 
 namespace FormalRV.Compile.ArtifactText

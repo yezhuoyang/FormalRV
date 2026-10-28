@@ -1,4 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulAcc
+import FormalRV.Audit.Semantic.Shared.FullState.Arithmetic.Swap
+
+/-!
+# Full-state rows of `cxCascade` and `accYSwapG`
+
+This module parses the `cxCascade` and `accYSwapG` gadgets of `GE2021.prog` and proves their full-state
+rows. The cascade xors a strided control register into a strided target register; its leaf row is read
+from its own gates (`cc_fold_eq`, `cc_pairAction`, `cc_parsedCall`, `cc_rowAction`) under the strided
+`requires` shape `stridedReq`. The swap is three cascade rows (`sw_parsedCall`, `sw_rowAction`). Both
+rows are stated with the shared strided words `getRegS` and `xorRegS` at every stride the `requires`
+admits.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -14,7 +26,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 open GEWordContract
@@ -64,16 +76,16 @@ theorem strided_geom (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     StridedGeom dim n cB cS tB tS := by
   obtain ⟨h1, h2, hfit, hsep⟩ := hr
   have vn := valN_var newDefs F c _ _ (hc.get nN n)
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS)) h1,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get tSN tS)) h2,
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS)) h1,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get tSN tS)) h2,
     fun i hin ↦ ?_, fun i j hin hjn ↦ ?_⟩
   · obtain ⟨e1, e2⟩ := hfit i (by rw [valN_toN vn]; exact hin)
     have hci := hc.bind "i" hi (i : ℂ)
     exact ⟨lt_of_holds _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lk_top _ _ _))
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lookupVar_withVar_shadows _ _ _))
         (valN_var _ _ _ _ _ (hci.get "dim" dim)) e1,
       lt_of_holds _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lk_top _ _ _))
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lookupVar_withVar_shadows _ _ _))
         (valN_var _ _ _ _ _ (hci.get "dim" dim)) e2⟩
   · have hci := hc.bind "i" hi (i : ℂ)
     have e := hsep i (by rw [valN_toN vn]; exact hin) j
@@ -81,8 +93,8 @@ theorem strided_geom (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     have hcj := hci.bind "j" hj (j : ℂ)
     exact ne_of_holds _ _ _ _ _ _ _
       (aff_value _ _ _ _ _ _ _ _ _ (hcj.get cBN cB) (hcj.get cSN cS)
-        (lk_ne _ (by decide) (lk_top _ _ _)))
-      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lk_top _ _ _)) e
+        (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lookupVar_withVar_shadows _ _ _)) e
 
 theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     {dim n cS cB tS tB : Nat} (hc : Binds c (stridedBinds nN cSN cBN tSN tBN dim n cS cB tS tB))
@@ -91,16 +103,16 @@ theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     (G : StridedGeom dim n cB cS tB tS) :
     SProp'.holds newDefs F c (stridedReq nN cSN cBN tSN tBN) := by
   have vn := valN_var newDefs F c _ _ (hc.get nN n)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS)) G.cS_pos,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get tSN tS)) G.tS_pos,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS)) G.cS_pos,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get tSN tS)) G.tS_pos,
     fun i hin ↦ ?_, fun i hin j hjn ↦ ?_⟩
   · rw [valN_toN vn] at hin
     have hci := hc.bind "i" hi (i : ℂ)
     exact ⟨holds_lt _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lk_top _ _ _))
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get cBN cB) (hci.get cSN cS) (lookupVar_withVar_shadows _ _ _))
         (valN_var _ _ _ _ _ (hci.get "dim" dim)) (G.fit i hin).1,
       holds_lt _ _ _ _ _ _ _
-        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lk_top _ _ _))
+        (aff_value _ _ _ _ _ _ _ _ _ (hci.get tBN tB) (hci.get tSN tS) (lookupVar_withVar_shadows _ _ _))
         (valN_var _ _ _ _ _ (hci.get "dim" dim)) (G.fit i hin).2⟩
   · rw [valN_toN vn] at hin
     have hci := hc.bind "i" hi (i : ℂ)
@@ -108,8 +120,8 @@ theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     have hcj := hci.bind "j" hj (j : ℂ)
     exact holds_ne _ _ _ _ _ _ _
       (aff_value _ _ _ _ _ _ _ _ _ (hcj.get cBN cB) (hcj.get cSN cS)
-        (lk_ne _ (by decide) (lk_top _ _ _)))
-      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lk_top _ _ _))
+        (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+      (aff_value _ _ _ _ _ _ _ _ _ (hcj.get tBN tB) (hcj.get tSN tS) (lookupVar_withVar_shadows _ _ _))
       (G.sep i j hin hjn)
 
 /-! ### The cascade's word arithmetic -/
@@ -121,9 +133,9 @@ theorem cx_gate_bits (c t w q : Nat) :
   by_cases hq : q = t
   · subst hq
     rw [FormalRV.Framework.update_eq]
-    cases hc : w.testBit c <;> simp [xor_pow_bit]
+    cases hc : w.testBit c <;> simp [testBit_flip]
   · rw [FormalRV.Framework.update_neq _ _ _ _ hq]
-    cases hc : w.testBit c <;> simp [xor_pow_bit, Ne.symm hq]
+    cases hc : w.testBit c <;> simp [testBit_flip, Ne.symm hq]
 
 /-- trip `k` of the cascade, as a word map -/
 def ccStep (cB cS tB tS k w : Nat) : Nat :=
@@ -204,7 +216,7 @@ theorem cc_fold_hit {n cB cS tB tS : Nat}
     cases hz : z.testBit (cB + cS * m)
     · rw [if_neg Bool.false_ne_true, Bool.and_false, Bool.xor_false]
       exact ih (by omega) q
-    · rw [if_pos rfl, xor_pow_bit, ih (by omega) q, Bool.and_true,
+    · rw [if_pos rfl, testBit_flip, ih (by omega) q, Bool.and_true,
         show decide (tB + tS * m = q) = decide (q = tB + tS * m) from decide_eq_decide.mpr eq_comm,
         Bool.xor_assoc]
 
@@ -298,7 +310,7 @@ theorem cc_Q (F : Nat) (c : Ctx) {dim n cS cB tS tB : Nat}
       (valN_var _ _ _ _ _ (h.get "cBase" cB)) (valN_var _ _ _ _ _ (h.get "cStride" cS))
       (valN_var _ _ _ _ _ (h.get "n" n)))
 
-/-- ★ The new full-state `cxCascade` row, from the leaf's own gates, at every stride. -/
+/-- The new full-state `cxCascade` row, from the leaf's own gates, at every stride. -/
 theorem cc_block (F dim n cS cB tS tB : Nat) (c : Ctx) (hc : Binds c (ccBinds dim n cS cB tS tB)) :
     Block newCC newDefs (F + 3) c dim (ccCom dim n cB cS tB tS) := by
   apply block_of_pairAction newCC newDefs (F + 3) dim c _ (.var "z") ccE id
@@ -308,7 +320,7 @@ theorem cc_block (F dim n cS cB tS tB : Nat) (c : Ctx) (hc : Binds c (ccBinds di
   rw [cc_requires] at hreq
   exact cc_pairAction (strided_geom _ _ (hc.amp g) (by simp) (by simp) hreq)
 
-/-- ★ The parsed `cxCascade` call meets its full-state row. -/
+/-- The parsed `cxCascade` call meets its full-state row. -/
 theorem cc_parsedCall (F G dim n cS cB tS tB : Nat) (c : Ctx)
     (hc : Binds c (ccBinds dim n cS cB tS tB)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,
@@ -329,24 +341,8 @@ theorem cc_rowAction (F dim n cS cB tS tB : Nat) (c : Ctx)
 
 /-! ### `accYSwapG` from three cascade rows -/
 
-def swapBody : SExpr :=
-  .app "xorRegS"
-    [.app "xorRegS" [.var "z", .var "aBase", .var "aStride", .var "n",
-        SExpr.xor (.app "getRegS" [.var "z", .var "aBase", .var "aStride", .var "n"])
-          (.app "getRegS" [.var "z", .var "yBase", .var "yStride", .var "n"])],
-      .var "yBase", .var "yStride", .var "n",
-      SExpr.xor (.app "getRegS" [.var "z", .var "aBase", .var "aStride", .var "n"])
-        (.app "getRegS" [.var "z", .var "yBase", .var "yStride", .var "n"])]
-
-def swapParams : List String := ["z", "aBase", "aStride", "yBase", "yStride", "n"]
-
 theorem new_swap_lookup : newDefs.find? (fun p => p.1 == "swapRegS") =
     some ("swapRegS", { params := swapParams, body := swapBody }) := rfl
-
-/-- the swap word: both registers xor their difference -/
-def swapRegSN (z aB aS yB yS n : Nat) : Nat :=
-  xorRegSN (xorRegSN z aB aS n (Nat.xor (getRegSN z aB aS n) (getRegSN z yB yS n))) yB yS n
-    (Nat.xor (getRegSN z aB aS n) (getRegSN z yB yS n))
 
 theorem swapBody_value (F : Nat) (c' : Ctx) {z aB aS yB yS n : Nat}
     (hz : c'.lookupVar "z" = (z : ℂ)) (haB : c'.lookupVar "aBase" = (aB : ℂ))
@@ -366,38 +362,7 @@ theorem swapBody_value (F : Nat) (c' : Ctx) {z aB aS yB yS n : Nat}
     _ yB yS n _ inner (v _ _ hyB _) (v _ _ hyS _) (v _ _ hn _)
     (valN_xor _ _ _ _ _ _ _ (gA (F + 1)) (gY (F + 1)))
 
-/-- ★ three cascades are the swap, as strided register arithmetic -/
-theorem swap_word {n aB aS yB yS : Nat} (haS : 0 < aS) (hyS : 0 < yS)
-    (hsep : ∀ i j, i < n → j < n → aB + aS * i ≠ yB + yS * j) (z : Nat) :
-    xorRegSN
-        (xorRegSN (xorRegSN z yB yS n (getRegSN z aB aS n)) aB aS n
-          (getRegSN (xorRegSN z yB yS n (getRegSN z aB aS n)) yB yS n))
-        yB yS n
-        (getRegSN (xorRegSN (xorRegSN z yB yS n (getRegSN z aB aS n)) aB aS n
-          (getRegSN (xorRegSN z yB yS n (getRegSN z aB aS n)) yB yS n)) aB aS n) =
-      swapRegSN z aB aS yB yS n := by
-  have ya : ∀ j, j < n → ∀ i, i < n → yB + yS * j ≠ aB + aS * i :=
-    fun j hj i hi h ↦ hsep i j hi hj h.symm
-  apply Nat.eq_of_testBit_eq
-  intro q
-  unfold swapRegSN
-  by_cases hA : ∃ i, i < n ∧ q = aB + aS * i
-  · obtain ⟨i, hi, rfl⟩ := hA
-    have hoffY : ∀ j, j < n → aB + aS * i ≠ yB + yS * j := fun j hj ↦ hsep i j hi hj
-    simp only [xorRegSN_off hyS hoffY, xorRegSN_at haS hi, xorRegSN_at hyS hi,
-      testBit_getRegSN, testBit_natXor, decide_eq_true hi, Bool.true_and]
-    cases z.testBit (aB + aS * i) <;> cases z.testBit (yB + yS * i) <;> rfl
-  by_cases hY : ∃ j, j < n ∧ q = yB + yS * j
-  · obtain ⟨j, hj, rfl⟩ := hY
-    have hoffA : ∀ i, i < n → yB + yS * j ≠ aB + aS * i := ya j hj
-    simp only [xorRegSN_at hyS hj, xorRegSN_at haS hj, xorRegSN_off haS hoffA,
-      xorRegSN_off hyS (fun j' hj' ↦ hsep j j' hj hj'), testBit_getRegSN, testBit_natXor,
-      decide_eq_true hj, Bool.true_and]
-    cases z.testBit (aB + aS * j) <;> cases z.testBit (yB + yS * j) <;> rfl
-  · push_neg at hA hY
-    simp only [xorRegSN_off hyS hY, xorRegSN_off haS hA]
-
-/-- ★★ **`accYSwapG` FROM THREE `cxCascade` ROWS.** -/
+/-- **`accYSwapG` FROM THREE `cxCascade` ROWS.** -/
 theorem sw_parsedCall (F dim bits aB aS yB yS : Nat) (c : Ctx)
     (hc : Binds c (stridedBinds "bits" "aStride" "aBase" "yStride" "yBase" dim bits aS aB yS yB))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :

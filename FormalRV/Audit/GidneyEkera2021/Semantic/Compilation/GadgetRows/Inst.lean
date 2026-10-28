@@ -7,7 +7,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.InstFacts
 `ge2021_gadget_rows` applied to the gadget whose source row has a full-strength proof
 (`GEFullStatePilot.upp_parsedCall`): the conditional premise `hsrc` is discharged by the paper's
 proof, the contract precondition by `Admission.prePhaseup`, the data window, the count-table
-agreement and the zero budget as in `UppRow.lean`.  What remains are the model's hypotheses: the
+agreement and the zero budget as in `InstFacts`.  What remains are the model's hypotheses: the
 binder instance and the row's `requires`, the context and tables, the contract's wire/record layout
 `prePhaseup Q D …`, the machine layout, and a fuel at which the call instantiates.
 -/
@@ -74,7 +74,7 @@ theorem upp_args (dim W pb ps sl ss kL kH pl ph tv cb : Nat) (c : Ctx)
     hargs "tOff" (by simp), hargs "cb" (by simp), vW, vpb, vps, vsl, vss, vkL, vkH, vpl, vph,
     vtv, vcb]
 
-/-- ★★★★★★ **`ge2021UnlookPhaseup` meets its printed located row, from the library theorem.**
+/-- **`ge2021UnlookPhaseup` meets its printed located row, from the library theorem.**
 The gadget's row `d` of the list (`hfind`), at every binder instance `i < W`, `α`, in a context
 binding the gadget's formals, with the record base at `cb`, the tables, the row's `requires`, the
 contract precondition `prePhaseup Q D …` and the machine layout: the conclusion of
@@ -107,7 +107,7 @@ theorem upp_row_lib
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
       LocatedGround rs (ctPolicy aenv) geArtifact.gadgets f F' aenv dim ab mb ma env (printed Tg)
         N V →
-      LocatedRow (blockOf d.art) xGE_defs (F + 2 * W + 5)
+      NoisyRow (blockOf d.art) xGE_defs (F + 2 * W + 5)
         (withLoc (bctx c i α) rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         d.art.bound N := by
   have hfacts := upp_found
@@ -153,7 +153,7 @@ theorem upp_row_lib
     · have hU := hrw hrb
       rw [GEFullStatePilot.upp_binders] at hU
       have hWv : toN (SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 5) c (.var "W")) = W := by
-        rw [evalF_var_any, hc.get "W" W, FormalRV.QParamSpec.BasisRail.toN_cast]
+        rw [evalF_var_any, hc.get "W" W, toN_natCast]
       exact hU i (by rw [hWv]; exact hi) α hreq
   · -- the outcome records are data
     rw [ho]
@@ -163,7 +163,7 @@ theorem upp_row_lib
     intro w hw
     simp only [Band.wires, beq_self_eq_true, if_true, List.mem_singleton] at hw
     have hrbc : (bctx c i α).recBase = cb := hrb
-    rw [hw, hrbc, evalF_var_any, bctx_i, FormalRV.QParamSpec.BasisRail.toN_cast]
+    rw [hw, hrbc, evalF_var_any, bctx_i, toN_natCast]
     have := hpre.2.2.2
     omega
   · -- the count tables agree
@@ -215,7 +215,7 @@ theorem unl_args (dim W pb ps sl ss w adr pl ph tv cb : Nat) (c : Ctx)
     hargs "tOff" (by simp), hargs "cb" (by simp), vW, vpb, vps, vsl, vss, vkL, vkH, vpl, vph,
     vtv, vcb]
 
-/-- ★★★★★★ **`ge2021Unlookup` meets its printed located row, from the library theorem.**
+/-- **`ge2021Unlookup` meets its printed located row, from the library theorem.**
 The gadget's row `d` of the list (`hfind`), at every binder instance `i < W`, `α`, in a context
 binding the gadget's formals, with the record base at `cb`, the tables, the row's `requires`, the
 contract precondition `preUnlookup Q D …` and the machine layout: the conclusion of
@@ -248,7 +248,7 @@ theorem unl_row_lib
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
       LocatedGround rs (ctPolicy aenv) geArtifact.gadgets f F' aenv dim ab mb ma env (printed Tg)
         N V →
-      LocatedRow (blockOf d.art) xGE_defs (F + 2 * W + 5)
+      NoisyRow (blockOf d.art) xGE_defs (F + 2 * W + 5)
         (withLoc (bctx c i α) rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         d.art.bound N := by
   have hfacts := unl_found
@@ -294,15 +294,15 @@ theorem unl_row_lib
     · have hU := hrw hrb
       rw [GEFullStatePilot.unl_binders] at hU
       have hWv : toN (SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 5) c (.var "W")) = W := by
-        rw [evalF_var_any, hc.get "W" W, FormalRV.QParamSpec.BasisRail.toN_cast]
+        rw [evalF_var_any, hc.get "W" W, toN_natCast]
       exact hU i (by rw [hWv]; exact hi) α hreq
   · -- the outcome records are data
-    rw [ho, unl_outcomes]
+    rw [ho, GEFullStatePilot.unl_outcomes]
     simp only [OutcomesOnData]
     intro w hw
     simp only [Band.wires, beq_self_eq_true, if_true, List.mem_singleton] at hw
     have hrbc : (bctx c i α).recBase = cb := hrb
-    rw [hw, hrbc, evalF_var_any, bctx_i, FormalRV.QParamSpec.BasisRail.toN_cast]
+    rw [hw, hrbc, evalF_var_any, bctx_i, toN_natCast]
     have h1 := hpre.2.2.2.2.2.1
     have h2 := hpre.2.2.2.2.2.2
     omega

@@ -1,18 +1,12 @@
-/-
-  FormalRV.QParamSpec.Core.Normalise — `normE`, the ℕ-SOUND wire-expression normaliser, and its soundness.
-
-  ⚠ THIS IS ALL THAT SURVIVES OF `FormalRV/QParamSpec/Core/Syntax.lean`.  That module defined `SCirc`, a
-  SECOND surface AST with its own elaborator (`Core/Elab.lean`), sitting beside the `.qprog`
-  parser — two concrete syntaxes for one circuit language, which is the shape
-  `one-canonical-proof-path-no-second-rail` forbids.  `FormalRV/QParamSpec/Parser.lean` is now the ONE
-  grammar and it targets `Circ` directly, so the whole `SCirc` column is deleted.
-
-  `normE` is kept because it is not about `SCirc` at all: it is a `GExpr → GExpr` fact, and it is
-  the load-bearing lemma of `FormalRV/QParamSpec/Core/PlacementLimit.lean` — the compiled REFUTATION of the
-  recorded plan to remove the 68 `hsep`/`hdim` side conditions with a normaliser.  Deleting it
-  would delete the evidence, not the scaffolding.
--/
 import FormalRV.QParam.GateLang
+
+/-!
+# The wire-expression normaliser `normE`
+
+This module defines `normE`, a normaliser of `GExpr` wire expressions that is sound over the natural
+numbers, and proves its soundness `normE_eval`. It is the lemma on which
+`FormalRV/QParamSpec/Core/PlacementLimit.lean` rests.
+-/
 
 namespace FormalRV.QParamSpec.Core
 
@@ -23,7 +17,7 @@ set_option relaxedAutoImplicit false
 
 /-- Constant-fold and apply unit/zero laws to a wire expression.
 
-    ⚠ EVERY RULE HERE IS ℕ-SOUND, and `sub` is where that matters: `0 - b = 0` and `a - 0 = a` both
+    EVERY RULE HERE IS ℕ-SOUND, and `sub` is where that matters: `0 - b = 0` and `a - 0 = a` both
     hold in ℕ, but `a - b + b = a` does NOT, so no such rule appears.  ℕ truncation is the same trap
     `affineOf` refuses `sub` for. -/
 def normE : GExpr → GExpr
@@ -66,19 +60,19 @@ def normE : GExpr → GExpr
       | a', b' => .mod a' b'
   | .idx n i => .idx n (normE i)
   | .tableMax n b => .tableMax n (normE b)
-  -- ★ THE CONDITIONAL FOLDS ONLY WHEN THE COMPARISON IS CLOSED — the honest half of
+  -- THE CONDITIONAL FOLDS ONLY WHEN THE COMPARISON IS CLOSED — the honest half of
   -- `Core/PlacementLimit.lean` §1: at a symbolic band width it CANNOT fold, and pretending
   -- otherwise is what that file refutes.  Both sides literal ⇒ the branch is decided.
   | .ifLt x y a b =>
       match normE x, normE y with
       | .lit p, .lit q => if p < q then normE a else normE b
       | x', y'         => .ifLt x' y' (normE a) (normE b)
-  -- ★ A RECORD BAND NORMALISES ITS THREE INDEX EXPRESSIONS AND NOTHING ELSE.  There is no fold to
+  -- A RECORD BAND NORMALISES ITS THREE INDEX EXPRESSIONS AND NOTHING ELSE.  There is no fold to
   -- do at the node: the VALUE depends on the register contents, which no environment here fixes,
   -- so folding one would be inventing a reading of a record this pass cannot see.
   | .recBand lo hi st => .recBand (normE lo) (normE hi) (normE st)
 
-/-- ★★★ **SOUNDNESS — `normE` CHANGES NO VALUE, IN ANY ENVIRONMENT.**  This is what lets the
+/-- **SOUNDNESS — `normE` CHANGES NO VALUE, IN ANY ENVIRONMENT.**  This is what lets the
     elaborator normalise a placed wire without changing what the circuit means. -/
 theorem normE_eval : ∀ (e : GExpr) (env : VarEnv) (aenv : ArrEnv),
     (normE e).eval env aenv = e.eval env aenv := by

@@ -1,5 +1,5 @@
-gadget readout[data: 961*ctrl + 961, ancilla: 30071*(pieceLen*((gSep + qecParam75 - 1)/gSep)) + rv_anc + 30071*((gSep + qecParam75 - 1)/gSep), c: 249*(pieceLen*((gSep + qecParam75 - 1)/gSep)) + rv_ic + rv_qrec + 62*(pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 1) + 249*((gSep + qecParam75 - 1)/gSep) + 62, syndrome: rv_is + rv_qsyn + 29760*(pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 1) + 29760](qecParam75, gSep, pieceLen, pBase, wBase, qecParam76, qecParam77, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 98*((pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 1)*(pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - (pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 979 + 978))) + 95575 ns:
-  for 0 <= i < pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep every 98*(pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - (pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 979 + 978)) ns:
+gadget readout[data: 961*ctrl + 961, ancilla: 30071*(pieceLen*((gSep + qecParam75 - 1)/gSep)) + rv_anc + 30071*((gSep + qecParam75 - 1)/gSep), c: 249*(pieceLen*((gSep + qecParam75 - 1)/gSep)) + rv_ic + rv_qrec + 62*(pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 1) + 249*((gSep + qecParam75 - 1)/gSep) + 62, syndrome: rv_is + rv_qsyn + 29760*(pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 1) + 29760](qecParam75, gSep, pieceLen, pBase, wBase, qecParam76, qecParam77, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 103*((pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 1)*(pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - (pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 979 + 978))) + 100711 ns:
+  for 0 <= i < pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep every 103*(pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - (pieceLen*((gSep + qecParam75 - 1)/gSep) + (gSep + qecParam75 - 1)/gSep - 979 + 978)) ns:
     @0 ns  request_ancilla  count=1  ancilla[30071*i + rv_anc]
     @250 ns  H  ancilla[30071*i + rv_anc]
     @25 ns  request_ancilla  count=62  ancilla[30071*i + rv_anc + 1:30071*i + rv_anc + 62]
@@ -59,15 +59,15 @@ gadget readout[data: 961*ctrl + 961, ancilla: 30071*(pieceLen*((gSep + qecParam7
       @1050 ns  route  ancilla[30071*i + rv_anc + 2*rv_s4 + 2], ancilla[30071*i + rv_anc]
       @1150 ns  CNOT  ancilla[30071*i + rv_anc + 2*rv_s4 + 2], ancilla[30071*i + rv_anc]
       @1200 ns  measure  basis=X  ancilla[30071*i + rv_anc + 2*rv_s4 + 2]  -> c[62*i + rv_qrec + 2*rv_s4 + 1]
-    @95575 ns  release_ancilla  count=62  ancilla[30071*i + rv_anc + 1:30071*i + rv_anc + 62]
+    @100711 ns  release_ancilla  count=62  ancilla[30071*i + rv_anc + 1:30071*i + rv_anc + 62]
     for 0 <= rv_r12 < 31 every 1075 ns:
       @21250 ns  call surfaceRound(961*i + 961*pBase + 961*rv_database + 961*((wBase - pBase)*(qecParam76%2)), 30071*i + rv_anc + 960*rv_r12 + 311, 29760*i + rv_qsyn + 960*rv_r12)
-    @75435 ns  c[249*i + rv_ic:249*i + rv_ic + 247] -> decode_syndrome  rounds=31
+    @70299 ns  c[249*i + rv_ic:249*i + rv_ic + 247] -> decode_syndrome  rounds=31
     for 0 <= rv_s4 < 31 every 2 ns:
       @85435 ns  c[249*i + rv_ic + 8*rv_s4:249*i + rv_ic + 8*rv_s4 + 7] -> parity  bits=8  ⊕ rv_catp6 < 8 . (c[249*i + rv_catp6 + rv_ic + 8*rv_s4] ∧ 1)  -> c[62*i + rv_qrec + 2*rv_s4]
     @54575 ns  syndrome[29760*i + rv_qsyn:29760*i + rv_qsyn + 29759] -> decode_syndrome  rounds=31  input_ns=31000 ns
     @85535 ns  c[62*i + rv_qrec:62*i + rv_qrec + 61] -> decode_syndrome  rounds=31
-    @95025 ns  measure  basis=Z  ancilla[30071*i + rv_anc]  -> c[249*i + rv_ic + 248]
-    @95575 ns  release_ancilla  count=1  ancilla[30071*i + rv_anc]
-    @95535 ns  c[62*i + rv_qrec + 60:62*i + rv_qrec + 61] -> parity  bits=2  ⊕ rv_parity14 < 1 . (c[62*i + rv_qrec + 60:62*i + rv_qrec + 61] ∧ 1)  -> source c[i + qecParam77]
+    @100161 ns  measure  basis=Z  ancilla[30071*i + rv_anc]  -> c[249*i + rv_ic + 248]
+    @100711 ns  release_ancilla  count=1  ancilla[30071*i + rv_anc]
+    @100671 ns  c[62*i + rv_qrec + 60:62*i + rv_qrec + 61] -> parity  bits=2  ⊕ rv_parity14 < 1 . (c[62*i + rv_qrec + 60:62*i + rv_qrec + 61] ∧ 1)  -> source c[i + qecParam77]
 

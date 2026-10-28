@@ -1,12 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
-import FormalRV.QParamSpec.Hoare.PreparedFrame
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Hoare.Frame.PreparedFrame
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
-/-! Retained source interfaces, lowering, geometry and label algebra.
+/-!
+# Forgetting and the final family of the `gQftMeasure` readout
 
-The reviewed caller proofs that used a callee body or callee-body locality, and
-their dependent semantic claims, were removed on 2026-09-25. Reconstruct the
-composition through parsed pre/postconditions; see the semantic gap map.
+This module keeps label-level lemmas for the `gQftMeasure` row: forgetting agrees on labels that agree off
+the forgotten wires (`forgetRest_outerOf_congr`, `forgetRest_superOf_congr`), the final family as a sum over
+the gradient value alone (`state_w`), and the exact output holding the outcome word on its record slots
+(`final_cells`). Its sections for the semantic row and for the parsed contract bound to the actual call are
+empty: this module does not prove that row, which is to be rebuilt through the parsed pre/postconditions
+rather than through callee bodies or callee-body locality.
 -/
 
 set_option autoImplicit false
@@ -28,7 +32,7 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open ResourceProof (gDefs gGadgets gQftReq)
 open HoareQftMeasureLowering (command Geometry Outside command_comOK call_lower adderRec)
 open HoareQftMeasureState
@@ -36,22 +40,7 @@ open HoareQftMeasureSteps
 open HoareQftMeasureValues
 open HoareQftStageContract (cellsProj_mul_of_satCells)
 
-/-! ## §1 FORGETTING AGREES ON LABELS THAT AGREE OFF THE FORGOTTEN WIRES -/
-
-theorem resetAt_outerOf (dim w : Nat) (hw : w < dim) (f g : Nat → Bool) (hfg : f w = g w) :
-    c_eval (resetAt dim w) (outerOf dim f g) =
-      outerOf dim (update f w false) (update g w false) := by
-  have key : ∀ (a : Nat → Bool) (b : Bool), a w = b →
-      (if b then update a w (!b) else a) = update a w false := by
-    intro a b hab
-    cases b
-    · simp only [Bool.false_eq_true, if_false]
-      rw [← hab]
-      exact (update_self a w).symm
-    · rfl
-  show c_eval (writeCell dim w w) (outerOf dim f g) = _
-  rw [writeCell_pair_channel dim w w hw hw, hfg, if_pos rfl, one_smul, key f (g w) hfg,
-    key g (g w) rfl]
+/-! ## §1 Forgetting agrees on labels that agree off the forgotten wires -/
 
 theorem forgetRest_outerOf_congr (dim : Nat) : ∀ (rs : List Nat) (f g f' g' : Nat → Bool),
     (∀ w ∈ rs, w < dim) → (∀ w ∈ rs, f w = g w) → (∀ w ∈ rs, f' w = g' w) →
@@ -64,8 +53,8 @@ theorem forgetRest_outerOf_congr (dim : Nat) : ∀ (rs : List Nat) (f g f' g' : 
     rw [hf, hg]
   | w :: t, f, g, f', g', hlt, hfg, hfg', hout => by
     rw [forgetRest_cons, forgetRest_cons,
-      resetAt_outerOf dim w (hlt w List.mem_cons_self) f g (hfg w List.mem_cons_self),
-      resetAt_outerOf dim w (hlt w List.mem_cons_self) f' g' (hfg' w List.mem_cons_self)]
+      HoareCascadeFamily.resetAt_outerOf dim w (hlt w List.mem_cons_self) f g (hfg w List.mem_cons_self),
+      HoareCascadeFamily.resetAt_outerOf dim w (hlt w List.mem_cons_self) f' g' (hfg' w List.mem_cons_self)]
     apply forgetRest_outerOf_congr dim t
     · intro w' hw'; exact hlt w' (List.mem_cons_of_mem _ hw')
     · intro w' hw'
@@ -105,7 +94,7 @@ theorem mem_restWires_of (dim : Nat) (ws : List Nat) (q : Nat) (hq : q < dim) (h
     q ∈ restWires dim ws := by
   simp [restWires, List.mem_filter, List.mem_range, hq, hn]
 
-/-! ## §2 THE FINAL FAMILY -/
+/-! ## §2 The final family -/
 
 /-- the final family, as a sum over the gradient value alone -/
 theorem state_w (Q : Inst) :
@@ -171,10 +160,7 @@ theorem final_cells (Q : Inst) (G : Geo Q) :
     show Q.cb + i ≠ Q.cb + j
     omega
 
-/-! ## §3 THE SEMANTIC ROW -/
-
-
-/-! ## §4 THE PARSED CONTRACT, BOUND TO THE ACTUAL CALL -/
+/-! ## §4 The parsed contract, bound to the actual call -/
 
 
 #verify_clean forgetRest_superOf_congr

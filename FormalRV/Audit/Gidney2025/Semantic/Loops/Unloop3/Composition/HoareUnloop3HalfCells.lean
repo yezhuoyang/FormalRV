@@ -1,14 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3HalfLowering
 
-/-! # `gUnloop3HalfA` / `gUnloop3HalfB`: THE TRIP CELLS
+/-! # `gUnloop3HalfA` / `gUnloop3HalfB`: the trip cells
 
 Each half is `for 0 ≤ k2 < W3b` over the step. A trip's block of the step's own seventeen
 conjuncts at the trip's arguments (`blockBody`) is read by `block_req` (the two slot conjuncts at
 ℤ, everything else at ℕ) into the step layout `StepReq`; `half_geometry` fits the half band and puts
 every trip's slot above it. The halves' rows themselves are the coherent rows of
-`Loops/Unloop3/Coherent` (the approved coherent loop-3 pair, 2026-09-28), which read their
-`requires` through these cells; the basis rows this file used to prove were retired with the old
-spec on 2026-09-29. -/
+`Loops/Unloop3/Coherent`, which read their `requires` through these cells. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -22,13 +20,12 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.BQAlgo FormalRV.Arithmetic
+open FormalRV.Arithmetic FormalRV.Arithmetic
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3HalfLowering
-open HoareUnloop3StepCells (bandWidth lkRecords Layout addrC ppZ carryZ flagC band lkE ellE relE
-  widthE cbWidthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit relW
-  addrBand ppBand carryBand flagBand rowOutput withAddr addr_values)
-open HoareUnloop3StepLowering (copyCmd lookupCmd subCmd mx1Cmd cxCmd condAddCmd hCmd meas1Cmd
+open HoareUnloop3StepCells (bandWidth lkRecords Layout addrC ppZ carryZ flagC band lkE ellE relE widthE cbWidthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit relW addrBand carryBand flagBand rowOutput withAddr addr_values)
+open HoareLoop3CopyContract (copyC)
+open HoareUnloop3StepLowering (lookupCmd subCmd mx1Cmd cxCmd condAddCmd hCmd meas1Cmd
   fix1Cmd fixPCmd meas2Cmd fix2Cmd cmpCmd mx2Cmd condCmd ppLCmd ppHCmd phaseCom
   phaseACmd phaseBCmd relLCmd relHCmd release records fixup flag)
 open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
@@ -41,7 +38,7 @@ qparmspec_def gU3HBReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUn
 /-- the parsed row of a half -/
 def row (high : Bool) : SpecBlock := if high then gU3HBReq else gU3HAReq
 
-/-! ## §1 READING A `requires` CONJUNCT AT ℤ -/
+/-! ## §1 Reading a `requires` conjunct at ℤ -/
 
 theorem valZ_nat {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
     (h : SExpr.evalF de fuel c e = (n : ℂ)) :
@@ -74,27 +71,27 @@ theorem int_lt_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b 
 theorem lk_at (F : Nat) (c : Ctx) (w3 : Nat)
     (hw3 : SExpr.evalF gDefs F c (.var "w3") = (w3 : ℂ)) :
     SExpr.evalF gDefs F c lkE = ((2 * (2 ^ (2 * w3) - 2 * w3 - 1) : Nat) : ℂ) := by
-  have lit (n : Nat) := valN_lit gDefs F c n
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
   have h1 : 2 * w3 < 2 ^ (2 * w3) := Nat.lt_two_pow_self
-  exact valN_mul _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-    (valN_pow gDefs F c _ _ 2 (2 * w3) (lit 2) (valN_mul _ _ _ _ _ _ _ (lit 2) hw3))
-    (valN_mul _ _ _ _ _ _ _ (lit 2) hw3) (by omega)) (lit 1) (by omega))
+  exact evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+    (valN_pow gDefs F c _ _ 2 (2 * w3) (lit 2) (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) hw3))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) hw3) (by omega)) (lit 1) (by omega))
 
 theorem rel_at (F : Nat) (c : Ctx) (w3 : Nat)
     (hw3 : SExpr.evalF gDefs F c (.var "w3") = (w3 : ℂ)) :
     SExpr.evalF gDefs F c relE = ((2 * (2 ^ w3 - w3 - 1) : Nat) : ℂ) := by
-  have lit (n : Nat) := valN_lit gDefs F c n
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
   have h2 : w3 < 2 ^ w3 := Nat.lt_two_pow_self
-  exact valN_mul _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
     (valN_pow gDefs F c _ _ 2 w3 (lit 2) hw3) hw3 (by omega)) (lit 1) (by omega))
 
 theorem width_at (F : Nat) (c : Ctx) (v : String → Nat)
     (hw3 : SExpr.evalF gDefs F c (.var "w3") = (v "w3" : ℂ))
     (hell : SExpr.evalF gDefs F c (.var "ell") = (v "ell" : ℂ)) :
     SExpr.evalF gDefs F c widthE = ((bandWidth v : Nat) : ℂ) := by
-  have lit (n : Nat) := valN_lit gDefs F c n
-  exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (lk_at F c (v "w3") hw3) (valN_mul _ _ _ _ _ _ _ (lit 5) hell)) (lit 5))
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (lk_at F c (v "w3") hw3) (evalF_mul_nat _ _ _ _ _ _ _ (lit 5) hell)) (lit 5))
     (rel_at F c (v "w3") hw3)
 
 /-- the substituted sub-expressions, as the parsed `requires` spells them -/
@@ -110,7 +107,7 @@ def cbK (cbE : SExpr) : SExpr := cbE.add ((SExpr.var "k2").mul widthE)
 def pow2E : SExpr := (SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "w3"))
 def slotS (high : Bool) : SExpr := if high then slotBS else slotAS
 
-/-- ★ the step's seventeen `requires` conjuncts as every caller's `∀ k2 < W3b` block spells
+/-- the step's seventeen `requires` conjuncts as every caller's `∀ k2 < W3b` block spells
 them: the trip's record base is the caller's expression `cbE` -/
 def blockBody (high : Bool) (cbE : SExpr) : SProp' :=
   .and (.cmp .le (.lit 2) (.var "ell")) (.and (.cmp .lt (.lit 0) (.var "w3"))
@@ -147,7 +144,7 @@ theorem trip_recTop (v : String → Nat) (high : Bool) (k2 : Nat) :
 theorem trip_dim (v : String → Nat) (high : Bool) (k2 : Nat) :
     trip v high k2 "dim" = v "dim" := rfl
 
-/-! ## §2 THE HALF'S `requires`, TRIP BY TRIP -/
+/-! ## §2 The half's `requires`, trip by trip -/
 
 /-- the step's seventeen `requires` conjuncts, as ℕ facts about its formals -/
 structure StepReq (w : String → Nat) : Prop where
@@ -199,11 +196,11 @@ theorem requires_head (F : Nat) (c : Ctx) (v : String → Nat)
     (hr : SProp'.holds gDefs F c (row high).requires) : 0 < v "W3b" := by
   cases high
   · obtain ⟨h0, -⟩ := hr
-    exact lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "W3b")) h0
+    exact lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "W3b")) h0
   · obtain ⟨h0, -⟩ := hr
-    exact lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "W3b")) h0
+    exact lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "W3b")) h0
 
-/-- ★ one trip of a caller's `∀ k2 < W3b` block satisfies the step's `requires`, read at the
+/-- one trip of a caller's `∀ k2 < W3b` block satisfies the step's `requires`, read at the
 block's context `ck` (the loop variable bound): the two slot conjuncts at ℤ, the rest at ℕ.
 `w'` is the trip's value map as the caller spells it (`w' "cb"` the trip's record base). -/
 theorem block_req (F : Nat) (ck : Ctx) (w : String → Nat)
@@ -214,7 +211,7 @@ theorem block_req (F : Nat) (ck : Ctx) (w : String → Nat)
     (hb : SProp'.holds gDefs F ck (blockBody high cbE)) : StepReq (trip w' high k2) := by
   have vv (s : String) := valN_var gDefs F ck s (w s) (hw s)
   have vk : SExpr.evalF gDefs F ck (.var "k2") = (k2 : ℂ) := by rw [vv "k2", hk2v]
-  have lit (n : Nat) := valN_lit gDefs F ck n
+  have lit (n : Nat) := evalF_lit_any gDefs F ck n
   have hbw' : bandWidth w' = bandWidth w :=
     bandWidth_congr w w' (hw' _ (by decide) (by decide)) (hw' _ (by decide) (by decide))
   have hw3 := hw' "w3" (by decide) (by decide)
@@ -236,9 +233,9 @@ theorem block_req (F : Nat) (ck : Ctx) (w : String → Nat)
   have hbw : bandWidth w = 2 * (2 ^ (2 * w "w3") - 2 * w "w3" - 1) + 5 * w "ell" + 5 +
     2 * (2 ^ w "w3" - w "w3" - 1) := rfl
   have hp2 := valN_pow gDefs F ck _ _ 2 (2 * w "w3") (lit 2)
-    (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))
   have hcb : SExpr.evalF gDefs F ck (cbK cbE) = ((cb0 + k2 * bandWidth w : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ hcbE (valN_mul _ _ _ _ _ _ _ vk hw)
+    evalF_add_nat _ _ _ _ _ _ _ hcbE (evalF_mul_nat _ _ _ _ _ _ _ vk hw)
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩ := hb
   have e1 := le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "ell") h1
   have e2 := lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "w3") h2
@@ -251,28 +248,28 @@ theorem block_req (F : Nat) (ck : Ctx) (w : String → Nat)
   have hk' : SExpr.evalF gDefs F ck kS = ((w "W3b" - 1 - k2 : Nat) : ℂ) :=
     valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3b") (lit 1) (by omega)) vk (by omega)
   have e7 := le_of_holds _ _ _ _ _ _ _ (vv "dlogBase") (vv "helpBase") h7
-  have e8 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-    (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8
-  have e9 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "addrBase")
-    (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9
-  have e10 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10
-  have e11 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hcb (lk_at F _ (w "w3") (vv "w3")))
-      (valN_mul _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_at F _ (w "w3") (vv "w3")))
+  have e8 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8
+  have e9 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9
+  have e10 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10
+  have e11 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcb (lk_at F _ (w "w3") (vv "w3")))
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_at F _ (w "w3") (vv "w3")))
     (vv "recTop") h11
-  have e13 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase")
-    (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ hj (lit 1)))
+  have e13 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ hj (lit 1)))
       (vv "w3"))) (vv "resBase") h13
-  have e14 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase")
-    (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ hk' (lit 1)))
+  have e14 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase")
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ hk' (lit 1)))
       (vv "w3"))) (vv "helpBase") h14
-  have e15 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h15
+  have e15 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h15
   have e16 := le_of_holds _ _ _ _ _ _ _ (vv "top") hcb h16
   have e17 := le_of_holds _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h17
   cases high
   · have hslot : SExpr.evalF gDefs F ck (slotS false) =
         ((w "recBase" + (w "W3a" - 2) * w "W3b" : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (vv "recBase") (valN_mul _ _ _ _ _ _ _
+      evalF_add_nat _ _ _ _ _ _ _ (vv "recBase") (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) (by omega)) (vv "W3b"))
     have e6 := int_le_of_holds _ _ _ _ _ _ _ (valZ_nat hw)
       (valZ_sub _ _ _ _ _ _ _ (valZ_nat hslot) (valZ_nat hcb)) h6
@@ -303,8 +300,8 @@ theorem block_req (F : Nat) (ck : Ctx) (w : String → Nat)
     · show w' "recTop" ≤ w' "dim"; omega
   · have hslot : SExpr.evalF gDefs F ck (slotS true) =
         ((w "recBase" + (w "W3a" - 3 - w "u2") * w "W3b" + w "W3b" - 1 - k2 : Nat) : ℂ) :=
-      valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (vv "recBase") (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+      valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (vv "recBase") (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
           (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 3) (by omega)) (vv "u2") (by omega))
           (vv "W3b"))) (vv "W3b")) (lit 1) (by omega)) vk (by omega)
     have e6 := int_le_of_holds _ _ _ _ _ _ _ (valZ_nat hw)
@@ -393,13 +390,7 @@ theorem trip_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   simpa [Ctx.withVar, Ctx.lookupVar, h1, h2, h3, h4, h5, Ne.symm h1, Ne.symm h2, Ne.symm h3,
     Ne.symm h4, Ne.symm h5] using hv s
 
-/-! ## §3b THE STEP COMMAND AVOIDS EVERY WIRE ABOVE ITS BAND (except its slot) -/
-
-
-/-! ## §4 ONE TRIP: THE STEP'S PARSED ROW, CONSUMED -/
-
-
-/-! ## §5 THE FOLD -/
+/-! ## §5 The fold -/
 
 /-- the record bands trips `k2, …, W3b - 1` have not consumed yet -/
 def rest (v : String → Nat) (k2 : Nat) : List (Nat × Bool) :=
@@ -429,7 +420,7 @@ theorem rest_lt (v : String → Nat) (k2 : Nat) (hk2 : k2 ≤ v "W3b") (p : Nat 
   omega
 
 
-/-! ## §6 THE PARSED ROW -/
+/-! ## §6 The parsed row -/
 
 /-- the half's record band -/
 def recBand : Band :=
@@ -437,7 +428,7 @@ def recBand : Band :=
 
 /-- the parsed `assumes` of either half -/
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false ppBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 
 theorem unit_shape (high : Bool) : (row high).unit = name high := by
@@ -452,7 +443,7 @@ theorem rec_cells : writerCells gDefs f c (.ketConst false recBand) =
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
   unfold recBand
   rw [HoareLoop1Contract.range_zero f c _ _ (v "cb") (v "cb" + v "W3b" * bandWidth v) (vv "cb")
-    (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _ (vv "W3b")
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b")
       (HoareUnloop3StepCells.width_value f c v hv))), Nat.add_sub_cancel_left]
 
 theorem input_cells : writerCells gDefs f c rowInput =

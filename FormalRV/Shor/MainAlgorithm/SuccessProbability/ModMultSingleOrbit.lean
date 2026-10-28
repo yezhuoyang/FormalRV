@@ -1,5 +1,15 @@
 import FormalRV.Shor.MainAlgorithm.SuccessProbability.QPEEigenstateAndDimCast
 
+/-!
+# Action of the modular multiplier on one orbit basis state
+
+This module proves `MultiplyCircuitProperty_acts_on_orbit_basis`: under `ModMulImpl`, the `i`-th
+controlled-power gadget `f i` sends the orbit basis state `|a^j mod N⟩ ⊗ |0⟩_anc` to
+`|a^(2^i + j) mod N⟩ ⊗ |0⟩_anc`. It combines `MultiplyCircuitProperty` at `a^{2^i}` with
+`a^{2^i} · a^j = a^{2^i + j}`, and is the first step toward the eigenvalue relation of the
+modular-multiplier eigenstates.
+-/
+
 namespace FormalRV.SQIRPort
 
 /-! ## Single-orbit action of the modular multiplier (toward the

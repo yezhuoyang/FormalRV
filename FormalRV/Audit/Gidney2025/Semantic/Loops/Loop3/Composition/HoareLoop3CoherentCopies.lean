@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Address
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConditionalConsume
 
-/-! The third step's two address copies on coherent spectator families.
-The source cascade rows supply the channels; the copied address is the exact
-packed XOR used by the parent source, including an arbitrary initial address. -/
+/-!
+# Third step's two address copies on coherent spectator families
+
+This module runs the third step's two address copies on coherent spectator families. The source cascade rows
+supply the channels; the copied address is the exact packed XOR used by the parent source, including an
+arbitrary initial address. `act`, `copied` and `uncopied` are the cascade actions, `copied_address` and
+`copies` the copy results, and `uncopies_selected` the uncopy on the selected family.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -93,7 +98,7 @@ theorem copied_address (v : String → Nat) (h : StepLayout v) (f : Nat → Bool
       (HoareLoop3Address.copied v x y a).testBit i := by
   intro i hi
   rw [HoareLoop3Address.copied, testBit_xorNN _ _ _ _ hi,
-    HoareLoop3Address.packed, Nat.add_comm y, Nat.testBit_two_pow_mul_add x hy i]
+    HoareCascadeFamily.packed, Nat.add_comm y, Nat.testBit_two_pow_mul_add x hy i]
   by_cases hlo : i < v "w3"
   · have hc := copied_at v h false f i hlo
     change copied v f (v "addrBase" + i) =

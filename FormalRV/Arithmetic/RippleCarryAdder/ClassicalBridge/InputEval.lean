@@ -1,35 +1,33 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
-  Part 3/4: `adder_input_F` position-evaluation lemmas, the k=0 cascade base
-  case, and the last-bit bit-extraction helper. Builds on `SumfbTestBit`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.SumfbTestBit
 
-namespace FormalRV.BQAlgo
+/-!
+# Input-state evaluation lemmas for the ripple-carry adder cascade
+
+This module evaluates the adder input state `adder_input_F n a b` at the read, target and carry positions:
+`adder_input_F_at_read_idx`, `adder_input_F_at_target_idx` and `adder_input_F_at_carry_idx` give the values
+under a `j < n` bound, and `adder_input_F_at_read`, `adder_input_F_at_target` and `adder_input_F_at_carry_idx`
+carry the bound in the result instead. It proves `adder_input_F_at_first_bit_positions` for the five
+first-bit positions, the base case `Gidney.propagation_step_invariant_base_k0` of the cascade induction, and
+the last-bit bit-extraction helper `gidney_last_bit_post_state_in_bits`. It builds on `SumfbTestBit`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ### Per-bit-step preservation lemma skeletons (Iter 160, 2026-05-13)
+/-! ### Input-state evaluation for the per-bit-step induction
 
-    Per the proof decomposition in AutoScript/goal.md, the
-    SQIR-style induction over n requires per-bit-step preservation
-    lemmas. Three step types (first / interior / last), each takes
-    a step-i invariant + the corresponding gate-step's classical
-    action (`gidney_first_bit_post_state`, etc.) and produces the
-    step-(i+1) invariant.
-
-    This tick STATES the three preservation lemmas as named
-    placeholders. Future ticks prove each (likely via case analysis
-    on `a_i`, `b_i`, `c_i` — each `Bool` has 2 values, so 8 inner
-    cases per step type, decide-able once unfolded).
-
-    These follow SQIR's MAJseq'_correct induction structure:
-    base case = first-bit-step preservation (analog of MAJ at i=0);
-    inductive step = interior-bit preservation (analog of MAJ at i+1).
-    Last-bit step is the n=n termination, no analog needed in SQIR
-    because Cuccaro is uniform. -/
+    The SQIR-style induction over `n` uses per-bit-step preservation
+    lemmas for three step types (first / interior / last); each takes a
+    step-`i` invariant and the gate step's classical action
+    (`gidney_first_bit_post_state`, etc.) and produces the step-`(i+1)`
+    invariant.  This follows SQIR's `MAJseq'_correct` induction: the
+    base case is the first-bit step (MAJ at `i = 0`) and the inductive
+    step the interior bits; the last-bit step has no SQIR analog
+    because Cuccaro is uniform.  The lemmas below evaluate the input
+    state these invariants start from. -/
 
 /-- **Preliminary lemma** (partial — bottom 3 positions only):
     `adder_input_F n a b` evaluates as expected at qubit indices
@@ -77,18 +75,16 @@ theorem adder_input_F_at_carry_idx
         | _ => false) = false
   rw [h_mod]
 
-/-! ### The UNCONDITIONAL forms
+/-! ### The unconditional forms
 
 The three lemmas above carry a `j < n` hypothesis and state the value under it.  The three below
 drop the hypothesis and carry the bound in the result instead, which is what a proof that has not
 yet established `j < n` needs — and what the measured modular adder's correctness proof uses at
 every one of its five register-class rewrites.
 
-★ PROMOTED HERE (R7: "a lemma found in two adapters is promoted downward").  These were duplicated
-in `FormalRV/Shor/GidneyRunwayMul.lean`, a 346-module closure that transitively imports
-`VerifiedShorTheorem` — so `GidneyModAddReg` was importing the whole modular-multiplier stack for
-three facts about `adder_input_F`.  Their home is here, beside the conditional forms, in a
-59-module closure that reaches no correctness capstone. -/
+Their home is here, beside the conditional forms, in a small import closure that reaches no
+correctness capstone, so a consumer need not import the modular-multiplier stack for three facts
+about `adder_input_F`. -/
 
 theorem adder_input_F_at_read (m a b i : Nat) :
     adder_input_F m a b (read_idx i) = (decide (i < m) && a.testBit i) := by
@@ -100,12 +96,8 @@ theorem adder_input_F_at_target (m a b i : Nat) :
   simp only [adder_input_F, target_idx, show (3 * i + 1) % 3 = 1 from by omega,
     show (3 * i + 1) / 3 = i from by omega]
 
-theorem adder_input_F_at_carry (m a b i : Nat) :
-    adder_input_F m a b (carry_idx i) = false := by
-  simp only [adder_input_F, carry_idx, show (3 * i + 2) % 3 = 2 from by omega]
-
-/-- **`adder_input_F` evaluation at the 5 first-bit-step positions**
-    (Iter 165). Closes the gap between `adder_input_F n a b` (which
+/-- **`adder_input_F` evaluation at the 5 first-bit-step positions**.
+    Closes the gap between `adder_input_F n a b` (which
     is parameterized by Nat `n a b`) and `(a.testBit 0, b.testBit 0,
     false, a.testBit 1, b.testBit 1)` (which is pure Bool).
 
@@ -113,8 +105,8 @@ theorem adder_input_F_at_carry (m a b i : Nat) :
     (where `k / 3 = 1`, so `decide (1 < n) = true` is required to
     reduce the `decide` guard).
 
-    Together with `gidney_first_bit_post_state_in_bits` (Iter 164),
-    this unblocks the proof of `TODO_gidney_first_bit_preserves`. -/
+    Together with `gidney_first_bit_post_state_in_bits`, this proves
+    `gidney_first_bit_preserves` (`PropagationInvariantBackbone.lean`). -/
 theorem adder_input_F_at_first_bit_positions
     (n a b : Nat) (hn : 1 < n) :
     adder_input_F n a b 0 = a.testBit 0
@@ -134,7 +126,7 @@ theorem adder_input_F_at_first_bit_positions
   · show (decide (1 < n) && b.testBit 1) = b.testBit 1
     simp [hn]
 
-/-- **Base case k=0 of the cascade induction** (Iter 176, PROVEN).
+/-- **Base case k=0 of the cascade induction**.
     The invariant `Gidney.propagation_step_invariant 0 n a b`
     holds for the input `adder_input_F n a b`.
 
@@ -163,23 +155,24 @@ theorem Gidney.propagation_step_invariant_base_k0
       simp [Adder.carry]
     · simp [hj0]
 
--- Gidney.propagation_step_invariant_k1 moved to after
--- gidney_first_bit_preserves below (forward-reference fix).
+-- `Gidney.propagation_step_invariant_k1` is in `PropagationInvariantBackbone.lean`,
+-- after `gidney_first_bit_preserves`, which it uses.
 
-/-- **Last-bit smoke-test** (Iter 169): apply `gidney_last_bit_post_state` at
+/-- **Last-bit smoke-test**: apply `gidney_last_bit_post_state` at
     i=1 to the post-first-bit state of `inputF_1_plus_1` (2-bit adder).
     Expected: carry_1 = MAJ(0, 0, 1) = 0 (chain CX cancels CCX write).
 
-    Note: `gidney_last_bit_post_state` was originally defined at
-    line 1081 (Iter 67). This tick adds the bit-extraction lemma. -/
+    `gidney_last_bit_post_state` is defined in
+    `RippleCarryAdderPostStates.lean`; its bit-extraction lemma follows. -/
 example :
     let pre := gidney_first_bit_post_state inputF_1_plus_1
     let post := gidney_last_bit_post_state 1 pre
     post (carry_idx 1) = false
     := by decide
 
-/-- **Bit-extraction helper for last-bit step** (Iter 169).
-    Mirrors Iter 164 (first-bit) and Iter 167 (interior). Last
+/-- **Bit-extraction helper for last-bit step**.
+    Mirrors `gidney_first_bit_post_state_in_bits` (first-bit) and
+    `gidney_interior_bit_post_state_in_bits` (interior). Last
     step has only 2 gates; single conjunct (only carry_i is
     touched). -/
 theorem gidney_last_bit_post_state_in_bits
@@ -197,4 +190,4 @@ theorem gidney_last_bit_post_state_in_bits
       h_cinit]
   simp
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

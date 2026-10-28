@@ -1,9 +1,17 @@
 import FormalRV.Compile.CodeBlock.BlockEncodingFamily
 import FormalRV.Compile.System.Protocol.SystemTensorEmbedding
 
-/-! Connect compositional encoders to the actual addressed signed-Pauli interpreter. A checked
-local intertwiner lifts to arbitrary spectator blocks and a permutation of all virtual wires.
-Only finite wire addresses are compared; no ambient matrix equality is a certificate premise. -/
+/-!
+# Block encoders lifted to the addressed interpreter
+
+This module connects compositional encoders to the actual addressed signed-Pauli interpreter. `place` puts the
+active block in the first `n` slots and then applies a virtual-wire permutation, and `addressed_matrix` shows
+that the padding and permutation matrix is the executable ambient signed word. A checked local intertwiner
+lifts to arbitrary spectator blocks, which may themselves be encoded and entangled with the active block
+(`certificate`, `intertwines`, `measurement`). Only finite wire addresses are compared; no ambient matrix
+equality is a certificate premise.
+-/
+
 namespace FormalRV.Compile.PlacedBlockEncoding
 
 open BlockEncoding SignedPauliMatrix AddressedPauliMatrix SystemTensorEmbedding

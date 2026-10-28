@@ -1,46 +1,28 @@
-/-
-  FormalRV.Framework.ResourceEstimate — the GENERAL parametric resource model.
-
-  The Xiaodi reframe (`memory/feedback_framework_not_gotcha.md`): we do NOT
-  re-derive any single paper's headline number from first principles, and we do
-  NOT try to prove a paper's estimate is optimal.  Instead we build ONE
-  GENERAL, parametric resource-estimate FUNCTION — the same for every corpus
-  paper — and let the reviewer plug in their own inputs.  The inputs split into
-  three classes:
-
-    • HARDWARE      — measured device parameters (the QEC code-cycle time).
-                      USER-SET.  Different per platform (superconducting,
-                      neutral atom), never derived by us.
-    • WORKLOAD      — the algorithm's demand: #Toffoli of the logical
-                      Clifford+Toffoli circuit and its #logical qubits.
-                      A function of the problem (RSA-2048, ECC-256); supplied
-                      per instance from the L1/L2 layers.
-    • ARCHITECTURE  — the compilation method's per-operation cost + footprint:
-      + ASSUMPTIONS   code-cycles per logical Toffoli, physical qubits per
-                      logical, routing/ancilla footprint, magic-factory
-                      footprint.  These are the mathematically-UNVERIFIABLE
-                      inputs (Type A hardware + Type B method assumptions, see
-                      `memory/feedback_type_AB_assumptions.md`): the framework
-                      does NOT derive them — the paper/user supplies and
-                      justifies them by their own analysis.
-
-  The framework's job is the *verified derivation* (the composition):
-
-      time   = n_toff · tau_toff · t_cycle              (critical path)
-      qubits = n_logical · phys_per_logical + ancilla + factory
-
-  i.e. "we verify that Shor takes time T with Q qubits ON THEIR hardware and
-  architecture, mathematically."  The composition is the theorem; the inputs
-  are the reviewer's to plug in.  Monotonicity lemmas (§3) make the sensitivity
-  analysis mechanical: varying an input moves the output in the proven
-  direction.  General across all seven corpus papers — see the corpus
-  instantiations under `Corpus/` and the verified upper-bound + gap analysis in
-  `System/NaiveUpperBound.lean`.
-
-  No Mathlib.  Pure Nat / Bool.  No `sorry`, no `axiom`.
--/
 import FormalRV.Framework.L4_QECCode
 import FormalRV.Qualtran.Bridge
+
+/-!
+# General parametric resource estimate
+
+This module defines one resource-estimate function `estimate` for every paper, from three input classes:
+measured `Hardware` (the code-cycle time), the algorithm's `Workload` (Toffoli count and logical qubits)
+and the compilation `Architecture` (cycles per Toffoli, physical qubits per logical, ancilla and factory
+footprint), which the paper or user supplies. `estimate_time` and `estimate_qubits` give the derived time
+and qubit count, and the monotonicity lemmas (`time_mono_cycle`, `time_mono_toff`, `qubits_mono_logical`)
+show how each output moves with its inputs. `Hardware.ofQualtran` adapts the Qualtran physical
+parameters, and `toyHW`, `toyWork` and `toyArch` form a small end-to-end instance.
+
+The composition is
+
+    time   = n_toff · tau_toff_cycles · cycle_time      (1/10 µs units, one Toffoli at a time)
+    qubits = n_logical · phys_per_logical + ancilla_qubits + factory_qubits
+
+so time is a sequential critical-path figure. Only this composition and its monotonicity are proved: the
+hardware and architecture inputs (cycles per Toffoli, physical qubits per logical, ancilla and factory
+footprints) are assumptions the paper or user must justify, and the module neither re-derives any paper's
+headline estimate nor claims it is optimal. `physPerLogical` reads the per-logical footprint off a code as
+`⌈n/k⌉` (the whole patch when `k ≤ 1`).
+-/
 
 namespace FormalRV.Framework.Resource
 
@@ -181,7 +163,7 @@ example : physPerLogical { n := 1568, k := 1, d := 27, hx := [], hz := [] } = 15
 example : physPerLogical { n := 5278, k := 1480, d := 24, hx := [], hz := [] } = 4 := by
   decide
 
-/-! ## (5) A toy end-to-end instance (decide-checkable smoke test of §2). -/
+/-! ## (5) a toy end-to-end instance (decide-checkable smoke test of §2). -/
 
 /-- Toy hardware: 1 μs cycle. -/
 def toyHW : Hardware := { cycle_time_us_tenths := 10 }

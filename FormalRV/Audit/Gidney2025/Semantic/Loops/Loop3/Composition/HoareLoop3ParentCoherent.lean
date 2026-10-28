@@ -1,11 +1,18 @@
-import FormalRV.QParamSpec.Hoare.RecordOrderSelection
+import FormalRV.QParamSpec.Hoare.Record.RecordOrderSelection
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3OuterCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3InitCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Readout.HoareLoop3FinalReadout
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
-/-! The actual parsed third-loop body on coherent families of exponent inputs. -/
+/-!
+# Parsed third-loop body on coherent families of exponent inputs
+
+This module concerns the actual parsed third-loop body on coherent families of exponent inputs. `post` is the
+coherent postcondition and `packedPost` the same postcondition with the saved readings packed by physical
+record band, related by `post_to_packed`. It also proves `HoareLoop3FinalReadout.fold_zero` and
+`initial_scratch_before`.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

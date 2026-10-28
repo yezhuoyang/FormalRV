@@ -1,9 +1,15 @@
 import FormalRV.Compile.Execution.ExecutionMatch
-import FormalRV.Compile.Execution.DynamicFileScope
+import FormalRV.Compile.Execution.Dynamic.DynamicFileScope
 
-/-! The eight-instruction R1 measurement template, before arithmetic printing. The proof covers
-arbitrary code parameters, target operands and allocation bases. Parent extraction uses its
-exact distinct-parent demand; the allocator may reserve a larger operand-count envelope. -/
+/-!
+# The R1 measurement template
+
+This module states the eight-instruction R1 measurement template (`emit`) before arithmetic printing, and
+proves `checked`: it passes the measurement check for arbitrary code parameters, target operands and
+allocation bases, with `final_pair` and `fresh_pair` for its final record pair. Parent extraction uses its
+exact distinct-parent demand; the allocator may reserve a larger operand-count envelope.
+-/
+
 namespace FormalRV.Compile.SurgeryEmission
 
 open FormalRV.QParamQEC.Syntax

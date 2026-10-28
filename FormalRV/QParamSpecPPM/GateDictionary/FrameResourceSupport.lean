@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.GateDictionary.FrameDictionary
-import FormalRV.QParamPPM.GenericQuarterChannel
+import FormalRV.QParamPPM.Quarter.GenericQuarterChannel
 
 /-!
 # Address obligations discharge the resource premises of Pauli capsules

@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 
-/-! Interpret the exponentiation loop's actual lookup definitions. All modular
-powering and expression evaluation reuse the established source bridges.  The prime and
-generator are the context's tables `Pmod[i]`, `Gpr[i]` (`T.At c`); the prime's `1 < p` is the
-caller's (`2 <= modulus`, `modulus = pAt(i)` in the rows' `requires`). -/
+/-!
+# Exponentiation-loop lookup definitions of the third loop
+
+This module interprets the exponentiation loop's actual lookup definitions. All modular powering and
+expression evaluation reuse the established source bridges. The prime and generator are the context's tables
+`Pmod[i]`, `Gpr[i]` (`T.At c`); the prime's `1 < p` is the caller's (`2 <= modulus`, `modulus = pAt(i)` in the
+rows' `requires`). `window_succ`, `lookup3c_app_value` and `lookup3a_app_value` evaluate the lookup defines.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 800000
@@ -77,20 +82,20 @@ theorem lookup3a_app_value (F : Nat) (c : Ctx) (W I J K A : SExpr) (w i j k a : 
   have vp := pAt_app_value (F + 1) cc (.var "i") i (vi _) T.pr hT.1
   have hp := hp1
   have vtw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.var "wW") 2 w
-    (valN_lit _ _ _ _) (vw f)
+    (evalF_lit_any _ _ _ _) (vw f)
   have vkw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "k") (.var "wW"))
-    2 (k * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vk f) (vw f))
+    2 (k * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vk f) (vw f))
   have vjw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "j") (.var "wW"))
-    2 (j * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vj f) (vw f))
+    2 (j * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (vw f))
   have vl := valN_mod gDefs (F + 3) cc _ _ (a % 2 ^ w * 2 ^ (k * w)) (T.pr i)
-    (valN_mul _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _
       (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _)) (vkw _)) vp (by omega)
   have vr := powMod_app_value (F + 2) cc _ _ _ (T.gr i)
     ((a / 2 ^ w) * 2 ^ (j * w)) (T.pr i)
     (gpAt_app_value F cc (.var "i") i (vi _) T.gr hT.2.1)
-    (valN_mul _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ (va _) (vw _)) (vjw _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ (va _) (vw _)) (vjw _))
     (pAt_app_value F cc (.var "i") i (vi _) T.pr hT.1) hp
-  exact valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vl vr) vp (by omega)
+  exact valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vl vr) vp (by omega)
 
 #verify_clean window_succ
 #verify_clean lookup3c_app_value

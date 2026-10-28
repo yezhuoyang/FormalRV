@@ -1,7 +1,12 @@
 import FormalRV.QParamSpecPPM.Production.ProductionDraft
 
-/-! Structural obligation factories. Loops quantify generated child obligations without
-unrolling syntax. Calls retain actual lookup, arity, compilation and capture checks. -/
+/-!
+# Structural obligation factories for production drafts
+
+This module adds the structural draft factories `retainedFrame`, `measure`, `printedMeasure`, `ite`,
+`forRange`, `forRangeH` and `call`. Loops quantify generated child obligations without unrolling syntax.
+Calls keep the actual lookup, arity, compilation and capture checks.
+-/
 
 set_option autoImplicit false
 

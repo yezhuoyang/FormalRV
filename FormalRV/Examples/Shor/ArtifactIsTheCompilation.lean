@@ -1,5 +1,5 @@
-import FormalRV.Descent.Passes.P2b
-import FormalRV.Descent.Passes.P2bSlots
+import FormalRV.Descent.Passes.P2b.P2b
+import FormalRV.Descent.Passes.P2b.P2bSlots
 import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpecPPM.Surface.FromQppm
@@ -14,7 +14,7 @@ Neither unit uses `uncompute`, so P2c is the identity on them and the order of
 `Progc.elaborate` (bases, record arguments, control elimination, reversal) is the order here.
 
 The slot table is the existing `shSlots` and the program-level scratch the existing `shAnc`
-(`Audit/Vanilla/Semantic/Composition/CtrlDescend.lean`); OCaml's `Ctrl_elim.slots` /
+(`FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`); OCaml's `Ctrl_elim.slots` /
 `outer_anc` are the same two rows and the same wire.
 
 Every equation is checked by the kernel (`qppm_kernel_rfl`), with no `native_decide`.
@@ -41,31 +41,31 @@ theorem ctrlElim_accepts :
     ctrlElim shSlots shAnc (sourceGadgets, sourceProgram) = some elaborated := by
   qppm_kernel_rfl
 
-/-- ★★★ **Every gadget of the artifact is the compilation of the gadget of the same name of the
+/-- **Every gadget of the artifact is the compilation of the gadget of the same name of the
 control-eliminated unit**, in the same order, with the same formals — the 25 source gadgets, then
 the 21 `!ctl!` twins. -/
 theorem gadgets_are_the_compilation :
     compileGadgets elaborated.1 = some artifact.gadgets := by
   qppm_kernel_rfl
 
-/-- ★★★ **The artifact's program body is the compilation of the control-eliminated program.** -/
+/-- **The artifact's program body is the compilation of the control-eliminated program.** -/
 theorem program_is_the_compilation :
     (compileK elaborated.2).map printed = some artifact.prog := by
   qppm_kernel_rfl
 
-/-- ★★★ **`Shor.qppm` is `(P6 ∘ P5 ∘ P4 ∘ P3) ∘ P2b` of `Shor.prog`.** -/
+/-- **`Shor.qppm` is `(P6 ∘ P5 ∘ P4 ∘ P3) ∘ P2b` of `Shor.prog`.** -/
 theorem artifact_is_the_compilation :
     compileWithCtrl shSlots shAnc (sourceGadgets, sourceProgram) =
       some (artifact.gadgets, artifact.prog) := by
   simp only [compileWithCtrl, ctrlElim_accepts, Option.bind_some, compileUnit,
     gadgets_are_the_compilation, program_is_the_compilation]
 
-/-- ★★ No gadget body of `Shor.qppm`, twin or not, reuses a resource. -/
+/-- No gadget body of `Shor.qppm`, twin or not, reuses a resource. -/
 theorem gadgets_no_reuse (t : PPMGadget) (ht : t ∈ artifact.gadgets)
     (ρ : Res) (aenv : ArrEnv) (env : VarEnv) : (claims ρ aenv t.body env).Nodup :=
   compileWithCtrl_gadgets_no_reuse artifact_is_the_compilation t ht ρ aenv env
 
-/-- ★★ Nor does its program body. -/
+/-- Nor does its program body. -/
 theorem program_no_reuse (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
     (claims ρ aenv artifact.prog env).Nodup :=
   compileWithCtrl_program_no_reuse artifact_is_the_compilation ρ aenv env
@@ -104,24 +104,24 @@ theorem sites_at_witness :
             (3, 23, none), (21, 22, some 3), (19, 20, some 21)] := by
   qppm_kernel_rfl
 
-/-- ★★ **`shSlots`/`shAnc` meet the three conditions on every control site of `Shor.prog` at the
+/-- **`shSlots`/`shAnc` meet the three conditions on every control site of `Shor.prog` at the
 witness**: control ≠ scratch, the controlled body touches neither, no copy is onto its own
 control. -/
 theorem slots_ok_at_witness :
     slotsOKAt shSlots shAnc sourceGadgets [] 100 witness sourceProgram = true := by
   qppm_kernel_rfl
 
-/-- ★ The source program touches none of the wires P2b adds. -/
+/-- The source program touches none of the wires P2b adds. -/
 theorem slots_fresh_at_witness :
     slotsFreshAt shSlots shAnc sourceGadgets [] 100 witness sourceProgram = true := by
   qppm_kernel_rfl
 
-/-- ★ Every window slot lies inside the declared 23 wires. -/
+/-- Every window slot lies inside the declared 23 wires. -/
 theorem window_slots_within_at_witness :
     slotsWithinAt shSlots shAnc sourceGadgets [] 100 witness sourceProgram 23 true = true := by
   qppm_kernel_rfl
 
-/-- ⚠ **The program-level scratch `shAnc = m + 4·bits + 7` does not**: at the witness it is wire
+/-- **The program-level scratch `shAnc = m + 4·bits + 7` does not**: at the witness it is wire
 23, one past the declared width `rec + m = 23` (and the first record slot).  No rule uses it on
 this program — every program-level control is directly over a window — so the artifact never
 names it. -/
@@ -177,17 +177,17 @@ theorem ctrlElim_accepts :
     ctrlElim shSlots shAnc (sourceGadgets, sourceProgram) = some elaborated := by
   qppm_kernel_rfl
 
-/-- ★★★ Every gadget of `ShorLegacy.qppm`, in order, with its formals. -/
+/-- Every gadget of `ShorLegacy.qppm`, in order, with its formals. -/
 theorem gadgets_are_the_compilation :
     compileGadgets elaborated.1 = some artifact.gadgets := by
   qppm_kernel_rfl
 
-/-- ★★★ The program body of `ShorLegacy.qppm`. -/
+/-- The program body of `ShorLegacy.qppm`. -/
 theorem program_is_the_compilation :
     (compileK elaborated.2).map printed = some artifact.prog := by
   qppm_kernel_rfl
 
-/-- ★★★ **`ShorLegacy.qppm` is `(P6 ∘ P5 ∘ P4 ∘ P3) ∘ P2b` of `ShorLegacy.prog`.** -/
+/-- **`ShorLegacy.qppm` is `(P6 ∘ P5 ∘ P4 ∘ P3) ∘ P2b` of `ShorLegacy.prog`.** -/
 theorem artifact_is_the_compilation :
     compileWithCtrl shSlots shAnc (sourceGadgets, sourceProgram) =
       some (artifact.gadgets, artifact.prog) := by

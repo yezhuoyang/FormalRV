@@ -1,48 +1,33 @@
-/-
-  FormalRV.Core.ControlCompile — the control-compiler SURFACE for `BaseUCom`.
-
-  THE CLAIM BEING ORGANISED (not re-proved): the base alphabet {R, CNOT} is
-  CLOSED under adding one control.  The compiler itself has been in the tree
-  since the QPE port — REUSED here, never re-derived:
-
-    `BaseUCom.control q : BaseUCom dim → BaseUCom dim`   (Core/UnitaryOps.lean:991)
-       seq  c₁ c₂        ↦ seq (control q c₁) (control q c₂)
-       app1 (R θ φ λ) t  ↦ controlled_R q t θ φ λ        (Core/UnitaryOps.lean:968 —
-                            the Barenco/Nielsen–Chuang ABC decomposition WITH the
-                            control-wire phase `Rz ((φ+λ)/2) q`; validated
-                            numerically in .recycle_design/validate_control_abc.py,
-                            including the negative control showing the phase arm
-                            is load-bearing: dropping it fails exactly on the
-                            cases with e^{i(φ+λ)/2} ≠ 1)
-       app2 CNOT a b     ↦ CCX q a b                      (the proved 15-gate tree)
-       app3 _            ↦ SKIP                            (vacuous: `BaseUnitary 3`
-                                                            is uninhabited)
-
-    TOTAL, structural, no fuel, no ancilla.
-
-  ADEQUACY is already proved in `QPE/ControlledGates.lean:907`
-  (`FormalRV.SQIRPort.uc_eval_control_eq_proj_decomp`):
-
-      uc_eval (control q c) = pad_u dim q proj0 + pad_u dim q proj1 * uc_eval c
-
-  under `q < dim`, `is_fresh q c`, `WellTyped dim c`.  Its support-list phrasing
-  (`q ∉ u.support`) lives in `QPE/ControlCompileAdequacy.lean` — it cannot live
-  here because layering rule R5 keeps `Core.*` imports inside `Core.*`, and the
-  adequacy proof sits in `QPE/`.
-
-  THIS file adds the pieces that were genuinely missing:
-    §1  `UCom.support` — the wire footprint as a `List Nat`, plus the bridge
-        `not_mem_support_iff_is_fresh` connecting `q ∉ u.support` to the
-        `is_fresh` hypothesis the shipped adequacy theorem consumes.
-    §2  Anti-vacuity: the compiled term is never the input term (constructor-
-        level witness; the count-level version is `Resource/ControlCount.lean`).
-    §3  THE FALSIFICATION WITNESS: with the control placed ON a support wire
-        (`control 0 (Z 0)` at dim 1 — the `ctrl q (X q)` shape with a diagonal
-        body, which keeps every non-CNOT step of the walk scalar) the projector
-        formula is FALSE.  The freshness hypothesis is load-bearing, not decor.
--/
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.PadAction
+
+/-!
+# Control-compiler surface for `BaseUCom` and `BaseCom`
+
+This module organizes the control compiler `BaseUCom.control` (defined in `Core/UnitaryOps.lean`), which
+witnesses that the base alphabet `{R, CNOT}` is closed under adding one control, and adds the syntactic
+pieces around it. It defines the wire footprint `UCom.support` with the bridge `not_mem_support_iff_is_fresh`
+to the `is_fresh` hypothesis of the adequacy theorem `SQIRPort.uc_eval_control_eq_proj_decomp`, proves the
+anti-vacuity facts `control_X_ne_X` and `control_CNOT_eq_CCX`, and gives the falsification witness
+`control_formula_fails_on_support_wire`: with the control on a support wire the projector formula is false,
+so freshness is load-bearing. It then defines the `Com`-level compile `Com.control?` (per-leaf `control`
+guarded by `c ∉ u.support`, `cskip ↦ cskip`, `meas` refused) with `Com.leafWires`, `Com.LeafWT` and the
+support lemmas `support_control_subset` and `Com.leafWires_control?`; the adequacy proofs live outside
+`Core`, in `QPE/ControlCompileAdequacy.lean` and `QPE/ControlCompileChannel.lean`.
+
+## The compiler being organized
+
+`BaseUCom.control q` is total and structural, with no fuel and no ancilla. It maps `seq c₁ c₂` to
+`seq (control q c₁) (control q c₂)`, `app1 (R θ φ λ) t` to `controlled_R q t θ φ λ` (the
+Nielsen–Chuang ABC decomposition including the control-wire phase `Rz ((φ+λ)/2) q`), `app2 CNOT a b`
+to `CCX q a b`, and `app3` to `SKIP`, which is vacuous because there are no 3-qubit base unitaries.
+Its adequacy, `uc_eval (control q c) = pad_u dim q proj0 + pad_u dim q proj1 * uc_eval c` under
+`q < dim`, `is_fresh q c` and `WellTyped dim c`, is `uc_eval_control_eq_proj_decomp` in
+`QPE/ControlledGates.lean`. Its phrasing over `q ∉ u.support` cannot live here, because the layering
+rule R5 keeps `Core` imports inside `Core`. The anti-vacuity facts here are constructor-level; the
+count-level version is `Resource/ControlCount.lean`. The falsification witness is `control 0 (Z 0)`
+at `dim = 1`, a diagonal body that keeps every non-CNOT step of the walk scalar.
+-/
 
 namespace FormalRV.Framework
 
@@ -102,7 +87,7 @@ theorem control_X_ne_X : (control 0 (X 1) : BaseUCom 2) ≠ X 1 := by
 theorem control_CNOT_eq_CCX (q m n : Nat) :
     (control q (CNOT m n) : BaseUCom 8) = CCX q m n := control_CNOT q m n
 
-/-! ## §3 — the falsification witness: control ON a support wire
+/-! ## §3 — the falsification witness: control on a support wire
 
 The adequacy formula
 `uc_eval (control q u) = pad_u q proj0 + pad_u q proj1 * uc_eval u`
@@ -224,50 +209,37 @@ end FalsificationWitness
 
 `Circ.toBaseCom` lowers into `BaseCom = Com BaseUnitary`, whose measurement-free part
 is trees of `cskip` / `embedU` / `useq`.  The general `.ctrl` arm therefore needs a
-control compile at the `Com` level.  ⚠ It is deliberately NOT "extract the composite
-unitary, control it, re-embed": the shipped extractor maps `Com.cskip` to `SKIP = ID 0`
-— a GATE AT WIRE 0 (QuantumGate.lean:138) — and every unrolled loop lowers with a
-`cskip` seed, so the whole-body route puts a phantom wire-0 into every loop's support
+control compile at the `Com` level.  It is deliberately not "extract the composite
+unitary, control it, re-embed": the extractor maps `Com.cskip` to `SKIP = ID 0`
+— a gate at wire 0 (`QuantumGate.lean`) — and every unrolled loop lowers with a
+`cskip` seed, so the whole-body route puts a phantom wire 0 into every loop's support
 and `control 0 SKIP` contains the degenerate `CNOT 0 0` (the §3 witness's non-unitary
-matrix).  Validated numerically: `.recycle_design/validate_ctrl_arm_rewire.py` (N1a/N1b:
-the whole-body route is NON-UNITARY at control wire 0 over any `cskip`-carrying body and
-agrees with the per-leaf compile everywhere else).
+matrix).
 
-So the compile is HOMOMORPHIC: `cskip ↦ cskip` (controlled nothing is nothing), each
-`embedU` payload goes through `BaseUCom.control` GUARDED by the adequacy hypothesis
+So the compile is homomorphic: `cskip ↦ cskip` (controlled nothing is nothing), each
+`embedU` payload goes through `BaseUCom.control` guarded by the adequacy hypothesis
 `c ∉ u.support` made syntactic (§3 exhibits the formula's failure on a support wire, so
-the guard is load-bearing, not defensive), `useq` maps through, and `meas` is REFUSED —
+the guard is load-bearing, not defensive), `useq` maps through, and `meas` is refused —
 a controlled measurement is not a controlled unitary.
 
-⚠⚠ ADEQUACY IS OPEN, AND THE FILE THIS USED TO CITE DOES NOT EXIST.  The sentence here read
-"Adequacy (the projector formula for the compiled term) lives downstream where the extractor
-is visible (`FormalRV/QParam/CtrlRewire.lean`)".  Checked 2026-08-14: **`FormalRV/QParam/CtrlRewire.lean`
-has never existed**, and neither does the regression `FormalRV.QParam.ExD.ctrl_rewire_regression`
-that `GateLangLower.lean:134-135` cited beside it — the two strings occurred nowhere but in the
-two comments, each pointing at the other's subject.  This section is the compiler and its
-syntax-level lemmas, and that is ALL that is proved HERE.
-
-✅★★★★★ **ADEQUACY LANDED LATER — AMENDED 2026-08-29.**  The paragraph above ended *"no theorem
-anywhere says the term `Com.control? c C` MEANS the controlled channel of `C`.  Do not cite this
-compile as adequate."*  That was true when written and is now FALSE:
-`FormalRV/Audit/Vanilla/ControlMatrixLift.lean` proves it —
+This section is the compiler and its syntax-level lemmas.  Adequacy is proved downstream, in
+`FormalRV/QPE/ControlCompileChannel.lean`, outside `Core.*`:
 
     Com.control? q C = some C'  →  ∀ ρ, c_eval C' ρ = M ρ Mᴴ,
       M = pad_u dim q proj0 + pad_u dim q proj1 * comMat C
 
 (`comMat_control?`, `channelDecomp_control?`, `c_eval_control?_eq`), by induction over `BaseCom`
 bottoming out in `SQIRPort.control_compile_adequate` at the leaves.  Freshness (`q ∉ support`) and
-measurement-freeness are DERIVED from the compile, not assumed — the only hypotheses are `q < dim`,
+measurement-freeness are derived from the compile, not assumed — the only hypotheses are `q < dim`,
 the compile itself, and `Com.LeafWT C`.
 
-⚠ It is stated on `comMat`, NOT on `SignedCircBridge.comUnitary`, and that is load-bearing:
-`comUnitary Com.cskip = BaseUCom.SKIP = ID 0` is a gate AT WIRE 0, so freshness would be
-UNSATISFIABLE at `q = 0` over any `cskip`-carrying body — i.e. over every unrolled loop.
-`comMat Com.cskip = 1` names no wire.  (This is the trap §4's own note records at :228.)
-⚠ The layering rule that keeps the proof out of `Core.*` is unchanged; only this claim is. -/
+It is stated on `comMat`, not on `SignedCircBridge.comUnitary`, and that is load-bearing:
+`comUnitary Com.cskip = BaseUCom.SKIP = ID 0` is a gate at wire 0, so freshness would be
+unsatisfiable at `q = 0` over any `cskip`-carrying body — i.e. over every unrolled loop.
+`comMat Com.cskip = 1` names no wire. -/
 
 /-- Wire footprint of the `embedU` LEAVES of a `Com` (the wires a control compile must
-    avoid).  ⚠ Unlike the extracted unitary's support, a `cskip` contributes NOTHING —
+    avoid).  Unlike the extracted unitary's support, a `cskip` contributes NOTHING —
     that is the whole point (no phantom wire 0 from the extractor's `cskip ↦ SKIP`). -/
 def Com.leafWires {dim : Nat} : BaseCom dim → List Nat
   | Com.cskip => []

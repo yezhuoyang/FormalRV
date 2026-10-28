@@ -99,9 +99,7 @@ lake build  FormalRV.Examples.PublicCalls.Resources
 dune runtest --root ftq_vm/ocaml
 ```
 
-The compiler suite passed in the isolated `_build_public_frames` directory. Logs under
-`compiler/_scratch/resource-review/public-calls-*` record the six failing baseline controls,
-passing fixed controls, Lean certificates, and the 318-test VM suite. No universal compiler
-correctness conclusion is inferred from those finite regressions.
+The six baseline controls are expected to be refused and the fixed controls to pass. These are
+finite regressions, not a proof that the compiler is correct.
 
 </details>

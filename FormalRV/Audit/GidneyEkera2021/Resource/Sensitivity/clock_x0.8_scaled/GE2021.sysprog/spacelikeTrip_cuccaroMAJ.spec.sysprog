@@ -1,3 +1,0 @@
-spec spacelikeTrip_cuccaroMAJ:
-  resource { qubits: 231232 total, runtime: 274220 ns, service_window: 0 .. 274220 ns, gates: 107312 total, factories: 1 total, decoders: 143 total, classical_data_bandwidth: 228592 bits/us, qubit_routing_bandwidth: 72850 qubits/us, ancilla_bandwidth: 94705 qubits/us }
-

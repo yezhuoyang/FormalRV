@@ -1,5 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Runway
 
+/-!
+# Cain–Xu rows of the gadgets shared with GE2021, transported
+
+This module transports GE2021's checked rows of the gadgets that Cain–Xu shares with it. It shows that the
+two define tables agree on the shared closure (`sharedGadgets`, `sharedDefs`, `shared_genv`, `shared_agree`,
+`shared_closed`), defines `SameRow` (two spec blocks imposing the same row), and proves `shared_transport`
+and `shared_back`. Cain–Xu's specs of the shared gadgets then get their rows (`aci_parsedCall`,
+`mfl_parsedCall`, `had_parsedCall`, `cw_parsedCall`, `mpp_parsedCall`, `pp_parsedCall`, `ppr_parsedCall`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -25,7 +35,7 @@ open GEFullStatePilot (ChainCtx cpcBinds cpmBinds aciBinds cacBinds macBinds mac
   stridedBinds mflBinds hadBinds cwBinds mppBinds ppBinds pprBinds)
 open GEWordContract (Binds)
 open CxGenvCongr
-open CxFullLeaves (cxNewDefs)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (cxNewDefs)
 
 /-! ### The two tables agree on the shared closure -/
 
@@ -110,7 +120,7 @@ theorem SameRow.apps {b1 b2 : SpecBlock} (h : SameRow b1 b2) :
     SpecBlock.appsOf b1 = SpecBlock.appsOf b2 := by
   simp only [SpecBlock.appsOf, h.binders, h.assumes, h.ensures]
 
-/-- ★ a checked GE2021 row of a shared gadget is CainXu's row of the same gadget -/
+/-- a checked GE2021 row of a shared gadget is CainXu's row of the same gadget -/
 theorem shared_transport {b1 b2 : SpecBlock} (hb : SameRow b1 b2)
     (hbl : ∀ x ∈ SpecBlock.appsOf b2, x ∈ sharedDefs)
     (hreq : ∀ x ∈ SProp'.appsOf b2.requires, x ∈ sharedDefs)
@@ -125,7 +135,7 @@ theorem shared_transport {b1 b2 : SpecBlock} (hb : SameRow b1 b2)
     (by rw [hb.apps]; exact hbl) (by rw [hb.requires]; exact hreq) hcall h
   exact ⟨C, hl, hb.block.mp hB⟩
 
-/-- ★ CainXu's row of a shared gadget is GE2021's row, for reading it with GE2021's row
+/-- CainXu's row of a shared gadget is GE2021's row, for reading it with GE2021's row
 lemmas (`X_rowAction`) -/
 theorem shared_back {b1 b2 : SpecBlock} (hb : SameRow b1 b2)
     (hbl : ∀ x ∈ SpecBlock.appsOf b2, x ∈ sharedDefs)
@@ -218,7 +228,7 @@ theorem cx_maskedPhase_lookup : cxNewDefs.find? (fun p => p.1 == "maskedPhase") 
     some ("maskedPhase",
       { params := GEFullStatePilot.mpfParams, body := GEFullStatePilot.mpfPhaseBody }) := rfl
 
-/-- ★ `maskedPhaseParity`, CainXu's parsed call and its row, transported from GE2021 -/
+/-- `maskedPhaseParity`, CainXu's parsed call and its row, transported from GE2021 -/
 theorem mpp_parsedCall (F G dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb)) (aenv : ArrEnv)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))

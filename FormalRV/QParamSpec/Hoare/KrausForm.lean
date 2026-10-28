@@ -1,4 +1,4 @@
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.Shor.ProgramAdapters.BaseComCPTP
 import FormalRV.Verifier.ProofGate
 import Mathlib.Analysis.Matrix.Order
@@ -85,7 +85,7 @@ theorem krausApply_flatMap {dim : Nat} (ks₁ ks₂ : List (Square dim)) (ρ : D
   | cons K₂ t ih =>
     rw [List.flatMap_cons, krausApply_append, krausApply_map_mul_left, krausApply_cons, ih]
 
-/-- ★ **`c_eval` IS its Kraus sum.** -/
+/-- **`c_eval` IS its Kraus sum.** -/
 theorem c_eval_eq_krausApply {dim : Nat} (C : BaseCom dim) (ρ : DensityMat dim) :
     c_eval C ρ = krausApply (krausList C) ρ := by
   induction C generalizing ρ with
@@ -157,7 +157,7 @@ theorem PadComm.two_sided {dim w : Nat} {M : Square dim} (h : PadComm dim w M)
     _ = (pad_u dim w N * M) * ρ * (Mᴴ * pad_u dim w N') := by rw [h N, h2]
     _ = _ := by simp only [Matrix.mul_assoc]
 
-/-- ★ **A command avoiding `w` commutes with two-sided multiplication by pads on `w`.** -/
+/-- **A command avoiding `w` commutes with two-sided multiplication by pads on `w`.** -/
 theorem c_eval_pad_two_sided_of_avoids {dim w : Nat} {C : BaseCom dim} (h : ComAvoids w C)
     (N N' : Matrix (Fin 2) (Fin 2) ℂ) (ρ : DensityMat dim) :
     c_eval C (pad_u dim w N * ρ * pad_u dim w N')
@@ -202,7 +202,7 @@ private theorem trace_conj_swap {dim : Nat} (P A ρ : Square dim) :
     _ = Matrix.trace (Aᴴ * (P * A * ρ)) := Matrix.trace_mul_comm _ _
     _ = _ := by simp only [Matrix.mul_assoc]
 
-/-- ★ **The duality identity** `tr (P · C ρ) = tr (C†P · ρ)`. -/
+/-- **The duality identity** `tr (P · C ρ) = tr (C†P · ρ)`. -/
 theorem trace_mul_c_eval {dim : Nat} (C : BaseCom dim) (P : Square dim) (ρ : DensityMat dim) :
     Matrix.trace (P * c_eval C ρ) = Matrix.trace (dualOf C P * ρ) := by
   induction C generalizing P ρ with
@@ -254,7 +254,7 @@ theorem dualOf_sub {dim : Nat} (C : BaseCom dim) (P Q : Square dim) :
     rw [ih₁, ih₂, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_sub, Matrix.sub_mul]
     abel
 
-/-- ★ **A well-formed command is unital in the Heisenberg picture:** `C† 1 = 1`.  This is trace
+/-- **A well-formed command is unital in the Heisenberg picture:** `C† 1 = 1`.  This is trace
 preservation restated (`c_eval_trace_preserving`), and it spends `n < dim` in the same place. -/
 theorem dualOf_one {dim : Nat} {C : BaseCom dim} (h : ComOK C) : dualOf C 1 = 1 := by
   induction h with
@@ -298,7 +298,7 @@ theorem trace_mul_outer_eq_dotProduct {N : Type} [Fintype N] (E : Matrix N N ℂ
   refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun k _ => ?_))
   ring
 
-/-- ★ **A PSD matrix with `tr (A · v vᴴ) = 0` annihilates `v`.** -/
+/-- **A PSD matrix with `tr (A · v vᴴ) = 0` annihilates `v`.** -/
 theorem mul_col_eq_zero_of_trace_eq_zero {N : Type} [Fintype N] {A : Matrix N N ℂ}
     (hA : A.PosSemidef) (v : Matrix N (Fin 1) ℂ) (h : Matrix.trace (A * (v * vᴴ)) = 0) :
     A * v = 0 := by
@@ -342,7 +342,7 @@ theorem c_eval_gram {dim : Nat} {ι : Type} [Fintype ι] (C : BaseCom dim) (P : 
   refine Finset.sum_congr rfl (fun j _ => ?_)
   rw [c_eval_smul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
 
-/-- ★ **COMPLETE POSITIVITY, GRAM FORM.**  For PSD `P` and any finite family `ψ`, the block
+/-- **COMPLETE POSITIVITY, GRAM FORM.**  For PSD `P` and any finite family `ψ`, the block
 matrix `tr (P · C(ψᵢ ψⱼᴴ))` is positive semidefinite: every quadratic form in it is `≥ 0`. -/
 theorem c_eval_gram_nonneg {dim : Nat} {ι : Type} [Fintype ι] (C : BaseCom dim) {P : Square dim}
     (hP : P.PosSemidef) (ψ : ι → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (x : ι → ℂ) :

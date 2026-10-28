@@ -5,7 +5,7 @@
    spellings and every statement keyword are that reader's, so a file that parses
    there parses here.
 
-   ⚠ FOUR TRAPS THE LEAN READER PAID FOR, INHERITED DELIBERATELY:
+   FOUR TRAPS THE LEAN READER PAID FOR, INHERITED DELIBERATELY:
      1. `frame(pi/2^(0+2)) Z q[0]` — the ANGLE'S OWN PARENTHESES must be MATCHED,
         never `split_on ")"`, which cuts at the INNER one.
      2. `ppmrot(...)` — same.
@@ -55,7 +55,7 @@ let split_top (sep : char) (s : string) : string list =
     s;
   List.rev (Buffer.contents buf :: !out)
 
-(** Index of the `)` matching an already-opened `(`.  ⚠ Trap 1/2 above. *)
+(** Index of the `)` matching an already-opened `(`.  Trap 1/2 above. *)
 let match_close (s : string) : int option =
   let n = String.length s in
   let rec go i depth =
@@ -80,7 +80,7 @@ let split_last_top (ops : string list) (s : string) : (string * string * string)
         (fun op ->
           let lo = String.length op in
           if i + lo <= n && String.sub s i lo = op then
-            (* ⚠ `//` must not be split as a bare `/`. *)
+            (* `//` must not be split as a bare `/`. *)
             let second_slash = op = "/" && i > 0 && s.[i - 1] = '/' in
             let first_of_dslash = op = "/" && i + 1 < n && s.[i + 1] = '/' in
             if i > 0 && not second_slash && not first_of_dslash then
@@ -174,14 +174,14 @@ and parse_atom (s : string) : gexpr =
           s;
         if not !ok then fail "unparseable index expression: `%s`" s
     else if String.length s >= 3 && String.sub s 0 3 = "rv_" then
-      (* ★★ UNFORGEABILITY, ENFORCED RATHER THAN LEXICAL.               [owner]
+      (* UNFORGEABILITY, ENFORCED RATHER THAN LEXICAL.               [owner]
          The compiler names its own binders and base formals `rv_…`
          (`rv_ancbase`, `rv_synbase`, `rv_recbase`, `rv_pabase`, `rv_s`, `rv_r`,
          `rv_d0`, …), and a source identifier must not be able to collide with
          one — otherwise a user variable could CAPTURE a generated base and
          silently redirect a whole gadget's bands.
 
-         ⚠ The previous scheme used `#` for this, which is unforgeable because
+         The previous scheme used `#` for this, which is unforgeable because
            `#` is the COMMENT CHARACTER — and therefore also truncated every
            emitted line that mentioned one.  Refusing the prefix here buys the
            same guarantee with an ordinary identifier. *)
@@ -223,7 +223,7 @@ let rec parse_pred (s : string) : gpred * bool =
 
 (* ── §3.  Pauli products.  `Z q[0] X anc[1]` — juxtaposed factors. ────────── *)
 
-(** Cut before each Pauli letter.  ⚠ The register is REQUIRED: the bare `Z[0]`
+(** Cut before each Pauli letter.  The register is REQUIRED: the bare `Z[0]`
     spelling is REFUSED, not accepted alongside — one concept, one spelling. *)
 let split_factors (s : string) : string list =
   let s = trim s in
@@ -283,11 +283,11 @@ let rec parse_factor (s : string) : pfactor =
     { qubit = parse_expr (drop_r 1 (drop 5 body)); kind; reg = Q; sel = None }
   else if starts_with "q[" body && ends_with "]" body then
     { qubit = parse_expr (drop_r 1 (drop 2 body)); kind; reg = Q; sel = None }
-  (* ★ `ancilla[e]` IS THE SPELLING; `anc[e]` is accepted so the shipped `.qppm`
+  (* `ancilla[e]` IS THE SPELLING; `anc[e]` is accepted so the shipped `.qppm`
      corpus keeps parsing.  Owner: *"Please use ancilla directly, not anc!"* - the
      rule reaches the source layer too, and the way to apply it to files the USER
      owns is to accept the preferred spelling, not to rewrite their programs.
-     ⚠ LONGEST FIRST: `"ancilla["` also starts with `"anc"`. *)
+     LONGEST FIRST: `"ancilla["` also starts with `"anc"`. *)
   else if starts_with "ancilla[" body && ends_with "]" body then
     { qubit = parse_expr (drop_r 1 (drop 8 body)); kind; reg = Anc; sel = None }
   else if starts_with "anc[" body && ends_with "]" body then
@@ -323,7 +323,7 @@ let layout (src : string) : line list =
          let c = clean raw in
          if c = "" then None else Some { ln = i; ind = indent_of raw; txt = c })
 
-(* ── §6.  ★ THE STATEMENT READER. ────────────────────────────────────────── *)
+(* ── §6.  THE STATEMENT READER. ────────────────────────────────────────── *)
 
 let rec parse_stmt (l : line) (rest : line list) : ast * line list =
   let t = l.txt in
@@ -335,7 +335,7 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
         if pp = [] then fail "line %d: `measure` needs at least one Pauli factor" ln;
         (MeasP (pp, parse_slot dst), rest)
     | _ -> fail "line %d: expected `measure <P> -> c[e]` or `-> m[e]`" ln)
-  (* ★ Tested BEFORE `frame `: `frame(` does not start with `frame ` but a
+  (* Tested BEFORE `frame `: `frame(` does not start with `frame ` but a
      careless reorder would still shadow it. *)
   else if starts_with "frame(" t then (
     fail "line %d: signed-angle frame(...) is unsupported: the OCaml FrameC representation has no angle; use an explicit supported measurement-based Clifford gadget" ln)
@@ -366,7 +366,7 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
         in
         (Gate g, rest)
     | [] -> fail "line %d: expected `gate X data[i]`" ln)
-  (* ★ Tested BEFORE `rot `, which is a prefix of it. *)
+  (* Tested BEFORE `rot `, which is a prefix of it. *)
   else if starts_with "ppmrot(" t then parse_ppmrot ln t rest
   else if starts_with "rot " t then (
     match split_top_str " by " (drop 4 t) with
@@ -392,7 +392,7 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
           | x -> fail "line %d: unknown resource species `%s` (|T>, |CCZ>, |AutoCCZ> or |Y+>)" ln x
         in
         let d = trim dst in
-        (* ★ `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource,
+        (* `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource,
            never one of the program's own qubits, and only an `anc` site
            survives a call's `@ shift` unmoved. *)
         if not (ends_with "]" d) then
@@ -458,7 +458,7 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
     if body = [] then fail "line %d: `@ shift` has an empty body" ln;
     (Embed (off, seq_all body), rest'))
   else if ends_with ")" t && String.contains t '(' then (
-    (* ★ A GADGET CALL: `name(a, b) @ id()` or bare `name(a, b)`. *)
+    (* A GADGET CALL: `name(a, b) @ id()` or bare `name(a, b)`. *)
     match split_top '@' t with
     | [ call_part ] -> (parse_call ln call_part MapId, rest)
     | [ call_part; map_part ] ->
@@ -479,7 +479,7 @@ and parse_ppmrot (ln : int) (t : string) (rest : line list) : ast * line list =
   | Some ci ->
       let ang = trim (String.sub after 0 ci) in
       let tail = drop (ci + 1) after in
-      (* ⚠ Trap 4: PREFIX test, never a search. *)
+      (* Trap 4: PREFIX test, never a search. *)
       let neg, body = if starts_with "-" ang then (true, trim (drop 1 ang)) else (false, ang) in
       if not (starts_with "pi/2^" body) then
         fail
@@ -487,7 +487,7 @@ and parse_ppmrot (ln : int) (t : string) (rest : line list) : ast * line list =
            got angle `%s`"
           ln ang;
       let e = parse_expr (drop 5 body) in
-      (* ⚠ EITHER SPELLING, LONGEST FIRST.  Changing the tag to `ancilla` outright
+      (* EITHER SPELLING, LONGEST FIRST.  Changing the tag to `ancilla` outright
          would have REJECTED every `ppmrot … anc[lo,hi)` in the shipped corpus; the
          standard name is offered and the old one still parses, as everywhere else at
          the source layer. *)
@@ -571,7 +571,7 @@ and parse_call (ln : int) (s : string) (m : map_expr) : ast =
   let s =
     if starts_with "uncompute " s then "!rev!" ^ trim (drop 10 s) else s
   in
-  (* ⚠ Trap 3: split on the FIRST `(` ONLY. *)
+  (* Trap 3: split on the FIRST `(` ONLY. *)
   let s = trim s in
   if not (ends_with ")" s) then fail "line %d: expected `name(args)`, got `%s`" ln s;
   match String.index_opt s '(' with
@@ -818,7 +818,7 @@ let parse_file (src : string) : qppm_file =
              strict bottom arm would refuse the line outright, and a malformed
              one must fail on the line that has it.
 
-           ⚠ THE BRACE IS THE DISCRIMINATOR, and this arm must precede the
+           THE BRACE IS THE DISCRIMINATOR, and this arm must precede the
              `spec <name>:` arm below: `spec {` starts with `spec ` too. *)
         else if Spec_decl.is_spec_block t then (
           (match Spec_decl.parse_line t with
@@ -836,7 +836,7 @@ let parse_file (src : string) : qppm_file =
         else if starts_with "amps" t || starts_with "define" t then
           (* `define` is the SOURCE's arithmetic dictionary; the .qec layer has no
              image for a user-defined function, so it is read and not carried.
-             ⚠ Recorded rather than silently skipped: a define whose body a wire
+             Recorded rather than silently skipped: a define whose body a wire
                index MENTIONS becomes a refusal at `of_gexpr`, by name. *)
 
           (in_hdr := true; ls := tl)
@@ -863,7 +863,7 @@ let parse_file (src : string) : qppm_file =
         else if starts_with "program[" t && ends_with "]:" t then (
           if Option.is_some (!f).prog_body then
             fail "line %d: duplicate program declaration; refusing to overwrite the earlier program" l.ln;
-          (* ⚠ THE HEADER FIELDS ARE LABELLED: `program[q: n + 2, c: n*216]:`.
+          (* THE HEADER FIELDS ARE LABELLED: `program[q: n + 2, c: n*216]:`.
              Passing `c: n` to parse_expr reported "unparseable index expression
              `c: n`" — an error naming a string the author never wrote as an
              index.  Each field is `label: expr` and the label is what says
@@ -889,11 +889,11 @@ let parse_file (src : string) : qppm_file =
           f := { !f with prog_qubits = nq; prog_bits = nc; prog_body = Some (seq_all body) };
           ls := rest)
         else if starts_with "spec " t && ends_with ":" t then (
-          (* ★ THE SPEC BLOCK IS NOT THE COMPILER'S BUSINESS.  Owner's rule 1:
+          (* THE SPEC BLOCK IS NOT THE COMPILER'S BUSINESS.  Owner's rule 1:
              the compiler handles compilation after the code is fixed; a semantic
              spec is read by the VERIFIER, not by this pass.
 
-             ⚠ SKIPPED BY INDENT, NOT BY `parse_block`.  A spec body is
+             SKIPPED BY INDENT, NOT BY `parse_block`.  A spec body is
                PROPOSITIONS (`forall u < 2 . forall v < 2 . ...`), not
                statements, so parsing it reported "unknown statement" on
                perfectly good spec text — 4 of the 19 artifacts died there. *)

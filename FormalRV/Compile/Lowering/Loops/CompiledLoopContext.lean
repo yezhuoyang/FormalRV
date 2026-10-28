@@ -2,9 +2,14 @@ import FormalRV.Compile.Lowering.Loops.CompiledLoopExit
 import FormalRV.Compile.Lowering.Loops.LoopPortContext
 import FormalRV.Compile.Lowering.Walk.FamilySparseContext
 
-/-! Accepted symbolic loop-body lowering constructs its full returned context: one production
-port-barrier summary, the exact parametric record family and all four allocation boundaries.
-No returned histories or context witnesses are supplied to the theorem. -/
+/-!
+# Returned context of a compiled loop body
+
+This module proves `correct`: accepted symbolic loop-body lowering constructs its full returned context
+(`close`), with one production port-barrier summary, the exact parametric record family and all four
+allocation boundaries. No returned histories or context witnesses are supplied to the theorem.
+-/
+
 namespace FormalRV.Compile.CompiledLoopContext
 
 open TranslationValidation (Environment)

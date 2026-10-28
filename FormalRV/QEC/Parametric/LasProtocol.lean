@@ -1,39 +1,27 @@
-/-
-  FormalRV.QEC.Parametric.LasProtocol
-  ───────────────────────────────────
-  **A WEAKER LATTICE-SURGERY VERIFIER — protocol conformance, without geometry.**
-
-  `LaSCorrectFull` checks correlation surfaces on a CONCRETE `maxI × maxJ × maxK` grid, at cost
-  Θ(nStab · maxI · maxJ · maxK).  That is the right check for a small gadget and structurally wrong
-  as the target of a parametric compiler: it forces de-parametrisation, and de-parametrising is what
-  fails to scale.
-
-  But merge, split, and the ancilla/routing REQUEST are concrete, real objects.  Only their
-  GEOMETRIC realisation is expensive.  So this module checks the part that does not need geometry:
-
-      the compiled program performs a well-formed merge/split/request/release PROTOCOL
-
-  and ASSUMES the operating system honours a well-formed request (routing, ancilla allocation,
-  conflict-freedom).  That assumption is stated as `RoutingRealizable` in the register — it is not
-  discharged here.
-
-  ## ★ THE CONTRACT
-
-  The verifier assumes the OS routes correctly.  **It is a BUG if the program never asks.**  So:
-
-    * a `merge` with no outstanding `request`  → REJECTED  (forgot the syscall)
-    * a `merge` never closed by a `split`      → REJECTED  (dangling seam)
-    * a `request` never `release`d             → REJECTED  (leaked ancilla/routing)
-    * an `extract` outside an open merge       → REJECTED  (extraction on no seam)
-    * a `merge` while another is open          → REJECTED  (overlapping seams)
-    * `extract 0`                              → REJECTED  (no syndrome extraction)
-
-  Counting cannot do this.  `emittedMergeCount = emittedSplitCount` accepts `[merge, merge, split,
-  split]`, which is malformed.  §4's controls exhibit exactly the programs the count-based checks
-  wave through.
--/
 import FormalRV.QEC.Parametric.SurgeryFlat
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Lattice-surgery protocol conformance checker
+
+This module checks that a compiled lattice-surgery phase list follows a well-formed
+request/merge/extract/split/release protocol, leaving its geometric realization to the operating
+system. `step` is a state machine over `LasState`, and `lasWellFormed` accepts a phase list only if
+every merge has an outstanding request and is closed by a split, merges do not overlap, every
+extraction lies inside an open merge and runs a nonzero number of rounds, and every request is
+released. The flat compiler's output is conformant for every statement kind (`wf_measure`,
+`wf_useT`, `wf_useCCZ`, `wf_frame`, `wf_correct`), and the operating-system side is the named
+assumption `RoutingRealizable`, inhabited by `stripRouting_realizable`. Negative controls reject
+each malformed case (`rejects_missing_request`, `rejects_missing_split`,
+`rejects_unreleased_request`, `rejects_extract_without_merge`, `rejects_zero_rounds`,
+`rejects_nested_merge`), and `counts_accept_what_protocol_rejects` exhibits a phase list with equal
+merge and split counts that the protocol rejects.
+
+The check is deliberately weaker than verifying correlation surfaces on a concrete
+`maxI × maxJ × maxK` grid, which costs Θ(nStab · maxI · maxJ · maxK) and forces a parametric
+compiler to de-parametrise. Merge, split and the routing request are concrete objects and are
+checked as protocol events; only their geometric realisation is left to the operating system (§3).
+-/
 
 namespace FormalRV.QEC.Parametric.LasProtocol
 
@@ -60,7 +48,7 @@ def step (s : LasState) : LSPhase → LasState
       else { s with held := true }
   | .merge _ _ =>
       if s.held && !s.merging then { s with merging := true }
-      else { s with ok := false }                     -- ★ merge with no syscall, or nested seam
+      else { s with ok := false }                     -- merge with no syscall, or nested seam
   | .condMerge _ _ _ _ _ =>
       if s.held && !s.merging then { s with merging := true }
       else { s with ok := false }
@@ -82,7 +70,7 @@ def lasWellFormed (ps : List LSPhase) : Bool :=
   let f := ps.foldl step initState
   f.ok && !f.held && !f.merging
 
-/-! ## §2. ★ THE COMPILER EMITS PROTOCOL-CONFORMANT CODE.
+/-! ## §2. The compiler emits protocol-conformant code.
 
 Every statement's lowering is checked, at every routing contract, distance and magic base. -/
 
@@ -112,7 +100,7 @@ theorem wf_frame (S : RoutingSpec) (d mb : Nat) (P : PauliProduct) :
 theorem wf_correct (S : RoutingSpec) (d mb : Nat) (par : List CVar) (thn els : PauliProduct) :
     lasWellFormed (compileStmtP S d mb (.correct par thn els)) = true := rfl
 
-/-! ## §3. ★ THE ASSUMPTION, NAMED.
+/-! ## §3. The assumption, named.
 
 The verifier does NOT check that a route exists, that ancillas are available, or that concurrent
 grants do not collide.  Those are the OS's job, and they are assumed. -/
@@ -121,7 +109,7 @@ grants do not collide.  Those are the OS's job, and they are assumed. -/
 route and the ancilla patches, within `routingWidth`.  **ASSUMED, NOT PROVED** — this is the
 system-call boundary, and it is what buys freedom from geometry.
 
-⚠ It is deliberately an assumption ABOUT REQUESTS THAT WERE MADE.  A program that never issues the
+It is deliberately an assumption ABOUT REQUESTS THAT WERE MADE.  A program that never issues the
 request gets no protection from it — which is why §1 rejects a `merge` with no outstanding request,
 and §4 exhibits that rejection. -/
 def RoutingRealizable (S : RoutingSpec) : Prop :=
@@ -132,42 +120,42 @@ theorem stripRouting_realizable : RoutingRealizable stripRouting := by
   intro k d hk hd
   exact Nat.mul_pos hk hd
 
-/-! ## §4. ★★ NEGATIVE CONTROLS — the bugs a count-based check waves through.
+/-! ## §4. Negative controls — the bugs a count-based check waves through.
 
 Each program below has *balanced counts* and is *rejected* by the protocol verifier. -/
 
 def dummyReq : HelperReq := ⟨none, 0, 1⟩
 
-/-- **★ FORGOT THE SYSCALL.**  A merge with no outstanding request — the exact bug the owner names.
+/-- **FORGOT THE SYSCALL.**  A merge with no outstanding request — the exact bug the owner names.
 Counts are irrelevant here; the protocol catches it. -/
 theorem rejects_missing_request :
     lasWellFormed [LSPhase.merge PKind.z [.lit 0], .extract 3, .split] = false := by decide
 
-/-- **★ MISSING SPLIT.**  The seam is opened and never closed — a dangling merge. -/
+/-- **MISSING SPLIT.**  The seam is opened and never closed — a dangling merge. -/
 theorem rejects_missing_split :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0], .extract 3,
                    .release dummyReq] = false := by decide
 
-/-- **★ LEAKED REQUEST.**  Routing and ancillas granted and never returned. -/
+/-- **LEAKED REQUEST.**  Routing and ancillas granted and never returned. -/
 theorem rejects_unreleased_request :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0], .extract 3,
                    .split] = false := by decide
 
-/-- **★ EXTRACTION WITH NO SEAM.**  Syndrome rounds charged outside any merge. -/
+/-- **EXTRACTION WITH NO SEAM.**  Syndrome rounds charged outside any merge. -/
 theorem rejects_extract_without_merge :
     lasWellFormed [LSPhase.request dummyReq, .extract 3, .release dummyReq] = false := by decide
 
-/-- **★ ZERO ROUNDS.**  A "merge" that runs no syndrome extraction is not fault-tolerant. -/
+/-- **ZERO ROUNDS.**  A "merge" that runs no syndrome extraction is not fault-tolerant. -/
 theorem rejects_zero_rounds :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0], .extract 0,
                    .split, .release dummyReq] = false := by decide
 
-/-- **★ OVERLAPPING SEAMS.**  Two merges open at once on one grant. -/
+/-- **OVERLAPPING SEAMS.**  Two merges open at once on one grant. -/
 theorem rejects_nested_merge :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0],
                    .merge PKind.x [.lit 1], .split, .split, .release dummyReq] = false := by decide
 
-/-- **★★ THE COUNT-BASED CHECK IS STRICTLY WEAKER.**  This program has EQUAL merge and split counts
+/-- **THE COUNT-BASED CHECK IS STRICTLY WEAKER.**  This program has EQUAL merge and split counts
 — so `merge_split_balanced` accepts it — and is malformed.  That is the gap this module closes. -/
 theorem counts_accept_what_protocol_rejects :
     emittedMergeCount [LSPhase.merge PKind.z [.lit 0], .merge PKind.x [.lit 1], .split, .split]
@@ -183,7 +171,7 @@ theorem accepts_wellformed_surgery :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0], .extract 3,
                    .split, .release dummyReq] = true := by decide
 
-/-! ## §5. THE GATE. -/
+/-! ## §5. The gate. -/
 
 #verify_clean wf_measure
 #verify_clean wf_useT

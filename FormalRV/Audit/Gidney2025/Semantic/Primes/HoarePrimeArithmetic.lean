@@ -3,10 +3,16 @@ import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.ReduceModChar
 import FormalRV.Verifier.ProofGate
 
-/-! The prime and generator tables `Pmod`, `Gpr` as the source reads them (`pAt`, `gpAt`), and the
-Fermat clause at an index.  `gpAtN`, `prime_table_facts`, `prime_unit_power` and
-`generator_order` are facts of one instance: the six-prime table of the earlier fixture
-(`N = 765770679491`), kept as data for the witnesses built at that instance. -/
+/-!
+# The prime and generator tables as the source reads them
+
+This module reads the prime and generator tables `Pmod`, `Gpr` as the source reads them (`pAt`, `gpAt`;
+`gpAt_app_value`), interprets the source's modular power (`powMod_app_value`), and states the Fermat clause
+at an index (`source_prime_unit_power`). `gpAtN`, `prime_table_facts`, `prime_unit_power` and
+`generator_order` are facts of one instance, the six-prime table with `N = 765770679491`, kept as data for
+the witnesses built at that instance.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1000000
@@ -45,7 +51,7 @@ theorem gpAt_app_value (F : Nat) (c : Ctx) (iE : SExpr) (iv : Nat)
   change SExpr.evalF gDefs (F + 1) cc _ = _
   rw [evalF_idx_any, evalF_var_any]
   have hcc : cc.lookupVar "i" = (iv : ℂ) := by simp [cc, Ctx.lookupVar]
-  rw [hcc, FormalRV.QParamSpec.BasisRail.toN_cast]
+  rw [hcc, toN_natCast]
   exact hG iv
 
 /-- Interpret the source's general modular-power definition through the existing
@@ -91,9 +97,9 @@ theorem source_prime_unit_power (F : Nat) (c : Ctx) (i : Nat)
   have hp := pAt_app_value F c (.var "i") i hv pr hP
   have hg := gpAt_app_value F c (.var "i") i hv gr hG
   have hr := powMod_app_value (F + 2) c _ _ _ (gr i) (pr i - 1) (pr i) hg
-    (valN_sub _ _ _ _ _ _ 1 hp (valN_lit _ _ _ _) (by omega)) hp hp1
+    (valN_sub _ _ _ _ _ _ 1 hp (evalF_lit_any _ _ _ _) (by omega)) hp hp1
   rw [hferm] at hr
-  exact holds_eq _ _ _ _ _ 1 1 hr (valN_lit _ _ _ _) rfl
+  exact holds_eq _ _ _ _ _ 1 1 hr (evalF_lit_any _ _ _ _) rfl
 
 /-- Each actual prime-table generator has the full multiplicative order. -/
 theorem generator_order (i : Nat) :

@@ -1,11 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTablePacking
 
 /-!
-Coherent phase correction for the actual GE2021 measured lookup-word loop.
-The channel proof reuses the maintained CZ-grid phase and recorded release rule.
+# The masked CZ grid's pair action for the measured lookup-word loop
+
+This module supplies the coherent phase step of the GE2021 measured lookup-word loop: `phaseExponent` is
+the exponent the masked CZ grid computes, and `masked_phase_pair` shows that the grid's basis-vector sign
+determines its action on arbitrary pairs.
 -/
 
 set_option autoImplicit false

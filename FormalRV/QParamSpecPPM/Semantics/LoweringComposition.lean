@@ -1,108 +1,64 @@
-/-
-  FormalRV.QParamSpecPPM.LoweringComposition
-  ──────────────────────────────────────────
-  **★★★★★★ ENCAPSULATION: A COMPILED GADGET **IS** A UNITARY GATE, AND THEN THE PROOF IS THE
-  `.prog` PROOF.**
-
-  ## ⚠⚠⚠ READ §9 FIRST — IT IS THE ORGANISING PRINCIPLE, NOT AN ADDENDUM
-
-  `DJ.qppm` carries 143 measurements, i.e. `2^143` outcome branches in `c_eval`'s `meas` tree.
-  **NOTHING HERE MAY EVER REASON ABOUT THAT NUMBER, AND NOTHING DOES.**  The branch sum is collapsed
-  ONCE, LOCALLY, inside a per-gadget leaf lemma — a FOUR-branch computation on one gadget — and past
-  that point the gadget is a `Com.embedU`, the program is a unitary circuit, and the obligation is
-  discharged by whatever the `.prog` rail already proves.
-
-      per gadget   :  4 branches, collapsed by the leaf lemma      ← the ONLY place branches appear
-      per program  :  a unitary circuit                            ← §9's sequence and fold rules
-      per spec     :  what `Examples/DJ/Proof.lean` already proves ← unchanged
-
-  ★ `EncapsulatesGate Cp U J := LowersUpToJunk Cp (Com.embedU U) J`.  The source side being a
-  `Com.embedU` is the whole content of the word "encapsulates": at the interface the gadget is
-  indistinguishable from a gate.
-
-  ⚠ EVERYTHING BELOW §9 IS THE INFRASTRUCTURE THAT MAKES THAT COMPOSE — the sequence rule, the
-  freshness inductions, the wire counts.  A leaf that collapses its own branches plus a rule that
-  composes leaves is a complete method; enumerating the composite is not a method at all.
-
-  ---
-
-  **THE SEQUENCE RULE FOR "COMPILED = SOURCE, UP TO JUNK" — GAP 1's MISSING SPINE.**
-
-  `ResourceLocal.lean` says what it MEANS for a compiled channel to implement a source channel up
-  to junk (`ppmSpecSat_of_resourceLocal`), and then hands the whole of it to ONE hypothesis
-  `hLower` over the WHOLE program.  That is a statement nobody can prove directly: `DJ.qppm` is
-  about a hundred gadgets deep.  **What was missing is the rule that lets `hLower` be proved GADGET
-  BY GADGET.**  This file is that rule.
-
-  ## THE TWO RELATIONS, AND WHY BOTH ARE NEEDED
-
-      LowersUpToJunk Cp Cs J   :=  ∀ ρ, c_eval Cp ρ = J (c_eval Cs ρ)
-      JunkCommutesWith J C     :=  ∀ ρ, c_eval C (J ρ) = J (c_eval C ρ)
-
-  ⚠⚠ **THE SEQUENCE RULE IS FALSE WITHOUT THE SECOND ONE, AND THAT IS THE WHOLE DIFFICULTY.**
-  Composing two lowerings gives
-
-      c_eval Cp₂ (c_eval Cp₁ ρ)  =  J₂ (c_eval Cs₂ (J₁ (c_eval Cs₁ ρ)))
-
-  and the `J₁` is stuck INSIDE, between the two source steps.  It comes out only if the second
-  source step cannot see it.  Physically that is obvious — `J₁` is the first gadget's spent ancilla
-  and the source program never mentions that wire — but it is a real hypothesis, and a compiler
-  that RECYCLED the wire would violate it.  ★ So the repo's "all qubits are virtual, ancillas are
-  strict SSA" rule is load-bearing for the PROOF, not only for the IR.
-
-  ## §3 DISCHARGES `JunkCommutesWith` STRUCTURALLY, FROM A WIRE COUNT
-
-  `JunkLocalIn J C` is `ResourceLocal` checked at every node of `C` — every unitary it conjugates
-  by and every projector it measures with.  `junkCommutesWith_of_junkLocalIn` is the induction that
-  turns that into the commutation, and its one non-formal step is the `meas` node, which needs `J`
-  to be ADDITIVE: the two outcome branches are summed, and a non-linear `J` could not be pulled out
-  of the sum.  Stated as `JunkAdditive` rather than quietly assumed.
-
-  ## §4 MAKES IT MECHANICAL FOR THE JUNK A ROTATION GADGET ACTUALLY LEAVES
-
-  For `J = mixOn dim A` — the twirl over `{1, X_A}`, the tree's standing witness that a junk channel
-  need not be `id` — `JunkLocalIn` follows from `A` being FRESH in the source command.  ⚠ `mixOn`
-  is NOT claimed to be what `quarterRot` leaves (that is a replacement channel, not a twirl); §4 is
-  about the SHAPE of the argument, and any junk channel with the same two properties reuses it.  ★ `ComFresh` extends the repo's own `BaseUCom.is_fresh` to `Com` by
-  adding the measurement wire, and `pad_u_comm_uc_eval_of_fresh` (already in the tree, proved by
-  induction with `pad_u_pad_ctrl_disjoint_comm` at its `app2` leaf) does the unitary case outright.
-
-  ⇒ **A CALLER NOW PAYS ONE ARITHMETIC SIDE CONDITION PER GADGET — `A ≠ n` — INSTEAD OF A CHANNEL
-  IDENTITY OVER THE WHOLE PROGRAM.**
-
-  ## §6 PROVES ONE LEAF — AND IT IS THE ONE EVERY GADGET ENDS WITH
-
-  `lowersUpToJunk_discarded_meas`: a compiled `Com.meas A cskip cskip` — measure the ancilla, branch
-  on nothing — lowers the source's `cskip`, leaving `dephaseOn A`.  ★ `dephaseOn_ne_id` proves that
-  junk is not the identity channel (it annihilates `X_A`), so the spine is carrying real weight and
-  not a relation that only ever holds at `J = id`.
-
-  ⚠⚠ §6c REFUTES THE OLD `hJ`.  `ppmSpecSat_of_resourceLocal` used to ask for resource-locality at
-  EVERY writer; `mixOn_not_resourceLocal_at_its_own_wire` shows no non-trivial `J` can meet that, so
-  the interface was vacuous for the cases it was built for.  `hJ` is now taken at the block's own
-  writer, which is where the proof always used it.
-
-  ## §§7–8 ★★★★★★ THE JUNK HALF OF EVERY GADGET, WITHOUT COMPUTING A SINGLE CHANNEL
-
-  `ResourceLocal P (c_eval Cp)` and `JunkCommutesWith (conjBy P) Cp` are THE SAME EQUATION read in
-  opposite directions.  So §3's induction — written to push junk through a SOURCE command — equally
-  proves a COMPILED command *is* junk.  §8 then instantiates it at the obligation's own projector,
-  because every writer atom is a `padBand` and `.tensor` is `*`.
-
-  ⇒ the `|Y+⟩` preparation, the parity ladder, the ancilla measurement and the record write need NO
-  channel identified: `hLower` is `rfl` (their source counterpart is `cskip`) and `hJ` is a wire
-  count.  That is the bulk of what made the deleted density lane four thousand lines.
-
-  ## ⚠⚠⚠ WHAT THIS FILE STILL DOES **NOT** DO
-
-  It does not prove the ROTATION leaf — the part of a gadget that genuinely TOUCHES THE DATA: the
-  `Z_Q` factor of the joint measurement and the two `when m[k]: frame Z q` corrections.
-  `QuarterRotChannel`/`QuarterRotGeneral` prove the four branches at the VECTOR level, and lifting
-  them to `c_eval` is the remaining work.  That is what is left of Gap 1.
--/
 import FormalRV.QParamSpecPPM.Semantics.ResourceLocal
 import FormalRV.QPE.ControlledGates
 import FormalRV.QParamPPM.LadderConjugation
+
+/-!
+# Encapsulation: a compiled PPM gadget as a unitary gate up to junk
+
+This module shows that a compiled gadget acts as a unitary gate up to junk on resource wires, so that its
+measurement branches are collapsed once inside a per-gadget leaf lemma and the program proof is the
+`.prog` proof. `LowersUpToJunk` relates a compiled command to its source up to a junk channel, with
+`JunkCommutesWith` and `JunkAdditive`, and `EncapsulatesGate` says a compiled gadget is a given unitary.
+It proves the sequence and fold rules (`lowersUpToJunk_useq`, `encapsulatesGate_seq`,
+`encapsulatesGate_foldl`), the junk of a discarded ancilla measurement (`dephaseOn`,
+`lowersUpToJunk_discarded_meas`), and the commutation conditions as wire counts (`ComCommutesOp`,
+`resourceLocal_writerProj_c_eval`).
+
+## Organising principle (§9)
+
+`DJ.qppm` carries 143 measurements, so `2^143` outcome branches in `c_eval`'s `meas` tree; nothing here
+reasons about that number. The branch sum is collapsed once, inside a per-gadget leaf lemma (a
+four-branch computation); past that point the gadget is a `Com.embedU`, the program is a unitary
+circuit composed by the sequence and fold rules, and the spec is what the `.prog` proof already proves.
+`EncapsulatesGate Cp U J` is `LowersUpToJunk Cp (Com.embedU U) J`. Sections §1 to §8 are the
+infrastructure that makes this compose.
+
+## The two relations (§1, §2)
+
+    LowersUpToJunk Cp Cs J   :=  ∀ ρ, c_eval Cp ρ = J (c_eval Cs ρ)
+    JunkCommutesWith J C     :=  ∀ ρ, c_eval C (J ρ) = J (c_eval C ρ)
+
+The sequence rule lets the whole-program lowering hypothesis of `ppmSpecSat_of_resourceLocal` be proved
+gadget by gadget, and it is false without the second relation: composing two lowerings gives
+`J₂ (c_eval Cs₂ (J₁ (c_eval Cs₁ ρ)))`, and `J₁` comes out only if the second source step cannot see it.
+`J₁` acts on the first gadget's spent ancilla, which the source never mentions; a compiler that recycled
+that wire would break the hypothesis, so strict SSA for ancillas is load-bearing for the proof. A loop
+needs its own rule, `lowersUpToJunk_foldl`, because `toBaseCom` builds a `for` with `List.foldl`.
+
+## Discharging the commutation (§3 to §8)
+
+- §3: `JunkLocalIn J C` (resource-locality at every node of `C`) gives the commutation by
+  `junkCommutesWith_of_junkLocalIn`; its `meas` step needs `J` additive, stated as `JunkAdditive`.
+- §4, §5: for `J = mixOn dim A`, the twirl over `{1, X_A}`, `JunkLocalIn` follows from `A` being fresh
+  in the source (`ComFresh` extends `BaseUCom.is_fresh` with the measurement wire), so a caller pays
+  one side condition `A ≠ n` per gadget instead of a channel identity over the program. `mixOn` is not
+  claimed to be the junk `quarterRot` leaves; §4 is the shape of the argument. §5 is the list form.
+- §6: `lowersUpToJunk_discarded_meas` (measure an ancilla, branch on nothing) lowers `cskip` leaving
+  `dephaseOn A`, which `dephaseOn_ne_id` shows is not the identity. `hJ` is taken at the block's own
+  writer because `mixOn_not_resourceLocal_at_its_own_wire` shows no non-trivial junk is resource-local
+  at every writer.
+- §7, §8: `ResourceLocal P (c_eval Cp)` and `JunkCommutesWith (conjBy P) Cp` are one equation read in
+  opposite directions, so §3's induction also proves a compiled command is junk; §8 instantiates it at
+  the obligation's own projector. The `|Y+⟩` preparation, parity ladder, ancilla measurement and record
+  write then need no channel identified: `hLower` is `rfl` and `hJ` is a wire count.
+
+## Scope
+
+The rotation leaf, the part of a gadget that touches the data (the `Z_Q` factor of the joint
+measurement and the `when m[k]: frame Z q` corrections), is not proved here; it is in
+`QParamPPM/Quarter/QuarterRotEncapsulation.lean` (`quarterRotZ_encapsulates`,
+`quarterRotX_encapsulates`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -116,11 +72,11 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open Matrix
 
-/-! ## §1 THE TWO RELATIONS -/
+/-! ## §1 The two relations -/
 
 /-- **`Cp` LOWERS `Cs`, UP TO `J`.**  The compiled channel is the source channel followed by junk.
 
-⚠ NOT `c_equiv`.  Equality of the two channels on the whole register is FALSE for every real
+NOT `c_equiv`.  Equality of the two channels on the whole register is FALSE for every real
 compilation — the compiled program acts on ancilla and outcome wires the source never mentions
 (measured on `DJ.qppm`: 214 `anc[…]`, 281 `m[…]`) — and a reduction resting on it proves
 nothing.  `J` is where that difference is allowed to live. -/
@@ -130,28 +86,28 @@ def LowersUpToJunk {dim : Nat} (Cp Cs : BaseCom dim)
 
 /-- **`J` IS TRANSPARENT TO `C`** — running `C` before or after `J` gives the same channel.
 
-★ THIS IS THE HYPOTHESIS THE SEQUENCE RULE NEEDS, and §3/§4 discharge it from a wire count rather
+THIS IS THE HYPOTHESIS THE SEQUENCE RULE NEEDS, and §3/§4 discharge it from a wire count rather
 than leaving it to the caller. -/
 def JunkCommutesWith {dim : Nat} (J : DensityMat dim → DensityMat dim)
     (C : BaseCom dim) : Prop :=
   ∀ ρ, c_eval C (J ρ) = J (c_eval C ρ)
 
-/-- `J` distributes over the sum of two outcome branches.  ⚠ Needed at `Com.meas` and nowhere
+/-- `J` distributes over the sum of two outcome branches.  Needed at `Com.meas` and nowhere
 else; a physical channel is linear, so every real `J` has it — but `J` here is an arbitrary
 function, and without this the `meas` case is simply false. -/
 def JunkAdditive {dim : Nat} (J : DensityMat dim → DensityMat dim) : Prop :=
   ∀ a b : DensityMat dim, J (a + b) = J a + J b
 
-/-! ## §2 ★★★★★ THE SEQUENCE RULE -/
+/-! ## §2 The sequence rule -/
 
-/-- ★ A program lowers itself with no junk.  The base case, and the anti-vacuity for the relation:
+/-- A program lowers itself with no junk.  The base case, and the anti-vacuity for the relation:
 `LowersUpToJunk` is not secretly empty. -/
 theorem lowersUpToJunk_refl {dim : Nat} (C : BaseCom dim) :
     LowersUpToJunk C C id := fun _ => rfl
 
-/-- ★★★★★★ **THE SEQUENCE RULE.**  Two lowerings compose, and the junk composes with them.
+/-- **THE SEQUENCE RULE.**  Two lowerings compose, and the junk composes with them.
 
-⚠ READ THE THIRD HYPOTHESIS.  `hcomm` is about `Cs₂` — the SECOND SOURCE step — and it is what
+READ THE THIRD HYPOTHESIS.  `hcomm` is about `Cs₂` — the SECOND SOURCE step — and it is what
 lets `J₁` escape from between the two source steps.  It is not a technicality: without it the
 statement is false, because a compiler that reused wire `A` for the second gadget would have `Cs₂`
 see exactly what `J₁` wrote. -/
@@ -164,7 +120,7 @@ theorem lowersUpToJunk_useq {dim : Nat} {Cp₁ Cp₂ Cs₁ Cs₂ : BaseCom dim}
   show c_eval Cp₂ (c_eval Cp₁ ρ) = J₂ (J₁ (c_eval Cs₂ (c_eval Cs₁ ρ)))
   rw [h₁ ρ, h₂ (J₁ (c_eval Cs₁ ρ)), hcomm (c_eval Cs₁ ρ)]
 
-/-- ★ …and `JunkCommutesWith` composes too, so a chain of gadgets keeps paying it. -/
+/-- …and `JunkCommutesWith` composes too, so a chain of gadgets keeps paying it. -/
 theorem junkCommutesWith_useq {dim : Nat} {J : DensityMat dim → DensityMat dim}
     {C₁ C₂ : BaseCom dim} (h₁ : JunkCommutesWith J C₁) (h₂ : JunkCommutesWith J C₂) :
     JunkCommutesWith J (Com.useq C₁ C₂) := by
@@ -172,9 +128,9 @@ theorem junkCommutesWith_useq {dim : Nat} {J : DensityMat dim → DensityMat dim
   show c_eval C₂ (c_eval C₁ (J ρ)) = J (c_eval C₂ (c_eval C₁ ρ))
   rw [h₁ ρ, h₂ (c_eval C₁ ρ)]
 
-/-! ## §3 ★★★★★ `JunkCommutesWith` FROM A NODE-BY-NODE CHECK -/
+/-! ## §3 `JunkCommutesWith` from a node-by-node check -/
 
-/-- **`ResourceLocal` AT EVERY NODE OF `C`.**  ⚠ The `meas` arm carries BOTH projectors, not one:
+/-- **`ResourceLocal` AT EVERY NODE OF `C`.**  The `meas` arm carries BOTH projectors, not one:
 `c_eval` weights the two branches by `proj n dim true` and `proj n dim false`, and `J` must be
 blind to each of them separately. -/
 def JunkLocalIn {dim : Nat} (J : DensityMat dim → DensityMat dim) : BaseCom dim → Prop
@@ -186,10 +142,10 @@ def JunkLocalIn {dim : Nat} (J : DensityMat dim → DensityMat dim) : BaseCom di
         ∧ ResourceLocal (BaseUCom.proj n dim false) J
         ∧ JunkLocalIn J a ∧ JunkLocalIn J b
 
-/-- ★★★★★ **THE INDUCTION.**  A `J` that is local at every node is transparent to the whole
+/-- **THE INDUCTION.**  A `J` that is local at every node is transparent to the whole
 command.
 
-⚠ `hadd` IS USED EXACTLY ONCE, AT `Com.meas`, and that is the only place the argument is not
+`hadd` IS USED EXACTLY ONCE, AT `Com.meas`, and that is the only place the argument is not
 formal: the two outcome branches are added, and pulling `J` out of the sum is additivity. -/
 theorem junkCommutesWith_of_junkLocalIn {dim : Nat} {J : DensityMat dim → DensityMat dim}
     (hadd : JunkAdditive J) :
@@ -213,9 +169,9 @@ theorem junkCommutesWith_of_junkLocalIn {dim : Nat} {J : DensityMat dim → Dens
             + c_eval b (BaseUCom.proj n dim false * ρ * (BaseUCom.proj n dim false)ᴴ))
       rw [hp1 ρ, hp0 ρ, iha ha _, ihb hb _, hadd]
 
-/-! ## §4 ★★★★★ AND MECHANICALLY, FOR THE JUNK A ROTATION GADGET LEAVES -/
+/-! ## §4 And mechanically, for the junk a rotation gadget leaves -/
 
-/-- **FRESHNESS FOR A WHOLE COMMAND.**  ★ `BaseUCom.is_fresh` is the repo's own; the only thing
+/-- **FRESHNESS FOR A WHOLE COMMAND.**  `BaseUCom.is_fresh` is the repo's own; the only thing
 `Com` adds is the MEASUREMENT wire, and forgetting it would be the very defect this predicate
 exists to prevent — a `J` on the measured wire is emphatically not transparent to the measurement. -/
 def ComFresh {dim : Nat} (q : Nat) : BaseCom dim → Prop
@@ -224,12 +180,12 @@ def ComFresh {dim : Nat} (q : Nat) : BaseCom dim → Prop
   | Com.embedU u => BaseUCom.is_fresh q u
   | Com.meas n a b => q ≠ n ∧ ComFresh q a ∧ ComFresh q b
 
--- ⚠ `padX_conjTranspose` LIVES IN `QParamPPM/LadderConjugation.lean` — ONE COPY, two consumers.
+-- `padX_conjTranspose` LIVES IN `QParamPPM/LadderConjugation.lean` — ONE COPY, two consumers.
 open FormalRV.QParamPPM.LadderConjugation (padX_conjTranspose)
 
-/-- ★★★ **ONE COMMUTATION SUFFICES.**  `mixOn_resourceLocal` asks for `P·X_A = X_A·P` AND
+/-- **ONE COMMUTATION SUFFICES.**  `mixOn_resourceLocal` asks for `P·X_A = X_A·P` AND
 `X_A·Pᴴ = Pᴴ·X_A`; the second is the conjugate transpose of the first, because `X_A` is Hermitian.
-⚠ Worth having: every caller below would otherwise pay the same transpose argument. -/
+Worth having: every caller below would otherwise pay the same transpose argument. -/
 theorem mixOn_resourceLocal_of_comm {dim A : Nat} (P : Square dim)
     (hPX : P * pad_u dim A σx = pad_u dim A σx * P) :
     ResourceLocal P (mixOn dim A) := by
@@ -238,9 +194,9 @@ theorem mixOn_resourceLocal_of_comm {dim A : Nat} (P : Square dim)
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, padX_conjTranspose] at h
   exact h
 
-/-- ★ A PROJECTOR OFF WIRE `A` COMMUTES WITH `X_A` — **including when it is ill-typed.**
+/-- A PROJECTOR OFF WIRE `A` COMMUTES WITH `X_A` — **including when it is ill-typed.**
 
-⚠ THE `dim ≤ n` CASE IS NOT A CORNER TO BE EXCLUDED, IT IS THE ONE `WriterArmVacuity` IS ABOUT.
+THE `dim ≤ n` CASE IS NOT A CORNER TO BE EXCLUDED, IT IS THE ONE `WriterArmVacuity` IS ABOUT.
 There `proj n dim b = 0`, which commutes with everything, so this lemma needs no `n < dim`
 hypothesis — and a caller is not tempted to add one it cannot discharge. -/
 theorem proj_comm_pad (dim A n : Nat) (bb : Bool) (M : Matrix (Fin 2) (Fin 2) ℂ)
@@ -251,12 +207,12 @@ theorem proj_comm_pad (dim A n : Nat) (bb : Bool) (M : Matrix (Fin 2) (Fin 2) �
   · rw [show BaseUCom.proj n dim bb = 0 from pad_u_ill_typed _ (Nat.not_lt.mp hn)]
     simp
 
-/-- ★ The `σx` instance — what `mixOn` needs. -/
+/-- The `σx` instance — what `mixOn` needs. -/
 theorem proj_comm_padX (dim A n : Nat) (bb : Bool) (hA : A < dim) (hAn : A ≠ n) :
     BaseUCom.proj n dim bb * pad_u dim A σx = pad_u dim A σx * BaseUCom.proj n dim bb :=
   proj_comm_pad dim A n bb σx hA hAn
 
-/-- ★★ `mixOn` IS ADDITIVE — the `meas` node's one requirement, discharged for the witness. -/
+/-- `mixOn` IS ADDITIVE — the `meas` node's one requirement, discharged for the witness. -/
 theorem mixOn_additive {dim A : Nat} : JunkAdditive (mixOn dim A) := by
   intro a b
   show (1 / 2 : ℂ) • (_ + _) = (1 / 2 : ℂ) • (_ + _) + (1 / 2 : ℂ) • (_ + _)
@@ -265,7 +221,7 @@ theorem mixOn_additive {dim A : Nat} : JunkAdditive (mixOn dim A) := by
   rw [Matrix.mul_add, Matrix.add_mul]
   abel
 
-/-- ★★★★★ **FRESHNESS ⟹ NODE-LOCALITY, FOR `mixOn`.**  The bridge that makes §3 mechanical. -/
+/-- **FRESHNESS ⟹ NODE-LOCALITY, FOR `mixOn`.**  The bridge that makes §3 mechanical. -/
 theorem junkLocalIn_mixOn {dim A : Nat} (hA : A < dim) :
     ∀ C : BaseCom dim, ComFresh A C → JunkLocalIn (mixOn dim A) C := by
   intro C
@@ -282,16 +238,16 @@ theorem junkLocalIn_mixOn {dim A : Nat} (hA : A < dim) :
              mixOn_resourceLocal_of_comm _ (proj_comm_padX dim A n false hA h.1),
              iha h.2.1, ihb h.2.2⟩
 
-/-- ★★★★★★ **THE PACKAGED RULE — what a caller actually uses.**
+/-- **THE PACKAGED RULE — what a caller actually uses.**
 
 Read: if wire `A` is fresh in the source command, then the junk `mixOn A` is transparent to it, so
-the sequence rule applies with no further obligation.  ⚠ `A < dim` is the ONLY arithmetic, and it
+the sequence rule applies with no further obligation.  `A < dim` is the ONLY arithmetic, and it
 is the same band condition `DJ.prog`'s third `requires` conjunct exists to supply. -/
 theorem junkCommutesWith_mixOn {dim A : Nat} (hA : A < dim) (C : BaseCom dim)
     (hfresh : ComFresh A C) : JunkCommutesWith (mixOn dim A) C :=
   junkCommutesWith_of_junkLocalIn mixOn_additive C (junkLocalIn_mixOn hA C hfresh)
 
-/-- ★★★★★★ **THE SEQUENCE RULE, WITH ITS HYPOTHESIS DISCHARGED.**  This is the shape a chain of
+/-- **THE SEQUENCE RULE, WITH ITS HYPOTHESIS DISCHARGED.**  This is the shape a chain of
 compiled gadgets is proved by: two leaves and a freshness check. -/
 theorem lowersUpToJunk_useq_mixOn {dim A : Nat} (hA : A < dim)
     {Cp₁ Cp₂ Cs₁ Cs₂ : BaseCom dim} {J₂ : DensityMat dim → DensityMat dim}
@@ -300,18 +256,18 @@ theorem lowersUpToJunk_useq_mixOn {dim A : Nat} (hA : A < dim)
     LowersUpToJunk (Com.useq Cp₁ Cp₂) (Com.useq Cs₁ Cs₂) (J₂ ∘ mixOn dim A) :=
   lowersUpToJunk_useq h₁ h₂ (junkCommutesWith_mixOn hA Cs₂ hfresh)
 
-/-! ## §5 ★★★★★ A GADGET LEAVES JUNK ON **SEVERAL** WIRES — THE LIST FORM
+/-! ## §5 A gadget leaves junk on several wires — the list form
 
-⚠⚠ §4 IS NOT YET USABLE ON A REAL GADGET.  `quarterRot` spends an ancilla AND writes two outcome
+§4 IS NOT YET USABLE ON A REAL GADGET.  `quarterRot` spends an ancilla AND writes two outcome
 wires, so its junk is `mixOn` at three wires, not one.  Composition is the whole content, and it is
 cheap — but leaving it to the caller would mean every caller re-deriving the same three lemmas.
 
-★ AND THE FRESHNESS SIDE IS EASIER THAN IT LOOKS.  The junk wires are ANCILLA AND RECORD wires,
+AND THE FRESHNESS SIDE IS EASIER THAN IT LOOKS.  The junk wires are ANCILLA AND RECORD wires,
 which the SOURCE program does not mention at all — not "not yet", ever: they are introduced by the
 lowering.  So `ComFresh A Cs` holds for the WHOLE source command and every junk wire `A`, and the
 chain never needs a per-step freshness argument. -/
 
-/-- ★ Junk composes — for transparency… -/
+/-- Junk composes — for transparency… -/
 theorem junkCommutesWith_comp {dim : Nat} {J₁ J₂ : DensityMat dim → DensityMat dim}
     {C : BaseCom dim} (h₁ : JunkCommutesWith J₁ C) (h₂ : JunkCommutesWith J₂ C) :
     JunkCommutesWith (J₂ ∘ J₁) C := by
@@ -326,14 +282,14 @@ theorem junkAdditive_comp {dim : Nat} {J₁ J₂ : DensityMat dim → DensityMat
   show J₂ (J₁ (a + b)) = J₂ (J₁ a) + J₂ (J₁ b)
   rw [h₁, h₂]
 
-/-- ★ The empty junk is transparent to everything, and additive. -/
+/-- The empty junk is transparent to everything, and additive. -/
 theorem junkCommutesWith_id {dim : Nat} (C : BaseCom dim) : JunkCommutesWith id C :=
   fun _ => rfl
 
 theorem junkAdditive_id {dim : Nat} : JunkAdditive (id : DensityMat dim → DensityMat dim) :=
   fun _ _ => rfl
 
-/-- **"FORGET ALL OF THESE WIRES."**  ⚠ The order of the list is irrelevant to the physics but IS
+/-- **"FORGET ALL OF THESE WIRES."**  The order of the list is irrelevant to the physics but IS
 fixed here, because `∘` is; no commutation of the factors is claimed or needed. -/
 noncomputable def mixOnList (dim : Nat) : List Nat → DensityMat dim → DensityMat dim
   | [] => id
@@ -343,7 +299,7 @@ theorem mixOnList_additive {dim : Nat} : ∀ As : List Nat, JunkAdditive (mixOnL
   | [] => junkAdditive_id
   | _ :: As => junkAdditive_comp mixOn_additive (mixOnList_additive As)
 
-/-- ★★★★★ **A WHOLE BAND OF JUNK IS TRANSPARENT TO A SOURCE COMMAND THAT AVOIDS IT.** -/
+/-- **A WHOLE BAND OF JUNK IS TRANSPARENT TO A SOURCE COMMAND THAT AVOIDS IT.** -/
 theorem junkCommutesWith_mixOnList {dim : Nat} (C : BaseCom dim) :
     ∀ As : List Nat, (∀ A ∈ As, A < dim ∧ ComFresh A C) →
       JunkCommutesWith (mixOnList dim As) C
@@ -353,13 +309,13 @@ theorem junkCommutesWith_mixOnList {dim : Nat} (C : BaseCom dim) :
         (junkCommutesWith_mixOn (h A (by simp)).1 C (h A (by simp)).2)
         (junkCommutesWith_mixOnList C As (fun B hB => h B (by simp [hB])))
 
-/-- ★★★★★★ **THE RULE A GADGET CHAIN IS ACTUALLY PROVED BY.**
+/-- **THE RULE A GADGET CHAIN IS ACTUALLY PROVED BY.**
 
 Read: gadget 1 lowers its source step leaving junk on the band `As`; the rest of the compiled
 program lowers the rest of the source leaving junk `J₂`; the source never touches `As`; therefore
 the whole compiled program lowers the whole source, leaving `J₂` after the band.
 
-⚠ `hfresh` IS ABOUT `Cs₂`, THE **REST OF THE SOURCE** — not about gadget 1.  That is the honest
+`hfresh` IS ABOUT `Cs₂`, THE **REST OF THE SOURCE** — not about gadget 1.  That is the honest
 placement: it is the later source steps that must not see the spent ancilla. -/
 theorem lowersUpToJunk_useq_mixOnList {dim : Nat} {As : List Nat}
     {Cp₁ Cp₂ Cs₁ Cs₂ : BaseCom dim} {J₂ : DensityMat dim → DensityMat dim}
@@ -368,18 +324,18 @@ theorem lowersUpToJunk_useq_mixOnList {dim : Nat} {As : List Nat}
     LowersUpToJunk (Com.useq Cp₁ Cp₂) (Com.useq Cs₁ Cs₂) (J₂ ∘ mixOnList dim As) :=
   lowersUpToJunk_useq h₁ h₂ (junkCommutesWith_mixOnList Cs₂ As hfresh)
 
-/-! ## §6 ★★★★★★ THE FIRST **PROVED** LEAF — A DISCARDED ANCILLA MEASUREMENT
+/-! ## §6 The first proved leaf — a discarded ancilla measurement
 
-⚠⚠ §§1–5 ARE A SPINE WITH NOTHING ON IT, AND A SPINE WITH NOTHING ON IT IS INDISTINGUISHABLE FROM
+§§1–5 ARE A SPINE WITH NOTHING ON IT, AND A SPINE WITH NOTHING ON IT IS INDISTINGUISHABLE FROM
 A VACUOUS ONE.  This section hangs a real leaf on it: `LowersUpToJunk Cp Cs J` with a `J` that is
 demonstrably not `id`, for a `Cp` that is genuinely a fragment of compiled output.
 
-★ AND IT IS THE **RIGHT** LEAF TO DO FIRST.  Every PPM gadget ends by measuring its ancilla into a
+AND IT IS THE **RIGHT** LEAF TO DO FIRST.  Every PPM gadget ends by measuring its ancilla into a
 record wire that the source program never reads.  In `BaseCom` that fragment is
 `Com.meas A cskip cskip` — both continuations are the identity, because nothing branches on the
 outcome — and the source counterpart is `cskip`, because the source has no such wire at all.
 
-⚠ THE JUNK IS `dephaseOn`, NOT `mixOn`.  Measuring wire `A` and discarding the answer is the
+THE JUNK IS `dephaseOn`, NOT `mixOn`.  Measuring wire `A` and discarding the answer is the
 `{P₀, P₁}` Kraus channel; `mixOn` is the `{1, X_A}` twirl.  Both are resource-local off `A`, which
 is why §3 covers both, but they are different channels and only this one is what a discard leaves. -/
 
@@ -388,18 +344,18 @@ noncomputable def dephaseOn (dim A : Nat) (σ : DensityMat dim) : DensityMat dim
   BaseUCom.proj A dim true * σ * (BaseUCom.proj A dim true)ᴴ
     + BaseUCom.proj A dim false * σ * (BaseUCom.proj A dim false)ᴴ
 
-/-- ★★★★★★ **THE LEAF — AND IT IS `rfl`.**  A compiled discard lowers the source's `skip`, leaving
-exactly `dephaseOn A`.  ⚠ That it is `rfl` does not make the statement trivial: `dephaseOn` was
+/-- **THE LEAF — AND IT IS `rfl`.**  A compiled discard lowers the source's `skip`, leaving
+exactly `dephaseOn A`.  That it is `rfl` does not make the statement trivial: `dephaseOn` was
 DEFINED to be what `c_eval` produces, and the content is everything below — that this `J` is
 resource-local, additive, and not the identity. -/
 theorem lowersUpToJunk_discarded_meas {dim : Nat} (A : Nat) :
     LowersUpToJunk (Com.meas A Com.cskip Com.cskip) Com.cskip (dephaseOn dim A) :=
   fun _ => rfl
 
--- ⚠ `conj_comm_step` LIVES IN `QParamPPM/LadderConjugation.lean` — ONE COPY, two consumers.
+-- `conj_comm_step` LIVES IN `QParamPPM/LadderConjugation.lean` — ONE COPY, two consumers.
 open FormalRV.QParamPPM.LadderConjugation (conj_comm_step)
 
-/-- ★★★ `dephaseOn A` IS RESOURCE-LOCAL FOR ANYTHING THAT COMMUTES WITH BOTH ITS PROJECTORS. -/
+/-- `dephaseOn A` IS RESOURCE-LOCAL FOR ANYTHING THAT COMMUTES WITH BOTH ITS PROJECTORS. -/
 theorem dephaseOn_resourceLocal_of_comm {dim A : Nat} (P : Square dim)
     (h1 : P * BaseUCom.proj A dim true = BaseUCom.proj A dim true * P)
     (h0 : P * BaseUCom.proj A dim false = BaseUCom.proj A dim false * P) :
@@ -408,14 +364,14 @@ theorem dephaseOn_resourceLocal_of_comm {dim A : Nat} (P : Square dim)
   show P * (_ + _) * Pᴴ = _ + _
   rw [Matrix.mul_add, Matrix.add_mul, conj_comm_step P _ h1 σ, conj_comm_step P _ h0 σ]
 
-/-- ★★ …and additive, which is what §3's `meas` node asks for. -/
+/-- …and additive, which is what §3's `meas` node asks for. -/
 theorem dephaseOn_additive {dim A : Nat} : JunkAdditive (dephaseOn dim A) := by
   intro a b
   show _ + _ = (_ + _) + (_ + _)
   rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_add, Matrix.add_mul]
   abel
 
-/-- ★★★★★ **FRESHNESS ⟹ NODE-LOCALITY, FOR `dephaseOn`** — §4's bridge, for the junk a discard
+/-- **FRESHNESS ⟹ NODE-LOCALITY, FOR `dephaseOn`** — §4's bridge, for the junk a discard
 actually leaves. -/
 theorem junkLocalIn_dephaseOn {dim A : Nat} (hA : A < dim) :
     ∀ C : BaseCom dim, ComFresh A C → JunkLocalIn (dephaseOn dim A) C := by
@@ -436,12 +392,12 @@ theorem junkLocalIn_dephaseOn {dim A : Nat} (hA : A < dim) :
                (proj_comm_pad dim A n false _ hA h.1) (proj_comm_pad dim A n false _ hA h.1),
              iha h.2.1, ihb h.2.2⟩
 
-/-- ★★★★★★ THE PACKAGED FORM — a discarded measurement's junk is transparent to the source. -/
+/-- THE PACKAGED FORM — a discarded measurement's junk is transparent to the source. -/
 theorem junkCommutesWith_dephaseOn {dim A : Nat} (hA : A < dim) (C : BaseCom dim)
     (hfresh : ComFresh A C) : JunkCommutesWith (dephaseOn dim A) C :=
   junkCommutesWith_of_junkLocalIn dephaseOn_additive C (junkLocalIn_dephaseOn hA C hfresh)
 
-/-! ### §6b ⚠ ANTI-VACUITY — `dephaseOn` IS NOT THE IDENTITY
+/-! ### §6b Anti-vacuity — `dephaseOn` is not the identity
 
 Without this the leaf above would be compatible with "the compiler leaves nothing behind", which is
 the exact reading `ResourceLocal.lean` exists to forbid. -/
@@ -471,7 +427,7 @@ theorem dephaseOn_kills_padX {dim A : Nat} :
   show BaseUCom.proj A dim true * _ * _ + BaseUCom.proj A dim false * _ * _ = 0
   rw [hkill true, hkill false, add_zero]
 
-/-- ★★★★ **AND `X_A` IS NOT ZERO**, so `dephaseOn A` is genuinely not `id`.  ⚠ `A < dim` is
+/-- **AND `X_A` IS NOT ZERO**, so `dephaseOn A` is genuinely not `id`.  `A < dim` is
 load-bearing: at `A ≥ dim` the padding IS zero and `dephaseOn` collapses to the zero map — the
 `WriterArmVacuity` phenomenon again, one layer down. -/
 theorem padX_ne_zero {dim A : Nat} (hA : A < dim) : pad_u dim A σx ≠ 0 := by
@@ -483,7 +439,7 @@ theorem padX_ne_zero {dim A : Nat} (hA : A < dim) : pad_u dim A σx ≠ 0 := by
   rw [hone] at hzero
   simp [Matrix.one_apply_eq] at hzero
 
-/-- ★★★★★ **THE ANTI-VACUITY, STATED.**  The junk a discarded measurement leaves is not the
+/-- **THE ANTI-VACUITY, STATED.**  The junk a discarded measurement leaves is not the
 identity channel, so §6's leaf is a claim about a compiler that really does leave something
 behind. -/
 theorem dephaseOn_ne_id {dim A : Nat} (hA : A < dim) :
@@ -494,26 +450,26 @@ theorem dephaseOn_ne_id {dim A : Nat} (hA : A < dim) :
   rw [dephaseOn_kills_padX] at hx
   exact hx.symm
 
-/-! ### §6c ⚠⚠⚠⚠ THE `∀ w` FORM OF `hJ` IS **UNSATISFIABLE** FOR A NON-TRIVIAL `J`
+/-! ### §6c The `∀ w` form of `hJ` is unsatisfiable for a non-trivial `J`
 
-`ppmSpecSat_of_resourceLocal` used to ask for `ResourceLocal (Writer.proj … w) (J dim)` at **every**
-writer `w`, while its proof uses it at exactly one — the block's own.  That is not merely
-over-general.  A writer naming the JUNK wire demands that `J` commute with a projector ON the wire
-`J` exists to forget, and §6c refutes that for `mixOn`.
+`ppmSpecSat_of_resourceLocal` takes `ResourceLocal (Writer.proj … w) (J dim)` at exactly one
+writer — the block's own, the one its proof uses.  Asking for it at **every** writer `w` would not
+be merely over-general.  A writer naming the JUNK wire demands that `J` commute with a projector
+ON the wire `J` exists to forget, and §6c refutes that for `mixOn`.
 
-⚠ SO THE INTERFACE WAS VACUOUS FOR PRECISELY THE CASES IT WAS BUILT FOR: only `J = id` could meet
-it, and `J = id` is the "the compiler changes nothing" reading `ResourceLocal.lean` §2 exists to
-forbid.  ★ `hJ` is now taken at the block's own writer; this theorem is why, and it is a theorem
-rather than a comment because a comment cannot go red if someone widens the quantifier again. -/
+So a `∀ w` interface would be vacuous for precisely the cases it is built for: only `J = id` could
+meet it, and `J = id` is the "the compiler changes nothing" reading `ResourceLocal.lean` §2 exists
+to forbid.  This theorem is why `hJ` is taken at the block's own writer, and it is a theorem
+rather than a comment because a comment cannot go red if someone widens the quantifier. -/
 
-/-- ★ `(1 : Square dim) ≠ 0` — the register is non-empty, so the identity has a `1` on it. -/
+/-- `(1 : Square dim) ≠ 0` — the register is non-empty, so the identity has a `1` on it. -/
 theorem one_ne_zero_sq {dim : Nat} : (1 : Square dim) ≠ 0 := by
   intro h
   have hzero : ((0 : Square dim)) ⟨0, Nat.two_pow_pos dim⟩ ⟨0, Nat.two_pow_pos dim⟩ = 0 := rfl
   rw [← h] at hzero
   simp [Matrix.one_apply_eq] at hzero
 
-/-- ★ `X_A` conjugates `|0⟩⟨0|` at `A` into `|1⟩⟨1|`. -/
+/-- `X_A` conjugates `|0⟩⟨0|` at `A` into `|1⟩⟨1|`. -/
 theorem padX_conj_proj0 {dim A : Nat} :
     pad_u dim A σx * BaseUCom.proj A dim false * pad_u dim A σx = BaseUCom.proj A dim true := by
   show pad_u dim A σx * pad_u dim A proj0 * pad_u dim A σx = pad_u dim A proj1
@@ -522,13 +478,13 @@ theorem padX_conj_proj0 {dim A : Nat} :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]
 
-/-- ★ …and the two projectors are complete. -/
+/-- …and the two projectors are complete. -/
 theorem proj_false_add_true {dim A : Nat} (hA : A < dim) :
     BaseUCom.proj A dim false + BaseUCom.proj A dim true = (1 : Square dim) := by
   show pad_u dim A proj0 + pad_u dim A proj1 = _
   rw [← pad_u_add, proj0_add_proj1_eq_id, pad_u_id hA]
 
-/-- ★★ A padded `|1⟩` projector is not zero.  ⚠ Without it §6c is a degenerate equality, not a
+/-- A padded `|1⟩` projector is not zero.  Without it §6c is a degenerate equality, not a
 refutation. -/
 theorem projTrue_ne_zero {dim A : Nat} (hA : A < dim) : BaseUCom.proj A dim true ≠ 0 := by
   intro h
@@ -538,14 +494,14 @@ theorem projTrue_ne_zero {dim A : Nat} (hA : A < dim) : BaseUCom.proj A dim true
   rw [hsum, Matrix.mul_one, h, pad_u_mul_pad_u, σx_mul_σx, pad_u_id hA] at hconj
   exact one_ne_zero_sq hconj
 
-/-- ★★ `mixOn A` sends `|0⟩⟨0|` at `A` to half the identity — it really does forget the wire. -/
+/-- `mixOn A` sends `|0⟩⟨0|` at `A` to half the identity — it really does forget the wire. -/
 theorem mixOn_proj0 {dim A : Nat} (hA : A < dim) :
     mixOn dim A (BaseUCom.proj A dim false) = (1 / 2 : ℂ) • (1 : Square dim) := by
   show (1 / 2 : ℂ) • (_ + _) = _
   congr 1
   rw [padX_conj_proj0, proj_false_add_true hA]
 
-/-- ★★★★★ **THE REFUTATION.**  `mixOn A` is resource-local for every band OFF `A`
+/-- **THE REFUTATION.**  `mixOn A` is resource-local for every band OFF `A`
 (`mixOn_resourceLocal`) and **not** for the projector AT `A`. -/
 theorem mixOn_not_resourceLocal_at_its_own_wire {dim A : Nat} (hA : A < dim) :
     ¬ ResourceLocal (BaseUCom.proj A dim true) (mixOn dim A) := by
@@ -577,14 +533,14 @@ theorem mixOn_not_resourceLocal_at_its_own_wire {dim A : Nat} (hA : A < dim) :
       Matrix.mul_one, hP11] at hx
   exact projTrue_ne_zero hA (by simpa using hx)
 
-/-! ## §7 ★★★★★★ THE JUNK HALF OF **EVERY** GADGET, DISCHARGED ONCE
+/-! ## §7 The junk half of every gadget, discharged once
 
-⚠⚠ §6 proved ONE junk channel by hand (`dephaseOn`, for the discard).  Doing that per fragment —
+§6 proved ONE junk channel by hand (`dephaseOn`, for the discard).  Doing that per fragment —
 the `|Y+⟩` preparation, the parity ladder, the ancilla measurement, the record write — is the shape
 that made the deleted density lane four thousand lines.  **It is unnecessary, and the reason is a
 symmetry nobody had spotted.**
 
-★★★★★ `ResourceLocal P (c_eval Cp)` AND `JunkCommutesWith (conjBy P) Cp` ARE THE SAME STATEMENT:
+`ResourceLocal P (c_eval Cp)` AND `JunkCommutesWith (conjBy P) Cp` ARE THE SAME STATEMENT:
 
     ResourceLocal P (c_eval Cp)      :  ∀ σ, P * (c_eval Cp σ) * Pᴴ = c_eval Cp (P * σ * Pᴴ)
     JunkCommutesWith (conjBy P) Cp   :  ∀ ρ, c_eval Cp (P * ρ * Pᴴ) = P * (c_eval Cp ρ) * Pᴴ
@@ -607,18 +563,18 @@ theorem conjBy_additive {dim : Nat} (P : Square dim) : JunkAdditive (conjBy P) :
   show P * (a + b) * Pᴴ = P * a * Pᴴ + P * b * Pᴴ
   rw [Matrix.mul_add, Matrix.add_mul]
 
-/-- ★★★★★ **THE SYMMETRY, STATED.**  ⚠ Not `Iff.rfl`: the two read the equation in opposite
+/-- **THE SYMMETRY, STATED.**  Not `Iff.rfl`: the two read the equation in opposite
 directions, which is exactly why one induction serves both jobs. -/
 theorem resourceLocal_c_eval_of_junkCommutes {dim : Nat} (P : Square dim) (Cp : BaseCom dim)
     (h : JunkCommutesWith (conjBy P) Cp) : ResourceLocal P (c_eval Cp) :=
   fun σ => (h σ).symm
 
-/-- ★★ Conjugation by `P` is resource-local for anything that commutes with `P`. -/
+/-- Conjugation by `P` is resource-local for anything that commutes with `P`. -/
 theorem conjBy_resourceLocal_of_comm {dim : Nat} (P Q : Square dim) (h : Q * P = P * Q) :
     ResourceLocal Q (conjBy P) :=
   fun σ => conj_comm_step Q P h σ
 
-/-- **`P` COMMUTES WITH EVERY OPERATOR `C` ACTS BY.**  ⚠ Both projectors at a `meas` node, as
+/-- **`P` COMMUTES WITH EVERY OPERATOR `C` ACTS BY.**  Both projectors at a `meas` node, as
 everywhere in this file: `c_eval` weights the two branches separately. -/
 def ComCommutesOp {dim : Nat} (P : Square dim) : BaseCom dim → Prop
   | Com.cskip => True
@@ -641,22 +597,22 @@ theorem junkLocalIn_conjBy {dim : Nat} (P : Square dim) :
       exact ⟨conjBy_resourceLocal_of_comm P _ h.1, conjBy_resourceLocal_of_comm P _ h.2.1,
              iha h.2.2.1, ihb h.2.2.2⟩
 
-/-- ★★★★★★ **A COMPILED FRAGMENT IS ITS OWN JUNK CHANNEL.**  No per-gadget channel computation:
+/-- **A COMPILED FRAGMENT IS ITS OWN JUNK CHANNEL.**  No per-gadget channel computation:
 if `P` commutes with everything the fragment does, `P` cannot see it. -/
 theorem resourceLocal_c_eval {dim : Nat} (P : Square dim) (Cp : BaseCom dim)
     (h : ComCommutesOp P Cp) : ResourceLocal P (c_eval Cp) :=
   resourceLocal_c_eval_of_junkCommutes P Cp
     (junkCommutesWith_of_junkLocalIn (conjBy_additive P) Cp (junkLocalIn_conjBy P Cp h))
 
-/-- ★★★★★★ **AND IT LOWERS `cskip`** — the source has no such wire, so there is nothing for it to
-implement.  ⚠ `rfl`, and the content is `resourceLocal_c_eval` beside it: without that this says
+/-- **AND IT LOWERS `cskip`** — the source has no such wire, so there is nothing for it to
+implement.  `rfl`, and the content is `resourceLocal_c_eval` beside it: without that this says
 only "define `J` to be the thing you got", which is true of any channel and proves nothing. -/
 theorem lowersUpToJunk_junk_fragment {dim : Nat} (Cp : BaseCom dim) :
     LowersUpToJunk Cp Com.cskip (c_eval Cp) := fun _ => rfl
 
-/-! ### §7b ★★★★★ AND `ComCommutesOp` IS A WIRE COUNT, FOR A WHOLE BAND -/
+/-! ### §7b And `ComCommutesOp` is a wire count, for a whole band -/
 
-/-- ★ Commuting with each factor gives commuting with the product — so a BAND projector, which is a
+/-- Commuting with each factor gives commuting with the product — so a BAND projector, which is a
 product of one-wire projectors, costs no more than its factors do. -/
 theorem comCommutesOp_mul {dim : Nat} (P₁ P₂ : Square dim) :
     ∀ C : BaseCom dim, ComCommutesOp P₁ C → ComCommutesOp P₂ C → ComCommutesOp (P₁ * P₂) C := by
@@ -676,7 +632,7 @@ theorem comCommutesOp_mul {dim : Nat} (P₁ P₂ : Square dim) :
       · show BaseUCom.proj n dim false * (P₁ * P₂) = (P₁ * P₂) * BaseUCom.proj n dim false
         rw [← Matrix.mul_assoc, h₁.2.1, Matrix.mul_assoc, h₂.2.1, ← Matrix.mul_assoc]
 
-/-- ★★★★★ **FRESHNESS ⟹ COMMUTATION WITH A ONE-WIRE OPERATOR.**  The same two facts §4 and §6 use
+/-- **FRESHNESS ⟹ COMMUTATION WITH A ONE-WIRE OPERATOR.**  The same two facts §4 and §6 use
 (`pad_u_comm_uc_eval_of_fresh` and `proj_comm_pad`), read the other way round. -/
 theorem comCommutesOp_pad_of_fresh {dim B : Nat} (M : Matrix (Fin 2) (Fin 2) ℂ) (hB : B < dim) :
     ∀ C : BaseCom dim, ComFresh B C → ComCommutesOp (pad_u dim B M) C := by
@@ -692,19 +648,19 @@ theorem comCommutesOp_pad_of_fresh {dim B : Nat} (M : Matrix (Fin 2) (Fin 2) ℂ
       exact ⟨proj_comm_pad dim B n true M hB h.1, proj_comm_pad dim B n false M hB h.1,
              iha h.2.1, ihb h.2.2⟩
 
-/-- ★★★★★★ **THE PACKAGED RESULT — the junk half of a gadget, from a wire count.**
+/-- **THE PACKAGED RESULT — the junk half of a gadget, from a wire count.**
 
 Read: a compiled fragment that avoids wire `B` is a junk channel that a one-wire operator at `B`
 cannot see.  Iterate with `comCommutesOp_mul` for a whole data band.
 
-⚠ THIS IS WHAT REPLACES A PER-FRAGMENT CHANNEL COMPUTATION.  The `|Y+⟩` preparation, the parity
+THIS IS WHAT REPLACES A PER-FRAGMENT CHANNEL COMPUTATION.  The `|Y+⟩` preparation, the parity
 ladder, the ancilla measurement and the record write are all supported on ancilla and record wires;
 none of them needs its channel identified for the obligation to go through. -/
 theorem resourceLocal_c_eval_of_fresh {dim B : Nat} (M : Matrix (Fin 2) (Fin 2) ℂ) (hB : B < dim)
     (Cp : BaseCom dim) (h : ComFresh B Cp) : ResourceLocal (pad_u dim B M) (c_eval Cp) :=
   resourceLocal_c_eval _ Cp (comCommutesOp_pad_of_fresh M hB Cp h)
 
-/-! ## §8 ★★★★★★ `hJ` ITSELF — AT THE OBLIGATION'S OWN PROJECTOR, FROM A WIRE COUNT
+/-! ## §8 `hJ` itself — at the obligation's own projector, from a wire count
 
 §7 discharges `ResourceLocal P (c_eval Cp)` for a `P` that commutes with the fragment.  The
 obligation's `P` is not arbitrary: `ppmSpecSat_of_resourceLocal`'s `hJ` asks for it at
@@ -716,7 +672,7 @@ siblings, all `rfl`, in `QParamMeaning.lean` §1d).
 and `hJ` for a junk fragment becomes: **every wire the `ensures` names is inside the register and
 untouched by the fragment.**  No channel is computed and no band is decomposed.
 
-⚠ THIS IS THE SECOND OF THE THREE UNKNOWNS IN `dj_ppmSpecSat_of_junk` (`J`, `hLower`, `hJ`).
+THIS IS THE SECOND OF THE THREE UNKNOWNS IN `dj_ppmSpecSat_of_junk` (`J`, `hLower`, `hJ`).
 `J` and `hJ` are now both mechanical for junk fragments; `hLower` for the DATA-TOUCHING part of a
 rotation gadget is what remains. -/
 
@@ -731,7 +687,7 @@ theorem comCommutesOp_one {dim : Nat} : ∀ C : BaseCom dim, ComCommutesOp (1 : 
         · show _ * (1 : Square dim) = 1 * _
           rw [Matrix.mul_one, Matrix.one_mul]
 
-/-- ★★★ THE FOLD.  ⚠ Stated over an arbitrary seed `P`, because `padBand`'s `foldl` starts at `1`
+/-- THE FOLD.  Stated over an arbitrary seed `P`, because `padBand`'s `foldl` starts at `1`
 and the induction has to carry the accumulator. -/
 theorem comCommutesOp_foldl_pad {dim : Nat} (C : BaseCom dim)
     (g : Nat × Nat → Matrix (Fin 2) (Fin 2) ℂ) :
@@ -748,7 +704,7 @@ theorem comCommutesOp_foldl_pad {dim : Nat} (C : BaseCom dim)
         (comCommutesOp_pad_of_fresh (g a) (hl a (by simp)).1 C
           (hl a (by simp)).2)
 
-/-- ★★★★ A WHOLE BAND PROJECTOR, FROM A WIRE COUNT. -/
+/-- A WHOLE BAND PROJECTOR, FROM A WIRE COUNT. -/
 theorem comCommutesOp_padBand_of_fresh {dim : Nat} (ws : List Nat)
     (M : Nat → Matrix (Fin 2) (Fin 2) ℂ) (C : BaseCom dim)
     (h : ∀ w ∈ ws, w < dim ∧ ComFresh w C) :
@@ -757,7 +713,7 @@ theorem comCommutesOp_padBand_of_fresh {dim : Nat} (ws : List Nat)
   intro p hp
   exact h p.1 (List.fst_mem_of_mem_zipIdx hp)
 
-/-- **THE `ensures` NAMES NO WIRE THE FRAGMENT TOUCHES.**  ⚠ Stated over the WRITER rather than
+/-- **THE `ensures` NAMES NO WIRE THE FRAGMENT TOUCHES.**  Stated over the WRITER rather than
 over a flat wire list, because that is the shape `Writer.proj` recurses on and a flat list would
 need the band evaluation duplicated. -/
 def WriterAvoids {dim : Nat} (de : DefEnv) (F : Nat) (c : Ctx) (C : BaseCom dim) : Writer → Prop
@@ -767,7 +723,7 @@ def WriterAvoids {dim : Nat} (de : DefEnv) (F : Nat) (c : Ctx) (C : BaseCom dim)
   | .ketMinus b => ∀ w ∈ b.wires de F c, w < dim ∧ ComFresh w C
   | .tensor l r => WriterAvoids de F c C l ∧ WriterAvoids de F c C r
 
--- ⚠ THE FOUR ATOM ARMS GO THROUGH §1d's `rfl` PINS RATHER THAN THROUGH DEFEQ.  Unifying
+-- THE FOUR ATOM ARMS GO THROUGH §1d's `rfl` PINS RATHER THAN THROUGH DEFEQ.  Unifying
 --   `Writer.proj … (.ketE e b)` with `padBand dim ?ws ?M` directly makes the elaborator unfold a
 --   `foldl` under a metavariable and it times out at `whnf`; rewriting first makes it syntactic.
 theorem comCommutesOp_writerProj {dim : Nat} (de : DefEnv) (F : Nat) (c : Ctx) (C : BaseCom dim) :
@@ -794,10 +750,10 @@ theorem comCommutesOp_writerProj {dim : Nat} (de : DefEnv) (F : Nat) (c : Ctx) (
       intro h
       exact comCommutesOp_mul _ _ C (ihl h.1) (ihr h.2)
 
-/-- ★★★★★★ **`hJ`, DISCHARGED.**  A compiled fragment on wires the `ensures` never names is a junk
+/-- **`hJ`, DISCHARGED.**  A compiled fragment on wires the `ensures` never names is a junk
 channel the obligation's own band projector cannot see — at every `dim`, `Ctx` and writer.
 
-⚠ IT IS ABOUT `c_eval Cp`, i.e. the fragment's ACTUAL channel, not an abstract `J`.  So a caller
+IT IS ABOUT `c_eval Cp`, i.e. the fragment's ACTUAL channel, not an abstract `J`.  So a caller
 supplies the fragment and a wire count, and gets both `J` and `hJ` — `lowersUpToJunk_junk_fragment`
 is the matching `hLower`. -/
 theorem resourceLocal_writerProj_c_eval {dim : Nat} (de : DefEnv) (F : Nat) (c : Ctx)
@@ -805,9 +761,9 @@ theorem resourceLocal_writerProj_c_eval {dim : Nat} (de : DefEnv) (F : Nat) (c :
     ResourceLocal (Writer.proj de F c dim w) (c_eval Cp) :=
   resourceLocal_c_eval _ Cp (comCommutesOp_writerProj de F c Cp w h)
 
-/-! ## §9 ★★★★★★ ENCAPSULATION — A COMPILED GADGET **IS** A UNITARY GATE
+/-! ## §9 Encapsulation — a compiled gadget is a unitary gate
 
-⚠⚠⚠ **THE BRANCH SUM IS COLLAPSED ONCE, PER GADGET, AND NEVER AGAIN.**  `DJ.qppm` carries 143
+**THE BRANCH SUM IS COLLAPSED ONCE, PER GADGET, AND NEVER AGAIN.**  `DJ.qppm` carries 143
 measurements, i.e. `2^143` outcome branches in `c_eval`'s `meas` tree.  Nothing in this development
 may ever reason about that number, and nothing does: `EncapsulatesGate` says a compiled gadget's
 CHANNEL equals conjugation by one unitary followed by junk, and proving it is a FOUR-branch
@@ -816,13 +772,13 @@ circuit, and the proof is the `.prog` proof.
 
     per gadget   :  4 branches, collapsed by the leaf lemma          ← the only place branches appear
     per program  :  a unitary circuit                                ← §9's fold rule
-    per spec     :  whatever `Corpus/DJ/Proof.lean` already proves   ← unchanged
+    per spec     :  whatever `FormalRV/Examples/DJ/Proof.lean` already proves   ← unchanged
 
-★ THIS IS WHY §2's SEQUENCE RULE AND §§7–8's WIRE COUNTS ARE THE WHOLE INFRASTRUCTURE.  A leaf that
+THIS IS WHY §2's SEQUENCE RULE AND §§7–8's WIRE COUNTS ARE THE WHOLE INFRASTRUCTURE.  A leaf that
 collapses its own branches, plus a rule that composes leaves, is a complete method; enumerating the
 composite is not a method at all.
 
-⚠ THE LOOP IS NOT A COROLLARY OF THE SEQUENCE RULE.  `toBaseCom` builds a `for` with `List.foldl`,
+THE LOOP IS NOT A COROLLARY OF THE SEQUENCE RULE.  `toBaseCom` builds a `for` with `List.foldl`,
 so a parametric loop needs `lowersUpToJunk_foldl` below — stated over an arbitrary list and an
 arbitrary seed, which is what lets the accumulator carry. -/
 
@@ -832,7 +788,7 @@ def EncapsulatesGate {dim : Nat} (Cp : BaseCom dim) (U : BaseUCom dim)
     (J : DensityMat dim → DensityMat dim) : Prop :=
   LowersUpToJunk Cp (Com.embedU U) J
 
-/-- ★★★ **TWO ENCAPSULATED GATES ARE ONE ENCAPSULATED GATE.**  `uc_eval` of a `.seq` is the matrix
+/-- **TWO ENCAPSULATED GATES ARE ONE ENCAPSULATED GATE.**  `uc_eval` of a `.seq` is the matrix
 product, so a chain of gadgets presents as a SINGLE unitary — which is what the `.prog` side is
 stated about. -/
 theorem c_eval_embedU_seq {dim : Nat} (U₁ U₂ : BaseUCom dim) (ρ : DensityMat dim) :
@@ -844,8 +800,8 @@ theorem c_eval_embedU_seq {dim : Nat} (U₁ U₂ : BaseUCom dim) (ρ : DensityMa
   rw [Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- ★★★★★★ **THE SEQUENCE RULE, AT THE GATE LEVEL.**  Two encapsulated gadgets encapsulate the
-composed gate.  ⚠ `hcomm` is about `U₂` — the LATER gate — because that is the one that must not
+/-- **THE SEQUENCE RULE, AT THE GATE LEVEL.**  Two encapsulated gadgets encapsulate the
+composed gate.  `hcomm` is about `U₂` — the LATER gate — because that is the one that must not
 see the earlier gadget's spent ancilla. -/
 theorem encapsulatesGate_seq {dim : Nat} {Cp₁ Cp₂ : BaseCom dim} {U₁ U₂ : BaseUCom dim}
     {J₁ J₂ : DensityMat dim → DensityMat dim}
@@ -856,7 +812,7 @@ theorem encapsulatesGate_seq {dim : Nat} {Cp₁ Cp₂ : BaseCom dim} {U₁ U₂ 
   rw [c_eval_embedU_seq U₁ U₂ ρ]
   exact lowersUpToJunk_useq h₁ h₂ hcomm ρ
 
-/-! ### §9b ★★★★★ THE LOOP — a `for` is a `List.foldl`, and the junk folds with it -/
+/-! ### §9b The loop — a `for` is a `List.foldl`, and the junk folds with it -/
 
 /-- The junk accumulated along a list of steps, seeded by the accumulator's own junk. -/
 noncomputable def junkFoldL {dim : Nat} (Jf : Nat → DensityMat dim → DensityMat dim) :
@@ -864,14 +820,14 @@ noncomputable def junkFoldL {dim : Nat} (Jf : Nat → DensityMat dim → Density
   | [], J0 => J0
   | k :: ks, J0 => junkFoldL Jf ks (Jf k ∘ J0)
 
-/-- ★★★★★★ **THE FOLD RULE.**  If every step of a loop lowers its source step up to junk, and every
+/-- **THE FOLD RULE.**  If every step of a loop lowers its source step up to junk, and every
 step's junk is transparent to every source step, then the whole loop lowers the whole source loop.
 
-⚠ STATED OVER AN ARBITRARY SEED `(A, B, J0)`, because `List.foldl` threads an accumulator and an
-induction that fixed the seed at `cskip` would not close.  ★ That generality is also what covers
+STATED OVER AN ARBITRARY SEED `(A, B, J0)`, because `List.foldl` threads an accumulator and an
+induction that fixed the seed at `cskip` would not close.  That generality is also what covers
 `forRangeDown`, whose list is a `.reverse`.
 
-⚠⚠ THE TRANSPARENCY HYPOTHESIS IS `∀ k ∈ l, ∀ j ∈ l` — step `k`'s junk against step `j`'s SOURCE,
+THE TRANSPARENCY HYPOTHESIS IS `∀ k ∈ l, ∀ j ∈ l` — step `k`'s junk against step `j`'s SOURCE,
 for every pair.  It looks heavy and is nearly free in practice: junk lives on ancilla and record
 wires, and the source program does not mention those at all (§4's `ComFresh`). -/
 theorem lowersUpToJunk_foldl {dim : Nat} (F S : Nat → BaseCom dim)
@@ -897,7 +853,7 @@ theorem lowersUpToJunk_foldl {dim : Nat} (F S : Nat → BaseCom dim)
         (fun j hj => junkCommutesWith_comp (hJ0 j (by simp [hj]))
           (htr k (by simp) j (by simp [hj])))
 
-/-- ★★★★★ …and the same, packaged for a loop whose every step is an ENCAPSULATED GATE.  The source
+/-- …and the same, packaged for a loop whose every step is an ENCAPSULATED GATE.  The source
 side comes out a `Com.embedU` fold — a unitary circuit, which is what the `.prog` rail proves
 about. -/
 theorem encapsulatesGate_foldl {dim : Nat} (F : Nat → BaseCom dim) (G : Nat → BaseUCom dim)
@@ -912,9 +868,9 @@ theorem encapsulatesGate_foldl {dim : Nat} (F : Nat → BaseCom dim) (G : Nat �
                    (junkFoldL Jf l J0) :=
   lowersUpToJunk_foldl F (fun k => Com.embedU (G k)) Jf l hleaf htr A (Com.embedU B) J0 hA hJ0
 
-/-! ### §9c ⚠ AND THE TRANSPARENCY IS A WIRE COUNT, AS EVERYWHERE ELSE
+/-! ### §9c And the transparency is a wire count, as everywhere else
 
-★ The fold rule's `∀ k ∈ l, ∀ j ∈ l` hypothesis is discharged by §4/§6/§7's freshness lemmas: the
+The fold rule's `∀ k ∈ l, ∀ j ∈ l` hypothesis is discharged by §4/§6/§7's freshness lemmas: the
 junk wires are the LOWERING's, and the source gate `G j` is a `.prog` gate that never mentions
 them. -/
 
@@ -928,26 +884,26 @@ theorem junkCommutesWith_gate_of_fresh_dephase {dim A : Nat} (hA : A < dim) (U :
     JunkCommutesWith (dephaseOn dim A) (Com.embedU U) :=
   junkCommutesWith_dephaseOn hA (Com.embedU U) hfresh
 
-/-! ### §9d ★★★★★★ ANTI-VACUITY — AN ENCAPSULATION WITH A **MEASUREMENT INSIDE**
+/-! ### §9d Anti-vacuity — an encapsulation with a measurement inside
 
-⚠⚠ WITHOUT THIS, `EncapsulatesGate` IS ANOTHER EMPTY INTERFACE.  It is satisfied trivially at
+WITHOUT THIS, `EncapsulatesGate` IS ANOTHER EMPTY INTERFACE.  It is satisfied trivially at
 `Cp = Com.embedU U, J = id`, which is "the compiler emitted the gate unchanged" — the reading this
 whole file exists to rule out.  The claim that needs a witness is the one the architecture rests
 on: **a fragment that MEASURES can still be exactly a unitary gate, plus junk.**
 
-★ THE WITNESS: apply `X` to the data, then measure a fresh ancilla and branch on nothing.  The
+THE WITNESS: apply `X` to the data, then measure a fresh ancilla and branch on nothing.  The
 measurement is real (`Com.meas`), the junk is real (`dephaseOn_ne_id`), and the fragment is
 nevertheless `X_Q` at the interface.  That is the entire method in one theorem. -/
 
-/-- ★ Trailing `cskip` is invisible — the shape `toCircFresh` leaves on every gadget. -/
+/-- Trailing `cskip` is invisible — the shape `toCircFresh` leaves on every gadget. -/
 theorem lowersUpToJunk_useq_cskip_right {dim : Nat} {Cp Cs : BaseCom dim}
     {J : DensityMat dim → DensityMat dim} (h : LowersUpToJunk Cp Cs J) :
     LowersUpToJunk Cp (Com.useq Cs Com.cskip) J := h
 
-/-- ★★★★★★ **A MEASURING FRAGMENT THAT IS EXACTLY A UNITARY GATE.**
+/-- **A MEASURING FRAGMENT THAT IS EXACTLY A UNITARY GATE.**
 
 `X` on the data, then a discarded measurement on a fresh ancilla, encapsulates the gate `X_Q` with
-junk `dephaseOn A`.  ⚠ The junk is NOT the identity (`dephaseOn_ne_id`), so this is not the trivial
+junk `dephaseOn A`.  The junk is NOT the identity (`dephaseOn_ne_id`), so this is not the trivial
 witness; and the fragment genuinely contains a `Com.meas`, so `EncapsulatesGate` is inhabited by
 exactly the kind of object the PPM lowering produces. -/
 theorem encapsulatesGate_measuring_witness {dim : Nat} (Q A : Nat) :
@@ -958,19 +914,19 @@ theorem encapsulatesGate_measuring_witness {dim : Nat} (Q A : Nat) :
       = dephaseOn dim A (c_eval (Com.embedU (BaseUCom.X Q)) ρ)
   rfl
 
-/-- ★★★★ **AND IT IS NOT THE TRIVIAL WITNESS** — spelled out, because "there exists an
+/-- **AND IT IS NOT THE TRIVIAL WITNESS** — spelled out, because "there exists an
 encapsulation" is worth nothing if every one of them has `J = id`. -/
 theorem encapsulatesGate_witness_is_nontrivial {dim A : Nat} (hA : A < dim) :
     dephaseOn dim A ≠ (fun σ => σ) := dephaseOn_ne_id hA
 
-/-! ### §9e ★★★★★★ THE ARCHITECTURE, STATED
+/-! ### §9e The architecture, stated
 
 Putting §9 together: a program built from encapsulated gadgets lowers a program built from the
-corresponding GATES, up to accumulated junk.  ⚠ The right-hand side is a `Com.embedU` fold — a
+corresponding GATES, up to accumulated junk.  The right-hand side is a `Com.embedU` fold — a
 UNITARY CIRCUIT — so from there the obligation is discharged by whatever the `.prog` rail already
 proves, with no branch anywhere. -/
 
-/-- ★★★★★★ **A LOOP OF ENCAPSULATED GADGETS IS A LOOP OF GATES.**  This is the statement that makes
+/-- **A LOOP OF ENCAPSULATED GADGETS IS A LOOP OF GATES.**  This is the statement that makes
 `DJ`'s `for 0 ≤ i < n` tractable: one leaf per gadget, then this. -/
 theorem loop_of_encapsulated_is_loop_of_gates {dim : Nat} (F : Nat → BaseCom dim)
     (G : Nat → BaseUCom dim) (Jf : Nat → DensityMat dim → DensityMat dim) (l : List Nat)

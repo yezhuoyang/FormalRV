@@ -1,9 +1,16 @@
 import FormalRV.Compile.Artifact.ArtifactSurface
 import FormalRV.Compile.Source.SourceIndex
 
-/-! A checked upper bound on immediate self-call visits, including loop multiplicity.
-Both parameter arms and runtime guard bodies reserve space conservatively. This counts one
-body traversal, not recursive descendants; the resource recurrence accounts for descendants. -/
+/-!
+# A checked upper bound on immediate self-call visits
+
+This module bounds the immediate self-call visits of a body, `visits`, including loop multiplicity. A
+`Bound` derivation (built by `generate`) is sound: `Bound.sound` gives `visits name ctx program ≤ bound`,
+with constant loop counts handled by `Constant` (`Constant.sound`) and sequences by `sum_bound`. Both
+parameter arms and runtime guard bodies reserve space conservatively. This counts one body traversal, not
+recursive descendants; the resource recurrence accounts for descendants.
+-/
+
 namespace FormalRV.Compile.SelfCallMultiplicity
 
 open FormalRV.QParamPPM Instrument

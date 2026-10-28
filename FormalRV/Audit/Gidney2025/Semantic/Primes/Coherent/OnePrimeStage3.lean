@@ -2,10 +2,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStages2
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab3
 
 /-!
-The third loop as a branching stage of the branch invariant. Its member labels are spectator-local
-off its record span, saved band, workspace and dlog rail (`Spect3`); its given records are written
-on that region; its parsed given row, read at every reading of the records, gives the branch rows.
-The row's forgotten wires do not depend on the reading.
+# Spectator locality of the third loop's labels
+
+This module prepares the third loop as a branching stage of the branch invariant. Its member labels are
+spectator-local off its record span, saved band, workspace and dlog rail (`Spect3`; `lab0_spect3`,
+`outLab_spect3`); its given records are written on that region (`L3Geo`, `given_not_spect`); and the row's
+`ensures` names the spectator wires and the given records (`outWires_of_spect`, `given_outWires`). The
+branching stage itself is `l3_stage` in `OnePrimeStage3b`.
 -/
 
 set_option autoImplicit false
@@ -105,7 +108,7 @@ theorem words3_reg (f f' : Nat → Bool) (h : ∀ q, q < w "dim" → ¬ Spect3 w
     (canon3 w f).2 = (canon3 w f').2 := by
   have := G.dlog_dim
   show bitWord _ _ = bitWord _ _
-  exact FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+  exact FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
     h _ (by omega) (fun hs ↦ hs.2.2.2.2.2.2.2 ⟨by omega, by omega, by omega⟩))
 
 omit G in
@@ -116,9 +119,9 @@ theorem outWires_of_spect (q : Nat) (hq : Spect3 w q) : q ∈ outWires w := by
   simp only [List.mem_append]
   rcases h2 with h2 | h2
   · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl
-      (Or.inl ((HoareLoop1Contract.mem_stride1 _ _ _).mpr ⟨Nat.zero_le _, by omega⟩)))))))))))
+      (Or.inl ((FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ _).mpr ⟨Nat.zero_le _, by omega⟩)))))))))))
   · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl
-      (Or.inr ((HoareLoop1Contract.mem_stride1 _ _ _).mpr ⟨h2, by omega⟩)))))))))))
+      (Or.inr ((FormalRV.QParamSpec.BasisRail.mem_stride1 _ _ _).mpr ⟨h2, by omega⟩)))))))))))
 
 theorem given_outWires (q : Nat) (hq : q ∈ givenW w) : q ∈ outWires w := by
   unfold outWires

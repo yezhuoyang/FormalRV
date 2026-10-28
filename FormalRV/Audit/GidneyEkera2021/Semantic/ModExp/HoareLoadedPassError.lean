@@ -1,11 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedNormalization
-import FormalRV.QParamSpec.Basis.PermutationOverlap
+import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 
 /-!
-One actual loaded arithmetic pass: its physical action is the same ascending fold
-as `HoareLoadedLoop`. Its reference support retains the complete source coset word
-while reducing the target prefix sum modulo N. The error is derived from the proved
-loaded permutations and boundary counts, not supplied as a comparison premise.
+# Support error of one loaded arithmetic pass
+
+One loaded arithmetic pass acts by the same ascending fold as `HoareLoadedLoop`. This module defines its
+reference residue `passResidue` and basis `passBasis`, which keep the complete source coset word while
+reducing the target prefix sum modulo `N`, and proves that the physical pass differs from that reference
+support in a bounded number of places (`pass_support_discrepancy`). The error is derived from the
+loaded permutations (`loaded_fold_index_injective`) and boundary counts, not supplied as a premise.
 -/
 
 set_option autoImplicit false
@@ -13,7 +16,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPassError
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPermutationOverlap
@@ -162,7 +165,7 @@ theorem passResidue_eq_windows {α : Type*} (we wm N es src count : Nat)
   intro j hj
   have hjk := Finset.mem_range.mp hj
   have hde : decodeReg (fun i ↦ es + i) we (bg a) = exponent a := by
-    rw [FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit _ _ _ _ (heb a), Nat.mod_eq_of_lt (he a)]
+    rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ _ _ _ (heb a), Nat.mod_eq_of_lt (he a)]
   rw [hde, FormalRV.Audit.GidneyEkera2021.HoareLoadedLoop.decoded_window_of_word
     wm src j (sourceWord a) (bg a) (by
       intro i hi

@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab4
 
 /-!
-The first loop on labels: at a label's canonical member (its word, its exponent word, its
-rail-1 dlog word) the loop's window label is the unit's master label holding the window's dlog
-word, so the loop admits the master label and moves it to the master label holding the loop's
-new dlog word.
+# The first loop on the unit's master label
+
+This module covers the first loop on labels: at a label's canonical member `canon1` (its word, its exponent
+word, its rail-1 dlog word) the loop's window label is the unit's master label holding the window's dlog
+word (`l1_lab`), so the loop admits the master label and moves it to the master label holding the loop's new
+dlog word. `L1Rel` collects the relations the step needs.
 -/
 
 set_option autoImplicit false
@@ -99,7 +101,7 @@ theorem canon1_x (e r k : Nat) (hd : d < 2 ^ v "D") :
     rw [Nat.testBit_lt_two_pow hlt,
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hd (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
-/-- ★ the first loop's window-`j` label at the master label's canonical member is the master
+/-- the first loop's window-`j` label at the master label's canonical member is the master
 label holding the window's dlog word -/
 theorem l1_lab (tanf : Nat → Nat) (e r k j : Nat) (hd : d < 2 ^ v "D") (hy : y < 2 ^ v "m")
     (hX : dl w tanf j d y < 2 ^ v "D") (q : Nat) (hq : q < v "dim") :

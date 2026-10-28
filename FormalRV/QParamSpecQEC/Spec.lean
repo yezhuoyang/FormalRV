@@ -1,33 +1,17 @@
-/-
-  FormalRV.QParamSpecQEC.Spec
-  ───────────────────────────
-  **THE SPEC LANGUAGE OVER `QParamQEC` — what a `.qec` file may CLAIM about its own cost, and the
-  check that holds it to it.**
-
-  `QParamQEC` (the `.qec` language) already refuses a file that misstates its STRUCTURE: `[[n,k,d]]`
-  against the constructed code, a merged block's `n` against its operands' data qubits, an `extract`
-  range against `rounds × checks`, and the `program[q:,c:,anc:]` header against the body.  What it
-  could not do is hold a file to a claim about its RESOURCE — `QParamQEC/ExampleCorpus.lean` says so
-  in as many words:
-
-  > ⚠ Binding a file only proves it PARSES to some statements.  The `resource` line does not exist
-  > in the grammar yet, so nothing here checks a declared cost against a computed one — that is the
-  > next piece of work, not a claim this file makes.
-
-  This is that piece.  It is the `QParamQEC` analogue of `QParamSpecPPM/Spec.lean`, and it is built
-  the same way, for the same reason: the numbers are COUNTED off the parsed program, never supplied.
-
-  ## What a claim is worth here
-
-  ⚠⚠ **AN ABSENT `resource` LINE PASSES VACUOUSLY**, exactly as it does at PPM.  `specQECCostOK` is
-  a conjunction over the keys a file WRITES, so a file writing none satisfies it trivially.
-  `resourceKeysPresent` is the companion that makes that visible, and no file should be quoted as
-  checked without it.
--/
 import FormalRV.QParamQEC.FromQec
--- ★ Explicit, not inherited: §4's command reads the file itself, so the one file-inclusion meaning
+-- Explicit, not inherited: §4's command reads the file itself, so the one file-inclusion meaning
 --   this rail shares with the `.prog` rail must be named here rather than arrive by accident.
 import FormalRV.QParamSpec.Core.SourceLoad
+
+/-!
+# Resource claims of `.qec` files and their check
+
+This module lets a `.qec` file claim its own cost and holds it to that claim. `QECCost` and `costOf`
+count the parsed program, `parseResource` and `declared` read the file's `resource` line, and
+`specQECCostOK` checks every written key against the count; `resourceKeysPresent` lists the keys this
+rail can check. The command `qec_resource_def` (`elabQecResourceDef`) declares the claim as the parse of
+the file's own line.
+-/
 
 namespace FormalRV.QParamSpecQEC
 
@@ -38,10 +22,10 @@ open FormalRV.QEC.Kernel FormalRV.QParamQEC
 /-- The resource of a parsed `.qec` program.  Every field is a TREE-WALK over the statements the
 parser produced — nothing here is declared, assumed, or transcribed. -/
 structure QECCost where
-  /-- SEAMS opened: ONE per `mergeOp`, `condMerge` **or** `mergeBatch`.  ⚠ A batch is ONE seam —
+  /-- SEAMS opened: ONE per `mergeOp`, `condMerge` **or** `mergeBatch`.  A batch is ONE seam —
   see `ppms` for the products it measures, and `stmtCost` for why this used to say otherwise. -/
   merges   : Nat
-  /-- ★★ LOGICAL PAULI PRODUCTS MEASURED: 1 per `mergeOp`/`condMerge`, `ts.length` per
+  /-- LOGICAL PAULI PRODUCTS MEASURED: 1 per `mergeOp`/`condMerge`, `ts.length` per
   `mergeBatch`.  This is the column a high-rate seam's WIDTH appears in; `merges` is not. -/
   ppms     : Nat
   /-- syndrome-extraction statements. -/
@@ -62,7 +46,7 @@ def QECCost.add (x y : QECCost) : QECCost :=
 
 /-- One statement's contribution.  Field order: `merges, ppms, extracts, decodes, allocs, magic`.
 
-⚠⚠ **A `mergeBatch` IS ONE MERGE, AND THE WIDTH GOES IN `ppms`.**  This arm used to read
+**A `mergeBatch` IS ONE MERGE, AND THE WIDTH GOES IN `ppms`.**  This arm used to read
 `⟨tgts.length, …⟩` under a docstring asserting the opposite doctrine — *"`mergeBatch` contributes
 ONE PER TARGET … counting the statement would price a batch as a single seam and make the whole
 point of batching invisible in the number"*.  That flatly CONTRADICTED
@@ -90,7 +74,7 @@ def costOf : QecBody → QECCost
 
 /-! ## §2. The `resource` line, read off the same text.
 
-⚠ The `.qec` PARSER skips `resource` (`ParserProgram.lean`) because THIS reader owns it — the same
+The `.qec` PARSER skips `resource` (`ParserProgram.lean`) because THIS reader owns it — the same
 two-reader split the `.prog` rail uses for its `define` column.  Skipped is not dropped: a file that
 declares a wrong number is refused below. -/
 
@@ -100,7 +84,7 @@ private def noComment (s : String) : String := (s.splitOn "#").headD s
 /-- Parse `resource { merges: 12, extracts: 12, ... }` into key/value text.  Tolerant of the block
 being spread over lines: every `resource` line contributes its own pairs. -/
 def parseResource (src : String) : List (String × Nat) :=
-  -- ⚠ `String.trim` yields a `String.Slice` in this toolchain, so every step is brought back to
+  -- `String.trim` yields a `String.Slice` in this toolchain, so every step is brought back to
   --   `String` explicitly.  Left implicit it type-errors deep inside the `filterMap`, far from the
   --   line that caused it.
   let tr : String → String := fun s => s.trim
@@ -117,7 +101,7 @@ def parseResource (src : String) : List (String × Nat) :=
     | [k, v] => ((tr v).toNat?).map (fun n => (tr k, n))
     | _      => none)
 
-/-! ## §3. ★★ THE OBLIGATION. -/
+/-! ## §3. The obligation. -/
 
 /-- Look up a declared key. -/
 def declared (rs : List (String × Nat)) (k : String) : Option Nat :=
@@ -125,7 +109,7 @@ def declared (rs : List (String × Nat)) (k : String) : Option Nat :=
 
 /-- **EVERY KEY THE FILE WRITES MUST EQUAL WHAT THE PROGRAM COUNTS.**
 
-⚠ A key the file does NOT write is not checked — so a file writing nothing passes.  That is why
+A key the file does NOT write is not checked — so a file writing nothing passes.  That is why
 `resourceKeysPresent` exists and why no file may be called "checked" without it. -/
 def specQECCostOK (body : QecBody) (rs : List (String × Nat)) : Bool :=
   let c := costOf body
@@ -136,10 +120,10 @@ def specQECCostOK (body : QecBody) (rs : List (String × Nat)) : Bool :=
   ok "merges" c.merges && ok "ppms" c.ppms && ok "extracts" c.extracts && ok "decodes" c.decodes
     && ok "allocs" c.allocs && ok "magic" c.magic
 
-/-- Which of the SIX keys the file actually writes.  ★ The anti-vacuity companion: a file claiming
+/-- Which of the SIX keys the file actually writes.  The anti-vacuity companion: a file claiming
 nothing satisfies `specQECCostOK` trivially.
 
-⚠⚠ **`ppmrank` IS DELIBERATELY ABSENT AND MUST STAY ABSENT.**  `QParamQEC.File`'s rail carries it —
+**`ppmrank` IS DELIBERATELY ABSENT AND MUST STAY ABSENT.**  `QParamQEC.File`'s rail carries it —
 `dim⟨L⟩`, the honest operator count that a duplicated batch cannot inflate — but this rail's
 `costOf : QecBody → QECCost` has NO `env`, and `BatchRank.batchRank` is env-relative because two
 syntactically different `IdxExpr`s can name the same site.  Feeding it `fun _ => 0` would be the
@@ -149,7 +133,7 @@ def resourceKeysPresent (rs : List (String × Nat)) : List String :=
   (["merges", "ppms", "extracts", "decodes", "allocs", "magic"]).filter
     (fun k => (declared rs k).isSome)
 
-/-! ## §4. ⚠⚠ THE CLAIM MUST **BE** THE FILE'S OWN LINE — it was being TRANSCRIBED.
+/-! ## §4. The claim must be the file's own line — it was being transcribed.
 
 `parseResource` (§2) had **zero callers**.  `Pins.lean` hand-wrote
 
@@ -167,10 +151,10 @@ operand.  False of the right.
 `qec_resource_def` closes it — the constant IS the parse of the file's `resource` line, exactly as
 `qec_def` is the parse of its program.  Both operands then come from the same bytes.
 
-⚠ THE STALENESS TRAP APPLIES, as it does to `qec_def`: editing a `.qec` changes nothing Lake tracks,
+THE STALENESS TRAP APPLIES, as it does to `qec_def`: editing a `.qec` changes nothing Lake tracks,
 so after such an edit make a CONTENT change to the reading `.lean` before believing any result. -/
 
--- ⚠ A file-level `open`, NOT `open … in`: the latter scopes to the NEXT declaration only, so the
+-- A file-level `open`, NOT `open … in`: the latter scopes to the NEXT declaration only, so the
 --   elaborator below lost `toExpr`/`mkConst`/`throwUnsupportedSyntax`.  Same shape `FromQec.lean`
 --   uses for `qec_def`.
 open Lean Lean.Elab

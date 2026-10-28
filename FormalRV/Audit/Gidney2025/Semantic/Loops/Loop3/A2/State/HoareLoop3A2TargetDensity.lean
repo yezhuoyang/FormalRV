@@ -1,6 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2OutputIdentity
 
-/-! The parsed conditional ket has exactly the selected channel density and weight. -/
+/-!
+# Density of the A2 parsed conditional ket
+
+The parsed conditional ket has exactly the selected channel density and weight. The single theorem
+`target_density` computes the prepared state of the row's `ensures` target at the step layout.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000
@@ -33,7 +38,7 @@ theorem target_density (Q : Nat) (c : Ctx) (v : String → Nat)
           (HoareLoop3Address.copied v p.2.2.1 p.2.2.2.1 p.2.1) p.2.2.2.2 (v "m")) := by
   rw [HoareLoop3A2PostFamily.prepared_output gDefs (fuel Q v) c v hv]
   congr 1
-  rw [HoareConstAddConsume.superOf_congr_amp (v "dim") (indices v) _
+  rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp (v "dim") (indices v) _
     (fun p ↦ SExpr.evalF gDefs (fuel Q v) (context c p) (.amp "α" ampIdx) *
       (-1 : ℂ) ^ (v "m" * HoareModAddBackChain.wrap (v "ell")
         (HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values v) 0 aenv

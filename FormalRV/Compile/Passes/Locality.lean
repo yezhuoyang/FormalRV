@@ -1,10 +1,10 @@
 import FormalRV.Compile.Passes.FamilyTable
-import FormalRV.Compile.Passes.EncodingInstanceM
+import FormalRV.Compile.Passes.Encoding.EncodingInstanceM
 
 /-!
 # The locality law of a code model, and its support facts for `codeModelM`
 
-From formalrv-89's `compiler/_scratch/magic-in-20261007/LocalityInstance.lean`. `Model.Local`
+`Model.Local`
 and `Model.Local.check_comm_logical` discharge the fan-out's commutation of extra checks
 (`LayoutSoundFanM.comm_of_local`).
 

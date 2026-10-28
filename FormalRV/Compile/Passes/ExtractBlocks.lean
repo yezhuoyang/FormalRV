@@ -41,16 +41,4 @@ theorem extract_phase_blocks (M : Model d) (hM : M.Laws) (P ρ : Matrix d d ℂ)
   rw [hp1]
   exact ⟨by rw [hm]; rfl, by rw [hm]; rfl⟩
 
-/-- `extract_phase` is the case `bs = parentBlocks t`. -/
-theorem extract_phase_of_blocks (M : Model d) (hM : M.Laws) (P ρ : Matrix d d ℂ)
-    (t : List GroundFactor) (hP : M.logical t = some P) (hcode : M.InCodespace (parentBlocks t) ρ)
-    (y R : Nat) (c : Config) (b : Bool) :
-    mix ((Kernel.schedule (extractSchedule ((parentBlocks t).flatMap M.checks) y
-        (R * ((parentBlocks t).flatMap M.checks).length))).apply
-          (c.with (sourceBranch P ρ b ⊗ₖ plusState))) =
-      mix [({ c with syndrome :=
-        (clearedSyndrome c.syndrome y (R * ((parentBlocks t).flatMap M.checks).length)) } :
-          Config).with (sourceBranch P ρ b ⊗ₖ plusState)] :=
-  extract_phase_blocks M hM P ρ _ hcode (hM.check_commutes t P hP) y R c b
-
 end FormalRV.Compile.Passes.QecSemantics

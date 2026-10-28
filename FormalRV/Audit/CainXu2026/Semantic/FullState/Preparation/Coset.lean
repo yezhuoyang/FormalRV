@@ -1,5 +1,16 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Shared.Transport
 
+/-!
+# Cain–Xu `cosetPrepFromZero` row from the generic coset lemmas
+
+This module states the row of `cosetPrepFromZero` for any name of the offset parameter and any define table
+carrying the shared texts (`CosetLk`), with the define values `prepZeroBody_value`, `cosetP_value` and
+`amp_value`, the spec words (`cosetE`, `cosetQk`, `cosetReq`) and the output column (`coset_Q`, `coset_Qw`);
+GE2021's statements are the instances with the offset named `k`. It then proves Cain–Xu's row from its three
+calls' rows on Cain–Xu's tables: `cx_coset_lk`, the parsed spec's fields (`sCoset_binders`,
+`sCoset_assumes`, `sCoset_ensures`, `sCoset_requires`) and `coset_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -11,7 +22,7 @@ and over the define table (`CosetLk`). GE2021's statements are the `kN := "k"` i
 `newDefs` (`ge_coset_*` below). The composite itself is GE2021's `coset_action`, which never
 reads the name. -/
 
-namespace CxCoset
+namespace FormalRV.Audit.CainXu2026.CxCoset
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -43,11 +54,11 @@ theorem prepZeroBody_value {de : DefEnv} (L : CosetLk de) (F : Nat) (c' : Ctx)
   have v := fun (s : String) (x : Nat) (h : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var de fu c' s x h
   have s1 := setReg_value de L.set F c' _ _ _ _ z reg bits 0
-    (v _ _ hz _) (v _ _ hr _) (v _ _ hb _) (valN_lit _ _ _ _)
+    (v _ _ hz _) (v _ _ hr _) (v _ _ hb _) (evalF_lit_any _ _ _ _)
   have s2 := setReg_value de L.set (F + 1) c' _ _ _ _ _ acc bits 0 s1
-    (v _ _ ha _) (v _ _ hb _) (valN_lit _ _ _ _)
+    (v _ _ ha _) (v _ _ hb _) (evalF_lit_any _ _ _ _)
   exact setReg_value de L.set (F + 2) c' _ _ _ _ _ add (bits + 1) 0 s2
-    (v _ _ hd _) (valN_add _ _ _ _ _ _ _ (v _ _ hb _) (valN_lit _ _ _ _)) (valN_lit _ _ _ _)
+    (v _ _ hd _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hb _) (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 theorem cosetP_value {de : DefEnv} (L : CosetLk de) (F : Nat) (cc : Ctx)
     {bits reg acc add z : Nat}
@@ -129,8 +140,8 @@ theorem coset_Q (L : CosetLk de) (F : Nat) (c : Ctx) {dim bits cm N Ninv k reg a
         (lk_ne _ (by decide) (wordVar c g z)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "regBase" reg)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "bits" bits)))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ hjk ((hw z).get kN k)))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ hjk ((hw z).get kN k)))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
           (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "N" N))))))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 
@@ -158,20 +169,20 @@ theorem coset_geom (b : SpecBlock) (hR : b.requires = cosetReq kN) (F : Nat) (c 
   have va := v _ _ (hc.get "accBase" acc)
   have vd := v _ _ (hc.get "addBase" add)
   have vm := v _ _ (hc.get "dim" dim)
-  have vM := valN_pow de F c _ _ 2 bits (valN_lit _ _ _ _) vb
-  have hcm0 := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc h1
+  have vM := valN_pow de F c _ _ 2 bits (evalF_lit_any _ _ _ _) vb
+  have hcm0 := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc h1
   have hcm := le_of_holds _ _ _ _ _ _ _ vc vb h2
   exact ⟨⟨by omega,
-      le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd h9,
-      le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-        (valN_lit _ _ _ _)) vm h10⟩,
+      le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd h9,
+      le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+        (evalF_lit_any _ _ _ _)) vm h10⟩,
     hcm0, hcm, lt_of_holds _ _ _ _ _ _ _ vk vN h3,
-    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vN (valN_lit _ _ _ _) (by decide))
-      (valN_lit _ _ _ _) h4,
-    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vN vi) vM
-      (Nat.two_pow_pos _)) (valN_lit _ _ _ _) h5,
+    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vN (evalF_lit_any _ _ _ _) (by decide))
+      (evalF_lit_any _ _ _ _) h4,
+    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vN vi) vM
+      (Nat.two_pow_pos _)) (evalF_lit_any _ _ _ _) h5,
     lt_of_holds _ _ _ _ _ _ _ vi vM h6, lt_of_holds _ _ _ _ _ _ _ vN vM h7,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vb) va h8⟩
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vb) va h8⟩
 
 theorem coset_req (b : SpecBlock) (hR : b.requires = cosetReq kN) (F : Nat) (c : Ctx)
     {dim bits cm N Ninv k reg acc add : Nat}
@@ -189,18 +200,18 @@ theorem coset_req (b : SpecBlock) (hR : b.requires = cosetReq kN) (F : Nat) (c :
   have va := v _ _ (hc.get "accBase" acc)
   have vd := v _ _ (hc.get "addBase" add)
   have vm := v _ _ (hc.get "dim" dim)
-  have vM := valN_pow de F c _ _ 2 bits (valN_lit _ _ _ _) vb
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc G.hcm0,
+  have vM := valN_pow de F c _ _ 2 bits (evalF_lit_any _ _ _ _) vb
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm0,
     holds_le _ _ _ _ _ _ _ vc vb G.hcm, holds_lt _ _ _ _ _ _ _ vk vN G.hk,
-    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vN (valN_lit _ _ _ _) (by decide))
-      (valN_lit _ _ _ _) G.hodd,
-    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vN vi) vM
-      (Nat.two_pow_pos _)) (valN_lit _ _ _ _) G.hinv,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vN (evalF_lit_any _ _ _ _) (by decide))
+      (evalF_lit_any _ _ _ _) G.hodd,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vN vi) vM
+      (Nat.two_pow_pos _)) (evalF_lit_any _ _ _ _) G.hinv,
     holds_lt _ _ _ _ _ _ _ vi vM G.hNi, holds_lt _ _ _ _ _ _ _ vN vM G.hN,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vb) va G.hra,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd G.L.sep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-      (valN_lit _ _ _ _)) vm G.L.fits⟩
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vb) va G.hra,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd G.L.sep,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+      (evalF_lit_any _ _ _ _)) vm G.L.fits⟩
 
 end Row
 
@@ -210,11 +221,11 @@ end Row
 #verify_clean coset_geom
 #verify_clean coset_req
 
-end CxCoset
+end FormalRV.Audit.CainXu2026.CxCoset
 
 /-! ## CainXu2026's `cosetPrepFromZero` row, from the generic coset lemmas -/
 
-namespace CxCoset
+namespace FormalRV.Audit.CainXu2026.CxCoset
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -228,7 +239,7 @@ qparmspec_def sCoset from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "cosetPrepFromZero"
 
-theorem cx_coset_lk : CosetLk CxFullLeaves.cxNewDefs := ⟨rfl, rfl⟩
+theorem cx_coset_lk : CosetLk FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs := ⟨rfl, rfl⟩
 
 theorem sCoset_binders : sCoset.binders = [("α", none)] := rfl
 theorem sCoset_assumes : sCoset.assumes = some { ket := fullKet cosetP } := rfl
@@ -236,7 +247,7 @@ theorem sCoset_ensures : sCoset.ensures = some { ket := cosetQk "kOff" } := rfl
 theorem sCoset_requires : sCoset.requires = cosetReq "kOff" := rfl
 
 open GEFullStatePilot (hadBinds mflBinds aciBinds) in
-/-- ★★ **`cosetPrepFromZero` FROM ITS THREE CALLS' ROWS**, on CainXu's tables -/
+/-- **`cosetPrepFromZero` FROM ITS THREE CALLS' ROWS**, on CainXu's tables -/
 theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     (hc : Binds c (cosetBinds "kOff" dim bits cm N Ninv k reg acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -245,7 +256,7 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
         (Circ.call "cosetPrepFromZero" [GExpr.lit bits, GExpr.lit cm, GExpr.lit N,
           GExpr.lit Ninv, GExpr.lit k, GExpr.lit reg, GExpr.lit acc, GExpr.lit add]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
-      ∧ Block sCoset CxFullLeaves.cxNewDefs (F + 5) c dim C := by
+      ∧ Block sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) c dim C := by
   have h1 : Binds (bindCtx c (hadBinds dim reg cm)) (hadBinds dim reg cm) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
   have h2 : Binds (bindCtx c (mflBinds dim bits cm N Ninv reg acc add))
@@ -273,7 +284,7 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
                 GExpr.lit add] MapExpr.idM))) := rfl
     rw [hseq]
     exact toBaseCom_seq aenv venv 0 _ _ _ _ hl₁ (toBaseCom_seq aenv venv 0 _ _ _ _ hl₂ hl₃)
-  · apply block_of_pairActionK sCoset CxFullLeaves.cxNewDefs (F + 5) dim c _ cosetP _
+  · apply block_of_pairActionK sCoset FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 5) dim c _ cosetP _
       (fun z ↦ prepZeroN bits reg acc add z) _ sCoset_binders sCoset_assumes sCoset_ensures
       (hc.get "dim" dim)
       (fun g z ↦ by
@@ -304,4 +315,4 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
 
 #verify_clean coset_parsedCall
 
-end CxCoset
+end FormalRV.Audit.CainXu2026.CxCoset

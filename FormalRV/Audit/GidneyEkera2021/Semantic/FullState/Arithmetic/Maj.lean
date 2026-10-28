@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
 
+/-!
+# Full-state row of the `cuccaroMAJ` leaf
+
+This module parses the `cuccaroMAJ` gadget of `GE2021.prog` and proves its full-state row from its own
+gates. It pins the source defines the row uses (`new_majWord_lookup`, `xorBitAt_value`), defines the
+word map `majN`, and proves the bit action `maj_bits`, the pair action `maj_pairAction` and the parsed
+call `maj_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -10,7 +19,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets xorBitAtN testBit_xorBitAtN_off
   testBit_xorBitAtN_at)
@@ -98,20 +107,20 @@ theorem xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
     bit_value_gen newDefs new_bit_lookup F c' _ _ x p (hx _) (hp _)
   have hshr : SExpr.evalF newDefs (F+1) c'
       (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1))) = ((x >>> (p+1) : Nat) : ℂ) := by
-    rw [valN_shr _ _ _ _ _ x (p+1) (hx _) (valN_add _ _ _ _ _ p 1 (hp _) (valN_lit _ _ _ _)),
+    rw [valN_shr _ _ _ _ _ x (p+1) (hx _) (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)),
         Nat.shiftRight_eq_div_pow]
   show SExpr.evalF newDefs (F+1) c' _ = _
-  exact valN_add _ _ _ _ _ (x % 2^p + 2^p * (Nat.xor (bitN x p) v))
+  exact evalF_add_nat _ _ _ _ _ (x % 2^p + 2^p * (Nat.xor (bitN x p) v))
       (2^(p+1) * (x >>> (p+1)))
-    (valN_add _ _ _ _ _ (x % 2^p) (2^p * (Nat.xor (bitN x p) v))
+    (evalF_add_nat _ _ _ _ _ (x % 2^p) (2^p * (Nat.xor (bitN x p) v))
       (valN_mod _ _ _ _ _ x (2^p) (hx _)
-        (valN_pow _ _ _ _ _ 2 p (valN_lit _ _ _ _) (hp _)) (Nat.two_pow_pos p))
-      (valN_mul _ _ _ _ _ _ _
-        (valN_pow _ _ _ _ _ 2 p (valN_lit _ _ _ _) (hp _))
+        (valN_pow _ _ _ _ _ 2 p (evalF_lit_any _ _ _ _) (hp _)) (Nat.two_pow_pos p))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 p (evalF_lit_any _ _ _ _) (hp _))
         (valN_xor _ _ _ _ _ _ _ hbit (hv _))))
-    (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 (p+1) (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ p 1 (hp _) (valN_lit _ _ _ _)))
+    (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 (p+1) (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)))
       hshr)
 
 /-- the source `majWord`, operator for operator -/
@@ -157,11 +166,9 @@ theorem majE_value (F : Nat) (c : Ctx) (z a b cin : Nat)
   have h1 := xorBitAt_value (F + 1) c' _ _ _ z b (bitN z cin) (vz _) (vb _) (bit _ "cin" cin vc)
   have h2 := xorBitAt_value (F + 2) c' _ _ _ _ a (bitN z cin) h1 (va _) (bit _ "cin" cin vc)
   exact xorBitAt_value (F + 3) c' _ _ _ _ cin _ h2 (vc _)
-    (valN_mul _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _
       (valN_xor _ _ _ _ _ _ _ (bit _ "a" a va) (bit _ "cin" cin vc))
       (valN_xor _ _ _ _ _ _ _ (bit _ "b" b vb) (bit _ "cin" cin vc)))
-
-theorem bitN_lt (z k : Nat) : bitN z k < 2 := by unfold bitN; split <;> omega
 
 theorem testBit_bitN (z k : Nat) : bitN z k = 1 ↔ z.testBit k = true := by
   unfold bitN; split <;> simp_all
@@ -179,27 +186,27 @@ theorem maj_bits (z a b cin : Nat) (hab : a ≠ b) (hac : a ≠ cin) (hbc : b �
   by_cases hqc : q = cin
   · subst hqc
     rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ hm,
-      testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) (Ne.symm hac),
-      testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) (Ne.symm hbc)]
+      testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) (Ne.symm hac),
+      testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) (Ne.symm hbc)]
     cases hA : z.testBit a <;> cases hB : z.testBit b <;> cases hC : z.testBit q <;>
       simp only [bitN, hA, hB, hC] <;> decide
   · rw [FormalRV.Framework.update_neq _ _ _ _ hqc, testBit_xorBitAtN_off _ _ _ _ hm hqc]
     by_cases hqa : q = a
     · subst hqa
       rw [FormalRV.Framework.update_neq _ _ _ _ hab, FormalRV.Framework.update_eq,
-        testBit_xorBitAtN_at _ _ _ (bitN_lt _ _),
-        testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) hab]
+        testBit_xorBitAtN_at _ _ _ (bitN_lt_two _ _),
+        testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hab]
       cases hA : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hA, hC] <;> decide
-    · rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) hqa]
+    · rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hqa]
       by_cases hqb : q = b
       · subst hqb
-        rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ (bitN_lt _ _)]
+        rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ (bitN_lt_two _ _)]
         cases hB : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hB, hC] <;>
           decide
       · rw [FormalRV.Framework.update_neq _ _ _ _ hqb, FormalRV.Framework.update_neq _ _ _ _ hqa,
-          testBit_xorBitAtN_off _ _ _ _ (bitN_lt _ _) hqb]
+          testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hqb]
 
-/-- ★ The leaf's own gates carry every word pair to its `majWord` pair. -/
+/-- The leaf's own gates carry every word pair to its `majWord` pair. -/
 theorem maj_pairAction (dim a b cin : Nat) (G : MGeom dim a b cin) :
     PairAction (gateCom dim (cuccaro_MAJ a b cin)) id (fun z ↦ word dim (majN z a b cin)) :=
   gate_pairAction dim _ (cuccaro_MAJ_wellTyped dim a b cin G.ha G.hb G.hc G.ab G.ac G.bc) _
@@ -220,7 +227,7 @@ theorem mctx_word (c : Ctx) {dim a b cin : Nat} (hc : MCtx c dim a b cin) (g : N
     (z : Nat) : MCtx ((ampCtx c g).withVar "z" (z : ℂ)) dim a b cin :=
   (hc.amps g).bind "z" (by decide) _
 
-/-- ★ The new full-state MAJ row, from the leaf's own gates. -/
+/-- The new full-state MAJ row, from the leaf's own gates. -/
 theorem maj_block (F dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b cin) :
     Block newMaj newDefs (F + 6) c dim (gateCom dim (cuccaro_MAJ a b cin)) := by
   apply block_of_pairAction newMaj newDefs (F + 6) dim c _ (.var "z") majE id
@@ -234,7 +241,7 @@ theorem maj_block (F dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b cin) :
     rw [maj_requires] at hreq
     exact maj_pairAction dim a b cin (mgeom_new _ _ (hc.amps g) hreq)
 
-/-- ★ The parsed `cuccaroMAJ` call meets its full-state row. -/
+/-- The parsed `cuccaroMAJ` call meets its full-state row. -/
 theorem maj_parsedCall (F G dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b cin)
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

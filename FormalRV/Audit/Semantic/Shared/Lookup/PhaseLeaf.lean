@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.Hoare (XCov_czCom XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisAsc (ascCom ascCom_succ ascCom_zero ascCom_eq_foldl)
 open FormalRV.QParamSpec.BasisCZ (czCom)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix XCov XCov_meas XCov_skip XCov_useq)
+open FormalRV.QParamSpec.Basis (mix XCov XCov_meas XCov_skip XCov_useq)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (parCell parCell_pair ascCom_sign ind)
 
 theorem comAsc_eq_ascCom {dim : Nat} (cell : Nat → BaseCom dim) :
@@ -77,7 +77,7 @@ theorem recAgree_upd {F G : Nat → Bool} {w : Nat} (v v' : Bool) (h : ¬ phaseT
     update_neq _ _ _ _ (fun e ↦ h (Or.inl ⟨by omega, by omega⟩))]
   exact hFG i hi
 
-/-- ★ the phase leaf on a pair whose records agree -/
+/-- the phase leaf on a pair whose records agree -/
 theorem phaseLeaf_pair {c b : Nat} (hc : c < dim) (hct : ¬ phaseTgt W cb uB nU c)
     (hW : cb + W ≤ dim) (hU : uB + nU ≤ dim) (F G : Nat → Bool) (hFG : RecAgree W cb F G) :
     c_eval (phaseLeaf (dim := dim) msk W cb uB nU c b) (outerOf dim F G) =
@@ -126,7 +126,7 @@ theorem phaseLeaf_xcov {c b w : Nat} (hc : c < dim) (hct : ¬ phaseTgt W cb uB n
         (fun e ↦ hwt (Or.inr ⟨by omega, by omega⟩))) (XCov_skip dim w)
   · exact XCov_skip dim w
 
-/-- ★★ **The split lookup with the phase leaf**: on a pair whose records agree, each label takes
+/-- **The split lookup with the phase leaf**: on a pair whose records agree, each label takes
 the phase of the entry at its full address, and the lookup's records are a uniform mixture. -/
 theorem phaseSplit_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Nat → Nat)
     (hW : cb + W ≤ dim) (hU : uB + nU ≤ dim) {D msb cbq : Nat}
@@ -159,7 +159,7 @@ end PhaseLeaf
 open FormalRV.Shor.Program.GateLang in
 open FormalRV.QParam (elabAt) in
 set_option maxHeartbeats 4000000 in
-/-- ★ the phase leaf's loop, elaborated at any argument expressions whose values are as stated,
+/-- the phase leaf's loop, elaborated at any argument expressions whose values are as stated,
 lowers to `phaseLeaf` -/
 theorem phaseLeaf_lower (genv : GadgetEnv) (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     (bE nE recE loE hiE : GExpr) (q : GPred) (msk : Nat → Nat → Nat → Bool)

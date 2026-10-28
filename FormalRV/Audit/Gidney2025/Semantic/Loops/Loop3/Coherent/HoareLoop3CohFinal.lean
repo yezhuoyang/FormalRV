@@ -3,10 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3Top
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
 
 /-!
-The coherent `gLoop3` row closed. The final Z readout (its parsed framed row) leaves
-the last trip's family unchanged; the given band selects the branch of the stage-order key that
-holds the given reading; with the unnamed scratch forgotten, that branch is the parsed `ensures`
-family with the `l3Phase` sign.
+# Closed coherent gLoop3 row
+
+This module closes the coherent `gLoop3` row. The final Z readout (its parsed framed row) leaves the last
+trip's family unchanged (`final_stage`); the given band selects the branch of the stage-order key that holds
+the given reading; with the unnamed scratch forgotten, that branch is the parsed `ensures` family with the
+`l3Phase` sign. `l3_at` is the row at one binding of its parsed binders, and `l3_row` is the coherent `gLoop3`
+source row at the lowered parent, from its callees' parsed rows alone.
 -/
 
 set_option autoImplicit false
@@ -50,7 +53,7 @@ theorem lin_eq_lout_gen (V : String → Nat) (G : HoareReadoutContracts.Geometry
   rw [HoareMzFramedRow.lin_off V 0 z q (fun k hk ↦ ⟨hr k hk, hc k hk⟩),
     HoareMzFramedRow.lout_off V 0 z q (fun k hk ↦ ⟨hr k hk, hc k hk⟩)]
 
-/-- ★ The Z readout, read from its parsed row, leaves a pair with a zero rail and zero records
+/-- The Z readout, read from its parsed row, leaves a pair with a zero rail and zero records
 unchanged. -/
 theorem mz_pair_gen (F : Nat) (c0 : Ctx) (V : String → Nat) (hvm : HoareMzFramedRow.Values c0 V)
     (G : HoareReadoutContracts.Geometry V) (f g : Nat → Bool)
@@ -76,7 +79,7 @@ theorem mz_pair_gen (F : Nat) (c0 : Ctx) (V : String → Nat) (hvm : HoareMzFram
     have hx : cc.lookupVar "x" = ((0 : Nat) : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
     have hr := HoareMzFramedRow.requires_of_geometry gDefs F V cc hcc G
     have hBA := hB 0 (by
-      rw [valN_toN (valN_pow gDefs F c0 _ _ 2 (V "W") (valN_lit _ _ _ _)
+      rw [valN_toN (valN_pow gDefs F c0 _ _ 2 (V "W") (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (hvm "W" (by simp [HoareReadoutContracts.names]))))]
       exact Nat.two_pow_pos _) a hr
     have hvIn : vIn a = ∑ z ∈ Finset.range (2 ^ V "dim"), a z • f_to_vec (V "dim") (lin V 0 z) := by
@@ -218,7 +221,7 @@ theorem final_adm (M z d : Nat) :
       HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
     simp (disch := omega) only [if_pos, if_neg, ite_self]
 
-/-- ★ The final Z readout, from its parsed framed row, keeps the last trip's family. -/
+/-- The final Z readout, from its parsed framed row, keeps the last trip's family. -/
 theorem final_stage (a : Idx → ℂ) (rho : DensityMat (v "dim"))
     (I : BrInv (recW v (v "W3a" - 2) 0) (tripBands v (v "W3a" - 2)) (S0 v)
       (tripAmp T v (recW v (v "W3a" - 2) 0).length a) (tripLab T v (v "W3a" - 2) 0) rho)
@@ -262,9 +265,9 @@ theorem final_stage (a : Idx → ℂ) (rho : DensityMat (v "dim"))
           (HoareLoop3FinalReadout.readValues v)
           (HoareLoop3FinalReadout.read_values c v) (HoareLoop3FinalReadout.read_geometry v h)
           f g hf.1 hf.2 hg.1 hg.2))
-  exact I1.congr' hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
+  exact brInv_congr I1 hW (fun m _ x _ ↦ mul_one _) (fun m _ x _ q _ ↦ rfl)
 
-/-- ★★ The whole lowered `gLoop3` on the parsed input family. -/
+/-- The whole lowered `gLoop3` on the parsed input family. -/
 theorem parent_inv (a : Idx → ℂ) :
     BrInv (tripsW v (v "W3a" - 2)) (tripBands v (v "W3a" - 2)) (S0 v) (tripAmp T v (nRec v) a)
         (tripLab T v (v "W3a" - 2) 0)
@@ -298,7 +301,7 @@ theorem writeBits_nodup_at (L : List Nat) (hL : L.Nodup) (x : Nat) (f : Nat → 
     obtain ⟨ha, hL'⟩ := List.nodup_cons.mp hL
     by_cases he : q = a
     · subst he
-      rw [writeBits_notMem _ _ _ _ ha, writeBits_single, if_pos rfl, List.idxOf_cons_self]
+      rw [writeBits_notMem _ _ _ _ ha, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_one_ite, if_pos rfl, List.idxOf_cons_self]
     · have hq' : q ∈ L := (List.mem_cons.mp hq).resolve_left he
       rw [ih hL' _ _ hq', List.idxOf_cons_ne _ (Ne.symm he), List.length_singleton,
         Nat.testBit_shiftRight, Nat.add_comm]
@@ -346,7 +349,7 @@ theorem tripLab_off (M z d q : Nat) (hq : q ∉ tripsW v (v "W3a" - 2)) :
   unfold tripLab labAt
   rw [recW_zero, writeBits_notMem _ _ _ _ hq, HoareLoop3A2InnerInvariant.accumulator_zero]
 
-/-- ★ On every wire the `ensures` leaves unnamed, both labels are clean. -/
+/-- On every wire the `ensures` leaves unnamed, both labels are clean. -/
 theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWires v) :
     tripLab T v (v "W3a" - 2) 0 M (z, d) q = false ∧
       outLab v (HoareUnloop3Coherent.oldN T (v "w3") (v "i") d (v "W3a" - 2)) rec z d q = false := by
@@ -357,7 +360,7 @@ theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWir
   have hsp := span_eq v h
   have hcbm : v "cb" ≤ mzB v := (HoareLoop3FinalReadout.geometry v h).2.2
   have hen : endN v = HoareLoop3Layout.localEnd v := hsp
-  simp only [outWires, List.mem_append, HoareConstAddCoherent.mem_stride1, not_or] at hn
+  simp only [outWires, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1, not_or] at hn
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨n0, nend⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, nG⟩, nmz⟩ := hn
   have hcb : v "cb" ≤ q := by omega
   have hlt : q < endN v := by omega
@@ -373,7 +376,7 @@ theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWir
       HoareConstAddCoherent.writeBits_ite1, HoareConstAddCoherent.writeBits_ite3]
     simp (disch := omega) only [if_pos, if_neg]
 
-/-- ★ On every wire the `ensures` names, the last trip's label is the `ensures` label. -/
+/-- On every wire the `ensures` names, the last trip's label is the `ensures` label. -/
 theorem labels_named (rec z d q : Nat) (hd : d < 2 ^ (v "W3a" * v "w3")) (hq : q < v "dim")
     (hn : q ∈ outWires v) :
     tripLab T v (v "W3a" - 2) 0
@@ -412,7 +415,7 @@ theorem labels_named (rec z d q : Nat) (hd : d < 2 ^ (v "W3a" * v "w3")) (hq : q
     have := List.mem_range.mp hi
     omega
   have hreg : q < v "cb" ∨ endN v ≤ q ∨ (mzB v ≤ q ∧ q < mzB v + (v "ell" + 1)) := by
-    simp only [outWires, List.mem_append, HoareConstAddCoherent.mem_stride1] at hn
+    simp only [outWires, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1] at hn
     rcases hn with ((((((((((h0 | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0
     all_goals first
       | omega
@@ -453,15 +456,15 @@ theorem recPos_ge_cb (v : String → Nat) (h : HoareLoop3Layout.Layout v) (t : N
     have := (HoareLoop3RoundCalls.record_geometry v h (n + 2) (by omega) (by omega)).1
     omega
 
-/-- ★ The given band's wires are the records at `l3RecPos`. -/
+/-- The given band's wires are the records at `l3RecPos`. -/
 theorem given_wires (G : Nat) (cc : Ctx) (v : String → Nat) (hw : ∀ s, cc.lookupVar s = (v s : ℂ))
     (h : HoareLoop3Layout.Layout v) (htop : v "top" ≤ v "cb") (hrb : cc.recBase = v "top") :
     (Band.mapped .c "t" NE (recPosE.sub (.var "top"))).wires l3Defs (G + 1) cc = givenW v := by
   have ha := h.outer_count
   have hn : SExpr.evalF l3Defs (G + 1) cc NE = ((nRec v : Nat) : ℂ) := by
     have vv (s : String) := valN_var l3Defs (G + 1) cc s (v s) (hw s)
-    have := valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (valN_lit _ _ _ 2) ha)
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "W3b") (vv "ell")) (valN_lit _ _ _ 1))
+    have := evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (evalF_lit_any _ _ _ 2) ha)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "W3b") (vv "ell")) (evalF_lit_any _ _ _ 1))
     unfold NE; rw [this]; unfold nRec tripLen; congr 2
   unfold givenW
   simp only [Band.wires]
@@ -548,7 +551,7 @@ theorem basis_at (p : Idx) :
 
 /-- The wires the `ensures` names. -/
 theorem named_iff (q : Nat) :
-    q ∈ Ket.wires l3Defs (G + 1) cc (fam2 coefE outW) ↔ q ∈ outWires w :=
+    q ∈ Ket.wires l3Defs (G + 1) cc (HoareUnloop3Coherent.rdFam coefE outW) ↔ q ∈ outWires w :=
   fam2_mem l3Defs (G + 1) cc w hw coefE outW q (q ∈ outWires w) (fun p _ ↦ by
     have hwp : ∀ s, (ctx2 cc p).lookupVar s = (HoareUnloop3Coherent.valsR w p s : ℂ) :=
       HoareUnloop3Coherent.ctxR_values cc w hw p
@@ -567,7 +570,7 @@ end row
 #verify_clean basis_at
 #verify_clean named_iff
 
-/-- ★★ The coherent `gLoop3` row at one binding of its parsed binders. -/
+/-- The coherent `gLoop3` row at one binding of its parsed binders. -/
 theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hw : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -604,7 +607,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
   intro ρ hρ
   rw [assumes_shape] at hρ
   obtain ⟨hρ1, -⟩ := hρ
-  change satisfiesKetStab l3Defs (rowFuel F w) cc (w "dim") (fam2 (.amp "α" idxE) inW) ρ at hρ1
+  change satisfiesKetStab l3Defs (rowFuel F w) cc (w "dim") (HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW) ρ at hρ1
   rw [satisfiesKetStab_eq_full _ _ _ _ _ _ (in_rest _ cc w hw hpg ha),
     in_vector _ cc w hw hpg ha, ← superOf_eq_ket] at hρ1
   subst hρ1
@@ -639,11 +642,11 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
       rfl
     rw [hsel]
     refine ⟨?_, fun p hp ↦ absurd hp List.not_mem_nil⟩
-    change satisfiesKetStab l3Defs (G + 1) cc (w "dim") (fam2 coefE outW) _
+    change satisfiesKetStab l3Defs (G + 1) cc (w "dim") (HoareUnloop3Coherent.rdFam coefE outW) _
     unfold satisfiesKetStab
     simp only
     rw [fam2_vector _ _ cc w hw coefE outW outW_basis, ← superOf_eq_ket]
-    have hRm : ∀ q, q ∈ restWires (w "dim") (Ket.wires l3Defs (G + 1) cc (fam2 coefE outW)) ↔
+    have hRm : ∀ q, q ∈ restWires (w "dim") (Ket.wires l3Defs (G + 1) cc (HoareUnloop3Coherent.rdFam coefE outW)) ↔
         q < w "dim" ∧ q ∉ outWires w := by
       intro q
       unfold restWires
@@ -655,7 +658,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
       have := List.mem_range.mp hi
       omega
     have hsub : ∀ q ∈ tripBands w (w "W3a" - 2),
-        q ∈ restWires (w "dim") (Ket.wires l3Defs (G + 1) cc (fam2 coefE outW)) := by
+        q ∈ restWires (w "dim") (Ket.wires l3Defs (G + 1) cc (HoareUnloop3Coherent.rdFam coefE outW)) := by
       intro q hq
       obtain ⟨h1, h2, h3⟩ := hB q hq
       rw [show w "W3a" - 2 + 2 = w "W3a" by omega] at h2
@@ -664,7 +667,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
       have hG' : q ∉ givenW w := fun hm ↦ h3 ((stageW_perm w h).mem_iff.mpr hm)
       rw [hRm]
       refine ⟨by omega, fun hn ↦ ?_⟩
-      simp only [outWires, List.mem_append, HoareConstAddCoherent.mem_stride1] at hn
+      simp only [outWires, List.mem_append, FormalRV.QParamSpec.BasisRail.mem_stride1] at hn
       rcases hn with ((((((((((h0 | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0) | h0
       all_goals first
         | omega
@@ -700,7 +703,7 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
         Finset.mem_range.mp (Finset.mem_product.mp hx).2
       exact labels_named _ cc w hw h aenv ht T hT hold (w "rec") x.1 x.2 q hd hq hn
 
-/-- ★★★ The coherent `gLoop3` source row at the lowered parent, from its callees' parsed
+/-- The coherent `gLoop3` source row at the lowered parent, from its callees' parsed
 rows alone. -/
 theorem l3_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

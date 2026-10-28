@@ -1,9 +1,17 @@
 import FormalRV.Compile.Lowering.Records.SymbolicLoopRecords
 import FormalRV.Compile.Lowering.Records.RecordComposition
 
-/-! One newest-first record context for scalar writes and parametric loop families.
-Family syntax is retained; evaluation does not expand the compiled program. A failed newest
-lookup stops the search, so uncertain or unsupported families cannot reveal stale records. -/
+/-!
+# Record context of scalar writes and parametric loop families
+
+This module defines one newest-first record context for scalar writes and parametric loop families: `Family`
+and `Export`, with `Known`, `writes` and `Represents` giving their semantics. Family syntax is retained, and
+evaluation does not expand the compiled program. `readOne` and `resolve` look up records, and `readOne_sound`
+and `resolve_sound` prove that a failed newest lookup stops the search, so uncertain or unsupported families
+cannot reveal stale records. `Tracks`, with `Tracks.empty`, `Tracks.push` and `Tracks.selector`, relates the
+context to a cursor.
+-/
+
 namespace FormalRV.Compile.RecordFamilies
 
 open FormalRV.QParamPPM

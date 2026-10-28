@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductFamily
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 
 /-!
-The existing lowered product and release commands on spectator-scoped writer families.
-These are preparation lemmas for source migration, not implementations of a new source row.
+# Product and release commands on spectator-scoped families
+
+This module applies the existing lowered product and release commands to spectator-scoped writer families:
+`prepared_family`, `compute_prepared`, `release_label`, `release_family` and `release_marginal`, with the
+records `records`. These are preparation lemmas for the source rows, not implementations of a new source
+row.
 -/
 
 set_option autoImplicit false
@@ -17,10 +21,9 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix)
+open FormalRV.QParamSpec.Basis (mix)
 open TransplantedLeafSpecs.Row (gDefsHere)
 open HoareProductFamily
-open HoareConstAddCoherent (superOf_congr)
 open GidneyEkera2021.HoarePowerProductCoh (command whole_superposition)
 open GidneyEkera2021.SemanticProof (relAct_clears_pp_at_every_k relAct_off)
 open PPRelease (ppReleaseCom lamCZ wsum relW)
@@ -44,7 +47,7 @@ theorem prepared_family (F : Nat) (c : Ctx) (v : String → Nat)
       superOf (v "dim") (indices v scope) (amplitude c v scope) (label v computed) := by
   rw [family_density (F + 2) c v hv scope hsz hsa (writer scope computed)
     (by cases computed <;> rfl)]
-  exact superOf_congr _ _ _ _ _ (member_basis F c v hv scope hsz hsa computed)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (member_basis F c v hv scope hsz hsa computed)
 
 theorem compute_prepared (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (hk : 0 < v "k")
@@ -58,7 +61,7 @@ theorem compute_prepared (F : Nat) (c : Ctx) (v : String → Nat)
   rw [prepared_family F c v hv "dim" (by decide) (by decide) false,
     prepared_family F c v hv "dim" (by decide) (by decide) true,
     whole_superposition _ _ _ _ hk hsep hfit]
-  exact superOf_congr _ _ _ _ _ (fun p _ ↦ compute_label v p hk hsep)
+  exact FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun p _ ↦ compute_label v p hk hsep)
 
 theorem label_above (v : String → Nat) (computed : Bool) (p : Index)
     (hsep : v "addrBase" + v "k" ≤ v "ppBase")
@@ -106,7 +109,7 @@ theorem release_family (v : String → Nat)
     (fun p _ ↦ label_product v true p)
     (fun p hp j _ ↦ label_above v true p hsep hcb ((mem_indices v "cb" p).mp hp).1
       _ (by omega))
-  rw [hh, superOf_congr _ _ _ _ _ (fun p _ ↦ release_label v p hsep)]
+  rw [hh, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun p _ ↦ release_label v p hsep)]
   simp only [records, List.length_map, List.length_range]
 
 theorem release_marginal (v : String → Nat)

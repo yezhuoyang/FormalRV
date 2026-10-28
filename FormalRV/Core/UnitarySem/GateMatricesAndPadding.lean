@@ -1,5 +1,14 @@
-/- UnitarySem — Part2 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.UnitarySem.MatrixFoundations
+
+/-!
+# Phase, CNOT and Hadamard matrices and padding into `dim` qubits
+
+This module defines the gate matrices `tMatrix`, `sMatrix` and `cnotMatrix` and proves `rotation_T`,
+`rotation_H` and power identities such as `cnotMatrix_mul_cnotMatrix`, `σx_pow_four` and `hMatrix_pow_four`. It
+defines `pad_u`, which embeds a one-qubit matrix at qubit `n` of a `dim`-qubit system and is zero when the qubit is
+out of range (`pad_u_ill_typed`), with its linearity lemmas (`pad_u_add`, `pad_u_smul`, ...), the controlled
+embedding `pad_ctrl`, and `pad_u_mul_pad_u`, which composes two padded gates on the same qubit.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex
@@ -166,6 +175,9 @@ noncomputable def hMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(Real.sqrt 2 / 2 : ℂ),  (Real.sqrt 2 / 2 : ℂ);
      (Real.sqrt 2 / 2 : ℂ), -(Real.sqrt 2 / 2 : ℂ)]
 
+theorem hMatrix_conjTranspose : hMatrixᴴ = hMatrix := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [hMatrix, Matrix.conjTranspose_apply]
+
 /-- `(√2 : ℂ)² = 2` — Real.sq_sqrt cast through ℂ. -/
 private theorem sqrt2_sq_C : ((Real.sqrt 2 : ℂ))^2 = 2 := by
   have h : ((Real.sqrt 2 : ℝ))^2 = 2 := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
@@ -241,8 +253,8 @@ theorem rotation_H : rotation (Real.pi / 2) 0 Real.pi = hMatrix := by
     qubit `m` and target qubit `n`. The implementation requires careful
     indexing because `m` and `n` may be in either order.
 
-    Both implemented (no longer stubbed). Filling them was the BQAlgo/QPE
-    correctness path's first prerequisite. -/
+    Both are implemented; they are the first prerequisite of the BQAlgo/QPE
+    correctness path. -/
 
 /-- Embed a 2×2 unitary at qubit `n` in a `dim`-qubit system.
 

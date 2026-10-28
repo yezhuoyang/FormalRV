@@ -1,39 +1,33 @@
-/-
-  FormalRV.QParamSpec.OutcomesBornBound —
-  ★★★★★★ **A PARSED `outcomes` ROW *IS* A BORN BOUND ON THE LOWERED PROGRAM.**
+import FormalRV.QParamSpec.QParam.QParamMeaning
 
-  ## §0 WHY THIS EXISTS — the convention it enforces
+/-!
+# Parsed `outcomes` rows as Born bounds
 
-  A paper's final semantic theorem must READ the spec parsed from its `.prog` and **use** it.
-  Reading is not enough: a theorem may take `specOutcomesOf b …` as a hypothesis and then merely
-  restate it, in which case it holds for ANY artifact — including one that computes nothing.  That
-  is the failure this module exists to prevent.
+This module shows that a parsed `outcomes` row of a spec block is a genuine bound on the Born probability
+of the lowered program, so that a theorem using it cannot hold for an artifact that computes nothing.
+`specOutcomesOf_born_bound_nil` and `specOutcomesOf_born_bound_one` unfold the row to the inequality on
+the output state `rowOutputState`, and `none_outcomes_carries_no_bound` shows that an empty row carries
+no bound. The rules for the `Pr[P] ≥ β` shape (`specOutcomes_prPred_of_goodMass`,
+`specOutcomesOf_nil_of_goodMass`) derive the row from the mass of good outcomes.
 
-  `specOutcomesOf b de fuel c dim C` is, by definition, `underBinders` wrapped around
+## The convention this enforces
 
-      match b.assumes with
-      | some pre => outcomesHolds de fuel c' dim (c_eval C ρ₀) b.outcomes
-      | none     => b.outcomes = Outcomes.none
+A paper's final semantic theorem must read the spec parsed from its `.prog` and use it. A theorem
+that takes `specOutcomesOf b …` as a hypothesis and merely restates it holds for any artifact, so
+consuming a row means passing through these lemmas. `specOutcomesOf b de fuel c dim C` is
+`underBinders` around: under the block's `requires` guard, if `b.assumes = some pre` then
+`outcomesHolds` of `b.outcomes` at `c_eval C` applied to the state `pre` denotes, and otherwise
+`b.outcomes = Outcomes.none`. When `outcomes` is a `Pr[pr] ≥ bound` line this is an inequality on
+the Born probability of the artifact's own predicate `pr` over its own `assumes` state, evolved by
+the lowered program `C`. No paper's row is proved here.
 
-  so when the block's `outcomes` is a `Pr[ pr ] ≥ bound` line it unfolds to a genuine inequality on
-  the BORN PROBABILITY of the artifact's own predicate `pr`, over the state the artifact's own
-  `assumes` line denotes, evolved by the LOWERED program `C`.  Consuming a row means passing
-  through this lemma; a theorem that does not cannot be depending on the artifact.
+## Binder shapes
 
-  ⚠ Nothing here proves any row.  This is the *reading*, made usable.
-
-  ## §1 THE TWO BINDER SHAPES
-
-  Program blocks in this corpus come with either no `∀` prefix (`Gidney2025`'s `gidney2025`) or a
-  single one (`Shor.prog`'s `spec shor: ∀ r < N .`), so both are supplied:
-
-    * `specOutcomesOf_born_bound_nil` — `b.binders = []`;
-    * `specOutcomesOf_born_bound_one` — `b.binders = [(v, some bd)]`, giving the bound at every
-      admissible instantiation of the binder.
-
-  No `sorry`, no `axiom`, no `native_decide`.
+Spec blocks come with no `∀` prefix (`spec gidney2025` in `Gidney2025.prog`) or a single one
+(`spec shor: ∀ r < N .` in `Shor.prog`): `specOutcomesOf_born_bound_nil` covers `b.binders = []`,
+and `specOutcomesOf_born_bound_one` covers `b.binders = [(v, some bd)]`, giving the bound at every
+admissible instantiation of the binder.
 -/
-import FormalRV.QParamSpec.QParamMeaning
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -49,7 +43,7 @@ noncomputable def rowOutputState {dim : Nat} (de : DefEnv) (fuel : Nat) (c : Ctx
     (C : BaseCom dim) (pre : Assertion) : DensityMat dim :=
   c_eval C (Assertion.toVec de fuel c dim pre * (Assertion.toVec de fuel c dim pre)ᴴ)
 
-/-- ★★★★★★ **A `∀`-FREE `outcomes` ROW IS A BORN BOUND.**
+/-- **A `∀`-FREE `outcomes` ROW IS A BORN BOUND.**
 
 For a block with no binder prefix, `specOutcomesOf` unfolds to
 
@@ -62,8 +56,8 @@ theorem specOutcomesOf_born_bound_nil (b : SpecBlock)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
     (hbind : b.binders = []) (hass : b.assumes = some pre)
     (hout : b.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    -- ★ THE GUARD the block's own `requires` grants this column (2026-08-31).  A block whose
-    --   `requires` is not an implication guards on `tt`, so this is `trivial` for it.
+    -- The guard the block's own `requires` grants this column.  A block whose `requires` is
+    --   not an implication guards on `tt`, so this is `trivial` for it.
     (hg : SProp'.holds de fuel c b.requires.guard)
     (hrow : specOutcomesOf b de fuel c dim C) :
     (SExpr.evalF de fuel c bound).re
@@ -72,7 +66,7 @@ theorem specOutcomesOf_born_bound_nil (b : SpecBlock)
     outcomesHolds, CmpOp.relR, rowOutputState] at hrow ⊢
   exact hrow hg
 
-/-- ★★★★★★ **A ONE-BINDER `outcomes` ROW IS A BORN BOUND AT EVERY ADMISSIBLE INSTANTIATION.**
+/-- **A ONE-BINDER `outcomes` ROW IS A BORN BOUND AT EVERY ADMISSIBLE INSTANTIATION.**
 
 `Shor.prog`'s `spec shor: ∀ r < N .` is this shape.  The conclusion is the same Born inequality,
 now at the ctx the binder extends — so the artifact's own quantifier is respected rather than
@@ -82,9 +76,9 @@ theorem specOutcomesOf_born_bound_one (b : SpecBlock)
     (pre : Assertion) (pr : SProp') (bound : SExpr) (v : String) (bd : SExpr)
     (hbind : b.binders = [(v, some bd)]) (hass : b.assumes = some pre)
     (hout : b.outcomes = Outcomes.prPred pr CmpOp.ge bound)
-    -- ★★ AT EACH INSTANTIATION.  For `Shor.prog` this is `BasicSetting(a, j, N, m, bits)` —
-    --    i.e. the bound is claimed only at a `j` that really is the order, which is the whole
-    --    content of the 2026-08-31 guard.  The unguarded reading was FALSE; see `specOutcomesOf`.
+    -- At each instantiation.  For `Shor.prog` this is `BasicSetting(a, j, N, m, bits)` —
+    --    i.e. the bound is claimed only at a `j` that really is the order; the unguarded
+    --    reading is false (see `specOutcomesOf`).
     (hg : ∀ j : Nat, j < toN (SExpr.evalF de fuel c bd) →
       SProp'.holds de fuel (c.withVar v ((j : Nat) : ℂ)) b.requires.guard)
     (hrow : specOutcomesOf b de fuel c dim C) :
@@ -97,7 +91,7 @@ theorem specOutcomesOf_born_bound_one (b : SpecBlock)
   intro j hj
   exact hrow j hj (hg j hj)
 
-/-! ## §2 CONTROLS -/
+/-! ## §2 Controls -/
 
 /-- **CONTROL — THE UNFOLDING IS NOT AN IDENTITY.**  A block whose `outcomes` is `Outcomes.none`
 carries NO Born bound: `outcomesHolds` on it is `True`, so no inequality can be extracted.  This is
@@ -107,21 +101,14 @@ theorem none_outcomes_carries_no_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (dim
     (ρ : DensityMat dim) :
     outcomesHolds de fuel c dim ρ Outcomes.none := trivial
 
-/-! ## §3  ★★★★★★★★ THE `≥`-SHAPE RULES — MOVED HERE 2026-09-04
+/-! ## §3  The missing composition rule — the `Pr[P] ≥ β` shape
 
-Written first in `Audit/CainXu2026/Semantic/OutcomesChain.lean`, and moved because they are general
-in `b : SpecBlock` and THREE lanes owe the same shape.  This file already carries the `≤` direction
-(`specOutcomesOf_born_bound_nil`), so the two directions of the `outcomes` column now sit together.
--/
-
-/-! ## §3  ★★★★★★★★ THE MISSING COMPOSITION RULE — THE `Pr[P] ≥ β` SHAPE
-
-`Audit/DeterministicOutcomes.lean` supplies the `= 1` shape and says, in its own header, that the
+`FormalRV/Audit/Semantic/Shared/Readout/Outcomes/DeterministicOutcomes.lean` supplies the `= 1` shape and says, in its own header, that the
 `≥` shape has nothing.  This is the `≥` shape, derived from `eventProb`'s definition and nothing
 else: `eventProb` is a sum of Born reads filtered by the predicate, so ANY finite set of record
 values the predicate accepts lower-bounds it by its own mass.
 
-⚠ `hnn` is a hypothesis and not a theorem **on purpose**: `DensityMat dim` is `abbrev DensityMat :=
+`hnn` is a hypothesis and not a theorem **on purpose**: `DensityMat dim` is `abbrev DensityMat :=
 Square dim` (Core/DensitySem.lean:30) with no positivity carried, so "a Born read is non-negative"
 is not available from the type.  Stating it is the honest price. -/
 
@@ -131,7 +118,7 @@ noncomputable abbrev eventReads (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
   (bandReadsProb dim ((List.range (eventWidth de F c pr)).map (fun j => c.recBase + j)) v rho).re
 
 open Classical in
-/-- ★★★★★★★★ **THE `≥`-SHAPE RULE: A SET OF ACCEPTED RECORD VALUES LOWER-BOUNDS THE EVENT.**
+/-- **THE `≥`-SHAPE RULE: A SET OF ACCEPTED RECORD VALUES LOWER-BOUNDS THE EVENT.**
 
 Read as Hoare: this is CONSEQUENCE for the `outcomes` column — the row's bound is weakened to the
 mass the chain actually delivers, and everything else is `eventProb`'s definition. -/
@@ -187,12 +174,12 @@ theorem specOutcomes_prPred_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) 
   · rw [if_pos hp]; exact hnn v hv
   · rw [if_neg hp]
 
-/-! ## §4  ★★★★★★ THE `≥`-SHAPE RULE, AT THE ROW LEVEL
+/-! ## §4  The `≥`-shape rule, at the row level
 
 `specOutcomes_prPred_of_goodMass` discharges the column at ONE state; a `∀`-free block's row is that
 column at the state its own `assumes` denotes, so the bridge is `underBinders` at `[]`. -/
 
-/-- ★★★★★★ **THE ROW, FROM THE MASS.**  The `∀`-free companion of §3, in the shape a lane owes. -/
+/-- **THE ROW, FROM THE MASS.**  The `∀`-free companion of §3, in the shape a lane owes. -/
 theorem specOutcomesOf_nil_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) (pre : Assertion) (pr : SProp') (bound : SExpr) (S : Finset Nat)
     (hbind : b.binders = [])

@@ -1,12 +1,18 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.FirstBit
-  Faithful FIRST bit-step (part 3/5): its correctness, T and gate counts, matrix
-  level reversibility, and the first-bit disjointness derivation.
-  Builds on `InteriorBit`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ForwardAndCost.InteriorBit
 
-namespace FormalRV.BQAlgo
+/-!
+# Faithful first bit step of the Gidney adder
+
+This module proves the facts about the faithful first bit step `gidney_adder_bit_step_faithful_first` (one
+CCX into `carry_idx 0` and two propagation CXs). `gidney_adder_bit_step_faithful_first_correct` shows that
+it maps the basis state of `f` to that of `gidney_first_bit_post_state f`, and
+`first_bit_disjointness_of_dim_bound` discharges its index side conditions when `5 ≤ dim`. It counts 7 T
+and 3 gates for the step and its reverse (`tcount_gidney_adder_bit_step_faithful_first` and its reverse
+and gate-count variants), and `gidney_adder_bit_step_faithful_first_fwd_rev_eq_one` proves that forward
+followed by reverse is the identity matrix. It builds on `InteriorBit`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
@@ -25,7 +31,7 @@ theorem gcount_gidney_adder_bit_step_faithful_first :
   unfold gidney_adder_bit_step_faithful_first
   rfl
 
-/-- **First-bit correctness on classical basis states** (Iter 65).
+/-- **First-bit correctness on classical basis states**.
     Proves `gidney_adder_bit_step_faithful_first` acts on `f_to_vec
     dim f` to produce `f_to_vec dim (gidney_first_bit_post_state f)`.
     Proof via two applications of `gate_seq_acts_on_basis` + the
@@ -83,7 +89,7 @@ theorem gcount_gidney_adder_bit_step_faithful_first_reverse :
     The two propagation CXs cancel pairwise (CNOT involution), and
     the CCX-pair cancels (CCX involution).
 
-    Mirrors Iter 69's `..._faithful_last_fwd_rev_id` pattern but for
+    Mirrors the `..._faithful_last_fwd_rev_id` pattern but for
     the first-bit step (3 gates instead of 2). -/
 theorem gidney_adder_bit_step_faithful_first_fwd_rev_eq_one
     (dim : Nat)
@@ -161,4 +167,4 @@ theorem gidney_adder_bit_step_faithful_first_fwd_rev_eq_one
                          (BaseUCom.CCX (read_idx 0) (target_idx 0) (carry_idx 0))) = 1
   exact CCX_CCX_eq_one dim _ _ _ hr0 ht0 hc0 h_rt h_rc h_tc
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

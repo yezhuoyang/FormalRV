@@ -1,8 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Coherent
 
-/-! The ANF readout vent on arbitrary coherent families. This reuses the maintained
-lowered commands and is preparation for the source-bound A2 migration. No third-loop
-source row or body binding is claimed here. -/
+/-!
+# The ANF readout vent on coherent families
+
+This module proves the ANF readout vent on arbitrary coherent families, reusing the maintained lowered
+commands: `row_pair` and `row_sign` read one vent row on a pair, `family_fold` folds the vent over the
+family, `cancellation` shows that the vent phase cancels the readout phase of the ANF-folded dlog word, and
+`vent_cancels` states that `ventCommand` returns the phase-bearing family to its unphased form. No
+third-loop source row or body binding is claimed here.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -16,7 +22,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppProd_eq)
 open HoareLoop1Lowering (zRow ventCommand mxBase mxCommand)
-open HoareLoop1Coherent (zph prod_sign fold_phase_pair cif_phase_superOf superOf_congr_amp)
+open HoareLoop1Coherent (zph prod_sign fold_phase_pair cif_phase_superOf)
 open HoareXReadoutInstrument (branch phase chain_family branch_record branch_off)
 open TableLoop (tblAcc tblAcc_eq_anfFold_bit)
 open SubmaskPP (subProd_eq_ppProd)

@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Parameters
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfPhysical
 
-/-! Every wire of the candidate command lies in its source-declared physical layout. -/
+/-!
+# Physical layout of the A2 candidate command
+
+This module shows that every wire of the candidate command lies in its source-declared physical layout:
+`bounds` collects the layout inequalities, and `copy_comOK`, `readout_comOK`, `vent_comOK` and
+`command_comOK` show the copies, the readout, the vent and the whole command well-formed (`ComOK`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -12,6 +18,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open HoareLoop3A2Lowering
+open HoareLoop3CopyContract (copyC)
 open HoareLoop3LookupContract (StepLayout)
 open HoareModAddBackPhysical (gate_comOK addNoCarry_comOK)
 

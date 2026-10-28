@@ -1,19 +1,20 @@
-/-
-  FormalRV.Framework.GateDecompositions — gate identity theorems.
-
-  Lean translation skeleton of `SQIR/SQIR/GateDecompositions.v` (1649 LOC
-  of Coq). The headline target is `CCX_correct`: the 7-T Toffoli decomposition
-  in `BaseUCom.CCX` has the same matrix semantics as the abstract Toffoli.
-
-  ## Status (2026-05-05)
-  - PROVEN in Lean: `toffoliMatrix_mul_toffoliMatrix` (Toffoli is involution).
-  - DEFERRED to SQIR (G-T axioms): `f_to_vec_CCX`, `CCX_eq_toffoliMatrix`.
-  See per-axiom docstrings for the closure plan and SQIR proof refs.
--/
 import FormalRV.Core.UnitarySem
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.QuantumLib
 import FormalRV.Core.PadAction
+
+/-!
+# Gate identity theorems: Toffoli correctness and gate-power identities
+
+This module is a Lean translation of parts of `SQIR/SQIR/GateDecompositions.v`, whose headline is that the
+7-T Toffoli decomposition `BaseUCom.CCX` has the same matrix semantics as the abstract Toffoli. It defines
+the 8×8 matrix `toffoliMatrix` and proves `toffoliMatrix_mul_toffoliMatrix` (Toffoli is an involution),
+`f_to_vec_CCX` (SQIR's basis-state action of `CCX`, from `f_to_vec_CCX_proved` in `PadAction`) and the
+matrix form `CCX_eq_toffoliMatrix`. It also proves `niter` power identities for the single-qubit gates, such
+as `niter_four_T_eq_Z`, `niter_two_T_eq_S`, `niter_four_H_eq_SKIP` and `niter_eight_X_eq_ID`, and
+projector-on-basis-state lemmas such as `proj_false_on_f_to_vec`, `f_to_vec_proj_eq`, `f_to_vec_proj_neq`
+and `f_to_vec_proj`.
+-/
 
 namespace FormalRV.Framework
 
@@ -46,14 +47,15 @@ theorem toffoliMatrix_mul_toffoliMatrix :
 
 /-! ## CCX correctness — the headline theorem of GateDecompositions.v
 
-    The 7-T `CCX` decomposition (defined in `Framework/QuantumGate.lean`
+    The 7-T `CCX` decomposition (defined in `FormalRV/Core/QuantumGate.lean`
     via `H ; CNOT ; T† ; CNOT ; T ; CNOT ; T† ; CNOT ; CNOT ; T† ; CNOT ;
     T ; T ; T ; H`) has the same matrix semantics as the abstract Toffoli.
 
-    SQIR proves this in `GateDecompositions.v` via heavy `gridify` +
-    matrix algebra (~200 LOC). Sorried here. -/
+    SQIR proves this in `GateDecompositions.v` via `gridify` and matrix
+    algebra; here it is `CCX_eq_toffoliMatrix`, from the basis-state
+    action `f_to_vec_CCX`. -/
 
-/-! ### `f_to_vec_CCX` — FAITHFUL translation of SQIR's CCX correctness theorem.
+/-! ### `f_to_vec_CCX` — translation of SQIR's CCX correctness theorem.
     SQIR/SQIR/UnitaryOps.v:
     ```coq
     Lemma f_to_vec_CCX : forall (dim a b c : nat) (f : nat -> bool),
@@ -62,22 +64,14 @@ theorem toffoliMatrix_mul_toffoliMatrix :
           = f_to_vec dim (update f c (f c ⊕ (f a && f b))).
     ```
     Applied to a basis state |f⟩, `CCX a b c` flips bit `c` iff bits `a`
-    and `b` are both 1. Proof in SQIR uses `gridify` — sorried here. -/
-
-/-! ### G-T axioms: deferred to SQIR Coq proofs.
-    Per CLAUDE.md: "intermediate Coq proofs are fine and will be cited from
-    Lean as `axiom ... -- ref: SQIR/.../File.v#lemma_name`". These are the
-    G-T axiom catalogue entries from this file. Each closes ZERO sorries and
-    introduces ONE axiom whose statement is the byte-for-byte translation
-    of the cited SQIR lemma. -/
+    and `b` are both 1. `f_to_vec_CCX` below states it with SQIR's
+    signature and is proved by `PadAction`'s `f_to_vec_CCX_proved`. -/
 
 /-- `f_to_vec_CCX` from SQIR. Action of the 7-T Toffoli decomposition on a
     basis state.
 
-    PROVEN as `Framework.PadAction.f_to_vec_CCX_proved` modulo the named
-    `CCX_PHASE_CANCEL` sorry (8-case Complex.exp algebra inside the
-    underlying `f_to_vec_CCX_left_proved`). Re-exported here as a theorem
-    matching SQIR's UnitaryOps.v signature. -/
+    Proved as `Framework.PadAction.f_to_vec_CCX_proved` and re-exported
+    here as a theorem matching SQIR's UnitaryOps.v signature. -/
 theorem f_to_vec_CCX (dim a b c : Nat) (f : Nat → Bool)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
@@ -88,9 +82,8 @@ theorem f_to_vec_CCX (dim a b c : Nat) (f : Nat → Bool)
 /-- Matrix-equality form of CCX correctness. Not a SQIR theorem (SQIR uses
     `f_to_vec_CCX`); kept for the review work.
 
-    Proof: matrix_eq_of_basis_action reduces to 8 column-equality cases.
-    Case k=0 discharged below; cases k ∈ {1..7} are named-sorried as
-    `CCX_TOFFOLI_BASIS_k`. -/
+    Proof: `matrix_eq_of_basis_action` reduces it to 8 column-equality
+    cases, each discharged from `f_to_vec_CCX_proved`. -/
 theorem CCX_eq_toffoliMatrix :
     uc_eval (BaseUCom.CCX 0 1 2 : BaseUCom 3) = toffoliMatrix := by
   apply matrix_eq_of_basis_action

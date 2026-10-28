@@ -1,26 +1,19 @@
-/-
-  FormalRV.Framework.DensitySem — density-matrix semantics for `Com`.
-
-  Lean translation of `SQIR/SQIR/DensitySem.v` (148 LOC of Coq).
-  Where `NDSem` gives operational/non-deterministic semantics, this gives
-  the deterministic density-matrix semantics: each `Com` is interpreted as
-  a `Superoperator` (a function on density matrices).
-
-  ⚠ LANE REAP 2026-08-13.  39 `c_equiv_*` gate-cancellation lemmas were deleted
-  (every `_niter_*`, every involution/inverse-pair lift, both `SKIP` identities,
-  both Hadamard-interchange identities, the `Rz` family, and the `_right`
-  congruence).  Each was measured to have ZERO occurrences anywhere in the repo
-  outside its own declaration line — they were a catalogue nobody ever cited.
-  The original is `.autoresearch/ge2021/salvage/lane-reap/DensitySem.lean`.
-
-  What survives is exactly what has consumers: `c_eval` itself, the four `simp`
-  lemmas, `c_equiv` + `refl`/`sym`/`trans`, the `c_equiv_of_uc_equiv` bridge, the
-  `useq_embedU_embedU` merge (35 external sites — the one everybody uses), and
-  `_left` / `_ID_l` / `_X_X`.  ★ Do NOT re-grow the catalogue: add a `c_equiv_*`
-  lemma only when a caller already needs it, and delete it if the caller goes.
--/
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.PadAction
+
+/-!
+# Density-matrix semantics for `Com`
+
+This module is a Lean translation of `SQIR/SQIR/DensitySem.v`: where `NDSem` gives non-deterministic
+semantics, it interprets each `BaseCom` program deterministically as a `Superoperator` on `DensityMat`
+matrices via `c_eval` (`ρ ↦ U ρ U†` for a unitary, a sum over both projector branches for a measurement).
+It defines the equivalence `c_equiv` (notation `⩮`) with reflexivity, symmetry, transitivity, `useq`
+associativity and congruence, the bridge `c_equiv_of_uc_equiv` from unitary equivalence, and the
+`embedU` lemmas `c_equiv_useq_embedU_embedU`, `c_equiv_useq_embedU_left`, `c_equiv_useq_embedU_ID_l` and
+`c_equiv_useq_embedU_X_X`. It also defines `measure`, proves that `c_eval` is linear (`c_eval_add`,
+`c_eval_smul`, `c_eval_finset_sum` and relatives), and proves `c_eval_meas_same`: a measurement with
+identical branches applies that branch to the measure-and-forget output.
+-/
 
 namespace FormalRV.Framework
 

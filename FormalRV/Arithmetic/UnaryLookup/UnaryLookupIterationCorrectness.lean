@@ -4,13 +4,27 @@ import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupDefinitions
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupGateDerivations
 
-namespace FormalRV.BQAlgo
+/-!
+# Classical action of the unary lookup iteration and loop
+
+This module proves the Boolean action of the unary lookup circuits from `UnaryLookupDefinitions`.
+`Lookup.unary_lookup_iteration_correct` states that one iteration XORs the cascade's top AND bit into each
+word target and restores the ctrl, address and AND bits and the other word bits;
+`Lookup.unary_lookup_multi_iteration_correct` states that the loop XORs into each word position the value
+`Lookup.multi_iteration_xor_value_via_address_and` accumulated over the iterations. The supporting lemmas
+are frame lemmas for the cascade, uncompute and CNOT layers (such as
+`prefix_and_cascade_post_state_frame_word` and `Lookup.iteration_post_state_preserves_and`) and the
+effective-address lemmas `Lookup.effective_addr_testBit` and `Lookup.effective_addr_lt_two_pow`. It closes
+with T-count instances at the RSA-2048 lookup size `q_a = 6`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 
 /-- **CNOT layer with word-register targets preserves any and-bit** at
-    `ulookup_and_idx k` for `k < n_addr`. By the frame lemma (Iter 224)
+    `ulookup_and_idx k` for `k < n_addr`. By the frame lemma
     + disjointness `and_idx k = 2 + 2*k < 1 + 2*n_addr ≤ word_idx _ j`. -/
 theorem Lookup.cnot_layer_post_state_preserves_and_bit
     (n_addr : Nat) (ctrl_idx : Nat) (word_cnot_idxs : List Nat)
@@ -63,21 +77,20 @@ example :
     Lookup.cnot_layer_post_state (ulookup_and_idx 2) [7, 8, 12] f 6 = f 6 := by
   decide
 
-/-! ## Cascade + uncompute frame lemmas (ctrl, address, word) (Iter 231, 2026-05-13)
+/-! ## Cascade + uncompute frame lemmas (ctrl, address, word)
 
-    Iter 221 proved frames for the FORWARD cascade at ctrl and address.
-    This tick adds the SYMMETRIC frames for the REVERSE uncompute,
-    plus WORD-index frames for both (since cascade and uncompute only
-    write to and-bits, which are disjoint from the word register).
+    Frames for the reverse uncompute at ctrl and address (symmetric to
+    the forward cascade's frames), plus word-index frames for both
+    (cascade and uncompute only write to and-bits, which are disjoint
+    from the word register).
 
-    With these in place, the Iter 232 headline assembly will have a
-    complete frame-condition toolkit: every register (ctrl, address,
-    word) is provably preserved by the cascade-and-uncompute pair
-    (modulo and-bit writes, which the cascade·uncompute = id from
-    Iter 229 cancels). -/
+    Together they give the headline assembly a complete frame-condition
+    toolkit: every register (ctrl, address, word) is preserved by the
+    cascade-and-uncompute pair (modulo and-bit writes, which
+    `prefix_and_cascade_uncompute_post_state_eq_id` cancels). -/
 
 /-- **Uncompute frame at ctrl_idx**: the n-step uncompute post-state
-    preserves `ulookup_ctrl_idx`. Direct analog of Iter 221's
+    preserves `ulookup_ctrl_idx`. Direct analog of
     `prefix_and_cascade_post_state_frame_ctrl`. -/
 theorem prefix_and_uncompute_post_state_frame_ctrl
     (n : Nat) (f : Nat → Bool) :
@@ -137,10 +150,10 @@ theorem prefix_and_uncompute_post_state_frame_word
     exact prefix_and_step_post_state_frame k f (ulookup_word_idx n_addr j)
             (by unfold ulookup_word_idx ulookup_and_idx; omega)
 
-/-! ## Iteration body: ctrl + address preservation (Iter 232, 2026-05-13)
+/-! ## Iteration body: ctrl + address preservation
 
     First two pieces of the headline. The ctrl qubit is preserved by
-    EVERY stage of the iteration body (since neither X-flip nor cascade
+    every stage of the iteration body (since neither X-flip nor cascade
     nor CNOT-on-word touches it). The address bits are restored by the
     outer X-flip layers' involution + the inner cascade/cnot/uncompute
     frames preserving them. -/
@@ -170,7 +183,7 @@ theorem Lookup.iteration_post_state_preserves_ctrl
 
 /-- **Iteration preserves every address bit** `ulookup_address_idx i` for
     `i < n_addr`. The two outer X-flip layers cancel by involution
-    (Iter 226), and the inner 3 stages each preserve address bits via
+    (`Lookup.x_flip_post_state_involution`), and the inner 3 stages each preserve address bits via
     register-level frame lemmas. -/
 theorem Lookup.iteration_post_state_preserves_address
     (n_addr : Nat) (addr_flip_idxs word_cnot_idxs : List Nat)
@@ -213,18 +226,18 @@ theorem Lookup.iteration_post_state_preserves_address
     rw [h_g_at_addr]
     rw [Lookup.x_flip_post_state_frame addr_flip_idxs f _ h_in]
 
-/-! ## General frames for cascade + uncompute (Iter 233, 2026-05-14)
+/-! ## General frames for cascade + uncompute
 
-    The cascade and uncompute post-states write ONLY to and-bits (i.e.,
-    positions `ulookup_and_idx k` for `k < n`). The previously proven
-    register-specific frames (Iter 221 ctrl/address, Iter 231 word) are
-    special cases of the following general frames: positions outside
-    {and_0, ..., and_{n-1}} are unchanged.
+    The cascade and uncompute post-states write only to and-bits (i.e.,
+    positions `ulookup_and_idx k` for `k < n`). The register-specific
+    frames (ctrl, address, word) are special cases of the following
+    general frames: positions outside {and_0, ..., and_{n-1}} are
+    unchanged.
 
-    These general frames are the cleaner tool for the Iter 234 and-bit
-    preservation argument, where we need to argue that the middle CNOT
-    layer's writes are invisible to the uncompute (since they go to
-    word indices outside the and-register). -/
+    These general frames serve the and-bit preservation argument, which
+    shows that the middle CNOT layer's writes are invisible to the
+    uncompute (since they go to word indices outside the
+    and-register). -/
 
 /-- **General cascade frame**: positions outside `{ulookup_and_idx k : k < n}`
     are unchanged by the n-step forward cascade. -/
@@ -253,17 +266,10 @@ theorem prefix_and_uncompute_post_state_frame_general
     rw [ih (prefix_and_step_post_state k f) (fun m hm => h m (Nat.lt_succ_of_lt hm))]
     exact prefix_and_step_post_state_frame k f j (h k (Nat.lt_succ_self _))
 
-/-! ## Iteration body: word-NOT-in-targets preserved (Iter 235, 2026-05-14)
+/-! ## Iteration body: word-NOT-in-targets preserved
 
-    Third of the 4 headline components. Word-register positions
-    OUTSIDE `word_cnot_idxs` are unchanged by every stage of the
-    iteration body — a pure frame chain. This is the EASIEST of
-    the 4 components (per Iter 234's risk plan) and gets us to
-    3/4 toward the headline.
-
-    The remaining and-bit preservation (Iter 234 plan medium-high
-    risk, requires uncompute congruence lemma) is deferred to
-    Iter 236+. -/
+    Word-register positions outside `word_cnot_idxs` are unchanged by
+    every stage of the iteration body — a pure frame chain. -/
 
 /-- **Iteration preserves any word-register position not in CNOT
     targets**. Requires:
@@ -307,18 +313,19 @@ theorem Lookup.iteration_post_state_preserves_outside_word_targets
   -- Stage 1 (inner x_flip): p ∉ addr_flip_idxs → preserved.
   rw [Lookup.x_flip_post_state_frame _ _ p h_p_not_flip]
 
-/-! ## Iteration body: word-in-targets trigger XOR (Iter 236, 2026-05-14)
+/-! ## Iteration body: word-in-targets trigger XOR
 
-    The fourth (and last) headline component: word-register positions
-    that ARE in `word_cnot_idxs` receive an XOR with the cascade's top
-    bit (the "trigger" — `address_and ctrl effective_addr n_addr` per
-    Iter 223 once unfolded).
+    Word-register positions that are in `word_cnot_idxs` receive an XOR
+    with the cascade's top bit (the "trigger" —
+    `address_and ctrl effective_addr n_addr` by
+    `prefix_and_cascade_top_bit_eq_address_and` once unfolded).
 
     The result is stated abstractly: the iteration post-state at any
     `p ∈ word_cnot_idxs` equals `f p XOR trigger`, where the trigger
     is the cascade-applied-to-x-flipped-input's value at `and_{n_addr - 1}`.
     Connecting the trigger to `Lookup.address_and ctrl effective_addr n_addr`
-    is then a clean corollary using Iter 223. -/
+    is a corollary of `prefix_and_cascade_top_bit_eq_address_and`
+    (`Lookup.cascade_top_bit_under_x_flip`). -/
 
 /-- **Iteration's trigger XOR at word targets**. For any `p ∈ word_cnot_idxs`
     (a target of the middle CNOT layer), the iteration post-state is
@@ -374,7 +381,7 @@ theorem Lookup.iteration_post_state_at_word_target
   rw [prefix_and_cascade_post_state_frame_general n_addr _ p h_p_not_and]
   rw [Lookup.x_flip_post_state_frame _ _ p h_p_not_flip]
 
-/-! ## Step commutes with update at word positions (Iter 237, 2026-05-14)
+/-! ## Step commutes with update at word positions
 
     Foundation for the and-bit preservation argument. The cascade step
     only reads from/writes to positions in the ctrl/address/and-register
@@ -383,7 +390,8 @@ theorem Lookup.iteration_post_state_at_word_target
     update commutes through the step.
 
     This is the per-step commutation that lifts to uncompute commutation
-    (Iter 238) and then to the and-bit preservation in the iteration. -/
+    (`prefix_and_uncompute_post_state_commute_update_word`) and then to
+    the and-bit preservation in the iteration. -/
 
 /-- **Step commutes with word-update**: if `p ≥ 1 + 2·n_addr` (a word
     position) and `k < n_addr`, then applying step `k` after an update
@@ -435,16 +443,16 @@ theorem prefix_and_step_post_state_commute_update_word
       rw [Function.update_of_ne hjp]
 
 /-! ## Uncompute commutes with word-update + CNOT layer invariance at and-bits
-    (Iter 238, 2026-05-14)
 
-    Lift Iter 237's step commutation to the full n-step uncompute via
+    Lift the step commutation to the full n-step uncompute via
     induction, then specialize to the CNOT-layer case via list induction.
     The endpoint: uncompute's value at and-bits is invariant under
     arbitrary CNOT-layer modifications (whose targets are word indices). -/
 
 /-- **Uncompute commutes with word-update**: applying uncompute to an
     update at a word position equals updating after the uncompute.
-    Direct induction on `n` using Iter 237's step commutation. -/
+    Direct induction on `n` using the step commutation
+    `prefix_and_step_post_state_commute_update_word`. -/
 theorem prefix_and_uncompute_post_state_commute_update_word
     (n n_addr : Nat) (hn : n ≤ n_addr)
     (f : Nat → Bool) (p : Nat) (v : Bool)
@@ -502,19 +510,23 @@ theorem prefix_and_uncompute_post_state_at_and_invariant_under_cnot_layer
     -- Step 5: recurse.
     exact ih h_rest_word
 
-/-! ## Iteration body: and-bit preservation — FINAL HEADLINE COMPONENT
-    (Iter 239, 2026-05-14)
+/-! ## Iteration body: and-bit preservation
 
-    The fifth and final headline component. The and-bit register
-    (positions `ulookup_and_idx k` for `k < n_addr`) is returned to its
-    INPUT value by the iteration body, thanks to:
+    The and-bit register (positions `ulookup_and_idx k` for
+    `k < n_addr`) is returned to its input value by the iteration body,
+    because:
     1. X-flip layers don't touch and-bits (flips are address indices).
-    2. CNOT layer doesn't affect uncompute output at and-bits (Iter 238).
-    3. cascade · uncompute = id (Iter 229) on the post-x_flip state. -/
+    2. The CNOT layer doesn't affect uncompute output at and-bits
+       (`prefix_and_uncompute_post_state_at_and_invariant_under_cnot_layer`).
+    3. cascade · uncompute = id
+       (`prefix_and_cascade_uncompute_post_state_eq_id`) on the
+       post-x_flip state. -/
 
 /-- **Iteration preserves every and-bit** at `ulookup_and_idx k` for
-    `k < n_addr`. The proof composes Iter 226 X-flip frame +
-    Iter 238 CNOT-uncompute congruence + Iter 229 cascade·uncompute=id. -/
+    `k < n_addr`. The proof composes the X-flip frame
+    (`Lookup.x_flip_post_state_frame`) + the CNOT-uncompute congruence
+    (`prefix_and_uncompute_post_state_at_and_invariant_under_cnot_layer`) +
+    cascade·uncompute=id (`prefix_and_cascade_uncompute_post_state_eq_id`). -/
 theorem Lookup.iteration_post_state_preserves_and
     (n_addr : Nat) (addr_flip_idxs word_cnot_idxs : List Nat)
     (h_flip_addr : ∀ x ∈ addr_flip_idxs,
@@ -533,24 +545,24 @@ theorem Lookup.iteration_post_state_preserves_and
   -- Stage 5 (outer x_flip): preserves and_k.
   rw [Lookup.x_flip_post_state_frame _ _ _ h_andk_not_flip]
   -- Stage 4 (uncompute applied to cnot ∘ cascade ∘ x_flip):
-  --   by Iter 238's congruence, the CNOT layer doesn't affect uncompute
+  --   by the CNOT-uncompute congruence, the CNOT layer doesn't affect uncompute
   --   output at and-bits.
   rw [prefix_and_uncompute_post_state_at_and_invariant_under_cnot_layer
         n_addr n_addr (Nat.le_refl _) _ _ h_word _ k hk]
-  -- Now: uncompute (cascade (x_flip f)) at and_k. By Iter 229, this = x_flip f.
+  -- Now: uncompute (cascade (x_flip f)) at and_k. By cascade·uncompute=id, this = x_flip f.
   rw [prefix_and_cascade_uncompute_post_state_eq_id]
   -- Stage 1 (inner x_flip): preserves and_k.
   rw [Lookup.x_flip_post_state_frame _ _ _ h_andk_not_flip]
 
-/-! ## Bundled headline: `unary_lookup_iteration_correct` (Iter 241, 2026-05-14)
+/-! ## Bundled headline: `unary_lookup_iteration_correct`
 
-    A SINGLE theorem bundling all 5 component characterizations of the
+    A single theorem bundling all 5 component characterizations of the
     iteration body. This is the formal statement of "the unary lookup
     iteration has the expected classical action": at every position p,
     the post-state is determined by p's register membership.
 
-    Lookup analog of Iter 213's `gidney_classical_action_with_reverse`
-    for the adder. -/
+    Lookup analog of `gidney_classical_action_with_reverse` for the
+    adder. -/
 
 /-- **Headline: `unary_lookup_iteration` classical action**. For valid
     inputs (flip indices are address; word_cnot_idxs are word-register
@@ -617,20 +629,20 @@ theorem Lookup.unary_lookup_iteration_correct
     exact Lookup.iteration_post_state_preserves_outside_word_targets n_addr
             addr_flip_idxs word_cnot_idxs h_flip_addr f p h_p_word h_not_target
 
-/-! ## Trigger value at the X-flipped state (Iter 242, 2026-05-14)
+/-! ## Trigger value at the X-flipped state
 
     The headline's "trigger" — the cascade's top and-bit applied to the
-    X-flipped input — can be unfolded via Iter 223's
+    X-flipped input — unfolds via
     `prefix_and_cascade_top_bit_eq_address_and` to
     `Lookup.address_and ctrl effective_addr n_addr`, where
     `effective_addr` is the X-flipped bit pattern.
 
-    The user supplies `effective_addr` as a Nat and proves the
-    correspondence at each address position; the proof punts the
-    bit-mask construction. -/
+    The caller supplies `effective_addr` as a Nat and proves the
+    correspondence at each address position; the bit-mask construction
+    is `Lookup.effective_addr`. -/
 
 /-- **Trigger value under X-flip = `address_and` at effective address**.
-    Specialization of Iter 223's `prefix_and_cascade_top_bit_eq_address_and`
+    Specialization of `prefix_and_cascade_top_bit_eq_address_and`
     to the X-flipped state used in `unary_lookup_iteration`. -/
 theorem Lookup.cascade_top_bit_under_x_flip
     (n_addr : Nat) (hn : 0 < n_addr)
@@ -647,7 +659,8 @@ theorem Lookup.cascade_top_bit_under_x_flip
       (Lookup.x_flip_post_state addr_flip_idxs f)
       (ulookup_and_idx (n_addr - 1))
       = Lookup.address_and ctrl effective_addr n_addr := by
-  -- Apply Iter 223 to the X-flipped state, verifying its preconditions.
+  -- Apply `prefix_and_cascade_top_bit_eq_address_and` to the X-flipped state,
+  -- verifying its preconditions.
   have h_ctrl_not_flip : ulookup_ctrl_idx ∉ addr_flip_idxs := by
     intro h_in
     obtain ⟨i, _, hpi⟩ := h_flip_addr _ h_in
@@ -670,20 +683,10 @@ theorem Lookup.cascade_top_bit_under_x_flip
     rw [Lookup.x_flip_post_state_frame _ _ _ (h_andk_not_flip i hi)]
     exact h_clean i hi
 
-/-! ## Decide-witnesses validating the bundled headline at small instances
-    (Iter 243, 2026-05-14)
-
-    Concrete instantiations of `Lookup.iteration_post_state` validating
-    its post-state values against the bundled headline characterization.
-    These are smoke tests — the parametric theorem `unary_lookup_iteration_correct`
-    is already proven, but decide-witnesses on small (n_addr=3) instances
-    confirm intuition + protect against statement-level bugs. -/
-
-
 /-- **Multi-iteration post-state frame**: positions p with `1 + 2*n_addr ≤ p`
     and outside the UNION of every iter's `cnots` are preserved. By
     induction on the iter list, using `iteration_post_state_preserves_outside_word_targets`
-    (Iter 235) at each step. -/
+    at each step. -/
 theorem Lookup.multi_iteration_post_state_preserves_outside_all_cnots
     (n_addr : Nat) (iters : List (List Nat × List Nat))
     (h_flip_addr_all : ∀ flips cnots, (flips, cnots) ∈ iters →
@@ -725,10 +728,8 @@ theorem Lookup.effective_addr_lt_two_pow
       -- Both lower and 2^k are < 2^(k+1); bitwise OR stays bounded.
       have h_lower : Lookup.effective_addr addr flips k < 2 ^ (k + 1) :=
         Nat.lt_of_lt_of_le ih (Nat.pow_le_pow_right (by omega) (Nat.le_succ _))
-      -- Refactored 2026-05-15 08:53: replaced `Nat.pow_lt_pow_right` (tier 4,
-      -- depends on Classical.choice) with manual proof via Nat.two_pow_succ +
-      -- Nat.lt_add_of_pos_left. This is the root-cause-chain tier reduction
-      -- targeting `Lookup.unary_lookup_multi_iteration_correct` tier 4 → tier 3.
+      -- Manual proof via Nat.two_pow_succ + Nat.lt_add_of_pos_left rather than
+      -- `Nat.pow_lt_pow_right`, which depends on Classical.choice.
       have h_pow : 2 ^ k < 2 ^ (k + 1) := by
         rw [Nat.two_pow_succ]
         exact Nat.lt_add_of_pos_left (Nat.two_pow_pos k)
@@ -737,12 +738,12 @@ theorem Lookup.effective_addr_lt_two_pow
       exact Nat.lt_of_lt_of_le ih (Nat.pow_le_pow_right (by omega) (Nat.le_succ _))
 
 
-/-- **testBit characterization of effective_addr** (Iter 254). For
+/-- **testBit characterization of effective_addr**. For
     `i < n_addr`, the i-th bit of `effective_addr addr flips n_addr`
     equals the X-flipped i-th bit pattern.
 
     Direct induction on `n_addr` using `Nat.testBit_or`, `Nat.testBit_two_pow`,
-    and `Nat.testBit_lt_two_pow` (via `effective_addr_lt_two_pow` from Iter 253). -/
+    and `Nat.testBit_lt_two_pow` (via `effective_addr_lt_two_pow`). -/
 theorem Lookup.effective_addr_testBit
     (addr : Nat) (flips : List Nat) (n_addr i : Nat) (hi : i < n_addr) :
     (Lookup.effective_addr addr flips n_addr).testBit i
@@ -777,20 +778,19 @@ theorem Lookup.effective_addr_testBit
         exact (Bool.not_eq_true _).mp hbit |>.symm
 
 
-/-! ## Generic chaining lemma at the iteration level (Iter 251, 2026-05-14)
+/-! ## Generic chaining lemma at the iteration level
 
-    Combines Iter 236 (iteration_post_state_at_word_target) with
-    Iter 242 (cascade_top_bit_under_x_flip) to give a single chaining
+    Combines `Lookup.iteration_post_state_at_word_target` with
+    `Lookup.cascade_top_bit_under_x_flip` to give a single chaining
     lemma: at a word target `p ∈ cnots`, the iteration post-state
     equals `xor (g p) (address_and ctrl effective_addr n_addr)`.
 
     The `effective_addr` is passed in (with its testBit characterization
-    as a hypothesis `h_eff_addr`). This sidesteps the need for an
-    explicit Nat.testBit-based bridge theorem from `Lookup.iter_triggers`,
-    while still providing a clean statement for the multi-iter
-    headline composition in Iter 252+. -/
+    as a hypothesis `h_eff_addr`). This avoids a Nat.testBit-based
+    bridge theorem from `Lookup.iter_triggers` and gives a direct
+    statement for the multi-iter headline composition. -/
 
-/-- **Iteration at word target via address_and** (Iter 251). For
+/-- **Iteration at word target via address_and**. For
     `p ∈ cnots` and a user-supplied `effective_addr` matching the
     X-flipped address pattern, the post-state at p is
     `xor (g p) (address_and ctrl effective_addr n_addr)`. -/
@@ -810,20 +810,23 @@ theorem Lookup.iteration_post_state_at_word_target_via_address_and
     (p : Nat) (h_p_in : p ∈ cnots) :
     Lookup.iteration_post_state n_addr flips cnots g p
       = xor (g p) (Lookup.address_and ctrl effective_addr n_addr) := by
-  -- Step 1: apply Iter 236 to extract the cascade-top-bit XOR.
+  -- Step 1: apply `Lookup.iteration_post_state_at_word_target` to extract the
+  -- cascade-top-bit XOR.
   rw [Lookup.iteration_post_state_at_word_target n_addr hn flips cnots
         h_cnots_nodup h_word h_flip_addr g p h_p_in]
-  -- Step 2: apply Iter 242 to unfold cascade-top to address_and.
+  -- Step 2: apply `Lookup.cascade_top_bit_under_x_flip` to unfold cascade-top to
+  -- address_and.
   rw [Lookup.cascade_top_bit_under_x_flip n_addr hn flips h_flip_addr
         ctrl effective_addr g h_ctrl h_eff_addr h_clean]
 
 
-/-! ## Multi-iter preservation lemmas (Iter 255, 2026-05-14)
+/-! ## Multi-iter preservation lemmas
 
-    Lift per-iter preservation lemmas (Iter 232, 239) to the multi-iter
-    level by induction on the iter list. These are the hypotheses the
-    multi-iter chaining lemma (Iter 256) needs to invoke Iter 251
-    at the head iter with the state `multi_iteration_post_state rest f`. -/
+    Lift the per-iter preservation lemmas (ctrl, address, and-bits) to
+    the multi-iter level by induction on the iter list. These are the
+    hypotheses the multi-iter chaining lemma needs to invoke
+    `Lookup.iteration_post_state_at_word_target_via_address_and` at the
+    head iter with the state `multi_iteration_post_state rest f`. -/
 
 /-- **Multi-iter preserves ctrl** at every position. -/
 theorem Lookup.multi_iteration_post_state_preserves_ctrl
@@ -889,7 +892,8 @@ theorem Lookup.multi_iteration_post_state_preserves_address
 
 /-- **X-flip post-state as XOR with membership** (utility): for `xs.Nodup`,
     `x_flip_post_state xs f j = xor (f j) (decide (j ∈ xs))`. Unifies the
-    Iter 224 frame + Iter 225 value-at-element under a single expression. -/
+    X-flip frame (`Lookup.x_flip_post_state_frame`) + value-at-element
+    (`Lookup.x_flip_post_state_at`) under a single expression. -/
 theorem Lookup.x_flip_post_state_xor
     (xs : List Nat) (h_nodup : xs.Nodup) (f : Nat → Bool) (j : Nat) :
     Lookup.x_flip_post_state xs f j = xor (f j) (decide (j ∈ xs)) := by
@@ -928,11 +932,12 @@ theorem Lookup.multi_iteration_post_state_preserves_and
     · intro flips' cnots' h_in_rest
       exact h_word_all flips' cnots' (List.mem_cons_of_mem _ h_in_rest)
 
-/-! ## Multi-iter chaining lemma at word target (Iter 256, 2026-05-14)
+/-! ## Multi-iter chaining lemma at word target
 
-    Combines Iter 251 (per-iter chaining) + Iter 254 (testBit bridge) +
-    Iter 255 (multi-iter preservations) into a one-step chaining
-    statement: at a word target in the HEAD iter's cnots, the multi-iter
+    Combines the per-iter chaining lemma, the testBit bridge
+    `Lookup.effective_addr_testBit` and the multi-iter preservations
+    into a one-step chaining statement: at a word target in the head
+    iter's cnots, the multi-iter
     post-state equals the rest's post-state XOR'd with the head iter's
     trigger value. -/
 
@@ -969,7 +974,8 @@ theorem Lookup.multi_iteration_post_state_at_word_target_in_head_iter
         = xor (Lookup.multi_iteration_post_state n_addr rest f p)
               (Lookup.address_and ctrl
                 (Lookup.effective_addr addr head_flips n_addr) n_addr)
-  -- Derive Iter 251's preconditions on g := multi_iteration_post_state rest f.
+  -- Derive the preconditions of `Lookup.iteration_post_state_at_word_target_via_address_and`
+  -- on g := multi_iteration_post_state rest f.
   set g := Lookup.multi_iteration_post_state n_addr rest f
   have h_ctrl_g : g ulookup_ctrl_idx = ctrl := by
     show Lookup.multi_iteration_post_state n_addr rest f ulookup_ctrl_idx = ctrl
@@ -1069,7 +1075,8 @@ theorem Lookup.unary_lookup_multi_iteration_correct
                  (Lookup.multi_iteration_xor_value_via_address_and ctrl addr
                     n_addr rest p))
     by_cases h_p_in : p ∈ cnots
-    · -- p ∈ head_cnots: apply Iter 256, then IH, then Bool case analysis.
+    · -- p ∈ head_cnots: apply `Lookup.multi_iteration_post_state_at_word_target_in_head_iter`,
+      -- then IH, then Bool case analysis.
       rw [Lookup.multi_iteration_post_state_at_word_target_in_head_iter n_addr hn
             flips cnots rest h_flip_head h_flip_nodup_head h_cnots_nodup_head
             h_word_head h_flip_addr_rest h_flip_nodup_rest h_word_rest
@@ -1092,38 +1099,36 @@ theorem Lookup.unary_lookup_multi_iteration_correct
       rw [h_ih]
       rw [decide_eq_false h_p_in, Bool.false_and, Bool.false_xor]
 
-/-! ## RSA-2048-scale instantiation decide-witnesses (Iter 262, 2026-05-14)
+/-! ## RSA-2048-scale instantiation decide-witnesses
 
-    With all 3 BQ-Algo review pillars Verified (Iter 213 adder, Iter 241
-    single-iter lookup, Iter 257 multi-iter lookup), the parametric
-    T-count theorems can now be instantiated at the concrete RSA-2048
-    parameters (q_A=33 for the adder, q_a=6 for the lookup) to give
-    verified-correctness cost claims that map directly to qianxu p. 22-23.
+    Instantiates the parametric T-count theorems at the concrete
+    RSA-2048 parameters (q_A=33 for the adder, q_a=6 for the lookup),
+    giving the cost figures of qianxu p. 22-23. The constructions
+    counted here have proved classical action: the adder
+    (`gidney_classical_action_with_reverse`), the single-iteration
+    lookup (`Lookup.unary_lookup_iteration_correct`) and the
+    multi-iteration lookup (`Lookup.unary_lookup_multi_iteration_correct`). -/
 
-    These are not just symbolic count theorems on un-verified
-    constructions; they are concrete numerical claims under the
-    semantic-correctness theorems already proven. -/
-
-/-- **RSA-2048 lookup single-iteration T-count = 84** (Iter 262).
+/-- **RSA-2048 lookup single-iteration T-count = 84**.
     For q_a = 6 (qianxu p. 22 max table-row size for RSA-2048),
     `tcount (unary_lookup_iteration 6 _ _) = 14·6 = 84`. -/
 example (addr_flip_idxs word_cnot_idxs : List Nat) :
     tcount (unary_lookup_iteration 6 addr_flip_idxs word_cnot_idxs) = 84 :=
   tcount_unary_lookup_iteration 6 addr_flip_idxs word_cnot_idxs
 
-/-- **RSA-2048 lookup multi-iteration T-count = 5376** (Iter 262)
+/-- **RSA-2048 lookup multi-iteration T-count = 5376**
     for the full 2^6 = 64 iterations covering all addresses.
     This is the **no-measurement, no-Gray-code upper bound**;
     qianxu's optimized claim of 2^q_a Toffolis = 56 T requires
     BOTH the Gidney measurement trick (factor 2) AND Gray-code
-    amortization (factor q_a = 6). See Iter 28 review finding for the
-    factor-of-12 = 5376/448 ≈ 12 gap analysis. -/
+    amortization (factor q_a = 6). See `unary_lookup_factor_decomposition_2_times_n_addr`
+    and `lookup_review_gap_closure` for the factor-of-12 = 5376/448 ≈ 12 gap analysis. -/
 example :
     tcount (unary_lookup_multi_iteration 6
               (List.replicate 64 ([], []))) = 5376 := by
   rw [tcount_unary_lookup_multi_iteration, List.length_replicate]
 
-/-- **RSA-2048 lookup multi-iteration symbolic form** (Iter 262):
+/-- **RSA-2048 lookup multi-iteration symbolic form**:
     parametric `14 · n_addr · |iters|` instantiated at (6, 64). -/
 example :
     tcount (unary_lookup_multi_iteration 6
@@ -1132,7 +1137,7 @@ example :
   rw [tcount_unary_lookup_multi_iteration]
 
 /-- **Bridge: verified single-iter T-count matches the RSA-2048
-    paper-claim anchor** (Iter 263). -/
+    paper-claim anchor**. -/
 example (addr_flip_idxs word_cnot_idxs : List Nat) :
     tcount (unary_lookup_iteration
               qianxu_E9_q_a_RSA2048
@@ -1143,7 +1148,7 @@ example (addr_flip_idxs word_cnot_idxs : List Nat) :
     qianxu_E9_q_a_RSA2048 addr_flip_idxs word_cnot_idxs
 
 /-- **Bridge: verified multi-iter T-count matches the RSA-2048
-    no-measurement paper-claim anchor** (Iter 263). -/
+    no-measurement paper-claim anchor**. -/
 example :
     tcount (unary_lookup_multi_iteration
               qianxu_E9_q_a_RSA2048
@@ -1154,4 +1159,4 @@ example :
         qianxu_E9_q_a_RSA2048
   rw [tcount_unary_lookup_multi_iteration, List.length_replicate]
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

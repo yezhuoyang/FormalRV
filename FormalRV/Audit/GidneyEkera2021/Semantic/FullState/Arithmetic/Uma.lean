@@ -1,5 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MajChain
 
+/-!
+# Full-state row of the `cuccaroUMA` leaf
+
+This module parses the `cuccaroUMA` gadget of `GE2021.prog` and proves its full-state row from its own
+gates: the word map `umaN`, the bit action `uma_bits`, the pair action `uma_pairAction` and the parsed
+call `uma_parsedCall`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -10,7 +18,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets xorBitAtN testBit_xorBitAtN_off
   testBit_xorBitAtN_at)
@@ -82,7 +90,7 @@ theorem umaE_value (F : Nat) (c : Ctx) (z a b cin : Nat)
   have bit (fu : Nat) (x : String) (k : Nat)
       (hk : ∀ fu, SExpr.evalF newDefs fu c' (.var x) = k) :=
     bit_value_gen newDefs new_bit_lookup fu c' (.var "z") (.var x) z k (vz fu) (hk fu)
-  have prod := fun fu ↦ valN_mul newDefs (fu + 1) c' _ _ _ _ (bit fu "a" a va) (bit fu "b" b vb)
+  have prod := fun fu ↦ evalF_mul_nat newDefs (fu + 1) c' _ _ _ _ (bit fu "a" a va) (bit fu "b" b vb)
   have vA := fun fu ↦ valN_xor newDefs (fu + 1) c' _ _ _ _ (bit fu "cin" cin vc) (prod fu)
   have h1 := xorBitAt_value (F + 1) c' _ _ _ z a _ (vz _) (va _) (vA (F + 1))
   have h2 := xorBitAt_value (F + 2) c' _ _ _ _ b _ h1 (vb _)
@@ -121,14 +129,14 @@ theorem uma_bits (z a b cin : Nat) (hab : a ≠ b) (hac : a ≠ cin) (hbc : b �
           simp only [bitN, hA', hB', hC] <;> decide
       · rw [FormalRV.Framework.update_neq _ _ _ _ hqa, testBit_xorBitAtN_off _ _ _ _ hA hqa]
 
-/-- ★ The leaf's own gates carry every word pair to its `umaWord` pair. -/
+/-- The leaf's own gates carry every word pair to its `umaWord` pair. -/
 theorem uma_pairAction (dim a b cin : Nat) (G : MGeom dim a b cin) :
     PairAction (gateCom dim (cuccaro_UMA a b cin)) id (fun z ↦ word dim (umaN z a b cin)) :=
   gate_pairAction dim _ (cuccaro_UMA_wellTyped dim a b cin G.ha G.hb G.hc G.ab G.ac G.bc) _
     (fun z q _ ↦ by
       rw [uma_gate_spec _ _ _ G.ab G.ac G.bc]; exact uma_bits z a b cin G.ab G.ac G.bc q)
 
-/-- ★ The new full-state UMA row, from the leaf's own gates. -/
+/-- The new full-state UMA row, from the leaf's own gates. -/
 theorem uma_block (F dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b cin) :
     Block newUma newDefs (F + 6) c dim (gateCom dim (cuccaro_UMA a b cin)) := by
   apply block_of_pairAction newUma newDefs (F + 6) dim c _ (.var "z") umaE id
@@ -142,7 +150,7 @@ theorem uma_block (F dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b cin) :
     rw [uma_requires] at hreq
     exact uma_pairAction dim a b cin (mgeom_new _ _ (hc.amps g) hreq)
 
-/-- ★ The parsed `cuccaroUMA` call meets its full-state row. -/
+/-- The parsed `cuccaroUMA` call meets its full-state row. -/
 theorem uma_parsedCall (F G dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b cin)
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

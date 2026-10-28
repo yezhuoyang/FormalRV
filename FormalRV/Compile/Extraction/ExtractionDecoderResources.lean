@@ -2,9 +2,15 @@ import FormalRV.Compile.Extraction.ExtractionMeasurementCount
 import FormalRV.QParamSpecSys.Decode.SizedDecode
 import FormalRV.QParamSpecSys.Services.ResourceTransportServices
 
-/-! Connect accepted source extraction to the actual decoder traffic and its resource bound.
-The same result covers fixed-latency and explicit-transfer decoders. Physical service capacity
-comes from the existing resource certificate for these operations, not a new timing model. -/
+/-!
+# Decoder traffic and resources of accepted extraction
+
+This module connects accepted source extraction to the actual decoder traffic and its resource bound
+(`source_payload`, `measured_payload`, `source_transfer_lower`). The same result covers fixed-latency and
+explicit-transfer decoders. Physical service capacity comes from the existing resource certificate for these
+operations, not a new timing model.
+-/
+
 namespace FormalRV.Compile.ExtractionDecoderResources
 open FormalRV.System.SysProg FormalRV.QParamSpecSys
 

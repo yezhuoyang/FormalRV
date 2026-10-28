@@ -5,7 +5,7 @@ A prior version of this note claimed the current circuit language "cannot expres
 author's multi-target CCX/CZ resource model on a real semantic object". **That was
 incorrect.** At the Logic level a multi-target Toffoli IS expressible today, with no new
 `BaseUnitary` constructor — it is now **BUILT and fully proved** in
-[`Loop1MultiTargetAND.lean`](Loop1MultiTargetAND.lean) (`loop1MultiTargetANDWrite : BaseCom`):
+`Loop1MultiTargetAND.lean` (`loop1MultiTargetANDWrite : BaseCom`):
 coherent off-diagonal `c_eval` semantics (branches may differ), cleanup ledger,
 well-typedness + concrete witness, and **same-object** `comRVecComponentwiseUpper`
 resources (literal `.t = 4` independent of #targets; measured uncompute 0 T; 1 CNOT/target;
@@ -27,7 +27,7 @@ Machine-checked companion: `Loop1PaperFaithfulGap.lean` (builds green, axiom-cle
 | Multi-window fold | `accumulating_fold_bridge` (RealModexpFold.lean:94) — generic in step/Inv/contribution | — (deferred to next task, as instructed) |
 | Deferred/shared vent (phase) model | `combinedPhaseF`, `sharedWordRelease` (MeasuredBabbushLookupAddShared.lean:277,296) | — its coherence `SharedReleasePerfectClear` is **OPEN** (see D) |
 | Diagonal phaseup channel technique | `splitPhaseLookup_diagonal` (SplitPhaseFixup.lean:669) — phase `(−1)^(ctrl∧F(addr))`, Gray/one-hot walks, CZ leaves Clifford/T-free | equating its `42` Gray-walk Toffoli count with the official code's `8` AND count — **incommensurable**, not a delta (C) |
-| **Multi-target Toffoli write (NEW, this task)** | [`loop1MultiTargetANDWrite`](Loop1MultiTargetAND.lean) — coherent off-diagonal `c_eval`, cleanup, well-typed, same-object `.t=4` resources | — (proves the Logic-level write IS expressible; retracts the old "not expressible" claim) |
+| **Multi-target Toffoli write (NEW, this task)** | `loop1MultiTargetANDWrite` — coherent off-diagonal `c_eval`, cleanup, well-typed, same-object `.t=4` resources | — (proves the Logic-level write IS expressible; retracts the old "not expressible" claim) |
 | Per-window returns-clean invariant | `LoopStepInv` / `LoopStepInv_step` (RealModexpLoop1.lean:313,325) | **basis-only** cleanup; not a density/coherent ledger |
 | Adaptive one-branch resource policy | `comRVecComponentwiseUpper` (BaseComResourceVector.lean:448) — componentwise-max at `meas` | — |
 
@@ -66,7 +66,7 @@ surgery unit (main.tex:1488). Lookup uncompute → X-measure ancillas → correc
 a **deferred** phaseup (main.tex:1563-1565).
 
 **Source cross-check — official Zenodo `facto/` read DIRECTLY** (`code.zip`, DOI
-10.5281/zenodo.15347487). ⚠ **Two incompatible Toffoli formulas coexist in the official code — a
+10.5281/zenodo.15347487). **Two incompatible Toffoli formulas coexist in the official code — a
 genuine unresolved inconsistency** (width convention or bug). Both are **preserved** (an earlier note
 of mine wrongly dismissed `black_box_costs` as "only a timing map" — it is not; it returns Toffoli
 counts):
@@ -120,13 +120,13 @@ implementation vs the paper formula — **not** same-object theorems, **not** im
 
 0. **~~Multi-target write is not expressible~~ — RETRACTED.** The multi-target Toffoli write IS
    expressible at the Logic level with the existing gate set (Gidney-AND ; CNOT-fanout ; measured
-   uncompute), now proved in [`Loop1MultiTargetAND.lean`](Loop1MultiTargetAND.lean) (coherent
+   uncompute), now proved in `Loop1MultiTargetAND.lean` (coherent
    off-diagonal semantics, cleanup, well-typed, same-object `.t = 4` resources). No new
    `BaseUnitary` constructor is required for Logic-level semantics or Toffoli/T counting.
 
 1. **The split power-product lookup — SYNTAX + full-object WELL-TYPEDNESS now BUILT; SEMANTICS/CLEANUP/RESOURCE still OPEN.**
    `splitLookup6Padded : BaseCom` is built in
-   [`SplitLookup6Def.lean`](../../Arithmetic/PowerProductLookup/SplitLookup6Def.lean) from named pieces
+   `SplitLookup6Def.lean` from named pieces
    (4+4 stored products, 1 constant + 14 one-sided writes, **49 cross writes from the literal
    `lowMonos × highMonos` Cartesian product**, reverse measured cleanup), with `splitLookup6Padded_wellTyped`
    and `crossStages_length = 49` (`#verify_clean`). The paper's `−w` saving comes from this two-half

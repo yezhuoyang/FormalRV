@@ -1,5 +1,16 @@
 import FormalRV.Shor.MainAlgorithm.QuantumAndContinuedFractions.QuantumPrimitives
 
+/-!
+# Order, modular exponentiation and the ported continued-fraction iteration
+
+This module defines the number-theoretic primitives of the SQIR Shor port: the multiplicative order
+`Order`, `modexp`, the continued-fraction iteration `cf_aux` with `ContinuedFraction`, its
+full-state version `cf_aux_full` and the Euclidean iteration `euclidean_iter`. It proves their
+unfolding lemmas (`cf_aux_zero`, `cf_aux_succ_pos`, `cf_aux_succ_zero`, `cf_aux_full_2_nondiv`,
+`cf_aux_full_3_nondiv2`), that `cf_aux` is the projection of `cf_aux_full`
+(`cf_aux_eq_cf_aux_full_proj`), and termination and stabilization (`cf_aux_full_terminate`,
+`cf_aux_terminate`, `eucl_iter_terminates`).
+-/
 
 namespace FormalRV.SQIRPort
 
@@ -30,18 +41,11 @@ def cf_aux : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat × Nat
 /-- One step of continued-fraction expansion: `(numerator, denominator)`
 of the `step`-th convergent of `o / m`.
 
-**Closed 2026-05-23 as a constructive def** (Phase 2 axiom #1, the
-only Phase 2 axiom in `Shor_correct_var`'s chain):
-Replaces the previous `axiom` with an explicit Euclidean-step
-recursion. Verified on small inputs: `ContinuedFraction k 5 3`
-gives convergents `(1,1), (2,1), (5,3)` matching `[1; 1, 2]` for `5/3`.
-
-**Note on spec**: this def's semantic correctness (does it actually
-return the k-th convergent of `o/m` for every k?) would be a Phase 3
-theorem to discharge `r_found_1`. Here we only replace the axiom with
-SOME computable function, eliminating it from the axiom hygiene of
-`Shor_correct_var`. The remaining `r_found_1` axiom abstracts over
-the semantics. -/
+An explicit Euclidean-step recursion: `ContinuedFraction k 5 3` gives
+the convergents `(1,1), (2,1), (5,3)`, matching `[1; 1, 2]` for `5/3`.
+That it returns the convergents of `o/m` is proved through the bridge
+to Mathlib's `GenContFract` (`cf_aux_full_matches_mathlib_strong`),
+which `r_found_1` uses. -/
 def ContinuedFraction (step o m : Nat) : Nat × Nat :=
   cf_aux (step + 1) o m 0 1 1 0
 
@@ -71,8 +75,7 @@ theorem cf_aux_succ_zero (n o p_prev p_curr q_prev q_curr : Nat) :
   show (if (0 : Nat) = 0 then (p_curr, q_curr) else _) = (p_curr, q_curr)
   rfl
 
-/-- **Full-state cf_aux** (Phase 3 r_found_1 infrastructure, added
-2026-05-24 tick 66): cf_aux that returns ALL FOUR state values
+/-- **Full-state cf_aux**: cf_aux that returns all four state values
 `(p_prev, p_curr, q_prev, q_curr)` at termination, rather than just
 `(p_curr, q_curr)`. Needed for the joint induction proof because the
 inductive step requires knowing BOTH the current AND previous convergent
@@ -100,8 +103,7 @@ theorem cf_aux_eq_cf_aux_full_proj (n o m p_prev p_curr q_prev q_curr : Nat) :
     · simp [h]
       exact ih _ _ _ _ _ _
 
-/-- **`cf_aux_full 2` unfold for non-divisible case** (Phase 3 r_found_1
-n=0 base case prep, added 2026-05-24 tick 72): explicit value when
+/-- **`cf_aux_full 2` unfold for non-divisible case**: explicit value when
 `m > 0` and `o % m ≠ 0`. Two cf_aux steps with the Euclidean transition
 fill the state to `(o/m, (m/(o%m))*(o/m)+1, 1, m/(o%m))`. -/
 theorem cf_aux_full_2_nondiv (o m : Nat) (h_m_pos : 0 < m)
@@ -114,8 +116,7 @@ theorem cf_aux_full_2_nondiv (o m : Nat) (h_m_pos : 0 < m)
   simp [h_mod]
   rfl
 
-/-- **`cf_aux_full 3` unfold for non-divisible chain** (Phase 3 r_found_1
-n=1 case prep, added 2026-05-24 tick 75): explicit value when both `o%m ≠ 0`
+/-- **`cf_aux_full 3` unfold for non-divisible chain**: explicit value when both `o%m ≠ 0`
 AND `m%(o%m) ≠ 0`. Three cf_aux steps fill the state. Matches mathlib's
 `(nums 1, nums 2, dens 1, dens 2)` for v = o/m by hand-verification of the
 conts_recurrence with b_0 = m/(o%m) and b_1 = (o%m)/(m%(o%m)). -/
@@ -134,8 +135,7 @@ theorem cf_aux_full_3_nondiv2 (o m : Nat) (h_m_pos : 0 < m)
   simp [h_mod2]
   rfl
 
-/-- **Euclidean iteration on `(o, m)` pairs** (Phase 3 r_found_1 helper,
-added 2026-05-24 tick 77): captures the state transition `(o, m) ↦
+/-- **Euclidean iteration on `(o, m)` pairs**: captures the state transition `(o, m) ↦
 (m, o % m)` that cf_aux performs in its recursive call. At iteration
 `k`, returns the k-th Euclidean iterate of the initial `(o, m)`. Stops
 if `m = 0` (terminated). -/
@@ -143,7 +143,7 @@ def euclidean_iter : Nat → Nat → Nat → Nat × Nat
   | 0, o, m => (o, m)
   | n+1, o, m => if m = 0 then (o, m) else euclidean_iter n m (o % m)
 
-/-- **cf_aux_full stabilizes when m_arg = 0** (added 2026-05-24):
+/-- **cf_aux_full stabilizes when m_arg = 0**:
 Structural property of cf_aux_full's recursion — once the m parameter hits 0,
 the function returns the current state unchanged regardless of remaining depth.
 
@@ -158,13 +158,13 @@ theorem cf_aux_full_terminate (n o p_prev p_curr q_prev q_curr : Nat) :
     show (if (0 : Nat) = 0 then (p_prev, p_curr, q_prev, q_curr) else _) = _
     rfl
 
-/-- **cf_aux stabilizes when m_arg = 0** (added 2026-05-24): the pair-output
+/-- **cf_aux stabilizes when m_arg = 0**: the pair-output
 version. Corollary of `cf_aux_full_terminate` + `cf_aux_eq_cf_aux_full_proj`. -/
 theorem cf_aux_terminate (n o p_prev p_curr q_prev q_curr : Nat) :
     cf_aux n o 0 p_prev p_curr q_prev q_curr = (p_curr, q_curr) := by
   rw [cf_aux_eq_cf_aux_full_proj, cf_aux_full_terminate]
 
-/-- **Euclidean iteration terminates** (added 2026-05-24): the standard
+/-- **Euclidean iteration terminates**: the standard
 Euclidean algorithm always reaches `.2 = 0` after at most `m` iterations
 (strict decrease of the second component). Concretely:
 `∃ j ≤ m, (euclidean_iter j o m).2 = 0`.

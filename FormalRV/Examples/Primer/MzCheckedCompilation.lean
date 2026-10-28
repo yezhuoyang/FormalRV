@@ -3,16 +3,22 @@ import FormalRV.QParamSpecPPM.CompilationClauses.CheckedCompilation
 import FormalRV.QParamSpecPPM.CompilationClauses.OutcomeTransfer
 import FormalRV.QParamSpecPPM.Surface.SourceRowSurface
 
-/-! The parsed Primer measurement/reset gadget through the full compilation checker.
-The exact source quantum proof is reused. Its optional source outcome proof names the actual
-parsed source row and actual source command; target outcomes follow by compiler correctness.
+/-!
+# Primer measurement/reset gadget through the compilation checker
 
-⚠ P8 v3 (2026-10-03): the artifact's `mz` row now prints `within ||Tr_anc(.)||_1 <= 2 * (L_mz)`
-and its two `=` outcomes as four relaxed one-sided bounds.  The checker below is the exact
-(noiseless) compilation checker, so its target is the exact row: `checkedTarget` is the source's
-`spec mz:` read in the artifact's definitions (`qppm_source_row_def`, the same four constants
-`qppm_compilation_def` declares), and `checkedTarget_transport` proves in the kernel that the row
-the artifact prints is that row transported with `mz`'s own logical-error term.
+This module runs the parsed Primer measurement/reset gadget through the full compilation checker. The
+exact source quantum proof is reused. Its optional source outcome proof names the actual parsed source
+row and actual source command; target outcomes follow by compiler correctness (`verified`,
+`outcome_conditions`, with the raw model `rawModel` and `raw_realizes`).
+
+## Exact and printed rows
+
+The artifact's `mz` row prints `within ||Tr_anc(.)||_1 <= 2 * (L_mz)` and its two `=` outcomes as four
+relaxed one-sided bounds. The checker here is the exact (noiseless) compilation checker, so its target
+is the exact row: `checkedTarget` is the source's `spec mz:` read in the artifact's definitions
+(`qppm_source_row_def`, the same four constants `qppm_compilation_def` declares), and
+`checkedTarget_transport` proves in the kernel that the row the artifact prints is that row transported
+with `mz`'s own logical-error term.
 -/
 
 set_option autoImplicit false

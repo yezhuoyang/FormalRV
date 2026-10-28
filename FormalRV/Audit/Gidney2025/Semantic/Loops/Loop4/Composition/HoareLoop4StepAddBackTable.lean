@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepMxTable
 
 /-!
-Fourth-loop step: the add-back sequence and the flag readout after the first readout, through
-their parsed rows, on the mixed readout output.
+# Fourth-loop step: add-back and flag readout after the first readout
+
+This module carries the fourth-loop step's add-back sequence and the flag readout after the first readout,
+through their parsed rows, on the mixed readout output. `addback_on_readout_matrix` admits every nonzero
+matrix entry of the first readout to the parsed add-back row, and `addback_after_lookup_readout` composes
+lookup, subtraction, readout and add-back through their parsed assertions.
 -/
 
 set_option autoImplicit false
@@ -20,7 +24,7 @@ open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells triple_of_blockAt)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareLoop1CopyCells (wordCells)
 open HoareUnloop3StepCells (fit_of_zeroBand)
 open HoareAddNoCarryLabels (addAct final_read final_rest)
@@ -150,7 +154,7 @@ theorem addback_after_readout_mixture (F : Nat) (c : Ctx) (v : String → Nat) (
     intro r hrange amp hreq
     have rlt : r < 2 := by
       change r < toN (SExpr.evalF ResourceProof.gDefs (F + 1) c (.lit 2)) at hrange
-      rwa [valN_toN (valN_lit ResourceProof.gDefs (F + 1) c 2)] at hrange
+      rwa [valN_toN (evalF_lit_any ResourceProof.gDefs (F + 1) c 2)] at hrange
     exact HoareModAddBackSource.at_from_child F _ _
       (HoareModAddBackDelta.reading_values c (addbackValues v) amp r hc) hr rlt hreq
       (callees ⟨r, rlt⟩ amp)
@@ -211,7 +215,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open HoareLoop4StepLowering
 open HoareAddNoCarryLabels (addAct final_carry final_rest)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open scoped BigOperators ComplexOrder
 
 /-- The subtraction assertion preserves the clean cells needed by the next add-back. -/
@@ -239,7 +243,7 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
       (k : Nat) (hk : k < v "f" + 1) : f (v "accBase" + (3 * k + 2)) = false := by
     have hh := hf _ (List.mem_append_left _ (List.mem_append_left _
       (List.mem_append_left _ (List.mem_append_left _ (List.mem_append_left _
-        ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))
+        ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))))
     simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hh
   have records (f : Nat → Bool) (hf : ∀ p ∈ L ++ recSub v, f p.1 = p.2)
       (k : Nat) (hk : k < v "f") : f (recordBase v + k) = false :=
@@ -266,13 +270,13 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
     intro p hp q hq
     have hq' := bounds q hq
     simp only [L, carryZ, flagC, recAB, recFix, flag, ModAddBackRow.flagW, fixSlot,
-      List.mem_append, mem_wordCells,
+      List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals try dsimp only
     all_goals omega
-  have output (f : Nat → Bool) (hf : ∀ p ∈ L ++ recSub v, f p.1 = p.2) :
+  have HoareLoop4Family.outputTemplate (f : Nat → Bool) (hf : ∀ p ∈ L ++ recSub v, f p.1 = p.2) :
       ∀ p ∈ L, addAct (v "accBase") (v "f" - 1) f p.1 = p.2 := by
     have hc (k : Nat) (hk : k ≤ (v "f" - 1) + 1) :
         f (v "accBase" + 3 * k + 2) = false := by
@@ -280,7 +284,7 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
     intro p hp
     have hf' := hf p (List.mem_append_left _ hp)
     simp only [L, carryZ, flagC, recAB, recFix, flag, ModAddBackRow.flagW, fixSlot,
-      List.mem_append, mem_wordCells,
+      List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, List.mem_singleton] at hp
     rcases hp with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe
     · simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using
@@ -291,7 +295,7 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
       rw [final_rest _ _ _ hc _ (by intro k hk; omega)]
       exact hf'
   exact HoareModAddSubActionConsume.row_on_cells F c _ _ _ _ hv hs
-    (L ++ recSub v) L hpre hL carry records output rs
+    (L ++ recSub v) L hpre hL carry records HoareLoop4Family.outputTemplate rs
     (fun q hlo hhi ↦ (HoareAddNoCarryCoherent.mem_recs _ _ _).mpr
       ⟨q - recordBase v, by omega, by omega⟩)
     (fun q hq ↦ by have := bounds q hq; omega) hd (subCmd v) row rho hin
@@ -315,7 +319,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop4StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ResourceProof (gDefs)
 open scoped ComplexOrder
 
@@ -382,7 +386,7 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
         · exfalso
           simp only [carryZ, flagC, recAB, recFix, flag, ModAddBackRow.flagW, fixSlot,
             List.mem_append,
-            mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hcore
+            FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hcore
           rcases hcore with (((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) <;>
             dsimp only at hpp' <;> omega
         · exact hExtraPP p hpe hpp'.1 hpp'.2
@@ -393,7 +397,7 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
     left
     simp only [L, carryZ, flagC, recAB, recFix, recSub, flag, ModAddBackRow.flagW, fixSlot,
       List.mem_append,
-      mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
     rcases hp' with ((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe) | ⟨k, hk, rfl⟩
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals
@@ -407,7 +411,7 @@ theorem mx_lookup_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx) (v : 
     have := bounds q hq
     simp only [L, carryZ, flagC, recAB, recFix, recSub, flag, ModAddBackRow.flagW, fixSlot,
       List.mem_append,
-      mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
+      FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, List.mem_singleton] at hp'
     rcases hp' with ((((⟨k, hk, rfl⟩ | rfl) | ⟨k, hk, rfl⟩) | rfl) | hpe) | ⟨k, hk, rfl⟩
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals try dsimp only
@@ -442,7 +446,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop4StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ResourceProof (gDefs)
 open scoped ComplexOrder
 
@@ -486,7 +490,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
 open HoareLoop4StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open scoped BigOperators
@@ -572,7 +576,7 @@ theorem addback_on_readout_matrix (F : Nat) (c : Ctx) (v : String → Nat) (h : 
     have carr (z : Bool) (k : Nat) (hk : k < v "f" + 1) :
         f' z (v "accBase" + (3 * k + 2)) = false := by
       have hs := hf z _ (List.mem_append_left _ (List.mem_append_left _
-        (List.mem_append_left _ ((mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
+        (List.mem_append_left _ ((FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mpr ⟨k, hk, rfl⟩))))
       simpa only [Nat.zero_testBit, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using hs
     have flag0 (z : Bool) : f' z (flag v) = false :=
       hf z _ (List.mem_append_left _ (List.mem_append_left _
@@ -630,7 +634,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open ResourceProof (gDefs)
 open HoareLoop4StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open scoped BigOperators
@@ -662,7 +666,7 @@ theorem addback_after_lookup_readout (F : Nat) (c : Ctx) (v : String → Nat) (h
     let outputTable : Nat → Nat := fun addr ↦ xorNN (v "f" + 1) (table addr)
       (AnfFold.anfFoldN (arrAt aenv "Tanf") (v "w4") (v "f" + 1)
         (v "tOff") addr (2 ^ (v "w4")))
-    let beta : Nat → ℂ := fun z ↦ (outputTable (mxAddress v z) : ℂ)
+    let beta : Nat → ℂ := fun z ↦ (outputTable (Loop4FirstReadoutGraph.address v z) : ℂ)
     let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
     let f := labelOf (v "dim")
     let b := fun i ↦ bitWord (fun k ↦ f i (v "accBase" + (3 * k + 1))) (v "f" + 1)
@@ -693,7 +697,7 @@ theorem addback_after_lookup_readout (F : Nat) (c : Ctx) (v : String → Nat) (h
   let outputTable : Nat → Nat := fun addr ↦ xorNN (v "f" + 1) (table addr)
     (AnfFold.anfFoldN (arrAt aenv "Tanf") (v "w4") (v "f" + 1)
       (v "tOff") addr (2 ^ (v "w4")))
-  let beta : Nat → ℂ := fun z ↦ (outputTable (mxAddress v z) : ℂ)
+  let beta : Nat → ℂ := fun z ↦ (outputTable (Loop4FirstReadoutGraph.address v z) : ℂ)
   let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
   let rho := c_eval (.useq (lookup1Cmd v aenv) (subCmd v))
     (superOf (v "dim") S a lab)

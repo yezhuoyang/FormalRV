@@ -1,45 +1,3 @@
-/-
-  FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
-  ─────────────────────────────────────────────────────
-  G2.1 — the REVERSIBLE Babbush lookup-add gate's GUARDED VALUE ROUND-TRIP.
-
-  This is the per-window value fact needed to weld the paper's Babbush QROM
-  (`2^w`-Toffoli/window) into the GE2021 correctness oracle, replacing the
-  costly non-Babbush unary lookup (`4w·2^w`/window).  The oracle's FOLD is
-  already lookup-agnostic (`WindowedCircuitCorrect.stepInv_stepT`); only the
-  per-window step's value round-trip must be re-established for the Babbush
-  gate — that is THIS file's deliverable.
-
-  ## The gate
-
-  `babbushLookupAdd nAddr nWord addr word anc root T addWidth q_start`
-      = read T[addr] into `word`     (`babbushQROMRead`, CX word-copies + CCX tree)
-      ; cuccaro `addWidth`-bit add    (`word` is the addend, augend at `q_start+2i+1`)
-      ; REVERSE the read              (`Gate.reverse`, cleans `word` AND the tree anc)
-
-  Placing the word register AT the cuccaro addend (`word j = q_start + 2j + 2`)
-  makes the read·add·unread compose exactly as `lookupAddAtOf` does — this is
-  the Babbush realization of the SAME `read; A.circuit; unread` skeleton the EH
-  window step (`expWindowStepOfAtMul`) consumes through `A.sumCorrect` /
-  `A.addendRestored`.
-
-  Contrast with `Shor/MeasUncomputeValue.lean` (the MEASURED `EGate` variant):
-  there the output word is HARD-CODED at stride-1 `outBase + j`, forcing `W = 1`
-  (a stride-1/stride-2 mismatch with the adder).  Here `word` is a free position
-  MAP, so we place it directly at the stride-2 addend — no `W = 1` restriction.
-  Also: the measured read is self-inverse (2nd read clears the addend by
-  `xor_self`), whereas the reversible read leaves the tree ancillas SET on the
-  selected path, so the uncompute genuinely needs `Gate.reverse`.
-
-  ## Deliverables
-    * `babbushLookupAdd_value_roundtrip` — the guarded crux: acc gains T[addr]
-      (mod 2^addWidth), `word` restored to 0, tree ancillas restored to 0.
-    * `WindowLookupAddSpec` + `babbushWindowLookupAddSpec` — the reusable
-      interface instance (value_step + clean + Toffoli count) so downstream
-      oracle proofs can be parametric in the lookup gadget.
-
-  Kernel-clean: no `sorry`/`admit`/`native_decide`/new axiom.
--/
 import FormalRV.Arithmetic.BabbushQROM.BabbushQROMLookupAdd
 import FormalRV.Arithmetic.BabbushQROM.BabbushQROMCorrect
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
@@ -47,7 +5,38 @@ import FormalRV.Arithmetic.Adder.Cuccaro
 import FormalRV.Shor.CFS.CoherentControl
 import FormalRV.Verifier.ProofGate
 
-namespace FormalRV.BQAlgo.BabbushQROM
+/-!
+# Guarded value round-trip of the reversible Babbush lookup-add gate
+
+This module proves the per-window value fact for the reversible Babbush lookup-add gate
+`babbushLookupAdd`, which reads `T[addr]` into `word` with `babbushQROMRead`, runs a Cuccaro add with
+`word` placed at the addend positions `q_start + 2j + 2`, and undoes the read with `Gate.reverse`. The
+headline `babbushLookupAdd_value_roundtrip` shows that under the clean-input guard
+`CleanBabbushLookupInput` the accumulator gains `T[addr]` modulo `2^addWidth` while `word` and the tree
+ancillas return to 0; it rests on `babbushQROMRead_addend_decode`, the `Avoids` lemmas for the read tree
+and the bridge `applyNat_avoids_overwriteOn`. It also defines the lookup-gadget interface
+`WindowLookupAddSpec` (value step, clean word and ancillas, Toffoli count) with the Babbush instance
+`babbushWindowLookupAddSpec`, so that windowed-oracle proofs can be parametric in the lookup gadget.
+
+## Role in the windowed oracle
+
+The fact lets the Babbush QROM (`2^w` Toffolis per window) replace the unary lookup
+(`4w·2^w` per window) in the GE2021 correctness oracle. The oracle's fold is already
+lookup-agnostic (`WindowedCircuitCorrect.stepInv_stepT`); only the per-window value round-trip
+has to be re-established for the Babbush gate. The augend sits at `q_start + 2i + 1`, and placing
+`word` at the Cuccaro addend makes read, add and unread compose exactly as in `lookupAddAtOf`,
+the same `read; A.circuit; unread` skeleton consumed through `A.sumCorrect` and `A.addendRestored`.
+
+## Contrast with the measured variant
+
+In `Shor/MeasUncomputeValue.lean` (the measured `EGate` read) the output word is fixed at stride 1,
+`outBase + j`, which forces one-bit words against the stride-2 adder. Here `word` is a free position
+map placed directly at the stride-2 addend, so there is no word-width restriction. The measured read
+is self-inverse (a second read XORs the same word in again and clears it), whereas the reversible
+read leaves the tree ancillas set on the selected path, so the uncompute needs `Gate.reverse`.
+-/
+
+namespace FormalRV.Arithmetic.BabbushQROM
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -55,42 +44,9 @@ open FormalRV.Shor.WindowedCircuit (toffoliCount)
 open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse applyNat_reverse_cancel)
 open FormalRV.CFS (Avoids applyNat_avoids applyNat_update_avoids wellTyped_avoids)
 
-/-! ## §0. `decodeReg` helpers.  `decodeReg_eq_mod_of_testBit`, `decodeReg_eq_zero` and
-`decodeReg_succ_eq` live beside `decodeReg` in `Arithmetic/Adder.lean` (namespace
-`FormalRV.BQAlgo`). -/
-
-/-- `decodeReg idx n f < 2^n`. -/
-theorem decodeReg_lt_two_pow (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
-    decodeReg idx n f < 2 ^ n := by
-  induction n with
-  | zero => simp [decodeReg]
-  | succ k ih =>
-    rw [decodeReg_succ_eq, pow_succ]
-    cases hb : f (idx k) <;> simp only [Bool.false_eq_true, if_true, if_false] <;> omega
-
-/-- **Decode determines the bits** (converse of `decodeReg_eq_mod_of_testBit`):
-bit `i` of `decodeReg idx n f` is the state bit at `idx i`. -/
-theorem decodeReg_testBit (idx : Nat → Nat) (n : Nat) (f : Nat → Bool)
-    (i : Nat) (hi : i < n) :
-    (decodeReg idx n f).testBit i = f (idx i) := by
-  induction n with
-  | zero => omega
-  | succ k ih =>
-    have hlt : decodeReg idx k f < 2 ^ k := decodeReg_lt_two_pow idx k f
-    rw [decodeReg_succ_eq]
-    by_cases hik : i = k
-    · subst hik
-      by_cases hb : f (idx i)
-      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_eq,
-            Nat.testBit_lt_two_pow hlt, hb]; rfl
-      · rw [if_neg hb, Nat.add_zero, Nat.testBit_lt_two_pow hlt]
-        cases hh : f (idx i)
-        · rfl
-        · exact absurd hh hb
-    · have hik' : i < k := by omega
-      by_cases hb : f (idx k)
-      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_gt hik', ih hik']
-      · rw [if_neg hb, Nat.add_zero, ih hik']
+/-! ## §0. `decodeReg` helpers.  `decodeReg_eq_mod_of_testBit`, `decodeReg_eq_zero`,
+`decodeReg_succ_eq`, `decodeReg_lt_two_pow` and `decodeReg_testBit` live beside `decodeReg` in
+`Arithmetic/Adder.lean` (namespace `FormalRV.Arithmetic`). -/
 
 /-! ## §1. The clean-input guard.
 
@@ -360,7 +316,7 @@ theorem reverse_wellTyped : ∀ (g : Gate) (d : Nat), Gate.WellTyped d g →
   | Gate.CCX _ _ _, _, h => h
   | Gate.seq g₁ g₂, d, h => ⟨reverse_wellTyped g₂ d h.2, reverse_wellTyped g₁ d h.1⟩
 
-/-- **★ G2.1 — the reversible Babbush lookup-add guarded VALUE ROUND-TRIP.**
+/-- **G2.1 — the reversible Babbush lookup-add guarded VALUE ROUND-TRIP.**
 
 Let `word j := q_start + 2j + 2` (the cuccaro addend register).  On a clean input
 (`hg` = `CleanBabbushLookupInput` with `decAddr f := decodeReg addr nAddr`), the
@@ -550,13 +506,13 @@ theorem babbushLookupAdd_value_roundtrip
     rw [houtput_off_aug _ hanc_not_aug, hrevcancel]
     exact hanc s hs
 
-/-! ## §6. DELIVERABLE 2 — the reusable window-lookup-add INTERFACE.
+/-! ## §6. The reusable window-lookup-add interface.
 
 A lightweight structure bundling exactly what the oracle's window step needs from
 a lookup-add gadget: the value round-trip (`value_step`), the register/ancilla
 clean-restore (`clean_word` / `clean_anc`), and the Toffoli count
-(`toffoli_count`).  Kept MINIMAL and general so BOTH the reversible Babbush gate
-(here) and the existing `lookupAddAtOf` can instantiate it in later rounds:
+(`toffoli_count`).  It is minimal and general, so that both the reversible Babbush
+gate and `lookupAddAtOf` can instantiate it; this file gives the Babbush instance:
 
 * `decAcc`/`decAddr` are the accumulator / address decoders;
 * `guard f` is the clean-input predicate;
@@ -582,13 +538,13 @@ structure WindowLookupAddSpec
   /-- Bridge to the shared `toffoliCount` API. -/
   toffoli_count : toffoliCount gate = toffoli
 
-/-- **★ The Babbush INSTANCE of `WindowLookupAddSpec`.**  The reversible Babbush
+/-- **The Babbush INSTANCE of `WindowLookupAddSpec`.**  The reversible Babbush
 lookup-add gadget with the word register at the cuccaro addend `q_start + 2j + 2`,
 address decoder `decodeReg addr nAddr`, accumulator decoder
 `decodeReg (fun i => q_start+2i+1) bits`, and guard = `CleanBabbushLookupInput`
 plus the layout side-conditions.  `value_step` / `clean_word` / `clean_anc` are
-the three conjuncts of `babbushLookupAdd_value_roundtrip`; `toffoli_count` is the
-already-proven `babbushLookupAdd_toffoliCount` (`= 2·(2^nAddr − 1) + 2·bits`). -/
+the three conjuncts of `babbushLookupAdd_value_roundtrip`; `toffoli_count` is
+`babbushLookupAdd_toffoliCount` (`= 2·(2^nAddr − 1) + 2·bits`). -/
 def babbushWindowLookupAddSpec
     (nAddr bits dim : Nat) (addr anc : Nat → Nat) (root : Nat) (T : Nat → Nat)
     (q_start : Nat) (hn : 0 < nAddr)
@@ -624,19 +580,19 @@ def babbushWindowLookupAddSpec
 
 /-! ## §7. Kernel-cleanliness certificates. -/
 
-#verify_clean FormalRV.BQAlgo.decodeReg_eq_mod_of_testBit
-#verify_clean FormalRV.BQAlgo.decodeReg_eq_zero
-#verify_clean FormalRV.BQAlgo.BabbushQROM.decodeReg_lt_two_pow
-#verify_clean FormalRV.BQAlgo.decodeReg_succ_eq
-#verify_clean FormalRV.BQAlgo.BabbushQROM.decodeReg_testBit
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbushQROMRead_addend_decode
-#verify_clean FormalRV.BQAlgo.BabbushQROM.leafCopyFrom_avoids
-#verify_clean FormalRV.BQAlgo.BabbushQROM.qromTree_avoids
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbushQROMRead_avoids
-#verify_clean FormalRV.BQAlgo.BabbushQROM.applyNat_avoids_overwriteOn
-#verify_clean FormalRV.BQAlgo.BabbushQROM.reverse_avoids
-#verify_clean FormalRV.BQAlgo.BabbushQROM.reverse_wellTyped
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbushLookupAdd_value_roundtrip
-#verify_clean FormalRV.BQAlgo.BabbushQROM.babbushWindowLookupAddSpec
+#verify_clean FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit
+#verify_clean FormalRV.Arithmetic.decodeReg_eq_zero
+#verify_clean FormalRV.Arithmetic.decodeReg_lt_two_pow
+#verify_clean FormalRV.Arithmetic.decodeReg_succ_eq
+#verify_clean FormalRV.Arithmetic.decodeReg_testBit
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbushQROMRead_addend_decode
+#verify_clean FormalRV.Arithmetic.BabbushQROM.leafCopyFrom_avoids
+#verify_clean FormalRV.Arithmetic.BabbushQROM.qromTree_avoids
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbushQROMRead_avoids
+#verify_clean FormalRV.Arithmetic.BabbushQROM.applyNat_avoids_overwriteOn
+#verify_clean FormalRV.Arithmetic.BabbushQROM.reverse_avoids
+#verify_clean FormalRV.Arithmetic.BabbushQROM.reverse_wellTyped
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbushLookupAdd_value_roundtrip
+#verify_clean FormalRV.Arithmetic.BabbushQROM.babbushWindowLookupAddSpec
 
-end FormalRV.BQAlgo.BabbushQROM
+end FormalRV.Arithmetic.BabbushQROM

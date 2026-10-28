@@ -1,6 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepContract
 
-/-! # The fourth-loop step source-row wrapper -/
+/-! # The fourth-loop step's command split and parsed cells
+
+This module splits the lowered fourth-loop step `command` into the prefix the fourth-loop modules
+speak about (`prefixCmd`: the copy, the first lookup and the arithmetic frame) and the eight
+statements after it (`suffix`); `regroup` shows the two readings have the same channel. It states
+the parsed `ensures` writer `HoareLoop4Family.outputTemplate` and the cells of the parsed `assumes` and `ensures`
+(`input_cells`, `output_cells`, `state_mem`, `addr_zero_mem`), and the context at the three
+binders' values (`withIAR`, `iar_values`, `fuel_iar`). -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -24,13 +31,13 @@ open HoareLoop4AdderReadout (recordBase nextBase next_base_value)
 open HoareLoop4LookupPrefix (tailBase tail_base_value kept extra)
 open HoareUnloop3StepCells (cellStep_of_coherent_blockAt_phase xorNN_cancel triple_conj
   exists_word mem_zeroBand_add fit_of_zeroBand zeroBand_one fit_of_word)
-open HoareUnloop3TopCells (pow3 xorNN_zero_left)
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells mem_map_range)
+open HoareUnloop3TopCells (pow3)
+open HoareTailRow (triple_lists fit_app satCells_append_iff mem_map_range)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder
 
-/-! ## §8 THE ROW -/
+/-! ## §8 The row -/
 
 /-- the eight statements after the prefix -/
 noncomputable def suffix (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) :
@@ -50,41 +57,28 @@ theorem regroup (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) (ρ : De
 
 /-! the parsed writers -/
 
-/-- the parsed `ensures` -/
-def output : Writer :=
-  (((((Writer.ketE (.mod (.add (.var "acc") lookupBody) (.var "trunc"))
-    (HoareLoop4Window.dataBand "accBase" (.add (.var "f") (.lit 1)))).tensor
-    (.ketE (.var "res")
-      (HoareLoop4Window.dataBand "resBase" (.mul (.var "W4") (.var "w4"))))).tensor
-    (.ketConst false (HoareLoop4Window.workBand false))).tensor
-    (.ketConst false HoareLoop4Window.addressBand)).tensor
-    (.ketConst false HoareLoop4Window.productBand)).tensor
-    (.ketConst false (HoareLoop4Window.workBand true))
-
-theorem binders_shape : gL4StepReq.binders = [("i", some (.var "P")), ("α", none)] := rfl
-
 theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hp : 0 < v "trunc") :
-    writerCells gDefs F c output =
+    writerCells gDefs F c HoareLoop4Family.outputTemplate =
       rail1 v (toN (SExpr.evalF gDefs F c stepAccumulatorExpr)) ++ resW v (v "res") ++
         rail0 v 0 ++ zeroBandCells (v "addrBase") (v "w4") ++ ppZ v ++
         wordCells (v "accBase" + 2) 3 (v "f" + 2) 0 := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs F c n
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
   have hacc : SExpr.evalF gDefs F c (.mod (.add (.var "acc") lookupBody) (.var "trunc")) =
       ((toN (SExpr.evalF gDefs F c stepAccumulatorExpr) : Nat) : ℂ) := by
     rw [step_accumulator_value F c v hv hp, toN_natCast]
     exact step_accumulator_value F c v hv hp
   have ac := HoareLoop4Window.data_cells F c v hv "accBase" _ _ (v "f" + 1) _
-    (valN_add _ _ _ _ _ _ _ (vv "f") (lit 1)) hacc
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "f") (lit 1)) hacc
   have re := HoareLoop4Window.data_cells F c v hv "resBase" _ _ (v "W4" * v "w4") (v "res")
-    (valN_mul _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
-  have va := valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
-  have vp := valN_add _ _ _ _ _ _ _ (vv "ppBase")
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "w4"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
+  have va := evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
+  have vp := evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "w4"))
   have vz := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "addrBase") va
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
-  simp only [output, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
+  simp only [HoareLoop4Family.outputTemplate, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
     HoareLoop4Window.addressBand, HoareLoop4Window.productBand, vz, pp, ac, re,
     Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, if_false, if_true,
     Nat.add_zero]
@@ -105,7 +99,7 @@ theorem state_mem (v : String → Nat) (r acc a : Nat) (p : Nat × Bool) :
 
 theorem addr_zero_mem (v : String → Nat) (p : Nat × Bool) :
     p ∈ addrC v 0 ↔ p ∈ zeroBandCells (v "addrBase") (v "w4") := by
-  simp only [addrC, mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
+  simp only [addrC, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, Nat.one_mul, Nat.zero_testBit]
 
 
 /-- the three binders' values -/

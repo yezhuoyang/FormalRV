@@ -1,22 +1,22 @@
-/-
-  FormalRV.Audit.GidneyEkera2021.Semantic.MulConst — `mulInPlaceConst` and `mulFromLowConst`.
-
-  ⚠⚠ **THE MATHEMATICS IS NOT HERE — IT IS SHARED, AND THAT IS THE POINT.**  `CainXu2026.prog`
-  declares these two blocks with the SAME `assumes`/`ensures` over a 13-gadget closure that is
-  IDENTICAL to this file's (measured; the one textual difference is a line break in `accYSwapG`'s
-  header).  `FormalRV.QParamSpec.Basis.MulConstBasis` carries the algorithm AND the row driver, so
-  this file is the second of two instantiations rather than the second of two copies.
-
-  ★ WHAT IS GE2021's, and all of it: the seven lowerings AT `geGadgets` — each one `rfl` checking
-  that `GE2021.prog` really defines that gadget with that body — and the two rows.
-
-  ⚠ THE FUEL LADDER IS NOT DECORATIVE.  `Circ.seq` consumes ONE fuel PER LEVEL (`elab_seq`), so a
-  three-statement body puts its first statement one fuel above the other two.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
-import FormalRV.QParamSpec.Basis.MulConstBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
+
+/-!
+# Lowerings of the GE2021 constant-multiplication gadgets at `geGadgets`
+
+This module checks, gadget by gadget, that `GE2021.prog` defines the constant-multiplication closure with
+the bodies the shared driver expects: each lowering is an `rfl` against the artifact at `geGadgets`
+(`cPrepMasked_lower`, `cPrepConst_lower`, `cxCascade_lower`, `accYSwapG_lower`, `ctrlAddConst_lower`,
+`mulAccConst_lower`, `mulAccConstLow_lower`, `mulFromLowConst_lower`). The algorithm and the row driver
+for `mulInPlaceConst` and `mulFromLowConst` live in `FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis`,
+shared with `CainXu2026.prog`, which declares the same two blocks with the same `assumes` and `ensures`
+over the same gadget closure; this module is GE2021's instantiation of that shared development.
+
+## Fuel
+
+`Circ.seq` consumes one fuel per level (`elab_seq`), so a three-statement body puts its first statement
+one fuel above the other two; the fuel offsets in the lowerings follow that ladder.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -35,9 +35,9 @@ open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 `cPrepMasked`, AT `geGadgets`
+/-! ## §1 `cPrepMasked`, at `geGadgets`
 
-★ `CainXu2026.prog`'s lane has this in `Semantic/Prep.lean` because it has a ROW for the block;
+`CainXu2026.prog`'s lane has this in `FormalRV/Audit/CainXu2026/Semantic/Preparation/Prep.lean` because it has a ROW for the block;
 `GE2021.prog` does not declare a `cPrepMasked` spec, so its lowering lives here, with its only
 consumer. -/
 
@@ -51,7 +51,7 @@ theorem cPrepMasked_lower {aenv : ArrEnv} (dim ctrlIdx addBase cst n F : Nat) (e
                    else Com.cskip)) Com.cskip) :=
   cPrepMasked_lower_gen geGadgets dim ctrlIdx addBase cst n F env venv rfl
 
-/-- ★ `cPrepConst`, the unconditional twin.  `GE2021.prog` declares no spec for it either, so
+/-- `cPrepConst`, the unconditional twin.  `GE2021.prog` declares no spec for it either, so
 its lowering lives here too — `cosetPrepFromZero` reaches it through `addConstInto`. -/
 theorem cPrepConst_lower {aenv : ArrEnv} (dim addBase cst n F : Nat) (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 4) env
@@ -63,14 +63,14 @@ theorem cPrepConst_lower {aenv : ArrEnv} (dim addBase cst n F : Nat) (env venv :
                    else Com.cskip)) Com.cskip) :=
   cPrepConst_lower_gen geGadgets dim addBase cst n F env venv rfl
 
-/-! ## §2 THE SIX LOWERINGS, AT `geGadgets`
+/-! ## §2 The six lowerings, at `geGadgets`
 
-★ Read bottom-up, each `rfl` checks one gadget's body against the artifact:
+Read bottom-up, each `rfl` checks one gadget's body against the artifact:
 `cxCascade` → `accYSwapG`; `cPrepMasked` + `relocAdder` → `ctrlAddConst` → `mulAccConst` /
 `mulAccConstLow`; and those three → `mulInPlaceConst` / `mulFromLowConst`. -/
 
 set_option maxHeartbeats 1000000 in
-/-- ★ one `CX` cascade at stride one. -/
+/-- one `CX` cascade at stride one. -/
 theorem cxCascade_lower {aenv : ArrEnv} (dim m cB tB F : Nat) (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 3) env
         (Circ.call "cxCascade" [GExpr.lit m, GExpr.lit 1, GExpr.lit cB, GExpr.lit 1,
@@ -88,7 +88,7 @@ theorem cxCascade_lower {aenv : ArrEnv} (dim m cB tB F : Nat) (env venv : List (
   exact toBaseCom_cascCom geGadgets dim cB tB m F env venv
 
 set_option maxHeartbeats 1000000 in
-/-- ★ three cascades — the XOR swap.  ⚠ `F+4` for the first, `F+3` for the other two: that is
+/-- three cascades — the XOR swap.  `F+4` for the first, `F+3` for the other two: that is
 `elab_seq`'s one-fuel-per-level, visible. -/
 theorem accYSwapG_lower {aenv : ArrEnv} (dim bits aB yB F : Nat) (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 6) env
@@ -116,7 +116,7 @@ theorem accYSwapG_lower {aenv : ArrEnv} (dim bits aB yB F : Nat) (env venv : Lis
     (cxCascade_lower dim bits aB yB F env venv)
 
 set_option maxHeartbeats 1000000 in
-/-- ★ prep, add, unprep. -/
+/-- prep, add, unprep. -/
 theorem ctrlAddConst_lower {aenv : ArrEnv} (dim bits cst ctl accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 12) env
@@ -144,7 +144,7 @@ theorem ctrlAddConst_lower {aenv : ArrEnv} (dim bits cst ctl accBase addBase F :
     (cPrepMasked_lower dim ctl addBase cst bits (F + 5) env venv)
 
 set_option maxHeartbeats 2000000 in
-/-- ★ the multiply-accumulate loop.  ⚠ The cell's SECOND and THIRD arguments are expressions in the
+/-- the multiply-accumulate loop.  The cell's SECOND and THIRD arguments are expressions in the
 trip variable; `elabAt` literalises arguments before substituting, so the expression form and the
 literal form are the SAME elaboration and the bridge is `rfl`. -/
 theorem mulAccConst_lower {aenv : ArrEnv} (dim bits cst srcBase accBase addBase F : Nat)
@@ -183,7 +183,7 @@ theorem mulAccConst_lower {aenv : ArrEnv} (dim bits cst srcBase accBase addBase 
   simp only [Nat.zero_add]
 
 set_option maxHeartbeats 2000000 in
-/-- ★ the same loop, `low` trips.  ⚠ `GE2021.prog` keeps `mulAccConstLow` a SEPARATE gadget
+/-- the same loop, `low` trips.  `GE2021.prog` keeps `mulAccConstLow` a SEPARATE gadget
 from `mulAccConst` (its own comment says so), and at the circuit level they are — but the invariant
 is `macCom` at a different trip count, so nothing is proved twice. -/
 theorem mulAccConstLow_lower {aenv : ArrEnv} (dim bits low cst srcBase accBase addBase F : Nat)
@@ -223,7 +223,7 @@ theorem mulAccConstLow_lower {aenv : ArrEnv} (dim bits low cst srcBase accBase a
   simp only [Nat.zero_add]
 
 set_option maxHeartbeats 4000000 in
-/-- ★★★★★★ **`mulFromLowConst`'s PARSE IS `mipCom` AT `T = low`.**  The ONLY difference from the
+/-- **`mulFromLowConst`'s PARSE IS `mipCom` AT `T = low`.**  The ONLY difference from the
 theorem above {aenv : ArrEnv} is the first stage's trip count — which is exactly what the two blocks differ by. -/
 theorem mulFromLowConst_lower {aenv : ArrEnv} (dim bits low cst cstInv regBase accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
@@ -266,13 +266,4 @@ theorem mulFromLowConst_lower {aenv : ArrEnv} (dim bits low cst cstInv regBase a
     (accYSwapG_lower dim bits regBase accBase (F + 8) env venv)
     (mulAccConst_lower dim bits ((2 ^ bits - cstInv) % 2 ^ bits) regBase accBase addBase F env venv)
 
-/-! ## §3 THE TWO ROWS
-
-★ Both are the shared driver at `geDefs`.  The `rfl`s check that `GE2021.prog`'s writers
-really are the shape the driver expects; the pins are the ordinary band-endpoint evaluations. -/
-
-/-! ## §4 THE TWO HALVES MEET -/
-
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
-
--- reparse-2026-08-29

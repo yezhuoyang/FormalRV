@@ -1,12 +1,16 @@
 import FormalRV.Shor.EkeraHastad.EkeraHastad
-import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.Verifier.ProofGate
 import Mathlib.Tactic.NormNum
 
 /-!
-The balanced-residue test written in the audit sources denotes the analytic
-`EHGoodPair` predicate. These are evaluator lemmas for existing specification
-syntax; no probability model or expression evaluator is introduced here.
+# The audit sources' balanced-residue test as `EHGoodPair`
+
+This module shows that the balanced-residue test written in the audit sources denotes the analytic
+`EHGoodPair` predicate: `bmodAbs_nat_eq_abs_cresid`, `evalF_bmodAbs`, `bmodAbs_goodPair_iff`,
+`holds_bmodAbs_goodPair_iff`, `holds_bmodAbs_nonzero_goodPair_iff` and, for `nonzeroGoodPairTest`,
+`holds_nonzeroGoodPairTest_iff`. These are evaluator lemmas for the specification syntax; no probability
+model or expression evaluator is introduced here.
 -/
 
 set_option autoImplicit false

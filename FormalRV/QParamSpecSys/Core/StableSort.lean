@@ -1,9 +1,14 @@
 import Mathlib.Data.List.Sort
 import FormalRV.Verifier.ProofGate
 
-/-! Replace quadratic certificate ordering without changing tie order. Timestamp comparison is
-only a total preorder: different operations can have equal keys. Antisymmetric-sort uniqueness
-does not apply. The proof below uses the stable insertion position of Lean's merge sort.
+/-!
+# Stable sorting for certificate ordering
+
+This module replaces quadratic certificate ordering without changing tie order. Timestamp comparison is
+only a total preorder, so different operations can have equal keys and antisymmetric-sort uniqueness
+does not apply; the proof uses the stable insertion position of Lean's merge sort
+(`merge_eq_insertion`). `sort`, `fastSort`, `byTime` and `byTimeRank` are the sorts, with `sort_eq`,
+`byTime_eq` and `byTimeRank_eq`, and `tied_events` checks a tie.
 -/
 namespace FormalRV.QParamSpecSys.StableSort
 set_option autoImplicit false

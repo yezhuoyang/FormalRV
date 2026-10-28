@@ -1,9 +1,16 @@
-import FormalRV.Compile.Lowering.Walk.EffectInference
+import FormalRV.Compile.Lowering.Walk.Effect.EffectInference
 import FormalRV.Compile.Lowering.Calls.CallReturn
 
-/-! Namespace-wide barriers for recursive record exports. Such an export has no source index
-or target band that a caller may use. Its barrier survives argument substitution and record
-rebasing, while a newer definite write can establish a usable binding above it. -/
+/-!
+# Namespace-wide barriers for recursive record exports
+
+This module defines namespace-wide barriers for recursive record exports (`Export`, `barriers`): such an
+export has no source index or target band that a caller may use, and `resolve` fails on it. The barrier
+survives argument substitution and record rebasing (`rebase_barriers`, `rebase_unknown`), while a newer
+definite write can establish a usable binding above it (`newer_write`). `known_resolve`, `barrier_lookup`,
+`selector_origin` and `inferred_selector` relate resolution to the symbolic record lookup.
+-/
+
 namespace FormalRV.Compile.OpaqueRecords
 
 open FormalRV.QParamPPM

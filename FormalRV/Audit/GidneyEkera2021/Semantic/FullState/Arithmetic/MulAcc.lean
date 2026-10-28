@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.ConstAdd
 
+/-!
+# Full-state rows of `mulAccConst` and `mulAccConstLow`
+
+This module parses the `mulAccConst` and `mulAccConstLow` gadgets of `GE2021.prog` and proves their rows
+from the `ctrlAddConst` row only. Trip `i` adds `bit(x, i) * (cst * 2^i mod 2^bits)` into the
+accumulator through one `ctrlAddConst` call; the loop is `PairAction.rangeOn` over that call's row, and
+the arithmetic is `mac_fold` over the spec words. The exported results are `mac_parsedCall`,
+`mac_rowAction`, `macl_parsedCall` and `macl_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -56,7 +66,7 @@ theorem mac_fold {bits cst src acc : Nat} (hsrc : src + bits ≤ acc) (w : Nat) 
     rw [getRegN_succ]
     exact mac_mod _ _ _ _ _
 
-/-- ★ `low` trips of `ctrlAddConst` rows add `cst * (x mod 2^low)` into the accumulator. -/
+/-- `low` trips of `ctrlAddConst` rows add `cst * (x mod 2^low)` into the accumulator. -/
 theorem mac_loop {dim bits cst src acc add : Nat} (L : Layout dim bits acc add)
     (hsrc : src + bits ≤ acc) (low : Nat) (hlow : low ≤ bits) (Cm : Nat → BaseCom dim)
     (hcells : ∀ k, k < low → PairAction (Cm k) (fun z ↦ setRegN z add (bits + 1) 0)
@@ -143,7 +153,7 @@ theorem macQ_value (F : Nat) (c : Ctx) {bits cst src acc add len z : Nat} (We : 
       (addConstN bits (cst * getRegN z src len) acc (setRegN z add (bits + 1) 0) : ℂ) :=
   addConst_value newDefs new_addConst_lookup new_setReg_lookup new_getReg_lookup F _
     _ _ _ _ bits _ acc _ (valN_var _ _ _ _ _ hb)
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hc)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hc)
       (getReg_value newDefs new_getReg_lookup (F + 1) _ _ _ _ z src len
         (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ hs) (hw _)))
     (valN_var _ _ _ _ _ ha) (zeroP_value (F + 1) _ hz hb hd)
@@ -162,11 +172,11 @@ theorem mac_geom (F : Nat) (c : Ctx) {dim bits cst src acc add : Nat}
   have va := valN_var newDefs F c _ _ (hc.get "accBase" acc)
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
-  exact ⟨⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-      (valN_lit _ _ _ _)) vm h4⟩,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vs vb) va h2⟩
+  exact ⟨⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd h3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+      (evalF_lit_any _ _ _ _)) vm h4⟩,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vs vb) va h2⟩
 
 theorem mac_req (F : Nat) (c : Ctx) {dim bits cst src acc add : Nat}
     (hc : Binds c (macBinds dim bits cst src acc add)) (G : MacGeom dim bits src acc add) :
@@ -177,11 +187,11 @@ theorem mac_req (F : Nat) (c : Ctx) {dim bits cst src acc add : Nat}
   have va := valN_var newDefs F c _ _ (hc.get "accBase" acc)
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb G.L.positive,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vs vb) va G.hsrc,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd G.L.sep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-      (valN_lit _ _ _ _)) vm G.L.fits⟩
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb G.L.positive,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vs vb) va G.hsrc,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd G.L.sep,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+      (evalF_lit_any _ _ _ _)) vm G.L.fits⟩
 
 structure MaclGeom (dim bits low src acc add : Nat) : Prop where
   G : MacGeom dim bits src acc add
@@ -198,11 +208,11 @@ theorem macl_geom (F : Nat) (c : Ctx) {dim bits low cst src acc add : Nat}
   have va := valN_var newDefs F c _ _ (hc.get "accBase" acc)
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
-  exact ⟨⟨⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-      (valN_lit _ _ _ _)) vm h4⟩,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vs vb) va h2⟩,
+  exact ⟨⟨⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd h3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+      (evalF_lit_any _ _ _ _)) vm h4⟩,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vs vb) va h2⟩,
     le_of_holds _ _ _ _ _ _ _ vl vb h0⟩
 
 theorem macl_req (F : Nat) (c : Ctx) {dim bits low cst src acc add : Nat}
@@ -216,12 +226,12 @@ theorem macl_req (F : Nat) (c : Ctx) {dim bits low cst src acc add : Nat}
   have va := valN_var newDefs F c _ _ (hc.get "accBase" acc)
   have vd := valN_var newDefs F c _ _ (hc.get "addBase" add)
   have vm := valN_var newDefs F c _ _ (hc.get "dim" dim)
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb G.G.L.positive,
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb G.G.L.positive,
     holds_le _ _ _ _ _ _ _ vl vb G.hlow,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vs vb) va G.G.hsrc,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd G.G.L.sep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-      (valN_lit _ _ _ _)) vm G.G.L.fits⟩
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vs vb) va G.G.hsrc,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd G.G.L.sep,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+      (evalF_lit_any _ _ _ _)) vm G.G.L.fits⟩
 
 /-- the trip-`k` call of both loops, from the `ctrlAddConst` row -/
 theorem mac_cells (F dim bits cst src acc add : Nat) (c : Ctx) (aenv : ArrEnv)
@@ -277,7 +287,7 @@ theorem mac_unroll (F bits cst src acc add : Nat) (aenv : ArrEnv) (env : VarEnv)
   simp only [Nat.zero_add]
   exact hlow k
 
-/-- ★★ **`mulAccConst` FROM THE `ctrlAddConst` ROW.** -/
+/-- **`mulAccConst` FROM THE `ctrlAddConst` ROW.** -/
 theorem mac_parsedCall (F dim bits cst src acc add : Nat) (c : Ctx)
     (hc : Binds c (macBinds dim bits cst src acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -335,7 +345,7 @@ theorem mac_rowAction (F dim bits cst src acc add : Nat) (c : Ctx)
         (fun _ ↦ valN_var _ _ _ _ _ (h.get "bits" bits)))
     (fun g ↦ mac_req _ _ (hc.amp g) G) hrow
 
-/-- ★★ **`mulAccConstLow` FROM THE `ctrlAddConst` ROW.** -/
+/-- **`mulAccConstLow` FROM THE `ctrlAddConst` ROW.** -/
 theorem macl_parsedCall (F dim bits low cst src acc add : Nat) (c : Ctx)
     (hc : Binds c (maclBinds dim bits low cst src acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

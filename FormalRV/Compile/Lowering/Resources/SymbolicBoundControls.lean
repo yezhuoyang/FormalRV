@@ -1,5 +1,17 @@
 import FormalRV.Compile.Lowering.Resources.SymbolicBoundWalk
 
+/-!
+# Controls for the symbolic loop-bound walk
+
+This module runs `boundOver` from `SymbolicBoundWalk` on fixed index expressions and checks each result
+by `decide +kernel`. The accepted cases give an envelope for a zero denominator
+(`zero_denominator_envelope`), a remainder by a positive modulus (`positive_modulus_envelope`), a
+symbolic modulus (`symbolic_modulus_accepts`) and a table read over a finite prefix
+(`table_prefix_envelope`). The refused cases are an endpoint that captures the loop variable
+(`captured_endpoint_refused`) and a power with a variable exponent (`variable_power_refused`,
+`zero_base_variable_power_refused`).
+-/
+
 namespace FormalRV.Compile.SymbolicBoundControls
 
 open FormalRV.QEC.Parametric (IdxExpr)

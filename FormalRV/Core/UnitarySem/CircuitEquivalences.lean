@@ -1,5 +1,14 @@
-/- UnitarySem — Part4 (re-export shim part; same namespace, opens de-duplicated). -/
 import FormalRV.Core.UnitarySem.UnitarySemantics
+
+/-!
+# Single-qubit circuit equivalences
+
+This module translates SQIR's `Equivalences.v` for single-qubit gates: out-of-range gates evaluate to zero
+(`X_ill_typed`, ..., `CNOT_ill_typed_control`, `SWAP_ill_typed_left`), the Paulis and H are involutions (`X_X_id`,
+`H_H_id`), H conjugates Z and X (`H_comm_Z`, `H_comm_X`), and Rz rotations compose, invert and are periodic
+(`rotation_Rz_compose`, `Rz_neg_id`, `Rz_2pi_id`, `Rz_periodic`). It identifies Rz at special angles with the named
+gates (`Rz_pi_eq_Z`, `Rz_pi_div_two_eq_S`, `Rz_pi_div_four_eq_T`, ...) and proves `T_T_eq_S` and `S_S_eq_Z`.
+-/
 
 namespace FormalRV.Framework
 open Matrix Complex
@@ -7,8 +16,7 @@ open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 
 /-! ## Circuit-equivalence theorems (translation of SQIR Equivalences.v)
 
-    All proofs depend on `pad_u_mul_pad_u` (currently sorried). Once that
-    helper is filled, these become unconditionally true. -/
+    All proofs depend on `pad_u_mul_pad_u` (`GateMatricesAndPadding`). -/
 
 open BaseUCom in
 /-- `uc_eval (X q) = 0` when q is out of dim range. SQIR `X_ill_typed`. -/

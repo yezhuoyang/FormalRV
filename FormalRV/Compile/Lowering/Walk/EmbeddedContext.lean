@@ -1,8 +1,15 @@
-import FormalRV.Compile.Lowering.Walk.LocalLoweringContext
-import FormalRV.Compile.Execution.DynamicReplay
+import FormalRV.Compile.Lowering.Walk.Local.LocalLoweringContext
+import FormalRV.Compile.Execution.Dynamic.DynamicReplay
 
-/-! Enter and leave a source embedding without changing ancilla or record namespaces.
-Every replay exit has an entry; an empty input cannot manufacture branch cursors. -/
+/-!
+# Entering and leaving a source embedding
+
+This module enters and leaves a source embedding without changing ancilla or record namespaces:
+`Config.embedded` shifts the configuration, and `Invariant.embedded` and `Invariant.unembedded` carry the
+local lowering invariant in and out. Every replay exit has an entry: `DynamicReplay.Plan.empty` and
+`DynamicReplay.Plan.origin` show that an empty input cannot manufacture branch cursors.
+-/
+
 namespace FormalRV.Compile
 
 open FormalRV.QParamPPM FormalRV.QEC.Parametric

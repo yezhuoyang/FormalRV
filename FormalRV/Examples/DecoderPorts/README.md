@@ -64,7 +64,7 @@ symbolic loop composition, not replay of the large GE2021 reference trace.
 Run the [VM regression](../../../ftq_vm/test_decoder_ports.py) from the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_decoder_ports
+python3 -m unittest ftq_vm.test_decoder_ports
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

@@ -80,7 +80,7 @@ theorem rs_vr (k t : Nat) : rs (L.vr R k t) = rs L.v := by
   unfold rs; simp (disch := decide) only [vr_ne]
 
 theorem pW_vr (k t : Nat) : pW (L.vr R k t) = pW L.v := by
-  unfold pW l2W l3W l4W u3W recordStride
+  unfold pW l2W Gidney2025.HoareLoop3Coherent.spanN Gidney2025.HoareUnloop3RecordSource.fourthWidth u3W recordStride
   simp (disch := decide) only [vr_ne]
 
 theorem rb_vr (k t : Nat) : rb (L.vr R k t) = R.rb3 + (k * R.Lp + t) * rs L.v := by
@@ -226,7 +226,7 @@ theorem mlab_rec_clean (z e : Nat) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Na
   rw [if_neg (by omega), if_pos (Or.inr (Or.inr (Or.inr h)))]
 
 include LG RG in
-/-- ★ at lane `k`'s rest, the one-prime label at `vr k t` read over the master label's own bits,
+/-- at lane `k`'s rest, the one-prime label at `vr k t` read over the master label's own bits,
 holding lane `k`'s dlog word and an accumulator word `e'`, is the master label with the
 accumulator word `e'` -/
 theorem oneLab_mlab (k : Nat) (hk : k < L.K) (z y e e' d : Nat) (x0 : Nat → Nat) (jv : Nat → Nat)
@@ -336,13 +336,13 @@ theorem words_mlab (k : Nat) (hk : k < L.K) (z y e : Nat) (x0 : Nat → Nat) (jv
     rw [if_pos h3, if_pos (show (L.v "accBase" + 1 + 3 * c - L.v "accBase") % 3 = 1 ∧
       (L.v "accBase" + 1 + 3 * c - L.v "accBase") / 3 < L.v "f" + 1 by omega)]
     congr 1; omega
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ (fun c ↦ y.testBit c) _ hY,
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ (fun c ↦ e.testBit c) _ hE,
-    HoareLoop4StepCells.bitWord_testBit_mod, HoareLoop4StepCells.bitWord_testBit_mod,
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun c ↦ y.testBit c) _ hY,
+    FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun c ↦ e.testBit c) _ hE,
+    Gidney2025.HoareUnloop3StepCells.bitWord_testBit_mod, Gidney2025.HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt he]
 
 include LG RG in
-/-- ★ the rest's input label at a master label is the master label, when lane `k` holds the first
+/-- the rest's input label at a master label is the master label, when lane `k` holds the first
 loop's output word -/
 theorem rIn_mlab (TB : Tables) (aenv : ArrEnv) (k : Nat) (hk : k < L.K)
     (hp : 2 ≤ TB.pr (k * R.Lp + t)) (z y e : Nat) (x0 : Nat → Nat) (jv : Nat → Nat)
@@ -359,16 +359,16 @@ theorem rIn_mlab (TB : Tables) (aenv : ArrEnv) (k : Nat) (hk : k < L.K)
   exact oneLab_mlab L LG R t RG tanf k hk z y e e _ x0 jv hd hdD q hq
 
 include LG RG in
-/-- ★ the rest's output label at a master label is the master label with the accumulator word
+/-- the rest's output label at a master label is the master label with the accumulator word
 moved by the prime's contributions, when lane `k` holds the next prime's dlog word -/
 theorem rOut_mlab (TB : Tables) (k : Nat) (hk : k < L.K) (z y e : Nat) (x0 : Nat → Nat)
     (jv : Nat → Nat) (hd : dl (L.vk k) tanf (jv k) (x0 k) y = dAf1 TB (L.vr R k t) y) (q : Nat)
     (hq : q < L.v "dim") :
-    rOut TB (L.vr R k t) (bitWord (L.mlab tanf (L.spE z e) x0 y jv none) (L.v "dim"), (y, e)) q =
+    outLabel TB (L.vr R k t) (bitWord (L.mlab tanf (L.spE z e) x0 y jv none) (L.v "dim"), (y, e)) q =
       L.mlab tanf (L.spE z ((e + accSum TB (L.vr R k t)
         (TB.gr (k * R.Lp + t) ^ dAf1 TB (L.vr R k t) y % TB.pr (k * R.Lp + t)) (L.v "W4")) %
           L.v "trunc")) x0 y jv none q := by
-  unfold rOut
+  unfold outLabel
   simp only [L.vr_i]
   simp (disch := decide) only [L.vr_ne]
   exact oneLab_mlab L LG R t RG tanf k hk z y e _ _ x0 jv hd

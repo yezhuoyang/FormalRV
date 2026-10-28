@@ -1,10 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutGraphWeights
 import FormalRV.QParamSpec.Hoare.Physical
 
-/-! Uniform physical readout weights for coherent graph families with repeated indices.
-Coincident labels are allowed; the retained labels must distinguish the input states.
-Normalization comes from the maintained ValidState judgment, not a new assumption
-about arbitrary amplitude tables or a weakened probability claim. -/
+/-!
+# Uniform physical readout weights with repeated indices
+
+This module proves uniform physical readout weights for coherent graph families with repeated indices
+(`family_trace`, `relative_weight`, `uniform_weight`). Coincident labels are allowed; the retained labels
+must distinguish the input states. Normalization comes from the maintained `ValidState` judgment, not from a
+new assumption about arbitrary amplitude tables or a weakened probability claim.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -39,7 +43,7 @@ theorem family_trace (dim W base stride cb : Nat)
       unfold phase
       apply Finset.prod_congr rfl
       intro k hk
-      rw [FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim (f x) (f y) he
+      rw [funbool_to_nat_agree dim (f x) (f y) he
         (base + stride * k) (hdata k (Finset.mem_range.mp hk))]
     simp only [if_pos he, mul_one, hphase, StarMul.star_mul, phase_star]
     calc

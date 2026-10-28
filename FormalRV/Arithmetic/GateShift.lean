@@ -1,26 +1,22 @@
-/-
-  FormalRV.Arithmetic.GateShift — relabel every qubit of a `Gate` by a constant base offset `+b`,
-  with the transport law for `Gate.applyNat`, count-invariance, and the disjointness frame.
-
-  A general reusable utility for placing a circuit at an arbitrary base in a wider register (the
-  qubit-index analogue of the `Adder`'s `q_start` parameter, but for ANY `Gate`).  Its purpose here
-  is the CFS multi-register fold: `shiftGate (j·width) residueGate` puts residue register `j` at its
-  own disjoint base, and the transport law lets `residueGate_verified` (proven at base 0) carry to
-  every base — "reuse-via-transport", no re-derivation of the windowed multiplier internals.
-
-  Key lemmas:
-    * `applyNat_shiftGate` — the shifted gate, at index `i ≥ b`, acts like `g` on the down-shifted
-      register `(·+b)`; at `i < b` it is the identity.
-    * `tcount_shiftGate`   — relabeling preserves the T/Toffoli count.
-    * `shiftGate_frame`    — the shifted gate fixes every qubit below `b` (left disjointness).
--/
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Arithmetic.GateToUCom
 import FormalRV.Core.UnitaryOps
 
+/-!
+# Constant-offset qubit relabelling of a `Gate`
+
+This module defines `shiftGate b`, which relabels every qubit index of a `Gate` by `+b`, so that any
+circuit proved at base 0 can be placed at an arbitrary base of a wider register. Its use here is the CFS
+multi-register fold, where `shiftGate (j·width) residueGate` puts residue register `j` at its own disjoint
+base. The transport law `applyNat_shiftGate` says the shifted gate acts at `i ≥ b` as `g` on the
+down-shifted register `(·+b)` and is the identity below `b` (`shiftGate_frame`, `applyNat_shiftGate_at`).
+It also proves `tcount_shiftGate`, `shiftGate_wellTyped`, the freshness lemma
+`is_fresh_toUCom_shiftGate_below` and the input-locality lemma `applyNat_congr_lt`.
+-/
+
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 open FormalRV.Framework.BaseUCom (is_fresh)
 open Function (update)
 
@@ -135,44 +131,5 @@ theorem is_fresh_toUCom_shiftGate_below {dim : Nat} (b q : Nat) (h0 : 0 < q) (hq
       exact FormalRV.Framework.BaseUCom.fresh_CCX_mp q (a + b) (c + b) (d + b)
         (by omega) (by omega) (by omega)
   | seq g₁ g₂ ih₁ ih₂ => exact ⟨ih₁, ih₂⟩
-
-/-- **Input locality.**  A `dim`-well-typed gate's action on every qubit `< dim` depends ONLY on the
-    input restricted to `[0, dim)` — it never reads or writes outside its declared register.  Proven
-    by induction over the `Gate` IR, using that `WellTyped` bounds every qubit index by `dim`.  This is
-    what lets a circuit placed in a wider register (the CFS multi-register fold) be reasoned about from
-    its own block alone, even though the surrounding qubits hold other registers' data. -/
-theorem applyNat_congr_lt (dim : Nat) :
-    ∀ (g : Gate), Gate.WellTyped dim g → ∀ (f f' : Nat → Bool),
-      (∀ p, p < dim → f p = f' p) → ∀ q, q < dim → Gate.applyNat g f q = Gate.applyNat g f' q := by
-  intro g
-  induction g with
-  | I => intro _ f f' hff q hq; exact hff q hq
-  | X a =>
-      intro hwt f f' hff q hq
-      have ha : a < dim := hwt
-      simp only [Gate.applyNat, update_apply]
-      by_cases h : q = a
-      · rw [if_pos h, if_pos h, hff a ha]
-      · rw [if_neg h, if_neg h]; exact hff q hq
-  | CX a b =>
-      intro hwt f f' hff q hq
-      obtain ⟨ha, hb, _⟩ := hwt
-      simp only [Gate.applyNat, update_apply]
-      by_cases h : q = b
-      · rw [if_pos h, if_pos h, hff b hb, hff a ha]
-      · rw [if_neg h, if_neg h]; exact hff q hq
-  | CCX a b c =>
-      intro hwt f f' hff q hq
-      obtain ⟨ha, hb, hc, _, _, _⟩ := hwt
-      simp only [Gate.applyNat, update_apply]
-      by_cases h : q = c
-      · rw [if_pos h, if_pos h, hff c hc, hff a ha, hff b hb]
-      · rw [if_neg h, if_neg h]; exact hff q hq
-  | seq g₁ g₂ ih₁ ih₂ =>
-      intro hwt f f' hff q hq
-      obtain ⟨hwt1, hwt2⟩ := hwt
-      simp only [Gate.applyNat]
-      exact ih₂ hwt2 (Gate.applyNat g₁ f) (Gate.applyNat g₁ f')
-        (fun p hp => ih₁ hwt1 f f' hff p hp) q hq
 
 end FormalRV.Arithmetic

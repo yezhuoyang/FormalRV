@@ -1,30 +1,15 @@
-/-
-  FormalRV.QParamSpec.Basis.SExprNat — **`sexpr_nat`: the ℕ value of a spec expression, built
-  mechanically from the `valN_*` bridge lemmas.**
-
-  `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.4–3.5.  A goal
-
-      SExpr.evalF de fuel c e = ((t : ℕ) : ℂ)
-
-  with `e` a literal `SExpr` tree is closed by walking `e`: each arm applies the `valN_*` lemma of
-  `Basis/Rail.lean` (`valN_lit`, `valN_var`, `valN_add`, `valN_mul`, `valN_sub`, `valN_pow`,
-  `valN_mod`, `valN_fdiv`, `valN_shr`, `valN_xor`), a variable is read off a hypothesis
-  `hv : ∀ s, c.lookupVar s = ((v s : ℕ) : ℂ)` or `h : c.lookupVar "s" = ((n : ℕ) : ℂ)`, the
-  side conditions of the monus and remainder arms (`y ≤ x`, `0 < y`) become goals that
-  `assumption`, `omega` or `nexpr_prep; omega` try first, and the ℕ identity between the value
-  the tree denotes and the `t` the goal states is closed by `nexpr_eq` (then `omega`).  What the
-  tactic cannot close is left as a goal, never assumed.
-
-  This is the seven-deep `valN` term tree of `Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime.lean:705-740`
-  written by a program instead of by hand.  A `define` application (`SExpr.app`) is NOT unfolded
-  here: that is `evalF_app_any` plus the body lookup, as the lane already does; `sexpr_nat`
-  takes over once the body is a literal.
-
-  ★ ADDITIVE.  Nothing in `Rail.lean` changes; the lemmas are consumed by name (§2.8, G1).
--/
 import Lean
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Core.Symbolic.Tactics
+
+/-!
+# The `sexpr_nat` tactic for natural-number values of spec expressions
+
+This module defines the tactic `sexpr_nat`, which closes a goal `SExpr.evalF de fuel c e = ((t : ℕ) : ℂ)`
+by walking the expression tree `e` and applying the `valN_*` bridge lemmas of `Basis/Rail.lean` at each
+node (`walk`). Variables are read off lookup hypotheses (`lookupVarHyp`), side conditions are tried with
+`assumption` and `omega` (`sideGoal`), and the final natural-number identity is closed by `nexpr_eq`.
+-/
 
 namespace FormalRV.QParamSpec.BasisRail
 
@@ -124,14 +109,14 @@ partial def walk (X : EvalCtx) (e : Expr) : WalkM Val := do
     return { nat := ← natOfProof proof, proof }
   match fnArgs e with
   | (``SExpr.lit, #[n]) =>
-      let proof := mkAppN (mkConst ``valN_lit) (args ++ #[n])
+      let proof := mkAppN (mkConst ``evalF_lit_any) (args ++ #[n])
       return { nat := n, proof }
   | (``SExpr.var, #[s]) =>
       let (n, h) ← lookupVarHyp X s
       let proof := mkAppN (mkConst ``valN_var) (args ++ #[s, n, h])
       return { nat := n, proof }
-  | (``SExpr.add, #[a, b]) => bin ``valN_add a b none
-  | (``SExpr.mul, #[a, b]) => bin ``valN_mul a b none
+  | (``SExpr.add, #[a, b]) => bin ``evalF_add_nat a b none
+  | (``SExpr.mul, #[a, b]) => bin ``evalF_mul_nat a b none
   | (``SExpr.pow, #[a, b]) => bin ``valN_pow a b none
   | (``SExpr.shr, #[a, b]) => bin ``valN_shr a b none
   | (``SExpr.xor, #[a, b]) => bin ``valN_xor a b none

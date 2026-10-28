@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepRecordConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopAdmission
 
-/-! The coherent family invariant for the fourth loop, before binding its source writer. -/
+/-!
+# Coherent family labels of the fourth loop
+
+This module gives the coherent family invariant for the fourth loop, before binding its source writer.
+`accumulator` and `label` are a member's accumulator and label and `canon` its canonical reading
+(`canon_mem`); `inputLabel_canon` and `outputLabel_canon` read the step's labels canonically, and
+`lab0_meets_output` and `lab0_off_output` relate the label to the output cells.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -66,12 +73,12 @@ theorem lab0_stepValues (v : String → Nat) (z a r j b : Nat) (hz : z < 2 ^ v "
     simp only [hzq, ite_self]
 
 theorem inputLabel_canon (T : Tables) (v : String → Nat) (p : Index) (hp : p ∈ indices v) (j : Nat) :
-    HoareLoop4StepConsume.inputLabel (stepValues v j 0) (canon T v p j) =
+    HoareLoop4StepCells.inLab (stepValues v j 0) (canon T v p j) =
       label v p (accumulator T v p j) :=
   lab0_stepValues v p.1 _ p.2.1 j 0 ((mem_indices v p).mp hp).1
 
 theorem outputLabel_canon (T : Tables) (v : String → Nat) (p : Index) (hp : p ∈ indices v) (j : Nat) :
-    HoareLoop4StepConsume.outputLabel T (stepValues v j 0) (canon T v p j) =
+    HoareLoop4StepCells.outLab T (stepValues v j 0) (canon T v p j) =
       label v p (accumulator T v p (j + 1)) :=
   lab0_stepValues v p.1 _ p.2.1 j 0 ((mem_indices v p).mp hp).1
 

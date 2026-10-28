@@ -1,5 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Lookup.DecLevel
 
+/-!
+# Decoded lookup: the unitary stages as gate trees, on the lookup's states
+
+This module gives the unitary stages of Cain–Xu's decoded lookup as gate trees and says what each does to
+the lookup's states (`dqSt`). It defines the copy tree (`cpFirst`, `cpDbl`, `cpRound`, `cpGate`, and
+`cpInvGate` for `decQROMCopiesInv`) and the un-level CNOTs `ulGate`, proves their effect on any bits
+(`cpRound_at`, `cpRound_off`, `lvGate_hi`, `ulGate_lo`, ...) and on the states: `cpGate_state` (every copy
+of every address bit from a clear copy band), `cpInvGate_state` (the band clear again), `lv_state` and
+`lvAll_state` (the levels move the flag to the address under the control) and `ul_state`. It ends with
+well-typedness and window facts (`cpGate_wt`, `cpGate_gin`, ...). `DecWrite` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -11,7 +23,7 @@ copies of the address bits, one doubling round at a time; level `j` moves the fl
 up when address bit `j` is set; un-level `j`'s CNOTs put the flag back down and leave its copy
 above for the measured cells. Each tree is also well typed and touches no record wire. -/
 
-namespace CxDQ
+namespace FormalRV.Audit.CainXu2026.CxDQ
 
 open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec
@@ -19,7 +31,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParamSpec.BasisAscFrame
 open FormalRV.QParamSpec.CallFrame (gIn gIn_ascGate gIn_cxLevel gIn_ccxLevel)
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open GEWordContract
 
 /-! ### The copy tree, on any bits -/
@@ -206,7 +218,7 @@ theorem slot_band {fB d m s : Nat} (hm : m < d) (hs : s < 2 ^ m) :
   have := Nat.two_pow_pos d
   omega
 
-/-- ★ the control's CNOT on a state with no flag sets flag `0` to the control -/
+/-- the control's CNOT on a state with no flag sets flag `0` to the control -/
 theorem cxOn_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (cv pv z : Nat) :
     Gate.applyNat (Gate.CX ctl fB) (Nat.testBit (dqSt W pb ps sl ss fB cb d 0 cv pv z)) =
       Nat.testBit (dqSt W pb ps sl ss fB cb d (fvJ d ab ctl 0 z) cv pv z) := by
@@ -232,7 +244,7 @@ theorem cxOn_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (cv pv z : Nat)
   · show update _ fB _ q = _
     rw [update_neq _ _ _ _ (by omega)]
 
-/-- ★ the control's CNOT on a state whose only flag is flag `0` clears it -/
+/-- the control's CNOT on a state whose only flag is flag `0` clears it -/
 theorem cxOff_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (cv pv z : Nat) :
     Gate.applyNat (Gate.CX ctl fB)
         (Nat.testBit (dqSt W pb ps sl ss fB cb d (fvJ d ab ctl 0 z) cv pv z)) =
@@ -264,7 +276,7 @@ theorem cxOff_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (cv pv z : Nat
   · show update _ fB _ q = _
     rw [update_neq _ _ _ _ (by omega)]
 
-/-- ★ the first copies, written -/
+/-- the first copies, written -/
 theorem cpFirst_fwd (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z : Nat) :
     Gate.applyNat (cpFirst d ab (fB + 2 ^ d))
         (Nat.testBit (dqSt W pb ps sl ss fB cb d fv 0 pv z)) =
@@ -299,7 +311,7 @@ theorem cpFirst_fwd (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z : Nat
       simp
   · rw [cpFirst_off _ _ _ _ (fun j hj ↦ by have := htgt j hj; omega)]
 
-/-- ★ the first copies, cleared -/
+/-- the first copies, cleared -/
 theorem cpFirst_bwd (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z : Nat) :
     Gate.applyNat (cpFirst d ab (fB + 2 ^ d))
         (Nat.testBit (dqSt W pb ps sl ss fB cb d fv (cvR 0 z ab d) pv z)) =
@@ -364,7 +376,7 @@ theorem cpRound_frame (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv cv pv z 
       dqSt_flag G _ _ _ _ hi]
   · rw [cpRound_off _ _ _ _ (fun m hrm hm i' hi' ↦ by have := htgt m hrm hm i' hi'; omega)]
 
-/-- ★ doubling round `r`, forward -/
+/-- doubling round `r`, forward -/
 theorem cpRound_fwd (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z r : Nat) :
     Gate.applyNat (cpRound d (fB + 2 ^ d) r)
         (Nat.testBit (dqSt W pb ps sl ss fB cb d fv (cvR r z ab d) pv z)) =
@@ -387,7 +399,7 @@ theorem cpRound_fwd (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z r : N
     simp
   · rw [cpRound_keep d _ r _ hs hT, dqSt_slotR G r _ _ _ hm hs, cvR_keep hT]
 
-/-- ★ doubling round `r`, undone -/
+/-- doubling round `r`, undone -/
 theorem cpRound_bwd (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z r : Nat) :
     Gate.applyNat (cpRound d (fB + 2 ^ d) r)
         (Nat.testBit (dqSt W pb ps sl ss fB cb d fv (cvR (r + 1) z ab d) pv z)) =
@@ -410,7 +422,7 @@ theorem cpRound_bwd (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z r : N
     simp
   · rw [cpRound_keep d _ r _ hs hT, dqSt_slotR G (r + 1) _ _ _ hm hs, cvR_keep hT]
 
-/-- ★ **the copy tree**: every copy of every address bit, from a clear copy band -/
+/-- **the copy tree**: every copy of every address bit, from a clear copy band -/
 theorem cpGate_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z : Nat) :
     Gate.applyNat (cpGate d ab (fB + 2 ^ d))
         (Nat.testBit (dqSt W pb ps sl ss fB cb d fv 0 pv z)) =
@@ -422,7 +434,7 @@ theorem cpGate_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z : Na
     (fun r ↦ Nat.testBit (dqSt W pb ps sl ss fB cb d fv (cvR r z ab d) pv z)) (d - 1)
     (fun r _ ↦ cpRound_fwd G fv pv z r)
 
-/-- ★ **the copy tree undone**: the copy band clear again -/
+/-- **the copy tree undone**: the copy band clear again -/
 theorem cpInvGate_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z : Nat) :
     Gate.applyNat (cpInvGate d ab (fB + 2 ^ d))
         (Nat.testBit (dqSt W pb ps sl ss fB cb d fv (cvR (d - 1) z ab d) pv z)) =
@@ -441,7 +453,7 @@ theorem cpInvGate_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (fv pv z :
   rw [h]
   exact cpFirst_bwd G fv pv z
 
-/-- ★ **level `j`** moves the flag `2^j` places up when address bit `j` is set -/
+/-- **level `j`** moves the flag `2^j` places up when address bit `j` is set -/
 theorem lv_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv z : Nat) {j : Nat}
     (hj : j < d) :
     Gate.applyNat (lvGate j fB (fB + 2 ^ d))
@@ -507,7 +519,7 @@ theorem lv_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv z : Nat) {j :
   · rw [lvGate_off j fB _ _ (Or.inr (by omega)), dqSt_copy G _ _ _ _ hp']
   · rw [lvGate_off j fB _ _ (by omega)]
 
-/-- ★ **all the levels**: the flag of the address, under the control -/
+/-- **all the levels**: the flag of the address, under the control -/
 theorem lvAll_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv z : Nat) :
     Gate.applyNat (ascGate (fun j ↦ lvGate j fB (fB + 2 ^ d)) d)
         (Nat.testBit (dqSt W pb ps sl ss fB cb d (fvJ d ab ctl 0 z) (cvR (d - 1) z ab d) pv z)) =
@@ -518,7 +530,7 @@ theorem lvAll_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv z : Nat) :
       (dqSt W pb ps sl ss fB cb d (fvJ d ab ctl j z) (cvR (d - 1) z ab d) pv z)) d
     (fun j hj ↦ lv_state G pv z hj)
 
-/-- ★ **un-level `j`'s CNOTs**: the flag back at the low `j` address bits' place, its copy
+/-- **un-level `j`'s CNOTs**: the flag back at the low `j` address bits' place, its copy
 `2^j` places up still set when address bit `j` is -/
 theorem ul_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (cv pv z : Nat) {j : Nat}
     (hj : j < d) :
@@ -705,4 +717,4 @@ end States
 #verify_clean lvAll_state
 #verify_clean ul_state
 
-end CxDQ
+end FormalRV.Audit.CainXu2026.CxDQ

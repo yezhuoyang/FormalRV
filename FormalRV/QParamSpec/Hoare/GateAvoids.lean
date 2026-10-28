@@ -1,14 +1,18 @@
-import FormalRV.QParamSpec.Hoare.ResetFrame
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.QParamSpec.GateLocality
 
-/-! Reuse a reversible gate's existing footprint in the shared command frame rule.
-This proof was moved from the CainXu lookup interface; both paper lanes use it. -/
+/-!
+# Gate footprints in the command frame rule
+
+This module reuses a reversible gate's footprint in the shared command frame rule: `ComAvoids.gateCom`
+shows that a gate command avoids every wire the gate does not touch. Both paper lanes use it.
+-/
 
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
 
 theorem ComAvoids.gateCom (dim q : Nat) (g : Gate) (h : gIn (q ≠ ·) g) :

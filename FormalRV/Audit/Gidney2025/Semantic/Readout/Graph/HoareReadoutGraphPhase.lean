@@ -1,10 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutInstrument
 
+/-!
+# The authored parity sum is the readout instrument's phase
+
+This module shows that the authored parity sum equals the maintained readout instrument's phase:
+`phase_as_sum` writes `phase` as a signed parity sum over the data band, and `phase_word` evaluates it when
+the data band holds a word `y`.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! The authored parity sum equals the maintained readout instrument's phase. -/
 
 set_option autoImplicit false
 

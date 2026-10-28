@@ -1,23 +1,21 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3RoundLowering
 
-/-! # `gUnloop3Round`: THE CELLS
+/-! # `gUnloop3Round`: the cells
 
-`HalfA ⨾ ventCorrectAt ⨾ accYSwapG ⨾ HalfB`.  The two halves are their parsed ROWS
-(`HoareUnloop3HalfCells.half_cells_of_req`, the trip facts read from this row's own two
-`∀ k2 < W3b` blocks by `block_req`); the vent and the swap touch only wires this row leaves
-unnamed (the helper's accumulator rail, the residue rail), so they are frames: the swap by
-`ComAvoids` of its three cascades (§3), the vent by the basis-measurement frame (§2 — a
-computational-basis measurement of ANY wire and a diagonal gate on an unnamed wire preserve
-every cell support, so the vent's record address need not be located).
+`HalfA ⨾ ventCorrectAt ⨾ accYSwapG ⨾ HalfB`.  The two halves are their parsed rows (the trip
+facts read from this row's own two `∀ k2 < W3b` blocks by `HoareUnloop3HalfCells.block_req`);
+the vent and the swap touch only wires this row leaves unnamed (the helper's accumulator rail,
+the residue rail), so they are frames: the swap by `ComAvoids` of its three cascades (§4), the
+vent by the basis-measurement frame (§1, §2: a computational-basis measurement of any wire and a
+diagonal gate on an unnamed wire preserve every cell support, so the vent's record address need
+not be located).
 
-★ SOURCE (2026-09-14): this row's `requires` carries `resBase + 3*(ell+2) ≤ helpBase` (the
-residue rail the swap moves lies below the helper) and `cb + 2*W3b*S ≤ recBase` (every trip's
-fixup slot lies above the round's record band); both are `gUnloop3`'s own conjuncts.
+This row's `requires` carries `resBase + 3*(ell+2) ≤ helpBase` (the residue rail the swap moves
+lies below the helper) and `cb + 2*W3b*S ≤ recBase` (every trip's fixup slot lies above the
+round's record band); both are `gUnloop3`'s own conjuncts.
 
-RETIRED 2026-09-29: the basis row this file proved, and its `requires` readers, went with the
-old spec (the approved coherent loop-3 pair). The coherent row is
-`Loops/Unloop3/Coherent/HoareUnloop3RoundRow`; it reads its geometry through `geometry_of_pieces`
-and the frames kept here. -/
+The coherent row is `Loops/Unloop3/Coherent/HoareUnloop3RoundRow`; it reads its geometry through
+`geometry_of_pieces` and the frames here. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -37,39 +35,25 @@ open HoareUnloop3RoundLowering
 open HoareUnloop3HalfLowering (trip trip_cb trip_rOff_false trip_rOff_true)
 open HoareUnloop3HalfCells (StepReq block_req withK2 k2_values withK2_ne blockBody cbK
   bandWidth_trip width_at rec_cells)
-open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add
-  fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand ppBand carryBand flagBand
-  rowOutput withAddr addr_values)
-open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_wordCells)
+open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand carryBand flagBand rowOutput withAddr addr_values)
+open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
 
 qparmspec_def gU3RReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3Round"
 
-/-! ## §1 THE BASIS-MEASUREMENT FRAME
+/-! ## §1 The basis-measurement frame
 
 A computational-basis projector on any wire commutes with the projector onto any list of cells,
 so a `Com.meas` whose branches preserve a cell support preserves it too — whatever wire it
 measures, named or not, in range or not. -/
-
-theorem proj_comm (dim n q : Nat) (b b' : Bool) :
-    BaseUCom.proj n dim b * BaseUCom.proj q dim b' =
-      BaseUCom.proj q dim b' * BaseUCom.proj n dim b := by
-  by_cases hnq : n = q
-  · subst hnq
-    unfold BaseUCom.proj
-    rw [pad_u_mul_pad_u, pad_u_mul_pad_u]
-    congr 1
-    cases b <;> cases b' <;> simp only [BaseUCom.bool_to_matrix_false,
-      BaseUCom.bool_to_matrix_true, proj0_mul_proj1, proj1_mul_proj0]
-  · exact PadComm.proj (w := q) hnq b (BaseUCom.bool_to_matrix b')
 
 theorem cellsProj_comm_proj (dim : Nat) (L : List (Nat × Bool)) (n : Nat) (b : Bool) :
     cellsProj dim L * BaseUCom.proj n dim b = BaseUCom.proj n dim b * cellsProj dim L := by
   induction L with
   | nil => rw [cellsProj_nil, Matrix.one_mul, Matrix.mul_one]
   | cons p L ih =>
-    rw [cellsProj_cons, Matrix.mul_assoc, ih, ← Matrix.mul_assoc, proj_comm, Matrix.mul_assoc]
+    rw [cellsProj_cons, Matrix.mul_assoc, ih, ← Matrix.mul_assoc, proj_comm_proj, Matrix.mul_assoc]
 
 theorem satCells_proj_conj {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (b : Bool)
     (ρ : DensityMat dim) (h : satCells dim L ρ) :
@@ -89,12 +73,7 @@ theorem satCells_proj_conj {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (b : B
         rw [hc, hcT]; simp only [Matrix.mul_assoc]
     _ = BaseUCom.proj n dim b * ρ * (BaseUCom.proj n dim b)ᴴ := by rw [h]
 
-theorem satCells_add {dim : Nat} {L : List (Nat × Bool)} {ρ σ : DensityMat dim}
-    (hρ : satCells dim L ρ) (hσ : satCells dim L σ) : satCells dim L (ρ + σ) := by
-  unfold satCells at hρ hσ ⊢
-  rw [Matrix.mul_add, Matrix.add_mul, hρ, hσ]
-
-/-- ★ a basis measurement of ANY wire, with branches that keep the cells, keeps the cells -/
+/-- a basis measurement of ANY wire, with branches that keep the cells, keeps the cells -/
 theorem satCells_meas_frame {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (c₁ c₂ : BaseCom dim)
     (h₁ : Triple (satCells dim L) c₁ (satCells dim L))
     (h₂ : Triple (satCells dim L) c₂ (satCells dim L)) :
@@ -105,7 +84,7 @@ theorem satCells_meas_frame {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (c₁
   exact satCells_add (h₁ _ (satCells_proj_conj L n true ρ hρ))
     (h₂ _ (satCells_proj_conj L n false ρ hρ))
 
-/-! ## §2 THE VENT IS A FRAME FOR EVERY CELL LIST OFF ITS TARGETS -/
+/-! ## §2 The vent is a frame for every cell list off its targets -/
 
 theorem vent_frame (dim mB st tB tS N : Nat) (L : List (Nat × Bool))
     (havoid : ∀ p ∈ L, ∀ k, k < N → p.1 ≠ tB + tS * k) :
@@ -113,7 +92,7 @@ theorem vent_frame (dim mB st tB tS N : Nat) (L : List (Nat × Bool))
       (satCells dim L) := by
   show Triple (satCells dim L) (ExE.comAsc (FormalRV.Audit.Gidney2025.SemanticProof.vcCell dim mB
     st tB tS) N) (satCells dim L)
-  rw [HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   apply Triple.range _ (fun _ ↦ satCells dim L) N
   intro k hk
   show Triple (satCells dim L) (Com.meas (mB + st * k)
@@ -124,7 +103,7 @@ theorem vent_frame (dim mB st tB tS N : Nat) (L : List (Nat × Bool))
   intro p hp
   exact .embedU _ (havoid p hp k hk)
 
-/-! ## §3 THE ROW'S GEOMETRY AND THE TWO HALVES' TRIP FACTS -/
+/-! ## §3 The row's geometry and the two HALVES' trip facts -/
 
 /-- HalfB's record base above a round's base `cbE` -/
 def cbB (cbE : SExpr) : SExpr := cbE.add ((SExpr.var "W3b").mul widthE)
@@ -162,7 +141,7 @@ theorem i_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v 
 theorem withI_ne (v : String → Nat) (i : Nat) (s : String) (hs : s ≠ "i") : withI v i s = v s := by
   simp [withI, hs]
 
-/-- ★ a round's geometry from the six pieces of a round-shaped `requires`, read at a context `c`
+/-- a round's geometry from the six pieces of a round-shaped `requires`, read at a context `c`
 whose values are `w`; `w'` is the round's own value map (`w' "cb" = cb0`, the base the pieces
 spell as `cbE`).  `gUnloop3Round` reads this at `cbE = cb`; `gUnloop3Rounds` at
 `cbE = cb + u2*(2*W3b*S)` under its loop binder. -/
@@ -179,10 +158,10 @@ theorem geometry_of_pieces (F : Nat) (c : Ctx) (w : String → Nat)
     (h9 : SProp'.holds gDefs F c (.cmp .le (cbE.add bandE) (.var "recBase"))) :
     Geometry w' := by
   have vv (s : String) := valN_var gDefs F c s (w s) (hw s)
-  have lit (n : Nat) := valN_lit gDefs F c n
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
   have hW3b : toN (SExpr.evalF gDefs F c (.var "W3b")) = w "W3b" := valN_toN (vv "W3b")
   have hell : toN (SExpr.evalF gDefs F c ((SExpr.var "ell").add (.lit 1))) = w "ell" + 1 :=
-    valN_toN (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1))
+    valN_toN (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1))
   have hw3 := hw' "w3" (by decide)
   have hell' := hw' "ell" (by decide)
   have hW3b' := hw' "W3b" (by decide)
@@ -204,7 +183,7 @@ theorem geometry_of_pieces (F : Nat) (c : Ctx) (w : String → Nat)
       (cb0 + w' "W3b" * bandWidth w')
       (by
         rw [hW3b', hbw]
-        exact valN_add _ _ _ _ _ _ _ (hcbE k2) (valN_mul _ _ _ _ _ _ _ (vk "W3b" (by decide))
+        exact evalF_add_nat _ _ _ _ _ _ _ (hcbE k2) (evalF_mul_nat _ _ _ _ _ _ _ (vk "W3b" (by decide))
           (width_at F _ w (vk "w3" (by decide)) (vk "ell" (by decide))))) k2
       (by rw [withK2_ne w k2 "W3b" (by decide), ← hW3b']; exact hk2) rfl (halfBValues w')
       (by rw [halfBValues, withCb_cb, hw'cb])
@@ -219,24 +198,24 @@ theorem geometry_of_pieces (F : Nat) (c : Ctx) (w : String → Nat)
     have vii : SExpr.evalF gDefs F (c.withVar "i" (i : ℂ)) (.var "i") = (i : ℂ) :=
       valN_var _ _ _ _ _ (hvi "i")
     obtain ⟨ha, hb⟩ := hi'
-    have lit' (n : Nat) := valN_lit gDefs F (c.withVar "i" (i : ℂ)) n
+    have lit' (n : Nat) := evalF_lit_any gDefs F (c.withVar "i" (i : ℂ)) n
     rw [hw' "resBase" (by decide), hw' "helpBase" (by decide), hw' "dim" (by decide)]
-    exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (vi "resBase" (by decide)) (lit' 1)) (valN_mul _ _ _ _ _ _ _ (lit' 3) vii))
+    exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (vi "resBase" (by decide)) (lit' 1)) (evalF_mul_nat _ _ _ _ _ _ _ (lit' 3) vii))
         (vi "dim" (by decide)) ha,
-      lt_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (vi "helpBase" (by decide)) (lit' 1)) (valN_mul _ _ _ _ _ _ _ (lit' 3) vii))
+      lt_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (vi "helpBase" (by decide)) (lit' 1)) (evalF_mul_nat _ _ _ _ _ _ _ (lit' 3) vii))
         (vi "dim" (by decide)) hb⟩
   · rw [hw' "resBase" (by decide), hw' "helpBase" (by decide), hell']
-    exact le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2))))
+    exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2))))
       (vv "helpBase") h8
   · rw [hw'cb, hW3b', hbw, hw' "recBase" (by decide)]
-    exact le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hcb0
-      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
+    exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcb0
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
         (HoareUnloop3StepCells.width_value F c w hw))) (vv "recBase") h9
 
-/-! ## §3c THE ROUND'S OWN GEOMETRY, AT THE ROUND'S VALUES -/
+/-! ## §3c The round's own geometry, at the round's values -/
 
 /-- the step's geometry at trip `(HalfA, 0)`, spelled at the round's own values -/
 structure RoundLayout (v : String → Nat) : Prop where
@@ -268,7 +247,7 @@ theorem round_layout (v : String → Nat) (h : Geometry v) : RoundLayout v := by
   have hg := geo _ hr.layout
   exact ⟨e1, e2, hg.1, hg.2.1, hg.2.2.1, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13⟩
 
-/-! ## §4 THE FRAMES OF THE FOUR STATEMENTS -/
+/-! ## §4 The frames of the four statements -/
 
 /-- the cells the round names, minus its record band -/
 def core (v : String → Nat) (addr : Nat) : List (Nat × Bool) :=
@@ -320,7 +299,7 @@ theorem core_off_rails (v : String → Nat) (h : Geometry v) (addr : Nat) :
   have := hl.help_addr; have := hl.addr_pp; have := hl.pp_top; have := hl.top_cb
   have := hl.w2_lt; have := hl.halves; have := h.res_help
   intro p hp i hi
-  simp only [mid, core, bandB, List.mem_append, mem_wordCells, mem_zeroBandCells, addrC, ppZ,
+  simp only [mid, core, bandB, List.mem_append, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, addrC, ppZ,
     carryZ, flagC, List.mem_singleton] at hp
   rcases hp with (((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | rfl) | ⟨k, hk, rfl⟩ <;>
     dsimp only <;> (try simp only [HoareUnloop3StepLowering.flag]) <;> constructor <;> omega
@@ -368,7 +347,7 @@ theorem vent_avoids (v : String → Nat) (h : Geometry v) (q : Nat) (hq : v "cb"
   unfold ventCmd HoareVent.command
   show ComAvoids q (ExE.comAsc (FormalRV.Audit.Gidney2025.SemanticProof.vcCell (v "dim")
     (ventBase v) 1 (v "helpBase" + 1) 3) (v "ell" + 1))
-  rw [HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   apply ComAvoids.foldl_range
   intro k hk
   show ComAvoids q (Com.meas (ventBase v + 1 * k) (Com.embedU (BaseUCom.Rz
@@ -378,7 +357,7 @@ theorem vent_avoids (v : String → Nat) (h : Geometry v) (q : Nat) (hq : v "cb"
   omega
 
 
-/-! ## §5 THE ROUND ON THE CELLS RAIL -/
+/-! ## §5 The round on the cells rail -/
 
 theorem halfB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     ∀ s, (c.withVar "cb" ((v "cb" + v "W3b" * bandWidth v : Nat) : ℂ)).lookupVar s =
@@ -390,12 +369,12 @@ theorem halfB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
     simpa [Ctx.withVar, Ctx.lookupVar, hs, Ne.symm hs] using hv s
 
 
-/-! ## §6 THE PARSED ROW -/
+/-! ## §6 The parsed row -/
 
 def recBand : Band :=
   .range .q (.var "cb") ((SExpr.var "cb").add (((SExpr.lit 2).mul (.var "W3b")).mul widthE))
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false ppBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 
 section writers
@@ -405,10 +384,10 @@ include hv
 theorem rec_cells' : writerCells gDefs f c (.ketConst false recBand) =
     zeroBandCells (v "cb") (2 * v "W3b" * bandWidth v) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold recBand
   rw [HoareLoop1Contract.range_zero f c _ _ (v "cb") (v "cb" + 2 * v "W3b" * bandWidth v) (vv "cb")
-    (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2)
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2)
       (vv "W3b")) (HoareUnloop3StepCells.width_value f c v hv))), Nat.add_sub_cancel_left]
 
 theorem input_cells : writerCells gDefs f c rowInput =

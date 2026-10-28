@@ -99,7 +99,7 @@ register's blocks (Lean repaired, `bdd1c8cc`).
 ([`Counterfactual_q1500k_parity`](../Inputs/Counterfactual_q1500k_parity/README.md)): listing md5 `f807fada`,
 validated by the installed VM `9dabe3ba` at 2,455,618,125,564,004 ns and 1,116,399 peak qubits on the paper
 machine with 1,500,000 qubits. Runtime terms are the listing's own declared times, read by
-[`Tools/GapStudy`](../Tools/GapStudy/): its tables reproduce one prime's span and the program's end to the
+`Tools/GapStudy`: its tables reproduce one prime's span and the program's end to the
 nanosecond. They are the times the VM admitted, not a lower bound on any schedule. No term below comes from
 a counterfactual compile yet (section 6).
 
@@ -691,9 +691,10 @@ weight, and cold accesses that merge only the accessed inner patch (2.8).
 
 ## Reproduce
 
-From the repository root, with the point's listing joined (`python scripts/program_sources.py join
-FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1500k_parity/Gidney2025.sysprog g25.sysprog`)
-and `C=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb`:
+The two tools below and the listing of
+`FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q1500k_parity` ran once and are no longer
+in the tree; `git show 565dc7fad:<path>` recovers each of them. With that listing joined as
+`g25.sysprog` and `C=FormalRV/Audit/Gidney2025/Resource/Inputs/Counterfactual_q3M_cdb`:
 
     python -X utf8 FormalRV/Audit/Gidney2025/Resource/Tools/GapStudy/gap_tables.py g25.sysprog $C/execution.cold.inputs
     python FormalRV/Audit/Gidney2025/Resource/Tools/GapStudy/calltree.py g25.sysprog $C/execution.cold.inputs gidneyAddNoCarry__Hot2 --depth 1

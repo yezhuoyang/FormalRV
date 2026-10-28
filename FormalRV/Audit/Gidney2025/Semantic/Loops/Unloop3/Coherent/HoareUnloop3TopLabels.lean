@@ -1,10 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3TopBranch
 
 /-!
-The top row's member labels, as its parsed `assumes` and `ensures` writers write them
-at a member `(z, dlog)`, and how they meet its callees: the `assumes` label is the rounds'
-`assumes` label at `z` with the tail's record region cleared, the rounds' `ensures` label there is
-admitted by the tail, and the tail's closing branch of it is the top's `ensures` label.
+# Top row's member labels and their meeting with the callees
+
+This module gives the top row's member labels `tpIn` and `tpOut`, as its parsed `assumes` and `ensures`
+writers write them at a member `(z, dlog)`, and how they meet its callees: the `assumes` label is the rounds'
+`assumes` label at `z` with the tail's record region cleared (`tpIn_eq`), the rounds' `ensures` label there is
+admitted by the tail (`tail_in`), and the tail's closing branch of it is the top's `ensures` label
+(`tpOut_eq`).
 -/
 
 set_option autoImplicit false
@@ -182,7 +185,7 @@ section meet
 variable {T : Tables} (v : String → Nat) (tanf tb : Nat → Nat) (N : TopNum T v tanf tb)
 include N
 
-/-- ★ The top's `assumes` label is the rounds' `assumes` label at `z` with the tail's record
+/-- The top's `assumes` label is the rounds' `assumes` label at `z` with the tail's record
 region cleared. -/
 theorem tpIn_eq (z d q : Nat) (hq : q < v "dim") : tpIn T v z d q = rsIn T v (zT v z) d q := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18⟩ :=
@@ -213,7 +216,7 @@ theorem rsOut_zT (z d q : Nat) (hq : q < v "dim") (hnr : q < v "top" ∨
   unfold rsOut
   exact top_rec_off v tanf tb N _ q hnr
 
-/-- ★ The rounds' `ensures` label at a cleared word is admitted by the tail. -/
+/-- The rounds' `ensures` label at a cleared word is admitted by the tail. -/
 theorem tail_in (z d : Nat) : TailIn T v (rsOut T v (zT v z) d) d := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18⟩ :=
     top_all v tanf tb N
@@ -254,7 +257,7 @@ theorem old0_high (d k : Nat) (hk : v "ell" ≤ k) :
     _ ≤ 2 ^ v "ell" := a18
     _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
 
-/-- ★ The tail's closing branch of the rounds' `ensures` label at a cleared word is the top's
+/-- The tail's closing branch of the rounds' `ensures` label at a cleared word is the top's
 `ensures` label. -/
 theorem tpOut_eq (z d q : Nat) (hq : q < v "dim") :
     brX v 0 (rsOut T v (zT v z) d) q = tpOut T v z d q := by

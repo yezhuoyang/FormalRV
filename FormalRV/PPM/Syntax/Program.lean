@@ -1,27 +1,16 @@
-/-
-  FormalRV.PPM.Syntax.Program
-  ───────────────────────────
-  THE PPM program syntax (John's notation, 2026-06-10):
+/-!
+# PPM program syntax over sparse Pauli products
 
-      c2 = Measure X[0]Z[1]X[3]              -- outcome-binding measurement
-      if c2 == 1 then X[0]Z[2] else skip      -- explicit Pauli-frame correction
-      frame Z[4]                              -- unconditional frame update
-      useT / useCCZ                           -- magic-state consumption
-
-  A PPM program is a SYNTAX TREE: a list of statements over sparse Pauli
-  products (`X[0]Z[1]X[3]` = the Pauli with X on qubit 0, Z on qubit 1, X on
-  qubit 3, identity elsewhere — identity factors are unrepresentable by
-  construction).  Measurements bind their ±1 outcome to classical slots
-  `c0, c1, …` in program order; corrections fire on the XOR-parity of bound
-  slots (covering both single-outcome `if c2 == 1` and the multi-outcome
-  parity corrections lattice surgery needs).
-
-  This file is the LEAF IR: **zero imports**, pure `Nat`/`List`/`Bool` data —
-  the honest-resource discipline requires the `Resource/` counters to walk
-  exactly this tree, so it must not depend on any semantics, compiler, or
-  gadget builder.  (Human-readable `ppm! { … }` notation: `Notation.lean`;
-  semantics: `PPM/Semantics/ProgramSemantics.lean`, Phase C; the
-  `Gate → PPMProg` compiler: Phase D.)
+This module defines the PPM program IR as plain data with no imports: sparse Pauli products
+(`PKind`, `PFactor`, `PauliProduct`, canonical when `sortedStrict`), statements `PPMStmt`
+(`measure`, the selective measurements `measureSel` and `measureSel2`, `frame`, the
+parity-conditioned corrections `correct` and `correctQ`, `record`, `useT`, `useCCZ`) and programs
+`PPMProg`. Measurements bind their outcomes to PPM slots in program order, and `record` alone writes
+the separate register of the higher program's records. It defines the decidable well-formedness
+checks `PPMProg.wf`, `PPMProg.rwf` and `PPMProg.wfAll` and the space readouts `PPMProg.width` and
+`PPMProg.cwidth`, and proves that they compose over append (`PPMProg.wfFrom_append`,
+`PPMProg.width_append`, `PPMProg.cwidth_append`). The `Resource/` counters and
+`Semantics/ProgramSemantics.lean` walk this tree.
 -/
 
 namespace FormalRV.PPM.Prog
@@ -60,7 +49,7 @@ def PauliProduct.width : PauliProduct → Nat
 /-- A PPM outcome slot (`p0, p1, …`): the index of the measurement whose ±1
 outcome it holds (numbered in program order).
 
-⚠⚠ **THIS IS THE PPM MACHINE'S OWN REGISTER, AND IT IS NOT THE HIGHER PROGRAM'S.**  Lowering a
+**THIS IS THE PPM MACHINE'S OWN REGISTER, AND IT IS NOT THE HIGHER PROGRAM'S.**  Lowering a
 single `H` emits three rotations, each of which teleports through an ancilla and binds outcome
 slots that exist only to drive the Pauli frame.  Those are PPM's own bookkeeping.  The SOURCE
 program's records — what `measure q ↦ c[j]` writes, the bits an algorithm actually reads — are a
@@ -121,7 +110,7 @@ inductive PPMStmt where
   `GRAMMAR.md` §9.6 (surface slots are 0-based, private, and handed out in TIME order) is the
   same as the surface index the program wrote.
 
-  ⚠ WHY A STATEMENT AND NOT A SIDE TABLE.  The allocator already computed this correspondence —
+  WHY A STATEMENT AND NOT A SIDE TABLE.  The allocator already computed this correspondence —
   `Alloc.cmap` — and then THREW IT AWAY: `lower` returns `.1` and the map is discarded, so nothing
   downstream could say which slot held an algorithm's answer. A side table that no consumer reads
   is not a correspondence, it is a comment. As a statement it is in the program, it renders, and
@@ -171,7 +160,7 @@ def PPMStmt.wfAt (bound : Nat) : PPMStmt → Bool
         && mons.all (fun mon =>
             !mon.isEmpty && mon.all (fun c => decide (c < bound)))
         && sortedStrict thn && !thn.isEmpty && sortedStrict els
-  -- ★ a record EXPORTS an already-bound PPM outcome; it binds no PPM slot of its own, so the
+  -- a record EXPORTS an already-bound PPM outcome; it binds no PPM slot of its own, so the
   --   `bound` counter is unchanged and only the source has to be in range.  Its OWN register's
   --   sequencing is `rwfFrom` below — a separate counter, because the two are separate registers.
   | .record _ src        => decide (src < bound)
@@ -183,9 +172,9 @@ def PPMProg.wfFrom : Nat → PPMProg → Bool
   | _,     []     => true
   | bound, s :: p => s.wfAt bound && PPMProg.wfFrom (bound + s.binds) p
 
-/-! ### The SECOND register's sequencing — `c`, the higher program's records.
+/-! ### The second register's sequencing — `c`, the higher program's records.
 
-⚠ Kept as its own counter rather than threaded into `wfFrom`.  `wfFrom`'s recursion, `cwidth`, and
+Kept as its own counter rather than threaded into `wfFrom`.  `wfFrom`'s recursion, `cwidth`, and
 `wfFrom_append` / `cwidth_append` below are load-bearing for the whole PPM layer; widening them to
 a pair would re-prove all of it to say something about a register they do not describe.  A record
 binds ZERO PPM slots, so the two counters genuinely do not interact. -/
@@ -201,7 +190,7 @@ def PPMProg.rwidth : PPMProg → Nat
   | s :: p => s.rbinds + PPMProg.rwidth p
 
 /-- Record-register well-formedness from a starting count: records bind SEQUENTIALLY from `c0`,
-exactly as PPM slots do.  ⚠ Without this a program could export `c5` first and the `c` register
+exactly as PPM slots do.  Without this a program could export `c5` first and the `c` register
 would have holes — an algorithm's answer at an index nothing determines. -/
 def PPMProg.rwfFrom : Nat → PPMProg → Bool
   | _, []               => true
@@ -215,17 +204,17 @@ def PPMProg.wf (p : PPMProg) : Bool := PPMProg.wfFrom 0 p
 /-- **Record-register well-formedness**: the `c` register binds sequentially from `c0`. -/
 def PPMProg.rwf (p : PPMProg) : Bool := PPMProg.rwfFrom 0 p
 
-/-- **★ BOTH REGISTERS.**  Use this for any program that EXPORTS records — anything out of
-`Descent/QParamPPM.lean`'s `alloc`, which emits a `record` per source measurement.
+/-- **BOTH REGISTERS.**  Use this for any program that EXPORTS records — anything out of
+`FormalRV/Descent/CoherentPPM/Events.lean`'s `alloc`, which emits a `record` per source measurement.
 
-⚠ `wf` is deliberately left alone rather than strengthened in place.  It is asserted by `#guard`s
+`wf` is deliberately left alone rather than strengthened in place.  It is asserted by `#guard`s
 and consumed by theorems throughout the PPM and QEC layers (`lowerRotN_wf`, the surgery lowerings,
 `bandedCStages`), all of which are statements about the `p` register and remain exactly as true as
 they were.  Widening the name they already use would have forced every one of those proofs to
 re-establish a property of a register they never mention — cost with no evidence gained. -/
 def PPMProg.wfAll (p : PPMProg) : Bool := PPMProg.wf p && PPMProg.rwf p
 
-/-! ## §4. Space dimensions of a program (the honest SPACE readouts). -/
+/-! ## §4. Space dimensions of a program (the honest space readouts). -/
 
 /-- Quantum width of a statement. -/
 def PPMStmt.width : PPMStmt → Nat
@@ -236,7 +225,7 @@ def PPMStmt.width : PPMStmt → Nat
   | .frame P           => P.width
   | .correct _ thn els => max thn.width els.width
   | .correctQ _ thn els => max thn.width els.width
-  -- ★ a record is classical bookkeeping: it touches no qubit.
+  -- a record is classical bookkeeping: it touches no qubit.
   | .record ..         => 0
   | .useT q            => q + 1
   | .useCCZ a b c      => max (a + 1) (max (b + 1) (c + 1))
@@ -251,7 +240,7 @@ def PPMProg.cwidth : PPMProg → Nat
   | []     => 0
   | s :: p => s.binds + PPMProg.cwidth p
 
-/-- A nonempty Pauli product is not `isEmpty`.  ⚠ THE ONE COPY: this was proved identically in
+/-- A nonempty Pauli product is not `isEmpty`.  THE ONE COPY: this was proved identically in
 `Descent/ShorCapstone.lean:305` AND `Descent/ShorCapstoneWF.lean:302`, both of which are unbuildable,
 so the fact was unreachable from anywhere that could compile.  It belongs beside `PauliProduct`. -/
 theorem isEmpty_eq_false_of_ne {P : PauliProduct} (h : P ≠ []) : P.isEmpty = false := by

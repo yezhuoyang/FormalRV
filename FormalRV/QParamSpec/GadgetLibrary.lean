@@ -1,23 +1,22 @@
-/-
-  FormalRV.QParamSpec.GadgetLibrary — THE ONE GADGET ENVIRONMENT THE FIVE PROGRAMS RESOLVE AGAINST.
-
-  ⚠⚠ THIS MODULE USED TO BE `FormalRV.QParamSpec.Emit`, AND IT USED TO WRITE THE PROGRAM FILES.  Its `#eval`
-  regenerated `Exercise/programs/*.qprog` FROM the Lean terms, which made the Lean term the source
-  of truth and the file an artefact of it — the dependency ran BACKWARDS.  `FormalRV/QParamSpec/Programs.lean`
-  now DEFINES each program by `prog_def`, i.e. AS the parse of its `.prog` file, so an emitter that
-  overwrites those files would silently destroy the source.  The emitter is DELETED, not disabled.
-
-  What survives is the part that was never about emitting: the environment.
-
-  ⚠ THE GADGET LIBRARIES CANNOT MOVE INTO THE `.prog` FILES, and that asymmetry with the programs
-  is deliberate.  `measAdder`'s eleven gadgets and `lookup`'s two live in
-  `FormalRV/Shor/Program/GidneyPrograms.lean`, which is FROZEN and shared with the Shor / GE2021 /
-  Gidney columns; Shor's twenty-five live in `FormalRV/Shor/Program/Gadgets.lean`;
-  `FormalRV/QParamSpec/Oracles.lean` holds the DJ/Grover ones.  So programs are SOURCED FROM the files and
-  gadgets are CHECKED AGAINST them (`FormalRV/QParamSpec/ProgramsQ.lean` §2).
--/
 import FormalRV.QParamSpec.Programs
 import FormalRV.Shor.Program.Gadgets
+
+/-!
+# The gadget environment the programs resolve against
+
+This module defines `fullEnv`, the one gadget environment the five programs resolve against: the
+exercise oracles of `FormalRV/QParamSpec/Oracles.lean`, the Gidney library and the vanilla-Shor gadgets
+(`modMulMCP` and its tree). It contains no emitter: `FormalRV/QParamSpec/Programs.lean` defines each
+program by `prog_def` as the parse of its `.prog` file, so the files, not Lean terms, are the source.
+
+## Why the gadget libraries stay in Lean
+
+The gadget libraries do not move into the `.prog` files. `measAdder`'s eleven gadgets and `lookup`'s two
+live in `FormalRV/Shor/Program/GidneyPrograms.lean`, which is frozen and shared with the Shor, GE2021 and
+Gidney columns; Shor's twenty-five live in `FormalRV/Shor/Program/Gadgets.lean`;
+`FormalRV/QParamSpec/Oracles.lean` holds the DJ and Grover ones. So programs are sourced from the files
+and gadgets are checked against them (`FormalRV/QParamSpec/ProgramsQ.lean` §2).
+-/
 
 namespace FormalRV.QParamSpec.GadgetLibrary
 

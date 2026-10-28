@@ -1,4 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Names
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpWords
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateAction
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
+
+/-!
+# The full-state rows' mod-exp output is the production reference family
+
+The success bound of GE2021 is stated on the production reference state, the production inverse QFT
+`giqftMat` applied to the arithmetic family. This module proves that the mod-exp row's output on the
+prepared state is that family term for term: each output word is the production label
+`HoareModExpError.actualFamily` of the same seed, with the same amplitude (`top_word_actual`, from the
+production `modexp_fold_words` and `modexp_fold_off`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -50,7 +63,7 @@ theorem getRegN_eq_of_bits {x b n v : Nat} (hv : v < 2 ^ n)
   · have hp : 2 ^ n ≤ 2 ^ i := Nat.pow_le_pow_right (by omega) (by omega)
     simp [hi, Nat.testBit_lt_two_pow (by omega : v < 2 ^ i)]
 
-/-- ★ each mod-exp output word is the production label of its seed -/
+/-- each mod-exp output word is the production label of its seed -/
 theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ xw ctrl cb MR : Nat}
     (T : Nat → Nat) (hN : 1 < N) (hcap : N * 2 ^ cm ≤ 2 ^ bits) (hcover : bits ≤ nW * wM)
     (hnw : nW * wM ≤ 2 * bits + 1) (hpw : pb + (2 * bits + 1) ≤ wb)
@@ -117,7 +130,7 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
   have hfold := HoareLoadedStateAction.modexp_fold_words wE wM bits pb wb xw nM nW tSize e
     (1 + j * N) (j' * N) T f0 hcover (by omega) (by omega) hx hy hpb hwb hexp
   unfold word
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro q hq
   rw [HoareModExpError.actualFamily, HoareModExpError.initial_family bits cm N g gInv wE nA nM
     pb wb xw n bg hN (by omega)]

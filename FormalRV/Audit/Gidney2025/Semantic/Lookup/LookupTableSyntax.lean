@@ -1,6 +1,12 @@
 import FormalRV.QParam.Elab
 
-/-! The ANF table's three circuit syntax constructors, shared by costs and semantics. -/
+/-!
+# Circuit syntax of the ANF lookup table
+
+This module defines the ANF table's three circuit syntax constructors, shared by costs and semantics:
+the parsed inner cell `tblCellCirc`, the inner loop `tblInnerCirc` and the whole loop `tblLoopCirc`.
+`Tanf` is an array name, not a variable, so substitution never touches it.
+-/
 
 set_option autoImplicit false
 
@@ -8,7 +14,7 @@ namespace FormalRV.Audit.Gidney2025.TableLoop
 
 open FormalRV.Shor.Program.GateLang
 
-/-- the parsed inner cell, verbatim.  ⚠ `Tanf` is an ARRAY NAME, not a variable: `substE` never
+/-- the parsed inner cell, verbatim.  `Tanf` is an ARRAY NAME, not a variable: `substE` never
 touches it, so it stays literal even after the call is inlined. -/
 def tblCellCirc (pbE poE psE toE : GExpr) : Circ :=
   Circ.ite

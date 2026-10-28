@@ -2,10 +2,14 @@ import FormalRV.Compile.Preparation.PreparationTrace
 import Mathlib.Data.Matrix.Basis
 
 /-!
-Finite preparation diagrams with arbitrary Kraus-family sizes. Equality on projected matrix
-units gives equality on every operator supported by the projection. This admits physical
-encoded carriers with more discarded basis values than their logical source register.
-The certificate contains finitely many explicit matrix equations, not a channel-equality axiom.
+# Finite preparation diagrams on projected matrix units
+
+This module defines finite preparation diagrams with arbitrary Kraus-family sizes. A `Certificate` for two
+Kraus families and a projection `J` holds equality on the projected matrix units of the maps `linear` and
+`restricted`, which gives equality on every operator supported by the projection (`Certificate.linear_eq`,
+`Certificate.correct`); `of_equivalent` builds one from equivalent families. This admits physical encoded
+carriers with more discarded basis values than their logical source register. The certificate contains
+finitely many explicit matrix equations, not a channel-equality axiom.
 -/
 
 namespace FormalRV.Compile.KrausDiagram

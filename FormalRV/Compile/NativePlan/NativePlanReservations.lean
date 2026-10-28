@@ -2,10 +2,17 @@ import FormalRV.Compile.NativePlan.NativePlanCoverage
 import FormalRV.Compile.Lowering.Resources.ProgramRelocation
 import FormalRV.Compile.Lowering.Resources.SymbolicBoundWalk
 
-/-! Check the native loop allocator against its actual emitted body and four cursor spaces.
-The existing symbolic bound certificates justify pitches; the existing scoped relocation
-defines placement. Preparation widths and control-region cursor seams are checked too.
-Measurement/call leaf demands and source operand resolution remain separate obligations. -/
+/-!
+# Native loop allocator against the emitted body
+
+This module checks the native loop allocator against its actual emitted body and four cursor spaces. The
+existing symbolic bound certificates justify pitches (`pitchCheck`, `pitch_bound`, `reservation`, `pitches`),
+and the existing scoped relocation defines placement (`loopCheck`, `loop_placement`). Preparation widths
+(`preparationCheck`, `preparation_width`) and control-region cursor seams are checked too; `localCheck`,
+`check` and `checkFile` are the gate. Measurement and call leaf demands and source operand resolution are
+separate obligations.
+-/
+
 namespace FormalRV.Compile.NativePlanReservations
 open NativeLoweringPlan NativePlanCoverage FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)

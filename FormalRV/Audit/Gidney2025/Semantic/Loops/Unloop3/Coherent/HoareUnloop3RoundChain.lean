@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundCanon
 
 /-!
-The round's four calls as retained-marginal stages on a weighted pure family. Each
-stage uses only its callee's pair action on admitted labels (read from the callee's parsed row
-elsewhere): HalfA forgets its record band, the vent multiplies by its record signs, the swap
-permutes labels, HalfB forgets its record band and multiplies by its wrap signs.
+# Round's four calls as retained-marginal stages
+
+This module runs the round's four calls as retained-marginal stages on a weighted pure family. Each stage uses
+only its callee's pair action on admitted labels (read from the callee's parsed row elsewhere): HalfA forgets
+its record band, the vent multiplies by its record signs, the swap permutes labels, HalfB forgets its record
+band and multiplies by its wrap signs. `fam_stage1` is one stage and `round_chain` the four stages.
 -/
 
 set_option autoImplicit false
@@ -46,7 +48,7 @@ theorem fam_stage1 {dim : Nat} {ι : Type} (rs R : List Nat) (hrs : ∀ w ∈ rs
       (superOf dim S (fun x ↦ a x * φ (lab x)) (fun x ↦ π (lab x))) := by
   have he' : forgetRest dim rs sigma = forgetRest dim rs (∑ p ∈ S ×ˢ S,
       (a p.1 * star (a p.2)) • outerOf dim (lab p.1) (lab p.2)) := by
-    rw [he, superOf_pairs]
+    rw [he, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   have stage := marginal_stage rs R hrs hR Adm hAdm (evalLin C)
     (fun f g ↦ φ f * star (φ g)) π hkeep hpi
     (fun f g f' g' hf hg hf' hg' hoff ↦ by
@@ -58,7 +60,7 @@ theorem fam_stage1 {dim : Nat} {ι : Type} (rs R : List Nat) (hrs : ∀ w ∈ rs
     (fun p hp _ ↦ ⟨hlab p.1 (Finset.mem_product.mp hp).1, hlab p.2 (Finset.mem_product.mp hp).2⟩)
     he'
   change forgetRest dim (R ++ rs) (evalLin C sigma) = _
-  rw [stage, superOf_pairs]
+  rw [stage, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   congr 1
   refine Finset.sum_congr rfl (fun p _ ↦ ?_)
   rw [star_mul']
@@ -76,7 +78,7 @@ theorem supported_of_family1 {dim : Nat} {ι : Type} (K : List Nat) (hK : ∀ w 
   apply satCells_of_forgetRest L K hL hK hLK sigma hpos
   rw [he]
   apply satCells_forgetRest L K hLK
-  rw [superOf_pairs]
+  rw [Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   apply satCells_sum
   intro p hp
   exact satCells_smul _ (satCells_outerOf L hL _ _ (hlab p.1 (Finset.mem_product.mp hp).1)
@@ -90,7 +92,7 @@ theorem superOf_psd {dim : Nat} {ι : Type} (S : Finset ι) (a : ι → ℂ) (la
 theorem outerOf_congr {dim : Nat} (f f' g g' : Nat → Bool) (hf : ∀ q, q < dim → f q = f' q)
     (hg : ∀ q, q < dim → g q = g' q) : outerOf dim f g = outerOf dim f' g' := by
   unfold outerOf
-  rw [FormalRV.SQIRPort.f_to_vec_congr dim f f' hf, FormalRV.SQIRPort.f_to_vec_congr dim g g' hg]
+  rw [f_to_vec_congr dim f f' hf, f_to_vec_congr dim g g' hg]
 
 /-! ### The round's four stages -/
 
@@ -129,7 +131,7 @@ variable {dim : Nat} (bandA bandB : List Nat) (hA : ∀ w ∈ bandA, w < dim)
 include hA hB hLA hLV hLB hLVd hLBd hws hwsd rowsA hpiA rowsV hφV rowsS hkeepS hpiS rowsB hkeepB
   hpiB hφB h0A h1V h3B h3W
 
-/-- ★ The round as four retained-marginal stages: the output, with both record bands
+/-- The round as four retained-marginal stages: the output, with both record bands
 forgotten, is the family moved by the four label maps and weighted by the two sign phases. -/
 theorem round_chain :
     forgetRest dim (bandB ++ bandA)
@@ -193,7 +195,7 @@ theorem round_chain :
     have he3 : forgetRest dim bandA sigma3 = forgetRest dim bandA (∑ p ∈ S ×ˢ S,
         ((a p.1 * φV (πA (lab0 p.1))) * star (a p.2 * φV (πA (lab0 p.2)))) •
           outerOf dim (πS (πA (lab0 p.1))) (πS (πA (lab0 p.2)))) := by
-      rw [sS, superOf_pairs]
+      rw [sS, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     exact supported_and _ _ sigma3
       (supported_of_family1 bandA hA LB hLB hLBd sigma3 hpos3 S _ _ sS h3B)
       (supported_avoids_of_marginal bandA ws hA hws hwsd bad sigma3 hpos3 (S ×ˢ S) _

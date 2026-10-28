@@ -1,12 +1,17 @@
 import FormalRV.QParamSpecPPM.Resources.ResourceColumn
-import FormalRV.QParamSpec.QParamEval
+import FormalRV.QParamSpec.QParam.QParamEval
 import FormalRV.QParamSpecPPM.Semantics.ApproximateSpec
 
 /-!
-Authored resource fields may use the existing specification expressions, including finite sums
-and parameterized definitions. The legacy `ResourceColumn.Column` and its APIs remain unchanged.
-Every integer field is proved equal to an actual natural quantity, rather than silently rounded.
-The interpretation fuel is supplied by the same selected specification witness.
+# Authored resource columns with specification expressions
+
+This module lets authored resource fields use specification expressions, including finite sums and
+parameterized definitions. It defines the `Column` (read by `parseFields`), its `Column.cost`, and the
+correctness predicates `CorrectAt`, `CorrectUnder` and `ErrorBoundMatches`, with
+`CorrectAt.reserved_eq`, `CorrectUnder.execution_cost`, `CorrectUnder.layout_fits` and
+`ErrorBoundMatches.error_value`. Every integer field is proved equal to an actual natural quantity rather
+than silently rounded, and the interpretation fuel is supplied by the same selected specification
+witness. The separate `ResourceColumn.Column` and its APIs are unchanged.
 -/
 
 set_option autoImplicit false

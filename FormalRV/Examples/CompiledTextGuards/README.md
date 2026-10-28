@@ -40,7 +40,7 @@ general resource formulas remains open.
 
 The complete resource checker rejects a machine
 with zero decoders or classical bandwidth below the overlapping-selector demand.
-The Python guard-path analysis (`python -m ftq_vm.guard_paths`) admits the listings
+The Python guard-path analysis (`python3 -m ftq_vm.guard_paths`) admits the listings
 of both machines for loop counts 0–3 on every corresponding syntactic path. The
 resource VM refuses these listings as printed (`DUPLICATE_OPERAND`): the selector
 groups `c[0:1]` and `c[1]` of the first guard overlap, which the Python analysis

@@ -106,9 +106,9 @@ noncomputable def meaning {dim : Nat} (w : Witness dim) : CompilationChecks.Chec
       Certificate dim w.arrays (.closed (.lit 0) w.pending) w.env 0 w.source w.target
         (w.clean c) w.targetModel w.sourceModel (w.junk c) (w.error c))
   | .cleanResources => rows w (fun c pre _ =>
-      Junk.CleanOn dim (w.clean c) (inputDensity w.defs w.specFuel c dim pre))
+      Junk.CleanOn dim (w.clean c) (QParamSpec.Hoare.PreparedState w.defs w.specFuel c dim pre))
   | .localFrame => rows w (fun c pre post =>
-      let ρ := c_eval w.sourceModel (inputDensity w.defs w.specFuel c dim pre)
+      let ρ := c_eval w.sourceModel (QParamSpec.Hoare.PreparedState w.defs w.specFuel c dim pre)
       FrameClosedOn dim w.data (w.clean c) (w.junk c) ∧ Junk.CleanOn dim (w.clean c) ρ ∧
         junkInvisible w.defs w.specFuel c dim post (w.junk c) ρ)
   | .errorBudget => rows w (fun c _ post => errorWellFormed w.defs w.specFuel c post ∧
@@ -165,7 +165,7 @@ theorem Verified.sound {dim : Nat} {w : Witness dim}
 theorem Verified.frame_applied {dim : Nat} {w : Witness dim}
     {checks : List CompilationChecks.Check} (h : Verified w checks) :
     rows w (fun c pre _ =>
-      let ρ := c_eval w.sourceModel (inputDensity w.defs w.specFuel c dim pre)
+      let ρ := c_eval w.sourceModel (QParamSpec.Hoare.PreparedState w.defs w.specFuel c dim pre)
       forgetRest dim (restWires dim w.data) (w.junk c ρ) =
         forgetRest dim (restWires dim w.data) ρ) := by
   have hf := h.get .localFrame

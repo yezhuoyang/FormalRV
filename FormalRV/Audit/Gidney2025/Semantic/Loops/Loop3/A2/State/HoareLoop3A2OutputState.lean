@@ -2,7 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Ad
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2OutputWork
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.State.HoareLoop3A2OutputProducts
 
-/-! The selected channel output meets every declared data cell of the third step. -/
+/-!
+# Declared data cells of the A2 selected channel output
+
+The selected channel output meets every declared data cell of the third step. The single theorem `state_cells`
+states this at the step layout, from clean helper and product cells and the copied address.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000

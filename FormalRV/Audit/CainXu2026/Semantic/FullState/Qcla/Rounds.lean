@@ -1,5 +1,17 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Leaves
 
+/-!
+# Cain–Xu QCLA rounds rows from the level rows
+
+This module proves the six rounds rows of Cain–Xu's carry-lookahead adder from the level rows alone. For the
+P rounds it evaluates the strided reader `getRegS` and `pRoundsWord` under the table, consumes the P-level
+row (`pLevel_use`), folds the levels (`pRounds_fold`, `pRoundsInv_fold`) and proves `pRounds_parsedCall` and
+`pRoundsInv_parsedCall`. For the G and C rounds it works on the frame `Zn` (the P tree in `qx` and a word in
+`qz`), folds the levels (`gRounds_fold`, `gRoundsInv_fold`, `cRounds_fold`, `cRoundsInv_fold`), consumes the
+G- and C-level rows (`gLevel_use`, `cLevel_use`) and proves `gRounds_parsedCall`, `gRoundsInv_parsedCall`,
+`cRounds_parsedCall` and `cRoundsInv_parsedCall`. `Carry` builds on it.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -12,12 +24,12 @@ Each trip's command is known only through the parsed `qclaPLevel` row: its word
 `pLevelWord(…, s, z)`.  The arithmetic below reads those words on tree-shaped inputs through
 `pLevelWN_tree`, a fact about the level word itself. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallPLevel)
 open FormalRV.Audit.CainXu2026.QclaPLevelRow (pxWin sel)
@@ -77,14 +89,14 @@ theorem pRoundsWord_val (F : Nat) (c : Ctx) (LGe Ne Pe : SExpr) (lg n pv : Nat)
     List.cons_append, List.nil_append]
   set c' : Ctx := { c with vars := ("lg", (lg : ℂ)) :: ("n", (n : ℂ)) :: ("p", (pv : ℂ)) ::
     c.vars }
-  refine valN_iteCmp_eq cxNewDefs _ c' _ _ _ _ lg 0 _ (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+  refine valN_iteCmp_eq cxNewDefs _ c' _ _ _ _ lg 0 _ (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
     (fun h ↦ ?_) (fun h ↦ ?_)
   · subst h
-    rw [valN_lit, Nat.zero_sub, pTreeWordN_zero]
+    rw [evalF_lit_any, Nat.zero_sub, pTreeWordN_zero]
   · have h1 : 1 ≤ lg := Nat.pos_of_ne_zero h
     have := pTreeWord_value cxNewDefs new_tree_defs (lg - 1) n pv (F + 1) c'
       (SExpr.sub (.var "lg") (.lit 1)) (.var "n") (.var "p")
-      (valN_sub _ _ _ _ _ lg 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) h1)
+      (valN_sub _ _ _ _ _ lg 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) h1)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
     rwa [show F + 1 + n + (lg - 1 + 2) = F + n + lg + 2 from by omega] at this
 
@@ -104,8 +116,8 @@ theorem holds_disj (de : DefEnv) (fuel : Nat) (c : Ctx) (N M A B : SExpr) (n m :
       ∀ k' : ℕ, k' < toN (SExpr.evalF de fuel (c.withVar "i" (k : ℂ)) M) →
         SProp'.holds de fuel ((c.withVar "i" (k : ℂ)).withVar "j" (k' : ℂ)) (.cmp .ne A B)
   intro i hi j hj
-  rw [hN, toN_cast] at hi
-  rw [hM i, toN_cast] at hj
+  rw [hN, toN_natCast] at hi
+  rw [hM i, toN_natCast] at hj
   exact holds_ne _ _ _ _ _ _ _ (hA i j) (hB i j) (h i hi j hj)
 
 /-- `qb + st*i ≠ qx + j` over `i, j < n`, in either direction -/
@@ -119,10 +131,10 @@ theorem bx_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
   holds_disj _ _ c _ _ _ _ n n (fun i ↦ qb + st * i) (fun j ↦ qx + j) (valN_var _ _ _ _ _ hn)
     (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
     (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _)))
-    (fun i j ↦ valN_add _ _ _ _ _ qx j
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+    (fun i j ↦ evalF_add_nat _ _ _ _ _ qx j
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))) h
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h
 
 theorem bx_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
     (hn : c.lookupVar "n" = (n : ℂ)) (hqb : c.lookupVar "qb" = (qb : ℂ))
@@ -134,14 +146,14 @@ theorem bx_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
   disj_of_holds _ _ c _ _ _ _ n n (fun i ↦ qb + st * i) (fun j ↦ qx + j) (valN_var _ _ _ _ _ hn)
     (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
     (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
-      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lk_top _ _ _)))
-    (fun i j ↦ valN_add _ _ _ _ _ qx j
+      (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
+    (fun i j ↦ evalF_add_nat _ _ _ _ _ qx j
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))) h
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h
 
 /-! ### Consuming the P-level row -/
 
-/-- ★ **THE ONLY USE OF A P-LEVEL CALL.**  Its parsed row, under the caller's facts, is the pair
+/-- **THE ONLY USE OF A P-LEVEL CALL.**  Its parsed row, under the caller's facts, is the pair
 action of its word. -/
 theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 : 1 ≤ s)
     (hd : cc.lookupVar "dim" = (dim : ℂ)) (hn : cc.lookupVar "n" = (n : ℂ))
@@ -152,7 +164,7 @@ theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 :
     (hrow : Block sPLevel cxNewDefs (F + 3) cc dim C) :
     PairAction C id (fun z ↦ word dim (pLevelWN n qb st qx (s - 1) z)) := by
   refine pairAction_of_block sPLevel cxNewDefs (F + 3) dim cc C (.var "z") pLevelE id _
-    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
+    rfl rfl rfl hd (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_) hrow
   · have hn := lk_amp a hn
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
@@ -161,24 +173,24 @@ theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 :
     exact pLevelWord_value F _ _ _ _ _ _ _ n qb st qx s z h1
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqx))
-      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs)) (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hs)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · have hd := lk_amp a hd
     have hn := lk_amp a hn
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
     have hqx := lk_amp a hqx
     have hs := lk_amp a hs
-    exact ⟨holds_le _ _ _ _ _ 1 s (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hs) h1,
-      holds_lt _ _ _ _ _ 0 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) hn0,
-      holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
+    exact ⟨holds_le _ _ _ _ _ 1 s (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hs) h1,
+      holds_lt _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) hn0,
+      holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
       bx_holds _ _ _ n qb st qx hn hqb hst hqx hbx,
       holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn) (valN_var _ _ _ _ _ hd) hfb,
-      holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
+      holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
         (valN_var _ _ _ _ _ hn)) (valN_var _ _ _ _ _ hd) hfx⟩
 
 /-! ### The tree arithmetic, on the level words -/
 
-/-- ★ one P level word, on a word whose `qx` band holds a tree, moves that band one level -/
+/-- one P level word, on a word whose `qx` band holds a tree, moves that band one level -/
 theorem pLevel_tree_step (n qb st qx s b z : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v) :
     pLevelWN n qb st qx (s - 1)
@@ -209,9 +221,7 @@ theorem pLevel_tree_step (n qb st qx s b z : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     · rw [hw q hw', testBit_setRegN, if_neg hq]
 
 theorem sel_zero (hi lo : Nat) : sel 0 hi lo = lo := if_neg (by decide)
-theorem sel_one' (hi lo : Nat) : sel 1 hi lo = hi := if_pos rfl
-
-/-- ★ `m` ascending levels build tree `m` on the zeroed `qx` band -/
+/-- `m` ascending levels build tree `m` on the zeroed `qx` band -/
 theorem pRounds_fold (n qb st qx z : Nat) (hst : 0 < st)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v) :
     ∀ m, foldWord (fun k w ↦ pLevelWN n qb st qx k w) m (setRegN z qx n 0)
@@ -230,7 +240,7 @@ def pInvStep (n qb st qx : Nat) : Nat → Nat → Nat
   | 0, w => w
   | t + 1, w => pLevelWN n qb st qx t w
 
-/-- ★ `m` descending trips take tree `m − 1` back to the zeroed `qx` band -/
+/-- `m` descending trips take tree `m − 1` back to the zeroed `qx` band -/
 theorem pRoundsInv_fold (n qb st qx z : Nat) (hst : 0 < st)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v) :
     ∀ m, (List.range m).reverse.foldl (fun w k ↦ pInvStep n qb st qx k w)
@@ -246,7 +256,7 @@ theorem pRoundsInv_fold (n qb st qx z : Nat) (hst : 0 < st)
     | zero => exact ih
     | succ t =>
       have h := pLevel_tree_step n qb st qx (t + 1) 1 z hst (by omega) hbx
-      simp only [sel_one', Nat.add_sub_cancel] at h
+      simp only [QclaPLevelRow.sel_one, Nat.add_sub_cancel] at h
       simp only [Nat.add_sub_cancel] at ih ⊢
       show List.foldl _ (pLevelWN n qb st qx t
         (setRegN z qx n (pTreeWordN (t + 1) n (getRegSN z qb st n)))) _ = _
@@ -259,14 +269,14 @@ theorem pRoundsInv_fold (n qb st qx z : Nat) (hst : 0 < st)
 #verify_clean pRounds_fold
 #verify_clean pRoundsInv_fold
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallPLevel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN)
@@ -302,7 +312,7 @@ theorem zeroXE_value (F : Nat) {c : Ctx} {dim n lg qb st qx : Nat}
     (h : RoundsLk c dim n lg qb st qx) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF cxNewDefs (F + 1) c zeroXE = (setRegN z qx n 0 : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup F c _ _ _ _ z qx n 0 (valN_var _ _ _ _ _ hz)
-    (valN_var _ _ _ _ _ h.qx) (valN_var _ _ _ _ _ h.n) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ h.qx) (valN_var _ _ _ _ _ h.n) (evalF_lit_any _ _ _ _)
 
 theorem treeXE_value (F : Nat) {c : Ctx} {dim n lg qb st qx : Nat}
     (h : RoundsLk c dim n lg qb st qx) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
@@ -321,12 +331,12 @@ theorem pRoundsReq {F : Nat} {c : Ctx} {dim n lg qb st qx : Nat}
     0 < n ∧ 0 < st ∧ (∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qx + j)
       ∧ qb + st * n ≤ dim ∧ qx + n ≤ dim := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hr
-  exact ⟨lt_of_holds _ _ _ _ _ 0 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.n) h1,
-    lt_of_holds _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.st) h2,
+  exact ⟨lt_of_holds _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n) h1,
+    lt_of_holds _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.st) h2,
     bx_of_holds _ _ _ n qb st qx h.n h.qb h.st h.qx h3,
     le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n h.qb h.st h.n)
       (valN_var _ _ _ _ _ h.dim) h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.qx)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.qx)
       (valN_var _ _ _ _ _ h.n)) (valN_var _ _ _ _ _ h.dim) h5⟩
 
 theorem sPRoundsInv_requires : sPRoundsInv.requires = sPRounds.requires := rfl
@@ -345,7 +355,7 @@ def callPRoundsInv (n lg qb st qx : Nat) : Circ := Circ.call "qclaPRoundsInv"
 def levelCtx (c : Ctx) (dim n qb st qx s : Nat) : Ctx :=
   bindCtx c [("dim", dim), ("n", n), ("qb", qb), ("st", st), ("qx", qx), ("s", s)]
 
-/-- ★★ **`qclaPRounds` FROM THE P-LEVEL ROW.**  Each trip's command is known only as the lowering
+/-- **`qclaPRounds` FROM THE P-LEVEL ROW.**  Each trip's command is known only as the lowering
 of its `qclaPLevel` call that meets the parsed `qclaPLevel` row. -/
 theorem pRounds_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
     (h : RoundsLk c dim n lg qb st qx) (env venv : VarEnv) :
@@ -373,9 +383,9 @@ theorem pRounds_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
       (fun z ↦ setRegN z qx n (pTreeWordN (lg - 1) n (getRegSN z qb st n)))
       rfl rfl rfl h.dim
     · intro a z
-      exact zeroXE_value (F + n + lg + 3) (h.word a z) z (lk_top _ _ _)
+      exact zeroXE_value (F + n + lg + 3) (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a z
-      exact treeXE_value F (h.word a z) z (lk_top _ _ _)
+      exact treeXE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       obtain ⟨hn0, hst0, hbx, hfb, hfx⟩ := pRoundsReq (h.amp a) hreq
       have hbf := stride_fit hst0 hfb
@@ -404,7 +414,7 @@ def pInvCell (G n lg qb st qx : Nat) (env : VarEnv) (k : Nat) : Circ :=
     (qcCallPLevel n qb st qx k)
   else Circ.skip
 
-/-- ★★ **`qclaPRoundsInv` FROM THE P-LEVEL ROW.** -/
+/-- **`qclaPRoundsInv` FROM THE P-LEVEL ROW.** -/
 theorem pRoundsInv_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
     (h : RoundsLk c dim n lg qb st qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -437,9 +447,9 @@ theorem pRoundsInv_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
       (fun z ↦ setRegN z qx n (pTreeWordN (lg - 1) n (getRegSN z qb st n)))
       (fun z ↦ setRegN z qx n 0) rfl rfl rfl h.dim
     · intro a z
-      exact treeXE_value F (h.word a z) z (lk_top _ _ _)
+      exact treeXE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a z
-      exact zeroXE_value (F + n + lg + 3) (h.word a z) z (lk_top _ _ _)
+      exact zeroXE_value (F + n + lg + 3) (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       rw [sPRoundsInv_requires] at hreq
       obtain ⟨hn0, hst0, hbx, hfb, hfx⟩ := pRoundsReq (h.amp a) hreq
@@ -476,7 +486,7 @@ theorem pRoundsInv_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
 #verify_clean pRounds_parsedCall
 #verify_clean pRoundsInv_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## The G and C rounds' arithmetic, on the level words
 
@@ -489,7 +499,7 @@ A level word that keeps `qb`/`qx`, writes `T'` into `qz` and keeps every wire of
 carries `Zn z T` to `Zn z T'` (`zframe_eq`).  `gLevelWN_tree`/`cLevelWN_tree` supply exactly those
 four facts. -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.CainXu2026.QclaPLevelRow (sel)
@@ -527,7 +537,7 @@ theorem zframe_bits (n lg qb st qz qx z T : Nat)
   · rw [Zn, Xn, testBit_setRegN, if_neg (fun h ↦ hxz v hv (qx + v - qz) (by omega) (by omega)),
       testBit_setRegN, if_pos (by omega), Nat.add_sub_cancel_left]
 
-/-- ★ a word map that keeps `qb`/`qx`, writes `T'` into `qz`, and keeps every wire off its
+/-- a word map that keeps `qb`/`qx`, writes `T'` into `qz`, and keeps every wire off its
 window, carries `Zn z T` to `Zn z T'` -/
 theorem zframe_eq (n lg qb st qz qx z T T' w : Nat)
     (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
@@ -619,7 +629,7 @@ variable (n lg qb st qz qx z : Nat) (hst : 0 < st)
 
 include hst hbz hbx hxz
 
-/-- ★ `m` ascending G levels build generate tree `m` -/
+/-- `m` ascending G levels build generate tree `m` -/
 theorem gRounds_fold (gv : Nat) : ∀ m, m ≤ lg →
     foldWord (fun k w ↦ gLevelWN n qb st qz qx k w) m
         (Zn n lg qb st qz qx z (gTreeWordN 0 n (getRegSN z qb st n) gv))
@@ -640,7 +650,7 @@ def gInvStep : Nat → Nat → Nat
   | 0, w => w
   | t + 1, w => gLevelWN n qb st qz qx t w
 
-/-- ★ `m` descending trips take generate tree `m − 1` back to tree `0` -/
+/-- `m` descending trips take generate tree `m − 1` back to tree `0` -/
 theorem gRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg + 1 →
     (List.range m).reverse.foldl (fun w k ↦ gInvStep n qb st qz qx k w)
         (Zn n lg qb st qz qx z (gTreeWordN (m - 1) n (getRegSN z qb st n) gv))
@@ -657,7 +667,7 @@ theorem gRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg + 1 →
     | succ t =>
       have h := gLevel_frame_step n lg qb st qz qx (t + 1) 1 z hst (by omega) (by omega)
         hbz hbx hxz _ gv rfl
-      simp only [sel_one', Nat.add_sub_cancel] at h
+      simp only [QclaPLevelRow.sel_one, Nat.add_sub_cancel] at h
       have ih' := ih (by omega)
       simp only [Nat.add_sub_cancel] at ih' ⊢
       show List.foldl _ (gLevelWN n qb st qz qx t
@@ -665,7 +675,7 @@ theorem gRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg + 1 →
       rw [h]
       exact ih'
 
-/-- ★ `m` descending C levels take carry tree `m` down to tree `0` -/
+/-- `m` descending C levels take carry tree `m` down to tree `0` -/
 theorem cRounds_fold (gv : Nat) : ∀ m, m ≤ lg →
     (List.range m).reverse.foldl (fun w k ↦ cLevelWN n qb st qz qx k w)
         (Zn n lg qb st qz qx z (cTreeWordN m n (getRegSN z qb st n) gv))
@@ -682,7 +692,7 @@ theorem cRounds_fold (gv : Nat) : ∀ m, m ≤ lg →
     rw [h]
     exact ih (by omega)
 
-/-- ★ `m` ascending C levels build carry tree `m` back up from tree `0` -/
+/-- `m` ascending C levels build carry tree `m` back up from tree `0` -/
 theorem cRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg →
     foldWord (fun k w ↦ cLevelWN n qb st qz qx k w) m
         (Zn n lg qb st qz qx z (cTreeWordN 0 n (getRegSN z qb st n) gv))
@@ -694,7 +704,7 @@ theorem cRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg →
     intro hm
     rw [foldWord_succ, ih (by omega)]
     have h := cLevel_frame_step n lg qb st qz qx m 1 z hst (by omega) hbz hbx hxz _ gv rfl
-    simp only [sel_one'] at h
+    simp only [QclaPLevelRow.sel_one] at h
     exact h
 
 end Folds
@@ -705,16 +715,16 @@ end Folds
 #verify_clean cRounds_fold
 #verify_clean cRoundsInv_fold
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 /-! ## The G and C rounds and their inverses, from the G- and C-level rows alone -/
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallGLevel qcCallCLevel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN GCTreeDefs
@@ -757,12 +767,12 @@ theorem tree_holds (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
       ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar s = (v : ℂ) :=
     fun s v i j hi hj h ↦ lk_ne _ hj (lk_ne _ hi h)
   have li : ∀ i j : Nat, ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "i" = (i : ℂ) :=
-    fun i j ↦ lk_ne _ (by decide) (lk_top _ _ _)
+    fun i j ↦ lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
   have pj : ∀ (s : String) (v : Nat), "i" ≠ s → "j" ≠ s → c.lookupVar s = (v : ℂ) →
       ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         ((V s).add (V "j")) = ((v + j : Nat) : ℂ) :=
-    fun s v hsi hsj h i j ↦ valN_add _ _ _ _ _ v j (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+    fun s v hsi hsj h i j ↦ evalF_add_nat _ _ _ _ _ v j (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   have bi : ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V "qb").add ((V "st").mul (V "i"))) = ((qb + st * i : Nat) : ℂ) :=
     fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lkij "qb" qb i j (by decide) (by decide) hqb)
@@ -771,13 +781,13 @@ theorem tree_holds (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
   have hMi : ∀ i : Nat, SExpr.evalF cxNewDefs F (c.withVar "i" (i : ℂ)) (V "n") = (n : ℂ) :=
     fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
   refine ⟨holds_disj _ _ c _ _ _ _ n (n + 1) (fun i ↦ qb + st * i) (fun j ↦ qz + j) hN
-      (fun _ ↦ valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
-        (valN_lit _ _ _ _)) bi (pj "qz" qz (by decide) (by decide) hqz)
+      (fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+        (evalF_lit_any _ _ _ _)) bi (pj "qz" qz (by decide) (by decide) hqz)
       (fun i hi j hj ↦ hbz i hi j (by omega)),
     bx_holds _ _ c n qb st qx hn hqb hst hqx hbx,
     holds_disj _ _ c _ _ _ _ (n + 1) n (fun i ↦ qz + i) (fun j ↦ qx + j)
-      (valN_add _ _ _ _ _ n 1 hN (valN_lit _ _ _ _)) hMi
-      (fun i j ↦ valN_add _ _ _ _ _ qz i
+      (evalF_add_nat _ _ _ _ _ n 1 hN (evalF_lit_any _ _ _ _)) hMi
+      (fun i j ↦ evalF_add_nat _ _ _ _ _ qz i
         (valN_var _ _ _ _ _ (lkij "qz" qz i j (by decide) (by decide) hqz))
         (valN_var _ _ _ _ _ (li i j)))
       (pj "qx" qx (by decide) (by decide) hqx)
@@ -835,14 +845,14 @@ theorem TreeFacts.stateHolds {F : Nat} {c : Ctx} {dim n qb st qz qx : Nat}
       ((SProp'.cmp CmpOp.le (((V "qz").add (V "n")).add (L 1)) (V "dim")).and
         (SProp'.cmp CmpOp.le ((V "qx").add (V "n")) (V "dim"))))))))) := by
   obtain ⟨d1, d2, d3⟩ := tree_holds F c n qb st qz qx hn hqb hst hqz hqx T.bz T.bx T.xz
-  exact ⟨holds_lt _ _ _ _ _ 0 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) T.n0,
-    holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) T.st0, d1, d2, d3,
+  exact ⟨holds_lt _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) T.n0,
+    holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) T.st0, d1, d2, d3,
     holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn)
       (valN_var _ _ _ _ _ hd) T.fb,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ (qz + n) 1
-      (valN_add _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
-      (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hd) T.fz,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ (qz + n) 1
+      (evalF_add_nat _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
+      (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hd) T.fz,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
       (valN_var _ _ _ _ _ hn)) (valN_var _ _ _ _ _ hd) T.fx⟩
 
 theorem TreeFacts.ofHolds {F : Nat} {c : Ctx} {dim n qb st qz qx : Nat}
@@ -863,14 +873,14 @@ theorem TreeFacts.ofHolds {F : Nat} {c : Ctx} {dim n qb st qz qx : Nat}
     TreeFacts dim n qb st qz qx := by
   obtain ⟨h1, h2, d1, d2, d3, b1, b2, b3⟩ := hr
   obtain ⟨hbz, hbx, hxz⟩ := tree_disj F c n qb st qz qx hn hqb hst hqz hqx d1 d2 d3
-  exact ⟨lt_of_holds _ _ _ _ _ 0 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) h1,
-    lt_of_holds _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) h2, hbz, hbx, hxz,
+  exact ⟨lt_of_holds _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) h1,
+    lt_of_holds _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) h2, hbz, hbx, hxz,
     le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn)
       (valN_var _ _ _ _ _ hd) b1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ (qz + n) 1
-      (valN_add _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
-      (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hd) b2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ (qz + n) 1
+      (evalF_add_nat _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
+      (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hd) b2,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
       (valN_var _ _ _ _ _ hn)) (valN_var _ _ _ _ _ hd) b3⟩
 
 theorem TreeFacts.bounds {dim n qb st qz qx : Nat} (T : TreeFacts dim n qb st qz qx) :
@@ -879,50 +889,50 @@ theorem TreeFacts.bounds {dim n qb st qz qx : Nat} (T : TreeFacts dim n qb st qz
   ⟨stride_fit T.st0 T.fb, fun j hj ↦ by have := T.fz; omega,
     fun w hw ↦ by have := T.fx; omega⟩
 
-/-- ★ **THE ONLY USE OF A G-LEVEL CALL.** -/
+/-- **THE ONLY USE OF A G-LEVEL CALL.** -/
 theorem gLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 : 1 ≤ s)
     (h : LevelLk cc dim n qb st qz qx s) (T : TreeFacts dim n qb st qz qx)
     (hrow : Block sGLevel cxNewDefs (F + 3) cc dim C) :
     PairAction C id (fun z ↦ word dim (gLevelWN n qb st qz qx (s - 1) z)) := by
   refine pairAction_of_block sGLevel cxNewDefs (F + 3) dim cc C (.var "z") gLevelE id _
-    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
+    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
     hrow
   · have hw := h.word a z
     exact gLevelWord_value F _ _ _ _ _ _ _ _ n qb st qz qx s z h1
       (valN_var _ _ _ _ _ hw.n) (valN_var _ _ _ _ _ hw.qb) (valN_var _ _ _ _ _ hw.st)
       (valN_var _ _ _ _ _ hw.qz) (valN_var _ _ _ _ _ hw.qx) (valN_var _ _ _ _ _ hw.s)
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · have ha := h.amp a
-    exact ⟨holds_le _ _ _ _ _ 1 s (valN_lit _ _ _ _) (valN_var _ _ _ _ _ ha.s) h1,
+    exact ⟨holds_le _ _ _ _ _ 1 s (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ ha.s) h1,
       T.stateHolds ha.dim ha.n ha.qb ha.st ha.qz ha.qx⟩
 
-/-- ★ **THE ONLY USE OF A C-LEVEL CALL.** -/
+/-- **THE ONLY USE OF A C-LEVEL CALL.** -/
 theorem cLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim}
     (h : LevelLk cc dim n qb st qz qx s) (T : TreeFacts dim n qb st qz qx)
     (hrow : Block sCLevel cxNewDefs (F + 3) cc dim C) :
     PairAction C id (fun z ↦ word dim (cLevelWN n qb st qz qx s z)) := by
   refine pairAction_of_block sCLevel cxNewDefs (F + 3) dim cc C (.var "z") cLevelE id _
-    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lk_top _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
+    rfl rfl rfl h.dim (fun _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) (fun a z ↦ ?_) (fun a ↦ ?_)
     hrow
   · have hw := h.word a z
     exact cLevelWord_value F _ _ _ _ _ _ _ _ n qb st qz qx s z
       (valN_var _ _ _ _ _ hw.n) (valN_var _ _ _ _ _ hw.qb) (valN_var _ _ _ _ _ hw.st)
       (valN_var _ _ _ _ _ hw.qz) (valN_var _ _ _ _ _ hw.qx) (valN_var _ _ _ _ _ hw.s)
-      (valN_var _ _ _ _ _ (lk_top _ _ _))
+      (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · have ha := h.amp a
     exact T.stateHolds ha.dim ha.n ha.qb ha.st ha.qz ha.qx
 
 #verify_clean gLevel_use
 #verify_clean cLevel_use
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves
 
-namespace CxFullLeaves
+namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallGLevel qcCallCLevel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN
@@ -975,19 +985,19 @@ theorem pg_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 4) c PgE
 theorem gg_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 4) c GgE
     = (getRegN z (qz + 1) n : ℂ) :=
   getReg_value cxNewDefs new_getReg_lookup (F + 2 * n + lg + 3) c _ _ _ z (qz + 1) n
-    (valN_var _ _ _ _ _ hz) (valN_add _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ h.qz) (valN_lit _ _ _ _))
+    (valN_var _ _ _ _ _ hz) (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ h.qz) (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ h.r.n)
 
 theorem gInE_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 6) c gInE
     = (setRegN (Xn n lg qb st qx z) qz 1 0 : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + lg + 5) c _ _ _ _ _ qz 1 0
-    (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 theorem gOutE_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 6) c gOutE
     = (Zn n lg qb st qz qx z (gTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)) : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + lg + 5) c _ _ _ _ _ qz (n + 1) _
     (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz)
-    (valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (evalF_lit_any _ _ _ _))
     (fuel_cast (gTreeWord_value cxNewDefs new_gc_defs lg n _ _ (F + n + 1) c _ _ _ _
       (valN_var _ _ _ _ _ h.r.lg) (valN_var _ _ _ _ _ h.r.n)
       (fuel_cast (pg_value F h z hz) (by omega)) (fuel_cast (gg_value F h z hz) (by omega)))
@@ -999,7 +1009,7 @@ theorem cTreeE_value (S : SExpr) (s : Nat)
     = (Zn n lg qb st qz qx z (cTreeWordN s n (getRegSN z qb st n) (getRegN z (qz + 1) n)) : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + lg + 5) c _ _ _ _ _ qz (n + 1) _
     (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz)
-    (valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (evalF_lit_any _ _ _ _))
     (fuel_cast (cTreeWord_value cxNewDefs new_gc_defs s n _ _ (F + lg) c _ _ _ _
       (fuel_cast hS (by omega)) (fuel_cast (valN_var _ _ _ _ _ h.r.n) rfl)
       (fuel_cast (pg_value F h z hz) (by omega)) (fuel_cast (gg_value F h z hz) (by omega)))
@@ -1059,8 +1069,8 @@ theorem gRounds_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       (fun z ↦ setRegN (Xn n lg qb st qx z) qz 1 0)
       (fun z ↦ Zn n lg qb st qz qx z (gTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)))
       rfl rfl rfl h.r.dim
-    · intro a z; exact gInE_value F (h.word a z) z (lk_top _ _ _)
-    · intro a z; exact gOutE_value F (h.word a z) z (lk_top _ _ _)
+    · intro a z; exact gInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
+    · intro a z; exact gOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       have T := treeReq (h.amp a) sGRounds rfl hreq
       obtain ⟨hbf, hzf, hxf⟩ := T.bounds
@@ -1120,8 +1130,8 @@ theorem gRoundsInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
   · apply block_of_pairAction sGRoundsInv cxNewDefs (F + 2 * n + lg + 6) dim c _ gOutE gInE
       (fun z ↦ Zn n lg qb st qz qx z (gTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)))
       (fun z ↦ setRegN (Xn n lg qb st qx z) qz 1 0) rfl rfl rfl h.r.dim
-    · intro a z; exact gOutE_value F (h.word a z) z (lk_top _ _ _)
-    · intro a z; exact gInE_value F (h.word a z) z (lk_top _ _ _)
+    · intro a z; exact gOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
+    · intro a z; exact gInE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)
     · intro a hreq
       have T := treeReq (h.amp a) sGRoundsInv rfl hreq
       obtain ⟨hbf, hzf, hxf⟩ := T.bounds
@@ -1187,10 +1197,10 @@ theorem cRounds_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       (fun z ↦ Zn n lg qb st qz qx z (cTreeWordN 0 n (getRegSN z qb st n) (getRegN z (qz + 1) n)))
       rfl rfl rfl h.r.dim
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lk_top _ _ _) _ lg
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
         (valN_var _ _ _ _ _ (h.word a z).r.lg)
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lk_top _ _ _) _ 0 (valN_lit _ _ _ _)
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (evalF_lit_any _ _ _ _)
     · intro a hreq
       have T := treeReq (h.amp a) sCRounds rfl hreq
       obtain ⟨hbf, hzf, hxf⟩ := T.bounds
@@ -1235,9 +1245,9 @@ theorem cRoundsInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       (fun z ↦ Zn n lg qb st qz qx z (cTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)))
       rfl rfl rfl h.r.dim
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lk_top _ _ _) _ 0 (valN_lit _ _ _ _)
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (evalF_lit_any _ _ _ _)
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lk_top _ _ _) _ lg
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
         (valN_var _ _ _ _ _ (h.word a z).r.lg)
     · intro a hreq
       have T := treeReq (h.amp a) sCRoundsInv rfl hreq
@@ -1262,4 +1272,4 @@ theorem cRoundsInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
 #verify_clean cRounds_parsedCall
 #verify_clean cRoundsInv_parsedCall
 
-end CxFullLeaves
+end FormalRV.Audit.CainXu2026.CxFullLeaves

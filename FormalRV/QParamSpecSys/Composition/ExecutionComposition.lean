@@ -2,9 +2,13 @@ import FormalRV.QParamSpecSys.Execution.ProtocolInterleaving
 import FormalRV.QParamSpecSys.Certificate.VerifiedResources
 import FormalRV.QParamSpecSys.Materialize.Materialize
 
-/-! Reusable function-call contracts for canonical physical and protocol execution.
-Sequential composition passes exact outputs. Parallel composition constructs both global runs
-from local proofs and complete footprint separation. These constructors can be nested freely.
+/-!
+# Function-call contracts for physical and protocol execution
+
+This module defines `Certificate`, a reusable function-call contract for canonical physical and protocol
+execution. `sequential` composes contracts by passing exact outputs, and `parallel` constructs both
+global runs from local proofs and complete footprint separation; `verified` builds a contract from a
+checked run. These constructors can be nested freely.
 -/
 namespace FormalRV.QParamSpecSys.ExecutionComposition
 open FormalRV.System.SysProg

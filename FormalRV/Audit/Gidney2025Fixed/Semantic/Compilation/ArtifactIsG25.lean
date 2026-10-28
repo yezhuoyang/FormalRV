@@ -4,7 +4,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Compilation.StochasticSuccess
 # `Gidney2025Fixed.qppm` is `Gidney2025.qppm`
 
 `Gidney2025Fixed.prog` is Gidney 2025's program under a declared distance-27 surface code: its
-text is the line `code surface d=27` and a `use` of `Gidney2025/Gidney2025.prog`. Its logical
+text is the line `code surface d=27` and a `use` of `FormalRV/Audit/Gidney2025/Gidney2025.prog`. Its logical
 stage `Gidney2025Fixed.qppm` is `prepare_mapped_qppm --accx-open` output, the Toffoli form
 `compileKW false .autoOpen` compiles Gidney2025 with; its text is Gidney2025's `.qppm` after the
 same `code` line (byte for byte).
@@ -46,19 +46,19 @@ theorem source_gadgets_eq : g25fSourceGadgets = g25SourceGadgets := rfl
 /-- The source's program is Gidney2025's. -/
 theorem source_program_eq : g25fSourceProgram = g25SourceProgram := rfl
 
-/-- ★ The parsed artifact is Gidney2025's. -/
+/-- The parsed artifact is Gidney2025's. -/
 theorem artifact_eq : g25fArtifact = g25Artifact := rfl
 
-/-- ★ The artifact's printed `program` row is Gidney2025's. -/
+/-- The artifact's printed `program` row is Gidney2025's. -/
 theorem row_eq : g25fRow = g25Row := rfl
 
 /-- The row's definitions are Gidney2025's. -/
 theorem row_defs_eq : g25fRow_defs = g25Row_defs := rfl
 
-/-- ★ The artifact's `noise` block is Gidney2025's. -/
+/-- The artifact's `noise` block is Gidney2025's. -/
 theorem noise_eq : g25fNoise = g25Noise := rfl
 
-/-- ★★ **`Gidney2025Fixed.qppm` is the pass chain's compilation of `Gidney2025Fixed.prog`**, with
+/-- **`Gidney2025Fixed.qppm` is the pass chain's compilation of `Gidney2025Fixed.prog`**, with
 `S-ACCX` and `S-ACCX-OPEN`: every gadget and the program body (Gidney2025's theorems, through the
 equalities). -/
 theorem artifact_is_the_compilation :

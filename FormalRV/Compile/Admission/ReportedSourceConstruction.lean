@@ -2,9 +2,16 @@ import FormalRV.Compile.Admission.RecursiveResourceCheck
 import FormalRV.Compile.Source.SourceScope
 import FormalRV.Compile.Source.SourceFuel
 
-/-! Source recursion admission against the actual native report. Argument normalization uses
-the existing source-index correctness theorem. Full caller evaluation precedes formal binding;
-the rank may occupy any formal position. This establishes expansion readiness, not leaf laws. -/
+/-!
+# Source recursion admission against the native report
+
+This module admits source recursion against the actual native report. Argument normalization
+(`Argument`, `Arguments`) uses the existing source-index correctness theorem; full caller evaluation
+precedes formal binding, and the rank may occupy any formal position (`Edge`, `Edge.decreases`). A
+`Certificate` (`generate`) gives `Certificate.ready`, `Certificate.call_ready` and
+`Certificate.call_stable`, built on `body_ready`. This establishes expansion readiness, not leaf laws.
+-/
+
 namespace FormalRV.Compile.ReportedSourceConstruction
 
 open FormalRV.QParamPPM Instrument SourceExecution

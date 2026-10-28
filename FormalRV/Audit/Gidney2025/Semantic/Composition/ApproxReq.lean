@@ -2,9 +2,14 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TailStage
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesStage
 
 /-!
-The framed `gApproxModexp` row as parsed: its family columns, the approximate record width, the
-row's fuel (the prime loop's and the tail's alike), and its callees' `requires` at their call
-contexts from its own.
+# Parsed approximate modexp row, record width and fuel
+
+This module reads the framed `gApproxModexp` row `arow` as parsed: its family columns `famIn` and
+`famOut` with the writers `aIn` and `aOut` (`arow_assumes`, `arow_ensures`), the approximate record width
+`cWidthApprox(P)`, which is `n` primes' records and the tail's (`cwa_value`), and the row's fuel, the
+prime loop's and the tail's alike (`rowFuel_lin`, `aFuel`). It defines the tail's values `tv` and call
+context `ct`, both with the record base after the primes, from which the callees' `requires` at their
+call contexts are read off the row's own.
 -/
 
 set_option autoImplicit false
@@ -118,13 +123,13 @@ theorem pW_bind (v : String → Nat) (s : String) (n : Nat)
     (h : s ∉ ["W1", "w1", "D", "cl", "w3", "W3a", "W3b", "ell", "W4", "w4", "f"]) :
     pW (bindValues v s n) = pW v := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp [pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W, OnePrimeFramed.u3W,
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
     HoareLoop1LookupContract.recordStride, bindValues, Ne.symm h.1, Ne.symm h.2.1,
     Ne.symm h.2.2.1, Ne.symm h.2.2.2.1, Ne.symm h.2.2.2.2.1, Ne.symm h.2.2.2.2.2.1,
     Ne.symm h.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.2.1,
     Ne.symm h.2.2.2.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.2.2.2]
 
-/-- ★ `cWidthApprox(n)` is `n` primes' records and the tail's -/
+/-- `cWidthApprox(n)` is `n` primes' records and the tail's -/
 theorem cwa_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (N : SExpr) (n : Nat) (hn : SExpr.evalF gDefs (F + 1) c N = (n : ℂ)) (hD : 2 ≤ v "D")
     (hcl : v "cl" ≤ v "D") (ha : 2 ≤ v "W3a") :
@@ -154,24 +159,24 @@ theorem cwa_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
   have h3 : v "w1" - v "w1" / 2 < 2 ^ (v "w1" - v "w1" / 2) := Nat.lt_two_pow_self
   have hsplit : v "w1" / 2 ≤ v "w1" := Nat.div_le_self _ _
   have vw1 := vv "w1" (by decide)
-  have vh := valN_fdiv gDefs (F + 1) cc (.var "w1") (.lit 2) (v "w1") 2 vw1 (valN_lit _ _ _ _)
+  have vh := valN_fdiv gDefs (F + 1) cc (.var "w1") (.lit 2) (v "w1") 2 vw1 (evalF_lit_any _ _ _ _)
     (by omega)
   have T1 : SExpr.evalF gDefs (F + 1) cc (.mul (.var "W1") (.sub (.add (.sub (.pow (.lit 2)
       (.var "w1")) (.var "w1")) (.mul (.lit 2) (.var "D"))) (.lit 2))) =
       ((v "W1" * HoareLoop1LookupContract.recordStride v : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-        vw1) vw1 h1.le) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv "D" (by decide))))
-      (valN_lit _ _ _ _) (by omega))
+    evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+        vw1) vw1 h1.le) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "D" (by decide))))
+      (evalF_lit_any _ _ _ _) (by omega))
   have T2 : SExpr.evalF gDefs (F + 1) cc (.mul (.var "W1") (.sub (.sub (.add (.pow (.lit 2)
       (.fdiv (.var "w1") (.lit 2))) (.pow (.lit 2) (.sub (.var "w1") (.fdiv (.var "w1")
         (.lit 2))))) (.var "w1")) (.lit 2))) =
       ((v "W1" * HoareTailRow.relStride v : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) vh)
-        (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_sub _ _ _ _ _ _ _ vw1 vh hsplit)))
-        vw1 (by omega)) (valN_lit _ _ _ _) (by omega))
-  have e := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hcw' T1)
+    evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vh)
+        (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_sub _ _ _ _ _ _ _ vw1 vh hsplit)))
+        vw1 (by omega)) (evalF_lit_any _ _ _ _) (by omega))
+  have e := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcw' T1)
     (vv "D" (by decide))) T2
   rw [show n * pW v + tailWidth v =
     n * pW v + v "W1" * HoareLoop1LookupContract.recordStride v + v "D" +
@@ -207,7 +212,7 @@ theorem rowFuel_tv (F : Nat) (u : String → Nat) :
   unfold TailFramed.rowFuel HoareTailRow.tailFuel HoareLoop1LookupAgreement.fuel
   simp (disch := decide) only [tv_ne]
 
-/-- ★ the row's fuel: the prime loop's fuel and the tail's alike -/
+/-- the row's fuel: the prime loop's fuel and the tail's alike -/
 def aFuel (F : Nat) (u : String → Nat) : Nat := F + pFuel 0 u + TailFramed.rowFuel 0 u
 
 theorem aFuel_p (F : Nat) (u : String → Nat) :

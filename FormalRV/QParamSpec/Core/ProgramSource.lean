@@ -1,17 +1,12 @@
-/-
-  FormalRV.QParamSpec.Core.ProgramSource — a program stage given as a FILE or as a source FOLDER.
+/-!
+# Program stages given as a file or a source folder
 
-  Owner decision 2026-10-01: a stage `NAME.<ext>` (`.prog`, `.qppm`, `.qec`, `.sysprog`) may be a folder
-  holding the stage's top-level blocks in several files and a build list `sources`:
-    * `NAME.<ext>` the header (shared declarations), `main.<ext>` the main program,
-    * `<gadget>.<ext>` one gadget's implementation, `<gadget>.spec.<ext>` its specification.
-  The stage's text is the listed files joined in order; `scripts/program_sources.py` splits a stage so that
-  the join is byte-identical to the single-file text, so every reader below sees exactly the same string.
-
-  Every Lean reader of program text goes through `readText` / `readBytes`, and every writer of a stage that
-  may be a folder through `writeText`.  Depends on nothing but `IO`.
-
-  No `sorry`, no `axiom`, no `native_decide`.
+This module reads and writes program stages (`.prog`, `.qppm`, `.qec`, `.sysprog`) that may be a single
+file or a folder holding a header, the main program, one file per gadget and per gadget spec, and a build
+list `sources`; the stage's text is the listed files joined in order. `members` reads and checks the
+build list, `readText` and `readBytes` return a stage's text, and `writeText` writes a stage in its
+existing form, re-splitting a folder. Every Lean reader of program text goes through this module, which
+depends only on `IO`.
 -/
 
 namespace FormalRV.ProgramSource
@@ -48,7 +43,7 @@ def readBytes (p : System.FilePath) : IO ByteArray := do
     IO.FS.readBinFile p
 
 /-- Write a program stage, keeping the target's form.  A stage FOLDER is re-split from `text` by
-    `python scripts/program_sources.py split` (run from the repo root, the CWD `lake` runs in) into a
+    `python3 scripts/program_sources.py split` (run from the repo root, the CWD `lake` runs in) into a
     staging folder beside it, swapped in whole, and its join checked against `text`; any other target is
     written as a single file.  Leftovers of an interrupted write are refused, never removed: the set-aside
     copy may be the only one. -/
@@ -72,7 +67,7 @@ def writeText (p : System.FilePath) (text : String) : IO Unit := do
     IO.FS.writeFile tmp text
     IO.FS.createDirAll staging
     let out ← IO.Process.output
-      { cmd := "python", args := #["scripts/program_sources.py", "split", tmp.toString, staged.toString] }
+      { cmd := "python3", args := #["scripts/program_sources.py", "split", tmp.toString, staged.toString] }
     unless out.exitCode == 0 do
       throw <| IO.userError s!"{p}: `program_sources.py split` refused the new text: {out.stderr}{out.stdout}"
     unless (← readText staged) == text do

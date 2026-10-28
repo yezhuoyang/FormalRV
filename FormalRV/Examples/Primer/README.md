@@ -58,7 +58,7 @@ entangled; the operation does not create two independent copies. Both gates
 touch both wires, so they run in sequence: two Clifford operations, depth two,
 and no measurement. Here `width: 1` counts simultaneous operations, not qubits.
 
-[Proof.lean](Proof.lean) proves the parsed basis-state contract
+[Proof/BasisRows.lean](Proof/BasisRows.lean) proves the parsed basis-state contract
 (`deferMz_correct`); [Resource.lean](Resource.lean) checks its resource fields
 and rejects deliberately wrong counts.
 
@@ -194,8 +194,8 @@ these particular synthesis and noise certificates have been supplied. The
 measurements inside synthesis. No independent-fault assumption is needed for
 the additive noise argument.
 
-[Proof.lean](Proof.lean) proves the exact source rotation behavior. The
-[located-noise theorem](../../Descent/Passes/LocatedNoise.lean) supplies the
+[Proof/LadderAndReleaseRows.lean](Proof/LadderAndReleaseRows.lean) proves the exact source rotation behavior. The
+[located-noise theorem](../../Descent/Passes/Noise/LocatedNoise.lean) supplies the
 conditional additive noise rule; it does not itself certify a synthesis
 implementation. [RzDropApproximation.lean](RzDropApproximation.lean) concerns
 the different optimization of dropping rotations and uses a different norm.
@@ -227,9 +227,9 @@ H_1\,\mathrm{CX}_{0,1}\,H_1=\mathrm{CZ}_{0,1}.
 ```
 
 The optional `fuse-hcxh` pass recognizes the lowered pattern and selects a
-surgery CZ. [The matcher](../../Compile/Passes/FusePass.lean),
-[gate algebra](../../Compile/Passes/FusionAlgebra.lean) and
-[pass theorem](../../Compile/Passes/FusePassSound.lean) separate recognition,
+surgery CZ. [The matcher](../../Compile/Passes/Fuse/FusePass.lean),
+[gate algebra](../../Compile/Passes/Fuse/FusionAlgebra.lean) and
+[pass theorem](../../Compile/Passes/Fuse/FusePassSound.lean) separate recognition,
 the matrix identity and preservation of successful executions. The matrix
 identity alone is not a physical resource proof: helper allocation, extraction,
 decoding and machine contention still determine the resulting schedule's cost.
@@ -248,14 +248,14 @@ With the repository's pinned Lean toolchain and dependencies installed:
 ```sh
 lake build FormalRV.Examples.Primer.Proof FormalRV.Examples.Primer.Resource
 lake build FormalRV.Examples.Primer.MzPPMSpecSat
-lake build FormalRV.Compile.Passes.FusePassSound
-lake build FormalRV.Descent.Passes.LocatedNoise
+lake build FormalRV.Compile.Passes.Fuse.FusePassSound
+lake build FormalRV.Descent.Passes.Noise.LocatedNoise
 ```
 
 These targets check the stated proof components, not the hypothetical numeric
 synthesis certificate in example 3. Source-stage edits may not invalidate a
 cached proof build automatically; after changing a source, re-elaborate its
-reader directly, for example `lake env lean FormalRV/Examples/Primer/Proof.lean`.
+reader directly, for example `lake env lean FormalRV/Examples/Primer/Proof/BasisRows.lean` and the other parts under `Proof/`.
 
 The existing compiler regression includes the H-CX-H pattern. From `compiler/`:
 

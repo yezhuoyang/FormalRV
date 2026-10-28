@@ -1,28 +1,15 @@
-/-
-  FormalRV.PauliRotation.Compiler.ToPPM.SBlock
-  ───────────────────────────────────
-  **THE π/4 (CLIFFORD/S-LEVEL) TELEPORT-BLOCK IDENTITIES.**
-
-  The lowering's S-block on data axis `P` with the `|Y⟩` ancilla at wire `n`
-  (`|Y⟩ = (|0⟩ + i|1⟩)/√2` — a STABILIZER state, magic-free):
-
-      c_a = Measure  P·Z[n]
-      c_b = Measure  X[n]
-      if c_a ^^ c_b == 1 then frame P
-
-  Unlike the π/8 block, NO selective destruction is needed: the bad-branch
-  correction of a π/4 rotation is `(−i)P` — Pauli with phase — so both
-  measurements are FIXED and the correction fires on the XOR parity
-  `c_a ^^ c_b`, exactly expressible by the ORIGINAL `correct` statement.
-
-  The four branch identities (numerically pinned, then proven):
-
-      (0,0): ½·e^{iπ/4}  • (e^{−iπ/4 P}ψ)   ⊗ |+⟩
-      (0,1): ½·e^{iπ/4}  • (P·e^{−iπ/4 P}ψ) ⊗ |−⟩
-      (1,0): −½·e^{−iπ/4} • (P·e^{−iπ/4 P}ψ) ⊗ |+⟩
-      (1,1): ½·e^{−iπ/4} • (e^{−iπ/4 P}ψ)   ⊗ |−⟩
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.TBlock
+
+/-!
+# Branch identities of the π/4 teleport block
+
+This module proves the four outcome branches of the S block that lowers a π/4 rotation on a Z/X axis
+`P` with the `|Y⟩` ancilla at wire `n`: measure `P·Z[n]`, measure `X[n]`, and apply `P` when the XOR
+of the two outcomes is 1. Each branch (`sBlock_branch_00`, `sBlock_branch_01`, `sBlock_branch_10`,
+`sBlock_branch_11`) equals a scalar times `rotOf (π/4)` of `P` applied to `ψ`, with an extra factor
+`P` exactly on the two branches of odd parity, tensored with the collapsed ancilla. Both
+measurements are fixed, so unlike the π/8 block no selective measurement is needed.
+-/
 
 namespace FormalRV.PauliRotation
 

@@ -5,8 +5,14 @@ import FormalRV.QParamSpecPPM.GateDictionary.GateDictionary
 import FormalRV.QParamSpecPPM.GateDictionary.RzDictionary
 import FormalRV.QParamSpecPPM.Certificates.ExactChannelBounds
 
-/-! Local certificates for the actual parsed `mz` body: an explicit source measurement,
-followed by the outcome-controlled, locally applied X frame. The source quantum proof is reused.
+/-!
+# Local compiler certificates for the parsed Primer `mz` body
+
+This module gives local certificates for the actual parsed `mz` body: an explicit source measurement,
+followed by the outcome-controlled, locally applied X frame. `source_body_pin` and `target_body_pin`
+pin the bodies `sourceBody` and `targetBody`, `raw_compilation` and `artifact_is_compilation` show that
+the compiler produces them, and `x_certificate` and `certificate` certify the frame and the whole
+body; `source_pin` and `source_spec` reuse the source quantum proof.
 -/
 
 set_option autoImplicit false

@@ -1,9 +1,20 @@
 import FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge.CFAuxStreamMatchingStrong
 
+/-!
+# Convergent recurrence for `GenContFract.of` and the `OF_post_step` bridge
+
+This module proves the convergent recurrence `of_convs_succ_via_fract`: the `(n+1)`-th convergent of
+`v` is `⌊v⌋ + 1/(n-th convergent of (Int.fract v)⁻¹)`, and its swap form `of_convs_succ_lt` for
+`0 < o < m`. It connects Mathlib's convergents at termination (`mathlib_convs_at_term`) and the
+generalised integer denominators `mathlib_dens_int_gen` to `mathlib_OF_post_step`, and equates the
+Nat-valued Mathlib step with the ported `OF_post_step` in the divisible case
+(`mathlib_OF_post_step_nat_eq_OF_post_step_div_general`) and at non-boundary steps
+(`mathlib_OF_post_step_nat_eq_OF_post_step_nonboundary`).
+-/
+
 namespace FormalRV.SQIRPort
 
-/-- **Convergent recurrence for `GenContFract.of`** (Phase 3 r_found_1
-infrastructure, added 2026-05-24 tick 59): the n+1-th convergent of v
+/-- **Convergent recurrence for `GenContFract.of`**: the n+1-th convergent of v
 equals `⌊v⌋ + 1/(n-th convergent of (Int.fract v)⁻¹)`. Direct from
 mathlib's `Real.convergent_succ` + `Real.convs_eq_convergent` (which
 bridges `Real.convergent` Rat-valued and `GenContFract.convs` Real-valued).
@@ -17,8 +28,7 @@ theorem of_convs_succ_via_fract (v : ℝ) (n : Nat) :
   push_cast
   ring
 
-/-- **Specialized convs swap when `0 < o < m`** (Phase 3 r_found_1,
-added 2026-05-24 tick 60): when `o < m`, `⌊o/m⌋ = 0`, so the convergent
+/-- **Specialized convs swap when `0 < o < m`**: when `o < m`, `⌊o/m⌋ = 0`, so the convergent
 recurrence simplifies to a pure SWAP — the (n+1)th convergent of `o/m`
 is the inverse of the n-th convergent of `m/o`. Crucial structural
 property for the bridge when starting in the "fractional" regime. -/
@@ -72,8 +82,7 @@ theorem mathlib_dens_int_gen_eq_OF_post_step (n o m : Nat) :
 
 -- (General bridge scaffold moved later — needs `mathlib_OF_post_step_nat_eq_OF_post_step_div_general`.)
 
-/-- **Bridge for general n in the divisible case** (Phase 3 r_found_1
-breakthrough, added 2026-05-24): when `o % 2^m = 0`, both sides equal 1
+/-- **Bridge for general n in the divisible case**: when `o % 2^m = 0`, both sides equal 1
 for all n. Combines `OF_post_step_div_general` and `mathlib_dens_div_general`. -/
 theorem mathlib_OF_post_step_nat_eq_OF_post_step_div_general
     (n o m : Nat) (h_mod : o % (2^m) = 0) :
@@ -88,8 +97,7 @@ theorem mathlib_OF_post_step_nat_eq_OF_post_step_div_general
   rw [h_int, OF_post_step_div_general n o m h_mod]
   rfl
 
-/-- **Non-boundary bridge** (added 2026-05-24, REPLACES general version per
-John's design recommendation): `mathlib_OF_post_step_nat n o m = OF_post_step
+/-- **Non-boundary bridge**: `mathlib_OF_post_step_nat n o m = OF_post_step
 n o m` whenever mathlib's CF has NOT terminated by step `(n+1)`. The boundary
 case (terminated exactly at `n+1` but not at `n`) is excluded.
 

@@ -1,12 +1,16 @@
-import FormalRV.Compile.Execution.PreparationMatch
-import FormalRV.Compile.Execution.PreparationObservation
+import FormalRV.Compile.Execution.Preparation.PreparationMatch
+import FormalRV.Compile.Execution.Preparation.PreparationObservation
 import FormalRV.Compile.Code.EncodingIsometry
 
 /-!
-Observation of active logical registers while physical allocation leaves old blocks behind.
-An observation is a finite family of rectangular Kraus matrices; partial trace and decoding
-are instances. Local obligations are equations between Kraus operators, not assumed channel
-equalities. The logical source algebra below never reads a physical port map or QEC action.
+# Observing active logical registers across physical allocation
+
+This module observes active logical registers while physical allocation leaves old blocks behind. An
+observation is a finite family of rectangular Kraus matrices (`Kraus`, `Kraus.run`, `Kraus.compose`);
+partial trace and decoding are instances. Local obligations are equations between Kraus operators
+(`Kraus.Equivalent`, `Kraus.sandwich`, `Kraus.conjugation`, `Kraus.measurement`), not assumed channel
+equalities. The logical source algebra (`LogicalModel`, `sourceLeaf`) never reads a physical port map or QEC
+action; `preparation_natural` and `ordinaryAtom_natural` transport preparation and ordinary atoms.
 -/
 
 namespace FormalRV.Compile.ObservedPreparationExecution

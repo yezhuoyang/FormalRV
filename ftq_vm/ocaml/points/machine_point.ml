@@ -15,7 +15,12 @@
                                the folder has no stage folder and no vm.json
          vm.json               the VM's standard output (paths in it made relative at install)
 
-     paper point         <paper>/Resource/Reports/PaperPoint/
+     compact point       a sensitivity point without its stage folder: the listing is regenerable
+                         (the compile report names its compiler, options and md5); levels 1 and 2
+                         check the verdict against the report's `listing_md5`, and level 3 needs the
+                         listing compiled again
+
+     paper point        <paper>/Resource/Reports/PaperPoint/
          machine.ref.json, inputs.ref.json, listing.ref.json   {"path", "md5"}: the authored machine
                                input, the execution inputs, and the stage folder at the paper root
          compile.report.json, vm.json                          as above
@@ -1102,23 +1107,47 @@ let checked_gadgets (vm : (string * json) list) (errors : errors) : string list 
          (fields_of contracts))
   | _ -> add errors (verdict_name ^ ": no \"contracts\" object (the gadgets whose contract the VM checked)"); None
 
-(* The checks that tie one point's parts together.  `stage` absent: a refused compile.  `facts`:
-   the stage's, when the caller has read them. *)
-let check_parts ~(machine : string) ~(inputs : string) ~(stage : string option) ?(facts : (string list * stage) option)
-    ~(report : (string * json) list) ~(vm : (string * json) list) ~(recorded : string option) ~(root : string) () : string list =
+(* The checks that tie one point's parts together.  `stage` absent: a refused compile, or with
+   `compact` a compact point (a verdict without its listing).  `facts`: the stage's, when the caller
+   has read them. *)
+let check_parts ?(compact = false) ?(folder = "point") ~(machine : string) ~(inputs : string) ~(stage : string option)
+    ?(facts : (string list * stage) option) ~(report : (string * json) list) ~(vm : (string * json) list)
+    ~(recorded : string option) ~(root : string) () : string list =
   let errors = ref [] in
   let same key want =
     if get report key <> Some (Str want) then
       add errors (Printf.sprintf "%s \"%s\" is %s; computed from the folder: %s" report_name key (shown_bare (get report key)) want) in
   let machine_md5 = md5 machine and inputs_md5 = md5 inputs in
+  (* What every stored verdict must satisfy, with or without its listing. *)
+  let verdict_errors ~listing_md5 ~member =
+    (match absolute_strings (Obj vm) "" with
+     | [] -> ()
+     | hidden -> add errors (Printf.sprintf "%s: absolute local path stored at %s" verdict_name (quoted_list (take 4 hidden))));
+    add_all errors (provenance_errors vm root ~machine_md5:(Some (md5 member)) ~inputs_md5:(Some inputs_md5) ~listing_md5);
+    let actual = vm_verdict vm in
+    if actual <> validated && get vm "status" <> Some (Str "ERROR") then
+      add errors (Printf.sprintf "%s: status %s is neither %s nor a refusal" verdict_name actual validated);
+    actual in
   let actual =
     match stage with
-    | None ->
+    | None when not compact ->
       if get report "status" <> Some (Str refused) || (match get report "message" with Some (Str _) -> false | _ -> true) then
         add errors (report_name ^ ": a point without a listing needs \"status\": \"REFUSED\" and a \"message\"");
       same "machine_md5" machine_md5;
       same "point_md5" inputs_md5;
       refused
+    | None ->
+      (* a compact point: the verdict is kept, the listing is not; the report's md5 names the listing *)
+      if get report "status" = Some (Str refused) then add errors (report_name ^ ": status REFUSED beside a verdict");
+      same "machine_md5" machine_md5;
+      same "point_md5" inputs_md5;
+      let listing_md5 =
+        match get report "listing_md5" with
+        | Some (Str digest) -> Some digest
+        | _ -> add errors (report_name ^ ": a point without its listing needs the listing's \"listing_md5\""); None in
+      let actual = verdict_errors ~listing_md5 ~member:machine in
+      if actual = validated then add_all errors (validated_errors vm (Some machine) (name folder));
+      actual
     | Some stage ->
       let stage_errors, facts = match facts with Some read -> read | None -> stage_facts stage in
       add_all errors (List.map (fun e -> name stage ^ ": " ^ e) stage_errors);
@@ -1131,16 +1160,7 @@ let check_parts ~(machine : string) ~(inputs : string) ~(stage : string option) 
       same "machine_md5" machine_md5;
       same "point_md5" inputs_md5;
       Option.iter (same "listing_md5") facts.listing_md5;
-      (match absolute_strings (Obj vm) "" with
-       | [] -> ()
-       | hidden -> add errors (Printf.sprintf "%s: absolute local path stored at %s" verdict_name (quoted_list (take 4 hidden))));
-      add_all errors
-        (provenance_errors vm root
-           ~machine_md5:(Some (match facts.machine with Some member -> md5 member | None -> machine_md5))
-           ~inputs_md5:(Some inputs_md5) ~listing_md5:facts.listing_md5);
-      let actual = vm_verdict vm in
-      if actual <> validated && get vm "status" <> Some (Str "ERROR") then
-        add errors (Printf.sprintf "%s: status %s is neither %s nor a refusal" verdict_name actual validated);
+      let actual = verdict_errors ~listing_md5:facts.listing_md5 ~member:(Option.value facts.machine ~default:machine) in
       (match facts.listing with
        | None -> ()
        | Some listing ->
@@ -1248,11 +1268,12 @@ let point_parts ?(stage_at : string option) (folder : string) (root : string) (p
           let stem = String.sub machine 0 (String.length machine - String.length machine_suffix) in
           let stages = List.filter (fun n -> is_stage_folder (folder // n) && Program_source.stem_of n = stem) present in
           let compiled = match stages with [ s ] -> Some (List.sort compare [ machine; inputs_ref; report_name; verdict_name; s ]) | _ -> None in
-          if Some present <> compiled && present <> List.sort compare [ machine; inputs_ref; report_name ] then
+          let compact = List.sort compare [ machine; inputs_ref; report_name; verdict_name ] in
+          if Some present <> compiled && present <> compact && present <> List.sort compare [ machine; inputs_ref; report_name ] then
             refuse
               (Printf.sprintf
-                 "entries %s; a point holds exactly %s%s, %s, %s, and (unless the compile was refused) one stage folder %s.<ext> and %s"
-                 (quoted_list present) stem machine_suffix inputs_ref report_name stem verdict_name)
+                 "entries %s; a point holds exactly %s%s, %s, %s, and (unless the compile was refused) %s and at most one stage folder %s.<ext>"
+                 (quoted_list present) stem machine_suffix inputs_ref report_name verdict_name stem)
           else begin
             match containment_errors (List.map (fun n -> folder // n) present) home with
             | _ :: _ as linked -> add_all errors linked; None
@@ -1276,10 +1297,11 @@ let check_point ?(recorded : string option) ?(paper = false) ?(stage_at : string
     | None -> found errors
     | Some parts ->
       let report = read_object (folder // report_name) errors in
-      let vm = if parts.stage_path = None then [] else read_object (folder // verdict_name) errors in
+      let compact = parts.stage_path = None && is_file (folder // verdict_name) in
+      let vm = if parts.stage_path = None && not compact then [] else read_object (folder // verdict_name) errors in
       found errors
-      @ check_parts ~machine:(read parts.machine_path) ~inputs:(read parts.inputs_path) ~stage:parts.stage_path ?facts:parts.stage_read
-          ~report ~vm ~recorded ~root ()
+      @ check_parts ~compact ~folder:(name folder) ~machine:(read parts.machine_path) ~inputs:(read parts.inputs_path)
+          ~stage:parts.stage_path ?facts:parts.stage_read ~report ~vm ~recorded ~root ()
   end
 
 (* The machine input of a point folder, or nothing when it cannot be found. *)
@@ -1836,7 +1858,8 @@ let verify ~(root : string) ?(paper = false) ?(recorded : string option) ?(vm_ex
 let facts ~(root : string) ?(paper = false) ?(recorded : string option) ?(vm_exe : string option) ?(vm_args : string list = []) (folder : string) : outcome =
   let errors = read_through (fun () -> check_point ?recorded ~paper ~root folder) (fun unread -> unread) in
   let stored = is_file (folder // verdict_name) in
-  let run_again = stored && errors = [] && given vm_exe <> None in
+  let listed = paper || (is_dir folder && Array.exists (fun n -> is_stage_folder (folder // n)) (Sys.readdir folder)) in
+  let run_again = stored && listed && errors = [] && given vm_exe <> None in
   let errors =
     if run_again then read_through (fun () -> fst (rerun ~paper ~vm_args ~root folder (Option.get vm_exe))) (fun unread -> unread)
     else errors in

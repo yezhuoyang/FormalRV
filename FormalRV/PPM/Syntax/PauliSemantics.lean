@@ -1,51 +1,17 @@
-/-
-  FormalRV.Framework.PauliSemantics — foundational Pauli
-  algebra: `Pauli`, `Phase`, multiplication, commutation,
-  and n-qubit `PauliString`s.  Decidable everywhere.
+/-!
+# Pauli algebra with phases over n-qubit Pauli strings
 
-  Per John's 2026-05-25 directive:
+This module defines the decidable Pauli algebra of the PPM layer: the single-qubit `Pauli` with
+`Pauli.commutes`, the phase group `Phase` of `{+1, -1, +i, -i}` with `Phase.mul` (`mul_assoc`),
+Pauli multiplication with phase tracking `Pauli.mul` (`mul_self_is_I`), and the n-qubit
+`PauliString`, a phase and a list of Paulis, with `neg`, `identity`, `mul` and `commutes` (an even
+number of anticommuting positions). Sanity checks such as `X·Y = iZ` and `XX·ZZ = -YY` are closed by
+`decide`. `PPMOperational` builds the stabilizer-update semantics on it.
 
-  > "We need to verify from first principle that some PPM +
-  >  classical-controlled Pauli feedback + gate teleportation
-  >  + cultivated T state accurately implement logical
-  >  circuits up to approximation error + logical error rate.
-  >  I doubt that there are still gaps."
-
-  ## What this file is
-
-  The framework's prior PPM verifiers were SYNTACTIC: they
-  checked that the implementer's claimed physical Pauli
-  string equals the declared logical operator modulo a
-  stabilizer witness.  They did NOT prove the underlying
-  Pauli algebra (that the stabilizer formalism's claims
-  actually hold).
-
-  This file builds the **first-principle algebraic
-  foundation** — decidable operational Pauli algebra over
-  finite-length n-qubit strings, with global phase tracking
-  ∈ {+1, -1, +i, -i}.
-
-  ## Pauli algebra facts proved here
-
-  * Pauli multiplication: `X·Y = iZ`, `Y·Z = iX`, `Z·X = iY`,
-    `Y·X = -iZ`, `Z·Y = -iX`, `X·Z = -iY`, and squares = I.
-  * Pauli commutation: P commutes with Q iff they're equal,
-    one is I, or they're related by a sign flip.
-  * Phase composition: (+1)(+1) = +1, (i)(i) = -1, etc.
-  * PauliString commutation: P commutes with Q iff the
-    number of anticommuting POSITIONS is even.
-
-  No Mathlib.  Pure Bool / Nat / List.  Decidable.
-
-  ## Where this fits in the gap closure
-
-  Closes the foundational gap reported in the 2026-05-25
-  PPM-semantic review: "no operational link between
-  PauliString and quantum-state action."  This file
-  provides the operational Pauli algebra.  The next file
-  (`PPMOperational.lean`) provides the stabilizer-update
-  semantics; `CliffordTeleportation.lean` proves a concrete
-  gate-teleportation theorem from those primitives.
+The algebra is operational and decidable, in pure `Bool`/`Nat`/`List` with no Mathlib, and it is
+proved rather than assumed: a purely syntactic PPM check (the claimed physical Pauli string equals the
+declared logical operator modulo a stabilizer witness) relies on these identities without proving
+them.
 -/
 
 namespace FormalRV.Framework.PauliSem

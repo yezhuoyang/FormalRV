@@ -2,9 +2,15 @@ import FormalRV.Compile.Lowering.Records.SymbolicLoopAffine
 import FormalRV.Compile.Lowering.Records.SymbolicRecordLookup
 import FormalRV.Compile.Lowering.Resources.ResourcePitch
 
-/-! Generate evaluated record summaries from symbolic body exports. Single iterations use
-exact evaluated indices; repeated iterations use checked affine coefficients and source write
-indices. Lookup follows actual iteration order, with arbitrary runtime outcomes. -/
+/-!
+# Evaluated record summaries from symbolic loop-body exports
+
+This module generates evaluated record summaries from symbolic body exports (`Context`, `entries`, `cell`):
+single iterations use exact evaluated indices (`single`, `single_sound`), and repeated iterations use checked
+affine coefficients and source write indices (`stride`, `stride_checked`). `resolve`, `cell_eq`, `history_eq`
+and `lookup` show that lookup follows actual iteration order, with arbitrary runtime outcomes.
+-/
+
 namespace FormalRV.Compile.SymbolicLoopRecords
 
 open FormalRV.QEC.Parametric (IdxExpr)

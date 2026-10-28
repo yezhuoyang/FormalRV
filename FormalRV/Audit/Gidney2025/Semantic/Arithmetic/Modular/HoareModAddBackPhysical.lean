@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPlacement
 import FormalRV.Shor.ProgramAdapters.BaseComCPTP
 
-/-! Physical validity of the actual placed add-back command, including both measurements. -/
+/-!
+# Physical validity of the placed add-back command
+
+This module proves the physical validity of the actual placed add-back command, including both measurements:
+the cells and gates are valid commands (`cRz_wellTyped`, `relCom_comOK`, `fpCell_comOK`, `ncCell_comOK`,
+`addNoCarry_comOK`, `gate_comOK`), and so is the whole command (`command_comOK`).
+-/
 
 set_option autoImplicit false
 
@@ -80,7 +86,7 @@ theorem addNoCarry_comOK (dim off W CB : Nat) (hd : off + 3 * W ≤ dim)
     exact ncCell_comOK dim off W CB k hk hd (by omega)
 
 theorem gate_comOK (dim : Nat) (g : Gate)
-    (h : FormalRV.BQAlgo.Gate.WellTyped dim g) : ComOK (gateCom dim g) := by
+    (h : FormalRV.Arithmetic.Gate.WellTyped dim g) : ComOK (gateCom dim g) := by
   induction g with
   | I => exact .cskip
   | X q => exact .embedU (.app1 h)

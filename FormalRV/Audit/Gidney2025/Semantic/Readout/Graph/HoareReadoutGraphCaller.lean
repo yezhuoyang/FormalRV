@@ -1,10 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphReindex
 
+/-!
+# Readout graph row at a caller's retained label
+
+This module lets a caller supply the measured word as a function of its retained physical label: it reads
+the input and output bits at a label's canonical index (`canonical`, `input_bits`, `output_bits`), evaluates
+the readout phase (`phase_value`), and proves the parsed readout row on a caller's graph family
+(`row_on_graph`). `signedKet_basis` shows that the selected graph basis ket has the existing readout label
+and its exact phase.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
-
-/-! A caller supplies the measured word as a function of its retained physical label. -/
 
 namespace FormalRV.Audit.Gidney2025
 
@@ -121,11 +129,11 @@ theorem row_on_graph (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
       intro i hi
       rw [← phase_value v (f i) beta (hw i hi) m.val]
       congr 1
-      apply FormalRV.QParamSpec.Hoare.f_to_vec_congr
+      apply f_to_vec_congr
       intro q hq
       exact output_bits v hg (f i) m.val q hq
     rw [hv]
-  · apply FormalRV.QParamSpec.Hoare.f_to_vec_congr
+  · apply f_to_vec_congr
     intro q hq
     exact (input_bits v hg (f i) beta (hf i hi) (hw i hi) q hq).symm
 
@@ -147,7 +155,7 @@ theorem graphKet_basis (v : String → Nat) (hg : Geometry v) (f : Nat → Bool)
   simp only [graphKet, familyKet, LinearMap.coe_mk, AddHom.coe_mk]
   rw [Finset.sum_eq_single (canonical v f)]
   · simp only [Pi.single_eq_same, one_smul]
-    apply FormalRV.QParamSpec.Hoare.f_to_vec_congr
+    apply f_to_vec_congr
     exact input_bits v hg f beta hf hw
   · intro z hz hne
     simp [Pi.single_eq_of_ne hne]

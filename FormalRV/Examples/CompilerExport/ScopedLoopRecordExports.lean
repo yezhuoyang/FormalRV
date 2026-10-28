@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedEffectLoopReturn
+import FormalRV.Compile.Lowering.Scoped.EffectLoop.ScopedEffectLoopReturn
 import FormalRV.Examples.CompilerExport.ScopedEffectIterations
 
 /-! The actual guarded-loop source now returns its generated record family for every trip

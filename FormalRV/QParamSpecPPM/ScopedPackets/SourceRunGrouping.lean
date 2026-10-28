@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.SourceSequenceAssociation
 
-/-! A proof-producing sequence normalizer. It preserves the ordered source operations and
-all non-sequence nodes. Maximal coherent segments become single children of the structural
-producer, so pending compiler runs are not closed at an arbitrary source parenthesis. -/
+/-!
+# Proof-producing grouping of coherent source runs
+
+This module is a proof-producing sequence normalizer. `normalize` (through `join`, `right`, `prepend` and
+`group`) preserves the ordered source operations and all non-sequence nodes (`preserves_structure`).
+Maximal `coherent` segments become single children of the structural producer, so pending compiler runs
+are not closed at an arbitrary source parenthesis.
+-/
 
 set_option autoImplicit false
 

@@ -1,59 +1,27 @@
-/-
-  FormalRV.Framework.CostModel — the resource COST RULE as a first-class,
-  PLUGGABLE component INSIDE the framework, with PURPOSE-TAGGED ancilla.
-
-  Why this file exists (John, 2026-06-02).  An earlier version hardcoded the
-  surface-code routing-ancilla rule directly inside the naive schedule and waved
-  at qLDPC "as future work outside the framework".  That is wrong on principle:
-  verification should live at the GENERAL level, and any code/hardware-specific
-  rule must be modelled AS A FRAMEWORK INSTANCE — never special-cased outside.
-  Same extensibility discipline as `System/InvariantFramework.lean` (a general
-  `SpaceTimeInvariant` type + instances, the theorem proven once `∀`).
-
-  The *general* `estimate` (`ResourceEstimate.lean`) already takes the
-  architecture numbers as free inputs.  Here we add the abstraction that
-  PRODUCES those numbers from a code: a `CostModel` (a named bundle of pluggable
-  rules), with `surfaceModel` and `qldpcModel` as two INSTANCES.  The composition
-  theorem `estimateWith_{time,qubits}` is proven ONCE over `∀ m : CostModel`
-  (by `rfl`); swapping surface ↔ qLDPC is a parameter change, not a code change.
-
-  PURPOSE-TAGGED ANCILLA (John, 2026-06-02).  At the SYSTEM level every ancilla
-  qubit is the SAME thing — a qubit handed out by the `RequestFreshAncilla`
-  syscall, which is purpose-agnostic and provisions the untagged `.total`.  The
-  purpose tags are NOT a system-level distinction; they exist for VERIFICATION:
-    (1) to check the compiler allocated the right count for each purpose, and
-    (2) to FORCE us to remember to add ancilla qubits at the physical level
-        during QEC (syndrome extraction) and lattice-surgery compilation — a
-        purpose left untagged is a purpose easy to forget to allocate.
-  After deciding the taxonomy from qianxu's qubit budget (App. E / Extended Data
-  Tables) we keep exactly TWO purposes:
-    • SYNDROME — syndrome-extraction (check) ancilla; the always-on QEC cost
-      (≈ one per parity check; qLDPC counts these separately from data qubits).
-    • SURGERY  — lattice-surgery ancilla = the operation-zone N_A.  NOTE
-      "measuring a logical Pauli operator" IS lattice surgery (a logical
-      Pauli-PRODUCT measurement), so it shares this ancilla — it is NOT a
-      separate purpose.
-  ROUTING is deliberately NOT a tag: on qianxu's reconfigurable neutral-atom
-  array, qubit "routing" is ATOM TRANSPORT — a TIME cost in the schedule (the
-  `Transport` / latency-invariant layer), not dedicated ancilla qubits.  Surface
-  code's standing routing area IS a real cost, but it is a PER-LOGICAL LAYOUT
-  cost and lives in `physPer` (the ~2× patch), not in the operation-ancilla
-  budget.
-
-  WHERE THE SURFACE ↔ qLDPC DIFFERENCE LIVES (now inspectable):
-    • surface — SURGERY/SYNDROME are bundled into the standing ~2× patch
-      (`physPer`); the operation-ancilla tags are 0.  Footprint scales with
-      DATA AREA, INDEPENDENT of the measured operator (gidney-ekera-2021 §2.14:
-      2(d+1)² per logical).
-    • qLDPC  — SURGERY scales with the measured operator's PHYSICAL WEIGHT
-      (Θ(w)·parallel; qianxu p.5 verbatim: "the ancilla qubit count scales with
-      the maximum physical weight of the target logical operators"; Cross et al.
-      2024, arXiv:2407.18393), INDEPENDENT of block area; SYNDROME = the explicit
-      parity-check count `|hx| + |hz|`.
-
-  No Mathlib.  Pure Nat / String / List.length.  No `sorry`, no `axiom`.
--/
 import FormalRV.Framework.ResourceEstimate
+
+/-!
+# Pluggable cost models with purpose-tagged ancilla
+
+This module defines `CostModel`, a named bundle of rules that produces the architecture numbers of the
+general resource estimate from a code, with the purpose-tagged ancilla budget `AncillaBudget` whose
+`AncillaBudget.total` is what the system provisions. `estimateWith` composes a model with the estimate,
+and `estimateWith_time`, `estimateWith_qubits` and `estimateWith_eq_estimate` hold for every model by
+`rfl`. Two instances follow, `surfaceModel` and `qldpcModel`, with their contrast machine-checked: the
+surface code bundles its operation ancilla into a standing patch of twice the size, so its surgery
+ancilla is zero (`surface_surgery_zero`), while qLDPC surgery ancilla does not depend on the code
+(`qldpc_surgery_area_independent`).
+
+Code- or hardware-specific cost rules are instances of `CostModel`, not special cases outside it, so
+switching between surface code and qLDPC is a parameter change. The purpose tags are a verification aid,
+not a system-level distinction: they let an audit check the allocation for each purpose and make the
+physical QEC and surgery compilation allocate ancilla for each. There are two purposes: `syndrome`
+(check ancilla, about one per parity check) and `surgery` (the operation zone; measuring a logical Pauli
+product is lattice surgery, so it shares this budget). Routing is not a tag: on a reconfigurable
+neutral-atom array it is atom transport, a time cost of the schedule, and the surface code's standing
+routing area is a per-logical layout cost carried in `physPer`. qLDPC surgery ancilla scales with the
+physical weight of the measured operator (Cross et al. 2024, arXiv:2407.18393).
+-/
 
 namespace FormalRV.Framework.Resource
 
@@ -101,7 +69,7 @@ def AncillaBudget.total (a : AncillaBudget) : Nat :=
     operator's PHYSICAL Hamming weight `w` (in the repo, `rowWeight (L.selectZ S)`);
     `parallel` is the number of PPMs run simultaneously; `w : Workload` supplies
     `n_logical` where a rule needs it.  (Surface's per-logical routing area lives
-    in `physPer`, NOT here — see the module header.) -/
+    in `physPer`, NOT here — see the module docstring.) -/
 structure CostModel where
   /-- Human-readable tag (mirrors `SpaceTimeInvariant.name`). -/
   name    : String
@@ -140,7 +108,7 @@ def estimateWith (m : CostModel) (hw : Hardware) (w : Workload) (c : QECCode)
     (op_weight parallel : Nat) : ResourceEstimate :=
   estimate hw w (m.toArch w c op_weight parallel)
 
-/-! ## (3) The general composition theorem — proven ONCE, `∀ model`, by `rfl`. -/
+/-! ## (3) The general composition theorem — proven once, `∀ model`, by `rfl`. -/
 
 /-- For EVERY cost model, the wallclock is the explicit composition of the
     model's own `tauToff` rule with the workload and hardware. -/
@@ -177,8 +145,8 @@ theorem estimateWith_eq_estimate (m : CostModel) (hw : Hardware) (w : Workload)
     estimateWith m hw w c op_weight parallel
       = estimate hw w (m.toArch w c op_weight parallel) := rfl
 
-/-! ## (4) Instance: SURFACE CODE — operation-ancilla bundled into a standing
-    ~2× patch (area-scaling, weight-INDEPENDENT).
+/-! ## (4) Instance: surface code — operation-ancilla bundled into a standing
+    ~2× patch (area-scaling, weight-independent).
 
     `physPer = 2 · physPerLogical`: the per-logical patch (which already bundles
     the in-patch syndrome-measure qubits) PLUS an equal-area standing ROUTING
@@ -196,8 +164,8 @@ def surfaceModel (factory : Nat) : CostModel :=
         surgery  := 0 }   -- merges happen in the already-allocated routing area
     factory := fun _ => factory }
 
-/-! ## (5) Instance: qLDPC CODE — SURGERY scales with operator WEIGHT,
-    area-INDEPENDENT; SYNDROME = explicit parity-check count.
+/-! ## (5) Instance: qLDPC code — surgery scales with operator weight,
+    area-independent; syndrome = explicit parity-check count.
 
     The data block packs `k` logicals into `n` DATA qubits, so
     `physPer = ⌈n/k⌉`.  SYNDROME ancilla = `(n-k)/2` — ONE basis of stabilizer
@@ -264,7 +232,7 @@ theorem surface_syndrome_zero (factory : Nat) (c : QECCode) (w : Workload)
     (op_weight parallel : Nat) :
     ((surfaceModel factory).ancilla c w op_weight parallel).syndrome = 0 := rfl
 
-/-! ### Concrete qLDPC SURGERY ancilla vs qianxu Extended Data Table III (p.18),
+/-! ### Concrete qLDPC surgery ancilla vs qianxu Extended Data Table III (p.18),
     low-rate surgery (`parallel = 1`).  The rule reproduces the Θ(w) surgery
     qubit term (syndrome checks tracked separately in `.syndrome`). -/
 

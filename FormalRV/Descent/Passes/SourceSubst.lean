@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.GroundSource
+import FormalRV.Descent.Passes.Ground.GroundSource
 
 /-!
 # A source call means its body with the parameters bound
@@ -126,7 +126,7 @@ theorem get_append (β env : VarEnv) (s : String) :
 theorem eval_var_any (e : VarEnv) (ae ae' : ArrEnv) (s : String) :
     (GExpr.var s).eval e ae = (GExpr.var s).eval e ae' := by simp [nexpr_eval]
 
-/-- ★ Substituting literals is extending the environment. -/
+/-- Substituting literals is extending the environment. -/
 theorem eval_subst_lit (β : List (String × Nat)) (env : VarEnv) (ae : ArrEnv) :
     ∀ e : GExpr, (e.subst (litSub β)).eval env ae = e.eval (β ++ env) ae := by
   intro e
@@ -220,7 +220,7 @@ def calleesC : Circ → List String
   | .cifPar _ _ _ _ b => calleesC b
   | _ => []
 
-/-- ★ **No gadget captures a global.**  `S n` over-approximates the names gadget `n` reads without
+/-- **No gadget captures a global.**  `S n` over-approximates the names gadget `n` reads without
 binding them, in its own body and through its callees; none of these is a formal of a caller.
 The source elaborator substitutes a caller's formals away before it elaborates a callee, while
 `inst` binds them in the environment, so a callee's global of the same name as a caller's formal
@@ -319,15 +319,6 @@ theorem fvs_subst_lit (β : List (String × Nat)) (args : List GExpr) (x : Strin
   obtain ⟨e, he, hx⟩ := hx
   exact ⟨⟨e, he, (fv_subst_lit β e x hx).1⟩, (fv_subst_lit β e x hx).2⟩
 
-theorem idM_subst (σ : List (String × GExpr)) : MapExpr.idM.subst σ = MapExpr.idM := by
-  simp only [MapExpr.idM, MapExpr.subst, FormalRV.Symbolic.NExpr.subst]
-  have : (σ.filter (fun p ↦ p.1 != idxVar)).find? (fun p ↦ p.1 == idxVar) = none := by
-    rw [List.find?_eq_none]
-    intro p hp
-    simp only [List.mem_filter, bne_iff_ne, ne_eq] at hp
-    simpa using hp.2
-  rw [this]
-
 theorem filter_mem (v : String) (β : List (String × Nat)) (x : String)
     (hm : x ∈ β.map Prod.fst) (hv : x ≠ v) : x ∈ (β.filter (fun p ↦ p.1 != v)).map Prod.fst := by
   simp only [List.mem_map, List.mem_filter, bne_iff_ne, ne_eq] at hm ⊢
@@ -373,7 +364,7 @@ theorem fvC_subst_lit (gs : GadgetEnv) : ∀ (c : Circ) (β : List (String × Na
         simp only [hd, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at hc
         have hm := isId_eq hc.1.2
         subst hm
-        simp only [Circ.substE, fvC, idM_subst, List.mem_append] at hx ⊢
+        simp only [Circ.substE, fvC, MapExpr.subst_idM, List.mem_append] at hx ⊢
         rcases hx with hx | hx
         · exact ⟨Or.inl (fvs_subst_lit β args x hx).1, (fvs_subst_lit β args x hx).2⟩
         · exact absurd hx (by
@@ -446,7 +437,7 @@ theorem callOK_subst_lit (gs : GadgetEnv) : ∀ (c : Circ) (β : List (String ×
         have hm := isId_eq hc.1.2
         subst hm
         show callOK gs (Circ.call n (args.map _) (MapExpr.idM.subst _)) = true
-        rw [idM_subst]
+        rw [MapExpr.subst_idM]
         simp only [callOK, hd, hc.1.1, List.length_map, hc.2]
         simp [MapExpr.idM, MapExpr.isId]
   | cif q b ih | ctrl q b ih | embed q b ih => intro β hc; simpa [Circ.substE, callOK] using ih β hc
@@ -513,7 +504,7 @@ def readsC (S : String → List String) (c : Circ) : List String :=
 
 variable (S : String → List String)
 
-/-- ★ **Elaboration reads only the free variables and the callees' globals.** -/
+/-- **Elaboration reads only the free variables and the callees' globals.** -/
 theorem elab_agree (gs : GadgetEnv) (ae : ArrEnv)
     (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S) :
     ∀ (f : Nat) (c : Circ) (e₁ e₂ : VarEnv), callOK gs c = true → Agrees (readsC S c) e₁ e₂ →
@@ -722,7 +713,7 @@ theorem filter_keys (v : String) (β : List (String × Nat)) (x : String)
   obtain ⟨p, ⟨hp, _⟩, rfl⟩ := h
   exact ⟨p, hp, rfl⟩
 
-/-- ★★ **Substituting literals, then elaborating, is elaborating with the parameters bound**, when
+/-- **Substituting literals, then elaborating, is elaborating with the parameters bound**, when
 no callee reads, as a global, a name the substitution binds. -/
 theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
     (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S) :
@@ -849,7 +840,7 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
           have hm' := isId_eq hm
           subst hm'
           show elabAt gs ae (f + 1) env (.call n (args.map _) (MapExpr.idM.subst _)) = _
-          rw [idM_subst, elab_call_idM (h := hd') (hm := hm) (hr := hr),
+          rw [MapExpr.subst_idM, elab_call_idM (h := hd') (hm := hm) (hr := hr),
             elab_call_idM (h := hd') (args := args) (hm := hm) (hr := hr)]
           simp only [List.map_map, Function.comp_def, eval_subst_lit]
           rw [zip_litSub]
@@ -891,7 +882,7 @@ theorem GAt.subst_iff (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat)
       (key g (le_of_max_le_right hg)).mpr (hf g (le_of_max_le_left hg))⟩
 
 omit S in
-/-- ★★★ **A call executes as its body with the parameters bound**, for a `GadgetsOK` library. -/
+/-- **A call executes as its body with the parameters bound**, for a `GadgetsOK` library. -/
 theorem GAt.call_iff (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (hgs : GadgetsOK gs)
     {n : String} {args : List GExpr} {d : GadgetDef} (hd : gs.find n = some d)
     (hr : isRev n = false) (env : VarEnv) (off : Nat) (C : FormalRV.Framework.BaseCom dim) :

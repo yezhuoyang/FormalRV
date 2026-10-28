@@ -1,32 +1,20 @@
-/-
-  FormalRV.PauliRotation.Correctness.CircuitIdentities
-  ────────────────────────────────────────
-  THE REUSABLE CIRCUIT-IDENTITY LIBRARY of the semantic core (John's
-  directive: standard identities proven ONCE, abstractly, so every gate-row
-  proof becomes a short structural derivation instead of an entrywise
-  computation).
-
-  Everything is stated over ABSTRACT matrices `M N : Matrix m m ℂ` with the
-  involution / anticommutation hypotheses (`M² = 1`, `MN = −NM`) — the only
-  facts Pauli axes actually provide — so each identity instantiates at 2×2
-  Paulis AND at `axisMat n P` for any width and wires:
-
-    §1  Angle-doubling rows: `T² = S`, `S² = Z-level`, `(π/2)² = π`.
-    §2  THE PUSH RULE (`rot_quarter_push`): a π/4 rotation moves past ANY
-        rotation about an anticommuting axis by conjugating the axis,
-        `N ↦ (−i)·MN` — the Litinski commutation rule at matrix level.
-    §3  THE BRAID (`rot_braid`): for anticommuting involutions,
-        `M_{π/4} · N_{π/4} · M_{π/4} = (−i) · (M+N)/√2` — the generalized
-        Hadamard, DERIVED from push + merge (no entry computations).
-    §4  Instantiations: `dict_H_from_braid` re-derives `Dictionary.dict_H`
-        structurally; `axisMat_anticomm` upgrades the sign theorem to the
-        anticommuting case; `hGate_denote` gives THE n-QUBIT H ROW — the
-        dictionary's three rotations at ANY wire `q < n` denote the
-        generalized Hadamard about `(X_q + Z_q)/√2`.
--/
 import FormalRV.PauliRotation.Semantics.CommBridge
 import FormalRV.PauliRotation.Compiler.Scheduler
 import FormalRV.PauliRotation.Correctness.SingleQubitRows
+
+/-!
+# Reusable rotation identities over abstract involutions
+
+This module proves standard rotation identities once, over abstract matrices `M N : Matrix m m ℂ`
+with the involution and anticommutation hypotheses (`M * M = 1`, `M * N = -(N * M)`), so that each
+instantiates both at 2×2 Paulis and at `axisMat n P` for any width and wires. It gives the
+angle-doubling rows `rot_eighth_sq`, `rot_quarter_sq` and `rot_half_sq`; the push rule
+`rot_quarter_push`, under which a π/4 rotation moves past a rotation about an anticommuting axis by
+conjugating the axis `N ↦ (−i)·MN`; and the braid `rot_braid`,
+`M_{π/4} · N_{π/4} · M_{π/4} = (−i) · (M + N)/√2`, derived from push and merge. The instantiations
+are `axisMat_anticomm` for anticommuting axes and `hGate_denote`, the n-qubit H row: the dictionary's three rotations at any wire `q < n` denote the
+generalized Hadamard about `(X_q + Z_q)/√2`.
+-/
 
 namespace FormalRV.PauliRotation
 
@@ -140,17 +128,6 @@ theorem hMat_eq_sum :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [hMat, Pauli.toMatrix]
-
-/-- **`dict_H`, re-derived structurally from the braid** — the same theorem
-as `Dictionary.dict_H`, now a three-line corollary of the reusable identity
-instead of an entrywise computation. -/
-theorem dict_H_from_braid :
-    rotOf (Real.pi / 4) (Pauli.toMatrix .Z)
-        * rotOf (Real.pi / 4) (Pauli.toMatrix .X)
-        * rotOf (Real.pi / 4) (Pauli.toMatrix .Z)
-      = (-Complex.I) • hMat := by
-  rw [rot_braid (Pauli.toMatrix_mul_self .Z) pauliZX_anticomm, hMat_eq_sum,
-      add_comm]
 
 /-- **Anticommutation bridge**: an ODD anticommuting-overlap count makes the
 axis matrices anticommute (the odd twin of `axisMat_comm_of_commF`). -/

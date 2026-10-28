@@ -1,13 +1,25 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTRow
 import FormalRV.QParamSpec.FromProg
 import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareContractChain
-import FormalRV.QParamSpec.Hoare.MeasuringRow
-import FormalRV.QParamSpec.Basis.ReadoutEventFrame
+import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
 import FormalRV.QParamSpec.ExprLemmas
 import FormalRV.QParamSpec.Hoare.Semantic
-import FormalRV.QParamSpec.Hoare.ExpMeasureContract
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpDischarge
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutRow
+import FormalRV.QParamSpec.Hoare.Measure.ExpMeasureContract
+import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareModExpPreparationHandoff
+import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutDischarge
+import FormalRV.QParamSpec.Hoare.Basis.BasisOutcome
+
+/-!
+# Basis rows of measuring gadgets, one per machine word
+
+A measuring gadget whose records copy its data has no superposition row, so this module states its row
+per machine word: `∀ z < 2^dim . |pre(z)⟩_q[0, dim) ↦ |post(z)⟩_q[0, dim)`, with `basisKet` the parsed
+basis column and `allCells` every cell of a word. `block_of_basisAction` and `basisAction_of_block`
+convert between the parsed row and the word action, and `marginal_of_wordAction` and
+`cells_of_wordAction` carry record marginals and cleared cells through such a row with the
+dual-positivity argument of `record_marginal_of_full_basis_rows`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -63,7 +75,7 @@ theorem basisKet_cells (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e :
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hE : SExpr.evalF de fuel c E = (e : ℂ)) :
     writerCells de fuel c (.ketE E (.range .q (.lit 0) (.var "dim"))) = allCells dim e := by
   rw [cellsEq_ketE_stride de fuel c E _ 0 1 dim e
-    (by rw [wires_range_q de fuel c _ _ 0 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd),
+    (by rw [wires_range_q de fuel c _ _ 0 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd),
       Nat.sub_zero]) (valN_toN hE)]
   simp [allCells]
 
@@ -71,7 +83,7 @@ theorem basisKet_cells (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e :
 theorem f_to_vec_labelOf (dim : Nat) (j : Fin (2 ^ dim)) :
     f_to_vec dim (labelOf dim j) = word dim (bitWord (labelOf dim j) dim) := by
   unfold word
-  apply FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below
+  apply f_to_vec_congr
   intro i hi
   rw [testBit_bitWord _ dim i hi]
 
@@ -92,7 +104,7 @@ theorem cellsProj_allCells_word {dim e x : Nat} (he : e < 2 ^ dim) (hx : x < 2 ^
   · subst h; simp
   · rw [if_neg h, if_neg (Ne.symm h)]; simp
 
-/-- ★ the projector onto every cell of a word is that word's projector -/
+/-- the projector onto every cell of a word is that word's projector -/
 theorem cellsProj_allCells (dim e : Nat) (he : e < 2 ^ dim) :
     cellsProj dim (allCells dim e) = word dim e * (word dim e)ᴴ := by
   apply ext_of_mul_basis
@@ -151,9 +163,9 @@ theorem basis_holds_iff (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e 
 theorem pow_dim_value (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (hd : c.lookupVar "dim" = (dim : ℂ)) :
     toN (SExpr.evalF de fuel c ((SExpr.lit 2).pow (.var "dim"))) = 2 ^ dim :=
-  valN_toN (valN_pow de fuel c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
+  valN_toN (valN_pow de fuel c _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
 
-/-- ★ A proved word action is the parsed basis row. -/
+/-- A proved word action is the parsed basis row. -/
 theorem block_of_basisAction (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P Q : SExpr) (p q : Nat → Nat) (pre post : Assertion)
     (hbind : b.binders = [("z", some ((SExpr.lit 2).pow (.var "dim")))])
@@ -178,7 +190,7 @@ theorem block_of_basisAction (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c :
     satCells_allCells (hp z hz) hρ, c_eval_smul, hact z hz hreq]
   exact satCells_allCells_smul (hq z hz) _
 
-/-- ★ A well-formed command meeting its parsed basis row sends each word to its post word. -/
+/-- A well-formed command meeting its parsed basis row sends each word to its post word. -/
 theorem basisAction_of_block (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (C : BaseCom dim) (P Q : SExpr) (p q : Nat → Nat) (pre post : Assertion)
     (hbind : b.binders = [("z", some ((SExpr.lit 2).pow (.var "dim")))])
@@ -209,7 +221,7 @@ theorem basisAction_of_block (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c :
     trace_word_outer dim _ (hq z hz), smul_eq_mul, mul_one] at htr
   rw [hs, ← htr, one_smul]
 
-/-- ★★ **Record marginals through a basis row.** A well-formed command sending each admitted word
+/-- **Record marginals through a basis row.** A well-formed command sending each admitted word
 `x` to `g x`, whose band `CB` reads `x`'s band `B`, moves `B`'s distribution to `CB` on every
 state supported on the admitted words. -/
 theorem marginal_of_wordAction {dim n B CB : Nat} (hB : B + n ≤ dim) (hCB : CB + n ≤ dim)
@@ -232,7 +244,7 @@ theorem marginal_of_wordAction {dim n B CB : Nat} (hB : B + n ≤ dim) (hCB : CB
       word dim (bitWord a dim) * (word dim (bitWord a dim))ᴴ := by
     show f_to_vec dim a * (f_to_vec dim a)ᴴ = _
     rw [show f_to_vec dim a = word dim (bitWord a dim) from
-      FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ hax]
+      f_to_vec_congr dim _ _ hax]
   rw [hpure, hact _ hx hcx]
   change bandReadsProb dim (strideWires CB 1 n) _
     (FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf dim _ _) = 1
@@ -250,7 +262,7 @@ theorem marginal_of_wordAction {dim n B CB : Nat} (hB : B + n ≤ dim) (hCB : CB
       obtain ⟨i, hi, rfl⟩ := hw
       omega), if_pos ⟨hpat, rfl⟩]
 
-/-- ★★ **Cleared cells through a basis row.** If every admitted word's image meets the cells
+/-- **Cleared cells through a basis row.** If every admitted word's image meets the cells
 `M`, so does the command's output on every positive state supported on the admitted words. -/
 theorem cells_of_wordAction {dim : Nat} (L M : List (Nat × Bool)) (hL : ∀ p ∈ L, p.1 < dim)
     (hM : ∀ p ∈ M, p.1 < dim) (C : BaseCom dim) (g : Nat → Nat)
@@ -273,7 +285,7 @@ theorem cells_of_wordAction {dim : Nat} (L M : List (Nat × Bool)) (hL : ∀ p �
       fun q hq ↦ (testBit_bitWord a dim q hq).symm
     have hcx : Cells L (bitWord a dim) := fun p hp ↦ by rw [← hax p.1 (hL p hp)]; exact ha p hp
     have hva : f_to_vec dim a = word dim (bitWord a dim) :=
-      FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim _ _ hax
+      f_to_vec_congr dim _ _ hax
     rw [hva]
     apply mul_col_eq_zero_of_trace_eq_zero hFpsd
     rw [show F = dualOf C (1 - Y) from rfl, ← trace_mul_c_eval, hact _ hx hcx,

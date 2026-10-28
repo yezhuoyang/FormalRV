@@ -1,16 +1,19 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4ConditionalTailRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4SecondReadoutGraph
 
+/-!
+# Conditional graph-readout hypotheses of the fourth step
+
+This module keeps the conditional graph-readout module boundary: its section `Conditional` fixes the layout
+and the tail, lookup, comparison and readout rows as variables, and it declares no theorem over them. It
+contains no proof that uses callee-body locality, and none of the claims that depended on such proofs; it does
+not prove the whole-parent composition.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 2500000
 
-
-/-! Retained conditional graph-readout module boundary.
-
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -34,7 +37,6 @@ open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4Admission (stepSize)
 open HoareXReadoutInstrument (phase)
-open HoareLoop1Coherent (superOf_congr_amp)
 open ResourceProof (gDefs gCmpReq)
 
 open HoareLoop4ConditionalRows (marginal_transport)

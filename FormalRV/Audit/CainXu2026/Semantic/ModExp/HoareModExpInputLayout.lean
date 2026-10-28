@@ -1,7 +1,15 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInput
 
-/-! The source top guard supplies the input tensor's layout at the modexp call. The records hold
-the modexp's, the `nA + ehL` exponent bits, and the readout. -/
+/-!
+# Cain–Xu modexp input layout from the top guard
+
+This module derives the layout of the modexp input tensor from the parsed Cain–Xu top guard. `TopGeometry`
+is the numeric layout of the top row, shared by arithmetic and terminal admission, read through the source
+expressions `rwExpr`, `zsExpr`, `rcExpr` and `ewExpr`; `topGeometry_of_top` and `geometry_of_top` derive it
+and the input `Geometry` from the top row. The records hold the modexp's, the `nA + ehL` exponent bits' and
+the readout's.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
@@ -62,7 +70,7 @@ theorem topGeometry_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [fields, rwExpr, zsExpr, rcExpr, ewExpr, List.foldr, SProp'.holds] at htop ⊢
     tauto
   have hc : 0 < v "cm" :=
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "cm")) hf.1
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "cm")) hf.1
   have hcb : v "cm" ≤ v "bits" :=
     le_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cm"))
       (valN_var _ _ _ _ _ (hv "bits")) hf.2.1

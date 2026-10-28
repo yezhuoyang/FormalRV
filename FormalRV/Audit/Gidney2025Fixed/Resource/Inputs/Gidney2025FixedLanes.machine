@@ -1,10 +1,10 @@
-machine { qubits: 57600000 total, decoders: 53984 total, factories: 192 total, classical_data_bandwidth: 53484704 bits/us, qubit_routing_bandwidth: 16000000 qubits/us, ancilla_bandwidth: 106969408 qubits/us, max_parallel_gates: 26742352 total, decoder_bandwidth: 728 bits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 100 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 150000 ns, pauli_frame_update_ns: 40 ns, decoder_window_rounds: 10 total, decoder_latency_model: 10000 + 1000*n/728 ns }
+machine { qubits: 57600000 total, decoders: 107968 total, factories: 192 total, classical_data_bandwidth: 53484704 bits/us, qubit_routing_bandwidth: 16000000 qubits/us, ancilla_bandwidth: 106969408 qubits/us, max_parallel_gates: 26742352 total, decoder_bandwidth: 728 bits/us, gate1q_ns: 25 ns, gate2q_ns: 50 ns, measure_ns: 550 ns, reset_ns: 250 ns, route_latency_ns: 100 ns, decoder_latency_ns: 12598 ns, magic_state_latency_ns: 162000 ns, pauli_frame_update_ns: 40 ns, decoder_window_rounds: 10 total, decoder_latency_model: 12598 + 1000*n/728 ns }
 spec factory:
   resource { output_qubits: 729 total, workspace_qubits: 1568 total, latency: 23000 ns, gates: 728 total, decoders: 1 total, classical_data_bandwidth: 1456 bits/us, qubit_routing_bandwidth: 729 qubits/us }
 spec factory_ccz:
-  resource { output_qubits: 2187 total, workspace_qubits: 14112 total, latency: 150000 ns, gates: 8736 total, decoders: 12 total, classical_data_bandwidth: 17472 bits/us, qubit_routing_bandwidth: 2187 qubits/us }
+  resource { output_qubits: 2187 total, workspace_qubits: 14112 total, latency: 162000 ns, gates: 8736 total, decoders: 12 total, classical_data_bandwidth: 17472 bits/us, qubit_routing_bandwidth: 2187 qubits/us }
 spec factory_autoccz:
-  resource { output_qubits: 6561 total, workspace_qubits: 14112 total, latency: 150000 ns, gates: 13104 total, decoders: 18 total, classical_data_bandwidth: 26208 bits/us, qubit_routing_bandwidth: 6561 qubits/us }
+  resource { output_qubits: 6561 total, workspace_qubits: 14112 total, latency: 162000 ns, gates: 13104 total, decoders: 18 total, classical_data_bandwidth: 26208 bits/us, qubit_routing_bandwidth: 6561 qubits/us }
 spec inputs.maintenance@YokedSurface2D_d13_w16_ws:
   resource { blocks: 16 total }
 spec inputs.maintenance@YokedSurface2D_d13_w16_ws.outer:

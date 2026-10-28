@@ -1,19 +1,21 @@
-/-
-  FormalRV.Audit.Gidney2025.WitnessTables — the two table families a `lookupPP` witness needs.
-
-  §1–§3  `anfTab`: the per-block ANF coefficient word.  Bit `b < W` of `anfTab a W f s` is the XOR
-         of bit `b` of `f t` over the selectors `t < 2^a` that are submasks of `s` on the low `a`
-         bits.  `anfFoldN_anfTab` is Möbius inversion over that subset lattice, applied bitwise:
-         the `.prog`'s `anfFold(2^a, a, W, tOff, addr)` over such a table returns `f addr % 2^W`.
-  §4     `tbarOf`: the transposed phase table, with its bit law `tbarOf_bit`.
-
-  ⚠ ARGUMENT ORDER.  `anfFoldN` multiplies by `subProd addr s a` — the `.prog`'s
-  `isSubmask(a, s, addr)` — which is `1` iff the SELECTOR `s` is a submask of the ADDRESS `addr` on
-  the low `a` bits.  `subB x t m` below is that predicate as a `Bool`, superset `x` first.
-
-  No `sorry`, no `axiom`, no `native_decide`.
--/
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.AnfFoldValue
+
+/-!
+# Lookup-table families for a `lookupPP` witness
+
+This module builds the two table families a `lookupPP` witness needs. §1-§3 define `anfTab`, the per-block
+ANF coefficient word: bit `b < W` of `anfTab a W f s` is the XOR of bit `b` of `f t` over the selectors
+`t < 2^a` that are submasks of `s` on the low `a` bits. `anfFoldN_anfTab` is Möbius inversion over that
+subset lattice (`zeta`, `zeta_zeta`), applied bitwise: the `.prog`'s `anfFold(2^a, a, W, tOff, addr)` over
+such a table returns `f addr % 2^W`. §4 defines `tbarOf`, the transposed phase table, with its bit law
+`tbarOf_bit`.
+
+## Argument order
+
+`anfFoldN` multiplies by `subProd addr s a`, the `.prog`'s `isSubmask(a, s, addr)`, which is `1` iff the
+selector `s` is a submask of the address `addr` on the low `a` bits. `subB x t m` is that predicate as a
+`Bool`, superset `x` first (`subProd_eq_subB`).
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -73,7 +75,7 @@ theorem subB_congr {x x' t t' : Nat} : ∀ {m : Nat},
       rw [subB_succ, subB_succ, subB_congr (fun j hj => hx j (by omega))
         (fun j hj => ht j (by omega)), hx m (by omega), ht m (by omega)]
 
-/-- ★ the `.prog`'s `isSubmask(m, t, x)` (Lean `subProd x t m`) is the indicator of `subB x t m`. -/
+/-- the `.prog`'s `isSubmask(m, t, x)` (Lean `subProd x t m`) is the indicator of `subB x t m`. -/
 theorem subProd_eq_subB (x t : Nat) : ∀ m : Nat, subProd x t m = if subB x t m then 1 else 0
   | 0 => rfl
   | m + 1 => by
@@ -147,7 +149,7 @@ theorem zeta_succ_high (a : Nat) (h : Nat → Bool) (s : Nat) (hs : s < 2 ^ a) :
   unfold zeta
   rw [Nat.pow_succ, Nat.mul_two, xfold_add, h1, h2]
 
-/-- ★★★★★ **MÖBIUS INVERSION OVER GF(2)**: the zeta transform over the low `a` bits is an
+/-- **MÖBIUS INVERSION OVER GF(2)**: the zeta transform over the low `a` bits is an
 involution on every address `x < 2^a`. -/
 theorem zeta_zeta (a : Nat) :
     ∀ (g : Nat → Bool) (x : Nat), x < 2 ^ a → zeta a (zeta a g) x = g x := by
@@ -179,7 +181,7 @@ theorem zeta_zeta (a : Nat) :
 
 /-! ## §3.  `anfTab` and the fold that reads it -/
 
-/-- ★ the ANF coefficient word of block entry `s`, `W` bits wide: bit `b` is the XOR of bit `b`
+/-- the ANF coefficient word of block entry `s`, `W` bits wide: bit `b` is the XOR of bit `b`
 of `f t` over the submasks `t < 2^a` of `s`. -/
 def anfTab (a W : Nat) (f : Nat → Nat) (s : Nat) : Nat :=
   bitWord (fun b => zeta a (fun t => Nat.testBit (f t) b) s) W
@@ -210,7 +212,7 @@ theorem testBit_anfFoldN (tanf : Nat → Nat) (a W tOff addr b : Nat) (hb : b < 
         subProd_eq_subB]
       cases subB addr n a <;> simp
 
-/-- ★★★★★★ **AN ANF TABLE REPRODUCES ANY FUNCTION THROUGH `anfFoldN`.**  If block `tOff` of
+/-- **AN ANF TABLE REPRODUCES ANY FUNCTION THROUGH `anfFoldN`.**  If block `tOff` of
 `Tanf` holds `anfTab a W f`, the fold over all `2^a` selectors returns `f addr` truncated to `W`
 bits, for every address `addr < 2^a`. -/
 theorem anfFoldN_anfTab (tanf : Nat → Nat) (a W tOff : Nat) (f : Nat → Nat)
@@ -239,7 +241,7 @@ theorem anfFoldN_anfTab_of_lt (tanf : Nat → Nat) (a W tOff : Nat) (f : Nat →
     anfFoldN tanf a W tOff addr (2 ^ a) = f addr := by
   rw [anfFoldN_anfTab tanf a W tOff f htab addr haddr, Nat.mod_eq_of_lt (hf addr haddr)]
 
-/-- ⚠ anti-vacuity: on two address bits the ANF of the identity is `0, 1, 2, 0` (the top
+/-- anti-vacuity: on two address bits the ANF of the identity is `0, 1, 2, 0` (the top
 coefficient cancels), and the fold over that table reads back `3` at address `3`. -/
 theorem anfTab_is_satisfiable :
     anfTab 2 2 (fun t => t) 1 = 1 ∧ anfTab 2 2 (fun t => t) 2 = 2
@@ -249,7 +251,7 @@ theorem anfTab_is_satisfiable :
 
 /-! ## §4.  The transposed phase table -/
 
-/-- ★ entry `J = base*4096 + r` with split width `h = hOf base` holds at bit `mH < K` the bit
+/-- entry `J = base*4096 + r` with split width `h = hOf base` holds at bit `mH < K` the bit
 `r / 2^h` of `tanf (base + r % 2^h + 2^h*mH)`. -/
 def tbarOf (hOf : Nat → Nat) (K : Nat) (tanf : Nat → Nat) (J : Nat) : Nat :=
   bitWord (fun mH => Nat.testBit
@@ -277,7 +279,7 @@ theorem tbarOf_testBit (hOf : Nat → Nat) (K : Nat) (tanf : Nat → Nat) (base 
 theorem shr_mod_two_eq (x k : Nat) : (x >>> k) % 2 = if Nat.testBit x k then 1 else 0 := by
   rw [Nat.shiftRight_eq_div_pow, div_mod_two_eq_bit]
 
-/-- ★★★★★ **THE TRANSPOSED TABLE'S BIT LAW**, in the `bit(e,k) = (e >>> k) % 2` form. -/
+/-- **THE TRANSPOSED TABLE'S BIT LAW**, in the `bit(e,k) = (e >>> k) % 2` form. -/
 theorem tbarOf_bit (hOf : Nat → Nat) (K : Nat) (tanf : Nat → Nat) (base b mL mH : Nat)
     (hmL : mL < 2 ^ hOf base) (hr : b * 2 ^ hOf base + mL < 4096) (hmH : mH < K) :
     (tbarOf hOf K tanf (base * 4096 + b * 2 ^ hOf base + mL) >>> mH) % 2

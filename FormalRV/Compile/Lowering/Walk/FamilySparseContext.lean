@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Walk.FamilyCompilerContext
-import FormalRV.Compile.Lowering.Walk.HierarchicalSparse
+import FormalRV.Compile.Lowering.Walk.Hierarchical.HierarchicalSparse
 
-/-! A joint sparse compiler context with parametric record families. The allocation boundary
-is separate from the ports active on each branch. Factor and record lookup use the actual
-cursor, while all four resource floors are retained for subsequent compilation. -/
+/-!
+# Sparse compiler context with record families
+
+This module defines a joint sparse compiler context with parametric record families (`State`, `Invariant`).
+The allocation boundary is separate from the ports active on each branch, as `staticCursor` shows. Factor and
+record lookup use the actual cursor (`Invariant.factors`, `Invariant.selector`), while all four resource
+floors are retained for subsequent compilation; `join` builds the invariant from the hierarchical sparse
+invariant and port and record tracking.
+-/
+
 namespace FormalRV.Compile.FamilySparseContext
 
 open FormalRV.QParamPPM

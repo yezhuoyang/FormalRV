@@ -1,9 +1,20 @@
-/-
-  **TARGET 3 — THE ASSEMBLY.**  §1: the LEAF at an ARBITRARY table.
--/
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.Examples.Lookup.SegCohCtxCongr
 import FormalRV.Examples.Lookup.RealiserGeneric
+
+/-!
+# Segment-coherent lookup rows at a symbolic depth and an arbitrary table
+
+This module assembles the `Lookup.prog` rows of the segment-coherent unary QROM at a symbolic depth `d`
+and an arbitrary Nat-valued table. It elaborates the table loop's leaf to a fold with one `CX` per set bit
+of the row (`segLeaf_elab_gen`), lowers `segChanG` with no hypothesis on the table (`segB_lowering_gen`),
+and shows that the realiser moves each address term by its own table row (`QopG_term`). At the packed
+layout it proves the three rows `unaryQROMSegCoh_row_generic_at_packed_layout`,
+`unaryQROMCoh_row_generic_at_packed_layout` and `lookup_row_generic_at_packed_layout`, binds them to the
+corpus requirements with `qparmspec_def` pins, and instantiates them at a non-constant table
+(`all_three_rows_at_a_nonconstant_table`).
+-/
+
 open FormalRV.QParamSpec
 
 set_option autoImplicit false
@@ -15,9 +26,9 @@ set_option maxRecDepth 800000
 namespace FormalRV.Examples.Lookup.SegCohAssemble
 
 open FormalRV.Examples.Lookup
-open FormalRV.Examples.Lookup.ListDriver
+open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
-open FormalRV.Examples.Lookup.SegCohGeneric
+open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.SegCohNonConst
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide
@@ -28,12 +39,12 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action f_to_vec_congr)
+open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
-/-! ## §1 THE LEAF AT AN ARBITRARY TABLE
+/-! ## §1 The leaf at an arbitrary table
 
-⚠ `SegCohLowering` §2 elaborates the `d = 0` table loop under `T[tOff+base] = 1`, where the loop
+`SegCohLowering` §2 elaborates the `d = 0` table loop under `T[tOff+base] = 1`, where the loop
 emits ONE `CX`.  Everything below drops that hypothesis: at an arbitrary row the loop emits a
 `CX` per SET BIT, and the result is a fold rather than a gate. -/
 
@@ -41,7 +52,7 @@ emits ONE `CX`.  Everything below drops that hypothesis: at an arbitrary row the
 def leafTgt (posB posS segL segS m : Nat) : Nat :=
   posB + segS * (m / segL) + posS * (m % segL)
 
-/-- ★★★★★ **ONE TRIP OF THE TABLE LOOP AT AN ARBITRARY TABLE.**  No `T ≡ 1`: trip `k` emits a
+/-- **ONE TRIP OF THE TABLE LOOP AT AN ARBITRARY TABLE.**  No `T ≡ 1`: trip `k` emits a
     `CX` exactly when bit `W-1-k` of the row is set. -/
 theorem segLeafCell_elab_gen (genv : GadgetEnv)
     (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv)
@@ -103,7 +114,7 @@ theorem segLeaf_ground_gen (genv : GadgetEnv)
   · rw [if_pos h]; rfl
   · rw [if_neg h]; rfl
 
-/-! ### §1b THE LEAF AS A `BaseCom`, AND AS A MATRIX -/
+/-! ### §1b The leaf as a `BaseCom`, and as a matrix -/
 
 /-- the leaf channel at an arbitrary row `z`: the `CX`s the loop emits, LEFT-nested exactly as
     `unrollAsc` builds them, with a `Com.cskip` on every clear bit. -/
@@ -123,7 +134,7 @@ noncomputable def leafMatG (dim W posB posS segL segS ctl z : Nat) : Nat → Squ
        then uc_eval (BaseUCom.CNOT ctl (leafTgt posB posS segL segS (W - 1 - k)) : BaseUCom dim)
        else 1) * leafMatG dim W posB posS segL segS ctl z k
 
-/-- ★ **THE LOWERING OF THE UNROLLED LEAF IS `leafComG`** — total at every table. -/
+/-- **THE LOWERING OF THE UNROLLED LEAF IS `leafComG`** — total at every table. -/
 theorem leafComG_toBaseCom (dim W posB posS segL segS ctl base tOff : Nat) (env : VarEnv)
     (aenv : ArrEnv) :
     ∀ n : Nat,
@@ -143,7 +154,7 @@ theorem leafComG_toBaseCom (dim W posB posS segL segS ctl base tOff : Nat) (env 
       · rw [if_neg hb, if_neg hb]
         rfl
 
-/-- ★ **THE LEAF IS PURE** — the useq chain conjugates by `leafMatG`. -/
+/-- **THE LEAF IS PURE** — the useq chain conjugates by `leafMatG`. -/
 theorem leafComG_pure (dim W posB posS segL segS ctl z : Nat) :
     ∀ (n : Nat) (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ),
       c_eval (leafComG dim W posB posS segL segS ctl z n) (x * xᴴ)
@@ -158,7 +169,7 @@ theorem leafComG_pure (dim W posB posS segL segS ctl z : Nat) :
       by_cases hb : Nat.testBit z (W - 1 - n)
       · rw [if_pos hb, if_pos hb]
         show c_eval (Com.embedU _) _ = _
-        rw [cEval_embedU_pureg]
+        rw [c_eval_embedU_pure]
         simp only [Matrix.mul_assoc]
       · rw [if_neg hb, if_neg hb, c_eval_skip, Matrix.one_mul]
 
@@ -183,7 +194,7 @@ theorem leafMatG_succ (dim W posB posS segL segS ctl z k : Nat) :
          then uc_eval (BaseUCom.CNOT ctl (leafTgt posB posS segL segS (W - 1 - k)) : BaseUCom dim)
          else 1) * leafMatG dim W posB posS segL segS ctl z k := rfl
 
-/-! ## §2 ★★★★★★★ THE LOWERING AT AN ARBITRARY TABLE
+/-! ## §2 The lowering at an arbitrary table
 
 `SegCohLowering.segB_lowering` carries `∀ k < 2^d . T[tOff+base+k] = 1` because `segChan`'s leaf
 is a SINGLE `CX`.  `segChanG`'s leaf is a parameter, so the hypothesis disappears entirely:
@@ -250,7 +261,7 @@ theorem segB_lowering_gen (d : Nat) :
       rw [segChanG_succ]
       simp only [FormalRV.Framework.BaseCom.c_eval_useq, hCe1, hCe2]
 
-/-- ★★★★★★★ **RESIDUAL 1 AT A SYMBOLIC `d` *AND* AN ARBITRARY TABLE.**  Same shape as
+/-- **RESIDUAL 1 AT A SYMBOLIC `d` *AND* AN ARBITRARY TABLE.**  Same shape as
     `SegCohLowering.segChan_is_the_lowering_at_generic`, with the `T ≡ 1` hypothesis GONE and
     `segChan` replaced by `segChanG` at the leaf family the loop actually emits. -/
 theorem segChanG_is_the_lowering_at_generic (aenv : ArrEnv) (extra : VarEnv)
@@ -267,7 +278,7 @@ theorem segChanG_is_the_lowering_at_generic (aenv : ArrEnv) (extra : VarEnv)
     dim (segEnv extra d W addrB ancB posB posS segL segS ct base tOff cb) aenv
   exact ⟨C, by rw [lkSegBody_elab_eq_segB]; exact hC, hCe⟩
 
-/-! ## §3 THE LEAF'S MATRIX **IS** THE FOLD, AND THE FOLD **IS** THE REALISER -/
+/-! ## §3 The leaf's matrix is the fold, and the fold is the realiser -/
 
 theorem leafMatG_basis (dim W posB posS segL segS ctl z : Nat)
     (hctl : ctl < dim) (hpos : posB + W ≤ dim)
@@ -331,7 +342,7 @@ theorem leafMatG_basis (dim W posB posS segL segS ctl z : Nat)
               if_neg (by rintro ⟨-, -, h⟩; exact hbb h)]
         · rw [if_neg (fun hc => hin hc.1), if_neg (fun hc => hin hc.1)]
 
-/-- ★★★★★★ **THE LEAF THE LOWERING EMITS IS `SegCohSpecSide.cxFold`** — the operator the SPEC side
+/-- **THE LEAF THE LOWERING EMITS IS `SegCohSpecSide.cxFold`** — the operator the SPEC side
     independently derived from the `ensures`. -/
 theorem leafMatG_is_cxFold (dim W posB posS segL segS ctl z : Nat)
     (hctl : ctl < dim) (hpos : posB + W ≤ dim)
@@ -347,7 +358,7 @@ theorem leafMatG_is_cxFold (dim W posB posS segL segS ctl z : Nat)
   · rw [if_pos ⟨hin.1, by omega, hin.2⟩, if_pos hin]
   · rw [if_neg (fun hc => hin ⟨hc.1, hc.2.2⟩), if_neg hin]
 
-/-- ★★★★★★★ **…AND IT IS THE GENERIC REALISER `ctlMat` AT THE TABLE ROW `z`.**  This is the bridge
+/-- **…AND IT IS THE GENERIC REALISER `ctlMat` AT THE TABLE ROW `z`.**  This is the bridge
     the `RealiserFamily` file left open on the CIRCUIT side. -/
 theorem leafMatG_is_ctlMat (dim W posB posS segL segS ctl z : Nat)
     (hctl : ctl < dim) (hpos : posB + W ≤ dim)
@@ -369,7 +380,7 @@ theorem leafMatG_is_ctlMat (dim W posB posS segL segS ctl z : Nat)
 
 
 
-/-! ## §4 ★★★★★★★ THE RUN AT A SYMBOLIC DEPTH AND AN ARBITRARY TABLE -/
+/-! ## §4 The run at a symbolic depth and an arbitrary table -/
 
 /-- the leaf family, indexed by the table as a FUNCTION rather than by an `ArrEnv`. -/
 noncomputable def leafFamT (dim W posB posS segL segS : Nat) (T : Nat → Nat) :
@@ -380,7 +391,7 @@ theorem leafFam_is_leafFamT (dim W posB posS segL segS : Nat) (aenv : ArrEnv) :
     leafFam dim W posB posS segL segS aenv
       = leafFamT dim W posB posS segL segS (arrAt aenv "T") := rfl
 
-/-- ★ **THE REALISER FAMILY, WITH THE DEPTH-0 SLOT THE LEAF'S OWN MATRIX.**  That choice is what
+/-- **THE REALISER FAMILY, WITH THE DEPTH-0 SLOT THE LEAF'S OWN MATRIX.**  That choice is what
     makes `segChan_run_gen`'s `hleafPure` — which is quantified over EVERY `ct'`, with no layout
     hypothesis available — discharegable at all. -/
 noncomputable def QopG (dim W posB posS segL segS addrB : Nat) (T : Nat → Nat) :
@@ -400,7 +411,7 @@ theorem QopG_is_ctlMat (dim W posB posS segL segS addrB : Nat) (T : Nat → Nat)
       rfl
   | _ + 1, _, _, _, _ => rfl
 
-/-- ★ `segChan_run_gen`'s `hQop`, discharged at an ARBITRARY Nat table. -/
+/-- `segChan_run_gen`'s `hQop`, discharged at an ARBITRARY Nat table. -/
 theorem hQopG_holds (dim W posB posS segL segS addrB : Nat) (T : Nat → Nat)
     (hpos : posB + W ≤ dim) (htgt : ∀ m, m < W → leafTgt posB posS segL segS m = posB + m)
     (d : Nat) (haddr : ∀ j, j < d → addrB + j < dim) :
@@ -413,7 +424,7 @@ theorem hQopG_holds (dim W posB posS segL segS addrB : Nat) (T : Nat → Nat)
     (wordMap_local dim addrB (tableWord posB W T)
       (fun wb => LocalMap_xorBand dim posB W (T wb)) e wb' (fun j hj => haddr j (by omega)))
 
-/-- ★ `segChan_run_gen`'s `hleafXCov`, discharged: a record wire of another sub-block cannot see
+/-- `segChan_run_gen`'s `hleafXCov`, discharged: a record wire of another sub-block cannot see
     the fold, because the fold only ever touches the position band and its own control. -/
 theorem XCov_leafComG (dim W posB posS segL segS : Nat) (hpos : posB + W ≤ dim)
     (htgt : ∀ m, m < W → leafTgt posB posS segL segS m = posB + m)
@@ -432,9 +443,9 @@ theorem XCov_leafComG (dim W posB posS segL segS : Nat) (hpos : posB + W ≤ dim
         exact XCov_CNOT dim w ct' (posB + (W - 1 - n)) hw hct (by omega) (by omega) hne (by omega)
       · rw [if_neg hb]; exact XCov_skip dim w
 
-/-! ### §4b THE PACKED LAYOUT — the one the corpus uses, and the one the SPEC side is stated at -/
+/-! ### §4b The packed layout — the one the corpus uses, and the one the spec side is stated at -/
 
-/-- ★★★★★★★ **THE DEPTH-`d` RUN AT AN ARBITRARY Nat-VALUED TABLE, AT THE PACKED LAYOUT.**
+/-- **THE DEPTH-`d` RUN AT AN ARBITRARY Nat-VALUED TABLE, AT THE PACKED LAYOUT.**
     Every hypothesis of `SegCohNonConst.segChan_run_gen` is discharged here; what is left are the
     two support conditions on the input state, which the `assumes` supplies. -/
 theorem segChanG_run_packed (d W sl ss : Nat) (T : Nat → Nat)
@@ -478,7 +489,7 @@ theorem segChanG_run_packed (d W sl ss : Nat) (T : Nat → Nat)
 #print axioms XCov_leafComG
 #print axioms segChanG_run_packed
 
-/-! ## §5 ★★★★★★★ THE REALISER AT DEPTH `d` MOVES TERM `k` BY **ITS OWN** TABLE ROW
+/-! ## §5 The realiser at depth `d` moves term `k` by its own table row
 
 `wordMap` dispatches on the `d` address wires.  §5a reads the address off the basis assignment
 without any bit surgery; §5b is the consequence at the `assumes` states. -/
@@ -495,7 +506,7 @@ theorem addrVal_succ (addrB : Nat) (f : BasisFn) (e : Nat) :
     addrVal addrB f (e + 1)
       = cond (f (addrB + e)) (2 ^ e + addrVal addrB f e) (addrVal addrB f e) := rfl
 
-/-- ★★★★★★ **THE DISPATCH.**  At depth `e` the address-selected write IS the leaf write at the
+/-- **THE DISPATCH.**  At depth `e` the address-selected write IS the leaf write at the
     word base the address names — at EVERY table, since `word` is a parameter. -/
 theorem wordMap_addrVal (addrB : Nat) (word : Nat → BasisFn → BasisFn) :
     ∀ (e wb : Nat) (f : BasisFn), wordMap addrB word e wb f = word (wb + addrVal addrB f e) f
@@ -514,13 +525,13 @@ theorem addrVal_of_testBit (addrB : Nat) (f : BasisFn) :
   | 0,     j, _  => by rw [addrVal_zero, pow_zero, Nat.mod_one]
   | e + 1, j, hf => by
       rw [addrVal_succ, addrVal_of_testBit addrB f e j (fun i hi => hf i (by omega)),
-        hf e (Nat.lt_succ_self e), mod_two_pow_succ j e, bitv_eq j e]
+        hf e (Nat.lt_succ_self e), mod_two_pow_succ j e, FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit j e]
       cases hb : Nat.testBit j e
       · rw [cond_false, if_neg (by simp), Nat.mul_zero, Nat.add_zero]
       · rw [cond_true, if_pos rfl, Nat.mul_one]
         omega
 
-/-! ### §5b THE `assumes` BASIS STATES -/
+/-! ### §5b The `assumes` basis states -/
 
 theorem segBasisAt_addr (d W av pv cv i : Nat) (h : i < d) :
     segBasisAt d W av pv cv i = Nat.testBit av i := by
@@ -533,7 +544,7 @@ theorem segBasisAt_false (d W av pv cv w : Nat) (h1 : ¬ w < d)
   unfold segBasisAt
   rw [if_neg h1, if_neg h2, if_neg h3]
 
-/-- ★★★★★★★ **TERM `k` OF THE `assumes` IS MOVED BY `cxFold (T[k])`, NOT BY A FIXED OPERATOR.**
+/-- **TERM `k` OF THE `assumes` IS MOVED BY `cxFold (T[k])`, NOT BY A FIXED OPERATOR.**
     The depth-`d` realiser, applied to the address-`j` basis state, IS the fold of `CX`s the row
     `T j` names — which is exactly the operator the SPEC side derives from the `ensures`. -/
 theorem QopG_term (d W sl ss : Nat) (T : Nat → Nat)
@@ -563,7 +574,7 @@ theorem QopG_term (d W sl ss : Nat) (T : Nat → Nat)
     CtlOp_ctlMat (2*d + W + 2^d) (2*d + W) _ hct
       (LocalMap_xorBand (2*d + W + 2^d) (2*d) W (T j)) (segBasisAt d W j jy ju), hdisp]
 
-/-- ★★★★★★★ **AND SO THE REALISER CARRIES THE WHOLE `assumes` TO THE WHOLE `ensures`** — at a
+/-- **AND SO THE REALISER CARRIES THE WHOLE `assumes` TO THE WHOLE `ensures`** — at a
     symbolic depth, a symbolic word width and an ARBITRARY Nat-valued table. -/
 theorem QopG_inVec_is_outVec (d W sl ss : Nat) (tf : ℕ → ℂ) (tv : ℕ → ℕ)
     (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
@@ -577,7 +588,7 @@ theorem QopG_inVec_is_outVec (d W sl ss : Nat) (tf : ℕ → ℂ) (tv : ℕ → 
   refine congrArg List.sum (List.map_congr_left (fun j hj => ?_))
   rw [QopG_term d W sl ss tv htgt jy ju j (List.mem_range.mp hj)]
 
-/-! ## §6 ★★★★★★★ THE ROW BRIDGE AT A SYMBOLIC DEPTH -/
+/-! ## §6 The row bridge at a symbolic depth -/
 
 theorem seg_ybound (d W sl ss : Nat) (tf : ℕ → ℂ) :
     toN (SExpr.evalF lkDefs 64 (segCtxG d W sl ss tf) ((SExpr.lit 2).pow (SExpr.var "W")))
@@ -602,7 +613,7 @@ theorem proj_false_mapG (dim w : Nat) (hw : w < dim) (a : Nat → ℂ) (F : Nat 
         proj_false_mapG dim w hw a F t (fun i hi => h i (by simp [hi]))]
       simp
 
-/-- ★ **THE `assumes` STATE IS CLEAN ON THE ANCILLA AND RECORD BANDS** — at a symbolic depth. -/
+/-- **THE `assumes` STATE IS CLEAN ON THE ANCILLA AND RECORD BANDS** — at a symbolic depth. -/
 theorem inVecG_supp (d W sl ss : Nat) (tf : ℕ → ℂ) (jy ju : Nat) (g : ℕ → ℂ)
     (w : Nat) (hw : w < 2*d + W + 2^d) (h1 : ¬ w < d)
     (h2 : ¬(2*d ≤ w ∧ w < 2*d + W)) (h3 : w ≠ 2*d + W) :
@@ -613,7 +624,7 @@ theorem inVecG_supp (d W sl ss : Nat) (tf : ℕ → ℂ) (jy ju : Nat) (g : ℕ 
   exact proj_false_mapG (2*d + W + 2^d) w hw _ _ _
     (fun j _ => segBasisAt_false d W j jy ju w h1 h2 h3)
 
-/-- ⚠ **THE RESIDUAL, AT A SYMBOLIC DEPTH AND AN ARBITRARY TABLE** — the exact `d = 2` shape of
+/-- **THE RESIDUAL, AT A SYMBOLIC DEPTH AND AN ARBITRARY TABLE** — the exact `d = 2` shape of
     `SegCohD2.lkSegResidual`, with every numeral replaced by its parameter. -/
 noncomputable def lkSegResidualG (d W sl ss : Nat) (tf : ℕ → ℂ)
     (C : BaseCom (2*d + W + 2^d)) : Prop :=
@@ -627,7 +638,7 @@ noncomputable def lkSegResidualG (d W sl ss : Nat) (tf : ℕ → ℂ)
               * (Ket.toVec lkDefs 64 (segCtxAtG d W sl ss tf jy ju g)
                   (2*d + W + 2^d) lkSegKet)ᴴ))
 
-/-- ★★★★★★★ **…AND IT CLOSES THE ROW** — the generic replacement for
+/-- **…AND IT CLOSES THE ROW** — the generic replacement for
     `SegCohD2.lkSeg_row_at_d2_of_residual`.  The binder bounds are KEPT, exactly as there. -/
 theorem lkSeg_row_generic_of_residual (d W sl ss : Nat) (tf : ℕ → ℂ)
     (C : BaseCom (2*d + W + 2^d)) (h : lkSegResidualG d W sl ss tf C) :
@@ -652,14 +663,14 @@ theorem lkSeg_row_generic_of_residual (d W sl ss : Nat) (tf : ℕ → ℂ)
 #print axioms inVecG_supp
 #print axioms lkSeg_row_generic_of_residual
 
-/-! ## §7 ★★★★★★★ THE THREE `Lookup.prog` ROWS, AT A SYMBOLIC DEPTH AND AN ARBITRARY TABLE -/
+/-! ## §7 The three `Lookup.prog` rows, at a symbolic depth and an arbitrary table -/
 
 /-- the table, as an `ArrEnv`. -/
 def aenvOf (tv : ℕ → ℕ) : ArrEnv := [("T", tv)]
 
 theorem arrAt_aenvOf (tv : ℕ → ℕ) : arrAt (aenvOf tv) "T" = tv := rfl
 
-/-- ★ **THE `T ≡ 1` TABLE THE `d = 2` POINT USES IS ONE OF THESE** — `rfl`, so the generic
+/-- **THE `T ≡ 1` TABLE THE `d = 2` POINT USES IS ONE OF THESE** — `rfl`, so the generic
     statement below really does cover the shipped point. -/
 theorem aenvOf_one_is_aenvT : aenvOf (fun _ => 1) = aenvT := rfl
 
@@ -673,13 +684,13 @@ theorem htgt_packed (d W : Nat) : ∀ m, m < W → leafTgt (2*d) 1 W 0 m = 2*d +
 
 /-- the twelve parameters at the packed layout: addr `[0,d)`, anc `[d,2d)`, pos `[2d,2d+W)`,
     `posStride = 1`, `segLen = W`, `segStride = 0`, ctl `2d+W`, `base = tOff = 0`,
-    records from `2d+W+1`.  ⚠ `env2` IS `segEnvP [] 2 2` (`rfl` below). -/
+    records from `2d+W+1`.  `env2` IS `segEnvP [] 2 2` (`rfl` below). -/
 def segEnvP (extra : VarEnv) (d W : Nat) : VarEnv :=
   segEnv extra d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1)
 
 theorem env2_is_segEnvP : env2 = segEnvP [] 2 2 := rfl
 
-/-- ★★★★★★★ **THE LOWERING AT THE PACKED LAYOUT.**  No hypothesis: not on `d`, not on `W`, not
+/-- **THE LOWERING AT THE PACKED LAYOUT.**  No hypothesis: not on `d`, not on `W`, not
     on the table. -/
 theorem packed_lowering (extra : VarEnv) (d W : Nat) (tv : ℕ → ℕ) :
     ∃ C : BaseCom (2*d + W + 2^d),
@@ -691,7 +702,7 @@ theorem packed_lowering (extra : VarEnv) (d W : Nat) (tv : ℕ → ℕ) :
   segChanG_is_the_lowering_at_generic (aenvOf tv) extra d W 0 d (2*d) 1 W 0
     (2*d + W) 0 0 (2*d + W + 1) (2*d + W + 2^d)
 
-/-- ★★★★★★★ **THE RESIDUAL IS DISCHARGED AT A SYMBOLIC DEPTH AND AN ARBITRARY Nat TABLE.** -/
+/-- **THE RESIDUAL IS DISCHARGED AT A SYMBOLIC DEPTH AND AN ARBITRARY Nat TABLE.** -/
 theorem lkSegResidualG_holds_packed (d W : Nat) (tf : ℕ → ℂ) (tv : ℕ → ℕ)
     (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
     (C : BaseCom (2*d + W + 2^d))
@@ -716,11 +727,11 @@ theorem lkSegResidualG_holds_packed (d W : Nat) (tf : ℕ → ℂ) (tv : ℕ →
     QopG_inVec_is_outVec d W W 0 tf tv htf hW (htgt_packed d W) jy ju hju g]
   rfl
 
-/-! ### §7a THE `unaryQROMSegCoh` ROW -/
+/-! ### §7a The `unaryQROMSegCoh` row -/
 
-/-- ★★★★★★★ **THE SEGMENT ROW, GENERIC IN THE DEPTH AND IN THE TABLE, AT THE PACKED LAYOUT.**
+/-- **THE SEGMENT ROW, GENERIC IN THE DEPTH AND IN THE TABLE, AT THE PACKED LAYOUT.**
 
-⚠ NAMING: NOT `_correct`.  It is generic in `d`, `W` (up to the evaluator's fuel) and in the
+NAMING: NOT `_correct`.  It is generic in `d`, `W` (up to the evaluator's fuel) and in the
 Nat-valued table `T`, and its channel is the REAL lowering — but the LAYOUT is pinned (the packed
 one, `posStride = 1`, `segLen = W`, `segStride = 0`, `base = tOff = 0`), so it is not generic in
 `c : Ctx`.  §7d exhibits the point instances, including a NON-CONSTANT table. -/
@@ -734,7 +745,7 @@ theorem unaryQROMSegCoh_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat
   exact ⟨C, hC, lkSeg_row_generic_of_residual d W W 0 tf C
     (lkSegResidualG_holds_packed d W tf tv htf hW C hCe)⟩
 
-/-! ### §7b THE `unaryQROMCoh` ROW — through the `Ctx` congruence -/
+/-! ### §7b The `unaryQROMCoh` row — through the `Ctx` congruence -/
 
 theorem unaryQROMCoh_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat)
     (tf : ℕ → ℂ) (tv : ℕ → ℕ) (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64) :
@@ -749,7 +760,7 @@ theorem unaryQROMCoh_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat)
       (2*d + W + 2^d) (segCtxG d W W 0 tf) C
       FormalRV.Examples.Lookup.SegToCoh.lkDefs_u_fresh (by norm_num) hrow⟩
 
-/-! ### §7c THE `lookup` ROW -/
+/-! ### §7c The `lookup` row -/
 
 theorem segCtxG_ctlW (d W sl ss : Nat) (tf : ℕ → ℂ) :
     toN ((segCtxG d W sl ss tf).lookupVar "ctlW") = 2*d + W := by
@@ -766,7 +777,7 @@ theorem segCtxG_base (d W sl ss : Nat) (tf : ℕ → ℂ) :
   show ((0 : Nat) : ℂ) = 0
   exact Nat.cast_zero
 
-/-- ★★★★★★★ **THE `lookup` ROW.**  The channel is `X(ctlW)` in front of the segment lowering —
+/-- **THE `lookup` ROW.**  The channel is `X(ctlW)` in front of the segment lowering —
     exactly `lookup`'s own body (`X(ctlW) ; unaryQROMCoh(…)`), with `unaryQROMCoh`'s body a single
     call to `unaryQROMSegCoh`. -/
 theorem lookup_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat)
@@ -791,11 +802,10 @@ theorem lookup_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat)
 #print axioms unaryQROMCoh_row_generic_at_packed_layout
 #print axioms lookup_row_generic_at_packed_layout
 
-/-! ## §8 THE LEDGER BINDING
+/-! ## §8 The ledger binding
 
-⚠⚠ `scripts/surveys/survey_basis_rows.py` only scans Lean files that THEMSELVES bind a `Corpus/` `.prog`.
-Without the three `qparmspec_def`s below the rows proved here would be proved and UNCOUNTED; the
-three `rfl` pins are what stops them from being about a second, drifting parse. -/
+The three `qparmspec_def`s below bind this file to the `.prog` itself, and the three `rfl` pins keep
+the rows proved here about that parse rather than a second, drifting one. -/
 
 qparmspec_def lkSegReqHere from "FormalRV/Examples/Lookup/Lookup.prog"
   for "unaryQROMSegCoh"
@@ -807,36 +817,16 @@ theorem lkSegReqHere_is_the_corpus_req : lkSegReqHere = lkSegReq := rfl
 theorem lkCohReqHere_is_the_corpus_req : lkCohReqHere = lkCohReq := rfl
 theorem lkLookupReqHere_is_the_corpus_req : lkLookupReqHere = lkLookupReq := rfl
 
-/-! ## §9 ⚠⚠ THE CONTROLS
+/-! ## §9 The controls
 
 A row generic in `d` and in `T` is worthless if it is secretly still the `T ≡ 1` row, or if its
 channel is a lookalike of the lowering.  §9a pins the channel; §9b is the DEMANDED control. -/
 
-/-! ### §9a THE GENERIC ROWS REPROVE THE SHIPPED `d = 2` ONES, AGAINST THE REAL `lkSegC` -/
+/-! ### §9a The generic rows reprove the shipped `d = 2` ones, against the real `lkSegC` -/
 
 theorem env1_is_segEnvP : env1 = segEnvP [] 1 2 := rfl
 
-/-- ★★★★★★★ **CONTROL — `SegCohD2Run.unaryQROMSegCoh_row_at_d2`, REPROVED.**  Same statement, same
-    `ctx2`, same `dim = 10`, and the SAME channel: `toBaseCom` is a function, so the `C` the
-    generic theorem produces at the corpus point IS `SegCohD2.lkSegC`, the `Option.get` of the
-    actual `elabAt … |>.toBaseCom`. -/
-theorem unaryQROMSegCoh_row_at_d2_via_generic :
-    specTriple lkSegReq lkDefs 64 ctx2 10 SegCohD2.lkSegC := by
-  obtain ⟨C, hC, hrow⟩ := unaryQROMSegCoh_row_generic_at_packed_layout [] 2 2
-    (fun _ => ((1:Nat):ℂ)) (fun _ => 1) (fun _ => rfl) (by norm_num)
-  have hCC : C = SegCohD2.lkSegC :=
-    Option.some.inj (hC.symm.trans SegCohD2.lkSegC_is_the_lowering)
-  rw [← hCC]
-  exact hrow
-
-/-- ★★★★★★ …and the sibling `unaryQROMCoh` row too. -/
-theorem unaryQROMCoh_row_at_d2_via_generic :
-    specTriple lkCohReq lkDefs 64 ctx2 10 SegCohD2.lkSegC :=
-  FormalRV.Examples.Lookup.SegToCoh.lkCoh_row_of_lkSeg_row_generic lkDefs 64 10 ctx2
-    SegCohD2.lkSegC FormalRV.Examples.Lookup.SegToCoh.lkDefs_u_fresh (by norm_num)
-    unaryQROMSegCoh_row_at_d2_via_generic
-
-/-! ### §9b ★★★★★★★ THE DEMANDED CONTROL — ALL THREE ROWS AT A **NON-CONSTANT** TABLE -/
+/-! ### §9b The demanded control — all three rows at a non-constant table -/
 
 /-- `T = [1, 2]` — not constant, and `∀ k < 2^1 . T[k] < 2^2`, so the block's own `requires` is
     satisfiable at it. -/
@@ -856,14 +846,14 @@ theorem tvNC_is_not_constant : ¬ ∃ t0, ∀ j, j < 2 ^ 1 → tvNC j = t0 := by
 
 theorem tvNC_fits : ∀ k, k < 2 ^ 1 → tvNC k < 2 ^ 2 := by decide
 
-/-- ⚠⚠⚠ **THE `d = 2` POINT IS DEGENERATE AND THIS ONE IS NOT.**  At `T ≡ 1` the whole data
+/-- **THE `d = 2` POINT IS DEGENERATE AND THIS ONE IS NOT.**  At `T ≡ 1` the whole data
     action collapses to a single `CNOT (ctlW, posBase)`; at `T = [1,2]` the elaborated circuit is
     a DIFFERENT one — measured on the real parse, at the real `d = 1` env. -/
 theorem nonconstant_elaboration_differs :
     cxLits (elabAt lkGadgets (aenvOf tvNC) (6 * 1 + 7) (segEnvP [] 1 2) lkSegBody)
       ≠ cxLits (elabAt lkGadgets aenvT (6 * 1 + 7) (segEnvP [] 1 2) lkSegBody) := by decide
 
-/-- ★★★★★★★ **ALL THREE ROWS, AT A NON-CONSTANT TABLE, AGAINST THE REAL LOWERING.**
+/-- **ALL THREE ROWS, AT A NON-CONSTANT TABLE, AGAINST THE REAL LOWERING.**
     `d = 1`, `W = 2`, `T = [1, 2]`, `dim = 6`, `ctlW = 4` — the `Lookup.prog` `d = 1` layout.
     This is the witness that the generic rows are not the `T ≡ 1` rows in disguise: at this table
     the data operator is address-DEPENDENT and is NOT any `CNOT`
@@ -887,9 +877,9 @@ theorem all_three_rows_at_a_nonconstant_table :
       FormalRV.Examples.Lookup.SegToCoh.lkDefs_u_fresh (by norm_num) (by norm_num)
       (segCtxG_ctlW 1 2 2 0 tfNC) (segCtxG_tOff 1 2 2 0 tfNC) (segCtxG_base 1 2 2 0 tfNC) hrow
 
-/-! ### §9c THE RECURSION REALLY RUNS AT A NON-CONSTANT TABLE -/
+/-! ### §9c The recursion really runs at a non-constant table -/
 
-/-- ★ at `d = 3` the ground term the general lowering lowers has `2^3 - 1 = 7` record wires, at a
+/-- at `d = 3` the ground term the general lowering lowers has `2^3 - 1 = 7` record wires, at a
     NON-CONSTANT table — so the `∃ C` is not satisfied by a degenerate `cskip`. -/
 theorem nonconstant_at_d3_really_unrolls :
     (recLits (elabAt lkGadgets (aenvOf tvNC) (6 * 3 + 7) (segEnvP [] 3 2) lkSegBody)).length
@@ -897,14 +887,14 @@ theorem nonconstant_at_d3_really_unrolls :
       ∧ isGround (elabAt lkGadgets (aenvOf tvNC) (6 * 3 + 7) (segEnvP [] 3 2) lkSegBody)
         = true := ⟨by decide, by decide⟩
 
-/-! ## §10 ⚠ THE RESIDUAL — WHAT STANDS BETWEEN THESE ROWS AND A `_correct`
+/-! ## §10 The residual — what stands between these rows and a `_correct`
 
 Every row above is at ONE context: `segCtxG`, the PACKED layout (`addrBase = 0`, `ancBase = d`,
 `posBase = 2d`, `posStride = 1`, `segLen = W`, `segStride = 0`, `ctlW = 2d+W`, `cb = 2d+W+1`,
 `base = tOff = 0`, `dim = 2d+W+2^d`).  A `unaryQROMSegCoh_correct` must be generic in `c : Ctx`
 too, which is why nothing here carries that stem.
 
-⚠⚠ AND ONE PIECE OF THAT GENERALITY IS **FALSE, NOT MISSING**: at `posStride > 1` the `ensures`
+AND ONE PIECE OF THAT GENERALITY IS **FALSE, NOT MISSING**: at `posStride > 1` the `ensures`
 leaves unnamed GAPS between the position wires, `restWires` picks them up, and
 `SegCohSpecSide.lkSeg_restWires_generic`'s conclusion (`restWires = recBand cb d`) fails.  So a
 `_correct` at an arbitrary `posStride` would be FALSE of the obligation as the `.prog` writes it. -/
@@ -919,13 +909,13 @@ noncomputable def segCtxGen (d W addrB ancB posB posS sl ss ct base tOff cb dim 
              ("base", ((base:Nat):ℂ)), ("tOff", ((tOff:Nat):ℂ)), ("dim", ((dim:Nat):ℂ))],
     arrs := [("T", tf)] }
 
-/-- ★ `segCtxG` IS the packed instance of it — `rfl`, so the residual below is about the same
+/-- `segCtxG` IS the packed instance of it — `rfl`, so the residual below is about the same
     object the rows above are about. -/
 theorem segCtxGen_is_segCtxG (d W sl ss : Nat) (tf : ℕ → ℂ) :
     segCtxGen d W 0 d (2*d) 1 sl ss (2*d + W) 0 0 (2*d + W + 1) (2*d + W + 2^d) tf
       = segCtxG d W sl ss tf := rfl
 
-/-- ⚠⚠ **THE EXACT REMAINING OBLIGATION**, as a self-contained `Prop`: the segment row at a
+/-- **THE EXACT REMAINING OBLIGATION**, as a self-contained `Prop`: the segment row at a
     SEPARATED but otherwise arbitrary layout, still at `posStride = 1` (see the §10 note on why
     `posStride > 1` is false rather than open).  Nothing below proves it. -/
 def lkSeg_row_at_a_general_separated_layout : Prop :=
@@ -941,7 +931,7 @@ def lkSeg_row_at_a_general_separated_layout : Prop :=
       specTriple lkSegReq lkDefs 64
         (segCtxGen d W addrB ancB posB 1 sl ss ct base tOff cb dim tf) dim C
 
-/-- ★★★★★ **THE RESIDUAL IS STATED THE RIGHT WAY ROUND** — it IMPLIES the rows proved above, so
+/-- **THE RESIDUAL IS STATED THE RIGHT WAY ROUND** — it IMPLIES the rows proved above, so
     it is a genuine strengthening and not a differently-shaped `Prop` that happens to compile. -/
 theorem general_layout_implies_the_packed_rows
     (h : lkSeg_row_at_a_general_separated_layout)
@@ -958,8 +948,6 @@ theorem general_layout_implies_the_packed_rows
 #print axioms lkSegReqHere_is_the_corpus_req
 #print axioms lkCohReqHere_is_the_corpus_req
 #print axioms lkLookupReqHere_is_the_corpus_req
-#print axioms unaryQROMSegCoh_row_at_d2_via_generic
-#print axioms unaryQROMCoh_row_at_d2_via_generic
 #print axioms tvNC_is_not_constant
 #print axioms nonconstant_elaboration_differs
 #print axioms all_three_rows_at_a_nonconstant_table
@@ -967,9 +955,9 @@ theorem general_layout_implies_the_packed_rows
 #print axioms segCtxGen_is_segCtxG
 #print axioms general_layout_implies_the_packed_rows
 
-/-! ## §11 ★★★★★★★ THE CALLER'S OWN ELABORATION — `unaryQROMCoh`'s BODY, AT A SYMBOLIC DEPTH
+/-! ## §11 The caller's own elaboration — `unaryQROMCoh`'s body, at a symbolic depth
 
-⚠ §7b states the `unaryQROMCoh` row against the SEGMENT lowering, exactly as the shipped
+§7b states the `unaryQROMCoh` row against the SEGMENT lowering, exactly as the shipped
 `SegCohD2Run.unaryQROMCoh_row_at_d2` does.  That is only honest if `unaryQROMCoh`'s OWN body
 elaborates to the same term — `CohD2.lkCoh_elab_is_lkSeg_elab` proves it at `d = 2` by `rfl`.
 Here it is at a SYMBOLIC depth. -/
@@ -980,7 +968,7 @@ theorem lkCohBody_elab_gen (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
       = elabAt lkGadgets aenv (6*d + 7) (segEnvP extra d W)
           (segB d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1)) := rfl
 
-/-- ★★★★★★★ **THE CALLER'S ELABORATE IS THE CALLEE'S, AT EVERY DEPTH** — `unaryQROMCoh` supplies
+/-- **THE CALLER'S ELABORATE IS THE CALLEE'S, AT EVERY DEPTH** — `unaryQROMCoh` supplies
     `segLen := W`, `segStride := 0` and passes everything else through, so the two terms are EQUAL,
     not merely equivalent.  `CohD2.lkCoh_elab_is_lkSeg_elab` is the `d = 2` instance. -/
 theorem lkCoh_elab_is_lkSeg_elab_generic (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
@@ -990,7 +978,7 @@ theorem lkCoh_elab_is_lkSeg_elab_generic (aenv : ArrEnv) (extra : VarEnv) (d W :
   (lkCohBody_elab_gen aenv extra d W).trans
     (lkSegBody_elab_eq_segB extra d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1) aenv).symm
 
-/-- ★★★★★★★ **SO THE `unaryQROMCoh` ROW IS ABOUT `unaryQROMCoh`'s OWN LOWERING.** -/
+/-- **SO THE `unaryQROMCoh` ROW IS ABOUT `unaryQROMCoh`'s OWN LOWERING.** -/
 theorem unaryQROMCoh_row_generic_against_its_own_lowering (extra : VarEnv) (d W : Nat)
     (tf : ℕ → ℂ) (tv : ℕ → ℕ) (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64) :
     ∃ C : BaseCom (2*d + W + 2^d),

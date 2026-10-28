@@ -46,7 +46,7 @@ def Cell (A B o a b c : Nat) : Prop :=
 
 variable (ae : ArrEnv) (dim : Nat)
 
-/-- ★ **A source gadget's check, at every parameter point meeting `pre`**: its body passes the
+/-- **A source gadget's check, at every parameter point meeting `pre`**: its body passes the
 source check at every fuel from `n` on, with every wire in `R` (and well typed when `wt`). -/
 def GadgetS (wt : Bool) (R : Nat → Prop) (pre : VarEnv → Nat → Prop) (g : String) (n : Nat) :
     Prop :=
@@ -274,7 +274,7 @@ theorem src_modMulInPlace : GadgetS ae dim true (Reg A B)
     | scall (src_swapAccMult ae dim A B hB)
 
 include hB in
-/-- ★★ **The modular multiplication stays inside its `4·bits + 3` wires**, at every parameter
+/-- **The modular multiplication stays inside its `4·bits + 3` wires**, at every parameter
 point, and every gate of it is well typed. -/
 theorem src_modMulMCP : GadgetS ae dim true (Reg A B)
     (fun e o ↦ A ≤ o ∧ o + 4 * val e "bits" + 3 ≤ B) "modMulMCP" 90 := by

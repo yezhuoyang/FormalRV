@@ -4,7 +4,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.StochasticSuccess
 # `GE2021Fixed.qppm` is `GE2021.qppm`
 
 `GE2021Fixed.prog` is GE2021's program under a declared distance-31 surface code: its text is the
-line `code surface d=31` and a `use` of `GidneyEkera2021/GE2021.prog`. Its logical stage
+line `code surface d=31` and a `use` of `FormalRV/Audit/GidneyEkera2021/GE2021.prog`. Its logical stage
 `GE2021Fixed.qppm` is `prepare_mapped_qppm --accx-open` output, the Toffoli form `progc` compiles GE2021
 with (`compileKW false .autoOpen`); its text is GE2021's `.qppm` after the same `code` line.
 
@@ -44,19 +44,19 @@ theorem source_gadgets_eq : fxSourceGadgets = geSourceGadgets := rfl
 /-- The source's program is GE2021's. -/
 theorem source_program_eq : fxSourceProgram = geSourceProgram := rfl
 
-/-- ★ The parsed artifact is GE2021's. -/
+/-- The parsed artifact is GE2021's. -/
 theorem artifact_eq : fxArtifact = geArtifact := rfl
 
-/-- ★ The artifact's printed `program` row is GE2021's. -/
+/-- The artifact's printed `program` row is GE2021's. -/
 theorem row_eq : fxRow = geRow := rfl
 
 /-- The row's definitions are GE2021's. -/
 theorem row_defs_eq : fxRow_defs = geRow_defs := rfl
 
-/-- ★ The artifact's `noise` block is GE2021's. -/
+/-- The artifact's `noise` block is GE2021's. -/
 theorem noise_eq : fxNoise = geNoise := rfl
 
-/-- ★★ **`GE2021Fixed.qppm` is the pass chain's compilation of `GE2021Fixed.prog`**, with `S-ACCX` and
+/-- **`GE2021Fixed.qppm` is the pass chain's compilation of `GE2021Fixed.prog`**, with `S-ACCX` and
 `S-ACCX-OPEN`: every gadget and the program body (GE2021's theorems, through the equalities). -/
 theorem artifact_is_the_compilation :
     compileGadgetsW false .autoOpen fxSourceGadgets = some fxArtifact.gadgets ∧

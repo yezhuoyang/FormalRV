@@ -1,8 +1,8 @@
 import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
-import FormalRV.Descent.Passes.CliffordTDepth
-import FormalRV.Descent.Passes.LocatedAdmit
-import FormalRV.Descent.Passes.GroundSpec
+import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
+import FormalRV.Descent.Passes.Noise.LocatedAdmit
+import FormalRV.Descent.Passes.Ground.GroundSpec
 import FormalRV.Audit.Textbook.Semantic.Compilation.SourceRow
 import FormalRV.Audit.Textbook.Semantic.Compilation.SynthesisBudget
 
@@ -36,6 +36,10 @@ with the run without logical error are met at the unit's witness point
 (`ideal_run_at_witness`, `IdealRun.lean`); the located theorem itself is not instantiated.
 -/
 
+open FormalRV.QParamSpec.CorpusShorRow.ReqDecode (sh_outcomes_pin)
+
+open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 100000
@@ -60,7 +64,7 @@ open FormalRV.Examples.Shor.Compilation (sourceGadgets sourceProgram elaborated 
   gadgets_ok shift_free)
 open FormalRV.Audit.Vanilla.Compilation.Admission (elaborated_admitted four_le_exponent)
 
-/-- ★★ **The artifact's compiled library and body**: printed forms of a library compiled from
+/-- **The artifact's compiled library and body**: printed forms of a library compiled from
 the control-eliminated gadgets and of the compilation of the control-eliminated program. -/
 theorem vanilla_compiled :
     ∃ (L : PPMGadgetEnv) (T : QParamPPMAST),
@@ -116,12 +120,12 @@ theorem count_agree (c : Ctx) (m bits N aa ainv rec : Nat)
 theorem outcomes_on_data (Fs : Nat) (c : Ctx) (m rec D : Nat)
     (hm : SExpr.evalF shDefs Fs c (SExpr.var "m") = (m : ℂ)) (hrb : c.recBase = rec + m)
     (hD : rec + m + m ≤ D) : OutcomesOnData vaRow_defs Fs c D shShorReq.outcomes := by
-  rw [source_outcomes]
+  rw [sh_outcomes_pin]
   show c.recBase + eventWidth vaRow_defs Fs c shPred ≤ D
   rw [row_defs, shPred_width shDefs Fs c m hm, hrb]
   exact hD
 
-/-- ★★ **What the row gives at the order**: the reading of the parameters, the record base, the
+/-- **What the row gives at the order**: the reading of the parameters, the record base, the
 source row's `requires` and guard, the guard's bounds on `a` and on `2^m`, four exponent qubits,
 and the two layout bounds of the consequent. -/
 theorem row_facts (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
@@ -144,7 +148,7 @@ theorem row_facts (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     rw [row_width, Option.some.injEq] at hw
     subst hw
     rw [hcb, evalF_add_nat _ _ _ _ _ m rec (by rw [evalF_var_any]; exact hv "m" (by decide))
-      (by rw [evalF_var_any]; exact hv "rec" (by decide)), FormalRV.QParamSpec.BasisRail.toN_cast,
+      (by rw [evalF_var_any]; exact hv "rec" (by decide)), toN_natCast,
       Nat.add_comm]
   rw [hreqs, row_defs] at hreq
   rw [hreqs, shor_guard_is_shAnt, row_defs] at hg
@@ -160,7 +164,7 @@ theorem row_facts (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
   exact ⟨G, hrb, hreq, hg, hbasic.1, hbasic.2.2.1,
     four_le_exponent hbasic.1.1 hbasic.1.2 hane hbasic.2.2.1.1, hrec, hdim⟩
 
-/-- ★★★★★★ **`Textbook.qppm` meets the source row, end to end**, on a machine without logical
+/-- **`Textbook.qppm` meets the source row, end to end**, on a machine without logical
 errors: at every parameter point where `j` is the order and the row's `requires` holds, whenever
 the artifact's footprint fits, its ideal channel is trace preserving, passes the located checker,
 and meets the row's contract within its certified synthesis budget. -/
@@ -222,7 +226,7 @@ theorem artifact_meets_spec_e2e
   rw [← hG, ← hP] at hden hinst hok
   exact ⟨actual', ε, Gp, hden, hinst, hε, htr, hok, happ⟩
 
-/-- ★★★★★★★ **`Textbook.qppm` meets its own printed `spec program:` row on a machine with located
+/-- **`Textbook.qppm` meets its own printed `spec program:` row on a machine with located
 logical errors**, as parsed from the file.
 
 At every parameter point where `j` is the order of `a` (the row's guard) and the row's parsed
@@ -269,7 +273,7 @@ theorem artifact_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N' : Square dim → Square dim),
       LocatedGround rs (ctPolicy []) vaArtifact.gadgets f F' [] dim ab mb ma
         (shorEnv m bits N aa ainv rec) vaArtifact.prog N' V →
-      LocatedRow vaRow vaRow_defs Fs
+      NoisyRow vaRow vaRow_defs Fs
         (withLoc (c.withVar "r" ((j : Nat) : ℂ)) rs.pL rs.pT rs.pI
           (SExpr.evalF vaNoise.defs Fs c vaNoise.nL) (SExpr.evalF vaNoise.defs Fs c vaNoise.nT)
           (V : ℂ))
@@ -320,12 +324,12 @@ theorem artifact_meets_printed_spec
     (by rw [hc1, withVar_recBase, hrb]) le_rfl
   have hdN := (outcomesOnData_congr vaRow_defs locNames hde Fs cN c1 hagree (rec + m + m) _
     hfo).mpr hd'
-  have hne : NoNe shShorReq.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + 2 * (SExpr.evalF vaRow_defs Fs cN lsumE).re ≤
+  have hne : NoNe shShorReq.outcomes := by rw [sh_outcomes_pin]; exact fun h ↦ nomatch h
+  have hEt : ε + 2 * (SExpr.evalF vaRow_defs Fs cN SpecText.programLterm).re ≤
       boundValue vaRow_defs Fs cN vaRow_traceNormError := by
     rw [row_bounds.1]
-    have h2 : (SExpr.evalF vaRow_defs Fs cN (.mul (.lit 2) lsumE)).re =
-        2 * (SExpr.evalF vaRow_defs Fs cN lsumE).re := by simp [SExpr.evalF]
+    have h2 : (SExpr.evalF vaRow_defs Fs cN (.mul (.lit 2) SpecText.programLterm)).re =
+        2 * (SExpr.evalF vaRow_defs Fs cN SpecText.programLterm).re := by simp [SExpr.evalF]
     simp only [boundValue, SExpr.evalF, Complex.add_re] at h2 ⊢
     linarith
   exact locatedRow_ext locNames hde hagree hfa hfe hfo happ' cNch hclose
@@ -338,29 +342,29 @@ theorem artifact_meets_printed_spec
 `pL * N_L + pT * N_T + pI * N_I`. -/
 theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N' : Square dim → Square dim}
-    (h : LocatedRow vaRow vaRow_defs F c dim D pool' vaRow_traceNormError N')
+    (h : NoisyRow vaRow vaRow_defs F c dim D pool' vaRow_traceNormError N')
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds vaRow_defs F c dim vaRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
-    (SExpr.evalF vaRow_defs F c shBound).re - (SExpr.evalF vaRow_defs F c qftBound).re -
-        (SExpr.evalF vaRow_defs F c lsumE).re ≤
+    (SExpr.evalF vaRow_defs F c vanillaShorBound).re - (SExpr.evalF vaRow_defs F c qftBound).re -
+        (SExpr.evalF vaRow_defs F c SpecText.programLterm).re ≤
       (eventProb vaRow_defs F c dim (N' ρ) shPred).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
-  rw [row_clauses.2.2.2.2, source_outcomes] at h2
+  rw [row_clauses.2.2.2.2, sh_outcomes_pin] at h2
   simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
-/-- ★★ **The printed success bound, evaluated**: a located run finds the order with probability
+/-- **The printed success bound, evaluated**: a located run finds the order with probability
 at least `4 / (π² · K(N)) − E − L`, `K(N)` the largest `k` with `k! ≤ N`.  This is the
 hypothesis `hrow` of the shot count (`Resource/Logical/ErrorBudget/Shots.lean`). -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N' : Square dim → Square dim} (N : Nat)
     (hN : SExpr.evalF vaRow_defs F c (SExpr.var "N") = (N : ℂ))
-    (h : LocatedRow vaRow vaRow_defs F c dim D pool' vaRow_traceNormError N')
+    (h : NoisyRow vaRow vaRow_defs F c dim D pool' vaRow_traceNormError N')
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds vaRow_defs F c dim vaRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     4 / (Real.pi ^ 2 * (FormalRV.SQIRPort.invFact N : ℝ)) -
-        (SExpr.evalF vaRow_defs F c qftBound).re - (SExpr.evalF vaRow_defs F c lsumE).re ≤
+        (SExpr.evalF vaRow_defs F c qftBound).re - (SExpr.evalF vaRow_defs F c SpecText.programLterm).re ≤
       (eventProb vaRow_defs F c dim (N' ρ) shPred).re := by
   have h1 := success_probability h ρ hv ha hcl
   rwa [FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shBound_re vaRow_defs F c N hN] at h1

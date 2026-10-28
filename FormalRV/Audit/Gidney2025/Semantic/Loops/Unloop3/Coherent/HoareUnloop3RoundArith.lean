@@ -3,14 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3Values
 import Mathlib.Data.ZMod.Basic
 
 /-!
-The arithmetic of one reverse third-loop round, at the natural numbers.
+# Arithmetic of one reverse third-loop round
 
-A forward round multiplies the old residue by `c = g^(x·2^(j·w)) mod p` window by window. The
-reverse round's first half adds the windows of the new residue times `c⁻¹ = (g^(p-2))^(x·2^(j·w))`
-and so recovers the old residue; its second half subtracts the forward terms from the new
-residue, passing through the forward partial sums in reverse order, and so clears it; and each of
-its trips' wrap bits is the complement of the matching forward step's. The congruences are
-computed in `ZMod p`; every accumulator is an exact residue below `p`.
+This module gives the arithmetic of one reverse third-loop round, at the natural numbers. A forward round
+multiplies the old residue by `c = g^(x·2^(j·w)) mod p` window by window (`fsum`). The reverse round's first
+half adds the windows of the new residue times `c⁻¹ = (g^(p-2))^(x·2^(j·w))` and so recovers the old residue
+(`asumA`, `asumA_full`); its second half subtracts the forward terms from the new residue, passing through the
+forward partial sums in reverse order, and so clears it (`bsum`, `bsum_eq_fsum`); and each of its trips' wrap
+bits is the complement of the matching forward step's (`wrap_complement`). The congruences are computed in
+`ZMod p`; every accumulator is an exact residue below `p`.
 -/
 
 set_option autoImplicit false
@@ -102,7 +103,7 @@ theorem asumA_lt (p ci w B r : Nat) (hp : 0 < p) (n : Nat) : asumA p ci w B r n 
   | zero => simpa [asumA] using hp
   | succ n => exact Nat.mod_lt _ hp
 
-/-- ★ The first half recovers the old residue: after all `B` trips on the new residue
+/-- The first half recovers the old residue: after all `B` trips on the new residue
 `r = old · c mod p` (with `old < 2^(B·w)`) its accumulator is `old`. -/
 theorem asumA_full (p g e w B old : Nat) (hp : 2 ≤ p) (hg : g ^ (p - 1) % p = 1)
     (hold : old < p) (hbits : old < 2 ^ (B * w)) (hpB : p ≤ 2 ^ (B * w)) :
@@ -151,7 +152,7 @@ theorem bsum_cast (p c w B o a : Nat) (hp : 0 < p) : ∀ n,
       Nat.cast_sub hlt, ZMod.natCast_self, Finset.sum_range_succ]
     ring
 
-/-- ★ The second half passes through the forward partial sums: from the new residue
+/-- The second half passes through the forward partial sums: from the new residue
 `a = fsum B`, after `n` trips the accumulator is `fsum (B - n)`; at the end it is `0`. -/
 theorem bsum_eq_fsum (p c w B o : Nat) (hp : 0 < p) (n : Nat) (hn : n ≤ B) :
     bsum p c w B o (fsum p c w o B) n = fsum p c w o (B - n) := by
@@ -208,7 +209,7 @@ theorem wrap_value (E p a V : Nat) (hp : p ≤ 2 ^ E) (ha : a < p) (hV : V < p) 
     rw [Nat.testBit_eq_false_of_lt (by omega)]
     simp
 
-/-- ★ The second half's wrap bit is the complement of the forward step's: the forward step at
+/-- The second half's wrap bit is the complement of the forward step's: the forward step at
 window `k` (accumulator `A = fsum k`) wraps iff `A < (p - L) mod p`; the matching reverse trip
 (accumulator `(A + L) mod p`, table value `(p - L) mod p`) wraps iff it does not. -/
 theorem wrap_complement (p A L : Nat) (hp : 0 < p) (hA : A < p) (hL : L < p) :

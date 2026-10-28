@@ -1,13 +1,16 @@
 import FormalRV.Compile.Artifact.ArtifactMetadata
 
 /-!
-Proof-producing association of the actual source/output surface with the existing quantum
-translation certificate. The raw strings are checked independently against total renderers,
-and all erased target metadata must satisfy the conservative reconstruction check.
+# Associating the rendered artifact with the quantum certificate
 
-This establishes a checked rendered-artifact relation, not correctness of the OCaml executable
-or an arbitrary legacy parser. File-system I/O supplies the strings; the kernel checks the
-relationship and quantum proof after the strings have been embedded in a Lean declaration.
+This module associates the actual source/output surface with the existing quantum translation certificate
+(`check`, `certify`, `Certificate`, `check_sound`, `Certificate.correct`). The raw strings are checked
+independently against total renderers, and all erased target metadata must satisfy the conservative
+reconstruction check.
+
+This establishes a checked rendered-artifact relation, not correctness of the OCaml executable or an arbitrary
+legacy parser. File-system I/O supplies the strings; the kernel checks the relationship and quantum proof
+after the strings have been embedded in a Lean declaration.
 -/
 
 namespace FormalRV.Compile.CheckedArtifact

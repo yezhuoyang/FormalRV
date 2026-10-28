@@ -168,7 +168,7 @@ let rec render_lin (k : kind) (p : ast) : lin =
 
 (* ── What the artifact prints: the global noise specification. ───────────── *)
 
-(** The indent of the noise block's continuation lines.  ⚠ They must not begin with `define`:
+(** The indent of the noise block's continuation lines.  They must not begin with `define`:
     the program reader takes any line that does as a file-level `define`. *)
 let cont = "        "
 
@@ -195,7 +195,7 @@ let gadget_lterm (name : string) (params : string list) : string =
   let args = "(" ^ String.concat ", " params ^ ")" in
   "pL * " ^ fname L name ^ args ^ " + pT * " ^ fname T name ^ args ^ " + pI * N_I"
 
-(** ★ THE GLOBAL NOISE SPECIFICATION, shared by every gadget.  `Φ~` is the machine's realisation
+(** THE GLOBAL NOISE SPECIFICATION, shared by every gadget.  `Φ~` is the machine's realisation
     of one instruction whose ideal channel is `Φ`: the ideal step followed by a noise channel `N`
     at that step's own location.  An idle location is a noise channel on its own.  Each `N` is
     within `2·p` of the identity in trace norm on every state `ρ` (a fault of probability `p` is).
@@ -212,7 +212,7 @@ let noise_block ?(faults : string list = []) (prog : ast) (gs : (string * string
     cont ^ "N_I = V" ]
   @ faults @ count_lines gs
 
-(** ★ THE FAULT-FREE OBLIGATIONS of a paper program, the noise block's lines after `N_I`.  Under
+(** THE FAULT-FREE OBLIGATIONS of a paper program, the noise block's lines after `N_I`.  Under
     independent stochastic faults (every location, whatever happened before it, runs its ideal
     step with probability at least `1 - q`, `q` its rate, and otherwise any channel) whose budget
     `Λ` is at least `Σ q/(1 - q)` over the run's locations, the run keeps its fault-free branch:

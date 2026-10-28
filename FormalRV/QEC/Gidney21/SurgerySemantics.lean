@@ -1,31 +1,19 @@
-/-
-  FormalRV.QEC.Gidney21.SurgerySemantics
-  ──────────────────────────────────────
-  **FULL SEMANTIC CORRECTNESS of a detailed lattice-surgery logical
-  measurement — BOTH pillars on the SAME physical circuit.**
-
-  This closes the link the earlier accounting was missing: the physical
-  circuit of a logical Pauli measurement (the merge's detailed
-  `prep/cx/meas` syndrome extraction) is proven to do TWO things, both on
-  the one circuit `g.extractionRound`:
-
-    PILLAR 1 — SYNDROME EXTRACTION is correct: the round measures EXACTLY
-               the merged code's stabilizers (`extractionRound_measures_code`).
-    PILLAR 2 — THE LATTICE SURGERY / LOGICAL MEASUREMENT is correct: the
-               merge measures EXACTLY the target joint logical Pauli, with
-               eigenvalue = parity of the selected merged-X-check outcomes
-               (`surgery_implements_logical_measurement`).
-
-  No fault tolerance, no error injection — just that the detailed circuit
-  semantically does the syndrome extraction AND the logical measurement.
-  Discharged on REAL verified merges (`surface3_xx_merge` = a two-patch
-  X̄X̄ measurement; `surface3_xxx_merge` = a three-patch X̄X̄X̄, the shape a
-  CCZ/Toffoli joint measurement needs), with the resource counts on the
-  SAME circuit.
--/
 import FormalRV.QEC.LatticeSurgery.SurgeryDemoMerge
 import FormalRV.QEC.Circuit.CircuitSemantics
 import FormalRV.QEC.LatticeSurgery.SurfaceShorResourceCount
+
+/-!
+# Semantic correctness of a lattice-surgery logical measurement
+
+This module proves that one physical circuit, a surgery gadget's `extractionRound`, both measures
+exactly the merged code's stabilizers (`merge_syndrome_correct`) and measures the target joint
+logical Pauli, with eigenvalue the parity of the selected merged X-check outcomes
+(`surgery_implements_logical_measurement`). `mergedCSS` presents the merged code as a `CSSCode`,
+`MergeFullyCorrect` bundles the two properties, and `mergeFullyCorrect_of` proves it for every
+gadget. It discharges them on the verified merges `surface3_xx_merge` (two-patch X̄X̄) and
+`surface3_xxx_merge` (three-patch X̄X̄X̄), and `surface3_xx_resource_on_verified` takes the resource
+counts on the same circuit. No fault tolerance or error injection is modelled.
+-/
 
 namespace FormalRV.QEC.Gidney21
 
@@ -48,7 +36,7 @@ merged_hz`). -/
 theorem gadget_extractionRound_eq (g : SurgeryGadget) :
     SurgeryGadget.extractionRound g = CSSCode.extractionRound (mergedCSS g) := rfl
 
-/-! ## §2. PILLAR 1 — syndrome extraction of the merge is correct. -/
+/-! ## §2. Pillar 1 — syndrome extraction of the merge is correct. -/
 
 /-- **The merge's detailed syndrome extraction measures EXACTLY the merged
 code's stabilizers** — the same parametric correctness as bare patches,
@@ -91,7 +79,7 @@ theorem mergeFullyCorrect_of (g : SurgeryGadget) : MergeFullyCorrect g :=
      (surgery_implements_logical_measurement g g.merged_n signs hn hshape
        hsig hverify).1⟩
 
-/-! ## §4. DISCHARGED on real verified merges. -/
+/-! ## §4. Discharged on real verified merges. -/
 
 /-- **A two-patch X̄X̄ lattice-surgery measurement is fully semantically
 correct** — syndrome extraction measures the merged `[[26,·,·]]` stabilizers
@@ -128,7 +116,7 @@ shape) is fully semantically correct** — same two pillars, scaled. -/
 theorem surface3_xxx_merge_fully_correct : MergeFullyCorrect surface3_xxx_merge :=
   mergeFullyCorrect_of surface3_xxx_merge
 
-/-! ## §5. The resource count is on the VERIFIED circuit. -/
+/-! ## §5. The resource count is on the verified circuit. -/
 
 /-- The resources counted (`surgeryPhysQubits`, `surgeryMeasPerRound`) are on
 the SAME merge circuit `surface3_xx_merge` whose syndrome extraction and

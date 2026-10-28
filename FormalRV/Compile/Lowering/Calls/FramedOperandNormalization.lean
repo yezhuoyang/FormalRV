@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Records.SymbolicLoopAffine
 import FormalRV.Compile.Validation.CallFrame
 
-/-! Arithmetic normalization and erasure of lexical depth preserve operands after call-frame
-interpretation. This statement concerns framed interpretation, not scoped relocation. -/
+/-!
+# Operand normalization under call-frame interpretation
+
+This module proves that arithmetic normalization and erasure of lexical depth preserve operands after
+call-frame interpretation: `index`, `band`, `factor` and `target` normalize the operands, and `index_eval`,
+`band_at`, `ground_factor`, `ground_target`, `parent_target` and `logical_bounds` show the framed
+interpretation is unchanged. The statements concern framed interpretation, not scoped relocation.
+-/
+
 namespace FormalRV.Compile.FramedOperandNormalization
 
 open FormalRV.QParamQEC.Syntax

@@ -1,7 +1,8 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromWords
-import FormalRV.QParamSpec.Hoare.RecordCovariance
+import FormalRV.QParamSpec.Hoare.Record.RecordCovariance
 import FormalRV.QParamSpec.Hoare.MixAction
 import FormalRV.Examples.Lookup.SegCohSpecSide
+import FormalRV.Audit.Semantic.Shared.FullState.Lookup.QromWords
+import FormalRV.Examples.MeasAdder.State
 
 /-!
 # The unary-iteration lookup on a pair of labels
@@ -32,9 +33,8 @@ open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
-open FormalRV.Examples.Lookup.SegCohGeneric (mix mix_nil mix_append mix_smul XCov XCov_useq
-  XCov_CNOT XCov_CCX XCov_skip XCov_X cEval_mix recBand recBand_zero recBand_succ recBand_bounds blockComg
-  XCov_blockComg)
+open FormalRV.Examples.Lookup.SegCohGeneric (recBand recBand_zero recBand_succ recBand_bounds blockComg XCov_blockComg)
+open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_CNOT XCov_CCX XCov_skip XCov_X cEval_mix)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open GEWordContract (relCell_pair)
 open GEFullStatePilot (hcxhCom hcxh_outer blockComg_eval)
@@ -44,7 +44,7 @@ section Lookup
 variable {dim : Nat} (aw : Nat → Nat) (anc : Nat) (leaf : Nat → Nat → BaseCom dim)
   (recOf : Nat → Nat → Nat → Nat)
 
-/-- ★ **The unary-iteration lookup** at depth `d`, control `ctl`, table base `base`; the level-`d`
+/-- **The unary-iteration lookup** at depth `d`, control `ctl`, table base `base`; the level-`d`
 release of the subtree at `base` with record base `cb` goes to `recOf d base cb`. -/
 noncomputable def qromCom : Nat → Nat → Nat → Nat → BaseCom dim
   | 0, ctl, base, _ => leaf ctl base
@@ -210,7 +210,7 @@ variable (Tgt : Nat → Prop)
   (hleafX : ∀ c b w, c < dim → ¬ Tgt c → w < dim → ¬ Tgt w → w ≠ c → XCov dim w (leaf c b))
 
 include hleafX in
-/-- ★ a lookup does not see an `X` on a wire it never touches -/
+/-- a lookup does not see an `X` on a wire it never touches -/
 theorem qrom_xcov : ∀ (d ctl base cb w : Nat), QGeom (dim := dim) aw anc recOf Tgt d ctl base cb →
     w < dim → ¬ Tgt w → w ≠ ctl → w ∉ recsOf recOf d base cb →
     (∀ i, i < d → w ≠ aw i ∧ w ≠ anc + i) → XCov dim w (qromCom aw anc leaf recOf d ctl base cb)
@@ -439,7 +439,7 @@ theorem qAct_R (d ctl base : Nat) (F G : Nat → Bool) (h : R F G) :
   · exact h
 
 include hleaf hleafX hwr_off hwr_upd hφ hRupd hRwr in
-/-- ★★ **The unary-iteration lookup on a pair of labels**: with the ancilla band and the records
+/-- **The unary-iteration lookup on a pair of labels**: with the ancilla band and the records
 clear and the pair related by `R`, each label takes the leaf's write and phase at `base + addr`
 when its control is set, and the `2^d - 1` records are a uniform mixture. -/
 theorem qrom_pair : ∀ (d ctl base cb : Nat) (F G : Nat → Bool),
@@ -575,7 +575,7 @@ theorem qrom_pair : ∀ (d ctl base cb : Nat) (F G : Nat → Bool),
 
 /-! ## The uncontrolled lookup, split on the address's top bit -/
 
-/-- ★ the uncontrolled lookup over `D + 1` address bits, the top one on `msb`: the upper half of
+/-- the uncontrolled lookup over `D + 1` address bits, the top one on `msb`: the upper half of
 the table under `msb`, then (with `msb` flipped) the lower half -/
 noncomputable def splitCom (D msb cb : Nat) : BaseCom dim :=
   Com.useq (qromCom aw anc leaf recOf D msb (2 ^ D) cb)
@@ -657,7 +657,7 @@ theorem split_phase {D msb base cb : Nat} (Q : QGeom (dim := dim) aw anc recOf T
   · simp only [Bool.not_true, if_true, Bool.false_eq_true, if_false, mul_one]
 
 include hleaf hleafX hwr_off hwr_upd hφ hRupd hRwr in
-/-- ★★ **The split lookup on a pair of labels**: each label takes the entry at its full address
+/-- **The split lookup on a pair of labels**: each label takes the entry at its full address
 (write and phase), and the two halves' `2 (2^D - 1)` records are a uniform mixture. -/
 theorem split_pair {D msb cb : Nat} (Q1 : QGeom (dim := dim) aw anc recOf Tgt D msb (2 ^ D) cb)
     (Q2 : QGeom (dim := dim) aw anc recOf Tgt D msb 0 (cb + 2 ^ D - 1))
@@ -755,7 +755,7 @@ theorem wordWr_upd {b w : Nat} (F : Nat → Bool) (u : Bool) (h : ¬ wordTgt W t
   · subst hq; simp only [wordTgt] at h; simp [h]
   · simp only [hq, if_false]
 
-/-- ★ the word leaf on a pair of labels -/
+/-- the word leaf on a pair of labels -/
 theorem wordLeaf_pair {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd : tB + W ≤ dim)
     (F G : Nat → Bool) :
     c_eval (wordLeaf (dim := dim) v W tB c b) (outerOf dim F G) =
@@ -847,7 +847,7 @@ theorem wordLeaf_pair1 {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd 
   rw [wordLeaf_pair hc hct hd F G]
   simp
 
-/-- ★★ **The unary-iteration lookup with the word leaf**: each label whose control is set takes
+/-- **The unary-iteration lookup with the word leaf**: each label whose control is set takes
 entry `base + addr` XORed into `[tB, tB + W)`. -/
 theorem wordQrom_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Nat → Nat)
     (hd : tB + W ≤ dim) (d ctl base cb : Nat) (F G : Nat → Bool)
@@ -867,7 +867,7 @@ theorem wordQrom_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Na
     hFa hGa hFr hGr]
   simp [qPhase]
 
-/-- ★★ **The split lookup with the word leaf**: each label takes the entry at its full address
+/-- **The split lookup with the word leaf**: each label takes the entry at its full address
 XORed into `[tB, tB + W)`. -/
 theorem wordSplit_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Nat → Nat)
     (hd : tB + W ≤ dim) {D msb cb : Nat}
@@ -889,7 +889,7 @@ theorem wordSplit_pair (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → N
     hFa hGa hFr hGr]
   simp
 
-/-- ★ the split word lookup as a measuring relabelling: entry at the address XORed in -/
+/-- the split word lookup as a measuring relabelling: entry at the address XORed in -/
 theorem wordSplit_mix (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Nat → Nat)
     (hd : tB + W ≤ dim) {D msb cb : Nat}
     (Q1 : QGeom (dim := dim) aw anc recOf (wordTgt W tB) D msb (2 ^ D) cb)
@@ -904,7 +904,7 @@ theorem wordSplit_mix (aw : Nat → Nat) (anc : Nat) (recOf : Nat → Nat → Na
 
 end WordLeaf
 
-/-- ★ the split lookup's threaded records are the contiguous band `[cb, cb + 2^(D+1) - 2)` -/
+/-- the split lookup's threaded records are the contiguous band `[cb, cb + 2^(D+1) - 2)` -/
 theorem splitRecs_cbRec (D cb : Nat) :
     splitRecs cbRec D cb = FormalRV.Examples.Lookup.SegCohSpecSide.bandOf cb (2 ^ (D + 1) - 2) := by
   have h1 : 1 ≤ 2 ^ D := Nat.one_le_two_pow

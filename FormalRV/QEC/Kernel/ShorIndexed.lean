@@ -1,57 +1,41 @@
-/-
-  FormalRV.QEC.Kernel.ShorIndexed
-  ───────────────────────────────
-  **THE INDEPENDENT PARAMETRIC VANILLA SHOR AT THE SYSTEM/QEC LAYER — with real wires.**
-
-  ## ⚠ THE DEFECT THIS REPLACES
-
-  `ShorD25.vanillaShor` has the right SHAPE and the right COST and is not Shor:
-
-      def toffoli := .stmt (.magicCCZ (.var "t") (.add (.var "t") (.lit 1)) (.var "a")
-                                      (.var "M") (.add (.var "M") (.lit 1)) ...)
-      def modExp  := .forRange "j" (.lit 0) (.var "R") modMul
-
-  the modular-exponentiation loop variable `j` occurs in NO wire, so all `R` controlled
-  multiplications act on literally the same qubits; and `M`, the magic-patch base, is a FREE name
-  that every environment in the file sends to `0`, so the magic patches alias data patches `0,1,2`.
-  §4 proves both of those about the old object rather than asserting them.
-
-  ## WHAT THIS MODULE IS
-
-  A standalone parametric Vanilla Shor `QecProgS` in which every loop index reaches a wire and every
-  register occupies its own band of patch indices:
-
-      exponent register   x[j]  ↦ patch  j                    j < R
-      product register    y[t]  ↦ patch  R + t                t < n
-      work register       w[a]  ↦ patch  R + n + a            a < n
-      magic patches             ↦ R + 2n, R + 2n + 1, R + 2n + 2
-
-  Bands are given by `IdxExpr` arithmetic, so the layout is one object rather than a family, and
-  §3 proves the bands are disjoint AT EVERY PARAMETER — which is what makes "two logical qubits never
-  collide" a statement about the program rather than about a numeral.
-
-  ## ⚠ PROGRAM AND PROOF ARE SEPARATE, AND SO ARE PROGRAM AND SOURCE
-
-  This file defines a PROGRAM and the facts that are properties OF the program text (which wires it
-  touches, which bands it occupies).  It does not prove that the program computes a period.
-
-  ⚠ AND THE USUAL EXCUSE FOR THAT IS FALSE.  `ShorBoard.lean` (and an earlier draft of this header)
-  said the layering guard forbids importing the source-layer Shor.  It does not:
-  `scripts/checks/check_layering.py` R2 forbids only `FormalRV.Shor.` and `FormalRV.Audit.`, and
-  `FormalRV.Descent.` appears in NO rule — two QEC modules already import it today
-  (`Parametric/ShorSeams.lean:40`, `Parametric/MagicCensus.lean:29`) with the checker green.  So the
-  correctness link is missing because nobody has built it, not because it is forbidden.  A
-  `Represents`-style theorem against `Descent.FixedBridgeProof.exactShorPPMFrame` is the real
-  obligation and it is stated as absent rather than excused.
-
-  What is claimed here is exactly: this is a well-formed, indexed, system-level program whose loop
-  structure is Vanilla Shor's.  Nothing more.
-
-  No `sorry`, no `axiom`, no `native_decide`.  Every theorem `#verify_clean`-gated in §6.
--/
 import FormalRV.QEC.Kernel.ShorD25
 import FormalRV.QEC.Kernel.Discipline
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Indexed parametric textbook Shor at the system QEC layer
+
+This module defines `shorI`, a parametric textbook Shor `QecProgS` (`modExpI` followed by the
+depth-weighted IQFT ladder `iqftI`) in which every loop index reaches a wire and every register
+occupies its own band of patch indices: exponent `xw j = j`, product `yw t = R + t`, work
+`ww a = R + T + a`, and magic patches from `mBase = R + T + A`. It proves that the indices reach the
+wires (`exponent_index_reaches_the_wire` and its siblings), that the bands are disjoint at every
+parameter (`exponent_product_disjoint`, `product_work_disjoint`, `magic_above_data`), that the
+rotation weight dominates the reference column (`rotWeight_dominates`), and that the cost shape
+matches the earlier `ShorD25` object (`indexed_toffoli_merges`), whose wires ignore `j` and whose
+magic patches alias data (`old_toffoli_wires_ignore_j`, `old_magic_aliases_data`). It does not prove
+that the program computes a period; `ShorResource` and `ShorGrounded` build on it.
+
+## The defect this replaces
+
+`ShorD25.vanillaShor` has the right shape and cost but is not Shor: the modular-exponentiation
+loop variable `j` occurs in no wire, so all `R` controlled multiplications act on the same qubits,
+and the magic-patch base `M` is a free name that every environment there sends to `0`, so the
+magic patches alias data patches `0, 1, 2`. §4 proves both facts about the old object.
+
+## Layout and scope
+
+The bands are `IdxExpr` arithmetic, so the layout is one object rather than a family, and their
+disjointness at every parameter (§3) makes "two logical qubits never collide" a statement about the
+program rather than about a numeral. The claim is exactly that this is a well-formed, indexed,
+system-level program whose loop structure is textbook Shor's. No `Represents`-style theorem links
+it to a source-layer Shor program. The layering guard does not forbid that link: rule R2 of
+`scripts/checks/check_layering.py` forbids QEC modules only from importing `FormalRV.Shor.` and
+`FormalRV.Audit.`.
+
+Sections: §1 register plan, §2 program, §3 indices reach the wires and the bands are disjoint, §3b
+rotation weight, §4 the old object's defects, §5 unchanged cost shape, §6 `#verify_clean` gate.
+-/
 
 namespace FormalRV.QEC.Kernel.ShorIndexed
 
@@ -78,15 +62,14 @@ def yw (t : IdxExpr) : IdxExpr := .add Rreg t
 def ww (a : IdxExpr) : IdxExpr := .add (.add Rreg Treg) a
 /-- The magic band, above everything.
 
-⚠ **EACH BAND IS SIZED BY ITS OWN INDEX RANGE**, and this is a FIX, not a preference.  The bands
+**EACH BAND IS SIZED BY ITS OWN INDEX RANGE**, and this is a FIX, not a preference.  The bands
 were `R + t`, `R + N + a`, `R + 2N + k`, disjoint only while `t < N` AND `a < N`.  But the loops
 run `t < T` and `a < A`, and at RSA-2048 `A = 4095` against `N = 2048` — so the work wire at
 `a = N` IS the magic site `k = 0`, and the compiled program faulted with `AliasedSites` at exactly
 `a = 2050`.
 
-The same defect was found and fixed in `System/ShorSchedule.lean`, and the fix was never ported
-here — which is why the theorems below carried `a < N` while the program could only supply `a < A`:
-true statements whose premise the program cannot meet.  They now take the LOOP BOUNDS. -/
+So the theorems below take the LOOP BOUNDS: stated at `a < N` they would be true statements whose
+premise the program, which can only supply `a < A`, cannot meet. -/
 def mBase : IdxExpr := .add (.add Rreg Treg) Areg
 def mw (k : Nat) : IdxExpr := .add mBase (.lit k)
 
@@ -112,9 +95,9 @@ def modMulAt (j : IdxExpr) : QecProgS :=
 def modExpI : QecProgS :=
   .forRange "j" (.lit 0) Rreg (modMulAt (.var "j"))
 
-/-! ### ★★ THE ROTATION IS DEPTH-WEIGHTED.
+/-! ### The rotation is depth-weighted.
 
-⚠ An earlier revision emitted ONE `|T⟩` per `(i,k)` pair regardless of the rotation's depth, because
+An earlier revision emitted ONE `|T⟩` per `(i,k)` pair regardless of the rotation's depth, because
 `QecStmtS` carries no angle.  That made the ladder QUADRATIC, against the repository's own proved
 column `Parametric.IQFTSeamsClosed.two_seams_exactIQFT`, which is CUBIC:
 
@@ -134,7 +117,7 @@ def rotWeight (e : IdxExpr) : IdxExpr := .sub (.mul (.lit 2) e) (.lit 2)
 
 /-- The depth of the IQFT rotation at ladder position `k` of row `i`, `k < i`.
 
-⚠ Indexed by POSITION `k+1` rather than by separation `i−k`.  Within a row the two range over the
+Indexed by POSITION `k+1` rather than by separation `i−k`.  Within a row the two range over the
 same set `1 … i`, so the row's multiset of rotation depths — and therefore its seam total — is
 identical; position makes the row sum a linear `sumOver`, which the existing `sumOver_linear`
 machinery discharges. -/
@@ -145,7 +128,7 @@ def rotDepth (_i k : IdxExpr) : IdxExpr := .add k (.lit 1)
 def rotationAt (i k : IdxExpr) : QecProgS :=
   .forRange "%u" (.lit 0) (rotWeight (rotDepth i k)) (.stmt (.magicT (xw i) (mw 0)))
 
-/-- ★ The inverse QFT: a TRIANGULAR ladder over the exponent register, each rung depth-weighted. -/
+/-- The inverse QFT: a TRIANGULAR ladder over the exponent register, each rung depth-weighted. -/
 def iqftI : QecProgS :=
   .forRange "i" (.lit 0) Rreg (.forRange "k" (.lit 0) (.var "i") (rotationAt (.var "i") (.var "k")))
 
@@ -157,12 +140,12 @@ def envI (R N A T : Nat) : String → Nat :=
   fun s => if s = "R" then R else if s = "N" then N
            else if s = "A" then A else if s = "T" then T else 0
 
-/-! ## §3. ★★ THE INDICES REACH THE WIRES.
+/-! ## §3. The indices reach the wires.
 
 The negative controls the old object fails.  Each is stated at ARBITRARY parameters, so it is a fact
 about the program text and not a numeral check. -/
 
-/-- **★★ THE EXPONENT INDEX REACHES A WIRE.**  Two different modexp trips touch two different
+/-- **THE EXPONENT INDEX REACHES A WIRE.**  Two different modexp trips touch two different
 exponent qubits — so the `R` controlled multiplications are on distinct controls, which is what makes
 them a modular exponentiation rather than the same operation repeated.
 
@@ -171,21 +154,21 @@ theorem exponent_index_reaches_the_wire (j₁ j₂ : Nat) (h : j₁ ≠ j₂) (e
     (xw (.lit j₁)).eval env ≠ (xw (.lit j₂)).eval env := by
   simpa [xw, nexpr_eval] using h
 
-/-- **★ THE ADDER INDEX REACHES A WIRE.** -/
+/-- **THE ADDER INDEX REACHES A WIRE.** -/
 theorem adder_index_reaches_the_wire (t₁ t₂ : Nat) (h : t₁ ≠ t₂) (env : String → Nat) :
     (yw (.lit t₁)).eval env ≠ (yw (.lit t₂)).eval env := by
   simp only [yw, nexpr_eval]
   omega
 
-/-- **★ AND SO DOES THE ADDITION INDEX.** -/
+/-- **AND SO DOES THE ADDITION INDEX.** -/
 theorem addition_index_reaches_the_wire (a₁ a₂ : Nat) (h : a₁ ≠ a₂) (env : String → Nat) :
     (ww (.lit a₁)).eval env ≠ (ww (.lit a₂)).eval env := by
   simp only [ww, nexpr_eval]
   omega
 
-/-! ### ★★ THE BANDS DO NOT COLLIDE. -/
+/-! ### The bands do not collide. -/
 
-/-- **★★ EXPONENT AND PRODUCT REGISTERS ARE DISJOINT**, at every parameter: an exponent index below
+/-- **EXPONENT AND PRODUCT REGISTERS ARE DISJOINT**, at every parameter: an exponent index below
 `R` never equals a product index, because the product band starts at `R`. -/
 theorem exponent_product_disjoint (env : String → Nat) (j t : IdxExpr)
     (hj : j.eval env < Rreg.eval env) :
@@ -193,14 +176,14 @@ theorem exponent_product_disjoint (env : String → Nat) (j t : IdxExpr)
   simp only [xw, yw, nexpr_eval] at *
   omega
 
-/-- **★★ PRODUCT AND WORK REGISTERS ARE DISJOINT.** -/
+/-- **PRODUCT AND WORK REGISTERS ARE DISJOINT.** -/
 theorem product_work_disjoint (env : String → Nat) (t a : IdxExpr)
     (ht : t.eval env < Treg.eval env) :
     (yw t).eval env ≠ (ww a).eval env := by
   simp only [yw, ww, nexpr_eval] at *
   omega
 
-/-- **★★ AND NO MAGIC PATCH ALIASES A DATA QUBIT** — the defect that made `ShorD25`'s magic patches
+/-- **AND NO MAGIC PATCH ALIASES A DATA QUBIT** — the defect that made `ShorD25`'s magic patches
 collide with data patches `0,1,2`.  The magic band starts above the work register. -/
 theorem magic_above_data (env : String → Nat) (a : IdxExpr) (k : Nat)
     (ha : a.eval env < Areg.eval env) :
@@ -215,7 +198,7 @@ theorem magic_patches_distinct (env : String → Nat) :
       ∧ (mw 0).eval env ≠ (mw 2).eval env := by
   refine ⟨?_, ?_, ?_⟩ <;> · simp only [mw, mBase, nexpr_eval]; omega
 
-/-! ## §3b. ★★ THE ROTATION WEIGHT DOMINATES THE REPO'S PROVED COLUMN.
+/-! ## §3b. The rotation weight dominates the repo's proved column.
 
 `ShorSeams.rotMergesN` is `0, 0, 2, 3` at depths `0,1,2,3` and `2k+5` at depth `k+4`.  `rotWeight`
 must never under-report it, or the seam figure is an underestimate — the one direction a resource
@@ -237,7 +220,7 @@ def rotWeightN (e : Nat) : Nat := 2 * e - 2
 theorem rotWeight_eval (env : String → Nat) (e : IdxExpr) :
     (rotWeight e).eval env = rotWeightN (e.eval env) := rfl
 
-/-- **★★ THE WEIGHT NEVER UNDER-REPORTS.**  At every depth, our per-rotation seam charge is at least
+/-- **THE WEIGHT NEVER UNDER-REPORTS.**  At every depth, our per-rotation seam charge is at least
 the repository's proved one — so the ladder's total is an over-approximation, never an underestimate.
 The one direction a resource model may not err in. -/
 theorem rotWeight_dominates : ∀ e : Nat, rotMergesRef e ≤ rotWeightN e
@@ -247,7 +230,7 @@ theorem rotWeight_dominates : ∀ e : Nat, rotMergesRef e ≤ rotWeightN e
   | 3 => by decide
   | k + 4 => by simp only [rotMergesRef, rotWeightN]; omega
 
-/-- **★ AND IT IS TIGHT WHERE IT MATTERS** — exact at depths 0, 1 and 2, and over by exactly one
+/-- **AND IT IS TIGHT WHERE IT MATTERS** — exact at depths 0, 1 and 2, and over by exactly one
 above.  So the over-approximation is a known constant per rotation, not an unbounded slack. -/
 theorem rotWeight_slack : ∀ e : Nat, rotWeightN e ≤ rotMergesRef e + 1
   | 0 => by decide
@@ -256,16 +239,17 @@ theorem rotWeight_slack : ∀ e : Nat, rotWeightN e ≤ rotMergesRef e + 1
   | 3 => by decide
   | k + 4 => by simp only [rotMergesRef, rotWeightN]; omega
 
-/-- **★★ AND THE ROTATION IS NO LONGER DEPTH-BLIND.**  A deeper rotation costs strictly more seams —
-the property the quadratic version lacked, and the reason the ladder is now cubic. -/
+/-- **AND THE ROTATION IS NOT DEPTH-BLIND.**  A deeper rotation costs strictly more seams — the
+reason the ladder is cubic rather than quadratic. -/
 theorem rotation_reads_its_depth (e : Nat) (he : 2 ≤ e) : rotWeightN e < rotWeightN (e + 1) := by
   simp only [rotWeightN]; omega
 
-/-! ## §4. ★★ THE OLD OBJECT REALLY WAS DEGENERATE.
+/-! ## §4. `ShorD25`'s unindexed program is degenerate.
 
-Stated here so the improvement is attributable, and so the defect cannot quietly return. -/
+Stated here so the indexed program's difference is attributable, and so the defect cannot quietly
+appear in it. -/
 
-/-- **★★ `ShorD25`'s TOFFOLI TOUCHES THE SAME WIRES AT EVERY `j`.**  Its three data wires are
+/-- **`ShorD25`'s TOFFOLI TOUCHES THE SAME WIRES AT EVERY `j`.**  Its three data wires are
 `t`, `t+1`, `a` and its magic patches are `M, M+1, M+2`; none mentions the modexp index, so
 substituting two different values for `j` leaves every evaluated wire identical.  All `R` controlled
 multiplications really are the same operation on the same qubits. -/
@@ -276,14 +260,14 @@ theorem old_toffoli_wires_ignore_j (env : String → Nat) (j₁ j₂ : Nat) :
          (IdxExpr.var "M").eval (upd env "j" j₂)) := by
   simp [nexpr_eval, upd]
 
-/-- **★★ THE INDEXED TOFFOLI DOES NOT.**  Its control wire is the exponent qubit `x[j]`, so two
+/-- **THE INDEXED TOFFOLI DOES NOT.**  Its control wire is the exponent qubit `x[j]`, so two
 different modexp trips genuinely act on different qubits.  Stated beside the previous theorem so the
 difference is attributable to the indexing and not to how the wires are read. -/
 theorem indexed_toffoli_wires_read_j (env : String → Nat) (j₁ j₂ : Nat) (h : j₁ ≠ j₂) :
     (xw (.var "j")).eval (upd env "j" j₁) ≠ (xw (.var "j")).eval (upd env "j" j₂) := by
   simpa [xw, nexpr_eval, upd] using h
 
-/-- **★★ AND ITS MAGIC PATCHES ALIAS DATA PATCHES.**  Under `ShorD25.shorEnv`, which binds only
+/-- **AND ITS MAGIC PATCHES ALIAS DATA PATCHES.**  Under `ShorD25.shorEnv`, which binds only
 `R`, `A`, `T`, the free name `M` evaluates to `0`, so the three magic patches are `0, 1, 2` — the
 same indices the adder's data wires take. -/
 theorem old_magic_aliases_data (R A T : Nat) :
@@ -292,16 +276,16 @@ theorem old_magic_aliases_data (R A T : Nat) :
       ∧ (IdxExpr.add (.var "M") (.lit 2)).eval (ShorD25.shorEnv R A T) = 2 := by
   refine ⟨?_, ?_, ?_⟩ <;> simp [nexpr_eval, ShorD25.shorEnv]
 
-/-- **★ THE INDEXED PROGRAM DOES NOT HAVE THAT DEFECT** — its magic band is above the data, and at
+/-- **THE INDEXED PROGRAM DOES NOT HAVE THAT DEFECT** — its magic band is above the data, and at
 any positive register sizes it is not patch `0`. -/
 theorem indexed_magic_is_not_zero (R N A T : Nat) (hR : 0 < R) :
     (mw 0).eval (envI R N A T) ≠ 0 := by
   simp [mw, mBase, Rreg, Nreg, nexpr_eval, envI]
   omega
 
-/-! ## §5. ★ THE COST SHAPE IS UNCHANGED.
+/-! ## §5. The cost shape is unchanged.
 
-⚠ **AND THE IQFT COLUMN IS STILL WRONG, IN THIS PROGRAM TOO.**  `rotationAt` emits ONE `magicT` per
+**AND THE IQFT COLUMN IS STILL WRONG, IN THIS PROGRAM TOO.**  `rotationAt` emits ONE `magicT` per
 `(i,k)` pair regardless of the rotation's DEPTH, because `QecStmtS` carries no angle.  The repo's own
 proved column disagrees: `Parametric.IQFTSeamsClosed.two_seams_exactIQFT` gives
 `m·(2m² + 3m + 7)` seams for the exact ladder — CUBIC — against the quadratic `R² − R` this shape
@@ -311,28 +295,28 @@ rotation cost does.  Recorded here so the seam figure is not quoted as if it wer
 The indexing changed which wires are touched, not how many operations run — so the seam, magic and
 cycle columns `ShorD25` proved still describe this program's loop structure. -/
 
-/-- **★ ONE TOFFOLI IS STILL EIGHT SEAMS**, wherever its wires point. -/
+/-- **ONE TOFFOLI IS STILL EIGHT SEAMS**, wherever its wires point. -/
 theorem indexed_toffoli_merges (L : Compile.Layout) (env : String → Nat) (j t a : IdxExpr) :
     Resource.progMerges env (Compile.compileK L (.lit 25) (toffoliAt j t a)) = 8 :=
   Compile.compileStmt_merge_count L (.lit 25) env _
 
-/-- **★ AND STILL EIGHT `|T⟩` STATES.** -/
+/-- **AND STILL EIGHT `|T⟩` STATES.** -/
 theorem indexed_toffoli_magic (L : Compile.Layout) (env : String → Nat) (j t a : IdxExpr) :
     Resource.progMagic env (Compile.compileK L (.lit 25) (toffoliAt j t a)) = 8 := rfl
 
-/-- **★ THE COMPILED INDEXED PROGRAM IS STILL EXTRACTION-DISCIPLINED** — every seam held 25 rounds
+/-- **THE COMPILED INDEXED PROGRAM IS STILL EXTRACTION-DISCIPLINED** — every seam held 25 rounds
 and decoded, at every layout. -/
 theorem indexed_extractionOK (L : Compile.Layout) :
     Discipline.extractionOK (.lit 25) (Compile.compileK L (.lit 25) shorI) = true :=
   Discipline.compileK_extractionOK L (.lit 25) shorI
 
-/-- **★ AND THE PRINTED PROGRAM IS STILL BOUNDED**, independently of every parameter — the
+/-- **AND THE PRINTED PROGRAM IS STILL BOUNDED**, independently of every parameter — the
 parametricity test, which indexing must not break. -/
 theorem indexed_is_printable (L : Compile.Layout) :
     (Compile.compileK L (.lit 25) shorI).nodes ≤ 128 * shorI.nodes :=
   Compile.compiled_nodes_bounded L (.lit 25) shorI
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean exponent_index_reaches_the_wire
 #verify_clean adder_index_reaches_the_wire

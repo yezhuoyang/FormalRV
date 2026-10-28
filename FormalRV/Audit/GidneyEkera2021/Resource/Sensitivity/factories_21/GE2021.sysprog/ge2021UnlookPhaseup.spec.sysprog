@@ -1,3 +1,0 @@
-spec ge2021UnlookPhaseup:
-  resource { qubits: 4629070 total, runtime: 312863386 ns, service_window: 0 .. 312863386 ns, gates: 1405999 total, factories: 21 total, decoders: 1932 total, classical_data_bandwidth: 2812992 bits/us, qubit_routing_bandwidth: 101990 qubits/us, ancilla_bandwidth: 122388 qubits/us }
-

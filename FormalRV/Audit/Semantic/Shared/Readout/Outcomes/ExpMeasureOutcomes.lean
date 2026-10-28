@@ -1,41 +1,30 @@
-/-
-  FormalRV.Audit.ExpMeasureOutcomes —
-  ★★★★★★★★ **THE BORN COLUMN OF THE MEASURE-AND-COPY LOOP, AT AN ARBITRARY BLOCK.**
-
-  `Corpus/MeasBasis.lean` §5 proves the `ensures` column of the measure-and-copy loop (a record
-  band written by `CX`, then the exponent wire reset) over an ARBITRARY `SpecBlock`. This file
-  does the same for the Born column of the `outcomes` line
-
-      outcomes  Pr[ c[cb, cb + numMults*wExp) = e ]  =  1
-
-  `CainXu2026.prog`'s `cxExpMeasure` runs that loop. `GE2021.prog`'s `gExpAllMeasure`
-  measures and resets without a record band; its row is proved in
-  `GidneyEkera2021/Semantic/FullState/Readout/ExpMeasureSemantic.lean`.
-
-  ── WHAT IT COSTS, AND WHAT IT REUSES ────────────────────────────────────────
-  Nothing new about the circuit.  `MeasBasis.emLoop_basis` already gives the loop's channel on a
-  basis state and `MeasBasis.emFold_bands` already gives the value on all THREE bands — including
-  the RECORD band, which the `ensures` column never reads.  What is added is only the Born
-  endgame: the record band's projector stabilises the final state one-sidedly, so the read
-  collapses to the trace, which is `1`.
-
-  ⚠ ACROSS THE THREE PAPERS ONLY NINE BLOCKS CARRY A NON-`none` `outcomes` LINE (every other block
-  discharges the column vacuously — `outcomesHolds .none = True`).  This closes two of the nine.
--/
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.Readout
--- ★ 2026-09-04 — REGISTRATION ONLY.  `GE2021.prog`'s top `outcomes` row, assembled from its
---   gadgets' parsed rows (`FormalRV/Audit/GidneyEkera2021/Semantic/OutcomesChain.lean`).  The
---   lakefile has no glob, so an unimported module is never compiled
---   (`unreachable-lean-files-are-never-compiled`), and this file is the nearest module that is
---   itself registered in `FormalRV.lean` and already reaches the GE2021 semantic lane.
-import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.QParamSpec.Hoare.PreparedComposition
 import FormalRV.QParamSpec.Basis.AncillaFreshness
-import FormalRV.Audit.CainXu2026.Semantic.Composition.ProgramProof
-import FormalRV.QParamSpec.QParamBridge
+import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
 import FormalRV.QParamSpec.Basis.MeasBasis
+
+/-!
+# Born column of the measure-and-copy loop, at an arbitrary block
+
+`MeasBasis.specTriple_of_expMeasure` proves the `ensures` column of the measure-and-copy loop (a record
+band written by `CX`, then the exponent wire reset) over an arbitrary `SpecBlock`. This module does the
+same for the Born column of the `outcomes` line `Pr[ c[cb, cb + numMults*wExp) = e ] = 1`:
+`specOutcomes_of_expMeasure` shows the record band reads `e` with probability `1`, with every hypothesis a
+conjunct of the shared `requires` or a band fact the `assumes` supplies. `em_c_wires` identifies the parsed
+record band with the slot list `recWires`; `Band.wires` adds `Ctx.recBase` for a `c`-space band, so the two
+line up exactly when `recBase = 0`. `CainXu2026.prog`'s `cxExpMeasure` runs this loop; `GE2021.prog`'s
+`gExpAllMeasure` measures and resets without a record band, and its row is proved in
+`GidneyEkera2021/Semantic/FullState/Readout/ExpMeasureSemantic.lean`.
+
+## What it reuses
+
+Nothing new is proved about the circuit: `MeasBasis.emLoop_basis` gives the loop's channel on a basis
+state and `MeasBasis.emFold_bands` the value on all three bands, including the record band, which the
+`ensures` column never reads. What is added is only the Born endgame: the record band's projector
+stabilises the final state one-sidedly, so the read collapses to the trace, which is `1`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -47,11 +36,11 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.BasisRail (pureOf valN_add valN_toN)
+open FormalRV.QParamSpec.BasisRail (pureOf valN_toN)
 open FormalRV.QParamSpec.BasisMeasBasis (emNE emCellCom emFold emFold_bands emLoop_basis)
 open Matrix
 
-/-! ## §1  THE TWO GENERIC PIECES. -/
+/-! ## §1  The two generic pieces. -/
 
 /-- the parsed RECORD band, as wires.  ⚠ `Band.wires` adds `Ctx.recBase` for a `c`-space band,
 while the gadget's own `cb` is already an ABSOLUTE slot index, so the two line up exactly when
@@ -63,12 +52,12 @@ theorem em_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (N CB : Nat)
     (Band.range Space.c (SExpr.var "cb") ((SExpr.var "cb").add emNE)).wires de F c
       = FormalRV.QParamSpec.QParamSpec.Bridge.recWires CB N := by
   have hhi : SExpr.evalF de F c ((SExpr.var "cb").add emNE) = ((CB + N : Nat) : ℂ) :=
-    valN_add de F c _ _ CB N hCB hNE
+    evalF_add_nat de F c _ _ CB N hCB hNE
   simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec,
     beq_self_eq_true, if_pos, valN_toN hCB, valN_toN hhi, Nat.add_sub_cancel_left,
     Nat.zero_add]
 
-/-! ## §2  ★★★★★★★★ THE BORN COLUMN, AT AN ARBITRARY BLOCK. -/
+/-! ## §2  ★★★★★★★★ the Born column, at an arbitrary block. -/
 
 /-- ★★★★★★★★ **THE RECORD BAND READS `e` WITH PROBABILITY `1`.**
 

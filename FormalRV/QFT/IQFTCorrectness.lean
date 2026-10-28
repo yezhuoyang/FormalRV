@@ -1,16 +1,15 @@
-/-
-  FormalRV.QFT.IQFTCorrectness
-  ────────────────────────────
-  THE semantic-correctness theorem for the inverse QFT.
-
-  Imports THE definition from `IQFTDef.lean`.  The single theorem to audit is
-  `iqft_correct`: the real `BaseUCom` inverse-QFT circuit evaluates EXACTLY to
-  the ideal `IQFT_matrix`, for every width `n ≥ 1`.  Its proof is delegated to
-  the recursive column argument in `IQFTRecursiveArbitrary.lean` (base cases in
-  `IQFTCircuitCorrectness.lean`).
--/
 import FormalRV.QFT.IQFTDef
 import FormalRV.QFT.IQFTRecursiveArbitrary
+
+/-!
+# Inverse-QFT circuit correctness
+
+This module states the correctness theorem for the inverse QFT defined in `IQFTDef`: `iqft_correct`
+proves `uc_eval (IQFT n) = IQFT_matrix n` for every width `n ≥ 1`, by the recursive column argument
+of `IQFTRecursiveArbitrary`. It also proves `iqft_wellTyped` and the bundle `iqft_correct_verified`.
+The same equality for the framework circuit `BaseUCom.QFTinv m` that the QPE and Shor pipeline uses
+is `uc_eval_QFTinv_eq_IQFT_matrix` (`IQFTRecursiveArbitrary`).
+-/
 
 namespace FormalRV.SQIRPort
 
@@ -42,13 +41,5 @@ theorem iqft_correct_verified (n : Nat) (hn : 0 < n) :
     UCom.WellTyped n (IQFT n)
     ∧ FormalRV.Framework.uc_eval (IQFT n) = IQFT_matrix n :=
   ⟨iqft_wellTyped n hn, iqft_correct n hn⟩
-
-/-- **Framework bridge.** The framework-level `BaseUCom.QFTinv m` (the object the
-QPE / Shor pipeline plugs into its measurement basis) also evaluates to the
-ideal `IQFT_matrix m`. -/
-theorem QFTinv_correct (m : Nat) (hm : 0 < m) :
-    FormalRV.Framework.uc_eval (FormalRV.Framework.BaseUCom.QFTinv m : BaseUCom m)
-      = IQFT_matrix m :=
-  uc_eval_QFTinv_eq_IQFT_matrix m hm
 
 end FormalRV.SQIRPort

@@ -4,7 +4,7 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Runtime.HierarchicalRuntime
 /-!
 # Textbook: the written runtime specifications of the hierarchy
 
-The textbook program (`Examples/Shor/Shor.prog`: controlled modular multiplications by
+The textbook program (`FormalRV/Examples/Shor/Shor.prog`: controlled modular multiplications by
 ripple-carry additions, then the inverse Fourier transform) on Gidney–Ekerå's architecture. Each
 stage's assumptions (`Resource/Runtime/Textbook.<stage>.services`: a tick and the duration of
 every primitive of the layer, nothing else) and written bound (`Textbook.<stage>.runtime`) are

@@ -52,8 +52,8 @@ rejected.
 ## Validation and boundary
 
 ```sh
-python -m unittest ftq_vm.test_frame_execution
-python -m unittest discover -s ftq_vm
+python3 -m unittest ftq_vm.test_frame_execution
+python3 -m unittest discover -s ftq_vm
 ```
 
 The independent VM checks machine limits and both conditional paths. A separate small
@@ -69,7 +69,7 @@ still needs the remaining source-linked lowering/context proofs and automatic as
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_frame_execution
+python3 -m unittest ftq_vm.test_frame_execution
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

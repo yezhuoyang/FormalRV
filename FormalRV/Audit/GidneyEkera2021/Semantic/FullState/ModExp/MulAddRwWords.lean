@@ -1,6 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PairAfter
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwWindow
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MarginalLoop
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+
+/-!
+# The words of one runway multiply-add pass
+
+This module defines the words of one pass of `gMultiplyAddRwLoaded`: the source register is folded, each
+window's `gLaRwAtLoaded` row adds its entry into the target piece by piece, and the source is unfolded
+(`mrFN`, `mrStN`, `mrWN`, `mrQN`, layout `MRLay`). It proves that the fold writes and reads only its
+register (`bandFrame_rwFold`), that window `k`'s row admits and advances the word before it (`mr_adm`,
+`mr_step`), and composes the pass with the windows' rows sequenced by `margLoop` (`mr_chain`).
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
@@ -21,36 +32,15 @@ open scoped ComplexOrder
 
 /-! ### The accumulated target -/
 
-theorem list_sum_range (f : Nat → Nat) : ∀ n,
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => rfl
-  | n + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, list_sum_range f n,
-      Finset.sum_range_succ]
-    simp
-
 theorem rlaN_sum (P L g x y : Nat) : rlaN P L g x y = ∑ p ∈ Finset.range P,
     ((x >>> (p * L)) % 2 ^ L + (y >>> (p * g)) % 2 ^ g) % 2 ^ L * 2 ^ (p * L) := by
   unfold rlaN
-  rw [list_sum_range]
+  rw [sum_map_range_eq_finset_sum]
   simp only [Nat.shiftRight_eq_div_pow]
-
-/-- window `k`'s entry of the pass's table, at the virtual word's window `k` -/
-def mrEnt (T : Nat → Nat) (P g L m pass nW tSize wE wM y e k : Nat) : Nat :=
-  T (((2 * m + pass) * nW + k) * tSize + e + 2 ^ wE * ((vwWordN P g L y >>> (k * wM)) % 2 ^ wM))
-
-/-- the target after the first `k` windows, each piece plus its share of the entries; at
-`k = numWinMul` the source define `rwPassSum` -/
-def mrAccN (T : Nat → Nat) (P g L m pass nW tSize wE wM x y e k : Nat) : Nat :=
-  ∑ p ∈ Finset.range P, ((x >>> (p * L)) % 2 ^ L + ∑ j ∈ Finset.range k,
-    (mrEnt T P g L m pass nW tSize wE wM y e j >>> (p * g)) % 2 ^ g) % 2 ^ L * 2 ^ (p * L)
 
 section Acc
 
 variable (T : Nat → Nat) (P g L m pass nW tSize wE wM x y e : Nat)
-
-theorem mrAcc_lt (k : Nat) : mrAccN T P g L m pass nW tSize wE wM x y e k < 2 ^ (P * L) :=
-  digits_lt (fun _ _ ↦ Nat.mod_lt _ (Nat.two_pow_pos L))
 
 theorem mrAcc_zero : mrAccN T P g L m pass nW tSize wE wM x y e 0 = x % 2 ^ (P * L) := by
   unfold mrAccN
@@ -298,7 +288,7 @@ theorem mr_regions (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl 
         (q < cb + k * laM (wE + wM) W ∨ cb + k * laM (wE + wM) W + laM (wE + wM) W ≤ q)) := by
   omega
 
-/-- ★ window `k`'s row admits the word before it -/
+/-- window `k`'s row admits the word before it -/
 theorem mr_adm (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) {k : Nat}
     (hk : k < nW) (z : Nat) :
     lwPreN P L ob (az) (lwS wE wM) ctrl (cb + k * laM (wE + wM) W)
@@ -350,7 +340,7 @@ theorem mr_src (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) 
     rcases hts with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     simp (disch := omega) only [testBit_setRegN_out, mrPreN, mrClrN])
 
-/-- ★ window `k` read from the folded source is window `k` of the source's virtual word -/
+/-- window `k` read from the folded source is window `k` of the source's virtual word -/
 theorem mr_vw (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) (k z : Nat) :
     vwWindowN P g L sr wM k (mrStN T P g L pb wb ob tg sr az (lwS wE wM) ctrl cb
       (nW * laM (wE + wM) W) (eb + ew * wE) m pass nW tSize wE wM k z) =
@@ -365,7 +355,7 @@ theorem mr_vw (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) (
   unfold mrFN
   rw [vwWindow_fold hP (le_of_lt hgL), hs]
 
-/-- ★ window `k`'s row takes the word before it to the word before window `k + 1` -/
+/-- window `k`'s row takes the word before it to the word before window `k + 1` -/
 theorem mr_step (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) {k : Nat}
     (hk : k < nW) (z : Nat) :
     setRegN (lrQN P L g tg ob (az) (lwS wE wM) ctrl eb ew sr k wE wM
@@ -526,7 +516,7 @@ theorem mr_fO (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb) {
       getRegN_congr (y := y) (fun j hj ↦ hxy (eb + ew * wE + j) (Or.inl (by omega))),
       vw_congr (y := y) hP hg (le_of_lt hgL) (fun q h1 h2 ↦ hxy q (Or.inl (by omega)))]
 
-/-- ★★ the pass: the source folded, the windows' rows by `margLoop`, the source unfolded -/
+/-- the pass: the source folded, the windows' rows by `margLoop`, the source unfolded -/
 theorem mr_chain (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb)
     (Cf Cu : BaseCom dim) (Cm : Nat → BaseCom dim)
     (hf : PairAction Cf (fun z ↦ clrFoldN g L P sr ob z)
@@ -598,8 +588,8 @@ theorem mr_chain (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb
   beta_reduce at s2
   rw [hfin] at s2
   -- the unfold
-  have hρ := c_eval_posSemidef ((List.range nW).foldl (fun a k ↦ Com.useq a (Cm k)) Com.cskip)
-    (c_eval_posSemidef Cf (wordKet_posSemidef dim
+  have hρ := FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving ((List.range nW).foldl (fun a k ↦ Com.useq a (Cm k)) Com.cskip) _
+    (FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving Cf _ (wordKet_posSemidef dim
       (mrPreN P L pb wb ob az (lwS wE wM) ctrl cb (nW * laM (wE + wM) W)) α))
   rw [s1] at hρ
   have s3 := PairAction.afterImg hu (gapRest_lt hcbd) (fun v hv ↦ (mem_gapRest hcbd v).mp hv)

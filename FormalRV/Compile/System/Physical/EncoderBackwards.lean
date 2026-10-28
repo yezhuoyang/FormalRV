@@ -1,8 +1,16 @@
 import FormalRV.Compile.System.Physical.EncoderZeroState
 
-/-! Sound backwards validation of arbitrary-width addressed Clifford words. Acceptance is an
-executable signed tableau computation. The conclusion concerns the actual normalized zero
-state acted on by the existing chronological product of placed physical gate matrices. -/
+/-!
+# Backwards validation of addressed Clifford encoder words
+
+This module gives sound backwards validation of arbitrary-width addressed Clifford words. `undo` and
+`reverse` invert a word (`matrix_undo`, `reverse_matrix`), whose chronological product is an isometry
+and coisometry (`word_isometry`, `word_coisometry`). Acceptance by `check` is an executable signed
+tableau computation (`pullback`), and `check_sound` concludes about the actual normalized zero state
+acted on by the existing chronological product of placed physical gate matrices; the checker discharges
+the zero-state precondition instead of asking callers to assume it.
+-/
+
 namespace FormalRV.Compile.EncoderBackwards
 
 open Matrix FormalRV.Framework.PauliSem
@@ -26,7 +34,7 @@ theorem local_inverse (g : SignedEncoderWord.Step) :
   | cnot =>
       symm
       exact FormalRV.QEC.Semantics.CanonicalSurgery.controlledCheck_hermitian _
-        (SignedPauliMatrix.pauliBQ_hermitian (SignedPauliMatrix.pauliBQ .X))
+        (PPM.Semantics.PPMDenote.pauli_conjTranspose (SignedPauliMatrix.pauliBQ .X))
 
 def undo {n : Nat} (a : Instruction n) : Instruction n := {a with gate := inverseStep a.gate}
 

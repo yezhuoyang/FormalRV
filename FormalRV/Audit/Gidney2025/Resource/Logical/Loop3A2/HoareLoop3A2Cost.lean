@@ -2,9 +2,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Sy
 import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2VentCost
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.ModAddLeaves
 
-/-! Exact symbolic resource vector of the parsed eleven-statement A2 candidate.
-The added ANF vent contributes only its counted Clifford gates. This is candidate
-evidence; canonical source migration and its resource-column binding are separate. -/
+/-!
+# Third-loop A2 repair: the candidate body's resource vector
+
+This module computes the exact symbolic resource vector of the parsed eleven-statement A2 candidate for the
+third loop's step: one price per statement (`copy_cost`, `product_cost`, `table_cost`, `subtract_cost`,
+`readout_cost`, `release_cost`, `back_cost`), the vector `cost` and the body's price `body_cost`. The added
+ANF vent contributes only its counted Clifford gates. This is candidate evidence; binding it to the
+canonical source's resource column is separate.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

@@ -1,8 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductSourceConsume
 
 /-!
-The source product rows in the caller's pointwise label notation. These adapters consume
-the supplied rows; the action lemmas below only identify their already specified labels.
+# Source product rows in pointwise label notation
+
+This module restates the consumed source product rows in the caller's pointwise label notation:
+`compute_label_action`, `release_label_action`, `compute_on_action`, `release_on_action` and
+`release_on_marginal`. The adapters consume the supplied rows; the action lemmas only identify their already
+specified labels.
 -/
 
 set_option autoImplicit false

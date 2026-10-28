@@ -1,10 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3HalfCells
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepRow
-import FormalRV.QParamSpec.DefEnvHoldsCongr
+import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 
 /-!
-The approved coherent loop-3 pair rows (user decision 2026-09-28), parsed from the source, and the
-syntax of the `gUnloop3HalfA` row spelled as writers, pinned to the parse by `rfl`.
+# Coherent loop-3 pair rows and the gUnloop3HalfA row as writers
+
+This module parses the approved coherent loop-3 pair rows from the source and spells the syntax of the
+`gUnloop3HalfA` row as writers, pinned to the parse by `rfl` (`ha_binders`, `ha_given`, `ha_assumes`,
+`ha_ensures`, `ha_requires`). `tabAddr`, `ventLaw` and `tripTables` spell one trip's table laws as every row
+writes them, and `stepReqE` with `step_requires` spells the reverse step's parsed `requires` with the same
+tables.
 -/
 
 set_option autoImplicit false
@@ -13,7 +18,7 @@ set_option maxRecDepth 16000
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
 open FormalRV.QParamSpec.QParamSpec
-open HoareUnloop3StepCells (widthE addrBand ppBand carryBand flagBand rail0Band rail1Band)
+open HoareUnloop3StepCells (widthE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3HalfCells (jS slotAS blockBody)
 
 qparmspec_def draftHA from
@@ -22,6 +27,11 @@ qparmspec_def draftVent from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "ventCorrectAt"
 qparmspec_defs l3Defs from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog"
+
+/-- The parsed `bit(e, k)` define of `l3Defs`. -/
+theorem bit_l3 : l3Defs.find? (fun p ↦ p.1 == "bit") =
+    some ("bit", { params := ["e", "k"], body := .mod (.shr (.var "e") (.var "k")) (.lit 2) }) :=
+  rfl
 
 /-! ### `gUnloop3HalfA`: the parsed writers -/
 
@@ -63,7 +73,7 @@ def haFam (w : Writer) : Ket :=
 def haInW : Writer :=
   ((((((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "dim"))).tensor
     (.ketE (.var "x") dlogWinBand)).tensor (.ketE (.var "r") resBand)).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketConst false rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketConst false halfBand)).tensor (.ketConst false slotBand)
@@ -72,7 +82,7 @@ def haOutW : Writer :=
   ((((((((((Writer.ketE (.var "z") (.range .q (.lit 0) (.var "cb"))).tensor
     (.ketE ((SExpr.var "z").shr halfEndE) (.range .q halfEndE (.var "dim")))).tensor
     (.ketE (.var "x") dlogWinBand)).tensor (.ketE (.var "r") resBand)).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketE accE rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketConst false slotBand)

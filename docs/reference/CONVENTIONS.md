@@ -1,0 +1,65 @@
+# Conventions
+
+[Documentation guide](../README.md) · [Code map](../codemap/README.md) · [Glossary](GLOSSARY.md)
+
+These rules apply to new and edited code. Older files are being brought in line folder by folder; when you
+edit one, bring the part you touch in line.
+
+## Layout
+
+- **One subject per file, one subject family per folder.** A folder holds at most about 25 files of its own;
+  more than that is split into subject subfolders (`Compile/Passes/Layout/`, `Compile/Passes/Ccz/`, ...).
+  A file over about 1,500 lines is split at its section boundaries.
+- **Find the home before writing.** `python3 scripts/codemap/codemap.py where "<subject>"` names the folder that
+  already owns a subject. A general lemma lives in the module that defines its constants, not in the file that
+  first needed it.
+- **Layering.** Library folders (everything under `FormalRV/` except `Audit/` and `Examples/`) do not import
+  `FormalRV.Audit.*` or `FormalRV.Examples.*`. A paper audit imports the library and its own folder, not another
+  paper's folder: code two papers share moves to the library.
+- **Moving a Lean module.** Use `python3 scripts/codemap/move.py <old-tab-new.tsv> --apply`: it moves the file
+  and rewrites every import and every path that scripts, OCaml, CI and dune name.
+- **Paper audits** have one layout, described in [`FormalRV/Audit/README.md`](../../FormalRV/Audit/README.md):
+  authored and generated program stages at the root, `Semantic/` for meaning, `Resource/` for cost.
+
+## Lean
+
+| Item | Convention | Example |
+|---|---|---|
+| File | `UpperCamelCase.lean`; the module name is the path | `Compile/Passes/Layout/LayoutMain.lean` |
+| Namespace of a new file | `FormalRV.` followed by its folder path | `FormalRV.Compile.Passes.Layout` |
+| Theorem, lemma | `snake_case`, naming the statement | `layout_sound`, `lays_simK` |
+| Definition, function | `lowerCamelCase` | `evalBody`, `cczPorts` |
+| Structure, inductive, class | `UpperCamelCase` | `Encoding`, `VProg` |
+| Hypothesis | `h` + what it states | `hdisj`, `hlen` |
+
+- Every file starts (after its imports) with a module docstring: `/-! # Title` and one paragraph saying what the
+  file proves or defines, its main declarations in backquotes, and which module consumes them.
+- Every exported theorem has a docstring of one or two sentences stating it in words.
+- A check that must keep holding is a theorem or a `#guard`, not a comment. `#verify_clean <name>` records that
+  a result uses no `sorry` and only the standard axioms.
+- Prefer one general lemma with instances over copies per paper or per example; `python3 scripts/check_duplication.py`
+  fails on a new copy.
+
+## OCaml
+
+- Files are `snake_case.ml`; a stage's modules share a prefix (`sysc_*.ml` for the staged `.qec` → `.sysprog`
+  compiler). Each file starts with one `(* ... *)` header: what the module does and its entry points.
+- `compiler/lib/<stage>/` holds the library, `compiler/bin/` the executables, `compiler/test/` the tests that
+  `dune test` runs, and `compiler/tools/` hand-run generators, oracles and replays.
+- `ftq_vm/ocaml/resource_vm.ml` and `ftq_vm/ocaml/symsum.ml` are pinned by hash in every stored VM verdict
+  (`ftq_vm/ocaml/points`): editing either one, even a comment, invalidates every machine point until the VM runs
+  again on all of them.
+- Checkers, evaluators and guards are written in OCaml with dune tests. No new Python file is added
+  (`docs/design/python_budget.txt` may only go down).
+
+## Comments and documents
+
+- A comment states what is true of the code now, in plain sentences. History belongs in the commit message.
+- No decorations: no `★`/`⚠` banners, no capitals for emphasis, no `-- ====` rules.
+- No agent or session names, prompts or hand-offs in code, comments or documents.
+- Dates only where they identify a result: a dated report (`Reports/<NAME>_YYYY_MM_DD.md`) or the provenance
+  of a figure.
+- Explanations of program stages (`.prog`, `.qppm`, `.qec`, `.sysprog`) go in an adjacent Markdown file, never
+  in `#` comments inside the stage.
+- A README says what the folder holds, its entry points and how to check it. A plan, hand-off or status note is
+  not committed; scratch work lives in `compiler/_scratch/` and is deleted when the work is installed.

@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundMaps
 
 /-!
-`round_chain` at the round's own maps. The four callee facts enter as the pair
-actions a caller reads from the callees' parsed rows (HalfA and HalfB on their members, the vent
-on labels carrying its record word, the swap on all words); every admission the chain needs is
-derived here from the round's input labels.
+# Round chain at the round's own maps
+
+This module instantiates `round_chain` at the round's own maps (`round_stages`). The four callee facts enter
+as the pair actions a caller reads from the callees' parsed rows (HalfA and HalfB on their members, the vent
+on labels carrying its record word, the swap on all words); every admission the chain needs is derived here
+from the round's input labels.
 -/
 
 set_option autoImplicit false
@@ -22,7 +24,6 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
-open HoareConstAddCoherent (mem_strideWires)
 open HoareUnloop3RoundLowering (ventBase)
 open ReadoutGraphSupport (Meets)
 
@@ -32,7 +33,7 @@ theorem zc_all (ws : List Nat) (P : Nat → Prop) (h : ∀ q ∈ ws, P q) : ∀ 
   intro p hp; obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp; exact h q hq
 
 theorem wc_all (a n m : Nat) (P : Nat → Prop) (h : ∀ t < n, P (a + t)) :
-    ∀ p ∈ wc a n m, P p.1 := by
+    ∀ p ∈ wordBandCells a n m, P p.1 := by
   intro p hp; obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hp; exact h t (List.mem_range.mp ht)
 
 theorem app_all (L M : List (Nat × Bool)) (P : Nat → Prop) (hL : ∀ p ∈ L, P p.1)
@@ -140,7 +141,7 @@ theorem lab3_accW (f : Nat → Bool) (hf : Meets (cellsA v) f) :
   intro hc
   omega
 
-/-- ★ The round's four stages at its own maps, from the four callee pair actions. -/
+/-- The round's four stages at its own maps, from the four callee pair actions. -/
 theorem round_stages (cmdA cmdV cmdS cmdB : BaseCom (v "dim"))
     (rA : ∀ p ∈ hIdx v, ∀ q ∈ hIdx v,
       forgetRest (v "dim") (bandA v) (c_eval cmdA
@@ -149,11 +150,11 @@ theorem round_stages (cmdA cmdV cmdS cmdB : BaseCom (v "dim"))
         (hLab v p.1 p.2.1 p.2.2 (accN v tanf p.2.1 p.2.2 (v "W3b")))
         (hLab v q.1 q.2.1 q.2.2 (accN v tanf q.2.1 q.2.2 (v "W3b")))))
     (rV : ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" →
-      c_eval cmdV (outerOf (v "dim") (HoareVentFull.lab (vvOf v R) z)
-        (HoareVentFull.lab (vvOf v R) z')) =
-      ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf v R) z (v "ell" + 1) *
-        star ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf v R) z' (v "ell" + 1))) •
-        outerOf (v "dim") (HoareVentFull.lab (vvOf v R) z) (HoareVentFull.lab (vvOf v R) z'))
+      c_eval cmdV (outerOf (v "dim") (HoareVent.lab (vvOf v R) z)
+        (HoareVent.lab (vvOf v R) z')) =
+      ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z (v "ell" + 1) *
+        star ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z' (v "ell" + 1))) •
+        outerOf (v "dim") (HoareVent.lab (vvOf v R) z) (HoareVent.lab (vvOf v R) z'))
     (rS : GEWordContract.PairAction cmdS id (fun z ↦ GEWordContract.word (v "dim") (swT v z)))
     (rB : ∀ p ∈ hbIdxS (vbOf v ms), ∀ q ∈ hbIdxS (vbOf v ms),
       forgetRest (v "dim") (bandB v ms) (c_eval cmdB (outerOf (v "dim")
@@ -223,8 +224,8 @@ theorem round_stages (cmdA cmdV cmdS cmdB : BaseCom (v "dim"))
   -- the vent's rows
   · intro f g hf hg
     have e := rV (bitWord f (v "dim")) (bitWord g (v "dim")) (bitWord_lt _ _) (bitWord_lt _ _)
-    rw [outerOf_congr (HoareVentFull.lab (vvOf v R) (bitWord f (v "dim"))) f
-      (HoareVentFull.lab (vvOf v R) (bitWord g (v "dim"))) g (canonV v R f hf)
+    rw [outerOf_congr (HoareVent.lab (vvOf v R) (bitWord f (v "dim"))) f
+      (HoareVent.lab (vvOf v R) (bitWord g (v "dim"))) g (canonV v R f hf)
       (canonV v R g hg)] at e
     exact e
   · exact fun f f' hoff ↦ phV_congr v R h f f' hoff
@@ -233,7 +234,7 @@ theorem round_stages (cmdA cmdV cmdS cmdB : BaseCom (v "dim"))
     have hw (u : Nat → Bool) : f_to_vec (v "dim") u = GEWordContract.word (v "dim")
         (bitWord u (v "dim")) := by
       unfold GEWordContract.word
-      exact FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun q hq ↦ (testBit_bitWord u _ q hq).symm)
+      exact f_to_vec_congr _ _ _ (fun q hq ↦ (testBit_bitWord u _ q hq).symm)
     unfold outerOf
     rw [hw f, hw g]
     exact rS _ _ (bitWord_lt _ _) (bitWord_lt _ _)

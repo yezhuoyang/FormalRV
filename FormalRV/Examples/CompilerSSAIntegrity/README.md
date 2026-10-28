@@ -33,7 +33,7 @@ budget. They are test architectures, not estimates attributed to a paper.
 | `overflow.sysprog` | A `2^63`-trip loop cannot be omitted | `EXECUTION_LIMIT` with max-ops 100 |
 | `recursive.sysprog` | A retained prefix does not justify ignoring recursion | `RECURSION` |
 
-Run `python -m unittest ftq_vm.test_ssa_integrity -v` from the repository root.
+Run `python3 -m unittest ftq_vm.test_ssa_integrity -v` from the repository root.
 The three negative fixtures intentionally cannot obtain resource certificates.
 
 ## Lean obligations

@@ -1,8 +1,15 @@
 import FormalRV.QParamSpecPPM.RecursiveResources.ResourceFunctionComposition
 
-/-! Recursive resource equations must retain the guards that stop recursive calls.
-Other branches keep the existing conservative reservation convention. This extends the
-emitter; it does not change the static scoper or certify allocation/quantum semantics. -/
+/-!
+# Guarded resource equations for recursive gadgets
+
+Recursive resource equations must keep the guards that stop recursive calls. This module extends the
+resource emitter accordingly: `recursiveUnits` finds the recursive gadgets, `guardsRecursion` decides
+whether a conditional guards a cycle, `guardExpr` and `Counts.guarded` build guarded counts, and
+`deriveRecursive` derives the equations. Other branches keep the conservative reservation convention.
+`deriveRecursive_empty`, `guardExpr_value` and `Counts.Value.guarded_nonzero` are the value lemmas. This
+does not change the static scoper or certify allocation or quantum semantics.
+-/
 
 set_option autoImplicit false
 

@@ -7,13 +7,13 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The spec rows of an artifact are the spec rows of its source (P8)
 
-`Progc.assemble` (`compiler/lib/progc.ml`) writes one `spec <unit>:` block per gadget of the
+`Progc.assemble` (`compiler/lib/prog_to_qppm/progc.ml`) writes one `spec <unit>:` block per gadget of the
 artifact, in gadget order, then `spec program:`.  Each block is the source's block of the same
 name (the program's is the source's `spec <program name>:`, else `spec program:`) with
 
 * the source's `resource` column removed, and the artifact's own `resource` line added;
-* `  within ||Tr_anc(.)||_1 <= W` appended to the one `ensures` clause of EVERY row (v3, owner
-  decision 2026-10-03): a gadget `g` with formals `xs` and synthesis budget `E_g` states
+* `  within ||Tr_anc(.)||_1 <= W` appended to the one `ensures` clause of every row: a gadget `g`
+  with formals `xs` and synthesis budget `E_g` states
   `W = E_g + 2 * (L_g)` (`W = 2 * (L_g)` when `E_g = 0`), `L_g = pL * NL_g(xs) + pT * NT_g(xs) +
   pI * N_I` its own logical-error term, `g` spelled as an identifier (`!rev!` -> `rev_`, `!ctl!` ->
   `ctl_`, `countIdent`); the program states `W = E + 2 * (L)` with `L = pL * N_L + pT * N_T + pI * N_I`;
@@ -154,7 +154,7 @@ theorem holds_conjuncts (de : DefEnv) (fuel : Nat) (c : Ctx) {dim : Nat} (ρ : D
   | .prCmp _ _ _ _ => by simp [conjuncts]
   | .prPred _ _ _ => by simp [conjuncts]
 
-/-- ★ **Re-nesting a conjunction changes nothing it says.** -/
+/-- **Re-nesting a conjunction changes nothing it says.** -/
 theorem renest_holds (de : DefEnv) (fuel : Nat) (c : Ctx) {dim : Nat} (ρ : DensityMat dim)
     (o : Outcomes) : outcomesHolds de fuel c dim ρ (renest o) ↔ outcomesHolds de fuel c dim ρ o := by
   rw [renest, holds_nestRight, holds_conjuncts]
@@ -168,7 +168,7 @@ def locBound (E : Option SExpr) (l : SExpr) : SExpr :=
   | none => .mul (.lit 2) l
   | some e => .add e (.mul (.lit 2) l)
 
-/-- ★ **P8 on one row.**  The source row must be exact.  With no budget and no logical-error term the
+/-- **P8 on one row.**  The source row must be exact.  With no budget and no logical-error term the
 row is unchanged.  With a budget `E` alone the row states `within E` and its outcomes relaxed by `E`.
 With a logical-error term `L` it states `within E + 2 * L` (`within 2 * L` with no budget) and its
 outcomes relaxed by `E` (if any), then by `L`. -/
@@ -199,7 +199,7 @@ def countIdentL : List Char → List Char
 def countIdent (n : String) : String :=
   if n.startsWith "!" then String.ofList (countIdentL n.toList) else n
 
-/-- ★ **The logical-error term of gadget `g`'s row**: `pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`, its
+/-- **The logical-error term of gadget `g`'s row**: `pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I`, its
 own counts at its formals `xs`. -/
 def gadgetLterm (g : String) (xs : List String) : SExpr :=
   .add (.add (.mul (.var "pL") (.app ("NL_" ++ countIdent g) (xs.map SExpr.var)))
@@ -235,7 +235,7 @@ def transportStep (L : Option SExpr) (fs : List (String × List String)) (src : 
         | some l, b => some (u, some (unspecRow u (locBound b l)))
       else (fs.lookup u).map fun xs ↦ (u, some (unspecRow u (locBound s.budget (gadgetLterm u xs))))
 
-/-- ★ **P8 on a file**: the artifact's spec blocks, in order. -/
+/-- **P8 on a file**: the artifact's spec blocks, in order. -/
 def transportAll (L : Option SExpr) (fs : List (String × List String)) (src : List Row) :
     List Step → Option (List (String × Option Row))
   | [] => some []
@@ -264,18 +264,14 @@ def splitGiven (l : String) : List String :=
   | [a, b] => if a.trimAscii.toString.startsWith "ensures" then [a ++ "}}", "given " ++ b] else [l]
   | _ => [l]
 
-/-- The line `ensures unspecified` (the bound already cut). -/
-def isUnspecified (l : String) : Bool :=
-  " ".intercalate ((l.trimAscii.toString.splitOn " ").filter (· ≠ "")) == "ensures unspecified"
-
 /-- An artifact block's row.  `none` when the block has no clause.  An operator-norm bound is
 refused: its outcome transport (`within probability`) is not the rule checked here.
 `ensures unspecified within W` is read as no `ensures` clause with the bound `W`. -/
 def artRow (pc : PCtx) (unit : String) (lines : List String) : Except String (Option Row) := do
   let (rest, bound) ← TraceNormSurface.cut pc lines
   let rest := rest.flatMap splitGiven
-  let unspec := rest.filter isUnspecified
-  let rest := rest.filter (!isUnspecified ·)
+  let unspec := rest.filter QParamSpecPPM.TraceNormSurface.isUnspecified
+  let rest := rest.filter (!QParamSpecPPM.TraceNormSurface.isUnspecified ·)
   if unspec.length > 1 then throw s!"spec `{unit}`: more than one `ensures unspecified`"
   if unspec.length == 1 && bound.isNone then
     throw s!"spec `{unit}`: `ensures unspecified` with no bound"
@@ -616,7 +612,7 @@ def splitGivenClause (a : Clause) : List Clause :=
       | _ => [a]
   | _ => [a]
 
-/-- ★ **One artifact block against its source block**, as clause lists: the mismatches.
+/-- **One artifact block against its source block**, as clause lists: the mismatches.
 `lgc` is the logical-error term the row must carry (every gadget row; a program row). -/
 def checkRow (lgc : Option String) (unit : String) (S A : List Clause) : List String :=
   Id.run do
@@ -728,7 +724,7 @@ structure Report where
 
 def Report.ok (r : Report) : Bool := r.mismatches.isEmpty
 
-/-- ★ **The artifact's spec blocks are the source's, up to P8** — on the two texts.  Coverage:
+/-- **The artifact's spec blocks are the source's, up to P8** — on the two texts.  Coverage:
 the artifact's spec units are exactly its gadgets, in order, then `program`; its gadgets are the
 source's, in order, plus derived twins of source gadgets; every source spec names a gadget or the
 program and is compared; no name is specified twice. -/

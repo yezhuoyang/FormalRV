@@ -41,11 +41,11 @@ variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat)
   (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hr : SProp'.holds gDefs FL c trowL.requires)
 include hFL hu hr
 
-/-- ★ Gidney2025's top `requires`, from the lane top's -/
+/-- Gidney2025's top `requires`, from the lane top's -/
 theorem top_req_ofL : SProp'.holds gDefs FL c TopFramed.trow.requires := by
   have H (n : Nat) := holds_conj _ _ _ n _ hr
   have VC (s : String) := valN_var gDefs FL c s (u s) (hu s)
-  have L (n : Nat) := valN_lit gDefs FL c n
+  have L (n : Nat) := evalF_lit_any gDefs FL c n
   have hp1 : 2 ≤ u "w1" := le_of_holds _ _ _ _ _ _ _ (L 2) (VC "w1") (H 19)
   have hp0 : 2 ≤ u "cl" := le_of_holds _ _ _ _ _ _ _ (L 2) (VC "cl") (H 0)
   have hp8 : u "cl" ≤ u "D" := le_of_holds _ _ _ _ _ _ _ (VC "cl") (VC "D") (H 1)
@@ -106,8 +106,8 @@ theorem top_req_ofL : SProp'.holds gDefs FL c TopFramed.trow.requires := by
   · have h58 : SProp'.holds gDefs FL c (conj 49 prowL.requires) := H 58
     have := rb3_le FL (by omega) c u hu hp1 hp2 hp8 hp11 hp48 h58
     unfold Concrete.rb3 at this
-    exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (VC "recBase")
-      (valN_mul _ _ _ _ _ _ _ (VC "P") (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
+    exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (VC "P") (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (VC "W3a") (L 2) hp11) (VC "W3b")) (L 2)))) (VC "recTop")
       (by unfold OnePrimeFramed.rs at this; omega)
   · rw [show conj 49 TopFramed.trow.requires = conj 59 trowL.requires from rfl]; exact H 59
@@ -127,7 +127,7 @@ theorem top_req_ofL : SProp'.holds gDefs FL c TopFramed.trow.requires := by
   · rw [show conj 63 TopFramed.trow.requires = conj 76 trowL.requires from rfl]; exact H 76
   · rw [show conj 64 TopFramed.trow.requires = conj 77 trowL.requires from rfl]; exact H 77
 
-/-- ★ the lane approximate modexp's `requires` at its call context, from the lane top's -/
+/-- the lane approximate modexp's `requires` at its call context, from the lane top's -/
 theorem top_req_approxL : SProp'.holds gDefs FL (cA c u) arowL.requires := by
   have ha := TopFramed.top_req_approx FL hFL c u hu (top_req_ofL FL hFL c u hu hr)
   have T (i : Nat) (h : OnePrimeFramed.Subst.okP gDefs ["cb"] [] [] (conj i trowL.requires) = true) :

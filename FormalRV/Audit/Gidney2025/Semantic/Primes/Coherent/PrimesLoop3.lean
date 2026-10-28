@@ -1,9 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesLoop2
 
 /-!
-★★ The prime loop on the master family: after the first `n` primes, with their records
-forgotten, the state is the family of the loop labels after `n` primes. Each prime is consumed
-through its framed pair rows only.
+# The prime loop on the master family
+
+This module runs the prime loop on the master family: `loop_inv` states that after the first `n` primes
+(`loopC`, their lowered bodies in sequence), with their records forgotten, the state is the family of the
+loop labels after `n` primes. Each prime is consumed through its framed pair rows only.
 -/
 
 set_option autoImplicit false
@@ -56,7 +58,7 @@ variable (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) 
   (hr : SProp'.holds gDefs (pFuel F u) c prow.requires)
 include hu ht hb hT hr
 
-/-- ★★ after the first `n` primes the state is the family of the loop labels -/
+/-- after the first `n` primes the state is the family of the loop labels -/
 theorem loop_inv (a : Nat × Nat × Nat → ℂ) : ∀ n, n ≤ u "P" →
     BrInv [] (Bk u n) (PT u) (fun _ ↦ a) (fun _ ↦ glab TB u n)
       (c_eval (loopC TB u aenv tb n) (superOf (u "dim") (PT u) a (glab TB u 0))) := by
@@ -90,7 +92,7 @@ theorem loop_inv (a : Nat × Nat × Nat → ℂ) : ∀ n, n ≤ u "P" →
           exact ⟨(words_mem TB u G n x hy).2,
             fun q hq ↦ stage_in TB u G n hk N hp x hy q hq⟩)
       rw [loopC_succ]
-      exact HoareLoop1Coherent.brInv_congr S (fun _ h ↦ absurd h List.not_mem_nil)
+      exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr S (fun _ h ↦ absurd h List.not_mem_nil)
         (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q hq ↦ by
           obtain ⟨-, hy, -⟩ := (mem_PT u x).mp hx
           exact stage_out TB u G n hk hp1 x hy q hq)

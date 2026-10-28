@@ -2,9 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimePair
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStages
 
 /-!
-One prime as a stage of the branch invariant: its member labels are spectator-local on the prime's
-region (the exponent, dlog, accumulator and workspace bands, and this and every later prime's
-records), so its pair rows move every admitted label of the caller.
+# One prime as a branch-invariant stage
+
+This module makes one prime a stage of the branch invariant (`op_stage`): its member labels are
+spectator-local on the prime's region `RegP` (the exponent, dlog, accumulator and workspace bands, and this
+and every later prime's records; `oneLab_spect`, `oneLab_reg`), so its framed pair rows move every admitted
+label of the caller.
 -/
 
 set_option autoImplicit false
@@ -66,12 +69,12 @@ theorem wordsP_reg (v : String → Nat) (N : OPNum v) (g g' : Nat → Bool)
   have := G.exp_dlog; have := G.dlog_acc; have := G.acc_res; have := G.res_help
   have := G.help_addr; have := G.addr_top; have := G.top_dim
   unfold wordsP
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inl ⟨by omega, by omega⟩)),
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+    FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))))]
 
-/-- ★ one prime as a stage of the branch invariant, from its framed pair rows -/
+/-- one prime as a stage of the branch invariant, from its framed pair rows -/
 theorem op_stage (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -119,7 +122,7 @@ theorem op_stage (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : 
         ((mem_OS v _).mpr ⟨hz, Finset.mem_range.mp hx1.1, Finset.mem_range.mp hx1.2⟩)
         ((mem_OS v _).mpr ⟨hz', Finset.mem_range.mp hx2.1, Finset.mem_range.mp hx2.2⟩))
     T amp lb rho I hlab
-  exact HoareLoop1Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW (fun _ _ _ _ ↦ mul_one _)
     (fun _ _ _ _ _ _ ↦ rfl)
 
 end FormalRV.Audit.Gidney2025.OnePrimeFramed

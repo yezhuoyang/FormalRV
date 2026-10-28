@@ -1,12 +1,12 @@
-gadget relocUmaChainRev[data: 961*ctrl + 961, ancilla: rv_anc + 1148883*(n - 2) + 3446649, c: rv_ic + rv_qrec + 1922*(n - 1) + 10272*(n - 2) + 1922*(n - 3) + 39230, syndrome: rv_is + rv_qsyn + 833280*(n - 1) + 1041600*(n - 2) + 1934400](n, accBase, qecParam31, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 295400*(n - 3) + 1473520 ns:
-  for 0 <= rv_peel2 < 1 - (1 - (n - 1)) every 491000 ns:
+gadget relocUmaChainRev[data: 961*ctrl + 961, ancilla: rv_anc + 1148883*(n - 2) + 3446649, c: rv_ic + rv_qrec + 1922*(n - 1) + 10272*(n - 2) + 1922*(n - 3) + 39230, syndrome: rv_is + rv_qsyn + 833280*(n - 1) + 1041600*(n - 2) + 1934400](n, accBase, qecParam31, rv_database, rv_ancillabase, rv_logicalancillabase, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic) spans 295400*(n - 3) + 1488928 ns:
+  for 0 <= rv_peel2 < 1 - (1 - (n - 1)) every 496136 ns:
     @0 ns  call spacelikeFirst_cuccaroUMA(n + qecParam31 - 2, accBase + n - 1, n + qecParam31 - 1, rv_database, 0, 0, rv_qsyn, rv_qrec, rv_anc, rv_is, rv_ic)
   for 0 <= k < n - 2 every 295400 ns:
-    @491000 ns  call spacelikeTrip_cuccaroUMA(n + qecParam31 - (k + 3), accBase + n - (k + 2), n + qecParam31 - (k + 2), rv_database, 834162*k + 834162, 22*k + 22, 833280*k + rv_qsyn + 833280, 1922*k + rv_qrec, 1148883*k + rv_anc + 1148883, 208320*k + rv_is + 208320, 6428*k + rv_ic + 6428)
+    @496136 ns  call spacelikeTrip_cuccaroUMA(n + qecParam31 - (k + 3), accBase + n - (k + 2), n + qecParam31 - (k + 2), rv_database, 834162*k + 834162, 22*k + 22, 833280*k + rv_qsyn + 833280, 1922*k + rv_qrec, 1148883*k + rv_anc + 1148883, 208320*k + rv_is + 208320, 6428*k + rv_ic + 6428)
   case 1 - (1 - (n - 1)):
     1:
-      @295400*(n - 3) + 982000 ns  call spacelikeTrip_cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 834162*(n - 1), 22*(n - 1), rv_qsyn + 833280*(n - 1), rv_qrec + 1922*(n - 2), rv_anc + 1148883*(n - 2) + 2297766, rv_is + 208320*(n - 2) + 416640, rv_ic + 6428*(n - 2) + 12856)
+      @295400*(n - 3) + 992272 ns  call spacelikeTrip_cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 834162*(n - 1), 22*(n - 1), rv_qsyn + 833280*(n - 1), rv_qrec + 1922*(n - 2), rv_anc + 1148883*(n - 2) + 2297766, rv_is + 208320*(n - 2) + 416640, rv_ic + 6428*(n - 2) + 12856)
     0:
-      @295400*(n - 3) + 982000 ns  call spacelikeFirst_cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 834162*(n - 1), 22*(n - 1), rv_qsyn + 833280*(n - 1), rv_qrec, rv_anc + 1148883*(n - 2) + 1148883, rv_is + 208320*(n - 2) + 208320, rv_ic + 6428*(n - 2) + 6428)
-  @295400*(n - 3) + 1473000 ns  call spacelikeLast_cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 834162*(n - 1), 22*(n - 1), rv_qsyn + 833280*(n - 1), rv_qrec + 1922*(n - 1), rv_anc + 1148883*(n - 2) + 3446649, rv_is + 208320*(n - 2) + 624960, rv_ic + 6428*(n - 2) + 19284)
+      @295400*(n - 3) + 992272 ns  call spacelikeFirst_cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 834162*(n - 1), 22*(n - 1), rv_qsyn + 833280*(n - 1), rv_qrec, rv_anc + 1148883*(n - 2) + 1148883, rv_is + 208320*(n - 2) + 208320, rv_ic + 6428*(n - 2) + 6428)
+  @295400*(n - 3) + 1488408 ns  call spacelikeLast_cuccaroUMA(n + qecParam31, accBase, qecParam31, rv_database, 834162*(n - 1), 22*(n - 1), rv_qsyn + 833280*(n - 1), rv_qrec + 1922*(n - 1), rv_anc + 1148883*(n - 2) + 3446649, rv_is + 208320*(n - 2) + 624960, rv_ic + 6428*(n - 2) + 19284)
 

@@ -3,7 +3,7 @@
 
       LEAN_NUM_THREADS=4 lake env lean --run scripts/lean_checks/DiffCompiledArtifact.lean
 
-  ⚠⚠ `decide` PROVED FALSE, TWICE:
+  `decide` PROVED FALSE, TWICE:
 
       (compilePPM measAddProgC).map railNorm = some measAddQppm.prog     -- FALSE
       (compilePPM lookupProgC).map railNorm  = some lookupQppm.prog      -- FALSE
@@ -13,7 +13,7 @@
   (the shipped artifact is not the compiler's output) — have completely different consequences, and
   nothing in a `decide` failure distinguishes them.
 
-  ★ SO THIS WALKS BOTH TERMS AND NAMES THE FIRST DIVERGENCES WITH THEIR PATHS.  DJ and Grover are
+  SO THIS WALKS BOTH TERMS AND NAMES THE FIRST DIVERGENCES WITH THEIR PATHS.  DJ and Grover are
   run too, as POSITIVE CONTROLS: a differ that reports "no difference" on a pair known to be equal
   is the only evidence that its silence means anything.
 -/
@@ -92,7 +92,7 @@ partial def diffAt (path : String) (l r : QParamPPMAST) : List String :=
       (if v₁ == v₂ && hi₁ == hi₂ then []
        else [s!"{path}: forRangeDown HEADER differs: {v₁} ..{repr hi₁} vs {v₂} ..{repr hi₂}"])
         ++ diffAt (path ++ s!"/forDown {v₁}") b₁ b₂
-  -- ⚠ A `call` MATCHES A `call` AND STILL DIFFERS, so report the THREE FIELDS separately: a
+  -- A `call` MATCHES A `call` AND STILL DIFFERS, so report the THREE FIELDS separately: a
   --   whole-term `repr` truncates before reaching the placement map, which is exactly where the
   --   difference turned out to live.
   | .call n₁ as₁ m₁, .call n₂ as₂ m₂ =>
@@ -151,12 +151,12 @@ def tagHistogram (p : QParamPPMAST) : List (String × Nat) := Id.run do
     out := out ++ [(t, tags.countP (· == t))]
   return out
 
-/-- ⚠ `SourceLoad.loadProg`, NOT `IO.FS.readFile`.  `DJ.prog` opens with
+/-- `SourceLoad.loadProg`, NOT `IO.FS.readFile`.  `DJ.prog` opens with
 `use ../Primer/primer.prog`, which the raw parser refuses — so a plain read makes the POSITIVE
 CONTROL fail to load, and a differ whose control never ran proves nothing.  This is the loader
 `prog_def` itself uses, so the circuit here is the one the theorem is about.
 
-★★ **BOTH DOORS, because the two differ and that difference is the finding.**  `parseChecked` =
+**BOTH DOORS, because the two differ and that difference is the finding.**  `parseChecked` =
 `parseFile` + `resolveRecArgs`, the §9.6 surface→physical resolution of a call's record-base
 argument.  `prog_def` (hence the theorem's LEFT side) goes through `parseChecked`;
 `scripts/emitters/EmitQppmExamples.lean:63` — which produced the artifact on the RIGHT — goes through
@@ -186,10 +186,10 @@ def report (nm : String) : IO Unit := do
       IO.println s!"  leaves:  compiler {leafCount comp}   artifact {leafCount a}"
       IO.println s!"  top-level `.app` spine: compiler {(flatApp comp).length}   artifact {(flatApp a).length}"
       IO.println s!"  histograms {if tagHistogram comp == tagHistogram a then "AGREE" else "DIFFER"}: {tagHistogram comp}"
-      -- ★ THE DECISIVE PAIR.  Which of the two parses is the artifact the compilation OF?
+      -- THE DECISIVE PAIR.  Which of the two parses is the artifact the compilation OF?
       let hitChecked := comp == a
       let hitRaw     := compRaw == a
-      -- ⚠⚠ A LIBRARY'S PROGRAM IS `.nop` ON BOTH SIDES, so the equation holds VACUOUSLY and says
+      -- A LIBRARY'S PROGRAM IS `.nop` ON BOTH SIDES, so the equation holds VACUOUSLY and says
       --   nothing about the gadgets that carry the file's content.  Labelled, never counted as a
       --   pass: a vacuous match beside real ones is how a corpus comes to look uniformly verified.
       if leafCount comp == 0 && leafCount a == 0 then
@@ -213,7 +213,7 @@ def report (nm : String) : IO Unit := do
 def main : IO Unit := do
   IO.println "── §2 DIAGNOSIS: compiler output vs shipped artifact ──"
   IO.println "   (DJ and Grover are POSITIVE CONTROLS — both are `decide`-proved equal)"
-  -- ★ THE WHOLE CORPUS, not the four with theorems.  `decide` does not scale to `Gidney2025`,
+  -- THE WHOLE CORPUS, not the four with theorems.  `decide` does not scale to `Gidney2025`,
   --   but this walk does — and "is the artifact the compilation?" is a question about every file,
   --   so the ones no theorem covers are exactly the ones a hand-written list would omit.
   for nm in [ "primer", "DJ", "Grover", "MeasAdder", "Lookup"

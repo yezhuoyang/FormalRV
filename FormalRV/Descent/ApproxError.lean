@@ -3,15 +3,16 @@ import FormalRV.Core.ApproxQFT
 import FormalRV.Verifier.ProofGate
 
 /-!
-  **THE MISSING COMPOSITION STEP** for the approximate-QFT error budget.
+# Circuit-level error bound for approximate QFT gate replacement
 
-  `FormalRV.Core.ApproxQFT` proves the PER-ROTATION drop error (`‖e^{iθ}−1‖ ≤ |θ|`) and the
-  ARITHMETIC of the dropped tail (`∑ m ∈ Ico c n, π/2^m ≤ 2π/2^c`).  What was missing is the
-  lift from those to a CIRCUIT-level bound: that replacing gates inside a product changes the
-  product by at most the sum of the individual changes.
-
-  That is this file.  It is stated for arbitrary matrices with `‖·‖ ≤ 1` (which unitaries satisfy
-  in the L2 operator norm), so it is reusable for any gate-replacement compiler, not just the AQFT.
+This module lifts the approximate-QFT error budget from single rotations to circuits.
+`FormalRV.Core.ApproxQFT` proves the per-rotation drop error (`‖e^{iθ}−1‖ ≤ |θ|`) and the arithmetic of
+the dropped tail (`∑ m ∈ Ico c n, π/2^m ≤ 2π/2^c`); this module proves that replacing gates inside a
+product changes the product by at most the sum of the individual changes (`prod_dist_le`, with
+`prod_norm_le_one` and the corollary `prod_dist_le_of_bound`). `rotationMat_sub_one_norm_le` gives the
+per-gate drop bound at the matrix level, and `aqft_circuit_error_le` assembles the circuit-level AQFT
+error bound `2π/2^c`. The results are stated for arbitrary matrices with `‖·‖ ≤ 1` (which unitaries
+satisfy in the L2 operator norm), so they apply to any gate-replacement compiler, not just the AQFT.
 -/
 
 namespace FormalRV.Descent.Approx
@@ -38,7 +39,7 @@ theorem prod_norm_le_one (hone : ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ ≤ 1) :
               exact mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
         _ = 1 := one_mul 1
 
-/-- **★★ THE TELESCOPING BOUND.**  Replacing each factor `Uᵢ` of a product by `Vᵢ` changes the
+/-- **THE TELESCOPING BOUND.**  Replacing each factor `Uᵢ` of a product by `Vᵢ` changes the
 product by at most `∑ᵢ ‖Uᵢ − Vᵢ‖`, provided every factor has norm at most one.
 
 This is the composition step the AQFT error budget needed and did not have: it turns a
@@ -97,7 +98,7 @@ theorem prod_dist_le_of_bound (hone : ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ ≤
     ‖Us.prod - Vs.prod‖ ≤ B :=
   le_trans (prod_dist_le hone Us Vs hlen hU hV) hsum
 
-/-! ## The per-gate drop bound, AT THE MATRIX LEVEL.
+/-! ## The per-gate drop bound, at the matrix level.
 
 `ApproxQFT.dropRotationError_le` bounds the SCALAR `‖e^{iθ} − 1‖`.  What the telescoping lemma
 consumes is the MATRIX norm `‖R_z(θ) − I‖`.  Since `R_z(θ) − I` is diagonal, `l2_opNorm_diagonal`
@@ -113,7 +114,7 @@ theorem norm_diag_zero_right (z : ℂ) :
     intro i; fin_cases i <;> simp
   · simpa using norm_le_pi_norm ![(0 : ℂ), z] 1
 
-/-- **★ THE MATRIX-LEVEL DROP BOUND.**  Replacing a phase rotation by the identity moves the
+/-- **THE MATRIX-LEVEL DROP BOUND.**  Replacing a phase rotation by the identity moves the
 matrix by at most the angle — the form the telescoping lemma needs. -/
 theorem rotationMat_sub_one_norm_le (θ : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (hM : M = Matrix.diagonal ![1, Complex.exp ((θ : ℂ) * Complex.I)]) :
@@ -127,9 +128,9 @@ theorem rotationMat_sub_one_norm_le (θ : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ)
   -- and the scalar bound is the repo's OWN derived per-rotation error: reuse it verbatim
   exact FormalRV.Framework.ApproxQFT.dropRotationError_le θ
 
-/-! ## CLAIM C, assembled. -/
+/-! ## Claim C, assembled. -/
 
-/-- **★★★ CLAIM C — THE CIRCUIT-LEVEL AQFT ERROR BOUND.**
+/-- **CLAIM C — THE CIRCUIT-LEVEL AQFT ERROR BOUND.**
 
 If a compiler replaces, inside a product of norm-at-most-one gates, a set of phase rotations
 whose individual drop errors are bounded by the AQFT tail `∑ m ∈ [c, n), π/2^m`, then the

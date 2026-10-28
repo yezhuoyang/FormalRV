@@ -1,8 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVent
 
-/-! Applying the parsed coherent vent contract cancels an incoming deferred phase.
-This is a caller interface obtained by amplitude instantiation and Hoare consequence;
-it does not assume another circuit-correctness theorem. -/
+/-!
+# Deferred-phase cancellation through the vent contract
+
+This module shows that applying the parsed coherent vent contract cancels an incoming deferred phase.
+`family_vector_flip` instantiates the source amplitude with its deferred sign, which toggles the phase
+column; `cancel` shows that the source postcondition is a valid precondition for removing the same phase,
+consuming the source block explicitly with a footprint that preserves arbitrary spectators; and
+`parsed_cancel` applies the interface to the parsed gadget with the caller's arrays. The interface is
+obtained by amplitude instantiation and Hoare consequence; it does not assume another circuit-correctness
+theorem.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -23,10 +31,6 @@ noncomputable def phaseContext (c : Ctx) (v : String → Nat) : Ctx :=
 theorem phaseContext_values (c : Ctx) (v : String → Nat) (hv : Values c v) :
     Values (phaseContext c v) v := hv
 
-theorem sign_self (n : Nat) : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by
-  rw [← mul_pow]
-  norm_num
-
 /-- Instantiating the source amplitude with its deferred sign toggles the phase column. -/
 theorem family_vector_flip (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Geometry v) (phased : Bool) :
@@ -36,7 +40,7 @@ theorem family_vector_flip (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values
     family_vector F c v hv h (!phased)]
   apply Finset.sum_congr rfl
   intro z _
-  cases phased <;> simp [coef, phaseContext, Ctx.lookupAmp, mul_assoc, sign_self]
+  cases phased <;> simp [coef, phaseContext, Ctx.lookupAmp, mul_assoc, neg_one_pow_mul_self]
 
 theorem assertion_flip (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Geometry v) (phased : Bool) (ρ : DensityMat (v "dim")) :

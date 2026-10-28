@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedChainRw
 
+/-!
+# A pair action on an image after a measured row
+
+The spec of `geUnfoldRunways` admits the folded images `f y` and returns `g y`; its admitted words are
+not fixed points of a map, so the sequencing step `MargAction.afterS` is read through a choice of
+preimage. This module proves that the row makes the output independent of that choice
+(`PairAction.inj`) and gives the sequencing step for a pair action on the images `f y`, with neither `f`
+nor `g` touching the forgotten band (`PairAction.afterImg`).
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -43,7 +53,7 @@ theorem PairAction.inj {dim : Nat} {C : BaseCom dim} {f g : Nat → Nat}
   exact word_eq_of_outer (hg y hy) (hg y' hy') (h1.symm.trans h2)
 
 open Classical in
-/-- ★ the sequencing step for a pair action on the images `f y`, neither `f` nor `g` touching
+/-- the sequencing step for a pair action on the images `f y`, neither `f` nor `g` touching
 the forgotten band -/
 theorem PairAction.afterImg {dim : Nat} {C : BaseCom dim} {f g : Nat → Nat} {B : List Nat}
     {lo hi : Nat} (h : PairAction C f (fun y ↦ word dim (g y)))

@@ -2,10 +2,14 @@ import FormalRV.Compile.FileCertificate.CanonicalDecodedArtifact
 import FormalRV.Compile.FileCertificate.ExecutionCertification
 
 /-!
-An explicit artifact receipt is returned by its producer when the producer receives the
-same rank and encoder witnesses. These abstract equalities let concrete raw-file proofs
-reuse checked components without reducing a complete dependent certifier again.
-They do not construct missing receipts or establish acceptance for arbitrary compiler output.
+# Producer equalities for explicit artifact receipts
+
+An explicit artifact receipt is returned by its producer when the producer receives the same rank and encoder
+witnesses. This module states these equalities (`checked_certify`, `encoded_certify`, `decoded_certify`,
+`canonical_certify`, `checked_check`, `encoded_check`, `decoded_check`, `canonical_isOk`, with
+`source_complete` and `target_complete`), so concrete raw-file proofs can reuse checked components without
+reducing a complete dependent certifier again. They do not construct missing receipts or establish
+acceptance for arbitrary compiler output.
 -/
 
 namespace FormalRV.Compile.ArtifactCertification

@@ -2,6 +2,15 @@ import FormalRV.Compile.Lowering.Calls.PublicCall
 import FormalRV.Compile.System.Physical.PublicFrame
 import FormalRV.QParamSpecSys.Commands.ResourceCertificateCommand
 
+/-!
+# Scheduled resources of the public-call examples
+
+This module certifies the scheduled resources of the compiled `parallel`, `decoder_limited` and `slow_decoder`
+system programs in `FormalRV/Examples/PublicCalls/` and proves that each certificate matches its hand-observed peak
+and duration (`parallel_exact`, `decoder_limited_exact`, `slow_decoder_exact`), and that the wrapper reserves a peak
+of four (`wrapper_reserved_peak`). `FormalRV.Examples.FrameTraversal.Inputs` reuses these programs.
+-/
+
 namespace FormalRV.Examples.PublicCalls
 open FormalRV.QParamSpecSys
 

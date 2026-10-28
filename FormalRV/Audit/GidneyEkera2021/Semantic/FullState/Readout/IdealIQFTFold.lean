@@ -1,5 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTReadRow
 
+/-!
+# The ideal IQFT as a fold of read rows
+
+This module proves, in namespace `CxIQFT`, that chaining IQFT read rows builds the Fourier transform of
+a register one window at a time, from the rows alone. Each read's row says only that it maps the word
+`u` to `iqrOut u`; the step is the phase identity `ladder_phase`, built from the bit-reversal split
+`revN_add` and the phase rescaling `ph_scale`. `ladder_fold` shows that a ladder of read rows is the
+Fourier transform of its register, and `iqft_fold` that reads `0 … K-1` and `K … M-1` build the low and
+high registers of the two-register transform `iqftState`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -16,7 +27,7 @@ namespace CxIQFT
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (iqrFloor iqrDepth)
 open GEWordContract
 open Matrix
@@ -44,7 +55,7 @@ theorem ph_scale (a m : Nat) : ∀ k, ph (2 ^ k * a) (m + k) = ph a m
     rw [show 2 ^ (k + 1) * a = 2 * (2 ^ k * a) by ring, show m + (k + 1) = (m + k) + 1 from rfl,
       ph_double, ph_scale a m k]
 
-/-- ★ the ladder's phase step -/
+/-- the ladder's phase step -/
 theorem ladder_phase (A w Y y R rA : Nat) :
     ph (Y * rA) A * ph ((Y + 2 ^ A * y) * R) (A + w)
       = ph ((Y + 2 ^ A * y) * (2 ^ w * rA + R)) (A + w) := by
@@ -145,7 +156,7 @@ theorem ladder_step (dim b0 w N z : Nat) :
           * ph ((Y + 2 ^ (N * w) * y) * revN w (getRegN z (b0 + N * w) w)) (N * w + w)) by ring,
     ladder_phase, ← pow_add]
 
-/-- ★★ **A LADDER OF READ ROWS IS THE FOURIER TRANSFORM OF ITS REGISTER.** -/
+/-- **A LADDER OF READ ROWS IS THE FOURIER TRANSFORM OF ITS REGISTER.** -/
 theorem ladder_fold {dim b0 w : Nat} (C : Nat → BaseCom dim) :
     ∀ N, (∀ i, i < N → PairAction (C i) id (ladOut dim b0 w i)) → b0 + N * w ≤ dim →
       PairAction ((List.range N).foldl (fun acc i ↦ Com.useq acc (C i)) Com.cskip) id
@@ -229,7 +240,7 @@ theorem iqft_combine (dim E w K K' z : Nat) :
   congr 1
   ring
 
-/-- ★★ **A FOLD OF IQFT READ ROWS IS THE TWO-REGISTER FOURIER TRANSFORM.** Reads `0 … K-1`
+/-- **A FOLD OF IQFT READ ROWS IS THE TWO-REGISTER FOURIER TRANSFORM.** Reads `0 … K-1`
 build the low register, reads `K … M-1` the high one. -/
 theorem iqft_fold {dim E w K M : Nat} (C : Nat → BaseCom dim) (hw : 0 < w) (hKM : K ≤ M)
     (hB : (M - K) * w ≤ K * w) (hfit : E + M * w ≤ dim)

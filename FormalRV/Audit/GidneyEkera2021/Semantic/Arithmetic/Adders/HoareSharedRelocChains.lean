@@ -1,13 +1,21 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocUmaRow
 
-/-! ★ **GE2021's `relocMajChain` / `relocUmaChainRev` ROWS FROM ITS `cuccaroMAJ` / `cuccaroUMA`
-ROWS.**  Each chain row is a coherent double Σ-ket over the accumulator and addend bands (plus
-the carry wire); its body is a loop over one cell call.  The cell's classical action is read off
-the CELL'S ROW at a Dirac amplitude (never off the cell's circuit), the loop is the fold of that
-action, and the fold's arithmetic (the Cuccaro carry recursion, relocated) is the paper-neutral
-rail of `CainXu2026/Semantic/RelocWords` and `Arithmetic/Adder/RelocatedTransport`.  The rows are
-landed by the reverse bridge.  Axiom-clean: see the verifier gates. -/
+/-!
+# Cell actions and defines for GE2021's relocated MAJ and UMA chains
+
+This module prepares GE2021's `relocMajChain` and `relocUmaChainRev` rows from its `cuccaroMAJ` and
+`cuccaroUMA` rows. Each chain row is a coherent double Σ-ket over the accumulator and addend bands (plus the
+carry wire), whose body is a loop over one cell call; the cell's classical action is read off the cell's row
+at a Dirac amplitude (never off the cell's circuit), and the loop is the fold of that action. The module
+gives the cells' specifications (`majSpec`, `umaSpec`, `maj_gate_spec`, `uma_gate_spec`), the loops' cell
+wires and geometry (`majA`, `umaA`, `majCell_geom`, `umaCell_geom`), and the values of GE2021's defines
+`geAdderCarry` and `geAdderMiddle` (`ge_carry_value`, `ge_middle_value`). The fold's arithmetic, the Cuccaro
+carry recursion relocated, is the paper-neutral rail of `CainXu2026/Semantic/Arithmetic/Adders/RelocWords`
+and `Arithmetic/Adder/RelocatedTransport`. The sections for the state between the halves (§3) and for the
+two chain rows, their vectors, wires and parsed calls (§5-§7) are empty: this module does not prove the two
+chain rows.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
@@ -21,7 +29,7 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.Framework.Boolean (majority)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets relocMajChain_lower
@@ -37,7 +45,7 @@ open FormalRV.Audit.CainXu2026.RelocMajRow (Layout RCtx accBand addBand carryBan
 open FormalRV.Audit.CainXu2026.RelocUmaRow (outWriter gIn_cuccaro_UMA umaGate_gIn
   umaGate_wellTyped umaGate_local encReloc_off not_mWin)
 
-/-! ## §1 The cells' specifications, and the cells' actions FROM THEIR ROWS -/
+/-! ## §1 The cells' specifications, and the cells' actions from their rows -/
 
 /-- the MAJ cell's specification, as the row states it -/
 def majSpec (a b cin : Nat) (f : BasisFn) : BasisFn :=
@@ -101,8 +109,6 @@ theorem umaCell_geom {dim n accBase addBase : Nat} (L : Layout dim n accBase add
   unfold umaA
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> first | omega | (split_ifs <;> omega)
 
-/-! ## §3 The state between the halves, and the halves' arithmetic (rail) -/
-
 /-! ## §4 GE2021's defines `bit`, `geAdderCarry`, `geAdderMiddle` (the same text as CainXu's) -/
 
 theorem ge_bit_lookup : geDefs.find? (fun p => p.1 == "bit")
@@ -136,12 +142,12 @@ theorem ge_carry_value (F : Nat) (c : Ctx) (Ke Xe Ye : SExpr) (k x y : Nat)
     with hc'
   rw [← carry_div]
   refine valN_fdiv _ _ _ _ _ (x % 2 ^ k + y % 2 ^ k) (2 ^ k) ?_
-    (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
-  refine valN_add _ _ _ _ _ _ _ ?_ ?_
+    (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
+  refine evalF_add_nat _ _ _ _ _ _ _ ?_ ?_
   · exact valN_mod _ _ _ _ _ x (2 ^ k) (valN_var _ _ _ _ _ rfl)
-      (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
+      (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
   · exact valN_mod _ _ _ _ _ y (2 ^ k) (valN_var _ _ _ _ _ rfl)
-      (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
+      (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
 
 theorem ge_middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
     (hN : SExpr.evalF geDefs (F + 2) c Ne = (n : ℂ))
@@ -155,21 +161,15 @@ theorem ge_middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
   refine Eq.trans (valN_sum geDefs (F + 2) c' "j" _ _ n
     (fun j => boolN (xor (carryB (j + 1) x y) (Nat.testBit y (j + 1))) * 2 ^ j)
     (valN_var _ _ _ _ _ rfl) (fun j _ => ?_)) ?_
-  · refine valN_mul _ _ _ _ _ _ _ ?_
-      (valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
-    rw [← boolN_xor, ← bitN_eq_boolN]
+  · refine evalF_mul_nat _ _ _ _ _ _ _ ?_
+      (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    rw [← FormalRV.Audit.CainXu2026.SemanticProof.boolN_xor, ← bitN_eq_boolN]
     refine valN_xor _ _ _ _ _ _ _ ?_ ?_
     · exact ge_carry_value (F + 1) _ _ _ _ (j + 1) x y
-        (valN_add _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
     · exact bit_value_gen geDefs ge_bit_lookup (F + 1) _ _ _ y (j + 1) (valN_var _ _ _ _ _ rfl)
-        (valN_add _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _))
   · rw [middleN, bitWord_eq_foldl]
-
-/-! ## §5 The two chain rows, pinned; context; bands; basis states -/
-
-/-! ## §6 Vectors and wires -/
-
-/-! ## §7 ★ The two chain rows and their parsed calls -/
 
 end FormalRV.Audit.GidneyEkera2021.SharedRelocChains

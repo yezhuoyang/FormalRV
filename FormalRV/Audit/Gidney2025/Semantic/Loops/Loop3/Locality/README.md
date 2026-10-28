@@ -7,9 +7,8 @@ Prove register support and spectator preservation needed by the surrounding comp
 **Example.** A gadget acting on register A must preserve an entangled spectator B in the sense required by its framed assertion.
 
 <details>
-<summary>Proof modules (15)</summary>
+<summary>Proof modules (13)</summary>
 
-- [HoareLoop3ArithmeticFrame](HoareLoop3ArithmeticFrame.lean)
 - [HoareLoop3CallerLayout](HoareLoop3CallerLayout.lean)
 - [HoareLoop3CallerOrigin](HoareLoop3CallerOrigin.lean)
 - [HoareLoop3CopyGeometry](HoareLoop3CopyGeometry.lean)
@@ -18,7 +17,6 @@ Prove register support and spectator preservation needed by the surrounding comp
 - [HoareLoop3Layout](HoareLoop3Layout.lean)
 - [HoareLoop3RangeFrame](HoareLoop3RangeFrame.lean)
 - [HoareLoop3RecordGuard](HoareLoop3RecordGuard.lean)
-- [HoareLoop3StepFrame](HoareLoop3StepFrame.lean)
 - [Loop3SavedRecordCollection](Loop3SavedRecordCollection.lean)
 - [Loop3SavedRecordLayout](Loop3SavedRecordLayout.lean)
 - [Loop3SavedRecordOrder](Loop3SavedRecordOrder.lean)

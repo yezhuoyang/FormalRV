@@ -1,67 +1,38 @@
-/-
-  FormalRV.Examples.Grover.L2 — ★★★★★ **L2: STATE ⟶ AMPLITUDES.**  The missing middle level of
-  `grover_S`.
-
-  L1 (`GroverIterate.lean`, now UNCONDITIONAL via `GroverBandSpan.bandSpan_holds`) says one Grover
-  iterate maps `superOf S α F ↦ superOf S α' F`.  L3 (`GroverClosedForm.lean`) gives the closed
-  form of the two-real recurrence.  **L2 is the bridge, and it did not exist.**
-
-  ⚠ `GroverClosedForm.lean:350` describes `L2Shim` as "a verbatim copy of
-  `L2_recurrence.lean:145-153`".  **THAT FILE DOES NOT EXIST IN THIS REPO** — checked.  So the shim
-  was the only copy and "land L2" meant PROVE it, not move it.
--/
-/-
-  FormalRV.Examples.Grover.L2 (merged section, formerly named `GroverTwoReal`)
-  — **`grover_S` LEVEL 2: STATE → AMPLITUDES.**
-  ══════════════════════════════════════════════════════════════════════════════════════════
-
-  ## WHAT WAS MISSING
-
-  `GroverClosedForm.lean` (L3) §7 says its `L2Shim` is "a verbatim copy of
-  `L2_recurrence.lean:145-153`".  ⚠ **THAT FILE DOES NOT EXIST.**  So the two-real recurrence
-  `rawStep` was ASSERTED to be the Grover iterate and never certified — `L3.rawStep_apply` is a
-  `ring` restatement of `rawStep`'s own definition, as its docstring admits.
-
-  L1 (`GroverIterate.lean` + `GroverBandSpan.lean`) gives, for an ARBITRARY amplitude vector
-  `α : ℕ → ℂ`, that one iterate maps `superOf S α F ↦ superOf S α' F` with
-
-      α₁ x = if mark (maskPerm …) then -(α x) else α x
-      α' x = α₁ x − 2·(∑_{y ∈ range (2ⁿ)} α₁ y)/2ⁿ.
-
-  **THIS FILE IS THE MISSING MIDDLE LEVEL.**  It proves:
-
-  1. `l1Update_twoVal` — if `α` is constant on the marked set and constant on the unmarked set,
-     then so is `α'`.  ★ The marked set is the SINGLETON `{s}`, so the unmarked set has `2ⁿ − 1`
-     elements and `∑ α₁ = −a + (2ⁿ − 1)·b`.  That `2ⁿ − 1` is the whole arithmetic content;
-     `sum_twoVal` proves it and `control_sum_count_is_not_two_pow` shows `2ⁿ` there is FALSE.
-  2. `l1Update_twoValR` — on real two-valued amplitudes the pair `(marked, unmarked)` evolves by
-     **exactly `L3.rawStep`**, up to a GLOBAL sign that `L1.superOf_neg` cancels.
-  3. `iterate_of_l1Step` / `from_uniform_of_l1Step` — the `k`-fold composite: after `k` iterates
-     from the uniform state the marked amplitude is `(L3.groverAmp n k).1`, by induction on `k`.
-  4. `prob_of_l1Step` — its square is the SHIPPED `FormalRV.Examples.Grover.Spec.groverProb n k`, via L3's
-     `groverProb_eq_sq_of_ne_zero`.  That is the reference value inside `groverS`.
-
-  ## ⚠ WHAT IS STILL NOT DISCHARGED — READ BEFORE QUOTING
-
-  * `grover_S` is NOT proved.  `grover_S` quantifies over the PROGRAM's own lowering
-    (`FormalRV.QParamSpec.Programs.grover` → `toBaseCom`) and reads a Born probability off `c_eval`; this file
-    stops at `superOf`.  The circuit→state arrow is L1's, and L1's third residual — "nothing says
-    the program's lowering IS these matrices" (`GroverIterate.lean:46`) — is untouched here.
-  * The interface consumed is `L1Step` (§4), one matrix `G` whose conjugation is L1's update.
-    It is inhabited TWICE and both inhabitants are real:
-      - `l1Step_groverG` — from L1's abstract `hD`/`hDmid`.  ⚠ `hDmid` is the FULL `MidSpec`, which
-        `GroverDiffusion.mcz_masked_body_is_not_a_MidSpec` proves NO ancilla gadget can meet, so
-        this one is inhabited by language gates only at band width ≤ 2 (`nonvacuous_at_n2`).
-      - `mcz_l1Step` — ∀ `n ≥ 2`, from the `mcz` GADGET's own lowering, via
-        `GroverBandSpan.grover_iterate_mcz_forall_n_unconditional`.  ★ This is the one that
-        matters; it needed the `M`/`U` uniqueness argument (`Option.some.inj`) to lift the `∃`
-        outside the `∀ α` so that `k` iterates use the SAME unitary.
-  * No `sorry`, no `decide`, no `native_decide`.  Every control is a theorem.  Compiled with a
-    deliberately failing `SENTINEL` in the same compilation unit; the sentinel errored.
--/
 import FormalRV.Examples.Grover.BandSpan
 import FormalRV.Verifier.ProofGate
 import FormalRV.Examples.Grover.ClosedForm
+
+/-!
+# Grover level 2: from `superOf` states to the two-real amplitude recurrence
+
+This module bridges L1 (one iterate maps `superOf S α F` to `superOf S α' F`) and the closed form of L3. On
+two-valued amplitude vectors `twoVal s a b` (`a` at the single marked label `s`, `b` elsewhere),
+`l1Update_twoVal` shows that L1's update `l1Update` preserves the shape, using `sum_twoVal` for the
+`2^n - 1` unmarked labels, and `l1Update_twoValR` shows that the real pair evolves by exactly `L3.rawStep` up
+to a global sign. For any matrix `G` meeting the interface `L1Step`, `iterate_of_l1Step` and
+`from_uniform_of_l1Step` give the state after `k` conjugations from the uniform amplitude `uniformAmp`, with
+marked amplitude `(L3.groverAmp n k).1`, and `prob_of_l1Step` relates its square to `groverProb n k`.
+`L1Step` is inhabited by L1's abstract oracle and diffusion pair (`l1Step_groverG`, at band width 2 via
+`nonvacuous_at_n2`) and, at every `n ≥ 2`, by the `mcz` gadget's own lowering (`mcz_l1Step`).
+
+## Notation and arithmetic
+
+`l1Update n s α` is L1's update verbatim: `α₁ x = if x = s then -(α x) else α x` (the oracle) and then
+`α' x = α₁ x - 2·(∑ y < 2^n, α₁ y)/2^n` (the diffusion). The marked set is the singleton `{s}`, so the
+unmarked set has `2^n - 1` elements and `∑ α₁ = -a + (2^n - 1)·b`; that count is the whole arithmetic content,
+and `control_sum_count_is_not_two_pow` shows that `2^n` in its place is false. The global sign left by
+`l1Update_twoValR` is cancelled by `superOf_neg`.
+
+## Scope
+
+This module stops at `superOf`; the arrow from the program's own lowering to the state, and the Born
+read-off that `grover_S` takes from `c_eval`, are elsewhere (`SClose.lean`). `l1Step_groverG` assumes L1's
+full `MidSpec`, which no ancilla-using gadget meets (`mcz_masked_body_is_not_a_MidSpec`), so it is inhabited
+by language gates only at band width 2. `mcz_l1Step` is the inhabitant that matters: the `∃ M U` of
+`grover_iterate_mcz_forall_n_unconditional` sits outside the amplitude vector, and `Option.some.inj` shows
+`M` and `U` are unique, so `k` iterates use the same unitary.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisTransport
 
@@ -79,10 +50,10 @@ open FormalRV.Examples.Grover.Spec (groverGenv)
 open FormalRV.Examples.Grover.Spec.L1
 open Matrix
 
-/-! ## §1.  TWO-VALUED AMPLITUDE VECTORS
+/-! ## §1.  Two-valued amplitude vectors
 
 The ONLY shape L2 claims is preserved: `a` at the single marked label `s`, `b` at every other
-label.  ⚠ `s` is a SINGLETON and the unmarked set has `2ⁿ − 1` elements — the recorded failure
+label.  `s` is a SINGLETON and the unmarked set has `2ⁿ − 1` elements — the recorded failure
 mode on this lane is getting that count wrong, and `n = 2` (where `groverAmp 2 1 = (1,0)`) does not
 detect it.  `§6` therefore controls at `n = 3`. -/
 
@@ -94,7 +65,7 @@ noncomputable def twoVal (s : Nat) (a b : ℂ) : Nat → ℂ := fun x => if x = 
 noncomputable def twoValR (s : Nat) (p : ℝ × ℝ) : Nat → ℂ :=
   twoVal s ((p.1 : ℝ) : ℂ) ((p.2 : ℝ) : ℂ)
 
-/-- ★★ **THE COUNT.**  `∑_{y < M} twoVal s a b y = a + (M − 1)·b` whenever `s < M`.  With
+/-- **THE COUNT.**  `∑_{y < M} twoVal s a b y = a + (M − 1)·b` whenever `s < M`.  With
 `M = 2ⁿ` this is the `2ⁿ − 1` that L1's mean divides by `2ⁿ`. -/
 theorem sum_twoVal (s M : Nat) (hs : s < M) (a b : ℂ) :
     ∑ y ∈ Finset.range M, twoVal s a b y = a + ((M : ℂ) - 1) * b := by
@@ -106,9 +77,9 @@ theorem sum_twoVal (s M : Nat) (hs : s < M) (a b : ℂ) :
     if_pos (Finset.mem_range.mpr hs)]
   ring
 
-/-! ## §2.  L1's AMPLITUDE UPDATE ON A TWO-VALUED VECTOR -/
+/-! ## §2.  L1's amplitude update on a two-valued vector -/
 
-/-- ★ **L1's AMPLITUDE UPDATE, VERBATIM.**  This is the amplitude function on the right-hand side
+/-- **L1's AMPLITUDE UPDATE, VERBATIM.**  This is the amplitude function on the right-hand side
 of `GroverBandSpan.grover_iterate_mcz_forall_n_unconditional`, character for character; §3 proves
 it is also the right-hand side of `grover_iterate_on_superOf_unconditional` once the mark is known
 to be the singleton `{s}`. -/
@@ -121,7 +92,7 @@ theorem oracle_twoVal (s : Nat) (a b : ℂ) (y : Nat) :
     (if y = s then -(twoVal s a b y) else twoVal s a b y) = twoVal s (-a) b y := by
   by_cases hy : y = s <;> simp [twoVal, hy]
 
-/-- ★★★★★ **L2's CONTENT, HALF ONE — TWO-VALUEDNESS IS PRESERVED, AND THE NEW PAIR IS EXPLICIT.**
+/-- **L2's CONTENT, HALF ONE — TWO-VALUEDNESS IS PRESERVED, AND THE NEW PAIR IS EXPLICIT.**
 
 `μ = (−a + (2ⁿ − 1)·b)/2ⁿ` is the mean AFTER the sign flip, over the whole index set: one marked
 label at `−a` and `2ⁿ − 1` unmarked labels at `b`.  The output is again two-valued, at
@@ -141,7 +112,7 @@ theorem l1Update_twoVal (n s : Nat) (hs : s < 2 ^ n) (a b : ℂ) :
   · simp only [twoVal, if_pos hx]; ring
   · simp only [twoVal, if_neg hx]; ring
 
-/-- ★★★★★★ **L2's CONTENT, HALF TWO — THE PAIR EVOLVES BY EXACTLY `L3.rawStep`.**
+/-- **L2's CONTENT, HALF TWO — THE PAIR EVOLVES BY EXACTLY `L3.rawStep`.**
 
 This is the certification `L3.rawStep_apply` does NOT supply.  The `-(…)` is a GLOBAL sign and
 `L1.superOf_neg` cancels it at the state level (`l1Step` below); it is not a discrepancy. -/
@@ -154,15 +125,7 @@ theorem l1Update_twoValR (n s : Nat) (hs : s < 2 ^ n) (p : ℝ × ℝ) :
   · simp only [if_pos hx]; push_cast; ring
   · simp only [if_neg hx]; push_cast; ring
 
-/-! ## §3.  THE MARK IS THE SINGLETON -/
-
-/-- Amplitudes that agree on the index set give the same `superOf`.  (A `Finset.sum_congr` on
-`superOf`'s OWN double sum — no new object.) -/
-theorem superOf_congr (dim : Nat) {ι : Type} (S : Finset ι) (α β : ι → ℂ) (F : ι → (Nat → Bool))
-    (h : ∀ x ∈ S, α x = β x) : superOf dim S α F = superOf dim S β F := by
-  show (∑ x ∈ S, ∑ y ∈ S, (α x * star (α y)) • outerOf dim (F x) (F y)) = _
-  exact Finset.sum_congr rfl (fun x hx => Finset.sum_congr rfl (fun y hy => by
-    rw [h x hx, h y hy]))
+/-! ## §3.  The mark is the singleton -/
 
 /-- L1's `mark ∘ maskPerm` is the singleton `{s}` — `GroverIterate.masked_marks_exactly_one`
 transported through `hmark`. -/
@@ -193,7 +156,7 @@ theorem l1_amp_eq_l1Update {base n s : Nat} {mark : (Nat → Bool) → Bool}
   simp only [l1Update]
   rw [Finset.sum_congr rfl hpt, hpt x (Finset.mem_range.mpr hx)]
 
-/-! ## §4.  THE INTERFACE L2 CONSUMES -/
+/-! ## §4.  The interface L2 consumes -/
 
 /-- Conjugation by one matrix.  Notation only — `conjBy_mul` is the `rfl`-level bridge to the
 `Dif * (Orc * ρ * Orcᴴ) * Difᴴ` shape L1 states its theorems in. -/
@@ -204,15 +167,15 @@ theorem conjBy_mul {dim : Nat} (A B ρ : Square dim) :
     conjBy (A * B) ρ = A * (B * ρ * Bᴴ) * Aᴴ := by
   simp only [conjBy, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
-/-- ★★ **THE L2 INTERFACE.**  One matrix `G` whose conjugation implements L1's amplitude update on
-the band, for EVERY amplitude vector.  ⚠ The `∀ α` is what makes iteration legal: the same `G` at
+/-- **THE L2 INTERFACE.**  One matrix `G` whose conjugation implements L1's amplitude update on
+the band, for EVERY amplitude vector.  The `∀ α` is what makes iteration legal: the same `G` at
 every step. -/
 def L1Step {dim : Nat} (G : Square dim) (base n s : Nat) : Prop :=
   ∀ α : Nat → ℂ,
     conjBy G (superOf dim (Finset.range (2 ^ n)) α (bandAssign base n))
       = superOf dim (Finset.range (2 ^ n)) (l1Update n s α) (bandAssign base n)
 
-/-- ★★★★★ **ONE ITERATE ON A TWO-REAL STATE** — L1's update, restricted to the two-valued shape,
+/-- **ONE ITERATE ON A TWO-REAL STATE** — L1's update, restricted to the two-valued shape,
 IS `L3.rawStep` on the pair. -/
 theorem l1Step_twoValR {dim : Nat} {G : Square dim} {base n s : Nat} (hs : s < 2 ^ n)
     (hG : L1Step G base n s) (p : ℝ × ℝ) :
@@ -222,7 +185,7 @@ theorem l1Step_twoValR {dim : Nat} {G : Square dim} {base n s : Nat} (hs : s < 2
   rw [hG, l1Update_twoValR n s hs]
   exact superOf_neg dim _ _ _
 
-/-- ★★★★★★ **THE `k`-FOLD COMPOSITE.**  Induction on `k`. -/
+/-- **THE `k`-FOLD COMPOSITE.**  Induction on `k`. -/
 theorem iterate_of_l1Step {dim : Nat} {G : Square dim} {base n s : Nat} (hs : s < 2 ^ n)
     (hG : L1Step G base n s) (p : ℝ × ℝ) (k : Nat) :
     (conjBy G)^[k] (superOf dim (Finset.range (2 ^ n)) (twoValR s p) (bandAssign base n))
@@ -234,7 +197,7 @@ theorem iterate_of_l1Step {dim : Nat} {G : Square dim} {base n s : Nat} (hs : s 
     rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply']
     exact l1Step_twoValR hs hG _
 
-/-! ## §5.  FROM THE UNIFORM STATE -/
+/-! ## §5.  From the uniform state -/
 
 /-- The uniform amplitude vector on the band — L1's input state. -/
 noncomputable def uniformAmp (n : Nat) : Nat → ℂ := fun _ => ((1 / Real.sqrt ((2:ℝ) ^ n) : ℝ) : ℂ)
@@ -245,7 +208,7 @@ theorem twoValR_start (n s : Nat) :
   simp only [twoValR, twoVal, uniformAmp]
   by_cases hx : x = s <;> simp [hx]
 
-/-- ★★★★★★★ **L1 ∘ L2 ∘ L3 — `k` ITERATES FROM UNIFORM LAND AT `L3.groverAmp n k`.** -/
+/-- **L1 ∘ L2 ∘ L3 — `k` ITERATES FROM UNIFORM LAND AT `L3.groverAmp n k`.** -/
 theorem from_uniform_of_l1Step {dim : Nat} {G : Square dim} {base n s : Nat} (hs : s < 2 ^ n)
     (hG : L1Step G base n s) (k : Nat) :
     (conjBy G)^[k] (superOf dim (Finset.range (2 ^ n)) (uniformAmp n) (bandAssign base n))
@@ -261,7 +224,7 @@ theorem unmarked_amp_eq {s x : Nat} (hx : x ≠ s) (p : ℝ × ℝ) :
     twoValR s p x = ((p.2 : ℝ) : ℂ) := by
   simp [twoValR, twoVal, hx]
 
-/-- ★★★ **THE SQUARE OF THE MARKED AMPLITUDE IS THE SHIPPED `groverProb`** — L3's
+/-- **THE SQUARE OF THE MARKED AMPLITUDE IS THE SHIPPED `groverProb`** — L3's
 `groverProb_eq_sq_of_ne_zero`, now attached to the state L1 actually produces. -/
 theorem prob_of_l1Step {dim : Nat} {G : Square dim} {base n s : Nat} (hn : n ≠ 0) (hs : s < 2 ^ n)
     (hG : L1Step G base n s) (k : Nat) :
@@ -273,13 +236,13 @@ theorem prob_of_l1Step {dim : Nat} {G : Square dim} {base n s : Nat} (hn : n ≠
   rw [marked_amp_eq, Complex.ofReal_re]
   exact (L3.groverProb_eq_sq_of_ne_zero hn k).symm
 
-/-! ## §6.  INHABITANT 1 — L1's ABSTRACT ORACLE/DIFFUSION PAIR -/
+/-! ## §6.  Inhabitant 1 — L1's abstract oracle/diffusion pair -/
 
 noncomputable def groverG {dim : Nat} (base n s : Nat) (D Dmid : Square dim) : Square dim :=
   (bandMat dim base n * Dmid * bandMat dim base n)
     * (maskMat dim base (Nat.testBit s) n * D * maskMat dim base (Nat.testBit s) n)
 
-/-- ★★ `L1Step` from `grover_iterate_on_superOf_unconditional`.  ⚠ `hDmid` here is the FULL
+/-- `L1Step` from `grover_iterate_on_superOf_unconditional`.  `hDmid` here is the FULL
 `MidSpec`; `GroverDiffusion.mcz_masked_body_is_not_a_MidSpec` shows no ancilla gadget meets it, so
 `nonvacuous_at_n2` is the honest witness for THIS inhabitant.  §7 is the ∀-`n` one. -/
 theorem l1Step_groverG
@@ -294,10 +257,10 @@ theorem l1Step_groverG
   rw [groverG, conjBy_mul]
   refine (FormalRV.Examples.Grover.Spec.L1.BandSpanProof.grover_iterate_on_superOf_unconditional
     dim base n hfit (Nat.testBit s) hD Dmid hDmid α).trans ?_
-  exact superOf_congr dim _ _ (l1Update n s α) _
+  exact FormalRV.Examples.Grover.Mcz.superOf_congr _ _ (l1Update n s α) _
     (fun x hx => l1_amp_eq_l1Update hmark hs α (Finset.mem_range.mp hx))
 
-/-- ★ **NON-VACUITY.**  At band width 2 all three hypotheses are met by REAL language gates
+/-- **NON-VACUITY.**  At band width 2 all three hypotheses are met by REAL language gates
 (`CZ`, X-masked — `GroverIterate.midSpec_two` / `BasisAct.langCZ`), so §5's chain is inhabited. -/
 theorem nonvacuous_at_n2 (dim base : Nat) (hfit : base + 2 ≤ dim) (s : Nat) (hs : s < 2 ^ 2)
     (k : Nat) :
@@ -324,7 +287,7 @@ theorem nonvacuous_at_n2 (dim base : Nat) (hfit : base + 2 ≤ dim) (s : Nat) (h
     rw [Nat.add_zero] at h0
     exact ⟨h0, h 1 (by omega)⟩
 
-/-! ## §7.  INHABITANT 2 — THE `mcz` GADGET'S OWN LOWERING, ∀ `n ≥ 2`
+/-! ## §7.  Inhabitant 2 — the `mcz` gadget's own lowering, ∀ `n ≥ 2`
 
 `GroverBandSpan.grover_iterate_mcz_forall_n_unconditional` puts the `∃ M U` OUTSIDE the amplitude
 vector `α`, so its `U` may a priori depend on `α` — which would forbid iterating.  It does not:
@@ -337,7 +300,7 @@ noncomputable def mczG {dim : Nat} (base n s : Nat) (U : Square dim) : Square di
       * bandMat dim base n)
     * (maskMat dim base (Nat.testBit s) n * U * maskMat dim base (Nat.testBit s) n)
 
-/-- ★★★★★★ **`L1Step` FROM THE `mcz` GADGET, ∀ `n ≥ 2`, with the `∃` LIFTED OUT OF `∀ α`.** -/
+/-- **`L1Step` FROM THE `mcz` GADGET, ∀ `n ≥ 2`, with the `∃` LIFTED OUT OF `∀ α`.** -/
 theorem mcz_l1Step {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu base : Nat)
     (nE ancE : GExpr) (s : Nat)
     (h2 : 2 ≤ nE.eval env aenv) (hna : nE.eval env aenv ≤ ancE.eval env aenv)
@@ -362,7 +325,7 @@ theorem mcz_l1Step {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu base : Na
   rw [mczG, conjBy_mul]
   exact heq
 
-/-- ★★★★★★★ **THE HEADLINE ON THE REAL GADGET, ∀ `n ≥ 2`.**  `k` iterates of the `mcz`-built
+/-- **THE HEADLINE ON THE REAL GADGET, ∀ `n ≥ 2`.**  `k` iterates of the `mcz`-built
 oracle+diffusion on the uniform band state give the two-real state whose marked amplitude squared
 is the shipped `groverProb n k`. -/
 theorem mcz_from_uniform {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu base : Nat)
@@ -386,12 +349,12 @@ theorem mcz_from_uniform {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu bas
   obtain ⟨h1, h2'⟩ := prob_of_l1Step (by omega) hs hstep k
   exact ⟨M, U, hM, hU, h1, h2'⟩
 
-/-! ## §8.  CONTROLS.
+/-! ## §8.  Controls.
 
-⚠ Every control at `n = 2` is at the DEGENERATE point: `groverAmp 2 1 = (1,0)`, unmarked amplitude
+Every control at `n = 2` is at the DEGENERATE point: `groverAmp 2 1 = (1,0)`, unmarked amplitude
 ZERO, so a wrong `2ⁿ − 1` survives it.  The `n = 3` controls are the discriminating ones. -/
 
-/-- ★ THE COUNT AT `n = 3`: the flipped two-valued vector sums to `−a + 7b`, not `−a + 8b`. -/
+/-- THE COUNT AT `n = 3`: the flipped two-valued vector sums to `−a + 7b`, not `−a + 8b`. -/
 theorem control_sum_count_three (a b : ℂ) :
     (∑ y ∈ Finset.range (2 ^ 3), (if y = 5 then -(twoVal 5 a b y) else twoVal 5 a b y))
       = -a + 7 * b := by
@@ -399,7 +362,7 @@ theorem control_sum_count_three (a b : ℂ) :
     sum_twoVal 5 (2 ^ 3) (by norm_num) (-a) b]
   norm_num
 
-/-- ★★ **NEGATIVE CONTROL ON THE DENOMINATOR** — the recorded failure mode of this lane.  Using
+/-- **NEGATIVE CONTROL ON THE DENOMINATOR** — the recorded failure mode of this lane.  Using
 `2ⁿ` unmarked labels instead of `2ⁿ − 1` makes the sum FALSE. -/
 theorem control_sum_count_is_not_two_pow :
     ¬ (∀ a b : ℂ, (∑ y ∈ Finset.range (2 ^ 3),
@@ -418,19 +381,19 @@ theorem control_rawStep_three :
   rw [L3.groverAmp, Function.iterate_one] at h
   exact h
 
-/-- ★★ **THE L2 MAP, INSTANTIATED WHERE IT DISCRIMINATES.**  `n = 3`, `s = 5`: uniform `1/√8` in,
+/-- **THE L2 MAP, INSTANTIATED WHERE IT DISCRIMINATES.**  `n = 3`, `s = 5`: uniform `1/√8` in,
 `(5/(2√8), 1/(2√8))` out — BOTH components nonzero.  A `2ⁿ`-vs-`2ⁿ−1` error changes this. -/
 theorem control_l1Update_three :
     l1Update 3 5 (twoValR 5 (1 / Real.sqrt ((2:ℝ) ^ (3:Nat)), 1 / Real.sqrt ((2:ℝ) ^ (3:Nat))))
       = fun x => -(twoValR 5 (5 / (2 * Real.sqrt 8), 1 / (2 * Real.sqrt 8)) x) := by
   rw [l1Update_twoValR 3 5 (by norm_num), control_rawStep_three]
 
-/-- ★ The two-valued vector really is TWO-valued at `n = 2, k = 1` … -/
+/-- The two-valued vector really is TWO-valued at `n = 2, k = 1` … -/
 theorem control_twoVal_moves_two :
     twoValR 3 (L3.groverAmp 2 1) 3 ≠ twoValR 3 (L3.groverAmp 2 1) 0 := by
   simp [twoValR, twoVal, L3.groverAmp_two_one]
 
-/-- ★ … and at `n = 3, k = 1`, where NEITHER component is zero. -/
+/-- … and at `n = 3, k = 1`, where NEITHER component is zero. -/
 theorem control_twoVal_moves_three :
     twoValR 5 (L3.groverAmp 3 1) 5 ≠ twoValR 5 (L3.groverAmp 3 1) 0 := by
   have h8 : (0:ℝ) < 2 * Real.sqrt 8 := by positivity
@@ -454,7 +417,7 @@ theorem twoValR_ne_of_snd_ne {s : Nat} {p q : ℝ × ℝ} (h : p.2 ≠ q.2) :
   rw [unmarked_amp_eq (by omega : s + 1 ≠ s) p, unmarked_amp_eq (by omega : s + 1 ≠ s) q] at h2
   exact_mod_cast h2
 
-/-- ★ **NEGATIVE CONTROL — THE L2 MAP IS NOT THE IDENTITY.**  At `n = 2`, `s = 0` the update sends
+/-- **NEGATIVE CONTROL — THE L2 MAP IS NOT THE IDENTITY.**  At `n = 2`, `s = 0` the update sends
 the uniform vector `(1/2, 1/2)` to `(−1, 0)` (up to the global sign), so no `G` meeting `L1Step`
 can act trivially, and `iterate_of_l1Step` is not proving `ρ = ρ`. -/
 theorem control_l1Update_not_identity :
@@ -482,7 +445,7 @@ theorem control_l1Update_not_identity :
 
 end FormalRV.Examples.Grover.Spec.L2
 
-/-! ## §9.  THE GATE -/
+/-! ## §9.  The gate -/
 
 #print axioms FormalRV.Examples.Grover.Spec.L2.sum_twoVal
 #print axioms FormalRV.Examples.Grover.Spec.L2.l1Update_twoVal

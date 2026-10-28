@@ -3,17 +3,22 @@ import FormalRV.Core.UComUnitary
 import FormalRV.QFT.IQFTRecursiveArbitrary
 import FormalRV.Examples.Lookup.SegCohGeneric
 
-/-! The actual source IQFT matrix preserves the arithmetic error bound. -/
+/-!
+# The source IQFT matrix is an isometry
+
+This module proves that the source IQFT matrix preserves the arithmetic error bound: the ascending
+product, rung and stage matrices are isometries (`ascMat_isometry`, `rungMat_isometry`,
+`stageMat_isometry`), and so is the composed matrix `giqftMat` (`giqftMat_isometry`).
+-/
 
 set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTIsometry
 
 open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.CorpusShor.QftInv
+open FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.Examples.Lookup.ListDriver (σx_conjTranspose)
 
 /-- Composition for the existing source matrix fold. -/
 theorem ascMat_isometry {dim : Nat} (cell : Nat → Square dim) (n : Nat)

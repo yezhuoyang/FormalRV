@@ -3,9 +3,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeConsume
 
 /-!
-Consume the placed arithmetic leaf's actual coherent row on a finite caller superposition.
-The proof uses the source family at fiber amplitudes and retains only the promised marginal.
-It neither asserts a record distribution nor invokes the lowered arithmetic channel theorem.
+# Placed subtraction row on a finite caller superposition
+
+This module consumes the placed arithmetic leaf's coherent row on a finite caller superposition, using the
+source family at fiber amplitudes (`fiberAmp`, `sourceWriter`, `familyLabel`, `prepared_family`,
+`row_on_family`, `canonical`, `row_on_superposition`). Only the promised marginal is retained: it asserts no
+record distribution and does not invoke the lowered arithmetic channel theorem.
 -/
 
 set_option autoImplicit false
@@ -21,7 +24,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareModAddSubCoherent
-open HoareConstAddConsume (superOf_reindex superOf_congr_amp)
+open HoareConstAddConsume (superOf_reindex)
 open HoareCascadeConsume (superOf_congr_on)
 open ResourceProof (gDefs)
 
@@ -79,7 +82,7 @@ theorem prepared_family (fresh : Bool) (F : Nat) (c : Ctx) (dim off bits cb : Na
   rw [superOf_reindex dim S (indices dim bits) α _
     (fun p ↦ basisOf gDefs F (contextI cc p) (sourceWriter fresh) (fun _ ↦ false)) canon hcan
     (fun i hi ↦ member_value fresh F cc dim off bits cb hv' h _ (hcan i hi))]
-  apply superOf_congr_amp
+  apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro p hp
   change fiberAmp dim bits S α canon (encode dim bits p) = _
   exact fiberAmp_encode dim bits S α canon hcan p hp

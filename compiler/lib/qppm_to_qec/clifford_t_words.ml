@@ -1,5 +1,5 @@
 (* GENERATED - do not edit by hand.  Producer: scripts/generators/gen_clifford_t_words.py from
-   FormalRV/Descent/Passes/CliffordTCerts.lean (sha256 0f9da4719d881136090b9333a95f293d7decf14a7e4f9402caa72fb18785f260).
+   FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean (sha256 0f9da4719d881136090b9333a95f293d7decf14a7e4f9402caa72fb18785f260).
 
    The kernel-checked Clifford+T words of `ctPolicy` for rotations by +-pi/2^e, 4 <= e <= 32,
    as item codes 8*ax + 2*k + neg: ax 0 = P (the request axis), 1 = Q (the next Pauli on the

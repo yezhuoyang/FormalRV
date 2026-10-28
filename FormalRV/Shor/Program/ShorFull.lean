@@ -1,25 +1,16 @@
-/-
-  FormalRV.Shor.Program.ShorFull — THE parametric Shor program, written with GADGET CALLS.
-
-  `shorProgram : Circ` is vanilla Shor order-finding DEFINED in the circuit language, parametric in
-  `m`, `bits`, `N`, `a`, `ainv`. It reads at gadget level (`modMulMCP(off=m, bits=bits, …)`), and
-  every gadget it calls is defined once in `Gadgets.shorGadgets`; `Circ.expand` inlines the calls
-  down to X/CX/CCX, so the readable program and the elementary circuit are ONE object.
-
-  Structure, matching the repo's definition (QuantumPrimitives.lean:157):
-
-      QPE_var     m anc f = npar_H m ; controlled_powers (map_qubits (·+m) ∘ f) m ; QFTinv m
-      QPE_var_lsb m anc f = QPE_var m anc (fun j => f (revIndex m j))     revIndex m j = m-1-j
-      f i                 = modmult_MCP_gate bits N (a^(2^i) mod N) (ainv^(2^i) mod N)
-
-  `npar_H`, `QFTinv`, `measure_phase` are NAMED PRIMITIVES: they are not reversible-basis-state
-  gadgets, so their meaning belongs to the matrix/Born denotation layer, not to `applyNat`/`toGate`.
-  That layer is `FormalRV.Shor.Program.DenoteU`, which maps them to the repo's OWN definitions —
-  `Framework.BaseUCom.npar_H`, `Framework.BaseUCom.QFTinv` (which IS gate-decomposed: bit-reversal
-  SWAP cascade + controlled-Rz ladders + H, `QPE/QPE.lean:84`), and the Born-rule sum — and PROVES
-  their composition is `SQIRPort.QPE_var_lsb`. Every ARITHMETIC part is fully expandable here.
--/
 import FormalRV.Shor.Program.Gadgets
+
+/-!
+# The parametric Shor order-finding program in the circuit language
+
+This module defines `shorProgram : Circ`, vanilla Shor order finding written with gadget calls and
+parametric in `m`, `bits`, `N`, `a` and `ainv`: `npar_H`, then for each phase qubit `j` a controlled
+`modMulMCP` at the LSB-first exponent `revIdx = m - 1 - j`, then `QFTinv`, matching `QPE_var_lsb`.
+`shorProgram_shape` records this structure, and `shorProgramExpanded` is its inlining by
+`Circ.expand shorGadgets 16` down to `X`, `CX` and `CCX`. `npar_H`, `QFTinv` and `measure_phase` are
+named primitives whose meaning is given by the matrix and Born layer `DenoteU`, which maps them to
+the repository's own definitions and proves the composition equals `SQIRPort.QPE_var_lsb`.
+-/
 
 namespace FormalRV.Shor.Program
 

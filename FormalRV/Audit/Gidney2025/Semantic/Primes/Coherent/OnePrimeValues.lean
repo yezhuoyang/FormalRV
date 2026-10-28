@@ -3,8 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTelescoping
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeReq2
 
 /-!
-The words the body computes, as the source's values: the dlog word after the first loop is the
-next prime's `dlogAfter`, and the residue the third loop writes is `resAt`.
+# Source values of the words the `gOnePrime` body computes
+
+This module identifies the words the body computes with the source's values: the dlog word after the first
+loop is the next prime's `dlogAfter` (`D1_value`), and the residue the third loop writes is `resAt`
+(`py3_value`), under the source's value facts `OPVal`.
 -/
 
 set_option autoImplicit false
@@ -30,7 +33,7 @@ noncomputable def dAf (TB : Tables) (v : String → Nat) (y : Nat) : Nat :=
 noncomputable def dAf1 (TB : Tables) (v : String → Nat) (y : Nat) : Nat :=
   weightedWindows (v "W1") (v "w1") y (dAtN TB (v "P") (v "W1") (v "w1") (v "i")) % 2 ^ v "D"
 
-/-- ★ the first loop leaves the next prime's dlog word -/
+/-- the first loop leaves the next prime's dlog word -/
 theorem D1_value (F : Nat) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (cc1 : Ctx)
     (hv1 : ∀ s, cc1.lookupVar s = (w1v v s : ℂ))
     (ht1 : ∀ n, cc1.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT1 : TB.At cc1)
@@ -58,7 +61,7 @@ structure OPVal (TB : Tables) (v : String → Nat) : Prop where
       TB.gr (v "i") ^ x0 % TB.pr (v "i")
   dla : ∀ y < 2 ^ v "m", dAf1 TB v y < (TB.pr (v "i") - 1) * 2 ^ (v "D" - v "cl")
 
-/-- ★ the third loop's residue is `resAt(i, y)` -/
+/-- the third loop's residue is `resAt(i, y)` -/
 theorem py3_value (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (Vv : OPVal TB v) (N : OPNum v) (y : Nat)
     (hy : y < 2 ^ v "m") (hD1 : D1 v aenv (dAf TB v) y = dAf1 TB v y) :
     py3 TB v aenv (TB.pr (v "i") - 1) (dAf TB v) y = TB.gr (v "i") ^ dAf1 TB v y % TB.pr (v "i") := by

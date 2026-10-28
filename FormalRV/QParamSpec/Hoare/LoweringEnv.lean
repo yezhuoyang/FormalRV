@@ -1,8 +1,13 @@
-import FormalRV.QParamSpec.CostEnvCongr
+import FormalRV.QParamSpec.Cost.CostEnvCongr
 import FormalRV.Shor.Program.GateLangLower
 
-/-! Final lowering of a ground circuit is independent of the variable environment.
-This connects per-iteration lowering facts to the parent environment of an unrolled loop. -/
+/-!
+# Ground lowering is independent of the variable environment
+
+This module proves `toBaseCom_env_congr`: the final lowering of a ground circuit does not depend on the
+variable environment. This connects per-iteration lowering facts to the parent environment of an
+unrolled loop.
+-/
 
 set_option autoImplicit false
 

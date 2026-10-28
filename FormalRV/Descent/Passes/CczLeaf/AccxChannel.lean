@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.AccxAlloc
 import FormalRV.Descent.Passes.CczLeaf.CcxChannel
-import FormalRV.QParamPPM.CczTeleport.AutoCcxCapsule
+import FormalRV.QParamPPM.CczTeleport.Auto.AutoCcxCapsule
 
 /-!
 # The S-ACCX template at one parameter point: its channel
@@ -165,7 +165,7 @@ theorem accxAfter_base (st : ACursor) (m : Nat → GExpr) (n : Nat)
   rw [accxAfter, accxP2, accxP1]
   omega
 
-/-- ★ **One allocated routing pair is the capsule's `pairCom` at its wires** (an equality of
+/-- **One allocated routing pair is the capsule's `pairCom` at its wires** (an equality of
 commands): records `mB + n' … mB + n' + 3` in allocation order `z1, z2, x1, x2`. -/
 theorem accxPairCom_eq (m : Nat → GExpr) (s : ACursor) (r : Nat) (cw puw pvw k1 k2 : GExpr)
     (u v : PFactorS) (n' : Nat) (p q : Fin dim) (hn : s.base.eval env ae = n')
@@ -178,7 +178,7 @@ theorem accxPairCom_eq (m : Nat → GExpr) (s : ACursor) (r : Nat) (cw puw pvw k
   simp [accxPairCom, accxZBlock, accxXBlock, pairCom, zBlock, xBlock, accxZ1, accxZ, accxX1,
     afterMeas, groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, hn, ← hp, ← hq, Nat.add_assoc]
 
-/-- ★ **The allocated `|AutoCCZ>` preparation is the capsule's reset, then its gates.** -/
+/-- **The allocated `|AutoCCZ>` preparation is the capsule's reset, then its gates.** -/
 theorem autoPrepComA_channel (st : ACursor) (site : GExpr) (n S : Nat)
     (hn : st.base.eval env ae = n) (hs : site.eval env ae = S)
     (x y z p1 q1 p2 q2 p3 q3 : Fin dim)
@@ -195,7 +195,7 @@ theorem autoPrepComA_channel (st : ACursor) (site : GExpr) (n S : Nat)
   simp [hn, hs, ← hx, ← hy, ← hz, ← hp1, ← hq1, ← hp2, ← hq2, ← hp3, ← hq3]
 
 set_option maxHeartbeats 1600000 in
-/-- ★ **The allocated S-ACCX template has the channel of `autoComX` at its wires**, the frames
+/-- **The allocated S-ACCX template has the channel of `autoComX` at its wires**, the frames
 being the allocated `Z`/`X` frames. -/
 theorem accxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n S : Nat)
     (hn : st.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i)
@@ -236,7 +236,7 @@ theorem accxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GE
     zFrame, xFrame, hn, hs, ← hqa, ← hqb, ← hqc, ← hx, ← hy, ← hz, Nat.add_assoc]
 
 set_option maxHeartbeats 3200000 in
-/-- ★★ **The allocated S-ACCX template is `CCX` on its operands, then junk**, on every input
+/-- **The allocated S-ACCX template is `CCX` on its operands, then junk**, on every input
 clean on the parity workspace and the template's 27 records. -/
 theorem accx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n S : Nat)
     (hn : st.base.eval env ae = n) (hs : ∀ i, (site i).eval env ae = S + i)

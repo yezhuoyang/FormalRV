@@ -2,9 +2,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohRow
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.HoareOnePrimeTools
 
 /-!
-The coherent `gLoop1` row read by a caller on pairs of its members: polarized over its amplitude
-table (`family_pair`), the row moves every pair of window-`0` labels to the pair of window-`W1`
-labels once the loop's records are forgotten.
+# Coherent `gLoop1` row on pairs of members
+
+This module proves `l1_pair`: the coherent `gLoop1` row read by a caller on pairs of its members.
+Polarized over its amplitude table (`family_pair`), the row moves every pair of window-`0` labels to the
+pair of window-`W1` labels once the loop's records are forgotten.
 -/
 
 set_option autoImplicit false
@@ -27,7 +29,7 @@ open HoareLoop1Contract (fuel input output indices encode amplitude context fami
   encode_injective ampCtx ampCtx_values family_mem output_wires valuesC assumes_shape
   ensures_shape dl_eq_accumulator Index)
 
-/-- ★ The `gLoop1` row on a pair of its members. -/
+/-- The `gLoop1` row on a pair of its members. -/
 theorem l1_pair (F : Nat) (cc0 : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, cc0.lookupVar s = (v s : ℂ))
     (ht : ∀ n, cc0.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

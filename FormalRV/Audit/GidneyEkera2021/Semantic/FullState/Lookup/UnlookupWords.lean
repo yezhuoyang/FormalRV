@@ -1,5 +1,15 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.UnlookPhaseupSemantic
 
+/-!
+# The words along the five rows of `ge2021Unlookup`
+
+This module defines the input and output words of `ge2021Unlookup` (`unlPreN`, `unlQN`), its geometry
+`UNLGeom` and the packed table law `UNLTable`. The input holds the looked-up entry on the position wires
+with both bands and all records clear; after the two products the phase-up's admitted words hold, on
+each position wire, the parity of that trip's masked phase, and `unl_parity` shows that the packed table
+makes this parity the looked-up bit.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -21,12 +31,7 @@ open Matrix
 
 section UnlWords
 
-theorem ppUpto_congr {a b S : Nat} : ∀ m, (∀ j, j < m → a.testBit j = b.testBit j) →
-    ppUpto a S m = ppUpto b S m
-  | 0, _ => rfl
-  | m + 1, h => by
-    show (ppUpto a S m && _) = (ppUpto b S m && _)
-    rw [ppUpto_congr m (fun j hj ↦ h j (by omega)), h m (by omega)]
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto_congr)
 
 theorem pprPre_frame {ab pp k cb w : Nat} (hA : ∀ j, j < k → ab + j ≠ w)
     (hP : w < pp ∨ pp + 2 ^ k ≤ w) (hR : w < cb ∨ cb + pprM k ≤ w) :
@@ -78,7 +83,7 @@ theorem mpfCount_ite3 (A B C : Bool) :
       if (A && B && C) then 1 else 0 := by
   cases A <;> cases B <;> cases C <;> rfl
 
-/-- ★ **The packed table makes each trip's masked-phase parity the looked-up bit.** -/
+/-- **The packed table makes each trip's masked-phase parity the looked-up bit.** -/
 theorem unl_parity {W w kL kH ab pl ph tOff : Nat} {T tb : Nat → Nat} (hk : kL + kH = w)
     (hT : UNLTable W kL kH tOff T tb) {x z j : Nat} (hj : j < W)
     (hlo : ∀ S, S < 2 ^ kL → x.testBit (pl + S) = ppUpto (getRegN z ab kL) S kL)
@@ -88,11 +93,11 @@ theorem unl_parity {W w kL kH ab pl ph tOff : Nat} {T tb : Nat → Nat} (hk : kL
   have ha : getRegN z ab w < 2 ^ (kL + kH) := by
     rw [hk]; exact Nat.mod_lt _ (Nat.two_pow_pos w)
   have hL : ∀ S, ppUpto (getRegN z ab kL) S kL = ppUpto (getRegN z ab w) S kL := fun S ↦
-    ppUpto_congr kL (fun i hi ↦ by
+    ppUpto_congr _ _ _ kL (fun i hi ↦ by
       rw [testBit_getRegN, testBit_getRegN]; simp [hi, show i < w by omega])
   have hH : ∀ S, ppUpto (getRegN z (ab + kL) kH) S kH =
       ppUpto (getRegN z ab w / 2 ^ kL) S kH := fun S ↦
-    ppUpto_congr kH (fun i hi ↦ by
+    ppUpto_congr _ _ _ kH (fun i hi ↦ by
       rw [testBit_getRegN, ← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight, testBit_getRegN]
       simp [hi, show kL + i < w by omega, Nat.add_assoc])
   have hsum : mpfCount kL kH pl ph (tripOff W kL tOff j) tb x =

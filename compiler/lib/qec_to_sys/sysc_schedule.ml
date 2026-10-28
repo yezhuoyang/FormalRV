@@ -4315,7 +4315,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
                  | None -> printed_mark [ 0; 1; 2; 3; 4; 5 ] ("call " ^ name)
                end
              end;
-             (* F33 (formalrv-71's finding A): the callee's services are the caller's too,
+             (* F33: the callee's services are the caller's too,
                 while the barrier runs; without this a unit whose body is barrier calls derived
                 a zero contract (`actual-services`), and a caller's packing reserved zero for
                 it.  The callee's contract when known, else every service symbolic (charged at

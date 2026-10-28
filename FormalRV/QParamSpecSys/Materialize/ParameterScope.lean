@@ -1,10 +1,14 @@
 import FormalRV.QParamSpecSys.Materialize.Materialize
 
-/-! Structural scope checking, including unused gadgets and zero-trip bodies.
+/-!
+# Structural parameter-scope checking
 
-This supplements finite trace admission. It does not infer parameters from free variables and
-does not establish numerical storage disjointness. Expression closure uses the canonical
-materializer; its transfer theorem applies to every supplied witness, not just zero values.
+This module checks structural scope, including unused gadgets and zero-trip bodies: `check` and
+`checkFile` decide it, `Scoped` is the relation (`check_sound`), and `closure_transfer`,
+`every_witness_substitution`, `every_operation_payload` and `every_declared_body` transfer closure to
+every supplied witness, not just zero values. Expression closure uses the canonical materializer. This
+supplements finite trace admission; it does not infer parameters from free variables and does not
+establish numerical storage disjointness.
 -/
 namespace FormalRV.QParamSpecSys.ParameterScope
 open FormalRV.System.SysProg FormalRV.QEC.Parametric Materialize

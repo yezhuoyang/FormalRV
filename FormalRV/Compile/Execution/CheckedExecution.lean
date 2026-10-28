@@ -1,11 +1,14 @@
 import FormalRV.Compile.Execution.ExecutionLaws
 
 /-!
-A proof-producing file entry point for quantum translation validation. It combines the existing
-whole-file signature/resource check, independent source/target execution expansion, exact action
-coverage, record correspondence, and the concrete addressed signed-support certificate.
-The source and target ASTs remain unchanged. Preparation and symbolic synthesis are explicitly
-outside this quantum fragment; a failed check never becomes a compiler-correctness theorem.
+# Proof-producing entry point for quantum translation validation
+
+This module is a proof-producing file entry point for quantum translation validation (`check`, `certify`,
+`Certificate`). It combines the whole-file signature/resource check, independent source/target execution
+expansion, exact action coverage, record correspondence and the concrete addressed signed-support
+certificate; `check_sound` and `Certificate.correct` state its conclusion. The source and target ASTs remain
+unchanged. Preparation and symbolic synthesis are outside this quantum fragment; a failed check never
+becomes a compiler-correctness theorem.
 -/
 
 namespace FormalRV.Compile.CheckedExecution

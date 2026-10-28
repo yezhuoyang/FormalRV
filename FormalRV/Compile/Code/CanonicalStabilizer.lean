@@ -3,14 +3,16 @@ import FormalRV.PPM.Rules.PPMUpdateInvariants
 import FormalRV.Verifier.ProofGate
 
 /-!
-Canonical product surgery as an arbitrary Pauli stabilizer code.
+# Canonical product surgery as an arbitrary Pauli stabilizer code
 
-Each original check receives an identity on the surgery ancilla. The connection check is
-`P ⊗ X` and the bare check is `I ⊗ X`. This construction is valid for centralizing targets
-with mixed axes, including Y; the merged code need not be CSS-shaped.
-
-`StabilizerCode.valid` certifies check lengths and pairwise commutation. It does not certify
-sign consistency, independence, distance, or an instrument. Those are separate obligations.
+This module builds the merged code of canonical product surgery as an arbitrary Pauli stabilizer code
+(`merged`): each original check receives an identity on the surgery ancilla (`appendAncilla`), the
+connection check is `P ⊗ X` and the bare check is `I ⊗ X`. `merged_valid` shows the construction is valid
+for centralizing targets with mixed axes, including Y, and `mergedOutcome_valid` does the same for the
+signed outcome code; the merged code need not be CSS-shaped (`fiveQubitY_merged_not_css`,
+`css_input_Y_merge_is_not_css`). `StabilizerCode.valid` certifies check lengths and pairwise commutation;
+it does not certify sign consistency, independence, distance or an instrument, which are separate
+obligations.
 -/
 
 namespace FormalRV.Compile.CanonicalStabilizer

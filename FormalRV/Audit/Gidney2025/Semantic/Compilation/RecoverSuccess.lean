@@ -13,7 +13,7 @@ recovery. At Ekerå–Håstad `s = 1` a run is judged by recovery itself: the ro
   `RecMargin` for a bound `b`, the artifact meets `trowRec` within the Clifford+T synthesis budget
   of its instantiation (`artifact_meets_spec_ct_of`, the transport every row of `gidney2025`
   shares);
-* ★ `rec_success_fault`: every realisation of the artifact with stochastic faults at rates below one
+* `rec_success_fault`: every realisation of the artifact with stochastic faults at rates below one
   and budget `Σ q/(1 − q) ≤ Λ` recovers with probability at least `exp(−Λ)·(b − 2·10⁻⁹·gradBits)`
   (`fault_event_ge`).
 
@@ -51,7 +51,7 @@ theorem rec_outcomes_on_data (fuel : Nat) (c : Ctx) (u : String → Nat) (D : Na
   rw [rec_source_event_width fuel c u hu hx hg A r₀, hrb]
   exact hdata
 
-/-- ★★★★★★★ **An artifact with pins under independent stochastic faults, judged by single-shot
+/-- **An artifact with pins under independent stochastic faults, judged by single-shot
 recovery**, for any source lowering `C` that meets the recoverable row (`hsem`) and any
 instantiation with `gradBits` synthesis requests (`hcount`): every realisation `N` with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` recovers the logarithm
@@ -113,7 +113,7 @@ variable (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (
   (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
 include hu hrb ht hb hTab hPmA hPm1A hT hv hr
 
-/-- ★★★★★★ **`Gidney2025.qppm` meets `gidney2025` judged by single-shot recovery**, within the
+/-- **`Gidney2025.qppm` meets `gidney2025` judged by single-shot recovery**, within the
 Clifford+T synthesis budget of its instantiation, under the paper's Assumption 2 for the recoverable
 event and the margin of `b`. -/
 theorem rec_artifact_meets (A r₀ : Nat) (h5 : 5 ≤ u "mx") (hA : 0 < A) (hr0 : 0 < r₀)
@@ -146,7 +146,7 @@ theorem rec_artifact_meets (A r₀ : Nat) (h5 : 5 ≤ u "mx") (hA : 0 < A) (hr0 
         hbv).mpr hmass))
     D Bmax Rmax ab mb ma n hD hA' hR hM hadm f F' sites r hfit hsites hrec
 
-/-- ★★★★★★★ **`Gidney2025.qppm` under independent stochastic faults, judged by single-shot
+/-- **`Gidney2025.qppm` under independent stochastic faults, judged by single-shot
 recovery.**  Every realisation `N` of the artifact with stochastic faults at rates `qs` below one
 and budget `Σ q/(1 − q) ≤ Λ` recovers the logarithm with probability at least
 `exp(−Λ)·(b − 2·10⁻⁹·gradBits)`, from every admitted input, under the paper's Assumption 2 for the

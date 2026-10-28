@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.ArtifactMeetsSpec
-import FormalRV.Descent.Passes.CliffordTEndpoint
+import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 
 /-!
 # `CainXu2026.qppm` meets `cainxu2026` under the Clifford+T policy
@@ -30,7 +30,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT
   (ctPolicy ctEps ctPolicy_callFree ct_cert_checked ct_budget_le)
 
-/-- ★★★★★★ **`CainXu2026.qppm` meets `cainxu2026` under the Clifford+T policy**, within
+/-- **`CainXu2026.qppm` meets `cainxu2026` under the Clifford+T policy**, within
 `2·10⁻⁹` per synthesis request of its instantiation, at every parameter point meeting the
 row's `requires` where admission and the footprint check pass.  No synthesis hypothesis
 remains. -/
@@ -39,13 +39,13 @@ theorem artifact_meets_spec_ct
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    (hrecord : ∃ width, CxTop.sTop.qWidth = some width ∧
-      c.recBase = toN (SExpr.evalF CxFullLeaves.cxNewDefs (F + 6) c width))
+    (hrecord : ∃ width, FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c width))
     (hTT : ∀ row, arrAt aenv "T" row = T row)
     (hTB : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
-    (hreq : SProp'.holds CxFullLeaves.cxNewDefs (F + 6) c CxTop.sTop.requires)
+    (hreq : SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c FormalRV.Audit.CainXu2026.CxTop.sTop.requires)
     (D Bmax Rmax ab mb ma n : Nat)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
     (hadm : (dict cxSourceProgram).map (fun R ↦ admitLB D aenv
@@ -60,7 +60,7 @@ theorem artifact_meets_spec_ct
         cxArtifact.prog = some actual ∧
       inst cxArtifact.gadgets aenv f env cxArtifact.prog = some Gp ∧
       ε ≤ 2 / 10 ^ 9 * countAll Gp ∧
-      ApproxSemanticAt CxTop.sTop CxFullLeaves.cxNewDefs (F + 6) c (v "dim") D
+      ApproxSemanticAt FormalRV.Audit.CainXu2026.CxTop.sTop FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) c (v "dim") D
         (pool ma mb (mb + r)) ε actual := by
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
     artifact_meets_spec (ctPolicy aenv) (ctEps aenv) (ctPolicy_callFree aenv) F env venv aenv c v

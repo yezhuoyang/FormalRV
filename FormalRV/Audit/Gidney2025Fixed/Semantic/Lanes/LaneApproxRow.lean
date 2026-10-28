@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxRun
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LanePrimesLower
 
 /-!
-# ★★ The lane approximate modular exponentiation's row
+# The lane approximate modular exponentiation's row
 
 `gApproxModexpL`'s parsed row holds at its body's lowering, the mask, the lane prime loop and the
 tail (`a_blockAtL`, `a_rowL`): the `assumes` family is the lane input family, the run carries it
@@ -28,13 +28,10 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParamSpec.BasisForget (mem_restWires)
 open ResourceProof (gDefs)
-open HoareLoop1Contract (mem_stride1 mem_stride3)
 open OnePrimeFramed (e3D e3f2 e3f1 eM zs clr clr3 core cwE pW)
 open PrimesFramed (e3mb pctx pctx_values pval pval_ne PT mem_PT pre pFuel pFuel_pos)
 open HoareTailRow (tailWidth)
-open HoareReadoutContracts (evalF_div_any)
-open HoareQftMeasureValues (evalF_sqrt)
-open TailFramed (tR)
+open TailFramed (tR tamp)
 open ScatterBandFramed (wire)
 open FormalRV.QParam.Ex1W (hBandComW)
 open HoareDlogTables (Tables)
@@ -46,17 +43,17 @@ include hu
 /-- the input family's vector -/
 theorem famInL_vector :
     Ket.toVec gDefs FL c (u "dim") famInL =
-      ∑ x ∈ A0 u, ainAmp c u x •
+      ∑ x ∈ A0 u, tamp c u x •
         f_to_vec (u "dim") (basisOf gDefs FL (actx c x) aInL (fun _ ↦ false)) := by
   rw [famInL, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]
+    (valN_pow _ _ _ _ _ 2 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]
   simp only [A0, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "m") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm))]
+    (valN_pow _ _ _ _ _ 2 (u "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ aInL_basis]
@@ -76,21 +73,21 @@ theorem famOutL_vector :
       ∑ x ∈ PT u, aoutAmp c u x •
         f_to_vec (u "dim") (basisOf gDefs FL (pctx c x) aOutL (fun _ ↦ false)) := by
   rw [famOutL, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]
+    (valN_pow _ _ _ _ _ 2 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]
   simp only [PT, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "m") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm))]
+    (valN_pow _ _ _ _ _ 2 (u "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hmb : ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar "maskBits" =
       (u "maskBits" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "maskBits"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "maskBits") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb))]
+    (valN_pow _ _ _ _ _ 2 (u "maskBits") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hmb))]
   apply Finset.sum_congr rfl
   intro s _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ aOutL_basis]
@@ -104,7 +101,7 @@ theorem famOutL_vector :
   have hp : SExpr.evalF gDefs FL (pctx c (z, y, s)) (.pow (.lit 2) (.var "maskBits")) =
       ((2 ^ u "maskBits" : Nat) : ℂ) := by valn hvv, hw'
   show SExpr.evalF gDefs FL (pctx c (z, y, s)) (.mul (.amp "α" aIdx) normE) = _
-  rw [evalF_mul_any, SExpr.evalF, hidx, toN_natCast, normE, evalF_div_any, evalF_sqrt, hp,
+  rw [evalF_mul_any, SExpr.evalF, hidx, toN_natCast, normE, evalF_div_any, evalF_sqrt_any, hp,
     Complex.natCast_re, evalF_lit_any]
   simp only [aoutAmp, pctx, Ctx.withVar, Ctx.lookupAmp, Nat.cast_pow, Nat.cast_ofNat]
   ring
@@ -126,10 +123,10 @@ theorem famInL_wires_of (q : Nat) (hq : q ∈ Writer.wires gDefs FL (actx c (0, 
     q ∈ Ket.wires gDefs FL c famInL := by
   have hm : (c.withVar "z" ((0 : Nat) : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
-  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (valN_lit _ _ _ _)
+  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hu "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (u "m")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
   simp only [famInL, Ket.wires, List.mem_flatMap]
   refine ⟨((0 : Nat) : ℂ), ?_, ((0 : Nat) : ℂ), ?_, hq⟩
   · simp only [valN_toN b1, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -160,12 +157,12 @@ theorem famOutL_wires_of (q : Nat) (hq : q ∈ Writer.wires gDefs FL (pctx c (0,
   have hmb : ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ)).lookupVar "maskBits" =
       (u "maskBits" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "maskBits"
-  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (valN_lit _ _ _ _)
+  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hu "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (u "m")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
   have b3 := valN_pow gDefs FL ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ))
-    (.lit 2) (.var "maskBits") 2 (u "maskBits") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb)
+    (.lit 2) (.var "maskBits") 2 (u "maskBits") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hmb)
   simp only [famOutL, Ket.wires, List.mem_flatMap]
   refine ⟨((0 : Nat) : ℂ), ?_, ((0 : Nat) : ℂ), ?_, ((0 : Nat) : ℂ), ?_, hq⟩
   · simp only [valN_toN b1, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -210,11 +207,11 @@ theorem a_in_namesL :
 theorem a_in_densityL :
     Ket.toVec gDefs (aFuel F u) c (u "dim") famInL *
         (Ket.toVec gDefs (aFuel F u) c (u "dim") famInL)ᴴ =
-      superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labAL u x.1 x.2 0 0) := by
+      superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labAL u x.1 x.2 0 0) := by
   have L := a_layL F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_factsL _ (aFuel_two F u) c u hu hr
   rw [famInL_vector _ c u hu, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact ain_basisL _ (aFuel_two F u) c u hu L p4 p10 p13 x ((mem_A0 u x).mp hx).1
 
 include hT in
@@ -227,7 +224,7 @@ theorem a_out_densityL :
   have L := a_layL F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_factsL _ (aFuel_two F u) c u hu hr
   rw [famOutL_vector _ c u hu, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact aout_basisL _ (aFuel_two F u) c TB u hu hT L p4 p10 p13 x
     (by unfold aFuel pFuel OnePrimeFramed.ovh; omega) ((mem_PT u x).mp hx).1
 
@@ -262,10 +259,10 @@ theorem a_restL (q : Nat) (hq : q ∈ tR (tv u) ++ ((Concrete.trips u).Bin (Conc
   · exact this.2 h
 
 include ht hb hT in
-/-- ★★ the lane approximate row at one context, from its callees -/
+/-- the lane approximate row at one context, from its callees -/
 theorem a_blockAtL : BlockAt arowL gDefs (aFuel F u) c (u "dim") (aCmdL TB u aenv tb) := by
   intro ρ hρ
-  have hin : ρ = superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labAL u x.1 x.2 0 0) := by
+  have hin : ρ = superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labAL u x.1 x.2 0 0) := by
     have h' := hρ
     unfold AssertionHolds at h'
     rw [arowL_assumes] at h'
@@ -293,7 +290,7 @@ theorem a_blockAtL : BlockAt arowL gDefs (aFuel F u) c (u "dim") (aCmdL TB u aen
 
 end row
 
-/-- ★★★ the lane approximate row at its body's lowering -/
+/-- the lane approximate row at its body's lowering -/
 theorem a_rowL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

@@ -1,5 +1,5 @@
 import FormalRV.Descent.Passes.CczLeaf.Text
-import FormalRV.Descent.Passes.LogicalNoise
+import FormalRV.Descent.Passes.Noise.LogicalNoise
 
 /-!
 # What `S-CCZ` saves, per Toffoli

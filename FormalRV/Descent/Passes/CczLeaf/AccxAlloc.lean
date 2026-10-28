@@ -1,6 +1,6 @@
 import FormalRV.Descent.Passes.CczLeaf.AccxText
 import FormalRV.Descent.Passes.CczLeaf.CcxAlloc
-import FormalRV.QParamPPM.CczTeleport.AutoSteps
+import FormalRV.QParamPPM.CczTeleport.Auto.AutoSteps
 
 /-!
 # The S-ACCX template at one parameter point: its allocation
@@ -31,7 +31,7 @@ open FormalRV.QParamPPM.CczTeleport (condNotCom)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
-/-- ★ **A negated record-controlled block** (`when !m:`): the body's command between two `X`s on
+/-- **A negated record-controlled block** (`when !m:`): the body's command between two `X`s on
 the record's wire — the image of the patch's `allocCircAt` `condNot` arm,
 `X w; cif w body; X w`, as `CczTeleport.condNotCom`. -/
 theorem AllocatedAs.condNotM {cfg : Placement} {st st' : ACursor} {ae : ArrEnv} {dim : Nat}
@@ -148,7 +148,7 @@ noncomputable def accxPairCom (s : ACursor) (r : Nat) (cw puw pvw k1 k2 : GExpr)
       Com.cskip)
     (condNotCom (cw.eval env ae) (accxXBlock cfg ae dim env m s r k1 k2 u v))
 
-/-- ★ **One routing pair allocates to `accxPairCom`**, for distinct keys, the choice and partner
+/-- **One routing pair allocates to `accxPairCom`**, for distinct keys, the choice and partner
 records written before the pair (keys `m ic`, `m iu`, `m iv` with indices below `r`). -/
 theorem accx_pair_allocated (hm : Function.Injective m) (s : ACursor) (r ic iu iv : Nat)
     (hic : ic < r) (hiu : iu < r) (hiv : iv < r) (cw puw pvw k1 k2 : GExpr) (u v : PFactorS)
@@ -243,7 +243,7 @@ noncomputable def accxTailCom : BaseCom dim :=
     (Com.useq (Com.meas (W 4) (F ⟨b, .z, .q⟩) Com.cskip)
       (Com.meas (W 5) (F ⟨c, .x, .q⟩) Com.cskip)))))
 
-/-- ★ The command the scoped S-ACCX template allocates to. -/
+/-- The command the scoped S-ACCX template allocates to. -/
 noncomputable def accxAllocCom : BaseCom dim :=
   Com.useq (accxHeadCom cfg st ae dim env m site a b c)
     (Com.useq (accxPairCom cfg ae dim env m (accxC cfg st m 6) 6 (accxRec cfg st m 0)
@@ -255,7 +255,7 @@ noncomputable def accxAllocCom : BaseCom dim :=
             ⟨b, .z, .q⟩)
           (accxTailCom cfg st ae dim env m a b c))))
 
-/-- ★★ **The scoped S-ACCX template allocates to `accxAllocCom`**, for distinct keys. -/
+/-- **The scoped S-ACCX template allocates to `accxAllocCom`**, for distinct keys. -/
 theorem accx_allocated (hm : Function.Injective m) :
     AllocatedAs cfg st (accxAfter cfg st m) ae dim env
       (QParamPPMAST.seqAll (accxList site m a b c))
@@ -319,7 +319,7 @@ theorem accx_allocated (hm : Function.Injective m) :
       (QParamPPMAST.seqAll (accxTail m a b c)) (accxTailCom cfg st ae dim env m a b c) :=
     d1.app (d2.app (d3.app (f3.app (f4.app f5))))
   unfold accxList
-  exact allocated_append hhead (allocated_append q1 (allocated_append q2 (allocated_append q3 htail)))
+  exact QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ hhead (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ q1 (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ q2 (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ q3 htail)))
 
 end
 

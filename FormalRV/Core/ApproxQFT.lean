@@ -1,25 +1,18 @@
-/-
-  FormalRV.Core.ApproxQFT — a CONSTRUCTIVE Clifford+T compilation of the
-  QFT via Coppersmith's approximate ("banded") QFT, with an exact,
-  elementary approximation-error bound.  No existence axiom: the
-  compiler is an actual circuit transformation and the error is derived.
-
-  ## The idea
-
-  The QFT's controlled phase rotations are `R_k = R_z(2π/2^k)`.  Only
-  `R_1=Z, R_2=S, R_3=T` are exactly Clifford+T (proved in
-  `CliffordTRotations`).  The approximate QFT with cutoff `m` simply
-  DROPS every `R_k` with `k > m` (replaces it by the identity).  With
-  `m ≤ 3` the resulting circuit is *exactly* Clifford+T, and the error
-  of each drop is computed here from first principles:
-
-      error of dropping `R_z(θ)` = ‖R_z(θ) − I‖ = |e^{iθ} − 1| ≤ |θ|.
-
-  So the QFT→Clifford+T compilation error is a derived sum
-  `Σ_{dropped} 2π/2^k`, NOT an assumed bound.
--/
 import FormalRV.Core.CliffordTRotations
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+
+/-!
+# Error budget of the approximate (banded) QFT over Clifford+T
+
+This module bounds the error of Coppersmith's approximate QFT, which drops every controlled phase rotation
+past a cutoff and replaces it by the identity; with a cutoff of at most 3 the kept rotations `R_1 = Z`,
+`R_2 = S`, `R_3 = T` are exactly Clifford+T (proved in `CliffordTRotations`). It derives the per-rotation
+drop error from first principles: `rotation_sub_one_diag` shows `R_z(θ) − I` is `diag(0, e^{iθ} − 1)`,
+`dropRotationError_le` bounds `|e^{iθ} − 1| ≤ |θ|`, and `qftRot_drop_error_le` specializes it to `R_k` with
+bound `2π/2^k`. `aqft_ladder_error_budget` sums the dropped phase-ladder rotations `R_z(π/2^m)` from the
+cutoff `c` onward into the closed-form tail bound `2π/2^c`, and `aqft_error_budget_antitone` shows that the
+bound decreases as the cutoff grows; no existence axiom is used.
+-/
 
 namespace FormalRV.Framework.ApproxQFT
 

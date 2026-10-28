@@ -1,7 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
 
-/-! Shared release primitives extracted unchanged from `ModAddBackRow`.
-The existing declaration names remain available to all arithmetic callers. -/
+/-!
+# Flag-release primitives shared by the arithmetic callers
+
+This module holds the release primitives shared by the arithmetic callers: `flagW` is the flag wire, the
+top carry slot of the width-`bits+1` layout, and `releaseCell` is the release as a `BaseCom`. `cx_lower`
+and `release_lower` lower the two primitive legs, and `MxLC_release` shows that the release is a one-slot
+mixture, `mxInto_chan_mixture` at the empty fixup.
+-/
 
 set_option autoImplicit false
 
@@ -21,14 +27,14 @@ noncomputable def releaseCell (dim F S : Nat) : BaseCom dim :=
       (Com.meas S (Com.embedU (BaseUCom.X F)) Com.cskip))
 
 
-/-! ## §1 ★★★★★ THE TWO PRIMITIVE LEGS
+/-! ## §1 The two primitive legs
 
-⚠ `rfl` does NOT close either.  `Circ.toBaseCom` carries an offset accumulator and emits
+`rfl` does NOT close either.  `Circ.toBaseCom` carries an offset accumulator and emits
 `off + q.eval env aenv`, so at `off = 0` every wire is `0 + w` — and `0 + w` is NOT defeq to `w`
 for a SYMBOLIC `w`, because `Nat.add` recurses on its second argument.  `marFix_toBaseCom0` hit
 exactly this and normalised the zero first; so does this.
 
-★ Note the record index is deliberately NOT shifted by `off` (`Circ.toBaseCom`'s `.measure` arm
+Note the record index is deliberately NOT shifted by `off` (`Circ.toBaseCom`'s `.measure` arm
 says so in as many words), which is why `S` appears bare on both sides while `F` needs the rewrite. -/
 
 theorem cx_lower (dim a b : Nat) (venv : List (String × Nat)) :
@@ -44,13 +50,13 @@ theorem release_lower (dim F S : Nat) (venv : List (String × Nat)) :
   simp only [Circ.toBaseCom, nexpr_eval, Nat.zero_add, releaseCell]
 
 
-/-- ★★★★★ THE RELEASE IS A ONE-SLOT MIXTURE.  `mxInto_chan_mixture` at the EMPTY fixup — the
+/-- THE RELEASE IS A ONE-SLOT MIXTURE.  `mxInto_chan_mixture` at the EMPTY fixup — the
 `when` body here is a bare `X(F)`, where the adder's own releases carry `X;CZ;X` before it. -/
 theorem MxLC_release (dim F S : Nat) (hF : F < dim) (hS : S < dim) (hFS : F ≠ S) :
     MxLC dim S 1 (releaseCell dim F S) (fun f => update f F false) := by
   intro f hf
   have hfS : f S = false := by simpa using hf 0 (by omega)
-  -- ⚠⚠ TWO OBSTACLES, BOTH ABOUT SYNTAX RATHER THAN CONTENT, AND ONE ANSWER TO BOTH.
+  -- TWO OBSTACLES, BOTH ABOUT SYNTAX RATHER THAN CONTENT, AND ONE ANSWER TO BOTH.
   --   (i) `Com.useq` is a CONSTRUCTOR, so `Com.useq Com.cskip A` is NOT the term `A` -- only
   --       `c_eval` of the two agree, which is what `marCell_channel`'s docstring calls the
   --       association bridge.

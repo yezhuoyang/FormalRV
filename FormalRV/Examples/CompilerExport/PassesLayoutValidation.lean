@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.EndToEnd
+import FormalRV.Compile.Passes.EndToEnd.EndToEnd
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.Artifact.ArtifactText
 import FormalRV.Compile.Artifact.ArtifactReflection

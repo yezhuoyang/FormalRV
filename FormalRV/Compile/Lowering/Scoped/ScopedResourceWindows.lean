@@ -1,7 +1,13 @@
 import FormalRV.Compile.Lowering.Scoped.ScopedPreparationReplay
 
-/-! The moved instruction tree stays inside its generated resource cursors in all four
-namespaces. Disjointness and endpoint checks follow from source-structural composition. -/
+/-!
+# Resource windows of the moved instruction tree
+
+This module shows that the moved instruction tree stays inside its generated resource cursors in all four
+namespaces (`bases`, `step`, `position`, `generated`, `checked`). Disjointness and endpoint checks follow from
+source-structural composition.
+-/
+
 namespace FormalRV.Compile.ScopedResourceWindows
 
 open FormalRV.QParamQEC.Syntax (Band)

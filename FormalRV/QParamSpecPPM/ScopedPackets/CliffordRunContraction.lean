@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecPPM.Regions.ContractiveHRegion
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore
 
-/-! Unit bounds for the actual resource maps of runs containing only frame and quarter
-rotations. The depth test is explicit; T injection is not admitted by this refinement. -/
+/-!
+# Unit bounds for frame and quarter rotation runs
+
+This module gives unit bounds for the actual resource maps of runs containing only frame and quarter
+rotations: `leaf_bound`, `leaf_lipschitz`, `fold_bound`, `fold_lipschitz`, `source_leaf_bound` and
+`source_bound`. The depth test `check` is explicit; T injection is not admitted by this refinement.
+-/
 
 set_option autoImplicit false
 
@@ -83,7 +88,7 @@ theorem source_leaf_bound {dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {
   · simp [c_eval]
   all_goals apply unitary_bound
   all_goals
-    simp only [FormalRV.BQAlgo.Gate.toUCom, BaseUCom.X, BaseUCom.H, BaseUCom.Rz,
+    simp only [FormalRV.Arithmetic.Gate.toUCom, BaseUCom.X, BaseUCom.H, BaseUCom.Rz,
       BaseUCom.CCX, BaseUCom.T, BaseUCom.TDAG, BaseUCom.controlled_Rz, BaseUCom.CNOT]
     repeat' first | (solve | omega) | constructor
 

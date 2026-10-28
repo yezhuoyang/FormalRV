@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.Admission.Arith
+import FormalRV.Compile.SysPasses.ProverFacts
 
 /-!
 # Gidney2025 admission: the absolute leaves
@@ -21,21 +22,6 @@ open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 
 /-! ## Powers of two -/
-
-theorem two_pow_lt {i k : Nat} (h : i < k) : 2 ^ i < 2 ^ k :=
-  Nat.pow_lt_pow_right (by norm_num) h
-
-/-- `(2^i − 1)·2^(k−i) = 2^k − 2^(k−i)` for `i ≤ k`. -/
-theorem release_offset {i k : Nat} (h : i ≤ k) :
-    (2 ^ i - 1) * 2 ^ (k - i) = 2 ^ k - 2 ^ (k - i) := by
-  have hk : 2 ^ k = 2 ^ i * 2 ^ (k - i) := by rw [← pow_add]; congr 1; omega
-  rw [hk, Nat.sub_mul, one_mul]
-
-/-- `2^(k−i) = 2·2^(k−1−i)` for `i < k`. -/
-theorem half_pow {i k : Nat} (h : i < k) : 2 ^ (k - i) = 2 * 2 ^ (k - 1 - i) := by
-  rw [← pow_succ']
-  congr 1
-  omega
 
 variable (Q D : Nat) (ae : ArrEnv) (hQD : Q ≤ D)
 
@@ -70,11 +56,11 @@ theorem ok_powerProduct : GadgetOK Q D ae "powerProduct" := by
   generalize lk "k" = k at *
   generalize lk "ppBase" = pp at *
   generalize lk "addrBase" = ab at *
-  have h2k := two_pow_succ_le (i := 0) (k := k) (by omega)
+  have h2k := FormalRV.Compile.SysPasses.ProverFacts.pow_double 0 k (by omega)
   refine ⟨by obl, fun i hi ↦ ⟨?_, fun S hS ↦ ?_⟩⟩
   · have := two_pow_lt (show 1 + i < k by omega)
     obl
-  · have := two_pow_succ_le (show 1 + i + 1 ≤ k by omega)
+  · have := FormalRV.Compile.SysPasses.ProverFacts.pow_double _ _ (show 1 + i + 1 ≤ k by omega)
     obl
 
 include hQD in
@@ -162,9 +148,6 @@ theorem ok_lookupPP : GadgetOK Q D ae "lookupPP" := by
     obl
   · callk <;> obl
 
-#verify_clean two_pow_lt
-#verify_clean release_offset
-#verify_clean half_pow
 #verify_clean ok_cxCascade
 #verify_clean ok_accYSwapG
 #verify_clean ok_powerProduct

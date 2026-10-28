@@ -6,11 +6,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Condition
 
 /-!
-★ The parsed `gLoop3Step` source row (conditional on its saved record) at the lowered parsed
-body, from its callees' parsed rows, with no callee premise: the two copies and two uncopies
-(`cxCascade`), `powerProduct`, `gidneyModAddSub`, `mxDescending`, `powerProductRelease` and the
-conditional `gidneyModAddBackRec` row, each discharged by its proved parsed row. The inline ANF
-table and the record-controlled `Z` vent are the step's own gates.
+# Parsed `gLoop3Step` source row from its callees' rows
+
+This module proves the parsed `gLoop3Step` source row, conditional on its saved record, at the lowered
+parsed body from its callees' parsed rows, with no callee premise (`row_at`, `source_row_closed`,
+`step_rows`): the two copies and two uncopies (`cxCascade`), `powerProduct`, `gidneyModAddSub`,
+`mxDescending`, `powerProductRelease` and the conditional `gidneyModAddBackRec` row, each discharged by
+its proved parsed row. The inline ANF table and the record-controlled `Z` vent are the step's own gates.
+`row_eq` identifies the A2 family's row with `HoareLoop3RecordGuard.stepRow`, and `stepIn_of_state`,
+`core_eq` and `word_eq` match the channel's labels with the parsed input and output.
 -/
 
 set_option autoImplicit false
@@ -33,6 +37,7 @@ open HoareLoop3A2PostFamily (target)
 open HoareLoop3A2Admission (label)
 open HoareModAddBackDelta (reading reading_values)
 open HoareModAddBackChain (wrap result)
+open HoareUnloop3StepCells (accW)
 open ResourceProof (gDefs)
 
 theorem row_eq : HoareLoop3A2Family.row = HoareLoop3RecordGuard.stepRow := rfl
@@ -74,7 +79,7 @@ theorem stepIn_of_state (v : String → Nat) (f : Nat → Bool) (x y ad b : Nat)
 
 theorem rail1_of_state (v : String → Nat) (f : Nat → Bool) (x y ad b : Nat)
     (hb : b < 2 ^ (v "ell" + 1))
-    (hf : ∀ q ∈ HoareLoop3State.state v true x y ad b, f q.1 = q.2) : rail1W v f = b := by
+    (hf : ∀ q ∈ HoareLoop3State.state v true x y ad b, f q.1 = q.2) : accW v f = b := by
   apply (bitWord_eq_iff _ _ _ hb).mpr
   intro k hk
   have e := hf (v "helpBase" + (3 * k + 1), b.testBit k) (by
@@ -99,8 +104,8 @@ theorem core_eq (v : String → Nat) (aenv : ArrEnv) (f : Nat → Bool) :
 
 theorem word_eq (v : String → Nat) (aenv : ArrEnv) (ad b : Nat) :
     HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values v) 0 aenv ad b =
-      (table v aenv ad + b) % 2 ^ (v "ell" + 1) := by
-  simp [HoareAnfMiddleConsume.word, table, HoareLoop3A2Lowering.values,
+      (HoareUnloop3StepCells.anf1 v aenv ad + b) % 2 ^ (v "ell" + 1) := by
+  simp [HoareAnfMiddleConsume.word, HoareUnloop3StepCells.anf1, HoareLoop3A2Lowering.values,
     HoareLoop3A2VentLowering.values]
 
 /-! ### The row at one binding of the saved reading and the amplitude family -/
@@ -167,7 +172,7 @@ theorem row_at (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
       (PreparedState gDefs F cc (vm "dim") { ket := target })
     rw [hT, (hch.2 ⟨m, by simpa using hm⟩)]
     have hword (p : Index) (hp : p ∈ indices vm) :
-        rail1W vm (coreL vm (subL vm aenv (label F cc p))) =
+        accW vm (coreL vm (subL vm aenv (label F cc p))) =
           HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values vm) 0 aenv
             (HoareLoop3Address.copied vm p.2.2.1 p.2.2.2.1 p.2.1) p.2.2.2.2 := by
       have hs := HoareLoop3A2Admission.meets F cc vm hvm h p
@@ -180,7 +185,7 @@ theorem row_at (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
         exact HoareLoop3A2Admission.copied_address F cc vm hvm h p hp i hi
       rw [core_rail1 vm g aenv _ (hin p hp), hca, hr1, word_eq]
     congr 2
-    rw [HoareConstAddConsume.superOf_congr_amp _ _ _ _ _ (fun p hp ↦ ?amp)]
+    rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun p hp ↦ ?amp)]
     · apply HoareCascadeConsume.superOf_congr_on
       intro p hp q _
       unfold outL backL HoareLoop3A2Channel.output
@@ -190,7 +195,7 @@ theorem row_at (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
   · rw [HoareLoop3A2PostFamily.source_shape]
     simp [cregHolds]
 
-/-- ★★ The parsed `gLoop3Step` source row at the lowered parsed body, over both parsed binders
+/-- The parsed `gLoop3Step` source row at the lowered parsed body, over both parsed binders
 (`∀ m < 2 . ∀α`), with no callee premise: every callee row is discharged by its proved parsed
 row, and the step's own table and vent gates are evaluated directly. -/
 theorem source_row_closed (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
@@ -204,10 +209,10 @@ theorem source_row_closed (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → 
   intro m hm a hreq
   have hm' : m < 2 := by
     change m < toN (SExpr.evalF gDefs _ _ (.lit 2)) at hm
-    rwa [valN_toN (valN_lit gDefs _ _ 2)] at hm
+    rwa [valN_toN (evalF_lit_any gDefs _ _ 2)] at hm
   exact row_at Q aenv cs vs hv ht hr a m hm' hreq
 
-/-- ★★ The same row in the universal form the `gLoop3` parent consumes
+/-- The same row in the universal form the `gLoop3` parent consumes
 (`HoareLoop3ParentRow.block_of_step_rows`, premise `steps`). -/
 theorem step_rows (Q : Nat) (aenv : ArrEnv) :
     ∀ (cs : Ctx) (vs : String → Nat), (∀ s, cs.lookupVar s = (vs s : ℂ)) →

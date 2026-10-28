@@ -1,55 +1,52 @@
-/-
-  FormalRV.Shor.WindowedComposedAt — `modExpAt`, the SHARED-ACCUMULATOR, value-correct
-  rebuild of the Gidney–Ekerå modular-exponentiation EGate.
-
-  ## Why this file supersedes `WindowedComposed.modExp`
-
-  `WindowedComposed.modExp` has the right *count* but two value defects:
-    (a) it composes `MeasUncompute.babbushLookupAdd`, which is PROVEN value-broken at
-        every word width `W ≥ 2` (`MeasUncomputeValue.babbushLookupAdd_misses_table`);
-    (b) its `WindowedComposed.laK` layout puts each window's lookup-add in a DISJOINT
-        region `base + k·(4w+2bits+1)`, so there is NO shared accumulator — the per-window
-        sums never combine into one product.
-
-  `modExpAt` fixes both: every lookup-add is the layout-correct
-  `MeasUncomputeAt.babbushLookupAddAt`, and ALL lookup-adds of a multiply-add act on ONE
-  shared Cuccaro accumulator block at `q_start` (`[q_start, q_start + 2·bits + 1)`).  Each
-  window `k` keeps its own `w`-qubit address register + `w`-qubit AND-ancilla stacked above
-  the accumulator (`addrBaseOf`/`ancBaseOf`); these address/ancilla registers are reused
-  across multiply-adds because every `babbushLookupAddAt` restores them (frame /
-  anc-cleared lemmas of `MeasUncomputeAt`).
-
-  ## What is established here
-
-  * **COUNT** (`toffoli_modExpAt`) `= numMults·2·numWin·((2^w−1)+2·bits)`, EQUAL to the
-    original (`toffoli_modExpAt_eq_modExp`); the RSA-2048 instance `= 2 578 993 152`
-    matches `WindowedComposedCost.rsa2048_structural_circuit_toffoli` exactly.
-  * **PARAMETERS** (`numMultsOf`/`numWinOf`): explicit ceiling formulas from the paper's
-    `LookupAdditionCount` accounting, PROVEN to evaluate to `246` / `1024` and to factor
-    the paper's `LookupAdditionCount` (`503808`) — killing the reverse-engineering flag in
-    `WindowedComposedCost`.
-  * **VALUE — one multiply-add** (`multiplyAddAt_value`): on the clean family with the
-    windows of `y` pre-loaded in the per-window address registers, the `numWin` lookup-adds
-    leave `(a·y) mod 2^bits` in the shared accumulator — via an UNGUARDED mod-form per-step
-    lemma (`babbushLookupAddAt_modStep`) folded over the windows (mirroring the `StepInv`
-    technique of `WindowedCircuitCorrect`), bridged to `(a·y)` by
-    `WindowedArith.windowedLookupFold_eq_modmul`.
-  WIDTH NOTE: `modExpAt` STACKS a fresh `2·w`-wide address region per window, so its width
-  grows by `numWin·2·w` — it is NOT the qubit-count audit object. The verified
-  qubit count matching the paper's `3n` is the REUSED-register in-place multiplier, in
-  `FormalRV/Shor/WindowedWidthAudit.lean` (`width_windowedMulInPlace_cuccaro = 2w+3·bits+2`,
-  `verified_width_rsa2048 = 6162`).
-
-  No `sorry`, no `native_decide`, no axioms beyond the prelude.
--/
 import FormalRV.Shor.MeasUncomputeAt
 import FormalRV.Shor.WindowedComposed
 import FormalRV.Shor.WindowedComposedCost
 import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
 
+/-!
+# Shared-accumulator, value-correct windowed modular exponentiation `modExpAt`
+
+This module rebuilds the Gidney–Ekerå modular exponentiation so that every lookup-add is the
+layout-correct `MeasUncomputeAt.babbushLookupAddAt` and all lookup-adds of a multiply-add act on one
+shared Cuccaro accumulator at `q_start`, with each window's address and AND-ancilla registers
+stacked above it (`addrBaseOf`, `ancBaseOf`, `laAt`, `multiplyAddAt`, `multiplicationAt`,
+`modExpAt`). Its Toffoli count `toffoli_modExpAt` equals that of `WindowedComposed.modExp`
+(`toffoli_modExpAt_eq_modExp`), and the parameters `numMultsOf` and `numWinOf`, derived from the
+paper's lookup-addition count, evaluate to `246` and `1024` at RSA-2048 and give `2,578,993,152`
+Toffolis (`rsa2048_modExpAt_toffoli_derived`, `derivedParams_factor_lookupCount`). On values, the
+unguarded per-step lemma `babbushLookupAddAt_modStep` with the clean-up and frame lemmas gives
+`multiplyAddAt_fold`: from a clean input with the windows of `y` pre-loaded, the shared accumulator
+follows `windowedLookupFold` and the structure invariant is kept. The per-window address regions
+make its width grow with `numWin`, so it is not the object a qubit count is taken on.
+
+## Layout and count
+
+The shared accumulator is the Cuccaro block `[q_start, q_start + 2·bits + 1)`. Window `k`'s `w`-qubit
+address register and `w`-qubit AND-ancilla sit above it at stride `2·w`, so the width grows by
+`numWin·2·w`; these registers are reused across multiply-adds because every `babbushLookupAddAt`
+restores them (its frame and clean-up lemmas). A multiply-add is `numWin` lookup-adds, a
+multiplication two multiply-adds and `modExpAt` `numMults` multiplications, so the Toffoli count is
+`numMults·2·numWin·((2^w−1)+2·bits)`, which at RSA-2048 equals
+`WindowedComposedCost.rsa2048_structural_circuit_toffoli`. §3 derives `numMultsOf` and `numWinOf` as
+ceiling formulas from the paper's lookup-addition count (`503808`) rather than factoring it.
+
+## Why `WindowedComposed.modExp` is not used
+
+It has the same count but two value defects: it composes `MeasUncompute.babbushLookupAdd`, which
+misses the table at every word width `W ≥ 2` (`babbushLookupAdd_misses_table`), and its layout `laK`
+puts each window's lookup-add in a disjoint region, so the per-window sums never combine into one
+product.
+
+## Value
+
+`multiplyAddAt_fold` folds the unguarded per-step lemma over the windows, mirroring the `StepInv`
+technique of `WindowedCircuitCorrect`. `windowedLookupFold_eq_modmul` identifies the fold, from a zero
+accumulator, with modular multiplication.
+-/
+
 namespace FormalRV.Shor.WindowedComposedAt
 
-open FormalRV.Framework FormalRV.BQAlgo
+open FormalRV.Framework FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute FormalRV.Shor.MeasUncomputeAt
 open FormalRV.Shor.WindowedComposed
 open FormalRV.Shor.WindowedCircuit
@@ -139,7 +136,7 @@ theorem tcount_modExpAt (w W bits : Nat) (Tfam : Nat → Nat → Nat → Nat)
     obtain ⟨j, _, rfl⟩ := hg
     exact tcount_multiplicationAt _ _ _ _ _ _ _
 
-/-- **★ END-TO-END STRUCTURAL TOFFOLI COUNT ★** of the shared-accumulator modular
+/-- **END-TO-END STRUCTURAL TOFFOLI COUNT ** of the shared-accumulator modular
     exponentiation: `numMults · 2 · numWin · ((2^w − 1) + 2·bits)`. -/
 theorem toffoli_modExpAt (w W bits : Nat) (Tfam : Nat → Nat → Nat → Nat)
     (q_start numMults numWin : Nat) :
@@ -204,7 +201,7 @@ theorem numWinOf_rsa : numWinOf 2048 5 1024 = 1024 := by decide
 
 /-- **The derived parameters reproduce the paper's `LookupAdditionCount`** (`503808`):
     `numMults · 2 · numWin = LookupAdditionCount` at the RSA-2048 parameters — the
-    factorisation is no longer a magic constant but a proven consequence of the paper's
+    factorisation is not a magic constant but a proven consequence of the paper's
     accounting. -/
 theorem derivedParams_factor_lookupCount :
     numMultsOf 3072 5 5 * 2 * numWinOf 2048 5 1024 = lookupAddCountPaper 2048 3072 := by

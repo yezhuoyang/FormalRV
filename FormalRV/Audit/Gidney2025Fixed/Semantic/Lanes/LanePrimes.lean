@@ -92,7 +92,7 @@ theorem mlab_dl_congr (sp : Nat → Bool) (x0 x0' : Nat → Nat) (y : Nat) (jv j
 variable (R : RestLay) (t : Nat) (RG : RestGeo L R t)
 
 include RG in
-/-- ★ a prime band of another prime, at an earlier slot, is off a lane's one-prime region -/
+/-- a prime band of another prime, at an earlier slot, is off a lane's one-prime region -/
 theorem oR_off' (k' t' k : Nat) (hk' : k' < L.K) (hk : k < L.K)
     (hsl : R.sl k' t' + pW L.v ≤ R.sl k t) (hne : k' * R.Lp + t' ≠ k * R.Lp + t)
     (hgeo' : OPGeo (L.vr R k' t')) (x : Nat) (hx : x ∈ oR (L.vr R k' t')) :
@@ -294,7 +294,7 @@ variable (PT : LaneTrips) (R : RestLay) (TB : Tables) (aenv : ArrEnv) (tb : Nat 
       PT.base.v "recBase" ≤ q ∧ q < PT.base.v "recTop")
 
 include LG RG Cs htabF htO in
-/-- ★ every lane's dlog word after trip `n`'s first loop is its prime's next dlog word -/
+/-- every lane's dlog word after trip `n`'s first loop is its prime's next dlog word -/
 theorem trip_dlog (n : Nat) (hn : n < R.Lp) (k : Nat) (hk : k < PT.base.K) (y : Nat)
     (hy : y < 2 ^ PT.base.v "m") :
     dl ((PT.trip R n).vk k) (arrAt aenv "Tanf") (PT.base.v "W1") (PT.x0In R TB n y k) y =
@@ -444,7 +444,7 @@ theorem trip_bands (n : Nat) (hn : n < R.Lp) (k : Nat) (hk : k < PT.base.K) (q :
   omega
 
 include LG LGt BG hexp hfbd F hv hfb hfbcb hbuf RG Cs htabF htO hslT hrct in
-/-- ★★ trip `n` on the lanes' master family: every lane runs its prime's first loop and its
+/-- trip `n` on the lanes' master family: every lane runs its prime's first loop and its
 rest, the accumulator takes the trip's primes, the trip's records are forgotten, and the label
 is the next lane system's input label -/
 theorem trip_step (n : Nat) (hn : n < R.Lp) {κ : Type} (T : Finset κ) (a : κ → ℂ)
@@ -534,7 +534,7 @@ theorem trip_step (n : Nat) (hn : n < R.Lp) {κ : Type} (T : Finset κ) (a : κ 
       c_eval ((PT.trip R n).restCmds R n TB aenv tb PT.base.K)
         (c_eval ((PT.trip R n).tripCmd buf aenv (PT.base.v "W1")) ρ) := rfl
   rw [hc]
-  refine HoareLoop1Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q _ ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q _ ↦ ?_)
   -- the hand-over to the next lane system
   have LGs := sys_geo PT R LG LGt (n + 1)
   refine (mlab_next (PT.trip R n) (PT.sys R (n + 1)) (LG n hn) LGs _ R n RGn (sys_v PT R _)
@@ -556,7 +556,7 @@ theorem trip_step (n : Nat) (hn : n < R.Lp) {κ : Type} (T : Finset κ) (a : κ 
 
 
 include LG LGt BG hexp hfbd F hv hfb hfbcb hbuf RG Cs htabF htO hslT hrct in
-/-- ★★ the trips on the lanes' master family: entering trip `n`, every earlier trip's primes are
+/-- the trips on the lanes' master family: entering trip `n`, every earlier trip's primes are
 done -/
 theorem lane_trips_inv (hLp : 0 < R.Lp) {κ : Type} (T : Finset κ) (a : κ → ℂ)
     (zf yf sf : κ → Nat)
@@ -596,7 +596,7 @@ noncomputable def x0Out (y k : Nat) : Nat :=
   if k + 1 < PT.base.K then 0 else dAf1 TB (PT.base.vr R (PT.base.K - 1) (R.Lp - 1)) y
 
 include LG LGt BG BGt hexp hfbd F hv hfb hfbcb hbuf RG Cs htabF htO hslT hrct in
-/-- ★★★ the lane program's prime loop on the lanes' master family: after every trip and the
+/-- the lane program's prime loop on the lanes' master family: after every trip and the
 tail, the accumulator holds every prime's contributions, every lane's register but the last is
 clean, the last holds the last prime's dlog word, and every record is forgotten -/
 theorem lane_primes (hLp : 0 < R.Lp) (hK : 0 < PT.base.K)
@@ -665,7 +665,7 @@ theorem lane_primes (hLp : 0 < R.Lp) (hK : 0 < PT.base.K)
         rcases hb with h | h <;> omega)
     T a (fun x ↦ PT.base.spE (zf x) (PT.eIn R TB (yf x) (sf x) R.Lp))
     (fun x ↦ PT.x0In R TB R.Lp (yf x)) yf hsp hbf _ I1
-  refine HoareLoop1Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q _ ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun _ _ x hx q _ ↦ ?_)
   refine congrFun (mlab_dl_congr PT.tail LGt _ _ _ _ _ _ _ (fun k hk ↦ ?_)) q
   have hy := (hT x hx).2.1
   have G := LGt.geo k hk

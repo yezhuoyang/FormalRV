@@ -1,36 +1,28 @@
-/-
-  FormalRV.Shor.EGatePPMLowering
-  ──────────────────────────────
-  **LOWERING THE MEASUREMENT-AUGMENTED IR `EGate` TO A PPM PROGRAM.**
-
-  `EGate` (`FormalRV.Shor.MeasUncompute`) is the reversible Gate IR plus a
-  measurement-reset node:
-
-      EGate = base (g : Gate) | mz (q : Nat) | seq
-
-  with Boolean (value) semantics `mz q ↦ Function.update f q false` (measure
-  qubit `q` and reset it to |0⟩ — the computational effect of Gidney/Berry
-  measurement-based uncomputation).
-
-  The existing rotation pipeline lowers the *reversible* fragment
-  (`gateRots`, `lowerFlat`, `lowerGate_denote`).  This file adds the one new
-  node: a measurement-reset lowers to **a Pauli-Z measurement followed by a
-  classically-controlled X reset** —
-
-      mz q  ↦  c = Measure Z[q] ;  if c == 1 then X[q]
-
-  i.e. exactly a Pauli-product measurement plus a frame correction, the PPM
-  primitives.  On a basis state this selects the consistent measurement
-  branch (`outcome = bit q`) and clears qubit `q`, reproducing
-  `EGate.applyNat (mz q)` ON THE NOSE (`lowerMz_denote_basis`).
-
-  §1  the lowering `lowerEGate` (+ `lowerMz`, ancilla/slot bookkeeping);
-  §2  resource preservation — `countMagicT (lowerEGate g) = EGate.tcount g`
-      (the measured T-count survives lowering exactly; `mz` is magic-free);
-  §3  the measurement node's semantic core on basis states.
--/
 import FormalRV.PauliRotation.Compiler.ToPPM.GadgetLowering
 import FormalRV.Shor.MeasUncompute
+
+/-!
+# Lowering the measured gate IR `EGate` to a PPM program
+
+`EGate` is the reversible `Gate` IR plus a measure-and-reset node `mz q`, whose value semantics
+clears qubit `q`. This module lowers it to a PPM program (`lowerEGate`, with ancilla and slot counts
+`eAnc` and `eSlots`): the reversible part goes through the rotation pipeline, and `mz q` becomes a
+Pauli-Z measurement followed by a classically controlled X reset (`lowerMz`). The lowering preserves
+resources exactly (`lowerEGate_magicT`, `lowerEGate_magicCCZ`, `lowerEGate_cwidth`), and on a basis
+state the measurement node selects the consistent branch and clears the qubit, reproducing
+`EGate.applyNat (mz q)` (`lowerMz_denote_basis`). `lowerMzList_denote_basis` extends this to the
+composed measure-clears of the measured-uncompute primitive `mzList`.
+
+`EGate` (from `FormalRV.Shor.MeasUncompute`) is `base (g : Gate) | mz (q : Nat) | seq`, with value
+semantics `mz q ↦ Function.update f q false`, the computational effect of measurement-based
+uncomputation. The reversible fragment is lowered by the existing rotation pipeline (`gateRots`,
+`lowerFlat`, `lowerGate_denote`); the new node lowers to the PPM primitives
+`mz q ↦ c = Measure Z[q] ; if c == 1 then X[q]`, a Pauli-product measurement plus a frame correction.
+
+Sections: §1 the lowering and its ancilla and slot bookkeeping; §2 resource preservation
+(`countMagicT (lowerEGate g) = EGate.tcount g`, since `mz` uses no magic state); §3 the measurement
+node on basis states; §4 composed measure-clears.
+-/
 
 namespace FormalRV.PauliRotation.EGateLowering
 

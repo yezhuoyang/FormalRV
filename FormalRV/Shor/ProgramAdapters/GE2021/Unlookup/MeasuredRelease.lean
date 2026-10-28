@@ -1,53 +1,40 @@
-/-
-  FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.MeasuredRelease
-  ═════════════════════════════════════════════════════════════
-  CERTIFICATE tier.  ★★★★★ **The frozen program's MEASUREMENT-BASED UNCOMPUTE step, on the density
-  rail.**
-
-  ## Which gadget, and why this one
-
-  `powerProductRelease` (`GidneyPrograms.lean:318`) is the repo's paper-faithful measured uncompute:
-
-      forRangeDown i < k.  forRange S in [1, 2^i).
-        H (pp+S+2^i) ⨾ measure (pp+S+2^i) ⨾ cif (pp+S+2^i) (CZ (pp+S) (addr+i) ⨾ X (pp+S+2^i))
-
-  X-basis measure, outcome-conditioned CZ correction, layer by layer — what GE2021 main.tex:595 asks
-  for, citing Berry et al. appendix C.  It is a LEAF (no `call` in its body), which is why it is the
-  cheapest gadget in the program to close vertically.
-
-  ## ⚠★★★★★ WHY THIS CANNOT BE DONE ON `Circ.denote`
-
-  `Circ.Z q = .Rz q 0` and `Circ.CZ a b = .ctrl a (.Rz b 0)` (`GateLang.lean:199-202`), and
-  `Circ.denote` sends `.Rz` to the IDENTITY (`GateLang.lean:936`).  So under `denote` the entire
-  outcome-conditioned correction — the whole content of measurement-based uncomputation — is `skip`.
-  A `denote`-level theorem about this gadget would be a true theorem about a circuit with its phases
-  deleted.
-
-  ⇒ The statement has to live on `c_eval : BaseCom dim → Superoperator dim` (`Core/DensitySem.lean:36`),
-  whose `Com.meas` arm is the genuine two-projector channel.  That is what §2 does.
-
-  ## The one lemma that was missing
-
-  `Circ.measure q c` lowers to `Com.meas q cskip cskip = measure q`, and `Circ.cif c b` lowers to
-  `Com.meas c b cskip` (`GateLangLower.lean:78-83`) — so the program's *measure-then-condition* idiom
-  lowers to TWO measurements of the same wire, where `MeasuredLookupUncompute.measBitUncompute` has
-  one.  §1 is the bridge: measuring a wire twice is measuring it once.  It is elementary — projector
-  idempotence and orthogonality — and it was not in `Core/DensitySem.lean`.
-
-  ## Scope
-
-  §1 is ∀-`dim`, ∀-branch.  §2 identifies the program's step with `measBitUncompute` up to `c_equiv`,
-  which is what lets `MeasuredLookupUncompute.measWordUncompute_perfect` and
-  `Gidney2025.…DeferredMeasurePrimitive.coherentClearWord_qrom` apply to the shipped term.  Composing
-  the loop over `(i, S)` and discharging those theorems' phase hypothesis `hP` are separate steps and
-  are NOT done here.
--/
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Shor.Program.GidneyPrograms
 import FormalRV.Shor.ProgramAdapters.GE2021.QROM.LeafBridge
 import FormalRV.Shor.MeasuredLookupUncompute
 import FormalRV.Shor.MeasuredANDUncompute
 import FormalRV.Verifier.ProofGate
+
+/-!
+# The frozen program's measurement-based uncompute step on the density rail
+
+The paper-faithful measured uncompute `powerProductRelease` and the QROM release are X-basis
+measurements with an outcome-conditioned `CZ` correction, and because `Circ.denote` sends `Rz`
+(hence `Z` and `CZ`) to the identity, their content can only be stated on `c_eval`, whose `Com.meas`
+arm is the two-projector channel. This module proves that measuring a wire twice across a branch is
+measuring it once (`c_equiv_measure_meas`) and gives the exact lowering of the per-bit step
+`measStep q s body` (`measStep_toBaseCom`), which is `measBitUncompute` plus an outcome recorded on
+wire `s`; at the alias `s := q` the correction never fires (`measStep_at_the_alias_never_corrects`).
+It collapses the corrected reader's `H ⨾ CX ⨾ H` correction to one `embedU` of `CZ`
+(`czBody_c_equiv_embedU_CZ`) and pins the frozen corrected reader's body to the library form
+(`qromSegCohBody_is_library`). For the shipped unlookup `ge2021Unlookup` it pins the shape by `rfl`
+(`ge2021Unlookup_shape`), lowers its measure-all and reset-all stages (`unlkMeasureAll_toBaseCom`,
+`unlkResetAll_toBaseCom`), and shows they are `measBitUncompute` pulled apart
+(`unlk_stages_are_measBitUncompute_deferred`).
+
+## Which gadget
+
+`powerProductRelease` is the measured uncompute GE2021 asks for (main.tex:595, citing Berry et al.,
+appendix C): layer by layer, X-basis measure each power-product wire and, on outcome 1, apply the
+`CZ` correction and reset the wire. Its inner body is `measStep` with `body := CZ …`, and it contains
+no `call`, which makes it the cheapest gadget of the program to close vertically.
+
+## Scope
+
+§1 holds at every `dim` and for every pair of branches. Composing the step over the loop indices and
+discharging the phase hypothesis `hP` of `measWordUncompute_perfect` are separate steps and are not
+done here.
+-/
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease
 
@@ -59,9 +46,9 @@ open FormalRV.Shor.MeasuredLookupUncompute (measBitUncompute)
 
 set_option autoImplicit false
 
-/-! ## §1. ★★★★★ MEASURING A WIRE TWICE IS MEASURING IT ONCE -/
+/-! ## §1. Measuring a wire twice is measuring it once -/
 
-/-- **★★★★★ MEASUREMENT IDEMPOTENCE ACROSS A BRANCH.**
+/-- **MEASUREMENT IDEMPOTENCE ACROSS A BRANCH.**
 
 `measure n` followed by a branch on `n` has the same channel as the branch alone.  Projector
 idempotence kills the matching cross terms and orthogonality kills the others.
@@ -119,7 +106,7 @@ theorem c_equiv_measure_meas (dim n : Nat) (A B : BaseCom dim) :
         simp [Matrix.mul_assoc, hHH]
   rw [hcollapse true, hcollapse false]
 
-/-- ⚠★★ **The idempotence is not vacuous: the two `Com.meas` nodes are genuinely different terms.**
+/-- **The idempotence is not vacuous: the two `Com.meas` nodes are genuinely different terms.**
 Without §1 the program's lowering and `measBitUncompute` are distinct `BaseCom`s, so the identification
 in §2 needs a semantic step and cannot be `rfl`. -/
 theorem measure_meas_is_not_syntactically_meas (dim n : Nat) (A B : BaseCom dim) :
@@ -127,19 +114,19 @@ theorem measure_meas_is_not_syntactically_meas (dim n : Nat) (A B : BaseCom dim)
   intro h
   exact absurd h (by simp [FormalRV.Framework.BaseCom.measure])
 
-/-! ## §2. THE PROGRAM'S MEASURED-UNCOMPUTE STEP -/
+/-! ## §2. The program's measured-uncompute step -/
 
 /-- The program's per-bit measured uncompute, schematically: X-basis measure `q`, then on outcome `1`
 apply the correction and reset.  `powerProductRelease`'s inner body is this at
 `q := pp + S + 2^i` and `body := CZ (pp+S) (addr+i)`. -/
--- ★★★ `s` IS THE CLASSICAL RECORD SLOT, and it is a parameter because it is no longer forced.
--- This read `measure q q ⨾ cif q …` — the ALIAS — while `Circ.toBaseCom` discarded the record
--- index and `cif` re-measured the qubit.  The lowering honours the slot now, so the step names
--- where its outcome goes, and the library gadget it models (`unaryQROMSegCoh`) threads a real slot.
+-- `s` IS THE CLASSICAL RECORD SLOT, and it is a parameter because nothing forces it to be `q`.
+-- The lowering honours the slot, so the step names where its outcome goes, and the library gadget
+-- it models (`unaryQROMSegCoh`) threads a real slot.  The ALIAS `measure q q ⨾ cif q …` is the
+-- broken case (`measStep_at_the_alias_never_corrects`).
 def measStep (q s : GExpr) (body : Circ) : Circ :=
   Circ.seq (Circ.H q) (Circ.seq (Circ.measure q s) (Circ.cif s (Circ.seq body (Circ.X q))))
 
-/-- **★★★ THE LOWERING.**  Explicit, so the identification in the next theorem is about the real
+/-- **THE LOWERING.**  Explicit, so the identification in the next theorem is about the real
 image of `Circ.toBaseCom` rather than a hand-written lookalike. -/
 theorem measStep_toBaseCom (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
     (q s : GExpr) (body : Circ) (P : BaseCom dim)
@@ -154,17 +141,17 @@ theorem measStep_toBaseCom (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat
       (Circ.cif s (Circ.seq body (Circ.X q))))).toBaseCom aenv dim env off = _
   simp only [Circ.toBaseCom, hb]
 
-/-! ⚠★★★★★ **THE STEP IS NO LONGER `measBitUncompute`, AND THE OLD THEOREM WAS DELETED FOR CAUSE.**
+/-! **The step is not `measBitUncompute` up to `c_equiv`.**
 
-`measStep_c_equiv_measBitUncompute` stood here and claimed the program's per-bit release IS the
-reference channel `MeasuredLookupUncompute.measBitUncompute` up to `c_equiv`.  It is now FALSE.
+The claim that the program's per-bit release IS the reference channel
+`MeasuredLookupUncompute.measBitUncompute` up to `c_equiv` is FALSE.
 
-`measBitUncompute dim q P` is `H q ⨾ meas q (P ⨾ X q) cskip` — ONE `Com.meas`, no record.  The old
-`measStep q body` matched it because `Circ.toBaseCom` DISCARDED the record index, so `measure q q`
-was a bare collapse and `cif q` re-measured the same wire; the composite differed from the
-reference only by an idempotent extra collapse (§1).
+`measBitUncompute dim q P` is `H q ⨾ meas q (P ⨾ X q) cskip` — ONE `Com.meas`, no record.  A
+lowering that DISCARDED the record index would make `measure q q` a bare collapse and `cif q` a
+re-measurement of the same wire, so the composite would differ from the reference only by an
+idempotent extra collapse (§1).
 
-The lowering now honours the record, and `measStep q s body` lowers to
+The lowering honours the record, and `measStep q s body` lowers to
 
     H q ⨾ meas q (X s) cskip ⨾ meas s (P ⨾ X q) cskip
 
@@ -172,11 +159,11 @@ which differs in a way no `c_equiv` can absorb: **wire `s` is SET when the outco
 `c_equiv` is equality of density operators on the whole register.
 
 ⇒ THE HONEST READING, and a better description of the physics: the release is `measBitUncompute`
-**plus a recorded outcome**.  That receipt is what Gidney's measured uncompute is for, and the
-aliased rail could not express it.  `measStep_toBaseCom` (§2) is exact and is the statement to
+**plus a recorded outcome**.  That receipt is what Gidney's measured uncompute is for, and an
+aliased rail cannot express it.  `measStep_toBaseCom` (§2) is exact and is the statement to
 build the induction on. -/
 
-/-- ⚠★★★★ **AND THE ALIAS IS NOW THE BROKEN CASE.**  At `s := q` the first `meas` RESETS `q`, the
+/-- **AND THE ALIAS IS THE BROKEN CASE.**  At `s := q` the first `meas` RESETS `q`, the
     second then reads 0, and the correction `P` NEVER FIRES.  Stated on the LOWERED term, so it is
     about the real image of `Circ.toBaseCom` rather than a hand-written lookalike. -/
 theorem measStep_at_the_alias_never_corrects
@@ -192,7 +179,7 @@ theorem measStep_at_the_alias_never_corrects
   measStep_toBaseCom aenv dim env off q q body P hb
 
 
-/-! ## §3. ★★★★★ THE CORRECTED QROM RELEASE IS GIDNEY'S AND-UNCOMPUTE
+/-! ## §3. The corrected QROM release is gidney's and-uncompute
 
 §2 needs the correction to lower to a single `Com.embedU`.  The corrected reader
 (`GidneyPrograms.unaryQROMSegCoh`) writes it as `H addr ⨾ CX ctrl addr ⨾ H addr`, which lowers to a
@@ -204,7 +191,7 @@ merely `c_equiv` to an `embedU`, and §3b performs that collapse. -/
 def czBody (a b : GExpr) : Circ :=
   Circ.seq (Circ.H b) (Circ.seq (Circ.CX a b) (Circ.H b))
 
-/-- **★★★★ THE COLLAPSE.**  `H b ⨾ CX a b ⨾ H b` lowers to three `embedU`s and is equivalent to the
+/-- **THE COLLAPSE.**  `H b ⨾ CX a b ⨾ H b` lowers to three `embedU`s and is equivalent to the
 single `embedU (BaseUCom.CZ a b)` — two uses of `c_equiv_useq_embedU_embedU`, no matrix work.
 
 ⇒ This is why the corrected gadget spells the correction this way instead of as `Circ.CZ`: the latter
@@ -222,20 +209,17 @@ theorem czBody_c_equiv_embedU_CZ (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off
     (c_equiv_useq_embedU_embedU _ _)) ?_
   exact c_equiv_useq_embedU_embedU _ _
 
-/-! ## §4. ⚠★★★★★ THE ANCHOR — the theorem that would have caught the lookalike
+/-! ## §4. The anchor: the release is `measStep ∘ czBody`
 
-§3 proves things about `measStep anc (czBody ctrl addr)`.  That is worth nothing unless the frozen
-gadget's release IS that term, and on 2026-07-30 it was NOT: `⨾` is `infixr:25`
-(`GateLang.lean:195`), so `H ⨾ CX ⨾ H ⨾ X` is `seq H (seq CX (seq H X))` — fully right-nested —
-while `measStep q body` builds `cif q (seq body (X q))` with `body = seq H (seq CX H)`, i.e. LEFT-nested
-at the top.  Two different `Circ`s, and `toBaseCom`'s `.seq` arm maps `.seq` to `Com.useq` verbatim, so
-they lower to two different `BaseCom`s.
+§3 proves things about `measStep anc (czBody ctrl addr)`, which says something about the program
+only if the frozen gadget's release is that term.  `⨾` is `infixr:25` (`GateLang.lean`), so
+`H ⨾ CX ⨾ H ⨾ X` is `seq H (seq CX (seq H X))` — fully right-nested — while `measStep q body`
+builds `cif q (seq body (X q))` with `body = seq H (seq CX H)`, left-nested at the top.  These are
+two different `Circ`s, and `toBaseCom`'s `.seq` arm maps `.seq` to `Com.useq` verbatim, so they
+lower to two different `BaseCom`s.  The gadget carries explicit parentheses, and §4 pins them by
+`rfl`. -/
 
-★ The proof was correct and the CLAIM about it was false — the exact failure this repo's anti-lookalike
-rule exists to prevent, committed while writing an anti-lookalike anchor for a different gadget.  The
-gadget now carries explicit parentheses, and §4 pins them by `rfl` so they cannot drift again. -/
-
-/-- **⚠★★★★★ THE FROZEN CORRECTED READER'S BODY, WITH ITS RELEASE AS `measStep ∘ czBody`.**
+/-- **THE FROZEN CORRECTED READER'S BODY, WITH ITS RELEASE AS `measStep ∘ czBody`.**
 
 `rfl` against `gidneyGadgets`.  Edit the gadget's association — or its release — and this fails.
 
@@ -261,12 +245,12 @@ theorem qromSegCohBody_is_library :
                     , .var "posBase", .var "posStride", .var "segLen", .var "segStride"
                     , .add (.var "ancBase") (.sub (.var "d") (.lit 1)), .var "base"
                     , .var "tOff"
-                    -- ★ subtree 2 starts where subtree 1 ended: `cb + 2^(d-1) - 1`
+                    -- subtree 2 starts where subtree 1 ended: `cb + 2^(d-1) - 1`
                     , .sub (.add (.var "cb") (.pow (.lit 2) (.sub (.var "d") (.lit 1)))) (.lit 1)
                     ] MapExpr.idM)
                   (Circ.seq
                     (Circ.CX (.var "ctrl") (.add (.var "ancBase") (.sub (.var "d") (.lit 1))))
-                    -- ★ THE RELEASE, as `measStep` of `czBody` — the whole point of this anchor
+                    -- THE RELEASE, as `measStep` of `czBody` — the whole point of this anchor
                     (measStep (.add (.var "ancBase") (.sub (.var "d") (.lit 1)))
                       (.sub (.add (.var "cb") (.pow (.lit 2) (.var "d"))) (.lit 2))
                       (czBody (.var "ctrl")
@@ -282,7 +266,7 @@ theorem qromSegCohBody_is_library :
                     (.mod (.sub (.sub (.var "W") (.lit 1)) (.var "j")) (.var "segLen")))))
               Circ.skip))) := rfl
 
-/-- ⚠★★ **AND THE ASSOCIATION IS WHAT WAS WRONG** — the right-nested spelling is NOT `measStep`.
+/-- **AND THE ASSOCIATION IS WHAT WAS WRONG** — the right-nested spelling is NOT `measStep`.
 
 Kept as a permanent negative control: it is the exact term the gadget held before the fix, and it is a
 different `Circ`.  Without it, a future edit dropping the parentheses would look harmless. -/
@@ -300,9 +284,9 @@ theorem right_nested_release_is_not_measStep :
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.qromSegCohBody_is_library
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.right_nested_release_is_not_measStep
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.czBody_c_equiv_embedU_CZ
-/-! ## §5. ★★★★★ THE SHIPPED UNLOOKUP, AS THE SPEC WRITES IT
+/-! ## §5. The shipped unlookup, as the spec writes it
 
-⚠★ A note on method, because it cost a stall.  An audit of `ge2021Unlookup` against GE2021 found a
+A note on method, because it cost a stall.  An audit of `ge2021Unlookup` against GE2021 found a
 real ancilla-profile deviation (the power-product phaseup allocates ~2√(2^w) fresh wires where the
 paper recycles the measured output register).  That is an AUDIT finding and it is recorded on the
 gadget.  **It is not a reason to decline to prove.**  The frozen program is the spec; a proof about it
@@ -334,28 +318,20 @@ def unlkResetAll (WE posBaseE posStrideE segLenE segStrideE : GExpr) : Circ :=
     (Circ.cif (unlkPos posBaseE posStrideE segLenE segStrideE)
       (Circ.X (unlkPos posBaseE posStrideE segLenE segStrideE)))
 
-/-- The `Tbar` ROW BASE the fixup reads at outcome bit `i`: `tOff·(W·2^⌊w/2⌋) + i·2^⌊w/2⌋`.
+/-- The `Tbar` row base the fixup reads at outcome bit `i`: `tOff·(W·2^⌊w/2⌋) + i·2^⌊w/2⌋`.
 
-⚠★★★★★ **THE `tOff` TERM IS THE 2026-08-12 MEASURED-UNLOOKUP SLICE REPAIR** — the fixup is a
-function of THE TABLE THAT WAS READ, and this expression used to be `i·2^⌊w/2⌋` alone, i.e. slice 0
-for every window.
-
-⚠ THIS EXPRESSION EXISTS TWICE in the column — here and as `Unlookup/Bodies.flipRowBase`, which
-`Bodies` needs because it expands `maskedPhaseFlips` one level further.  The two modules do not
-import each other, so nothing states their equality directly; what keeps them together is that BOTH
-are `rfl` against the same frozen `ge2021Unlookup` body (`ge2021Unlookup_shape` here,
-`unlkAt_is_expansion` there).  Change the program and both break; change one copy and it breaks
-alone.  Do not add a third. -/
+The `tOff` term makes the fixup a function of the table slice the read used.  The expression is
+`rfl` against the frozen `ge2021Unlookup` body (`ge2021Unlookup_shape`). -/
 def unlkRowBase (WE wE tOffE : GExpr) : GExpr :=
   .add (.mul tOffE (.mul WE (.pow (.lit 2) (.div wE (.lit 2)))))
        (.mul (.var "i") (.pow (.lit 2) (.div wE (.lit 2))))
 
-/-- **★★★★ THE SHIPPED UNLOOKUP'S SHAPE, PINNED BY `rfl`.**
+/-- **THE SHIPPED UNLOOKUP'S SHAPE, PINNED BY `rfl`.**
 
 Its first factor is `unlkMeasureAll` and its last is `unlkResetAll` — so §5b's characterisations are
 about the program, not about terms that resemble it.
 
-⚠ Right-nested throughout: `⨾` is `infixr:25`, which is the association that made an earlier proof in
+Right-nested throughout: `⨾` is `infixr:25`, which is the association that made an earlier proof in
 this file be about a lookalike until it was anchored. -/
 theorem ge2021Unlookup_shape :
     ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "ge2021Unlookup").map (·.body))
@@ -387,28 +363,22 @@ theorem ge2021Unlookup_shape :
                     (unlkResetAll (.var "W") (.var "posBase") (.var "posStride") (.var "segLen")
                       (.var "segStride")))))))) := rfl
 
-/-- ⚠★★ **The three `call` factors are exactly why the whole gadget needs `Circ.instantiate` first.**
+/-- **The three `call` factors are exactly why the whole gadget needs `Circ.instantiate` first.**
 
-`toBaseCom`'s `.call` arm is `none` (`GateLangLower.lean:146`), so the middle five factors do not
-lower at all until expanded.  The two stages §5b characterises are the two that DO lower as written —
-and they are the ones carrying the measurement semantics.
-
-★ **UPDATE 2026-07-31 — "until expanded" now has a resolution, so read this as "expand first", NOT
-as "these factors are out of reach".**  `CircBaseComCongr.beta_call_instantiate_toBaseCom` steps a
-`Circ.call` to its callee body with parameters bound, on the density rail;
-`GE2021/CallFactorsLower.lean` applies it to these three callees by name.  This theorem stays because
-it is still TRUE of the un-instantiated call — both facts hold at once. -/
+`toBaseCom`'s `.call` arm is `none` (`GateLangLower.lean`), so the middle five factors do not
+lower until expanded.  The two stages §5b characterises are the two that do lower as written, and
+they are the ones carrying the measurement semantics. -/
 theorem unlk_middle_needs_expansion :
     ((Circ.call "powerProduct"
       [.div (.var "w") (.lit 2), .var "addrBase", .var "ppLow"] MapExpr.idM).toBaseCom [] 8 [] 0).isNone
       = true := rfl
 
-/-! ### §5b. THE TWO PURE STAGES, ON THE DENSITY RAIL
+/-! ### §5b. The two pure stages, on the density rail
 
 Both are `forRange`s containing `measure` / `cif`, so they do NOT lower through `toGate?` at all — the
 `Gate` route is unavailable and `CircBaseComBridge.toBaseCom_forRange_foldl` is what reaches them. -/
 
-/-- **★★★ STAGE 1 LOWERS: the X-basis measurement sweep.**
+/-- **STAGE 1 LOWERS: the X-basis measurement sweep.**
 
 Each iteration is `embedU (H p) ⨾ measure p` — a Hadamard then a genuine two-projector branch on the
 same wire, with the outcome left on it for the later `cif` to read. -/
@@ -421,7 +391,7 @@ theorem unlkMeasureAll_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off
               (Com.embedU (BaseUCom.H (off +
                 (unlkPos posBaseE posStrideE segLenE segStrideE).eval
                   (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv)))
-              -- ★ the record write: `measure p p` records into slot `p`, and the record index is
+              -- the record write: `measure p p` records into slot `p`, and the record index is
               --   NOT shifted by `off` (`GateLangLower.lean`), so the `X` names the bare `p`.
               (Com.meas (off +
                 (unlkPos posBaseE posStrideE segLenE segStrideE).eval
@@ -434,19 +404,19 @@ theorem unlkMeasureAll_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off
   FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_foldl dim aenv env off
     "i" (.lit 0) WE _ _ (fun _ => rfl)
 
-/-- **★★★ STAGE 7 LOWERS: the outcome-conditioned reset.**
+/-- **STAGE 7 LOWERS: the outcome-conditioned reset.**
 
 Each iteration is `Com.meas p (embedU (X p)) cskip` — the wire is measured again and flipped exactly
 on outcome `1`, which is what returns it to `|0⟩`.
 
-⚠ That second measurement is not redundant bookkeeping: `BaseCom` has no classical memory, so `cif`
+That second measurement is not redundant bookkeeping: `BaseCom` has no classical memory, so `cif`
 must re-measure.  `c_equiv_measure_meas` (§1) is what reconciles it with a single measurement. -/
 theorem unlkResetAll_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (WE posBaseE posStrideE segLenE segStrideE : GExpr) :
     (unlkResetAll WE posBaseE posStrideE segLenE segStrideE).toBaseCom aenv dim env off
       = some ((List.range (WE.eval env aenv - (GExpr.lit 0).eval env aenv)).foldl
           (fun a k => Com.useq a
-            -- ★ the GUARD is a record slot and is unshifted; the `X` acts on the QUBIT and is.
+            -- the GUARD is a record slot and is unshifted; the `X` acts on the QUBIT and is.
             (Com.meas
               ((unlkPos posBaseE posStrideE segLenE segStrideE).eval
                 (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv)
@@ -458,7 +428,7 @@ theorem unlkResetAll_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
   FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_forRange_foldl dim aenv env off
     "i" (.lit 0) WE _ _ (fun _ => rfl)
 
-/-- ⚠★★★ **AND THE TWO STAGES ARE `measBitUncompute` PULLED APART.**
+/-- **AND THE TWO STAGES ARE `measBitUncompute` PULLED APART.**
 
 Per wire, stage 1 contributes `H p ; meas p` and stage 7 contributes `meas p (X p) skip`; a single
 `measBitUncompute dim p P` is `H p ; meas p (P ; X p) skip`.  So the shipped unlookup is the DEFERRED
@@ -468,16 +438,12 @@ form: all measurements first, all corrections in the middle, all resets last.
 remaining measurements do not touch — and that, not the lowering, is the substantive remaining step
 for this gadget.  Stated here so the shape of that obligation is explicit rather than discovered.
 
-★★★★★ **DISCHARGED (per wire) in `Unlookup/Deferral.lean`.**  `Deferral.deferred_single_wire` proves
-`H p ⨾ meas p ⨾ cif p U ⨾ cif p (X p) ⩮ measBitUncompute dim p U` for any correction whose unitary
-commutes with the projectors at `p`, and `Deferral.shipped_unlookup_wire_defers` instantiates it at
-THIS gadget's own `unlkPos`-derived wire — the very index the two `foldl` bodies above emit.
+The per-wire step is `H p ⨾ meas p ⨾ cif p U ⨾ cif p (X p) ⩮ measBitUncompute dim p U` for any
+correction whose unitary commutes with the projectors at `p`, at THIS gadget's own
+`unlkPos`-derived wire; the sweep-level assembly is `FoldAlgebra.three_sweeps_fuse`, with
+`PosDistinct.unlkPos_inj` for the layout.
 
-★★★★★ **AND THE SWEEP-LEVEL LIFT IS DONE TOO** — `Unlookup/SweepDeferral.shipped_sweep_defers` fuses the
-three `foldl`s the two theorems above produce into `∏ₖ measBitUncompute`, using
-`PosDistinct.unlkPos_inj` for the layout and `FoldAlgebra.three_sweeps_fuse` for the assembly.
-
-⚠ What remains is NOT about the deferral: three obligations on the CORRECTION family (that
+Beyond the deferral there are three obligations on the CORRECTION family (that
 `maskedPhaseFlips` is supported off the output register), which cannot be stated concretely until
 `Circ.instantiate` expands this gadget's `call` factors. -/
 theorem unlk_stages_are_measBitUncompute_deferred (dim q : Nat) (P : BaseUCom dim) :

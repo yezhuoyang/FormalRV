@@ -1,53 +1,25 @@
-/-
-  FormalRV.PPM.Rules.EightTToCCZScheme — the famous 8T→CCZ (7-T) gate
-  identity, proved sorry-free from first principles.
-
-  ## What this file proves
-
-  The standard fault-tolerant way to realise a `CCZ` (and hence a
-  Toffoli, via `CCX = H_c · CCZ · H_c`) is to spend T-gates: the
-  diagonal phase of `CCZ` on a computational basis state `|abc⟩` is
-  `(-1)^{a∧b∧c}`, and this phase is produced by the **phase-polynomial**
-  of seven conditional `T`/`T†` rotations (one per nonempty parity of
-  the three inputs):
-
-      T_a · T_b · T_c · T†_{a⊕b} · T†_{b⊕c} · T†_{a⊕c} · T_{a⊕b⊕c}.
-
-  Writing `ω = e^{iπ/4}` (an 8th root of unity, the T phase), the net
-  phase on `|abc⟩` is `ω^{E(a,b,c)}` where
-
-      E(a,b,c) = [a]+[b]+[c] + 7[a⊕b] + 7[b⊕c] + 7[a⊕c] + [a⊕b⊕c]
-
-  (the `7` is `T† = ω⁻¹ = ω⁷`).  The content of the identity is the
-  **decidable** congruence
-
-      E(a,b,c) ≡ 4·[a∧b∧c]   (mod 8),
-
-  proved by `decide` over the 8 Boolean inputs, which gives
-  `ω^{E} = (ω⁴)^{[a∧b∧c]} = (-1)^{[a∧b∧c]}` — exactly the `CCZ` phase.
-
-  Headline results:
-  * `eightT_ccz_phase`  — the scalar phase-polynomial identity.
-  * `tDecompMat_eq_cczMat` — the matrix-level gate identity: the
-    diagonal unitary built from the seven T-phases equals the `CCZ`
-    matrix.
-
-  ## Honesty boundary
-
-  * This is the **gate-level unitary identity** for `CCZ`.  The `CNOT`
-    routing that physically computes the parities `a⊕b`, … into the
-    register (and uncomputes them) is the standard Clifford wrapper; on
-    the three data qubits the net unitary is exactly the diagonal phase
-    proved here, so no spurious phases remain.
-  * "8 T" vs "7 T": seven conditional rotations appear in the phase
-    polynomial; the *eighth* T is the catalyst / magic-state convention
-    used by distillation accounting (`Factory.EightTToCCZSpec`).  This
-    file proves the *phase identity*; the resource count is a separate,
-    already-modelled concern.
-  * Magic-state *distillation* correctness and the physical T-state are
-    NOT in scope here — this is the logical Clifford+T gate identity.
--/
 import FormalRV.Core.QuantumLib
+
+/-!
+# Phase-polynomial identity for CCZ from seven T rotations
+
+This module proves that the phase polynomial of seven conditional `T`/`T†` rotations, one on each
+nonempty parity of three bits, produces exactly the `CCZ` phase `(-1)^(a∧b∧c)`. With the T phase
+`ω = exp(iπ/4)` (`ω_pow_four`, `ω_pow_eight`), the exponent `tExp a b c` is congruent to `4·[a∧b∧c]`
+mod 8 (`tExp_mod_eight`, by `decide`), which gives the scalar identity `eightT_ccz_phase` and the
+matrix identity `tDecompMat_eq_cczMat`: the diagonal unitary of the seven T phases equals `cczMat`.
+Only the gate identity is proved; the CNOT routing that computes the parities, magic-state
+distillation and resource counts are not part of this module.
+
+The phase polynomial is `T_a · T_b · T_c · T†_{a⊕b} · T†_{b⊕c} · T†_{a⊕c} · T_{a⊕b⊕c}`, so on `|abc⟩` the
+net phase is `ω^E` with
+
+    E(a,b,c) = [a] + [b] + [c] + 7[a⊕b] + 7[b⊕c] + 7[a⊕c] + [a⊕b⊕c]      (T† = ω⁻¹ = ω⁷)
+
+and `E ≡ 4·[a∧b∧c] (mod 8)` gives `ω^E = (-1)^[a∧b∧c]`. A Toffoli follows as `CCX = H_c · CCZ · H_c`. Basis
+indices of `cczMat` are big-endian, `i = 4a + 2b + c` (`aOf`, `bOf`, `cOf`). The identity uses seven `T`/`T†`
+rotations; the "8T" of the name is the distillation-accounting convention, not part of this identity.
+-/
 
 namespace FormalRV.Framework.EightTToCCZ
 

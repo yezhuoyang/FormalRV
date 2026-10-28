@@ -2,9 +2,13 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareModularTableValue
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 
 /-!
-Extract the table obligations from the actual parsed top-level requirement.
-The only table supplied to the arithmetic interface is the program's pinned array;
-the four source quantifiers determine its block and entry indices.
+# The table clause of the parsed top-level requirement
+
+This module states the table clause of the parsed top-level `requires` of GE2021: the table arguments
+and entry expression (`tableArgs`, `entryExpr`), the clause `modularTableClause`, and its forms at the
+named widths `gS` and `LS` (`modularTableClauseAt`, `modularTableClauseNE`, `modularTableClauseNE_eq`).
+The only table supplied to the arithmetic interface is the program's pinned array; the four source
+quantifiers determine its block and entry indices.
 -/
 
 set_option autoImplicit false

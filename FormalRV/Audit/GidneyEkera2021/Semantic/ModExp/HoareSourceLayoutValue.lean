@@ -1,8 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.QParamSpec.Basis.Rail
 
-/-! Source-owned workspace expressions and their numeric values. These are
-ordinary expression-evaluator lemmas, independent of any quantum cell channel. -/
+/-!
+# Source workspace expressions and their values
+
+This module states the source-owned workspace expressions and their numeric values, as ordinary
+expression-evaluator lemmas independent of any quantum cell channel: the define table `definitions`, the
+widths `registerWidth` and `windowWidth`, and the zone stride (`zoneStrideBody`, `zone_definitions`,
+`zone_stride_value`).
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -40,16 +46,16 @@ theorem zone_stride_value (F we wm : Nat) (c : Ctx) (E M : SExpr)
   have hw : c1.lookupVar "wExp" = (we : ℂ) := by simp [c1, Ctx.lookupVar]
   have hm : c1.lookupVar "wMul" = (wm : ℂ) := by simp [c1, Ctx.lookupVar]
   have hs (f : Nat) : SExpr.evalF definitions f c1 windowWidth = ((we + wm : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ we wm (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hm)
+    evalF_add_nat _ _ _ _ _ we wm (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hm)
   have hl := ResourceProof.halfLo_value (F + 1) c1 windowWidth (we + wm) (hs (F + 1))
   have hh := ResourceProof.halfHi_value (F + 1) c1 windowWidth (we + wm) (hs (F + 1))
   change SExpr.evalF definitions (F + 2) c1 zoneStrideBody = _
-  exact valN_add _ _ _ _ _ (2 * (we + wm) + 2 ^ ((we + wm) / 2))
+  exact evalF_add_nat _ _ _ _ _ (2 * (we + wm) + 2 ^ ((we + wm) / 2))
     (2 ^ ((we + wm) - (we + wm) / 2))
-    (valN_add _ _ _ _ _ (2 * (we + wm)) (2 ^ ((we + wm) / 2))
-      (valN_mul _ _ _ _ _ 2 (we + wm) (valN_lit _ _ _ _) (hs (F + 2)))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hl))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hh)
+    (evalF_add_nat _ _ _ _ _ (2 * (we + wm)) (2 ^ ((we + wm) / 2))
+      (evalF_mul_nat _ _ _ _ _ 2 (we + wm) (evalF_lit_any _ _ _ _) (hs (F + 2)))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hl))
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hh)
 
 #verify_clean zone_definitions
 #verify_clean zone_stride_value

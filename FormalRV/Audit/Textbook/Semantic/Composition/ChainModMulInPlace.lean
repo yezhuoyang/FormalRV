@@ -1,42 +1,41 @@
-/-
-  FormalRV.Audit.Vanilla.ChainModMulInPlace —
-  ★★★★★★★★ **THE FIFTH LINK: `modMulConst(bits,N,a) ⨾ swapAccMult(bits) ⨾ modMulConst(bits,N,(N−ainv) mod N)`
-  IS THE `modMulInPlace` ROW — BY THE `modMulConst` ROW (TWICE) AND THE `swapAccMult` ROW.**
-
-  ── WHAT THIS IS ─────────────────────────────────────────────────────────────
-  `modMulInPlace_correct` (`Audit/Textbook/Proof.lean`) proves the `modMulInPlace` block for
-  `gateCom dim (modmult_inplace_candidate bits N a ainv)` by transplanting the `Arithmetic/`
-  state lemma `modmult_inplace_candidate_state_eq`.  It cites NOTHING about the `modMulConst`
-  or `swapAccMult` rows.
-
-  This file proves the SAME `(block, circuit)` obligation — `modMulInPlace_from_chain_gate` — from
-    • `modMulConst_from_chain`  (the `modMulConst` row, itself chained four links deep),
-    • `swapAccMult_correct`     (the `swapAccMult` row, a LEAF proved from its parse),
-    • `CellStep.seq`            (sequencing on cells) and `CellStep.ofCallCells` (the call rule),
-  and number lemmas about the two constants (`cst_pos_of_coprime`, `mip_uncompute`).
-
-  ── THE SHAPE ────────────────────────────────────────────────────────────────
-  The body is three calls on the WHOLE `modMulConst` layout `[0, 3·bits+3)`: wires `0,1,2`,
-  the odd band (accumulator), the even band (junk), the `u` band.  On cells:
-      mmCells bits 0 u  ─modMulConst(a)─▶  mmCells bits ((a·u) mod N) u
-                        ─swapAccMult────▶  mmCells bits u ((a·u) mod N)
-                        ─modMulConst(b)─▶  mmCells bits ((u + b·((a·u) mod N)) mod N) ((a·u) mod N)
-  with `b = (N − ainv) mod N`, and `mip_uncompute` says the last accumulator is `0` — because
-  `a·ainv ≡ 1 (mod N)` (the parsed `requires` of `modMulInPlace`).
-
-  ── ⚠ THE FINDING: THE CALLERS' `requires` DO NOT ENTAIL THE CALLEE'S ─────────
-  `modMulConst`'s parsed `requires` has the conjunct `∀ w < bits, 0 < (a·2^w) mod N` (the `if C = 0`
-  guard in the loop body needs it).  `modMulInPlace`'s parsed `requires` does NOT imply it: with
-  `a` a unit mod `N`, `(a·2^w) mod N = 0 ⟺ N ∣ 2^w ⟺ N = 2^j` for some `j ≤ w`, and `N = 2`,
-  `a = ainv = 1`, `bits = 2` satisfies every `modMulInPlace` conjunct.  So this row carries the
-  EXTRA hypothesis `hnp : ∀ j, N ≠ 2^j` (N odd suffices), from which BOTH constants' conjuncts
-  follow by `cst_pos_of_coprime`.  The legacy `modMulInPlace_correct` needs no such hypothesis —
-  its circuit lemma never runs through `modMulConst`'s spec.  `hnp` must be carried upward
-  (`modMulMCP`, `shor`) and surfaced at the top-level theorem.
-
-  Verify:  `LEAN_NUM_THREADS=2 lake build FormalRV.Audit.Vanilla.ChainModMulInPlace`
--/
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainModMulConst
+
+/-!
+# Textbook Shor: the `modMulInPlace` row from its three callee rows
+
+`modMulInPlace_correct` (`Proof`) proves the `modMulInPlace` block for
+`gateCom dim (modmult_inplace_candidate bits N a ainv)` by transplanting the state lemma
+`modmult_inplace_candidate_state_eq`, citing nothing about the `modMulConst` or `swapAccMult` rows. This
+module proves the same `(block, circuit)` obligation, `modMulInPlace_from_chain_gate` (with
+`modMulInPlace_from_chain` on the three lowered calls `inPlaceCom`), from `modMulConst_from_chain` (cited
+twice), the leaf row `swapAccMult_correct`, `CellStep.seq` and `CellStep.ofCallCells`, and number lemmas
+about the two constants (`cst_pos_of_coprime`, `mip_uncompute`).
+
+## The shape
+
+The body is three calls on the whole `modMulConst` layout `[0, 3·bits+3)`: wires `0, 1, 2`, the odd band
+(accumulator), the even band (junk) and the `u` band. On cells, with `b = (N − ainv) mod N`:
+
+```
+mmCells bits 0 u  ─modMulConst(a)─▶  mmCells bits ((a·u) mod N) u
+                  ─swapAccMult────▶  mmCells bits u ((a·u) mod N)
+                  ─modMulConst(b)─▶  mmCells bits ((u + b·((a·u) mod N)) mod N) ((a·u) mod N)
+```
+
+and `mip_uncompute` says the last accumulator is `0`, because `a·ainv ≡ 1 (mod N)` (the parsed `requires`
+of `modMulInPlace`).
+
+## The callers' `requires` do not entail the callee's
+
+`modMulConst`'s parsed `requires` has the conjunct `∀ w < bits, 0 < (a·2^w) mod N` (the `if C = 0` guard in
+the loop body needs it). `modMulInPlace`'s parsed `requires` does not imply it: with `a` a unit mod `N`,
+`(a·2^w) mod N = 0 ⟺ N ∣ 2^w ⟺ N = 2^j` for some `j ≤ w`, and `N = 2`, `a = ainv = 1`, `bits = 2` satisfies
+every `modMulInPlace` conjunct. This row therefore carries the extra hypothesis `hnp : ∀ j, N ≠ 2^j`
+(`N` odd suffices), from which both constants' conjuncts follow by `cst_pos_of_coprime`.
+`modMulInPlace_correct` needs no such hypothesis, since its circuit lemma never runs through
+`modMulConst`'s spec; `hnp` must be carried upward (`modMulMCP`, `shor`) and surfaced at the top-level
+theorem.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -50,11 +49,11 @@ open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §0  the arithmetic of the two constants -/
 
-/-- ★ the `modMulConst` conjunct `0 < (a·2^w) mod N` holds for a unit `a` iff `N` is not a power of
+/-- the `modMulConst` conjunct `0 < (a·2^w) mod N` holds for a unit `a` iff `N` is not a power of
     two — this is the hypothesis the callers' `requires` do not supply. -/
 theorem cst_pos_of_coprime (N a w : Nat) (hcop : Nat.Coprime a N)
     (hnp : ∀ j, N ≠ 2^j) : 0 < (a * 2^w) % N := by
@@ -97,7 +96,7 @@ theorem coprime_negInv (N a ainv : Nat) (hN0 : 0 < N) (h0 : 0 < ainv) (hle : ain
   exact (Nat.coprime_self_sub_left hle).mpr
     (coprime_inv_of_inv N a ainv (N_gt_one N a ainv hN0 hinv) hinv)
 
-/-- ★ the uncompute: `u + ((N − ainv) mod N)·((a·u) mod N) ≡ 0 (mod N)` when `a·ainv ≡ 1`. -/
+/-- the uncompute: `u + ((N − ainv) mod N)·((a·u) mod N) ≡ 0 (mod N)` when `a·ainv ≡ 1`. -/
 theorem mip_uncompute (N a ainv u : Nat) (hN0 : 0 < N) (hle : ainv ≤ N)
     (hinv : (a * ainv) % N = 1) (hu : u < N) :
     (u + ((N - ainv) % N) * ((a * u) % N)) % N = 0 := by
@@ -128,7 +127,7 @@ theorem mip_uncompute (N a ainv u : Nat) (hN0 : 0 < N) (hle : ainv ≤ N)
 
 /-- the lowered `swapAccMult(bits)` body (`swapAccMult_lower_G`). -/
 noncomputable def swapLoop (dim bits : Nat) : BaseCom dim :=
-  (List.range bits).foldl (fun acc s => Com.useq acc (swapCom dim (saA s) (saB bits s))) Com.cskip
+  (List.range bits).foldl (fun acc s => Com.useq acc (QftInv.swp dim (saA s) (saB bits s))) Com.cskip
 
 theorem swapLoop_eq_gateCom (dim bits : Nat) :
     swapLoop dim bits = gateCom dim (modmult_swap_acc_mult bits) := by
@@ -217,9 +216,9 @@ theorem mm0_cells (F : Nat) (cc : Ctx) (bits ju : Nat) (val : SExpr)
   have hn := valN_var shDefs F cc "bits" bits hnc
   rw [mcW0]
   simp only [writerCells_tensor]
-  rw [cellsEq_ketConst_one shDefs F cc false _ 0 (wires_one_q shDefs F cc _ 0 (valN_lit _ _ _ _)),
-      cellsEq_ketConst_one shDefs F cc false _ 1 (wires_one_q shDefs F cc _ 1 (valN_lit _ _ _ _)),
-      cellsEq_ketConst_one shDefs F cc false _ 2 (wires_one_q shDefs F cc _ 2 (valN_lit _ _ _ _)),
+  rw [cellsEq_ketConst_one shDefs F cc false _ 0 (wires_one_q shDefs F cc _ 0 (evalF_lit_any _ _ _ _)),
+      cellsEq_ketConst_one shDefs F cc false _ 1 (wires_one_q shDefs F cc _ 1 (evalF_lit_any _ _ _ _)),
+      cellsEq_ketConst_one shDefs F cc false _ 2 (wires_one_q shDefs F cc _ 2 (evalF_lit_any _ _ _ _)),
       cellsEq_ketConst_stride shDefs F cc false _ 3 2 bits (wires_mc_odd shDefs F cc bits hn hb1),
       cellsEq_ketConst_stride shDefs F cc false _ 4 2 bits (wires_mc_even shDefs F cc bits hn hb1),
       cellsEq_ketE_stride shDefs F cc _ _ (2*bits+3) 1 bits ju (wires_mc_u shDefs F cc bits hn) hval]
@@ -234,9 +233,9 @@ theorem sa_cells (F : Nat) (cc : Ctx) (bits w1 w2 : Nat) (x y : SExpr)
   have hb0 : 0 < bits := hb1
   rw [saW]
   simp only [writerCells_tensor]
-  rw [cellsEq_ketConst_one shDefs F cc false _ 0 (wires_one_q shDefs F cc _ 0 (valN_lit _ _ _ _)),
-      cellsEq_ketConst_one shDefs F cc false _ 1 (wires_one_q shDefs F cc _ 1 (valN_lit _ _ _ _)),
-      cellsEq_ketConst_one shDefs F cc false _ 2 (wires_one_q shDefs F cc _ 2 (valN_lit _ _ _ _)),
+  rw [cellsEq_ketConst_one shDefs F cc false _ 0 (wires_one_q shDefs F cc _ 0 (evalF_lit_any _ _ _ _)),
+      cellsEq_ketConst_one shDefs F cc false _ 1 (wires_one_q shDefs F cc _ 1 (evalF_lit_any _ _ _ _)),
+      cellsEq_ketConst_one shDefs F cc false _ 2 (wires_one_q shDefs F cc _ 2 (evalF_lit_any _ _ _ _)),
       cellsEq_ketE_stride shDefs F cc _ _ 3 2 bits w1 (wires_saOdd F cc bits hb0 hn) hx,
       cellsEq_ketConst_stride shDefs F cc false _ 4 2 bits (wires_saEven F cc bits hb0 hn),
       cellsEq_ketE_stride shDefs F cc _ _ (2*bits+3) 1 bits w2 (wires_saAcc F cc bits hn) hy]
@@ -244,7 +243,7 @@ theorem sa_cells (F : Nat) (cc : Ctx) (bits w1 w2 : Nat) (x y : SExpr)
 
 /-! ## §4  the full-window call step on `mmCells` -/
 
-/-- ★ a callee that sees the WHOLE layout: the window is `[0, 3·bits+3)`, the callee's pre-cells
+/-- a callee that sees the WHOLE layout: the window is `[0, 3·bits+3)`, the callee's pre-cells
     are the caller's cells, and nothing rides as frame (`hpostF` is vacuous). -/
 theorem step_mmFull (dim : Nat) (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (bits : Nat)
@@ -263,9 +262,9 @@ theorem step_mmFull (dim : Nat) (C : BaseCom dim) (π : BasisFn → BasisFn)
     (fun p hp hw =>
       absurd ⟨Nat.zero_le _, mmCells_dim bits v' u' (3*bits + 3) (le_refl _) p hp⟩ hw)
 
-/-! ## §5  THE LINKS — each call from its callee's row -/
+/-! ## §5  The links — each call from its callee's row -/
 
-/-- ★★★ a `modMulConst(bits, N, A)` call on the caller's cells, BY THE `modMulConst` ROW
+/-- a `modMulConst(bits, N, A)` call on the caller's cells, BY THE `modMulConst` ROW
     (`modMulConst_from_chain`): accumulator `v ↦ (v + A·u) mod N`, `u` band unchanged. -/
 theorem modMulConst_link (F : Nat) (cc : Ctx) (dim bits N A u v : Nat)
     (hb1 : 1 ≤ bits) (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits)
@@ -286,7 +285,7 @@ theorem modMulConst_link (F : Nat) (cc : Ctx) (dim bits N A u v : Nat)
     (modMulConst_from_chain F ccK dim bits N A hncK hNcK hacK hb1 hN0 h2N hcst hdim)
   rw [modMulConst_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs F ccK (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hncK))]
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hncK))]
     exact hu
   have hv' : v < toN (SExpr.evalF shDefs F (ccK.withVar "u" ((u : Nat) : ℂ)) (SExpr.var "N")) := by
     rw [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.withVar, Ctx.lookupVar] using hNcK))]
@@ -310,8 +309,8 @@ theorem modMulConst_link (F : Nat) (cc : Ctx) (dim bits N A u v : Nat)
     (valN_toN (valN_var shDefs F cc3 "v" v hvc3)) hnc3 huc3 hb1
   have hEc := mm_cells F cc3 bits u ((v + A*u) % N) mcEnsE
     (valN_toN (valN_mod _ _ _ _ _ (v + A*u) N
-      (valN_add _ _ _ _ _ v (A*u) (valN_var _ _ _ _ _ hvc3)
-        (valN_mul _ _ _ _ _ A u (valN_var _ _ _ _ _ hac3) (valN_var _ _ _ _ _ huc3)))
+      (evalF_add_nat _ _ _ _ _ v (A*u) (valN_var _ _ _ _ _ hvc3)
+        (evalF_mul_nat _ _ _ _ _ A u (valN_var _ _ _ _ _ hac3) (valN_var _ _ _ _ _ huc3)))
       (valN_var _ _ _ _ _ hNc3) hN0)) hnc3 huc3 hb1
   rw [hEc] at hm'
   have hm'' := hm' (mmCells_dim bits _ u dim hdim)
@@ -321,7 +320,7 @@ theorem modMulConst_link (F : Nat) (cc : Ctx) (dim bits N A u v : Nat)
   exact basisOf_meets shDefs F cc3 (mcWv (.var "v")) rfl
     (by rw [hAc]; exact mmCells_consistent bits v u) (fun _ => false)
 
-/-- ★★★ a `swapAccMult(bits)` call on the caller's cells, BY THE `swapAccMult` ROW
+/-- a `swapAccMult(bits)` call on the caller's cells, BY THE `swapAccMult` ROW
     (`swapAccMult_correct`, a leaf proved from its parse): the odd band and the `u` band trade. -/
 theorem swapAccMult_link (F : Nat) (cc : Ctx) (dim bits u v : Nat)
     (hb1 : 1 ≤ bits) (hdim : 4*bits + 3 ≤ dim)
@@ -339,11 +338,11 @@ theorem swapAccMult_link (F : Nat) (cc : Ctx) (dim bits u v : Nat)
     swapAccMult_assumes rfl rfl swapAccMult_ensures rfl rfl hpair hrow
   rw [swapAccMult_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs F ccK (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hncK))]
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hncK))]
     exact hu
   have hv' : v < toN (SExpr.evalF shDefs F (ccK.withVar "u" ((u : Nat) : ℂ))
       (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hncK)))]
     exact hv
   set cc3 := (ccK.withVar "u" ((u : Nat) : ℂ)).withVar "v" ((v : Nat) : ℂ) with hcc3
@@ -372,17 +371,17 @@ theorem swapAccMult_link (F : Nat) (cc : Ctx) (dim bits u v : Nat)
   exact basisOf_meets shDefs F cc3 (saW (.var "v") (.var "u")) rfl
     (by rw [hAc]; exact mmCells_consistent bits v u) (fun _ => false)
 
-/-! ## §6  THE ROW — `modMulInPlace` from the three callees' rows -/
+/-! ## §6  The row — `modMulInPlace` from the three callees' rows -/
 
-/-- ★★★★★★ **`modMulInPlace` FROM THE CHAIN.**  Same block as `modMulInPlace_correct`, the circuit
+/-- **`modMulInPlace` FROM THE CHAIN.**  Same block as `modMulInPlace_correct`, the circuit
     written as the three lowered calls (`inPlaceCom`); the proof cites `modMulConst_from_chain`
     twice and `swapAccMult_correct` once through `CellStep.seq`, the number lemma `mip_uncompute`,
     and NOTHING about the stages' circuits beyond their locality and well-typedness.
 
-    ⚠ `hnp : ∀ j, N ≠ 2^j` is NOT a conjunct of the parsed `requires` — it is what the callee
+    `hnp : ∀ j, N ≠ 2^j` is NOT a conjunct of the parsed `requires` — it is what the callee
     `modMulConst`'s conjunct `∀ w < bits, 0 < (a·2^w) mod N` needs and the caller does not supply
-    (see the file header).  `hinv0 : 0 < ainv` is implied by `hinv` but is taken as a hypothesis
-    to keep the number lemmas simple. -/
+    (see the module docstring's section on the callers' `requires`).  `hinv0 : 0 < ainv` is
+    implied by `hinv` but is taken as a hypothesis to keep the number lemmas simple. -/
 theorem modMulInPlace_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hac : c.lookupVar "a" = (a : ℂ))
@@ -408,7 +407,7 @@ theorem modMulInPlace_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
   have hens : toN (SExpr.evalF shDefs F cc
       (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N"))) = (a * ju) % N :=
     valN_toN (valN_mod _ _ _ _ _ (a*ju) N
-      (valN_mul _ _ _ _ _ a ju (valN_var _ _ _ _ _ hac') (valN_var _ _ _ _ _ huc'))
+      (evalF_mul_nat _ _ _ _ _ a ju (valN_var _ _ _ _ _ hac') (valN_var _ _ _ _ _ huc'))
       (valN_var _ _ _ _ _ hNc') hN0)
   show (∀ p ∈ writerCells shDefs F cc (mcW0 (.var "u")), p.1 < dim)
     ∧ Consistent (writerCells shDefs F cc (mcW0 (.var "u")))
@@ -444,7 +443,7 @@ theorem modMulInPlace_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
   show CellStep dim (Com.useq _ (Com.useq _ _)) _ _
   exact CellStep.seq h1 (CellStep.seq h2 h3)
 
-/-- ★★★★★★ the same statement as `modMulInPlace_correct` — the circuit is
+/-- the same statement as `modMulInPlace_correct` — the circuit is
     `gateCom dim (modmult_inplace_candidate bits N a ainv)` — proved from the chain. -/
 theorem modMulInPlace_from_chain_gate (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))

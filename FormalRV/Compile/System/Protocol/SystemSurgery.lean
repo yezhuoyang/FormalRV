@@ -4,15 +4,22 @@ import FormalRV.Compile.System.Protocol.SystemControlled
 import FormalRV.QParamSpecSys.Execution.Protocol
 
 /-!
-Translation validation of a physical canonical-product surgery on one addressed data block.
-Every actual instruction must tokenize. Only named routes and releases are quantum-neutral;
-their timing and ownership are checked by the resource certificate on the same trace. Reset,
-preparation, ordered controlled gates, signs, measurement destinations and both decoders remain.
-Candidate parsing is followed by an independent exact-spine check.
+# Translation validation of physical canonical-product surgery
 
-This boundary supports one scalar-addressed parent block with ordered CSS checks. It does not
-infer a decoder's corrected values, certify noise suppression, or silently replace a physical
-backend's preparation/measurement/routing contracts. The output is the final pair's XOR.
+This module validates a physical canonical-product surgery on one addressed data block. Every actual
+instruction must tokenize (`tokenOf`, `tokenize`, `annotationsValid`); only named routes and releases
+are quantum-neutral (`Token.neutral`), and their timing and ownership are checked by the resource
+certificate on the same trace. Reset, preparation, ordered controlled gates, signs, measurement
+destinations and both decoders remain. Candidate parsing (`decodeChecks`, `decode`) is followed by an
+independent exact-spine check (`decodeChecks_exact`, `decodeChecks_of_tokens`, `decode_exact_spine`).
+`check` compares the decoded view with the source code's `Layout` (`sourceLayout`, `matchesSource`,
+`SourceMatch`) and is sound by `check_sound`.
+
+## Scope
+
+This boundary supports one scalar-addressed parent block with ordered CSS checks. It does not infer a
+decoder's corrected values, certify noise suppression, or silently replace a physical backend's
+preparation/measurement/routing contracts. The output is the final pair's XOR (`outcomePair`).
 -/
 
 namespace FormalRV.Compile.SystemSurgery

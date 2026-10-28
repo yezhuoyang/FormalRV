@@ -5,9 +5,9 @@
 **Unparked.** On 2026-09-29 the user approved the XOR-combined unlookup and asked for every open
 gap to be closed, so the Lean side and the GE2021 source change are going ahead.
 
-- **Lean infrastructure: installed 2026-09-29 18:27.** The scripts are in `compiler/_scratch/parity_lean`
-  (patch scripts `p27`–`p60`, hash-checked `install.py`): 126 patched files and 3 new modules; the
-  pre-install copies are in `pre_install_backup/`. Before the install, a scratch mirror compiled the
+- **Lean infrastructure: installed 2026-09-29 18:27.** The install applied scratch patch scripts
+  (`p27`–`p60`, through a hash-checked install script): 126 patched files and 3 new modules.
+  Before the install, a scratch mirror compiled the
   critical path (622 modules) and the wider affected set (1,090 modules), with no new failure.
   - A kernel check (`test/GeArtifact.lean`) reproduces a parity GE2021 `.qppm` from its `.prog`
     by `qppm_kernel_rfl`, using only the axioms [propext, Classical.choice, Quot.sound].
@@ -22,7 +22,7 @@ gap to be closed, so the Lean side and the GE2021 source change are going ahead.
   - Admission (`GroundAdmit`) accepts a parity body that is one X, CX or CZ on wires distinct
     from the records and from the parity wire.
 - **GE2021 source change: one combined switch, owned by the GE2021 semantics session
-  (formalrv-3c).** The §3 edit (`compiler/_scratch/unlookup/apply_parity_canonical.py`,
+  (formalrv-3c).** The §3 edit (a scratch patch script,
   additive: `maskedPhaseFlips` stays) is staged together with the one-address-zone layout edit.
   The switch lands with its re-proved rows, after the Lean install.
 - **Measured in scratch, provisional:** 18.4 days with parity, 17.5 days with `--opt grid-layers`

@@ -1,22 +1,23 @@
-/-
-  FormalRV.PauliRotation.Gadgets.ModularAdderGidney
-  ─────────────────────────────────────────────────
-  THE GIDNEY-PIPELINE MODULAR ADDER family — `(x + c) mod N` built on the
-  patched Gidney adder (verified but STANDALONE; the live Shor path uses the
-  Cuccaro pipeline, `ModularAdderCuccaro.lean`) — compiled to Pauli
-  rotations (`GateBridge.lean`): the constant add/sub primitives, the
-  flag-conditional add, and the full clean + controlled modular adders.
-
-  Count shapes follow the family's `bits = n + 2` / `n + 1` statements.
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
 import FormalRV.Arithmetic.ModularAdder.Gidney.TimeCount
+
+/-!
+# Gidney-pipeline modular adders compiled to Pauli rotations
+
+This module compiles to Pauli rotations, through `GateBridge`, the modular-adder family built on
+the patched Gidney adder: the constant add and subtract primitives (`gidneyAddConstRot`,
+`gidneySubConstRot`), the flag-conditional add (`gidneyCondAddRot`), the clean modular adder
+`(x + c) mod N` (`gidneyModAddRot`) and its controlled form (`gidneyCtrlModAddRot`). Each has a
+`_countPi8` T-count theorem whose shape follows the family's `bits = n + 2` or `n + 1` statements,
+and `gidneyAddConstRot_denote_2` is a correctness instance. The Shor path uses the Cuccaro
+pipeline of `ModularAdderCuccaro` instead.
+-/
 
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1. Constant add / subtract on the patched adder. -/
 

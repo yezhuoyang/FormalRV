@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.MulInPlace
 
+/-!
+# Record-index binders and the states a full-state `assumes` admits
+
+This module handles a row that opens with a bounded binder read only by its `outcomes` (the record index
+of a fair-coin claim): its `Block` is the α-row at each value of the binder (`block_idx`). It also shows
+that a state meeting a full-state `assumes` column is that column's superposition (`fullKet_state`,
+`fullKet_holds`), with the reindexing lemmas `wordKet_reindex` and `fibres_of_maps`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 

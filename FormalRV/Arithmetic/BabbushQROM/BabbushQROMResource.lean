@@ -1,25 +1,19 @@
-/-
-  FormalRV.Arithmetic.BabbushQROM.BabbushQROMResource
-  ────────────────────────────────────────────────────
-  Resource accounting + well-typedness for the Babbush QROM read gadget.
-
-  PRIMARY DELIVERABLE:
-    `babbushQROMRead_toffoliCount : toffoliCount (babbushQROMRead …) = 2^nAddr − 1`
-
-  The count is INDEPENDENT of the table `T` and of `nWord` — leaf word-copies
-  are `CX` (Toffoli-free), so the entire Toffoli budget is the `2^nAddr − 1`
-  internal `CCX` split nodes of the shared selection tree.  This is the number
-  that welds to GE2021 / babbush2018's paper claim of `2^nAddr` Toffoli.
-
-  The count bridges to `Gate.tcount` via the shared
-  `FormalRV.Shor.WindowedCircuit.toffoliCount = tcount / 7` API (anti-cheat: NO
-  paper-local counter, NO ℚ formula).
--/
 import FormalRV.Arithmetic.BabbushQROM.BabbushQROMDef
 import FormalRV.Arithmetic.Windowed.WindowedCircuit
 import FormalRV.Verifier.ProofGate
 
-namespace FormalRV.BQAlgo.BabbushQROM
+/-!
+# Toffoli count and well-typedness of the Babbush QROM read
+
+This module proves the resource count and well-typedness of the Babbush QROM read `babbushQROMRead`.
+The headline `babbushQROMRead_toffoliCount` gives `toffoliCount (babbushQROMRead ...) = 2^nAddr - 1`,
+independent of the table `T` and of `nWord`, because the leaf word copies are Toffoli-free CX gates
+(`tcount_leafCopy`) and the tree has one `CCX` per internal node (`tcount_qromTree`, `nodeCount_eq`); the
+count goes through the shared `toffoliCount = tcount / 7` API. It also defines the wire-layout validity
+structure `Layout` and proves `babbushQROMRead_wellTyped` from it via `wellTyped_qromTree`.
+-/
+
+namespace FormalRV.Arithmetic.BabbushQROM
 
 open FormalRV.Framework
 open FormalRV.Framework.Gate
@@ -92,7 +86,7 @@ theorem tcount_qromTree (addr word anc : Nat → Nat) (nWord : Nat) (T : Nat →
     show 7 + (0 + (0 + (7 * nodeCount e + 7 * nodeCount e))) = 7 * (1 + 2 * nodeCount e)
     ring
 
-/-! ## PRIMARY DELIVERABLE: the `2^nAddr − 1` Toffoli count -/
+/-! ## The `2^nAddr − 1` Toffoli count -/
 
 /-- The raw T-count of the read: `7 · (2^nAddr − 1)`. -/
 theorem tcount_babbushQROMRead (nAddr nWord : Nat) (addr word anc : Nat → Nat)
@@ -102,7 +96,7 @@ theorem tcount_babbushQROMRead (nAddr nWord : Nat) (addr word anc : Nat → Nat)
         = 7 * (2 ^ nAddr - 1)
   rw [tcount_qromTree addr word anc nWord T nAddr (nAddr - 1) 0 root 0, nodeCount_eq]
 
-/-- **★ PRIMARY DELIVERABLE — the Babbush QROM read has `2^nAddr − 1` Toffoli.**
+/-- **The Babbush QROM read has `2^nAddr − 1` Toffoli.**
     Bridges to `Gate.tcount` via the shared `toffoliCount = tcount / 7` API
     (`FormalRV.Shor.WindowedCircuit.toffoliCount`).  Independent of `T`,
     `nWord`, and all wire placements: the shared selection tree has exactly
@@ -232,9 +226,9 @@ theorem wellTyped_qromTree (nAddr nWord dim : Nat) (addr word anc : Nat → Nat)
         have : base + 1 ≠ s := by omega
         exact this (L.hanc_inj (base+1) s hc0_used hs_used h)
 
-/-! ## PRIMARY DELIVERABLE #2: well-typedness of the read -/
+/-! ## Well-typedness of the read -/
 
-/-- **★ Well-typedness of the Babbush QROM read** — the obligation the
+/-- **Well-typedness of the Babbush QROM read** — the obligation the
     `uc_eval_toUCom_acts_on_basis` bridge needs.  Follows from `Layout`. -/
 theorem babbushQROMRead_wellTyped (nAddr nWord dim : Nat) (addr word anc : Nat → Nat)
     (root : Nat) (T : Nat → Nat) (hn : 0 < nAddr)
@@ -265,4 +259,4 @@ example (addr word anc : Nat → Nat) (root : Nat) (T : Nat → Nat) :
     toffoliCount (babbushQROMRead 10 8 addr word anc root T) = 1023 := by
   rw [babbushQROMRead_toffoliCount]; norm_num
 
-end FormalRV.BQAlgo.BabbushQROM
+end FormalRV.Arithmetic.BabbushQROM

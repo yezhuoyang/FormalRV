@@ -19,7 +19,7 @@ you prove it, and how does a reviewer tell mechanically that you did.
 | candidate | covers reversible arithmetic | covers QFT (`H`,`Rz`) | covers measurement (`measure`,`cif`) | verdict |
 |---|---|---|---|---|
 | `Circ.toGate?` → `Gate` | **yes** | **no** (`GateLang.lean:1039`) | **no** (`:1039`) | **helper + proved projection** |
-| `Circ.toBaseCom` → `BaseCom` | yes | yes | yes | **★ CANONICAL** |
+| `Circ.toBaseCom` → `BaseCom` | yes | yes | yes | **CANONICAL** |
 | `Circ.elab` → `List Instr` | yes (as data) | yes (as data) | yes (as data) | **DELETE — zero consumers** |
 
 `Circ.toGate?` returns `none` on `.H`, `.Rz`, `.measure`, `.cif`, `.call`, `.prim`, `.inv`
@@ -39,7 +39,7 @@ Two independent facts, both shipped:
    `match b.toGate? env aenv with … some (Com.embedU (Gate.toUCom dim (gateShift off g')))`.
    The allowlist already tags it `CANONICAL-HELPER` for this reason.
 
-2. **★ THE BRIDGE ALREADY EXISTS AND IS PROVED.** The earlier claim that `Gate`-level results were
+2. **THE BRIDGE ALREADY EXISTS AND IS PROVED.** The earlier claim that `Gate`-level results were
    stranded is refuted by
    `FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`:
 
@@ -79,9 +79,8 @@ Two independent facts, both shipped:
 > and gains a second, documented role: *the reversible-classical projection of the canonical
 > lowering*, reached by `straightLine_collapses`. Nothing already proved on `Gate` is reproved.
 > `Circ.toGate` and `Circ.toGate!` remain **LEGACY** — they are the *total* variants, and totality
-> is the vacuity generator, not the `Gate` IR. ⚠ **CORRECTION 2026-08-13:** only `toGate!` was
-> retirable (zero consumers; deleted). `Circ.toGate` has **174 code uses in 19 live files** — see
-> the re-graded §E.
+> is the vacuity generator, not the `Gate` IR. **CORRECTION 2026-08-13:** only `toGate!` was
+> retirable (zero consumers; deleted). `Circ.toGate` remains in use and is a migration, not a deletion.
 
 ### 0.3 `Circ.elab` — ✅ DELETED 2026-08-13. It had zero consumers. (Analysis below stands.)
 
@@ -119,7 +118,7 @@ call sites across four modules in the root build closure (`GidneyWeld.lean`, `GE
 `GidneyWeld.cmp:191` uses `a.length`/`b.length`/`a[i]?`, `Gidney2025Direct.xzOn:3605` uses
 `l.zip (Instr.X 0 :: l)`. Their four allowlist entries stay `LEGACY` and stay out of the proof path.
 
-⚠ Deleting `Elaborate.lean` also deletes `Circ.measSlots` (`:111`), `Circ.cifRecoheres` (`:176`) and
+Deleting `Elaborate.lean` also deletes `Circ.measSlots` (`:111`), `Circ.cifRecoheres` (`:176`) and
 `Circ.cifSlotSafe` (`:198`), which have zero theorems and only `#guard`s. If `measSlots` is wanted,
 restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose already.
 
@@ -138,7 +137,7 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
    There were two, and `FormalRV/QParam/Unitary.lean:174` (`comUnitary_eq_some_iff`) proves they are
    one function on one fragment. `NORM.md` §3's warning paragraph must be deleted.
 
-3. **"42 allowlisted rails." — It is 41.** `python scripts/checks/check_semantics_rails.py` today:
+3. **"42 allowlisted rails." — It is 41.** `python3 scripts/checks/check_semantics_rails.py` today:
    `2273 modules, 500 in the Circ closure, 41 rails detected, 41 allowlisted`, **EXIT=0**.
    Breakdown: 2 `CANONICAL`, 1 `CANONICAL-HELPER`, 38 `LEGACY`. `ALLOWLIST_BUDGET` is still 42, so
    there is one slot of headroom that should be closed to 41.
@@ -202,12 +201,12 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
 ### The one-call entry points
 
 ```lean
--- ★ CORRECTNESS, unitary fragment.  Lang/Unitary.lean:295.  elab ⨟ toBaseCom ⨟ comUnitary.
+-- CORRECTNESS, unitary fragment.  Lang/Unitary.lean:295.  elab ⨟ toBaseCom ⨟ comUnitary.
 noncomputable def circUnitary? (dim : Nat) (c : Circ)
     (env : VarEnv := []) (off : Nat := 0) (genv : GadgetEnv := []) (aenv : ArrEnv := [])
     (fuel : Nat := depth c) : Option (BaseUCom dim)
 
--- ★ RESOURCE.  Lang/Unitary.lean:700.  Fuel default is 0 — DELIBERATELY the opposite (see §D).
+-- RESOURCE.  Lang/Unitary.lean:700.  Fuel default is 0 — DELIBERATELY the opposite (see §D).
 def circCostSym? (c : Circ) (env : VarEnv := []) (genv : GadgetEnv := []) (aenv : ArrEnv := [])
     (fuel : Nat := 0) : Option CostExpr
 ```
@@ -231,7 +230,7 @@ groundness guard ❷ is needed for a different reason than people assume; see §
 not make `Circ.instantiate` partial.**
 
 ```lean
-/-- ★ THE CANONICAL LAYER-1 ENTRY POINT.  `some` iff elaboration actually FINISHED. -/
+/-- THE CANONICAL LAYER-1 ENTRY POINT.  `some` iff elaboration actually FINISHED. -/
 def elabG (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (c : Circ) : Option Circ :=
   let c' := elabAt genv aenv fuel env c
   if isGround c' then some c' else none
@@ -253,7 +252,7 @@ It does **not** primarily buy fuel-starvation detection, and saying so would be 
 `toBaseCom!` (the wrapper that turned that refusal into a theorem about the identity) was deleted
 today. What `elabG` buys is three things the guard set cannot give:
 
-1. **★ ENVIRONMENT INDEPENDENCE — the load-bearing one.** A ground circuit's indices are all `.lit`,
+1. **ENVIRONMENT INDEPENDENCE — the load-bearing one.** A ground circuit's indices are all `.lit`,
    so `GExpr.eval` ignores both environments. Therefore (gap **M2**)
 
    ```lean
@@ -297,7 +296,7 @@ Layering permits it: `Lang/Elab.lean` imports only `GateLang` + `ProofGate`, so 
 with the adapter column. The eight per-stage `rfl`s at `IdealQFT/Semantics.lean:291-307` extend at
 the same cost — `isGround` is one extra structural traversal.
 
-⚠ One honest asymmetry: `isGround` **accepts** `.prim` with literal args (`Elab.lean:337`), where the
+One honest asymmetry: `isGround` **accepts** `.prim` with literal args (`Elab.lean:337`), where the
 guard set refuses it twice over. So the strengthened conjunction is the right object; neither
 conjunct subsumes the other.
 
@@ -454,64 +453,8 @@ computed. Non-vacuity controls: `control_forRange_touches_twelve` `:404` /
 `rot`, `meas`) with no layering, and there is no `Circ → layers` function in the tree. A depth entry
 point cannot be a wrapper over `costSymN`: it needs a schedule, and a schedule needs `Circ.wires` per
 node plus a disjointness/`Nodup` rule. `WiresFootprint` supplies the wire side; the layering does
-not exist. ⚠ `SPEC_NORM.md` §4 makes depth mandatory in every `R` line, so **every R-spec in the tree
+not exist. `SPEC_NORM.md` §4 makes depth mandatory in every `R` line, so **every R-spec in the tree
 is currently incomplete on its depth clause**.
-
----
-
-## §E. WHAT THE PATH RETIRES
-
-⚠ **EXECUTED / RE-GRADED 2026-08-13.** Now: **39** allowlist entries, checker EXIT=0,
-`ALLOWLIST_BUDGET = 39` (budget lowered to the exact count — the free slot is gone, so a new rail
-is a violation the moment it is written). Tier 0 and half of Tier 1 landed; the OTHER half was
-**refuted by a comment-stripped census** and is re-graded below. Retirement counts in this file
-were produced by a grep that could not tell a docstring from code; the census script is
-`scratchpad/refcheck.py` (strips `--` and nested `/- -/`, preserves line numbers).
-
-### TIER 0 — ✅ DONE (1 entry, −1)
-
-| entry | outcome |
-|---|---|
-| `Elaborate::Circ.elab` | ✅ **DELETED** 2026-08-13, with `Elaborate.Instr`, `Instr.operands/shiftQ/rev?`, `optAll`, `elab_H_band` and its §5.1/§5.2 guards. `elab_H_band` is superseded by `Ex1_ParallelH` (same ∀-base band statement, and it REACHES A STATE: `hBandCom_makes_uniform`). ⚠ The file was **NOT** deleted: `Circ.measSlots` and `Circ.cifSlotSafe` (the `cif`-re-coherence guard, with positive AND negative controls) live there, return `List Nat`/`Bool`, are not rails, and were not licensed. `Elaborate.lean` is now `git add`-ed and **imported from `FormalRV.lean`**, so its 12 `#guard`s run in CI for the first time. |
-
-### TIER 1 — ⚠ ONE DONE, THREE REFUTED (was "4 entries, small migration")
-
-| entry | re-graded verdict (census 2026-08-13) |
-|---|---|
-| `GateLang::Circ.toGate!` | ✅ **DELETED**, −1. Census found **1** hit repo-wide: its own definition. "6 files" was doc-comment noise. |
-| `GateLang::Circ.toGate` | ❌ **REFUTED — NOT retirable, and the count was wrong.** **174 CODE uses in 19 live files**, not "28 files" of prose: `CircGateBridge.applyNat_eq_toGate` (28), `ProgramAdapters/Equiv` (48), `Descent/CtrlElim` (44), `GE2021/QROM/LeafBridge` (12), the Coset/Runway/Adder anchors, `LibraryAnchor`, `SpecTransplant`, `Descent/OracleFaithful`. This is a **migration**, not a deletion — and `Ex4_CtrlInvEmbed` §A.1's five refutation theorems must therefore SURVIVE, since they refute a rail that is still live. |
-| `DenoteU::denoteU` | ❌ **REFUTED — `circUnitary?` does NOT cover it.** `denoteU` is not a plain `Circ → BaseUCom` extractor: it is the Shor-skeleton reading (`matchShorProgram` / `splitMeasure` / Born sum) that the **vanilla capstone chain runs on**. Deleting it breaks `VanillaFactoring.denoteFactorU` → `shorProgram_factors_N` (★ "the FROZEN PROGRAM factors N"), `VanillaRelaxed.shorProgram_succeedsU_relaxed` / `shorProgram_succeeds_at_15` (★ the odd-modulus canary), and `VanillaManifest.vanillaManifest_holds` / `_witness` — all `#verify_clean`-gated. |
-| `DenoteU::denoteProbU` | ❌ **REFUTED — same chain.** 59 code hits in 4 files; 3 of them outside `DenoteU.lean`. What `circUnitary?` retires is the *missing `Com → BaseUCom` extractor* that was `denoteU`'s excuse for existing — not `denoteU`'s Shor-specific scoring. The honest replacement is: restate the vanilla capstones on `circUnitary?`, THEN delete. That work is not done. |
-
-### TIER 2 — retirable by MERGE, blocked on a named lemma or a named decision (11 entries)
-
-`Circ.applyNat`, `Circ.denote`, `Circ.runAt`, `Circ.runOn`, `Circ.runOn?`, `Circ.runOnC`, `dSem`,
-`dSemR`, `toEGate`, `toBaseComFF`, `forRangeChannel`.
-
-* `applyNat` (79 files) is subsumed by `straightLine_collapses` + `uc_eval_toUCom_acts_on_basis`.
-  Large but mechanical.
-* ⚠ **The `runAt` family is BLOCKED on a design decision, not on a proof.** `runAt` does **not**
-  shift a classical slot under `.embed`; `toBaseCom` **does** — same program, slot **2** vs address
-  **7**, proved in `FormalRV/Shor/ProgramAdapters/SignedSlotConvention.lean`
-  (`the_two_rails_name_the_same_conditional_differently:89`,
-  `the_frozen_program_is_in_the_hazard_zone:117` — the frozen program has four non-zero embeds).
-  `Ex4_CtrlInvEmbed` §C.4-§C.6 adjudicates: **shift both; `runAt` is the wrong one.** Until that
-  adjudication is executed in code, retiring `runAt` moves a proved divergence rather than closing
-  it.
-* `dSem`/`dSemR`/`toEGate`/`toBaseComFF` are the measured/record column; they need gap **M8** (a
-  measured one-call entry point) before there is anywhere for them to go.
-
-### TIER 3 — the path CANNOT retire these (22 entries)
-
-| group | entries | why not |
-|---|---|---|
-| PPM / lattice surgery | 13 (`toPPM?`, `toPPMI?`, `toPPMH?`, `toPPMNE?`, `lower`, `lowerPooled`, `oldRoute`, `newRoute`, `rots?`, `rotsI?`, `rotsH?`, `toPPMSym`, `toPPMSymN`) | owner: *"we only care about LOGIC level semantics, not lowering to PPM"*. Different concern; listed so they cannot grow. |
-| other program IRs | 2 (`lowerCirc`, `circuitToCainXuLProg`) | system / qLDPC layers, below the logic level. |
-| weld harnesses | 4 (`flatC`, `ours`, `oursG`, `oursP`) | ~40 live call sites in four root-closure modules, and they genuinely need flatness (`length`, `[i]?`, `zip`). Keep as a **test** column, never a proof rail. |
-| probability rails | 3 (`denoteShorProgram`, `denoteFactorU`, `progOutcomeDist`) | `progOutcomeDist` is already built ON `toBaseCom` and is closest to canonical; the other two are syntactic-skeleton matchers that would need their own specs first. |
-
-**Net: 38 LEGACY → 22 achievable floor**, of which 1 is free today, 4 are cheap, and 11 are a real
-programme with one blocking adjudication.
 
 ---
 
@@ -521,7 +464,7 @@ Mechanical. A reviewer runs these; no judgement required.
 
 **Automatic (already wired into CI):**
 
-- [ ] `python scripts/checks/check_semantics_rails.py` exits **0**. It fails the build on any new
+- [ ] `python3 scripts/checks/check_semantics_rails.py` exits **0**. It fails the build on any new
       `Circ → semantics` function, on a structure field of that shape, and on an untyped alias.
 - [ ] `#verify_clean` on **every** deliverable, at the bottom of the file. No `sorry`, no project
       `axiom`, no `sorryAx` in the transitive closure.
@@ -633,7 +576,7 @@ theorem circUnitary?_isSome_of_source' {dim : Nat} (c : Circ) (env off genv aenv
     (hl : lowerReady (elabAt genv aenv fuel env c) = true) :
     (circUnitary? dim c env off genv aenv fuel).isSome = true
 ```
-⚠ `lowerReady`'s `.ctrl` arm admits only `.Rz` bodies (`ctrlRz`, `CircBaseComBridge.lean:357`), so
+`lowerReady`'s `.ctrl` arm admits only `.Rz` bodies (`ctrlRz`, `CircBaseComBridge.lean:357`), so
 this covers the phase-ladder shape but not a general controlled gadget. Widening `lowerReady`'s
 `.ctrl` arm to "`toGate?`-able and `ctrlBy`-able" is noted as a local change at
 `CircBaseComBridge.lean:694-696`.

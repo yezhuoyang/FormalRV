@@ -52,24 +52,14 @@ borrowed inputs remains invalid. Initial memory and classical state must follow 
 mapping; merely enlarging an input-data declaration does not prove unchanged physical occupancy.
 Quantum channel correctness and runtime guard service accounting require their own proofs.
 
-Reproduce from the repository root:
+`lake build FormalRV.Targets.Examples` checks the transformation and the inputs. Reproduce the fixtures
+from the repository root:
 
 ```sh
 lake build FormalRV.Examples.FrameTraversal.Inputs
 lake env lean --run scripts/emitters/export_frame_traversal.lean
-python -m unittest ftq_vm.test_frame_traversal
+python3 -m unittest ftq_vm.test_frame_traversal
 dune runtest --root ftq_vm/ocaml
-```
-
-The final VM suite passes 321 tests. Build and audit logs are under
-`compiler/_scratch/resource-review/frame-traversal-*`.
-
-## Check this example
-
-From the repository root:
-
-```sh
-python -m unittest ftq_vm.test_frame_traversal
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

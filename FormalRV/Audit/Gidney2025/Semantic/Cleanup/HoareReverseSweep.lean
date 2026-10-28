@@ -1,9 +1,16 @@
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseSource
 
-/-! The complete parsed reverse sweep, with its whole clean-record band in the source.
-The maintained measured-adder loop theorem supplies the implementation; the common support
-adapter lifts it to arbitrary caller matrices. Relative phases across data binders remain outside
-this support contract. -/
+/-!
+# Parsed reverse sweep with its clean-record band
+
+This module proves the complete parsed reverse sweep, with its whole clean-record band in the source. The
+maintained measured-adder loop theorem supplies the implementation and the common support adapter lifts
+it to arbitrary caller matrices: `block` proves the row for the result word `result`, `call_lower` lowers
+the actual source call to the maintained reverse command at every admitted width, and `parsed_all` covers
+arbitrary source parameters, with the width condition derived from the parsed guard.
+`recursive_source_coverage` resolves every call inside the reverse core to an explicit state row at its
+arity. Relative phases across data binders remain outside this support contract.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -60,11 +67,11 @@ theorem result_value (F J x : Nat) (c : Ctx)
       ((J+1 : Nat) : ℂ) := by
     intro f
     simpa using valN_sub maDefs f c _ _ (J+2) 1
-      (valN_var _ _ _ _ _ hn) (valN_lit _ _ _ _) (by omega)
+      (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) (by omega)
   have hn2 : ∀ f, SExpr.evalF maDefs f c (.sub (.var "n") (.lit 2)) = (J : ℂ) := by
     intro f
     simpa using valN_sub maDefs f c _ _ (J+2) 2
-      (valN_var _ _ _ _ _ hn) (valN_lit _ _ _ _) (by omega)
+      (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) (by omega)
   have hlast : SExpr.evalF maDefs (F+2*J+8) c
       (.app "vMLast" [.sub (.var "n") (.lit 1), .var "x"]) =
       (vMLastNat (J+1) x : ℂ) := by
@@ -116,8 +123,8 @@ theorem range_cells (F n x : Nat) (c : Ctx) (e : SExpr)
     writerCells gDefs F c (.ketE e band) = cells (3*n) x := by
   have hw : Band.wires gDefs F c band = strideWires 0 1 (3*n) := by
     simpa only [band, Nat.sub_zero] using wires_range_q gDefs F c (.lit 0)
-      (.mul (.lit 3) (.var "n")) 0 (3*n) (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (.mul (.lit 3) (.var "n")) 0 (3*n) (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   simpa only [cells, Nat.one_mul, Nat.zero_add] using
     cellsEq_ketE_stride gDefs F c e band 0 1 (3*n) x hw (valN_toN hx)
 
@@ -142,7 +149,7 @@ theorem block (F : Nat) (c : Ctx) (dim J cb : Nat)
   have hw := wires_range_q gDefs (F+2*J+10) cc (.var "cb")
     (.add (.var "cb") (.var "n")) cb (cb+(J+2))
     (valN_var _ _ _ _ _ hb)
-    (valN_add _ _ _ _ _ cb (J+2) (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hn))
+    (evalF_add_nat _ _ _ _ _ cb (J+2) (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hn))
   have hz : writerCells gDefs (F+2*J+10) cc
       (.ketConst false (.range .q (.var "cb") (.add (.var "cb") (.var "n")))) =
       zeroBandCells cb (J+2) := by

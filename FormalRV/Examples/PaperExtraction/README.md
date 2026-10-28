@@ -6,7 +6,7 @@ Saved calculations and test totals describe their recorded fixtures. Re-run the
 targeted checks after input changes; they are not a fresh whole-suite verdict.
 
 These fixtures use the actual `Rules2.compile` entry point, with an explicit machine and
-independent gadget/program contracts. `compiler/test/paper_extraction.ml` builds the source
+independent gadget/program contracts. `compiler/tools/paper_extraction.ml` builds the source
 and outputs. The declared code is an illustrative Surface [[9,1,3]] component. It does not
 stand in for the distinct code families or full workloads of the three papers.
 This is local compiler evidence, not universal compiler correctness or a paper theorem.
@@ -48,7 +48,7 @@ test their physical aliasing. Overlapping actual arguments are rejected by admis
 From the repository root:
 
 ```powershell
-python -m unittest ftq_vm.test_current_paper_extraction
+python3 -m unittest ftq_vm.test_current_paper_extraction
 python -X utf8 scripts/vm_audits/audit_current_paper_extraction.py
 ```
 

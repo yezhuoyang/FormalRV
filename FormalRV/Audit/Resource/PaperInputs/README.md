@@ -23,15 +23,14 @@ For example, two components may each fit a machine separately but exceed its dec
 | [LP24 / BB18](components/CainXu2026Codes/README.md) | Actual code constructions and their protection limits |
 | [GE2021 input history](GE2021/README.md) | Dated preparation, capacity and execution-input investigations |
 | [Architecture profiles](profiles.json) | Source-backed roles and parameters, not complete machine certificates |
-| [Earlier resource-status report](OCAML_RESOURCE_STATUS.md) | Historical component/protocol scope |
 
 ## Reproduce a catalog check
 
 From the repository root:
 
 ```powershell
-python scripts/vm_audits/audit_paper_architectures.py --output compiler/_scratch/paper-readiness-20261007.json
-python scripts/vm_audits/audit_cainxu_code_blocks.py --help
+python3 scripts/vm_audits/audit_paper_architectures.py --output compiler/_scratch/paper-readiness-20261007.json
+python3 scripts/vm_audits/audit_cainxu_code_blocks.py --help
 ```
 
 The architecture checker returns a failure status when its selected compilation inputs are incomplete. That result concerns the catalog's exact inputs, not every later paper-root candidate. Inspect each audit tool's options before regenerating evidence.

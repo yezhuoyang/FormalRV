@@ -1,5 +1,12 @@
 import FormalRV.Compile.Admission.QecGlobalCapacity
 
+/-!
+# QEC file with a captured scalar formal
+
+This module holds, as data, the QEC file `captured` exported by `compiler/test/global_capacity.ml`, in
+which the R1 capture bug changes only the unused scalar formal; all other fields coincide.
+-/
+
 namespace FormalRV.Examples.GlobalCapacity.Before
 
 -- The actual R1 bug changes only the unused scalar formal; all other fields coincide.

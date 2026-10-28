@@ -1,5 +1,6 @@
 import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.TopColumn
+import FormalRV.Audit.Zhou2025.Semantic.Composition.Lower
 
 /-!
 # The Toffoli count of the authored Zhou et al. 2025 program
@@ -28,6 +29,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.Audit.GidneyEkera2021
+open FormalRV.Audit.Zhou2025.Driver (zWidth)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (hadamardsCost toffLookupAddN cosetPrepLowCost)
 open GERunway
 open FormalRV.Audit.Zhou2025.Semantic
@@ -35,10 +37,7 @@ open CxGenvCongr (callNames)
 
 /-! ## The driver, as the file writes it -/
 
-/-- `min(wExp, nA + ehL - m*wExp)`, the size of window `m`. -/
-def winE : GExpr :=
-  .ifLt (.var "wExp") (.sub (.add (.var "nA") (.var "ehL")) (.mul (.var "m") (.var "wExp")))
-    (.var "wExp") (.sub (.add (.var "nA") (.var "ehL")) (.mul (.var "m") (.var "wExp")))
+/- The size of window `m`, `min(wExp, nA + ehL - m*wExp)`, is `Driver.zWidth`. -/
 
 /-- The record slot of bit `i` of window `m`. -/
 def slotE (cbE : GExpr) : GExpr :=
@@ -57,7 +56,7 @@ def cellBody (cbE : GExpr) : Circ :=
 
 /-- One exponent window: Hadamards, the two-pass multiplication, the readout cells. -/
 def windowBody (cbE : GExpr) : Circ :=
-  Circ.seq (Circ.call "hadamards" [.var "expWire", winE] (MapExpr.gen (.var "#i")))
+  Circ.seq (Circ.call "hadamards" [.var "expWire", zWidth] (MapExpr.gen (.var "#i")))
     (Circ.seq
       (Circ.call "gMultiplicationRwLoaded"
         [.var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen",
@@ -65,7 +64,7 @@ def windowBody (cbE : GExpr) : Circ :=
          .var "m", .var "numWin", .var "numWinMul", .var "tSize", .var "ctrl",
          .add cbE (.mul (.var "m") (.var "windowRecords"))]
         (MapExpr.gen (.var "#i")))
-      (Circ.forRange "i" (.lit 0) winE (cellBody cbE)))
+      (Circ.forRange "i" (.lit 0) zWidth (cellBody cbE)))
 
 def zhBody (cbE : GExpr) : Circ :=
   Circ.seq
@@ -79,7 +78,7 @@ def zhBody (cbE : GExpr) : Circ :=
       (Circ.seq (Circ.X (.var "ctrl"))
         (Circ.forRange "m" (.lit 0) (.var "numMults") (windowBody cbE))))
 
-/-- ★ The parsed driver is `zhBody` over its one formal: a pin, so an edit of the file moves it. -/
+/-- The parsed driver is `zhBody` over its one formal: a pin, so an edit of the file moves it. -/
 theorem zhRecycled_defines :
     ∃ d : GadgetDef, GadgetEnv.find zhGadgets "zhRecycled" = some d
       ∧ d.params = ["cb"] ∧ d.body = zhBody (.var "cb") :=
@@ -179,8 +178,8 @@ theorem window_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : Stri
   have ev : ∀ s, "m" ≠ s → s ≠ "dim" → (GExpr.var s).eval E aenv = v s :=
     fun s hs hd => by rw [hE, var_under "m" s _ env aenv hs]; exact hargs s hd
   have evm : (GExpr.var "m").eval E aenv = k := by rw [hE, var_self]; omega
-  have hwin : winE.eval E aenv = min (v "wExp") (v "nA" + v "ehL" - k * v "wExp") := by
-    simp only [winE, GExpr.eval_ifLt, GExpr.eval_sub, GExpr.eval_add, GExpr.eval_mul]
+  have hwin : zWidth.eval E aenv = min (v "wExp") (v "nA" + v "ehL" - k * v "wExp") := by
+    simp only [zWidth, GExpr.eval_ifLt, GExpr.eval_sub, GExpr.eval_add, GExpr.eval_mul]
     rw [ev "wExp" (by decide) (by decide), ev "nA" (by decide) (by decide),
       ev "ehL" (by decide) (by decide), evm]
     split_ifs with h <;> omega
@@ -225,7 +224,7 @@ theorem window_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : Stri
       omega
 
 set_option maxHeartbeats 4000000 in
-/-- ★ The inlined driver prices to `zhCost` at every parameter point. -/
+/-- The inlined driver prices to `zhCost` at every parameter point. -/
 theorem zhBody_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     (tT : Nat → Nat) (cbE : GExpr)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
@@ -264,7 +263,7 @@ theorem zhBody_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : Stri
       exact window_elab_cost (f + 1) env lenv aenv v tT cbE k hargs hTT hw2
 
 set_option maxHeartbeats 4000000 in
-/-- ★★ **The parsed call `zhRecycled(cb)` prices to `zhCost`**, in the Zhou program's own gadget
+/-- **The parsed call `zhRecycled(cb)` prices to `zhCost`**, in the Zhou program's own gadget
 table, at every parameter point: the call is inlined, its body is moved to GE2021's table by
 `zhou_arithmetic_elab`, and every statement is priced by GE2021's lemmas. -/
 theorem zhRecycled_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)
@@ -296,7 +295,7 @@ private theorem prepRwCost_toff (b cm N Ninv k G : Nat) :
     (prepRwCost b cm N Ninv k G).toff = toffPrepN b cm G := by
   simp [prepRwCost, cosetPrepLowCost, insAllCost, cost_add_eq, toffPrepN]
 
-/-- ★ The Toffoli field is the source's `define`s: two preparations and `numMults` two-pass
+/-- The Toffoli field is the source's `define`s: two preparations and `numMults` two-pass
 multiplications, nothing from the Hadamards or the readout cells. -/
 theorem zhCost_toff (v : String → Nat) (tT : Nat → Nat)
     (hnw : (v "numWinMul" - 1) * v "wMul"
@@ -337,7 +336,7 @@ theorem zhCost_toff_at_table_two (v : String → Nat) (tT : Nat → Nat) (hv : T
   rw [zhCost_toff v tT (by rw [h1, h3, h4, h6, h10]; decide), h1, h2, h3, h4, h5, h6, h9, h10]
   decide
 
-/-- ★★★ **At Table II's point the parsed source has 6,902,206,416 Toffolis**, against the paper's
+/-- **At Table II's point the parsed source has 6,902,206,416 Toffolis**, against the paper's
 stated `3 × 10⁹` CCZ (Sec. 3.6): in any environment whose names read Table II's values, the
 elaborated call `zhRecycled(cb)` of the parsed file prices, and its Toffoli field is that number. -/
 theorem zhou_toffoli_at_table_two (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : String → Nat)

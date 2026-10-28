@@ -1,9 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRun3
 
 /-!
-★★★ The framed `gApproxModexp` row holds at its body's lowering: the `assumes` family is the
-clean input family, the mask, the prime loop and the tail carry it through their own framed rows,
-and once every record is forgotten the state is the `ensures` family.
+# Framed approximate modexp row at its body's lowering
+
+This module proves the framed `gApproxModexp` row at its body's lowering `aCmd` (the mask, the prime
+loop and the tail, in the parsed order). The `assumes` family is the clean input family
+(`a_in_density`); the mask, the prime loop and the tail carry it through their own framed rows; and once
+every record is forgotten the state is the `ensures` family (`a_out_density`, `a_rest`). `a_blockAt`
+proves the row at one context from its callees' rows, and `a_block` and `a_row` give the block and the row
+at the body's lowering from the callees' parsed rows.
 -/
 
 set_option autoImplicit false
@@ -24,7 +29,7 @@ open FormalRV.QParamSpec.BasisForget (mem_restWires)
 open ResourceProof (gDefs)
 open OnePrimeFramed (pW)
 open PrimesFramed (pre PT mem_PT pR loopC pFuel)
-open TailFramed (tR)
+open TailFramed (tR tamp)
 open HoareTailRow (tailWidth)
 open ScatterBandFramed (wire)
 open FormalRV.QParam.Ex1W (hBandComW)
@@ -58,11 +63,11 @@ theorem a_in_names :
 theorem a_in_density :
     Ket.toVec gDefs (aFuel F u) c (u "dim") famIn *
         (Ket.toVec gDefs (aFuel F u) c (u "dim") famIn)ᴴ =
-      superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0) := by
+      superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labA u x.1 x.2 0 0) := by
   have L := a_lay F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_facts _ (aFuel_two F u) c u hu hr
   rw [famIn_vector _ c u hu, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact ain_basis _ (aFuel_two F u) c u hu L p4 p10 p13 x ((mem_A0 u x).mp hx).1
 
 include hT in
@@ -75,7 +80,7 @@ theorem a_out_density :
   have L := a_lay F c u hu hr
   obtain ⟨p4, p10, p13, -⟩ := a_facts _ (aFuel_two F u) c u hu hr
   rw [famOut_vector _ c u hu, ← superOf_eq_ket]
-  refine HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ ?_)
+  refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   exact aout_basis _ (aFuel_two F u) c TB u hu hT L p4 p10 p13 x
     (by unfold aFuel pFuel OnePrimeFramed.ovh; omega) ((mem_PT u x).mp hx).1
 
@@ -111,10 +116,10 @@ theorem a_rest (q : Nat) (hq : q ∈ tR (tv u) ++ (pR u ++ [])) :
   · exact this.2 h
 
 include ht hb hT in
-/-- ★★ the framed `gApproxModexp` row at one context, from its callees' rows -/
+/-- the framed `gApproxModexp` row at one context, from its callees' rows -/
 theorem a_blockAt : BlockAt arow gDefs (aFuel F u) c (u "dim") (aCmd TB u aenv tb) := by
   intro ρ hρ
-  have hin : ρ = superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u x.1 x.2 0 0) := by
+  have hin : ρ = superOf (u "dim") (A0 u) (tamp c u) (fun x ↦ labA u x.1 x.2 0 0) := by
     have h' := hρ
     unfold AssertionHolds at h'
     rw [arow_assumes] at h'
@@ -139,7 +144,7 @@ theorem a_blockAt : BlockAt arow gDefs (aFuel F u) c (u "dim") (aCmd TB u aenv t
 
 end row
 
-/-- ★★ the framed `gApproxModexp` block at its body's lowering -/
+/-- the framed `gApproxModexp` block at its body's lowering -/
 theorem a_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -151,7 +156,7 @@ theorem a_block (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : A
   exact a_blockAt F _ TB u aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hu s)
     (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT hr
 
-/-- ★★★ the framed `gApproxModexp` row at its body's lowering, from its callees' parsed rows -/
+/-- the framed `gApproxModexp` row at its body's lowering, from its callees' parsed rows -/
 theorem a_row (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))

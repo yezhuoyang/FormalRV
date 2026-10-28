@@ -2,9 +2,18 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
 import FormalRV.QParam.ExE_Loops
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeStepAdmission
+import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold
 
-/-! The canonical prime-loop body lowers to the same ascending fold used by
-Hoare.Triple.range and Hoare.Triple.marginal_range. No second loop is introduced. -/
+/-!
+# Lowering of the canonical prime-loop body
+
+This module shows that the canonical prime-loop body lowers to the same ascending fold used by
+`Hoare.Triple.range` and `Hoare.Triple.marginal_range`; no second loop is introduced.
+`BasisMxLCFold.comAsc_eq_foldl` identifies the ascending command representation with the Hoare loop fold, `body_lower` elaborates each
+required cell as the source call at its loop index, and `parsed_call_lower` resolves the source-named
+`gPrimes` call to that fold through the checked gadget binding.
+-/
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 400000
@@ -91,15 +100,6 @@ theorem step_lowering_eq (fuel : Nat) (env : VarEnv) (aenv : ArrEnv) (v : String
   simp only [List.map_cons, List.map_nil, step_arguments_eval env aenv v hv hD hcl ha i]
   rfl
 
-/-- The existing ascending command representation is the canonical Hoare loop fold. -/
-theorem comAsc_eq_fold {dim : Nat} (cell : Nat → BaseCom dim) (n : Nat) :
-    ExE.comAsc cell n =
-      (List.range n).foldl (fun C k ↦ Com.useq C (cell k)) Com.cskip := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [ExE.comAsc, List.range_succ, List.foldl_append,
-      List.foldl_cons, List.foldl_nil, ih]
-
 /-- Each required cell is the actual source call elaborated at its loop index.
 Only executed indices require a successful lowering; empty loops are included. -/
 theorem body_lower (fuel dim n : Nat) (env : VarEnv) (aenv : ArrEnv) (cb : GExpr)
@@ -111,7 +111,7 @@ theorem body_lower (fuel dim n : Nat) (env : VarEnv) (aenv : ArrEnv) (cb : GExpr
       some ((List.range n).foldl (fun C k ↦ Com.useq C (cell k)) Com.cskip) := by
   rw [body_shape, elab_forRange, hn]
   simp only [show (GExpr.lit 0).eval env aenv = 0 from rfl, Nat.sub_zero, Nat.zero_add]
-  rw [← comAsc_eq_fold]
+  rw [← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv env 0 _ cell n hcell
 
 /-- The source-named gPrimes call resolves to that fold, using the checked gadget binding.
@@ -135,7 +135,6 @@ theorem parsed_call_lower (fuel dim n : Nat) (env : VarEnv) (aenv : ArrEnv) (cb 
 #verify_clean record_width_eval
 #verify_clean step_arguments_eval
 #verify_clean step_lowering_eq
-#verify_clean comAsc_eq_fold
 #verify_clean body_lower
 #verify_clean parsed_call_lower
 end FormalRV.Audit.Gidney2025.HoarePrimeLoopLowering

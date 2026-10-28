@@ -1,37 +1,36 @@
-/-
-  FormalRV.Audit.PlacementFixesRecords —
-  ★★★★★★★★ **A PLACEMENT ADDRESSES QUBITS. IT MUST NOT MOVE A RECORD SLOT.**
-
-  ⚠⚠⚠ **THE DEFECT, AS IT STOOD UNTIL 2026-08-31.**  `Circ.place`'s `measure` and `cif` arms read
-
-      | m, .measure q c => match m.apply q, m.apply c with …      -- BOTH mapped
-      | m, .cif c b     => match m.apply c, Circ.place m b with … -- slot mapped
-
-  so `@ shift(d)` moved a gadget's RECORD SLOTS by `d` as well as its wires.  That is the same
-  corruption the neighbouring `Rz` arm already refuses in writing — *"`k` IS NOT A WIRE.  The
-  rotation index is a parameter slot; mapping it is the `Rz 5 8`-instead-of-`Rz 5 3` corruption a
-  slot-blind traversal produces."*  A record slot is not a wire either.
-
-  ── WHY IT WAS WRONG, AND NOT MERELY A CONVENTION ─────────────────────────────
-  1. **The record namespace is GLOBAL.**  `EmbedIsAMap.lean`'s own table shows `Circ.toBaseCom`
-     (canonical), `Circ.runAt` and `Circ.denote` ALL leave the record unshifted under an `embed`.
-     `Circ.place` was the only rail that moved it — which is precisely why
-     `embed o b ≡ place (shift o) b` needed a `RecordFree b` side condition.
-  2. **A gadget's record base is a PARAMETER.**  `Gidney2025.prog` §9.6: *"a gadget's record
-     base is SUPPLIED BY THE CALLER"*.  It therefore arrives already in the caller's absolute
-     frame, and shifting it again double-counts.
-  3. **The consequence was live.**  `Gidney2025.prog:732` places `gidneyModAddBackRec` — which
-     both `measure`s and reads `when c[…]` — under `@ shift(helpBase)`.  Its records landed at
-     `helpBase + cb + …`; the unit's own `c:` band declares `cb + …`.
-
-  ── WHAT THIS FILE IS ─────────────────────────────────────────────────────────
-  The fix lives in `GateLang.lean`.  This file is the ENFORCEMENT: build-gated theorems that the
-  record index is untouched, on both arms, at an ARBITRARY map — so the old behaviour cannot come
-  back silently.  §3 is a concrete regression control at numerals.
--/
 import FormalRV.QParam.GateLang
 import FormalRV.QParamSpec.Parser
 import FormalRV.Verifier.ProofGate
+
+/-!
+# A placement moves qubit wires and never record slots
+
+This module enforces, at an arbitrary map, that `Circ.place` leaves record indices untouched: a placed
+measurement keeps its record slot (`place_measure_fixes_record`, `placed_measure_slot_is_unchanged`), a
+placed `when c[…]` keeps its slot (`place_cif_fixes_slot`, `placed_cif_slot_is_unchanged`), while a `ctrl`
+index is a qubit wire and still moves (`place_ctrl_still_maps_its_wire`). `shift7_fixes_the_slot` and
+`shift7_fixes_the_cif_slot` are a concrete regression control at numerals. `place_preserves_recWrites`
+and `place_preserves_recReads` state the invariant over every map and every circuit, and
+`the_invariant_is_not_vacuous` shows on one term that the wires move while the slots do not. The rule
+itself is implemented in `GateLang`; this module is its build-gated enforcement.
+
+## Why record slots must not move
+
+- A record slot is not a wire, just as the rotation index of the `Rz` arm is a parameter slot and not a
+  wire; mapping it is the same corruption a slot-blind traversal produces.
+- The record namespace is global. `Circ.toBaseCom`, `Circ.runAt` and `Circ.denote` all leave the record
+  unshifted under an `embed` (see `EmbedIsAMap`); a placement that moved records would need a
+  `RecordFree` side condition for `embed o b ≡ place (shift o) b`.
+- A gadget's record base is a parameter supplied by the caller, so it arrives already in the caller's
+  absolute frame; shifting it again double-counts. A measuring gadget placed under `@ shift(helpBase)`
+  declares its record band as `cb + …`; moving its records would land them at `helpBase + cb + …`.
+
+## The invariant
+
+`recWrites` and `recReads` are the parser's own traversals (`QParamSpec/Parser.lean`), the ones `checkFile`
+uses to enforce single-assignment slot numbering. The invariant is stated over them rather than over a
+private copy, so it constrains the function the checker trusts.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -40,26 +39,26 @@ namespace FormalRV.Audit.PlacementFixesRecords
 
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1  THE TWO ARMS, AT AN ARBITRARY MAP. -/
+/-! ## §1  The two arms, at an arbitrary map. -/
 
-/-- ★★★★★★ **A PLACED MEASUREMENT KEEPS ITS RECORD SLOT.**  Only the measured WIRE moves. -/
+/-- **A PLACED MEASUREMENT KEEPS ITS RECORD SLOT.**  Only the measured WIRE moves. -/
 theorem place_measure_fixes_record (m : MapExpr) (q c : GExpr) :
     Circ.place m (.measure q c) = (m.apply q).map (fun q' => .measure q' c) := rfl
 
-/-- ★★★★★★ **A PLACED `when c[…]` KEEPS ITS SLOT.**  Only the body is placed. -/
+/-- **A PLACED `when c[…]` KEEPS ITS SLOT.**  Only the body is placed. -/
 theorem place_cif_fixes_slot (m : MapExpr) (c : GExpr) (b : Circ) :
     Circ.place m (.cif c b) = (Circ.place m b).map (fun b' => .cif c b') := rfl
 
-/-- ★★★ …and a `ctrl` is NOT the same case: its index IS a qubit wire, so it still moves. -/
+/-- …and a `ctrl` is NOT the same case: its index IS a qubit wire, so it still moves. -/
 theorem place_ctrl_still_maps_its_wire (m : MapExpr) (c : GExpr) (b : Circ) :
     Circ.place m (.ctrl c b)
       = match m.apply c, Circ.place m b with
         | some c', some b' => some (.ctrl c' b')
         | _,       _       => none := rfl
 
-/-! ## §2  THE RECORD INDEX IS LITERALLY THE ONE THAT WAS WRITTEN.
+/-! ## §2  The record index is literally the one that was written.
 
-⚠ Stated as an extraction rather than an equation on the whole node, so it cannot be satisfied by a
+Stated as an extraction rather than an equation on the whole node, so it cannot be satisfied by a
 map that happens to be the identity at that point. -/
 
 theorem placed_measure_slot_is_unchanged (m : MapExpr) (q c : GExpr) (r : Circ)
@@ -82,27 +81,27 @@ theorem placed_cif_slot_is_unchanged (m : MapExpr) (c : GExpr) (b r : Circ)
       rw [hb] at h
       exact ⟨b', by simpa using h.symm⟩
 
-/-! ## §3  ⚠⚠ THE REGRESSION CONTROL, AT NUMERALS.
+/-! ## §3  The regression control, at numerals.
 
 If the old arms ever come back, THIS goes red: under `shift 7` the measured wire moves from `2` to
 `9` and the record slot stays at `3`.  The old code produced `c[10]`. -/
 
-/-- the `@ shift(7)` map.  ⚠ `MapExpr.apply` substitutes SYMBOLICALLY — it returns a `GExpr`, not a
+/-- the `@ shift(7)` map.  `MapExpr.apply` substitutes SYMBOLICALLY — it returns a `GExpr`, not a
 numeral — so a control must not guess the arithmetic normal form; it must pin the SLOT. -/
 def shift7 : MapExpr := .gen ((GExpr.lit 7).add (GExpr.var idxVar))
 
-/-- ★★★ **THE SLOT SURVIVES A REAL SHIFT.**  Whatever the wire becomes, the record index is still
+/-- **THE SLOT SURVIVES A REAL SHIFT.**  Whatever the wire becomes, the record index is still
 the `GExpr.lit 3` that was written. -/
 theorem shift7_fixes_the_slot :
     ∃ q', Circ.place shift7 (.measure (.lit 2) (.lit 3)) = some (.measure q' (.lit 3)) :=
   ⟨_, rfl⟩
 
-/-- ★★★ and the same for a `when c[…]`: the guard is untouched, only the body is placed. -/
+/-- and the same for a `when c[…]`: the guard is untouched, only the body is placed. -/
 theorem shift7_fixes_the_cif_slot :
     ∃ b', Circ.place shift7 (.cif (.lit 3) (.X (.lit 2))) = some (.cif (.lit 3) b') :=
   ⟨_, rfl⟩
 
-/-! ## §4  ⚠⚠⚠ THE PROJECT-WIDE INVARIANT — ∀ MAPS, ∀ CIRCUITS.
+/-! ## §4  The project-wide invariant — ∀ maps, ∀ circuits.
 
 §1–§3 are about one node and one shift.  A defect that returns in a DIFFERENT arm — a new
 constructor, a loop body, a placed `call` — would slip past all of them.  This section states the
@@ -110,12 +109,12 @@ rule once, over every map and every circuit in the language, so there is no arm 
 
 `recWrites` and `recReads` are the PARSER's own traversals (`QParamSpec/Parser.lean`), the ones
 `checkFile` uses to enforce single-assignment slot numbering.  They are used here rather than a
-private copy, so this invariant constrains the very function the checker trusts.  ⚠ Both had to
+private copy, so this invariant constrains the very function the checker trusts.  Both had to
 lose `partial` to be inducted on; nothing about what they return changed. -/
 
 open Exercise.Parser (recWrites recReads)
 
-/-- ★★★★★★★★ **NO PLACEMENT, ANYWHERE, CHANGES THE SLOTS A CIRCUIT WRITES.**
+/-- **NO PLACEMENT, ANYWHERE, CHANGES THE SLOTS A CIRCUIT WRITES.**
 
 Universally quantified over the map and the circuit — so this covers every `@ shift(…)`, every
 `@ map(…)`, and every gadget in every `.prog` in the tree at once, including the ones not yet
@@ -154,7 +153,7 @@ theorem place_preserves_recWrites :
                                            | some d' => rw [ha, hc, hd] at h
                                                         simp only [Option.some.injEq] at h
                                                         subst h; rfl
-  -- ★★★ THE ARM THE FIX IS ABOUT: the slot `c` is carried through UNMAPPED, so both sides are `[c]`.
+  -- THE ARM THE FIX IS ABOUT: the slot `c` is carried through UNMAPPED, so both sides are `[c]`.
   | measure q c => intro m b' h; rw [Circ.place] at h
                    cases hq : m.apply q with
                    | none => rw [hq] at h; exact absurd h (by simp)
@@ -190,7 +189,7 @@ theorem place_preserves_recWrites :
                                  | some bd' => rw [hc, hb] at h
                                                simp only [Option.some.injEq] at h; subst h
                                                exact ih m bd' hb
-  -- ⚠ `place` CONSUMES an `embed`, so the placed term has no `embed` node — but `recWrites` sees
+  -- `place` CONSUMES an `embed`, so the placed term has no `embed` node — but `recWrites` sees
   --   through one anyway, so the two sides still agree.  The IH is at the COMPOSED map.
   | embed o bd ih => intro m b' h; rw [Circ.place] at h
                      cases hm : m.comp (MapExpr.shift o) with
@@ -233,7 +232,7 @@ theorem place_preserves_recWrites :
                                              simp only [Option.map, Option.some.injEq] at h; subst h
                                              exact ih m bd' hb
 
-/-- ★★★★★★★★ **…AND NONE CHANGES THE SLOTS IT READS.**  The `cif` twin of the theorem above: every
+/-- **…AND NONE CHANGES THE SLOTS IT READS.**  The `cif` twin of the theorem above: every
 `when c[k]:` in a placed circuit guards on the same `k` it guarded on before. -/
 theorem place_preserves_recReads :
     ∀ (b : Circ) (m : MapExpr) (b' : Circ), Circ.place m b = some b' → recReads b' = recReads b := by
@@ -280,7 +279,7 @@ theorem place_preserves_recReads :
                    | none => rw [hp] at h; exact absurd h (by simp)
                    | some p' => rw [hp] at h
                                 simp only [Option.map, Option.some.injEq] at h; subst h; rfl
-  -- ★★★ THE ARM THE FIX IS ABOUT ON THE READ SIDE: the guard `c` is carried through UNMAPPED.
+  -- THE ARM THE FIX IS ABOUT ON THE READ SIDE: the guard `c` is carried through UNMAPPED.
   | cif c bd ih => intro m b' h; rw [Circ.place] at h
                    cases hb : Circ.place m bd with
                    | none => rw [hb] at h; exact absurd h (by simp)
@@ -288,7 +287,7 @@ theorem place_preserves_recReads :
                                  simp only [Option.map, Option.some.injEq] at h; subst h
                                  show c :: recReads bd' = c :: recReads bd
                                  rw [ih m bd' hb]
-  -- ★ a record parity's guard is carried through UNMAPPED, like `cif`'s.
+  -- a record parity's guard is carried through UNMAPPED, like `cif`'s.
   | cifPar v n c q bd ih =>
       intro m b' h; rw [Circ.place] at h
       cases hb : Circ.place m bd with
@@ -347,12 +346,12 @@ theorem place_preserves_recReads :
                                              simp only [Option.map, Option.some.injEq] at h; subst h
                                              exact ih m bd' hb
 
-/-! ### ⚠⚠ ANTI-VACUITY FOR §4 — the invariant is not "placement does nothing".
+/-! ### Anti-vacuity for §4 — the invariant is not "placement does nothing".
 
 Both theorems above would hold trivially if `Circ.place` were the identity, or if it always failed.
 It is neither: on the SAME term the wires move while the slots do not. -/
 
-/-- ★★★ **THE SLOTS ARE FIXED *AND* THE CIRCUIT CHANGED.**  One term, both halves. -/
+/-- **THE SLOTS ARE FIXED *AND* THE CIRCUIT CHANGED.**  One term, both halves. -/
 theorem the_invariant_is_not_vacuous :
     ∃ b', Circ.place shift7 (.measure (.lit 2) (.lit 3)) = some b'
         ∧ recWrites b' = recWrites (.measure (.lit 2) (.lit 3))

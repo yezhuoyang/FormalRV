@@ -1,19 +1,24 @@
-/-
-  FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.PropagationInvariantBackbone
-  BACKBONE (part 4/4): per-step frame conditions + first/interior/last
-  preservation theorems, the k→k+1 cascade step `gidney_propagation_step_invariant_step`,
-  and the headline parametric invariant `Gidney.propagation_step_invariant_holds`.
-  Builds on `InputEval`.
--/
 import FormalRV.Arithmetic.RippleCarryAdder.ClassicalBridge.InputEval
 
-namespace FormalRV.BQAlgo
+/-!
+# Propagation invariant of the Gidney ripple-carry cascade
+
+This module proves that the forward propagation cascade maintains its per-step classical invariant on the
+adder input. It gives the frame conditions of the first, interior and last bit steps (for example
+`gidney_first_bit_post_state_preserves_outside`), their preservation theorems `gidney_first_bit_preserves`,
+`gidney_interior_bit_preserves` and `gidney_last_bit_preserves`, the `k = 1` case
+`Gidney.propagation_step_invariant_k1` and the step `gidney_propagation_step_invariant_step`. The headline
+`Gidney.propagation_step_invariant_holds` states that `gidney_propagation_post_state k (adder_input_F n a b)`
+satisfies the step-`k` invariant for every `k < n`. It builds on `InputEval`.
+-/
+
+namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.PaperClaims
 open FormalRV.BQCode
 
-/-! ### Frame conditions for per-step actions (Iter 173)
+/-! ### Frame conditions for per-step actions
 
     For cascade composition we need to know which positions each
     step-type modifies. Each step's post-state def is a chain of
@@ -21,7 +26,7 @@ open FormalRV.BQCode
     input value (via `update_neq`).
 
     These frame conditions are building blocks for the
-    forward-cascade composition theorem (`TODO_gidney_forward_cascade_invariant`).
+    forward-cascade composition theorem (`Gidney.propagation_step_invariant_holds`).
     Each is a small omega + `update_neq` proof. -/
 
 /-- **First-bit step frame condition**: positions other than
@@ -45,9 +50,10 @@ theorem gidney_last_bit_post_state_preserves_outside
   unfold gidney_last_bit_post_state
   rw [update_neq _ _ _ _ h_ci, update_neq _ _ _ _ h_ci]
 
-/-- **Last-bit-step preservation theorem (PROVEN, Iter 171)**.
-    Adapter from Iter 169's bit-extraction helper to the
-    carry recurrence. Simpler than interior (no propagation).
+/-- **Last-bit-step preservation theorem**.
+    Adapter from the bit-extraction helper
+    `gidney_last_bit_post_state_in_bits` to the carry recurrence.
+    Simpler than interior (no propagation).
 
     Given a state `f` satisfying the "step (i-1) END invariant"
     (i.e., position i-1 fully processed, position i clean):
@@ -77,10 +83,9 @@ theorem gidney_last_bit_preserves (i a b : Nat) (hi : 0 < i) (f : Nat → Bool)
   cases a.testBit i <;> cases b.testBit i <;> cases c <;> rfl
 
 /-- **Smoke-test**: `gidney_interior_bit_post_state 1` on the
-    (3, 1) 3-bit input matches the existing decide-witnessed
-    post-state. Validates the def's correctness on a concrete
-    instance before attempting the parametric bit-extraction
-    proof. -/
+    (3, 1) 3-bit input matches the decide-witnessed post-state.
+    Validates the def on a concrete instance, alongside the
+    parametric bit-extraction proof below. -/
 example :
     -- The interior step at i=1 transforms inputF_3_plus_1's post-first-bit state.
     -- inputF_3_plus_1 (a=3, b=1) → first-bit step → interior step at i=1.
@@ -94,21 +99,21 @@ example :
     ∧ post_interior (target_idx 2) = true -- b_2 ⊕ c_2 = 0 ⊕ 1 = 1
     := by decide
 
-/-- **Bridge lemma** (Iter 172): the Iter 166-defined
-    `gidney_interior_bit_post_state` is identical to the existing
-    `gidney_bit_step_faithful_post_state` (line 570) used by the
-    propagation cascade. Same 4-update body. Provable by `rfl`.
+/-- **Bridge lemma**: `gidney_interior_bit_post_state` is identical
+    to `gidney_bit_step_faithful_post_state` (both in
+    `RippleCarryAdderPostStates.lean`), which the propagation cascade
+    uses. Same 4-update body. Provable by `rfl`.
 
-    Iter 166 inadvertently introduced this duplicate def. The
-    bridge lets us apply Iter 170's `gidney_interior_bit_preserves`
-    (which uses the Iter 166 name) to the cascade's interior steps
-    (which use the existing name). -/
+    The two defs duplicate each other. The bridge lets
+    `gidney_interior_bit_preserves` (stated with
+    `gidney_interior_bit_post_state`) apply to the cascade's interior
+    steps (which use `gidney_bit_step_faithful_post_state`). -/
 theorem gidney_interior_bit_post_state_eq
     (i : Nat) (f : Nat → Bool) :
     gidney_interior_bit_post_state i f
       = gidney_bit_step_faithful_post_state i f := rfl
 
-/-- **Interior-bit step frame condition** (Iter 173): positions
+/-- **Interior-bit step frame condition**: positions
     other than {carry_i, read_{i+1}, target_{i+1}} are unchanged
     by the interior-bit step at position `i`. -/
 theorem gidney_interior_bit_post_state_preserves_outside
@@ -121,8 +126,9 @@ theorem gidney_interior_bit_post_state_preserves_outside
   rw [update_neq _ _ _ _ h_ti1, update_neq _ _ _ _ h_ri1,
       update_neq _ _ _ _ h_ci, update_neq _ _ _ _ h_ci]
 
-/-- **Bit-extraction helper for interior step** (Iter 167, PROVEN).
-    Analog of Iter 164's first-bit version. Proven via `omega`-
+/-- **Bit-extraction helper for interior step**.
+    Analog of the first-bit version
+    `gidney_first_bit_post_state_in_bits`. Proven via `omega`-
     derived index inequalities + `update_neq` chain. -/
 theorem gidney_interior_bit_post_state_in_bits
     (i : Nat) (hi : 0 < i) (f : Nat → Bool)
@@ -180,8 +186,9 @@ theorem gidney_interior_bit_post_state_in_bits
     congr 1
     rw [update_neq _ _ _ _ h_ti1_ci.symm, update_neq _ _ _ _ h_ri1_ci.symm]
 
-/-- **Interior-bit-step preservation theorem (PROVEN, Iter 170)**.
-    Adapter from Iter 167's bit-extraction helper to the
+/-- **Interior-bit-step preservation theorem**.
+    Adapter from the bit-extraction helper
+    `gidney_interior_bit_post_state_in_bits` to the
     classical-carry-recurrence form.
 
     Given a state `f` satisfying the "step (i-1) END invariant":
@@ -214,7 +221,7 @@ theorem gidney_interior_bit_preserves (i a b : Nat) (hi : 0 < i) (f : Nat → Bo
     ∧ post (target_idx (i + 1))
         = xor (b.testBit (i + 1)) (Adder.carry false (i + 1) a.testBit b.testBit)
     := by
-  -- Apply the in-bits helper (Iter 167).
+  -- Apply the in-bits helper `gidney_interior_bit_post_state_in_bits`.
   obtain ⟨hp_c, hp_r, hp_t⟩ :=
     gidney_interior_bit_post_state_in_bits i hi f h_ci
   -- Substitute the input hypotheses into hp_c.
@@ -238,13 +245,13 @@ theorem gidney_interior_bit_preserves (i a b : Nat) (hi : 0 < i) (f : Nat → Bo
   · -- post(target_{i+1}) = f(target_{i+1}) ⊕ post(carry_i) = b_{i+1} ⊕ c_{i+1}
     rw [hp_t, h_ti1, h_carry]
 
-/-- **Bit-extraction helper for first-bit step** (Iter 164):
+/-- **Bit-extraction helper for first-bit step**:
     captures the classical action of `gidney_first_bit_post_state`
     on an arbitrary input function `f`, parameterized by the 5
     relevant bit values at positions 0, 1, 2, 3, 4.
 
-    Per Iter 162 reflection pattern A (bit-extraction): take
-    Bool values as inputs, NOT a free Nat. This avoids the
+    Bit-extraction pattern: take Bool values as inputs, NOT a
+    free Nat. This avoids the
     "decide on free Nat vars" obstacle entirely — the proof is
     pure Bool case-analysis (16 sub-goals over the 4 free Bool
     vars).
@@ -277,21 +284,17 @@ theorem gidney_first_bit_post_state_in_bits
   refine ⟨?_, ?_, ?_⟩ <;>
     (cases f 0 <;> cases f 1 <;> cases f 3 <;> cases f 4 <;> decide)
 
-/-- **First-bit-step preservation theorem (PROVEN, Iter 165)**:
+/-- **First-bit-step preservation theorem**:
     applying `gidney_first_bit_post_state` to the encoded input
     `adder_input_F n a b` (with `n ≥ 2`) produces a state where
     `carry_0 = c_1`, `read_1 = a_1 ⊕ c_1`, `target_1 = b_1 ⊕ c_1`,
     where `c_1 = Adder.carry false 1 (a.testBit) (b.testBit) =
     a_0 ∧ b_0`.
 
-    **Proof** (post Iter 162 reflection's pattern A bit-extraction):
-    glue `gidney_first_bit_post_state_in_bits` (Iter 164, pure
+    **Proof** (bit-extraction pattern):
+    glue `gidney_first_bit_post_state_in_bits` (pure
     Bool case-bash) with `adder_input_F_at_first_bit_positions`
-    (Iter 165 preliminary, uses `hn : 1 < n` to evaluate the
-    `decide` guards).
-
-    Closes the original `TODO_gidney_first_bit_preserves` from
-    Iter 160. -/
+    (uses `hn : 1 < n` to evaluate the `decide` guards). -/
 theorem gidney_first_bit_preserves (n a b : Nat)
     (hn : 1 < n) (_ha : a < 2^n) (_hb : b < 2^n) :
     let post := gidney_first_bit_post_state (adder_input_F n a b)
@@ -301,10 +304,10 @@ theorem gidney_first_bit_preserves (n a b : Nat)
       = xor (a.testBit 1) (Adder.carry false 1 (a.testBit) (b.testBit))
     ∧ post (target_idx 1)
       = xor (b.testBit 1) (Adder.carry false 1 (a.testBit) (b.testBit)) := by
-  -- Pull out the 5 input bit values via Iter 165 helper.
+  -- Pull out the 5 input bit values via `adder_input_F_at_first_bit_positions`.
   obtain ⟨h0, h1, h2, h3, h4⟩ :=
     adder_input_F_at_first_bit_positions n a b hn
-  -- Apply Iter 164 bit-extraction helper. Need h2 : f 2 = false.
+  -- Apply the bit-extraction helper. Need h2 : f 2 = false.
   have hpost := gidney_first_bit_post_state_in_bits (adder_input_F n a b) h2
   -- hpost gives the post-state at positions 2, 3, 4 in terms of f 0, 1, 3, 4.
   -- Substitute f 0 = a.testBit 0, f 1 = b.testBit 0, f 3 = a.testBit 1, f 4 = b.testBit 1.
@@ -329,7 +332,7 @@ theorem gidney_first_bit_preserves (n a b : Nat)
     unfold Adder.carry
     cases a.testBit 0 <;> cases b.testBit 0 <;> cases b.testBit 1 <;> rfl
 
-/-- **Inductive step k=0 → k=1 of cascade induction** (Iter 177, PROVEN).
+/-- **Inductive step k=0 → k=1 of cascade induction**.
     Applying `gidney_first_bit_post_state` to `adder_input_F n a b`
     produces a state satisfying step-1 invariant. Uses
     `gidney_first_bit_preserves` (touched positions) + frame
@@ -461,7 +464,7 @@ theorem gidney_propagation_step_invariant_step
     rw [h_tk1_raw]
     have hne : ¬ (k + 1 ≤ k) := by omega
     simp [hne]
-  -- Step 3: apply Iter 170's gidney_interior_bit_preserves at i = k.
+  -- Step 3: apply gidney_interior_bit_preserves at i = k.
   obtain ⟨hp_c, hp_r, hp_t⟩ :=
     gidney_interior_bit_preserves k a b hk f_prev h_ri h_ti h_cim1 h_ci h_ri1 h_ti1
   -- Step 4: prove the step-(k+1) invariant.
@@ -523,8 +526,7 @@ theorem gidney_propagation_step_invariant_step
       · have hne : ¬ (j ≤ k + 1) := by omega
         simp [hjk_le, hne]
 
-/-- **Parametric propagation invariant** (Iter 179, PROVEN — but
-    depends on Iter 178's sorried step lemma). By induction on `k`:
+/-- **Parametric propagation invariant**. By induction on `k`:
     - Base case k=0: `propagation_step_invariant_base_k0`.
     - k=1: `propagation_step_invariant_k1`.
     - k ≥ 2: `gidney_propagation_step_invariant_step`.
@@ -548,10 +550,10 @@ theorem Gidney.propagation_step_invariant_holds
       have hmn : m < n := by omega
       have h_prev := ih hmn
       by_cases hm0 : m = 0
-      · -- m = 0, so m + 1 = 1: use the Iter 177 k=1 lemma directly.
+      · -- m = 0, so m + 1 = 1: use the k=1 lemma directly.
         subst hm0
         exact Gidney.propagation_step_invariant_k1 n a b hn ha hb
-      · -- m ≥ 1: use the Iter 178 step lemma.
+      · -- m ≥ 1: use the step lemma.
         have hm1 : 1 ≤ m := by omega
         have hm_plus_1_n : m + 1 < n := by omega
         exact gidney_propagation_step_invariant_step
@@ -589,8 +591,8 @@ example :
     ∧ adder_sum_bit_classical 7 1 2 = false
     ∧ adder_sum_bit_classical 7 1 3 = true := by decide
 
-/-- **Decide-witness for `post_last_bit_invariant` on (n=2, a=1, b=1)**
-    (Iter 187). Validates that after forward cascade only (no
+/-- **Decide-witness for `post_last_bit_invariant` on (n=2, a=1, b=1)**.
+    Validates that after forward cascade only (no
     final-CX), `target_1 = b_1 ⊕ c_1 = 0 ⊕ 1 = 1` (still propagated,
     not yet canceled). This is the state BEFORE the final-CX layer. -/
 example :
@@ -602,4 +604,4 @@ example :
   | 1, _ => refine ⟨?_, ?_, ?_⟩ <;> decide
   | _ + 2, h => omega
 
-end FormalRV.BQAlgo
+end FormalRV.Arithmetic

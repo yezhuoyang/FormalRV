@@ -1,7 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRunA
 
 /-!
-The framed `gOnePrime` body's second and third calls on its master family.
+# Second call of the framed `gOnePrime` body on its master family
+
+This module runs the framed `gOnePrime` body's second loop on its master family (`run2`), with the record
+band ordering it needs (`cb_order`).
 -/
 
 set_option autoImplicit false
@@ -60,7 +63,7 @@ theorem W_off_reg2 (q : Nat) (hq : q ∈ givenW (w3v TB v)) :
   rcases hw with hw | hw <;> omega
 
 include h R3 hS hmd hv2 hr2 in
-/-- ★ the second loop on the master family -/
+/-- the second loop on the master family -/
 theorem run2 (B1 : List Nat) (hB1 : ∀ x ∈ B1, v "cb" ≤ x ∧ x < cb2 v)
     (rho1 : DensityMat (v "dim"))
     (I1 : BrInv [] B1 S (fun _ ↦ a)
@@ -86,7 +89,7 @@ theorem run2 (B1 : List Nat) (hB1 : ∀ x ∈ B1, v "cb" ≤ x ∧ x < cb2 v)
       have hD2 : D1 v aenv dA x.2.1 < 2 ^ (v "D" + 2) :=
         lt_of_lt_of_le (lt_of_lt_of_le hD hmd) (Nat.pow_le_pow_right (by norm_num) (by omega))
       exact l2_adm v h _ (cb2 v) hc1 hc2 hW x.1 x.2.1 _ x.2.2 0 0 md hD2 hD)
-  refine HoareLoop1Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I2 (by simp) (fun _ _ _ _ ↦ rfl) (fun m _ x hx q hq ↦ ?_)
   obtain ⟨hy, hd, hD⟩ := hS x hx
   have hD2 : D1 v aenv dA x.2.1 < 2 ^ (v "D" + 2) :=
     lt_of_lt_of_le (lt_of_lt_of_le hD hmd) (Nat.pow_le_pow_right (by norm_num) (by omega))

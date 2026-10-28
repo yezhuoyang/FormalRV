@@ -1,11 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4WholeTailRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4TailRows
 
-/-! Retained whole-step phase module boundary.
+/-!
+# Whole-step phase hypotheses of the fourth step
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module keeps the whole-step phase module boundary: its section `Whole` fixes the layout and the step's
+row hypotheses as variables, and it declares no theorem over them. It contains no proof that uses callee-body
+locality, and none of the claims that depended on such proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

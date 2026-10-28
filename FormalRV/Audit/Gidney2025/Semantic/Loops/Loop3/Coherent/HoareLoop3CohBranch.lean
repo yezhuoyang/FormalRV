@@ -1,14 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohTools
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsChain
-import FormalRV.QParamSpec.Hoare.RecordPackedSequence
+import FormalRV.QParamSpec.Hoare.Record.RecordPackedSequence
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFamily
 
 /-!
-Record branches carried through a chain of callee rows without framing any callee.
-A state is tracked by its records written so far (classical on them) and, for every reading of
-them, the retained marginal of its branch as a finite family. A later callee is consumed through
-its pair rows only; that it keeps the old records' branches apart is read from positivity and the
-retained marginal (a branch whose marginal family holds one reading is its own branch), never
-from the callee's body.
+# Record branches through a chain of callee rows
+
+This module carries record branches through a chain of callee rows without framing any callee. A state is
+tracked by its records written so far (classical on them) and, for every reading of them, the retained
+marginal of its branch as a finite family; this is the branch invariant `BrInv`. A later callee is consumed
+through its pair rows only; that it keeps the old records' branches apart is read from positivity and the
+retained marginal (a branch whose marginal family holds one reading is its own branch), never from the
+callee's body. `lin_stage` is a retained-marginal stage through a linear map, `stage_plain` a stage that
+writes no record and `stage_branch` a stage that writes records.
 -/
 
 set_option autoImplicit false
@@ -49,7 +53,7 @@ theorem keyL_congr (ws : List Nat) (f f' : Nat → Bool) (h : ∀ q ∈ ws, f q 
   simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
   exact List.getElem_mem hj
 
-/-- ★ A positive state whose retained marginal is a family of labels all reading `m'` on kept
+/-- A positive state whose retained marginal is a family of labels all reading `m'` on kept
 record wires is its own `m'` branch, and every other branch of it is zero. -/
 theorem keyBranch_marginal {dim : Nat} {ι : Type} (ws K : List Nat) (hws : ∀ w ∈ ws, w < dim)
     (hK : ∀ w ∈ K, w < dim) (hdis : ∀ w ∈ K, ∀ q ∈ ws, q ≠ w) (X : DensityMat dim)
@@ -95,7 +99,7 @@ theorem classical_smul {dim : Nat} (ws : List Nat) (c : ℂ) (X : DensityMat dim
   rw [← Finset.smul_sum]
   exact congrArg (c • ·) h
 
-/-- ★ A linear map classical on the records at every admitted pair is classical on every
+/-- A linear map classical on the records at every admitted pair is classical on every
 supported state. -/
 theorem classical_of_pairs {dim : Nat} (ws : List Nat) (Adm : (Nat → Bool) → Prop)
     (Phi : DensityMat dim →ₗ[ℂ] DensityMat dim)
@@ -122,13 +126,6 @@ theorem sum_branches {dim : Nat} (ws : List Nat) (X : DensityMat dim)
 
 /-! ### A stage on a weighted pure family, through any linear map -/
 
-theorem pairs_superOf {ι : Type} (dim : Nat) (S : Finset ι) (a : ι → ℂ)
-    (lab : ι → Nat → Bool) :
-    superOf dim S a lab =
-      ∑ p ∈ S ×ˢ S, (a p.1 * star (a p.2)) • outerOf dim (lab p.1) (lab p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
 /-- A retained-marginal stage through a linear map: each admitted pair gains the label phases
 `φ` and moves to `π`. -/
 theorem lin_stage {dim : Nat} {ι : Type} (rs R : List Nat) (hrs : ∀ w ∈ rs, w < dim)
@@ -151,7 +148,7 @@ theorem lin_stage {dim : Nat} {ι : Type} (rs R : List Nat) (hrs : ∀ w ∈ rs,
       (superOf dim S (fun x ↦ a x * φ (lab x)) (fun x ↦ π (lab x))) := by
   have he' : forgetRest dim rs sigma = forgetRest dim rs (∑ p ∈ S ×ˢ S,
       (a p.1 * star (a p.2)) • outerOf dim (lab p.1) (lab p.2)) := by
-    rw [he, pairs_superOf]
+    rw [he, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   have stage := marginal_stage rs R hrs hR Adm hAdm Phi
     (fun f g ↦ φ f * star (φ g)) π hkeep hpi
     (fun f g f' g' hf hg hf' hg' hoff ↦ by
@@ -163,7 +160,7 @@ theorem lin_stage {dim : Nat} {ι : Type} (rs R : List Nat) (hrs : ∀ w ∈ rs,
     (fun p hp _ ↦ ⟨hlab p.1 (Finset.mem_product.mp hp).1,
       hlab p.2 (Finset.mem_product.mp hp).2⟩)
     he'
-  rw [stage, pairs_superOf]
+  rw [stage, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   congr 1
   refine Finset.sum_congr rfl (fun p _ ↦ ?_)
   rw [star_mul']
@@ -187,6 +184,21 @@ structure BrInv {dim : Nat} {ι : Type} (W B : List Nat) (S : Finset ι) (amp : 
   br : ∀ m < 2 ^ W.length,
     forgetRest dim B (keyBranch dim W m rho) = forgetRest dim B (superOf dim S (amp m) (lab m))
   key : ∀ m < 2 ^ W.length, ∀ x ∈ S, keyL W (lab m x) = m
+
+/-- a branch invariant is kept when labels and amplitudes agree on its readings and members -/
+theorem brInv_congr {dim : Nat} {ι : Type} {W B : List Nat} {S : Finset ι}
+    {amp amp' : Nat → ι → ℂ} {lab lab' : Nat → ι → Nat → Bool} {rho : DensityMat dim}
+    (I : BrInv W B S amp lab rho) (hW : ∀ w ∈ W, w < dim)
+    (ha : ∀ m < 2 ^ W.length, ∀ x ∈ S, amp m x = amp' m x)
+    (hl : ∀ m < 2 ^ W.length, ∀ x ∈ S, ∀ q, q < dim → lab m x q = lab' m x q) :
+    BrInv W B S amp' lab' rho := by
+  refine ⟨I.pos, I.cl, fun m hm ↦ ?_, fun m hm x hx ↦ ?_⟩
+  · rw [I.br m hm]
+    congr 1
+    exact HoareUnloop3Coherent.superOf_congr2 _ _ _ _ _ _ (fun x hx ↦ ha m hm x hx)
+      (fun x hx q hq ↦ hl m hm x hx q hq)
+  · rw [← keyL_congr W _ _ (fun q hq ↦ hl m hm x hx q (hW q hq))]
+    exact I.key m hm x hx
 
 section stages
 variable {dim : Nat} {ι : Type} (W B R : List Nat) (hW : ∀ w ∈ W, w < dim)
@@ -213,7 +225,7 @@ theorem branch_of_parts (Y : Nat → DensityMat dim)
   · intro hn
     exact absurd (Finset.mem_univ _) hn
 
-/-- ★ A stage that writes no record: every branch moves by the stage's pair rows. -/
+/-- A stage that writes no record: every branch moves by the stage's pair rows. -/
 theorem stage_plain (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → ι → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B S amp lab rho)
     (Adm : (Nat → Bool) → Prop)
@@ -330,7 +342,7 @@ variable {dim : Nat} {ι : Type} (W B R N : List Nat) (hW : ∀ w ∈ W, w < dim
   (hNB : ∀ w ∈ B, ∀ q ∈ N, q ≠ w) (hNR : ∀ w ∈ R, ∀ q ∈ N, q ≠ w)
 include hW hB hR hN hWB hWR hNB hNR
 
-/-- ★ A stage that writes the records `N`: at every admitted pair the stage is classical on
+/-- A stage that writes the records `N`: at every admitted pair the stage is classical on
 `N`, and each reading `k` of `N` moves the pair by its branch rows. -/
 theorem stage_branch (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → ι → Nat → Bool)
     (rho : DensityMat dim) (I : BrInv W B S amp lab rho)

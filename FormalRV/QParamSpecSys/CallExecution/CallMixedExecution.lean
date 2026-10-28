@@ -2,11 +2,14 @@ import FormalRV.QParamSpecSys.CallExecution.CallLocalProgress
 import FormalRV.QParamSpecSys.CallExecution.CallCallerSnapshot
 
 /-!
-Construct canonical physical execution of mixed caller instructions and opaque calls from local
-contracts. `Plan` is an ordering/admission proof, not another physical interpreter: its only
-transitions are the existing reservation steps, and its conclusion uses `Lifetimes.run`.
-Nested bodies remain inside their immediate callee's certificate and are not double-reserved.
-Protocol composition and extraction of this plan from the source planner are separate obligations.
+# Physical execution of mixed caller instructions and opaque calls
+
+This module constructs the canonical physical execution of mixed caller instructions and opaque calls
+from local contracts (`Contract`, `Cursor`, `Running`). `Plan` is an ordering and admission proof, not
+another physical interpreter: its only transitions are the reservation steps, and its conclusion
+(`Plan.execute`, `Plan.from_initial`) uses `Lifetimes.run`. Nested bodies stay inside their immediate
+callee's certificate and are not double-reserved. Protocol composition and extraction of this plan from
+the source planner are separate obligations.
 -/
 namespace FormalRV.QParamSpecSys.CallMixedExecution
 open FormalRV.System.SysProg Lifetimes SourceServices CallLifetimeContract

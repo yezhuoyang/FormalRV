@@ -1,5 +1,5 @@
 (* The optional passes `fuse-cx` and `fuse-cz` on VQEC (docs/design/QPPM_TO_QEC_PASSES.md §8.11;
-   Lean: FormalRV/Compile/Passes/FusionAlgebra.lean for the identities).
+   Lean: FormalRV/Compile/Passes/Fuse/FusionAlgebra.lean for the identities).
 
    R1's policy (`Rules1.fusable_cx`, `Rules1.match_fused`): at every node, the first seventeen
    items of the node's statement spine (`Rules1.spine_take`) are ppmc's CX pattern -- three

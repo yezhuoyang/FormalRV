@@ -3,8 +3,15 @@ import FormalRV.Compile.CodeBlock.LogicalProjectorExistence
 import FormalRV.Compile.CodeBlock.BlockEncodingDimension
 import Mathlib.LinearAlgebra.Trace
 
-/-! The quantum dimension of an independent stabilizer basis selected by a checked binary
-rank witness. Binary dual coordinates supply actual Pauli commutation duals. -/
+/-!
+# Quantum dimension of a checked independent stabilizer basis
+
+This module computes the quantum dimension of an independent stabilizer basis selected by a checked binary
+rank witness. Binary dual coordinates supply actual Pauli commutation duals (`dualMatrix`, `parent_comm`),
+the basis projector is a projector (`projector_isProj`), and `basis_dimension` shows its range `space` has
+dimension exactly `2 ^ code.k` when `rank + k = n`.
+-/
+
 namespace FormalRV.Compile.CodeBasisDimension
 
 open FormalRV.QParamQEC.Syntax CodeInterpretation CodeRankCertificate SignedPauliMatrix

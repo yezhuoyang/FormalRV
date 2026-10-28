@@ -1,7 +1,7 @@
 (* ────────────────────────────────────────────────────────────────────────────
    machine_decl — THE AUTHORED MACHINE, READ AND NEVER INVENTED.
 
-   ★★★ THE OWNER'S RULE: "You fill in the Machine And spec!  Compiler doesn't
+   THE OWNER'S RULE: "You fill in the Machine And spec!  Compiler doesn't
      know."  Every latency in a `.sysprog` header used to be a LITERAL in
      `rules2.ml` — `"# cycle = 1000 ns"` and `factories=1` were typed into the
      emitter, so a reviewer reading a listing was reading the compiler's opinion
@@ -183,8 +183,8 @@ let parse_line line =
 (** THE DECLARATION AS IT SITS IN A FILE — the root `.prog`'s preamble carries it
     into the `.qppm`, and this reads it back out of the `.qppm` text.
 
-    ⚠ TOP-LEVEL ONLY (column 0), because an indented `machine` inside a block is
-      not a header line.  ⚠ AT MOST ONE: two would mean two answers to "what
+    TOP-LEVEL ONLY (column 0), because an indented `machine` inside a block is
+      not a header line.  AT MOST ONE: two would mean two answers to "what
       machine is this listing scheduled on", and picking either is inventing. *)
 let block_of_lines (lines : string list) : string option =
   let strip_comment line = match String.index_opt line '#' with

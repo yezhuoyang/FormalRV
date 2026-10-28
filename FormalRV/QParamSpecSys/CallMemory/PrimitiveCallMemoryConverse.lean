@@ -1,8 +1,13 @@
 import FormalRV.QParamSpecSys.CallMemory.PrimitiveCallMemory
 
-/-! Recover physical lifetime execution from an accepted primitive memory certificate.
-The equations include rejection and preserve every lease, readiness time, clock and peak.
-They do not apply to a stream containing opaque call entry or return events. -/
+/-!
+# Lifetime execution from a primitive memory certificate
+
+This module recovers physical lifetime execution from an accepted primitive memory certificate:
+`step_eq`, `run_eq`, `run_iff`, `to_lifetime`, `final_eq` and `peak_eq`. The equations include rejection
+and preserve every lease, readiness time, clock and peak. They do not apply to a stream containing opaque
+call entry or return events.
+-/
 namespace FormalRV.QParamSpecSys.PrimitiveCallMemory
 open FormalRV.System.SysProg
 set_option autoImplicit false

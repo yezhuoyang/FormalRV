@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
 
-/-! Basis-writer actions needed to compare the actual conditional output
-with the channel labels, including spectator bits outside the named data cells. -/
+/-!
+# Basis-writer actions of the A2 conditional output
+
+This module collects the basis-writer actions needed to compare the actual conditional output with the channel
+labels, including spectator bits outside the named data cells. `basis_off` shows that a basis writer leaves
+unnamed wires unchanged, `input_shape` spells the candidate input writer, `input_spectator` and
+`spectator_value` read the spectator bits, and `output_action` gives the output writer's action outside the
+record band.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -41,7 +48,7 @@ theorem input_spectator (F : Nat) (c : Ctx) (v : String → Nat)
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
   have hw := wires_range_q gDefs F c (.var "cb") scratchEnd _ _
     (vv "cb") (end_value F c v hv)
-  have hf := wires_range_q gDefs F c (.lit 0) (.var "dim") _ _ (valN_lit _ _ _ _) (vv "dim")
+  have hf := wires_range_q gDefs F c (.lit 0) (.var "dim") _ _ (evalF_lit_any _ _ _ _) (vv "dim")
   have hm := wires_one_q gDefs F c (.var "rslot") _ (vv "rslot")
   rw [input_shape]
   simp only [basisOf, hm, List.foldl_cons, List.foldl_nil, setAt, beq_iff_eq, if_neg hr]
@@ -57,7 +64,7 @@ theorem spectator_value (F : Nat) (c : Ctx) (v : String → Nat)
     basisOf gDefs F c spectator (fun _ ↦ false) q = (v "z").testBit q := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
   have he := end_value F c v hv
-  have hlo := wires_range_q gDefs F c (.lit 0) (.var "cb") _ _ (valN_lit _ _ _ _) (vv "cb")
+  have hlo := wires_range_q gDefs F c (.lit 0) (.var "cb") _ _ (evalF_lit_any _ _ _ _) (vv "cb")
   have hhi := wires_range_q gDefs F c scratchEnd (.var "dim") _ _ he (vv "dim")
   have hz := valN_toN (valN_shr gDefs F c (.var "z") scratchEnd _ _ (vv "z") he)
   simp only [spectator, basisOf, hlo, hhi, valN_toN (vv "z"), hz, Nat.sub_zero,

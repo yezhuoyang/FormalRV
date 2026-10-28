@@ -3,11 +3,16 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Wind
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Readout.HoareLoop1ReadoutContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPlacement
 
-/-! Actual arithmetic/readout lowering, source contexts and input geometry.
+/-!
+# Arithmetic and readout lowering, contexts and geometry of the fourth step
 
-Reviewed proofs using callee-body locality, and their dependent claims,
-were removed on 2026-09-25. Whole-parent composition remains open.
-See the semantic gap map for the remaining assertion-based proof work. -/
+This module gives the fourth step's actual arithmetic/readout lowering, source contexts and input geometry.
+`statement`, `subArgs` and `readArgs` are the parsed calls, `Layout` and `layout` their geometry and `lower`
+the lowering; `addback_layout`, `addback_input` and `fixup_lower` place and lower the inlined add-back, and
+`source_lookup_bounds` shows that a member of the bounded family and the source lookup both fit the
+accumulator. It contains no proof that uses callee-body locality, and none of the claims that depended on such
+proofs; it does not prove the whole-parent composition.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

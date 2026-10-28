@@ -1,7 +1,14 @@
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSource
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceConditional
 
-/-! The third loop's source guards separate physical scratch records from live data.
-Cost equality alone is not evidence that these semantic guards are satisfiable. -/
+/-!
+# Physical separation of third-loop scratch records from live data
+
+The third loop's source guards separate physical scratch records from live data. `source_separation` shows
+that both the step and its loop require the same physical separation, and `physical_separation` derives the
+actual wire bound at any evaluator fuel. `admitted_layout` checks the parsed semantic guard on a witness, and
+`rejects_overlap` shows that scratch base zero, which would overlap the live helper and address workspace, is
+rejected. Cost equality alone is not evidence that these semantic guards are satisfiable.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -36,9 +43,9 @@ theorem physical_separation (F pp w cb : Nat) (c : Ctx)
     (hcb : c.lookupVar "cb" = (cb : ℂ))
     (h : SProp'.holds gDefs F c stepRow.requires) : pp+2^(2*w) ≤ cb :=
   le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ pp (2^(2*w)) (valN_var _ _ _ _ _ hpp)
-      (valN_pow _ _ _ _ _ 2 (2*w) (valN_lit _ _ _ _)
-        (valN_mul _ _ _ _ _ 2 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))))
+    (evalF_add_nat _ _ _ _ _ pp (2^(2*w)) (valN_var _ _ _ _ _ hpp)
+      (valN_pow _ _ _ _ _ 2 (2*w) (evalF_lit_any _ _ _ _)
+        (evalF_mul_nat _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))))
     (valN_var _ _ _ _ _ hcb) ((source_separation F c).1 h)
 
 def witness (c : Ctx) (cb slot : Nat) : Ctx := { c with vars :=

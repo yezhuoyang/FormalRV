@@ -1,35 +1,38 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareFinalCleanupRequires
-import FormalRV.QParamSpec.Basis.ExpMeasureReadout
+import FormalRV.QParamSpec.Basis.Readout.ExpMeasureReadout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.Readout
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareReadoutEvent
-import FormalRV.QParamSpec.Basis.ReadoutEventFrame
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
-import FormalRV.QParamSpec.Hoare.MeasuredUncompute
-import FormalRV.QParamSpec.SpecTripleSeqBasisWriter
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
+import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticReference
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
-import FormalRV.QParamSpec.Basis.MixedEventDistance
+import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareIdealOutcome
-import FormalRV.QParamSpec.Basis.ReadoutEvent
-import FormalRV.QParamSpec.Basis.ReadoutRecordFrame
+import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
+import FormalRV.QParamSpec.Basis.Readout.ReadoutRecordFrame
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState
 import FormalRV.QParamSpec.Basis.RecordStateValidity
-import FormalRV.QParamSpec.Basis.PureEventDistance
+import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.QParamSpec.Hoare.Physical
-import FormalRV.QParamSpec.Hoare.ReadoutContract
+import FormalRV.QParamSpec.Hoare.Readout.ReadoutContract
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.QParamSpec.Hoare.PreparedComposition
 import FormalRV.QParamSpec.Basis.AncillaFreshness
 
-/-! The canonical parsed GE2021 source contract on every physical input satisfying
-its authored assumption. The source circuit and specification are selected by the
-maintained bindings; the precondition supplies all mathematical restrictions. -/
+/-!
+# The declared quantum width of the parsed GE2021 top contract
+
+This module proves `declared_quantum_width`: the parsed top block's declared quantum width is
+`ctrl + 1`, which supplies the physical record origin through `ctxOf`.
+-/
 
 set_option autoImplicit false
 

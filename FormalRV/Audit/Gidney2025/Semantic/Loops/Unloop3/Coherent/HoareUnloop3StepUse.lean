@@ -1,13 +1,15 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3ReqFacts
-import FormalRV.QParamSpec.Hoare.CoherentPairs
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSupport
 
 /-!
-The coherent `gUnloop3Step` row consumed by a caller. From the parsed row (binders,
-`requires`, `assumes`, `ensures`; the row's readers `in_vector`, `out_vector`, `out_rest` are about
-the parsed writers only) at a saved reading `m`: the row on the pair of any two members, and on
-the pair of any two labels meeting the row's cells with an accumulator below the modulus.
-No gadget body is read.
+# Coherent gUnloop3Step row consumed by a caller
+
+This module consumes the coherent `gUnloop3Step` row from a caller. From the parsed row (binders, `requires`,
+`assumes`, `ensures`; the row's readers `in_vector`, `out_vector`, `out_rest` are about the parsed writers
+only) at a saved reading `m`: the row on the pair of any two members (`row_members`), and on the pair of any
+two labels meeting the row's cells with an accumulator below the modulus (`row_clean`, with `cells` and
+`canonOf`). No gadget body is read.
 -/
 
 set_option autoImplicit false
@@ -56,7 +58,7 @@ theorem blockAt_of_block (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     BlockAt ResourceProof.gU3SReq gDefs fuel (rowCtx c m g) dim C := by
   unfold Block at hB
   rw [HoareUnloop3StepCells.draft_binders] at hB
-  exact hB m (by rw [valN_toN (valN_lit gDefs fuel c 2)]; exact hm) g hr
+  exact hB m (by rw [valN_toN (evalF_lit_any gDefs fuel c 2)]; exact hm) g hr
 
 /-! ### The row's value maps do not read the saved reading's name -/
 
@@ -130,7 +132,7 @@ theorem vOut_apply (w : String → Nat) (aenv : ArrEnv) (m : Nat) (g : Nat → �
       (g (famEnc w p) * ph w aenv m p) • f_to_vec (w "dim") (outL w aenv m p) := by
   simp [vOut, LinearMap.sum_apply, smul_smul]
 
-/-- ★ The parsed row on its whole family at one amplitude table, forgetting any wires past its
+/-- The parsed row on its whole family at one amplitude table, forgetting any wires past its
 record band. -/
 theorem row_family (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (w s : ℂ))
@@ -227,7 +229,7 @@ theorem vOut_single (w : String → Nat) (aenv : ArrEnv) (m : Nat) (p : Member)
       zero_smul]
   · intro h; exact absurd hp h
 
-/-- ★ The parsed row on the pair of any two members, with its phases. -/
+/-- The parsed row on the pair of any two members, with its phases. -/
 theorem row_members (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (w s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -378,7 +380,7 @@ theorem meets_cells (w : String → Nat) (m : Nat) (f : Nat → Bool) :
     · exact h6 t ht
     · exact h7
 
-/-- ★ A label meeting the row's cells is its row member's entry label on the register. -/
+/-- A label meeting the row's cells is its row member's entry label on the register. -/
 theorem inL_canon (w : String → Nat) (h : Layout w) (m : Nat) (f : Nat → Bool)
     (hf : Meets (cells w m) f) (q : Nat) (hq : q < w "dim") :
     inL w m (canonOf w f) q = f q := by
@@ -444,7 +446,7 @@ theorem inL_canon (w : String → Nat) (h : Layout w) (m : Nat) (f : Nat → Boo
   rw [if_neg c10, if_pos (by omega : 0 ≤ q ∧ q < 0 + w "dim"), Nat.sub_zero,
     testBit_bitWord _ _ _ hq]
 
-/-- ★ The parsed row on the pair of any two labels meeting its cells with an accumulator below
+/-- The parsed row on the pair of any two labels meeting its cells with an accumulator below
 the modulus: each goes to its row member's exit label, with the member's phase. -/
 theorem row_clean (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (w s : ℂ))
@@ -459,9 +461,9 @@ theorem row_clean (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
       forgetRest (w "dim") rs ((ph w aenv m (canonOf w f) * star (ph w aenv m (canonOf w g))) •
         outerOf (w "dim") (outL w aenv m (canonOf w f)) (outL w aenv m (canonOf w g))) := by
   have ef : f_to_vec (w "dim") f = f_to_vec (w "dim") (inL w m (canonOf w f)) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun q hq ↦ (inL_canon w hL m f hf q hq).symm)
+    f_to_vec_congr _ _ _ (fun q hq ↦ (inL_canon w hL m f hf q hq).symm)
   have eg : f_to_vec (w "dim") g = f_to_vec (w "dim") (inL w m (canonOf w g)) :=
-    FormalRV.SQIRPort.f_to_vec_congr _ _ _ (fun q hq ↦ (inL_canon w hL m g hg q hq).symm)
+    f_to_vec_congr _ _ _ (fun q hq ↦ (inL_canon w hL m g hg q hq).symm)
   have hm := row_members Fs c w aenv hv ht hL hpos m C hBA rs hrs hrsd _ _
     (canon_mem w f haf) (canon_mem w g hag)
   unfold outerOf at hm ⊢

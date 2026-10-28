@@ -1,9 +1,16 @@
 import FormalRV.Compile.Lowering.Records.CallSubstitution
 import FormalRV.Compile.Lowering.Walk.CompilerContext
 
-/-! Return exported bindings from a gadget to its caller. Only new callee writes are rebased;
-older caller bindings remain in their original frame. Histories retain skipped writes and
-uncertain barriers, so this statement covers all permitted outcome branches. -/
+/-!
+# Returning exported port and record bindings to the caller
+
+This module returns exported bindings from a gadget to its caller: `port` and `record` rebase only the new
+callee writes, and older caller bindings remain in their original frame. `represents`, `port_history` and
+`ports` prove the returned port exports track the caller's active ports, and `record_writes`, `record_history`
+and `records` do the same for records. Histories retain skipped writes and uncertain barriers, so the
+statements cover all permitted outcome branches.
+-/
+
 namespace FormalRV.Compile.CallReturn
 
 open FormalRV.QEC.Parametric (IdxExpr)

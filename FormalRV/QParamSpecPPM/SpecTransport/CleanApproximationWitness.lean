@@ -1,14 +1,16 @@
 import FormalRV.QParamSpecPPM.SpecTransport.PostconditionLocality
 
 /-!
-An approximate source specification need not supply a comparison matrix clean on the compiler's
-private wires. The existing `forgetRest` channel constructs such a comparison: it resets those
-wires, preserves every assertion on disjoint wires, and fixes an already clean actual source
-output. Its operator-norm amplification is the existing computed bound of `resetChain`.
+# Clean comparison witnesses for approximate specifications
 
-Consequently the effective resource map `J ∘ forgetRest` preserves the quantum assertion for
-every comparison matrix. The additional factor is explicit; no normalization, positivity, or
-cleanliness of the original comparison is assumed, and no specification meaning is changed.
+An approximate source specification need not supply a comparison matrix that is clean on the compiler's
+private wires. This module constructs one with the `forgetRest` channel: it resets those wires
+(`reset_clean`), preserves every assertion on disjoint wires (`postDisjoint`, `assertionHolds_reset`) and
+fixes an already clean actual source output (`reset_fixes`). Its operator-norm amplification is the
+computed bound of `resetChain` (`reset_lipschitz`). Consequently the effective resource map
+`J ∘ forgetRest` preserves the quantum assertion for every comparison matrix (`clean_comparison`,
+`packet_assertion_reset`). The additional factor is explicit; no normalization, positivity or cleanliness
+of the original comparison is assumed, and no specification meaning is changed.
 -/
 
 set_option autoImplicit false

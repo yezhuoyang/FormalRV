@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.RecursiveChoiceFile
+import FormalRV.Compile.Lowering.Walk.Recursive.RecursiveChoiceFile
 import FormalRV.Examples.CompilerExport.ChoiceSpine
 import FormalRV.Examples.CompilerExport.NestedChoiceFixture
 

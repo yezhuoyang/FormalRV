@@ -2,11 +2,15 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareWindowValue
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
 
 /-!
-The aligned exponent-window factor (`geExpWord`, `geFactor` with a window never crossing the
-register split), evaluated through QParamSpec in any define table that carries those bodies.
-Natural subtraction is justified by the window alignment assumptions; it is not silently
-substituted for complex subtraction. GE2021's source now uses the straddled factor
-(`HoareStraddledExponent`); CainXu2026's source carries these bodies.
+# The aligned exponent-window factor, evaluated
+
+This module evaluates the aligned exponent-window factor (`geExpWord` and `geFactor`, with a window that
+never crosses the register split) through QParamSpec in any define table that carries those bodies
+(`OldFactorDefs`, `exp_word_value`, `factor_value`). Natural subtraction is justified by the window
+alignment assumptions (`aligned_window_end`) and is not substituted for complex subtraction. It proves
+that the summed table entries implement either multiplication pass (`table_window_sum_correct`) and that
+the second pass clears the old value (`second_pass_clears`). GE2021's source uses the straddled factor
+of `HoareStraddledExponent`; CainXu2026's source carries these bodies.
 -/
 
 set_option autoImplicit false
@@ -80,14 +84,14 @@ theorem rev_valueD (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx) (Z 
   rw [valN_sum de (F+1) c' "i" (.var "n") _ w (fun k => bitN z k * 2 ^ (w - 1 - k))
         (valN_var _ _ _ _ _ hn')
         (fun k hk => by
-          refine valN_mul _ _ _ _ _ (bitN z k) (2 ^ (w - 1 - k)) ?_ ?_
+          refine evalF_mul_nat _ _ _ _ _ (bitN z k) (2 ^ (w - 1 - k)) ?_ ?_
           · exact bit_value_gen de hd.bit F (c'.withVar "i" ((k : Nat) : ℂ))
               (.var "x") (.var "i") z k (valN_var _ _ _ _ _ (hx' _))
               (valN_var _ _ _ _ _ (hi2 k))
-          · refine valN_pow _ _ _ _ _ 2 (w - 1 - k) (valN_lit _ _ _ _) ?_
+          · refine valN_pow _ _ _ _ _ 2 (w - 1 - k) (evalF_lit_any _ _ _ _) ?_
             refine valN_sub _ _ _ _ _ (w - 1) k ?_ (valN_var _ _ _ _ _ (hi2 k)) (by omega)
             exact valN_sub _ _ _ _ _ w 1 (valN_var _ _ _ _ _ (hn2 _))
-              (valN_lit _ _ _ _) (by omega))]
+              (evalF_lit_any _ _ _ _) (by omega))]
   rw [revN, ge_revBitsN_foldl]
 
 /-- The exponent-register split never cuts a window under the parsed divisibility guard. -/
@@ -113,22 +117,22 @@ theorem exp_word_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
   have hv (name : String) (n : Nat) (hn : c'.lookupVar name = (n : ℂ)) :
       SExpr.evalF de (F + 2) c' (.var name) = (n : ℂ) := valN_var _ _ _ _ _ hn
   have hend : SExpr.evalF de (F + 2) c' windowEnd = ((m + 1) * w : ℕ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (hv "m" m rfl) (valN_lit _ _ _ _))
+    evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (hv "m" m rfl) (evalF_lit_any _ _ _ _))
       (hv "wExp" w rfl)
   unfold expWordBody expWordN
-  apply valN_mul _ _ _ _ _ _ _
+  apply evalF_mul_nat _ _ _ _ _ _ _
   · exact rev_valueD de hd F c' (.var "e") (.var "wExp") e w
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
-  · apply valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+  · apply valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
     apply valN_if_lt _ _ _ _ _ _ _ (m * w) nA _
-      (valN_mul _ _ _ _ _ _ _ (hv "m" m rfl) (hv "wExp" w rfl)) (hv "nA" nA rfl)
+      (evalF_mul_nat _ _ _ _ _ _ _ (hv "m" m rfl) (hv "wExp" w rfl)) (hv "nA" nA rfl)
     · intro h
       rw [if_pos h]
       exact valN_sub _ _ _ _ _ _ _ (hv "nA" nA rfl) hend (aligned_window_end w nA m hw halign h)
     · intro h
       rw [if_neg h]
       exact valN_sub _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (hv "numMults" count rfl) (hv "wExp" w rfl)) hend
+        (evalF_mul_nat _ _ _ _ _ _ _ (hv "numMults" count rfl) (hv "wExp" w rfl)) hend
         (Nat.mul_le_mul_right w (by omega))
 
 theorem factor_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
@@ -150,7 +154,7 @@ theorem factor_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
       (by simp [c', SExpr.evalF, Ctx.lookupVar])
   unfold factorBody factorN
   apply valN_if_lt _ _ _ _ _ _ _ (m * w) nA _
-    (valN_mul _ _ _ _ _ _ _ (hv "m" m rfl) (hv "wExp" w rfl)) (hv "nA" nA rfl)
+    (evalF_mul_nat _ _ _ _ _ _ _ (hv "m" m rfl) (hv "wExp" w rfl)) (hv "nA" nA rfl)
   · intro h
     rw [if_pos h]
     exact valN_mod _ _ _ _ _ _ _
@@ -159,7 +163,7 @@ theorem factor_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
     rw [if_neg h]
     exact valN_mod _ _ _ _ _ _ _
       (valN_pow _ _ _ _ _ _ _ (hv "gInv" gInv rfl)
-        (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (hv "N" N rfl) (valN_lit _ _ _ _)) hexp))
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (hv "N" N rfl) (evalF_lit_any _ _ _ _)) hexp))
       (hv "N" N rfl) hN
 
 theorem factor_lt (N g gInv w nA count m e : Nat) (hN : 0 < N) :

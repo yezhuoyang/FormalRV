@@ -1,10 +1,14 @@
 import FormalRV.QParamSpecSys.Certificate.ScheduledResources
 
 /-!
-Whole-call service contracts refine the canonical primitive machine checker. A callee proves its
-own profile once. Caller admission adds full-window reservations, including unused portions of a
-call, and must account for every operation exactly once. No instruction weights are redefined.
-Quantum ownership, private storage, and source-call binding are separate obligations.
+# Whole-call service contracts
+
+This module defines whole-call service contracts that refine the canonical primitive machine checker. A
+callee proves its own `Profile` once (`check`, `check_load_bound`, `CertifiedGroup`). Caller admission
+adds full-window `Reservation`s, including unused portions of a call, and must account for every
+operation exactly once (`grouped_load_bound`, `admitted_load_bound`, `machine_check_of_reservations`,
+`check_of_child_reservations`, `compose`). No instruction weights are redefined. Quantum ownership,
+private storage and source-call binding are separate obligations.
 -/
 namespace FormalRV.QParamSpecSys.GadgetServices
 open FormalRV.System.SysProg MachineContract

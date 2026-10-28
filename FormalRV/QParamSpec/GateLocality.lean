@@ -1,42 +1,23 @@
-/-
-  FormalRV.QParamSpec.GateLocality — ★★★★★★ **THE LOCALITY RAIL FOR THE CHAIN RULE.**
+import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
+import FormalRV.QParamSpec.Basis.Arithmetic.CcxLevelBasis
 
-  `SpecTripleCallFrame` gives the call rule `CellStep.ofCallCells`, whose two hard inputs are
+/-!
+# Locality rail for the spec chain rule
 
-    • `hloc : WindowLocal W π`   — the callee's action reads and writes only `W`, and
-    • `hW   : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`  — `W` is inside the wires the callee's
-                                                 `assumes` names.
+This module discharges the locality inputs of the call rule `CellStep.ofCallCells` in one general place.
+`gIn P g` says every wire a `Gate` touches satisfies `P`, and `WindowLocal.ofGIn` turns it into window
+locality; the combinators carry `gIn` through the loop families (`gIn_ascGate`, `gIn_downGate`,
+`gIn_ccxLevel`). It identifies the two shapes of a lowered loop (`gateCom_ascGate_eq_foldl`), and gives
+the call rule with the window fixed to the callee's own cell, `CellStep.ofRow`, and the rule that a call
+missing the cells is the identity, `CellStep.ofFrame`. The controls show that each rule fails without its
+hypothesis.
 
-  Every link written so far discharged those two the same way, and the machinery had accreted in
-  an EXAMPLE-named file (`Audit/Vanilla/ChainModMulMCP.lean` §1).  It is general, so it lives here:
-
-    §1  `gIn P g`             — every wire a `Gate` touches satisfies `P`.  The union-of-intervals
-                                analogue of `gWithin`, and the ONLY locality predicate a link
-                                should ever need: `WindowLocal.ofGIn` turns it into both halves of
-                                `WindowLocal` at once.
-    §2  the FAMILY combinators — `gIn` through `ascGate` / `downGate` / the three levels
-                                (`ccxLevel`, `cxLevel`, `xLevel`).  A `.prog` `for` loop lowers to
-                                one of those, so a loop's locality is now ONE lemma plus the wire
-                                arithmetic its indices satisfy.
-    §3  `gateCom (ascGate gt n) = foldl …`  — the bridge between the two shapes a lowered loop is
-                                written in.  `toBaseCom_unrollAsc` produces the `Com` FOLD;
-                                `toBaseCom_unrollAsc_gate` produces the `Gate` TREE.  A row proved
-                                against one and a `IsPairChannel` built from the other could not
-                                meet before this.
-    §4  `CellStep.ofRow`      — `ofCallCells` with `W` FIXED to "the wires of `Lpre`", which makes
-                                `hW` disappear: the callee's footprint IS the set of wires its
-                                `assumes` names.  This is the rule a link should cite.
-  ⚠ `gWithin_shift` STAYS IN `ChainModMulMCP`: `Gate.shift` is an `Arithmetic/ModMult` definition,
-  and this rail sits UNDER that layer — importing it here would invert the stack.
-
-  ⚠ NOTHING HERE IS NEW MATHEMATICS.  §1 is moved verbatim from `ChainModMulMCP`, which now
-  imports it; §2–§4 are the generalisations the paper lanes need.  Keeping ONE home for them is
-  the point: a second copy is a second rail.
-
-  No `sorry`, no `axiom`, no `native_decide`.
+`CellStep.ofCallCells` has two locality inputs: `hloc : WindowLocal W π`, that the callee reads and
+writes only the wires in `W`, and `hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`, that `W` lies inside the wires
+named by the callee's `assumes`. The shifted-window lemma `gWithin_shift` is not here: `Gate.shift` is
+defined in `FormalRV/Arithmetic/ModMult/ModMultDef.lean`, above this layer, so the lemma stays in
+`ChainModMulMCP.lean`.
 -/
-import FormalRV.QParamSpec.SpecTripleCallFrame
-import FormalRV.QParamSpec.Basis.CcxLevelBasis
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -53,7 +34,7 @@ open Matrix
 open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 
 /-! ## §1  `gIn` — every wire of a gate satisfies a predicate
@@ -71,7 +52,7 @@ def gIn (P : Nat → Prop) : Gate → Prop
   | .CCX a b c => P a ∧ P b ∧ P c
   | .seq g h   => gIn P g ∧ gIn P h
 
-/-- ★★★★★ **A GATE WHOSE WIRES ALL SATISFY `P` IS `WindowLocal P`.**  The one lemma every link's
+/-- **A GATE WHOSE WIRES ALL SATISFY `P` IS `WindowLocal P`.**  The one lemma every link's
     `hloc` goes through. -/
 theorem WindowLocal.ofGIn (P : Nat → Prop) :
     ∀ g : Gate, gIn P g → WindowLocal P (Gate.applyNat g) := by
@@ -107,7 +88,7 @@ theorem WindowLocal.ofGIn (P : Nat → Prop) :
         exact update_neq _ _ _ _ (fun e => hr (by rw [e]; exact h.2.2))
   | seq g h ihg ihh =>
       intro hs
-      -- ⚠ `exact WindowLocal.comp …` MIS-UNIFIES: the expected type fixes `π₁ := id`.  Elaborate
+      -- `exact WindowLocal.comp …` MIS-UNIFIES: the expected type fixes `π₁ := id`.  Elaborate
       --   the composite FIRST, with no expected type, then close by `exact`.
       have hc := WindowLocal.comp (ihg hs.1) (ihh hs.2)
       exact hc
@@ -135,7 +116,7 @@ theorem gIn_of_gWithin (lo hi : Nat) :
   | CCX a b c => intro h; exact h
   | seq g h ihg ihh => intro hs; exact ⟨ihg hs.1, ihh hs.2⟩
 
-/-! ## §2  `gIn` THROUGH THE LOOP FAMILIES
+/-! ## §2  `gIn` through the loop families
 
 A `.prog` `for` loop lowers to `ascGate` (ascending) or `downGate` (descending) over a cell family
 (`Rail` §12b), and every arithmetic cell in the corpus is one of the three LEVELS
@@ -175,7 +156,7 @@ theorem gIn_xLevel (P : Nat → Prop) (ta ts : Nat) :
     ∀ m, (∀ k, k < m → P (ta + ts * k)) → gIn P (xLevel ta ts m) :=
   gIn_ascGate P (xCell ta ts)
 
-/-! ## §3  THE TWO SHAPES OF A LOWERED LOOP, IDENTIFIED
+/-! ## §3  The two shapes of a lowered loop, identified
 
 `toBaseCom_unrollAsc` lowers an ascending `Circ` loop to a `Com` FOLD; `toBaseCom_unrollAsc_gate`
 lowers the SAME loop to `gateCom dim (ascGate gt n)`.  A leaf row stated against the fold
@@ -198,7 +179,7 @@ theorem gateCom_ascGate_eq_foldl (dim : Nat) (gt : Nat → Gate) (n : Nat) :
       = (List.range n).foldl (fun acc k => Com.useq acc (gateCom dim (gt k))) Com.cskip :=
   (foldl_gateCom_eq_ascGate dim gt n).symm
 
-/-- ★★★ the `CCX` loop, in the shape `qclaInitG_correct` states its circuit. -/
+/-- the `CCX` loop, in the shape `qclaInitG_correct` states its circuit. -/
 theorem gateCom_ccxLevel_eq_foldl (dim ca cs da ds ta ts m : Nat) :
     gateCom dim (ccxLevel ca cs da ds ta ts m)
       = (List.range m).foldl
@@ -208,7 +189,7 @@ theorem gateCom_ccxLevel_eq_foldl (dim ca cs da ds ta ts m : Nat) :
   rw [gateCom_ascGate_eq_foldl]
   congr 1
 
-/-- ★★★ the `CX` loop, in the shape `qclaInitP_correct` states its circuit. -/
+/-- the `CX` loop, in the shape `qclaInitP_correct` states its circuit. -/
 theorem gateCom_cxLevel_eq_foldl (dim ca cs ta ts m : Nat) :
     gateCom dim (cxLevel ca cs ta ts m)
       = (List.range m).foldl
@@ -218,7 +199,7 @@ theorem gateCom_cxLevel_eq_foldl (dim ca cs ta ts m : Nat) :
   rw [gateCom_ascGate_eq_foldl]
   congr 1
 
-/-- ★★★ the `X` loop. -/
+/-- the `X` loop. -/
 theorem gateCom_xLevel_eq_foldl (dim ta ts m : Nat) :
     gateCom dim (xLevel ta ts m)
       = (List.range m).foldl
@@ -227,16 +208,16 @@ theorem gateCom_xLevel_eq_foldl (dim ta ts m : Nat) :
   rw [gateCom_ascGate_eq_foldl]
   congr 1
 
-/-! ## §4  ★★★★★★ `CellStep.ofRow` — THE CALL RULE WITH THE WINDOW FIXED TO THE CALLEE'S OWN CELLS
+/-! ## §4  `CellStep.ofRow` — the call rule with the window fixed to the callee's own cells
 
 `CellStep.ofCallCells` takes a window `W` and then demands `hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`.
-Every link so far chose `W` to be exactly the wires of `Lpre` — of course it did: `Lpre` IS the
+Every link chooses `W` to be exactly the wires of `Lpre` — of course it does: `Lpre` IS the
 callee's parsed `assumes`, read as cells, and a callee cannot touch a wire its `assumes` does not
 name.  Fixing `W` to that makes `hW` the identity and leaves ONE locality obligation.
 
-⚠ `hloc` is now stated at `fun q => ∃ p ∈ Lpre, p.1 = q`.  Prove locality at the natural BAND
+`hloc` is stated at `fun q => ∃ p ∈ Lpre, p.1 = q`.  Prove locality at the natural BAND
 predicate and widen with `WindowLocal.mono` — the widening obligation "every band wire is a cell of
-`Lpre`" is the same fact `hW` used to be. -/
+`Lpre`" is the same fact as `CellStep.ofCallCells`'s `hW`. -/
 
 theorem CellStep.ofRow {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π)
@@ -252,19 +233,19 @@ theorem CellStep.ofRow {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
   CellStep.ofCallCells C π hpair (fun q => ∃ p ∈ Lpre, p.1 = q) hloc L M Lpre Mc g0
     hLdim hMdim (fun _ hq => hq) hpre hg0 hMc hM hpostF
 
-/-! ## §5  ★★★★★★ `CellStep.ofFrame` — A CALL THAT MISSES THE CELLS ENTIRELY IS THE IDENTITY
+/-! ## §5  `CellStep.ofFrame` — a call that misses the cells entirely is the identity
 
-⚠⚠ **THIS IS THE RULE A LOOP OVER DISJOINT PIECES NEEDS, AND `ofCall` CANNOT SUPPLY IT.**  In
+**THIS IS THE RULE A LOOP OVER DISJOINT PIECES NEEDS, AND `ofCall` CANNOT SUPPLY IT.**  In
 `qclaRunwayAddC` the caller's `assumes` names ONE piece `p`, while the circuit is a loop over ALL
 pieces; the trips `k ≠ p` must be shown to fix the piece-`p` cells.  `CellStep.ofCall`'s `hW` asks
 that the callee's window be INSIDE the wires of `Lpre` — the exact opposite of what holds here,
 where the window is DISJOINT from them.
 
-★ Only the frame half of `WindowLocal` is used: `π` fixes every wire outside `W`, and no cell of
+Only the frame half of `WindowLocal` is used: `π` fixes every wire outside `W`, and no cell of
 `L` is in `W`, so every label meeting `L` is sent to a label meeting `L`.  (The `hcongr` half is
 irrelevant — the callee may do anything at all inside its own window.)
 
-⚠ The proof cannot be a corollary of `ofCall`; it re-runs `ofCall`'s density-matrix argument with
+The proof cannot be a corollary of `ofCall`; it re-runs `ofCall`'s density-matrix argument with
 a different `hmeet`.  That is the only reason it is written out. -/
 theorem CellStep.ofFrame {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (W : Nat → Prop) (hloc : WindowLocal W π)
@@ -299,7 +280,7 @@ theorem CellStep.ofFrame {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn
       · rw [cellsInd_eq_zero_of_ne_one _ _ hj, mul_zero, zero_mul] at he; exact he
     rw [hz, zero_smul, zero_smul]
 
-/-- ★ the form a loop's off-trips use: the gate's wires all miss the cell list. -/
+/-- the form a loop's off-trips use: the gate's wires all miss the cell list. -/
 theorem CellStep.ofFrameGate {dim : Nat} (g : Gate) (hwt : Gate.WellTyped dim g)
     (W : Nat → Prop) (hin : gIn W g) (L : List (Nat × Bool))
     (hLdim : ∀ p ∈ L, p.1 < dim) (hout : ∀ p ∈ L, ¬ W p.1) :
@@ -307,19 +288,19 @@ theorem CellStep.ofFrameGate {dim : Nat} (g : Gate) (hwt : Gate.WellTyped dim g)
   CellStep.ofFrame (gateCom dim g) (Gate.applyNat g) (IsPairChannel.gateCom dim g hwt) W
     (WindowLocal.ofGIn W g hin) L hLdim hout
 
-/-! ## §6  ⚠ ANTI-VACUITY — each rule is refutable if its hypothesis is dropped
+/-! ## §6  Anti-vacuity — each rule is refutable if its hypothesis is dropped
 
 `gIn` is not vacuously true (a gate outside the window fails it), the fold bridge is not `rfl` at
 a non-trivial trip count, and `ofRow`'s window really does exclude a wire no `Lpre` cell names. -/
 
-/-- ⚠ `gIn` SEES A WIRE OUTSIDE THE WINDOW. -/
+/-- `gIn` SEES A WIRE OUTSIDE THE WINDOW. -/
 theorem gIn_is_refutable : ¬ gIn (fun q => q < 3) (Gate.CX 0 5) := by
   intro h; exact absurd h.2 (by omega)
 
-/-- ⚠ …and is satisfiable at the same shape. -/
+/-- …and is satisfiable at the same shape. -/
 theorem gIn_is_satisfiable : gIn (fun q => q < 3) (Gate.CX 0 2) := ⟨by omega, by omega⟩
 
-/-- ⚠ the fold bridge at trip count 2 is a REAL two-gate chain, not `Com.cskip`. -/
+/-- the fold bridge at trip count 2 is a REAL two-gate chain, not `Com.cskip`. -/
 theorem gateCom_cxLevel_eq_foldl_is_satisfiable (dim : Nat) :
     gateCom dim (cxLevel 0 1 3 1 2)
       = Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 0 3)))

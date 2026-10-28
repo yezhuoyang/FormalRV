@@ -1,3 +1,0 @@
-spec synthItemZZ2:
-  resource { qubits: 54 total, runtime: 2000 ns, service_window: 0 .. 2000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 0 qubits/us }
-

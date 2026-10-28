@@ -4,10 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.HoareOnePrimeTools
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeCanon
 
 /-!
-The measured stage `mzDescending` on the branch invariant, from its parsed row alone. Two members
-measuring one word move by the row's polarized pair rows; two members measuring different words
-have a cross term that positivity sends onto the off-diagonal entries between their two outputs,
-and those differ on a record, so forgetting the records clears it.
+# Measured stage `mzDescending` on the branch invariant
+
+This module reads the measured stage `mzDescending` on the branch invariant from its parsed row alone
+(`mz_stage`). Two members measuring one word move by the row's polarized pair rows (`mz_pairs`); two
+members measuring different words have a cross term that positivity sends onto the off-diagonal entries
+between their two outputs, and those differ on a record, so forgetting the records `mzR` clears it. The
+output label `mzOut` has the rail cleared and its word recorded.
 -/
 
 set_option autoImplicit false
@@ -106,7 +109,7 @@ theorem mz_pairs (x : Nat) (hx : x < 2 ^ v "W") (z z' : Nat) (hz : z < 2 ^ v "di
     unfold Block at hb
     rw [HoareMzFramedRow.row_binders] at hb
     have hbound : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (.var "W"))) = 2 ^ v "W" :=
-      valN_toN (valN_pow de F c _ _ 2 (v "W") (valN_lit _ _ _ _)
+      valN_toN (valN_pow de F c _ _ 2 (v "W") (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (hv _ (by simp [names]))))
     exact hb x (by rw [hbound]; exact hx) α
       (HoareMzFramedRow.requires_of_geometry de F v _ (hvx α) hg)
@@ -126,7 +129,7 @@ theorem mz_pairs (x : Nat) (hx : x < 2 ^ v "W") (z z' : Nat) (hz : z < 2 ^ v "di
     (Finset.mem_range.mpr hz) (Finset.mem_range.mpr hz')
   simpa only [forgetRest_nil] using h
 
-/-- ★ the measured stage on the branch invariant: the records are forgotten -/
+/-- the measured stage on the branch invariant: the records are forgotten -/
 theorem mz_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < v "dim")
     (hB : ∀ w ∈ B, w < v "dim") (hWB : ∀ w ∈ B, ∀ q ∈ W, q ≠ w)
     (hWR : ∀ w ∈ mzR v, ∀ q ∈ W, q ≠ w)
@@ -165,7 +168,7 @@ theorem mz_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < v "dim")
     rw [star_one, mul_one, one_smul]
     have hfg : outerOf (v "dim") f g = outerOf (v "dim") (lin v (railW v f) (bitWord f (v "dim")))
         (lin v (railW v g) (bitWord g (v "dim"))) :=
-      OnePrimeFramed.outerOf_congr_below _ _ _ _ _
+      HoareUnloop3Coherent.outerOf_congr _ _ _ _
         (fun q hq ↦ (lin_agree v hg f hf q hq).symm) (fun q hq ↦ (lin_agree v hg g hg' q hq).symm)
     have hx : railW v f < 2 ^ v "W" := bitWord_lt _ _
     have hx' : railW v g < 2 ^ v "W" := bitWord_lt _ _
@@ -215,7 +218,7 @@ theorem mz_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < v "dim")
       rw [mzOut_off v f w hw ho, mzOut_off v f' w hw ho]
       exact hag w hw hwB)
     (fun _ _ _ _ _ ↦ rfl) rows
-  exact HoareLoop1Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
+  exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr st hW (fun m _ x _ ↦ mul_one _) (fun _ _ _ _ _ _ ↦ rfl)
 
 end pairs
 

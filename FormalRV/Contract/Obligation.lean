@@ -1,53 +1,33 @@
-/-
-  FormalRV.Contract.Obligation
-  ────────────────────────────
-  THE proof obligations, as data — paper-agnostic, IR-agnostic, proof-free.
-
-  This module is the ABSTRACTION BOUNDARY of
-  `REFACTOR_PLAN_SPEC_DRIVEN.md` §B2 / §B2.1 / §B2.2, generalised so that it is
-  reusable by every audited paper and every circuit IR in the repo, not by one
-  arithmetic gadget.
-
-  ## What is generalised, and away from what
-
-  The Phase-1B pilot (`FormalRV/Arithmetic/ControlledModAdd/Contracts.lean`)
-  established the right *vocabulary* — `FunctionalCorrect`, the three separate
-  workspace notions, layout-as-typing, cost as a separate model-parameterised
-  relation, refinement — but stated all seven predicates over one concrete
-  gadget: its `Spec` was `(bits, modulus, addend)`, its IR was
-  `FormalRV.Framework.Gate`, its state was `Nat → Bool`, its call site was the
-  triple `(x, controlIdx, control)`, and its cost target was `Nat`.  None of
-  that is reusable by, say, a QROM lookup in `Gate`, a semi-classical QFT stage
-  in `Circ`, or a measured uncompute in `EGate`.
-
-  Here every one of those is a parameter:
-
-  | pilot                          | here                                     |
-  |--------------------------------|------------------------------------------|
-  | `Spec` = bits/modulus/addend   | `Cfg` — an arbitrary call-site type      |
-  | IR = `Gate`                    | `C` — an arbitrary circuit type          |
-  | state = `Nat → Bool`           | `S` — an arbitrary state type            |
-  | `Gate.applyNat`                | `Interp.run`                             |
-  | `CallSite` (5 fixed fields)    | `Pre : Cfg → Prop`                       |
-  | `targetDecode`/`Spec.eval`     | `decode` / `eval`, into an arbitrary `V` |
-  | `CostModel : Gate → Nat`       | `CostModel C P`, any ordered `P`         |
-  | `Finset Nat` wire roles        | `S → Nat` OBSERVATIONS (wires ⊆ registers)|
-
-  ## The boundary is structural, not editorial
-
-  **This file contains no `theorem`, no `example` and no tactic proof — only
-  `structure` and `def`.**  A downstream module may therefore import the
-  obligation it must discharge while provably importing no proof of it, which
-  is the property `REFACTOR_PLAN_SPEC_DRIVEN.md` B2 asks for and a comment
-  cannot deliver.  Every lemma about these predicates — refinement transfer,
-  cross-IR transport, sequential composition — lives in
-  `FormalRV.Contract.Transfer`.
-
-  Imports: `Mathlib.Order.Basic` (for `Preorder` on cost profiles) and nothing
-  from `FormalRV`.  The obligations are meaningful before any circuit,
-  semantics, gadget or paper exists.
--/
 import Mathlib.Order.Basic
+
+/-!
+# Proof obligations for gadgets and compilers, as data
+
+This module states the contract vocabulary, generic in the circuit type, the state type, the call-site
+configuration and the cost domain, using only `structure` and `def`. It defines the interpretation
+`Interp`, functional correctness `FunctionalCorrect`, the workspace obligations (`WorkspaceRoles`,
+`ReturnsZero`, `RestoresBorrowed`, `ResetSafe`, `AncillaRestored`), layout and space (`LayoutSafe`,
+`SpaceBound`), cost (`CostModel`, `CostBound`, `ExactCost`), refinement (`SameAction`, `Refines`) and the
+aggregate `CertifiedGadget`. Its compiler certificates are `CompilesTo`, `CompilesSoundly`,
+`CompilerRules`, `Anchored`, `ApproxCompiles` and `ParametricSquare`; the lemmas about them are in
+`Contract.Transfer`.
+
+## Parameters
+
+A call site is a configuration `Cfg`, admitted by a precondition `Pre : Cfg → Prop`; circuits of type
+`C` act on states `S` through `Interp.run`. The answer is read off the exit state by a layout decoder
+`decode` and compared with a specification `eval`, both valued in an arbitrary `V`. A cost is a
+`CostModel C P` for any profile type `P` with an order, covering scalar counts and resource vectors.
+Workspace roles are sets of readings `S → Nat`, so a single wire and a multi-wire register are both
+observations.
+
+## Boundary
+
+The file contains no `theorem`, no `example` and no tactic proof, so a downstream module can import the
+obligation it must discharge without importing any proof of it. Every lemma about these predicates
+(refinement transfer, cross-IR transport, sequential composition) is in `Contract.Transfer`. The only
+import is `Mathlib.Order.Basic`, for the order on cost profiles; nothing from `FormalRV` is needed.
+-/
 
 namespace FormalRV.Contract
 
@@ -374,17 +354,15 @@ IR-specific data: `Gate.seq`, `Circ.seq`, `Com.useq` are different
 constructors obeying the same law.  `SeqOp` names the CONSTRUCTOR; `Sequential`
 adds the law relating it to an interpretation.
 
-**Why the split.**  `Additive` used to be stated over `Sequential φ`, so cost
-additivity — a property of the emitted TERM and of nothing else — could not be
-mentioned without first fixing an `Interp`, and therefore a `Cfg` and a state
-space `S`.  The consequence was visible in both instance modules: every
-`…Additive` theorem carried an `inState : Cfg → (Nat → Bool)` parameter that its
-proof (`⟨fun _ _ => rfl⟩`) never used, and `costBound_seq` inherited it.  That is
-the same asymmetry §4/§5 already record — `CostBound`, `LayoutSafe` and
-`SpaceBound` are term properties, not action properties — appearing here as an
-incidental coupling rather than as a design choice.  Splitting `SeqOp` out lets
-the resource column be composed for a whole program with no semantics
-instantiated at all. -/
+**Why the split.**  Cost additivity is a property of the emitted TERM and of
+nothing else.  Stated over `Sequential φ`, it could not be mentioned without first
+fixing an `Interp`, and therefore a `Cfg` and a state space `S`: every
+`…Additive` theorem would carry an `inState : Cfg → (Nat → Bool)` parameter that
+its proof (`⟨fun _ _ => rfl⟩`) never uses, and `costBound_seq` would inherit it.
+That is the same asymmetry §4/§5 record — `CostBound`, `LayoutSafe` and
+`SpaceBound` are term properties, not action properties.  `Additive` is stated
+over `SeqOp`, which lets the resource column be composed for a whole program with
+no semantics instantiated at all. -/
 
 /-- **`SeqOp C`** — the IR's sequencing constructor, as data, with NO
 interpretation attached.  Note the absence of `Cfg`, `S` and `φ`: this is the
@@ -456,7 +434,7 @@ structure CertifiedGadget {P : Type x} [LE P] (φ : Interp Cfg C S)
   /-- The emitted term fits the cost budget. -/
   cost : CostBound model Pre impl budget
 
-/-! ## §9. COMPILER CERTIFICATES
+/-! ## §9. Compiler certificates
 
 Everything above certifies ONE artifact — a gadget, at a call site, against a
 specification.  A COMPILER is a different object: a *function* from source
@@ -515,7 +493,7 @@ compiler produces output, that output is the reference route's.  Refusing to
 compile is not a soundness violation.
 
 This is the primitive whenever the two routes' domains differ, which is the
-normal case for a two-stage pipeline: see the module docstring above and
+normal case for a two-stage pipeline: see the §9 docstring above and
 `Transfer.compilesSoundly_not_compilesTo`. -/
 def CompilesSoundly (Pre : Src → Prop) (f : Src → Option Tgt) (g : Src → Option Ref)
     (φ : Ref → Tgt) : Prop :=

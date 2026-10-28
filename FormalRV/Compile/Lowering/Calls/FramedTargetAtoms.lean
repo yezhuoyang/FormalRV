@@ -2,9 +2,15 @@ import FormalRV.Compile.Target.TargetCallFrame
 import FormalRV.Compile.Target.TargetComposition
 import FormalRV.Compile.Lowering.Resources.ResourceFrame
 
-/-! Atomic target decoding survives arbitrary enclosing call frames. The witnesses are
-obtained from the actual decoder; delivery checks and malformed selector refusals remain
-part of that decoder. Measurements are handled separately using their retained raw protocol. -/
+/-!
+# Atomic target decoding under enclosing call frames
+
+This module proves that atomic target decoding survives arbitrary enclosing call frames: `selector`,
+`selectors`, `primitive` and `preparation` relate decoding under `reframe outer ctx` to decoding under `ctx`.
+The witnesses come from the actual decoder, and delivery checks and malformed selector refusals remain part of
+that decoder. Measurements are handled separately using their retained raw protocol.
+-/
+
 namespace FormalRV.Compile.FramedTargetAtoms
 
 open FormalRV.QParamQEC.Syntax

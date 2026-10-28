@@ -1,8 +1,15 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Loop3A2.HoareLoop3A2Cost
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3StepParams
 
-/-! Price the repaired step at its actual call site, after literal argument substitution.
-The caller environment is arbitrary, including variables shadowed by step parameters. -/
+/-!
+# Third-loop A2 repair: the step's price at its call site
+
+This module prices the repaired third-loop step at its actual call site, after literal argument substitution
+(`substitution`, `subst_idM`). It prices each statement of the substituted body (`copy_cost`,
+`product_cost`, `table_cost`, `subtract_cost`, `readout_cost`, `release_cost`, `back_cost`, and the vent
+`vent_cost` at `literalVent`), then the instantiated body (`instantiated_cost`) and the call (`call_cost`).
+The caller environment is arbitrary, including variables shadowed by step parameters.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000

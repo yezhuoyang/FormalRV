@@ -1,21 +1,20 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.TopChain3
 
 /-!
-★★★ The top's readout chain on any admitted family (finding S2, stage 6, towards theorem T6).
+# Top readout chain on any admitted family
 
-`TopChain3.chain_inv` composes the top's statements on the branch invariant for the program's own
-state, the family of `start_inv` with the word `eA`. Nothing after the approximate modexp reads
-that word: the measured accumulator, the gradient preparation and the two readouts act label by
-label, and all they need of a label is that its discrete-log band and its records are clear
-(`Clean`). `fam_chain_inv` is the same composition for any state whose marginal is a family
-`(S, a, L)` of such labels: branch `M` of the two readout words is the family with member `x`
-weighted by `ampK u a L M x` (its amplitude times its two readout phases) and labelled
-`labK u L M x`. `amp6` and `lab6` are `ampK` and `labK` at the program's family
-(`amp6_eq_ampK`, `lab6_eq_labK`), and a label `L2 u y e` is `Clean` whatever its word
-(`L2_clean`).
+This module runs the top's readout chain on any admitted family (finding S2, stage 6, towards theorem
+T6). `TopChain3.chain_inv` composes the top's statements on the branch invariant for the program's own
+state, the family of `start_inv` with the word `eA`. Nothing after the approximate modexp reads that
+word: the measured accumulator, the gradient preparation and the two readouts act label by label, and
+all they need of a label is that its discrete-log band and its records are clear (`Clean`).
+`fam_chain_inv` is the same composition for any state whose marginal is a family `(S, a, L)` of such
+labels: branch `M` of the two readout words is the family with member `x` weighted by `ampK u a L M x`
+(its amplitude times its two readout phases) and labelled `labK u L M x`.
 
-This is what lets the readout be applied to the ideal word family and to the difference of two
-families (`TopFamComplete`, `TopWordMass`).
+`amp6` and `lab6` are `ampK` and `labK` at the program's family (`amp6_eq_ampK`, `lab6_eq_labK`), and a
+label `L2 u y e` is `Clean` whatever its word (`L2_clean`). This is what lets the readout be applied to
+the ideal word family and to the difference of two families (`TopFamComplete`, `TopWordMass`).
 -/
 
 set_option autoImplicit false
@@ -98,7 +97,7 @@ variable (u : String → Nat) (N : TopNum u) (CM CP C1 C2 : BaseCom (u "dim"))
   (hrow2 : SourceRow mrow gDefs (F2 + 2) c2 (u "dim") C2)
 include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 
-/-- ★★★ **The readout chain on any admitted family.** From a state whose marginal (the
+/-- **The readout chain on any admitted family.** From a state whose marginal (the
 approximate modexp's records forgotten) is a family of admitted labels, the measured accumulator,
 the gradient preparation and the two readouts give, branch by branch of the two readout words,
 the same family with every member weighted by its two readout phases. `TopChain3.chain_inv` is
@@ -251,7 +250,7 @@ theorem fam_chain_inv {ι : Type} (S : Finset ι) (a : ι → ℂ) (L : ι → N
     · have := hW5 w h; omega
     · obtain ⟨j, hj, rfl⟩ := (QftMeasureFramed.mem_Wr _ _ w).mp h
       simp only [Q2, HoareQftMeasureValues.inst, v2] at hj ⊢; simp at hj ⊢; omega
-  have key := HoareLoop1Coherent.brInv_congr (amp' := ampK u a L) (lab' := labK u L) I6
+  have key := FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr (amp' := ampK u a L) (lab' := labK u L) I6
     (by simpa [W6, Q1, Q2] using hWlt)
     (fun M _ x _ ↦ by
       rw [hlen]

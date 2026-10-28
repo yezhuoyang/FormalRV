@@ -1,10 +1,16 @@
 import FormalRV.Compile.Source.CallScopeBoundary
 import FormalRV.Contract.Instances.CircSyntax
 
-/-! Resource indices under a fresh loop name, and lifting body agreement through the
-existing branch-sensitive interpreter. Bounds are kept in the enclosing environment.
-The body premise includes callee behavior: renaming cannot erase implicit captures.
+/-!
+# Loop variable renaming and body agreement
+
+This module proves that every supported source resource index is invariant under a fresh bound-variable
+renaming (`index`), and lifts body agreement through the existing branch-sensitive interpreter for
+ascending loops (`ascending`, `head_first`) and descending loops (`descending`), without unrolling a
+concrete bound. Bounds are kept in the enclosing environment. The body premise includes callee
+behavior: renaming cannot erase implicit captures.
 -/
+
 namespace FormalRV.Compile.LoopRenaming
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM Instrument

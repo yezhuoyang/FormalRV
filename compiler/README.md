@@ -18,10 +18,9 @@ Unsupported cases fail or retain their original schedule, rather than dropping w
 
 ## Compile a small example
 
-Prerequisites: OCaml, Dune 3+, Zarith, and the repository's Lean/Lake toolchain for Lean
-certificates and the optional expression-normalization service. Use your active
-opam switch. `ocamlenv.sh` is a convenience script for the original author's
-Windows installation; its absolute paths are not portable.
+Prerequisites: OCaml 4.14, Dune 3+, Zarith, and the repository's Lean/Lake toolchain for Lean
+certificates and the optional expression-normalization service (`lake build nexpr_canon`).
+Use your active opam switch.
 
 From `compiler/`, with OCaml and Dune on `PATH`, compile the one-X
 [Pauli program](../FormalRV/Examples/Pauli/Pauli.prog) through all three stages.
@@ -43,8 +42,8 @@ dune exec bin/qec_sys.exe -- _scratch/readme-layers/Pauli.qec --machine examples
 Then, from the repository root:
 
 ```powershell
-python -m ftq_vm run-sysprog compiler/_scratch/readme-layers/Pauli.sysprog --json
-python -m ftq_vm run-symbolic compiler/_scratch/readme-layers/Pauli.sysprog --json
+python3 -m ftq_vm run-sysprog compiler/_scratch/readme-layers/Pauli.sysprog --json
+python3 -m ftq_vm run-symbolic compiler/_scratch/readme-layers/Pauli.sysprog --json
 ```
 
 Both engines report **9 peak physical qubits and 100 ns** for this newly generated
@@ -68,6 +67,24 @@ the [multicode walkthrough](examples/multicode/README.md).
 Program stages under `FormalRV/` may be folders. Always use the shared
 [stage readers](../docs/design/PROGRAM_STAGE_FOLDERS.md); do not concatenate a
 suffix glob or edit generated member files by hand.
+
+## Source layout
+
+| Folder | Holds |
+|---|---|
+| `lib/syntax`, `lib/expr`, `lib/inputs` | The four languages' readers and printers, symbolic expressions, machine and contract inputs |
+| `lib/prog_to_qppm` | `.prog` → `.qppm` (`progc`, `ppmc` and the selection and allocation passes) |
+| `lib/qppm_passes` | Optional `.qppm` → `.qppm` rewrites (grid layers, streamed Z, split residues, Pauli frames) |
+| `lib/qppm_to_qec` | `.qppm` → `.qec`: the pass chain (`lower_*`), R1 and the surgery generators |
+| `lib/qec_admission` | `.qec` admission: surgery certificates and their algebra |
+| `lib/qec_to_sys` | `.qec` → `.sysprog`: the staged compiler (`sysc*`) and its listing checks |
+| `lib/legacy_r2` | The earlier `.qec` → `.sysprog` lowering R2, still behind `qec_sys` |
+| `lib/export`, `lib/parallel` | Lean exports of compiled artifacts; the worker pool |
+| `bin/` | The executables (`main`, `prepare_qppm`, `prepare_qec`, `qec_sys`, `qec_sys_staged`, ...) |
+| `test/` | The tests `dune test` runs; `dune build @test/slow` adds the fused CX/CZ channel test |
+| `tools/` | Hand-run fixture generators, the R1 equivalence oracle and the staged-listing replay and mutants |
+| `analysis/` | Paper models and sensitivity exports (`system_sensitivity`, `residue_instance`) |
+| `examples/` | Small `.qppm` inputs and the multicode walkthrough |
 
 ## Compilation stages
 
@@ -188,4 +205,4 @@ check, not independent agreement with the Lean compiler.
 
 For resources, inspect the VM's machine assumptions, status and input hashes.
 For semantics, inspect the applicable Lean endpoint and all of its premises.
-For paper results, continue to the [three paper audits](../FormalRV/Audit/README.md).
+For paper results, continue to the [paper audits](../FormalRV/Audit/README.md).

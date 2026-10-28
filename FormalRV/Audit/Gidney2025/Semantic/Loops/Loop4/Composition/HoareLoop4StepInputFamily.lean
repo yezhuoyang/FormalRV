@@ -2,8 +2,12 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Step
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictFamily
 
 /-!
-Fourth-loop step on the input family: the lookup and subtraction on the family, congruences of
-the step labels off the lookup and subtraction records, and the label-level coefficients.
+# Fourth-loop step: lookup and subtraction on the input family
+
+This module carries the fourth-loop step's lookup and subtraction on the input family (`lookup_sub_marginal`),
+gives congruences of the step labels off the lookup and subtraction records, and defines the label-level
+coefficients `c14L` and `c15L`. `vented_regroup` regroups the vented sum by readings over the statement-4
+matrix entries.
 -/
 
 set_option autoImplicit false
@@ -26,7 +30,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)
@@ -198,7 +203,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)
@@ -348,11 +354,12 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareAddNoCarryLabels (addAct final_carry final_rest)
 open ReadoutGraphSupport (Meets)
@@ -510,7 +517,7 @@ theorem lsLabel_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (table
   intro p hp'
   simp only [extCells, List.mem_append] at hp'
   rcases hp' with ((((hcz | hfl) | hab) | hfx) | (hlt | hpz))
-  · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     simp only [Nat.zero_testBit]
     unfold lsLabel
     rw [show v "accBase" + 2 + 3 * k = v "accBase" + 3 * k + 2 by omega]

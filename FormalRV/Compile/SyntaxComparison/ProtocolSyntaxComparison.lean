@@ -1,9 +1,15 @@
 import FormalRV.Compile.SyntaxComparison.CanonicalProtocolNormalization
 import FormalRV.Compile.SyntaxComparison.TargetReplayEquivalence
 
-/-! A finite syntax gate for actual canonical surgery prefixes. It checks all repeated raw
-fields before comparing normalized arithmetic and depth-erased operands. Admission yields
-compatibility for every code, environment, history and call frame. -/
+/-!
+# Finite syntax gate for canonical surgery prefixes
+
+This module defines a finite syntax gate `generate` for actual canonical surgery prefixes. It checks all
+repeated raw fields before comparing normalized arithmetic and depth-erased operands. Admission yields
+a `Certificate` whose `Certificate.compatible` gives compatibility for every code, environment, history
+and call frame.
+-/
+
 namespace FormalRV.Compile.ProtocolSyntaxComparison
 
 open TranslationValidation ValidationTraversal

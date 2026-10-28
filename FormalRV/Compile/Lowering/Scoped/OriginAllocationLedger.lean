@@ -1,7 +1,15 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedPortRelocation
+import FormalRV.Compile.Lowering.Scoped.Port.ScopedPortRelocation
 
-/-! Individual logical reservations, rather than one convex interval per allocation depth.
-This permits interleaved allocations while retaining the separation needed by relocation. -/
+/-!
+# Ledger of individual logical reservations
+
+This module records individual logical reservations (`Reservation`), rather than one convex interval per
+allocation depth, which permits interleaved allocations while retaining the separation that relocation needs.
+`Covers`, `Separated` and `Imports` state coverage, separation and import placement, `reserve`, `move` and
+`stages` update the ledger, and `covers_prepare`, `separated_prepare`, `imports_prepare`, `separated_move`,
+`ceiling_move`, `covers_move` and `covers_stages` show the updates preserve them.
+-/
+
 namespace FormalRV.Compile.OriginAllocationLedger
 
 open FormalRV.QEC.Parametric (IdxExpr)

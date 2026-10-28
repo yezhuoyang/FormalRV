@@ -1,4 +1,4 @@
-import FormalRV.Compile.Lowering.Walk.ChoiceSpine
+import FormalRV.Compile.Lowering.Walk.Choice.ChoiceSpine
 import FormalRV.Examples.CompilerExport.ChoiceRecordsSyntax
 
 /-! The entire actual exported guarded-choice source enters one accepted compiler call.

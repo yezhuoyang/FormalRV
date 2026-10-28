@@ -1,3 +1,0 @@
-spec gMultiplyAddRwLoaded:
-  resource { qubits: 10826901 total, runtime: 1413178866752 ns, service_window: 0 .. 1413178866752 ns, gates: 1916833 total, factories: 27 total, decoders: 2639 total, classical_data_bandwidth: 3709888 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 3246880 qubits/us }
-

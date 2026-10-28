@@ -1,14 +1,23 @@
-/-
-Checked source bindings for the Cain-Xu program and its declared specification blocks.
-These constants are parsed data, not semantic correctness certificates.
-
-After changing .prog sources, run `python scripts/build/build_hoare.py` from the repository
-root. Lake does not track the elaborators' external file reads. The Hoare program target
-imports this module so that the refresh script covers this binding and its consumers.
--/
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParamSpec.QParamFromProg
+import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
+
+/-!
+# Checked source bindings for the Cain–Xu program
+
+This module binds `CainXu2026.prog` and its declared specification blocks in
+`FormalRV.Audit.CainXu2026.ProgramProof`: `cxGadgets` (the gadget environment, by `prog_env`), `cxProgC`
+(the program body, by `prog_def`), `cxDefs` (the `define` table) and one `qparmspec_def` constant per spec
+block, from the top row `cxTopReq` through the QCLA family to the GE2021 scaffolding the program keeps.
+These constants are parsed data, not semantic correctness certificates. The resource lane and the Hoare
+program target import this module.
+
+## Refreshing the parse
+
+Lake does not track the elaborators' reads of the `.prog` source. After changing it, run
+`python3 scripts/build/build_hoare.py` from the repository root; the Hoare program target imports this
+module, so the refresh covers this binding and its consumers.
+-/
 
 namespace FormalRV.Audit.CainXu2026.ProgramProof
 
@@ -18,13 +27,13 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 THE PROGRAM AND SPEC HALVES, FROM THE FILE -/
+/-! ## §1 The program and spec halves, from the file -/
 
 prog_env cxGadgets from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 prog_def cxProgC from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 qparmspec_defs cxDefs from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 
-/-! ## §2 THE BLOCKS — the program, then the QCLA family, then the GE2021 scaffolding it keeps -/
+/-! ## §2 The blocks — the program, then the QCLA family, then the GE2021 scaffolding it keeps -/
 
 qparmspec_def cxTopReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cainxu2026"
 
@@ -56,12 +65,4 @@ qparmspec_def cxMulInPlaceConstReq from "FormalRV/Audit/CainXu2026/CainXu2026.pr
 qparmspec_def cxCosetPrepReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cosetPrepFromZero"
 qparmspec_def cxExpMeasureReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cxExpMeasure"
 
-/-! ## §3 ★★★ THE PINS
-
-⚠ These are `rfl` against the PARSE, so a drifting `.prog` moves them.  That is the point: the
-alternative is a Lean file that keeps compiling while the program it claims to be about has
-changed underneath it. -/
-
 end FormalRV.Audit.CainXu2026.ProgramProof
-
--- reparse-2026-08-29

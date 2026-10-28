@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareOutcomes
 
-/-! # `gUnloop3`, LOWERED
+/-! # `gUnloop3`, lowered
 
 The reverse third loop's top unit: the rounds, then a ten-statement tail — the helper's Z
 readout (`mzDescending`), the residue rail's inlined X readout, a copy of the dlog word into the
@@ -24,8 +24,9 @@ open ResourceProof (gGadgets)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (widthG)
 open HoareUnloop3RoundsLowering (roundG)
+open HoareUnloop3StepLowering (ppLCmd ppHCmd)
 
-/-! ## §1 THE PARSED BODY -/
+/-! ## §1 The parsed body -/
 
 /-- the rounds' whole record band -/
 def baseG : GExpr := .add (.var "cb") (.mul (.sub (.var "W3a") (.lit 2)) roundG)
@@ -81,7 +82,7 @@ def substitution (v : String → Nat) : List (String × GExpr) :=
 theorem filter_b (v : String → Nat) :
     (substitution v).filter (fun p ↦ p.1 != "b") = substitution v := rfl
 
-/-! ## §2 THE VALUES AND THE LOWERED COMMAND -/
+/-! ## §2 The values and the lowered command -/
 
 /-- the rounds' record band ends here: the tail's records start -/
 def base (v : String → Nat) : Nat := v "cb" + (v "W3a" - 2) * (2 * v "W3b" * bandWidth v)
@@ -103,10 +104,6 @@ noncomputable def mxCmd (v : String → Nat) : BaseCom (v "dim") :=
   HoareReadoutContracts.mxChain (v "dim") (v "resBase" + 1) 3 (base v + v "ell" + 1) (v "ell" + 1)
 noncomputable def cxCmd (v : String → Nat) : BaseCom (v "dim") :=
   HoareCascadeContract.command (copyValues v)
-noncomputable def ppLCmd (v : String → Nat) : BaseCom (v "dim") :=
-  LookupPP.ppCom (v "dim") (v "addrBase") (v "ppBase") (v "w3")
-noncomputable def ppHCmd (v : String → Nat) : BaseCom (v "dim") :=
-  LookupPP.ppCom (v "dim") (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3") (v "w3")
 noncomputable def ventCmd (v : String → Nat) (tb : Nat → Nat) : BaseCom (v "dim") :=
   HoareUnloop3StepLowering.phaseCom v tb (base v + v "ell" + 1) (v "ventC" * 4096)
 noncomputable def relLCmd (v : String → Nat) : BaseCom (v "dim") :=
@@ -123,7 +120,7 @@ noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat
     (.useq (ppLCmd v) (.useq (ppHCmd v) (.useq (ventCmd v tb) (.useq (relLCmd v)
       (.useq (relHCmd v) (cxCmd v)))))))))
 
-/-! ## §3 THE LOWERING -/
+/-! ## §3 The lowering -/
 
 section lower
 variable (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat)
@@ -287,7 +284,7 @@ theorem instantiated_lower :
     (cx_lower (G + 33) v aenv env)
 
 include hT hell hg hG in
-/-- ★ the parsed `gUnloop3` call, at any caller arguments evaluating to its formals -/
+/-- the parsed `gUnloop3` call, at any caller arguments evaluating to its formals -/
 theorem call_lower (args : List GExpr)
     (he : args.map (fun e ↦ e.eval env aenv) = params.map v) :
     (elabAt gGadgets aenv (G + 46) env (.call "gUnloop3" args .idM)).toBaseCom

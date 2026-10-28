@@ -1,5 +1,5 @@
 import FormalRV.Audit.Semantic.Shared.Arithmetic.MeasuredAdder.Pair
-import FormalRV.QParamSpec.Basis.CarryAddBridge
+import FormalRV.QParamSpec.Basis.Arithmetic.CarryAddBridge
 
 /-!
 # A constant carry chain: the forward sweep
@@ -57,7 +57,7 @@ def fwdCellA (i : Nat) (G : Nat → Bool) : Nat → Bool :=
   let G4 := togA cB A i G3
   update G4 (cB + i) (xor (G4 (cB + i)) (G4 (cB + i - 1)))
 
-/-- ★ the forward chain after its first `i` carries -/
+/-- the forward chain after its first `i` carries -/
 def fwdLab (F : Nat → Bool) (i : Nat) : Nat → Bool := fun w ↦
   if cB ≤ w ∧ w < cB + i then cin zB nL A F (w - cB + 1)
   else if zB + 1 ≤ w ∧ w < zB + i then xor (F w) (cin zB nL A F (w - zB))
@@ -84,7 +84,7 @@ theorem off_update {F G : Nat → Bool} (hG : ∀ w, ¬ ChainW zB cB nL nC w →
 theorem maj_sweep (a z c : Bool) : xor ((xor c a) && (xor z c)) c = maj3B c z a := by
   cases a <;> cases z <;> cases c <;> rfl
 
-/-- ★ forward cell `i` adds carry `i` -/
+/-- forward cell `i` adds carry `i` -/
 theorem fwd_step (hA : Local zB cB nL nC A) (hsep : zB + nL ≤ cB ∨ cB + nC ≤ zB)
     {F : Nat → Bool} {i : Nat} (h1 : 1 ≤ i) (hiL : i < nL) (hiC : i < nC)
     (hF : F (cB + i) = false) :
@@ -139,7 +139,7 @@ section Sweep
 
 variable {dim : Nat} (zB cB nL nC : Nat) (A : (Nat → Bool) → Nat) (T : Nat → BaseCom dim)
 
-/-- ★ forward cell `i ≥ 1`: `CX(c_{i-1}, z_i); toggle; CCX(c_{i-1}, z_i, c_i); toggle;
+/-- forward cell `i ≥ 1`: `CX(c_{i-1}, z_i); toggle; CCX(c_{i-1}, z_i, c_i); toggle;
 CX(c_{i-1}, c_i)` -/
 noncomputable def fwdCell (i : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.CNOT (cB + i - 1) (zB + i)))
@@ -169,17 +169,17 @@ theorem fwdCell_pair (hT : TogPair cB nC A T) {i : Nat} (h1 : 1 ≤ i) (hiC : i 
 
 /-- a forward cell does not see an `X` on a wire it does not touch -/
 theorem XCov_fwdCell {i w : Nat} (h1 : 1 ≤ i) (hw : w < dim) (hz : zB + i < dim) (hc : cB + i < dim)
-    (hne1 : cB + i - 1 ≠ zB + i) (hne2 : zB + i ≠ cB + i) (hTw : FormalRV.Examples.Lookup.SegCohGeneric.XCov dim w (T i))
+    (hne1 : cB + i - 1 ≠ zB + i) (hne2 : zB + i ≠ cB + i) (hTw : FormalRV.QParamSpec.Basis.XCov dim w (T i))
     (hwz : w ≠ zB + i) (hwc : w ≠ cB + i) (hwc' : w ≠ cB + i - 1) :
-    FormalRV.Examples.Lookup.SegCohGeneric.XCov dim w (fwdCell zB cB T i) :=
-  FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _
-    (FormalRV.Examples.Lookup.SegCohGeneric.XCov_CNOT dim w _ _ hw (by omega) hz hne1 hwc' hwz)
-    (FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _ hTw
-      (FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _
-        (FormalRV.Examples.Lookup.SegCohGeneric.XCov_CCX dim w _ _ _ hw (by omega) hz hc hne1
+    FormalRV.QParamSpec.Basis.XCov dim w (fwdCell zB cB T i) :=
+  FormalRV.QParamSpec.Basis.XCov_useq dim w _ _
+    (FormalRV.QParamSpec.Basis.XCov_CNOT dim w _ _ hw (by omega) hz hne1 hwc' hwz)
+    (FormalRV.QParamSpec.Basis.XCov_useq dim w _ _ hTw
+      (FormalRV.QParamSpec.Basis.XCov_useq dim w _ _
+        (FormalRV.QParamSpec.Basis.XCov_CCX dim w _ _ _ hw (by omega) hz hc hne1
           (by omega) hne2 hwc' hwz hwc)
-        (FormalRV.Examples.Lookup.SegCohGeneric.XCov_useq dim w _ _ hTw
-          (FormalRV.Examples.Lookup.SegCohGeneric.XCov_CNOT dim w _ _ hw (by omega) hc (by omega) hwc'
+        (FormalRV.QParamSpec.Basis.XCov_useq dim w _ _ hTw
+          (FormalRV.QParamSpec.Basis.XCov_CNOT dim w _ _ hw (by omega) hc (by omega) hwc'
             hwc))))
 
 /-- a forward cell never touches a wire it does not name -/
@@ -190,7 +190,7 @@ theorem fwdCell_avoids {i w : Nat} (hTw : FormalRV.QParamSpec.Hoare.ComAvoids w 
     (.useq (FormalRV.QParamSpec.Hoare.ComAvoids_CCX hwc' hwz hwc) (.useq hTw
       (FormalRV.QParamSpec.Hoare.ComAvoids_CNOT hwc' hwc))))
 
-/-- ★★ **The forward sweep**: on labels whose carries are clear, its `n` cells after the first
+/-- **The forward sweep**: on labels whose carries are clear, its `n` cells after the first
 carry leave the first `n + 1` carries -/
 theorem fwd_sweep (hT : TogPair cB nC A T) (hA : Local zB cB nL nC A)
     (hsep : zB + nL ≤ cB ∨ cB + nC ≤ zB) (hdz : zB + nL ≤ dim) (hdc : cB + nC ≤ dim) (n : Nat)
@@ -205,12 +205,12 @@ theorem fwd_sweep (hT : TogPair cB nC A T) (hA : Local zB cB nL nC A)
       rw [fwdCell_pair hT (by omega) (by omega) (by omega) (by omega) (by omega) (by omega),
         fwd_step hA hsep (by omega) (by omega) (by omega) (hF _ (by omega)),
         fwd_step hA hsep (by omega) (by omega) (by omega) (hG _ (by omega)),
-        List.length_nil, pow_zero, one_smul, FormalRV.Examples.Lookup.SegCohGeneric.mix_nil,
+        List.length_nil, pow_zero, one_smul, FormalRV.QParamSpec.Basis.mix_nil,
         Nat.add_assoc])
     (fun k _ w hw ↦ by simp [FormalRV.QParamSpec.Hoare.loopRecs] at hw) n le_rfl F G hF hG
   have e : FormalRV.QParamSpec.Hoare.loopRecs (fun _ ↦ ([] : List Nat)) n = [] := by
     simp [FormalRV.QParamSpec.Hoare.loopRecs]
-  rw [h, e, List.length_nil, pow_zero, one_smul, FormalRV.Examples.Lookup.SegCohGeneric.mix_nil]
+  rw [h, e, List.length_nil, pow_zero, one_smul, FormalRV.QParamSpec.Basis.mix_nil]
 
 end Sweep
 

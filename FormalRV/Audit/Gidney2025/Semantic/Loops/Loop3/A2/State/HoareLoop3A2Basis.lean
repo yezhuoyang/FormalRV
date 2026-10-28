@@ -1,11 +1,18 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Delta
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Condition
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
-import FormalRV.QParamSpec.Hoare.BasisSupport
-import FormalRV.QParamSpec.Hoare.ResetFrameCells
+import FormalRV.QParamSpec.Hoare.Basis.BasisSupport
+import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 
-/-! Consume both readings of the candidate row to recover a support contract.
-The parent must prove its concrete input and output cell admissions separately. -/
+/-!
+# Support contract from both readings of the A2 candidate row
+
+This module consumes both readings of the A2 third-step candidate row to recover a support contract.
+`requires_reading` shows that the row's `requires` holds at a reading context exactly when it holds at the
+caller's, `row_instance` instantiates the parsed row (`SourceRowAt`) at each reading, and `target_support` and
+`cells_from_source` derive the cell facts of the selected output. The parent must prove its concrete input and
+output cell admissions separately.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3000000
@@ -43,7 +50,7 @@ theorem row_instance (F dim : Nat) (c : Ctx) (C : BaseCom dim)
   unfold SourceRow RecordRows.Row at rows
   rw [HoareLoop3A2Condition.source_fields.2.2.2] at rows
   have hm : m.val < toN (SExpr.evalF gDefs F c (.lit 2)) := by
-    rw [valN_toN (valN_lit gDefs F c 2)]
+    rw [valN_toN (evalF_lit_any gDefs F c 2)]
     exact m.isLt
   exact rows m.val hm a ((requires_reading F c a m.val).mpr hreq)
 

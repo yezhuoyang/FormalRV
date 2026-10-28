@@ -1,10 +1,13 @@
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohInit
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLoop2Stage
 
 /-!
-The framed `gOnePrime`'s layout: the record bands of its six calls, back to back from `cb`,
-the third loop's saved records at `recBase + i·rs`, and the ordering facts its `requires`
-states. Also its master label: the unit's bands holding the dlog, accumulator and residue
-words, the third loop's given records holding a reading, clean workspace, a spectator word
+# Layout and master label of the framed `gOnePrime`
+
+This module fixes the framed `gOnePrime`'s layout: the record bands of its six calls back to back from `cb`
+(`cb2` to `cb6`), the third loop's saved records at `recBase + i·rs`, and the ordering facts its `requires`
+states (`OPGeo`). It also defines the master label `oneLab`: the unit's bands holding the dlog, accumulator
+and residue words, the third loop's given records holding a reading, clean workspace, and a spectator word
 elsewhere.
 -/
 
@@ -21,13 +24,7 @@ variable (v : String → Nat)
 
 /-- the second loop's (and its reversal's) record width -/
 def l2W : Nat := (v "D" - v "cl") * (v "D" + v "cl" - 2)
-/-- the third loop's record width -/
-def l3W : Nat := 2 ^ (2 * v "w3") - 2 * v "w3" - 1 +
-  (v "W3a" - 2) * (v "W3b" * (2 ^ (2 * v "w3") - 2 * v "w3" + 3 * v "ell") + v "ell" + 1) +
-  v "ell" + 1
-/-- the fourth loop's record width -/
-def l4W : Nat := v "W4" * (2 * (2 ^ v "w4" - v "w4") + 5 * v "f" + 2 ^ (v "w4" / 2) +
-  2 ^ (v "w4" - v "w4" / 2) - v "w4")
+
 /-- the reverse third loop's record width -/
 def u3W : Nat := (v "W3a" - 2) * (2 * v "W3b" * (2 * (2 ^ (2 * v "w3") - 2 * v "w3" - 1) +
   5 * v "ell" + 5 + 2 * (2 ^ v "w3" - v "w3" - 1))) + 2 * v "ell" + 2 +
@@ -36,11 +33,11 @@ def u3W : Nat := (v "W3a" - 2) * (2 * v "W3b" * (2 * (2 ^ (2 * v "w3") - 2 * v "
 /-- the record bases of the six calls -/
 def cb2 : Nat := v "cb" + v "W1" * recordStride v
 def cb3 : Nat := cb2 v + l2W v
-def cb4 : Nat := cb3 v + l3W v
-def cb5 : Nat := cb4 v + l4W v
+def cb4 : Nat := cb3 v + HoareLoop3Coherent.spanN v
+def cb5 : Nat := cb4 v + HoareUnloop3RecordSource.fourthWidth v
 def cb6 : Nat := cb5 v + u3W v
 /-- one prime's record width -/
-def pW : Nat := v "W1" * recordStride v + l2W v + l3W v + l4W v + u3W v + l2W v
+def pW : Nat := v "W1" * recordStride v + l2W v + HoareLoop3Coherent.spanN v + HoareUnloop3RecordSource.fourthWidth v + u3W v + l2W v
 
 /-- the third loop's saved records per prime, and this prime's base -/
 def rs : Nat := (v "W3a" - 2) * v "W3b" + 2

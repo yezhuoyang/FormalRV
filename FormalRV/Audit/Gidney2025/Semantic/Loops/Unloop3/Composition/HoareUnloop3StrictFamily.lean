@@ -1,8 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StrictSuffix
 
 /-!
-Reverse step on the input family: forgotten lookup and subtraction records, the label-level
-statement-14 cells, and the vented regrouping.
+# Strict reverse step on the input family: records, statement-14 cells, regrouping
+
+This module runs the strict reverse step of the third loop on its input family. It shows that the measured
+adder's action reads only the helper rails (`addAct_congr`), forgets the lookup and subtraction records
+(`lsLabel`, `lookup_sub_marginal`), proves the label-level statement-14 and statement-15 cell facts
+(`s14LabelL_facts`, `s15LabelL_congr`), regroups the vented sum by readings (`vented_regroup`), and states
+the strict comparison phase on a flag-corrected side (`strict_on_side`).
 -/
 
 set_option autoImplicit false
@@ -428,7 +433,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareAddNoCarryLabels (addAct final_carry final_rest)
 open ReadoutGraphSupport (Meets)
@@ -549,7 +554,7 @@ cells. -/
 theorem lsLabel_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (table : Nat → Nat)
     (f : Nat → Bool) (hpp : ∀ k < 2 ^ (2 * v "w3"), f (v "ppBase" + k) = false)
     (hrec : ∀ k < lkRecords v, f (v "cb" + k) = false) (hin : mxSubInput v table f)
-    (hcl : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v, f p.1 = p.2) :
+    (hcl : ∀ p ∈ carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v, f p.1 = p.2) :
     Meets (extCells v) (lsLabel v aenv f) := by
   let lv := lookupValues v (v "tOff") (v "cb")
   let Lk := HoareLookupConsume.familyLabel false lv (arrAt aenv "Tanf")
@@ -578,13 +583,13 @@ theorem lsLabel_meets (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (table
         change j < v "ell" + 1 at hj
         change q ≠ v "helpBase" + 3 * j
         omega)
-  have hcl' (p : Nat × Bool) (hp' : p ∈ recAB v ++ recFix v ++ laterCells v) : f p.1 = p.2 :=
+  have hcl' (p : Nat × Bool) (hp' : p ∈ recAB v ++ recFix v ++ recsAfterAB v) : f p.1 = p.2 :=
     hcl p (by simp only [List.mem_append] at hp' ⊢; tauto)
   have hfitE := extCells_fit v h
   intro p hp'
   simp only [extCells, List.mem_append] at hp'
   rcases hp' with ((((hcz | hfl) | hab) | hfx) | (hlt | hpz))
-  · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     simp only [Nat.zero_testBit]
     unfold lsLabel
     rw [show v "helpBase" + 2 + 3 * k = v "helpBase" + 3 * k + 2 by omega]
@@ -650,7 +655,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app mem_wordCells)
+open HoareTailRow (fit_app)
 open ReadoutGraphSupport (Meets Supported pairSum pairKernel)
 open scoped BigOperators ComplexOrder
 
@@ -664,7 +669,7 @@ theorem extCells_rs (v : String → Nat) (h : Layout v) :
   have hw' := mem_lsRecs v w hw
   simp only [extCells, List.mem_append] at hp'
   rcases hp' with ((((hcz | hfl) | hab) | hfx) | (hlt | hpz))
-  · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hcz
+  · obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hcz
     dsimp only
     omega
   · simp only [flagC, List.mem_singleton] at hfl
@@ -863,7 +868,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
   (cAB : Ctx) (hcAB : ∀ n, cAB.lookupVar n = (addbackValues v n : ℂ))
   (hrAB : cAB.recBase = 3 * (v "ell" + 2))
@@ -987,7 +992,7 @@ theorem step_family :
   have hG0 (q : R15 v) : ∀ f g, Adm f → Adm g → (∃ w ∈ rs, f w ≠ g w) → G q f g = 0 := by
     intro f g hf hg ⟨w, hw, hne⟩
     show forgetRest (v "dim") K (c15L v aenv table q f g • _) = 0
-    rw [FormalRV.QParamSpec.BasisForget.forgetRest_smul,
+    rw [forgetRest_smul,
       forgetRest_outerOf_zero K hK _ _ w (List.mem_append_right _ hw)
         (by rw [Urs q f hf w hw, Urs q g hg w hw]; exact hne), smul_zero]
   have hG1 (q : R15 v) : ∀ f g f' g', Adm f → Adm g → Adm f' → Adm g' →
@@ -1001,8 +1006,8 @@ theorem step_family :
     show forgetRest (v "dim") K (c15L v aenv table q f g • _) =
       forgetRest (v "dim") K (c15L v aenv table q f' g' • _)
     rw [c15L_congr v h aenv table q f g f' g' hf hg hf' hg' hff hgg,
-      FormalRV.QParamSpec.BasisForget.forgetRest_smul,
-      FormalRV.QParamSpec.BasisForget.forgetRest_smul]
+      forgetRest_smul,
+      forgetRest_smul]
     congr 1
     apply forgetRest_outerOf_congr K hK
     · intro w hw hwK
@@ -1073,7 +1078,7 @@ theorem step_family :
       (hmeetL x hx) (hmeetL x' hx')]
     show _ = (a x * star (a x')) • forgetRest (v "dim") K
       (c15L v aenv table q (L x) (L x') • _)
-    rw [FormalRV.QParamSpec.BasisForget.forgetRest_smul, smul_smul]
+    rw [forgetRest_smul, smul_smul]
     rfl
   rw [hL, hR,
     ← ReadoutGraphSupport.pairSum_forgetRest rs Adm (G q) hrsd hAdm (hG0 q) (hG1 q) rho

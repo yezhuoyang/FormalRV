@@ -1,8 +1,15 @@
-import FormalRV.Compile.Lowering.Scoped.ScopedSequenceReplay
+import FormalRV.Compile.Lowering.Scoped.Sequence.ScopedSequenceReplay
 import FormalRV.Compile.Lowering.Walk.RecordFamilyGuards
 
-/-! Runtime guard return retains resource reservations and producer origins while weakening
-only the body's new exports. Incoming records, families and active ports remain visible. -/
+/-!
+# Runtime guard return in scoped lowering
+
+This module defines the runtime guard return (`port`, `record`, `ports`, `records`, `close`), which retains
+resource reservations and producer origins while weakening only the body's new exports. Incoming records,
+families and active ports remain visible (`ports_prefix`, `records_prefix`, `port_move`, `record_move`,
+`placed_ports`, `placed_records`), and `taken`, `skipped` and `allocated` cover both guard outcomes.
+-/
+
 namespace FormalRV.Compile.ScopedGuardReturn
 
 open ScopedSequenceRecords (State)

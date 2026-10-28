@@ -1,10 +1,17 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareModularIQFT
-import FormalRV.QParamSpec.Basis.CosetBornProbability
+import FormalRV.QParamSpec.Basis.Coset.CosetBornProbability
 
 /-!
-Physical Born probabilities for the ideal modular Fourier state with both finite cosets.
-The vectors below use the existing basis writes and matrix action. Coset indices are
-summed coherently; previously released classical records remain a separate mixture.
+# Born probabilities of the ideal modular Fourier state over two cosets
+
+This module computes the physical Born probabilities of the ideal modular Fourier state with both finite
+cosets, using the existing basis writes and matrix action. Coset indices are summed coherently, while
+released classical records stay a separate mixture. The parsed IQFT matrix maps the uniform coset
+family to the packed Fourier output (`parsed_matrix_uniform_fourier_packed`,
+`parsed_matrix_uniform_coset_family`); the spectrum's probability is the residue fibre probability
+(`coset_spectrum_probability`, `modular_coset_spectrum_probability`); and on the reference input
+`idealCosetKet` the parsed IQFT has the corresponding output family and probability
+(`parsed_iqft_coset_output`, `parsed_iqft_coset_probability`).
 -/
 
 set_option autoImplicit false

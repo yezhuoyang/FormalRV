@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.FoldRunwaysRow
 
+/-!
+# Parsed calls of `geFoldRunways` and `geUnfoldRunways`
+
+This module states the parsed rows of `geFoldRunways` and `geUnfoldRunways` (`foldP`, `foldQ`, with their
+binders, assumes and ensures) and their `requires` (`fa_geom`, `fa_req`). It proves each loop's parsed
+call from its per-runway rows: `fa_parsedCall` from the `geFoldOne` rows and `ua_parsedCall` from the
+`geUnfoldOne` rows, with the actions `fa_rowAction` and `ua_rowAction`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -61,12 +70,12 @@ theorem foldP_value (F : Nat) {cc : Ctx} {bits G L R ob z : Nat} (h : FaLk cc bi
       (valN_var _ _ _ _ _ h.bits) (valN_var _ _ _ _ _ h.gSep) hg
   exact setReg_value newDefs new_setReg_lookup (F + 3) cc _ _ _ _ _ ob (L - G + 2) 0
     (setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ z _ _ 0 (valN_var _ _ _ _ _ hz)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.R)
-        (valN_mul _ _ _ _ _ _ _ hpc (valN_var _ _ _ _ _ h.pieceLen))) hpc (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.R)
+        (evalF_mul_nat _ _ _ _ _ _ _ hpc (valN_var _ _ _ _ _ h.pieceLen))) hpc (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ h.out)
-    (valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.pieceLen)
-      (valN_var _ _ _ _ _ h.gSep) hGL) (valN_lit _ _ _ _))
-    (valN_lit _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.pieceLen)
+      (valN_var _ _ _ _ _ h.gSep) hGL) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _)
 
 theorem foldQ_value (F : Nat) {cc : Ctx} {bits G L R ob z : Nat} (h : FaLk cc bits G L R ob)
     (hb : 0 < bits) (hg : 0 < G) (hGL : G ≤ L) (hz : cc.lookupVar "z" = (z : ℂ)) :
@@ -85,9 +94,9 @@ theorem scratchEnd_value (F : Nat) {cc : Ctx} {bits G L R ob : Nat} (h : FaLk cc
     (hGL : G ≤ L) :
     SExpr.evalF newDefs F cc ((((SExpr.var "outBase").add (.var "pieceLen")).sub
       (.var "gSep")).add (.lit 2)) = ((ob + L - G + 2 : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ h.out) (valN_var _ _ _ _ _ h.pieceLen)) (valN_var _ _ _ _ _ h.gSep)
-    (by omega)) (valN_lit _ _ _ _)
+    (by omega)) (evalF_lit_any _ _ _ _)
 
 theorem fa_geom (F : Nat) (c : Ctx) {dim bits G L R ob : Nat}
     (hc : Binds c (faBinds dim bits G L R ob))
@@ -97,15 +106,15 @@ theorem fa_geom (F : Nat) (c : Ctx) {dim bits G L R ob : Nat}
   have h := faLk_of hc
   have v := fun (s : String) (x : Nat) (hs : c.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu c s x hs
-  have hG := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ h.gSep _) h1
+  have hG := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ h.gSep _) h1
   have hGL := lt_of_holds _ _ _ _ _ _ _ (v _ _ h.gSep _) (v _ _ h.pieceLen _) h2
   have hfit := le_of_holds _ _ _ _ _ _ _ (scratchEnd_value _ h (le_of_lt hGL))
     (v _ _ (hc.get "dim" dim) _) h5
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ h.bits _) h0, ?_⟩
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ h.bits _) h0, ?_⟩
   exact ⟨hG, hGL,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ h.pieceLen _)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ h.gSep _)) h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ h.R _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ h.gSep _)) h3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.R _)
       (slotWidth_value newDefs "regWidth" new_regWidth_lookup new_pieceCount_lookup
         new_ceilDiv_lookup F c _ _ _ bits G L (v _ _ h.bits _) (v _ _ h.gSep _)
         (v _ _ h.pieceLen _) hG)) (v _ _ h.out _) h4, by omega⟩
@@ -118,12 +127,12 @@ theorem fa_req (F : Nat) (c : Ctx) {dim bits G L R ob : Nat}
   have v := fun (s : String) (x : Nat) (hs : c.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu c s x hs
   have hGL := Gm.hGL; have hfit := Gm.hfit
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ h.bits _) hb, holds_lt _ _ _ _ _ _ _
-      (valN_lit _ _ _ _) (v _ _ h.gSep _) Gm.hG,
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ h.bits _) hb, holds_lt _ _ _ _ _ _ _
+      (evalF_lit_any _ _ _ _) (v _ _ h.gSep _) Gm.hG,
     holds_lt _ _ _ _ _ _ _ (v _ _ h.gSep _) (v _ _ h.pieceLen _) Gm.hGL,
     holds_lt _ _ _ _ _ _ _ (v _ _ h.pieceLen _)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ h.gSep _)) Gm.hL2,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ h.R _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ h.gSep _)) Gm.hL2,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.R _)
       (slotWidth_value newDefs "regWidth" new_regWidth_lookup new_pieceCount_lookup
         new_ceilDiv_lookup F c _ _ _ bits G L (v _ _ h.bits _) (v _ _ h.gSep _)
         (v _ _ h.pieceLen _) Gm.hG)) (v _ _ h.out _) Gm.hro,
@@ -137,7 +146,7 @@ theorem trip_binds (c : Ctx) (dim P G L R ob k : Nat) :
       ob)) (foldBinds dim (L - G) (R + k * L + G) (R + (k + 1) * L) (R + P * L + k) ob) := by
   simp [Binds, bindCtx, Ctx.lookupVar]
 
-/-- ★★ **`geFoldRunways` FROM ITS `geFoldOne` ROWS.** -/
+/-- **`geFoldRunways` FROM ITS `geFoldOne` ROWS.** -/
 theorem fa_parsedCall (F dim bits G L R ob : Nat) (c : Ctx)
     (hc : Binds c (faBinds dim bits G L R ob)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,
@@ -200,7 +209,7 @@ theorem fa_rowAction (F dim bits G L R ob : Nat) (c : Ctx)
     (fun g _ ↦ fullKet_wires newDefs _ dim _ foldQ (hc.get "dim" dim))
     (fun g ↦ fa_req _ _ (hc.amp g) hbb Gm) hrow
 
-/-- ★★ **`geUnfoldRunways` FROM ITS `geUnfoldOne` ROWS.** -/
+/-- **`geUnfoldRunways` FROM ITS `geUnfoldOne` ROWS.** -/
 theorem ua_parsedCall (F dim bits G L R ob : Nat) (c : Ctx)
     (hc : Binds c (faBinds dim bits G L R ob)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

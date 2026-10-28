@@ -1,3 +1,0 @@
-spec cxCascade:
-  resource { qubits: 3425309 total, runtime: 3121110 ns, service_window: 0 .. 3121110 ns, gates: 268351 total, factories: 0 total, decoders: 1016 total, classical_data_bandwidth: 1857121 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 1137412 qubits/us }
-

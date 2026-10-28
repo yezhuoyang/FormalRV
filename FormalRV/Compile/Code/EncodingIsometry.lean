@@ -1,10 +1,14 @@
 import FormalRV.Compile.Code.SignedPauliMatrix
 
 /-!
-Construct an encoder from disjoint finite computational-basis orbits. The matrix is an equal
-superposition over each orbit; injectivity of the classical address map proves its isometry.
-No isometry or quantum channel equality is an input to that construction. Subsequent transport
-lemmas retain the explicit operator-intertwining obligations required by a concrete code.
+# Encoders from disjoint computational-basis orbits
+
+This module constructs an encoder from disjoint finite computational-basis orbits: the matrix `encoder` is an
+equal superposition over each orbit (`orbitSum`, `normalization`), and injectivity of the classical address
+map proves its isometry (`encoder_isometry`). No isometry or quantum channel equality is an input to that
+construction. The transport lemmas (`conjugation_transport`, `projector_intertwines`,
+`measurement_transport`, `measurement_transport_bilateral`, `encoded_fixed`, `trace_encode`) retain the
+explicit operator-intertwining obligations required by a concrete code.
 -/
 
 namespace FormalRV.Compile.EncodingIsometry

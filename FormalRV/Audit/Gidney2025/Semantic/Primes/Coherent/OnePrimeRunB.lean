@@ -2,8 +2,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeStage4
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRel2
 
 /-!
-The framed `gOnePrime` body's fourth call on its master family: on every branch of the third
-loop's records the accumulator word moves to the loop's accumulator of the residue.
+# Fourth call of the framed `gOnePrime` body on its master family
+
+This module runs the framed `gOnePrime` body's fourth call on its master family (`run4`): on every branch of
+the third loop's records the accumulator word moves to the loop's accumulator of the residue, `A4`.
 -/
 
 set_option autoImplicit false
@@ -57,17 +59,17 @@ theorem B3_spect4 (x : Nat) (hx : (v "cb" ≤ x ∧ x < cb4 v) ∨ x ∈ givenW 
   have hc := l4_bands v (w4v v) _ h R4
   have := R4.res_pad; have := R4.addr_pp; have := R4.pp_top; have := R4.band
   have p2 := Nat.two_pow_pos (w4v v "w4")
-  have hx' : v "top" ≤ x ∧ (x < cb4 v ∨ cb4 v + l4W v ≤ x) := by
+  have hx' : v "top" ≤ x ∧ (x < cb4 v ∨ cb4 v + HoareUnloop3RecordSource.fourthWidth v ≤ x) := by
     rcases hx with hx | hx
     · omega
     · have := l4_wtop v (w4v v) _ h R4 x hx; omega
   unfold Spect4 onRail
   rw [R4.acc, R4.f, R4.res, R4.addr, R4.pp, R4.cb, R4.band]
-  have hstep : stepSize (w4v v) ≤ l4W v := R4.band ▸ Nat.le_mul_of_pos_left _ R4.W4pos
+  have hstep : stepSize (w4v v) ≤ HoareUnloop3RecordSource.fourthWidth v := R4.band ▸ Nat.le_mul_of_pos_left _ R4.W4pos
   omega
 
 include h R4 hv4 ht4 hb4 hT4 hr4 hres hS4 hpy in
-/-- ★ the fourth loop on the master family, on every branch -/
+/-- the fourth loop on the master family, on every branch -/
 theorem run4 (hi : v "i" < v "P") (hrd : v "resBase" + 1 + 3 * (v "ell" + 1) ≤ v "dim")
     (had : v "accBase" + 1 + 3 * (v "f" + 1) ≤ v "dim")
     (B3 : List Nat) (hB3 : ∀ x ∈ B3, v "cb" ≤ x ∧ x < cb4 v)
@@ -107,7 +109,7 @@ theorem run4 (hi : v "i" < v "P") (hrd : v "resBase" + 1 + 3 * (v "ell" + 1) ≤
       unfold words4 at e
       rw [canon4_res v (w4v v) _ h R4 x.1 x.2.1 _ x.2.2 _ M (hpy _)] at e
       exact e)
-  refine HoareLoop1Coherent.brInv_congr I4 hWd (fun _ _ _ _ ↦ rfl) (fun M _ x hx q hq ↦ ?_)
+  refine FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I4 hWd (fun _ _ _ _ ↦ rfl) (fun M _ x hx q hq ↦ ?_)
   show lab0 (w4v v) (zr (w4v v) _) (accumulator TB (w4v v) (_, words4 (w4v v) _) (w4v v "W4"))
     (words4 (w4v v) _).1 q = _
   rw [hacc x hx M, accumulator_z TB (w4v v) _ 0]

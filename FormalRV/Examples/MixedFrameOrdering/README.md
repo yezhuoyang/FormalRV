@@ -45,14 +45,14 @@ cancel), detects moving Y before its measurement writer, and mutates the active
 machine capacities, latencies, routing bandwidth and classical bandwidth separately.
 Missing route and decode calls are also rejected by the resource VM.
 
-Run `python -m unittest ftq_vm.test_mixed_frame_ordering` from the repository root.
+Run `python3 -m unittest ftq_vm.test_mixed_frame_ordering` from the repository root.
 
 ## Check this example
 
 From the repository root:
 
 ```sh
-python -m unittest ftq_vm.test_mixed_frame_ordering
+python3 -m unittest ftq_vm.test_mixed_frame_ordering
 ```
 
 Use the parameters and machine declared by this example. Negative controls are

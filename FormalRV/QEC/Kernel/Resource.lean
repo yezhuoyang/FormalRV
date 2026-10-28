@@ -1,29 +1,20 @@
-/-
-  FormalRV.QEC.Kernel.Resource
-  ────────────────────────────
-  **WHAT THE PROGRAM COSTS — and NOTHING about what it does.**
-
-  This module is one of the two consumers of `Kernel/Syntax.lean`.  It imports the AST and computes
-  resource.  It does not mention `Kern`, `step`, `KernOK`, `run`, or any notion of correctness, and
-  it does not import `Kernel/Exec.lean`.  The independence the owner requires is therefore a
-  property of the import graph, not a convention that could erode.
-
-  Concretely: every theorem below would still hold if the execution semantics were deleted from the
-  repository, and none of them may be used to discharge a correctness obligation.
-
-  ## ★ THE LOOP-TALLY TRAP, NOT REPEATED
-
-  `Parametric/RoutingContract.progMerges` prices a loop as `trips × (body at loop-var := 0)`.
-  `Parametric/LoopSound.loop_tally_unsound_on_triangular` proves that WRONG when an inner bound
-  depends on an outer index — and Shor's IQFT ladder has exactly that shape.
-
-  `progCycles` below is therefore defined as the EXACT sum over the trip values.  The `trips × body`
-  shortcut is provided separately, as `progCycles_forRange_uniform`, GUARDED by the side condition
-  that makes it valid; §4 exhibits a triangular nest where the two disagree, so the guard is not
-  decoration.
--/
 import FormalRV.QEC.Kernel.Syntax
 import FormalRV.Verifier.ProofGate
+
+/-!
+# Resource cost of a kernel program
+
+This module computes what a `QECProg` costs and nothing about what it does: it imports the AST from
+`Kernel/Syntax.lean` but not `Kernel/Exec.lean`, so none of its theorems depend on the execution
+semantics. It defines the per-statement costs (`stmtCycles`, `stmtTiles`, `stmtSyscalls`,
+`stmtMerges`, `stmtMagic`), the syscall cost contract `SyscallSpec` (latencies in syndrome cycles,
+factory qubits in tiles), and the whole-program walks `progCycles`, `progSyscalls`, `progMerges`,
+`progMagic`, `progSyscallLatency`, `progFactoryTiles` and `progPeakTiles`. A loop is priced as the
+exact sum over its trip values (`sumOver`); the `trips × body` shortcut is the guarded lemma
+`progCycles_forRange_uniform`, and `triangular_exact_vs_naive` exhibits a triangular nest where the
+two disagree. The controls show that every column reads the program (`cycles_read_the_program`,
+`request_costs_latency`, `magic_costs_latency_and_tiles`).
+-/
 
 namespace FormalRV.QEC.Kernel.Resource
 
@@ -33,10 +24,9 @@ open FormalRV.QEC.Kernel
 
 /-! ## §1. Per-statement cost.
 
-⚠ **TILE DEMAND USED TO BE ENVIRONMENT-FREE, AND THAT WAS THE BUG.**  It held only because
-`RegionE` was a concrete `List CellE`, so no footprint could depend on a parameter.  A register of
-width `W` was not writable, and therefore never counted.  `RegionE.rect` makes size symbolic, so
-tile demand now reads the environment — as it must, if a board is to scale with the modulus. -/
+**Tile demand reads the environment.**  `RegionE.rect` makes size symbolic, so a register of
+width `W` is writable and counted — as it must be, if a board is to scale with the modulus.  A
+concrete `List CellE` footprint could not depend on a parameter. -/
 
 /-- Syndrome-extraction cycles one statement runs. -/
 def stmtCycles (env : String → Nat) : QECStmt → Nat
@@ -57,7 +47,7 @@ def stmtSyscalls : QECStmt → Nat
   | .magic _ _ _ => 1
   | _ => 0
 
-/-! ### ★ THE SYSCALL COST CONTRACT.
+/-! ### The syscall cost contract.
 
 A system call is not free.  Routing takes cycles to establish, decoding has a reaction latency, and
 a magic state costs both time and factory qubits.  Charging zero for all of it — which is what this
@@ -104,7 +94,7 @@ def stmtMagic (env : String → Nat) : QECStmt → Nat
   | .magic _ c _ => c.eval env
   | _ => 0
 
-/-- Seams one statement opens.  ⚠ A `condMerge` opens exactly ONE seam — whichever branch runs, a
+/-- Seams one statement opens.  A `condMerge` opens exactly ONE seam — whichever branch runs, a
 single seam is opened and closed.  Letting the catch-all arm absorb it would silently price the
 adaptive primitive at zero, which §5's control rules out. -/
 def stmtMerges : QECStmt → Nat
@@ -113,14 +103,14 @@ def stmtMerges : QECStmt → Nat
   | .mergeBatch _ => 1
   | _ => 0
 
-/-- **★★★ LOGICAL OPERATORS MEASURED**, which a batch decouples from the seam count.
+/-- **LOGICAL OPERATORS MEASURED**, which a batch decouples from the seam count.
 
 `stmtMerges` counts SEAMS — what the routing monitor and the cycle column care about.  This counts
 PPMs — what the decoder and the algorithm care about.  For every pre-existing statement the two
 agree; a `mergeBatch` is the first statement where they differ, and that difference IS the
 high-rate-surgery speedup (Cain–Xu App. C.1).
 
-⚠ Deliberately a SECOND counter rather than a redefinition of `stmtMerges`: every existing consumer
+Deliberately a SECOND counter rather than a redefinition of `stmtMerges`: every existing consumer
 of the seam count (`compileStmt_cycle_count`, the routing monitor, `Audit`) keeps its meaning. -/
 def stmtPPMs : QECStmt → Nat
   | .mergeOp _ _ => 1
@@ -148,7 +138,7 @@ def progCycles (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progCycles (upd env v i) body)
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
@@ -160,7 +150,7 @@ def progSyscalls (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progSyscalls (upd env v i) body)
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
@@ -172,7 +162,7 @@ def progMerges (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progMerges (upd env v i) body)
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
@@ -185,7 +175,7 @@ def progPPMs (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progPPMs (upd env v i) body)
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
@@ -200,7 +190,7 @@ def progAllocs (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progAllocs (upd env v i) body)
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
@@ -212,7 +202,7 @@ def progFrees (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progFrees (upd env v i) body)
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
@@ -224,7 +214,7 @@ def progSyscallLatency (S : SyscallSpec) (env : String → Nat) : QECProg → Na
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progSyscallLatency S (upd env v i) body)
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
@@ -236,7 +226,7 @@ def progMagic (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progMagic (upd env v i) body)
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
@@ -246,7 +236,7 @@ def progFactoryTiles (S : SyscallSpec) : QECProg → Nat
   | .stmt s => stmtFactoryTiles S s
   | .seq a b => max (progFactoryTiles S a) (progFactoryTiles S b)
   | .forRange _ _ _ b => progFactoryTiles S b
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
@@ -258,7 +248,7 @@ def maxOver (start : Nat) : Nat → (Nat → Nat) → Nat
 
 /-- **PEAK TILE DEMAND** — a `max`.
 
-⚠ The `forRange` arm is now `maxOver`, not the body's peak: once a footprint can be `rect _ _ (var
+The `forRange` arm is now `maxOver`, not the body's peak: once a footprint can be `rect _ _ (var
 "i")`, a loop body's demand VARIES with the trip index, and taking the body's peak at one arbitrary
 index would silently under-report.  When the body is uniform this collapses back to the body's peak,
 which is `peak_is_loop_invariant_of_uniform`. -/
@@ -269,11 +259,11 @@ def progPeakTiles (env : String → Nat) : QECProg → Nat
   | .forRange v lo hi b =>
       maxOver (lo.eval env) (hi.eval env - lo.eval env)
         (fun i => progPeakTiles (upd env v i) b)
-  -- ★ An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
+  -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
-/-! ## §3. ★ THE LAWS. -/
+/-! ## §3. The laws. -/
 
 /-- A uniform body's peak is the loop's peak, at every positive trip count. -/
 theorem maxOver_uniform (start n c : Nat) (f : Nat → Nat) (h : ∀ i, f i = c) :
@@ -282,11 +272,11 @@ theorem maxOver_uniform (start n c : Nat) (f : Nat → Nat) (h : ∀ i, f i = c)
   | zero => simp [maxOver, h start]
   | succ n ih => rw [maxOver, h start, ih (start + 1)]; simp
 
-/-- **★ THE PEAK IS A LOOP INVARIANT — WHEN THE BODY IS UNIFORM.**  A loop whose body demands the
+/-- **THE PEAK IS A LOOP INVARIANT — WHEN THE BODY IS UNIFORM.**  A loop whose body demands the
 same footprint every trip needs that footprint, not a billion of them, because each corridor is
 released before the next.
 
-⚠ The uniformity hypothesis is NEW and it is load-bearing: it was previously implicit in the type,
+The uniformity hypothesis is NEW and it is load-bearing: it was previously implicit in the type,
 because a footprint could not mention the loop variable.  `peak_grows_with_a_parametric_body` below
 exhibits a loop for which the old, unhypothesised statement is FALSE. -/
 theorem peak_is_loop_invariant_of_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
@@ -298,7 +288,7 @@ theorem peak_is_loop_invariant_of_uniform (env : String → Nat) (v : String) (l
   rw [hn]
   exact maxOver_uniform _ n c _ h
 
-/-- **★★ AND THE PEAK NOW READS ITS PARAMETERS.**  The negative control against the property this
+/-- **AND THE PEAK NOW READS ITS PARAMETERS.**  The negative control against the property this
 refactor destroyed: a loop allocating a patch of width `i` on trip `i` has a peak that GROWS.  Under
 the old environment-free `progPeakTiles` this program's demand was a constant, which is exactly how a
 data register could occupy no tiles. -/
@@ -314,7 +304,7 @@ theorem sumOver_zero (start : Nat) (f : Nat → Nat) : sumOver start 0 f = 0 := 
 theorem sumOver_succ (start n : Nat) (f : Nat → Nat) :
     sumOver start (n + 1) f = f start + sumOver (start + 1) n f := rfl
 
-/-- **MONOTONE IN THE SUMMAND** — the loop analogue of a column-wise bound.  ★ It is what lets a
+/-- **MONOTONE IN THE SUMMAND** — the loop analogue of a column-wise bound.  It is what lets a
 `column ≤ column` law proved per STATEMENT be lifted to whole programs: without it, the
 `ppmrank ≤ ppms` law would be stateable only at `stmt` and would say nothing about a batch inside a
 loop, which is exactly where a compiler puts one. -/
@@ -323,7 +313,7 @@ theorem sumOver_le : ∀ (n start : Nat) (f g : Nat → Nat), (∀ i, f i ≤ g 
   | 0, _, _, _, _ => Nat.le_refl 0
   | n + 1, start, f, g, h => Nat.add_le_add (h start) (sumOver_le n (start + 1) f g h)
 
-/-- **★ THE `trips × body` SHORTCUT, WITH ITS SIDE CONDITION.**  When the body's cost does not
+/-- **THE `trips × body` SHORTCUT, WITH ITS SIDE CONDITION.**  When the body's cost does not
 depend on the loop variable, the exact sum collapses to a product — the `O(syntax)` form.  §4 shows
 the hypothesis is REQUIRED. -/
 theorem sumOver_uniform (f : Nat → Nat) (c : Nat) (huni : ∀ i, f i = c) : ∀ (n start : Nat),
@@ -355,14 +345,14 @@ theorem progMerges_forRange_uniform (env : String → Nat) (v : String) (lo hi :
     progMerges env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c :=
   sumOver_uniform (fun i => progMerges (upd env v i) b) c huni _ _
 
-/-- **★ THE `O(syntax)` CAVEAT, STATED.**  `progCycles` is exact but its EVALUATION unfolds
+/-- **THE `O(syntax)` CAVEAT, STATED.**  `progCycles` is exact but its EVALUATION unfolds
 `sumOver` once per trip, so it is `O(trips)` to compute even though it is `O(syntax)` to state.  At
 RSA scale the audit must therefore be discharged through the uniformity shortcut above, never by
 `decide`.  This is not a defect — it is why the shortcut, and its side condition, exist. -/
 theorem sumOver_costs_one_step_per_trip (start n : Nat) (f : Nat → Nat) :
     sumOver start (n + 1) f = f start + sumOver (start + 1) n f := rfl
 
-/-! ## §4. ★★ THE TRIANGULAR CONTROL — why the exact sum was necessary.
+/-! ## §4. The triangular control — why the exact sum was necessary.
 
 A nest whose inner bound is the outer index.  The exact walk and the `trips × body@0` shortcut give
 DIFFERENT answers, so the shortcut's side condition is load-bearing.  This is the defect
@@ -376,7 +366,7 @@ def triNest : QECProg :=
 /-- The inner body, for stating the naive shortcut. -/
 def triInner : QECProg := .forRange "j" (.lit 0) (.var "i") (.stmt (.extract (.lit 1)))
 
-/-- **★★ THE EXACT WALK IS 3; THE NAIVE SHORTCUT SAYS 0.**  `0 + 1 + 2 = 3` trips of `extract 1`,
+/-- **THE EXACT WALK IS 3; THE NAIVE SHORTCUT SAYS 0.**  `0 + 1 + 2 = 3` trips of `extract 1`,
 against `3 × (body at i := 0) = 3 × 0`.  A tally using the shortcut without its side condition
 would report zero cost for a program that runs three rounds. -/
 theorem triangular_exact_vs_naive :
@@ -390,7 +380,7 @@ theorem triangular_body_is_not_uniform :
     progCycles (upd (fun _ => 0) "i" 1) triInner
       ≠ progCycles (upd (fun _ => 0) "i" 2) triInner := by decide
 
-/-! ## §5. ★ ANTI-SPREADSHEET CONTROLS.
+/-! ## §5. Anti-spreadsheet controls.
 
 A tally that survives replacing the program is a ledger, not a count.  Each control below fails for
 a constant. -/
@@ -419,7 +409,7 @@ theorem tiles_read_the_region :
           (.stmt (.request (.cells [(.lit 0, .lit 1), (.lit 0, .lit 2)]))) = 2 := by
   refine ⟨rfl, rfl⟩
 
-/-- **★ THE LOOP COUNT REACHES THE TALLY.**  A tally blind to the trip count would report the body's
+/-- **THE LOOP COUNT REACHES THE TALLY.**  A tally blind to the trip count would report the body's
 cost; this pins that it does not. -/
 theorem loop_count_reaches_tally (n : Nat) :
     progCycles (upd (fun _ => 0) "k" n)
@@ -429,11 +419,11 @@ theorem loop_count_reaches_tally (n : Nat) :
   rw [progCycles_forRange_uniform _ _ _ _ _ 1 huni]
   simp [upd, nexpr_eval]
 
-/-- **★ AND THE PEAK DOES NOT — for a body whose footprint is fixed.**  A loop requesting the same
+/-- **AND THE PEAK DOES NOT — for a body whose footprint is fixed.**  A loop requesting the same
 one-tile corridor every trip needs one tile, not `n` of them: the space/time asymmetry that makes a
 finite board sufficient for an unbounded computation.
 
-⚠ Now requires `0 < n`, and the uniformity is discharged rather than assumed — `progPeakTiles`'s
+Now requires `0 < n`, and the uniformity is discharged rather than assumed — `progPeakTiles`'s
 loop arm is a `maxOver`, and the empty loop's peak is `0`, not the body's. -/
 theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
     progPeakTiles (upd (fun _ => 0) "k" n) (.forRange "j" (.lit 0) (.var "k") oneRequest)
@@ -441,7 +431,7 @@ theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
   refine peak_is_loop_invariant_of_uniform _ _ _ _ _ 1 ?_ (fun _ => rfl)
   simpa [nexpr_eval, upd] using hn
 
-/-! ### ★ EQUATION LEMMAS for the latency column, for the same reason as `Gadgets.progChecks_*`. -/
+/-! ### Equation lemmas for the latency column, for the same reason as `Gadgets.progChecks_*`. -/
 
 @[simp] theorem progSyscallLatency_seq (S : SyscallSpec) (env : String → Nat) (a b : QECProg) :
     progSyscallLatency S env (.seq a b)
@@ -450,7 +440,7 @@ theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
 @[simp] theorem progSyscallLatency_stmt (S : SyscallSpec) (env : String → Nat) (s : QECStmt) :
     progSyscallLatency S env (.stmt s) = stmtSyscallLatency S env s := rfl
 
-/-! ## §7. ★ THE SYSCALL COLUMN IS NOT ZERO.
+/-! ## §7. The syscall column is not zero.
 
 A contract charging nothing would make §6's totals meaningless; these pin that the costs are read. -/
 
@@ -470,15 +460,15 @@ theorem demoSyscalls_ok : SyscallSpecOK demoSyscalls := by
   · intro k n hn; cases k <;> simp [demoSyscalls] <;> omega
   · intro k; cases k <;> simp [demoSyscalls]
 
-/-- **★ A ROUTING SYSCALL COSTS TIME.**  It was free before. -/
+/-- **A ROUTING SYSCALL COSTS TIME.**  It was free before. -/
 theorem request_costs_latency (env : String → Nat) (g : RegionE) :
     stmtSyscallLatency demoSyscalls env (.request g) = 1 := rfl
 
-/-- **★ DECODING IS REACTION-LIMITED.**  Its latency grows with the syndrome submitted. -/
+/-- **DECODING IS REACTION-LIMITED.**  Its latency grows with the syndrome submitted. -/
 theorem decode_costs_latency (env : String → Nat) :
     stmtSyscallLatency demoSyscalls env (.decode (.lit 25)) = 35 := rfl
 
-/-- **★ A MAGIC STATE COSTS TIME AND FACTORY QUBITS**, and a `|CCZ⟩` costs more than a `|T⟩` — the
+/-- **A MAGIC STATE COSTS TIME AND FACTORY QUBITS**, and a `|CCZ⟩` costs more than a `|T⟩` — the
 species distinction the syntax carries. -/
 theorem magic_costs_latency_and_tiles (env : String → Nat) :
     stmtSyscallLatency demoSyscalls env (.magic .tState (.lit 1)) = 10
@@ -487,16 +477,16 @@ theorem magic_costs_latency_and_tiles (env : String → Nat) :
       ∧ stmtFactoryTiles demoSyscalls (.magic .cczState (.lit 1)) = 12 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **★ AND A MERGE COSTS NO SYSCALL LATENCY** — the column tracks system calls, not surgery. -/
+/-- **AND A MERGE COSTS NO SYSCALL LATENCY** — the column tracks system calls, not surgery. -/
 theorem merge_costs_no_syscall_latency (env : String → Nat) (t : LTarget) :
     stmtSyscallLatency demoSyscalls env (.mergeOp t) = 0 := rfl
 
-/-- **★ THE FACTORY PEAK IS A LOOP INVARIANT** — the bank is reused between draws, so drawing a
+/-- **THE FACTORY PEAK IS A LOOP INVARIANT** — the bank is reused between draws, so drawing a
 billion states does not need a billion factories. -/
 theorem factory_peak_is_loop_invariant (S : SyscallSpec) (v : String) (lo hi : IdxExpr)
     (b : QECProg) : progFactoryTiles S (.forRange v lo hi b) = progFactoryTiles S b := rfl
 
-/-- **★ BUT THE MAGIC COUNT IS NOT** — states are consumed, so the demand is a SUM.  Space is
+/-- **BUT THE MAGIC COUNT IS NOT** — states are consumed, so the demand is a SUM.  Space is
 reused, time and material are not; conflating them is how a factory gets under-sized. -/
 theorem magic_count_grows_with_trips (n : Nat) :
     progMagic (upd (fun _ => 0) "k" n)
@@ -506,7 +496,7 @@ theorem magic_count_grows_with_trips (n : Nat) :
   rw [progMagic, sumOver_uniform _ 1 huni]
   simp [upd, nexpr_eval]
 
-/-! ## §6. THE GATE. -/
+/-! ## §6. The gate. -/
 
 #verify_clean maxOver_uniform
 #verify_clean peak_is_loop_invariant_of_uniform

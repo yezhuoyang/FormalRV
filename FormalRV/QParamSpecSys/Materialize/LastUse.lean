@@ -1,9 +1,13 @@
 import FormalRV.QParamSpecSys.Materialize.ParameterScope
 
-/-! The allocation-release search, independent of the alias predicate. A conservative
-alias predicate may report extra uses, but must not omit a real use. Searching from the
-end retains the same release position as a full forward scan. This proves source-position
-safety; translating that position into time still requires the schedule's ordering proof.
+/-!
+# Allocation-release search
+
+This module defines the allocation-release search `search`, independent of the alias predicate. A
+conservative alias predicate may report extra uses, but must not omit a real use. Searching from the end
+keeps the same release position as a full `forward` scan (`search_eq_forward`, `search_spec`,
+`actual_use_before`). This proves source-position safety; translating that position into time still
+requires the schedule's ordering proof.
 -/
 namespace FormalRV.QParamSpecSys.LastUse
 set_option autoImplicit false

@@ -6,8 +6,10 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.OnePrime
 
 /-!
-★★ The parsed call `gOnePrime(i, cb)` lowers to the unit's body, call by call, and the framed row
-holds at that lowered command.
+# The parsed `gOnePrime` call lowers to the unit's body
+
+This module shows that the parsed call `gOnePrime(i, cb)` lowers to the unit's body `bodyR`, call by call
+(`op_call_lower`), and that the framed row holds at that lowered command (`op_row_R`).
 -/
 
 set_option autoImplicit false
@@ -40,7 +42,7 @@ theorem bodyR_eval (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat 
     c_eval (bodyR TB v aenv tb) ρ = c_eval (body TB v aenv tb) ρ := by
   simp only [bodyR, body, c_eval_useq]
 
-/-- ★★★ the framed `gOnePrime` row at the parsed body's lowering -/
+/-- the framed `gOnePrime` row at the parsed body's lowering -/
 theorem op_row_R (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -63,7 +65,7 @@ variable (G : Nat) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (env : Var
   (N : OPNum v)
 include hT hv hPm1 hPmod N
 
-/-- ★★ the parsed call `gOnePrime(i, cb)` lowers to the unit's body -/
+/-- the parsed call `gOnePrime(i, cb)` lowers to the unit's body -/
 theorem op_call_lower (iE cbE : GExpr) (hi : iE.eval env aenv = v "i")
     (hcb : cbE.eval env aenv = v "cb") :
     (elabAt gGadgets aenv (G + 62) env (.call "gOnePrime" [iE, cbE] .idM)).toBaseCom
@@ -92,7 +94,7 @@ theorem op_call_lower (iE cbE : GExpr) (hi : iE.eval env aenv = v "i")
   refine toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ ?_ ?_
   · rw [show G + 58 = (G + 5) + 53 by omega]
     refine loop3_lower (G + 5) (w3v TB v) aenv env _ ?_
-    simp only [List.map_cons, List.map_nil, params3]
+    simp only [List.map_cons, List.map_nil, HoareLoop3CallerLayout.parameters]
     simp [nexpr_eval, hve, hPmod, w3v, rb, rs, cb3, cb2, l2W,
       HoareLoop1LookupContract.recordStride]
   rw [elab_seq]
@@ -101,7 +103,7 @@ theorem op_call_lower (iE cbE : GExpr) (hi : iE.eval env aenv = v "i")
     refine HoareLoop4LoopLowering.call_lower (G + 21) (w4v v) aenv env tb hT N.f1 _ ?_
     simp only [List.map_cons, List.map_nil, HoareLoop4LoopLowering.params,
       HoareLoop4Admission.loopParameters]
-    simp [nexpr_eval, hve, w4v, cb4, cb3, cb2, l2W, l3W, HoareLoop1LookupContract.recordStride]
+    simp [nexpr_eval, hve, w4v, cb4, cb3, cb2, l2W, HoareLoop3Coherent.spanN, HoareLoop1LookupContract.recordStride]
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ ?_ ?_
   · rw [show G + 56 = (G + 10) + 46 by omega]
@@ -110,12 +112,12 @@ theorem op_call_lower (iE cbE : GExpr) (hi : iE.eval env aenv = v "i")
       ⟨hve "W4" (by decide) (by decide), hve "w4" (by decide) (by decide),
         hve "f" (by decide) (by decide)⟩ (by omega) _ ?_
     simp only [List.map_cons, List.map_nil, HoareUnloop3TopLowering.params]
-    simp [nexpr_eval, hve, hPmod, w5v, rb, rs, cb5, cb4, cb3, cb2, l2W, l3W, l4W,
+    simp [nexpr_eval, hve, hPmod, w5v, rb, rs, cb5, cb4, cb3, cb2, l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth,
       HoareLoop1LookupContract.recordStride]
   · rw [show G + 56 = (G + 28) + 28 by omega]
     refine unloop2_lower (G + 28) aenv env _ _ _ _ _ _ g.cl2 g.clD _ ?_
     simp only [List.map_cons, List.map_nil]
-    simp [nexpr_eval, hve, hPm1, cb6, cb5, cb4, cb3, cb2, l2W, l3W, l4W, u3W,
+    simp [nexpr_eval, hve, hPm1, cb6, cb5, cb4, cb3, cb2, l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, u3W,
       HoareLoop1LookupContract.recordStride]
 
 end lower

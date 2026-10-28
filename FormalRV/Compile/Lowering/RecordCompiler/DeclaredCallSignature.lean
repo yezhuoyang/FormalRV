@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.RecordCompiler.SymbolicCallBody
 
-/-! Check the actual target declaration against a constructed source entry. Successful admission
-resolves the published calling convention uniformly in the caller environment and all five bases.
-The body and code semantics are separate obligations; no body replay is assumed here. -/
+/-!
+# Target declaration check for a constructed call entry
+
+This module checks the actual target declaration against a constructed source entry: `generate` produces a
+`Certificate`, and `generate_complete` shows it succeeds whenever a certificate exists. `Certificate.resolves`
+proves that successful admission resolves the published calling convention uniformly in the caller environment
+and all five bases. Body and code semantics are separate obligations; no body replay is assumed.
+-/
+
 namespace FormalRV.Compile.DeclaredCallSignature
 
 open FormalRV.QParamQEC.Syntax

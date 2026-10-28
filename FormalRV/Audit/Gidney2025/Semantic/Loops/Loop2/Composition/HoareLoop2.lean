@@ -44,18 +44,8 @@ theorem parsed_gadgets_match_existing_environment : parsedGadgets = gGadgets := 
 
 theorem parsed_definitions_match_existing_environment : parsedDefs = gDefs := rfl
 
-/-- The circuit in `loop` is the call parsed from `Gidney2025.prog`. -/
-theorem parsed_call (dim D cl modulus dlogBase cb F : Nat)
-    (hcl : 2 ≤ cl) (hclD : cl ≤ D) (env venv : List (String × Nat)) :
-    (elabAt gGadgets [] (F + 28) env
-      (Circ.call "gLoop2"
-        [.lit D, .lit cl, .lit modulus, .lit dlogBase, .lit cb] MapExpr.idM)).toBaseCom
-      [] dim venv 0 =
-        some (comAsc (l2Cell dim D cl modulus dlogBase cb) (D - cl)) :=
-  gLoop2_lower dim D cl modulus dlogBase cb F hcl hclD env venv
+/- The circuit in `loop` is the call parsed from `Gidney2025.prog` (`Loop2Row.gLoop2_lower`). -/
 
-/-! ★ RETIRED (2026-09-16): `parsed_prepared_contract` (the old row as a `PreparedAt` through
-`Loop2RowCorrect.gLoop2_correct`) is gone with the spec; the coherent row's contract is
-`HoareLoop2Coherent.parsed_contract`. -/
+/-! The coherent row's contract is `HoareLoop2Coherent.parsed_contract`. -/
 
 end FormalRV.Audit.Gidney2025.HoareLoop2

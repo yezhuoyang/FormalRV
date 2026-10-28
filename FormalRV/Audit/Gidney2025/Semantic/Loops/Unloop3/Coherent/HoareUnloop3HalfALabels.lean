@@ -1,10 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3StepUse
 
 /-!
-The `gUnloop3HalfA` member label (its parsed `ensures` writers at an accumulator), the
-half's geometry read from its parsed `requires`, and what each trip's parsed step row does to the
-label: it meets the row's cells, and the row's exit label is the half's label at the next
-accumulator.
+# gUnloop3HalfA member label and the trip row on it
+
+This module defines the `gUnloop3HalfA` member label `hLab` (its parsed `ensures` writers at an accumulator),
+reads the half's geometry `HLay` from its parsed `requires` (`hlay_of_facts`), and shows what each trip's
+parsed step row does to the label: it meets the row's cells (`hLab_meets`), and the row's exit label is the
+half's label at the next accumulator (`outL_hLab`).
 -/
 
 set_option autoImplicit false
@@ -254,7 +256,7 @@ noncomputable def hInLab (v : String → Nat) (z x r : Nat) : Nat → Bool :=
   writeBits (strideWires (dlogLo v) 3 (v "w3")) x <|
   writeBits (strideWires 0 1 (v "dim")) z (fun _ ↦ false)
 
-/-- ★ The assumes label is the ensures label at accumulator `0`. -/
+/-- The assumes label is the ensures label at accumulator `0`. -/
 theorem hInLab_eq (v : String → Nat) (h : HLay v) (z x r : Nat) :
     hInLab v z x r = hLab v z x r 0 := by
   have hh := h.all
@@ -399,7 +401,7 @@ theorem outLabel_congr_z (w : String → Nat) (m Z Z' X Y o q : Nat)
   · refine ite_congr rfl (fun _ ↦ ?_) (fun _ ↦ rfl)
     simpa using hz
 
-/-- ★ The trip row's exit label on the half's label is the half's label at the row's output. -/
+/-- The trip row's exit label on the half's label is the half's label at the row's output. -/
 theorem outL_hLab (v : String → Nat) (h : HLay v) (k : Nat) (hk : k < v "W3b")
     (z x r a o : Nat) (hx : x < 2 ^ v "w3") (hr : r < 2 ^ (v "W3b" * v "w3")) :
     outLabel (trip v false k) 0 (bitWord (hLab v z x r a) (v "dim")) x (winR v k r) o =

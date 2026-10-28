@@ -1,8 +1,15 @@
 import FormalRV.Compile.Lowering.Records.SymbolicLoopAffine
 
-/-! Canonical record-band endpoints for the emitted selector. A trailing literal may absorb
-subtraction only when it covers the subtrahend. In particular, natural subtraction is never
-distributed through an insufficient offset or treated as integer subtraction. -/
+/-!
+# Canonical record-band endpoints for emitted selectors
+
+This module normalizes record-band endpoints for the emitted selector (`subtract`, `cancel`, `index`, `band`),
+with `subtract_correct`, `cancel_correct`, `index_correct` and `band_at` proving evaluation is unchanged. A
+trailing literal may absorb subtraction only when it covers the subtrahend (`sufficient_offset`,
+`insufficient_offset`); natural subtraction is never distributed through an insufficient offset or treated as
+integer subtraction.
+-/
+
 namespace FormalRV.Compile.RecordBandNormalization
 
 open FormalRV.QEC.Parametric (IdxExpr)

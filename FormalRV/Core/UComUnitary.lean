@@ -1,22 +1,17 @@
-/-
-  FormalRV.Core.UComUnitary — generic `WellTyped → unitary` for `uc_eval`.
-  ════════════════════════════════════════════════════════════════════════════
-
-  The matrix-unitarity obligation `(uc_eval c)ᴴ * uc_eval c = 1` for every well-typed circuit,
-  built by structural induction over the `BaseUCom` AST.  This discharges the `hisom` hypothesis
-  of the coset-Shor H4/H5 deviation bounds (each QPE stage is a `pmDist` isometry because its
-  `uc_eval` is genuinely unitary — NOT merely a permutation; the inverse-QFT stage is a real
-  unitary, which is exactly why the ℓ²/`pmDist` route was needed).
-
-  Pieces:
-    • `rotation_conjTranspose_mul` — the universal single-qubit gate `R(θ,ϕ,λ)` is unitary;
-    • `pad_u_conjTranspose` / `pad_u_unitary` — padding a unitary 2×2 to `dim` qubits is unitary;
-    • `ueval_cnot_unitary` — the CNOT semantics (`pad_ctrl … σx`) is unitary (self-adjoint involution);
-    • `uc_eval_unitary_of_wellTyped` — the headline structural induction.
-
-  Kernel-clean: no `sorry`, no `native_decide`, axioms ⊆ {propext, Classical.choice, Quot.sound}.
--/
 import FormalRV.Core.UnitaryOps
+
+/-!
+# Unitarity of `uc_eval` for every well-typed circuit
+
+This module proves `uc_eval_unitary_of_wellTyped`, `(uc_eval c)ᴴ * uc_eval c = 1` for every well-typed
+`BaseUCom`, by structural induction over the circuit AST; this is genuine unitarity, not only permutation
+invariance, and it discharges the `hisom` hypothesis of the coset-Shor H4/H5 deviation bounds. The pieces are
+`rotation_conjTranspose_mul` (the universal single-qubit gate `R(θ,ϕ,λ)` is unitary), `pad_u_conjTranspose`
+and `pad_u_unitary` (padding a unitary 2×2 to `dim` qubits stays unitary), and `ueval_cnot_unitary` (the CNOT
+semantics is unitary). It also holds the shared copy of `BaseUCom.proj_conjTranspose` (the measurement
+projector is self-adjoint, argument order `(q dim b)`) with the projector lemmas `proj_eq_pad`, `proj_X_swap`,
+`suppPush` and `PR_X`.
+-/
 
 namespace FormalRV.Framework
 
@@ -88,9 +83,9 @@ theorem pad_u_unitary (dim n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (pad_u dim n M).conjTranspose * pad_u dim n M = 1 := by
   rw [pad_u_conjTranspose, pad_u_mul_pad_u, hM, pad_u_one hn]
 
-/-! ## §2b. ★★ **THE MEASUREMENT PROJECTOR IS SELF-ADJOINT — THE ONE COPY.**
+/-! ## §2b. The measurement projector is self-adjoint — the one copy.
 
-⚠⚠ THIS FACT WAS PROVED **EIGHT TIMES** IN THIS TREE, IDENTICALLY, AND EVERY COPY WAS THE SAME THREE
+THIS FACT WAS PROVED **EIGHT TIMES** IN THIS TREE, IDENTICALLY, AND EVERY COPY WAS THE SAME THREE
 LINES (`pad_u_conjTranspose` then the 2x2 case split):
 
     QFT/SemiClassical/SemiClassicalQFTMarginal.lean      QParamSpec/Corpus/Lookup/ListDriver.lean
@@ -99,11 +94,11 @@ LINES (`pad_u_conjTranspose` then the 2x2 case split):
     Shor/ProgramAdapters/Gidney2025/Program/Release.lean Core/BornCore.lean
 
 They differed only in binder ORDER (`(q dim)` vs `(dim w)`) and in spelling `ᴴ` vs
-`.conjTranspose`; the proposition was identical in all eight.  ★ IT BELONGS HERE, beside
+`.conjTranspose`; the proposition was identical in all eight.  IT BELONGS HERE, beside
 `pad_u_conjTranspose`, which is the only thing its proof uses.  `BaseUCom.proj` is defined one file
 down (`Core/UnitaryOps.lean:912`) and every consumer already imports this module.
 
-★ ARGUMENT ORDER IS `(q dim b)`, matching `BaseUCom.proj`'s own `(q dim : Nat) (b : Bool)`.
+ARGUMENT ORDER IS `(q dim b)`, matching `BaseUCom.proj`'s own `(q dim : Nat) (b : Bool)`.
 Five of the eight already used that order; the two that used `(dim w b)` were the outliers. -/
 
 namespace BaseUCom
@@ -118,8 +113,7 @@ theorem bool_to_matrix_conjTranspose (b : Bool) :
 
 /-- **THE COMPUTATIONAL-BASIS MEASUREMENT PROJECTOR IS SELF-ADJOINT.**  With
 `proj_mul_proj` (idempotent), `proj_mul_proj_ne` (orthogonal) and `proj_true_add_proj_false`
-(complete), this is the fourth and last fact a Born law needs from a wire measurement — see
-`FormalRV/Core/BornCore.lean`. -/
+(complete), this is the fourth and last fact a Born law needs from a wire measurement. -/
 theorem proj_conjTranspose (q dim : Nat) (b : Bool) :
     (proj q dim b)ᴴ = proj q dim b := by
   show (pad_u dim q (bool_to_matrix b))ᴴ = pad_u dim q (bool_to_matrix b)

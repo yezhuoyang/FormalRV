@@ -1,86 +1,37 @@
-/-
-  FormalRV.Examples.Grover.Mcz — **`mcz` GETS A SEMANTICS, ON THE CANONICAL PATH.**
-  ══════════════════════════════════════════════════════════════════════════════════════════
-  ★ LANDED 2026-08-15.  `lake build FormalRV.Examples.Grover.Mcz`, EXIT=0.
-
-  ## ⚠⚠⚠ READ THIS FIRST — WHY THIS IS NOT A SECOND SEMANTICS
-
-  `mcz` had NO semantics anywhere in the repo: it was syntax in `FormalRV/QParamSpec/Oracles.lean` and
-  `GateLang.lean` and nothing else, so a gadget could be built, lowered and COSTED with no theorem
-  saying what it COMPUTES.  This file closes that — and the ONE thing that must not happen while
-  closing it is the invention of a second evaluator.
-
-  **NOTHING HERE EVALUATES A `Circ`.**  The semantics of `mcz` is, and remains, exactly
-
-      Circ --elabAt--> ground Circ --toBaseCom--> BaseCom --c_eval--> Superoperator
-
-  Every theorem below is an equation whose LEFT-hand side is `c_eval` (or `uc_eval`) applied to the
-  **program's own lowering**, obtained from `elabAt groverGenv … (Circ.call "andChain" …)` and
-  `Circ.reverse` of it.  There is no `mcz_eval`, no `mcz_matrix`, no alternative denotation, and no
-  `Circ` recursion.
-
-  **The `def`s below are the RIGHT-hand sides — state specifications, not evaluators.**
-  `ccxBit`, `andHead`, `andStep`, `andChainRun` and `conjUpto` are functions `(Nat → Bool) →
-  (Nat → Bool)` (or `→ Bool`): they say what happens to a computational-basis LABEL.  They are the
-  same species as `MeasAdder`'s `gidney_target_val` and DJ's decoders, and they earn their keep only
-  through theorems like
-
-      andChain_basis_action :  c_eval C (pureOf dim f) = pureOf dim (andChainRun off anc m f)
-
-  where `C` is the lowering.  Delete the `c_eval` side and they mean nothing; that is the test.
-  (`revChain` / `revRun` are the reversed-composition helpers the uncompute needs, and
-  `andChain_reverse_lowered_eq` ties them to the real `Circ.reverse` lowering.)
-
-  ## WHAT IS PROVED
-
-  * `andChain_basis_action` — the chain's lowering acts on a basis label as `andChainRun`.
-  * `andChainRun_off_band` / `andChainRun_band` — WHAT that permutation is: the identity off the
-    ancilla band, and the running conjunction `conjUpto off f j` on it (given the ancillas arrive
-    `false`).  ★ `andChainRun_band` was DEAD CODE in the lane that produced it — consumed by nothing
-    — until `mcz_kick_scalar_is_conjunction` below; the "if I deleted it, would this compile?" test
-    caught that.
-  * `andChain_compute_uncompute` — chain then `Circ.reverse` chain is the identity on basis labels,
-    for EVERY `f`.  This is the `A`-shaped half.
-  * `kick_scalar` / `kick_scalar_neg_pi` — the five-gate ABC term `mcz`'s controlled `Circ.Z`
-    lowers to (`Circ.Z q = .Rz q 0`, so `lam = -pi`) multiplies a basis vector by
-    `(-1)^(x_cq ∧ x_ct)`.  All four control cases discharged.
-  * ★★★★★ `mcz_kick_scalar_is_conjunction` — ON THE CHAIN'S OUTPUT that scalar is the FULL
-    conjunction `x₀ ∧ … ∧ x_{m+2}`, i.e. at `m = n−3` exactly `x₀ ∧ … ∧ x_{n−1}`.  **This is the
-    `mcz` oracle phase, and it is the semantic content the gadget was missing.**
-
-  ## ⚠ WHAT IS NOT YET PROVED, AND WHY THE DENSITY CAPSTONE IS WEAKER THAN IT LOOKS
-
-  `mcz_body_identity_on_basis` says the whole body is the IDENTITY CHANNEL on a `pureOf` basis
-  state.  That is TRUE and nearly content-free: on a basis state the `(-1)` is a GLOBAL phase and
-  `c_eval` is a superoperator, so it cancels in `ρ ↦ UρU†`.  ⚠ The lane that produced it presented
-  it as the five-star capstone; the audit found it adds nothing over the compute/uncompute lemma
-  plus the identity-channel step.  **The phase is only visible on a SUPERPOSITION**, which is
-  precisely Grover's actual input after the `H` band.
-
-  ⇒ THE REMAINING BRIDGE, and it is what `grover_S` and `grover_A` both need: lift these to the
-  VECTOR level as a `FormalRV.QParamSpec.BasisTransport.BasisAct`, i.e.
-
-      BasisAct dim U_mcz (fun g => if <conjunction of g on the band> then -1 else 1) id
-
-  and then `FormalRV.QParamSpec.BasisTransport.superOf_transport` carries it to `superOf`, inhabiting `hDmid` at ∀ `n`.
-  `GroverIterate.lean` is imported here for exactly that purpose.  ⚠ `hDmid`'s `±1` elaborates at
-  **ℤ** (zsmul), not ℂ — a restatement with a ℂ scalar will not unify.
-
-  ## NON-VACUITY
-
-  `hC` and `hD` (the "the lowering exists" hypotheses) are SATISFIABLE — `control_hC_satisfiable` is
-  the hypothesis-free corollary, so §5–§8 are not vacuous.  `control_loop_nonempty` exhibits `m = 3`
-  genuine trips at `n = 6, anc = 7` (the `n ≤ 3` edge truncates to `m = 0`, and the theorems are
-  ∀-`m`).  `control_conjUpto_is_real` shows `conjUpto` at `j = 3` is a genuine 5-wire conjunction,
-  not a `getD 0` stub.  `hsep : m + 2 < anc` is load-bearing — the step reads `off+m+2` and needs it
-  below the ancilla band.
-
-  No `sorry`, no `decide`, no `native_decide`.  Verified by a real `lake env lean` run carrying a
-  deliberately failing sentinel (it errored, so the run was not a false green).
--/
 import FormalRV.Examples.Grover.GadgetSpec
 import FormalRV.Arithmetic.Correctness
 import FormalRV.Examples.Grover.Iterate
+
+/-!
+# Basis-state semantics of the Grover `andChain` and `mcz` gadgets
+
+This module gives the `mcz` gadget a semantics on the canonical path `elabAt`, `Circ.toBaseCom`, `c_eval`:
+every theorem has the program's own lowering on the left, and the label functions `ccxBit`, `andHead`,
+`andStep`, `andChainRun` and `conjUpto` are right-hand sides, not evaluators.
+`andChain_basis_action` shows that the AND chain's lowering acts on a basis label as `andChainRun`, which is
+the identity off the ancilla band and the running conjunction `conjUpto` on it (`andChainRun_off_band`,
+`andChainRun_band`), and `andChain_compute_uncompute` shows that the chain followed by its `Circ.reverse` is
+the identity on every basis label. `kick_scalar_neg_pi` and `mcz_kick_scalar_is_conjunction` show that the
+controlled-`Z` kick multiplies a basis vector by `-1` exactly when the full conjunction of the band holds,
+while `mcz_body_identity_on_basis` records that on a single basis state the whole body is the identity
+channel; controls such as `control_hC_satisfiable` and `control_loop_nonempty` show the hypotheses are met.
+
+## Details and scope
+
+`revChain` and `revRun` are the reversed-composition helpers the uncompute needs;
+`andChain_reverse_lowered_eq` ties them to the lowering of the real `Circ.reverse`.
+`andChainRun_band` assumes the ancillas arrive `false`, and `hsep : m + 2 < anc` is load-bearing.
+The kick is the five-gate term that `mcz`'s controlled `Circ.Z` lowers to, at `λ = -π`; on the chain's
+output its scalar is the conjunction `x₀ ∧ … ∧ x_{m+2}`, which at `mcz`'s trip count `m = n - 3` is
+`x₀ ∧ … ∧ x_{n-1}`, the oracle phase.
+
+The density-rail results are weaker than they look: on a single basis state the `-1` is a global
+phase that `c_eval` cancels, so `mcz_body_identity_on_basis` adds little beyond compute/uncompute.
+The phase is visible only on a superposition, which is Grover's input after the `H` band. The
+vector-level `BasisAct` form that the `S` and `A` proofs consume is `mcz_body_basisAct` in
+`FormalRV.Examples.Grover.Diffusion`.
+-/
+
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisTransport
 
@@ -88,7 +39,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf c_eval_embedU_pureOf)
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Grover.Spec (groverGenv andChain_defines)
 open Matrix
@@ -98,9 +49,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Mcz
 
-/-! ## §1. THE GENERIC TRANSPORT LAYER — parametric in the cell family AND the bit-action -/
+/-! ## §1. The generic transport layer — parametric in the cell family and the bit-action -/
 
-/-- ★ A left fold of `useq` cells acts on a basis state by the fold of the per-cell bit-actions. -/
+/-- A left fold of `useq` cells acts on a basis state by the fold of the per-cell bit-actions. -/
 theorem c_eval_foldl_pureOf {dim : Nat} (cell : Nat → BaseCom dim)
     (step : Nat → (Nat → Bool) → (Nat → Bool)) :
     ∀ (m : Nat), (∀ k, k < m → ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (step k f)) →
@@ -127,7 +78,7 @@ def revRun (step : Nat → (Nat → Bool) → (Nat → Bool)) : Nat → (Nat →
   | 0,     f => f
   | m + 1, f => revRun step m (step m f)
 
-/-- ★ GENERIC: lowering the REVERSE of an accumulate unrolling. -/
+/-- GENERIC: lowering the REVERSE of an accumulate unrolling. -/
 theorem lower_reverse_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ}
     {cell : Nat → BaseCom dim} {env : VarEnv} {off : Nat}
     (hg : ∀ k, (Circ.reverse (g k)).toBaseCom aenv dim env off = some (cell k)) :
@@ -143,7 +94,7 @@ theorem lower_reverse_unrollAsc_eq {dim : Nat} {aenv : ArrEnv} {g : Nat → Circ
       rw [FormalRV.QParamSpec.lower_seq_eq aenv (hg m) ih]
       rfl
 
-/-- ★ Basis-state transport for the reversed shape. -/
+/-- Basis-state transport for the reversed shape. -/
 theorem c_eval_revChain_pureOf {dim : Nat} (cell : Nat → BaseCom dim)
     (step : Nat → (Nat → Bool) → (Nat → Bool)) :
     ∀ (m : Nat), (∀ k, k < m → ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (step k f)) →
@@ -158,7 +109,7 @@ theorem c_eval_revChain_pureOf {dim : Nat} (cell : Nat → BaseCom dim)
       rw [hcell m (Nat.lt_succ_self m), ih (fun k hk => hcell k (Nat.lt_succ_of_lt hk))]
       rfl
 
-/-- ★★ THE CANCELLATION: the descending run undoes the ascending fold when every cell is an
+/-- THE CANCELLATION: the descending run undoes the ascending fold when every cell is an
     involution.  This is the entire content of "`inv` uncomputes", stated once, parametrically. -/
 theorem revRun_foldl_cancel (step : Nat → (Nat → Bool) → (Nat → Bool))
     (hinv : ∀ k f, step k (step k f) = f) :
@@ -173,7 +124,7 @@ theorem revRun_foldl_cancel (step : Nat → (Nat → Bool) → (Nat → Bool))
       show revRun step m (step m (step m _)) = f
       rw [hinv m, ih f]
 
-/-! ## §2. THE `CCX` LEAF -/
+/-! ## §2. The `CCX` leaf -/
 
 def ccxBit (a b c : Nat) (f : Nat → Bool) : Nat → Bool := update f c (xor (f c) (f a && f b))
 
@@ -192,7 +143,7 @@ theorem ccxBit_involutive (a b c : Nat) (hac : a ≠ c) (hbc : b ≠ c) (f : Nat
   rw [update_neq _ _ _ _ hac, update_neq _ _ _ _ hbc, update_eq, update_idem,
     Bool.xor_assoc, Bool.xor_self, Bool.xor_false, update_self]
 
-/-! ## §3. THE AND CHAIN'S ASSIGNMENT -/
+/-! ## §3. The and chain's assignment -/
 
 def andHead (off anc : Nat) (f : Nat → Bool) : Nat → Bool :=
   ccxBit (off + 0) (off + 1) (off + anc) f
@@ -243,7 +194,7 @@ theorem andStep_involutive (off anc k : Nat) (hanc : 1 < anc) (f : Nat → Bool)
     andStep off anc k (andStep off anc k f) = f :=
   ccxBit_involutive _ _ _ (by omega) (by omega) f
 
-/-! ## §4. THE LOWERING EQUATIONS — forward and reverse, EQUATIONAL not `isSome` -/
+/-! ## §4. The lowering equations — forward and reverse, equational not `isSome` -/
 
 theorem andChain_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr) :
@@ -277,7 +228,7 @@ theorem andChain_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu 
   · rw [FormalRV.QParam.elab_forRange]
     exact lower_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_CCX]; rfl) _
 
-/-- ★★ THE UNCOMPUTE, LOWERED.  ⚠ `elab_inv` gives `(elabAt … f env b).reverse`, so this is
+/-- THE UNCOMPUTE, LOWERED.  `elab_inv` gives `(elabAt … f env b).reverse`, so this is
     exactly the object `mcz`'s `Circ.inv (gc "andChain" …)` produces (checked against source). -/
 theorem andChain_reverse_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv)
     (fu off : Nat) (nE ancE : GExpr) :
@@ -318,7 +269,7 @@ theorem andChain_reverse_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarE
     exact lower_reverse_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_CCX]; rfl) _
   · rw [FormalRV.QParam.elab_CCX]; rfl
 
-/-! ## §5. THE CONTRACT — THE CHAIN'S BASIS ACTION -/
+/-! ## §5. The contract — the chain's basis action -/
 
 theorem andChain_basis_action {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr)
@@ -339,9 +290,9 @@ theorem andChain_basis_action {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f
         (andHead off (ancE.eval env aenv) f)]
   rfl
 
-/-! ### §5.1 WHAT THE PERMUTATION IS -/
+/-! ### §5.1 What the permutation is -/
 
-/-- ★ OFF THE ANCILLA BAND THE CHAIN IS THE IDENTITY.  No hypotheses. -/
+/-- OFF THE ANCILLA BAND THE CHAIN IS THE IDENTITY.  No hypotheses. -/
 theorem andChainRun_off_band (off anc : Nat) :
     ∀ (m : Nat) (f : Nat → Bool) (w : Nat),
       (w < off + anc ∨ off + anc + m < w) → andChainRun off anc m f w = f w := by
@@ -358,12 +309,12 @@ theorem andChainRun_off_band (off anc : Nat) :
       rw [update_neq _ _ _ _ (by omega)]
       exact ih f w (by omega)
 
-/-- ★★★★★ ON THE BAND THE CHAIN WRITES THE RUNNING CONJUNCTION: `anc_j ↦ x₀ ∧ … ∧ x_{j+1}`.
+/-- ON THE BAND THE CHAIN WRITES THE RUNNING CONJUNCTION: `anc_j ↦ x₀ ∧ … ∧ x_{j+1}`.
 
-    ⚠ `hsep : m + 2 < anc` is LOAD-BEARING and NOT implied by `2 ≤ anc`: the step reads wire
+    `hsep : m + 2 < anc` is LOAD-BEARING and NOT implied by `2 ≤ anc`: the step reads wire
     `off+m+2` and needs it BELOW the ancilla band.  In Grover it comes from `n ≤ anc`.
 
-    ⚠⚠ IN THE ORIGINAL FILE THIS LEMMA WAS DEAD — nothing downstream used it.  §10 is the first
+    IN THE ORIGINAL FILE THIS LEMMA WAS DEAD — nothing downstream used it.  §10 is the first
     consumer. -/
 theorem andChainRun_band (off anc : Nat) :
     ∀ (m : Nat), m + 2 < anc → ∀ (f : Nat → Bool),
@@ -404,7 +355,7 @@ theorem andChainRun_band (off anc : Nat) :
         rw [update_eq, hgz, hgx, hgc, Bool.false_xor]
         exact Bool.and_comm _ _
 
-/-! ## §6. THE UNCOMPUTE IS EXACT -/
+/-! ## §6. The uncompute is exact -/
 
 theorem andChain_uncompute_basis {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr)
@@ -433,7 +384,7 @@ theorem andChain_uncompute_basis {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv)
         (andHead off (ancE.eval env aenv) f),
       andHead_involutive off (ancE.eval env aenv) (by omega) f]
 
-/-- ★★★★★ **THE CHAIN PAIR.**  `andChain` then its `Circ.inv` is the IDENTITY channel on every
+/-- **THE CHAIN PAIR.**  `andChain` then its `Circ.inv` is the IDENTITY channel on every
     computational basis state — ∀ `n`, ∀ `anc`, ∀ `off`, ∀ `dim`, ∀ fuel. -/
 theorem andChain_compute_uncompute {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr)
@@ -449,7 +400,7 @@ theorem andChain_compute_uncompute {dim : Nat} (aenv : ArrEnv) (env envL : VarEn
   rw [andChain_basis_action aenv env envL fu off nE ancE hsep hdim C hC f]
   exact andChain_uncompute_basis aenv env envL fu off nE ancE hsep hdim D hD f
 
-/-! ## §7. THE PHASE KICK ON THE DENSITY RAIL (identity channel — a LIMITATION, see §10) -/
+/-! ## §7. The phase kick on the density rail (identity channel — a limitation, see §10) -/
 
 theorem phase_unit (θ : ℝ) :
     Complex.exp ((θ : ℂ) * Complex.I) * (starRingEnd ℂ) (Complex.exp ((θ : ℂ) * Complex.I))
@@ -484,13 +435,8 @@ theorem c_eval_embedU_pureOf_phase {dim : Nat} (u : BaseUCom dim) (f : Nat → B
     mul_comm ((starRingEnd ℂ) c) c, hc, one_smul]
   rfl
 
-theorem uc_seq_apply {dim : Nat} (a b : BaseUCom dim)
-    (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    uc_eval (UCom.seq a b) * v = uc_eval b * (uc_eval a * v) := by
-  rw [uc_eval_seq, Matrix.mul_assoc]
-
-/-- ★★ THE KICK'S BASIS ACTION: an EXPLICIT diagonal scalar, at abstract `cq`, `ct`, `λ`, `dim`.
-    ⚠ This five-gate term is EXACTLY what `Circ.toBaseCom`'s controlled-phase arm emits
+/-- THE KICK'S BASIS ACTION: an EXPLICIT diagonal scalar, at abstract `cq`, `ct`, `λ`, `dim`.
+    This five-gate term is EXACTLY what `Circ.toBaseCom`'s controlled-phase arm emits
     (GateLangLower.lean:105-114); `Circ.Z q = .Rz q (.lit 0)` (GateLang.lean:428), so `mcz`'s
     `Circ.ctrl _ (Circ.Z _)` hits that arm with `lam = -(π / 2^0) = -π`. -/
 theorem kick_scalar (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (hne : cq ≠ ct)
@@ -509,7 +455,7 @@ theorem kick_scalar (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (hne : c
       (xor (update f ct (xor (f ct) (f cq)) ct) (update f ct (xor (f ct) (f cq)) cq)) = f := by
     rw [update_neq _ _ _ _ hne, update_eq, update_idem, Bool.xor_assoc, Bool.xor_self,
       Bool.xor_false, update_self]
-  rw [uc_seq_apply, uc_seq_apply, uc_seq_apply, uc_seq_apply,
+  rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul,
     f_to_vec_Rz_uc_eval dim cq hcq (lam / 2) f,
     Matrix.mul_smul,
     f_to_vec_CNOT_proved dim cq ct f hcq hct hne,
@@ -523,7 +469,7 @@ theorem kick_scalar (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (hne : c
     f_to_vec_Rz_uc_eval dim ct hct (lam / 2) f,
     smul_smul, smul_smul]
 
-/-- ★ THE KICK IS THE IDENTITY CHANNEL ON A BASIS STATE.  ⚠ READ AS A LIMITATION of `pureOf`,
+/-- THE KICK IS THE IDENTITY CHANNEL ON A BASIS STATE.  READ AS A LIMITATION of `pureOf`,
     not as a statement about `mcz`: §10 recovers the phase on the vector rail. -/
 theorem c_eval_kick_pureOf (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (hne : cq ≠ ct)
     (lam : ℝ) (f : Nat → Bool) :
@@ -537,7 +483,7 @@ theorem c_eval_kick_pureOf (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (
         (phase_unit_if (-(lam / 2)) (xor (f ct) (f cq))))
       (phase_unit_if (lam / 2) (f ct)))
 
-/-! ## §8. `mcz`'s BODY ON A BASIS STATE (density rail) -/
+/-! ## §8. `mcz`'s body on a basis state (density rail) -/
 
 theorem mcz_body_identity_on_basis {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv)
     (fu off : Nat) (nE ancE : GExpr)
@@ -562,13 +508,13 @@ theorem mcz_body_identity_on_basis {dim : Nat} (aenv : ArrEnv) (env envL : VarEn
     c_eval_kick_pureOf dim cq ct hcq hct hne lam _]
   exact andChain_uncompute_basis aenv env envL fu off nE ancE hsep hdim D hD f
 
-/-! ## §10. ★★★★★ **NEW — THE PHASE, PROVED.**  Refutes the original's §9.1.
+/-! ## §10. New — the phase, proved.  Refutes the original's §9.1.
 
 The original said the `(−1)^[x₀∧…∧x_{n−1}]` phase was "listed rather than claimed".  It is not a
 barrier: `kick_scalar` already carries the scalar, and at `mcz`'s actual `λ = −π` it evaluates in
 closed form.  Both lemmas below are ∀-parametric in `dim`, `off`, `anc`, `m`. -/
 
-/-- ★ At `λ = −π` (which is what `Circ.Z` gives) the kick's scalar is EXACTLY `(−1)^(x_cq ∧ x_ct)`.
+/-- At `λ = −π` (which is what `Circ.Z` gives) the kick's scalar is EXACTLY `(−1)^(x_cq ∧ x_ct)`.
     All four control cases are discharged, so this is not a one-branch claim. -/
 theorem kick_scalar_neg_pi (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (hne : cq ≠ ct)
     (f : Nat → Bool) :
@@ -594,11 +540,11 @@ theorem kick_scalar_neg_pi (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (
   congr 1
   cases hq : f cq <;> cases htv : f ct <;> simp_all <;> linear_combination hcross
 
-/-- ★★★★★ **THE ORACLE PHASE.**  On the AND-chain's OUTPUT the kick's scalar is exactly the FULL
+/-- **THE ORACLE PHASE.**  On the AND-chain's OUTPUT the kick's scalar is exactly the FULL
     CONJUNCTION of the input wires: `conjUpto off f (m+1) = x₀ ∧ … ∧ x_{m+2}`, which at `m = n−3`
     (`mcz`'s actual trip count, control `anc+n−3`, target `n−1`) is `x₀ ∧ … ∧ x_{n−1}`.
 
-    ★ THIS IS THE FIRST CONSUMER OF `andChainRun_band`, which was dead code in the original file. -/
+    THIS IS THE FIRST CONSUMER OF `andChainRun_band`, which was dead code in the original file. -/
 theorem mcz_kick_scalar_is_conjunction (dim off anc m : Nat)
     (hsep : m + 2 < anc) (hcq : off + anc + m < dim) (hct : off + m + 2 < dim)
     (f : Nat → Bool) (hzero : ∀ j, j ≤ m → f (off + anc + j) = false) :
@@ -616,9 +562,9 @@ theorem mcz_kick_scalar_is_conjunction (dim off anc m : Nat)
     andChainRun_off_band off anc m f (off + m + 2) (by omega)]
   rfl
 
-/-! ## §11. NON-VACUITY CONTROLS — these are the checks, not decoration. -/
+/-! ## §11. Non-vacuity controls — these are the checks, not decoration. -/
 
-/-- ★ CONTROL 1: `hC` IS SATISFIABLE.  §5/§6/§8 take `… .toBaseCom … = some C` as a hypothesis;
+/-- CONTROL 1: `hC` IS SATISFIABLE.  §5/§6/§8 take `… .toBaseCom … = some C` as a hypothesis;
     if that were unsatisfiable they would be vacuous.  §4 discharges it unconditionally, so this
     hypothesis-FREE corollary exists.  If `hC` were refutable this would not typecheck. -/
 theorem control_hC_satisfiable {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
@@ -634,7 +580,7 @@ theorem control_hC_satisfiable {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (
    andChain_basis_action aenv env envL fu off nE ancE hsep hdim _
      (andChain_lowered_eq aenv env envL fu off nE ancE) f⟩
 
-/-- ★ CONTROL 2: THE LOOP IS NON-EMPTY AT A REAL SETTING.  `n = 6`, `anc = 7` gives
+/-- CONTROL 2: THE LOOP IS NON-EMPTY AT A REAL SETTING.  `n = 6`, `anc = 7` gives
     `m = 6 − 2 − 1 = 3` genuine loop trips, so the ∀-statements are not being read only at the
     degenerate `n ≤ 3` point where `n − 2 − 1` truncates to `0`. -/
 theorem control_loop_nonempty {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
@@ -647,7 +593,7 @@ theorem control_loop_nonempty {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f
   control_hC_satisfiable aenv env envL fu off (.lit 6) (.lit 7)
     (by show (6:Nat) - 2 - 1 + 2 < 7; omega) (by exact hdim) f
 
-/-- ★ CONTROL 3: the band lemma is non-empty at `m = 3` and reads out a FOUR-wire conjunction,
+/-- CONTROL 3: the band lemma is non-empty at `m = 3` and reads out a FOUR-wire conjunction,
     not a `getD 0` stub.  `conjUpto off f 3 = x₀ ∧ x₁ ∧ x₂ ∧ x₃ ∧ x₄`. -/
 theorem control_conjUpto_is_real (off : Nat) (f : Nat → Bool) :
     conjUpto off f 3
@@ -658,7 +604,7 @@ theorem control_conjUpto_is_real (off : Nat) (f : Nat → Bool) :
 
 end FormalRV.Examples.Grover.Mcz
 
-/-! ## §12.  THE VERIFIER GATE -/
+/-! ## §12.  The verifier gate -/
 
 #verify_clean FormalRV.Examples.Grover.Mcz.andChain_basis_action
 #verify_clean FormalRV.Examples.Grover.Mcz.andChainRun_band

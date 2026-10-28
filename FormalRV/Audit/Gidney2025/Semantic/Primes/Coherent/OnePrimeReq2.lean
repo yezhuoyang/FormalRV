@@ -1,8 +1,10 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeReq
 
 /-!
-The framed `gOnePrime` row's `requires`, read as numbers: the unit's layout and the scalar
-bounds its calls use.
+# Scalar facts of the framed `gOnePrime` row's `requires`
+
+This module reads the framed `gOnePrime` row's `requires` as numbers: the unit's layout and the scalar
+bounds its calls use, collected in `OPNum` and derived by `op_num`.
 -/
 
 set_option autoImplicit false
@@ -62,7 +64,7 @@ theorem op_num (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar
   have vp (n : String) := evalF_pow_two_var gDefs (F + 1) c n (v n) (hv n)
   have vp2 : SExpr.evalF gDefs (F + 1) c ((SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "w3"))) =
       ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv "w3")))
   unfold oprow at hr
   simp only [SProp'.holds, CmpOp.rel, evalF_add_any, evalF_mul_any, evalF_sub_any, vp, vp2, vwP,

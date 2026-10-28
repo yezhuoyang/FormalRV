@@ -1,6 +1,16 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.QromFrame
 import FormalRV.QParamSpec.GateLocality
 
+/-!
+# A leaf's gate tree as a word map among measuring rows
+
+This module reads a leaf's own gate tree as a word map on every word (`gateWordN`, `gate_pairActionW`)
+and proves that it neither reads nor writes a record band it does not touch (`bandFrame_gateWord`). So
+the gate tree can follow rows whose records were already forgotten: `gate_afterS` is
+`MargAction.afterS` for a gate tree, with the superposition before and after named by their words and
+the gates checked bit by bit on the words before.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -17,7 +27,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame (gIn WindowLocal)
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open GEWordContract
 open Matrix
 open scoped ComplexOrder
@@ -65,7 +75,7 @@ theorem wordKet_congr {dim : Nat} {u v : Nat → Nat} (h : ∀ z, z < 2 ^ dim �
     ∑ z ∈ Finset.range (2 ^ dim), β z • word dim (v z)
   exact Finset.sum_congr rfl (fun z hz ↦ by rw [h z (Finset.mem_range.mp hz)])
 
-/-- ★★ **A gate tree after forgotten records.** A positive state whose retained part (the
+/-- **A gate tree after forgotten records.** A positive state whose retained part (the
 records `B` forgotten) is the superposition of the words `u z`; the gates touch no record wire
 and carry each `u z` to `u' z`, bit by bit. Then the retained part after the gates is the
 superposition of the words `u' z`. -/

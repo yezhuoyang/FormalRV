@@ -1,8 +1,14 @@
 import FormalRV.Compile.Lowering.Loops.CompiledLoopIterations
 
-/-! The constructed iteration proof decodes the retained source and target loops. Bounds are
-read in the enclosing environment, before the binder is installed. Trip counts are arbitrary;
-no unrolled file, intermediate history or target decoding receipt is a theorem input. -/
+/-!
+# Decoding of retained source and target loops
+
+This module proves `correct`: the constructed iteration proof decodes the retained source and target loops
+(`tree`, `decoding`). Bounds are read in the enclosing environment before the binder is installed
+(`source_index`, `source_range`), and trip counts are arbitrary; no unrolled file, intermediate history or
+target decoding receipt is a theorem input.
+-/
+
 namespace FormalRV.Compile.CompiledLoopSyntax
 
 open FormalRV.QParamPPM

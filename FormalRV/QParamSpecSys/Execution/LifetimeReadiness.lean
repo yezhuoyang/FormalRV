@@ -1,6 +1,13 @@
 import FormalRV.QParamSpecSys.Execution.LifetimeFraming
 
-/-! Reuse a canonical local run with inputs that became ready before a nonzero call entry. -/
+/-!
+# Local runs with inputs ready before call entry
+
+This module reuses a canonical local run with inputs that became ready before a nonzero call entry.
+`normalize` resets readiness to the entry time (`available_normalize`, `validStep_normalize`,
+`advance_normalize`, `run_of_normalize`, `normalized_peak`, `normalized_keys`, `normalize_initial`), and
+`run_on_ready_inputs` is the main result.
+-/
 namespace FormalRV.QParamSpecSys.LifetimeReadiness
 open FormalRV.System.SysProg Lifetimes
 set_option autoImplicit false

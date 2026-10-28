@@ -1,9 +1,13 @@
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedCheckedRunIntervals
 import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProgramLoops
 
-/-! Checked compact runs for descending loops. The record floor separates all preparation
-ancillas from all private records. Actual item positions then prove preservation of earlier
-unused record intervals. No command-preservation or quantum-channel premise is required.
+/-!
+# Checked compact runs for descending loops
+
+This module gives checked compact runs for descending loops. The record floor separates all preparation
+ancillas from all private records, and actual item positions then prove preservation of earlier unused
+record intervals (`touched_outside_past`, `packet`). No command-preservation or quantum-channel premise is
+required.
 -/
 
 set_option autoImplicit false

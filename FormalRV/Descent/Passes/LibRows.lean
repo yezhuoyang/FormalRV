@@ -1,7 +1,7 @@
 import FormalRV.Descent.Passes.GadgetRowGiven
-import FormalRV.Descent.Passes.AdmitContractPlaced
-import FormalRV.Descent.Passes.CliffordTDepth
-import FormalRV.Descent.Passes.RequestBudget
+import FormalRV.Descent.Passes.Admit.AdmitContractPlaced
+import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
+import FormalRV.Descent.Passes.Budget.RequestBudget
 
 /-!
 # Every gadget row of a library at once
@@ -69,7 +69,7 @@ theorem ofBlock_blockOf (r : Row) (h : r.bound = none) : Row.ofBlock (blockOf r)
   subst h
   rfl
 
-/-- ★ **One gadget row**: the gadget, its formals, its source row, the synthesis budget it is
+/-- **One gadget row**: the gadget, its formals, its source row, the synthesis budget it is
 transported with, and the artifact's parsed row. -/
 structure GRow where
   g : String
@@ -88,7 +88,7 @@ def gadgetRow? (fs : List (String × List String)) (src : List Row) (s : Step)
     | _, _ => none
   | _, _ => none
 
-/-- ★ **The artifact's gadget rows**, from the parsed files and their alignment. -/
+/-- **The artifact's gadget rows**, from the parsed files and their alignment. -/
 def gadgetRows (fs : List (String × List String)) (src : List Row) (plan : List Step)
     (arts : List (String × Option Row)) : List GRow :=
   (plan.zip arts).filterMap fun p ↦ gadgetRow? fs src p.1 p.2
@@ -115,7 +115,7 @@ theorem transportAll_zip {L : Option SExpr} {fs : List (String × List String)} 
         · exact ha
         · exact transportAll_zip hr p hp
 
-/-- ★ **A listed artifact row is the transport of its source row**, with the gadget's own term. -/
+/-- **A listed artifact row is the transport of its source row**, with the gadget's own term. -/
 theorem gadgetRow_spec {L : Option SExpr} {fs : List (String × List String)} {src : List Row}
     {s : Step} {a : String × Option Row} {d : GRow} (ht : transportStep L fs src s = some a)
     (hd : gadgetRow? fs src s a = some d) :
@@ -183,7 +183,7 @@ def bodyApps (de : DefEnv) : List String := de.flatMap fun p ↦ apK p.2.body
 /-- The names a source row reaches: its state assertions, outcomes and `given` clause. -/
 def srcApps (r : Row) : List String := rowApK (blockOf r) ++ givenApK r.given
 
-/-- ★ **The gadget's ground program**: its call at its formals. -/
+/-- **The gadget's ground program**: its call at its formals. -/
 def cgOf (g : String) (xs : List String) : Circ := .call g (xs.map GExpr.var) .idM
 
 theorem dict_cgOf (g : String) (xs : List String) :
@@ -231,7 +231,7 @@ def requestBy (comp : Circ → Option QParamPPMAST) (art : PPMGadgetEnv) (quiet 
 abbrev requestOf (art : PPMGadgetEnv) (quiet : List String) (d : GRow) :=
   requestBy compileK art quiet d
 
-/-- ★★ **The library's computed facts** (one kernel evaluation each, over the whole list):
+/-- **The library's computed facts** (one kernel evaluation each, over the whole list):
 the count tables against the row table `srcDefs ++ cnt`, the quiet library, freshness of the
 table, the count functions' names, the per-row checks, the callee formals, the printed counts and
 the zero budget of every row printed without one, under the compile function `comp`. -/
@@ -297,7 +297,7 @@ theorem agree_cnt {de cnt : DefEnv} (hc : cnt.all (fun p ↦ isCnt p.1) = true) 
 
 /-! ## The theorem -/
 
-/-- ★★★★★★★ **Every gadget row of the library meets its printed located row, conditional on its
+/-- **Every gadget row of the library meets its printed located row, conditional on its
 source row.**
 
 For a source library `gs` compiled gadget by gadget to `L` (`printedLib L = art`, the artifact's
@@ -318,7 +318,7 @@ the call's footprint is computed, and at every fuel where it fits, every located
 with at most `V` idle locations meets the ARTIFACT'S PARSED ROW for the gadget,
 `ensures … within ||Tr_anc(.)||_1 <= E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)` and the
 relaxed outcomes, read in the source's `define`s followed by the count functions, with `pL`, `pT`,
-`pI`, `N_I = V` bound (`LocatedRowGiven`; `LocatedRow` when the row has no `given`). -/
+`pI`, `N_I = V` bound (`LocatedRowGiven`; `NoisyRow` when the row has no `given`). -/
 theorem lib_row_located_with
     (ccz : Bool) (tof : TofForm)
     {gs : GadgetEnv} {L art : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs L)

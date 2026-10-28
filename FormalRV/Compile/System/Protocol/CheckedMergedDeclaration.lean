@@ -1,9 +1,17 @@
 import FormalRV.Compile.System.Protocol.MergedDeclarationRank
 import FormalRV.Compile.System.Protocol.MergedDeclarationSemantics
 
-/-! A single addressed interpretation supplies both merged-declaration rank and branch signs.
-The public program theorem binds it to the recognized emitted protocol and its declaration,
-and retains the existing complete source/target instrument equality. -/
+/-!
+# Merged-declaration rank and branch signs from one interpretation
+
+This module uses a single addressed interpretation to supply both the merged-declaration rank and the
+branch signs. It defines the parent code `parents`, the merged `target` and the ideal `branch`, and the
+`Evidence` structure with its logical counts (`Evidence.logical_count`,
+`Evidence.placed_logical_count`) obtained from a quantum check (`of_quantumCheck`). The public program
+theorem `checked_program` binds this evidence to the recognized emitted protocol and its declaration,
+and retains the existing complete source/target instrument equality.
+-/
+
 namespace FormalRV.Compile.CheckedMergedDeclaration
 
 open FormalRV.Framework.PauliSem FormalRV.QParamQEC.Syntax

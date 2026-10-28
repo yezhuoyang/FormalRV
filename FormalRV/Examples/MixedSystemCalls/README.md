@@ -105,8 +105,8 @@ workspace release, and insufficient classical/routing/ancilla bandwidth or qubit
 From the repository root:
 
 ```text
-python -m ftq_vm run-sysprog FormalRV/Examples/MixedSystemCalls/mixed_two.sysprog --json
-python -m unittest ftq_vm.test_mixed_calls
+python3 -m ftq_vm run-sysprog FormalRV/Examples/MixedSystemCalls/mixed_two.sysprog --json
+python3 -m unittest ftq_vm.test_mixed_calls
 dune runtest --root ftq_vm/ocaml
 ```
 

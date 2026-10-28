@@ -1,32 +1,23 @@
-/-
-  FormalRV.Shor.WindowedComposed — the FULL modular exponentiation, composed end-to-end
-  from the *actual lookup-addition primitive Gidney implements*.
-
-  Gidney–Ekerå (arXiv:1905.09749) line 594: each table lookup is "Babbush et al.'s QROM read
-  (section 3A of [babbush2018])", costing `2^{g_mul+g_exp}` Toffolis, and line 593: each
-  addition uses "Cuccaro et al.'s adder", costing `2n`.  That lookup-addition is *exactly*
-  `MeasUncompute.babbushLookupAdd` (unary QROM read · Cuccaro add · measure-clear).
-
-  The paper's cost decomposition (lines 693–697):
-    • an exponentiation = `numMults` windowed modular multiplications  (line 693)
-    • each multiplication = 2 multiply-adds                            (line 694)
-    • each multiply-add  = `numWin` lookup-additions                   (lines 696–697)
-  Here we BUILD that nesting as one `EGate` and read off ONE structural Toffoli count
-    `toffoli_modExp = numMults · 2 · numWin · ((2^w − 1) + 2·bits)`,
-  composed from `babbushLookupAdd` — not three separate isolated counts.  The bridge from
-  this structural count to the paper's reported `0.3 n³` total (and the precisely-named gap)
-  is in `WindowedComposedCost.lean`.
-
-  (Counts only; each primitive's *semantics* is verified separately — `WindowedCircuitExec`
-  for the multiplier value, `MeasUncomputeExec` for the QROM read.  Per-window qubit layout is
-  a parameter and does not affect the Toffoli count.)
--/
 import FormalRV.Shor.MeasUncompute
 import FormalRV.Arithmetic.Windowed.WindowedCircuit
 
+/-!
+# Structural Toffoli count of the composed windowed modular exponentiation
+
+This module builds Gidney–Ekerå's modular exponentiation (arXiv:1905.09749) as one `EGate` from the
+lookup-addition primitive `MeasUncompute.babbushLookupAdd` (unary QROM read, Cuccaro add,
+measure-clear), following the paper's decomposition: an exponentiation is `numMults` windowed
+multiplications (`modExp`), each multiplication two multiply-adds (`multiplication`), each
+multiply-add `numWin` lookup-additions (`multiplyAdd`, `laK`). From `tcount_babbushLookupAdd` and
+the additive fold `seqAll` it reads off one structural count,
+`toffoli_modExp = numMults · 2 · numWin · ((2^w − 1) + 2·bits)`, also factored as lookup-addition
+count times per-lookup cost (`toffoli_modExp_factored`). It counts only; the layout is a parameter,
+and `WindowedComposedCost` relates the count to the paper's total.
+-/
+
 namespace FormalRV.Shor.WindowedComposed
 
-open FormalRV.Framework FormalRV.BQAlgo FormalRV.Shor.MeasUncompute
+open FormalRV.Framework FormalRV.Arithmetic FormalRV.Shor.MeasUncompute
 
 /-! ### Folding a sequence of sub-circuits, with additive Toffoli accounting -/
 
@@ -120,7 +111,7 @@ theorem tcount_modExp (w W bits : Nat) (T : Nat → Nat) (numMults numWin : Nat)
     obtain ⟨j, _, rfl⟩ := hg
     exact tcount_multiplication _ _ _ _ _ _
 
-/-- **★ END-TO-END STRUCTURAL TOFFOLI COUNT ★** of the full modular exponentiation,
+/-- **END-TO-END STRUCTURAL TOFFOLI COUNT ** of the full modular exponentiation,
     composed from the babbush lookup-addition Gidney actually implements:
       `numMults · 2 · numWin · ((2^w − 1) + 2·bits)`. -/
 theorem toffoli_modExp (w W bits : Nat) (T : Nat → Nat) (numMults numWin : Nat) :

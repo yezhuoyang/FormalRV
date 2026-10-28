@@ -1,7 +1,14 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StateCore
 
-/-! Decode the repaired outer-loop guard once and partition its actual local and
-persistent records. The full step's admission follows at each executed (j,k). -/
+/-!
+# Outer-loop guard layout of the third loop
+
+This module decodes the outer-loop guard once and partitions its actual local and persistent records.
+`stepSize`, `firstSize`, `roundSize`, `stepBase` and `slot` give the allocation, `Layout` collects the fields
+and `layout_of_requires` reads every one from a clause of the outer source `requires`. `step_records` and
+`step_requires` show that each executed step `(j, k)` receives its own scratch interval and persistent slot,
+with its copied windows in the declared outer storage.
+-/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -59,13 +66,13 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs F c loopRow.requires) : Layout v := by
   have hwa : 2 ≤ v "W3a" := le_of_holds _ _ _ _ _ _ _
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "W3a")) hr.1
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "W3a")) hr.1
   have hp : 2 * v "w3" ≤ 2 ^ (2 * v "w3") := Nat.le_of_lt Nat.lt_two_pow_self
   have hcb : 2 * v "w3" ≤ v "cb" + 2 ^ (2 * v "w3") := by omega
   have hfirst : 1 ≤ v "cb" + 2 ^ (2 * v "w3") - 2 * v "w3" := by
     have := Nat.lt_two_pow_self (n := 2 * v "w3"); omega
   have vp := valN_pow gDefs F c (.lit 2) (.mul (.lit 2) (.var "w3")) 2 (2 * v "w3")
-    (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv "w3")))
   unfold loopRow at hr
   simp only [SProp'.holds, CmpOp.rel, evalF_add_any, evalF_mul_any, evalF_sub_any,
@@ -134,7 +141,7 @@ theorem step_requires (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     have := Nat.lt_two_pow_self (n := 2 * v "w3")
     unfold stepSize HoareLoop3State.recordCount; omega
   have vp := valN_pow gDefs F c (.lit 2) (.mul (.lit 2) (.var "w3")) 2 (2 * v "w3")
-    (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv "w3")))
   unfold stepRow
   simp only [SProp'.holds, CmpOp.rel, evalF_add_any, evalF_mul_any, evalF_sub_any,

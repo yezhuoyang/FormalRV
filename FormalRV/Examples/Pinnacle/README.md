@@ -18,7 +18,7 @@ dune exec --build-dir _build_pinnacle_20261017 analysis/system_sensitivity/pinna
 New-Item -ItemType Directory -Force _scratch/pinnacle-20261017 | Out-Null
 dune exec --build-dir _build_pinnacle_20261017 bin/prepare_qppm.exe -- --source ../FormalRV/Examples/Pinnacle/AccumulatorReduction.prog -o _scratch/pinnacle-20261017/AccumulatorReduction.qppm
 Set-Location ..
-python scripts/program_sources.py check FormalRV/Examples/Pinnacle/AccumulatorReduction.qppm compiler/_scratch/pinnacle-20261017/AccumulatorReduction.qppm
+python3 scripts/program_sources.py check FormalRV/Examples/Pinnacle/AccumulatorReduction.qppm compiler/_scratch/pinnacle-20261017/AccumulatorReduction.qppm
 ```
 
 The [QPPM stage](AccumulatorReduction.qppm) is compiler output. Compilation is a successful generation and parse milestone, not semantic or resource certification. The active paper audit's status and remaining gaps are recorded in its [Semantic guide](../../Audit/Pinnacle/Semantic/README.md) and [Resource guide](../../Audit/Pinnacle/Resource/README.md).

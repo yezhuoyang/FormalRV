@@ -5,6 +5,8 @@ import FormalRV.Shor.Witness.Tables
 import FormalRV.Shor.EkeraHastad.Recover
 
 /-!
+# Cain–Xu RSA-2048 paper point: the top `requires` holds
+
 The RSA-2048 paper point of `CainXu2026.prog`, at which the parsed top `requires` holds, so
 `CxTop.cx_top_semantic` and the printed success bound `1 - ehTail - 1/2^ehB` are not vacuous at
 the paper's numbers:
@@ -75,8 +77,8 @@ def recSlots : Nat :=
 
 /- `dim` is `ctrlWire + 1 + recSlots + 2·2^64 + 1`: above the data region `[0, ctrlWire + 1 + recSlots)`
 the lowered artifact gets a pool of `2^64` sites and then `2^64` record slots (`layout_satisfiable`).
-The parsed `requires` only bound `dim` from below. Until 2026-10-10 `dim` was the data region's end,
-which made the layout premises of `Compilation.artifact_meets_spec_e2e` contradictory. -/
+The parsed `requires` only bounds `dim` from below; with `dim` at the data region's end, the layout
+premises of `Compilation.artifact_meets_spec_e2e` would be contradictory. -/
 /-- every parameter of `cainxu2026` that its `requires` reads -/
 def params : List (String × Nat) :=
   [("dim", 57864 + 1 + recSlots + 2 * 2 ^ 64 + 1), ("bits", 2086), ("cm", 38),
@@ -180,16 +182,16 @@ theorem success_bound_at_point :
   simp only [ehM, ehL, FormalRV.Shor.EkeraHastad.Recover.ehTail]
   norm_num
 
-/-- ★ the parsed top `requires` of `cainxu2026` holds at the RSA-2048 paper point -/
+/-- the parsed top `requires` of `cainxu2026` holds at the RSA-2048 paper point -/
 theorem requires_holds (F : Nat) : SProp'.holds cxDefs (F + 6) context cxTopReq.requires :=
   cx_requires_of_req F context v T tb context_var context_T context_Tbar req
 
 /-- the same, in the form `CxTop.cx_top_semantic` takes it -/
 theorem top_requires_holds (F : Nat) :
-    SProp'.holds CxFullLeaves.cxNewDefs (F + 6) context CxTop.sTop.requires :=
-  (CxTop.top_req_iff (F + 6) context).mpr (requires_holds F)
+    SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6) context FormalRV.Audit.CainXu2026.CxTop.sTop.requires :=
+  (FormalRV.Audit.CainXu2026.CxTop.top_req_iff (F + 6) context).mpr (requires_holds F)
 
-/-- ★ The machine-layout premises of `Compilation.artifact_meets_spec_e2e` and
+/-- The machine-layout premises of `Compilation.artifact_meets_spec_e2e` and
 `Compilation.artifact_meets_printed_spec` are jointly satisfiable at this point: the data region
 ends at `ctrlWire + 1 + recSlots`, then a pool of `2^64` sites and `2^64` record slots fit below `dim`.
 Not shown here: that the artifact's computed footprint fits that pool (it is not evaluated at the

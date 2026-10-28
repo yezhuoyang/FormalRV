@@ -1,3 +1,0 @@
-spec geUnfoldOne:
-  resource { qubits: 4008623 total, runtime: 32825310 ns, service_window: 0 .. 32825310 ns, gates: 772300 total, factories: 7 total, decoders: 1037 total, classical_data_bandwidth: 1756410 bits/us, qubit_routing_bandwidth: 1850390 qubits/us, ancilla_bandwidth: 564134 qubits/us }
-

@@ -1,34 +1,28 @@
-/-
-  FormalRV.PauliRotation.Gadgets.Windowed
-  ───────────────────────────────────────
-  THE WINDOWED ARITHMETIC (Gidney–Ekerå windows), compiled to Pauli
-  rotations (`GateBridge.lean`):
-
-    • `windowedMulCircuit`        — the (Cuccaro-instance) windowed
-      multiplier: `numWin·(28·w·2^w + 14·bits)` T;
-    • `windowedModNMulCircuit`    — the per-window mod-N multiplier:
-      `numWin·(56·w·2^w + 56·bits)` T;
-    • `windowedModNMulGate`       — the IN-PLACE mod-N Shor-weld entry:
-      `2·numWin·(56·w·2^w + 56·bits)` T;
-    • `grayWindowedMulCircuitOf cuccaroAdder` — the Gray-code windowed
-      multiplier: `numWin·(28·(2^w − 1) + 14·bits)` T (the `w` factor gone).
-
-  All compile exactly.  This file only IMPORTS the windowed modules (the
-  folder belongs to another work lane) and the rotation T-counts compose
-  with their existing anchored `tcount_*` theorems symbolically.
--/
 import FormalRV.PauliRotation.Compiler.GateBridge
 import FormalRV.Arithmetic.Windowed.WindowedCircuit
 import FormalRV.Arithmetic.Windowed.WindowedModN
 import FormalRV.Arithmetic.Windowed.WindowedModNInPlace
 import FormalRV.Arithmetic.Windowed.WindowedGrayLookup
 
+/-!
+# Windowed multipliers compiled to Pauli rotations
+
+This module compiles the Gidney–Ekerå windowed arithmetic to Pauli rotations through `GateBridge`:
+the windowed multiplier `windowedMulRot` (`numWin·(28·w·2^w + 14·bits)` T), the per-window mod-N
+multiplier `windowedModNMulRot` (`numWin·(56·w·2^w + 56·bits)` T), the in-place mod-N multiplier
+`windowedModNInPlaceRot` that is the Shor-weld entry point (`2·numWin·(56·w·2^w + 56·bits)` T),
+and the Gray-code windowed multiplier `grayWindowedMulRot` (`numWin·(28·(2^w − 1) + 14·bits)` T).
+Each rotation T-count (`_countPi8`) composes symbolically with the windowed modules' anchored
+`tcount` theorems, and `windowedMulRot_denote_2_4_3_2` is a correctness instance for a small
+windowed multiplier.
+-/
+
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
 open FormalRV.Shor.WindowedCircuit
-open FormalRV.BQAlgo
+open FormalRV.Arithmetic
 
 /-! ## §1. The windowed multiplier (mod `2^bits` accumulator). -/
 
@@ -55,7 +49,7 @@ theorem windowedModNMulRot_countPi8 (w bits a N numWin : Nat) :
   rw [windowedModNMulRot, gateRotSchedule_countPi8,
       tcount_windowedModNMulCircuit]
 
-/-! ## §3. The IN-PLACE mod-N multiplier (the Shor-weld entry point). -/
+/-! ## §3. The in-place mod-N multiplier (the Shor-weld entry point). -/
 
 /-- The in-place mod-N windowed multiplier (Shor-weld wrapper) as a
 rotation program. -/

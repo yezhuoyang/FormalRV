@@ -1,5 +1,14 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.Half
 
+/-!
+# Full-state row of the `holdCtrl` leaf
+
+This module parses the `holdCtrl` gadget of `GE2021.prog` and proves its full-state row: the leaf's own
+`X` gate maps `Σ z α(z)|setReg(z, ctrl, 1, 0)⟩` to `Σ z α(z)|setReg(z, ctrl, 1, 1)⟩` on the clear
+control wire (`hold_pairAction`, `hold_parsedCall`). The gate's bit action `x_gate_bits` and `x_gate_set`
+also describes the top level's own `X(ctrl)`.
+-/
+
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
@@ -14,7 +23,7 @@ namespace GEFullStatePilot
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.BQAlgo
+open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 open GEWordContract
@@ -28,7 +37,7 @@ qparmspec_def newHold from
 theorem x_gate_bits (c z q : Nat) :
     Gate.applyNat (Gate.X c) (Nat.testBit z) q = (z ^^^ 2 ^ c).testBit q := by
   show update (Nat.testBit z) c (!Nat.testBit z c) q = _
-  rw [xor_pow_bit]
+  rw [testBit_flip]
   by_cases hq : q = c
   · subst hq
     rw [FormalRV.Framework.update_eq, decide_eq_true rfl]
@@ -71,10 +80,10 @@ theorem hold_value (F : Nat) (c : Ctx) {dim ctrl : Nat} (hc : Binds c (holdBinds
         (.app "setReg" [.var "z", .var "ctrl", .lit 1, .lit b]) = (setRegN z ctrl 1 b : ℂ) :=
   setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z ctrl 1 b
     (valN_var _ _ _ _ _ (wordVar c g z))
-    (valN_var _ _ _ _ _ ((hc.word (by simp) g z).get "ctrl" ctrl)) (valN_lit _ _ _ _)
-    (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ ((hc.word (by simp) g z).get "ctrl" ctrl)) (evalF_lit_any _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
-/-- ★ the leaf's gate on the clear control wire -/
+/-- the leaf's gate on the clear control wire -/
 theorem hold_pairAction {dim ctrl : Nat} (hcd : ctrl < dim) :
     PairAction (gateCom dim (Gate.X ctrl)) (fun z ↦ setRegN z ctrl 1 0)
       (fun z ↦ word dim (setRegN z ctrl 1 1)) := by
@@ -94,7 +103,7 @@ theorem hold_block (F dim ctrl : Nat) (c : Ctx) (hc : Binds c (holdBinds dim ctr
       (valN_var _ _ _ _ _ ((hc.amp g).get "ctrl" ctrl))
       (valN_var _ _ _ _ _ ((hc.amp g).get "dim" dim)) hr))
 
-/-- ★★ **`holdCtrl`, the parsed call and its row**, from its own gate -/
+/-- **`holdCtrl`, the parsed call and its row**, from its own gate -/
 theorem hold_parsedCall (F G dim ctrl : Nat) (c : Ctx) (hc : Binds c (holdBinds dim ctrl))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

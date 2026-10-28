@@ -1,6 +1,13 @@
 import FormalRV.QParamSpecSys.CallExecution.CallBoundaryCoherence
 
-/-! Transfer admitted caller instructions from the reservation ledger to actual physical leases. -/
+/-!
+# Caller instructions from the reservation ledger to physical leases
+
+This module transfers admitted caller instructions from the reservation ledger to the actual physical
+leases. `available_more_ready`, `step_more_ready` and `advance_more_ready` show that the physical
+ledger is at least as ready, `untouched_filter` and `private_untouched` keep untouched leases, and
+`step_preserves` and `run_preserves` carry the snapshot through a step and a run.
+-/
 namespace FormalRV.QParamSpecSys.CallCallerSnapshot
 open FormalRV.System.SysProg Lifetimes CallMemoryReturn CallMemoryRefinement
 open CallMemorySeparation CallBorrowedView CallBoundaryCoherence

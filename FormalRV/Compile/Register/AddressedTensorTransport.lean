@@ -1,8 +1,14 @@
-import FormalRV.Compile.Register.BlockRegisterOperators
+import FormalRV.Compile.Register.Block.BlockRegisterOperators
 import FormalRV.Compile.Register.PlacedBlockEncoding
 
-/-! Padding and permuting an already addressed Pauli equals direct interpretation at the
-new addresses. All phases and identity positions are retained. No matrix equality is assumed. -/
+/-!
+# Padding and permuting an addressed Pauli
+
+Padding and permuting an already addressed Pauli equals direct interpretation at the new addresses
+(`addressed_matrix`, `padded_intertwines`, `signed_cast`). All phases and identity positions are retained. No
+matrix equality is assumed.
+-/
+
 namespace FormalRV.Compile.AddressedTensorTransport
 
 open AddressedPauliMatrix SignedPauliMatrix SystemTensorEmbedding SystemTensorPermutation
