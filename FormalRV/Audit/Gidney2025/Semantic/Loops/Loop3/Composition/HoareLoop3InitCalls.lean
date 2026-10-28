@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame
 open ResourceProof (gDefs gGadgets)
 open HoareLoop3Layout (Layout firstSize localEnd)
-open HoareLoop3StepUse (parentEnv)
+open HoareLoop3StepUse (parentEnv copyArgs)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 
 def copyStatement : Circ := match GadgetEnv.find gGadgets "gLoop3" with
@@ -36,8 +36,6 @@ def lookupStatement : Circ := match GadgetEnv.find gGadgets "gLoop3" with
 def uncopyStatement : Circ := match GadgetEnv.find gGadgets "gLoop3" with
   | some d => match d.body with | .seq _ (.seq _ (.seq s _)) => s | _ => .skip
   | none => .skip
-def copyArgs : List GExpr := [.mul (.lit 2) (.var "w3"), .lit 3,
-  .add (.var "dlogBase") (.lit 1), .lit 1, .var "addrBase"]
 def lookupArgs : List GExpr := [.mul (.lit 2) (.var "w3"), .add (.var "ell") (.lit 1),
   .var "addrBase", .var "ppBase", .add (.var "resBase") (.lit 1), .lit 3,
   .var "tOff", .var "cb"]

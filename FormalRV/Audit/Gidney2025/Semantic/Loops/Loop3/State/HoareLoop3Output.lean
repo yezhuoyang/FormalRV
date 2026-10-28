@@ -20,11 +20,7 @@ open ResourceProof (gDefs pAt_app_value)
 open HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
 open HoareDlogTables (Tables)
 open HoareLoop3TableAgreement (fuel)
-open HoareLoop1CopyCells (wordCells)
-
-def band (base : String) (width : SExpr) : Band := .strided .q
-  (.add (.var base) (.lit 1))
-  (.add (.add (.var base) (.mul (.lit 3) width)) (.lit 1)) (.lit 3)
+open HoareLoop1CopyCells (wordCells dataBand)
 
 def value : SExpr := .app "powMod" [.app "gpAt" [.var "i"], .var "dlog",
   .app "pAt" [.var "i"]]
@@ -33,9 +29,9 @@ def output : Writer :=
   .tensor
     (.tensor
       (.tensor
-        (.tensor (.ketE (.var "dlog") (band "dlogBase" (.var "D")))
-          (.ketE value (band "resBase" (.add (.var "ell") (.lit 1)))))
-        (.ketConst false (band "helpBase" (.add (.var "ell") (.lit 1)))))
+        (.tensor (.ketE (.var "dlog") (dataBand "dlogBase" (.var "D")))
+          (.ketE value (dataBand "resBase" (.add (.var "ell") (.lit 1)))))
+        (.ketConst false (dataBand "helpBase" (.add (.var "ell") (.lit 1)))))
       (.ketConst false (.range .q (.var "addrBase")
         (.add (.var "addrBase") (.mul (.lit 2) (.var "w3"))))))
     (.ketConst false (.range .q (.var "ppBase")
@@ -62,8 +58,8 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
   have vv (s : String) := valN_var gDefs (fuel F v) c s (v s) (hv s)
   have wires (base : String) (W : SExpr) (n : Nat)
       (hn : SExpr.evalF gDefs (fuel F v) c W = (n : ℂ)) :
-      Band.wires gDefs (fuel F v) c (band base W) = strideWires (v base + 1) 3 n := by
-    rw [band, wires_strided_q _ _ _ _ _ _ _ _ 3
+      Band.wires gDefs (fuel F v) c (dataBand base W) = strideWires (v base + 1) 3 n := by
+    rw [dataBand, wires_strided_q _ _ _ _ _ _ _ _ 3
       (evalF_add_nat _ _ _ _ _ _ 1 (vv base) (evalF_lit_any _ _ _ _))
       (evalF_add_nat _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _ (vv base)
         (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _) hn)) (evalF_lit_any _ _ _ _))

@@ -404,6 +404,9 @@ theorem ha_out_basis (fl : Nat) (c : Ctx) (v : String → Nat)
 /-- The half row's evaluation fuel. -/
 def haFuel (F : Nat) (v : String → Nat) : Nat := HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 7) v
 
+/-- The evaluation fuel of the second half's row and of the round row, which runs both halves. -/
+def roundFuel (F : Nat) (v : String → Nat) : Nat := HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) v
+
 theorem ha_in_vector (fl : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : HLay v) :
     Ket.toVec l3Defs fl c (v "dim") haInKet = ∑ p ∈ hIdx v, c.lookupAmp "α" (hEnc v p) •

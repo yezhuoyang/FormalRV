@@ -191,7 +191,7 @@ theorem rowB_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : ∀ g, SProp'.holds l3Defs (hbFuel F v) (ampCtxA c g) draftHB.requires)
+    (hr : ∀ g, SProp'.holds l3Defs (roundFuel F v) (ampCtxA c g) draftHB.requires)
     (h : HLayB v) (hmod : 0 < v "modulus") (g : Nat → ℂ) :
     forgetRest (v "dim") (recs (v "cb") (v "W3b" * bandWidth v))
       (c_eval (HoareUnloop3HalfLowering.command v true aenv tb) (vInB v g * (vInB v g)ᴴ)) =
@@ -202,26 +202,26 @@ theorem rowB_family (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb
   have htc : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) := ht
   have hbc : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ) := hb
   have hBA := hb_blockAt F cc v aenv tb hvc htc hbc (hr g)
-  have hin : Ket.toVec l3Defs (hbFuel F v) cc (v "dim") hbInKet = vInB v g := by
+  have hin : Ket.toVec l3Defs (roundFuel F v) cc (v "dim") hbInKet = vInB v g := by
     rw [hb_in_vector _ cc v hvc h, vInB_apply]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
     rw [ampCtxA_amp]
-  have hout : Ket.toVec l3Defs (hbFuel F v) cc (v "dim") hbOutKet =
+  have hout : Ket.toVec l3Defs (roundFuel F v) cc (v "dim") hbOutKet =
       vOutB v (arrAt aenv "Tanf") g := by
     rw [hb_out_vector F cc v aenv hvc htc h, vOutB_apply]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
     rw [ampCtxA_amp]
-  have hA : AssertionHolds l3Defs (hbFuel F v) cc (v "dim") draftHB.assumes
+  have hA : AssertionHolds l3Defs (roundFuel F v) cc (v "dim") draftHB.assumes
       (vInB v g * (vInB v g)ᴴ) := by
     rw [hb_assumes]
     apply satisfiesKetStab_of_eq
     rw [hin]
   have hE := hBA _ hA
   rw [hb_ensures] at hE
-  change forgetRest (v "dim") (restWires (v "dim") (Ket.wires l3Defs (hbFuel F v) cc hbOutKet))
-      _ = forgetRest (v "dim") (restWires (v "dim") (Ket.wires l3Defs (hbFuel F v) cc hbOutKet))
-        (Ket.toVec l3Defs (hbFuel F v) cc (v "dim") hbOutKet *
-          (Ket.toVec l3Defs (hbFuel F v) cc (v "dim") hbOutKet)ᴴ) at hE
+  change forgetRest (v "dim") (restWires (v "dim") (Ket.wires l3Defs (roundFuel F v) cc hbOutKet))
+      _ = forgetRest (v "dim") (restWires (v "dim") (Ket.wires l3Defs (roundFuel F v) cc hbOutKet))
+        (Ket.toVec l3Defs (roundFuel F v) cc (v "dim") hbOutKet *
+          (Ket.toVec l3Defs (roundFuel F v) cc (v "dim") hbOutKet)ᴴ) at hE
   rw [hb_out_rest _ cc v hvc h hmod, hout] at hE
   exact hE
 
@@ -253,7 +253,7 @@ theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : ∀ g, SProp'.holds l3Defs (hbFuel F v) (ampCtxA c g) draftHB.requires)
+    (hr : ∀ g, SProp'.holds l3Defs (roundFuel F v) (ampCtxA c g) draftHB.requires)
     (h : HLayB v) (hmod : 0 < v "modulus") (p q : Nat × Nat × Nat × Nat)
     (hp : p ∈ hbIdxS v) (hq : q ∈ hbIdxS v) :
     forgetRest (v "dim") (recs (v "cb") (v "W3b" * bandWidth v))

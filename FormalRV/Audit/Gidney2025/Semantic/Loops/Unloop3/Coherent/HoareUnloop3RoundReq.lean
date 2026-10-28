@@ -244,9 +244,6 @@ structure RoundNum (T : Tables) (v : String → Nat) (tanf tb : Nat → Nat) : P
       (2 ^ (2 * v "w3")) =
       (T.pr (v "i") - HoareLoop3TableAgreement.contribution T (v "w3") (v "i") (v "W3a" - 1 - v "u2") k addr) % T.pr (v "i")
 
-/-- The round row's evaluation fuel (the halves' rows run at it). -/
-def roundFuel (F : Nat) (v : String → Nat) : Nat := FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) v
-
 theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))

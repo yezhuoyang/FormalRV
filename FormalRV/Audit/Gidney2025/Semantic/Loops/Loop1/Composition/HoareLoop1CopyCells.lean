@@ -11,7 +11,8 @@ window into the clipped copy width, by the zero padding beyond the exponent; `pa
 source row for both parsed copy calls with their caller-derived guards; `toggle_registers` shows that a
 clipped cascade toggles the complete padded address and keeps the exponent; and `parsed_registers` that
 the first and last calls prepare and erase the full lookup address. No copy-input or copy-output handoff
-is assumed.
+is assumed. The strided word cells `wordCells` and the stride-3 data band `dataBand` are shared with the
+third and fourth loops.
 -/
 
 set_option autoImplicit false
@@ -30,6 +31,12 @@ open ResourceProof (gDefs gGadgets gL1Req)
 
 def wordCells (base stride n x : Nat) : List (Nat × Bool) :=
   (List.range n).map (fun k ↦ (base + stride * k, x.testBit k))
+
+/-- The stride-3 data band `q[base + 1, base + 3·len + 1)` in steps of 3 (the middle lane of an
+adder rail); a word of `n = len` bits on it occupies `wordCells (base + 1) 3 n`. -/
+def dataBand (base : String) (len : SExpr) : Band := .strided .q
+  (.add (.var base) (.lit 1))
+  (.add (.add (.var base) (.mul (.lit 3) len)) (.lit 1)) (.lit 3)
 
 theorem mem_wordCells (base stride n x : Nat) (p : Nat × Bool) :
     p ∈ wordCells base stride n x ↔ ∃ k, k < n ∧ p = (base + stride * k, x.testBit k) := by

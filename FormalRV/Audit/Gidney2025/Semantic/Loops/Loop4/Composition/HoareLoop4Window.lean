@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec
 open ResourceProof (gDefs gGadgets gL4StepReq)
 open HoareLoop4Admission (StepGuard step_guard_iff step_arith_iff stepParameters)
 open HoareCascadeContract (Geometry context command)
-open HoareLoop1CopyCells (wordCells extend_cells)
+open HoareLoop1CopyCells (wordCells extend_cells dataBand)
 
 def body : Circ := match GadgetEnv.find gGadgets "gLoop4Step" with
   | some d => d.body
@@ -188,10 +188,6 @@ theorem register_handoffs (F G : Nat) (c : Ctx) (v : String → Nat)
   rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ hw] at hc
   rw [HoareLoop1CopyCells.xor_self] at hu
   exact ⟨hc, hu⟩
-
-def dataBand (base : String) (len : SExpr) : Band := .strided .q
-  (.add (.var base) (.lit 1))
-  (.add (.add (.var base) (.mul (.lit 3) len)) (.lit 1)) (.lit 3)
 
 def addressBand : Band := .range .q (.var "addrBase") (.add (.var "addrBase") (.var "w4"))
 def productBand : Band := .range .q (.var "ppBase")

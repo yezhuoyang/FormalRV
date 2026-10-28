@@ -31,9 +31,9 @@ open HoareLoop4StepCells (Layout)
 
 def outputTemplate : Writer :=
   (((((Writer.ketE (.mod (.add (.var "acc") lookupBody) (.var "trunc"))
-    (HoareLoop4Window.dataBand "accBase" (.add (.var "f") (.lit 1)))).tensor
+    (HoareLoop1CopyCells.dataBand "accBase" (.add (.var "f") (.lit 1)))).tensor
     (.ketE (.var "res")
-      (HoareLoop4Window.dataBand "resBase" (.mul (.var "W4") (.var "w4"))))).tensor
+      (HoareLoop1CopyCells.dataBand "resBase" (.mul (.var "W4") (.var "w4"))))).tensor
     (.ketConst false (HoareLoop4Window.workBand false))).tensor
     (.ketConst false HoareLoop4Window.addressBand)).tensor
     (.ketConst false HoareLoop4Window.productBand)).tensor

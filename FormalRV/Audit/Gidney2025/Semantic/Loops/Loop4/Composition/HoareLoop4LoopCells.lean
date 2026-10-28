@@ -129,18 +129,18 @@ end trip
 def recordBand : Band := .range .q (.var "cb")
   (.add (.var "cb") (.mul (.var "W4") HoareLoop4Admission.sizeExpr))
 def resData : Writer :=
-  .ketE (.var "res") (HoareLoop4Window.dataBand "resBase" (.mul (.var "W4") (.var "w4")))
+  .ketE (.var "res") (HoareLoop1CopyCells.dataBand "resBase" (.mul (.var "W4") (.var "w4")))
 /-- the parsed `assumes` -/
 def input : Writer :=
   ((((((Writer.ketConst false HoareLoop4Window.addressBand).tensor
     (.ketConst false HoareLoop4Window.productBand)).tensor
-    (.ketE (.var "acc0") (HoareLoop4Window.dataBand "accBase" (.add (.var "f") (.lit 1))))).tensor
+    (.ketE (.var "acc0") (HoareLoop1CopyCells.dataBand "accBase" (.add (.var "f") (.lit 1))))).tensor
     resData).tensor (.ketConst false (HoareLoop4Window.workBand false))).tensor
     (.ketConst false (HoareLoop4Window.workBand true))).tensor (.ketConst false recordBand)
 /-- the parsed `ensures` -/
 def output : Writer :=
   (((((Writer.ketE loopAccumulatorExpr
-    (HoareLoop4Window.dataBand "accBase" (.add (.var "f") (.lit 1)))).tensor resData).tensor
+    (HoareLoop1CopyCells.dataBand "accBase" (.add (.var "f") (.lit 1)))).tensor resData).tensor
     (.ketConst false HoareLoop4Window.addressBand)).tensor
     (.ketConst false HoareLoop4Window.productBand)).tensor
     (.ketConst false (HoareLoop4Window.workBand false))).tensor

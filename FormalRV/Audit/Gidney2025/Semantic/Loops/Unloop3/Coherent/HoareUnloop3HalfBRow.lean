@@ -434,9 +434,6 @@ theorem hb_out_basis (fl : Nat) (c : Ctx) (v : String → Nat)
 
 /-! ### The half's row -/
 
-/-- The half row's evaluation fuel. -/
-def hbFuel (F : Nat) (v : String → Nat) : Nat := HoareUnloop3StepCells.rowFuel (F + 2 * v "W3b" + 9) v
-
 theorem hb_in_vector (fl : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : HLayB v) :
     Ket.toVec l3Defs fl c (v "dim") hbInKet = ∑ p ∈ hbIdxS v, c.lookupAmp "α" (hbEnc v p) •
@@ -470,11 +467,11 @@ theorem hb_acc_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (h : HLayB v)
     (p : Nat × Nat × Nat × Nat) :
-    SExpr.evalF l3Defs (hbFuel F v) (hbmCtx c p) accBE =
+    SExpr.evalF l3Defs (roundFuel F v) (hbmCtx c p) accBE =
       (accNB v (arrAt aenv "Tanf") p.2.2.2 p.2.1 p.2.2.1 (v "W3b") : ℂ) := by
   have hh := h.all
-  have hf : hbFuel F v = accFuel v (F + 8) (v "W3b") + 1 := by
-    unfold hbFuel HoareUnloop3StepCells.rowFuel accFuel; omega
+  have hf : roundFuel F v = accFuel v (F + 8) (v "W3b") + 1 := by
+    unfold roundFuel HoareUnloop3StepCells.rowFuel accFuel; omega
   rw [hf]
   apply u3AccB_value v (arrAt aenv "Tanf") p.2.2.2 p.2.1 p.2.2.1 (F + 8) (by omega) (v "W3b")
     le_rfl (hbmCtx c p) _ (fun j ↦ ht j)
@@ -493,11 +490,11 @@ theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (h : HLayB v)
     (p : Nat × Nat × Nat × Nat) :
-    SExpr.evalF l3Defs (hbFuel F v) (hbmCtx c p) signBE =
+    SExpr.evalF l3Defs (roundFuel F v) (hbmCtx c p) signBE =
       phiK v (arrAt aenv "Tanf") (v "ms") p.2.2.2 p.2.1 p.2.2.1 (v "W3b") := by
   have hh := h.all
   set tanf := arrAt aenv "Tanf"
-  set fl := hbFuel F v with hfl
+  set fl := roundFuel F v with hfl
   have vW := hb_vals_ne c v hv p fl "W3b" (by decide)
   have hsum : SExpr.evalF l3Defs fl (hbmCtx c p) (.sum "k2" (.var "W3b")
       ((SExpr.app "bit" [.var "ms", kS]).mul wrapBE)) =
@@ -514,7 +511,7 @@ theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
         SExpr.evalF l3Defs f ck (.var s) = (v s : ℂ) :=
       valN_var _ _ _ _ _ ((hvk s).trans (by
         simp [bindValues, hs.2.2.2.2, hbv_ne v p s hs.1 hs.2.1 hs.2.2.1 hs.2.2.2.1]))
-    have hfb : fl = (fl - 1) + 1 := by unfold hbFuel HoareUnloop3StepCells.rowFuel at hfl; omega
+    have hfb : fl = (fl - 1) + 1 := by unfold roundFuel HoareUnloop3StepCells.rowFuel at hfl; omega
     have hbitm : SExpr.evalF l3Defs fl ck (.app "bit" [.var "ms", kS]) =
         ((bitN (v "ms") (v "W3b" - 1 - k) : Nat) : ℂ) := by
       rw [hfb]
@@ -522,7 +519,7 @@ theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
         (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vs _ "W3b" (by decide))
           (evalF_lit_any _ _ _ 1) (by omega)) (vk _) (by omega))
     have hfw : fl = accFuel v (F + 6 + 2 * (v "W3b" - k)) k + 3 := by
-      unfold hbFuel HoareUnloop3StepCells.rowFuel accFuel at *; omega
+      unfold roundFuel HoareUnloop3StepCells.rowFuel accFuel at *; omega
     have hwrap : SExpr.evalF l3Defs fl ck wrapBE =
         ((bitN ((accNB v tanf p.2.2.2 p.2.1 p.2.2.1 k + lkB v tanf k p.2.1 p.2.2.1) %
           2 ^ (v "ell" + 1)) (v "ell") : Nat) : ℂ) := by
@@ -546,7 +543,7 @@ theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
 theorem hb_out_vector (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (h : HLayB v) :
-    Ket.toVec l3Defs (hbFuel F v) c (v "dim") hbOutKet = ∑ p ∈ hbIdxS v,
+    Ket.toVec l3Defs (roundFuel F v) c (v "dim") hbOutKet = ∑ p ∈ hbIdxS v,
       (c.lookupAmp "α" (hbEnc v p) *
         phiK v (arrAt aenv "Tanf") (v "ms") p.2.2.2 p.2.1 p.2.2.1 (v "W3b")) •
         f_to_vec (v "dim") (hLabB v (v "ms") p.1 p.2.1 p.2.2.1
@@ -674,8 +671,8 @@ theorem hb_blockAt (F : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb
     (hv : ∀ s, cc.lookupVar s = (v s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ))
-    (hr : SProp'.holds l3Defs (hbFuel F v) cc draftHB.requires) :
-    BlockAt draftHB l3Defs (hbFuel F v) cc (v "dim")
+    (hr : SProp'.holds l3Defs (roundFuel F v) cc draftHB.requires) :
+    BlockAt draftHB l3Defs (roundFuel F v) cc (v "dim")
       (HoareUnloop3HalfLowering.command v true aenv tb) := by
   obtain ⟨hW, hf⟩ := halfB_facts (F + 2 * v "W3b" + 9) cc v _ tb hv ht hb hr
   have h := hlayB_of_facts v _ tb hW hf
@@ -702,7 +699,7 @@ theorem hb_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) :
-    Block draftHB l3Defs (hbFuel F v) c (v "dim")
+    Block draftHB l3Defs (roundFuel F v) c (v "dim")
       (HoareUnloop3HalfLowering.command v true aenv tb) := by
   unfold Block
   rw [hb_binders]
@@ -719,7 +716,7 @@ theorem hb_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) :
-    SourceRow draftHB l3Defs (hbFuel F v) c (v "dim")
+    SourceRow draftHB l3Defs (roundFuel F v) c (v "dim")
       (HoareUnloop3HalfLowering.command v true aenv tb) :=
   (sourceRow_none _ _ _ _ _ _ hb_given).mpr (hb_block F c v aenv tb hv ht hb)
 
