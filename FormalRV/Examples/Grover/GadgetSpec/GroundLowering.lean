@@ -290,20 +290,16 @@ theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
 
 /-! ### §6. A finding Grover produces about the norm's own guard -/
 
-/-- **`ctrlFree` ADMITS THE CONTROLLED PHASE — the repair this section used to record as a
-    defect, now LANDED.**
+/-- **`ctrlFree` ADMITS THE CONTROLLED PHASE.**
 
     `Circ.toBaseCom` has a DEDICATED arm for `.ctrl q (.Rz t k)` (`GateLangLower.lean:105`, the
     ABC-decomposed `CRz`) which emits a single `Com.embedU` and never consults `Com.control?`, so
     it can never refuse — ∀ `q`, ∀ `t`, ∀ `k`, ∀ `dim`, ∀ `env`, ∀ `off`.
 
-    This is exactly `mcz`'s shape (`Circ.Z q = Rz q 0`, so `ctrl c (Z t)` is a controlled phase),
-    so it was the GUARD, not the program, that kept §2 Grover out of the norm's totality theorem.
-
-    HISTORY, recorded so the repair is not re-litigated: this theorem previously ASSERTED
-    `ctrlFree (Circ.ctrl q (Circ.Rz t k)) = false` and billed it as a compiled finding AGAINST
-    `Norm.lean`.  The finding was correct; applying it (`Norm.lean`'s first `ctrlFree` arm) makes
-    the old statement false, so the statement has been replaced by the fact it was arguing for. -/
+    This is exactly `mcz`'s shape (`Circ.Z q = Rz q 0`, so `ctrl c (Z t)` is a controlled phase).
+    `ctrlFree`'s first arm (`LoweringDomain.lean`) admits it, so the guard does not keep §2 Grover
+    out of the norm's totality theorem: `ctrlFree (Circ.ctrl q (Circ.Rz t k)) = false` does not
+    hold. -/
 theorem ctrlFree_admits_the_shape_the_lowering_always_accepts
     {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q t k : GExpr) :
     FormalRV.QParamSpec.ctrlFree (Circ.ctrl q (Circ.Rz t k)) = true

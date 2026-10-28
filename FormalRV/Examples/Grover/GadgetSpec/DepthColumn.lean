@@ -663,11 +663,10 @@ theorem grover_depth_of_width : ∀ (n k s anc rec : Nat), 2 ≤ n →
   intro n k s anc rec hn hw
   rw [depth_of_width _ _ _ hw, grover_supports_toffCount n k s anc rec hn]
 
-/-! ## §22. The positive instantiation controls — the thing the submission never checked.
+/-! ## §22. The positive instantiation controls
 
-`close_rdepth.lean` shipped ONE control, and it is NEGATIVE
-(`grover_R_depth_clause_is_not_decoration`: on a refused walk both conjuncts hold for free).  It
-never established that the residual is TRUE.  A residual that is quietly FALSE is the worse
+The control of §18 is negative (`grover_R_depth_clause_is_not_decoration`: on a refused walk both
+conjuncts hold for free), and does not establish that the residual is true.  A residual that is quietly FALSE is the worse
 failure — you cannot close it, and the SPEC is the defect.
 
 These four points settle it: `groverRdepth` HOLDS wherever it can be computed.  `n` and `k` are
@@ -867,7 +866,7 @@ theorem grover_maxWidth_4_1_degenerate :
   §H.  THE SURVIVING OBLIGATION, AND THE CHEAPEST ROUTE TO IT
   ════════════════════════════════════════════════════════════════════════════════════════════════
 
-  Via §21 of `Grover.lean` (which post-dates the submission), the WHOLE gap is one goal:
+  Via §21 above, the whole gap is one goal:
 
     ⊢ FormalRV.Shor.Program.Layering.maxLayerWidth (groverEnv n k s anc rec) []
         (groverElab n k s anc rec) ≤ 1

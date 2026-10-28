@@ -27,7 +27,7 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -113,8 +113,8 @@ theorem cxExpMeasure_R_count_parsed (dim numMults wExp : Nat) :
   · trivial   -- qubits : ditto
 
 /-! ### §11c The `*_defines` pin — `rfl` against `cxGadgets`
-(`scripts/probes/ProbeCainXuLeaves.lean`; the `when c[cb + g]:` block parses to `Circ.cif`, and the
-loop bound `numMults*wExp` keeps that order — `wExp*numMults` would not close by `rfl`.) -/
+(the `when c[cb + g]:` block parses to `Circ.cif`, and the loop bound `numMults*wExp` keeps that
+order — `wExp*numMults` would not close by `rfl`.) -/
 
 theorem cxExpMeasure_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cxExpMeasure" = some d
@@ -336,7 +336,7 @@ theorem relocAdder_R_count_parsed (dim n : Nat) :
 
 THE PLACEMENT IS `MapExpr.gen (.var "#i")`, NOT `MapExpr.idM`.  `@ id()` in a `.prog` body
 parses to the GENERATOR form; the two are different terms with the same `isId`, and writing
-`MapExpr.idM` here would not close by `rfl`.  Measured (`scripts/probes/ProbeCainXuLeaves.lean`).
+`MapExpr.idM` here would not close by `rfl`.  Measured.
 
 AND THE `k = 0` ARM IS A DIFFERENT CIRCUIT: it carries in from `addBase + n`, the relocated
 carry wire, while every other trip carries in from `addBase + k − 1`.  That is the whole point of
@@ -547,7 +547,7 @@ theorem toffRelocAdder_at_empty_defenv_reads_zero (dim n : Nat) :
 **THE CELL'S COST IS NOT CONSTANT, AND NO `requires` CAN MAKE IT SO.**  Both bodies are
 `for 0 ≤ i < n: if (cst >> i) % 2 = 1: <one gate>`, so trip `i` costs one Clifford or nothing
 depending on a BIT OF A COMPILE-TIME CONSTANT.  `Grover.cost_unrollAsc_const`'s hypothesis
-`∀ k, … = some c` is unsatisfiable here (`Grover.lean` §13.2b ships the counterexample at `C = 5`),
+`∀ k, … = some c` is unsatisfiable here (`FormalRV/QParamSpec/Basis/CostAlgebra.lean` §13.2b ships the counterexample at `C = 5`),
 so this is the file's first consumer of **`Grover.cost_call_forRange_sum`** — the VARYING-cell rule.
 
 AND THE PARSED LINE AGREES BY CONSTRUCTION, NOT BY LUCK: it is `popCount(cst, n)`, a `define`

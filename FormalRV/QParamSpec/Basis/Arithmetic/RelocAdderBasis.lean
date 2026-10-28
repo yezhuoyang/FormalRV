@@ -28,12 +28,12 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 
-/-! ## §12 `relocAdder` — the prior design already proves its arithmetic
+/-! ## §12 `relocAdder` — the existing Cuccaro development proves its arithmetic
 
-**A CORRECTION TO THIS LANE'S OWN RECORD.**  It was written down that `relocAdder` needed the
-Cuccaro correctness RE-DERIVED, because `FormalRV/Arithmetic/Cuccaro/` proves the INTERLEAVED
-layout (`cuccaro_input_F`, wires `base + 2i`) while `relocAdder` uses SEPARATED bands.  **That is
-wrong.**  `FormalRV/Arithmetic/Adder/RelocatedTransport.lean` proves exactly the separated layout:
+`relocAdder` does not need the Cuccaro correctness re-derived.  `FormalRV/Arithmetic/Cuccaro/`
+proves the INTERLEAVED layout (`cuccaro_input_F`, wires `base + 2i`) while `relocAdder` uses
+SEPARATED bands, and `FormalRV/Arithmetic/Adder/RelocatedTransport.lean` proves exactly the
+separated layout:
 
     relocatedAdderCircuit accBase addBase n
       = relabelGate (relocate accBase addBase n) (cuccaro_n_bit_adder_full n accBase)

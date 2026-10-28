@@ -158,8 +158,7 @@ theorem mzEnc_offBand (base stride W x cb i : Nat) (hi : i < W)
 Born column. -/
 
 /-! The parsed X-readout body and columns. Its universal reset proof lives in
-`HoareReadoutContracts`; the outcome-complete contract lives in `HoareXReadoutOutcomes`.
-The old prepared-input-only correctness wrapper was removed when the Born row was added. -/
+`HoareReadoutContracts`; the outcome-complete contract lives in `HoareXReadoutOutcomes`. -/
 
 theorem mx_is_the_parse :
     (GadgetEnv.find gGadgets "mxDescending").map (·.body)

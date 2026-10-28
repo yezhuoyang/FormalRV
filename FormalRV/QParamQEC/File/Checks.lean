@@ -148,10 +148,9 @@ implication survives the approximation.  Disjointness is STRICTLY stronger, whic
 anti-vacuity: §16d pins that the very pair C11 refuses does COMMUTE.  The refusal message says so
 out loud, because "but they commute" is the first objection a reader will raise. -/
 
--- `suppMask` and `logRep` USED TO LIVE HERE.  `suppMask` moved up to §0c beside `StabDecl`
---   (`resolveRegs` needs it ~200 lines earlier than this); `logRep` was DELETED and replaced by
---   `BasisMasks.rep`, which answers the same question in the representation the answer is already
---   in.  Its docstring — why `none` must REFUSE, and why that arm is reachable — moved with it.
+-- `suppMask` is in §0c beside `StabDecl` (`resolveRegs` needs it ~200 lines earlier than this),
+--   and the logical representative is `BasisMasks.rep`, whose docstring says why `none` must
+--   REFUSE and why that arm is reachable.
 
 /-- `family[block]` as ONE key, GROUNDED.
 
@@ -176,8 +175,7 @@ supposed.  The repair is §0b′ in the call production, NOT a change here: a ca
 register for two register parameters, so distinct formals denote disjoint block ranges by induction
 on call depth (the program's own registers are laid out by prefix sum over distinct names).  If you
 are about to re-key this on a base or a prefix sum to "fix" aliasing — the two paragraphs above are
-why that does not work, and `scripts/probes/ProbeGadgetRegisterArgs.lean` is the control that holds the
-actual fix in place.
+why that does not work.
 
 THE BASIS THE SUPPORTS ARE READ IN IS THE **UNIT'S OWN**, so a gadget declaring a different
 `codes:` type for the register it is handed answers a different question with the same text.  That is

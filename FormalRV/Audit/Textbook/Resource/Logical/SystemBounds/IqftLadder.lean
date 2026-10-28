@@ -497,9 +497,8 @@ theorem iqftGadgetExpr_at_four :
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExpr_at_four
 
 /-- [CTRL] The BRIDGE PROBE'S OWN TEXT and `iqftFold` are the same cost, kernel-checked at the one
-    point the probe printed.  The two differ in where the INNER fold is seeded: the probe
-    (`scratchpad/design/probes/artifact-first_bridge.lean` §4) threads the outer accumulator into
-    it, while `CostExpr.eval` seeds every `sum` at `{}` and adds the result — so `iqftFold` is
+    point the probe printed.  The two differ in where the INNER fold is seeded: the probe threads
+    the outer accumulator into it, while `CostExpr.eval` seeds every `sum` at `{}` and adds the result — so `iqftFold` is
     written the SECOND way, which is the shape the parse produces (`CostSym.lean:87-92`), and this
     control is what says the choice did not move the number. -/
 theorem iqftFold_agrees_with_probe_shape_at_four :

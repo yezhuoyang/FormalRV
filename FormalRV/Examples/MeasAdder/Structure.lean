@@ -39,7 +39,7 @@ theorem measAdder_is_the_call :
       = Circ.call "gidneyAddMeasured"
           [GExpr.var "n", GExpr.mul (GExpr.lit 3) (GExpr.var "n")] MapExpr.idM := rfl
 
-/-- **AND THE ARGUMENT THE PROGRAM PASSES IS EXACTLY `MeasAdder.lean`'s `cbOf`** — the bridge
+/-- **AND THE ARGUMENT THE PROGRAM PASSES IS EXACTLY `cbOf`** (`FormalRV/Examples/MeasAdder/GadgetSpec.lean`) — the bridge
     between this file's SYNTACTIC pin and the root's contract, by `rfl`.  Without it the two could
     describe different bases and both stay green; with it, `cbOf`'s docstring and
     `measAdder_is_the_call` are one fact stated twice.  (`cbOf_eq` then gives `= 3 * nOf env`.) -/
@@ -83,8 +83,8 @@ and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params =
 `v`, `n0`–`n3`, `gc`, `nz` and `measANDNRelease` are `private def`s of
 `FormalRV.Shor.Program.GidneyPrograms`, so the bodies are spelled out here in raw constructors.
 `Circ.CZ r t` is written as `Circ.ctrl r (Circ.Rz t (.lit 0))` — its definition
-(`GateLang.lean:429`) — because that is the shape `Norm.lean`'s `ctrlFree` refuses and
-`lower_ctrl_Rz` accepts.
+(`GateLang.lean:429`) — because that is the shape `ctrlFree`'s controlled-phase arm and
+`lower_ctrl_Rz` accept.
 
 The release cell is `measANDNRelease r t c s` (`GidneyPrograms.lean`): it measures the carry into
 the record slot `s` it is handed, so the reverse-pass bodies below read
@@ -427,7 +427,7 @@ theorem gidneyMeasReverse_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat)
 
     Nineteen fuel levels, and the bound is tight in shape: `19 = 1` (the `gidneyAddMeasured`
     call) `+ 2` (its two `.seq` nodes) `+ 16` (the reverse pass, the deepest of the three
-    components).  It reproduces `MeasAdder.lean`'s MEASURED floor of `19` at `n ≥ 3` exactly, from
+    components).  It reproduces the MEASURED floor (`FormalRV/Examples/MeasAdder/GadgetSpec.lean`) of `19` at `n ≥ 3` exactly, from
     the definition rather than from a `#guard`. -/
 theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
     FormalRV.QParam.isGround (elabAt genv aenv (f + 19) env measAdder) = true := by
@@ -462,7 +462,7 @@ theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
     `measAdderSpec` has NO source-side field, so on this lane nothing at all constrains the trip
     counts — and on the object that does keep loops symbolic (`Circ.pevalAt genv [] [] rFuel
     measAdder`) `loopsRun` is FALSE at `n = 2`, because the interior loop is genuinely empty there
-    (`MeasAdder.lean` §7).  Repairing that is a change to `FormalRV/QParamSpec/Norm.lean`'s record, not
+    (`FormalRV/Examples/MeasAdder/GadgetSpec.lean` §7).  Repairing that is a change to `FormalRV/QParamSpec/Norm.lean`'s record, not
     to this file, and this docstring is the honest statement of the gap, not its concealment. -/
 theorem measAdder_loopsLive_holds (dim : Nat) (env : VarEnv) (_hw : measAdder_W dim env) :
     loopsRun [] env (elabProg env) = true :=
@@ -480,18 +480,14 @@ environment, which it does not — `Circ.toBaseCom` is applied to the OUTER `env
 fails to unify inside any loop; that is a real property of the two arrows, not a presentation
 choice, and it is why `lower_unrollAsc` quantifies the cells over `g k` and not over the env.
 
-**`toBaseCom_isSome_of_comReady_ctrlFree` DOES NOT APPLY ON THIS LANE, AND THE OBSTRUCTION IS
-REAL.**  Gidney's release is an X-BASIS measured AND-uncompute whose fixup contains
-`Circ.CZ r t = Circ.ctrl r (Circ.Rz t (.lit 0))` — a controlled PHASE.  `Norm.lean`'s `ctrlFree`
-refuses EVERY `.ctrl` node (`Norm.lean:168`), so `ctrlFree (elabProg env) = false` while
-`comReady (elabProg env) = true`, and `Norm.lean:245`'s hypothesis is unsatisfiable here.
-
-The refusal is `ctrlFree`'s, NOT the lowering's: `Circ.toBaseCom`'s `.ctrl q (.Rz t k)` arm
-(`GateLangLower.lean:105`) PRECEDES the general `.ctrl` arm and always succeeds, which is why
-`Norm.lean:625`'s `lower_ctrl_Rz` is a bare `rfl` with no side condition.  Grover records the same
-finding as a compiled theorem
-(`FormalRV.Examples.Grover.Spec.ctrlFree_refuses_a_shape_the_lowering_always_accepts`, `Grover.lean:1003`).
-So the route here is Grover §11's: `lower_ctrl_Rz` at each `Circ.CZ` leaf, and the ordinary
+**THE RELEASE'S FIXUP IS A CONTROLLED PHASE.**  Gidney's release is an X-BASIS measured
+AND-uncompute whose fixup contains `Circ.CZ r t = Circ.ctrl r (Circ.Rz t (.lit 0))`.
+`Circ.toBaseCom`'s `.ctrl q (.Rz t k)` arm (`GateLangLower.lean:105`) PRECEDES the general `.ctrl`
+arm and always succeeds, which is why `lower_ctrl_Rz` is a bare `rfl` with no side condition, and
+`ctrlFree`'s first arm admits exactly that shape (`ctrlFree_admits_the_release_fixup`, §S5; Grover
+states the same fact as
+`FormalRV.Examples.Grover.Spec.ctrlFree_admits_the_shape_the_lowering_always_accepts`).
+The route here is Grover §11's: `lower_ctrl_Rz` at each `Circ.CZ` leaf, and the ordinary
 `lower_seq`/`lower_cif`/`lower_measure`/`lower_H`/`lower_X`/`lower_CX`/`lower_CCX`/`lower_skip`/
 `lower_unrollAsc` everywhere else.  `lower_ctrl_of_fresh` is ALSO unusable — the program measures,
 so `unitaryFrag (elabProg env) = false`. -/
@@ -575,8 +571,8 @@ theorem finalCxCascade_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarE
     `lower_cif` never look at the index.  Every expression the callers hand as `s` (`.var "cb"` in
     the cell, `cb` / `cb+1+k` / `(cb+n)−1` at the allocator — §S1) is an instance.
 
-    This is the `ctrlFree` obstruction, discharged: the fifth rule below is `lower_ctrl_Rz`,
-    which fires on `Circ.CZ r t` — the node `ctrlFree` refuses and the lowering always accepts. -/
+    The fifth rule below is `lower_ctrl_Rz`, which fires on `Circ.CZ r t` — the controlled
+    phase the lowering always accepts. -/
 theorem release_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : VarEnv) (f : Nat)
     (r t c s : GExpr) (off : Nat) :
     ((elabAt genv aenv (f + 8) eenv
@@ -763,19 +759,13 @@ theorem measAdder_elab_at_18_is_blind_to_a_cb_binding :
     elabAt genv [] 18 [("n", 3), ("cb", 0)] measAdder = elabAt genv [] 18 [("n", 3)] measAdder :=
   rfl
 
-/-- THE `ctrlFree` OBSTRUCTION AT `measAdder`'s OWN NODE — **now REPAIRED, and this records the
-    repair rather than the complaint.**  `Circ.CZ` is the release's phase fixup, and
-    `Circ.CZ a b = .ctrl a (.Rz b (.lit 0))`, so it is a controlled PHASE: `Circ.toBaseCom`'s
-    dedicated `CRz` arm accepts it unconditionally, and `Norm.lean`'s `ctrlFree` now says so.
-    At ABSTRACT `r`, `t`, `dim`, `aenv`, `env`, `off`.
+/-- **`ctrlFree` admits `measAdder`'s release fixup.**  `Circ.CZ` is the release's phase
+    fixup, and `Circ.CZ a b = .ctrl a (.Rz b (.lit 0))`, so it is a controlled PHASE:
+    `Circ.toBaseCom`'s dedicated `CRz` arm accepts it unconditionally, and `ctrlFree`'s first arm
+    admits it.  At ABSTRACT `r`, `t`, `dim`, `aenv`, `env`, `off`.
 
-    HISTORY.  This theorem previously asserted `ctrlFree (Circ.CZ r t) = false` and was cited as
-    the reason `Norm.lean:245` (`toBaseCom_isSome_of_comReady_ctrlFree`) is UNUSABLE on this lane.
-    Half of that is still true and half is not, and the difference matters:
-      * the GUARD no longer refuses the fixup — that was the defect, and it is fixed;
-      * §S4 still goes through `lower_ctrl_Rz`, because `measAdder` MEASURES, so it fails
-        `comReady`'s companion `unitaryFrag` for independent reasons.
-    ⇒ Do not re-derive the old obstruction from the old citation; it names a repaired guard. -/
+    §S4 goes through `lower_ctrl_Rz` and not `lower_ctrl_of_fresh`, because `measAdder` MEASURES,
+    so it fails `comReady`'s companion `unitaryFrag`. -/
 theorem ctrlFree_admits_the_release_fixup {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (r t : GExpr) :
     ctrlFree (Circ.CZ r t) = true

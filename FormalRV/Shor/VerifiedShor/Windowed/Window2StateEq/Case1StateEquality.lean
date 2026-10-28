@@ -17,7 +17,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### R7d^xi^c — remaining case-1 scalar helpers
+/-! ### Remaining case-1 scalar helpers
 
 Three helpers needed for the case-1 state_eq assembly:
 - `_internalFlagFalse` (position 1, finishes through `clean_flagFalse`).
@@ -320,7 +320,7 @@ theorem toyWindow2Case1Gate_restores_flagIdx
   rw [h_MA_b0, h_MA_b1, h_MA_flag]
   decide
 
-/-! ### R7d^xi^d — full state equality for case-1 gate
+/-! ### Full state equality for case-1 gate
 
 Funext-assembly theorem combining all 9 case-1 per-position helpers.
 Mirrors `toyWindow2Case3Gate_state_eq` exactly: same case dispatch

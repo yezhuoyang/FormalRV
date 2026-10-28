@@ -42,8 +42,7 @@ theorem d1_idle_over_100 : idleCxOver d1 100 = 7200 := rfl
 
 The built statement is an ordinary `QecStmtS.meas` over resolved wires `0` and `1`. -/
 
-/-- **The builder emits exactly the expected `QecStmtS`** — positive identification, by `rfl`,
-in the shape `Cnot.lean`'s `cnotQEC_shape` uses. -/
+/-- **The builder emits exactly the expected `QecStmtS`** — positive identification, by `rfl`. -/
 theorem d1_merge_shape :
     mergeAt d1 PKind.z [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩]
       = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
@@ -93,9 +92,7 @@ theorem the_sibling_address_is_accepted :
     mergeAt d1 PKind.z [⟨"P", 0, 0⟩]
       = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩]) := rfl
 
-/-! ## §6. Syndrome extraction and decoding are nodes.
-
-The owner's requirement, and the thing an earlier draft of `cnot.qec` silently omitted. -/
+/-! ## §6. Syndrome extraction and decoding are nodes. -/
 
 theorem extract_is_a_node : extractStmt 3 = QECStmt.extract (.lit 3) := rfl
 theorem split_is_a_node   : splitStmt     = QECStmt.split := rfl

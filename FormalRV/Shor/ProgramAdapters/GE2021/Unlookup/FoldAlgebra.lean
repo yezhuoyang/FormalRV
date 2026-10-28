@@ -139,9 +139,9 @@ given the per-bit fusion and the three cross-bit commutation families.  Everythi
 index list, in the SAME order, which is what the three `Circ.forRange`s of a deferred measured
 uncompute emit.
 
-⇒ Instantiated at `Deferral.deferred_single_wire` (for `hfuse`), `Deferral.measBlock_cifU_comm` and
-`Deferral.cifU_comm` (for the commutations), and `PosDistinct.unlkPos_inj` (for `Nodup`), this is the
-sweep-level statement the shipped unlookup needs. -/
+⇒ Instantiated at the per-wire deferral (for `hfuse`), the cross-bit commutations, and
+`PosDistinct.unlkPos_inj` (for `Nodup`), this is the sweep-level statement the shipped unlookup
+needs. -/
 theorem three_sweeps_fuse (M C R F : Nat → BaseCom dim) (l : List Nat) (hnd : l.Nodup)
     (hfuse : ∀ k ∈ l, c_equiv (Com.useq (Com.useq (M k) (C k)) (R k)) (F k))
     (hCM : ∀ k ∈ l, ∀ k' ∈ l, k ≠ k' →

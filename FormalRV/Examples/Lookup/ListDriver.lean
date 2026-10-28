@@ -202,13 +202,10 @@ theorem list_driver_still_refutes_a_named_wire_error :
   rw [hbad, hgood]
   exact pure_flip_ne 3 0 (by omega)
 
-/-! ## §4 ✅ no local column — `specTriple`'s own `| none =>` arm is the corrected one
+/-! ## §4 ✅ no local column — `specTriple`'s own `| none =>` arm is the obligation
 
-This section used to carry a `specTripleMarginal` copy of the obligation plus a bridge from the old
-`specTriple`.  Both are gone: `QParamMeaning.specTriple`'s `| none =>` line IS `satisfiesKetStab`
-now, so §5's rows are stated against the REAL obligation and need no bridge.  (The bridge could not
-have survived anyway — it took the OLD `specTriple` as a hypothesis, and after the flip there is no
-old `specTriple` to bridge FROM.) -/
+`QParamMeaning.specTriple`'s `| none =>` line IS `satisfiesKetStab`, so §5's rows are stated
+against the REAL obligation and need no local copy of it and no bridge. -/
 
 #print axioms branch_mixture_accepted_and_full_equality_refuses
 #print axioms list_driver_still_refutes_a_named_wire_error

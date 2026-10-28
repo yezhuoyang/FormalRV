@@ -690,9 +690,8 @@ soundness proof is §5b″, because that is where §1's lemmas are. -/
 
     It is compared with `==` (`GExpr` derives `DecidableEq`), so the check on the parse is one
     `decide` and no pattern-match subtlety can widen it by accident.  The tree was EXTRACTED from
-    `shCEparse`, not copied from the paper: `scratchpad/verify/T10R_binders.lean` collects the
-    parse's `isZero` predicates and reports that they are exactly this tree and the next one, in
-    that order. -/
+    `shCEparse`, not copied from the paper: the parse's `isZero` predicates are exactly this tree
+    and the next one, in that order. -/
 def unitWindowGuard : GExpr :=
   .mod (.mul (.mod (.pow (.var "a") (.pow (.lit 2) (.sub (.sub (.var "m") (.lit 1)) (.var "j"))))
                    (.var "N"))

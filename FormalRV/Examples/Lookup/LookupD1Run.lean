@@ -713,8 +713,8 @@ theorem lookupResidual_holds : lookupResidual := by
 
     **DELIBERATELY *NOT* `lookup_correct`.**  `ctxL` pins `d = 1`, `W = 2`, `dim = 6` and the
     table `T[k] = k+1`.  Every `<block>_correct` in this corpus is GENERIC over `c : Ctx`, `dim`
-    and the block's parameters; `survey_basis_rows.py` keys on the stem and would count this as
-    equal to those.  ⇒ the ledger does NOT move until this is generic in `d`, `W` and `T`. -/
+    and the block's parameters, and this point is not; the row is `lookup_correct` only once it is
+    generic in `d`, `W` and `T`. -/
 theorem lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6 lkupC :=
   lookup_row_of_residual lookupResidual_holds
 
@@ -815,7 +815,7 @@ a disjoint wire assignment, so this is a checked claim and not a reading of the 
 3. **THE FUEL** — `lkupC` is `((elabAt lkGadgets aenvL 16 envL lkProgC).toBaseCom …).get h` with
    `h` a `rfl`-proof of `isSome`.  `16` is a NUMERAL (`elabat-fuel-must-be-a-numeral`); the ground
    fuel is MEASURED to be exactly `6d + 10` — 16 / 22 / 28 at `d = 1,2,3` — so at symbolic `d`
-   `elabAt` no longer reduces and even STATING the generic row needs (i) a fuel-monotonicity step
+   `elabAt` does not reduce and even STATING the generic row needs (i) a fuel-monotonicity step
    and (ii) totality of `toBaseCom` proved by induction rather than by `rfl`.  `Elab.lean` §7b has
    the monotonicity; the totality induction does not exist.
 

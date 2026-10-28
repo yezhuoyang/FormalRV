@@ -290,13 +290,13 @@ theorem sqir_conditionalSubConstGate_commute_update_outside_fun
   exact sqir_conditionalAddConstGate_commute_update_outside_fun bits q_start (2^bits - N)
     flagPos controlIdx v f hcontrol_out hcontrol_ne_flag
 
-/-- **R7d^xxix-L-3.10′ helper: q_start-parametric clean modadd
+/-- **q_start-parametric clean modadd
 candidate commutes with `update` at controlIdx outside workspace ∪
 {flagPos}.**
 
 q_start-parametric port of
 `sqir_style_modAddConst_clean_candidate_commute_update_control_outside`.
-All sub-deps already q_start-parametric:
+All sub-deps are q_start-parametric:
 - `cuccaro_addConstGate_commute_update_outside_workspace` (CuccaroSQIRCondAdd.lean:685);
 - `sqir_style_compareConst_candidate_commute_update_outside_fun` (CuccaroSQIRDirtyFlag.lean:3132);
 - `sqir_conditionalSubConstGate_commute_update_outside_fun` (:3174);
@@ -321,7 +321,7 @@ theorem sqir_style_modAddConst_clean_candidate_commute_update_control_outside_qs
         controlIdx v _ hcontrol_out hcontrol_ne_flag]
   rw [Gate.applyNat_X_commute_update_outside_fun flagPos controlIdx v _ hcontrol_ne_flag]
 
-/-- **R7d^xxix-L-3.10′ HEADLINE: q_start-parametric control=true
+/-- **q_start-parametric control=true
 state equality for the controlled mod-N add candidate.**
 
 q_start-parametric port of
@@ -335,9 +335,9 @@ external control = true) to the uncontrolled clean candidate
 applied to `cuccaro_input_F q_start false 0 x`, with the
 `controlIdx` slot pinned to `true` on both sides.
 
-Dependencies (all already q_start-parametric or just landed):
+Dependencies (all q_start-parametric):
 - `sqir_style_modAddConst_clean_candidate_commute_update_control_outside_qstart`
-  (above, this tick);
+  (above);
 - `sqir_conditionalAddConstGate_apply_true_fun` (CuccaroSQIRCondAdd.lean:379);
 - `sqir_conditionalSubConstGate_preserves_outside` (:2951);
 - `sqir_style_compareConst_candidate_frame_outside` (:175);
@@ -535,20 +535,19 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq
     exact h_state3_ctrl
   rw [Gate.applyNat_CX_at_control_true_eq_X_fun controlIdx 1 _ h_state4_ctrl]
 
-/-- **R7d^xxix-L-3.11′ DELIVERABLE: q_start-parametric control=true
-target decode.**
+/-- **q_start-parametric control=true target decode.**
 
 q_start-parametric port of
 `sqir_style_controlledModAddConst_candidate_target_decode_control_true`.
-Three-step thin consequence of the L-3.10′ state equality:
+Three-step thin consequence of the state equality
+`sqir_style_controlledModAddConst_candidate_control_true_state_eq_qstart`:
 1. rewrite via `_control_true_state_eq_qstart` to expose the
    uncontrolled clean candidate applied to `cuccaro_input_F q_start`
    with the `controlIdx` slot wrapped in `update _ controlIdx true`;
 2. strip the outer `update controlIdx true` via
    `cuccaro_target_val_update_outside_workspace` (controlIdx lies
    outside the workspace by hypothesis);
-3. close with `_modAddConst_clean_candidate_target_decode_qstart`
-   (L-3.9′). -/
+3. close with `_modAddConst_clean_candidate_target_decode_qstart`. -/
 theorem sqir_style_controlledModAddConst_candidate_target_decode_control_true_qstart
     (bits q_start N c x controlIdx flagPos : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -585,7 +584,7 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode_control_true
   exact sqir_style_modAddConst_clean_candidate_target_decode bits N c x hbits hN_pos hN hN2
     hc_pos hc hx
 
-/-- **R7d^xxix-L-3.12′ helper: q_start-parametric clean-candidate
+/-- **q_start-parametric clean-candidate
 flag restoration.**  At `flagPos`, the uncontrolled clean candidate
 restores the flag to `false`.  Direct q_start port of
 `sqir_style_modAddConst_clean_candidate_flag_restored` (line 1462). -/
@@ -621,8 +620,7 @@ theorem sqir_style_modAddConst_clean_candidate_flag_restored_qstart
   rw [decide_c_le_xc_mod_N_eq_not_decide_N_le_xc N x c hN_pos hc_pos hx hc]
   cases decide (N ≤ x + c) <;> rfl
 
-/-- **R7d^xxix-L-3.12′ DELIVERABLE: q_start-parametric control=true
-workspace bundle.**
+/-- **q_start-parametric control=true workspace bundle.**
 
 4-conjunct workspace bundle when the external control bit is
 `true`.  After applying the controlled mod-N add candidate to
@@ -634,7 +632,7 @@ workspace bundle.**
 4. position `controlIdx` = true (preserved external control).
 
 Proof strategy mirrors the hard-coded version (line 3481+) but uses
-the L-3.10′ state-eq + inline read/top-carry computation +
+the `_control_true_state_eq_qstart` state-eq + inline read/top-carry computation +
 `_flag_restored_qstart` (helper above). -/
 theorem sqir_style_controlledModAddConst_candidate_workspace_control_true_qstart
     (bits q_start N c x controlIdx flagPos : Nat) (hbits : 1 ≤ bits)
@@ -818,7 +816,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace
 
 /-! ## Candidate clean bundle and total wrapper. -/
 
-/-- **R7d^xxix-L-3.13′ DELIVERABLE: q_start-parametric controlled
+/-- **q_start-parametric controlled
 candidate clean bundle (combined over both control branches).**
 
 6-conjunct bundle parametric in `q_start`, `flagPos`, `controlIdx`,
@@ -832,11 +830,11 @@ candidate clean bundle (combined over both control branches).**
 6. position `controlIdx` = `control` (preserved external control).
 
 Mechanical case-split on `control`: false branch fully delegated to
-`_clean_control_false_qstart` (L-3.8′); true branch reuses
+`_clean_control_false_qstart`; true branch reuses
 `_clean_control_false_qstart` only to extract the
 control-independent `Gate.WellTyped`, then assembles the remaining
-five conjuncts from `_target_decode_control_true_qstart` (L-3.11′)
-and `_workspace_control_true_qstart` (L-3.12′).  No new
+five conjuncts from `_target_decode_control_true_qstart`
+and `_workspace_control_true_qstart`.  No further
 arithmetic. -/
 theorem sqir_style_controlledModAddConst_candidate_clean_qstart
     (bits q_start N c x dim controlIdx flagPos : Nat) (control : Bool)
@@ -975,7 +973,7 @@ theorem sqir_style_controlledModAddConst_candidate_clean
   · exact sqir_style_controlledModAddConst_candidate_target_decode bits N c x controlIdx control
       hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
-/-- **R7d^xxix-L-3.14′ helper: q_start-parametric `c = 0` reduction.**
+/-- **q_start-parametric `c = 0` reduction.**
 The total wrapper at `c = 0` is the identity gate, regardless of
 `q_start`/`flagPos`/`controlIdx`. -/
 theorem sqir_style_controlledModAddConst_gate_zero_eq_qstart
@@ -983,7 +981,7 @@ theorem sqir_style_controlledModAddConst_gate_zero_eq_qstart
     sqir_style_controlledModAddConst_gate bits q_start N 0 controlIdx flagPos = Gate.I := by
   unfold sqir_style_controlledModAddConst_gate; simp
 
-/-- **R7d^xxix-L-3.14′ helper: q_start-parametric `c = 0` clean
+/-- **q_start-parametric `c = 0` clean
 bundle.**  When `c = 0` the total wrapper is `Gate.I`, so all six
 conjuncts reduce to facts about the input state.
 
@@ -1076,13 +1074,12 @@ theorem sqir_style_controlledModAddConst_gate_zero_clean_qstart
     rw [Gate.applyNat_I]
     exact update_eq _ _ _
 
-/-- **R7d^xxix-L-3.14′ DELIVERABLE: q_start-parametric total wrapper
-clean theorem.**
+/-- **q_start-parametric total wrapper clean theorem.**
 
 Combines the `c = 0` case (delegated to
 `_gate_zero_clean_qstart` above, with the target conjunct
-re-massaged to match the headline's `if control then (x+c)%N else x`
-shape at `c = 0`) and the `c > 0` case (delegated to the L-3.13′
+re-massaged to match the statement's `if control then (x+c)%N else x`
+shape at `c = 0`) and the `c > 0` case (delegated to
 `_candidate_clean_qstart`).
 
 Mirrors `sqir_style_controlledModAddConst_gate_clean` (line 3871)

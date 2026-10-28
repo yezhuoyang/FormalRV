@@ -837,10 +837,10 @@ theorem finalCxCascade_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (n
   rw [show (0:Nat) + k = k from Nat.zero_add k]
   rfl
 
-/-- **THE RECORD SLOT IS INVISIBLE HERE, AND THAT IS THE CONTENT.**  `s` is a fourth argument of
-the cell now, but `Circ.qubitWires` drops `.measure`'s second index and `.cif`'s condition, so
-`qRel` did NOT move: seven entries, same seven values, at every `cb`.  `s` still has to appear in
-the STATEMENT — the old one named `c` in the slot position and no longer matches the program. -/
+/-- **THE RECORD SLOT IS INVISIBLE HERE, AND THAT IS THE CONTENT.**  `s` is the cell's fourth
+argument, but `Circ.qubitWires` drops `.measure`'s second index and `.cif`'s condition, so `qRel`
+does not depend on it: seven entries, the same seven values, at every `cb`.  `s` still has to
+appear in the STATEMENT, because the program's cell names it in the slot position. -/
 theorem release_elab_ql {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (r t c s : GExpr) (i : Nat)
     (hr : r.eval eenv aenv = 3*i) (ht : t.eval eenv aenv = 3*i+1)
     (hc : c.eval eenv aenv = 3*i+2) :
@@ -1220,7 +1220,7 @@ theorem mem_sRevSeg_of (cb : Nat) : forall (m t : Nat), t < m ->
 
 /-! ### §Q6b. The order, pinned — the clause the spec did not have
 
-The root recorded, correctly, that nothing in `MeasAdder.lean` §1–§6 pins WHICH carry's outcome
+Nothing in `FormalRV/Examples/MeasAdder/GadgetSpec.lean` §1–§6 pins WHICH carry's outcome
 lands in WHICH slot: `bandMix` is a symmetric mixture over the slot SET, and `Encodes`' sixth
 clause, `A2`'s precondition and `measAdder_R_space`'s membership pair are all `∀`s over the band.
 That is the honest reading of the `S`/`A` column — and it means a re-reversal of the allocation

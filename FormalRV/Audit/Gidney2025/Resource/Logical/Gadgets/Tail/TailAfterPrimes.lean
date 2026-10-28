@@ -44,8 +44,7 @@ INLINES it), §25a (`gParityGrid_cost`). -/
 
 /-! ### §27a The parse — the body, off the dump, with its one parameter abstracted
 
-**NOT HAND-TRANSCRIBED.**  `scripts/ProbeG25TailBody.lean` (committed) `repr`-dumps the parsed
-`GadgetDef`; this term is that dump with `GExpr.var "cb"` abstracted to the binder and
+**NOT HAND-TRANSCRIBED.**  This term is the `repr` dump of the parsed `GadgetDef`, with `GExpr.var "cb"` abstracted to the binder and
 `MapExpr.gen (GExpr.var "#i")` written as its own name `MapExpr.idM`.  `gTailAfterPrimes_defines`
 is the `rfl` that checks it against the parse, so a transcription slip is a BUILD FAILURE. -/
 
@@ -997,9 +996,8 @@ theorem tailAfterPrimes_R_count_parsed_holds (dim W1v w1v mv Dv Pv psv : Nat)
       `recTop ≤ dim`                    → `8192 ≤ 45056`                       ✓
 
 AND THE TABLES ARE THE PRE-FLIGHT'S OWN — `arrFn` is `fun j => (7*j + 3 + 5*k) % 8` with `k` the
-array's index in `arrays Tanf, Tbar, Pmod, Pm1`, so `Tanf = (7j+3)%8` and `Tbar = (7j+8)%8`.  That
-preserves the historical pre-flight's point and tables. The corrected final-window copies
-reduce its Clifford count from 120 to 118, as checked below. -/
+array's index in `arrays Tanf, Tbar, Pmod, Pm1`, so `Tanf = (7j+3)%8` and `Tbar = (7j+8)%8`.  The
+point is the pre-flight's as well; the witness's cost there is checked below. -/
 theorem tailAfterPrimes_column_is_satisfiable :
     SpecCost
       [("W1", 2), ("w1", 2), ("m", 3), ("D", 2), ("P", 3), ("primeStride", 1),
@@ -1020,8 +1018,8 @@ theorem tailAfterPrimes_column_is_satisfiable :
     (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl rfl rfl (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)
 
-/-- The corrected partial-window witness removes two out-of-band CNOTs from the old
-120-Clifford circuit. Non-Clifford and measurement counts stay the same. -/
+/-- The partial-window witness's cost: nonzero on `t`, `toff`, `cliff` and `meas`, with the final
+window's CNOT copies kept in band. -/
 theorem tailAfterPrimes_witness_cost_is_nonzero :
     tailCost 2 2 3 2 3 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)
       = { t := 28, toff := 4, cliff := 126, rot := 0, meas := 10 } := by

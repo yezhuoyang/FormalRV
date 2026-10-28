@@ -1,6 +1,5 @@
--- `MeasAdderStructure`, NOT `MeasAdder`: the eleven `*_defines` this file used to carry in a
--- §R0 of its own are ONE copy now, declared there.  The two lanes ran concurrently and each had
--- to compile standalone; on merge the duplicate block was deleted rather than renamed.
+-- `MeasAdderStructure`, NOT `MeasAdder`: the eleven `*_defines` this file uses are declared
+-- there, once.
 import FormalRV.Examples.MeasAdder.Structure
 import FormalRV.Examples.DJ.GadgetSpec
 import FormalRV.Examples.Grover.GadgetSpec
@@ -92,7 +91,7 @@ private theorem cost_elab_ite_neg {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ## §R2. The per-gadget cost ledger on the elaborate
 
-One lemma per gadget, at the SAME fuel budgets as `MeasAdderStructure.lean` §S2/§S4 — they are
+One lemma per gadget, at the SAME fuel budgets as `FormalRV/Examples/MeasAdder/Structure.lean` §S2/§S4 — they are
 forced by the definitions, not chosen.
 
 **TWO ENVIRONMENTS.**  `eenv` is the ELABORATION environment (a `forRange` extends it with its
@@ -324,7 +323,7 @@ theorem gidneyMeasReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Na
     try (and_intros <;> first | omega | trivial)
 
 /-- **THE MEASURED ADDER'S COST, ON THE ELABORATE, AT ABSTRACT `n ≥ 2`.**
-    `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }` — the vector `MeasAdder.lean` §4
+    `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }` — the vector `FormalRV/Examples/MeasAdder/GadgetSpec.lean` §4
     states, as a theorem at every width rather than a `#guard` at seven of them.
 
     A program's slot `c[j]` is record wire `qubits + j`, so the base `MeasAdderLegacy.prog` hands
@@ -446,8 +445,9 @@ theorem measAdder_peval_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
     rw [hj]; rfl
   -- THE GUARDS ARE ELIMINATED AS `if`s, NOT AS `Bool`s.  Rewriting only the CONDITION lets `simp`
   -- normalise `true = true` to `True` before the branch is taken, and the fold body then stays a
-  -- `Cost` EXPRESSION rather than a constant — at which point `FormalRV.Examples.DJ.Spec.foldl_const_cliff` no longer
-  -- matches.  Same ordering trap `DJ.lean:1240` records for `cost_add_eq`.
+  -- `Cost` EXPRESSION rather than a constant — at which point
+  -- `FormalRV.Examples.DJ.Spec.foldl_const_cliff` does not match.  Same ordering trap
+  -- `DJ.lean:1240` records for `cost_add_eq`.
   have hIfN : ∀ a b : Cost,
       (if GPred.eval env [] (GPred.nonzero (GExpr.sub (GExpr.var "n") (GExpr.lit 1))) = true
        then a else b) = a := by
@@ -501,12 +501,11 @@ theorem measAdder_R_same_object_holds : measAdder_R_same_object := by
 /-! ### §R4b. The anti-vacuity obligation for this column, discharged
 
 **EVERY THEOREM ABOVE IS `∀ dim env, measAdder_W dim env → …`, SO AN UNINHABITED `W` WOULD MAKE
-THIS ENTIRE FILE VACUOUSLY TRUE WITH THE BUILD GREEN.**  That is not hypothetical: `cbOf` used to
-read `(GExpr.var "cb").eval env []`, and `GExpr.eval`'s var arm returns `0` for an UNBOUND variable
-(`GateLang.lean:79`), so leaving that definition in place after `cb` left `params` would have given
-`cbOf env = 0` at every environment and turned `measAdder_W`'s old separation conjunct into
-`3n ≤ 0` — contradicting its own `2 ≤ n`.  No `sorry`, no error, no `#guard` failure: just seven
-files of theorems about nothing.
+THIS ENTIRE FILE VACUOUSLY TRUE WITH THE BUILD GREEN.**  That is not hypothetical: `GExpr.eval`'s var
+arm returns `0` for an UNBOUND variable (`GateLang.lean:79`), and `cb` is not in `params`, so a
+`cbOf` reading `(GExpr.var "cb").eval env []` would give `cbOf env = 0` at every environment and
+turn a separation conjunct `3n ≤ cbOf env` into `3n ≤ 0` — contradicting `2 ≤ n`.  No `sorry`, no
+error, no `#guard` failure: just files of theorems about nothing.
 
 `FormalRV.Examples.MeasAdder.Spec.measAdder_W_inhabited` closes that upstream.  The two theorems below spend it, so that
 the discharge is visible HERE as well — a `W`-hypothesised theorem is only worth what its
@@ -711,13 +710,13 @@ theorem gadget_record_column_follows_cb :
   ⟨rfl, rfl⟩
 
 /-- **THE PROGRAM'S RECORD COLUMN IGNORES THE ENVIRONMENT — SAME LIST AT `cb = 37` AS AT NO
-    `cb` AT ALL.**  This is the half of the old control that is genuinely new: the base is DERIVED
+    `cb` AT ALL.**  The base is DERIVED
     from the program's own declared qubit width (`cbOf env = 3 * nOf env`, `FormalRV.Examples.MeasAdder.Spec.cbOf_eq`), so
     a caller cannot move it and a stale `("cb", _)` binding cannot make the spec look like it is
     about a different configuration than it is.
 
-    ATTRIBUTABLE: `37` is the base the OLD control used, so if the program ever re-acquires a free
-    record base this `rfl` fails rather than passing for a new reason.  The pairing with
+    ATTRIBUTABLE: if the program ever reads its record base from the environment, this `rfl`
+    fails at `37` rather than passing for a new reason.  The pairing with
     `gadget_record_column_follows_cb` is what makes it a control and not a tautology: the SAME
     gadget, called at `37`, DOES move to `[37, 38]`, so `[6, 7]` here is attributable to the
     program's argument being `3·n` and to nothing else. -/
@@ -726,18 +725,13 @@ theorem measAdder_record_column_is_derived_not_declared :
   ∧ Circ.measSlots (elabProg [("n", 2)]) [("n", 2)] [] = [6, 7] :=
   ⟨rfl, rfl⟩
 
-/-- **THE OLD `Circ.wires` FORM OF `measAdder_R_space` IS STILL REFUTED — AND NO LONGER NEEDS A
-    CONTRIVED BASE.**  Its first conjunct was `∀ w ∈ Circ.wires env [] (elabProg env), w < 3 * nOf
-    env`, and `Circ.wires` MERGES qubit indices with record slots.  The refutation used to be
-    "at `cb = 37` the slots `37, 38` escape `[0, 6)`", which is unstateable now (see
-    `gadget_record_column_follows_cb`).
-
-    It did not have to be weakened.  `cbOf env = 3 * nOf env` puts the record band at `[3n, 4n)`,
-    DISJOINT FROM the qubit band `[0, 3n)` BY CONSTRUCTION — so the merged list runs to `4n` at
-    EVERY admitted width and the old form is false everywhere rather than at one point.  MEASURED:
-    `Circ.wires` at `[("n", 2)]`, deduplicated and sorted, is exactly `[0, 8)`, and `7 ≥ 6`.
-    ⇒ strictly stronger evidence than the `cb = 37` witness it replaces, and it is evidence the old
-    aliasing base could not have produced. -/
+/-- **THE `Circ.wires` FORM OF `measAdder_R_space` IS FALSE, WITH NO CONTRIVED BASE.**  Its
+    first conjunct is `∀ w ∈ Circ.wires env [] (elabProg env), w < 3 * nOf env`, and `Circ.wires`
+    MERGES qubit indices with record slots.  `cbOf env = 3 * nOf env` puts the record band at
+    `[3n, 4n)`, DISJOINT FROM the qubit band `[0, 3n)` BY CONSTRUCTION — so the merged list runs to
+    `4n` at EVERY admitted width and the form is false everywhere rather than at one point.
+    MEASURED: `Circ.wires` at `[("n", 2)]`, deduplicated and sorted, is exactly `[0, 8)`, and
+    `7 ≥ 6`. -/
 theorem measAdder_wires_merged_form_is_still_false :
     (Circ.wires [("n", 2)] [] (elabProg [("n", 2)])).all (fun w => Nat.blt w 6) = false
   ∧ (Circ.wires [("n", 2)] [] (elabProg [("n", 2)])).all (fun w => Nat.blt w 8) = true :=
@@ -868,8 +862,9 @@ theorem finalCxCascade_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) 
 
 /-- **THE RELEASE PASSES THE SUPPORTS WALK.**  The `CZ` fixup is a `ctrl` over an `Rz`, and
     `Layering.opSupports` accepts `Rz` at up to ONE accumulated control (`Layering.lean:101`) — the
-    same node `Norm.lean`'s `ctrlFree` refuses.  The `H` and the `measure` sit at ZERO controls,
-    which is what their arms require; nothing in `measAdder` puts either under a quantum control.
+    controlled-phase node `ctrlFree`'s first arm admits.  The `H` and the `measure` sit at ZERO
+    controls, which is what their arms require; nothing in `measAdder` puts either under a quantum
+    control.
 
     Stated on `measure c s ⨾ cif s …` (the record slot the lowering honours), with `s` abstract:
     `Layering.opSupports` dispatches on the constructor and threads the `cif` index into `deps`, so
@@ -1039,7 +1034,7 @@ theorem measAdder_R_depth_of_depth_and_ops
 
 /-! ## §R8. The two columns, composed — `measAdder` is 5 of 10 (4 here + the `N` line)
 
-`measAdderSpec_structuralSlotsFilled` (`MeasAdderStructure.lean`) fills `hLowers`/`hLoopsLive` and
+`measAdderSpec_structuralSlotsFilled` (`FormalRV/Examples/MeasAdder/Structure.lean`) fills `hLowers`/`hLoopsLive` and
 leaves the resource pair open; `measAdderSpec_resourceSlotsFilled` (§R4) fills `hR`/`hRsame` and
 leaves the structural pair open.  Neither shows the two columns COMPOSE — each is consistent with
 the other lane's slots being unfillable.  This does, and it is the only place the number "4 of 10"

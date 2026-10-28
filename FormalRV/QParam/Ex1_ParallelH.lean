@@ -336,14 +336,14 @@ theorem uniformBand_zero (dim base : Nat) : uniformBand dim base 0 = zeroKet dim
 
 /-! ### Normalisation -/
 
--- the three normalisation lemmas moved to `Ex1W` §4 and are `export`ed above.
+-- the three normalisation lemmas are in `Ex1W` §4 and are `export`ed above.
 
 /-! ### §4a The contiguous band is the family at `wire i = base + i`
 
-**THE INDUCTIONS BELOW USED TO LIVE HERE, ONCE PER SHAPE.**  `Ex1_HBandWires` proves them for an
-arbitrary DISTINCT-wire family; the three bridges identify this file's contiguous objects with that
-family's, and the two headline theorems become quotations.  `Gidney2025.prog` lays its registers
-out at STRIDE THREE, so a `base + i` rail could never have reached its `scatterBand`. -/
+**The inductions are proved once, for an arbitrary wire family.**  `Ex1_HBandWires` proves them
+for an arbitrary DISTINCT-wire family; the three bridges identify this file's contiguous objects
+with that family's, and the two headline theorems are quotations.  `Gidney2025.prog` lays its
+registers out at STRIDE THREE, so a `base + i` rail could not reach its `scatterBand`. -/
 
 theorem bandAssign_eq_bandAssignW (base : Nat) :
     ∀ n x, bandAssign base n x = Ex1W.bandAssignW (fun i => base + i) n x := by

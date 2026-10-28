@@ -322,7 +322,7 @@ theorem grover_hband_is_satisfiable (n anc rec : Nat) (hanc : n ≤ anc)
 /-- **THE INPUT BAND IS RELEASED — the last per-wire fact the parsed `ensures` was waiting on.**
 
 `FormalRV/Examples/Grover/GroverLegacy.prog` reads `ensures {{ |0⟩_q[0, rec + n) }}` and records it as STATED, NOT
-PROVED, with `grover_A_holds` supplying "the ancilla third only".  `FormalRV.Examples.Grover.Parsed.lean` names what was
+PROVED, with `grover_A_holds` supplying "the ancilla third only".  `FormalRV/Examples/Grover/Parsed.lean` names what was
 left — the input band `[0, n)` — and prescribes the fix: `kz_groverProg`'s first two factors with
 `hr` DROPPED.  That is `kz_groverIterations`, and this is the assembly it exists for.
 

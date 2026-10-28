@@ -4,7 +4,7 @@ import FormalRV.Examples.Shor.ArtifactIsTheCompilation
 # `Textbook.qppm` is the compilation of the audit's program
 
 The audit's program `Textbook.prog` is the distance-27 surface code and a `use` of
-`Examples/Shor/Shor.prog`; its logical-measurement stage `Textbook.qppm` is the artifact the OCaml
+`FormalRV/Examples/Shor/Shor.prog`; its logical-measurement stage `Textbook.qppm` is the artifact the OCaml
 compiler wrote for it.  Both are read here from the files on disk (`prog_env`/`prog_def` read the
 source with its `use`d file, `qppm_file_def` the artifact) and pinned to the two objects the
 proofs of `Examples/Shor` and of `Semantic/` are about:

@@ -373,9 +373,7 @@ with one rule each:
 
 THE DATA MAP IS THE CONJUGATE, NOT YET "ADDITION".  §8 says the middle factor is `vAll J` off
 the carries, and `Corpus/CorpusArithModularAdder.maAddConstG_applyNat` is the same conjugation
-identified with `addConstGate` for the UNMEASURED adder — that identification is the next step,
-and it is the one `.recycle_design/validate_gLoop2Step_spec.py` has already checked numerically
-(40,096 states, and the mutation test rejects four wrong readings of it). -/
+identified with `addConstGate` for the UNMEASURED adder — that identification is the next step. -/
 
 theorem MxLC_addConstNoCarry (dim J D CB : Nat) (hdim : 3 * J + 6 ≤ dim)
     (hcb : 3 * J + 6 ≤ CB) (hcbd : CB + (J + 1) ≤ dim) :

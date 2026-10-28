@@ -126,7 +126,7 @@ private theorem gHband :
 
 -- ### §17.2 The first record cell, at `(q, r) = (0, 4)`.
 -- The `1`-outcome branch: project wire `0` onto `|1⟩`, WRITE record `4` (the measurement's own
--- `X r`, where there used to be a `CNOT 0 4` copy), then reset wire `0` with `X`.
+-- `X r`), then reset wire `0` with `X`.
 private theorem gVA :
     uc_eval (BaseUCom.X 0 : BaseUCom 6) * (uc_eval (BaseUCom.X 4 : BaseUCom 6)
         * (proj 0 6 true *
@@ -315,9 +315,8 @@ theorem gN_k0_reads : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
   simp only [Matrix.mul_add, Matrix.trace_add, gTrTerm]
   norm_num
 
--- `grover_N` now has exactly ONE open obligation, not two: the `k = 1` marginal alone.
--- Elaborated with the NAMED theorem `gN_k0_reads` (the draft's caveat about a hypothesis stand-in
--- is refuted); `#verify_clean` accepts it.
+-- `grover_N` from the `k = 1` marginal alone, with `hk0` supplied by the NAMED theorem
+-- `gN_k0_reads`; `#verify_clean` accepts it.
 theorem grover_N_of_k1
     (hk1 : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
       readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = 1) :
@@ -695,8 +694,8 @@ theorem gN_k1_read : readsProb 6 4 2 3 (f_to_vec 6 gk1_g2 * (f_to_vec 6 gk1_g2)�
 
 /-! #### §17.8 `hk1` — discharged
 
-This is EXACTLY hypothesis `hk1` of §15's `grover_N_of_k0_and_k1`.  One of the two obligations that
-section left open is now closed; `hk0` (the `k = 0` marginal is `1/4`) remains. -/
+This is EXACTLY hypothesis `hk1` of §15's `grover_N_of_k0_and_k1`.  The other hypothesis, `hk0`
+(the `k = 0` marginal is `1/4`), is `gN_k0_reads`. -/
 
 theorem gN_k1_reads : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
     readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = 1 := by
@@ -710,10 +709,9 @@ theorem gN_k1_reads : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
   rw [gN_k1_prefix, gN_k1_recband_pure]
   exact gN_k1_read
 
-/-- **WHAT IS LEFT.**  §15's `grover_N_of_k0_and_k1` took TWO hypotheses; one is now a theorem.
-`grover_N` is reduced to `hk0` alone — the `k = 0` marginal, which `gN_lower` already exhibits as an
-explicit `BaseCom`.  Stated so that the remaining obligation is a TYPE, not a sentence in a
-docstring. -/
+/-- **`grover_N` from `hk0` alone.**  §15's `grover_N_of_k0_and_k1` with its `hk1` hypothesis
+supplied by `gN_k1_reads`; `hk0` is the `k = 0` marginal, which `gN_lower` exhibits as an explicit
+`BaseCom` and `gN_k0_reads` proves (`grover_N_holds` feeds both). -/
 theorem gN_k1_grover_N_now_needs_only_k0
     (hk0 : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
       readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = (1/4 : ℂ)) :

@@ -437,7 +437,7 @@ def overlapWitness (ws : List Window) : Nat :=
 
 /-- **AN `idle_extract` OCCUPIES ONE DECODER LANE PER PATCH, CONCURRENTLY.**  That is the whole
 reason the instruction exists: `Grover` holds ~76 patches live, so its real decoder demand is ~76
-continuous lanes, and the corpus reported `peak_decoders: 1` because only EXPLICIT decodes counted.
+continuous lanes, while counting only EXPLICIT decodes would report `peak_decoders: 1`.
 Needs the parameter point to evaluate `patches`, which is why this weight takes `env`. -/
 def wDecodeAt (env : String → Nat) (o : SysOp) : Nat :=
   match o.kind with

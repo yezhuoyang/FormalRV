@@ -608,14 +608,12 @@ theorem satisfiesWriter_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : N
 
 /-- **THE ARROW: per-wire one-sided support ⟹ `satisfiesWriter`.**
 
-**THIS COMPOSITION WAS THE ACTUAL GAP, AND A DOCSTRING CLAIMED IT WAS ALREADY CLOSED.**
-`c_eval_conjTranspose` and `padBand_stabilises_of_support` both existed, and `GroverParsed`'s `A`
-bullet read "✅ … `padBand_stabilises_of_support` consume[s] it".  It did not: that lemma takes
-`ρᴴ = ρ` as a HYPOTHESIS, and nothing in the tree discharged it from `c_eval_conjTranspose`.
-`padBand_stabilises_of_support` had **zero consumers outside this file** — green and dead.  An
-adversarial audit found it; the compiler could not, because a lemma nobody calls is still correct.
+**This composition is the step the two lemmas do not give on their own.**
+`padBand_stabilises_of_support` takes `ρᴴ = ρ` as a HYPOTHESIS; this theorem discharges it from
+`c_eval_conjTranspose`.  A lemma nobody calls is still correct, so the compiler alone cannot show
+that the two are connected; this theorem is the connection.
 
-WHAT A LANE NOW OWES for an `ensures {{ |b⟩_q[lo,hi) }}` column is exactly ONE fact per wire —
+WHAT A LANE OWES for an `ensures {{ |b⟩_q[lo,hi) }}` column is exactly ONE fact per wire —
 `proj q dim b * c_eval C ρ = c_eval C ρ`, i.e. the ONE-SIDED `ZeroAt` its `kz`/`ez` calculus already
 produces — plus Hermiticity of the INPUT, which `outer_conjTranspose` supplies for any pure state.
 The conjugation form, the band product and the `ᴴ` bookkeeping are discharged here, once, for every
@@ -638,10 +636,10 @@ theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx)
 **`satisfiesWriter_ketConst_of_support` CANNOT SERVE HERE AND THE DIFFERENCE IS NOT COSMETIC.**
 Its per-wire obligation is at ONE bit `b`, the same for every wire of the band.  A `ketE` band asks
 for `Nat.testBit V i` at wire `i` — a bit that VARIES along the band and, at a symbolic `V`, is
-never known to be either.  That is why `GE2021.prog`'s `readout` (`assumes |u⟩`, `ensures |u⟩`)
-had no route to `satisfiesWriter` at all.
+never known to be either.  So `satisfiesWriter_ketConst_of_support` gives `GE2021.prog`'s
+`readout` (`assumes |u⟩`, `ensures |u⟩`) no route to `satisfiesWriter`; this theorem does.
 
-THE ARGUMENT IS UNCHANGED — `padBand_stabilises_of_support` is already stated at an ARBITRARY
+The argument is the same — `padBand_stabilises_of_support` is stated at an ARBITRARY
 `M : Nat → Matrix`, and `bool_to_matrix` is Hermitian at every bit.  So this is the `ketConst`
 proof with `fun _ => b` replaced by `fun j => Nat.testBit V j`, and nothing else moves.
 
@@ -1389,17 +1387,17 @@ noncomputable def outcomesHolds (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
       CmpOp.relR op (eventProb de fuel c dim ρ pr).re (SExpr.evalF de fuel c bound).re
   | .and l r => outcomesHolds de fuel c dim ρ l ∧ outcomesHolds de fuel c dim ρ r
 
-/-- **THE CONTROL FOR A VACUITY I SHIPPED AND THEN CAUGHT.**
+/-- **The control for the floored reading's vacuity.**
 
-An earlier `outcomesHolds` compared `toI (bandReadsProb …)` with `toI (…)`.  This theorem is the
-proof that the reading was worthless: at a probability of `1/2` against a bound of `0`, the FLOORED
+An `outcomesHolds` that compared `toI (bandReadsProb …)` with `toI (…)` would be worthless, and
+this theorem is the proof: at a probability of `1/2` against a bound of `0`, the FLOORED
 comparison SUCCEEDS (`⌊½⌋ = 0 = ⌊0⌋`) and the REAL one FAILS.  Grover's `outcomes` line is exactly
 of that shape — `Pr[c[0,n) = s] = groverProb(n,k)` with `groverProb` strictly between `0` and `1` —
-so under the old reading Grover's headline claim was `0 = 0`: true of a program that never touches
-the record band.
+so under the floored reading Grover's headline claim would be `0 = 0`: true of a program that
+never touches the record band.
 
 A CONTROL MUST DISCRIMINATE.  This one exhibits ONE value at which the two readings DISAGREE,
-which is the only thing that shows the fix changed something. -/
+which is what shows that reading through `relR` instead of `rel` changes the meaning. -/
 theorem outcomes_floored_was_vacuous :
     CmpOp.rel .eq (toI ((1 : ℂ)/2)) (toI ((0 : ℂ))) ∧ ¬ CmpOp.relR .eq ((1 : ℝ)/2) 0 := by
   constructor
@@ -1472,16 +1470,14 @@ noncomputable def specCregOf (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx
     | _, _ => True)
 
 /-- **THE CONTEXT A BLOCK'S COLUMNS ARE EVALUATED AT.**  Its `vars`, and its RECORD BASE fed
-    from the unit's own declared `q:` width — which is what `Ctx.rbase` is FOR ("It is now a FIELD,
-    fed from the `q:` expression of the unit's own declaration line, which `SpecBlock.qWidth`
-    parses"), and what `FormalRV.Examples.DJ.Parsed.djCtx` already does.
+    from the unit's own declared `q:` width — which is what `Ctx.rbase` is FOR (a field fed from
+    the `q:` expression of the unit's own declaration line, which `SpecBlock.qWidth` parses), and
+    what `FormalRV.Examples.DJ.Parsed.djCtx` does as well.
 
-    **`specSat` USED TO BUILD A BARE `{ vars := … }` AND NEVER SET THIS**, so every `c`-space
-    band it read was offset by `0` instead of by the declared width.  `Ctx.rbase`'s own docstring
-    names the consequence for the first lane that has records: DJ's `c[0,n)` then denotes the
-    PADDING band, not the records.  Nothing caught it because `specSat` had ZERO USES repo-wide —
-    the columns were proved at `djCtx` (which sets it) and never welded to `specSat` (which did
-    not).  Counterexample: `Audit.SpecSatWeld.c_band_wires_move_with_the_record_base`. -/
+    **Setting `rbase` is load-bearing.**  A bare `{ vars := … }` would offset every `c`-space band
+    by `0` instead of by the declared width.  `Ctx.rbase`'s own docstring names the consequence for
+    the first lane that has records: DJ's `c[0,n)` would denote the PADDING band, not the
+    records. -/
 noncomputable def blockCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
     (dim : Nat) (env : VarEnv) : Ctx :=
   { vars := ("dim", ((dim : Nat) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))),
@@ -1490,13 +1486,12 @@ noncomputable def blockCtx (b : SpecBlock) (de : DefEnv) (fuel : Nat)
           { vars := ("dim", ((dim : Nat) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : Nat) : ℂ))) } w)
       | none   => 0 }
 
-/-! **`specSat` LIVES DOWNSTREAM NOW** — `FormalRV/QParamSpec/ProgramSatisfiesItsSpec.lean`.
+/-! **`specSat` LIVES DOWNSTREAM** — `FormalRV/QParamSpec/ProgramSatisfiesItsSpec.lean`.
 
-IT WAS HERE, AND THAT PLACEMENT IS *WHY* TWO WHOLE COLUMNS WENT UNENFORCED.  A meaning file
-cannot conjoin a checker it cannot see: `specLayeringOK` (which prices `depth`/`toffdepth`) and
-`resourceIsFullyMeant` (which FORBIDS writing a key nothing checks) both live in `QParamLayering`,
-which imports THIS file.  So `specSat` could not mention them — and 321 written `.prog` lines bound
-nothing as the direct consequence.
+It cannot live here.  A meaning file cannot conjoin a checker it cannot see: `specLayeringOK`
+(which prices `depth`/`toffdepth`) and `resourceIsFullyMeant` (which FORBIDS writing a key nothing
+checks) both live in `QParamLayering`, which imports THIS file.  A `specSat` defined here could not
+mention them, and the columns they check would bind nothing.
 
 THE RULE THIS ENCODES: **the whole obligation must sit downstream of EVERY column checker**, so
 that adding a column can never be silently optional.  `blockCtx` stays here, because the columns
@@ -1505,11 +1500,9 @@ themselves evaluate at it. -/
 
 /-! ## §V Anti-vacuity -/
 
-/-- **THE DEFAULT IS NOW `False`, AND THIS IS THE COMPILED PROOF OF IT.**  The previous version
-    of this theorem said the opposite — that a missing `assumes` made the triple `True` — and it
-    was correct of the definition at the time.  That default meant every shipped `requires`-only
-    lane "satisfied" its spec while promising nothing, which is the vacuity class this file exists
-    to prevent.  Inverted in place so the record of the fix survives. -/
+/-- **THE DEFAULT IS `False`, AND THIS IS THE COMPILED PROOF OF IT.**  A missing `assumes` does
+    not make the triple `True`.  A `True` default would let every `requires`-only lane "satisfy"
+    its spec while promising nothing, which is the vacuity class this file exists to prevent. -/
 theorem triple_fails_without_assumes
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (hb : b.binders = []) (h : b.assumes = none) : ¬ specTriple b de fuel c dim C := by
@@ -1517,19 +1510,18 @@ theorem triple_fails_without_assumes
   rw [hb, h]
   cases b.ensures.bind Assertion.asWriter <;> exact id
 
-/-! **WHY `hb : b.binders = []` HAD TO BE ADDED, STATED RATHER THAN HIDDEN.**
+/-! **Why `hb : b.binders = []` is a hypothesis, stated rather than hidden.**
 
-`specTriple` now applies the block’s `∀` prefix (`underBinders`), which is what makes a corpus
+`specTriple` applies the block’s `∀` prefix (`underBinders`), which is what makes a corpus
 block like `spec probe: ∀ u < 2 . ∀ v < 2 . …` mean its universal claim instead of only its
 `u = v = 0` instance.  But a `∀` over an EMPTY range is vacuously true, so a block written
-`∀ u < 0 .` with no `assumes` is now SATISFIED — correct ∀-semantics, and a genuine weakening of
-the guarantee this control used to give unconditionally.
+`∀ u < 0 .` with no `assumes` is SATISFIED — correct ∀-semantics, and the reason this control
+does not hold without `hb`.
 
-⇒ The control still holds exactly where the suite lives: every shipped block (DJ, Grover,
-MeasAdder, Shor) has `binders = []`, so nothing regressed.  For a BINDER-BEARING block the
-anti-vacuity obligation is different in kind — it is the range being inhabited — and that belongs
-with the non-vacuity column (`N_false_at`), not here.  Recorded so the next reader does not
-mistake the narrowed hypothesis for an oversight. -/
+⇒ The control holds exactly where the suite lives: every shipped block (DJ, Grover, MeasAdder,
+Shor) has `binders = []`.  For a BINDER-BEARING block the anti-vacuity obligation is different in
+kind — it is the range being inhabited — and that belongs with the non-vacuity column
+(`N_false_at`), not here.  The narrowed hypothesis is deliberate, not an oversight. -/
 
 
 /-! ## §5 The indexed tensor `⊗ v < e . ket` — its soundness, machine-checked

@@ -143,13 +143,13 @@ def EHRecoversShortDlog {α : Type} (good : α → Prop) (recover : α → Nat) 
 
 /-! ## §6 The full semantic correctness theorem
 
-**THE FIRST DRAFT OF THIS SECTION WAS VACUOUS AND IS RETRACTED.**  It concluded
-`specOutcomesOf gTopReq … ∧ (∀ a, good a → … factor …)`, whose first conjunct is the hypothesis
-restated (`A → A`) and whose second conjunct's proof never mentions the `.prog` at all — so it held
+**THE VACUOUS FORM OF THIS THEOREM IS AVOIDED.**  A conclusion
+`specOutcomesOf gTopReq … ∧ (∀ a, good a → … factor …)` has a first conjunct that is the hypothesis
+restated (`A → A`) and a second conjunct whose proof never mentions the `.prog` at all — so it holds
 for ANY artifact, including one that computes nothing.  §8's `conjunct2_needs_no_prog_control`
 exhibits that defect as a compiled theorem rather than a note.
 
-**THE FIX: THE ARTIFACT'S ROW IS *CONSUMED*, NOT RESTATED.**  §6 unfolds
+**THE ARTIFACT'S ROW IS *CONSUMED*, NOT RESTATED.**  §6 unfolds
 `specOutcomesOf gTopReq …` — at the top-level block, whose `binders` are EMPTY — into an explicit
 inequality on the BORN PROBABILITY of the parsed `outcomes` predicate over the LOWERED program's
 output state `c_eval C ρ₀`.  Delete `hMeasuredOutcomesRow` and that inequality is unavailable: nothing else in
@@ -255,10 +255,10 @@ theorem paper_ledger_satisfiable :
   , masking := le_of_eq (by norm_num)
   , coppersmith := by unfold CoppersmithModMPApproximation; norm_num }
 
-/-- **CONTROL (4) — THE VACUITY OF THE RETRACTED DRAFT, AS A THEOREM.**  The old §6's non-trivial
-conjunct proves with NO artifact hypothesis at all: only `hEH` and arithmetic.  Contrast the
-current §6, whose conjunct (1) is a Born bound that `hMeasuredOutcomesRow` alone supplies.  Kept compiled so the
-defect cannot be re-introduced silently. -/
+/-- **CONTROL (4) — THE VACUOUS FORM, AS A THEOREM.**  The non-trivial conjunct of the vacuous
+form described in §6 proves with NO artifact hypothesis at all: only `hEH` and arithmetic.
+Contrast §6, whose conjunct (1) is a Born bound that `hMeasuredOutcomesRow` alone supplies.
+Compiled so the defect cannot be introduced silently. -/
 theorem conjunct2_needs_no_prog_control {α : Type}
     (good : α → Prop) (recover : α → Nat) (d N p q : Nat)
     (hEH : EHRecoversShortDlog good recover d)

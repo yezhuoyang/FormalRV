@@ -1086,26 +1086,26 @@ theorem rungCell_refutes_a_wrong_t_at_zero (F : Nat) (c : Ctx)
   rw [← toI_of_natCast_eq (m := 2) h2] at h1
   exact hne (by exact_mod_cast h1)
 
-/-- INHABITED, AND `3` IS THE INTERESTING WRONG NUMBER — it is the OLD `.prog` line, and what
-    `rzCtrlCost`'s three-rotation census charges.  The corrected row REFUSES it. -/
+/-- INHABITED, AND `3` IS THE INTERESTING WRONG NUMBER — it is what `rzCtrlCost`'s
+    three-rotation census charges, and the row REFUSES it. -/
 theorem rungCell_refutes_the_old_three_rotation_row (F : Nat) (c : Ctx) (K : Nat)
     (hk : c.lookupVar "k" = (((K + 1) : ℕ) : ℂ)) :
     ¬ specCostOK rungCellR pGD F c { t := 0, toff := 0, cliff := 2, rot := 3, meas := 0 } :=
   rungCell_refutes_a_wrong_rot F c K hk _ (by decide)
 
-/-- INHABITED AT `k = 0` — the old line's `t: 3` is refused too. -/
+/-- INHABITED AT `k = 0` — `t: 3` is refused too. -/
 theorem rungCell_refutes_the_old_three_t_row (F : Nat) (c : Ctx)
     (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) :
     ¬ specCostOK rungCellR pGD F c { t := 3, toff := 0, cliff := 2, rot := 0, meas := 0 } :=
   rungCell_refutes_a_wrong_t_at_zero F c hk _ (by decide)
 
-/-! ### §9b Why the old line was wrong under its own defence -/
+/-! ### §9b Why `t: 3, rot: 3` is wrong under its own defence -/
 
-/-- **THE RETRACTION, AS ARITHMETIC.**  The three ABC `app1`s carry the HALVED angle, index
+/-- **The double count, as arithmetic.**  The three ABC `app1`s carry the HALVED angle, index
     `(k+1)+1 = k+2`; at `k = 0` that is index `2`, which `rzCost` classifies as `T`.  So even the
-    THREE-rotation emission model puts `t = 3` and `rot = 0` at `k = 0`.  The old line declared
-    `t: 3` AND `rot: 3` there — `3 + 3 = 6` rotation-class leaves charged for a term whose census
-    is `3`.  **No model in this tree produces `6`.** -/
+    THREE-rotation emission model puts `t = 3` and `rot = 0` at `k = 0`.  A row declaring `t: 3` AND
+    `rot: 3` there charges `3 + 3 = 6` rotation-class leaves for a term whose census is `3`.  **No
+    model in this tree produces `6`.** -/
 theorem the_old_line_double_counted_at_k_zero :
     3 * (rzCost 2).t = 3 ∧ 3 * (rzCost 2).rot = 0
       ∧ 3 * (rzCost 5).rot = 3 ∧ 3 * (rzCost 5).t = 0

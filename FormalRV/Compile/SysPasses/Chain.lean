@@ -12,7 +12,7 @@ Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.8 and §7.  OCaml: `Sysc.compile_
 Each checker has its own model and its own soundness theorem (`Census.census_eq`,
 `Census.census_keeps`, `Order.check_sound`, `Spans.within_span`, `Allocation.bands_disjoint`).
 This module states them over one execution of the listing at one parameter point, so that the
-conclusion reads as the handoff's item 3: completeness of work, causality, the declared span,
+conclusion reads as four properties: completeness of work, causality, the declared span,
 and disjoint ancilla bands.
 
 The execution is a list of timed operation instances `tr`.  What ties the models together is
@@ -90,7 +90,7 @@ evaluated): operations at their start times with their durations, sequences, loo
 trips every `per`, guards.  `trace` is its execution, as the VMs replay it.  `toKeep` and
 `toSpans` are what K6/L2 and C6 spans read of it; `ends` is when every operation of the full
 execution ends, the callees' operations included.  `kinds_eq` and `ends_eq` are two of the
-links `resource_sound` takes as hypotheses, here proved for every unit: they no longer rest on
+links `resource_sound` takes as hypotheses, here proved for every unit: they do not rest on
 the OCaml once the listing is read as a `Unit`. -/
 
 /-- A listing unit at one point. -/

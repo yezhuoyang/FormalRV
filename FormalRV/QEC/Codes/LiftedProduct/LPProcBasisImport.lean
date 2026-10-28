@@ -1,5 +1,5 @@
 /-
-  FormalRV/QEC/Codes/LiftedProduct/LPProcBasisImport.lean — GENERATED (UNTRUSTED external GF(2) solver, `scratchpad/basis.py`,
+  FormalRV/QEC/Codes/LiftedProduct/LPProcBasisImport.lean — GENERATED (UNTRUSTED external GF(2) solver,
   the same algorithm as `scripts/validation/find_logicals.py`).  Vectors are stored as Nat bitset hex
   literals and decoded by `FormalRV.QEC.bitsToVec` (lossless).
 

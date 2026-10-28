@@ -37,7 +37,7 @@ prog_def djProgC from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_defs djCDefs from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_def djCReq from "FormalRV/Examples/DJ/DJ.prog" for "dj"
 
-/-! ## §2 The measurement — how `DJ.prog` differs from the shipped `programs/DJLegacy.prog`
+/-! ## §2 The measurement — how `DJ.prog` differs from the shipped `FormalRV/Examples/DJ/DJLegacy.prog`
 
 **THE BODIES ARE CHARACTER-IDENTICAL AND THE PROGRAMS ARE STILL NOT THE SAME TERM.**  Read the
 two files side by side and every statement matches (`for 0 ≤ i < n: H(i)`, `X(n)`, `H(n)`,
@@ -54,7 +54,7 @@ So the RECORD BASE is baked into the parsed term, and the two parses differ in e
     `djProgC`      measures into  `(n + 1) + i`
 
 Everything else — including `MapExpr.gen (GExpr.var "#i")` on the oracle call — is identical.
-So `DJ.lean`'s results transplant at any environment where `rec` reads as `1`, and NOT otherwise;
+So the results of `FormalRV/Examples/DJ/GadgetSpec.lean` transplant at any environment where `rec` reads as `1`, and NOT otherwise;
 at an environment with no `rec` binding the shipped program's base collapses to `0 + n = n`
 (`gadget-body-free-names-are-silently-wrong-circuits`), which is the WRONG wire and would go
 unnoticed. -/
@@ -73,7 +73,7 @@ theorem djProgC_pin :
                       (Circ.X (.var "i"))))))))) := rfl
 
 /-- **THE ONE DIFFERENCE, AS A THEOREM.**  The shipped program's record base and this one's
-    agree exactly when `rec` reads as `1` — which is what a transplant of `DJ.lean`'s `dj_channel`
+    agree exactly when `rec` reads as `1` — which is what a transplant of `dj_channel` (`FormalRV/Examples/DJ/GadgetSpec.lean`)
     must supply, and the only thing it must supply about the wiring. -/
 theorem recBase_agree (env : VarEnv) (h : (GExpr.var "rec").eval env [] = 1) :
     ((GExpr.var "rec").add (GExpr.var "n")).eval env []
@@ -120,9 +120,9 @@ theorem djC_ensures_is_a_writer :
 
 /-! ## §4 The lowering — every piece borrowed, none re-derived
 
-`DJ.lean`'s band lemmas were stated over `djGenv` although their proofs never read it. They are
-generalised there now (`hBand_lower_gen`, `recordBand_lower_gen`), so this file cites them instead
-of copying them. The oracle comes from `CorpusPrimer` — `DJ.prog` `use`s the primer, and the
+The band lemmas of `FormalRV/Examples/DJ/GadgetSpec/SemanticRows.lean` (`hBand_lower_gen`,
+`recordBand_lower_gen`) are stated for any gadget environment, so this file cites them instead of
+copying them. The oracle comes from `CorpusPrimer` — `DJ.prog` `use`s the primer, and the
 gadget environments turn out to be the SAME LIST. -/
 
 /-- **`DJ`'s GADGET ENVIRONMENT IS THE PRIMER'S**, by `rfl`: the file `use`s
@@ -235,8 +235,8 @@ theorem djProgC_lower {dim : Nat} (env : VarEnv) :
 
 /-! ## §5 The channel
 
-`DJ.lean`'s `dj_channel` looked like it depended on `djGenv`/`djProg`; the dependency was ONE
-rewrite. `dj_channel_lowered` is the same theorem over the LOWERED form and an arbitrary record
+`dj_channel` (`FormalRV/Examples/DJ/GadgetSpec/SemanticRows.lean`) depends on `djGenv`/`djProg`
+through ONE rewrite. `dj_channel_lowered` is the same theorem over the LOWERED form and an arbitrary record
 base, so this file's program — the same shape at base `n + 1` — gets it directly.
 
 The record base must sit STRICTLY above the data band. At `rb = n` the first record slot IS the
@@ -248,7 +248,7 @@ open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.Base
     leaves a `|−⟩` on the target with the SECRET written on the record band.
 
     `pureOf` IS QUALIFIED ON PURPOSE.  There are TWO of them —
-    `FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf` (what `DJ.lean` opens, and therefore
+    `FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf` (what `FormalRV/Examples/DJ/GadgetSpec.lean` opens, and therefore
     what `dj_channel_lowered` is stated in) and `BasisRail.pureOf` (which this file opens).  They
     are the same definition but DIFFERENT CONSTANTS, and a bare `pureOf` here would silently pick
     the wrong one. -/

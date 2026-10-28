@@ -171,10 +171,10 @@ theorem andchains_were_already_right :
       = some { t := 28, toff := 4, cliff := 0, rot := 0, meas := 0 } :=
   ⟨rfl, rfl⟩
 
-/-! ## §3 The regression guards — the old numbers, re-run against the measurement
+/-! ## §3 The regression guards — the wrong forms, run against the measurement
 
-A repaired number with no control is just a different guess.  Each of these evaluates the
-number the block USED TO CARRY at the same point §2 measured, and shows it is not the cost. -/
+A repaired number with no control is just a different guess.  Each of these evaluates a wrong
+cost form for the block at the same point §2 measured, and shows it is not the cost. -/
 
 /-- `mcz` declared `1`; the circuit costs `3` at both arms. -/
 theorem mcz_refutes_the_old_one : (1 : Nat) ≠ 3 := by decide

@@ -59,16 +59,13 @@ structure Ctx where
   regs : ℕ → Bool := fun _ => false
   /-- **THE RECORD BASE — THE PROGRAM'S DECLARED QUBIT WIDTH.**  `c[j]` is wire `rbase + j`.
 
-  AN EARLIER REVISION COMPUTED THIS AS `toN (lookupVar "rec")`, i.e. it GUESSED that the record
-  base is whatever variable is called `rec`.  That is FALSE of the very first lane that has one:
-  `FormalRV/Examples/DJ/DJLegacy.prog` declares `program[q: rec + n, c: n]`, so DJ's records start at
-  `rec + n` and `FormalRV/QParamSpec/DJ.lean:170` says so outright (`djRecBase := djRec + djN`, with a
-  standing warning to "use `djRecBase`, never `djRec`, wherever a WIRE is meant").  Under the guess,
-  DJ's `c[0,n)` named wires `[rec, rec+n)` — the PADDING band, not the records.
-
-  It is now a FIELD, fed from the `q:` expression of the unit's own declaration line, which
+  It is a FIELD, fed from the `q:` expression of the unit's own declaration line, which
   `SpecBlock.qWidth` parses.  The base comes from the `.prog` file, not from a naming convention
-  and not from a lane's Lean code. -/
+  and not from a lane's Lean code.  A naming convention would be wrong: computing it as
+  `toN (lookupVar "rec")`, i.e. guessing that the record base is whatever variable is called `rec`,
+  is false of the first lane that has records.  `FormalRV/Examples/DJ/DJLegacy.prog` declares
+  `program[q: rec + n, c: n]`, so DJ's records start at `rec + n`; under the guess, DJ's `c[0,n)`
+  would name wires `[rec, rec+n)` — the PADDING band, not the records. -/
   rbase : ℕ := 0
   deriving Inhabited
 
@@ -135,10 +132,10 @@ comparisons are on integer-valued expressions — the grammar says so, and the c
 comparison means the same thing at ℕ, ℤ and ℝ.  `CmpOp.rel` floors to ℤ, which is right for an
 index or a width and CATASTROPHIC for a PROBABILITY.
 
-**WHY THIS EXISTS — A VACUITY I INTRODUCED AND THEN CAUGHT.**  `outcomesHolds` used to compare
-`toI (bandReadsProb …)` against `toI (…)`, i.e. `⌊p⌋` against `⌊q⌋`.  Every probability strictly
-below `1` floors to `0`, so Grover's `outcomes Pr[c[0,n) = s] = groverProb(n,k)` would have read
-`0 = 0` — TRUE of any program whatsoever, including one that never touches the record band.
+**Why this exists: the floored comparison is vacuous.**  An `outcomesHolds` that compared
+`toI (bandReadsProb …)` against `toI (…)` would compare `⌊p⌋` against `⌊q⌋`.  Every probability
+strictly below `1` floors to `0`, so Grover's `outcomes Pr[c[0,n) = s] = groverProb(n,k)` would
+read `0 = 0` — TRUE of any program whatsoever, including one that never touches the record band.
 `outcomes_floored_was_vacuous` in `QParamMeaning.lean` is the compiled proof of that. -/
 @[reducible] def CmpOp.relR : CmpOp → ℝ → ℝ → Prop
   | .eq, a, b => a = b

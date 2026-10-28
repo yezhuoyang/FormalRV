@@ -24,10 +24,9 @@ open FormalRV.QEC.Kernel
 
 /-! ## §1. Per-statement cost.
 
-**TILE DEMAND USED TO BE ENVIRONMENT-FREE, AND THAT WAS THE BUG.**  It held only because
-`RegionE` was a concrete `List CellE`, so no footprint could depend on a parameter.  A register of
-width `W` was not writable, and therefore never counted.  `RegionE.rect` makes size symbolic, so
-tile demand now reads the environment — as it must, if a board is to scale with the modulus. -/
+**Tile demand reads the environment.**  `RegionE.rect` makes size symbolic, so a register of
+width `W` is writable and counted — as it must be, if a board is to scale with the modulus.  A
+concrete `List CellE` footprint could not depend on a parameter. -/
 
 /-- Syndrome-extraction cycles one statement runs. -/
 def stmtCycles (env : String → Nat) : QECStmt → Nat

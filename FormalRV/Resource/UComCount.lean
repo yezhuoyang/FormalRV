@@ -237,10 +237,8 @@ theorem U_SDAG_ne_U_X : (U_SDAG : BaseUnitary 1) ≠ U_X := by
 theorem U_S_ne_U_I : (U_S : BaseUnitary 1) ≠ U_I := fun h => U_I_ne_U_S h.symm
 theorem U_SDAG_ne_U_I : (U_SDAG : BaseUnitary 1) ≠ U_I := fun h => U_I_ne_U_SDAG h.symm
 
-/-! ### `U_I` / `U_S` / `U_SDAG` vs `U_T` / `U_TDAG` (for the T-vs-{I,S} leaf laws).
-    note: `U_I_ne_U_T` / `U_I_ne_U_TDAG` already live downstream in
-    `Resource/BaseComTCount.lean` (same namespace); to avoid a duplicate declaration
-    we prove the reversed forms `U_T_ne_U_I` / `U_TDAG_ne_U_I` directly here. -/
+/-! ### `U_I` / `U_S` / `U_SDAG` vs `U_T` / `U_TDAG` (for the T-vs-{I,S} leaf laws), stated
+    as `U_T_ne_U_I` / `U_TDAG_ne_U_I`. -/
 
 theorem U_T_ne_U_I : (U_T : BaseUnitary 1) ≠ U_I := by
   rw [U_T, U_I]; intro h; rw [BaseUnitary.R.injEq] at h

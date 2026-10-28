@@ -79,7 +79,7 @@ theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
         rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor]
         by_cases hjM : j = M
         · -- `rw [hjM]`, NOT `subst`: `subst` eliminates `M` in favour of `j`, and then every
-          --   `hbM`/`hbM'` in scope is about a name that no longer exists.
+          --   `hbM`/`hbM'` in scope is about an eliminated name.
           rw [hjM, hbM', hbM, (by simpa using hc : Nat.testBit cst M = false)]
         · rw [hb j hjM]
 

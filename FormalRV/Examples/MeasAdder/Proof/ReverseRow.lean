@@ -204,9 +204,8 @@ end FormalRV.Examples.MeasAdder
 
 /-! # §18  The three program/composite rows — `gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`.
 
-§17's blocker paragraph is RETRACTED IN PLACE (see the note there): the composition calculus
-it called missing already EXISTS, this lane already imports it, and these rows were never on the
-`none` arm.  Nothing in `QParamMeaning.lean` changed. -/
+These rows use the composition calculus §17 names (`MxL` / `MxL_push'` / `MxL_seq'`, `bandMix`,
+`specTriple_of_basis_mixture`), which this file imports, and none of them is on the `none` arm. -/
 
 
 namespace FormalRV.Examples.MeasAdder

@@ -106,12 +106,11 @@ def costLedger (n : Nat) (env : VarEnv) (aenv : ArrEnv) : FormalRV.QParamSpec.Co
 SECOND RAIL.**  `cost_unrollAsc_const` demands `∀ k, (g k).costN? … = some c`: ONE cost for every
 trip.  A Draper carry-tree round (`⌊n/2ⁱ⌋` Toffolis at round `i`) and `Gidney2025`'s
 `gLoop2`/`gUnloop2` (whose step runs at `n = D−1−u`) both have a cell whose cost DEPENDS ON THE
-INDEX, and the constant rule cannot see them.  A per-paper agent proving Cain–Xu's QCLA columns
-named the absence of this rule as one of exactly two blockers.
+INDEX, and the constant rule cannot see them.
 
 NOT A NEW INDUCTION.  It is `FormalRV.QParamSpec.Core.Ledger.unrollAsc` at `F := x` and the
-componentwise partial sum for `G` — exactly what the constant rule already was, with `F` no longer
-forced to ignore its argument.  The `skip`/`⨾`/`unrollAsc` walk is derived ONCE, in `Core/Ledger`. -/
+componentwise partial sum for `G` — exactly the constant rule's shape, with `F` not forced to
+ignore its argument.  The `skip`/`⨾`/`unrollAsc` walk is derived ONCE, in `Core/Ledger`. -/
 theorem cost_unrollAsc_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → Cost)
     {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some (x k)) :
     ∀ m, (FormalRV.QParam.unrollAsc g m).costN? n env aenv
@@ -329,7 +328,7 @@ example (w : Nat) (hw : w ≠ 0) :
 leaf: `obtain … := *_defines` → `show` at `f + 2 + 1` → `rw [elab_call_idM, hparams, hbody]` →
 `simp only [Circ.substE, …, elab_forRange]` → a second `show` transcribing the substituted cell →
 `rw [Nat.sub_zero, hnE]` → `cost_unrollAsc_const … (fun k => rfl)` → `and_intros <;> omega`.
-About twenty lines, seven times, for one descent.  `MeasAdderResource.lean`'s `*_elab_cost` family
+About twenty lines, seven times, for one descent.  `FormalRV/Examples/MeasAdder/Resource.lean`'s `*_elab_cost` family
 walks the same path.
 
 THE RULE BELOW IS THAT DESCENT.  The only lane-specific input left is `hbody` — the SUBSTITUTED

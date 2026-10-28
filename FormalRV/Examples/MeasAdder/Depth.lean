@@ -239,7 +239,7 @@ The release writes its outcome to a record slot, and `Layering.opSupports` puts 
 slots in one index space, so the support list and the ASAP depth are functions of `n` and the record
 base `cb`.  A slot that aliases a qubit wire of the reverse sweep changes the schedule:
 * a slot equal to the incoming carry `3(i−1)+2` busies a wire the cell has just consumed, and the
-  next cell down can no longer start its leading `CX` in an existing layer;
+  next cell down cannot start its leading `CX` in an existing layer;
 * a slot equal to the target `3i+1` leaves that operand busy one tick late, and the next cell
   down's leading `CX` (which reads it) is pushed by one.
 
@@ -559,7 +559,7 @@ theorem sched_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
 
 /-! ## §D4. The support ledger — the shipped walk emits exactly `dwAll`
 
-The §R7/§R9 skeleton of `MeasAdderResource.lean`, refined from a LENGTH to the wire supports
+The §R7/§R9 skeleton of `FormalRV/Examples/MeasAdder/Resource.lean`, refined from a LENGTH to the wire supports
 themselves: one lemma per gadget, at the SAME fuel budgets, composed by the same three loop rules.
 
 Stated as `some M` with `M.map Prod.snd = L`, never through
@@ -820,8 +820,8 @@ theorem gidneyMeasReverse_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
              GExpr.add (GExpr.add (.lit cb) (.lit 1)) (.var "k")] MapExpr.idM))
         (j + 2 - 2 - 0)) (dwRevSeg cb j j)
     rw [show j + 2 - 2 - 0 = j from by omega]
-    -- THE SLOT NOW VARIES WITH THE TRIP.  Trip `k` releases cell `j-k` into slot `cb+1+k`, so
-    --   the walk family is indexed by BOTH, where it used to hand every trip the same `cb`.
+    -- The slot varies with the trip.  Trip `k` releases cell `j-k` into slot `cb+1+k`, so
+    --   the walk family is indexed by BOTH.
     refine SupW_unrollAsc lenv aenv (fun k => dwMInt (cb+1+k) (j - k)) (fun k => ?_)
       (dwRevSeg cb j) rfl (fun _ => rfl) j
     refine gidneyMeasInteriorRev_elab_sw _ lenv f _ _ _ rfl (j - k) (cb+1+k) ?_ ?_
@@ -845,7 +845,7 @@ theorem measAdderProg_elab_sw {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (j 
     (hcb : (GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval eenv aenv = cb) :
     SupW lenv aenv (elabAt genv aenv (f + 19) eenv measAdder) (dwAll cb j) := by
   obtain ⟨d, hfind, hparams, hbody⟩ := gidneyAddMeasured_defines
-  -- THE PROGRAM NO LONGER PASSES `GExpr.var "cb"`.  Under the 0-based convention it hands the
+  -- The program does not pass `GExpr.var "cb"`.  Under the 0-based convention it hands the
   --   callee its OWN qubit width, `3·n`, so `cb` is DERIVED here rather than read from the
   --   environment — and `hcb` is `rfl` at every caller, since `cbOf` is defined as this very
   --   expression.  Naming the argument is what keeps this a drift detector.
@@ -904,9 +904,9 @@ theorem measAdder_RecSep_of_high (env : VarEnv) (hpos : 1 ≤ nOf env)
   omega
 
 /-- **AND IT IS UNCONDITIONAL.**  The program passes its own qubit width `3·n` as the
-    record base, so the band starts exactly where the qubits end.  Every site that used to carry
-    separation as a hypothesis now discharges it from here, at EVERY environment — including the
-    ones `measAdder_W` excludes. -/
+    record base, so the band starts exactly where the qubits end.  Every site that needs the
+    separation discharges it from here, at EVERY environment — including the ones `measAdder_W`
+    excludes. -/
 theorem measAdder_RecSep_holds (env : VarEnv) (hpos : 1 ≤ nOf env) :
     measAdder_RecSep env :=
   measAdder_RecSep_of_high env hpos (Nat.le_of_eq (cbOf_eq env).symm)

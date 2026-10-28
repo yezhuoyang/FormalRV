@@ -27,8 +27,8 @@ open FormalRV.QParam (elabAt)
 
 /-! ## §25 The vent ledger — one record-parity grid per phaseup
 
-**THE PRE-FLIGHT WAS RUN FIRST** (`scripts/lean_checks/ProbeSpecPreflight.lean`, owner's standing
-instruction), on the three columns this section serves:
+**The spec pre-flight** (`scripts/lean_checks/ProbeSpecPreflight.lean`) on the three columns this
+section serves:
 
   `gLoop4Step`   `--pin W4=2,ell=2,j=0,f=2,trunc=2000000,P=1`  → **AGREES** at `w4 = 2,3,4,5`
   `gLoop4`       `--pin W4=2,ell=2,f=21,trunc=2000000,P=1`     → **AGREES** at `w4 = 2,3,4,5`
@@ -36,13 +36,13 @@ instruction), on the three columns this section serves:
 
 all five keys compared separately, **0 DIVERGES**, every point GROUND and fuel-stable.
 
-ONE FAMILY, THREE COLUMNS.  §22's header names `toffVent`/`czVent`/`cliffVent` as the one ledger
-family this file did not carry, and it is exactly what separates `gLoop3Step` (vent-free) from its
-two twins.  It is built ONCE here, at arbitrary widths and an arbitrary table.
+ONE FAMILY, THREE COLUMNS.  §22's header names `toffVent`/`czVent`/`cliffVent` as one ledger
+family, and it is exactly what separates `gLoop3Step` (vent-free) from its two twins.  It is
+built ONCE here, at arbitrary widths and an arbitrary table.
 
 **A CZ IS THREE CLIFFORDS, AND THE ARTIFACT'S `czParity` COUNTS CZ GATES, NOT CLIFFORDS.**
 A phaseup cell emits `Circ.ctrl _ (Circ.Rz _ 0)`; MEASURED on the elaborate, one such gate prices
-to `{ cliff := 3 }` (`scripts/ProbeG25Cz.lean`).  `cliffVent`/`cliffL4Step`/`cliffU3Step` all carry
+to `{ cliff := 3 }`.  `cliffVent`/`cliffL4Step`/`cliffU3Step` all carry
 the `3 *` in the artifact, and `gParityGrid_cost` below charges three a cell, so the two sides
 multiply by three in the same place. -/
 

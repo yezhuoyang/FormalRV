@@ -24,8 +24,8 @@ open FormalRV.Framework.Gate
 
 ### Layout and sizing decision (documented as Route B)
 
-The original SQIR axiom site (`Shor.lean:4570`) declares:
-  axiom f_modmult_circuit : (a ainv N n : Nat) → Nat → BaseUCom (n + modmult_rev_anc n)
+SQIR's oracle `f_modmult_circuit` (`Shor.v`, not declared in this repository) has type
+  (a ainv N n : Nat) → Nat → BaseUCom (n + modmult_rev_anc n)
 where `modmult_rev_anc n = 2 * n + 1`, giving total dim `3 * n + 1`.
 
 Our verified MCP gate has total dim `(n + 1) + sqir_modmult_rev_anc (n + 1) = 4 * n + 15`
@@ -34,13 +34,12 @@ because:
    `BasicSetting_twoN_le_pow_succ` lemma gives `2 * N ≤ 2 ^ (n + 1)`, so
    we instantiate at `bits = n + 1`.
 2. The SQIR-faithful workspace requires `3 * (n + 1) + 11 = 3 * n + 14`
-   ancilla bits, which exceeds the placeholder's `2 * (n+1) + 1`.
+   ancilla bits, which exceeds SQIR's `2 * (n+1) + 1`.
 
 **Route B (verified parallel family)**: we land a new family
 `f_modmult_circuit_verified` at dimension `(n + 1) + sqir_modmult_rev_anc (n + 1)`,
 prove `ModMulImpl` + `uc_well_typed` at that dimension, and document the
-exact dimension mismatch with the original placeholder.  The original
-axiom names remain untouched; downstream theorems that take
+exact dimension mismatch with SQIR's oracle type.  Downstream theorems that take
 `ModMulImpl ... f` as a hypothesis can be instantiated with our family
 at dimension `n + 1` (with appropriate dimension/ancilla bookkeeping). -/
 

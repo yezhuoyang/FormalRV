@@ -55,7 +55,7 @@ theorem gQftMeasure_has_state_columns :
     (∃ a : Assertion, gQftMeasureReq.assumes = some a) ∧
       (∃ a : Assertion, gQftMeasureReq.ensures = some a) := ⟨⟨_, rfl⟩, ⟨_, rfl⟩⟩
 
-/-- The record word selects the coherent input; it is no longer independent of it. -/
+/-- The record word selects the coherent input; it is not independent of it. -/
 theorem gQftMeasure_binders :
     gQftMeasureReq.binders = [("r", some (.pow (.lit 2) (.var "w"))), ("α", none)] := rfl
 

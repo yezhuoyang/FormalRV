@@ -18,11 +18,11 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### R7d^x: full state equality for case-3 gate
+/-! ### Full state equality for case-3 gate
 
-Funext-assembly theorem combining all nine per-position helpers
-(R7d^v through R7d^ix).  This is the compositional building block
-needed for the eventual `toyWindow2SelectedAddGate_correct`. -/
+Funext-assembly theorem combining all nine case-3 per-position helpers
+(in `Window2Gates`).  This is the compositional building block
+`toyWindow2SelectedAddGate_correct` needs. -/
 
 /-- **Full state equality for the case-3 selected-add gate.**
 
@@ -37,8 +37,8 @@ internal flag, read register, top carry).
 
 Proof: `funext q`, case-split on `q`'s position class (b0Idx,
 b1Idx, flagIdx, above-layout, scalar workspace, parametric
-target/read bit), dispatch each case to the appropriate R7d^v
-through R7d^ix helper.  The proof mirrors `modmult_step_state_eq`
+target/read bit), dispatch each case to the appropriate case-3
+per-position helper.  The proof mirrors `modmult_step_state_eq`
 from ModMult.lean but is parameterized over `b0Idx`/`b1Idx`/
 `flagIdx` rather than the SQIR multiplier control index. -/
 theorem toyWindow2Case3Gate_state_eq
@@ -146,7 +146,7 @@ theorem toyWindow2Case3Gate_state_eq
     rw [cuccaro_input_F_at_a 2 ((q - 4) / 2) false 0 acc']
     exact (Nat.zero_testBit _).symm
 
-/-! ### R7d^xi: case-1 read-value companion + full state equality
+/-! ### Case-1 read-value companion + full state equality
 
 For the case-1 read-bit dispatch we need a companion theorem to
 `toyWindow2Case1Gate_correct` proving the Cuccaro read register

@@ -78,13 +78,13 @@ theorem strict_hyps_exclude_odd (a r N m bits : Nat)
 
 /-! ## §2. The repair — the AST capstone at the relaxed setting
 
-Same statement shape, same oracle family, same ancilla; the only change is that the
+Same statement shape, same oracle family, same ancilla; the only difference is that the
 hypotheses are the ones the repo's own headline uses. -/
 
 /-- **The AST program's success bound, at the relaxed setting.**
 
 `BasicSettingRelaxed` drops the unused `2^bits ≤ 2N` bound, so `VerifiedCircuitSizing`'s
-`2N ≤ 2^bits` no longer collapses the regime.  Proof: one `rw` with the syntactic
+`2N ≤ 2^bits` does not collapse the regime.  Proof: one `rw` with the syntactic
 AST-≡-repo-gate equality, then the EXISTING relaxed theorem.  Nothing is re-derived. -/
 theorem astShorProgram_correct_relaxed
     (a ainv r N m bits : Nat)

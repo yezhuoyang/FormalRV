@@ -153,9 +153,8 @@ theorem depth_and_width_of_rippleC (env : VarEnv) (aenv : ArrEnv) (c : Circ)
 
 /-! ## §3 This is a widening, not a second rail
 
-Every existing `Ripple` proof lifts.  Without this, `RippleC` would be exactly the "second rail"
-that `HANDOFF_QPARMSPEC.md` R1 forbids, and the ~15 shipped Grover/MeasAdder depth proofs would have
-to be rewritten to use it. -/
+Every existing `Ripple` proof lifts.  Without this, `RippleC` would be a second rail, and the ~15
+Grover/MeasAdder depth proofs would have to be rewritten to use it. -/
 
 /-- **EVERY `Ripple` DERIVATION IS A `RippleC` DERIVATION**, at frontier `lastTagged`. -/
 theorem RippleC_of_Ripple (bound : Nat) :

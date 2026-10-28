@@ -143,9 +143,9 @@ reading the base as `(GExpr.var "cb").eval env []` would give `cbOf env = 0` at 
 def cbOf (env : VarEnv) : Nat :=
   (GExpr.mul (GExpr.lit 3) (GExpr.var "n")).eval env []
 
-/-- **THE BRIDGE, BY `rfl`: THE RECORD BASE IS THREE TIMES THE WIDTH.**  Every site that used to
-carry `3 * nOf env ≤ cbOf env` as an assumption discharges it from `measAdder_recSep` below, and
-every site that has to compute with the base uses this. -/
+/-- **THE BRIDGE, BY `rfl`: THE RECORD BASE IS THREE TIMES THE WIDTH.**  Every site that needs
+`3 * nOf env ≤ cbOf env` discharges it from `measAdder_recSep` below, and every site that has to
+compute with the base uses this. -/
 theorem cbOf_eq (env : VarEnv) : cbOf env = 3 * nOf env := rfl
 
 /-- The elaborated program — the canonical path's first arrow, at a fixed fuel. -/
@@ -924,7 +924,7 @@ theorem measAdder_slots_false_at_width_one : ¬ measAdder_N_false_at_width_one_s
   simp at h
 
 /-- **`measAdderSpec`'s `N_refuted` SLOT, DISCHARGED.**  All five named configurations are
-FALSE, and each is attributable to the `n = 1` degeneracy alone.  ⇒ the record no longer takes an
+FALSE, and each is attributable to the `n = 1` degeneracy alone.  ⇒ the record takes no
 `hNrefuted` hypothesis: `N` is a CLOSED line of `SPECS.md` §3. -/
 theorem measAdder_N_refuted_holds : ¬ measAdder_N_false_at := by
   rintro (h | h | h | h | h)
@@ -1010,14 +1010,13 @@ can be quietly dropped, and a lane that weakens one has to change a type in this
 
 /-- **`SPECS.md` §3, AS A `GadgetSpec`.**
 
-The NINE hypotheses are the nine still-open obligations, in `SPEC_NORM.md`'s priority order.
+The NINE hypotheses are the nine open obligations, in `SPEC_NORM.md`'s priority order.
 
-**THE TENTH IS GONE BECAUSE IT IS DISCHARGED, NOT BECAUSE IT WAS DROPPED.**  `N_refuted` used
-to be an `hNrefuted` hypothesis and is now supplied by `measAdder_N_refuted_holds` (§5c) — the
-field is filled by a theorem in this file, so the `N` line of `SPECS.md` §3 is CLOSED.  That was
-only possible after the `N_false_at` CONTENT was repaired: the disjunction the field used to carry
-was true of the corrected program and its refutation was therefore unprovable (§5a).  Weakening is
-a spec change and this one is a spec change — recorded here and in §5a.
+**`N_refuted` is not a hypothesis: it is discharged.**  `measAdder_N_refuted_holds` (§5c)
+supplies it — the field is filled by a theorem in this file, so the `N` line of `SPECS.md` §3 is
+CLOSED.  `N_false_at` names only configurations that are false of the program; the two §5a
+properties are not falsifiers and are not limbs of it, since a disjunction true of the program
+would have an unprovable refutation.
 
 Two of the remaining nine are the record's own anti-vacuity guards and are named for what they
 rule out:

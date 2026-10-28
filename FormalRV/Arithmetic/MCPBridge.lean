@@ -36,10 +36,10 @@ Given a well-typed `Gate` term `g` on `n+anc` qubits, plus an encoding
 
 the compiled `Gate.toUCom (n+anc) g` satisfies
 `MultiplyCircuitProperty a N n anc`.  This is the exact precondition
-demanded by `f_modmult_circuit_MMI` in `SQIRPort/Shor.lean`; once a
-constructive `Gate`-level modular multiplier `g_modmult` is supplied
-with the two encoding lemmas (i)/(ii), the axiom can be discharged
-by `toUCom_satisfies_MultiplyCircuitProperty_of_applyNat`. -/
+SQIR's axiom `f_modmult_circuit_MMI` (`Shor.v`) states; a
+constructive `Gate`-level modular multiplier `g_modmult` with the
+two encoding lemmas (i)/(ii) meets it by
+`toUCom_satisfies_MultiplyCircuitProperty_of_applyNat`. -/
 theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat
     {a N n anc : Nat} {g : Gate}
     (h_wt : Gate.WellTyped (n + anc) g)
@@ -751,19 +751,19 @@ Therefore no refactoring of the Shor proof is required:
 `Shor_correct_with_our_family_from_parametric` (`ModExpCorrectness`) is
 the thin instantiation wrapper over `Shor_correct_var`.
 
-**Original SQIR axioms unchanged:** `f_modmult_circuit`,
-`f_modmult_circuit_MMI`, `f_modmult_circuit_uc_well_typed` in
-`SQIRPort/Shor.lean` remain placeholders for the SQIR-size circuit
-(`anc = 2*n + 1`).  Our concrete verified replacement
+**SQIR's axioms** `f_modmult_circuit`, `f_modmult_circuit_MMI` and
+`f_modmult_circuit_uc_well_typed` (`Shor.v`) are not declared here;
+they describe the SQIR-size circuit (`anc = 2*n + 1`).  Our concrete
+verified replacement
 `our_modmult_family` has a larger ancilla count (`anc =
 adder_n_qubits (multBits + 1) + 1`) and is handled by the parametric
 theorem below. -/
 
-/-- **Documentation theorem: SQIR placeholder axioms remain unchanged.**
+/-- **Documentation theorem: the ancilla count of the verified family.**
 
-The original SQIR `f_modmult_circuit a ainv N n` (with `BaseUCom (n +
-modmult_rev_anc n)` shape) and its companion axioms remain placeholders
-in `SQIRPort/Shor.lean`.  The concrete verified replacement is
+SQIR's `f_modmult_circuit a ainv N n` (with `BaseUCom (n +
+modmult_rev_anc n)` shape) and its companion axioms are not declared
+in this repository.  The concrete verified replacement is
 `our_modmult_family bits N a ainv multBits` with `BaseUCom (multBits +
 (adder_n_qubits (bits + 1) + 1))` shape.
 
@@ -812,8 +812,8 @@ theorem final_review_status :
     -- Concretely: our (3*bits + 6) - SQIR's (2*bits + 1) = bits + 5 more ancilla.
     (∀ bits : Nat,
         adder_n_qubits (bits + 1) + 1 = 3 * bits + 6) ∧
-    -- (3) Original SQIR axioms remain as placeholders for the SQIR-size circuit;
-    --     the verified replacement is `our_modmult_family` (separate gate).
+    -- (3) SQIR's axioms describe the SQIR-size circuit; the verified
+    --     replacement is `our_modmult_family` (separate gate).
     (∀ bits multBits : Nat,
         multBits + (adder_n_qubits (bits + 1) + 1)
         = multBits + 3 * bits + 6) := by

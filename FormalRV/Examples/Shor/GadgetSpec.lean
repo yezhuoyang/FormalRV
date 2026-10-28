@@ -225,7 +225,7 @@ theorem shor_requires_eq (dim : Nat) (env : VarEnv) :
         ∧ look env "rec" + look env "m" + look env "m" ≤ dim
         ∧ look env "a" % look env "N" ≠ 1) := Iff.rfl
 
-/-! ### §3b. The old clause names, as theorems — the `Grover.lean` §2b pattern
+/-! ### §3b. The clause names, as theorems — the §2b pattern of `FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`
 
 WHY ACCESSORS AND NOT `hw.2.2.1`: an `obtain`/`.1` against `shor_W` takes its hypotheses' STATED
 types from the whnf of the PARSE, which names `GExpr.eval (("dim", dim) :: env) [] …` rather than
@@ -285,15 +285,15 @@ theorem shor_W_eq (dim : Nat) (env : VarEnv) :
                        hA, (shor_order_iff _ _ _).mpr hO, hC, hD⟩,
               hsz, hai, hrc, hdm, hdeg⟩, h5⟩
 
-/-- The nine clauses, in order — the CONSTRUCTION direction, so a site that used to write
-    `⟨…, …, …⟩` against the old conjunction still has one call to make. -/
+/-- The nine clauses, in order — the CONSTRUCTION direction, so a construction site makes
+    one call. -/
 theorem shor_W_mk {dim : Nat} {env : VarEnv}
     (h1 : 0 < look env "m") (h2 : 0 < look env "bits")
     (h3 : ∃ r : Nat, r < 2 ^ look env "m" ∧
             FormalRV.Arithmetic.BasicSettingRelaxed (look env "a") r (look env "N")
               (look env "m") (look env "bits"))
-    -- `h3` keeps the bound only so that existing CALL SITES still typecheck unchanged; it is
-    -- dropped immediately, and `shor_W_mk'` below is the same constructor without it.
+    -- `h3` carries the bound because the call sites supply it; it is dropped immediately,
+    -- and `shor_W_mk'` below is the same constructor without it.
     (h4 : FormalRV.Arithmetic.VerifiedCircuitSizing (look env "N") (look env "bits"))
     (h5 : look env "a" * look env "ainv" % look env "N" = 1)
     (h6 : look env "m" + arithWidth (look env "bits") ≤ look env "rec")
@@ -312,7 +312,7 @@ theorem shor_W_hm {dim : Nat} {env : VarEnv} (hw : shor_W dim env) : 0 < look en
 theorem shor_W_hbits {dim : Nat} {env : VarEnv} (hw : shor_W dim env) : 0 < look env "bits" :=
   ((shor_W_eq dim env).mp hw).2.1
 
-/-- `W2` exactly as this file has always stated it.  No longer a weakening — it is the clause. -/
+/-- `W2` — exactly the clause, not a weakening. -/
 theorem shor_W_basic {dim : Nat} {env : VarEnv} (hw : shor_W dim env) :
     ∃ r : Nat, FormalRV.Arithmetic.BasicSettingRelaxed (look env "a") r (look env "N")
       (look env "m") (look env "bits") :=
@@ -406,8 +406,8 @@ is the repo's own Shor instance, and it is a non-degenerate one (`Order 2 4 15`,
     `2·8 = 16 ≡ 1`), `r = 4`, `m = 8` (`15² = 225 < 256 ≤ 450`), `bits = 5` (`2·15 = 30 ≤ 32`),
     `rec = m + arithWidth bits = 8 + 23 = 31`, `dim = rec + 2m = 47`.
 
-    `dim` MOVED 39 → 47 with the record band (`W4`).  `39` no longer satisfies `W` here; `47` is
-    the LEAST width admitting this point, so the witness is still tight. -/
+    `dim` includes the record band (`W4`): `39` does not satisfy `W` here; `47` is the LEAST
+    width admitting this point, so the witness is tight. -/
 def shorWitnessEnv : VarEnv :=
   [("m", 8), ("bits", 5), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 31)]
 
@@ -1148,15 +1148,14 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 -- ── §0/§1  the program elaborates CALL-FREE at 64 fuel, and the band arithmetic is right ──────
 #guard (elabAtC 2 2 shor).hasCall = false
 #guard (elabAtC 3 4 shor).hasCall = false
--- **`hasCall = false` IS NOT GROUNDNESS, AND THESE TWO LINES USED TO BE THE WHOLE CHECK.**
+-- **`hasCall = false` IS NOT GROUNDNESS.**
 -- `Circ.hasCall` peels `.call` nodes; it is BLIND to a loop variable left free by a
 -- partially-peeled `forRange`, which `Circ.cost?` then prices as ZERO TRIPS and `Circ.wires`
 -- resolves to wire `0`.  `Circ.groundIn`/`Circ.groundClosed` (`GateLang.lean` §5, with its negative and
 -- positive controls) demands call-free AND `freeVars`-clean.  See there for the measured window:
 -- on `CainXu2026.prog`'s `qclaCtrlInPlace`, `hasCall` goes false at fuel 22 and `freeVars` only
 -- at 25, so fuel 22/23/24 pass every `hasCall` guard in this tree on a non-ground term.
--- MEASURED HERE, NOT ASSUMED: at fuel 64 both subjects ARE ground, so this strengthens the
--- guard without moving a number.
+-- MEASURED HERE, NOT ASSUMED: at fuel 64 both subjects ARE ground.
 #guard (elabAtC 2 2 shor).groundClosed = true
 #guard (elabAtC 3 4 shor).groundClosed = true
 -- AND THE TWO FLOORS ARE NOT ORDERED — this term is the OPPOSITE way round from the `qcla`
@@ -1399,10 +1398,9 @@ end Census
 #verify_clean FormalRV.Examples.Shor.Spec.shorCE_toff_at_pin
 #verify_clean FormalRV.Examples.Shor.Spec.shorCE_rot_at_pin
 #verify_clean FormalRV.Examples.Shor.Spec.shorCE_meas_at_pin
--- `shor_R_holds_is_false` WAS HERE.  It is RETRACTED, not lost: the `R2`/`R3` it refuted were
--- closed forms for the UNCONTROLLED multiplier and have been re-derived over the CONTROLLED cell
--- (§6).  Its numbers survive as `shor_R_count_uncontrolled_is_false`, and the anti-vacuity control
--- for the replacement is `shor_R_count_controlled_holds_at_pin`.
+-- `R2`/`R3` are stated over the CONTROLLED cell (§6).  The closed forms for the UNCONTROLLED
+-- multiplier are refuted by `shor_R_count_uncontrolled_is_false`, and the anti-vacuity control for
+-- the controlled forms is `shor_R_count_controlled_holds_at_pin`.
 #verify_clean FormalRV.Examples.Shor.Spec.shor_R_count_uncontrolled_is_false
 #verify_clean FormalRV.Examples.Shor.Spec.shor_R_count_controlled_holds_at_pin
 #verify_clean FormalRV.Examples.Shor.Spec.rPinEnv_reads

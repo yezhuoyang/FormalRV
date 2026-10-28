@@ -58,7 +58,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Mcz
 
-/-! ############ Lane material (kick lane) — reproduced so this compiles standalone ############ -/
+/-! Basis-action lemmas, reproduced so this file compiles standalone. -/
 
 theorem basisAct_SKIP {dim : Nat} (hd : 0 < dim) :
     BasisAct dim (uc_eval (BaseUCom.SKIP : BaseUCom dim)) (fun _ => 1) id := by
@@ -572,8 +572,8 @@ theorem midSpecOffBandZero_of_basisAct {dim base n : Nat} {M : Square dim}
 
 /-! ## §M3. The diffusion half, replayed against the restricted spec
 
-NOTHING in `GroverIterate.lean` is edited or weakened.  These are NEW theorems standing beside
-the originals; each proof is the original's, with `hDmid` applied at a `bandAssign` label together
+Nothing in `FormalRV/Examples/Grover/Iterate.lean` is weakened.  These theorems stand beside the
+originals there; each proof is the original's, with `hDmid` applied at a `bandAssign` label together
 with the off-band-zero certificate `bandAssign_off_band_zero`. -/
 
 theorem mid_on_bandSpan_clean (dim base n : Nat) (Dmid : Square dim)
@@ -714,7 +714,7 @@ theorem midSpecOffBandZero_of_masked_gadget {dim base anc n : Nat}
   show mark (maskPerm base (fun _ => false) n g) = true ↔ _
   rw [hmark _ hclean, conjUpto_maskPerm_all_zero base n h2 g]
 
-/-- **THE DELIVERABLE.**  For EVERY band width `n ≥ 2`, the `mcz` gadget's OWN lowering,
+/-- For EVERY band width `n ≥ 2`, the `mcz` gadget's OWN lowering,
     X-masked by the all-flip band, satisfies `hDmid`'s equation at every label the diffusion feeds
     it.  This is the ∀-`n` generalisation of `midSpec_zero` / `midSpec_one` / `midSpec_two`. -/
 theorem midSpecOffBandZero_mcz {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu base : Nat)

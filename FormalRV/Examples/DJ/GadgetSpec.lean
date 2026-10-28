@@ -8,7 +8,7 @@ import FormalRV.Examples.DJ.GadgetSpec.DepthRow
 # Deutsch–Jozsa as a `GadgetSpec`
 
 This module states the Deutsch–Jozsa program `djProg` as a `FormalRV.QParamSpec.GadgetSpec`, one record field per
-line of `FormalRV/QParamSpec/SPECS.md` §1: well-formedness `dj_W`, the semantic action `dj_S` over the record-band
+line of its specification: well-formedness `dj_W`, the semantic action `dj_S` over the record-band
 read-off `probAllRecordsZero`, ancilla cleanliness `dj_A`, the resource count and depth `dj_R_count` and
 `dj_R_depth`, and the non-vacuity clauses `dj_N_moves` and `dj_N_false_at`. `djSpec : DJObligations → GadgetSpec`
 assembles the record from the obligations, and the file proves them (`dj_promise`, `dj_S_holds`, `dj_A_holds`,

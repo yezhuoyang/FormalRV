@@ -26,13 +26,14 @@ theorem gateShift_zero (g : Gate) : gateShift 0 g = g := by
   | CCX a b c => simp [gateShift]
   | seq a b iha ihb => simp [gateShift, iha, ihb]
 
--- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
+-- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier
+-- (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`)
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
 /-- AND A NONZERO SHIFT IS NOT THE IDENTITY, so `gateShift_zero` is not `gateShift`'s only law. -/
 theorem gateShift_succ_ne : gateShift 1 (Gate.X 0) ≠ Gate.X 0 := by decide
 
-/-! ## The CI gates the deleted copies used to carry, now carried once. -/
+/-! ## The CI gates for the shared lemmas. -/
 
 #verify_clean FormalRV.Shor.Program.GateLang.gateShift_zero
 #verify_clean FormalRV.Symbolic.NExpr.eval_var_cons_ne

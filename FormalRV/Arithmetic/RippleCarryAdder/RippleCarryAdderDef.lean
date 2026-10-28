@@ -152,7 +152,7 @@ def gidney_adder_full_faithful_no_measurement : Nat → Gate
 
 /-- **THE canonical, semantically-correct Gidney ripple-carry adder.** Alias for
 `gidney_adder_full_faithful_no_measurement`. This is the adder the Shor cost
-model binds to (`adderToff_eq`) and the canonical name downstream code uses. -/
+model binds to and the canonical name downstream code uses. -/
 def gidney_adder (n : Nat) : Gate := gidney_adder_full_faithful_no_measurement n
 
 /-! ## Patched (carry-clearing) variant

@@ -23,7 +23,7 @@ namespace FormalRV.Shor.Program.Layering.Serial
 open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §H. F1 — `opSupports` on a loop, equationally.  (foundation lane) -/
+/-! ## §H. F1 — `opSupports` on a loop, equationally. -/
 
 theorem foldl_append_acc {α : Type} (L : Nat → List α) :
     ∀ (l : List Nat) (acc : List α),
@@ -101,7 +101,7 @@ theorem f1_positive_control :
 theorem f1_negative_control :
     opSupports [] [] 0 [] [] (FormalRV.QParam.unrollAsc f1Bad 3) = none := rfl
 
-/-! ## §I. F2 — `Ripple` under the loop fold.  (foundation lane) -/
+/-! ## §I. F2 — `Ripple` under the loop fold. -/
 
 theorem Ripple_of_all_cliff (bound : Nat) : ∀ (L : List (Bool × List Nat)),
     (∀ op ∈ L, op.1 = false) → ∀ (p : Option (List Nat)), Ripple bound p L := by
@@ -115,7 +115,7 @@ theorem Ripple_of_all_cliff (bound : Nat) : ∀ (L : List (Bool × List Nat)),
       · exact ih (fun op hop => hall op (List.mem_cons_of_mem _ hop)) p
       · exact absurd (hall (true, s) (List.mem_cons_self ..)) (by simp)
 
-/-- NEW (BANDS LANE): the `lastTagged` mirror of `Ripple_of_all_cliff`. -/
+/-- The `lastTagged` mirror of `Ripple_of_all_cliff`. -/
 theorem lastTagged_of_all_cliff : ∀ (L : List (Bool × List Nat)),
     (∀ op ∈ L, op.1 = false) → ∀ (p : Option (List Nat)), lastTagged p L = p := by
   intro L
@@ -178,7 +178,7 @@ theorem f2_negative_control :
   simp at hw1 hw2
   omega
 
-/-! ## §J. F3 — `Ripple` under reversal.  (foundation lane) -/
+/-! ## §J. F3 — `Ripple` under reversal. -/
 
 def firstTagged : List (Bool × List Nat) → Option (List Nat)
   | []              => none
@@ -303,7 +303,7 @@ theorem f3_negative_control :
     simp at hw1 hw2
     omega
 
-/-! ## §K. F4 — the two convenience rules.  (foundation lane) -/
+/-! ## §K. F4 — the two convenience rules. -/
 
 theorem Ripple_of_common_wire_none (bound w : Nat) (hwb : w < bound)
     (sups : List (Bool × List Nat)) (h : ∀ op ∈ sups, op.1 = true → w ∈ op.2) :
@@ -362,7 +362,7 @@ theorem f4_negative_control_common :
     rw [h]
     rfl
 
-/-! ## §M1.  The `List.range`-`map` companion.  (andchain lane) -/
+/-! ## §M1.  The `List.range`-`map` companion. -/
 
 theorem foldl_append_singleton {α : Type} (e : Nat → α) :
     ∀ (l : List Nat) (acc : List α), l.foldl (fun a k => a ++ [e k]) acc = acc ++ l.map e := by
@@ -410,7 +410,7 @@ theorem opSupports_unrollAsc_map (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctr
   rw [opSupports_unrollAsc env aenv off ctrls deps g (fun k => [e k]) m h]
   exact congrArg some ((foldl_append_singleton e (List.range m) []).trans (List.nil_append _))
 
-/-! ## §M2.  The compute / kick / uncompute block.  (MCZ lane) -/
+/-! ## §M2.  The compute / kick / uncompute block. -/
 
 theorem firstTagged_append : ∀ (x y : List (Bool × List Nat)),
     firstTagged (x ++ y) = Option.or (firstTagged x) (firstTagged y) := by
@@ -484,7 +484,7 @@ theorem lastTagged_palindrome_mid (A M : List (Bool × List Nat)) (p : Option (L
         exact lastTagged_of_firstTagged_none A hf none
       rw [lastTagged_of_firstTagged_none A.reverse hrn, lastTagged_of_firstTagged_none A hf]
 
-/-! ## §M3.  The repeated-block / loop rule.  (kloop lane) -/
+/-! ## §M3.  The repeated-block / loop rule. -/
 
 theorem Ripple_of_countP_zero (bound : Nat) : ∀ (L : List (Bool × List Nat)),
     L.countP (fun op => op.1) = 0 → ∀ (p : Option (List Nat)), Ripple bound p L := by
@@ -656,7 +656,7 @@ theorem m_range_negative_control :
   simp at hw1
   omega
 
-/-! ## §M4.  New (assembly lane) — membership through the loop fold.
+/-! ## §M4.  Membership through the loop fold.
 
 The wire-range side conditions of every block rule are discharged, at the top of the assembly,
 from ONE fact: every wire occurring in an entry of the whole program's supports list is a wire of

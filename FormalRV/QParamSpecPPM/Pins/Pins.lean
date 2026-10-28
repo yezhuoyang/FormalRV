@@ -35,7 +35,7 @@ theorem zzMerge_is_not_nop : zzMerge ≠ .nop := by
 /-! ## §2. The resource line is checked against the lowered program.
 
 `magicCCZ: 0` in the file is EVIDENCE OF NOTHING — nothing in the `Circ → PPM` arrow emits
-`.useCCZ`, so the key is refusal-satisfiable (`REFACTOR_PLAN_LOWER_LAYERS.md` §3.6 D5).  It is
+`.useCCZ`, so the key is refusal-satisfiable.  It is
 written for completeness and must not be read as a claim. -/
 
 /-! At `a = 0, b = 1` the program lowers to one measurement and one correction.
@@ -53,10 +53,9 @@ program record (`c0`), one outcome-conditioned frame — and the two widths are 
 
 /-! AND THE FILE'S OWN `resource` LINE IS SATISFIED — the whole point of the spec language.
 
-`zzSpec` USED TO HAND-TRANSCRIBE THAT LINE into Lean (`resource? := some [("meas","1"), …]`)
-because `qppm_def` binds only `f.prog`.  A hand-written obligation is not the file's obligation:
-editing the `.qppm`'s `resource` line would not have changed this check by one character.  Bound
-whole now, so the numbers below are READ FROM THE TEXT. -/
+`zzSpec` binds the `.qppm` file whole, so the numbers below are READ FROM THE TEXT: a hand-written
+obligation is not the file's obligation, and editing the `.qppm`'s `resource` line changes this
+check. -/
 qppm_file_def zzSpec from "FormalRV/Examples/QParamPPM/ZZmerge.qppm"
 
 #guard specPPMCostOK zzSpec [("a", 0), ("b", 1)] 4 == true
@@ -77,26 +76,27 @@ program is worthless, so this is the companion every count needs. -/
 /-! ## §4. The gadget path — which nothing above touches.
 
 `zzMerge` is a call-free program, so §§1–3 exercise `QParamPPMAST.events` and never once elaborate a
-`.call`.  Phase L0's entire point is the `.call`, and it was checked by nothing.  Measured before
-this section existed, on `GadgetLoop.qppm` at `n = 3`:
+`.call`; this section checks the `.call`.  On `GadgetLoop.qppm` at `n = 3`:
 
-  | | stmts | meas | correct | `refusalsAt` |
+  | | stmts | meas | correct | `refusals` |
   |---|---|---|---|---|
-  | shipped `lowerAt` (via `events`) | **0** | 0 | 0 | **0** |
+  | `events` alone, call unresolved  | **0** | 0 | 0 | **0** |
   | with the file's own gadgets      | 6 | 3 | 3 | 0 |
 
-The whole program vanished — its only statement is a gadget call inside a loop — and the counter
-that exists to make truncation visible reported ZERO, because `refusals` takes a `List Event` and
-an unresolved call produces no events to count.  Both halves are now fixed (`Spec.lean`'s
-`lowerAt`/`refusalsAt`, and `callRefusals` in `Descent/QParamPPM.lean`), and this section is what
-holds them fixed.
+Without the gadgets the whole program vanishes — its only statement is a gadget call inside a
+loop — and a counter that exists to make truncation visible reports ZERO, because `refusals` takes
+a `List Event` and an unresolved call produces no events to count.  `Spec.lean`'s
+`lowerAt`/`refusalsAt` and
+`callRefusals` in `FormalRV/Descent/CoherentPPM/Events.lean` close both halves, and this section is
+what holds them in place.
 
 THE FILE IS BOUND WHOLE (`qppm_file_def`), so the `resource` line checked below is the ONE IN
 THE `.qppm`, not a copy of it transcribed into Lean. -/
 
 qppm_file_def gadgetLoop from "FormalRV/Examples/QParamPPM/GadgetLoop.qppm"
 
-/-! The `gadget` block survived the binding — the field `qppm_def` used to drop. -/
+/-! The `gadget` block survives the binding — `qppm_file_def` keeps the field that `qppm_def`, which
+binds only `f.prog`, does not carry. -/
 #guard gadgetLoop.gadgets.map (·.name) == ["zzm"]
 
 /-! The program is a LOOP CONTAINING A CALL, not an inlined body: the call is still in the AST.
@@ -118,17 +118,18 @@ This is the first `.qppm` obligation in the tree that runs through a `.call`. -/
 
 /-- THE NEGATIVE CONTROL, RUN NOT ASSERTED — with the gadget environment EMPTIED, the call no
 longer resolves, the program lowers to nothing, and BOTH the refusal counter and the resource check
-must say so.  Without this the two fixes above could regress to the shipped behaviour silently. -/
+must say so.  Without this, a counter or a check that stopped seeing the call would pass silently. -/
 def gadgetLoopNoEnv : QppmFile := { gadgetLoop with gadgets := [] }
 #guard refusalsAt gadgetLoopNoEnv [("n", 3), ("base", 0)] == 3
 #guard specPPMCostOK gadgetLoopNoEnv [("n", 3), ("base", 0)] 16 == false
 
-/-! ## §5. `forRangeDown` — `eventsIn` disagreed with `events`, with no `.call` involved.
+/-! ## §5. `forRangeDown` — `eventsIn` must agree with `events`, with no `.call` involved.
 
-`events` reverses the trip list (`for n > k >= 0:` runs `k = n-1` first); `eventsIn` did not.
-Measured on a three-trip descending loop of `measure Z[k]`: `events` gave wires `[2,1,0]` and
-`eventsIn` gave `[0,1,2]`.  `ShorLegacy.prog` is the file that uses `forRangeDown`.  The four
-`paramPPM = groundPPM` guards in `QParamPPM.lean` ride on `events` and could not see it. -/
+`events` reverses the trip list (`for n > k >= 0:` runs `k = n-1` first), and `eventsIn` must do
+the same: on a three-trip descending loop of `measure Z[k]` the wires are `[2,1,0]`, not
+`[0,1,2]`.  `ShorLegacy.prog` is the file that uses `forRangeDown`.  The four
+`paramPPM = groundPPM` guards in `FormalRV/Descent/CoherentPPM/Events.lean` ride on `events` and
+cannot see a disagreement, so this pin reads `eventsIn` directly. -/
 
 def descendPin : FormalRV.QParamPPM.QParamPPMAST :=
   .forRangeDown "k" (.lit 3) (.meas (.var "k") (.var "k"))
@@ -155,14 +156,14 @@ symbolically, and its ground twin is verified by `gateRots_countPi8`. -/
 #guard (gateToPPM (.CX (.var "a") (.var "b"))).magicCount.eval [] [] == 0
 
 /-! A TOFFOLI IS SEVEN π/8 ROTATIONS PLUS CLIFFORDS -- T-count 7, the figure
-`Gate.tcount` gives, now VISIBLE in the artifact instead of hidden inside `gate CCX`. -/
+`Gate.tcount` gives, VISIBLE in the artifact instead of hidden inside `gate CCX`. -/
 #guard (gateToPPM (.CCX (.var "a") (.var "b") (.var "c"))).magicCount.eval [] [] == 7
 #guard ((gateRotsSym (.CCX (.var "a") (.var "b") (.var "c"))).filter
           (fun r => r.exp.eval [] [] == 3)).length == 7
 
 /-! `isPrimitive` IS BY VALUE, NOT BY CONSTRUCTOR.  `rzRotSym` builds `exp = k+1`, so a Clifford
 rotation arrives as `.add (.lit 0) (.lit 2)` -- a CONSTANT that is not a `.lit`.  Matching the
-constructor misclassified 495 corpus rotations as parametric. -/
+constructor would misclassify 495 corpus rotations as parametric. -/
 #guard (⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩ : RotSym).isPrimitive == true
 #guard (⟨false, .lit 3, [⟨.var "q", .z, .q⟩]⟩ : RotSym).isPrimitive == true
 #guard (⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩ : RotSym).isPrimitive == false
@@ -170,17 +171,17 @@ constructor misclassified 495 corpus rotations as parametric. -/
 /-! SO A CLOSED ANGLE COMPILES TO ITS CONCRETE GADGET and a parametric one to a `ppmRot`.
 Without both lines a rule that converted everything, or nothing, would pass.
 
-THE FIRST LINE USED TO READ "survives `synthesise` as a `.rot`".  There is no intermediate to
-survive into now — `rotToPPM` takes the leaf all the way — so the discriminating statement is the
-STRONGER one: the closed π/4 is exactly the `|Y+⟩` gadget, constructor for constructor. -/
+There is no intermediate `.rot` for the closed angle to survive as — `rotToPPM` takes the leaf
+all the way — so the discriminating statement is the STRONGER one: the closed π/4 is exactly the
+`|Y+⟩` gadget, constructor for constructor. -/
 #guard (rotToPPM (.lit 0) ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩)
         == quarterRot (.lit 0) 0 1 ⟨false, .add (.lit 0) (.lit 2), [⟨.var "q", .z, .q⟩]⟩
 #guard (match (rotToPPM (.lit 0) ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩) with
         | .ppmRot _ _ _ _ _ _ _ _ => true | _ => false)
 
-/-! **AND THE SIGN IT WAS BUILT WITH IS THE SIGN IT CARRIES** — defect R1.  This pin bound
-seven wildcards and discarded every field, so it was green while `ppmRotSynth` threw `r.neg`
-away.  Binding the bit is what makes it a test of the repair rather than of the constructor. -/
+/-! **AND THE SIGN IT IS BUILT WITH IS THE SIGN IT CARRIES.**  A pin that binds seven wildcards
+and discards every field stays green even if `ppmRotSynth` throws `r.neg` away.  Binding the bit
+is what makes it a test of the sign rather than of the constructor. -/
 #guard (match (rotToPPM (.lit 0) ⟨true, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩) with
         | .ppmRot b _ _ _ _ _ _ _ => b | _ => false)
 #guard (match (rotToPPM (.lit 0) ⟨false, .add (.var "k") (.lit 1), [⟨.var "q", .z, .q⟩]⟩) with
@@ -233,14 +234,13 @@ maps `.prepMagic _ _ => []`, so on the ground rail it never is (reusing it, a co
 /-! **AND THE NEGATIVE π/8 ROTATION GETS AN EXTRA, UNCONDITIONAL `S†`.**
 
 `|T>` is prepared whatever the sign, so the gadget performs `exp(-iπP/8)`; letting `r.neg` enter
-only as the SIGN of the S-correction -- which is what the old code did -- fixes nothing, because
-`cond m[0]` fires on the branch that is already `T†` and leaves the `T` branch alone.  Measured
-(`validate_ppm_quarter_arm.py` §F): the old shape matched the target on **0 of 120** branches at
-`neg = true`, with Born probabilities summing to exactly 1 on every one, so no normalisation check
-could see it.  **108 of the corpus's 252 T-injections are negative.**
+only as the SIGN of the S-correction fixes nothing, because `cond m[0]` fires on the branch that
+is already `T†` and leaves the `T` branch alone.  That shape matches the target on **0 of 120**
+branches at `neg = true`, with Born probabilities summing to exactly 1 on every one, so no
+normalisation check can see it.  **108 of the corpus's 252 T-injections are negative.**
 
 `exp(-iπP/8)·exp(+iπP/4) = exp(+iπP/8)`, so one unconditional `S†` after the positive injection
-is the whole repair.  §F: 480/480. -/
+is the whole repair: 480/480 branches. -/
 #guard (rotToPPM (.lit 0) ⟨true, .lit 3, dZ⟩) ==
   .app (.prepMagic .tState (.lit 0))
   (.app (.measP [⟨.var "d", PKind.z, .q⟩, ⟨.lit 0, PKind.z, .anc⟩] ⟨.lit 0, .m⟩)
@@ -258,13 +258,13 @@ instruction, and at `π/2` the rotation IS the Pauli, so a frame update says exa
 thing and costs nothing. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 1, dZ⟩) == .frameP dZ
 
-/-! **AND `π/4` BECOMES A MEASUREMENT GADGET, NOT A `frameC` — THIS IS THE HEADLINE REPAIR.**
+/-! **AND `π/4` BECOMES A MEASUREMENT GADGET, NOT A `frameC`.**
 
-The arm used to read `.frameC r`.  `events`/`eventsIn` both carry `| .frameC _ => []`, so the
-instruction had NO ground form and every Clifford in the corpus vanished on the way down: a `CX` is
-three π/4 rotations and an `H` is three more.  Measured on DJ at `n = 3`: **12 Cliffords in, 0
-out** — while `refusals` and `callRefusals` both reported CLEAN, because each takes a `List Event`
-and a dropped `frameC` produces no event to count.
+`events`/`eventsIn` both carry `| .frameC _ => []`, so a `frameC` has NO ground form, and an arm
+reading `.frameC r` would make every Clifford in the corpus vanish on the way down: a `CX` is three
+π/4 rotations and an `H` is three more.  On DJ at `n = 3` that is **12 Cliffords in, 0 out** —
+while `refusals` and `callRefusals` both report CLEAN, because each takes a `List Event` and a
+dropped `frameC` produces no event to count.
 
 A CLIFFORD IN PPM IS A MEASUREMENT.  Every piece of the gadget below survives lowering. -/
 #guard (rotToPPM (.lit 0) ⟨true, .lit 2, dZ⟩) == quarterRot (.lit 0) 0 1 ⟨true, .lit 2, dZ⟩
@@ -280,7 +280,7 @@ A CLIFFORD IN PPM IS A MEASUREMENT.  Every piece of the gadget below survives lo
 NOT carry that trailing frame.  380 of the corpus's 1032 S-type rotations are negative. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, dZ⟩) != (rotToPPM (.lit 0) ⟨true, .lit 2, dZ⟩)
 
-/-! **NO `frameC` SURVIVES THE PASS — the property the whole repair exists to establish.**
+/-! **NO `frameC` SURVIVES THE PASS — the property the π/4 gadget exists to establish.**
 `frameRefusals` (`FormalRV/QParamSpecPPM/Surface/Spec.lean`) counts exactly what the ground lowering would drop. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 1, dZ⟩).needsCliffordFrame == false
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, dZ⟩).needsCliffordFrame == false
@@ -303,9 +303,9 @@ every T count.  The discrimination is on the SPECIES (`MagicSpecies.isMagic`), n
 #guard (QParamPPMAST.prepMagic .tState (.lit 0)).magicCount.eval [] [] == 1
 #guard ((QParamPPMAST.prepMagic .yState (.lit 0)).countsWith []).magicT.eval [] [] == 0
 #guard ((QParamPPMAST.prepMagic .tState (.lit 0)).countsWith []).magicT.eval [] [] == 1
-/-! SO A π/4 ROTATION STILL COSTS NO MAGIC -- it costs MEASUREMENTS, which is the true statement
-the `frameC` erased.  Before the repair this was 0 magic and 1 frame; it is now 0 magic and
-**2 measurements**, and every `resource` line in the corpus moved accordingly. -/
+/-! SO A π/4 ROTATION COSTS NO MAGIC -- it costs MEASUREMENTS, which is the true statement a
+`frameC` would erase: 0 magic and **2 measurements**, not 0 magic and 1 frame, and every
+`resource` line in the corpus counts it that way. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, dZ⟩).magicCount.eval [] [] == 0
 #guard (((rotToPPM (.lit 0) ⟨false, .lit 2, dZ⟩).countsWith []).meas).eval [] [] == 2
 
@@ -335,13 +335,12 @@ the register a site lives in. -/
 /-! AFTER INJECTION THE PROGRAM USES THE `m` REGISTER, and a consumer that grounds it must bind
 `mBase` first or the outcome bits land on top of the records. -/
 #guard (rotToPPM (.lit 0) t8).needsMBase == true
-/-! **AND NOW A π/4 ROTATION NEEDS IT TOO** — it did not before.  The π/4 arm used to be a
-single `frameC`, which reads no outcome; it is now a measurement gadget with two `m` sites.  So
-**every Clifford-bearing program in the corpus needs `mBase` bound**, where previously only the
-magic-bearing ones did.  A consumer that grounds one without binding it lands the outcome bits on
+/-! **AND A π/4 ROTATION NEEDS IT TOO.**  The π/4 arm is a measurement gadget with two `m`
+sites, not a single `frameC` (which reads no outcome).  So **every Clifford-bearing program in the
+corpus needs `mBase` bound**, not only the magic-bearing ones.  A consumer that grounds one without binding it lands the outcome bits on
 top of the records. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, [⟨.var "d", PKind.z, .q⟩]⟩).needsMBase == true
-/-! THE CONTRAST IS NOW `π/2`, the only rotation depth that still lowers to a bare frame. -/
+/-! THE CONTRAST IS `π/2`, the only rotation depth that lowers to a bare frame. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 1, [⟨.var "d", PKind.z, .q⟩]⟩).needsMBase == false
 
 /-! AND `mBase` REALLY MOVES THE BIT.  Unbound it is 0 -- the collision `needsMBase` guards. -/
@@ -392,7 +391,7 @@ not known until the outcome is. -/
            (QParamPPMAST.measP [⟨.lit 1, PKind.z, .q⟩] ⟨.lit 0, .m⟩)).countsWith []).meas.pretty == "1+1"
 
 /-! A FRAME UPDATE IS COUNTED AS A FRAME AND NOT AS A MEASUREMENT: it is classical, and the
-whole point of removing the rotations was that it costs no physical operation. -/
+whole point of turning a `π/2` rotation into a frame is that it costs no physical operation. -/
 #guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).meas.pretty == "0"
 #guard ((QParamPPMAST.frameC ⟨false, .lit 2, [⟨.lit 0, PKind.z, .q⟩]⟩).countsWith []).frame.pretty == "1"
 

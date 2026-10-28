@@ -117,8 +117,7 @@ def qianxu_E9_k_p_RSA2048_alt_candidate : Nat := 7
 
 /-- Per-bit Toffoli count derived from Qrisp's Cuccaro adder
     implementation (one Toffoli per forward MAJ at each bit + one
-    per reverse UMA = 2 per bit). Source:
-    `PyCircuits/adders/CUCCARO_GATE_SEQUENCE.md` — read directly from
+    per reverse UMA = 2 per bit). Source: Qrisp's
     `qrisp/src/qrisp/alg_primitives/arithmetic/adders/cuccaro_adder.py`.
     This is NOT a paper-claim def; it is a gate-derived review anchor.
     See `cuccaro_total_toffolis_n_bit_adder` below for the n-bit
@@ -138,8 +137,7 @@ example : cuccaro_total_toffolis_n_bit_adder 4 = 8 := by decide
 /-- Cross-binding: at qianxu's 25 τ_s/Toffoli for adders, the n-bit
     Cuccaro adder costs `2n × 25 = 50n τ_s`. If qianxu's Eq. E3
     `τ_adder ≈ 25 q_A τ_s` is total adder cost (not per Toffoli),
-    this implies a factor-of-2 disambiguation flagged in
-    `PyCircuits/adders/CUCCARO_GATE_SEQUENCE.md`. -/
+    this implies a factor-of-2 disambiguation. -/
 def cuccaro_total_tau_s_n_bit_adder (n : Nat) : Nat :=
   cuccaro_total_toffolis_n_bit_adder n * qianxu_per_toffoli_adder_se_tau_s
 
@@ -148,15 +146,13 @@ def cuccaro_total_tau_s_n_bit_adder (n : Nat) : Nat :=
 example : cuccaro_total_tau_s_n_bit_adder 4 = 200 := by decide
 
 /-! ### Gidney adder gate-derived per-bit Toffoli count
-    (anchored from PyCircuits/adders/GIDNEY_GATE_SEQUENCE.md,
-    extracted from `qrisp/.../adders/gidney/qq_gidney_adder.py`)
+    (extracted from Qrisp's `qrisp/.../adders/gidney/qq_gidney_adder.py`)
 
     **This is qianxu's actual reference adder** (p. 22: "we analyze
     the Gidney variant [107]"), not classic Cuccaro. The Cuccaro
     anchors above are kept for comparison only. -/
 
 /-- Per-bit Toffoli count of Qrisp's Gidney adder. Source:
-    `PyCircuits/adders/GIDNEY_GATE_SEQUENCE.md` — read directly from
     `qrisp/src/qrisp/alg_primitives/arithmetic/adders/gidney/qq_gidney_adder.py`.
 
     **Key difference from Cuccaro**: Gidney's `mcx(method="gidney")`

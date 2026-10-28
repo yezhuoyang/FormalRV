@@ -202,16 +202,15 @@ those too. -/
 #guard refuses "@0 µs  frobnicate  data[0]"            -- unknown opcode
 #guard refuses "0 µs  measure  basis=X  data[0]"       -- no `@`
 #guard refuses "@0  measure  basis=X  data[0]"        -- a bare number is NOT a time
--- [!] "NAMES NO SITES" IS NO LONGER A REFUSAL, and that is the grammar changing, not the
---   check weakening: `request_magic  factory=0` draws from a supply and touches no qubit,
---   and every listing that schedules magic contains one.  The reader that refused them
---   could not read those listings at all.  The control it is replaced by is sharper - an
---   opcode whose ARGUMENT is malformed, which no listing may contain.
+-- [!] "NAMES NO SITES" IS NOT A REFUSAL, and that is the grammar, not a weak check:
+--   `request_magic  state=|T>` draws from a supply and touches no qubit, and every listing
+--   that schedules magic contains one.  A reader that refused them could not read those
+--   listings at all.  The sharper control is an opcode whose ARGUMENT is malformed, which no
+--   listing may contain.
 #guard !refuses "@0 µs  request_magic  state=|T>"     -- an op MAY name no sites
--- THE STATE IS NOT OPTIONAL, and this control is why the change was noticed rather than
---   discovered later: `factory=0` alone USED to parse, because the field carried the state code
---   under a label that said factory.  A reader that still accepted the old form would silently
---   read a `|CCZ>` listing as a `|T>` one.
+-- THE STATE IS NOT OPTIONAL: `factory=0` alone does not parse.  A reader that accepted a
+--   `factory=` label carrying the state code would silently read a `|CCZ>` listing as a `|T>`
+--   one.
 #guard refuses "@0 µs  request_magic  factory=0"
 -- AND A FACTORY INDEX IS NOT A FIELD OF THIS INSTRUCTION.  A factory is a virtual supply,
 --   counted by `machine { factories: N }`; naming a bank position was a placement claim.

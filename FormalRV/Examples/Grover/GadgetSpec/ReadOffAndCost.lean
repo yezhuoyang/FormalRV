@@ -64,7 +64,7 @@ open Matrix
 
 /-! #### §12.2 Grover's `recProj` really is a projector — the docstring's claim, compiled
 
-`Grover.lean` §3 says of `recProj`: *"A product of computational-basis projectors at DISTINCT
+The docstring of `recProj` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) says: *"A product of computational-basis projectors at DISTINCT
 wires, so it is itself a projector."*  That is PROSE.  Everything below is that sentence made into
 theorems, because `readsProb`'s agreement with the shipped Born read-off DEPENDS on it. -/
 
@@ -196,12 +196,11 @@ symbolically — and nothing here makes the latter true.  The latter is proved i
 with the same fold lemmas.
 -/
 
-/-! #### §13.1-§13.3a The cost algebra moved out — `Basis/CostAlgebra.lean`
+/-! #### §13.1-§13.3a The cost algebra — `FormalRV/QParamSpec/Basis/CostAlgebra.lean`
 
-It was never about Grover.  `Cost` arithmetic, cost-under-`reverse`, the loop folds, `popcN`
-and the `call -> forRange` descent are general, and four `Arithmetic/Corpus` files plus
-`Basis/PopcountCostBasis.lean` already depended on them THROUGH this file.  They are opened
-above, so every use below reads exactly as it did. -/
+`Cost` arithmetic, cost-under-`reverse`, the loop folds, `popcN` and the `call -> forRange`
+descent are not about Grover, so they live in `FormalRV/QParamSpec/Basis/CostAlgebra.lean` and
+are opened above. -/
 
 
 /-- **THE AND CHAIN COSTS `n − 2` TOFFOLI**, at abstract `n` — one `CCX` seed plus `n − 3` loop
@@ -651,8 +650,7 @@ theorem groverProg_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
 
     This is the `R` line the norm asks for and NOT `grover_R_count_symbolic`, which is about the
     SYMBOLIC object and which no amount of work here makes true.  It is nonetheless TRUE and
-    PROVED — `FormalRV.Examples.Grover.SClose.grover_R_holds` — so the two walks agree at every parameter point.
-    (This docstring used to call the symbolic line FALSE; that was stale.) -/
+    PROVED — `FormalRV.Examples.Grover.SClose.grover_R_holds` — so the two walks agree at every parameter point. -/
 theorem grover_R_count_holds : grover_R_count := by
   intro n k s anc rec hn
   show (elabAt groverGenv [] (15 + 17) (groverEnv n k s anc rec) groverProg).costN? 0

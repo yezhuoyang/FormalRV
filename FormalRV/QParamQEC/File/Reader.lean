@@ -558,13 +558,11 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   else if l == "free" || l.startsWith "release_ancilla" then
     .error s!"line {ln}: `free`/`release_ancilla` is not part of this language — `alloc` is a flat declaration and the `anc:` header states the total.  Liveness is stated at the SYSTEM layer, where `release_ancilla count=N ancilla[b]` is an instruction.  Remove it."
   else if False then
-    -- The closer of a FLAT `alloc`.  It used to be emitted by the scoped form and never written;
-    --   with `alloc` flat (owner's ruling) it is an ordinary statement like every other.
-    -- IT POPS `st.live`.  Liveness used to be maintained by the BLOCK — a band was live for the
-    --   body and restored on the way out — and flattening the syntax must not silently delete the
-    --   obligation: `obCovered` still refuses a `merge`/`magic` naming a band no `alloc` holds.
-    --   The scope is now the alloc/free INTERVAL rather than an indented block; same property,
-    --   stated by the text instead of by the nesting.
+    -- The closer of a FLAT `alloc`, an ordinary statement like every other (this branch is
+    --   unreachable: `free` is refused above).
+    -- IT POPS `st.live`.  The scope of a band is the alloc/free INTERVAL, stated by the text
+    --   rather than by nesting, and `obCovered` refuses a `merge`/`magic` naming a band no
+    --   `alloc` holds.
     .ok (QECProg.stmt QECStmt.free, { st with live := st.live.dropLast })
   else if l.startsWith "alloc " then
     match parseRangeE "anc" ((l.drop 6).toString) with
@@ -632,9 +630,9 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                 --   `obBatchDisjoint` reads the PHYSICAL SUPPORT of `{rd.name}[b][j]` out of
                 --   (`C.fams` inside the body is the CALLEE's register list).  Two `codes:` entries
                 --   can build the same code and declare different representatives — `logX[0]` and
-                --   its stabilizer multiple — so ONE TOKEN in the gadget's signature moved a seam
-                --   from refused to accepted while the program, the body and the batch all stayed
-                --   byte-identical.  Measured, not supposed.
+                --   its stabilizer multiple — so without this check ONE TOKEN in the gadget's
+                --   signature moves a seam from refused to accepted while the program, the body and
+                --   the batch all stay byte-identical.  Measured, not supposed.
                 | some f =>
                     if f.ty != rd.tyName then
                       some s!"line {ln}: `{nm.trim}` declares its register parameter `{rd.name}` as `{rd.tyName}`, but the caller passes register `{an}`, which is declared `{f.ty}` — a gadget's declared type is the basis every physical-support check inside its body reads, so a substituted type moves the support of `{rd.name}[b][j]` without changing one line of the body"
@@ -662,11 +660,11 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         | some args =>
             let cb := callBinders ln g.gad.formals args
             let bs := st.binders ++ cb
-            -- THE CALL SURVIVES.  This line used to be `callProg ln … g.gad.body`, which
-            --   spliced the callee in at the call site: the same program, a size that depends on
-            --   the parameters, and the gadget's name gone.  `callBinders` below is UNCHANGED and
-            --   still needed — the obligations re-emitted at this site must be read with the
-            --   formals bound, which is a fact about the CHECK, not about the representation.
+            -- THE CALL SURVIVES.  The reader emits `QECProg.call`, not `callProg ln … g.gad.body`,
+            --   which would splice the callee in at the call site: the same program, a size that
+            --   depends on the parameters, and the gadget's name gone.  `callBinders` is still
+            --   needed — the obligations re-emitted at this site must be read with the formals
+            --   bound, which is a fact about the CHECK, not about the representation.
             .ok (QECProg.call nm.trim args,
                  noteTabs ln args
                    { st with

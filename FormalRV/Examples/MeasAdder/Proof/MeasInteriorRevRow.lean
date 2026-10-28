@@ -529,22 +529,20 @@ theorem gidneyMeasInteriorRev_row_is_satisfiable (F : Nat) :
     (mIntRev_lower 9 0 1 8)
 
 
-/-! ### §14j The `requires` of this block — and the defect it used to carry
+/-! ### §14j The `requires` of this block
 
-`6605c469` added a record-band separation conjunct to the reverse-sweep blocks —
-`gidneyMeasLastRev` (`3*i + 3 ≤ cb`), `gidneyMeasFirstRev` (`5 ≤ cb`), `measANDNRelease`
-(`anc < s`).  **`gidneyMeasInteriorRev` was reported as having been missed**, on the strength of a
-three-conjunct `requires` read out of a STALE `.olean` (`prog-edit-does-not-invalidate-the-olean`:
-a `.prog` edit does not rebuild the module that parses it, so a row developed against an old image
-reads an old `requires`).  That report is WRONG about the file as it stands, and the pin below is
-how it stays refuted: the parse carries `3*i + 5 ≤ cb` as its FOURTH conjunct, and that conjunct is
-EXACTLY the `hCB` hypothesis §14h assumes.
+The reverse-sweep blocks carry a record-band separation conjunct — `gidneyMeasLastRev`
+(`3*i + 3 ≤ cb`), `gidneyMeasFirstRev` (`5 ≤ cb`), `measANDNRelease` (`anc < s`) — and so does
+`gidneyMeasInteriorRev`: the parse carries `3*i + 5 ≤ cb` as its FOURTH conjunct, and that
+conjunct is EXACTLY the `hCB` hypothesis §14h assumes.  A `requires` read out of a stale `.olean`
+can disagree with the file (`prog-edit-does-not-invalidate-the-olean`: a `.prog` edit does not
+rebuild the module that parses it); the pin below checks the parse itself.
 
 ⇒ the row assumes nothing the block does not promise, so a `specSat`-level composition — which
 DOES read `requires`, unlike `specTriple` — can discharge it.
 
-THE PIN IS A `rfl` ON THE PARSE.  If the conjunct is ever dropped again this goes RED, which is
-the only durable form the observation can take: at `cb = 3*(i+1)+1` the record write would land on
+THE PIN IS A `rfl` ON THE PARSE.  If the conjunct is dropped this goes RED, which is the only
+durable form the observation can take: at `cb = 3*(i+1)+1` the record write would land on
 a wire the gadget's first `CX` has just written, the fixup would be selected by a DATA bit rather
 than by the outcome, and both the `ensures` and the release would fail on the general input. -/
 

@@ -91,9 +91,8 @@ theorem lower_seq_inv {dim : Nat} (aenv : ArrEnv) {a b : Circ} {envL : VarEnv} {
 
 /-- **THE GUARD WIRE IS NOT SHIFTED BY `off`.**  `Circ.toBaseCom`'s `.cif` arm reads
     `c.eval envL aenv` RAW (`GateLangLower.lean`), matching `Circ.runAt`, which reads the classical
-    store at the unshifted index.  This inversion used to say `off + e.eval …`; that was true only
-    while `cif` guarded on the *qubit* it had measured.  Now the guard is a RECORD slot and records
-    live in one flat index space starting at 0. -/
+    store at the unshifted index.  The guard is a RECORD slot, and records live in one flat index
+    space starting at 0, so no `off +` applies. -/
 theorem lower_cif_inv {dim : Nat} (aenv : ArrEnv) {e : GExpr} {b : Circ} {envL : VarEnv}
     {off : Nat} {C : BaseCom dim} (h : (Circ.cif e b).toBaseCom aenv dim envL off = some C) :
     ∃ Cb : BaseCom dim, b.toBaseCom aenv dim envL off = some Cb

@@ -48,7 +48,7 @@ def defenvOf (src : String) : Except String DefEnv := do
   let f ← parseSpecFile src
   return f.defenv
 
-/-- `qparmspec_def name from "FormalRV/QParamSpec/QParam/Shor.prog" for "shor"` — declare `name : SpecBlock` as the
+/-- `qparmspec_def name from "FormalRV/Examples/Shor/Shor.prog" for "shor"` — declare `name : SpecBlock` as the
     PARSE of that file's `spec shor:` block.
 
     The whole block, not just `requires`: `assumes`, `ensures`, `outcomes` and `resource` are

@@ -16,8 +16,7 @@ open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 
 /-! ## Circuit-equivalence theorems (translation of SQIR Equivalences.v)
 
-    All proofs depend on `pad_u_mul_pad_u` (currently sorried). Once that
-    helper is filled, these become unconditionally true. -/
+    All proofs depend on `pad_u_mul_pad_u` (`GateMatricesAndPadding`). -/
 
 open BaseUCom in
 /-- `uc_eval (X q) = 0` when q is out of dim range. SQIR `X_ill_typed`. -/

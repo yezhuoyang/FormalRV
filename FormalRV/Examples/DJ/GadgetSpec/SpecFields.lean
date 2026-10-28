@@ -71,10 +71,10 @@ def djRec (env : VarEnv) : Nat := (GExpr.var "rec").eval env []
 /-- **THE BASE OF THE RECORD BAND, ON THE DEVICE.**  Record slot `i` is the physical wire
     `djRecBase env + i` — the surface's `measure i -> c[i]` resolved against `q: rec + n`.
 
-    Every claim in this file that used to read `djRec env + i` reads `djRecBase env + i` now.
-    The move is an OFFSET, not a mechanism: `recBandAssign`, `recBand_minusAt`, `recStep`,
-    `probAllRecordsZero` and `sched_recordBand` all take the band base as a PARAMETER and are
-    untouched; only what DJ passes for it changed. -/
+    Every claim in this file about a record wire reads `djRecBase env + i`, not `djRec env + i`.
+    The difference is an OFFSET, not a mechanism: `recBandAssign`, `recBand_minusAt`, `recStep`,
+    `probAllRecordsZero` and `sched_recordBand` all take the band base as a PARAMETER; only what
+    DJ passes for it differs. -/
 def djRecBase (env : VarEnv) : Nat := djRec env + djN env
 
 /-- Elaboration fuel.  A CONSTANT, and that is a claim: `Circ.instantiate` unrolls a loop at ONE
@@ -627,11 +627,11 @@ structure DJObligations : Prop where
   /-- `GadgetSpec.loopsLive`.  SEE `§9`: as the record states it, this field is VACUOUS. -/
   loopsLive : ∀ (dim : Nat) (env : VarEnv), dj_W dim env →
     loopsRun [] env (elabAt djGenv [] (djFuel env) env djProg) = true
-  /-- **THE REPAIR, AND IT IS AN EXTRA OBLIGATION THIS LANE TAKES ON.**  The loop-liveness guard
-      on the SOURCE program, where the loops still exist.  `§9` proves the record's own field
-      cannot do this job.
+  /-- **AN EXTRA OBLIGATION, ON THE SOURCE PROGRAM.**  The loop-liveness guard on the SOURCE
+      program, where the loops still exist.  `§9` proves the record's own field cannot do this
+      job.
 
-      The repair is partial.  `loopsRun` has no `.call` arm, so it falls through to
+      This guard is partial.  `loopsRun` has no `.call` arm, so it falls through to
       `| _, _ => true`: this field sees the three loops of `djProg` and is blind to `djOracle`'s
       own `forRange i ∈ [0, n)` (`Oracles.lean`), which lives behind `gc "djOracle"`.  It is `W1`
       (`0 < n`) that excludes the oracle's zero-trip point, not this field.  The `.call` blindness
@@ -656,7 +656,7 @@ structure DJObligations : Prop where
   -- field here in the first draft.  It is now `dj_promise` (§1), PROVED, so it is a hypothesis of
   -- nothing.  Removing a discharged obligation is the only kind of shrinkage this ledger allows.
 
-/-- **THE DELIVERABLE.**  `FormalRV/QParamSpec/SPECS.md` §1, as an inhabitant of the spec record —
+/-- **The Deutsch–Jozsa specification**, as an inhabitant of the spec record —
     modulo exactly the obligations listed above, and nothing else.
 
     Every one of the five categories is a FIELD here.  Delete any line and this does not compile;
@@ -825,9 +825,8 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
               == Circ.cost (envAt p.1 p.2 (p.1+1)) [] (djElab (envAt p.1 p.2 (p.1+1)))))
 
 -- `dj_R_depth`, at twelve parameter points, INCLUDING both branches of the `p = 0` split.
--- ONE LAYER SHALLOWER THAN BEFORE (`p + 6` → `p + 5`, and `5` → `4` at `p = 0`), for the same
--- reason the Clifford count fell: the release no longer has a `CX` layer between the measurement
--- and the reset.  Re-measured at six points, not adjusted: popCount 0,1,3,6 ↦ depth 4,6,8,11.
+-- The release has no `CX` layer between the measurement and the reset, so the depth is `p + 5`
+-- (and `4` at `p = 0`): popCount 0,1,3,6 ↦ depth 4,6,8,11.
 #guard rep "R depth = p + 5 (p > 0) / 4 (p = 0)"
   ([(1,1),(2,1),(3,1),(3,7),(4,15),(3,0),(5,0),(4,5),(5,16),(6,63),(2,2),(1,0)].all
     (fun p =>
@@ -885,7 +884,7 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 #verify_clean FormalRV.Examples.DJ.Spec.djEnvConstant_params
 #verify_clean FormalRV.Examples.DJ.Spec.dj_W_is_satisfiable
 #verify_clean FormalRV.Examples.DJ.Spec.dj_decides_constancy
--- the two that tie this file to `programs/DJLegacy.prog`'s `spec program:` block
+-- the two that tie this file to `FormalRV/Examples/DJ/DJLegacy.prog`'s `spec program:` block
 #verify_clean FormalRV.Examples.DJ.Spec.dj_W_eq
 #verify_clean FormalRV.Examples.DJ.Spec.djEnvOverflow_violates_dj_W
 #verify_clean FormalRV.Examples.DJ.Spec.djEnvOverflow_violates_exactly_W5

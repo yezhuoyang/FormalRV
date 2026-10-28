@@ -117,8 +117,7 @@ Why each field is necessary, and why there are no others:
   recoverable and could be omitted; a `[[4350, 1224, 20]]` block holds 1,224 and it is not.
 * `kind` — the Pauli type of THIS factor.  A single axis for the whole merge cannot express a mixed
   product, and Cain–Xu's entire instruction set is mixed: every PPM is `Z̄_i P̄` with `P̄` an
-  arbitrary logical Pauli on another block (main.tex:444).  `QEC/Parametric/CssAxis.lean` §5 records
-  the same limitation from the surface-code side ("a MIXED product … is still not expressible").
+  arbitrary logical Pauli on another block (main.tex:444).
 
 **Nothing about a code family appears here.**  No distance, no weight, no ancilla law, no rate.  The
 syntax says WHICH logical operator is measured; how much that costs, and whether the merged object
@@ -266,38 +265,32 @@ inductive QECStmt where
 
   A `|T⟩` or `|CCZ⟩` does not appear from nowhere: a factory occupies qubits and emits at a finite
   rate, so consuming one is a REQUEST on a system resource exactly as routing is.  Without this node
-  the magic demand of a program is invisible at this layer and no audit can charge it — which was
-  the state of affairs before, recorded in `Audit`'s header and now repaired. -/
+  the magic demand of a program is invisible at this layer and no audit can charge it. -/
   | magic (kind : MagicKind) (count : IdxExpr) (dst : Option Band := none)
   /-- **THE PAULI FRAME UPDATE.**  APPENDED AT THE END OF THE INDUCTIVE, NEVER IN THE MIDDLE:
   inserting a constructor shifts the indices of everything after it, and a module compiled against
   the older inductive then MISREADS one constructor as its neighbour.
 
-  **WHY THIS ARM HAD TO EXIST, MEASURED.**  The frame statement count across the three layers
-  was `.qppm` **2978** → `.qec` **0** → `.sysprog` **2291**.  A Pauli-frame update costs zero
-  physical operations, which is why this layer refused it — and that argument is right about COST
-  and wrong about INFORMATION.  With no frame arm the `.sysprog`'s 2291 `pauliFrameUpdate` lines
-  are not derivable from their own source: they were manufactured by the emitter from data the
-  `.qec` did not contain.
+  **WHY THIS ARM EXISTS.**  A Pauli-frame update costs zero physical operations, but it carries
+  INFORMATION: with no frame arm the `.sysprog`'s `pauliFrameUpdate` lines would not be derivable
+  from their own source — the emitter would manufacture them from data the `.qec` does not contain.
 
-  It still costs ZERO in every `Kernel/Resource.lean` column — see `progCycles` etc., where it
+  It costs ZERO in every `Kernel/Resource.lean` column — see `progCycles` etc., where it
   is charged exactly as `skip` is.  What it carries is the OUTCOME SIGN: a measurement result must
   be XOR'd with the symplectic commutation parity of the live frame with the measured product, and
   dropping the frame makes every downstream outcome bit wrong by a sign with no error anywhere.
 
-  The layer ABOVE has `QecStmtS.frameUpd`; the layer BELOW has `SysOpKind.pauliFrameUpdate`.  Only
-  this one lacked it. -/
+  The layer ABOVE has `QecStmtS.frameUpd`; the layer BELOW has `SysOpKind.pauliFrameUpdate`. -/
   | frameUpd (tgt : LTarget)
   /-- A frame update conditioned on the XOR-parity of earlier outcome slots — the image of
-  `.qppm`'s `when c[e]: frame P`.  803 of the corpus's 880 `when` bodies are frame-only, and every
-  one of them erased to `.skip` before this arm existed. -/
+  `.qppm`'s `when c[e]: frame P`.  803 of the corpus's 880 `when` bodies are frame-only. -/
   | condFrame (sel : List IdxExpr) (tgt : LTarget)
   /-- **A PARAMETRIC ROTATION `e^{∓i(π/2^exp)·axis}`, KEPT AS AN INSTRUCTION.**
 
-  IT USED TO BE DECOMPOSED to `alloc; magic; free`, with the angle, the axis and the classical
-  synthesis band dropped and counted.  A rotation at SYMBOLIC depth has no fixed Clifford+T
-  sequence — that is the entire reason `ppmRot` exists one layer up — so the exponent IS the
-  instruction, and decomposing it discards the only thing that says which rotation this is.
+  A rotation at SYMBOLIC depth has no fixed Clifford+T sequence — that is the entire reason
+  `ppmRot` exists one layer up — so the exponent IS the instruction.  Decomposing it to
+  `alloc; magic; free` would drop the angle, the axis and the classical synthesis band, the only
+  things that say which rotation this is.
 
   WHAT THIS LAYER ADDS IS `rounds`, AND IT COMES FROM THE DECLARED CODE.  The source names its
   magic count and its two bands; it cannot name the round count, because that is a property of the

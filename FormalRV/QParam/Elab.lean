@@ -258,7 +258,7 @@ theorem elab_call_idM {n : String} {d : GadgetDef}
 
 /-- **A PLACED CALL INLINES ITS PLACED BODY.** When the map is non-trivial and `Circ.place`
     succeeds, elaboration continues on the placed term — the placement has been REALISED as wire
-    indices and no longer exists as a field. -/
+    indices and does not exist as a field. -/
 theorem elab_call_placed {n : String} {d : GadgetDef}
     (h : genv.find n = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = false) {b : Circ}

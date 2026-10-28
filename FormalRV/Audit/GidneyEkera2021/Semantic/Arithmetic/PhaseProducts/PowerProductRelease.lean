@@ -77,7 +77,7 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 /-! ## §R0 The block, bound — the artifact, never a draft and never a hand-built `SpecBlock` -/
 
 /-- THE TWO PAPERS' TRANSCRIPTIONS ARE THE SAME `Circ`.  `pprBody` is GE2021's pinned parse
-(`Resource/Chain.lean`), `ppRelBody` is Gidney-25's; they are DEFINITIONALLY equal, which is what
+(`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`), `ppRelBody` is Gidney-25's; they are DEFINITIONALLY equal, which is what
 lets §R1 reuse `Gidney2025.Semantic.PPReleaseLowering` instead of re-deriving it. -/
 theorem pprBody_eq_ppRelBody (K A P CB : GExpr) : pprBody K A P CB = ppRelBody K A P CB := rfl
 
@@ -375,7 +375,7 @@ theorem relAct_clears_pp_at_every_k (a addrBase ppBase addr w : Nat)
 
 /-! ## §R6 The resource column — from the same parsed block
 
-`powerProductRelease_elab_cost` (`Resource/Chain.lean`) already prices the artifact's own
+`powerProductRelease_elab_cost` (`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`) prices the artifact's own
 `Circ.call` at `ppReleaseCost k = { cliff := 5*(2^k - k - 1) + k + 1, meas := 2^k - k - 1 }` with
 NO hypothesis on `k`.  What was missing was the other half: that the block's `resource` line
 DENOTES those numbers. -/

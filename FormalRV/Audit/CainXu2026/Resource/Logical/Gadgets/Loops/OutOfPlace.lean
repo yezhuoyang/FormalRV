@@ -47,10 +47,10 @@ DIFFERENT EXPRESSIONS OF THE SAME NUMBER.**  Draper writes `5n − 3w(n) − 3�
 are `(n−1) + n + 1 + (n−1)` under ℕ monus.  The two agree only above zero, and the hypothesis is
 carried explicitly rather than hidden — `qclaOutOfPlace`'s own `requires 1 < n` supplies it.
 
-✅ AND THE `3n` / `3n − 1` DIVERGENCE A PREVIOUS LANE FLAGGED IS GONE, because THE CIRCUIT MOVED:
-both `qclaInitP` calls now run `1 ≤ i < n` (`qclaInitP(n − 1, qa + st, …)`) and Draper's own
-*"Set Z[0] ⊕= A[0]"* (`log-adder.tex:509`) is the single `CX(qa, qz)` in the body.  The line was
-never relaxed; `oopCliffD` still reads `3n − 1` and the column now MEETS it. -/
+The circuit's CX count is `3n − 1`, not `3n`: both `qclaInitP` calls run `1 ≤ i < n`
+(`qclaInitP(n − 1, qa + st, …)`) and Draper's own *"Set Z[0] ⊕= A[0]"* (`log-adder.tex:509`) is
+the single `CX(qa, qz)` in the body.  `oopCliffD` reads `3n − 1`, Draper's line unrelaxed, and the
+column meets it. -/
 
 /-! ### §16a The `*_defines` pins -/
 

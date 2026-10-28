@@ -176,9 +176,8 @@ theorem T1_gap_at_d3 :
 `verify_surgery_gadget = dimensions_consistent && tau_s_sufficient && merged_is_qldpc
 && merged_is_css && targets_logical_correctly`. The CSS conjunct rejects anticommuting merges;
 `targets_logical_correctly` is true by construction of `canonicalXSurgery` for ANY
-vector.  `QEC/Parametric/CssAxis.lean` proves this for the rotated surface code.  The
-prompt for this study asks whether the same trap exists for LP codes and requires the
-fix to be re-derived per family — §3 does that on `lpTiny = LP(A, A†)`,
+vector.  This section asks whether the same trap exists for LP codes and re-derives the
+fix for the family, on `lpTiny = LP(A, A†)`,
 `ℓ = 3`, `A = [1  x]`, i.e. `[[15, 3, ·]]`.
 
 The three targets below are the genuine X-logical, the all-zero vector, and a genuine

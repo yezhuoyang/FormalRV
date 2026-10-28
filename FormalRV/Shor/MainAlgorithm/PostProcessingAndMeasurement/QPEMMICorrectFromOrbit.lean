@@ -22,11 +22,11 @@ the orbit-state superposition shape
      (qpe_phase_state m (j_idx/r)) ⊗ (β j_idx)`
 
 for the joint output state, the QPE peak bound `≥ 4/(π²·r)` at outcome
-`s_closest m k r` follows. Closes the analytic half of the
-`QPE_MMI_correct` axiom; the remaining (semantic / circuit) half is
-showing that `Shor_final_state m n anc f` actually has this form,
-which requires the circuit semantics of `QPE_var` plus the modular
-multiplier's eigenstate spectrum (deferred to Phase 4).
+`s_closest m k r` follows. This is the analytic half of
+`QPE_MMI_correct`; the semantic / circuit half is showing that
+`Shor_final_state m n anc f` actually has this form, which needs the
+circuit semantics of `QPE_var` plus the modular multiplier's
+eigenstate spectrum (`FormalRV/Shor/PostQFT/PostQFTCompletion.lean`).
 
 Kernel-clean: depends on `prob_partial_meas_qpe_orth_sum` (the
 `(1/r)`-factored partial-meas bridge), `qpe_prob_at_s_closest_ge`
@@ -82,10 +82,8 @@ the state-equality form of `QPE_MMI_correct_from_orbit`. Given an
 type and an equality hypothesis showing that this state is exactly
 the orbit-superposition form, the QPE peak bound follows.
 
-This is the cleanest "factor the QPE_MMI_correct axiom through a
-state-equality hypothesis" theorem. To recover the public
-`QPE_MMI_correct` shape, the remaining work is a separate equality
-theorem:
+This factors `QPE_MMI_correct` through a state-equality hypothesis.
+The public `QPE_MMI_correct` shape needs a separate equality theorem:
 
   `Shor_final_state m n anc f = (orbit-superposition state)`
 
@@ -161,8 +159,8 @@ theorem QPE_MMI_correct_from_Shor_orbit_state
   exact QPE_MMI_correct_from_orbit_state_eq k h_k_lt h_r_pos h_s_lt
     β h_orth actual_state h_state
 
-/-- **`QPE_MMI_correct_assuming_orbit_factorization`**: the maximal closure of the QPE_MMI_correct
-axiom that this codebase currently supports.
+/-- **`QPE_MMI_correct_assuming_orbit_factorization`**: the QPE peak bound from a single
+existential hypothesis.
 
 Replaces the entire QPE semantic chain with a SINGLE existential
 hypothesis `h_orbit_exists`: "there exist orthonormal eigenstates β
@@ -175,22 +173,16 @@ follows from the kernel-clean conditional chain
 `qpe_prob_peak_bound`) — no axiom is needed downstream of the
 existential.
 
-**This theorem cannot replace the `QPE_MMI_correct` axiom directly**
-because the existential `h_orbit_exists` is genuinely deep: it
-unfolds into the modular-multiplier eigenstate construction +
-`QPE_var` circuit semantics, both Phase-4 obligations needing
-multi-file infrastructure that does not yet exist in
-`Framework.QuantumLib` (linearity of `uc_eval` over arbitrary state
-sums, partial-trace machinery, the spectral theorem for unitary
-matrices applied to the modular multiplier, etc.).
+**The existential `h_orbit_exists` is the deep part**: it unfolds into
+the modular-multiplier eigenstate construction + `QPE_var` circuit
+semantics.  `QPE_MMI_correct` (`FormalRV/Shor/PostQFT/PostQFTCompletion.lean`)
+discharges the QPE-semantics step through the LSB pipeline.
 
-What this theorem DOES accomplish:
+What this theorem accomplishes:
 - It witnesses that the analytic / counting / averaging content of
   `QPE_MMI_correct` is fully Lean-proved.
-- It pinpoints the EXACT remaining semantic obligation in a single
-  named existential hypothesis.
-- Replacing this single existential with a theorem-form derivation
-  (the Phase-4 work) is sufficient to close the entire QPE chain.
+- It isolates the semantic obligation in a single named existential
+  hypothesis.
 
 Kernel-clean: `[propext, Classical.choice, Quot.sound]` only. -/
 theorem QPE_MMI_correct_assuming_orbit_factorization

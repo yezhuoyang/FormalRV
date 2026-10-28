@@ -5,11 +5,8 @@ import FormalRV.QParamSpec.QParam.QParamMeaning
 -- NOT here — a row that re-derives them is building a second rail.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.Basis.AscProductBasis
--- §15's RELEASE row.  MEASURED BEFORE ADDING, because this tree counts builds in 40-minute
--- units: `ZeroAt` is ALREADY in scope through `Grover.lean` (which `Rail` pulls transitively), so
--- this import costs `MeasAdderClassical`, not the 4,700-line module.  The release calculus is
--- BUILT and must not be re-derived; `zeroAt_mzInto_cell` is its surface-syntax arm, and `mz` is
--- the corpus's first consumer of it.
+-- §15's RELEASE row.  The release calculus (`ZeroAt`) is BUILT and must not be re-derived;
+-- `zeroAt_mzInto_cell` is its surface-syntax arm, and `mz` is the corpus's first consumer of it.
 import FormalRV.Examples.MeasAdder.Ancilla
 -- for `controlled_Rz_acts_on_basis_correct` — `rungCell` (§14) is a CONTROLLED phase, and the
 -- lowering emits `BaseUCom.controlled_Rz` definitionally (`GateLangLower.lean:133`).

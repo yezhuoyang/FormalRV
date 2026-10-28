@@ -45,7 +45,7 @@ open FormalRV.System.SysProg
 
 /-- Cycles ONE magic-state teleportation holds its data wires: `d` rounds of merge plus the syscall
 round trip.  NOT the distillation latency — with a warm bank the state already exists, and
-charging the consumer for it is the double-count `ShorSchedule.blockCyclesF` used to make. -/
+charging the consumer for it would count the distillation twice. -/
 def holdCycles (d : Nat) : Nat := d + 2
 
 /-! ### The system-call cost model.

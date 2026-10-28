@@ -28,21 +28,21 @@ open FormalRV.Framework (Gate update)
 The data-preservation theorem uses the observation that updating a
 state at position `p` and then applying the gate is the same as
 applying the gate first and then updating at `p`, provided `p` is
-disjoint from the gate's support. This is exactly the L-2′ frame
-theorem. The state-builder reconstruction shows we can express
+disjoint from the gate's support. This is exactly the q_start-parametric
+frame theorem (`ParametricSelectedAddFrame`). The state-builder reconstruction shows we can express
 `gidneyComputeInput bits x acc` as the underlying `cuccaro_input_F`
 base with successive data-position updates — but we don't actually
 need this; the direct evaluation at q for the gate's output state
-follows from a single application of L-2′. -/
+follows from a single application of that frame theorem. -/
 
-/-- **PRIMARY L-3′ THEOREM: data-position preservation under the
+/-- **Primary theorem: data-position preservation under the
 shifted-workspace selected-add gate.**
 
 At any data position `q < bits` other than the active window
 controls `gidneyB0Idx bits k` and `gidneyB1Idx bits k`, the gate
 preserves the value of `gidneyComputeInput bits x acc q`.
 
-The proof is a single application of the L-2′ data-position frame
+The proof is a single application of the data-position frame
 theorem (`toyWindow2SelectedAddGate_qstart_commute_update_data_disjoint`)
 applied to the difference between the input state and a "zeroed at
 q" state. -/
@@ -60,7 +60,7 @@ theorem toyWindow2SelectedAddGate_qstart_preserves_data_at_disjoint
       = gidneyComputeInput bits x acc q := by
   -- Strategy: express gidneyComputeInput as
   --   update (substateWithQReplaced) q (gidneyComputeInput bits x acc q)
-  -- Then apply L-2′ to commute the gate past the outer update, since
+  -- Then apply the frame theorem to commute the gate past the outer update, since
   -- q is disjoint from b0Idx, b1Idx, flagPos.
   -- The update commutes through the gate; reading at q gives the
   -- assigned value, which is the original gidneyComputeInput value at q.
@@ -103,23 +103,23 @@ theorem toyWindow2SelectedAddGate_qstart_preserves_data_outside_window
   exact toyWindow2SelectedAddGate_qstart_preserves_data_at_disjoint
     bits N a k acc x q hwin hq hq_ne_b0 hq_ne_b1
 
-/-! ## Phase R7d^xxix-L-3.5′ — q_start controlled-mod-add preservation
+/-! ## q_start controlled-mod-add preservation
 
-This phase closes the q_start-parametric **frame-based**
+This section closes the q_start-parametric **frame-based**
 preservation theorem for the controlled mod-add gate
 `sqir_style_controlledModAddConst_gate bits q_start N c controlIdx
 flagPos`.
 
 **Scope**: positions OUTSIDE the gate's working set are proven
-preserved (a strict subset of "full no-op when control is false",
-but the workspace/control/flagPos preservation requires the FULL
-clean theorem at q_start which is multi-tick effort).
+preserved (a strict subset of "full no-op when control is false";
+the workspace/control/flagPos preservation requires the FULL
+clean theorem at q_start).
 
-**Why the FULL state preservation is deferred**:
+**Why the FULL state preservation is not proved in this section**:
 - The q_start = 2 clean theorem
   (`sqir_style_controlledModAddConst_gate_clean`) bakes in
   q_start = 2 AND flagPos = 1 throughout its multi-stage proof
-  (deliverables A through G, each ~50-200 lines, in
+  (stages A through G, each ~50-200 lines, in
   `CuccaroSQIRDirtyFlag.lean`).
 - The `ControlledModAdd.clean_*` projections used by
   `mod_add_state_eq_when_control_false_on_Case3Input` extract from
@@ -127,12 +127,12 @@ clean theorem at q_start which is multi-tick effort).
   bits without a parallel clean theorem.
 - Porting clean to parametric q_start requires touching the entire
   `sqir_style_controlledModAddConst_gate_clean` proof chain,
-  redoing each deliverable.
+  redoing each stage.
 
-**What L-3.5′ achieves**: the FRAME-based preservation gives us
+**What this section gives**: the FRAME-based preservation,
 "the gate preserves any state at positions outside the workspace
-and outside control/flag positions". This is a clean, useful
-result that survives any future clean-theorem port. -/
+and outside control/flag positions". It does not depend on a
+q_start-parametric clean theorem. -/
 
 /-- **q_start frame preservation: gate preserves state at any single
 position disjoint from its working set.** Direct consequence of the
@@ -228,14 +228,13 @@ theorem sqir_style_controlledModAddConst_gate_qstart_zero_noop
   rw [if_pos rfl]
   exact Gate.applyNat_I s
 
-/-! ## Phase R7d^xxix-L-3.6′ — Architecture D control=false target-decode
+/-! ## Architecture D control=false target-decode
 
-The L-3.6′ tick ported the control=false target-decode of the
-controlled mod-add candidate from q_start = 2 + flagPos = 1 to
-parametric q_start + flagPos (see `BQAlgo/CuccaroSQIRDirtyFlag.lean`
-for the chain of five ports).
+The control=false target-decode of the controlled mod-add candidate
+is parametric in q_start + flagPos
+(`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag.lean`).
 
-This section specializes the new ported theorem to Architecture D
+This section specializes that theorem to Architecture D
 (q_start = bits, flagPos = gidneyFlagPos bits). The specialization
 is the FIRST architectural-correctness theorem for the Gidney-style
 layout: it shows that when the control bit is false, the mod-add
@@ -288,7 +287,7 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode_control_false_g
     hbits hN_pos hN hN2 hc_pos hc hx h_ctrl_out h_flag_out
     (gidneyFlagPos'_ne_gidneyFlagPos bits)
 
-/-- **R7d^xxix-L-3.7′ Gidney specialization (workspace bundle,
+/-- **Gidney specialization (workspace bundle,
 control=false).**  The Architecture-D controlled mod-add (external
 control = `gidneyFlagPos' bits`, internal flagPos = `gidneyFlagPos
 bits`) preserves the four workspace conjuncts after applying to the
@@ -337,7 +336,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_false_gidne
     hbits hN_pos hN hN2 hc_pos hc hx h_ctrl_out h_flag_out
     (gidneyFlagPos'_ne_gidneyFlagPos bits)
 
-/-- **R7d^xxix-L-3.8′ Gidney specialization (clean bundle,
+/-- **Gidney specialization (clean bundle,
 control=false).**  The Architecture-D controlled mod-add (q_start =
 `bits`, internal flagPos = `gidneyFlagPos bits`, external controlIdx =
 `gidneyFlagPos' bits`) clean bundle for the control=false branch.

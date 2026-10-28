@@ -257,9 +257,8 @@ theorem lowersTo_groverDiffusion {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env
 every matrix in the product is extracted from `Circ.toBaseCom`'s own output by the shipped
 `comUnitary`.  §6.2 is the L1 CONSEQUENCE and inherits L1's one residual, `BandSpan`. -/
 
-/-- **§6.1 — THE THIRD, UNCLAIMED GAP OF `GroverIterate.lean`, CLOSED.**
-    `GroverIterate.lean` §6 residual 3: "nothing here says the PROGRAM's lowering IS these
-    matrices."  This says exactly that, with NO hypothesis about the matrices:
+/-- **§6.1 — the program's lowering is these matrices.**  This says exactly that, with NO
+    hypothesis about the matrices:
 
     * the program's OWN loop body `groverOracle ⨾ groverDiffusion` lowers to a measurement-free
       `BaseCom C`, and the shipped `comUnitary` extracts `U` from it;

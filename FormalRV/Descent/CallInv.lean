@@ -13,7 +13,7 @@ environment. The beta rule for an inlined call is proved constructor by construc
 `R_ForRangeDown`) and assembled as `beta_call` under ground substitutions and `beta_call_avoids` under
 capture-freedom. For `inv`, `revRots` reverses a rotation list and flips each sign, and `revRots_denote`
 proves it denotes the inverse. `Circ.rotsI?` re-gives the recursive arms of `Circ.rots?` and agrees with it
-on call-free programs (`rotsI?_eq_rots?`); the `Circ` AST no longer has an `inv` node (a reversed gadget
+on call-free programs (`rotsI?_eq_rots?`); the `Circ` AST has no `inv` node (a reversed gadget
 is a `Circ.callRev` call), so `rotsI?` adds no arm of its own.
 
 ## Structure
@@ -269,15 +269,15 @@ theorem find_spec {genv : GadgetEnv} {n : String} {d : GadgetDef} (h : genv.find
   have := List.find?_some h
   simpa using this
 
-/-! ### §1c-0.  The two guards the descent needs since `expand1` gained placement and direction.
+/-! ### §1c-0.  The two guards the descent needs, given `expand1`'s placement and direction.
 
-`Circ.expand1`'s call arm (`GateLang.lean` `Circ.expand1`) is no longer "find `n`, substitute":
+`Circ.expand1`'s call arm (`GateLang.lean` `Circ.expand1`) is not just "find `n`, substitute":
   * it looks up `dropRev n` when `n` carries the reversal marker (`isRev n`), and reverses the body;
   * at a NON-identity placement it returns `(Circ.place m body).getD (.call …)` — and when `place`
     REFUSES (e.g. a body containing a `prim`) the call comes back UNCHANGED, so `callNames` is still
     `[n]` and the rank ceiling does NOT drop.
 Both make the descent step FALSE without a hypothesis (a gadget literally named `!rev!g` with no
-`g`; a `shift`-placed call to a `prim` body).  The repair is therefore two STATED guards:
+`g`; a `shift`-placed call to a `prim` body).  So the descent takes two STATED guards:
 `callsIdM` (every call carries the identity placement — on the program and on every gadget body)
 and "no gadget NAME carries the reversal marker" (`!` is not a surface identifier character, so
 every parsed library satisfies it).  Every real use discharges both by `decide`. -/

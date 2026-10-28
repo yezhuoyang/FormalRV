@@ -330,7 +330,7 @@ theorem prefix_succ (F : Nat) (c : Ctx) (j : Nat) :
 
 /-- No prefix inequality is assumed: it follows from the parsed lookup expression.  The member's
 accumulator `acc0 < trunc` (the row's amplitude binder `Σ acc0 < trunc`) supplies `0 < trunc`, which
-the arithmetic guard `Mtrunc(modN, shT) ≤ trunc` alone no longer implies. -/
+the arithmetic guard `Mtrunc(modN, shT) ≤ trunc` alone does not imply. -/
 theorem step_requires_of_source_prefix (F : Nat) (c : Ctx) (v : String → Nat) (j : Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
     (hr : SProp'.holds gDefs (F + 1) c gL4Req.requires) (hj : j < v "W4")

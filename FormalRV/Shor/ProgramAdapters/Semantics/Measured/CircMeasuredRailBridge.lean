@@ -106,9 +106,9 @@ theorem c_eval_meas_pureOf (dim n : Nat) (hn : n < dim) (A B : BaseCom dim) (f :
 whole measured column tractable: a `Com.meas` with two `cskip` branches is semantically invisible on
 computational-basis inputs.
 
-NOTE what this is now about.  `Circ.measure` NO LONGER lowers to this shape — its `|1⟩` branch is
-the record write `embedU (X c)` (see §3b).  A two-`cskip` measurement still occurs inside `Com`, and
-this is still the fact about it, but it is no longer the image of a `Circ` constructor. -/
+Note what this is about.  `Circ.measure` does not lower to this shape — its `|1⟩` branch is the
+record write `embedU (X c)` (see §3b).  A two-`cskip` measurement occurs inside `Com`, and this is
+the fact about it, but it is not the image of a `Circ` constructor. -/
 theorem measure_pureOf (dim n : Nat) (hn : n < dim) (f : Nat → Bool) :
     c_eval (FormalRV.Framework.BaseCom.measure n : BaseCom dim) (pureOf dim f) = pureOf dim f := by
   show c_eval (Com.meas n Com.cskip Com.cskip) (pureOf dim f) = _
@@ -260,10 +260,10 @@ theorem mzChan_pureOf (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
 This is the primitive `mxDescending`, `gidneyModAddBack`'s flag release and the measured adder's
 carry release are all made of.
 
-CLAIM RESTATED: the offset argument is GONE (it was `∀ off`).  `Circ.mz` aliases its record slot
-to its qubit index, and the lowering no longer shifts record slots, so at `off ≠ 0` the two are
-different wires and the clearing claim is false — see the next two theorems.  Every measurement in
-the frozen tree lowers at `off = 0`, so nothing that used this loses coverage. -/
+The claim is at `off = 0`, not `∀ off`.  `Circ.mz` aliases its record slot to its qubit index,
+and the lowering does not shift record slots, so at `off ≠ 0` the two are different wires and the
+clearing claim is false — see the next two theorems.  Every measurement in the frozen tree lowers
+at `off = 0`, so `off = 0` covers every use. -/
 theorem mz_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (q : GExpr)
     (hq : q.eval env aenv < dim) (f : Nat → Bool) :
     ∃ C : BaseCom dim, (Circ.mz q).toBaseCom aenv dim env 0 = some C
@@ -351,7 +351,7 @@ eigenstate of the measured observable, so one projector is the identity and the 
 superposition both projectors act nontrivially and the channel genuinely MIXES — the output is no
 longer pure, and no statement of the form `c_eval C ρ = pureOf dim f'` can hold.  Any extension to
 superpositions has to carry the coherence explicitly, which is what the `Finset`-indexed forms in
-`MeasuredLookupUncompute` and `GE2021/Unlookup/ReleaseJoin.lean` do instead. -/
+`MeasuredLookupUncompute` do instead. -/
 
 /-! ## §5. The weld kit — composing basis-state channels
 
@@ -828,8 +828,7 @@ is the form each of them needs.
 CLAIM RESTATED: "∀ offset" is GONE (§4).  The loop still holds at every environment and every
 index expression; it is the `off` argument, and only that, that is pinned to 0.
 
-The band hypothesis is **BOUNDED** (`k < hi − lo`), for the reason recorded in
-`Gidney2025/Program/DensityValue.lean` §7: an unbounded `∀ k, jf k < dim` is UNSATISFIABLE whenever
+The band hypothesis is **BOUNDED** (`k < hi − lo`), because an unbounded `∀ k, jf k < dim` is UNSATISFIABLE whenever
 the index grows with `k`, and a theorem carrying it is vacuous while still passing `#verify_clean`
 exactly like a real proof.  §6's and §11's `∀ k` forms happen to be harmless — their index counts
 DOWN through a truncated subtraction, so it is bounded by `base + stride*(W−1)` — but the shape must
@@ -887,7 +886,7 @@ theorem mxLoop_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
 GExpr the caller passed.  This is that loop's channel, with the caller's expressions abstracted into
 three evaluation hypotheses.
 
-⇒ The X-basis release is no longer a blocker for ANY caller: `gLoop3Step`, `gLoop4Step` and
+⇒ The X-basis release is not a blocker for ANY caller: `gLoop3Step`, `gLoop4Step` and
 `gUnloop3Step` each reach `mxDescending` at different expressions and all three are instances. -/
 theorem mxDescendingG_channel_clears (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (WE baseE strideE : GExpr) (W base stride : Nat)

@@ -695,8 +695,8 @@ theorem gResidual_holds (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
     wire, the table offsets, the record base, the dimension, and an ARBITRARY Nat-valued table —
     with the channel the REAL lowering of `Lookup.prog`'s own body.
 
-    still at `posStride = 1`: at `posStride > 1` the `ensures` leaves unnamed GAPS *inside* the
-    position band, and `Band.wires` no longer names `[posB, posB+W)`, so the statement itself
+    It is stated at `posStride = 1`: at `posStride > 1` the `ensures` leaves unnamed GAPS *inside*
+    the position band, and `Band.wires` does not name `[posB, posB+W)`, so the statement itself
     changes.  That is `SegCohAssemble` §10's own caveat and this file does not lift it. -/
 theorem lkSeg_row_at_a_general_separated_layout_holds :
     SegCohAssemble.lkSeg_row_at_a_general_separated_layout := by

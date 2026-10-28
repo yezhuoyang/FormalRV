@@ -55,9 +55,10 @@ and no case split on which summands coincide. -/
 
 /-- `Tr (bandMix dim cb m g) = 1` — the band mixture is normalised at every width.
 
-MOVED from `Audit/GidneyEkera2021/Semantic/UnlookPhaseup.lean:707` (namespace
-`…GidneyEkera2021.SemanticProof`), which is a LANE file above the rail; its one consumer,
-`slot_reads_half`, now reads it from here.  `grep` for the definition finds exactly one site. -/
+It lives here on the rail, not in a LANE file above it: its consumers
+(`Audit/GidneyEkera2021/Semantic/Lookup/UnlookPhaseup.lean`,
+`Audit/Semantic/Shared/Lookup/PhaseAction.lean`) read it from here.  `grep` for the definition
+finds exactly one site. -/
 theorem trace_bandMix (dim cb : Nat) : ∀ (m : Nat) (g : BasisFn),
     Matrix.trace (bandMix dim cb m g) = 1 := by
   intro m

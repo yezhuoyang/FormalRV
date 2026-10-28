@@ -67,26 +67,25 @@ theorem gidney_propagation_reverse_at_read_eq_interior_reverse
                 (by unfold carry_idx target_idx; omega))
             simpa [hjeq] using key
 
-/-- **Headline j ≥ 2 case** (Iter 208 STATED, sorried). For
+/-- **Headline j ≥ 2 case.** For
     j ∈ [2, n-1], target_idx j after full forward+CX+reverse equals
     sum_j. The relevant per-step is `interior_reverse(j-1)` which
     fires at cascade step (n-j+1).
 
-    Proof structure (pending):
+    Proof structure:
     - "High-position frame": earlier reverses (last_reverse(n-1) +
       interior_reverse(n-2), ..., interior_reverse(j)) all modify
       positions ≥ 3j+2 (= c_j minimum). They preserve interior_reverse(j-1)'s
       input positions ≤ 3j+1.
-    - Apply Iter 201's `gidney_interior_bit_reverse_computes_sum`
-      with hypotheses verified from post-CX (Iter 189).
+    - Apply `gidney_interior_bit_reverse_computes_sum`
+      with hypotheses verified from post-CX.
     - "Low-position frame": later reverses (interior_reverse(j-2),
       ..., first_reverse) all modify positions ≤ 3j-2. They preserve
       target_idx j = 3j+1.
     - Conclude full_reverse n f (target_idx j) = sum_j.
 
-    Estimated 60-100 lines for the structural framing. The per-step
-    computes_sum + frame conditions are mechanical mirror of the
-    forward cascade pipeline (Iter 175-181). -/
+    The per-step computes_sum + frame conditions mirror the forward
+    cascade pipeline. -/
 theorem gidney_classical_action_with_reverse_target_geq_2
     (n a b : Nat) (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n)
     (j : Nat) (hj : 2 ≤ j) (hjn : j < n) :
@@ -219,11 +218,10 @@ theorem gidney_classical_action_with_reverse_read_geq_2
   cases a.testBit j <;>
     cases (Adder.carry false j a.testBit b.testBit) <;> rfl
 
-/-- **HEADLINE: TODO_gidney_classical_action_with_reverse PROVEN**
-    (Iter 208 ASSEMBLY, modulo Iter 208's j ≥ 2 sorry). Combines:
-    - Iter 202: j=0 case PARAMETRIC.
-    - Iter 207: j=1 case PARAMETRIC over n.
-    - Iter 208: TODO_..._target_geq_2 for j ∈ [2, n-1] (sorried). -/
+/-- **HEADLINE: `gidney_classical_action_with_reverse`, assembled.** Combines:
+    - the j=0 case, PARAMETRIC;
+    - the j=1 case, PARAMETRIC over n;
+    - `gidney_classical_action_with_reverse_target_geq_2` for j ∈ [2, n-1]. -/
 theorem gidney_classical_action_with_reverse_assembled
     (n a b : Nat) (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n) :
     ∀ i, i < n →
@@ -385,7 +383,7 @@ example :
     theorem `tcount_gidney_adder_full_faithful_no_measurement` (= 14n)
     is instantiated at the RSA-2048 max adder size q_A = 33. -/
 
-/-- **RSA-2048 adder T-count = 462** (Iter 262). For the maximum adder
+/-- **RSA-2048 adder T-count = 462.** For the maximum adder
     size in the RSA-2048 Shor's circuit (q_A = 33, qianxu p. 22),
     `tcount (gidney_adder_full_faithful_no_measurement 33) = 14·33 = 462`.
 
@@ -396,8 +394,7 @@ example : tcount (gidney_adder_full_faithful_no_measurement 33) = 462 :=
   tcount_gidney_adder_full_faithful_no_measurement 31
 
 /-- **Bridge: verified parametric T-count matches the RSA-2048
-    paper-claim anchor** (Iter 263). Closes the review's paper-claim-first
-    discipline (CLAUDE.md): the gate-faithful adder's T-count at q_A=33
+    paper-claim anchor.** The gate-faithful adder's T-count at q_A=33
     matches the `gidney_adder_RSA2048_T_count_verified` paper-claim
     constant in `PaperClaims.lean`. -/
 example :

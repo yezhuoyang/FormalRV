@@ -29,7 +29,7 @@ def productWires (P : PauliProduct) : List IdxExpr := P.map (fun f => wireOf f.q
 
 /-- The seam boundary type a product is measured along.  A product must be single-kind to be one
 CSS surgery; `PKind.z` is the default for the empty product.  (Mixed products are rejected upstream
-by `Lower.suppOrFail`; see `CssAxis.lean` §5 for why one orientation per merge is a real limit.) -/
+by `Lower.suppOrFail`; one orientation per merge is a real limit.) -/
 def productAxis : PauliProduct → PKind
   | [] => PKind.z
   | f :: _ => f.kind

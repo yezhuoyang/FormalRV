@@ -18,8 +18,7 @@ These two private lemmas establish that `s_closest m k r / 2^m` is a
 sufficiently-close rational approximation of `k / r` to satisfy
 Khinchin's hypothesis (`Real.exists_convs_eq_rat`), which would then
 let us conclude `k/r` is a convergent of `s_closest / 2^m`. The
-remaining work (slices 2, 3 per `notes/sqir-shor-axiom-closure.md`)
-is bridging our `def ContinuedFraction` to mathlib's
+remaining work is bridging our `def ContinuedFraction` to mathlib's
 `Real.convergent` / `GenContFract.of`. -/
 
 /-- `s_closest m k r / 2^m` is within `1/(2·2^m)` of `k/r`.

@@ -56,13 +56,14 @@ def unary_lookup_n_qubits (n_addr n_word : Nat) : Nat :=
 
 /-! ## Stub: unary lookup gate sequence
 
-    Fig. 4(b) shows a cascade of Toffolis and CNOTs. The exact gate
-    sequence per address bit is the next concrete deliverable.
-    For Iter 1 we land only the indexing infrastructure; future
-    iterations will populate the gate sequence and derive the
-    T-count.
+    Fig. 4(b) shows a cascade of Toffolis and CNOTs. `unary_lookup_stub`
+    below is an empty placeholder; the gate sequence is built from the
+    prefix-AND cascade and CX layers below (`unary_lookup_iteration`,
+    `unary_lookup_multi_iteration`), and its T-count is derived in
+    `UnaryLookupGateDerivations` (`tcount_unary_lookup_iteration`,
+    `tcount_unary_lookup_multi_iteration`).
 
-    A schematic outline of the structure (to be encoded gate-by-gate):
+    A schematic outline of the structure:
     1. Build the unary "address-decoder" tree: cascade of CCXs writing
        AND-bits from (ctrl, address[i]) into ancilla register.
     2. Apply word-controlled CNOTs from each unary AND-bit onto the
@@ -74,7 +75,7 @@ def unary_lookup_n_qubits (n_addr n_word : Nat) : Nat :=
     qianxu p. 24 (`15·q_w/(k_p − 3) ≈ 71`) is exactly the formula
     relating these counts to the cycle cost. -/
 
-/-- Placeholder: the empty lookup (Iter 1 only encodes indexing). -/
+/-- Placeholder: the empty lookup (`Gate.I`, no gates). -/
 def unary_lookup_stub (_n_addr _n_word : Nat) : Gate := Gate.I
 
 /-! ## Prefix-AND cascade
@@ -368,8 +369,8 @@ def Lookup.address_and (ctrl : Bool) (addr : Nat) : Nat → Bool
   | 0     => ctrl
   | n + 1 => Lookup.address_and ctrl addr n && addr.testBit n
 
-/-- **Step-indexed prefix-AND cascade invariant** (Iter 219, analog of
-    Iter 175's `Gidney.propagation_step_invariant`).
+/-- **Step-indexed prefix-AND cascade invariant** (analog of
+    `Gidney.propagation_step_invariant`).
 
     After `k` steps of the prefix-AND cascade applied to a state where
     `f(ctrl_idx) = ctrl`, `f(address_idx i) = addr.testBit i`, and
@@ -532,12 +533,12 @@ def Lookup.multi_iteration_xor_value
     whose first `n` bits match the X-flipped pattern. Its bits are
     characterized by `Lookup.effective_addr_testBit`. -/
 
-/-- **Effective address Nat construction (Iter 253 reform via `Nat.lor`)**.
+/-- **Effective address Nat construction (via `Nat.lor`)**.
     Recursively builds a Nat whose i-th bit (for i < n) equals
     `xor (addr.testBit i) (decide (ulookup_address_idx i ∈ flips))`.
 
     Uses bitwise OR (`|||`) instead of addition. With OR, the testBit
-    characterization (Iter 254) is straightforward via `Nat.testBit_or`
+    characterization (`Lookup.effective_addr_testBit`) is straightforward via `Nat.testBit_or`
     and `Nat.testBit_two_pow`. -/
 def Lookup.effective_addr (addr : Nat) (flips : List Nat) : Nat → Nat
   | 0     => 0

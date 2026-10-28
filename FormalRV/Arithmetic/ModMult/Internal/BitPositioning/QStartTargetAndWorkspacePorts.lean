@@ -24,18 +24,18 @@ bridges behind it are `cuccaro_read_val_through_install_mult`,
 namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
-/-! ## R7d^xxix-L-3.15c — q_start-parametric target-through-install
-       bridge + step target-decode headline.
+/-! ## q_start-parametric target-through-install bridge + step
+       target decode.
 
 q_start-parametric counterparts of `cuccaro_target_val_through_install_mult`
-and the headline `modmult_step_target_decode`.  Uses the L-3.15a
-infrastructure (control-index facts, commute helper) and the L-3.15b
-install chain + bridge, plus the L-3.14′
+and `modmult_step_target_decode`.  Uses the q_start control-index facts
+and commute helper (`ControlIdxAndCommute`), the q_start install chain +
+bridge (`InstallBridgeAndTargetDecode`), and
 `sqir_style_controlledModAddConst_gate_clean_qstart`.
 
-This sub-tick closes the q_start chain at the modular-multiplier-step
+This section closes the q_start chain at the modular-multiplier-step
 target-decode layer.  Workspace preservation
-(`modmult_step_workspace_qstart`) is intentionally deferred. -/
+(`modmult_step_workspace_qstart`) is a later section of this file. -/
 
 /-- q_start-parametric: installing multiplier bits (other than the
 j-th) outside the Cuccaro workspace does not change the gate's decoded
@@ -76,16 +76,15 @@ theorem cuccaro_target_val_through_install_mult_qstart
             (mult_control_idx_qstart bits q_start k) (m.testBit k) _ h_out]
       exact ih
 
-/-- **R7d^xxix-L-3.15c HEADLINE: q_start-parametric one-step modular-
-multiplier target decode.**
+/-- **q_start-parametric one-step modular-multiplier target decode.**
 
 After applying `modmult_step_gate_qstart bits q_start N a j flagPos`
 to `mult_input_F_qstart bits q_start m acc`, the decoded target
 register equals `if m.testBit j then (acc + (a * 2^j) % N) % N else acc`.
 
-Port of `modmult_step_target_decode` (line 820).  Uses the L-3.14′
-`sqir_style_controlledModAddConst_gate_clean_qstart`, the L-3.15a
-control-index facts, and the L-3.15b install bridge + this tick's
+Port of `modmult_step_target_decode` (line 820).  Uses
+`sqir_style_controlledModAddConst_gate_clean_qstart`, the q_start
+control-index facts, and the q_start install bridge + this file's
 `_through_install_mult_qstart`.
 
 The `flagPos < q_start` hypothesis matches the hard-coded `flagPos = 1
@@ -103,13 +102,13 @@ theorem modmult_step_target_decode_qstart
           (mult_input_F_qstart bits q_start m acc))
       = if m.testBit j then (acc + (a * 2 ^ j) % N) % N else acc := by
   have hacc_lt : acc < 2 ^ bits := Nat.lt_of_lt_of_le hacc hN
-  -- Bridge mult_input_F_qstart to install over F_j (L-3.15b).
+  -- Bridge mult_input_F_qstart to install over F_j.
   rw [mult_input_F_eq_install_with_j_qstart bits q_start m acc j hj hacc_lt]
   unfold modmult_step_gate_qstart
-  -- Push gate through install (this tick's bridge).
+  -- Push gate through install (`_through_install_mult_qstart` above).
   rw [cuccaro_target_val_through_install_mult_qstart bits q_start m j N ((a * 2^j) % N)
         flagPos bits _ h_flag_lt_qstart]
-  -- Apply L-3.14′ gate_clean_qstart on the j-th-installed F.
+  -- Apply gate_clean_qstart on the j-th-installed F.
   have h_ctrl_out :
       mult_control_idx_qstart bits q_start j < q_start
         ∨ q_start + 2 * bits + 1 ≤ mult_control_idx_qstart bits q_start j :=
@@ -271,13 +270,12 @@ theorem modmult_step_workspace
   · rw [applyNat_modmult_through_install_at_j bits m j N ((a * 2^j) % N) bits]
     exact h_ctrl
 
-/-! ## R7d^xxix-L-3.15d — q_start-parametric step workspace
-       preservation.
+/-! ## q_start-parametric step workspace preservation.
 
 q_start-parametric counterparts of the three install-bridge helpers
 (`cuccaro_read_val_through_install_mult`, `applyNat_modmult_through_install_at_workspace`,
 `applyNat_modmult_through_install_at_j`) and the headline
-`modmult_step_workspace`.  Mirrors the L-3.15c structure but on
+`modmult_step_workspace`.  Mirrors the target-decode section's structure but on
 workspace conjuncts (read register, top carry, flag, control-bit
 preservation). -/
 
@@ -391,8 +389,8 @@ theorem applyNat_modmult_through_install_at_j_qstart
       rw [update_neq _ _ _ _ (Ne.symm h_ne_ctrl_j)]
       exact ih
 
-/-- **R7d^xxix-L-3.15d HEADLINE: q_start-parametric one-step
-modular-multiplier workspace preservation.**
+/-- **q_start-parametric one-step modular-multiplier workspace
+preservation.**
 
 After applying `modmult_step_gate_qstart` to
 `mult_input_F_qstart`:
@@ -453,15 +451,15 @@ theorem modmult_step_workspace_qstart
           bits _ h_flag_lt_qstart]
     exact h_ctrl
 
-/-! ## R7d^xxix-L-3.15e.1 — q_start-parametric prefix/const-gate
-       definitions + sub-q_start input-state mini-helpers.
+/-! ## q_start-parametric prefix-gate unfolding + sub-q_start
+       input-state mini-helpers.
 
-Smallest piece of the L-3.15e decomposition: provides the recursive
-`modmult_prefix_gate_qstart` and the `bits`-fold
-`modmult_const_gate_qstart` (plus zero/succ unfold lemmas), and
-ports the trivial input-state flag-position helpers
-`mult_input_flag_0_false` / `_flag_1_false` to the q_start
-input.  No new arithmetic; consumed by subsequent L-3.15e.* sub-ticks. -/
+Zero/succ unfold lemmas for the recursive `modmult_prefix_gate_qstart`
+(defined, with the `bits`-fold `modmult_const_gate_qstart`, in
+`Internal.QStart`), and q_start ports of the trivial input-state
+flag-position helpers `mult_input_flag_0_false` / `_flag_1_false`.
+No arithmetic; the q_start step-position and prefix-invariant proofs
+consume them. -/
 
 /-- q_start-parametric input flag-0 mini-helper.  At position 0 of
 `mult_input_F_qstart`, the bit is `false`, provided position 0

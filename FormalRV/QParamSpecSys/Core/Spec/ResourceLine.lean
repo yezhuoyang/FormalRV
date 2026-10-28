@@ -154,12 +154,9 @@ THERE IS EXACTLY ONE SUCH QUANTITY AT THIS LAYER: **THE MAGIC-SUPPLY FLOOR.**  T
 `factories` states every `magic_state_latency_ns`; a program drawing `magic` of them cannot finish
 before they have been produced, in ANY order, at ANY width.
 
-MIRRORS A PROVED THEOREM.  `FormalRV/Audit/Vanilla/SystemBounds/Codes.lean`'s
-`surface_runtime_lower` is `magicSupplyUs surface27.factory (magicFloor rsaFloor) ≤ E.makespanUs`
-for EVERY execution `E`, and it is routed through `Nat.le_max_right` precisely because that arm of
-`runtimeLowerUs` mentions no schedule and no width.  `magicSupplyFloorNs` below is that same
-`ceil(n / count) * period` (`QEC/Parametric/ResourceLayers.lean:294`), in nanoseconds, read off a
-`.sysprog`.  THE ANALOGY IS AN ANALOGY: nothing here is proved about `SysProg` executions — this
+`magicSupplyFloorNs` below is `ceil(n / count) * period` (`magicSupplyUs` in
+`FormalRV/QEC/Parametric/ResourceLayers.lean`), in nanoseconds, read off a `.sysprog`.  Nothing
+here is proved about `SysProg` executions — this
 layer has no `Exec`, so a `k_min` verdict is a `#guard`-grade computation over the parse, not a
 theorem.  Said here so a green build line cannot be quoted as one.
 

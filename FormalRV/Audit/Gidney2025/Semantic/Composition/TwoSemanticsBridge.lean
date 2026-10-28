@@ -476,9 +476,10 @@ nothing regressed.
   * VALUE — `Audit.Gidney2025.EndToEndSemantics` is stated on `Circ.denote`, which is TOTAL on every
     `Circ`; `gLoop2_limb_value` and `prime_loop_computes_the_fold` are at the shipped syntax and the
     program's real argument list (`idx "Pm1" i`).
-  * CHANNEL — RETRACTED: `gOnePrimeOn_pair_channel` is FALSE (`gOnePrime` left the fragment when
-    `gLoop3Step`'s limb 6 began recording its X-basis release to a classical slot).  The reach is now
-    `ShippedGadgetSuperposition.tailAfterPrimes_pair_channel`, on the tail after the prime loop.
+  * CHANNEL — `gOnePrime` is outside the `dFrag` fragment (`gLoop3Step`'s limb 6 records its
+    X-basis release to a classical slot), so no `dFrag` pair-channel theorem covers it.  The channel
+    column reaches the shipped gadgets through their parsed-source channel theorems (for example
+    `HoareVent.source_channel` and `HoareTailWindow.parsed_copy_channel`).
 
 ⇒ What is missing is only the ARROW BETWEEN them.  **The spec-driven chain does target the frozen
 program**; §8 says a particular pre-existing lemma is not that arrow, nothing more. -/

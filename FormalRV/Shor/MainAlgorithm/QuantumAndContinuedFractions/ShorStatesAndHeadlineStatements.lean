@@ -90,7 +90,7 @@ noncomputable def probability_of_success
     r_found x m r a N *
       prob_partial_meas (basis_vector (2^m) x) (Shor_final_state m n anc f)
 
-/-! ## §4. The headline theorems (statements only; proofs = `sorry`). -/
+/-! ## §4. The success constant and the quantitative facts behind the headline theorems. -/
 
 /-- **The Shor success-probability constant** `κ = 4·exp(−2) / π²
 ≈ 0.0548` (Coq: `Shor.v:1073`). -/
@@ -103,12 +103,10 @@ theorem κ_pos : κ > 0 := by
   have h2 : Real.pi^2 > 0 := pow_pos Real.pi_pos 2
   positivity
 
-/-! ### Tier-2 quantitative axioms used by `Shor_correct_var`'s proof.
+/-! ### Tier-2 quantitative facts used by `Shor_correct_var`'s proof.
 
-Each axiom corresponds to a substantial lemma in SQIR (Coq) that
-would itself be a multi-hundred-line Lean port.  We use them as
-black-box facts here; Tier-3 work will replace them with Lean
-proofs.  -/
+Each corresponds to a substantial lemma in SQIR (Coq), proved here in
+Lean. -/
 
 /-- **`Order_r_lt_N`** (Coq: `NumTheory.v`).  The multiplicative order
 of `a` mod `N` is strictly less than `N` (when `N > 0` and `a` has an

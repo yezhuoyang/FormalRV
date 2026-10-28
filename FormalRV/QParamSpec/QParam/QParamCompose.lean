@@ -882,18 +882,15 @@ therefore cannot serve as the PREcondition of the second triple — `h2` is a st
 specific input density matrix, and a writer does not determine one.  Requiring `B1.ensures` to be a
 ket is what makes the chain sound, and it is a real restriction on which gadget specs compose.
 
-**AND `hket` IS NO LONGER ENOUGH — THIS RULE USED TO BE STATED WITHOUT `hblind` AND IS
-UNPROVABLE THAT WAY.**  When `specTriple`'s `| none =>` arm was a full `dim`-wide density equality,
-`h1` PINNED the middle state outright and the chain closed by rewriting with it.  The arm is now
-`satisfiesKetStab` — correct, because the old arm was false of every measuring block — so `h1`
-pins the middle state ONLY UP TO the wires the middle assertion never names.  **`h1` itself
-weakened**, and no congruence recovers what a hypothesis no longer says: at a `C₂` that READS a
-forgotten wire the old rule is not merely unprovable but FALSE.
+**And `hket` is not enough: the rule needs `hblind`.**  `specTriple`'s `| none =>` arm is
+`satisfiesKetStab` (a full `dim`-wide density equality would be false of every measuring block), so
+`h1` pins the middle state ONLY UP TO the wires the middle assertion never names, and no
+congruence recovers what the hypothesis does not say: at a `C₂` that READS a forgotten wire the
+rule without `hblind` is not merely unprovable but FALSE.
 
-So the rule gains an honest hypothesis about `C₂`: it cannot see what the middle assertion
-forgets.  That is `hblind`, and `seqFull` below discharges it for free exactly when the middle
-assertion names every wire — which is precisely what the old rule silently assumed.  The flip
-therefore costs this rule exactly one hypothesis, and makes a hidden assumption visible.
+So the rule has an honest hypothesis about `C₂`: it cannot see what the middle assertion forgets.
+That is `hblind`, and `seqFull` below discharges it for free exactly when the middle assertion
+names every wire.
 
 NOTHING HERE IS LANE-SPECIFIC: `C₁`, `C₂`, the blocks, the environment and the context are all
 arbitrary. The lane supplies the two gadget triples and the three block equations, never a rule. -/
@@ -958,11 +955,9 @@ theorem SpecTriple.seqBlind {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
         | none   => simp only [hpw] at h2 ⊢; rw [hseq]; exact h2
         | some w => simp only [hpw] at h2 ⊢; rw [hseq]; exact h2
 
-/-- **`hblind` IS FREE WHEN THE MIDDLE ASSERTION NAMES EVERY WIRE** — which is precisely what
-    the OLD `SpecTriple.seq` silently assumed.  So the old rule survives verbatim under this side
-    condition, and the correction to the `| none =>` arm costs composition exactly one hypothesis.
-
-    This is the theorem to cite when porting a proof that used to cite `SpecTriple.seq`. -/
+/-- **`hblind` IS FREE WHEN THE MIDDLE ASSERTION NAMES EVERY WIRE.**  Under that side
+    condition (`hfull`) the sequence rule needs no `hblind`, so the `| none =>` arm costs
+    composition exactly one hypothesis. -/
 theorem SpecTriple.seqFull {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {C1 C2 : BaseCom dim}
     (hbnd1 : B.binders = B1.binders)
@@ -971,7 +966,7 @@ theorem SpecTriple.seqFull {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c :
     (hE   : B.ensures = B2.ensures)
     (hmid : B1.ensures = B2.assumes)
     (hket : ∀ m, B1.ensures = some m → Assertion.asWriter m = none)
-    -- the OLD rule's hidden assumption, made visible.
+    -- the middle assertion names every wire.
     (hfull : ∀ m, B1.ensures = some m →
         ∀ c' : Ctx, restWires dim (Ket.wires de fuel c' m.ket) = [])
     (h1 : specTriple B1 de fuel c dim C1)

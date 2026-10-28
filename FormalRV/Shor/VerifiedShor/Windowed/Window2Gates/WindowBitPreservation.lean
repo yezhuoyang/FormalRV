@@ -16,13 +16,13 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### R7d^v — case-3 gate window-bit preservation helpers
+/-! ### Case-3 gate window-bit preservation helpers
 
 These per-position helpers prove that `toyWindow2Case3Gate` preserves
 the values at the external multiplier register positions `b0Idx`
 and `b1Idx`.  They are the cleanest "outside workspace" cases and
-the first step toward the full state-equality theorem
-`toyWindow2Case3Gate_state_eq` (deferred to a follow-up tick).
+a step toward the full state-equality theorem
+`toyWindow2Case3Gate_state_eq` (`Case3StateEqAndCase1Companion`).
 
 Proof pattern (used by both):
 1. Unfold the gate's 3-gate seq structure.
@@ -110,7 +110,7 @@ original value `false` after the full CCX/modadd/CCX cycle.
 
 The proof tracks the state through all three stages:
 1. After the inner CCX, flagIdx is set to `xor false (true && true) = true`.
-2. After the mod-add, flagIdx is preserved at `true` (via R4b's
+2. After the mod-add, flagIdx is preserved at `true` (via
    `clean_controlPreserved`).
 3. After the outer CCX, flagIdx becomes `xor true (true && true) = false`. -/
 theorem toyWindow2Case3Gate_restores_flagIdx
@@ -208,7 +208,7 @@ theorem toyWindow2Case3Gate_restores_flagIdx
           h_b0_ne_flag]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     -- Goal: Gate.applyNat (...) (update (cuccaro_input_F 2 false 0 acc) flagIdx true) flagIdx = true
-    -- This is R4b clean_controlPreserved on sqirCuccaroImpl.
+    -- This is `clean_controlPreserved` on sqirCuccaroImpl.
     exact ControlledModAdd.clean_controlPreserved ControlledModAdd.sqirCuccaroImpl
       bits N (tableValue a N 2 k 3) acc flagIdx true
       hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim

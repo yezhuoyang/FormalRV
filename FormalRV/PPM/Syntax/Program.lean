@@ -205,7 +205,7 @@ def PPMProg.wf (p : PPMProg) : Bool := PPMProg.wfFrom 0 p
 def PPMProg.rwf (p : PPMProg) : Bool := PPMProg.rwfFrom 0 p
 
 /-- **BOTH REGISTERS.**  Use this for any program that EXPORTS records — anything out of
-`Descent/QParamPPM.lean`'s `alloc`, which emits a `record` per source measurement.
+`FormalRV/Descent/CoherentPPM/Events.lean`'s `alloc`, which emits a `record` per source measurement.
 
 `wf` is deliberately left alone rather than strengthened in place.  It is asserted by `#guard`s
 and consumed by theorems throughout the PPM and QEC layers (`lowerRotN_wf`, the surgery lowerings,

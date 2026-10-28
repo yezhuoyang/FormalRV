@@ -172,7 +172,7 @@ theorem compile_separates_arity (S : RoutingSpec) (d : Nat) :
   simp [attribution, intendedMerges]
 
 /-- A `Z` measurement and an `X` measurement compile to different seam boundary types — the
-distinction that decides whether the merge is a CSS surgery at all (`CssAxis.lean`). -/
+distinction that decides whether the merge is a CSS surgery at all. -/
 theorem compile_separates_axis (S : RoutingSpec) (d : Nat) :
     emittedMerges (compileStmt S d (.meas (.lit 0) ⟨PKind.z, [.lit 0]⟩))
       ≠ emittedMerges (compileStmt S d (.meas (.lit 0) ⟨PKind.x, [.lit 0]⟩)) := by

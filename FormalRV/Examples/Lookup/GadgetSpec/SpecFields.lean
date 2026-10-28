@@ -93,11 +93,11 @@ def lookupEnv (d W addrBase ancBase posBase posStride ctrl : Nat) : VarEnv :=
 `Circ.call`, and `Circ.instantiate`'s fuel bounds CALL depth — so the fuel is linear in `d` where
 DJ's and Grover's are constant.  `6·d + 10` is the threshold at which the elaborate is `isGround`,
 and it is TIGHT at every `d ≥ 1` — §10b's measured minima are `16, 22, 28` at `d = 1, 2, 3`.
-**THIS DOCSTRING SAID `6·d + 7`, WHICH IS THE SUPERSEDED PROGRAM'S LAW AND IS FALSE OF THIS
-ONE**; the X-basis release is four fuel deeper (§10a-bis).  AND THE `isGround` CLAIM IS NO LONGER
-A `#guard`: `FormalRV/Examples/Lookup/Structure.lean`'s `lookupElab_isGround` proves it ∀ `d`, ∀ `W`,
-∀ layout, ∀ table, by INDUCTION on the `unaryQROMSegCoh` recursion — the kernel never has to reduce
-`isGround` on a concrete term.  The law does not depend on `W` or on the layout, and that is now
+`6·d + 7`, the law of a Z-basis release, is false of this program; the X-basis release is four
+fuel deeper (§10a-bis).  The `isGround` claim is not a `#guard`:
+`FormalRV/Examples/Lookup/Structure.lean`'s `lookupElab_isGround` proves it ∀ `d`, ∀ `W`, ∀ layout,
+∀ table, by INDUCTION on the `unaryQROMSegCoh` recursion — the kernel never has to reduce
+`isGround` on a concrete term.  The law does not depend on `W` or on the layout, and that is
 proved rather than measured.  Fuel is the knob that fails SILENTLY (`elab_fuel_zero`); here it cannot,
 because too little fuel leaves a `.call` and `Circ.toBaseCom` then returns `none` — a FAILED
 `lookup_W`, not a weaker theorem. -/
@@ -169,21 +169,20 @@ def LookupW (tbl : List Nat)
 /-! ### §2b. The pin, and the nine field names the rest of the tree still uses
 
 `LookupW_eq` is `Iff.rfl` — a DEFINITIONAL equality, not an equivalence — so the parsed
-precondition is not merely equivalent to the one this lane always proved under, it IS it.
+precondition is not merely equivalent to the arithmetic one the proofs use, it IS it.
 
 WHY THE ACCESSORS ARE STATED WITH THEIR ARITHMETIC TYPES AND NOT AS `h.1.1`, `h.1.2.1`, …  An
 `obtain`/`.1` against `LookupW` takes its hypotheses' STATED types from the whnf of the parse,
 which names `GExpr.eval (("dim", dim) :: lookupEnv …) [] …` rather than `d`.  Those are defeq, but
 `omega` matches atoms SYNTACTICALLY, so a projection whose result feeds `omega` must go through
-`(LookupW_eq …).mp` to recover the bare-variable spelling.  Doing it HERE, once, is what keeps
+`(LookupW_eq …).mp` to recover the bare-variable spelling.  Doing it HERE, once, is what lets
 every downstream `hW.hanc`/`hW.hdim` site — including `FormalRV/Examples/Lookup/Structure.lean`'s —
-untouched.
+use the bare-variable spelling.
 
-ONE CONSTRUCTION SHAPE HAD TO MOVE: `{ hd := …, hW := … }` structure-instance syntax does not
-apply to a `def`, so the three sites that used it now call `LookupW.mk`, which takes the same nine
-proofs in the same order. -/
+`{ hd := …, hW := … }` structure-instance syntax does not apply to a `def`, so construction sites
+call `LookupW.mk`, which takes the nine proofs in field order. -/
 
-/-- **THE PIN: THE PARSED PRECONDITION IS THE ONE THIS LANE ALWAYS PROVED UNDER.**  `Iff.rfl`.
+/-- **The pin: the parsed precondition is the arithmetic one the proofs use.**  `Iff.rfl`.
     Edit the `.prog` `requires` line and this breaks. -/
 theorem LookupW_eq (tbl : List Nat)
     (dim d W addrBase ancBase posBase posStride ctrl : Nat) :
@@ -193,7 +192,7 @@ theorem LookupW_eq (tbl : List Nat)
           ∧ ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W)
         ∧ tbl.length = 2 ^ d) := Iff.rfl
 
-/-- The nine clauses, in the old FIELD order — the `structure`'s constructor, as a theorem. -/
+/-- The nine clauses, in FIELD order — the `structure`'s constructor, as a theorem. -/
 theorem LookupW.mk {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
     (hd : 1 ≤ d) (hW : 1 ≤ W) (hlen : tbl.length = 2 ^ d)
     (hword : ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W) (hstride : 1 ≤ posStride)
@@ -470,13 +469,12 @@ def lookup_S_classical (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → Ba
 
 /-! ## §5. `A` — ANCILLA CLEANLINESS.  Its own line, never folded into `S` (`SPEC_NORM.md` §3).
 
-THE IRONY WAS THE LESSON, AND IT IS WORTH KEEPING NOW THAT IT NO LONGER BITES.  While the
-release was `Circ.mz`, `A` was expected TRUE precisely BECAUSE of the measurement that made `S`
-FALSE: a Z-basis reset forces the ancilla to `|0⟩` deterministically.  A gadget can be perfectly
+A Z-basis release (`Circ.mz`) would make `A` TRUE precisely BECAUSE of the measurement that makes
+`S` FALSE: a Z-basis reset forces the ancilla to `|0⟩` deterministically.  A gadget can be perfectly
 clean and still destroy the interference its caller depends on — which is why `A` is never allowed
-to stand in for `S`.  The corrected X-basis release is clean AND coherent
-(`demoLab5_released_is_the_load` gives both at once), so on the shipped program `A` is once again a
-consequence of `S` rather than an independent guarantee.
+to stand in for `S`.  The X-basis release is clean AND coherent (`demoLab5_released_is_the_load`
+gives both at once), so on the shipped program `A` is a consequence of `S` rather than an
+independent guarantee.
 
 BUT THE CONVERSE DOES NOT HOLD HERE, AND THE NORM'S WORDING WOULD MISLEAD.  `S` DOES stand in for
 `A` on this gadget: `lookupS` logically implies all three `A` clauses (see `lookupA`'s docstring for

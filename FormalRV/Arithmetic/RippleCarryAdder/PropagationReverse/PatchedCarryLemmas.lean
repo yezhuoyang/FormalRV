@@ -138,7 +138,7 @@ theorem patched_interior_reverse_clears_carry_under_invariant
 
 /-- **Patched first-reverse step clears `carry_idx 0`** under the
 post-forward-final-CX invariant at position 0.  The proof uses the
-existing `gidney_first_bit_reverse_preserves` (Iter 194) which states
+lemma `gidney_first_bit_reverse_preserves`, which states
 that the unpatched first-reverse step produces `post(c_0) = a.testBit 0`;
 the patch's `CX(read_idx 0, carry_idx 0)` then XORs this with `f (read_idx 0)
 = a.testBit 0`, yielding `false`. -/

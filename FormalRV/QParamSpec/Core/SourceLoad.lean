@@ -11,17 +11,15 @@ This module turns a `.prog` path into the string a parser sees, for both the pro
 
 namespace FormalRV.QParamSpec.Core.SourceLoad
 
-/-- **RESOLVE A `.prog` PATH — REPO ROOT FIRST, `Exercise/` SECOND.**
+/-- **RESOLVE A `.prog` PATH — REPO ROOT FIRST, `FormalRV/Examples/` SECOND.**
 
-**THIS FUNCTION IS WHAT LETS A `.prog` FILE LIVE ANYWHERE.**  The three readers in
-`FromProg.lean` opened `"Exercise/" ++ p` UNCONDITIONALLY.  That single hardcoded prefix — not a
-layering rule, not an import restriction, not the grammar — is the reason every source-bound program
-in this tree sat under `Exercise/programs/`: a `.prog` beside the algorithm it describes, at
-`FormalRV/Shor/Program/…` or `FormalRV/Audit/…`, was **unnameable by construction**.
+**THIS FUNCTION IS WHAT LETS A `.prog` FILE LIVE ANYWHERE.**  A reader that opened a fixed prefix
+`dir ++ p` unconditionally would make a `.prog` beside the algorithm it describes, at
+`FormalRV/Shor/Program/…` or `FormalRV/Audit/…`, unnameable by construction.
 
-Order is REPO-ROOT-FIRST so a new caller writes the honest path it can see in the file tree; the
-`Exercise/` fallback keeps the five shipped call sites (`prog_def dj from "FormalRV/Examples/DJ/DJLegacy.prog"`)
-working with no edit.
+Order is REPO-ROOT-FIRST so a caller writes the honest path it can see in the file tree (as in
+`prog_def dj from "FormalRV/Examples/DJ/DJLegacy.prog"`); the `FormalRV/Examples/` fallback
+resolves a path relative to the example suite.
 
 **A MISS NAMES BOTH CANDIDATES.**  Falling back silently would report "file not found" against
 whichever path was tried last, which is how a typo becomes a mystery — and how a binding that reads
@@ -29,8 +27,7 @@ nothing looks like a binding that read something. -/
 def resolveProgPath (p : String) : IO System.FilePath := do
   let direct : System.FilePath := p
   if ← direct.pathExists then return direct
-  -- THE FALLBACK USED TO BE `"Exercise/" ++ p`.  That suite now lives under
-  --   `FormalRV/Examples/<Name>/`, so the old prefix resolves to nothing.
+  -- The fallback is the example suite, `FormalRV/Examples/<Name>/`.
   let alt : System.FilePath := "FormalRV/Examples/" ++ p
   if ← alt.pathExists then return alt
   throw <| IO.userError s!"no such `.prog` file: tried `{p}` and `FormalRV/Examples/{p}`, both relative to \

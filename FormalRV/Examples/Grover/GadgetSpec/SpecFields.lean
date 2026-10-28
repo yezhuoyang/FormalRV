@@ -130,17 +130,17 @@ def GroverW (dim n k s anc rec : Nat) : Prop :=
 /-! ### §2b. The pin, and the five field names the rest of the tree still uses
 
 `GroverW_eq` is `Iff.rfl` — a DEFINITIONAL equality, not an equivalence — so the parsed
-precondition is not merely equivalent to the one this lane always proved under, it IS it.
+precondition is not merely equivalent to the arithmetic one the proofs use, it IS it.
 
 WHY THE ACCESSORS ARE STATED WITH THEIR ARITHMETIC TYPES AND NOT AS `h.1`, `h.2.1`, …  An
 `obtain`/`.1` against `GroverW` takes its hypotheses' STATED types from the whnf of the parse,
 which names `GExpr.eval (("dim", dim) :: groverEnv n k s anc rec) [] …` rather than `n`.  Those
 are defeq, but `omega` matches atoms SYNTACTICALLY, so a projection whose result feeds `omega`
 must go through `(GroverW_eq …).mp` to recover the bare-variable spelling.  Doing it HERE, once,
-inside the five accessors, is what keeps the ~25 downstream `hW.hn`/`hW.hdim` sites untouched —
-they consume `2 ≤ n` and `rec + n + n ≤ dim` exactly as they did against the structure. -/
+inside the five accessors, is what lets the ~25 downstream `hW.hn`/`hW.hdim` sites consume
+`2 ≤ n` and `rec + n + n ≤ dim` as plain arithmetic. -/
 
-/-- **THE PIN: THE PARSED PRECONDITION IS THE ONE THIS LANE ALWAYS PROVED UNDER.**  `Iff.rfl`.
+/-- **The pin: the parsed precondition is the arithmetic one the proofs use.**  `Iff.rfl`.
     Edit the `.prog` line and this breaks. -/
 theorem GroverW_eq (dim n k s anc rec : Nat) :
     GroverW dim n k s anc rec ↔
@@ -207,13 +207,13 @@ is EXACTLY `sin²((2k+1)θ)`.  ∀ `n`, ∀ `k`, ∀ `s`, ∀ `anc`, ∀ `rec`, 
 
 The obligation is about `C`, the program's own lowering — the circuit is not decoration.
 
-**THE BAND BASE MOVED FROM `rec` TO `rec + n`, AND THE CLAIM'S CONTENT MOVED WITH IT.**  The
+**The band base is `rec + n`.**  The
 `.prog` surface writes `measure i -> c[i]` into the program's PRIVATE, 0-based classical register,
 and the parser resolves `c[i]` to the physical wire `<program qubits> + i`; with
 `program[q: rec + n, c: n]` that is `(rec + n) + i`.  `FormalRV.QParamSpec.Programs.grover`'s readout band is
 therefore `Circ.mzInto (v "i") (add (add (v "rec") (v "n")) (v "i"))`, and an `S` still reading
 `[rec, rec+n)` would be a claim about `n` wires the program never writes — TRUE and empty at every
-`W`-admitted point rather than false, which is the worse failure.  Re-pointed, not weakened. -/
+`W`-admitted point rather than false, which is the worse failure. -/
 def groverS : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
   fun dim env C => ∀ n k s anc rec : Nat, env = groverEnv n k s anc rec →
     GroverW dim n k s anc rec →
@@ -379,29 +379,23 @@ theorem grover_symbolic_cost_is_available :
           = true := by
   refine ⟨by rfl, by rfl, by rfl⟩
 
-/-- **THE PERMISSIVE-CONSTANT TRAP IS CLOSED, AND THIS THEOREM RECORDS THAT.**
+/-- **The symbolic cost does not depend on pinning a loop bound.**
 
-This was `grover_rknown_pin_reopens_the_symbolic_cost`, and it existed because the symbolic cost
-succeeded ONLY when the loop bound was pinned in `rknown`: at `n := 2` the compile-time
-`ite (nonzero (n−2))` folded to the chain-free `CZ 0 1` branch, no `.inv` survived, and
-`Circ.costSym` succeeded — while at `n := 3` and at `rknown := []` it refused.  So a green
-`R_holds` could be bought by pinning a loop bound, which `Norm.lean:170` forbids in prose and
-nothing enforced.
-
-⇒ **There is nothing left to buy.**  The `.inv` widening makes the walk succeed at `n := 3` and at
-`rknown := []` as well, so the pin is no longer the difference between a costed program and a
-refused one.  The three conjuncts are the same three points, now all `true`. -/
+At `n := 2` the compile-time `ite (nonzero (n−2))` folds to the chain-free `CZ 0 1` branch, no
+`.inv` survives, and `Circ.costSym` succeeds; the `.inv` widening makes the walk succeed at
+`n := 3` and at `rknown := []` as well.  So the pin in `rknown` is not the difference between a
+costed program and a refused one, and a green `R_holds` cannot be bought by pinning a loop bound
+(which `Norm.lean:170` forbids in prose).  The three conjuncts are the three points, all `true`. -/
 theorem grover_symbolic_cost_needs_no_rknown_pin :
     (Circ.costSym (Circ.pevalAt groverGenv [] [("n", 2)] 64 groverProg)).isSome = true
       ∧ (Circ.costSym (Circ.pevalAt groverGenv [] [("n", 3)] 64 groverProg)).isSome = true
       ∧ (Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg)).isSome = true := by
   refine ⟨by rfl, by rfl, by rfl⟩
 
--- …AND WHAT THAT GREEN `R_holds` WOULD BE CLAIMING.  The `n := 2`-pinned term, costed at an
--- environment that says `n = 5`: FIVE measurements, ZERO Toffoli.  A five-qubit Grover whose
--- multi-control is free.  This is the content-free object the hole above hands out.
--- `cliff` FELL FROM `45` TO `40` — the five released qubits each lost the `CX` copy-out that
---   `Circ.mzRecord` needed and `Circ.mzInto` does not.  Re-measured, not adjusted.
+-- What a green `R_holds` bought by pinning `n := 2` would claim.  The `n := 2`-pinned term,
+-- costed at an environment that says `n = 5`: FIVE measurements, ZERO Toffoli.  A five-qubit
+-- Grover whose multi-control is free.  `cliff` is `40`: the five released qubits carry no `CX`
+--   copy-out, because `Circ.mzInto` writes the record itself.
 #guard Circ.costN? 0 (groverEnv 5 1 21 5 10) []
          (Circ.pevalAt groverGenv [] [("n", 2)] 64 groverProg)
        = some { t := 0, toff := 0, cliff := 40, rot := 0, meas := 5 }
@@ -428,11 +422,9 @@ theorem grover_zero_trip_guard_is_alive_at_source :
 /-- **THE FUEL IS NOT ARBITRARY.**  `11` leaves a `.call` (so `Circ.toBaseCom` returns `none`);
 `12` is enough; `32` is the value taken.
 
-**THE THRESHOLD FELL FROM 13 TO 12 WHEN `Circ.inv` WAS DELETED, AND THAT IS THE DELETION
-MEASURED.**  `mcz`'s uncompute used to be `.inv (.call "andChain" …)` — TWO nodes, and
-`instantiate` spends one fuel level per node, so the reversal cost a level of its own.  It is now
-`.call "!rev!andChain" …`: ONE node, resolved in one step, because the direction rides on the name
-rather than on a wrapper.  Measured, not argued — `comReady` first holds at 12. -/
+**The threshold is 12.**  `instantiate` spends one fuel level per node, and `mcz`'s uncompute
+is `.call "!rev!andChain" …`: ONE node, resolved in one step, because the direction rides on the
+name rather than on a wrapper.  Measured, not argued — `comReady` first holds at 12. -/
 theorem grover_fuel_threshold :
     (Circ.instantiate groverGenv [] 11 (groverEnv 4 1 9 4 8) groverProg).comReady = false
       ∧ (Circ.instantiate groverGenv [] 12 (groverEnv 4 1 9 4 8) groverProg).comReady = true
@@ -459,9 +451,8 @@ constrain a parameter the circuit never reads (the `#guard` block below).  This 
 `W`, inhabited at `n = 4`, where the chain, the two ancillas `[4,6)` and the `.inv` are all LIVE
 and the elaborate carries `4·k·(n−2) = 8` Toffoli.
 
-`dim` MOVED FROM `12` TO `16` — the record band of this configuration is `[rec+n, rec+2n)`
-= `[12,16)`, not `[8,12)` (see `GroverW.hdim`).  `12` no longer satisfies `W` here; `16` is the
-least width that does.  The chain / ancilla / Toffoli content of the point is unchanged. -/
+`dim` is `16`: the record band of this configuration is `[rec+n, rec+2n)` = `[12,16)`
+(see `GroverW.hdim`), so `12` does not satisfy `W` here; `16` is the least width that does. -/
 theorem grover_W_is_inhabited_with_a_live_chain :
     GroverW 16 4 1 9 4 8 ∧ groverW 16 (groverEnv 4 1 9 4 8) :=
   have h : GroverW 16 4 1 9 4 8 :=
@@ -515,8 +506,7 @@ theorem grover_W_separates :
 #guard Circ.cost? (groverEnv 4 1 9 4 8) [] (groverElab 4 1 9 4 8) = some (groverCost 4 1 9)
 #guard Circ.cost? (groverEnv 4 0 9 4 8) [] (groverElab 4 0 9 4 8) = some (groverCost 4 0 9)
 
--- …AND BEYOND THE ORIGINAL SIX.  The closed form was pinned only at `n ≤ 4`, `k ≤ 2`; these are
--- the points an adversarial pass added, including a `k` well above `n` and an all-zero `s`.
+-- …AND BEYOND `n ≤ 4`, `k ≤ 2`: points including a `k` well above `n` and an all-zero `s`.
 #guard Circ.cost? (groverEnv 5 3 21 5 10) [] (groverElab 5 3 21 5 10) = some (groverCost 5 3 21)
 #guard Circ.cost? (groverEnv 6 2 40 6 12) [] (groverElab 6 2 40 6 12) = some (groverCost 6 2 40)
 #guard Circ.cost? (groverEnv 7 1 100 7 14) [] (groverElab 7 1 100 7 14) = some (groverCost 7 1 100)
@@ -604,12 +594,12 @@ def grover_R_count_symbolic : Prop :=
     ∧ groverRcount ce
 
 /-! ### Calibration for `grover_R_count_symbolic` — the closed form agrees with the symbolic
-walk at eight spread parameter points, now that the walk exists.
+walk at eight spread parameter points.
 
 THIS IS NOT THE SPEC AND MUST NOT BE READ AS ONE (`SPEC_NORM.md` rule 1): `groverRcount` demands
 the equality at EVERY `n k s` with `2 ≤ n`, and eight points are eight points.  What they are for is
-calibration — before the widening the symbolic walk was `none`, so there was no `ce` to compare
-anything against and no way to tell a wrong closed form from an unreachable one.  Now there is.
+calibration: the symbolic walk returns a `ce` to compare against, which tells a wrong closed
+form from an unreachable one.
 
 THE TWO `n = 2` ROWS ARE THE INTERESTING ONES: there `mcz`'s compile-time `ite (nonzero (n−2))`
 takes the CHAIN-FREE `CZ 0 1` branch, so the Toffoli terms vanish — and `groverCost`'s
@@ -651,17 +641,15 @@ It compiles TODAY, with no `sorry`: the seven obligations are hypotheses, not ax
 types are the record's field types at Grover's field values.  A missing or mis-quantified line
 below would be a TYPE ERROR here, which is the whole point of turning prose into a record.
 
-**AND IT IS NOW APPLIED, AT THE FIELD VALUES CHOSEN BELOW, WITH ZERO HYPOTHESES.**
-`FormalRV/QParamSpec/FormalRV.Examples.Grover.SClose.lean` §9's `groverSpecFull` is this record with all six obligations
+**AND IT IS APPLIED, AT THE FIELD VALUES CHOSEN BELOW, WITH ZERO HYPOTHESES.**
+`FormalRV/Examples/Grover/SClose.lean` §9's `groverSpecFull` is this record with all six obligations
 supplied by name — `grover_R_holds` (§8 there) discharges `hRsym` at `rknown := []`, the honest
 point, with `groverRcount`'s `∀ n k s anc rec, 2 ≤ n` intact.
 
-**THIS BLOCK USED TO SAY "It can never be APPLIED at the field values chosen below" AND THAT
-WAS WRONG TWICE OVER.**  It was already stale when written — `rknown := []` makes `hRsym`
-REACHABLE (`grover_symbolic_cost_is_available`, §7), which is the opposite of unreachable — and it
-is now refuted outright by a proof.  What remains TRUE and load-bearing is the warning below
-`grover_R_count_symbolic`: `rknown` is a FIELD, pinning the loop bound `n := 2` in it folds the
-multi-control away (`grover_symbolic_cost_needs_no_rknown_pin`), and the `∀ n ≥ 2` in
+`rknown := []` makes `hRsym` REACHABLE (`grover_symbolic_cost_is_available`, §7), and
+`groverSpecFull` applies the record at the field values chosen below.  What is load-bearing is the
+warning below `grover_R_count_symbolic`: `rknown` is a FIELD, pinning the loop bound `n := 2` in it
+folds the multi-control away (`grover_symbolic_cost_needs_no_rknown_pin`), and the `∀ n ≥ 2` in
 `groverRcount` is the only thing standing between this record and a green claim that a five-qubit
 Grover costs zero Toffoli.  `rknown := []` stays. -/
 noncomputable def groverSpec

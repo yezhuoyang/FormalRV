@@ -49,7 +49,7 @@ be satisfied, and that satisfying it is exactly a matter of writing the group do
 /-! a type nothing constructs and nothing declares -/
 #guard (resolveRegs [⟨"NotACode", 9, 1, "3", none, none⟩] [⟨"NotACode", .lit 1, "P"⟩]).toOption.isNone
 /-! AND A CONSTRUCTIBLE TYPE IS REFUSED TOO WHEN THE FILE STAYS SILENT.  `Surface [[9,1,3]]`
-is in the registry and used to pass here; the artifact must still say what its group IS. -/
+is in the registry, and the artifact must still say what its group IS. -/
 #guard (resolveRegs ((parseCodeType "Surface [[9,1,3]]").toOption.toList)
           [⟨"Surface", .lit 1, "P"⟩]).toOption.isNone
 /-! DECLARING IT IS SUFFICIENT — the [[3,1,1]] repetition code, group written out, no registry
@@ -63,11 +63,11 @@ private def repDecl : StabDecl :=
 
 /-! ### §16d′.  §0d — the registry may supply the basis, and the scope is pinned.
 
-The file-level controls are `scripts/probes/ProbeRegistryBasis.lean` (15/15, message-asserted, with the
-DISCRIMINATING pair and the DECLARED-WINS oracle).  These are the unit-level pins, and they exist
-mainly to hold the SCOPE: which names the relaxation reaches, and which it must not. -/
+These are the unit-level pins, and they exist mainly to hold the SCOPE: which names the
+relaxation reaches, and which it must not. -/
 /-! THE ACCEPT.  `LPTiny` is `Algebraic.lpTiny [[15,3,·]]`, whose basis is the one entry with a
-KERNEL-CHECKED certificate (`LPTinyBasisFullCert.lean`).  No `stab` block, and yet a register. -/
+KERNEL-CHECKED certificate (`LogicalBasis.valid` in `FormalRV/QEC/Codes/LiftedProduct/LPTinyBasisImport.lean`).
+No `stab` block, and yet a register. -/
 #guard (resolveRegs ((parseCodeType "LPTiny [[15,3,?]]").toOption.toList)
           [⟨"LPTiny", .lit 1, "P"⟩]).toOption.isSome
 /-! …AND THE BASIS THAT ARRIVES IS THE IMPORTED ONE, NOT AN EMPTY PLACEHOLDER.  A relaxation

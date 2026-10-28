@@ -158,7 +158,7 @@ theorem grover_rbase_is_the_declared_width (dim n k s anc rec : Nat) :
 
 /-! ## §4 The obligation — this is the parse, not a `def`
 
-Note what is NOT here: no `groverCost`, no `groverRcount`.  Those are `Grover.lean`'s words.
+Note what is NOT here: no `groverCost`, no `groverRcount`.  Those are the words of `FormalRV/Examples/Grover/GadgetSpec.lean`.
 This statement's content is one line of a `.prog` file.
 
 **THE `∃ cost, … = some cost` IS LOAD-BEARING AND MUST NOT BE WEAKENED TO `∀ cost, … → …`.**
@@ -269,7 +269,7 @@ theorem grover_resource_refutes_a_wrong_clifford
 
 /-- **AND THE DESIGN CORPUS'S OWN NUMBER IS ONE OF THE REJECTED ONES.**
 
-`FormalRV/QParamSpec/QParam/Grover.prog:46` writes `clifford: 2*n + k*(4*n + 2*zeroBits(n,s) + 2)`.  At
+The design corpus wrote `clifford: 2*n + k*(4*n + 2*zeroBits(n,s) + 2)`.  At
 `n = 4, k = 1, s = 9` that is `8 + (16 + 2*2 + 2) = 30`, while `groverCost 4 1 9` has `cliff = 34`
 — the `4*k` gap from pricing each `CZ` at one Clifford instead of `crzCost`'s three.
 
@@ -286,11 +286,11 @@ theorem grover_corpus_clifford_is_refuted :
 
 /-! ## §4c The `R_depth` column, as the parse
 
-`FormalRV/Examples/Grover/GroverLegacy.prog`'s `resource` line now also carries
+`FormalRV/Examples/Grover/GroverLegacy.prog`'s `resource` line also carries
 
     toffdepth: 4*k*(n - 2)
 
-taken from `FormalRV/QParamSpec/QParam/Grover.prog:50` verbatim — and it AGREES with what Lean proves, unlike the
+— and it AGREES with what Lean proves, unlike the
 corpus's `clifford` (§4b).  Its meaning is `FormalRV/QParamSpec/QParamLayering.specLayeringOK`, a NEW
 meaning function beside `specCostOK` rather than a redefinition of it: the two own DISJOINT key
 sets (`resKeyHasMeaning` is the map), so no key acquires a second reading.
@@ -310,7 +310,7 @@ theorem grover_resource_is_fully_meant : resourceIsFullyMeant groverReq := by
   rcases hk with ⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩ <;> rfl
 
 /-- **GROVER'S `R_depth` COLUMN, AS THE PARSED OBLIGATION, HOLDS** — from
-`grover_R_depth_holds` (`GroverDepth.lean`), the lane's own proof, carried across.
+`grover_R_depth_holds` (`FormalRV/Examples/Grover/Depth.lean`), the lane's own proof, carried across.
 
 `2 ≤ n` is again the only hypothesis, matching `groverRdepth`. -/
 theorem grover_R_depth_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
@@ -341,8 +341,7 @@ theorem grover_R_depth_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
     assumes   {{ |0⟩_q[0, rec + n) }}
     ensures   {{ |0⟩_q[0, rec + n) }}
 
-taken from `FormalRV/QParamSpec/QParam/Grover.prog:41-42` unchanged.  Before these two lines existed,
-`specTriple groverReq …` was `False` by construction (`triple_fails_without_assumes`) — so the
+Without these two lines `specTriple groverReq …` would be `False` by construction (`triple_fails_without_assumes`) — so the
 column could not be stated at all, let alone proved. -/
 
 /-- The `assumes` line exists and is the whole-qubit-band zero writer.  `rfl`, so it IS the
@@ -477,8 +476,7 @@ theorem grover_A_parsed_holds (dim n k s anc rec : Nat)
 
 /-! ## §6 The `S` column, as the parse — and the fuel bound it inherits
 
-`FormalRV/Examples/Grover/GroverLegacy.spec` carries, verbatim from
-`FormalRV/QParamSpec/QParam/Grover.prog`,
+`FormalRV/Examples/Grover/GroverLegacy.spec` carries
 
     outcomes  Pr[ c[0, n) = s ]  =  groverProb(n, k)
 

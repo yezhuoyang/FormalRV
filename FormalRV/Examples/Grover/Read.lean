@@ -65,16 +65,14 @@ theorem embedU_outer {dim : Nat} (u : BaseUCom dim) (x y : Matrix (Fin (2 ^ dim)
 /-- THE CELL, ON AN ARBITRARY OUTER PRODUCT — the bipartite generalisation of
     `FormalRV.Examples.Grover.Spec.gN_recCell_pure` (which is the `u = v` slice).
 
-    **THE STATEMENT CHANGED AND SO DID ITS HYPOTHESES, BECAUSE THE CELL DID.**  It used to be
-    stated at `Circ.mzRecord`'s lowering and took NO hypotheses: the second measurement re-read `q`,
-    which the first had already projected, so the branch was decided by algebra alone.  The cell is
-    now `meas q (X r) cskip ⨾ meas r (X q) cskip`, whose second measurement guards on the RECORD, so
-    three side conditions become real:
+    **The statement has hypotheses because the cell guards on the record.**  The cell is
+    `meas q (X r) cskip ⨾ meas r (X q) cskip`, whose second measurement guards on the RECORD, so
+    three side conditions are real:
 
       * `hu` / `hv` : `proj r dim true * · = 0` — **THE RECORD-STARTS-AT-`|0⟩` CONTRACT.**  A write
         is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
         already set the two cancel, the guard reads `false`, the reset never fires and the cell does
-        NOT release `q`.  This is a genuine precondition the old shape hid, not a convenience.
+        NOT release `q`.  This is a genuine precondition, not a convenience.
         (Same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
       * `hr : r < dim` and `hqr : q ≠ r` — the record exists and is a different wire.
 
@@ -463,15 +461,13 @@ open FormalRV.QParam (elabAt)
 /-- THE ELABORATED RECORD BAND LOWERS TO A FOLD OF `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC`s — the EQUATIONAL companion of
     `FormalRV.Examples.Grover.Spec.recordBand_lowers`, which only says `isSome`.
 
-    **THE RECORD INDEX IS NO LONGER SHIFTED BY `off`, AND THE TERM NAMED HERE CHANGED WITH IT.**
-    It used to read `off + (recE.eval … + (0 + k))`; `Circ.toBaseCom`'s `.measure` / `.cif` arms
+    **The record index is not shifted by `off`.**  `Circ.toBaseCom`'s `.measure` / `.cif` arms
     shift the QUBIT index by `off` and leave the RECORD index alone, matching `Circ.runAt`
-    (`rd s.c (c.eval env aenv)` against `rd s.q (off + …)`).  Writing `off +` on the record would
-    simply not be the emitted term.  At `off = 0` — the only offset the Grover program uses — old
-    and new coincide, so nothing downstream weakened.
+    (`rd s.c (c.eval env aenv)` against `rd s.q (off + …)`), so the emitted record index is
+    `recE.eval … + (0 + k)` with no `off +`.  The Grover program uses only `off = 0`.
 
-    The elaboration chain is one step shorter than it was: `mzInto`'s `cif` body is a bare `X`, so
-    the old `elab_seq ; elab_CX` pair is gone. -/
+    `mzInto`'s `cif` body is a bare `X`, so the elaboration chain has no `elab_seq ; elab_CX`
+    pair. -/
 theorem recordBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     (nE recE : GExpr) :
     (elabAt groverGenv aenv (g + 5) env
@@ -509,14 +505,13 @@ theorem grover_recordBand_is_recLoop (dim n k s anc rec : Nat) (g : Nat) :
     = (List.range n).foldl (fun acc j => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim j (rec + n + j))) Com.cskip
   simp only [Nat.sub_zero, Nat.zero_add]
 
-/-- **THE LANE, ON THE PROGRAM'S OWN LOWERING.**  `Crec` is quantified and pinned by the
+/-- **THE READ-OFF, ON THE PROGRAM'S OWN LOWERING.**  `Crec` is quantified and pinned by the
     lowering equation, so nothing here is about a circuit invented in this file.
 
-    **`hnr` IS GONE, AND THAT IS A STRENGTHENING.**  The old separation hypothesis `n ≤ rec`
-    said "the record band starts above the data band".  With the band at `rec + n` the same fact
-    is `n ≤ rec + n`, which holds for every `rec` — so demanding it of the caller would be a
-    hypothesis that no instantiation can fail.  `hfit` becomes `rec + n + n ≤ dim`, which is
-    exactly `GroverW.hdim`; the caller hands it over verbatim rather than deriving it. -/
+    **There is no separation hypothesis.**  "The record band starts above the data band" is, with
+    the band at `rec + n`, `n ≤ rec + n`, which holds for every `rec` — so demanding it of the
+    caller would be a hypothesis that no instantiation can fail.  `hfit` is `rec + n + n ≤ dim`,
+    which is exactly `GroverW.hdim`; the caller hands it over verbatim rather than deriving it. -/
 theorem grover_readsProb_of_premeasurement
     (dim n k s anc rec g : Nat) (hfit : rec + n + n ≤ dim) (hs : s < 2 ^ n)
     (α : Nat → ℂ) (Crec : BaseCom dim)

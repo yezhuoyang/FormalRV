@@ -29,8 +29,9 @@ open FormalRV.QParam (elabAt)
 
 /-! ## §23 `gLoop3` — the seventeenth column, and the first nested loop
 
-PRE-FLIGHT FIRST: `--pin ell=16,W3b=8,w3=2` (the block's `pAt(i) ≤ 2^ell` forces `ell ≥ 16`,
-`ell ≤ W3b·w3` then forces `W3b ≥ 8`).  **AGREES on all five keys at `W3a = 2, 3, 4`** —
+The spec pre-flight (`scripts/lean_checks/ProbeSpecPreflight.lean`) at
+`--pin ell=16,W3b=8,w3=2` (the block's `pAt(i) ≤ 2^ell` forces `ell ≥ 16`,
+`ell ≤ W3b·w3` then forces `W3b ≥ 8`) **AGREES on all five keys at `W3a = 2, 3, 4`** —
 toffoli `11 / 355 / 699`, clifford `114 / 4951 / 9788`, meas `28 / 533 / 1038`.  `W3a = 2` is the
 DEGENERATE point (both loops run zero trips); `W3a = 3` and `4` are the live ones, and they are what
 makes this measurement worth anything.

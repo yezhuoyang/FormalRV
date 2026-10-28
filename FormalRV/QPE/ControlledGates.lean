@@ -175,7 +175,7 @@ theorem controlled_Rz_acts_on_basis_correct
 
 /-! ## Step 5: matrix-equality lifting — `matrix_eq_of_f_to_vec_action`
 
-The framework's `matrix_eq_of_basis_action` in `Framework/PadAction.lean`
+The framework's `matrix_eq_of_basis_action` in `FormalRV/Core/PadAction/CCXToffoliComplete.lean`
 gives matrix equality from agreement on `basis_vector`-indexed columns.
 The framework's `basis_vector_eq_f_to_vec_nat` bridges
 `basis_vector (2^n) j = f_to_vec n (nat_to_funbool n j)` for `j < 2^n`.

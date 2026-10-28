@@ -20,14 +20,15 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### Source-index arithmetic helpers (R7d^xxix-E foundations)
+/-! ### Source-index arithmetic helpers
 
 Small kernel-clean helpers establishing that data-source positions
 `bits - 1 - 2*k` and `bits - 1 - (2*k + 1)` (i) lie within the data
 register `[0, bits)` and (ii) differ from any window-bit ancilla
-position satisfying `bits ≤ b_idx k`. These are the foundational
-arithmetic lemmas the full readback / apply theorem will compose with
-`qubit_swap_correct` and `windowedSwapLoadAdapter_preserves_disjoint`. -/
+position satisfying `bits ≤ b_idx k`. These are the arithmetic lemmas
+the readback theorems below (`windowedSwapLoadAdapter_read_b0`,
+`windowedSwapLoadAdapter_read_b1`) compose with `qubit_swap_correct`
+and `windowedSwapLoadAdapter_preserves_disjoint`. -/
 
 /-- Data source for the b0 bit of window `k` is strictly below `bits`
 when `2 * k < bits`. -/

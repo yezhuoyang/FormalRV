@@ -130,8 +130,6 @@ def lp24 : CSSCode := liftedProduct 91 A_lp24 3 7
 example : lp16.n = (3 * 3 + 7 * 7) * 45 := by decide      -- = 2610
 example : lp20.n = (3 * 3 + 7 * 7) * 75 := by decide      -- = 4350
 example : lp24.n = (3 * 3 + 7 * 7) * 91 := by decide      -- = 5278
--- css_condition for lp16/lp20/lp24: CLOSED in `Codes/LiftedProduct/LPRingCss.lean`
--- (`lp16_css_condition`, `lp20_css_condition`, `lp24_css_condition`) via a ring-level check.
 
 /-- LP seed for the `lpproc` processing-block code (qianxu), `3×5` over ℓ=33.
     First row and column are the constant `1 = x⁰ = [0]`. -/
@@ -144,6 +142,5 @@ def A_lpproc : List (List Circ) :=
 def lpproc : CSSCode := liftedProduct 33 A_lpproc 3 5
 
 example : lpproc.n = (3 * 3 + 5 * 5) * 33 := by decide     -- = 1122
--- css_condition for lpproc: CLOSED in `Codes/LiftedProduct/LPRingCss.lean` (`lpproc_css_condition`).
 
 end FormalRV.QEC.Instances

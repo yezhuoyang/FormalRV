@@ -23,14 +23,13 @@ qec_def cnotBody from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 
 /-! ## §1. The file's own `resource` line is read, not typed.
 
-**THIS SECTION USED TO TRANSCRIBE.**  It read
+**This section does not transcribe.**  A hand-typed table such as
 
     def djRes : List (String × Nat) := [("merges", 16), ("extracts", 46), …]
 
-under a comment saying these were "the ones written in `DJ.qec`" — and nothing checked that they
-were.  `Spec.parseResource` existed and had **zero callers**, so the file's own `resource { … }`
-line was read by nothing in the tree and a file declaring `merges: 999` would have stayed green.
-`qec_resource_def` binds the claim AS the parse, so both operands come from the same bytes. -/
+claiming to be "the ones written in `DJ.qec`" is checked against nothing: if nothing reads the
+file's own `resource { … }` line, a file declaring `merges: 999` stays green.  `qec_resource_def`
+binds the claim AS the parse, so both operands come from the same bytes. -/
 
 qec_resource_def cnotRes from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 

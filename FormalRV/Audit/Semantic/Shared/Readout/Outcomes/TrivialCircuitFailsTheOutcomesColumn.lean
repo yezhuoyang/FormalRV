@@ -35,16 +35,12 @@ open FormalRV.Audit.ShorSucceedsWithBoundedProbability
 acts as the identity (its bit agrees with `f`) or annihilates (it disagrees) — so the fold is the
 identity exactly when every cell agrees, and `0` otherwise.  There is no third case.
 
-`projFold_mul_f_to_vec` and `bandProj_mul_f_to_vec` USED TO BE DECLARED HERE.  Nothing in
-either mentions a program, a lane or an artifact — they are facts about `bandProj` and
-`f_to_vec`, i.e. about the layer that DEFINES those.  Keeping them here made them unreachable
-from any `Semantic/` module, because this file sits ABOVE the lane aggregators
-(`→ Audit.SemanticEnforcement → Audit.GidneyEkera2021.SemanticProof`), so importing it from one
-is a BUILD CYCLE — which `GidneyEkera2021/Semantic/UnlookPhaseup.lean` hit head-on.
-
-They now live, unchanged, in `FormalRV/QParamSpec/Basis/BandProjBasis.lean`
-(`FormalRV.QParamSpec.BasisBandProj`), which is the ONE copy: this file and `UnlookPhaseup` both
-read it from there.  A second copy would be a second proof path for the same fact. -/
+`projFold_mul_f_to_vec` and `bandProj_mul_f_to_vec` are facts about `bandProj` and `f_to_vec`, and
+nothing in either mentions a program, a lane or an artifact, so they live in the layer that defines
+those: `FormalRV/QParamSpec/Basis/BandProjBasis.lean` (`FormalRV.QParamSpec.BasisBandProj`).  This
+file sits above the lane aggregators (`→ Audit.SemanticEnforcement →
+Audit.GidneyEkera2021.SemanticProof`), so a `Semantic/` module cannot import it without a build
+cycle; this file and `UnlookPhaseup` both read the one copy from `BandProjBasis`. -/
 
 open FormalRV.QParamSpec.BasisBandProj (projFold_mul_f_to_vec bandProj_mul_f_to_vec)
 

@@ -220,7 +220,7 @@ def modAddConstGate (bits N c : Nat) : Gate :=
   Gate.seq (modAddConstGate_dirtyFlag bits N c (adder_n_qubits (bits + 1)))
     (flagUncomputeGate bits c (adder_n_qubits (bits + 1)))
 
-/-! ## Controlled modular add-constant (skeleton + WellTyped)
+/-! ## Controlled modular add-constant
 
 For modular multiplication we need a *controlled* version of
 `modAddConstGate`: `if control then add c mod N else identity`.
@@ -240,11 +240,12 @@ identity in that branch.
 The correctness theorem follows by case-splitting on the value of
 `controlIdx`: for `false`, each step is identity on the working
 register; for `true`, each step matches the corresponding step in
-`modAddConstGate`.  Proof is deferred to the next sub-tick.
-
-This commit delivers: gate definition + WellTyped (the rest of the
-proof requires a per-step "identity-when-control-false" lemma and a
-"matches-modAddConstGate-when-control-true" lemma). -/
+`modAddConstGate`.  This module gives only the gate definition; the
+proofs (`controlledModAddConstGate_wellTyped`,
+`controlledModAddConstGate_correct_false`,
+`controlledModAddConstGate_correct_true`,
+`controlledModAddConstGate_correct`) are in the other
+`ModularAdder/Gidney` modules. -/
 
 /-- Controlled modular add-constant gate.  Eight-step pipeline:
 controlled add `c` ; controlled sub `N` ; controlled flag-copy ;
@@ -331,11 +332,14 @@ adder_n_qubits (bits+1) + multBits - 1` (LITTLE-endian by
 `encodeDataZeroAnc n anc x` (in `MCPBridge.lean`) places data at LOW
 positions 0..n-1 in BIG-endian order, and zero ancillas at n..n+anc-1.
 These layouts are NOT identical — bridging fully to
-`encodeDataZeroAnc` requires register permutation (swap-style)
-and/or coordinate flipping, deferred to a future tick.
+`encodeDataZeroAnc` requires a register permutation, which is the
+`reverse_register_swap` below (`modMultInPlaceShor` in
+`ModMult/ShorOracle/Def.lean` wraps the in-place multiplier in it).
 
-What we land here: the **initial-state correctness** theorem and the
-WellTyped corollary at the Shor-compatible total dimension. -/
+The **initial-state correctness** theorem
+(`modMultConstGate_on_init_correct`) and the WellTyped corollary at
+the Shor-compatible total dimension are proved in
+`ControlledPipeline/MultiplierCorrectness.lean`. -/
 
 /-- Initial state for the multiplier: the multiplier register holds
 `x`, the adder block and flag are zeroed. -/
@@ -447,10 +451,11 @@ positions 0..n-1, BIG-endian) to `mult_state_init bits multBits x`
 is a REVERSED pairing: position `i ∈ [0, n)` swaps with position
 `adder_n_qubits + (n - 1 - i) ∈ [adder_n_qubits, adder_n_qubits + n)`.
 
-This tick defines `reverse_register_swap` and proves its position-level
-correctness.  The next tick composes it with `modMultInPlace` to obtain
-a layout-converting in-place modular multiplier acting on
-`encodeDataZeroAnc`. -/
+This module defines `reverse_register_swap`; its position-level
+correctness is in `SwapSemantics.lean` and `MCPBridge.lean`.
+`modMultInPlaceShor` (`ModMult/ShorOracle/Def.lean`) composes it with
+`modMultInPlace` to obtain a layout-converting in-place modular
+multiplier acting on `encodeDataZeroAnc`. -/
 
 /-- Auxiliary recursive reverse-pairing register SWAP at iteration
 count `k`: at step k, swaps `(offsetA + k, offsetB + (n - 1 - k))`. -/

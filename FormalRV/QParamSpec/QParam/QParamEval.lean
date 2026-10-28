@@ -211,7 +211,7 @@ theorem toI_of_natCast_eq {z : ℂ} {m : ℕ} (h : z = ((m : ℕ) : ℂ)) : (m :
 /-! ## §3 The popcount — the one spec function every lane inlines
 
 BOTH DJ AND GROVER NEED IT, AND BOTH DESIGN-CORPUS FILES DECLARE IT AS A `define`
-(`popCountBelow` in `FormalRV/QParamSpec/QParam/primer.prog`, `zeroBits` in `FormalRV/QParamSpec/QParam/Grover.prog`).  Neither can
+(`popCountBelow` in `FormalRV/Examples/Primer/primer.prog`, `zeroBits` in `FormalRV/Examples/Grover/Grover.prog`).  Neither can
 be used as declared: `zeroBits` is RECURSIVE, hence fuel-bounded, and `popCountBelow` reaches DJ
 only through `use primer.prog`, which is NOT file inclusion — the reader has no such mechanism,
 so the name would resolve to nothing and evaluate to `0`.  Both lanes therefore inline
@@ -346,13 +346,12 @@ theorem evalF_pow_two_var (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (e : Na
 
 /-! ## §5 The ℕ bridges for `+`, `−`, `·` and `//`
 
-**`//` WAS THE ONE MISSING ARM, AND IT GATED A WHOLE LANE.**  `SExpr.evalF` is ℂ-valued and
-`.fdiv` lands in `Int.fdiv`, so until now every `resource` entry that reached an integer division
-had no route back to the ℕ a `Cost` field lives in.  `evalF_shr_nat` covered the `2^i` special case
-only.  `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §9 named this as *"the single rail hole
-that gates this lane"*: `pieceCount(bits, gSep) = ceilDiv(bits, gSep) = (bits + gSep − 1)//gSep`
-sits inside `regWidth`, and `regWidth` sits inside `readout`, `gLaRunwayAt`, `gModExpIdealLoaded`
-and `ge2021Ideal` alike.
+**`//` needs its own arm, and a whole lane depends on it.**  `SExpr.evalF` is ℂ-valued and
+`.fdiv` lands in `Int.fdiv`, so without `evalF_fdiv_nat` a `resource` entry that reaches an integer
+division has no route back to the ℕ a `Cost` field lives in.  `evalF_shr_nat` covers the `2^i`
+special case only.  In `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean`
+`pieceCount(bits, gSep) = ceilDiv(bits, gSep) = (bits + gSep − 1)//gSep` sits inside `regWidth`,
+and `regWidth` sits inside `readout`, `gLaRunwayAt`, `gModExpIdealLoaded` and `ge2021Ideal` alike.
 
 These are stated at ARBITRARY sub-expressions with their ℕ values as hypotheses, not at `.var`s,
 so they COMPOSE: the value of a nested `define` call is fed in as `ha`/`hb` and the same four

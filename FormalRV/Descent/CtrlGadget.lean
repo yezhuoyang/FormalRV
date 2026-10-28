@@ -352,8 +352,8 @@ def outEmbedMutSelf : Circ :=
 
 /-! ### §4d. The refusals — and the anti-vacuity control that they are not refusing everything. -/
 
--- `.H` AND `.Rz` ARE NO LONGER REFUSED — see §6.  A controlled phase IS a PPM primitive, and a
---   controlled Hadamard decomposes into one.  Both now emit; the pins are in §6.
+-- `.H` AND `.Rz` ARE NOT REFUSED — see §6.  A controlled phase IS a PPM primitive, and a
+--   controlled Hadamard decomposes into one.  Both emit; the pins are in §6.
 #guard (ctrlOneG noSlots (.lit 5) (.lit 4) (.H (.lit 0))).isSome = true
 #guard (ctrlOneG noSlots (.lit 5) (.lit 4) (.Rz (.lit 0) (.lit 1))).isSome = true
 #guard ctrlOneG noSlots (.lit 5) (.lit 4) (.measure (.lit 0) (.lit 1)) = none
@@ -426,10 +426,10 @@ def hasCtrl : Circ → Bool
 
 /-- **REMOVE EXACTLY THE CONTROLS THE PPM EMITTER REFUSES, AND NOTHING ELSE.**
 
-`anc` IS ONE WIRE, not a supply indexed by nesting depth.  It used to be `sup : Nat → GExpr`
-with the rule "the supply must DECREASE with depth", because `ctrl` was eliminated bottom-up and
-the inner layer already wrote `sup (d+1)`.  With nesting refused (§7) there is only ever one layer
-to serve, so the depth-indexed family was carrying generality nothing exercised. -/
+`anc` IS ONE WIRE, not a supply `sup : Nat → GExpr` indexed by nesting depth with the rule "the
+supply must DECREASE with depth" (which bottom-up elimination of nested `ctrl`s would need, the
+inner layer having written `sup (d+1)`).  With nesting refused (§7) there is only ever one layer
+to serve, so a depth-indexed family would carry generality nothing exercises. -/
 def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
   -- PASS THROUGH — the controlled-phase rung is compiled natively downstream.
   | .ctrl c (.Rz q k) => some (.ctrl c (.Rz q k))
@@ -632,31 +632,31 @@ private def uDepth3 : M2 :=
 assumed: there are exactly SEVEN `ctrl` statements in every `.prog` in the tree, and every one is
 single-level —
 
-  * `Audit/Gidney2025/Gidney2025.prog` — **zero** `ctrl` statements
-  * `Audit/CainXu2026/CainXu2026.prog`, `Audit/GidneyEkera2021/GE2021.prog` — one each, the
-    QFT rung `ctrl w: Rz(...)`, a controlled PHASE
-  * `Audit/Vanilla/Shor.prog` — two: the same rung, and `ctrl j: @ shift(m): call`
-  * `Corpus/Primer/primer.prog`, `FormalRV/Examples/Shor/ShorLegacy.prog` — the same two shapes
+  * `FormalRV/Audit/Gidney2025/Gidney2025.prog` — **zero** `ctrl` statements
+  * `FormalRV/Audit/CainXu2026/CainXu2026.prog`, `FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog`
+    — one each, the QFT rung `ctrl w: Rz(...)`, a controlled PHASE
+  * `FormalRV/Examples/Shor/Shor.prog`, `FormalRV/Examples/Shor/ShorLegacy.prog` — two each: the
+    same rung, and `ctrl j: @ shift(m): call`
+  * `FormalRV/Examples/Primer/primer.prog` — one, a controlled `Rz` rung
   * the whole `Arithmetic/` lane — **zero**
 
 GREP FOR `^\s*ctrl\s+[^:]+:`.  A plain `grep ctrl` returns 43 hits in `CainXu2026.prog` and
 one real one: the rest are `ctrlCliff`/`ctrlOps`, RESOURCE-FORMULA NAMES.
 
-WHAT WAS REMOVED, AND WHAT IT COST.  The pass did handle `ctrl (ctrl (X …))` → `CCX` and
-`ctrl (ctrl (CX …))` → three Toffolis, and a `ccPhase` gadget was written for
-`ctrl (ctrl (Rz …))` (the textbook `CCU`-from-`C√U`; for a PHASE the square root is just the next
-depth, so it needed no ancilla).  All of it is gone.  The knowledge worth keeping, if a program
-ever needs it again:
+WHAT REFUSING NESTING COSTS.  The pass does not lower `ctrl (ctrl (X …))` → `CCX`,
+`ctrl (ctrl (CX …))` → three Toffolis, or `ctrl (ctrl (Rz …))` by a `ccPhase` gadget (the textbook
+`CCU`-from-`C√U`; for a PHASE the square root is just the next depth, so it needs no ancilla).
+The identities, for a program that needs them:
 
     CC-Rz(k)(a,b,t) = CPh(a,t,θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,−θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,θ/2)
 
     and `Rz(j)† = ∏_{i≤j} Rz(i)`, because `Σ_{i≤j} 2^(-i) = 2 − 2^(-j)` and the `2` is a full turn.
 
-AND THE SUPPLY IS NOW ONE WIRE.  It used to be `sup : Nat → GExpr` indexed by nesting depth,
-with the rule "the supply must DECREASE".  With nesting refused there is only ever one layer, so
-carrying a depth-indexed family was exactly the unused generality this decision is about. -/
+AND THE SUPPLY IS ONE WIRE, not a `sup : Nat → GExpr` indexed by nesting depth with the rule
+"the supply must DECREASE".  With nesting refused there is only ever one layer, so a depth-indexed
+family would be exactly the unused generality this decision is about. -/
 
--- THE REFUSAL, at each of the four shapes it used to accept.
+-- THE REFUSAL, at each of the four nested shapes.
 #guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.X (.lit 2)))) = none
 #guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.CX (.lit 2) (.lit 3)))) = none
 #guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.Rz (.lit 2) (.lit 1)))) = none

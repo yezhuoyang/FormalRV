@@ -4,7 +4,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.StochasticSuccess
 # `GE2021Fixed.qppm` is `GE2021.qppm`
 
 `GE2021Fixed.prog` is GE2021's program under a declared distance-31 surface code: its text is the
-line `code surface d=31` and a `use` of `GidneyEkera2021/GE2021.prog`. Its logical stage
+line `code surface d=31` and a `use` of `FormalRV/Audit/GidneyEkera2021/GE2021.prog`. Its logical stage
 `GE2021Fixed.qppm` is `prepare_mapped_qppm --accx-open` output, the Toffoli form `progc` compiles GE2021
 with (`compileKW false .autoOpen`); its text is GE2021's `.qppm` after the same `code` line.
 

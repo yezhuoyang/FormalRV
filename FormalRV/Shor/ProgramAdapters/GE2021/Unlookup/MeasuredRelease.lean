@@ -119,10 +119,10 @@ theorem measure_meas_is_not_syntactically_meas (dim n : Nat) (A B : BaseCom dim)
 /-- The program's per-bit measured uncompute, schematically: X-basis measure `q`, then on outcome `1`
 apply the correction and reset.  `powerProductRelease`'s inner body is this at
 `q := pp + S + 2^i` and `body := CZ (pp+S) (addr+i)`. -/
--- `s` IS THE CLASSICAL RECORD SLOT, and it is a parameter because it is no longer forced.
--- This read `measure q q ⨾ cif q …` — the ALIAS — while `Circ.toBaseCom` discarded the record
--- index and `cif` re-measured the qubit.  The lowering honours the slot now, so the step names
--- where its outcome goes, and the library gadget it models (`unaryQROMSegCoh`) threads a real slot.
+-- `s` IS THE CLASSICAL RECORD SLOT, and it is a parameter because nothing forces it to be `q`.
+-- The lowering honours the slot, so the step names where its outcome goes, and the library gadget
+-- it models (`unaryQROMSegCoh`) threads a real slot.  The ALIAS `measure q q ⨾ cif q …` is the
+-- broken case (`measStep_at_the_alias_never_corrects`).
 def measStep (q s : GExpr) (body : Circ) : Circ :=
   Circ.seq (Circ.H q) (Circ.seq (Circ.measure q s) (Circ.cif s (Circ.seq body (Circ.X q))))
 
@@ -141,17 +141,17 @@ theorem measStep_toBaseCom (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat
       (Circ.cif s (Circ.seq body (Circ.X q))))).toBaseCom aenv dim env off = _
   simp only [Circ.toBaseCom, hb]
 
-/-! **THE STEP IS NO LONGER `measBitUncompute`, AND THE OLD THEOREM WAS DELETED FOR CAUSE.**
+/-! **The step is not `measBitUncompute` up to `c_equiv`.**
 
-`measStep_c_equiv_measBitUncompute` stood here and claimed the program's per-bit release IS the
-reference channel `MeasuredLookupUncompute.measBitUncompute` up to `c_equiv`.  It is now FALSE.
+The claim that the program's per-bit release IS the reference channel
+`MeasuredLookupUncompute.measBitUncompute` up to `c_equiv` is FALSE.
 
-`measBitUncompute dim q P` is `H q ⨾ meas q (P ⨾ X q) cskip` — ONE `Com.meas`, no record.  The old
-`measStep q body` matched it because `Circ.toBaseCom` DISCARDED the record index, so `measure q q`
-was a bare collapse and `cif q` re-measured the same wire; the composite differed from the
-reference only by an idempotent extra collapse (§1).
+`measBitUncompute dim q P` is `H q ⨾ meas q (P ⨾ X q) cskip` — ONE `Com.meas`, no record.  A
+lowering that DISCARDED the record index would make `measure q q` a bare collapse and `cif q` a
+re-measurement of the same wire, so the composite would differ from the reference only by an
+idempotent extra collapse (§1).
 
-The lowering now honours the record, and `measStep q s body` lowers to
+The lowering honours the record, and `measStep q s body` lowers to
 
     H q ⨾ meas q (X s) cskip ⨾ meas s (P ⨾ X q) cskip
 
@@ -159,11 +159,11 @@ which differs in a way no `c_equiv` can absorb: **wire `s` is SET when the outco
 `c_equiv` is equality of density operators on the whole register.
 
 ⇒ THE HONEST READING, and a better description of the physics: the release is `measBitUncompute`
-**plus a recorded outcome**.  That receipt is what Gidney's measured uncompute is for, and the
-aliased rail could not express it.  `measStep_toBaseCom` (§2) is exact and is the statement to
+**plus a recorded outcome**.  That receipt is what Gidney's measured uncompute is for, and an
+aliased rail cannot express it.  `measStep_toBaseCom` (§2) is exact and is the statement to
 build the induction on. -/
 
-/-- **AND THE ALIAS IS NOW THE BROKEN CASE.**  At `s := q` the first `meas` RESETS `q`, the
+/-- **AND THE ALIAS IS THE BROKEN CASE.**  At `s := q` the first `meas` RESETS `q`, the
     second then reads 0, and the correction `P` NEVER FIRES.  Stated on the LOWERED term, so it is
     about the real image of `Circ.toBaseCom` rather than a hand-written lookalike. -/
 theorem measStep_at_the_alias_never_corrects
@@ -438,16 +438,12 @@ form: all measurements first, all corrections in the middle, all resets last.
 remaining measurements do not touch — and that, not the lowering, is the substantive remaining step
 for this gadget.  Stated here so the shape of that obligation is explicit rather than discovered.
 
-**DISCHARGED (per wire) in `Unlookup/Deferral.lean`.**  `Deferral.deferred_single_wire` proves
-`H p ⨾ meas p ⨾ cif p U ⨾ cif p (X p) ⩮ measBitUncompute dim p U` for any correction whose unitary
-commutes with the projectors at `p`, and `Deferral.shipped_unlookup_wire_defers` instantiates it at
-THIS gadget's own `unlkPos`-derived wire — the very index the two `foldl` bodies above emit.
+The per-wire step is `H p ⨾ meas p ⨾ cif p U ⨾ cif p (X p) ⩮ measBitUncompute dim p U` for any
+correction whose unitary commutes with the projectors at `p`, at THIS gadget's own
+`unlkPos`-derived wire; the sweep-level assembly is `FoldAlgebra.three_sweeps_fuse`, with
+`PosDistinct.unlkPos_inj` for the layout.
 
-**AND THE SWEEP-LEVEL LIFT IS DONE TOO** — `Unlookup/SweepDeferral.shipped_sweep_defers` fuses the
-three `foldl`s the two theorems above produce into `∏ₖ measBitUncompute`, using
-`PosDistinct.unlkPos_inj` for the layout and `FoldAlgebra.three_sweeps_fuse` for the assembly.
-
-What remains is NOT about the deferral: three obligations on the CORRECTION family (that
+Beyond the deferral there are three obligations on the CORRECTION family (that
 `maskedPhaseFlips` is supported off the output register), which cannot be stated concretely until
 `Circ.instantiate` expands this gadget's `call` factors. -/
 theorem unlk_stages_are_measBitUncompute_deferred (dim q : Nat) (P : BaseUCom dim) :

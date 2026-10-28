@@ -60,7 +60,7 @@ open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le 
 
 /-! ### §15a The `*_defines` pins — `rfl` against `cxGadgets`
 
-TRANSCRIBED FROM THE PARSE (`scripts/probes/ProbeCainXuCarry.lean`), not from the `.prog` text: the
+Transcribed from the parse, not from the `.prog` text: the
 wire arithmetic below is what the READER produced, and a hand-written look-alike would not close
 by `rfl`.  The placement is `MapExpr.gen (.var "#i")` — `@ id()` parses to the GENERATOR form
 (§12d records the same trap). -/

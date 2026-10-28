@@ -6,8 +6,8 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops.MulInPlaceC
 The spec half, nine `define`s and the `Σ` that reads a popcount (`popCount_value`, at this
 artifact's argument order, `toffMulInPlace_value`, `cliffMulInPlace_value`); the parse pins and
 the column welded (`mulInPlaceConst_R_count_parsed_holds`); anti-vacuity at a point both blocks'
-`requires` admit and the negative controls; and the retraction of the first `cosetPrepFromZero`
-column, whose subject circuit no longer exists, with its declarations commented out in place.
+`requires` admit and the negative controls; and the cost of the `cosetPrepFromZero` circuit at
+one point (its column is `MulFromLow` §17).
 -/
 
 open FormalRV.QParamSpec.BasisCostAlgebra
@@ -53,15 +53,6 @@ theorem toffMulInPlace_lookup :
               { params := ["bits"],
                 body := SExpr.mul (.lit 2) (.app "toffMulAccConst" [.var "bits"]) }) := rfl
 
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem toffCosetPrep_lookup :
---     geDefs.find? (fun p => p.1 == "toffCosetPrep")
---       = some ("toffCosetPrep",
---               { params := ["bits"],
---                 body := SExpr.add (.app "toffMulInPlace" [.var "bits"])
---                                   (.app "toffRelocAdder" [.var "bits"]) }) := rfl
-
 theorem cliffCtrlAddConst_lookup :
     geDefs.find? (fun p => p.1 == "cliffCtrlAddConst")
       = some ("cliffCtrlAddConst",
@@ -97,17 +88,6 @@ theorem cliffMulInPlace_lookup :
                             [.var "bits",
                              .mod (.sub (.pow (.lit 2) (.var "bits")) (.var "cstInv"))
                                   (.pow (.lit 2) (.var "bits"))]) }) := rfl
-
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem cliffCosetPrep_lookup :
---     geDefs.find? (fun p => p.1 == "cliffCosetPrep")
---       = some ("cliffCosetPrep",
---               { params := ["bits", "cm", "N", "Ninv", "k"],
---                 body := SExpr.add
---                           (.add (.var "cm")
---                                 (.app "cliffMulInPlace" [.var "bits", .var "N", .var "Ninv"]))
---                           (.app "cliffAddConstInto" [.var "bits", .var "k"]) }) := rfl
 
 /-- The `.app` arm at a FIVE-parameter `define` — `cliffCosetPrep` is the only one in this file. -/
 theorem evalF_app5_unfold (nm p1 p2 p3 p4 p5 : String) (bd : SExpr)
@@ -194,20 +174,6 @@ theorem toffMulInPlace_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
   exact evalF_mul_nat geDefs (F + 2) c1 _ _ 2 (bits * (2 * bits))
     (evalF_lit_any geDefs (F + 2) c1 2) (toffMulAccConst_value F c1 _ bits l1)
-
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem toffCosetPrep_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
---     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ)) :
---     SExpr.evalF geDefs (F + 4) c (SExpr.app "toffCosetPrep" [B])
---       = ((2 * (bits * (2 * bits)) + 2 * bits : ℕ) : ℂ) := by
---   rw [evalF_app1_unfold "toffCosetPrep" "bits" _ toffCosetPrep_lookup (F + 3) c B, hB (F + 3)]
---   set c1 : Ctx := { c with vars := ("bits", ((bits : ℕ) : ℂ)) :: c.vars } with hc1
---   have l1 : ∀ f, SExpr.evalF geDefs f c1 (.var "bits") = ((bits : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
---   exact evalF_add_nat geDefs (F + 3) c1 _ _ (2 * (bits * (2 * bits))) (2 * bits)
---     (toffMulInPlace_value F c1 _ bits l1)
---     (relocAdder_coef_value (F + 2) c1 "toffRelocAdder" 2 _ bits toffRelocAdder_lookup l1)
 
 /-- `cliffCtrlAddConst` and `cliffAddConstInto` have IDENTICAL bodies, so one lemma serves both —
     and saying so is a finding about the artifact, not a shortcut. -/
@@ -314,44 +280,6 @@ theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
         (lb (F + 4))))
     (cliffMulAccConst_value F c1 _ _ bits ((2 ^ bits - cstInv) % 2 ^ bits) lb harg)
 
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem cliffCosetPrep_value (F : Nat) (c : Ctx) (B Cm Nn Ninv K : SExpr)
---     (bits cm nn ninv kv : Nat) (hle : ninv ≤ 2 ^ bits)
---     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ))
---     (hcm : ∀ f, SExpr.evalF geDefs f c Cm = ((cm : ℕ) : ℂ))
---     (hn : ∀ f, SExpr.evalF geDefs f c Nn = ((nn : ℕ) : ℂ))
---     (hi : ∀ f, SExpr.evalF geDefs f c Ninv = ((ninv : ℕ) : ℂ))
---     (hk : ∀ f, SExpr.evalF geDefs f c K = ((kv : ℕ) : ℂ)) :
---     SExpr.evalF geDefs (F + 6) c (SExpr.app "cliffCosetPrep" [B, Cm, Nn, Ninv, K])
---       = ((cm + mulInPlaceCliffN bits nn ninv
---           + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits) : ℕ) : ℂ) := by
---   rw [evalF_app5_unfold "cliffCosetPrep" "bits" "cm" "N" "Ninv" "k" _ cliffCosetPrep_lookup (F + 5)
---         c B Cm Nn Ninv K, hB (F + 5), hcm (F + 5), hn (F + 5), hi (F + 5), hk (F + 5)]
---   set c1 : Ctx :=
---     { c with vars := ("bits", ((bits : ℕ) : ℂ)) :: ("cm", ((cm : ℕ) : ℂ))
---                       :: ("N", ((nn : ℕ) : ℂ)) :: ("Ninv", ((ninv : ℕ) : ℂ))
---                       :: ("k", ((kv : ℕ) : ℂ)) :: c.vars } with hc1
---   have lb : ∀ f, SExpr.evalF geDefs f c1 (.var "bits") = ((bits : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
---   have lcm : ∀ f, SExpr.evalF geDefs f c1 (.var "cm") = ((cm : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
---   have ln : ∀ f, SExpr.evalF geDefs f c1 (.var "N") = ((nn : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
---   have li : ∀ f, SExpr.evalF geDefs f c1 (.var "Ninv") = ((ninv : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
---   have lk : ∀ f, SExpr.evalF geDefs f c1 (.var "k") = ((kv : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [hc1, Ctx.lookupVar]
---   show SExpr.evalF geDefs (F + 5) c1 _ = _
---   refine evalF_add_nat geDefs (F + 5) c1 _ _
---     (cm + mulInPlaceCliffN bits nn ninv)
---     (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)
---     (evalF_add_nat geDefs (F + 5) c1 _ _ cm (mulInPlaceCliffN bits nn ninv)
---       (lcm (F + 5))
---       (cliffMulInPlace_value F c1 _ _ _ bits nn ninv hle lb ln li))
---     (cliffCtrlAdd_shape_value (F + 2) c1 "cliffAddConstInto" _ _ bits kv
---       cliffAddConstInto_lookup lb lk)
-
 /-! ### §14f The parse pins and the columns
 
 SIX entries each — neither block declares `depth`, `width` or `ops`, and both DO declare
@@ -364,17 +292,6 @@ theorem mulInPlaceConst_resource_is_the_parse :
       , (ResKey.clifford, .app "cliffMulInPlace" [.var "bits", .var "cst", .var "cstInv"])
       , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
-
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem cosetPrepFromZero_resource_is_the_parse :
---     geCosetReq.resource =
---       [ (ResKey.toffoli, .app "toffCosetPrep" [.var "bits"])
---       , (ResKey.t, .mul (.lit 7) (.app "toffCosetPrep" [.var "bits"]))
---       , (ResKey.clifford,
---          .app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .var "k"])
---       , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
---       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
 theorem mulInPlaceConst_R_count_parsed (dim bits cst cstInv : Nat) (hle : cstInv ≤ 2 ^ bits) :
     specCostOK geMulReq geDefs 64 (geCtxMul dim bits cst cstInv)
@@ -418,50 +335,6 @@ theorem geCtxCoset_vars (dim bits cm nn ninv kv : Nat) :
       [("dim", ((dim : ℕ) : ℂ)), ("bits", ((bits : ℕ) : ℂ)), ("cm", ((cm : ℕ) : ℂ)),
        ("N", ((nn : ℕ) : ℂ)), ("Ninv", ((ninv : ℕ) : ℂ)), ("k", ((kv : ℕ) : ℂ))] := rfl
 
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
---     (hle : ninv ≤ 2 ^ bits) :
---     specCostOK geCosetReq geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
---       (cosetPrepCost bits cm nn ninv kv) := by
---   have lb : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "bits")
---       = ((bits : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
---   have lcm : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "cm")
---       = ((cm : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
---   have ln : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "N")
---       = ((nn : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
---   have li : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "Ninv")
---       = ((ninv : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
---   have lk : ∀ f, SExpr.evalF geDefs f (geCtxCoset dim bits cm nn ninv kv) (.var "k")
---       = ((kv : ℕ) : ℂ) := by
---     intro f; rw [evalF_var_any]; simp [Ctx.lookupVar, geCtxCoset_vars]
---   have htoff : SExpr.evalF geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
---       (SExpr.app "toffCosetPrep" [.var "bits"])
---       = ((2 * (bits * (2 * bits)) + 2 * bits : ℕ) : ℂ) :=
---     toffCosetPrep_value 60 _ _ bits lb
---   have hcliff : SExpr.evalF geDefs 64 (geCtxCoset dim bits cm nn ninv kv)
---       (SExpr.app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .var "k"])
---       = ((cm + mulInPlaceCliffN bits nn ninv
---           + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits) : ℕ) : ℂ) :=
---     cliffCosetPrep_value 58 _ _ _ _ _ _ bits cm nn ninv kv hle lb lcm ln li lk
---   intro key val hmem
---   rw [cosetPrepFromZero_resource_is_the_parse] at hmem
---   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
---   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
---   · exact toI_of_natCast_eq (m := 2 * (bits * (2 * bits)) + 2 * bits) htoff
---   · refine toI_of_natCast_eq (m := 7 * (2 * (bits * (2 * bits)) + 2 * bits)) ?_
---     rw [evalF_mul', evalF_lit', htoff]; push_cast; ring
---   · exact toI_of_natCast_eq
---       (m := cm + mulInPlaceCliffN bits nn ninv
---             + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kv bits + 4 * bits)) hcliff
---   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
---   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
---   · trivial   -- `qubits` is NOT a `specCostOK` key
-
 /-! ### §14g The columns, welded
 
 The `∃` inside `SpecCost` is what makes these say something: `Circ.cost?` is `none` on any
@@ -480,23 +353,6 @@ theorem mulInPlaceConst_R_count_parsed_holds (dim bits cst cstInv : Nat)
     (mulInPlaceConst_elab_cost env env off bitsE cstE cstInvE regBaseE accBaseE addBaseE m hm
       bits cst cstInv hbits hcst hcstInv)
     (mulInPlaceConst_R_count_parsed dim bits cst cstInv hle)
-
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
---     (hle : ninv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
---     (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
---     (hbits : bitsE.eval env [] = bits) (hcm : cmE.eval env [] = cm)
---     (hnn : nnE.eval env [] = nn) (hni : ninvE.eval env [] = ninv) (hk : kE.eval env [] = kv) :
---     SpecCost env []
---       (elabAt geGadgets [] (off + 20) env
---         (Circ.call "cosetPrepFromZero"
---           [bitsE, cmE, nnE, ninvE, kE, regBaseE, accBaseE, addBaseE] m))
---       geCosetReq geDefs 64 (geCtxCoset dim bits cm nn ninv kv) :=
---   Meaning.SpecCost.intro
---     (cosetPrepFromZero_elab_cost env env off bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE m hm
---       bits cm nn ninv kv hbits hcm hnn hni hk)
---     (cosetPrepFromZero_R_count_parsed dim bits cm nn ninv kv hle)
 
 /-! ### §14h Anti-vacuity — at a point both BLOCKS' own `requires` admit
 
@@ -519,18 +375,6 @@ theorem mulInPlaceConst_column_is_satisfiable :
       geMulReq geDefs 64 (geCtxMul 64 3 3 3) :=
   mulInPlaceConst_R_count_parsed_holds 64 3 3 3 (by norm_num) [] 0
     (.lit 3) (.lit 3) (.lit 3) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl rfl rfl rfl
-
--- Commented out, see §14j: stated for a `cosetPrepFromZero` that calls `mulInPlaceConst`; the
--- artifact's `cosetPrepFromZero` calls `mulFromLowConst`, and this does not hold for it.
--- theorem cosetPrepFromZero_column_is_satisfiable :
---     SpecCost [] []
---       (elabAt geGadgets [] (0 + 20) []
---         (Circ.call "cosetPrepFromZero"
---           [.lit 3, .lit 2, .lit 5, .lit 5, .lit 1, .lit 0, .lit 3, .lit 6] MapExpr.idM))
---       geCosetReq geDefs 64 (geCtxCoset 64 3 2 5 5 1) :=
---   cosetPrepFromZero_R_count_parsed_holds 64 3 2 5 5 1 (by norm_num) [] 0
---     (.lit 3) (.lit 2) (.lit 5) (.lit 5) (.lit 1) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl
---     rfl rfl rfl rfl rfl
 
 /-- AND THE NUMBER IS NOT `0`.  `36` Toffoli, `252` T and `99` Clifford at `bits = 3` — the
     three numbers §14's preamble quotes, computed by the elaborator off the artifact. -/
@@ -607,12 +451,12 @@ theorem mulInPlaceConst_refutes_ninetyeight :
 
 
 
-/-! ### §14j The `cosetPrepFromZero` column against `mulInPlaceConst`, commented out
+/-! ### §14j `cosetPrepFromZero` is not priced through `mulInPlaceConst`
 
 `cosetPrepFromZero` calls `mulFromLowConst` (which runs `mulAccConstLow` over the low `cm` wires,
-then `accYSwapG`, then the full-width `mulAccConst`), not `mulInPlaceConst`.  The ten declarations
-commented out in this file and in `MulInPlaceCircuit` price it through `mulInPlaceConst` and do
-not hold for the artifact; its column is `MulFromLow` §17.  The circuit costs
+then `accYSwapG`, then the full-width `mulAccConst`), not `mulInPlaceConst`, so a column priced
+through `mulInPlaceConst` does not hold for the artifact; its column is `MulFromLow` §17.  The
+circuit costs
 `{ t := 252, toff := 36, cliff := 101 }` at `(bits, cm, N, Ninv, k) = (3, 2, 5, 5, 1)`
 (`cosetPrepFromZero_circuit_costs_thirtysix_toffoli`).
 

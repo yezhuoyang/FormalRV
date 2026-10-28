@@ -239,13 +239,11 @@ theorem grover_S_holds : FormalRV.Examples.Grover.Spec.grover_S :=
 `groverSpec` applied with `hW`, `hS`, `hA`, `hRd`, `hN` ALL SUPPLIED BY NAME.  If any of the five
 were a weakened restatement this would be a type error.
 
-**THIS BLOCK USED TO SAY THE SIXTH WAS FALSE, AND IT WAS WRONG.**  It read: *"The single
-remaining hypothesis is `hRsym : grover_R_count_symbolic`, which `Grover.lean` §8 records as FALSE
-at `rknown := []` and deliberately keeps that way."*  §8 of THIS file proves `grover_R_holds :
+The sixth, `hRsym : grover_R_count_symbolic`, holds: §8 of this file proves `grover_R_holds :
 FormalRV.Examples.Grover.Spec.grover_R_count_symbolic` — the shipped `def`, unedited, at `rknown := []` — and §9 assembles
-`groverSpecFull`, a `GadgetSpec` with ZERO hypotheses.  `groverSpec_modulo_R_symbolic` is KEPT
-rather than deleted: it is the type-level evidence that the other five slots were filled
-independently of the sixth, which `groverSpecFull` alone no longer shows. -/
+`groverSpecFull`, a `GadgetSpec` with zero hypotheses.  `groverSpec_modulo_R_symbolic` is the
+type-level evidence that the other five slots are filled independently of the sixth, which
+`groverSpecFull` alone does not show. -/
 
 noncomputable def groverSpec_modulo_R_symbolic
     (hRsym : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic) : FormalRV.QParamSpec.GadgetSpec :=
@@ -294,8 +292,8 @@ theorem groverW_supplies_the_strict_dim_bound (dim n k s anc rec : Nat)
   have hdim := hW.hdim
   omega
 
-/-- …and the gap it closes is not one wire but two, which is what makes the `n = 2` degeneracy
-    the old control turned on impossible rather than merely unwitnessed. -/
+/-- …and the gap is not one wire but two, which makes the `n = 2` corner `dim = anc + n`
+    impossible rather than merely unwitnessed. -/
 theorem groverW_beats_the_strict_bound_by_two (dim n k s anc rec : Nat)
     (hW : GroverW dim n k s anc rec) : anc + n + 2 ≤ dim := by
   have hn := hW.hn
@@ -305,8 +303,7 @@ theorem groverW_beats_the_strict_bound_by_two (dim n k s anc rec : Nat)
 
 /-- CONTROL 4 — `grover_S` at the `n = 2` corner, on real numbers.
 
-    This control used to be titled *"the corner the strict bound excluded"* and sat at
-    `dim = 4`.  With CONTROL 3 flipped there is no excluded corner, so the claim is restated at
+    By CONTROL 3 `W` admits no corner the strict bound excludes, so the claim is stated at
     the sharp `n = 2` point `W` actually admits — `dim = 6, anc = 2, rec = 2`, which is
     `FormalRV.Examples.Grover.Spec.grover_W_is_inhabited`'s own configuration.  The band it reads is `[rec+n, rec+2n)`
     = `[4,6)`, so `readsProb`'s base is `4`, not `rec`. -/
@@ -362,14 +359,14 @@ same two imported fold lemmas.
      `n ≥ 3` the chain, the phase kick and the reversed uncompute are all live and cost
      `14(n−2)` T / `2(n−2)` Toffoli / `3` Clifford; at `n = 2` the `iteE` takes the chain-free
      `CZ` branch and `14·0 = 0` by the SAME ℕ-truncation.  That the two meet is the theorem —
-     the `CostExpr` mirror of `Grover.lean` §13's `mcz_cost`.
+     the `CostExpr` mirror of `mcz_cost` (`FormalRV/Examples/Grover/GadgetSpec/ReadOffAndCost.lean` §13).
   3. `hBandCE_eval` / `recCE_eval` / `xMaskCE_eval` — the constant-body and masked-body folds, via
      `FormalRV.Examples.DJ.Spec.foldl_const_cliff` and `FormalRV.Examples.DJ.Spec.foldl_guard_cost`.  The mask's `filter` length is LITERALLY
      `FormalRV.Examples.Grover.Spec.zeroBits`, which is why `R` is not blind to the marked string.
   4. `iterCE_eval` — the `k`-loop body is INDEX-INDEPENDENT, so the outer `sum "t"` is a constant
      fold.  The body is evaluated at `("t", 0+j) :: groverEnv …` while the bounds are read at the
-     OUTER environment: the same two-environment split `Grover.lean` §13's `costN_env_irrel`
-     handles, and here it is discharged by `rfl` because the binder `"t"` is not `"n"`, `"k"` or
+     OUTER environment: the same two-environment split `costN_env_irrel`
+     (`FormalRV/Examples/Grover/GadgetSpec/ReadOffAndCost.lean` §13) handles, and here it is discharged by `rfl` because the binder `"t"` is not `"n"`, `"k"` or
      `"s"`.
 
 Nothing below mentions `BaseCom`, `c_eval`, `pureOf` or a matrix, so `R` stays an independent
@@ -497,7 +494,7 @@ private theorem iterCE_eval (E : VarEnv) (m s : Nat)
     every marked string `s`, and every ancilla / record base.
 
     **THE STATEMENT IS THE SHIPPED `def`, UNEDITED.**  `grover_R_count_symbolic` and the
-    `groverRcount` inside it are `Grover.lean`'s, at Grover's own `rknown := []` and `rfuel := 64`;
+    `groverRcount` inside it are those of `FormalRV/Examples/Grover/GadgetSpec.lean`, at Grover's own `rknown := []` and `rfuel := 64`;
     the `∀ n k s anc rec, 2 ≤ n` is intact.  Nothing is pinned, nothing is sliced, and the `n = 2`
     corner — where `mcz`'s compile-time branch erases the AND chain and `groverCost`'s `4k(n−2)`
     vanishes with it — is PROVED, not excluded (`mczCE_eval`, `zero` case).

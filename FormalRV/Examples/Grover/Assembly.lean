@@ -194,10 +194,8 @@ Everything else is LANDED and used directly:
 The band-layout side conditions are DISCHARGED from `GroverW`, not assumed: `rec + n + n ≤ dim`
 is `GroverW.hdim` verbatim, and `s < 2^n` is `GroverW.hs`.
 
-The separation `n ≤ rec` used to be derived here from `hanc`/`hrec` and handed to the read
-lemma.  It is gone: the record band now sits at `rec + n`, so the separation the lemma actually
-needs is `n ≤ rec + n`, which holds for every `rec`.  Deriving it would have been ceremony around
-a hypothesis no instantiation could fail. -/
+The record band sits at `rec + n`, so the separation the read lemma needs is `n ≤ rec + n`,
+which holds for every `rec`; no separation is derived from `hanc`/`hrec`. -/
 theorem grover_S_of_pieces (h1 : HBandUniform) (h2 : LoopIsIterate) : grover_S := by
   intro dim env _hW C hC n k s anc rec henv hw
   subst henv

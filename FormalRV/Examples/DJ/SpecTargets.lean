@@ -73,8 +73,7 @@ the right shape — a satisfiability claim discharged by `decide` would be check
 obligation does not mention. -/
 
 -- THE `nparH` SATISFIABILITY WITNESS LIVES IN `Examples/Primer/SpecTargets.lean`, with the
---   block it is about.  The docstring that used to sit here was left behind by the split and
---   documented nothing — an orphaned `/-- … -/` is a parse error, not a stale comment.
+--   block it is about.
 
 /-! ## §T The printed rows are the transport of these exact rows
 

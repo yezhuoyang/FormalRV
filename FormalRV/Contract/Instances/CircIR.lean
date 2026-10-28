@@ -636,10 +636,9 @@ Every "gadget `c` preserves invariant field `X`" theorem in this repo has the sa
 FRAME says the gadget does not move the field's wires, and the field's hypothesis says what those
 wires held.  The transfer between them carries no information at all — it is `Eq.trans`.
 
-Stating it once collapses a whole family.  `GE2021/Fold/Preservation.lean` carried NINE near-identical
-per-factor field theorems (three gadgets × three fields) before this lemma existed; each was fifteen
-lines of restated quantifiers around a single `.trans`.  The CONTENT of that file is its frames and
-its value theorems; the field-shaped wrappers were noise.
+Stating it once replaces a whole family of per-factor field theorems (one per gadget and field),
+each a restatement of quantifiers around a single `.trans`.  The content of a preservation proof
+is its frames and its value theorems.
 
 The abstraction boundary this fixes:
 

@@ -204,8 +204,8 @@ theorem lp_product_is_stabilizer_rejected :
 theorem lp_non_logical_rejected :
     ({ lpX0 with targets := [ xType 15 (ind 15 [2]) ] } : SympGadget).verify = false := by decide
 
-/-- **DROPPING THE DEFORMED Z-CHECK IS REJECTED** — the data code no longer survives detachment.
-This is the clause the retired zero-padding tests got backwards. -/
+/-- **DROPPING THE DEFORMED Z-CHECK IS REJECTED** — without it the data code does not survive
+detachment. -/
 theorem lp_dropped_check_rejected :
     ({ lpX0 with mergedS := lpX0.mergedS.eraseIdx 10 } : SympGadget).verify = false := by decide
 
@@ -244,7 +244,7 @@ statement about the check matrix an implementation actually MEASURES, not about 
 it generates.  Two gadgets can generate the identical group and differ on it.
 
 This pair differs in exactly one row: `lpX0Heavy` adds the PRODUCT of two existing X-checks.  The
-group is unchanged, so every rank-based clause is unchanged — and the merged code is no longer
+group is unchanged, so every rank-based clause is unchanged — and the merged code is not
 qLDPC at `lp15`'s own weight. -/
 
 /-- `lpX0` with one redundant row: `{0,7,12} ⊕ {1,8,13} = {0,1,7,8,12,13}`, weight 6.  A product of

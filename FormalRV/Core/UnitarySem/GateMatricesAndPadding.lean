@@ -253,8 +253,8 @@ theorem rotation_H : rotation (Real.pi / 2) 0 Real.pi = hMatrix := by
     qubit `m` and target qubit `n`. The implementation requires careful
     indexing because `m` and `n` may be in either order.
 
-    Both implemented (no longer stubbed). Filling them was the BQAlgo/QPE
-    correctness path's first prerequisite. -/
+    Both are implemented; they are the first prerequisite of the BQAlgo/QPE
+    correctness path. -/
 
 /-- Embed a 2×2 unitary at qubit `n` in a `dim`-qubit system.
 

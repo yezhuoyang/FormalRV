@@ -996,11 +996,9 @@ def Code4Code4_logicals : List PauliString :=
     states), so no classical-controlled correction turns the identity
     action into CNOT.
 
-    The out-of-band check `PyCircuits/qec/code422_cnot_surgery_qiskit.py`
-    runs the all-plus-outcome branch of the schedule against transversal
-    CNOT (the logical CNOT for [[4,2,2]] by Hadamard-Steane
-    transversality): 2 of 4 conjugation checks fail
-    (`PyCircuits/qec/code422_surgery_FINDING.md`).  A logical-CNOT
+    Run against transversal CNOT (the logical CNOT for [[4,2,2]] by
+    Hadamard-Steane transversality), the all-plus-outcome branch of the
+    schedule fails 2 of 4 conjugation checks.  A logical-CNOT
     bridge theorem targets transversal CNOT (CNOT pairwise on qubits
     `(i, i+4)` for `i = 0..3`); `Code4Code4_CNOT_surgery_schedule` is a
     syntactic placeholder, not a CNOT implementation. -/

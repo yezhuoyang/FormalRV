@@ -153,10 +153,10 @@ The patched full faithful no-measurement Gidney adder, applied to the
 standard two-operand input `adder_input_F (n+2) a b`, leaves every
 carry position `carry_idx i` (for `i ≤ n+1`) cleared to `false`.
 
-Proof: combine the Tick C wrappers (forward + final_cx applyNat
-identities), the existing `Gidney.post_forward_final_cx_invariant_holds`
-(Iter 188 + Iter 189), and the new
-`patched_full_reverse_cascade_clears_carries` cascade theorem above. -/
+Proof: combine the forward `Gate.applyNat` wrappers (forward + final_cx
+applyNat identities), `Gidney.post_forward_final_cx_invariant_holds`,
+and the `patched_full_reverse_cascade_clears_carries` cascade theorem
+above. -/
 theorem gidney_adder_full_faithful_no_measurement_patched_clears_carries
     (n a b : Nat) (ha : a < 2^(n + 2)) (hb : b < 2^(n + 2)) :
     ∀ i, i ≤ n + 1 →

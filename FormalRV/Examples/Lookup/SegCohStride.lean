@@ -270,7 +270,7 @@ move — and only the first four of those need `0 < posS`.
 
 `0 < posS` IS LOAD-BEARING AND CANNOT BE DROPPED.  At `posS = 0` the band `strideWires posB 0 W`
 is the SINGLE wire `posB` (repeated `W` times), so the ordered bound `posB + posS * W = posB ≤ ct`
-no longer separates `ct` from it — and the leaf still emits one `CX` per set bit, all onto `posB`,
+does not separate `ct` from it — and the leaf still emits one `CX` per set bit, all onto `posB`,
 while the `ensures` names NO position wire at all.  §9e exhibits both halves of that collapse. -/
 
 theorem segChanS_run (d W addrB ancB posB posS sl ss ct cb wb dim : Nat) (tv : ℕ → ℕ)

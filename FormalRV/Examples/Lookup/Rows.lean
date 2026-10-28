@@ -62,10 +62,7 @@ open FormalRV.Framework
 
 /-! ## §0 The ledger binding
 
-`scripts/surveys/survey_basis_rows.py` only scans lean files that THEMSELVES bind a `Corpus/` `.prog`.
-Without these three lines the rows below would be PROVED AND UNCOUNTED — which is exactly what
-happened to `shor_correct` until `FormalRV/Audit/Textbook/Semantic/Composition/RowClose.lean` got its own binding.  The `rfl` pins
-are the point: they prove the locally bound `Req`s ARE the ones `FormalRV/Examples/Lookup/Proof.lean` binds. -/
+These three lines bind this file to the `.prog` itself.  The `rfl` pins are the point: they prove the locally bound `Req`s ARE the ones `FormalRV/Examples/Lookup/Proof.lean` binds. -/
 
 qparmspec_def lkSegReqRow from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQROMSegCoh"
 qparmspec_def lkCohReqRow from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQROMCoh"

@@ -115,14 +115,13 @@ theorem rotatedSurface7_valid : (rotatedSurface 7).valid = true := by
 
 /-! ## §4. Syndrome-qubit accounting (footprint-exact).
 
-**WHY THE COUNTS BELOW NO LONGER NEED `native_decide`.**  `hx` is `(colourFaces d _).map suppRow`,
+**Why the counts below do not need `native_decide`.**  `hx` is `(colourFaces d _).map suppRow`,
 and each `suppRow` is a `d²`-element Boolean list.  Asking the kernel for `hx.length` DIRECTLY forces
-it to build all of them — at `d = 27` that is 364 × 729 ≈ 265 000 booleans per axis, which is why
-these were `native_decide`.
+it to build all of them — at `d = 27` that is 364 × 729 ≈ 265 000 booleans per axis.
 
 But `List.length_map` says the length of a map is the length of the underlying list, so the rows are
 never needed: counting `colourFaces 27 _` is a filter over `28² = 784` pairs, which the kernel does
-comfortably.  Rewriting FIRST and deciding SECOND removes `native_decide` from every count here. -/
+comfortably.  Rewriting FIRST and deciding SECOND keeps `native_decide` out of every count here. -/
 
 /-- The X-check count is the count of active X-coloured faces — no rows built. -/
 theorem hx_length_eq_faces (d : Nat) :

@@ -497,8 +497,8 @@ anything about a CIRCUIT.  This section is the difference: `gidneyForward`'s bod
 `Meaning.SpecCost.seq` — **the same rule that would compose any other two circuits, in any lane.**
 
 THE LANE SUPPLIES ONLY `ResourceSum`: an arithmetic relation between three parsed `resource`
-lines, mentioning no circuit and no `Cost`.  That is the whole point of the owner's request — the
-prover states arithmetic, never a new composition theorem. -/
+lines, mentioning no circuit and no `Cost`.  The prover states arithmetic, never a new
+composition theorem. -/
 
 /-- The side condition, and it is ALL the lane provides: `forward`'s line reads as
     `forwardProp`'s plus `last`'s, key by key. -/

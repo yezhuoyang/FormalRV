@@ -506,13 +506,13 @@ theorem babbushLookupAdd_value_roundtrip
     rw [houtput_off_aug _ hanc_not_aug, hrevcancel]
     exact hanc s hs
 
-/-! ## §6. Deliverable 2 — the reusable window-lookup-add interface.
+/-! ## §6. The reusable window-lookup-add interface.
 
 A lightweight structure bundling exactly what the oracle's window step needs from
 a lookup-add gadget: the value round-trip (`value_step`), the register/ancilla
 clean-restore (`clean_word` / `clean_anc`), and the Toffoli count
-(`toffoli_count`).  Kept MINIMAL and general so BOTH the reversible Babbush gate
-(here) and the existing `lookupAddAtOf` can instantiate it in later rounds:
+(`toffoli_count`).  It is minimal and general, so that both the reversible Babbush
+gate and `lookupAddAtOf` can instantiate it; this file gives the Babbush instance:
 
 * `decAcc`/`decAddr` are the accumulator / address decoders;
 * `guard f` is the clean-input predicate;
@@ -543,8 +543,8 @@ lookup-add gadget with the word register at the cuccaro addend `q_start + 2j + 2
 address decoder `decodeReg addr nAddr`, accumulator decoder
 `decodeReg (fun i => q_start+2i+1) bits`, and guard = `CleanBabbushLookupInput`
 plus the layout side-conditions.  `value_step` / `clean_word` / `clean_anc` are
-the three conjuncts of `babbushLookupAdd_value_roundtrip`; `toffoli_count` is the
-already-proven `babbushLookupAdd_toffoliCount` (`= 2·(2^nAddr − 1) + 2·bits`). -/
+the three conjuncts of `babbushLookupAdd_value_roundtrip`; `toffoli_count` is
+`babbushLookupAdd_toffoliCount` (`= 2·(2^nAddr − 1) + 2·bits`). -/
 def babbushWindowLookupAddSpec
     (nAddr bits dim : Nat) (addr anc : Nat → Nat) (root : Nat) (T : Nat → Nat)
     (q_start : Nat) (hn : 0 < nAddr)

@@ -193,11 +193,11 @@ theorem dj_A_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
 
 /-! ## §6 The `S` column, also as the parse
 
-`FormalRV/Examples/DJ/DJLegacy.prog` now carries
+`FormalRV/Examples/DJ/DJLegacy.prog` carries
 
     outcomes  Pr[ c[0,n) = a ] = 1
 
-taken from the design corpus `FormalRV/QParamSpec/QParam/DJ.prog:24`.  Its meaning is `Meaning.specOutcomes`, whose
+Its meaning is `Meaning.specOutcomes`, whose
 Born read-off `bandReadsProb` is built from the SAME `bandProj` the `ensures` writer denotes
 (`born_reads_exactly_what_the_ket_denotes`). -/
 
@@ -324,7 +324,7 @@ the five `Cost` ones (`specCostOK`) and `depth` (`specLayeringOK`, against
 `dj_R_depth_holds` (`:3623`) are both `#verify_clean`.
 
 **BUT `popCountBelow` AND `djDepth` ARE INLINED, AND THE REASON IS A LIVE CORPUS DEFECT.**
-`FormalRV/QParamSpec/QParam/DJ.prog` opens `use primer.prog` and takes `popCountBelow` from there — and **`use`
+`FormalRV/Examples/DJ/DJ.prog` opens `use ../Primer/primer.prog` and takes `popCountBelow` from there — and **`use`
 IS NOT FILE INCLUSION**.  The only `"use"` in the reader is a line-head marker in `logicalLines`
 (`QParamParser.lean:932`); nothing reads the named file.  So the corpus's own DJ block, read by the
 shipped reader, means `clifford: 3*n + 2 + 0` and `depth: 4` — an undeclared name parses to `.app`
@@ -586,8 +586,8 @@ obligations were "proved as a parse" while every one of the 42 `GadgetSpec` obli
 pointed at a hand-written Lean `def`.  A `*_parsed_holds` theorem sitting BESIDE the record is not a
 migrated column — `the-obligation-must-BE-the-parse-not-a-lean-def` is exactly that distinction.
 
-**WHY IT COULD NOT BE DONE IN `DJ.lean`.**  `djSpec` lives there; `dj_A_parsed` lives here, in a
-module that IMPORTS `DJ.lean`.  Re-pointing the field in place would be an import cycle.  A record
+**WHY IT IS NOT DONE IN `FormalRV/Examples/DJ/GadgetSpec.lean`.**  `djSpec` lives there;
+`dj_A_parsed` lives here, in a module that IMPORTS it.  Re-pointing the field in place would be an import cycle.  A record
 UPDATE from this side has neither problem and duplicates nothing: every other field, including the
 program, the environment and the fuel, is inherited from `djSpecProved` unchanged.
 

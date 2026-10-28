@@ -35,11 +35,9 @@ open scoped ComplexOrder
 
 /-! ## §1. The projectors are self-adjoint
 
-THIS FILE USED TO PROVE IT LOCALLY, saying "the repo had this only as a `have` inside two
-unrelated proofs; it is named here so neither has to be re-derived".  That was right about the
-duplication and wrong about the remedy: naming it HERE made an eighth copy.  The one copy is
-`BaseUCom.proj_conjTranspose` (`Core/UComUnitary.lean` §2b), beside `pad_u_conjTranspose`, which is
-the only lemma its proof uses. -/
+THIS FILE DOES NOT PROVE IT LOCALLY: a local copy here would be one more duplicate.  The one
+copy is `BaseUCom.proj_conjTranspose` (`Core/UComUnitary.lean` §2b), beside `pad_u_conjTranspose`,
+which is the only lemma its proof uses. -/
 
 #verify_clean FormalRV.Framework.BaseUCom.proj_conjTranspose
 

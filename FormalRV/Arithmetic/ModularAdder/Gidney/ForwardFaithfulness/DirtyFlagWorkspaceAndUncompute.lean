@@ -21,8 +21,8 @@ open FormalRV.Framework.Gate
 
 Prove workspace properties for `modAddConstGate_dirtyFlag`: WellTyped,
 read register restored to zero, carry register cleared, and flag bit
-exactly `decide ((x + c) < N)`.  Flag-bit restoration is NOT claimed
-here; that is the next tick's task. -/
+exactly `decide ((x + c) < N)`.  Flag-bit restoration is not part of
+this theorem; `flagUncomputeGate_correct` below restores the flag. -/
 
 /-- Intermediate: the state after the first three steps (add ; sub ;
 copy-flag) of `modAddConstGate_dirtyFlag` is extensionally equal to

@@ -61,10 +61,7 @@ runs on §12b's support driver and on the release calculus below, not on
 slot to start at `|0⟩`, and the `assumes` band writes `x`'s bits over wires `0..4`.  §15g CONTROL 2
 exhibits the dirty slot at `cb = 2`.
 
-**THE ROW STEM MUST BE THE BLOCK NAME.**  This row was developed as `gmfr_*`;
-`scripts/surveys/survey_basis_rows.py` matches a `.prog` block to its `<blockName>_correct` theorem through
-an explicit ALIAS table and NOTHING ELSE, so an abbreviated stem does not inflate the ledger — it
-silently DEFLATES it, and the row reads as unproved.  Spelled out, it counts. -/
+The row stem is the block name: a `.prog` block's row is its `<blockName>_correct` theorem. -/
 
 /-! ### §15a `ReadsAt` — `ZeroAt`/`OneAt` at once, and its transport rules -/
 

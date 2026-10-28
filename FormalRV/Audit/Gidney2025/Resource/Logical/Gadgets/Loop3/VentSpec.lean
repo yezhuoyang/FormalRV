@@ -51,8 +51,7 @@ NOTHING HERE IS A NEW RULE.  Seven lemmas, all closed by rules that predate this
 
 /-! ### §26a The `define` pins — `rfl` against `gDefs`
 
-EVERY `SExpr` BELOW WAS READ OFF THE PARSE with `scripts/ProbeG25VentDefs.lean` (`repr` dump)
-before it was written down.  A hand-transcribed nested term that merely looks right does not close
+Every `SExpr` below was read off the parse (a `repr` dump) before it was written down.  A hand-transcribed nested term that merely looks right does not close
 by `rfl`, and a `_lookup` that fails is the cheapest possible failure. -/
 
 theorem gToffVent_lookup :

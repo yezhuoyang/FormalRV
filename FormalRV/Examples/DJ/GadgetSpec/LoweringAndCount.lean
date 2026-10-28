@@ -144,8 +144,8 @@ theorem hBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr
 
     `forRange i 0 n (mzInto (b+i) (base+i))` -- with `base` the unit's OWN record base, which
     for a program is its declared `q:` width -- is literally the last line of `dj`, the last of
-    `grover`, and the whole body of `measurePhase` — the handoff's "single biggest shared missing
-    object", at its Layer-1 half.  FIVE fuel levels, and they are all forced: `forRange`, the
+    `grover`, and the whole body of `measurePhase` — the largest object these programs share, at
+    its Layer-1 half.  FIVE fuel levels, and they are all forced: `forRange`, the
     `seq`, the `cif`, the `seq` inside it, and the leaf. -/
 theorem recordBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE recE : GExpr) :
     FormalRV.QParam.isGround

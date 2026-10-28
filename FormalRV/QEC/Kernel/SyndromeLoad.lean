@@ -144,18 +144,16 @@ theorem rival_off_by_one_at_3 (k : Nat) :
       = loadOf k (rotatedSurface 3) + 1 := by
   rw [rival_definitions_differ_by_the_seam, loadOf, patchChecks_rotated3]
 
-/-! ## §5. The parametric count — closed.
+/-! ## §5. The parametric count.
 
-This section used to record the family-level count as the open obligation: every load figure was
-kernel-clean AT THE DISTANCES IT NAMED, and a distance SWEEP was therefore extrapolating decided
-instances.  `Codes.Surface.RotatedSurfaceCount` now proves
+`Codes.Surface.RotatedSurfaceCount` proves
 
     (rotatedSurface d).hx.length + (rotatedSurface d).hz.length = d² − 1        for EVERY `d`
 
 parity-free (the two boundary leftovers are a predicate and its negation over the same list, so
-neither `Odd d` nor a case on `d % 2` appears).  Everything below is a corollary, and
-`patchChecks_rotated27` above is now a redundant instance of `patchChecks_rotated` rather than an
-independent `decide`.
+neither `Odd d` nor a case on `d % 2` appears).  Everything below is a corollary, so a distance
+SWEEP does not extrapolate decided instances, and `patchChecks_rotated27` above is an instance of
+`patchChecks_rotated` rather than an independent `decide`.
 
 WHAT IS STILL INSTANCE-WISE: `rotatedSurface d` being a VALID CSS code is proved at
 `d ∈ {3, 5, 7, 27}` only (`rotatedSurface{3,5,7,27}_valid`, and 5/7 by `native_decide`).  The COUNT
@@ -168,8 +166,7 @@ theorem patchChecks_rotated (d : Nat) : patchChecks (rotatedSurface d) = d * d -
 
 /-- **AND A BOARD OF `W` PATCHES CARRIES `W(d² − 1)` CHECKS PER ROUND, PARAMETRICALLY.**
 
-This is the theorem the VM's `checks_per_block` is now required to agree with — at ANY distance,
-not just at the one that was decided. -/
+This is the theorem the VM's `checks_per_block` is required to agree with — at ANY distance. -/
 theorem loadOf_rotated (W d : Nat) : loadOf W (rotatedSurface d) = W * (d * d - 1) := by
   rw [loadOf, patchChecks_rotated]
 

@@ -40,8 +40,7 @@ qec_def merge_batch2    from "FormalRV/Examples/QECLanguage/merge_batch.qec"
 /-! ## §1. Every memory example has no merge at all.
 
 Two statements: `extract` then `decode`.  A memory joins nothing to anything, so there is no seam
-to open — and the parser now REFUSES a one-operand `merge`, which is what an earlier draft of
-these files wrongly used to satisfy a parser that needed a preceding merge. -/
+to open — and the parser REFUSES a one-operand `merge`. -/
 
 theorem mem_d3_is_two_statements : mem_surface_d3.length = 2 := rfl
 theorem mem_d5_is_two_statements : mem_surface_d5.length = 2 := rfl

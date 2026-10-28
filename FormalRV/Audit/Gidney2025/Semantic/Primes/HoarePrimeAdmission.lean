@@ -115,7 +115,7 @@ theorem prime_fermat_clause_of_top (de : DefEnv) (F : Nat) (c : Ctx)
     | obtain ⟨hfield, htop⟩ := htop
 
 /-- Fermat at every prime index, read off the parsed top `requires` (it is a fact of the
-instance, no longer of a fixed table). -/
+instance, not of a fixed table). -/
 theorem prime_fermat_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (T : Tables) (hT : T.At c)
     (htop : SProp'.holds gDefs (F + 3) c gTopReq.requires) :

@@ -17,10 +17,10 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xxv — per-window selected-add on multi-window input
+/-! ## Per-window selected-add on multi-window input
 
 Closes the per-window theorem `toyWindow2SelectedAddGate_on_windowed2Input`
-using the frame helper from R7d^xxiv.
+using the per-window frame helper (`PerWindowSelectedAddFrame`).
 
 Strategy:
 - Auxiliary `toyWindow2SelectedAddGate_active_extended` handles the

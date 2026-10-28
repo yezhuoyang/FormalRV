@@ -19,7 +19,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### R7d'' — cases v=1 and v=2
+/-! ### Cases v=1 and v=2
 
 For v=1 (binary 01, b0=true b1=false) and v=2 (binary 10, b0=false
 b1=true), the equality test requires X-normalization of the
@@ -82,7 +82,7 @@ noncomputable def toyWindow2Case2Gate
         (Gate.seq (Gate.CCX b0Idx b1Idx flagIdx)
                   (Gate.X b0Idx))))
 
-/-- **R7d'' — toy case-1 selected-add correctness.**
+/-- **Toy case-1 selected-add correctness.**
 
 When v=1 (b0=true, b1=false), the target accumulator advances by
 `tableValue a N 2 k 1`; otherwise unchanged.  Proof mirrors v=3
@@ -190,12 +190,12 @@ theorem toyWindow2Case1Gate_correct
   -- Drop the outside-workspace updates from cuccaro_target_val.
   rw [cuccaro_target_val_update_outside_workspace bits 2 b1Idx (!b1) _ h_b1_out]
   rw [cuccaro_target_val_update_outside_workspace bits 2 b0Idx b0 _ h_b0_out]
-  -- Close via R4b clean_targetDecode.
+  -- Close via `clean_targetDecode`.
   exact ControlledModAdd.clean_targetDecode ControlledModAdd.sqirCuccaroImpl
     bits N (tableValue a N 2 k 1) acc flagIdx (b0 && !b1)
     hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim
 
-/-- **R7d'' — toy case-2 selected-add correctness.**
+/-- **Toy case-2 selected-add correctness.**
 
 When v=2 (b0=false, b1=true), the target accumulator advances by
 `tableValue a N 2 k 2`; otherwise unchanged.  Symmetric to v=1
@@ -303,12 +303,12 @@ theorem toyWindow2Case2Gate_correct
   -- Drop the outside-workspace updates.  Outermost is b0Idx.
   rw [cuccaro_target_val_update_outside_workspace bits 2 b0Idx (!b0) _ h_b0_out]
   rw [cuccaro_target_val_update_outside_workspace bits 2 b1Idx b1 _ h_b1_out]
-  -- Close via R4b clean_targetDecode.
+  -- Close via `clean_targetDecode`.
   exact ControlledModAdd.clean_targetDecode ControlledModAdd.sqirCuccaroImpl
     bits N (tableValue a N 2 k 2) acc flagIdx (!b0 && b1)
     hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim
 
-/-! ### R7d''' — composed windowSize=2 selected-add gate
+/-! ### Composed windowSize=2 selected-add gate
 
 The composed gate runs all three nonzero-case selected-add gates in
 sequence.  For any input window value `v ∈ {0, 1, 2, 3}`, exactly

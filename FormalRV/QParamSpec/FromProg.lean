@@ -140,7 +140,7 @@ def elabProgDef : CommandElab := fun stx => do
             -- `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
             --   then fail with "Failed to find LCNF signature", and every consumer gets dragged
-            --   into `noncomputable`.  `FormalRV/QParamSpec/Core/WireCensus.lean` is where that surfaced.
+            --   into `noncomputable`.
             Lean.addAndCompile (.defnDecl {
               name        := (← getCurrNamespace) ++ nm.getId
               levelParams := []
@@ -174,7 +174,7 @@ def elabProgEnv : CommandElab := fun stx => do
             -- `addAndCompile`, NOT `addDecl`: `addDecl` installs the definition for the KERNEL
             --   only, with no compiler (LCNF) code.  Downstream `#eval`/`#guard` on these programs
             --   then fail with "Failed to find LCNF signature", and every consumer gets dragged
-            --   into `noncomputable`.  `FormalRV/QParamSpec/Core/WireCensus.lean` is where that surfaced.
+            --   into `noncomputable`.
             Lean.addAndCompile (.defnDecl {
               name        := (← getCurrNamespace) ++ nm.getId
               levelParams := []

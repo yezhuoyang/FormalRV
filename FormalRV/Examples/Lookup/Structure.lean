@@ -549,9 +549,7 @@ theorem demoCorr_on_basis (h : Nat → Bool) :
     (f_to_vec_X_uc_eval 5 1 (by norm_num) h)
 
 /-- **PROVED — THE GUARD READS WIRE `4`.**  Wire `4` is `ctrl + 1`, the program's first record
-slot: PRIVATE, above every qubit band.  This statement used to read *"THE GUARD READS WIRE `0`.
-Wire `0` is `addrBase`, not a private record slot; that is the aliasing, stated as a channel
-fact"* — the aliasing is gone, and this is the same fact at the repaired index. -/
+slot: PRIVATE, above every qubit band, so the guard does not alias `addrBase = 0`. -/
 theorem demoGuard_on_basis (h : Nat → Bool) :
     c_eval (Com.meas 4 demoCorr Com.cskip) (pureOf 5 h) = pureOf 5 (demoRelBranch h) := by
   rw [FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf 5 4 (by norm_num)]
@@ -564,7 +562,7 @@ theorem demoGuard_on_basis (h : Nat → Bool) :
 `H 1` splits the ancilla, the recording measurement writes the outcome onto wire `4`, and the guard
 then reads wire `4`.  Compare `RecordedRelease.ff_mxAtCell_records_and_releases`, whose `hne`
 (record wire ≠ data wire) and `hclear` (record wire clean) are the two hypotheses this
-configuration used to VIOLATE and now meets — `hne` structurally (`4 ∉ [0,3]`) and `hclear` by
+configuration meets — `hne` structurally (`4 ∉ [0,3]`) and `hclear` by
 `cleanInput`'s third clause.  ⇒ the two labels below share their DATA and differ only on wire `4`,
 which is exactly that theorem's shape. -/
 theorem demoRelease_on_basis (g : Nat → Bool) :
@@ -605,9 +603,8 @@ theorem demoPre_on_branch (k : Nat) (hk : k < 2) :
   rw [hind (demoLab0 (fun _ => false)), hind (demoLab5 (fun _ => false))] at h
   exact h
 
-/-- **RESTATED — THE SHIPPED LOWERING SENDS EACH ADDRESS BRANCH TO A TWO-BRANCH MIXTURE.**
-This claim used to be `= pureOf 5 (demoLoad k)`; see the section header for why that is now false and
-where its proof went. -/
+/-- **PROVED — THE SHIPPED LOWERING SENDS EACH ADDRESS BRANCH TO A TWO-BRANCH MIXTURE.**
+`= pureOf 5 (demoLoad k)` is false; see the section header for why. -/
 theorem demoCom_on_branch (k : Nat) (hk : k < 2) :
     c_eval demoCom (pureOf 5 (demoIn k))
       = ((1 : ℂ) / 2) • pureOf 5 (demoOutRec1 k) + ((1 : ℂ) / 2) • pureOf 5 (demoOutRec0 k) := by
@@ -616,20 +613,11 @@ theorem demoCom_on_branch (k : Nat) (hk : k < 2) :
 
 /-- **PROVED — THE ANCILLA COMES BACK CLEAN, IN BOTH BRANCHES, AT ADDRESS `1`.**
 
-**THIS THEOREM WAS `demoRelease_leaves_the_ancilla_dirty`, AND IT IS REFUTED BY THE REPAIR,
-NOT MERELY RESTATED.**  It read, and PROVED,
-
-    demoOutRec1 1 1 = true ∧ demoOutRec0 1 1 = true
-
-with the reason: *"The `X`-correction that should release wire `1` fires off wire `0` — the record
-slot, which at this layout IS the address wire — so it fires on the record-`0` branch and not on
-the record-`1` branch, and wire `1` ends `|1⟩` either way."*  That was true, and it was the whole
-content of `lookup_A_fails_at_demo`.
-
-The guard now reads wire `4`, the private record slot, which carries the ancilla's OWN X-basis
+The guard reads wire `4`, the private record slot, which carries the ancilla's OWN X-basis
 outcome: on the record-`1` branch it is `true` and the correction fires (`1 ↦ ¬true = false`); on
 the record-`0` branch it is `false` and the ancilla was already set `false` by the branch label.
-⇒ BOTH conjuncts flip. -/
+(A guard reading the address wire `0` would fire on the record-`0` branch and not on the
+record-`1` branch, and wire `1` would end `|1⟩` either way.) -/
 theorem demoRelease_cleans_the_ancilla :
     demoOutRec1 1 1 = false ∧ demoOutRec0 1 1 = false := by
   constructor <;>
@@ -638,18 +626,11 @@ theorem demoRelease_cleans_the_ancilla :
 
 /-- **PROVED — CONDITIONING THE OUTPUT ON "THE RECORD READS `|0⟩`" KEEPS HALF THE WEIGHT.**
 
-**THIS THEOREM WAS `demoCom_ancilla_false_slice_is_zero`, AND IT IS REFUTED.**  It read
-
-    recSlice 5 1 false (c_eval demoCom (pureOf 4 (demoIn 1))) = 0
-
-— the ANCILLA's `false` slice was `0`, because *"both half-weight branches read `true` there, so
-the `false` projector annihilates the whole state"*.  With the ancilla clean in both branches
-(`demoRelease_cleans_the_ancilla`) that slice is now the WHOLE state, not `0`.
-
-What replaces it slices the RECORD wire instead, and it is the fact §4-bis says a recording release
-produces: the two half-weight branches share their DATA label and differ EXACTLY on wire `4`, so
-each record slice keeps one of them.  ⇒ the output is rank two on the record band and cannot be any
-`pureOf`, which is what `demoCom_is_not_the_coherent_load` now runs on. -/
+With the ancilla clean in both branches (`demoRelease_cleans_the_ancilla`) the ANCILLA's `false`
+slice is the WHOLE state, so this slices the RECORD wire instead, and it is the fact §4-bis says a
+recording release produces: the two half-weight branches share their DATA label and differ EXACTLY
+on wire `4`, so each record slice keeps one of them.  ⇒ the output is rank two on the record band
+and cannot be any `pureOf`, which is what `demoCom_is_not_the_coherent_load` runs on. -/
 theorem demoCom_record_false_slice_is_half :
     FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice 5 4 false
         (c_eval demoCom (pureOf 5 (demoIn 1)))
@@ -671,12 +652,9 @@ theorem demoCom_record_false_slice_is_half :
   rw [smul_zero, zero_add]
 
 /-- **PROVED — THE SHIPPED LOWERING IS *NOT* THE IDEAL COHERENT LOAD, AT ONE ADDRESS.**
-This is the honest negative replacement for the withdrawn pure-state `demoCom_on_branch`.
 
-**THE STATEMENT IS UNCHANGED; THE ROUTE TO IT IS NOT.**  It used to run through the ANCILLA:
-the ideal `demoLoad 1` returns wire `1` to `|0⟩` and the shipped channel did not.  That reason is
-gone — the ancilla IS clean now.  The reason that remains is §4-bis's, and it is the structural
-one: the release RECORDS, so the output carries the outcome on wire `4` and is rank two there,
+The ancilla IS clean, so the reason is not the ancilla; it is §4-bis's structural one: the release
+RECORDS, so the output carries the outcome on wire `4` and is rank two there,
 while `demoLoad 1` leaves wire `4` at `f 4 = false`.  Slicing the record at `false` keeps weight
 `½` on the left and weight `1` on the right. -/
 theorem demoCom_is_not_the_coherent_load :
@@ -699,7 +677,7 @@ theorem demoOut_target_reads_the_table (k : Nat) (hk : k < 2) :
     simp [demoOutRec1, demoOutRec0, demoRelBranch, update, demoLab5, demoLab4, demoLab3, demoLab2,
       demoLab1, demoLab0, writeAddr]
 
-/-! ### The Born read-off is linear — needed because the output is no longer a single `pureOf` -/
+/-! ### The Born read-off is linear — needed because the output is not a single `pureOf` -/
 
 theorem outcomeProb_add (dim n : Nat) (b : Bool) (ρ σ : DensityMat dim) :
     outcomeProb dim (ρ + σ) n b = outcomeProb dim ρ n b + outcomeProb dim σ n b := by
@@ -887,11 +865,11 @@ The recorded postcondition is a finite positive combination of `pureVec (outVec 
 `supported_of_sum` / `annihilated_of_sum` (both one line of `Finset.mul_sum`).  Two points differ
 from the rank-one argument:
 
-* `A1`'s band fact now reads the RECORD-PATTERNED surrounding state `writeAddr (ctrl+1) (2^d−1) r f`
-  instead of `f`.  `loadAt_on_anc` is already ∀-`f`, and `writeAddr_below_base` is the one new
+* `A1`'s band fact reads the RECORD-PATTERNED surrounding state `writeAddr (ctrl+1) (2^d−1) r f`
+  instead of `f`.  `loadAt_on_anc` is already ∀-`f`, and `writeAddr_below_base` is the one extra
   ingredient: the record band starts at `ctrl + 1`, strictly above every qubit band, so the pattern
   cannot reach `ancBase + i`.  That is `LookupW.hanc/hpos/hctrl` doing work, not an assumption.
-* `A3`'s non-vanishing is no longer `pureVec_sum_ne_zero` directly: the state is a SUM of rank-one
+* `A3`'s non-vanishing is not `pureVec_sum_ne_zero` directly: the state is a SUM of rank-one
   densities and cancellation has to be EXCLUDED.  `weighted_pureVec_sum_ne_zero` does it by
   POSITIVITY — every summand's `(i₀, i₀)` entry is `2^{−(2^d−1)}·‖·‖² ≥ 0` and the `r = 0` one is
   `> 0` — so no injectivity ACROSS record patterns is needed.  Do not "simplify" it to a single
@@ -975,8 +953,8 @@ theorem lookupA_pointwise (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
           ¬ SupportedAt dim ctrl false (c_eval C (pureVec dim (inVec dim d ab α f)))) := by
   have hslack : pb ≤ pb + ps * W := Nat.le_add_right _ _
   have hanc := hW.hanc; have hpos := hW.hpos; have hctrl := hW.hctrl; have hdim := hW.hdim
-  -- `LookupW.hdim` was `ctrl < dim` and is now `ctrl + 2 ^ d ≤ dim`; the qubit-band lemmas
-  -- below still want the strict form, and `omega` cannot see `0 < 2 ^ d` on its own.
+  -- `LookupW.hdim` is `ctrl + 2 ^ d ≤ dim`; the qubit-band lemmas below want the strict form
+  -- `ctrl < dim`, and `omega` cannot see `0 < 2 ^ d` on its own.
   have hpow : 0 < 2 ^ d := by positivity
   have hctrldim : ctrl < dim := by omega
   have heq := hS W ab nb pb ps ctrl rfl hW α f hclean

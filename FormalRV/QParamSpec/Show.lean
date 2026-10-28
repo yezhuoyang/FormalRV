@@ -64,10 +64,9 @@ partial def render (base : GExpr) (k : Nat) : Circ → List String
   | .CX a b            => [ind k ++ "CX(" ++ a.pretty ++ ", " ++ b.pretty ++ ")"]
   | .CCX a b c         =>
       [ind k ++ "CCX(" ++ a.pretty ++ ", " ++ b.pretty ++ ", " ++ c.pretty ++ ")"]
-  -- BOTH INDICES PRINT.  There is no longer a shape the surface cannot express here: the
-  -- qubit and the classical slot are separate fields of `Circ.measure` and the grammar has a
-  -- position for each.  (This case used to emit `<<UNPRINTABLE>>` whenever `q ≠ c`, which is
-  -- exactly the disjoint record the language supports on `runAt` and the surface could not write.)
+  -- BOTH INDICES PRINT.  There is no shape the surface cannot express here: the qubit and the
+  -- classical slot are separate fields of `Circ.measure` and the grammar has a position for each,
+  -- so `q ≠ c` — the disjoint record the language supports on `runAt` — prints as written.
   | .measure q c       =>
       [ind k ++ "measure " ++ q.pretty ++ " -> c[" ++ (unbase base c).pretty ++ "]"]
   -- the READ names the same register slot the write named.
@@ -176,7 +175,7 @@ partial def renderSProp (ctx : Nat) (p : SProp) : String :=
     | .exLt  v b q => "∃ " ++ v ++ " < " ++ b.pretty ++ " . " ++ renderSProp 6 q
   if spLevel p > ctx then "(" ++ s ++ ")" else s
 
-/-- A whole `spec <unit>:` block.  PHASE 1: one line. -/
+/-- A whole `spec <unit>:` block, printed as its one `requires` line. -/
 def renderSpec (s : SpecDecl) : List String :=
   ["spec " ++ s.unit ++ ":", "  requires  " ++ renderSProp 6 s.requires]
 
@@ -184,21 +183,19 @@ def renderSpec (s : SpecDecl) : List String :=
 
 **THE HONEST STATEMENT, BECAUSE THE EASY ONE WOULD BE FALSE.**  `define` is implemented by
 PARSE-TIME EXPANSION (`FormalRV/QParamSpec/Parser.lean` §1c): by the time a `requires` reaches `SpecDecl`, the
-call `Order(a, r, N)` has been substituted away and **the call site no longer exists in the data**.
+call `Order(a, r, N)` has been substituted away and **the call site does not exist in the data**.
 No printer can recover it.  So `roundTrips` CANNOT compare pre-expansion text, and printing an
 expanded `requires` beside the `define` that produced it is not a fiction — it is the whole truth
-about what the file now means.
+about what the file means.
 
 WHAT `roundTrips` THEREFORE COMPARES, and why it still means something:
 
-  **THE `defines` TABLE IS NO LONGER COMPARED, AND ITS CLAUSE WAS DELETED AS VACUOUS.**  This
-  note used to claim the round-trip compared `f.defines == f2.defines` and that the clause made the
-  `define` column visible to the gate.  It did not.  `parseFile` pass 1 SKIPS every `define ` line
-  (`Parser.lean`, the `inSkipped` branch), so `ProgFile.defines` is never populated on this rail and
-  the conjunct read `[] == []` — permanently true, of every file, including one whose printer arm
-  was missing.  It was the `checker-clause-never-instantiated` shape inside the round-trip gate.
-  Deleted together with `renderDefine`, which nothing else called.  The `define` column now lives on
-  the QParamSpec rail (`QParamParser.lean`), and what actually pins its correctness is
+  **The `defines` table is not compared, because the clause would be vacuous.**  `parseFile`
+  pass 1 SKIPS every `define ` line (`Parser.lean`, the `inSkipped` branch), so `ProgFile.defines`
+  is never populated on this rail and a conjunct `f.defines == f2.defines` would read `[] == []` —
+  permanently true, of every file, including one whose printer arm is missing: the
+  `checker-clause-never-instantiated` shape inside the round-trip gate.  The `define` column lives
+  on the QParamSpec rail (`QParamParser.lean`), and what pins its correctness is
   `FormalRV/QParamSpec/ParserCheck.lean` §15's accept-controls, cited below.
   * the `specs`, POST-EXPANSION on both sides.  The second parse re-reads an already-expanded
     proposition and expands nothing, so equality here says the expansion is STABLE — printing it

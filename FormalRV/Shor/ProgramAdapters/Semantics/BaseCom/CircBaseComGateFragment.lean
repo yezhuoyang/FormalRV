@@ -226,15 +226,14 @@ theorem toGate_forRangeH_foldr (env : VarEnv) (aenv : ArrEnv)
     | cons k ks ih => simp only [List.foldr_cons, ih, hbody k]
   exact step _
 
-/-! The two `toBaseCom` loop twins that used to sit here have MIGRATED to
-`CircBaseComBridge` §1c, beside their `forRange` sibling — a second consumer appeared
-(`CircBaseComBridge.lowerReady_sound`), which is exactly the condition the note here said to migrate on.
+/-! The two `toBaseCom` loop twins live in `CircBaseComBridge` §1c, beside their `forRange`
+sibling, because `CircBaseComBridge.lowerReady_sound` consumes them as well.
 Referenced below as `CircBaseComBridge.toBaseCom_forRange{Down_foldl,H_foldr}`. -/
 
 /-! ## §2b'''. The two match-free collapses, shared by all three loop arms
 
-Factored out of the `forRange` case, which had them inline.  Both sides are match-free by now, so each is
-three lines and the two differ only in association. -/
+Both sides are match-free at this point, so each is three lines and the two differ only in
+association. -/
 
 /-- Accumulate-shape collapse — `forRange` and `forRangeDown`. -/
 theorem foldl_collapse_free (dim off : Nat) (cellC : Nat → BaseCom dim) (cellG : Nat → Gate)

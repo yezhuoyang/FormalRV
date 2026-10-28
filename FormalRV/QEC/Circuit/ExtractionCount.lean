@@ -331,8 +331,8 @@ theorem surface3_extraction_meas :
   native_decide
 
 /-- The serialized surface3 extraction round reproduces the legacy Stim
-    emitter — so the string that `PyCircuits/validate_surface3_stim.py`
-    cross-validates is certified to be a view of THIS syntactic object. -/
+    emitter, so that Stim string is certified to be a view of THIS
+    syntactic object. -/
 theorem surface3_extraction_stim_eq :
     toStim (Round.ops (SurgeryGadget.extractionRound surface3_x_surgery))
       = FormalRV.LatticeSurgery.StimEmit.surgeryToStim surface3_x_surgery := by

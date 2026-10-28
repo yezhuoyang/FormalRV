@@ -59,17 +59,16 @@ theorem grover_defs_are_the_parse :
       [ ("binom", ["m", "j"]), ("grvSin", ["n"]), ("grvCos", ["n"])
       , ("grvAmp", ["n", "k"]), ("groverProb", ["n", "k"]) ] := rfl
 
-/-- …and it is NOT empty, which is the state every lane was in. -/
+/-- …and it is NOT empty. -/
 theorem grover_defs_are_not_empty : groverDefs ≠ [] := by
   intro h
   have hp := grover_defs_are_the_parse
   rw [h] at hp
   simp at hp
 
-/-- **THE OTHER FOUR LANES STILL DECLARE NO `define`, AND THAT IS RECORDED, NOT ASSUMED.**
-    `FormalRV/QParamSpec/ParserCheck.lean` §15's header used to SAY this in prose; prose goes stale silently.
-    When a lane gains its spec functions this theorem goes red and must be updated — which is the
-    point. -/
+/-- **THE OTHER THREE LANES DECLARE NO `define`, AND THAT IS RECORDED, NOT ASSUMED.**  Prose
+    goes stale silently.  When a lane gains its spec functions this theorem goes red and must be
+    updated — which is the point. -/
 theorem the_other_three_lanes_declare_no_defines :
     djDefs = [] ∧ shorDefs = [] ∧ measDefs = [] :=
   ⟨rfl, rfl, rfl⟩
@@ -154,11 +153,10 @@ theorem grover_W_inhabited' :
 
 /-! ## §3 Vanilla Shor — the logical level
 
-**THE SHIPPED BLOCK HAS NO PREFIX BINDER, AND `FormalRV/QParamSpec/QParam/Shor.prog`'s DOES.**  The shipped
-`requires` carries its order existentially — `(∃ r < 2^m . …)` — INSIDE the conjunction, where the
-design corpus hoists it to a `∀ r < N .` prefix.  Both are grammatical; they are different
-statements, and a lane that assumed the prefix would introduce `r` where it must PROVIDE one.
-Recorded because it is exactly the kind of divergence the two-corpora split hides. -/
+**THE SHIPPED BLOCK HAS NO PREFIX BINDER.**  Its `requires` carries its order existentially —
+`(∃ r < 2^m . …)` — INSIDE the conjunction, not as a `∀ r < N .` prefix.  Both are grammatical;
+they are different statements, and a lane that assumed the prefix would introduce `r` where it
+must PROVIDE one. -/
 
 /-- **THE PARSED VANILLA-SHOR PRECONDITION IS INHABITED, FROM THE SHIPPED FILE.**
     `m = 8`, `bits = 5`, `N = 15`, `a = 2`, `ainv = 8`, `rec = 31`, `dim = 47` — the lane's own
@@ -202,9 +200,9 @@ theorem lookup_requires_is_not_trivial : lookupReq.requires ≠ SProp'.tt :=
 
 /-! ## §VI The record offset is real — `c[0,n)` is not `q[0,n)`
 
-THE CONTROL THAT WOULD HAVE CAUGHT THE BUG.  `Band.wires` used to match `Space` with `_`, so
-`c[0,n)` and `q[0,n)` returned THE SAME wires and DJ's `outcomes Pr[c[0,n) = a]` measured the three
-DATA qubits instead of the record.  Well-typed, green, silently wrong.  These two pin the fix. -/
+`Band.wires` distinguishes the `Space`: matching it with `_` would make `c[0,n)` and `q[0,n)`
+return THE SAME wires, and DJ's `outcomes Pr[c[0,n) = a]` would measure the three DATA qubits
+instead of the record — well-typed, green, silently wrong.  These two pin the distinction. -/
 
 /-- DJ's environment: `rec = 4`, `n = 3`, and the record base READ FROM `DJLegacy.prog`'s
     `program[q: rec + n, c: n]` — so `rbase = 7`. -/
@@ -222,12 +220,10 @@ theorem dj_rbase_is_the_declared_width : djCtx.rbase = 7 := by
 
 /-- **`c[0,n)` IS WIRES `[rec+n, rec+2n)`.**  At DJ's witness: `[7, 8, 9]`.
 
-THIS THEOREM PREVIOUSLY ASSERTED `[4, 5, 6]` AND WAS WRONG.  `Ctx.recBase` used to be
-`toN (lookupVar "rec")` — a GUESS that the record base is whatever variable is called `rec`.
-`FormalRV/Examples/DJ/DJLegacy.prog` declares `program[q: rec + n, c: n]`, so DJ's records start at
-`rec + n = 7`; `[4,5,6]` is the PADDING band.  `FormalRV/QParamSpec/DJ.lean:170` had said so all along
-("use `djRecBase`, never `djRec`, wherever a WIRE is meant").  The base is now PARSED from the
-declaration line rather than guessed. -/
+`Ctx.recBase` is PARSED from the declaration line, not guessed from whatever variable is called
+`rec`.  `FormalRV/Examples/DJ/DJLegacy.prog` declares `program[q: rec + n, c: n]`, so DJ's records
+start at `rec + n = 7`; `[4,5,6]` is the PADDING band (`FormalRV/QParamSpec/DJ.lean:170`: "use
+`djRecBase`, never `djRec`, wherever a WIRE is meant"). -/
 theorem dj_c_band_is_offset :
     (Band.range .c (.lit 0) (.var "n")).wires [] 64 djCtx = [7, 8, 9] := by
   have hb : djCtx.recBase = 7 := dj_rbase_is_the_declared_width

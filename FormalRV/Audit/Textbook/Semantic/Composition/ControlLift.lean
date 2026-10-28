@@ -219,7 +219,8 @@ theorem relabels_control? {dim c : Nat} (hc : c < dim) :
       | true => simp only [if_true, hcomp f, hfix1 f, hf]
   | meas n a b _ _ => intro _ _ _ g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
-/-- **THE DELIVERABLE (G2-1).**  In the shape the task asked for, with `hfix` DERIVED
+/-- **A controlled program's outer relabelling.**  `Com.control? c C = some C'` lifts a
+    relabelling of `C` to an `OuterRelabel` of `C'` by `cifSem c g`, with `hfix` DERIVED
     (it is a CONCLUSION, not a hypothesis) and `hrel` at the strength §6 proves is necessary. -/
 theorem outerRelabel_control? {dim c : Nat} (C C' : BaseCom dim)
     (g : (Nat → Bool) → (Nat → Bool))

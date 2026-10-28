@@ -446,8 +446,8 @@ end
 /-! ## §3 Anti-vacuity — the parser must refuse what the grammar bans
 
 A parser that silently accepts a banned spelling is worse than one that cannot read it: the
-file then means something the author did not write.  `check_qparmspec.py`'s BANNED list is the
-authority; these are the ones this layer can see. -/
+file then means something the author did not write.  These are the banned spellings this layer
+can see. -/
 
 /-- `GRAMMAR.md` bans the ASCII spellings outright. -/
 def bannedTokens : List (String × String) :=
@@ -944,8 +944,8 @@ structure SpecFile where
   mean `Pr[…] = 0` — with no error and no warning. -/
   defenv  : DefEnv
   /-- The proposition-valued `define`s.  These are EXPANDED at parse time (§8b), so unlike
-      `defenv` they never needed to reach Lean — which is exactly why the value-level half's
-      absence went unnoticed for so long. -/
+      `defenv` they never need to reach Lean — which is why a missing value-level half would go
+      unnoticed. -/
   pdefenv : PDefEnv
   specs   : List SpecBlock
   deriving Inhabited
@@ -968,19 +968,18 @@ A `.prog` unit declares its widths on its own header line:
 So the `q:` expression IS the record base, and it is IN THE FILE — which is the only acceptable
 source for it.
 
-THIS READER EXISTS BECAUSE THE ALTERNATIVE WAS A GUESS.  `Ctx.recBase` used to be
-`toN (lookupVar "rec")`, which is wrong for DJ (`q: rec + n`) and would be wrong for every gadget
+THIS READER EXISTS BECAUSE THE ALTERNATIVE IS A GUESS.  Computing `Ctx.recBase` as
+`toN (lookupVar "rec")` is wrong for DJ (`q: rec + n`) and would be wrong for every gadget
 whose width is not literally a variable called `rec`.
-IT ADDS NO SYNTAX — the declaration line already exists in every shipped file and
-`FormalRV/QParamSpec/Parser.lean` has always read it. This reader only makes the SPEC side see it too. -/
+IT ADDS NO SYNTAX — the declaration line exists in every shipped file and
+`FormalRV/QParamSpec/Parser.lean` reads it. This reader only makes the SPEC side see it too. -/
 def parseQWidth (pc : PCtx) (unit : String) (raw : List String) : Option SExpr := do
-  -- **THE THIRD SPELLING IS THE GRAMMAR'S NAMED PROGRAM, AND OMITTING IT FAILED SILENTLY.**
+  -- **THE THIRD SPELLING IS THE GRAMMAR'S NAMED PROGRAM, AND OMITTING IT FAILS SILENTLY.**
   -- `GRAMMAR.md` §9.1 writes a program as `program <name>[q: …, c: …]:`, and the corpus uses it
   -- (`FormalRV/Examples/DJ/DJ.prog:7` is `program dj[q: n + 1, c: n]:`).  Matching only
-  -- `<unit>[` and `gadget <unit>[` missed it, and the miss is an `Option` — so the `dj` unit came
-  -- back `qWidth = none`, which `Ctx.recBase` reads as 0, putting the record band ON TOP OF THE
-  -- DATA BAND.  No error, a wrong number.  Measured: with `use` followed, 12 of `DJ.prog`'s 13
-  -- units resolved their width and `dj` — the headline unit — was the one that did not.
+  -- `<unit>[` and `gadget <unit>[` misses it, and the miss is an `Option` — so the `dj` unit, the
+  -- headline unit of `DJ.prog`, would come back `qWidth = none`, which `Ctx.recBase` reads as 0,
+  -- putting the record band ON TOP OF THE DATA BAND.  No error, a wrong number.
   let hit ← raw.find? (fun l =>
     let t := (stripComment l).trim
     (t.startsWith (unit ++ "["))
@@ -1009,14 +1008,14 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
   -- pass 2: `define`s (joined, since a define body may continue onto the next line).
   -- Every header keyword ends a define.  `use` hoists the used file's header above the using
   --   file's, so a used file's last `define` is followed directly by the using file's first
-  --   header line; without `code` here, `cuccaro.prog`'s `cmpGE` swallowed `modmult.prog`'s
-  --   `code surface d=3` and the whole file was refused.
+  --   header line; without `code` here, `cuccaro.prog`'s `cmpGE` would swallow `modmult.prog`'s
+  --   `code surface d=3` and the whole file would be refused.
   let defLines := logicalLines ["define", "params", "amps", "map", "gadget", "program", "spec", "use",
     "code", "codes", "witness", "arrays", "noise", "machine"] raw
   let mut defs : List RawDefine := []
   for l in defLines do
     if l.trim.startsWith "define" then defs := defs ++ [← parseDefineHead l]
-  -- **BOTH HALVES ARE KEPT.**  `de` used to be `_`.  See `SpecFile.defenv`.
+  -- **BOTH HALVES ARE KEPT.**  `de` is the value-level table; see `SpecFile.defenv`.
   let (de, pde) ← collectDefines pcHead defs
   let pc : PCtx := { amps := amps, pdefs := pde }
   -- pass 3: the `spec` blocks — a block runs to the next UNINDENTED line

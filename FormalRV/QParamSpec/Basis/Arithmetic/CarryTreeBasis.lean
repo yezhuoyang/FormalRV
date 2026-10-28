@@ -184,11 +184,10 @@ This section is the identity that joins them, and it is the whole mathematical c
 composite.
 
 **`p₀` IS EXEMPT, AND THAT IS NOT A CONVENIENCE.**  `qclaInitP` is called at width `n − 1` from
-index 1, so bit `0` of the `qb` band keeps its INPUT value `v₀` rather than `u₀ ⊕ v₀` — the
-artifact says so outright (`:560-564`), and it is the `+1` by which its Clifford column used to
-exceed Draper's `3n − 1`.  The identity survives because `cFromPG(1,p,g) = g₀ ⊕ (p₀ · 0)` never
-reads `p₀` at all.  `hp` below is therefore stated from `i ≥ 1`, and a version demanding `∀ i`
-would be unmeetable by the circuit it is for. -/
+index 1, so bit `0` of the `qb` band keeps its INPUT value `v₀` rather than `u₀ ⊕ v₀` — the artifact
+says so outright (`:560-564`).  The identity survives because `cFromPG(1,p,g) = g₀ ⊕ (p₀ · 0)` never
+reads `p₀` at all.  `hp` below is therefore stated from `i ≥ 1`, and a version demanding `∀ i` would
+be unmeetable by the circuit it is for. -/
 
 /-- the majority, transcribed from `define maj3(u, v, z) = z ⊕ ((u ⊕ z) * (v ⊕ z))`. -/
 def maj3B (a b z : Bool) : Bool := xor z (xor a z && xor b z)

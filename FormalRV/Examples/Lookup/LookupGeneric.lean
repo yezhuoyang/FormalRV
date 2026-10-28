@@ -54,9 +54,8 @@ noncomputable def xorECoh : SExpr :=
 
 /-! ### §1a The ledger binding — this file binds the `.prog` itself
 
-`scripts/surveys/survey_basis_rows.py` only scans Lean files that THEMSELVES bind a `Corpus/` `.prog`.
-Without the two `qparmspec_def`s below the rows proved here would be proved and UNCOUNTED; the two
-`rfl` pins are what stops them from being about a second, drifting parse. -/
+The two `qparmspec_def`s below bind this file to the `.prog` itself, and the two `rfl` pins keep the
+rows proved here about that parse rather than a second, drifting one. -/
 
 qparmspec_def lkLookupReqHere from "FormalRV/Examples/Lookup/Lookup.prog" for "lookup"
 qparmspec_def lkCohReqHere from "FormalRV/Examples/Lookup/Lookup.prog"

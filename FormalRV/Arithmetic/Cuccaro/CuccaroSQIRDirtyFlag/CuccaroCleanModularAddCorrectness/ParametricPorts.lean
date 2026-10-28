@@ -17,7 +17,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-! ## Phase R7d^xxix-L-3.6′ — q_start-parametric ports
+/-! ## q_start-parametric ports
 
 The five q_start-parametric ports below mirror the corresponding
 q_start = 2 / flagPos = 1 helpers above. They unlock the
@@ -25,8 +25,7 @@ Architecture D selected-add no-op proofs by providing the
 control = false target-decode at the shifted layout.
 
 The proofs are mechanical parameter-substituted copies; all
-subordinate lemmas were already q_start-parametric (we verified
-this during R7d^xxix-L-3.6′ planning). -/
+subordinate lemmas are q_start-parametric. -/
 
 /-- **q_start-parametric variant** of
 `cuccaro_input_F_at_controlIdx_outside_eq_false`. Same fact, fully
@@ -167,8 +166,8 @@ theorem sqir_style_controlledModAddConst_candidate_control_false_state_eq_qstart
   exact Gate.applyNat_CX_at_control_false_eq_id_fun controlIdx flagPos
     (cuccaro_input_F q_start false 0 x) h_F_at_ctrl
 
-/-- **PRIMARY L-3.6′ DELIVERABLE: q_start-parametric control = false
-target-decode.** The candidate controlled mod-add gate, applied to the
+/-- **q_start-parametric control = false target-decode.** The
+candidate controlled mod-add gate, applied to the
 zero-accumulator Cuccaro base with the control bit set to false,
 decodes to `x` at the target. Parametric in both `q_start` and
 `flagPos`. -/
@@ -202,8 +201,7 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode_control_false_q
   rw [h_eq]
   exact Nat.mod_eq_of_lt h_x_lt
 
-/-- **R7d^xxix-L-3.7′ DELIVERABLE: q_start-parametric control=false
-workspace bundle (4-conjunct).**
+/-- **q_start-parametric control=false workspace bundle (4-conjunct).**
 
 Mirrors `sqir_style_controlledModAddConst_candidate_workspace_control_false`
 but parametric in `q_start` and `flagPos`.  Both `controlIdx` and
@@ -216,7 +214,7 @@ After the candidate gate applied to `(update F controlIdx false)`:
 3. position `flagPos` = false;
 4. position `controlIdx` = false.
 
-Closes via the already-landed
+Closes via
 `sqir_style_controlledModAddConst_candidate_control_false_state_eq_qstart`. -/
 theorem sqir_style_controlledModAddConst_candidate_workspace_control_false_qstart
     (bits q_start N c x controlIdx flagPos : Nat)
@@ -275,10 +273,9 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_false_qstar
   · -- controlIdx = false.
     exact update_eq _ _ _
 
-/-- **R7d^xxix-L-3.8′ DELIVERABLE: q_start-parametric control=false
-clean bundle.**
+/-- **q_start-parametric control=false clean bundle.**
 
-Bundles the already-proved q_start-parametric facts for
+Bundles the q_start-parametric facts for
 `sqir_style_controlledModAddConst_candidate bits q_start N c controlIdx
 flagPos` applied to `(update F controlIdx false)`:
 

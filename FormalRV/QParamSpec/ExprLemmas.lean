@@ -81,7 +81,7 @@ theorem lookupVar_withVar_shadows (c : Ctx) (s : String) (z : ℂ) :
     (c.withVar s z).lookupVar s = z := by
   simp [Ctx.withVar, Ctx.lookupVar, List.find?_cons]
 
-/-! ## The CI gates the four deleted copies used to carry, now carried once. -/
+/-! ## The CI gates for the shared lemmas. -/
 
 #verify_clean FormalRV.QParamSpec.QParamSpec.lookupVar_withVar_ne
 #verify_clean FormalRV.QParamSpec.QParamSpec.toN_natCast

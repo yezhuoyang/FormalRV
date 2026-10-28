@@ -155,32 +155,17 @@ theorem demoRelease_is_the_lowering :
 /-- **PROVED — AT THE SHIPPED DEMO CONFIGURATION THE RELEASE RECORDS INTO A PRIVATE SLOT,
 ABOVE EVERY QUBIT BAND.**
 
-**THIS THEOREM WAS `demoRelease_records_into_the_address_band`, AND IT IS NOT MERELY RENAMED —
-IT IS REFUTED BY THE REPAIR.**  It read, and PROVED, this conjunction:
-
-    lookupElab demoTbl 1 1 0 1 2 1 3 = … (measStep (lit 1) (lit 0) (czBody (lit 3) (lit 0))) …
-      ∧ (0 ≤ 0 ∧ (0:Nat) < 0 + 1)                       -- slot `0` is in the address band [0,1)
-      ∧ demoRelease = … (meas 1 (embedU (X 0))) ; (meas 0 …) …
-
-Its second conjunct said the record slot lay INSIDE the address band, and its third exhibited the
-lowered nodes that flipped and then measured wire `0` = `addrBase`.  Both are now FALSE: the record
-base is `ctrl + 1 = 4` and `measStep`'s second argument is `GExpr.lit 4`.  The statement is
-therefore replaced, in place, by the fact that the aliasing is GONE — same three-part shape, so the
-two can be diffed:
+The record base is `ctrl + 1 = 4`, so the record slot does not alias the address band:
 
 * the elaborate's release names record slot `4` (`demo_release_is_measStep`, whose `measStep`'s
   second argument is `GExpr.lit 4`);
-* `4` is ABOVE the whole qubit footprint `[0, ctrl] = [0, 3]` — that is the arithmetic conjunct,
-  and it is what the old one denied;
+* `4` is ABOVE the whole qubit footprint `[0, ctrl] = [0, 3]` — that is the arithmetic conjunct;
 * consequently the lowered recording node is `Com.meas 1 (embedU (X 4)) cskip` and the guard node
-  is `Com.meas 4 … cskip`.  The correction body still names wire `0`, because that `0` is
-  `addrBase` and always was.
+  is `Com.meas 4 … cskip`.  The correction body names wire `0`, because that `0` is `addrBase`.
 
-It never WAS a defect of the gadget.  `unaryQROMSegCoh` records into `cb + 2^d − 2`, correct
-relative to a record base that misses the qubit bands; the demo point used to inherit `cb = 0` from
-`lookupEnv`, where it was pinned BECAUSE IT USED TO BE DEAD.  The repair was to the record-base
-CONVENTION (`c[j]` is wire `qubits + j`), not to a frozen gadget — exactly as the old docstring
-predicted. -/
+`unaryQROMSegCoh` records into `cb + 2^d − 2`, which is correct relative to a record base that
+misses the qubit bands; the record-base CONVENTION (`c[j]` is wire `qubits + j`) is what puts the
+demo point's slot above them. -/
 theorem demoRelease_records_into_a_private_slot :
     lookupElab demoTbl 1 1 0 1 2 1 3
         = Circ.seq (Circ.X (GExpr.lit 3))
@@ -204,34 +189,15 @@ theorem demoRelease_records_into_a_private_slot :
                   Com.cskip)) :=
   ⟨demo_release_is_measStep, by omega, by omega, rfl⟩
 
-/-- **PROVED — `LookupW` NOW CONSTRAINS THE RECORD BAND, AND THE GAP IS CLOSED.**
+/-- **PROVED — `LookupW` CONSTRAINS THE RECORD BAND.**
 
-**THIS THEOREM WAS `LookupW_says_nothing_about_the_record_band`, AND IT ASSERTED A GAP.**  It
-read, and PROVED,
-
-    LookupW demoTbl 4 1 1 0 1 2 1 3
-      ∧ Circ.measSlots (lookupElab demoTbl 1 1 0 1 2 1 3) demoEnv (lookupAenv demoTbl) = [0]
-      ∧ (0 ≤ 0 ∧ (0:Nat) < 0 + 1)
-
-— *"the demo configuration IS `LookupW`-well-formed and its record slot `0` IS inside the address
-band, so the two are jointly satisfiable and the missing clause is real rather than
-hypothetical"*.  Its docstring proposed a `posBase + posStride·W + 1 ≤ cb`-style disjointness
-clause and deferred it, because `lookupW`/`cleanInput` are read by
-`FormalRV/Examples/Lookup/Structure.lean` too.
-
-**ALL THREE CONJUNCTS ARE NOW FALSE, and each for a different reason** — which is why this is a
-restatement and not a repoint:
-1. `LookupW demoTbl 4 …` is false: `hdim` now demands `ctrl + 2^d = 3 + 2 ≤ dim`, so the demo
-   width is `5`.
-2. `measSlots … = [0]` is false: MEASURED, it is `[4]` — the record base is `ctrl + 1`.
-3. `0 ≤ 0 ∧ 0 < 1` is still true of `0`, but `0` is no longer the slot.
-
-What replaces it is the CLOSURE, in the same inhabitation shape: the demo point is admissible, its
-record band is exactly the singleton `[4]`, that slot is above the qubit footprint, and `hdim`
-is what forces the register to be wide enough to hold it.  The disjointness the old docstring
-asked for is now STRUCTURAL, not a hypothesis: the record base IS the qubit width, so no layout can
-produce an overlap.  What `LookupW` still has to SAY is only that `dim` reaches the top of the
-band — and that is `hdim`. -/
+The demo point is admissible, its record band is exactly the singleton `[4]` (MEASURED: the
+record base is `ctrl + 1`), that slot is above the qubit footprint, and `hdim` is what forces the
+register to be wide enough to hold it: `hdim` demands `ctrl + 2^d = 3 + 2 ≤ dim`, so the demo
+width is `5` and `LookupW demoTbl 4 …` is false.  The disjointness of the record band from the
+qubit bands is STRUCTURAL, not a hypothesis: the record base IS the qubit width, so no layout can
+produce an overlap.  What `LookupW` has to SAY is only that `dim` reaches the top of the band — and
+that is `hdim`. -/
 theorem LookupW_constrains_the_record_band :
     LookupW demoTbl 5 1 1 0 1 2 1 3
       ∧ Circ.measSlots (lookupElab demoTbl 1 1 0 1 2 1 3) demoEnv (lookupAenv demoTbl) = [4]

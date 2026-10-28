@@ -118,8 +118,8 @@ distinguish a parity rule from an "any anticommuting position" rule. -/
 
 `base+i` and `base+j` are read as DISTINCT, so they are reported to COMMUTE.  If `i = j` they are in
 truth the same wire and ANTICOMMUTE — so the answer below is wrong in the direction that AUTHORISES
-a reorder, never one that refuses a legal merge.  This comment used to assert the opposite while
-the `#guard` under it showed this; §4 carries the three-valued decision that fixes it. -/
+a reorder, never one that refuses a legal merge.  §4 carries the three-valued decision that
+fixes it. -/
 #guard commutesS [⟨.add (.var "base") (.var "i"), .x, .q⟩]
                  [⟨.add (.var "base") (.var "j"), .z, .q⟩] = true
 -- …and when they ARE syntactically equal, the anticommutation is seen.

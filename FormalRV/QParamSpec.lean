@@ -84,14 +84,14 @@ import FormalRV.QParamSpec.Basis.MeasChainBasis
 --   `bs.length • marginal`; `bandMix` carries its own `1/2`s.
 import FormalRV.QParamSpec.Basis.ForgetMix
 -- The arithmetic rows of the corpus (`FormalRV/Arithmetic/Corpus/`).  `CorpusArithCuccaro`
--- discharges `Adder/cuccaro.prog`'s `ccAdder` row through `BasisRail` §12c: the parse is
+-- discharges `FormalRV/Arithmetic/Cuccaro/cuccaro.prog`'s `ccAdder` row through `BasisRail` §12c: the parse is
 -- `cuccaro_n_bit_adder_full` and the row quotes `cuccaro_adder_correct_full`.
 import FormalRV.Arithmetic.Corpus.CorpusArithCuccaro
--- `Adder/gidney.prog`'s `gidFinalCxCascade` row, on the stride-3 layout.  The other three Gidney
+-- `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`'s `gidFinalCxCascade` row, on the stride-3 layout.  The other three Gidney
 --   cascades are not here: their recursion has a special case at `1` that costs one `Gate.I`
 --   against the uniform fold `unrollAsc` produces, so they need an `applyNat`-level bridge.
 import FormalRV.Arithmetic.Corpus.CorpusArithGidney
--- `ModularAdder/gidney_modadd.prog`'s two read-register preparations, lowered; each bridge to
+-- `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog`'s two read-register preparations, lowered; each bridge to
 -- `BasisRail` §12b′'s `ascGate` is an induction whose step is `rfl`.
 import FormalRV.Arithmetic.Corpus.CorpusArithModularAdder
 -- The `resource` columns of the arithmetic corpus.
@@ -154,10 +154,9 @@ spec triples and their composition rules, the basis rails, the congruence and co
 -- THE `Shor.prog` PROGRAM ROW.  `RowClose` pulls in `ProgramRow`, `ModexpInduction`,
 -- `SlEmbedClosure`, `ControlLift` and `WorkBandLinearity`; `ControlMatrixLift` is terminal.
 
--- THE 41 EXAMPLE MODULES MOVED OUT to FormalRV/Examples/<Example>/ and are
---   registered by `FormalRV/Examples.lean`.  A LANE ROOT MUST NOT IMPORT ITS OWN
---   EXAMPLES: the general rail they were tangled with now lives in
---   `FormalRV/QParamSpec/Basis/` and is imported by name where it is used.
+-- The example modules live in FormalRV/Examples/<Example>/ and are registered by
+--   `FormalRV/Examples.lean`.  A lane root must not import its own examples: the general
+--   rail lives in `FormalRV/QParamSpec/Basis/` and is imported by name where it is used.
 
 -- `Grover.prog`'s readiness pin is three fuel short of what it reads as (`comReady` at 12,
 -- `isGround` only at 15).  Grover itself is SAFE — `groverFuel = 32` — and the file proves it.

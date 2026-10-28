@@ -107,7 +107,7 @@ this table is `compiler/lib/prog_to_qppm/progc.ml`.
 `srcOf` and `dstOf` are both derived from this function, so they stay duals: adding an example is
 one line here, and the two cannot be edited apart. -/
 def subjectOf (nm : String) : String :=
-  -- an exercise `ex_X` lives in subject `X` — `DJLegacy` compiles `Examples/DJ/DJLegacy.prog`
+  -- an exercise `ex_X` lives in subject `X` — `DJLegacy` compiles `FormalRV/Examples/DJ/DJLegacy.prog`
   if nm.endsWith "Legacy" then (nm.dropEnd 6).toString
   else if nm == "primer" then "Primer"
   else if nm == "DJ" then "DJ"
@@ -139,27 +139,11 @@ def unitDir (nm : String) : String :=
   if isPaper nm then s!"FormalRV/Audit/{subjectOf nm}" else s!"FormalRV/Examples/{subjectOf nm}"
 
 /-- WHERE EACH PROGRAM LIVES.  The corpus is NOT one directory: the arithmetic libraries sit
-beside the code they belong to, and `Exercise/` is a separate lineage.
-
-THE CORPUS MOVED — TWICE.  `FormalRV/QParamSpec/QParam/*.prog` became
-`FormalRV/QParamSpec/Basis/<Subject>/*.prog`, and that became `FormalRV/Examples/<Subject>/*.prog`.
-BOTH earlier directories are gone from disk.  The emitter kept pointing at the old one and wrote
-NOTHING — no error, just an empty run, because a missing source reads as empty text.  The routing
-now goes through `subjectOf` above, so there is one place to move next time. -/
--- **THE THREE PAPERS LEFT THE CORPUS — AND THIS ROUTING HAS NOW BEEN REVERTED THREE TIMES.**
---   On the owner's instruction the paper artifacts live beside the proofs that audit them:
---       FormalRV/Audit/GidneyEkera2021/GE2021.{prog,qppm}
---       FormalRV/Audit/Gidney2025/Gidney2025.{prog,qppm}
---       FormalRV/Audit/CainXu2026/CainXu2026.{prog,qppm}
---   The EXERCISES stay under `QParamSpec/Corpus/<Subject>/`.  `srcOf` and `dstOf` are DUALS and
---   must be edited TOGETHER: restoring only `dstOf` (as happened at 19:54) leaves the emitter able
---   to WRITE to the right place but unable to READ, and it refuses every paper with
---   "no such `.prog` file".  Measured immediately after that partial restore.
--- **THE CORPUS HAS MOVED THREE TIMES AND THIS TABLE IS THE ONLY PLACE THAT KNOWS WHERE.**
---   `Arithmetic/Adder/` no longer exists (`371e7814` split it); `MeasAdder` left
---   `Corpus/MeasAdder/` (`eb23a442`); and the three PAPERS left the corpus entirely for
---   `Audit/<Paper>/`.  A stale entry here does not fail loudly — it reads as a missing source,
---   which the emitter reports and SKIPS, so the artifact silently keeps its old contents.
+beside the code they belong to, each example's programs sit in `FormalRV/Examples/<Subject>/`, and
+the three papers' programs sit in `FormalRV/Audit/<Paper>/` beside the proofs that audit them.
+The routing goes through `subjectOf` above.  A stale entry here does not fail loudly — it reads as
+a missing source, which the emitter reports and SKIPS, so the artifact silently keeps its old
+contents. -/
 def srcOf (nm : String) : String :=
   if nm == "cuccaro" then "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
   else if nm == "gidney" then "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
@@ -167,16 +151,10 @@ def srcOf (nm : String) : String :=
   else if nm == "GE2021" then "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   else if nm == "Gidney2025" then "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   else if nm == "CainXu2026" then "FormalRV/Audit/CainXu2026/CainXu2026.prog"
-  -- **`Shor` LEFT THE CORPUS FOR `Audit/Vanilla/` AND THIS TABLE DID NOT FOLLOW.**  It still
-  --   read `Corpus/Shor/Shor.prog`, a directory that does not exist (`Corpus/` holds only
-  --   DJ Grover Lookup MeasAdder Primer Small).  Per this file's own warning above, a stale entry
-  --   "does not fail loudly — it reads as a missing source, which the emitter reports and SKIPS":
-  --   so `Shor.qppm` was never written, and would NOT have been written even once the compiler
-  --   stopped refusing the program.  Two independent causes, one silent symptom.
   else if nm == "Shor" then "FormalRV/Examples/Shor/Shor.prog"
   else if nm == "modmult" then "FormalRV/Arithmetic/ModMult/modmult.prog"
-  -- The exercise suite moved into `FormalRV/Examples/<Name>/` with everything else
-  --   belonging to that example; `Exercise/programs/` no longer exists.
+  -- An exercise lives in `FormalRV/Examples/<Name>/` with everything else belonging to that
+  --   example.
   else if nm.endsWith "Legacy" then s!"FormalRV/Examples/{subjectOf nm}/{nm}.prog"
   -- THE THREE PAPERS — under `Audit/<Paper>/`, not under the corpus.
   else if nm == "GE2021" then "FormalRV/Audit/GidneyEkera2021/GE2021.prog"

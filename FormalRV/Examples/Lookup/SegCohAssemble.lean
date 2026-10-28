@@ -804,9 +804,8 @@ theorem lookup_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat)
 
 /-! ## §8 The ledger binding
 
-`scripts/surveys/survey_basis_rows.py` only scans Lean files that THEMSELVES bind a `Corpus/` `.prog`.
-Without the three `qparmspec_def`s below the rows proved here would be proved and UNCOUNTED; the
-three `rfl` pins are what stops them from being about a second, drifting parse. -/
+The three `qparmspec_def`s below bind this file to the `.prog` itself, and the three `rfl` pins keep
+the rows proved here about that parse rather than a second, drifting one. -/
 
 qparmspec_def lkSegReqHere from "FormalRV/Examples/Lookup/Lookup.prog"
   for "unaryQROMSegCoh"

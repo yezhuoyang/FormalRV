@@ -86,7 +86,7 @@ theorem tcount_qromTree (addr word anc : Nat → Nat) (nWord : Nat) (T : Nat →
     show 7 + (0 + (0 + (7 * nodeCount e + 7 * nodeCount e))) = 7 * (1 + 2 * nodeCount e)
     ring
 
-/-! ## Primary deliverable: the `2^nAddr − 1` Toffoli count -/
+/-! ## The `2^nAddr − 1` Toffoli count -/
 
 /-- The raw T-count of the read: `7 · (2^nAddr − 1)`. -/
 theorem tcount_babbushQROMRead (nAddr nWord : Nat) (addr word anc : Nat → Nat)
@@ -96,7 +96,7 @@ theorem tcount_babbushQROMRead (nAddr nWord : Nat) (addr word anc : Nat → Nat)
         = 7 * (2 ^ nAddr - 1)
   rw [tcount_qromTree addr word anc nWord T nAddr (nAddr - 1) 0 root 0, nodeCount_eq]
 
-/-- **PRIMARY DELIVERABLE — the Babbush QROM read has `2^nAddr − 1` Toffoli.**
+/-- **The Babbush QROM read has `2^nAddr − 1` Toffoli.**
     Bridges to `Gate.tcount` via the shared `toffoliCount = tcount / 7` API
     (`FormalRV.Shor.WindowedCircuit.toffoliCount`).  Independent of `T`,
     `nWord`, and all wire placements: the shared selection tree has exactly
@@ -226,7 +226,7 @@ theorem wellTyped_qromTree (nAddr nWord dim : Nat) (addr word anc : Nat → Nat)
         have : base + 1 ≠ s := by omega
         exact this (L.hanc_inj (base+1) s hc0_used hs_used h)
 
-/-! ## Primary deliverable #2: well-typedness of the read -/
+/-! ## Well-typedness of the read -/
 
 /-- **Well-typedness of the Babbush QROM read** — the obligation the
     `uc_eval_toUCom_acts_on_basis` bridge needs.  Follows from `Layout`. -/

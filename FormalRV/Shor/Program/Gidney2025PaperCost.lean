@@ -251,15 +251,15 @@ def ourLookupCost (a : Nat) : Nat := 2 ^ a - 1
 /-- Our `gidneyAddMeasured n`: `n` Toffoli. The paper's `n − 1` drops the final carry. -/
 def ourAddCost (r : Nat) : Nat := r
 
-/-- SUPERSEDED — the OLD `splitPhaseLookupSkeleton` cost, kept only so the improvement can be
-    stated as a number rather than asserted. The program no longer calls that gadget; see
+/-- The `splitPhaseLookupSkeleton` cost, kept only so the saving of `ourPhaseupCost` can be
+    stated as a number rather than asserted. The program does not call that gadget; see
     `ourPhaseupCost` below.
 
     Our `splitPhaseLookupSkeleton`: an explicit select-swap, `4(2^⌈a/2⌉ − 1) + 2(2^⌊a/2⌋ − 1)`. -/
 def oldSplitPhaseupCost (a : Nat) : Nat :=
   4 * (2 ^ ((a + 1) / 2) - 1) + 2 * (2 ^ (a / 2) - 1)
 
-/-- **Our phaseup, as the program now builds it** — `phaseupPP` (GidneyPrograms.lean:306), which
+/-- **Our phaseup, as the program builds it** — `phaseupPP` (GidneyPrograms.lean:306), which
     is the paper's own construction (main.tex:1455-1462): split the address in half, expand each
     half into its POWER PRODUCT with AND gates, apply the masked phase flips as CZs, release both
     products by measurement. The two power products are the entire Toffoli cost.

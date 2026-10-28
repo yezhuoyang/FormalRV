@@ -79,7 +79,7 @@ theorem correct_general_via_interface
 
 /-! ## Controlled modular addition layer
 
-`ControlledModAddImpl` (`MultiplierStepLayerIntro.lean`) is the reusable contract below
+`ControlledModAddImpl` (`FormalRV/Shor/VerifiedShor/ModMul/ControlledModAddLayout.lean`) is the reusable contract below
 `VerifiedModMulFamily` for the controlled-modular-add primitive; its SQIR/Cuccaro instance is
 `sqirCuccaroImpl`, built from `sqir_style_controlledModAddConst_gate_clean`.
 

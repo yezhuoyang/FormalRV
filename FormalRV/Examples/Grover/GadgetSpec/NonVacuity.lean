@@ -179,21 +179,18 @@ theorem proj_pair_comm (dim q r : Nat) (hqr : q ≠ r) (b b' : Bool)
 state, at arbitrary `dim`, `q`, `r`.  This is the shape `Circ.mzInto` actually lowers to
 (`GateLang.lean` `Circ.mzInto` → `GateLangLower.lean`'s `.measure` / `.cif` / `.seq` arms).
 
-**THE STATEMENT CHANGED, AND SO DID ITS HYPOTHESES — BOTH BECAUSE THE CELL DID.**  It used to be
-stated at `Circ.mzRecord`'s lowering, `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`, and took
-NO hypotheses: the second measurement re-read `q`, which the first had already projected, so the
-branch was decided by algebra alone.  The cell is now `meas q (X r) cskip ⨾ meas r (X q) cskip` and
-the second measurement guards on the RECORD, so:
+**The statement has hypotheses because the cell guards on the record.**  The cell is
+`meas q (X r) cskip ⨾ meas r (X q) cskip` and the second measurement guards on the RECORD, so:
 
   * `hv : proj r dim true * v = 0` — **THE RECORD-STARTS-AT-|0⟩ CONTRACT, AS A HYPOTHESIS.**  A write
     is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
     already set the two cancel: the guard reads `false` on a SET qubit, the reset never fires, and
-    the cell does NOT release `q`.  This is a real precondition of the cell that the old shape hid,
-    not a convenience added to make a proof go through.  (It is the same contract
+    the cell does NOT release `q`.  This is a real precondition of the cell, not a convenience
+    added to make a proof go through.  (It is the same contract
     `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
   * `hqr : q ≠ r` and `hr : r < dim` — the two wires are distinct and the record exists.  `W`'s
-    band layout (`n ≤ anc`, `anc + (n−2) ≤ rec`, `rec + n + n ≤ dim`) gives both, now that the
-    record wire is `(rec+n)+i` and `hdim` bounds `rec + 2n`. -/
+    band layout (`n ≤ anc`, `anc + (n−2) ≤ rec`, `rec + n + n ≤ dim`) gives both: the record
+    wire is `(rec+n)+i` and `hdim` bounds `rec + 2n`. -/
 theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
     (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (hv : proj r dim true * v = 0) :
     c_eval (Com.useq (Com.meas q (Com.embedU (BaseUCom.X r)) Com.cskip)
@@ -240,12 +237,9 @@ theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
 /-- THE `k = 0` LOWERING, EXPLICITLY.  The `k`-loop makes zero trips and is literally `cskip`:
 no oracle, no diffusion, no `CZ`.  The record band is two `gN_recCell_pure` instances.
 
-**THE TERM CHANGED WITH THE READOUT CELL.**  Each cell used to be
-`meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip` — a bare collapse of the qubit, then a
-RE-MEASUREMENT of the same wire guarding a `CNOT` that copied the outcome to the record.  The
-lowering now honours `measure`'s record index, so the measurement writes `r` itself and the second
-`Com.meas` guards on `r`: `meas q (X r) cskip ⨾ meas r (X q) cskip`.  Still two `Com.meas` per
-released qubit, but ONE `Com.embedU` where there were two — that is the Clifford `groverCost` lost. -/
+**The readout cells.**  The lowering honours `measure`'s record index, so the measurement writes
+`r` itself and the second `Com.meas` guards on `r`: `meas q (X r) cskip ⨾ meas r (X q) cskip`.  Two
+`Com.meas` and ONE `Com.embedU` per released qubit. -/
 theorem gN_lower : groverLower 6 2 0 3 2 2 = some
     (Com.useq
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H 0))) (Com.embedU (BaseUCom.H 1)))

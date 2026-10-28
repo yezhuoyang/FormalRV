@@ -442,7 +442,7 @@ theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
     (Ket.smul (SExpr.mul (SExpr.omega (.var "phaseNum") (.var "phaseDen"))
                 (SExpr.sin (.var "theta")))
         (.w (.ketConst true (.one .q (.var "q0"))))) with hKA
-  -- THE ONE PLACE THE NEW `requires` CONJUNCT IS SPENT.  It used to be the hypothesis `Q ≠ 0`.
+  -- The one place the `requires` conjunct `Q + 1 ≤ CB` (`hQCB`) is spent.
   have hQne : Q ≠ CB := by omega
   have hw : Band.wires de fuel c (Band.one Space.q (SExpr.var "q0")) = [Q] := by
     simp [Band.wires, hQ]

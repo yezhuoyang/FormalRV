@@ -117,8 +117,7 @@ theorem xorNSigma_value (de : DefEnv)
 
 /-! ## §2.  The vacuity is real — the under-fuelled recursive spelling reads `0`.
 
-This is the defect `QParamSpec/Corpus/Small/Proof.lean` §7 recorded for `PauliLoop` /
-`PauliCond` (since respelled there, but `xorN` remains live in `cuccaro`, `powerproduct`,
+This is the defect of every recursive define (`xorN` is live in `cuccaro`, `powerproduct`,
 `gidney`, `CainXu2026` and `Shor`).  A row whose `ensures` cites a recursive define and whose
 consumers pass `fuel := 64` is TRUE ONLY FOR `k < 64` — a hidden bound inside a numeral. -/
 
@@ -165,9 +164,8 @@ restructuring as `(Σ …) % 2`, not a `+`→`Σ` swap), `anyRowBit` folds with 
 My first pass called those three respellable by inspection; the machine classification says
 otherwise, and the machine is right.
 
-**A `.prog` EDIT OBLIGES RE-EMITTING ITS `.qppm`**, and `Corpus/Small/Proof.lean` §7 records the
-emitter segfaulting against a half-refactored `QParamPPM/File.lean`.  Check that before touching
-any artifact; the equivalence theorems here are safe regardless, because they touch nothing. -/
+A `.prog` edit obliges re-emitting its `.qppm`; the equivalence theorems here are safe
+regardless, because they touch no artifact. -/
 
 #verify_clean FormalRV.Audit.RecursiveFuel.xorNN_eq_foldl
 #verify_clean FormalRV.Audit.RecursiveFuel.xorNSigma_value

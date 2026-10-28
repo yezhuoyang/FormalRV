@@ -283,7 +283,7 @@ theorem vcSign_value (mB st tB tS width mr y : Nat) (hst : 0 < st) (htS : 0 < tS
 /-- **`ventCorrectAt`'s PHASE, PROVED.**  The vent multiplies its input basis state by
 `(-1)^popCount(mr &&& y)` — the coefficient the `ensures` names.
 
-`Semantic/BitAndValue.lean` connects this coefficient to the parsed
+`FormalRV/Audit/Gidney2025/Semantic/Composition/BitAndValue.lean` connects this coefficient to the parsed
 `(-1)^popCountBelow(width, bitAnd(width, mr, y))`, using the same `andNN` bitwise model and
 the existing `popCountBelow` evaluator. Its source-expression fuel is `F + width + 2`. -/
 theorem ventCorrectAt_phase (dim mB st tB tS width mr y : Nat) (hst : 0 < st) (htS : 0 < tS)

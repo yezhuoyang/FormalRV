@@ -69,8 +69,7 @@ open Matrix
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
--- NOT a raise: Lean's default is 200000 and this file lives inside it.  The `1000000` that
--- stood here was headroom for `Circ.mzRecord`'s longer readout cell and is no longer needed.
+-- NOT a raise: Lean's default is 200000 and this file lives inside it.
 set_option maxHeartbeats 200000
 
 namespace FormalRV.Examples.Grover.Ancilla
@@ -341,18 +340,17 @@ theorem grover_A_holds : FormalRV.Examples.Grover.Spec.grover_A := by
     · intro w hw'
       have : w < n := hw'
       -- THE RECORD BAND IS `[rec+n, rec+2n)`.  `W` gives `anc + (n−2) ≤ rec`, and `j < n − 2`,
-      -- so the ancilla wire sits STRICTLY BELOW `rec` and a fortiori below `rec + n`.  The old
-      -- `anc + j ≠ rec + w` was the same inequality one band lower; it is still true, but it is
-      -- freshness against wires the program no longer touches, so it would not discharge this.
+      -- so the ancilla wire sits STRICTLY BELOW `rec` and a fortiori below `rec + n`.  The same
+      -- inequality one band lower, `anc + j ≠ rec + w`, also holds, but it is freshness against
+      -- wires the program does not touch, so it would not discharge this.
       show anc + j ≠ rec + n + w
       omega
   exact hkz C hC _ (zeroAt_pureOf dim (anc + j) _ hqd rfl)
 
 /-! ## §6b. The whole band `[n, rec + n)` — ancillas and padding, in one theorem
 
-**THIS NEEDED NO NEW ARGUMENT, AND THE HANDOFF SAID IT DID.**  `Exercise/HANDOFF_PARSED_OBLIGATIONS.md`
-listed "the untouched padding bands `[n, anc)` and `[anc + n − 2, rec + n)`" as a second unnamed
-fact owed alongside the ancillas.  They are the SAME fact: `kz_groverProg` is stated at a GENERAL
+**THIS NEEDS NO NEW ARGUMENT.**  The untouched padding bands `[n, anc)` and `[anc + n − 2, rec + n)`
+are the SAME fact as the ancillas: `kz_groverProg` is stated at a GENERAL
 wire `q` and excludes only the input band (`h`) and the record band (`hr`), so every wire between
 them is covered by one instantiation.  `grover_A_holds` above is this theorem at `q = anc + j`.
 
@@ -434,12 +432,12 @@ theorem grover_A_premise_is_satisfiable (dim n t s anc rec : Nat)
 /-- CONTROL 2.  A point where the AND chain, the ancillas and the `.inv` are all LIVE and the
     band `j < n − 2` has TWO wires: `n = 4`, `k = t = 1`, `anc = 4`, `rec = 8`, `dim = 16`.
 
-    `dim` MOVED `12 → 16`, and NOT to make anything go through: `GroverW.hdim` is now
-    `rec + n + n ≤ dim`, because the record band of this configuration is `[rec+n, rec+2n)`
-    = `[12,16)`.  At `dim = 12` the point no longer satisfies `W` at all, so the control would be
-    unstatable rather than merely unproved.  This is the SAME `16` `Grover.lean`'s
-    `grover_W_is_inhabited_with_a_live_chain` moved to; the chain / ancilla / Toffoli content of
-    the point is unchanged, and the two ancilla wires under test are still `{4,5}`. -/
+    `dim` is `16`, and NOT to make anything go through: `GroverW.hdim` is
+    `rec + n + n ≤ dim`, and the record band of this configuration is `[rec+n, rec+2n)`
+    = `[12,16)`.  At `dim = 12` the point does not satisfy `W` at all, so the control would be
+    unstatable rather than merely unproved.  This is the SAME `16` as
+    `grover_W_is_inhabited_with_a_live_chain` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`);
+    the two ancilla wires under test are `{4,5}`. -/
 theorem grover_A_lowering_exists_at_n_four :
     ∃ C : BaseCom 16, groverLower 16 4 1 9 4 8 = some C ∧ 0 < comOps C :=
   grover_A_premise_is_satisfiable 16 4 1 9 4 8

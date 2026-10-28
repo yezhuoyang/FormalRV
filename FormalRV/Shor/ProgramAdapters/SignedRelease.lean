@@ -39,10 +39,7 @@ others are not, so the state is genuinely changed whenever the outcome is `b = t
    §3 is pure linearity.  But it is what makes `f ↦ f[q := b]` injective on the support, hence what
    rules out two branches colliding and interfering.  It is a property of the circuit at that point
    (concretely: "the wraparound qubit really is the borrow bit"), and it must be proved for each
-   release site.  `.recycle_design/validate_g25_vent_phase.py` checks the consequence exactly — the
-   outcome distribution of every measurement is uniform to machine precision at four
-   configurations, which holds iff the measured register is such a function — but numerics are
-   evidence, not proof.
+   release site.
 3. Anything about `Circ`.  Nothing below mentions it.
 -/
 

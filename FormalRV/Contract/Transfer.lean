@@ -72,13 +72,10 @@ theorem CostBound.mono_pre {P : Type x} [LE P] {model : CostModel C P}
     CostBound model Pre' impl b :=
   fun c hc => h c (hp c hc)
 
-/-- **`ExactCost` weakens along the precondition** — the one obligation that was missing a
-`mono_pre`, while three live certificates needed it.
+/-- **`ExactCost` weakens along the precondition**, like every sibling obligation.
 
-`CircEGateRail.lean` ships `segProg_exactCost_tcount` / `_numCCX` / `_gidney`, each stated at
-`Pre := fun _ => True` because that is what `by decide` on a concrete circuit gives, and there was
-no way to move any of them to a real call-site precondition.  Every sibling obligation had this
-lemma; `ExactCost` did not. -/
+A certificate proved by `by decide` on a concrete circuit is stated at `Pre := fun _ => True`;
+this lemma moves it to a real call-site precondition. -/
 theorem ExactCost.mono_pre {P : Type x} {model : CostModel C P}
     {Pre Pre' : Cfg → Prop} {impl : Cfg → C} {p : P}
     (h : ExactCost model Pre impl p) (hp : ∀ c, Pre' c → Pre c) :
@@ -543,9 +540,8 @@ theorem functionalCorrect_seq {Pre : Cfg → Prop} {mid : Cfg → S}
 /-- **Composition of two independently certified stages.**  The form a caller
 actually has: stage 2 was certified in its OWN interpretation `ψ` (same IR,
 same action, its own declared entry state), and stage 1's exit state is
-precisely that declared entry state.  This is the composition rule the
-program-level theorems in `REFACTOR_PLAN_SPEC_DRIVEN.md` B1.6 need — neither
-stage's proof mentions the other. -/
+precisely that declared entry state.  This is the composition rule
+program-level theorems need — neither stage's proof mentions the other. -/
 theorem functionalCorrect_seq_of_stages {ψ : Interp Cfg C S} {Pre : Cfg → Prop}
     {decode : Cfg → S → V} {eval : Cfg → V} {i₁ i₂ : Cfg → C}
     (hrun : ψ.run = φ.run)
@@ -693,8 +689,7 @@ The `k ∈ ks` guard is not decoration.  A loop body's precondition routinely
 DEPENDS ON THE INDEX — "this window's wires avoid that band", "this stage's
 source register is below that base" — and holds for the trip range and for no
 other `k`.  Demanding preservation at every `k : Nat` would then be unprovable,
-and a caller would fall back to a hand-rolled induction, which is exactly what
-`Audit/Gidney2025/.../CleanBodyWellTyped.lean` did.
+and a caller would fall back to a hand-rolled induction.
 
 `S'` is any type, not just a state space.  Gidney2025's consumer folds over
 `Gate` — the accumulated TERM — with `Avoids p` as the invariant, so this rule

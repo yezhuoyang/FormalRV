@@ -31,8 +31,7 @@ Nothing here is assumed that the literature does not assume.  The hypotheses of
 `preparesMaskedState_of_phaseClean` are: the circuit's signed action (`SignedBasisAction`, proved
 per gadget), its value map (`hval`), and phase-cleanliness on the support (`hclean`) — which is
 discharged from `SignedRelease`'s vent obligation.  All three are PROOF OBLIGATIONS about the
-frozen program, not assumptions.  `W ≤ M` is the paper's own mask-fits condition and is checked
-numerically as a side condition by `.recycle_design/validate_g25_vent_phase.py`.
+frozen program, not assumptions.  `W ≤ M` is the paper's own mask-fits condition.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.SignedBasis

@@ -16,8 +16,8 @@ A loop's schedule is affine: trip `i` starts at `base + i · period`, one `IdxEx
 `VM.traceOK_shift` proves sound. The compiler's obligation is two local facts, that the body is
 conflict-free and that every op ends within the period (`bodyFitsPeriod`), and `loop_safe_of_body_safe`
 lifts them to every trip without mentioning the trip count. A period shorter than the body means trips
-overlap; that is how pipelining would be expressed and is not forbidden, but the lifting no longer
-applies and the overlap must be checked directly (`short_period_overlaps`).
+overlap; that is how pipelining would be expressed and is not forbidden, but the lifting does not
+apply and the overlap must be checked directly (`short_period_overlaps`).
 
 The principle: the program declares when, the machine declares how long, and the VM checks ownership.
 A compiler that could choose durations could hide any conflict, and a VM that could choose start times

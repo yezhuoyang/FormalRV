@@ -21,7 +21,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### Pure arithmetic specs (R7b) -/
+/-! ### Pure arithmetic specs -/
 
 /-- The k-th w-bit window of `m`: bits `[k*w, (k+1)*w)` interpreted
 as a `Nat` in `[0, 2^w)`. -/
@@ -80,7 +80,7 @@ theorem windowValue_w_zero (m k : Nat) :
   unfold windowValue
   simp [Nat.mod_one]
 
-/-! ### Interface structures (R7c) -/
+/-! ### Interface structures -/
 
 /-- **`WindowLayout`**: layout descriptor for the windowed register
 arrangement.  Data-level only.
@@ -101,8 +101,8 @@ modular multiplication.
 `lookupCorrect` is the semantic field certifying the implementation
 agrees with the arithmetic spec.
 
-For R7c this is a pure data + correctness package; circuit-level
-loading is deferred. -/
+This is a pure data + correctness package; circuit-level loading is
+not part of it. -/
 structure LookupTableImpl where
   /-- The table value function. -/
   tableValue : (a N w k v : Nat) → Nat
@@ -113,7 +113,7 @@ structure LookupTableImpl where
 /-- **`WindowedLookupModMulSpec`**: a *spec-level* windowed-lookup
 modular-multiplier description.
 
-For R7c we only require:
+It requires only:
 * `layout`: window descriptor.
 * `table`: precomputed values agreeing with `tableValue`.
 * `stepSpec`: an arithmetic-only correctness field — given window
@@ -121,9 +121,9 @@ For R7c we only require:
   `v < 2^windowSize`, the next accumulator is `windowedStepSpec
   a N windowSize k acc v`.
 
-This structure does NOT yet carry a circuit family.  R7d/R7e will
-extend it (or introduce a `WindowedLookupModMulImpl` subclass) with
-a `family` field once toy circuit construction is in place. -/
+This structure does NOT carry a circuit family; the gate-level
+contracts are `Window2LookupCase3Spec`, `Window2SelectedAddSpec` and
+`Window2MulAddSpec`. -/
 structure WindowedLookupModMulSpec (a N : Nat) where
   layout : WindowLayout
   table  : LookupTableImpl
@@ -151,23 +151,22 @@ def trivialSpec (a N : Nat) : WindowedLookupModMulSpec a N where
   stepSpec := fun k acc v _ _ _ =>
     ⟨windowedStepSpec a N 1 k acc v, rfl⟩
 
-/-! ### R7d: toy windowed-lookup case-3 selected-add (windowSize = 2)
+/-! ### Toy windowed-lookup case-3 selected-add (windowSize = 2)
 
-A minimal **Route A** circuit-level demonstration that windowed-lookup
-arithmetic fits in the existing `Gate` IR — combined with a
-**Route B** interface for the spec-level correctness.
+A minimal circuit-level demonstration that windowed-lookup
+arithmetic fits in the `Gate` IR, combined with an interface for the
+spec-level correctness.
 
-The CONCRETE `Gate` IR construction below shows that the existing
-primitives (CCX + the R4b `ControlledModAdd.sqirCuccaroImpl.gate`)
+The CONCRETE `Gate` IR construction below shows that the
+primitives (CCX + `ControlledModAdd.sqirCuccaroImpl.gate`)
 are sufficient to express one case (v=3) of a windowSize=2 lookup
-step.  This answers the R7a feasibility question definitively:
-**no new primitive is needed**.
+step: **no new primitive is needed**.
 
 Circuit structure (for v=3, the simplest case):
 1. `CCX b0Idx b1Idx flagIdx` — compute equality test:
    flag becomes (b0 AND b1), which is true iff v = 3.
 2. `ControlledModAdd.sqirCuccaroImpl.gate bits N c_3 flagIdx` — the
-   R4b mod-add gate, controlled by the equality flag.  Adds c_3
+   mod-add gate, controlled by the equality flag.  Adds c_3
    (= `tableValue a N 2 k 3`) to target if flag is true; otherwise
    no-op.
 3. `CCX b0Idx b1Idx flagIdx` — uncompute the equality flag.  b0 and
@@ -178,16 +177,13 @@ For cases v=1, v=2, the analogous gate inserts X-flips around the
 CCX cascade.  Generalizing to all 4 values yields the full
 windowSize=2 lookup step.
 
-**Soundness rule honored**: no sorry/admit/axiom.  The `def` lands
-as a concrete `Gate` term; the correctness theorem is packaged at
-the spec level (Route B) via `Window2LookupCase3Spec`.  A future
-tick can land the full Lean proof of `case3Gate` against this spec
-— the proof outline (which exists; see docstring on
-`Window2LookupCase3Spec.gateCorrect`) requires a few `Framework.update`
-commutation lemmas not yet in the public surface. -/
+**Soundness rule honored**: no sorry/admit/axiom.  The `def` is
+a concrete `Gate` term; the correctness theorem is packaged at
+the spec level via `Window2LookupCase3Spec` and proved below as
+`toyWindow2Case3Gate_correct`. -/
 
 /-- One window step's selected-add gate for the v=3 case.
-Concrete `Gate` IR term using only `CCX` + R4b's mod-add. -/
+Concrete `Gate` IR term using only `CCX` + the controlled mod-add. -/
 noncomputable def toyWindow2Case3Gate
     (bits N a k : Nat) (flagIdx b0Idx b1Idx : Nat) : Gate :=
   let c := tableValue a N 2 k 3
@@ -202,19 +198,19 @@ def toyWindow2Case3Input
     (acc : Nat) (b0Idx b1Idx : Nat) (b0 b1 : Bool) : Nat → Bool :=
   update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1
 
-/-! ### Spec interface for windowSize=2 case 3 (Route B)
+/-! ### Spec interface for windowSize=2 case 3
 
 `Window2LookupCase3Spec` is the layer-1 contract for a selected-add
 component covering the v=3 case of a windowSize=2 lookup step.
 
-Any backend (the toy CCX-based gate above, or a future Gidney-AND,
+Any backend (the toy CCX-based gate above, or a Gidney-AND,
 QFT-adder, or QROM-based variant) can provide this contract by
 implementing the gate field and proving the `case3Correct` field.
 
-Once a `Window2LookupCase3Spec` instance lands, composing with the
+Given a `Window2LookupCase3Spec` instance, composing with the
 analogous v=1, v=2 specs gives the full windowSize=2 lookup step.
 Composing across windows k = 0 .. numWindows N 2 yields a windowed
-multiplier suitable for `VerifiedModMulFamily` (R7e). -/
+multiplier suitable for `VerifiedModMulFamily`. -/
 structure Window2LookupCase3Spec (a N : Nat) where
   /-- The gate constructor, parameterized by width and window index. -/
   gate : (bits k flagIdx b0Idx b1Idx : Nat) → Gate
@@ -247,7 +243,7 @@ theorem windowedStepSpec_window2_v3
   unfold windowedStepSpec
   rfl
 
-/-- **R7d' — toy case-3 selected-add correctness**.
+/-- **Toy case-3 selected-add correctness**.
 
 The toy windowSize=2 case-3 gate satisfies the spec: when both
 window bits are true (v = 3), the target accumulator advances by
@@ -268,7 +264,7 @@ Proof route:
    handles.
 
 **No direct call to `sqir_style_controlledModAddConst_gate_clean`** —
-the mod-add target is extracted through the R4b/R5b projection
+the mod-add target is extracted through the projection
 `ControlledModAdd.clean_targetDecode`. -/
 theorem toyWindow2Case3Gate_correct
     (bits N a k acc flagIdx b0Idx b1Idx : Nat) (b0 b1 : Bool)
@@ -342,15 +338,15 @@ theorem toyWindow2Case3Gate_correct
   -- Step 5: drop the outside-workspace updates from cuccaro_target_val.
   rw [cuccaro_target_val_update_outside_workspace bits 2 b1Idx b1 _ h_b1_out]
   rw [cuccaro_target_val_update_outside_workspace bits 2 b0Idx b0 _ h_b0_out]
-  -- Step 6: apply R4b/R5b clean_targetDecode (def-eq absorbs the layout-form).
+  -- Step 6: apply `clean_targetDecode` (def-eq absorbs the layout-form).
   exact ControlledModAdd.clean_targetDecode ControlledModAdd.sqirCuccaroImpl
     bits N (tableValue a N 2 k 3) acc flagIdx (b0 && b1)
     hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim
 
-/-- **R7d' — spec implementation.**  Package
+/-- **Spec implementation.**  Package
 `toyWindow2Case3Gate` as a `Window2LookupCase3Spec` instance.
 This demonstrates the case-3 selected-add backend satisfies the
-spec contract; chaining with v=1 and v=2 specs (R7d'') produces a
+spec contract; chaining with the v=1 and v=2 specs (`CasesV1V2AndComposedGate`) produces a
 full windowSize=2 lookup step. -/
 noncomputable def toyWindow2Case3SpecImpl (a N : Nat) :
     Window2LookupCase3Spec a N where

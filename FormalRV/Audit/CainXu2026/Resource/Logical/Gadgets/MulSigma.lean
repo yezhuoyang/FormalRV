@@ -28,7 +28,7 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -66,7 +66,7 @@ lemmas and NO column; do not invent specs for them.
 the comparison is against `(mulAccConstCost …).t` AS AN ATOM, never against an expanded product.
 That is why `mulInPlaceCost` is spelled in terms of `mulAccConstCost` rather than in `b`. -/
 
-/-! ### §19a The `*_defines` pins — `rfl` against `cxGadgets` (`scripts/probes/ProbeCainXuMul.lean`) -/
+/-! ### §19a The `*_defines` pins — `rfl` against `cxGadgets` -/
 
 theorem ctrlAddConst_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "ctrlAddConst" = some d

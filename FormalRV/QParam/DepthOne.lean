@@ -187,9 +187,7 @@ and on a program with a `cif` it returns a different number.  Two arms of `ExE.c
 
 ⇒ **the merge for `ExE` is a DELETION, not a bridge theorem.**  `Circ.mzRecord` is
 `measure ⨾ cif …` (`GateLang.lean:450`), so every record band in the suite hits arm 1 — this is not
-an exotic corner.  The disagreement used to be an `#eval` in an audit scratch file that printed it
-into the build log where nothing asserted it; the two theorems below are those `#eval`s turned into
-claims, which is why that scratch file has been deleted.
+an exotic corner.  The two theorems below assert the disagreement.
 
 The first is a NEGATIVE CONTROL and it is what makes the second ATTRIBUTABLE: on three disjoint
 `H`s the two models agree, so the gap at `probeCif` is the `cif` arm and not a constant offset. -/

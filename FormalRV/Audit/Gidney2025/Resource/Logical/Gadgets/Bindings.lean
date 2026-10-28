@@ -97,9 +97,8 @@ theorem look_width (dim n maskBits W width : Nat) :
 
 /-! ## §3 The parse pins
 
-`rfl` against the PARSE.  Every list here was `#eval`'d off the artifact
-(`scripts/probes/ProbeGidneyResource.lean`) before it was written down — an obligation's shape is the
-parse, and a hand-written list that merely looks right will not close by `rfl`.
+`rfl` against the PARSE.  Every list here was `#eval`'d off the artifact before it was written
+down — an obligation's shape is the parse, and a hand-written list that merely looks right will not close by `rfl`.
 
 NOTE THE RAGGED KEY COUNTS.  `cxCascade` ships SIX keys, `scatterBand` NINE, the other three
 SEVEN.  A single nine-long `rcases` chain copied from the Cain–Xu lane would not have matched any

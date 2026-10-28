@@ -16,7 +16,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xxiv — per-window selected-add frame helper
+/-! ## Per-window selected-add frame helper
 
 The frame helper for the toy windowSize=2 selected-add gate. Says that
 the gate commutes with an `update _ p v` whenever `p` is "inactive":

@@ -41,8 +41,8 @@ This section is the negative control that makes the X-basis release attributable
 
 * A QROM read that is only correct per-address is a classical table lookup, and the
   unary-iteration construction of Babbush et al. / GE2021 exists to make the read coherent — the
-  address register is in superposition at every call site in `Gidney2025Paper.lean` and
-  `GE2021Paper.lean`.  A spec that dropped the cross terms would be satisfied by a loader that
+  address register is in superposition at every call site in `FormalRV/Audit/Gidney2025/Gidney2025.prog`
+  and `FormalRV/Audit/GidneyEkera2021/GE2021.prog`.  A spec that dropped the cross terms would be satisfied by a loader that
   measured the address first.  `lookup_S_classical` (§4) is that weaker reading, kept unproved and
   unused so the substitution cannot happen silently.
 * The Z-basis `Circ.mz` release is not paper-faithful.  The paper GE2021 cites for the

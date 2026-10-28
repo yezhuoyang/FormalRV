@@ -84,9 +84,9 @@ theorem extract_columns_agree (P : PhysSpec) (d k : Nat) (env : String → Nat) 
 theorem preps_eq_meas (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) :
     progPreps P d k env p = progMeas P d k env p := rfl
 
-/-- **AND EXTRACTION IS NO LONGER FREE.**  A `d`-round extraction on a 2-patch merge at `d = 25`
+/-- **AND EXTRACTION IS NOT FREE.**  A `d`-round extraction on a 2-patch merge at `d = 25`
 measures `2(d²−1)+1 = 1249` checks per round, so `31 225` checks, `31 225` preps, `31 225`
-measurements and `124 900` CNOTs.  Before this module all four were zero. -/
+measurements and `124 900` CNOTs. -/
 theorem extraction_is_not_free :
     progChecks rotatedPhys 25 2 (fun _ => 0) (.stmt (.extract (.lit 25))) = 31225
       ∧ progCX rotatedPhys 25 2 (fun _ => 0) (.stmt (.extract (.lit 25))) = 124900 := by

@@ -169,7 +169,7 @@ def readTop : Nat → FState → Lines → Except String FState
         --    `resolveRegs`, not here.  Do NOT "optimise" this into `if the name is a registry code
         --    then skip`: that is the vacuity hole the whole lane was designed around — a file
         --    could then write a WRONG group under `LP20` and have it ignored, which is worse than
-        --    where §0c started.  `scripts/probes/ProbeRegistryBasis.lean` pins that both ways.
+        --    where §0c started.
         let step : Except String (List CodeType) := step.bind (fun (ts : List CodeType) =>
           match ts.findSome? (fun (t : CodeType) =>
                   match t.stab with

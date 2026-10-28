@@ -687,9 +687,6 @@ open FormalRV.QParamSpec.CorpusShor
 
 /- the corpus's `nparH` gadget, at the parse, is `CorpusShorRow.nparH_defines`. -/
 
--- `MapExpr.idm_isId` MOVED to `Audit/Textbook/Proof.lean` (the common ancestor of this
---   file and `ProgramRow.lean`, which each had a byte-identical `rfl` copy).
-
 /-- `Ex1.hLayer_lowers` does NOT apply to a CALL: `elab_call_idM` substitutes the arguments as
     `GExpr.lit`s, so the body reaching `elabAt` has LITERALS where `hLayer` has variables.  This is
     the same two-rewrite proof at the literal shape. -/
@@ -708,7 +705,7 @@ theorem elab_hLayer_lit (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarE
   simp [nexpr_eval]
 
 /-- **THE CORPUS'S `nparH` CALL LOWERS TO `hBandCom`.**  ∀ `dim`, ∀ fuel `≥ 3`,
-    ∀ argument expressions, ∀ environments.  ⇒ `shorwork_linearity.lean` §9's `hBandCom dim 0 m`
+    ∀ argument expressions, ∀ environments.  ⇒ `hBandCom dim 0 m` (`FormalRV/QParam/Ex1_ParallelH.lean`)
     is the `shor` program's first statement, not a stand-in for it. -/
 theorem nparH_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
     Circ.toBaseCom [] dim

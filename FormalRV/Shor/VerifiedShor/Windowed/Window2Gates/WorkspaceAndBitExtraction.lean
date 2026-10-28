@@ -18,7 +18,7 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ### R7d^vii — scalar Cuccaro-workspace helpers for case-3 gate
+/-! ### Scalar Cuccaro-workspace helpers for case-3 gate
 
 These three per-position helpers prove that the case-3 toy gate
 restores the internal Cuccaro-workspace scalar positions:
@@ -31,8 +31,8 @@ Each proof follows the same skeleton as `_preserves_b0Idx` /
 `_preserves_b1Idx`, but the finishing rule is:
 * `clean_flagFalse` for position 1.
 * `style_controlledModAddConst_gate_carry_in_restored` for
-  position 2 (the carry-in restore theorem is not in the R4b
-  bundle, so we use the SQIR theorem directly — it's NOT in the
+  position 2 (the carry-in restore theorem is not in the
+  `ControlledModAdd` clean bundle, so we use the SQIR theorem directly — it's NOT in the
   forbidden list).
 * `clean_topCarryFalse` for position `2 + 2*bits`. -/
 
@@ -247,7 +247,7 @@ theorem toyWindow2Case3Gate_topCarryFalse
     bits N (tableValue a N 2 k 3) acc flagIdx true
     hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim
 
-/-! ### R7d^viii: target-bit and read-bit extraction for case-3 gate
+/-! ### Target-bit and read-bit extraction for case-3 gate
 
 These per-position helpers extract individual target/read register bits
 from the case-3 gate's output, via the converse decoder lemmas
@@ -263,7 +263,7 @@ For the read-bit helper we first prove a `_readVal` companion (mirroring
 instead of `clean_targetDecode`), then apply the converse at `S = 0`.
 
 **No direct call to `sqir_style_controlledModAddConst_gate_clean`** —
-the mod-add target/read are extracted through the R4b/R5b projections
+the mod-add target/read are extracted through the projections
 `ControlledModAdd.clean_targetDecode` and `ControlledModAdd.clean_readZero`. -/
 
 /-- The case-3 gate leaves the Cuccaro read register at `0` after the
@@ -343,7 +343,7 @@ theorem toyWindow2Case3Gate_readVal
   -- Step 5: drop the outside-workspace updates from cuccaro_read_val.
   rw [cuccaro_read_val_update_outside_workspace bits 2 b1Idx b1 _ h_b1_out]
   rw [cuccaro_read_val_update_outside_workspace bits 2 b0Idx b0 _ h_b0_out]
-  -- Step 6: apply R4b/R5b clean_readZero.
+  -- Step 6: apply `clean_readZero`.
   exact ControlledModAdd.clean_readZero ControlledModAdd.sqirCuccaroImpl
     bits N (tableValue a N 2 k 3) acc flagIdx (b0 && b1)
     hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim

@@ -201,7 +201,7 @@ theorem numWinOf_rsa : numWinOf 2048 5 1024 = 1024 := by decide
 
 /-- **The derived parameters reproduce the paper's `LookupAdditionCount`** (`503808`):
     `numMults · 2 · numWin = LookupAdditionCount` at the RSA-2048 parameters — the
-    factorisation is no longer a magic constant but a proven consequence of the paper's
+    factorisation is not a magic constant but a proven consequence of the paper's
     accounting. -/
 theorem derivedParams_factor_lookupCount :
     numMultsOf 3072 5 5 * 2 * numWinOf 2048 5 1024 = lookupAddCountPaper 2048 3072 := by

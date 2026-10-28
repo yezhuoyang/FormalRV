@@ -351,7 +351,7 @@ theorem c_eval_foldl_conj {dim : Nat} (cell : Nat → BaseCom dim) (mat : Nat �
 
 `djGenv` was never a real dependency of this proof — an `H` band contains no calls, so nothing
 here can look a gadget up.  It was hardcoded only because this file had one environment.
-`Corpus/DJ/DJ.prog` parses to a DIFFERENT `GadgetEnv`, and without this generalisation the
+`FormalRV/Examples/DJ/DJ.prog` parses to a DIFFERENT `GadgetEnv`, and without this generalisation the
 corpus row would have had to copy the proof (`one-canonical-proof-path-no-second-rail`). -/
 theorem hBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : Nat) (nE : GExpr)
     (off : Nat) :
@@ -408,7 +408,7 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
 /-- The readout band, over an **ARBITRARY** gadget environment AND an arbitrary record-base
 expression.
 
-`Corpus/DJ/DJ.prog` needs BOTH generalisations.  Its header is `program dj[q: n + 1, c: n]`
+`FormalRV/Examples/DJ/DJ.prog` needs BOTH generalisations.  Its header is `program dj[q: n + 1, c: n]`
 where this file's is `program[q: rec + n, c: n]`, and the parser bakes the record base into the
 parsed term — so the corpus program measures into `(n + 1) + i` where this one measures into
 `(rec + n) + i`.  See `CorpusDJ` §2: the two BODIES are character-identical and the two parses are
@@ -600,7 +600,7 @@ def djFinal (env : VarEnv) : Nat → Bool :=
 rewrite: `djProg_lower_eq` turns `hC` into the explicit six-component `Com`, and every step after
 that is about that `Com` alone.  Stated here over the lowered form directly, so a program that
 lowers to the same shape at a DIFFERENT record base gets the same theorem —
-`Corpus/DJ/DJ.prog` is exactly that program, with base `n + 1` where this file has `rec + n`
+`FormalRV/Examples/DJ/DJ.prog` is exactly that program, with base `n + 1` where this file has `rec + n`
 (`CorpusDJ` §2).
 
 THE HYPOTHESES ARE THE NUMERIC CONTENT OF `dj_W`, nothing more: the band is non-empty, the target

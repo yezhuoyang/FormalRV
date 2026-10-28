@@ -263,8 +263,7 @@ theorem exp_neg_two_div_pow_four_le_one_div_succ (L : Nat) :
 
 /-! ## Final assembly: the Shor totient lower bound -/
 
-/-- **`phi_n_over_n_lowerbound`** — elementary proof, replacing the axiom
-of the same name in `Shor.lean`.
+/-- **`phi_n_over_n_lowerbound`** — elementary proof.
 
 For `0 < r ≤ N`, the Euler totient ratio satisfies
 

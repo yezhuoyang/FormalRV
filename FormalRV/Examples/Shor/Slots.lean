@@ -124,7 +124,7 @@ is false of this program. -/
 
 /-- **`shorModexpBody` IS THE MODEXP STAGE OF `FormalRV.Shor.Program.shorProgram`.**  `rfl`.
 
-    `Shor.lean`'s `shorModexp_is_the_body` pins it to `FormalRV.QParamSpec.Programs.shor`; this pins the SAME
+    `FormalRV/Examples/Shor/GadgetSpec.lean`'s `shorModexp_is_the_body` pins it to `FormalRV.QParamSpec.Programs.shor`; this pins the SAME
     term to the frozen program (`ShorFull.lean`) that `SPECS_SHOR.md` §I specifies.  So the cell
     is not an artefact of the exercise sibling: it is the repo's own frozen Shor, character for
     character. -/
@@ -162,7 +162,7 @@ theorem controlled_toffoli_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (of
 
 The general control rule, in the shape the modexp cell has (`ctrl j (embed m B)`).  It is
 ∀-parametric in the BODY `B`: the freshness side condition is discharged from `W4`'s content alone
-(the body sits at offset `m`, the control is a wire `< m`), which is exactly what `Shor.lean` §3's
+(the body sits at offset `m`, the control is a wire `< m`), which is exactly what `FormalRV/Examples/Shor/GadgetSpec.lean` §3's
 `W4` comment says the clause is for. -/
 
 /-- **THE CONTROL RULE AT THE MODEXP CELL'S SHAPE.**  ∀ body, ∀ offset, ∀ `dim`.  The only
@@ -193,7 +193,7 @@ theorem ctrl_embed_lowers {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
 def cellEnv : VarEnv := [("j", 0), ("m", 2), ("bits", 2), ("N", 15), ("a", 2), ("ainv", 8)]
 
 /-- **SHOR'S MODEXP CELL LOWERS — AT EVERY `dim`.**  The elaborated
-    `ctrl j (embed m (modMulMCP …))`, the one term `Shor.lean` §9a says the target set "cannot
+    `ctrl j (embed m (modMulMCP …))`, the one term `FormalRV/Examples/Shor/GadgetSpec.lean` §9a says the target set "cannot
     emit", is ACCEPTED by `Circ.toBaseCom`.
 
     `dim` is universally quantified; only the program parameters are pinned, and they are pinned
@@ -235,13 +235,14 @@ theorem shor_R_blocker_is_closed (dim : Nat) :
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §4. DISCHARGES
 
-### §4.1 `shor_loopsLive_source` — `Shor.lean` §8's EXTRA obligation, PROVED
+### §4.1 `shor_loopsLive_source` — the extra obligation of `FormalRV/Examples/Shor/GadgetSpec.lean` §8, proved
 
 §8 states it and calls it *"THE NON-VACUOUS ZERO-TRIP GUARD"*, and no proof existed.  Here it is,
 ∀-parametric in `dim` and `env`, consuming exactly `W1`'s `0 < m`.
 
 Its own limits, restated so this discharge is not read as more than it is: `loopsRun` has no
-`.call` arm, so at source level it sees ONLY the modexp loop; `Shor.lean` §11's last two `#guard`s
+`.call` arm, so at source level it sees ONLY the modexp loop; the last two `#guard`s of
+`FormalRV/Examples/Shor/GadgetSpec.lean` §11
 show that if it ever descended into calls it would be FALSE at every `m ≥ 1`, because `qftInv`'s
 inner ladder is zero-trip at `i = 0`. -/
 
@@ -258,7 +259,7 @@ theorem shor_loopsLiveSource_holds : shor_loopsLive_source := by
 /-! ### §4.2 `shor_loopsLive` (the field) — reduced to groundness
 
 The field's subject is the ELABORATE, and `Norm.lean`'s `loopsRun_of_isGround` closes it outright
-from groundness.  That is also the proof that the field is VACUOUS (`Shor.lean` §8): the
+from groundness.  That is also the proof that the field is VACUOUS (`FormalRV/Examples/Shor/GadgetSpec.lean` §8): the
 reduction below never mentions `m`, and goes through verbatim at `m = 0` where the elaborate is
 gate-free.  §4.1 is the obligation that does the work. -/
 
@@ -276,7 +277,7 @@ theorem shor_loopsLive_of_elab_isGround (h : ShorElabIsGround) : shor_loopsLive 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §5. `shor_S_holds`, REDUCED TO ONE NAMED ARROW
 
-`Shor.lean` §4 SC-S1 says the ONE declared difference between `shor_S` and `SPECS_SHOR.md` §I V0's
+`FormalRV/Examples/Shor/GadgetSpec.lean` §4 SC-S1 says the ONE declared difference between `shor_S` and `SPECS_SHOR.md` §I V0's
 `S` is the RAIL: §I V0 lives on `denoteProbU` (`ProgramAdapters/DenoteU.lean:229`), which denotes a
 `Circ` straight into `BaseUCom` and bypasses `Circ.toBaseCom`; `shor_S` lives on the canonical
 path.  This section makes that the LITERAL residual: everything else §I V0 needs — the relaxed
@@ -300,7 +301,7 @@ theorem kappa_is_the_repo_kappa : shorKappa = FormalRV.SQIRPort.κ := rfl
 /-- **THE ONE MISSING ARROW.**  *The canonical path's Born read-off on the record band
     dominates the second rail's success probability, at matching parameters.*
 
-    This is `Shor.lean` §4's declared rail change and nothing else: the EVENT is already shared
+    This is the declared rail change of `FormalRV/Examples/Shor/GadgetSpec.lean` §4 and nothing else: the EVENT is already shared
     (`shorSuccessProb` sums against `FormalRV.SQIRPort.r_found`, which is what `bornPhaseSum` sums
     against, §4 SC-S3), the bound is already shared (`kappa_is_the_repo_kappa`), and the parameters
     are pinned by `shorCfgOf`. -/
@@ -343,10 +344,9 @@ theorem shor_S_holds_of_railBridge (h : ShorRailBridge) : shor_S_holds := by
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §6. THE SLOT PIN
 
-It is still a FUNCTION, not a `GadgetSpec`, and it always will be as long as `hR` is in the
-argument list: `shor_R_holds_is_false` refutes that argument outright (§3 corrects WHY, not
-WHETHER).  What the pin records is that TWO of the eight are no longer a lane's problem — the
-eighth is a theorem, and the third has become the rail bridge. -/
+It is a FUNCTION, not a `GadgetSpec`, as long as `hR` is in the argument list: `shor_R_holds` is
+open (`NF4` §H).  What the pin records is that TWO of the eight are discharged or reduced — the
+eighth is a theorem, and the third is the rail bridge. -/
 
 /-- **`shorSpec` WITH SLOT 8 FILLED AND SLOT 3 REDUCED TO THE RAIL BRIDGE.** -/
 noncomputable def shorSpec_nFilled_S_via_rail

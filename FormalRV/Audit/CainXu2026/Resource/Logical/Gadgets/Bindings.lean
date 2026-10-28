@@ -22,7 +22,7 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `FormalRV.Examples.MeasAdder.Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is OFF above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -51,7 +51,7 @@ theorem look_n (dim n : Nat) : (cxCtx dim n).lookupVar "n" = ((n : ℕ) : ℂ) :
 
 `rfl` against the PARSE, so a drifting `.prog` moves these lines rather than silently changing
 what the column below is about.  Every list here was `#eval`'d off the artifact before it was
-written down (`scripts/probes/ProbeCainXuResource.lean`) — an obligation's shape is the parse, and a
+written down — an obligation's shape is the parse, and a
 hand-written list that merely looks right will not close by `rfl`. -/
 
 theorem qclaInitG_resource_is_the_parse :

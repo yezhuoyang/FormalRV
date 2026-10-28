@@ -65,7 +65,7 @@ agreement with Gidney.  Only `toffoli` is a paper-facing key. -/
 
 /-! ### §30a The parse pins — not hand-transcribed
 
-`scripts/ProbeG25Unloop3.lean` `repr`-dumps the five parsed `GadgetDef`s; these are that dump with
+These are the `repr` dump of the five parsed `GadgetDef`s, with
 `MapExpr.gen (GExpr.var "#i")` written as `MapExpr.idM`, and the `rfl`s are what check them back.
 
 THE LONG RECORD-SLOT EXPRESSIONS ARE `∃`-ABSTRACTED, exactly as in §23b, and for the same

@@ -71,7 +71,7 @@ theorem opSupports_reverse (env : VarEnv) (aenv : ArrEnv) :
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ =>
       intro _ _ h; simp [cRev] at h
 
-/-! ## §23. The per-gadget supports ledger — block 1: the and chain.  (andchain lane) -/
+/-! ## §23. The per-gadget supports ledger — block 1: the and chain. -/
 
 def andChainSeed (off anc : Nat) (deps : List Nat) : List Nat :=
   off :: (off + 1) :: (off + anc) :: deps
@@ -297,7 +297,7 @@ theorem andChain_supports_3_3_measured :
       = some [(true, [0,1,3])] :=
   (andChain_supports [] [] 0 (.lit 3) (.lit 3) 0 []).trans rfl
 
-/-! ## §13S.4  `mcz`'s supports ledger.  (mcz lane) -/
+/-! ## §13S.4  `mcz`'s supports ledger. -/
 
 def mczKickSup (off nv ancv : Nat) (deps : List Nat) : List Nat :=
   (off + (nv - 1)) :: (off + (ancv + nv - 3)) :: deps
@@ -523,7 +523,7 @@ theorem mcz_supports_evidence_2 :
         (elabAt groverGenv [] (8 + 9) [] (Circ.call "mcz" [GExpr.lit 2, GExpr.lit 2] MapExpr.idM))
         = some [(false, (100 + 1) :: 100 :: [88])] := ⟨rfl, rfl⟩
 
-/-! ## §22. The Clifford bands, the oracle and the diffusion.  (bands lane) -/
+/-! ## §22. The Clifford bands, the oracle and the diffusion. -/
 
 def CliffOnly (L : List (Bool × List Nat)) : Prop := ∀ op ∈ L, op.1 = false
 
@@ -779,7 +779,7 @@ theorem band_ctrls_H_is_one_untagged_block (env : VarEnv) (aenv : ArrEnv) (off q
     opSupports env aenv off [q] deps (Circ.H (.lit 0))
       = some [(false, (off + 0) :: ([q] ++ deps))] := rfl
 
-/-! ## §21.1. The `k`-loop rung.  (kloop lane) -/
+/-! ## §21.1. The `k`-loop rung. -/
 
 def groverIterBody : Circ :=
   Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM

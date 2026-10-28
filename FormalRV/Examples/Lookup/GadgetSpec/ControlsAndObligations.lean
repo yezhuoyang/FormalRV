@@ -304,7 +304,7 @@ structure LookupObligations (d : Nat) (tbl : List Nat) : Prop where
   field cannot fail) and `A_holds` is a corollary.  Open: `S_holds` and `R_depth_holds`. -/
   N_moves_holds : lookupNmoves
 
-/-- **THE DELIVERABLE.**  `FormalRV/QParamSpec/SPECS.md` §4 as an inhabitant of the spec record —
+/-- **The lookup specification** as an inhabitant of the spec record —
 modulo exactly the obligations above, and nothing else.  A FAMILY indexed by the address width and
 the table (residual (a)); every one of the five categories is a FIELD. -/
 noncomputable def lookupSpec (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :

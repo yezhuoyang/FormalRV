@@ -1,41 +1,39 @@
 /-
-  scripts/lean_checks/ProbeSpecPreflight.lean — **THE SPEC PRE-FLIGHT.**
+  scripts/lean_checks/ProbeSpecPreflight.lean — **The numerical spec check, run before a proof.**
 
-  ## WHY THIS FILE EXISTS
+  ## What this file is for
 
-  Owner, 2026-08-25: *"'The spec line was wrong three times'  Yes, this can happen, so I suggest
-  that you do some Numerical test first and make sure the spec is correct."*
+  The owner's rule: *"do some Numerical test first and make sure the spec is correct."*  A
+  `resource` line in an ACCEPTED `.prog` can be simply WRONG, and a wrong line costs hours of trying
+  to PROVE it.  The kinds of error a cheap measurement finds in minutes:
 
-  THREE TIMES a `resource` line in a shipped, ACCEPTED `.prog` was simply WRONG, and each was found
-  only after someone had spent hours trying to PROVE it:
+    1. a leaf priced wrongly — e.g. a CZ priced at ONE Clifford where `crzCost 0` is three
+       (CZ = H·CX·H), which shows as a FLAT `2 × releases` gap at every width;
+    2. a block that is half-right — e.g. a `rot:` that bills a gate its own `t:` line ALSO charges,
+       with `t` and `clifford` correct; a single-key check would say "matches";
+    3. identity gates billed — e.g. `bits` controlled adders charged where only `cm` wires are
+       non-|0⟩.
 
-    1. `256e8a20` — seven `cliff*` defines priced a CZ at ONE Clifford where `crzCost 0` is three
-       (CZ = H·CX·H).  A FLAT `2 × releases` gap at every width.  It blocked NINETEEN columns.
-    2. `cbb0902d` — `gGradientPrep`'s `rot:` billed a gate its own `t:` line ALSO charged.  `t` and
-       `clifford` were CORRECT; only `rot` was wrong.  A single-key check would have said "matches".
-    3. `50b5e466` — `cosetPrepFromZero` charged `bits` controlled adders where only `cm` wires are
-       non-|0⟩ — identity gates, billed.
+  This makes that measurement SYSTEMATIC instead of accidental: given a `.prog`, every `spec` block
+  carrying a `resource` line is priced against the circuit the SAME file parses to, at points its
+  OWN `requires` admits.
 
-  In all three the cheap measurement would have found it in minutes.  This makes that measurement
-  SYSTEMATIC instead of accidental: given a `.prog`, every `spec` block carrying a `resource` line
-  is priced against the circuit the SAME file parses to, at points its OWN `requires` admits.
-
-  ## THE FIVE STEPS (and each one is a defect this campaign already paid for)
+  ## THE FIVE STEPS (each one guards against a specific defect)
 
   1. **PARSE THROUGH `parseChecked`** — the door `prog_def` uses.  A bare `parseFile` reports green
      on a file `checkFile` refuses (`emitter-read-the-prog-through-the-wrong-door`).
-  2. **FILTER BY `requires`, MECHANICALLY.**  `gLoop2Step` was once measured at `cl=2,
-     modulus=7`, violating its own `modulus < 2^cl`; `2^n − md·2^(n−cl)` went NEGATIVE, ℕ-monus
-     clamped it to `0`, and the line "disagreed by 2" for a reason having nothing to do with the
-     circuit.  That was two keystrokes from being published as a finding.  So every conjunct is
-     EVALUATED at every candidate point and failing points are DISCARDED and COUNTED.
+  2. **FILTER BY `requires`, MECHANICALLY.**  Measuring `gLoop2Step` at `cl=2, modulus=7`
+     violates its own `modulus < 2^cl`; `2^n − md·2^(n−cl)` goes NEGATIVE, ℕ-monus clamps it to
+     `0`, and the line "disagrees by 2" for a reason having nothing to do with the circuit.  So
+     every conjunct is EVALUATED at every candidate point and failing points are DISCARDED and
+     COUNTED.
   3. **PRICE THE ELABORATED CALL** at a fuel that makes the elaborate GROUND (`hasCall = false`),
      and check the price is STABLE in fuel — `Circ.cost?` is `none` on any surviving `.call`, so a
      `none` is a fuel problem, not a divergence, and the two must never be reported the same way.
   4. **COMPARE ALL FIVE `specCostOK`-CONSTRAINED KEYS SEPARATELY** (`toffoli t clifford rot meas`).
      Defect 2 above is exactly a block that is half-right.
-  5. **REPORT THE GAP AS A FUNCTION OF THE WIDTH.**  Defect 1's gap was `2 × releases` at EVERY
-     width — that FLATNESS is what identified it as a leaf price rather than an exponent.
+  5. **REPORT THE GAP AS A FUNCTION OF THE WIDTH.**  Defect 1's gap is `2 × releases` at EVERY
+     width — that FLATNESS is what identifies it as a leaf price rather than an exponent.
 
   ## THE INSTRUMENT IS A SECOND IMPLEMENTATION, SO IT IS CALIBRATED BEFORE IT IS BELIEVED
 
@@ -46,13 +44,13 @@
   omega iota amp appFun`) and `bandRead` (which needs a register model this harness does not have)
   return `none` — a LOUD "cannot decide", never a silent `0`.
 
-  THE CALIBRATION IS `--controls`: the columns this campaign has already PROVED AND WELDED, i.e.
+  THE CALIBRATION IS `--controls`: the columns already PROVED AND WELDED, i.e.
   every `<g>_R_count_parsed_holds` in the three `Audit/*/ResourceProof.lean` files.  There the spec
   side and the circuit side are equal BY THEOREM, so a `DIVERGES` there is the HARNESS's defect and
   nothing else.  Plus a NEGATIVE control: one key of one already-agreeing block is perturbed by
-  `+1` IN MEMORY and the run must go red on THAT KEY AND NO OTHER.  Two controls in this campaign
-  were "refused" for a SYNTAX error, never reached the check under test, and printed green — so the
-  negative control asserts on WHICH key fired, not merely that something did.
+  `+1` IN MEMORY and the run must go red on THAT KEY AND NO OTHER.  A control "refused" for a
+  SYNTAX error never reaches the check under test and prints green — so the negative control
+  asserts on WHICH key fired, not merely that something did.
 
   ## HOW TO RUN
 
@@ -62,7 +60,7 @@
       lake env lean --run scripts/lean_checks/ProbeSpecPreflight.lean <file.prog> --points 5
 
   NOT IN THE BUILD GRAPH, and it imports NOTHING from `FormalRV/Audit/` — it re-reads the `.prog`
-  files itself, so it never contends with the agents that own `ResourceProof.lean`.
+  files itself, so it does not depend on `ResourceProof.lean` being built.
 -/
 import FormalRV.QParam.Elab
 import FormalRV.QParamSpec.Parser
@@ -1621,17 +1619,17 @@ def runNegativeControl (l : Loaded) (o : Opts) (agreeing : List (SpecBlock × Bl
 
 /-! ## §10 THE POSITIVE CONTROLS — the columns already PROVED AND WELDED
 
-THE LIST IS DERIVED, NOT INVENTED: it is every `<g>_R_count_parsed_holds` theorem in the three
-`FormalRV/Audit/*/ResourceProof.lean` files as of 2026-08-25 — the WELDED form, i.e. `∃ cost,
+THE LIST IS DERIVED, NOT INVENTED: it is the `<g>_R_count_parsed_holds` theorems in the three
+`FormalRV/Audit/*/ResourceProof.lean` files — the WELDED form, i.e. `∃ cost,
 Circ.cost? … = some cost ∧ specCostOK …`, which is the shape that carries the witness and is
 therefore the shape a `none` cannot satisfy.  For every one of these the spec side and the circuit
 side are equal BY THEOREM, so a `DIVERGES` here is THIS FILE's defect and nothing else.
 
-To re-derive after the papers move:
+To re-derive:
     rg -n "^theorem (\w+)_R_count_parsed_holds" FormalRV/Audit -r '$1' -o | sort -u
-AND THE LIST IS CHECKED FOR PRESENCE.  A control name that no longer names a `resource`-carrying
+AND THE LIST IS CHECKED FOR PRESENCE.  A control name that does not name a `resource`-carrying
 spec block is reported as MISSING, never silently skipped — a control that does not run is the
-"green and dead" signal this whole campaign exists to avoid. -/
+"green and dead" signal this check exists to avoid. -/
 
 def controlsG25 : List String :=
   ["cxCascade", "scatterBand", "mxDescending", "mzDescending", "ventCorrectAt", "gGradientPrep",

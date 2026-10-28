@@ -36,13 +36,12 @@ open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
 
 /-! ### §12.8 `R_depth` — the non-vacuity clause discharged, and the residual made arithmetic
 
-**`R_depth_holds` IS NOT DISCHARGED.**  It is a CONJUNCTION and only one half closes here; half a
-field is not a field.  What this section does is make the other half a statement with no `Circ` in
-it:
+**`R_depth_holds` IS A CONJUNCTION, and only one half closes here** (§12.10 closes the other).
+What this section does is make the other half a statement with no `Circ` in it:
 
   * `dj_R_depth_sups` — the `∃ sups` clause, ∀ `env`.  §9 FINDING 2 showed `circDepth` reports `0`
     on a program `opSupports` refused; this is the guard that the depth claim is about a program
-    that WAS analysed, and it is now a theorem rather than a hope.
+    that WAS analysed, and it is a theorem rather than a hope.
   * `opWires_djPeval` — the scheduler's input, `djWires env`, written out at abstract `n`, `a` and
     `rec`: `n` single-wire `H`s, the `X`/`H` on the target, `p` oracle `CNOT`s sharing that target,
     `n` more `H`s, and TWO operations per record cell.  `4n + 2 + p` in all, matching §6's count.
@@ -50,16 +49,16 @@ it:
   * `circDepth_djPeval` — and that equation is `(schedAll ⟨fun _ => 0, 0⟩ (djWires env)).depth = …`,
     i.e. pure `Nat` arithmetic over an explicit list.
 
-**What is left, precisely.**  The ASAP fold over `djWires` at abstract width.  The intended
+**The remaining depth equation.**  The ASAP fold over `djWires` at abstract width.  The
 argument (checked against §10's twelve `#guard`s): the first `H` band puts every input wire at `1`;
 `X`/`H` put the target at `2`; the `p` oracle `CNOT`s all share the target so they serialise to
 `2 + p`, leaving set-bit wire `k` at `3 + popCountBelow k a`; the second `H` band adds one, peaking
 at `3 + p`; each record cell adds TWO to its own wire, giving `5 + p` — and `4` when `p = 0`,
 because with no `CNOT` the target never gates an input wire and one layer disappears.
 
-The two places that need real work are the ones the sketch glosses: the oracle band's invariant is
-indexed by `popCountBelow k a`, and the peak after the second band is a MAXIMUM over set bits, which
-needs the LAST set bit to exist when `p > 0`.
+The two places that need real work: the oracle band's invariant is indexed by
+`popCountBelow k a`, and the peak after the second band is a MAXIMUM over set bits, which needs the
+LAST set bit to exist when `p > 0` (§12.9).
 -/
 
 /-! #### §12.8.1 What `Circ.pevalAt` leaves: the call inlined, the three loops symbolic -/
@@ -307,15 +306,9 @@ def djObligations_of_depth_eq
 
 /-! ### §12.9 The ASAP scheduler — the three load-bearing band lemmas
 
-**`R_depth_holds` IS STILL OPEN.**  What follows are the pieces of its depth equation, verified;
-the composition over the six bands of `djWires` is NOT done.
-
-**A correction to §12.8's own estimate, recorded because it was wrong in the direction this
-project keeps getting wrong.**  §12.8 called two steps "not routine" — the `popCountBelow`-indexed
-oracle invariant, and the maximum over set bits — and budgeted 400–500 lines.  Both are below, and
-`popCountBelow_last` (the argmax) went through on the first attempt in twelve lines.  The three
-lemmas together are ~180 lines.  The estimate was made without attempting the work, which is the
-same failure mode as the `H^{⊗n}` estimate §11 item 3 retracts.
+The pieces of `R_depth_holds`'s depth equation, including the two §12.8 names as needing real
+work — the `popCountBelow`-indexed oracle invariant, and the maximum over set bits
+(`popCountBelow_last`, the argmax).  §12.10 composes them over the six bands of `djWires`.
 
   * `sched_singleWireBand` — a band of `n` operations on pairwise-DISJOINT wires: every wire
     advances by one and the depth is the running max.  This is `B1` and `B5`.
@@ -327,10 +320,10 @@ same failure mode as the `H^{⊗n}` estimate §11 item 3 retracts.
     Its `hdom` hypothesis (the target is never earlier than any input wire) is what collapses the
     `max`; in DJ it holds because the target has had `X` and `H` while the inputs have had one `H`.
 
-**What is left:** the record band `B6` (two operations per wire, each on the PAIR `{k, rec + k}`
-— `Circ.mzInto`'s measurement writes the record slot itself, so the cell no longer contains a `CX`
-copy), and the composition of the six bands through `schedAll_append`, evaluating the running max
-at each stage.  ~150–200 lines on this evidence.
+The record band `B6` (two operations per wire, each on the PAIR `{k, rec + k}` —
+`Circ.mzInto`'s measurement writes the record slot itself, so the cell contains no `CX` copy) is
+`sched_recordBand` (§12.10), and the composition of the six bands through `schedAll_append`,
+evaluating the running max at each stage, is `dj_depth_eq`.
 -/
 
 open FormalRV.QParam.ExH (Sched stepAll schedAll schedAll_append)
@@ -384,7 +377,7 @@ theorem sched_singleWireBand (st : Sched) : ∀ n : Nat,
       rw [hready]
       rfl
 
-/-! ### Probe 2 — the part I claimed is hard: the maximum is at the last set bit -/
+/-! ### Probe 2 — the maximum is at the last set bit -/
 
 theorem popCountBelow_succ (n a : Nat) :
     popCountBelow (n + 1) a = popCountBelow n a + (if a.testBit n then 1 else 0) := by
@@ -611,14 +604,14 @@ theorem stepAll_eval (S : Sched) (s : List Nat) (w : Nat)
     stepAll S s = ⟨fun q => if s.contains q then 1 + w else S.ready q, max S.depth (1 + w)⟩ := by
   rw [← hw]; rfl
 
-/-- **`B6` — the readout band, as `Circ.mzInto` now lowers it.**  TWO operations per trip, each on
+/-- **`B6` — the readout band, as `Circ.mzInto` lowers it.**  TWO operations per trip, each on
     the SAME support `{k, rec + k}`: the measurement (which writes the record slot itself) and the
-    `cif`-guarded reset.  There is no longer a `CX` copy between them, so the cell is two layers
-    deep, not three, and the record slot ends level with the qubit rather than one tick behind it.
+    `cif`-guarded reset.  There is no `CX` copy between them, so the cell is two layers deep, not
+    three, and the record slot ends level with the qubit.
 
-    The hypothesis is now `st.ready (rec + q) ≤ st.ready q` — NOT `… + 1`.  With both operations
+    The hypothesis is `st.ready (rec + q) ≤ st.ready q` — NOT `… + 1`.  With both operations
     touching both wires the record slot is read on the FIRST operation, so its readiness has to be
-    dominated outright for the `max` to collapse; the old cell only read it on the second. -/
+    dominated outright for the `max` to collapse. -/
 theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
     (∀ q, q < m → st.ready (rec + q) ≤ st.ready q) →
     schedAll st (concatMap (fun k => [[k, rec + k], [k, rec + k]]) m)
@@ -844,7 +837,7 @@ theorem dj_R_depth_holds : dj_R_depth :=
 /-- **ALL NINE OBLIGATIONS, DISCHARGED.**  No hypothesis remains. -/
 def djObligations_proved : DJObligations := djObligations_of_R_depth dj_R_depth_holds
 
-/-- **THE DELIVERABLE.**  `FormalRV/QParamSpec/SPECS.md` §1 as an INHABITED `GadgetSpec` —
+/-- **The Deutsch–Jozsa specification** as an INHABITED `GadgetSpec` —
     W/S/A/R/N, every line a field, every field a theorem. -/
 noncomputable def djSpecProved : FormalRV.QParamSpec.GadgetSpec := djSpec djObligations_proved
 

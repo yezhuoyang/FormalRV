@@ -303,7 +303,7 @@ theorem lkCoh_row_at_d2_of_shared_residual (h : lkCohResidualShared) :
 
 /-! ## §6 The point is admitted, and the binder cannot overflow its band
 
-**THE FIRST HALF IS THE ANTI-VACUITY CHECK THE SIBLING LANE LEARNED THE HARD WAY.**  A reduction
+**The first half is the anti-vacuity check.**  A reduction
 stated at a parameter point the block's own `requires` REFUSES is worth nothing; `lkCollideCtx` and
 `lkOverflowCtx` (`Proof.lean` §4) are two such points on this very file.  `ctx2` is not one. -/
 

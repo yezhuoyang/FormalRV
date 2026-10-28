@@ -178,7 +178,7 @@ theorem zeroAt_X_of_oneAt (dim qc : Nat) (σ : DensityMat dim) (h : OneAt dim qc
 **THIS IS THE META-RULE, AND THE TWO SHIPPED RELEASE CELLS ARE ITS INSTANCES.**  It was written
 because the tree had grown a second copy of the same 40-line argument for Grover's readout loop:
 `zeroAt_release_into` (MeasAdder, with an `H` prefix and a `Pc` fixup) and `zeroAt_mzInto_cell`
-(Grover, bare) differ ONLY in the fixup `F` and in what precedes them.  Both are now three lines.
+(Grover, bare) differ ONLY in the fixup `F` and in what precedes them.  Both are three lines.
 
 **THE STATEMENT.**  Measure `qc` into slot `sl`; then measure `sl` and, on outcome `1`, run `F`.
 If `F` clears a `|1⟩` carry, and the slot starts clean, `qc` ends at `|0⟩` — from EVERY input state
@@ -189,12 +189,11 @@ clean at `sl`.
 therefore SELECTS: its `1` branch is exactly `A`, where `F` runs and clears the carry; its `0`
 branch is exactly `B`, where the carry is already `|0⟩`.  Both branches end clean.
 
-**`ZeroAt dim sl ρ` CANNOT BE DROPPED, AND `∀ ρ` IS FALSE WITHOUT IT.**  The cell used to alias
-its record to the carry (`measure c c`), so the reset was conditioned on the very wire it reset and
-no hypothesis was needed.  The lowering honours the record index now (`measure c s`), so on an input
-whose slot already holds `1` the two branches SWAP: the write XORs back to `0`, the guard selects
-the wrong branch, and the carry ends at `|1⟩` in ALL of the weight.  This is the density-level form
-of the language's own "RECORDS DEFAULT TO 0" rule.
+**`ZeroAt dim sl ρ` CANNOT BE DROPPED, AND `∀ ρ` IS FALSE WITHOUT IT.**  The lowering honours
+the record index (`measure c s`), so on an input whose slot already holds `1` the two branches
+SWAP: the write XORs back to `0`, the guard selects the wrong branch, and the carry ends at `|1⟩`
+in ALL of the weight.  This is the density-level form of the language's own "RECORDS DEFAULT TO 0"
+rule.
 ◻ OWED: that refutation is an ARGUMENT here, not a compiled control.  The witness is explicit —
 `ρ = |qc=0, sl=1⟩⟨qc=0, sl=1|`, on which the `qc` measurement leaves `A = 0` and `B = ρ`, the `sl`
 measurement then selects the `1` branch, and `F = X qc` drives the carry to `|1⟩` — so writing it
@@ -252,13 +251,12 @@ theorem a2_of_zeroAt (dim q : Nat) (σ : DensityMat dim) (h : ZeroAt dim q σ) :
 
 /-- **THE RECORDED RELEASE CLEARS ITS CARRY — GIVEN A CLEAN RECORD SLOT.**
 
-**`zeroAt_meas_fix_X` ALONE NO LONGER REACHES THE SHIPPED CELL, AND `∀ ρ` IS NOW FALSE.**  The
-cell used to alias its record to the carry (`measure c c`), so the reset was conditioned on the
-very wire it reset and no hypothesis on `ρ` was needed.  The lowering honours the record index now
-(`measure c s`), and the reset fires on the RECORD reading — so on an input whose slot already
-holds `1` the two branches SWAP: the write XORs back to `0`, the guard selects the wrong branch,
-and the carry ends at `|1⟩` in ALL of the weight.  ⇒ the honest statement carries `ZeroAt dim sl ρ`,
-which is the density-level form of the language's own "RECORDS DEFAULT TO 0" rule.
+**`zeroAt_meas_fix_X` alone does not reach the shipped cell, and `∀ ρ` is false.**  The lowering
+honours the record index (`measure c s`), and the reset fires on the RECORD reading — so on an input
+whose slot already holds `1` the two branches SWAP: the write XORs back to `0`, the guard selects
+the wrong branch, and the carry ends at `|1⟩` in ALL of the weight.  ⇒ the honest statement carries
+`ZeroAt dim sl ρ`, which is the density-level form of the language's own "RECORDS DEFAULT TO 0"
+rule.
 
 **THE ARGUMENT, IN FOUR LINES.**  After `H qc` the slot is still clean.  The carry measurement
 splits the state into `A` (carry `1`, and `X sl` has just made the slot `1`) and `B` (carry `0`,
@@ -629,7 +627,7 @@ The three cells take a slot, not a base.  The caller `gidneyMeasReverse` hands e
 it is to write — `cb` to `gidneyMeasLastRev`, `cb+1+k` to interior trip `k`, `(cb+n)−1` to
 `gidneyMeasFirstRev` — and every cell writes the bare `.var "cb"` it was handed.  So slot `cb + k`
 is written by cell `n − 1 − k` (`Spec.gidneyMeasReverse_defines` (`MeasAdder/Structure.lean`)' note, and the
-`measSlots` guards of `MeasAdder.lean` §7).  Hence `cz_gidneyMeasInteriorRev` /
+`measSlots` guards of `FormalRV/Examples/MeasAdder/GadgetSpec.lean` §7).  Hence `cz_gidneyMeasInteriorRev` /
 `cz_gidneyMeasLastRev` claim `CZc dim (3i+2) cb` — the cell clears its carry given its handed slot
 clean — and `kz_gidneyMeasInteriorRev` / `kz_gidneyMeasLastRev` have the side condition `q ≠ cb`.
 These lemmas are ∀-parametric in `cb`, which is a parameter of the gadgets though not of
@@ -918,7 +916,7 @@ XORs back to `0`, the guard selects the other branch, and the carry ends at `|1�
 weight.
 
 So `A2` carries the record contract, as `ZeroAt dim (cb+i) ρ` — the density-level form of "records
-default to 0", written out as `proj (cb+i) dim false * ρ = ρ` so that `MeasAdder.lean` need not
+default to 0", written out as `proj (cb+i) dim false * ρ = ρ` so that `FormalRV/Examples/MeasAdder/GadgetSpec.lean` need not
 import Grover for it.  It is still a channel claim: `ρ` is an arbitrary density matrix, not a basis
 state and not a pure state, so `A2` remains strictly stronger than `A1` and remains true at a
 strength where `S` is false.  What it is not is a claim about states the language itself forbids. -/
@@ -963,8 +961,8 @@ theorem measAdder_A2_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
   exact a2_of_zeroAt dim (carry_idx i) _ (hcz C hC ρ hrec)
 
 /-- **THE POSITION-BLIND COROLLARY** — and the form a caller should want.  If `ρ` is clean on the
-WHOLE record band `[cb, cb+n)` then EVERY carry comes back to `|0⟩`, and the statement no longer
-mentions which release writes which slot.  It is what `Encodes`' sixth clause supplies verbatim
+WHOLE record band `[cb, cb+n)` then EVERY carry comes back to `|0⟩`, and the statement does not
+mention which release writes which slot.  It is what `Encodes`' sixth clause supplies verbatim
 (`FormalRV.Examples.MeasAdder.Spec.Encodes`, clause 6 is exactly `∀ i < n, f (cbOf env + i) = false`), so it is the clause
 that survives ANY future re-allocation of the record. -/
 theorem measAdder_A2_holds_band (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
@@ -1006,7 +1004,7 @@ theorem measAdder_A_holds :
   fun dim env hw C hC =>
     ⟨measAdder_A1_holds dim env hw C hC, measAdder_A2_holds dim env hw C hC⟩
 
-/-- **THE DELIVERABLE — `FormalRV/QParamSpec/SPECS.md` §3 AS AN INHABITED `GadgetSpec`.**
+/-- **THE MEASURED ADDER'S SPECIFICATION AS AN INHABITED `GadgetSpec`.**
     A `def` with ZERO arguments: every W/S/A/R/N field is a discharged theorem, and if any one of
     the ten were a weakened restatement this would be a TYPE ERROR. -/
 noncomputable def measAdderSpecProved : GadgetSpec :=

@@ -32,10 +32,10 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §24 `ge2021Ideal` — the whole-program resource column at a historical point
+/-! ## §24 `ge2021Ideal` — the whole-program resource column at the historical point
 
-PRE-FLIGHT FIRST.  `ge2021Ideal` is `UNPRICEABLE` on the bare grid — 14400 tries, 14400
-discarded, refused most often by `nA % wExp = 0` — so it was seeded:
+The spec pre-flight finds `ge2021Ideal` `UNPRICEABLE` on the bare grid — 14400 tries, 14400
+discarded, refused most often by `nA % wExp = 0` — so the point is seeded:
 
 ```
 lake env lean --run scripts/lean_checks/ProbeSpecPreflight.lean FormalRV/Audit/GidneyEkera2021/GE2021.prog \
@@ -44,29 +44,25 @@ lake env lean --run scripts/lean_checks/ProbeSpecPreflight.lean FormalRV/Audit/G
 nA=4,ehM=4,ehL=0,ehD=8,N=15,Ninv=15,cm=1,pBase=0,wBase=10,outBase=20,addBase=25,\
 addrZone=26,expWire=58,ctrl=62
 ```
-The historical probe reported agreement of the five resource keys on the earlier layout. On the
-shared lookup-output layout the closed form below gives toffoli 296, t 2078, clifford 2029,
-rot 6, meas 162 (`topCost_at_the_point`). The probe's precondition acceptance belongs to the
-earlier source revision. The current source rejects the point: it has
+On the shared lookup-output layout the closed form below gives toffoli 296, t 2078, clifford 2029,
+rot 6, meas 162 (`topCost_at_the_point`). The source rejects the point: it has
 tSize = 4 where 2^(wExp+wMul) = 16, and ehL = 0 where the success claim requires
-1 ≤ ehL. The resource equalities below remain valid; they establish no current full
-precondition witness.
+1 ≤ ehL. The resource equalities below hold; they are not a full precondition witness.
 
 ## THE SUBJECT IS NOT A `Circ.call`
 
 `ge2021Ideal` is a `program` block, so it is ABSENT from `geGadgets` (`ge2021Ideal_is_not_a_gadget`
 below is that fact as a theorem).  The subject is `elabAt geGadgets aenv 42 env geProgC`, where
-`geProgC` is `prog_def` — the file's own program circuit.  A future agent must NOT reach for the
-`.call` shape: there is nothing to find.
+`geProgC` is `prog_def` — the file's own program circuit.  There is no `.call` shape to reach
+for.
 
-AND `CainXu2026/PPMTransport.lean`'s CLAIM THAT GE2021 "does not come through `parseChecked`,
-so there is no `Circ` for the left-hand side" IS **RETRACTED HERE**: `prog_env geGadgets` has always
-gone through `parseChecked` (`FromProg.lean:elabProgEnv`), so the file parses, and `prog_def geProgC`
-in `Resource/Bindings.lean` binds the `Circ`.
+`prog_env geGadgets` goes through `parseChecked` (`FromProg.lean:elabProgEnv`), so the file parses,
+and `prog_def geProgC` in `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Bindings.lean`
+binds the `Circ` of the left-hand side.
 
 ## THE FUEL FLOOR IS 42, FITTED AS `last-bad + 1` AT TWO WIDTHS
 
-`scripts/probes/ge_probe_top.lean` sweeps 0…64 at `numMults = 2` and at `numMults = 3`: `none` at 41,
+A sweep of 0…64 at `numMults = 2` and at `numMults = 3` gives `none` at 41,
 `some` at 42, **at both**, and the vector is unchanged at 42, 50, 55, 60, 70 and 96.  NOT "raise
 it until it stops moving" (rule 2 — trustworthy fuel is not an up-set); the floor was located from
 below at two points and the plateau checked afterwards.  And the elaborate is GROUND **and**

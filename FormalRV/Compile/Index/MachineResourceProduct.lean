@@ -26,7 +26,7 @@ theorem no_wrap (accepted : admitted limit x y) (word : limit < modulus) :
     (x * y) % modulus = x * y :=
   Nat.mod_eq_of_lt ((exact_bound accepted).trans_lt word)
 
-/-- On the host's 63-bit OCaml payload, eight checks times these rounds used to wrap to zero. -/
+/-- On the host's 63-bit OCaml payload, eight checks times these rounds wrap to zero. -/
 theorem old_parent_width_zero :
     (8 * (1152921504606846976 : Nat)) % 9223372036854775808 = 0 ∧
       0 < 8 * (1152921504606846976 : Nat) := by decide +kernel

@@ -30,14 +30,10 @@ open BaseUCom
 
 The following four definitions are the syntactic circuit building
 blocks for the real recursive inverse-QFT layer
-`real_QFTinv_layer n`. They were originally formulated in
-`SQIRPort/ControlledGates.lean` and `SQIRPort/PostQFT.lean`; moving
-them down into the framework lets `Framework.QPE.QFTinv` directly
-point to `real_QFTinv_layer n`, replacing the prior stub
-`QFTinv n := invert (QFT n) = invert (npar_H n)` that was
-semantically wrong (the stub was just inverted Hadamards, not the
-real inverse QFT). All correctness proofs remain in
-`SQIRPort/PostQFT.lean`. -/
+`real_QFTinv_layer n`, polymorphic in `dim`, so that
+`Framework.QPE.QFTinv` points to `real_QFTinv_layer n` (the real
+inverse QFT, not inverted Hadamards). The correctness proofs live
+in `FormalRV/QFT/`. -/
 
 /-- **Controlled-Rz (controlled-phase) decomposition.** Five-gate
 sequence implementing controlled-Rz via Rz, CNOT, Rz, CNOT, Rz. -/
@@ -120,11 +116,10 @@ theorem uc_eval_QFTinv_zero_eq_one {dim : Nat} (h : 0 < dim) :
 /-- The inverse QFT is WellTyped on `dim` qubits when `n ≤ dim` (so
     all gates fit) and `0 < dim` (so the SKIP base cases are valid).
     Proven via well-typedness of `real_QFTinv_layer`, which is
-    established in `FormalRV.SQIRPort.PostQFT.lean` as
+    established in `FormalRV/QFT/IQFTRecursiveArbitrary.lean` as
     `wellTyped_real_QFTinv_layer`. To avoid an import cycle, this
     theorem's proof is parameterized: the calling site supplies
-    well-typedness of the inner layer (typically via the SQIRPort
-    theorem). -/
+    well-typedness of the inner layer. -/
 theorem QFTinv_well_typed_of_layer_well_typed {dim : Nat} (n : Nat)
     (h_layer_wt : UCom.WellTyped dim (real_QFTinv_layer n : BaseUCom dim)) :
     UCom.WellTyped dim (QFTinv n : BaseUCom dim) := by

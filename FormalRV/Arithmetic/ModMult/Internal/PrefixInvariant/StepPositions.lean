@@ -211,16 +211,15 @@ theorem modmult_step_read_bit
   have := cuccaro_read_val_eq_implies_bits_match bits 2 0 _ h_zero_lt h_rd i hi
   rw [this, Nat.zero_testBit]
 
-/-! ## R7d^xxix-L-3.15e.3 — q_start-parametric step-gate position
-       helpers (target-bit / read-bit / all-control-bits preserved).
+/-! ## q_start-parametric step-gate position helpers
+       (target-bit / read-bit / all-control-bits preserved).
 
-The three remaining per-position helpers needed by the eventual
+Three more per-position helpers used by the
 `modmult_step_state_eq_qstart` proof.  Each is a thin port of
-its hard-coded counterpart, consuming previously-closed L-3.15c/d/e
-infrastructure plus the q_start-parametric decoders
-`cuccaro_target_val_eq_implies_bits_match` and
-`cuccaro_read_val_eq_implies_bits_match` (already q_start-parametric
-above in this file). -/
+its hard-coded counterpart, consuming the q_start step target-decode,
+workspace and position infrastructure (`BitPositioning`) plus the
+q_start-parametric decoders `cuccaro_target_val_eq_implies_bits_match`
+and `cuccaro_read_val_eq_implies_bits_match` (`OneStep.lean`). -/
 
 /-- q_start-parametric: step gate's output at target/b-register
 position `q_start + 2 * i + 1` decodes the i-th bit of the advanced

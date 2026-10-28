@@ -461,11 +461,11 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
   rw [Matrix.mul_smul, Matrix.smul_mul, add_comm]
 
 
-/-! ## §I The blindness lemmas the corrected `| none =>` arm needs
+/-! ## §I The blindness lemmas the `| none =>` arm needs
 
-✅ The arm itself is no longer here: `resetAt` / `resetChain` / `forgetRest` / `satisfiesKetStab`
-and its two congruences now live in `QParamMeaning.lean` §1c′, and `specTriple`'s `| none =>` line
-IS `satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
+✅ The arm itself is in `QParamMeaning.lean` §1c′: `resetAt` / `resetChain` / `forgetRest` /
+`satisfiesKetStab` and its two congruences live there, and `specTriple`'s `| none =>` line IS
+`satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
 to STATE the obligation but a measuring lane needs in order to DISCHARGE it: that `forgetRest` is
 blind to an `X` on a wire it forgets, wherever that wire sits in the rest-set.
 
@@ -581,8 +581,7 @@ theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < di
 
 /-! ## §J `gadgetPaper` — the row, at generic `n`
 
-ONE `qparmspec_def` LINE IS MISSING FROM `FormalRV/QParamSpec/Basis/Primer/Proof.lean` — the
-lane is bound but this block is not.  It is the first line below, verbatim. -/
+The block is bound by the first line below. -/
 
 qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/primer.prog"
   for "gadgetPaper"
@@ -800,11 +799,8 @@ came entirely from `Assertion.toVec` PADDING the unnamed record wire with `|0⟩
 demanded full-`dim` equality.  A `Writer` cannot express this block's superposition, so the sound
 writer arm was unreachable by construction too.  Correcting the semantics was forced, not chosen.
 
-**THE NAME MATTERS.**  This was `gadgetPaper_correct` while it was stated against the
-stop-gap `specTripleStabilises`; `survey_basis_rows.py` keys rows on the stem `<block>_correct` and
-does NOT check that the conclusion is a `specTriple`, so carrying the `_correct` name against a
-synonym is exactly how `c8f7ddb1`'s false green happened.  It is `_correct` now because the
-conclusion below really is `specTriple gadgetPaperReq …`.
+**THE NAME MATTERS.**  A `<block>_correct` theorem concludes a `specTriple`, and this one's
+conclusion really is `specTriple gadgetPaperReq …`, not a synonym such as `specTripleStabilises`.
 
 NOTHING HERE EVALUATES AN AMPLITUDE.  `gp_runN` is stated at an arbitrary vector in the ancilla-
 and-record-zero subspace, and the parsed `Σ x < 2^n . α(x) · …` lands in it whatever `α` is —

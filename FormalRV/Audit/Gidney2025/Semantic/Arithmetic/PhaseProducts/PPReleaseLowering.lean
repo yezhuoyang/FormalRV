@@ -310,7 +310,7 @@ theorem pprel_undo_lower (dim k addrBase ppBase gf : Nat) (kE abE pbE cbE : GExp
 /-- **`powerProductRelease`'s PARSED BODY LOWERS TO `ppReleaseCom`.**
 
 This is the arrow that makes `PPReleaseCell`'s ledger a statement about the ARTIFACT: `ppReleaseCom`
-is no longer a hand-written `BaseCom`, it is what `Gidney2025.prog`'s gadget elaborates and
+is not a hand-written `BaseCom`; it is what `Gidney2025.prog`'s gadget elaborates and
 lowers to. -/
 theorem pprel_body_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
     (hk0 : kE.eval env aenv = k)

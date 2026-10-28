@@ -87,7 +87,7 @@ the `Shor_correct_var_conditional` pattern: the deep external
 obligation enters as an explicit universally-quantified argument,
 so this theorem's own axiom dependence is the standard kernel only.
 
-**Mathematical content hidden in the axiom.** The full proof in SQIR
+**Mathematical content of the hypothesis.** The full proof in SQIR
 (`QPEGeneral.v` + `Shor.v:861`) decomposes into three layers:
 
 1. **QPE circuit semantics** (`Framework.QPE.QPE_semantics_full` shape):

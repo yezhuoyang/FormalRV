@@ -18,9 +18,9 @@ open FormalRV.Arithmetic
 open FormalRV.Framework (Gate)
 open FormalRV.Framework (Gate update)
 
-/-! ## Phase R7d^xxix-C — windowed loaded-state encoding
+/-! ## Windowed loaded-state encoding
 
-**Critical layout finding**: the windowed selected-add gate's Cuccaro
+**Critical layout fact**: the windowed selected-add gate's Cuccaro
 workspace (positions `[2, 2 + 2*bits + 1]`) OVERLAPS with the
 `encodeDataZeroAnc` data register (positions `[0, bits)`) whenever
 `bits ≥ 3`. Specifically, positions `[2, bits)` are simultaneously
@@ -31,17 +31,17 @@ data-register bits (containing `x`) AND Cuccaro workspace bits
 bits in the data register (positions `[0, bits)`). When the selected-add
 gate then runs, it reads stale `x`-bits as Cuccaro workspace,
 corrupting the multiply-add. So copy-based loading CANNOT bridge to
-the existing `windowed2SelectedAddGate` correctness.
+the `windowed2SelectedAddGate` correctness.
 
-**The correct bridge** requires a SWAP-based adapter (analogous to the
-existing `encode_to_mult_adapter`) that MOVES `x`'s bits from
-data positions to window-bit positions, leaving the data register zero.
-This is the natural continuation of the R7d^xxix-D work.
+**The correct bridge** requires a SWAP-based adapter (analogous to
+`encode_to_mult_adapter`) that MOVES `x`'s bits from data positions
+to window-bit positions, leaving the data register zero: the
+SWAP-based loader below.
 
-This phase still defines the loaded-state encoding produced by the
-current CX loader (with `x` preserved in the data register) so that
+This section defines the loaded-state encoding produced by the
+CX loader (with `x` preserved in the data register) so that
 the loader's apply theorem can be documented, and provides the readback
-lemmas. The bridge to selected-add is deferred to the SWAP loader. -/
+lemmas. The bridge to selected-add goes through the SWAP loader. -/
 
 /-- **Windowed loaded-state encoding.** The state produced by the
 CX-based loader: starts from `encodeDataZeroAnc bits anc x` (data
@@ -175,9 +175,9 @@ the window-bit ancillas, leaving the data register zero.  Its output is `windowe
 so the selected-add correctness (`toyWindowed2SelectedAddGate_state_mul_correct`) chains
 directly. -/
 
-/-! ## Phase R7d^xxix-D — SWAP-based loader construction
+/-! ## SWAP-based loader construction
 
-Reuses the existing `FormalRV.BQAlgo.qubit_swap` primitive (CX×3)
+Reuses the `FormalRV.BQAlgo.qubit_swap` primitive (CX×3)
 from `ModularAdder.lean`. The loader sequences per-window SWAPs that
 move data bits from `encodeDataZeroAnc` positions to window-bit
 ancillas, leaving the data positions cleared (to whatever the
@@ -194,7 +194,7 @@ positions rather than the SQIR multiplier-shifted layout. -/
 
 Source positions follow `encodeDataZeroAnc`'s big-endian convention,
 matching the same indexing used by `windowedLoadAdapter` (the
-deprecated CX copy loader).
+CX copy loader).
 
 Unlike the CX loader, the data positions are CLEARED after the swap
 (they hold whatever the ancilla positions held before, typically 0). -/

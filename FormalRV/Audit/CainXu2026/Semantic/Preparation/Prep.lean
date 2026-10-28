@@ -56,8 +56,7 @@ same family.
 
 WHAT IS **NOT** REUSABLE: `ccPrepareConstRead`'s row goes through §12c's `gateCom` TRANSPLANT
 because a `cuccaro_prepareConstRead` GATE exists to transplant from.  Cain–Xu's `cPrepConst` has no
-`Gate`-level twin (`FormalRV/Shor/Program/QCLA.lean` validates by `#guard`, not by theorem), so this
-row goes through §4 + §5 directly.  The `if` handling transfers; the transplant does not. -/
+`Gate`-level twin, so this row goes through §4 + §5 directly.  The `if` handling transfers; the transplant does not. -/
 
 -- `constFlip_fold_eq` is in `ConstPrepBasis` (opened above as `BasisConstPrep`): `cPrepConst` is
 --   byte-identical in `GE2021.prog`, and both papers' `mulInPlaceConst` reaches this family.

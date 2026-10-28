@@ -153,7 +153,7 @@ def zLogicalWt (c : CSSCode) (i : Nat) : Nat := rowWt ((LogicalFinder.logicalZ c
 def xLogicalWts (c : CSSCode) : List Nat := (LogicalFinder.logicalX c).map rowWt
 
 /-- **Ancilla DATA qubits of the chain construction** for a weight-`w` operator: one per gap
-(`Codes/LiftedProduct/LPSurgeryAncilla.lean`, *"ancillas `a₁ … a_{w-1}`, one per gap"*).
+(ancillas `a₁ … a_{w-1}`).
 
 **A BOUND FOR ONE CONSTRUCTION, NOT A LAW.**  `surface3_x_surgery` measures a weight-3 target
 with ONE ancilla, where this gives 2 — a different, also-correct construction trading ancilla count

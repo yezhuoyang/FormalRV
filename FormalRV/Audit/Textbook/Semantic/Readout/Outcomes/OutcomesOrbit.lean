@@ -2,8 +2,8 @@ import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 import FormalRV.Shor.OrderFinding.Eigenstate
 -- NOT reachable from `RowClose`'s chain; acyclic (`QPEAmplitude` imports Mathlib only).
 import FormalRV.QPE.QPEAmplitude
--- Shared band projection and coherent readout algebra; the old theorem names below are
--- compatibility wrappers, so this owner no longer imports the audit hierarchy for them.
+-- Shared band projection and coherent readout algebra; several theorems below are wrappers over
+-- it, so this module does not import the audit hierarchy for them.
 import FormalRV.QParamSpec.Basis.Readout.FourierReadout
 import FormalRV.QParamSpec.QParam.QParamBridge
 
@@ -627,9 +627,8 @@ fibre condition `modexpAcc m N aa m x = modexpAcc m N aa m x₀`.
 
 /-!  ## §8 — step A/step B: the record-band Born read of the coherent post-IQFT state
 
-INSERTION POINT: append this block to `FormalRV/Audit/Textbook/OutcomesOrbit.lean` **immediately
-before** its closing `end FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit`.  It continues §7 and
-uses only names already opened there plus the four `open` lines below.
+This section continues §7 and uses only names already opened there plus the four `open` lines
+below.
 
 §7 gave the two per-pair facts (`bandProj_mul_outerOf`, `trace_outerOf_delta`).  §8 is the
 composition: the Born read of the record band `[rec+m, rec+2m)`, taken AFTER `recLoop` has

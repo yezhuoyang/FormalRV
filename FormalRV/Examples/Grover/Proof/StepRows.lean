@@ -31,8 +31,7 @@ open FormalRV.Arithmetic
 **THESE THREE ROWS WERE NOT "UNPROVED". THEY WERE UNSTATABLE.**  `specTriple <Req> …` needs a
 `Req`, and until this section `Grover.prog`'s `groverStep`, `groverIterate` and `groverProgram`
 had NO `qparmspec_def` anywhere in the tree — so no theorem about them could be written down at
-all.  The survey counted them as ordinary open rows and every handoff costed them as glue.
-`scripts/surveys/survey_basis_rows.py` now separates the two grades and names them.
+all.  An unstatable row and an unproved row are two different grades.
 
 Binding them is also the only compiled proof that the blocks PARSE.  All three elaborate.
 

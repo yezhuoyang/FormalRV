@@ -468,7 +468,7 @@ structure IQRParamsAt (cc : Ctx) (wExp expWire mv nA : Nat) : Prop where
 /-! ## §12 The `resource` column
 
 The three cost `define`s (`tIdealRead`, `cliffIdealRead`, `rotIdealRead`) and the elaborated
-call's `Circ.cost?` are `Resource/Loops.lean`'s work; all that happens here is that the SAME parsed
+call's `Circ.cost?` are the work of `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Loops/IdealIQFT.lean`; all that happens here is that the SAME parsed
 block whose `ensures` §10 proved is the one whose `resource` line is checked. -/
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof

@@ -49,7 +49,7 @@ set_option maxHeartbeats 4000000 in
 AT ONE POINT, AND SAYING SO IS THE POINT.  The 31 gadget columns above are `∀`-quantified in
 their gadget's arguments; this one is not, because `Circ.cost?` only returns a vector once every
 `.call` has been peeled, and peeling them symbolically is §20's fourteen missing pricing lemmas.
-What §21g adds is that the SPEC side is now general — §21e is stated at an arbitrary lookup table —
+What §21g adds is that the SPEC side is general — §21e is stated at an arbitrary lookup table —
 so the residue is entirely on the circuit side. -/
 theorem cainxu2026_R_count_parsed_holds :
     SpecCost cxProgEnv [] (elabAt cxGadgets [] 40 cxProgEnv cxProgC) cxTopReq cxDefs 64
@@ -63,7 +63,7 @@ theorem cainxu2026_R_count_parsed_holds :
 /-! ### §21i The controls — including the one that refutes the point
 
 These are not decoration.  The first two show the column is not vacuous in the lookup DATA; the
-third RETRACTS any reading of §21h as an anti-vacuity certificate. -/
+third shows that §21h is not an anti-vacuity certificate. -/
 
 /-- THE LOOKUP TABLE IS LOAD-BEARING.  A `T ≡ 1` table adds one Clifford per address per output
     bit — `2^d · ww` of them — so the QROM column is genuinely a function of the data.
@@ -74,9 +74,9 @@ theorem cliffDecQROM_sees_the_table :
   ⟨by decide, by decide⟩
 
 /-- …and it moves the WHOLE-PROGRAM Clifford column: the chain runs two lookup-additions at this
-    point, so a `T ≡ 1` table costs `2 · 4 = 8` Cliffords more.  §20 reported `321` at
-    `aenv = []` and warned the reading was DEGENERATE; this is the measurement that says how.
-    (The base is `345` since S2, which charges the phase grid at every table, and `361` with
+    point, so a `T ≡ 1` table costs `2 · 4 = 8` Cliffords more.  §20 warns that its
+    `aenv = []` reading is DEGENERATE; this is the measurement that says how.
+    (The base is `345` with the phase grid charged at every table, and `361` with
     the decoded lookup.) -/
 theorem cxTopCost_sees_the_table :
     (cxTopCost (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0).cliff = 361
@@ -94,16 +94,14 @@ theorem cxTopCost_sees_the_table :
 
 `specCostOK` is not conditioned on `requires`, so §21h is a true and non-trivial claim; but it is
 NOT the `*_column_is_satisfiable` certificate the other 31 columns ship, and it must not be read as
-one.  **THE SENTENCE THAT USED TO STAND HERE — "making the point admissible needs `wMul ≥ 5`,
-hence a `2^6`-address QROM, hence out of reach of `rfl`" — IS RETRACTED.  §21j measures it and it is
-false in both halves: the count of failing conjuncts (five, not three) and the obstruction (none —
-an admissible point exists at a `2^3`-address QROM and prices by `rfl` in ninety seconds).**  Read
-§21j before citing anything in this docstring.
-✅ **AND THE MISSING CERTIFICATE NOW EXISTS — §21k, `cainxu2026_column_is_satisfiable`**, welded at
-that admissible point with every `requires` conjunct evaluated numerically
+one.  The point fails five conjuncts, not only the three stated here (§21j), and making a point
+admissible does not need `wMul ≥ 5` or a `2^6`-address QROM: an admissible point exists at a
+`2^3`-address QROM and prices by `rfl` in ninety seconds.  Read §21j before citing anything in this
+docstring.
+The certificate is §21k's `cainxu2026_column_is_satisfiable`, welded at that admissible point with
+every `requires` conjunct evaluated numerically
 (`cainxu2026_admissible_point_satisfies_its_requires`) and a NONZERO cost on all five keys.  This
-theorem is kept because it is still the honest reading of §21h's point, which remains
-inadmissible. -/
+theorem states the reading of §21h's point, which is inadmissible. -/
 theorem cainxu2026_point_violates_its_own_requires :
     (1 : Nat) * 1 < pieceCountN 3 4 * 5
       ∧ (1 : Nat) ≠ (pieceCountN 3 4 * 5 + 1 - 1) / 1
@@ -190,23 +188,14 @@ theorem cxTopCost_at_the_admissible_point :
     cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0
       = { t := 2300, toff := 328, cliff := 1869, rot := 2, meas := 120 } := by decide
 
-/-- **WHAT USED TO BE A REFUTATION, RESTATED AS THE EQUALITY IT HAS BECOME.**
+/-- **The line and the circuit agree at the admissible point, key by key.**
 
-THE PREDECESSOR OF THIS THEOREM WAS `cainxu2026_line_and_circuit_disagree_at_the_admissible_point`,
-and it was a TRUE, load-bearing refutation of a real defect.  It asserted, key by key:
+    toff = 328   meas = 120   t = 2300   cliff = 1869   rot = 2
 
-    toff = 328   meas = 120   t = 2300 + 2   cliff + 24 = 1389   rot = 2 + 7
-    ∧ cxTopCost … ≠ { t := 2300, toff := 328, cliff := 1389, rot := 2, meas := 120 }
-
-Three of those five keys were WRONG on the line side, the `.prog` was repaired, and the `≠` is now
-FALSE.  It has been restated rather than deleted — the row's history is that the disagreement was
-made, measured, localised to two `define`s on two orthogonal axes, and then discharged by a fix to
-the artifact.  Deleting it would delete the reason the defect was ever found.  (§9c did the same
-when the FIRST CZ fix made its own `¬ SpecCost` theorem false.)
-
-Stated key by key, exactly as its predecessor was, so the five agreements are not hearsay.
-The `clifford` value is `1869`: `1677` since S2 (both rails moved by the same `+288`), and
-`+192` on both rails with the decoded lookup. -/
+Stated key by key so the five agreements are not hearsay.  The two orthogonal axes that would
+separate the line from the circuit at this point are §21j′ (`nA`) and §21j″ (`wMul`).
+The `clifford` value is `1869`: `1677` with the phase grid charged at every table, and `+192` on
+both rails with the decoded lookup. -/
 theorem cainxu2026_line_and_circuit_agree_at_the_admissible_point :
     (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).toff = 328
       ∧ (cxTopCost (fun _ => 0) 4 2 9 9 4 4 2 1 2 1 3 2 2 3 0).meas = 120
@@ -268,9 +257,9 @@ ITS PREDECESSOR WAS `cainxu2026_ladder_gap_opens_with_nA`, and it was TRUE when 
 second row then read `{ t := 1476, toff := 210, cliff := 567, rot := 9, meas := 38 }` — `+2` on `t`
 and `+7` on `rot` against the circuit.  That gap is what localised the defect to `tIdealRead` /
 `rotIdealRead` and OFF `ladderLen`, because `clifford = 567` (a pure function of the same trip
-count) agreed on BOTH rows even while `t` and `rot` diverged.  (Since S2 the `clifford` values
-are `633` / `639`: `+72` on both rails, six lookup-additions at `3·2^1·2^1` each; with the
-decoded lookup `681` / `687`, `+48` on both rails.) -/
+count) agreed on BOTH rows even while `t` and `rot` diverged.  (With the phase grid charged at
+every table the `clifford` values are `633` / `639`: `+72` on both rails, six lookup-additions at
+`3·2^1·2^1` each; with the decoded lookup `681` / `687`, `+48` on both rails.) -/
 theorem cainxu2026_ladder_columns_agree_on_the_nA_axis :
     cxTopCost (fun _ => 0) 3 2 3 3 4 5 2 1 1 1 3 1 2 1 2
         = { t := 1470, toff := 210, cliff := 681, rot := 0, meas := 38 }
@@ -278,12 +267,12 @@ theorem cainxu2026_ladder_columns_agree_on_the_nA_axis :
         = { t := 1474, toff := 210, cliff := 687, rot := 2, meas := 38 } :=
   ⟨by decide, by decide⟩
 
-/-- **AND THE `ladderLen` DIAGNOSIS IS RETRACTED, AS A NUMBER.**  §20 named the `//`-valued trip
-    count as the hazard on this axis.  It is not: at `nA = 3, wExp = 1` the trip lengths over
-    `m < 3` are `0, 1, 2` and BOTH the old (wrong) and the new (right) readout columns are computed
-    from those same three numbers — the old ones as `3·Σ min(L,1) = 6` and `3·Σ L = 9`, the new as
-    `2·Σ min(L,1) = 4` and `2·Σ max(L−1,0) = 2`.  A wrong trip count could not have left
-    `cliffIdealRead = we + 2·Σ L` correct throughout, and it did. -/
+/-- **`ladderLen`'s `//`-valued trip count is not the hazard on this axis, as a number.**  At
+    `nA = 3, wExp = 1` the trip lengths over `m < 3` are `0, 1, 2`, and the readout columns are
+    computed from those three numbers: `2·Σ min(L,1) = 4` and `2·Σ max(L−1,0) = 2` (a `3`-per-trip
+    pricing reads `3·Σ min(L,1) = 6` and `3·Σ L = 9` from the same numbers).  `cliffIdealRead =
+    we + 2·Σ L` is correct on the same trip lengths, which a wrong trip count could not leave
+    correct. -/
 theorem ladderLen_was_never_the_hazard :
     (List.range 3).map (fun m => ladderLenN 1 3 m 0) = [0, 1, 2]
       ∧ (∑ m ∈ Finset.range 3, cliffIdealReadN 1 3 m) = 9
@@ -376,10 +365,8 @@ theorem cainxu2026_the_two_gaps_added : (3 : Nat) * 8 = 24 := by decide
 
 /-- `N = 3` CANNOT BE MADE ADMISSIBLE.  `ehRootEq(p,d,N) ∧ 1 < ehFactorLow(d,N)` says `N` has
     two factors both `> 1`; `3` has none.  The sqrt-valued `ehFactorLow` is NOT reduced here —
-    `decide` gets stuck on `Nat.sqrt` — so this states the arithmetic core, and the sweep over
-    `d < 64` that closes the gap lives in `scripts/probes/ProbeCxAdmissiblePoint.lean`.  That sweep is a
-    MEASUREMENT, not a proof: `a-tally-is-not-a-text` applies to it exactly as §20 said of its own
-    hand computation. -/
+    `decide` gets stuck on `Nat.sqrt` — so this states the arithmetic core only, not the sweep
+    over `d < 64`. -/
 theorem three_has_no_nontrivial_factor_pair :
     ∀ p ∈ Finset.range 4, ∀ q ∈ Finset.range 4, p * q = 3 → p ≤ 1 ∨ q ≤ 1 := by decide
 

@@ -32,7 +32,7 @@ open FormalRV.BQCode
     `sum_0` (since c_0 math = 0). This is the trivial half of the
     headline (target_0 = sum_0). -/
 
-/-- **First-bit reverse preserves target_0** (Iter 200).
+/-- **First-bit reverse preserves target_0**.
     The first-bit reverse modifies {t_1, r_1, c_0}; not target_idx 0
     (= position 1, distinct from target_idx 1 = position 4). -/
 theorem gidney_first_bit_reverse_preserves_target_0 (f : Nat → Bool) :
@@ -98,9 +98,10 @@ theorem gidney_full_reverse_preserves_target_0 (n : Nat) (f : Nat → Bool) :
       rw [gidney_propagation_reverse_preserves_target_0,
           gidney_last_bit_reverse_preserves_target_0 (m + 1) (by omega) f]
 
-/-- **Interior-bit reverse frame condition** (Iter 206). Positions
+/-- **Interior-bit reverse frame condition**. Positions
     other than {c_i, r_{i+1}, t_{i+1}} are unchanged. Generic frame
-    analog of Iter 173's forward interior-step frame. -/
+    analog of the forward interior-step frame
+    `gidney_interior_bit_post_state_preserves_outside`. -/
 theorem gidney_interior_bit_reverse_post_state_preserves_outside
     (i : Nat) (f : Nat → Bool) (q : Nat)
     (h_ci : q ≠ carry_idx i)
@@ -111,7 +112,7 @@ theorem gidney_interior_bit_reverse_post_state_preserves_outside
   rw [update_neq _ _ _ _ h_ci, update_neq _ _ _ _ h_ci,
       update_neq _ _ _ _ h_ri1, update_neq _ _ _ _ h_ti1]
 
-/-- **Interior-bit reverse preserves low positions** (Iter 206). For
+/-- **Interior-bit reverse preserves low positions**. For
     i ≥ 1 and q < 5, the interior reverse modifies indices ≥ 5 only. -/
 theorem gidney_interior_bit_reverse_preserves_low
     (i : Nat) (hi : 0 < i) (q : Nat) (hq : q < 5) (f : Nat → Bool) :
@@ -121,8 +122,8 @@ theorem gidney_interior_bit_reverse_preserves_low
     (by unfold read_idx; omega)
     (by unfold target_idx; omega)
 
-/-- **First-bit reverse depends only on inputs at low positions**
-    (Iter 206). For q < 5, the first-bit reverse's output at q is
+/-- **First-bit reverse depends only on inputs at low positions**.
+    For q < 5, the first-bit reverse's output at q is
     determined by the input's values at positions {0, 1, 2, 3, 4}.
     Therefore if g and h agree on those positions, first_rev g and
     first_rev h agree at q. -/
@@ -146,7 +147,7 @@ theorem gidney_first_bit_reverse_low_dependence
           show target_idx 0 = 1 from rfl,
           show read_idx 1 = 3 from rfl, show target_idx 1 = 4 from rfl]
 
-/-- **Last-bit reverse frame condition** (Iter 203). Positions other
+/-- **Last-bit reverse frame condition**. Positions other
     than `carry_idx i` are unchanged. -/
 theorem gidney_last_bit_reverse_post_state_preserves_outside
     (i : Nat) (f : Nat → Bool) (q : Nat) (h_q : q ≠ carry_idx i) :
@@ -198,7 +199,7 @@ theorem Gidney.reverse_step_invariant_preserved_by_last_reverse
   · rw [h_frame_r, h_r]
 
 /-- **K=0 trivial preservation**: `propagation_reverse(0)` is
-    definitionally the identity (see def line 4334), so any
+    definitionally the identity (see its def), so any
     invariant on `f` carries directly to `propagation_reverse(0) f`.
     `:= h` by reduction. -/
 theorem Gidney.reverse_step_invariant_preserved_by_propagation_reverse_zero
@@ -241,8 +242,8 @@ theorem gidney_last_bit_reverse_preserves_low
   have h_q_ne_ci : q ≠ carry_idx i := by unfold carry_idx; omega
   exact gidney_last_bit_reverse_post_state_preserves_outside i f q h_q_ne_ci
 
-/-- **Propagation reverse cascade equals first reverse on low positions**
-    (Iter 206). For K ≥ 1 and q < 5, propagation_reverse(K) g equals
+/-- **Propagation reverse cascade equals first reverse on low positions**.
+    For K ≥ 1 and q < 5, propagation_reverse(K) g equals
     first_reverse g at q. -/
 theorem gidney_propagation_reverse_eq_first_rev_low
     (K : Nat) (hK : 0 < K) (g : Nat → Bool) (q : Nat) (hq : q < 5) :
@@ -263,8 +264,8 @@ theorem gidney_propagation_reverse_eq_first_rev_low
           · intro p' hp'
             exact gidney_interior_bit_reverse_preserves_low (p + 1) (by omega) p' hp' g
 
-/-- **Full reverse cascade equals first reverse on low positions**
-    (Iter 206). For n ≥ 2 and q < 5, full_reverse(n) f equals
+/-- **Full reverse cascade equals first reverse on low positions**.
+    For n ≥ 2 and q < 5, full_reverse(n) f equals
     first_reverse f at q. -/
 theorem gidney_full_reverse_eq_first_rev_low
     (n : Nat) (hn : 1 < n) (f : Nat → Bool) (q : Nat) (hq : q < 5) :
@@ -305,8 +306,9 @@ theorem gidney_classical_action_with_reverse_target_0
         (gidney_forward_faithful_full_post_state n (adder_input_F n a b)))
       (target_idx 0)
     = adder_sum_bit_classical a b 0 := by
-  -- target_0 unchanged by reverse (Iter 200); post-CX target_0 = a_0 ⊕ b_0 (Iter 189);
-  -- then a_0 ⊕ b_0 = (a + b).testBit 0 (Iter 163).
+  -- target_0 unchanged by reverse; post-CX target_0 = a_0 ⊕ b_0
+  -- (post_forward_final_cx_invariant_holds); then a_0 ⊕ b_0 = (a + b).testBit 0
+  -- (Adder.testBit_add_zero).
   rw [gidney_full_reverse_preserves_target_0,
       (Gidney.post_forward_final_cx_invariant_holds n a b hn ha hb 0 (by omega)).2.2]
   unfold adder_sum_bit_classical
@@ -334,7 +336,7 @@ theorem gidney_classical_action_with_reverse_target_1
         (by rw [(h_inv 0 (by omega)).2.1]; simp [Adder.carry])
         (h_inv 0 (by omega)).2.2 (h_inv 0 (by omega)).1
         (h_inv 1 (by omega)).2.1 (h_inv 1 (by omega)).2.2).2.2]
-  -- XOR cleanup via Iter 199's sumfb_eq_testBit_add + 8-case Bool bash.
+  -- XOR cleanup via sumfb_eq_testBit_add + 8-case Bool bash.
   unfold adder_sum_bit_classical
   rw [← Adder.sumfb_eq_testBit_add]
   unfold Adder.sumfb
@@ -342,7 +344,7 @@ theorem gidney_classical_action_with_reverse_target_1
   cases a.testBit 1 <;> cases b.testBit 1 <;>
     cases (Adder.carry false 1 a.testBit b.testBit) <;> rfl
 
-/-- **First-bit reverse preserves target_j for j ≥ 2** (Iter 209).
+/-- **First-bit reverse preserves target_j for j ≥ 2**.
     Modifies {c_0, r_1, t_1}; for j ≥ 2, target_idx j = 3j+1 ≥ 7 > 4. -/
 theorem gidney_first_bit_reverse_preserves_target_above
     (j : Nat) (hj : 1 < j) (f : Nat → Bool) :
@@ -365,7 +367,7 @@ theorem gidney_first_bit_reverse_preserves_read_above
   unfold gidney_first_bit_reverse_post_state
   rw [update_neq _ _ _ _ h_c0, update_neq _ _ _ _ h_r1, update_neq _ _ _ _ h_t1]
 
-/-- **Interior-bit reverse preserves target_j for j > i+1** (Iter 209).
+/-- **Interior-bit reverse preserves target_j for j > i+1**.
     Modifies {c_i, r_{i+1}, t_{i+1}}; for j > i+1, target_idx j = 3j+1 >
     3(i+1)+1 = t_{i+1}. -/
 theorem gidney_interior_bit_reverse_preserves_target_above
@@ -387,7 +389,7 @@ theorem gidney_interior_bit_reverse_preserves_read_above
   have h_c : read_idx j ≠ carry_idx i := by unfold read_idx carry_idx; omega
   exact gidney_interior_bit_reverse_post_state_preserves_outside i f _ h_c h_r h_t
 
-/-- **Propagation reverse preserves target_j for j > K** (Iter 209). For
+/-- **Propagation reverse preserves target_j for j > K**. For
     K ≥ 0 and j > K, propagation_reverse(K) preserves target_idx j. By
     induction on K. -/
 theorem gidney_propagation_reverse_preserves_target_above
@@ -431,7 +433,7 @@ theorem gidney_propagation_reverse_preserves_read_above
           exact gidney_interior_bit_reverse_preserves_read_above (p + 1) j (by omega) f
 
 /-- **Interior reverse at target_(i+1) only depends on inputs at
-    {t_{i+1}, c_i}** (Iter 211). If g and h agree at those two
+    {t_{i+1}, c_i}**. If g and h agree at those two
     positions, then interior_reverse(i) g and interior_reverse(i) h
     agree at target_(i+1). -/
 theorem gidney_interior_bit_reverse_at_target_low_dependence
@@ -459,8 +461,8 @@ theorem gidney_interior_bit_reverse_at_read_low_dependence
       (gidney_interior_bit_reverse_post_state_in_bits i hi h).2.1,
       h_r, h_c]
 
-/-- **Propagation reverse at target_j reduces to interior_reverse(j-1)**
-    (Iter 211). For j ∈ [2, K], propagation_reverse(K) g (target_idx j)
+/-- **Propagation reverse at target_j reduces to interior_reverse(j-1)**.
+    For j ∈ [2, K], propagation_reverse(K) g (target_idx j)
     equals interior_reverse(j-1) g (target_idx j). The cascade
     reduces to a single per-step.
 
@@ -468,7 +470,7 @@ theorem gidney_interior_bit_reverse_at_read_low_dependence
     - K=1: vacuous (j ∈ [2, 1] is empty).
     - K=m+2: propagation_reverse(m+2) g = propagation_reverse(m+1) (interior_reverse(m+1) g).
       - Subcase j = m+2: interior_reverse(m+1) computes target_j; later cascade
-        preserves it (Iter 209's preserves_target_above with j > m+1).
+        preserves it (preserves_target_above with j > m+1).
       - Subcase j ≤ m+1: by IH, propagation_reverse(m+1) (...) (target_j) =
         interior_reverse(j-1) (interior_reverse(m+1) g) (target_j). And
         interior_reverse(m+1) preserves t_j and c_{j-1} (both ≤ 3j+1 ≤ 3(m+1)+1

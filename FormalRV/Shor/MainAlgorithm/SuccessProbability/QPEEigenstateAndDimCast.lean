@@ -135,8 +135,8 @@ theorem prob_partial_meas_cast {m_dim a b : Nat} (h_eq : a = b)
 the (now-proven) orbit-side requirements and the (still-blocked) QPE
 circuit-semantics step.
 
-With Phase 4.A/4.C/4.D/4.E complete (the orbit-side infrastructure in
-`SQIRPort/Eigenstate.lean`), we can substitute the proven β family
+With the orbit-side infrastructure of
+`FormalRV/Shor/OrderFinding/Eigenstate.lean`, we can substitute the proven β family
 (`modmult_eigenstate_combined`) and the orbit-superposition state
 (`shor_orbit_state` below) into the existential, leaving only the
 single state-equality hypothesis `h_qpe_semantics` — which IS the

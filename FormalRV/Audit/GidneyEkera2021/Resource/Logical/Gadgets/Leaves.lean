@@ -105,10 +105,9 @@ theorem gExpAllMeasure_R_count_parsed (dim nm we : Nat) :
 
 /-! ## §6 The weld — the subject is the elaborated call, not a look-alike
 
-**`FormalRV.Examples.MeasAdder.Gadgets.lean` §7 IS A RETRACTION** of exactly the mistake this section avoids: a
-genuine `SpecCost` proved for a HAND-BUILT `⨾`-composite and advertised as a gadget's column.  The
-refutation turned on FUEL — the fuel triple the hand-built term used cannot arise from any
-elaboration of the gadget.
+`FormalRV/Examples/MeasAdder/Gadgets.lean` §7 shows the mistake this section avoids: a genuine
+`SpecCost` proved for a HAND-BUILT `⨾`-composite is not a gadget's column, because the fuel triple
+the hand-built term uses cannot arise from any elaboration of the gadget.
 
 So the subject of every `SpecCost` below is literally
 

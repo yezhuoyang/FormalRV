@@ -252,11 +252,10 @@ def parseProgram (src : String) :
       --   GROUND reader: it does not check the group — `File.stabOK` / `File.declMatchesCode` own
       --   that, and this reader has no `StabDecl` to put it in — but it MUST step over the lines
       --   rather than hand each one to `parseCodeTypeP`.
-      --   This is a REGRESSION FIX. Commit `ff2cd8f1` added the trailing `:` and the block to
-      --   every Example, and `parseCodeTypeP` reads any `:` as "this line names a register", so all
-      --   eight `qec_def` bindings in `ExampleCorpus.lean` were refused. It did not show up for a
-      --   full day because a `.qec` edit does NOT invalidate the olean of the module that parses
-      --   it — `lake build` replayed a stale success. Force with `touch` before believing green.
+      --   `parseCodeTypeP` reads any `:` as "this line names a register", so handing it these
+      --   lines would refuse every `qec_def` binding of `FormalRV/Examples/QECLanguage/Proof.lean`.
+      --   A `.qec` edit does NOT invalidate the olean of the module that parses it: `touch` that
+      --   module before believing a green build.
       if (l.trim.startsWith "stab" || l.trim.startsWith "logX" || l.trim.startsWith "logZ") then
         pure ()
       else
@@ -384,9 +383,8 @@ def parseProgram (src : String) :
               | none => throw s!"line {ln}: bad factor list on the left of `= split`"
         | _ => throw s!"line {ln}: expected `<factors> = split <block>`"
       -- THE PARALLEL SEAM — Cain–Xu 2026 App. C.1: one gadget measures `t` logical products at
-      --   once.  Before this production existed `qec_def` could bind NO file containing a batch:
-      --   `QECStmt.mergeBatch` was a node this reader's grammar had no way to produce, exactly the
-      --   shape of hole `syscall magic` was in.
+      --   once.  Without this production `qec_def` could bind NO file containing a batch:
+      --   `QECStmt.mergeBatch` would be a node this reader's grammar has no way to produce.
       -- FLAT, AND THAT IS FORCED.  `logicalLines` TRIMS every line, so this reader cannot see
       --   indentation and `File.lean`'s BLOCK form (`… with anc[lo,hi):` + indented body) is
       --   unreadable here.  The flat form is what both readers can agree on — the same choice
@@ -395,16 +393,16 @@ def parseProgram (src : String) :
       --   disagree about one text is a defect in itself.
       -- `k` IS DELIBERATELY NOT CHECKED HERE — this reader's own header states that a merged
       --   block's `k` and `d` are the author's claim, and `File.obMergedK` owns the rule.  Stating
-      --   it in a second home is how the width-blind `k` came to disagree with physics in one
-      --   place and not the other.
+      --   it in a second home would let a width-blind `k` disagree with physics in one place and
+      --   not the other.
       -- `mergeBatchHR` — the HYPERGRAPH gadget (main.tex:439).  SAME NODE, same costs; the two
       --   forms differ ONLY in which non-interference condition `File.lean` checks (C11′ logical
       --   disjointness vs C11 physical-support disjointness).
       -- THIS READER CHECKS NEITHER, and that is the point of writing it down: `Parser.parseProgram`
       --   runs NO obligations at all, so a `qec_def`-bound constant carries the batch's SHAPE and
       --   none of its conditions.  `File.parseQecFile` is the rail that checks.  What this
-      --   production buys is that the two readers no longer DISAGREE ABOUT A TEXT — before it,
-      --   `File.lean` accepted `mergeBatchHR` and this reader answered `unknown statement`, which is
+      --   production buys is that the two readers do not DISAGREE ABOUT A TEXT — without it,
+      --   `File.lean` would accept `mergeBatchHR` and this reader would answer `unknown statement`,
       --   a defect in itself regardless of which one checks more.
       else if (l.splitOn " = mergeBatchHR ").length == 2 then
         match l.splitOn " with " with

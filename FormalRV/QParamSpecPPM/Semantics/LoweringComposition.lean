@@ -452,15 +452,15 @@ theorem dephaseOn_ne_id {dim A : Nat} (hA : A < dim) :
 
 /-! ### §6c The `∀ w` form of `hJ` is unsatisfiable for a non-trivial `J`
 
-`ppmSpecSat_of_resourceLocal` used to ask for `ResourceLocal (Writer.proj … w) (J dim)` at **every**
-writer `w`, while its proof uses it at exactly one — the block's own.  That is not merely
-over-general.  A writer naming the JUNK wire demands that `J` commute with a projector ON the wire
-`J` exists to forget, and §6c refutes that for `mixOn`.
+`ppmSpecSat_of_resourceLocal` takes `ResourceLocal (Writer.proj … w) (J dim)` at exactly one
+writer — the block's own, the one its proof uses.  Asking for it at **every** writer `w` would not
+be merely over-general.  A writer naming the JUNK wire demands that `J` commute with a projector
+ON the wire `J` exists to forget, and §6c refutes that for `mixOn`.
 
-SO THE INTERFACE WAS VACUOUS FOR PRECISELY THE CASES IT WAS BUILT FOR: only `J = id` could meet
-it, and `J = id` is the "the compiler changes nothing" reading `ResourceLocal.lean` §2 exists to
-forbid.  `hJ` is now taken at the block's own writer; this theorem is why, and it is a theorem
-rather than a comment because a comment cannot go red if someone widens the quantifier again. -/
+So a `∀ w` interface would be vacuous for precisely the cases it is built for: only `J = id` could
+meet it, and `J = id` is the "the compiler changes nothing" reading `ResourceLocal.lean` §2 exists
+to forbid.  This theorem is why `hJ` is taken at the block's own writer, and it is a theorem
+rather than a comment because a comment cannot go red if someone widens the quantifier. -/
 
 /-- `(1 : Square dim) ≠ 0` — the register is non-empty, so the identity has a `1` on it. -/
 theorem one_ne_zero_sq {dim : Nat} : (1 : Square dim) ≠ 0 := by

@@ -335,7 +335,8 @@ theorem shor_NF4_refuted :
 
 /-- **THE REPAIR, AS A THEOREM — routed through the repo's OWN reduction.**
     `shor_N_refuted_of_W_excluding_the_degenerate_base` is consumed verbatim, so the discharge
-    goes through `Shor.lean`'s `shor_N_refuted_of_NF4` and through `W6` and nowhere else. -/
+    goes through `shor_N_refuted_of_NF4` (`FormalRV/Examples/Shor/GadgetSpec.lean`) and through
+    `W6` and nowhere else. -/
 theorem shor_N_refuted_of_W_excluding_the_degenerate_base
     (hfix : ∀ (dim : Nat) (env : VarEnv), shor_W dim env → look env "a" % look env "N" ≠ 1) :
     ¬ shor_N_false_at :=
@@ -343,19 +344,18 @@ theorem shor_N_refuted_of_W_excluding_the_degenerate_base
     rintro ⟨dim, env, hw, hS⟩
     exact hfix dim env hw ((shor_S_cskip_iff dim env hw).mp hS))
 
-/-- **`shorSpec`'s EIGHTH SLOT IS FILLED.**  All five limbs of `shor_N_false_at` are now
-refuted: `NF1`–`NF3` and `NF5` by `Shor.lean` §7a, `NF4` here. -/
+/-- **`shorSpec`'s EIGHTH SLOT IS FILLED.**  All five limbs of `shor_N_false_at` are refuted:
+`NF1`–`NF3` and `NF5` by `FormalRV/Examples/Shor/GadgetSpec.lean` §7a, `NF4` here. -/
 theorem shor_N_refuted_holds : shor_N_refuted :=
   shor_N_refuted_of_W_excluding_the_degenerate_base shor_W_excludes_the_degenerate_base
 
-/-- **THE OLD HEADLINE, INVERTED AND KEPT.**  This module used to ship
-    `shor_N_refuted_is_false : ¬ ¬ shor_N_false_at`.  Against the repaired `W` the opposite holds,
-    and here it is; the refuted claim is not deleted, it is superseded in place. -/
+/-- **`¬ shor_N_false_at`, under its own name.**  Against `W`, which excludes the degenerate
+    base, `shor_N_false_at` is refuted, so `¬ ¬ shor_N_false_at` is false. -/
 theorem shor_N_false_at_is_refuted : ¬ shor_N_false_at := shor_N_refuted_holds
 
-/-- **THE SLOT PIN.**  `shorSpec`'s argument list minus the eighth: the `N` column no longer
-    costs a lane anything.  It is still a FUNCTION, not a `GadgetSpec`: seven obligations remain
-    and one of them (`hR`) is FALSE — see below. -/
+/-- **THE SLOT PIN.**  `shorSpec`'s argument list minus the eighth: the `N` column is supplied
+    by `shor_N_refuted_holds`.  It is a FUNCTION, not a `GadgetSpec`: seven obligations remain, and
+    one of them (`hR`) is open — see §H. -/
 noncomputable def shorSpec_nRefutedFilled
     (hLow   : shor_lowers)      (hLoops : shor_loopsLive)
     (hS     : shor_S_holds)     (hA     : shor_A_holds)
@@ -400,9 +400,5 @@ theorem shorSpec_nRefutedFilled_carries_the_circuit
 #verify_clean FormalRV.Examples.Shor.NF4.shor_N_refuted_holds
 #verify_clean FormalRV.Examples.Shor.NF4.shor_N_false_at_is_refuted
 #verify_clean FormalRV.Examples.Shor.NF4.shorSpec_nRefutedFilled_carries_the_circuit
--- `shorSpec_fifth_slot_is_unfillable` and `no_shorSpec_can_be_assembled` WERE HERE and are
--- RETRACTED (§H): the `R2`/`R3` they discharged from priced the UNCONTROLLED multiplier and have
--- been re-derived over the controlled cell.  A gate line for a theorem that cannot exist is worse
--- than a missing one.
 
 end FormalRV.Examples.Shor.NF4

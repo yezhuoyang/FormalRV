@@ -56,7 +56,7 @@ open Matrix
 
 /-! # §1 The parse — the program half of `Shor.prog`, bound
 
-`FormalRV/Audit/Textbook/Proof.lean` has `prog_env shGadgets` at :72 but NO `prog_def`,
+`FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` has `prog_env shGadgets` but NO `prog_def`,
 and `GadgetEnv.find shGadgets "shor" = none` — `shor` is a `program` block, not a gadget.  This is
 the missing line. -/
 
@@ -96,10 +96,10 @@ def shorEnv (m bits N a ainv rec : Nat) : VarEnv :=
 
 /-! # §2 The two writers, verbatim from the parse
 
-The `ensures` was repaired in `3d286303`: its third factor used to run to `dim` and therefore
-SWALLOWED the record band `[rec+m, rec+2m)`, asserting the measured phase bits are `|0⟩`.  It is
-capped at the program's own `q:` width `rec + m` now — `dim` occurs ZERO times in it, while the
-`assumes` deliberately still names `dim` (records start clean). -/
+The `ensures`'s third factor is capped at the program's own `q:` width `rec + m`, so it does not
+swallow the record band `[rec+m, rec+2m)` (a factor running to `dim` would assert the measured
+phase bits are `|0⟩`).  `dim` occurs ZERO times in it, while the `assumes` deliberately names
+`dim` (records start clean). -/
 
 def shAssW : Writer :=
   Writer.tensor
@@ -562,10 +562,9 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
 
 /-- **GOAL 1 — ✅ DISCHARGED IN §12g (`shorLoopClean`), at `G = F + 20`.**  The modmult loop
     preserves cleanliness at every wire at or above `m+4·bits+3`.  A FRESHNESS fact: nothing in the
-    loop touches those wires.  The sentence that used to end this docstring — "it needs a
-    `KF`/`FreshC` walk through `modMulMCP` at offset `m`, which the tree cannot yet spell" — was
-    HALF right: the walk was indeed the missing thing, but the tree spells it in ONE induction
-    (`kf_of_straightLine`), because an `off` is a number in a side condition, not a transport. -/
+    loop touches those wires.  The `KF`/`FreshC` walk through `modMulMCP` at offset `m` is ONE
+    induction (`kf_of_straightLine`), because an `off` is a number in a side condition, not a
+    transport. -/
 def ShorLoopClean (dim m bits N aa ainv rec G : Nat) : Prop :=
   ∀ q : Nat, m + 4 * bits + 3 ≤ q →
     KZ dim q [] (shorEnv m bits N aa ainv rec) 0
@@ -1055,7 +1054,7 @@ theorem kf_modMulMCP_gen {dim q : Nat} (env envL : VarEnv) (F : Nat) (e1 e2 e3 e
 
 The fuel is `F + 20` and that is FORCED, not chosen: `elabAt` spends one unit at the `forRange`, one
 at the `ctrl` and one at the `embed`, so the `modMulMCP` call sits at `(F+20+10) - 3 = F+27`, which
-is the fuel every `Gate`-arrow lemma in `Audit/Textbook/Proof.lean` is stated at.
+is the fuel every `Gate`-arrow lemma in `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` is stated at.
 
 The two side conditions are the whole content, and both are about `m` alone:
   * the CONTROL is wire `j < m`, and `q ≥ m + 4·bits + 3 > m > j`;
@@ -1175,9 +1174,7 @@ as a `KZ`.
 **(G2-1) `Com.control?` HAS NO SEMANTICS.**  This is the load-bearing one and it is a REPO-WIDE
 open obligation, already named twice: `Core/ControlCompile.lean:246-249` ("no theorem anywhere says
 the term `Com.control? c C` MEANS the controlled channel of `C`.  Do not cite this compile as
-adequate"), and `QParamSpec/FormalRV.Examples.Shor.R.lean:828` lists it as open item 3.  `GateLangLower.lean:162-177`
-records that the two files this used to cite (`FormalRV/QParam/CtrlRewire.lean`,
-`FormalRV.QParam.ExD.ctrl_rewire_regression`) HAVE NEVER EXISTED.
+adequate"), and `FormalRV/Examples/Shor/R.lean` lists it as an open item.
 The LEAF half is done: `SQIRPort.control_compile_adequate` (`QPE/ControlCompileAdequacy.lean:73`)
 gives `uc_eval (control q u) = pad_u q proj0 + pad_u q proj1 * uc_eval u` under `q < dim`,
 `q ∉ u.support`, `UCom.WellTyped dim u`.  The missing step is the `useq` LIFT — that

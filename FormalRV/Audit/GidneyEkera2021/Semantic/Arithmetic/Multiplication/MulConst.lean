@@ -37,7 +37,7 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 `cPrepMasked`, at `geGadgets`
 
-`CainXu2026.prog`'s lane has this in `Semantic/Prep.lean` because it has a ROW for the block;
+`CainXu2026.prog`'s lane has this in `FormalRV/Audit/CainXu2026/Semantic/Preparation/Prep.lean` because it has a ROW for the block;
 `GE2021.prog` does not declare a `cPrepMasked` spec, so its lowering lives here, with its only
 consumer. -/
 
