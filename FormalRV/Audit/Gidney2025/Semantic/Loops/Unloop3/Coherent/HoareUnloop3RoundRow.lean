@@ -119,10 +119,10 @@ theorem rd_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
     · rw [f3] at hi hj; rw [f1, f2, f4, f5]; omega
   have rV : ∀ z z', z < 2 ^ w "dim" → z' < 2 ^ w "dim" →
       c_eval (HoareUnloop3RoundLowering.ventCmd w)
-        (outerOf (w "dim") (HoareVentFull.lab (vvOf w R) z) (HoareVentFull.lab (vvOf w R) z')) =
-      ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf w R) z (w "ell" + 1) *
-        star ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf w R) z' (w "ell" + 1))) •
-        outerOf (w "dim") (HoareVentFull.lab (vvOf w R) z) (HoareVentFull.lab (vvOf w R) z') := by
+        (outerOf (w "dim") (HoareVent.lab (vvOf w R) z) (HoareVent.lab (vvOf w R) z')) =
+      ((-1 : ℂ) ^ HoareVent.cnt (vvOf w R) z (w "ell" + 1) *
+        star ((-1 : ℂ) ^ HoareVent.cnt (vvOf w R) z' (w "ell" + 1))) •
+        outerOf (w "dim") (HoareVent.lab (vvOf w R) z) (HoareVent.lab (vvOf w R) z') := by
     intro z z' hz hz'
     have := rowV_members F (ventCtx cc (vvOf w R)) (vvOf w R) (ventCtx_values cc (vvOf w R))
       geoV z z' (by rw [f7]; exact hz) (by rw [f7]; exact hz')

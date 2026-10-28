@@ -216,18 +216,6 @@ theorem r_found_1
   unfold r_found
   rw [if_pos h_core]
 
-/-- **`phi_n_over_n_lowerbound`** (Coq: `EulerTotient.v`). Euler's totient
-lower bound: `ϕ(r) / r ≥ exp(−2) / (log₂ N)^4` whenever `r ≤ N` and `r > 0`.
-
-Proved by an elementary distinct-prime-factor argument (no
-Mertens-third-theorem needed). The full proof lives in
-`Shor/OrderFinding/TotientLowerBound.lean` as `phi_n_over_n_lowerbound_proved`;
-this is a re-export under the Coq name. -/
-theorem phi_n_over_n_lowerbound (r N : Nat) (h_r_pos : 0 < r) (h_le : r ≤ N) :
-    ((Nat.totient r : ℝ) / (r : ℝ))
-      ≥ Real.exp (-2) / (Nat.log2 N : ℝ)^4 :=
-  phi_n_over_n_lowerbound_proved r N h_r_pos h_le
-
 /-- Probabilities are non-negative.
 
 Direct consequence of the operational definition: a sum of `Complex.normSq` values, each of which

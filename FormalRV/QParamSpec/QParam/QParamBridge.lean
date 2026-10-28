@@ -100,6 +100,13 @@ theorem recWires_append (a m k : Nat) : recWires a m ++ recWires (a + m) k = rec
   refine congrArg₂ (· ++ ·) rfl (List.map_congr_left (fun j _ => ?_))
   simp [Nat.add_assoc]
 
+/-- One more record wire: `[r, r+t+1)` is `[r, r+t)` followed by `r + t`. -/
+theorem recWires_succ (r t : Nat) : recWires r (t + 1) = recWires r t ++ [r + t] := by
+  simp [recWires, List.range_succ]
+
+theorem recWires_length (r t : Nat) : (recWires r t).length = t := by
+  simp [recWires]
+
 /-! ## §3 The `|−⟩` primitive — one definition, not two
 
 `|+⟩`/`|−⟩` are §6 PRIMITIVE WRITERS of the grammar, so the core owns them (`pmProj`, `pmMat`).

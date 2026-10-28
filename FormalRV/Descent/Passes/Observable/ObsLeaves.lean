@@ -115,7 +115,7 @@ theorem invis_qrJunk {A rr r0 r1 : Nat} (h : ResWires D dim [A, rr, r0, r1]) :
 
 theorem invis_positiveJ {A ar a0 a1 B br b0 b1 : Nat}
     (h : ResWires D dim [A, ar, a0, a1, B, br, b0, b1]) :
-    Invis D (FormalRV.QParamSpecPPM.TFrameClosure.positiveJ dim A ar a0 a1 B br b0 b1) := by
+    Invis D (FormalRV.QParamPPM.GenericTProduction.positiveJ dim A ar a0 a1 B br b0 b1) := by
   have ha0 := h a0 (by simp)
   exact (invis_conditionalJ ha0.1 ha0.2 (invis_qrJunk (fun w hw ↦ h w (by simp at hw ⊢; omega)))).comp
     (invis_qrJunk (fun w hw ↦ h w (by simp at hw ⊢; omega)))

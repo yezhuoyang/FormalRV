@@ -110,7 +110,7 @@ theorem bandReadsProb_outerOf (dim : Nat) (ws : List Nat) (v : Nat)
         funbool_to_nat dim f = funbool_to_nat dim g then 1 else 0 := by
   rw [bandReadsProb, bandProj_mul_outerOf dim ws (Nat.testBit v) f g hw]
   by_cases hp : ∀ p ∈ ws.zipIdx, f p.1 = Nat.testBit v p.2
-  · rw [if_pos hp, trace_outerOf_indicator]
+  · rw [if_pos hp, FormalRV.Shor.ProgramAdapters.CircBornRail.trace_outerOf_delta]
     by_cases he : funbool_to_nat dim f = funbool_to_nat dim g
     · rw [if_pos he, if_pos ⟨hp, he⟩]
     · rw [if_neg he, if_neg (fun h ↦ he h.2)]

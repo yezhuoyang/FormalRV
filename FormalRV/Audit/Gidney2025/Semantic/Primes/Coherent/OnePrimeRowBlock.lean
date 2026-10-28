@@ -16,6 +16,8 @@ set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
+open HoarePrimeCoherentInput (amplitudeIndex)
+
 open HoareDlogTables (Tables)
 open scoped BigOperators ComplexOrder
 open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
@@ -84,10 +86,10 @@ theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
   have hw' := mctx_values c v hv (z, y, a)
   have hvv : ∀ s, s ∉ ["z", "y", "a"] → (mctx c (z, y, a)).lookupVar s = (v s : ℂ) :=
     fun s hs => by rw [hw', mval_ne v _ s hs]
-  have hidx : SExpr.evalF gDefs FL (mctx c (z, y, a)) oIdx =
+  have hidx : SExpr.evalF gDefs FL (mctx c (z, y, a)) amplitudeIndex =
       ((z + 2 ^ v "dim" * (y + 2 ^ v "m" * a) : Nat) : ℂ) := by
-    unfold oIdx; valn hvv, hw'
-  show SExpr.evalF gDefs FL (mctx c (z, y, a)) (.amp "α" oIdx) = _
+    unfold amplitudeIndex; valn hvv, hw'
+  show SExpr.evalF gDefs FL (mctx c (z, y, a)) (.amp "α" amplitudeIndex) = _
   rw [SExpr.evalF, hidx, toN_natCast]
   rfl
 

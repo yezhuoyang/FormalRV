@@ -20,6 +20,7 @@ open TranslationValidation (Environment)
 open ScopedSequenceRecords (State)
 open LocalLowering (Config)
 open ChoiceSpine (yesName noName)
+open RecursiveChoice (loopTree)
 
 structure Output where
   after : State
@@ -150,11 +151,6 @@ def lowerWithScope (cfg : Config) (scope : List SymbolicSelectorRange.Bound)
       return ⟨_, .basic (.sequence body.2)⟩
 
 #verify_clean lowerWithScope
-
-def loopTree (env : Environment) (name : String) (count : Nat)
-    (inside : Environment → GuardedTargetExecution.Action) : GuardedTargetExecution.Action :=
-  .seq (GuardedTargetExecution.sequence ((List.range count).map
-    (fun i ↦ inside (EnvironmentTransport.bind env name i)))) .skip
 
 def Lowered.tree (d : Lowered cfg depth serial before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment) :

@@ -6,7 +6,7 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentFrame
 # Fourth-step row on a coherent caller family by fiber sums
 
 This module consumes the fourth-step row on a finite coherent caller family by summing its fibers. `fiberAmp`
-is the fiber amplitude, `inputLabel` and `outputLabel` the labels, and `row_on_family` shows that only the
+is the fiber amplitude, `inLab` and `outLab` the labels, and `row_on_family` shows that only the
 supplied source row determines the retained result.
 -/
 
@@ -26,6 +26,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open ResourceProof (gDefs gL4StepReq)
 open HoareLoop4Family
 open HoareLoop4Window (family)
+open HoareLoop4StepCells (inLab outLab)
 open HoareLoop4StepCells (fuel Layout guard_of_requires)
 open HoareLoop4StepCells (framed_on_family framed_on_clean mem_rowIdx mem_stepBand
   stepBand layout state_meets_cells accW)
@@ -80,13 +81,6 @@ theorem rest_output (F : Nat) (c : Ctx) (v : String → Nat)
   intro q _
   simp only [source_output_mem F c v hv h q, not_lt]
 
-def inputLabel (v : String → Nat) (p : Index) : Nat → Bool :=
-  lab0 v (fun q ↦ p.1.testBit q) p.2.2 p.2.1
-
-def outputLabel (T : Tables) (v : String → Nat) (p : Index) : Nat → Bool :=
-  lab0 v (fun q ↦ p.1.testBit q)
-    ((p.2.2 + contribution T v p.2.1) % v "trunc") p.2.1
-
 /-- Only the supplied source row determines the retained result. -/
 theorem row_on_family (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hT : T.At c) (hi : v "i" < v "P")
@@ -95,9 +89,9 @@ theorem row_on_family (F : Nat) (c : Ctx) (v : String → Nat)
     (hcan : ∀ i ∈ S, canon i ∈ indices v) (C : BaseCom (v "dim"))
     (hB : Block gL4StepReq gDefs (fuel F v) c (v "dim") C) :
     forgetRest (v "dim") (above (v "dim") (v "cb"))
-        (c_eval C (superOf (v "dim") S α (fun i ↦ inputLabel v (canon i)))) =
+        (c_eval C (superOf (v "dim") S α (fun i ↦ inLab v (canon i)))) =
       forgetRest (v "dim") (above (v "dim") (v "cb"))
-        (superOf (v "dim") S α (fun i ↦ outputLabel T v (canon i))) := by
+        (superOf (v "dim") S α (fun i ↦ outLab T v (canon i))) := by
   have hr : SProp'.holds gDefs (fuel F v) (ampCtx c v 0) ResourceProof.gL4StepReq.requires := by
     exact hpre 0
   have h := layout v (guard_of_requires F _ v (ampCtx_values c v hv 0) hr)

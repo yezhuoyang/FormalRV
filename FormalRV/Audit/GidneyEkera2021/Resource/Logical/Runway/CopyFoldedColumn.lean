@@ -1,4 +1,3 @@
-import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Qft.QftMeasure
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.PrepareColumns
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.CopyFoldedRow
 
@@ -140,7 +139,7 @@ theorem geCopyFoldedWindow_R_count_parsed (dim bits G L W k : Nat) (hb : 0 < bit
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
-  · exact toI_of_natCast_eq (FormalRV.Audit.Gidney2025.ResourceProof.evalF_min_nat _ _ _ _ _ _ _ (lw 64)
+  · exact toI_of_natCast_eq (FormalRV.QParamSpec.QParamSpec.evalF_min_nat _ _ _ _ _ _ _ (lw 64)
       (valN_sub _ _ _ _ _ _ _ hvw (evalF_mul_nat _ _ _ _ _ _ _ (lk 64) (lw 64)) hk))
 
 /-- the `geCopyFoldedWindow` column, on the windows the callers use -/

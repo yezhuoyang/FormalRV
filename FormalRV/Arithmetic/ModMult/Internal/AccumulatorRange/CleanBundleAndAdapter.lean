@@ -18,8 +18,7 @@ the external `encodeDataZeroAnc` layout through shift lemmas (`Gate.applyNat_shi
 `Gate.applyNat_shift_at_hi`, `Gate.shift_wellTyped`) and the self-inverse register adapter
 (`encode_to_mult_adapter_correct`, `encode_to_mult_adapter_involution`), giving
 `modmult_MCP_gate_apply_encode`, which maps the encoding of `x` to that of `(a * x) % N`. The headline
-`modmult_MCP_gate_satisfies_MultiplyCircuitProperty` states that `Gate.toUCom` of the composed gate
-satisfies `FormalRV.SQIRPort.MultiplyCircuitProperty`.
+`modmult_correct` (`ModMultCorrectness`) turns it into `FormalRV.SQIRPort.MultiplyCircuitProperty`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -475,21 +474,5 @@ theorem modmult_MCP_gate_wellTyped
   · exact encode_to_mult_adapter_wellTyped bits hbits
   · exact modmult_inplace_shifted_wellTyped bits N a ainv hbits hN_pos hN hN2
   · exact encode_to_mult_adapter_wellTyped bits hbits
-
-/-! ## Task 7: MultiplyCircuitProperty bridge. -/
-
-/-- **HEADLINE: MCP-layout gate satisfies `MultiplyCircuitProperty`.** -/
-theorem modmult_MCP_gate_satisfies_MultiplyCircuitProperty
-    (bits N a ainv : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)
-    (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
-    (h_ainv_le : ainv ≤ N) (h_inv : (a * ainv) % N = 1) :
-    FormalRV.SQIRPort.MultiplyCircuitProperty a N bits (sqir_modmult_rev_anc bits)
-      (Gate.toUCom (modmult_total_dim bits) (modmult_MCP_gate bits N a ainv)) := by
-  unfold modmult_total_dim
-  apply toUCom_satisfies_MultiplyCircuitProperty_of_applyNat_encodeDataZeroAnc
-    (modmult_MCP_gate_wellTyped bits N a ainv hbits hN_pos hN hN2)
-    hN
-  intro x hx
-  exact modmult_MCP_gate_apply_encode bits N a ainv x hbits hN_pos hN hN2 h_ainv_le hx h_inv
 
 end FormalRV.Arithmetic

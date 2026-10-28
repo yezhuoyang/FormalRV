@@ -6,9 +6,9 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 # Fixed-register cell readings of the coherent swap row
 
 This module reads fixed-register consequences from the shared coherent swap source interface; the source
-block, including its three child contracts, remains the proof owner. `requires_of_geometry` discharges
-the swap row's `requires` from the cascade geometry, `family_mem` and `basis_vector` place basis states in
-the row's family, and `source_cells` specializes either paper's shared coherent source shape to fixed
+block, including its three child contracts, remains the proof owner. The swap row's `requires` comes
+from the cascade geometry (`HoareSwapFullRow.requires_of_geometry`), `family_mem` and
+`basis_vector` place basis states in the row's family, and `source_cells` specializes either paper's shared coherent source shape to fixed
 registers through the coherent-to-cell adapter. `gidney_cells` reads the swap's register cells from the
 parsed full-register row `HoareSwapFullRow.block`, consumed through `HoareSwapFullRow.swap_frame`.
 -/
@@ -27,21 +27,6 @@ open HoareSwapContracts
 open Gidney2025.HoareCascadeContract (Geometry)
 open Gidney2025.HoareCascadeCells (basisCtx state cells cells_fit state_control state_target)
 open Gidney2025.HoareCascadeFamily (packed packed_lt packed_values vector)
-
-theorem requires_of_geometry (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
-    (h : Geometry (forward v)) :
-    SProp'.holds de F (context c v) gidneySwapRow.requires := by
-  unfold gidneySwapRow
-  simp only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any,
-    evalF_add_any, evalF_mul_any, context, Ctx.withVar, Ctx.lookupVar,
-    List.cons_append, List.nil_append, List.find?_cons, String.reduceBEq,
-    Option.map_some, Option.getD_some, ← Nat.cast_mul, ← Nat.cast_add,
-    toI_natCast, toN_natCast]
-  refine ⟨by exact_mod_cast h.control_stride, by exact_mod_cast h.target_stride, ?_, ?_⟩
-  · intro i hi
-    exact ⟨by exact_mod_cast h.control_fit i hi, by exact_mod_cast h.target_fit i hi⟩
-  · intro i hi j hj
-    exact_mod_cast h.separated i j hi hj
 
 theorem family_mem (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (h : Geometry (forward v)) (left right : SExpr) (q : Nat) :
@@ -108,7 +93,7 @@ theorem source_cells (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (v : Stri
     rw [hb] at row
     apply row (fun z ↦ if z = x + 2 ^ v "bits" * y then 1 else 0)
     rw [hr]
-    exact requires_of_geometry de F ca v h
+    exact HoareSwapFullRow.requires_of_geometry de F ca v h
   refine cellStep_of_coherent_blockAt ha he rfl rfl _ _ pre post
     _ _ (cells_fit _ h x y) (cells_fit _ h y x) ?_ ?_ ?_ step
   · intro q _ hq

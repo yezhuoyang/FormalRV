@@ -145,6 +145,17 @@ theorem injQ_inv (w : Fin n) :
     injQ (zW w) false * injQ (zW w) true = 1 := by
   rw [injQ_qm, injQ_qm, wireOp_mul_same, qm_inv, wireOp_one]
 
+theorem qm_inv₂ : qm (FormalRV.BQCode.Pauli.Z).toMatrix true *
+    qm (FormalRV.BQCode.Pauli.Z).toMatrix false = 1 := by
+  rw [pauliZ_eq]
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;>
+    simp [Complex.I_sq] <;> ring
+
+/-- …and in the other order. -/
+theorem injQ_inv₂ (w : Fin n) : injQ (zW w) true * injQ (zW w) false = 1 := by
+  rw [injQ_qm, injQ_qm, wireOp_mul_same, qm_inv₂, wireOp_one]
+
 theorem qm_id₁ :
     qm (FormalRV.BQCode.Pauli.X).toMatrix false * (FormalRV.BQCode.Pauli.Z).toMatrix *
         (FormalRV.BQCode.Pauli.Z).toMatrix * qm (FormalRV.BQCode.Pauli.X).toMatrix false =

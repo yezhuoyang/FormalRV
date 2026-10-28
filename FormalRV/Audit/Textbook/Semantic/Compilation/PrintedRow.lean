@@ -37,6 +37,8 @@ This is the parse and its pins.  That a located realisation of the artifact MEET
 `artifact_meets_printed_spec` (`ArtifactMeetsPrintedSpec.lean`).
 -/
 
+open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 100000
@@ -79,9 +81,7 @@ theorem row_bounds :
       vaRow_outcomeError = none :=
   ⟨rfl, rfl⟩
 
-/-- The source outcome: `Pr[ rFound(…) ] ≥ 4 / (pi^2 · K(N))`. -/
-theorem source_outcomes :
-    shShorReq.outcomes = .prPred shPred .ge shBound := sh_outcomes_pin
+/- The source outcome, `Pr[ rFound(…) ] ≥ 4 / (pi^2 · K(N))`, is `ReqDecode.sh_outcomes_pin`. -/
 
 /-! ## The printed noise specification -/
 

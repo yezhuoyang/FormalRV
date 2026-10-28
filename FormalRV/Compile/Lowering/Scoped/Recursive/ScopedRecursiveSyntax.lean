@@ -15,6 +15,7 @@ open FormalRV.QParamQEC.Syntax (Prog Gadget)
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open ChoiceSpine (yesName noName)
+open RecursiveChoice (loopTree)
 
 noncomputable def loop_decoding (d : Lowered cfg depth serial before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)

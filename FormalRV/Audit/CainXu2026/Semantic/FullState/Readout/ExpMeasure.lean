@@ -1,4 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.ModExp.ModExp
+import FormalRV.QParamSpec.Hoare.DefinitionTransport
 
 /-!
 # Cain–Xu `cxExpMeasure`: the measure-and-copy row
@@ -254,7 +255,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open GEWordContract
 open GEFullStatePilot (newDefs emN emE emN_value emBinds emCom emPN emQN emPN_lt emQN_lt emQN_bit
-  em_action valid_allCells bandReadsProb_word assertionHolds_congr)
+  em_action valid_allCells bandReadsProb_word)
 open Matrix
 
 /-- the authored row on the shared definitions, `outcomes` included, for the leaf's command -/
@@ -322,7 +323,7 @@ theorem emx_semAt (fuel dim : Nat) (c : Ctx) (C : BaseCom dim) :
     funext ρ
     rw [emx_assumes]
     unfold StateAssertionHolds
-    rw [assertionHolds_congr _ _ _ hag hcl fuel dim _ (by
+    rw [assertionHolds_defEnv_congr _ _ _ hag hcl fuel dim _ (by
       simp [Assertion.appsOf, Ket.appsOf, Writer.appsOf, Band.appsOf, SExpr.appsOf, basisKet,
         emP, emN, CxShared.sharedDefs]) c ρ]
     all_goals simp [cregHolds]
@@ -331,7 +332,7 @@ theorem emx_semAt (fuel dim : Nat) (c : Ctx) (C : BaseCom dim) :
     funext ρ
     unfold SemanticPost StateAssertionHolds specOutcomes
     rw [emx_ensures, emx_outcomes,
-      assertionHolds_congr _ _ _ hag hcl fuel dim _ (by
+      assertionHolds_defEnv_congr _ _ _ hag hcl fuel dim _ (by
         simp [Assertion.appsOf, Ket.appsOf, Writer.appsOf, Band.appsOf, SExpr.appsOf, basisKet,
           emQ, emE, emN, CxShared.sharedDefs]) c ρ]
     simp only [outcomesHolds,

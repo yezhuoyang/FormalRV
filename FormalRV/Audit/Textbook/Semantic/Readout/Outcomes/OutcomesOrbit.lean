@@ -546,8 +546,8 @@ Summing over the `r` DATA values is what makes the `r²` cross terms cancel; a s
 carries a combination of `r` amplitudes and no single `qpe_prob` at all.
 
 With this, `qpe_prob_at_s_closest_ge` (`QPEPeakBound.lean:61`, `4/π²` at `y = s_closest m k r`)
-and `phi_n_over_n_lowerbound` apply verbatim — both are representation-independent, so the whole
-analytic tail of Shor transplants with no restatement. -/
+and `phi_n_over_n_lowerbound_proved` apply verbatim — both are representation-independent, so the
+whole analytic tail of Shor transplants with no restatement. -/
 theorem shorMarginal_eq_avg_qpe_prob
     (m N aa r y : Nat) (hord : Order aa r N) (hN : 1 < N) :
     ∑ w₀ : Fin r, Complex.normSq ((1 / (2 ^ m : ℂ)) *
@@ -577,13 +577,14 @@ injective family. -/
 open Matrix
 open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb bandProj)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Shor.ProgramAdapters.CircBornRail (trace_pureOf trace_outerOf_of_ne)
+open FormalRV.Shor.ProgramAdapters.CircBornRail (trace_pureOf trace_outerOf_of_ne
+  trace_outerOf_delta)
 open FormalRV.QParamSpec.BasisBandProj (bandProj_mul_f_to_vec)
 open FormalRV.Framework (funbool_to_nat f_to_vec)
 open FormalRV.QParamSpec.BasisFourierReadout
-  (bandProj_mul_outerOf trace_outerOf_indicator sqrt2_half_pow_mul)
+  (bandProj_mul_outerOf sqrt2_half_pow_mul gram_eq_fibre_normSq)
 
-/-- **STEP A — THE RECORD-BAND BORN READ OF A *COHERENT SUPERPOSITION*, OVER A
+/- **STEP A — THE RECORD-BAND BORN READ OF A *COHERENT SUPERPOSITION*, OVER A
 NON-INJECTIVE LABEL FAMILY.**
 
 `bandProj_mul_f_to_vec` (`Audit/TrivialCircuitFailsTheOutcomesColumn.lean:129`) is a
@@ -593,7 +594,7 @@ anywhere — no `_sum`, no `_smul`.  This is it.
 `ρ = |ψ⟩⟨ψ|` with `ψ = ∑_{t ∈ T} coeff t • |bas t⟩` expands into a DOUBLE sum of `outerOf`s; the
 band projector kills every term whose LEFT label misses the band (`bandProj_mul_outerOf`), and the
 trace kills every term whose two labels carry different basis INDICES
-(`trace_outerOf_indicator`).  What survives is
+(`trace_outerOf_delta`).  What survives is
 
     ∑_t ∑_t'  [ bas t matches the band ] · [ ⌜bas t⌝ = ⌜bas t'⌝ ] · coeff t · conj (coeff t')
 
@@ -607,7 +608,7 @@ The second indicator is on the basis INDEX `funbool_to_nat dim`, **not** on the 
 `bas t`: two label functions agreeing on `[0, dim)` and differing past it denote the SAME vector,
 so `t` and `t'` may have `bas t ≠ bas t'` and still contribute.  Stating it on the function would
 be strictly stronger than the truth and the `≠` branch would be unprovable — see the on
-`trace_outerOf_indicator`.
+`trace_outerOf_delta`.
 
 **How the Shor state instantiates it.**  `ι := ℕ × ℕ`,
 `T := Finset.range (2 ^ m) ×ˢ Finset.range (2 ^ m)`,
@@ -618,24 +619,11 @@ outer `α` into the inner scalar, and `Finset.sum_product'`
 (`Mathlib/Algebra/BigOperators/Group/Finset/Sigma.lean:88`) flattens its NESTED `∑ x, ∑ y` into the
 `×ˢ` sum this statement takes.  `mcpState_agree_inj` (:161) then says a pair of labels collides
 only when BOTH bands agree, which is what turns the surviving index-equality indicator into the
-fibre condition `modexpAcc m N aa m x = modexpAcc m N aa m x₀`. -/
-theorem bandReadsProb_of_sum_outer {ι : Type*}
-    (dim : Nat) (ws : List Nat) (v : Nat) (T : Finset ι)
-    (coeff : ι → ℂ) (bas : ι → Nat → Bool)
-    (hw : ∀ w ∈ ws, w < dim) :
-    bandReadsProb dim ws v
-        ((∑ t ∈ T, coeff t • f_to_vec dim (bas t))
-          * (∑ t ∈ T, coeff t • f_to_vec dim (bas t))ᴴ)
-      = ∑ t ∈ T, ∑ t' ∈ T,
-          (if (∀ p ∈ ws.zipIdx, bas t p.1 = Nat.testBit v p.2)
-                ∧ funbool_to_nat dim (bas t) = funbool_to_nat dim (bas t')
-            then coeff t * (starRingEnd ℂ) (coeff t') else 0) :=
-  FormalRV.QParamSpec.BasisFourierReadout.bandReadsProb_of_sum_outer dim ws v T coeff bas hw
+fibre condition `modexpAcc m N aa m x = modexpAcc m N aa m x₀`.
+(`BasisFourierReadout.bandReadsProb_of_sum_outer`) -/
 
-#print axioms bandReadsProb_of_sum_outer
 
 #print axioms bandProj_mul_outerOf
-#print axioms trace_outerOf_indicator
 
 /-!  ## §8 — step A/step B: the record-band Born read of the coherent post-IQFT state
 
@@ -643,7 +631,7 @@ INSERTION POINT: append this block to `FormalRV/Audit/Textbook/OutcomesOrbit.lea
 before** its closing `end FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit`.  It continues §7 and
 uses only names already opened there plus the four `open` lines below.
 
-§7 gave the two per-pair facts (`bandProj_mul_outerOf`, `trace_outerOf_indicator`).  §8 is the
+§7 gave the two per-pair facts (`bandProj_mul_outerOf`, `trace_outerOf_delta`).  §8 is the
 composition: the Born read of the record band `[rec+m, rec+2m)`, taken AFTER `recLoop` has
 transported the control bits there (`GroverRead.lean:255`), on the ENTANGLED post-IQFT state of
 `qftInv_on_the_loop_output` (`RowClose.lean:557`).
@@ -682,7 +670,7 @@ open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState_work)
 its LEFT label alone, and the surviving trace is the diagonal indicator on the basis INDEX.
 
 The second factor is `funbool_to_nat dim f = funbool_to_nat dim g`, NOT `f = g`
-(`trace_outerOf_indicator`) — two labels agreeing on `[0,dim)` denote the SAME vector. -/
+(`trace_outerOf_delta`) — two labels agreeing on `[0,dim)` denote the SAME vector. -/
 theorem readsProb_outerOf (dim rec m v : Nat) (hfit : rec + m ≤ dim) (f g : Nat → Bool) :
     readsProb dim rec m v (outerOf dim f g)
       = (if ∀ i, i < m → f (rec + i) = Nat.testBit v i then (1 : ℂ) else 0)
@@ -691,7 +679,7 @@ theorem readsProb_outerOf (dim rec m v : Nat) (hfit : rec + m ≤ dim) (f g : Na
   rw [← Matrix.mul_assoc, recProj_on_f_to_vec dim rec v m hfit f, Matrix.smul_mul,
     Matrix.trace_smul, smul_eq_mul]
   show _ * Matrix.trace (outerOf dim f g) = _
-  rw [trace_outerOf_indicator]
+  rw [trace_outerOf_delta]
 
 /-! ### §8b  Step A — the read of a coherent superposition over an arbitrary family -/
 
@@ -859,22 +847,14 @@ theorem modexpAcc_lt_two_pow (m N aa bits x : Nat) (hN : 1 < N) (hNb : N ≤ 2 ^
 Pure algebra, no circuit content: a Gram matrix whose entries are the "same value" indicator is
 the sum over the value set of the squared moduli of the FIBRE sums. -/
 
-/-- **THE FIBRE GRAM IDENTITY.**  `∑ₐ∑_b cf a · conj(cf b) · [val a = val b]` equals
+/- **THE FIBRE GRAM IDENTITY.**  `∑ₐ∑_b cf a · conj(cf b) · [val a = val b]` equals
 `∑_{w<r} ‖∑_{a : val a = g w} cf a‖²`, provided every value taken is `g w` for some `w < r` and `g`
 is injective on `Fin r`.
 
 **`g` NEED NOT BE SURJECTIVE ONTO THE VALUES TAKEN.**  A `w` whose fibre is empty contributes
 `0` to the right-hand side and is invisible on the left, so `r ≤ card S` is NOT needed — which is
-what makes the Shor instance work without assuming `r ≤ 2^m`. -/
-theorem gram_eq_fibre_normSq {ι : Type} (S : Finset ι) (cf : ι → ℂ) (val : ι → Nat)
-    (r : Nat) (g : Nat → Nat)
-    (hrep : ∀ a ∈ S, ∃ w : Fin r, g w.val = val a)
-    (hinj : ∀ w w' : Fin r, g w.val = g w'.val → w = w') :
-    ∑ a ∈ S, ∑ b ∈ S, (cf a * star (cf b)) * (if val a = val b then (1 : ℂ) else 0)
-      = ∑ w : Fin r,
-          ((Complex.normSq
-              (∑ a ∈ S, (if val a = g w.val then (1 : ℂ) else 0) * cf a) : ℝ) : ℂ) :=
-  FormalRV.QParamSpec.BasisFourierReadout.gram_eq_fibre_normSq S cf val r g hrep hinj
+what makes the Shor instance work without assuming `r ≤ 2^m`.
+(`BasisFourierReadout.gram_eq_fibre_normSq`) -/
 
 /-! ### §8e  Step B — the Shor instance -/
 
@@ -1023,7 +1003,7 @@ Stated at the state `qftInv_on_the_loop_output` (`RowClose.lean:557`) leaves, co
 `nparH_then_loop`'s amplitude, and at the record band `mpLoop_is_recLoop` proves the program's own
 `measurePhase` call lowers to.
 
-With this, `qpe_prob_at_s_closest_ge` (`QPEPeakBound.lean:61`) and `phi_n_over_n_lowerbound`
+With this, `qpe_prob_at_s_closest_ge` (`QPEPeakBound.lean:61`) and `phi_n_over_n_lowerbound_proved`
 apply verbatim — both representation-independent — so the analytic tail is unchanged. -/
 theorem shorRecordRead_eq_avg_qpe_prob (dim rec m bits N aa r v : Nat)
     (hord : Order aa r N) (hN : 1 < N) (hNb : N ≤ 2 ^ bits)
@@ -1073,7 +1053,6 @@ theorem shorBandRead_eq_avg_qpe_prob (dim rec m bits N aa r v : Nat)
 #print axioms shControl_agree_iff
 #print axioms shBand_iff
 #print axioms shData_index_iff
-#print axioms gram_eq_fibre_normSq
 #print axioms shKet_eq
 #print axioms shorRecordRead_eq_fibre_sum
 #print axioms shorRecordRead_eq_avg_qpe_prob

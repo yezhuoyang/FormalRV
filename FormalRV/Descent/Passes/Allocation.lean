@@ -501,9 +501,6 @@ inductive Alloc : Cursor → Block → TmplIR → QParamPPMAST → Cursor → Pr
 
 /-! ## §7. The allocation theorem -/
 
-theorem eval_var_cons (v : String) (n : Nat) (env : VarEnv) (aenv : ArrEnv) :
-    (GExpr.var v).eval ((v, n) :: env) aenv = n := by
-  simp [FormalRV.Symbolic.NExpr.eval]
 
 /-- Three adjacent intervals. -/
 theorem Fits.append₃ {L₁ L₂ L₃ : List Nat} {a b c d : Nat} (h₁ : Fits L₁ a b) (h₂ : Fits L₂ b c)

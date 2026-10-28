@@ -37,7 +37,7 @@ theorem primitive_additive (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv 
   · simp only [junk, hz]; exact fun _ _ ↦ rfl
   · simp only [junk, hz]; exact fun _ _ ↦ rfl
   · simp only [junk, hz]; exact ResourceCommutation.quarter_additive _ _ _ _ _
-  · have hp : JunkAdditive (TFrameClosure.positiveJ dim
+  · have hp : JunkAdditive (FormalRV.QParamPPM.GenericTProduction.positiveJ dim
         (HCompilation.ancilla cfg env aenv site 0) (HCompilation.record cfg st env aenv 0) (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
         (HCompilation.ancilla cfg env aenv site 1) (HCompilation.record cfg st env aenv 3) (HCompilation.record cfg st env aenv 4) (HCompilation.record cfg st env aenv 5)) :=
       junkAdditive_comp (ResourceCommutation.quarter_additive _ _ _ _ _)

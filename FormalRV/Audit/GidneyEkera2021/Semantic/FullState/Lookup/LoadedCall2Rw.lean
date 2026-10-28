@@ -126,10 +126,10 @@ theorem lr_parsedCall (F G dim wE wM W bits g L sb tg ob az eb ew m k ctrl tv cb
       (lrQN ((bits + g - 1) / g) L g tg ob zb (lwS wE wM) ctrl eb ew sb k wE wM tv T) cb
       (cb + laM (wE + wM) W)
       lr_binders lr_assumes lr_ensures (hc.get "dim" dim) (by omega) hcbd
-      (fun g' _ z ↦ lrPreE_value (F + 1) _ (hx g' z) (wordVar c g' z) hg)
+      (fun g' _ z ↦ lwPreE_value (F + 1) _ (hx g' z) (wordVar c g' z) hg)
       (fun g' _ z ↦ lrQE_value F _ (hx g' z) harrT (wordVar c g' z) G0.hb hg)
       (fun g' _ z ↦ valN_var _ _ _ _ _ ((hx g' z).get "cb" cb))
-      (fun g' _ z ↦ lrHI_value (F + 4) _ (hx g' z))
+      (fun g' _ z ↦ lwHI_value (F + 4) _ (hx g' z))
       (fun g' _ ↦ lr_chain LY C1 C2 C3 C4 C5 m1 m2 m3 m4 m5 g')
   · exact block_of_not_req rwLA newDefs (F + 8) dim c _ lr_binders
       (fun g' hr ↦ hG (lr_geom (F + 4) _ (hc.amp g') harrT harr hr))
@@ -152,10 +152,10 @@ theorem lr_rowAction (F dim wE wM W bits g L sb tg ob az eb ew m k ctrl tv cb : 
     (lrQN ((bits + g - 1) / g) L g tg ob az (lwS wE wM) ctrl eb ew sb k wE wM tv T)
     cb (cb + laM (wE + wM) W)
     lr_binders lr_assumes lr_ensures (hc.get "dim" dim) (by omega) G.hcbd
-    (fun g' _ z ↦ lrPreE_value (F + 1) _ (hx g' z) (wordVar c g' z) G.hg)
+    (fun g' _ z ↦ lwPreE_value (F + 1) _ (hx g' z) (wordVar c g' z) G.hg)
     (fun g' _ z ↦ lrQE_value F _ (hx g' z) harrT (wordVar c g' z) G.hb G.hg)
     (fun g' _ z ↦ valN_var _ _ _ _ _ ((hx g' z).get "cb" cb))
-    (fun g' _ z ↦ lrHI_value (F + 4) _ (hx g' z))
+    (fun g' _ z ↦ lwHI_value (F + 4) _ (hx g' z))
     hreq hrow
 
 end GERunway

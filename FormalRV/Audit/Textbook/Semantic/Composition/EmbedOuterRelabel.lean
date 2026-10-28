@@ -8,9 +8,9 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 about `pureOf dim f`, while the Σ lift in `WorkBandLinearity` needs the off-diagonal pairs. This module
 proves their pair-level twins for every offset: `straightLine_c_eval_outerRelabel`,
 `embed_c_eval_outerRelabel`, `embed_channel_outerRelabel` and `embed_embed_c_eval_outerRelabel`, which
-compose (`embed_seq_outerRelabel`). Nothing is traded away: `straightLine_c_eval_pureOf_recovered` and
-`embed_c_eval_pureOf_recovered` re-derive the diagonal statements as corollaries, and
-`outerRelabel_strictly_stronger_than_pureOf` shows the upgrade is strict (the full-dephasing channel
+compose (`embed_seq_outerRelabel`). Nothing is traded away: `pureOf_of_outerRelabel` turns each
+into the diagonal statement (`CircTwoRailBridge.straightLine_c_eval_pureOf`,
+`CircTwoRailBridge.embed_c_eval_pureOf`), and `outerRelabel_strictly_stronger_than_pureOf` shows the upgrade is strict (the full-dephasing channel
 `dephase` satisfies the `pureOf` conclusion with relabel `id` and refutes `OuterRelabel _ _ id`).
 
 ## Why the upgrade is cheap
@@ -137,29 +137,6 @@ theorem embed_embed_c_eval_outerRelabel (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
 theorem pureOf_of_outerRelabel {dim : Nat} (C : BaseCom dim)
     (g : (Nat → Bool) → (Nat → Bool)) (h : OuterRelabel dim C g) (f : Nat → Bool) :
     c_eval C (pureOf dim f) = pureOf dim (g f) := h f f
-
-/-- ⇒ `straightLine_c_eval_pureOf` is now a one-line corollary of §1 (control that §1 is not
-weaker than what it replaces). -/
-theorem straightLine_c_eval_pureOf_recovered (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
-    (hfrag : straightLine c = true) (env : VarEnv) (off : Nat)
-    (g : Gate) (hg : c.toGate? env aenv = some g)
-    (hwt : Gate.WellTyped dim (gateShift off g))
-    (C : BaseCom dim) (hC : c.toBaseCom aenv dim env off = some C)
-    (f : Nat → Bool) :
-    c_eval C (pureOf dim f) = pureOf dim (Gate.applyNat (gateShift off g) f) :=
-  pureOf_of_outerRelabel C _
-    (straightLine_c_eval_outerRelabel dim hd aenv c hfrag env off g hg hwt C hC) f
-
-/-- ⇒ `embed_c_eval_pureOf` likewise. -/
-theorem embed_c_eval_pureOf_recovered (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (o : GExpr)
-    (b : Circ) (hfrag : straightLine b = true) (env : VarEnv) (off : Nat)
-    (g : Gate) (hg : b.toGate? env aenv = some g)
-    (hwt : Gate.WellTyped dim (gateShift (off + o.eval env aenv) g))
-    (C : BaseCom dim) (hC : (Circ.embed o b).toBaseCom aenv dim env off = some C)
-    (f : Nat → Bool) :
-    c_eval C (pureOf dim f) = pureOf dim (Gate.applyNat (gateShift (off + o.eval env aenv) g) f) :=
-  pureOf_of_outerRelabel C _
-    (embed_c_eval_outerRelabel dim hd aenv o b hfrag env off g hg hwt C hC) f
 
 /-! ## §4  IT COMPOSES — which is the whole point of targeting `OuterRelabel`
 
@@ -371,8 +348,6 @@ end FormalRV.QParamSpec.CorpusShorRow.EmbedOuter
 #print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_channel_outerRelabel
 #print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_embed_c_eval_outerRelabel
 #print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.pureOf_of_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.straightLine_c_eval_pureOf_recovered
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_c_eval_pureOf_recovered
 #print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_seq_outerRelabel
 #print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_hypotheses_inhabited
 #print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_transport_fires

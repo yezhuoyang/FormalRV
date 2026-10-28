@@ -81,7 +81,7 @@ theorem popCount_value (F : Nat) (c : Ctx) (Ns As : SExpr) (n a : Nat)
   change SExpr.evalF l3Defs (F + 1) cc _ = _
   apply valN_sum l3Defs (F + 1) cc "i" _ _ n _ (valN_var _ _ _ _ _ (by simp [cc, Ctx.lookupVar]))
   intro t ht
-  exact bit_value_gen l3Defs bit_l3' F _ _ _ a t
+  exact bit_value_gen l3Defs bit_l3 F _ _ _ a t
     (valN_var _ _ _ _ _ (by simp [cc, Ctx.withVar, Ctx.lookupVar]))
     (valN_var _ _ _ _ _ (by simp [cc, Ctx.withVar, Ctx.lookupVar]))
 

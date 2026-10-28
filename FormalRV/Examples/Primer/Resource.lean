@@ -106,14 +106,6 @@ theorem popCountBelow_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
       = ((popcN xv nv : ℕ) : ℂ) :=
   popCountBelow_app_eval_gen pGD rfl rfl F c A B nv xv hA hB
 
-/-- the `if l = r then a else b` arm at ANY fuel — `.iteCmp` does not consume fuel
-    (`QParamExpr.lean:438`), so `evalF_iteCmp'`'s `64` was never load-bearing. -/
-theorem evalF_iteCmp_any (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
-    SExpr.evalF de f c (.iteCmp op l r a b)
-      = (if cmpHolds op (SExpr.evalF de f c l) (SExpr.evalF de f c r)
-         then SExpr.evalF de f c a else SExpr.evalF de f c b) := by
-  simp [SExpr.evalF]
-
 
 /-! ## §1 `probe` — the leaf with NO parameters
 

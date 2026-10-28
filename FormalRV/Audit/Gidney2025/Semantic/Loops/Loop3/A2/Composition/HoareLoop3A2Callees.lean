@@ -89,7 +89,7 @@ theorem back_values (c : Ctx) (v : String → Nat)
 theorem copies (K : Nat) (c : Ctx) (v : String → Nat) (high : Bool) :
     Block SemanticProof.gCxCascReq SemanticProof.gDefs (K + (v "w3" + 1))
       (HoareCascadeContract.context c (HoareLoop3CopyContract.values v high))
-      (v "dim") (HoareLoop3A2Lowering.copyC v high) :=
+      (v "dim") (HoareLoop3CopyContract.copyC v high) :=
   HoareCascadeContract.block K c (HoareLoop3CopyContract.values v high)
 
 theorem product (R : Nat) (c : Ctx) (v : String → Nat)

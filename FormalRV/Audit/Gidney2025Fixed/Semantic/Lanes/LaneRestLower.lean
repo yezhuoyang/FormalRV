@@ -1256,7 +1256,7 @@ theorem rest_cell_lower (G : Nat) (t cbR k : Nat) (hk : k < u "K") (ht : t < u "
     refine OnePrimeFramed.loop3_lower (G + 4) (w3v TB ((Concrete.lanes u).vr (Concrete.rest u) k t))
       aenv _ _ ?_
     rw [l3_arg_values u aenv env hv t cbR k, hPmod]
-    simp (disch := decide) only [OnePrimeFramed.params3, List.map_cons, List.map_nil, w3v, hne, hi,
+    simp (disch := decide) only [HoareLoop3CallerLayout.parameters, List.map_cons, List.map_nil, w3v, hne, hi,
       LaneSys.vr_dlog, LaneSys.vr_res, LaneSys.vr_addr, LaneSys.vr_pp, LaneSys.vr_help, hrb, hcb3]
     rfl
   rw [elab_seq]
@@ -1323,7 +1323,7 @@ theorem rest_call_lower (G : Nat) (args : List GExpr) (t cbR : Nat)
   rw [elab_call_idM lGadgets aenv (G + 61) env rest_find args rfl, hlit, rest_subst, elab_forRange]
   have hK : (GExpr.var "K").eval env aenv - (GExpr.lit 0).eval env aenv = u "K" := by
     rw [hv "K" (by decide)]; rfl
-  rw [hK, restCmdsR, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hK, restCmdsR, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (u "K") (fun k hk ↦ ?_)
   rw [show (GExpr.lit 0).eval env aenv + k = k from Nat.zero_add k]
   have hg : isGround (elabAt lGadgets aenv (G + 60) (("k", k) :: env)

@@ -18,6 +18,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open HoareLoop3A2Lowering
+open HoareLoop3CopyContract (copyC)
 open HoareLoop3LookupContract (StepLayout)
 open HoareModAddBackPhysical (gate_comOK addNoCarry_comOK)
 

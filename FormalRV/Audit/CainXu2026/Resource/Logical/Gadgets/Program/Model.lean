@@ -6,8 +6,8 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.MulSigma
 What the `cainxu2026` column was blocked on, measured: the program block is not in `cxGadgets`, so
 the subject is the elaborated program `cxProgC`, which prices at forty peels and refuses at thirty
 (`cainxu2026_program_prices_at_forty_peels`, `cainxu2026_program_at_thirty_peels_refuses`). Then
-the start of the spec half: the generic `evalF` bridges (`evalF_pow_two_at`, `evalF_min_nat`,
-`evalF_idx_nat`, `evalF_app{6,8,9}_unfold`), the ℕ model with one `def` per `define` in the
+the start of the spec half: the generic `evalF` bridges (`evalF_pow_two_at`, `evalF_idx_nat`,
+`evalF_app{6,8,9}_unfold`; `evalF_min_nat` is in `QParamEval`), the ℕ model with one `def` per `define` in the
 association the parse has, the `*_lookup` pins against `cxDefs`, and the `define` values at
 arbitrary arguments.
 -/
@@ -122,15 +122,14 @@ column is a true and non-trivial claim there — but it is NOT the anti-vacuity 
 
 ## WHAT IS REUSED, AND WHAT IS NEW
 
-`QParamEval`'s `evalF_{add,mul,sub,fdiv,mod,sum,pow_two_var,bit}_nat` do all the walking; §12a/§15f/
-§18d/§19d's `evalF_app{1,2,3,4,5}_unfold` do the peeling.  New here: `evalF_app{6,8,9}_unfold` (the
-`define`s in this chain take up to NINE parameters), `evalF_min_nat` (`tIdealRead` is the file's
-first `SExpr.min`), `evalF_pow_two_at` (`2^halfLo(w)` — an exponent that is a `define` CALL, not a
-`.var`) and `evalF_idx_nat` (the ARRAY read `T[…]` / `Tbar[…]`).  Those four are GENERIC facts
-about `SExpr.evalF` and belong in `QParamEval.lean`, not in an audit file; they are here only
-because this agent owns one file.  Promoting them is owed and is recorded in the report. -/
+`QParamEval`'s `evalF_{add,mul,sub,fdiv,mod,sum,pow_two_var,bit,min}_nat` do all the walking
+(`evalF_min_nat` for `tIdealRead`, the file's first `SExpr.min`); §12a/§15f/§18d/§19d's
+`evalF_app{1,2,3,4,5}_unfold` do the peeling.  New here: `evalF_app{6,8,9}_unfold` (the `define`s
+in this chain take up to NINE parameters), `evalF_pow_two_at` (`2^halfLo(w)` — an exponent that is a
+`define` CALL, not a `.var`) and `evalF_idx_nat` (the ARRAY read `T[…]` / `Tbar[…]`).  Those three
+are GENERIC facts about `SExpr.evalF` and belong in `QParamEval.lean`, not in an audit file. -/
 
-/-! ### §21a The four generic bridges -/
+/-! ### §21a The three generic bridges -/
 
 /-- `2^A` where the exponent is an ARBITRARY sub-expression.  §4's `evalF_pow_two_var` is the
     `.var` instance; `czUnlookup` writes `2^halfLo(w)`, a `define` CALL in the exponent. -/
@@ -139,22 +138,6 @@ theorem evalF_pow_two_at (F : Nat) (c : Ctx) (A : SExpr) (e : Nat)
     SExpr.evalF cxDefs F c (.pow (.lit 2) A) = ((2 ^ e : ℕ) : ℂ) := by
   rw [evalF_pow_any, evalF_lit_any, hA, toI_natCast, zpow_natCast]
   push_cast; ring
-
-/-- **`min` AT TWO ℕ-VALUED ARGUMENTS.**  `SExpr.min` compares REAL PARTS, so the bridge is
-    not `rfl`: it is `Nat.cast_le` in both directions. -/
-theorem evalF_min_nat (F : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
-    (ha : SExpr.evalF cxDefs F c a = ((av : ℕ) : ℂ))
-    (hb : SExpr.evalF cxDefs F c b = ((bv : ℕ) : ℂ)) :
-    SExpr.evalF cxDefs F c (.min a b) = ((min av bv : ℕ) : ℂ) := by
-  rw [evalF_min_any, ha, hb]
-  simp only [Complex.natCast_re]
-  rcases le_total av bv with h | h
-  · rw [if_pos (by exact_mod_cast h), min_eq_left h]
-  · rcases eq_or_lt_of_le h with h2 | h2
-    · subst h2; simp
-    · rw [if_neg (by
-        have : ((bv : ℕ) : ℝ) < ((av : ℕ) : ℝ) := by exact_mod_cast h2
-        exact this.not_ge), min_eq_right h]
 
 /-- **`max(A − 1, 0)` IS ℕ-MONUS — AND THE `max` IS WHAT MAKES IT SO.**  Without the `max` the
     two sides genuinely disagree at `A = 0` (ℂ gives `−1`, ℕ gives `0`), so `evalF_sub_nat` is the

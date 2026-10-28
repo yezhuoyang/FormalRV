@@ -163,15 +163,10 @@ theorem herm_AZ : (W.A * W.Z)ᴴ = W.A * W.Z := by
 
 theorem star_half : star (2⁻¹ : ℂ) = 2⁻¹ := by simp
 
-theorem projHalf_herm (M : Matrix d d ℂ) (h : Mᴴ = M) (b : Bool) : (projHalf M b)ᴴ = projHalf M b := by
-  cases b
-  · rw [projHalf_false']; simp [Matrix.conjTranspose_smul, Matrix.conjTranspose_add, h]
-  · rw [projHalf_true']; simp [Matrix.conjTranspose_smul, Matrix.conjTranspose_sub, h]
-
-theorem P_herm : W.Pᴴ = W.P := projHalf_herm _ W.herm_ZA false
-theorem Q_herm : W.Qᴴ = W.Q := projHalf_herm _ W.herm_ZA true
-theorem Pi0_herm : W.Pi0ᴴ = W.Pi0 := projHalf_herm _ W.herm_B false
-theorem Pi1_herm : W.Pi1ᴴ = W.Pi1 := projHalf_herm _ W.herm_B true
+theorem P_herm : W.Pᴴ = W.P := projHalf_hermitian _ W.herm_ZA false
+theorem Q_herm : W.Qᴴ = W.Q := projHalf_hermitian _ W.herm_ZA true
+theorem Pi0_herm : W.Pi0ᴴ = W.Pi0 := projHalf_hermitian _ W.herm_B false
+theorem Pi1_herm : W.Pi1ᴴ = W.Pi1 := projHalf_hermitian _ W.herm_B true
 
 /-! ### The projectors -/
 
@@ -1227,7 +1222,7 @@ theorem krausAlg_measP (axis : Context → List PFactorS → Matrix d d ℂ) (ot
     krausAlg (pauliK axis other) ctx (.measP ps dst) s
       = sourceMeasurement ⟨axis ctx ps, [], 0, 0⟩ dst.reg (ctx.index dst.idx) s := by
   simp only [krausAlg, pauliK, applyK, measK, sourceMeasurement, measuredState, List.map_cons,
-    List.map_nil, Wires.projHalf_herm _ (hherm ps)]
+    List.map_nil, projHalf_hermitian _ (hherm ps)]
   rfl
 
 theorem projHalf_comm {M X : Matrix d d ℂ} (h : M * X = X * M) (b : Bool) :

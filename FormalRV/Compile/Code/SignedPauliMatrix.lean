@@ -1,6 +1,7 @@
 import FormalRV.Compile.Code.CodeInterpretation
 import FormalRV.PauliRotation.Semantics.CommBridge
 import FormalRV.QParamPPM.Instrument
+import FormalRV.PPM.Semantics.PPMDenote
 
 /-!
 # Matrix semantics of the signed stabilizer representation
@@ -46,9 +47,9 @@ noncomputable def signedMatrix (n : Nat) (p : PauliString) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   phaseScalar p.phase • opsMat n (fun i ↦ pauliBQ (pauliAt p i))
 
-theorem pauliBQ_hermitian (p : FormalRV.BQCode.Pauli) : p.toMatrix.conjTranspose = p.toMatrix := by
-  cases p <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [FormalRV.BQCode.Pauli.toMatrix, Matrix.conjTranspose_apply]
+/-- `PPMDenote.pauli_conjTranspose`, under the name the generated `CompilerExport` controls cite. -/
+theorem pauliBQ_hermitian (p : FormalRV.BQCode.Pauli) : p.toMatrix.conjTranspose = p.toMatrix :=
+  FormalRV.PPM.Semantics.PPMDenote.pauli_conjTranspose p
 
 theorem opsMat_hermitian (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) :
     (opsMat n f).conjTranspose = opsMat n f := by

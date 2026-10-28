@@ -80,7 +80,7 @@ theorem rd_sign_value (p : Nat × Nat) :
       valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (ws "W3a" (by decide) (by decide)
         (by decide) fl) (evalF_lit_any _ _ _ 3) (by omega)) (ws "u2" (by decide) (by decide)
         (by decide) fl) (by omega)
-    have := bit_value_gen l3Defs bit_l3' F _ _ _ (w "rec") (uR w * w "W3b" + k)
+    have := bit_value_gen l3Defs bit_l3 F _ _ _ (w "rec") (uR w * w "W3b" + k)
       (ws "rec" (by decide) (by decide) (by decide) _)
       (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (hu' _)
         (ws "W3b" (by decide) (by decide) (by decide) _)) (vk _))

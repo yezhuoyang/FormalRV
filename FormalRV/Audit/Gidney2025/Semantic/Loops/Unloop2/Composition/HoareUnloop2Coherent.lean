@@ -39,7 +39,8 @@ open ResourceProof (gDefs gGadgets)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareConstAddCoherent (ampCtx writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 open HoareConstAddConsume (superOf_reindex)
-open HoareUnloop2StepCoherent (stepRow labS labSOut borrow borrow_testBit x2
+open HoareLoop2StepCoherent (labS)
+open HoareUnloop2StepCoherent (stepRow labSOut borrow borrow_testBit x2
   unloop2StepNat_testBit)
 open Unloop2Row (u2Cell u2W u2M gUnloop2_lower u2_bandOffset_is_the_prog_layout)
 open Loop2Arith (l2thrNat loop2StepNat unloop2StepNat thr_lt_of_modulus_lt)

@@ -449,17 +449,17 @@ theorem rot_mul (hP : P * P = 1) (α β : ℂ) :
     eigM_idem hP, eigP_eigM hP, eigM_eigP hP, smul_zero, add_zero, zero_add, smul_smul]
   rw [mul_comm β α]
 
-theorem ω_sq : ω ^ 2 = Complex.I := FormalRV.Framework.MagicStateTeleport.ω_sq
 
 /-- ppmc's correction: the quarter `Π₊ + i Π₋` after the `T†` branch is a `T`. -/
 theorem quarter_tdag : Complex.I * star ω = ω := by
-  rw [star_ω, ← ω_sq, ← pow_add]
+  rw [star_ω, ← FormalRV.Framework.MagicStateTeleport.ω_sq, ← pow_add]
   rw [ω_pow_mod_eight]
   norm_num
 
 /-- A negative rotation's trailing quarter `Π₊ - i Π₋` after a `T` is a `T†`. -/
 theorem negquarter_t : -Complex.I * ω = star ω := by
-  rw [star_ω, ← ω_sq, show -(ω ^ 2) * ω = ω ^ 4 * ω ^ 3 by rw [ω_pow_four]; ring, ← pow_add]
+  rw [star_ω, ← FormalRV.Framework.MagicStateTeleport.ω_sq,
+    show -(ω ^ 2) * ω = ω ^ 4 * ω ^ 3 by rw [ω_pow_four]; ring, ← pow_add]
 
 /-- The phase of `injQ` with `u = false` is `i`. -/
 theorem injPhase_false : injPhase false = Complex.I := by simp [injPhase]

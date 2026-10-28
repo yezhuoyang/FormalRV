@@ -289,8 +289,8 @@ theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
 
 /-! ### The vent on labels carrying its record word -/
 
-open HoareVentFull (lab inK outK draft_assumes draft_ensures wires_rest)
-open HoareVent (Values Geometry)
+open HoareVentFull (inK outK draft_assumes draft_ensures wires_rest)
+open HoareVent (Values Geometry lab)
 
 noncomputable def vInV (v : String → Nat) :
     (Nat → ℂ) →ₗ[ℂ] Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ :=
@@ -299,7 +299,7 @@ noncomputable def vInV (v : String → Nat) :
 noncomputable def vOutV (v : String → Nat) :
     (Nat → ℂ) →ₗ[ℂ] Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ :=
   ∑ z ∈ Finset.range (2 ^ v "dim"), (LinearMap.proj z).smulRight
-    (((-1 : ℂ) ^ HoareVentFull.cnt v z (v "width")) • f_to_vec (v "dim") (lab v z))
+    (((-1 : ℂ) ^ HoareVent.cnt v z (v "width")) • f_to_vec (v "dim") (lab v z))
 
 /-- The vent row on its whole family at one amplitude table (it names every wire). -/
 theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
@@ -353,8 +353,8 @@ theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
 theorem rowV_members (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Geometry v) (z z' : Nat) (hz : z < 2 ^ v "dim") (hz' : z' < 2 ^ v "dim") :
     c_eval (HoareVent.command v) (outerOf (v "dim") (lab v z) (lab v z')) =
-      ((-1 : ℂ) ^ HoareVentFull.cnt v z (v "width") *
-        star ((-1 : ℂ) ^ HoareVentFull.cnt v z' (v "width"))) •
+      ((-1 : ℂ) ^ HoareVent.cnt v z (v "width") *
+        star ((-1 : ℂ) ^ HoareVent.cnt v z' (v "width"))) •
         outerOf (v "dim") (lab v z) (lab v z') := by
   have hc := marginal_pair_of_pure_family (HoareVent.command v) [] (vInV v) (vOutV v)
     (fun g ↦ by rw [forgetRest_nil, forgetRest_nil]; exact rowV_family F c v hv h g)

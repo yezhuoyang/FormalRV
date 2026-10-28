@@ -3,6 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureValues
 import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
 import FormalRV.Shor.EkeraHastad.SourceEvent
 import FormalRV.Shor.EkeraHastad.NonzeroSuccess
+import FormalRV.Audit.Semantic.Shared.Composition.ShorSucceedsWithBoundedProbability
 
 /-!
 # Parsed `outcomes` event of the framed `gidney2025` row
@@ -37,11 +38,6 @@ open FormalRV.Framework FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
-
-theorem evalF_one_eighth' (de : DefEnv) (fuel : Nat) (c : Ctx) :
-    (SExpr.evalF de fuel c ((SExpr.lit 1).div (SExpr.lit 8))).re = 1 / 8 := by
-  simp only [SExpr.evalF]
-  norm_num
 
 /-- the first record band — `c[cb, cb + mx)` -/
 def tBand1 : SExpr :=
@@ -185,7 +181,7 @@ theorem t_source_outcome_iff (F dim : Nat) (c : Ctx) (v : String → Nat)
   unfold specOutcomes
   rw [t_outcomes]
   change _ ≤ (eventProb _ _ _ _ _ _).re ↔ _
-  have hb := evalF_one_eighth'
+  have hb := FormalRV.Audit.ShorSucceedsWithBoundedProbability.evalF_one_eighth
     gDefs (F + 3) c
   rw [hb, eventProb_re_eq_selected_sum gDefs (F + 3) c dim ρ tPred fit]
   simp only [Finset.sum_filter]

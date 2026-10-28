@@ -7,8 +7,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CopyGeo
 # Parsed eleven-statement A2 candidate and its lowering
 
 This module lowers the actual parsed eleven-statement A2 candidate: it defines the commands of its
-statements (`copyC`, `productC`, `tableC`, `subtractC`, `readoutC`, `ventC`, `releaseC`, `backC`) and
-the whole `command`, lowers each statement (`copy_lower` through `back_lower`), and proves `body_lower`:
+statements (`productC`, `tableC`, `subtractC`, `readoutC`, `ventC`, `releaseC`, `backC`) and
+the whole `command` (the copies are `HoareLoop3CopyContract.copyC`), lowers each statement (`copy_lower` through `back_lower`), and proves `body_lower`:
 the candidate's body lowers to `command`. This binds the whole proposed body without installing the
 transcription repair; the source row, resource column and callers must be migrated together.
 -/
@@ -27,11 +27,10 @@ open HoareLoop3AdderReadout (callEnv)
 open ResourceProof (gGadgets)
 open LookupPP (ppCom)
 open TableLoop (tblLoopCirc tblAllCom tbl_loop_lower)
+open HoareLoop3CopyContract (copyC)
 
 def values := HoareLoop3A2VentLowering.values
 def backBase (v : String → Nat) := v "cb" + 2 ^ (2 * v "w3") - 2 * v "w3" + 2 * v "ell"
-noncomputable def copyC (v : String → Nat) (high : Bool) : BaseCom (v "dim") :=
-  HoareCascadeContract.command (HoareLoop3CopyContract.values v high)
 noncomputable def productC (v : String → Nat) : BaseCom (v "dim") :=
   ppCom (v "dim") (v "addrBase") (v "ppBase") (2 * v "w3")
 noncomputable def tableC (v : String → Nat) (aenv : ArrEnv) : BaseCom (v "dim") :=

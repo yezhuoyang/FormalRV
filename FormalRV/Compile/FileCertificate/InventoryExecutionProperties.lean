@@ -58,7 +58,7 @@ theorem positive (action : TargetExecution.Action)
       (AddressedExecution.checked_action_laws code width place inventory _ checked).1
     have hp := positive.mul_mul_conjTranspose_same
       (projHalf (protocol.plan (AddressedExecution.model width place) code env).observable outcome)
-    rwa [PreparationPositivity.projector_hermitian _ hh outcome] at hp
+    rwa [FormalRV.PauliRotation.projHalf_hermitian _ hh outcome] at hp
   | rotation request | frame factors =>
     intro next hn
     simp only [leaf, TargetExecution.densityLeaf, List.mem_singleton] at hn

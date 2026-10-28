@@ -66,7 +66,7 @@ theorem row_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) 
   change (unrollAsc (fun s ↦ elabAt candidate aenv (G + 2)
     (("S", 0 + s) :: ("b", b) :: env) (cell v)) (2 ^ (2 * v "w3") - 0)).toBaseCom
       aenv (v "dim") env 0 = _
-  rw [Nat.sub_zero, zRow, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [Nat.sub_zero, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (2 ^ (2 * v "w3")) (fun s _ ↦ ?_)
   simpa [values, HoareLoop3A2VentLowering.values] using cell_lower G v aenv _ env b s
     (by simp [nexpr_eval]) (by simp [nexpr_eval])
@@ -79,7 +79,7 @@ theorem vent_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (.cif (.add (.add (.lit (v "cb")) (.lit (v "ell"))) (.var "b"))
       (.forRange "S" (.lit 0) (.pow (.lit 2) (.mul (.lit 2) (.lit (v "w3"))))
         (cell v)))) (v "ell" + 1 - 0)).toBaseCom aenv (v "dim") env 0 = _
-  rw [Nat.sub_zero, ventC, ventCommand, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [Nat.sub_zero, ventC, ventCommand, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "ell" + 1) (fun b _ ↦ ?_)
   have hr : (GExpr.add (.add (.lit (v "cb")) (.lit (v "ell"))) (.var "b")).eval
       (("b", 0 + b) :: env) aenv = mxBase (values v) 0 + b := by

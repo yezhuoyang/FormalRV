@@ -7,7 +7,8 @@ import FormalRV.Shor.ProgramAdapters.VanillaRelaxed
 This module works through the obligations of the vanilla Shor record `shorSpec`. It audits the narrowed
 `shor_W` beyond inhabitation: the witness has the non-degenerate order `4` (`witness_order_is_four`,
 `order_unique`), and the discharged `N` column follows from the non-degenerate-base clause alone
-(`shor_N_refuted_from_W6_alone`). It proves that the modexp body is the frozen `shorProgram` stage
+(`NF4.shor_N_refuted_of_W_excluding_the_degenerate_base`). It proves that the modexp body is the
+frozen `shorProgram` stage
 (`shorModexp_is_the_frozen_stage`), that a Toffoli under one control lowers on the canonical path
 (`controlled_toffoli_lowers`) and so does Shor's own modexp cell (`shor_modexp_cell_lowers`), which also costs
 (`shor_modexp_cell_costs`, `shor_R_blocker_is_closed`). It discharges the source-side loop guard
@@ -102,12 +103,6 @@ hypothesis — so what it consumes is visible: a clause of the PRECONDITION, plu
 ⇒ the eighth field is a discrimination check on `shor_S`'s EVENT (can the identity channel clear
 the bound?), which is what `SPEC_NORM.md` §5 asks of it — and it is NOT, and after `W6` cannot be,
 evidence that this program does anything.  `N_moves` (slot 7, open) is the field that would be. -/
-
-/-- `N_refuted` FROM `W6` ALONE.  The hypothesis is a `W`-clause; the program appears nowhere. -/
-theorem shor_N_refuted_from_W6_alone
-    (hW6 : ∀ (dim : Nat) (env : VarEnv), shor_W dim env → look env "a" % look env "N" ≠ 1) :
-    ¬ shor_N_false_at :=
-  FormalRV.Examples.Shor.NF4.shor_N_refuted_of_W_excluding_the_degenerate_base hW6
 
 /-! ### §2.4 The vacuity the `W6` audit did not look for, and it pre-dates `W6`
 
@@ -375,7 +370,6 @@ theorem shorSpec_nFilled_S_via_rail_carries_the_circuit
 #verify_clean FormalRV.Examples.Shor.Slots.witness_order_is_four
 #verify_clean FormalRV.Examples.Shor.Slots.witness_order_is_nondegenerate
 #verify_clean FormalRV.Examples.Shor.Slots.witness_order_is_unique
-#verify_clean FormalRV.Examples.Shor.Slots.shor_N_refuted_from_W6_alone
 #verify_clean FormalRV.Examples.Shor.Slots.shorModexp_is_the_frozen_stage
 #verify_clean FormalRV.Examples.Shor.Slots.controlled_toffoli_lowers
 #verify_clean FormalRV.Examples.Shor.Slots.ctrl_embed_lowers

@@ -192,7 +192,7 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (high : Bool) (aenv : 
       aenv (v "dim") env 0 = _
   rw [elab_forRange]
   simp only [nexpr_eval, Nat.sub_zero, Nat.zero_add]
-  rw [command, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "W3b")
     (fun k2 _ ↦ trip_lower G v high k2 aenv env tb hT hell hG)
 

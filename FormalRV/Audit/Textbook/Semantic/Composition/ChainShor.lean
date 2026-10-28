@@ -169,7 +169,7 @@ theorem trip_mcpState_via_chain (m bits N cst cstinv x u : Nat)
       = mcpState m bits x ((cst * u) % N) := by
   funext i
   by_cases hi : i < m
-  · rw [applyNat_shift_below m _ _ i hi, mcpState_below m bits x u i hi,
+  · rw [FormalRV.Arithmetic.Gate.applyNat_shift_at_lo m _ _ i hi, mcpState_below m bits x u i hi,
         mcpState_below m bits x ((cst * u) % N) i hi]
   · obtain ⟨d, rfl⟩ : ∃ d, i = m + d := ⟨i - m, by omega⟩
     rw [applyNat_shift_above, mcpState_restrict,

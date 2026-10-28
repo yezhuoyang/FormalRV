@@ -43,7 +43,7 @@ theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
       aenv (v "dim") env 0 = _
   rw [elab_forRange]
   simp only [nexpr_eval, Nat.sub_zero, Nat.zero_add]
-  rw [HoareLoop1Lowering.command, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [HoareLoop1Lowering.command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "W1")
     (fun j _ ↦ iteration_instantiated_lower_parent G v j aenv env hD)
 

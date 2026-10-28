@@ -135,7 +135,7 @@ theorem distinctBS_sound (hanc : checkCode anc = true) (t : List GroundFactor)
     · exact hanc
     · exact S.checked _ _ _ _ hf
   -- the family and block of an address of the target
-  have hadr : ∀ a ∈ addresses t, ∃ f ∈ t, address f = a := fun a ha ↦ mem_addressesM ha
+  have hadr : ∀ a ∈ addresses t, ∃ f ∈ t, address f = a := fun a ha ↦ Passes.mem_addresses ha
   refine codeLogicalB_of_layoutM ⟨?_, ?_, ?_, ?_⟩ hpair
   · intro f hf
     have hf' := hall f hf

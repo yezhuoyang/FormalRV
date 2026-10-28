@@ -364,11 +364,11 @@ moved by the prime's contributions, when lane `k` holds the next prime's dlog wo
 theorem rOut_mlab (TB : Tables) (k : Nat) (hk : k < L.K) (z y e : Nat) (x0 : Nat → Nat)
     (jv : Nat → Nat) (hd : dl (L.vk k) tanf (jv k) (x0 k) y = dAf1 TB (L.vr R k t) y) (q : Nat)
     (hq : q < L.v "dim") :
-    rOut TB (L.vr R k t) (bitWord (L.mlab tanf (L.spE z e) x0 y jv none) (L.v "dim"), (y, e)) q =
+    outLabel TB (L.vr R k t) (bitWord (L.mlab tanf (L.spE z e) x0 y jv none) (L.v "dim"), (y, e)) q =
       L.mlab tanf (L.spE z ((e + accSum TB (L.vr R k t)
         (TB.gr (k * R.Lp + t) ^ dAf1 TB (L.vr R k t) y % TB.pr (k * R.Lp + t)) (L.v "W4")) %
           L.v "trunc")) x0 y jv none q := by
-  unfold rOut
+  unfold outLabel
   simp only [L.vr_i]
   simp (disch := decide) only [L.vr_ne]
   exact oneLab_mlab L LG R t RG tanf k hk z y e _ _ x0 jv hd

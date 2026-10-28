@@ -24,6 +24,7 @@ open ResourceProof (gGadgets)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (widthG)
 open HoareUnloop3RoundsLowering (roundG)
+open HoareUnloop3StepLowering (ppLCmd ppHCmd)
 
 /-! ## §1 The parsed body -/
 
@@ -103,10 +104,6 @@ noncomputable def mxCmd (v : String → Nat) : BaseCom (v "dim") :=
   HoareReadoutContracts.mxChain (v "dim") (v "resBase" + 1) 3 (base v + v "ell" + 1) (v "ell" + 1)
 noncomputable def cxCmd (v : String → Nat) : BaseCom (v "dim") :=
   HoareCascadeContract.command (copyValues v)
-noncomputable def ppLCmd (v : String → Nat) : BaseCom (v "dim") :=
-  LookupPP.ppCom (v "dim") (v "addrBase") (v "ppBase") (v "w3")
-noncomputable def ppHCmd (v : String → Nat) : BaseCom (v "dim") :=
-  LookupPP.ppCom (v "dim") (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3") (v "w3")
 noncomputable def ventCmd (v : String → Nat) (tb : Nat → Nat) : BaseCom (v "dim") :=
   HoareUnloop3StepLowering.phaseCom v tb (base v + v "ell" + 1) (v "ventC" * 4096)
 noncomputable def relLCmd (v : String → Nat) : BaseCom (v "dim") :=

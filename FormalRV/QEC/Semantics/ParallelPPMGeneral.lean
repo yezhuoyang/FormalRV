@@ -40,20 +40,6 @@ open FormalRV.QEC.Semantics.Capstone
 
 /-! ## §1. The identity operator. -/
 
-theorem opsMat_allI (n : Nat) : opsMat n (fun _ => Pauli.I) = 1 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      show Matrix.reindex finProdFinEquiv finProdFinEquiv
-          (Matrix.kroneckerMap (· * · : ℂ → ℂ → ℂ)
-            (opsMat n (fun _ => Pauli.I)) (Pauli.I).toMatrix) = 1
-      rw [ih, Matrix.reindex_apply]
-      show Matrix.submatrix (Matrix.kroneckerMap (· * · : ℂ → ℂ → ℂ) 1 (Pauli.I).toMatrix) _ _ = 1
-      have hI : (Pauli.I).toMatrix = 1 := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [Pauli.toMatrix, Matrix.one_apply]
-      rw [hI, Matrix.kroneckerMap_one_one (· * ·) zero_mul mul_zero (one_mul 1)]
-      exact Matrix.submatrix_one _ finProdFinEquiv.symm.injective
-
 theorem xs_zero_vec (m : Nat) : xs m (zero_vec (2 * m)) = zero_vec m := by
   show (List.replicate (2*m) false).take m = List.replicate m false
   rw [List.take_replicate]
@@ -75,7 +61,7 @@ theorem pauliFn_all_zero (m : Nat) : pauliFn (zero_vec m) (zero_vec m) = fun _ =
 /-- **THE EMPTY PRODUCT IS THE IDENTITY OPERATOR.**  The base case of §4's induction. -/
 theorem rowMat_zero (m : Nat) : rowMat m (zero_vec (2 * m)) = 1 := by
   unfold rowMat
-  rw [xs_zero_vec, zs_zero_vec, pauliFn_all_zero, opsMat_allI]
+  rw [xs_zero_vec, zs_zero_vec, pauliFn_all_zero, FormalRV.PauliRotation.opsMat_one]
 
 /-! ## §2. THE Z-SECTOR HOMOMORPHISM (the dual of the capstone's X-sector one). -/
 
@@ -331,7 +317,6 @@ theorem mixed_sector_needs_a_fourth_root :
 
 /-! ## §7. The gate. -/
 
-#verify_clean opsMat_allI
 #verify_clean xs_zero_vec
 #verify_clean zs_zero_vec
 #verify_clean pauliFn_all_zero

@@ -2,6 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareConstAddConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.State.Loop2Value
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.ConstAdderMaps
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.Unloop2Row
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2StepCoherent
 
 /-!
 # Coherent gUnloop2Step row: fields, labels and family
@@ -33,6 +34,7 @@ open FormalRV.QParamSpec.BasisForget (mem_restWires restWires_lt)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs gGadgets)
 open HoarePrepCallCells (amount)
+open HoareLoop2StepCoherent (labS inputList outputList)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareConstAddCoherent (labIn labOut LayoutAt labIn_of_facts labOut_flag labOut_rail0 labOut_rail1 labOut_rail2 commandAt context context_values writeBits_ite1 writeBits_ite3 clear_ite1 clear_ite3 testBit_div_pow)
 open HoareConstAddConsume (superOf_reindex row_on_superposition placed_const placed_masked)
@@ -164,12 +166,6 @@ theorem requires_of_layout (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : N
     holds_le _ _ _ _ _ _ _ hce (valN_var _ _ _ _ _ hv.hdim) h.records_fit⟩
 
 /-! ## §2 The labels: the step's family, and the two leaf labels it passes through -/
-
-def labS (dlogBase n cb z x : Nat) (q : Nat) : Bool :=
-  if dlogBase ≤ q ∧ q < dlogBase + 3 * (n + 2) then
-    (if (q - dlogBase) % 3 = 1 then x.testBit ((q - dlogBase) / 3) else false)
-  else if cb ≤ q ∧ q < cb + (2 * n - 1) then false
-  else z.testBit q
 
 def labSOut (n cl modulus dlogBase cb z x : Nat) : Nat → Bool :=
   labS dlogBase n cb z (unloop2StepNat cl modulus x n)
@@ -489,19 +485,6 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (evalF_lit_any _ _ _ _) (by decide),
     show dlogBase + 3 * (n + 2) + r - (dlogBase + r) + 3 - 1 = 3 * (n + 2) + 3 - 1 by omega,
     stride_cells (n + 2) 3 (by decide)]
-
-def inputList (dim n dlogBase cb : Nat) : List Nat :=
-  (((((strideWires 0 1 dlogBase ++ strideWires (dlogBase + 0) 3 (n + 2)) ++
-    strideWires (dlogBase + 1) 3 (n + 2)) ++ strideWires (dlogBase + 2) 3 (n + 2)) ++
-    strideWires (dlogBase + 3 * (n + 2)) 1 (cb - (dlogBase + 3 * (n + 2)))) ++
-    strideWires cb 1 (cb + 2 * n - 1 - cb)) ++
-    strideWires (cb + 2 * n - 1) 1 (dim - (cb + 2 * n - 1))
-
-def outputList (dim n dlogBase cb : Nat) : List Nat :=
-  ((((strideWires 0 1 dlogBase ++ strideWires (dlogBase + 0) 3 (n + 2)) ++
-    strideWires (dlogBase + 1) 3 (n + 2)) ++ strideWires (dlogBase + 2) 3 (n + 2)) ++
-    strideWires (dlogBase + 3 * (n + 2)) 1 (cb - (dlogBase + 3 * (n + 2)))) ++
-    strideWires (cb + 2 * n - 1) 1 (dim - (cb + 2 * n - 1))
 
 theorem core_wires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (hv : Values c dim n cl modulus dlogBase cb) (hn : 1 ≤ cb + 2 * n) (e : SExpr) :

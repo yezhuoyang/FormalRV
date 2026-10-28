@@ -47,7 +47,7 @@ theorem PLay.pow {v : String → Nat} (h : PLay v) :
 theorem pp_family (v : String → Nat) (h : PLay v)
     {I : Type} (S : Finset I) (a : I → ℂ) (f : I → Nat → Bool)
     (hz : ∀ i ∈ S, ∀ j < 2 ^ (2 * v "w3"), f i (v "ppBase" + j) = false) :
-    c_eval (.useq (HoareUnloop3TopLowering.ppLCmd v) (HoareUnloop3TopLowering.ppHCmd v))
+    c_eval (.useq (HoareUnloop3StepLowering.ppLCmd v) (HoareUnloop3StepLowering.ppHCmd v))
       (superOf (v "dim") S a f) =
       superOf (v "dim") S a (fun i ↦ productsLabel v (f i)) := by
   obtain ⟨hg1, hg2, hg3⟩ := h.pow
@@ -64,7 +64,7 @@ theorem pp_family (v : String → Nat) (h : PLay v)
     have hv := powerContext_values v ab pb 0
     exact HoareProductActionConsume.compute_on_action 0 pc pv hv h.w_pos hs hf S a g hp
       _ (HoareLeafContracts.powerProduct_block 0 pc pv hv)
-  rw [c_eval_useq, show c_eval (HoareUnloop3TopLowering.ppLCmd v) (superOf (v "dim") S a f) = _
+  rw [c_eval_useq, show c_eval (HoareUnloop3StepLowering.ppLCmd v) (superOf (v "dim") S a f) = _
     from one (v "addrBase") (v "ppBase") (by omega) (by omega) f
       (fun i hi j hj ↦ hz i hi j (by omega))]
   apply one (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3")
@@ -77,11 +77,11 @@ theorem pp_family (v : String → Nat) (h : PLay v)
 theorem pp_pair (v : String → Nat) (h : PLay v) (f g : Nat → Bool)
     (hf : ∀ j < 2 ^ (2 * v "w3"), f (v "ppBase" + j) = false)
     (hg : ∀ j < 2 ^ (2 * v "w3"), g (v "ppBase" + j) = false) :
-    c_eval (.useq (HoareUnloop3TopLowering.ppLCmd v) (HoareUnloop3TopLowering.ppHCmd v))
+    c_eval (.useq (HoareUnloop3StepLowering.ppLCmd v) (HoareUnloop3StepLowering.ppHCmd v))
       (outerOf (v "dim") f g) =
       outerOf (v "dim") (productsLabel v f) (productsLabel v g) := by
-  have hp := pair_of_two_family (evalLin (.useq (HoareUnloop3TopLowering.ppLCmd v)
-    (HoareUnloop3TopLowering.ppHCmd v))) LinearMap.id f g
+  have hp := pair_of_two_family (evalLin (.useq (HoareUnloop3StepLowering.ppLCmd v)
+    (HoareUnloop3StepLowering.ppHCmd v))) LinearMap.id f g
     id (productsLabel v) (fun _ ↦ 1) (fun β ↦ by
       have := pp_family v h Finset.univ β (fun z ↦ if z then g else f)
         (fun z _ j hj ↦ by cases z <;> simp [hf j hj, hg j hj])

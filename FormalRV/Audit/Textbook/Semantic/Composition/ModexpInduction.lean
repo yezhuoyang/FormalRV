@@ -61,28 +61,6 @@ open FormalRV.QParamSpec.CorpusShorRow.WorkBand
 
 /-! # §1  `Gate.shift` TRANSPORT — the two halves of `@ shift(m)` at the basis level -/
 
-theorem applyNat_shift_below (m : Nat) : ∀ (G : Gate) (f : Nat → Bool) (i : Nat), i < m →
-    Gate.applyNat (Gate.shift m G) f i = f i := by
-  intro G
-  induction G with
-  | I => intro f i _; rfl
-  | X q =>
-      intro f i hi
-      show update f (m + q) (!f (m + q)) i = f i
-      exact update_neq _ _ _ _ (by omega)
-  | CX a b =>
-      intro f i hi
-      show update f (m + b) (xor (f (m + b)) (f (m + a))) i = f i
-      exact update_neq _ _ _ _ (by omega)
-  | CCX a b c =>
-      intro f i hi
-      show update f (m + c) (xor (f (m + c)) (f (m + a) && f (m + b))) i = f i
-      exact update_neq _ _ _ _ (by omega)
-  | seq g1 g2 ih1 ih2 =>
-      intro f i hi
-      show Gate.applyNat (Gate.shift m g2) (Gate.applyNat (Gate.shift m g1) f) i = f i
-      rw [ih2 _ i hi, ih1 f i hi]
-
 theorem applyNat_shift_above (m : Nat) : ∀ (G : Gate) (f : Nat → Bool) (i : Nat),
     Gate.applyNat (Gate.shift m G) f (m + i) = Gate.applyNat G (fun j => f (m + j)) i := by
   intro G
@@ -162,7 +140,7 @@ theorem trip_mcpState (m bits N cst cstinv x u : Nat)
       = mcpState m bits x ((cst * u) % N) := by
   funext i
   by_cases hi : i < m
-  · rw [applyNat_shift_below m _ _ i hi, mcpState_below m bits x u i hi,
+  · rw [FormalRV.Arithmetic.Gate.applyNat_shift_at_lo m _ _ i hi, mcpState_below m bits x u i hi,
         mcpState_below m bits x ((cst * u) % N) i hi]
   · obtain ⟨d, rfl⟩ : ∃ d, i = m + d := ⟨i - m, by omega⟩
     rw [applyNat_shift_above, mcpState_restrict,
@@ -474,7 +452,6 @@ theorem work_band_clean_needs_no_invariant (m bits x u q : Nat) (hq : m + bits �
 
 end FormalRV.QParamSpec.CorpusShorRow.Modexp
 
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.applyNat_shift_below
 #print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.applyNat_shift_above
 #print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.mcpState_below
 #print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.mcpState_above

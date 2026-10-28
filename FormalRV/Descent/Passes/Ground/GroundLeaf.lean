@@ -19,7 +19,8 @@ namespace FormalRV.Descent.Passes
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM
-open FormalRV.QParamSpecPPM.ScopedPrimitiveSyntax (next next_eval axis_data axis_joint axis_anc)
+open FormalRV.QParamSpecPPM.ScopedPrimitiveSyntax (next next_eval axis_data axis_joint axis_anc
+  frame_inline)
 
 /-! ## One template, as an instruction list -/
 
@@ -123,10 +124,6 @@ theorem sc_measP (P P' : List PFactorS) (d : CSite) (h : axis am P = some P') :
     inlineAt genv (f + 1) base am (.measP P d) = some (.measP P' d, base, am) := by
   simp [inlineAt, h]
 
-theorem sc_frameP (P : List PFactorS) (hq : ∀ x ∈ P, x.reg = .q) :
-    inlineAt genv (f + 1) base am (.frameP P) = some (.frameP P, base, am) := by
-  simp [inlineAt, axis_data am P hq]
-
 theorem sc_condFrame (c : CSite) (P : List PFactorS) (hq : ∀ x ∈ P, x.reg = .q) :
     inlineAt genv (f + 2) base am (.cond c (.frameP P)) = some (.cond c (.frameP P), base, []) := by
   simp [inlineAt, axis_data am P hq, readsAnc_frameP_data hq]
@@ -178,7 +175,7 @@ theorem scopeL_quarter (genv : PPMGadgetEnv) (F bb : Nat) (am : AMap) (a m0 m1 :
   have e5 : inlineAt genv (F + 17) (.lit (bb + 1)) [] (.cond ⟨m1, .m⟩ (.frameP r.axis)) = _ :=
     sc_condFrame genv (F + 15) (.lit (bb + 1)) [] ⟨m1, .m⟩ r.axis hq
   have e6 : inlineAt genv (F + 17) (.lit (bb + 1)) [] (.frameP r.axis) = _ :=
-    sc_frameP genv (F + 16) (.lit (bb + 1)) [] r.axis hq
+    frame_inline genv (F + 16) (.lit (bb + 1)) [] r.axis hq
   cases hn : r.neg <;>
     simp only [NamedQuarterAllocation.instructions, hn, List.cons_append, List.nil_append,
       List.append_nil, if_true, if_false, Bool.false_eq_true, scopeL_cons genv _ _ e1,
@@ -201,7 +198,7 @@ theorem scopeL_tmpl (genv : PPMGadgetEnv) (F bb : Nat) (am : AMap) (a b c : GExp
       ScopedPrimitiveRotation.nextMap, hz]
   · rfl
   · have e : inlineAt genv (F + 17) (.lit bb) am (.frameP r.axis) = _ :=
-      sc_frameP genv (F + 16) (.lit bb) am r.axis hq
+      frame_inline genv (F + 16) (.lit bb) am r.axis hq
     simp only [scopeL_cons genv _ _ e, scopeL_nil, Option.map_some, Nat.add_zero]
   · exact scopeL_quarter genv F bb am a (m 0) (m 1) r hq
   · have e1 : inlineAt genv (F + 17) (.lit bb) am (.prepMagic .tState a) =

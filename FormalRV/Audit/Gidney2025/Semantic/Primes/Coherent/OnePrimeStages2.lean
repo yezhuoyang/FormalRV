@@ -65,7 +65,8 @@ theorem stage_local_branch {dim : Nat} {ι κ : Type} (W B R N : List Nat)
   have hcongr (f g : Nat → Bool) (hf : Adm f) (hg : Adm g) :
       outerOf dim f g = outerOf dim (Lin (bitWord f dim) (words f))
         (Lin (bitWord g dim) (words g)) :=
-    outerOf_congr_below dim _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm) (fun q hq ↦ (hg.2 q hq).symm)
+    HoareUnloop3Coherent.outerOf_congr (dim := dim) _ _ _ _
+      (fun q hq ↦ (hf.2 q hq).symm) (fun q hq ↦ (hg.2 q hq).symm)
   exact HoareLoop3Coherent.stage_branch W B R N hW hB hR hN hWB hWR hNB hNR T amp lab rho I Adm
     hAdm hlab C (fun k f ↦ κw k (words f)) (fun k f ↦ Lout k (bitWord f dim) (words f))
     (fun k f _ w hw ↦ local_spect Reg words (Lout k) (hout_sp k) f w (hB w hw) (hBreg w hw))
@@ -170,7 +171,7 @@ theorem stage_local_keyed {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : �
             (Lout (keyL W g) (bitWord g dim) (words g)))
       rw [show outerOf dim f g = outerOf dim (Lin (keyL W f) (bitWord f dim) (words f))
           (Lin (keyL W g) (bitWord g dim) (words g)) from
-        outerOf_congr_below dim _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm)
+        HoareUnloop3Coherent.outerOf_congr (dim := dim) _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm)
           (fun q hq ↦ (hg.2 q hq).symm), hkf, hkg, forgetRest_append, forgetRest_append,
         hpair m hm _ (bitWord_lt _ _) _ hf.1 _ (bitWord_lt _ _) _ hg.1])
   exact FormalRV.Audit.Gidney2025.HoareLoop3Coherent.brInv_congr I1 hW

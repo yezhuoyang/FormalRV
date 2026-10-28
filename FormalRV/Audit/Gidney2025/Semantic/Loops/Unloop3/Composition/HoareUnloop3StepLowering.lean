@@ -27,6 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_X toBaseCom_H
   toBaseCom_CX toBaseCom_measure toBaseCom_cif)
 open ResourceProof (gGadgets u3StepBody gUnloop3Step_defines)
+open HoareLoop3CopyContract (copyC)
 
 /-! ## §1 The parsed body, statement by statement -/
 
@@ -129,8 +130,6 @@ def lookupValues (v : String → Nat) (tOff cb : Nat) : String → Nat
   | "cb" => cb
   | s => v s
 
-noncomputable def copyCmd (v : String → Nat) (high : Bool) : BaseCom (v "dim") :=
-  HoareCascadeContract.command (HoareLoop3CopyContract.values v high)
 noncomputable def lookupCmd (v : String → Nat) (aenv : ArrEnv) (tOff cb : Nat) :
     BaseCom (v "dim") :=
   HoareLookupContract.command (lookupValues v tOff cb) (arrAt aenv "Tanf")
@@ -196,13 +195,13 @@ noncomputable def relHCmd (v : String → Nat) : BaseCom (v "dim") :=
 /-- the whole lowered step, in the source's own right-nested order -/
 noncomputable def command (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) :
     BaseCom (v "dim") :=
-  .useq (copyCmd v true) (.useq (copyCmd v false)
+  .useq (copyC v true) (.useq (copyC v false)
     (.useq (lookupCmd v aenv (v "tOff") (v "cb")) (.useq (subCmd v) (.useq (mx1Cmd v)
     (.useq (cxCmd v) (.useq (condAddCmd v) (.useq (hCmd v) (.useq (meas1Cmd v)
     (.useq (fix1Cmd v) (.useq (fix1Cmd v) (.useq (fixPCmd v) (.useq (meas2Cmd v)
     (.useq (fix2Cmd v) (.useq (condCmd v aenv) (.useq (ppLCmd v) (.useq (ppHCmd v)
     (.useq (phaseACmd v tb) (.useq (phaseBCmd v tb) (.useq (relLCmd v) (.useq (relHCmd v)
-    (.useq (copyCmd v false) (copyCmd v true))))))))))))))))))))))
+    (.useq (copyC v false) (copyC v true))))))))))))))))))))))
 
 /-! ## §3 Evaluation of the substituted expressions -/
 
@@ -254,13 +253,13 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
       aenv (v "dim") env 0 = some (command v aenv tb) := by
   have copyD (H : Nat) :
       (elabAt gGadgets aenv (H + 3) env (cxD.substE (substitution v))).toBaseCom
-        aenv (v "dim") env 0 = some (copyCmd v true) := by
+        aenv (v "dim") env 0 = some (copyC v true) := by
     simp only [cxD, Circ.substE]
     apply HoareCascadeContract.call_lower H (HoareLoop3CopyContract.values v true)
     simp [wE, abE, HoareLoop3CopyContract.values, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
   have copyR (H : Nat) :
       (elabAt gGadgets aenv (H + 3) env (cxR.substE (substitution v))).toBaseCom
-        aenv (v "dim") env 0 = some (copyCmd v false) := by
+        aenv (v "dim") env 0 = some (copyC v false) := by
     simp only [cxR, Circ.substE]
     apply HoareCascadeContract.call_lower H (HoareLoop3CopyContract.values v false)
     simp [wE, abE, HoareLoop3CopyContract.values, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]

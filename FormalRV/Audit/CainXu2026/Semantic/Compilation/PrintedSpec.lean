@@ -308,11 +308,6 @@ theorem artifact_checked
   rw [hLp, hTp] at h
   exact h
 
-/-- The value of the printed `2 * L`. -/
-theorem twice_value (de : DefEnv) (F : Nat) (c : Ctx) (x : SExpr) :
-    (SExpr.evalF de F c (.mul (.lit 2) x)).re = 2 * (SExpr.evalF de F c x).re := by
-  simp [SExpr.evalF]
-
 /-- **`CainXu2026.qppm` meets its own printed `spec program:` row on a machine with
 located logical errors**, as parsed from the file.
 

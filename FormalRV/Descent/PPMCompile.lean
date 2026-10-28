@@ -101,16 +101,7 @@ open FormalRV.Arithmetic
 open FormalRV.Resource (width)
 
 
-/-! ## §0. `gateShift` algebra (needed for `embed`). -/
-
-theorem gateShift_gateShift (o p : Nat) : ∀ g : Gate,
-    gateShift o (gateShift p g) = gateShift (o + p) g := by
-  intro g; induction g with
-  | I => rfl
-  | X q => simp [gateShift, Nat.add_assoc]
-  | CX a b => simp [gateShift, Nat.add_assoc]
-  | CCX a b c => simp [gateShift, Nat.add_assoc]
-  | seq g h ih1 ih2 => simp [gateShift, ih1, ih2]
+/-! ## §0. `gateShift` algebra (needed for `embed`): `gateShift_gateShift` is in `GateLang`. -/
 
 /-- Compiling a shifted `seq` distributes: this is what makes the loop cases work. -/
 theorem gateRots_shift_seq (off : Nat) (g h : Gate) :

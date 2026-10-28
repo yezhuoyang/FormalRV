@@ -18,14 +18,7 @@ open ReservationTraversal (Windows)
 open GuardedExecutionSimulation (reservations)
 open GuardedTargetExecution (Action atoms)
 open GuardedPreparationCursor (Cursor)
-
-theorem reservations_attach (first second : Action) :
-    reservations (TargetContinuation.attach first second) =
-      reservations first + reservations second := by
-  induction first with
-  | skip => simp [TargetContinuation.attach, reservations]
-  | atom | guard => rfl
-  | seq a b ia ib => simp [TargetContinuation.attach, reservations, ib, Nat.add_assoc]
+open HierarchicalLowering (reservations_attach)
 
 theorem sequence_reserved (d : ScopedSequenceRecords.Lowered cfg depth before source output)
     (env : Environment) (offset : ProgramRelocation.Offsets) (above : Nat) :
@@ -142,7 +135,6 @@ theorem Lowered.resources (d : Lowered cfg depth before source output)
           fun pair member ↦ (old.recordFloor pair member).trans growth.2.1,
           fun pair member ↦ (old.syndromeFloor pair member).trans growth.2.2.1, old.names⟩
 
-#verify_clean reservations_attach
 #verify_clean sequence_reserved
 #verify_clean Lowered.reserved
 #verify_clean Lowered.windows

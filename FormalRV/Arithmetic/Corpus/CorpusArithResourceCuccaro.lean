@@ -738,7 +738,7 @@ compositions.  Its §19 pins the parametric costs at concrete points against the
 No private head-first cost induction is written here: `CorpusArithResourceSmall.cost_unrollHead_const`
 is that rule, and a second one would duplicate it.  A descending loop needs no rule of its own,
 since `ExE.unrollDown_eq_unrollAsc_rev` collapses it onto the ascending one (§2, §3), but there is
-no such collapse for `unrollHead` (`ExE.forRangeH_elaborates_differently`).
+no such collapse for `unrollHead` (`Elab.unrollAsc_ne_unrollHead`).
 
   | gadget                     | body                                             |
   |----------------------------|--------------------------------------------------|

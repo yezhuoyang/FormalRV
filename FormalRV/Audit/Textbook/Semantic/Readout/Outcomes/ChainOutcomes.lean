@@ -33,6 +33,8 @@ Fuel: the spec side is read at a GENERAL fuel `Fs` with two lower bounds (`bits 
 `RowClose.shProgC_elab_split`.
 -/
 
+open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
+
 namespace FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 
 open FormalRV.Shor.Program.GateLang
@@ -285,11 +287,11 @@ private theorem castList_eq_map (l : List ℕ) :
 `(k + 1)! ≤ N`, the product being `(k + 1)!`. -/
 theorem shBound_re (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
     (hN : SExpr.evalF de F c (SExpr.var "N") = (N : ℂ)) :
-    (SExpr.evalF de F c shBound).re = 4 / (Real.pi ^ 2 * (invFact N : ℝ)) := by
+    (SExpr.evalF de F c vanillaShorBound).re = 4 / (Real.pi ^ 2 * (invFact N : ℝ)) := by
   have hN' : c.lookupVar "N" = (N : ℂ) := by simpa only [SExpr.evalF] using hN
-  have hcx : SExpr.evalF de F c shBound
+  have hcx : SExpr.evalF de F c vanillaShorBound
       = (((4 / (Real.pi ^ 2 * (invFact N : ℝ)) : ℝ)) : ℂ) := by
-    simp only [shBound, SExpr.evalF, hN', toI_natCast, toN_natCast, zpow_natCast,
+    simp only [vanillaShorBound, SExpr.evalF, hN', toI_natCast, toN_natCast, zpow_natCast,
       lookupVar_withVar_shadows, lookupVar_withVar_ne' _ "k" "N" _ (by decide), cmpHolds,
       Complex.natCast_re, decide_eq_true_eq, castList_eq_map, List.foldl_map,
       toN_natCast_add_one, foldl_mul_succ, Nat.cast_le]
@@ -501,7 +503,7 @@ theorem vanillaShor_outcomes_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ct
             [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
     specOutcomesOf shShorReq shDefs Fs c dim C := by
   refine vanillaShor_outcomes_row_of_bound shDefs Fs c dim C m bits N aa ainv rec G
-    { ket := .w shAssW } shPred shBound _ sh_assumes sh_outcomes_pin
+    { ket := .w shAssW } shPred vanillaShorBound _ sh_assumes sh_outcomes_pin
     (fun j => shBound_re shDefs Fs _ N (G.gN _)) ?_
   intro j hjN hg
   have hbasic := shAnt_decode shDefs Fs c m bits N aa ainv rec dim j G (by omega) hg

@@ -16,7 +16,7 @@ set_option maxHeartbeats 1000000
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Value
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open ResourceProof (gDefs evalF_iteCmp_any)
+open ResourceProof (gDefs)
 open HoareDlogValues HoareLoop1Lookup HoareDlogTables
 
 def windowSum (T : Tables) (j p W1 D w i y : Nat) : Nat :=

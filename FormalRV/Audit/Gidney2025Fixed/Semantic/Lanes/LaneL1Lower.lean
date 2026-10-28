@@ -15,6 +15,8 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
+open FormalRV.Contract.CircIR (eval_var_here)
+
 open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
@@ -69,10 +71,6 @@ theorem var_cons (s t : String) (x : Nat) (env : VarEnv) (aenv : ArrEnv) (h : t 
     (GExpr.var s).eval ((t, x) :: env) aenv = (GExpr.var s).eval env aenv := by
   have hb : (t == s) = false := by simpa using h
   simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?, hb]
-
-theorem var_head (s : String) (x : Nat) (env : VarEnv) (aenv : ArrEnv) :
-    (GExpr.var s).eval ((s, x) :: env) aenv = x := by
-  simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?]
 
 /-- the vent's `Z` row for readout bit `b` -/
 noncomputable def zRowL (dim : Nat) (aenv : ArrEnv) (tO j pp w1 b : Nat) : BaseCom dim :=
@@ -129,10 +127,10 @@ theorem zrowL_lower (G dim : Nat) (aenv : ArrEnv) (env venv : VarEnv) (tO j pp w
       2 ^ w1 := by
     show 2 ^ ((GExpr.var "w1").eval env aenv) - 0 = _
     rw [hw, Nat.sub_zero]
-  rw [hcnt, zRowL, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hcnt, zRowL, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ (2 ^ w1) (fun S _ ↦ ?_)
   exact zcellL_lower G dim aenv _ venv tO j pp w1 b S
-    (by rw [var_head]; show 0 + S = S; exact Nat.zero_add S)
+    (by rw [eval_var_here]; show 0 + S = S; exact Nat.zero_add S)
     (by rw [var_cons _ _ _ _ _ (by decide)]; exact hb)
     (by rw [var_cons _ _ _ _ _ (by decide)]; exact hw)
 
@@ -145,18 +143,18 @@ theorem l1Vent_lower (G dim : Nat) (aenv : ArrEnv) (env venv : VarEnv) (j pp tO 
   have hcnt : (GExpr.var "D").eval env aenv - (GExpr.lit 0).eval env aenv = D := by
     show (GExpr.var "D").eval env aenv - 0 = _
     rw [hD, Nat.sub_zero]
-  rw [hcnt, ventL, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hcnt, ventL, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ D (fun b _ ↦ ?_)
   have hrec : (GExpr.add (.sub (.add (.lit cb) (.var "D")) (.lit 1)) (.var "b")).eval
       (("b", (GExpr.lit 0).eval env aenv + b) :: env) aenv = cb + (D - 1) + b := by
     show cb + (GExpr.var "D").eval (("b", 0 + b) :: env) aenv - 1 +
       (GExpr.var "b").eval (("b", 0 + b) :: env) aenv = _
-    rw [var_cons _ _ _ _ _ (by decide), hD, var_head]
+    rw [var_cons _ _ _ _ _ (by decide), hD, eval_var_here]
     omega
   rw [elab_cif, hrec, show (GExpr.lit 0).eval env aenv + b = b by
     show 0 + b = b; exact Nat.zero_add b]
   exact toBaseCom_cif aenv dim venv _ _ _ (zrowL_lower G dim aenv _ venv tO j pp w1 b
-    (by rw [var_cons _ _ _ _ _ (by decide)]; exact hw) (by rw [var_head]))
+    (by rw [var_cons _ _ _ _ _ (by decide)]; exact hw) (by rw [eval_var_here]))
 
 /-- the lane window core's command at literal arguments -/
 noncomputable def l1Com (dim : Nat) (aenv : ArrEnv) (j dl ad pp tO cb w1 D : Nat) : BaseCom dim :=

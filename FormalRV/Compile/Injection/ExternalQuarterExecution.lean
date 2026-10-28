@@ -68,8 +68,8 @@ theorem positive_quantum {width : Nat} (A B C : Density (Fin (2 ^ width)))
         (conjBy (projHalf B b) (conjBy (projHalf A a) (conjBy W ρ)))) := by
   cases a <;> cases b <;>
     simp [branch, gate, measuredState, EncodingIsometry.encodeDensity,
-      conjBy, PreparationPositivity.projector_hermitian A hA,
-      PreparationPositivity.projector_hermitian B hB]
+      conjBy, FormalRV.PauliRotation.projHalf_hermitian A hA,
+      FormalRV.PauliRotation.projHalf_hermitian B hB]
 
 theorem positive_channel {width : Nat} (A B C W : Density (Fin (2 ^ width)))
     (hAh : A.conjTranspose = A) (hBh : B.conjTranspose = B)

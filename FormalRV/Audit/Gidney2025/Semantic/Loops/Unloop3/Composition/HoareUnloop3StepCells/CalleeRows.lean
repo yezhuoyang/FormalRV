@@ -11,6 +11,8 @@ consumed on the mixed subtraction output, and the actual calls composed through 
 (`mx_readout_after_lookup`, `mx_readout_after_copies`).
 -/
 
+open FormalRV.Audit.Gidney2025.HoareLoop3CopyContract (copyC)
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 4000000
@@ -59,7 +61,7 @@ amplitude: the target half of the address is XORed with the window -/
 theorem copy_cells (v : String → Nat) (h : Layout v) (c : Ctx) (high : Bool) (x y : Nat)
     (hx : x < 2 ^ v "w3") (hy : y < 2 ^ v "w3") :
     Triple (satCells (v "dim") (HoareCascadeCells.cells (HoareLoop3CopyContract.values v high) x y))
-      (copyCmd v high)
+      (copyC v high)
       (satCells (v "dim") (HoareCascadeCells.cells (HoareLoop3CopyContract.values v high) x
         (xorNN (v "w3") y x))) := by
   have hb := HoareCascadeContract.block 0 c (HoareLoop3CopyContract.values v high)
@@ -1047,7 +1049,7 @@ theorem mx_readout_after_copies (F : Nat) (c : Ctx) (v : String → Nat) (h : La
       (AnfFold.anfFoldN (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1)
         (v "tOff") addr (2 ^ (2 * v "w3")))
     let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (release v + v "ell"))
-    let initialCalls : BaseCom (v "dim") := .useq (copyCmd v true) (.useq (copyCmd v false)
+    let initialCalls : BaseCom (v "dim") := .useq (copyC v true) (.useq (copyC v false)
       (.useq (lookupCmd v aenv (v "tOff") (v "cb")) (subCmd v)))
     let rho := c_eval initialCalls (superOf (v "dim") S a lab)
     let beta : Nat → ℂ := fun z ↦ (outputTable (mxAddress v z) : ℂ)
@@ -1097,7 +1099,7 @@ theorem mx_readout_after_copies (F : Nat) (c : Ctx) (v : String → Nat) (h : La
       exact hz k hk
   have hc := HoareLoop3CoherentCopies.copies F c v (cascade_geometry v h) S a lab
     (fun high ↦ HoareCascadeContract.block F c (HoareLoop3CopyContract.values v high))
-  change c_eval (.useq (copyCmd v true) (copyCmd v false))
+  change c_eval (.useq (copyC v true) (copyC v false))
     (superOf (v "dim") S a lab) = superOf (v "dim") S a copied at hc
   rw [c_eval_useq] at hc
   have hr := mx_readout_after_lookup F c v h hv aenv ht S a copied (fun _ ↦ 0)

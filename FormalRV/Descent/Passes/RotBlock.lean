@@ -28,7 +28,7 @@ open FormalRV.QParamSpecPPM.SymbolicPauliExchange (DataAxis wire)
 open FormalRV.QParamSpecPPM.GateDictionary (pauliMatrix rotSym_axis_dictionary)
 open FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.RegionComposition (pool mem_pool)
-open FormalRV.QParamPPM.GenericQuarterChannel (CommutesAt)
+open FormalRV.QParamPPM.GenericQuarterChannel (CommutesAt commutesAt_one)
 open FormalRV.PauliRotation (rotOf rotOf_cancel)
 open Matrix
 open scoped ComplexOrder

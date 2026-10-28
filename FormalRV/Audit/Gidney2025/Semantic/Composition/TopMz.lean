@@ -168,7 +168,7 @@ theorem mz_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < v "dim")
     rw [star_one, mul_one, one_smul]
     have hfg : outerOf (v "dim") f g = outerOf (v "dim") (lin v (railW v f) (bitWord f (v "dim")))
         (lin v (railW v g) (bitWord g (v "dim"))) :=
-      OnePrimeFramed.outerOf_congr_below _ _ _ _ _
+      HoareUnloop3Coherent.outerOf_congr _ _ _ _
         (fun q hq ↦ (lin_agree v hg f hf q hq).symm) (fun q hq ↦ (lin_agree v hg g hg' q hq).symm)
     have hx : railW v f < 2 ^ v "W" := bitWord_lt _ _
     have hx' : railW v g < 2 ^ v "W" := bitWord_lt _ _

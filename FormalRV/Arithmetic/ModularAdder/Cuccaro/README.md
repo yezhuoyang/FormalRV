@@ -13,6 +13,6 @@ The register layout and arithmetic preconditions are part of the theorem, not op
 These links point to the current source files; theorem hypotheses and proof
 status are stated there.
 
-- [Correctness.lean](Correctness.lean)
+- [Correctness](../../Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean) (`sqir_style_controlledModAddConst_gate_clean`; the uncontrolled `sqir_style_modAddConst_clean_gate_clean` is in [CleanIdentityAndTotalTheorem.lean](../../Cuccaro/CuccaroSQIRDirtyFlag/CuccaroCleanModularAddCorrectness/CleanIdentityAndTotalTheorem.lean))
 - [Resource.lean](Resource.lean)
 - [T-counts](../../Cuccaro/CuccaroVariantsResource.lean) (`tcount_sqir_style_modAddConst_clean_gate`, `tcount_sqir_style_controlledModAddConst_gate`)

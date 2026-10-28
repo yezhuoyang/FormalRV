@@ -221,8 +221,6 @@ theorem pLevel_tree_step (n qb st qx s b z : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     · rw [hw q hw', testBit_setRegN, if_neg hq]
 
 theorem sel_zero (hi lo : Nat) : sel 0 hi lo = lo := if_neg (by decide)
-theorem sel_one' (hi lo : Nat) : sel 1 hi lo = hi := if_pos rfl
-
 /-- `m` ascending levels build tree `m` on the zeroed `qx` band -/
 theorem pRounds_fold (n qb st qx z : Nat) (hst : 0 < st)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v) :
@@ -258,7 +256,7 @@ theorem pRoundsInv_fold (n qb st qx z : Nat) (hst : 0 < st)
     | zero => exact ih
     | succ t =>
       have h := pLevel_tree_step n qb st qx (t + 1) 1 z hst (by omega) hbx
-      simp only [sel_one', Nat.add_sub_cancel] at h
+      simp only [QclaPLevelRow.sel_one, Nat.add_sub_cancel] at h
       simp only [Nat.add_sub_cancel] at ih ⊢
       show List.foldl _ (pLevelWN n qb st qx t
         (setRegN z qx n (pTreeWordN (t + 1) n (getRegSN z qb st n)))) _ = _
@@ -669,7 +667,7 @@ theorem gRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg + 1 →
     | succ t =>
       have h := gLevel_frame_step n lg qb st qz qx (t + 1) 1 z hst (by omega) (by omega)
         hbz hbx hxz _ gv rfl
-      simp only [sel_one', Nat.add_sub_cancel] at h
+      simp only [QclaPLevelRow.sel_one, Nat.add_sub_cancel] at h
       have ih' := ih (by omega)
       simp only [Nat.add_sub_cancel] at ih' ⊢
       show List.foldl _ (gLevelWN n qb st qz qx t
@@ -706,7 +704,7 @@ theorem cRoundsInv_fold (gv : Nat) : ∀ m, m ≤ lg →
     intro hm
     rw [foldWord_succ, ih (by omega)]
     have h := cLevel_frame_step n lg qb st qz qx m 1 z hst (by omega) hbz hbx hxz _ gv rfl
-    simp only [sel_one'] at h
+    simp only [QclaPLevelRow.sel_one] at h
     exact h
 
 end Folds

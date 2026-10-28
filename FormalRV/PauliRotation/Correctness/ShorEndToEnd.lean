@@ -20,7 +20,7 @@ Block matrices are kept scalar-free (the H layer uses the unnormalized `Z + X`),
 rotation phase is collected in the one global phase. The oracle is any Gate-IR circuit within the width
 (`opsOK`, `width ≤ n`); the controlled-powers wiring belongs to the QPE side. The banded IQFT keeps only each
 target's adjacent controlled-S†; the error of the dropped rotations is not bounded here but in
-`FormalRV/QFT/AQFTCompile.lean` (`compileLadder_error_budget`).
+`FormalRV/Core/ApproxQFT.lean` (`aqft_ladder_error_budget`).
 -/
 
 namespace FormalRV.PauliRotation

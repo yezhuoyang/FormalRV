@@ -43,10 +43,6 @@ variable {dc lw k : Nat}
 
 /-! ## Results of runs -/
 
-theorem follow_pure_ccz {α : Type*} (s : State α) (f : Step α) : follow (pureStep s) f = f s := by
-  simp only [pureStep, follow, collect]
-  cases f s <;> simp
-
 theorem collect_append_ccz {α : Type*} (f : Step α) :
     ∀ (L₁ L₂ : List (State α)), collect f (L₁ ++ L₂) =
       match collect f L₁ with
@@ -418,7 +414,7 @@ theorem runGItems_tItems (ctx : VContext) (ops : List Operand) (words : List Wor
     obtain ⟨x, z⟩ := p
     cases x with
     | false =>
-        simp only [Bool.false_eq_true, if_false, follow_pure_ccz, List.flatMap_cons,
+        simp only [Bool.false_eq_true, if_false, pureStep_follow, List.flatMap_cons,
           List.flatMap_nil, List.append_nil]
         rw [runGItems_trail ctx ops words u n rest hops ha hq hn hn01]
         rfl

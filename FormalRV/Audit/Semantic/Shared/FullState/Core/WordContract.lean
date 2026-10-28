@@ -513,6 +513,10 @@ theorem testBit_getRegSN (z base stride n i : Nat) :
     rw [h] at this
     simpa using this
 
+theorem getRegSN_lt (z base st n : Nat) : getRegSN z base st n < 2 ^ n := by
+  have := maskN_lt n 0 1 (fun i ↦ bitN z (base + st * i)) Nat.one_pos (fun _ ↦ bitN_lt_two _ _)
+  simpa [getRegSN] using this
+
 /-- `xorRegS(z, base, stride, n, v) = z ⊕ Σ i < n . bit(v, i)*2^(base + stride*i)` -/
 def xorRegSN (z base stride n v : Nat) : Nat := Nat.xor z (maskN n base stride (fun i ↦ bitN v i))
 

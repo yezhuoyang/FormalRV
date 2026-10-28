@@ -37,17 +37,11 @@ open FormalRV.Shor.Program.GateLang
 
 /-! §A  The post-processor at outcome `0`. -/
 
-theorem cf_aux_den_zero (n o p_prev p_curr q_prev q_curr : Nat) :
-    FormalRV.SQIRPort.cf_aux n o 0 p_prev p_curr q_prev q_curr = (p_curr, q_curr) := by
-  cases n with
-  | zero => rfl
-  | succ k => rfl
-
 theorem ofPostStep_at_zero (step m : Nat) :
     FormalRV.SQIRPort.OF_post_step step 0 m = 1 := by
   unfold FormalRV.SQIRPort.OF_post_step FormalRV.SQIRPort.ContinuedFraction
   rw [FormalRV.SQIRPort.cf_aux_succ_pos _ _ _ _ _ _ _ (by positivity : 0 < 2 ^ m)]
-  simp [cf_aux_den_zero]
+  simp [FormalRV.SQIRPort.cf_aux_terminate]
 
 theorem ofPost'_at_zero_trivial (a N m : Nat) (ha : a % N = 1) :
     ∀ k, FormalRV.SQIRPort.OF_post' (k + 1) a N 0 m = 1 := by

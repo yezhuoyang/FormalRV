@@ -30,7 +30,7 @@ namespace FormalRV.Audit.Gidney2025.OutcomesChain
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
-open FormalRV.Audit.TrivialFails (g25Pred g25Base2 g25_cBands_are_mx_and_my)
+open FormalRV.Audit.Gidney2025.TopFramed (tPred tBase2 t_cBands)
 
 qparmspec_def gApproxModexpReq from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gApproxModexp"
@@ -68,13 +68,13 @@ This follows from its actual parsed bands, without assuming any circuit outcome.
 theorem first_record_base_below_window (F : Nat) (c : Ctx) (cbn mxv : Nat)
     (hcb : SExpr.evalF gDefs (F + 2) c (.var "cb") = (cbn : ℂ))
     (hmx : SExpr.evalF gDefs (F + 2) c (.var "mx") = (mxv : ℂ))
-    (hpos : 0 < mxv) : cbn < eventWidth gDefs (F + 2) c g25Pred := by
+    (hpos : 0 < mxv) : cbn < eventWidth gDefs (F + 2) c tPred := by
   have hend : toN (SExpr.evalF gDefs (F + 2) c (.add (.var "cb") (.var "mx"))) = cbn + mxv := by
     rw [evalF_add_any, hcb, hmx, ← Nat.cast_add, toN_natCast]
-  have hmem : (SExpr.var "cb", .add (.var "cb") (.var "mx")) ∈ g25Pred.cBands := by
-    rw [g25_cBands_are_mx_and_my]
+  have hmem : (SExpr.var "cb", .add (.var "cb") (.var "mx")) ∈ tPred.cBands := by
+    rw [t_cBands]
     simp
-  have hle := le_eventWidth_of_mem gDefs (F + 2) c g25Pred
+  have hle := le_eventWidth_of_mem gDefs (F + 2) c tPred
     (.var "cb", .add (.var "cb") (.var "mx")) hmem
   rw [hend] at hle
   omega
@@ -83,13 +83,13 @@ noncomputable def probeCtx : Ctx :=
   { vars := [("cb", (8 : ℂ)), ("mx", (3 : ℂ)), ("my", (1 : ℂ)), ("gradBits", (2 : ℂ))] }
 
 /-- The two parsed band extents are 11 and 14; the old reader incorrectly returned 3. -/
-theorem probe_eventWidth (F : Nat) : eventWidth gDefs F probeCtx g25Pred = 14 := by
+theorem probe_eventWidth (F : Nat) : eventWidth gDefs F probeCtx tPred = 14 := by
   have hb1 : toN (SExpr.evalF gDefs F probeCtx (.add (.var "cb") (.var "mx"))) = 11 := by
     simp [SExpr.evalF, Ctx.lookupVar, probeCtx, toN, toI] <;> decide
-  have hb2 : toN (SExpr.evalF gDefs F probeCtx (g25Base2.add (.var "my"))) = 14 := by
-    simp [SExpr.evalF, Ctx.lookupVar, probeCtx, g25Base2, toN, toI] <;> norm_num <;> decide
-  show (g25Pred.cBands.map (fun b => toN (SExpr.evalF gDefs F probeCtx b.2))).foldl Nat.max 0 = 14
-  rw [g25_cBands_are_mx_and_my]
+  have hb2 : toN (SExpr.evalF gDefs F probeCtx (tBase2.add (.var "my"))) = 14 := by
+    simp [SExpr.evalF, Ctx.lookupVar, probeCtx, tBase2, toN, toI] <;> norm_num <;> decide
+  show (tPred.cBands.map (fun b => toN (SExpr.evalF gDefs F probeCtx b.2))).foldl Nat.max 0 = 14
+  rw [t_cBands]
   simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil, hb1, hb2] <;> decide
 
 #verify_clean callees_name_their_units
@@ -105,7 +105,7 @@ open FormalRV.Framework FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
-open FormalRV.Audit.TrivialFails (g25Band1 g25Band2)
+open FormalRV.Audit.Gidney2025.TopFramed (tBand1 tBand2)
 
 /-- The decoder of `gQftMeasure`'s `ensures` (the word `wordRev(w, r)` it leaves on the data
 wires) is the existing finite-width bit reversal of the record word. -/
@@ -123,7 +123,7 @@ theorem readout_reverse_eq (Q : HoareQftMeasureState.Inst) :
 private theorem second_base_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hx : 1 ≤ v "mx") (hg : 1 ≤ v "gradBits") :
-    SExpr.evalF gDefs F c g25Base2 =
+    SExpr.evalF gDefs F c tBase2 =
       ((v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) : Nat) : ℂ) := by
   apply evalF_add_nat
   · exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
@@ -138,9 +138,9 @@ private theorem second_base_value (F : Nat) (c : Ctx) (v : String → Nat)
 theorem source_words_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hx : 1 ≤ v "mx") (hg : 1 ≤ v "gradBits") :
-    SExpr.evalF gDefs F c g25Band1 =
+    SExpr.evalF gDefs F c tBand1 =
       (bitWord (fun j ↦ c.regs (v "cb" + j)) (v "mx") : ℂ) ∧
-    SExpr.evalF gDefs F c g25Band2 =
+    SExpr.evalF gDefs F c tBand2 =
       (bitWord (fun j ↦ c.regs
         (v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + j)) (v "my") : ℂ) := by
   have base2 := second_base_value F c v hv hx hg
@@ -154,7 +154,7 @@ with the first word nonzero. -/
 theorem source_event_iff (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hm : 2 ≤ v "mx" - v "my") (hg : 1 ≤ v "gradBits") :
-    SProp'.holds gDefs (F + 3) c g25Pred ↔
+    SProp'.holds gDefs (F + 3) c tPred ↔
       EHGoodPair (v "mx" - v "my") (v "my") (v "ehLogD")
         (bitWord (fun j ↦ c.regs (v "cb" + j)) (v "mx"))
         (bitWord (fun j ↦ c.regs
@@ -165,7 +165,7 @@ theorem source_event_iff (F : Nat) (c : Ctx) (v : String → Nat)
   have words := source_words_value (F + 2) c v hv hx hg
   have words' := source_words_value (F + 3) c v hv hx hg
   exact holds_nonzeroGoodPairTest_iff gDefs (F + 2) c "u" "nMod" (by decide)
-    (.sub (.var "mx") (.var "my")) (.var "my") (.var "ehLogD") g25Band1 g25Band2
+    (.sub (.var "mx") (.var "my")) (.var "my") (.var "ehLogD") tBand1 tBand2
     _ _ _ _ _ hm rfl
     (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "mx"))
       (valN_var _ _ _ _ _ (hv "my")) hmxy)
@@ -231,14 +231,14 @@ theorem ideal_success_mass_ge_eighth (F : Nat) (c : Ctx) (v : String → Nat)
 theorem source_event_width (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hx : 1 ≤ v "mx") (hg : 1 ≤ v "gradBits") :
-    eventWidth gDefs F c g25Pred =
+    eventWidth gDefs F c tPred =
       v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + v "my" := by
   have h1 := valN_toN (evalF_add_nat gDefs F c _ _ _ _
     (valN_var _ _ _ _ _ (hv "cb")) (valN_var _ _ _ _ _ (hv "mx")))
   have h2 := valN_toN (evalF_add_nat gDefs F c _ _ _ _
     (second_base_value F c v hv hx hg) (valN_var _ _ _ _ _ (hv "my")))
   unfold eventWidth
-  rw [g25_cBands_are_mx_and_my]
+  rw [t_cBands]
   simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil, h1, h2]
   have hle : v "cb" + v "mx" ≤
       v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + v "my" := by omega
@@ -266,7 +266,7 @@ theorem source_outcome_iff (F dim : Nat) (c : Ctx) (v : String → Nat)
         then (ρ i i).re else 0 := by
   have hx : 1 ≤ v "mx" := by omega
   have width := source_event_width (F + 3) c v hv hx hg
-  have fit : c.recBase + eventWidth gDefs (F + 3) c g25Pred ≤ dim := by
+  have fit : c.recBase + eventWidth gDefs (F + 3) c tPred ≤ dim := by
     rw [width]
     omega
   unfold specOutcomes
@@ -274,7 +274,7 @@ theorem source_outcome_iff (F dim : Nat) (c : Ctx) (v : String → Nat)
   change _ ≤ (eventProb _ _ _ _ _ _).re ↔ _
   have hb := FormalRV.Audit.ShorSucceedsWithBoundedProbability.evalF_one_eighth
     gDefs (F + 3) c
-  rw [hb, eventProb_re_eq_selected_sum gDefs (F + 3) c dim ρ g25Pred fit]
+  rw [hb, eventProb_re_eq_selected_sum gDefs (F + 3) c dim ρ tPred fit]
   simp only [Finset.sum_filter]
   apply Iff.of_eq
   congr 1
@@ -282,11 +282,11 @@ theorem source_outcome_iff (F dim : Nat) (c : Ctx) (v : String → Nat)
   intro i _
   let bits := fun j ↦ nat_to_funbool dim i.val (c.recBase + j)
   let cc : Ctx := { c with regs := Nat.testBit (bitWord bits
-    (eventWidth gDefs (F + 3) c g25Pred)) }
+    (eventWidth gDefs (F + 3) c tPred)) }
   have he := source_event_iff F cc v hv hm hg
-  have hfirst := bitWord_subwindow bits (eventWidth gDefs (F + 3) c g25Pred)
+  have hfirst := bitWord_subwindow bits (eventWidth gDefs (F + 3) c tPred)
     (v "cb") (v "mx") (by rw [width]; omega)
-  have hsecond := bitWord_subwindow bits (eventWidth gDefs (F + 3) c g25Pred)
+  have hsecond := bitWord_subwindow bits (eventWidth gDefs (F + 3) c tPred)
     (v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1)) (v "my")
     (by rw [width])
   dsimp only [cc] at he

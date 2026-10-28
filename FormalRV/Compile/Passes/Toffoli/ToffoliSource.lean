@@ -573,16 +573,6 @@ theorem optW_negV (x : QV lw) : ∀ q : Option Quart,
   | some _ => rfl
   | none => rfl
 
-theorem qm_inv₂ : qm (FormalRV.BQCode.Pauli.Z).toMatrix true *
-    qm (FormalRV.BQCode.Pauli.Z).toMatrix false = 1 := by
-  rw [pauliZ_eq]
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;>
-    simp [Complex.I_sq] <;> ring
-
-theorem injQ_inv₂ (w : Fin lw) : injQ (zW w) true * injQ (zW w) false = 1 := by
-  rw [injQ_qm, injQ_qm, wireOp_mul_same, qm_inv₂, wireOp_one]
-
 /-- **The pattern’s operator is the program’s**, up to the phase `i`, for every pair of
 brackets: present ones cancel the program’s negative quarters. -/
 theorem toff_ops {ya yb yt : Fin lw} (hab : ya ≠ yb) (hat : ya ≠ yt) (hbt : yb ≠ yt)

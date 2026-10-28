@@ -109,11 +109,6 @@ theorem cascade_pairs (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v)
 
 /-! ### Machine words are family members -/
 
-theorem getRegSN_lt (w b s n : Nat) : getRegSN w b s n < 2 ^ n := by
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rw [testBit_getRegSN, decide_eq_false (by omega), Bool.false_and]
-
 /-- the family index of a machine word: the word itself as spectator, its control and target
 registers as the packed operand -/
 def keyOf (v : String → Nat) (w : Nat) : Gidney2025.HoareCascadeContract.Index :=

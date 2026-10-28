@@ -67,9 +67,6 @@ theorem pauli_third (k : PKind) :
   cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [pauliMatrix, nextKind, thirdKind, σx, σy, σz, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem pauli_herm (k : PKind) : (pauliMatrix k)ᴴ = pauliMatrix k :=
-  pauliMatrix_conjTranspose k
-
 variable {dim : Nat}
 
 /-! ## The pair of a request axis -/
@@ -82,7 +79,7 @@ noncomputable def mkPair (j : Nat) (hj : j < dim) (k : PKind) (R : Square dim)
   P := pad_u dim j (pauliMatrix k) * R
   Q := pad_u dim j (pauliMatrix (nextKind k))
   hP := hP
-  hQ := by rw [pad_u_conjTranspose, pauli_herm]
+  hQ := by rw [pad_u_conjTranspose, pauliMatrix_conjTranspose]
   PP := hPP
   QQ := by rw [pad_u_mul_pad_u, pauli_sq, pad_u_one hj]
   anti := by

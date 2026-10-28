@@ -4,6 +4,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop2.Composition.HoareLoop2Cohe
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop2.Composition.HoareUnloop2Coherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
 import FormalRV.QParamSpec.Hoare.LoweringEnv
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CallerLayout
 
 /-!
 # Lowering the second and third loop calls of `gOnePrime`
@@ -19,6 +20,8 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
+
+open HoareLoop3CallerLayout (parameters)
 
 open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
@@ -85,10 +88,6 @@ theorem unloop2_lower (F : Nat) (aenv : ArrEnv) (env : VarEnv) (dim D cl md db c
     ArrFreeLower.lower_congr gGadgets R2 R2_closed aenv [] _ env _ ⟨rfl, hn⟩ dim env 0]
   exact Unloop2Row.gUnloop2_lower dim D cl md db cb F hcl hclD env env
 
-/-- the third loop's parameters -/
-def params3 : List String := ["w3", "W3a", "W3b", "ell", "modulus", "dlogBase", "resBase",
-  "addrBase", "ppBase", "helpBase", "tOff", "recBase", "cb"]
-
 theorem zip_litS (l : List String) (w : String → Nat) :
     l.zip ((l.map w).map GExpr.lit) = EnvLower.litS (l.map (fun s ↦ (s, w s))) := by
   induction l with
@@ -111,27 +110,27 @@ theorem get_append_mem (β E1 E2 : VarEnv) (s : String) (hs : s ∈ β.map Prod.
 
 /-- the third loop's call lowers to its parent command -/
 theorem loop3_lower (G : Nat) (w : String → Nat) (aenv : ArrEnv) (env : VarEnv)
-    (args : List GExpr) (he : args.map (fun e ↦ e.eval env aenv) = params3.map w) :
+    (args : List GExpr) (he : args.map (fun e ↦ e.eval env aenv) = parameters.map w) :
     (elabAt gGadgets aenv (G + 53) env (.call "gLoop3" args .idM)).toBaseCom aenv (w "dim") env 0 =
       some (HoareLoop3A2ParentContract.command w aenv) := by
   obtain ⟨d, hd, hp, hb⟩ : ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop3" = some d ∧
-      d.params = params3 ∧ d.body = HoareLoop3A2ParentContract.statement := ⟨_, rfl, rfl, rfl⟩
+      d.params = parameters ∧ d.body = HoareLoop3A2ParentContract.statement := ⟨_, rfl, rfl, rfl⟩
   have hg : groundAfter gGadgets 52 d.body = true := by rw [hb]; decide
   obtain ⟨hc, hcalls⟩ := R3_closed "gLoop3" (by decide) d hd
   rw [hp] at hc
   have hz : d.params.zip (args.map (fun e ↦ GExpr.lit (e.eval env aenv))) =
       EnvLower.litS (HoareLoop3StepUse.parentEnv w) := by
-    rw [hp, show args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = (params3.map w).map GExpr.lit
+    rw [hp, show args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = (parameters.map w).map GExpr.lit
       by rw [← he, List.map_map]; rfl, zip_litS]
     rfl
   rw [elab_call_idM gGadgets aenv (G + 52) env hd args rfl, hz,
     elab_ge_of_groundAfter gGadgets aenv 52 env _ (groundAfter_substE gGadgets 52 _ _ hg)
       (by omega), FormalRV.QParam.elabAt_eq_instantiate,
-    EnvLower.bridge gGadgets R3 R3_closed aenv 52 env d.body params3 _ hg hc hcalls,
+    EnvLower.bridge gGadgets R3 R3_closed aenv 52 env d.body parameters _ hg hc hcalls,
     EnvLower.inst_env_congr gGadgets R3 R3_closed aenv 52 _ (HoareLoop3StepUse.parentEnv w ++ [])
-      d.body params3 hc hcalls (fun s hs ↦ get_append_mem _ _ _ s (by
+      d.body parameters hc hcalls (fun s hs ↦ get_append_mem _ _ _ s (by
         simp only [HoareLoop3StepUse.parentEnv, List.map_map]
-        simpa [params3] using hs)),
+        simpa [parameters] using hs)),
     List.append_nil,
     FormalRV.QParamSpec.Hoare.toBaseCom_env_congr
       (Circ.instantiate gGadgets aenv 52 (HoareLoop3StepUse.parentEnv w) d.body)

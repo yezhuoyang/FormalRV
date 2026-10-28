@@ -86,7 +86,7 @@ noncomputable def construct (d : Lowered cfg depth serial before source output)
       refine ⟨TargetContinuation.attach ca.tree cb.tree,
         TargetContinuation.append ca.decoding cb.decoding, ?_⟩
       simpa only [Lowered.tree, TargetContinuation.spine_attach, CallRangeFraming.tree,
-        ScopedRecursiveLowering.loopTree, Environment.eval, nexpr_eval,
+        RecursiveChoice.loopTree, Environment.eval, nexpr_eval,
         Nat.sub_zero, Nat.zero_add] using List.rel_append ca.compatible cb.compatible
 
 #verify_clean construct

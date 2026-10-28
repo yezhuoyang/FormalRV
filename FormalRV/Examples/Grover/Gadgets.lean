@@ -232,11 +232,8 @@ satisfied by a gadget that REFUSES TO PRICE.
 
 EACH IS THREE LINES, because the lane's cost lemmas already say exactly this. -/
 
-/-- The gadget's own parameters, read out of the lane's environment.  `rfl`, so no lemma is
-    smuggled in between the environment and the numbers. -/
-theorem env_n (n k s anc rec : Nat) :
-    (GExpr.var "n").eval (groverEnv n k s anc rec) [] = n := rfl
-
+/-- The gadget's own parameters, read out of the lane's environment (`n` is `groverEnv_top_n`).
+    `rfl`, so no lemma is smuggled in between the environment and the numbers. -/
 theorem env_s (n k s anc rec : Nat) :
     (GExpr.var "s").eval (groverEnv n k s anc rec) [] = s := rfl
 
@@ -249,7 +246,7 @@ theorem andChain_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 3 ≤ n) :
       ∧ specCostOK andChainReq groverDefs 64 (gCtx andChainReq dim n k s anc rec) c := by
   refine ⟨andChainCost n, ?_, andChain_R_count_parsed dim n k s anc rec hn⟩
   rw [andChain_cost [] (groverEnv n k s anc rec) 0 (.var "n") (.var "anc")
-    (by rw [env_n]; exact hn), env_n]
+    (by rw [groverEnv_top_n]; exact hn), groverEnv_top_n]
   rfl
 
 /-- **`mcz` COSTS WHAT ITS BLOCK SAYS** — `FormalRV.Examples.Grover.Spec.mcz_cost`. -/
@@ -261,7 +258,7 @@ theorem mcz_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
       ∧ specCostOK mczReq groverDefs 64 (gCtx mczReq dim n k s anc rec) c := by
   refine ⟨mczCost n, ?_, mcz_R_count_parsed dim n k s anc rec hn⟩
   rw [mcz_cost [] (groverEnv n k s anc rec) 0 (.var "n") (.var "anc")
-    (by rw [env_n]; exact hn), env_n]
+    (by rw [groverEnv_top_n]; exact hn), groverEnv_top_n]
   rfl
 
 /-- **`groverOracle` COSTS WHAT ITS BLOCK SAYS** — `FormalRV.Examples.Grover.Spec.groverOracle_cost`. -/
@@ -273,7 +270,7 @@ theorem oracle_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
       ∧ specCostOK oracleReq groverDefs 64 (gCtx oracleReq dim n k s anc rec) c := by
   refine ⟨oracleCost n s, ?_, oracle_R_count_parsed dim n k s anc rec hn⟩
   rw [groverOracle_cost [] (groverEnv n k s anc rec) 0 (.var "n") (.var "s") (.var "anc")
-    (by rw [env_n]; exact hn), env_n, env_s]
+    (by rw [groverEnv_top_n]; exact hn), groverEnv_top_n, env_s]
   rfl
 
 /-! ## §4 The program's spec, from the GADGETS' specs

@@ -53,6 +53,16 @@ def ppUpto (a S : Nat) : Nat → Bool
   | 0     => true
   | m + 1 => ppUpto a S m && (!Nat.testBit S m || Nat.testBit a m)
 
+/-- A submask test reads only the address bits below its width. -/
+theorem ppUpto_congr (a a' S : Nat) : ∀ m, (∀ k < m, a.testBit k = a'.testBit k) →
+    ppUpto a S m = ppUpto a' S m := by
+  intro m
+  induction m with
+  | zero => intro _; rfl
+  | succ n ih =>
+    intro hk
+    simp only [ppUpto, ih (fun k hk' ↦ hk k (by omega)), hk n (by omega)]
+
 theorem ppFactor_eq (a S j : Nat) :
     ppFactor a S j = if (!Nat.testBit S j || Nat.testBit a j) then 1 else 0 := by
   unfold ppFactor bitN

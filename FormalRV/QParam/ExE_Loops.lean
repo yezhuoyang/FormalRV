@@ -11,7 +11,7 @@ ascending loop over the reversed range (`elab_forRangeDown_as_unrollAsc`), and `
 the same unitary on the measurement-free fragment (`forRangeH_same_unitary`), the same cell schedule and
 depth (`cellsOf_unrollHead`, `circLayerDepth_forRangeH_eq`) and the same cost expression
 (`costSym_forRange_eq_forRangeH`), though they elaborate to different terms
-(`forRangeH_elaborates_differently`).
+(`Elab.unrollAsc_ne_unrollHead`, the premise that makes §4's agreement theorems non-trivial).
 
 The specification is `FormalRV/QParam/SPECS.md` §E1. No obligation is discharged by `decide`,
 `native_decide` or `rfl` on an instantiated program.
@@ -220,14 +220,6 @@ theorem unrollDown_ne_unrollAsc (g : Nat → Circ) (hne : g 0 ≠ g 1) :
       List.foldl_append] using h
   injection h' with _ h2
   exact hne h2
-
-/-- **RESTATEMENT OF THE LAYER-1 REFUTATION.**  `Elab.unrollAsc_ne_unrollHead`: the two ascending
-loops do NOT elaborate to the same circuit, witnessed at the emptiest possible body so that the
-difference is purely `seq` association.  Restated here because it is exactly the premise that makes
-§4's agreement theorems non-trivial. -/
-theorem forRangeH_elaborates_differently :
-    unrollAsc (fun _ => Circ.skip) 2 ≠ unrollHead (fun _ => Circ.skip) 2 :=
-  unrollAsc_ne_unrollHead
 
 /-! ## §1.5 A concrete parametric loop — still `Circ = Circ`
 
@@ -1458,7 +1450,7 @@ of the source rather than a proof.
   sequence and therefore same depth (`cellsOf_unrollHead`, `circLayerDepth_forRangeH_eq`), and
   literally the same cost expression (`costSym_forRange_eq_forRangeH`, by `rfl`).  The ONLY thing
   that distinguishes them is `Circ.instantiate`'s association
-  (`forRangeH_elaborates_differently`).  ⇒ **DELETE `forRangeH`.**  The concrete cost of keeping it
+  (`Elab.unrollAsc_ne_unrollHead`).  ⇒ **DELETE `forRangeH`.**  The concrete cost of keeping it
   is visible in this file: `toBaseCom_unrollHead` needs an induction that generalises the cell
   function, because `unrollHead_succ` peels the FRONT while `unrollAsc_succ` peels the BACK — two
   different inductions for one gadget.  `Ex1_ParallelH.lean` records the same thing as its defect
@@ -1522,7 +1514,6 @@ end FormalRV.QParam.ExE
 #verify_clean FormalRV.QParam.ExE.elab_forRange_bound_reads_outer
 #verify_clean FormalRV.QParam.ExE.unrollAsc_one_ne_skip
 #verify_clean FormalRV.QParam.ExE.unrollDown_ne_unrollAsc
-#verify_clean FormalRV.QParam.ExE.forRangeH_elaborates_differently
 #verify_clean FormalRV.QParam.ExE.elab_hBandLoop
 #verify_clean FormalRV.QParam.ExE.c_eval_comAsc
 #verify_clean FormalRV.QParam.ExE.applyCells_shift

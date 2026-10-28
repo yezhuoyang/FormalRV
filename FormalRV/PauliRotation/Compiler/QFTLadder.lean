@@ -18,8 +18,8 @@ rotation angles and are dropped, so this is the banded circuit, not the exact QF
 The inverse-QFT ladder rotation at distance `m = j − t` is `controlled_Rz j t (−π/2^m)`, whose
 single-qubit constituents have full angle `π/2^(m+2)`: exactly Clifford+T iff `m ≤ 1`. This is the
 boundary of the Clifford+T compiler in `QFT/AQFTCompile.lean` (`compileLadder_isCliffordT`, cutoff
-`≤ 2`), and the dropped `m ≥ 2` tail carries the approximation budget derived there
-(`compileLadder_error_budget`). Rotations with `m ≥ 2` need Clifford+T synthesis, which this file
+`≤ 2`), and the dropped `m ≥ 2` tail carries the approximation budget
+`ApproxQFT.aqft_ladder_error_budget`. Rotations with `m ≥ 2` need Clifford+T synthesis, which this file
 does not do. The kept `m = 1` gate's three Z-type rotations form one commuting layer.
 
 The theorems here are the scheduler leg (schedule = naive sequence). The dictionary leg (the sequence

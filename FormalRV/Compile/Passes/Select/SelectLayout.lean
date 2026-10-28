@@ -29,8 +29,8 @@ point value (`InFamilies`, decided by `famsB`).  No symbolic inequality is prove
 * `placed_eq_global`, `operand_is_global`: on a well-formed layout at a point, a placed map
   agrees with the global map on every wire the family holds.  `block_lt`: the block index is
   below the family's block count.  `placeL_eq`: family `i` starts at `Σ_{j<i} (HI_j − LO_j)`.
-* `sound_of_soundL`: `SelectSound.sound`'s exact statement, derived from `soundL` with the one
-  family `[(fam, k, 0, dataCapacity)]`.  The single-family pass is an instance.
+* The single-family pass `SelectSound.sound` is the instance of `soundL` at the one family
+  `[(fam, k, 0, dataCapacity)]` (`veval_single`, `inFam_single`, `selects_iff_single`).
 -/
 
 set_option autoImplicit false
@@ -1515,22 +1515,6 @@ theorem inFam_single (fam : String) (k dc : Nat) (sel : Chooser) (gs : PPMGadget
         (InFamCall (singleLayout fam k dc) sel (singlePoint fam k dc) dc (singleModes fam) gs (n + 1))
         (fun _ _ _ _ pg _ _ ↦ ihn pg.body [] _ _) p bs δ vctx
 
-/-- **`SelectSound.sound`, derived from `soundL`.**  The statement is `sound`'s, word for word:
-the single-family pass is the instance `L = [(fam, k, 0, dataCapacity)]`, every gadget placed
-in `fam`, where every point check passes and the two leaf semantics coincide. -/
-theorem sound_of_soundL {dc lw k : Nat} (fam : String) {gs : PPMGadgetEnv} {vgs : List VGadget}
-    (hg : GadgetsSelect fam k gs vgs) (fuel : Nat) :
-    ∀ {δ : GExpr} {p : QParamPPMAST} {v : VProg}, Selects fam k δ p v → reservedFree p = true →
-      ∀ ctx vctx, Agree ctx vctx δ →
-        veval (vLeaf dc lw k) vgs fuel vctx v =
-          eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel ctx p := by
-  intro δ p v h hfree ctx vctx hA
-  rw [← veval_single (fam := fam) (k := k) (dc := dc) (lw := lw) (gadgets_inFam hg) fuel vctx v
-    (selects_inFam h)]
-  exact soundL (N := singlePoint fam k dc) (gadgetsSelectL_single (dc := dc) (fun _ _ ↦ none) hg) fuel
-    ((selects_iff_single fam k dc (fun _ _ ↦ none) []).mp h) hfree ctx vctx
-    ⟨hA.1, hA.2.1, fun _ ↦ hA.2.2⟩ (inFam_single fam k dc _ gs fuel p [] δ vctx)
-
 /-! ## §9. A two-family instance, checked at a point
 
 `Hot = [0, n)` and `Cold = [n, n + m)`, one logical qubit per block; the gadget `read` measures
@@ -1599,7 +1583,6 @@ open FormalRV.Compile.Passes.Select in
 open FormalRV.Compile.Passes.Select in
 #verify_clean selects_iff_single_global
 open FormalRV.Compile.Passes.Select in
-#verify_clean sound_of_soundL
 open FormalRV.Compile.Passes.Select in
 #verify_clean TwoFamily.shifted_checks
 open FormalRV.Compile.Passes.Select in

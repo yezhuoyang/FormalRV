@@ -74,9 +74,6 @@ open Matrix
 Cheap `rfl` pins so a drifting `.prog` moves these lines rather than silently changing what the
 theorem below is about. -/
 
-/-- The block this file is about is the one the artifact NAMES `gidney2025`. -/
-theorem top_block_is_the_program : gTopReq.unit = "gidney2025" := rfl
-
 /-- **THE ARTIFACT'S TOP-LEVEL CLAIM IS A LOWER-BOUNDED EVENT PROBABILITY.**  Its `outcomes` line
 is a single `Pr[ … ] ≥ …` — the Ekerå–Håstad good-pair bound.  (The predicate carries the `∧
 c[cb, cb+mx) ≠ 0` conjunct INSIDE the `Pr[…]`, which is why this is one `prPred` and not an
@@ -158,13 +155,10 @@ inequality on the BORN PROBABILITY of the parsed `outcomes` predicate over the L
 output state `c_eval C ρ₀`.  Delete `hMeasuredOutcomesRow` and that inequality is unavailable: nothing else in
 this file bounds a Born probability. -/
 
-/-- The three parse facts §6 needs, all `rfl` off the artifact: the top block has no `∀` prefix, it
-has an `assumes`, and its `outcomes` is a `Pr[…] ≥ …`. -/
-theorem top_block_parse_shape :
-    ∃ (pre : Assertion) (pr : SProp') (bound : SExpr),
-      gTopReq.binders = [] ∧ gTopReq.assumes = some pre
-      ∧ gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge bound :=
-  ⟨_, _, _, rfl, rfl, rfl⟩
+/- The three parse facts §6 needs are `rfl` off the artifact: the top block has no `∀` prefix, it
+has an `assumes`, and its `outcomes` is a `Pr[…] ≥ …` (pinned once, for every version, as
+`AllShorVersionsBornBound.gidney2025_parse_shape`). The block is the one the artifact names
+`gidney2025` (`ResourceProof.gTopReq_names_its_unit`). -/
 
 /-- **THE ARTIFACT'S ROW *IS* A BORN BOUND ON THE LOWERED PROGRAM.**
 

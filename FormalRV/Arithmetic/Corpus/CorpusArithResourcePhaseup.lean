@@ -43,7 +43,8 @@ open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourcePhaseup
 
-open FormalRV.QParamSpec.CostSelfRec (scale cost_selfrec_binary_skip_fueled)
+open FormalRV.QParamSpec.CostSelfRec (cost_selfrec_binary_skip_fueled)
+open FormalRV.Shor.Program.GateLang.Cost (scale)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 
 /-! ## §1 The file, as a parse -/

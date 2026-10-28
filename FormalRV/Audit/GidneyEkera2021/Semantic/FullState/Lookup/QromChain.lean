@@ -87,10 +87,6 @@ def uqU6 (W pb ps sl ss ab anc ctl base tOff cb d : Nat) (T : Nat → Nat) (z : 
   setRegN (setRegN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) (anc + d) 1 0)
     (cb + 2 ^ (d + 1) - 2) 1 0
 
-theorem bitN_mul_zero (x a b : Nat) :
-    (bitN x a * bitN x b).testBit 0 = (x.testBit a && x.testBit b) := by
-  unfold bitN; cases x.testBit a <;> cases x.testBit b <;> rfl
-
 theorem getRegN_posXorN_off {pb ps sl ss z v n b k : Nat}
     (h : ∀ i, i < n → ∀ j, j < k → posWireN pb ps sl ss i ≠ b + j) :
     getRegN (posXorN pb ps sl ss z v n) b k = getRegN z b k :=
@@ -174,7 +170,7 @@ theorem uq_A6 (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (z : Nat) :
       (bitN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) ctl *
         bitN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) (ab + d)) =
       uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z :=
-    setRegN_self (fun S hS ↦ by rw [show S = 0 by omega, Nat.add_zero, bitN_mul_zero, ht, hc, ha])
+    setRegN_self (fun S hS ↦ by rw [show S = 0 by omega, Nat.add_zero, testBit_bitN_mul, ht, hc, ha])
   have e2 : setRegN (uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z) (cb + 2 ^ (d + 1) - 2) 1 0 =
       uqU5 W pb ps sl ss ab anc ctl base tOff cb d T z :=
     setRegN_zero_self (fun S hS ↦ by rw [show S = 0 by omega, Nat.add_zero, hr])

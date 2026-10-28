@@ -103,7 +103,7 @@ theorem core_fit (v : String → Nat) (h : Layout v) (fresh : Bool) (x a b : Nat
     change v "dlogBase" + 1 + 3 * j < v "dim"
     omega
   · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
-    exact HoareLookupCells.owned_fit _ (HoareLoop3InitCalls.lookup_layout v h) fresh q hq
+    exact HoareLookupContract.owned_lt _ (HoareLoop3InitCalls.lookup_layout v h) fresh q hq
 
 theorem tail_avoids_copy (v : String → Nat) (h : Layout v) (fresh : Bool) (b : Nat)
     (p : Nat × Bool) (hp : p ∈ (residue v b ++ products v) ++ records v fresh) :

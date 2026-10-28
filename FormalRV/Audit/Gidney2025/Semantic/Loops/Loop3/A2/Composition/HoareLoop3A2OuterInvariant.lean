@@ -89,7 +89,7 @@ theorem lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
   simp only [parentEnv, nexpr_eval]
   change (unrollAsc (fun u ↦ elabAt candidate aenv (G + 47) (outerEnv v (2 + u))
     iteration) (v "W3a" - 2)).toBaseCom aenv (v "dim") (parentEnv v) 0 = _
-  rw [command, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv (parentEnv v) 0 _ _ _
     (fun u _ ↦ by simpa only [Nat.add_comm 2 u] using hs u)
 

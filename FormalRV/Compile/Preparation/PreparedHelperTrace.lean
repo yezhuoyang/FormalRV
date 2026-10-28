@@ -73,7 +73,7 @@ theorem y_readout_weight (outcome : Bool) :
     fin_cases i <;> fin_cases j <;> simp [σx, Matrix.conjTranspose_apply]
   have hn : Matrix.trace yDensity = 1 :=
     PreparationStates.ket_normalized .yState
-  rw [PreparationPositivity.projector_hermitian σx hh,
+  rw [FormalRV.PauliRotation.projHalf_hermitian σx hh,
     Matrix.trace_mul_comm (projHalf σx outcome * yDensity),
     ← Matrix.mul_assoc, FormalRV.QEC.Semantics.Instr.projHalf_idem hx outcome]
   cases outcome <;>

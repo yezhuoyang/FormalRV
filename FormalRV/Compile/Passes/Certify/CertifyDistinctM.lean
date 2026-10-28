@@ -59,10 +59,6 @@ structure ValidM (T : CodeTable) (width : Nat) (place : Placement) (t : List Gro
   separate : ∀ a ∈ addresses t, ∀ b ∈ addresses t, a ≠ b → ∀ ca cb, T a.1 = some ca →
     T b.1 = some cb → ∀ i < ca.n, ∀ j < cb.n, place a i ≠ place b j
 
-theorem mem_addressesM {t : List GroundFactor} {a : Address} (ha : a ∈ addresses t) :
-    ∃ f ∈ t, address f = a := by
-  simpa only [addresses, List.mem_eraseDups, List.mem_map] using ha
-
 theorem address_mem {t : List GroundFactor} {f : GroundFactor} (hf : f ∈ t) :
     address f ∈ addresses t := by
   simp only [addresses, List.mem_eraseDups]
@@ -74,7 +70,7 @@ theorem validOne {T : CodeTable} {width : Nat} {place : Placement} {t : List Gro
     (hT : T f.1 = some code) : FormalRV.Compile.VirtualLayout.Valid width code.n place [f] := by
   have hone : ∀ a ∈ addresses [f], a = address f := by
     intro a ha
-    obtain ⟨g, hg, rfl⟩ := mem_addressesM ha
+    obtain ⟨g, hg, rfl⟩ := Passes.mem_addresses ha
     simp only [List.mem_singleton] at hg
     rw [hg]
   constructor

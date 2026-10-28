@@ -166,7 +166,7 @@ theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = nchecks
   have hyct' : ∀ v ∈ [(t.lkind, vctx.eval t.patch * k + vctx.eval t.logical)], v.2 ≠ yc.val :=
     fun v hv ↦ by rw [List.mem_singleton.mp hv]; exact fun h ↦ hyct (Fin.ext h)
   refine simK_fusedCore E vcall qcall qcallOK hM hchecks hR hA Γ width₁ reserve₁ width₂
-    reserve₂ hc hts hfree₂ (yc := yc) hvc hcd (vWords_single hvt) htws hyct' hkc
+    reserve₂ hc hts hfree₂ (yc := yc) hvc hcd (Fusion.vWords_one hvt) htws hyct' hkc
     (by rw [hBU]; exact hBsq) (by rw [hBU]; exact hBh) hwidth₁
     hwidth₂ hw0 [a₀, a₁, a₂] [r₀, r₁, r₂, r₃, r₄, r₅] hmir' 8 (by norm_num) _ ?_ hq
   intro s ω Rx hfix hsq
@@ -180,7 +180,7 @@ theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = nchecks
   refine ⟨[y₀, y₁, y₂], ?_⟩
   cases g
   · have hrun := Fusion.runBase_three vctx [.data c, .data t] [.data c] [.data t] false true true
-      a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ _ _ _ hwords (vWords_single hvc) (vWords_single hvt) ha₀ ha₁
+      a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ _ _ _ hwords (Fusion.vWords_one hvc) (Fusion.vWords_one hvt) ha₀ ha₁
       ha₂ h01r h23r h45r s
     rw [Fusion.product_pair, hA_prod, hBU] at hrun
     refine ⟨_, hys, hrun, (Fusion.injBranches_length ..).trans (by norm_num),
@@ -191,7 +191,7 @@ theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = nchecks
       (hoffA _ hdc₁) (hoffA _ hdc₂) (hoffB _ hdc₀) (hoffB _ hdc₁) (hoffB _ hdc₂) (Fin.ext rfl)
       (Fin.ext rfl) (Fin.ext rfl) _ hAd hBd hsq s' hs'
   · have hrun := Fusion.runBase_three vctx [.data c] [.data t] [.data c, .data t] true true false
-      a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ _ _ _ (vWords_single hvc) (vWords_single hvt) hwords ha₀ ha₁
+      a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ _ _ _ (Fusion.vWords_one hvc) (Fusion.vWords_one hvt) hwords ha₀ ha₁
       ha₂ h01r h23r h45r s
     rw [Fusion.product_pair, hA_prod, hBU] at hrun
     refine ⟨_, hys, hrun, (Fusion.injBranches_length ..).trans (by norm_num),
@@ -350,7 +350,7 @@ theorem simK_fusedH (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ncheck
   have hyct' : ∀ v ∈ [(t.lkind, vctx.eval t.patch * k + vctx.eval t.logical)], v.2 ≠ yc.val :=
     fun v hv ↦ by rw [List.mem_singleton.mp hv]; exact fun h ↦ hyct (Fin.ext h)
   refine simK_fusedCore E vcall qcall qcallOK hM hchecks hR hA Γ width₁ reserve₁ width₂
-    reserve₂ hc hts hfree (yc := yc) hvc hcd (vWords_single hvt) htws hyct' hkc
+    reserve₂ hc hts hfree (yc := yc) hvc hcd (Fusion.vWords_one hvt) htws hyct' hkc
     (by rw [hZt]; exact Fusion.wireOp_pauliZ_sq yt) (by rw [hZt]; exact Fusion.wireOp_pauliZ_herm yt)
     hwidth₁ hwidth₂ hw0 _ _ hmir' 32768 (by norm_num) _ ?_ hq
   intro s ω Rx hfix hsq

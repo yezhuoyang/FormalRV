@@ -5,7 +5,7 @@ import FormalRV.QParamSpec.Basis.CostAlgebra
 
 This module proves the cost of gadgets that recurse by calling themselves twice on `d - 1`, such as
 `phPhaseWalkSkeleton` and `bqTree`, for which no loop rule applies: with node cost `p` and leaf cost `l`
-the cost is `(2^d - 1)·p + 2^d·l`. `scale` multiplies a `Cost` by a natural number, and
+the cost is `(2^d - 1)·p + 2^d·l`. `Cost.scale` (`CostSym`) multiplies a `Cost` by a natural number, and
 `cost_selfrec_binary` is the rule, with skip, fuel-indexed and leaf-sum variants
 (`cost_selfrec_binary_fueled`, `cost_selfrec_binary_leafsum_fueled`). The controls show that the adequacy
 bound is needed and that the closed form is not the depth.
@@ -43,13 +43,11 @@ namespace FormalRV.QParamSpec.CostSelfRec
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_add_eq cost_seq)
+open Cost (scale)
 
-/-! ## §1 Scaling a `Cost` -/
+/-! ## §1 Scaling a `Cost`
 
-/-- `n • c`, componentwise.  Written out rather than reused from an `AddMonoid` instance so the
-    five keys stay visible: a rule that hid them would let a key drift without a red build. -/
-def scale (n : Nat) (c : Cost) : Cost :=
-  { t := n * c.t, toff := n * c.toff, cliff := n * c.cliff, rot := n * c.rot, meas := n * c.meas }
+`scale` is `Cost.scale` (`CostSym`), `n • c` componentwise with the five keys written out. -/
 
 @[simp] theorem scale_zero (c : Cost) : scale 0 c = ({} : Cost) := by
   cases c; simp [scale]
@@ -57,9 +55,8 @@ def scale (n : Nat) (c : Cost) : Cost :=
 @[simp] theorem scale_one (c : Cost) : scale 1 c = c := by
   cases c; simp [scale]
 
-/-- `Cost` has no `OfNat 0`; its unit is the anonymous-constructor `{}`. -/
-@[simp] theorem empty_add (c : Cost) : ({} : Cost) + c = c := by
-  cases c; simp [cost_add_eq]
+/- `Cost` has no `OfNat 0`; its unit is the anonymous-constructor `{}` (`cost_zero_add`). -/
+attribute [simp] cost_zero_add
 
 /-- **THE ARITHMETIC OF THE RECURRENCE, ONCE.**  This is the whole content of the closed
     form: doubling the subtree and paying one more node is the next power of two.

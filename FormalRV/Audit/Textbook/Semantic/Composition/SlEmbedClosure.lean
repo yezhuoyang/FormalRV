@@ -29,8 +29,7 @@ hand.
 
 The `.embed` case of §3 is where the two arms meet: `toBaseCom`'s embed arm is an offset shift
 (`| .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval …)`), `toGate?`'s embed arm is
-`gateShift (o.eval …)`, and `gateShift_add` (a local copy of `QParam.ExD.gateShift_gateShift`, whose
-module is not in this import closure) joins them.
+`gateShift (o.eval …)`, and `gateShift_gateShift` (`GateLang`) joins them.
 -/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.SlEmbed
@@ -135,19 +134,6 @@ theorem toGate_embed_split (env : VarEnv) (aenv : ArrEnv) (o : GExpr) (b : Circ)
   match hgb : b.toGate? env aenv with
   | some gb => rw [hgb] at h'; exact ⟨gb, rfl, (Option.some.inj h').symm⟩
   | none => rw [hgb] at h'; exact absurd h' (by simp)
-
-/-- A local copy of `QParam.ExD.gateShift_gateShift` — that module is NOT in this import closure,
-and this is five lines. -/
-theorem gateShift_add (o₁ o₂ : Nat) : ∀ g : Gate, gateShift o₁ (gateShift o₂ g)
-    = gateShift (o₁ + o₂) g := by
-  intro g
-  induction g with
-  | I => rfl
-  | X q => show Gate.X _ = Gate.X _; rw [Nat.add_assoc]
-  | CX a b => show Gate.CX _ _ = Gate.CX _ _; rw [Nat.add_assoc, Nat.add_assoc]
-  | CCX a b c =>
-      show Gate.CCX _ _ _ = Gate.CCX _ _ _; rw [Nat.add_assoc, Nat.add_assoc, Nat.add_assoc]
-  | seq x y ihx ihy => show Gate.seq _ _ = Gate.seq _ _; rw [ihx, ihy]
 
 /-- **Every `slEmbed` circuit translates to a `Gate`.** -/
 theorem slEmbed_translates (aenv : ArrEnv) :
@@ -471,13 +457,13 @@ theorem slEmbed_toBaseCom_c_equiv (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
         (cskip_c_equiv_embedU_ID 0 hd)
   | embed o b ih =>
       -- THE NEW CASE — the whole of (G2-2) in five lines.  The density side shifts the
-      -- OFFSET (`embed_toBaseCom`); the gate side applies `gateShift`; `gateShift_add` joins them.
+      -- OFFSET (`embed_toBaseCom`); the gate side applies `gateShift`; `gateShift_gateShift` joins them.
       intro hfrag env off g hg
       have hfb : slEmbed b = true := by
         have := hfrag; simp only [slEmbed] at this; exact this
       obtain ⟨gb, hgb, hgeq⟩ := toGate_embed_split env aenv o b g hg
       subst hgeq
-      rw [embed_toBaseCom, gateShift_add]
+      rw [embed_toBaseCom, gateShift_gateShift]
       exact ih hfb env (off + o.eval env aenv) gb hgb
   | H _ => intro hfrag; exact absurd hfrag (by simp [slEmbed])
   | Rz _ _ => intro hfrag; exact absurd hfrag (by simp [slEmbed])
@@ -724,7 +710,7 @@ theorem slEmbed_still_refuses :
     ∧ slEmbed (Circ.call "g" [] MapExpr.idM) = false := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- (d) and the `.embed` arm is really RECURSIVE — nested embeds are accepted, and the offsets
-compose, which is what `gateShift_add` says. -/
+compose, which is what `gateShift_gateShift` says. -/
 theorem slEmbed_accepts_nested_embed :
     slEmbed (Circ.embed (GExpr.lit 4) (Circ.embed (GExpr.lit 3) (Circ.X (GExpr.lit 0)))) = true
     ∧ straightLine (Circ.embed (GExpr.lit 4) (Circ.embed (GExpr.lit 3) (Circ.X (GExpr.lit 0))))
@@ -756,7 +742,6 @@ end FormalRV.QParamSpec.CorpusShorRow.SlEmbed
 
 #print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_of_straightLine
 #print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.toGate_embed_split
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.gateShift_add
 #print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_translates
 #print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_lowers
 #print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_toBaseCom_c_equiv

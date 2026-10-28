@@ -27,13 +27,6 @@ section pattern
 
 variable {N : PLayout} {dc lw : Nat} (vcall : VCallAlgebra (Density lw))
 
-theorem sameE_eval {a b : IdxExpr} (h : sameE a b = true) (ctx : VContext) :
-    ctx.eval a = ctx.eval b := by
-  have h' : FormalRV.Symbolic.norm a = FormalRV.Symbolic.norm b := of_decide_eq_true h
-  have := congrArg (fun q ↦ FormalRV.Symbolic.Poly.eval ctx.scope ctx.aenv q) h'
-  simp only [FormalRV.Symbolic.norm_eval] at this
-  exact this
-
 theorem operandEquiv_word {o o' : Operand} (h : operandEquivB o o' = true) (ctx : VContext) :
     vWordL N dc lw ctx o = vWordL N dc lw ctx o' := by
   cases o with

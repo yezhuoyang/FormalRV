@@ -538,7 +538,7 @@ Proof shape is inherited verbatim from `TBlock.lean:73-97`: split the joint proj
 `projHalf_mulVec` + `mulVec_joint_tensorHigh`, push the `X` destruction through with
 `mulVec_xn_tensorHigh`, unfold `rotOf`, and close coefficient-wise with the double-angle
 identities and the Pythagorean relation.  At `θ = π/8` the `a = 0` pair reproduces
-`tBlock_branch_00/01` exactly (`xBlock_agrees_with_tBlock`). -/
+`tBlock_branch_00/01` exactly. -/
 
 theorem xBlock_branch_00 (n : Nat) (θ : ℝ) (P : PauliProduct)
     (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ n)
@@ -659,21 +659,6 @@ theorem xBlock_branch_11 (n : Nat) (θ : ℝ) (P : PauliProduct)
   by_cases h : (m : Nat).testBit n <;>
     simp only [h, if_true] <;> push_cast <;> ring_nf <;>
     simp only [Complex.I_sq, hpy] <;> ring
-
-/-- The new identities SUBSUME the repo's `π/8` pair — same statement, same value, at
-`θ = π/8`.  (Reuse check: the general lemma is not a different object.) -/
-theorem xBlock_agrees_with_tBlock (n : Nat) (P : PauliProduct)
-    (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ n)
-    (hk : ∀ f ∈ P, f.kind = PKind.z ∨ f.kind = PKind.x)
-    (ψ : Fin (2 ^ n) → ℂ) :
-    (projHalf (axisMat (n + 1) [(⟨n, .x⟩ : PFactor)]) false).mulVec
-      ((projHalf (axisMat (n + 1) (P ++ [⟨n, .z⟩])) false).mulVec
-        (tensorHigh n 1 (phaseC (Real.pi / 4)) ψ))
-      = ((2⁻¹ : ℂ) * phaseC (Real.pi / 8))
-          • tensorHigh n 1 1 ((rotOf (Real.pi / 8) (axisMat n P)).mulVec ψ) := by
-  have h : (2 : ℝ) * (Real.pi / 8) = Real.pi / 4 := by ring
-  rw [← h]
-  exact xBlock_branch_00 n (Real.pi / 8) P hs hw hk ψ
 
 /-! ## §7. The block STEP theorems. -/
 
@@ -1300,7 +1285,6 @@ theorem lowerRotN_denote_deep_instance (ω : Nat → Bool) (ψ : Fin (2 ^ 1) →
 #verify_clean FormalRV.Descent.LowerRotN.xBlock_branch_01
 #verify_clean FormalRV.Descent.LowerRotN.xBlock_branch_10
 #verify_clean FormalRV.Descent.LowerRotN.xBlock_branch_11
-#verify_clean FormalRV.Descent.LowerRotN.xBlock_agrees_with_tBlock
 #verify_clean FormalRV.Descent.LowerRotN.headBlock_denote
 #verify_clean FormalRV.Descent.LowerRotN.zflag_lift
 #verify_clean FormalRV.Descent.LowerRotN.zflag_base

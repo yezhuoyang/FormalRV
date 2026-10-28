@@ -75,8 +75,8 @@ theorem branch_quantum {n : Type*} [Fintype n]
         ((if b then C else 1) * (projHalf B b * (projHalf A a * W))) ρ := by
   cases b <;>
     simp [branch, gate, measuredState, EncodingIsometry.encodeDensity, Matrix.conjTranspose_mul,
-      PreparationPositivity.projector_hermitian A hA,
-      PreparationPositivity.projector_hermitian B hB, Matrix.mul_assoc]
+      FormalRV.PauliRotation.projHalf_hermitian A hA,
+      FormalRV.PauliRotation.projHalf_hermitian B hB, Matrix.mul_assoc]
 
 theorem corrected_branch_quantum {n : Type*} [Fintype n]
     (A B C U : Density d) (hA : A.conjTranspose = A) (hB : B.conjTranspose = B)

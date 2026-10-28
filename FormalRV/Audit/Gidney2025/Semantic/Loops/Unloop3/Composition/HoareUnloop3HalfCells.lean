@@ -24,7 +24,8 @@ open FormalRV.Arithmetic FormalRV.Arithmetic
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3HalfLowering
 open HoareUnloop3StepCells (bandWidth lkRecords Layout addrC ppZ carryZ flagC band lkE ellE relE widthE cbWidthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit relW addrBand carryBand flagBand rowOutput withAddr addr_values)
-open HoareUnloop3StepLowering (copyCmd lookupCmd subCmd mx1Cmd cxCmd condAddCmd hCmd meas1Cmd
+open HoareLoop3CopyContract (copyC)
+open HoareUnloop3StepLowering (lookupCmd subCmd mx1Cmd cxCmd condAddCmd hCmd meas1Cmd
   fix1Cmd fixPCmd meas2Cmd fix2Cmd cmpCmd mx2Cmd condCmd ppLCmd ppHCmd phaseCom
   phaseACmd phaseBCmd relLCmd relHCmd release records fixup flag)
 open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)

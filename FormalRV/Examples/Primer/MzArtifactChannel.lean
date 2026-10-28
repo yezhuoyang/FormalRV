@@ -7,7 +7,7 @@ import FormalRV.QParamSpecPPM.ScopedPackets.SingleZMeasurement
 # Channel of the printed single-Z measurement in the Primer
 
 This module shows that the printed single-Z PPM measurement uses a clean syndrome wire and that its
-actual parity circuit has the same channel as the raw source measurement (`measurement_z_channel`).
+actual parity circuit has the same channel as the raw source measurement (`SingleZMeasurement.channel`).
 Applying the local X frame then gives the source's recorded measurement/reset command, on arbitrary
 entangled spectator states (`printed_channel`).
 -/
@@ -23,13 +23,6 @@ open FormalRV.QParamPPM.PauliLadderChannel FormalRV.QParamPPM.PauliMeasurementCh
 open FormalRV.QParamSpecPPM.GateDictionary FormalRV.QParamSpecPPM.Junk
 open Matrix
 
-theorem measurement_z_channel (dim q M cb : Nat) (hq : q < dim) (hM : M < dim)
-    (hMq : M ≠ q) (hcq : cb ≠ q) (hcM : cb ≠ M)
-    (ρ : DensityMat dim) (hρ : SuppAt dim M false ρ) :
-    c_eval (measurementCom dim M cb [⟨q, .z⟩]) ρ =
-      c_eval (FormalRV.QParamSpecPPM.MeasurementCapsule.command dim q cb) ρ :=
-  FormalRV.QParamSpecPPM.SingleZMeasurement.channel dim q M cb hq hM hMq hcq hcM ρ hρ
-
 theorem printed_channel (dim q M cb : Nat) (hq : q < dim) (hM : M < dim)
     (hMq : M ≠ q) (hcq : cb ≠ q) (hcM : cb ≠ M)
     (ρ : DensityMat dim) (hρ : SuppAt dim M false ρ) :
@@ -41,10 +34,9 @@ theorem printed_channel (dim q M cb : Nat) (hq : q < dim) (hM : M < dim)
       recordedParityCom, ladderCom, List.foldl_cons, List.foldl_nil,
       List.map_cons, List.map_nil, List.reverse_cons, List.reverse_nil, List.nil_append,
       c_eval_useq_rw, c_eval_skip_rw, c_eval_meas]
-  rw [hrep, measurement_z_channel dim q M cb hq hM hMq hcq hcM ρ hρ]
+  rw [hrep, FormalRV.QParamSpecPPM.SingleZMeasurement.channel dim q M cb hq hM hMq hcq hcM ρ hρ]
   rfl
 
-#verify_clean FormalRV.Examples.Primer.MzArtifactChannel.measurement_z_channel
 #verify_clean FormalRV.Examples.Primer.MzArtifactChannel.printed_channel
 
 end FormalRV.Examples.Primer.MzArtifactChannel

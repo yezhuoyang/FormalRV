@@ -9,6 +9,8 @@ wrap sign on family labels (`strict_wrap_sign`), the saved-reading phase (`step_
 with agreeing saved bits keeps its amplitude times the saved bit's wrap phase of both inputs.
 -/
 
+open FormalRV.Audit.Gidney2025.HoareLoop3CopyContract (copyC)
+
 set_option autoImplicit false
 set_option maxRecDepth 16000
 set_option maxHeartbeats 4000000
@@ -801,7 +803,7 @@ open scoped BigOperators ComplexOrder
 products, vents and releases, and the two uncopies. -/
 noncomputable def strictStep (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) :
     BaseCom (v "dim") :=
-  .useq (.useq (copyCmd v true) (copyCmd v false))
+  .useq (.useq (copyC v true) (copyC v false))
     (.useq (step14Cmd v aenv) (.useq (condCmd v aenv) (.useq (suffixCmd v tb)
       (uncopyCmd v))))
 
@@ -878,9 +880,9 @@ theorem step_whole (lab0 : ι → Nat → Bool)
       c_eval (uncopyCmd v) (c_eval (suffixCmd v tb) (c_eval (condCmd v aenv)
         (c_eval (step14Cmd v aenv) (superOf (v "dim") S a lab)))) := by
     show c_eval (uncopyCmd v) (c_eval (suffixCmd v tb) (c_eval (condCmd v aenv)
-      (c_eval (step14Cmd v aenv) (c_eval (.useq (copyCmd v true) (copyCmd v false))
+      (c_eval (step14Cmd v aenv) (c_eval (.useq (copyC v true) (copyC v false))
         (superOf (v "dim") S a lab0))))) = _
-    rw [show c_eval (.useq (copyCmd v true) (copyCmd v false)) (superOf (v "dim") S a lab0) =
+    rw [show c_eval (.useq (copyC v true) (copyC v false)) (superOf (v "dim") S a lab0) =
       superOf (v "dim") S a (fun x ↦ HoareLoop3CoherentCopies.copied v (lab0 x)) from hcp, hlab]
   rw [hstep]
   exact step_pure F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow clean cAB

@@ -15,8 +15,7 @@ This module turns a `Gate` term's Boolean semantics into the `MultiplyCircuitPro
 (data in the `n` most significant positions, ancilla zero). It also proves the well-typedness bridge
 `uc_well_typed_toUCom_of_Gate_WellTyped`, the layout conversion
 `reverse_register_swap_encodeDataZeroAnc_to_mult_state_init`, `BasicSetting` constructors at canonical
-Shor dimensions, the qubit count `modMultInPlaceShor_qubit_count`, and the re-export
-`Shor_correct_parametric_modmult` of the parametric Shor bound.
+Shor dimensions and the qubit count `modMultInPlaceShor_qubit_count`.
 -/
 
 namespace FormalRV.Arithmetic
@@ -748,10 +747,9 @@ is ALREADY fully parametric in `n` and `anc` and the family `u`.
 The ONLY place `modmult_rev_anc n` is hardcoded is `Shor_correct`'s
 concrete instantiation, NOT in the abstract Shor pipeline.
 
-Therefore no refactoring of the Shor proof is required.  We expose
-`Shor_correct_parametric_modmult` as the explicit parametric form
-and `Shor_correct_with_our_family_from_parametric` as the thin
-instantiation wrapper.
+Therefore no refactoring of the Shor proof is required:
+`Shor_correct_with_our_family_from_parametric` (`ModExpCorrectness`) is
+the thin instantiation wrapper over `Shor_correct_var`.
 
 **Original SQIR axioms unchanged:** `f_modmult_circuit`,
 `f_modmult_circuit_MMI`, `f_modmult_circuit_uc_well_typed` in
@@ -761,28 +759,6 @@ instantiation wrapper.
 adder_n_qubits (multBits + 1) + 1`) and is handled by the parametric
 theorem below. -/
 
-/-- **HEADLINE: Parametric Shor success-probability bound.**
-
-Direct re-export of `FormalRV.SQIRPort.Shor_correct_var` (in
-`PostQFT.lean`), highlighting that this theorem is already
-parametric in:
-- `n` (data register size).
-- `anc` (ancilla count — ANY natural number).
-- `u : Nat → BaseUCom (n + anc)` (the modmult family).
-
-No hardcoding of `modmult_rev_anc n`.  Any family satisfying
-`BasicSetting`, `ModMulImpl`, and per-iterate `uc_well_typed` yields
-the canonical Shor success-probability bound `≥ κ / (Nat.log2 N)^4`. -/
-theorem Shor_correct_parametric_modmult
-    (a r N m n anc : Nat)
-    (f : Nat → FormalRV.SQIRPort.BaseUCom (n + anc))
-    (h_basic : FormalRV.SQIRPort.BasicSetting a r N m n)
-    (h_mmi : FormalRV.SQIRPort.ModMulImpl a N n anc f)
-    (h_wt : ∀ i, i < m → FormalRV.SQIRPort.uc_well_typed (f i)) :
-    FormalRV.SQIRPort.probability_of_success a r N m n anc f
-      ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
-  FormalRV.SQIRPort.Shor_correct_var a r N m n anc f h_basic h_mmi h_wt
-
 /-- **Documentation theorem: SQIR placeholder axioms remain unchanged.**
 
 The original SQIR `f_modmult_circuit a ainv N n` (with `BaseUCom (n +
@@ -791,7 +767,7 @@ in `SQIRPort/Shor.lean`.  The concrete verified replacement is
 `our_modmult_family bits N a ainv multBits` with `BaseUCom (multBits +
 (adder_n_qubits (bits + 1) + 1))` shape.
 
-The parametric Shor theorem `Shor_correct_parametric_modmult` accepts
+The parametric Shor theorem `FormalRV.SQIRPort.Shor_correct_var` accepts
 EITHER shape (or any other satisfying the predicate-level hypotheses),
 so no dimension splicing or `modmult_rev_anc` redefinition is needed.
 

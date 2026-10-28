@@ -90,12 +90,6 @@ theorem used_outside (v : String → Nat) (h : HoareLoop3Layout.Layout v)
   · change q ≠ slot v j k
     omega
 
-theorem reading_layout (v : String → Nat) (m : Nat)
-    (h : HoareLoop3LookupContract.StepLayout v) :
-    HoareLoop3LookupContract.StepLayout (HoareModAddBackDelta.values v m) := by
-  rcases h with ⟨⟨⟨hw, hsep, hfit⟩, hwork, hrec, hslot⟩, hk, hd, ha, hp, hx, hy⟩
-  exact ⟨⟨⟨hw, hsep, hfit⟩, hwork, hrec, hslot⟩, hk, hd, ha, hp, hx, hy⟩
-
 theorem source_scratch (F : Nat) (c : Ctx) (v : String → Nat) (j k m : Nat)
     (hv : ∀ s, c.lookupVar s = (HoareModAddBackDelta.values (values v j k) m s : ℂ))
     (h : HoareLoop3LookupContract.StepLayout (values v j k)) :
@@ -105,7 +99,8 @@ theorem source_scratch (F : Nat) (c : Ctx) (v : String → Nat) (j k m : Nat)
   intro q hq
   have hq' := List.mem_range.mp hq
   have hm := HoareLoop3A2Footprint.target_mem F c
-    (HoareModAddBackDelta.values (values v j k) m) hv (reading_layout _ m h) q
+    (HoareModAddBackDelta.values (values v j k) m) hv
+    (HoareLoop3A2Consume.reading_layout _ m h) q
   change (q ∈ Ket.wires gDefs F c target ↔ q < v "dim" ∧
     ¬(stepBase v j k ≤ q ∧ q < stepBase v j k + stepSize v)) at hm
   simp only [hm, hq', true_and, not_not]
@@ -139,7 +134,6 @@ theorem fixed_post (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat)
   simpa only [hs] using he
 
 
-#verify_clean reading_layout
 #verify_clean used_before
 #verify_clean used_outside
 #verify_clean source_scratch

@@ -104,12 +104,6 @@ theorem tA_trip (v : String → Nat) (n : Nat) (hn : n < v "W3b") :
       (v "W3a" - 1 - v "u2") * (2 * v "W3b") + (v "W3b" - 1 - n) := by omega
   rw [e]; ring
 
-theorem evalF_iteCmp (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
-    SExpr.evalF de f c (.iteCmp op l r a b) =
-      if cmpHolds op (SExpr.evalF de f c l) (SExpr.evalF de f c r) then SExpr.evalF de f c a
-      else SExpr.evalF de f c b := by
-  cases f <;> simp only [SExpr.evalF]
-
 /-- The body context of one `u3Acc` call. -/
 def u3Ctx (c : Ctx) (vals : List ℂ) : Ctx :=
   { c with vars := ["n", "wW", "lW", "md", "WB", "tB", "a0", "x", "r"].zip vals ++ c.vars }
@@ -149,7 +143,7 @@ theorem u3Acc_value (v : String → Nat) (tanf : Nat → Nat) (x r F : Nat) (hl 
     set K := AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3"))
     rw [show F + 2 * 0 + K + 4 = (F + 2 * 0 + K + 3) + 1 by omega,
       evalF_app_any l3Defs _ c "u3Acc" "u3Acc" args _ u3Acc_body, hargs]
-    rw [evalF_iteCmp]
+    rw [evalF_iteCmp_any]
     simp [SExpr.evalF, Ctx.lookupVar, cmpHolds, accN]
   | n + 1, hn, c, args, harr, hargs => by
     set K := AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) with hK
@@ -171,7 +165,7 @@ theorem u3Acc_value (v : String → Nat) (tanf : Nat → Nat) (x r F : Nat) (hl 
     have vx := hvar "x" x (by simp [hc', u3Ctx, Ctx.lookupVar])
     have vr := hvar "r" r (by simp [hc', u3Ctx, Ctx.lookupVar])
     have harr' : ∀ j, c'.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ) := harr
-    rw [evalF_iteCmp, vn, evalF_lit_any,
+    rw [evalF_iteCmp_any, vn, evalF_lit_any,
       if_neg (by simp [cmpHolds]; exact_mod_cast Nat.succ_ne_zero n)]
     set g := F + 2 * n + K + 4 with hg
     have hsub1 (f : Nat) : SExpr.evalF l3Defs f c' ((SExpr.var "n").sub (.lit 1)) = (n : ℂ) := by

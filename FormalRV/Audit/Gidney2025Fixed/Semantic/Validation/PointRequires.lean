@@ -80,9 +80,6 @@ theorem ehD_lt_s1 : FormalRV.Shor.Witness.RSA2048.ehD < 2 ^ (2028 - 1005) :=
   lt_of_lt_of_le FormalRV.Shor.Witness.RSA2048.size_clauses.1
     (Nat.pow_le_pow_right (by norm_num) (by norm_num [FormalRV.Shor.Witness.RSA2048.ehM]))
 
-theorem N_gt_one_s1 : 1 < FormalRV.Shor.Witness.RSA2048.N :=
-  lt_of_lt_of_le (by norm_num) FormalRV.Shor.Witness.RSA2048.size_clauses.2.2.1
-
 /-! ## §2 The certificate facts, in the instance tables `TR` -/
 
 theorem fermat_at (i : Nat) (hi : i < 50064) : TR.gr i ^ (TR.pr i - 1) % TR.pr i = 1 := by
@@ -206,8 +203,8 @@ theorem point_satisfies_parsed_requires (F : Nat) :
             Nat)) : ℂ) := by
       rw [evalF_bmodAbs gDefs (F + 101027) pctx "u" "nMod" (by decide) _ _
         FormalRV.Shor.Witness.RSA2048ResidueL16.primes.prod FormalRV.Shor.Witness.RSA2048.N
-        (Nat.zero_lt_of_lt N_gt_one_s1) hd hres (valN_var _ _ _ _ _ pv_modN),
-        ← bmodAbs_nat_eq_abs_cresid _ _ (Nat.zero_lt_of_lt N_gt_one_s1)]
+        (Nat.zero_lt_of_lt PointContext.N_gt_one) hd hres (valN_var _ _ _ _ _ pv_modN),
+        ← bmodAbs_nat_eq_abs_cresid _ _ (Nat.zero_lt_of_lt PointContext.N_gt_one)]
       exact Int.cast_natCast _
     exact holds_lt gDefs (F + 101028) pctx _ _ _ FormalRV.Shor.Witness.RSA2048.N
       (evalF_mul_nat _ _ _ _ _ _ _
@@ -224,9 +221,9 @@ theorem point_satisfies_parsed_requires (F : Nat) :
           (powMod_app_value (F + 101027) pctx _ _ _ FormalRV.Shor.Witness.RSA2048.g
             FormalRV.Shor.Witness.RSA2048.ehD FormalRV.Shor.Witness.RSA2048.N
             (valN_var _ _ _ _ _ pv_baseG) (valN_var _ _ _ _ _ pv_ehLogD)
-            (valN_var _ _ _ _ _ pv_modN) N_gt_one_s1)
+            (valN_var _ _ _ _ _ pv_modN) PointContext.N_gt_one)
           (valN_var _ _ _ _ _ pv_baseH))
-        (valN_var _ _ _ _ _ pv_modN) (Nat.zero_lt_of_lt N_gt_one_s1))
+        (valN_var _ _ _ _ _ pv_modN) (Nat.zero_lt_of_lt PointContext.N_gt_one))
       (evalF_lit_any _ _ _ _) FormalRV.Shor.Witness.RSA2048Residue.baseH_rel
   case crt =>
     rw [gAdmDefs_is_gDefs]
@@ -432,7 +429,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
     obtain ⟨hi', hj', ha'⟩ := point_entry_range F i j a hi hj ha
     change SProp'.holds gDefs ((F + 101024) + 4) _ entryLaw
     exact (entryLaw_iff (F + 101024) _ TR i j a _ _ _ _ _ _ _ (point_entry i j a)
-      (pr_one_lt hi') N_gt_one_s1).mpr (dw_law i j a hi' hj' ha').2
+      (pr_one_lt hi') PointContext.N_gt_one).mpr (dw_law i j a hi' hj' ha').2
   all_goals norm_num [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
     evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI, (by decide : Int.fdiv 5 2 = 2), (by decide : Int.fdiv 6 2 = 3)]
 

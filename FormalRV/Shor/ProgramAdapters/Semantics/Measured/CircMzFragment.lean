@@ -254,19 +254,6 @@ theorem shiftEGate_foldl (m : Nat) (E : Nat → EGate) :
   | nil => intro init; rfl
   | cons k ks ih => intro init; exact ih (EGate.seq init (E k))
 
-/-- …and the fold's action is the fold of the actions. -/
-theorem egate_applyNat_foldl (E : Nat → EGate) :
-    ∀ (l : List Nat) (init : EGate) (f : Nat → Bool),
-      EGate.applyNat (l.foldl (fun acc k => EGate.seq acc (E k)) init) f
-        = l.foldl (fun g k => EGate.applyNat (E k) g) (EGate.applyNat init f) := by
-  intro l
-  induction l with
-  | nil => intro init f; rfl
-  | cons k ks ih =>
-      intro init f
-      have := ih (EGate.seq init (E k)) f
-      simpa [EGate.applyNat] using this
-
 /-- A fold that ignores its index leaves the accumulator alone. -/
 theorem foldl_const_id : ∀ (l : List Nat) (f : Nat → Bool),
     l.foldl (fun (g : Nat → Bool) (_ : Nat) => g) f = f := by
@@ -521,16 +508,8 @@ theorem dPhase_fixes_smul_pureOf (dim : Nat) (P : Circ) (hP : dPhase P = true)
 
 /-! ## §5. The `mz` cell on the two rails, and the `cif` rung
 
-`update` (QuantumLib) and `Function.update` (`EGate.applyNat`) are the same map — the one place the
-release cell's two descriptions meet. -/
-
-theorem update_eq_funUpdate (f : Nat → Bool) (c : Nat) (v : Bool) :
-    update f c v = Function.update f c v := by
-  funext i
-  rw [update_apply]
-  by_cases h : i = c
-  · subst h; rw [if_pos rfl, Function.update_self]
-  · rw [if_neg h, Function.update_of_ne h]
+`update` (QuantumLib) and `Function.update` (`EGate.applyNat`) are the same map
+(`update_eq_Function_update`) — the one place the release cell's two descriptions meet. -/
 
 /-- **A CONDITIONAL WHOSE BODY FIXES EVERY BASIS STATE IS THE IDENTITY ON THE DIAGONAL.**
 
@@ -1410,7 +1389,7 @@ already gives that conditional's channel for a UNIVERSALLY QUANTIFIED body.  It 
 ⇒ `dSem` is the target, as a function `(Nat → Bool) → (Nat → Bool)` — which is all
 `EGate.applyNat` ever was.  It is the previous `dEGate`'s ACTION arm for arm, plus one honest
 conditional arm.  The proof got SHORTER: the `embed` and loop arms no longer need
-`shiftEGate_comp` / `shiftEGate_foldl` / `egate_applyNat_foldl`, because `dSem` threads the offset
+`shiftEGate_comp` / `shiftEGate_foldl` / `CircEGateBridge.applyNat_foldl_eseq`, because `dSem` threads the offset
 directly instead of shifting a term.
 
 WHAT IS LOST, stated rather than hidden: a function is not a syntax.  A consumer needing a
@@ -1620,7 +1599,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
           refine ⟨mzChan dim (q.eval env aenv),
             by rw [hcell]; exact mz_toBaseCom' dim aenv env q, fun f => ?_⟩
           rw [mzChan_pureOf dim _ (by omega) f, dSem_seq_isMz aenv env 0 hmz f, Nat.zero_add,
-            update_eq_funUpdate]
+            update_eq_Function_update]
       | none =>
       cases hmx : isMx (Circ.seq a b) with
       | some q =>
@@ -1641,7 +1620,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
           refine ⟨mxChanX dim (q.eval env aenv),
             by rw [hcell]; exact mxCell_toBaseCom dim aenv env q, fun f => ?_⟩
           rw [mxChanX_pureOf dim _ (by omega) f, dSem_seq_isMx aenv env 0 hmz hmx f, Nat.zero_add,
-            update_eq_funUpdate]
+            update_eq_Function_update]
       | none =>
       cases hmxrz : isMxRz (Circ.seq a b) with
       | some qP =>
@@ -1681,7 +1660,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
           obtain ⟨C2, hC2, hv2⟩ := mxRzCell_channel_pureOf dim aenv env q P hP hq hbits.2 f
           have hCC : C2 = C := by rw [hC2] at hC; exact Option.some.inj hC
           rw [← hCC, hv2, dSem_seq_isMxRz aenv env 0 hmz hmx hmxrz f, Nat.zero_add,
-            update_eq_funUpdate]
+            update_eq_Function_update]
       | none =>
           have hab : dFrag a = true ∧ dFrag b = true := by
             have h : ((isMz (Circ.seq a b)).isSome || (isMx (Circ.seq a b)).isSome
@@ -2436,7 +2415,6 @@ end FormalRV.Shor.ProgramAdapters.CircMzFragment
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.isMxRz_none_of_mz
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.isMxRz_none_of_mx
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.shiftEGate_foldl
-#verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.egate_applyNat_foldl
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.foldl_const_id
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.shiftGate_comp
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.shiftEGate_comp
@@ -2449,7 +2427,6 @@ end FormalRV.Shor.ProgramAdapters.CircMzFragment
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.cphase_channel_pureOf
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.pSafe_channel_id
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.dPhase_fixes_smul_pureOf
-#verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.update_eq_funUpdate
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.cifPhase_channel_pureOf
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.meas_body_swap
 #verify_clean FormalRV.Shor.ProgramAdapters.CircMzFragment.mxOnBranch

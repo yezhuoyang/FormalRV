@@ -5,6 +5,7 @@ import FormalRV.Descent.Passes.Budget.BitReadoutBudget
 import FormalRV.Descent.Passes.CliffordT.CliffordTDepth
 import FormalRV.QParamSpecPPM.Surface.NoiseSurface
 import FormalRV.Descent.Passes.Noise.LocatedAdmit
+import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.F7
 
 /-!
 # `GE2021.qppm` meets its own printed specification, on a machine with located logical errors
@@ -107,17 +108,13 @@ theorem source_outcomes :
 
 /-! ## The synthesis requests of the artifact -/
 
-/-- The library outside the readout requests no synthesis. -/
-def quietGadgets : List String :=
-  (geArtifact.gadgets.map (·.name)).filter (fun n ↦ n != "gIdealIQFT" && n != "gIdealIQFTRead")
-
-theorem quiet_lib : LibRotFree geArtifact.gadgets quietGadgets = true := by
-  qppm_kernel_rfl
+/- The library outside the readout (`GadgetRows.quietGadgets`) requests no synthesis
+(`GadgetRows.f_quiet`). -/
 
 /-- The program's symbolic request count: the readout's, under the call of `gIdealIQFT` over the
 `ehL + nA` exponent bits. -/
 theorem program_countE :
-    (countOf geArtifact.gadgets quietGadgets 64 geArtifact.prog).map CountE.norm =
+    (countOf geArtifact.gadgets GadgetRows.quietGadgets 64 geArtifact.prog).map CountE.norm =
       some (.call ["expWire", "nE", "nA"]
         [.var "expWire", .add (.var "ehL") (.var "nA"), .var "nA"] bitLoopE) := by
   qppm_kernel_rfl
@@ -128,7 +125,7 @@ theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String �
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     {Gp : List QParamPPMAST} (hinst : inst geArtifact.gadgets aenv f env geArtifact.prog = some Gp) :
     countAll Gp = windowCount (v "nA" + v "ehL") 1 (v "nA") := by
-  rw [countAll_of_countOf quiet_lib hinst program_countE, CountE.eval]
+  rw [countAll_of_countOf GadgetRows.f_quiet hinst program_countE, CountE.eval]
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x ↦ x.2) (List.find? (fun p ↦ p.1 == s) env)).getD 0 = v s :=
     fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
@@ -138,7 +135,7 @@ theorem program_requests (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String �
 
 /-- The program's symbolic budget, depth by depth: the readout's, under the call of `gIdealIQFT`. -/
 theorem program_budgetR :
-    (reqOf geArtifact.gadgets quietGadgets 64 geArtifact.prog).map ReqE.norm =
+    (reqOf geArtifact.gadgets GadgetRows.quietGadgets 64 geArtifact.prog).map ReqE.norm =
       some (.call ["expWire", "nE", "nA"]
         [.var "expWire", .add (.var "ehL") (.var "nA"), .var "nA"] bitLoopR) := by
   qppm_kernel_rfl
@@ -150,7 +147,7 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → 
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     {Gp : List QParamPPMAST} (hinst : inst geArtifact.gadgets aenv f env geArtifact.prog = some Gp) :
     budget (ctEps aenv) Gp ≤ windowWeight ctDepthEps (v "nA" + v "ehL") 1 (v "nA") := by
-  refine (budget_of_reqOf (ctEps aenv) quiet_lib ctDepthEps
+  refine (budget_of_reqOf (ctEps aenv) GadgetRows.f_quiet ctDepthEps
     (fun q e he ↦ ctEps_le_depth aenv q e he) hinst program_budgetR).trans (le_of_eq ?_)
   rw [ReqE.eval]
   have e : ∀ s, s ≠ "dim" →
@@ -276,11 +273,6 @@ theorem artifact_checked
     geSourceProgram T0 hlib hT0 hD hA hR hM _ hadm f F' sites r hfit' hsites hrec
   rw [hLp, hTp] at h
   exact h
-
-/-- The value of the printed `2 * L`. -/
-theorem twice_value (de : DefEnv) (F : Nat) (c : Ctx) (x : SExpr) :
-    (SExpr.evalF de F c (.mul (.lit 2) x)).re = 2 * (SExpr.evalF de F c x).re := by
-  simp [SExpr.evalF]
 
 /-- **`GE2021.qppm` meets its own printed `spec program:` row on a machine with
 located logical errors**, as parsed from the file.
@@ -447,7 +439,6 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
 #verify_clean noise_idle
 #verify_clean noise_fresh
 #verify_clean artifact_checked
-#verify_clean quiet_lib
 #verify_clean program_countE
 #verify_clean program_requests
 #verify_clean program_budget

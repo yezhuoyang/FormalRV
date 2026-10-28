@@ -16,7 +16,6 @@ Build the address products used by lookup and release their workspace through me
 - [HoareAnfMiddleConsume](HoareAnfMiddleConsume.lean)
 - [HoareAnfPhysical](HoareAnfPhysical.lean)
 - [HoareAnfSubCleanup](HoareAnfSubCleanup.lean)
-- [HoarePowerProductContracts](HoarePowerProductContracts.lean)
 - [HoarePowerProductRelease](HoarePowerProductRelease.lean)
 - [HoarePowerProductReleaseSupport](HoarePowerProductReleaseSupport.lean)
 - [HoareProductActionConsume](HoareProductActionConsume.lean)

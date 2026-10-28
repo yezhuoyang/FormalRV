@@ -1,4 +1,5 @@
 import FormalRV.Compile.Register.Block.BlockRegister
+import FormalRV.Compile.Register.Inventory.InventoryPhysicalLayout
 import FormalRV.Compile.CodeBlock.CanonicalLogicalAction
 import FormalRV.Compile.CodeBlock.CertifiedCodeBlock
 
@@ -6,7 +7,7 @@ import FormalRV.Compile.CodeBlock.CertifiedCodeBlock
 # Block operators as flat-register Pauli operators
 
 This module identifies the composed block operators with the existing flat-register Pauli interpreter:
-`family` and `BlockEncoding.onPort` act on the block family (`onPort_family`), `wireEquiv` numbers the
+`family` and `BlockEncoding.onPort` act on the block family (`onPort_family`), `InventoryPhysicalLayout.blockWires` numbers the
 flat wires, and `family_ops`, `onPort_ops`, `onPort_signed` and `onPort_axis` show that they are the
 little-endian wire operations.
 `declared_intertwines` shows that a certified code block's declared logical operator on any block port
@@ -64,13 +65,10 @@ theorem onPort_family {P : Type} [Fintype P] [DecidableEq P] (A : Matrix P P ℂ
         simp at hh
       simp [BlockEncoding.onPort, family, ih, hz]
 
-def wireEquiv (width count : Nat) : Fin count × Fin width ≃ Fin (width * count) :=
-  finProdFinEquiv.trans (finCongr (Nat.mul_comm count width))
-
 theorem wireEquiv_apply (width count : Nat) (p : Fin count) (i : Fin width) :
-    wireEquiv width count (p, i) = wire width count p i := by
+    InventoryPhysicalLayout.blockWires width count (p, i) = wire width count p i := by
   apply Fin.ext
-  simp [wireEquiv, wire, finProdFinEquiv_apply_val, Nat.add_comm]
+  simp [InventoryPhysicalLayout.blockWires, wire, finProdFinEquiv_apply_val, Nat.add_comm]
 
 theorem family_ops (width count : Nat) (f : Nat → Pauli) :
     (family count (fun p ↦ opsMat width (fun i ↦ f (width * p.val + i)))).submatrix
@@ -95,7 +93,7 @@ theorem family_ops (width count : Nat) (f : Nat → Pauli) :
     (finFunctionFinEquiv.symm (blockAt c x.1) x.2)
   change (∏ p, ∏ i, entry (p, i)) = _
   rw [← Fintype.prod_prod_type entry]
-  apply Fintype.prod_equiv (wireEquiv width count)
+  apply Fintype.prod_equiv (InventoryPhysicalLayout.blockWires width count)
   intro ⟨p, i⟩
   rw [wireEquiv_apply, index_bit, index_bit]
   rfl

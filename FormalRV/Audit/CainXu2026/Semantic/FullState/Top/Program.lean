@@ -36,8 +36,7 @@ open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open GEWordContract
-open GEFullStatePilot (laM pprM lwS meQN meSN maClrN topU4 topU4_bit topB4 topB4_eq topS4
-  topOut5)
+open GEFullStatePilot (laM pprM lwS meQN meSN maClrN topU4 topU4_bit topB4 topB4_eq topOut5)
 open Matrix
 
 prog_def cxNewProg from
@@ -206,7 +205,7 @@ theorem cx_arith_eq (T : Nat → Nat)
     (hcap : N * 2 ^ cm ≤ 2 ^ bits) (hcover : bits ≤ nW * wM) (hnw : nW * wM ≤ 2 * bits + 1)
     (hpw : pb + (2 * bits + 1) ≤ wb) (hwz : wb + (2 * bits + 1) ≤ az) (hze : az + nZ ≤ xw)
     (hxc : xw + nM * wE ≤ ctrl) (hnE : nE ≤ nM * wE) :
-    ∑ x ∈ topS4 cm nE, topB4 cm nE • word dim
+    ∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE • word dim
         (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR
           (topU4 bits N pb wb xw nE ctrl x.2 x.1.1 x.1.2)) =
       cxArith dim bits cm N wE wM nE nM nW tSize pb wb xw ctrl T := by
@@ -217,14 +216,14 @@ theorem cx_arith_eq (T : Nat → Nat)
       ⟨x.1.1 % 2 ^ cm, Nat.mod_lt _ (Nat.two_pow_pos _)⟩),
       ⟨x.1.2 % 2 ^ cm, Nat.mod_lt _ (Nat.two_pow_pos _)⟩))
     (fun a _ ↦ by
-      simp only [topS4, Finset.mem_product, Finset.mem_range]
+      simp only [GERunway.ixSet, Finset.mem_product, Finset.mem_range]
       exact ⟨⟨a.1.2.isLt, a.2.isLt⟩, a.1.1.isLt⟩)
     (fun _ _ ↦ Finset.mem_univ _)
     (fun a _ ↦ by
       simp only [Nat.mod_eq_of_lt a.1.1.isLt, Nat.mod_eq_of_lt a.1.2.isLt,
         Nat.mod_eq_of_lt a.2.isLt])
     (fun x hx ↦ by
-      simp only [topS4, Finset.mem_product, Finset.mem_range] at hx
+      simp only [GERunway.ixSet, Finset.mem_product, Finset.mem_range] at hx
       simp only [Nat.mod_eq_of_lt hx.1.1, Nat.mod_eq_of_lt hx.1.2, Nat.mod_eq_of_lt hx.2])
     (fun a _ ↦ ?_)
   rw [topB4_eq]

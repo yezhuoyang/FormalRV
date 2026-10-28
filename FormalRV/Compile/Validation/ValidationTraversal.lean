@@ -56,15 +56,6 @@ private def require (test : Bool) (message : String) : Except String Unit :=
 
 def State.evalSource (s : State) (e : GExpr) : Nat := e.eval s.env.vars s.env.arrays
 
-/-- The compiler's ascending allocation ordinal enumerates the descending source indices
-in exactly their original order, uniformly for every upper bound, including zero. -/
-theorem descending_values (upper : Nat) :
-    (List.range upper).map (fun offset ↦ upper - 1 - offset) = (List.range upper).reverse := by
-  simpa only [Nat.zero_add, ← List.range_eq_range'] using
-    (List.reverse_range' (s := 0) (n := upper)).symm
-
-#verify_clean descending_values
-
 def State.sourceInBounds (s : State) (factors : List PFactorS) : Bool :=
   factors.all fun factor ↦ match factor.reg with
     | .q => match s.dataWidth with

@@ -25,6 +25,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParam (elabAt)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (pprWordE)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs ppProd ppUpto ppProd_eq
   ppSpecBody ge_ppSpec_lookup ge_ppSpec_value ppInnerAct ppOuterAct ppFold ppPrefixAct)
 open FormalRV.Audit.GidneyEkera2021.SharedRelocChains (ge_bit_lookup)
@@ -158,12 +159,8 @@ theorem pp_transfer (F : Nat) (cc : Ctx) (e : SExpr)
     SExpr.evalF newDefs F cc e = SExpr.evalF geDefs F cc e :=
   (evalF_defEnv_congr geDefs newDefs ppNames pp_agree pp_closed F e he cc).symm
 
-def ppWordBody : SExpr :=
-  .sum "S" ((SExpr.lit 2).pow (.var "k"))
-    ((SExpr.app "ppSpec" [.var "k", .var "a", .var "S"]).mul ((SExpr.lit 2).pow (.var "S")))
-
 theorem new_ppWord_lookup : newDefs.find? (fun p => p.1 == "ppWord") =
-    some ("ppWord", { params := ["k", "a"], body := ppWordBody }) := rfl
+    some ("ppWord", { params := ["k", "a"], body := pprWordE }) := rfl
 
 theorem ppWord_value (F : Nat) (c : Ctx) (Ke Ae : SExpr) (k a : Nat)
     (hK : SExpr.evalF newDefs (F + 2) c Ke = (k : ℂ))

@@ -85,9 +85,6 @@ theorem gTreeBitB_miss (m p g j : Nat) (hd : ¬ j % 2 ^ (m + 1) = 0) :
   unfold gTreeBitB
   rw [if_neg hj, if_neg hj, lowPowN_succ, if_neg hd]
 
-theorem mult_le (n m k : Nat) (hk : k < n / 2 ^ (m + 1)) : 2 ^ (m + 1) * (k + 1) ≤ n :=
-  le_trans (Nat.mul_le_mul_left _ (Nat.succ_le_of_lt hk)) (Nat.mul_div_le n _)
-
 theorem glevel_value (n qb st qz qx pv gv Lv m : Nat) (hst : 0 < st) (hmL : m ≤ Lv) (f : BasisFn)
     (hb : ∀ i, i < n → f (qb + st * i) = Nat.testBit pv i)
     (hz : ∀ j, j ≤ n → f (qz + j) = gTreeBitB m pv gv j)
@@ -101,7 +98,8 @@ theorem glevel_value (n qb st qz qx pv gv Lv m : Nat) (hst : 0 < st) (hmL : m �
     ∧ ∀ w, w < n →
       Gate.applyNat (gLevelGate n qb st qz qx m) f (qx + w) = pTreeBitB n pv Lv w := by
   refine ⟨fun i hi => ?_, fun j hj => ?_, fun w hw => ?_⟩
-  · rw [gLevelGate_off n qb st qz qx m f _ (fun k hk => hbz i hi _ (mult_le n m k hk))]
+  · rw [gLevelGate_off n qb st qz qx m f _
+      (fun k hk => hbz i hi _ (SemanticProof.qz_target_fits n m k hk))]
     exact hb i hi
   · by_cases hj0 : j = 0
     · subst hj0
@@ -153,7 +151,8 @@ theorem glevel_value (n qb st qz qx pv gv Lv m : Nat) (hst : 0 < st) (hmL : m �
           have : j = 2 ^ (m + 1) * (k + 1) := by omega
           rw [this]; exact Nat.mul_mod_right _ _)),
         hz j hj, gTreeBitB_miss m pv gv j hd]
-  · rw [gLevelGate_off n qb st qz qx m f _ (fun k hk => Ne.symm (hzx _ (mult_le n m k hk) w hw))]
+  · rw [gLevelGate_off n qb st qz qx m f _
+      (fun k hk => Ne.symm (hzx _ (SemanticProof.qz_target_fits n m k hk) w hw))]
     exact hx w hw
 
 /-- the level's action on ANY basis state of the row's `assumes` shape, both directions -/

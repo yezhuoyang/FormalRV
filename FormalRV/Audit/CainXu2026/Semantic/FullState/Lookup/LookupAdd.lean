@@ -44,7 +44,8 @@ open GEFullStatePilot (laM laPreEc laQEc laHI laBindsN laPcE laBuild la_ev laPre
   laQEc_valueD laHI_valueD laPc_valueD la_chainS la_lt laPre_zero la_fSum0 la_pos_band la_posInj
   uqQN unlBinds UNLGeom UNLTable pprM halfLo_new halfHi_new tbar_decode tbar_encode
   readsAt_var bandFrame_setRegN BandFrame BandFrame.comp)
-open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed fcast)
+open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
 open Matrix
 
 /-! ### CainXu's lookup output: right after the target register's pieces -/
@@ -547,16 +548,16 @@ theorem lax_parsedCall
       (fun z ↦ laQN ((bits + g - 1) / g) L g rb w ab anc pl ph ctrl tv T
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) cb (cb + laM w W)
       lax_binders lax_assumes lax_ensures (hc.get "dim" dim) (by omega) hcbd
-      (fun g' _ z ↦ fcast (laPreEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z))
+      (fun g' _ z ↦ fuel_cast (laPreEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z))
         (anzE_value F _ ((hx g' z).mono (by simp)) (wordVar c g' z) hg)
         (laObE_value (F + 4) _ (lax_sub (hx g' z)) hg).1
         (laObE_value (F + 4) _ (lax_sub (hx g' z)) hg).2) (by omega))
-      (fun g' _ z ↦ fcast (laQEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z)) harrT
+      (fun g' _ z ↦ fuel_cast (laQEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z)) harrT
         (anzE_value F _ ((hx g' z).mono (by simp)) (wordVar c g' z) hg)
         (laObE_value (F + 4) _ (lax_sub (hx g' z)) hg).1
         (laObE_value (F + 4) _ (lax_sub (hx g' z)) hg).2 hg) (by omega))
       (fun g' _ z ↦ valN_var _ _ _ _ _ ((hx g' z).get "cb" cb))
-      (fun g' _ z ↦ fcast (laHI_valueD _ cx_laBuild (F + 8) _ (lax_sub (hx g' z))) (by omega))
+      (fun g' _ z ↦ fuel_cast (laHI_valueD _ cx_laBuild (F + 8) _ (lax_sub (hx g' z))) (by omega))
       (fun g' _ ↦ la_chainS G0 hTW C1 C2 C3 _ m2 hI (hI.comp (la_fSum0 G0))
         (fun z ↦ setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)
         (fun z hz ↦ setRegN_lt hz (by omega)) (lax_fix G0 hra1 hra2) m3 g' (s1 g'))
@@ -586,16 +587,16 @@ theorem lax_rowAction (F dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Na
     (fun z ↦ laQN ((bits + g - 1) / g) L g rb w ab anc pl ph ctrl tv T
       (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) cb (cb + laM w W)
     lax_binders lax_assumes lax_ensures (hc.get "dim" dim) (by omega) G.hcbd
-    (fun g' _ z ↦ fcast (laPreEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z))
+    (fun g' _ z ↦ fuel_cast (laPreEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z))
       (anzE_value F _ ((hx g' z).mono (by simp)) (wordVar c g' z) G.hg)
       (laObE_value (F + 4) _ (lax_sub (hx g' z)) G.hg).1
       (laObE_value (F + 4) _ (lax_sub (hx g' z)) G.hg).2) (by omega))
-    (fun g' _ z ↦ fcast (laQEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z)) harrT
+    (fun g' _ z ↦ fuel_cast (laQEc_valueD _ cx_laBuild (F + 4) _ (lax_sub (hx g' z)) harrT
       (anzE_value F _ ((hx g' z).mono (by simp)) (wordVar c g' z) G.hg)
       (laObE_value (F + 4) _ (lax_sub (hx g' z)) G.hg).1
       (laObE_value (F + 4) _ (lax_sub (hx g' z)) G.hg).2 G.hg) (by omega))
     (fun g' _ z ↦ valN_var _ _ _ _ _ ((hx g' z).get "cb" cb))
-    (fun g' _ z ↦ fcast (laHI_valueD _ cx_laBuild (F + 8) _ (lax_sub (hx g' z))) (by omega))
+    (fun g' _ z ↦ fuel_cast (laHI_valueD _ cx_laBuild (F + 8) _ (lax_sub (hx g' z))) (by omega))
     (fun g' ↦ lax_req (F + 8) _ (hc.amp g') harrT harr G hTW hTab hR hfit) hrow
 
 #verify_clean lax_sub

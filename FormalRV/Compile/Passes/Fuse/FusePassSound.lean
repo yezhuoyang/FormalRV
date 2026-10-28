@@ -141,10 +141,6 @@ theorem follow_assoc (f g k : Step α) :
     obtain ⟨L, hL, hT'⟩ := (key L' T).mpr hT
     exact ⟨L, ⟨L', hL', hL⟩, hT'⟩
 
-theorem follow_pure' (s : State α) (f : Step α) : follow (pureStep s) f = f s := by
-  simp only [pureStep, follow, collect]
-  cases f s <;> simp
-
 theorem follow_pureStep' : ∀ r : Result α, follow r pureStep = r
   | .error _ => rfl
   | .ok ss => by
@@ -179,7 +175,7 @@ theorem spineTake_sound (nop : Bool) :
   | _, 0, p, items, rest, h, ctx => by
       simp only [spineTake, Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, rfl⟩ := h
-      exact SameOk.of_eq (funext fun s ↦ (follow_pure' s _).symm)
+      exact SameOk.of_eq (funext fun s ↦ (pureStep_follow s _).symm)
   | 0, _ + 1, _, _, _, h, _ => by simp [spineTake] at h
   | fuel + 1, k + 1, p, items, rest, h, ctx => by
       cases p with
@@ -196,7 +192,7 @@ theorem spineTake_sound (nop : Bool) :
               split at h
               · have ih := spineTake_sound nop fuel (k + 1) r items rest h ctx
                 refine SameOk.trans (SameOk.of_eq (funext fun s ↦ ?_)) ih
-                exact follow_pure' s _
+                exact pureStep_follow s _
               · simp only [Option.map_eq_some_iff, Prod.exists] at h
                 obtain ⟨items', rest', hr, he⟩ := h
                 simp only [Prod.mk.injEq] at he

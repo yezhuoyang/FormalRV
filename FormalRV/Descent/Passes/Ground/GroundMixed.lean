@@ -19,7 +19,7 @@ admission beyond the run check (`MixedOK`).  The rotations are threaded one at a
 * an exact template is a capsule with error zero for its own rotation (`rotsSound_exact`).  Its
   layout, its zero-error certificate and its junk are the existing ones, for the one-rotation
   list (`ScopedRunIntervals.of_intervals`, `PrimitiveItemsCertificate.certificate`,
-  `invis_primJunk`); the ideal side is the rotation's unitary (`OCapsule.of_exact_unitary`), where
+  `invis_primJunk`); the ideal side is the rotation's unitary (`OCapsule.of_unitary`), where
   the whole-run rule had the source run's command.
 
 Errors add (`OCapsule.seq`), so the run is within `Σ eps` over its synthesis requests only.
@@ -72,42 +72,6 @@ section Unitary
 
 variable {dim : Nat}
 
-/-- **An exact lowering of a unitary on the data is an observable capsule with error zero**,
-when its junk is invisible to data observables and keeps future resources clean.  The ideal side
-is the unitary itself; no source command is needed. -/
-theorem OCapsule.of_exact_unitary {D M lo hi : Nat} {Cp : BaseCom dim}
-    {J : DensityMat dim → DensityMat dim} (U : Square dim) (hU : Uᴴ * U = 1)
-    (hcomm : ∀ w, D ≤ w → CommutesAt U w) (hlo : lo ≤ hi) (hD : D ≤ lo) (hhi : hi ≤ M)
-    (hM : M < dim)
-    (hlow : ∀ ρ, CleanOn dim (pool M lo hi) ρ → c_eval Cp ρ = J (U * ρ * Uᴴ))
-    (hJ : Invis D J)
-    (hfut : ∀ a b, hi ≤ a → b ≤ M → ∀ ρ, CleanOn dim (pool M a b) ρ →
-      CleanOn dim (pool M a b) (J ρ)) :
-    OCapsule dim D M lo hi Cp (fun ρ ↦ U * ρ * Uᴴ) 0 := by
-  have hclean : ∀ a b, D ≤ a → b ≤ M → ∀ ρ : DensityMat dim, CleanOn dim (pool M a b) ρ →
-      CleanOn dim (pool M a b) (U * ρ * Uᴴ) := fun a b ha hb ρ hρ w hw ↦ by
-    have hDw : D ≤ w := by
-      rw [mem_pool] at hw; omega
-    exact FormalRV.QParamPPM.MeasureResetCore.suppAt_conj U ((hcomm w hDw).proj false) (hρ w hw)
-  refine {
-    ordered := hlo, record_after := hD, record_before := hhi, syndrome_lt := hM
-    lowering := fun ρ hρ _ O hO ↦ by
-      rw [hlow ρ hρ, Matrix.mul_sub, trace_sub, hJ O hO.2, sub_self]; simp
-    ideal_clean := hclean
-    command_preserves := fun a b ha hb ρ hρ hV ↦ by
-      rw [hlow ρ hρ]
-      exact hfut a b ha hb _ (hclean a b (by omega) hb ρ hV)
-    target_psd := fun ρ _ hp ↦ c_eval_psd_preserving Cp ρ hp
-    target_trace := fun ρ hρ _ ↦ le_of_eq ?_
-    ideal := fun O hO ↦ ⟨Uᴴ * O * U, ⟨obs_conj hO.1 U hU, fun w hw ↦
-        commutesAt_mul (commutesAt_mul (commutesAt_ct (hcomm w hw)) (hO.2 w hw)) (hcomm w hw)⟩,
-      fun X _ ↦ trace_mul_conj O U X⟩
-    error_nonneg := le_rfl }
-  rw [hlow ρ hρ]
-  have h1 := hJ 1 (fun w _ ↦ commutesAt_one w) (U * ρ * Uᴴ)
-  rw [Matrix.one_mul, Matrix.one_mul] at h1
-  rw [h1, trace_mul_comm (U * ρ) Uᴴ, ← Matrix.mul_assoc, hU, Matrix.one_mul]
-
 open scoped Matrix.Norms.L2Operator in
 /-- A zero-error certificate is an equation. -/
 theorem cert_exact {env : VarEnv} {ae : ArrEnv} {off : Nat} {rs : List RotSym} {W : List Nat}
@@ -137,7 +101,7 @@ theorem layout_capsule (cfg : Placement) (st : ACursor) (env : VarEnv) (ae : Arr
   have hc := PrimitiveItemsCertificate.certificate cfg env ae dim
     (ScopedRunAllocation.items cfg base st rs) (List.range D) hl.ready
   rw [ScopedRunAllocation.rotations_items] at hc
-  refine OCapsule.of_exact_unitary
+  refine OCapsule.of_unitary
     (J := junkFrom (stages cfg env ae dim (ScopedRunAllocation.items cfg base st rs)) id) U hU
     hcomm (Nat.le_add_right _ _) hD hhi hM (fun ρ hρ ↦ ?_) ?_ ?_
   · rw [← hideal]
@@ -444,7 +408,6 @@ theorem ground_endpoint_mixed (gs : GadgetEnv) (policy : Synthesis.Policy)
     (mixedSound_of_cert hcert) hgs hlibC hT hshift hpol hD hA hR hM n hadm
 
 #verify_clean select_cases
-#verify_clean OCapsule.of_exact_unitary
 #verify_clean layout_capsule
 #verify_clean RotsSound.append
 #verify_clean rotsSound_synth

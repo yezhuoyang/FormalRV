@@ -1,4 +1,3 @@
-import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVentCancellation
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.Binder
 import FormalRV.Audit.Semantic.Shared.FullState.Core.ParityRelease
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase
@@ -224,7 +223,7 @@ theorem neg_one_parN_flip (W kL kH pl ph tv : Nat) (tb : Nat → Nat) (r r' z j 
       zero_add, pow_add]
   · simp only [Bool.not_true, Bool.false_eq_true, if_false, zero_mul, zero_add, if_true, one_mul,
       pow_add]
-    rw [← mul_assoc, FormalRV.Audit.Gidney2025.HoareVentCancellation.sign_self, one_mul]
+    rw [← mul_assoc, FormalRV.Framework.neg_one_pow_mul_self, one_mul]
 
 /-- the parity phase moves by the sign of trip `j`'s bit when record `j` flips -/
 theorem uppOmega_flip {dim W kL kH pl ph tv cb : Nat} {tb : Nat → Nat} (hcd : cb + W ≤ dim)

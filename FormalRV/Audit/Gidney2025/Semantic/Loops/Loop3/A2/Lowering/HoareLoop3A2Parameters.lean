@@ -20,6 +20,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.QParamSpec.Hoare
 open HoareLoop3A2Lowering
+open HoareLoop3CopyContract (copyC)
 open HoareLoop3LookupContract (StepLayout)
 
 theorem sub_base (v : String → Nat) :

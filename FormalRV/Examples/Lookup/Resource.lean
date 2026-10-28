@@ -37,7 +37,7 @@ guard of `unaryQROMSegCoh`; the partially evaluated term is then a tree of depth
 3. §4, `segCE_eval`. One `CostExpr` evaluated at an abstract word width and layout, reusing
    `FormalRV.Examples.DJ.Spec.foldl_guard_cost` and `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq`. The
    leaf loop reads bit `W-1-j`, so its `filter` runs over the reversed window; `filter_rev_len`
-   (via `range_map_rev`) shows the count is unchanged.
+   (via `EGateFlatten.range_map_desc`) shows the count is unchanged.
 
 Nothing here mentions `BaseCom`, `c_eval`, `pureOf` or a matrix: `R` stays the independent column
 required by `FormalRV/QParam/SPEC_NORM.md`.
@@ -424,24 +424,6 @@ theorem rangeSum_add (m : Nat) (g : Nat → Nat) : ∀ n : Nat,
       simp
       omega
 
-theorem range_map_rev : ∀ n : Nat,
-    (List.range n).map (fun j => n - 1 - j) = (List.range n).reverse := by
-  intro n
-  induction n with
-  | zero => rfl
-  | succ m ih =>
-      conv_lhs => rw [List.range_succ_eq_map]
-      conv_rhs => rw [List.range_succ]
-      rw [List.reverse_append]
-      simp only [List.map_cons, List.map_map, List.reverse_cons, List.reverse_nil,
-        List.nil_append, List.cons_append]
-      rw [← ih, Nat.add_sub_cancel, Nat.sub_zero]
-      congr 1
-      apply List.map_congr_left
-      intro a _
-      simp only [Function.comp_apply]
-      omega
-
 /-- The leaf loop counts the word's bits IN THE WINDOW, and the `W-1-j` reversal does not
 change the count. -/
 theorem filter_rev_len (n : Nat) (p : Nat → Bool) :
@@ -451,7 +433,7 @@ theorem filter_rev_len (n : Nat) (p : Nat → Bool) :
       = ((List.range n).filter (fun j => p (n - 1 - j))).map (fun j => n - 1 - j) := by
     rw [List.filter_map]; rfl
   have h2 := congrArg List.length h
-  rw [range_map_rev n, List.length_map] at h2
+  rw [FormalRV.Shor.ProgramAdapters.EGateFlatten.range_map_desc n, List.length_map] at h2
   rw [← h2, List.filter_reverse, List.length_reverse]
 
 section Eval
@@ -681,7 +663,6 @@ theorem lookupW_at_d_zero_is_empty (tbl : List Nat) (dim : Nat) (env : VarEnv) :
 #verify_clean FormalRV.Examples.Lookup.Spec.peval1_lookupProg
 #verify_clean FormalRV.Examples.Lookup.Spec.peval1_lookupProg2
 #verify_clean FormalRV.Examples.Lookup.Spec.lookup_ConvC
-#verify_clean FormalRV.Examples.Lookup.Spec.range_map_rev
 #verify_clean FormalRV.Examples.Lookup.Spec.filter_rev_len
 #verify_clean FormalRV.Examples.Lookup.Spec.rangeSum_add
 #verify_clean FormalRV.Examples.Lookup.Spec.segCE_eval

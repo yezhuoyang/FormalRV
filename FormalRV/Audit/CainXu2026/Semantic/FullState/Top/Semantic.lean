@@ -40,7 +40,7 @@ open CxIQFT (iqftState IQFTPar iqxBinds)
 open GEWordContract
 open FormalRV.Shor.EkeraHastad.Recover (ehTail)
 open GEFullStatePilot (TopGeom topZc topOut5 topOut5_lt topV6 top_pre_fix topU4 topU4_bit
-  topS4 topB4 x_gate_bits x_gate_set lwS laM pprM hadS hadBinds prepZeroN
+  topB4 x_gate_bits x_gate_set lwS laM pprM hadS hadBinds prepZeroN
   CosetGeom MEGeom EMGeom emBinds emPN emQN ROGeom roA roA_le roW roPN roQN ro_action ro_comOK
   had_rowAction zeroKet_word iqftState_bandSup iqftK)
 open Matrix
@@ -443,7 +443,7 @@ theorem cx_top_semantic
         (v "ancZone") (cxNZ v) (v "ctrlWire") (v "expWire") (v "numMults") (v "wExp") (v "wMul")
         (v "numWinMul") (v "tSize") (cxMR v) (v "nA") (v "nA" + v "ehL"))ᴴ =
       FormalRV.Audit.CainXu2026.HoareFourierReference.fourierDensity v T := by
-    have h := i6g.on_sum (topS4 (v "cm") (v "nA" + v "ehL"))
+    have h := i6g.on_sum (GERunway.ixSet (v "cm") (v "nA" + v "ehL"))
       (fun _ ↦ topB4 (v "cm") (v "nA" + v "ehL"))
       (fun x ↦ topOut5 T (v "bits") (v "pBase") (v "wBase") (v "ancZone") (cxNZ v)
         (v "ctrlWire") (v "expWire") (v "numMults") (v "wExp") (v "wMul") (v "numWinMul")

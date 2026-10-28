@@ -30,7 +30,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)
@@ -202,7 +203,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)
@@ -352,7 +354,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)

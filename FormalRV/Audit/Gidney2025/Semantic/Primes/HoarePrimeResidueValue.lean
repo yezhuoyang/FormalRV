@@ -17,7 +17,7 @@ set_option maxHeartbeats 600000
 namespace FormalRV.Audit.Gidney2025.HoarePrimeResidueValue
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open ResourceProof (gDefs pAt_app_value evalF_iteCmp_any)
+open ResourceProof (gDefs pAt_app_value)
 open HoarePrimeArithmetic HoareDlogAfter HoareDlogTelescoping HoareDlogValues HoareDlogTables
 
 private def nextIndex : SExpr := .add (.var "i") (.lit 1)

@@ -194,7 +194,8 @@ theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat →
     ⟨f1, f2, f3, f4, f5, f6, f7, trivial⟩
   have factors := GERunway.factorization_of_fieldsO (F + 4) (v "ehD") (v "ehM") (v "N") c
     (hv _) (hv _) (hv _) hfields
-  obtain ⟨-, -, -, -, hoffN⟩ := GERunway.offset_facts _ _ (v "ehD") (v "ehM") (v "N") factors.1
+  obtain ⟨-, -, -, -, hoffN⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
+      _ _ (v "ehD") (v "ehM") (v "N") factors.1
     factors.2.1 factors.2.2.2.1 odd factors.2.2.2.2
   have table := GERunway.table_of_clause_at F c v hv T hT "bits" "jL" (by decide) (by decide)
     (by omega) (by omega) (by omega) (by omega)
@@ -337,7 +338,8 @@ theorem jc_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T KC KCbar 
   have hwM : 0 < v "wMul" := by rw [R.wMul]; norm_num
   have hN1 : 1 < v "N" := by have := R.g1; have := R.gN; omega
   obtain ⟨fp, fq, fpp, fqq, -, fN, fs⟩ := R.factors
-  obtain ⟨-, -, -, -, hoffN⟩ := GERunway.offset_facts fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN
+  obtain ⟨-, -, -, -, hoffN⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
+      fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN
     R.odd fs
   have hnA := R.nA
   have hL := R.ehL

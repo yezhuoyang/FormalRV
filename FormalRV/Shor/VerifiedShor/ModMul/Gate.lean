@@ -78,7 +78,7 @@ theorem satisfiesMultiplyCircuitProperty
     (h_ainv_le : ainv ≤ N) (h_inv : (a * ainv) % N = 1) :
     MultiplyCircuitProperty a N bits (ancillaWidth bits)
       (Gate.toUCom (totalDim bits) (gateMCP bits N a ainv)) :=
-  modmult_MCP_gate_satisfies_MultiplyCircuitProperty
+  modmult_correct
     bits N a ainv hbits hN_pos hN hN2 h_ainv_le h_inv
 
 /-- **Per-QPE-iteration modular multiplication family**:

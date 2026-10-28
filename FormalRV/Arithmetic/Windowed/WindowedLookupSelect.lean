@@ -27,15 +27,6 @@ post-state model (`Lookup.iteration_post_state` etc.).  Here we prove the
 actual gate semantics `Gate.applyNat` computes exactly that model, layer by
 layer, then for the full (multi-)iteration. -/
 
-/-- The project-local `Framework.update` IS Mathlib's `Function.update`
-    (on `Nat → Bool`). -/
-theorem update_eq_Function_update (f : Nat → Bool) (c : Nat) (v : Bool) :
-    update f c v = Function.update f c v := by
-  funext j
-  by_cases h : j = c
-  · subst h; rw [update_eq, Function.update_self]
-  · rw [update_neq f c j v h, Function.update_of_ne h]
-
 /-- X-flip layer: gate semantics = `Lookup.x_flip_post_state`. -/
 theorem applyNat_x_gates_from_indices (xs : List Nat) (f : Nat → Bool) :
     Gate.applyNat (x_gates_from_indices xs) f = Lookup.x_flip_post_state xs f := by

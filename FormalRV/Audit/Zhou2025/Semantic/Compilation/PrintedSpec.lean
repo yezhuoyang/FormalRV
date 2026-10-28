@@ -57,7 +57,7 @@ open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest)
 open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop zhou_resource_definitions)
 open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
 open FormalRV.Audit.ReadBaseEvent (eventRec eventWidth_value)
-open FormalRV.Audit.GidneyEkera2021.Compilation (twice_value countS countA count_agree)
+open FormalRV.Audit.GidneyEkera2021.Compilation (countS countA count_agree)
 
 qppm_tracenorm_def zhRow from "FormalRV/Audit/Zhou2025/Zhou2025.qppm" for "program"
 qppm_noise_def zhNoise from "FormalRV/Audit/Zhou2025/Zhou2025.qppm"

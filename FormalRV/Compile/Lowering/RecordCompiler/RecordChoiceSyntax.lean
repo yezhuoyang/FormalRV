@@ -16,7 +16,7 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open GuardedTargetExecution (Action)
 open ChoiceSpine (yesName noName)
-open ScopedRecursiveLowering (loopTree)
+open RecursiveChoice (loopTree)
 
 def instructions (serial : Nat) (guard : IdxExpr) (left right : List Prog) : List Prog :=
   [ScopedChoiceSyntax.loop left (yesName serial) guard,

@@ -94,7 +94,7 @@ theorem f_modmult_circuit_verified_per_iterate
     ((a^(2^i)) % N) N (n + 1) (sqir_modmult_rev_anc (n + 1))
     (Gate.toUCom ((n + 1) + sqir_modmult_rev_anc (n + 1))
       (modmult_MCP_gate (n + 1) N ((a^(2^i)) % N) ((ainv^(2^i)) % N)))
-  have h_mcp := modmult_MCP_gate_satisfies_MultiplyCircuitProperty
+  have h_mcp := modmult_correct
     (n + 1) N ((a^(2^i)) % N) ((ainv^(2^i)) % N)
     (by omega : 1 ≤ n + 1) hN_pos hN hN2 h_ainv_le h_inv_i
   unfold modmult_total_dim at h_mcp
@@ -174,7 +174,7 @@ theorem f_modmult_circuit_verified_bits_MMI
   have h_inv_i : ((a^(2^i)) % N) * ((ainv^(2^i)) % N) % N = 1 :=
     pow_iter_inverse_mod a ainv N i hN_ge_2 h_inv
   apply MultiplyCircuitProperty_of_mod hN_pos
-  have h_mcp := modmult_MCP_gate_satisfies_MultiplyCircuitProperty
+  have h_mcp := modmult_correct
     bits N ((a^(2^i)) % N) ((ainv^(2^i)) % N) hbits hN_pos hN hN2 h_ainv_le h_inv_i
   unfold modmult_total_dim at h_mcp
   exact h_mcp

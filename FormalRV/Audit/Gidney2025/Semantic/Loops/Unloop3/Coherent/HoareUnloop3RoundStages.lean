@@ -150,11 +150,11 @@ theorem round_stages (cmdA cmdV cmdS cmdB : BaseCom (v "dim"))
         (hLab v p.1 p.2.1 p.2.2 (accN v tanf p.2.1 p.2.2 (v "W3b")))
         (hLab v q.1 q.2.1 q.2.2 (accN v tanf q.2.1 q.2.2 (v "W3b")))))
     (rV : ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" →
-      c_eval cmdV (outerOf (v "dim") (HoareVentFull.lab (vvOf v R) z)
-        (HoareVentFull.lab (vvOf v R) z')) =
-      ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf v R) z (v "ell" + 1) *
-        star ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf v R) z' (v "ell" + 1))) •
-        outerOf (v "dim") (HoareVentFull.lab (vvOf v R) z) (HoareVentFull.lab (vvOf v R) z'))
+      c_eval cmdV (outerOf (v "dim") (HoareVent.lab (vvOf v R) z)
+        (HoareVent.lab (vvOf v R) z')) =
+      ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z (v "ell" + 1) *
+        star ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z' (v "ell" + 1))) •
+        outerOf (v "dim") (HoareVent.lab (vvOf v R) z) (HoareVent.lab (vvOf v R) z'))
     (rS : GEWordContract.PairAction cmdS id (fun z ↦ GEWordContract.word (v "dim") (swT v z)))
     (rB : ∀ p ∈ hbIdxS (vbOf v ms), ∀ q ∈ hbIdxS (vbOf v ms),
       forgetRest (v "dim") (bandB v ms) (c_eval cmdB (outerOf (v "dim")
@@ -224,8 +224,8 @@ theorem round_stages (cmdA cmdV cmdS cmdB : BaseCom (v "dim"))
   -- the vent's rows
   · intro f g hf hg
     have e := rV (bitWord f (v "dim")) (bitWord g (v "dim")) (bitWord_lt _ _) (bitWord_lt _ _)
-    rw [outerOf_congr (HoareVentFull.lab (vvOf v R) (bitWord f (v "dim"))) f
-      (HoareVentFull.lab (vvOf v R) (bitWord g (v "dim"))) g (canonV v R f hf)
+    rw [outerOf_congr (HoareVent.lab (vvOf v R) (bitWord f (v "dim"))) f
+      (HoareVent.lab (vvOf v R) (bitWord g (v "dim"))) g (canonV v R f hf)
       (canonV v R g hg)] at e
     exact e
   · exact fun f f' hoff ↦ phV_congr v R h f f' hoff

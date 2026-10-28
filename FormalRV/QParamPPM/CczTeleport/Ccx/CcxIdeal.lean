@@ -56,16 +56,6 @@ theorem rotOf_half (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (neg : Bool) :
   conv_rhs => rw [← eigP_sub_eigM (P := P)]
   cases neg <;> simp [Real.cos_pi_div_two, Real.sin_pi_div_two, smul_sub] <;> module
 
-theorem qm_inv' : qm (FormalRV.BQCode.Pauli.Z).toMatrix true *
-    qm (FormalRV.BQCode.Pauli.Z).toMatrix false = 1 := by
-  rw [pauliZ_eq]
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;>
-    simp [Complex.I_sq] <;> ring
-
-theorem injQ_inv' (w : Fin n) : injQ (zW w) true * injQ (zW w) false = 1 := by
-  rw [injQ_qm, injQ_qm, wireOp_mul_same, qm_inv', wireOp_one]
-
 theorem axis_x1 {q : Fin n} :
     axisMat n [⟨(q : Nat), .x⟩] = wireOp n q (FormalRV.BQCode.Pauli.X).toMatrix := by
   rw [axisMat_single]; rfl
@@ -97,7 +87,7 @@ theorem denote_ccxWindow {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : 
   rw [rotOf_half]
   have key := quarter_ccz hqr hqs hrs
   have i1 := injQ_inv (n := n) s
-  have i2 := injQ_inv' (n := n) s
+  have i2 := injQ_inv₂ (n := n) s
   generalize injQ (zW s) false = Qz at i1 i2 ⊢
   generalize injQ (zW s) true = Qz' at i1 i2 key
   generalize injQ (xW s) false = Qx at key ⊢

@@ -28,6 +28,8 @@ def CommutesAt {dim : Nat} (N : Square dim) (r : Nat) : Prop :=
 theorem CommutesAt.proj {dim r : Nat} {N : Square dim} (h : CommutesAt N r) (b : Bool) :
     N * BaseUCom.proj r dim b = BaseUCom.proj r dim b * N := h _
 
+theorem commutesAt_one {dim : Nat} (r : Nat) : CommutesAt (1 : Square dim) r := fun V ↦ by simp
+
 /-- The Born branches with the outcome stored by flipping a fresh record. -/
 noncomputable def recorded {dim : Nat} (r : Nat) (P : Bool → Square dim)
     (τ : DensityMat dim) : DensityMat dim :=

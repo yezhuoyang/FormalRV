@@ -31,7 +31,7 @@ def cuccaroRot (bits q_start : Nat) : RotProg :=
 /-- **Rotation T-count = `14·bits`**, all sizes and placements. -/
 theorem cuccaroRot_countPi8 (bits q_start : Nat) :
     countPi8 (cuccaroRot bits q_start) = 14 * bits := by
-  rw [cuccaroRot, gateRotSchedule_countPi8, cuccaro_adder_tcount]
+  rw [cuccaroRot, gateRotSchedule_countPi8, tcount_cuccaro_n_bit_adder_full]
 
 /-- Correctness instance (4-bit adder on its own 9 qubits). -/
 theorem cuccaroRot_denote_4 :

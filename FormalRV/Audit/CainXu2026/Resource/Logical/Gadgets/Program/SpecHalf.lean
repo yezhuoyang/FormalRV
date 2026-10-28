@@ -492,7 +492,7 @@ theorem tIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv : Na
     (fun i => min (ladderLenN wev nav mv i) 1)
     (by rw [evalF_var_any, lwe]; exact toN_of_natCast _) ?_
   intro i _
-  refine evalF_min_nat (F + 1) _ _ _ (ladderLenN wev nav mv i) 1 ?_
+  refine evalF_min_nat cxDefs (F + 1) _ _ _ (ladderLenN wev nav mv i) 1 ?_
     (evalF_lit_any cxDefs (F + 1) _ 1)
   exact ladderLen_value_at F _ (.var "we") (.var "na") (.var "m") (.var "i") wev nav mv i
     (by rw [evalF_var_any]; exact look_under c1 "i" "we" _ _ (by decide) lwe)

@@ -1,5 +1,6 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeSubst
+import FormalRV.Shor.Witness.RSA2048
 
 /-!
 # What every concrete parameter point of `Gidney2025.prog` shares
@@ -32,6 +33,10 @@ open FormalRV.Audit.Gidney2025.HoarePrimeArithmetic (gpAt_app_value powMod_app_v
 open FormalRV.Audit.Gidney2025.HoareContributionValues (modInv_app_value)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
 open FormalRV.Audit.Gidney2025.WitnessTablesAt (g_inv_lookup)
+
+/-- The paper point's modulus exceeds one. -/
+theorem N_gt_one : 1 < FormalRV.Shor.Witness.RSA2048.N :=
+  lt_of_lt_of_le (by norm_num) FormalRV.Shor.Witness.RSA2048.size_clauses.2.2.1
 
 /-! ## §1  The context of a point -/
 

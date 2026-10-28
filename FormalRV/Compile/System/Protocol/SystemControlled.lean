@@ -169,17 +169,13 @@ theorem targetParity_chronologicalProduct (operators : List (Matrix d d ℂ)) :
       targetParity (chronologicalProduct operators) := by
   simpa only [chronologicalProduct, targetParity_one] using targetParity_foldl operators 1
 
-private theorem projector_hermitian (P : Matrix d d ℂ) (hP : P.conjTranspose = P)
-    (b : Bool) : (projHalf P b).conjTranspose = projHalf P b := by
-  cases b <;> simp [projHalf, hP]
-
 theorem targetParity_hermitian (P : Matrix d d ℂ) (hP : P.conjTranspose = P) :
     (targetParity P).conjTranspose = targetParity P := by
   have hx : X1.conjTranspose = X1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [X1]
   simp only [targetParity, Matrix.conjTranspose_add, Matrix.conjTranspose_kronecker,
-    projector_hermitian P hP, Matrix.conjTranspose_one, hx]
+    projHalf_hermitian P hP, Matrix.conjTranspose_one, hx]
 
 /-- Reset the check to zero, accumulate data parity into it, measure it in Z, and discard it.
 This describes the existing reversed-CNOT extraction pattern with its actual preparation and

@@ -57,7 +57,6 @@ accepted                           35
 actions                            2
 actual_accepted                    9
 actual_loop_bounds                 2
-addNoCarry_comOK                   2
 addback_flag_cells                 2
 addrC_fit                          2
 all_rejected                       2
@@ -65,12 +64,10 @@ allocated                          5
 allocation_checked                 10
 allocation_ssa                     4
 artifact_checked                   6
-bandReadsProb_of_sum_outer         2
 basis_in                           2
 binders_shape                      4
 bit_lookup                         2
 block                              4
-cRz_wellTyped                      2
 callee_eval                        2
 callee_eval_bind                   2
 callee_get                         2
@@ -88,7 +85,6 @@ code_checked                       3
 code_selection_checked             7
 collect_map                        2
 compiled_factors                   2
-condFrame_implements               2
 cond_marginal                      2
 conditions                         4
 constructed                        4
@@ -123,7 +119,6 @@ encode_injective                   5
 encoded_codespace                  2
 encoded_smul                       2
 ev_flag                            2
-evalF_iteCmp_any                   2
 every_service                      4
 exported_accepted                  2
 extCells_fit                       2
@@ -141,8 +136,6 @@ first_eval                         2
 flag_meets                         2
 floors                             2
 foldl_add_init                     2
-fourth_prefix_le_width             2
-fpCell_comOK                       2
 frame_encoded                      2
 fuel_needed                        4
 gGadgets_count                     2
@@ -152,8 +145,6 @@ generated_header                   2
 generated_positions                2
 geometry                           2
 geometry_at_iteration              2
-gram_eq_fibre_normSq               2
-guard_of_requires                  2
 hMatrix_                           2
 header                             5
 headers_checked                    11
@@ -208,10 +199,8 @@ nativeOperandsChecked              2
 nativePortBoundsChecked            2
 nativeRecordsChecked               2
 nativeReservationsChecked          2
-ncCell_comOK                       2
 normalized                         2
 normalized_source_checked          11
-nparH_defines                      2
 obligations                        3
 ok_MAJ                             2
 ok_UMA                             2
@@ -268,14 +257,12 @@ readout2_pair                      2
 readoutAdm_invariant               2
 readout_encoded                    2
 ready                              2
-record_count                       2
 record_ssa                         4
 records_checked                    11
 records_rest                       4
 recursion_artifact_checked         6
 recursion_checked                  6
 recursion_files_checked            6
-relCom_comOK                       2
 relStride_split                    2
 rel_exit                           2
 rel_exitM                          2
@@ -306,7 +293,6 @@ s15Label_inr_f                     2
 s15Label_inr_g                     2
 s15Label_suffix                    2
 s15Weight_split                    2
-sameE_eval                         2
 scope                              3
 selected_artifact_checked          6
 selected_files_checked             6
@@ -316,7 +302,6 @@ service_load                       2
 service_peak                       2
 services_fit                       2
 simKR_store                        2
-site_count                         2
 source_allocation_checked          10
 source_checked                     15
 source_checks                      2
@@ -359,7 +344,6 @@ totals                             5
 trow_assumes                       2
 trow_ensures                       2
 trow_given                         2
-twice_value                        3
 unguarded_refused                  2
 uniform_coset_sum_order            2
 valid                              8
