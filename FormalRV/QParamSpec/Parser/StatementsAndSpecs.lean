@@ -482,7 +482,7 @@ private def prefixBinders (t : String) : List String :=
 /-! ### `assumes` / `ensures` — read by `QParamParser`, not by a second reader
 
 §6's state language (`Band` / `Writer` / `Ket` / `Assertion`) has exactly one reader in this tree,
-`FormalRV/QParamSpec/QParamParser.lean`, and these three helpers CALL it.  Nothing below defines a
+`FormalRV/QParamSpec/QParam/QParamParser.lean`, and these three helpers CALL it.  Nothing below defines a
 band, a writer or a ket: the AST is `QParamAst`'s and the parse is `parseAssertion`'s. -/
 
 /-- The index space a band names.  A one-line destructor, not a new notion — `Band` carries the

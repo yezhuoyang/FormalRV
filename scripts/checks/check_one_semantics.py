@@ -2,7 +2,7 @@
 """check_one_semantics.py -- THE CONSOLIDATION GATE.
 
 A refactor that removes a duplication is worth nothing if the NEXT session adds it back.  Lean
-theorems can pin the duplicates that exist TODAY (`FormalRV/QParamSpec/QParamBridge.lean` does exactly
+theorems can pin the duplicates that exist TODAY (`FormalRV/QParamSpec/QParam/QParamBridge.lean` does exactly
 that); they cannot notice a SECOND definition appearing tomorrow.  This script does.
 
 For each concept it lists the DEFINITION SITES in the tree (every Lean file under FormalRV/, and

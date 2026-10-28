@@ -21,10 +21,7 @@ open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering
 open HoareLoop3CopyContract (copyC)
 open ResourceProof (gGadgets)
-open HoareLoop3A2CallCost (substitution)
-
-theorem subst_idM (v : String → Nat) :
-    MapExpr.subst (substitution v) MapExpr.idM = MapExpr.idM := rfl
+open HoareLoop3A2CallCost (substitution subst_idM)
 
 theorem copy_lower (G : Nat) (v : String → Nat) (high : Bool) (aenv : ArrEnv)
     (env : VarEnv) :
@@ -102,7 +99,6 @@ theorem table_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv
     (v "helpBase") 3 (v "ell" + 1) G _ _ _ _ _ _ aenv env env rfl (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
-#verify_clean subst_idM
 #verify_clean copy_lower
 #verify_clean product_lower
 #verify_clean subtract_lower

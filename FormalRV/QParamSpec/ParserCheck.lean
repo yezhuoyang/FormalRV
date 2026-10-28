@@ -903,7 +903,7 @@ its spec present** — a refusal that also killed the legal placement would be a
 /-! ## §15 `define` — the column this reader does not parse, and the safety net that makes
     that sound
 
-This reader does not parse `define` bodies; `FormalRV/QParamSpec/QParamParser.lean` reads them in
+This reader does not parse `define` bodies; `FormalRV/QParamSpec/QParam/QParamParser.lean` reads them in
 full.  This reader's `GExpr` has ten constructors and none of them is `Σ`, `sqrt`, `min` or `⊕`;
 its only conditional is `ifLt`, whose test must be `<`; and §5's recursive `f(0,…)` / `f(k+1,…)`
 pair has no representation at all.  The corpus uses every one of those, so parsing a corpus

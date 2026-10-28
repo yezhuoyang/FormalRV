@@ -1,7 +1,7 @@
 (* ────────────────────────────────────────────────────────────────────────────
    THE LOGICAL-ERROR COUNTS OF A .qppm, AS SPECIFICATION DEFINES.
 
-   Mirrors FormalRV/Descent/Passes/NoiseRender.lean: `sidx` (index arithmetic),
+   Mirrors FormalRV/Descent/Passes/Noise/NoiseRender.lean: `sidx` (index arithmetic),
    `renderPred`, `renderLoop`, `renderLin` and `Lin.toExpr`, tree for tree.  The
    Lean side parses the defines this module prints and checks them against its
    own rendering of the parsed artifact (`tableOKB`), so a divergence here is a

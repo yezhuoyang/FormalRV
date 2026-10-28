@@ -1181,17 +1181,9 @@ clean before and after every iteration.  `adder_n_qubits (bits+1) = 3*bits + 5`,
 
 **THE CORRESPONDENCE IS AN ACTION BRIDGE, NOT A TERM PIN — DELIBERATELY.**  `maCtrlModAddConstG`
 is not `controlledModAddConstGate` as a term (only `maCtrlModAddConstG_applyNat` relates them), so a
-term-level bridge up to the legacy multiplier cannot exist and is not attempted.  §6c of
-`CorpusArithModMult` records what happens when that distinction is glossed: three rows of
-`PROGS.md`'s table asserted term equalities that `decide` refutes.  Here the fold is built over the
-CORPUS gate and bridged at `applyNat`, where the difference is invisible.
-
-**SO THIS ROW MUST READ `DEMOTED` IN THE LEDGER, AND KEEPING IT THAT WAY TOOK CARE.**
-`build_arith_ledger.py`'s `PIN_CTX` is a per-LINE regex over UNSTRIPPED source, so it credited this
-row as `ALREADY-CARRIED` twice over by accident: once because a docstring sentence mentioned the
-legacy name next to the word `gateCom` *while denying that such an equality exists*, and once
-because the bridge's statement line happened to END in `:=`.  Both are fixed here by wording and
-line-breaking — see the defect note in `PROGS.md`.  Do not "tidy" either back.
+term-level bridge up to the legacy multiplier cannot exist and is not attempted (§6c of
+`CorpusArithModMult` shows three such term equalities that `decide` refutes).  Here the fold is
+built over the CORPUS gate and bridged at `applyNat`, where the difference is invisible.
 
 The bridge is stated at `bits = m+1` because `maCtrlModAddConstG_applyNat` is — the modular adder
 needs at least one bit, and at `bits = 0` the `3*bits + 1` wire the two `CCX`s touch collapses into
@@ -1267,8 +1259,6 @@ private theorem maModMultConstG_applyNat_aux (m N a multBits : Nat) :
 theorem maModMultConstG_applyNat (m N a multBits : Nat) (f : BasisFn) :
     Gate.applyNat (maModMultConstG (m+1) N a multBits) f
       = Gate.applyNat (modMultConstGate (m+1) N a multBits) f := by
-  -- `by exact`, not `:=` — a trailing `:=` on the line above makes `build_arith_ledger.py`
-  --   read this action bridge as a PIN.  See the §12 banner.
   exact maModMultConstG_applyNat_aux m N a multBits multBits f
 
 /-- ANTI-VACUITY: the fold is NOT empty and NOT `Gate.I` at the parameters a reader would try.
@@ -1308,15 +1298,8 @@ def maMultTargetSwapG (bits multBits : Nat) : Gate :=
 
 /-- **THE PIN.**  `ascGate`'s recursion (`| 0 => I | n+1 => seq (asc n) (gt n)`) is exactly the
     legacy auxiliary's, so the induction step closes once `adder_n_qubits (bits+1)` is
-    rewritten to `3*bits + 5`; `target_idx` unfolds definitionally.
-
-    **THIS THEOREM IS THE LEDGER DEFECT'S SHARPEST WITNESS — see `PROGS.md`.**  It is a genuine
-    term equality between the corpus gate and the legacy def, and `build_arith_ledger.py` scores it
-    `DEMOTED`, because the statement line ends `:= by` and carries none of `PIN_CTX`'s trigger
-    words.  Meanwhile the legacy AUXILIARY was briefly scored `ALREADY-CARRIED` off a DOCSTRING
-    sentence that happened to contain one.  The prose above was reworded to remove that accidental
-    credit; **the missing credit for the real pin was NOT manufactured**, because writing a trigger
-    word next to a name to move a number is the same error pointing the other way. -/
+    rewritten to `3*bits + 5`; `target_idx` unfolds definitionally.  It is a term equality
+    between the corpus gate and the legacy def. -/
 theorem maMultTargetSwapG_eq (bits multBits : Nat) :
     maMultTargetSwapG bits multBits = mult_target_swap bits multBits := by
   -- §12b‴ does the induction; the cell fact is the only content.
@@ -1454,10 +1437,6 @@ theorem maModMultInPlaceG_applyNat (m N a ainv multBits : Nat) (f : BasisFn) :
   -- the three rewrites leave the LHS entirely in legacy terms; what remains is unfolding the
   --   in-place gate on the RIGHT, which `rw`'s own closing step will not do — it runs at
   --   REDUCIBLE transparency, the same wall `target_idx` hit in §13.
-  -- the legacy name is deliberately NOT written in the line above: `build_arith_ledger.py`
-  --   would read a comment mentioning it beside a trigger word as a PIN.  This bridge is an
-  --   ACTION bridge, so `DEMOTED` is its honest status.  Third instance of that defect in three
-  --   consecutive rows — see PROGS.md.
   rfl
 
 /-- ANTI-VACUITY: the composition is a real three-part tree — at `multBits = 2` its middle factor
@@ -1592,9 +1571,7 @@ The legacy definitions stay: `loadConst` and `prepareMaskedP` are used by the `P
 appears as a string in gadget censuses, so deleting them is a cross-file change rather than a
 local tidy-up.  There is exactly one `def` of each. -/
 
--- SELECTIVE `open`, and it is load-bearing for the LEDGER as well as for readability:
---   `build_arith_ledger.py`'s name match excludes a DOTTED occurrence, so the fully-qualified
---   spelling made these two genuine pins invisible to it.  Bare names, and they register.
+-- A selective `open`: the two names below are used unqualified.
 open FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup (loadConst prepareMaskedP)
 
 theorem loadConst_eq_prepareConstRead (d : Nat) : ∀ (n : Nat),

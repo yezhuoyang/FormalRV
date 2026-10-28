@@ -238,7 +238,7 @@ private def truncatedChainCxControl (i : GExpr) : Circ :=
     (aliasingGates bad == ["CX(2, 2)"] && (aliasingGates ok).isEmpty)
 
 -- PIN (1b) — `gidneyAddMeasured 1` NO LONGER SELF-LOOPS.  The recorded old value was
--- `["CX(2, 2)", "CX(2, 2)"]` (`FormalRV/QParamSpec/Core/WireCensus.lean:342`): one from `gidneyLast 0`, one
+-- `["CX(2, 2)", "CX(2, 2)"]`: one from `gidneyLast 0`, one
 -- from `gidneyMeasLastRev 0`.  n = 2, 3, 8 were clean before and must stay clean.
 #guard
   chk! s!"n=1 adder has NO self-loop (was [\"CX(2, 2)\", \"CX(2, 2)\"]): now {aliasingGates (instAdder 1)}"

@@ -1,4 +1,4 @@
-"""Generate compiler/lib/qppm_to_qec/clifford_t_words.ml from FormalRV/Descent/Passes/CliffordTCerts.lean.
+"""Generate compiler/lib/qppm_to_qec/clifford_t_words.ml from FormalRV/Descent/Passes/CliffordT/CliffordTCerts.lean.
 
 The Lean file holds the kernel-checked Clifford+T words `cert e neg` for rotations by +-pi/2^e,
 4 <= e <= 32, as item codes `8*ax + 2*k + neg` (ax 0 = P, 1 = Q, 2 = Y; k = 1 Pauli, 2 pi/4,
