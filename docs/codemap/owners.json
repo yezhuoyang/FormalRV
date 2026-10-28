@@ -1,1 +1,37 @@
-[]
+[
+ {
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "One compiler soundness chain: the single-family proofs retired, their statements kept as corollaries of the multi-family chain",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Compile/**, FormalRV/Examples/CompilerExport/**",
+  "since": "2026-10-28"
+ },
+ {
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "The GE2021 shared gadget library and its Lean facts move out of the GE2021 folder to FormalRV/Audit/SharedGadgets/",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Audit/GidneyEkera2021/**, FormalRV/Audit/SharedGadgets/**, the use lines of FormalRV/Audit/{Zhou2025,Jacinto2026,Beverland2022,GidneyEkera2021Fixed}/*.prog",
+  "since": "2026-10-28"
+ },
+ {
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "Nothing proved twice: the Textbook double proofs, the remaining duplicate-statement groups",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Audit/Textbook/**, FormalRV/QParamSpec/CallFrameTwoWindow.lean, FormalRV/QParamPPM/Quarter/**, FormalRV/Examples/**",
+  "since": "2026-10-28"
+ },
+ {
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "Gidney2025 wide folders sorted into subject subfolders",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Audit/Gidney2025/Semantic/**",
+  "since": "2026-10-28"
+ },
+ {
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "CainXu2026 admissible point cxProgEnvAdm against the parsed requires",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Audit/CainXu2026/Semantic/**",
+  "since": "2026-10-28"
+ }
+]
