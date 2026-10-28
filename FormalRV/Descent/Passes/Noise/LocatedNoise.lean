@@ -1,3 +1,4 @@
+import FormalRV.Descent.Passes.SpecText
 import FormalRV.Descent.Passes.Noise.NoisyPrinted
 import FormalRV.Descent.Passes.Noise.LocationNoise
 
@@ -636,21 +637,6 @@ theorem dObs_zero {D : Nat} : DObs D (0 : Square dim) :=
 
 /-! ## The located row -/
 
-/-- **The meaning of a row on the located-noise machine**, for a realisation `N`:
-`TraceNormRow` with `N` for the channel (the shape of `NoisyRow`). -/
-def LocatedRow (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim D : Nat)
-    (pool : List Nat) (E : Option SExpr) (N : Square dim → Square dim) : Prop :=
-  ExactAssertion b.assumes ∧ ExactAssertion b.ensures ∧
-    ∀ ρ : DensityMat dim, ValidState ρ → StateAssertionHolds de fuel c dim b.assumes ρ →
-      FormalRV.QParamSpecPPM.Junk.CleanOn dim pool ρ →
-      (∃ σ : DensityMat dim, ValidState σ ∧ StateAssertionHolds de fuel c dim b.ensures σ ∧
-        TraceNormLe (forgetRest dim (ancWires D dim) (N ρ - σ)) (boundValue de fuel c E)) ∧
-      outcomesHolds de fuel c dim (N ρ) b.outcomes
-
-theorem locatedRow_iff_noisyRow (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (D : Nat)
-    (pool : List Nat) (E : Option SExpr) (N : Square dim → Square dim) :
-    LocatedRow b de fuel c dim D pool E N ↔ NoisyRow b de fuel c dim D pool E N := Iff.rfl
-
 /-- **The located row, from the pass chain and the located bound.**  `h` is the pass chain's
 approximate contract for the ideal program `C`, within the synthesis error `ε`; `hN` bounds the
 realisation `N` against `C` by `2·lam` on every observable; `hT` is the physical statement that the
@@ -670,7 +656,7 @@ theorem locatedRow_of {src row : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     (hd : OutcomesOnData de fuel c D src.outcomes)
     (hEt : ε + 2 * lam ≤ boundValue de fuel c Et) (hE : ε ≤ (SExpr.evalF de fuel c E).re)
     (hL : lam ≤ (SExpr.evalF de fuel c L).re) :
-    LocatedRow row de fuel c dim D pool Et N := by
+    NoisyRow row de fuel c dim D pool Et N := by
   refine ⟨ha ▸ h.1, he ▸ h.2.1, fun ρ hv hassm hcl ↦ ?_⟩
   rw [ha] at hassm
   obtain ⟨σ, hσ, hpost, hclose⟩ := h.2.2 ρ hv hassm hcl
@@ -726,7 +712,7 @@ theorem locatedRow_ext {src row : SpecBlock} {de : DefEnv} {fuel : Nat} {c c' : 
     (hd : OutcomesOnData de fuel c' D src.outcomes)
     (hEt : ε + 2 * lam ≤ boundValue de fuel c' Et) (hE : ε ≤ (SExpr.evalF de fuel c' E).re)
     (hL : lam ≤ (SExpr.evalF de fuel c' L).re) :
-    LocatedRow row de fuel c' dim D pool Et N := by
+    NoisyRow row de fuel c' dim D pool Et N := by
   refine ⟨ha ▸ h.1, he ▸ h.2.1, fun ρ hv hassm hcl ↦ ?_⟩
   rw [ha] at hassm
   have hassm' := (stateAssertionHolds_congr de S hde fuel _ hfa c' c hagree ρ).mp hassm
@@ -766,12 +752,6 @@ open FormalRV.QParamSpecPPM.SpecSyntaxEquality
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthL ctDepthT ctPolicy_within ctPolicy_callFree)
 open scoped ComplexOrder
 
-/-- `pL * N_L + pT * N_T + pI * N_I`, the rates and counts named by the global noise
-specification. -/
-def lsumE : SExpr :=
-  .add (.add (.mul (.var "pL") (.var "N_L")) (.mul (.var "pT") (.var "N_T")))
-    (.mul (.var "pI") (.var "N_I"))
-
 /-- **The printed term is at least the located sum**, at any counts its `N_L`, `N_T`, `N_I`
 bound. -/
 theorem lsum_value (de : DefEnv) (F : Nat) (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ)
@@ -780,9 +760,9 @@ theorem lsum_value (de : DefEnv) (F : Nat) (c : Ctx) (pL pT pI : ℝ) (xL xT xI 
     (hpI : c.lookupVar "pI" = (pI : ℂ))
     (hxL : c.lookupVar "N_L" = xL) (hxT : c.lookupVar "N_T" = xT) (hxI : c.lookupVar "N_I" = xI)
     (nL nT v : Nat) (hL : (nL : ℝ) ≤ xL.re) (hT : (nT : ℝ) ≤ xT.re) (hI : (v : ℝ) ≤ xI.re) :
-    pL * nL + pT * nT + pI * v ≤ (SExpr.evalF de F c lsumE).re := by
-  have e : SExpr.evalF de F c lsumE = (pL : ℂ) * xL + (pT : ℂ) * xT + (pI : ℂ) * xI := by
-    simp only [lsumE, SExpr.evalF, hpL, hpT, hpI, hxL, hxT, hxI]
+    pL * nL + pT * nT + pI * v ≤ (SExpr.evalF de F c SpecText.programLterm).re := by
+  have e : SExpr.evalF de F c SpecText.programLterm = (pL : ℂ) * xL + (pT : ℂ) * xT + (pI : ℂ) * xI := by
+    simp only [SpecText.programLterm, SExpr.evalF, hpL, hpT, hpI, hxL, hxT, hxI]
   rw [e]
   simp only [Complex.add_re, Complex.re_ofReal_mul]
   have a := mul_le_mul_of_nonneg_left hL hL0
@@ -887,7 +867,7 @@ theorem located_lsum_printed {dim : Nat} {rs : LocRates} (hrs : rs.Nonneg)
     Chan N ∧ (∀ ρ : Square dim, ρ.PosSemidef → (c_eval actual ρ).trace.re ≤ ρ.trace.re) ∧
       ∀ ρ : Square dim, ρ.PosSemidef → ∀ O : Square dim, Obs O →
         ‖(O * (N ρ - c_eval actual ρ)).trace‖ ≤
-          2 * (SExpr.evalF de' Fr c' lsumE).re * ρ.trace.re := by
+          2 * (SExpr.evalF de' Fr c' SpecText.programLterm).re * ρ.trace.re := by
   obtain ⟨cN, trC, nL, nT, sL, sT, hb⟩ := located_counts_printed hrs hden hN hTL hTT hrL hrT hp
     hc hwL hwT Fe f₀ G₀ hf₀ hfe
   refine ⟨cN, trC, fun ρ hρ O hO ↦ ?_⟩

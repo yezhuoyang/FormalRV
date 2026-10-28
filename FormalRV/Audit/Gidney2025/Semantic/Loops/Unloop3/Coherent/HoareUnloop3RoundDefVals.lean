@@ -134,7 +134,7 @@ theorem wrap_body : l3Defs.find? (fun p ↦ p.1 == "l3Wrap") =
 /-- The forward step's wrap bit. -/
 def wrapN (T : Tables) (w i j h r k : Nat) : Nat :=
   if (r % 2 ^ (k * w) * T.gr i ^ (h * 2 ^ (j * w))) % T.pr i <
-      (T.pr i - l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i then 1 else 0
+      (T.pr i - HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i then 1 else 0
 
 theorem evalF_iteCmp_l3 (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
     SExpr.evalF de f c (.iteCmp op l r a b) =
@@ -188,26 +188,26 @@ theorem l3Wrap_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r 
       .var "k", ((SExpr.var "lHi").mul ((SExpr.lit 2).pow (.var "wW"))).add
         (((SExpr.var "res").shr ((SExpr.var "k").mul (.var "wW"))).mod
           ((SExpr.lit 2).pow (.var "wW")))]) =
-      ((l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) : Nat) : ℂ) := by
+      ((HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) : Nat) : ℂ) := by
     have := lookup3a_app_value (F + k + 2) cc _ _ _ _ _ w i j k _ (vw _) (vi _) (vj _) (vk _)
       (hA _) T hT hp1
     rwa [show F + k + 2 + 4 = F + k + 6 by omega] at this
   have hP : SExpr.evalF gDefs (F + k + 6) cc (.app "pAt" [.var "i"]) = ((T.pr i : Nat) : ℂ) := by
     have := pAt_app_value (F + k + 4) cc (.var "i") i (vi _) T.pr hT.1
     rwa [show F + k + 4 + 2 = F + k + 6 by omega] at this
-  have hlt : l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) ≤ T.pr i :=
+  have hlt : HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w) ≤ T.pr i :=
     (Nat.mod_lt _ (by omega)).le
   have hM : SExpr.evalF gDefs (F + k + 6) cc (((SExpr.app "pAt" [.var "i"]).sub
       (.app "lookup3aVal" [.var "wW", .var "i", .var "j", .var "k",
         ((SExpr.var "lHi").mul ((SExpr.lit 2).pow (.var "wW"))).add
           (((SExpr.var "res").shr ((SExpr.var "k").mul (.var "wW"))).mod
             ((SExpr.lit 2).pow (.var "wW")))])).mod (.app "pAt" [.var "i"])) =
-      (((T.pr i - l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i : Nat) : ℂ) :=
+      (((T.pr i - HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hP hL hlt) hP (by omega)
   rw [hRd, hM]
   unfold wrapN
   by_cases hc : (r % 2 ^ (k * w) * T.gr i ^ (h * 2 ^ (j * w))) % T.pr i <
-      (T.pr i - l3aN T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i
+      (T.pr i - HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i
   · rw [if_pos hc, if_pos (by simp [cmpHolds]; exact_mod_cast hc)]
     exact valN_lit _ _ _ 1
   · rw [if_neg hc, if_neg (by simp [cmpHolds]; exact_mod_cast (not_lt.mp hc))]

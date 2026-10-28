@@ -87,7 +87,7 @@ theorem readout2_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (t
       (ReadoutGraphSemantic.absoluteContext c (mxVal v (rec2 v))) (v "dim") (mx2Cmd v))
     (f g : Nat → Bool) (hf : ReadoutAdm v tbl f) (hg : ReadoutAdm v tbl g) :
     let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (rec2 v))
-    let sgn := ReadoutGraphCaller.pairSign rv (fun z ↦ tbl (mxAddress v z))
+    let sgn := ReadoutGraphCaller.pairSign rv (fun z ↦ tbl (Loop4FirstReadoutGraph.address v z))
     let out := fun m : Nat ↦
       HoareXReadoutInstrument.branch (v "accBase") 3 (rec2 v) (v "f" + 1) m
     RecordPartition.ClassicalOn (v "dim") (rec2 v) (v "f" + 1)
@@ -107,7 +107,7 @@ theorem readout2_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (t
     dsimp only at this; omega
   have hcb : v "addrBase" ≤ rec2 v := by omega
   have hgeo := ReadoutGraphCells.absolute_geometry _ (mx_geometry v h (rec2 v) hcb hfit)
-  have hbeta (u : Nat → Bool) : tbl (mxAddress v (ReadoutGraphCaller.canonical rv u)) =
+  have hbeta (u : Nat → Bool) : tbl (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv u)) =
       tbl (bitWord (fun t ↦ u (v "addrBase" + t)) (v "w4")) :=
     congrArg tbl (mx_retained_address v h (rec2 v) hr2 u)
   have hc := ReadoutGraphSemantic.absolute_values c (mxVal v (rec2 v))
@@ -115,18 +115,18 @@ theorem readout2_pair (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v) (t
     fun k hk ↦ ⟨hf.1 k hk, hg.1 k hk⟩
   have hword : ∀ k < v "f" + 1,
       f (v "accBase" + 3 * k) =
-          (tbl (mxAddress v (ReadoutGraphCaller.canonical rv f))).testBit k ∧
+          (tbl (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv f))).testBit k ∧
         g (v "accBase" + 3 * k) =
-          (tbl (mxAddress v (ReadoutGraphCaller.canonical rv g))).testBit k := by
+          (tbl (Loop4FirstReadoutGraph.address v (ReadoutGraphCaller.canonical rv g))).testBit k := by
     intro k hk
     rw [hbeta f, hbeta g]
     exact ⟨hf.2 k hk, hg.2 k hk⟩
   exact ⟨ReadoutGraphCaller.classical_on_pair F
       (ReadoutGraphSemantic.absoluteContext c (mxVal v (rec2 v))) rv hc rfl hgeo
-      (Nat.zero_le _) (mx2Cmd v) rows (fun z ↦ tbl (mxAddress v z)) f g hrec hword,
+      (Nat.zero_le _) (mx2Cmd v) rows (fun z ↦ tbl (Loop4FirstReadoutGraph.address v z)) f g hrec hword,
     fun m ↦ ReadoutGraphCaller.row_on_pair F
       (ReadoutGraphSemantic.absoluteContext c (mxVal v (rec2 v))) rv hc rfl hgeo
-      (Nat.zero_le _) (mx2Cmd v) rows (fun z ↦ tbl (mxAddress v z)) f g hrec hword m⟩
+      (Nat.zero_le _) (mx2Cmd v) rows (fun z ↦ tbl (Loop4FirstReadoutGraph.address v z)) f g hrec hword m⟩
 
 /-- One outcome of the actual second readout, through its parsed row, on a retained pair-sum
 marginal: each pair gains the exact readout weight and phases and the readout's branch label. -/
@@ -142,7 +142,7 @@ theorem cond_readout_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
       forgetRest (v "dim") K (∑ x ∈ T, w x • outerOf (v "dim") (Fl x) (Gl x)))
     (m : Fin (2 ^ (v "f" + 1))) :
     let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (rec2 v))
-    let sgn := ReadoutGraphCaller.pairSign rv (fun z ↦ tbl (mxAddress v z)) m
+    let sgn := ReadoutGraphCaller.pairSign rv (fun z ↦ tbl (Loop4FirstReadoutGraph.address v z)) m
     let out := HoareXReadoutInstrument.branch (v "accBase") 3 (rec2 v) (v "f" + 1) m.val
     forgetRest (v "dim") K (RecordPartition.branch (v "dim") (rec2 v) (v "f" + 1) m
         (c_eval (mx2Cmd v) sigma)) =

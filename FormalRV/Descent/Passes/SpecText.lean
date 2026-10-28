@@ -264,18 +264,14 @@ def splitGiven (l : String) : List String :=
   | [a, b] => if a.trimAscii.toString.startsWith "ensures" then [a ++ "}}", "given " ++ b] else [l]
   | _ => [l]
 
-/-- The line `ensures unspecified` (the bound already cut). -/
-def isUnspecified (l : String) : Bool :=
-  " ".intercalate ((l.trimAscii.toString.splitOn " ").filter (· ≠ "")) == "ensures unspecified"
-
 /-- An artifact block's row.  `none` when the block has no clause.  An operator-norm bound is
 refused: its outcome transport (`within probability`) is not the rule checked here.
 `ensures unspecified within W` is read as no `ensures` clause with the bound `W`. -/
 def artRow (pc : PCtx) (unit : String) (lines : List String) : Except String (Option Row) := do
   let (rest, bound) ← TraceNormSurface.cut pc lines
   let rest := rest.flatMap splitGiven
-  let unspec := rest.filter isUnspecified
-  let rest := rest.filter (!isUnspecified ·)
+  let unspec := rest.filter QParamSpecPPM.TraceNormSurface.isUnspecified
+  let rest := rest.filter (!QParamSpecPPM.TraceNormSurface.isUnspecified ·)
   if unspec.length > 1 then throw s!"spec `{unit}`: more than one `ensures unspecified`"
   if unspec.length == 1 && bound.isNone then
     throw s!"spec `{unit}`: `ensures unspecified` with no bound"

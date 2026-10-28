@@ -19,7 +19,7 @@ open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some)
 open CxGenvCongr (callNames)
-open OnePrimeFramed (cb2 cb3 cb4 cb5 cb6 l2W l3W l4W u3W w3v w4v w5v pW rs rb)
+open OnePrimeFramed (cb2 cb3 cb4 cb5 cb6 l2W u3W w3v w4v w5v pW rs rb)
 open HoareDlogTables (Tables)
 open HoareLoop1LookupContract (recordStride)
 
@@ -1120,7 +1120,7 @@ theorem l2_arg_values (t cbR k : Nat) :
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
   simp (disch := decide) [a2, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons, hvU u aenv env hv, arrAt,
-    pW, l2W, l3W, l4W, u3W, recordStride]
+    pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride]
   rfl
 
 include hv in
@@ -1136,7 +1136,7 @@ theorem l3_arg_values (t cbR k : Nat) :
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
   simp (disch := decide) [a3, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvU u aenv env hv, pW, l2W, l3W, l4W, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
+    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
   all_goals rfl
 
 include hv in
@@ -1145,11 +1145,11 @@ theorem l4_arg_values (t cbR k : Nat) :
     (a4.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map (fun e ↦ e.eval (("k", k) :: env) aenv) =
       [u "w4", u "W4", u "f", u "trunc", u "resBase" + (u "K" - 1 - k) * u "restStride", u "accBase",
         u "addrBase" + (u "K" - 1 - k) * u "restStride", u "ppBase" + (u "K" - 1 - k) * u "restStride",
-        (k * (u "P" / u "K") + t) * u "primeStride" + u "offL4", cbR + k * pW u + l2W u + l3W u] := by
+        (k * (u "P" / u "K") + t) * u "primeStride" + u "offL4", cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
   simp (disch := decide) [a4, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvU u aenv env hv, pW, l2W, l3W, l4W, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
+    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
   all_goals rfl
 
 include hv in
@@ -1163,11 +1163,11 @@ theorem u3_arg_values (t cbR k : Nat) :
         (k * (u "P" / u "K") + t) * u "primeStride" + u "offL3b",
         (k * (u "P" / u "K") + t) * u "primeStride" + u "offL3c",
         (k * (u "P" / u "K") + t) * u "primeStride" + u "offL3a",
-        Concrete.rb3 u + (k * (u "P" / u "K") + t) * rs u, cbR + k * pW u + l2W u + l3W u + l4W u] := by
+        Concrete.rb3 u + (k * (u "P" / u "K") + t) * rs u, cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u + Gidney2025.HoareUnloop3RecordSource.fourthWidth u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
   simp (disch := decide) [a5, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvU u aenv env hv, pW, l2W, l3W, l4W, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
+    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
   all_goals rfl
 
 include hv in
@@ -1176,11 +1176,11 @@ theorem u2_arg_values (t cbR k : Nat) :
     (a6.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map (fun e ↦ e.eval (("k", k) :: env) aenv) =
       [u "D", u "cl", arrAt aenv "Pm1" (k * (u "P" / u "K") + t),
         u "dlogBase" + (u "K" - 1 - k) * u "dlogStride",
-        cbR + k * pW u + l2W u + l3W u + l4W u + u3W u] := by
+        cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u + Gidney2025.HoareUnloop3RecordSource.fourthWidth u + u3W u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
   simp (disch := decide) [a6, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvU u aenv env hv, pW, l2W, l3W, l4W, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
+    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
   all_goals rfl
 
 end rest
@@ -1232,15 +1232,15 @@ theorem rest_cell_lower (G : Nat) (t cbR k : Nat) (hk : k < u "K") (ht : t < u "
   have hcb3 : cb3 ((Concrete.lanes u).vr (Concrete.rest u) k t) = cbR + k * pW u + l2W u := by
     unfold cb3; rw [hcb2]; unfold l2W; rw [hne "D" (by decide), hne "cl" (by decide)]
   have hcb4 : cb4 ((Concrete.lanes u).vr (Concrete.rest u) k t) =
-      cbR + k * pW u + l2W u + l3W u := by
-    unfold cb4; rw [hcb3]; unfold l3W
+      cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u := by
+    unfold cb4; rw [hcb3]; unfold Gidney2025.HoareLoop3Coherent.spanN
     rw [hne "w3" (by decide), hne "W3a" (by decide), hne "W3b" (by decide), hne "ell" (by decide)]
   have hcb5 : cb5 ((Concrete.lanes u).vr (Concrete.rest u) k t) =
-      cbR + k * pW u + l2W u + l3W u + l4W u := by
-    unfold cb5; rw [hcb4]; unfold l4W
+      cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u + Gidney2025.HoareUnloop3RecordSource.fourthWidth u := by
+    unfold cb5; rw [hcb4]; unfold Gidney2025.HoareUnloop3RecordSource.fourthWidth
     rw [hne "W4" (by decide), hne "w4" (by decide), hne "f" (by decide)]
   have hcb6 : cb6 ((Concrete.lanes u).vr (Concrete.rest u) k t) =
-      cbR + k * pW u + l2W u + l3W u + l4W u + u3W u := by
+      cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u + Gidney2025.HoareUnloop3RecordSource.fourthWidth u + u3W u := by
     unfold cb6; rw [hcb5]; unfold u3W
     rw [hne "w3" (by decide), hne "W3a" (by decide), hne "W3b" (by decide), hne "ell" (by decide)]
   have hrb : rb ((Concrete.lanes u).vr (Concrete.rest u) k t) =
@@ -1338,7 +1338,7 @@ theorem rest_call_lower (G : Nat) (args : List GExpr) (t cbR : Nat)
   have hcbk : (laneCb.subst (restσ t cbR)).eval (("k", k) :: env) aenv = cbR + k * pW u := by
     rw [eval_restσ]
     simp (disch := decide) [laneCb, restBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-      hvU u aenv env hv, pW, l2W, l3W, l4W, u3W, recordStride]
+      hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride]
   have hlitk : [GExpr.var "k", .lit t, laneCb.subst (restσ t cbR)].map
       (fun e ↦ GExpr.lit (e.eval (("k", k) :: env) aenv)) = [.lit k, .lit t, .lit (cbR + k * pW u)] := by
     simp only [List.map_cons, List.map_nil, hcbk]

@@ -511,8 +511,7 @@ open FormalRV.QParamSpec.BasisRail (bitWord bitWord_lt testBit_bitWord testBit_b
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff)
 open GEWordContract
-open GEFullStatePilot (ppPreN ppPostN ppWordN testBit_ppWordN mpfCount mpfCount_congr
-  neg_one_pow_parity uppQN UNLTable unl_parity bitWord_testBit parN uppOmega uppQ_pair)
+open GEFullStatePilot (ppPreN ppPostN ppWordN testBit_ppWordN mpfCount mpfCount_congr neg_one_pow_parity uppQN UNLTable unl_parity parN uppOmega uppQ_pair)
 open Matrix
 
 /-- the input: both bands and this gadget's records clear, the entry on the position wires -/
@@ -749,7 +748,7 @@ theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : N
   have hlab : ∀ z, z < 2 ^ dim →
       ppLab dim ab pl ph kL kH (Nat.testBit (pfPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z))
         = Nat.testBit (pfU2 W pb ps sl ss w kL kH ab pl ph tOff cb T z) := fun z hz ↦ by
-    simp only [ppLab, bitWord_testBit (hlt z hz).1, pfU2]
+    simp only [ppLab, bitWord_testBit_lt (hlt z hz).1, pfU2]
   have hgetA : ∀ z b k, ab ≤ b → b + k ≤ ab + w →
       getRegN (pfPreN W pb ps sl ss w kL kH ab pl ph tOff cb T z) b k = getRegN z b k :=
     fun z b k hb hbk ↦ getRegN_congr (fun j hj ↦ by
@@ -770,7 +769,7 @@ theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : N
       simp (disch := omega) only [pfU2, ppPostN, testBit_setRegN_out, testBit_setRegN_in,
         Nat.add_sub_cancel_left, testBit_ppWordN, getRegN_setRegN_out, hgetA z (ab + kL) kH]
     show (-1 : ℂ) ^ mpfCount kL kH pl ph (tripOff W kL tOff i) tb (bitWord _ dim) = _
-    rw [hlab z hz, bitWord_testBit (hlt z hz).2, neg_one_pow_parity,
+    rw [hlab z hz, bitWord_testBit_lt (hlt z hz).2, neg_one_pow_parity,
       unl_parity hk hT hi hlo' hhi', pfPreN, testBit_posSetN_at _ _ _ _ _ _ _ _ hinj hi, bitN]
     cases (T (tOff + getRegN z ab w)).testBit i <;> simp
   have hbits : ∀ z, z < 2 ^ dim → ∀ q, q < dim →
@@ -840,7 +839,7 @@ open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.CainXu2026.HoareDeferredLowering (readCirc correctionCirc phaseBody
   phase_call_body read_lower)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff posOf uppPos)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff posOf)
 open GEWordContract
 open GEFullStatePilot (unlBinds hLoE hHiE posSet_value ppWord_value halfLo_new halfHi_new
   posWire_valueN tbar_decode ppPreN ppPostN ppWordN uppQN UNLTable ppBinds pp_rowAction)
@@ -960,7 +959,7 @@ open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.CainXu2026.HoareDeferredLowering (readCirc correctionCirc phaseBody
   phase_call_body read_lower)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff posOf uppPos)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff posOf)
 open GEWordContract
 open GEFullStatePilot (unlBinds hLoE hHiE posWire_valueN halfLo_new halfHi_new tbar_decode
   readsAt_var ppPreN ppPostN ppWordN uppQN UNLTable testBit_ppWordN)
@@ -1106,7 +1105,7 @@ theorem corr_lower (dim fuel pb ps sl ss cb i : Nat) (aenv : ArrEnv) (env venv :
   have he : elabAt cxGadgets aenv (fuel + 2) (("i", 0 + i) :: env)
       (correctionCirc pb ps sl ss cb) =
       .cif (.lit (cb + i)) (.X (.lit (posOf pb ps sl ss i))) := by
-    simp only [correctionCirc, elab_cif, elab_X, uppPos, Nat.zero_add, posOf]
+    simp only [correctionCirc, elab_cif, elab_X, GidneyEkera2021.ResourceProof.phPos, Nat.zero_add, posOf]
     rfl
   rw [he]
   exact toBaseCom_cif aenv dim venv _ _ _ (toBaseCom_X aenv dim venv _)

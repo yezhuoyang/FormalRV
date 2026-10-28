@@ -23,7 +23,8 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
 open AnfFold
 open HoareLoop3StepValue (fuel addressExpr lookupExpr sumExpr lookup_value)
-open HoareLoop3Address (copied packed)
+open HoareLoop3Address (copied)
+open HoareCascadeFamily (packed)
 open HoareLoop3A2PostFamily (phase)
 open HoareModAddBackChain (wrap)
 

@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3WriterAlgebra
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepCells.CalleeRows
 
 /-!
@@ -178,7 +179,7 @@ theorem hiP_lt (v : String → Nat) (a : Nat) (ha : a < 2 ^ (2 * v "w3")) : hiP 
 theorem loX_lt (v : String → Nat) (a y : Nat) : loX v a y < 2 ^ v "w3" := xorNN_lt _ _ _
 theorem hiX_lt (v : String → Nat) (a x : Nat) : hiX v a x < 2 ^ v "w3" := xorNN_lt _ _ _
 theorem aX_lt (v : String → Nat) (a x y : Nat) : aX v a x y < 2 ^ (2 * v "w3") :=
-  HoareLoop3Address.packed_lt (v "w3") _ _ (loX_lt v a y) (hiX_lt v a x)
+  HoareCascadeFamily.packed_lt (v "w3") _ _ (loX_lt v a y) (hiX_lt v a x)
 theorem r0X_lt (v : String → Nat) (aenv : ArrEnv) (a x y r0 : Nat) :
     r0X v aenv a x y r0 < 2 ^ (v "ell" + 1) := xorNN_lt _ _ _
 theorem s1X_lt (v : String → Nat) (aenv : ArrEnv) (a x y r0 r1 : Nat) :
@@ -408,9 +409,7 @@ theorem regroup (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) (ρ : De
 
 def addrBand : Band :=
   .range .q (.var "addrBase") ((SExpr.var "addrBase").add ((SExpr.lit 2).mul (.var "w3")))
-def ppBand : Band :=
-  .range .q (.var "ppBase") ((SExpr.var "ppBase").add ((SExpr.lit 2).pow ((SExpr.lit 2).mul
-    (.var "w3"))))
+
 def carryBand : Band :=
   .strided .q ((SExpr.var "helpBase").add (.lit 2)) (((SExpr.var "helpBase").add
     ((SExpr.lit 3).mul ((SExpr.var "ell").add (.lit 1)))).add (.lit 2)) (.lit 3)
@@ -421,11 +420,11 @@ def recBand : Band := .range .q (.var "cb") cbWidthE
 
 /-- the basis-cleanup input writer (the step's assumes before its coherent restatement) -/
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false ppBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 /-- the basis-cleanup output writer, still the halves' and round's `ensures` -/
 def rowOutput : Writer :=
-  (((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false ppBand)).tensor
+  (((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false flagBand)).tensor (.ketConst false carryBand)
 
 
@@ -442,10 +441,10 @@ theorem addr_cells : writerCells gDefs f c (.ketE (.var "addr") addrBand) = addr
     (valN_add _ _ _ _ _ _ _ (vv "addrBase") (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))),
     Nat.add_sub_cancel_left]
 
-theorem pp_cells : writerCells gDefs f c (.ketConst false ppBand) = ppZ v := by
+theorem pp_cells : writerCells gDefs f c (.ketConst false HoareLoop3StepWriters.productBand) = ppZ v := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
   have lit (n : Nat) := valN_lit gDefs f c n
-  unfold ppBand ppZ
+  unfold HoareLoop3StepWriters.productBand ppZ
   rw [HoareLoop1Contract.range_zero f c _ _ (v "ppBase") (v "ppBase" + 2 ^ (2 * v "w3"))
     (vv "ppBase") (valN_add _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 (2 * v "w3") (lit 2)
       (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3")))), Nat.add_sub_cancel_left]

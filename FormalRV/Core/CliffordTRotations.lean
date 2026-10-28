@@ -4,7 +4,7 @@ import FormalRV.Core.UnitarySem
 # Exact Clifford+T synthesis of the π/4-multiple z-rotations
 
 This module is the rotation layer of compiling QPE to Clifford+T. It proves the phase-composition law for
-z-rotations `R_z(λ) = diag(1, e^{iλ})` (`rotation_zz_diag`, `rotation_zz_mul`, `rotation_zz_pow`) and hence
+z-rotations `R_z(λ) = diag(1, e^{iλ})` (`rotation_zz_diag`, `rotation_Rz_compose`, `rotation_Rz_pow`) and hence
 `tPow_eq_rotation`, `T^k = R_z(k·π/4)`; with the QFT phase rotation `qftRot k = R_z(2π/2^k)` this gives the
 exact cases `qftRot_one_eq_TPow4` (`R_1 = Z = T⁴`), `qftRot_two_eq_TSq` (`R_2 = S = T²`) and
 `qftRot_three_eq_T`. It defines `IsCliffordT`, the predicate that a `BaseUCom` is built from
@@ -29,32 +29,14 @@ theorem rotation_zz_diag (lam : ℝ) :
 
 /-! ## §2. Phase composition: `R_z(a)·R_z(b) = R_z(a+b)`. -/
 
-theorem rotation_zz_mul (a b : ℝ) :
-    rotation 0 0 a * rotation 0 0 b = rotation 0 0 (a + b) := by
-  rw [rotation_zz_diag, rotation_zz_diag, rotation_zz_diag]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, ← Complex.exp_add, ← add_mul,
-          Complex.ofReal_add]
-
 /-! ## §3. Exact synthesis: `T^k = R_z(k·π/4)`. -/
-
-theorem rotation_zz_pow (lam : ℝ) (k : ℕ) :
-    (rotation 0 0 lam) ^ k = rotation 0 0 (k * lam) := by
-  induction k with
-  | zero =>
-      simp [rotation_zz_diag, Matrix.one_fin_two]
-  | succ n ih =>
-      rw [pow_succ, ih, rotation_zz_mul]
-      congr 1
-      push_cast; ring
 
 /-- **Exact Clifford+T synthesis of a `π/4`-multiple z-rotation:** `k`
     applications of the `T` gate (`R_z(π/4)`) realise `R_z(k·π/4)`
     exactly. -/
 theorem tPow_eq_rotation (k : ℕ) :
     (rotation 0 0 (Real.pi / 4)) ^ k = rotation 0 0 (k * (Real.pi / 4)) :=
-  rotation_zz_pow (Real.pi / 4) k
+  rotation_Rz_pow (Real.pi / 4) k
 
 /-! ## §4. The QFT's exact controlled rotations.
 

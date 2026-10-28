@@ -47,7 +47,7 @@ theorem mx_below (w : String → Nat) (g : RdGeo w) (t : Nat) (ht : t < recNN w)
     Nat.mul_le_mul_right _ (by omega)
   have hsplit : (w "W3a" - 2) * owN w = (w "W3a" - 3) * owN w + owN w := by
     rw [show w "W3a" - 2 = (w "W3a" - 3) + 1 by omega, Nat.add_mul, one_mul]
-  unfold cbFN CWFN L4WN lkN owN swN at *
+  unfold cbFN CWFN HoareUnloop3RecordSource.fourthWidth lkN owN swN at *
   omega
 
 #verify_clean mx_below
@@ -83,7 +83,7 @@ theorem trip_all :
     flag v = v "helpBase" + 3 * (v "ell" + 1) + 2 ∧
     slotA v = v "recBase" + (v "W3a" - 2) * v "W3b" ∧
     v "resBase" + 3 * (v "ell" + 2) ≤ v "helpBase" ∧
-    v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v + L4WN v ≤
+    v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
       v "cb" + u * (2 * v "W3b" * bandWidth v) ∧
     v "cb" + u * (2 * v "W3b" * bandWidth v) + 2 * v "W3b" * bandWidth v ≤ v "recBase" ∧
     v "dlogBase" + 3 * (v "W3a" * v "w3") ≤ v "resBase" ∧
@@ -99,7 +99,7 @@ theorem trip_all :
   rw [h17] at h12
   refine ⟨h1, h2, h3, h5, h6, h7, h8, h9, h10, ?_, ?_, h13, h14, h15, h16, rfl, hrh, htop, hbr,
     hdo, ?_⟩
-  · have ht' : v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v + L4WN v ≤
+  · have ht' : v "top" + u * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
         v "cb" + u * (2 * v "W3b" * bandWidth v) := htop
     omega
   · exact h12
@@ -190,8 +190,8 @@ theorem meet_in (z d q : Nat) (hq : q < v "dim") :
   show _ = writeBits (recWires (trip v u)) (v "rec") (inIn T (trip v u) (zClr v z) d) q
   rw [rt_recWires, lab_off0 v u g _ q hrec, inIn_ite, rsInIn_ite, Nat.sub_zero,
     zClr_testBit v z q hq]
-  simp only [rt_cb, rt_u2, rt_w3, rt_W3a, rt_W3b, rt_ell, rt_dlogBase, rt_resBase, rt_addrBase,
-    rt_ppBase, rt_helpBase, rt_dim, rt_i, rt_bw, rt_slotA, rt_flag, rt_RWn]
+  simp only [HoareUnloop3RoundsLowering.trip_cb, HoareUnloop3RoundsLowering.trip_u2, rt_w3, rt_W3a, rt_W3b, rt_ell, rt_dlogBase, rt_resBase, rt_addrBase,
+    rt_ppBase, rt_helpBase, rt_dim, rt_i, HoareUnloop3RoundsCells.bandWidth_trip, rt_slotA, rt_flag, rt_RWn]
   by_cases hr : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
   · rw [if_pos hr]

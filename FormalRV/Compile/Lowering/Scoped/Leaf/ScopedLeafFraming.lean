@@ -1,3 +1,4 @@
+import FormalRV.Compile.SyntaxComparison.TargetReplayEquivalence
 import FormalRV.Compile.Lowering.Calls.CallAtomicCorrespondence
 import FormalRV.Compile.Lowering.Scoped.Call.CallSurgeryCorrespondence
 
@@ -5,7 +6,7 @@ import FormalRV.Compile.Lowering.Scoped.Call.CallSurgeryCorrespondence
 # Framed decoding of scoped leaf emission
 
 This module constructs framed decoding and replay correspondence from actual scoped leaf emission: `construct`
-builds a `Certificate` for operands that are call-`Local`, with `reflexive` giving the atom compatibility. No
+builds a `Certificate` for operands that are call-`Local`, with `TargetReplayEquivalence.atom_refl` giving the atom compatibility. No
 target-decoder success or semantic compatibility proof is supplied by the caller.
 -/
 
@@ -25,11 +26,6 @@ def Local (above : Nat) : Op → Prop
 instance (above : Nat) (op : Op) : Decidable (Local above op) := by
   cases op <;> unfold Local <;> infer_instance
 
-theorem reflexive (code : CodeBlock) (decls : List (String × String × Nat))
-    (action : TargetExecution.Action) : TargetReplayTransport.AtomCompatible code decls
-      action action := by
-  cases action <;> simp [TargetReplayTransport.AtomCompatible]
-
 structure Certificate (cfg : Config) (state : State) (op : Op)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) (decls : List (String × String × Nat)) where
@@ -48,18 +44,18 @@ def construct (cfg : Config) (state : State) (op : Op)
   cases op with
   | prepare species index =>
       refine ⟨ScopedLeafSyntax.action cfg state offset above env (.prepare species index),
-        .preparation ?_ .nil, reflexive _ _ _⟩
+        .preparation ?_ .nil, TargetReplayEquivalence.atom_refl _⟩
       rw [← CallAtomicCorrespondence.preparation env offset above species
         (LocalLowering.preparationBand state species)]
       exact ScopedLeafSyntax.preparation cfg state offset above env species index
   | frame target =>
       refine ⟨ScopedLeafSyntax.action cfg state offset above env (.frame target),
-        .primitive (.frame _) ?_ .nil, reflexive _ _ _⟩
+        .primitive (.frame _) ?_ .nil, TargetReplayEquivalence.atom_refl _⟩
       rw [← CallAtomicCorrespondence.frame env offset above target held]
       exact ScopedLeafSyntax.frame cfg state offset above env target
   | rotation spec =>
       refine ⟨ScopedLeafSyntax.action cfg state offset above env (.rotation spec),
-        .primitive (.rotation _) ?_ .nil, reflexive _ _ _⟩
+        .primitive (.rotation _) ?_ .nil, TargetReplayEquivalence.atom_refl _⟩
       rw [← CallAtomicCorrespondence.rotation env offset above
         (LocalLowering.rotationSpec cfg state spec) held]
       exact ScopedLeafSyntax.rotation_atomic cfg state offset above env spec
@@ -72,7 +68,6 @@ def construct (cfg : Config) (state : State) (op : Op)
         state.record (LogicalRelocation.width cfg.code target) offset above env decls held name
   | conditional band target => exact False.elim plain
 
-#verify_clean reflexive
 #verify_clean construct
 
 end FormalRV.Compile.ScopedLeafFraming

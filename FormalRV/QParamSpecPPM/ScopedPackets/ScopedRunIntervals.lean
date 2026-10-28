@@ -56,11 +56,11 @@ theorem of_intervals (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv
     exact List.mem_map.mpr ⟨i, hi, rfl⟩
   have hb := ScopedRunPositions.bounds cfg env ae base st rs
   change ∀ i ∈ items cfg base st rs,
-    ancStart cfg env ae base ≤ PrimitiveRotation.ancilla cfg env ae i.site 0 ∧
-      PrimitiveRotation.ancilla cfg env ae i.site 0 + PrimitiveInterval.preps i.rotation ≤
+    ancStart cfg env ae base ≤ HCompilation.ancilla cfg env ae i.site 0 ∧
+      HCompilation.ancilla cfg env ae i.site 0 + PrimitiveInterval.preps i.rotation ≤
         ancStart cfg env ae base + preparationCount rs ∧
-      recordStart cfg st env ae ≤ PrimitiveRotation.slot cfg i.before env ae 0 ∧
-      PrimitiveRotation.slot cfg i.before env ae 0 + PrimitiveInterval.records i.rotation ≤
+      recordStart cfg st env ae ≤ HCompilation.record cfg i.before env ae 0 ∧
+      HCompilation.record cfg i.before env ae 0 + PrimitiveInterval.records i.rotation ≤
         recordStart cfg st env ae + 3 * preparationCount rs at hb
   have hdata : ∀ i ∈ items cfg base st rs,
       ∀ w ∈ PrimitiveRotation.dataWires cfg env ae i.rotation, w < D := by

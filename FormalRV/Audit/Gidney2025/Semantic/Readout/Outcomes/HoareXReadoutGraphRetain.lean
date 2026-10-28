@@ -42,7 +42,7 @@ theorem graph_index_iff (dim W base stride cb ab aw m : Nat) (hst : 0 < stride)
     have he' := FormalRV.QParam.Ex1.funbool_to_nat_inj_lt dim _ _ he
     have haddr : bitWord (fun i ↦ f (ab + i)) aw =
         bitWord (fun i ↦ g (ab + i)) aw := by
-      apply FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr
+      apply FormalRV.QParamSpec.Hoare.bitWord_congr
       intro i hi
       have hh := he' (ab + i) (by omega)
       simpa only [branch_off _ _ _ _ _ _ _ (had i hi) (har i hi)] using hh

@@ -29,9 +29,7 @@ open HoareUnloop3RoundsLowering
 open HoareUnloop3RoundCells (Geometry geometry_of_pieces core core_fit bandE cbB railsS resHelpS
   two_mul_band rec_dim cellsProj_comm_proj)
 open HoareUnloop3HalfCells (StepReq blockBody withK2 k2_values withK2_ne width_at)
-open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add
-  fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand ppBand carryBand flagBand
-  rowOutput withAddr addr_values)
+open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand carryBand flagBand rowOutput withAddr addr_values)
 open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_wordCells)
 open HoareLoop1CopyCells (wordCells)
 
@@ -141,7 +139,7 @@ theorem trip_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
 def recBand : Band :=
   .range .q (.var "cb") ((SExpr.var "cb").add (((SExpr.var "W3a").sub (.lit 2)).mul bandE))
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false ppBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 
 section writers

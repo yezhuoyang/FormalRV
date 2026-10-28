@@ -59,13 +59,13 @@ theorem B3_spect4 (x : Nat) (hx : (v "cb" ≤ x ∧ x < cb4 v) ∨ x ∈ givenW 
   have hc := l4_bands v (w4v v) _ h R4
   have := R4.res_pad; have := R4.addr_pp; have := R4.pp_top; have := R4.band
   have p2 := Nat.two_pow_pos (w4v v "w4")
-  have hx' : v "top" ≤ x ∧ (x < cb4 v ∨ cb4 v + l4W v ≤ x) := by
+  have hx' : v "top" ≤ x ∧ (x < cb4 v ∨ cb4 v + HoareUnloop3RecordSource.fourthWidth v ≤ x) := by
     rcases hx with hx | hx
     · omega
     · have := l4_wtop v (w4v v) _ h R4 x hx; omega
   unfold Spect4 onRail
   rw [R4.acc, R4.f, R4.res, R4.addr, R4.pp, R4.cb, R4.band]
-  have hstep : stepSize (w4v v) ≤ l4W v := R4.band ▸ Nat.le_mul_of_pos_left _ R4.W4pos
+  have hstep : stepSize (w4v v) ≤ HoareUnloop3RecordSource.fourthWidth v := R4.band ▸ Nat.le_mul_of_pos_left _ R4.W4pos
   omega
 
 include h R4 hv4 ht4 hb4 hT4 hr4 hres hS4 hpy in

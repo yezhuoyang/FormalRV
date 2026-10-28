@@ -346,7 +346,7 @@ theorem middle_word (V : String → Nat) (aenv : ArrEnv) (a b : Nat) :
       (HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values V) 0 aenv a b) := by
   unfold HoareLoop3Middle.result HoareLoop3LookupArithmetic.operand
   rw [HoareConstAddChain.xor_zero_mod,
-    Nat.mod_eq_of_lt (HoareLoop3StepValue.fold_lt _ _ _ _ _ _)]
+    Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _)]
   simp [HoareAnfMiddleConsume.word, HoareLoop3A2Lowering.values,
     HoareLoop3A2VentLowering.values]
 

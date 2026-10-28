@@ -7,7 +7,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.TopPrep
 This module proves `start_inv`, the top's first two statements from the clean register: the exponent
 band of Hadamards (the top's own body, evaluated; `hloop`) and the call `gApproxModexp(top)`, consumed
 through its framed row at the uniform table `α1`. After them the state, with the approximate modexp's
-records `RAw` forgotten, is the uniform family `S2` over the exponent `y` and the mask `s` of the labels
+records `RAw` forgotten, is the uniform family `PrimesFramed.SxQ` over the exponent `y` and the mask `s` of the labels
 `L2 y (s + residue(y))`, with amplitude `c0` and accumulator word `eA`.
 -/
 
@@ -104,10 +104,6 @@ theorem mem_RAw (u : String → Nat) (q : Nat) :
       (u "recBase" ≤ q ∧ q < u "recTop")) := by
   simp [RAw]
 
-/-- the output family, the uniform exponent and mask -/
-noncomputable def S2 (u : String → Nat) : Finset (Nat × Nat) :=
-  Finset.range (2 ^ u "m") ×ˢ Finset.range (2 ^ u "maskBits")
-
 /-- the uniform amplitude after the approximate modexp -/
 noncomputable def c0 (u : String → Nat) : ℂ :=
   ((Real.sqrt 2 / 2 : ℂ)) ^ u "m" / (Real.sqrt ((2 : ℝ) ^ u "maskBits") : ℂ)
@@ -127,7 +123,7 @@ include hu hTab N hra hrow
 
 /-- after the Hadamards and the approximate modexp, with its records forgotten -/
 theorem start_inv :
-    BrInv [] (RAw u) (S2 u) (fun _ _ ↦ c0 u) (fun _ x ↦ L2 u x.1 (eA T u x))
+    BrInv [] (RAw u) (PrimesFramed.SxQ u) (fun _ _ ↦ c0 u) (fun _ x ↦ L2 u x.1 (eA T u x))
       (c_eval C (ψ1 u * (ψ1 u)ᴴ)) := by
   have hw := cA_values c u hu
   let cα : Ctx := OnePrimeFramed.ampC (cA c u) (α1 u)
@@ -208,14 +204,14 @@ theorem start_inv :
   rw [hrest] at hpost
   have hout : Ket.toVec gDefs (aFuel F (uA u)) cα (u "dim") famOut *
       (Ket.toVec gDefs (aFuel F (uA u)) cα (u "dim") famOut)ᴴ =
-      superOf (u "dim") (S2 u) (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (eA T u x)) := by
+      superOf (u "dim") (PrimesFramed.SxQ u) (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (eA T u x)) := by
     have e := ApproxFramed.a_out_density F cα T (uA u) hwα hTab hrα
     rw [hdim] at e
     rw [e, superOf_eq_ket, superOf_eq_ket]
     have hv : ∑ t ∈ PT (uA u), aoutAmp cα (uA u) t • f_to_vec (u "dim")
         (labA (uA u) t.1 t.2.1 0 ((t.2.2 + pre T (uA u) (uA u "P") t.2.1) % uA u "trunc")) =
-        ∑ x ∈ S2 u, c0 u • f_to_vec (u "dim") (L2 u x.1 (eA T u x)) := by
-      unfold PT S2 aoutAmp
+        ∑ x ∈ PrimesFramed.SxQ u, c0 u • f_to_vec (u "dim") (L2 u x.1 (eA T u x)) := by
+      unfold PT PrimesFramed.SxQ aoutAmp
       rw [hdim, uA_ne u "m" (by decide), uA_ne u "maskBits" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
@@ -228,7 +224,7 @@ theorem start_inv :
       rfl
     rw [hv]
   rw [hout] at hpost
-  exact HoareLoop1Coherent.brInv_start (RAw u) (S2 u) (fun _ ↦ c0 u)
+  exact HoareLoop1Coherent.brInv_start (RAw u) (PrimesFramed.SxQ u) (fun _ ↦ c0 u)
     (fun x ↦ L2 u x.1 (eA T u x)) _
     (c_eval_psd_preserving C _ (Matrix.posSemidef_self_mul_conjTranspose _)) hpost
 

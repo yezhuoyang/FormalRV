@@ -86,7 +86,7 @@ theorem main_admitted (u : String → Nat) (env : VarEnv)
     dlogDim, accDim⟩ := N
   obtain ⟨W3aD, resHelp3, w4, ell, addrPP3, addrPP4, ppTop3, ppTop4, resAddr4⟩ := X
   rw [cbv] at recs
-  simp only [OnePrimeFramed.pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W,
+  simp only [OnePrimeFramed.pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, HoareTailRow.tailWidth, HoareLoop1LookupContract.recordStride,
     HoareTailRow.relStride] at recs
   clear cbv

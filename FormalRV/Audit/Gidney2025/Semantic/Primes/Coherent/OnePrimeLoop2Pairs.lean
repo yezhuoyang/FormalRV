@@ -95,6 +95,7 @@ end loop2
 
 section unloop2
 open HoareUnloop2Coherent
+open HoareLoop2Coherent (labL)
 
 /-- the `gUnloop2` row on a pair of its members -/
 theorem u2_pair (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)

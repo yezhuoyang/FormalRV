@@ -18,7 +18,7 @@ Every gadget row of a `.qppm` artifact states its own synthesis and logical erro
 machine: at every parameter point where the source row holds (`SemanticAt`, the hypothesis the
 papers' `EndToEnd` uses for the program), the call is admitted (`AdmitL`/`AdmitCall`, which
 `AdmitContract.callK_admit` gives from the gadget's contract) and its footprint fits the layout,
-every located realisation with at most `V` idle locations meets `LocatedRow` of the transported row,
+every located realisation with at most `V` idle locations meets `NoisyRow` of the transported row,
 the bound read through the gadget's own count functions `NL_g`, `NT_g` at its formals.
 
 The row is read in ONE definition table `de`: the source row's `define`s AND the noise block's count
@@ -228,7 +228,7 @@ theorem gadget_row_located_with
       some (sites, r) → sites ≤ Bmax → r ≤ Rmax →
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
       LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
-      LocatedRow row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
+      NoisyRow row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         r'.bound N := by
   have hE := CliffordT.ground_endpoint_ct_with ccz tof gs L ae dim D Bmax Rmax ab mb ma env cg Tg hgs hlib hTg hshift
     hD hA hR hM n hadm
@@ -290,7 +290,7 @@ theorem gadget_row_located_with
       linarith
   let row0 : SpecBlock :=
     { src with outcomes := widen (gadgetLterm g xs) (widen E0 src.outcomes) }
-  have h0 : LocatedRow row0 de F cN dim D (pool ma mb (mb + r)) r'.bound N :=
+  have h0 : NoisyRow row0 de F cN dim D (pool ma mb (mb + r)) r'.bound N :=
     locatedRow_ext locNames hde hagree hfa hfe hfo happ cNch hb
       (fun ρ _ _ _ ↦ locatedGround_trace_eq hrs hN hok ρ) hdim rfl rfl rfl (noNe_of_noNeB _ hne)
       hdN hEt hE0 hlg
@@ -344,7 +344,7 @@ theorem gadget_row_located
       some (sites, r) → sites ≤ Bmax → r ≤ Rmax →
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
       LocatedGround rs (ctPolicy ae) (printedLib L) f F' ae dim ab mb ma env (printed Tg) N V →
-      LocatedRow row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
+      NoisyRow row de F (withLoc c rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         r'.bound N :=
   gadget_row_located_with false .off hgs ((libCompiledW_false gs L).2 hlib)
     ((compileKW_false _).trans hTg) hshift hD hA hR hM n hadm hsrc hdata hde hfa hfe hfo hTL hTT hrL

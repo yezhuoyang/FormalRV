@@ -13,8 +13,8 @@ logicals `logicalX d` and `logicalZ d`. At `d = 3` and `d = 27` it proves that b
 `verify_surgery_gadget` and satisfy `MergeFullyCorrect`: the merged code's syndrome extraction and
 the joint logical measurement are both correct (`rotatedXMerge27_fully_correct`,
 `rotatedZMerge27_fully_correct`). It also proves that the `d = 27` targets are genuine logical
-operators (`rotatedXMerge27_target_is_genuine_logical`,
-`rotatedZMerge27_target_is_genuine_logical`).
+operators (`Codes.Surface.logicalX27_valid`,
+`Codes.Surface.logicalZ27_valid`).
 -/
 
 namespace FormalRV.QEC.Gidney21
@@ -80,14 +80,6 @@ measurement are both correct (the per-merge correctness, at GE2021 scale). -/
 theorem rotatedXMerge27_fully_correct : MergeFullyCorrect (rotatedXMerge 27 18 40) :=
   mergeFullyCorrect_of (rotatedXMerge 27 18 40)
 
-/-- **The target IS the genuine logical operator**: the d=27 merge's target
-data support is exactly `logicalX 27`, which is a verified valid logical X
-of the rotated surface code (`logicalX27_valid`).  So the merge measures the
-TRUE logical X̄, not an arbitrary operator. -/
-theorem rotatedXMerge27_target_is_genuine_logical :
-    isXLogical 27 (logicalX 27) = true :=
-  logicalX27_valid
-
 /-- The d=27 merge runs `tau = 18` surgery rounds (the code-depth-limited
 fault-tolerant count, honestly modeled, not verified for FT). -/
 theorem rotatedXMerge27_rounds : (rotatedXMerge 27 18 40).tau_s = 18 := rfl
@@ -131,12 +123,5 @@ theorem rotatedZMerge27_verifies :
 extraction AND the logical-Z measurement, at GE2021 scale. -/
 theorem rotatedZMerge27_fully_correct : MergeFullyCorrect (rotatedZMerge 27 18 40) :=
   mergeFullyCorrect_of (rotatedZMerge 27 18 40)
-
-/-- **The target IS the genuine logical Z**: `logicalZ 27` is a verified valid
-logical Z of the rotated surface code (`logicalZ27_valid`).  So the d=27
-Z-merge measures the TRUE logical Z̄. -/
-theorem rotatedZMerge27_target_is_genuine_logical :
-    isZLogical 27 (logicalZ 27) = true :=
-  logicalZ27_valid
 
 end FormalRV.QEC.Gidney21

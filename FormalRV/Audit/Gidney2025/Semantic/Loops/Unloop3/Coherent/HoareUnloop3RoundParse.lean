@@ -131,7 +131,7 @@ variable (T : Tables) (w : String → Nat) (p : Nat × Nat)
 
 theorem recPosW_vals : recPosW (valsR w p) = recPosW w := by
   funext t
-  simp [recPosW, recPosN, cbFN, CWFN, L4WN, lkN, owN, swN, bandWidth, valsR, bindValues]
+  simp [recPosW, recPosN, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, valsR, bindValues]
 
 theorem inLab_vals : inLab T (valsR w p) = inLab T w := by
   funext z d
@@ -157,14 +157,14 @@ include hv g hT hp1 hcap hF
 theorem vals_facts (p : Nat × Nat) :
     (∀ s, (ctxR c p).lookupVar s = (valsR w p s : ℂ)) ∧ 2 ≤ valsR w p "W3a" ∧
     valsR w p "u2" * (2 * valsR w p "W3b" * bandWidth (valsR w p)) + CWFN (valsR w p) +
-      L4WN (valsR w p) ≤ valsR w p "cb" ∧
+      HoareUnloop3RecordSource.fourthWidth (valsR w p) ≤ valsR w p "cb" ∧
     2 ≤ valsR w p "W3a" - 1 - valsR w p "u2" := by
   have hh := g.hl.all
   have ht := g.top_ok
   refine ⟨ctxR_values c w hv p, ?_, ?_, ?_⟩
   · rw [valsR_ne w p "W3a" (by decide) (by decide)]; omega
   · have e1 : CWFN (valsR w p) = CWFN w := by simp [CWFN, lkN, owN, swN, valsR, bindValues]
-    have e2 : L4WN (valsR w p) = L4WN w := by simp [L4WN, valsR, bindValues]
+    have e2 : HoareUnloop3RecordSource.fourthWidth (valsR w p) = HoareUnloop3RecordSource.fourthWidth w := by simp [HoareUnloop3RecordSource.fourthWidth, valsR, bindValues]
     have e3 : bandWidth (valsR w p) = bandWidth w := by simp [bandWidth, valsR, bindValues]
     rw [e1, e2, e3, valsR_ne w p "u2" (by decide) (by decide),
       valsR_ne w p "W3b" (by decide) (by decide), valsR_ne w p "cb" (by decide) (by decide)]

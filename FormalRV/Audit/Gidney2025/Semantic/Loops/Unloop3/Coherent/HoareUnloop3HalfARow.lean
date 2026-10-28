@@ -29,8 +29,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bindValues bind_values)
-open HoareUnloop3StepCells (bandWidth widthE lkE ellE relE addrBand ppBand carryBand flagBand
-  rail0Band rail1Band)
+open HoareUnloop3StepCells (bandWidth widthE lkE ellE relE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3HalfLowering (trip)
 open HoareUnloop3HalfCells (jS slotAS)
@@ -297,7 +296,7 @@ theorem ha_bands (fl : Nat) (cc : Ctx) (w : String → Nat) (hw : ∀ s, cc.look
     dlogWinBand.wires l3Defs fl cc = strideWires (dlogLo w) 3 (w "w3") ∧
     resBand.wires l3Defs fl cc = strideWires (w "resBase" + 1) 3 (w "W3b" * w "w3") ∧
     addrBand.wires l3Defs fl cc = strideWires (w "addrBase") 1 (2 * w "w3") ∧
-    ppBand.wires l3Defs fl cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) ∧
+    HoareLoop3StepWriters.productBand.wires l3Defs fl cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) ∧
     rail0Band.wires l3Defs fl cc = strideWires (w "helpBase") 3 (w "ell" + 1) ∧
     rail1Band.wires l3Defs fl cc = strideWires (w "helpBase" + 1) 3 (w "ell" + 1) ∧
     carryBand.wires l3Defs fl cc = strideWires (w "helpBase" + 2) 3 (w "ell" + 1) ∧

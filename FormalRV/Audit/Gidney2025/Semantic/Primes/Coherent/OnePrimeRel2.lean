@@ -19,7 +19,7 @@ namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareLoop3Coherent (givenW savedN spanN endN mzB recPosV nRec)
-open HoareUnloop3Coherent (recWires recNN recPosW cbFN CWFN L4WN lkN owN swN topW allW RWn)
+open HoareUnloop3Coherent (recWires recNN recPosW cbFN CWFN lkN owN swN topW allW RWn)
 open HoareUnloop3RoundsCells (withU2)
 open HoareLoop4Admission (stepSize)
 
@@ -86,9 +86,9 @@ theorem w5_recw : recWires (withU2 (w5v TB v) 0) = givenW (w3v TB v) := by
     show (v "W3a" - 2) * (v "W3b" + v "ell" + 1) = (v "W3a" - 2) * (v "W3b" + (v "ell" + 1))
     rw [Nat.add_assoc]
   have hcbF : cbFN (withU2 (w5v TB v) 0) = cb3 v := by
-    show cb5 v - 0 * _ - CWFN (withU2 (w5v TB v) 0) - L4WN (withU2 (w5v TB v) 0) = cb3 v
-    have e1 : CWFN (withU2 (w5v TB v) 0) = l3W v := rfl
-    have e2 : L4WN (withU2 (w5v TB v) 0) = l4W v := rfl
+    show cb5 v - 0 * _ - CWFN (withU2 (w5v TB v) 0) - HoareUnloop3RecordSource.fourthWidth (withU2 (w5v TB v) 0) = cb3 v
+    have e1 : CWFN (withU2 (w5v TB v) 0) = HoareLoop3Coherent.spanN v := rfl
+    have e2 : HoareUnloop3RecordSource.fourthWidth (withU2 (w5v TB v) 0) = HoareUnloop3RecordSource.fourthWidth v := rfl
     rw [e1, e2, Nat.zero_mul, Nat.sub_zero]
     unfold cb5 cb4; omega
   rw [hn]

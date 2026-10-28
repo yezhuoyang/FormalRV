@@ -1,3 +1,4 @@
+import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.MaskedPhaseFlips
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell
@@ -206,15 +207,11 @@ theorem mpf_arg_lower (genv : GadgetEnv) (hdef : MpfDefines genv) (dim f : Nat) 
 
 /-! ## §5 The phaseup body, as parsed -/
 
-/-- the measured position wire, transcribed from the artifact. -/
-abbrev uppPos (PB SS SL PS : GExpr) : GExpr :=
-  .add (.add PB (.mul SS (.div (.var "i") SL))) (.mul PS (.mod (.var "i") SL))
-
 /-- one phase-free trip, as parsed -/
 abbrev uppCell (PB PS SL SS CB : GExpr) : Circ :=
-  Circ.seq (Circ.H (uppPos PB SS SL PS))
-    (Circ.seq (Circ.measure (uppPos PB SS SL PS) (.add CB (.var "i")))
-      (Circ.cif (.add CB (.var "i")) (Circ.X (uppPos PB SS SL PS))))
+  Circ.seq (Circ.H (ResourceProof.phPos PB SS SL PS))
+    (Circ.seq (Circ.measure (ResourceProof.phPos PB SS SL PS) (.add CB (.var "i")))
+      (Circ.cif (.add CB (.var "i")) (Circ.X (ResourceProof.phPos PB SS SL PS))))
 
 /-- the phaseup body, as parsed: the loop, then one `maskedPhaseParity` call -/
 abbrev uppBody (W PB PS SL SS KL KH PL PH TO CB : GExpr) : Circ :=

@@ -271,7 +271,7 @@ theorem toNat_bitN (e k : Nat) : (e.testBit k).toNat = bitN e k := by
   unfold bitN; cases e.testBit k <;> rfl
 
 theorem contribution_eq (T : Tables) (w i j k a : Nat) :
-    HoareLoop3TableAgreement.contribution T w i j k a = HoareUnloop3Coherent.l3aN T w i j k a :=
+    HoareLoop3TableAgreement.contribution T w i j k a = HoareLoop3TableAgreement.contribution T w i j k a :=
   rfl
 
 /-- The parent table's borrow is the parsed `l3Wrap` bit. -/
@@ -288,8 +288,8 @@ theorem borrow_wrapN (T : Tables) (v : String → Nat) (hmod : v "modulus" = T.p
     Nat.mod_lt _ (Nat.two_pow_pos _)
   unfold borrowAt HoareLoop3CoherentArithmetic.borrow HoareLoop3CoherentArithmetic.address
   unfold HoareLoop3Address.copied
-  rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ (HoareLoop3Address.packed_lt _ _ _ hy hx)]
-  unfold accumulator HoareLoop3A2InnerInvariant.factor HoareLoop3Address.packed
+  rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ (HoareCascadeFamily.packed_lt _ _ _ hy hx)]
+  unfold accumulator HoareLoop3A2InnerInvariant.factor HoareCascadeFamily.packed
     HoareLoop3InnerState.window HoareUnloop3Coherent.wrapN
   rw [hmod, hres, contribution_eq, Nat.add_comm (HoareUnloop3Coherent.oldN T (v "w3") (v "i") d u /
     2 ^ (k * v "w3") % 2 ^ v "w3"), Nat.mul_comm (2 ^ v "w3")]
@@ -308,7 +308,7 @@ theorem phase_eq (rec d : Nat) :
   rw [HoareUnloop3Coherent.foldl_sum]
   unfold phaseAt
   rw [Finset.sum_congr rfl (fun s hs ↦ by rw [reorder_bit v h rec s (Finset.mem_range.mp hs)]),
-    show nRec v = tripLen v * (v "W3a" - 2) by unfold nRec; ring, sum_blocks]
+    show nRec v = tripLen v * (v "W3a" - 2) by unfold nRec; ring, QParamSpec.BasisAdaptiveReadout.sum_range_mul_split]
   refine Finset.sum_congr rfl (fun u hu ↦ ?_)
   unfold HoareUnloop3Coherent.phaseN
   rw [HoareUnloop3Coherent.foldl_sum, HoareUnloop3Coherent.foldl_sum,

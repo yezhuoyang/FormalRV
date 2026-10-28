@@ -30,8 +30,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetPrep (cosetCom)
 open FormalRV.QParamSpec.BasisCosetReadout (write_bands_commute)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets giqft_sum_toVec giqftBg
-  iqr_lookupVar_withVar_ne iqr_lookupVar_withVar_self iqr_writeBits_eq_bandOverW)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets giqftBg iqr_lookupVar_withVar_ne iqr_lookupVar_withVar_self iqr_writeBits_eq_bandOverW)
 
 open FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily (f_to_vec_congr_below)
 open Matrix

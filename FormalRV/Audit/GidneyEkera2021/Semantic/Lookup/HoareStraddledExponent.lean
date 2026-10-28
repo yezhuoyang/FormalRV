@@ -73,7 +73,7 @@ theorem sum_windows (w M : Nat) (f : Nat → Nat) :
 theorem window_bit (w X j i : Nat) (hi : i < w) :
     bitN (window w X j) i = bitN X (j * w + i) := by
   unfold bitN
-  rw [window_testBit w X j i hi]
+  rw [Shor.WindowedCircuit.window_testBit w X j i hi]
 
 /-- The first-register weights of all windows add to the first register's reversed value. -/
 theorem sum_e1 (w nA M X : Nat) (hnA : nA ≤ M * w) :

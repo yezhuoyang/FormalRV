@@ -74,7 +74,7 @@ relaxed by the recycled readout's synthesis budget, then by the located logical-
 theorem row_clauses :
     zhRow.requires = zhTop.requires ∧ zhRow.assumes = zhTop.assumes ∧
       zhRow.ensures = zhTop.ensures ∧ zhRow.qWidth = zhTop.qWidth ∧
-      zhRow.outcomes = widen lsumE (widen recycledBound zhTop.outcomes) :=
+      zhRow.outcomes = widen SpecText.programLterm (widen recycledBound zhTop.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -83,7 +83,7 @@ theorem row_defs : zhRow_defs = zhDefs := rfl
 /-- The printed trace-norm bound is the readout's synthesis budget plus twice the located
 logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    zhRow_traceNormError = some (.add recycledBound (.mul (.lit 2) lsumE)) ∧
+    zhRow_traceNormError = some (.add recycledBound (.mul (.lit 2) SpecText.programLterm)) ∧
       zhRow_outcomeError = none :=
   ⟨rfl, rfl⟩
 
@@ -223,7 +223,7 @@ theorem artifact_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (v "dim") → Square (v "dim")),
       LocatedGround rs (ctPolicy aenv) zhArtifact.gadgets f F' aenv (v "dim") ab mb ma env
         zhArtifact.prog N V →
-      LocatedRow zhRow zhRow_defs (F + 6)
+      NoisyRow zhRow zhRow_defs (F + 6)
         (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nL)
           (SExpr.evalF zhNoise.defs (F + 6) c zhNoise.nT) (V : ℂ))
         (v "dim") D (pool ma mb (mb + r)) zhRow_traceNormError N := by
@@ -285,10 +285,10 @@ theorem artifact_meets_printed_spec
   have hd := outcomes_on_data F c v D hv hbase Rq hdata
   have hdN := (outcomesOnData_congr zhRow_defs locNames hde (F + 6) cN c hagree D _ hfo).mpr hd
   have hne : NoNe zhTop.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + 2 * (SExpr.evalF zhRow_defs (F + 6) cN lsumE).re ≤
+  have hEt : ε + 2 * (SExpr.evalF zhRow_defs (F + 6) cN SpecText.programLterm).re ≤
       boundValue zhRow_defs (F + 6) cN zhRow_traceNormError := by
     rw [row_bounds.1]
-    have h2 := twice_value zhRow_defs (F + 6) cN lsumE
+    have h2 := twice_value zhRow_defs (F + 6) cN SpecText.programLterm
     simp only [boundValue, SExpr.evalF, Complex.add_re] at h2 ⊢
     linarith
   exact locatedRow_ext locNames hde hagree hfa hfe hfo happ cNch hclose
@@ -299,13 +299,13 @@ theorem artifact_meets_printed_spec
 recoverable (`ehRecoverable(…)`) with probability at least the printed bound minus `E` and `L`. -/
 theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow zhRow zhRow_defs (F + 6) c dim D pool' zhRow_traceNormError N)
+    (h : NoisyRow zhRow zhRow_defs (F + 6) c dim D pool' zhRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds zhRow_defs (F + 6) c dim zhRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     (SExpr.evalF zhRow_defs (F + 6) c recBound).re -
         (SExpr.evalF zhRow_defs (F + 6) c recycledBound).re -
-        (SExpr.evalF zhRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF zhRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb zhRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
@@ -316,7 +316,7 @@ with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − 
 ehR0, ehB` read in the row's context. -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow zhRow zhRow_defs (F + 6) c dim D pool' zhRow_traceNormError N)
+    (h : NoisyRow zhRow zhRow_defs (F + 6) c dim D pool' zhRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds zhRow_defs (F + 6) c dim zhRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)
@@ -325,7 +325,7 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
     (hB : c.lookupVar "ehB" = (B : ℂ)) :
     1 - FormalRV.Shor.EkeraHastad.Recover.ehTail ℓ m A r - 1 / 2 ^ B -
         (SExpr.evalF zhRow_defs (F + 6) c recycledBound).re -
-        (SExpr.evalF zhRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF zhRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb zhRow_defs (F + 6) c dim (N ρ) eventRec).re := by
   have h1 := success_probability h ρ hv ha hcl
   rw [row_defs, zhou_resource_definitions] at h1 ⊢

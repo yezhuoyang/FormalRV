@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3FutureFit
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3InnerState
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentCall
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3TableMeaning
@@ -8,7 +9,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Fr
 
 This module supplies the geometry and label algebra of the inner third-loop handoff: the stable cells
 `kept` outside an inner call's rider and their partition (`stable_partition`, `kept_outside`), the
-future records and their fit (`future_fit`, `future_next`, `future_outside`, `records_in_future`), and
+future records and their fit (`HoareLoop3InnerHandoff.future_fit`, `future_next`, `future_outside`, `records_in_future`), and
 the child's input cells (`child_input`, `inner_fit`). Caller proofs that use a callee body or callee-body
 locality are not part of this module; the composition is to be rebuilt through parsed
 pre/postconditions (see the semantic gap map).
@@ -71,13 +72,6 @@ theorem kept_outside (v : String → Nat) (h : Layout v) (j k x r : Nat)
   · exact fun i hi he ↦ hn.1.2 i hi he.symm
   · exact fun i hi he ↦ hn.2 i hi he.symm
   · change p.1 ≠ slot v j k; omega
-
-theorem future_fit (v : String → Nat) (h : Layout v) (j k : Nat) :
-    ∀ p ∈ future v j k, p.1 < v "dim" := by
-  intro p hp
-  rcases List.mem_append.mp hp with hp | hp
-  · exact ((mem_zeros _ _ _).mp hp).2.1.trans_le (h.local_fit.trans h.records_fit)
-  · exact ((mem_zeros _ _ _).mp hp).2.1.trans_le (h.persistent_fit.trans h.records_fit)
 
 theorem future_next (v : String → Nat) (j k : Nat) :
     ∀ p ∈ future v j (k + 1), p ∈ future v j k := by
@@ -161,7 +155,7 @@ theorem inner_fit (v : String → Nat) (h : Layout v) (j k x r b : Nat)
   rcases List.mem_append.mp hp with hp | hp
   · exact (List.mem_append.mp hp).elim (stable_fit v h x r p)
       (HoareLoop3State.data_fit (values v j k) hs b p)
-  · exact future_fit v h j k p hp
+  · exact HoareLoop3InnerHandoff.future_fit v h j k p hp
 
 
 end FormalRV.Audit.Gidney2025.HoareLoop3A2InnerHandoff

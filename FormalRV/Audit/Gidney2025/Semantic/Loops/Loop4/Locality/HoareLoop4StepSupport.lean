@@ -38,7 +38,7 @@ open HoareLoop4AdderReadout (recordBase nextBase next_base_value)
 open HoareLoop4LookupPrefix (tailBase tail_base_value kept extra)
 open HoareUnloop3StepCells (cellStep_of_coherent_blockAt_phase xorNN_cancel triple_conj
   exists_word mem_zeroBand_add fit_of_zeroBand zeroBand_one fit_of_word)
-open HoareUnloop3TopCells (pow3 xorNN_zero_left)
+open HoareUnloop3TopCells (pow3)
 open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells mem_map_range)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
@@ -811,7 +811,7 @@ theorem prefix_value (F : Nat) (c : Ctx) (v : String → Nat)
       encoded v x := by
     unfold HoareLoop4LookupArithmetic.operand
     rw [HoareConstAddChain.xor_zero_mod,
-      Nat.mod_eq_of_lt (HoareLoop3StepValue.fold_lt _ _ _ _ _ _),
+      Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _),
       law_numeric F c v hv hr _ ht T hT (HoareLoop4Window.window v (v "res"))
         (Nat.mod_lt _ (Nat.two_pow_pos _))]
   rw [hop, encoded_eq_sub v (layout v (guard_of_requires F c v hv hr)) x (by omega), Nat.add_comm,

@@ -23,7 +23,7 @@ namespace FormalRV.QParamSpecPPM.ScopedExactSpecTransport
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
-open FormalRV.QParamSpecPPM.ApproximateSpec (inputDensity errorValue)
+open FormalRV.QParamSpecPPM.ApproximateSpec (errorValue)
 open FormalRV.QParamSpecPPM.ScopedProgramComposition
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open scoped Matrix.Norms.L2Operator
@@ -38,7 +38,7 @@ noncomputable def Inputs (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     | some pre, some post =>
         post.err = none ∧
         ErrorDefinitions.wellFormed de fuel c' { post with err := compiler } ∧
-        CleanOn dim W (inputDensity de fuel c' dim pre) ∧
+        CleanOn dim W (QParamSpec.Hoare.PreparedState de fuel c' dim pre) ∧
         ε ≤ errorValue de fuel c' { post with err := compiler } ∧
         PostconditionLocality.postWiresBelow de fuel c' D post
     | _, _ => False

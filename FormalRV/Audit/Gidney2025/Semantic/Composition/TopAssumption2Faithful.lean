@@ -208,7 +208,7 @@ theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
     (hguard : ∀ t : Nat, t < 2 ^ u "mx" + u "ehLogD" * (2 ^ u "my" - 1) →
       t = 0 ∨ u "baseG" ^ t % u "modN" ≠ 1) (M : Nat) :
     ∑ e0 ∈ Finset.range (tModN u),
-        Complex.normSq (∑ x ∈ (S2 u).filter (fun x ↦ eI u x = e0), kappa u x.1 M) /
+        Complex.normSq (∑ x ∈ (PrimesFramed.SxQ u).filter (fun x ↦ eI u x = e0), kappa u x.1 M) /
           ((2 : ℝ) ^ (2 * u "m") * (2 : ℝ) ^ u "maskBits") =
       ehProb (u "my") (u "mx" - u "my") (u "ehLogD") (M % 2 ^ u "mx") (M / 2 ^ u "mx") := by
   have hL : u "my" + (u "mx" - u "my") = u "mx" := by omega
@@ -229,9 +229,9 @@ theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
     intro a b ha
     rw [Nat.add_mul_div_left _ _ hQpos, Nat.div_eq_of_lt ha, Nat.zero_add]
   -- the family: the exponent word below `2^m`, the mask value `0`
-  have hmemS : ∀ x : ℕ × ℕ, x ∈ S2 u ↔ x.1 < 2 ^ u "m" ∧ x.2 = 0 := by
+  have hmemS : ∀ x : ℕ × ℕ, x ∈ PrimesFramed.SxQ u ↔ x.1 < 2 ^ u "m" ∧ x.2 = 0 := by
     intro x
-    simp only [S2, hmb, pow_zero, Finset.mem_product, Finset.mem_range, Nat.lt_one_iff]
+    simp only [PrimesFramed.SxQ, hmb, pow_zero, Finset.mem_product, Finset.mem_range, Nat.lt_one_iff]
   -- the measured word of a member is the exact residue
   have heI : ∀ x : ℕ × ℕ, x.2 = 0 → eI u x =
       u "baseG" ^ (x.1 % 2 ^ u "mx") * u "baseH" ^ (x.1 / 2 ^ u "mx") % u "modN" := by
@@ -240,7 +240,7 @@ theorem maskedIdealMass_fibres_unmasked (u : String → Nat)
     rw [hT, hx2, hsh, pow_zero, Nat.div_one, Nat.zero_add, Nat.mod_mod]
   -- one fibre: the exponent word `y` is the pair `(y mod 2^mx, y div 2^mx)`
   have hinner : ∀ e0 : ℕ,
-      ∑ x ∈ (S2 u).filter (fun x ↦ eI u x = e0), kappa u x.1 M =
+      ∑ x ∈ (PrimesFramed.SxQ u).filter (fun x ↦ eI u x = e0), kappa u x.1 M =
         ∑ ab ∈ ((Finset.range (2 ^ u "mx")).product (Finset.range (2 ^ u "my"))).filter
             (fun ab : ℕ × ℕ ↦ u "baseG" ^ ab.1 * u "baseH" ^ ab.2 % u "modN" = e0),
           Complex.exp (2 * (Real.pi : ℂ) * Complex.I *

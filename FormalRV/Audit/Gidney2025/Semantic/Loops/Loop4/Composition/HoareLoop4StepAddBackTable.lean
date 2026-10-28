@@ -276,7 +276,7 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
     all_goals try have he := hExtra _ hpe; dsimp only [fixSlot] at he
     all_goals try dsimp only
     all_goals omega
-  have output (f : Nat → Bool) (hf : ∀ p ∈ L ++ recSub v, f p.1 = p.2) :
+  have HoareLoop4Family.outputTemplate (f : Nat → Bool) (hf : ∀ p ∈ L ++ recSub v, f p.1 = p.2) :
       ∀ p ∈ L, addAct (v "accBase") (v "f" - 1) f p.1 = p.2 := by
     have hc (k : Nat) (hk : k ≤ (v "f" - 1) + 1) :
         f (v "accBase" + 3 * k + 2) = false := by
@@ -295,7 +295,7 @@ theorem mx_subtraction_addback_clean_with_cells (F : Nat) (c : Ctx)
       rw [final_rest _ _ _ hc _ (by intro k hk; omega)]
       exact hf'
   exact HoareModAddSubActionConsume.row_on_cells F c _ _ _ _ hv hs
-    (L ++ recSub v) L hpre hL carry records output rs
+    (L ++ recSub v) L hpre hL carry records HoareLoop4Family.outputTemplate rs
     (fun q hlo hhi ↦ (HoareAddNoCarryCoherent.mem_recs _ _ _).mpr
       ⟨q - recordBase v, by omega, by omega⟩)
     (fun q hq ↦ by have := bounds q hq; omega) hd (subCmd v) row rho hin
@@ -666,7 +666,7 @@ theorem addback_after_lookup_readout (F : Nat) (c : Ctx) (v : String → Nat) (h
     let outputTable : Nat → Nat := fun addr ↦ xorNN (v "f" + 1) (table addr)
       (AnfFold.anfFoldN (arrAt aenv "Tanf") (v "w4") (v "f" + 1)
         (v "tOff") addr (2 ^ (v "w4")))
-    let beta : Nat → ℂ := fun z ↦ (outputTable (mxAddress v z) : ℂ)
+    let beta : Nat → ℂ := fun z ↦ (outputTable (Loop4FirstReadoutGraph.address v z) : ℂ)
     let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
     let f := labelOf (v "dim")
     let b := fun i ↦ bitWord (fun k ↦ f i (v "accBase" + (3 * k + 1))) (v "f" + 1)
@@ -697,7 +697,7 @@ theorem addback_after_lookup_readout (F : Nat) (c : Ctx) (v : String → Nat) (h
   let outputTable : Nat → Nat := fun addr ↦ xorNN (v "f" + 1) (table addr)
     (AnfFold.anfFoldN (arrAt aenv "Tanf") (v "w4") (v "f" + 1)
       (v "tOff") addr (2 ^ (v "w4")))
-  let beta : Nat → ℂ := fun z ↦ (outputTable (mxAddress v z) : ℂ)
+  let beta : Nat → ℂ := fun z ↦ (outputTable (Loop4FirstReadoutGraph.address v z) : ℂ)
   let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
   let rho := c_eval (.useq (lookup1Cmd v aenv) (subCmd v))
     (superOf (v "dim") S a lab)

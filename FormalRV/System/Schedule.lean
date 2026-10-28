@@ -8,13 +8,13 @@ This module proves that the program, not the VM, must say when each operation ru
 operations back to back, no two would overlap and every trace would pass the ownership check
 (`derived_sequential_time_is_vacuous`). It defines the parametric schedule (`SchedOp`, `tripTrace`) and
 the compiler's obligation `bodyFitsPeriod`, under which a loop has no cross-trip conflict
-(`body_fits_no_cross_trip_conflict`, `affine_schedule_is_safe`), while a period that is too short
+(`body_fits_no_cross_trip_conflict`, `loop_safe_of_body_safe`), while a period that is too short
 overlaps (`short_period_overlaps`). `vm_must_not_choose_time` and `compiler_must_not_choose_duration`
 state the separation between program, machine and VM.
 
 A loop's schedule is affine: trip `i` starts at `base + i · period`, one `IdxExpr`, which is the shift
 `VM.traceOK_shift` proves sound. The compiler's obligation is two local facts, that the body is
-conflict-free and that every op ends within the period (`bodyFitsPeriod`), and `affine_schedule_is_safe`
+conflict-free and that every op ends within the period (`bodyFitsPeriod`), and `loop_safe_of_body_safe`
 lifts them to every trip without mentioning the trip count. A period shorter than the body means trips
 overlap; that is how pipelining would be expressed and is not forbidden, but the lifting no longer
 applies and the overlap must be checked directly (`short_period_overlaps`).
@@ -134,17 +134,6 @@ theorem body_fits_no_cross_trip_conflict (t : Trace) (Δ : Nat) (h : bodyFitsPer
   simp only [bodyFitsPeriod, List.all_eq_true, decide_eq_true_eq] at h
   exact no_conflict_of_late a b (Nat.le_trans (h a ha) (shift_starts_late Δ t b hb))
 
-/-- **THE AFFINE SCHEDULE IS SAFE, AT EVERY TRIP COUNT.**
-
-A conflict-free body remains conflict-free wherever the affine schedule places it.  Together with
-`body_fits_no_cross_trip_conflict` this is the whole story: two local checks, and the loop is safe at
-`10¹¹` trips.
-
-`VM.traceOK_shift` does the work; this names it as the compiler's contract. -/
-theorem affine_schedule_is_safe (body : Trace) (h : traceOK body = true) (i Δ : Nat) :
-    traceOK (shift (i * Δ) body) = true := by
-  rw [traceOK_shift]; exact h
-
 /-- **AND A PERIOD SHORTER THAN THE BODY OVERLAPS.**  The negative control: the fitting obligation
 is doing real work, and a compiler that pipelines trips must discharge the overlap directly rather
 than inherit the lifting. -/
@@ -183,7 +172,6 @@ theorem schedule_adds_no_semantics :
 #verify_clean derived_sequential_time_is_vacuous
 #verify_clean same_ops_conflict_when_overlapped
 #verify_clean body_fits_no_cross_trip_conflict
-#verify_clean affine_schedule_is_safe
 #verify_clean short_period_overlaps
 #verify_clean vm_must_not_choose_time
 #verify_clean compiler_must_not_choose_duration

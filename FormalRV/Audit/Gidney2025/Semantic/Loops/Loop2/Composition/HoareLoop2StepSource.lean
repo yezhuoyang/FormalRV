@@ -41,11 +41,6 @@ noncomputable def second (dim n cl modulus dlogBase cb : Nat) (f : Nat → Bool)
   let p := canonical true dim dlogBase n (3 * n + 1) f
   labOut true dlogBase n (cb + n) (3 * n + 1) (l2P n cl modulus) p.1 p.2.1 p.2.2
 
-theorem superOf_product {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool) :
-    superOf dim S α F = ∑ p ∈ S ×ˢ S, (α p.1 * star (α p.2)) • outerOf dim (F p.1) (F p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
 /-- The step's channel on its family, from the two leaves' parsed rows. -/
 theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     (h : Layout dim n cl modulus dlogBase cb)
@@ -92,7 +87,7 @@ theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   let wt : ι × ι → ℂ := fun p ↦ α p.1 * star (α p.2)
   have he : forgetRest dim rs1 sigma = forgetRest dim rs1
       (∑ p ∈ S ×ˢ S, wt p • outerOf dim (M p.1) (M p.2)) := by
-    rw [← superOf_product]
+    rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     exact h1
   -- the second leaf's cells, disjoint from the first leaf's records
   let L2 := cells dlogBase n (cb + n)
@@ -193,7 +188,7 @@ theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   show forgetRest dim rs (c_eval C2 sigma) = _
   rw [← forgetRest_absorb_subset dim _ rs hsub hfit (c_eval C2 sigma)]
   change forgetRest dim rs (forgetRest dim (R ++ rs1) (evalLin C2 sigma)) = _
-  rw [hstage, forgetRest_absorb_subset dim _ rs hsub hfit, superOf_product]
+  rw [hstage, forgetRest_absorb_subset dim _ rs hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
   obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
   rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]
@@ -280,7 +275,6 @@ theorem parsed_contract (F G : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Na
   ⟨_, command_is_lowering dim n cl modulus dlogBase cb G env,
     source_row F c dim n cl modulus dlogBase cb hv, rfl⟩
 
-#verify_clean superOf_product
 #verify_clean step_channel
 #verify_clean prepared
 #verify_clean block

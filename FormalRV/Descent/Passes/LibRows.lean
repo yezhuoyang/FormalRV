@@ -318,7 +318,7 @@ the call's footprint is computed, and at every fuel where it fits, every located
 with at most `V` idle locations meets the ARTIFACT'S PARSED ROW for the gadget,
 `ensures … within ||Tr_anc(.)||_1 <= E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)` and the
 relaxed outcomes, read in the source's `define`s followed by the count functions, with `pL`, `pT`,
-`pI`, `N_I = V` bound (`LocatedRowGiven`; `LocatedRow` when the row has no `given`). -/
+`pI`, `N_I = V` bound (`LocatedRowGiven`; `NoisyRow` when the row has no `given`). -/
 theorem lib_row_located_with
     (ccz : Bool) (tof : TofForm)
     {gs : GadgetEnv} {L art : PPMGadgetEnv} (hgs : GadgetsOK gs) (hlib : LibCompiledW ccz tof gs L)

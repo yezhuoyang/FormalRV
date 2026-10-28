@@ -138,7 +138,7 @@ theorem blockBodyB_cb_calls : ∀ name ∈ SProp'.appsOf (blockBody true (cbB (.
 /-- The vent's record base, as the round's `requires` spells it. -/
 def ventVE : SExpr :=
   ((((SExpr.var "cb").add ((lkwE.add ((((SExpr.var "W3a").sub (.lit 3)).sub (.var "u2")).mul
-    owE)).add ((SExpr.var "W3b").mul swE))).sub ((SExpr.var "u2").mul bw2E)).sub cwfE).sub l4wE
+    owE)).add ((SExpr.var "W3b").mul HoareLoop3Input.stepExpr))).sub ((SExpr.var "u2").mul bw2E)).sub cwfE).sub l4wE
 
 section vent
 variable (fl : Nat) (ck : Ctx) (w : String → Nat) (hw : ∀ s, ck.lookupVar s = (w s : ℂ))
@@ -150,11 +150,11 @@ theorem owE_value : SExpr.evalF l3Defs fl ck owE = ((owN w : Nat) : ℂ) :=
     (valN_lit _ _ _ 1)
 
 theorem ventVE_value (hj : 2 ≤ w "W3a" - 1 - w "u2")
-    (htop : w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + L4WN w ≤ w "cb") :
+    (htop : w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb") :
     SExpr.evalF l3Defs fl ck ventVE = ((ventBase w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   have hA : SExpr.evalF l3Defs fl ck ((SExpr.var "cb").add ((lkwE.add ((((SExpr.var "W3a").sub
-      (.lit 3)).sub (.var "u2")).mul owE)).add ((SExpr.var "W3b").mul swE))) =
+      (.lit 3)).sub (.var "u2")).mul owE)).add ((SExpr.var "W3b").mul HoareLoop3Input.stepExpr))) =
       ((w "cb" + (lkN w + (w "W3a" - 3 - w "u2") * owN w + w "W3b" * swN w) : Nat) : ℂ) :=
     valN_add _ _ _ _ _ _ _ (vv "cb") (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
       (lkwE_value fl ck w hw) (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
@@ -183,7 +183,7 @@ theorem roundVal_write (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat →
       l3iN T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr"))
     (hB : AnfFold.anfFoldN tanf (2 * w "w3") (w "ell" + 1) (tBk w (w "k") + 2 ^ (2 * w "w3"))
         (w "addr") (2 ^ (2 * w "w3")) =
-      (T.pr (w "i") - l3aN T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr")) %
+      (T.pr (w "i") - HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr")) %
         T.pr (w "i")) :
     SProp'.holds l3Defs
       (G + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1) (2 ^ (2 * w "w3")) + 9) ck
@@ -231,7 +231,7 @@ theorem roundVal_write (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat →
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames])]
     exact pAt_app_value f ck (.var "i") (w "i") (valN_var _ _ _ _ _ (hw "i")) T.pr hT.1
   have hL3 : SExpr.evalF l3Defs (G + K + 9) ck (.app "lookup3aVal" l3Args) =
-      ((l3aN T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") : Nat) : ℂ) := by
+      ((HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames, l3Args, jE]),
       show G + K + 9 = (G + K + 5) + 4 by omega]
     have e (s : String) : SExpr.evalF gDefs (G + K + 5 + 3) ck (.var s) = (w s : ℂ) :=
@@ -242,7 +242,7 @@ theorem roundVal_write (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat →
     exact HoareLoop3Values.lookup3a_app_value _ ck _ _ _ _ _ _ _ _ _ _ (e "w3") (e "i") hjg
       (e "k") (e "addr") T hT hp1
   have hpr := hp1
-  have hlt : l3aN T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") ≤ T.pr (w "i") :=
+  have hlt : HoareLoop3TableAgreement.contribution T (w "w3") (w "i") (w "W3a" - 1 - w "u2") (w "k") (w "addr") ≤ T.pr (w "i") :=
     (Nat.mod_lt _ (by omega)).le
   refine ⟨holds_eq _ _ _ _ _ _ _ (hLV _ _ htA) hInv hA,
     holds_eq _ _ _ _ _ _ _ (hLV _ _ htB) ?_ hB⟩
@@ -331,7 +331,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hvb : ventBase (bindValues w "k" k) = ventBase w := by
       simp [ventBase, bindValues, bandWidth]
     have hvw := ventVE_value fl _ _ hk1 (by simpa [bindValues] using hj)
-      (by simpa [bindValues, CWFN, L4WN, lkN, owN, swN, bandWidth] using htop)
+      (by simpa [bindValues, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using htop)
     rw [hvb] at hvw
     have ek : bindValues w "k" k "k" = k := by simp [bindValues]
     have e (s : String) (hs : s ≠ "k") : bindValues w "k" k s = w s := by simp [bindValues, hs]
@@ -359,7 +359,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     set w2 := bindValues (bindValues w "i" i) "j" j
     have hvb : ventBase w2 = ventBase w := by simp [w2, ventBase, bindValues, bandWidth]
     have hvw := ventVE_value fl _ w2 hj1 (by simpa [w2, bindValues] using hj)
-      (by simpa [w2, bindValues, CWFN, L4WN, lkN, owN, swN, bandWidth] using htop)
+      (by simpa [w2, bindValues, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using htop)
     rw [hvb] at hvw
     have ei : w2 "i" = i := by simp [w2, bindValues]
     have ej : w2 "j" = j := by simp [w2, bindValues]

@@ -97,15 +97,15 @@ theorem accumulator_succ (T : Tables) (v : String → Nat) (j k x r : Nat)
   have hx : window (v "w3") j x < 2 ^ v "w3" := Nat.mod_lt _ (Nat.two_pow_pos _)
   have hy : window (v "w3") k r < 2 ^ v "w3" := Nat.mod_lt _ (Nat.two_pow_pos _)
   unfold HoareLoop3Address.copied
-  rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ (HoareLoop3Address.packed_lt _ _ _ hy hx)]
-  have hlo : HoareLoop3Address.packed (v "w3")
+  rw [HoareLoop1LookupAgreement.xor_zero_bounded _ _ (HoareCascadeFamily.packed_lt _ _ _ hy hx)]
+  have hlo : HoareCascadeFamily.packed (v "w3")
       (window (v "w3") k r) (window (v "w3") j x) % 2 ^ v "w3" = window (v "w3") k r := by
-    unfold HoareLoop3Address.packed
+    unfold HoareCascadeFamily.packed
     rw [Nat.add_comm, Nat.mul_comm (2 ^ v "w3")]
     exact Nat.mul_add_mod_of_lt hy
-  have hhi : HoareLoop3Address.packed (v "w3")
+  have hhi : HoareCascadeFamily.packed (v "w3")
       (window (v "w3") k r) (window (v "w3") j x) / 2 ^ v "w3" = window (v "w3") j x := by
-    unfold HoareLoop3Address.packed
+    unfold HoareCascadeFamily.packed
     rw [Nat.add_comm, Nat.mul_add_div (Nat.two_pow_pos _), Nat.div_eq_of_lt hy, Nat.add_zero]
   unfold contribution
   rw [hlo, hhi]

@@ -104,9 +104,9 @@ theorem l4_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     (fun f f' h ↦ by
       unfold words4 canon4
       simp only
-      rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+      rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
           h _ (by omega) (fun hs ↦ hs.2.2.2.1 (by unfold onRail; omega))),
-        FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+        FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
           h _ (by omega) (fun hs ↦ hs.2.1 (by unfold onRail; omega)))])
     (fun z x ↦ lab0 w (zr w z) x.2 x.1)
     (fun z x ↦ lab0 w (zr w z) (accumulator TB w (z, x) (w "W4")) x.1)

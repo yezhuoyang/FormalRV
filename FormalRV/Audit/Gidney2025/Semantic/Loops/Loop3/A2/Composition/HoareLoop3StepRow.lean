@@ -103,8 +103,8 @@ theorem core_eq (v : String → Nat) (aenv : ArrEnv) (f : Nat → Bool) :
 
 theorem word_eq (v : String → Nat) (aenv : ArrEnv) (ad b : Nat) :
     HoareAnfMiddleConsume.word (HoareLoop3A2Lowering.values v) 0 aenv ad b =
-      (table v aenv ad + b) % 2 ^ (v "ell" + 1) := by
-  simp [HoareAnfMiddleConsume.word, table, HoareLoop3A2Lowering.values,
+      (HoareUnloop3StepCells.anf1 v aenv ad + b) % 2 ^ (v "ell" + 1) := by
+  simp [HoareAnfMiddleConsume.word, HoareUnloop3StepCells.anf1, HoareLoop3A2Lowering.values,
     HoareLoop3A2VentLowering.values]
 
 /-! ### The row at one binding of the saved reading and the amplitude family -/

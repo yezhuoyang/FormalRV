@@ -94,7 +94,7 @@ theorem sequence (dim off bits p cb rOff b : Nat) (c : Ctx)
       exact List.mem_map.mpr ⟨bits,List.mem_range.mpr (by omega),rfl⟩)
   have hw : (wrap bits b).testBit 0 = b.testBit bits := by
     unfold wrap; cases b.testBit bits <;> decide
-  have hcall := HoareConditionalAddSourcePlacement.source_cells dim off (bits+1) cb p
+  have hcall := HoareConditionalAddPlacement.sequence dim off (bits+1) cb p
     (flagW bits) (wrap bits b) b c h.child (by unfold wrap; split <;> omega) hb
   rw [HoareConditionalAddPlacement.state_data,HoareConditionalAddPlacement.state_data] at hcall
   simp only [HoareConditionalAddPlacement.records,if_true,Bool.false_eq_true,if_false,

@@ -66,7 +66,7 @@ relaxed by the synthesis budget, then by the located logical-error term. -/
 theorem row_clauses :
     vaRow.binders = shShorReq.binders ∧ vaRow.requires = shShorReq.requires ∧
       vaRow.assumes = shShorReq.assumes ∧ vaRow.ensures = shShorReq.ensures ∧
-      vaRow.outcomes = widen lsumE (widen qftBound shShorReq.outcomes) :=
+      vaRow.outcomes = widen SpecText.programLterm (widen qftBound shShorReq.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -75,7 +75,7 @@ theorem row_defs : vaRow_defs = shDefs := rfl
 /-- The printed trace-norm bound is the transform's synthesis budget plus twice the located
 logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    vaRow_traceNormError = some (.add qftBound (.mul (.lit 2) lsumE)) ∧
+    vaRow_traceNormError = some (.add qftBound (.mul (.lit 2) SpecText.programLterm)) ∧
       vaRow_outcomeError = none :=
   ⟨rfl, rfl⟩
 

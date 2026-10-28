@@ -35,9 +35,7 @@ open HoareUnloop3RoundLowering
 open HoareUnloop3HalfLowering (trip trip_cb trip_rOff_false trip_rOff_true)
 open HoareUnloop3HalfCells (StepReq block_req withK2 k2_values withK2_ne blockBody cbK
   bandWidth_trip width_at rec_cells)
-open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add
-  fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand ppBand carryBand flagBand
-  rowOutput withAddr addr_values)
+open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC widthE geo mem_zeroBand_add fit_of_zeroBand addrC_fit ppZ_fit carryZ_fit flagC_fit addrBand carryBand flagBand rowOutput withAddr addr_values)
 open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_wordCells)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
@@ -393,7 +391,7 @@ theorem halfB_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
 def recBand : Band :=
   .range .q (.var "cb") ((SExpr.var "cb").add (((SExpr.lit 2).mul (.var "W3b")).mul widthE))
 def rowInput : Writer :=
-  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false ppBand)).tensor
+  ((((Writer.ketE (.var "addr") addrBand).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor (.ketConst false recBand)
 
 section writers

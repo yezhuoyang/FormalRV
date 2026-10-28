@@ -125,13 +125,6 @@ theorem sum_branches {dim : Nat} (ws : List Nat) (X : DensityMat dim)
 
 /-! ### A stage on a weighted pure family, through any linear map -/
 
-theorem pairs_superOf {ι : Type} (dim : Nat) (S : Finset ι) (a : ι → ℂ)
-    (lab : ι → Nat → Bool) :
-    superOf dim S a lab =
-      ∑ p ∈ S ×ˢ S, (a p.1 * star (a p.2)) • outerOf dim (lab p.1) (lab p.2) := by
-  unfold superOf
-  rw [Finset.sum_product]
-
 /-- A retained-marginal stage through a linear map: each admitted pair gains the label phases
 `φ` and moves to `π`. -/
 theorem lin_stage {dim : Nat} {ι : Type} (rs R : List Nat) (hrs : ∀ w ∈ rs, w < dim)
@@ -154,7 +147,7 @@ theorem lin_stage {dim : Nat} {ι : Type} (rs R : List Nat) (hrs : ∀ w ∈ rs,
       (superOf dim S (fun x ↦ a x * φ (lab x)) (fun x ↦ π (lab x))) := by
   have he' : forgetRest dim rs sigma = forgetRest dim rs (∑ p ∈ S ×ˢ S,
       (a p.1 * star (a p.2)) • outerOf dim (lab p.1) (lab p.2)) := by
-    rw [he, pairs_superOf]
+    rw [he, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   have stage := marginal_stage rs R hrs hR Adm hAdm Phi
     (fun f g ↦ φ f * star (φ g)) π hkeep hpi
     (fun f g f' g' hf hg hf' hg' hoff ↦ by
@@ -166,7 +159,7 @@ theorem lin_stage {dim : Nat} {ι : Type} (rs R : List Nat) (hrs : ∀ w ∈ rs,
     (fun p hp _ ↦ ⟨hlab p.1 (Finset.mem_product.mp hp).1,
       hlab p.2 (Finset.mem_product.mp hp).2⟩)
     he'
-  rw [stage, pairs_superOf]
+  rw [stage, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
   congr 1
   refine Finset.sum_congr rfl (fun p _ ↦ ?_)
   rw [star_mul']

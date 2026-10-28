@@ -583,7 +583,7 @@ theorem paper_point_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (uP "dim") → Square (uP "dim")),
       LocatedGround rs (ctPolicy aenvP) g25Artifact.gadgets f F' aenvP (uP "dim") ab mb ma params
         g25Artifact.prog N V →
-      LocatedRow g25Row g25Row_defs (topFuel F uP)
+      NoisyRow g25Row g25Row_defs (topFuel F uP)
         (withLoc pctxS rs.pL rs.pT rs.pI
           (SExpr.evalF g25Noise.defs (topFuel F uP) pctxS g25Noise.nL)
           (SExpr.evalF g25Noise.defs (topFuel F uP) pctxS g25Noise.nT) (V : ℂ))

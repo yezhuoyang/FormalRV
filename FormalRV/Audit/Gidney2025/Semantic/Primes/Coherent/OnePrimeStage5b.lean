@@ -25,9 +25,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
-open HoareUnloop3Coherent (draftTop tpInKet tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR
-  valsR valsR_ne sgnS tpFuel rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires
-  recWires0_vals rd_fam_mem CWFN L4WN l3Defs)
+open HoareUnloop3Coherent (draftTop tpInKet tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR valsR valsR_ne sgnS tpFuel rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires recWires0_vals rd_fam_mem CWFN l3Defs)
 open HoareUnloop3StepCells (bandWidth relW)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3RoundsCells (withU2)
@@ -36,7 +34,7 @@ open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareDlogTables (Tables)
 
 section wires
-variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
   (T : Tables) (hp1 : 1 < T.pr (v "i"))
   (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3")) (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)
 include ha htop0 hp1 hcap hF
@@ -48,7 +46,7 @@ theorem tpOutW_wires_rec (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT
       Writer.wires l3Defs (F + 1) (ctxR c p') tpOutW := by
   have hv' := bind_values c v hv "rec" m
   have ha' : 2 ≤ bindValues v "rec" m "W3a" := ha
-  have htop0' : CWFN (bindValues v "rec" m) + L4WN (bindValues v "rec" m) ≤
+  have htop0' : CWFN (bindValues v "rec" m) + HoareUnloop3RecordSource.fourthWidth (bindValues v "rec" m) ≤
       bindValues v "rec" m "cb" := htop0
   have hp1' : 1 < T.pr (bindValues v "rec" m "i") := hp1
   have hcap' : T.pr (bindValues v "rec" m "i") ≤

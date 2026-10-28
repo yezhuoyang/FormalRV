@@ -9,7 +9,7 @@ This module proves the kernel facts for instantiating `ge2021_gadget_rows` at `g
 `ge2021Unlookup`. `src_defs_paper` shows that the source `define` table the library theorem reads is the
 paper proof's `newDefs`; `upp_found` and `unl_found` show that each gadget's row in the list is the
 paper's parsed source row (`newUPP`, `newUNL`: assumes, ensures, outcomes and `given`) at its formals
-(`uppXs`, `unlXs`), with no synthesis budget; and `unl_outcomes` states the unlookup's fair-record
+(`uppXs`, `unlXs`), with no synthesis budget; and `GEFullStatePilot.unl_outcomes` states the unlookup's fair-record
 `outcomes` clause.
 -/
 
@@ -46,8 +46,5 @@ theorem unl_found :
       some (unlName, unlXs, none, GEFullStatePilot.newUNL.assumes, GEFullStatePilot.newUNL.ensures,
         GEFullStatePilot.newUNL.outcomes, GEFullStatePilot.newUNL.given) := by
   qppm_kernel_rfl
-
-theorem unl_outcomes : GEFullStatePilot.newUNL.outcomes =
-    .prCmp (.one .c (.var "i")) (.lit 1) .eq (.div (.lit 1) (.lit 2)) := by qppm_kernel_rfl
 
 end FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows

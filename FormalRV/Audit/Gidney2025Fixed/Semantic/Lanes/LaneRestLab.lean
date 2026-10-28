@@ -80,7 +80,7 @@ theorem rs_vr (k t : Nat) : rs (L.vr R k t) = rs L.v := by
   unfold rs; simp (disch := decide) only [vr_ne]
 
 theorem pW_vr (k t : Nat) : pW (L.vr R k t) = pW L.v := by
-  unfold pW l2W l3W l4W u3W recordStride
+  unfold pW l2W Gidney2025.HoareLoop3Coherent.spanN Gidney2025.HoareUnloop3RecordSource.fourthWidth u3W recordStride
   simp (disch := decide) only [vr_ne]
 
 theorem rb_vr (k t : Nat) : rb (L.vr R k t) = R.rb3 + (k * R.Lp + t) * rs L.v := by
@@ -336,9 +336,9 @@ theorem words_mlab (k : Nat) (hk : k < L.K) (z y e : Nat) (x0 : Nat → Nat) (jv
     rw [if_pos h3, if_pos (show (L.v "accBase" + 1 + 3 * c - L.v "accBase") % 3 = 1 ∧
       (L.v "accBase" + 1 + 3 * c - L.v "accBase") / 3 < L.v "f" + 1 by omega)]
     congr 1; omega
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ (fun c ↦ y.testBit c) _ hY,
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ (fun c ↦ e.testBit c) _ hE,
-    HoareLoop4StepCells.bitWord_testBit_mod, HoareLoop4StepCells.bitWord_testBit_mod,
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun c ↦ y.testBit c) _ hY,
+    FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun c ↦ e.testBit c) _ hE,
+    Gidney2025.HoareUnloop3StepCells.bitWord_testBit_mod, Gidney2025.HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt he]
 
 include LG RG in

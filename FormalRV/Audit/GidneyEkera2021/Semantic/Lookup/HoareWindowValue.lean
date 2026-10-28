@@ -1,3 +1,4 @@
+import FormalRV.Arithmetic.Windowed.WindowedCopySemantics
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
 import FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis
 import FormalRV.Arithmetic.Windowed.WindowedArith
@@ -40,11 +41,6 @@ theorem sourceWindow_single_piece (n w k y : Nat) (hn : 0 < n) :
   unfold sourceWindowN
   simp only [hc, one_mul, hweight]
 
-theorem window_testBit (w y k i : Nat) (hi : i < w) :
-    (window w y k).testBit i = y.testBit (k * w + i) := by
-  rw [window, ← pow_mul, Nat.testBit_mod_two_pow]
-  simp [hi, Nat.testBit_div_two_pow, Nat.mul_comm, Nat.add_comm]
-
 /-- The guard on the last physical window removes only zero padding of a bounded source word. -/
 theorem sourceWindow_on_window (n w k y : Nat) (hn : 0 < n) (hy : y < 2 ^ n) :
     sourceWindowN n n n w k (window w y k) = (2 ^ w) ^ k * window w y k := by
@@ -52,7 +48,7 @@ theorem sourceWindow_on_window (n w k y : Nat) (hn : 0 < n) (hy : y < 2 ^ n) :
   have hz (i : Nat) (hi : i < w) (hout : ¬ k * w + i < n) :
       bitN (window w y k) i = 0 := by
     unfold bitN
-    rw [window_testBit w y k i hi,
+    rw [Shor.WindowedCircuit.window_testBit w y k i hi,
       Nat.testBit_eq_false_of_lt
         (hy.trans_le (Nat.pow_le_pow_right (by decide) (by omega : n ≤ k * w + i)))]
     rfl
@@ -90,7 +86,6 @@ theorem window_table_sum_correct (n w count factor N y : Nat)
   simp only [tableValue, Nat.mul_assoc]
 
 #verify_clean sourceWindow_single_piece
-#verify_clean window_testBit
 #verify_clean sourceWindow_on_window
 #verify_clean window_table_sum_correct
 

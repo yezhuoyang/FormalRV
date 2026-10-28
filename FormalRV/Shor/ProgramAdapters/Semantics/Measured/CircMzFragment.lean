@@ -1593,7 +1593,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
         rw [hB]
       · obtain ⟨C, hC, hv⟩ :=
           cif_channel_pureOf dim aenv env off cc bb B hB hc f (dSem aenv off bb env f) (hBv f)
-        rw [cif_toBaseCom dim aenv env off cc bb B hB] at hC
+        rw [CircBaseComBridge.cif_toBaseCom dim aenv env off cc bb B hB] at hC
         rw [← Option.some.inj hC] at hv
         rw [hv]
         show _ = pureOf dim (if f (cc.eval env aenv) then dSem aenv off bb env f else f)

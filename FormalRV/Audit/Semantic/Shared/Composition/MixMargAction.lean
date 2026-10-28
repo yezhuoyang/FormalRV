@@ -20,11 +20,6 @@ namespace FormalRV.QParamSpec.Hoare
 open FormalRV.Framework FormalRV.Framework.BaseCom
 open GEWordContract (MargAction word outer_label_word)
 
-/-- a word below `2^dim`, read as a label and packed again -/
-theorem bitWord_testBit_lt {dim z : Nat} (hz : z < 2 ^ dim) :
-    FormalRV.QParamSpec.BasisRail.bitWord z.testBit dim = z :=
-  (bitWord_eq_iff _ dim z hz).mpr (fun _ _ ↦ rfl)
-
 /-- **A measuring relabelling is a marginal action** on the words it admits -/
 theorem MixAct.margAction {dim : Nat} {C : BaseCom dim} {P : (Nat → Bool) → Prop} {R : List Nat}
     {A : (Nat → Bool) → Nat → Bool} (h : MixAct C P R A) (inp out : Nat → Nat) (rs : List Nat)

@@ -41,7 +41,7 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
   rw [HoareLoop3StepValue.result_value F c v hv aenv ht]
   unfold HoareLoop3Middle.result HoareLoop3LookupArithmetic.operand
   rw [HoareConstAddChain.xor_zero_mod,
-    Nat.mod_eq_of_lt (HoareLoop3StepValue.fold_lt _ _ _ _ _ _)]
+    Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _)]
   simp [HoareAnfMiddleConsume.word, values, HoareLoop3A2VentLowering.values]
 
 theorem phase_value (F : Nat) (c : Ctx) (v : String → Nat)

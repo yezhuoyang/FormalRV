@@ -33,7 +33,7 @@ every witness here, and must be quoted with the theorem. (G2-2) and (G2-3) are n
 
 `ControlLift` §Z shows `Relabels` is strictly narrower than `Com.control?`'s domain
 (`negI_not_relabels_any`; `h_in_domain`, a Hadamard leaf is not a basis permutation). §6 re-derives
-`OuterRelabel dim C' (ctrlRelabel q g)` from the matrix theorem (`outerRelabel_control?_via_matrix` and
+`OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g)` from the matrix theorem (`outerRelabel_control?_via_matrix` and
 its variants), and §7 gives the channels of bodies `Relabels` cannot reach: `witness_negI_channel`
 (`c_eval (ctrl₁ negI) ρ = Z₁ ρ Z₁`, the controlled global `-I` is a `Z` on the control wire),
 `witness_H_channel` (the compiled term is the textbook controlled-Hadamard `pad_ctrl 2 1 0 hMatrix`),
@@ -293,7 +293,7 @@ theorem c_eval_control?_eq {dim q : Nat} (hq : q < dim)
 /-! # §6  It subsumes `Relabels` — §4 of `ControlLift.lean`, re-derived from the matrix
 
 Nothing downstream is lost by moving to the matrix statement: on a body that IS a basis
-permutation, `channelDecomp_control?` re-proves `OuterRelabel dim C' (ctrlRelabel q g)`, which is
+permutation, `channelDecomp_control?` re-proves `OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g)`, which is
 exactly the `hrel` slot of `WorkBandLinearity.shorWorkClean_wire_of_R2`. -/
 
 /-- `Relabels` is a statement about `comMat` (the two definitions agree arm by arm). -/
@@ -310,20 +310,20 @@ theorem relabels_comMat {dim : Nat} :
       rw [comMat_useq, Matrix.mul_assoc, iha g1 h1 f, ihb g2 h2 (g1 f), hcomp f]
   | meas n a b _ _ => intro g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
-/-- **THE MATRIX ACTS BY `ctrlRelabel`.**  the `q`-off branch is killed by
+/-- **THE MATRIX ACTS BY `Shor.ProgramAdapters.CircPairRail.cifSem`.**  the `q`-off branch is killed by
     `ControlLift.relabels_fixesWire`: `g f q = f q = false`, so `proj1` annihilates the body's
     output.  (That fact is itself a CONCLUSION of the compile, not a hypothesis.) -/
 theorem matrix_acts_ctrlRelabel {dim q : Nat} (hq : q < dim)
     (C C' : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool))
     (h : Com.control? q C = some C') (hrel : Relabels C g) :
     ∀ f, (pad_u dim q proj0 + pad_u dim q proj1 * comMat C) * f_to_vec dim f
-      = f_to_vec dim (ctrlRelabel q g f) := by
+      = f_to_vec dim (Shor.ProgramAdapters.CircPairRail.cifSem q g f) := by
   intro f
   have hfix : ∀ x, g x q = x q := relabels_fixesWire hq C C' h g hrel
   rw [Matrix.add_mul, Matrix.mul_assoc, relabels_comMat C g hrel f,
       pad_u_proj0_on_f_to_vec dim q hq f,
       pad_u_proj1_on_f_to_vec dim q hq (g f), hfix f]
-  simp only [ctrlRelabel]
+  simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
   cases hf : f q with
   | false => simp
   | true => simp
@@ -334,7 +334,7 @@ theorem matrix_acts_ctrlRelabel {dim q : Nat} (hq : q < dim)
 theorem outerRelabel_control?_via_matrix {dim q : Nat} (hq : q < dim)
     (C C' : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool))
     (h : Com.control? q C = some C') (hwt : Com.LeafWT C) (hrel : Relabels C g) :
-    OuterRelabel dim C' (ctrlRelabel q g) := by
+    OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g) := by
   intro f f'
   rw [channelDecomp_control? hq C C' h hwt (f_to_vec dim f * (f_to_vec dim f')ᴴ),
       conj_outer_product₂ (pad_u dim q proj0 + pad_u dim q proj1 * comMat C)
@@ -348,9 +348,9 @@ theorem outerRelabel_control?_via_matrix {dim q : Nat} (hq : q < dim)
 theorem outerRelabel_control?_full_via_matrix {dim q : Nat} (hq : q < dim)
     (C C' : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool))
     (h : Com.control? q C = some C') (hwt : Com.LeafWT C) (hrel : Relabels C g) :
-    OuterRelabel dim C' (ctrlRelabel q g) ∧ (∀ f, ctrlRelabel q g f q = f q) := by
+    OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g) ∧ (∀ f, Shor.ProgramAdapters.CircPairRail.cifSem q g f q = f q) := by
   refine ⟨outerRelabel_control?_via_matrix hq C C' g h hwt hrel, fun f => ?_⟩
-  simp only [ctrlRelabel]
+  simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
   cases hf : f q with
   | false => simp [hf]
   | true => simp only [if_true, relabels_fixesWire hq C C' h g hrel f, hf]
@@ -359,7 +359,7 @@ theorem outerRelabel_control?_full_via_matrix {dim q : Nat} (hq : q < dim)
 theorem outerRelabel_control?_gate_via_matrix {dim q : Nat} (hq : q < dim) (G : Gate)
     (hwt : Gate.WellTyped dim G) (C' : BaseCom dim)
     (h : Com.control? q (FormalRV.QParamSpec.BasisRail.gateCom dim G) = some C') :
-    OuterRelabel dim C' (ctrlRelabel q (Gate.applyNat G)) :=
+    OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q (Gate.applyNat G)) :=
   outerRelabel_control?_via_matrix hq _ C' (Gate.applyNat G) h
     (leafWT_gateCom G hwt) (relabels_gateCom G hwt)
 
@@ -475,10 +475,6 @@ theorem witness_negI_nonvacuous :
 
 /-! ## §7b  A HADAMARD BODY — the compiled term IS the textbook controlled-Hadamard -/
 
-theorem uc_eval_H0 : uc_eval (BaseUCom.H 0 : BaseUCom 2) = pad_u 2 0 hMatrix := by
-  show pad_u 2 0 (rotation (Real.pi / 2) 0 Real.pi) = _
-  rw [rotation_H]
-
 theorem h_leafWT : Com.LeafWT (Com.embedU (BaseUCom.H 0 : BaseUCom 2)) :=
   UCom.WellTyped.app1 (by norm_num)
 
@@ -486,7 +482,7 @@ theorem h_leafWT : Com.LeafWT (Com.embedU (BaseUCom.H 0 : BaseUCom 2)) :=
 theorem cH_matrix :
     pad_u 2 1 proj0 + pad_u 2 1 proj1 * comMat (Com.embedU (BaseUCom.H 0 : BaseUCom 2))
       = pad_ctrl 2 1 0 hMatrix := by
-  rw [comMat_embedU, uc_eval_H0]
+  rw [comMat_embedU, SQIRPort.uc_eval_H_zero_two_eq_pad_u]
   rfl
 
 /-- **WITNESS 2 — A NON-PERMUTATION BODY.**  A Hadamard leaf is in `Com.control?`'s
@@ -547,7 +543,7 @@ theorem h_not_relabels_any :
     ∀ g : (Nat → Bool) → (Nat → Bool), ¬ Relabels (Com.embedU (BaseUCom.H 0 : BaseUCom 2)) g := by
   intro g hrel
   have hact := (relabels_embedU_iff (BaseUCom.H 0 : BaseUCom 2) g).mp hrel hF
-  rw [uc_eval_H0, f_to_vec_H_proved 2 0 (by norm_num) hF] at hact
+  rw [SQIRPort.uc_eval_H_zero_two_eq_pad_u, f_to_vec_H_proved 2 0 (by norm_num) hF] at hact
   have hf0 : hF 0 = false := rfl
   have hfalse : update hF 0 false = hF := by
     funext k; by_cases hk : k = 0 <;> simp [hF, update, hk]
@@ -601,7 +597,7 @@ theorem mixBody_control? :
 
 theorem comMat_mixBody : comMat mixBody = pad_u 2 0 hMatrix * -(1 : Square 2) := by
   rw [show mixBody = Com.useq (Com.embedU negI) (Com.embedU (BaseUCom.H 0)) from rfl,
-      comMat_useq, comMat_embedU, comMat_embedU, uc_eval_negI_eq_neg_one, uc_eval_H0]
+      comMat_useq, comMat_embedU, comMat_embedU, uc_eval_negI_eq_neg_one, SQIRPort.uc_eval_H_zero_two_eq_pad_u]
 
 /-- **THE `useq` ARM FIRES.**  A two-leaf body, neither leaf reachable by `Relabels`,
     compiled through the `useq` arm, gets its channel from the matrix lift. -/
@@ -704,7 +700,6 @@ namespace FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
 #print axioms negI_leafWT
 #print axioms σz_eq_p0_sub_p1
 #print axioms padZ_on_f_to_vec
-#print axioms uc_eval_H0
 #print axioms h_leafWT
 #print axioms two_term_not_basis
 #print axioms mixBody_leafWT

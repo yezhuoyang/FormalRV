@@ -34,26 +34,26 @@ theorem ideal_commutes (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : Ar
   · simp only [touched, hz] at hfresh
     simpa only [junk, hz] using GenericQuarterSupport.ideal_commutes_junk aenv dim env
       cfg.ancBase cfg.dataOff r hd.quantum hd.distinct hd.bounded
-      (ancilla cfg env aenv site 0) (slot cfg st env aenv 0)
-      (slot cfg st env aenv 1) (slot cfg st env aenv 2) hfresh ρ
+      (HCompilation.ancilla cfg env aenv site 0) (HCompilation.record cfg st env aenv 0)
+      (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2) hfresh ρ
   · cases hn : s.neg with
     | false =>
       simp only [touched, hz, hn, Bool.false_eq_true, if_false] at hfresh
       simpa only [junk, hz, hn, Bool.false_eq_true, if_false] using
         GenericTSupport.ideal_commutes_positive aenv dim env cfg.ancBase cfg.dataOff r
-          hd.quantum hd.distinct hd.bounded (ancilla cfg env aenv site 0)
-          (slot cfg st env aenv 0) (slot cfg st env aenv 1) (slot cfg st env aenv 2)
-          (ancilla cfg env aenv site 1) (slot cfg st env aenv 3)
-          (slot cfg st env aenv 4) (slot cfg st env aenv 5) hfresh ρ
+          hd.quantum hd.distinct hd.bounded (HCompilation.ancilla cfg env aenv site 0)
+          (HCompilation.record cfg st env aenv 0) (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
+          (HCompilation.ancilla cfg env aenv site 1) (HCompilation.record cfg st env aenv 3)
+          (HCompilation.record cfg st env aenv 4) (HCompilation.record cfg st env aenv 5) hfresh ρ
     | true =>
       simp only [touched, hz, hn, if_true] at hfresh
       simpa only [junk, hz, hn, if_true] using
         GenericTSupport.ideal_commutes_negative aenv dim env cfg.ancBase cfg.dataOff r
-          hd.quantum hd.distinct hd.bounded (ancilla cfg env aenv site 0)
-          (slot cfg st env aenv 0) (slot cfg st env aenv 1) (slot cfg st env aenv 2)
-          (ancilla cfg env aenv site 1) (slot cfg st env aenv 3)
-          (slot cfg st env aenv 4) (slot cfg st env aenv 5) (ancilla cfg env aenv site 2)
-          (slot cfg st env aenv 6) (slot cfg st env aenv 7) (slot cfg st env aenv 8) hfresh ρ
+          hd.quantum hd.distinct hd.bounded (HCompilation.ancilla cfg env aenv site 0)
+          (HCompilation.record cfg st env aenv 0) (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
+          (HCompilation.ancilla cfg env aenv site 1) (HCompilation.record cfg st env aenv 3)
+          (HCompilation.record cfg st env aenv 4) (HCompilation.record cfg st env aenv 5) (HCompilation.ancilla cfg env aenv site 2)
+          (HCompilation.record cfg st env aenv 6) (HCompilation.record cfg st env aenv 7) (HCompilation.record cfg st env aenv 8) hfresh ρ
 
 theorem preserves_clean (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
     (site : GExpr) (dim : Nat) (r : RotSym) (hc : closedE r.exp = true)

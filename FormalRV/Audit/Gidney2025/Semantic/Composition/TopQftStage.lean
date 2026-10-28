@@ -30,7 +30,6 @@ open HoareQftMeasureState (Inst Geo lab P ω)
 open HoareQftMeasureSteps (amp)
 open QftMeasureFramed (Qr SS camp pamp clab labZ mrow inKet outKet Wr Bn Named)
 open ResourceProof (gDefs)
-open OnePrimeFramed (forgetL)
 
 /-! ### The columns as linear maps of the amplitude table -/
 
@@ -223,9 +222,9 @@ theorem q_branch (r : Nat) (hr : r < 2 ^ v "w") (α β : Nat → ℂ) :
           (outV (HoareQftMeasureValues.inst v 0) r β)ᴴ) := by
   set Q := HoareQftMeasureValues.inst v 0
   have hp2 := linear_pair_of_pure_family
-    ((forgetL (v "dim") (Bn Q (v "w" - 1))).comp
+    ((HoareUnloop3StepCells.forgetLin (v "dim") (Bn Q (v "w" - 1))).comp
       ((branchLin (v "dim") (Wr Q (v "w")) r).comp (ReadoutGraphSupport.evalLin C)))
-    (forgetL (v "dim") (Bn Q (v "w" - 1))) (inL Q) (outL Q r)
+    (HoareUnloop3StepCells.forgetLin (v "dim") (Bn Q (v "w" - 1))) (inL Q) (outL Q r)
     (fun a ↦ (q_post F v c hc N C hrow r hr a).2) α β
   simpa only [LinearMap.comp_apply] using hp2
 

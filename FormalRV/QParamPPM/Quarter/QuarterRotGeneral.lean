@@ -12,7 +12,7 @@ relations between the measured joint Pauli, the ancilla's `X`, the correction an
 without tensor-product structure (`branch_00` through `branch_11`, with `BA_apply`). It identifies the
 operator on the right-hand side (`V_sq`, `C_mul_V`) and checks that the relations hold of the gadgets the
 corpus emits at the `Z` and `X` axes (`zzOp_anticomm_ixOp`, `xzOp_anticomm_ixOp`), re-deriving the
-`Z`-axis branch as `quarterRot_00_general`.
+`Z`-axis branch `quarterRot_00` (an `example`, §4.3).
 
 ## The relations
 
@@ -315,15 +315,17 @@ theorem rot_target_Z (ψ : StateVec 1) :
           Matrix.one_apply, Matrix.sub_apply, Matrix.add_apply] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/-- **`quarterRot_00`, OBTAINED FROM THE GENERAL BRANCH THEOREM.**
+/- **`quarterRot_00`, OBTAINED FROM THE GENERAL BRANCH THEOREM.**
 
 The chain is: the two projectors are the halves of `1 ± A` (§4.1), the `Z`-axis relations hold
 (§4.1), so `branch_00` applies verbatim, and `rot_target_Z` says what its right-hand side is.
 
 Nothing here is axis-specific except §4.1 and `rot_target_Z`.  Swap in a `64`-qubit `P` and the
-SAME four lines run — which is the whole claim of this file. -/
-theorem quarterRot_00_general (ψ : StateVec 1) :
-    projIX0 * (projZZ0 * (ψ ⊗ᵥ yKet)) = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet) := by
+SAME four lines run — which is the whole claim of this file.  It is an `example`: the theorem is
+`QuarterRotChannel.quarterRot_00`, and the second `example` below checks that it has this type. -/
+example : (∀ ψ : StateVec 1,
+    projIX0 * (projZZ0 * (ψ ⊗ᵥ yKet)) = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet)) := by
+  intro ψ
   have hb := branch_00 (A := zzOp) (B := ixOp) (C := Zhigh) (v := ψ ⊗ᵥ yKet)
     zzOp_sq Zhigh_sq zzOp_anticomm_ixOp Zhigh_comm_zzOp (hY_Z ψ)
   rw [projIX0_eq, projZZ0_eq]
@@ -331,13 +333,10 @@ theorem quarterRot_00_general (ψ : StateVec 1) :
   rw [hb, rot_target_Z, smul_smul]
   norm_num
 
-/-- **AND IT IS THE SAME STATEMENT AS THE SHIPPED ONE**, not a lookalike: both terms below are
-checked against ONE written type, so if `QuarterRotChannel.quarterRot_00` ever changes shape this
-goes red rather than quietly describing something else. -/
+/- **AND IT IS THE SAME STATEMENT AS THE SHIPPED ONE**, not a lookalike: the derivation above and
+`QuarterRotChannel.quarterRot_00` are checked against ONE written type, so if `quarterRot_00` ever
+changes shape this goes red rather than quietly describing something else. -/
 example : (∀ ψ : StateVec 1,
     projIX0 * (projZZ0 * (ψ ⊗ᵥ yKet)) = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet)) := quarterRot_00
-
-example : (∀ ψ : StateVec 1,
-    projIX0 * (projZZ0 * (ψ ⊗ᵥ yKet)) = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet)) := quarterRot_00_general
 
 end FormalRV.QParamPPM.QuarterRotGeneral

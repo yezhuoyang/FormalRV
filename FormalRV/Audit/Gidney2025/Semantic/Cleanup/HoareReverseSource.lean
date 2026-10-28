@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareForwardSource
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareReverseCells
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.QParamSpec.Hoare.DefinitionTransport
@@ -614,11 +615,6 @@ theorem source_coverage (k : ReverseCell) :
 
 /-! ### The placed rows of the cells the adder calls -/
 
-theorem var_valueR (de : DefEnv) (F : Nat) (c : Ctx) (a : Nat → ℂ) (z : Nat) (s : String)
-    (n : Nat) (hs : s ≠ "z") (h : c.lookupVar s = (n : ℂ)) :
-    SExpr.evalF de F ((ampCtx c a).withVar "z" (z : ℂ)) (.var s) = (n : ℂ) :=
-  valN_var _ _ _ _ _ (by rw [lookupVar_withVar_ne' _ _ _ _ (Ne.symm hs)]; exact h)
-
 /-- `z` read above the placement -/
 def zS : SExpr := (SExpr.var "z").shr (.var "base")
 
@@ -882,7 +878,7 @@ theorem word_value_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (a
   | interior =>
     exact placed_value (F+8) c a off z "vMInt" [.var "i"]
       (vMIntNat i) hb
-      (ma_vMInt_value F _ _ _ i _ (var_valueR _ _ c a z "i" i (by decide) hi)
+      (ma_vMInt_value F _ _ _ i _ (HoareForwardSource.var_value _ _ c a z "i" i (by decide) hi)
         (shr_value _ c a off z hb) (by simpa using hk1))
   | last => exact absurd rfl hk
 

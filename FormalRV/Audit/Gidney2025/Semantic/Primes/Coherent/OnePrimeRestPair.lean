@@ -215,8 +215,8 @@ theorem restRecs_band (x : Nat) (hx : x ∈ restRecs TB v F2 F5 F6 c2 cc5 c6) :
   rcases List.mem_append.mp hx with h4 | hx
   · rw [HoareAddNoCarryCoherent.mem_recs] at h4
     obtain ⟨k, hk, rfl⟩ := h4
-    have hband4 : v "W4" * stepSize (w4v v) = l4W v := (w4_rel TB v N hp).band
-    have h45 : cb5 v = cb4 v + l4W v := rfl
+    have hband4 : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v := (w4_rel TB v N hp).band
+    have h45 : cb5 v = cb4 v + HoareUnloop3RecordSource.fourthWidth v := rfl
     exact Or.inl ⟨by omega, by omega⟩
   rcases List.mem_append.mp hx with h3 | hx
   · have := rest3 TB v N hp x h3

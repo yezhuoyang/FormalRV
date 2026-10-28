@@ -59,7 +59,7 @@ readout words `M` that the event `good` accepts. -/
 noncomputable def wordMassOn (good : Nat → Prop) (u : String → Nat) (e : Nat × Nat → Nat) : ℝ :=
   ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),
     if good M then
-      (Matrix.trace (superOf (u "dim") (S2 u) (ampK u (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (e x)) M)
+      (Matrix.trace (superOf (u "dim") (PrimesFramed.SxQ u) (ampK u (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (e x)) M)
         (labK u (fun x ↦ L2 u x.1 (e x)) M))).re
     else 0
 
@@ -85,7 +85,7 @@ theorem progMass_eq_progMassOn (T : Tables) (u : String → Nat) :
 /-- the branch vector of the masked state holding the word `e` -/
 noncomputable def wordVec (u : String → Nat) (e : Nat × Nat → Nat) (M : Nat) :
     Matrix (Fin (2 ^ u "dim")) (Fin 1) ℂ :=
-  famVec u (S2 u) (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (e x)) M
+  famVec u (PrimesFramed.SxQ u) (fun _ ↦ c0 u) (fun x ↦ L2 u x.1 (e x)) M
 
 theorem wordMassOn_eq_sum (good : Nat → Prop) (u : String → Nat) (e : Nat × Nat → Nat) :
     wordMassOn good u e = ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),
@@ -116,7 +116,7 @@ def diffLab (u : String → Nat) (e e' : Nat × Nat → Nat) (p : (Nat × Nat) �
 
 /-- the signed family's vector is the difference of the two masked states -/
 theorem diff_ket (u : String → Nat) (e e' : Nat × Nat → Nat) :
-    ∑ p ∈ S2 u ×ˢ (Finset.univ : Finset Bool),
+    ∑ p ∈ PrimesFramed.SxQ u ×ˢ (Finset.univ : Finset Bool),
         diffAmp u p • f_to_vec (u "dim") (diffLab u e e' p) = wordKet u e - wordKet u e' := by
   rw [Finset.sum_product]
   simp only [Fintype.sum_bool, diffAmp, diffLab, if_true, Bool.false_eq_true, if_false, neg_smul]
@@ -125,7 +125,7 @@ theorem diff_ket (u : String → Nat) (e e' : Nat × Nat → Nat) :
 
 /-- the signed family's branch vectors are the differences of the branch vectors -/
 theorem diff_famVec (u : String → Nat) (e e' : Nat × Nat → Nat) (M : Nat) :
-    famVec u (S2 u ×ˢ (Finset.univ : Finset Bool)) (diffAmp u) (diffLab u e e') M =
+    famVec u (PrimesFramed.SxQ u ×ˢ (Finset.univ : Finset Bool)) (diffAmp u) (diffLab u e e') M =
       wordVec u e M - wordVec u e' M := by
   unfold famVec
   rw [Finset.sum_product]
@@ -146,7 +146,7 @@ the program's own; nothing is assumed of the words or of the event. -/
 theorem sqrt_wordMassOn_sub_le (good : Nat → Prop) (e e' : Nat × Nat → Nat) :
     Real.sqrt (wordMassOn good u e') - Real.sqrt (wordDist u e e') ≤
       Real.sqrt (wordMassOn good u e) := by
-  have hcomp := fam_complete c u hu hrb N (S2 u ×ˢ (Finset.univ : Finset Bool)) (diffAmp u)
+  have hcomp := fam_complete c u hu hrb N (PrimesFramed.SxQ u ×ˢ (Finset.univ : Finset Bool)) (diffAmp u)
     (diffLab u e e') (fun p _ ↦ L2_clean u N _ _)
   rw [diff_ket] at hcomp
   have hdist : wordDist u e e' = ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),

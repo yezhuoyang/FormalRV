@@ -18,8 +18,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
 open HoareLoop3Coherent (outWires endN)
-open HoareUnloop3Coherent (tpOutKet tpOutW ctxR valsR valsR_ne tpFuel rs_vals_facts rs_bands
-  tp_bands topW recWires recWires0_vals rd_fam_mem CWFN L4WN l3Defs S0R)
+open HoareUnloop3Coherent (tpOutKet tpOutW ctxR valsR valsR_ne tpFuel rs_vals_facts rs_bands tp_bands topW recWires recWires0_vals rd_fam_mem CWFN l3Defs S0R)
 open HoareUnloop3RoundsCells (withU2)
 open HoareDlogTables (Tables)
 open HoareLoop1Contract (mem_stride1)
@@ -39,7 +38,7 @@ theorem l3_rest_span (w : String → Nat) (q : Nat) (hq : q ∈ restWires (w "di
       (Or.inr ((mem_stride1 _ _ _).mpr ⟨by omega, by omega⟩)))))))))))
 
 section u3
-variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
   (T : Tables) (hp1 : 1 < T.pr (v "i"))
   (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3")) (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)
 include ha htop0 hp1 hcap hF

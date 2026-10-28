@@ -44,24 +44,6 @@ theorem evalF_nt (fl : Nat) (c : Ctx) (e : SExpr) (he : ∀ x ∈ SExpr.appsOf e
     SExpr.evalF l3Defs fl c e = SExpr.evalF gDefs fl c e :=
   (evalF_defEnv_congr gDefs l3Defs ntNames nt_agree nt_closed fl e he c).symm
 
-theorem modInv_app_value (F : Nat) (c : Ctx) (A P : SExpr) (a p : Nat)
-    (ha : SExpr.evalF gDefs (F + 1) c A = (a : ℂ))
-    (hp : SExpr.evalF gDefs (F + 1) c P = (p : ℂ)) (hp1 : 1 < p) :
-    SExpr.evalF gDefs (F + 2) c (.app "modInv" [A, P]) = ((a ^ (p - 2) % p : Nat) : ℂ) := by
-  have hd : gDefs.find? (fun q ↦ q.1 == "modInv") =
-      some ("modInv", ⟨["a", "p"], [],
-        .app "powMod" [.var "a", .sub (.var "p") (.lit 2), .var "p"]⟩) := rfl
-  rw [evalF_app_any gDefs (F + 1) c "modInv" "modInv" [A, P] _ hd]
-  simp only [List.map_cons, List.map_nil, ha, hp]
-  let cc : Ctx := { c with vars := [("a", (a : ℂ)), ("p", (p : ℂ))] ++ c.vars }
-  change SExpr.evalF gDefs (F + 1) cc _ = _
-  have va : SExpr.evalF gDefs F cc (.var "a") = (a : ℂ) := by
-    simp [cc, evalF_var_any, Ctx.lookupVar]
-  have vp : SExpr.evalF gDefs F cc (.var "p") = (p : ℂ) := by
-    simp [cc, evalF_var_any, Ctx.lookupVar]
-  exact powMod_app_value F cc _ _ _ a (p - 2) p va
-    (valN_sub _ _ _ _ _ _ _ vp (valN_lit _ _ _ 2) (by omega)) vp hp1
-
 /-- The parsed `lookup3aInvVal` definition. -/
 theorem inv_lookup : l3Defs.find? (fun q ↦ q.1 == "lookup3aInvVal") =
     some ("lookup3aInvVal", ⟨["wW", "i", "j", "k", "addr"], [],
@@ -112,7 +94,7 @@ theorem lookup3aInv_app_value (F : Nat) (c : Ctx) (W I J K A : SExpr) (w i j k a
     2 (k * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vk f) (vw f))
   have vjw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "j") (.var "wW"))
     2 (j * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vj f) (vw f))
-  have vinv := modInv_app_value (F + 2) cc _ _ (T.gr i) (T.pr i) (vg (F + 1)) (vp (F + 1)) hp
+  have vinv := HoareContributionValues.modInv_app_value (F + 2) cc _ _ (T.gr i) (T.pr i) (vg (F + 1)) (vp (F + 1)) hp
   have vsh : SExpr.evalF gDefs (F + 4) cc (.shr (.var "addr") (.var "wW")) =
       ((a / 2 ^ w : Nat) : ℂ) := by
     exact valN_shr gDefs (F + 4) cc _ _ _ _ (va _) (vw _)
@@ -125,7 +107,6 @@ theorem lookup3aInv_app_value (F : Nat) (c : Ctx) (W I J K A : SExpr) (w i j k a
 
 #verify_clean nt_agree
 #verify_clean nt_closed
-#verify_clean modInv_app_value
 #verify_clean lookup3aInv_app_value
 
 end FormalRV.Audit.Gidney2025.HoareUnloop3Coherent

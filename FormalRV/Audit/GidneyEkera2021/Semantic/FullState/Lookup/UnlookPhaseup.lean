@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVentCancellation
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.Binder
 import FormalRV.Audit.Semantic.Shared.FullState.Core.ParityRelease
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.MaskedPhase
@@ -33,8 +34,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some toBaseCom_H toBaseCom_X
   toBaseCom_measure toBaseCom_cif)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets uppCell uppBody uppPos upp_defines
-  posOf tripOff phAct phAct_off)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets uppCell uppBody upp_defines posOf tripOff phAct phAct_off)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Basis (mix)
 open GEWordContract (relLoop0 relCell0 relLoopPar_pair recs)
@@ -70,7 +70,7 @@ theorem upp_trip_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
   have hi : (GExpr.var "i").eval env0 aenv = i := by
     show (0 + i) = i
     omega
-  have hpos : (uppPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)).eval env0 aenv
+  have hpos : (FormalRV.Audit.GidneyEkera2021.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl) (.lit ps)).eval env0 aenv
       = posOf pb ps sl ss i := by
     show pb + ss * ((GExpr.var "i").eval env0 aenv / sl)
         + ps * ((GExpr.var "i").eval env0 aenv % sl) = _
@@ -166,13 +166,6 @@ theorem mpfCount_congr {kL kH pl ph tOff : Nat} {tb : Nat → Nat} {x y : Nat}
   unfold bitN
   rw [hl i (Finset.mem_range.mp hi), hh j (Finset.mem_range.mp hj)]
 
-theorem bitWord_testBit {dim x : Nat} (hx : x < 2 ^ dim) : bitWord (Nat.testBit x) dim = x := by
-  apply Nat.eq_of_testBit_eq; intro q
-  by_cases hq : q < dim
-  · rw [testBit_bitWord _ dim q hq]
-  · rw [testBit_bitWord_high _ dim q (by omega),
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) (by omega)))]
-
 theorem neg_one_pow_parity (n : Nat) : (-1 : ℂ) ^ n = if n % 2 = 1 then -1 else 1 := by
   rw [neg_one_pow_eq_pow_mod_two]
   rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
@@ -204,9 +197,6 @@ noncomputable def uppOmega (dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (a
 def uppBeta (dim W kL kH pl ph tv : Nat) (tb : Nat → Nat) (i : Nat) (a : Nat → Bool) : Bool :=
   decide (mpfCount kL kH pl ph (tripOff W kL tv i) tb (bitWord a dim) % 2 = 1)
 
-theorem neg_one_sq_pow (m : Nat) : (-1 : ℂ) ^ m * (-1 : ℂ) ^ m = 1 := by
-  rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
-
 /-- flipping record `j` moves the parity phase by trip `j`'s masked phase -/
 theorem neg_one_parN_flip (W kL kH pl ph tv : Nat) (tb : Nat → Nat) (r r' z j : Nat)
     (hj : j < W) (hbits : ∀ i, i < W → i ≠ j → r'.testBit i = r.testBit i)
@@ -234,7 +224,7 @@ theorem neg_one_parN_flip (W kL kH pl ph tv : Nat) (tb : Nat → Nat) (r r' z j 
       zero_add, pow_add]
   · simp only [Bool.not_true, Bool.false_eq_true, if_false, zero_mul, zero_add, if_true, one_mul,
       pow_add]
-    rw [← mul_assoc, neg_one_sq_pow, one_mul]
+    rw [← mul_assoc, FormalRV.Audit.Gidney2025.HoareVentCancellation.sign_self, one_mul]
 
 /-- the parity phase moves by the sign of trip `j`'s bit when record `j` flips -/
 theorem uppOmega_flip {dim W kL kH pl ph tv cb : Nat} {tb : Nat → Nat} (hcd : cb + W ≤ dim)
@@ -375,7 +365,7 @@ theorem upp_pair {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
     have hlt : uppPreN W pb ps sl ss kL kH pl ph tv cb tb z < 2 ^ dim :=
       posSetN_lt (setRegN_lt hz G.hcbd) G.hdim
     unfold uppBeta
-    rw [bitWord_testBit hlt, mpfCount_congr (hpp z).1 (hpp z).2, hpo, uppPreN,
+    rw [bitWord_testBit_lt hlt, mpfCount_congr (hpp z).1 (hpp z).2, hpo, uppPreN,
       testBit_posSetN_at _ _ _ _ _ _ _ _ G.hinj hi, phaseBitsN]
     have h := testBit_maskN_at W 0 1 (fun i ↦ mpfCount kL kH pl ph (tripOff W kL tv i) tb z % 2)
       (by decide) (fun k ↦ Nat.mod_lt _ (by decide)) i hi

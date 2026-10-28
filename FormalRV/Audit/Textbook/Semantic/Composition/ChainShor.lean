@@ -144,7 +144,6 @@ proofs are the originals with `mcpGateAction_from_chain` in the slot where
 used it to feed the arithmetic layer. -/
 
 open FormalRV.QParamSpec.CorpusShorRow.Modexp
-open FormalRV.QParamSpec.CorpusShorRow.ControlLift (ctrlRelabel)
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (bandOver OuterRelabel shorWorkClean_wire_of_R2)
 open FormalRV.QParam.Ex1 (bandAssign hBandCom)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
@@ -190,7 +189,7 @@ theorem modexpLoop_mcpState_via_chain (m bits N a ainv x : Nat)
   | succ k ih =>
       intro hk
       rw [modexpLoop_succ, ih (by omega)]
-      simp only [ctrlRelabel]
+      simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
       rw [mcpState_below m bits x (modexpAcc m N a k x) k (by omega)]
       by_cases hb : Nat.testBit x k
       · rw [if_pos hb]

@@ -217,7 +217,7 @@ theorem gLaRwAtLoaded_rw_R_count_parsed (dim we wm Wv b g p k tOffv : Nat) (tT t
   obtain ⟨ht, hcl, hme⟩ := la_res_values c we wm Wv b g p tOffv tT tB (by omega) xg hwe hwm hW
     hbv hgv hpv htv harrT harrB
   have hvw := vwWidth_value 60 c _ _ _ b g p hb hg (lk _ _ hbv _) (lk _ _ hgv _) (lk _ _ hpv _)
-  have hmin := valN_min _ _ _ _ _ _ _ (lk _ _ hwm 64)
+  have hmin := FormalRV.Audit.Gidney2025.ResourceProof.evalF_min_nat _ _ _ _ _ _ _ (lk _ _ hwm 64)
     (valN_sub _ _ _ _ _ _ _ hvw (valN_mul _ _ _ _ _ _ _ (lk _ _ hkv 64) (lk _ _ hwm 64)) hk)
   intro key val hmem
   rw [rsLA_resource_is_the_parse] at hmem

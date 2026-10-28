@@ -667,7 +667,7 @@ theorem locatedRow_of_checked {rs : LocRates} (hrs : rs.Nonneg) {policy : Synthe
     (hd : OutcomesOnData de fuel c D src.outcomes)
     (hEt : ε + 2 * lam ≤ boundValue de fuel c Et) (hE : ε ≤ (SExpr.evalF de fuel c E).re)
     (hL : lam ≤ (SExpr.evalF de fuel c L).re) :
-    LocatedRow row de fuel c dim D pool Et N :=
+    NoisyRow row de fuel c dim D pool Et N :=
   locatedRow_of h cN hN (fun ρ _ _ _ ↦ locatedGround_trace_eq hrs hLG hok ρ) hdim ha he ho hne hd
     hEt hE hL
 

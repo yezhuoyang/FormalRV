@@ -92,7 +92,7 @@ def Result.summary (result :
 
 def Result.program (result :
     Result cfg scope offset above depth serial caller gadgets decls binder lo hi source) :=
-  RecordCompilerIteration.program result.body.instructions binder lo hi
+  RecordContextLoopExecution.program result.body.instructions binder lo hi
 
 def Result.tree
     (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi source)

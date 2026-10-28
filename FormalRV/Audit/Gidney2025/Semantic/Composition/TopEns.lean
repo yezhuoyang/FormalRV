@@ -244,7 +244,7 @@ theorem top_rails_of : Pe u * ρ6 u CA CM CP C1 C2 = ρ6 u CA CM CP C1 C2 := by
   have hbr (M : Fin (2 ^ (W6 u).length)) :
       Pe u * keyBranch (u "dim") (W6 u) M.val ρ' = keyBranch (u "dim") (W6 u) M.val ρ' :=
     Pe_support u hr1 hr2 _ (HoareUnloop3Coherent.supported_of_family_off (B6 u) (B6_lt u N)
-      (AdmR u) hAdm _ (I.pos.mul_mul_conjTranspose_same _) (S2 u) (amp6 T u M.val) (lab6 T u M.val)
+      (AdmR u) hAdm _ (I.pos.mul_mul_conjTranspose_same _) (PrimesFramed.SxQ u) (amp6 T u M.val) (lab6 T u M.val)
       (I.br M.val M.isLt) (fun x _ ↦ lab6_adm T u N M.val x))
   have hP' : Pe u * ρ' = ρ' := by
     conv_lhs => rw [HoareLoop3Coherent.sum_branches (W6 u) ρ' I.cl]

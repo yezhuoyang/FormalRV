@@ -64,14 +64,14 @@ noncomputable def kappa (u : String → Nat) (y M : Nat) : ℂ :=
       (((y / 2 ^ u "mx") * (M / 2 ^ u "mx") : ℕ) : ℂ) / (2 : ℂ) ^ u "my"))
 
 /-- **The mass of an event on the two frequency words for the ideal masked state, read by the
-exact Fourier transform.** The state is `Σ_{(y, s) ∈ S2 u} |y⟩|eI u (y, s)⟩ / √(2^m · W)`; the
+exact Fourier transform.** The state is `Σ_{(y, s) ∈ PrimesFramed.SxQ u} |y⟩|eI u (y, s)⟩ / √(2^m · W)`; the
 output word `e0 < N >> t` is measured, and the amplitude of the frequency words `M` on the output
 `e0` is `Σ_{(y, s) : eI u (y, s) = e0} kappa u y M / (2^m · √W)`. -/
 noncomputable def maskedIdealMassOn (good : Nat → Prop) (u : String → Nat) : ℝ :=
   ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),
     if good M then
       ∑ e0 ∈ Finset.range (tModN u),
-        Complex.normSq (∑ x ∈ (S2 u).filter (fun x ↦ eI u x = e0), kappa u x.1 M) /
+        Complex.normSq (∑ x ∈ (PrimesFramed.SxQ u).filter (fun x ↦ eI u x = e0), kappa u x.1 M) /
           ((2 : ℝ) ^ (2 * u "m") * (2 : ℝ) ^ u "maskBits")
     else 0
 

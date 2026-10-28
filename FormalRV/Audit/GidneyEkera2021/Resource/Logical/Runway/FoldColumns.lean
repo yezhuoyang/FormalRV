@@ -181,7 +181,7 @@ theorem fold_res_values (dim bits G L : Nat) (b : SpecBlock) (hb : 0 < bits) (hG
   have hLG : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.sub (.var "pieceLen") (.var "gSep")) =
       ((L - G : ℕ) : ℂ) := fun f ↦ valN_sub _ _ _ _ _ _ _ (ll f) (lg f) hGL
   refine ⟨valN_sub _ _ _ _ _ _ _ (res_pc_value 62 c bits G hG lb lg) (valN_lit _ _ _ _) hP1,
-    app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup 63 c _ _
+    app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _
       (valN_add _ _ _ _ _ _ _ (hLG 63) (valN_lit _ _ _ _)), fun k ↦ ?_⟩
   exact valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hLG 64))
     (valN_lit _ _ _ _)

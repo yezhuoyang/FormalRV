@@ -40,7 +40,7 @@ fits the residue width. -/
 theorem rounds_extra (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (T : Tables) (hTa : T.At c)
     (hr : SProp'.holds l3Defs (roundFuel F v) c draftRounds.requires) :
-    CWFN v + L4WN v ≤ v "cb" ∧ T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3") := by
+    CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" ∧ T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3") := by
   obtain ⟨hW, -, -, e2, e3, -, -, -, htop⟩ := hr
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl c s (v s) (hv s)
@@ -57,7 +57,7 @@ theorem rounds_extra (F : Nat) (c : Ctx) (v : String → Nat)
     (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
   change SProp'.holds l3Defs fl c (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb"))
     at htop
-  have htopN : v "top" + CWFN v + L4WN v ≤ v "cb" :=
+  have htopN : v "top" + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" :=
     le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "top")
       (cwfE_value fl c v hv hW2)) (l4wE_value fl c v hv)) (vv "cb") htop
   exact ⟨by omega, le_trans hple (Nat.pow_le_pow_right (by norm_num) hell)⟩

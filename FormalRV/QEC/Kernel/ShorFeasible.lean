@@ -10,7 +10,7 @@ This module proves a positive feasibility result: it fixes system parameters (`s
 `shorHW`) under which the compiled textbook Shor `tinyShor` (`R = 2`, `A = T = 1`, `d = 27`) passes
 every conjunct of `Feasible` (`shor_is_feasible`), and `shor_is_feasible_with_board` repeats it with
 a register file that makes the board conjunct bind. It then states what the proof required
-(`required_service`, `required_service_scales`, `required_factory_and_routing`), and
+(`required_service`, `SyndromeLoad.load_at_27`, `required_factory_and_routing`), and
 `board_conjunct_is_trivial_here` records that `tinyShor` itself allocates nothing. It also fixes the
 per-seam cost law (`toffoli_cost_law`; `perSeamTotal = 174` cycles, 27 of extraction and 147 of
 syscall latency) and gives the RSA-2048 runtime from total cycles including syscall latency
@@ -240,13 +240,6 @@ theorem required_service :
   refine ⟨?_, rfl, rfl⟩
   rw [SyndromeLoad.load_at_27 16]
 
-/-- **AND THE REQUIREMENT SCALES WITH THE BOARD** — stated positively: a board of `W` patches
-requires `728 W` checks of service per round.  So "the decoder must grow with the machine" is a
-theorem about what is needed, not a claim that anything is impossible. -/
-theorem required_service_scales (W : Nat) :
-    SyndromeLoad.loadOf W (Codes.Surface.rotatedSurface 27) = 728 * W :=
-  SyndromeLoad.load_at_27 W
-
 /-- **THE FACTORY AND ROUTING REQUIREMENTS**, likewise: 91 tiles of factory (GE2021's 13 × 7) and
 one corridor at a time — the latter a limit of our own reference monitor, not of the machine. -/
 theorem required_factory_and_routing :
@@ -267,7 +260,6 @@ theorem required_factory_and_routing :
 #verify_clean patch_bound_binds
 #verify_clean shor_is_feasible_with_board
 #verify_clean required_service
-#verify_clean required_service_scales
 #verify_clean required_factory_and_routing
 
 end FormalRV.QEC.Kernel.ShorFeasible

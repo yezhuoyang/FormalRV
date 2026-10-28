@@ -8,7 +8,7 @@ import FormalRV.Examples.ResourceComposition.Emitted
 
 This module constructs the actual native CCZ/surgery/rotation body after arbitrary scoped relocation
 (`body`, `emitted`, `actual_placement`, `actual_body`) and the loop and file built from it (`loop`,
-`file`, `accepted`, `certificate`). All four offsets, parameters, tables and outer gadget frames remain
+`file`, `Emitted.accepted`, `certificate`). All four offsets, parameters, tables and outer gadget frames remain
 symbolic.
 -/
 
@@ -145,22 +145,11 @@ theorem declared_cursor (env : Environment) (i : Nat) : cursor env i = Emitted.c
     Uniform.pitch, Loop.plans, NativePlanCoverage.nodes, NativeLoweringPlan.Plan.step,
     Environment.eval, nexpr_eval, Emitted.cursor, Emitted.n]
 
-theorem accepted (count exponent : Nat) (tables : FormalRV.QEC.Parametric.IdxExpr.IdxArrEnv)
-    (fuel : Nat) :
-    (NativeResourceAudit.certify Loop.source Loop.target
-      (Emitted.parameters count exponent tables) 7 fuel).isOk = true := by
-  let env := Emitted.parameters count exponent tables
-  apply (file env fuel).file_checked (Emitted.header_checked count exponent tables)
-    (by rfl) (by rfl)
-  apply NativeResourceAudit.within_complete
-  rw [declared_cursor]
-  exact Emitted.capacity env
-
 noncomputable def certificate (count exponent : Nat)
     (tables : FormalRV.QEC.Parametric.IdxExpr.IdxArrEnv) (fuel : Nat) :
     NativeResourceAudit.ArtifactCertificate Loop.actualSource Loop.actualTarget
       Loop.source Loop.target Loop.plans (Emitted.parameters count exponent tables) 7 fuel :=
-  ⟨Loop.data_files_checked, NativeResourceAudit.ofAccepted (accepted count exponent tables fuel)⟩
+  ⟨Loop.data_files_checked, NativeResourceAudit.ofAccepted (Emitted.accepted count exponent tables fuel)⟩
 
 #verify_clean body
 #verify_clean actual_placement
@@ -171,6 +160,5 @@ noncomputable def certificate (count exponent : Nat)
 #verify_clean loop
 #verify_clean file
 #verify_clean declared_cursor
-#verify_clean accepted
 #verify_clean certificate
 end FormalRV.Examples.ResourceComposition.Relocated

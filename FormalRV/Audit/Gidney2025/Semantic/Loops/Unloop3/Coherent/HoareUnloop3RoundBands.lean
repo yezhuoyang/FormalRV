@@ -72,11 +72,9 @@ def lkN (w : String → Nat) : Nat := 2 ^ (2 * w "w3") - 2 * w "w3" - 1
 def swN (w : String → Nat) : Nat := 2 ^ (2 * w "w3") - 2 * w "w3" + 3 * w "ell"
 def owN (w : String → Nat) : Nat := w "W3b" * swN w + w "ell" + 1
 def CWFN (w : String → Nat) : Nat := lkN w + (w "W3a" - 2) * owN w + w "ell" + 1
-def L4WN (w : String → Nat) : Nat :=
-  w "W4" * (2 * (2 ^ w "w4" - w "w4") + 5 * w "f" + 2 ^ (w "w4" / 2) +
-    2 ^ (w "w4" - w "w4" / 2) - w "w4")
+
 def cbFN (w : String → Nat) : Nat :=
-  w "cb" - w "u2" * (2 * w "W3b" * bandWidth w) - CWFN w - L4WN w
+  w "cb" - w "u2" * (2 * w "W3b" * bandWidth w) - CWFN w - HoareUnloop3RecordSource.fourthWidth w
 def recNN (w : String → Nat) : Nat := (w "W3a" - 2) * (w "W3b" + w "ell" + 1)
 def recPosW (w : String → Nat) (t : Nat) : Nat :=
   recPosN (w "w3") (w "W3a") (w "W3b") (w "ell") (w "recBase") (cbFN w) t
@@ -97,7 +95,7 @@ theorem lkwE_value : SExpr.evalF l3Defs fl ck lkwE = ((lkN w : Nat) : ℂ) := by
     (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")) (by omega)) (valN_lit _ _ _ 1)
     (by omega)
 
-theorem swE_value : SExpr.evalF l3Defs fl ck swE = ((swN w : Nat) : ℂ) := by
+theorem swE_value : SExpr.evalF l3Defs fl ck HoareLoop3Input.stepExpr = ((swN w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   have hp := pw_facts w
   exact valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _
@@ -113,7 +111,7 @@ theorem cwfE_value (ha : 2 ≤ w "W3a") : SExpr.evalF l3Defs fl ck cwfE = ((CWFN
         (valN_mul _ _ _ _ _ _ _ (vv "W3b") (swE_value fl ck w hw)) (vv "ell"))
         (valN_lit _ _ _ 1)))) (vv "ell")) (valN_lit _ _ _ 1)
 
-theorem l4wE_value : SExpr.evalF l3Defs fl ck l4wE = ((L4WN w : Nat) : ℂ) := by
+theorem l4wE_value : SExpr.evalF l3Defs fl ck l4wE = ((HoareUnloop3RecordSource.fourthWidth w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   have h1 : w "w4" ≤ 2 ^ w "w4" := (Nat.lt_two_pow_self).le
   have h2 : w "w4" / 2 < 2 ^ (w "w4" / 2) := Nat.lt_two_pow_self
@@ -133,7 +131,7 @@ theorem bw2E_value : SExpr.evalF l3Defs fl ck bw2E =
     (valN_var _ _ _ _ _ (hw "W3b"))) (widthE_l3 fl ck w hw)
 
 theorem cbFE_value (ha : 2 ≤ w "W3a")
-    (htop : w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + L4WN w ≤ w "cb") :
+    (htop : w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb") :
     SExpr.evalF l3Defs fl ck cbFE = ((cbFN w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "cb")
@@ -147,7 +145,7 @@ end vals
 section bands
 variable (F : Nat) (ck : Ctx) (w : String → Nat) (hw : ∀ s, ck.lookupVar s = (w s : ℂ))
   (ha : 2 ≤ w "W3a")
-  (htop : w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + L4WN w ≤ w "cb")
+  (htop : w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb")
 include hw ha htop
 
 theorem strided3 (fl : Nat) (lo hi : SExpr) (a n : Nat)
@@ -218,10 +216,10 @@ theorem rd_bands :
           (HoareLoop4LawNumeric.bindValues w "t" t s : ℂ) := hwt
       have := cbFE_value F _ (HoareLoop4LawNumeric.bindValues w "t" t) hw'
         (by simpa [HoareLoop4LawNumeric.bindValues] using ha)
-        (by simpa [HoareLoop4LawNumeric.bindValues, cbFN, CWFN, L4WN, lkN, owN, swN,
+        (by simpa [HoareLoop4LawNumeric.bindValues, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN,
           bandWidth] using htop)
       rw [this]
-      simp [cbFN, CWFN, L4WN, lkN, owN, swN, bandWidth, HoareLoop4LawNumeric.bindValues]
+      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, HoareLoop4LawNumeric.bindValues]
     have hp := l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t") (.var "w3") (.var "W3a")
       (.var "W3b") (.var "ell") (.var "recBase") cbFE t (w "w3") (w "W3a") (w "W3b") (w "ell")
       (w "recBase") (cbFN w)

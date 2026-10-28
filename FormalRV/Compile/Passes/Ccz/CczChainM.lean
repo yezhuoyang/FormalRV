@@ -45,15 +45,10 @@ variable (E : Encoding M N dc lw k) (qcall : CallAlgebra (Fin (2 ^ width)))
   (qcallOK : Env → String → List IdxExpr → Prop)
 
 variable (M) in
-/-- The program runs as the kernel on idle branches, the kernel keeps them idle, and is
-additive. -/
-def KOK (env : Env) (q : Prog) (K : Kernel (Fin (2 ^ width))) : Prop :=
-  ImplementsOn (fun c ↦ c.seam = .idle) (runBody M qcall env q) K ∧
-    Carries K (fun c ↦ c.seam = .idle) (fun c ↦ c.seam = .idle) ∧ K.Additive
 
-theorem KOK.seq {env : Env} {a b : Prog} {Ka Kb : Kernel (Fin (2 ^ width))}
-    (ha : KOK M qcall env a Ka) (hb : KOK M qcall env b Kb) :
-    KOK M qcall env (.seq a b) (Ka.andThen Kb) :=
+theorem Layout.KOK.seq {env : Env} {a b : Prog} {Ka Kb : Kernel (Fin (2 ^ width))}
+    (ha : Layout.KOK M qcall env a Ka) (hb : Layout.KOK M qcall env b Kb) :
+    Layout.KOK M qcall env (.seq a b) (Ka.andThen Kb) :=
   ⟨implementsOn_seq M env qcall ha.1 hb.1 ha.2.1, carries_andThen ha.2.1 hb.2.1,
     Kernel.andThen_additive ha.2.2 hb.2.2⟩
 
@@ -76,7 +71,7 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
       env.eval (wd t).1 = (πof t).rounds * cksum ck (parentBlocks (env.target t)))
     (hwx0 : 0 < wx) (hwz0 : 0 < wz)
     (hq : QOK M qcallOK env (cczPlanM πof wd a b c cur blk wx wz).1) :
-    ∃ K : Kernel (Fin (2 ^ width)), KOK M qcall env (cczPlanM πof wd a b c cur blk wx wz).1 K ∧
+    ∃ K : Kernel (Fin (2 ^ width)), Layout.KOK M qcall env (cczPlanM πof wd a b c cur blk wx wz).1 K ∧
       ∀ (Rx : Density lw) (tr ty : Nat → Bool) (tsrc : FormalRV.QParamPPM.CReg → Nat → Bool),
         ∃ F : I9 → TState width,
           mix (K.apply ⟨encoded E Rx, tr, ty, .idle, tsrc⟩) = mix (cczJ.map F) ∧
@@ -315,10 +310,10 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
   rw [hZ yb _ hkb] at hHVb
   rw [hZ ya _ hka] at hHVa
   /- §4. The kernel. -/
-  have k1 : KOK M qcall env (.stmt (.alloc .logical band)) (Kernel.relabel id) :=
+  have k1 : Layout.KOK M qcall env (.stmt (.alloc .logical band)) (Kernel.relabel id) :=
     ⟨implementsOn_stmt_pure M env qcall _ (stmt_alloc M env _ _) _, carries_relabel_id _,
       Kernel.relabel_additive _⟩
-  have k2 : KOK M qcall env (.stmt (.magic .cczState (.lit 1) (some band))) (Kernel.deliver ch) := by
+  have k2 : Layout.KOK M qcall env (.stmt (.magic .cczState (.lit 1) (some band))) (Kernel.deliver ch) := by
     refine ⟨fun u hu ↦ ?_, fun cf hcf p hp ↦ ?_, Kernel.deliver_additive hadd⟩
     · rw [runBody_stmt, show Stmt.magic .cczState (.lit 1) (some band) = prepStmt .cczState band
         from rfl, stmt_prep env .cczState band hch u hu]
@@ -332,26 +327,26 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
         (blockKernel M env t (cc.merged π' t bk) P π'.rounds (cc.syndrome wdt)) ∧
       Carries (blockKernel M env t (cc.merged π' t bk) P π'.rounds (cc.syndrome wdt))
         (fun c ↦ c.seam = .idle) (fun c ↦ c.seam = .idle)) →
-      KOK M qcall env (surgeryBlock t (cc.merged π' t bk) (.lit π'.rounds) (cc.syndrome wdt)
+      Layout.KOK M qcall env (surgeryBlock t (cc.merged π' t bk) (.lit π'.rounds) (cc.syndrome wdt)
           (cc.parent π' wdt))
         (blockKernel M env t (cc.merged π' t bk) P π'.rounds (cc.syndrome wdt)) :=
     fun h ↦ ⟨h.1, h.2, blockKernel_additive M env _ _ _ _ _⟩
   have kF : ∀ (bd : Band) (t : LTarget) {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ},
       M.logical (env.target t) = some P →
-      KOK M qcall env (.stmt (.condFrame [.bits .cRec bd 0] t))
+      Layout.KOK M qcall env (.stmt (.condFrame [.bits .cRec bd 0] t))
         (Kernel.branch env bd (Kernel.conjBy P) (Kernel.relabel id)) := by
     intro bd t P hP
     exact ⟨condFrame_implements M qcall env bd t hP, branch_conj_carries env bd _,
       Kernel.branch_additive env bd (Kernel.conjBy_additive _) (Kernel.relabel_additive _)⟩
-  have kG : ∀ (bd : Band) (q : Prog) {Kb : Kernel (Fin (2 ^ width))}, KOK M qcall env q Kb →
-      KOK M qcall env (.guard [.bits .cRec bd 0] q) (Kernel.branch env bd Kb (Kernel.relabel id)) := by
+  have kG : ∀ (bd : Band) (q : Prog) {Kb : Kernel (Fin (2 ^ width))}, Layout.KOK M qcall env q Kb →
+      Layout.KOK M qcall env (.guard [.bits .cRec bd 0] q) (Kernel.branch env bd Kb (Kernel.relabel id)) := by
     intro bd q Kb hK
     exact ⟨guard_implements M qcall env bd q hK.1,
       Kernel.branch_carries env bd hK.2.1 (carries_relabel_id _),
       Kernel.branch_additive env bd hK.2.2 (Kernel.relabel_additive _)⟩
   have kR : ∀ {q : Prog} {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ} {lo : Nat},
       ImplementsOn (fun c ↦ c.seam = .idle) (runBody M qcall env q) (Kernel.readout P lo wx) →
-      KOK M qcall env q (Kernel.readout P lo wx) :=
+      Layout.KOK M qcall env q (Kernel.readout P lo wx) :=
     fun h ↦ ⟨h, hROC _ _, Kernel.readout_additive _ _ _⟩
   have hK := k1.seq qcall (k2.seq qcall ((kS hSa).seq qcall ((kS hSb).seq qcall ((kS hSc).seq qcall
     ((kR hROa).seq qcall ((kR hROb).seq qcall ((kR hROc).seq qcall

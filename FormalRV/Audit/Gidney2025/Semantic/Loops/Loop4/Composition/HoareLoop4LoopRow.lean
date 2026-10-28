@@ -184,7 +184,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     let wt : ι × ι → ℂ := fun p ↦ α p.1 * star (α p.2)
     have he : forgetRest (v "dim") Bk sigma = forgetRest (v "dim") Bk
         (∑ p ∈ S ×ˢ S, wt p • outerOf (v "dim") (M p.1) (M p.2)) := by
-      rw [← superOf_pairs]
+      rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
       exact ih
     let L := stepCellsL vk
     have hLdim : ∀ p ∈ L, p.1 < v "dim" := by
@@ -210,7 +210,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
     have hdisA : ∀ w ∈ Bk, ∀ q ∈ accBand vk, q ≠ w := fun w hw q hq ↦ by
       have := (memBk w).mp hw; have := haccBand q hq; omega
     let Adm : (Nat → Bool) → Prop := fun u ↦
-      Meets L u ∧ AvoidsBand (accBand vk) (accBad vk) u
+      Meets L u ∧ HoareUnloop3Coherent.AvoidsBand (accBand vk) (accBad vk) u
     have hAdm : ∀ f f', (∀ w, w < v "dim" → w ∉ Bk → f w = f' w) → Adm f → Adm f' := by
       intro f f' hoff ⟨hm, ha⟩
       refine ⟨meets_invariant Bk L hLdim hdis f f' hoff hm, ?_⟩
@@ -240,7 +240,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       rw [superOf_eq_ket]
       exact Matrix.posSemidef_self_mul_conjTranspose _)
     have hsigma : ReadoutGraphSupport.Supported Adm sigma :=
-      supported_and _ _ sigma
+      HoareUnloop3Coherent.supported_and _ _ sigma
         (supported_of_satCells L hLdim sigma
           (satCells_of_marginal Bk hBkdim L hLdim hdis sigma hpos (S ×ˢ S) wt
             (fun p ↦ M p.1) (fun p ↦ M p.2) he (fun p hp hw ↦ ⟨(hmeet p hp hw).1.1,
@@ -331,7 +331,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       (c_eval (HoareLoop4LoopLowering.stepCmd v aenv tb k 0) sigma)]
     change forgetRest (v "dim") Bk1 (forgetRest (v "dim") (Rk ++ Bk)
       (evalLin (HoareLoop4LoopLowering.stepCmd v aenv tb k 0) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, superOf_pairs]
+    rw [hstage, forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]

@@ -110,8 +110,8 @@ theorem unitRecs_mem (w : Nat) (hw : w ∈ unitRecs F c TB v) :
     exact ⟨by unfold cb2; omega, by unfold cb3; omega, by unfold cb4; omega, by unfold cb5; omega,
       by unfold cb6; omega⟩
   have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
-  have hband : v "W4" * stepSize (w4v v) = l4W v := (w4_rel TB v N hp).band
-  have h45 : cb5 v = cb4 v + l4W v := rfl
+  have hband : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v := (w4_rel TB v N hp).band
+  have h45 : cb5 v = cb4 v + HoareUnloop3RecordSource.fourthWidth v := rfl
   unfold unitRecs allRecs at hw
   simp only [List.mem_append, List.not_mem_nil, or_false] at hw
   rcases hw with h | h | h | h | h | h | h

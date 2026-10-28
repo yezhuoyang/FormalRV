@@ -1,5 +1,5 @@
 import FormalRV.Audit.Textbook.Semantic.Composition.WorkBandLinearity
--- for `ctrlRelabel`, the ONE spelling of the controlled relabel (was duplicated here)
+-- for `Shor.ProgramAdapters.CircPairRail.cifSem`, the ONE spelling of the controlled relabel (was duplicated here)
 import FormalRV.Audit.Textbook.Semantic.Composition.ControlLift
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.CleanBundleAndAdapter
 
@@ -30,7 +30,7 @@ the start and `(c·u) % N < N` at every trip).
   `modmult_MCP_gate` that `CorpusShor.modMulMCP_toGate` proves the corpus's `modMulMCP` call parses to and
   `CorpusShor.modMulMCP_channel` proves its lowering acts by, shifted by the program's `@ shift(m)`
   (`gateShift_eq_shift` joins the two spellings).
-- The trip's control is `ControlLift.ctrlRelabel j`. The feed is `ControlLift.outerRelabel_control?` (via
+- The trip's control is `Shor.ProgramAdapters.CircPairRail.cifSem j`. The feed is `ControlLift.outerRelabel_control?` (via
   `relabels_gateCom`), not `outerRelabel_control?_gate`: the latter routes through `Gate.ctrlBy`, which
   sends `.CCX` to `none`, and `modmult_MCP_gate` contains Toffolis; the `.ctrl` arm of `Circ.toBaseCom` uses
   `Com.control?` at the `BaseCom` level for that reason.
@@ -46,8 +46,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.CorpusShorRow.Modexp
 
--- `ctrlRelabel` — the one spelling of the controlled relabel.
-open FormalRV.QParamSpec.CorpusShorRow.ControlLift (ctrlRelabel)
+-- `Shor.ProgramAdapters.CircPairRail.cifSem` — the one spelling of the controlled relabel.
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
@@ -222,14 +221,14 @@ theorem mcpTripG_gateShift (m bits N a ainv j : Nat) :
 
 /-- **THE LOOP'S BASIS ACTION** after `k` trips, left-associated exactly as `unrollAsc` lowers
     `for 0 ≤ j < m`. -/
-def modexpLoop (m bits N a ainv : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
+noncomputable def modexpLoop (m bits N a ainv : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
   | 0,     f => f
-  | k + 1, f => ctrlRelabel k (Gate.applyNat (mcpTripG m bits N a ainv k))
+  | k + 1, f => Shor.ProgramAdapters.CircPairRail.cifSem k (Gate.applyNat (mcpTripG m bits N a ainv k))
                   (modexpLoop m bits N a ainv k f)
 
 theorem modexpLoop_succ (m bits N a ainv k : Nat) (f : Nat → Bool) :
     modexpLoop m bits N a ainv (k + 1) f
-      = ctrlRelabel k (Gate.applyNat (mcpTripG m bits N a ainv k))
+      = Shor.ProgramAdapters.CircPairRail.cifSem k (Gate.applyNat (mcpTripG m bits N a ainv k))
           (modexpLoop m bits N a ainv k f) := rfl
 
 /-! # §5  The induction -/
@@ -248,7 +247,7 @@ theorem modexpLoop_mcpState (m bits N a ainv x : Nat)
   | succ k ih =>
       intro hk
       rw [modexpLoop_succ, ih (by omega)]
-      simp only [ctrlRelabel]
+      simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
       rw [mcpState_below m bits x (modexpAcc m N a k x) k (by omega)]
       by_cases hb : Nat.testBit x k
       · rw [if_pos hb]
@@ -348,7 +347,7 @@ theorem shorWorkClean_wire_of_modexp (dim m bits N a ainv R q : Nat)
 
 `unrollAsc` lowers `for 0 ≤ j < m` to a LEFT-associated chain `((cskip ⨾ cell₀) ⨾ cell₁) ⨾ …`, and
 `outerRelabel_useq` composes relabels in exactly that order.  So `hrel` above is not a monolith:
-it follows from one `OuterRelabel dim (cell j) (ctrlRelabel j (Gate.applyNat (mcpTripG … j)))` per
+it follows from one `OuterRelabel dim (cell j) (Shor.ProgramAdapters.CircPairRail.cifSem j (Gate.applyNat (mcpTripG … j)))` per
 trip — which is what `ControlLift.outerRelabel_control?` (the control, fed through
 `relabels_gateCom`; NOT `outerRelabel_control?_gate`, which routes through `Gate.ctrlBy` and
 `Gate.ctrlBy` answers `none` on every `.CCX`) and `EmbedOuterRelabel` (the `@ shift(m)`) supply. -/
@@ -364,7 +363,7 @@ def loopCom {dim : Nat} (cell : Nat → BaseCom dim) : Nat → BaseCom dim
     `m` cells the `for 0 ≤ j < m` actually emits. -/
 theorem outerRelabel_modexpLoop {dim : Nat} (m bits N a ainv : Nat) (cell : Nat → BaseCom dim) :
     ∀ k, (∀ j, j < k → OuterRelabel dim (cell j)
-            (ctrlRelabel j (Gate.applyNat (mcpTripG m bits N a ainv j)))) →
+            (Shor.ProgramAdapters.CircPairRail.cifSem j (Gate.applyNat (mcpTripG m bits N a ainv j)))) →
       OuterRelabel dim (loopCom cell k) (modexpLoop m bits N a ainv k) := by
   intro k
   induction k with
@@ -372,7 +371,7 @@ theorem outerRelabel_modexpLoop {dim : Nat} (m bits N a ainv : Nat) (cell : Nat 
   | succ k ih =>
       intro hcell
       have h := outerRelabel_useq (loopCom cell k) (cell k) (modexpLoop m bits N a ainv k)
-        (ctrlRelabel k (Gate.applyNat (mcpTripG m bits N a ainv k)))
+        (Shor.ProgramAdapters.CircPairRail.cifSem k (Gate.applyNat (mcpTripG m bits N a ainv k)))
         (ih (fun j hj => hcell j (by omega))) (hcell k (by omega))
       intro f f'
       exact h f f'
@@ -396,7 +395,7 @@ open Matrix in
 theorem shorLoop_carries_the_nparH_superposition {dim : Nat}
     (m bits N aa ainv : Nat) (cell : Nat → BaseCom dim) (α : Nat → ℂ)
     (hcell : ∀ j, j < m → OuterRelabel dim (cell j)
-      (ctrlRelabel j (Gate.applyNat (mcpTripG m bits N aa ainv j))))
+      (Shor.ProgramAdapters.CircPairRail.cifSem j (Gate.applyNat (mcpTripG m bits N aa ainv j))))
     (hbits : 1 ≤ bits) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1) :
     c_eval (loopCom cell m)
         ((∑ x ∈ Finset.range (2 ^ m), α x • f_to_vec dim (mcpState m bits x 1))
@@ -417,17 +416,17 @@ theorem shorLoop_carries_the_nparH_superposition {dim : Nat}
   simp only [hstep]
 
 /-- **THE BOUNDED CELL HYPOTHESIS IS SATISFIABLE** — and by a CONCRETE object, not a `∀ C`.
-    At `k = 1` and `m = 0` the single cell's relabel is `ctrlRelabel 0 (Gate.applyNat G)` for
+    At `k = 1` and `m = 0` the single cell's relabel is `Shor.ProgramAdapters.CircPairRail.cifSem 0 (Gate.applyNat G)` for
     `G = mcpTripG 0 bits N a ainv 0`; taking the trip gate to be `Gate.I` (`bits`-independent
     degenerate arm of `Gate.shift`) makes `Com.cskip` a witness.  ⇒ the rule is not vacuous by
     an unsatisfiable premise; the REAL cells come from `ControlLift.outerRelabel_control?`. -/
-theorem ctrlRelabel_I_is_id (c : Nat) : ctrlRelabel c (Gate.applyNat Gate.I) = id := by
+theorem ctrlRelabel_I_is_id (c : Nat) : Shor.ProgramAdapters.CircPairRail.cifSem c (Gate.applyNat Gate.I) = id := by
   funext f
-  simp only [ctrlRelabel, Gate.applyNat_I, id]
+  simp only [Shor.ProgramAdapters.CircPairRail.cifSem, Gate.applyNat_I, id]
   cases f c <;> simp
 
 theorem outerRelabel_cell_shape_is_inhabited {dim : Nat} (c : Nat) :
-    OuterRelabel dim Com.cskip (ctrlRelabel c (Gate.applyNat Gate.I)) := by
+    OuterRelabel dim Com.cskip (Shor.ProgramAdapters.CircPairRail.cifSem c (Gate.applyNat Gate.I)) := by
   rw [ctrlRelabel_I_is_id]
   exact outerRelabel_cskip
 

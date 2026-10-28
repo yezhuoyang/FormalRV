@@ -107,7 +107,7 @@ theorem upp_row_lib
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
       LocatedGround rs (ctPolicy aenv) geArtifact.gadgets f F' aenv dim ab mb ma env (printed Tg)
         N V →
-      LocatedRow (blockOf d.art) xGE_defs (F + 2 * W + 5)
+      NoisyRow (blockOf d.art) xGE_defs (F + 2 * W + 5)
         (withLoc (bctx c i α) rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         d.art.bound N := by
   have hfacts := upp_found
@@ -248,7 +248,7 @@ theorem unl_row_lib
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (xL xT : ℂ) (N : Square dim → Square dim),
       LocatedGround rs (ctPolicy aenv) geArtifact.gadgets f F' aenv dim ab mb ma env (printed Tg)
         N V →
-      LocatedRow (blockOf d.art) xGE_defs (F + 2 * W + 5)
+      NoisyRow (blockOf d.art) xGE_defs (F + 2 * W + 5)
         (withLoc (bctx c i α) rs.pL rs.pT rs.pI xL xT (V : ℂ)) dim D (pool ma mb (mb + r))
         d.art.bound N := by
   have hfacts := unl_found
@@ -297,7 +297,7 @@ theorem unl_row_lib
         rw [evalF_var_any, hc.get "W" W, FormalRV.QParamSpec.BasisRail.toN_cast]
       exact hU i (by rw [hWv]; exact hi) α hreq
   · -- the outcome records are data
-    rw [ho, unl_outcomes]
+    rw [ho, GEFullStatePilot.unl_outcomes]
     simp only [OutcomesOnData]
     intro w hw
     simp only [Band.wires, beq_self_eq_true, if_true, List.mem_singleton] at hw

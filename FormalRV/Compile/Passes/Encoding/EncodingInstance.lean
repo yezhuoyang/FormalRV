@@ -41,20 +41,12 @@ open FormalRV.Compile.Passes.WireView (prepW bits)
 open FormalRV.Compile.PreparationExecution (arity ket)
 open FormalRV.Compile.EncodingIsometry (encodeDensity)
 
-theorem opsMat_congr : ∀ (n : Nat) (f g : Nat → FormalRV.BQCode.Pauli), (∀ i < n, f i = g i) →
-    opsMat n f = opsMat n g
-  | 0, _, _, _ => rfl
-  | n + 1, f, g, h => by
-      simp only [opsMat]
-      rw [opsMat_congr n (fun i ↦ f (i + 1)) (fun i ↦ g (i + 1)) (fun i hi ↦ h (i + 1) (by omega)),
-        h 0 (by omega)]
-
 /-- Placing a width-`n` representative at the identity changes no matrix. -/
 theorem signedMatrix_ambient_id (n : Nat) (p : PauliString) :
     signedMatrix n (ambient n n (fun i ↦ i) p) = signedMatrix n p := by
   simp only [signedMatrix, ambient_phase]
   congr 1
-  apply opsMat_congr
+  apply SystemSurgeryTensor.opsMat_congr
   intro i hi
   rw [ambient_at n n (fun i ↦ i) p i hi hi (fun j _ h ↦ h)]
 

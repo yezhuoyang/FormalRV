@@ -74,7 +74,7 @@ theorem supported_of_family_off {dim : Nat} {ι : Type} (K : List Nat) (hK : ∀
     have h1 := HoareUnloop3Coherent.band_read_diag dim ws hwsd m sigma hpos k hk hpat
     apply h1
     rw [← bandReadsProb_forgetRest_eq ws K hK hdis m sigma, he,
-      bandReadsProb_forgetRest_eq ws K hK hdis m, superOf_pairs]
+      bandReadsProb_forgetRest_eq ws K hK hdis m, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     apply HoareUnloop3Coherent.band_read_pairs dim ws hwsd m (S ×ˢ S) _
       (fun p ↦ lab p.1) (fun p ↦ lab p.2)
     intro p hp _ hmatch

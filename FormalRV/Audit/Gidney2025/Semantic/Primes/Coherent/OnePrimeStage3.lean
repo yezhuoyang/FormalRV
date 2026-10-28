@@ -108,7 +108,7 @@ theorem words3_reg (f f' : Nat → Bool) (h : ∀ q, q < w "dim" → ¬ Spect3 w
     (canon3 w f).2 = (canon3 w f').2 := by
   have := G.dlog_dim
   show bitWord _ _ = bitWord _ _
-  exact FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+  exact FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
     h _ (by omega) (fun hs ↦ hs.2.2.2.2.2.2.2 ⟨by omega, by omega, by omega⟩))
 
 omit G in

@@ -41,7 +41,7 @@ theorem aval_ne (u : String → Nat) (x : Nat × Nat) (s : String) (h : s ∉ ["
   simp only [aval, bindValues, if_neg h.1, if_neg h.2]
 
 theorem pW_aval (u : String → Nat) (x : Nat × Nat) : pW (aval u x) = pW u := by
-  simp [pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W, OnePrimeFramed.u3W,
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
     HoareLoop1LookupContract.recordStride, aval, bindValues]
 
 theorem tw_aval (u : String → Nat) (x : Nat × Nat) : tailWidth (aval u x) = tailWidth u := by

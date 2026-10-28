@@ -33,7 +33,7 @@ open FormalRV.QParam.ExE (comAsc)
 open ResourceProof (gDefs gGadgets)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareConstAddCoherent (superOf_congr)
-open HoareLoop2StepCoherent (stepRow labS labSOut superOf_product)
+open HoareLoop2StepCoherent (stepRow labS labSOut)
 open Loop2Row (l2Cell l2W gLoop2_lower)
 open Loop2Arith (loop2StepNat)
 open ReadoutGraphSupport (Meets supported_of_satCells satCells_of_marginal meets_invariant
@@ -222,7 +222,7 @@ theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     let wt : ι × ι → ℂ := fun p ↦ α p.1 * star (α p.2)
     have he : forgetRest dim Bk sigma = forgetRest dim Bk
         (∑ p ∈ S ×ˢ S, wt p • outerOf dim (M p.1) (M p.2)) := by
-      rw [← superOf_product]
+      rw [← Shor.ProgramAdapters.CircPairRail.superOf_pairs]
       exact ih
     let L := stepCells dlogBase nk cbk
     have hLdim : ∀ p ∈ L, p.1 < dim := by
@@ -315,7 +315,7 @@ theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       (c_eval (l2Cell dim D cl modulus dlogBase cb k) sigma)]
     change forgetRest dim Bk1 (forgetRest dim (Rk ++ Bk)
       (evalLin (l2Cell dim D cl modulus dlogBase cb k) sigma)) = _
-    rw [hstage, forgetRest_absorb_subset dim _ Bk1 hsub hfit, superOf_product]
+    rw [hstage, forgetRest_absorb_subset dim _ Bk1 hsub hfit, Shor.ProgramAdapters.CircPairRail.superOf_pairs]
     refine congrArg _ (Finset.sum_congr rfl (fun p hp ↦ ?_))
     obtain ⟨h1p, h2p⟩ := Finset.mem_product.mp hp
     rw [mul_one, hfin p.1 h1p, hfin p.2 h2p]

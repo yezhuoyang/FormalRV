@@ -69,9 +69,9 @@ theorem wordsP_reg (v : String → Nat) (N : OPNum v) (g g' : Nat → Bool)
   have := G.exp_dlog; have := G.dlog_acc; have := G.acc_res; have := G.res_help
   have := G.help_addr; have := G.addr_top; have := G.top_dim
   unfold wordsP
-  rw [FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+  rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inl ⟨by omega, by omega⟩)),
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_congr _ _ _ (fun k hk ↦
+    FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun k hk ↦
       h _ (by omega) (Or.inr (Or.inr (Or.inl ⟨by omega, by omega⟩))))]
 
 /-- one prime as a stage of the branch invariant, from its framed pair rows -/

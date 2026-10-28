@@ -56,7 +56,7 @@ theorem context_values (c : Ctx) (v : String → Nat) (j k : Nat)
 theorem argument_values (v : String → Nat) (j k : Nat) (aenv : ArrEnv) :
     HoareLoop3StepUse.args.map
       (fun e ↦ e.eval (HoareLoop3StepUse.callEnv v j k) aenv) =
-        HoareLoop3A2InstantiatedLeaves.params.map (values v j k) := by
+        HoareLoop3StepCall.params.map (values v j k) := by
   rw [HoareLoop3StepUse.argument_values]
   rfl
 

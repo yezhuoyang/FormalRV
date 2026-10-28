@@ -446,15 +446,11 @@ def postCells (v : String → Nat) : List (Nat × Bool) :=
   rail0 v 0 ++ carryZ v ++ flagC v ++ ppZ v ++ recL2 v ++ recCmp v ++ recMx2 v ++ recRelL v ++
     recRelH v
 
-/-- The fresh input cells beyond the fixup slot. -/
-def laterCells (v : String → Nat) : List (Nat × Bool) :=
-  recFix2 v ++ recL2 v ++ recCmp v ++ recMx2 v ++ recRelL v ++ recRelH v
-
 /-- The cells an admitted statement-4 output label keeps clean past the subtraction. -/
 def extCells (v : String → Nat) : List (Nat × Bool) :=
-  carryZ v ++ flagC v ++ recAB v ++ recFix v ++ (laterCells v ++ ppZ v)
+  carryZ v ++ flagC v ++ recAB v ++ recFix v ++ (recsAfterAB v ++ ppZ v)
 
-theorem laterCells_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ laterCells v, p.1 < v "dim" :=
+theorem laterCells_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ recsAfterAB v, p.1 < v "dim" :=
   fit_app (fit_app (fit_app (fit_app (fit_app (recFix2_fit v h) (recL2_fit v h))
     (recCmp_fit v h)) (recMx2_fit v h)) (recRelL_fit v h)) (recRelH_fit v h)
 
@@ -463,12 +459,12 @@ theorem extCells_fit (v : String → Nat) (h : Layout v) : ∀ p ∈ extCells v,
     (recFix_fit v h)) (fit_app (laterCells_fit v h) (ppZ_fit v h))
 
 theorem laterCells_gt (v : String → Nat) (h : Layout v) :
-    ∀ p ∈ laterCells v, fixup v + 1 ≤ p.1 := by
+    ∀ p ∈ recsAfterAB v, fixup v + 1 ≤ p.1 := by
   have hpow := Nat.lt_two_pow_self (n := 2 * v "w3")
   have hrecs : records v = release v + lkRecords v := by unfold records release lkRecords; omega
   have hfx : fixup v = release v + 3 * v "ell" + 1 := by unfold fixup; omega
   intro p hp'
-  simp only [laterCells, recFix2, recL2, recCmp, recMx2, recRelL, recRelH, List.mem_append,
+  simp only [recsAfterAB, recFix2, recL2, recCmp, recMx2, recRelL, recRelH, List.mem_append,
     List.mem_singleton, mem_zeroBandCells] at hp'
   rcases hp' with ((((rfl | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩ <;> dsimp only <;> omega
@@ -486,7 +482,7 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" 
   have hflag : flag v = v "helpBase" + 3 * (v "ell" + 1) + 2 := rfl
   have hLext := extCells_fit v h
   have hLaterGt := laterCells_gt v h
-  have inLater (p : Nat × Bool) (hp' : p ∈ laterCells v) : p ∈ extCells v :=
+  have inLater (p : Nat × Bool) (hp' : p ∈ recsAfterAB v) : p ∈ extCells v :=
     List.mem_append_right _ (List.mem_append_left _ hp')
   intro p hp'
   unfold s14LabelL
@@ -526,26 +522,26 @@ theorem s14_transfer (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" 
     obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hpz
     exact off hin' (Or.inr (by dsimp only; omega)) (Or.inl (by dsimp only; omega))
       (by dsimp only; omega)
-  · have hl2' : p ∈ laterCells v := by simp only [laterCells, List.mem_append]; tauto
+  · have hl2' : p ∈ recsAfterAB v := by simp only [recsAfterAB, List.mem_append]; tauto
     have hin' := inLater p hl2'
     have hgt := hLaterGt p hl2'
     obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hl2
     dsimp only at hgt
     exact off hin' (Or.inr (by dsimp only; omega)) (Or.inr (by dsimp only; omega))
       (by dsimp only; omega)
-  · have hin' := inLater p (by simp only [laterCells, List.mem_append]; tauto)
+  · have hin' := inLater p (by simp only [recsAfterAB, List.mem_append]; tauto)
     obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hcm
     exact off hin' (Or.inr (by dsimp only; omega)) (Or.inr (by dsimp only; omega))
       (by dsimp only; omega)
-  · have hin' := inLater p (by simp only [laterCells, List.mem_append]; tauto)
+  · have hin' := inLater p (by simp only [recsAfterAB, List.mem_append]; tauto)
     obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hm2
     exact off hin' (Or.inr (by dsimp only; omega)) (Or.inr (by dsimp only; omega))
       (by dsimp only; omega)
-  · have hin' := inLater p (by simp only [laterCells, List.mem_append]; tauto)
+  · have hin' := inLater p (by simp only [recsAfterAB, List.mem_append]; tauto)
     obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hrl
     exact off hin' (Or.inr (by dsimp only; omega)) (Or.inr (by dsimp only; omega))
       (by dsimp only; omega)
-  · have hin' := inLater p (by simp only [laterCells, List.mem_append]; tauto)
+  · have hin' := inLater p (by simp only [recsAfterAB, List.mem_append]; tauto)
     obtain ⟨k, hk, rfl⟩ := (mem_zeroBandCells _ _ _).mp hrh
     exact off hin' (Or.inr (by dsimp only; omega)) (Or.inr (by dsimp only; omega))
       (by dsimp only; omega)
@@ -564,7 +560,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
 
 include h hv ht hpp hrec lookupRow subRow clean in
@@ -580,7 +576,7 @@ theorem step4_cells :
   have hfx : fixup v = release v + 3 * v "ell" + 1 := by unfold fixup; omega
   have hLaterGt := laterCells_gt v h
   exact mx_lookup_subtraction_addback_clean_with_cells F c v h hv
-    (laterCells v ++ ppZ v)
+    (recsAfterAB v ++ ppZ v)
     (fun p hp' ↦ by
       refine ⟨fit_app (laterCells_fit v h) (ppZ_fit v h) p hp', ?_⟩
       rcases List.mem_append.mp hp' with hl | hpz
@@ -972,7 +968,7 @@ include h hv ht hpp hrec hin lookupRow subRow hcAB hrAB callees in
 second readout: statements 3-14, the parent's record projection, the second lookup and the strict
 comparison block, as a retained pair sum admitted to the second readout. -/
 theorem compare_after_flag
-    (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+    (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
       recSub v, lab x p.1 = p.2)
     (lookupRow2 : Block LookupPP.gLookupPPReq gDefs
       (HoareLookupWriters.fuel F (lookup2Values v))
@@ -1028,7 +1024,7 @@ theorem compare_after_flag
     exact Matrix.posSemidef_self_mul_conjTranspose _)
   have hM := flag_marginal F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow cAB
     hcAB hrAB callees (fun x hx p hp' ↦ clean x hx p (by
-      simp only [laterCells, List.mem_append] at hp' ⊢
+      simp only [recsAfterAB, List.mem_append] at hp' ⊢
       tauto))
   have hmeetP (x : S14I v) (hw : w x ≠ 0) :
       Meets (postCells v) (Fl x) ∧ Meets (postCells v) (Gl x) :=
@@ -1080,7 +1076,7 @@ include h hv ht hpp hrec hin lookupRow subRow hcAB hrAB callees in
 3-14, the parent's record projection, the second lookup, the strict comparison block and one
 outcome of the second readout, each through its parsed row. -/
 theorem readout2_after_flag
-    (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+    (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
       recSub v, lab x p.1 = p.2)
     (lookupRow2 : Block LookupPP.gLookupPPReq gDefs
       (HoareLookupWriters.fuel F (lookup2Values v))
@@ -1248,7 +1244,7 @@ variable (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   (subRow : underBinders gDefs F HoareModAddSubCoherent.row.binders.tail c (fun cc ↦
     SProp'.holds gDefs F cc HoareModAddSubCoherent.row.requires →
       BlockAt HoareModAddSubCoherent.row gDefs F cc (v "dim") (subCmd v)))
-  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++
+  (clean : ∀ x ∈ S, ∀ p ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++
     recSub v, lab x p.1 = p.2)
   (cAB : Ctx) (hcAB : ∀ n, cAB.lookupVar n = (addbackValues v n : ℂ))
   (hrAB : cAB.recBase = 3 * (v "ell" + 2))
@@ -1277,7 +1273,7 @@ theorem step14_supported :
       exact Matrix.posSemidef_self_mul_conjTranspose _)
   have hM := flag_marginal F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow cAB
     hcAB hrAB callees (fun x hx p hp' ↦ clean x hx p (by
-      simp only [laterCells, List.mem_append] at hp' ⊢
+      simp only [recsAfterAB, List.mem_append] at hp' ⊢
       tauto))
   have hrsdim : ∀ q ∈ HoareAddNoCarryCoherent.recs (release v + 2 * v "ell" + 1) (v "ell"),
       q < v "dim" := fun q hq ↦ by
@@ -1314,7 +1310,7 @@ theorem unselected_after_flag :
   have hqrs : fixup v + 1 ∉ rs := fun hm ↦ by have := hrsb _ hm; omega
   have hM := flag_marginal F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow cAB
     hcAB hrAB callees (fun x hx p hp' ↦ clean x hx p (by
-      simp only [laterCells, List.mem_append] at hp' ⊢
+      simp only [recsAfterAB, List.mem_append] at hp' ⊢
       tauto))
   have stage := marginal_stage rs (cmpRecs v ++
       HoareAddNoCarryCoherent.recs (release v + 3 * v "ell" + 3) (lkRecords v)) hrsdim
@@ -1410,7 +1406,7 @@ theorem cond_after_flag (m2 : Fin (2 ^ (v "ell" + 1))) :
   -- The unselected reading: an exact projection stage on the statement-14 marginal.
   have hM := flag_marginal F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow cAB
     hcAB hrAB callees (fun x hx p hp' ↦ clean x hx p (by
-      simp only [laterCells, List.mem_append] at hp' ⊢
+      simp only [recsAfterAB, List.mem_append] at hp' ⊢
       tauto))
   have hq : fixup v + 1 < v "dim" := recFix2_fit v h (fixup v + 1, false) (by simp [recFix2])
   have hrsdim : ∀ q ∈ rs, q < v "dim" := fun q hq' ↦ by have := hrsb q hq'; omega

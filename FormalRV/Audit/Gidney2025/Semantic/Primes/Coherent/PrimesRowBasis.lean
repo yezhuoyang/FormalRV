@@ -55,7 +55,7 @@ theorem pval_ne (u : String → Nat) (x : Nat × Nat × Nat) (s : String) (h : s
   simp only [pval, bindValues, if_neg h.1, if_neg h.2.1, if_neg h.2.2]
 
 theorem pW_pval (u : String → Nat) (x : Nat × Nat × Nat) : pW (pval u x) = pW u := by
-  simp [pW, OnePrimeFramed.l2W, OnePrimeFramed.l3W, OnePrimeFramed.l4W, OnePrimeFramed.u3W,
+  simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
     HoareLoop1LookupContract.recordStride, pval, bindValues]
 
 section member

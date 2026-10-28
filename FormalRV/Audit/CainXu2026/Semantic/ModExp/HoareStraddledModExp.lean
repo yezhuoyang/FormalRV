@@ -311,7 +311,7 @@ theorem exponent_background_bitsP (bits base EW expBits word exp we m : Nat)
       (window we exp m).testBit i := by
   intro i hi
   rw [writeBits_stride_off base 1 word bits _ (EW + m * we + i) (by intros; omega),
-    window_testBit we exp m i hi]
+    Shor.WindowedCircuit.window_testBit we exp m i hi]
   by_cases hm : m * we + i < expBits
   · simpa only [Nat.one_mul, Nat.add_assoc] using
       writeBits_stride_at EW 1 exp (by omega) expBits bg (m * we + i) hm

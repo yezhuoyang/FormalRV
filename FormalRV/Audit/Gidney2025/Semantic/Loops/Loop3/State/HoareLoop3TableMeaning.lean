@@ -202,7 +202,7 @@ theorem intended_result (F : Nat) (c : Ctx) (v : String → Nat)
       (v "ell" + 1) (tableOffset v (u + 2) k) addr (2 ^ (2 * v "w3"))) + b) %
         2 ^ (v "ell" + 1)) = _
   rw [HoareConstAddChain.xor_zero_mod,
-    Nat.mod_eq_of_lt (HoareLoop3StepValue.fold_lt _ _ _ _ _ _),
+    Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _),
     table_agreement F c v hv hr (arrAt aenv "Tanf") ht T hT u k addr hu hk ha]
   exact HoareLoop3ModularValue.positive_contribution _ _ _ _ hm.2 hq hb
 

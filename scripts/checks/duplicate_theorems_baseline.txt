@@ -33,7 +33,6 @@ Certificate.valid                  2
 Enc.eta                            2
 Equivalent.symm                    2
 Good.wv                            2
-KOK.seq                            2
 Layout.family                      4
 LocalMap_xorStride                 2
 Lowered.allocated                  2
@@ -69,12 +68,8 @@ allocation_ssa                     4
 applyNat_downGate_seed             2
 artifact_checked                   6
 bandReadsProb_of_sum_outer         2
-band_read_diag                     2
-band_read_outer                    2
-band_read_pairs                    2
 basis_in                           2
 binders_shape                      4
-bitWord_testBit_mod                2
 bit_lookup                         2
 block                              4
 boolN_xor                          2
@@ -123,8 +118,6 @@ data_artifact_checked              6
 data_capacity_checked              7
 data_files_checked                 6
 declared_input                     2
-decodeReg_lt_two_pow               2
-decodeReg_testBit                  2
 decoded                            4
 definitions_agree                  3
 definitions_closed                 3
@@ -157,8 +150,6 @@ first_eval                         2
 flag_meets                         2
 floors                             2
 foldl_add_init                     2
-foldl_modify_cases                 2
-foldl_modify_notMem                2
 forgetRest_add                     3
 forgetRest_smul                    2
 forgetRest_zero                    2
@@ -166,7 +157,6 @@ fourth_prefix_le_width             2
 fpCell_comOK                       2
 frame_encoded                      2
 fuel_needed                        4
-future_fit                         2
 gGadgets_count                     2
 ge_bit_lookup                      2
 generated                          3
@@ -174,8 +164,6 @@ generated_header                   2
 generated_positions                2
 geometry                           2
 geometry_at_iteration              2
-getD_modify_eq                     2
-getD_replicate_zero                2
 gram_eq_fibre_normSq               2
 guard_of_requires                  2
 hMatrix_                           4
@@ -188,21 +176,15 @@ hh_star                            2
 holds_leaves                       2
 initial                            6
 input_basis                        2
-input_covers                       4
+input_covers                       2
 input_names_all                    4
-input_wires                        2
 labFin_eq                          2
-labL_high                          2
-labS_cells                         2
 labS_high                          2
 labS_of_facts                      2
-labS_stepCanon                     2
 lastHolds_of_rel                   2
-laterCells_fit                     2
 layout                             2
 layout_accepted                    3
 layout_of_requires                 4
-le_foldl_max                       2
 leave                              2
 lkCohReqHere_is_the_corpus_req     2
 lkLookupReqHere_is_the_corpus_req  2
@@ -221,7 +203,6 @@ lt_two_pow'                        2
 measure_encoded                    2
 measurements_checked               11
 mem_indices                        2
-mem_le_foldl_max                   2
 mem_stride1                        5
 mem_stride3                        2
 mem_strideWires                    3
@@ -230,7 +211,6 @@ memory_advance                     2
 memory_run                         2
 memory_step                        2
 memory_valid                       2
-modInv_app_value                   2
 mr_resource_is_the_parse           2
 mul_map_sum                        2
 mul_step                           3
@@ -279,9 +259,8 @@ operands_checked                   11
 ordinary                           2
 outcomes_shape                     4
 output_basis                       2
-output_covers                      4
-output_no_record                   4
-output_wires                       2
+output_covers                      2
+output_no_record                   2
 outputs_match                      2
 par_cases                          2
 parameter_scope                    4
@@ -299,8 +278,6 @@ pp_split                           2
 preparation                        2
 prepared                           4
 produced_accepted                  3
-proj_pureOf                        2
-projector_one                      2
 protocol_advance                   2
 protocol_complete                  2
 protocol_run                       2
@@ -335,7 +312,6 @@ replay                             2
 req                                2
 requires_holds                     2
 reservations_checked               11
-resetAt_outerOf                    2
 resources                          4
 rest_is_record                     4
 result_value                       2
@@ -365,7 +341,6 @@ service_check                      2
 service_load                       2
 service_peak                       2
 services_fit                       2
-sign_word_zero                     2
 simKR_store                        2
 site_count                         2
 source_allocation_checked          10
@@ -390,8 +365,6 @@ stage_guard                        2
 stage_readout                      2
 star_sqrt2_half                    2
 step14_supported                   2
-stepCanon_labS                     2
-stepSched_toff                     2
 step_channel                       2
 step_family                        2
 step_marginal                      2
@@ -405,10 +378,6 @@ superOf_congr                      2
 superOf_congr_amp                  2
 superOf_congr_lab                  2
 superOf_map                        4
-superOf_pairs                      2
-superOf_product                    2
-supported_and                      2
-supported_avoids_of_marginal       2
 supported_readout                  2
 tableMaximum_mono                  2
 tableSign_mul_self                 2

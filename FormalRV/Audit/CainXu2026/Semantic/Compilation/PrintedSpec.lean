@@ -30,7 +30,7 @@ the bit-serial inverse QFT and `pL * N_L + pT * N_T + pI * N_I` the located logi
 separate terms.
 `artifact_meets_printed_spec` proves the row, as parsed, for every located realisation of the
 artifact (`LocatedGround`, `LocatedNoise.lean`) with at most `V` idle locations, under the
-certified Clifford+T synthesis policy (`LocatedRow`):
+certified Clifford+T synthesis policy (`NoisyRow`):
 
 * from every admitted input `ρ`, the machine's output `ρ'` has a state `σ` meeting `ensures` with
   `‖Tr_anc (ρ' − σ)‖₁ ≤ E + 2·L` (trace norm, after tracing out the ancillas and records);
@@ -89,7 +89,7 @@ relaxed by the synthesis budget, then by the located logical-error term. -/
 theorem row_clauses :
     cxRow.requires = FormalRV.Audit.CainXu2026.CxTop.sTop.requires ∧ cxRow.assumes = FormalRV.Audit.CainXu2026.CxTop.sTop.assumes ∧
       cxRow.ensures = FormalRV.Audit.CainXu2026.CxTop.sTop.ensures ∧ cxRow.qWidth = FormalRV.Audit.CainXu2026.CxTop.sTop.qWidth ∧
-      cxRow.outcomes = widen lsumE (widen readBound FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes) :=
+      cxRow.outcomes = widen SpecText.programLterm (widen readBound FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -98,7 +98,7 @@ theorem row_defs : cxRow_defs = FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
 /-- The printed trace-norm bound is the bit-serial readout's synthesis budget plus twice the
 located logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    cxRow_traceNormError = some (.add readBound (.mul (.lit 2) lsumE)) ∧
+    cxRow_traceNormError = some (.add readBound (.mul (.lit 2) SpecText.programLterm)) ∧
       cxRow_outcomeError = none :=
   ⟨rfl, rfl⟩
 
@@ -361,7 +361,7 @@ theorem artifact_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (v "dim") → Square (v "dim")),
       LocatedGround rs (ctPolicy aenv) cxArtifact.gadgets f F' aenv (v "dim") ab mb ma env
         cxArtifact.prog N V →
-      LocatedRow cxRow cxRow_defs (F + 6)
+      NoisyRow cxRow cxRow_defs (F + 6)
         (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nL)
           (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nT) (V : ℂ))
         (v "dim") D (pool ma mb (mb + r)) cxRow_traceNormError N := by
@@ -425,10 +425,10 @@ theorem artifact_meets_printed_spec
   have hd := outcomes_on_data F c v D hv hbase htop hdata
   have hdN := (outcomesOnData_congr cxRow_defs locNames hde (F + 6) cN c hagree D _ hfo).mpr hd
   have hne : NoNe FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + 2 * (SExpr.evalF cxRow_defs (F + 6) cN lsumE).re ≤
+  have hEt : ε + 2 * (SExpr.evalF cxRow_defs (F + 6) cN SpecText.programLterm).re ≤
       boundValue cxRow_defs (F + 6) cN cxRow_traceNormError := by
     rw [row_bounds.1]
-    have h2 := twice_value cxRow_defs (F + 6) cN lsumE
+    have h2 := twice_value cxRow_defs (F + 6) cN SpecText.programLterm
     simp only [boundValue, SExpr.evalF, Complex.add_re] at h2 ⊢
     linarith
   exact locatedRow_ext locNames hde hagree hfa hfe hfo happ cNch hclose
@@ -440,13 +440,13 @@ recoverable (`ehRecoverable(…)`) with probability at least the printed bound m
 `E` the synthesis budget and `L` the located logical-error term `pL * N_L + pT * N_T + pI * N_I`. -/
 theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow cxRow cxRow_defs (F + 6) c dim D pool' cxRow_traceNormError N)
+    (h : NoisyRow cxRow cxRow_defs (F + 6) c dim D pool' cxRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds cxRow_defs (F + 6) c dim cxRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
     (SExpr.evalF cxRow_defs (F + 6) c GidneyEkera2021.HoareReadoutEvent.recBound).re -
         (SExpr.evalF cxRow_defs (F + 6) c readBound).re -
-        (SExpr.evalF cxRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF cxRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb cxRow_defs (F + 6) c dim (N ρ) GidneyEkera2021.HoareReadoutEvent.eventRec).re :=
     by
   have h2 := (h.2.2 ρ hv ha hcl).2
@@ -472,7 +472,7 @@ with probability at least `1 − ehTail(ℓ, m, A, r₀) − 2^{−B} − E − 
 ehR0, ehB` read in the row's context. -/
 theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     {N : Square dim → Square dim}
-    (h : LocatedRow cxRow cxRow_defs (F + 6) c dim D pool' cxRow_traceNormError N)
+    (h : NoisyRow cxRow cxRow_defs (F + 6) c dim D pool' cxRow_traceNormError N)
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds cxRow_defs (F + 6) c dim cxRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)
@@ -481,7 +481,7 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
     (hB : c.lookupVar "ehB" = (B : ℂ)) :
     1 - FormalRV.Shor.EkeraHastad.Recover.ehTail ℓ m A r - 1 / 2 ^ B -
         (SExpr.evalF cxRow_defs (F + 6) c readBound).re -
-        (SExpr.evalF cxRow_defs (F + 6) c lsumE).re ≤
+        (SExpr.evalF cxRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb cxRow_defs (F + 6) c dim (N ρ) GidneyEkera2021.HoareReadoutEvent.eventRec).re := by
   have h1 := success_probability h ρ hv ha hcl
   have hdefs : cxRow_defs = cxDefs := rfl

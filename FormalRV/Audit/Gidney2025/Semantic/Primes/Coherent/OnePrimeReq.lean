@@ -32,7 +32,7 @@ theorem pW_int (v : String → Nat) (hD : 2 ≤ v "D") (hcl : v "cl" ≤ v "D") 
   have h4 : v "w4" < 2 ^ v "w4" := Nat.lt_two_pow_self
   have h4l : v "w4" / 2 < 2 ^ (v "w4" / 2) := Nat.lt_two_pow_self
   have h4h : v "w4" - v "w4" / 2 < 2 ^ (v "w4" - v "w4" / 2) := Nat.lt_two_pow_self
-  unfold pW l2W l3W l4W u3W widthInt
+  unfold pW l2W HoareLoop3Coherent.spanN HoareUnloop3RecordSource.fourthWidth u3W widthInt
   unfold HoareLoop1LookupContract.recordStride
   push_cast [Nat.cast_sub (show v "w1" ≤ 2 ^ v "w1" by omega),
     Nat.cast_sub (show 2 ≤ 2 ^ v "w1" - v "w1" + 2 * v "D" by omega),

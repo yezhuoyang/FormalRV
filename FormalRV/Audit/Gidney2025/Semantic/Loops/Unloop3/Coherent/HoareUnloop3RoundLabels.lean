@@ -32,7 +32,7 @@ open ReadoutGraphSupport (Meets)
 structure RdGeo (w : String → Nat) : Prop where
   hl : HLay w
   res_help2 : w "resBase" + 3 * (w "ell" + 2) ≤ w "helpBase"
-  top_ok : w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + L4WN w ≤ w "cb"
+  top_ok : w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb"
   band_rec : w "cb" + 2 * w "W3b" * bandWidth w ≤ w "recBase"
   dlog_ok : w "dlogBase" + 3 * (w "W3a" * w "w3") ≤ w "resBase"
 
@@ -69,7 +69,7 @@ theorem mx_bound (t : Nat) (ht : t < recNN w) (h2 : (w "W3a" - 2) * w "W3b" ≤ 
     Nat.mul_le_mul_right _ (by omega)
   have hsplit : (w "W3a" - 2) * owN w = (w "W3a" - 3) * owN w + owN w := by
     rw [show w "W3a" - 2 = (w "W3a" - 3) + 1 by omega, Nat.add_mul, one_mul]
-  unfold cbFN CWFN L4WN lkN owN swN at *
+  unfold cbFN CWFN HoareUnloop3RecordSource.fourthWidth lkN owN swN at *
   constructor <;> omega
 
 theorem rec_bound (t : Nat) (ht : t < recNN w) :
@@ -140,7 +140,7 @@ theorem vent_pos (b : Nat) (hb : b < w "ell" + 1) :
     b + (w "ell" + 1) * uR w by ring_nf; omega]
   rw [Nat.add_mul_div_left _ _ (by omega), Nat.div_eq_of_lt hb, zero_add,
     Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hb]
-  unfold ventBase uR cbFN CWFN L4WN lkN owN swN at *
+  unfold ventBase uR cbFN CWFN HoareUnloop3RecordSource.fourthWidth lkN owN swN at *
   omega
 
 /-- HalfB's saved slots are the saved records of round `uR`. -/

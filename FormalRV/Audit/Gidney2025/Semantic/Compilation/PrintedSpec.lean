@@ -32,7 +32,7 @@ not counted in `E`.
 
 `artifact_meets_printed_spec` proves the row, as parsed, for every located realisation of the
 artifact (`LocatedGround`, `LocatedNoise.lean`) with at most `V` idle locations, under the
-certified Clifford+T policy (`LocatedRow`), at every parameter point meeting the parsed
+certified Clifford+T policy (`NoisyRow`), at every parameter point meeting the parsed
 `requires`. Its hypotheses beyond the row's own are
 the paper's Assumption 2 on the instance's ideal masked state (`Assumption2 u`,
   `Composition/TopAssumption2`: the paper does not prove it, nor does this audit) and the
@@ -80,7 +80,7 @@ relaxed by the synthesis budget, then by the located logical-error term. -/
 theorem row_clauses :
     g25Row.requires = trow.requires ∧ g25Row.assumes = trow.assumes ∧
       g25Row.ensures = trow.ensures ∧ g25Row.qWidth = trow.qWidth ∧
-      g25Row.outcomes = widen lsumE (widen gradBound trow.outcomes) :=
+      g25Row.outcomes = widen SpecText.programLterm (widen gradBound trow.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
@@ -89,7 +89,7 @@ theorem row_defs : g25Row_defs = gDefs := rfl
 /-- The printed trace-norm bound is the gradient preparation's synthesis budget plus twice the
 located logical-error term, and the row carries no other error suffix. -/
 theorem row_bounds :
-    g25Row_traceNormError = some (.add gradBound (.mul (.lit 2) lsumE)) ∧
+    g25Row_traceNormError = some (.add gradBound (.mul (.lit 2) SpecText.programLterm)) ∧
       g25Row_outcomeError = none :=
   ⟨rfl, rfl⟩
 
@@ -349,7 +349,7 @@ theorem artifact_meets_printed_spec
     ∀ (rs : LocRates), rs.Nonneg → ∀ (V : Nat) (N : Square (u "dim") → Square (u "dim")),
       LocatedGround rs (ctPolicy aenv) g25Artifact.gadgets f F' aenv (u "dim") ab mb ma env
         g25Artifact.prog N V →
-      LocatedRow g25Row g25Row_defs (topFuel F u)
+      NoisyRow g25Row g25Row_defs (topFuel F u)
         (withLoc c rs.pL rs.pT rs.pI (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nL)
           (SExpr.evalF g25Noise.defs (topFuel F u) c g25Noise.nT) (V : ℂ))
         (u "dim") D (pool ma mb (mb + r)) g25Row_traceNormError N := by
@@ -401,10 +401,10 @@ theorem artifact_meets_printed_spec
   have hdN := (outcomesOnData_congr g25Row_defs locNames hde (topFuel F u) cN c hagree D _
     hfo).mpr (by rw [row_defs]; exact hd)
   have hne : NoNe trow.outcomes := by rw [t_outcomes]; exact fun h ↦ nomatch h
-  have hEt : ε + 2 * (SExpr.evalF g25Row_defs (topFuel F u) cN lsumE).re ≤
+  have hEt : ε + 2 * (SExpr.evalF g25Row_defs (topFuel F u) cN SpecText.programLterm).re ≤
       boundValue g25Row_defs (topFuel F u) cN g25Row_traceNormError := by
     rw [row_bounds.1]
-    have h2 := twice_value g25Row_defs (topFuel F u) cN lsumE
+    have h2 := twice_value g25Row_defs (topFuel F u) cN SpecText.programLterm
     simp only [boundValue]
     rw [evalF_add_any, Complex.add_re]
     linarith

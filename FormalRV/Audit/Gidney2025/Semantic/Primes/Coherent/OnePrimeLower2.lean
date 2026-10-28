@@ -103,7 +103,7 @@ theorem op_call_lower (iE cbE : GExpr) (hi : iE.eval env aenv = v "i")
     refine HoareLoop4LoopLowering.call_lower (G + 21) (w4v v) aenv env tb hT N.f1 _ ?_
     simp only [List.map_cons, List.map_nil, HoareLoop4LoopLowering.params,
       HoareLoop4Admission.loopParameters]
-    simp [nexpr_eval, hve, w4v, cb4, cb3, cb2, l2W, l3W, HoareLoop1LookupContract.recordStride]
+    simp [nexpr_eval, hve, w4v, cb4, cb3, cb2, l2W, HoareLoop3Coherent.spanN, HoareLoop1LookupContract.recordStride]
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ ?_ ?_
   · rw [show G + 56 = (G + 10) + 46 by omega]
@@ -112,12 +112,12 @@ theorem op_call_lower (iE cbE : GExpr) (hi : iE.eval env aenv = v "i")
       ⟨hve "W4" (by decide) (by decide), hve "w4" (by decide) (by decide),
         hve "f" (by decide) (by decide)⟩ (by omega) _ ?_
     simp only [List.map_cons, List.map_nil, HoareUnloop3TopLowering.params]
-    simp [nexpr_eval, hve, hPmod, w5v, rb, rs, cb5, cb4, cb3, cb2, l2W, l3W, l4W,
+    simp [nexpr_eval, hve, hPmod, w5v, rb, rs, cb5, cb4, cb3, cb2, l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth,
       HoareLoop1LookupContract.recordStride]
   · rw [show G + 56 = (G + 28) + 28 by omega]
     refine unloop2_lower (G + 28) aenv env _ _ _ _ _ _ g.cl2 g.clD _ ?_
     simp only [List.map_cons, List.map_nil]
-    simp [nexpr_eval, hve, hPm1, cb6, cb5, cb4, cb3, cb2, l2W, l3W, l4W, u3W,
+    simp [nexpr_eval, hve, hPm1, cb6, cb5, cb4, cb3, cb2, l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, u3W,
       HoareLoop1LookupContract.recordStride]
 
 end lower

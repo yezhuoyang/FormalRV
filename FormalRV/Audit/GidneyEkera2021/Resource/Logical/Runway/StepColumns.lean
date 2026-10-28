@@ -67,13 +67,6 @@ theorem app_lin_value (nm : String) (k : Nat)
     List.cons_append, List.nil_append]
   exact valN_mul _ _ _ _ _ k a (valN_lit _ _ _ _) (valN_var _ _ _ "n" a rfl)
 
-theorem res_toffRelocAdder_lookup : ResourceProof.geDefs.find? (fun p => p.1 == "toffRelocAdder") =
-    some ("toffRelocAdder", { params := ["n"], body := .mul (.lit 2) (.var "n") }) := rfl
-
-theorem res_cliffRelocAdder_lookup : ResourceProof.geDefs.find? (fun p => p.1 ==
-    "cliffRelocAdder") =
-    some ("cliffRelocAdder", { params := ["n"], body := .mul (.lit 4) (.var "n") }) := rfl
-
 /-! ### `geSubRunway` -/
 
 abbrev subRwBody (N CM RB UB AB : GExpr) : Circ :=
@@ -151,8 +144,8 @@ theorem geSubRunway_R_count_parsed (dim n cm : Nat) :
     rw [evalF_var_any]; simp [c, Ctx.lookupVar, ctxOf, natEnv]
   have lc : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.var "cm") = ((cm : ℕ) : ℂ) := fun f ↦ by
     rw [evalF_var_any]; simp [c, Ctx.lookupVar, ctxOf, natEnv]
-  have ht := app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup 63 c _ n (ln 63)
-  have hc := app_lin_value "cliffRelocAdder" 4 res_cliffRelocAdder_lookup 63 c _ n (ln 63)
+  have ht := app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ n (ln 63)
+  have hc := app_lin_value "cliffRelocAdder" 4 FormalRV.Audit.GidneyEkera2021.ResourceProof.cliffRelocAdder_lookup 63 c _ n (ln 63)
   intro key val hmem
   rw [rsSub_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
@@ -411,8 +404,8 @@ theorem geFoldOne_R_count_parsed (dim cm : Nat) :
   have l1 : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "cm") (.lit 1)) = ((cm + 1 : ℕ) :
       ℂ) :=
     fun f ↦ valN_add _ _ _ _ _ _ _ (lc f) (valN_lit _ _ _ _)
-  have ht := app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup 63 c _ _ (l1 63)
-  have hc := app_lin_value "cliffRelocAdder" 4 res_cliffRelocAdder_lookup 63 c _ _ (l1 63)
+  have ht := app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _ (l1 63)
+  have hc := app_lin_value "cliffRelocAdder" 4 FormalRV.Audit.GidneyEkera2021.ResourceProof.cliffRelocAdder_lookup 63 c _ _ (l1 63)
   intro key val hmem
   rw [rsFold1_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
@@ -435,8 +428,8 @@ theorem geUnfoldOne_R_count_parsed (dim cm : Nat) :
   have l1 : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "cm") (.lit 1)) = ((cm + 1 : ℕ) :
       ℂ) :=
     fun f ↦ valN_add _ _ _ _ _ _ _ (lc f) (valN_lit _ _ _ _)
-  have ht := app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup 63 c _ _ (l1 63)
-  have hc := app_lin_value "cliffRelocAdder" 4 res_cliffRelocAdder_lookup 63 c _ _ (l1 63)
+  have ht := app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup 63 c _ _ (l1 63)
+  have hc := app_lin_value "cliffRelocAdder" 4 FormalRV.Audit.GidneyEkera2021.ResourceProof.cliffRelocAdder_lookup 63 c _ _ (l1 63)
   intro key val hmem
   rw [rsUnfold1_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem

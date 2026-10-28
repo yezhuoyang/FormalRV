@@ -22,8 +22,7 @@ open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareDlogTables (Tables)
-open HoareUnloop3StepCells (bandWidth widthE addrBand ppBand carryBand flagBand rail0Band
-  rail1Band)
+open HoareUnloop3StepCells (bandWidth widthE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3StepLowering (flag)
 open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareLookupWriters (clearBand)
@@ -34,7 +33,7 @@ open HoareUnloop3RoundsCells (withU2)
 
 section bands
 variable (F : Nat) (ck : Ctx) (v : String → Nat) (hw : ∀ s, ck.lookupVar s = (v s : ℂ))
-  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
 include hw ha htop0
 
 theorem allE_value (fl : Nat) : SExpr.evalF l3Defs fl ck allE = ((allW v : Nat) : ℂ) :=
@@ -43,8 +42,8 @@ theorem allE_value (fl : Nat) : SExpr.evalF l3Defs fl ck allE = ((allW v : Nat) 
 
 theorem cbFsE_value (fl : Nat) :
     SExpr.evalF l3Defs fl ck cbFsE = ((cbFN (withU2 v 0) : Nat) : ℂ) := by
-  have e : cbFN (withU2 v 0) = v "cb" - CWFN v - L4WN v := by
-    show v "cb" - 0 * (2 * v "W3b" * bandWidth v) - CWFN v - L4WN v = _
+  have e : cbFN (withU2 v 0) = v "cb" - CWFN v - HoareUnloop3RecordSource.fourthWidth v := by
+    show v "cb" - 0 * (2 * v "W3b" * bandWidth v) - CWFN v - HoareUnloop3RecordSource.fourthWidth v = _
     rw [Nat.zero_mul, Nat.sub_zero]
   rw [e]
   exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "cb"))
@@ -59,7 +58,7 @@ theorem rs_bands :
     dlogFullBand.wires l3Defs (F + 1) ck = strideWires (v "dlogBase" + 1) 3 (v "W3a" * v "w3") ∧
     resWBand.wires l3Defs (F + 1) ck = strideWires (v "resBase" + 1) 3 (RWn v) ∧
     addrBand.wires l3Defs (F + 1) ck = strideWires (v "addrBase") 1 (2 * v "w3") ∧
-    ppBand.wires l3Defs (F + 1) ck = strideWires (v "ppBase") 1 (2 ^ (2 * v "w3")) ∧
+    HoareLoop3StepWriters.productBand.wires l3Defs (F + 1) ck = strideWires (v "ppBase") 1 (2 ^ (2 * v "w3")) ∧
     rail0Band.wires l3Defs (F + 1) ck = strideWires (v "helpBase") 3 (v "ell" + 1) ∧
     rail1Band.wires l3Defs (F + 1) ck = strideWires (v "helpBase" + 1) 3 (v "ell" + 1) ∧
     carryBand.wires l3Defs (F + 1) ck = strideWires (v "helpBase" + 2) 3 (v "ell" + 1) ∧
@@ -141,9 +140,9 @@ theorem rs_bands :
         ((cbFN (withU2 v 0) : Nat) : ℂ) := by
       have := cbFsE_value (ck.withVar "t" (t : ℂ)) (bindValues v "t" t) hwt
         (by simpa [bindValues] using ha)
-        (by simpa [bindValues, CWFN, L4WN, lkN, owN, swN] using htop0) F
+        (by simpa [bindValues, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN] using htop0) F
       rw [this]
-      simp [cbFN, CWFN, L4WN, lkN, owN, swN, bandWidth, bindValues, withU2]
+      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, bindValues, withU2]
     have hp := l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t") (.var "w3") (.var "W3a")
       (.var "W3b") (.var "ell") (.var "recBase") cbFsE t (v "w3") (v "W3a") (v "W3b") (v "ell")
       (v "recBase") (cbFN (withU2 v 0))
@@ -165,7 +164,7 @@ variable (T : Tables) (v : String → Nat) (p : Nat × Nat)
 
 theorem recPosW0_vals : recPosW (withU2 (valsR v p) 0) = recPosW (withU2 v 0) := by
   funext t
-  simp [recPosW, recPosN, cbFN, CWFN, L4WN, lkN, owN, swN, bandWidth, valsR, bindValues, withU2]
+  simp [recPosW, recPosN, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, valsR, bindValues, withU2]
 
 theorem recWires0_vals : recWires (withU2 (valsR v p) 0) = recWires (withU2 v 0) := by
   unfold recWires
@@ -222,7 +221,7 @@ theorem rsIn_eq_rsOut (T : Tables) (v : String → Nat) (hn : v "W3a" - 2 = 0) (
 
 section parse
 variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
   (T : Tables) (hT : T.At c) (hp1 : 1 < T.pr (v "i"))
   (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3"))
   (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)
@@ -230,11 +229,11 @@ include hv ha htop0 hT hp1 hcap hF
 
 theorem rs_vals_facts (p : Nat × Nat) :
     (∀ s, (ctxR c p).lookupVar s = (valsR v p s : ℂ)) ∧ 2 ≤ valsR v p "W3a" ∧
-    CWFN (valsR v p) + L4WN (valsR v p) ≤ valsR v p "cb" := by
+    CWFN (valsR v p) + HoareUnloop3RecordSource.fourthWidth (valsR v p) ≤ valsR v p "cb" := by
   refine ⟨ctxR_values c v hv p, ?_, ?_⟩
   · rw [valsR_ne v p "W3a" (by decide) (by decide)]; exact ha
   · have e1 : CWFN (valsR v p) = CWFN v := by simp [CWFN, lkN, owN, swN, valsR, bindValues]
-    have e2 : L4WN (valsR v p) = L4WN v := by simp [L4WN, valsR, bindValues]
+    have e2 : HoareUnloop3RecordSource.fourthWidth (valsR v p) = HoareUnloop3RecordSource.fourthWidth v := by simp [HoareUnloop3RecordSource.fourthWidth, valsR, bindValues]
     rw [e1, e2, valsR_ne v p "cb" (by decide) (by decide)]
     exact htop0
 

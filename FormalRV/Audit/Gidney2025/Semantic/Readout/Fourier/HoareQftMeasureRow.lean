@@ -42,21 +42,6 @@ open HoareQftStageContract (cellsProj_mul_of_satCells)
 
 /-! ## §1 Forgetting agrees on labels that agree off the forgotten wires -/
 
-theorem resetAt_outerOf (dim w : Nat) (hw : w < dim) (f g : Nat → Bool) (hfg : f w = g w) :
-    c_eval (resetAt dim w) (outerOf dim f g) =
-      outerOf dim (update f w false) (update g w false) := by
-  have key : ∀ (a : Nat → Bool) (b : Bool), a w = b →
-      (if b then update a w (!b) else a) = update a w false := by
-    intro a b hab
-    cases b
-    · simp only [Bool.false_eq_true, if_false]
-      rw [← hab]
-      exact (update_self a w).symm
-    · rfl
-  show c_eval (writeCell dim w w) (outerOf dim f g) = _
-  rw [writeCell_pair_channel dim w w hw hw, hfg, if_pos rfl, one_smul, key f (g w) hfg,
-    key g (g w) rfl]
-
 theorem forgetRest_outerOf_congr (dim : Nat) : ∀ (rs : List Nat) (f g f' g' : Nat → Bool),
     (∀ w ∈ rs, w < dim) → (∀ w ∈ rs, f w = g w) → (∀ w ∈ rs, f' w = g' w) →
     (∀ w, w ∉ rs → f w = f' w ∧ g w = g' w) →
@@ -68,8 +53,8 @@ theorem forgetRest_outerOf_congr (dim : Nat) : ∀ (rs : List Nat) (f g f' g' : 
     rw [hf, hg]
   | w :: t, f, g, f', g', hlt, hfg, hfg', hout => by
     rw [forgetRest_cons, forgetRest_cons,
-      resetAt_outerOf dim w (hlt w List.mem_cons_self) f g (hfg w List.mem_cons_self),
-      resetAt_outerOf dim w (hlt w List.mem_cons_self) f' g' (hfg' w List.mem_cons_self)]
+      HoareCascadeFamily.resetAt_outerOf dim w (hlt w List.mem_cons_self) f g (hfg w List.mem_cons_self),
+      HoareCascadeFamily.resetAt_outerOf dim w (hlt w List.mem_cons_self) f' g' (hfg' w List.mem_cons_self)]
     apply forgetRest_outerOf_congr dim t
     · intro w' hw'; exact hlt w' (List.mem_cons_of_mem _ hw')
     · intro w' hw'

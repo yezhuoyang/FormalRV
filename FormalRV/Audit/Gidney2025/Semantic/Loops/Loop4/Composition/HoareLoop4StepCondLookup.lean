@@ -249,7 +249,7 @@ theorem lookup2_after_addback (F : Nat) (c : Ctx) (v : String → Nat) (h : Layo
     let outputTable : Nat → Nat := fun addr ↦ xorNN (v "f" + 1) (table addr)
       (AnfFold.anfFoldN (arrAt aenv "Tanf") (v "w4") (v "f" + 1)
         (v "tOff") addr (2 ^ (v "w4")))
-    let beta : Nat → ℂ := fun z ↦ (outputTable (mxAddress v z) : ℂ)
+    let beta : Nat → ℂ := fun z ↦ (outputTable (Loop4FirstReadoutGraph.address v z) : ℂ)
     let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
     let f := labelOf (v "dim")
     let b := fun i ↦ bitWord (fun k ↦ f i (v "accBase" + (3 * k + 1))) (v "f" + 1)

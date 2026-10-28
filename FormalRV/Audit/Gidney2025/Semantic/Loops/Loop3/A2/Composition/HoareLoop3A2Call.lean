@@ -30,8 +30,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering (body body_shape command)
-open HoareLoop3A2InstantiatedLeaves (params substitution copy_lower product_lower
-  table_lower subtract_lower readout_lower release_lower back_lower)
+open HoareLoop3A2InstantiatedLeaves (substitution copy_lower product_lower table_lower subtract_lower readout_lower release_lower back_lower)
 open HoareLoop3A2InstantiatedVent (vent_lower)
 open HoareLoop3A2Family (row)
 open HoareLoop3StepValue (fuel)
@@ -75,13 +74,13 @@ theorem instantiated_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env :
     (copy_lower (G + 2) v false aenv env) (copy_lower (G + 2) v true aenv env)
 
 theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
-    (args : List GExpr) (he : args.map (fun e ↦ e.eval env aenv) = params.map v) :
+    (args : List GExpr) (he : args.map (fun e ↦ e.eval env aenv) = HoareLoop3StepCall.params.map v) :
     (elabAt candidate aenv (G + 45) env (.call "gLoop3Step" args .idM)).toBaseCom
       aenv (v "dim") env 0 = some (command v aenv) := by
   obtain ⟨d, hd, hp, hb⟩ : ∃ d, GadgetEnv.find candidate "gLoop3Step" = some d ∧
-      d.params = params ∧ d.body = body := ⟨_, rfl, rfl, rfl⟩
+      d.params = HoareLoop3StepCall.params ∧ d.body = body := ⟨_, rfl, rfl, rfl⟩
   have hl : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) =
-      params.map (fun s ↦ .lit (v s)) := by
+      HoareLoop3StepCall.params.map (fun s ↦ .lit (v s)) := by
     simpa only [List.map_map] using congrArg (List.map GExpr.lit) he
   rw [elab_call_idM candidate aenv (G + 44) env hd args rfl, hp, hb, hl]
   exact instantiated_lower G v aenv env

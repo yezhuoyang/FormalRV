@@ -90,13 +90,8 @@ theorem accOut_eq_result :
   unfold accOut HoareModAddBackChain.result HoareModAddBackChain.wrap wrapN wrapB
   rfl
 
-theorem anfFoldN_lt (tb : Nat → Nat) (a W tOff ad : Nat) :
-    ∀ A, anfFoldN tb a W tOff ad A < 2 ^ W
-  | 0 => by simp [anfFoldN]
-  | A + 1 => by simp only [anfFoldN]; exact xorNN_lt _ _ _
-
-theorem t1_lt : t1 v tanf res < 2 ^ (v "f" + 1) := anfFoldN_lt _ _ _ _ _ _
-theorem t2_lt : t2 v tanf res < 2 ^ (v "f" + 1) := anfFoldN_lt _ _ _ _ _ _
+theorem t1_lt : t1 v tanf res < 2 ^ (v "f" + 1) := WitnessTables.anfFoldN_lt _ _ _ _ _ _
+theorem t2_lt : t2 v tanf res < 2 ^ (v "f" + 1) := WitnessTables.anfFoldN_lt _ _ _ _ _ _
 
 end Values
 

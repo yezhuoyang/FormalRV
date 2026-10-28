@@ -58,7 +58,9 @@ open FormalRV.Shor.Program.Layering
 open FormalRV.QParam
 open Matrix
 open FormalRV.Shor.Program.Layering.Serial
-  (getD_modify_cases getD_modify_ne foldl_modify_size foldl_modify_mem stepSched_cliff)
+  (getD_modify_cases getD_modify_ne foldl_modify_size foldl_modify_mem stepSched_cliff
+   getD_replicate_zero getD_modify_eq le_foldl_max mem_le_foldl_max foldl_modify_notMem
+   foldl_modify_cases stepSched_toff)
 
 /-! ## §1. Layer 1 — pure structure
 
@@ -827,63 +829,9 @@ Sibling exercises in this directory state what the schedule IGNORES (Clifford-bl
 
 /-! #### The `Array` facts the ASAP scheduler runs on -/
 
-theorem getD_modify_eq (arr : Array Nat) (i v : Nat) (h : i < arr.size) :
-    (arr.modify i (fun _ => v)).getD i 0 = v := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_modify]
-  simp [Array.getElem?_eq_getElem h]
-
-theorem getD_replicate_zero (n q : Nat) : (Array.replicate n 0).getD q 0 = 0 := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_replicate]
-  split <;> rfl
-
-theorem foldl_modify_notMem (v : Nat) : ∀ (s : List Nat) (arr : Array Nat) (q : Nat),
-    q ∉ s → (s.foldl (fun a i => a.modify i (fun _ => v)) arr).getD q 0 = arr.getD q 0 := by
-  intro s
-  induction s with
-  | nil => intro arr q _; rfl
-  | cons a t ih =>
-      intro arr q hq
-      have hane : a ≠ q := by
-        intro h; subst h; exact hq (List.mem_cons_self ..)
-      rw [List.foldl_cons, ih _ q (fun hm => hq (List.mem_cons_of_mem _ hm)),
-        getD_modify_ne _ _ _ _ hane]
-
-theorem foldl_modify_cases (v : Nat) : ∀ (s : List Nat) (arr : Array Nat) (q : Nat),
-    (s.foldl (fun a i => a.modify i (fun _ => v)) arr).getD q 0 = v
-    ∨ (s.foldl (fun a i => a.modify i (fun _ => v)) arr).getD q 0 = arr.getD q 0 := by
-  intro s
-  induction s with
-  | nil => intro arr q; exact Or.inr rfl
-  | cons a t ih =>
-      intro arr q
-      rw [List.foldl_cons]
-      rcases ih (arr.modify a (fun _ => v)) q with h | h
-      · exact Or.inl h
-      · rcases getD_modify_cases arr a q v with h2 | h2
-        · exact Or.inl (h.trans h2)
-        · exact Or.inr (h.trans h2)
-
 /-! #### `foldl max` — the "latest wire" the scheduler waits on -/
 
 -- foldl_max_le: the ONE copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
-
-theorem le_foldl_max (r : Nat → Nat) : ∀ (s : List Nat) (acc : Nat),
-    acc ≤ s.foldl (fun m q => max m (r q)) acc := by
-  intro s
-  induction s with
-  | nil => intro acc; exact Nat.le_refl _
-  | cons a t ih => intro acc; exact Nat.le_trans (Nat.le_max_left acc (r a)) (ih _)
-
-theorem mem_le_foldl_max (r : Nat → Nat) : ∀ (s : List Nat) (acc q : Nat), q ∈ s →
-    r q ≤ s.foldl (fun m q => max m (r q)) acc := by
-  intro s
-  induction s with
-  | nil => intro _ q hq; exact absurd hq (by simp)
-  | cons a t ih =>
-      intro acc q hq
-      rcases List.mem_cons.mp hq with h | h
-      · subst h; exact Nat.le_trans (Nat.le_max_right acc (r q)) (le_foldl_max r t _)
-      · exact ih _ q h
 
 /-- The ready-time the scheduler reads is exactly the shared wire's, when it dominates. -/
 theorem foldl_max_eq (r : Nat → Nat) (w : Nat) (hle : ∀ q, r q ≤ r w) (s : List Nat)
@@ -892,16 +840,6 @@ theorem foldl_max_eq (r : Nat → Nat) (w : Nat) (hle : ∀ q, r q ≤ r w) (s :
     (mem_le_foldl_max r s 0 w hw)
 
 /-! #### The serialisation rule -/
-
-theorem stepSched_toff (st : SchedSt) (s : List Nat) :
-    stepSched st (true, s)
-      = { ready := s.foldl (fun a q => a.modify q
-              (fun _ => s.foldl (fun m q => max m (st.ready.getD q 0)) 0 + 1)) st.ready
-        , counts :=
-            if s.foldl (fun m q => max m (st.ready.getD q 0)) 0 + 1 ≤ st.counts.size
-            then st.counts.modify (s.foldl (fun m q => max m (st.ready.getD q 0)) 0 + 1 - 1)
-                   (· + 1)
-            else st.counts.push 1 } := rfl
 
 /-- **THE SCHEDULER INVARIANT.** Every tracked wire is at or behind the shared wire `w`, and the
     layer histogram is `w`'s ready-time ones. -/
@@ -1375,15 +1313,8 @@ end FormalRV.QParam.ExG
 #verify_clean FormalRV.QParam.ExG.nested_wires_subset
 #verify_clean FormalRV.QParam.ExG.nested_R_space
 #verify_clean FormalRV.QParam.ExG.nested_R_space_vs_count
-#verify_clean FormalRV.QParam.ExG.getD_modify_eq
-#verify_clean FormalRV.QParam.ExG.getD_replicate_zero
-#verify_clean FormalRV.QParam.ExG.foldl_modify_notMem
-#verify_clean FormalRV.QParam.ExG.foldl_modify_cases
 #verify_clean FormalRV.Core.foldl_max_le
-#verify_clean FormalRV.QParam.ExG.le_foldl_max
-#verify_clean FormalRV.QParam.ExG.mem_le_foldl_max
 #verify_clean FormalRV.QParam.ExG.foldl_max_eq
-#verify_clean FormalRV.QParam.ExG.stepSched_toff
 #verify_clean FormalRV.QParam.ExG.stepSched_serial
 #verify_clean FormalRV.QParam.ExG.foldl_stepSched_serial
 #verify_clean FormalRV.QParam.ExG.layerWidthsOf_serial

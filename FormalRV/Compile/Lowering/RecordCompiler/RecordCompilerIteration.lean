@@ -5,7 +5,7 @@ import FormalRV.Compile.Lowering.RecordCompiler.RecordCompilerCertificate
 
 This module gives loop reentry and iteration for a compositional receipt, independent of which recursive
 compiler constructed its body: `correct`, `step` and `histories` take the exact histories and effects from
-that body receipt. `tree`, `program` and `decoding` give the retained loop syntax and decoding, and
+that body receipt. `tree`, `RecordContextLoopExecution.program` and `decoding` give the retained loop syntax and decoding, and
 `source_range` its source replay.
 -/
 
@@ -205,16 +205,12 @@ def tree (d : Receipt cfg scope offset above depth gadgets decls serial before s
   .seq (GuardedTargetExecution.sequence ((List.range (env.eval hi - env.eval lo)).map
     (fun i ↦ d.tree (environment env binder (env.eval lo) i)))) .skip
 
-def program (instructions : List FormalRV.QParamQEC.Syntax.Prog) (binder : String)
-    (lo hi : FormalRV.QEC.Parametric.IdxExpr) : FormalRV.QParamQEC.Syntax.Prog :=
-  .forRange binder lo hi (ScopedControlLowering.pack instructions)
-
 noncomputable def decoding
     (d : Receipt cfg scope offset above depth sourceGadgets decls serial before source output)
     (env : Environment) (binder : String) (lo hi : FormalRV.QEC.Parametric.IdxExpr)
     (gadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) :
     TargetComposition.Derivation gadgets (d.budget + 2) fuel (RelocatedSurgerySyntax.context env)
-      [program output.instructions binder lo hi] (tree d env binder lo hi) := by
+      [RecordContextLoopExecution.program output.instructions binder lo hi] (tree d env binder lo hi) := by
   apply TargetComposition.Derivation.range
     (fun i ↦ d.tree (environment env binder (env.eval lo) i))
   · intro i inside

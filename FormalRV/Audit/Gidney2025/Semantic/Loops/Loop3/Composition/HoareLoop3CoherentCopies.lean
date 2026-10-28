@@ -98,7 +98,7 @@ theorem copied_address (v : String → Nat) (h : StepLayout v) (f : Nat → Bool
       (HoareLoop3Address.copied v x y a).testBit i := by
   intro i hi
   rw [HoareLoop3Address.copied, testBit_xorNN _ _ _ _ hi,
-    HoareLoop3Address.packed, Nat.add_comm y, Nat.testBit_two_pow_mul_add x hy i]
+    HoareCascadeFamily.packed, Nat.add_comm y, Nat.testBit_two_pow_mul_add x hy i]
   by_cases hlo : i < v "w3"
   · have hc := copied_at v h false f i hlo
     change copied v f (v "addrBase" + i) =

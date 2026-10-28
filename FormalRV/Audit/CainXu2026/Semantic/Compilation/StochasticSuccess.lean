@@ -116,13 +116,13 @@ theorem success_probability_printed
     hD hA hR hM f F' sites r hfit hsites hrec
   -- the ideal run, at zero rates, meets the printed row
   have hrs0 : (⟨0, 0, 0⟩ : LocRates).Nonneg := ⟨le_rfl, le_rfl, le_rfl⟩
-  have hrow0 : LocatedRow cxRow cxRow_defs (F + 6) (zeroCtx F c) (v "dim") D
+  have hrow0 : NoisyRow cxRow cxRow_defs (F + 6) (zeroCtx F c) (v "dim") D
       (pool ma mb (mb + r)) cxRow_traceNormError (c_eval actual) :=
     hrow ⟨0, 0, 0⟩ hrs0 0 (c_eval actual) (locatedGround_ideal hrs0 hden hok).1
   have hagree := withLoc_agree c 0 0 0 (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nL)
     (SExpr.evalF cxNoise.defs (F + 6) c cxNoise.nT) ((0 : Nat) : ℂ)
   have hsucc := success_probability hrow0 ρ hvρ ha hcl
-  have hL0 : (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) lsumE).re = 0 :=
+  have hL0 : (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) SpecText.programLterm).re = 0 :=
     lsumE_zero cxRow_defs (F + 6) c _ _ _
   rw [hL0, sub_zero] at hsucc
   rw [evalF_sub_any, Complex.sub_re]

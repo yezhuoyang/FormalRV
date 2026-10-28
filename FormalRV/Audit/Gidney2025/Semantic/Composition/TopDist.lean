@@ -40,7 +40,7 @@ def goodM (u : String → Nat) (M : Nat) : Prop :=
 
 /-- the weight of the readout words `M`: the trace of branch `M`'s family -/
 noncomputable def topDist (T : Tables) (u : String → Nat) (M : Nat) : ℝ :=
-  (Matrix.trace (superOf (u "dim") (S2 u) (amp6 T u M) (lab6 T u M))).re
+  (Matrix.trace (superOf (u "dim") (PrimesFramed.SxQ u) (amp6 T u M) (lab6 T u M))).re
 
 /-- the top's output state -/
 noncomputable def ρ6 (u : String → Nat) (CA CM CP C1 C2 : BaseCom (u "dim")) :
@@ -122,7 +122,7 @@ include N hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2 I2
 /-- the trace of the output's branch `M` is the weight `topDist T u M` -/
 theorem branch_trace_of (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     Matrix.trace (keyBranch (u "dim") (W6 u) M (ρ6 u CA CM CP C1 C2)) =
-      Matrix.trace (superOf (u "dim") (S2 u) (amp6 T u M) (lab6 T u M)) := by
+      Matrix.trace (superOf (u "dim") (PrimesFramed.SxQ u) (amp6 T u M) (lab6 T u M)) := by
   have I := chain_inv_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP
     F1 c1 hc1 hrow1 F2 c2 hc2 hrow2 I2
   have hed := N.expDlog; have hda := N.dlogAcc; have har := N.accRes
@@ -188,7 +188,7 @@ include hu hTab N hra hrowA hvM hblockM hvP hblockP hc1 hrow1 hc2 hrow2
 /-- the trace of the output's branch `M` is the weight `topDist T u M` -/
 theorem branch_trace (M : Nat) (hM : M < 2 ^ (u "mx" + u "my")) :
     Matrix.trace (keyBranch (u "dim") (W6 u) M (ρ6 u CA CM CP C1 C2)) =
-      Matrix.trace (superOf (u "dim") (S2 u) (amp6 T u M) (lab6 T u M)) :=
+      Matrix.trace (superOf (u "dim") (PrimesFramed.SxQ u) (amp6 T u M) (lab6 T u M)) :=
   branch_trace_of T u N CA CM CP C1 C2 FM cM hvM hblockM FP cP hvP hblockP F1 c1 hc1 hrow1 F2 c2 hc2
     hrow2 (start_inv F c T u hu hTab N CA hra hrowA) M hM
 

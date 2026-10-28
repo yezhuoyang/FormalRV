@@ -1,3 +1,4 @@
+import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
 import FormalRV.QParamSpec.Basis.Coset.CosetReadout
 import FormalRV.Verifier.ProofGate
@@ -637,16 +638,6 @@ theorem giqft_post_basis (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA dimv zv
         (expWire + numMults * wExp) (dimv - (expWire + numMults * wExp)) av
         (zv / 2 ^ (expWire + numMults * wExp)) (Or.inl (by omega)) _]
 
-/-- the maintained Σ meaning, as a finite-set sum (the shared `FiniteFamilyWriter.sum_toVec`,
-    restated here to keep this file's import closure unchanged). -/
-theorem giqft_sum_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String)
-    (bound : SExpr) (body : Ket) (n : Nat)
-    (hn : SExpr.evalF de fuel c bound = (n : ℂ)) :
-    Ket.toVec de fuel c dim (.sum v bound body) =
-      ∑ i ∈ Finset.range n, Ket.toVec de fuel (c.withVar v (i : ℂ)) dim body := by
-  rw [toVec_sum, valN_toN hn, finset_range_sum_eq_list]
-  simp only [List.bind_eq_flatMap, List.pure_def, map_flatMap_singleton]
-
 /-- the `assumes` family: every spectator assignment and every exponent word, with the source
     amplitude. -/
 theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
@@ -657,7 +648,7 @@ theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
           c.lookupAmp "α" (z + 2 ^ dimv * e) •
             f_to_vec dimv (writeBits (strideWires expWire 1 (numMults * wExp)) e
               (giqftBg dimv expWire (numMults * wExp) z)) := by
-  rw [giqftPreKet, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
+  rw [giqftPreKet, QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
         (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
@@ -666,7 +657,7 @@ theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
       (by decide) (by decide) (by decide) (by decide)
   have hd1 : (c.withVar "z" ((z : Nat) : ℂ)).lookupVar "dim" = ((dimv : Nat) : ℂ) := by
     rw [iqr_lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
-  rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
+  rw [QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
         (valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
           (giqft_eval_NT (F + 2) _ wExp expWire numMults nA hP1))]
   apply Finset.sum_congr rfl
@@ -718,7 +709,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
               • f_to_vec dimv (writeBits (strideWires (expWire + nA) 1 (numMults * wExp - nA)) b
                   (writeBits (strideWires expWire 1 nA) a
                     (giqftBg dimv expWire (numMults * wExp) z))) := by
-  rw [giqftPostKet, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
+  rw [giqftPostKet, QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
         (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
@@ -727,7 +718,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
       (by decide) (by decide) (by decide) (by decide)
   have hd1 : (c.withVar "z" ((z : Nat) : ℂ)).lookupVar "dim" = ((dimv : Nat) : ℂ) := by
     rw [iqr_lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
-  rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
+  rw [QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
         (valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
           (giqft_eval_NT (F + 2) _ wExp expWire numMults nA hP1))]
   apply Finset.sum_congr rfl
@@ -738,7 +729,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
       (by decide) (by decide) (by decide) (by decide)
   have hd2 : c2.lookupVar "dim" = ((dimv : Nat) : ℂ) := by
     rw [hc2, iqr_lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
-  rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ nA)
+  rw [QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ nA)
         (valN_pow _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hP2.ln)),
       Finset.smul_sum]
   apply Finset.sum_congr rfl
@@ -747,7 +738,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
   have hP3 : GIQFTParamsAt c3 wExp expWire numMults nA :=
     GIQFTParamsAt.withVar _ wExp expWire numMults nA hP2 "a" _
       (by decide) (by decide) (by decide) (by decide)
-  rw [giqft_sum_toVec _ _ _ _ _ _ _
+  rw [QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _
         (2 ^ (numMults * wExp - nA))
         (valN_pow _ _ _ _ _ 2 (numMults * wExp - nA) (valN_lit _ _ _ _)
           (giqft_eval_NB (F + 2) _ wExp expWire numMults nA hP3 hle)),
@@ -880,7 +871,6 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_wires_post
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_pre_basis
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_post_basis
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_sum_toVec
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_pre_toVec
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_post_toVec
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_ladders_over

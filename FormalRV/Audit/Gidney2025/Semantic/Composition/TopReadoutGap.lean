@@ -170,7 +170,7 @@ noncomputable def psiW (u : String → Nat) (e : Nat × Nat → Nat) (e0 x1 x2 :
 /-- a class sum of the masked state, by the two data words -/
 theorem class_sum_eq (u : String → Nat) (hxy : u "mx" + u "my" = u "m") (e : Nat × Nat → Nat)
     (e0 : Nat) (K1 K2 : ℕ → ℕ → ℂ) (r1 r2 : ℕ) :
-    ∑ x ∈ (S2 u).filter (fun x => e x = e0),
+    ∑ x ∈ (PrimesFramed.SxQ u).filter (fun x => e x = e0),
         c0 u * K1 r1 (x.1 % 2 ^ u "mx") * K2 r2 (x.1 / 2 ^ u "mx") =
       ∑ x1 ∈ Finset.range (2 ^ u "mx"), ∑ x2 ∈ Finset.range (2 ^ u "my"),
         K1 r1 x1 * K2 r2 x2 * psiW u e e0 x1 x2 := by
@@ -309,12 +309,12 @@ theorem labK_rec (r1 r2 y e k : Nat) (hk : k < u "f" + 1) :
 branch of the readout words `M` is the sum, over the accumulator words `e0`, of the squared class
 sums of the members' weights through the two readout kernels. -/
 theorem wordVec_normSq_classes (e : Nat × Nat → Nat) (T : Nat) (hT : T ≤ 2 ^ (u "f" + 1))
-    (he : ∀ x ∈ S2 u, e x < T) (M : Nat) :
+    (he : ∀ x ∈ PrimesFramed.SxQ u, e x < T) (M : Nat) :
     ∑ i, Complex.normSq (wordVec u e M i 0) =
-      ∑ e0 ∈ Finset.range T, Complex.normSq (∑ x ∈ (S2 u).filter (fun x => e x = e0),
+      ∑ e0 ∈ Finset.range T, Complex.normSq (∑ x ∈ (PrimesFramed.SxQ u).filter (fun x => e x = e0),
         c0 u * kern (u "mx") (stageC (Q1 u)) (M % 2 ^ u "mx") (x.1 % 2 ^ u "mx") *
           kern (u "my") (stageC (Q2 u)) (M / 2 ^ u "mx") (x.1 / 2 ^ u "mx")) := by
-  have hiff : ∀ x ∈ S2 u, ∀ x' ∈ S2 u,
+  have hiff : ∀ x ∈ PrimesFramed.SxQ u, ∀ x' ∈ PrimesFramed.SxQ u,
       (∀ q < u "dim", labK u (fun x => L2 u x.1 (e x)) M x q =
         labK u (fun x => L2 u x.1 (e x)) M x' q) ↔ e x = e x' := by
     intro x hx x' hx'
@@ -339,7 +339,7 @@ theorem wordVec_normSq_classes (e : Nat × Nat → Nat) (T : Nat) (hT : T ≤ 2 
           (mzOut (vM u) (L2 u x'.1 (e x')))) q
       rw [h]
       exact labK_congr u N _ _ x.1 x'.1 (e x') q hq
-  have hfam := sum_normSq_fam_classes (u "dim") (S2 u)
+  have hfam := sum_normSq_fam_classes (u "dim") (PrimesFramed.SxQ u)
     (ampK u (fun _ => c0 u) (fun x => L2 u x.1 (e x)) M)
     (labK u (fun x => L2 u x.1 (e x)) M) e T he hiff
   refine hfam.trans ?_
@@ -353,7 +353,7 @@ theorem wordVec_normSq_classes (e : Nat × Nat → Nat) (T : Nat) (hT : T ≤ 2 
 
 /-- the mass of a word under the program's readout, by classes -/
 theorem wordMassOn_eq_class (e : Nat × Nat → Nat) (T : Nat) (hT : T ≤ 2 ^ (u "f" + 1))
-    (he : ∀ x ∈ S2 u, e x < T) (good : Nat → Prop) :
+    (he : ∀ x ∈ PrimesFramed.SxQ u, e x < T) (good : Nat → Prop) :
     wordMassOn good u e = ∑ M ∈ Finset.range (2 ^ u "mx" * 2 ^ u "my"), if good M then
       ∑ e0 ∈ Finset.range T, Complex.normSq (classAmp (u "mx") (u "my")
         (kern (u "mx") (stageC (Q1 u))) (kern (u "my") (stageC (Q2 u))) (psiW u e) (M, e0))
@@ -383,7 +383,7 @@ theorem maskedIdealMassOn_eq_class (good : Nat → Prop) :
     have hC : classAmp (u "mx") (u "my") (fourierK (u "mx")) (fourierK (u "my"))
         (psiW u (eI u)) (M, e0) =
         c0 u / ((Real.sqrt ((2 : ℝ) ^ u "mx") : ℂ) * (Real.sqrt ((2 : ℝ) ^ u "my") : ℂ)) *
-          ∑ x ∈ (S2 u).filter (fun x => eI u x = e0), kappa u x.1 M := by
+          ∑ x ∈ (PrimesFramed.SxQ u).filter (fun x => eI u x = e0), kappa u x.1 M := by
       show ∑ x1 ∈ Finset.range (2 ^ u "mx"), ∑ x2 ∈ Finset.range (2 ^ u "my"),
         fourierK (u "mx") (M % 2 ^ u "mx") x1 * fourierK (u "my") (M / 2 ^ u "mx") x2 *
           psiW u (eI u) e0 x1 x2 = _

@@ -171,14 +171,14 @@ theorem synth_acc (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg : Pla
       · obtain ⟨o1, b1, a1, s1, ⟨F1, hs1⟩, hc1, hb1, hr1, ⟨Q1, hq1⟩, hg1⟩ := hrun st bb am hst
         obtain ⟨o2, b2, a2, s2, ⟨F2, hs2⟩, hc2, hb2, hr2, ⟨Q2, hq2⟩, hg2⟩ := hrest s1 b1 a1 hc1
         refine ⟨o1 ++ o2, b2, a2, s2, ⟨max F1 F2, fun F hF ↦ ?_⟩, hc2, by omega, by omega,
-          ⟨_, allocated_append hq1 hq2⟩, fun hB hR ↦ ?_⟩
+          ⟨_, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ hq1 hq2⟩, fun hB hR ↦ ?_⟩
         · simpa using scopeL_append genv F [body] bodies _ _ _ _ _ _ _ _
             (hs1 F (le_of_max_le_left hF)) (hs2 F (le_of_max_le_right hF))
         · obtain ⟨P1, e1, he1, ha1, hcap1⟩ := hg1 (by omega) (by omega)
           obtain ⟨P2, e2, he2, ha2, hcap2⟩ := hg2 hB hR
           have hε : e1 + e2 ≤ ((r :: rs).map (fun r ↦ eps (groundReq env ae r))).sum := by
             simp only [List.map_cons, List.sum_cons]; linarith
-          refine ⟨Com.useq P1 P2, e1 + e2, hε, allocated_append ha1 ha2,
+          refine ⟨Com.useq P1 P2, e1 + e2, hε, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ ha1 ha2,
             (hcap1.seq hcap2).ideal_congr (fun ρ ↦ ?_)⟩
           rw [show r :: rs = [r] ++ rs from rfl, idealRotations_append]
           simp only [Function.comp_apply, ideal_groundReq]

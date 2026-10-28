@@ -120,7 +120,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
   have hmod : v "modulus" ≤ 2 ^ v "ell" := by omega
   change SProp'.holds l3Defs fl c (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb"))
     at htop
-  have htopN : v "top" + CWFN v + L4WN v ≤ v "cb" :=
+  have htopN : v "top" + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb" :=
     le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "top")
       (cwfE_value fl c v hv hW3a)) (l4wE_value fl c v hv)) (vv "cb") htop
   -- the trips
@@ -180,8 +180,8 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       · have := (vals k hk addr ha).2
         simpa [tBk, trip] using this
     have htopT : trip v u2 "top" + trip v u2 "u2" * (2 * trip v u2 "W3b" *
-        bandWidth (trip v u2)) + CWFN (trip v u2) + L4WN (trip v u2) ≤ trip v u2 "cb" := by
-      change v "top" + u2 * (2 * v "W3b" * bandWidth v) + CWFN v + L4WN v ≤
+        bandWidth (trip v u2)) + CWFN (trip v u2) + HoareUnloop3RecordSource.fourthWidth (trip v u2) ≤ trip v u2 "cb" := by
+      change v "top" + u2 * (2 * v "W3b" * bandWidth v) + CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤
         v "cb" + u2 * (2 * v "W3b" * bandWidth v)
       omega
     have hdl : trip v u2 "dlogBase" + 3 * (trip v u2 "W3a" * trip v u2 "w3") ≤

@@ -1,3 +1,4 @@
+import FormalRV.QEC.GF2Witness
 import FormalRV.PPM.Rules.PPMUpdateInvariants
 import FormalRV.QEC.LatticeSurgery.LDPCSurgery
 
@@ -97,18 +98,6 @@ def selectedXProduct (sel : List Bool) (mat : BoolMat) : PauliString :=
       | _        => (xRow row).mul acc
 
 /-! ## Length bookkeeping for `row_combination` -/
-
-/-- Componentwise XOR truncates to the shorter operand, so its length is
-    the `min` of the two input lengths.  Needed below to discharge the
-    `length`-equality side condition of `zipmap_pmul_xBit`. -/
-theorem vec_xor_length (a b : BoolVec) :
-    (vec_xor a b).length = min a.length b.length := by
-  induction a generalizing b with
-  | nil => simp [vec_xor]
-  | cons x xs ih =>
-    cases b with
-    | nil => simp [vec_xor]
-    | cons y ys => simp [vec_xor, ih ys]
 
 /-- A `row_combination` over a rectangular matrix (every row of length
     `n`) is either empty (no rows selected, or empty selection/matrix)

@@ -55,13 +55,6 @@ def shape_append : ∀ (A B : List QParamPPMAST),
       rw [List.cons_append, hne]
       exact .trans (.assoc _ _ _) (.app (.refl a) ih)
 
-theorem allocated_append {cfg : Placement} {s0 s1 s2 : ACursor} {ae : ArrEnv} {dim : Nat}
-    {env : VarEnv} {A B : List QParamPPMAST} {P Q : BaseCom dim}
-    (ha : AllocatedAs cfg s0 s1 ae dim env (QParamPPMAST.seqAll A) P)
-    (hb : AllocatedAs cfg s1 s2 ae dim env (QParamPPMAST.seqAll B) Q) :
-    AllocatedAs cfg s0 s2 ae dim env (QParamPPMAST.seqAll (A ++ B)) (Com.useq P Q) :=
-  (shape_append A B).allocated (ha.app hb)
-
 variable {gs : GadgetEnv} {cfg : Placement} {ae : ArrEnv} {dim : Nat} {env : VarEnv}
 variable {off D M : Nat}
 
@@ -76,7 +69,7 @@ theorem GP.seq {s0 s1 s2 : ACursor} {a b c : Nat} {x y : Circ} {T1 T2 : List QPa
     (h2 : GP gs cfg s1 s2 ae dim env off D M b c y T2 P2 S2 e2) :
     GP gs cfg s0 s2 ae dim env off D M a c (.seq x y) (T1 ++ T2) (Com.useq P1 P2)
       (Com.useq S1 S2) (e1 + e2) :=
-  ⟨h1.source.seq h2.source, allocated_append h1.allocated h2.allocated,
+  ⟨h1.source.seq h2.source, QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ h1.allocated h2.allocated,
     (h1.region.seq h2.region).ideal_congr (c_eval_useq_fn S1 S2)⟩
 
 /-- `skip`. -/
@@ -165,7 +158,7 @@ theorem TChain.fold {T : Nat → List QParamPPMAST}
   | nil s r => intro _ _ A _ _ _ ha hc; simpa using And.intro ha hc
   | @cons s0' s1' s2' r0' r1' r2' k ks alloc region tail ih =>
       intro s0 r0 A Cp Cs e0 ha hc
-      have := ih (allocated_append ha alloc)
+      have := ih (QParamSpecPPM.ContextualAllocation.AllocatedAs.seqAll_append _ _ ha alloc)
         ((hc.seq region).ideal_congr (c_eval_useq_fn Cs (S k)))
       simpa [List.flatMap_cons, List.append_assoc, add_assoc] using this
 

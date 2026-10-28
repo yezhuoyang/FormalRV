@@ -225,7 +225,7 @@ theorem maSum_value (F : Nat) (c : Ctx) (ps : String) (hps : ps ≠ "k")
     le_trans (Nat.mul_le_mul_right wm (by omega)) hnw
   have hvw := vwWidth_value (F + 2) ck _ _ _ b g p hb hg (xs _ _ (u _ (by decide) _ hbv) _)
     (xs _ _ (u _ (by decide) _ hgv) _) (xs _ _ (u _ (by decide) _ hpv) _)
-  have hmin := valN_min _ _ _ _ _ _ _ (xs _ _ (u _ (by decide) _ hwm) _)
+  have hmin := FormalRV.Audit.Gidney2025.ResourceProof.evalF_min_nat _ _ _ _ _ _ _ (xs _ _ (u _ (by decide) _ hwm) _)
     (valN_sub _ _ _ _ _ _ _ hvw (valN_mul _ _ _ _ _ _ _ (xs _ _ lk _)
       (xs _ _ (u _ (by decide) _ hwm) _)) hk')
   have hcl : SExpr.evalF ResourceProof.geDefs (F + 6) ck (.app "cliffLookupAdd" [.add (.var "wExp")
@@ -289,7 +289,7 @@ theorem foldPair_values (F : Nat) (c : Ctx) (b g p : Nat) (hb : 0 < b) (hg : 0 <
     unfold tfpBody
     exact valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
       (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) c1 b g hg lb lg) (valN_lit _ _ _ _) hP1))
-      (app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup (F + 2) c1 _ _
+      (app_lin_value "toffRelocAdder" 2 FormalRV.Audit.GidneyEkera2021.ResourceProof.toffRelocAdder_lookup (F + 2) c1 _ _
         (valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (lp _) (lg _) hgp) (valN_lit _ _ _ _)))
   · rw [evalF_app_any ResourceProof.geDefs (F + 3) c _ _ _ _ res_cliffFoldPair_lookup]
     simp only [List.map_cons, List.map_nil, valN_var _ _ _ _ _ hbv, valN_var _ _ _ _ _ hgv,

@@ -87,7 +87,7 @@ theorem mem_bandB (v : String → Nat) (ms w : Nat) :
 /-! ### Maps and phases -/
 
 /-- The vent's record cells. -/
-def LVc (v : String → Nat) (R : Nat) : List (Nat × Bool) := wc (ventBase v) (v "ell" + 1) R
+def LVc (v : String → Nat) (R : Nat) : List (Nat × Bool) := QParamSpec.Hoare.wordBandCells (ventBase v) (v "ell" + 1) R
 
 /-- HalfA's exit map. -/
 noncomputable def piA (v : String → Nat) (tanf : Nat → Nat) (f : Nat → Bool) : Nat → Bool :=

@@ -225,7 +225,7 @@ theorem selectedSignedProduct_ops (n : Nat) :
             rw [hrc] at ihe
             have hrow : row.length = n := hmat row List.mem_cons_self
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
             -- The accumulator's `.ops` is `(c::cs).map xBit`, hence nonempty.
@@ -288,7 +288,7 @@ theorem parity_false_of_combo_nil (n : Nat) (hn : 0 < n) :
             rw [hrc] at hcombo
             simp only at hcombo
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hvx : (vec_xor row (c :: cs)).length = n := by
               rw [vec_xor_length, hrow, hcs]; omega
@@ -353,7 +353,7 @@ theorem selectedSignedProduct_eq (n : Nat) (hn : 0 < n) :
             rw [hacc]
             have hrow : row.length = n := hmat row List.mem_cons_self
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
             -- Replace the accumulator by its IH normal form, then combine.
@@ -723,7 +723,7 @@ theorem selectedZProduct_ops (n : Nat) :
           rw [hrc] at ihe
           have hrow : row.length = n := hmat row List.mem_cons_self
           have hcs : (c :: cs).length = n := by
-            have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+            have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
             rw [hrc] at this; exact this
           have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
           rw [ihe]
@@ -894,7 +894,7 @@ theorem selectedSignedZProduct_ops (n : Nat) :
             rw [hrc] at ihe
             have hrow : row.length = n := hmat row List.mem_cons_self
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
             have hacc : (selectedSignedZProduct ts tm ss).ops = (c :: cs).map zBit := by
@@ -951,7 +951,7 @@ theorem parity_false_of_combo_nil_Z (n : Nat) (hn : 0 < n) :
             rw [hrc] at hcombo
             simp only at hcombo
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hvx : (vec_xor row (c :: cs)).length = n := by
               rw [vec_xor_length, hrow, hcs]; omega
@@ -1008,7 +1008,7 @@ theorem selectedSignedZProduct_eq (n : Nat) (hn : 0 < n) :
             rw [hacc]
             have hrow : row.length = n := hmat row List.mem_cons_self
             have hcs : (c :: cs).length = n := by
-              have := (row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
+              have := (SurgeryReadout.row_combination_length n ts tm htm).resolve_left (by rw [hrc]; simp)
               rw [hrc] at this; exact this
             have hlen : row.length = (c :: cs).length := by rw [hrow, hcs]
             show (signedZRow sgn row).mul (selectedSignedZProduct ts tm ss)

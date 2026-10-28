@@ -8,8 +8,9 @@ import FormalRV.QEC.GF2Rank
 On the `d × d` data grid of `rotatedSurface d`, this module defines the logical X̄ as X on column 0
 (`logicalXSupp`, `logicalX`) and the logical Z̄ as Z on row 0 (`logicalZSupp`, `logicalZ`), and the
 validity predicates `isXLogical` and `isZLogical`: commuting with every opposite-type check and
-lying outside the row space of the same-type checks. Validity is checked at `d = 3` by `decide`
-and at `d = 5, 7, 27` by `native_decide` (`logicalX27_valid`, `logicalZ27_valid`), and
+lying outside the row space of the same-type checks. Validity is checked at `d = 3`, and for X̄ at
+`d = 5, 7`, by kernel `decide`, and otherwise at `d = 5, 7, 27` by `native_decide`
+(`logicalX27_valid`, `logicalZ27_valid`), and
 `logicalXZ27_anticommute` shows the two operators anticommute, so they form a logical pair.
 -/
 
@@ -56,9 +57,11 @@ def isZLogical (d : Nat) (v : BoolVec) : Bool :=
 
 theorem logicalX3_valid : isXLogical 3 (logicalX 3) = true := by decide
 theorem logicalZ3_valid : isZLogical 3 (logicalZ 3) = true := by decide
-theorem logicalX5_valid : isXLogical 5 (logicalX 5) = true := by native_decide
+set_option maxRecDepth 40000 in
+theorem logicalX5_valid : isXLogical 5 (logicalX 5) = true := by decide
 theorem logicalZ5_valid : isZLogical 5 (logicalZ 5) = true := by native_decide
-theorem logicalX7_valid : isXLogical 7 (logicalX 7) = true := by native_decide
+set_option maxRecDepth 40000 in
+theorem logicalX7_valid : isXLogical 7 (logicalX 7) = true := by decide
 theorem logicalZ7_valid : isZLogical 7 (logicalZ 7) = true := by native_decide
 
 /-- **X̄ of the GE2021 distance-27 patch is a valid logical operator.** -/

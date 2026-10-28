@@ -28,8 +28,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec.DefCongr (evalF_defEnv_congr)
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs giqft_sum_toVec
-  hadamards_lower)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs hadamards_lower)
 open FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows (amplitudeOver amplitudeOver_eval)
 open GEWordContract
 open Matrix
@@ -55,11 +54,11 @@ theorem fullKet2_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
     Ket.toVec de fuel c dim (.sum "z" ((SExpr.lit 2).pow (.var "dim")) (fullKet2Body v N A E)) =
       ∑ z ∈ Finset.range (2 ^ dim),
         c.lookupAmp "α" z • (s • ∑ j ∈ Finset.range (2 ^ m), word dim (e z j)) := by
-  rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dim)
+  rw [FormalRV.QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ dim)
     (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
-  rw [fullKet2Body, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ m)
+  rw [fullKet2Body, FormalRV.QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ m)
       (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (hN z)),
     Finset.smul_sum, Finset.smul_sum]
   apply Finset.sum_congr rfl

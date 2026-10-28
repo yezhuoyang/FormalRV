@@ -26,8 +26,7 @@ open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 open HoareLoop3Values (lookup3c_app_value)
 open HoareLoop3Outer (outer_app_value)
-open HoareUnloop3StepCells (bandWidth relW addrBand ppBand carryBand flagBand rail0Band
-  rail1Band)
+open HoareUnloop3StepCells (bandWidth relW addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3StepLowering (flag)
 open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareLookupWriters (clearBand)
@@ -48,7 +47,7 @@ theorem relE_value :
     (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")) (vv "w3") h1.le)
     (valN_lit _ _ _ 1) (by omega))
 
-theorem topEndE_value (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb") :
+theorem topEndE_value (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb") :
     SExpr.evalF l3Defs fl ck topEndE = ((v "cb" + topW v : Nat) : ℂ) := by
   have e : v "cb" + topW v = v "cb" + allW v + 2 * v "ell" + 2 + 2 * relW v := by
     unfold topW; ring
@@ -113,7 +112,7 @@ theorem py_value (G : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupV
 
 section bands
 variable (F : Nat) (ck : Ctx) (v : String → Nat) (hw : ∀ s, ck.lookupVar s = (v s : ℂ))
-  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
 include hw ha htop0
 
 theorem tp_bands :
@@ -151,7 +150,7 @@ end tvals
 
 section parse
 variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+  (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
   (T : Tables) (hT : T.At c) (hp1 : 1 < T.pr (v "i"))
   (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3"))
   (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)

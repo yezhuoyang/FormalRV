@@ -23,9 +23,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareOnePrimeCoherent (famCol famCol_single)
-open HoareUnloop3Coherent (draftTop tpInKet tpOutKet tpOutW tpIn tpOut S0R ctxR valsR valsR_ne
-  sgnS tpFuel rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires0_vals rd_fam_mem
-  CWFN L4WN l3Defs)
+open HoareUnloop3Coherent (draftTop tpInKet tpOutKet tpOutW tpIn tpOut S0R ctxR valsR valsR_ne sgnS tpFuel rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires0_vals rd_fam_mem CWFN l3Defs)
 open HoareUnloop3StepCells (bandWidth relW)
 open HoareUnloop3StepLowering (flag)
 open HoareLoop4LawNumeric (bindValues)
@@ -53,7 +51,7 @@ theorem family_pairK (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (ctx : (Nat 
   exact h
 
 section wires
-variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb")
+variable (F : Nat) (v : String → Nat) (ha : 2 ≤ v "W3a") (htop0 : CWFN v + HoareUnloop3RecordSource.fourthWidth v ≤ v "cb")
   (T : Tables) (hp1 : 1 < T.pr (v "i"))
   (hcap : T.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3")) (hF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ F)
 include ha htop0 hp1 hcap hF
@@ -117,7 +115,7 @@ theorem u3_pair (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : 
     (arrAt aenv "Tanf") tb (hva 0) (fun n ↦ ht n) (fun n ↦ hb n) T hT (hr 0)
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18⟩ :=
     HoareUnloop3Coherent.top_all w _ tb N
-  have htop0 : CWFN w + L4WN w ≤ w "cb" := by have := N.rs.top; omega
+  have htop0 : CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" := by have := N.rs.top; omega
   have hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3") :=
     le_trans N.rs.p_le (Nat.pow_le_pow_right (by norm_num) N.rs.ell_le)
   have hp1 : 1 < T.pr (w "i") := by have := N.rs.p_two; omega

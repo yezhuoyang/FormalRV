@@ -118,15 +118,15 @@ theorem success_probability_printed
     f F' sites r hfit hsites hrec
   -- the ideal run, at zero rates, meets the printed row
   have hrs0 : (⟨0, 0, 0⟩ : LocRates).Nonneg := ⟨le_rfl, le_rfl, le_rfl⟩
-  have hrow0 : LocatedRow g25Row g25Row_defs (topFuel F u) (zeroCtx F u c) (u "dim") D
+  have hrow0 : NoisyRow g25Row g25Row_defs (topFuel F u) (zeroCtx F u c) (u "dim") D
       (pool ma mb (mb + r)) g25Row_traceNormError (c_eval actual) :=
     hrow ⟨0, 0, 0⟩ hrs0 0 (c_eval actual) (locatedGround_ideal hrs0 hden hok).1
   have h2 := (hrow0.2.2 ρ hvρ ha hcl).2
   rw [row_clauses.2.2.2.2, t_outcomes] at h2
   simp only [widen, widenCmp, outcomesHolds, CmpOp.relR] at h2
-  have hL0 : (SExpr.evalF g25Row_defs (topFuel F u) (zeroCtx F u c) lsumE).re = 0 :=
+  have hL0 : (SExpr.evalF g25Row_defs (topFuel F u) (zeroCtx F u c) SpecText.programLterm).re = 0 :=
     lsumE_zero g25Row_defs (topFuel F u) c _ _ _
-  rw [evalF_sub_any (b := lsumE), Complex.sub_re, hL0, sub_zero] at h2
+  rw [evalF_sub_any (b := SpecText.programLterm), Complex.sub_re, hL0, sub_zero] at h2
   have hsucc := h2
   -- the event is read on a record window inside the device
   have N0 := top_num _ c u hu hreq'

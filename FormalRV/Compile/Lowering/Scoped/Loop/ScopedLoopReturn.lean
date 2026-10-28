@@ -227,7 +227,7 @@ theorem body_reservation (env : Environment) (caller body : State) (depth above 
   have bound := (certificate.bounds (fun name ↦ (env.vars.lookup name).getD 0) env.arrays
     (env.eval lo + i) (by change env.eval lo ≤ env.eval lo + i; omega)
     (by change env.eval lo + i < env.eval hi; omega)).2
-  rw [← LoopBodySlots.bind_eval] at bound
+  rw [← CallBinderSubstitution.bound_eval] at bound
   change (EnvironmentTransport.bind env binder (env.eval lo + i)).eval body.next ≤
     env.eval certificate.upper at bound
   dsimp only

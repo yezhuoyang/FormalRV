@@ -47,22 +47,22 @@ theorem bounds (cfg : Placement) (env : VarEnv) (ae : ArrEnv)
     (base : GExpr) (st : Cursor) (rs : List RotSym) (i : Item)
     (hi : i ∈ items cfg base st rs) :
     cfg.ancBase.eval env ae + base.eval env ae ≤
-        PrimitiveRotation.ancilla cfg env ae i.site 0 ∧
-      PrimitiveRotation.ancilla cfg env ae i.site 0 + preps i.rotation ≤
+        HCompilation.ancilla cfg env ae i.site 0 ∧
+      HCompilation.ancilla cfg env ae i.site 0 + preps i.rotation ≤
         cfg.ancBase.eval env ae + base.eval env ae + preparationCount rs ∧
       cfg.mBase.eval env ae + st.base.eval env ae ≤
-        PrimitiveRotation.slot cfg i.before env ae 0 ∧
-      PrimitiveRotation.slot cfg i.before env ae 0 + records i.rotation ≤
+        HCompilation.record cfg i.before env ae 0 ∧
+      HCompilation.record cfg i.before env ae 0 + records i.rotation ≤
         cfg.mBase.eval env ae + st.base.eval env ae + 3 * preparationCount rs := by
   obtain ⟨p, hp, ha, hr⟩ := offsets cfg env ae base st rs i hi
-  simp only [PrimitiveRotation.ancilla, PrimitiveRotation.slot, Nat.add_zero, ha, hr, records]
+  simp only [HCompilation.ancilla, HCompilation.record, Nat.add_zero, ha, hr, records]
   omega
 
 theorem record_order (cfg : Placement) (env : VarEnv) (ae : ArrEnv)
     (base : GExpr) (st : Cursor) (rs : List RotSym) :
     (items cfg base st rs).Pairwise (fun a b ↦
-      PrimitiveRotation.slot cfg a.before env ae 0 + records a.rotation ≤
-        PrimitiveRotation.slot cfg b.before env ae 0) := by
+      HCompilation.record cfg a.before env ae 0 + records a.rotation ≤
+        HCompilation.record cfg b.before env ae 0) := by
   induction rs generalizing base st with
   | nil => simp [items]
   | cons r rs ih =>
@@ -71,7 +71,7 @@ theorem record_order (cfg : Placement) (env : VarEnv) (ae : ArrEnv)
     intro i hi
     obtain ⟨p, _, _, hr⟩ := offsets cfg env ae _ _ rs i hi
     simp only [ScopedRunAccounting.leaf_record_advance, ← preps_eq] at hr
-    simp only [PrimitiveRotation.slot, Nat.add_zero, hr, records]
+    simp only [HCompilation.record, Nat.add_zero, hr, records]
     omega
 
 #verify_clean offsets

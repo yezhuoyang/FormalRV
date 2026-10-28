@@ -110,7 +110,7 @@ theorem spanE_value (fl : Nat) : SExpr.evalF l3Defs fl ck spanE = ((spanN v : Na
 /-- Every band of the `assumes` writer, at fuel `F`. -/
 theorem in_bands :
     (Band.range .q (.lit 0) (.var "dim")).wires l3Defs F ck = strideWires 0 1 (v "dim") ∧
-    dlogB.wires l3Defs F ck = strideWires (v "dlogBase" + 1) 3 (v "W3a" * v "w3") ∧
+    HoareUnloop3Coherent.dlogFullBand.wires l3Defs F ck = strideWires (v "dlogBase" + 1) 3 (v "W3a" * v "w3") ∧
     (Band.range .q (.var "resBase") (.var "helpBase")).wires l3Defs F ck =
       strideWires (v "resBase") 1 (v "helpBase" - v "resBase") ∧
     (Band.range .q (.var "helpBase") (.var "addrBase")).wires l3Defs F ck =
@@ -133,7 +133,7 @@ theorem in_bands :
   have tidy (a n : Nat) : a + n - a = n := by omega
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa using wires_range_q l3Defs F ck _ _ 0 (v "dim") (lit 0) (vv "dim")
-  · rw [dlogB, wires_strided_q _ _ _ _ _ _ (v "dlogBase" + 1)
+  · rw [HoareUnloop3Coherent.dlogFullBand, wires_strided_q _ _ _ _ _ _ (v "dlogBase" + 1)
       (v "dlogBase" + 1 + 3 * (v "W3a" * v "w3")) 3
       (valN_add _ _ _ _ _ _ _ (vv "dlogBase") (lit 1))
       (by rw [show v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") =
@@ -192,7 +192,7 @@ theorem in_basis (p : Idx) :
   simp [HoareUnloop3Coherent.valsR, HoareLoop4LawNumeric.bindValues]
 
 theorem in_vector :
-    Ket.toVec l3Defs F c (v "dim") (fam2 (.amp "α" idxE) inW) = ∑ p ∈ S0 v,
+    Ket.toVec l3Defs F c (v "dim") (HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW) = ∑ p ∈ S0 v,
       c.lookupAmp "α" (p.1 + 2 ^ v "dim" * p.2) • f_to_vec (v "dim") (lab0 v p.1 p.2) := by
   rw [fam2_vector _ _ c v hv _ _ inW_basis]
   refine Finset.sum_congr rfl (fun p _ ↦ ?_)
@@ -201,7 +201,7 @@ theorem in_vector :
     HoareUnloop3Coherent.rd_amp F c v hv p, in_basis F c v hv hpg ha p]
 
 theorem in_rest :
-    restWires (v "dim") (Ket.wires l3Defs F c (fam2 (.amp "α" idxE) inW)) = [] := by
+    restWires (v "dim") (Ket.wires l3Defs F c (HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW)) = [] := by
   unfold restWires
   rw [List.filter_eq_nil_iff]
   intro q hq

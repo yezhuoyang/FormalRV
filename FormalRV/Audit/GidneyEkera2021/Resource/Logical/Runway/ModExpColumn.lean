@@ -30,17 +30,6 @@ open FormalRV.Audit.GidneyEkera2021.ResourceProof (toffLookupAddN cliffLookupAdd
   measLaChainN maStride meBody)
 open GEWordContract
 
-theorem gModExpIdealLoaded_rw_defines :
-    ∃ d : GadgetDef, GadgetEnv.find ResourceProof.geGadgets "gModExpIdealLoaded" = some d
-      ∧ d.params = ["wExp", "wMul", "W", "bits", "gSep", "pieceLen", "pBase", "wBase",
-                    "outBase", "addrZone", "expWire", "numMults", "numWin", "numWinMul",
-                    "tSize", "ctrl", "cb", "nA"]
-      ∧ d.body = meBody (.var "wExp") (.var "wMul") (.var "W") (.var "bits") (.var "gSep")
-          (.var "pieceLen") (.var "pBase") (.var "wBase") (.var "outBase") (.var "addrZone")
-          (.var "expWire") (.var "numMults") (.var "numWin") (.var "numWinMul") (.var "tSize")
-          (.var "ctrl") (.var "cb") :=
-  ⟨_, rfl, rfl, rfl⟩
-
 /-- the multiplications, one after another -/
 def modExpRwCost (we wm Wv b g p nm nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
   { t := ∑ m ∈ Finset.range nm, (mulRwCost we wm Wv b g p m nwm tsz tT).t,
@@ -63,7 +52,7 @@ theorem gModExpIdealLoaded_rw_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
       = some (modExpRwCost (weE.eval eenv aenv) (wmE.eval eenv aenv) (WE.eval eenv aenv)
           (bE.eval eenv aenv) (gE.eval eenv aenv) (pE.eval eenv aenv) (nmE.eval eenv aenv)
           (nwmE.eval eenv aenv) (tszE.eval eenv aenv) tT) := by
-  obtain ⟨d, hfind, hparams, hbody⟩ := gModExpIdealLoaded_rw_defines
+  obtain ⟨d, hfind, hparams, hbody⟩ := FormalRV.Audit.GidneyEkera2021.ResourceProof.gModExpIdealLoaded_defines
   set we := weE.eval eenv aenv
   set wm := wmE.eval eenv aenv
   have hsub : d.body.substE (d.params.zip

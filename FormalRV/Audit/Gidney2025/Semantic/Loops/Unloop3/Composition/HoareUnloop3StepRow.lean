@@ -71,7 +71,7 @@ def inWriter : Writer :=
   ((((((((((Writer.ketE (.var "z") spectBand).tensor
     (.ketE (.var "x") (digitBand "dlogBase" "j"))).tensor
     (.ketE (.var "y") (digitBand "resBase" "k"))).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketE (.var "acc") rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketConst false recBand)).tensor (.ketE (.var "m") savedBand)
@@ -80,7 +80,7 @@ def outWriter : Writer :=
     (.ketE ((SExpr.var "z").shr cbWidthE) highBand)).tensor
     (.ketE (.var "x") (digitBand "dlogBase" "j"))).tensor
     (.ketE (.var "y") (digitBand "resBase" "k"))).tensor
-    (.ketConst false addrBand)).tensor (.ketConst false ppBand)).tensor
+    (.ketConst false addrBand)).tensor (.ketConst false HoareLoop3StepWriters.productBand)).tensor
     (.ketConst false rail0Band)).tensor (.ketE outE rail1Band)).tensor
     (.ketConst false carryBand)).tensor (.ketConst false flagBand)).tensor
     (.ketE (.var "m") savedBand)
@@ -189,7 +189,7 @@ theorem in_basis (F : Nat) (cc : Ctx) (w : String → Nat)
     simpa using range_wires F cc w hw _ _ (w "addrBase") (w "addrBase" + 2 * w "w3")
       (vv "addrBase") (valN_add _ _ _ _ _ _ _ (vv "addrBase")
         (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3")))
-  have hp : ppBand.wires gDefs F cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) := by
+  have hp : HoareLoop3StepWriters.productBand.wires gDefs F cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) := by
     simpa using range_wires F cc w hw _ _ (w "ppBase") (w "ppBase" + 2 ^ (2 * w "w3"))
       (vv "ppBase") (valN_add _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2)
         (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))))
@@ -222,7 +222,7 @@ theorem out_basis (F : Nat) (cc : Ctx) (w : String → Nat)
     simpa using range_wires F cc w hw _ _ (w "addrBase") (w "addrBase" + 2 * w "w3")
       (vv "addrBase") (valN_add _ _ _ _ _ _ _ (vv "addrBase")
         (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3")))
-  have hp : ppBand.wires gDefs F cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) := by
+  have hp : HoareLoop3StepWriters.productBand.wires gDefs F cc = strideWires (w "ppBase") 1 (2 ^ (2 * w "w3")) := by
     simpa using range_wires F cc w hw _ _ (w "ppBase") (w "ppBase" + 2 ^ (2 * w "w3"))
       (vv "ppBase") (valN_add _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2)
         (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))))
@@ -666,7 +666,7 @@ theorem member_bands (F : Nat) (c : Ctx) (v : String → Nat)
     (digitBand "resBase" "k").wires gDefs F cc =
       strideWires (v "resBase" + 3 * (v "k" * v "w3") + 1) 3 (v "w3") ∧
     addrBand.wires gDefs F cc = strideWires (v "addrBase") 1 (2 * v "w3") ∧
-    ppBand.wires gDefs F cc = strideWires (v "ppBase") 1 (2 ^ (2 * v "w3")) ∧
+    HoareLoop3StepWriters.productBand.wires gDefs F cc = strideWires (v "ppBase") 1 (2 ^ (2 * v "w3")) ∧
     rail0Band.wires gDefs F cc = strideWires (v "helpBase") 3 (v "ell" + 1) ∧
     rail1Band.wires gDefs F cc = strideWires (v "helpBase" + 1) 3 (v "ell" + 1) ∧
     carryBand.wires gDefs F cc = strideWires (v "helpBase" + 2) 3 (v "ell" + 1) ∧
@@ -880,7 +880,7 @@ theorem family_premises (v : String → Nat) (h : Layout v) (p : Member)
     (∀ k < 2 ^ (2 * v "w3"), famLab v p (v "ppBase" + k) = false) ∧
       (∀ k < lkRecords v, famLab v p (v "cb" + k) = false) ∧
       mxSubInput v (fun _ ↦ 0) (famLab v p) ∧
-      (∀ q ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ laterCells v) ++ recSub v,
+      (∀ q ∈ (carryZ v ++ flagC v ++ recAB v ++ recFix v ++ recsAfterAB v) ++ recSub v,
         famLab v p q.1 = q.2) ∧
       accW v (famLab v p) < v "modulus" := by
   have := h.help_addr; have := h.addr_pp; have := h.pp_top; have := h.top_cb
@@ -920,7 +920,7 @@ theorem family_premises (v : String → Nat) (h : Layout v) (p : Member)
     have hb := hbw
     simp only [lkRecords, relW] at hb
     have hR : v "cb" ≤ release v := by unfold release; omega
-    simp only [carryZ, flagC, recAB, recFix, laterCells, recFix2, recL2, recCmp, recMx2, recRelL,
+    simp only [carryZ, flagC, recAB, recFix, recsAfterAB, recFix2, recL2, recCmp, recMx2, recRelL,
       recRelH, recSub, List.mem_append, List.mem_singleton] at hq
     rcases hq with (((((hc | hf) | hab) | hx) | (((((hx2 | hl2) | hcm) | hm2) | hrl) | hrh)) | hs)
     · obtain ⟨k, hk, rfl⟩ := (mem_wordCells _ _ _ _ _).mp hc
