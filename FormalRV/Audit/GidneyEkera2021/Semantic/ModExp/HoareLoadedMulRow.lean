@@ -13,10 +13,10 @@ import FormalRV.QParamSpec.Hoare.MarginalComposition
 # Layout of GE2021's `gMultiplicationRwLoaded` row
 
 This module states the band endpoints of GE2021's `gMultiplicationRwLoaded` row (both windowed passes of
-one multiplication step) — `zoneStop`, `exponentStop`, `recordStop` — and `Layout`, the geometry its
-`requires` states. `Layout.family` shows that every member of the row's full-register family
-(`Σ z e x y`, every wire named) meets that layout. The sections for the row's superposition, normal
-form, pass action and `Block` hold no declarations in this module.
+one multiplication step) — `exponentStop`, `recordStop`, with `HoareLoadedModExpWriters.zoneStop` — and
+`Layout`, the geometry its `requires` states. `Layout.family` shows that every member of the row's
+full-register family (`Σ z e x y`, every wire named) meets that layout. The sections for the row's
+superposition, normal form, pass action and `Block` hold no declarations in this module.
 -/
 
 set_option autoImplicit false
@@ -38,7 +38,7 @@ open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.Arithmetic (decodeReg)
 open ResourceProof (geDefs geGadgets measLookupAddN)
-open HoareLoadedPass (zoneSpan recordSpan)
+open HoareLoadedPass (recordSpan)
 open HoareLoadedArithmetic (loadedAddAction)
 open HoareLoadedLoop (loaded_fold_values)
 open HoareLoadedStateValue (passSumN updateN mulPN mulWN)
@@ -48,8 +48,7 @@ open HoareSourceLayoutValue (registerWidth windowWidth zone_stride_value)
 
 /-! ## §3 The supported layout and the writers' values -/
 
-def zoneStop (v : String → Nat) : Nat :=
-  v "addrZone" + v "numWinMul" * zoneSpan (v "wExp") (v "wMul")
+open HoareLoadedModExpWriters (zoneStop)
 def exponentStop (v : String → Nat) : Nat := v "eBase" + (v "eWin" + 1) * v "wExp"
 def recordStop (v : String → Nat) : Nat :=
   v "cb" + 2 * (v "numWinMul" * recordSpan (v "wExp") (v "wMul") (v "W"))
