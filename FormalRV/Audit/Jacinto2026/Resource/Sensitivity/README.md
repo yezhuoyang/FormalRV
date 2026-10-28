@@ -3,12 +3,30 @@
 [Back to resource findings](../README.md)
 
 The index of this paper's machine points (`docs/design/PROGRAM_STAGE_FOLDERS.md`, "Machine
-points"). There is one point so far, the paper's monolithic column
-([PaperPoint](../Reports/PaperPoint/), machine and inputs in [Inputs](../Inputs/README.md)), and no
-sensitivity sweep. Installed by `point_folder install-paper --replace` (ftq_vm/ocaml/points,
-2026-10-19); `point_folder verify ../Reports/PaperPoint --root=. --paper --rerun=RESOURCE_VM` runs the
-VM again.
+points"). The paper point is the monolithic column ([PaperPoint](../Reports/PaperPoint/), machine and
+inputs in [Inputs](../Inputs/README.md)), installed by `point_folder install-paper --replace`. The other
+points tighten services that the paper leaves unstated: the decoders and their input rate, the
+classical, ancilla and routing bandwidth and the route latency, and in one point the factories. Each
+folder holds its machine, the paper point's execution inputs (`inputs.ref.json`), the compiler's
+report, the listing and the VM's verdict, or only the report of a refused compile.
+
+Every listing is compiled by the staged compiler at `b18dd39a3` from `Jacinto2026.qec` with the paper
+point's 27 options. Where the VM refused a first plan with `CAPACITY_NOT_ADMITTED`, the machine was
+compiled again with the compiler's `<service>-headroom=K` option, K at least the excess. The verdicts
+are the VM's at `0e7da3f5b` (resource_vm.ml sha1 `36c8cf47`); `point_folder verify <point> --root . --rerun RESOURCE_VM` runs it again.
+ResourceVC's supplement (table `j26-tightened`) also lists six machines that were compiled but not
+judged by the VM (gate slots, ancilla bandwidth and classical bandwidth near the maintenance floor,
+GE2021's classical bandwidth alone, 9,000 decoders, one factory); they have no folder here.
+
+Background maintenance of the 8,280 distance-35 blocks reserves 8,280 decoders, 9,869,760 gates,
+30,404,160 bits/us of classical bandwidth and 40,538,880 qubits/us of ancilla bandwidth (1,192 gates,
+3,672 bits/us and 4,896 qubits/us per block); the floor settings sit just above it.
 
 | point | verdict | note |
 |---|---|---|
-| PaperPoint | RESOURCE_VALIDATED | Peak 22,786,922 qubits, runtime 2,822,755,148,309,546 ns (32.7 days), the monolithic column's machine; 1,014 cpu seconds. [Validation.md](../Reports/Validation.md#system-listing-and-vm-verdict) |
+| PaperPoint | RESOURCE_VALIDATED | The monolithic column's machine: runtime 3,214,528,353,010,346 ns (37.205 days), peak 22,786,922 qubits. [Validation.md](../Reports/Validation.md#system-listing-and-vm-verdict) |
+| route_latency_1000 | RESOURCE_VALIDATED | `route_latency_ns` 1,000 (one code cycle, against 100): 5,541,222,159,847,226 ns (64.135 days, +72.4%), peak 22,786,922. Every round of a lattice-surgery merge routes, so a merge round of the adder takes 2,550 ns instead of 750. |
+| decoders_12361_bandwidth_1224 | RESOURCE_VALIDATED | `decoders` 12,361 (one per tile) of `decoder_bandwidth` 1,224 bits/us (one block's syndrome per round): 3,778,199,541,184,573 ns (43.729 days, +17.5%), peak 22,786,922. |
+| ge21_rule | RESOURCE_VALIDATED | GE2021's provisioning rule on this layout: `decoders` 12,361 of 1,224 bits/us, `classical_data_bandwidth` 33,726,410, `ancilla_bandwidth` 64,080,180, `qubit_routing_bandwidth` 1,862,784. Re-plan `classical-headroom=37000` (the first plan exceeded the classical bandwidth by 33,958 bits/us): 3,852,012,388,204,093 ns (44.583 days, +19.8%), peak 20,892,170. |
+| floor_route_1000_factories_1 | RESOURCE_VALIDATED | Every unstated service just above maintenance (`classical_data_bandwidth` 31,300,000, `decoders` 9,000 of 1,224 bits/us, `max_parallel_gates` 11,000,000, `ancilla_bandwidth` 42,000,000, `qubit_routing_bandwidth` 1,862,784), `route_latency_ns` 1,000 and `factories` 1. Re-plan `classical-headroom=27000,decoder-headroom=10`: 6,279,671,302,599,985 ns (72.681 days, +95.4%), peak 20,524,970. |
+| classical_bandwidth_6400000 | REFUSED | GE2021's rule with `classical_data_bandwidth` 6,400,000, one 0.8 TB/s network: the compiler refuses the machine, since maintenance alone needs 30,404,160 bits/us (8,280 blocks of 3,672). |

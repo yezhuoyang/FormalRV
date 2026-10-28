@@ -1,0 +1,3 @@
+spec jcMultiplication:
+  resource { qubits: 15161404 total, runtime: 6221860373158 ns, service_window: 0 .. 6221860373158 ns, gates: 2453136 total, factories: 2 total, decoders: 2059 total, classical_data_bandwidth: 7556976 bits/us, qubit_routing_bandwidth: 737280 qubits/us, ancilla_bandwidth: 10075968 qubits/us }
+

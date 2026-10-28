@@ -1,0 +1,3 @@
+spec jcRecycled:
+  resource { qubits: 15161404 total, runtime: 3778199541184573 ns, service_window: 40 .. 3778199541184573 ns, gates: 2453136 total, factories: 2 total, decoders: 2059 total, classical_data_bandwidth: 7556976 bits/us, qubit_routing_bandwidth: 737280 qubits/us, ancilla_bandwidth: 10075968 qubits/us }
+

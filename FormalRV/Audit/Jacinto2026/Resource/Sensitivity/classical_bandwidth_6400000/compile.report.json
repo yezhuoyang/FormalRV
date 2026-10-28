@@ -1,0 +1,1 @@
+{"status": "REFUSED", "message": "`reserve-maintenance`: the background maintenance of the data blocks needs 30404160 of classical_data_bandwidth, above the machine's 6400000 (`Surface`: 8280 blocks of 3672)", "machine_md5": "0c3870218e666a776af77f05838cb41a", "point_md5": "f37fd3d317f8f0922238750b0970b950"}

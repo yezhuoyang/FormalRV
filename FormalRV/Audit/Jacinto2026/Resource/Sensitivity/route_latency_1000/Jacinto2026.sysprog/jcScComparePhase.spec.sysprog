@@ -1,0 +1,3 @@
+spec jcScComparePhase:
+  resource { qubits: 5169116 total, runtime: 6106600745 ns, service_window: 0 .. 6106600745 ns, gates: 39928 total, factories: 1 total, decoders: 14 total, classical_data_bandwidth: 49847 bits/us, qubit_routing_bandwidth: 3675 qubits/us, ancilla_bandwidth: 34284 qubits/us }
+

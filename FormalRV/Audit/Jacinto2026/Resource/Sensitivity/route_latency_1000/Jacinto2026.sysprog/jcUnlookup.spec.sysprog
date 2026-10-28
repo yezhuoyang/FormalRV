@@ -1,0 +1,3 @@
+spec jcUnlookup:
+  resource { qubits: 10369071 total, runtime: 2025239270 ns, service_window: 0 .. 2025239270 ns, gates: 82240 total, factories: 2 total, decoders: 30 total, classical_data_bandwidth: 108788 bits/us, qubit_routing_bandwidth: 7350 qubits/us, ancilla_bandwidth: 88128 qubits/us }
+
