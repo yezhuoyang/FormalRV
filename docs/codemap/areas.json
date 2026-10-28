@@ -297,9 +297,9 @@
   },
   {
     "name": "QParam language core (.prog AST, elaboration, unitary extraction)",
-    "paths": "FormalRV/QParam/{GateLang,GateLangLemmas,Elab,Unitary,EmbedIsAMap,RenameSemantics,ExprBounds}.lean",
+    "paths": "FormalRV/QParam/{GateLang,GateLangLemmas,Elab,Unitary,EmbedIsAMap,RenameSemantics,ExprBounds}.lean, FormalRV/QParam/GateLang/*.lean",
     "status": "core",
-    "purpose": "The Circ/GExpr/MapExpr/GPred language (GateLang.lean, namespace FormalRV.Shor.Program.GateLang), elaboration `instantiate` (Elab.lean), the Circ -> BaseUCom extractor (Unitary.lean), embed-as-map migration theorems, the semantics of renamed wires (RenameSemantics, 2026-10-20: renaming a program's wires by a permutation conjugates its channel, measured wires included, c_eval_renameWires; the semantic half of a placement through a non-affine map, the syntactic half not yet proved), expression bounds. New language-level definitions and lemmas go here, not in Ex* files. Related code lives in FormalRV/Shor/Program (GateLangLower, CostSym, Layering).",
+    "purpose": "The Circ/GExpr/MapExpr/GPred language (GateLang.lean, the index of its parts GateLang/{ExprsAndWireMaps,CircAndGadgets,GuardsAndSemantics,CostAndInstantiation}, namespace FormalRV.Shor.Program.GateLang), elaboration `instantiate` (Elab.lean), the Circ -> BaseUCom extractor (Unitary.lean), embed-as-map migration theorems, the semantics of renamed wires (RenameSemantics, 2026-10-20: renaming a program's wires by a permutation conjugates its channel, measured wires included, c_eval_renameWires; the semantic half of a placement through a non-affine map, the syntactic half not yet proved), expression bounds. New language-level definitions and lemmas go here, not in Ex* files. Related code lives in FormalRV/Shor/Program (GateLangLower, CostSym, Layering).",
     "add_here": "",
     "entry_points": "QParam/GateLang.lean (29 importers), QParam/Elab.lean (25), QParam/Unitary.lean (13; circUnitary?_sound), QParam/EmbedIsAMap.lean (8). Norms: QParam/CANONICAL.md, NORM.md, SEMANTICS_ALLOWLIST.txt (read by scripts/checks/check_semantics_rails.py and CI); QParam/RenameSemantics.lean (uc_eval_renameWires, c_eval_renameWires)",
     "level": "component",
