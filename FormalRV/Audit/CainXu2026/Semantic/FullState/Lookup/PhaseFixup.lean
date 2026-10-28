@@ -877,8 +877,7 @@ def pfQN (W pb ps sl ss kL kH ab pl ph z : Nat) : Nat :=
 
 /-! ### Values, at GE2021's table -/
 
-theorem fcast {de : DefEnv} {a b : Nat} {c : Ctx} {e : SExpr} {v : ℂ}
-    (h : SExpr.evalF de a c e = v) (hab : a = b) : SExpr.evalF de b c e = v := hab ▸ h
+open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
 
 section Values
 
@@ -899,8 +898,8 @@ theorem pfPreE_value {T : Nat → Nat} (harrT : ∀ j, cc.lookupArr "T" j = ((T 
       (getReg_value _ GEFullStatePilot.new_getReg_lookup (F + 2 * W + 4) cc _ _ _ z ab w
         (v _ _ hz _) (v _ _ (h.get "addrBase" ab) _) (v _ _ (h.get "w" w) _)))]
     exact harrT _
-  refine fcast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss _ hsl (v _ _ (h.get "W" W) _)
-    (fcast (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _ _ cb W 0
+  refine fuel_cast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss _ hsl (v _ _ (h.get "W" W) _)
+    (fuel_cast (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _ _ cb W 0
       (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ _ ph
         (2 ^ (w - w / 2)) 0
         (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 2) cc _ _ _ _ z pl
@@ -912,7 +911,7 @@ theorem pfPreE_value {T : Nat → Nat} (harrT : ∀ j, cc.lookupArr "T" j = ((T 
         (valN_lit _ _ _ _))
       (v _ _ (h.get "cb" cb) _) (v _ _ (h.get "W" W) _) (valN_lit _ _ _ _)) (by omega))
     (v _ _ (h.get "posBase" pb) _) (v _ _ (h.get "posStride" ps) _)
-    (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _) (fcast hT (by omega)))
+    (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _) (fuel_cast hT (by omega)))
     (by omega)
 
 include h hz hsl in
@@ -923,8 +922,8 @@ theorem pfQE_value :
     valN_var GEFullStatePilot.newDefs fu cc s x hs
   have hLo := fun fu ↦ halfLo_new fu cc (h.get "w" w)
   have hHi := fun fu ↦ halfHi_new fu cc (h.get "w" w)
-  refine fcast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss 0 hsl (v _ _ (h.get "W" W) _)
-    (fcast (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _ _ ph
+  refine fuel_cast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss 0 hsl (v _ _ (h.get "W" W) _)
+    (fuel_cast (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _ _ ph
       (2 ^ (w - w / 2)) _
       (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ z pl
         (2 ^ (w / 2)) _ (v _ _ hz _) (v _ _ (h.get "ppLow" pl) _)

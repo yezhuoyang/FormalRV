@@ -36,6 +36,10 @@ with the run without logical error are met at the unit's witness point
 (`ideal_run_at_witness`, `IdealRun.lean`); the located theorem itself is not instantiated.
 -/
 
+open FormalRV.QParamSpec.CorpusShorRow.ReqDecode (sh_outcomes_pin)
+
+open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 100000
@@ -116,7 +120,7 @@ theorem count_agree (c : Ctx) (m bits N aa ainv rec : Nat)
 theorem outcomes_on_data (Fs : Nat) (c : Ctx) (m rec D : Nat)
     (hm : SExpr.evalF shDefs Fs c (SExpr.var "m") = (m : ℂ)) (hrb : c.recBase = rec + m)
     (hD : rec + m + m ≤ D) : OutcomesOnData vaRow_defs Fs c D shShorReq.outcomes := by
-  rw [source_outcomes]
+  rw [sh_outcomes_pin]
   show c.recBase + eventWidth vaRow_defs Fs c shPred ≤ D
   rw [row_defs, shPred_width shDefs Fs c m hm, hrb]
   exact hD
@@ -320,7 +324,7 @@ theorem artifact_meets_printed_spec
     (by rw [hc1, withVar_recBase, hrb]) le_rfl
   have hdN := (outcomesOnData_congr vaRow_defs locNames hde Fs cN c1 hagree (rec + m + m) _
     hfo).mpr hd'
-  have hne : NoNe shShorReq.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
+  have hne : NoNe shShorReq.outcomes := by rw [sh_outcomes_pin]; exact fun h ↦ nomatch h
   have hEt : ε + 2 * (SExpr.evalF vaRow_defs Fs cN SpecText.programLterm).re ≤
       boundValue vaRow_defs Fs cN vaRow_traceNormError := by
     rw [row_bounds.1]
@@ -342,11 +346,11 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds vaRow_defs F c dim vaRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
-    (SExpr.evalF vaRow_defs F c shBound).re - (SExpr.evalF vaRow_defs F c qftBound).re -
+    (SExpr.evalF vaRow_defs F c vanillaShorBound).re - (SExpr.evalF vaRow_defs F c qftBound).re -
         (SExpr.evalF vaRow_defs F c SpecText.programLterm).re ≤
       (eventProb vaRow_defs F c dim (N' ρ) shPred).re := by
   have h2 := (h.2.2 ρ hv ha hcl).2
-  rw [row_clauses.2.2.2.2, source_outcomes] at h2
+  rw [row_clauses.2.2.2.2, sh_outcomes_pin] at h2
   simpa [widen, widenCmp, outcomesHolds, CmpOp.relR, SExpr.evalF] using h2
 
 /-- **The printed success bound, evaluated**: a located run finds the order with probability

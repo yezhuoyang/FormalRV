@@ -34,7 +34,8 @@ open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq X
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
-open FormalRV.QParamSpec.QParamSpec.Bridge (recWires)
+open FormalRV.QParamSpec.QParamSpec.Bridge (recWires recWires_succ recWires_append
+  recWires_length)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (czCom_pair ind)
 open GEWordContract (relCell relCell_pair)
@@ -281,18 +282,6 @@ theorem mem_recWires {r t w : Nat} (hw : w ∈ recWires r t) : ∃ k, k < t ∧ 
   simp only [recWires, List.mem_map, List.mem_range] at hw
   obtain ⟨k, hk, rfl⟩ := hw
   exact ⟨k, hk, rfl⟩
-
-theorem recWires_succ (r t : Nat) : recWires r (t + 1) = recWires r t ++ [r + t] := by
-  simp [recWires, List.range_succ]
-
-theorem recWires_append (r m k : Nat) :
-    recWires r m ++ recWires (r + m) k = recWires r (m + k) := by
-  simp only [recWires, List.range_add, List.map_append, List.map_map]
-  congr 1
-  apply List.map_congr_left
-  intro j _
-  simp only [Function.comp]
-  omega
 
 /-! ## §6 The tail's releases -/
 
@@ -765,10 +754,6 @@ theorem adder_xcov {w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
   exact XCov_useq dim w _ _ hfwd (XCov_useq dim w _ _ htail (XCov_useq dim w _ _
     (cas_xcov lay hw ⟨hwa, hwb, hwc⟩) (revCom_xcov lay hw ⟨hwa, hwb, hwc⟩
       (fun k hk ↦ by have := hwr (L - 1 - n + k) (by omega); omega))))
-
-omit lay in
-theorem recWires_length (r t : Nat) : (recWires r t).length = t := by
-  simp [recWires]
 
 omit lay in
 theorem regLab_words (F : Nat → Bool) (hc : ∀ j, j < L - 1 → F (cB + j) = false) :

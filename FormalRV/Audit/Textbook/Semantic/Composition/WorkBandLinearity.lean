@@ -5,6 +5,8 @@ import FormalRV.Shor.CEvalSupportLift
 import FormalRV.Shor.MeasuredStageCoherence
 import FormalRV.QParam.Ex1_ParallelH
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
+import FormalRV.Audit.Textbook.Semantic.Composition.ProgramRow
+import FormalRV.QParamPPM.Quarter.QuarterRotPin
 
 /-!
 # Textbook Shor: `ShorWorkClean` as a per-basis-state obligation
@@ -313,20 +315,6 @@ A rule that concluded `ZeroAt` from the other hypotheses ALONE would be worthles
 where EVERY hypothesis of `zeroAt_of_prefix_super_perm` holds EXCEPT `hg`, and the conclusion is
 **FALSE**.  ⇒ the per-basis-state obligation (R2) is doing all the work, exactly as claimed. -/
 
-/-- `|u⟩⟨u|` is never the zero operator. -/
-theorem outer_ne_zero (n : Nat) (f : Nat → Bool) :
-    f_to_vec n f * (f_to_vec n f)ᴴ ≠ 0 := by
-  intro h
-  have hv : f_to_vec n f ⟨funbool_to_nat n f, funbool_to_nat_lt n f⟩ 0 = 1 := by
-    rw [f_to_vec_apply]; simp
-  have hone : (f_to_vec n f * (f_to_vec n f)ᴴ)
-      ⟨funbool_to_nat n f, funbool_to_nat_lt n f⟩
-      ⟨funbool_to_nat n f, funbool_to_nat_lt n f⟩ = 1 := by
-    rw [Matrix.mul_apply]
-    simp [Matrix.conjTranspose_apply, hv]
-  rw [h] at hone
-  simp at hone
-
 /-- `ZeroAt` genuinely FAILS on a basis state whose wire `q` is `1`. -/
 theorem not_zeroAt_outer_of_true (dim q : Nat) (hq : q < dim) (u : Nat → Bool) (hu : u q = true) :
     ¬ ZeroAt dim q (f_to_vec dim u * (f_to_vec dim u)ᴴ) := by
@@ -334,7 +322,7 @@ theorem not_zeroAt_outer_of_true (dim q : Nat) (hq : q < dim) (u : Nat → Bool)
   unfold ZeroAt at h
   rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim q hq u, hu, if_pos rfl,
       Matrix.zero_mul] at h
-  exact outer_ne_zero dim u h.symm
+  exact FormalRV.QParamPPM.QuarterRotPin.f_to_vec_outer_ne_zero dim u h.symm
 
 /-- the control's one-element support: a single basis state with wire `1` SET. -/
 def ctlF : Fin 1 → (Nat → Bool) := fun _ k => decide (k = 1)
@@ -663,7 +651,6 @@ end FormalRV.QParamSpec.CorpusShorRow.WorkBand
 #print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.av_gate_clears
 #print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_of_perm_on_support
 #print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.antivacuity
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.outer_ne_zero
 #print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.not_zeroAt_outer_of_true
 #print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.ctlF_wire1
 #print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.hg_is_load_bearing
@@ -698,13 +685,7 @@ open FormalRV.QParam
 open FormalRV.QParam.Ex1
 open FormalRV.QParamSpec.CorpusShor
 
-/-- the corpus's `nparH` gadget, at the parse. -/
-theorem nparH_defines :
-    ∃ d : GadgetDef, GadgetEnv.find shGadgets "nparH" = some d
-      ∧ d.params = ["n", "base"]
-      ∧ d.body = Circ.forRange "i" (.lit 0) (.var "n")
-          (Circ.H ((GExpr.var "base").add (.var "i"))) :=
-  ⟨_, rfl, rfl, rfl⟩
+/- the corpus's `nparH` gadget, at the parse, is `CorpusShorRow.nparH_defines`. -/
 
 -- `idm_isId` MOVED to `Audit/Textbook/Proof.lean` (the common ancestor of this
 --   file and `ProgramRow.lean`, which each had a byte-identical `rfl` copy).
@@ -756,7 +737,6 @@ theorem nparH_call_lowers_at_shor (dim fu m : Nat) (env venv : VarEnv)
 
 end FormalRV.QParamSpec.CorpusShorRow.NparHPin
 
-#print axioms FormalRV.QParamSpec.CorpusShorRow.NparHPin.nparH_defines
 #print axioms FormalRV.QParamSpec.CorpusShorRow.NparHPin.elab_hLayer_lit
 #print axioms FormalRV.QParamSpec.CorpusShorRow.NparHPin.nparH_call_lowers
 #print axioms FormalRV.QParamSpec.CorpusShorRow.NparHPin.nparH_call_lowers_at_shor

@@ -60,7 +60,8 @@ theorem rw_pure_selected_ge_recoverableJ
         ((U * actual) * (U * actual)ᴴ)).re else 0 := by
   intro actual U
   letI : NeZero N := ⟨by omega⟩
-  obtain ⟨hp2, hq2, hdlog, hs, -⟩ := offset_facts p q d m N hpp hqq hNpq hodd hD
+  obtain ⟨hp2, hq2, hdlog, hs, -⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
+      p q d m N hpp hqq hNpq hodd hD
   subst hNpq hL hdlog
   set c : ℂ := (1 / (2 ^ (P * cm) : Nat) : ℂ) * (Real.sqrt 2 / 2 : ℂ) ^ ((ℓ + m) + ℓ) with hcd'
   set bg : Nat → Bool := update (fun _ ↦ false) ctrl true with hbg

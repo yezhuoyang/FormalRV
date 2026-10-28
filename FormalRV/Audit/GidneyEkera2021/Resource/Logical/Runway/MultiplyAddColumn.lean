@@ -225,7 +225,7 @@ theorem maSum_value (F : Nat) (c : Ctx) (ps : String) (hps : ps ≠ "k")
     le_trans (Nat.mul_le_mul_right wm (by omega)) hnw
   have hvw := vwWidth_value (F + 2) ck _ _ _ b g p hb hg (xs _ _ (u _ (by decide) _ hbv) _)
     (xs _ _ (u _ (by decide) _ hgv) _) (xs _ _ (u _ (by decide) _ hpv) _)
-  have hmin := FormalRV.Audit.Gidney2025.ResourceProof.evalF_min_nat _ _ _ _ _ _ _ (xs _ _ (u _ (by decide) _ hwm) _)
+  have hmin := FormalRV.QParamSpec.QParamSpec.evalF_min_nat _ _ _ _ _ _ _ (xs _ _ (u _ (by decide) _ hwm) _)
     (valN_sub _ _ _ _ _ _ _ hvw (valN_mul _ _ _ _ _ _ _ (xs _ _ lk _)
       (xs _ _ (u _ (by decide) _ hwm) _)) hk')
   have hcl : SExpr.evalF ResourceProof.geDefs (F + 6) ck (.app "cliffLookupAdd" [.add (.var "wExp")

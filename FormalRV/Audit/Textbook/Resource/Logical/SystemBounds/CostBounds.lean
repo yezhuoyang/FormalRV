@@ -116,9 +116,6 @@ theorem Cost.min_le_right (a b : Cost) : Cost.le (Cost.min a b) b := by
 
 /-! ### §0a. `Cost.scale`, and the two fold lemmas the `sum` case rests on -/
 
-private theorem cost_empty_add (c : Cost) : ({} : Cost) + c = c := by
-  refine cost_ext ?_ ?_ ?_ ?_ ?_ <;> simp
-
 private theorem cost_add_empty (c : Cost) : c + ({} : Cost) = c := by
   refine cost_ext ?_ ?_ ?_ ?_ ?_ <;> simp
 
@@ -530,7 +527,7 @@ theorem eval_le_evalB_of_dominating (comb : Cost → Cost → Cost)
           · rw [envLook_cons_ne _ _ hvs, envLook_cons_ne _ _ hvs]
         have := foldl_add_le_scale _ _ hpoint
           (List.range (hi.eval env aenv - lo.eval env aenv)) ({} : Cost)
-        simpa [cost_empty_add] using this
+        simpa [cost_zero_add] using this
   | sumDown v hi b ih =>
       intro env aenv
       simp only [CostExpr.eval, CostExpr.evalB]
@@ -550,7 +547,7 @@ theorem eval_le_evalB_of_dominating (comb : Cost → Cost → Cost)
           · rw [envLook_cons_ne _ _ hvs, envLook_cons_ne _ _ hvs]
         have := foldl_add_le_scale _ _ hpoint
           ((List.range (hi.eval env aenv)).reverse) ({} : Cost)
-        simpa [cost_empty_add] using this
+        simpa [cost_zero_add] using this
 
 /-- **THE LOWER BRACKET, ABSTRACTLY** — the exact dual. -/
 theorem evalB_le_eval_of_dominated (comb : Cost → Cost → Cost)
@@ -594,7 +591,7 @@ theorem evalB_le_eval_of_dominated (comb : Cost → Cost → Cost)
           · rw [envLook_cons_ne _ _ hvs, envLook_cons_ne _ _ hvs]
         have := scale_le_foldl_add _ _ hpoint
           (List.range (hi.eval env aenv - lo.eval env aenv)) ({} : Cost)
-        simpa [cost_empty_add] using this
+        simpa [cost_zero_add] using this
   | sumDown v hi b ih =>
       intro env aenv
       simp only [CostExpr.eval, CostExpr.evalB]
@@ -614,7 +611,7 @@ theorem evalB_le_eval_of_dominated (comb : Cost → Cost → Cost)
           · rw [envLook_cons_ne _ _ hvs, envLook_cons_ne _ _ hvs]
         have := scale_le_foldl_add _ _ hpoint
           ((List.range (hi.eval env aenv)).reverse) ({} : Cost)
-        simpa [cost_empty_add] using this
+        simpa [cost_zero_add] using this
 
 /-- **THE CEILING IS AN UPPER BOUND — ∀ expression, ∀ environment.** -/
 theorem eval_le_evalCeil (e : CostExpr) (env : VarEnv) (aenv : ArrEnv) :

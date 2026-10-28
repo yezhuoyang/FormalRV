@@ -7,7 +7,7 @@ import FormalRV.QParamSpec.Congr.DefEnvHoldsCongr
 This module parses the folded-source variant of `gLaRwAtLoaded` (`rwLA`) and states its row: the assumes
 and the cleared words are the unchanged ones, read through the kept defines, while the index reads the
 virtual window of the folded source (`lrIdxEc`, `lrQE`). It proves the row's binders, assumes and ensures
-(`lr_binders`, `lr_assumes`, `lr_ensures`) and the values of its words (`lrPreE_value`, `lrQE_value`).
+(`lr_binders`, `lr_assumes`, `lr_ensures`) and the values of its words (`GEFullStatePilot.lwPreE_value`, `lrQE_value`).
 -/
 
 set_option autoImplicit false
@@ -94,25 +94,6 @@ section LRValues
 
 variable {dim wE wM W bits g L sb tg ob az eb ew m k ctrl tv cb : Nat}
 
-theorem lrPreE_value (F : Nat) (cc : Ctx) {z : Nat}
-    (h : Binds cc (lwBinds dim wE wM W bits g L sb tg ob az eb ew m k ctrl tv cb))
-    (hz : cc.lookupVar "z" = (z : ℂ)) (hg : 0 < g) :
-    SExpr.evalF newDefs (F + 7) cc lwPreE =
-      (lwPreN ((bits + g - 1) / g) L ob az (lwS wE wM) ctrl cb (laM (wE + wM) W) z : ℂ) := by
-  exact lwPreE_value F cc h hz hg
-
-theorem lrClrE_value (F : Nat) (cc : Ctx) {z : Nat}
-    (h : Binds cc (lwBinds dim wE wM W bits g L sb tg ob az eb ew m k ctrl tv cb))
-    (hz : cc.lookupVar "z" = (z : ℂ)) (hg : 0 < g) :
-    SExpr.evalF newDefs (F + 6) cc lwClrE =
-      (lwClrN ((bits + g - 1) / g) L ob az (lwS wE wM) ctrl z : ℂ) := by
-  exact lwClrE_value F cc h hz hg
-
-theorem lrHI_value (F : Nat) (cc : Ctx)
-    (h : Binds cc (lwBinds dim wE wM W bits g L sb tg ob az eb ew m k ctrl tv cb)) :
-    SExpr.evalF newDefs (F + 4) cc lwHI = ((cb + laM (wE + wM) W : Nat) : ℂ) := by
-  exact lwHI_value F cc h
-
 theorem lrQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     (h : Binds cc (lwBinds dim wE wM W bits g L sb tg ob az eb ew m k ctrl tv cb))
     (harrT : ∀ j, cc.lookupArr "T" j = ((T j : Nat) : ℂ))
@@ -143,7 +124,7 @@ theorem lrQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     exact harrT _
   unfold lrQE lrQEc
   exact setReg_value newDefs new_setReg_lookup (F + 7) cc _ _ _ _ _ tg _ _
-    (lrClrE_value (F + 1) cc h hz hg) (v _ _ (h.get "tgtBase" tg) _)
+    (lwClrE_value (F + 1) cc h hz hg) (v _ _ (h.get "tgtBase" tg) _)
     (valN_mul _ _ _ _ _ _ _ (hpc (F + 5)) (v _ _ (h.get "pieceLen" L) _))
     (rlaSt_value (F + 4) cc _ _ _ _ _ bits g L _ _ hg (v _ _ (h.get "bits" bits) _)
       (v _ _ (h.get "gSep" g) _) (v _ _ (h.get "pieceLen" L) _)

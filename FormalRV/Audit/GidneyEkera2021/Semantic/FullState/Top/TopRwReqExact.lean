@@ -402,7 +402,8 @@ theorem rw_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
   have hpow2 := valN_pow newDefs (F + 6) c _ _ 2 _ (valN_lit _ _ _ _)
     (valN_add _ _ _ _ _ _ _ (x _ "bits") (x _ "cm"))
   obtain ⟨fp, fq, fpp, fqq, -, fN, fs⟩ := R.factors
-  obtain ⟨-, -, -, -, hoffN⟩ := offset_facts fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN R.odd fs
+  obtain ⟨-, -, -, -, hoffN⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
+      fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN R.odd fs
   have table := clause_of_table F c v hv T hT (by omega) R.bits hG
     (by have := R.nAeq; omega)
     (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by have := R.nAeq; omega]

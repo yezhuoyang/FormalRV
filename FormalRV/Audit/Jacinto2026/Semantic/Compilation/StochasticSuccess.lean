@@ -58,7 +58,8 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
-open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions)
+open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions
+  source_outcomes)
 open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
 open FormalRV.Audit.ReadBaseEvent (eventRec)
 

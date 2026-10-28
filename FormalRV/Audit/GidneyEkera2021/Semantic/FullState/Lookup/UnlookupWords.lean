@@ -31,12 +31,7 @@ open Matrix
 
 section UnlWords
 
-theorem ppUpto_congr {a b S : Nat} : ∀ m, (∀ j, j < m → a.testBit j = b.testBit j) →
-    ppUpto a S m = ppUpto b S m
-  | 0, _ => rfl
-  | m + 1, h => by
-    show (ppUpto a S m && _) = (ppUpto b S m && _)
-    rw [ppUpto_congr m (fun j hj ↦ h j (by omega)), h m (by omega)]
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto_congr)
 
 theorem pprPre_frame {ab pp k cb w : Nat} (hA : ∀ j, j < k → ab + j ≠ w)
     (hP : w < pp ∨ pp + 2 ^ k ≤ w) (hR : w < cb ∨ cb + pprM k ≤ w) :
@@ -98,11 +93,11 @@ theorem unl_parity {W w kL kH ab pl ph tOff : Nat} {T tb : Nat → Nat} (hk : kL
   have ha : getRegN z ab w < 2 ^ (kL + kH) := by
     rw [hk]; exact Nat.mod_lt _ (Nat.two_pow_pos w)
   have hL : ∀ S, ppUpto (getRegN z ab kL) S kL = ppUpto (getRegN z ab w) S kL := fun S ↦
-    ppUpto_congr kL (fun i hi ↦ by
+    ppUpto_congr _ _ _ kL (fun i hi ↦ by
       rw [testBit_getRegN, testBit_getRegN]; simp [hi, show i < w by omega])
   have hH : ∀ S, ppUpto (getRegN z (ab + kL) kH) S kH =
       ppUpto (getRegN z ab w / 2 ^ kL) S kH := fun S ↦
-    ppUpto_congr kH (fun i hi ↦ by
+    ppUpto_congr _ _ _ kH (fun i hi ↦ by
       rw [testBit_getRegN, ← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight, testBit_getRegN]
       simp [hi, show kL + i < w by omega, Nat.add_assoc])
   have hsum : mpfCount kL kH pl ph (tripOff W kL tOff j) tb x =

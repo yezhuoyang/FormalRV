@@ -36,7 +36,7 @@ open GEFullStatePilot (MulGeom MAGeom mul_lay mul_maGeom lwS laM maPreN maQN maC
   tbar_decode tbar_encode bandFrame_setRegN BandFrame BandFrame.comp)
 open FormalRV.Audit.CainXu2026.CxFullLeaves (new_regWidth_lookup new_pieceCount_lookup new_ceilDiv_lookup)
 open CxLW (cx_lwBuild)
-open FormalRV.Audit.CainXu2026.CxFixup (fcast)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
 open CxLA (anzE anzBinds anzE_value)
 open CxMA (maxBinds MaFacts cxStrN cxStr_eq toCx cx_setReg_lookup)
 open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (passSumN updateN mulPN mulWN)
@@ -576,10 +576,10 @@ theorem mulx_values (F : Nat) (c : Ctx)
     hx.mono (by simp)
   have hZ := anzE_value (bits := bits) (g := g) (L := L) (anz := anz) F _ (hx.mono (by simp))
     (wordVar c a z) hg
-  exact ⟨fcast (mulPreEc_valueD _ cx_lwBuild (F + 5) _ hs (fun fu h ↦ hZ fu (by omega)))
+  exact ⟨fuel_cast (mulPreEc_valueD _ cx_lwBuild (F + 5) _ hs (fun fu h ↦ hZ fu (by omega)))
       (by omega),
-    fcast (mulx_post_value (F + 4) _ hs harrT hZ) (by omega),
-    fcast (mulHI_valueCD _ cx_lwBuild (F + 8) _ hs) (by omega)⟩
+    fuel_cast (mulx_post_value (F + 4) _ hs harrT hZ) (by omega),
+    fuel_cast (mulHI_valueCD _ cx_lwBuild (F + 8) _ hs) (by omega)⟩
 
 /-! ### The parsed call and its row -/
 

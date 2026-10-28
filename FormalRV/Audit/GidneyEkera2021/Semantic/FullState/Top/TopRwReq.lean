@@ -396,7 +396,8 @@ theorem rw_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     ⟨h33, h34, h35, h36, h37, h38, h39, trivial⟩
   have factors := factorization_of_fieldsO (F + 4) (v "ehD") (v "ehM") (v "N") c
     (hv _) (hv _) (hv _) hfields
-  obtain ⟨-, -, -, -, hoffN⟩ := offset_facts _ _ (v "ehD") (v "ehM") (v "N") factors.1
+  obtain ⟨-, -, -, -, hoffN⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
+      _ _ (v "ehD") (v "ehM") (v "N") factors.1
     factors.2.1 factors.2.2.2.1 odd factors.2.2.2.2
   have table := table_of_clause F c v hv T hT (by omega) bits hG (by omega)
     (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by omega]; exact hoffN) h24

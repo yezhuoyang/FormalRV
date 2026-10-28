@@ -834,10 +834,6 @@ def ciOut (z : Nat) : Nat := setRegN (setRegN z qx n 0) qz (n + 1) 0
 
 end Words
 
-theorem getRegSN_lt (z base st n : Nat) : getRegSN z base st n < 2 ^ n := by
-  have := maskN_lt n 0 1 (fun i ↦ bitN z (base + st * i)) Nat.one_pos (fun _ ↦ bitN_lt_two _ _)
-  simpa [getRegSN] using this
-
 section Joins
 
 variable {dim n lg qa qb st qz qx : Nat} (K : CmpFacts dim n lg qa qb st qz qx)

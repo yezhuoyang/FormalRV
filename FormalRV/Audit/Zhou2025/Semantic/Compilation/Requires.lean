@@ -226,7 +226,8 @@ theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
     ⟨f1, f2, f3, f4, f5, f6, f7, trivial⟩
   have factors := GERunway.factorization_of_fieldsO (F + 4) (v "ehD") (v "ehM") (v "N") c
     (hv _) (hv _) (hv _) hfields
-  obtain ⟨-, -, -, -, hoffN⟩ := GERunway.offset_facts _ _ (v "ehD") (v "ehM") (v "N") factors.1
+  obtain ⟨-, -, -, -, hoffN⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
+      _ _ (v "ehD") (v "ehM") (v "N") factors.1
     factors.2.1 factors.2.2.2.1 odd factors.2.2.2.2
   have hnA := R.nA
   have hL := R.ehL
@@ -306,7 +307,8 @@ theorem zh_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
         2 ^ ((v "wExp" + v "wMul") - (v "wExp" + v "wMul") / 2) : Nat) : ℂ) :=
     HoareSourceLayoutValue.zone_stride_value (F + 3) _ _ c _ _ (x _ "wExp") (x _ "wMul")
   obtain ⟨fp, fq, fpp, fqq, -, fN, fs⟩ := R.factors
-  obtain ⟨-, -, -, -, hoffN⟩ := GERunway.offset_facts fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN
+  obtain ⟨-, -, -, -, hoffN⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
+      fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN
     R.odd fs
   have hnA := R0.nA
   have hL := R0.ehL

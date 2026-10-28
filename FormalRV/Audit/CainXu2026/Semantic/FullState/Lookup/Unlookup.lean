@@ -184,7 +184,8 @@ open GEFullStatePilot (unlBinds pprBinds pprM pprPreN pprQ ppPostN uppQN UNLGeom
   unlPreN unlQN unlU1 unlU2 unlU3 unl_regions unlP_pos unlP_band unlP_other unlP_getRegN unl_lt
   unl_release_tail unlPreE unlQE unlHI unlPreE_value unlQE_value unlHI_value unl_geom
   unlA_binders unl_assumes unl_ensures ppr_rowAction unl_req)
-open FormalRV.Audit.CainXu2026.CxFixup (sPF pfPreN pfQN pfDefs pf_agree pf_closed fcast)
+open FormalRV.Audit.CainXu2026.CxFixup (sPF pfPreN pfQN pfDefs pf_agree pf_closed)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
 open CxGenvCongr (block_defEnv_congr)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some)
 open Matrix
@@ -358,9 +359,9 @@ theorem unlx_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : N
         (unlQN W pb ps sl ss (w / 2) (w - w / 2) pl ph) cb
         (cb + W + pprM (w / 2) + pprM (w - w / 2)) unlA_binders unl_assumes unl_ensures
         (hc.get "dim" dim) (by omega) hcbd
-        (fun g _ z ↦ fcast (unlPreE_value (F + 1) _ (hx g z) harrT (wordVar c g z) hsl)
+        (fun g _ z ↦ fuel_cast (unlPreE_value (F + 1) _ (hx g z) harrT (wordVar c g z) hsl)
           (by omega))
-        (fun g _ z ↦ fcast (unlQE_value (F + 1) _ (hx g z) (wordVar c g z) hsl) (by omega))
+        (fun g _ z ↦ fuel_cast (unlQE_value (F + 1) _ (hx g z) (wordVar c g z) hsl) (by omega))
         (fun g _ z ↦ valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
         (fun g _ z ↦ unlHI_value (F + 2 * W + 5) _ (hx g z))
         (fun g _ ↦ unlx_chain G0 C3 C4 C5

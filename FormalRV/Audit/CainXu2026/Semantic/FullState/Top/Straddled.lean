@@ -171,7 +171,7 @@ theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb
 forgotten -/
 noncomputable def topV6S (dim : Nat) (T : Nat → Nat)
     (bits cm N pb wb az nZ ctrl xw nM wE wM nW tSize MR nA nE : Nat) : Vec dim :=
-  ∑ x ∈ topS4 cm nE, topB4 cm nE • BandSup dim xw nE (iqftK 1 nA nE)
+  ∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE • BandSup dim xw nE (iqftK 1 nA nE)
     (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR
       (topU4 bits N pb wb xw nE ctrl x.2 x.1.1 x.1.2))
 
@@ -245,7 +245,7 @@ theorem top_chainS
     simp only [hu4d]
     rw [hU, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)])
   -- statement 5
-  have hmp : ∀ x ∈ topS4 cm nE, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
+  have hmp : ∀ x ∈ GERunway.ixSet cm nE, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
     fun x _ ↦ ⟨lt4 x, hfix5 x.2 x.1.1 x.1.2⟩
   have hout5' : ∀ x, out5 (u4 x) =
       topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x) :=
@@ -256,7 +256,7 @@ theorem top_chainS
     have := hR5 w hw
     unfold topOut5
     rw [testBit_setRegN_in (by omega) (by omega), Nat.zero_testBit]
-  have s5 := m5.on_sum hR5lt (topS4 cm nE) (fun _ ↦ topB4 cm nE) u4 hmp
+  have s5 := m5.on_sum hR5lt (GERunway.ixSet cm nE) (fun _ ↦ topB4 cm nE) u4 hmp
     (fun x _ w hw ↦ by rw [hout5']; exact hout0 _ w hw)
   beta_reduce at s5
   simp only [hout5'] at s5
@@ -265,9 +265,9 @@ theorem top_chainS
   have hρ5 : ρ5.PosSemidef := c_eval_psd_preserving _ _
     (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _
       (c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)))))
-  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ topS4 cm nE, topB4 cm nE •
+  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE •
       word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))) *
-      (∑ x ∈ topS4 cm nE, topB4 cm nE •
+      (∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE •
         word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x)))ᴴ := by
     rw [hρ5d, s4]
     exact s5
@@ -279,7 +279,7 @@ theorem top_chainS
     exact i6
   have c6 := forget_comm_bandSup (iqftK 1 nA nE) i6' R5 hR5lt
     (fun w hw ↦ Or.inr (by have := hR5 w hw; omega)) ρ5
-  have s6 := i6'.on_sum (topS4 cm nE) (fun _ ↦ topB4 cm nE)
+  have s6 := i6'.on_sum (GERunway.ixSet cm nE) (fun _ ↦ topB4 cm nE)
     (fun x ↦ topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))
     (fun x _ ↦ ⟨topOut5_lt T (dim := dim) (by omega) (by omega) (by omega) (by omega) (lt4 x),
       rfl⟩)

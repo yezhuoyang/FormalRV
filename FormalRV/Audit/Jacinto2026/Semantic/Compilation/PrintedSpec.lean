@@ -52,18 +52,16 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctEps_le_depth ctDepthL ctDepthT)
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
-open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions)
+open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions
+  source_outcomes)
 open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
 open FormalRV.Audit.ReadBaseEvent (eventRec eventWidth_value)
-open FormalRV.Audit.GidneyEkera2021.Compilation (twice_value)
 
 qppm_tracenorm_def jcRow from "FormalRV/Audit/Jacinto2026/Jacinto2026.qppm" for "program"
 qppm_noise_def jcNoise from "FormalRV/Audit/Jacinto2026/Jacinto2026.qppm"
 
-/-! ## The source outcome -/
-
-/-- The source outcome: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB`, GE2021's bound. -/
-theorem source_outcomes : jcTop.outcomes = .prPred eventRec .ge recBound := rfl
+/- The source outcome, `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB` (GE2021's bound), is
+`Driver.source_outcomes`. -/
 
 /-! ## The printed row -/
 
@@ -374,7 +372,6 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
   rw [recBound_value (F + 5) c m ℓ A r B h5 hM hL hA hR hB] at h1
   exact h1
 
-#verify_clean source_outcomes
 #verify_clean row_clauses
 #verify_clean row_bounds
 #verify_clean quiet_lib

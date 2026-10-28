@@ -208,18 +208,9 @@ theorem factorization_of_fieldsO (F : Nat) (d m N : Nat) (c : Ctx)
     p.Prime ∧ q.Prime ∧ p ≠ q ∧ N = p * q ∧ 2 * (d + 2 ^ m + 1) = p + q :=
   factorization_of_fieldsD newDefs new_offset_defs F d m N c hD hM hN h
 
-/-- For odd `N = pq` with `p + q = 2(d + 2^m + 1)`: both primes are odd, the short logarithm is
-`d = (p − 1)/2 + (q − 1)/2 − 2^m`, and `f(N)` does not truncate: `2^m ≤ (N − 1)/2`. -/
-theorem offset_facts (p q d m N : Nat) (hp : p.Prime) (hq : q.Prime) (hNpq : N = p * q)
-    (hodd : N % 2 = 1) (hsum : 2 * (d + 2 ^ m + 1) = p + q) :
-    p ≠ 2 ∧ q ≠ 2 ∧ d = (p - 1) / 2 + (q - 1) / 2 - 2 ^ m ∧
-      2 ^ m ≤ (p - 1) / 2 + (q - 1) / 2 ∧ 2 ^ m ≤ (N - 1) / 2 :=
-  FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum p q d m N hp hq hNpq hodd hsum
-
 #verify_clean GERunway.sum_value
 #verify_clean GERunway.factor_valueO
 #verify_clean GERunway.factorization_of_fieldsO
 #verify_clean GERunway.factorization_of_fieldsD
-#verify_clean GERunway.offset_facts
 
 end GERunway

@@ -5,6 +5,7 @@ import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 --   with `k! ≤ N`.  The row uses this bound rather than the textbook `κ / (log₂ N)⁴`, which the
 --   rotation synthesis error of the compiled program exceeds at RSA-2048.)
 import FormalRV.Shor.VerifiedShor.RelaxedQPEInvFact
+import FormalRV.Audit.Semantic.Shared.Composition.ShorSucceedsWithBoundedProbability
 
 /-!
 # Textbook Shor: the `shor` row's hypotheses decoded from the parsed `requires`
@@ -36,6 +37,8 @@ Shor's own premise and what the artifact's `∀ r < N . BasicSetting(…) → �
 `shor_guard_excludes_a_non_order` and `shor_guard_excludes_something_at_the_smallest_legal_setting` are the
 controls.
 -/
+
+open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ReqDecode
 
@@ -90,8 +93,7 @@ def shCons : SProp' :=
 /-- **THE PIN.**  The two spellings above ARE the artifact's `requires`. -/
 theorem shor_requires_split : shShorReq.requires = SProp'.imp shAnt shCons := rfl
 
-/-- and the block's binder prefix is the artifact's own `∀ r < N`. -/
-theorem shor_binders_is_r : shShorReq.binders = [("r", some (SExpr.var "N"))] := rfl
+/- and the block's binder prefix is the artifact's own `∀ r < N` (`CorpusShorRow.sh_binders`). -/
 
 /-! # §3  GROUNDING — how the row's `Ctx` reads the seven program parameters
 
@@ -290,7 +292,6 @@ theorem shor_pre_not_needed_for_these (m bits N aa : Nat)
     · exact hb
 
 #print axioms shor_requires_split
-#print axioms shor_binders_is_r
 #print axioms shCons_decode
 #print axioms shAnt_holds
 #print axioms shor_pre_gives
@@ -880,21 +881,15 @@ def shPred : SProp' :=
        .var "m"])
     (.var "r")
 
-/-- the artifact's bound:
+/- the artifact's bound is `ShorSucceedsWithBoundedProbability.vanillaShorBound`:
     `4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)))`.
     The sum counts the `k ≤ ilog2 N` with `(k + 1)! ≤ N`: it is `invFact N`, the largest `k` with
     `k! ≤ N` (`ChainOutcomes.shBound_re`).
     `ilog2`, the INTEGER floor log — writing `log2` here would be a different claim. -/
-def shBound : SExpr :=
-  .div (.lit 4)
-    (.mul (.pow .pi (.lit 2))
-      (.sum "k" (.add (.ilog2 (.var "N")) (.lit 1))
-        (.iteCmp .le (.prod "i" (.add (.var "k") (.lit 1)) (.add (.var "i") (.lit 1)))
-          (.var "N") (.lit 1) (.lit 0))))
 
 /-- **THE PIN.**  Change the `.prog`'s `outcomes` line and this `rfl` fails. -/
 theorem sh_outcomes_pin :
-    shShorReq.outcomes = Outcomes.prPred shPred CmpOp.ge shBound := rfl
+    shShorReq.outcomes = Outcomes.prPred shPred CmpOp.ge vanillaShorBound := rfl
 
 /-! ### §10d  The predicate, decoded — `rFound` at the parse *is* SQIR's `r_found` -/
 
@@ -1043,7 +1038,7 @@ that the parsed row's event probability — a Born read of `c_eval C` against th
 between this artifact and a closed `outcomes` column.
 
 `hbound` is mechanical, not mathematical: it says the parsed bound evaluates to the number `B`
-the caller proves the event probability against.  For the row's own text, `shBound`, that number
+the caller proves the event probability against.  For the row's own text, `vanillaShorBound`, that number
 is `4 / (π² · invFact N)` (`ChainOutcomes.shBound_re`); it is left as a hypothesis here because
 `SExpr.evalF`'s sum, product and transcendental arms are a separate reduction. -/
 theorem vanillaShor_outcomes_row_of_bound
@@ -1063,7 +1058,7 @@ theorem vanillaShor_outcomes_row_of_bound
           (c_eval C (Assertion.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim pre
             * (Assertion.toVec de F (c.withVar "r" ((j : Nat) : ℂ)) dim pre)ᴴ)) pr).re) :
     specOutcomesOf shShorReq de F c dim C := by
-  simp only [specOutcomesOf, shor_binders_is_r, underBinders, hass, specOutcomes, hout,
+  simp only [specOutcomesOf, sh_binders, underBinders, hass, specOutcomes, hout,
     outcomesHolds, CmpOp.relR, shor_guard_is_shAnt]
   intro j hj hg
   have hjN : j < N := by rw [valN_toN G.gNbare] at hj; exact hj

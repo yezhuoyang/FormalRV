@@ -543,7 +543,8 @@ theorem cx_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     R.wE
   obtain ⟨fp, fq, fpp, fqq, -, fN, fs⟩ := R.factors
   obtain ⟨-, -, -, -, hoffN⟩ :=
-    GERunway.offset_facts fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN R.odd fs
+    FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
+        fp fq (v "ehD") (v "ehM") (v "N") fpp fqq fN R.odd fs
   have table := clause_of_table F c v hv T hT hN0 R.gS (by have := R.pl2; omega)
     (by have := R.nAeq; omega)
     (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by have := R.nAeq; omega]

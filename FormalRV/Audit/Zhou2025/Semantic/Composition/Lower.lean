@@ -31,17 +31,12 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open GEWordContract (Binds call_args_any)
 open GEFullStatePilot (newDefs newHad hadBinds had_block)
 open FormalRV.QParam.Ex1 (hBandCom)
-open GERunway (rwMul rmBinds rm_parsedCall rwPrep prBinds pr_parsedCall)
+open GERunway (rwMul rmBinds rm_parsedCall rwPrep prBinds pr_parsedCall topA0R topA1R)
 
 /-! ## The parsed driver, statement by statement -/
 
-def zA0 : List GExpr := [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 1, .var "gSep",
-  .var "pBase", .var "outBase", .var "addBase"]
-def zA1 : List GExpr := [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 0, .var "gSep",
-  .var "wBase", .var "outBase", .var "addBase"]
-
-def zSt0 : Circ := .call "gePrepareRunways" zA0 MapExpr.idM
-def zSt1 : Circ := .call "gePrepareRunways" zA1 MapExpr.idM
+def zSt0 : Circ := .call "gePrepareRunways" topA0R MapExpr.idM
+def zSt1 : Circ := .call "gePrepareRunways" topA1R MapExpr.idM
 def zSt2 : Circ := .X (.var "ctrl")
 
 /-- The window's width, `min(wExp, nA + ehL − m·wExp)`. -/
@@ -280,7 +275,7 @@ theorem prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : Str
   · rw [show f + 6 * (v "wExp" + v "wMul") + 58 = (f + 6 * (v "wExp" + v "wMul") + 57) + 1 by rfl,
       zSt0, call_args_any zhGadgets "gePrepareRunways" ⟨_, rfl⟩ rfl _ aenv _ _ _ rfl
         [v "bits", v "cm", v "N", v "Ninv", 1, v "gSep", v "pBase", v "outBase", v "addBase"]
-        (by simp [zA0, FormalRV.Symbolic.NExpr.eval, e "bits" (by decide), e "cm" (by decide),
+        (by simp [topA0R, FormalRV.Symbolic.NExpr.eval, e "bits" (by decide), e "cm" (by decide),
           e "N" (by decide), e "Ninv" (by decide), e "gSep" (by decide), e "pBase" (by decide),
           e "outBase" (by decide), e "addBase" (by decide)]),
       FormalRV.Audit.Zhou2025.Semantic.zhou_arithmetic_elab aenv _ _ _ (by
@@ -296,7 +291,7 @@ theorem prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : Str
   · rw [show f + 6 * (v "wExp" + v "wMul") + 57 = (f + 6 * (v "wExp" + v "wMul") + 56) + 1 by rfl,
       zSt1, call_args_any zhGadgets "gePrepareRunways" ⟨_, rfl⟩ rfl _ aenv _ _ _ rfl
         [v "bits", v "cm", v "N", v "Ninv", 0, v "gSep", v "wBase", v "outBase", v "addBase"]
-        (by simp [zA1, FormalRV.Symbolic.NExpr.eval, e "bits" (by decide), e "cm" (by decide),
+        (by simp [topA1R, FormalRV.Symbolic.NExpr.eval, e "bits" (by decide), e "cm" (by decide),
           e "N" (by decide), e "Ninv" (by decide), e "gSep" (by decide), e "wBase" (by decide),
           e "outBase" (by decide), e "addBase" (by decide)]),
       FormalRV.Audit.Zhou2025.Semantic.zhou_arithmetic_elab aenv _ _ _ (by

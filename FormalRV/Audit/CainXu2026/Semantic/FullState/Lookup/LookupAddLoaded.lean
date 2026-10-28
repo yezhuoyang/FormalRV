@@ -39,7 +39,8 @@ open GEFullStatePilot (LWGeom LWLay lw_lay lwS laM laBuild lwBuild lw_ev lwZbE l
   lwPc_valueCD lwW_valueC lw_chainV lw_A3 cwBinds CWGeom cw_rowAction UNLTable pprM
   readsAt_add readsAt_var tbar_decode tbar_encode testBit_cwN_out)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN)
-open FormalRV.Audit.CainXu2026.CxFixup (pfDefs fcast)
+open FormalRV.Audit.CainXu2026.CxFixup (pfDefs)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
 open CxLA (LAGeom laPreN laQN anzE anzBinds anzE_value laxBinds RunFacts DecFit laxDefs laOwE
   cx_pfHolds)
 open Matrix
@@ -464,9 +465,9 @@ theorem lwx_values (F : Nat) (c : Ctx)
       laOwE = (((bits + g - 1) / g * (L + 1) : Nat) : ℂ) :=
     valN_mul _ _ _ _ _ _ _ hPc
       (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hs.get "pieceLen" L)) (valN_lit _ _ _ _))
-  exact ⟨fcast (lwPreEc_valueD _ cx_zoneBase cx_lwBuild (F + 4) _ hs hZ hOb hOw) (by omega),
-    fcast (lwQEc_valueD _ cx_zoneBase cx_lwBuild (F + 4) _ hs harrT hZ hOb hOw hg) (by omega),
-    fcast (lwHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
+  exact ⟨fuel_cast (lwPreEc_valueD _ cx_zoneBase cx_lwBuild (F + 4) _ hs hZ hOb hOw) (by omega),
+    fuel_cast (lwQEc_valueD _ cx_zoneBase cx_lwBuild (F + 4) _ hs harrT hZ hOb hOw hg) (by omega),
+    fuel_cast (lwHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
 
 /-- **`cxLaAt`, THE PARSED CALL AND ITS ROW**, from its five calls' rows only. -/
 theorem lwx_parsedCall

@@ -1,5 +1,6 @@
 import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.TopColumn
+import FormalRV.Audit.Zhou2025.Semantic.Composition.Lower
 
 /-!
 # The Toffoli count of the authored Zhou et al. 2025 program
@@ -28,6 +29,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.Audit.GidneyEkera2021
+open FormalRV.Audit.Zhou2025.Driver (zWidth)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (hadamardsCost toffLookupAddN cosetPrepLowCost)
 open GERunway
 open FormalRV.Audit.Zhou2025.Semantic
@@ -35,10 +37,7 @@ open CxGenvCongr (callNames)
 
 /-! ## The driver, as the file writes it -/
 
-/-- `min(wExp, nA + ehL - m*wExp)`, the size of window `m`. -/
-def winE : GExpr :=
-  .ifLt (.var "wExp") (.sub (.add (.var "nA") (.var "ehL")) (.mul (.var "m") (.var "wExp")))
-    (.var "wExp") (.sub (.add (.var "nA") (.var "ehL")) (.mul (.var "m") (.var "wExp")))
+/- The size of window `m`, `min(wExp, nA + ehL - m*wExp)`, is `Driver.zWidth`. -/
 
 /-- The record slot of bit `i` of window `m`. -/
 def slotE (cbE : GExpr) : GExpr :=
@@ -57,7 +56,7 @@ def cellBody (cbE : GExpr) : Circ :=
 
 /-- One exponent window: Hadamards, the two-pass multiplication, the readout cells. -/
 def windowBody (cbE : GExpr) : Circ :=
-  Circ.seq (Circ.call "hadamards" [.var "expWire", winE] (MapExpr.gen (.var "#i")))
+  Circ.seq (Circ.call "hadamards" [.var "expWire", zWidth] (MapExpr.gen (.var "#i")))
     (Circ.seq
       (Circ.call "gMultiplicationRwLoaded"
         [.var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen",
@@ -65,7 +64,7 @@ def windowBody (cbE : GExpr) : Circ :=
          .var "m", .var "numWin", .var "numWinMul", .var "tSize", .var "ctrl",
          .add cbE (.mul (.var "m") (.var "windowRecords"))]
         (MapExpr.gen (.var "#i")))
-      (Circ.forRange "i" (.lit 0) winE (cellBody cbE)))
+      (Circ.forRange "i" (.lit 0) zWidth (cellBody cbE)))
 
 def zhBody (cbE : GExpr) : Circ :=
   Circ.seq
@@ -179,8 +178,8 @@ theorem window_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : Stri
   have ev : ∀ s, "m" ≠ s → s ≠ "dim" → (GExpr.var s).eval E aenv = v s :=
     fun s hs hd => by rw [hE, var_under "m" s _ env aenv hs]; exact hargs s hd
   have evm : (GExpr.var "m").eval E aenv = k := by rw [hE, var_self]; omega
-  have hwin : winE.eval E aenv = min (v "wExp") (v "nA" + v "ehL" - k * v "wExp") := by
-    simp only [winE, GExpr.eval_ifLt, GExpr.eval_sub, GExpr.eval_add, GExpr.eval_mul]
+  have hwin : zWidth.eval E aenv = min (v "wExp") (v "nA" + v "ehL" - k * v "wExp") := by
+    simp only [zWidth, GExpr.eval_ifLt, GExpr.eval_sub, GExpr.eval_add, GExpr.eval_mul]
     rw [ev "wExp" (by decide) (by decide), ev "nA" (by decide) (by decide),
       ev "ehL" (by decide) (by decide), evm]
     split_ifs with h <;> omega

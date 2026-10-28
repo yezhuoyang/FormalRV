@@ -220,7 +220,7 @@ theorem slEmbed_toBaseCom_gateCom (dim : Nat) (aenv : ArrEnv) :
         have := hfrag; simp only [slEmbed] at this; exact this
       obtain ⟨gb, hgb, hgeq⟩ := toGate_embed_split env aenv o b g hg
       subst hgeq
-      rw [embed_toBaseCom, gateShift_add]
+      rw [embed_toBaseCom, gateShift_gateShift]
       exact ih hfb env (off + o.eval env aenv) gb hgb
   | H _ => intro hfrag; exact absurd hfrag (by simp [slEmbed])
   | Rz _ _ => intro hfrag; exact absurd hfrag (by simp [slEmbed])
@@ -369,7 +369,7 @@ theorem cell_body_lowers (dim m bits N a ainv F : Nat) (env venv : VarEnv) :
     toGate?_embed venv [] (GExpr.lit m) _ _ (modMulMCP_toGate bits N a ainv F env venv)
   have h := slEmbed_toBaseCom_gateCom dim [] _
     (slEmbed_embed (GExpr.lit m) _ (slEmbed_accepts_modMulMCP bits N a ainv F env)) venv 0 _ hg
-  rwa [gateShift_add, Nat.zero_add] at h
+  rwa [gateShift_gateShift, Nat.zero_add] at h
 
 /-! # §5  The compiled trip cell, and its `OuterRelabel` -/
 

@@ -38,7 +38,7 @@ open GEFullStatePilot (MEGeom me_lay me_mulGeom lwS laM maPreN maClrN mulQN meSt
   bandFrame_setRegN BandFrame BandFrame.comp)
 open FormalRV.Audit.CainXu2026.CxFullLeaves (new_regWidth_lookup new_pieceCount_lookup new_ceilDiv_lookup)
 open CxLW (cx_lwBuild)
-open FormalRV.Audit.CainXu2026.CxFixup (fcast)
+open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
 open CxLA (anzE anzBinds anzE_value)
 open CxMA (MaFacts cxStrN cxStr_eq cx_setReg_lookup)
 open CxMul (mulxBinds)
@@ -385,12 +385,6 @@ private def stepArgs : List SExpr := [.var "bits", .var "wExp", .var "wMul",
 private def stepBody : SExpr := .add (.app "geMulP" stepArgs)
   (.mul (.pow (.lit 2) (.var "bits")) (.app "geMulW" stepArgs))
 
-def stepN (n we wm state e m count ts : Nat) (T : Nat → Nat) : Nat :=
-  mulPN n we wm (state % 2 ^ n) (state / 2 ^ n)
-      ((e >>> (m * we)) % 2 ^ we) m count ts T +
-    2 ^ n * mulWN n we wm (state % 2 ^ n) (state / 2 ^ n)
-      ((e >>> (m * we)) % 2 ^ we) m count ts T
-
 private def stepCtx (c : Ctx) (n we wm state e m count ts : Nat) : Ctx :=
   { c with vars := [("bits", (n : ℂ)), ("wExp", (we : ℂ)), ("wMul", (wm : ℂ)),
     ("state", (state : ℂ)), ("e", (e : ℂ)), ("m", (m : ℂ)),
@@ -576,9 +570,9 @@ theorem mex_st_value (F : Nat) (cc : Ctx)
   have gr := fun (B N : SExpr) (b n : Nat)
       (hB : ∀ fu, SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu cc B = (b : ℂ))
       (hN : ∀ fu, SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu cc N = (n : ℂ)) ↦
-    fcast (b := F + 1 + 2 * nM + 3) (getReg_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs hgr (F + 2 * nM + 3) cc
+    fuel_cast (b := F + 1 + 2 * nM + 3) (getReg_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs hgr (F + 2 * nM + 3) cc
       _ _ _ z b n (hZ _ (by omega)) (hB _) (hN _)) (by omega)
-  exact fcast (state_value (F + 1) nM cc (.var "numMults") (.var "bits") (.var "wExp")
+  exact fuel_cast (state_value (F + 1) nM cc (.var "numMults") (.var "bits") (.var "wExp")
     (.var "wMul") (.app "getReg" [anzE, .var "pBase", .var "bits"])
     (.app "getReg" [anzE, .var "wBase", .var "bits"])
     (.app "getReg" [anzE, .var "eBase", (SExpr.var "numMults").mul (.var "wExp")])
@@ -640,10 +634,10 @@ theorem mex_values (F : Nat) (c : Ctx)
     hx.mono (by simp)
   have hZ := anzE_value (bits := bits) (g := g) (L := L) (anz := anz) F _ (hx.mono (by simp))
     (wordVar c a z) hg
-  exact ⟨fcast (mePreEc_valueD _ cx_meBuild (F + 2 * nM + 5) _ hs (fun fu h ↦ hZ fu (by omega)))
+  exact ⟨fuel_cast (mePreEc_valueD _ cx_meBuild (F + 2 * nM + 5) _ hs (fun fu h ↦ hZ fu (by omega)))
       (by omega),
-    fcast (mex_post_value (F + 4) _ hs harrT hZ) (by omega),
-    fcast (meHI_valueCD _ cx_meBuild (F + 2 * nM + 6) _ hs) (by omega)⟩
+    fuel_cast (mex_post_value (F + 4) _ hs harrT hZ) (by omega),
+    fuel_cast (meHI_valueCD _ cx_meBuild (F + 2 * nM + 6) _ hs) (by omega)⟩
 
 /-! ### The parsed call and its row -/
 

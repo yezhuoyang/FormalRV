@@ -10,7 +10,8 @@ over the `2^m` readings of the band `[cb, cb+m)`, reads any value `v` with proba
 (`bandMix_reads_uniformly`), with no hypothesis on `v`. `DeterministicOutcomes` cannot give such a law,
 since its endgame (the projector stabilises the state) forces probability `1`; the measured lanes produce
 exactly this object, because `MxLC`'s output is `bandMix`. Supporting lemmas peel the band projector one
-wire at a time (`bandProj_singleton`, `bandProj_append_one`, `recWires_succ`, `recWires_length`), and
+wire at a time (`bandProj_singleton`, `bandProj_append_one`, `Bridge.recWires_succ`,
+`Bridge.recWires_length`), and
 `proj_bandMix` shows a projector above the band either fixes the mixture or kills it.
 `uniform_is_not_the_deterministic_law` is the anti-vacuity check.
 
@@ -37,6 +38,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail (pureOf)
+open FormalRV.QParamSpec.QParamSpec.Bridge (recWires_succ recWires_length)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open Matrix
 
@@ -56,19 +58,6 @@ theorem bandProj_append_one (dim : Nat) (ws : List Nat) (w : Nat) (bitAt : Nat �
   show ((ws ++ [w]).zipIdx).foldl (fun P p => P * BaseUCom.proj p.1 dim (bitAt p.2)) 1 = _
   rw [List.zipIdx_append, List.foldl_append]
   simp [bandProj]
-
-/-- …and the record band peels the same way. -/
-theorem recWires_succ (cb m : Nat) :
-    FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb (m + 1)
-      = FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m ++ [cb + m] := by
-  show (List.range (m + 1)).map (fun j => cb + j) = _
-  rw [List.range_succ, List.map_append]
-  rfl
-
-theorem recWires_length (cb m : Nat) :
-    (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m).length = m := by
-  show ((List.range m).map (fun j => cb + j)).length = m
-  simp
 
 /-! ## §2  A projector above the band either fixes the mixture or kills it.
 
@@ -189,8 +178,6 @@ theorem uniform_is_not_the_deterministic_law : ((1 : ℂ) / 2) ^ 1 ≠ ((1 : ℂ
 
 #verify_clean FormalRV.Audit.UniformOutcomes.bandProj_singleton
 #verify_clean FormalRV.Audit.UniformOutcomes.bandProj_append_one
-#verify_clean FormalRV.Audit.UniformOutcomes.recWires_succ
-#verify_clean FormalRV.Audit.UniformOutcomes.recWires_length
 #verify_clean FormalRV.Audit.UniformOutcomes.proj_bandMix
 #verify_clean FormalRV.Audit.UniformOutcomes.bandMix_reads_uniformly
 #verify_clean FormalRV.Audit.UniformOutcomes.uniform_is_not_the_deterministic_law

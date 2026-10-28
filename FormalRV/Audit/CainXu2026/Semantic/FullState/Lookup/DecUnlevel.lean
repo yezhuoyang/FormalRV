@@ -89,11 +89,6 @@ theorem ul_lower (dim j fB cB r0 F : Nat) (aenv : ArrEnv) (env venv : VarEnv) :
 
 /-! ### The cells, on the states -/
 
-theorem testBit_bitN_mul (x a b : Nat) :
-    (bitN x a * bitN x b).testBit 0 = (x.testBit a && x.testBit b) := by
-  unfold bitN
-  cases x.testBit a <;> cases x.testBit b <;> rfl
-
 /-- after all its cells the un-level has left only the flag of the low `j` address bits -/
 theorem fvU_last (d ab ctl j z : Nat) : fvU d ab ctl j (2 ^ j) z = fvJ d ab ctl j z := by
   have he := getRegN_lt z ab j
