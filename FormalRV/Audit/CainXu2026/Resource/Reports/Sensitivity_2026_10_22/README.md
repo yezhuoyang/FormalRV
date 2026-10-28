@@ -1,8 +1,10 @@
 # Cain–Xu: machine-parameter sensitivity (2026-10-14 to 2026-10-22)
 
 One input of the baseline machine was changed at a time, every setting was compiled from the one-zone
-`.qec` (md5 `7c6f8b0a`: the installed stage with `cuccaroUMA` as it was before `S-CCX-OPEN`, see
-[the scripts' guide](../../Tools/Sensitivity/README.md)) with the staged compiler of `7d81cf63` and the 24 options
+`.qec` (md5 `7c6f8b0a`: the installed stage with `cuccaroUMA` as it was before `S-CCX-OPEN`; to rebuild it,
+copy the stage folder `CainXu2026.qec/`, replace its member `cuccaroUMA.qec` by
+`git show 55b84d33^:FormalRV/Audit/CainXu2026/CainXu2026.qec/cuccaroUMA.qec` and join the folder with
+`scripts/program_sources.py join`) with the staged compiler of `7d81cf63` and the 24 options
 of the System verdict, and every listing
 was judged by the resource VM in full validation (`--validate-resources`) by the program's 18 pieces, as the
 System verdict is judged ([`../../System/README.md`](../../System/README.md)). The study covers 15 inputs and
