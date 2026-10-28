@@ -1,0 +1,300 @@
+Pinnacle System listing: the strict compile's checks, replayed at the assumed point (27-28 October 2026)
+
+What: the listing checks of the strict compile of Pinnacle's System stage, at the assumed point, on the
+installed listing (FormalRV/Audit/Pinnacle/Pinnacle.sysprog, joined LF md5 53198d46). Milestone 6 stays
+OPEN: L2 is not checked on 5 units within its budget, and 25 overlapping trip loops are unverified.
+
+1. The strict compile (stopped by a memory watchdog at 06:17 on 27 October in C6 spans of pnPrimeStep,
+   when another session's compile left under 3.5 GB free; its dumps are what the replays read):
+   qec_sys_staged built from 696f9a4c (sha1 b1d2f7dc), run from the worktree root:
+     SYSC_P6_CACHE=compiler/_scratch/audit-continuation-20261017/p6cache_pinnacle
+     SYSC_P6_CACHE_FORCE_KEY=c86f5a17327ae88926fb7cb1ec37a503 SYSC_KEEP_REPORT=1 SYSC_LISTING_REPORT_ONLY=1
+     SYSC_DUMP_LISTING=listing.bin SYSC_C5_DUMP=c5.bin OCAMLRUNPARAM=o=40 SYSC_PROFILE=1
+     qec_sys_staged FormalRV/Audit/Pinnacle/Pinnacle.qec
+       --machine FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/assumed_us_e4.machine
+       --opt derive-contracts,min-arms,reuse-instances,fact-contexts,normal-keys,opaque-keys,presence-cap,empty-ranges,atom-bounds,point-checks
+       --point FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs -o Pinnacle.sysprog
+   The options are those of the compiler that wrote the installed listing (derive-contracts, min-arms,
+   reuse-instances) with the branch's prover rules as options and the two check options (atom-bounds,
+   point-checks). Passed in the compile: P1-P5; P6 with K6 on every unit (all 94 restored from their P6
+   checkpoints under the recorded key); C1 (instance boxes, qubits, contracts); C2 (508 helper checks,
+   1,663 merges, 154 representative alternatives, 1,091 dispatched merges, 0 unverified, 20 side
+   conditions); C4 (syscalls, group bounds); C5 (its counts were not printed: replayed below).
+
+2. The replays: compiler/test/sysc_listing_replay.ml on those dumps, from the worktree root, each with
+     OCAMLRUNPARAM=o=40 SYSC_PROFILE=1 SYSC_REPLAY_OPTS=<the options above>
+     SYSC_REPLAY_POINT=FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/Assumed.inputs
+   and the selection of its part below. Binaries: render and L1 by the replay tool at 696f9a4c's
+   compiler with 13ef49a8's tool (sha1 2d72f9e4); C5 and C6 by 13ef49a8 (sha1 26fdcbca); L2 and L3 by
+   9421783c (sha1 b55d11b2; SYSC_REPLAY_OPTS adds census-forms). C5 and C6 are the same code in all
+   three. The render of the dumped listing has the installed listing's lines exactly (as multisets; the
+   installed file adds the writer's layout: 96 blank lines, `maintenance background`, specs beside their
+   gadgets).
+
+Totals
+  L1   508 round-helper checks, 154 representative alternatives
+  C5   84,226 separations proved (133 at the parameter point only), 0 not proved
+  C6   spans: 184,880 ends proved, 0 not compared, 0 not proved (how many at the point only: not
+       printed by the trips replay); trips: 0 not proved, 2 conflicting trip pairs compared, 166 loops
+       not compared, 25 overlapping loops UNVERIFIED (listed below)
+  L2   89 of 94 units: 467 census entries equal the demand of the .qec, 255 exceed it, 0 not proved,
+       none decided at the point; 5 units NOT CHECKED within 900 processor seconds each (pnForwardStep,
+       pnReverseStep, pnAccumulate, pnResidueForward, pnPrimeStep: the .qec census of their loop bodies
+       does not yet end, Sysc_prove.sum_range)
+  L3   10,799 decode bands tiled exactly by writes; the decode starts after its writes: 12,852 proved,
+       0 open; 0 not tiled, 0 not decoded, 0 units unmatched; 16 units leave records to their callers
+
+== render and L1: SYSC_RENDER=render.sysprog SYSC_REPLAY_L1=* (dump listing.bin)
+L1: 508 round-helper checks, 154 representative alternatives
+L1 (partial: 94 units of 94: ...): 0.1 s
+
+== C6 spans and trips, every unit but pnPrimeStep and qecEntryContract0: SYSC_REPLAY_TRIPS=-pnPrimeStep,qecEntryContract0 (listing.bin)
+C6 spans (before trips): 161623 proved, 0 not compared, 0 not proved, 1507.8 s
+C6 trips: 1 conflicting trip pairs compared, 128 loops not compared, 0 not proved, 21 unverified, 187.2 s
+C6 TRIP UNVERIFIED: powerProductRelease__k_v4_qecParam6_e373bae_qecParam7_ed6a8f9: the trips of the loop over `qecSpecial6` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: powerProductRelease__k_v3_qecParam6_e4d7e13_qecParam7_ee2db91: the trips of the loop over `qecSpecial6` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnVentApply__pp_ee2db91_w_e3c3fad: the trips of the loop over `qecSpecial8` may overlap and are not compared (a symbolic length `qecParam9 + (width - 1) + 1 - qecParam9`)
+C6 TRIP UNVERIFIED: pnVentApply__pp_ee2db91_w_e3c8e94: the trips of the loop over `qecSpecial8` may overlap and are not compared (a symbolic length `qecParam9 + (width - 1) + 1 - qecParam9`)
+C6 TRIP UNVERIFIED: pnLoop1: the trips of the loop over `qecSpecial15` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnLoop1: the trips of the loop over `qecSpecial19` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnForwardStep: the trips of the loop over `qecSpecial37` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnReverseStep: the trips of the loop over `qecSpecial72` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnReverseStep: the trips of the loop over `qecSpecial59` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnReverseStep: the trips of the loop over `qecSpecial53` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnReverseStep: the trips of the loop over `qecSpecial50` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnAccumulate: the trips of the loop over `qecSpecial104` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnAccumulate: the trips of the loop over `qecSpecial91` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnAccumulate: the trips of the loop over `qecSpecial87` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnAccumulate: the trips of the loop over `qecSpecial84` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnTailPhase: the trips of the loop over `qecSpecial24` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnTailPhase: the trips of the loop over `qecSpecial25` may overlap and are not compared (a symbolic length `qecParam11 - (pnTail - ((P*D - 1)/D*pnPrime + qecSpecial24*pnStep + D + 119 + ((1 - (1 - (1 - D)))*(P*D - 1) + (1 - (1 - D))*(D - 1)))) + 1 - (qecParam11 - (pnTail - (0/D*pnPrime + qecSpecial24*pnStep + D + 119)))`)
+C6 TRIP UNVERIFIED: pnResidueForward: the trips of the loop over `qecSpecial44` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnResidueForward: the trips of the loop over `qecSpecial42` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnResidueReverse: the trips of the loop over `qecSpecial81` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnResidueReverse: the trips of the loop over `qecSpecial78` may overlap and are not compared (a callee without a footprint)
+
+== C6 spans and trips, pnPrimeStep: SYSC_REPLAY_TRIPS=pnPrimeStep (listing.bin)
+C6 spans (before trips): 13408 proved, 0 not compared, 0 not proved, 17519.4 s
+C6 trips: 0 conflicting trip pairs compared, 23 loops not compared, 0 not proved, 2 unverified, 748.3 s
+C6 TRIP UNVERIFIED: pnPrimeStep: the trips of the loop over `qecSpecial121` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: pnPrimeStep: the trips of the loop over `qecSpecial109` may overlap and are not compared (a symbolic length `((1 - (1 - ((pnA + 3*qecSpecial119/3 - m)/14 - (pnD + ((ell + qecSpecial109)*3 + 1)/3 - m)/14 + ((pnD + ((ell + qecSpecial109)*3 + 1)/3 - m)/14 - (pnA + 3*qecSpecial119/3 - m)/14))))*254 + 508)*16`)
+
+== C6 spans and trips, qecEntryContract0: SYSC_REPLAY_TRIPS=qecEntryContract0 (listing.bin)
+C6 spans (before trips): 9849 proved, 0 not compared, 0 not proved, 11483.1 s
+C6 trips: 1 conflicting trip pairs compared, 15 loops not compared, 0 not proved, 2 unverified, 948.6 s
+C6 TRIP UNVERIFIED: qecEntryContract0: the trips of the loop over `qecSpecial143` may overlap and are not compared (a callee without a footprint)
+C6 TRIP UNVERIFIED: qecEntryContract0: the trips of the loop over `qecSpecial137` may overlap and are not compared (a callee without a footprint)
+
+== C5, every unit but the four below: SYSC_REPLAY_C5=1 SYSC_REPLAY_C5_EXCEPT=pnReverseStep,pnAccumulate,pnPrimeStep,qecEntryContract0 (c5.bin)
+C5 allocation: 28767 separations proved, 0 not proved, 443.4 s
+C5 at the parameter point: 20 of those separations
+
+== C5, pnReverseStep: SYSC_REPLAY_C5=1 SYSC_C5_UNITS=pnReverseStep (c5.bin)
+C5 allocation: 14152 separations proved, 0 not proved, 2714.0 s
+C5 at the parameter point: 9 of those separations
+
+== C5, pnAccumulate: SYSC_REPLAY_C5=1 SYSC_C5_UNITS=pnAccumulate (c5.bin)
+C5 allocation: 13564 separations proved, 0 not proved, 2761.9 s
+C5 at the parameter point: 61 of those separations
+
+== C5, pnPrimeStep: SYSC_REPLAY_C5=1 SYSC_C5_UNITS=pnPrimeStep (c5.bin)
+C5 allocation: 16798 separations proved, 0 not proved, 11316.4 s
+C5 at the parameter point: 43 of those separations
+
+== C5, qecEntryContract0: SYSC_REPLAY_C5=1 SYSC_C5_UNITS=qecEntryContract0 (c5.bin)
+C5 allocation: 10945 separations proved, 0 not proved, 20670.5 s
+
+== L2, one unit at a time, 900 processor seconds each: SYSC_REPLAY_L2=* SYSC_REPLAY_L2_EACH=1 SYSC_REPLAY_L2_BUDGET=900, options + census-forms (listing.bin)
+L2 unit program: 0.0 s
+L2 unit logicalFrameX___PinnacleGB254: 0.0 s
+L2 unit synthItemZ11__Processing: 0.0 s
+L2 unit logicalFrameY___PinnacleGB254: 0.0 s
+L2 unit logicalFrameY_c__PinnacleGB254: 0.0 s
+L2 unit logicalLadderY__PinnacleGB254: 0.0 s
+L2 unit surfaceRoundLogicalAncilla__PinnacleGB254: 0.0 s
+L2 unit surfaceRound__PinnacleGB254: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedX0_port_graph: 0.0 s
+L2 unit synthItemZ21__Processing: 0.0 s
+L2 unit logicalFrameZ___PinnacleGB254: 0.0 s
+L2 unit synthItemZ3__Processing: 0.0 s
+L2 unit logicalFrameZ_c__PinnacleGB254: 0.0 s
+L2 unit logicalLadderZ__PinnacleGB254: 0.0 s
+L2 unit synthItemZ5__Processing: 0.0 s
+L2 unit synthItemZ7__Processing: 0.0 s
+L2 unit synthRotnZ__Processing: 0.0 s
+L2 unit logicalFrameX_c__PinnacleGB254: 0.0 s
+L2 unit logicalFrameX_srcc__PinnacleGB254: 0.0 s
+L2 unit logicalFrameZ_srcc__PinnacleGB254: 0.0 s
+L2 unit logicalLadderX__PinnacleGB254: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ0_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ0_port_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ10_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ11_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ12_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ13_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ1_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ2_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ3_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ4_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ5_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ6_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ7_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ8_graph: 0.0 s
+L2 unit surgeryRound_PinnacleGB254SeedZ9_graph: 0.0 s
+L2 unit jonesFourT: 0.0 s
+L2 unit mxDescending__base_ee2db91: 0.0 s
+L2 unit jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9: 0.0 s
+L2 unit cxCascade__tBase_e4d7e13: 0.0 s
+L2 unit powerProductRelease__k_v4_qecParam6_e373bae_qecParam7_ed6a8f9: 0.1 s
+L2 unit powerProductRelease__k_v3_qecParam6_e4d7e13_qecParam7_ee2db91: 0.1 s
+L2 unit mzDescending__base_e552c69: 0.1 s
+L2 unit jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1: 0.0 s
+L2 unit cxCascade__tBase_e54dd25: 0.0 s
+L2 unit cxCascade__tBase_e7f9684: 0.0 s
+L2 unit mxDescending__base_ed6a8f9: 0.1 s
+L2 unit cxCascade__cBase_e552c69_tBase_e7f9684: 0.0 s
+L2 unit pnVentApply__pp_ee2db91_w_e3c3fad: 0.1 s
+L2 unit pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad: 0.1 s
+L2 unit jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9: 0.0 s
+L2 unit mzDescending__base_e9bfaa7: 0.1 s
+L2 unit mxDescending__base_e4d7e13: 0.1 s
+L2 unit cxCascade__tBase_ed6a8f9: 0.0 s
+L2 unit pnVentApply__pp_ee2db91_w_e3c8e94: 0.1 s
+L2 unit pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94: 0.1 s
+L2 unit jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099: 0.0 s
+L2 unit jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9: 0.0 s
+L2 unit jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d: 0.0 s
+L2 unit mzDescending__base_e699234: 0.0 s
+L2 unit jonesFourT__jA_efcd674_jB_e484702_jTarget_e11f4bc: 0.0 s
+L2 unit jonesFourT__jA_efcd674_jB_e64be9b_jTarget_ea203cc: 0.0 s
+L2 unit jonesFourT__jA_ecd4323_jB_e64be9b_jTarget_e7b12d0: 0.0 s
+L2 unit jonesFourT__jA_e11f4bc_jB_e64be9b_jTarget_e2ba858: 0.0 s
+L2 unit jonesFourT__jA_efcd674_jB_ea8556c_jTarget_e9175ab: 0.0 s
+L2 unit jonesFourT__jA_ecd4323_jB_ea8556c_jTarget_eedb35a: 0.0 s
+L2 unit jonesFourT__jA_e11f4bc_jB_ea8556c_jTarget_e671a3f: 0.0 s
+L2 unit jonesFourT__jA_efbc5d7_jB_ea8556c_jTarget_ef53341: 0.0 s
+L2 unit jonesFourT__jA_ea203cc_jB_ea8556c_jTarget_e380191: 0.0 s
+L2 unit jonesFourT__jA_e7b12d0_jB_ea8556c_jTarget_e9d346e: 0.0 s
+L2 unit jonesFourT__jA_e2ba858_jB_ea8556c_jTarget_ef402f5: 0.0 s
+L2 unit jonesFourT__jA_e399e64_jB_e4f06f4_jTarget_ef34d5f: 0.0 s
+L2 unit jonesFourT__jA_e399e64_jB_e67e067_jTarget_ee6d976: 0.0 s
+L2 unit jonesFourT__jA_eb37d95_jB_e67e067_jTarget_e8d28d: 0.0 s
+L2 unit jonesFourT__jA_ef34d5f_jB_e67e067_jTarget_e70fe43: 0.0 s
+L2 unit cxCascade__cBase_e4d7e13_tBase_ed6a8f9: 0.0 s
+L2 unit cxCascade__cBase_ed6a8f9_tBase_e4d7e13: 0.0 s
+L2 unit pnLoop1: 893.1 s
+L2 unit pnForwardStep: 1572.7 s
+L2 unit pnReverseStep: 1520.8 s
+L2 unit pnAccumulate: 1439.8 s
+L2 unit pnReverseHalfA: 0.0 s
+L2 unit pnReverseHalfB: 0.0 s
+L2 unit powerProduct__k_v4_qecParam4_e373bae_qecParam5_ed6a8f9: 0.0 s
+L2 unit powerProduct__k_v3_qecParam4_e4d7e13_qecParam5_ee2db91: 0.0 s
+L2 unit accYSwapG__aBase_e4d7e13_yBase_ed6a8f9: 0.0 s
+L2 unit pnTailPhase: 0.3 s
+L2 unit pnResidueForward: 1594.8 s
+L2 unit pnReverseRound: 0.0 s
+L2 unit pnReverseRounds: 0.0 s
+L2 unit pnResidueReverse: 2.2 s
+L2 unit pnPrimeStep: 1543.9 s
+L2 unit pnAllPrimes: 0.0 s
+L2 unit qecEntryContract0: 8.5 s
+L2: program: 64 units; 1 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalFrameX___PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: synthItemZ11__Processing: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalFrameY___PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalFrameY_c__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalLadderY__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surfaceRoundLogicalAncilla__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surfaceRound__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedX0_port_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: synthItemZ21__Processing: 64 units; 5 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalFrameZ___PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: synthItemZ3__Processing: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalFrameZ_c__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalLadderZ__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: synthItemZ5__Processing: 64 units; 5 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: synthItemZ7__Processing: 64 units; 11 entries equal the demand, 2 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: synthRotnZ__Processing: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalFrameX_c__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalFrameX_srcc__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalFrameZ_srcc__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: logicalLadderX__PinnacleGB254: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ0_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ0_port_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ10_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ11_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ12_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ13_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ1_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ2_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ3_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ4_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ5_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ6_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ7_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ8_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: surgeryRound_PinnacleGB254SeedZ9_graph: 64 units; 0 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: mxDescending__base_ee2db91: 64 units; 5 entries equal the demand, 15 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_ee2db91_jB_e552c69_jTarget_ed6a8f9: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: cxCascade__tBase_e4d7e13: 64 units; 5 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: powerProductRelease__k_v4_qecParam6_e373bae_qecParam7_ed6a8f9: 64 units; 10 entries equal the demand, 16 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: powerProductRelease__k_v3_qecParam6_e4d7e13_qecParam7_ee2db91: 64 units; 10 entries equal the demand, 16 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: mzDescending__base_e552c69: 64 units; 2 entries equal the demand, 14 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_ee2db91_jB_ed6a8f9_jTarget_e5fdbb1: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: cxCascade__tBase_e54dd25: 64 units; 5 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: cxCascade__tBase_e7f9684: 64 units; 5 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: mxDescending__base_ed6a8f9: 64 units; 5 entries equal the demand, 15 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: cxCascade__cBase_e552c69_tBase_e7f9684: 64 units; 5 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnVentApply__pp_ee2db91_w_e3c3fad: 64 units; 11 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnPhase__addr_e7f9684_pp_ee2db91_w_e3c3fad: 64 units; 6 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_e9c8adb_jB_e336529_jTarget_e71acd9: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: mzDescending__base_e9bfaa7: 64 units; 2 entries equal the demand, 14 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: mxDescending__base_e4d7e13: 64 units; 5 entries equal the demand, 15 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: cxCascade__tBase_ed6a8f9: 64 units; 5 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnVentApply__pp_ee2db91_w_e3c8e94: 64 units; 11 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnPhase__addr_ed6a8f9_pp_ee2db91_w_e3c8e94: 64 units; 6 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_e1637cf_jB_ebe1745_jTarget_e607099: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_ee2db91_jB_e85fffb_jTarget_ed6a8f9: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_ee86c7e_jB_e96e913_jTarget_e89924d: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: mzDescending__base_e699234: 64 units; 2 entries equal the demand, 14 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_efcd674_jB_e484702_jTarget_e11f4bc: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_efcd674_jB_e64be9b_jTarget_ea203cc: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_ecd4323_jB_e64be9b_jTarget_e7b12d0: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_e11f4bc_jB_e64be9b_jTarget_e2ba858: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_efcd674_jB_ea8556c_jTarget_e9175ab: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_ecd4323_jB_ea8556c_jTarget_eedb35a: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_e11f4bc_jB_ea8556c_jTarget_e671a3f: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_efbc5d7_jB_ea8556c_jTarget_ef53341: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_ea203cc_jB_ea8556c_jTarget_e380191: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_e7b12d0_jB_ea8556c_jTarget_e9d346e: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_e2ba858_jB_ea8556c_jTarget_ef402f5: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_e399e64_jB_e4f06f4_jTarget_ef34d5f: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_e399e64_jB_e67e067_jTarget_ee6d976: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_eb37d95_jB_e67e067_jTarget_e8d28d: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: jonesFourT__jA_ef34d5f_jB_e67e067_jTarget_e70fe43: 64 units; 11 entries equal the demand, 3 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: cxCascade__cBase_e4d7e13_tBase_ed6a8f9: 64 units; 5 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: cxCascade__cBase_ed6a8f9_tBase_e4d7e13: 64 units; 5 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnLoop1: 64 units; 12 entries equal the demand, 18 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnForwardStep: NOT CHECKED: over the budget of 900 processor seconds
+L2: pnReverseStep: NOT CHECKED: over the budget of 900 processor seconds
+L2: pnAccumulate: NOT CHECKED: over the budget of 900 processor seconds
+L2: pnReverseHalfA: 64 units; 1 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnReverseHalfB: 64 units; 1 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: powerProduct__k_v4_qecParam4_e373bae_qecParam5_ed6a8f9: 64 units; 16 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: powerProduct__k_v3_qecParam4_e4d7e13_qecParam5_ee2db91: 64 units; 9 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: accYSwapG__aBase_e4d7e13_yBase_ed6a8f9: 64 units; 2 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnTailPhase: 64 units; 18 entries equal the demand, 1 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnResidueForward: NOT CHECKED: over the budget of 900 processor seconds
+L2: pnReverseRound: 64 units; 3 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnReverseRounds: 64 units; 1 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnResidueReverse: 64 units; 15 entries equal the demand, 16 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: pnPrimeStep: NOT CHECKED: over the budget of 900 processor seconds
+L2: pnAllPrimes: 64 units; 1 entries equal the demand, 0 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2: qecEntryContract0: 64 units; 14 entries equal the demand, 18 exceed it (0 at the parameter point only), 0 not proved, 17 units without a demand
+L2 (partial: 94 units of 94: ...): 8577.4 s
+
+== L3: SYSC_REPLAY_L3=*, options + census-forms (listing.bin)
+L3: 10799 decode bands tiled; order: 12852 proved, 0 open; 0 not tiled, 0 not decoded, 16 open units, 0 unmatched units
+L3 (partial: 94 units of 94: ...): 307.9 s

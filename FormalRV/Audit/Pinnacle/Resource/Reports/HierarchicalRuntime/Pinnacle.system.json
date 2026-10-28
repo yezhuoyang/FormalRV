@@ -101,5 +101,22 @@
  "compile": "exit 0, 11.5 GB, 1,968 s (all 94 units restored from P6 checkpoints; scheduling them took about 2 days of compute, the entry contract 58,915 s)",
  "vm_run": "exit 0, 17,077 cpu-s (17,463 s wall beside other jobs); the first run, by the VM of 92ef0525: 2.95 GB, 12,476 s",
  "speed_and_memory": "The strict walk walks pnPrimeStep parametrically, falls back to an exact walk at the prime loop's index (its parametric walk of pnResidueForward refuses), cuts pnLoop1's 127-entry loops to single trips and walks pnReverseRound once per trip of pnReverseRounds' 5-trip loop; FORMALRV_VM_STRUCTURE_LIMIT=60000000 (Beverland's) was exceeded in the exact walk of pnPrimeStep.",
- "failures": []
+ "failures": [],
+ "checks": {
+  "status": "CHECKED_AT_THE_ASSUMED_POINT_NOT_ADMITTED",
+  "date": "2026-10-27/28",
+  "receipt": "FormalRV/Audit/Pinnacle/Resource/Reports/SystemChecks.log",
+  "compile": "qec_sys_staged at 696f9a4c, --opt derive-contracts,min-arms,reuse-instances,fact-contexts,normal-keys,opaque-keys,presence-cap,empty-ranges,atom-bounds,point-checks --point Resource/Inputs/Assumed/Assumed.inputs, every unit restored from its P6 checkpoint (key c86f5a17327ae88926fb7cb1ec37a503); stopped by a memory watchdog in C6 spans of pnPrimeStep after P1-P6 (K6 per unit), C1, C2, C4 and its dumps",
+  "replays": "compiler/test/sysc_listing_replay.ml on the compile's dumps, in parts (C5 and C6 at 13ef49a8, L2 and L3 at 9421783c with census-forms)",
+  "listing": "the dumped listing has the installed listing's lines (53198d46) exactly; the installed file adds only the writer's layout",
+  "results": {
+   "C5": "84,226 separations proved (133 at the parameter point only), 0 not proved",
+   "C6_spans": "184,880 ends proved, 0 not compared, 0 not proved",
+   "C6_trips": "0 not proved; 25 overlapping loops unverified (21 a callee without a footprint, 4 a symbolic length)",
+   "L1": "508 round-helper checks, 154 representative alternatives",
+   "L2": "89 of 94 units: 467 entries equal the demand, 255 exceed it, 0 not proved; 5 units not checked within 900 processor seconds each (pnForwardStep, pnReverseStep, pnAccumulate, pnResidueForward, pnPrimeStep)",
+   "L3": "10,799 decode bands tiled, 12,852 orderings proved, 0 open, 0 not tiled, 0 not decoded, 0 unmatched"
+  },
+  "meaning": "Milestone 6 stays open: the listing is not admitted while L2 is not checked on 5 units and 25 trip loops are unverified. Every check that ran holds; where a check holds at the point only it is counted (C5 133)."
+ }
 }

@@ -1,7 +1,7 @@
 # Pinnacle: implementation and verification
 
 **Full-stack implementation milestone completion: 50% (4/8), as of
-25 October 2026.** See the [shared completion rubric and remaining milestones](Resource/Reports/Validation.md#completion-percentage).
+28 October 2026.** See the [shared completion rubric and remaining milestones](Resource/Reports/Validation.md#completion-percentage).
 This is the overall audit status, not this component's proof coverage or a time estimate.
 
 This audit targets [Webster et al., arXiv:2602.11457v2](https://arxiv.org/abs/2602.11457v2), revised 5 May 2026. It uses the existing FormalRV languages. No new syntax has been introduced.
@@ -25,6 +25,7 @@ The whole program is installed at every stage: the [QEC stage](Pinnacle.qec/sour
 | Serial source and reuse | [Semantic guide](Semantic/README.md) | Actual source, generated logical program, complete inner cleanup channel and chronological record ledger under explicit state/layout premises; full traversal and algorithm composition remain open |
 | Runtime per stage | [Runtime guide](Resource/Runtime/README.md) | Longest paths of the program, PPM and QEC stages; the System listing's VM verdict; the success hierarchy |
 | Current validation | [Validation report](Resource/Reports/Validation.md) | Checks performed and precise full-stack gaps |
+| System listing checks | [SystemChecks.log](Resource/Reports/SystemChecks.log) | The strict compile's checks replayed at the assumed point; milestone 6 open (L2 on 5 units, 25 trip loops) |
 | Initial equation report | [First milestone report](Resource/Reports/FirstMilestone.md) | Initial assumptions and discrepancies; current implementation status is above |
 
 The historical overview retained locally predates this work and refers to modules that are no longer present. It is not evidence for the current milestone.

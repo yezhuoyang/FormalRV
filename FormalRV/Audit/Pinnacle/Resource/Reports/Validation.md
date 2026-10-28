@@ -3,7 +3,8 @@
 ## Completion percentage
 
 **Full-stack implementation milestone completion: 50% (4 of 8 complete), as of
-25 October 2026; change since the previous report: +12.5 percentage points (milestone 7).**
+28 October 2026; change since the previous report: 0 percentage points (milestone 6 checked at the
+assumed point and still open).**
 The same eight milestones apply to Pinnacle and Beverland2022. Each completed milestone contributes
 12.5 percentage points; partial and open milestones contribute zero.
 
@@ -20,8 +21,8 @@ Component VM results and equation replay do not close whole-paper milestones.
 | 3. Whole logical stage compiled to matching code-family QEC with parser readback | Complete | Corrected-source single-family GB254 QEC passes generation/readback: 55,347,652 bytes in 232.6381575 seconds. Earlier PBC/surgery receipts retain their previous fingerprints. Banked admission remains open. |
 | 4. Paper-specific transformations, protocols and architecture implemented | Partial; no completion credit | Partial PBC and native protocols are implemented. The preceding PBC variant has 1,089 static native sites and 1,034 serial merges; full frame elimination, bank admission, packing, shared engine and maintained memory remain open. |
 | 5. Concrete target-point inputs and source/layout obligations admitted | Open | Open: concrete optimizer/input tables, machine/factory/error services and remaining source/layout obligations. |
-| 6. Complete paper System schedule generated and admitted | Open | Open: at the assumed point the System stage writes a whole-program listing (`Pinnacle.sysprog`, 213,064,253 bytes) with its report-only listing checks not run (a run with them had checked spans up to `pnPrimeStep`, 11,756 s for that unit alone, when it ended at a 6-hour cap) and C5 off, so it is not admitted, and the point and four raised machine services are ours, not the paper's. |
-| 7. Independent resource VM validates the full-paper listing | Complete | The whole-program listing at the assumed point (`Pinnacle.sysprog`, md5 53198d46) is RESOURCE_VALIDATED by the VM (`92ef0525`) in strict `--require-specs` mode: D_sys 423,424,075,527,559,260 ns (13.42 years), peak 83,596 qubits of 86,031 (`Reports/HierarchicalRuntime/Pinnacle.system.json`). Caveats: the point and four raised machine services are ours (milestone 5; Inputs/Assumed gaps 4 and 5), the compiler wrote the listing with its report-only checks not run (milestone 6), and every gadget was scheduled against the first machine and restored from its P6 checkpoint (an upper bound for the raised one). |
+| 6. Complete paper System schedule generated and admitted | Open | Checked at the assumed point, not admitted. The listing checks of a strict compile of the installed listing (`Pinnacle.sysprog`, md5 53198d46), replayed from its dumps (27-28 October 2026; [SystemChecks.log](SystemChecks.log)): C5 84,226 separations proved (133 at the parameter point only), C6 spans 184,880 ends proved, C6 trips 0 not proved, L1 and L3 pass, L2 passes on 89 of 94 units (467 census entries equal the demand, 255 exceed it, 0 not proved). Open: L2 is not checked on 5 units (pnForwardStep, pnReverseStep, pnAccumulate, pnResidueForward, pnPrimeStep) within 900 processor seconds each, and 25 overlapping trip loops are unverified (mostly a callee without a footprint). The point and four raised machine services are ours, not the paper's. |
+| 7. Independent resource VM validates the full-paper listing | Complete | The whole-program listing at the assumed point (`Pinnacle.sysprog`, md5 53198d46) is RESOURCE_VALIDATED by the VM (`92ef0525`) in strict `--require-specs` mode: D_sys 423,424,075,527,559,260 ns (13.42 years), peak 83,596 qubits of 86,031 (`Reports/HierarchicalRuntime/Pinnacle.system.json`). Caveats: the point and four raised machine services are ours (milestone 5; Inputs/Assumed gaps 4 and 5), the listing's checks are replayed at that point with L2 on 5 units and 25 trip loops open (milestone 6), and every gadget was scheduled against the first machine and restored from its P6 checkpoint (an upper bound for the raised one). |
 | 8. Published resource point reproduced or discrepancy reconciled from the admitted full program | Open | Open: the separate equation replay does not establish a compiler/VM resource comparison. |
 
 The preceding installed-source single-family diagnostic has **51.4% sparse graph selection among counted
@@ -55,6 +56,39 @@ establish that the entire paper is expressible and admitted. Completing mileston
 concrete input and contract obligations in milestone 5, remains the next test.
 
 ## Detailed evidence
+
+### System schedule checks replayed at the assumed point (27-28 October 2026)
+
+The strict compile of the System stage at the assumed point, with the options of the compiler that wrote
+the installed listing (`derive-contracts`, `min-arms`, `reuse-instances`), the branch's prover rules as
+options and the two check options (`atom-bounds`, `point-checks`), was stopped by a memory watchdog in C6
+spans of `pnPrimeStep` after 7.5 hours, when another session's compile left under 3.5 GB free. Before it
+stopped it had passed P1-P6 (K6 on every unit, all 94 restored from their P6 checkpoints), C1, C2 and C4,
+and written its dumps. `compiler/test/sysc_listing_replay.ml` ran the rest of the checks from those dumps,
+in parts. The commands, binaries and every part's output are in [SystemChecks.log](SystemChecks.log).
+
+* The dumped listing has the installed listing's lines exactly; the installed file adds only the
+  writer's layout (blank lines, the `maintenance background` line, specs beside their gadgets).
+* C5: 84,226 separations proved, 133 of them at the parameter point only, 0 not proved.
+* C6 spans: 184,880 ends proved within their unit's span, 0 not compared, 0 not proved. The trips replay
+  does not print how many held at the point only.
+* C6 trips: 0 not proved. 25 overlapping loops are unverified: 21 call a callee without a footprint, 4
+  have a symbolic length. The strict compile accepts these and lists them; they are open obligations.
+* L1: 508 round-helper checks, 154 representative alternatives. L3: 10,799 decode bands tiled exactly by
+  writes, 12,852 orderings proved, 0 open, 0 untiled, 0 undecoded.
+* L2 (the listing's census at least the .qec's demand): 89 of 94 units checked, 467 entries equal, 255
+  exceed, 0 not proved, none decided at the point. Five units are not checked within 900 processor
+  seconds each: the .qec census of their loop bodies (`Sysc_prove.sum_range`) does not yet end. L2 is
+  not short there; the checker does not scale to them yet.
+
+Getting L2 this far took three general changes (9421783c). An entry whose demand is 0 holds for every
+listing; these are 42 of pnLoop1's surgery-round entries. The check option `census-forms` puts both sides
+in one form and cancels the summands they share. The listing census is memoized. Together they bring
+pnLoop1 from more than 8 hours to 387 s. Evaluating L2 at the point (4437e260) decides nothing here:
+pnLoop1 is called at 29,960 table offsets, which `Sysc_box` keeps as a hull.
+
+Milestone 6 stays open until L2 is checked on the five units and the 25 trip loops are compared or
+proved apart.
 
 [Paper guide](../../README.md) · [Semantic scope](../../Semantic/README.md) ·
 [Sparse QEC evidence](../QEC/README.md)

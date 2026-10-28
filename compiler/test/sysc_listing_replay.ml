@@ -237,7 +237,9 @@ let () =
                     ?program:(if List.mem "program" l then Some file.Sys_ast.body else None) sr file.Sys_ast.gadgets);
      Printf.printf "C6 spans (before trips): %d proved, %d not compared, %d not proved, %.1f s\n%!"
        sr.Sysc_keep.span_proved sr.Sysc_keep.span_not_compared (List.length sr.Sysc_keep.span_open)
-       (Unix.gettimeofday () -. t0));
+       (Unix.gettimeofday () -. t0);
+     if !Sysc_keep.c6_point_proved > 0 then
+       Printf.printf "C6 spans at the parameter point: %d of those\n%!" !Sysc_keep.c6_point_proved);
     Sysc_keep.c6_gadgets := file.Sys_ast.gadgets;
     Hashtbl.reset Sysc_keep.c6_footprints;
     let tr = { Sysc_keep.trip_pairs = 0; trip_not_compared = 0; trip_open = []; trip_unverified = [] } in
