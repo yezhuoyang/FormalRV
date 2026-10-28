@@ -609,7 +609,7 @@
     "name": "ProgramAdapters/Semantics (Circ denotational rails)",
     "paths": "FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/**, FormalRV/Shor/ProgramAdapters/Semantics/Gate/**, FormalRV/Shor/ProgramAdapters/Semantics/Measured/**, FormalRV/Shor/ProgramAdapters/Semantics/Pair/**",
     "status": "core",
-    "purpose": "General semantics of QParam Circ: BaseCom lowering bridge, feed-forward, the measured fragment's density channel (CircMzFragment, 2,542 lines), Born rail, pair rail, two-rail bridge, substitution and grounding. Used by Audit, QParamSpec, QParamSpecPPM and Examples. New Circ-semantics lemmas go here.",
+    "purpose": "General semantics of QParam Circ: BaseCom lowering bridge, feed-forward, the measured fragment's density channel (CircMzFragment, the index of CircMzFragment/{ReleaseCells,FragmentAndCarrier,DensityChannel,ControlsAndDemo}), Born rail, pair rail, two-rail bridge, substitution and grounding. Used by Audit, QParamSpec, QParamSpecPPM and Examples. New Circ-semantics lemmas go here.",
     "add_here": "",
     "entry_points": "Measured/CircBornRail (10 external importers), Pair/CircPairRail, Pair/ParityGridPair (record-parity CZ grids: `mppCom` and its lowering `mppCom_lower`, pair and fixed-record superposition forms; used by GE2021 MaskedPhase and the Gidney2025 phaseups), BaseCom/CircBaseComBridge, Gate/CircTwoRailBridge, Measured/CircMzFragment, Measured/CircMeasuredRailBridge, BaseCom/CircBaseComMeasFragment, Gate/CircGateBridge",
     "level": "component",
