@@ -4,7 +4,7 @@ import Mathlib.Data.List.TakeWhile
 /-!
 # Reordering independent events: the soundness of scheduling (P6)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.6.  OCaml: `compiler/lib/sysc_schedule.ml`.
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.6.  OCaml: `compiler/lib/qec_to_sys/sysc_schedule.ml`.
 
 The scheduler gives every operation of a segment a start time.  It respects every *dependence*:
 two operations that touch a common qubit or record with at least one write, a decode and the

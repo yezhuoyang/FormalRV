@@ -165,7 +165,7 @@ theorem regWidth_lookup :
                                   (.add (.var "pieceLen") (.lit 1)) }) := rfl
 
 /-- The `.app` arm at a TWO-parameter `define`.  `conv_lhs`: a bare `rw` matches the RIGHT-hand
-side first (`Corpus/Rail.lean` §3, trap 3). -/
+side first (`FormalRV/QParamSpec/Basis/Rail.lean` §3, trap 3). -/
 theorem evalF_app2_unfold (nm p1 p2 : String) (bd : SExpr)
     (hlk : geDefs.find? (fun q => q.1 == nm) = some (nm, { params := [p1, p2], body := bd }))
     (F : Nat) (c : Ctx) (A B : SExpr) :
@@ -387,7 +387,7 @@ FOUR LEVELS OF CALL, AND NOT ONE NEW RULE.  `gRunwayAdd` → `relocAdder` → `r
 `relocUmaChainRev` → `cuccaroMAJ` / `cuccaroUMA`.  The whole descent is
 `Grover.cost_call_forRange_const` (three times), `Core.Ledger.elab_ite_any` (twice, for the `k = 0`
 head branch), `Grover.cost_seq` (once) and `elab_call_idM` — every one of them already in the tree,
-and every one of them already used in exactly this shape by `Audit/CainXu2026/ResourceProof.lean`
+and every one of them already used in exactly this shape by `FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean`
 §12, whose `.prog` carries the SAME five gadget bodies.  The bodies were MEASURED equal, not
 assumed: §11b's `*_defines` are `rfl` against `geGadgets`, and had `GE2021.prog` drifted from
 `Arithmetic/` by so much as an argument order they would not close.
@@ -729,7 +729,7 @@ and `clifford` entries are two instantiations.  Writing it twice would have been
 the fuel bookkeeping wrong. -/
 
 /-- The `.app` arm at a ONE-parameter `define`.  `conv_lhs`: a bare `rw` matches the RIGHT-hand
-side first (`Corpus/Rail.lean` §3, trap 3). -/
+side first (`FormalRV/QParamSpec/Basis/Rail.lean` §3, trap 3). -/
 theorem evalF_app1_unfold (nm p1 : String) (bd : SExpr)
     (hlk : geDefs.find? (fun q => q.1 == nm) = some (nm, { params := [p1], body := bd }))
     (F : Nat) (c : Ctx) (A : SExpr) :

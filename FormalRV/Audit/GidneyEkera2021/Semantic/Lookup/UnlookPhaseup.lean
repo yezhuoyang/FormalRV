@@ -41,7 +41,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture Frames)
 open FormalRV.Audit.Gidney2025.PPRelease (actFold MxLC_loop Frames_update_false)
--- `trace_bandMix` MOVED to the rail (`QParamSpec/SpecTripleMeasFrame.lean` §1), where the
+-- `trace_bandMix` MOVED to the rail (`FormalRV/QParamSpec/Triple/SpecTripleMeasFrame.lean` §1), where the
 --   converse of `bandMix_support` needs it; it was a general `bandMix` fact stranded here.
 open FormalRV.QParamSpec.MeasFrame (trace_bandMix)
 open Matrix

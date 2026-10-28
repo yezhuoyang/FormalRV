@@ -217,7 +217,7 @@ read, and PROVED,
 band, so the two are jointly satisfiable and the missing clause is real rather than
 hypothetical"*.  Its docstring proposed a `posBase + posStride·W + 1 ≤ cb`-style disjointness
 clause and deferred it, because `lookupW`/`cleanInput` are read by
-`FormalRV/QParamSpec/LookupStructure.lean` too.
+`FormalRV/Examples/Lookup/Structure.lean` too.
 
 **ALL THREE CONJUNCTS ARE NOW FALSE, and each for a different reason** — which is why this is a
 restatement and not a repoint:

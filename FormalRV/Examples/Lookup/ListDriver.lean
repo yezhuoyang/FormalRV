@@ -36,7 +36,7 @@ open Matrix
 /-! ## §0 The corrected arm, copied (agentARM) — `forgetRest` and `satisfiesKetStab` -/
 
 -- `c_eval_resetAt`, `resetAt_blind_to_X`, `resetAt_of_support` and `forgetRest_of_support` live in
--- `QParamSpec/QParamMeaning.lean` §1c′; `proj0_σx_eq` and `proj_eq_pad` in `Core/UComUnitary.lean`;
+-- `FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c′; `proj0_σx_eq` and `proj_eq_pad` in `Core/UComUnitary.lean`;
 -- `pad_sandwich` in `Core/DensitySem.lean`; `pure_diag_one` and `pure_flip_ne` in
 -- `Core/GateDecompositions.lean`; the `|f⟩⟨f| ≠ 0` fact is `CircPairRail.outerOf_self_ne_zero`.
 

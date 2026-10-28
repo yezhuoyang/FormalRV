@@ -49,13 +49,13 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShorRow
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
-open Matrix   -- `ᴴ` (conjugate transpose), as `Corpus/Rail.lean` opens it
+open Matrix   -- `ᴴ` (conjugate transpose), as `FormalRV/QParamSpec/Basis/Rail.lean` opens it
 open FormalRV.Framework.BaseCom (c_eval)
 
 /-! # §1  The eliminators live on the rail
 
 `le_of_holds` / `lt_of_holds` / `eq_of_holds` / `ne_of_holds` were written here first and then
-HOISTED to `Corpus/Rail.lean` §6d, beside the `valN_*` family and beside the four `holds_*`
+HOISTED to `FormalRV/QParamSpec/Basis/Rail.lean` §6d, beside the `valN_*` family and beside the four `holds_*`
 constructors — which had been proved in FOUR files, ten copies, byte for byte.  This file uses the
 rail's copy through the `open FormalRV.QParamSpec.BasisRail` above; there is no second spelling. -/
 

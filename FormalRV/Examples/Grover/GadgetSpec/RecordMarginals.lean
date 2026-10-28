@@ -763,7 +763,7 @@ theorem gN_k1_grover_N_now_needs_only_k0
   ═══════════════════════════════════════════════════════════════════════════════════════════════
   ASSEMBLY NOTE FOR THE LEAD
 
-  PLACEMENT: paste this block into `FormalRV/QParamSpec/Grover.lean` immediately before
+  PLACEMENT: paste this block into `FormalRV/Examples/Grover/GadgetSpec.lean` immediately before
   `end FormalRV.Examples.Grover.Spec` (currently line 2519).  It must sit AFTER `open Matrix` (line 1429,
   `ᴴ` is scoped notation) and AFTER §15 (`FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure`, `gN_recCell_pure`,
   `grover_N_of_k0_and_k1`).  NO new imports: everything used is already in the closure —

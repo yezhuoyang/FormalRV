@@ -763,7 +763,7 @@ with no relation whatever assumed off it.
 The bridge is `lookupVar_off_keys` — a name that is a key of NEITHER context reads as `0` in
 both — which lets `S := (keys c1 ++ keys c2).filter (· ∉ V)` discharge `CtxAgreeOff`.
 
-Promoted here from `Corpus/Lookup/SegCohArbCtx.lean` §1, where it was first proved; it mentions no
+Promoted here from `FormalRV/Examples/Lookup/SegCohArbCtx.lean` §1, where it was first proved; it mentions no
 corpus block. -/
 
 /-- a name that is not a key of `c.vars` reads as `0`.  This is what makes §5's `S` finite. -/

@@ -8,7 +8,7 @@ import FormalRV.QParamSpec.FromProg
 -- before: `mxInto_chan_mixture` / `maFix*` / `mxInto_output_not_pureOf` live in `MeasAdderState`,
 -- and `OneAt` / `zeroAt_release_cell` / `projAt_conj_*` in `MeasAdderAncilla`.
 -- `release-calculus-exists-do-not-rebuild-it` — these are IMPORTED, never re-derived.
--- `Corpus/Primer/Proof.lean` already sets the precedent by importing `MeasAdderAncilla` for its
+-- `FormalRV/Examples/Primer/Proof.lean` already sets the precedent by importing `MeasAdderAncilla` for its
 -- release row; this is the same move one file lower.  No cycle: neither module reaches `Corpus/`.
 -- `FormalRV.Examples.MeasAdder.Spec` is deliberately NOT imported — see the note in §16d.
 import FormalRV.Examples.MeasAdder.State

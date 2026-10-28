@@ -43,7 +43,7 @@ open Matrix
 /-! ## §0 Plumbing -/
 
 -- `restWires_congr` (same members, same rest-set) lives beside `restWires` in
--- `QParamSpec/QParamMeaning.lean`.
+-- `FormalRV/QParamSpec/QParam/QParamMeaning.lean`.
 
 /-! ## §1 The four bands of `wrapW`, at a general `Ctx`
 

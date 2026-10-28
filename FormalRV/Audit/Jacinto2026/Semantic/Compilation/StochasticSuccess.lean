@@ -7,7 +7,7 @@ import FormalRV.Descent.Passes.Noise.StochasticValue
 # `Jacinto2026.qppm` under independent stochastic faults, and the bound at the monolithic point
 
 `PrintedSpec.success_probability_value` subtracts the located logical error from the noiseless
-bound.  Under independent stochastic faults (`Descent/Passes/LocatedStochastic.lean`: each location
+bound.  Under independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location
 of the run, whatever happened before it, runs as intended with probability at least `1 − q`),
 every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 

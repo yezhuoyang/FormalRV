@@ -61,7 +61,7 @@ theorem exA_circDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
   | none => rfl
   | some sups => exact congrArg some (exA_asapDepth_eq _)
 
-/-! ## §2. `ExH` — the accumulator scheduler `FormalRV/QParamSpec/DJ.lean` depends on -/
+/-! ## §2. `ExH` — the accumulator scheduler `FormalRV/Examples/DJ/GadgetSpec.lean` depends on -/
 
 /-- One `ExH` step is one canonical step: the `ready` update differs only in spelling
     (`List.contains` versus `∈`), and the `depth` field is the running maximum. -/
@@ -96,7 +96,7 @@ theorem schedAll_eq : ∀ (l : List (List Nat)) (ready : Nat → Nat) (d : Nat),
 
     The `getD 0` is not incidental: `ExH.circDepth` goes through `Layering.supportsOf`, which is
     `(opSupports …).getD []`, so it reports `0` on a program the walk REFUSED.  That is exactly the
-    vacuity `FormalRV/QParamSpec/DJ.lean`'s `circDepth_is_vacuous_on_an_uninlined_call` compiles, and it is
+    vacuity `FormalRV/Examples/DJ/GadgetSpec.lean`'s `circDepth_is_vacuous_on_an_uninlined_call` compiles, and it is
     why `circDepth?` — which refuses — is the canonical one and this is the derived reading. -/
 theorem exH_circDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
     FormalRV.QParam.ExH.circDepth env aenv c = (circDepth? env aenv c).getD 0 := by

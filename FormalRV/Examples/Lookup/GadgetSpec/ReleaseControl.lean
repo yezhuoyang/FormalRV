@@ -152,7 +152,7 @@ def lookup_S_OLD (d : Nat) (tbl : List Nat) : Prop :=
 
 /-- The demo elaborate's REVERSIBLE PREFIX — everything up to the release's `measure`.  Written out
 rather than cited, and pinned to the elaborator by `demoPreComOLD_is_the_lowering`.  It is the term
-`FormalRV/QParamSpec/Lookup.lean`'s own `#eval` of `lookupElabOLD demoTbl 1 1 0 1 2 1 3` prints, minus its
+`FormalRV/Examples/Lookup/GadgetSpec.lean`'s own `#eval` of `lookupElabOLD demoTbl 1 1 0 1 2 1 3` prints, minus its
 last two nodes: `X ctrl ; CCX ctrl addr anc ; (skip ; CX anc pos) ; CX ctrl anc ; (skip ; skip) ;
 CX ctrl anc`. -/
 def demoPreOLD : Circ :=

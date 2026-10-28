@@ -42,7 +42,7 @@ open Matrix
 
 /-! ## §0 The helpers shared with `SegCohD2Run` — inlined so this file's import closure is
 just `LookupD1` plus `Core`, and does not drag in the `d = 2` lane.  (`bindPure` and
-`toVec_sumBasis` live in `QParamSpec/QParamMeaning.lean`.) -/
+`toVec_sumBasis` live in `FormalRV/QParamSpec/QParam/QParamMeaning.lean`.) -/
 
 /-- `√2/2`, exactly as `f_to_vec_H_uc_eval` produces it. -/
 noncomputable def hh : ℂ := (Real.sqrt 2 : ℂ) / 2

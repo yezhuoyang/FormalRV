@@ -684,7 +684,7 @@ match it.
 
 `hDmid` is a diagonal ±1 unitary whose `-1` locus is "the whole band is zero" — i.e. an
 `n`-controlled Z conjugated by X's.  The repo has NO matrix semantics for a multi-controlled Z
-(`grep` finds `mcz` only as SYNTAX in `FormalRV/QParamSpec/Grover.lean` and `GateLang.lean`; no
+(`grep` finds `mcz` only as SYNTAX in `FormalRV/Examples/Grover/GadgetSpec.lean` and `GateLang.lean`; no
 `multi_controlled` / `mcz_eval` under `FormalRV/`).  So `hDmid` is inhabited from real language
 gates only up to band width 2, and closing it ∀ n is a SECOND residual of comparable size to
 `BandSpan`.  It is NOT unsatisfiable, so §4 is conditional-but-not-vacuous. -/

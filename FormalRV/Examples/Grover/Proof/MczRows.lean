@@ -50,7 +50,7 @@ BOTH ARMS OF THE GADGET'S COMPILE-TIME `if n - 2 ≠ 0` ARE PROVED: `mcz_correct
 whole parsed `requires 2 ≤ n ∧ n ≤ anc ∧ anc + n ≤ dim`.
 
 `ConjBy`/`PermAct`/`conjBy_*`/`permAct_*` (§M2–§M3) are RAIL material, not `mcz` material — they
-belong in `Corpus/Rail.lean` beside §13 once a second row wants them.
+belong in `FormalRV/QParamSpec/Basis/Rail.lean` beside §13 once a second row wants them.
 -/
 
 qparmspec_def grMczReq from "FormalRV/Examples/Grover/Grover.prog" for "mcz"
@@ -101,20 +101,20 @@ theorem mcz_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat)) :
 
 /-- `C`'s channel is conjugation by `M`.
 
-    RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+    RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 def ConjBy {dim : Nat} (C : BaseCom dim)
     (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) : Prop :=
   ∀ ρ : DensityMat dim, c_eval C ρ = M * ρ * Matrix.conjTranspose M
 
-/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem conjBy_embedU {dim : Nat} (u : BaseUCom dim) : ConjBy (Com.embedU u) (uc_eval u) :=
   fun ρ => c_eval_embedU u ρ
 
-/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem conjBy_cskip {dim : Nat} : ConjBy (Com.cskip : BaseCom dim) 1 := by
@@ -122,7 +122,7 @@ theorem conjBy_cskip {dim : Nat} : ConjBy (Com.cskip : BaseCom dim) 1 := by
   show ρ = _
   rw [Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
 
-/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem conjBy_useq {dim : Nat} {A B : BaseCom dim}
@@ -132,7 +132,7 @@ theorem conjBy_useq {dim : Nat} {A B : BaseCom dim}
   rw [c_eval_useq, hA, hB, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem conjBy_foldl {dim : Nat} (cell : Nat → BaseCom dim)
@@ -151,20 +151,20 @@ theorem conjBy_foldl {dim : Nat} (cell : Nat → BaseCom dim)
 
 /-- `M` sends every basis vector to a basis vector.
 
-    RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+    RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 def PermAct {dim : Nat} (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (π : BasisFn → BasisFn) : Prop :=
   ∀ g : BasisFn, M * f_to_vec dim g = f_to_vec dim (π g)
 
-/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem permAct_one {dim : Nat} : PermAct (1 : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) id := by
   intro g; rw [Matrix.one_mul]; rfl
 
-/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem permAct_comp {dim : Nat} {MA MB : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ}
@@ -173,7 +173,7 @@ theorem permAct_comp {dim : Nat} {MA MB : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim))
   intro g
   rw [Matrix.mul_assoc, hA, hB]
 
-/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem permAct_ccx {dim : Nat} (a b t : Nat) (ha : a < dim) (hb : b < dim) (ht : t < dim)
@@ -185,7 +185,7 @@ theorem permAct_ccx {dim : Nat} (a b t : Nat) (ha : a < dim) (hb : b < dim) (ht 
   rw [h]
   rfl
 
-/-- RAIL MATERIAL — this belongs beside `Corpus/Rail.lean` §13, not here: it is about
+/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
     conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
     wants it, so a third copy is never written. -/
 theorem permAct_foldl {dim : Nat} (mc : Nat → Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)

@@ -320,7 +320,7 @@ theorem gadget_resources_are_fully_meant :
 
 /-! ## §4 The weld — each gadget really costs what its block says
 
-Each cites the lane's own `#verify_clean` lemma from `FormalRV/QParamSpec/MeasAdderResource.lean` §R2.
+Each cites the lane's own `#verify_clean` lemma from `FormalRV/Examples/MeasAdder/Resource.lean` §R2.
 WITHOUT THIS SECTION §3 WOULD SAY ONLY "the block evaluates to these numbers". -/
 
 private theorem hid : (MapExpr.idM).isId = true := rfl

@@ -139,7 +139,7 @@ hypotheses in it. -/
 noncomputable def calleeCtx (de : DefEnv) (f : Nat) (c : Ctx) (d : Defn) (args : List SExpr) : Ctx :=
   { c with vars := (d.params.zip (args.map (fun a => SExpr.evalF de f c a))) ++ c.vars }
 
-/-- the `List`→`Finset` bridge for the answer shape `evalF_sum_nat` hands back.  `Corpus/Rail.lean`'s
+/-- the `List`→`Finset` bridge for the answer shape `evalF_sum_nat` hands back.  `FormalRV/QParamSpec/Basis/Rail.lean`'s
     `foldl_range_add_eq_sum` is the FOLD form of the same bridge and lives DOWNSTREAM of this file,
     so it cannot be reused here; this is the `map`/`sum` form, four lines, not a second rail. -/
 theorem sum_map_range_eq_finset_sum (g : Nat → Nat) : ∀ n : Nat,
@@ -264,7 +264,7 @@ Three inputs, and only the third is the lane's:
 * `h1` — the CELL's parsed block holds of `x k`, read in the trip's own context `cc k`.
 * `hB` — `ResourceSumOver`: the loop's parsed line reads as `∑_{k<m}` the cell's line.  Pure
   `SExpr` arithmetic; for a Draper carry tree this is where the binary-weight identity is spent
-  (`Corpus/Rail.lean` §8b′). -/
+  (`FormalRV/QParamSpec/Basis/Rail.lean` §8b′). -/
 theorem SpecCost.unrollAscSum {env : VarEnv} {aenv : ArrEnv} {g : Nat → Circ} {B1 B : SpecBlock}
     {de : DefEnv} {fuel : Nat} {c : Ctx} {cc : Nat → Ctx} {x : Nat → Cost} (m : Nat)
     (hcell : ∀ k, Circ.cost? env aenv (g k) = some (x k))

@@ -337,7 +337,7 @@ nine lemmas below are at a SINGLE wire; §21.4 bridges the two shapes in both di
 -/
 -- THE NINE TRANSPORT LEMMAS MOVED OUT — `Basis/ZeroAtCalculus.lean`.  `ZeroAt` had no lemmas
 --   anywhere in the repository until they were written here, but nothing in them is about
---   Grover, and `Audit/Vanilla/WorkBandLinearity.lean` already reached them through this file.
+--   Grover, and `FormalRV/Audit/Textbook/Semantic/Composition/WorkBandLinearity.lean` already reached them through this file.
 --   They are opened above, so every use below reads exactly as it did.
 
 /-- **THE EQUATIONAL LOWERING OF THE CONTROLLED PHASE.**  §11's `lower_ctrl_Rz` (:1055)

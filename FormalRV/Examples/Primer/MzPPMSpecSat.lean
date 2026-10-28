@@ -156,7 +156,7 @@ theorem mz_pre_reads (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : ArrEn
 /-! ## §5 Small basis facts (restated locally — their home `Primer/StabArm.lean` sits on a
 broken import chain; see the session handoff) -/
 
--- `setAt_ne` lives beside `setAt` in `QParamSpec/QParamAst.lean`.
+-- `setAt_ne` lives beside `setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`.
 
 -- `proj_false_on_denote_sum` (`proj w false` fixes a sum of basis vectors all `false` at `w`) lives
 -- in `Core/GateDecompositions.lean`.

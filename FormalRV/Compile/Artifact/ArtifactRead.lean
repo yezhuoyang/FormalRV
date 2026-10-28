@@ -501,7 +501,7 @@ def readWitness (text : List Char) : Option (List (String × Nat)) :=
 
 /-! ### The `noise` block
 
-The counts are printed by `compiler/lib/noise_count.ml`: levels 1 atoms, 2 `^` (right),
+The counts are printed by `compiler/lib/prog_to_qppm/noise_count.ml`: levels 1 atoms, 2 `^` (right),
 4 `* // %` (left), 5 `+ -` (left); `if` and `Σ` take atoms and appear bare only at the top of an
 expression. The reader parses exactly that grammar. -/
 

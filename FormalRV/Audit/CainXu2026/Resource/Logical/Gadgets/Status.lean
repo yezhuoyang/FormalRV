@@ -149,7 +149,7 @@ THE THREE NEW SHAPES, so the next agent knows what is already walked:
    blocked on the loop rule any more — §13 spends `Grover.cost_call_forRange_sum` and
    `QParamEval.evalF_sum_nat` on exactly that shape — they are blocked on `relocAdder` being
    reachable at a MOVING constant, i.e. on `ResourceSumOver` at a per-trip context.
-   `SpecCost.unrollAscSum` (`QParamCompose.lean` §3) is the rule; `Corpus/Rail.lean`'s
+   `SpecCost.unrollAscSum` (`QParamCompose.lean` §3) is the rule; `FormalRV/QParamSpec/Basis/Rail.lean`'s
    `resourceSumOver_of_sum_line` is the side condition.  Both exist; consuming them is a lane.
 4. The nine carry-tree internals (`qclaPLevel`/`GLevel`/`CLevel` and the six round families) ship with
    **NO `spec` by design** (`ProgramProof.lean` header) — they have no column to prove and are OUT OF

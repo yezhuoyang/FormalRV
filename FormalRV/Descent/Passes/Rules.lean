@@ -19,7 +19,7 @@ agree, so the rules are neither weaker nor stronger than the implementation.
 
 The leaf tables are the EXISTING ones — `gateRotsSym`, `hRotsSym`, `rzRotSym`, `cpRungSym`,
 `RotMerge.mergeCliffords` — whose semantic laws are already proved
-(`QParamSpecPPM/GateDictionary.lean` `local_rule`, `QParamPPM/RotMergeSoundness.lean`).  This
+(`FormalRV/QParamSpecPPM/GateDictionary/GateDictionary.lean` `local_rule`, `QParamPPM/RotMergeSoundness.lean`).  This
 module adds the rule SYSTEM around them, not a second dictionary.
 
 The record-parity guard is the skeleton's `condPar` item — the OCaml skeleton's `CondPar`

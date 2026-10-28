@@ -14,7 +14,7 @@ Neither unit uses `uncompute`, so P2c is the identity on them and the order of
 `Progc.elaborate` (bases, record arguments, control elimination, reversal) is the order here.
 
 The slot table is the existing `shSlots` and the program-level scratch the existing `shAnc`
-(`Audit/Vanilla/Semantic/Composition/CtrlDescend.lean`); OCaml's `Ctrl_elim.slots` /
+(`FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`); OCaml's `Ctrl_elim.slots` /
 `outer_anc` are the same two rows and the same wire.
 
 Every equation is checked by the kernel (`qppm_kernel_rfl`), with no `native_decide`.

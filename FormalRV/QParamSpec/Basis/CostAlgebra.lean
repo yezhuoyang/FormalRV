@@ -202,7 +202,7 @@ SO THE INDUCTION BELOW GENERALISES THE SEED, which is the one thing `Elab.lean`'
 says any descending induction must do.  It is stated over `downFrom` at an ARBITRARY seed — that is
 what makes it provable — and `unrollDown` is the `seed := skip` instance, not a second walk.
 
-WHY IT WAS WORTH BUILDING.  `Audit/CainXu2026/ResourceProof.lean` §10 names the absence of this
+WHY IT WAS WORTH BUILDING.  `FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean` §10 names the absence of this
 rule as one of exactly two blockers on `qclaFanoutInv`'s column (the other, a varying cell, is
 `cost_unrollAsc_sum`'s business and was already discharged).  `FormalRV/Arithmetic/` has descending
 uncompute loops in the same shape.  Nothing about `Cost` is re-derived: the step is `cost_seq`
@@ -323,7 +323,7 @@ example (w : Nat) (hw : w ≠ 0) :
 
 /-! #### §13.3a The `call → forRange → leaf` descent, once
 
-**THE EVIDENCE.**  `FormalRV/Audit/CainXu2026/ResourceProof.lean` carries SEVEN pricing lemmas
+**THE EVIDENCE.**  `FormalRV/Audit/CainXu2026/Resource/Logical/Summary/ResourceProof.lean` carries SEVEN pricing lemmas
 (`qclaInitG_elab_cost`, `qclaInitP_`, `hadamards_`, `qclaSumOut_`, `qclaSumIn_`, `qclaNotB_`,
 `qclaMask_`) whose proof scripts are IDENTICAL modulo the gadget name, the argument list and the
 leaf: `obtain … := *_defines` → `show` at `f + 2 + 1` → `rw [elab_call_idM, hparams, hbody]` →

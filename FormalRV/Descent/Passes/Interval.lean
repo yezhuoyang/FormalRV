@@ -3,7 +3,7 @@ import FormalRV.Descent.CoherentPPM
 /-!
 # The loop-pitch analysis of P6, verified
 
-OCaml twin: `compiler/lib/prog.ml` §2b (`fold_e`, `extremes_e`, `bound_over_e`).
+OCaml twin: `compiler/lib/syntax/prog.ml` §2b (`fold_e`, `extremes_e`, `bound_over_e`).
 
 P6 lays loop trip `v` at `σ + (v − lo)·W`, where the pitch `W` must dominate the per-trip footprint
 at every `v ∈ [lo, hi)`.  The production compiler finds `W` by an INTERVAL ANALYSIS over the

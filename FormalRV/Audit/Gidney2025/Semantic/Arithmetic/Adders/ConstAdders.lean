@@ -286,7 +286,7 @@ LITERALLY the commutation the peel step needs —
 `∀ g s b, Bw ≤ s → F (update g s b) = update (F g) s b`.
 
 GENERAL, not Gidney-specific: nothing below mentions an adder.  It belongs beside `MxLC` in
-`Corpus/MeasAdder/Proof.lean` and should move there if a second lane needs it; it is here to keep
+`FormalRV/Examples/MeasAdder/Proof.lean` and should move there if a second lane needs it; it is here to keep
 a 5,500-line shared file out of this session's diff. -/
 
 theorem cEval_bandMix_pure {dim : Nat} (B : BaseCom dim) (Fb : BasisFn → BasisFn)

@@ -44,7 +44,7 @@ The semantic route is the canonical one: `elabAt` (`Circ.instantiate`) to a grou
 -/
 
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard (a mistyped identifier
--- silently becomes a fresh universal variable). Off, as in `Lang/Elab.lean`.
+-- silently becomes a fresh universal variable). Off, as in `FormalRV/QParam/Elab.lean`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

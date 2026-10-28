@@ -162,7 +162,7 @@ Recorded because it is exactly the kind of divergence the two-corpora split hide
 
 /-- **THE PARSED VANILLA-SHOR PRECONDITION IS INHABITED, FROM THE SHIPPED FILE.**
     `m = 8`, `bits = 5`, `N = 15`, `a = 2`, `ainv = 8`, `rec = 31`, `dim = 47` — the lane's own
-    witness (`FormalRV/QParamSpec/Shor.lean`'s `shorWitnessEnv`), and the order is `r = 4`
+    witness (`FormalRV/Examples/Shor/GadgetSpec.lean`'s `shorWitnessEnv`), and the order is `r = 4`
     (`2⁴ = 16 ≡ 1 mod 15`, and no smaller positive power is). -/
 theorem shor_W_inhabited' :
     preAt shorReq 47 [("m", 8), ("bits", 5), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 31)] := by

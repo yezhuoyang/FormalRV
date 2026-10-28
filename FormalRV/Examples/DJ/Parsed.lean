@@ -207,7 +207,7 @@ theorem dj_outcomes_is_the_band_read :
 
 /-- **DJ's `S` COLUMN, AS THE PARSED OBLIGATION.**
 
-**THIS IS STRICTLY STRONGER THAN `FormalRV/QParamSpec/DJ.lean`'s `dj_S`**, and that is the point of
+**THIS IS STRICTLY STRONGER THAN `FormalRV/Examples/DJ/GadgetSpec.lean`'s `dj_S`**, and that is the point of
 sourcing obligations from the file rather than from Lean.  `dj_S` (DJ.lean:469) reports only the
 ALL-ZEROS outcome — `probAllRecordsZero … = if a = 0 then 1 else 0` — whereas the shipped line says
 the record reads `a` itself, with certainty, for EVERY `a`.  A lane that had only ever proved `dj_S`

@@ -536,7 +536,7 @@ the old walk saw 3,588.
 filtered `!acc.1.contains s` on every open — O(n²), and at 49,696 live sites it does not return.  It
 was also a NO-OP: ancillas at this layer are SSA (`SysProg.lean`: *"every ancilla the listing
 touches gets a FRESH index and none is ever reallocated"*), enforced upstream by
-`compiler/lib/ssa_check.ml`, so no index is ever opened twice and the filter never removed anything.
+`compiler/lib/legacy_r2/ssa_check.ml`, so no index is ever opened twice and the filter never removed anything.
 Counting intervals instead is exact under that invariant and linear.
 IF SSA IS EVER VIOLATED this over-counts rather than under-counts — the safe direction for a
 demand figure, and the violation is a defect the SSA checker exists to catch upstream. -/
@@ -595,7 +595,7 @@ def peakLiveTagged (env : String → Nat) (ws : List (Window × Bool)) : Nat :=
     --   true peak that is far smaller, because an ancilla is live only between its request and
     --   its measurement.
     -- THE CLOSING EVENT IS DERIVABLE AND NEEDS NO ANNOTATION, which is exactly why the owner
-    --   removed the annotation.  `compiler/lib/sys_ast.ml` states the rule: *"`measure` consumes
+    --   removed the annotation.  `compiler/lib/syntax/sys_ast.ml` states the rule: *"`measure` consumes
     --   what it measures, and every virtual resource is single-assignment, so nothing is ever
     --   handed back."*  So a `measure` retires the sites it names, and the sweep closes there.
     -- `o.consumes` IS STILL ADDED, not dropped: it is empty on every parsed listing, but a

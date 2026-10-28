@@ -3,8 +3,8 @@ import FormalRV.Compile.Passes.Desugar
 /-!
 # L4 — instruction selection, QPPM core → VQEC, as inference rules
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §2.1, §3.2.  OCaml twin: `compiler/lib/lower_ir.ml`
-(VQEC) and `compiler/lib/lower_select.ml` (single-code files; the multi-code layout path is
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §2.1, §3.2.  OCaml twin: `compiler/lib/qppm_to_qec/lower_ir.ml`
+(VQEC) and `compiler/lib/qppm_to_qec/lower_select.ml` (single-code files; the multi-code layout path is
 not covered here).
 
 VQEC keeps the control skeleton and turns every leaf into a protocol request whose data

@@ -68,7 +68,7 @@ constructors and otherwise recurses or returns `true`; `FormalRV.QParam.isGround
 outright.  ∀ circuit, ∀ `aenv`, ∀ `env`.
 
 This is what makes `GadgetSpec.loopsLive` DISCHARGEABLE — and, read the other way, it is the
-proof that the field is VACUOUS as the record states it (`FormalRV/QParamSpec/DJ.lean` §9 FINDING 1):
+proof that the field is VACUOUS as the record states it (`FormalRV/Examples/DJ/GadgetSpec.lean` §9 FINDING 1):
 `loopsLive`'s subject is `elabAt … prog`, elaboration unrolls every `forRange` into a `.seq`
 chain, and this lemma then hands back `true` with no reference to any trip count. A lane must
 ALSO carry the guard on the SOURCE (`DJObligations.loopsLiveSource`) for it to mean anything. -/

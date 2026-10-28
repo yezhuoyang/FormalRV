@@ -218,7 +218,7 @@ so the name would resolve to nothing and evaluate to `0`.  Both lanes therefore 
 `Σ i < n . (x >> i) % 2`, and this section is the proof that the inlining is the same function. -/
 
 /-- The popcount of the low `n` bits, as the tree's own `List.filter` count.
-    `FormalRV/QParamSpec/DJ.lean`'s `popCountBelow n a` is this with the arguments SWAPPED. -/
+    `FormalRV/Examples/DJ/GadgetSpec.lean`'s `popCountBelow n a` is this with the arguments SWAPPED. -/
 def popCount (s n : Nat) : Nat := ((List.range n).filter (fun i => s.testBit i)).length
 
 theorem popCount_succ (s m : Nat) :
@@ -349,7 +349,7 @@ theorem evalF_pow_two_var (de : DefEnv) (f : Nat) (c : Ctx) (v : String) (e : Na
 **`//` WAS THE ONE MISSING ARM, AND IT GATED A WHOLE LANE.**  `SExpr.evalF` is ℂ-valued and
 `.fdiv` lands in `Int.fdiv`, so until now every `resource` entry that reached an integer division
 had no route back to the ℕ a `Cost` field lives in.  `evalF_shr_nat` covered the `2^i` special case
-only.  `FormalRV/Audit/GidneyEkera2021/ResourceProof.lean` §9 named this as *"the single rail hole
+only.  `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §9 named this as *"the single rail hole
 that gates this lane"*: `pieceCount(bits, gSep) = ceilDiv(bits, gSep) = (bits + gSep − 1)//gSep`
 sits inside `regWidth`, and `regWidth` sits inside `readout`, `gLaRunwayAt`, `gModExpIdealLoaded`
 and `ge2021Ideal` alike.

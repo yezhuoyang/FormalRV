@@ -127,7 +127,7 @@ theorem measureInput_toVec (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) :
 
 /-! ## §2 The row — the measure-and-release band, at a stride
 
-THE ROUTE, ALL BORROWED FROM `Shor/Proof.lean` §17 EXCEPT THE STRIDE:
+THE ROUTE, ALL BORROWED FROM `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` §17 EXCEPT THE STRIDE:
   * `FormalRV.Examples.Grover.Readout.ez_recordBandAtWires` releases wire `base + stride*k` from slot `cb + k`;
   * the input is clean at every `cb + k` because that slot lies OFF the `assumes` band
     (`writeBits_stride_off`, fed by the `requires`' own separation conjunct);

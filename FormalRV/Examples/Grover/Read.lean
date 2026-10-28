@@ -534,7 +534,7 @@ theorem grover_readsProb_of_premeasurement
   exact readsProb_recLoop_superOf dim n (rec + n) s (Nat.le_add_left n rec) hfit hs α
 
 /-- NON-VACUITY ANCHOR: `recLoop 6 4 2` is LITERALLY the record-band subterm of
-    `FormalRV.Examples.Grover.Spec.gN_lower` (`FormalRV/QParamSpec/Grover.lean`), by `rfl`.
+    `FormalRV.Examples.Grover.Spec.gN_lower` (`FormalRV/Examples/Grover/GadgetSpec.lean`), by `rfl`.
 
     **THE TERM CHANGED WITH THE CELL, AND IT WAS RE-READ OFF `gN_lower`, NOT GUESSED.**  Each
     cell was `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`; it is now

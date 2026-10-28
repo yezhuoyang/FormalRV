@@ -222,7 +222,7 @@ Three firsts, and each is the reason this column was worth doing before the QCLA
    `SExpr.evalF`'s `.app` arm, which is the ONLY fuel-consuming arm and the one that returns `0`
    BOTH when the name is missing and when the fuel runs out (`QParamExpr.lean:443`).  A column
    proved against `de := []` would be a true statement about the constant `0` — that is
-   `prog-defines-never-reach-lean`, already paid for once — so the recipe is `Corpus/Rail.lean`
+   `prog-defines-never-reach-lean`, already paid for once — so the recipe is `FormalRV/QParamSpec/Basis/Rail.lean`
    §3's: a `rfl` lookup pin, then `conv_lhs => rw [SExpr.evalF]`.  `rfl` reduces the `find?`;
    `simp`/`decide` do NOT, because `"a" == "b"` is `Bool`-valued.
 2. **THE CELL IS AN `ite` WHOSE TWO ARMS ARE DIFFERENT CIRCUITS WITH THE SAME COST.**

@@ -739,7 +739,7 @@ theorem dj_decides_constancy (h : DJObligations) (dim : Nat) (env : VarEnv) (hw 
 
 /-! ## §9. Two vacuity findings, as compiled facts
 
-Both are about GUARDS that do not guard.  Neither is repairable from `FormalRV/QParamSpec/DJ.lean`; both
+Both are about GUARDS that do not guard.  Neither is repairable from `FormalRV/Examples/DJ/GadgetSpec.lean`; both
 are stated here so they cannot close by assertion. -/
 
 /-- The zero-trip environment: `n = 0`, `a = 1`, records at `4`. -/

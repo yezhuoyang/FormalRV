@@ -4,7 +4,7 @@ import Mathlib.Data.Complex.Basic
 /-!
 # Controlled ladders compose (C2's representative argument)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.2a.  OCaml: `compiler/lib/sysc_templates.ml`
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.2a.  OCaml: `compiler/lib/qec_to_sys/sysc_templates.ml`
 (`check_dispatch`, `check_merge`).
 
 A merge round measures a logical Pauli `P` through a check qubit: `H`, a ladder of controlled

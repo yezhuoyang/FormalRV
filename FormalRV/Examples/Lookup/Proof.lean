@@ -129,7 +129,7 @@ abbrev lkRecSlot : GExpr := ((GExpr.var "cb").add ((GExpr.lit 2).pow (GExpr.var 
 
 **THIS IS THE STRUCTURAL FACT THE WHOLE LANE TURNS ON.**  `specTriple` dispatches on
 `Assertion.asWriter ensures`: `some w` is band STABILISATION (`satisfiesWriter`, five drivers in
-`Corpus/Rail.lean`); `none` is a FULL `dim`-wide DENSITY EQUALITY.  Every `ensures` here is a
+`FormalRV/QParamSpec/Basis/Rail.lean`); `none` is a FULL `dim`-wide DENSITY EQUALITY.  Every `ensures` here is a
 `Ket.sum` (`Σ k < 2^d . α(k) * …`), never a bare `Writer`, so `asWriter` is `none` and all three
 rows are equalities.  `specTriple_of_basis_relabel` does not apply and cannot be made to. -/
 
@@ -170,7 +170,7 @@ lives on a WIRE, and no clause of these `requires` compares the record band agai
 `checkFile` cannot catch it — clause (2b) checks slots against `c:`, clause (3) checks wires
 against `q:`, and the two index spaces are never compared. -/
 
-/-- an ARRAY read, as a value — the arm `Corpus/Rail.lean`'s `valN_*` family does not carry. -/
+/-- an ARRAY read, as a value — the arm `FormalRV/QParamSpec/Basis/Rail.lean`'s `valN_*` family does not carry. -/
 theorem valN_idx (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (i : SExpr) (j : Nat)
     (hi : SExpr.evalF de f c i = ((j : Nat) : ℂ)) :
     SExpr.evalF de f c (SExpr.idx nm i) = c.lookupArr nm j := by

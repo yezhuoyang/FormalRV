@@ -94,7 +94,7 @@ theorem ctrl_conj_target {R : Type} [Ring R] (p0 p1 x z : R)
 
 /-- CONJUGATION BY COMMUTING FACTORS COMMUTES.  No Hermiticity needed anywhere: the second
 commutation `Qᴴ Pᴴ = Pᴴ Qᴴ` is the conjugate transpose of the first, always.
-ONE COPY, HERE — `QParamSpecPPM/LoweringComposition.lean` uses it too. -/
+ONE COPY, HERE — `FormalRV/QParamSpecPPM/Semantics/LoweringComposition.lean` uses it too. -/
 theorem conj_comm_step {dim : Nat} (P Q : Square dim) (h : P * Q = Q * P) (σ : Square dim) :
     P * (Q * σ * Qᴴ) * Pᴴ = Q * (P * σ * Pᴴ) * Qᴴ := by
   have h' : Qᴴ * Pᴴ = Pᴴ * Qᴴ := by

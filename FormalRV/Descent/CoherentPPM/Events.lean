@@ -162,7 +162,7 @@ different budget states it rather than editing this. -/
 def callFuelDefault : Nat := 256
 
 /-- **STAGE ONE.**  SIGNATURE AND BEHAVIOUR UNCHANGED — this is `eventsInAt` at the default call
-budget, and every existing consumer (`QParamSpecPPM/Spec.lean`, the `Pins.lean` `#guard`s) reads it
+budget, and every existing consumer (`FormalRV/QParamSpecPPM/Surface/Spec.lean`, the `Pins.lean` `#guard`s) reads it
 exactly as before. -/
 def QParamPPMAST.eventsIn (genv : PPMGadgetEnv) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (t : QParamPPMAST) : List Event :=

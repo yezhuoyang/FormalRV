@@ -51,7 +51,7 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
-/-! ## §0a The strided position band — vocabulary, off `Corpus/Rail.lean` §11 -/
+/-! ## §0a The strided position band — vocabulary, off `FormalRV/QParamSpec/Basis/Rail.lean` §11 -/
 
 /-- at a POSITIVE stride every named position wire is below `posB + posS*W`.  FALSE at
     `posS = 0`, where the band is the single wire `posB` and `posB + 0*W = posB`. -/
@@ -376,7 +376,7 @@ theorem s_anc_wires :
       = bandOf ancB d := by
   rw [gen_range_wires _ "ancBase" ancB d (s_ancBase ..) (s_d ..)]
 
-/-- **THE POSITION BAND IS `strideWires posB posS W`** — `Corpus/Rail.lean`'s own notion,
+/-- **THE POSITION BAND IS `strideWires posB posS W`** — `FormalRV/QParamSpec/Basis/Rail.lean`'s own notion,
     which at `posS = 1` is `bandOf posB W`.  `0 < posS` is needed for the CELL COUNT. -/
 theorem s_pos_wires (hps : 0 < posS) :
     Band.wires lkDefs 64 (sCK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g j)

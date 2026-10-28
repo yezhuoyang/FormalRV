@@ -87,7 +87,7 @@ hypothesis at all.  The new lemma's `hqt : q ≠ ct` is therefore not necessary 
 its `pad_ctrl` proof route.  The two are incomparable in hypotheses (existing: three `< dim`
 bounds + `j ≠ t'`; new: none of those, but `q ≠ ct`), so this is not a strict duplicate, but
 whoever lands §21 should know the diagonality rail exists.  NOT a name clash: I checked, that
-module is NOT in `FormalRV/QParamSpec/Grover.lean`'s import closure.
+module is NOT in `FormalRV/Examples/Grover/GadgetSpec.lean`'s import closure.
 Consequence: §16's blocker is refuted TWICE OVER, by two independent proofs.
 
 **§16'S BLOCKER SENTENCE IS GENUINELY FALSE -- CONFIRMED AGAINST THE SOURCE.**

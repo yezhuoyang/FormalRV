@@ -11,7 +11,7 @@ import FormalRV.Examples.Primer.Proof
 /-!
 # Deutsch–Jozsa bound to the corpus file `DJ.prog`
 
-This module binds the Deutsch–Jozsa result of `FormalRV/QParamSpec/DJ.lean` to `FormalRV/Examples/DJ/DJ.prog`: it
+This module binds the Deutsch–Jozsa result of `FormalRV/Examples/DJ/GadgetSpec.lean` to `FormalRV/Examples/DJ/DJ.prog`: it
 reads the program, gadgets and spec from the file (`prog_env`, `prog_def`, `qparmspec_def`), measures where the
 parse differs from `DJLegacy.prog` (the record base, `recBase_agree`), and lowers it piece by piece by reusing the
 primer's oracle (`djGadgets_eq_primer`, `djProgC_lower`). It proves the channel `djC_channel`, the spec triple

@@ -3,8 +3,8 @@ import Mathlib.Data.Finset.Basic
 /-!
 # The system-call judgement `⊢wc` of the staged `.qec → .sysprog` compiler
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.4.  OCaml: `compiler/lib/sysc_syscall.ml` (the pass
-that inserts the calls) and `compiler/lib/sysc_check.ml` (`syscalls`, the checker this module
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.4.  OCaml: `compiler/lib/qec_to_sys/sysc_syscall.ml` (the pass
+that inserts the calls) and `compiler/lib/qec_to_sys/sysc_check.ml` (`syscalls`, the checker this module
 states and proves sound).
 
 Obligation 4 of the compilation: *system calls are injected, and injected correctly*.

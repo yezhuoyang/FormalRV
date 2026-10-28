@@ -4,7 +4,7 @@ import FormalRV.Compile.Passes.Layout.LayoutRules
 /-!
 # The optional passes `fuse-cx`, `fuse-cz` and `fuse-hcxh` on VQEC
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.11.  OCaml: `compiler/lib/lower_fuse.ml`, which
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.11.  OCaml: `compiler/lib/qppm_to_qec/lower_fuse.ml`, which
 reproduces R1's `fusable_cx` (`Rules1.spine_take`, `Rules1.match_fused`).
 
 At every node, the first seventeen items of the node's statement spine are ppmc's `CX` pattern

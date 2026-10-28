@@ -161,7 +161,7 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
   | .prim _ _    => none
   | .call _ _ _  => none
   -- PAIRED with the two cost walks: `opSupports_countP_eq_costN_toff`
-  -- (`FormalRV/QParamSpec/Grover.lean`) relates this to `costN?`, so leaving this at `none` while
+  -- (`FormalRV/Examples/Grover/GadgetSpec.lean`) relates this to `costN?`, so leaving this at `none` while
   -- `costN?` charges the body would REFUTE that theorem at `.inv (.CCX a b d)`.
   | .cif c b     =>
       if ctrls.isEmpty then opSupports env aenv off [] ((off + c.eval env aenv) :: deps) b else none

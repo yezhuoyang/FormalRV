@@ -32,7 +32,7 @@ both sides rather than omitted. A misspelled width parameter also gives zero tri
 `elab_hLayer_unbound_width`), so a vacuous success is one typo away.
 -/
 
--- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -562,7 +562,7 @@ reading of the source rather than a proof.
   matrices, or through a hand-written second lowering — which is how seventeen semantics happen.
 
 * **D7 — ELABORATION DOES NOT FLATTEN `embed`, SO THE LOWERING'S `off` IS LOAD-BEARING.**
-  Already recorded in `Lang/Elab.lean` (`elab_embed_is_not_flattened`); this file shows the
+  Already recorded in `FormalRV/QParam/Elab.lean` (`elab_embed_is_not_flattened`); this file shows the
   downstream cost. `toBaseCom_unrollAsc_H` has to be stated at an ARBITRARY `off` and lands on
   `hBandCom dim (off + b) n`, so the "ground" circuit's wire numbers are not the wires it acts on.
   The `Nat.zero_add` at the end of `hLayer_lowers` is that seam.

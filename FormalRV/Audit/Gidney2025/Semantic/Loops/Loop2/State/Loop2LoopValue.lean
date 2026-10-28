@@ -187,7 +187,7 @@ theorem gPyLoop2At_value :
 /-- **`pyLoop2(D, cl, md, x0)` IS THE FULL `D-cl`-TRIP FOLD.**
 
 The trip count is the artifact's own `DW - clW`, and the fold is over `loop2StepNat` at index
-`D-1-t` on trip `t` — which is EXACTLY the order and the index `Semantic/Loop2Row.lean`'s state
+`D-1-t` on trip `t` — which is EXACTLY the order and the index `FormalRV/Audit/Gidney2025/Semantic/Loops/Loop2/Composition/Loop2Row.lean`'s state
 column runs (`l2F`'s trip `u` is at `m = D-3-u`, i.e. `n = m+2 = D-1-u`).  The value column and the
 state column therefore meet without any re-indexing. -/
 theorem gPyLoop2_value (F : Nat) (c : Ctx) (DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat)

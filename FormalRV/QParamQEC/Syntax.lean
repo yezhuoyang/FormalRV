@@ -5,7 +5,7 @@ import FormalRV.QParamQEC.IdxExpr
 # Executable QEC syntax
 
 This module defines the executable QEC syntax, the information-bearing image of
-`compiler/lib/qec_ast.ml`: bands and logical factors (`Band`, `LFactor`, `LTarget`), classical registers
+`compiler/lib/syntax/qec_ast.ml`: bands and logical factors (`Band`, `LFactor`, `LTarget`), classical registers
 and selectors (`CReg`, `CSel`), merged blocks, splits and extractions (`MergedBlock`, `SplitSite`,
 `ExtractSite`), statements and programs (`Stmt`, `Prog`, with `Prog.spine`), gadgets (`Gadget`,
 `Formal`, `Totals`), signed code rows and code declarations (`CodeOper`, `CodePhase`, `CodeGate`,
@@ -245,7 +245,7 @@ end CodeOper
 
 /-- A named check phase of a code block (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1): the
 checks `stabs[lo, hi)`, extracted once every `period` rounds. The period is an expression over
-the program's parameters. The mirror of `Code.phase` in `compiler/lib/code.ml`. -/
+the program's parameters. The mirror of `Code.phase` in `compiler/lib/inputs/code.ml`. -/
 structure CodePhase where
   name : String
   period : IdxExpr
@@ -294,8 +294,8 @@ structure File where
 /-! ### The `noise` block of a source
 
 A paper artifact states, once for all its gadgets, the logical error of each kind of PPM
-instruction and the step counts its program is charged for (`QParamSpecPPM/NoiseSurface.lean`
-is its semantic reader). The printer is `compiler/lib/noise_count.ml`; these types are its `sx`
+instruction and the step counts its program is charged for (`FormalRV/QParamSpecPPM/Surface/NoiseSurface.lean`
+is its semantic reader). The printer is `compiler/lib/prog_to_qppm/noise_count.ml`; these types are its `sx`
 tree, one constructor per printed form. -/
 
 /-- The comparison of a count conditional. -/

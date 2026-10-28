@@ -180,7 +180,7 @@ WHY THIS AND NOT THREE FOLDS.  An earlier revision had `ketConst`/`ketE` folding
 `BaseUCom.proj` through `bandProj` while `ketPlus`/`ketMinus` folded `pmProj` through a *different*
 `foldl` (no `zipIdx`) written out inline — three spellings of one idea, so every property had to be
 proved three times.  But `BaseUCom.proj q dim b` IS `pad_u dim q (bool_to_matrix b)` **by
-definition**, and `pmProj` is a single-wire pad too (`FormalRV/QParamSpec/DJ.lean`'s `minusProj_eq_pad`).
+definition**, and `pmProj` is a single-wire pad too (`FormalRV/Examples/DJ/GadgetSpec.lean`'s `minusProj_eq_pad`).
 So ONE fold over `pad_u` covers the whole `Writer` grammar, and §1c proves Hermiticity,
 idempotence and cross-wire commutation ONCE for all of it. -/
 noncomputable def padBand (dim : Nat) (ws : List Nat)
@@ -213,7 +213,7 @@ noncomputable def pmProj (dim q : Nat) (minus : Bool) : Square dim :=
     * uc_eval (BaseUCom.H q : BaseUCom dim)
 
 /-- The 2×2 behind `|±⟩`: `H · P_b · H`.  `rotation (π/2) 0 π` is the tree's `H`, as
-    `FormalRV/QParamSpec/DJ.lean`'s `minusProj_eq_pad` uses it. -/
+    `FormalRV/Examples/DJ/GadgetSpec.lean`'s `minusProj_eq_pad` uses it. -/
 noncomputable def pmMat (minus : Bool) : Matrix (Fin 2) (Fin 2) ℂ :=
   rotation (Real.pi / 2) 0 Real.pi * BaseUCom.bool_to_matrix minus
     * rotation (Real.pi / 2) 0 Real.pi
@@ -390,7 +390,7 @@ theorem pmBand_idem (dim : Nat) (ws : List Nat) (h : ws.Nodup) (minus : Bool) :
   padBand_idem dim ws h _ (fun _ => pmMat_idem minus)
 
 /-- A gate on ANOTHER wire commutes past a `|±⟩` projector — the same `pad_u_disjoint_comm'`
-    that powers the band toolbox.  `FormalRV/QParamSpec/DJ.lean`'s `pad_comm_minusProj` is now
+    that powers the band toolbox.  `FormalRV/Examples/DJ/GadgetSpec.lean`'s `pad_comm_minusProj` is now
     LITERALLY the `minus := true` instance of this (its `minusProj` is this file's `pmProj` by
     `rfl` — see `FormalRV.Examples.DJ.Spec.minusProj_is_pmProj`). -/
 theorem pad_comm_pmProj (dim q c : Nat) (minus : Bool) (hqc : q ≠ c)
@@ -714,7 +714,7 @@ tree.  The corrected notion is built here and the `| none =>` arm of `specTriple
 and is already in the measurement semantics.  So the whole construction is four `Com`s deep and
 needs no new import, no matrix helper, and no reordering of this file.
 
-**WHY THIS LIVES HERE AND NOT IN `Corpus/Primer/StabArm.lean`.**  StabArm is DOWNSTREAM of
+**WHY THIS LIVES HERE AND NOT IN `FormalRV/Examples/Primer/StabArm.lean`.**  StabArm is DOWNSTREAM of
 `Rail.lean`, and Rail contains two `| none =>`-arm producers that must be repaired IN PLACE.  The
 earlier bridge route (`specTripleStabilises_of_specTriple`, which takes the OLD `specTriple` as a
 hypothesis) cannot survive the flip: after it there is no old `specTriple` to bridge FROM. -/
@@ -1322,7 +1322,7 @@ theorem eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases (de : DefEnv) (fuel
 
 /-- **THE NO-OP, AT THE PROBABILITY.**  The repaired `eventProb` IS the old `eventProb` —
 term for term, at every state and every predicate — whenever every band of the predicate starts at
-`0`.  `Shor.prog:161` writes `c[0, m)`, so `Audit/Vanilla/ChainOutcomes.lean`'s proved
+`0`.  `Shor.prog:161` writes `c[0, m)`, so `FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/ChainOutcomes.lean`'s proved
 `outcomes` row reads exactly the number it read before. -/
 theorem eventProb_is_unchanged_when_every_band_starts_at_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (ρ : DensityMat dim) (pr : SProp')

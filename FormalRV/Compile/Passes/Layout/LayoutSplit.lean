@@ -4,8 +4,8 @@ import FormalRV.Compile.Passes.Layout.LayoutDerive
 /-!
 # S6 and S7 as functions
 
-Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4.  OCaml twins: `compiler/lib/lower_resolve.ml`,
-`compiler/lib/lower_alloc.ml`.
+Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4.  OCaml twins: `compiler/lib/qppm_to_qec/lower_resolve.ml`,
+`compiler/lib/qppm_to_qec/lower_alloc.ml`.
 
 `resolve` makes `derive`'s def-use choices on VQEC and returns VQECᴿ: the bracket of a symbolic
 branch and the names of its loops (`rv_g⟨n⟩`, `rv_e⟨n⟩`), a descending loop's counter

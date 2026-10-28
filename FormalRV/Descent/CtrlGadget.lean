@@ -620,7 +620,7 @@ private def uDepth3 : M2 :=
         | .seq (.seq _ (.ctrl _ (.Rz _ _))) _ => true | _ => false)
 -- …so the whole thing stays inside `ctrlPPMReady`.
 --   The two guards that the PPM EMITTER takes it, and that it costs exactly two `T`, live in
---   `Audit/Vanilla/CtrlDescend.lean` — this module is a `Circ`-level pass and must not
+--   `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean` — this module is a `Circ`-level pass and must not
 --   import the PPM compiler.
 #guard ctrlPPMReady (ctrlH (.lit 0) (.lit 1)) = true
 

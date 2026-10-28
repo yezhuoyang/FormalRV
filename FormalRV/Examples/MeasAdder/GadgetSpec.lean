@@ -83,7 +83,7 @@ Everything below is a function of these four constants, so the spec cannot silen
 different elaboration than the one the guards measure. -/
 
 /-- **WHERE `measAdder`'s ONE `call` RESOLVES.**  The minimal environment that resolves it — the
-`FormalRV/QParamSpec/DJ.lean` house convention (`exerciseGadgets` there, the Gidney library here).
+`FormalRV/Examples/DJ/GadgetSpec.lean` house convention (`exerciseGadgets` there, the Gidney library here).
 
 `FormalRV.QParamSpec.GadgetLibrary.fullEnv` is `exerciseGadgets ++ gidneyGadgets ++ shorGadgets`.  `GadgetEnv.find`
 takes the FIRST match, so the `shorGadgets` suffix can never shadow, and the `exerciseGadgets`
@@ -333,7 +333,7 @@ is `bandMix dim cb n g`: the qubits hold `a+b` in every branch, and the record h
 
 /- `bandMix` lives on the rail — `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §1, namespace
 `FormalRV.QParamSpec.BasisMeasChain` — because `MxLC`, the mixture ledger a measuring callee
-satisfies, is stated with it and `Basis/MxLCFold.lean` and `Basis/ForgetMix.lean` use it.  The
+satisfies, is stated with it and `FormalRV/QParamSpec/Basis/Arithmetic/MxLCFold.lean` and `Basis/ForgetMix.lean` use it.  The
 `export` below keeps `FormalRV.Examples.MeasAdder.Spec.bandMix` resolving to that one constant.
 The note is here because it is about `measAdder_S`, which is stated in this file.
 

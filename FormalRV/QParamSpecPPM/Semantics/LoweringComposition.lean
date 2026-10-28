@@ -772,7 +772,7 @@ circuit, and the proof is the `.prog` proof.
 
     per gadget   :  4 branches, collapsed by the leaf lemma          ← the only place branches appear
     per program  :  a unitary circuit                                ← §9's fold rule
-    per spec     :  whatever `Corpus/DJ/Proof.lean` already proves   ← unchanged
+    per spec     :  whatever `FormalRV/Examples/DJ/Proof.lean` already proves   ← unchanged
 
 THIS IS WHY §2's SEQUENCE RULE AND §§7–8's WIRE COUNTS ARE THE WHOLE INFRASTRUCTURE.  A leaf that
 collapses its own branches, plus a rule that composes leaves, is a complete method; enumerating the

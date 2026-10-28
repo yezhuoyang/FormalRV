@@ -6,7 +6,7 @@ import FormalRV.Descent.Passes.Noise.StochasticValue
 
 `PrintedSpec.success_probability_value` subtracts the located logical error from the noiseless
 bound; once that error exceeds `1 − ehTail − 2^{−ehB} − E` the printed row proves nothing.  Under
-independent stochastic faults (`Descent/Passes/LocatedStochastic.lean`: each location of the run,
+independent stochastic faults (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location of the run,
 whatever happened before it, runs as intended with probability at least `1 − q`), every
 realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 
@@ -16,7 +16,7 @@ realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most 
 printed synthesis budget, is subtracted, and the logical error multiplies.  The artifact states these obligations itself, in its `noise` block (`faults`, `success`,
 `shots`; `QParamSpecPPM/Surface/NoiseSurface.lean`): `fault_clauses` shows the printed lines are the
 row's, `success_probability_printed` proves the `success` line, and `expected_runs_printed` the
-`shots` line (`Descent/Passes/LocatedStochastic.lean`, `expected_runs_le`).  A location may be one step, an idle
+`shots` line (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`, `expected_runs_le`).  A location may be one step, an idle
 carrier-round or a whole gadget, so the run's locations are counted as the machine executes them
 (a Cuccaro UMA fused to one CCZ state is one location).
 

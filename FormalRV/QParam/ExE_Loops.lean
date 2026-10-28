@@ -40,7 +40,7 @@ the findings E-1 to E-8; §8 the verifier gate. The only `Circ`-consuming functi
 `unrollDown`, `downFrom` and their peel rules are reused from `QParam/Elab.lean`.
 -/
 
--- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -724,7 +724,7 @@ theorem eval_sumDown_const (v : String) (hi : GExpr) (ce : CostExpr) (env : VarE
 
 /-! ## §5.2 The depth — a layering, because the tree has none
 
-`Lang/Unitary.lean` §7 records the gap in terms:
+`FormalRV/QParam/Unitary.lean` §7 records the gap in terms:
 
   > **NOT CLOSED — depth.** … `Cost` is a five-field tally with no layering, and there is no
   > `Circ → layers` function in the tree at all.  A depth entry point … needs a schedule, and a
@@ -1428,7 +1428,7 @@ of the source rather than a proof.
 
 * **E-1 — THE TREE HAD NO LAYERING, SO THE R-SPEC'S DEPTH COLUMN WAS UNSTATABLE.**  `Cost` is a
   five-field TALLY (`t`, `toff`, `cliff`, `rot`, `meas`); `Circ.costSymN` sums it; nothing anywhere
-  schedules.  `Lang/Unitary.lean` §7 names this as an open PATH GAP.  §5.2 closes it for the loop
+  schedules.  `FormalRV/QParam/Unitary.lean` §7 names this as an open PATH GAP.  §5.2 closes it for the loop
   fragment: `Sched.layerDepth` is an ASAP scheduler over gate footprints, `cellsOf` is the `Circ`
   side, and `Sched.layerDepth_append_of_disjoint` is the parallelism theorem everything rests on.
   **What is NOT closed**, three things, none of them worked around:

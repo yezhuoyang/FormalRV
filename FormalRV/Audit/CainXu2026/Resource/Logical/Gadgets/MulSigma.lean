@@ -1512,7 +1512,7 @@ theorem mulFromLowConst_requires_holds_at_the_witness :
 
 /-- AND THE NUMBER IS NOT `0`, and it is SMALLER than `mulInPlaceConst`'s at the same width —
     `30` Toffoli against `36`, which is the whole content of the narrowing.  Byte-for-byte the
-    same vector `Audit/GidneyEkera2021/ResourceProof.lean` §16 measures for its twin. -/
+    same vector `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §16 measures for its twin. -/
 theorem mulFromLowConst_circuit_costs_thirty_toffoli :
     Circ.cost? [] []
       (elabAt cxGadgets [] 17 []

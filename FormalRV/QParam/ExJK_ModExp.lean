@@ -54,7 +54,7 @@ controlled on wire `j` and multiplies by `a^(2^(m−1−j)) mod N` (`revIdx = m 
 -/
 
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard: a mistyped identifier
--- silently becomes a fresh universal variable.  Off, as in `Lang/Elab.lean`.
+-- silently becomes a fresh universal variable.  Off, as in `FormalRV/QParam/Elab.lean`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -602,7 +602,7 @@ K1's `A` has two clauses and they have different fates.
 **Clause 2, COHERENCE** — *"`S` must hold simultaneously for every `e` in superposition, which
 follows from linearity ONLY IF the stage is measurement-free, or else through the measured
 channel"*.  That side condition is decidable on the SYNTAX and it is discharged here: the stage
-and every gadget the shipped library can inline into it are in `Lang/Unitary.lean`'s `unitaryFrag`
+and every gadget the shipped library can inline into it are in `FormalRV/QParam/Unitary.lean`'s `unitaryFrag`
 (no `.measure`, no `.cif`), and `unitaryFrag_elabAt` carries that through elaboration at ∀ fuel and
 ∀ environment.  ⇒ **the coherence obligation reduces to linearity; no measured channel is needed.**
 

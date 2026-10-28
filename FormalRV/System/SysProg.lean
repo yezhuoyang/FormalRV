@@ -150,7 +150,7 @@ inductive SysOpKind where
   `GE2021` that retires 27,422 of 95,756 allocated qubits — **71% of allocations were never
   closed**, so `peak_qubits` was the TOTAL EVER ALLOCATED wearing the name of a peak.
 
-  A DECLARATION IS NEEDED BECAUSE THIS IR IS SSA BY DECISION: `compiler/lib/rules2.ml` —
+  A DECLARATION IS NEEDED BECAUSE THIS IR IS SSA BY DECISION: `compiler/lib/legacy_r2/rules2.ml` —
   *"every ancilla the listing touches gets a FRESH index and none is ever reallocated: this layer
   emits UNLIMITED VIRTUAL ANCILLAS … mapping them onto a finite pool is a later allocation pass with
   its own liveness analysis."*  Liveness is therefore NOT derivable from the opcode stream, and an
@@ -219,7 +219,7 @@ inductive SysOpKind where
 TWO REGISTERS, NOT ONE, and the artifact says which on every line.  `syndrome[i]` holds what the
 DECODER consumes; `c[i]` holds an ALGORITHM outcome — the thing the program was run to learn.  They
 were one register printed `s[..]`, so a syndrome bit and an answer bit shared an index space and
-only a cursor kept them apart.  The compiler's own note (`compiler/lib/sys_ast.ml`, `creg`) records
+only a cursor kept them apart.  The compiler's own note (`compiler/lib/syntax/sys_ast.ml`, `creg`) records
 that `c` also follows the layer above: the `.qppm` already writes `-> c[0]`. -/
 inductive CReg where
   | syndrome
@@ -325,7 +325,7 @@ def pauliCode : String → Option Nat
 /-- `data[3]`, `ancilla[0]`, `data[lo:hi]` — the register is SPELLED OUT on every line.
 
 `q`/`d`/`a` WERE THREE ABBREVIATIONS A READER HAD TO DECODE.  The compiler's own note
-(`compiler/lib/sys_ast.ml`, `reg_pretty`) records the owner's ruling — *"ONE NAME PER REGISTER,
+(`compiler/lib/syntax/sys_ast.ml`, `reg_pretty`) records the owner's ruling — *"ONE NAME PER REGISTER,
 SPELLED OUT"* — and that the abbreviation `anc` is banned outright.
 
 A SITE MAY BE A RUN.  `site_list_pretty` collapses a maximal consecutive run into

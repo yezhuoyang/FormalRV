@@ -1014,7 +1014,7 @@ theorem functionalCorrect_denote_of_applyNat {V : Type} {env : VarEnv}
 The generic `SameAction` relates implementations in DIFFERENT IRs.  Specialised
 to `Circ` and `Gate`, it says: a lowering that preserves the action carries
 every semantic certificate from the program to the circuit and back.  This is
-the contract-level statement of what `Shor/Program/Equiv.lean`'s `Represents`
+the contract-level statement of what `FormalRV/Shor/ProgramAdapters/Equiv.lean`'s `Represents`
 and the weld theorems establish — proved here once, generically, so no future
 paper's weld has to restate it. -/
 

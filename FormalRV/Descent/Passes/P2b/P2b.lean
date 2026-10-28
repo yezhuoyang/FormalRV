@@ -4,7 +4,7 @@ import FormalRV.Descent.Passes.Ground.GroundProgram
 /-!
 # P2b — control elimination, as a pass in front of the chain
 
-`docs/design/PROG_TO_QPPM_PASSES.md` §3.2, §7 item 6.  OCaml twin: `compiler/lib/ctrl_elim.ml`
+`docs/design/PROG_TO_QPPM_PASSES.md` §3.2, §7 item 6.  OCaml twin: `compiler/lib/prog_to_qppm/ctrl_elim.ml`
 (`descend`), run by `Progc.elaborate` after the record-base passes and before reversal.
 
 The body rule (`ctrlOneG`), the twin (`twin`), the twin closure (`ctlClose`) and the program rule

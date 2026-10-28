@@ -100,7 +100,7 @@ theorem hitFromS_step (posB posS W L z w : Nat) (hL : L < W) :
     · exact ⟨m, hm, by omega, hw, hb⟩
     · exact ⟨L, hL, le_rfl, hw, hb⟩
 
-/-- the band the predicate describes IS `Corpus/Rail.lean`'s `strideWires`. -/
+/-- the band the predicate describes IS `FormalRV/QParamSpec/Basis/Rail.lean`'s `strideWires`. -/
 theorem hitS_mem_strideWires (posB posS W z w : Nat) (hz : ∀ m, m < W → Nat.testBit z m = true) :
     hitS posB posS W z w = true ↔ w ∈ FormalRV.QParamSpec.BasisRail.strideWires posB posS W := by
   rw [hitFromS_eq_true_iff]
@@ -186,7 +186,7 @@ theorem leafMatG_basis_stride (dim W posB posS segL segS ctl z : Nat)
 
 NO `0 < posS` here.  `XCov` only ever needs "wire `w` is none of the wires the fold touches",
 and that is the STRIDED-SET-COMPLEMENT hypothesis `hS`; it never has to distinguish the cells
-from each other.  (Compare `Corpus/Rail.lean`'s `writeBits_stride_off`, which is likewise free of
+from each other.  (Compare `FormalRV/QParamSpec/Basis/Rail.lean`'s `writeBits_stride_off`, which is likewise free of
 `0 < st` where `writeBits_stride_at` is not.) -/
 
 theorem XCov_leafComG_stride (dim W posB posS segL segS : Nat)
@@ -520,7 +520,7 @@ theorem stride_two_leaf_lits :
     cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 6 0))
       = [(10, 8), (10, 6), (10, 4)] := by decide
 
-/-- …and that target list IS `Corpus/Rail.lean`'s `strideWires 4 2 3`, reversed (MSB-first). -/
+/-- …and that target list IS `FormalRV/QParamSpec/Basis/Rail.lean`'s `strideWires 4 2 3`, reversed (MSB-first). -/
 theorem stride_two_targets_are_strideWires :
     (cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 6 0))).map Prod.snd
       = (FormalRV.QParamSpec.BasisRail.strideWires 4 2 3).reverse := by decide

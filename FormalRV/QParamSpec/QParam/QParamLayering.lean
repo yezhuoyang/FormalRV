@@ -49,7 +49,7 @@ open FormalRV.Shor.Program.GateLang
 /-- **THE SEVEN KEYS A PARSED `resource` LINE CAN ACTUALLY CLAIM SOMETHING WITH.**
 
 This is DATA, not prose, precisely so a lane can PIN it.  The header of
-`FormalRV/QParamSpec/QParamAst.lean` describes all ten keys as if all ten were meanings; three of them
+`FormalRV/QParamSpec/QParam/QParamAst.lean` describes all ten keys as if all ten were meanings; three of them
 are not, and a sentence saying so goes stale the moment someone writes one. -/
 def resKeyHasMeaning : ResKey → Bool
   -- `specCostOK`, against `Circ.cost?`'s five `Cost` fields

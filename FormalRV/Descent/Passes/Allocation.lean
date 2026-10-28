@@ -3,7 +3,7 @@ import FormalRV.Descent.Passes.Rules
 /-!
 # P6 — resource allocation, and the allocation theorem
 
-Design: `docs/design/PROG_TO_QPPM_PASSES.md` §3.6.  OCaml twin: `compiler/lib/pass_alloc.ml`.
+Design: `docs/design/PROG_TO_QPPM_PASSES.md` §3.6.  OCaml twin: `compiler/lib/prog_to_qppm/pass_alloc.ml`.
 
 P6 is the register allocator of the `.prog` → `.qppm` compiler.  It is the only pass that creates
 a resource index: every template instance receives its ancilla sites `anc[…]` and its outcome

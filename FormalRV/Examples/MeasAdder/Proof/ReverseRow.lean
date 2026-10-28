@@ -316,11 +316,11 @@ theorem ma_release_chan (dim I CB : Nat) (hd : 3*I+2 < dim) (hsd : CB < dim)
 `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §5 and are exported back here.
 
 **THIS IS THE RULE THE `IsPairChannel` TABLE CANNOT STATE.**  Every canonical composition
-rule in `QParamSpec/SpecTripleCallFrame.lean` takes `hpair : IsPairChannel`, and a pair channel
+rule in `FormalRV/QParamSpec/Triple/SpecTripleCallFrame.lean` takes `hpair : IsPairChannel`, and a pair channel
 maps a coherence to a coherence while a MEASUREMENT maps it to a MIXTURE.  `MxLC` is what a
 measuring callee DOES satisfy, `MxLC_seq'` composes two of them, and `MxLC_pure_seq` composes a
 unitary prefix with a measuring tail.  Keeping them in this example-named file is what kept them
-out of reach of `Basis/MxLCFold.lean` and `Basis/ForgetMix.lean`, which had to import THIS file —
+out of reach of `FormalRV/QParamSpec/Basis/Arithmetic/MxLCFold.lean` and `Basis/ForgetMix.lean`, which had to import THIS file —
 an upward edge from the rail into `Examples/`.  `MxLC_revLoop` below stays: it names this lane's
 `vMInt` / `vRevSeg`. -/
 

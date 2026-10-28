@@ -4,7 +4,7 @@ import FormalRV.Examples.Grover.BandSpan
 import FormalRV.Examples.Grover.Ancilla
 import FormalRV.Examples.Grover.Depth
 -- §8 below reuses `FormalRV.Examples.DJ.Spec`'s TWO generic `Cost`-fold lemmas (`foldl_const_cliff`,
--- `foldl_guard_cost`) rather than re-deriving them; `FormalRV/QParamSpec/MeasAdderResource.lean`
+-- `foldl_guard_cost`) rather than re-deriving them; `FormalRV/Examples/MeasAdder/Resource.lean`
 -- consumes the same pair for the same purpose.  ONE cost calculus, three lanes.
 import FormalRV.Examples.DJ.GadgetSpec
 import FormalRV.Verifier.ProofGate

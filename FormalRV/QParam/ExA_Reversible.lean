@@ -41,7 +41,7 @@ all-gate ASAP fold (`asapDepth`, `circDepth?`). §6 lists what is not closed.
 -/
 
 -- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard (a mistyped identifier
--- silently becomes a fresh universal variable). Off, exactly as in `Lang/Elab.lean`.
+-- silently becomes a fresh universal variable). Off, exactly as in `FormalRV/QParam/Elab.lean`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -327,7 +327,7 @@ theorem circUnitary?_CCX {dim : Nat} (a b c : GExpr) (env : VarEnv) (off : Nat)
   rw [circUnitary?_eq, elab_CCX]; rfl
 
 /-- **THE COMPOSITION RULE.** Both operands extract ⇒ the sequence extracts to their composite,
-    with the fuel dropping by exactly one level — the discipline `Lang/Elab.lean` records. Stated
+    with the fuel dropping by exactly one level — the discipline `FormalRV/QParam/Elab.lean` records. Stated
     at ABSTRACT `a`, `b`: this is the `A2.W` obligation ("both operands lower") discharged as a
     hypothesis rather than assumed. -/
 theorem circUnitary?_seq {dim : Nat} (a b : Circ) (env : VarEnv) (off : Nat) (genv : GadgetEnv)

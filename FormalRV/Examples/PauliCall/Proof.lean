@@ -4,7 +4,7 @@ import FormalRV.QParamSpec.QParam.QParamMeaning
 -- `GroverMcz` FOR `c_eval_embedU_pure`, and **NOT** `Corpus.Rail`.  `Corpus.Rail` pulls in
 --   `QParamCompose`, which another session had open and broken (uncommitted) while this was
 --   written — importing it would make this file hostage to someone else's half-finished edit.
---   Same reasoning `DJTransport.lean` records for not importing `Corpus/DJ/Proof.lean`.
+--   Same reasoning `DJTransport.lean` records for not importing `FormalRV/Examples/DJ/Proof.lean`.
 import FormalRV.Examples.Grover.Mcz
 -- `Corpus.Rail` FOR §9d's DRIVER (`specTriple_of_range_row`) and the `valN_*` evaluators.
 --   Earlier this session it was avoided because it pulls `QParamCompose`, which another session

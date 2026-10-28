@@ -3,7 +3,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # The record discipline of a listing (checker L3)
 
-Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.7.  OCaml: `compiler/lib/sysc_listing.ml`
+Design: `docs/design/QEC_TO_SYS_PASSES.md` §4.7.  OCaml: `compiler/lib/qec_to_sys/sysc_listing.ml`
 (`cancel`, `starts_at`).
 
 A decode must read exactly the bits that were written for it.  The checker matches a group of

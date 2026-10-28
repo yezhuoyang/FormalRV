@@ -281,7 +281,7 @@ NOT carry that trailing frame.  380 of the corpus's 1032 S-type rotations are ne
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, dZ⟩) != (rotToPPM (.lit 0) ⟨true, .lit 2, dZ⟩)
 
 /-! **NO `frameC` SURVIVES THE PASS — the property the whole repair exists to establish.**
-`frameRefusals` (`QParamSpecPPM/Spec.lean`) counts exactly what the ground lowering would drop. -/
+`frameRefusals` (`FormalRV/QParamSpecPPM/Surface/Spec.lean`) counts exactly what the ground lowering would drop. -/
 #guard (rotToPPM (.lit 0) ⟨false, .lit 1, dZ⟩).needsCliffordFrame == false
 #guard (rotToPPM (.lit 0) ⟨false, .lit 2, dZ⟩).needsCliffordFrame == false
 #guard (rotToPPM (.lit 0) ⟨true,  .lit 2, dZ⟩).needsCliffordFrame == false

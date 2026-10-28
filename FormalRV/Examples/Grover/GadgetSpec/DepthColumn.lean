@@ -408,7 +408,7 @@ theorem groverRdepthFixed_sups_half :
       plus a multi-wire serialisation lemma for `stepSched`.
       `FormalRV.QParam.ExG.layerWidthsOf_serial` (`ExG_NestedShape.lean:1077`) does NOT apply: it
       requires ONE wire in EVERY op and Grover's ops carry three or four.  (Importing
-      `FormalRV.QParam.ExG_NestedShape` into `FormalRV/QParamSpec/Grover.lean` IS acyclic — verified: no
+      `FormalRV.QParam.ExG_NestedShape` into `FormalRV/Examples/Grover/GadgetSpec.lean` IS acyclic — verified: no
       file under `FormalRV/` imports `Exercise` — but it buys nothing for this obligation.)
 -/
 

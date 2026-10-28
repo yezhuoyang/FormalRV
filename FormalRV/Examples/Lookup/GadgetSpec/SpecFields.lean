@@ -7,7 +7,7 @@ import FormalRV.Shor.Program.Layering
 -- claim has to name which of the two spaces it is about.  §10a-ter-bis and §10b.
 import FormalRV.Shor.Program.Elaborate
 -- `outcomeProb` — the shipped single-wire Born read-off; `N` reads ONE target wire, so no band
--- generalisation is needed here (contrast `FormalRV/QParamSpec/DJ.lean` §3, which had to add one).
+-- generalisation is needed here (contrast `FormalRV/Examples/DJ/GadgetSpec.lean` §3, which had to add one).
 -- Its closure also supplies `CircTwoRailBridge.pureOf`.
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 -- `conj_outer_product` (used by `demoStepU`) lives here.  `measANDUncompute_perfect`, the
@@ -95,7 +95,7 @@ DJ's and Grover's are constant.  `6·d + 10` is the threshold at which the elabo
 and it is TIGHT at every `d ≥ 1` — §10b's measured minima are `16, 22, 28` at `d = 1, 2, 3`.
 **THIS DOCSTRING SAID `6·d + 7`, WHICH IS THE SUPERSEDED PROGRAM'S LAW AND IS FALSE OF THIS
 ONE**; the X-basis release is four fuel deeper (§10a-bis).  AND THE `isGround` CLAIM IS NO LONGER
-A `#guard`: `FormalRV/QParamSpec/LookupStructure.lean`'s `lookupElab_isGround` proves it ∀ `d`, ∀ `W`,
+A `#guard`: `FormalRV/Examples/Lookup/Structure.lean`'s `lookupElab_isGround` proves it ∀ `d`, ∀ `W`,
 ∀ layout, ∀ table, by INDUCTION on the `unaryQROMSegCoh` recursion — the kernel never has to reduce
 `isGround` on a concrete term.  The law does not depend on `W` or on the layout, and that is now
 proved rather than measured.  Fuel is the knob that fails SILENTLY (`elab_fuel_zero`); here it cannot,
@@ -176,7 +176,7 @@ WHY THE ACCESSORS ARE STATED WITH THEIR ARITHMETIC TYPES AND NOT AS `h.1.1`, `h.
 which names `GExpr.eval (("dim", dim) :: lookupEnv …) [] …` rather than `d`.  Those are defeq, but
 `omega` matches atoms SYNTACTICALLY, so a projection whose result feeds `omega` must go through
 `(LookupW_eq …).mp` to recover the bare-variable spelling.  Doing it HERE, once, is what keeps
-every downstream `hW.hanc`/`hW.hdim` site — including `FormalRV/QParamSpec/LookupStructure.lean`'s —
+every downstream `hW.hanc`/`hW.hdim` site — including `FormalRV/Examples/Lookup/Structure.lean`'s —
 untouched.
 
 ONE CONSTRUCTION SHAPE HAD TO MOVE: `{ hd := …, hW := … }` structure-instance syntax does not
@@ -493,7 +493,7 @@ real only because `S` is not yet proved in general. -/
   DIRTY.  `SPECS.md` §4's `A` line does not mention this wire at all; `A3` is what makes the
   omission refutable rather than rhetorical.  Its hypothesis `∃ k < 2^d, α k ≠ 0` is not decoration:
   at `α = 0` the state is the zero matrix and every support claim holds trivially.
-  **AND `A3` IS NOT AN INDEPENDENT GUARD** — the same honesty `FormalRV/QParamSpec/DJ.lean` records
+  **AND `A3` IS NOT AN INDEPENDENT GUARD** — the same honesty `FormalRV/Examples/DJ/GadgetSpec.lean` records
   about its own `A3`.  Given `A2` and a non-zero state, `A3` follows (a state cannot be supported in
   both eigenspaces of one wire).  It is kept for its documentary role — deleting it is what a
   "tidying" hand would have to do — and must not be counted as a third independent clause.

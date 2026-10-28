@@ -68,7 +68,7 @@ which is `Σ_m {tIdealRead, cliffIdealRead, rotIdealRead}` exactly.
 
 /-! ### §18a The two missing ℕ bridges — `min` and a `max` over A ℂ subtraction
 
-These belong in `QParamSpec/QParamEval.lean` beside `evalF_add_nat`/`evalF_sub_nat`, and are
+These belong in `FormalRV/QParamSpec/QParam/QParamEval.lean` beside `evalF_add_nat`/`evalF_sub_nat`, and are
 stated HERE only because this pass owns one file.  **They are general — nothing in either mentions
 GE2021** except the `geDefs` instantiation.  Reported as a rail request rather than added behind a
 sibling's back. -/

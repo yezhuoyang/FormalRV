@@ -38,7 +38,7 @@ wire; `O(n)` holds only for a reordered circuit, not the one the count is stated
   not develop.
 -/
 
--- Same hygiene as `Lang/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -93,7 +93,7 @@ theorem iqftLadder_unfold :
 
 /-! ### Environment lookup — the two facts the binder discipline needs.
 
-Restated locally (two lines each) rather than imported: `Lang/Ex1_ParallelH.lean` proves the same
+Restated locally (two lines each) rather than imported: `FormalRV/QParam/Ex1_ParallelH.lean` proves the same
 two facts for its own gadget, and importing a whole exercise for them would couple two independent
 exercises. These are lemmas about `GExpr.eval`, not a spec, so `SPEC_NORM` rule 4 does not apply. -/
 
@@ -114,7 +114,7 @@ def ladderCell (n t : Nat) : Circ := unrollAsc (rungCell t) (n - (t + 1)) ⨾ Ci
 /-- **THE LAYER-1 THEOREM.** Elaborating the gadget gives the DESCENDING composition of the
     ladders, each of which is the ACCUMULATE composition of its rungs. Proved at an ABSTRACT
     `env`, `aenv`, `genv`, ABSTRACT fuel and ABSTRACT identifiers, by the Layer-1 rules of
-    `Lang/Elab.lean` (`elab_forRangeDown`, `elab_seq`, `elab_forRange`, `elab_ctrl`, `elab_Rz`,
+    `FormalRV/QParam/Elab.lean` (`elab_forRangeDown`, `elab_seq`, `elab_forRange`, `elab_ctrl`, `elab_Rz`,
     `elab_H`) — no loop is unrolled at a number and no `GExpr` is evaluated at a constant.
 
     The two binder hypotheses are load-bearing, not decoration: §7 refutes the theorem at

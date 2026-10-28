@@ -7,7 +7,7 @@ import FormalRV.Descent.Passes.Noise.StochasticValue
 The printed row's outcome is `Pr[ ehGoodPair(…) ∧ c[cb, cb + mx) ≠ 0 ] ≥ 1/8 − E − L`, `E` the
 phase-gradient preparation's synthesis budget and `L` the located logical error.  Once `L`
 exceeds `1/8 − E` the row proves nothing.  Under independent stochastic faults
-(`Descent/Passes/LocatedStochastic.lean`: each location of the run, whatever happened before it,
+(`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`: each location of the run, whatever happened before it,
 runs as intended with probability at least `1 − q`), every realisation of the artifact whose
 locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 
@@ -17,7 +17,7 @@ locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 subtracted and the logical error multiplies.  The artifact states these obligations itself, in its `noise` block (`faults`, `success`,
 `shots`; `QParamSpecPPM/Surface/NoiseSurface.lean`): `fault_clauses` shows the printed lines are the
 row's, `success_probability_printed` proves the `success` line, and `expected_runs_printed` the
-`shots` line (`Descent/Passes/LocatedStochastic.lean`, `expected_runs_le`).
+`shots` line (`FormalRV/Descent/Passes/Noise/LocatedStochastic.lean`, `expected_runs_le`).
   The paper's Assumption 2 and the instance's numeric margin remain hypotheses, as in
 `artifact_meets_printed_spec`.  The event supplies one useful sample of the paper's multi-sample
 recovery; its reciprocal is not a number of factoring attempts.

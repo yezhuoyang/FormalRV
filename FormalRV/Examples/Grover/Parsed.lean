@@ -108,7 +108,7 @@ theorem zeroBits_add_popCount (s n : Nat) : zeroBits s n + popCount s n = n := b
 theorem zeroBits_eq_sub (s n : Nat) : zeroBits s n = n - popCount s n := by
   have := zeroBits_add_popCount s n; omega
 
-/-- `popCount` is the CORE's (`FormalRV/QParamSpec/QParamEval.lean`); only `zeroBits`, which is
+/-- `popCount` is the CORE's (`FormalRV/QParamSpec/QParam/QParamEval.lean`); only `zeroBits`, which is
     `Grover.lean:424`'s own function, is Grover's. -/
 theorem popCount_le (s n : Nat) : popCount s n ≤ n := by
   have := zeroBits_add_popCount s n; omega
