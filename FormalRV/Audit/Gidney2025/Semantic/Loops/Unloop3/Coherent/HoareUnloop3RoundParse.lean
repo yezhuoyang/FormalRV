@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundFacts
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint
 
 /-!
 # Round row's parsed assumes and ensures as finite superpositions
@@ -30,27 +31,6 @@ open HoareLoop4LawNumeric (bindValues bind_values)
 open HoareLookupWriters (clearBand)
 
 /-! ### The two-index family -/
-
-/-- A wire named alike by every term of a sum is named by the sum (the loop-3 footprint
-lemma `HoareLoop3A2Footprint.sum_mem_const`, restated here). -/
-theorem sum_mem_constR (defs : DefEnv) (F : Nat) (c : Ctx) (name : String)
-    (bound : SExpr) (body : Ket) (n q : Nat) (P : Prop)
-    (hn : SExpr.evalF defs F c bound = (n : ℂ)) (hpos : 0 < n)
-    (hbody : ∀ i < n, q ∈ Ket.wires defs F (c.withVar name (i : ℂ)) body ↔ P) :
-    q ∈ Ket.wires defs F c (.sum name bound body) ↔ P := by
-  simp only [Ket.wires, valN_toN hn, List.mem_flatMap]
-  constructor
-  · rintro ⟨a, ha, hq⟩
-    simp only [List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
-      List.mem_range, List.mem_singleton] at ha
-    obtain ⟨i, hi, rfl⟩ := ha
-    exact (hbody i hi).mp hq
-  · intro hp
-    refine ⟨0, ?_, ?_⟩
-    · simp only [List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
-        List.mem_range, List.mem_singleton]
-      exact ⟨0, hpos, by simp⟩
-    · simpa only [Nat.cast_zero] using (hbody 0 hpos).mpr hp
 
 def S0R (v : String → Nat) : Finset (Nat × Nat) :=
   (Finset.range (2 ^ v "dim")) ×ˢ (Finset.range (2 ^ (v "W3a" * v "w3")))
@@ -96,7 +76,7 @@ theorem rd_fam_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (hw : ∀ p ∈ S0R v, q ∈ Writer.wires l3Defs F (ctxR c p) W ↔ P) :
     q ∈ Ket.wires l3Defs F c (rdFam coef W) ↔ P := by
   unfold rdFam
-  apply sum_mem_constR l3Defs F c "z" _ _ (2 ^ v "dim") q P
+  apply HoareLoop3A2Footprint.sum_mem_const l3Defs F c "z" _ _ (2 ^ v "dim") q P
     (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
     (Nat.two_pow_pos _)
   intro z hz
@@ -104,7 +84,7 @@ theorem rd_fam_mem (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "W3a"
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
-  apply sum_mem_constR l3Defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
+  apply HoareLoop3A2Footprint.sum_mem_const l3Defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
     (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (valN_lit _ _ _ _)
       (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))
     (Nat.two_pow_pos _)

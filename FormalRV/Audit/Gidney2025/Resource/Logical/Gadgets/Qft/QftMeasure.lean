@@ -163,21 +163,6 @@ theorem gCliffAdd_lookup :
       ∧ d.body = SExpr.sub (SExpr.mul (.lit 14) (.var "n")) (.lit 15) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- RAIL MATERIAL — the ℕ bridge for `.min`.  §8's `gGradientPrep` did this inline at a literal
-    `2`; a `Σ` body needs it at two arbitrary sub-expressions. -/
-theorem evalF_min_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
-    (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
-    SExpr.evalF de f c (.min a b) = ((min av bv : ℕ) : ℂ) := by
-  rw [evalF_min_any, ha, hb]
-  by_cases h : av ≤ bv
-  · have hre : (((av : ℕ) : ℂ)).re ≤ (((bv : ℕ) : ℂ)).re := by
-      simp only [Complex.natCast_re]; exact_mod_cast h
-    rw [if_pos hre, Nat.min_eq_left h]
-  · have hre : ¬ (((av : ℕ) : ℂ)).re ≤ (((bv : ℕ) : ℂ)).re := by
-      simp only [Complex.natCast_re, not_le]
-      exact_mod_cast (by omega : bv < av)
-    rw [if_neg hre, Nat.min_eq_right (by omega)]
-
 /-- `max(0, e)` where `e` already reads as a ℕ — which is what a ℕ-monus `resource` line means. -/
 theorem evalF_max_zero_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (bv : Nat)
     (ha : SExpr.evalF de f c a = ((0 : ℕ) : ℂ))

@@ -260,7 +260,7 @@ theorem zrow_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) (b :
   have hcnt : (GExpr.pow (.lit 2) (.var "w1")).eval (("b", b) :: callEnv v j) aenv
       - (GExpr.lit 0).eval (("b", b) :: callEnv v j) aenv = 2 ^ v "w1" := by
     simp [callEnv, parentEnv, nexpr_eval]
-  rw [hcnt, zRow, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hcnt, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v j) 0 _ _ (2 ^ v "w1") (fun S _ ↦ ?_)
   exact z_cell_lower G v j aenv _ b S (by simp [nexpr_eval]) (by simp [nexpr_eval])
     (by simp [cubeE, callEnv, parentEnv, nexpr_eval]) (by simp [callEnv, parentEnv, nexpr_eval])
@@ -272,7 +272,7 @@ theorem vent_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) (hD 
   have hcnt : (GExpr.var "D").eval (callEnv v j) aenv
       - (GExpr.lit 0).eval (callEnv v j) aenv = v "D" := by
     simp [callEnv, parentEnv, nexpr_eval]
-  rw [hcnt, ventCommand, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hcnt, ventCommand, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v j) 0 _ _ (v "D") (fun b _ ↦ ?_)
   have hrec : (GExpr.add mxRecE (.var "b")).eval
       (("b", (GExpr.lit 0).eval (callEnv v j) aenv + b) :: callEnv v j) aenv = mxBase v j + b := by
@@ -343,7 +343,7 @@ theorem body_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (hD : 2 ≤ v 
   rw [body_shape, elab_forRange]
   simp only [parentEnv, nexpr_eval, List.find?_cons, String.reduceBEq, beq_self_eq_true,
     Option.map_some, Option.getD_some, Nat.sub_zero]
-  rw [command, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv (parentEnv v) 0 _ _ (v "W1")
     (fun j _ ↦ by simpa only [Nat.zero_add] using iteration_lower_parent (G + 1) v j aenv hD)
 

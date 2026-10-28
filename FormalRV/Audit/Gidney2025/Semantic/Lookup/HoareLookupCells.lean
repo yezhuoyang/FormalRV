@@ -34,14 +34,11 @@ open HoareLookupWriters HoareLookupContract LookupPP
 noncomputable def cells (v : String → Nat) (fresh : Bool) (addr y : Nat) : List (Nat × Bool) :=
   (owned v fresh).map (fun q ↦ (q, state v addr y q))
 
-theorem owned_fit (v : String → Nat) (h : Layout v) (fresh : Bool) :
-    ∀ q ∈ owned v fresh, q < v "dim" := fun q hq ↦ owned_lt v h fresh q hq
-
 theorem cells_fit (v : String → Nat) (h : Layout v) (fresh : Bool) (addr y : Nat) :
     ∀ p ∈ cells v fresh addr y, p.1 < v "dim" := by
   intro p hp
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
-  exact owned_fit v h fresh q hq
+  exact owned_lt v h fresh q hq
 
 /-! ### a family member read on the owned wires and on the spectators -/
 

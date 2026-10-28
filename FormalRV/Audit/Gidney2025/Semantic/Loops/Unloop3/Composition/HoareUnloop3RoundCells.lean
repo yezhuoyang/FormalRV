@@ -109,7 +109,7 @@ theorem vent_frame (dim mB st tB tS N : Nat) (L : List (Nat × Bool))
       (satCells dim L) := by
   show Triple (satCells dim L) (ExE.comAsc (FormalRV.Audit.Gidney2025.SemanticProof.vcCell dim mB
     st tB tS) N) (satCells dim L)
-  rw [HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   apply Triple.range _ (fun _ ↦ satCells dim L) N
   intro k hk
   show Triple (satCells dim L) (Com.meas (mB + st * k)
@@ -364,7 +364,7 @@ theorem vent_avoids (v : String → Nat) (h : Geometry v) (q : Nat) (hq : v "cb"
   unfold ventCmd HoareVent.command
   show ComAvoids q (ExE.comAsc (FormalRV.Audit.Gidney2025.SemanticProof.vcCell (v "dim")
     (ventBase v) 1 (v "helpBase" + 1) 3) (v "ell" + 1))
-  rw [HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   apply ComAvoids.foldl_range
   intro k hk
   show ComAvoids q (Com.meas (ventBase v + 1 * k) (Com.embedU (BaseUCom.Rz

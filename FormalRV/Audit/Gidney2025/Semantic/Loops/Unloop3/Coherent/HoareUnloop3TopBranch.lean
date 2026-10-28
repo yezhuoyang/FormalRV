@@ -103,7 +103,7 @@ theorem pl_bands (v : String → Nat) (h : PLay v) (u : Nat → Bool)
     rw [ppAct_off (v "w3") (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3")
       h.w_pos hsH _ (v "ppBase" + j) (by rintro ⟨t, ht, he⟩; omega)]
     rw [(ppAct_bands _ _ _ _ h.w_pos hsL u lo addrL).1 j hj]
-    exact HoareUnloop3StepCells.ppUpto_congr _ _ _ _ (fun k hk ↦ by
+    exact GidneyEkera2021.SemanticProof.ppUpto_congr _ _ _ _ (fun k hk ↦ by
       rw [Nat.testBit_mod_two_pow, decide_eq_true hk, Bool.true_and])
   · intro j hj
     unfold HoareUnloop3StepCells.productsLabel
@@ -116,8 +116,8 @@ theorem pl_bands (v : String → Nat) (h : PLay v) (u : Nat → Bool)
 
 /-- The tail's commands after the Z readout. -/
 noncomputable def tailRest (v : String → Nat) (tb : Nat → Nat) : BaseCom (v "dim") :=
-  .useq (HoareUnloop3TopLowering.cxCmd v) (.useq (HoareUnloop3TopLowering.ppLCmd v)
-    (.useq (HoareUnloop3TopLowering.ppHCmd v) (.useq (HoareUnloop3TopLowering.ventCmd v tb)
+  .useq (HoareUnloop3TopLowering.cxCmd v) (.useq (HoareUnloop3StepLowering.ppLCmd v)
+    (.useq (HoareUnloop3StepLowering.ppHCmd v) (.useq (HoareUnloop3TopLowering.ventCmd v tb)
       (.useq (HoareUnloop3TopLowering.relLCmd v) (.useq (HoareUnloop3TopLowering.relHCmd v)
         (HoareUnloop3TopLowering.cxCmd v))))))
 

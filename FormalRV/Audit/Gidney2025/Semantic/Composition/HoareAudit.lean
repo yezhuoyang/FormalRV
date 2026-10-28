@@ -18,7 +18,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrepFramed
 
 This module checks with `#verify_clean` the retained source interfaces, lowering, geometry and label
 algebra of the Gidney2025 semantic proof: the parsed loop-2 step and loop (`HoareLoop2.step`,
-`HoareLoop2.loop`, `HoareLoop2.parsed_call`), the requirement facts of `HoareRequirements`, the
+`HoareLoop2.loop`, `Loop2Row.gLoop2_lower`), the requirement facts of `HoareRequirements`, the
 preparation loops of `HoarePrepLoops`, the framed mask and gradient-preparation blocks
 (`ScatterBandFramed.block`, `GradientPrepFramed.block`), the vent phase and contracts
 (`SemanticProof.ventCorrectAt_phase`, `HoareVent.parsed_bound_call_correct`,
@@ -29,7 +29,7 @@ audit; the composition is to be rebuilt through parsed pre/postconditions (see t
 
 #verify_clean FormalRV.Audit.Gidney2025.HoareLoop2.step
 #verify_clean FormalRV.Audit.Gidney2025.HoareLoop2.loop
-#verify_clean FormalRV.Audit.Gidney2025.HoareLoop2.parsed_call
+#verify_clean FormalRV.Audit.Gidney2025.Loop2Row.gLoop2_lower
 #verify_clean FormalRV.Audit.Gidney2025.HoareLoop2.parsed_spec_matches_existing_row
 #verify_clean FormalRV.Audit.Gidney2025.HoareLoop2.parsed_gadgets_match_existing_environment
 #verify_clean FormalRV.Audit.Gidney2025.HoareLoop2.parsed_definitions_match_existing_environment

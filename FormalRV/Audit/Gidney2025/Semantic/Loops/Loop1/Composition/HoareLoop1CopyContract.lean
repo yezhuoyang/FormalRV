@@ -42,7 +42,7 @@ def uncopyStatement : Circ := match iteration with
   | _ => .skip
 
 def args : List GExpr :=
-  [HoareTailWindow.copyWidth, .lit 1,
+  [ResourceProof.tailCopyWidth, .lit 1,
     .add (.var "expBase") (.mul (.var "j") (.var "w1")), .lit 1, .var "addrBase"]
 
 theorem parsed_copy : copyStatement = .call "cxCascade" args .idM := rfl
@@ -62,7 +62,7 @@ theorem argument_values (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
     args.map (fun e ↦ e.eval (callEnv v j) aenv) =
       [values v j "n", values v j "cStride", values v j "cBase",
         values v j "tStride", values v j "tBase"] := by
-  simp [args, HoareTailWindow.copyWidth, nexpr_eval, callEnv, parentEnv, values, width]
+  simp [args, ResourceProof.tailCopyWidth, nexpr_eval, callEnv, parentEnv, values, width]
   split <;> omega
 
 /-- The last clipped copy never reads padding past the exponent register. -/

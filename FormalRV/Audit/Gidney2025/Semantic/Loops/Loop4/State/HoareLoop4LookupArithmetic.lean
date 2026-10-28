@@ -96,7 +96,7 @@ theorem handoff (v : String → Nat) (h : StepGuard v) (addr a b : Nat) :
     intro p hp
     rcases List.mem_append.mp hp with hp | hp
     · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
-      exact HoareLookupCells.owned_fit (values v) (lookup_layout v h) false q hq
+      exact HoareLookupContract.owned_lt (values v) (lookup_layout v h) false q hq
     · exact frame_fit v h b p hp
   apply satCells_of_sub _ L _ hL ?_ ρ (satCells_append hρ hf)
   intro p hp

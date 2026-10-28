@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowBasis2
 /-!
 # The `gPrimes` row's family columns and the wires they name
 
-This module reads the `gPrimes` row's family columns member by member (`pamp`, `pfam_vector`) and the wires
+This module reads the `gPrimes` row's family columns member by member (`oamp`, `pfam_vector`) and the wires
 they name: the `assumes` names every wire (`pIn_covers`) and the `ensures` every wire but the records
 (`pOut_mem`).
 -/
@@ -21,11 +21,9 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)
 open HoareLoop1Contract (mem_stride1 mem_stride3)
-open OnePrimeFramed (e3D e3f2 e3f1 eM zs clr clr3 core cwE pW)
+open OnePrimeFramed (e3D e3f2 e3f1 eM zs clr clr3 core cwE pW oamp)
 
-/-- a member's amplitude -/
-noncomputable def pamp (c : Ctx) (u : String → Nat) (x : Nat × Nat × Nat) : ℂ :=
-  c.lookupAmp "α" (x.1 + 2 ^ u "dim" * (x.2.1 + 2 ^ u "m" * x.2.2))
+/- a member's amplitude is `OnePrimeFramed.oamp` -/
 
 section fam
 variable (FL : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
@@ -34,7 +32,7 @@ include hu
 /-- the family's vector, member by member -/
 theorem pfam_vector (w : Writer) (hw : isBasisWriter w = true) :
     Ket.toVec gDefs FL c (u "dim") (pfam w) =
-      ∑ x ∈ PT u, pamp c u x •
+      ∑ x ∈ PT u, oamp c u x •
         f_to_vec (u "dim") (basisOf gDefs FL (pctx c x) w (fun _ ↦ false)) := by
   rw [pfam, sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]

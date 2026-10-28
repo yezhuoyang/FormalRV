@@ -118,7 +118,7 @@ theorem u3AccB_value (hl : 1 ≤ v "ell") : ∀ n, n ≤ v "W3b" → ∀ (c : Ct
     SExpr.evalF l3Defs (accFuel v F n + 1) c (.app "u3Acc" args) = (accNB v tanf a0 x r n : ℂ)
   | 0, _, c, args, _, hargs => by
     rw [evalF_app_any l3Defs _ c "u3Acc" "u3Acc" args _ u3Acc_body, hargs]
-    rw [evalF_iteCmp]
+    rw [evalF_iteCmp_any]
     simp [SExpr.evalF, Ctx.lookupVar, cmpHolds, accNB, accVals]
   | n + 1, hn, c, args, harr, hargs => by
     have hk : n < v "W3b" := by omega
@@ -137,7 +137,7 @@ theorem u3AccB_value (hl : 1 ≤ v "ell") : ∀ n, n ≤ v "W3b" → ∀ (c : Ct
     have vx := hvar "x" x (by simp [hc', u3Ctx, accVals, Ctx.lookupVar])
     have vr := hvar "r" r (by simp [hc', u3Ctx, accVals, Ctx.lookupVar])
     have harr' : ∀ j, c'.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ) := harr
-    rw [evalF_iteCmp, vn, valN_lit,
+    rw [evalF_iteCmp_any, vn, valN_lit,
       if_neg (by simp [cmpHolds]; exact_mod_cast Nat.succ_ne_zero n)]
     have hsub1 (f : Nat) : SExpr.evalF l3Defs f c' ((SExpr.var "n").sub (.lit 1)) = (n : ℂ) := by
       have := valN_sub l3Defs f c' _ _ _ _ (vn f) (valN_lit _ _ _ 1) (by omega)
@@ -190,10 +190,6 @@ def wrapBody : SExpr :=
 theorem u3Wrap_body :
     (l3Defs.find? (fun p => p.1 == "u3Wrap")) = some ("u3Wrap",
       { params := ["n", "wW", "lW", "md", "WB", "tB", "a0", "x", "r"], body := wrapBody }) := rfl
-
-theorem bit_l3 : l3Defs.find? (fun p ↦ p.1 == "bit") =
-    some ("bit", { params := ["e", "k"], body := .mod (.shr (.var "e") (.var "k")) (.lit 2) }) :=
-  rfl
 
 /-- The lookup call of `u3Wrap(n, …)`'s body. -/
 theorem lk_wrap_value (v : String → Nat) (tanf : Nat → Nat) (x r n : Nat) (hn : n < v "W3b")

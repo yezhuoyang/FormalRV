@@ -476,7 +476,7 @@ theorem mz_avoids (v : String → Nat) (q : Nat)
   unfold mzCmd
   show ComAvoids q (ExE.comAsc (MzOutcomes.mzCell (v "dim") (v "helpBase" + 1) 3 (base v))
     (v "ell" + 1))
-  rw [HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   apply ComAvoids.foldl_range
   intro k hk
   exact .useq (ComAvoids.writeCell q _ _ (hq k hk).1 (hq k hk).2)

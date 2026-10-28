@@ -25,7 +25,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParamSpec.BasisForget (mem_restWires)
 open ResourceProof (gDefs)
-open OnePrimeFramed (pW rs)
+open OnePrimeFramed (pW rs oamp)
 open HoareDlogTables (Tables)
 
 section row
@@ -40,7 +40,7 @@ include hu hr
 theorem in_density :
     Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pIn) *
         (Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pIn))ᴴ =
-      superOf (u "dim") (PT u) (pamp c u) (glab TB u 0) := by
+      superOf (u "dim") (PT u) (oamp c u) (glab TB u 0) := by
   have h1 := pFuel_pos F u
   have G := p_geo (pFuel F u) h1 c u hu hr
   obtain ⟨p2, p8, p11, -⟩ := p_layout (pFuel F u) h1 c u hu hr
@@ -54,7 +54,7 @@ include hT in
 theorem out_density :
     Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pOut) *
         (Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pOut))ᴴ =
-      superOf (u "dim") (PT u) (pamp c u) (glab TB u (u "P")) := by
+      superOf (u "dim") (PT u) (oamp c u) (glab TB u (u "P")) := by
   have h1 := pFuel_pos F u
   have G := p_geo (pFuel F u) h1 c u hu hr
   obtain ⟨p2, p8, p11, -⟩ := p_layout (pFuel F u) h1 c u hu hr
@@ -100,7 +100,7 @@ include ht hb hT in
 theorem p_blockAt :
     BlockAt prow gDefs (pFuel F u) c (u "dim") (loopC TB u aenv tb (u "P")) := by
   intro ρ hρ
-  have hin : ρ = superOf (u "dim") (PT u) (pamp c u) (glab TB u 0) := by
+  have hin : ρ = superOf (u "dim") (PT u) (oamp c u) (glab TB u 0) := by
     have h' := hρ
     unfold AssertionHolds at h'
     rw [prow_assumes] at h'
@@ -118,7 +118,7 @@ theorem p_blockAt :
   have hsub : ∀ w ∈ Bk u (u "P"),
       w ∈ restWires (u "dim") (Ket.wires gDefs (pFuel F u) c (pfam pOut)) :=
     fun w hw ↦ (Bk_rest F c u hu hr w hw).2
-  have I := loop_inv F c TB u aenv tb hu ht hb hT hr (pamp c u) (u "P") le_rfl
+  have I := loop_inv F c TB u aenv tb hu ht hb hT hr (oamp c u) (u "P") le_rfl
   have hbr := I.br 0 (by simp)
   rw [HoareLoop1Coherent.keyBranch_nil] at hbr
   rw [out_density F c TB u hu hT hr, ← forgetRest_absorb_subset _ _ _ hsub hfit,

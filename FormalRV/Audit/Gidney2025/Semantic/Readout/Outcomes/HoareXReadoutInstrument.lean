@@ -297,7 +297,7 @@ theorem pair_probability (dim W base stride cb m : Nat) (hm : m < 2 ^ W)
                 (Nat.pow_le_pow_right (by decide) (by omega)))]
         · intro he; subst r; exact fun k hk ↦ branch_record _ _ _ _ _ _ k hk
       simp only [hp, branch_index_iff dim base stride cb W r f g hst hsep hd
-        (fun k hk ↦ (hf k hk).trans (hg k hk).symm), trace_outerOf_indicator]
+        (fun k hk ↦ (hf k hk).trans (hg k hk).symm), FormalRV.Shor.ProgramAdapters.CircBornRail.trace_outerOf_delta]
       split_ifs <;> simp_all
     · intro q hq
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hq

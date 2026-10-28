@@ -1,6 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftStageContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryPlacement
 import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailRow
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPhysical
 
 /-!
 # Parsed body, lowering and geometry of `gQftMeasure`
@@ -32,6 +33,8 @@ open FormalRV.Audit.Gidney2025.ConstAdders (addNoCarryComAt)
 open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell)
 open FormalRV.Examples.MeasAdder (fpCell relCom fixCom)
 open FormalRV.Audit.Gidney2025.HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
+open FormalRV.Audit.Gidney2025.HoareModAddBackPhysical (cRz_wellTyped relCom_comOK fpCell_comOK
+  ncCell_comOK addNoCarry_comOK)
 
 /-! ## §1 The parsed body -/
 
@@ -211,7 +214,7 @@ theorem kick_lower (dim base w gradBase g cb u G : Nat) (aenv : ArrEnv) (env ven
   have hb : (kickBoundS g).eval (("u", u) :: env) aenv - (GExpr.lit 1).eval (("u", u) :: env) aenv
       = kickTrips g u := by
     simp [kickBoundS, kickTrips, nexpr_eval]
-  rw [hb, kick, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hb, kick, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ (kickTrips g u) (fun k _ ↦ ?_)
   have h1 : (GExpr.lit 1).eval (("u", u) :: env) aenv + k = 1 + k := rfl
   rw [h1]
@@ -255,7 +258,7 @@ theorem instantiated_lower (dim base w gradBase g cb G : Nat) (aenv : ArrEnv) (e
   refine toBaseCom_seq_some _ _ _ _ _ _ _ _
     (stage_call_lower dim (G + 21) env env aenv _ base (w - 1) cb (by simp [nexpr_eval])) ?_
   have hn : (GExpr.lit w).eval env aenv - (GExpr.lit 1).eval env aenv = w - 1 := rfl
-  rw [hn, trips, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hn, trips, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (w - 1) (fun k _ ↦ ?_)
   have h1 : (GExpr.lit 1).eval env aenv + k = 1 + k := rfl
   rw [h1]
@@ -284,69 +287,6 @@ structure Geometry (dim base w gradBase g cb : Nat) : Prop where
   grad_sep : gradBase + 3 * g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3 * g ≤ cb)
   base_cb : base + w ≤ cb
   cb_dim : cb + w + (w - 1) * (g - 1) ≤ dim
-
-theorem cRz_wellTyped (dim q t : Nat) (lam : ℝ) (hq : q < dim) (ht : t < dim) (hqt : q ≠ t) :
-    UCom.WellTyped dim (BaseUCom.controlled_Rz q t lam : BaseUCom dim) :=
-  .seq (.app1 hq) (.seq (.app2 hq ht hqt) (.seq (.app1 ht) (.seq (.app2 hq ht hqt) (.app1 ht))))
-
-theorem relCom_comOK (dim Q0 Q1 A CB : Nat) (lam : ℝ) (h0 : Q0 < dim) (h1 : Q1 < dim)
-    (hA : A < dim) (hC : CB < dim) (h01 : Q0 ≠ Q1) :
-    ComOK (relCom dim Q0 Q1 A CB lam) :=
-  .useq (.embedU (.app1 hA)) (.useq (.meas hA (.embedU (.app1 hC)) .cskip)
-    (.meas hC (.useq (.embedU (.app1 h1)) (.useq (.embedU (cRz_wellTyped dim Q0 Q1 lam h0 h1 h01))
-      (.useq (.embedU (.app1 h1)) (.embedU (.app1 hA))))) .cskip))
-
-theorem fpCell_comOK (dim off k : Nat) (hd : off + 3 * (k + 1) + 2 < dim) :
-    ComOK (fpCell dim off k) := by
-  cases k with
-  | zero =>
-    exact .useq (.embedU (BaseUCom.CCX_well_typed _ _ _ (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega)))
-      (.useq (.embedU (.app2 (by omega) (by omega) (by omega)))
-        (.embedU (.app2 (by omega) (by omega) (by omega))))
-  | succ J =>
-    have h1 : off + (3 * J + 2) < dim := by omega
-    have h2 : off + (3 * (J + 1) + 2) < dim := by omega
-    have h3 : off + 3 * (J + 1 + 1) < dim := by omega
-    have h4 : off + (3 * (J + 1 + 1) + 1) < dim := by omega
-    exact .useq (.embedU (BaseUCom.CCX_well_typed _ _ _ (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega)))
-      (.useq (.embedU (.app2 h1 h2 (by omega)))
-        (.useq (.embedU (.app2 h2 h3 (by omega)))
-          (.embedU (.app2 h2 h4 (by omega)))))
-
-theorem ncCell_comOK (dim off N CB k : Nat) (hk : k < N - 1) (hd : off + 3 * N ≤ dim)
-    (hc : CB + k < dim) : ComOK (ncCell dim off N CB k) := by
-  unfold ncCell
-  split
-  · exact .useq (.embedU (.app2 (by omega) (by omega) (by omega)))
-      (.useq (.embedU (.app2 (by omega) (by omega) (by omega)))
-        (.useq (.embedU (.app1 (by omega)))
-          (.useq (.meas (by omega) (.embedU (.app1 hc)) .cskip)
-            (.meas hc (.useq (.embedU (.app1 (by omega)))
-              (.useq (.embedU (cRz_wellTyped dim _ _ _ (by omega) (by omega) (by omega)))
-                (.useq (.embedU (.app1 (by omega))) (.embedU (.app1 (by omega)))))) .cskip))))
-  · rename_i hne
-    have hm : 1 ≤ N - 2 - k := by omega
-    exact .useq (.embedU (.app2 (by omega) (by omega) (by omega)))
-      (.useq (.embedU (.app2 (by omega) (by omega) (by omega)))
-        (.useq (.embedU (.app2 (by omega) (by omega) (by omega)))
-          (relCom_comOK dim _ _ _ _ _ (by omega) (by omega) (by omega) hc (by omega))))
-
-theorem addNoCarry_comOK (dim off W CB : Nat) (hd : off + 3 * W ≤ dim)
-    (hc : CB + (W - 1) ≤ dim) : ComOK (addNoCarryComAt dim off W CB) := by
-  unfold addNoCarryComAt
-  refine .useq (comOK_foldl _ _ _ .cskip ?_) (.useq (comOK_foldl _ _ _ .cskip ?_)
-    (comOK_foldl _ _ _ .cskip ?_))
-  · intro k hk
-    rw [List.mem_range] at hk
-    exact fpCell_comOK dim off k (by omega)
-  · intro k hk
-    rw [List.mem_range] at hk
-    exact .embedU (.app2 (by omega) (by omega) (by omega))
-  · intro k hk
-    rw [List.mem_range] at hk
-    exact ncCell_comOK dim off W CB k hk hd (by omega)
 
 theorem kick_comOK (dim base w gradBase g cb u : Nat) (h : Geometry dim base w gradBase g cb)
     (hu : u < w) : ComOK (kick dim base w gradBase g cb u) := by

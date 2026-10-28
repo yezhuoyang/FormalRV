@@ -28,6 +28,11 @@ qparmspec_def draftVent from
 qparmspec_defs l3Defs from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 
+/-- The parsed `bit(e, k)` define of `l3Defs`. -/
+theorem bit_l3 : l3Defs.find? (fun p ↦ p.1 == "bit") =
+    some ("bit", { params := ["e", "k"], body := .mod (.shr (.var "e") (.var "k")) (.lit 2) }) :=
+  rfl
+
 /-! ### `gUnloop3HalfA`: the parsed writers -/
 
 def pow2E : SExpr := (SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "w3"))

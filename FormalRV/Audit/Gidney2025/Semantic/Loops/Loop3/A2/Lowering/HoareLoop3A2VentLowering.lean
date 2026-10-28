@@ -66,7 +66,7 @@ theorem row_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (b : Nat) :
       (("b", b) :: callEnv v) aenv - (GExpr.lit 0).eval
       (("b", b) :: callEnv v) aenv = 2 ^ (2 * v "w3") := by
     simp [callEnv, nexpr_eval]
-  rw [hn, zRow, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hn, zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v) 0 _ _ (2 ^ (2 * v "w3"))
     (fun s _ ↦ ?_)
   simpa [values] using cell_lower G v aenv _ b s
@@ -80,7 +80,7 @@ theorem vent_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
   have hn : (GExpr.add (.var "ell") (.lit 1)).eval (callEnv v) aenv -
       (GExpr.lit 0).eval (callEnv v) aenv = v "ell" + 1 := by
     simp [callEnv, nexpr_eval]
-  rw [hn, ventCommand, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hn, ventCommand, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (callEnv v) 0 _ _ (v "ell" + 1) (fun b _ ↦ ?_)
   have hr : (GExpr.add (.add (.var "cb") (.var "ell")) (.var "b")).eval
       (("b", (GExpr.lit 0).eval (callEnv v) aenv + b) :: callEnv v) aenv =

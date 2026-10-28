@@ -185,7 +185,7 @@ theorem success_probability_fault
         (1 / 8 - (SExpr.evalF g25Row_defs (topFuel F u) (zeroCtx F u c) gradBound).re) ≤
       (eventProb g25Row_defs (topFuel F u) (zeroCtx F u c) (u "dim") (N ρ) tPred).re := by
   have h := success_probability_printed F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hreq hA2 hmargin hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN hlt Λ hΛ ρ hvρ ha hcl _ _ success_line
-  rwa [evalF_sub_any, Complex.sub_re, evalF_one_eighth'] at h
+  rwa [evalF_sub_any, Complex.sub_re, FormalRV.Audit.ShorSucceedsWithBoundedProbability.evalF_one_eighth] at h
 
 /-- **The printed `shots` line of `Gidney2025.qppm`, proved.**  If every run, whatever
 happened in the runs before it, misses the useful pair with probability at most `1 − exp(−Λ)·b`,

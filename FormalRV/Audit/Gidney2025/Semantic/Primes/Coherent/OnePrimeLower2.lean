@@ -94,7 +94,7 @@ theorem op_call_lower (iE cbE : GExpr) (hi : iE.eval env aenv = v "i")
   refine toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ ?_ ?_
   · rw [show G + 58 = (G + 5) + 53 by omega]
     refine loop3_lower (G + 5) (w3v TB v) aenv env _ ?_
-    simp only [List.map_cons, List.map_nil, params3]
+    simp only [List.map_cons, List.map_nil, HoareLoop3CallerLayout.parameters]
     simp [nexpr_eval, hve, hPmod, w3v, rb, rs, cb3, cb2, l2W,
       HoareLoop1LookupContract.recordStride]
   rw [elab_seq]

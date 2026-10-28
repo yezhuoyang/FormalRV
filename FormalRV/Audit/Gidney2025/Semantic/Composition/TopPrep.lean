@@ -171,7 +171,7 @@ theorem prep_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
     rw [star_one, mul_one, one_smul]
     have e : outerOf dim f g = outerOf dim (lin dim A M (bitWord f dim))
         (lin dim A M (bitWord g dim)) :=
-      OnePrimeFramed.outerOf_congr_below _ _ _ _ _ (fun q hq ↦ (hcanon f hf q hq).symm)
+      HoareUnloop3Coherent.outerOf_congr _ _ _ _ (fun q hq ↦ (hcanon f hf q hq).symm)
         (fun q hq ↦ (hcanon g hg q hq).symm)
     rw [e, frameP_apply, gp_pair F dim A M c h hM hfit C hblock _ _ (bitWord_lt _ _)
       (bitWord_lt _ _)]

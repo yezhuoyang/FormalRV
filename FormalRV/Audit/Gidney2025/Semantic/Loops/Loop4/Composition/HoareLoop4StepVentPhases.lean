@@ -22,7 +22,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppProd_eq)
 open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking (ppUpto_split)
@@ -151,7 +152,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets)
@@ -272,7 +274,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators
@@ -365,7 +368,8 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records ppUpto_congr
+open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor)
 open HoareModAddBackChain (wrap)
 open ReadoutGraphSupport (Meets)

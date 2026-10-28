@@ -21,6 +21,7 @@ open FormalRV.QParamSpec.BasisRail (strideWires)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open HoareLoop3LookupContract (StepLayout)
 open HoareLoop3A2Lowering
+open HoareLoop3CopyContract (copyC)
 open RecordPartition RecordMeasurementFrame
 
 theorem release_classical (dim flag rec : Nat) (hr : rec < dim) (hne : rec ≠ flag)

@@ -26,6 +26,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3StepLowering
+open HoareLoop3CopyContract (copyC)
 open HoareTailRow (triple_lists fit_app satCells_append_iff mem_wordCells triple_of_blockAt)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
@@ -390,15 +391,15 @@ theorem recsRel_positions (v : String → Nat) (h : Layout v) (p : Nat × Bool)
 
 /-- the whole command, regrouped into the blocks the rows speak about -/
 theorem regroup (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) (ρ : DensityMat (v "dim")) :
-    c_eval (command v aenv tb) ρ = c_eval (Com.useq (copyCmd v true)
-      (.useq (copyCmd v false) (.useq (lookupCmd v aenv (v "tOff") (v "cb"))
+    c_eval (command v aenv tb) ρ = c_eval (Com.useq (copyC v true)
+      (.useq (copyC v false) (.useq (lookupCmd v aenv (v "tOff") (v "cb"))
       (.useq (.useq (subCmd v) (mx1Cmd v))
       (.useq (.useq (cxCmd v) (.useq (condAddCmd v) (.useq (hCmd v) (.useq (meas1Cmd v)
         (fix1Cmd v)))))
       (.useq (.useq (fix1Cmd v) (.useq (fixPCmd v) (.useq (meas2Cmd v) (fix2Cmd v))))
       (.useq (condCmd v aenv) (.useq (ppLCmd v) (.useq (ppHCmd v) (.useq (phaseACmd v tb)
       (.useq (phaseBCmd v tb) (.useq (relLCmd v) (.useq (relHCmd v)
-      (.useq (copyCmd v false) (copyCmd v true))))))))))))))) ρ := by
+      (.useq (copyC v false) (copyC v true))))))))))))))) ρ := by
   simp only [command, c_eval_useq]
 
 

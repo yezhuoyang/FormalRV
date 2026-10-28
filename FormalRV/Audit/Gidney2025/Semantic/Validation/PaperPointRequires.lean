@@ -18,8 +18,8 @@ the top row's `requires` is satisfiable at the paper's instance: `N = RSA2048.N`
 `baseG = g = 5`, `baseH = 5^(-ehD) mod N` (`g^ehD * baseH ≡ 1`), `ehLogD = ehD` (Ekerå's offset reduction at
 `ehM = 1023`), `m = 1280 = mx + my` with `mx = 1152`, `my = 128`, the residue system of `P = 21696` primes
 below `2^21`, `trunc = N // 2^2015 = 4753864465` and `maskBits = 28`
-(`Resource/Inputs/Instance/rsa2048.inputs`). `paper_point_tables` shows that the point's context carries the
-certified instance tables.
+(`Resource/Inputs/Instance/rsa2048.inputs`). `PaperPointTables.tables_at` shows that the point's context carries
+the certified instance tables.
 
 ## The arrays and how each clause is discharged
 
@@ -113,9 +113,6 @@ theorem ehD_pos : 0 < FormalRV.Shor.Witness.RSA2048.ehD := by
 theorem ehD_lt : FormalRV.Shor.Witness.RSA2048.ehD < 2 ^ (1152 - 128) :=
   lt_of_lt_of_le FormalRV.Shor.Witness.RSA2048.size_clauses.1
     (Nat.pow_le_pow_right (by norm_num) (by norm_num [FormalRV.Shor.Witness.RSA2048.ehM]))
-
-theorem N_gt_one : 1 < FormalRV.Shor.Witness.RSA2048.N :=
-  lt_of_lt_of_le (by norm_num) FormalRV.Shor.Witness.RSA2048.size_clauses.2.2.1
 
 /-! ## §2 The certificate facts, in the instance tables `TR` -/
 
@@ -238,8 +235,8 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
             Nat)) : ℂ) := by
       rw [evalF_bmodAbs gDefs (F + 43999) pctx "u" "nMod" (by decide) _ _
         FormalRV.Shor.Witness.RSA2048Residue.primes.prod FormalRV.Shor.Witness.RSA2048.N
-        (Nat.zero_lt_of_lt N_gt_one) hd hres (valN_var _ _ _ _ _ pv_modN),
-        ← bmodAbs_nat_eq_abs_cresid _ _ (Nat.zero_lt_of_lt N_gt_one)]
+        (Nat.zero_lt_of_lt PointContext.N_gt_one) hd hres (valN_var _ _ _ _ _ pv_modN),
+        ← bmodAbs_nat_eq_abs_cresid _ _ (Nat.zero_lt_of_lt PointContext.N_gt_one)]
       exact Int.cast_natCast _
     exact holds_lt gDefs (F + 44000) pctx _ _ _ FormalRV.Shor.Witness.RSA2048.N
       (valN_mul _ _ _ _ _ _ _
@@ -256,9 +253,9 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
           (powMod_app_value (F + 43999) pctx _ _ _ FormalRV.Shor.Witness.RSA2048.g
             FormalRV.Shor.Witness.RSA2048.ehD FormalRV.Shor.Witness.RSA2048.N
             (valN_var _ _ _ _ _ pv_baseG) (valN_var _ _ _ _ _ pv_ehLogD)
-            (valN_var _ _ _ _ _ pv_modN) N_gt_one)
+            (valN_var _ _ _ _ _ pv_modN) PointContext.N_gt_one)
           (valN_var _ _ _ _ _ pv_baseH))
-        (valN_var _ _ _ _ _ pv_modN) (Nat.zero_lt_of_lt N_gt_one))
+        (valN_var _ _ _ _ _ pv_modN) (Nat.zero_lt_of_lt PointContext.N_gt_one))
       (valN_lit _ _ _ _) FormalRV.Shor.Witness.RSA2048Residue.baseH_rel
   case crt =>
     rw [gAdmDefs_is_gDefs]
@@ -464,13 +461,9 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
     obtain ⟨hi', hj', ha'⟩ := point_entry_range F i j a hi hj ha
     change SProp'.holds gDefs ((F + 43996) + 4) _ entryLaw
     exact (entryLaw_iff (F + 43996) _ TR i j a _ _ _ _ _ _ _ (point_entry i j a)
-      (pr_one_lt hi') N_gt_one).mpr (dw_law i j a hi' hj' ha').2
+      (pr_one_lt hi') PointContext.N_gt_one).mpr (dw_law i j a hi' hj' ha').2
   all_goals norm_num [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
     evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI, fdiv52, fdiv62]
-
-/-- the paper-point context carries the certified instance tables
-(`HoareDlogTables.Tables`, `⟨primes, gens, dwT⟩`), as `EndToEnd`/`PrintedSpec` consume. -/
-theorem paper_point_tables : TR.At pctx := tables_at
 
 /-- the tables are the certificates' lists and the window logarithm table, entry by entry -/
 theorem paper_point_tables_are_the_certificates :
@@ -485,7 +478,6 @@ theorem paper_point_tables_are_the_certificates :
 #verify_clean resProd_point
 #verify_clean PaperPointAccumulator.paper_point_crtUnits
 #verify_clean paper_point_satisfies_parsed_requires
-#verify_clean paper_point_tables
 #verify_clean paper_point_tables_are_the_certificates
 
 end FormalRV.Audit.Gidney2025.PaperPointRequires

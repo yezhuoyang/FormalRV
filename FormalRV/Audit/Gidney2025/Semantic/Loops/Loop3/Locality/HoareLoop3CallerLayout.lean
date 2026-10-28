@@ -56,20 +56,12 @@ theorem storage_of_parents (de : DefEnv) (F : Nat) (c : Ctx) :
     ResourceProof.gPrimesReq, gOnePrimeReq, storageClause, SProp'.holds]
   tauto
 
-/-- The first four calls fit the prime allocation, including the fourth-loop
-record band. All source integer subtractions agree with the natural widths. -/
-theorem fourth_prefix_le_width (v : String → Nat)
-    (hD : 2 ≤ v "D") (hcl : v "cl" ≤ v "D") (ha : 2 ≤ v "W3a") :
-    forwardBase v + loopWidth v + HoareUnloop3RecordSource.fourthWidth v ≤
-      v "cb" + recordWidth v :=
-  HoarePrimeRecordPrefix.fourth_prefix_le_width v hD hcl ha
-
 /-- The third call's entire local interval is a prefix of the prime allocation.
 Subtractions are justified before comparing the natural and source integer widths. -/
 theorem forward_prefix_le_width (v : String → Nat)
     (hD : 2 ≤ v "D") (hcl : v "cl" ≤ v "D") (ha : 2 ≤ v "W3a") :
     forwardBase v + loopWidth v ≤ v "cb" + recordWidth v :=
-  (Nat.le_add_right _ _).trans (fourth_prefix_le_width v hD hcl ha)
+  (Nat.le_add_right _ _).trans (HoarePrimeRecordPrefix.fourth_prefix_le_width v hD hcl ha)
 
 /-- All eighteen fields needed by the complete loop proof follow at this caller.
 In particular, the ordinary scratch interval ends before the per-prime persistent
@@ -255,6 +247,5 @@ theorem layout_of_primes (F : Nat) (c : Ctx) (v : String → Nat) (i : Nat)
 
 #verify_clean storage_of_parents
 #verify_clean forward_prefix_le_width
-#verify_clean fourth_prefix_le_width
 
 end FormalRV.Audit.Gidney2025.HoareLoop3CallerLayout

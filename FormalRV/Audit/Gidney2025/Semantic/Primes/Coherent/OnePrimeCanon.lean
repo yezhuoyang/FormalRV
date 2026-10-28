@@ -22,14 +22,6 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 
-/-- two labels' basis columns agree when the labels agree below `dim` -/
-theorem outerOf_congr_below (dim : Nat) (f f' g g' : Nat → Bool)
-    (hf : ∀ q, q < dim → f q = f' q) (hg : ∀ q, q < dim → g q = g' q) :
-    outerOf dim f g = outerOf dim f' g' := by
-  unfold outerOf
-  rw [FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim f f' hf,
-    FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily.f_to_vec_congr_below dim g g' hg]
-
 section canon
 variable {dim : Nat} {ι : Type} (S : Finset ι) (Lin Lout : ι → Nat → Bool)
   (canon : (Nat → Bool) → ι)
@@ -47,7 +39,8 @@ theorem rows_of_members (C : BaseCom dim) (R B : List Nat)
           outerOf dim (Lout (canon f)) (Lout (canon g))) := by
   intro f g hf hg
   rw [show outerOf dim f g = outerOf dim (Lin (canon f)) (Lin (canon g)) from
-    outerOf_congr_below dim _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm) (fun q hq ↦ (hg.2 q hq).symm)]
+    HoareUnloop3Coherent.outerOf_congr (dim := dim) _ _ _ _
+      (fun q hq ↦ (hf.2 q hq).symm) (fun q hq ↦ (hg.2 q hq).symm)]
   simp only [star_one, mul_one, one_smul]
   rw [forgetRest_append, forgetRest_append, hpair _ hf.1 _ hg.1]
 

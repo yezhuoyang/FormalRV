@@ -1,5 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeLab4
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Locality.HoareLoop4StepLabels
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LoopRow
 
 /-!
 # The fourth loop on the unit's master label
@@ -20,10 +21,10 @@ namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareLoop4StepCoherent (lab0 onRail railIdx)
 open HoareLoop4Admission (stepSize)
+open HoareLoop4StepCells (zr)
 
-/-- the fourth loop's spectator word: `z` with the loop's record region clear -/
-def zr4 (w : String → Nat) (z q : Nat) : Bool :=
-  if w "cb" ≤ q ∧ q < w "cb" + w "W4" * stepSize w then false else z.testBit q
+/- the fourth loop's spectator word, `z` with the loop's record region clear, is
+`HoareLoop4StepCells.zr`. -/
 
 /-- the fourth loop's canonical member of a label: its word, its rail-1 residue word, its
 rail-1 accumulator word -/
@@ -108,7 +109,7 @@ theorem canon4_acc (e py k : Nat) (he : e < 2 ^ (v "f" + 1)) :
 /-- the fourth loop's member label at the master label's canonical member, with accumulator
 `A`, is the master label holding `A` -/
 theorem l4_lab (e py k A : Nat) (hpy : py < 2 ^ (v "ell" + 1)) (q : Nat) (hq : q < v "dim") :
-    lab0 w (zr4 w (canon4 w (oneLab v W z y d e py k)).1) A
+    lab0 w (zr w (canon4 w (oneLab v W z y d e py k)).1) A
         (canon4 w (oneLab v W z y d e py k)).2.1 q = oneLab v W z y d A py k q := by
   have := h.exp_dlog; have := h.dlog_acc; have := h.acc_res; have := h.res_help
   have := h.help_addr; have := h.addr_top; have := h.top_cb; have := h.rb_top
@@ -127,7 +128,7 @@ theorem l4_lab (e py k A : Nat) (hpy : py < 2 ^ (v "ell" + 1)) (q : Nat) (hq : q
     unfold oneLab
     rw [if_neg hW, if_neg hW]
     split_ifs <;> first | rfl | (exfalso; omega)
-  unfold lab0 zr4
+  unfold lab0 zr
   simp only [onRail, railIdx, R.acc, R.f, R.res, R.addr, R.pp, R.cb, R.band, Nat.add_zero]
   by_cases hW : q ∈ W
   · have ht := l4_wtop v w W h R q hW

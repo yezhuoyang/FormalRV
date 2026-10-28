@@ -224,7 +224,7 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
     (fun k hk ↦ hf.recs _ (by omega) (by omega)) (fun k hk ↦ hg.recs _ (by omega) (by omega))
   -- (3) per branch: copy, products, vent
   have hbr (m : Nat) : c_eval (HoareUnloop3TopLowering.ventCmd v tb)
-      (c_eval (HoareUnloop3TopLowering.ppHCmd v) (c_eval (HoareUnloop3TopLowering.ppLCmd v)
+      (c_eval (HoareUnloop3StepLowering.ppHCmd v) (c_eval (HoareUnloop3StepLowering.ppLCmd v)
         (c_eval (HoareUnloop3TopLowering.cxCmd v) (outerOf (v "dim") (brX v m f) (brX v m g))))) =
       (FormalRV.Shor.ProgramAdapters.ParityGridPair.mppKappa
         (HoareUnloop3StepLowering.phaseMask v tb (v "ventC" * 4096)) (v "ppBase")
@@ -304,7 +304,7 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
     rw [hcoef m, mul_one]
   -- the state after the vent
   have hs2 : c_eval (HoareUnloop3TopLowering.ventCmd v tb)
-      (c_eval (HoareUnloop3TopLowering.ppHCmd v) (c_eval (HoareUnloop3TopLowering.ppLCmd v)
+      (c_eval (HoareUnloop3StepLowering.ppHCmd v) (c_eval (HoareUnloop3StepLowering.ppLCmd v)
         (c_eval (HoareUnloop3TopLowering.cxCmd v) (c_eval (HoareUnloop3TopLowering.mxCmd v)
           (c_eval (HoareUnloop3TopLowering.mzCmd v) (outerOf (v "dim") f g)))))) =
       ∑ m ∈ Finset.range (2 ^ W), (1 / 2 : ℂ) ^ W •
@@ -372,8 +372,8 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
     unfold HoareUnloop3StepCells.relW at hk hfit; omega
   show forgetRest (v "dim") (tailRecs v) (c_eval (HoareUnloop3TopLowering.cxCmd v)
     (c_eval (HoareUnloop3TopLowering.relHCmd v) (c_eval (HoareUnloop3TopLowering.relLCmd v)
-      (c_eval (HoareUnloop3TopLowering.ventCmd v tb) (c_eval (HoareUnloop3TopLowering.ppHCmd v)
-        (c_eval (HoareUnloop3TopLowering.ppLCmd v) (c_eval (HoareUnloop3TopLowering.cxCmd v)
+      (c_eval (HoareUnloop3TopLowering.ventCmd v tb) (c_eval (HoareUnloop3StepLowering.ppHCmd v)
+        (c_eval (HoareUnloop3StepLowering.ppLCmd v) (c_eval (HoareUnloop3TopLowering.cxCmd v)
           (c_eval (HoareUnloop3TopLowering.mxCmd v) (c_eval (HoareUnloop3TopLowering.mzCmd v)
             (outerOf (v "dim") f g)))))))))) = _
   rw [hs2, ← forgetRest_absorb_subset _ _ _ hsub hfitR]

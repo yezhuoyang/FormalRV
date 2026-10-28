@@ -24,7 +24,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
-open OnePrimeFramed (pW ampC ampC_lookup)
+open OnePrimeFramed (pW ampC ampC_lookup oamp)
 open HoareOnePrimeCoherent (famCol family_pair)
 open HoareDlogTables (Tables)
 
@@ -110,7 +110,7 @@ theorem p_in_col (α : ℕ → ℂ) :
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   obtain ⟨hz, -, hs⟩ := (mem_PT u x).mp hx
   rw [in_basis _ h1 _ TB u hua G p2 p8 p11 x hz hs]
-  simp only [pamp, pEnc, ampC_lookup]
+  simp only [oamp, pEnc, ampC_lookup]
 
 include hT in
 /-- the `ensures` family column -/
@@ -125,7 +125,7 @@ theorem p_out_col (α : ℕ → ℂ) :
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   obtain ⟨hz, -, -⟩ := (mem_PT u x).mp hx
   rw [out_basis _ h1 _ TB u hua hT G p2 p8 p11 x (by unfold pFuel OnePrimeFramed.ovh; omega) hz]
-  simp only [pamp, pEnc, ampC_lookup]
+  simp only [oamp, pEnc, ampC_lookup]
 
 include ht hb hT in
 /-- the framed `gPrimes` row on a pair of its members -/

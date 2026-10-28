@@ -82,7 +82,7 @@ theorem low_product_input (j : Nat) (hj : j < 2 ^ half v) :
     g13 v tanf sp a r m1 m m2 (v "ppBase" + j) =
       ppUpto (canonical (values v false) "cb" (g13 v tanf sp a r m1 m m2)).2 j (half v) := by
   rw [g13_low v tanf sp a r h m1 m m2 j hm hj]
-  apply HoareUnloop3StepCells.ppUpto_congr
+  apply GidneyEkera2021.SemanticProof.ppUpto_congr
   intro i hi
   change (addr v r).testBit i =
     (bitWord (fun t ↦ g13 v tanf sp a r m1 m m2 (v "addrBase" + t)) (half v)).testBit i
@@ -95,7 +95,7 @@ theorem high_product_input (j : Nat) (hj : j < 2 ^ rest v) :
     g14 v tanf sp a r m1 m m2 (v "ppBase" + 2 ^ half v + j) =
       ppUpto (canonical (values v true) "cb" (g14 v tanf sp a r m1 m m2)).2 j (rest v) := by
   rw [g14_high v tanf sp a r h m1 m m2 j hm hj]
-  apply HoareUnloop3StepCells.ppUpto_congr
+  apply GidneyEkera2021.SemanticProof.ppUpto_congr
   intro i hi
   change (addr v r / 2 ^ half v).testBit i =
     (bitWord (fun t ↦ g14 v tanf sp a r m1 m m2 (v "addrBase" + half v + t))

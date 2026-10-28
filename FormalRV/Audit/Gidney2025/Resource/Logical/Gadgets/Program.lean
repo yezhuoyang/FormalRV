@@ -1549,10 +1549,6 @@ def gTopEnv : VarEnv :=
   , ("helpBase", 217), ("addrBase", 271), ("ppBase", 279), ("top", 295)
   , ("recBase", 34949), ("recTop", 35065), ("ehLogD", 3) ]
 
-def gTopArr : ArrEnv :=
-  [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
-  , ("Pmod", pAtN), ("Pm1", fun k => pAtN k - 1) ]
-
 /-- A concrete witness for the parsed resource column. The cost context binds the
 parameters needed to evaluate that column. `ResourceWitnessAdmissible.gAdmCtx`
 extends it with the layout parameters and proves all 49 conjuncts of the actual
@@ -1563,12 +1559,12 @@ The witness uses two primes, unequal QFT widths, and `gradBits = 4`, so the prim
 sum, the two QFT costs, and the non-Clifford rotation count are exercised. This
 theorem establishes `SpecCost`; semantic correctness remains a separate proof. -/
 theorem gidney2025_column_is_satisfiable :
-    SpecCost gTopEnv gTopArr (elabAt gGadgets gTopArr (1 + 64) gTopEnv gProgC) gTopReq gDefs 64
+    SpecCost gTopEnv gAMArr (elabAt gGadgets gAMArr (1 + 64) gTopEnv gProgC) gTopReq gDefs 64
       (gCtxTop 35065 4 1 2 2 2 21 17 2 9 8 15 2 9 23 14000000 8192 0 1024 2048 3072 4096 3 1 2
         (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)) :=
   gidney2025_R_count_parsed_holds 35065 4 1 2 2 2 21 17 2 9 8 15 2 9 23 14000000
     8192 0 1024 2048 3072 4096 3 1 2
-    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) gTopEnv gTopEnv 1 gTopArr
+    (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) gTopEnv gTopEnv 1 gAMArr
     rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
     rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
     (fun k _ => rfl) (fun k _ => rfl)
@@ -1580,7 +1576,7 @@ theorem gidney2025_column_is_satisfiable :
     is still load-bearing, but what it excludes here is an UNDER-FUELLED elaborate: at fuel `0`
     the program is still a `.call`-carrying `Circ` and `Circ.cost?` is `none`. -/
 theorem gidney2025_unelaborated_program_refuses_to_price :
-    Circ.cost? gTopEnv gTopArr gProgC = none := by
+    Circ.cost? gTopEnv gAMArr gProgC = none := by
   rw [gidney2025_program_is_the_parse]; rfl
 
 #print axioms gidney2025_is_not_a_gadget

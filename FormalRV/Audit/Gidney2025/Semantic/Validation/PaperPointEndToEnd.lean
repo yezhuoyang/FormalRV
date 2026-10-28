@@ -62,8 +62,7 @@ open FormalRV.Audit.Gidney2025.TopFramed
 open FormalRV.Audit.Gidney2025.Compilation
 open FormalRV.Audit.Gidney2025.PaperPointTables (TR prR tanfR tbarR pctx params pa_Tanf pa_Tbar
   pa_Pmod pa_Pm1 tables_at)
-open FormalRV.Audit.Gidney2025.PaperPointRequires (paper_point_satisfies_parsed_requires
-  paper_point_tables)
+open FormalRV.Audit.Gidney2025.PaperPointRequires (paper_point_satisfies_parsed_requires)
 
 /-! ## §1  Array congruence
 
@@ -352,8 +351,6 @@ theorem hrb_P : pctx.recBase = uP "top" := rfl
 theorem ht_P : ∀ n, pctx.lookupArr "Tanf" n = (arrAt aenvP "Tanf" n : ℂ) := fun n ↦ by
   rw [pa_Tanf]; rfl
 
-theorem hb_P : ∀ n, pctx.lookupArr "Tbar" n = (tbarR n : ℂ) := pa_Tbar
-
 theorem hPmA_P : ∀ n, pctx.lookupArr "Pmod" n = (arrAt aenvP "Pmod" n : ℂ) := fun n ↦ by
   rw [pa_Pmod]; rfl
 
@@ -446,7 +443,7 @@ program's good-pair mass at the paper point is at least `13/100`:
 gap at most `3·10^-6` and the masked-state distance of T5 at most `71/2000`. -/
 theorem paper_point_success_mass (hA2 : Assumption2 uP) :
     (13 / 100 : ℝ) ≤ progMass TR uP :=
-  progMass_ge_of_margin (topFuel 0 uP) pctx TR uP hu_P hrb_P paper_point_tables
+  progMass_ge_of_margin (topFuel 0 uP) pctx TR uP hu_P hrb_P tables_at
     (paper_point_requires_at_top_fuel 0) (residue_fuel_le (0 + 1) uP) hA2
     (readoutGap_of_top (topFuel 0 uP) pctx uP hu_P (paper_point_requires_at_top_fuel 0)
       (le_trans (show 1 ≤ 2 * uP "P" + uP "W1" + uP "w1" + 14 by omega)
@@ -480,7 +477,7 @@ theorem paper_point_meets_spec_e2e
       ε ≤ budget (ctEps aenvP) Gp ∧
       ApproxSemanticAt trow gDefs (topFuel F uP) pctx (uP "dim") D (pool ma mb (mb + r)) ε
         actual :=
-  artifact_meets_spec_e2e F pctx TR uP aenvP params tbarR hu_P hrb_P ht_P hb_P paper_point_tables
+  artifact_meets_spec_e2e F pctx TR uP aenvP params tbarR hu_P hrb_P ht_P pa_Tbar tables_at
     hPmA_P hPm1A_P hT_P hv_P (paper_point_requires_at_top_fuel F) hA2 paper_point_margin D Bmax Rmax ab mb ma
     hdata hD hA hR hM
 
@@ -543,7 +540,7 @@ theorem arr_S (nm : String) (h : nm ∉ synthNames) : pctxS.lookupArr nm = pctx.
   (pctxS_agree.arr nm h).symm
 
 theorem tables_S : TR.At pctxS := by
-  obtain ⟨h1, h2, h3⟩ := paper_point_tables
+  obtain ⟨h1, h2, h3⟩ := tables_at
   refine ⟨fun n ↦ ?_, fun n ↦ ?_, fun n ↦ ?_⟩
   · rw [arr_S "Pmod" (by decide)]; exact h1 n
   · rw [arr_S "Gpr" (by decide)]; exact h2 n
@@ -595,7 +592,7 @@ theorem paper_point_meets_printed_spec
     exact (requires_transport _).mp (paper_point_requires_at_top_fuel F)
   exact artifact_meets_printed_spec F pctxS TR uP aenvP params tbarR hu_S hrb_S
     (fun n ↦ by rw [arr_S "Tanf" (by decide)]; exact ht_P n)
-    (fun n ↦ by rw [arr_S "Tbar" (by decide)]; exact hb_P n) tables_S
+    (fun n ↦ by rw [arr_S "Tbar" (by decide)]; exact pa_Tbar n) tables_S
     (fun n ↦ by rw [arr_S "Pmod" (by decide)]; exact hPmA_P n)
     (fun n ↦ by rw [arr_S "Pm1" (by decide)]; exact hPm1A_P n) hT_P hv_P hreq hA2 paper_point_margin
     (fun k ↦ by rw [synthEps_at, Complex.ofReal_re])

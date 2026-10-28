@@ -42,11 +42,6 @@ open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 
 
-theorem guard_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
-    (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (hr : SProp'.holds gDefs (fuel F v) c gL4Req.requires) : LoopGuard v :=
-  HoareLoop4LoopAdmission.guard_of_requires F c v hv hr
-
 /-! ## §3 One trip: the step's parsed row, consumed -/
 
 /-- the loop's cells other than its record band, at accumulator `x` -/
@@ -210,7 +205,6 @@ theorem later_end (v : String → Nat) : laterBands v (v "W4") = [] := by
   simp [laterBands, zeroBandCells]
 
 
-#verify_clean guard_of_requires
 #verify_clean binders_shape
 
 end FormalRV.Audit.Gidney2025.HoareLoop4LoopCells

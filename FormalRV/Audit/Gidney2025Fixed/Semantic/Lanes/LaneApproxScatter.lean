@@ -44,12 +44,6 @@ theorem vals_sL : ScatterBandFramed.Vals (u "dim") (u "accBase") (u "maskBits")
     (OnePrimeFramed.ampC c (αsL c u)) :=
   ⟨hu "accBase", hu "maskBits", hu "dim"⟩
 
-omit hu in
-theorem hfit_sL : ∀ i, i < u "maskBits" → wire (u "accBase") i < u "dim" := by
-  have G := L.G
-  have := G.acc_res; have := G.res_help; have := G.help_top; have := G.top_dim; have := G.mb_f
-  intro i hi; unfold wire; omega
-
 theorem vin_sL :
     Ket.toVec gDefs F0 (OnePrimeFramed.ampC c (αsL c u)) (u "dim") inKet =
       ∑ x ∈ A0 u, ainAmp c u x • f_to_vec (u "dim") (labA u (zc u x.1) x.2 0 0) := by
@@ -101,7 +95,7 @@ theorem scatter_stepL :
         (superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u (zc u x.1) x.2 0 0)) =
       superOf (u "dim") (PT u) (aoutAmp c u) (fun t ↦ labA u (zc u t.1) t.2.1 0 t.2.2) := by
   have h := vals_sL c u hu
-  have B := ScatterBandFramed.blockAt 0 _ _ _ _ h (hfit_sL u L)
+  have B := ScatterBandFramed.blockAt 0 _ _ _ _ h (hfit_s u L)
   have hρ : AssertionHolds gDefs 0 (OnePrimeFramed.ampC c (αsL c u)) (u "dim")
       ScatterBandFramed.row.assumes
       (superOf (u "dim") (A0 u) (ainAmp c u) (fun x ↦ labA u (zc u x.1) x.2 0 0)) := by

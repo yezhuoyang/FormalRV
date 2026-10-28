@@ -31,8 +31,8 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParamSpec.BasisForget (mem_restWires)
 open ResourceProof (gDefs)
-open OnePrimeFramed (conj holds_conj oprow pW rs oR dAf)
-open PrimesFramed (pctx pctx_values pval_ne pamp PT mem_PT pfam pfam_vector pfam_wires_sub
+open OnePrimeFramed (conj holds_conj oprow pW rs oR dAf oamp)
+open PrimesFramed (pctx pctx_values pval_ne PT mem_PT pfam pfam_vector pfam_wires_sub
   pfam_wires_of pIn_covers pOut_mem PGeo pFuel pFuel_pos mt_at vk pre)
 open HoareDlogTables (Tables)
 open HoareLoop1LookupContract (recordStride)
@@ -174,7 +174,7 @@ include hu hr in
 theorem in_densityL :
     Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pInL) *
         (Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pInL))ᴴ =
-      superOf (u "dim") (PT u) (pamp c u) (fun x ↦ labL u x.1 x.2.1 0 x.2.2) := by
+      superOf (u "dim") (PT u) (oamp c u) (fun x ↦ labL u x.1 x.2.1 0 x.2.2) := by
   have h1 := pFuel_pos F u
   have LF := lane_facts (pFuel F u) h1 c u hu hr
   rw [pfam_vector (pFuel F u) c u hu pInL pInL_basis, ← superOf_eq_ket]
@@ -187,7 +187,7 @@ include hu hT hr in
 theorem out_densityL :
     Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pOutL) *
         (Ket.toVec gDefs (pFuel F u) c (u "dim") (pfam pOutL))ᴴ =
-      superOf (u "dim") (PT u) (pamp c u) (fun x ↦ labL u x.1 x.2.1
+      superOf (u "dim") (PT u) (oamp c u) (fun x ↦ labL u x.1 x.2.1
         (dAf TB (vk u (u "P")) x.2.1) ((x.2.2 + pre TB u (u "P") x.2.1) % u "trunc")) := by
   have h1 := pFuel_pos F u
   have LF := lane_facts (pFuel F u) h1 c u hu hr
@@ -250,7 +250,7 @@ theorem p_blockAtL :
     rw [hdm] at this
     omega
   intro ρ hρ
-  have hin : ρ = superOf (u "dim") (PT u) (pamp c u) (fun x ↦ labL u x.1 x.2.1 0 x.2.2) := by
+  have hin : ρ = superOf (u "dim") (PT u) (oamp c u) (fun x ↦ labL u x.1 x.2.1 0 x.2.2) := by
     have h' := hρ
     unfold AssertionHolds at h'
     rw [prowL_assumes] at h'
@@ -269,7 +269,7 @@ theorem p_blockAtL :
   have hsub : ∀ w ∈ (trips u).Bin (rest u) (u "P" / u "K") ++ (trips u).tail.lrecs (u "W1") 0,
       w ∈ restWires (u "dim") (Ket.wires gDefs (pFuel F u) c (pfam pOutL)) :=
     fun w hw ↦ (B_restL F c u hu hr w hw).2
-  have I0 : HoareLoop3Coherent.BrInv [] [] (PT u) (fun _ ↦ pamp c u)
+  have I0 : HoareLoop3Coherent.BrInv [] [] (PT u) (fun _ ↦ oamp c u)
       (fun _ x ↦ ((trips u).trip (rest u) 0).mlab (arrAt aenv "Tanf")
         ((lanes u).spE x.1 x.2.2) (fun _ ↦ 0) x.2.1 (fun _ ↦ 0) none) ρ := by
     rw [hin]
@@ -278,17 +278,17 @@ theorem p_blockAtL :
     exact labL_in LF (arrAt aenv "Tanf") x.1 x.2.1 x.2.2 q
   have I := prime_loop LF TB aenv tb (laneCs F c TB u aenv tb hu ht hb hT hr)
     (tab_first F c TB u aenv hu ht hT hr) (tab_tail F c TB u aenv hu ht hT hr)
-    (tab_zero F c u aenv hu ht hr) (pFuel F u) c hu (PT u) (pamp c u) (fun x ↦ x.1)
+    (tab_zero F c u aenv hu ht hr) (pFuel F u) c hu (PT u) (oamp c u) (fun x ↦ x.1)
     (fun x ↦ x.2.1) (fun x ↦ x.2.2)
     (fun x hx ↦ by
       obtain ⟨hz, hy, hs⟩ := (mem_PT u x).mp hx
       exact ⟨hz, hy, lt_of_lt_of_le hs LF.mb_trunc⟩) ρ I0
   have hbr := I.br 0 (by simp)
   rw [HoareLoop1Coherent.keyBranch_nil] at hbr
-  have hlab : superOf (u "dim") (PT u) (pamp c u) (fun x ↦ (trips u).tail.mlab (arrAt aenv "Tanf")
+  have hlab : superOf (u "dim") (PT u) (oamp c u) (fun x ↦ (trips u).tail.mlab (arrAt aenv "Tanf")
         ((lanes u).spE x.1 ((trips u).eIn (rest u) TB x.2.1 x.2.2 (u "P" / u "K")))
         ((trips u).x0Out (rest u) TB x.2.1) x.2.1 (fun _ ↦ 0) none) =
-      superOf (u "dim") (PT u) (pamp c u) (fun x ↦ labL u x.1 x.2.1
+      superOf (u "dim") (PT u) (oamp c u) (fun x ↦ labL u x.1 x.2.1
         (dAf TB (vk u (u "P")) x.2.1) ((x.2.2 + pre TB u (u "P") x.2.1) % u "trunc")) :=
     HoareLoop1Coherent.superOf_congr_lab _ _ _ _ _ (fun x hx ↦ by
       obtain ⟨-, -, hs⟩ := (mem_PT u x).mp hx

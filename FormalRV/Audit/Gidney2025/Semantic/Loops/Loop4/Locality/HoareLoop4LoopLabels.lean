@@ -73,12 +73,12 @@ theorem lab0_stepValues (v : String → Nat) (z a r j b : Nat) (hz : z < 2 ^ v "
     simp only [hzq, ite_self]
 
 theorem inputLabel_canon (T : Tables) (v : String → Nat) (p : Index) (hp : p ∈ indices v) (j : Nat) :
-    HoareLoop4StepConsume.inputLabel (stepValues v j 0) (canon T v p j) =
+    HoareLoop4StepCells.inLab (stepValues v j 0) (canon T v p j) =
       label v p (accumulator T v p j) :=
   lab0_stepValues v p.1 _ p.2.1 j 0 ((mem_indices v p).mp hp).1
 
 theorem outputLabel_canon (T : Tables) (v : String → Nat) (p : Index) (hp : p ∈ indices v) (j : Nat) :
-    HoareLoop4StepConsume.outputLabel T (stepValues v j 0) (canon T v p j) =
+    HoareLoop4StepCells.outLab T (stepValues v j 0) (canon T v p j) =
       label v p (accumulator T v p (j + 1)) :=
   lab0_stepValues v p.1 _ p.2.1 j 0 ((mem_indices v p).mp hp).1
 

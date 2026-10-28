@@ -48,7 +48,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_X
   toBaseCom_measure toBaseCom_cif)
 open ResourceProof (gDefs gGadgets gL1Req)
-open HoareTailWindow (tailReq copyCall uncopyCall copyWidth windowBody)
+open HoareTailWindow (tailReq copyCall uncopyCall windowBody)
+open ResourceProof (tailCopyWidth)
 open HoareLoop1LookupContract (recordStride LoopLayout)
 open HoareLoop1CopyCells (wordCells window registers)
 open HoareAddNoCarry (dataCellsAt)
@@ -188,7 +189,7 @@ theorem copy_substE_values (v : String → Nat) (j : Nat) (env : VarEnv) (aenv :
       [HoareLoop1CopyContract.values v j "n", HoareLoop1CopyContract.values v j "cStride",
         HoareLoop1CopyContract.values v j "cBase", HoareLoop1CopyContract.values v j "tStride",
         HoareLoop1CopyContract.values v j "tBase"] := by
-  simp [HoareLoop1CopyContract.args, HoareTailWindow.copyWidth, FormalRV.Symbolic.NExpr.subst, nexpr_eval,
+  simp [HoareLoop1CopyContract.args, tailCopyWidth, FormalRV.Symbolic.NExpr.subst, nexpr_eval,
     loopSubst, loopParams, HoareLoop1CopyContract.values, HoareLoop1CopyContract.width]
   split <;> omega
 
@@ -263,7 +264,7 @@ theorem vent_substE_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEn
   have hcnt : ((GExpr.var "D").subst (loopSubst v)).eval (("j", j) :: env) aenv
       - (GExpr.lit 0).eval (("j", j) :: env) aenv = v "D" := by
     simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]
-  rw [hcnt, HoareLoop1Lowering.ventCommand, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hcnt, HoareLoop1Lowering.ventCommand, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (("j", j) :: env) 0 _ _ (v "D") (fun b _ ↦ ?_)
   have hrec : ((GExpr.add HoareLoop1Lowering.mxRecE (.var "b")).subst (loopSubst v)).eval
       (("b", (GExpr.lit 0).eval (("j", j) :: env) aenv + b) :: ("j", j) :: env) aenv
@@ -279,7 +280,7 @@ theorem vent_substE_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEn
       (("b", b) :: ("j", j) :: env) aenv
       - (GExpr.lit 0).eval (("b", b) :: ("j", j) :: env) aenv = 2 ^ v "w1" := by
     simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]
-  rw [hcnt2, HoareLoop1Lowering.zRow, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [hcnt2, HoareLoop1Lowering.zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (("j", j) :: env) 0 _ _ (2 ^ v "w1") (fun S _ ↦ ?_)
   exact zcell_substE_lower G v j aenv _ _ b S (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
     loopParams]) (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
@@ -425,7 +426,7 @@ theorem loop1_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : V
       aenv (v "dim") env 0 = _
   rw [elab_forRange]
   simp only [nexpr_eval, Nat.sub_zero, Nat.zero_add]
-  rw [HoareLoop1Lowering.command, ← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [HoareLoop1Lowering.command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "W1")
     (fun j _ ↦ iteration_instantiated_lower_parent G (loopValues v) j aenv env hD)
 
@@ -558,7 +559,7 @@ theorem window_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEn
       aenv (v "dim") env 0 = some (HoareLoop1Lowering.copyCommand v j) := by
     rw [HoareTailWindow.parsed_copy]
     apply HoareCascadeContract.call_lower H (HoareLoop1CopyContract.values v j) aenv env
-    simp [HoareTailWindow.copyWidth, nexpr_eval, hw, hm, hexp, hab, hvj,
+    simp [tailCopyWidth, nexpr_eval, hw, hm, hexp, hab, hvj,
       HoareLoop1CopyContract.values, HoareLoop1CopyContract.width]
     split <;> omega
   have hkL : kLE.eval env aenv = v "w1" / 2 := by simp [kLE, nexpr_eval, hw]
@@ -651,7 +652,7 @@ theorem call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   have hW := hv "W1"
   simp only [nexpr_eval] at hW
   simp only [nexpr_eval, hW, Nat.sub_zero]
-  rw [← HoarePrimeLoopLowering.comAsc_eq_fold]
+  rw [← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   exact ExE.toBaseCom_unrollAsc_lt aenv env 0 _ (windowCom v tb) (v "W1")
     (fun j _ ↦ window_lower_parent (G + 9) v aenv env j tb hT hv)
 

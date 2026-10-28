@@ -25,12 +25,6 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §31b The ten spec lemmas, re-stated `Ctx`-general, and `pAt` -/
 
-theorem evalF_iteCmp_any (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
-    SExpr.evalF de f c (.iteCmp op l r a b)
-      = (if cmpHolds op (SExpr.evalF de f c l) (SExpr.evalF de f c r)
-         then SExpr.evalF de f c a else SExpr.evalF de f c b) := by
-  simp [SExpr.evalF]
-
 def pAtN (i : Nat) : Nat :=
   if i % 6 = 0 then 35597 else if i % 6 = 1 then 44071 else if i % 6 = 2 then 46103
   else if i % 6 = 3 then 53719 else if i % 6 = 4 then 55819 else 65171

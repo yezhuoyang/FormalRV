@@ -19,6 +19,7 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop3A2InstantiatedLeaves
 open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering
+open HoareLoop3CopyContract (copyC)
 open ResourceProof (gGadgets)
 
 def substitution (v : String → Nat) : List (String × GExpr) :=

@@ -1,6 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CxCascade
 import FormalRV.QParamSpec.Basis.BasisAct
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
+import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Tail.TailAfterPrimes
 
 /-!
 # Exponent-window copy of the tail
@@ -29,13 +30,10 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.BasisTransport
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open SemanticProof (gDefs gGadgets)
+open ResourceProof (tailCopyWidth)
 
 qparmspec_def tailReq from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "tailAfterPrimes"
-
-def copyWidth : GExpr :=
-  .ifLt (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))
-    (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))
 
 def windowBody : Circ :=
   match GadgetEnv.find gGadgets "tailAfterPrimes" with
@@ -53,7 +51,7 @@ def uncopyCall : Circ := match windowBody with
   | _ => .skip
 
 theorem parsed_copy : copyCall = .call "cxCascade"
-    [copyWidth, .lit 1, .add (.var "expBase") (.mul (.var "j") (.var "w1")),
+    [tailCopyWidth, .lit 1, .add (.var "expBase") (.mul (.var "j") (.var "w1")),
       .lit 1, .var "addrBase"] .idM := rfl
 
 theorem parsed_uncopy : uncopyCall = copyCall := rfl
@@ -174,7 +172,7 @@ theorem copy_pre_of_tail (F : Nat) (c : Ctx) (v : String → Nat)
 
 /-- QParam's min syntax lowers to its existing conditional expression. -/
 theorem copy_width_value (j : Nat) (env : VarEnv) :
-    copyWidth.eval (("j", j) :: env) [] = min ((GExpr.var "w1").eval env [])
+    tailCopyWidth.eval (("j", j) :: env) [] = min ((GExpr.var "w1").eval env [])
       ((GExpr.var "m").eval env [] - j * (GExpr.var "w1").eval env []) := by
   change (if (GExpr.var "w1").eval env [] <
       (GExpr.var "m").eval env [] - j * (GExpr.var "w1").eval env []

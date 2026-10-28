@@ -109,7 +109,7 @@ noncomputable def piB (v : String → Nat) (ms : Nat) (tanf : Nat → Nat) (f : 
 
 /-- The vent's sign on a label. -/
 noncomputable def phV (v : String → Nat) (R : Nat) (f : Nat → Bool) : ℂ :=
-  (-1 : ℂ) ^ HoareVentFull.cnt (vvOf v R) (bitWord f (v "dim")) (v "ell" + 1)
+  (-1 : ℂ) ^ HoareVent.cnt (vvOf v R) (bitWord f (v "dim")) (v "ell" + 1)
 
 /-- HalfB's wrap phase on a label. -/
 noncomputable def phB (v : String → Nat) (ms : Nat) (tanf : Nat → Nat) (f : Nat → Bool) : ℂ :=
@@ -178,10 +178,10 @@ end halfA
 /-! ### The vent -/
 
 theorem canonV (v : String → Nat) (R : Nat) (f : Nat → Bool) (hf : Meets (LVc v R) f) (q : Nat)
-    (hq : q < v "dim") : HoareVentFull.lab (vvOf v R) (bitWord f (v "dim")) q = f q := by
+    (hq : q < v "dim") : HoareVent.lab (vvOf v R) (bitWord f (v "dim")) q = f q := by
   have hw := (meets_wc _ _ _ f).mp hf
   obtain ⟨e1, e2, e3, -, -, e6, e7⟩ := vv_fields v R
-  unfold HoareVentFull.lab
+  unfold HoareVent.lab
   rw [e1, e2, e3, e6, e7, writeBits_ite1, writeBits_ite1]
   by_cases c1 : ventBase v ≤ q ∧ q < ventBase v + (v "ell" + 1)
   · rw [if_pos c1, ← hw _ (by omega), show ventBase v + (q - ventBase v) = q by omega]
@@ -193,7 +193,7 @@ theorem phV_congr (v : String → Nat) (R : Nat) (h : HLay v) (f f' : Nat → Bo
   obtain ⟨-, -, -, e4, e5, -, -⟩ := vv_fields v R
   unfold phV
   congr 1
-  unfold HoareVentFull.cnt
+  unfold HoareVent.cnt
   congr 1
   apply List.filter_congr
   intro k hk

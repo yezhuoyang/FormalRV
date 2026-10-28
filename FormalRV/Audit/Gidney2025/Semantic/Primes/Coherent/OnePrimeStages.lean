@@ -96,7 +96,7 @@ theorem stage_local {dim : Nat} {ι κ : Type} (W B R : List Nat) (hW : ∀ w �
           outerOf dim (Lout (bitWord f dim) (words f)) (Lout (bitWord g dim) (words g)))
       rw [show outerOf dim f g = outerOf dim (Lin (bitWord f dim) (words f))
           (Lin (bitWord g dim) (words g)) from
-        outerOf_congr_below dim _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm)
+        HoareUnloop3Coherent.outerOf_congr (dim := dim) _ _ _ _ (fun q hq ↦ (hf.2 q hq).symm)
           (fun q hq ↦ (hg.2 q hq).symm),
         forgetRest_append, forgetRest_append,
         hpair _ (bitWord_lt _ _) _ hf.1 _ (bitWord_lt _ _) _ hg.1])

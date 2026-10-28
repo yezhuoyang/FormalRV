@@ -31,10 +31,6 @@ noncomputable def phaseContext (c : Ctx) (v : String → Nat) : Ctx :=
 theorem phaseContext_values (c : Ctx) (v : String → Nat) (hv : Values c v) :
     Values (phaseContext c v) v := hv
 
-theorem sign_self (n : Nat) : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by
-  rw [← mul_pow]
-  norm_num
-
 /-- Instantiating the source amplitude with its deferred sign toggles the phase column. -/
 theorem family_vector_flip (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Geometry v) (phased : Bool) :
@@ -44,7 +40,7 @@ theorem family_vector_flip (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values
     family_vector F c v hv h (!phased)]
   apply Finset.sum_congr rfl
   intro z _
-  cases phased <;> simp [coef, phaseContext, Ctx.lookupAmp, mul_assoc, sign_self]
+  cases phased <;> simp [coef, phaseContext, Ctx.lookupAmp, mul_assoc, neg_one_pow_mul_self]
 
 theorem assertion_flip (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Geometry v) (phased : Bool) (ρ : DensityMat (v "dim")) :

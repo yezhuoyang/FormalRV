@@ -29,7 +29,8 @@ open HoareLoop4StepCells (fuel Layout guard_of_requires)
 open HoareLoop4StepCoherent (lab0 Outside onRail)
 open HoareLoop4Admission (stepSize)
 open HoareLoop1Contract (ampCtx ampCtx_values)
-open HoareLoop4StepConsume (above inputLabel outputLabel row_on_family)
+open HoareLoop4StepConsume (above row_on_family)
+open HoareLoop4StepCells (inLab outLab)
 
 def records (v : String → Nat) : List Nat :=
   (above (v "dim") (v "cb")).filter (fun q ↦ decide (q < v "cb" + stepSize v))
@@ -75,9 +76,9 @@ theorem row_on_records (F : Nat) (c : Ctx) (v : String → Nat)
     (hB : Block gL4StepReq gDefs (fuel F v) c (v "dim") C)
     (hlocal : ∀ q, v "cb" + stepSize v ≤ q → ComAvoids q C) :
     forgetRest (v "dim") (records v)
-        (c_eval C (superOf (v "dim") S α (fun i ↦ inputLabel v (canon i)))) =
+        (c_eval C (superOf (v "dim") S α (fun i ↦ inLab v (canon i)))) =
       forgetRest (v "dim") (records v)
-        (superOf (v "dim") S α (fun i ↦ outputLabel T v (canon i))) := by
+        (superOf (v "dim") S α (fun i ↦ outLab T v (canon i))) := by
   have h := HoareLoop4StepCells.layout v
     (guard_of_requires F _ v (ampCtx_values c v hv 0) (hpre 0))
   apply marginal_pair_retain_spectators C (above (v "dim") (v "cb"))

@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticEnforcement
+import FormalRV.Audit.Gidney2025.Semantic.Composition.TopOutcome
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 
 /-!
@@ -26,6 +27,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq gDefs)
 open FormalRV.Audit.SemanticEnforcement (gTopPre gTop_binders gTop_assumes setAt_false_fold)
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability
   (zeros_record_fails_the_event evalF_one_eighth)
+open FormalRV.Audit.Gidney2025.TopFramed (tBand1 tBase2 tPhysicalEnd2 tBand2 tPred t_cBands)
 
 open FormalRV.QParamSpec.BasisBandProj (projFold_mul_f_to_vec bandProj_mul_f_to_vec)
 
@@ -65,53 +67,14 @@ compile).  As a bonus the `.prog`'s `outcomes` line is now legible in Lean besid
 
 `ehGoodPair(...)` is a `define`, and the parser has already expanded it to
 `bmodAbs(ehLogD*⟨word1⟩ + 2^(mx-my)*⟨word2⟩, 2^(my + (mx-my))) ≤ 2^((mx-my)-2)`.  The two words are
-the two record bands as recorded (`g25Band1`, `g25Band2`). -/
-
-/-- the first record band — `c[cb, cb + mx)`: the FIRST WORD, the one the `≠ 0` conjunct names. -/
-def g25Band1 : SExpr :=
-  SExpr.bandRead Space.c (SExpr.var "cb")
-    ((SExpr.var "cb").add (SExpr.var "mx")) (SExpr.lit 1)
-
-/-- the second band's base — `cb + mx + (mx-1)*(gradBits-1)` -/
-def g25Base2 : SExpr :=
-  ((SExpr.var "cb").add (SExpr.var "mx")).add
-    (((SExpr.var "mx").sub (SExpr.lit 1)).mul ((SExpr.var "gradBits").sub (SExpr.lit 1)))
-
-/-- The physical upper endpoint of the source's second outcome band. -/
-def g25PhysicalEnd2 : SExpr :=
-  ((((SExpr.var "top").add (SExpr.var "cb")).add (SExpr.var "mx")).add
-    (((SExpr.var "mx").sub (SExpr.lit 1)).mul
-      ((SExpr.var "gradBits").sub (SExpr.lit 1)))).add (SExpr.var "my")
-
-/-- the second record band — `c[base2, base2 + my)` -/
-def g25Band2 : SExpr :=
-  SExpr.bandRead Space.c g25Base2 (g25Base2.add (SExpr.var "my")) (SExpr.lit 1)
-
-/-- the whole parsed event predicate. -/
-def g25Pred : SProp' :=
-  SProp'.and
-    (SProp'.cmp CmpOp.le
-      (SExpr.app "bmodAbs"
-        [ (SExpr.mul (SExpr.var "ehLogD") g25Band1).add
-            (SExpr.mul (SExpr.pow (SExpr.lit 2) ((SExpr.var "mx").sub (SExpr.var "my"))) g25Band2)
-        , SExpr.pow (SExpr.lit 2)
-            ((SExpr.var "my").add ((SExpr.var "mx").sub (SExpr.var "my"))) ])
-      (SExpr.pow (SExpr.lit 2) (((SExpr.var "mx").sub (SExpr.var "my")).sub (SExpr.lit 2))))
-    (SProp'.cmp CmpOp.ne g25Band1 (SExpr.lit 0))
+the two record bands as recorded (`TopFramed.tBand1`, `TopFramed.tBand2`). The predicate `tPred`
+and its band census `t_cBands` (every `c`-band it names is `mx` or `my` wide, both bare
+parameters) are `TopFramed`'s. -/
 
 /-- **THE TRANSCRIPTION IS THE ARTIFACT'S OWN `outcomes` LINE** — `rfl` against the parse,
 bound and all. -/
 theorem g25_outcomes_is_g25Pred :
-    gTopReq.outcomes = Outcomes.prPred g25Pred CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8)) := rfl
-
-/-- **EVERY `c`-BAND THE PREDICATE NAMES IS `mx` OR `my` WIDE**, and both widths are BARE
-PARAMETERS — so the record band's extent is COMPUTED from the artifact, never assumed. -/
-theorem g25_cBands_are_mx_and_my :
-    g25Pred.cBands =
-      [((SExpr.var "cb"), (SExpr.var "cb").add (SExpr.var "mx")),
-       (g25Base2, g25Base2.add (SExpr.var "my")),
-       ((SExpr.var "cb"), (SExpr.var "cb").add (SExpr.var "mx"))] := by
-  simp [g25Pred, g25Band1, g25Band2, SProp'.cBands, SExpr.cBands]
+    gTopReq.outcomes = Outcomes.prPred tPred CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8)) := rfl
 
 /-! ### Layout clauses and band bounds -/
 
@@ -129,7 +92,7 @@ def g25LayoutClauses : SProp' :=
           (SProp'.and
             (SProp'.cmp CmpOp.le
               (((SExpr.var "top").add (SExpr.var "cb")).add (SExpr.var "mx")) (SExpr.var "dim"))
-            (SProp'.cmp CmpOp.le g25PhysicalEnd2 (SExpr.var "dim"))))
+            (SProp'.cmp CmpOp.le tPhysicalEnd2 (SExpr.var "dim"))))
 
 /-- Derive the actual layout requirements without depending on their position
 in the source conjunction. Unrelated new requirements do not break this interface. -/
@@ -137,7 +100,7 @@ theorem g25_layout_clauses_of_requires (de : DefEnv) (fuel : Nat) (c : Ctx)
     (h : SProp'.holds de fuel c gTopReq.requires) :
     SProp'.holds de fuel c g25LayoutClauses := by
   unfold gTopReq at h
-  simp only [g25LayoutClauses, g25PhysicalEnd2, SProp'.holds] at h ⊢
+  simp only [g25LayoutClauses, tPhysicalEnd2, SProp'.holds] at h ⊢
   tauto
 
 /-! ### Pins of the parsed row -/
@@ -169,7 +132,7 @@ theorem g25_layout_bounds (F dim : Nat) (env : VarEnv)
     ∧ toI (SExpr.evalF gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)
         (((SExpr.var "top").add (SExpr.var "cb")).add (SExpr.var "mx"))) ≤ (dim : ℤ)
     ∧ toI (SExpr.evalF gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)
-        g25PhysicalEnd2) ≤ (dim : ℤ) := by
+        tPhysicalEnd2) ≤ (dim : ℤ) := by
   have hq := g25_layout_clauses_of_requires gDefs (F + 2)
     (blockCtx gTopReq gDefs (F + 2) dim env) (g25_requires_holds F dim env h)
   simp only [g25LayoutClauses, SProp'.holds, CmpOp.rel] at hq
@@ -216,20 +179,20 @@ theorem g25_ensures_wires_fit_the_register (F dim : Nat) (env : VarEnv)
 
 /-- **The window `eventProb` samples, computed off the artifact's own `cBands`.**
 
-`eventWidth` is the maximum band extent, so for `g25Pred` it is the larger of the
-two band tops — `cb + mx` and `base2 + my`.  Nothing here is assumed: `g25_cBands_are_mx_and_my` is
+`eventWidth` is the maximum band extent, so for `tPred` it is the larger of the
+two band tops — `cb + mx` and `base2 + my`.  Nothing here is assumed: `t_cBands` is
 the census of the predicate's own bands. -/
 theorem g25_eventWidth_le_the_larger_band_extent (F dim : Nat) (env : VarEnv) :
-    eventWidth gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) g25Pred
+    eventWidth gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) tPred
       ≤ Nat.max
           (toN (SExpr.evalF gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)
             ((SExpr.var "cb").add (SExpr.var "mx"))))
           (toN (SExpr.evalF gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)
-            (g25Base2.add (SExpr.var "my")))) := by
-  show ((g25Pred.cBands.map (fun b =>
+            (tBase2.add (SExpr.var "my")))) := by
+  show ((tPred.cBands.map (fun b =>
     toN (SExpr.evalF gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) b.2))).foldl
       Nat.max 0) ≤ _
-  rw [g25_cBands_are_mx_and_my]
+  rw [t_cBands]
   simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil]
   exact max_le (max_le (max_le (Nat.zero_le _) (le_max_left _ _)) (le_max_right _ _))
                (le_max_left _ _)
@@ -237,7 +200,7 @@ theorem g25_eventWidth_le_the_larger_band_extent (F dim : Nat) (env : VarEnv) :
 /-- The physical record window fits by the two endpoint clauses in the parsed requires. -/
 theorem g25_record_band_fits_the_register (F dim : Nat) (env : VarEnv)
     (h : gTopReq.pre gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)) :
-    ∀ j, j < eventWidth gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) g25Pred →
+    ∀ j, j < eventWidth gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) tPred →
       (blockCtx gTopReq gDefs (F + 2) dim env).recBase + j < dim := by
   let c := blockCtx gTopReq gDefs (F + 2) dim env
   obtain ⟨top, htop⟩ := evalF_var_is_a_nat gTopReq gDefs (F + 2) dim env "top"
@@ -267,18 +230,18 @@ theorem g25_record_band_fits_the_register (F dim : Nat) (env : VarEnv)
     apply shiftBound
     simpa only [c, SExpr.evalF, htop', add_assoc] using h1
   have h2' : top + toN (SExpr.evalF gDefs (F + 2) c
-      (g25Base2.add (SExpr.var "my"))) ≤ dim := by
+      (tBase2.add (SExpr.var "my"))) ≤ dim := by
     apply shiftBound
-    simpa only [c, g25PhysicalEnd2, g25Base2, SExpr.evalF, htop', add_assoc] using h2
+    simpa only [c, tPhysicalEnd2, tBase2, SExpr.evalF, htop', add_assoc] using h2
   intro j hj
   have hle := g25_eventWidth_le_the_larger_band_extent F dim env
-  change j < eventWidth gDefs (F + 2) c g25Pred at hj
-  change eventWidth gDefs (F + 2) c g25Pred ≤ _ at hle
+  change j < eventWidth gDefs (F + 2) c tPred at hj
+  change eventWidth gDefs (F + 2) c tPred ≤ _ at hle
   change c.recBase + j < dim
   rw [hrec]
   have hend : Nat.max
       (toN (SExpr.evalF gDefs (F + 2) c ((SExpr.var "cb").add (SExpr.var "mx"))))
-      (toN (SExpr.evalF gDefs (F + 2) c (g25Base2.add (SExpr.var "my"))))
+      (toN (SExpr.evalF gDefs (F + 2) c (tBase2.add (SExpr.var "my"))))
         ≤ dim - top := max_le (by omega) (by omega)
   have hw := hle.trans hend
   omega
@@ -305,7 +268,7 @@ theorem trivial_program_fails_the_gidney2025_obligation
     (hRequiresHolds : gTopReq.pre gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)) :
     ¬ specSat gTopReq gDefs (F + 2) genv aenv Circ.skip efuel := by
   refine trivial_program_fails_a_positive_outcomes_bound gTopReq gDefs (F + 2) genv aenv efuel
-    dim env gTopPre g25Pred ((SExpr.lit 1).div (SExpr.lit 8))
+    dim env gTopPre tPred ((SExpr.lit 1).div (SExpr.lit 8))
     gTop_binders gTop_assumes g25_outcomes_is_g25Pred rfl ?_
     (g25_record_band_fits_the_register F dim env hRequiresHolds) ?_ ?_ hRequiresHolds
     -- `gidney2025`'s `requires` is a CONJUNCTION, not an implication, so its guard is `.tt`.
@@ -363,7 +326,6 @@ theorem g25_resource_is_fully_meant : resourceIsFullyMeant gTopReq := by
 
 #verify_clean FormalRV.Audit.TrivialFails.g25_outcomes_carries_the_conjunct_and_the_bound
 #verify_clean FormalRV.Audit.TrivialFails.g25_outcomes_is_g25Pred
-#verify_clean FormalRV.Audit.TrivialFails.g25_cBands_are_mx_and_my
 #verify_clean FormalRV.Audit.TrivialFails.g25_layout_clauses_of_requires
 #verify_clean FormalRV.Audit.TrivialFails.g25_layout_bounds
 #verify_clean FormalRV.Audit.TrivialFails.g25_ensures_wires_fit_the_register

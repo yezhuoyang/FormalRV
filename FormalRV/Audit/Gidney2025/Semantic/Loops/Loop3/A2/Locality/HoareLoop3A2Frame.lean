@@ -20,6 +20,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open HoareLoop3LookupContract (StepLayout)
 open HoareLoop3A2Lowering
+open HoareLoop3CopyContract (copyC)
 open HoareLoop3State (recordCount)
 
 structure Outside (v : String → Nat) (q : Nat) : Prop where

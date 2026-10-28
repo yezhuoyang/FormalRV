@@ -154,7 +154,7 @@ theorem phV_lab1 : phV v R (piA v tanf f) = (-1 : ℂ) ^ cntN R old (v "ell" + 1
   obtain ⟨-, -, -, e4, e5, e6, -⟩ := vv_fields v R
   unfold phV
   congr 1
-  unfold HoareVentFull.cnt cntN
+  unfold HoareVent.cnt cntN
   congr 1
   apply List.filter_congr
   intro k hk
@@ -188,11 +188,11 @@ theorem round_family {T : Tables} (v : String → Nat) (ms R : Nat) (tanf tb : N
         (hLab v p.1 p.2.1 p.2.2 (accN v tanf p.2.1 p.2.2 (v "W3b")))
         (hLab v q.1 q.2.1 q.2.2 (accN v tanf q.2.1 q.2.2 (v "W3b")))))
     (rV : ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" →
-      c_eval cmdV (outerOf (v "dim") (HoareVentFull.lab (vvOf v R) z)
-        (HoareVentFull.lab (vvOf v R) z')) =
-      ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf v R) z (v "ell" + 1) *
-        star ((-1 : ℂ) ^ HoareVentFull.cnt (vvOf v R) z' (v "ell" + 1))) •
-        outerOf (v "dim") (HoareVentFull.lab (vvOf v R) z) (HoareVentFull.lab (vvOf v R) z'))
+      c_eval cmdV (outerOf (v "dim") (HoareVent.lab (vvOf v R) z)
+        (HoareVent.lab (vvOf v R) z')) =
+      ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z (v "ell" + 1) *
+        star ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z' (v "ell" + 1))) •
+        outerOf (v "dim") (HoareVent.lab (vvOf v R) z) (HoareVent.lab (vvOf v R) z'))
     (rS : GEWordContract.PairAction cmdS id (fun z ↦ GEWordContract.word (v "dim") (swT v z)))
     (rB : ∀ p ∈ hbIdxS (vbOf v ms), ∀ q ∈ hbIdxS (vbOf v ms),
       forgetRest (v "dim") (bandB v ms) (c_eval cmdB (outerOf (v "dim")
