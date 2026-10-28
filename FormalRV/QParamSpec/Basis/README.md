@@ -18,7 +18,7 @@ the shared audit statements (`FormalRV/Audit/Semantic/Shared`) and the examples 
 | [Probability/](Probability/) | Born sums grouped by a physical label, equal-amplitude supports and permutation overlaps, and perturbation bounds for pure and mixed event probabilities, including square-root forms. | [BandFibreProbability](Probability/BandFibreProbability.lean), [UniformSupport](Probability/UniformSupport.lean), [PureEventDistance](Probability/PureEventDistance.lean), [MixedEventDistance](Probability/MixedEventDistance.lean) |
 | [Readout/](Readout/) | Readouts: the generic record-writing sweep, the parsed record-event probability as a diagonal sum and its frames, the exponent-measurement Born readout, the inverse-QFT ladder's uniform suffix, and adaptive semiclassical Fourier readouts. | [Readout](Readout/Readout.lean), [ReadoutEvent](Readout/ReadoutEvent.lean), [FourierReadout](Readout/FourierReadout.lean), [AdaptiveReadout](Readout/AdaptiveReadout.lean) |
 
-Files here: [Rail](Rail.lean) (the proof path and its basis-writer rules), [BasisAct](BasisAct.lean)
+Files here: [Rail](Rail.lean) (the proof path and its basis-writer rules, in the parts in [Rail/](Rail/)), [BasisAct](BasisAct.lean)
 (the transport algebra of a basis action), [AncillaFreshness](AncillaFreshness.lean) and
 [ZeroAtCalculus](ZeroAtCalculus.lean) (whether a wire is still `|0>`, and what keeps it so),
 [BandProjBasis](BandProjBasis.lean) (a band projector keeps or kills a basis state),
