@@ -63,16 +63,16 @@ theorem gp_req (F dim A M : Nat) (c : Ctx) (h : GradientPrepFramed.Vals dim A M 
     (.allLt "k" (.var "g") (.cmp .lt
       (.add (.add (.var "gradBase") (.mul (.lit 3) (.var "k"))) (.lit 1))
       (.var "dim"))))
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.hM) hM,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.hM) hM,
     ?_⟩
   intro i hi
   rw [valN_toN (valN_var _ _ _ _ _ h.hM)] at hi
   have hk := h.bind "k" (by decide) (by decide) (by decide) (i : ℂ)
   have hki : (c.withVar "k" (i : ℂ)).lookupVar "k" = (i : ℂ) :=
     lookupVar_withVar_shadows _ _ _
-  exact holds_lt _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ hk.hA) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-      (valN_var _ _ _ _ _ hki))) (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hk.hd)
+  exact holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ hk.hA) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+      (valN_var _ _ _ _ _ hki))) (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hk.hd)
     (by have := hfit i hi; omega)
 
 section prep

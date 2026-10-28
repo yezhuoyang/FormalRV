@@ -78,7 +78,7 @@ theorem prop_step_contract (F dim m off : Nat) (c : Ctx) (hd : off + 3*m+2 ≤ d
       simp [firstGate, gateCom, shiftGate, nexpr_eval, FormalRV.Symbolic.NExpr.subst,
         Nat.add_comm]
     · exact holds_le _ _ _ _ _ _ dim
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value _ off)) (valN_lit _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value _ off)) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ (dim_value _ off dim (hdim 0))) (by omega)
   | succ k =>
     have hi : (callContext c dim m (k+1)).lookupVar "i" = ((k+1 : Nat) : ℂ) := by
@@ -93,10 +93,10 @@ theorem prop_step_contract (F dim m off : Nat) (c : Ctx) (hd : off + 3*m+2 ≤ d
       change some _ = some _
       simp [interiorGate, gateCom, shiftGate, nexpr_eval, FormalRV.Symbolic.NExpr.subst,
         Nat.add_comm]
-    · exact ⟨holds_le _ _ _ _ _ 1 (k+1) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi') (by omega),
-        holds_le _ _ _ _ _ _ dim (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-          (valN_var _ _ _ _ _ (base_value _ off)) (valN_mul _ _ _ _ _ 3 (k+1)
-            (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi'))) (valN_lit _ _ _ _))
+    · exact ⟨holds_le _ _ _ _ _ 1 (k+1) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hi') (by omega),
+        holds_le _ _ _ _ _ _ dim (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+          (valN_var _ _ _ _ _ (base_value _ off)) (evalF_mul_nat _ _ _ _ _ 3 (k+1)
+            (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hi'))) (evalF_lit_any _ _ _ _))
           (valN_var _ _ _ _ _ (dim_value _ off dim (hdim (k+1)))) (by omega)⟩
 
 #verify_clean recursive_source_coverage

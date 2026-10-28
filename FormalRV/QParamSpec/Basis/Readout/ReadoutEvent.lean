@@ -232,7 +232,7 @@ theorem evalF_bandRead_eq_bitWord (de : DefEnv) (fuel : Nat) (c : Ctx)
     SExpr.evalF de fuel c (.bandRead sp lo hi (.lit 1)) =
       (bitWord (fun j ↦ c.regs (base + j)) w : ℂ) := by
   conv_lhs => rw [SExpr.evalF]
-  simp only [hlo, hhi, evalF_lit_any, FormalRV.QParamSpec.BasisRail.toN_cast,
+  simp only [hlo, hhi, evalF_lit_any, toN_natCast,
     Nat.add_sub_cancel_left, Nat.add_sub_cancel, Nat.div_one, Nat.reduceBEq,
     Bool.false_eq_true, if_false, Nat.one_mul]
   rw [← bitWord_eq_foldl]

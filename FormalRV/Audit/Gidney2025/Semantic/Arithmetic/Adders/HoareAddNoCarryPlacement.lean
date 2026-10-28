@@ -53,14 +53,14 @@ theorem requires_of_layout (F dim n cb base : Nat) (c : Ctx)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hbase : c.lookupVar "base" = (base : ℂ))
     (hn2 : 2 ≤ n) (hsep : base + 3 * n ≤ cb) (hfit : cb + (n - 1) ≤ dim) :
     SProp'.holds gDefs F c row.requires := by
-  refine ⟨holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) hn2,
+  refine ⟨holds_le _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) hn2,
     holds_le _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hbase)
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn)))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hbase)
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn)))
       (valN_var _ _ _ _ _ hcb) hsep,
     holds_le _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb)
-        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (valN_lit _ _ _ _) (by omega)))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb)
+        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) (by omega)))
       (valN_var _ _ _ _ _ hd) hfit⟩
 
 /-- Interpret the adder's basis writers `input`/`output`, then place their cells. This is a

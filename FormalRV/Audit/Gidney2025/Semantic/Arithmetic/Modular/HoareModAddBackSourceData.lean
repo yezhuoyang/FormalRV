@@ -43,9 +43,9 @@ def output : Writer := dataWriter resultExpr
 
 theorem flag_value (F bits : Nat) (c : Ctx) (hw : c.lookupVar "bits" = (bits : ℂ)) :
     SExpr.evalF gDefs F c flagExpr = (flagW bits : ℂ) :=
-  valN_add _ _ _ _ _ _ 2
-    (valN_mul _ _ _ _ _ 3 (bits+1) (valN_lit _ _ _ _) (width_value F bits c hw))
-    (valN_lit _ _ _ _)
+  evalF_add_nat _ _ _ _ _ _ 2
+    (evalF_mul_nat _ _ _ _ _ 3 (bits+1) (evalF_lit_any _ _ _ _) (width_value F bits c hw))
+    (evalF_lit_any _ _ _ _)
 
 theorem data_cells (F bits b : Nat) (c : Ctx) (e : SExpr)
     (hw : c.lookupVar "bits" = (bits : ℂ)) (he : SExpr.evalF gDefs F c e = (b : ℂ)) :
@@ -65,13 +65,13 @@ theorem input_cells (F bits cb rOff b : Nat) (c : Ctx)
     writerCells gDefs F c input = HoareModAddBackChain.input bits cb rOff b := by
   have hrec := wires_range_q gDefs F c (.var "cb") (.add (.var "cb") (.var "bits"))
     cb (cb+bits) (valN_var _ _ _ _ _ hc)
-    (valN_add _ _ _ _ _ cb bits (valN_var _ _ _ _ _ hc) (valN_var _ _ _ _ _ hw))
+    (evalF_add_nat _ _ _ _ _ cb bits (valN_var _ _ _ _ _ hc) (valN_var _ _ _ _ _ hw))
   simp only [Nat.add_sub_cancel_left] at hrec
   rw [input, writerCells_tensor, writerCells_tensor,
     data_cells F bits b c _ hw (valN_var _ _ _ _ _ hb),
     cellsEq_ketConst_stride _ _ _ _ _ _ _ _ hrec, slotExpr,
     cellsEq_ketConst_one _ _ _ _ _ _ (wires_one_q _ _ _ _ _
-      (valN_add _ _ _ _ _ cb rOff (valN_var _ _ _ _ _ hc) (valN_var _ _ _ _ _ hr)))]
+      (evalF_add_nat _ _ _ _ _ cb rOff (valN_var _ _ _ _ _ hc) (valN_var _ _ _ _ _ hr)))]
   simp only [HoareModAddBackChain.input, HoareModAddBackChain.output,
     HoareModAddBackChain.records, zeroBandCells, Nat.one_mul,
     List.cons_append, List.append_assoc]
@@ -80,11 +80,11 @@ theorem result_value (F bits p b : Nat) (c : Ctx)
     (hw : c.lookupVar "bits" = (bits : ℂ)) (hp : c.lookupVar "p" = (p : ℂ))
     (hb : c.lookupVar "b" = (b : ℂ)) :
     SExpr.evalF gDefs (F+1) c resultExpr = (result bits p b : ℂ) :=
-  valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ b (wrap bits b*p)
-    (valN_var _ _ _ _ _ hb) (valN_mul _ _ _ _ _ (wrap bits b) p
+  valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ b (wrap bits b*p)
+    (valN_var _ _ _ _ _ hb) (evalF_mul_nat _ _ _ _ _ (wrap bits b) p
       (bit_value_gen gDefs SubmaskPP.g_bit_lookup_at F c _ _ b bits
         (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hw)) (valN_var _ _ _ _ _ hp)))
-    (valN_pow _ _ _ _ _ 2 (bits+1) (valN_lit _ _ _ _) (width_value (F+1) bits c hw))
+    (valN_pow _ _ _ _ _ 2 (bits+1) (evalF_lit_any _ _ _ _) (width_value (F+1) bits c hw))
     (Nat.two_pow_pos _)
 
 def call (bits p cb rOff : Nat) : Circ :=

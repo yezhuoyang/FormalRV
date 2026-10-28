@@ -55,7 +55,7 @@ theorem truncated_modulus_value (F : Nat) (c : Ctx) (n t : Nat)
     { c with vars := [("nMod", (n : ℂ)), ("tSh", (t : ℂ))] ++ c.vars }
     (.var "nMod") (.pow (.lit 2) (.var "tSh")) n (2 ^ t)
     (valN_var _ _ _ _ _ rfl)
-    (valN_pow _ _ _ _ _ 2 t (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    (valN_pow _ _ _ _ _ 2 t (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     (Nat.two_pow_pos t)
 
 /-- The `requires` conjunct `1 ≤ Mtrunc(modN, shT)` of the rows of `gidney2025`,
@@ -66,7 +66,7 @@ def mtruncPos : SProp' := .cmp .le (.lit 1) modulusTrunc
 theorem mtrunc_pos_of_holds (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (h : SProp'.holds gDefs (F + 1) c mtruncPos) : 0 < v "modN" / 2 ^ v "shT" :=
-  le_of_holds _ _ _ _ _ 1 _ (valN_lit _ _ _ _)
+  le_of_holds _ _ _ _ _ 1 _ (evalF_lit_any _ _ _ _)
     (truncated_modulus_value F c _ _ (hv "modN") (hv "shT")) h
 
 theorem mtrunc_pos_of_top (F : Nat) (c : Ctx) (v : String → Nat)

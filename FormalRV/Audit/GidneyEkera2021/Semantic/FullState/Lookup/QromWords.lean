@@ -42,20 +42,20 @@ def cxN (a t z : Nat) : Nat := if z.testBit a then z ^^^ 2 ^ t else z
 
 theorem ccxN_ne {a b t z q : Nat} (h : q ≠ t) : (ccxN a b t z).testBit q = z.testBit q := by
   unfold ccxN
-  split <;> simp [xor_pow_bit, Ne.symm h]
+  split <;> simp [testBit_flip, Ne.symm h]
 
 theorem ccxN_at (a b t z : Nat) :
     (ccxN a b t z).testBit t = xor (z.testBit t) (z.testBit a && z.testBit b) := by
   unfold ccxN
-  cases h : (z.testBit a && z.testBit b) <;> simp [xor_pow_bit]
+  cases h : (z.testBit a && z.testBit b) <;> simp [testBit_flip]
 
 theorem cxN_ne {a t z q : Nat} (h : q ≠ t) : (cxN a t z).testBit q = z.testBit q := by
   unfold cxN
-  split <;> simp [xor_pow_bit, Ne.symm h]
+  split <;> simp [testBit_flip, Ne.symm h]
 
 theorem cxN_at (a t z : Nat) : (cxN a t z).testBit t = xor (z.testBit t) (z.testBit a) := by
   unfold cxN
-  cases h : z.testBit a <;> simp [xor_pow_bit]
+  cases h : z.testBit a <;> simp [testBit_flip]
 
 theorem ccxN_lt {dim a b t z : Nat} (hz : z < 2 ^ dim) (ht : t < dim) : ccxN a b t z < 2 ^ dim := by
   unfold ccxN; split
@@ -205,7 +205,7 @@ theorem leaf_fold_bits {W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl ss W)
       · subst hin
         split
         · rename_i hcond
-          rw [xor_pow_bit, ihp _ hi, decide_eq_true rfl]
+          rw [testBit_flip, ihp _ hi, decide_eq_true rfl]
           simp only [Bool.and_eq_true] at hcond
           rw [hcond.1, hcond.2]
           simp [show ¬ (W - n ≤ W - 1 - n) by omega, show W - (n + 1) ≤ W - 1 - n by omega]
@@ -221,13 +221,13 @@ theorem leaf_fold_bits {W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl ss W)
         have hd : decide (W - (n + 1) ≤ i) = decide (W - n ≤ i) :=
           decide_eq_decide.mpr ⟨fun h ↦ by omega, fun h ↦ by omega⟩
         split
-        · rw [xor_pow_bit, decide_eq_false hne, Bool.xor_false, ihp _ hi, hd]
+        · rw [testBit_flip, decide_eq_false hne, Bool.xor_false, ihp _ hi, hd]
         · rw [ihp _ hi, hd]
     · rw [foldWord_succ]
       set y := foldWord (leafStep W pb ps sl ss ctl t) n z with hy
       unfold leafStep
       split
-      · rw [xor_pow_bit, decide_eq_false (fun he ↦ hq _ (by omega) he.symm), Bool.xor_false,
+      · rw [testBit_flip, decide_eq_false (fun he ↦ hq _ (by omega) he.symm), Bool.xor_false,
           iho q hq]
       · exact iho q hq
 

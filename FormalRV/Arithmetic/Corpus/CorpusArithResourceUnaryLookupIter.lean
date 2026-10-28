@@ -13,7 +13,7 @@ read bit `(w−1)−k`, which `Finset.sum_range_reflect` turns back into the for
 `ulWordCnots` reads its mask from the table entry `T[tOff + v]`, so it is stated over a non-empty
 `ArrEnv` and `Ctx.lookupArr`. `ulIteration_cost` composes five calls by `cost_seq`, and
 `ulMultiIteration_cost` sums its `k`-dependent call cell with `CostCallLoop.cost_call_forRange_sum_env`
-at fuel `F + 14`, with `v_mi_gen` and `list_range_map_sum` on the spec side; each row has a
+at fuel `F + 14`, with `v_mi_gen` and `sum_map_range_eq_finset_sum` on the spec side; each row has a
 `_specCostOK` and a `_refutes_a_wrong_clifford` control.
 
 The four prefix-ladder rows (`clifford = 0`) are in `CorpusArithResourceUnaryLookup`. The bitmask loops
@@ -357,7 +357,7 @@ theorem v_wc_gen (de : DefEnv)
   refine popc_value_gen de hlkP hlkB F c _ _ WD TV
     (valN_var _ _ _ _ _ hwd) ?_
   rw [evalF_idx_any,
-    valN_toN (valN_add de (F+1) c _ _ TO V (valN_var _ _ _ _ _ hto) (valN_var _ _ _ _ _ hv))]
+    valN_toN (evalF_add_nat de (F+1) c _ _ TO V (valN_var _ _ _ _ _ hto) (valN_var _ _ _ _ _ hv))]
   exact hTc
 
 /-- the `ulD` instance. -/
@@ -530,8 +530,8 @@ theorem v_it_gen (de : DefEnv)
           (SExpr.app "popc" [SExpr.var "W",
             SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]))
       = ((2 * (W - popcN V W) + popcN TV WD : Nat) : ℂ) :=
-  valN_add de (F+2) c _ _ (2 * (W - popcN V W)) (popcN TV WD)
-    (valN_mul de (F+2) c _ _ 2 (W - popcN V W) (valN_lit _ _ _ _)
+  evalF_add_nat de (F+2) c _ _ (2 * (W - popcN V W)) (popcN TV WD)
+    (evalF_mul_nat de (F+2) c _ _ 2 (W - popcN V W) (evalF_lit_any _ _ _ _)
       (v_af_gen de hlkP hlkB F c W V hw hv))
     (v_wc_gen de hlkP hlkB F c WD TO V TV hwd hto hv hTc)
 
@@ -561,9 +561,9 @@ theorem ulIteration_specCostOK (F : Nat) (c : Ctx) (W WD TO V TV : Nat)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 2*W)
-      (valN_mul ulD (F+2) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+      (evalF_mul_nat ulD (F+2) c _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
   · exact toI_of_natCast_eq (m := 14*W)
-      (valN_mul ulD (F+2) c _ _ 14 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+      (evalF_mul_nat ulD (F+2) c _ _ 14 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
   · exact toI_of_natCast_eq (m := 2 * (W - popcN V W) + popcN TV WD)
       (v_it F c W WD TO V TV hw hwd hto hv hTc)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -646,18 +646,6 @@ theorem ulIteration_cost2 (F W WD PB PS TO TV : Nat) (vE : GExpr)
   refine Eq.trans (ulIteration_cost_G F W WD PB PS TO TV vE env aenv hTa) ?_
   simp only [Option.some.injEq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
-
-/-- the `List`-sum `evalF_sum_nat` answers with IS the `Finset`-sum the cost rail produces.
-    A fold reconciliation, nothing arithmetic — but without it the two halves of the row would
-    be about two different sums. -/
-theorem list_range_map_sum (g : Nat → Nat) :
-    ∀ m, ((List.range m).map g).sum = ∑ k ∈ Finset.range m, g k := by
-  intro m
-  induction m with
-  | zero => rfl
-  | succ t ih =>
-      rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-      simp
 
 qparmspec_def rMI from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulMultiIteration"
 
@@ -755,7 +743,7 @@ theorem v_mi_gen (de : DefEnv)
               SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))])))
       = (((∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TV v) WD)) : Nat) : ℂ) := by
   have hbd : toN (SExpr.evalF de (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) = 2^W :=
-    valN_toN (valN_pow de (F+2) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+    valN_toN (valN_pow de (F+2) c _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
   have hpt : ∀ j, j < 2^W →
       SExpr.evalF de (F+2) (c.withVar "v" ((j : ℕ) : ℂ))
           (SExpr.add
@@ -779,7 +767,7 @@ theorem v_mi_gen (de : DefEnv)
       hw2 hwd2 hto2 hv2 hTc2
   rw [evalF_sum_nat de (F+2) c "v" _ _ (2^W)
         (fun j => 2*(W - popcN j W) + popcN (TV j) WD) hbd hpt,
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
 
 /-- the `ulD` instance — `ulMultiIteration`'s own column reads unchanged. -/
 theorem v_mi (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Nat → Nat)
@@ -806,17 +794,17 @@ theorem ulMultiIteration_specCostOK (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Na
         rot := 0, meas := 0 } := by
   have hpow : SExpr.evalF ulD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))
       = ((2^W : Nat) : ℂ) :=
-    valN_pow ulD (F+2) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw)
+    valN_pow ulD (F+2) c _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw)
   intro key val hmem
   rw [ulMultiIteration_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 2*W*2^W)
-      (valN_mul ulD (F+2) c _ _ (2*W) (2^W)
-        (valN_mul ulD (F+2) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw)) hpow)
+      (evalF_mul_nat ulD (F+2) c _ _ (2*W) (2^W)
+        (evalF_mul_nat ulD (F+2) c _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw)) hpow)
   · exact toI_of_natCast_eq (m := 14*W*2^W)
-      (valN_mul ulD (F+2) c _ _ (14*W) (2^W)
-        (valN_mul ulD (F+2) c _ _ 14 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw)) hpow)
+      (evalF_mul_nat ulD (F+2) c _ _ (14*W) (2^W)
+        (evalF_mul_nat ulD (F+2) c _ _ 14 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw)) hpow)
   · exact toI_of_natCast_eq
       (m := ∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TV v) WD))
       (v_mi F c W WD TO TV hw hwd hto hTc)

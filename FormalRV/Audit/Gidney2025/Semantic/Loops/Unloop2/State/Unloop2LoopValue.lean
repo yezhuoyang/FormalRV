@@ -80,7 +80,7 @@ theorem gPyUnloop2At_value :
       simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right,
         hK, hDW, hCL, hMD, hX0, List.range_zero, List.foldl_nil]
       exact valN_iteCmp_eq gDefs (2 * 0 + F + 4) _ _ _ _ _ 0 0 x0v
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
         (fun _ => valN_var _ _ _ _ _ rfl)
         (fun h => absurd rfl h)
   | succ k ih =>
@@ -112,12 +112,12 @@ theorem gPyUnloop2At_value :
           = ((k : Nat) : ℂ) := by
         intro f
         have := valN_sub gDefs f c2 (SExpr.var "k") (SExpr.lit 1) (k + 1) 1
-          (vk f) (valN_lit _ _ _ _) (by omega)
+          (vk f) (evalF_lit_any _ _ _ _) (by omega)
         simpa using this
       have vN : ∀ f, SExpr.evalF gDefs f c2
           ((SExpr.var "clW").add ((SExpr.var "k").sub (SExpr.lit 1)))
           = ((clv + k : Nat) : ℂ) :=
-        fun f => valN_add gDefs f c2 _ _ clv k (vcl f) (vkm f)
+        fun f => evalF_add_nat gDefs f c2 _ _ clv k (vcl f) (vkm f)
       have hrec : SExpr.evalF gDefs (2 * k + F + 5) c2
           (SExpr.app "pyUnloop2At"
             [(SExpr.var "k").sub (SExpr.lit 1), SExpr.var "DW", SExpr.var "clW",
@@ -126,7 +126,7 @@ theorem gPyUnloop2At_value :
                 (fun y t => unloop2StepNat clv mdv y (clv + t)) x0v : Nat) : ℂ) :=
         ih F c2 _ _ _ _ _ Dv clv mdv x0v (vkm _) (vDW _) (vcl _) (vmd _) (vx0 _)
       refine valN_iteCmp_eq gDefs (2 * k + F + 6) c2 _ _ _ _ (k + 1) 0 _
-        (vk _) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
+        (vk _) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       exact gUnloop2Step_value (2 * k + F + 2) c2 _ _ _ _ clv mdv
         ((List.range k).foldl (fun y t => unloop2StepNat clv mdv y (clv + t)) x0v)

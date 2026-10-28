@@ -464,12 +464,12 @@ def wireLow (k : Nat) : Writer := .ketConst false (.one .q (.lit k))
 
 theorem wireLow_cells (de : DefEnv) (fuel : Nat) (c : Ctx) (k : Nat) :
     writerCells de fuel c (wireLow k) = [(k, false)] := by
-  simp only [wireLow, writerCells, wires_one_q de fuel c _ k (valN_lit de fuel c k)]
+  simp only [wireLow, writerCells, wires_one_q de fuel c _ k (evalF_lit_any de fuel c k)]
   rfl
 
 theorem wireLow_wires (de : DefEnv) (fuel : Nat) (c : Ctx) (k : Nat) :
     Writer.wires de fuel c (wireLow k) = [k] :=
-  wires_one_q de fuel c _ k (valN_lit de fuel c k)
+  wires_one_q de fuel c _ k (evalF_lit_any de fuel c k)
 
 /-- `|01⟩`: wire 1 high, every other wire low. -/
 def oneHigh : BasisFn := fun q => q == 1

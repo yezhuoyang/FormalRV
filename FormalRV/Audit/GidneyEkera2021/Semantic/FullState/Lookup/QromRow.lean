@@ -195,11 +195,11 @@ theorem uqPreE_value (F : Nat) (cc : Ctx) {ctrlN : String}
     valN_var newDefs fu cc s x hs
   exact setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ _ cb (2 ^ d - 1) 0
     (setReg_value newDefs new_setReg_lookup F cc _ _ _ _ z anc d 0 (v _ _ hz _)
-      (v _ _ (h.get "ancBase" anc) _) (v _ _ (h.get "d" d) _) (valN_lit _ _ _ _))
+      (v _ _ (h.get "ancBase" anc) _) (v _ _ (h.get "d" d) _) (evalF_lit_any _ _ _ _))
     (v _ _ (h.get "cb" cb) _)
-    (valN_sub _ _ _ _ _ (2 ^ d) 1 (valN_pow _ _ _ _ _ 2 d (valN_lit _ _ _ _)
-      (v _ _ (h.get "d" d) _)) (valN_lit _ _ _ _) Nat.one_le_two_pow)
-    (valN_lit _ _ _ _)
+    (valN_sub _ _ _ _ _ (2 ^ d) 1 (valN_pow _ _ _ _ _ 2 d (evalF_lit_any _ _ _ _)
+      (v _ _ (h.get "d" d) _)) (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
+    (evalF_lit_any _ _ _ _)
 
 theorem uqQE_value (F : Nat) (cc : Ctx) {ctrlN : String}
     {dim d W ab anc pb ps sl ss ctl base tOff cb z : Nat} {T : Nat → Nat}
@@ -213,27 +213,27 @@ theorem uqQE_value (F : Nat) (cc : Ctx) {ctrlN : String}
   have hT : SExpr.evalF newDefs (F + 2 * W + 1) cc (.idx "T" (((SExpr.var "tOff").add
       (.var "base")).add (.app "getReg" [.var "z", .var "addrBase", .var "d"]))) =
       ((T (tOff + base + getRegN z ab d) : Nat) : ℂ) := by
-    rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (v _ _ (h.get "tOff" tOff) _) (v _ _ (h.get "base" base) _))
       (getReg_value newDefs new_getReg_lookup (F + 2 * W) cc _ _ _ z ab d (v _ _ hz _)
         (v _ _ (h.get "addrBase" ab) _) (v _ _ (h.get "d" d) _)))]
     exact harrT _
   exact posXor_value pb ps sl ss _ _ hsl W F cc _ _ _ _ _ _ _ (v _ _ (h.get "W" W) _)
     (setReg_value newDefs new_setReg_lookup (F + 2 * W) cc _ _ _ _ z anc d 0 (v _ _ hz _)
-      (v _ _ (h.get "ancBase" anc) _) (v _ _ (h.get "d" d) _) (valN_lit _ _ _ _))
+      (v _ _ (h.get "ancBase" anc) _) (v _ _ (h.get "d" d) _) (evalF_lit_any _ _ _ _))
     (v _ _ (h.get "posBase" pb) _) (v _ _ (h.get "posStride" ps) _)
     (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _)
-    (valN_mul _ _ _ _ _ _ _ (bit_value_gen newDefs new_bit_lookup (F + 2 * W) cc _ _ z ctl
+    (evalF_mul_nat _ _ _ _ _ _ _ (bit_value_gen newDefs new_bit_lookup (F + 2 * W) cc _ _ z ctl
       (v _ _ hz _) (v _ _ (h.get ctrlN ctl) _)) hT)
 
 theorem uqHI_value (fu : Nat) (cc : Ctx) {ctrlN : String}
     {dim d W ab anc pb ps sl ss ctl base tOff cb : Nat}
     (h : Binds cc (uqBindsN ctrlN dim d W ab anc pb ps sl ss ctl base tOff cb)) :
     SExpr.evalF newDefs fu cc uqHI = ((cb + 2 ^ d - 1 : Nat) : ℂ) :=
-  valN_sub _ _ _ _ _ (cb + 2 ^ d) 1 (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ (h.get "cb" cb)) (valN_pow _ _ _ _ _ 2 d (valN_lit _ _ _ _)
+  valN_sub _ _ _ _ _ (cb + 2 ^ d) 1 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ (h.get "cb" cb)) (valN_pow _ _ _ _ _ 2 d (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (h.get "d" d))))
-    (valN_lit _ _ _ _) (by have := Nat.one_le_two_pow (n := d); omega)
+    (evalF_lit_any _ _ _ _) (by have := Nat.one_le_two_pow (n := d); omega)
 
 /-! #### The requires, both ways -/
 
@@ -245,7 +245,7 @@ theorem uq_geomN (F : Nat) (c : Ctx) {ctrlN : String}
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu c' s x hs
-  have hsl := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) h2
+  have hsl := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) h2
   have hW : toN (SExpr.evalF newDefs (F + 1) c (.var "W")) = W :=
     valN_toN (v _ _ _ (hc.get "W" W) _)
   have pw : ∀ (c' : Ctx) (m : String) (i : Nat),
@@ -266,11 +266,11 @@ theorem uq_geomN (F : Nat) (c : Ctx) {ctrlN : String}
     unfold UQName at hN
     rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       rcases hs with rfl | rfl | rfl <;> simp_all
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) h1, hsl,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) h1, hsl,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) h3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
       (v _ _ _ (hc.get "d" d) _)) (v _ _ _ (hc.get "ancBase" anc) _) h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ancBase" anc) _)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ancBase" anc) _)
       (v _ _ _ (hc.get "d" d) _)) (v _ _ _ (hc.get ctrlN ctl) _) h5,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get ctrlN ctl) _) (v _ _ _ (hc.get "cb" cb) _) h6,
     ?_, ?_, ?_, ?_, ?_,
@@ -292,7 +292,7 @@ theorem uq_geomN (F : Nat) (c : Ctx) {ctrlN : String}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h8 m (by rw [hW]; exact hm) j (by rw [valN_toN (v _ _ _ (hcm.get "d" d) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := hb _ "m" hc (by simp) (m : ℂ)
     have hcj := hb _ "j" hcm (by simp) (j : ℂ)
@@ -300,7 +300,7 @@ theorem uq_geomN (F : Nat) (c : Ctx) {ctrlN : String}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h9 m (by rw [hW]; exact hm) j (by rw [valN_toN (v _ _ _ (hcm.get "d" d) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "ancBase" anc) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "ancBase" anc) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := hb _ "m" hc (by simp) (m : ℂ)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "m" m hcm (lookupVar_withVar_shadows _ _ _))
@@ -337,12 +337,12 @@ theorem uq_reqN (F : Nat) (c : Ctx) {ctrlN : String}
     unfold UQName at hN
     rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       rcases hs with rfl | rfl | rfl <;> simp_all
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) G.hW,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) G.hsl,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) G.hps,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) G.hW,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) G.hsl,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) G.hps,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
       (v _ _ _ (hc.get "d" d) _)) (v _ _ _ (hc.get "ancBase" anc) _) G.hab,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ancBase" anc) _)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ancBase" anc) _)
       (v _ _ _ (hc.get "d" d) _)) (v _ _ _ (hc.get ctrlN ctl) _) G.hac,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get ctrlN ctl) _) (v _ _ _ (hc.get "cb" cb) _) G.hcc,
     ?_, ?_, ?_, ?_, ?_,
@@ -365,7 +365,7 @@ theorem uq_reqN (F : Nat) (c : Ctx) {ctrlN : String}
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" m hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (G.hadr m hm j hj)
   · intro m hm j hj
     rw [hW] at hm
@@ -375,7 +375,7 @@ theorem uq_reqN (F : Nat) (c : Ctx) {ctrlN : String}
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (pw _ "m" m hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "ancBase" anc) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "ancBase" anc) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (G.hanc m hm j hj)
   · intro m hm
     rw [hW] at hm

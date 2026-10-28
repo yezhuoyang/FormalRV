@@ -55,8 +55,6 @@ means unfolding TWO nested defines.  Nothing new is proved here: the `Σ` walk i
 `QParamEval.evalF_sum_nat`, the summand is `QParamEval.evalF_bit_any`, and the `.app` step is
 `QParamEval.evalF_app_any`.  This section is only the composition, done once for both rows. -/
 
-theorem toN_natCast (m : Nat) : toN ((m : ℕ) : ℂ) = m := by simp [toN]
-
 /-- **`popc(A, B)` IS `popcN`.**  Stated at ABSTRACT argument expressions `A`/`B`, so both
     `popc(bits, N)` and `popc(bits, cst)` are instances and neither row re-derives it.
     Fuel `F + 2`: one `.app` for `popc`, one for the `bit` it calls. -/

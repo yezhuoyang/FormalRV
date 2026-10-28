@@ -31,7 +31,7 @@ open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
-open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire condNotCom alloc_condNot_eq)
+open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire alloc_condNot_eq)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving)
 open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
 open scoped Matrix ComplexOrder
@@ -459,7 +459,7 @@ theorem idealAs_of_allocated {ae : ArrEnv} {env : VarEnv} :
       obtain ⟨w, A, hw, hA, e⟩ := FormalRV.QParamSpecPPM.AllocatedNormalization.condNot_inv h
       obtain ⟨hk, ob⟩ := progOKB_condNot hok hw
       obtain ⟨A', iA, eA⟩ := idealAs_of_allocated b cfg s s' A hA ob
-      exact ⟨condNotCom (w.eval env ae) A', .condNot hw hk iA,
+      exact ⟨FormalRV.QParamPPM.CczTeleport.condNotCom (w.eval env ae) A', .condNot hw hk iA,
         fun ρ ↦ by rw [e ρ]; simp only [c_eval_condNotCom, c_eval_meas, eA]⟩
   | .embed o b, cfg, s, s', C, h, hok => by
       rw [progOKB_embed] at hok

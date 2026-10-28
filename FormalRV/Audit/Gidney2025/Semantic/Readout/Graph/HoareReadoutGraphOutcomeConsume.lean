@@ -49,7 +49,7 @@ theorem uniform (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
       (c_eval C (inputState v a b))).re = 1 / (2 : ℝ) ^ v "W" := by
   have hc' := reading_values c v hc m.val a b
   have hm : m.val < toN (SExpr.evalF defs (F + 2) c bound) := by
-    rw [bound, valN_toN (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    rw [bound, valN_toN (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (var_value _ _ v hc _ (by simp [names])))]
     exact m.isLt
   rw [ReadoutGraphSourceCheck.binders] at rows
@@ -68,7 +68,7 @@ theorem uniform (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   have vm := valN_toN (var_value (F + 2) _ _ hc' "mr" (by simp [names]))
   have vp : SExpr.evalF defs (F + 2) (reading c m.val a b) bound =
       ((2 ^ v "W" : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (var_value _ _ _ hc' _ (by simp [names]))
   unfold specOutcomes at ho
   rw [ReadoutGraphSourceCheck.outcome] at ho

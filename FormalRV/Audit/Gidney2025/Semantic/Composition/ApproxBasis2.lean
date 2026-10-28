@@ -50,7 +50,7 @@ theorem aout_basis (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
     obtain ⟨G', hG⟩ : ∃ G', FL = G' + 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 :=
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + u "w4" + 21), by omega⟩
     rw [hG]
-    exact valN_toN (valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "s"))
+    exact valN_toN (valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "s"))
       (HoareContributionValues.approxResidue_app_value (u "P") G' cx (.var "P") (.var "y")
         (u "P") (u "mx") (u "D") (u "w1") (u "W1") (u "W4") (u "w4") x.2.1 TB hT
         (u "modN") (u "shT") (hvv "modN" (by decide))
@@ -74,10 +74,10 @@ theorem aout_basis (hF : 2 * u "P" + u "W1" + u "w1" + u "w4" + 21 ≤ FL)
   have ecw := ecwa_out FL hFL c u hu hD hcl ha x
   have vr (s : String) (h : s ∉ ["z", "y", "s"]) :
       SExpr.evalF gDefs FL cx (.var s) = (u s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'
   have w3 := wires_range_q gDefs FL cx _ _ _ _ eM' (vr "dlogBase" (by decide))

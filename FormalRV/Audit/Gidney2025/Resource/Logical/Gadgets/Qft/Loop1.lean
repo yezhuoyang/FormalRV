@@ -77,7 +77,7 @@ theorem toffLk_app_value (F : Nat) (c : Ctx) (AE : SExpr) (av : Nat)
   have hva : c1.lookupVar "a" = ((av : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hA]
   exact evalF_sub_nat gDefs F c1 _ _ (2 ^ av - av) 1 (by omega)
     (evalF_sub_nat gDefs F c1 _ _ (2 ^ av) av (by omega)
-      (evalF_pow_nat gDefs F c1 _ _ 2 av (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hva]))
+      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs F c1 _ _ 2 av (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hva]))
       (by rw [evalF_var_any, hva]))
     (evalF_lit_any _ _ _ _)
 
@@ -119,7 +119,7 @@ theorem cliffLk_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat
           (evalF_mul_nat gDefs (F + 2) c2 _ _ 5 (2 ^ av - av - 1) (evalF_lit_any _ _ _ _)
             (evalF_sub_nat gDefs (F + 2) c2 _ _ (2 ^ av - av) 1 (by omega)
               (evalF_sub_nat gDefs (F + 2) c2 _ _ (2 ^ av) av (by omega)
-                (evalF_pow_nat gDefs (F + 2) c2 _ _ 2 av (evalF_lit_any _ _ _ _)
+                (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c2 _ _ 2 av (evalF_lit_any _ _ _ _)
                   (by rw [evalF_var_any, hvk]))
                 (by rw [evalF_var_any, hvk]))
               (evalF_lit_any _ _ _ _)))
@@ -572,7 +572,7 @@ theorem cliffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 2 ≤ D)
   refine Eq.trans (evalF_app_sum_nat gDefs 63 c0 "cliffL1" "cliffL1" _ d "j" _ _
     W1 (fun j => (l1Trip w1 m D tv tb j).cliff) hfind hbody ?_ ?_) rfl
   · rw [← hc1, evalF_var_any, hW]
-    exact toN_of_natCast _
+    exact toN_natCast _
   · intro i hi
     have hlt : i * w1 ≤ m := l1_trip_lt W1 w1 m i hm2 hi
     set c2 : Ctx := c1.withVar "j" ((i : ℕ) : ℂ) with hc2
@@ -607,7 +607,7 @@ theorem cliffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 2 ≤ D)
                 (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2])
                 (evalF_add_nat gDefs 62 c2 _ _ tv (i * 2 ^ w1) (by rw [evalF_var_any, ht2])
                   (evalF_mul_nat gDefs 62 c2 _ _ i (2 ^ w1) (by rw [evalF_var_any, hj2])
-                    (evalF_pow_nat gDefs 62 c2 _ _ 2 w1 (evalF_lit_any _ _ _ _)
+                    (FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c2 _ _ 2 w1 (evalF_lit_any _ _ _ _)
                       (by rw [evalF_var_any, hw2]))))))
             (cliffAdd_app_value 62 c2 _ D (by rw [evalF_var_any, hD2]) (by omega)))
           (evalF_mul_nat gDefs 63 c2 _ _ 2 D (evalF_lit_any _ _ _ _)
@@ -616,7 +616,7 @@ theorem cliffL1_evalF (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 2 ≤ D)
           (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2])
           (evalF_add_nat gDefs 62 c2 _ _ tv (i * 2 ^ w1) (by rw [evalF_var_any, ht2])
             (evalF_mul_nat gDefs 62 c2 _ _ i (2 ^ w1) (by rw [evalF_var_any, hj2])
-              (evalF_pow_nat gDefs 62 c2 _ _ 2 w1 (evalF_lit_any _ _ _ _)
+              (FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c2 _ _ 2 w1 (evalF_lit_any _ _ _ _)
                 (by rw [evalF_var_any, hw2])))))]
     congr 1
 

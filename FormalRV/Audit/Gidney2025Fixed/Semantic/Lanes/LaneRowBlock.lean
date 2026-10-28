@@ -164,7 +164,7 @@ theorem row_pgeo : PGeo u := by
   have VC (s : String) (f : Nat) := valN_var gDefs f c s (u s) (hu s)
   have h1 := pFuel_pos F u
   exact lane_pgeo u (lane_facts (pFuel F u) h1 c u hu hr)
-    (le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 1) (mt_at _ h1 c u (hu "modN") (hu "shT"))
+    (le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 1) (mt_at _ h1 c u (hu "modN") (hu "shT"))
       (holds_conj _ _ _ 59 _ hr))
     (le_of_holds _ _ _ _ _ _ _ (mt_at _ h1 c u (hu "modN") (hu "shT")) (VC "trunc" _)
       (holds_conj _ _ _ 60 _ hr))

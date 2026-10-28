@@ -40,9 +40,9 @@ theorem windows_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [fields, windows, width, List.foldr, SProp'.holds] at htop ⊢
     tauto
   have hg : 0 < v "gSep" := lt_of_holds _ _ _ _ _ _ _
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "gSep")) hf.1
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "gSep")) hf.1
   have hw : 0 < v "wMul" := lt_of_holds _ _ _ _ _ _ _
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "wMul")) hf.2.1
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "wMul")) hf.2.1
   have ww := HoareModExpScalars.window_value F c v hv hg hw
   change SExpr.evalF cxDefs (F + 5) c windows = _ at ww
   have vv (f : Nat) (name : String) := valN_var cxDefs f c name (v name) (hv name)
@@ -76,15 +76,15 @@ theorem fit_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [fitField, width, SProp'.holds] at htop ⊢
     tauto
   have hg : 0 < v "gSep" := lt_of_holds _ _ _ _ _ _ _
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "gSep")) hf.1
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "gSep")) hf.1
   have vv (f : Nat) (name : String) := valN_var cxDefs f c name (v name) (hv name)
   have wr := ResourceProof.regWidth_value_at (F + 2) c _ _ _ _ _ _
     (vv _ "bits") (vv _ "gSep") (vv _ "pieceLen") (by omega)
   change SExpr.evalF cxDefs (F + 5) c width = _ at wr
   exact le_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul")) (valN_lit _ _ _ _)))
-    (valN_lit _ _ _ _) Nat.one_le_two_pow) wr hf.2
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul")) (evalF_lit_any _ _ _ _)))
+    (evalF_lit_any _ _ _ _) Nat.one_le_two_pow) wr hf.2
 
 #verify_clean windows_of_top
 #verify_clean fit_of_top

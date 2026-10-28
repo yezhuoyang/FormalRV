@@ -60,7 +60,6 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
-open FormalRV.QParamSpec.BasisRail (toN_cast)
 open FormalRV.Audit.GidneyEkera2021.Compilation (zeroCtx success_probability_fault readBound
   row_clauses)
 
@@ -143,7 +142,7 @@ theorem printed_budget_at_point (fuel : Nat) (c : Ctx)
     (SExpr.evalF de fuel c readBound).re ≤ 3029 * (3 * (29 / 10 ^ 9 + 1 / 2 ^ 28)) := by
   have hne : toN (SExpr.evalF de fuel c (.add (.var "ehL") (.var "nA"))) = 3029 := by
     rw [evalF_add_nat _ _ _ _ _ 1003 2026 (by rw [evalF_var_any, hL]) (by rw [evalF_var_any, hA]),
-      toN_cast]
+      toN_natCast]
   have h := bitBound_le_cert de fuel c (.add (.var "ehL") (.var "nA")) 3029 2026 hne hA hsynEq
   exact_mod_cast h
 

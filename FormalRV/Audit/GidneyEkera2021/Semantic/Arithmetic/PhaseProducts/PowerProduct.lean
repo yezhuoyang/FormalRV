@@ -149,10 +149,10 @@ theorem ge_ppFactor_value (F : Nat) (c : Ctx) (a S j : Nat)
       = ((bitN S j : Nat) : ℂ) := bit_value_gen geDefs ge_bit_lookup F c _ _ S j hS hj
   have hba : SExpr.evalF geDefs (F + 1) c (SExpr.app "bit" [.var "a", .var "j"])
       = ((bitN a j : Nat) : ℂ) := bit_value_gen geDefs ge_bit_lookup F c _ _ a j ha hj
-  refine valN_add geDefs (F + 1) c _ _ (1 - bitN S j) (bitN S j * bitN a j) ?_ ?_
-  · exact valN_sub geDefs (F + 1) c _ _ 1 (bitN S j) (valN_lit _ _ _ _) hbS
+  refine evalF_add_nat geDefs (F + 1) c _ _ (1 - bitN S j) (bitN S j * bitN a j) ?_ ?_
+  · exact valN_sub geDefs (F + 1) c _ _ 1 (bitN S j) (evalF_lit_any _ _ _ _) hbS
       (by have := bitN_lt_two S j; omega)
-  · exact valN_mul geDefs (F + 1) c _ _ _ _ hbS hba
+  · exact evalF_mul_nat geDefs (F + 1) c _ _ _ _ hbS hba
 
 /-- **`ppSpec(k, a, S)` IS `ppProd a S k`** — the `Π` arm, `bit`, and the ℕ-subtraction
 side condition, all discharged.  `valN_sub`'s `hle` is where `bitN ≤ 1` is spent: ℂ subtraction

@@ -46,10 +46,10 @@ theorem offset_value (F : Nat) (c : Ctx) (v : String → Nat)
   cases loop with
   | false => exact valN_var _ _ _ _ _ (hv "tOff")
   | true =>
-    exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "tOff"))
-      (valN_mul _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "j")) (valN_lit _ _ _ _))
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "w4"))))
+    exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "tOff"))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "j")) (evalF_lit_any _ _ _ _))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "w4"))))
 
 def lookupOffset (loop cmp : Bool) : SExpr := if cmp then
   .add (offsetExpr loop) (.pow (.lit 2) (.var "w4")) else offsetExpr loop
@@ -96,7 +96,7 @@ theorem lookup_iff (F : Nat) (c : Ctx) (v : String → Nat)
     (hM : v "modN" / 2 ^ v "shT" ≤ v "trunc") (htl : v "trunc" ≤ 2 ^ v "f") :
     SProp'.holds gDefs (fuel F v) c (lookupLaw loop cmp) ↔ LookupNumeric T loop cmp v tanf := by
   rw [lookupLaw, allLt_iff _ _ _ _ _ (2 ^ v "w4")
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "w4")))]
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "w4")))]
   apply forall_congr'
   intro addr
   apply forall_congr'
@@ -122,8 +122,8 @@ theorem lookup_iff (F : Nat) (c : Ctx) (v : String → Nat)
   | true =>
     have vo' (fl : Nat) : SExpr.evalF gDefs fl cc (lookupOffset loop true) =
         ((offset loop v + 2 ^ v "w4" : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (vo fl)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv fl "w4" (by decide)))
+      evalF_add_nat _ _ _ _ _ _ _ (vo fl)
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv fl "w4" (by decide)))
     exact comparison_cmp_iff F cc _ _ _ _ _ _ _ tanf ht _ vo'
       (fun fl ↦ vv fl "w4" (by decide)) (fun fl ↦ vv fl "f" (by decide))
       (fun fl ↦ vv fl "trunc" (by decide)) (fun fl ↦ vv fl "i" (by decide))
@@ -149,14 +149,14 @@ theorem vent_iff (F : Nat) (c : Ctx) (v : String → Nat)
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) :
     SProp'.holds gDefs (F + 1) c (ventLaw loop) ↔ VentNumeric loop v tanf tb := by
-  rw [ventLaw, allLt_iff _ _ _ _ _ 2 (valN_lit _ _ _ _)]
+  rw [ventLaw, allLt_iff _ _ _ _ _ 2 (evalF_lit_any _ _ _ _)]
   apply forall_congr'; intro k
   apply forall_congr'; intro hk
   let ck := c.withVar "cube" (k : ℂ)
   let vk := bindValues v "cube" k
   have hvk := bind_values c v hv "cube" k
   rw [allLt_iff _ _ _ _ _ (v "f" + 1)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvk "f")) (valN_lit _ _ _ _))]
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvk "f")) (evalF_lit_any _ _ _ _))]
   apply forall_congr'; intro b
   apply forall_congr'; intro hbit
   let cb := ck.withVar "b" (b : ℂ)
@@ -164,9 +164,9 @@ theorem vent_iff (F : Nat) (c : Ctx) (v : String → Nat)
   have hvb := bind_values ck vk hvk "b" b
   have vhalf : SExpr.evalF gDefs (F + 1) cb HoareLoop4TableLaws.halfExpr =
       ((v "w4" / 2 : Nat) : ℂ) := valN_fdiv _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (hvb "w4")) (valN_lit _ _ _ _) (by decide)
+    (valN_var _ _ _ _ _ (hvb "w4")) (evalF_lit_any _ _ _ _) (by decide)
   rw [allLt_iff _ _ _ _ _ (2 ^ (v "w4" / 2))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vhalf)]
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vhalf)]
   apply forall_congr'; intro lo
   apply forall_congr'; intro hlo
   let cl := cb.withVar "mL" (lo : ℂ)
@@ -175,10 +175,10 @@ theorem vent_iff (F : Nat) (c : Ctx) (v : String → Nat)
   have vrest : SExpr.evalF gDefs (F + 1) cl HoareLoop4TableLaws.restExpr =
       ((v "w4" - v "w4" / 2 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ (hvl "w4"))
-    (valN_fdiv _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvl "w4")) (valN_lit _ _ _ _)
+    (valN_fdiv _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvl "w4")) (evalF_lit_any _ _ _ _)
       (by decide)) (Nat.div_le_self _ _)
   rw [allLt_iff _ _ _ _ _ (2 ^ (v "w4" - v "w4" / 2))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vrest)]
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vrest)]
   apply forall_congr'; intro hi
   apply forall_congr'; intro hhi
   let cc := cl.withVar "mH" (hi : ℂ)
@@ -189,8 +189,8 @@ theorem vent_iff (F : Nat) (c : Ctx) (v : String → Nat)
     cases loop <;> exact he
   have vcu : SExpr.evalF gDefs F cc (cubeExpr loop) =
       ((offset loop v + k * 2 ^ v "w4" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ vo (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvc "cube"))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hvc "w4"))))
+    evalF_add_nat _ _ _ _ _ _ _ vo (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvc "cube"))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hvc "w4"))))
   exact vent_atom_iff F cc _ _ _ _ _ tanf tb ht hb _ vcu
     (valN_var _ _ _ _ _ (hvc "w4")) (valN_var _ _ _ _ _ (hvc "b"))
     (valN_var _ _ _ _ _ (hvc "mL")) (valN_var _ _ _ _ _ (hvc "mH"))

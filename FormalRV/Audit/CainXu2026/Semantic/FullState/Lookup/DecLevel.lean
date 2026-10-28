@@ -233,28 +233,28 @@ variable {dim j fB cB : Nat}
 
 theorem lvM_value (fu : Nat) (cc : Ctx) (h : Binds cc (lvBinds dim j fB cB)) :
     SExpr.evalF newDefs fu cc lvM = ((2 ^ j : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (h.get "j" j))
+  valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (h.get "j" j))
 
 theorem lvM2_value (fu : Nat) (cc : Ctx) (h : Binds cc (lvBinds dim j fB cB)) :
     SExpr.evalF newDefs fu cc lvM2 = ((2 ^ (j + 1) : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 (j + 1) (valN_lit _ _ _ _)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "j" j)) (valN_lit _ _ _ _))
+  valN_pow _ _ _ _ _ 2 (j + 1) (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "j" j)) (evalF_lit_any _ _ _ _))
 
 theorem lvCopE_value (fu : Nat) (cc : Ctx) (h : Binds cc (lvBinds dim j fB cB)) :
     SExpr.evalF newDefs fu cc lvCopE = ((cB + 2 ^ j - 1 : Nat) : ℂ) :=
-  valN_sub _ _ _ _ _ (cB + 2 ^ j) 1 (valN_add _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (h.get "cBase" cB)) (lvM_value fu cc h)) (valN_lit _ _ _ _)
+  valN_sub _ _ _ _ _ (cB + 2 ^ j) 1 (evalF_add_nat _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ (h.get "cBase" cB)) (lvM_value fu cc h)) (evalF_lit_any _ _ _ _)
     (by have := Nat.two_pow_pos j; omega)
 
 theorem lvOnesE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j fB cB))
     (hz : cc.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc lvOnesE =
       ((bitN z (cB + 2 ^ j - 1) * (2 ^ 2 ^ j - 1) : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _
+  evalF_mul_nat _ _ _ _ _ _ _
     (bit_value_gen newDefs new_bit_lookup F cc _ _ z (cB + 2 ^ j - 1) (valN_var _ _ _ _ _ hz)
       (lvCopE_value F cc h))
-    (valN_sub _ _ _ _ _ (2 ^ 2 ^ j) 1 (valN_pow _ _ _ _ _ 2 (2 ^ j) (valN_lit _ _ _ _)
-      (lvM_value _ cc h)) (valN_lit _ _ _ _) Nat.one_le_two_pow)
+    (valN_sub _ _ _ _ _ (2 ^ 2 ^ j) 1 (valN_pow _ _ _ _ _ 2 (2 ^ j) (evalF_lit_any _ _ _ _)
+      (lvM_value _ cc h)) (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem lvPreE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j fB cB))
     (hz : cc.lookupVar "z" = (z : ℂ)) :
@@ -262,8 +262,8 @@ theorem lvPreE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j
   setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ _ (cB + 2 ^ j - 1) (2 ^ j) _
     (setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ z (fB + 2 ^ j) (2 ^ j) 0
       (valN_var _ _ _ _ _ hz)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "fBase" fB)) (lvM_value _ cc h))
-      (lvM_value _ cc h) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "fBase" fB)) (lvM_value _ cc h))
+      (lvM_value _ cc h) (evalF_lit_any _ _ _ _))
     (lvCopE_value _ cc h) (lvM_value _ cc h) (lvOnesE_value (F + 1) cc h hz)
 
 theorem lvQE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j fB cB))
@@ -272,11 +272,11 @@ theorem lvQE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j f
   setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ _ (cB + 2 ^ j - 1) (2 ^ j) _
     (setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ z fB (2 ^ (j + 1)) _
       (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ (h.get "fBase" fB)) (lvM2_value _ cc h)
-      (valN_mul _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _
         (getReg_value newDefs new_getReg_lookup F cc _ _ _ z fB (2 ^ j) (valN_var _ _ _ _ _ hz)
           (valN_var _ _ _ _ _ (h.get "fBase" fB)) (lvM_value _ cc h))
-        (valN_pow _ _ _ _ _ 2 (2 ^ j * bitN z (cB + 2 ^ j - 1)) (valN_lit _ _ _ _)
-          (valN_mul _ _ _ _ _ _ _ (lvM_value _ cc h)
+        (valN_pow _ _ _ _ _ 2 (2 ^ j * bitN z (cB + 2 ^ j - 1)) (evalF_lit_any _ _ _ _)
+          (evalF_mul_nat _ _ _ _ _ _ _ (lvM_value _ cc h)
             (bit_value_gen newDefs new_bit_lookup F cc _ _ z (cB + 2 ^ j - 1)
               (valN_var _ _ _ _ _ hz) (lvCopE_value F cc h))))))
     (lvCopE_value _ cc h) (lvM_value _ cc h) (lvOnesE_value (F + 1) cc h hz)
@@ -286,10 +286,10 @@ theorem lvQE_value (F : Nat) (cc : Ctx) {z : Nat} (h : Binds cc (lvBinds dim j f
 theorem lv_geom (fu : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j fB cB))
     (hr : SProp'.holds newDefs fu c lvReqE) : LVGeom dim j fB cB := by
   obtain ⟨h1, h2, h3⟩ := hr
-  have vf := valN_add newDefs fu c _ _ _ _ (valN_var _ _ _ _ _ (hc.get "fBase" fB))
+  have vf := evalF_add_nat newDefs fu c _ _ _ _ (valN_var _ _ _ _ _ (hc.get "fBase" fB))
     (lvM2_value fu c hc)
-  have vc := valN_sub newDefs fu c _ _ (cB + 2 ^ (j + 1)) 1 (valN_add _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (hc.get "cBase" cB)) (lvM2_value fu c hc)) (valN_lit _ _ _ _)
+  have vc := valN_sub newDefs fu c _ _ (cB + 2 ^ (j + 1)) 1 (evalF_add_nat _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ (hc.get "cBase" cB)) (lvM2_value fu c hc)) (evalF_lit_any _ _ _ _)
     (by have := Nat.two_pow_pos (j + 1); omega)
   exact ⟨h1.imp (le_of_holds _ _ _ _ _ _ _ vf (lvCopE_value fu c hc))
       (le_of_holds _ _ _ _ _ _ _ vc (valN_var _ _ _ _ _ (hc.get "fBase" fB))),
@@ -298,10 +298,10 @@ theorem lv_geom (fu : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j fB cB))
 
 theorem lv_req (fu : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j fB cB))
     (G : LVGeom dim j fB cB) : SProp'.holds newDefs fu c lvReqE := by
-  have vf := valN_add newDefs fu c _ _ _ _ (valN_var _ _ _ _ _ (hc.get "fBase" fB))
+  have vf := evalF_add_nat newDefs fu c _ _ _ _ (valN_var _ _ _ _ _ (hc.get "fBase" fB))
     (lvM2_value fu c hc)
-  have vc := valN_sub newDefs fu c _ _ (cB + 2 ^ (j + 1)) 1 (valN_add _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (hc.get "cBase" cB)) (lvM2_value fu c hc)) (valN_lit _ _ _ _)
+  have vc := valN_sub newDefs fu c _ _ (cB + 2 ^ (j + 1)) 1 (evalF_add_nat _ _ _ _ _ _ _
+    (valN_var _ _ _ _ _ (hc.get "cBase" cB)) (lvM2_value fu c hc)) (evalF_lit_any _ _ _ _)
     (by have := Nat.two_pow_pos (j + 1); omega)
   exact ⟨G.hsep.imp (holds_le _ _ _ _ _ _ _ vf (lvCopE_value fu c hc))
       (holds_le _ _ _ _ _ _ _ vc (valN_var _ _ _ _ _ (hc.get "fBase" fB))),

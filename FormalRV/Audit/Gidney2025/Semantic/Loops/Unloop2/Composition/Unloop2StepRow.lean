@@ -41,8 +41,7 @@ open FormalRV.Framework
 open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer)
 open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
 open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.BasisRail (pureOf gateCom strideWires writeBits_stride_at
-  writeBits_stride_off valN_var valN_add valN_mul valN_lit valN_toN writer_proj_support)
+open FormalRV.QParamSpec.BasisRail (pureOf gateCom strideWires writeBits_stride_at writeBits_stride_off valN_var valN_toN writer_proj_support)
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_comp Frames Frames_mono
   Frames_comp Frames_shiftMap Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst
   vCas vFwd vMFirst vRevSeg)

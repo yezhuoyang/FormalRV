@@ -550,14 +550,14 @@ theorem ctrlAdd_avoids (Ly : AddLay dim zB cB nL ctl r0) {w : Nat} (hwz : w < zB
     · exact .cskip
   · unfold revC ctlTog2
     refine .useq (ComAvoids_CNOT (by omega) (by omega)) (.useq (hT _ (by omega) (by omega))
-      (.useq (ComAvoids_H (by omega)) (.useq (ComAvoids_writeCell (by omega) (by omega))
+      (.useq (ComAvoids_H (by omega)) (.useq (FormalRV.QParamSpec.Hoare.ComAvoids.writeCell _ _ _ (by omega) (by omega))
         (.useq (.meas _ (by omega) (.useq (ComAvoids_czCom (by omega) (by omega))
           (ComAvoids_X (by omega))) .cskip) ?_))))
     split
     · exact .useq (ComAvoids_CNOT hwctl (by omega)) (ComAvoids_CNOT hwctl (by omega))
     · exact .cskip
   · unfold finC; split
-    · exact .useq (ComAvoids_H (by omega)) (.useq (ComAvoids_writeCell (by omega) (by omega))
+    · exact .useq (ComAvoids_H (by omega)) (.useq (FormalRV.QParamSpec.Hoare.ComAvoids.writeCell _ _ _ (by omega) (by omega))
         (.useq (.meas _ (by omega) (.useq (ComAvoids_czCom hwctl (by omega)) (ComAvoids_X (by omega)))
           .cskip) (ComAvoids_CNOT hwctl (by omega))))
     · exact .cskip

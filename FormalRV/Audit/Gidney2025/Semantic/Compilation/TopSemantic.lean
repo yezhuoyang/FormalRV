@@ -63,7 +63,7 @@ theorem top_semantic_of_outcomes_at (CA : BaseCom (u "dim")) (I2 : StartInv T u 
   -- the input is the all-zero state
   have hrange : Band.wires gDefs (topFuel F u) c (.range .q (.lit 0) (.var "dim")) =
       List.range (u "dim") := by
-    rw [wires_range_q _ _ _ _ _ 0 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")),
+    rw [wires_range_q _ _ _ _ _ 0 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")),
       Nat.sub_zero, strideWires_zero_one]
   have hAs : AssertionHolds gDefs (topFuel F u) c (u "dim") trow.assumes ρ := hpre.1
   have hρ' : bandProj (u "dim") (List.range (u "dim")) (fun _ ↦ false) * ρ *

@@ -170,7 +170,7 @@ theorem addback_after_readout_mixture (F : Nat) (c : Ctx) (v : String → Nat) (
     intro r hrange amp hreq
     have rlt : r < 2 := by
       change r < toN (SExpr.evalF ResourceProof.gDefs (F + 1) c (.lit 2)) at hrange
-      rwa [valN_toN (valN_lit ResourceProof.gDefs (F + 1) c 2)] at hrange
+      rwa [valN_toN (evalF_lit_any ResourceProof.gDefs (F + 1) c 2)] at hrange
     exact HoareModAddBackSource.at_from_child F _ _
       (HoareModAddBackDelta.reading_values c (addbackValues v) amp r hc) hr rlt hreq
       (callees ⟨r, rlt⟩ amp)

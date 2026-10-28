@@ -83,7 +83,7 @@ theorem pauli_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : 
     ppmSpecSat pauliSpec de fuel [] 8 aenv ab mb ma pauliQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)
   refine ⟨_, Com.embedU (BaseUCom.X 0), pauli_lowers aenv dim env ab mb ma, BaseCom.c_cskip_useq _, ?_⟩
-  refine specTriple_congr_fields pauli_columns.1.symm pauli_columns.2.2.1.symm
+  refine specTriple_of_fields _ _ _ _ _ _ _ pauli_columns.1.symm pauli_columns.2.2.1.symm
     pauli_columns.2.2.2.symm (pauli_correct de fuel _ dim ?_)
   exact pauli_pre_gives_dim_pos de fuel dim _
     (pre_congr_fields pauli_columns.1.symm pauli_columns.2.1.symm hpre)

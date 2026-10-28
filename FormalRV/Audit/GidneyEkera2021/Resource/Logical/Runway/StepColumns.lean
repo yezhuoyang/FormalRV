@@ -65,7 +65,7 @@ theorem app_lin_value (nm : String) (k : Nat)
   rw [evalF_app_any ResourceProof.geDefs F c nm nm _ _ hlk]
   simp only [List.map_cons, List.map_nil, hA, List.zip_cons_cons, List.zip_nil_right,
     List.cons_append, List.nil_append]
-  exact valN_mul _ _ _ _ _ k a (valN_lit _ _ _ _) (valN_var _ _ _ "n" a rfl)
+  exact evalF_mul_nat _ _ _ _ _ k a (evalF_lit_any _ _ _ _) (valN_var _ _ _ "n" a rfl)
 
 theorem res_toffRelocAdder_lookup : ResourceProof.geDefs.find? (fun p => p.1 == "toffRelocAdder") =
     some ("toffRelocAdder", { params := ["n"], body := .mul (.lit 2) (.var "n") }) := rfl
@@ -159,14 +159,14 @@ theorem geSubRunway_R_count_parsed (dim n cm : Nat) :
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ 7 (2 * n) (valN_lit _ _ _ _) ht]; simp only [subRwCost]; congr 1
+      rw [evalF_mul_nat _ _ _ _ _ 7 (2 * n) (evalF_lit_any _ _ _ _) ht]; simp only [subRwCost]; congr 1
       ring)
   · exact toI_of_natCast_eq (by
-      rw [valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ 2 n (valN_lit _ _ _ _) (ln 64))
-        (valN_mul _ _ _ _ _ 2 cm (valN_lit _ _ _ _) (lc 64))) hc]; simp only [subRwCost])
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+      rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (ln 64))
+        (evalF_mul_nat _ _ _ _ _ 2 cm (evalF_lit_any _ _ _ _) (lc 64))) hc]; simp only [subRwCost])
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
 
 /-- the `geSubRunway` column: the elaborated call prices to the parsed `resource` -/
 theorem geSubRunway_R_count_parsed_holds (dim n cm : Nat) (env : VarEnv) (aenv : ArrEnv)
@@ -235,11 +235,11 @@ theorem geShiftUp_R_count_parsed (dim n : Nat) :
   rw [rsShift_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (ln 64))
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (ln 64))
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
 
 /-- the `geShiftUp` column -/
 theorem geShiftUp_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
@@ -410,7 +410,7 @@ theorem geFoldOne_R_count_parsed (dim cm : Nat) :
     rw [evalF_var_any]; simp [c, Ctx.lookupVar, ctxOf, natEnv]
   have l1 : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "cm") (.lit 1)) = ((cm + 1 : ℕ) :
       ℂ) :=
-    fun f ↦ valN_add _ _ _ _ _ _ _ (lc f) (valN_lit _ _ _ _)
+    fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (lc f) (evalF_lit_any _ _ _ _)
   have ht := app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup 63 c _ _ (l1 63)
   have hc := app_lin_value "cliffRelocAdder" 4 res_cliffRelocAdder_lookup 63 c _ _ (l1 63)
   intro key val hmem
@@ -419,12 +419,12 @@ theorem geFoldOne_R_count_parsed (dim cm : Nat) :
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ 7 _ (valN_lit _ _ _ _) ht]; simp only [fold1Cost]; congr 1; ring)
+      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [fold1Cost]; congr 1; ring)
   · exact toI_of_natCast_eq (by
-      rw [valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_lit _ _ _ 6)
-        (valN_mul _ _ _ _ _ 2 cm (valN_lit _ _ _ _) (lc 64))) hc]; simp only [fold1Cost])
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+      rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 6)
+        (evalF_mul_nat _ _ _ _ _ 2 cm (evalF_lit_any _ _ _ _) (lc 64))) hc]; simp only [fold1Cost])
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
 
 theorem geUnfoldOne_R_count_parsed (dim cm : Nat) :
     specCostOK rsUnfold1 ResourceProof.geDefs 64 (ctxOf rsUnfold1 dim [("cm", cm)]) (unfold1Cost
@@ -434,7 +434,7 @@ theorem geUnfoldOne_R_count_parsed (dim cm : Nat) :
     rw [evalF_var_any]; simp [c, Ctx.lookupVar, ctxOf, natEnv]
   have l1 : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "cm") (.lit 1)) = ((cm + 1 : ℕ) :
       ℂ) :=
-    fun f ↦ valN_add _ _ _ _ _ _ _ (lc f) (valN_lit _ _ _ _)
+    fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (lc f) (evalF_lit_any _ _ _ _)
   have ht := app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup 63 c _ _ (l1 63)
   have hc := app_lin_value "cliffRelocAdder" 4 res_cliffRelocAdder_lookup 63 c _ _ (l1 63)
   intro key val hmem
@@ -443,12 +443,12 @@ theorem geUnfoldOne_R_count_parsed (dim cm : Nat) :
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ 7 _ (valN_lit _ _ _ _) ht]; simp only [unfold1Cost]; congr 1; ring)
+      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [unfold1Cost]; congr 1; ring)
   · exact toI_of_natCast_eq (by
-      rw [valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_lit _ _ _ 8)
-        (valN_mul _ _ _ _ _ 4 cm (valN_lit _ _ _ _) (lc 64))) hc]; simp only [unfold1Cost])
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+      rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 8)
+        (evalF_mul_nat _ _ _ _ _ 4 cm (evalF_lit_any _ _ _ _) (lc 64))) hc]; simp only [unfold1Cost])
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
 
 /-- the `geFoldOne` column -/
 theorem geFoldOne_R_count_parsed_holds (dim cm : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)

@@ -70,8 +70,8 @@ theorem regWidth_value_any (F : Nat) (c : Ctx) (Be Ge Le : SExpr) (bits g L : Na
       unfold geCeilDivBody
       apply fdiv_zero_value
       simp [SExpr.evalF, Ctx.lookupVar]
-    exact (valN_mul _ _ _ _ _ 0 (L + 1) hpc
-      (valN_add _ _ _ _ _ L 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _))).trans (by simp)
+    exact (evalF_mul_nat _ _ _ _ _ 0 (L + 1) hpc
+      (evalF_add_nat _ _ _ _ _ L 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _))).trans (by simp)
   · exact slotWidth_value newDefs "regWidth" new_regWidth_lookup new_pieceCount_lookup
       new_ceilDiv_lookup F c Be Ge Le bits g L hB hG hL hg
 
@@ -144,9 +144,9 @@ theorem roRW_value (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
 theorem roAB_value (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
     (hc : Binds c (roBinds dim bits g L pb wb nM cb)) (hpw : pb ≤ wb) :
     SExpr.evalF newDefs F c roAB = (roA pb wb nM : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "pBase" pb))
-    (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "numMults" nM))
-      (valN_lit _ _ _ _) (by decide))
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "pBase" pb))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "numMults" nM))
+      (evalF_lit_any _ _ _ _) (by decide))
       (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "wBase" wb))
         (valN_var _ _ _ _ _ (hc.get "pBase" pb)) hpw))
 
@@ -156,7 +156,7 @@ theorem ro_P (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact setReg_value newDefs new_setReg_lookup (F + 4) _ _ _ _ _ z cb _ 0
     (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
-    (roRW_value (F + 1) _ h) (valN_lit _ _ _ _)
+    (roRW_value (F + 1) _ h) (evalF_lit_any _ _ _ _)
 
 theorem ro_Q (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
     (hc : Binds c (roBinds dim bits g L pb wb nM cb)) (hpw : pb ≤ wb) (z : Nat) :
@@ -178,12 +178,12 @@ theorem ro_geom (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
   have vw := roRW_value F c hc
   have v := fun (s : String) (x : Nat) (hm : (s, x) ∈ roBinds dim bits g L pb wb nM cb) ↦
     valN_var newDefs (F + 3) c _ _ (hc.get s x hm)
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vw h2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "pBase" pb (by simp)) vw)
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vw h2,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "pBase" pb (by simp)) vw)
       (v "wBase" wb (by simp)) h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "wBase" wb (by simp)) vw)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "wBase" wb (by simp)) vw)
       (v "cb" cb (by simp)) h7,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "cb" cb (by simp)) vw)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "cb" cb (by simp)) vw)
       (v "dim" dim (by simp)) h5⟩
 
 theorem ro_req (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
@@ -199,25 +199,25 @@ theorem ro_req (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
   have vw := roRW_value F c hc
   have v := fun (s : String) (x : Nat) (hm : (s, x) ∈ roBinds dim bits g L pb wb nM cb) ↦
     valN_var newDefs (F + 3) c _ _ (hc.get s x hm)
-  refine ⟨holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (v "bits" bits (by simp)) (v "gSep" g (by simp))) (by omega),
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vw hpos,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "pBase" pb (by simp)) vw)
+  refine ⟨holds_le _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (v "bits" bits (by simp)) (v "gSep" g (by simp))) (by omega),
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vw hpos,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "pBase" pb (by simp)) vw)
       (v "wBase" wb (by simp)) hpw,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "wBase" wb (by simp)) vw)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "wBase" wb (by simp)) vw)
       (v "dim" dim (by simp)) (by omega),
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "cb" cb (by simp)) vw)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "cb" cb (by simp)) vw)
       (v "dim" dim (by simp)) hfit, fun i hi j hj ↦ ?_,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "wBase" wb (by simp)) vw)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "wBase" wb (by simp)) vw)
       (v "cb" cb (by simp)) hwc⟩
   rw [valN_toN vw] at hi
   have hci := hc.bind "i" (by simp) (i : ℂ)
   rw [valN_toN (roRW_value F _ hci)] at hj
   have hcj := hci.bind "j" (by simp) (j : ℂ)
   exact holds_ne _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (roAB_value _ _ hcj (by omega))
+    (evalF_add_nat _ _ _ _ _ _ _ (roAB_value _ _ hcj (by omega))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))))
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (by omega)
 
 /-! ### The leaf's own sweep -/

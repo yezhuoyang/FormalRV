@@ -44,7 +44,7 @@ theorem modInv_app_value (F : Nat) (c : Ctx) (A P : SExpr) (a p : Nat)
   have vp : SExpr.evalF gDefs F cc (.var "p") = (p : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   exact powMod_app_value F cc _ _ _ a (p - 2) p va
-    (valN_sub _ _ _ _ _ _ _ vp (valN_lit _ _ _ _) (by omega)) vp hgt
+    (valN_sub _ _ _ _ _ _ _ vp (evalF_lit_any _ _ _ _) (by omega)) vp hgt
 
 def crtCoefficient (l p : Nat) : Nat := (l / p) * ((l / p) ^ (p - 2) % p)
 
@@ -66,7 +66,7 @@ theorem contribOf_app_value (F : Nat) (c : Ctx) (L P : SExpr) (l p : Nat)
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vdiv (f : Nat) : SExpr.evalF gDefs f cc (.fdiv (.var "LL") (.var "p")) =
       ((l / p : Nat) : ℂ) := valN_fdiv _ _ _ _ _ _ _ (vl f) (vp f) (by omega)
-  exact valN_mul _ _ _ _ _ _ _ (vdiv _)
+  exact evalF_mul_nat _ _ _ _ _ _ _ (vdiv _)
     (modInv_app_value F cc _ _ (l / p) p (vdiv _) (vp _) hgt)
 
 /-- At a modulus `≤ 1` the source's `modInv` is `0` (its `powMod` is). -/
@@ -244,10 +244,10 @@ theorem lookup4_app_value (F : Nat) (c : Ctx) (W I J A : SExpr) (w i j addr : Na
     (.app "pAt" [.var "i"]) (resProdN T P) (T.pr i) (vL (F + w))
     (pAt_app_value (F + w + 1) cc _ i (valN_var _ _ _ _ _ rfl) T.pr hT.1)
   have vpow := valN_pow gDefs (F + w + 4) cc (.lit 2) (.mul (.var "j") (.var "wW"))
-    2 (j * w) (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
-  have vx := valN_mul gDefs (F + w + 4) cc _ (.var "addr") _ addr
-    (valN_mul _ _ _ _ _ _ _ vc vpow) (valN_var _ _ _ _ _ rfl)
+    2 (j * w) (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+  have vx := evalF_mul_nat gDefs (F + w + 4) cc _ (.var "addr") _ addr
+    (evalF_mul_nat _ _ _ _ _ _ _ vc vpow) (valN_var _ _ _ _ _ rfl)
   have vl := valN_srcMod (F + w + 4) cc _ _ _ (resProdN T P) vx (vL (F + w + 1))
   have vn := valN_srcMod (F + w + 4) cc _ (.var "modN") _ N vl (valN_var _ _ _ _ _ cN)
   have vs := valN_shr gDefs (F + w + 4) cc _ (.var "shT") _ t vn (valN_var _ _ _ _ _ cT)
@@ -297,10 +297,10 @@ theorem accContrib_app_value (F : Nat) (c : Ctx) (I R : SExpr) (windows w i r : 
       simpa [cj, cc, Ctx.withVar, Ctx.lookupVar] using hN
     have jT : cj.lookupVar "shT" = (t : ℂ) := by
       simpa [cj, cc, Ctx.withVar, Ctx.lookupVar] using ht
-    have vm := valN_mul gDefs (F + w + 4) cj _ _ j w vj vw
+    have vm := evalF_mul_nat gDefs (F + w + 4) cj _ _ j w vj vw
     have vs := valN_shr gDefs (F + w + 4) cj _ _ r (j * w) vr vm
     have vp := valN_pow gDefs (F + w + 4) cj (.lit 2) (.var "w4")
-      2 w (valN_lit _ _ _ _) vw
+      2 w (evalF_lit_any _ _ _ _) vw
     exact lookup4_app_value F cj _ _ _ _ w i j _ T hT P N t jP jN jT vw vi vj
       (valN_mod _ _ _ _ _ _ _ vs vp (Nat.two_pow_pos w))
   simpa only [contributionValue, foldl_range_add_eq_sum] using
@@ -432,7 +432,7 @@ theorem prefix_at_fuel (fuel n y : Nat) (c : Ctx) (v : String → Nat)
     (v "P") (v "mx") (v "D") (v "w1") (v "W1") (v "W4") (v "w4") y T hT
     (v "modN") (v "shT") (hv "modN") (hv "shT")
     (hv "P") (hv "mx") (hv "D") (hv "w1") (hv "W1") (hv "W4") (hv "w4")
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
   rw [show fuel - prefixFuel v n + 2 * n + v "W1" + v "w1" + v "w4" + 21 = fuel by
     unfold prefixFuel at *; omega] at hval
   exact hval
@@ -449,7 +449,7 @@ theorem contribution_at_fuel (fuel i y : Nat) (c : Ctx) (v : String → Nat)
     (v "P") (v "mx") (v "D") (v "w1") (v "W1") (v "W4") (v "w4") y T hT
     (v "modN") (v "shT") (hv "modN") (hv "shT")
     (hv "P") (hv "mx") (hv "D") (hv "w1") (hv "W1") (hv "W4") (hv "w4")
-    (fun f ↦ valN_lit _ f _ _) (fun f ↦ valN_lit _ f _ _)
+    (fun f ↦ evalF_lit_any _ f _ _) (fun f ↦ evalF_lit_any _ f _ _)
   rw [show fuel - prefixFuel v i + 1 + 2 * i + v "W1" + v "w1" + v "w4" + 20 = fuel by
     unfold prefixFuel at *; omega] at hval
   exact hval

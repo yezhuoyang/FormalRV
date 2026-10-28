@@ -58,7 +58,7 @@ theorem blockAt_of_block (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     BlockAt ResourceProof.gU3SReq gDefs fuel (rowCtx c m g) dim C := by
   unfold Block at hB
   rw [HoareUnloop3StepCells.draft_binders] at hB
-  exact hB m (by rw [valN_toN (valN_lit gDefs fuel c 2)]; exact hm) g hr
+  exact hB m (by rw [valN_toN (evalF_lit_any gDefs fuel c 2)]; exact hm) g hr
 
 /-! ### The row's value maps do not read the saved reading's name -/
 

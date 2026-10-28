@@ -46,15 +46,6 @@ theorem applyNat_X_involution (q : Nat) (f : Nat → Bool) :
   show update (update f q (!(f q))) q (!((update f q (!(f q))) q)) = f
   rw [update_eq, Bool.not_not, update_idem, update_self]
 
-/-- `CX` is self-inverse (under `c ≠ t`): the control is preserved, so the target
-    is XOR-ed with the same control bit twice. -/
-theorem applyNat_CX_involution (c t : Nat) (h : c ≠ t) (f : Nat → Bool) :
-    Gate.applyNat (Gate.CX c t) (Gate.applyNat (Gate.CX c t) f) = f := by
-  show update (update f t (xor (f t) (f c))) t
-      (xor ((update f t (xor (f t) (f c))) t) ((update f t (xor (f t) (f c))) c)) = f
-  rw [update_eq, update_neq f t c (xor (f t) (f c)) h,
-      Bool.xor_assoc, Bool.xor_self, Bool.xor_false, update_idem, update_self]
-
 /-- `CCX` is self-inverse (under `a ≠ c`, `b ≠ c`): both controls are preserved, so
     the target is XOR-ed with `a && b` twice. -/
 theorem applyNat_CCX_involution (a b c : Nat) (hac : a ≠ c) (hbc : b ≠ c)

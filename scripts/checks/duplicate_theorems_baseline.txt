@@ -109,7 +109,6 @@ contexts                           2
 copied_off                         2
 core_wires                         2
 correct                            15
-cost_add_eq                        2
 count_agree                        2
 count_bound                        2
 count_eval                         2
@@ -387,8 +386,6 @@ target_code                        10
 target_file_fresh                  7
 target_read                        17
 target_text_checked                7
-toN_natCast                        2
-toN_of_natCast                     2
 totals                             5
 trow_assumes                       2
 trow_ensures                       2

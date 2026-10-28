@@ -101,14 +101,14 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ p ∈ indices v scope, amplitude c v scope p • f_to_vec (v "dim")
         (basisOf gDefsHere F (context c p) w (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v scope) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv scope)))]
+    (valN_pow _ _ _ _ _ 2 (v scope) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv scope)))]
   simp only [indices, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hk : (c.withVar "z" (z : ℂ)).lookupVar "k" = (v "k" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "k"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "k") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hk))]
+    (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hk))]
   apply Finset.sum_congr rfl
   intro a _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
@@ -118,9 +118,9 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [values, hsz, hsa] using hc scope
   have hi : SExpr.evalF gDefsHere F (context c (z, a)) (ampIndex scope) =
       (encode v scope (z, a) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "z"))
-      (valN_mul _ _ _ _ _ _ _
-        (valN_pow _ _ _ _ _ 2 (v scope) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hscope))
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "z"))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 (v scope) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hscope))
         (valN_var _ _ _ _ _ (hc "a")))
   change SExpr.evalF gDefsHere F (context c (z, a)) (.amp "α" (ampIndex scope)) = _
   rw [SExpr.evalF, hi, toN_natCast]
@@ -152,13 +152,13 @@ theorem core_basis (F : Nat) (c : Ctx) (v : String → Nat)
       strideWires (v "addrBase") 1 (v "k") := by
     simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _
       (v "addrBase") (v "addrBase" + v "k") (va "addrBase")
-      (valN_add _ _ _ _ _ _ _ (va "addrBase") (va "k"))
+      (evalF_add_nat _ _ _ _ _ _ _ (va "addrBase") (va "k"))
   have hp : Band.wires gDefsHere (F + 2) c pprPPBand =
       strideWires (v "ppBase") 1 (2 ^ v "k") := by
     simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _
       (v "ppBase") (v "ppBase" + 2 ^ v "k") (va "ppBase")
-      (valN_add _ _ _ _ _ _ _ (va "ppBase")
-        (valN_pow _ _ _ _ _ 2 (v "k") (valN_lit _ _ _ _) (va "k")))
+      (evalF_add_nat _ _ _ _ _ _ _ (va "ppBase")
+        (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (va "k")))
   cases computed
   · change (Band.wires gDefsHere (F + 2) c pprPPBand).foldl
       (fun f q ↦ setAt f q false)

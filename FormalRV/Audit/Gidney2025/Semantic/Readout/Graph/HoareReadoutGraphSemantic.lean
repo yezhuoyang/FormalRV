@@ -40,7 +40,7 @@ theorem outcomes (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     RecordPlacement.relative_range_wires _ _ _ _ _ _ _ hb hlo hhi
   have vm := valN_toN (var_value (F + 2) c v hc "mr" (by simp [names]))
   have vp : SExpr.evalF defs (F + 2) c bound = ((2 ^ v "W" : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (var_value _ _ v hc _ (by simp [names]))
   let m : Fin (2 ^ v "W") := ⟨v "mr", hm⟩
   have hp := ReadoutGraphDensity.uniform F c v hc hg.stride_pos hg.data_fit hg.record_fit
@@ -92,7 +92,7 @@ theorem state_rows (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   have hb : m < 2 ^ v "W" := by
     rw [bound] at hm
     rwa [valN_toN (valN_pow defs (F + 2) c (.lit 2) (.var "W") 2 (v "W")
-      (valN_lit _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
+      (evalF_lit_any _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
   simpa only [values, if_false, if_true, String.reduceEq] using
     ReadoutGraphSource.row_at F (reading c m a b) (values v m) (reading_values c v hc m a b)
       hr hb hreq
@@ -107,7 +107,7 @@ theorem semantic_rows (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   have hb : m < 2 ^ v "W" := by
     rw [bound] at hm
     rwa [valN_toN (valN_pow defs (F + 2) c (.lit 2) (.var "W") 2 (v "W")
-      (valN_lit _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
+      (evalF_lit_any _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
   simpa only [values, if_false, if_true, String.reduceEq] using
     at_row F (reading c m a b) (values v m) (reading_values c v hc m a b) hr hb hreq
 

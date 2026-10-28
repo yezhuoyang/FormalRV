@@ -1,4 +1,5 @@
 import FormalRV.Examples.Lookup.LookupD1Run
+import FormalRV.QParamSpec.QParam.QParamCtxCongr
 
 /-!
 # The `lookup` row as a reduction to the `unaryQROMCoh` row
@@ -223,7 +224,7 @@ theorem lookup_row_of_coh_row
       = c_eval C (Ket.toVec de fuel (ctxAtG c jy g) dim (sumKet (.var "y") true)
           * (Ket.toVec de fuel (ctxAtG c jy g) dim (sumKet (.var "y") true))ᴴ) := by
     rw [FormalRV.Framework.BaseCom.c_eval_useq,
-      cEval_embedU_pure dim (BaseUCom.X w) _, hpre]
+      c_eval_embedU_pure (BaseUCom.X w) _, hpre]
   have hcc : forgetRest dim
         (restWires dim (Ket.wires de fuel (ctxAtG c jy g) (sumKet xorECoh true)))
         (c_eval C (Ket.toVec de fuel (ctxAtG c jy g) dim (sumKet (.var "y") true)
@@ -342,7 +343,7 @@ theorem lkupC_split : lkupC = Com.useq (Com.embedU (BaseUCom.X 4 : BaseUCom 6)) 
 
 theorem ctxL_ctlW : toN (ctxL.lookupVar "ctlW") = 4 := by
   show toN (((4 : Nat) : ℂ)) = 4
-  exact toN_cast 4
+  exact toN_natCast 4
 
 theorem ctxL_tOff : ctxL.lookupVar "tOff" = 0 := rfl
 theorem ctxL_base : ctxL.lookupVar "base" = 0 := rfl
@@ -400,7 +401,7 @@ theorem tail_residual (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) :
   have h1 : c_eval lkupC (inVecL jy g * (inVecL jy g)ᴴ)
       = c_eval lkupTail (cohInL jy g * (cohInL jy g)ᴴ) := by
     rw [lkupC_split, FormalRV.Framework.BaseCom.c_eval_useq,
-      cEval_embedU_pure 6 (BaseUCom.X 4) _, cohInL_eq]
+      c_eval_embedU_pure (BaseUCom.X 4) _, cohInL_eq]
   rw [← h1]
   exact lookupResidual_holds jy hjy g
 
@@ -490,7 +491,7 @@ proves that difference is EXACTLY a `Ctx.withVar "u"`, by `rfl`.  Transporting a
     `c₁.lookupVar = c₂.lookupVar` (and the same `arrs`/`amps`/`regs`/`rbase`)
       ⟹ `SExpr.evalF de f c₁ e = SExpr.evalF de f c₂ e`
 
-which **does not exist in this tree**.  `withVar_self_lookupVar` below shows the hypothesis of that
+which **does not exist in this tree**.  `FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar_self` below shows the hypothesis of that
 congruence IS available at the point it is needed (re-binding `u` to the value it already carries
 does not change a single lookup), so the missing piece is precisely the induction over `SExpr` —
 mutual and fuel-recursive — and nothing beyond it.  ⇒ ONE lemma, not a second circuit proof. -/
@@ -508,17 +509,6 @@ theorem segCtx_is_cohCtx_withVar (c : Ctx) (jy ju : Nat) (g : ℕ → ℂ) :
 
 theorem segCtxAtG_ctxAt (jy ju : Nat) (g : ℕ → ℂ) :
     ListDriverLane.ctxAt jy ju g = segCtxAtG ListDriverLane.ctx2 jy ju g := rfl
-
-/-- **RE-BINDING A VARIABLE TO THE VALUE IT ALREADY HAS CHANGES NO LOOKUP.**  This is the
-    hypothesis the missing congruence would need, and it is free. -/
-theorem withVar_self_lookupVar (c : Ctx) (nm : String) :
-    (c.withVar nm (c.lookupVar nm)).lookupVar = c.lookupVar := by
-  funext s
-  by_cases h : nm = s
-  · subst h
-    simp [Ctx.withVar, Ctx.lookupVar]
-  · have hb : (nm == s) = false := by simpa using h
-    simp [Ctx.withVar, Ctx.lookupVar, hb]
 
 #print axioms lkLookupReqHere_is_the_corpus_req
 #print axioms lkCohReqHere_is_the_corpus_req
@@ -561,6 +551,5 @@ theorem withVar_self_lookupVar (c : Ctx) (nm : String) :
 #print axioms ctl_flip_is_observable_witness
 #print axioms segCtx_is_cohCtx_withVar
 #print axioms segCtxAtG_ctxAt
-#print axioms withVar_self_lookupVar
 
 end FormalRV.Examples.Lookup.LookupGeneric

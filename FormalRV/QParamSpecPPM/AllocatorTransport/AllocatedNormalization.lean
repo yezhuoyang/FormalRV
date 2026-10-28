@@ -1,5 +1,6 @@
 import FormalRV.QParamSpecPPM.AllocatorTransport.AllocatedSequences
 import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
+import FormalRV.QParamPPM.CczTeleport.Auto.AutoSteps
 
 /-!
 # Allocator transport for statement association normalization
@@ -7,7 +8,7 @@ import FormalRV.QParamSpecPPM.Surface.PPMCompileNorm
 This module transports the allocator through the renderer's statement association normalization. The
 proof recovers every intermediate cursor and classical binding map from the actual allocator. It covers
 straight-line leaves and retained-record conditionals (`cond`, `cond_inv`, `condNot`, `condNot_inv`,
-with `controlWire` and `condNotCom`); `runFragment` names the covered fragment and `normApp` is the
+with `controlWire` and `FormalRV.QParamPPM.CczTeleport.condNotCom`); `runFragment` names the covered fragment and `normApp` is the
 normalization result. Loop and placement normalization are outside this fragment because their symbolic
 layout needs separate accounting.
 -/
@@ -78,12 +79,6 @@ theorem cond_inv {cfg : Placement} {before after : Cursor} {ae : ArrEnv} {dim : 
       subst actual
       exact ⟨wire, A, rfl, ⟨cb, A, hb, hA, fun _ ↦ rfl⟩, fun ρ ↦ (he ρ).symm⟩
 
-/-- **The command of a negated guard** on record wire `k`: flip the record, guard the body on it,
-flip it back — the allocator's `X w; cif w body; X w`. -/
-noncomputable def condNotCom {dim : Nat} (k : Nat) (C : BaseCom dim) : BaseCom dim :=
-  Com.useq (Com.embedU (BaseUCom.X k))
-    (Com.useq (Com.meas k C Com.cskip) (Com.embedU (BaseUCom.X k)))
-
 /-- The negated guard resolves its record wire as `cond` does and wraps the body in two flips. -/
 theorem alloc_condNot_eq (cfg : Placement) (before : Cursor) (c : CSite) (p : QParamPPMAST) :
     allocCircAt cfg.ancBase cfg.mBase cfg.measAnc cfg.dataOff before.base before.cmap
@@ -104,15 +99,15 @@ theorem condNot {cfg : Placement} {before after : Cursor} {ae : ArrEnv} {dim : N
     {env : VarEnv} {c : CSite} {wire : GExpr} {p : QParamPPMAST} {C : BaseCom dim}
     (hw : controlWire before c = some wire)
     (h : AllocatedAs cfg before after ae dim env p C) :
-    AllocatedAs cfg before after ae dim env (.condNot c p) (condNotCom (wire.eval env ae) C) := by
+    AllocatedAs cfg before after ae dim env (.condNot c p) (FormalRV.QParamPPM.CczTeleport.condNotCom (wire.eval env ae) C) := by
   obtain ⟨body, actual, ha, hd, he⟩ := h
   refine ⟨.seq (.X wire) (.seq (.cif wire body) (.X wire)),
-    condNotCom (wire.eval env ae) actual, ?_, ?_, ?_⟩
+    FormalRV.QParamPPM.CczTeleport.condNotCom (wire.eval env ae) actual, ?_, ?_, ?_⟩
   · rw [alloc_condNot_eq, hw]
     simp only [Option.bind_some, ha, Option.map_some]
-  · simp only [Circ.toBaseCom, hd, Nat.zero_add, condNotCom]
+  · simp only [Circ.toBaseCom, hd, Nat.zero_add, FormalRV.QParamPPM.CczTeleport.condNotCom]
   · intro ρ
-    simp only [condNotCom, c_eval_useq, c_eval_meas, he]
+    simp only [FormalRV.QParamPPM.CczTeleport.condNotCom, c_eval_useq, c_eval_meas, he]
 
 /-- Inversion reads the actual resolved record wire and the actual body's allocator result. -/
 theorem condNot_inv {cfg : Placement} {before after : Cursor} {ae : ArrEnv} {dim : Nat}
@@ -120,7 +115,7 @@ theorem condNot_inv {cfg : Placement} {before after : Cursor} {ae : ArrEnv} {dim
     (h : AllocatedAs cfg before after ae dim env (.condNot c p) C) :
     ∃ (wire : GExpr) (A : BaseCom dim), controlWire before c = some wire ∧
       AllocatedAs cfg before after ae dim env p A ∧
-      ∀ ρ, c_eval C ρ = c_eval (condNotCom (wire.eval env ae) A) ρ := by
+      ∀ ρ, c_eval C ρ = c_eval (FormalRV.QParamPPM.CczTeleport.condNotCom (wire.eval env ae) A) ρ := by
   obtain ⟨body, actual, ha, hd, he⟩ := h
   rw [alloc_condNot_eq] at ha
   cases hw : controlWire before c with
@@ -136,7 +131,7 @@ theorem condNot_inv {cfg : Placement} {before after : Cursor} {ae : ArrEnv} {dim
       subst actual
       refine ⟨wire, A, rfl, ⟨cb, A, hb, hA, fun _ ↦ rfl⟩, fun ρ ↦ ?_⟩
       rw [← he ρ]
-      simp only [condNotCom, Nat.zero_add]
+      simp only [FormalRV.QParamPPM.CczTeleport.condNotCom, Nat.zero_add]
 
 /-- The bounded run fragment includes all leaves and conditional bodies, but excludes
 parameter branches, placement blocks, and loops. Refused leaves still require a real successful

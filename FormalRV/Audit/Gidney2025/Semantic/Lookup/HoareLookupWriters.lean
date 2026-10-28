@@ -89,7 +89,7 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values
 theorem requires_of_layout (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Layout v) : SProp'.holds gDefs F c gLookupPPReq.requires := by
   have hp := valN_pow gDefs F c (.lit 2) (.var "a") 2 (v "a")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv _ (by simp [names])))
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv _ (by simp [names])))
   have hw : v "a" ≤ 2 ^ v "a" := Nat.le_of_lt Nat.lt_two_pow_self
   have hr : 1 ≤ v "cb" + 2 ^ v "a" - v "a" := by
     have : v "a" + 1 ≤ 2 ^ v "a" := Nat.lt_two_pow_self
@@ -307,12 +307,12 @@ theorem recEnd_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) 
     SExpr.evalF gDefs F c lpRecEnd = ((recEnd v : Nat) : ℂ) := by
   have vv (s : String) (hs : s ∈ names) := valN_var gDefs F c s (v s) (hv s hs)
   have vp := valN_pow gDefs F c (.lit 2) (.var "a") 2 (v "a")
-    (valN_lit _ _ _ _) (vv _ (by simp [names]))
+    (evalF_lit_any _ _ _ _) (vv _ (by simp [names]))
   have hn : v "a" + 1 ≤ 2 ^ v "a" := Nat.lt_two_pow_self
   have vr := valN_sub gDefs F c _ _ _ 1
     (valN_sub gDefs F c _ _ _ (v "a") vp (vv _ (by simp [names])) (by omega))
-    (valN_lit _ _ _ _) (by omega)
-  exact valN_add _ _ _ _ _ _ _ (vv _ (by simp [names])) vr
+    (evalF_lit_any _ _ _ _) (by omega)
+  exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by simp [names])) vr
 
 theorem band_values (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Layout v) :
@@ -328,25 +328,25 @@ theorem band_values (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
       strideWires (recEnd v) 1 (v "dim" - recEnd v) := by
   have vv (s : String) (hs : s ∈ names) := valN_var gDefs F c s (v s) (hv s hs)
   have vp := valN_pow gDefs F c (.lit 2) (.var "a") 2 (v "a")
-    (valN_lit _ _ _ _) (vv _ (by simp [names]))
+    (evalF_lit_any _ _ _ _) (vv _ (by simp [names]))
   have vr := recEnd_value F c v hv
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
       (v "addrBase") (v "addrBase" + v "a") (vv _ (by simp [names]))
-      (valN_add _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names])))
   · rw [FormalRV.Examples.Lookup.posBand, wires_strided_q gDefs F c _ _ _ (v "posBase")
       (v "posBase" + v "posStride" * v "W") (v "posStride") (vv _ (by simp [names]))
-      (valN_add _ _ _ _ _ _ _ (vv _ (by simp [names]))
-        (valN_mul _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names]))))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ (by simp [names]))
+        (evalF_mul_nat _ _ _ _ _ _ _ (vv _ (by simp [names])) (vv _ (by simp [names]))))
       (vv _ (by simp [names])) h.stride_pos, Nat.add_sub_cancel_left,
       stride_cells _ _ h.stride_pos]
   · simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefs F c _ _
       (v "ppBase") (v "ppBase" + 2 ^ v "a") (vv _ (by simp [names]))
-      (valN_add _ _ _ _ _ _ _ (vv _ (by simp [names])) vp)
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ (by simp [names])) vp)
   · simpa only [lpRecordBand, Nat.add_sub_cancel_left] using wires_range_q gDefs F c
       (.var "cb") lpRecEnd (v "cb") (recEnd v) (vv _ (by simp [names])) vr
   · simpa only [Nat.sub_zero] using wires_range_q gDefs F c (.lit 0) (.var "cb") 0 (v "cb")
-      (valN_lit _ _ _ _) (vv _ (by simp [names]))
+      (evalF_lit_any _ _ _ _) (vv _ (by simp [names]))
   · exact wires_range_q gDefs F c lpRecEnd (.var "dim") (recEnd v) (v "dim") vr
       (vv _ (by simp [names]))
 
@@ -466,7 +466,7 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
       ∑ p ∈ indices v, amplitude c v p •
         f_to_vec (v "dim") (basisOf gDefs F (context c p) w (fun _ ↦ false)) := by
   rw [lpFamily, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv _ (by simp [names]))))]
   simp only [indices, Finset.sum_product]
   apply Finset.sum_congr rfl
@@ -474,13 +474,13 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   have ha : (c.withVar "z" (z : ℂ)).lookupVar "a" = (v "a" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "a" (by simp [names])
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "a") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ ha))]
+    (valN_pow _ _ _ _ _ 2 (v "a") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ ha))]
   apply Finset.sum_congr rfl
   intro a _
   have hW : ((c.withVar "z" (z : ℂ)).withVar "addr" (a : ℂ)).lookupVar "W" = (v "W" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "W" (by simp [names])
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "W") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hW))]
+    (valN_pow _ _ _ _ _ 2 (v "W") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hW))]
   apply Finset.sum_congr rfl
   intro y _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
@@ -488,15 +488,15 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   have hv' := hv.bind z a y
   have hindex : SExpr.evalF gDefs F (((c.withVar "z" (z : ℂ)).withVar "addr" (a : ℂ)).withVar
       "y" (y : ℂ)) lpAmpIdx = ((z + 2 ^ v "dim" * (a + 2 ^ v "a" * y) : Nat) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (hv' _ (by simp [names])))
-      · apply valN_add
+      · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-        · apply valN_mul
-          · exact valN_pow _ _ _ _ _ 2 (v "a") (valN_lit _ _ _ _)
+        · apply evalF_mul_nat
+          · exact valN_pow _ _ _ _ _ 2 (v "a") (evalF_lit_any _ _ _ _)
               (valN_var _ _ _ _ _ (hv' _ (by simp [names])))
           · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]

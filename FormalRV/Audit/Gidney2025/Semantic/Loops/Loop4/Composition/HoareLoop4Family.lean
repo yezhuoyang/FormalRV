@@ -89,15 +89,15 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ p ∈ indices v, amplitude c v p •
         f_to_vec (v "dim") (basisOf gDefs F (context c p) w (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "cb") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "cb")))]
+    (valN_pow _ _ _ _ _ 2 (v "cb") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "cb")))]
   simp only [indices, Finset.product_eq_sprod, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hel : (c.withVar "z" (z : ℂ)).lookupVar "ell" = (v "ell" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (valN_lit _ _ _ _)))]
+    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (evalF_lit_any _ _ _ _)))]
   apply Finset.sum_congr rfl
   intro r _
   have ht : ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)).lookupVar "trunc" =
@@ -111,16 +111,16 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
   have hc := context_values c v (z, r, a) hv
   have hindex : SExpr.evalF gDefs F (context c (z, r, a)) ampIdx =
       (encode v (z, r, a) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (hc "z")
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 (v "cb") (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 (v "cb") (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (hc "cb"))
-      · apply valN_add
+      · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (hc "res")
-        · apply valN_mul
-          · exact valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-              (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "ell")) (valN_lit _ _ _ _))
+        · apply evalF_mul_nat
+          · exact valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+              (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "ell")) (evalF_lit_any _ _ _ _))
           · exact valN_var _ _ _ _ _ (hc "acc")
   change SExpr.evalF gDefs F (context c (z, r, a)) (.amp "α" ampIdx) = _
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -250,18 +250,18 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
     writerCells gDefs F c outputTemplate =
       outputCells v (toN (SExpr.evalF gDefs F c stepAccumulatorExpr)) (v "res") := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs F c n
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
   have hacc : SExpr.evalF gDefs F c (.mod (.add (.var "acc") lookupBody) (.var "trunc")) =
       ((toN (SExpr.evalF gDefs F c stepAccumulatorExpr) : Nat) : ℂ) := by
     rw [HoareLoop4Admission.step_accumulator_value F c v hv hp, toN_natCast]
     exact HoareLoop4Admission.step_accumulator_value F c v hv hp
   have ac := HoareLoop4Window.data_cells F c v hv "accBase" _ _ (v "f" + 1) _
-    (valN_add _ _ _ _ _ _ _ (vv "f") (lit 1)) hacc
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "f") (lit 1)) hacc
   have re := HoareLoop4Window.data_cells F c v hv "resBase" _ _ (v "W4" * v "w4") (v "res")
-    (valN_mul _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
-  have va := valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
-  have vp := valN_add _ _ _ _ _ _ _ (vv "ppBase")
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "w4"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
+  have va := evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
+  have vp := evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "w4"))
   have vz := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "addrBase") va
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
   simp only [outputTemplate, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
@@ -314,11 +314,11 @@ theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat)
     q ∈ Ket.wires gDefs F c (family w) ↔
       ∃ p ∈ indices v, q ∈ Writer.wires gDefs F (context c p) w := by
   have h0 := valN_pow gDefs F c (.lit 2) (.var "cb") 2 (v "cb")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "cb"))
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "cb"))
   have h1 (z : Nat) : SExpr.evalF gDefs F (c.withVar "z" (z : ℂ))
       (.pow (.lit 2) (.add (.var "ell") (.lit 1))) = ((2 ^ (v "ell" + 1) : Nat) : ℂ) := by
-    apply valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-    apply valN_add _ _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    apply valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+    apply evalF_add_nat _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "ell")
   have h2 (z r : Nat) : SExpr.evalF gDefs F
       ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)) (.var "trunc") = (v "trunc" : ℂ) :=

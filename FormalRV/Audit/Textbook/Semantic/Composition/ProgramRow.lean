@@ -143,7 +143,7 @@ theorem sh_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
 /-! # §4 The three bands, as one-sided support -/
 
 /-- folding `setAt _ false` over wires that are ALREADY `false` changes nothing.
-    the companion of `Meaning.foldl_setAt_false`, which needs the WHOLE assignment false. -/
+    the companion of `FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_forall`, which needs the WHOLE assignment false. -/
 theorem foldl_setAt_false_off : ∀ (ws : List Nat) (f : BasisFn), (∀ w ∈ ws, f w = false) →
     ws.foldl (fun g w => setAt g w false) f = f
   | [],     _, _  => rfl
@@ -212,7 +212,7 @@ theorem shAssW_basis (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
   have hA : FormalRV.QParamSpec.QParamSpec.Meaning.basisOf de F cx
       (Writer.ketConst false (Band.range Space.q (SExpr.lit 0) (SExpr.var "m")))
       (fun _ => false) = (fun _ => false) :=
-    funext (fun i => foldl_setAt_false _ _ (fun _ => rfl) i)
+    funext (fun i => foldl_setAt_false_forall _ _ (fun _ => rfl) i)
   rw [hA]
   have hB : FormalRV.QParamSpec.QParamSpec.Meaning.basisOf de F cx
       (Writer.ketE (SExpr.app "rev" [SExpr.var "bits", SExpr.lit 1])
@@ -261,7 +261,7 @@ theorem shor_row_given_all_bands (de : DefEnv) (F : Nat) (c : Ctx) (dim m bits r
   · exact c_eval_conjTranspose C _ (outer_conjTranspose _)
   refine shEnsW_support de F cx dim _ ?_ ?_ ?_
   · intro q hq
-    rw [wires_range_q de F cx _ _ 0 m (by exact valN_lit _ _ _ _) (hm _)] at hq
+    rw [wires_range_q de F cx _ _ 0 m (by exact evalF_lit_any _ _ _ _) (hm _)] at hq
     simp only [strideWires, List.mem_map, List.mem_range] at hq
     obtain ⟨i, hi, rfl⟩ := hq
     exact hzero (0 + 1 * i) (Or.inl (by omega))
@@ -675,30 +675,30 @@ abbrev shPreWitCtx : Ctx :=
 theorem sh_pre_is_satisfiable (de : DefEnv) (F : Nat) :
     shShorReq.pre de F shPreWitCtx := by
   intro j _hj _hant
-  refine ⟨holds_lt _ _ _ _ _ 0 4 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
-          ⟨holds_le _ _ _ _ _ 1 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+  refine ⟨holds_lt _ _ _ _ _ 0 4 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+          ⟨holds_le _ _ _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
            holds_le _ _ _ _ _ 6 8
-             (valN_mul _ _ _ _ _ 2 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
-             (valN_pow _ _ _ _ _ 2 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (by omega)⟩,
+             (evalF_mul_nat _ _ _ _ _ 2 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
+             (valN_pow _ _ _ _ _ 2 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (by omega)⟩,
           holds_eq _ _ _ _ _ 1 1
             (valN_mod _ _ _ _ _ 4 3
-              (valN_mul _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+              (evalF_mul_nat _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
               (valN_var _ _ _ _ _ rfl) (by omega))
-            (valN_lit _ _ _ _) rfl,
+            (evalF_lit_any _ _ _ _) rfl,
           holds_le _ _ _ _ _ 19 19
-            (valN_add _ _ _ _ _ 16 3
-              (valN_add _ _ _ _ _ 4 12 (valN_var _ _ _ _ _ rfl)
-                (valN_mul _ _ _ _ _ 4 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)))
-              (valN_lit _ _ _ _))
+            (evalF_add_nat _ _ _ _ _ 16 3
+              (evalF_add_nat _ _ _ _ _ 4 12 (valN_var _ _ _ _ _ rfl)
+                (evalF_mul_nat _ _ _ _ _ 4 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)))
+              (evalF_lit_any _ _ _ _))
             (valN_var _ _ _ _ _ rfl) (by omega),
           holds_le _ _ _ _ _ 27 27
-            (valN_add _ _ _ _ _ 23 4
-              (valN_add _ _ _ _ _ 19 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+            (evalF_add_nat _ _ _ _ _ 23 4
+              (evalF_add_nat _ _ _ _ _ 19 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
               (valN_var _ _ _ _ _ rfl))
             (valN_var _ _ _ _ _ rfl) (by omega),
           holds_ne _ _ _ _ _ 2 1
             (valN_mod _ _ _ _ _ 2 3 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega))
-            (valN_lit _ _ _ _) (by omega)⟩
+            (evalF_lit_any _ _ _ _) (by omega)⟩
 
 /-- **AND THE ANTECEDENT IS NOT VACUOUS EITHER — `r = 2` REALLY IS THE ORDER OF `2` MOD `3`.**
     Without this, `sh_pre_is_satisfiable` could be true only because `BasicSetting` is unmeetable,

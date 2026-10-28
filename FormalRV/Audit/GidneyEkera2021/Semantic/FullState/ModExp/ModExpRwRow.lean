@@ -71,7 +71,7 @@ theorem new_measLaChain_lookup : newDefs.find? (fun p => p.1 == "measLaChain") =
 theorem rsPL_value (fu : Nat) (c : Ctx) {bits G L : Nat} (hB : c.lookupVar "bits" = (bits : ℂ))
     (hG : c.lookupVar "gSep" = (G : ℂ)) (hL : c.lookupVar "pieceLen" = (L : ℂ)) (hg : 0 < G) :
     SExpr.evalF newDefs (fu + 2) c rsPL = ((2 ^ ((bits + G - 1) / G * L) : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _
+  valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _
     (pieceCount_value newDefs new_pieceCount_lookup new_ceilDiv_lookup fu c _ _ bits G
       (valN_var _ _ _ _ _ hB) (valN_var _ _ _ _ _ hG) hg) (valN_var _ _ _ _ _ hL))
 
@@ -110,13 +110,13 @@ theorem rsStep_value (F Fs : Nat) (c : Ctx) (Bs Gs Ls WE WM V E M C S : SExpr)
       valN_mod _ _ _ _ _ _ _ (v "state" s rfl _) (hPL _) (Nat.two_pow_pos _),
       valN_fdiv _ _ _ _ _ _ _ (v "state" s rfl _) (hPL _) (Nat.two_pow_pos _),
       valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ _ _ (v "e" e rfl _)
-        (valN_mul _ _ _ _ _ _ _ (v "m" m rfl _) (v "wExp" wE rfl _)))
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v "wExp" wE rfl _)) (Nat.two_pow_pos _)]
+        (evalF_mul_nat _ _ _ _ _ _ _ (v "m" m rfl _) (v "wExp" wE rfl _)))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v "wExp" wE rfl _)) (Nat.two_pow_pos _)]
   have hPW := rmPW_value F (F + 3 * ((bits + G - 1) / G - 1) + 11) c' rsMulArgs bits G L wE wM _ _
     _ m nW tSize rfl T harrT hb hg hGL hA
   unfold rsStepBody rsStepN
   simp only [Nat.shiftRight_eq_div_pow]
-  exact valN_add _ _ _ _ _ _ _ hPW.1 (valN_mul _ _ _ _ _ _ _ (hPL _) hPW.2)
+  exact evalF_add_nat _ _ _ _ _ _ _ hPW.1 (evalF_mul_nat _ _ _ _ _ _ _ (hPL _) hPW.2)
 
 /-- `rwModState`: `r` modular multiplications -/
 theorem rsState_value (F bits G L wE wM x y e nW tSize : Nat) (T : Nat → Nat) (hb : 0 < bits)
@@ -146,9 +146,9 @@ theorem rsState_value (F bits G L wE wM x y e nW tSize : Nat) (T : Nat → Nat) 
     have v := fun (s' : String) (n : Nat) (h : c'.lookupVar s' = (n : ℂ)) (fu : Nat) ↦
       valN_var newDefs fu c' s' n h
     unfold rsStateBody rsStateN
-    refine valN_iteCmp_eq _ _ _ _ _ _ _ 0 0 _ (v "r" 0 rfl _) (valN_lit _ _ _ _) (fun _ ↦ ?_)
+    refine valN_iteCmp_eq _ _ _ _ _ _ _ 0 0 _ (v "r" 0 rfl _) (evalF_lit_any _ _ _ _) (fun _ ↦ ?_)
       (fun h ↦ absurd rfl h)
-    exact valN_add _ _ _ _ _ _ _ (v "x" x rfl _) (valN_mul _ _ _ _ _ _ _
+    exact evalF_add_nat _ _ _ _ _ _ _ (v "x" x rfl _) (evalF_mul_nat _ _ _ _ _ _ _
       (rsPL_value (F + 3 * ((bits + G - 1) / G - 1) + 2 * 0 + 11) c' (bits := bits) (G := G)
         (L := L) rfl rfl rfl hg) (v "y" y rfl _))
   | succ r ih =>
@@ -167,9 +167,9 @@ theorem rsState_value (F bits G L wE wM x y e nW tSize : Nat) (T : Nat → Nat) 
       intro fu
       simpa only [Nat.add_sub_cancel] using
         valN_sub newDefs fu c' (.var "r") (.lit 1) (r + 1) 1 (v "r" (r + 1) rfl _)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
     unfold rsStateBody
-    refine valN_iteCmp_eq _ _ _ _ _ _ _ (r + 1) 0 _ (v "r" (r + 1) rfl _) (valN_lit _ _ _ _)
+    refine valN_iteCmp_eq _ _ _ _ _ _ _ (r + 1) 0 _ (v "r" (r + 1) rfl _) (evalF_lit_any _ _ _ _)
       (fun h ↦ absurd h (by omega)) (fun _ ↦ ?_)
     have hin := ih c' ((SExpr.var "r").sub (.lit 1)) (.var "bits") (.var "gSep") (.var "pieceLen")
       (.var "wExp") (.var "wMul") (.var "x") (.var "y") (.var "e") (.var "numWinMul")
@@ -236,7 +236,7 @@ theorem reNR_value (F : Nat) (cc : Ctx)
     exact measLookupAdd_newA (F + 1) c' _ _ (appsOf_add2 "wExp" "wMul") (appsOf_var "W")
       (fun f ↦ maW_value c' rfl rfl _ f) (fun f ↦ valN_var _ _ _ _ _ rfl)
   unfold mlcBody
-  rw [valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+  rw [evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
     (valN_var _ _ c' "numMults" nM rfl)) (valN_var _ _ c' "numWinMul" nW rfl)) hla]
   congr 1
   ring
@@ -244,7 +244,7 @@ theorem reNR_value (F : Nat) (cc : Ctx)
 theorem reHI_value (F : Nat) (cc : Ctx)
     (h : Binds cc (meBinds dim wE wM W bits g L pb wb ob az xw nM nWin nW tSize ctrl cb nA)) :
     SExpr.evalF newDefs (F + 6) cc meHI = ((cb + nM * (2 * nW * laM (wE + wM) W) : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (reNR_value F cc h)
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb)) (reNR_value F cc h)
 
 theorem rePreE_value (F : Nat) (cc : Ctx) {z : Nat}
     (h : Binds cc (meBinds dim wE wM W bits g L pb wb ob az xw nM nWin nW tSize ctrl cb nA))
@@ -254,7 +254,7 @@ theorem rePreE_value (F : Nat) (cc : Ctx) {z : Nat}
         (nM * (2 * nW * laM (wE + wM) W)) z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 7) cc _ _ _ _ _ cb _ 0
     (mrClrE_value F cc (rz_of_me h) hz hg) (valN_var _ _ _ _ _ (h.get "cb" cb))
-    (reNR_value (F + 1) cc h) (valN_lit _ _ _ _)
+    (reNR_value (F + 1) cc h) (evalF_lit_any _ _ _ _)
 
 /-- the loop's state, read from the row's input word -/
 theorem reSt_value (F Fa : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
@@ -270,7 +270,7 @@ theorem reSt_value (F Fa : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
       SExpr.evalF newDefs fu cc mrPcL = (((bits + g - 1) / g * L : Nat) : ℂ) :=
     fun fu hfu ↦ by
       obtain ⟨F1, rfl⟩ : ∃ F1, fu = F1 + 2 := ⟨fu - 2, by omega⟩
-      exact valN_mul _ _ _ _ _ _ _ (mrPc_value F1 cc (rz_of_me h) hg)
+      exact evalF_mul_nat _ _ _ _ _ _ _ (mrPc_value F1 cc (rz_of_me h) hg)
         (v _ _ (h.get "pieceLen" L) (F1 + 2))
   obtain ⟨F2, hF2⟩ : ∃ F2, Fa = F2 + 1 := ⟨Fa - 1, by omega⟩
   have g1 : SExpr.evalF newDefs Fa cc (.app "getReg" [.var "z", .var "pBase", mrPcL]) =
@@ -289,7 +289,7 @@ theorem reSt_value (F Fa : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     rw [hF2]
     exact getReg_value newDefs new_getReg_lookup F2 cc _ _ _ z xw (nM * wE) (v _ _ hz _)
       (v _ _ (h.get "expWire" xw) _)
-      (valN_mul _ _ _ _ _ _ _ (v _ _ (h.get "numMults" nM) _) (v _ _ (h.get "wExp" wE) _))
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ (h.get "numMults" nM) _) (v _ _ (h.get "wExp" wE) _))
   exact rsState_value F bits g L wE wM _ _ _ nW tSize T hb hg hgL nM cc _ _ _ _ _ _ _ _ _ _ _ Fa
     hFa harrT (v _ _ (h.get "numMults" nM) _) (v _ _ (h.get "bits" bits) _)
     (v _ _ (h.get "gSep" g) _) (v _ _ (h.get "pieceLen" L) _) (v _ _ (h.get "wExp" wE) _)
@@ -310,7 +310,7 @@ theorem reQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
       SExpr.evalF newDefs fu cc mrPcL = (((bits + g - 1) / g * L : Nat) : ℂ) :=
     fun fu hfu ↦ by
       obtain ⟨F1, rfl⟩ : ∃ F1, fu = F1 + 2 := ⟨fu - 2, by omega⟩
-      exact valN_mul _ _ _ _ _ _ _ (mrPc_value F1 cc (rz_of_me h) hg)
+      exact evalF_mul_nat _ _ _ _ _ _ _ (mrPc_value F1 cc (rz_of_me h) hg)
         (v _ _ (h.get "pieceLen" L) (F1 + 2))
   have hPw : ∀ fu, 2 ≤ fu →
       SExpr.evalF newDefs fu cc rsPL = ((2 ^ ((bits + g - 1) / g * L) : Nat) : ℂ) :=

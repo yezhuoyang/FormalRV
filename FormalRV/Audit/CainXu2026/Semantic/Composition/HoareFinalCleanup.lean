@@ -82,19 +82,19 @@ theorem ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
   have zs := HoareIQFTAdmission.stride_value (F + 2) c _ _ (hv "wExp") (hv "wMul")
   have ve : SExpr.evalF cxDefs (F + 5) c exponent =
       ((v "numMults" * v "wExp" : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (vv _ _) (vv _ _)
+    evalF_mul_nat _ _ _ _ _ _ _ (vv _ _) (vv _ _)
   have vz : SExpr.evalF cxDefs (F + 5) c zone =
       ((v "numWinMul" * ResourceProof.zoneStrideN (v "wExp") (v "wMul") : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (vv _ _) zs
+    evalF_mul_nat _ _ _ _ _ _ _ (vv _ _) zs
   rw [ensures_shape]
   change satisfiesWriter cxDefs (F + 5) c (v "dim") outputWriter ρ ↔ _
   rw [satisfiesWriter_iff_satCells _ _ _ _ _ (by rfl)]
   unfold outputWriter
   rw [writerCells_tensor, writerCells_tensor, writerCells_tensor, writerCells_tensor]
-  rw [zero_cells _ _ c _ _ _ _ (vv _ "expWire") (valN_add _ _ _ _ _ _ _ (vv _ _) ve),
-    zero_cells _ _ c _ _ _ _ (vv _ "ancZone") (valN_add _ _ _ _ _ _ _ (vv _ _) wr),
-    zero_cells _ _ c _ _ _ _ (vv _ "addrZone") (valN_add _ _ _ _ _ _ _ (vv _ _) vz),
-    zero_cells _ _ c _ _ _ _ (vv _ "accBase") (valN_add _ _ _ _ _ _ _ (vv _ _) (vv _ "bits")),
+  rw [zero_cells _ _ c _ _ _ _ (vv _ "expWire") (evalF_add_nat _ _ _ _ _ _ _ (vv _ _) ve),
+    zero_cells _ _ c _ _ _ _ (vv _ "ancZone") (evalF_add_nat _ _ _ _ _ _ _ (vv _ _) wr),
+    zero_cells _ _ c _ _ _ _ (vv _ "addrZone") (evalF_add_nat _ _ _ _ _ _ _ (vv _ _) vz),
+    zero_cells _ _ c _ _ _ _ (vv _ "accBase") (evalF_add_nat _ _ _ _ _ _ _ (vv _ _) (vv _ "bits")),
     zero_cells _ _ c _ _ _ (v "bits" + 1) (vv _ "addBase")
       (by simp only [evalF_add_any, evalF_var_any, evalF_lit_any, hv,
         Nat.cast_add, Nat.cast_one, add_assoc])]

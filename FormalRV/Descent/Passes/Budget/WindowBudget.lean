@@ -123,7 +123,7 @@ theorem windowBound_ge (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : Nat) (δ
     δ * windowCount nm we na ≤ (SExpr.evalF de fuel c windowBound).re := by
   unfold windowBound windowCount
   rw [Nat.cast_list_sum, List.map_map, ← List.sum_map_mul_left]
-  refine evalF_sum_re_ge _ _ _ _ _ _ nm _ (by rw [evalF_var_any, hnm, FormalRV.QParamSpec.BasisRail.toN_cast]) ?_
+  refine evalF_sum_re_ge _ _ _ _ _ _ nm _ (by rw [evalF_var_any, hnm, toN_natCast]) ?_
   intro m _
   set cm := c.withVar "rv_m" ((m : ℕ) : ℂ)
   have hwe_m : cm.lookupVar "wExp" = (we : ℂ) := by
@@ -131,7 +131,7 @@ theorem windowBound_ge (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : Nat) (δ
   have hna_m : cm.lookupVar "nA" = (na : ℂ) := by
     rw [lookupVar_withVar]; simpa using hna
   simp only [Function.comp_apply, Nat.cast_list_sum, List.map_map, ← List.sum_map_mul_left]
-  refine evalF_sum_re_ge _ _ _ _ _ _ we _ (by rw [evalF_var_any, hwe_m, FormalRV.QParamSpec.BasisRail.toN_cast]) ?_
+  refine evalF_sum_re_ge _ _ _ _ _ _ we _ (by rw [evalF_var_any, hwe_m, toN_natCast]) ?_
   intro i _
   set ci := cm.withVar "rv_i" ((i : ℕ) : ℂ)
   have hv : ∀ s x, s ≠ "rv_i" → s ≠ "rv_m" → c.lookupVar s = x → ci.lookupVar s = x := by
@@ -159,7 +159,7 @@ theorem windowBound_ge (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : Nat) (δ
       δ * ((3 * (i + m * we - na * (m * we / na)) : ℕ) : ℝ) := by
     rw [List.map_const', List.sum_replicate, List.length_range, nsmul_eq_mul]; push_cast; ring
   rw [← hsum]
-  refine evalF_sum_re_ge _ _ _ _ _ _ _ _ (by rw [hn, FormalRV.QParamSpec.BasisRail.toN_cast]) ?_
+  refine evalF_sum_re_ge _ _ _ _ _ _ _ _ (by rw [hn, toN_natCast]) ?_
   intro u _
   rw [evalF_mul_any, evalF_lit_any, evalF_idx_any, lookupArr_withVar, lookupArr_withVar,
     lookupArr_withVar, show (((3 : ℕ) : ℂ)) = (((3 : ℝ)) : ℂ) by push_cast; rfl,
@@ -212,13 +212,13 @@ theorem windowBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : N
     windowWeight w nm we na ≤ (SExpr.evalF de fuel c windowBound).re := by
   unfold windowBound windowWeight
   refine evalF_sum_re_ge _ _ _ _ _ _ nm _
-    (by rw [evalF_var_any, hnm, FormalRV.QParamSpec.BasisRail.toN_cast]) ?_
+    (by rw [evalF_var_any, hnm, toN_natCast]) ?_
   intro m _
   set cm := c.withVar "rv_m" ((m : ℕ) : ℂ)
   have hwe_m : cm.lookupVar "wExp" = (we : ℂ) := by
     rw [lookupVar_withVar]; simpa using hwe
   refine evalF_sum_re_ge _ _ _ _ _ _ we _
-    (by rw [evalF_var_any, hwe_m, FormalRV.QParamSpec.BasisRail.toN_cast]) ?_
+    (by rw [evalF_var_any, hwe_m, toN_natCast]) ?_
   intro i _
   set ci := cm.withVar "rv_i" ((i : ℕ) : ℂ)
   have hv : ∀ s x, s ≠ "rv_i" → s ≠ "rv_m" → c.lookupVar s = x → ci.lookupVar s = x := by
@@ -242,7 +242,7 @@ theorem windowBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : N
   have hle : na * (m * we / na) ≤ i + m * we :=
     (Nat.mul_div_le (m * we) na).trans (Nat.le_add_left _ _)
   have hn := evalF_sub_nat _ _ _ _ _ _ _ hle hhi hlo
-  refine evalF_sum_re_ge _ _ _ _ _ _ _ _ (by rw [hn, FormalRV.QParamSpec.BasisRail.toN_cast]) ?_
+  refine evalF_sum_re_ge _ _ _ _ _ _ _ _ (by rw [hn, toN_natCast]) ?_
   intro u hu
   set cu := ci.withVar "rv_u" ((u : ℕ) : ℂ)
   have hvu : ∀ s x, s ≠ "rv_u" → ci.lookupVar s = x → cu.lookupVar s = x := by
@@ -272,7 +272,7 @@ theorem windowBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : N
         ((i + m * we - (na * (m * we / na) + u) + 2 : ℕ) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (evalF_sub_nat _ _ _ _ _ _ _ (by omega) hhi' hlu)
       (by rw [evalF_lit_any])
-  rw [evalF_mul_any, evalF_lit_any, evalF_idx_any, hidx, FormalRV.QParamSpec.BasisRail.toN_cast,
+  rw [evalF_mul_any, evalF_lit_any, evalF_idx_any, hidx, toN_natCast,
     lookupArr_withVar, lookupArr_withVar, lookupArr_withVar,
     show (((3 : ℕ)) : ℂ) = (((3 : ℝ)) : ℂ) by push_cast; rfl, Complex.re_ofReal_mul]
   exact mul_le_mul_of_nonneg_left (hsyn _) (by norm_num)

@@ -82,11 +82,11 @@ theorem posWire_valueN (F : Nat) (c : Ctx) (a1 a2 a3 a4 a5 : SExpr) (pb ps sl ss
   let c' : Ctx := { c with vars := [("posBase", (pb : ℂ)), ("posStride", (ps : ℂ)),
     ("segLen", (sl : ℂ)), ("segStride", (ss : ℂ)), ("i", (i : ℂ))] ++ c.vars }
   show SExpr.evalF newDefs F c' posWireBodyN = ((pb + ss * (i / sl) + ps * (i % sl) : Nat) : ℂ)
-  exact valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl)
-      (valN_mul _ _ _ _ _ ss _ (valN_var _ _ _ _ _ rfl)
+  exact evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl)
+      (evalF_mul_nat _ _ _ _ _ ss _ (valN_var _ _ _ _ _ rfl)
         (valN_fdiv _ _ _ _ _ i sl (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) hsl)))
-    (valN_mul _ _ _ _ _ ps _ (valN_var _ _ _ _ _ rfl)
+    (evalF_mul_nat _ _ _ _ _ ps _ (valN_var _ _ _ _ _ rfl)
       (valN_mod _ _ _ _ _ i sl (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) hsl))
 
 /-- the recursive `posXor`: `F + 2n + 2` fuel -/
@@ -109,7 +109,7 @@ theorem posXor_value (pb ps sl ss z v : Nat) (hsl : 0 < sl) : ∀ (n F : Nat) (c
     simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right,
       List.cons_append, List.nil_append, hN, hZ, hB, hS, hL, hT, hV, posXorParams]
     refine valN_iteCmp_eq newDefs _ _ _ _ _ _ 0 0 (posXorN pb ps sl ss z v 0)
-      (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+      (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
     · intro _; exact valN_var _ _ _ _ _ rfl
     · intro hne; exact absurd rfl hne
   | succ N ih =>
@@ -128,10 +128,10 @@ theorem posXor_value (pb ps sl ss z v : Nat) (hsl : 0 < sl) : ∀ (n F : Nat) (c
     have vpred : ∀ fu, SExpr.evalF newDefs fu c' nPred = (N : ℂ) := by
       intro fu
       have h := valN_sub newDefs fu c' (.var "n") (.lit 1) (N + 1) 1 (vr _ _ rfl fu)
-        (valN_lit _ _ _ _) (by omega)
+        (evalF_lit_any _ _ _ _) (by omega)
       simpa using h
     refine valN_iteCmp_eq newDefs (F + 2 * N + 3) c' _ _ _ _ (N + 1) 0
-      (posXorN pb ps sl ss z v (N + 1)) (vr _ _ rfl _) (valN_lit _ _ _ _) ?_ ?_
+      (posXorN pb ps sl ss z v (N + 1)) (vr _ _ rfl _) (evalF_lit_any _ _ _ _) ?_ ?_
     · intro hc0; exact absurd hc0 (by omega)
     · intro _
       have hA1 : SExpr.evalF newDefs (F + 2 * N + 2) c'
@@ -168,17 +168,17 @@ theorem posGet_value (F : Nat) (c : Ctx) (Ne Ze Be Se Le Te : SExpr) (n z pb ps 
     ("posStride", (ps : ℂ)), ("segLen", (sl : ℂ)), ("segStride", (ss : ℂ))] ++ c.vars }
   refine (evalF_sum_nat newDefs (F + 2) c' "i" (.var "n") _ n
     (fun i ↦ bitN z (posWireN pb ps sl ss i) * 2 ^ i)
-    (by rw [evalF_var_any]; exact toN_cast n) (fun i _ ↦ ?_)).trans ?_
+    (by rw [evalF_var_any]; exact toN_natCast n) (fun i _ ↦ ?_)).trans ?_
   · have vr : ∀ (s : String) (x : Nat), (c'.withVar "i" (i : ℂ)).lookupVar s = (x : ℂ) → ∀ fu,
         SExpr.evalF newDefs fu (c'.withVar "i" (i : ℂ)) (.var s) = (x : ℂ) :=
       fun s x h fu ↦ valN_var _ _ _ _ _ h
-    exact valN_mul _ _ _ _ _ _ _
+    exact evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen newDefs new_bit_lookup (F + 1) _ _ _ z (posWireN pb ps sl ss i)
         (vr _ _ (lk_ne _ (by decide) rfl) _)
         (posWire_valueN F _ _ _ _ _ _ pb ps sl ss i hsl (vr _ _ (lk_ne _ (by decide) rfl) _)
           (vr _ _ (lk_ne _ (by decide) rfl) _) (vr _ _ (lk_ne _ (by decide) rfl) _)
           (vr _ _ (lk_ne _ (by decide) rfl) _) (vr _ _ (lookupVar_withVar_shadows _ _ _) _)))
-      (valN_pow _ _ _ _ _ 2 i (valN_lit _ _ _ _) (vr _ _ (lookupVar_withVar_shadows _ _ _) _))
+      (valN_pow _ _ _ _ _ 2 i (evalF_lit_any _ _ _ _) (vr _ _ (lookupVar_withVar_shadows _ _ _) _))
   · unfold posGetN maskN
     congr 2
     apply List.map_congr_left

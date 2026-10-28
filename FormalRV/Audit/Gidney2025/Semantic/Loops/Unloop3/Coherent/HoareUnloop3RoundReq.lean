@@ -123,23 +123,23 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
         T.pr (w "i") := by
   set K := AnfFold.anfFuel (2 * w "w3") (w "ell" + 1) (2 ^ (2 * w "w3")) with hK
   have vv (f : Nat) (s : String) := valN_var l3Defs f ck s (w s) (hw s)
-  have lit (f n : Nat) := valN_lit l3Defs f ck n
+  have lit (f n : Nat) := evalF_lit_any l3Defs f ck n
   have hp2 (f : Nat) : SExpr.evalF l3Defs f ck pow2wE = ((2 ^ (2 * w "w3") : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 _ (lit f 2) (valN_mul _ _ _ _ _ _ _ (lit f 2) (vv f "w3"))
+    valN_pow _ _ _ _ _ 2 _ (lit f 2) (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2) (vv f "w3"))
   have hjE (f : Nat) : SExpr.evalF l3Defs f ck jE = ((w "W3a" - 1 - w "u2" : Nat) : ℂ) :=
     valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv f "W3a") (lit f 1) (by omega)) (vv f "u2")
       (by omega)
   have htA (f : Nat) : SExpr.evalF l3Defs f ck tAkE =
       ((tAk w (w "k") + 2 ^ (2 * w "w3") : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv f "tOff") (valN_mul _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ (lit f 2) (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-        (hjE f) (valN_mul _ _ _ _ _ _ _ (lit f 2) (vv f "W3b"))) (vv f "k"))) (hp2 f)))
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv f "tOff") (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2) (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+        (hjE f) (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2) (vv f "W3b"))) (vv f "k"))) (hp2 f)))
       (hp2 f)
   have htB (f : Nat) : SExpr.evalF l3Defs f ck tBkE =
       ((tBk w (w "k") + 2 ^ (2 * w "w3") : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv f "tOff") (valN_mul _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ (lit f 2) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (hjE f) (valN_mul _ _ _ _ _ _ _ (lit f 2) (vv f "W3b")))
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv f "tOff") (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2) (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (hjE f) (evalF_mul_nat _ _ _ _ _ _ _ (lit f 2) (vv f "W3b")))
         (vv f "W3b")) (vv f "k"))) (hp2 f))) (hp2 f)
   have hLV (te : SExpr) (tv : Nat) (hte : ∀ f, SExpr.evalF l3Defs f ck te = (tv : ℂ)) :
       SExpr.evalF l3Defs (G + K + 9) ck (.app "lookupVal" (lvArgs te)) =
@@ -148,9 +148,9 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
     rw [show G + K + 9 = (G + K + 8) + 1 by omega,
       FormalRV.Examples.Lookup.LookupGeneric.evalF_app_congr l3Defs _ ck "lookupVal" _
         [.lit (2 * w "w3"), .lit (w "ell" + 1), .lit tv, .lit (w "addr")] (by
-        simp only [lvArgs, List.map_cons, List.map_nil, valN_lit, hte, vv _ "addr"]
-        rw [valN_mul _ _ _ _ _ _ _ (lit _ 2) (vv _ "w3"),
-          valN_add _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1)]),
+        simp only [lvArgs, List.map_cons, List.map_nil, evalF_lit_any, hte, vv _ "addr"]
+        rw [evalF_mul_nat _ _ _ _ _ _ _ (lit _ 2) (vv _ "w3"),
+          evalF_add_nat _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1)]),
       show (G + K + 8) + 1 = (G + 7) + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1)
         (2 ^ (2 * w "w3")) + 2 by omega]
     exact lookupVal_l3 tanf _ _ _ _ _ ck ht
@@ -170,7 +170,7 @@ theorem roundVal_read (G : Nat) (ck : Ctx) (w : String → Nat) (tanf : Nat → 
     have e (s : String) : SExpr.evalF gDefs (G + K + 5 + 3) ck (.var s) = (w s : ℂ) :=
       valN_var _ _ _ _ _ (hw s)
     have hjg : SExpr.evalF gDefs (G + K + 5 + 3) ck jE = ((w "W3a" - 1 - w "u2" : Nat) : ℂ) :=
-      valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (e "W3a") (valN_lit _ _ _ 1) (by omega))
+      valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (e "W3a") (evalF_lit_any _ _ _ 1) (by omega))
         (e "u2") (by omega)
     exact HoareLoop3Values.lookup3a_app_value _ ck _ _ _ _ _ _ _ _ _ _ (e "w3") (e "i") hjg
       (e "k") (e "addr") T hT hp1
@@ -200,7 +200,7 @@ theorem tabsAt_of_tripTables (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb 
   obtain ⟨hm, htA, hvA, -, htB, hvB⟩ := h
   have hmod : w "modulus" ≤ 2 ^ w "ell" :=
     le_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "modulus"))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hw "ell"))) hm
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hw "ell"))) hm
   have tab (high : Bool) (hh : SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck
       (tabAddr (if high then tripTEB else tripTEA))) :
       TabNum w tanf (HoareUnloop3HalfLowering.trip w high k2 "tOff") :=
@@ -270,7 +270,7 @@ theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Na
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hT.1
-  have hp2 : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hpv e4
+  have hp2 : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hpv e4
   have hferm : T.gr (v "i") ^ (T.pr (v "i") - 1) % T.pr (v "i") = 1 := by
     have hpw : SExpr.evalF l3Defs fl c (.app "powMod" [.app "gpAt" [.var "i"],
         .sub (.app "pAt" [.var "i"]) (.lit 1), .app "pAt" [.var "i"]]) =
@@ -281,13 +281,13 @@ theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Na
       have vp := pAt_app_value (fl - 3) c (.var "i") (v "i") vi T.pr hT.1
       exact powMod_app_value (fl - 3 + 2) c _ _ _ (T.gr (v "i")) (T.pr (v "i") - 1)
         (T.pr (v "i")) (gpAt_app_value (fl - 3) c (.var "i") (v "i") vi T.gr hT.2.1)
-        (valN_sub _ _ _ _ _ _ 1 vp (valN_lit _ _ _ _) (by omega)) vp (by omega)
-    exact eq_of_holds _ _ _ _ _ _ _ hpw (valN_lit _ _ _ 1) e5
+        (valN_sub _ _ _ _ _ _ 1 vp (evalF_lit_any _ _ _ _) (by omega)) vp (by omega)
+    exact eq_of_holds _ _ _ _ _ _ _ hpw (evalF_lit_any _ _ _ 1) e5
   have hmodp := eq_of_holds _ _ _ _ _ _ _ (vv "modulus") hpv e1
   have hple := le_of_holds _ _ _ _ _ _ _ hpv
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "ell")) e2
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "ell")) e2
   have hell := le_of_holds _ _ _ _ _ _ _ (vv "ell")
-    (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
   have vW := vv "W3b"
   change SProp'.holds l3Defs fl c (.allLt "k" (.var "W3b") (.allLt "addr" pow2wE roundValBody))
     at erv
@@ -299,7 +299,7 @@ theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Na
     have hk1 := bind_values c v hv "k" k
     have hp2 : SExpr.evalF l3Defs fl (c.withVar "k" (k : ℂ)) pow2wE =
         ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+      valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
         (valN_var _ _ _ _ _ (by simpa [bindValues] using hk1 "w3")))
     have h1 := erv k hk
     rw [allLt_iff_de _ _ _ _ _ _ _ hp2] at h1

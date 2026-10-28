@@ -132,7 +132,7 @@ theorem rs_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact ResourceProof.pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr
       hTa.1
-  have hp2 : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hpv e4
+  have hp2 : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hpv e4
   have hferm : T.gr (v "i") ^ (T.pr (v "i") - 1) % T.pr (v "i") = 1 := by
     have hpw : SExpr.evalF l3Defs fl c (.app "powMod" [.app "gpAt" [.var "i"],
         .sub (.app "pAt" [.var "i"]) (.lit 1), .app "pAt" [.var "i"]]) =
@@ -143,15 +143,15 @@ theorem rs_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       have vp := ResourceProof.pAt_app_value (fl - 3) c (.var "i") (v "i") vi T.pr hTa.1
       exact powMod_app_value (fl - 3 + 2) c _ _ _ (T.gr (v "i")) (T.pr (v "i") - 1)
         (T.pr (v "i")) (gpAt_app_value (fl - 3) c (.var "i") (v "i") vi T.gr hTa.2.1)
-        (valN_sub _ _ _ _ _ _ 1 vp (valN_lit _ _ _ _) (by omega)) vp (by omega)
-    exact eq_of_holds _ _ _ _ _ _ _ hpw (valN_lit _ _ _ 1) e5
+        (valN_sub _ _ _ _ _ _ 1 vp (evalF_lit_any _ _ _ _) (by omega)) vp (by omega)
+    exact eq_of_holds _ _ _ _ _ _ _ hpw (evalF_lit_any _ _ _ 1) e5
   change SProp'.holds l3Defs fl c (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb"))
     at htop
   exact ⟨hW2, eq_of_holds _ _ _ _ _ _ _ (vv "modulus") hpv e1,
-    le_of_holds _ _ _ _ _ _ _ hpv (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "ell")) e2,
+    le_of_holds _ _ _ _ _ _ _ hpv (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "ell")) e2,
     hp2, hferm,
-    le_of_holds _ _ _ _ _ _ _ (vv "ell") (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "top")
+    le_of_holds _ _ _ _ _ _ _ (vv "ell") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "top")
       (cwfE_value fl c v hv hW2)) (l4wE_value fl c v hv)) (vv "cb") htop, hT⟩
 
 section fam

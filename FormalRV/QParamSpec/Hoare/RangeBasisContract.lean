@@ -33,7 +33,7 @@ theorem block_of_range_basis {b : SpecBlock} {de : DefEnv} {F dim W : Nat} {c : 
   intro cc hb hr
   have hw : Band.wires de F cc (.range .q (.lit 0) bound) = strideWires 0 1 W := by
     simpa only [Nat.sub_zero] using wires_range_q de F cc (.lit 0) bound 0 W
-      (valN_lit _ _ _ _) (hb hr)
+      (evalF_lit_any _ _ _ _) (hb hr)
   have cells (e : SExpr) : writerCells de F cc (.ketE e (.range .q (.lit 0) bound)) =
       (List.range W).map (fun i ↦ (i, (toN (SExpr.evalF de F cc e)).testBit i)) := by
     simpa only [Nat.one_mul, Nat.zero_add] using

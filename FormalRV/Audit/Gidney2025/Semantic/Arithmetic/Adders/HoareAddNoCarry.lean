@@ -213,10 +213,10 @@ def output : Writer := (readWriter.tensor sumWriter).tensor carryWriter
 theorem band_wires (F n r : Nat) (c : Ctx) (hn : c.lookupVar "n" = (n : ℂ)) :
     Band.wires ResourceProof.gDefs F c (band r) = strideWires r 3 n := by
   rw [band, wires_strided_q _ _ _ _ _ _ r (3 * n + r) 3
-    (valN_lit _ _ _ _)
-    (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn)) (valN_lit _ _ _ _))
-    (valN_lit _ _ _ _) (by decide)]
+    (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn)) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _) (by decide)]
   simp only [Nat.add_sub_cancel_right]
   congr 1
   omega
@@ -242,8 +242,8 @@ theorem input_cells (F n cb a b : Nat) (c : Ctx) (hn : c.lookupVar "n" = (n : �
       strideWires cb 1 (n - 1) := by
     simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _ cb (cb + (n - 1))
       (valN_var _ _ _ _ _ hcb)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb)
-        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (valN_lit _ _ _ _) hn1))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb)
+        (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) hn1))
   rw [input, writerCells_tensor, writerCells_tensor, writerCells_tensor, readWriter,
     targetWriter, rail_cells F n 0 a c _ hn (valN_var _ _ _ _ _ ha),
     rail_cells F n 1 b c _ hn (valN_var _ _ _ _ _ hb), carry_cells F n c hn,
@@ -257,8 +257,8 @@ theorem output_cells (F n a b : Nat) (c : Ctx) (hn : c.lookupVar "n" = (n : ℂ)
     rail_cells F n 0 a c _ hn (valN_var _ _ _ _ _ ha),
     rail_cells F n 1 ((a + b) % 2 ^ n) c _ hn
       (valN_mod _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hb))
-        (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hb))
+        (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
         (Nat.two_pow_pos n)), carry_cells F n c hn]
   rfl
 

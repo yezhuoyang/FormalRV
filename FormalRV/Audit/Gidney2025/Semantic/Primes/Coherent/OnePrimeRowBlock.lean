@@ -60,14 +60,14 @@ theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
       ∑ x ∈ OS v, oamp c v x •
         f_to_vec (v "dim") (basisOf gDefs FL (mctx c x) w (fun _ ↦ false)) := by
   rw [ofam, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [OS, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "m") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm))]
+    (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
@@ -113,10 +113,10 @@ theorem ofam_wires_of (w : Writer) (q : Nat)
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
       ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ)).lookupVar s = (v s : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using hv s
-  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (v "dim") (valN_lit _ _ _ _)
+  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hv "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (v "m")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
   have b3 : SExpr.evalF gDefs FL ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ))
       aBnd = ((v "trunc" : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (hvz "trunc" (by decide) (by decide))
@@ -163,10 +163,10 @@ theorem core_mem (d e : SExpr) (q : Nat) :
     unfold e3f1; valn hvv, hw
   have vr (s : String) (h : s ∉ ["z", "y", "a"]) :
       SExpr.evalF gDefs FL cx (.var s) = (v s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'
   have w3 := wires_range_q gDefs FL cx _ _ _ _ eM' (vr "dlogBase" (by decide))
@@ -220,12 +220,12 @@ theorem rec_ends :
   have := N.W3a2
   have hrb1 : v "recBase" + (v "i" + 1) * ((v "W3a" - 2) * v "W3b" + 2) = rb v + rs v := by
     unfold rb rs; ring
-  refine ⟨valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
+  refine ⟨evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
       (cw_value FL c v hv N x _ _ (fun f ↦ valN_sub _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (hvv "P" (by decide))) (valN_var _ _ _ _ _ (hvv "i" (by decide)))
         g.i_lt.le) hFL), ?_, ?_, ?_⟩
-  · have := valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
-      (cw_value FL c v hv N x 1 _ (fun f ↦ valN_lit _ _ _ _) hFL)
+  · have := evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
+      (cw_value FL c v hv N x 1 _ (fun f ↦ evalF_lit_any _ _ _ _) hFL)
     rwa [Nat.one_mul] at this
   · unfold rbE rsE; valn hvv, hw
     all_goals omega

@@ -153,7 +153,7 @@ theorem upp_row_lib
     · have hU := hrw hrb
       rw [GEFullStatePilot.upp_binders] at hU
       have hWv : toN (SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 5) c (.var "W")) = W := by
-        rw [evalF_var_any, hc.get "W" W, FormalRV.QParamSpec.BasisRail.toN_cast]
+        rw [evalF_var_any, hc.get "W" W, toN_natCast]
       exact hU i (by rw [hWv]; exact hi) α hreq
   · -- the outcome records are data
     rw [ho]
@@ -163,7 +163,7 @@ theorem upp_row_lib
     intro w hw
     simp only [Band.wires, beq_self_eq_true, if_true, List.mem_singleton] at hw
     have hrbc : (bctx c i α).recBase = cb := hrb
-    rw [hw, hrbc, evalF_var_any, bctx_i, FormalRV.QParamSpec.BasisRail.toN_cast]
+    rw [hw, hrbc, evalF_var_any, bctx_i, toN_natCast]
     have := hpre.2.2.2
     omega
   · -- the count tables agree
@@ -294,7 +294,7 @@ theorem unl_row_lib
     · have hU := hrw hrb
       rw [GEFullStatePilot.unl_binders] at hU
       have hWv : toN (SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 5) c (.var "W")) = W := by
-        rw [evalF_var_any, hc.get "W" W, FormalRV.QParamSpec.BasisRail.toN_cast]
+        rw [evalF_var_any, hc.get "W" W, toN_natCast]
       exact hU i (by rw [hWv]; exact hi) α hreq
   · -- the outcome records are data
     rw [ho, unl_outcomes]
@@ -302,7 +302,7 @@ theorem unl_row_lib
     intro w hw
     simp only [Band.wires, beq_self_eq_true, if_true, List.mem_singleton] at hw
     have hrbc : (bctx c i α).recBase = cb := hrb
-    rw [hw, hrbc, evalF_var_any, bctx_i, FormalRV.QParamSpec.BasisRail.toN_cast]
+    rw [hw, hrbc, evalF_var_any, bctx_i, toN_natCast]
     have h1 := hpre.2.2.2.2.2.1
     have h2 := hpre.2.2.2.2.2.2
     omega

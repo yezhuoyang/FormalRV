@@ -55,15 +55,15 @@ theorem pyLoop3_app_value (F : Nat) (c : Ctx) (W A B I X : SExpr) (w wa wb i x :
       (.mod (.var "dlog") (.pow (.lit 2) (.mul (.lit 2) (.var "wW")))) =
       ((x % 2 ^ (2 * w) : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ _ (vx f)
-      (valN_pow _ _ _ _ _ 2 (2 * w) (valN_lit _ _ _ _)
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vw f))) (Nat.two_pow_pos _)
+      (valN_pow _ _ _ _ _ 2 (2 * w) (evalF_lit_any _ _ _ _)
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vw f))) (Nat.two_pow_pos _)
   have hinit := lookup3c_app_value (F + 2 * (wa - 2) + wb + 4) cc _ _ i
     (x % 2 ^ (2 * w)) (vi _) (vlo _) T hT hp1
   have hout := outer_app_value (wa - 2) (F + 3) cc
     (.sub (.var "WA") (.lit 2)) (.var "wW") (.var "WB") (.var "i") (.var "dlog")
     (.app "lookup3cVal" [.var "i", .mod (.var "dlog")
       (.pow (.lit 2) (.mul (.lit 2) (.var "wW")))]) w wb i x T hT hp1
-    (valN_sub _ _ _ _ _ wa 2 (va _) (valN_lit _ _ _ _) hwa)
+    (valN_sub _ _ _ _ _ wa 2 (va _) (evalF_lit_any _ _ _ _) hwa)
     (vw _) (vb _) (vi _) (vx _) (by
       rw [show F + 3 + 2 * (wa - 2) + wb + 5 = F + 2 * (wa - 2) + wb + 8 by omega]
       exact hinit) hcap

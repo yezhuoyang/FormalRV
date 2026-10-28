@@ -39,13 +39,13 @@ theorem op_p : 2 ≤ TB.pr (v "i") ∧ TB.pr (v "i") - 1 < 2 ^ v "cl" ∧
     TB.pr (v "i") ≤ 2 ^ v "ell" := by
   have hpa := pAt_at c TB v hv FL hFL c (hv "i") hT
   have h2 : 2 ≤ TB.pr (v "i") :=
-    le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) hpa (holds_conj _ _ _ 0 _ hr)
+    le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) hpa (holds_conj _ _ _ 0 _ hr)
   refine ⟨h2, ?_, ?_⟩
-  · exact lt_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpa (valN_lit _ _ _ _) (by omega))
-      (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "cl")))
+  · exact lt_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ hpa (evalF_lit_any _ _ _ _) (by omega))
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "cl")))
       (holds_conj _ _ _ 1 _ hr)
   · exact le_of_holds _ _ _ _ _ _ _ hpa
-      (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "ell")))
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "ell")))
       (holds_conj _ _ _ 2 _ hr)
 
 omit hr in
@@ -58,7 +58,7 @@ theorem mtrunc_at (c' : Ctx) (hn : c'.lookupVar "modN" = (v "modN" : ℂ))
 
 /-- the unit's truncated modulus is positive: the row's last clause `1 ≤ Mtrunc(modN, shT)` -/
 theorem op_mpos : 1 ≤ v "modN" / 2 ^ v "shT" :=
-  le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 1) (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT"))
+  le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 1) (mtrunc_at FL hFL c v hv c (hv "modN") (hv "shT"))
     (holds_conj _ _ _ 56 _ hr)
 
 /-- the unit's accumulator modulus is at least the truncated modulus: the row's clause

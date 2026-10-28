@@ -185,7 +185,7 @@ theorem source_row_of (hN : paramOf ps "N" = N) (hg : paramOf ps "g" = g)
     toN (SExpr.evalF newDefs (F + 6) (ctxROf ps) (.add (.var "ctrl") (.lit 1)))
   rw [evalF_add_any, evalF_var_any, evalF_lit_any,
     show (ctxROf ps).lookupVar "ctrl" = (paramOf ps "ctrl" : ℂ)
-      from witnessCtx_var ps (arrsOf ps) "ctrl", ← Nat.cast_add, FormalRV.QParamSpec.BasisRail.toN_cast]
+      from witnessCtx_var ps (arrsOf ps) "ctrl", ← Nat.cast_add, toN_natCast]
 
 end
 

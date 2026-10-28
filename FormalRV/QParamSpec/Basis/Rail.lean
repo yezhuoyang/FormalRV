@@ -32,7 +32,7 @@ This module is the proof path from a parsed program to its meaning, `Circ` throu
 the basis-action rule for gates (`c_eval_x_pure`, `c_eval_cx_pure`, `c_eval_ccx_pure`), the driver
 `specTriple_of_basis_relabel`, and the loop rule `c_eval_loop_basis` by which a `for` loop is a fold. It
 also develops the value calculus the rows read: band writes and strided bands, `flip` as XOR
-(`flip_eq_xor`), and the natural-number values of spec expressions (`valN_add`, `valN_mul`, `valN_sub`,
+(`flip_eq_xor`), and the natural-number values of spec expressions (`evalF_add_nat`, `evalF_mul_nat`, `valN_sub`,
 `valN_pow`).
 -/
 
@@ -576,34 +576,14 @@ about ℂ, `Int.fdiv` or `⌊·⌋` reaches a lane again.
 so they agree only under `y ≤ x`.  That is where `2^k ≤ x` enters the `flip` chain, discharged from
 `Nat.testBit x k = true` by `two_pow_le_of_testBit` above. -/
 
-theorem toI_cast (n : Nat) : toI ((n : ℂ)) = (n : ℤ) := by
-  simp [toI]
-
-theorem toN_cast (n : Nat) : toN ((n : ℂ)) = n := by
-  simp [toN, toI]
-
 /-- read a natural VALUE back out as a `toN` — the last step of every `define` chain. -/
 theorem valN_toN {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
     (h : SExpr.evalF de fuel c e = (n : ℂ)) : toN (SExpr.evalF de fuel c e) = n := by
-  rw [h]; exact toN_cast n
-
-theorem valN_lit (de : DefEnv) (fuel : Nat) (c : Ctx) (n : Nat) :
-    SExpr.evalF de fuel c (SExpr.lit n) = (n : ℂ) := by
-  simp only [SExpr.evalF]
+  rw [h]; exact toN_natCast n
 
 theorem valN_var (de : DefEnv) (fuel : Nat) (c : Ctx) (s : String) (n : Nat)
     (h : c.lookupVar s = (n : ℂ)) : SExpr.evalF de fuel c (SExpr.var s) = (n : ℂ) := by
   simp only [SExpr.evalF]; exact h
-
-theorem valN_add (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
-    (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ)) :
-    SExpr.evalF de fuel c (SExpr.add a b) = ((x + y : Nat) : ℂ) := by
-  simp only [SExpr.evalF, ha, hb]; push_cast; ring
-
-theorem valN_mul (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
-    (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ)) :
-    SExpr.evalF de fuel c (SExpr.mul a b) = ((x * y : Nat) : ℂ) := by
-  simp only [SExpr.evalF, ha, hb]; push_cast; ring
 
 /-- THE ONE ARM WITH A SIDE CONDITION — ℂ subtraction is honest, ℕ subtraction is MONUS. -/
 theorem valN_sub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
@@ -616,7 +596,7 @@ theorem valN_sub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
 theorem valN_pow (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x k : Nat)
     (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (k : ℂ)) :
     SExpr.evalF de fuel c (SExpr.pow a b) = ((x ^ k : Nat) : ℂ) := by
-  simp only [SExpr.evalF, ha, hb, toI_cast]
+  simp only [SExpr.evalF, ha, hb, toI_natCast]
   rw [zpow_natCast]
   push_cast
   ring
@@ -626,7 +606,7 @@ theorem valN_mod (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     (hy : 0 < y) :
     SExpr.evalF de fuel c (SExpr.mod a b) = ((x % y : Nat) : ℂ) := by
   have hyz : ((y : ℤ)) ≠ 0 := by exact_mod_cast hy.ne'
-  simp only [SExpr.evalF, ha, hb, toI_cast]
+  simp only [SExpr.evalF, ha, hb, toI_natCast]
   rw [if_neg hyz]
   norm_cast
 
@@ -637,13 +617,13 @@ theorem valN_shr (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x k : Nat)
     SExpr.evalF de fuel c (SExpr.shr a b) = ((x / 2 ^ k : Nat) : ℂ) := by
   have key : Int.fdiv (x : ℤ) ((2 : ℤ) ^ k) = ((x / 2 ^ k : Nat) : ℤ) := by
     rw [show ((2 : ℤ) ^ k) = ((2 ^ k : Nat) : ℤ) by push_cast; ring, ← Int.ofNat_fdiv]
-  simp only [SExpr.evalF, ha, hb, toI_cast, toN_cast, key]
+  simp only [SExpr.evalF, ha, hb, toI_natCast, toN_natCast, key]
   norm_cast
 
 theorem valN_xor (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     (ha : SExpr.evalF de fuel c a = (x : ℂ)) (hb : SExpr.evalF de fuel c b = (y : ℂ)) :
     SExpr.evalF de fuel c (SExpr.xor a b) = ((Nat.xor x y : Nat) : ℂ) := by
-  simp only [SExpr.evalF, ha, hb, toN_cast]
+  simp only [SExpr.evalF, ha, hb, toN_natCast]
 
 /-! ## §6d The `requires` column, in both directions — the one canonical copy
 
@@ -665,28 +645,28 @@ restatement of a conjunct is a DIFFERENT proposition that happens to read the sa
 theorem holds_le (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
     (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (hab : a ≤ b) : SProp'.holds de fuel c (SProp'.cmp CmpOp.le l r) := by
-  simp only [SProp'.holds, hl, hr, toI_cast]
+  simp only [SProp'.holds, hl, hr, toI_natCast]
   show ((a : Nat) : ℤ) ≤ ((b : Nat) : ℤ)
   exact_mod_cast hab
 
 theorem holds_lt (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
     (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (hab : a < b) : SProp'.holds de fuel c (SProp'.cmp CmpOp.lt l r) := by
-  simp only [SProp'.holds, hl, hr, toI_cast]
+  simp only [SProp'.holds, hl, hr, toI_natCast]
   show ((a : Nat) : ℤ) < ((b : Nat) : ℤ)
   exact_mod_cast hab
 
 theorem holds_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
     (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (hab : a = b) : SProp'.holds de fuel c (SProp'.cmp CmpOp.eq l r) := by
-  simp only [SProp'.holds, hl, hr, toI_cast]
+  simp only [SProp'.holds, hl, hr, toI_natCast]
   show ((a : Nat) : ℤ) = ((b : Nat) : ℤ)
   exact_mod_cast hab
 
 theorem holds_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
     (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (hab : a ≠ b) : SProp'.holds de fuel c (SProp'.cmp CmpOp.ne l r) := by
-  simp only [SProp'.holds, hl, hr, toI_cast]
+  simp only [SProp'.holds, hl, hr, toI_natCast]
   show ((a : Nat) : ℤ) ≠ ((b : Nat) : ℤ)
   exact_mod_cast hab
 
@@ -695,28 +675,28 @@ theorem holds_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
 theorem le_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
     (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (h : SProp'.holds de fuel c (SProp'.cmp CmpOp.le l r)) : a ≤ b := by
-  simp only [SProp'.holds, hl, hr, toI_cast] at h
+  simp only [SProp'.holds, hl, hr, toI_natCast] at h
   have h' : ((a : Nat) : ℤ) ≤ ((b : Nat) : ℤ) := h
   exact_mod_cast h'
 
 theorem lt_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
     (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (h : SProp'.holds de fuel c (SProp'.cmp CmpOp.lt l r)) : a < b := by
-  simp only [SProp'.holds, hl, hr, toI_cast] at h
+  simp only [SProp'.holds, hl, hr, toI_natCast] at h
   have h' : ((a : Nat) : ℤ) < ((b : Nat) : ℤ) := h
   exact_mod_cast h'
 
 theorem eq_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
     (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (h : SProp'.holds de fuel c (SProp'.cmp CmpOp.eq l r)) : a = b := by
-  simp only [SProp'.holds, hl, hr, toI_cast] at h
+  simp only [SProp'.holds, hl, hr, toI_natCast] at h
   have h' : ((a : Nat) : ℤ) = ((b : Nat) : ℤ) := h
   exact_mod_cast h'
 
 theorem ne_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : SExpr) (a b : Nat)
     (hl : SExpr.evalF de fuel c l = ((a : Nat) : ℂ)) (hr : SExpr.evalF de fuel c r = ((b : Nat) : ℂ))
     (h : SProp'.holds de fuel c (SProp'.cmp CmpOp.ne l r)) : a ≠ b := by
-  simp only [SProp'.holds, hl, hr, toI_cast] at h
+  simp only [SProp'.holds, hl, hr, toI_natCast] at h
   have h' : ((a : Nat) : ℤ) ≠ ((b : Nat) : ℤ) := h
   exact_mod_cast h'
 
@@ -749,7 +729,7 @@ theorem valN_fdiv (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     (hy : 0 < y) :
     SExpr.evalF de fuel c (SExpr.fdiv a b) = ((x / y : Nat) : ℂ) := by
   have hyz : ((y : ℤ)) ≠ 0 := by exact_mod_cast hy.ne'
-  simp only [SExpr.evalF, ha, hb, toI_cast]
+  simp only [SExpr.evalF, ha, hb, toI_natCast]
   rw [if_neg hyz, ← Int.ofNat_fdiv]
   norm_cast
 
@@ -809,7 +789,7 @@ theorem bit_value_gen (de : DefEnv)
   set c' : Ctx := { c with vars := [("e", (a:ℂ)), ("k", (k:ℂ))] ++ c.vars } with hc'
   rw [valN_mod de F c' _ _ (a / 2 ^ k) 2
         (valN_shr de F c' _ _ a k (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
-        (valN_lit _ _ _ _) (by norm_num)]
+        (evalF_lit_any _ _ _ _) (by norm_num)]
   rw [div_mod_two_eq_bit]
   rfl
 
@@ -905,8 +885,8 @@ theorem xorN_value_at (de : DefEnv)
                                         ("x", SExpr.evalF de F c Xe),
                                         ("y", SExpr.evalF de F c Ye)] ++ c.vars } with hc'
       refine valN_iteCmp_eq de F c' _ _ _ _ 0 0 (xorNN 0 x y)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Ke Xe Ye hK hX hY
@@ -923,7 +903,7 @@ theorem xorN_value_at (de : DefEnv)
       have hpred : ∀ f, SExpr.evalF de f c' (SExpr.sub (.var "k") (.lit 1)) = ((K:Nat):ℂ) := by
         intro f
         have h := valN_sub de f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hrec : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "xorN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
@@ -939,12 +919,12 @@ theorem xorN_value_at (de : DefEnv)
         have e : F + (K+1) = (F+K) + 1 := by omega
         rw [e]; exact bit_value_gen de hlkB (F+K) c' _ _ y K (hvy _) (hpred _)
       refine valN_iteCmp_eq de (F + (K+1)) c' _ _ _ _ (K+1) 0 (xorNN (K+1) x y)
-        (hvk _) (valN_lit _ _ _ _) ?_ ?_
+        (hvk _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
-        exact valN_add _ _ _ _ _ (xorNN K x y) ((Nat.xor (bitN x K) (bitN y K)) * 2^K) hrec
-          (valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
-            (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
+        exact evalF_add_nat _ _ _ _ _ (xorNN K x y) ((Nat.xor (bitN x K) (bitN y K)) * 2^K) hrec
+          (evalF_mul_nat _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
+            (valN_pow _ _ _ _ _ 2 K (evalF_lit_any _ _ _ _) (hpred _)))
 
 
 /-- the `∀ f` form, kept so every existing caller (`CorpusShor`, `CorpusArithCuccaro`,
@@ -1141,8 +1121,8 @@ theorem andN_value_at (de : DefEnv)
                                         ("x", SExpr.evalF de F c Xe),
                                         ("y", SExpr.evalF de F c Ye)] ++ c.vars } with hc'
       refine valN_iteCmp_eq de F c' _ _ _ _ 0 0 (andNN 0 x y)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Ke Xe Ye hK hX hY
@@ -1159,7 +1139,7 @@ theorem andN_value_at (de : DefEnv)
       have hpred : ∀ f, SExpr.evalF de f c' (SExpr.sub (.var "k") (.lit 1)) = ((K:Nat):ℂ) := by
         intro f
         have h := valN_sub de f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hrec : SExpr.evalF de (F + (K+1)) c'
           (SExpr.app "andN" [SExpr.sub (.var "k") (.lit 1), .var "x", .var "y"])
@@ -1175,12 +1155,12 @@ theorem andN_value_at (de : DefEnv)
         have e : F + (K+1) = (F+K) + 1 := by omega
         rw [e]; exact bit_value_gen de hlkB (F+K) c' _ _ y K (hvy _) (hpred _)
       refine valN_iteCmp_eq de (F + (K+1)) c' _ _ _ _ (K+1) 0 (andNN (K+1) x y)
-        (hvk _) (valN_lit _ _ _ _) ?_ ?_
+        (hvk _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
-        exact valN_add _ _ _ _ _ (andNN K x y) ((bitN x K * bitN y K) * 2^K) hrec
-          (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hbx hby)
-            (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
+        exact evalF_add_nat _ _ _ _ _ (andNN K x y) ((bitN x K * bitN y K) * 2^K) hrec
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hbx hby)
+            (valN_pow _ _ _ _ _ 2 K (evalF_lit_any _ _ _ _) (hpred _)))
 
 
 /-- the `∀ f` form of §8a″, for symmetry with `xorN_value_gen`. -/
@@ -1309,7 +1289,7 @@ theorem valN_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String) (bd bo : SExp
 theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
     SExpr.evalF de fuel c (SExpr.sum "i" (SExpr.lit 3) (SExpr.var "i")) = ((3 : Nat) : ℂ) := by
   rw [valN_sum de fuel c "i" (SExpr.lit 3) (SExpr.var "i") 3 (fun k => k)
-        (valN_lit _ _ _ _)
+        (evalF_lit_any _ _ _ _)
         (fun k _ => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))]
   congr 1
 
@@ -1370,9 +1350,9 @@ theorem valN_prod_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
         (SExpr.prod "i" (SExpr.lit 3) (SExpr.add (SExpr.var "i") (SExpr.lit 1)))
       = ((6 : Nat) : ℂ) := by
   rw [valN_prod de fuel c "i" (SExpr.lit 3) (SExpr.add (SExpr.var "i") (SExpr.lit 1)) 3
-        (fun k => k + 1) (valN_lit _ _ _ _)
-        (fun k _ => valN_add _ _ _ _ _ k 1
-          (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) (valN_lit _ _ _ _))]
+        (fun k => k + 1) (evalF_lit_any _ _ _ _)
+        (fun k _ => evalF_add_nat _ _ _ _ _ k 1
+          (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) (evalF_lit_any _ _ _ _))]
   congr 1
 
 /-- **A `(-1)^…` SIGN, EVALUATED.**  `valN_pow` cannot do this: its base has to be a
@@ -1386,7 +1366,7 @@ theorem valN_prod_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
 theorem valN_pow_neg_one (de : DefEnv) (fuel : Nat) (c : Ctx) (e : SExpr) (n : Nat)
     (he : SExpr.evalF de fuel c e = (n : ℂ)) :
     SExpr.evalF de fuel c ((SExpr.neg (SExpr.lit 1)).pow e) = (-1 : ℂ) ^ n := by
-  simp only [SExpr.evalF, he, toI_cast]
+  simp only [SExpr.evalF, he, toI_natCast]
   rw [zpow_natCast]
   norm_num
 
@@ -1398,7 +1378,7 @@ theorem valN_pow_neg_one_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
       = (-1 : ℂ) := by
   rw [valN_pow_neg_one de fuel c _ 3
     (valN_sum de fuel c "i" (SExpr.lit 3) (SExpr.var "i") 3 (fun k => k)
-      (valN_lit _ _ _ _)
+      (evalF_lit_any _ _ _ _)
       (fun k _ => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])))]
   norm_num
 
@@ -1434,7 +1414,7 @@ IS built is the two things Mathlib cannot supply:
    runs to whatever bound its own `for` says, so the identity is needed at ANY `b` with `n < 2ᵇ`;
 2. **the transport into `evalF`** — the hard half.  `SExpr.evalF` lands in ℂ and `toN` is
    `noncomputable` (`QParamExpr.lean:113`), so this can never be `#eval`'d; it is discharged
-   SYMBOLICALLY through §8b's Σ arm, §8's `valN_shr`/`valN_add`/`valN_var`, and nothing else.
+   SYMBOLICALLY through §8b's Σ arm, §8's `valN_shr`/`evalF_add_nat`/`valN_var`, and nothing else.
 
 **`w` IS NOT IN THE GRAMMAR AND CANNOT BE ADDED** (`never-add-spec-syntax-and-fix-defective-specs`).
 `SExpr` has `sum`, `shr` and `ilog2` and no popcount, so a `.prog` `resource` line CANNOT be
@@ -1488,9 +1468,9 @@ theorem valN_sum_shr_succ (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String)
   rw [valN_sum de fuel c v bd (SExpr.shr nE (SExpr.add (.var v) (.lit 1))) b
         (fun k => n / 2 ^ (k + 1)) hbd
         (fun k _ => valN_shr de fuel _ _ _ n (k + 1) (hnE k)
-          (valN_add de fuel _ _ _ k 1
+          (evalF_add_nat de fuel _ _ _ k 1
             (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
-            (valN_lit _ _ _ _))),
+            (evalF_lit_any _ _ _ _))),
       foldl_range_add_eq_sum, sum_shr_eq_sub_binWeight n b hb]
 
 /-- …AND AT THE `toI` BOUNDARY, which is where `specCostOK` and `ResourceSumOver` read. -/
@@ -1501,7 +1481,7 @@ theorem toI_sum_shr_succ (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String)
     (hb : n < 2 ^ b) :
     toI (SExpr.evalF de fuel c (SExpr.sum v bd (SExpr.shr nE (SExpr.add (.var v) (.lit 1)))))
       = ((n - binWeight n : Nat) : ℤ) := by
-  rw [valN_sum_shr_succ de fuel c v bd nE n b hbd hnE hb, toI_cast]
+  rw [valN_sum_shr_succ de fuel c v bd nE n b hbd hnE hb, toI_natCast]
 
 /-- **§8b MEETS THE LOOP RULE: A Σ LINE *IS* THE SUM OF ITS CELL LINES.**
 
@@ -1520,8 +1500,8 @@ theorem toI_sum_eq_sum_toI_body (de : DefEnv) (fuel : Nat) (c : Ctx) (v : String
       SExpr.evalF de fuel (c.withVar v ((k : Nat) : ℂ)) bo = ((g k : Nat) : ℂ)) :
     toI (SExpr.evalF de fuel c (SExpr.sum v bd bo))
       = ∑ i ∈ Finset.range b, toI (SExpr.evalF de fuel (c.withVar v ((i : Nat) : ℂ)) bo) := by
-  rw [valN_sum de fuel c v bd bo b g hbd hbo, foldl_range_add_eq_sum, toI_cast, Nat.cast_sum]
-  exact Finset.sum_congr rfl (fun i hi => by rw [hbo i (Finset.mem_range.mp hi), toI_cast])
+  rw [valN_sum de fuel c v bd bo b g hbd hbo, foldl_range_add_eq_sum, toI_natCast, Nat.cast_sum]
+  exact Finset.sum_congr rfl (fun i hi => by rw [hbo i (Finset.mem_range.mp hi), toI_natCast])
 
 /-- **…AND THE SIDE CONDITION ITSELF, DISCHARGED.**  `hmem` is the lane's only input: the
     composite's line for key `k` is the Σ, and the cell's line for that key is the Σ's body.  Every
@@ -1555,7 +1535,7 @@ theorem valN_sum_shr_succ_is_satisfiable (de : DefEnv) (fuel : Nat) :
         (SExpr.sum "i" (SExpr.lit 4) (SExpr.shr (.var "n") (SExpr.add (.var "i") (.lit 1))))
       = ((8 : Nat) : ℂ) := by
   rw [valN_sum_shr_succ de fuel _ "i" (SExpr.lit 4) (.var "n") 11 4
-        (valN_lit _ _ _ _)
+        (evalF_lit_any _ _ _ _)
         (fun k => by simp [SExpr.evalF, Ctx.withVar, Ctx.lookupVar])
         (by norm_num)]
   norm_num [binWeight]
@@ -1776,8 +1756,8 @@ theorem draperSums_at_eleven_via_the_theorems :
 theorem valN_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
     SExpr.evalF de fuel c (SExpr.iteCmp CmpOp.eq (.lit 1) (.lit 1) (.lit 7) (.lit 7))
       = ((7 : Nat) : ℂ) :=
-  valN_iteCmp_eq de fuel c _ _ _ _ 1 1 7 (valN_lit _ _ _ _) (valN_lit _ _ _ _)
-    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
+  valN_iteCmp_eq de fuel c _ _ _ _ 1 1 7 (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+    (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _)
 
 /-! ### §8c **THE ARRAY-Σ BRIDGE** — a `Σ` whose cell reads a TABLE, over ANY `DefEnv`
 
@@ -1920,7 +1900,7 @@ theorem valN_sum_bit_idx_refuses_a_moving_index (de : DefEnv) (F : Nat) (c : Ctx
   have e : ∀ k : Nat, toN (SExpr.evalF de F (c.withVar v ((k : Nat) : ℂ)) (SExpr.var v)) = k := by
     intro k
     rw [valN_var de F _ v k (by simp [Ctx.withVar, Ctx.lookupVar])]
-    exact toN_cast k
+    exact toN_natCast k
   have h0 := h 0 (by norm_num); have h1 := h 1 (by norm_num)
   rw [e 0] at h0; rw [e 1] at h1
   omega
@@ -1937,9 +1917,9 @@ theorem valN_sum_bit_idx_is_satisfiable (de : DefEnv)
         (SExpr.sum "m" (SExpr.lit 3) (SExpr.app "bit" [SExpr.idx "A" (SExpr.lit 0), .var "m"]))
       = ((3 : Nat) : ℂ) := by
   rw [valN_sum_bit_idx de hlkB F _ "m" "A" (SExpr.lit 3) (SExpr.lit 0) 3 0 nqProbe
-        (valN_lit _ _ _ _)
+        (evalF_lit_any _ _ _ _)
         (fun j => by simp [Ctx.lookupArr])
-        (fun k _ => by rw [valN_lit de F _ 0]; exact toN_cast 0)]
+        (fun k _ => by rw [evalF_lit_any de F _ 0]; exact toN_natCast 0)]
   rw [show arrRowPop nqProbe 0 3 = 3 from by decide]
 
 /-! ## §9 The contiguous band, read by index
@@ -1981,7 +1961,7 @@ theorem writeBits_range (v : Nat) : ∀ (n : Nat) (f : BasisFn) (w : Nat),
 theorem wires_range_zero (de : DefEnv) (F : Nat) (c : Ctx) (E : SExpr) (n : Nat)
     (hE : SExpr.evalF de F c E = (n : ℂ)) :
     Band.wires de F c (Band.range Space.q (SExpr.lit 0) E) = List.range n := by
-  have h0 : toN (SExpr.evalF de F c (SExpr.lit 0)) = 0 := valN_toN (valN_lit _ _ _ _)
+  have h0 : toN (SExpr.evalF de F c (SExpr.lit 0)) = 0 := valN_toN (evalF_lit_any _ _ _ _)
   have hn : toN (SExpr.evalF de F c E) = n := valN_toN hE
   have hsp : ((Space.q == Space.c) = false) := by decide
   simp only [Band.wires, h0, hn, hsp, Bool.false_eq_true, if_false]
@@ -2001,7 +1981,7 @@ theorem basisOf_range_is_satisfiable (de : DefEnv) (F : Nat) (c : Ctx) :
     basisOf de F c (Writer.ketE (SExpr.lit 5) (Band.range Space.q (SExpr.lit 0) (SExpr.lit 3)))
         (fun _ => false) 0 = true := by
   rw [basisOf_range_eval de F c (SExpr.lit 3) (SExpr.lit 5) 3 5 0
-        (valN_lit _ _ _ _) (valN_lit _ _ _ _)]
+        (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)]
   decide
 
 /-! ### §9b the ensures CELLS of a contiguous band — the parametric counterpart of a `rcases` -/
@@ -2132,7 +2112,7 @@ theorem specTriple_of_range_row_is_satisfiable
     (hE : b.ensures = some { ket := .w (.ketE (.var "x") (.range .q (.lit 0) (.lit 1))) }) :
     specTriple b de fuel c dim (Com.cskip : BaseCom dim) :=
   specTriple_of_range_row b de fuel c dim _ "x" _ _ _ 1 id hB hA hE
-    (fun _ => valN_lit _ _ _ _)
+    (fun _ => evalF_lit_any _ _ _ _)
     (fun j => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
     hd (fun _ => rfl)
 
@@ -2555,7 +2535,7 @@ theorem toVec_add_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
 theorem toVec_smul_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (k : Ket) :
     Ket.toVec de fuel c dim (.smul (SExpr.lit 2) k)
       = (((2 : Nat)) : ℂ) • Ket.toVec de fuel c dim k := by
-  rw [toVec_smul, valN_lit]
+  rw [toVec_smul, evalF_lit_any]
 
 theorem toVec_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (k : Ket)
     (hb : toN (SExpr.evalF de fuel c (SExpr.lit 1)) = 1) :

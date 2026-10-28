@@ -109,11 +109,11 @@ theorem xorNSigma_value (de : DefEnv)
     valN_var de F _ "j" j (lookupVar_withVar_shadows c "j" _)
   have hjj' : SExpr.evalF de (F + 1) (c.withVar "j" ((j : Nat) : ℂ)) (SExpr.var "j") = (j : ℂ) :=
     valN_var de (F + 1) _ "j" j (lookupVar_withVar_shadows c "j" _)
-  refine valN_mul de (F + 1) _ _ _ (Nat.xor (bitN x j) (bitN y j)) (2 ^ j) ?_ ?_
+  refine evalF_mul_nat de (F + 1) _ _ _ (Nat.xor (bitN x j) (bitN y j)) (2 ^ j) ?_ ?_
   · exact valN_xor de (F + 1) _ _ _ (bitN x j) (bitN y j)
       (bit_value_gen de hlkB F _ _ _ x j hxj hjj)
       (bit_value_gen de hlkB F _ _ _ y j hyj hjj)
-  · exact valN_pow de (F + 1) _ _ _ 2 j (valN_lit de (F + 1) _ 2) hjj'
+  · exact valN_pow de (F + 1) _ _ _ 2 j (evalF_lit_any de (F + 1) _ 2) hjj'
 
 /-! ## §2.  THE VACUITY IS REAL — the under-fuelled recursive spelling reads `0`.
 

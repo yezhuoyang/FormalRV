@@ -138,7 +138,7 @@ theorem success_probability_printed
       Option.some.injEq] at hw
     subst hw
     rw [hcw, evalF_add_nat _ _ _ _ _ (v "ctrl") 1 (by rw [evalF_var_any, hv])
-      (by rw [evalF_lit_any]), FormalRV.QParamSpec.BasisRail.toN_cast]
+      (by rw [evalF_lit_any]), toN_natCast]
   have Rq := GERunway.rw_req_of_requires F c v T tb hv hT hB hreq'
   have hd := outcomes_on_data F c v T tb D hv hbase Rq hdata
   obtain ⟨hde, -, -, hfo⟩ := noise_fresh

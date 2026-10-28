@@ -113,7 +113,7 @@ abbrev subE (v : String) : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) bitsE) (S
 /-- §2.1 `m * bits`. -/
 theorem v_lin (F : Nat) (c : Ctx) (B m : Nat) (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) :
     SExpr.evalF cucGD F c (linE m) = ((m * B : Nat) : ℂ) :=
-  valN_mul cucGD F c _ _ m B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb)
+  evalF_mul_nat cucGD F c _ _ m B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb)
 
 /-- §2.2 `2^bits − v`, under the row's own `v ≤ 2^bits`. -/
 theorem v_sub (F : Nat) (c : Ctx) (B V : Nat) (v : String)
@@ -121,7 +121,7 @@ theorem v_sub (F : Nat) (c : Ctx) (B V : Nat) (v : String)
     (hle : V ≤ 2^B) :
     SExpr.evalF cucGD F c (subE v) = ((2^B - V : Nat) : ℂ) :=
   valN_sub cucGD F c _ _ (2^B) V
-    (valN_pow cucGD F c _ _ 2 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+    (valN_pow cucGD F c _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
     (valN_var _ _ _ _ _ hv) hle
 
 /-- §2.3 `popc(bits, v)` at a bare parameter. -/
@@ -145,9 +145,9 @@ theorem v_A (F : Nat) (c : Ctx) (B V m k : Nat) (v : String)
     SExpr.evalF cucGD (F+2) c
         (SExpr.add (linE m) (SExpr.mul (SExpr.lit k) (popcE (SExpr.var v))))
       = ((m*B + k * popcN V B : Nat) : ℂ) :=
-  valN_add cucGD (F+2) c _ _ (m*B) (k * popcN V B)
+  evalF_add_nat cucGD (F+2) c _ _ (m*B) (k * popcN V B)
     (v_lin (F+2) c B m hb)
-    (valN_mul cucGD (F+2) c _ _ k (popcN V B) (valN_lit _ _ _ _) (v_popc F c B V v hb hv))
+    (evalF_mul_nat cucGD (F+2) c _ _ k (popcN V B) (evalF_lit_any _ _ _ _) (v_popc F c B V v hb hv))
 
 /-- §2.6 SHAPE B — `(m * bits) + (k * popc(bits, 2^bits − v))`.  `ccSubConst`, `ccCondSub`. -/
 theorem v_B (F : Nat) (c : Ctx) (B V m k : Nat) (v : String)
@@ -156,9 +156,9 @@ theorem v_B (F : Nat) (c : Ctx) (B V m k : Nat) (v : String)
     SExpr.evalF cucGD (F+2) c
         (SExpr.add (linE m) (SExpr.mul (SExpr.lit k) (popcE (subE v))))
       = ((m*B + k * popcN (2^B - V) B : Nat) : ℂ) :=
-  valN_add cucGD (F+2) c _ _ (m*B) (k * popcN (2^B - V) B)
+  evalF_add_nat cucGD (F+2) c _ _ (m*B) (k * popcN (2^B - V) B)
     (v_lin (F+2) c B m hb)
-    (valN_mul cucGD (F+2) c _ _ k (popcN (2^B - V) B) (valN_lit _ _ _ _)
+    (evalF_mul_nat cucGD (F+2) c _ _ k (popcN (2^B - V) B) (evalF_lit_any _ _ _ _)
       (v_popc_sub F c B V v hb hv hle))
 
 /-- §2.7 SHAPE C — `(m * bits) + popc(bits, 2^bits − v)`, the UNSCALED popcount.
@@ -169,7 +169,7 @@ theorem v_C (F : Nat) (c : Ctx) (B V m : Nat) (v : String)
     (hle : V ≤ 2^B) :
     SExpr.evalF cucGD (F+2) c (SExpr.add (linE m) (popcE (subE v)))
       = ((m*B + popcN (2^B - V) B : Nat) : ℂ) :=
-  valN_add cucGD (F+2) c _ _ (m*B) (popcN (2^B - V) B)
+  evalF_add_nat cucGD (F+2) c _ _ (m*B) (popcN (2^B - V) B)
     (v_lin (F+2) c B m hb) (v_popc_sub F c B V v hb hv hle)
 
 /-- §2.8 SHAPE D — `(m * bits) + j + (k * popc(bits, 2^bits − v))`.
@@ -181,9 +181,9 @@ theorem v_D (F : Nat) (c : Ctx) (B V m j k : Nat) (v : String)
         (SExpr.add (SExpr.add (linE m) (SExpr.lit j))
           (SExpr.mul (SExpr.lit k) (popcE (subE v))))
       = ((m*B + j + k * popcN (2^B - V) B : Nat) : ℂ) :=
-  valN_add cucGD (F+2) c _ _ (m*B + j) (k * popcN (2^B - V) B)
-    (valN_add cucGD (F+2) c _ _ (m*B) j (v_lin (F+2) c B m hb) (valN_lit _ _ _ _))
-    (valN_mul cucGD (F+2) c _ _ k (popcN (2^B - V) B) (valN_lit _ _ _ _)
+  evalF_add_nat cucGD (F+2) c _ _ (m*B + j) (k * popcN (2^B - V) B)
+    (evalF_add_nat cucGD (F+2) c _ _ (m*B) j (v_lin (F+2) c B m hb) (evalF_lit_any _ _ _ _))
+    (evalF_mul_nat cucGD (F+2) c _ _ k (popcN (2^B - V) B) (evalF_lit_any _ _ _ _)
       (v_popc_sub F c B V v hb hv hle))
 
 /-- §2.9 SHAPE E — `(m * bits) + j + (k₁ * popc(bits, cst)) + (k₂ * popc(bits, 2^bits − N))`.
@@ -198,11 +198,11 @@ theorem v_E (F : Nat) (c : Ctx) (B C NN m j k₁ k₂ : Nat)
             (SExpr.mul (SExpr.lit k₁) (popcE (SExpr.var "cst"))))
           (SExpr.mul (SExpr.lit k₂) (popcE (subE "N"))))
       = ((m*B + j + k₁ * popcN C B + k₂ * popcN (2^B - NN) B : Nat) : ℂ) :=
-  valN_add cucGD (F+2) c _ _ (m*B + j + k₁ * popcN C B) (k₂ * popcN (2^B - NN) B)
-    (valN_add cucGD (F+2) c _ _ (m*B + j) (k₁ * popcN C B)
-      (valN_add cucGD (F+2) c _ _ (m*B) j (v_lin (F+2) c B m hb) (valN_lit _ _ _ _))
-      (valN_mul cucGD (F+2) c _ _ k₁ (popcN C B) (valN_lit _ _ _ _) (v_popc F c B C "cst" hb hc)))
-    (valN_mul cucGD (F+2) c _ _ k₂ (popcN (2^B - NN) B) (valN_lit _ _ _ _)
+  evalF_add_nat cucGD (F+2) c _ _ (m*B + j + k₁ * popcN C B) (k₂ * popcN (2^B - NN) B)
+    (evalF_add_nat cucGD (F+2) c _ _ (m*B + j) (k₁ * popcN C B)
+      (evalF_add_nat cucGD (F+2) c _ _ (m*B) j (v_lin (F+2) c B m hb) (evalF_lit_any _ _ _ _))
+      (evalF_mul_nat cucGD (F+2) c _ _ k₁ (popcN C B) (evalF_lit_any _ _ _ _) (v_popc F c B C "cst" hb hc)))
+    (evalF_mul_nat cucGD (F+2) c _ _ k₂ (popcN (2^B - NN) B) (evalF_lit_any _ _ _ _)
       (v_popc_sub F c B NN "N" hb hn hle))
 
 /-- §2.10 SHAPE F — SHAPE E plus `(k₃ * popc(bits, 2^bits − cst))`.
@@ -224,10 +224,10 @@ theorem v_F (F : Nat) (c : Ctx) (B C NN m j k₁ k₂ k₃ : Nat)
           (SExpr.mul (SExpr.lit k₃) (popcE (subE "cst"))))
       = ((m*B + j + k₁ * popcN C B + k₂ * popcN (2^B - NN) B
             + k₃ * popcN (2^B - C) B : Nat) : ℂ) :=
-  valN_add cucGD (F+2) c _ _
+  evalF_add_nat cucGD (F+2) c _ _
     (m*B + j + k₁ * popcN C B + k₂ * popcN (2^B - NN) B) (k₃ * popcN (2^B - C) B)
     (v_E F c B C NN m j k₁ k₂ hb hc hn hleN)
-    (valN_mul cucGD (F+2) c _ _ k₃ (popcN (2^B - C) B) (valN_lit _ _ _ _)
+    (evalF_mul_nat cucGD (F+2) c _ _ k₃ (popcN (2^B - C) B) (evalF_lit_any _ _ _ _)
       (v_popc_sub F c B C "cst" hb hc hleC))
 
 /-! ## §3 The negative-control driver — one lemma, fifteen controls
@@ -301,9 +301,9 @@ theorem ccMajChain_specCostOK (F : Nat) (c : Ctx) (N : Nat)
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := N) (valN_var _ _ _ _ _ hn)
   · exact toI_of_natCast_eq (m := 7*N)
-      (valN_mul cucGD F c _ _ 7 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat cucGD F c _ _ 7 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 2*N)
-      (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat cucGD F c _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- `depth`     is NOT a `specCostOK` key
@@ -316,7 +316,7 @@ theorem ccMajChain_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
     ¬ specCostOK rMajChain cucGD F c k :=
   refutes_clifford_of_value
     (by rw [ccMajChain_resource_is_the_parse]; simp)
-    (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn)) k hk
+    (evalF_mul_nat cucGD F c _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn)) k hk
 
 theorem ccMajChain_refutes_five_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
@@ -353,11 +353,11 @@ theorem ccAdder_specCostOK (F : Nat) (c : Ctx) (N : Nat)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 2*N)
-      (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat cucGD F c _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 14*N)
-      (valN_mul cucGD F c _ _ 14 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat cucGD F c _ _ 14 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 4*N)
-      (valN_mul cucGD F c _ _ 4 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat cucGD F c _ _ 4 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial
@@ -370,7 +370,7 @@ theorem ccAdder_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
     ¬ specCostOK rAdder cucGD F c k :=
   refutes_clifford_of_value
     (by rw [ccAdder_resource_is_the_parse]; simp)
-    (valN_mul cucGD F c _ _ 4 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn)) k hk
+    (evalF_mul_nat cucGD F c _ _ 4 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn)) k hk
 
 theorem ccAdder_refutes_five_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :

@@ -79,9 +79,9 @@ theorem zh_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
   rw [satisfiesWriter_iff_satCells _ _ _ _ _ (by rfl)]
   unfold zhOutputWriter
   rw [writerCells_tensor, writerCells_tensor,
-    hzr _ _ _ _ (x _ "expWire") (valN_add _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp")),
-    hzr _ _ _ _ (x _ "addrZone") (valN_add _ _ _ _ _ _ _ (x _ "addrZone") hzs),
-    hzr _ _ _ _ (x _ "outBase") (valN_add _ _ _ _ _ _ _ (x _ "outBase") how), List.append_assoc]
+    hzr _ _ _ _ (x _ "expWire") (evalF_add_nat _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp")),
+    hzr _ _ _ _ (x _ "addrZone") (evalF_add_nat _ _ _ _ _ _ _ (x _ "addrZone") hzs),
+    hzr _ _ _ _ (x _ "outBase") (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") how), List.append_assoc]
 
 /-! ## The chain -/
 

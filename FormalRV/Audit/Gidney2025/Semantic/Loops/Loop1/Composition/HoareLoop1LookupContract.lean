@@ -53,13 +53,13 @@ theorem loop_layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [SProp'.holds] at hr ⊢
     tauto
   have hw : 0 < v "w1" := lt_of_holds _ _ _ _ _ _ _
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv _)) hh.1
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv _)) hh.1
   have hD : 2 ≤ v "D" := le_of_holds _ _ _ _ _ _ _
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv _)) hh.2
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv _)) hh.2
   have hp : v "w1" ≤ 2 ^ v "w1" := Nat.le_of_lt Nat.lt_two_pow_self
   have hs : 2 ≤ 2 ^ v "w1" - v "w1" + 2 * v "D" := by omega
   have vp := valN_pow gDefs F c (.lit 2) (.var "w1") 2 (v "w1")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv _))
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv _))
   unfold gL1Req at hr
   simp only [SProp'.holds, CmpOp.rel, evalF_add_any, evalF_mul_any, evalF_sub_any,
     vp, evalF_var_any, evalF_lit_any, hv, ← Nat.cast_sub hp, ← Nat.cast_mul,

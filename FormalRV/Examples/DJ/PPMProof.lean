@@ -182,7 +182,7 @@ theorem dj_source_triple_at_every_admitted_point
     (hC : (FormalRV.QParam.elabAt djGadgets [] 64 env djProgC).toBaseCom [] dim env 0 = some C) :
     specTriple djProgram de F (ctxOfEnv dim env) dim C := by
   obtain ⟨hn, hnd, hfit⟩ := dj_fit_from_requires de F dim env hpre
-  refine specTriple_congr_fields dj_columns_transfer.1.symm
+  refine specTriple_of_fields _ _ _ _ _ _ _ dj_columns_transfer.1.symm
     dj_columns_transfer.2.2.1.symm dj_columns_transfer.2.2.2.symm ?_
   exact djC_correct de F (ctxOfEnv dim env) dim env hn hnd hfit
     (valN_var _ _ _ _ _ (ctxOfEnv_lookupVar dim env [] "n" (by decide))) C hC
@@ -366,13 +366,13 @@ theorem djW_left_wires (de : DefEnv) (F dim : Nat) (env : VarEnv) :
   have h0 : SExpr.evalF de F (ctxOfEnv dim env) (SExpr.lit 0) = ((0 : ℕ) : ℂ) := by
     simp [SExpr.evalF]
   have hz : toN (0 : ℂ) = 0 := by simp [toN, toI]
-  simp [Band.wires, hn, h0, toN_cast, hz]
+  simp [Band.wires, hn, h0, toN_natCast, hz]
 
 theorem djW_right_wires (de : DefEnv) (F dim : Nat) (env : VarEnv) :
     (Band.one .q (.var "n")).wires de F (ctxOfEnv dim env) = [0 + Spec.djN env] := by
   have hn : SExpr.evalF de F (ctxOfEnv dim env) (SExpr.var "n") = ((Spec.djN env : ℕ) : ℂ) :=
     valN_var _ _ _ _ _ (ctxOfEnv_lookupVar dim env [] "n" (by decide))
-  simp [Band.wires, hn, toN_cast]
+  simp [Band.wires, hn, toN_natCast]
 
 /-- **THE GUARDED `hAvoid` IS DISCHARGEABLE** — by freshness on the data band alone. -/
 theorem dj_hAvoid_of_fresh_on_band (de : DefEnv) (F : Nat)

@@ -7,7 +7,7 @@ This module proves the welded resource columns of the Gidney 2025 adders and sec
 popcount pair and the adder: the `define` chain `bit` under `popCountBelow` under `cliffBack`, the popcount
 leaves `prepMaskedP` and `prepConst`, `gidneyAddNoCarry`, `conditionalAddPNC`, `addConstNoCarry`, and the
 column `gidneyModAddBack_R_count_parsed_holds`. §14 welds the step columns `gLoop2Step` and `gUnloop2Step`,
-with the missing `.pow` arm of the evaluator (`evalF_pow_nat`) and the `@ shift` block shown transparent to
+with the missing `.pow` arm of the evaluator (`FormalRV.QParamSpec.BasisRail.valN_pow`) and the `@ shift` block shown transparent to
 the cost walk (`embed_is_cost_transparent`). §16 welds `gLoop2` and `gUnloop2`, whose four `Σ`-bodied
 `define`s are evaluated in closed ℕ form.
 
@@ -613,7 +613,7 @@ both bodies are `@ shift(dlogBase)` blocks.  `Circ.costN?`'s `.embed` arm IS tra
 theorem rather than leaving it assumed.
 
 **AND THE SPEC HALF NEEDED AN `evalF` ARM THAT DOES NOT EXIST.**  `QParamEval` ships
-`evalF_add_nat` / `_mul_nat` / `_sub_nat` / `_fdiv_nat` / `_mod_nat` but NO general `evalF_pow_nat`
+`evalF_add_nat` / `_mul_nat` / `_sub_nat` / `_fdiv_nat` / `_mod_nat` but NO general `FormalRV.QParamSpec.BasisRail.valN_pow`
 — only `evalF_pow_two_var`, which matches `2^v` at a bare VARIABLE exponent.  Both step lines are
 `2^(n+1)` and `2^(n−cl)`, i.e. `.pow` at a COMPOUND exponent, so neither matched.  §14a supplies it
 in three lines off `evalF_pow_any`; it is rail material and belongs upstream, not here.
@@ -628,13 +628,6 @@ qparmspec_def gL2StepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "g
 qparmspec_def gU2StepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop2Step"
 
 /-! ### §14a The missing `.pow` arm, and the monus side condition -/
-
-/-- RAIL MATERIAL — the ℕ bridge for `.pow`, the one arm `QParamEval` §5 does not carry. -/
-theorem evalF_pow_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : Nat)
-    (ha : SExpr.evalF de f c a = ((av : ℕ) : ℂ)) (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
-    SExpr.evalF de f c (.pow a b) = ((av ^ bv : ℕ) : ℂ) := by
-  rw [evalF_pow_any, ha, hb, toI_natCast, zpow_natCast]
-  push_cast; ring
 
 /-- `modulus·2^(n−cl) < 2^n` from `modulus < 2^cl ∧ cl ≤ n` — `gUnloop2Step`'s `requires` does
     not state the product bound, and this is why it does not have to. -/
@@ -790,14 +783,14 @@ theorem cliffL2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
       (SExpr.mul (.var "md") (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW"))))
         = ((md * 2 ^ (n - cl) : ℕ) : ℂ) :=
     evalF_mul_nat gDefs 62 c1 _ _ _ _ (by rw [evalF_var_any, hmd1])
-      (evalF_pow_nat gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
         (evalF_sub_nat gDefs 62 c1 _ _ _ _ (by omega)
           (by rw [evalF_var_any, hn1]) (by rw [evalF_var_any, hcl1])))
   have hWE : SExpr.evalF gDefs 62 c1 (SExpr.add (.var "n") (.lit 1)) = ((n + 1 : ℕ) : ℂ) :=
     evalF_add_nat gDefs 62 c1 _ _ _ 1 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
   have hpow : SExpr.evalF gDefs 62 c1 (SExpr.pow (.lit 2) (SExpr.add (.var "n") (.lit 1)))
       = ((2 ^ (n + 1) : ℕ) : ℂ) :=
-    evalF_pow_nat gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _) hWE
+    FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _) hWE
   have hlt : md * 2 ^ (n - cl) ≤ 2 ^ (n + 1) := by
     have : (2 : Nat) ^ n ≤ 2 ^ (n + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
@@ -838,13 +831,13 @@ theorem cliffU2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
       (SExpr.mul (.var "md") (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW"))))
         = ((md * 2 ^ (n - cl) : ℕ) : ℂ) :=
     evalF_mul_nat gDefs 62 c1 _ _ _ _ (by rw [evalF_var_any, hmd1])
-      (evalF_pow_nat gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
         (evalF_sub_nat gDefs 62 c1 _ _ _ _ (by omega)
           (by rw [evalF_var_any, hn1]) (by rw [evalF_var_any, hcl1])))
   have hWE : SExpr.evalF gDefs 62 c1 (SExpr.add (.var "n") (.lit 1)) = ((n + 1 : ℕ) : ℂ) :=
     evalF_add_nat gDefs 62 c1 _ _ _ 1 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
   have hpow : SExpr.evalF gDefs 62 c1 (SExpr.pow (.lit 2) (.var "n")) = ((2 ^ n : ℕ) : ℂ) :=
-    evalF_pow_nat gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1])
+    FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c1 _ _ 2 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1])
   rw [show (63 : Nat) = 60 + 3 from rfl, evalF_add_any,
       cliffCondAdd_app_value 60 c1 _ _ n (2 ^ n - md * 2 ^ (n - cl))
         (by rw [evalF_var_any, hn1])
@@ -1280,14 +1273,14 @@ theorem cliffL2Step_app_value (F : Nat) (c : Ctx) (nE clE mdE : SExpr) (nv clv m
       (SExpr.mul (.var "md") (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW"))))
         = ((mdv * 2 ^ (nv - clv) : ℕ) : ℂ) :=
     evalF_mul_nat gDefs (F + 2) c1 _ _ _ _ (by rw [evalF_var_any, hmd1])
-      (evalF_pow_nat gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
         (evalF_sub_nat gDefs (F + 2) c1 _ _ _ _ hcle
           (by rw [evalF_var_any, hn1]) (by rw [evalF_var_any, hcl1])))
   have hWE : SExpr.evalF gDefs (F + 2) c1 (SExpr.add (.var "n") (.lit 1)) = ((nv + 1 : ℕ) : ℂ) :=
     evalF_add_nat gDefs (F + 2) c1 _ _ _ 1 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
   have hpow : SExpr.evalF gDefs (F + 2) c1 (SExpr.pow (.lit 2) (SExpr.add (.var "n") (.lit 1)))
       = ((2 ^ (nv + 1) : ℕ) : ℂ) :=
-    evalF_pow_nat gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _) hWE
+    FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _) hWE
   have hlt : mdv * 2 ^ (nv - clv) ≤ 2 ^ (nv + 1) := by
     have : (2 : Nat) ^ nv ≤ 2 ^ (nv + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
@@ -1321,13 +1314,13 @@ theorem cliffU2Step_app_value (F : Nat) (c : Ctx) (nE clE mdE : SExpr) (nv clv m
       (SExpr.mul (.var "md") (SExpr.pow (.lit 2) (SExpr.sub (.var "n") (.var "clW"))))
         = ((mdv * 2 ^ (nv - clv) : ℕ) : ℂ) :=
     evalF_mul_nat gDefs (F + 2) c1 _ _ _ _ (by rw [evalF_var_any, hmd1])
-      (evalF_pow_nat gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _)
         (evalF_sub_nat gDefs (F + 2) c1 _ _ _ _ hcle
           (by rw [evalF_var_any, hn1]) (by rw [evalF_var_any, hcl1])))
   have hWE : SExpr.evalF gDefs (F + 2) c1 (SExpr.add (.var "n") (.lit 1)) = ((nv + 1 : ℕ) : ℂ) :=
     evalF_add_nat gDefs (F + 2) c1 _ _ _ 1 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
   have hpow : SExpr.evalF gDefs (F + 2) c1 (SExpr.pow (.lit 2) (.var "n")) = ((2 ^ nv : ℕ) : ℂ) :=
-    evalF_pow_nat gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1])
+    FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 2) c1 _ _ 2 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1])
   rw [evalF_add_any,
       cliffCondAdd_app_value F c1 _ _ nv (2 ^ nv - mdv * 2 ^ (nv - clv))
         (by rw [evalF_var_any, hn1])

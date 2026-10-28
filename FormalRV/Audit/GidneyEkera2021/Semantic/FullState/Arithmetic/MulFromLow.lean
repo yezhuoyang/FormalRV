@@ -195,9 +195,9 @@ theorem mulPrepBody_value (F : Nat) (c' : Ctx) {bits low reg acc add z : Nat}
     (getReg_value newDefs new_getReg_lookup F c' _ _ _ z reg low (v _ _ hz _) (v _ _ hr _)
       (v _ _ hl _))
   have s2 := setReg_value newDefs new_setReg_lookup (F + 2) c' _ _ _ _ _ acc bits 0 s1
-    (v _ _ ha _) (v _ _ hb _) (valN_lit _ _ _ _)
+    (v _ _ ha _) (v _ _ hb _) (evalF_lit_any _ _ _ _)
   exact setReg_value newDefs new_setReg_lookup (F + 3) c' _ _ _ _ _ add (bits + 1) 0 s2
-    (v _ _ hd _) (valN_add _ _ _ _ _ _ _ (v _ _ hb _) (valN_lit _ _ _ _)) (valN_lit _ _ _ _)
+    (v _ _ hd _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hb _) (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 def mflP : SExpr :=
   .app "mulPrepWord" [.var "bits", .var "low", .var "regBase", .var "accBase", .var "addBase",
@@ -236,7 +236,7 @@ theorem mflQ_value (F : Nat) (c : Ctx) {dim bits low cst cstInv reg acc add : Na
     (x : ℂ)) (fu : Nat) ↦ valN_var newDefs fu _ s x hs
   exact setReg_value newDefs new_setReg_lookup (F + 5) _ _ _ _ _ _ reg bits _
     (mflP_value F c hc g z) (v _ _ (h.get "regBase" reg) _) (v _ _ (h.get "bits" bits) _)
-    (valN_mul _ _ _ _ _ _ _ (v _ _ (h.get "cst" cst) _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ (h.get "cst" cst) _)
       (getReg_value newDefs new_getReg_lookup (F + 4) _ _ _ _ z reg low (v _ _ (wordVar c g z) _)
         (v _ _ (h.get "regBase" reg) _) (v _ _ (h.get "low" low) _)))
 
@@ -263,18 +263,18 @@ theorem mfl_geom (F : Nat) (c : Ctx) {dim bits low cst cstInv reg acc add : Nat}
   have va := v _ _ (hc.get "accBase" acc)
   have vd := v _ _ (hc.get "addBase" add)
   have vm := v _ _ (hc.get "dim" dim)
-  have vM := valN_pow newDefs F c _ _ 2 bits (valN_lit _ _ _ _) vb
-  exact ⟨⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb h1,
-      le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd h8,
-      le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-        (valN_lit _ _ _ _)) vm h9⟩,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vl h2,
+  have vM := valN_pow newDefs F c _ _ 2 bits (evalF_lit_any _ _ _ _) vb
+  exact ⟨⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb h1,
+      le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd h8,
+      le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+        (evalF_lit_any _ _ _ _)) vm h9⟩,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vl h2,
     le_of_holds _ _ _ _ _ _ _ vl vb h3,
-    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vc vi) vM
-      (Nat.two_pow_pos _)) (valN_lit _ _ _ _) h4,
+    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vc vi) vM
+      (Nat.two_pow_pos _)) (evalF_lit_any _ _ _ _) h4,
     lt_of_holds _ _ _ _ _ _ _ vi vM h5,
     lt_of_holds _ _ _ _ _ _ _ vc vM h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vb) va h7⟩
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vb) va h7⟩
 
 theorem mfl_req (F : Nat) (c : Ctx) {dim bits low cst cstInv reg acc add : Nat}
     (hc : Binds c (mflBinds dim bits low cst cstInv reg acc add))
@@ -289,18 +289,18 @@ theorem mfl_req (F : Nat) (c : Ctx) {dim bits low cst cstInv reg acc add : Nat}
   have va := v _ _ (hc.get "accBase" acc)
   have vd := v _ _ (hc.get "addBase" add)
   have vm := v _ _ (hc.get "dim" dim)
-  have vM := valN_pow newDefs F c _ _ 2 bits (valN_lit _ _ _ _) vb
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vb G.L.positive,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vl G.hlow0,
+  have vM := valN_pow newDefs F c _ _ 2 bits (evalF_lit_any _ _ _ _) vb
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vb G.L.positive,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vl G.hlow0,
     holds_le _ _ _ _ _ _ _ vl vb G.hlow,
-    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vc vi) vM
-      (Nat.two_pow_pos _)) (valN_lit _ _ _ _) G.hinv,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vc vi) vM
+      (Nat.two_pow_pos _)) (evalF_lit_any _ _ _ _) G.hinv,
     holds_lt _ _ _ _ _ _ _ vi vM G.hci,
     holds_lt _ _ _ _ _ _ _ vc vM G.hcst,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vb) va G.hra,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd G.L.sep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-      (valN_lit _ _ _ _)) vm G.L.fits⟩
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vb) va G.hra,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd G.L.sep,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+      (evalF_lit_any _ _ _ _)) vm G.L.fits⟩
 
 /-- **`mulFromLowConst` FROM ITS THREE CALLS' ROWS.** -/
 theorem mfl_parsedCall (F dim bits low cst cstInv reg acc add : Nat) (c : Ctx)

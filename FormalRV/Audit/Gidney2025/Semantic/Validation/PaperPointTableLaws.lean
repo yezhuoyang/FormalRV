@@ -31,8 +31,7 @@ namespace FormalRV.Audit.Gidney2025.PaperPointTables
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
-open FormalRV.QParamSpec.BasisRail (bitN toN_cast valN_mod valN_sub valN_mul valN_pow valN_lit
-  valN_shr holds_eq holds_lt holds_le bit_value_gen)
+open FormalRV.QParamSpec.BasisRail (bitN valN_mod valN_sub valN_pow valN_shr holds_eq holds_lt holds_le bit_value_gen)
 open FormalRV.Audit.Gidney2025.WitnessPoint (leaf gAdmDefs gAdmDefs_is_gDefs)
 open FormalRV.Audit.Gidney2025.WitnessTables (anfTab anfFoldN_anfTab tbarOf tbarOf_bitN)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFuel lookupVal_value_at)
@@ -178,10 +177,10 @@ theorem bit_law (F : Nat) (c : Ctx) (hc : Good c) (TbE TaE bE mHE : SExpr)
       (.cmp .eq (.app "bit" [.idx "Tbar" TbE, mHE]) (.app "bit" [.idx "Tanf" TaE, bE])) := by
   have h1 : ∀ f, SExpr.evalF gDefs f c (.idx "Tbar" TbE)
       = ((tbarR (base * 4096 + b * m + mL) : Nat) : ℂ) := by
-    intro f; rw [evalF_idx_any, hTb, toN_cast]; exact hc.tbar _
+    intro f; rw [evalF_idx_any, hTb, toN_natCast]; exact hc.tbar _
   have h2 : ∀ f, SExpr.evalF gDefs f c (.idx "Tanf" TaE)
       = ((tanfR (base + mL + m * mH) : Nat) : ℂ) := by
-    intro f; rw [evalF_idx_any, hTa, toN_cast]; exact hc.tanf _
+    intro f; rw [evalF_idx_any, hTa, toN_natCast]; exact hc.tanf _
   have hlaw := tbarOf_bitN hOfR 8 tanfR base b mL mH (by rw [hm]; exact hmL)
     (by rw [hm]; exact hr) hmH
   rw [hm] at hlaw

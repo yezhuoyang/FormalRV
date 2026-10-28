@@ -53,42 +53,42 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     e1, e2, e3, e4, e5, ev1, ev2, hT, htop⟩ := hr
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit l3Defs fl c n
+  have lit (n : Nat) := evalF_lit_any l3Defs fl c n
   have hW3a : 2 ≤ v "W3a" := le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "W3a") h3
   have hp2 := valN_pow l3Defs fl c _ _ 2 (2 * v "w3") (lit 2)
-    (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))
   have hw3 : v "w3" < 2 ^ v "w3" := Nat.lt_two_pow_self
   have hrelv : SExpr.evalF l3Defs fl c HoareUnloop3StepCells.relE =
       ((2 * (2 ^ v "w3" - v "w3" - 1) : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+    evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
       (valN_pow _ _ _ _ _ _ _ (lit 2) (vv "w3")) (vv "w3") (by omega)) (lit 1) (by omega))
   have lay : TopLayout v := ⟨le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "ell") h1,
     lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "w3") h2, hW3a,
     lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "W3b") h4,
     le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "modulus") h5,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "D") (lit 2)))) (vv "resBase") h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "helpBase") h7,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "addrBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "D") (lit 2)))) (vv "resBase") h6,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "helpBase") h7,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a)
-        (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
           (widthE_l3 fl c v hv))))
-        (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2)) hrelv) (vv "recBase") h11,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "recBase")
-      (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a) (vv "W3b")))
+        (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2)) hrelv) (vv "recBase") h11,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "recBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a) (vv "W3b")))
       (lit 2)) (vv "recTop") h12,
     le_of_holds _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h13,
-    le_of_holds _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (vv "W3a") (vv "w3")) (vv "D") h14,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")))) (vv "helpBase") h15,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h16,
+    le_of_holds _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3")) (vv "D") h14,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")))) (vv "helpBase") h15,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h16,
     le_of_holds _ _ _ _ _ _ _ (vv "top") (vv "cb") h17⟩
   have G' := geometry_of_top v lay
   -- the prime
@@ -99,7 +99,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
-  have hpt : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hpv e4
+  have hpt : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hpv e4
   have hferm : T.gr (v "i") ^ (T.pr (v "i") - 1) % T.pr (v "i") = 1 := by
     have hpw : SExpr.evalF l3Defs fl c (.app "powMod" [.app "gpAt" [.var "i"],
         .sub (.app "pAt" [.var "i"]) (.lit 1), .app "pAt" [.var "i"]]) =
@@ -110,18 +110,18 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       have vp := pAt_app_value (fl - 3) c (.var "i") (v "i") vi T.pr hTa.1
       exact powMod_app_value (fl - 3 + 2) c _ _ _ (T.gr (v "i")) (T.pr (v "i") - 1)
         (T.pr (v "i")) (gpAt_app_value (fl - 3) c (.var "i") (v "i") vi T.gr hTa.2.1)
-        (valN_sub _ _ _ _ _ _ 1 vp (valN_lit _ _ _ _) (by omega)) vp (by omega)
-    exact eq_of_holds _ _ _ _ _ _ _ hpw (valN_lit _ _ _ 1) e5
+        (valN_sub _ _ _ _ _ _ 1 vp (evalF_lit_any _ _ _ _) (by omega)) vp (by omega)
+    exact eq_of_holds _ _ _ _ _ _ _ hpw (evalF_lit_any _ _ _ 1) e5
   have hmodp := eq_of_holds _ _ _ _ _ _ _ (vv "modulus") hpv e1
   have hple := le_of_holds _ _ _ _ _ _ _ hpv
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "ell")) e2
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "ell")) e2
   have hell := le_of_holds _ _ _ _ _ _ _ (vv "ell")
-    (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
   have hmod : v "modulus" ≤ 2 ^ v "ell" := by omega
   change SProp'.holds l3Defs fl c (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb"))
     at htop
   have htopN : v "top" + CWFN v + L4WN v ≤ v "cb" :=
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "top")
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "top")
       (cwfE_value fl c v hv hW3a)) (l4wE_value fl c v hv)) (vv "cb") htop
   -- the trips
   have hbd : SExpr.evalF l3Defs fl c ((SExpr.var "W3a").sub (.lit 2)) =
@@ -143,7 +143,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       have hk1 := bind_values _ (withU2 v u2) hvu "k" k
       have hp2' : SExpr.evalF l3Defs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k" (k : ℂ)) pow2wE =
           ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
-        valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+        valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
           (valN_var _ _ _ _ _ (by simpa [withU2, bindValues] using hk1 "w3")))
       have h1 := erv k hk
       rw [allLt_iff_de _ _ _ _ _ _ _ hp2'] at h1
@@ -212,9 +212,9 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       rw [show fl = (fl - 1) + 1 by omega,
         FormalRV.Examples.Lookup.LookupGeneric.evalF_app_congr l3Defs _ ca "lookupVal" _
           [.lit (2 * v "w3"), .lit (v "ell" + 1), .lit (v "ventC"), .lit addr] (by
-          simp only [lvArgs, List.map_cons, List.map_nil, valN_lit]
-          rw [valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (va _ "w3"),
-            valN_add _ _ _ _ _ _ _ (va _ "ell") (valN_lit _ _ _ 1), va _ "ventC", va _ "addr"]
+          simp only [lvArgs, List.map_cons, List.map_nil, evalF_lit_any]
+          rw [evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (va _ "w3"),
+            evalF_add_nat _ _ _ _ _ _ _ (va _ "ell") (evalF_lit_any _ _ _ 1), va _ "ventC", va _ "addr"]
           simp [bindValues]),
         show fl - 1 + 1 = (F + 2 * v "W3b" + 3 + 7) + K + 2 by omega]
       have hta : ∀ n, ca.lookupArr "Tanf" n = (tanf n : ℂ) := fun n ↦ by
@@ -231,15 +231,15 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
   have ventBar : ∀ b < v "ell" + 1, ∀ lo < 2 ^ v "w3", ∀ hi < 2 ^ v "w3",
       (tb (v "ventC" * 4096 + b * 2 ^ v "w3" + lo)).testBit hi =
         (tanf (v "ventC" + lo + 2 ^ v "w3" * hi)).testBit b := by
-    rw [allLt_iff_de _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1))] at ev2
+    rw [allLt_iff_de _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1))] at ev2
     intro b hb' lo hlo hi hhi
     have hvb := bind_values c v hv "b" b
     have h1 := ev2 b hb'
-    rw [allLt_iff_de _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+    rw [allLt_iff_de _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hvb "w3")))] at h1
     have h2 := h1 lo hlo
     have hvl := bind_values _ _ hvb "mL" lo
-    rw [allLt_iff_de _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+    rw [allLt_iff_de _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hvl "w3")))] at h2
     have h3 := h2 hi hhi
     have hvh := bind_values _ _ hvl "mH" hi

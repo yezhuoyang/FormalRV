@@ -146,7 +146,7 @@ theorem lane_req (k t : Nat) (hk : k < u "K") (ht : t < u "P" / u "K") :
   have hne (s : String) (h : s ∉ S9) : v s = u s := LaneSys.vr_ne _ _ _ _ _ h
   have hMt : u "modN" / 2 ^ u "shT" ≤ u "trunc" := le_of_holds _ _ _ _ _ _ _
     (mt_at FL hFL c u (hu "modN") (hu "shT")) (VC "trunc" FL) (H 60)
-  have hM : 1 ≤ u "modN" / 2 ^ u "shT" := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 1)
+  have hM : 1 ≤ u "modN" / 2 ^ u "shT" := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 1)
     (mt_at FL hFL c u (hu "modN") (hu "shT")) (H 59)
   have hmt := mt_at FL hFL (cL c u k t) v (hw "modN") (hw "shT")
   rw [hne "modN" (by decide), hne "shT" (by decide)] at hmt
@@ -224,12 +224,12 @@ theorem lane_req (k t : Nat) (hk : k < u "K") (ht : t < u "P" / u "K") :
   · exact holds_le _ _ _ _ _ _ _ (by valn hw, hw) (by valn hw, hw) N.pp_top4
   · exact via_globL FL c u hr k t 42 46 rfl (by decide)
   · exact holds_le _ _ _ _ _ _ _ (V "top" FL) (V "cb" FL) G.top_cb
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "cb" FL) (cwv _ 1 (valN_lit _ _ _ _)))
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "cb" FL) (cwv _ 1 (evalF_lit_any _ _ _ _)))
       (V "recBase" FL) (by omega)
   · exact holds_le _ _ _ _ _ _ _ (V "top" FL) (valN_sub _ _ _ _ _ _ _ (V "cb" FL)
-      (valN_mul _ _ _ _ _ _ _ (V "i" FL) (cwv _ 1 (valN_lit _ _ _ _)))
+      (evalF_mul_nat _ _ _ _ _ _ _ (V "i" FL) (cwv _ 1 (evalF_lit_any _ _ _ _)))
       (by rw [Nat.one_mul, hcb]; omega)) (by rw [Nat.one_mul, hcb, htop]; omega)
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "cb" FL)
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "cb" FL)
       (cwv _ (v "P" - v "i") (valN_sub _ _ _ _ _ _ _ (V "P" _) (V "i" _) hiP.le)))
       (V "recBase" FL) hrecs
   · exact holds_le _ _ _ _ _ _ _ (by valn hw, hw; all_goals exact N.W3a2) (V "recTop" FL)
@@ -242,7 +242,7 @@ theorem lane_req (k t : Nat) (hk : k < u "K") (ht : t < u "P" / u "K") :
   · exact via_loopL FL c u k t _ (conj 3 B55) rfl (by decide) (holds_conj _ _ _ 3 _ hB55)
   · exact via_loopL FL c u k t _ (conj 4 B55) rfl (by decide) (holds_conj _ _ _ 4 _ hB55)
   · exact via_loopL FL c u k t _ (conj 5 B55) rfl (by decide) (holds_conj _ _ _ 5 _ hB55)
-  · exact holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ 1) hmt hM
+  · exact holds_le _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 1) hmt hM
 
 end req
 

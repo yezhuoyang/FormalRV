@@ -107,8 +107,8 @@ theorem lane_point_satisfies_requires (F : Nat) :
   case recTopL =>
     rw [gAdmDefs_is_gDefs]
     exact holds_le gDefs (F + 101028) pctxL _ _ _ 12485130275
-      (valN_add _ _ _ _ _ _ 1852368 (valN_add _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ 4249403071 987712 (valN_var _ _ _ _ _ pvL_recBase) (by evpL))
+      (evalF_add_nat _ _ _ _ _ _ 1852368 (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ 4249403071 987712 (valN_var _ _ _ _ _ pvL_recBase) (by evpL))
         (PrimesFramed.cw_at (F + 101028) (by omega) pctxL uL hu_L (by decide) (by decide)
           (by decide) _ 96999 (by evpL)))
         (by evpL))

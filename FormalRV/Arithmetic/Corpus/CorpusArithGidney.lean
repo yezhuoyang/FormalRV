@@ -229,7 +229,7 @@ theorem maj3_value_gen (de : DefEnv)
   show SExpr.evalF de F c' (SExpr.xor _ _) = _
   refine valN_xor de F c' _ _ w ((Nat.xor u w) * (Nat.xor v w))
     (valN_var _ _ _ _ _ rfl) ?_
-  exact valN_mul de F c' _ _ (Nat.xor u w) (Nat.xor v w)
+  exact evalF_mul_nat de F c' _ _ (Nat.xor u w) (Nat.xor v w)
     (valN_xor de F c' _ _ u w (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
     (valN_xor de F c' _ _ v w (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
 
@@ -266,9 +266,9 @@ theorem gCarry_value_gen (de : DefEnv)
       set c' : Ctx := { c with vars := [("k", ((0:Nat):ℂ)), ("a", ((a:Nat):ℂ)),
                                         ("b", ((b:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq de F c' _ _ _ _ 0 0 (carryAtN 0 a b 0)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun _ => ?_) (fun h => absurd rfl h)
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun _ => ?_) (fun h => absurd rfl h)
       show SExpr.evalF de F c' (SExpr.lit 0) = _
-      rw [valN_lit]; rfl
+      rw [evalF_lit_any]; rfl
   | succ m ih =>
       intro F c Ke Ae Be hK hA hB
       have hf : F + 2*(m+1) + 1 = (F + 2*m + 2) + 1 := by omega
@@ -277,14 +277,14 @@ theorem gCarry_value_gen (de : DefEnv)
       set c' : Ctx := { c with vars := [("k", (((m+1):Nat):ℂ)), ("a", ((a:Nat):ℂ)),
                                         ("b", ((b:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq de (F + 2*m + 2) c' _ _ _ _ (m+1) 0 (carryAtN (m+1) a b 0)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
       have hfm : F + 2*m + 2 = (F + 2*m + 1) + 1 := by omega
       rw [hfm]
       show SExpr.evalF de ((F + 2*m + 1) + 1) c' (SExpr.app "maj3" [_, _, _]) = _
       have hsub : ∀ f, SExpr.evalF de f c' (SExpr.sub (.var "k") (.lit 1)) = ((m : Nat) : ℂ) := by
         intro f
         have := valN_sub de f c' (.var "k") (.lit 1) (m+1) 1
-          (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+          (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
         simpa using this
       refine maj3_value_gen de hlkM (carryAtN m a b 0) (bitN b m) (bitN a m)
         (F + 2*m + 1) c' _ _ _ ?_ ?_ ?_
@@ -306,8 +306,8 @@ theorem gCarry_value_is_satisfiable (F : Nat) (c : Ctx) :
     SExpr.evalF gidDefs (F + 2*3 + 1) c (SExpr.app "gCarry" [.lit 3, .lit 5, .lit 3])
       = ((carryAtN 3 5 3 0 : Nat) : ℂ) :=
   gCarry_value_gen gidDefs gid_gCarry_lookup gid_maj3_lookup gid_bit_lookup 5 3
-    3 F c _ _ _ (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
-    (fun _ => valN_lit _ _ _ _)
+    3 F c _ _ _ (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _)
+    (fun _ => evalF_lit_any _ _ _ _)
 
 /-- and the value it lands on is the LEGACY carry, not a number of my own devising. -/
 theorem carryAtN_matches_gidney_legacy_at_3 :
@@ -335,8 +335,8 @@ theorem wires_gid_read (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
         (Band.strided Space.q (SExpr.lit 0) (SExpr.mul (SExpr.lit 3) (SExpr.var "n"))
           (SExpr.lit 3))
       = strideWires 0 3 N := by
-  rw [wires_strided_q de F c _ _ _ 0 (3*N) 3 (valN_lit _ _ _ _)
-        (valN_mul _ _ _ _ _ 3 N (valN_lit _ _ _ _) hn) (valN_lit _ _ _ _) (by omega)]
+  rw [wires_strided_q de F c _ _ _ 0 (3*N) 3 (evalF_lit_any _ _ _ _)
+        (evalF_mul_nat _ _ _ _ _ 3 N (evalF_lit_any _ _ _ _) hn) (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
 
@@ -346,9 +346,9 @@ theorem wires_gid_target (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
         (Band.strided Space.q (SExpr.lit 1)
           (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.var "n")) (SExpr.lit 1)) (SExpr.lit 3))
       = strideWires 1 3 N := by
-  rw [wires_strided_q de F c _ _ _ 1 (3*N+1) 3 (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ (3*N) 1 (valN_mul _ _ _ _ _ 3 N (valN_lit _ _ _ _) hn)
-          (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by omega)]
+  rw [wires_strided_q de F c _ _ _ 1 (3*N+1) 3 (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ (3*N) 1 (evalF_mul_nat _ _ _ _ _ 3 N (evalF_lit_any _ _ _ _) hn)
+          (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
 
@@ -1320,9 +1320,9 @@ theorem wires_gid_carry (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
         (Band.strided Space.q (SExpr.lit 2)
           (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.var "n")) (SExpr.lit 2)) (SExpr.lit 3))
       = strideWires 2 3 N := by
-  rw [wires_strided_q de F c _ _ _ 2 (3*N+2) 3 (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ (3*N) 2 (valN_mul _ _ _ _ _ 3 N (valN_lit _ _ _ _) hn)
-          (valN_lit _ _ _ _)) (valN_lit _ _ _ _) (by omega)]
+  rw [wires_strided_q de F c _ _ _ 2 (3*N+2) 3 (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ (3*N) 2 (evalF_mul_nat _ _ _ _ _ 3 N (evalF_lit_any _ _ _ _) hn)
+          (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
 
@@ -1533,7 +1533,7 @@ theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
     valN_var _ _ _ _ _ (by rw [hcc]; rfl)
   have hpow : ∀ (d : Ctx), SExpr.evalF gidDefs F d (SExpr.var "n") = (N : ℂ) →
       toN (SExpr.evalF gidDefs F d (SExpr.pow (.lit 2) (.var "n"))) = 2^N := by
-    intro d hd; exact valN_toN (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hd)
+    intro d hd; exact valN_toN (valN_pow _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hd)
   have hjaN : ja < 2^N := by rw [hpow c (valN_var _ _ _ _ _ hnc)] at hja; exact hja
   have hjbN : jb < 2^N := by
     rw [hpow (c.withVar "a" ((ja : Nat) : ℂ))
@@ -1554,8 +1554,8 @@ theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
         (SExpr.mod (SExpr.add (.var "a") (.var "b")) (SExpr.pow (.lit 2) (.var "n"))))
         = (ja + jb) % 2^N :=
       valN_toN (valN_mod _ _ _ _ _ (ja+jb) (2^N)
-        (valN_add _ _ _ _ _ ja jb ha hb)
-        (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn) (Nat.two_pow_pos N))
+        (evalF_add_nat _ _ _ _ _ ja jb ha hb)
+        (valN_pow _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn) (Nat.two_pow_pos N))
     simp only [writerCells, wires_gid_read gidDefs F cc N hn,
                wires_gid_target gidDefs F cc N hn, wires_gid_carry gidDefs F cc N hn,
                hV, valN_toN ha, List.mem_append, List.mem_map] at hp

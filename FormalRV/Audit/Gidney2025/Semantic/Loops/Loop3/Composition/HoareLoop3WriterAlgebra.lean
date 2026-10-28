@@ -68,16 +68,16 @@ theorem control_wires (F : Nat) (c : Ctx) (v : String → Nat)
   let base := if upper then "dlogBase" else "resBase"
   let index := if upper then "j" else "k"
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have hlo := valN_add gDefs F c _ _ _ 1 (valN_add _ _ _ _ _ _ _ (vv base)
-    (valN_mul _ _ _ _ _ 3 _ (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ _ _ (vv index) (vv "w3")))) (valN_lit _ _ _ _)
-  have hhi := valN_add gDefs F c _ _ _ 1 (valN_add _ _ _ _ _ _ _ (vv base)
-    (valN_mul _ _ _ _ _ 3 _ (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ 1 (vv index) (valN_lit _ _ _ _)) (vv "w3"))))
-    (valN_lit _ _ _ _)
+  have hlo := evalF_add_nat gDefs F c _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _ (vv base)
+    (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv index) (vv "w3")))) (evalF_lit_any _ _ _ _)
+  have hhi := evalF_add_nat gDefs F c _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _ (vv base)
+    (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ 1 (vv index) (evalF_lit_any _ _ _ _)) (vv "w3"))))
+    (evalF_lit_any _ _ _ _)
   rw [controlBand, wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi
-    (valN_lit _ _ _ _) (by decide)]
+    (evalF_lit_any _ _ _ _) (by decide)]
   have he : v base + 3 * ((v index + 1) * v "w3") + 1 -
       (v base + 3 * (v index * v "w3") + 1) = 3 * v "w3" := by
     simp only [Nat.add_mul, Nat.one_mul, Nat.mul_add]
@@ -100,7 +100,7 @@ theorem helper_wires (F : Nat) (c : Ctx) (v : String → Nat)
     by_cases hr : r = 0 <;> simp [hr, evalF_var_any, evalF_lit_any, evalF_add_any,
       evalF_mul_any, hv, Nat.cast_add, Nat.cast_mul, add_assoc, add_comm]
   rw [helperBand, wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi
-    (valN_lit _ _ _ _) (by decide), Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
+    (evalF_lit_any _ _ _ _) (by decide), Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
 
 theorem helper_zero (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (r : Nat) :
@@ -115,14 +115,14 @@ theorem common_mem (F : Nat) (c : Ctx) (v : String → Nat)
     p ∈ writerCells gDefs F c (common e) ↔
       p ∈ state v false (v "x") (v "y") (v "addr") b := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have va := valN_mul gDefs F c _ _ 2 (v "w3") (valN_lit _ _ _ _) (vv "w3")
-  have hw := valN_add gDefs F c _ _ (v "ell") 1 (vv "ell") (valN_lit _ _ _ _)
+  have va := evalF_mul_nat gDefs F c _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (vv "w3")
+  have hw := evalF_add_nat gDefs F c _ _ (v "ell") 1 (vv "ell") (evalF_lit_any _ _ _ _)
   have ha := range_word F c _ _ _ (v "addr") (v "addrBase")
     (v "addrBase" + 2 * v "w3") (vv "addr") (vv "addrBase")
-    (valN_add _ _ _ _ _ _ _ (vv "addrBase") va)
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") va)
   have hp := range_zero F c _ _ (v "ppBase") (v "ppBase" + 2 ^ (2 * v "w3"))
-    (vv "ppBase") (valN_add _ _ _ _ _ _ _ (vv "ppBase")
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) va))
+    (vv "ppBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) va))
   simp only [common, writerCells_tensor, addressBand, productBand, flagExpr]
   rw [cellsEq_ketE_stride _ _ _ _ _ _ _ _ _ (control_wires F c v hv true)
       (valN_toN (vv "x")),
@@ -131,8 +131,8 @@ theorem common_mem (F : Nat) (c : Ctx) (v : String → Nat)
     cellsEq_ketE_stride _ _ _ _ _ _ _ _ _ (helper_wires F c v hv 1) (valN_toN he),
     helper_zero F c v hv 2,
     cellsEq_ketConst_one _ _ _ _ _ _ (wires_one_q _ _ _ _ _
-      (valN_add _ _ _ _ _ _ 2 (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-        (valN_mul _ _ _ _ _ 3 _ (valN_lit _ _ _ _) hw)) (valN_lit _ _ _ _)))]
+      (evalF_add_nat _ _ _ _ _ _ 2 (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+        (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _) hw)) (evalF_lit_any _ _ _ _)))]
   simp only [state, data, rider, registers, controls, address, products,
     HoareModAddBackPlacement.output, HoareModAddBackPlacement.data, HoareAddNoCarry.dataCellsAt,
     HoareAddNoCarry.dataCells, HoareAddNoCarry.rail, wordCells, zeroBandCells,
@@ -147,12 +147,12 @@ theorem records_cells (F : Nat) (c : Ctx) (v : String → Nat)
     writerCells gDefs F c (.ketConst false recordBand) =
       zeroBandCells (v "cb") (recordCount v) := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have va := valN_mul gDefs F c _ _ 2 (v "w3") (valN_lit _ _ _ _) (vv "w3")
+  have va := evalF_mul_nat gDefs F c _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (vv "w3")
   have hp := Nat.lt_two_pow_self (n := 2 * v "w3")
-  have hh := valN_add gDefs F c _ _ _ _
-    (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "cb")
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) va)) va (by omega))
-    (valN_mul _ _ _ _ _ 3 _ (valN_lit _ _ _ _) (vv "ell"))
+  have hh := evalF_add_nat gDefs F c _ _ _ _
+    (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb")
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) va)) va (by omega))
+    (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _) (vv "ell"))
   rw [recordBand, range_zero F c _ _ _ _ (vv "cb") hh]
   congr 1
   unfold recordCount

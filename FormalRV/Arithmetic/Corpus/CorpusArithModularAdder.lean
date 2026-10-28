@@ -542,30 +542,30 @@ division that `omega` must close to `bits + 1` — the `congr 1; omega` tail is 
 theorem wires_ma_read (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
     Band.wires de F c maReadBand = strideWires 0 3 (bits + 1) := by
-  rw [wires_strided_q de F c _ _ _ 0 (3*bits + 3) 3 (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ (3*bits) 3
-          (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hb) (valN_lit _ _ _ _))
-        (valN_lit _ _ _ _) (by omega)]
+  rw [wires_strided_q de F c _ _ _ 0 (3*bits + 3) 3 (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ (3*bits) 3
+          (evalF_mul_nat _ _ _ _ _ 3 bits (evalF_lit_any _ _ _ _) hb) (evalF_lit_any _ _ _ _))
+        (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
 
 theorem wires_ma_target (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
     Band.wires de F c maTargetBand = strideWires 1 3 (bits + 1) := by
-  rw [wires_strided_q de F c _ _ _ 1 (3*bits + 4) 3 (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ (3*bits) 4
-          (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hb) (valN_lit _ _ _ _))
-        (valN_lit _ _ _ _) (by omega)]
+  rw [wires_strided_q de F c _ _ _ 1 (3*bits + 4) 3 (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ (3*bits) 4
+          (evalF_mul_nat _ _ _ _ _ 3 bits (evalF_lit_any _ _ _ _) hb) (evalF_lit_any _ _ _ _))
+        (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
 
 theorem wires_ma_carry (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
     Band.wires de F c maCarryBand = strideWires 2 3 (bits + 1) := by
-  rw [wires_strided_q de F c _ _ _ 2 (3*bits + 5) 3 (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ (3*bits) 5
-          (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hb) (valN_lit _ _ _ _))
-        (valN_lit _ _ _ _) (by omega)]
+  rw [wires_strided_q de F c _ _ _ 2 (3*bits + 5) 3 (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ (3*bits) 5
+          (evalF_mul_nat _ _ _ _ _ 3 bits (evalF_lit_any _ _ _ _) hb) (evalF_lit_any _ _ _ _))
+        (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
 
@@ -573,8 +573,8 @@ theorem wires_ma_flag (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ)) :
     Band.wires de F c maFlagBand = [3*bits + 5] :=
   wires_one_q de F c _ (3*bits + 5)
-    (valN_add _ _ _ _ _ (3*bits) 5
-      (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hb) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ (3*bits) 5
+      (evalF_mul_nat _ _ _ _ _ 3 bits (evalF_lit_any _ _ _ _) hb) (evalF_lit_any _ _ _ _))
 
 /-! ## §11 THE ENCODING BRIDGE — obligation (A), and §11b earns its keep
 
@@ -750,7 +750,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
     exact modAddConstGate_state_eq (m+1) N cst jx hb1 hNpos hNle hjxN hcpos hclt
   have hV : toN (SExpr.evalF maDefs F cx
       (SExpr.mod (SExpr.add (.var "x") (.var "cst")) (.var "N"))) = (jx + cst) % N :=
-    valN_toN (valN_mod _ _ _ _ _ (jx + cst) N (valN_add _ _ _ _ _ jx cst hxx hcx') hNx hNpos)
+    valN_toN (valN_mod _ _ _ _ _ (jx + cst) N (evalF_add_nat _ _ _ _ _ jx cst hxx hcx') hNx hNpos)
   refine ⟨?_, ?_⟩
   · -- (A) the ENCODING BRIDGE — §11
     simp only [henc]
@@ -1047,7 +1047,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
   -- `simpa using hjd` does NOT work: the binder bound is `toN (evalF … (lit 2))`, and `simp`
   --   has no way to reduce `toN` on a `ℂ`.  The value rule is what discharges it.
   have hjd2 : jd < 2 := by
-    rw [valN_toN (valN_lit maDefs F (c.withVar "x" ((jx : Nat) : ℂ)) 2)] at hjd; exact hjd
+    rw [valN_toN (evalF_lit_any maDefs F (c.withVar "x" ((jx : Nat) : ℂ)) 2)] at hjd; exact hjd
   have henc : update (adder_input_F (bits+1) 0 (toN (SExpr.evalF maDefs F cd (SExpr.var "x"))))
         ctl (Nat.testBit (toN (SExpr.evalF maDefs F cd (SExpr.var "d"))) 0)
       = update (adder_input_F (bits+1) 0 jx) ctl (Nat.testBit jd 0) := by
@@ -1067,10 +1067,10 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
   have hV : toN (SExpr.evalF maDefs F cd (SExpr.iteCmp CmpOp.eq (.var "d") (.lit 1)
         (SExpr.mod (SExpr.add (.var "x") (.var "cst")) (.var "N")) (.var "x")))
       = (if Nat.testBit jd 0 then (jx + cst) % N else jx) := by
-    refine valN_toN (valN_iteCmp_eq _ _ _ _ _ _ _ jd 1 _ hdx (valN_lit _ _ _ _) ?_ ?_)
+    refine valN_toN (valN_iteCmp_eq _ _ _ _ _ _ _ jd 1 _ hdx (evalF_lit_any _ _ _ _) ?_ ?_)
     · intro h
       rw [hbit, decide_eq_true h, if_pos rfl]
-      exact valN_mod _ _ _ _ _ (jx + cst) N (valN_add _ _ _ _ _ jx cst hxx hcx) hNx hNpos
+      exact valN_mod _ _ _ _ _ (jx + cst) N (evalF_add_nat _ _ _ _ _ jx cst hxx hcx) hNx hNpos
     · intro h
       rw [hbit, decide_eq_false h, if_neg (by simp)]
       exact hxx

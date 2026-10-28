@@ -53,7 +53,7 @@ theorem rb3_le (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (u : String → Nat)
       (.var "W3b")) (.lit 2))) = ((u "P" * rs u : Nat) : ℂ) := by
     unfold rs; valn hu, hu; all_goals omega
   have := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (VC "recBase") hl)
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (VC "recBase") hl)
       (cw_at FL hFL c u hu hp2 hp8 hp11 _ _ hn)) hrs) (VC "recTop") h
   unfold Concrete.rb3
   omega
@@ -116,7 +116,7 @@ theorem lane_facts : Concrete.LaneFacts u := by
       blocks_top := le_of_holds _ _ _ _ _ _ _ (by valn hu, hu) (by valn hu, hu) (H 34)
       top_cb := le_of_holds _ _ _ _ _ _ _ (by valn hu, hu) (by valn hu, hu) (H 47)
       cb_rec := le_of_holds _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (VC "cb") (cw_at FL hFL c u hu hp2 hp8 hp11 _ _ (valN_var gDefs (FL - 1) c "P" _ (hu "P"))))
+        (evalF_add_nat _ _ _ _ _ _ _ (VC "cb") (cw_at FL hFL c u hu hp2 hp8 hp11 _ _ (valN_var gDefs (FL - 1) c "P" _ (hu "P"))))
         (VC "recBase") (H 48)
       rb3_top := rb3_le FL hFL c u hu hp1 hp2 hp8 hp11 hp25 (H 49)
       recTop_dim := le_of_holds _ _ _ _ _ _ _ (by valn hu, hu) (by valn hu, hu) (H 50) }

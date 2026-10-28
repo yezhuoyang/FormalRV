@@ -498,7 +498,7 @@ theorem mz_refutes_the_deferMz_cost (F : Nat) (c : Ctx) :
 
 
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_unrollAsc_sum)
-open FormalRV.QParamSpec.BasisRail (valN_add valN_mul valN_lit valN_var valN_iteCmp_eq)
+open FormalRV.QParamSpec.BasisRail (valN_var valN_iteCmp_eq)
 
 /-! ## §7 The four loop rows — `nparH`, `hLayerCollapsed`, `rzLadder`, `djOracle`
 
@@ -903,9 +903,9 @@ theorem gadgetPaper_specCostOK (F : Nat) (c : Ctx) (N : Nat)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 2*N + 2)
-      (valN_add pGD F c _ _ (2*N) 2
-        (valN_mul pGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
-        (valN_lit _ _ _ _))
+      (evalF_add_nat pGD F c _ _ (2*N) 2
+        (evalF_mul_nat pGD F c _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
+        (evalF_lit_any _ _ _ _))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
   · trivial

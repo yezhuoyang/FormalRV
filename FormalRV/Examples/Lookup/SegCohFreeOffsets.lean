@@ -48,8 +48,7 @@ open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohAssemble
 open FormalRV.Examples.Lookup.StrideAssembly
-open FormalRV.QParamSpec.BasisRail (strideWires valN_var valN_lit valN_add valN_mul valN_pow
-  valN_toN valN_sub valN_mod toI_cast holds_le holds_lt holds_eq holds_ne)
+open FormalRV.QParamSpec.BasisRail (strideWires valN_var valN_pow valN_toN valN_sub valN_mod holds_le holds_lt holds_eq holds_ne)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParam
@@ -164,8 +163,8 @@ theorem valN_posAt (f : Nat) (c : Ctx) (a b m : SExpr) (x y z : Nat)
     SExpr.evalF lkDefs (f + 1) c (SExpr.app "posAt" [a, b, m]) = ((x + y * z : Nat) : ℂ) := by
   rw [SExpr.evalF, lkDefs_posAt]
   simp only [dPosAt, List.map_cons, List.map_nil, ha, hb, hm]
-  exact valN_add lkDefs f _ _ _ x (y * z) (valN_var _ _ _ _ _ rfl)
-    (valN_mul lkDefs f _ _ _ y z (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+  exact evalF_add_nat lkDefs f _ _ _ x (y * z) (valN_var _ _ _ _ _ rfl)
+    (evalF_mul_nat lkDefs f _ _ _ y z (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
 
 theorem valN_posSeg_zero_segStride (f : Nat) (c : Ctx) (b ss ps sl m : SExpr) (x y z w : Nat)
     (hb : SExpr.evalF lkDefs f c b = ((x : Nat) : ℂ))
@@ -177,11 +176,11 @@ theorem valN_posSeg_zero_segStride (f : Nat) (c : Ctx) (b ss ps sl m : SExpr) (x
       = ((x + y * (w % z) : Nat) : ℂ) := by
   rw [SExpr.evalF, lkDefs_posSeg]
   simp only [dPosSeg, List.map_cons, List.map_nil, hb, hss, hps, hsl, hm]
-  refine valN_add lkDefs f _ _ _ x (y * (w % z)) ?_ ?_
-  · refine (valN_add lkDefs f _ _ _ x 0 (valN_var _ _ _ _ _ rfl)
+  refine evalF_add_nat lkDefs f _ _ _ x (y * (w % z)) ?_ ?_
+  · refine (evalF_add_nat lkDefs f _ _ _ x 0 (valN_var _ _ _ _ _ rfl)
       (valN_mul_zero lkDefs f _ _ _ (valN_var _ _ _ _ _ rfl))).trans ?_
     norm_num
-  · exact valN_mul lkDefs f _ _ _ y (w % z) (valN_var _ _ _ _ _ rfl)
+  · exact evalF_mul_nat lkDefs f _ _ _ y (w % z) (valN_var _ _ _ _ _ rfl)
       (valN_mod lkDefs f _ _ _ w z (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) hz)
 
 /-! ## §4 Anti-vacuity, part 1 -- the witness point is legal
@@ -209,19 +208,19 @@ noncomputable def cFO : Ctx := segCtxGen 1 3 0 2 5 3 3 0 15 2 3 17 19 tfNC
 theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkDefs 64 cFO := by
   intro jy hjy ju hju g
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact holds_le lkDefs 64 _ _ _ 1 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
-  · exact holds_le lkDefs 64 _ _ _ 1 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
-  · exact holds_le lkDefs 64 _ _ _ 1 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
+  · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
+  · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
+  · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
   · -- THE TABLE CLAUSE, AT THE SHIFTED WINDOW: `T[tOff + base + k] = T[5 + k] = k + 6 < 8`.
     intro k hk
-    rw [valN_toN (valN_pow lkDefs 64 _ _ _ 2 1 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))] at hk
+    rw [valN_toN (valN_pow lkDefs 64 _ _ _ 2 1 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))] at hk
     refine holds_lt lkDefs 64 _ _ _ ((5 + k) + 1) 8 ?_ ?_ (by omega)
     · rw [valN_idx lkDefs 64 _ "T" _ (5 + k)
-        (valN_add lkDefs 64 _ _ _ 5 k
-          (valN_add lkDefs 64 _ _ _ 3 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+        (evalF_add_nat lkDefs 64 _ _ _ 5 k
+          (evalF_add_nat lkDefs 64 _ _ _ 3 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
           (valN_var _ _ _ _ _ rfl))]
       rfl
-    · exact valN_pow lkDefs 64 _ _ _ 2 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)
+    · exact valN_pow lkDefs 64 _ _ _ 2 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)
   · -- THE `define` CLAUSE: `posSeg(5, 0, 3, 3, m) = 5 + 3*(m % 3) = 5 + 3*m = posAt(5, 3, m)`.
     intro m hm
     rw [valN_toN (valN_var lkDefs 64 _ "W" 3 rfl)] at hm
@@ -233,13 +232,13 @@ theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkD
         (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
     · rw [Nat.mod_eq_of_lt hm]
   · exact holds_le lkDefs 64 _ _ _ 1 2
-      (valN_add lkDefs 64 _ _ _ 0 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+      (evalF_add_nat lkDefs 64 _ _ _ 0 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
       (valN_var _ _ _ _ _ rfl) (by omega)
   · exact holds_le lkDefs 64 _ _ _ 3 5
-      (valN_add lkDefs 64 _ _ _ 2 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+      (evalF_add_nat lkDefs 64 _ _ _ 2 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
       (valN_var _ _ _ _ _ rfl) (by omega)
   · exact holds_le lkDefs 64 _ _ _ 3 15
-      (valN_add lkDefs 64 _ _ _ 2 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+      (evalF_add_nat lkDefs 64 _ _ _ 2 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
       (valN_var _ _ _ _ _ rfl) (by omega)
   · -- the control wire misses EVERY strided position cell: `15 ∉ {5, 8, 11}`.
     intro m hm
@@ -249,8 +248,8 @@ theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkD
         (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
       (by omega)
   · exact holds_le lkDefs 64 _ _ _ 14 19
-      (valN_add lkDefs 64 _ _ _ 5 9 (valN_var _ _ _ _ _ rfl)
-        (valN_mul lkDefs 64 _ _ _ 3 3 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)))
+      (evalF_add_nat lkDefs 64 _ _ _ 5 9 (valN_var _ _ _ _ _ rfl)
+        (evalF_mul_nat lkDefs 64 _ _ _ 3 3 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)))
       (valN_var _ _ _ _ _ rfl) (by omega)
   · exact holds_lt lkDefs 64 _ _ _ 15 19 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
       (by omega)
@@ -258,9 +257,9 @@ theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkD
       (by omega)
   · exact holds_le lkDefs 64 _ _ _ 18 19
       (valN_sub lkDefs 64 _ _ _ 19 1
-        (valN_add lkDefs 64 _ _ _ 17 2 (valN_var _ _ _ _ _ rfl)
-          (valN_pow lkDefs 64 _ _ _ 2 1 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)))
-        (valN_lit _ _ _ _) (by omega))
+        (evalF_add_nat lkDefs 64 _ _ _ 17 2 (valN_var _ _ _ _ _ rfl)
+          (valN_pow lkDefs 64 _ _ _ 2 1 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)))
+        (evalF_lit_any _ _ _ _) (by omega))
       (valN_var _ _ _ _ _ rfl) (by omega)
 
 /-- **AND ALL TEN `unaryQROMCoh` `requires` CONJUNCTS TOO**, under its own
@@ -270,27 +269,27 @@ theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkD
 theorem coh_requires_holds_at_the_free_offset_point : SpecBlock.pre lkCohReq lkDefs 64 cFO := by
   intro jy hjy g
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact holds_le lkDefs 64 _ _ _ 1 1 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
-  · exact holds_le lkDefs 64 _ _ _ 1 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
-  · exact holds_le lkDefs 64 _ _ _ 1 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
+  · exact holds_le lkDefs 64 _ _ _ 1 1 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
+  · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
+  · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
   · intro k hk
-    rw [valN_toN (valN_pow lkDefs 64 _ _ _ 2 1 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))] at hk
+    rw [valN_toN (valN_pow lkDefs 64 _ _ _ 2 1 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))] at hk
     refine holds_lt lkDefs 64 _ _ _ ((5 + k) + 1) 8 ?_ ?_ (by omega)
     · rw [valN_idx lkDefs 64 _ "T" _ (5 + k)
-        (valN_add lkDefs 64 _ _ _ 5 k
-          (valN_add lkDefs 64 _ _ _ 3 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+        (evalF_add_nat lkDefs 64 _ _ _ 5 k
+          (evalF_add_nat lkDefs 64 _ _ _ 3 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
           (valN_var _ _ _ _ _ rfl))]
       rfl
-    · exact valN_pow lkDefs 64 _ _ _ 2 3 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)
+    · exact valN_pow lkDefs 64 _ _ _ 2 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)
   · exact holds_le lkDefs 64 _ _ _ 1 2
-      (valN_add lkDefs 64 _ _ _ 0 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+      (evalF_add_nat lkDefs 64 _ _ _ 0 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
       (valN_var _ _ _ _ _ rfl) (by omega)
   · exact holds_le lkDefs 64 _ _ _ 3 5
-      (valN_add lkDefs 64 _ _ _ 2 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+      (evalF_add_nat lkDefs 64 _ _ _ 2 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
       (valN_var _ _ _ _ _ rfl) (by omega)
   · exact holds_le lkDefs 64 _ _ _ 14 15
-      (valN_add lkDefs 64 _ _ _ 5 9 (valN_var _ _ _ _ _ rfl)
-        (valN_mul lkDefs 64 _ _ _ 3 3 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)))
+      (evalF_add_nat lkDefs 64 _ _ _ 5 9 (valN_var _ _ _ _ _ rfl)
+        (evalF_mul_nat lkDefs 64 _ _ _ 3 3 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)))
       (valN_var _ _ _ _ _ rfl) (by omega)
   · exact holds_lt lkDefs 64 _ _ _ 15 19 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
       (by omega)
@@ -298,9 +297,9 @@ theorem coh_requires_holds_at_the_free_offset_point : SpecBlock.pre lkCohReq lkD
       (by omega)
   · exact holds_le lkDefs 64 _ _ _ 18 19
       (valN_sub lkDefs 64 _ _ _ 19 1
-        (valN_add lkDefs 64 _ _ _ 17 2 (valN_var _ _ _ _ _ rfl)
-          (valN_pow lkDefs 64 _ _ _ 2 1 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)))
-        (valN_lit _ _ _ _) (by omega))
+        (evalF_add_nat lkDefs 64 _ _ _ 17 2 (valN_var _ _ _ _ _ rfl)
+          (valN_pow lkDefs 64 _ _ _ 2 1 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)))
+        (evalF_lit_any _ _ _ _) (by omega))
       (valN_var _ _ _ _ _ rfl) (by omega)
 
 /-- **AND THE FINDING, AS A THEOREM RATHER THAN A REMARK.**  At the layout BOTH shipped

@@ -59,21 +59,21 @@ theorem family_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
         SExpr.evalF defs F (context c p) phase) •
         f_to_vec (v "dim") (basisOf defs F (context c p) w (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [indices, Finset.product_eq_sprod, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hw0 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (2 * v "w3") (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw0)))]
+    (valN_pow _ _ _ _ _ 2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw0)))]
   apply Finset.sum_congr rfl
   intro ad _
   have hw1 : ((c.withVar "z" (z : ℂ)).withVar "addr" (ad : ℂ)).lookupVar "w3" =
       (v "w3" : ℂ) := by simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "w3") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1))]
+    (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))]
   apply Finset.sum_congr rfl
   intro x _
   have hw2 : Ctx.lookupVar
@@ -81,7 +81,7 @@ theorem family_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
       "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "w3") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw2))]
+    (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw2))]
   apply Finset.sum_congr rfl
   intro y _
   have he : Ctx.lookupVar (Ctx.withVar
@@ -89,8 +89,8 @@ theorem family_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
       "y" (y : ℂ)) "ell" = (v "ell" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ he) (valN_lit _ _ _ _)))]
+    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ he) (evalF_lit_any _ _ _ _)))]
   apply Finset.sum_congr rfl
   intro b _
   rw [toVec_smul, toVec_smul, toVec_of_isBasis _ _ _ _ _ hw, smul_smul]

@@ -179,7 +179,7 @@ theorem isOne_app_eval (F : Nat) (c : Ctx) (A : SExpr) (nv : Nat)
       = ((((if 1 ≤ nv then 1 else 0) * (if nv ≤ 1 then 1 else 0) : Nat) : ℕ) : ℂ) := by
   rw [evalF_app_any adD (F + 2) c "isOne" "isOne" [A] _ rfl]
   simp only [List.map_cons, List.map_nil]
-  refine valN_mul adD (F + 2) _ _ _ (if 1 ≤ nv then 1 else 0) (if nv ≤ 1 then 1 else 0) ?_ ?_
+  refine evalF_mul_nat adD (F + 2) _ _ _ (if 1 ≤ nv then 1 else 0) (if nv ≤ 1 then 1 else 0) ?_ ?_
   · exact ge_app_eval F _ (SExpr.var "n") (SExpr.lit 1) nv 1
       (by rw [evalF_var_any]; show SExpr.evalF adD (F + 2) c A = _; exact hA)
       (evalF_lit_any _ _ _ 1)
@@ -212,21 +212,21 @@ theorem adGidneyAt_specCostOK_at_two_or_more (F : Nat) (c : Ctx) (M : Nat)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · refine toI_of_natCast_eq (m := 2*(M+2)) ?_
-    simpa using valN_mul adD (F+3) c _ _ 1 (2*(M+2)) hge
-      (valN_mul adD (F+3) c _ _ 2 (M+2) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+    simpa using evalF_mul_nat adD (F+3) c _ _ 1 (2*(M+2)) hge
+      (evalF_mul_nat adD (F+3) c _ _ 2 (M+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
   · refine toI_of_natCast_eq (m := 14*(M+2)) ?_
-    simpa using valN_mul adD (F+3) c _ _ 1 (14*(M+2)) hge
-      (valN_mul adD (F+3) c _ _ 14 (M+2) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+    simpa using evalF_mul_nat adD (F+3) c _ _ 1 (14*(M+2)) hge
+      (evalF_mul_nat adD (F+3) c _ _ 14 (M+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
   · refine toI_of_natCast_eq (m := 8*(M+2) - 6) ?_
     have hmulg : SExpr.evalF adD (F+3) c
         (SExpr.mul (SExpr.app "ge" [SExpr.var "bits", SExpr.lit 2])
           (SExpr.sub (SExpr.mul (SExpr.lit 8) (SExpr.var "bits")) (SExpr.lit 6)))
         = (((8*(M+2) - 6 : Nat) : ℕ) : ℂ) := by
-      simpa using valN_mul adD (F+3) c _ _ 1 (8*(M+2) - 6) hge
+      simpa using evalF_mul_nat adD (F+3) c _ _ 1 (8*(M+2) - 6) hge
         (valN_sub adD (F+3) c _ _ (8*(M+2)) 6
-          (valN_mul adD (F+3) c _ _ 8 (M+2) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
-          (valN_lit _ _ _ _) (by omega))
-    simpa using valN_add adD (F+3) c _ _ 0 (8*(M+2) - 6) hone hmulg
+          (evalF_mul_nat adD (F+3) c _ _ 8 (M+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
+          (evalF_lit_any _ _ _ _) (by omega))
+    simpa using evalF_add_nat adD (F+3) c _ _ 0 (8*(M+2) - 6) hone hmulg
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- ops

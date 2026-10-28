@@ -88,11 +88,11 @@ theorem measAdder_specCostOK (F : Nat) (c : Ctx) (N : Nat)
     |⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := N+2) (valN_var _ _ _ _ _ hn)
   · exact toI_of_natCast_eq (m := 7*(N+2))
-      (valN_mul mmGD F c _ _ 7 (N+2) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat mmGD F c _ _ 7 (N+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 12*(N+2) - 6)
       (valN_sub mmGD F c _ _ (12*(N+2)) 6
-        (valN_mul mmGD F c _ _ 12 (N+2) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
-        (valN_lit _ _ _ _) (by omega))
+        (evalF_mul_nat mmGD F c _ _ 12 (N+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
+        (evalF_lit_any _ _ _ _) (by omega))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := N+2) (valN_var _ _ _ _ _ hn)
   · trivial   -- `depth` is NOT a `specCostOK` key

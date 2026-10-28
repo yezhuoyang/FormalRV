@@ -37,13 +37,13 @@ theorem sum_value (F : Nat) (c : Ctx) (v : String → Nat)
     (aenv : ArrEnv) (ht : ∀ k, c.lookupArr "Tanf" k = (arrAt aenv "Tanf" k : ℂ)) :
     SExpr.evalF gDefs (fuel F v - 1) c sumExpr = (sumValue v aenv : ℂ) := by
   have vv (f : Nat) (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have va (f : Nat) := valN_mul gDefs f c _ _ 2 (v "w3") (valN_lit _ _ _ _) (vv f "w3")
-  have vw (f : Nat) := valN_add gDefs f c _ _ (v "ell") 1 (vv f "ell") (valN_lit _ _ _ _)
+  have va (f : Nat) := evalF_mul_nat gDefs f c _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (vv f "w3")
+  have vw (f : Nat) := evalF_add_nat gDefs f c _ _ (v "ell") 1 (vv f "ell") (evalF_lit_any _ _ _ _)
   have hp (f : Nat) : SExpr.evalF gDefs f c
       (.add (.var "y") (.mul (.pow (.lit 2) (.var "w3")) (.var "x"))) =
       (packed (v "w3") (v "y") (v "x") : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv _ "y") (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 (v "w3") (valN_lit _ _ _ _) (vv _ "w3")) (vv _ "x"))
+    evalF_add_nat _ _ _ _ _ _ _ (vv _ "y") (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (vv _ "w3")) (vv _ "x"))
   have hd := bitXor_value_at (v "addr") (packed (v "w3") (v "y") (v "x"))
     (2 * v "w3")
     (F + anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3"))) c _ _ _
@@ -57,9 +57,9 @@ theorem sum_value (F : Nat) (c : Ctx) (v : String → Nat)
   have hl := lookup_value (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1) (v "tOff")
     (copied v (v "x") (v "y") (v "addr")) (F + 2 * v "w3") c ht _ _ _ _
     (va _) (vw _) (vv _ "tOff") hd'
-  exact valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "b")
+  exact valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "b")
     (by convert hl using 1))
-    (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vw _)) (Nat.two_pow_pos _)
+    (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vw _)) (Nat.two_pow_pos _)
 
 theorem phase_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -74,7 +74,7 @@ theorem phase_value (F : Nat) (c : Ctx) (v : String → Nat)
   have he : SExpr.evalF gDefs (fuel F v) c
       (.mul (.var "m") (.app "bit" [sumExpr, .var "ell"])) =
         ((v "m" * wrap (v "ell") (sumValue v aenv) : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m")) hb
+    evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m")) hb
   rw [phase, evalF_pow_any, he, toI_natCast, evalF_neg_any, evalF_lit_any]
   simp only [Nat.cast_one, zpow_natCast]
 

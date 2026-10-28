@@ -90,7 +90,7 @@ theorem umaE_value (F : Nat) (c : Ctx) (z a b cin : Nat)
   have bit (fu : Nat) (x : String) (k : Nat)
       (hk : ∀ fu, SExpr.evalF newDefs fu c' (.var x) = k) :=
     bit_value_gen newDefs new_bit_lookup fu c' (.var "z") (.var x) z k (vz fu) (hk fu)
-  have prod := fun fu ↦ valN_mul newDefs (fu + 1) c' _ _ _ _ (bit fu "a" a va) (bit fu "b" b vb)
+  have prod := fun fu ↦ evalF_mul_nat newDefs (fu + 1) c' _ _ _ _ (bit fu "a" a va) (bit fu "b" b vb)
   have vA := fun fu ↦ valN_xor newDefs (fu + 1) c' _ _ _ _ (bit fu "cin" cin vc) (prod fu)
   have h1 := xorBitAt_value (F + 1) c' _ _ _ z a _ (vz _) (va _) (vA (F + 1))
   have h2 := xorBitAt_value (F + 2) c' _ _ _ _ b _ h1 (vb _)

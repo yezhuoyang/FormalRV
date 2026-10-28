@@ -341,7 +341,7 @@ theorem GIQFTParamsAt.withVar (cc : Ctx) (wExp expWire numMults nA : Nat)
 theorem giqft_eval_NT (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
     SExpr.evalF geDefs Fu cc giqftNT = ((numMults * wExp : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ numMults wExp (valN_var _ _ _ _ _ h.lm) (valN_var _ _ _ _ _ h.lw)
+  evalF_mul_nat _ _ _ _ _ numMults wExp (valN_var _ _ _ _ _ h.lm) (valN_var _ _ _ _ _ h.lw)
 
 theorem giqft_eval_NB (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) (hle : nA ≤ numMults * wExp) :
@@ -352,13 +352,13 @@ theorem giqft_eval_NB (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
 theorem giqft_eval_HI (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
     SExpr.evalF geDefs Fu cc giqftHI = ((expWire + numMults * wExp : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ expWire (numMults * wExp) (valN_var _ _ _ _ _ h.le)
+  evalF_add_nat _ _ _ _ _ expWire (numMults * wExp) (valN_var _ _ _ _ _ h.le)
     (giqft_eval_NT Fu cc wExp expWire numMults nA h)
 
 theorem giqft_eval_MID (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
     SExpr.evalF geDefs Fu cc giqftMID = ((expWire + nA : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ expWire nA (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln)
+  evalF_add_nat _ _ _ _ _ expWire nA (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln)
 
 theorem giqft_wires_full (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
@@ -415,14 +415,14 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
             * ph (bv * revN (numMults * wExp - nA) (ev / 2 ^ nA)) (numMults * wExp - nA)) := by
   have hpow2A : ∀ Fu, SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow (.var "nA"))
       = ((2 ^ nA : Nat) : ℂ) := fun Fu =>
-    valN_pow _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.ln)
+    valN_pow _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.ln)
   have hpow2B : ∀ Fu, SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow giqftNB)
       = ((2 ^ (numMults * wExp - nA) : Nat) : ℂ) := fun Fu =>
-    valN_pow _ _ _ _ _ 2 (numMults * wExp - nA) (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ 2 (numMults * wExp - nA) (evalF_lit_any _ _ _ _)
       (giqft_eval_NB Fu cc wExp expWire numMults nA h hle)
   have hpow2T : ∀ Fu, SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow giqftNT)
       = ((2 ^ (numMults * wExp) : Nat) : ℂ) := fun Fu =>
-    valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ 2 (numMults * wExp) (evalF_lit_any _ _ _ _)
       (giqft_eval_NT Fu cc wExp expWire numMults nA h)
   have hre : (((2 ^ (numMults * wExp) : Nat) : ℂ)).re = (2 : ℝ) ^ (numMults * wExp) := by
     rw [Complex.natCast_re]; push_cast; ring
@@ -437,7 +437,7 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
           = SExpr.evalF geDefs (F + 2) cc (SExpr.lit 1)
             / SExpr.evalF geDefs (F + 2) cc ((SExpr.lit 2).pow giqftNT).sqrt from by
         conv_lhs => rw [SExpr.evalF]]
-    rw [valN_lit, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
+    rw [evalF_lit_any, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
     norm_num
   have hRevA : SExpr.evalF geDefs (F + 2) cc
         (SExpr.app "rev" [(SExpr.var "e").mod ((SExpr.lit 2).pow (.var "nA")), .var "nA"])
@@ -463,14 +463,14 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
       = -(((revN nA (ev % 2 ^ nA) * av : Nat) : ℂ)) := by
     conv_lhs => rw [SExpr.evalF]
     congr 1
-    exact valN_mul _ _ _ _ _ (revN nA (ev % 2 ^ nA)) av hRevA (valN_var _ _ _ _ _ ha)
+    exact evalF_mul_nat _ _ _ _ _ (revN nA (ev % 2 ^ nA)) av hRevA (valN_var _ _ _ _ _ ha)
   have hKB : SExpr.evalF geDefs (F + 2) cc
         (((SExpr.app "rev" [(SExpr.var "e").fdiv ((SExpr.lit 2).pow (.var "nA")), giqftNB]).mul
             (.var "b")).neg)
       = -(((revN (numMults * wExp - nA) (ev / 2 ^ nA) * bv : Nat) : ℂ)) := by
     conv_lhs => rw [SExpr.evalF]
     congr 1
-    exact valN_mul _ _ _ _ _ (revN (numMults * wExp - nA) (ev / 2 ^ nA)) bv hRevB
+    exact evalF_mul_nat _ _ _ _ _ (revN (numMults * wExp - nA) (ev / 2 ^ nA)) bv hRevB
       (valN_var _ _ _ _ _ hb)
   have hBA : SExpr.evalF geDefs (F + 2) cc
         (SExpr.omega
@@ -557,9 +557,9 @@ theorem giqft_eval_PostCOEF (F : Nat) (cc : Ctx) (zv ev dimv : Nat)
     SExpr.evalF geDefs (F + 2) cc giqftPostCOEF
       = cc.lookupAmp "α" (zv + 2 ^ dimv * ev) * SExpr.evalF geDefs (F + 2) cc giqftCOEF := by
   have hidx : SExpr.evalF geDefs (F + 2) cc giqftAmpIndex = ((zv + 2 ^ dimv * ev : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ zv _ (valN_var _ _ _ _ _ hz)
-      (valN_mul _ _ _ _ _ (2 ^ dimv) ev
-        (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
+    evalF_add_nat _ _ _ _ _ zv _ (valN_var _ _ _ _ _ hz)
+      (evalF_mul_nat _ _ _ _ _ (2 ^ dimv) ev
+        (valN_pow _ _ _ _ _ 2 dimv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
         (valN_var _ _ _ _ _ he))
   have hamp : SExpr.evalF geDefs (F + 2) cc (SExpr.amp "α" giqftAmpIndex)
       = cc.lookupAmp "α" (toN (SExpr.evalF geDefs (F + 2) cc giqftAmpIndex)) := by
@@ -571,7 +571,7 @@ theorem giqft_eval_PostCOEF (F : Nat) (cc : Ctx) (zv ev dimv : Nat)
 theorem giqft_wires_pre (Fu : Nat) (cc : Ctx) (wExp expWire numMults nA : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) :
     Band.wires geDefs Fu cc giqftBandPre = strideWires 0 1 expWire := by
-  rw [giqftBandPre, wires_range_q geDefs Fu cc _ _ 0 expWire (valN_lit _ _ _ _)
+  rw [giqftBandPre, wires_range_q geDefs Fu cc _ _ 0 expWire (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ h.le)]
   simp only [Nat.sub_zero]
 
@@ -658,7 +658,7 @@ theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
             f_to_vec dimv (writeBits (strideWires expWire 1 (numMults * wExp)) e
               (giqftBg dimv expWire (numMults * wExp) z)) := by
   rw [giqftPreKet, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
-        (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
+        (valN_pow _ _ _ _ _ 2 dimv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
   have hP1 : GIQFTParamsAt (c.withVar "z" ((z : Nat) : ℂ)) wExp expWire numMults nA :=
@@ -667,7 +667,7 @@ theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
   have hd1 : (c.withVar "z" ((z : Nat) : ℂ)).lookupVar "dim" = ((dimv : Nat) : ℂ) := by
     rw [lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
   rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
-        (valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
+        (valN_pow _ _ _ _ _ 2 (numMults * wExp) (evalF_lit_any _ _ _ _)
           (giqft_eval_NT (F + 2) _ wExp expWire numMults nA hP1))]
   apply Finset.sum_congr rfl
   intro e _
@@ -689,9 +689,9 @@ theorem giqft_pre_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
   have hidx : SExpr.evalF geDefs (F + 2)
       ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)) giqftAmpIndex
       = ((z + 2 ^ dimv * e : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ z _ (valN_var _ _ _ _ _ hz2)
-      (valN_mul _ _ _ _ _ (2 ^ dimv) e
-        (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd2))
+    evalF_add_nat _ _ _ _ _ z _ (valN_var _ _ _ _ _ hz2)
+      (evalF_mul_nat _ _ _ _ _ (2 ^ dimv) e
+        (valN_pow _ _ _ _ _ 2 dimv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd2))
         (valN_var _ _ _ _ _ he2))
   have hamp : SExpr.evalF geDefs (F + 2)
       ((c.withVar "z" ((z : Nat) : ℂ)).withVar "e" ((e : Nat) : ℂ)) (SExpr.amp "α" giqftAmpIndex)
@@ -719,7 +719,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
                   (writeBits (strideWires expWire 1 nA) a
                     (giqftBg dimv expWire (numMults * wExp) z))) := by
   rw [giqftPostKet, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dimv)
-        (valN_pow _ _ _ _ _ 2 dimv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
+        (valN_pow _ _ _ _ _ 2 dimv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
   have hP1 : GIQFTParamsAt (c.withVar "z" ((z : Nat) : ℂ)) wExp expWire numMults nA :=
@@ -728,7 +728,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
   have hd1 : (c.withVar "z" ((z : Nat) : ℂ)).lookupVar "dim" = ((dimv : Nat) : ℂ) := by
     rw [lookupVar_withVar_ne _ "z" "dim" _ (by decide)]; exact hd
   rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ (numMults * wExp))
-        (valN_pow _ _ _ _ _ 2 (numMults * wExp) (valN_lit _ _ _ _)
+        (valN_pow _ _ _ _ _ 2 (numMults * wExp) (evalF_lit_any _ _ _ _)
           (giqft_eval_NT (F + 2) _ wExp expWire numMults nA hP1))]
   apply Finset.sum_congr rfl
   intro e _
@@ -739,7 +739,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
   have hd2 : c2.lookupVar "dim" = ((dimv : Nat) : ℂ) := by
     rw [hc2, lookupVar_withVar_ne _ "e" "dim" _ (by decide)]; exact hd1
   rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ nA)
-        (valN_pow _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hP2.ln)),
+        (valN_pow _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hP2.ln)),
       Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro a _
@@ -749,7 +749,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
       (by decide) (by decide) (by decide) (by decide)
   rw [giqft_sum_toVec _ _ _ _ _ _ _
         (2 ^ (numMults * wExp - nA))
-        (valN_pow _ _ _ _ _ 2 (numMults * wExp - nA) (valN_lit _ _ _ _)
+        (valN_pow _ _ _ _ _ 2 (numMults * wExp - nA) (evalF_lit_any _ _ _ _)
           (giqft_eval_NB (F + 2) _ wExp expWire numMults nA hP3 hle)),
       Finset.smul_sum]
   apply Finset.sum_congr rfl

@@ -26,7 +26,6 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open Matrix
-open FormalRV.Audit.SemanticEnforcement (setAt_false_fold)
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability
   (zeros_record_fails_the_event evalF_one_eighth)
 

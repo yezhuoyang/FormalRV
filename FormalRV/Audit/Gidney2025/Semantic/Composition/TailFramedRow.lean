@@ -98,22 +98,22 @@ theorem width_valueV (f : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   have hH : v "w1" - v "w1" / 2 < 2 ^ (v "w1" - v "w1" / 2) := Nat.lt_two_pow_self
   have w1v := vv "w1" (by decide) (by decide) (by decide)
   have hd : SExpr.evalF gDefs f c ((SExpr.var "w1").fdiv (SExpr.lit 2)) =
-      ((v "w1" / 2 : Nat) : ℂ) := valN_fdiv _ _ _ _ _ _ 2 w1v (valN_lit _ _ _ _) (by omega)
+      ((v "w1" / 2 : Nat) : ℂ) := valN_fdiv _ _ _ _ _ _ 2 w1v (evalF_lit_any _ _ _ _) (by omega)
   have hrel : SExpr.evalF gDefs f c
       (((((SExpr.lit 2).pow ((SExpr.var "w1").fdiv (SExpr.lit 2))).add
         ((SExpr.lit 2).pow ((SExpr.var "w1").sub ((SExpr.var "w1").fdiv (SExpr.lit 2))))).sub
           (SExpr.var "w1")).sub (SExpr.lit 2)) = (relStride v : ℂ) :=
     valN_sub _ _ _ _ _ _ 2 (valN_sub _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hd)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hd)
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ _ _ w1v hd (Nat.div_le_self _ _)))) w1v (by omega))
-      (valN_lit _ _ _ _) (by omega)
-  have := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (vv "cb" (by decide) (by decide) (by decide))
-      (valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide) (by decide))
+      (evalF_lit_any _ _ _ _) (by omega)
+  have := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb" (by decide) (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide) (by decide))
         (HoareLoop1Contract.stride_value f c v hv hD)))
     (vv "D" (by decide) (by decide) (by decide)))
-    (valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide) (by decide)) hrel)
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide) (by decide)) hrel)
   unfold widthE tailWidth
   rw [this]
   congr 1
@@ -183,14 +183,14 @@ theorem tfam_wires_of (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [tfam, Ket.wires, List.mem_flatMap]
   refine ⟨0, ?_, 0, ?_, hq⟩
   · have hb := valN_pow gDefs F c (.lit 2) (.var "dim") 2 (v "dim")
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
     simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
   · have hm : (c.withVar "z" (0 : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
       simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
     have hb := valN_pow gDefs F (c.withVar "z" 0) (.lit 2) (.var "m") 2 (v "m")
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
     simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
@@ -342,24 +342,24 @@ theorem tfam_vector (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ x ∈ TS v,
         tamp c v x • f_to_vec (v "dim") (basisOf gDefs F (mctx c x) w (fun _ ↦ false)) := by
   rw [tfam, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [TS, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "m") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm))]
+    (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
   congr 1
   have hindex : SExpr.evalF gDefs F ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)) tIdx =
       ((z + 2 ^ v "dim" * y : Nat) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "dim"))
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]

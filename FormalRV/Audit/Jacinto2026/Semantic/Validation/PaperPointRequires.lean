@@ -167,7 +167,7 @@ theorem source_row_at_point (F fuel f0 : Nat) (hcon : JcContracts (v "dim") aenv
   rw [evalF_add_any, evalF_var_any, evalF_var_any,
     show contextR.lookupVar "tBase" = (v "tBase" : ℂ) from witnessCtx_var params arrs "tBase",
     show contextR.lookupVar "bits" = (v "bits" : ℂ) from witnessCtx_var params arrs "bits", vtB,
-    vbits, ← Nat.cast_add, FormalRV.QParamSpec.BasisRail.toN_cast]
+    vbits, ← Nat.cast_add, toN_natCast]
 
 /-- the program's table array at the point is `T` -/
 theorem aenv_T (r : Nat) : FormalRV.Symbolic.tableOf aenv "T" r = T r := rfl

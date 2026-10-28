@@ -333,11 +333,6 @@ end Rec
 
 /-! ## §F Density bookkeeping -/
 
-theorem cEval_embedU_pure (n : Nat) (U : BaseUCom n) (v : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
-    c_eval (Com.embedU U) (v * vᴴ) = (uc_eval U * v) * (uc_eval U * v)ᴴ := by
-  show uc_eval U * (v * vᴴ) * (uc_eval U)ᴴ = _
-  simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-
 theorem outerSmul (n : Nat) (c : ℂ) (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
     (c • x) * (c • x)ᴴ = (c * (starRingEnd ℂ) c) • (x * xᴴ) := by
   rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
@@ -402,7 +397,7 @@ theorem bodyCom_pure (n an ct ad : Nat) (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
   show c_eval (Com.embedU (BaseUCom.X an)) (c_eval (Com.embedU (BaseUCom.H ad))
         (c_eval (Com.embedU (BaseUCom.CNOT ct ad))
           (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
-  rw [cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, hb]
+  rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, hb]
 
 /-! ## §H THE BLOCK RUN — two equal-weight branches differing by an `X` on the record -/
 
@@ -471,8 +466,8 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
         (Com.meas r (bodyCom n an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))
         ((vU2 n an ct ad t1 t2 * v) * (vU2 n an ct ad t1 t2 * v)ᴴ)) = _
-  rw [cEval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
-  rw [cEvalMeasPure1 n an, hP0, hP1, cEval_embedU_pure,
+  rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
+  rw [cEvalMeasPure1 n an, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
   rw [cEvalMeasPure2 n r]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
@@ -523,8 +518,8 @@ theorem lkup_run (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
             (c_eval (Com.embedU (BaseUCom.CNOT 1 3 : BaseUCom 6))
               (c_eval (Com.embedU (BaseUCom.CCX 4 0 1 : BaseUCom 6))
                 (c_eval (Com.embedU (BaseUCom.X 4 : BaseUCom 6)) (v * vᴴ))))))) = _
-  rw [cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure, cEval_embedU_pure,
-    cEval_embedU_pure, cEval_embedU_pure, hv]
+  rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure,
+    c_eval_embedU_pure, c_eval_embedU_pure, hv]
   rw [block_run 6 1 4 0 3 2 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)

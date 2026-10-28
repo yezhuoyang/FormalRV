@@ -87,20 +87,20 @@ theorem vent_numeric (F : Nat) (c : Ctx) (v : String → Nat)
   have wcb : cb.lookupVar "w4" = (v "w4" : ℂ) := by
     simpa [cb, ck, Ctx.lookupVar, Ctx.withVar] using hv "w4"
   have vhalf : SExpr.evalF gDefs (F + 1) cb halfExpr = (half v : ℂ) :=
-    valN_fdiv _ _ _ _ _ _ _ (valN_var _ _ _ _ _ wcb) (valN_lit _ _ _ _) (by decide)
+    valN_fdiv _ _ _ _ _ _ _ (valN_var _ _ _ _ _ wcb) (evalF_lit_any _ _ _ _) (by decide)
   have h2 := h1 lo (by
     change lo < toN (SExpr.evalF gDefs (F + 1) cb _)
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vhalf)]
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vhalf)]
     exact hlo)
   have wcl : cl.lookupVar "w4" = (v "w4" : ℂ) := by
     simpa [cl, cb, ck, Ctx.lookupVar, Ctx.withVar] using hv "w4"
   have vrhalf : SExpr.evalF gDefs (F + 1) cl halfExpr = (half v : ℂ) :=
-    valN_fdiv _ _ _ _ _ _ _ (valN_var _ _ _ _ _ wcl) (valN_lit _ _ _ _) (by decide)
+    valN_fdiv _ _ _ _ _ _ _ (valN_var _ _ _ _ _ wcl) (evalF_lit_any _ _ _ _) (by decide)
   have vrest : SExpr.evalF gDefs (F + 1) cl restExpr = (rest v : ℂ) :=
     valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ wcl) vrhalf (Nat.div_le_self _ _)
   have he := h2 hi (by
     change hi < toN (SExpr.evalF gDefs (F + 1) cl _)
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vrest)]
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vrest)]
     exact hhi)
   have vv (s : String) (h0 : s ≠ "cube") (h1 : s ≠ "b")
       (h2 : s ≠ "mL") (h3 : s ≠ "mH") :
@@ -116,21 +116,21 @@ theorem vent_numeric (F : Nat) (c : Ctx) (v : String → Nat)
   have vh : SExpr.evalF gDefs F cc (.var "mH") = (hi : ℂ) := by
     simp [cc, cl, cb, ck, evalF_var_any, Ctx.lookupVar, Ctx.withVar]
   have vp := valN_pow gDefs F cc (.lit 2) (.var "w4") 2 (v "w4")
-    (valN_lit _ _ _ _) (vv "w4" (by decide) (by decide) (by decide) (by decide))
+    (evalF_lit_any _ _ _ _) (vv "w4" (by decide) (by decide) (by decide) (by decide))
   have vc : SExpr.evalF gDefs F cc cubeExpr = ((v "tOff" + k * 2 ^ v "w4" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv "tOff" (by decide) (by decide) (by decide) (by decide))
-      (valN_mul _ _ _ _ _ _ _ vk vp)
+    evalF_add_nat _ _ _ _ _ _ _ (vv "tOff" (by decide) (by decide) (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ vk vp)
   have vhf : SExpr.evalF gDefs F cc halfExpr = (half v : ℂ) :=
     valN_fdiv _ _ _ _ _ _ _ (vv "w4" (by decide) (by decide) (by decide) (by decide))
-      (valN_lit _ _ _ _) (by decide)
-  have vph := valN_pow gDefs F cc (.lit 2) halfExpr 2 (half v) (valN_lit _ _ _ _) vhf
+      (evalF_lit_any _ _ _ _) (by decide)
+  have vph := valN_pow gDefs F cc (.lit 2) halfExpr 2 (half v) (evalF_lit_any _ _ _ _) vhf
   have viB : SExpr.evalF gDefs F cc barIndex =
       (((v "tOff" + k * 2 ^ v "w4") * 4096 + b * 2 ^ half v + lo : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ vc (valN_lit _ _ _ _)) (valN_mul _ _ _ _ _ _ _ vb vph)) vl
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ vc (evalF_lit_any _ _ _ _)) (evalF_mul_nat _ _ _ _ _ _ _ vb vph)) vl
   have viA : SExpr.evalF gDefs F cc anfIndex =
       ((v "tOff" + k * 2 ^ v "w4" + lo + 2 ^ half v * hi : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vc vl) (valN_mul _ _ _ _ _ _ _ vph vh)
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vc vl) (evalF_mul_nat _ _ _ _ _ _ _ vph vh)
   have vB := bit_value_gen gDefs SubmaskPP.g_bit_lookup_at F cc
     (.idx "Tbar" barIndex) (.var "mH")
     (tb ((v "tOff" + k * 2 ^ v "w4") * 4096 + b * 2 ^ half v + lo)) hi
@@ -162,7 +162,7 @@ theorem comparison_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     exact hr.1.2.2
   rw [comparison_shape] at law
   have he := law addr (by
-    rw [valN_toN (valN_pow gDefs (fuel F v) c _ _ 2 (v "w4") (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow gDefs (fuel F v) c _ _ 2 (v "w4") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv "w4")))]
     exact ha)
   let cc := c.withVar "addr" (addr : ℂ)
@@ -171,13 +171,13 @@ theorem comparison_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
-  have vw (f : Nat) := valN_add gDefs f cc _ _ (v "f") 1 (vv f "f" (by decide))
-    (valN_lit _ _ _ _)
+  have vw (f : Nat) := evalF_add_nat gDefs f cc _ _ (v "f") 1 (vv f "f" (by decide))
+    (evalF_lit_any _ _ _ _)
   have vo (f : Nat) : SExpr.evalF gDefs f cc
       (.add (.var "tOff") (.pow (.lit 2) (.var "w4"))) =
       ((v "tOff" + 2 ^ v "w4" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv f "tOff" (by decide))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv f "w4" (by decide)))
+    evalF_add_nat _ _ _ _ _ _ _ (vv f "tOff" (by decide))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv f "w4" (by decide)))
   have hl := AnfFold.lookupVal_value_at tanf (v "w4") (v "f" + 1)
     (v "tOff" + 2 ^ v "w4") addr (F + v "w4" + 6) cc ht _ _ _ _
     (fun f ↦ vv f "w4" (by decide)) vw vo va
@@ -204,7 +204,7 @@ theorem comparison_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     Nat.pow_le_pow_right (by decide) (Nat.le_succ _)
   have hs : (v "trunc" - x) % v "trunc" < v "trunc" := Nat.mod_lt _ hp
   have vr := valN_sub gDefs (fuel F v) cc _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "f" + 1) (valN_lit _ _ _ _) (vw _))
+    (valN_pow _ _ _ _ _ 2 (v "f" + 1) (evalF_lit_any _ _ _ _) (vw _))
     (valN_sub _ _ _ _ _ _ _ (vv _ "trunc" (by decide))
       (valN_mod _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (vv _ "trunc" (by decide)) hi (by omega))

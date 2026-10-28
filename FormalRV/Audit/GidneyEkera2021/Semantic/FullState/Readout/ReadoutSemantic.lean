@@ -44,9 +44,9 @@ theorem ro_cwires (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
     roCBandE.wires newDefs (F + 5) c = strideWires cb 1 (roWS bits g L) := by
   have ⟨_, _, hwc, _⟩ := G
   have vw := roRW_value (F + 2) c hc
-  have vwb := valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "wBase" wb)) vw
+  have vwb := evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "wBase" wb)) vw
   have vlo := valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb)) vwb (by omega)
-  have vhi := valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  have vhi := valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ (hc.get "cb" cb)) vw) vwb (by omega)
   simp only [roCBandE, Band.wires, valN_toN vlo, valN_toN vhi, hrb, beq_self_eq_true, if_true]
   rw [strideWires_one_eq,

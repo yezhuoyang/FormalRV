@@ -78,16 +78,16 @@ theorem geometry (F : Nat) (c : Ctx) (v : String → Nat)
     tauto
   have va (n : String) := valN_var gDefs F c n (v n) (hv n)
   have h0 := lt_of_holds _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (va _) (va _))
-    (valN_add _ _ _ _ _ _ _ (va _) (va _)) hh.1
+    (evalF_mul_nat _ _ _ _ _ _ _ (va _) (va _))
+    (evalF_add_nat _ _ _ _ _ _ _ (va _) (va _)) hh.1
   have h1 := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (va _) (va _)) (va _) hh.2.1
-  have h2 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (va _))) (va _) hh.2.2.1
+    (evalF_add_nat _ _ _ _ _ _ _ (va _) (va _)) (va _) hh.2.1
+  have h2 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (va _))) (va _) hh.2.2.1
   have h3 := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (va _) (va _)) (va _) hh.2.2.2.1
-  have h4 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _)
-    (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (va _))) (va _) hh.2.2.2.2
+    (evalF_add_nat _ _ _ _ _ _ _ (va _) (va _)) (va _) hh.2.2.2.1
+  have h4 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _)
+    (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (va _))) (va _) hh.2.2.2.2
   have hp := Nat.two_pow_pos (v "w1")
   omega
 

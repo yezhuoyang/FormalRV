@@ -140,7 +140,7 @@ theorem v_leaf (F : Nat) (c : Ctx) (NW TO V TV : Nat)
   refine popc_value_gen bqD bq_popc_lookup bq_bit_lookup F c _ _ NW TV
     (valN_var _ _ _ _ _ hnw) ?_
   rw [evalF_idx_any,
-    valN_toN (valN_add bqD (F+1) c _ _ TO V (valN_var _ _ _ _ _ hto) (valN_var _ _ _ _ _ hv))]
+    valN_toN (evalF_add_nat bqD (F+1) c _ _ TO V (valN_var _ _ _ _ _ hto) (valN_var _ _ _ _ _ hv))]
   exact hTc
 
 
@@ -350,7 +350,6 @@ recursion, which is why the rule takes two. -/
 
 open FormalRV.QParamSpec.CostSelfRec (scale cost_selfrec_binary_leafsum_fueled)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
-open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 
 /-- `ccAdder` over `babbushqrom.prog`'s own env — cited through the `use` chain. -/
 theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
@@ -684,7 +683,7 @@ theorem v_btSum (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat → Nat)
     SExpr.evalF bqD (F+2) c btSum
       = (((∑ k ∈ Finset.range (2^Dv), popcN (TVa (TOv + Vv + k)) NWv : Nat)) : ℂ) := by
   have hbd : toN (SExpr.evalF bqD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "d"))) = 2^Dv :=
-    valN_toN (valN_pow bqD (F+2) c _ _ 2 Dv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
+    valN_toN (valN_pow bqD (F+2) c _ _ 2 Dv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
   have hpt : ∀ j, j < 2^Dv →
       SExpr.evalF bqD (F+2) (c.withVar "k" ((j : ℕ) : ℂ)) btLeafE
         = (((popcN (TVa (TOv + Vv + j)) NWv : Nat)) : ℂ) := by
@@ -702,14 +701,14 @@ theorem v_btSum (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat → Nat)
           (SExpr.var "k")))
         = (((TVa (TOv + Vv + j) : Nat)) : ℂ) := by
       rw [evalF_idx_any,
-        valN_toN (valN_add bqD (F+1) _ _ _ (TOv + Vv) j
-          (valN_add bqD (F+1) _ _ _ TOv Vv (valN_var _ _ _ _ _ hto') (valN_var _ _ _ _ _ hv'))
+        valN_toN (evalF_add_nat bqD (F+1) _ _ _ (TOv + Vv) j
+          (evalF_add_nat bqD (F+1) _ _ _ TOv Vv (valN_var _ _ _ _ _ hto') (valN_var _ _ _ _ _ hv'))
           (valN_var _ _ _ _ _ hk'))]
       simpa [Ctx.withVar] using hTc (TOv + Vv + j)
     exact popc_value_gen bqD bq_popc_lookup bq_bit_lookup F _ _ _ NWv _
       (valN_var _ _ _ _ _ hnw') hidx
   rw [evalF_sum_nat bqD (F+2) c "k" _ _ (2^Dv)
-        (fun j => popcN (TVa (TOv + Vv + j)) NWv) hbd hpt, list_range_map_sum]
+        (fun j => popcN (TVa (TOv + Vv + j)) NWv) hbd hpt, sum_map_range_eq_finset_sum]
 
 theorem v_brSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
     (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) (hnw : c.lookupVar "nWord" = ((NWv : ℕ) : ℂ))
@@ -719,7 +718,7 @@ theorem v_brSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
       = (((∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv : Nat)) : ℂ) := by
   have hbd : toN (SExpr.evalF bqD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "nAddr")))
       = 2^NAv :=
-    valN_toN (valN_pow bqD (F+2) c _ _ 2 NAv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna))
+    valN_toN (valN_pow bqD (F+2) c _ _ 2 NAv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
   have hpt : ∀ j, j < 2^NAv →
       SExpr.evalF bqD (F+2) (c.withVar "k" ((j : ℕ) : ℂ)) brLeafE
         = (((popcN (TVa (TOv + j)) NWv : Nat)) : ℂ) := by
@@ -734,13 +733,13 @@ theorem v_brSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
         (SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "k")))
         = (((TVa (TOv + j) : Nat)) : ℂ) := by
       rw [evalF_idx_any,
-        valN_toN (valN_add bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
+        valN_toN (evalF_add_nat bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
           (valN_var _ _ _ _ _ hk'))]
       simpa [Ctx.withVar] using hTc (TOv + j)
     exact popc_value_gen bqD bq_popc_lookup bq_bit_lookup F _ _ _ NWv _
       (valN_var _ _ _ _ _ hnw') hidx
   rw [evalF_sum_nat bqD (F+2) c "k" _ _ (2^NAv)
-        (fun j => popcN (TVa (TOv + j)) NWv) hbd hpt, list_range_map_sum]
+        (fun j => popcN (TVa (TOv + j)) NWv) hbd hpt, sum_map_range_eq_finset_sum]
 
 theorem v_blSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
     (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) (hnw : c.lookupVar "nWord" = ((NWv : ℕ) : ℂ))
@@ -750,7 +749,7 @@ theorem v_blSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
       = (((∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv : Nat)) : ℂ) := by
   have hbd : toN (SExpr.evalF bqD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "nAddr")))
       = 2^NAv :=
-    valN_toN (valN_pow bqD (F+2) c _ _ 2 NAv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna))
+    valN_toN (valN_pow bqD (F+2) c _ _ 2 NAv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
   have hpt : ∀ j, j < 2^NAv →
       SExpr.evalF bqD (F+2) (c.withVar "v" ((j : ℕ) : ℂ)) blLeafE
         = (((popcN (TVa (TOv + j)) NWv : Nat)) : ℂ) := by
@@ -765,13 +764,13 @@ theorem v_blSum (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
         (SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v")))
         = (((TVa (TOv + j) : Nat)) : ℂ) := by
       rw [evalF_idx_any,
-        valN_toN (valN_add bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
+        valN_toN (evalF_add_nat bqD (F+1) _ _ _ TOv j (valN_var _ _ _ _ _ hto')
           (valN_var _ _ _ _ _ hv'))]
       simpa [Ctx.withVar] using hTc (TOv + j)
     exact popc_value_gen bqD bq_popc_lookup bq_bit_lookup F _ _ _ NWv _
       (valN_var _ _ _ _ _ hnw') hidx
   rw [evalF_sum_nat bqD (F+2) c "v" _ _ (2^NAv)
-        (fun j => popcN (TVa (TOv + j)) NWv) hbd hpt, list_range_map_sum]
+        (fun j => popcN (TVa (TOv + j)) NWv) hbd hpt, sum_map_range_eq_finset_sum]
 
 /-! ### §6a `bqTree` and `bqTreeRev` — the two tree columns -/
 
@@ -799,16 +798,16 @@ theorem bqTreeRev_resource_is_not_empty : rBTR.resource ≠ [] := by
 
 theorem v_bt1 (F : Nat) (c : Ctx) (Dv m : Nat) (hd : c.lookupVar "d" = ((Dv : ℕ) : ℂ)) :
     SExpr.evalF bqD F c (SExpr.mul (SExpr.lit m) bt1) = (((m * (2^Dv - 1) : Nat)) : ℂ) :=
-  valN_mul bqD F c _ _ m (2^Dv - 1) (valN_lit _ _ _ _)
+  evalF_mul_nat bqD F c _ _ m (2^Dv - 1) (evalF_lit_any _ _ _ _)
     (valN_sub bqD F c _ _ (2^Dv) 1
-      (valN_pow bqD F c _ _ 2 Dv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+      (valN_pow bqD F c _ _ 2 Dv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem v_bt1' (F : Nat) (c : Ctx) (Dv : Nat) (hd : c.lookupVar "d" = ((Dv : ℕ) : ℂ)) :
     SExpr.evalF bqD F c bt1 = (((2^Dv - 1 : Nat)) : ℂ) :=
   valN_sub bqD F c _ _ (2^Dv) 1
-    (valN_pow bqD F c _ _ 2 Dv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
-    (valN_lit _ _ _ _) Nat.one_le_two_pow
+    (valN_pow bqD F c _ _ 2 Dv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
+    (evalF_lit_any _ _ _ _) Nat.one_le_two_pow
 
 /-- **THE TREE COLUMN.**  Stated ONCE and used for BOTH trees: the two `resource` lines
     are the same expression, which is exactly the claim that an uncompute costs what the compute
@@ -830,7 +829,7 @@ theorem bqTree_specCostOK (F : Nat) (c : Ctx) (Dv NWv TOv Vv : Nat) (TVa : Nat �
   · exact toI_of_natCast_eq (m := 7*(2^Dv - 1)) (v_bt1 (F+2) c Dv 7 hd)
   · exact toI_of_natCast_eq
       (m := 2*(2^Dv - 1) + (∑ k ∈ Finset.range (2^Dv), popcN (TVa (TOv + Vv + k)) NWv))
-      (valN_add bqD (F+2) c _ _ (2*(2^Dv - 1)) _ (v_bt1 (F+2) c Dv 2 hd)
+      (evalF_add_nat bqD (F+2) c _ _ (2*(2^Dv - 1)) _ (v_bt1 (F+2) c Dv 2 hd)
         (v_btSum F c Dv NWv TOv Vv TVa hd hnw hto hv hTc))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -960,16 +959,16 @@ theorem bqReadRev_cost (TVa : Nat → Nat)
 
 theorem v_bn1 (F : Nat) (c : Ctx) (NAv m : Nat) (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) :
     SExpr.evalF bqD F c (SExpr.mul (SExpr.lit m) bn1) = (((m * (2^NAv - 1) : Nat)) : ℂ) :=
-  valN_mul bqD F c _ _ m (2^NAv - 1) (valN_lit _ _ _ _)
+  evalF_mul_nat bqD F c _ _ m (2^NAv - 1) (evalF_lit_any _ _ _ _)
     (valN_sub bqD F c _ _ (2^NAv) 1
-      (valN_pow bqD F c _ _ 2 NAv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+      (valN_pow bqD F c _ _ 2 NAv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem v_bn1' (F : Nat) (c : Ctx) (NAv : Nat) (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) :
     SExpr.evalF bqD F c bn1 = (((2^NAv - 1 : Nat)) : ℂ) :=
   valN_sub bqD F c _ _ (2^NAv) 1
-    (valN_pow bqD F c _ _ 2 NAv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna))
-    (valN_lit _ _ _ _) Nat.one_le_two_pow
+    (valN_pow bqD F c _ _ 2 NAv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
+    (evalF_lit_any _ _ _ _) Nat.one_le_two_pow
 
 theorem bqRead_specCostOK (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat → Nat)
     (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) (hnw : c.lookupVar "nWord" = ((NWv : ℕ) : ℂ))
@@ -987,7 +986,7 @@ theorem bqRead_specCostOK (F : Nat) (c : Ctx) (NAv NWv TOv : Nat) (TVa : Nat →
   · exact toI_of_natCast_eq (m := 7*(2^NAv - 1)) (v_bn1 (F+2) c NAv 7 hna)
   · exact toI_of_natCast_eq
       (m := 2*(2^NAv - 1) + (∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv))
-      (valN_add bqD (F+2) c _ _ (2*(2^NAv - 1)) _ (v_bn1 (F+2) c NAv 2 hna)
+      (evalF_add_nat bqD (F+2) c _ _ (2*(2^NAv - 1)) _ (v_bn1 (F+2) c NAv 2 hna)
         (v_brSum F c NAv NWv TOv TVa hna hnw hto hTc))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -1079,12 +1078,12 @@ theorem v_bl (F : Nat) (c : Ctx) (NAv NWv TOv AWv : Nat) (TVa : Nat → Nat)
           (SExpr.mul (SExpr.lit 4) (SExpr.var "addWidth")))
       = (((4*(2^NAv - 1)
             + 2*(∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv) + 4*AWv : Nat)) : ℂ) :=
-  valN_add bqD (F+2) c _ _
+  evalF_add_nat bqD (F+2) c _ _
     (4*(2^NAv - 1) + 2*(∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv)) (4*AWv)
-    (valN_add bqD (F+2) c _ _ (4*(2^NAv - 1)) _ (v_bn1 (F+2) c NAv 4 hna)
-      (valN_mul bqD (F+2) c _ _ 2 _ (valN_lit _ _ _ _)
+    (evalF_add_nat bqD (F+2) c _ _ (4*(2^NAv - 1)) _ (v_bn1 (F+2) c NAv 4 hna)
+      (evalF_mul_nat bqD (F+2) c _ _ 2 _ (evalF_lit_any _ _ _ _)
         (v_blSum F c NAv NWv TOv TVa hna hnw hto hTc)))
-    (valN_mul bqD (F+2) c _ _ 4 AWv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ haw))
+    (evalF_mul_nat bqD (F+2) c _ _ 4 AWv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ haw))
 
 theorem bqLookupAdd_specCostOK (F : Nat) (c : Ctx) (NAv NWv TOv AWv : Nat) (TVa : Nat → Nat)
     (hna : c.lookupVar "nAddr" = ((NAv : ℕ) : ℂ)) (hnw : c.lookupVar "nWord" = ((NWv : ℕ) : ℂ))
@@ -1101,11 +1100,11 @@ theorem bqLookupAdd_specCostOK (F : Nat) (c : Ctx) (NAv NWv TOv AWv : Nat) (TVa 
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 2*(2^NAv - 1) + 2*AWv)
-      (valN_add bqD (F+2) c _ _ _ _ (v_bn1 (F+2) c NAv 2 hna)
-        (valN_mul bqD (F+2) c _ _ 2 AWv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ haw)))
+      (evalF_add_nat bqD (F+2) c _ _ _ _ (v_bn1 (F+2) c NAv 2 hna)
+        (evalF_mul_nat bqD (F+2) c _ _ 2 AWv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ haw)))
   · exact toI_of_natCast_eq (m := 14*(2^NAv - 1) + 14*AWv)
-      (valN_add bqD (F+2) c _ _ _ _ (v_bn1 (F+2) c NAv 14 hna)
-        (valN_mul bqD (F+2) c _ _ 14 AWv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ haw)))
+      (evalF_add_nat bqD (F+2) c _ _ _ _ (v_bn1 (F+2) c NAv 14 hna)
+        (evalF_mul_nat bqD (F+2) c _ _ 14 AWv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ haw)))
   · exact toI_of_natCast_eq
       (m := 4*(2^NAv - 1)
               + 2*(∑ k ∈ Finset.range (2^NAv), popcN (TVa (TOv + k)) NWv) + 4*AWv)

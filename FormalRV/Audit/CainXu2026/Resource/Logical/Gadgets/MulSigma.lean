@@ -35,8 +35,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
-  draperPSum draperGSum draperCSum toN_cast)
+open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §19 `mulInPlaceConst` and `cosetPrepFromZero` — the `Σ` over A *moving* constant
 
@@ -869,17 +868,6 @@ theorem evalF_app5_unfold (nm p q r s t : String) (bd : SExpr)
                         :: (t, SExpr.evalF cxDefs F c E) :: c.vars } bd := by
   rw [evalF_app_any cxDefs F c nm nm [A, B, C, D, E] _ hlk]; rfl
 
-/-- The `List.range`-map sum `evalF_sum_nat` hands back IS the `Finset.range` sum the cost rail
-    writes.  One induction, the same shape as §13a's `list_sum_testBit_eq_popCount`. -/
-theorem list_map_sum_eq_finset_sum (g : Nat → Nat) : ∀ n,
-    ((List.range n).map g).sum = ∑ i ∈ Finset.range n, g i := by
-  intro n
-  induction n with
-  | zero => simp
-  | succ p ih =>
-      rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-      simp
-
 /-- `toffRelocAdder(A)` / `cliffRelocAdder(A)` at ARBITRARY argument — §12a's versions are pinned
     to `.var "n"` in `cxCtx`, and the mul chain calls them at `bits`. -/
 theorem relocLike_value_at (nm : String) (coef : Nat) (F : Nat) (c : Ctx) (A : SExpr) (nv : Nat)
@@ -996,7 +984,7 @@ theorem cliffAddLike_value_at (nm : String) (F : Nat) (c : Ctx) (A B : SExpr) (b
 
 /-- **THE `Σ` OVER THE MOVING CONSTANT, EVALUATED.**  `evalF_sum_nat` reduces the parsed
     `Σ i < b . cliffCtrlAddConst(b, (cst·2^i) mod 2^b)` to a `List.range` fold, `§19d`'s pointwise
-    step names its summand, and `list_map_sum_eq_finset_sum` puts it in the `Finset.range` shape the
+    step names its summand, and `sum_map_range_eq_finset_sum` puts it in the `Finset.range` shape the
     cost rail's `mulAccCell` sum already has.  The two rails compute the constant DIFFERENTLY —
     `GExpr` in ℕ, `SExpr` through `toI`/`Int.emod` — and `evalF_mod_nat` is what makes them agree. -/
 theorem cliffMulAccConst_value_at (F : Nat) (c : Ctx) (A B : SExpr) (bv cv : Nat)
@@ -1034,7 +1022,7 @@ theorem cliffMulAccConst_value_at (F : Nat) (c : Ctx) (A B : SExpr) (bv cv : Nat
             (evalF_pow_two_var cxDefs (F + 2) _ "i" j
               (by simp [Ctx.withVar, Ctx.lookupVar]))
         · exact evalF_pow_two_var cxDefs (F + 2) _ "b" bv (hshadow "b" _ (by decide) l1 j)),
-      list_map_sum_eq_finset_sum]
+      sum_map_range_eq_finset_sum]
 
 theorem cliffMulInPlace_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (bv cv civ : Nat)
     (hA : SExpr.evalF cxDefs (F + 4) c A = ((bv : ℕ) : ℂ))
@@ -1113,7 +1101,7 @@ theorem cliffMulAccConstLow_value_at (F : Nat) (c : Ctx) (A B L : SExpr) (bv cv 
             (evalF_pow_two_var cxDefs (F + 2) _ "i" j
               (by simp [Ctx.withVar, Ctx.lookupVar]))
         · exact evalF_pow_two_var cxDefs (F + 2) _ "b" bv (hshadow "b" _ (by decide) l1 j)),
-      list_map_sum_eq_finset_sum]
+      sum_map_range_eq_finset_sum]
 
 /-- `hle : cstInv ≤ 2^b` IS THE BLOCK'S OWN `requires cstInv < 2^bits`, for the reason
     `cliffMulInPlace_value_at` records: `SExpr.evalF` subtracts in ℂ, the circuit in ℕ (truncating).

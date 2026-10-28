@@ -1,6 +1,7 @@
 import FormalRV.Arithmetic.Windowed.WindowedLookupAdd
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupGateDerivations
 import FormalRV.Arithmetic.Adder.Cuccaro
+import FormalRV.QParam.Ex1_ParallelH
 
 /-!
 # Windowed product-addition circuit over the Gate IR
@@ -11,7 +12,7 @@ window, CX-copying the window into the lookup address (`copyWindow`), reading th
 adder's addend register (`lookupReadAt`), adding, and unreading. The generic engine (`windowStepOf`,
 `windowedMulOf`, `windowedMulCircuitOf` and the table-generic `windowedMulCircuitTOf`) takes any
 `Adder`, and the Cuccaro specialization gives `windowedMulCircuit`, with integers encoded in qubits by
-`encodeReg`. It proves the closed-form count `windowedMulCircuit_toffoli`, `numWin · (4·w·2^w + 2·bits)`
+`FormalRV.QParam.Ex1.bandAssign`. It proves the closed-form count `windowedMulCircuit_toffoli`, `numWin · (4·w·2^w + 2·bits)`
 Toffolis, its padded form `windowedMulCircuit_toffoli_padded`, the structural qubit count `width`, and the
 count `composedModExp_toffoli` of `numMults` multipliers in sequence. A closing note compares this
 no-optimization bound with Gidney–Ekerå's `0.3 n³` Toffolis; the gap is the Gray-code ordering and the
@@ -24,11 +25,6 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 open FormalRV.Shor.WindowedLookupAdd
 
 /-! ## §1. The circuit. -/
-
-/-- Encode integer `x` into the `bits` logical qubits `[base, base+bits)`:
-    qubit `base+i` carries bit `i` of `x`. -/
-def encodeReg (base bits x : Nat) : Nat → Bool := fun p =>
-  if base ≤ p ∧ p < base + bits then x.testBit (p - base) else false
 
 /-! ### Layout-neutral building blocks (shared by the generic engine and the surface). -/
 
@@ -173,7 +169,7 @@ def windowedMulCircuit (w bits a numWin : Nat) : Gate :=
 /-- The input store: control qubit set, integer `y` encoded in the `y`-register. -/
 def mulInput (w bits numWin y : Nat) : Nat → Bool := fun p =>
   if p = ulookup_ctrl_idx then true
-  else encodeReg (1 + 2 * w + 2 * bits + 1) (numWin * w) y p
+  else FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + 2 * bits + 1) (numWin * w) y p
 
 /-- The accumulator's `q_start` for a `w`-window circuit. -/
 def accStart (w : Nat) : Nat := 1 + 2 * w

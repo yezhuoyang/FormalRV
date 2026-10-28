@@ -37,8 +37,8 @@ theorem data_wires (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   rw [mzBand, wires_strided_q _ _ _ _ _ _ (v "base")
     (v "base" + v "stride" * v "W") (v "stride")
     (hv _ (by simp [names]))
-    (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names]))
-      (valN_mul _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))))
+    (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names]))
+      (evalF_mul_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))))
     (hv _ (by simp [names])) hg.stride_pos,
     Nat.add_sub_cancel_left, stride_cells _ _ hg.stride_pos]
 
@@ -49,7 +49,7 @@ theorem input_cells (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   have hw : Band.wires defs F c measureRecordBand = strideWires (v "cb") 1 (v "W") := by
     simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _ (v "cb")
       (v "cb" + v "W") (hv _ (by simp [names]))
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
   rw [measureInput, writerCells_tensor, cellsEq_ketConst_stride _ _ _ _ _ _ _ _ hw,
     cellsEq_ketE_stride _ _ _ _ _ _ _ _ _ (data_wires F c v hc hg)
       (valN_toN (valN_var _ _ _ _ _ hx))]

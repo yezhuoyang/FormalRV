@@ -103,17 +103,17 @@ structure Values (c : Ctx) (dim off bits cb : Nat) : Prop where
 
 theorem width_value (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb) :
     SExpr.evalF gDefs F c widthE = ((bits + 1 : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ bits 1 (valN_var _ _ _ _ _ hv.hbits) (valN_lit _ _ _ _)
+  evalF_add_nat _ _ _ _ _ bits 1 (valN_var _ _ _ _ _ hv.hbits) (evalF_lit_any _ _ _ _)
 
 theorem layout_of_requires (F dim off bits cb : Nat) (c : Ctx) (hv : Values c dim off bits cb)
     (hr : SProp'.holds gDefs F c row.requires) : LayoutAt dim off bits cb := by
-  have hn := le_of_holds _ _ _ _ _ 1 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hbits) hr.1
+  have hn := le_of_holds _ _ _ _ _ 1 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hbits) hr.1
   have hs := le_of_holds _ _ _ _ _ (off + 3 * (bits + 1)) cb
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
-      (valN_mul _ _ _ _ _ 3 (bits + 1) (valN_lit _ _ _ _) (width_value F c dim off bits cb hv)))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
+      (evalF_mul_nat _ _ _ _ _ 3 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv)))
     (valN_var _ _ _ _ _ hv.hcb) hr.2.1
   have hfit := le_of_holds _ _ _ _ _ (cb + bits) dim
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hbits))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hbits))
     (valN_var _ _ _ _ _ hv.hdim) hr.2.2
   exact ⟨hn, hs, hfit⟩
 
@@ -125,11 +125,11 @@ theorem requires_of_layout (F : Nat) (c : Ctx) (dim off bits cb : Nat)
   have vc := valN_var gDefs F c "cb" cb hv.hcb
   have vd := valN_var gDefs F c "dim" dim hv.hdim
   have vbase := valN_var gDefs F c "base" off hv.hbase
-  have v3 := valN_mul gDefs F c (.lit 3) widthE 3 (bits + 1) (valN_lit _ _ _ _)
+  have v3 := evalF_mul_nat gDefs F c (.lit 3) widthE 3 (bits + 1) (evalF_lit_any _ _ _ _)
     (width_value F c dim off bits cb hv)
-  have vend := valN_add gDefs F c baseE _ off (3 * (bits + 1)) vbase v3
-  have vrec := valN_add gDefs F c (.var "cb") (.var "bits") cb bits vc vb
-  exact ⟨holds_le _ _ _ _ _ 1 bits (valN_lit _ _ _ _) vb h.width,
+  have vend := evalF_add_nat gDefs F c baseE _ off (3 * (bits + 1)) vbase v3
+  have vrec := evalF_add_nat gDefs F c (.var "cb") (.var "bits") cb bits vc vb
+  exact ⟨holds_le _ _ _ _ _ 1 bits (evalF_lit_any _ _ _ _) vb h.width,
     holds_le _ _ _ _ _ _ _ vend vc h.records_after, holds_le _ _ _ _ _ _ _ vrec vd h.records_fit⟩
 
 /-! ## §2 The labels and the adder's action on them -/
@@ -296,18 +296,18 @@ theorem family_vector (F : Nat) (c : Ctx) (dim off bits cb : Nat)
       ∑ p ∈ indices dim bits, amplitude c dim bits p •
         f_to_vec dim (basisOf gDefs F (contextI c p) w (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
+    (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
   simp only [indices, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hv1 := values_withVar c dim off bits cb hv "z" (by decide) (z : ℂ)
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _) (width_value F _ dim off bits cb hv1))]
+    (valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F _ dim off bits cb hv1))]
   apply Finset.sum_congr rfl
   intro a _
   have hv2 := values_withVar _ dim off bits cb hv1 "a" (by decide) (a : ℂ)
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _) (width_value F _ dim off bits cb hv2))]
+    (valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F _ dim off bits cb hv2))]
   apply Finset.sum_congr rfl
   intro b _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
@@ -315,14 +315,14 @@ theorem family_vector (F : Nat) (c : Ctx) (dim off bits cb : Nat)
   have hv3 := values_withVar _ dim off bits cb hv2 "b" (by decide) (b : ℂ)
   have hindex : SExpr.evalF gDefs F (((c.withVar "z" (z : ℂ)).withVar "a" (a : ℂ)).withVar "b"
       (b : ℂ)) ampIdx = ((z + 2 ^ dim * (a + 2 ^ (bits + 1) * b) : Nat) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv3.hdim)
-      · apply valN_add
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv3.hdim)
+      · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-        · apply valN_mul
-          · exact valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _)
+        · apply evalF_mul_nat
+          · exact valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _)
               (width_value F _ dim off bits cb hv3)
           · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -346,17 +346,17 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat)
       ((off + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using valN_var gDefs F c "base" off hv.hbase
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((off + 3 * (bits + 1) + r : Nat) : ℂ) := by
     have he : SExpr.evalF gDefs F c railEnd = ((off + 3 * (bits + 1) : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
-        (valN_mul _ _ _ _ _ 3 (bits + 1) (valN_lit _ _ _ _) (width_value F c dim off bits cb hv))
+      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase)
+        (evalF_mul_nat _ _ _ _ _ 3 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv))
     by_cases hr : r = 0
     · subst hr; simpa using he
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ he (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (off + r) (off + 3 * (bits + 1) + r) 3 hlo hhi
-    (valN_lit _ _ _ _) (by decide),
+    (evalF_lit_any _ _ _ _) (by decide),
     show off + 3 * (bits + 1) + r - (off + r) + 3 - 1 = 3 * (bits + 1) + 3 - 1 by omega,
     stride_cells (bits + 1) 3 (by decide)]
 
@@ -367,10 +367,10 @@ theorem ends_value (F : Nat) (c : Ctx) (dim off bits cb : Nat)
     SExpr.evalF gDefs F c recStart = (cb : ℂ) ∧
     SExpr.evalF gDefs F c recEnd = ((cb + bits : Nat) : ℂ) := by
   have hb := valN_var gDefs F c "base" off hv.hbase
-  exact ⟨hb, valN_add _ _ _ _ _ _ _ hb
-      (valN_mul _ _ _ _ _ 3 (bits + 1) (valN_lit _ _ _ _) (width_value F c dim off bits cb hv)),
+  exact ⟨hb, evalF_add_nat _ _ _ _ _ _ _ hb
+      (evalF_mul_nat _ _ _ _ _ 3 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv)),
     valN_var _ _ _ _ _ hv.hcb,
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hbits)⟩
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb) (valN_var _ _ _ _ _ hv.hbits)⟩
 
 /-- the input writer's wires, in tensor order -/
 def inputList (dim off bits cb : Nat) : List Nat :=
@@ -393,7 +393,7 @@ theorem core_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c di
         strideWires (off + 1) 3 (bits + 1)) ++ strideWires (off + 2) 3 (bits + 1)) ++
       strideWires (off + 3 * (bits + 1)) 1 (cb - (off + 3 * (bits + 1))) := by
   obtain ⟨hb, he, hc, _⟩ := ends_value F c dim off bits cb hv
-  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (valN_lit _ _ _ _) hb
+  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs F c railEnd recStart (off + 3 * (bits + 1)) cb he hc
   simp only [core, spect0, spectW, Writer.wires, rail_wires F c dim off bits cb hv, s0, s1,
     Nat.sub_zero, List.append_assoc]
@@ -450,7 +450,7 @@ theorem input_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c d
   have hR0 := rail_wires F c dim off bits cb hv 0
   have hR1 := rail_wires F c dim off bits cb hv 1
   have hR2 := rail_wires F c dim off bits cb hv 2
-  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (valN_lit _ _ _ _) hbe
+  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (evalF_lit_any _ _ _ _) hbe
   have s1 := wires_range_q gDefs F c railEnd recStart (off + 3 * (bits + 1)) cb he hc
   have sr := wires_range_q gDefs F c recStart recEnd cb (cb + bits) hc hce
   have st := wires_range_q gDefs F c recEnd (.var "dim") (cb + bits) dim hce
@@ -480,9 +480,9 @@ theorem input_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c d
 theorem result_value (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb)
     (a b : Nat) (ha : c.lookupVar "a" = (a : ℂ)) (hb : c.lookupVar "b" = (b : ℂ)) :
     SExpr.evalF gDefs F c resultExpr = (((a + b) % 2 ^ (bits + 1) : Nat) : ℂ) := by
-  exact valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha)
+  exact valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha)
     (valN_var _ _ _ _ _ hb))
-    (valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _) (width_value F c dim off bits cb hv))
+    (valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv))
     (Nat.two_pow_pos _)
 
 /-- the `ensures` writer on a clean background writes the channel's output label -/
@@ -495,7 +495,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c 
   have hR0 := rail_wires F c dim off bits cb hv 0
   have hR1 := rail_wires F c dim off bits cb hv 1
   have hR2 := rail_wires F c dim off bits cb hv 2
-  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (valN_lit _ _ _ _) hbe
+  have s0 := wires_range_q gDefs F c (.lit 0) baseE 0 off (evalF_lit_any _ _ _ _) hbe
   have s1 := wires_range_q gDefs F c railEnd recStart (off + 3 * (bits + 1)) cb he hc
   have st := wires_range_q gDefs F c recEnd (.var "dim") (cb + bits) dim hce
     (valN_var _ _ _ _ _ hv.hdim)
@@ -536,14 +536,14 @@ theorem family_mem (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c di
     (w : Writer) (L : List Nat)
     (hL : ∀ x y v : ℂ, Writer.wires gDefs F (ctxC c x y v) w = L) (q : Nat) :
     q ∈ Ket.wires gDefs F c (family w) ↔ q ∈ L := by
-  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hv.hdim)
   have hw1 : ∀ x : ℂ, SExpr.evalF gDefs F (c.withVar "z" x) (.pow (.lit 2) widthE) =
-      ((2 ^ (bits + 1) : Nat) : ℂ) := fun x ↦ valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _)
+      ((2 ^ (bits + 1) : Nat) : ℂ) := fun x ↦ valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _)
     (width_value F _ dim off bits cb (values_withVar c dim off bits cb hv "z" (by decide) x))
   have hw2 : ∀ x y : ℂ, SExpr.evalF gDefs F ((c.withVar "z" x).withVar "a" y)
       (.pow (.lit 2) widthE) = ((2 ^ (bits + 1) : Nat) : ℂ) := fun x y ↦
-    valN_pow _ _ _ _ _ 2 (bits + 1) (valN_lit _ _ _ _) (width_value F _ dim off bits cb
+    valN_pow _ _ _ _ _ 2 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F _ dim off bits cb
       (values_withVar _ dim off bits cb (values_withVar c dim off bits cb hv "z" (by decide) x)
         "a" (by decide) y))
   simp only [family, Ket.wires, List.mem_flatMap]

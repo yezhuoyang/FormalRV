@@ -180,11 +180,11 @@ theorem fold_res_values (dim bits G L : Nat) (b : SpecBlock) (hb : 0 < bits) (hG
   have hP1 : 1 ≤ P := Nat.div_pos (by omega) hG
   have hLG : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.sub (.var "pieceLen") (.var "gSep")) =
       ((L - G : ℕ) : ℂ) := fun f ↦ valN_sub _ _ _ _ _ _ _ (ll f) (lg f) hGL
-  refine ⟨valN_sub _ _ _ _ _ _ _ (res_pc_value 62 c bits G hG lb lg) (valN_lit _ _ _ _) hP1,
+  refine ⟨valN_sub _ _ _ _ _ _ _ (res_pc_value 62 c bits G hG lb lg) (evalF_lit_any _ _ _ _) hP1,
     app_lin_value "toffRelocAdder" 2 res_toffRelocAdder_lookup 63 c _ _
-      (valN_add _ _ _ _ _ _ _ (hLG 63) (valN_lit _ _ _ _)), fun k ↦ ?_⟩
-  exact valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hLG 64))
-    (valN_lit _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (hLG 63) (evalF_lit_any _ _ _ _)), fun k ↦ ?_⟩
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hLG 64))
+    (evalF_lit_any _ _ _ _)
 
 theorem geFoldRunways_R_count_parsed (dim bits G L : Nat) (hb : 0 < bits) (hG : 0 < G)
     (hGL : G ≤ L) :
@@ -196,14 +196,14 @@ theorem geFoldRunways_R_count_parsed (dim bits G L : Nat) (hb : 0 < bits) (hG : 
   rw [rsFoldAll_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (valN_mul _ _ _ _ _ _ _ hp ht)
+  · exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ _ _ hp ht)
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 7) hp) ht]
+      rw [evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 7) hp) ht]
       simp only [foldAllCost]; congr 1; ring)
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ _ _ hp (hk 6)]; simp only [foldAllCost]; congr 1; ring)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+      rw [evalF_mul_nat _ _ _ _ _ _ _ hp (hk 6)]; simp only [foldAllCost]; congr 1; ring)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
 
 theorem geUnfoldRunways_R_count_parsed (dim bits G L : Nat) (hb : 0 < bits) (hG : 0 < G)
     (hGL : G ≤ L) :
@@ -215,14 +215,14 @@ theorem geUnfoldRunways_R_count_parsed (dim bits G L : Nat) (hb : 0 < bits) (hG 
   rw [rsUnfoldAll_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (valN_mul _ _ _ _ _ _ _ hp ht)
+  · exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ _ _ hp ht)
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 7) hp) ht]
+      rw [evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 7) hp) ht]
       simp only [unfoldAllCost]; congr 1; ring)
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ _ _ hp (hk 8)]; simp only [unfoldAllCost]; congr 1; ring)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+      rw [evalF_mul_nat _ _ _ _ _ _ _ hp (hk 8)]; simp only [unfoldAllCost]; congr 1; ring)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
 
 /-- the `geFoldRunways` column -/
 theorem geFoldRunways_R_count_parsed_holds (dim bits G L : Nat) (hb : 0 < bits) (hG : 0 < G)

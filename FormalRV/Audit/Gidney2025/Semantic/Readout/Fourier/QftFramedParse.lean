@@ -96,8 +96,8 @@ theorem idx_value (Q : Inst) (F : Nat) (c : Ctx) (b : String) (z s : Nat)
     (hd : c.lookupVar "dim" = (Q.dim : ℂ)) (hz : c.lookupVar "z" = (z : ℂ))
     (hs : c.lookupVar b = (s : ℂ)) :
     toN (SExpr.evalF gDefs F c (idxR b)) = z + 2 ^ Q.dim * s :=
-  valN_toN (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hz)
-    (valN_mul _ _ _ _ _ _ _ (valN_pow gDefs F c _ _ 2 Q.dim (valN_lit _ _ _ _)
+  valN_toN (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hz)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow gDefs F c _ _ 2 Q.dim (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hd)) (valN_var _ _ _ _ _ hs)))
 
 theorem ampIn_value (Q : Inst) (F : Nat) (c : Ctx) (z s x k : Nat)
@@ -111,8 +111,8 @@ theorem ampIn_value (Q : Inst) (F : Nat) (c : Ctx) (z s x k : Nat)
   rw [ampIn, evalF_div_any, evalF_mul_any, evalF_amp, idx_value Q _ c "s" z s hd hz hs,
     evalF_omega, evalF_sub_any, evalF_neg_any, phase_valueS Q F c s x hw hg hs hx hg1,
     evalF_var_any, hk, evalF_mul_any, evalF_sqrt_any, evalF_sqrt_any,
-    valN_pow gDefs (F + 2) c _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hg),
-    valN_pow gDefs (F + 2) c _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw),
+    valN_pow gDefs (F + 2) c _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg),
+    valN_pow gDefs (F + 2) c _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw),
     if_neg (two_pow_cast_ne Q.g)]
   simp only [Nat.sub_zero, Complex.natCast_re, Qr_w, Qr_g]
   push_cast
@@ -345,21 +345,21 @@ variable {Q : Inst} (G : Geo Q) (F : Nat) {c : Ctx} (h : QV Q c)
 include h
 
 theorem spectB_wires : spectB.wires gDefs F c = strideWires 0 1 Q.dim := by
-  rw [spectB, wires_range_q gDefs F c _ _ 0 Q.dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.dim),
+  rw [spectB, wires_range_q gDefs F c _ _ 0 Q.dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.dim),
     Nat.sub_zero]
 
 theorem loB_wires : loB.wires gDefs F c = strideWires 0 1 Q.cb := by
-  rw [loB, wires_range_q gDefs F c _ _ 0 Q.cb (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.cb),
+  rw [loB, wires_range_q gDefs F c _ _ 0 Q.cb (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.cb),
     Nat.sub_zero]
 
 include G in
 theorem WW_value : SExpr.evalF gDefs F c WW = (topW Q : ℂ) := by
   have hw1 := G.w_pos; have hg := G.g2
-  exact valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cb) (valN_var _ _ _ _ _ h.w))
-    (valN_mul _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.w) (valN_lit _ _ _ _) hw1)
-      (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.g) (valN_lit _ _ _ _) (by omega)))
+  exact evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cb) (valN_var _ _ _ _ _ h.w))
+    (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.w) (evalF_lit_any _ _ _ _) hw1)
+      (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.g) (evalF_lit_any _ _ _ _) (by omega)))
 
 include G in
 theorem hiB_wires : hiB.wires gDefs F c = strideWires (topW Q) 1 (Q.dim - topW Q) := by
@@ -367,7 +367,7 @@ theorem hiB_wires : hiB.wires gDefs F c = strideWires (topW Q) 1 (Q.dim - topW Q
 
 theorem slotQ_wires : slotQ.wires gDefs F c = strideWires Q.cb 1 Q.w := by
   rw [slotQ, wires_range_q gDefs F c _ _ Q.cb (Q.cb + Q.w) (valN_var _ _ _ _ _ h.cb)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cb) (valN_var _ _ _ _ _ h.w))]
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.cb) (valN_var _ _ _ _ _ h.w))]
   congr 1; omega
 
 include G in
@@ -429,19 +429,19 @@ theorem vec_in (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) :
       ∑ i ∈ SS Q 0, pamp Q (c.lookupAmp "α") 0 0 i • f_to_vec Q.dim (clab Q 0 0 i) := by
   have hg1 : 1 ≤ Q.g := by have := G.g2; omega
   rw [inKet, HoareQftMeasureValues.sum_toVec _ _ _ _ _ _ _ (2 ^ Q.dim)
-    (valN_pow _ _ _ _ _ 2 Q.dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.dim)), sum_SS]
+    (valN_pow _ _ _ _ _ 2 Q.dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.dim)), sum_SS]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   have h1 := h.bind "z" (by decide) (z : ℂ)
   rw [HoareQftMeasureValues.sum_toVec _ _ _ _ _ _ _ (2 ^ Q.w)
-    (valN_pow _ _ _ _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h1.w))]
+    (valN_pow _ _ _ _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h1.w))]
   refine Finset.sum_congr rfl (fun s _ ↦ ?_)
   have h2 := h1.bind "s" (by decide) (s : ℂ)
   rw [HoareQftMeasureValues.sum_toVec _ _ _ _ _ _ _ (2 ^ Q.w)
-    (valN_pow _ _ _ _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h2.w)), Nat.sub_zero]
+    (valN_pow _ _ _ _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h2.w)), Nat.sub_zero]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   have h3 := h2.bind "x" (by decide) (x : ℂ)
   rw [HoareQftMeasureValues.sum_toVec _ _ _ _ _ _ _ (2 ^ Q.g)
-    (valN_pow _ _ _ _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h3.g))]
+    (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h3.g))]
   refine Finset.sum_congr rfl (fun k _ ↦ ?_)
   have h4 := h3.bind "k" (by decide) (k : ℂ)
   obtain ⟨hz, hs, hx, hk⟩ := ctx4_vals c z s x k
@@ -454,7 +454,7 @@ theorem vec_out (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (r : Nat
     Ket.toVec gDefs (F + 2) c Q.dim outKet =
       ∑ i ∈ SS Q Q.w, camp Q (c.lookupAmp "α") Q.w r i • f_to_vec Q.dim (clab Q Q.w r i) := by
   rw [outKet, HoareQftMeasureValues.sum_toVec _ _ _ _ _ _ _ (2 ^ Q.dim)
-    (valN_pow _ _ _ _ _ 2 Q.dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.dim)), sum_SS]
+    (valN_pow _ _ _ _ _ 2 Q.dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.dim)), sum_SS]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   rw [Nat.sub_self, pow_zero, Finset.sum_eq_single_of_mem r (Finset.mem_range.mpr hr)
     (fun s hs hne ↦ Finset.sum_eq_zero (fun x _ ↦ Finset.sum_eq_zero (fun k _ ↦ by
@@ -463,7 +463,7 @@ theorem vec_out (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (r : Nat
   simp only [Finset.sum_range_one]
   have h1 := h.bind "z" (by decide) (z : ℂ)
   rw [HoareQftMeasureValues.sum_toVec _ _ _ _ _ _ _ (2 ^ Q.g)
-    (valN_pow _ _ _ _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h1.g))]
+    (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h1.g))]
   refine Finset.sum_congr rfl (fun k _ ↦ ?_)
   have h2 := h1.bind "k" (by decide) (k : ℂ)
   have hz : ((c.withVar "z" (z : ℂ)).withVar "k" (k : ℂ)).lookupVar "z" = (z : ℂ) := by
@@ -488,19 +488,19 @@ theorem wires_in (Q : Inst) (F : Nat) (c : Ctx) (h : QV Q c) :
   obtain ⟨hqd, hqn⟩ := (mem_restWires _ _ _).mp hq
   apply hqn
   rw [inKet, HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.dim)
-    (valN_toN (valN_pow _ _ _ _ _ 2 Q.dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.dim))) q]
+    (valN_toN (valN_pow _ _ _ _ _ 2 Q.dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.dim))) q]
   refine ⟨0, Nat.two_pow_pos _, ?_⟩
   have h1 := h.bind "z" (by decide) ((0 : ℕ) : ℂ)
   rw [HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.w)
-    (valN_toN (valN_pow _ _ _ _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h1.w))) q]
+    (valN_toN (valN_pow _ _ _ _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h1.w))) q]
   refine ⟨0, Nat.two_pow_pos _, ?_⟩
   have h2 := h1.bind "s" (by decide) ((0 : ℕ) : ℂ)
   rw [HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.w)
-    (valN_toN (valN_pow _ _ _ _ _ 2 Q.w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h2.w))) q]
+    (valN_toN (valN_pow _ _ _ _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h2.w))) q]
   refine ⟨0, Nat.two_pow_pos _, ?_⟩
   have h3 := h2.bind "x" (by decide) ((0 : ℕ) : ℂ)
   rw [HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.g)
-    (valN_toN (valN_pow _ _ _ _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h3.g))) q]
+    (valN_toN (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h3.g))) q]
   refine ⟨0, Nat.two_pow_pos _, ?_⟩
   have h4 := h3.bind "k" (by decide) ((0 : ℕ) : ℂ)
   rw [HoareQftMeasureValues.wires_smul, HoareQftMeasureValues.wires_w]
@@ -527,12 +527,12 @@ theorem mem_out_iff (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (q :
   have hgb := G.grad_sep; have hbc := G.base_cb; have hcd := G.cb_dim
   have ht : topW Q = Q.cb + Q.w + (Q.w - 1) * (Q.g - 1) := rfl
   rw [outKet, HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.dim)
-    (valN_toN (valN_pow _ _ _ _ _ 2 Q.dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.dim))) q]
+    (valN_toN (valN_pow _ _ _ _ _ 2 Q.dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.dim))) q]
   constructor
   · rintro ⟨z, _, hq⟩
     have h1 := h.bind "z" (by decide) ((z : ℕ) : ℂ)
     rw [HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.g)
-      (valN_toN (valN_pow _ _ _ _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h1.g))) q] at hq
+      (valN_toN (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h1.g))) q] at hq
     obtain ⟨k, _, hq⟩ := hq
     have h2 := h1.bind "k" (by decide) ((k : ℕ) : ℂ)
     rw [HoareQftMeasureValues.wires_smul, HoareQftMeasureValues.wires_w,
@@ -544,7 +544,7 @@ theorem mem_out_iff (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (q :
     refine ⟨0, Nat.two_pow_pos _, ?_⟩
     have h1 := h.bind "z" (by decide) ((0 : ℕ) : ℂ)
     rw [HoareQftMeasureValues.mem_wires_sum _ _ _ _ _ _ (2 ^ Q.g)
-      (valN_toN (valN_pow _ _ _ _ _ 2 Q.g (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h1.g))) q]
+      (valN_toN (valN_pow _ _ _ _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h1.g))) q]
     refine ⟨0, Nat.two_pow_pos _, ?_⟩
     have h2 := h1.bind "k" (by decide) ((0 : ℕ) : ℂ)
     rw [HoareQftMeasureValues.wires_smul, HoareQftMeasureValues.wires_w, outW_wires Q G F _ h2]

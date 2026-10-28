@@ -64,7 +64,7 @@ theorem lookup1_app_value (F : Nat) (c : Ctx) (P M D W I J A : SExpr)
   have vA (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (a : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vpow (f : Nat) : SExpr.evalF gDefs f cc power = ((2 ^ d : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 d (valN_lit _ _ _ _) (vD f)
+    valN_pow _ _ _ _ _ 2 d (evalF_lit_any _ _ _ _) (vD f)
   have hnow : SExpr.evalF gDefs (F + w + 6) cc (.app "dwAtP" rowArgs) =
       (dAtN T p W1 w i j a : ℂ) :=
     dwAtP_app_value (F + w + 3) cc _ _ _ _ _ p w i j a W1 T hT cW1 (vP _) (vW _) (vI _) (vJ _)
@@ -74,7 +74,7 @@ theorem lookup1_app_value (F : Nat) (c : Ctx) (P M D W I J A : SExpr)
     dwPrev_app_value (F + w + 2) cc _ _ _ _ _ p w i j a W1 T hT cW1 (vP _) (vW _) (vI _) (vJ _)
       (vA _)
   exact valN_mod gDefs (F + w + 6) cc _ _ _ _
-    (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hnow (vpow _))
+    (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hnow (vpow _))
       (valN_mod _ _ _ _ _ _ _ hprev (vpow _) (Nat.two_pow_pos _))
       (by have := Nat.mod_lt (dPrevN T p W1 w i j a) (Nat.two_pow_pos d); omega))
     (vpow _) (Nat.two_pow_pos _)

@@ -57,8 +57,8 @@ theorem fourier_success_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat
     tauto
   have hts : v "tSize" = 2 ^ (v "wExp" + v "wMul") := eq_of_holds _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ (hv "tSize"))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "wExp"))
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "wExp"))
         (valN_var _ _ _ _ _ (hv "wMul")))) ht
   have htable := HoareSuccessTables.table_entries_of_top F c v T hv hT htop
   rw [hg.gap, hg.piece] at htable

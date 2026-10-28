@@ -47,7 +47,7 @@ section Model
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
-open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire condNotCom)
+open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open Matrix
 open scoped ComplexOrder
@@ -356,7 +356,7 @@ theorem FaultAs.mul {ae : ArrEnv} {env : VarEnv} {cfg : Placement} {s s' : ACurs
     obtain ⟨Cb, hCb, cNb, hq, mb⟩ := ihb
     have cM : Chan (condMap (w.eval env ae) Nb) := chan_branch _ cNb chan_id
     have cF := chan_recFlip (dim := dim) hk
-    refine ⟨condNotCom (w.eval env ae) Cb,
+    refine ⟨FormalRV.QParamPPM.CczTeleport.condNotCom (w.eval env ae) Cb,
       FormalRV.QParamSpecPPM.AllocatedNormalization.condNot hw hCb, cF.comp (cM.comp cF), hq,
       fun ρ hρ P hP ↦ ?_⟩
     rw [c_eval_condNotCom]

@@ -101,8 +101,8 @@ theorem deviation_of_top (hFL : 4 ≤ FL) (hN : 0 < u "modN") :
       hN hd hres (valN_var _ _ _ _ _ (hu "modN")), ← bmodAbs_nat_eq_abs_cresid _ _ hN]
     exact Int.cast_natCast _
   exact lt_of_holds gDefs (F + 4) c _ _ _ (u "modN")
-    (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 (u "f") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "f"))) hb)
+    (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 (u "f") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "f"))) hb)
     (valN_var _ _ _ _ _ (hu "modN")) (holds_conj _ _ _ 62 _ hr)
 
 /-- **The reconstruction law, from the parsed `requires`** (finding S12). The 65th conjunct
@@ -122,8 +122,8 @@ theorem prime_fits_windows (hFL : 2 ≤ FL) : ∀ i < u "P", T.pr i ≤ 2 ^ (u "
   intro i hi
   obtain ⟨F, rfl⟩ : ∃ F, FL = F + 2 := ⟨FL - 2, by omega⟩
   have h9 : u "ell" + 1 ≤ u "W4" * u "w4" := le_of_holds gDefs (F + 2) c _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "ell")) (valN_lit _ _ _ _))
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "W4")) (valN_var _ _ _ _ _ (hu "w4")))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "ell")) (evalF_lit_any _ _ _ _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "W4")) (valN_var _ _ _ _ _ (hu "w4")))
     (holds_conj _ _ _ 9 _ hr)
   have hp := HoarePrimeAdmission.prime_values_of_top F c u hu T hTab (trow_requires ▸ hr) i hi
   exact hp.2.2.1.trans (Nat.pow_le_pow_right (by norm_num) (by omega))

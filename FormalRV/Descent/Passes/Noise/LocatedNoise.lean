@@ -40,7 +40,7 @@ section Model
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
-open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire condNotCom)
+open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving ComOK c_eval_trace_preserving)
 open scoped Matrix ComplexOrder
 
@@ -51,7 +51,7 @@ variable {dim : Nat}
 /-! ## The negated guard
 
 `condNot c b` is allocated as `X w; cif w b; X w` on the record wire `w` the guard resolves to
-(`ToCirc.allocCircAt`; command `AllocatedNormalization.condNotCom`, allocation facts
+(`ToCirc.allocCircAt`; command `FormalRV.QParamPPM.CczTeleport.condNotCom`, allocation facts
 `AllocatedNormalization.condNot`/`condNot_inv`).  The record flips are classical: they carry no
 location. -/
 
@@ -71,8 +71,8 @@ theorem recFlip_trace {k : Nat} (hk : k < dim) (ρ : Square dim) : (recFlip k ρ
   c_eval_trace_preserving (comOK_recFlip hk) ρ
 
 theorem c_eval_condNotCom (k : Nat) (Cb : BaseCom dim) (ρ : Square dim) :
-    c_eval (condNotCom k Cb) ρ = recFlip k (c_eval (Com.meas k Cb Com.cskip) (recFlip k ρ)) := by
-  simp only [condNotCom, recFlip, recFlipCom, c_eval_useq]
+    c_eval (FormalRV.QParamPPM.CczTeleport.condNotCom k Cb) ρ = recFlip k (c_eval (Com.meas k Cb Com.cskip) (recFlip k ρ)) := by
+  simp only [FormalRV.QParamPPM.CczTeleport.condNotCom, recFlip, recFlipCom, c_eval_useq]
 
 /-- **The located error rates of the PPM machine**, one per kind of location. -/
 structure LocRates where
@@ -361,7 +361,7 @@ theorem LocatedAs.close {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : V
     obtain ⟨cN, tN, eN⟩ := conj_step (chan_recFlip hk) (recFlip_trace hk) cM tM eM
     have el : locSum rs (.condNot c b) v = locSum rs b v := by
       simp only [locSum, countL, countT]
-    refine ⟨condNotCom k Cb, FormalRV.QParamSpecPPM.AllocatedNormalization.condNot hw hCb, cN,
+    refine ⟨FormalRV.QParamPPM.CczTeleport.condNotCom k Cb, FormalRV.QParamSpecPPM.AllocatedNormalization.condNot hw hCb, cN,
       fun ρ hρ ↦ ?_, fun ρ hρ O hO ↦ ?_⟩
     · rw [c_eval_condNotCom]
       exact tN ρ hρ
@@ -393,7 +393,7 @@ inductive IdealAs (ae : ArrEnv) (dim : Nat) (env : VarEnv) :
   | condNot {cfg : Placement} {s s' : ACursor} {c : CSite} {w : GExpr} {b : QParamPPMAST}
       {Cb : BaseCom dim} (hw : controlWire s c = some w) (hk : w.eval env ae < dim)
       (hb : IdealAs ae dim env cfg s s' b Cb) :
-      IdealAs ae dim env cfg s s' (.condNot c b) (condNotCom (w.eval env ae) Cb)
+      IdealAs ae dim env cfg s s' (.condNot c b) (FormalRV.QParamPPM.CczTeleport.condNotCom (w.eval env ae) Cb)
   | embed {cfg : Placement} {s s' : ACursor} {o : GExpr} {b : QParamPPMAST} {C : BaseCom dim}
       (hb : IdealAs ae dim env { cfg with dataOff := .add cfg.dataOff o } s s' b C) :
       IdealAs ae dim env cfg s s' (.embed o b) C
@@ -425,7 +425,7 @@ theorem LocatedAs.ideal {rs : LocRates} (hrs : rs.Nonneg) {ae : ArrEnv} {env : V
     rw [e]
     exact LocatedAs.cond hw ihb
   | @condNot cfg s s' c w b Cb hw hk hb ihb =>
-    have e : c_eval (condNotCom (w.eval env ae) Cb) =
+    have e : c_eval (FormalRV.QParamPPM.CczTeleport.condNotCom (w.eval env ae) Cb) =
         recFlip (w.eval env ae) ∘ condMap (w.eval env ae) (c_eval Cb) ∘ recFlip (w.eval env ae) := by
       funext ρ
       simp only [c_eval_condNotCom, Function.comp, condMap, c_eval_meas, c_eval_skip]

@@ -436,4 +436,6 @@ theorem Circ.control_forRange_misses_thirteen (aenv : ArrEnv) :
 #verify_clean FormalRV.Shor.Program.GateLang.Circ.control_forRange_touches_twelve
 #verify_clean FormalRV.Shor.Program.GateLang.Circ.control_forRange_misses_thirteen
 
+theorem wires_skip (env : VarEnv) (aenv : ArrEnv) : Circ.wires env aenv Circ.skip = [] := rfl
+
 end FormalRV.Shor.Program.GateLang

@@ -37,7 +37,7 @@ qparmspec_def newHold from
 theorem x_gate_bits (c z q : Nat) :
     Gate.applyNat (Gate.X c) (Nat.testBit z) q = (z ^^^ 2 ^ c).testBit q := by
   show update (Nat.testBit z) c (!Nat.testBit z c) q = _
-  rw [xor_pow_bit]
+  rw [testBit_flip]
   by_cases hq : q = c
   · subst hq
     rw [FormalRV.Framework.update_eq, decide_eq_true rfl]
@@ -80,8 +80,8 @@ theorem hold_value (F : Nat) (c : Ctx) {dim ctrl : Nat} (hc : Binds c (holdBinds
         (.app "setReg" [.var "z", .var "ctrl", .lit 1, .lit b]) = (setRegN z ctrl 1 b : ℂ) :=
   setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z ctrl 1 b
     (valN_var _ _ _ _ _ (wordVar c g z))
-    (valN_var _ _ _ _ _ ((hc.word (by simp) g z).get "ctrl" ctrl)) (valN_lit _ _ _ _)
-    (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ ((hc.word (by simp) g z).get "ctrl" ctrl)) (evalF_lit_any _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 /-- the leaf's gate on the clear control wire -/
 theorem hold_pairAction {dim ctrl : Nat} (hcd : ctrl < dim) :

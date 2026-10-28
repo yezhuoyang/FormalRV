@@ -44,7 +44,7 @@ theorem rounds_extra (F : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨hW, -, -, e2, e3, -, -, -, htop⟩ := hr
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit l3Defs fl c n
+  have lit (n : Nat) := evalF_lit_any l3Defs fl c n
   have hW2 : 2 ≤ v "W3a" := le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "W3a") hW
   have hfl2 : fl = (fl - 2) + 2 := by
     unfold roundFuel FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel at hfl; omega
@@ -52,13 +52,13 @@ theorem rounds_extra (F : Nat) (c : Ctx) (v : String → Nat)
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
   have hple := le_of_holds _ _ _ _ _ _ _ hpv
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "ell")) e2
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "ell")) e2
   have hell := le_of_holds _ _ _ _ _ _ _ (vv "ell")
-    (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
   change SProp'.holds l3Defs fl c (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb"))
     at htop
   have htopN : v "top" + CWFN v + L4WN v ≤ v "cb" :=
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "top")
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "top")
       (cwfE_value fl c v hv hW2)) (l4wE_value fl c v hv)) (vv "cb") htop
   exact ⟨by omega, le_trans hple (Nat.pow_le_pow_right (by norm_num) hell)⟩
 
@@ -74,7 +74,7 @@ theorem rounds_p_two (F : Nat) (c : Ctx) (v : String → Nat)
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hTa.1
-  exact le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hpv e4
+  exact le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hpv e4
 
 /-- The coherent `gUnloop3Rounds` row at one binder context. -/
 theorem rs_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)

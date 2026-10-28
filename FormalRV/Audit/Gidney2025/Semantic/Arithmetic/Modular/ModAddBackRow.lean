@@ -45,7 +45,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets gDefs gBackReq gBit_app_value)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisRail (valN_var valN_lit valN_add valN_mul valN_pow valN_mod
+open FormalRV.QParamSpec.BasisRail (valN_var valN_pow valN_mod
   valN_toN writer_proj_support writerCells)
 open FormalRV.QParamSpec.BasisStridedBand (wires_strided_q writerCells_strided_mem
   strideThree_count)
@@ -287,17 +287,17 @@ theorem gModAddBackVal_value (F : Nat) (c : Ctx) (BE PE VE : SExpr) (J P b : Nat
       (SExpr.add (SExpr.var "b")
         (SExpr.mul (SExpr.app "bit" [SExpr.var "b", SExpr.var "bits"]) (SExpr.var "p")))
       = ((b + (if b.testBit (J + 1) then 1 else 0) * P : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv _) (valN_mul _ _ _ _ _ _ _ hbitv (vp _))
+    evalF_add_nat _ _ _ _ _ _ _ (vv _) (evalF_mul_nat _ _ _ _ _ _ _ hbitv (vp _))
   have hj2 : SExpr.evalF gDefs (F + 1) c2 (SExpr.add (SExpr.var "bits") (SExpr.lit 1))
       = ((J + 2 : Nat) : ℂ) := by
     -- `simpa` normalises the cast to `↑J + 1 + 1`; `J+1+1` and `J+2` are already defeq as
     --   Nats, so the ascription alone does it.
-    exact valN_add gDefs (F + 1) c2 (SExpr.var "bits") (SExpr.lit 1) (J + 1) 1 (vb _)
-      (valN_lit _ _ _ _)
+    exact evalF_add_nat gDefs (F + 1) c2 (SExpr.var "bits") (SExpr.lit 1) (J + 1) 1 (vb _)
+      (evalF_lit_any _ _ _ _)
   have hden : SExpr.evalF gDefs (F + 1) c2
       (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
       = ((2 ^ (J + 2) : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) hj2
+    valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) hj2
   rw [valN_mod _ _ _ _ _ _ _ hnum hden (by positivity)]
   unfold modAddBackValNat
   by_cases h : b.testBit (J + 1) <;> simp [h]
@@ -376,26 +376,26 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
     have he : SExpr.evalF gDefs (F + 2) c
         (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
         = ((2 ^ (J + 2) : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ (J + 1) 1 (valN_var _ _ _ _ _ hbitsC) (valN_lit _ _ _ _))
+      valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ (J + 1) 1 (valN_var _ _ _ _ _ hbitsC) (evalF_lit_any _ _ _ _))
     rwa [valN_toN he] at hbv
   have h3b : ∀ f, SExpr.evalF gDefs f cc
       (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
       = ((3 * (J + 2) : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 (J + 2) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ (J + 1) 1 (vbits f) (valN_lit _ _ _ _))
+    fun f => evalF_mul_nat _ _ _ _ _ 3 (J + 2) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ (J + 1) 1 (vbits f) (evalF_lit_any _ _ _ _))
   have hHi : ∀ f, SExpr.evalF gDefs f cc
       (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
         (SExpr.lit 1)) = ((3 * (J + 2) + 1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ _ 1 (h3b f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ _ 1 (h3b f) (evalF_lit_any _ _ _ _)
   have hFl : ∀ f, SExpr.evalF gDefs f cc
       (SExpr.add (SExpr.mul (SExpr.lit 3) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
         (SExpr.lit 2)) = ((3 * (J + 2) + 2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ _ 2 (h3b f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ _ 2 (h3b f) (evalF_lit_any _ _ _ _)
   have hLo : ∀ f, SExpr.evalF gDefs f cc (SExpr.lit 1) = ((1 : Nat) : ℂ) :=
-    fun f => valN_lit _ _ _ _
+    fun f => evalF_lit_any _ _ _ _
   have hSt : ∀ f, SExpr.evalF gDefs f cc (SExpr.lit 3) = ((3 : Nat) : ℂ) :=
-    fun f => valN_lit _ _ _ _
+    fun f => evalF_lit_any _ _ _ _
   have hvalue : SExpr.evalF gDefs (F + 2) cc
       (SExpr.app "modAddBackVal" [SExpr.var "bits", SExpr.var "p", SExpr.var "b"])
       = ((modAddBackValNat J P bv : Nat) : ℂ) :=

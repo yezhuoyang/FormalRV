@@ -80,14 +80,14 @@ theorem rev_value {de : DefEnv} (L : IQRLk de) (F : Nat) (c : Ctx) (Z W : SExpr)
   rw [valN_sum de (F+1) c' "i" (.var "n") _ w (fun k => bitN z k * 2 ^ (w - 1 - k))
         (valN_var _ _ _ _ _ hn')
         (fun k hk => by
-          refine valN_mul _ _ _ _ _ (bitN z k) (2 ^ (w - 1 - k)) ?_ ?_
+          refine evalF_mul_nat _ _ _ _ _ (bitN z k) (2 ^ (w - 1 - k)) ?_ ?_
           · exact bit_value_gen de L.bit F (c'.withVar "i" ((k : Nat) : ℂ))
               (.var "x") (.var "i") z k (valN_var _ _ _ _ _ (hx' _))
               (valN_var _ _ _ _ _ (hi2 k))
-          · refine valN_pow _ _ _ _ _ 2 (w - 1 - k) (valN_lit _ _ _ _) ?_
+          · refine valN_pow _ _ _ _ _ 2 (w - 1 - k) (evalF_lit_any _ _ _ _) ?_
             refine valN_sub _ _ _ _ _ (w - 1) k ?_ (valN_var _ _ _ _ _ (hi2 k)) (by omega)
             exact valN_sub _ _ _ _ _ w 1 (valN_var _ _ _ _ _ (hn2 _))
-              (valN_lit _ _ _ _) (by omega))]
+              (evalF_lit_any _ _ _ _) (by omega))]
   rw [revN, ge_revBitsN_foldl]
 
 theorem ladderLen_value {de : DefEnv} (L : IQRLk de) (F : Nat) (c : Ctx) (WE NA M : SExpr)
@@ -109,7 +109,7 @@ theorem ladderLen_value {de : DefEnv} (L : IQRLk de) (F : Nat) (c : Ctx) (WE NA 
     conv_lhs => rw [SExpr.evalF]
     rw [L.lad]
     rfl
-  rw [hunf, hw, hn, hm, valN_lit, geLadderBody]
+  rw [hunf, hw, hn, hm, evalF_lit_any, geLadderBody]
   set c' : Ctx := { c with vars := [("wExp", ((wExp : Nat) : ℂ)), ("nA", ((nA : Nat) : ℂ)),
                                     ("m", ((mv : Nat) : ℂ)), ("i", ((0 : Nat) : ℂ))] ++ c.vars }
     with hc'
@@ -119,12 +119,12 @@ theorem ladderLen_value {de : DefEnv} (L : IQRLk de) (F : Nat) (c : Ctx) (WE NA 
   have hvi : c'.lookupVar "i" = ((0 : Nat) : ℂ) := by rw [hc']; simp [Ctx.lookupVar]
   have hle : iqrFloor wExp mv nA ≤ mv * wExp + 0 := by have := iqrFloor_le wExp mv nA; omega
   rw [valN_sub de (F+1) c' _ _ (mv * wExp + 0) (iqrFloor wExp mv nA)
-        (valN_add _ _ _ _ _ (mv * wExp) 0
-          (valN_mul _ _ _ _ _ mv wExp (valN_var _ _ _ _ _ hvm) (valN_var _ _ _ _ _ hvw))
+        (evalF_add_nat _ _ _ _ _ (mv * wExp) 0
+          (evalF_mul_nat _ _ _ _ _ mv wExp (valN_var _ _ _ _ _ hvm) (valN_var _ _ _ _ _ hvw))
           (valN_var _ _ _ _ _ hvi))
-        (valN_mul _ _ _ _ _ (mv * wExp / nA) nA
+        (evalF_mul_nat _ _ _ _ _ (mv * wExp / nA) nA
           (valN_fdiv _ _ _ _ _ (mv * wExp) nA
-            (valN_mul _ _ _ _ _ mv wExp (valN_var _ _ _ _ _ hvm) (valN_var _ _ _ _ _ hvw))
+            (evalF_mul_nat _ _ _ _ _ mv wExp (valN_var _ _ _ _ _ hvm) (valN_var _ _ _ _ _ hvw))
             (valN_var _ _ _ _ _ hvn) hnA)
           (valN_var _ _ _ _ _ hvn))
         hle]
@@ -166,24 +166,24 @@ variable {de : DefEnv} (L : IQRLk de) {cc : Ctx} {w E m nA : Nat} (h : IQRParams
 include h hnA in
 theorem hia_val (Fu : Nat) :
     SExpr.evalF de Fu cc iqrHIA = ((E + iqrFloor w m nA : Nat) : ℂ) := by
-  refine valN_add _ _ _ _ _ E (iqrFloor w m nA) (valN_var _ _ _ _ _ h.le) ?_
+  refine evalF_add_nat _ _ _ _ _ E (iqrFloor w m nA) (valN_var _ _ _ _ _ h.le) ?_
   rw [iqrLE, iqrFloor]
-  exact valN_mul _ _ _ _ _ (m * w / nA) nA
+  exact evalF_mul_nat _ _ _ _ _ (m * w / nA) nA
     (valN_fdiv _ _ _ _ _ (m * w) nA
-      (valN_mul _ _ _ _ _ m w (valN_var _ _ _ _ _ h.lm) (valN_var _ _ _ _ _ h.lw))
+      (evalF_mul_nat _ _ _ _ _ m w (valN_var _ _ _ _ _ h.lm) (valN_var _ _ _ _ _ h.lw))
       (valN_var _ _ _ _ _ h.ln) hnA)
     (valN_var _ _ _ _ _ h.ln)
 
 include h in
 theorem hib_val (Fu : Nat) : SExpr.evalF de Fu cc iqrHIB = ((E + m * w : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ E (m * w) (valN_var _ _ _ _ _ h.le)
-    (valN_mul _ _ _ _ _ m w (valN_var _ _ _ _ _ h.lm) (valN_var _ _ _ _ _ h.lw))
+  evalF_add_nat _ _ _ _ _ E (m * w) (valN_var _ _ _ _ _ h.le)
+    (evalF_mul_nat _ _ _ _ _ m w (valN_var _ _ _ _ _ h.lm) (valN_var _ _ _ _ _ h.lw))
 
 include h in
 theorem hic_val (Fu : Nat) : SExpr.evalF de Fu cc iqrHIC = ((E + (m + 1) * w : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ E ((m + 1) * w) (valN_var _ _ _ _ _ h.le)
-    (valN_mul _ _ _ _ _ (m + 1) w
-      (valN_add _ _ _ _ _ m 1 (valN_var _ _ _ _ _ h.lm) (valN_lit _ _ _ _))
+  evalF_add_nat _ _ _ _ _ E ((m + 1) * w) (valN_var _ _ _ _ _ h.le)
+    (evalF_mul_nat _ _ _ _ _ (m + 1) w
+      (evalF_add_nat _ _ _ _ _ m 1 (valN_var _ _ _ _ _ h.lm) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ h.lw))
 
 include L h hnA in
@@ -198,11 +198,11 @@ include L h hnA hz hy in
 theorem val_val (F : Nat) :
     SExpr.evalF de (F + 3) cc valE = ((getRegN z (E + iqrFloor w m nA) (iqrDepth w m nA)
       + 2 ^ iqrDepth w m nA * y : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _
+  evalF_add_nat _ _ _ _ _ _ _
     (getReg_value de L.get (F + 2) cc _ _ _ z _ _ (valN_var _ _ _ _ _ hz) (hia_val h hnA _)
       (lad_val L h hnA F))
-    (valN_mul _ _ _ _ _ _ y
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (lad_val L h hnA (F + 1)))
+    (evalF_mul_nat _ _ _ _ _ _ y
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (lad_val L h hnA (F + 1)))
       (valN_var _ _ _ _ _ hy))
 
 include L h hnA hz hy in
@@ -220,11 +220,11 @@ theorem coef_val (F : Nat) :
       (valN_var _ _ _ _ _ h.lw)
   have hPW : SExpr.evalF de (F + 3) cc ((SExpr.lit 2).pow (.var "wExp"))
       = ((2 ^ w : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.lw)
+    valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lw)
   have hN2 : SExpr.evalF de (F + 3) cc ((SExpr.lit 2).pow (iqrLAD.add (.var "wExp")))
       = ((2 ^ (iqrDepth w m nA + w) : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 (iqrDepth w m nA + w) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ (iqrDepth w m nA) w (lad_val L h hnA (F + 1))
+    valN_pow _ _ _ _ _ 2 (iqrDepth w m nA + w) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ (iqrDepth w m nA) w (lad_val L h hnA (F + 1))
         (valN_var _ _ _ _ _ h.lw))
   have hA : SExpr.evalF de (F + 3) cc
         ((SExpr.lit 1).div ((SExpr.lit 2).pow (.var "wExp")).sqrt)
@@ -240,7 +240,7 @@ theorem coef_val (F : Nat) :
           = SExpr.evalF de (F + 3) cc (SExpr.lit 1)
             / SExpr.evalF de (F + 3) cc ((SExpr.lit 2).pow (.var "wExp")).sqrt from by
         conv_lhs => rw [SExpr.evalF]]
-    rw [valN_lit, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
+    rw [evalF_lit_any, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
     norm_num
   have hK : SExpr.evalF de (F + 3) cc (((SExpr.app "rev" [zcE, .var "wExp"]).mul valE).neg)
       = -(((revN w (getRegN z (E + m * w) w)
@@ -248,7 +248,7 @@ theorem coef_val (F : Nat) :
           : Nat) : ℂ)) := by
     conv_lhs => rw [SExpr.evalF]
     congr 1
-    exact valN_mul _ _ _ _ _ _ _ hREV hVAL
+    exact evalF_mul_nat _ _ _ _ _ _ _ hREV hVAL
   have hne : ((2 ^ (iqrDepth w m nA + w) : Nat) : ℂ) ≠ 0 := by
     have hpos : (0 : Nat) < 2 ^ (iqrDepth w m nA + w) := Nat.two_pow_pos _
     exact Nat.cast_ne_zero.mpr (by omega)
@@ -295,7 +295,7 @@ theorem out_val (F : Nat) :
       = (setRegN z (E + iqrFloor w m nA) (iqrDepth w m nA + w)
           (getRegN z (E + iqrFloor w m nA) (iqrDepth w m nA) + 2 ^ iqrDepth w m nA * y) : ℂ) :=
   setReg_value de L.set (F + 3) cc _ _ _ _ z _ _ _ (valN_var _ _ _ _ _ hz) (hia_val h hnA _)
-    (valN_add _ _ _ _ _ _ w (lad_val L h hnA (F + 1)) (valN_var _ _ _ _ _ h.lw))
+    (evalF_add_nat _ _ _ _ _ _ w (lad_val L h hnA (F + 1)) (valN_var _ _ _ _ _ h.lw))
     (val_val L h hnA hz hy F)
 
 end Values
@@ -388,11 +388,11 @@ theorem fullKet2_toVecF (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N
       ∑ z ∈ Finset.range (2 ^ dim),
         c.lookupAmp "α" z • ∑ j ∈ Finset.range (2 ^ m), s z j • word dim (e z j) := by
   rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dim)
-    (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
+    (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
   rw [GEFullStatePilot.fullKet2Body, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ m)
-      (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (hN z)), Finset.smul_sum]
+      (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (hN z)), Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro j _
   rw [toVec_smul, hA z j, smul_smul, toVec_of_isBasis de fuel _ dim _ rfl]
@@ -402,15 +402,15 @@ theorem fullKet2_toVecF (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N
   have hd' : ((c.withVar "z" (z : ℂ)).withVar v (j : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
-    (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (valN_lit _ _ _ _)
+    (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), if_pos (by omega), Nat.sub_zero]
 
 theorem iqr_req {de : DefEnv} {fu : Nat} {c : Ctx} {dim w E m nA : Nat}
     (h : IQRParamsAt c w E m nA) (hd : c.lookupVar "dim" = (dim : ℂ))
     (hr : SProp'.holds de fu c iqrReq) : 0 < nA ∧ 0 < w ∧ E + (m + 1) * w ≤ dim := by
   obtain ⟨h1, h2, h3⟩ := hr
-  exact ⟨lt_of_holds _ _ _ _ _ 0 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.ln) h1,
-    lt_of_holds _ _ _ _ _ 0 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.lw) h2,
+  exact ⟨lt_of_holds _ _ _ _ _ 0 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.ln) h1,
+    lt_of_holds _ _ _ _ _ 0 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lw) h2,
     le_of_holds _ _ _ _ _ _ _ (hic_val h _) (valN_var _ _ _ _ _ hd) h3⟩
 
 section Row
@@ -452,8 +452,8 @@ theorem iqr_rowAction (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m 
     PairAction C id (iqrOut dim E m w nA) := by
   have hreq : ∀ a, SProp'.holds de (F + 4) (ampCtx c a) b.requires := fun a ↦ by
     rw [hR]
-    exact ⟨holds_lt _ _ _ _ _ 0 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.ln) hnA,
-      holds_lt _ _ _ _ _ 0 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.lw) hw,
+    exact ⟨holds_lt _ _ _ _ _ 0 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.ln) hnA,
+      holds_lt _ _ _ _ _ 0 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lw) hw,
       holds_le _ _ _ _ _ _ _ (hic_val (iqp_amp h a) _) (valN_var _ _ _ _ _ hd) hdim⟩
   refine pairAction_of_blockR b de (F + 4) dim c C (.var "z")
     (GEFullStatePilot.fullKet2Body "y" (.var "wExp") ampE outE) id (iqrOut dim E m w nA)

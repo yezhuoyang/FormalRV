@@ -32,18 +32,10 @@ open scoped ComplexOrder
 
 /-! ### The accumulated target -/
 
-theorem list_sum_range (f : Nat → Nat) : ∀ n,
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => rfl
-  | n + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, list_sum_range f n,
-      Finset.sum_range_succ]
-    simp
-
 theorem rlaN_sum (P L g x y : Nat) : rlaN P L g x y = ∑ p ∈ Finset.range P,
     ((x >>> (p * L)) % 2 ^ L + (y >>> (p * g)) % 2 ^ g) % 2 ^ L * 2 ^ (p * L) := by
   unfold rlaN
-  rw [list_sum_range]
+  rw [sum_map_range_eq_finset_sum]
   simp only [Nat.shiftRight_eq_div_pow]
 
 section Acc

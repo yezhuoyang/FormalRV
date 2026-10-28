@@ -137,7 +137,7 @@ theorem popc_value_gen (de : DefEnv)
 theorem popc_value_is_satisfiable (F : Nat) (c : Ctx) :
     SExpr.evalF cucGD (F+2) c (SExpr.app "popc" [.lit 4, .lit 5]) = ((popcN 5 4 : ℕ) : ℂ) :=
   popc_value_gen cucGD cuc_popc_lookup cuc_bit_lookup F c _ _ 4 5
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 example : popcN 5 4 = 2 := by decide
 
@@ -214,9 +214,9 @@ theorem ccUmaChainRev_specCostOK (F : Nat) (c : Ctx) (N : Nat)
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := N) (valN_var _ _ _ _ _ hn)
   · exact toI_of_natCast_eq (m := 7*N)
-      (valN_mul cucGD F c _ _ 7 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat cucGD F c _ _ 7 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 2*N)
-      (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat cucGD F c _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- `depth`     is NOT a `specCostOK` key
@@ -236,7 +236,7 @@ theorem ccUmaChainRev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
   have h2 : ((k.cliff : ℕ) : ℤ)
       = toI (SExpr.evalF cucGD F c (SExpr.mul (SExpr.lit 2) (SExpr.var "n"))) := h _ _ hmem
   rw [← toI_of_natCast_eq (m := 2*N)
-        (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))] at h2
+        (evalF_mul_nat cucGD F c _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))] at h2
   exact hk (by exact_mod_cast h2)
 
 /-- §2.6 AND THE CONTROL IS INHABITED. -/
@@ -295,9 +295,9 @@ theorem ccMajChainInv_specCostOK (F : Nat) (c : Ctx) (N : Nat)
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := N) (valN_var _ _ _ _ _ hn)
   · exact toI_of_natCast_eq (m := 7*N)
-      (valN_mul cucGD F c _ _ 7 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat cucGD F c _ _ 7 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 2*N)
-      (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (evalF_mul_nat cucGD F c _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- `depth`     is NOT a `specCostOK` key
@@ -315,7 +315,7 @@ theorem ccMajChainInv_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N : Nat)
   have h2 : ((k.cliff : ℕ) : ℤ)
       = toI (SExpr.evalF cucGD F c (SExpr.mul (SExpr.lit 2) (SExpr.var "n"))) := h _ _ hmem
   rw [← toI_of_natCast_eq (m := 2*N)
-        (valN_mul cucGD F c _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))] at h2
+        (evalF_mul_nat cucGD F c _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))] at h2
   exact hk (by exact_mod_cast h2)
 
 theorem ccMajChainInv_refutes_five_at_two (F : Nat) (c : Ctx)
@@ -616,15 +616,15 @@ theorem ccSubConstReverseOnly_specCostOK (F : Nat) (c : Ctx) (B NN : Nat)
       (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "bits")) (SExpr.var "N"))
       = (((2^B - NN : Nat)) : ℂ) :=
     valN_sub cucGD (F+1) c _ _ (2^B) NN
-      (valN_pow cucGD (F+1) c _ _ 2 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+      (valN_pow cucGD (F+1) c _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
       (valN_var _ _ _ _ _ hn) hle
   have hcl : SExpr.evalF cucGD (F+2) c
       (SExpr.add (SExpr.mul (SExpr.lit 2) (SExpr.var "bits"))
         (SExpr.app "popc" [SExpr.var "bits",
           SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "bits")) (SExpr.var "N")]))
       = (((2*B + popcN (2^B - NN) B : Nat)) : ℂ) :=
-    valN_add cucGD (F+2) c _ _ (2*B) (popcN (2^B - NN) B)
-      (valN_mul cucGD (F+2) c _ _ 2 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+    evalF_add_nat cucGD (F+2) c _ _ (2*B) (popcN (2^B - NN) B)
+      (evalF_mul_nat cucGD (F+2) c _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
       (popc_value_gen cucGD cuc_popc_lookup cuc_bit_lookup F c _ _ B (2^B - NN)
         (valN_var _ _ _ _ _ hb) hsub)
   intro key val hmem
@@ -633,7 +633,7 @@ theorem ccSubConstReverseOnly_specCostOK (F : Nat) (c : Ctx) (B NN : Nat)
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := B) (valN_var _ _ _ _ _ hb)
   · exact toI_of_natCast_eq (m := 7*B)
-      (valN_mul cucGD (F+2) c _ _ 7 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+      (evalF_mul_nat cucGD (F+2) c _ _ 7 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
   · exact toI_of_natCast_eq (m := 2*B + popcN (2^B - NN) B) hcl
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -649,15 +649,15 @@ theorem ccSubConstReverseOnly_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B NN
       (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "bits")) (SExpr.var "N"))
       = (((2^B - NN : Nat)) : ℂ) :=
     valN_sub cucGD (F+1) c _ _ (2^B) NN
-      (valN_pow cucGD (F+1) c _ _ 2 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+      (valN_pow cucGD (F+1) c _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
       (valN_var _ _ _ _ _ hn) hle
   have hcl : SExpr.evalF cucGD (F+2) c
       (SExpr.add (SExpr.mul (SExpr.lit 2) (SExpr.var "bits"))
         (SExpr.app "popc" [SExpr.var "bits",
           SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "bits")) (SExpr.var "N")]))
       = (((2*B + popcN (2^B - NN) B : Nat)) : ℂ) :=
-    valN_add cucGD (F+2) c _ _ (2*B) (popcN (2^B - NN) B)
-      (valN_mul cucGD (F+2) c _ _ 2 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+    evalF_add_nat cucGD (F+2) c _ _ (2*B) (popcN (2^B - NN) B)
+      (evalF_mul_nat cucGD (F+2) c _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
       (popc_value_gen cucGD cuc_popc_lookup cuc_bit_lookup F c _ _ B (2^B - NN)
         (valN_var _ _ _ _ _ hb) hsub)
   intro h

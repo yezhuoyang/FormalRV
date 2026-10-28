@@ -80,22 +80,22 @@ theorem round_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r :
       simp [cc, evalF_var_any, Ctx.lookupVar]
     have vprev (f : Nat) : SExpr.evalF gDefs f cc previous = (k : ℂ) := by
       simpa only [Nat.add_sub_cancel] using
-        valN_sub gDefs f cc _ _ (k + 1) 1 (vk f) (valN_lit _ _ _ _) (by omega)
+        valN_sub gDefs f cc _ _ (k + 1) 1 (vk f) (evalF_lit_any _ _ _ _) (by omega)
     rw [evalF_iteCmp_any, vk, evalF_lit_any]
     have hcond : cmpHolds .eq ((k + 1 : Nat) : ℂ) (0 : ℂ) = false := by
       simp only [cmpHolds, decide_eq_false_iff_not]
       exact_mod_cast Nat.succ_ne_zero k
     simp only [Nat.cast_zero, hcond, Bool.false_eq_true, ↓reduceIte]
     have vpower (f : Nat) : SExpr.evalF gDefs f cc windowPower = ((2 ^ w : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) (vw f)
+      valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (vw f)
     let d := r / 2 ^ (k * w) % 2 ^ w
     have vd (f : Nat) : SExpr.evalF gDefs f cc
         (.mod (.shr (.var "res") (.mul previous (.var "wW"))) windowPower) = (d : ℂ) :=
       valN_mod _ _ _ _ _ _ _
-        (valN_shr _ _ _ _ _ _ _ (vr f) (valN_mul _ _ _ _ _ _ _ (vprev f) (vw f)))
+        (valN_shr _ _ _ _ _ _ _ (vr f) (evalF_mul_nat _ _ _ _ _ _ _ (vprev f) (vw f)))
         (vpower f) (Nat.two_pow_pos _)
     have va (f : Nat) : SExpr.evalF gDefs f cc address = ((h * 2 ^ w + d : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (vh f) (vpower f)) (vd f)
+      evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vh f) (vpower f)) (vd f)
     have hlookup := lookup3a_app_value (F + k + 1) cc _ _ _ _ _ w i j k (h * 2 ^ w + d)
       (vw _) (vi _) (vj _) (vprev _) (va _) T hT hp1
     have hd : d < 2 ^ w := Nat.mod_lt _ (Nat.two_pow_pos _)
@@ -109,7 +109,7 @@ theorem round_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r :
     have hp := hp1
     have vprime := pAt_app_value (F + k + 3) cc (.var "i") i (vi _) T.pr hT.1
     have hsum := valN_mod gDefs (F + k + 5) cc _ _ _ (T.pr i)
-      (valN_add _ _ _ _ _ _ _ hrec hlookup) vprime (by omega)
+      (evalF_add_nat _ _ _ _ _ _ _ hrec hlookup) vprime (by omega)
     simpa only [d, round_arithmetic r w k ((T.gr i) ^ (h * 2 ^ (j * w))) (T.pr i)]
       using hsum
 

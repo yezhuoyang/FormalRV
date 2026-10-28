@@ -734,7 +734,7 @@ theorem toffApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v
   refine evalF_sum_fin 63 c1 "i" _ _ Pv
     (fun k => (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                  psv o1v o3bv o3cv o4v tanf tbar k).toff) ?_ ?_
-  · rw [evalF_var_any, hnP]; exact toN_of_natCast _
+  · rw [evalF_var_any, hnP]; exact toN_natCast _
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
     have hup : ∀ (s : String), ("i" == s) = false → c2.lookupVar s = c1.lookupVar s := by
@@ -793,7 +793,7 @@ theorem measApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v
   refine evalF_sum_fin 63 c1 "i" _ _ Pv
     (fun k => (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                  psv o1v o3bv o3cv o4v tanf tbar k).meas) ?_ ?_
-  · rw [evalF_var_any, hnP]; exact toN_of_natCast _
+  · rw [evalF_var_any, hnP]; exact toN_natCast _
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
     have hup : ∀ (s : String), ("i" == s) = false → c2.lookupVar s = c1.lookupVar s := by
@@ -895,7 +895,7 @@ theorem cliffApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4
   refine evalF_sum_fin 63 c1 "i" _ _ Pv
     (fun k => (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                  psv o1v o3bv o3cv o4v tanf tbar k).cliff) ?_ ?_
-  · rw [evalF_var_any, hnP]; exact toN_of_natCast _
+  · rw [evalF_var_any, hnP]; exact toN_natCast _
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
     have hup : ∀ (s : String), ("i" == s) = false → c2.lookupVar s = c1.lookupVar s := by

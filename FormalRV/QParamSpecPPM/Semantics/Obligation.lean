@@ -1,6 +1,7 @@
 import FormalRV.QParamSpecPPM.Surface.SpecParse
 import FormalRV.QParamSpec.QParam.QParamMeaning
 import FormalRV.QParamPPM.ToCirc
+import FormalRV.QParamSpec.Congr.BlockFieldCongr
 
 /-!
 # The PPM program obligation against its spec block
@@ -219,21 +220,6 @@ theorem specTriple_congr_cEquiv {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
   unfold BaseCom.c_equiv at h
   intro hs
   simpa [h] using hs
-
-/-- **`specTriple` READS ONLY THREE COLUMNS.**  Two blocks agreeing on `binders`, `assumes` and
-`ensures` state the same triple — even when the blocks themselves are not equal.
-
-THEY ARE NOT EQUAL, AND THAT IS NOT A DEFECT.  A `.qppm` block and its `.prog` block differ in
-`resource` by construction: `SpecParse` §1 drops the PPM resource line because its vocabulary is not
-`ResKey`'s.  Without this lemma a `.prog`-side row could not be cited for the `.qppm` obligation at
-all, and the two would have to be proved twice — the duplication this repo forbids. -/
-theorem specTriple_congr_fields {b b' : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {dim : Nat}
-    {C : BaseCom dim} (hb : b.binders = b'.binders) (ha : b.assumes = b'.assumes)
-    (he : b.ensures = b'.ensures) :
-    specTriple b de fuel c dim C → specTriple b' de fuel c dim C := by
-  unfold specTriple
-  rw [hb, ha, he]
-  exact id
 
 /-- …and the same for the PRECONDITION, which reads `binders` and `requires`. -/
 theorem pre_congr_fields {b b' : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}

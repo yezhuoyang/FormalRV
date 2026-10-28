@@ -103,7 +103,7 @@ theorem call_lower (dim W base stride cb G : Nat) (env : VarEnv) (aenv : ArrEnv)
 theorem binder_bound (F : Nat) (v : String → Nat) (j : Nat) (cc : Ctx)
     (hcc : RowCtx (values v j) cc) (a : Nat) (ha : a < 2 ^ v "D") :
     a < toN (SExpr.evalF gDefs F cc ((SExpr.lit 2).pow (.var "W"))) := by
-  rw [valN_toN (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  rw [valN_toN (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hcc.values _ (by simp [names]))))]
   exact ha
 
@@ -143,7 +143,7 @@ theorem readout_contract_at_iteration (F G : Nat) (c : Ctx) (v : String → Nat)
     have req := ReadoutGraphChannel.requires_of_geometry (F + 2) _ _ hc' hg' (Nat.zero_le _)
     have hm' : m < 2 ^ vv "W" := by
       rwa [ReadoutGraphSourceCheck.bound,
-        valN_toN (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+        valN_toN (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
           (ReadoutGraphAssertions.var_value _ _ vv hc _ (by
             simp [ReadoutGraphAssertions.names])))] at hm
     refine ⟨req, ?_⟩

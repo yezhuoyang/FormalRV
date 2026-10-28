@@ -58,15 +58,15 @@ theorem op_val (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ 
       2 * (v "D" - v "cl") + 2 * v "W3a" + v "W3b" + 2 * v "i" + v "W1" + v "w1" + 40 ≤ FL := by
     rw [hFL]; unfold opFuel; omega
   have hp2 : 2 ≤ TB.pr (v "i") :=
-    le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (pAt_at c TB v hv FL (by omega) c (hv "i") hT) h1
+    le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (pAt_at c TB v hv FL (by omega) c (hv "i") hT) h1
   have hbd (c' : Ctx) (hc : ∀ s, s ≠ "x0" → s ≠ "y" → c'.lookupVar s = (v s : ℂ)) (hcT : TB.At c') (fl : Nat)
       (hfl : 2 ≤ fl) :
       SExpr.evalF gDefs fl c' ((((SExpr.app "pAt" [.var "i"]).sub (.lit 1)).mul
         ((SExpr.lit 2).pow ((SExpr.var "D").sub (.var "cl"))))) =
         (((TB.pr (v "i") - 1) * 2 ^ (v "D" - v "cl") : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (pAt_at c TB v hv fl hfl c' (hc "i" (by decide)
-      (by decide)) hcT) (valN_lit _ _ _ _) (by omega))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_sub _ _ _ _ _ _ _
+    evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (pAt_at c TB v hv fl hfl c' (hc "i" (by decide)
+      (by decide)) hcT) (evalF_lit_any _ _ _ _) (by omega))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_sub _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (hc "D" (by decide) (by decide)))
         (valN_var _ _ _ _ _ (hc "cl" (by decide) (by decide))) hcl))
   -- the contexts binding a quantified variable
@@ -88,23 +88,23 @@ theorem op_val (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ 
       (valN_var _ _ _ _ _ (ectx "x0" x0 "D" (by decide)))
       (valN_var _ _ _ _ _ (ectx "x0" x0 "cl" (by decide)))
       (valN_sub _ _ _ _ _ _ _ (pAt_at c TB v hv _ (by omega) _ (ectx "x0" x0 "i" (by decide)) hT)
-        (valN_lit _ _ _ _) (by omega))
+        (evalF_lit_any _ _ _ _) (by omega))
       (valN_var _ _ _ _ _ (exv "x0" x0)) hcl
   have hbd0 := hbd c (fun s _ _ ↦ hv s) hT FL (by omega)
   rw [allLt_iff_de gDefs FL c "x0" _ _ _ hbd0] at h29 h30
-  rw [allLt_iff_de gDefs FL c "y" _ _ (2 ^ v "m") (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+  rw [allLt_iff_de gDefs FL c "y" _ _ (2 ^ v "m") (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hv "m")))] at h31
   refine ⟨fun x0 hx0 ↦ ?_, fun x0 hx0 ↦ ?_, fun y hy ↦ ?_⟩
   · exact lt_of_holds gDefs FL _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (hpy2 x0 FL (by omega))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (ectx "x0" x0 "cl"
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (ectx "x0" x0 "cl"
         (by decide)))) (Nat.two_pow_pos _))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (ectx "x0" x0 "W3a" (by decide)))
         (valN_var _ _ _ _ _ (ectx "x0" x0 "w3" (by decide))))) (h29 x0 hx0)
   · have h := h30 x0 hx0
     have hcap : TB.pr (v "i") ≤ 2 ^ (v "W3b" * v "w3") :=
       le_trans (le_of_holds _ _ _ _ _ _ _ (pAt_at c TB v hv FL (by omega) c (hv "i") hT)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "ell")))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "ell")))
         hr.2.2.1) (Nat.pow_le_pow_right (by norm_num) N.ellW3)
     obtain ⟨G3, hG3⟩ : ∃ G3, FL = G3 + 2 * (v "W3a" - 2) + v "W3b" + 10 :=
       ⟨FL - 2 * (v "W3a" - 2) - v "W3b" - 10, by omega⟩
@@ -118,7 +118,7 @@ theorem op_val (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ 
       (valN_var _ _ _ _ _ (ectx "x0" x0 "W3a" (by decide)))
       (valN_var _ _ _ _ _ (ectx "x0" x0 "W3b" (by decide)))
       (valN_var _ _ _ _ _ (ectx "x0" x0 "i" (by decide)))
-      (valN_mod _ _ _ _ _ _ _ (hpy2 x0 _ (by omega)) (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (valN_mod _ _ _ _ _ _ _ (hpy2 x0 _ (by omega)) (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (ectx "x0" x0 "cl" (by decide)))) (Nat.two_pow_pos _))
       N.W3a2 hcap
     rw [← hG3] at hl
@@ -141,8 +141,8 @@ theorem op_val (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ 
       (.add (.var "i") (.lit 1)) (.var "y") (v "P") (v "mx") (v "D") (v "w1") (v "W1") y TB hT
       (ectx "y" y "P" (by decide)) (ectx "y" y "mx" (by decide)) (ectx "y" y "D" (by decide))
       (ectx "y" y "w1" (by decide)) (ectx "y" y "W1" (by decide))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (ectx "y" y "i" (by decide)))
-        (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ (exv "y" y))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (ectx "y" y "i" (by decide)))
+        (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ (exv "y" y))
     rw [← hG6] at hd
     rw [HoareDlogValues.dPrevN_succ_row] at hd
     exact lt_of_holds gDefs FL _ _ _ _ _ hd

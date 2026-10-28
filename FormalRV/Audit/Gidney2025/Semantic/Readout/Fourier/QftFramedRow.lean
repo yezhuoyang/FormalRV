@@ -194,7 +194,7 @@ theorem gqft_source_row (F : Nat) (v : String → Nat) (c : Ctx)
   have hvv (s : String) (hs : s ∈ HoareQftMeasureValues.names) :=
     HoareQftMeasureValues.hv (F + 2) v _ hcr s hs
   have hrw : r < 2 ^ v "w" := by
-    rwa [valN_toN (valN_pow gDefs (F + 2) c _ _ 2 (v "w") (valN_lit _ _ _ _)
+    rwa [valN_toN (valN_pow gDefs (F + 2) c _ _ 2 (v "w") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values "w" (by simp [HoareQftMeasureValues.names]))))] at hr
   have G := HoareQftMeasureValues.geo_of_requires (F + 2) v _ hcr r hrw hreq
   have hreq' := hreq

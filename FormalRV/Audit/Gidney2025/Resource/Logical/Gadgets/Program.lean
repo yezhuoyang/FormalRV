@@ -775,7 +775,7 @@ theorem cliffQft_app_value (F : Nat) (c : Ctx) (wE gE : SExpr) (wv gv : Nat)
     (fun k => 2 * (min gv (wv - k) - 1) + (14 * gv - 15)) ?_ ?_
   · rw [evalF_sub_nat gDefs (F + 2) c1 _ _ wv 1 hw1 (by rw [evalF_var_any, hw'])
       (evalF_lit_any _ _ _ _)]
-    exact toN_of_natCast _
+    exact toN_natCast _
   · intro i hi
     have hwv : (c1.withVar "k" ((i : ℕ) : ℂ)).lookupVar "w" = ((wv : ℕ) : ℂ) := by
       rw [Ctx.withVar]; rw [← hw']; simp [Ctx.lookupVar]
@@ -839,7 +839,7 @@ theorem toffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
   refine evalF_sum_fin (F + 5) c1 "i" _ _ Pv
     (fun k => (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                  psv o1v o3bv o3cv o4v tanf tbar k).toff) ?_ ?_
-  · rw [evalF_var_any, hnP1]; exact toN_of_natCast _
+  · rw [evalF_var_any, hnP1]; exact toN_natCast _
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
     have hup : ∀ (s : String), ("i" == s) = false → c2.lookupVar s = c1.lookupVar s := by
@@ -898,7 +898,7 @@ theorem measApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
   refine evalF_sum_fin (F + 5) c1 "i" _ _ Pv
     (fun k => (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                  psv o1v o3bv o3cv o4v tanf tbar k).meas) ?_ ?_
-  · rw [evalF_var_any, hnP1]; exact toN_of_natCast _
+  · rw [evalF_var_any, hnP1]; exact toN_natCast _
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
     have hup : ∀ (s : String), ("i" == s) = false → c2.lookupVar s = c1.lookupVar s := by
@@ -998,7 +998,7 @@ theorem cliffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
   refine evalF_sum_fin (F + 7) c1 "i" _ _ Pv
     (fun k => (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                  psv o1v o3bv o3cv o4v tanf tbar k).cliff) ?_ ?_
-  · rw [evalF_var_any, hnP1]; exact toN_of_natCast _
+  · rw [evalF_var_any, hnP1]; exact toN_natCast _
   · intro j _
     set c2 : Ctx := c1.withVar "i" ((j : ℕ) : ℂ) with hc2
     have hup : ∀ (s : String), ("i" == s) = false → c2.lookupVar s = c1.lookupVar s := by

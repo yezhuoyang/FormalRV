@@ -25,17 +25,9 @@ theorem cellsFn_meets (L : List (Nat × Bool)) (hcons : Consistent L) :
     ∀ p ∈ L, cellsFn L p.1 = p.2 := fun p hp =>
   foldl_setAt_eq L _ p.1 p.2 ⟨p, hp, rfl⟩ (fun q hq hqp => hcons q hq p hp hqp)
 
-theorem foldl_setAt_off' : ∀ (ps : List (Nat × Bool)) (f : BasisFn) (w : Nat),
-    (∀ q ∈ ps, q.1 ≠ w) → (ps.foldl (fun g p => setAt g p.1 p.2) f) w = f w
-  | [], _, _, _ => rfl
-  | p :: ps, f, w, h => by
-    rw [List.foldl_cons, foldl_setAt_off' ps _ w (fun q hq => h q (List.mem_cons_of_mem _ hq))]
-    simp only [setAt]
-    rw [if_neg (by simpa using Ne.symm (h p List.mem_cons_self))]
-
 theorem cellsFn_off (L : List (Nat × Bool)) (q : Nat) (hq : ¬ ∃ p ∈ L, p.1 = q) :
     cellsFn L q = false :=
-  foldl_setAt_off' L _ q (fun p hp he => hq ⟨p, hp, he⟩)
+  foldl_setAt_notMem L _ q (fun p hp he => hq ⟨p, hp, he⟩)
 
 /-- a cell step on a pair channel, read at the basis state its `L` cells name -/
 theorem cellStep_meets' {dim : Nat} {C : BaseCom dim} {π : BasisFn → BasisFn}

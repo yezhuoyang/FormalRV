@@ -50,7 +50,7 @@ theorem row_instance (F dim : Nat) (c : Ctx) (C : BaseCom dim)
   unfold SourceRow RecordRows.Row at rows
   rw [HoareLoop3A2Condition.source_fields.2.2.2] at rows
   have hm : m.val < toN (SExpr.evalF gDefs F c (.lit 2)) := by
-    rw [valN_toN (valN_lit gDefs F c 2)]
+    rw [valN_toN (evalF_lit_any gDefs F c 2)]
     exact m.isLt
   exact rows m.val hm a ((requires_reading F c a m.val).mpr hreq)
 

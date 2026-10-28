@@ -94,18 +94,18 @@ include hw hpg ha
 
 theorem spanE_value (fl : Nat) : SExpr.evalF l3Defs fl ck spanE = ((spanN v : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (v s) (hw s)
-  have hp := valN_pow l3Defs fl ck _ _ 2 (2 * v "w3") (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3"))
-  have h2 := valN_mul l3Defs fl ck _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")
+  have hp := valN_pow l3Defs fl ck _ _ 2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3"))
+  have h2 := evalF_mul_nat l3Defs fl ck _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")
   have hd := valN_sub l3Defs fl ck _ _ _ _ hp h2 (by omega)
-  have hstep := valN_add l3Defs fl ck _ _ _ _ hd (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3)
+  have hstep := evalF_add_nat l3Defs fl ck _ _ _ _ hd (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3)
     (vv "ell"))
-  have hround := valN_add l3Defs fl ck _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (vv "W3b") hstep) (vv "ell")) (valN_lit _ _ _ 1)
-  have hfirst := valN_sub l3Defs fl ck _ _ _ _ hd (valN_lit _ _ _ 1) (by omega)
-  exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hfirst
-    (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (valN_lit _ _ _ 2) ha) hround))
-    (vv "ell")) (valN_lit _ _ _ 1)
+  have hround := evalF_add_nat l3Defs fl ck _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") hstep) (vv "ell")) (evalF_lit_any _ _ _ 1)
+  have hfirst := valN_sub l3Defs fl ck _ _ _ _ hd (evalF_lit_any _ _ _ 1) (by omega)
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hfirst
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (evalF_lit_any _ _ _ 2) ha) hround))
+    (vv "ell")) (evalF_lit_any _ _ _ 1)
 
 /-- Every band of the `assumes` writer, at fuel `F`. -/
 theorem in_bands :
@@ -123,39 +123,39 @@ theorem in_bands :
     (Band.range .q (.var "recBase") ((SExpr.var "recBase").add savedE)).wires l3Defs F ck =
       strideWires (v "recBase") 1 (savedN v) := by
   have vv (s : String) := valN_var l3Defs F ck s (v s) (hw s)
-  have lit (n : Nat) := valN_lit l3Defs F ck n
+  have lit (n : Nat) := evalF_lit_any l3Defs F ck n
   have hw2 : SExpr.evalF l3Defs F ck w2E = ((2 * v "w3" : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3")
+    evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")
   have hsw2 : SExpr.evalF l3Defs F ck sw2E = ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
     valN_pow _ _ _ _ _ 2 _ (lit 2) hw2
   have hsaved : SExpr.evalF l3Defs F ck savedE = ((savedN v : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) ha) (vv "W3b")
+    evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) ha) (vv "W3b")
   have tidy (a n : Nat) : a + n - a = n := by omega
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa using wires_range_q l3Defs F ck _ _ 0 (v "dim") (lit 0) (vv "dim")
   · rw [dlogB, wires_strided_q _ _ _ _ _ _ (v "dlogBase" + 1)
       (v "dlogBase" + 1 + 3 * (v "W3a" * v "w3")) 3
-      (valN_add _ _ _ _ _ _ _ (vv "dlogBase") (lit 1))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase") (lit 1))
       (by rw [show v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") =
           v "dlogBase" + 3 * (v "W3a" * v "w3") + 1 by ring]
-          exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase")
-            (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_mul _ _ _ _ _ _ _ (vv "W3a") (vv "w3"))))
+          exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
+            (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3"))))
             (lit 1)) (lit 3) (by decide),
       show v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") - (v "dlogBase" + 1) + 3 - 1 =
         3 * (v "W3a" * v "w3") + 3 - 1 by omega, stride_cells _ _ (by decide)]
   · exact wires_range_q l3Defs F ck _ _ _ _ (vv "resBase") (vv "helpBase")
   · exact wires_range_q l3Defs F ck _ _ _ _ (vv "helpBase") (vv "addrBase")
   · have := wires_range_q l3Defs F ck _ _ _ _ (vv "addrBase")
-      (valN_add _ _ _ _ _ _ _ (vv "addrBase") hw2)
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") hw2)
     rwa [tidy] at this
   · have := wires_range_q l3Defs F ck _ _ _ _ (vv "ppBase")
-      (valN_add _ _ _ _ _ _ _ (vv "ppBase") hsw2)
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hsw2)
     rwa [tidy] at this
   · have := wires_range_q l3Defs F ck _ _ _ _ (vv "cb")
-      (valN_add _ _ _ _ _ _ _ (vv "cb") (spanE_value ck v hw hpg ha F))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (spanE_value ck v hw hpg ha F))
     rwa [tidy] at this
   · have := wires_range_q l3Defs F ck _ _ _ _ (vv "recBase")
-      (valN_add _ _ _ _ _ _ _ (vv "recBase") hsaved)
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "recBase") hsaved)
     rwa [tidy] at this
 
 end bands

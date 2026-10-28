@@ -101,32 +101,32 @@ theorem band_values (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry v) (z
   · rw [ccCBand, wires_strided_q _ _ _ _ _ _ (v "cBase")
       (v "cBase" + v "cStride" * v "n") (v "cStride")
       (ctxZX_var F c v z x "cBase" (by simp))
-      (valN_add _ _ _ _ _ _ _ (ctxZX_var F c v z x "cBase" (by simp))
-        (valN_mul _ _ _ _ _ _ _ (ctxZX_var F c v z x "cStride" (by simp))
+      (evalF_add_nat _ _ _ _ _ _ _ (ctxZX_var F c v z x "cBase" (by simp))
+        (evalF_mul_nat _ _ _ _ _ _ _ (ctxZX_var F c v z x "cStride" (by simp))
           (ctxZX_var F c v z x "n" (by simp))))
       (ctxZX_var F c v z x "cStride" (by simp)) h.control_stride,
       Nat.add_sub_cancel_left, stride_cells _ _ h.control_stride]
   · rw [ccTBand, wires_strided_q _ _ _ _ _ _ (v "tBase")
       (v "tBase" + v "tStride" * v "n") (v "tStride")
       (ctxZX_var F c v z x "tBase" (by simp))
-      (valN_add _ _ _ _ _ _ _ (ctxZX_var F c v z x "tBase" (by simp))
-        (valN_mul _ _ _ _ _ _ _ (ctxZX_var F c v z x "tStride" (by simp))
+      (evalF_add_nat _ _ _ _ _ _ _ (ctxZX_var F c v z x "tBase" (by simp))
+        (evalF_mul_nat _ _ _ _ _ _ _ (ctxZX_var F c v z x "tStride" (by simp))
           (ctxZX_var F c v z x "n" (by simp))))
       (ctxZX_var F c v z x "tStride" (by simp)) h.target_stride,
       Nat.add_sub_cancel_left, stride_cells _ _ h.target_stride]
-  · rw [wires_range_q _ _ _ _ _ 0 (v "dim") (valN_lit _ _ _ _)
+  · rw [wires_range_q _ _ _ _ _ 0 (v "dim") (evalF_lit_any _ _ _ _)
       (ctxZX_var F c v z x "dim" (by simp)), Nat.sub_zero, strideWires_zero_one]
 
 theorem dim_bound (F : Nat) (c : Ctx) (v : String → Nat) :
     SExpr.evalF gDefs F (context c v) ccDimBound = ((2 ^ v "dim" : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (by simp [context, Ctx.lookupVar]))
 
 theorem bound_value (F : Nat) (c : Ctx) (v : String → Nat) (z : ℂ) :
     SExpr.evalF gDefs F ((context c v).withVar "z" z) ccBound =
       ((2 ^ (2 * v "n") : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 (2 * v "n") (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  valN_pow _ _ _ _ _ 2 (2 * v "n") (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simp [context, Ctx.withVar, Ctx.lookupVar])))
 
 /-- Resolve the source's recursive XOR, both packed operand values and the amplitude index. -/
@@ -149,12 +149,12 @@ theorem operand_values (F : Nat) (c : Ctx) (v : String → Nat) (z x : Nat) :
     ctxZX_var f c v z x "dim" (by simp)
   have hc (f : Nat) : SExpr.evalF gDefs f (ctxZX c v z x) ccCVal = ((x % 2 ^ v "n" : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ _ (vx f)
-      (valN_pow _ _ _ _ _ 2 (v "n") (valN_lit _ _ _ _) (vn f)) (Nat.two_pow_pos _)
+      (valN_pow _ _ _ _ _ 2 (v "n") (evalF_lit_any _ _ _ _) (vn f)) (Nat.two_pow_pos _)
   have ht (f : Nat) : SExpr.evalF gDefs f (ctxZX c v z x) ccPreT = ((x >>> v "n" : Nat) : ℂ) := by
     simpa only [Nat.shiftRight_eq_div_pow] using valN_shr _ _ _ _ _ _ _ (vx f) (vn f)
   refine ⟨hc _, ht _, AnfFold.bitXor_value_at _ _ (v "n") F _ _ _ _ (vn _) (ht _) (hc _), ?_⟩
-  exact valN_add _ _ _ _ _ _ _ (vz _)
-    (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (vd _)) (vx _))
+  exact evalF_add_nat _ _ _ _ _ _ _ (vz _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (vd _)) (vx _))
 
 /-! ### the family as a finite superposition -/
 

@@ -312,7 +312,7 @@ theorem unl_semantic (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat �
   · rw [unl_ensures]
     simp only [cregHolds, List.not_mem_nil, false_implies, implies_true]
   · have hv1 : ∀ cx : Ctx, toN (SExpr.evalF newDefs (F + 2 * W + 5) cx (.lit 1)) = 1 :=
-      fun cx ↦ valN_toN (valN_lit _ _ _ _)
+      fun cx ↦ valN_toN (evalF_lit_any _ _ _ _)
     have hb2 : ∀ cx : Ctx,
         SExpr.evalF newDefs (F + 2 * W + 5) cx ((SExpr.lit 1).div (.lit 2)) = 1 / 2 :=
       fun cx ↦ by simp [SExpr.evalF]

@@ -64,14 +64,14 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
       (hn : SExpr.evalF gDefs (fuel F v) c W = (n : ℂ)) :
       Band.wires gDefs (fuel F v) c (band base W) = strideWires (v base + 1) 3 n := by
     rw [band, wires_strided_q _ _ _ _ _ _ _ _ 3
-      (valN_add _ _ _ _ _ _ 1 (vv base) (valN_lit _ _ _ _))
-      (valN_add _ _ _ _ _ _ 1 (valN_add _ _ _ _ _ _ _ (vv base)
-        (valN_mul _ _ _ _ _ 3 _ (valN_lit _ _ _ _) hn)) (valN_lit _ _ _ _))
-      (valN_lit _ _ _ _) (by decide)]
+      (evalF_add_nat _ _ _ _ _ _ 1 (vv base) (evalF_lit_any _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _ (vv base)
+        (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _) hn)) (evalF_lit_any _ _ _ _))
+      (evalF_lit_any _ _ _ _) (by decide)]
     rw [show v base + 3 * n + 1 - (v base + 1) = 3 * n by omega,
       stride_cells _ _ (by decide)]
-  have hn := valN_add gDefs (fuel F v) c _ _ _ 1 (vv "ell") (valN_lit _ _ _ _)
-  have wa := valN_mul gDefs (fuel F v) c _ _ 2 (v "w3") (valN_lit _ _ _ _) (vv "w3")
+  have hn := evalF_add_nat gDefs (fuel F v) c _ _ _ 1 (vv "ell") (evalF_lit_any _ _ _ _)
+  have wa := evalF_mul_nat gDefs (fuel F v) c _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (vv "w3")
   simp only [output, writerCells_tensor]
   rw [cellsEq_ketE_stride _ _ _ _ _ _ _ _ _ (wires "dlogBase" _ _ (vv "D"))
       (valN_toN (vv "dlog")),
@@ -79,10 +79,10 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
       (valN_toN (value_eval F c v hv T hT hp1)),
     cellsEq_ketConst_stride _ _ _ _ _ _ _ _ (wires "helpBase" _ _ hn),
     HoareLoop1Contract.range_zero _ _ _ _ _ _ (vv "addrBase")
-      (valN_add _ _ _ _ _ _ _ (vv "addrBase") wa),
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") wa),
     HoareLoop1Contract.range_zero _ _ _ _ _ _ (vv "ppBase")
-      (valN_add _ _ _ _ _ _ _ (vv "ppBase")
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) wa))]
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) wa))]
   simp only [HoareLoop3FinalReadout.output, HoareLoop3InitState.exponent,
     HoareLoop3InitState.residue, HoareLoop3InitState.address, HoareLoop3InitState.products,
     HoareLoop3RoundState.helperValue, wordCells, zeroBandCells, Nat.zero_testBit,

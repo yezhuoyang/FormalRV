@@ -365,8 +365,8 @@ theorem aff_value (de : DefEnv) (fuel : Nat) (c : Ctx) (x y v : String) (X Y V :
     (hx : c.lookupVar x = (X : ℂ)) (hy : c.lookupVar y = (Y : ℂ)) (hv : c.lookupVar v = (V : ℂ)) :
     SExpr.evalF de fuel c ((SExpr.var x).add ((SExpr.var y).mul (SExpr.var v))) =
       ((X + Y * V : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hx)
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hy) (valN_var _ _ _ _ _ hv))
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hx)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hy) (valN_var _ _ _ _ _ hv))
 
 /-- the argument context of a call: the callee's parameters, bound in front of `c` -/
 def bindCtx (c : Ctx) (xs : List (String × Nat)) : Ctx :=
@@ -407,19 +407,19 @@ theorem setReg_value (de : DefEnv)
   have vb : SExpr.evalF de F c' (.var "base") = (base : ℂ) := valN_var _ _ _ _ _ rfl
   have vn : SExpr.evalF de F c' (.var "n") = (n : ℂ) := valN_var _ _ _ _ _ rfl
   have vv : SExpr.evalF de F c' (.var "v") = (v : ℂ) := valN_var _ _ _ _ _ rfl
-  have pb := valN_pow de F c' (.lit 2) (.var "base") 2 base (valN_lit _ _ _ _) vb
-  have pn := valN_pow de F c' (.lit 2) (.var "n") 2 n (valN_lit _ _ _ _) vn
+  have pb := valN_pow de F c' (.lit 2) (.var "base") 2 base (evalF_lit_any _ _ _ _) vb
+  have pn := valN_pow de F c' (.lit 2) (.var "n") 2 n (evalF_lit_any _ _ _ _) vn
   have pbn := valN_pow de F c' (.lit 2) (SExpr.add (.var "base") (.var "n")) 2 (base + n)
-    (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ vb vn)
+    (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ vb vn)
   have hsh : SExpr.evalF de F c' (SExpr.shr (.var "z") (SExpr.add (.var "base") (.var "n")))
       = ((z >>> (base + n) : Nat) : ℂ) := by
-    rw [valN_shr _ _ _ _ _ z (base + n) vz (valN_add _ _ _ _ _ _ _ vb vn),
+    rw [valN_shr _ _ _ _ _ z (base + n) vz (evalF_add_nat _ _ _ _ _ _ _ vb vn),
       Nat.shiftRight_eq_div_pow]
   unfold setRegBody
-  exact valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vz pb (Nat.two_pow_pos _))
-      (valN_mul _ _ _ _ _ _ _ pb (valN_mod _ _ _ _ _ _ _ vv pn (Nat.two_pow_pos _))))
-    (valN_mul _ _ _ _ _ _ _ pbn hsh)
+  exact evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vz pb (Nat.two_pow_pos _))
+      (evalF_mul_nat _ _ _ _ _ _ _ pb (valN_mod _ _ _ _ _ _ _ vv pn (Nat.two_pow_pos _))))
+    (evalF_mul_nat _ _ _ _ _ _ _ pbn hsh)
 
 theorem getReg_value (de : DefEnv)
     (hl : de.find? (fun p => p.1 == "getReg") =
@@ -440,7 +440,7 @@ theorem getReg_value (de : DefEnv)
       ((z >>> base : Nat) : ℂ) := by
     rw [valN_shr _ _ _ _ _ z base vz vb, Nat.shiftRight_eq_div_pow]
   unfold getRegBody
-  exact valN_mod _ _ _ _ _ _ _ hsh (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vn)
+  exact valN_mod _ _ _ _ _ _ _ hsh (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vn)
     (Nat.two_pow_pos _)
 
 theorem xorReg_value (de : DefEnv)
@@ -495,7 +495,7 @@ theorem addBody_value (de : DefEnv)
   have vz := fun fu ↦ valN_var de fu c' _ _ hz
   exact setReg_value de hs (F + 1) c' _ _ _ _ w accBase n _
     (vz _) (va _) (vn _)
-    (valN_add _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _
       (getReg_value de hg F c' _ _ _ w accBase n (vz _) (va _) (vn _))
       (getReg_value de hg F c' _ _ _ w addBase n (vz _) (vd _) (vn _)))
 
@@ -527,7 +527,7 @@ theorem addConst_value (de : DefEnv)
   have vz : ∀ fu, SExpr.evalF de fu c' (.var "z") = (z : ℂ) := fun _ ↦ valN_var _ _ _ _ _ rfl
   unfold addConstBody
   exact setReg_value de hs (F + 1) c' _ _ _ _ z acc bits _ (vz _) (va _) (vb _)
-    (valN_add _ _ _ _ _ _ _ (getReg_value de hg F c' _ _ _ z acc bits (vz _) (va _) (vb _))
+    (evalF_add_nat _ _ _ _ _ _ _ (getReg_value de hg F c' _ _ _ z acc bits (vz _) (va _) (vb _))
       (vc _))
 
 theorem getRegN_zero (z b : Nat) : getRegN z b 0 = 0 := by
@@ -771,8 +771,8 @@ theorem ceilDiv_value (de : DefEnv)
   unfold geCeilDivBody
   exact valN_fdiv _ _ _ _ _ (x + y - 1) y
     (valN_sub _ _ _ _ _ (x + y) 1
-      (valN_add _ _ _ _ _ x y (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
-      (valN_lit _ _ _ _) (by omega))
+      (evalF_add_nat _ _ _ _ _ x y (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+      (evalF_lit_any _ _ _ _) (by omega))
     (valN_var _ _ _ _ _ rfl) hy
 
 theorem pieceCount_value (de : DefEnv)
@@ -808,11 +808,11 @@ theorem regWidth_value (de : DefEnv)
   simp only [List.map_cons, List.map_nil, hB, hG, hL, List.zip_cons_cons, List.zip_nil_right,
     List.cons_append, List.nil_append]
   unfold geRegWidthBody
-  exact valN_mul _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
     (pieceCount_value de hpc hcd F _ _ _ bits gSep (valN_var _ _ _ _ _ rfl)
       (valN_var _ _ _ _ _ rfl) hg)
-    (valN_add _ _ _ _ _ (2 * L) 1
-      (valN_mul _ _ _ _ _ 2 L (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ (2 * L) 1
+      (evalF_mul_nat _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (evalF_lit_any _ _ _ _))
 
 /-- `regWidth` or `outWidth` of the runway source: `pieceCount(bits, gSep)*(pieceLen + 1)` -/
 theorem slotWidth_value (de : DefEnv) (name : String)
@@ -832,10 +832,10 @@ theorem slotWidth_value (de : DefEnv) (name : String)
   simp only [List.map_cons, List.map_nil, hB, hG, hL, List.zip_cons_cons, List.zip_nil_right,
     List.cons_append, List.nil_append]
   unfold geSlotWidthBody
-  exact valN_mul _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
     (pieceCount_value de hpc hcd F _ _ _ bits gSep (valN_var _ _ _ _ _ rfl)
       (valN_var _ _ _ _ _ rfl) hg)
-    (valN_add _ _ _ _ _ L 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ L 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _))
 
 /-- `pieceCount(bits, gSep)` -/
 def pieceCountE : SExpr := .app "pieceCount" [.var "bits", .var "gSep"]
@@ -876,7 +876,7 @@ theorem runwaySumBody_value (de : DefEnv)
   have hsum : SExpr.evalF de (F + 3) c (.sum "p" pieceCountE runwayTermBody) =
       (rwSumS ((bits + gSep - 1) / gSep) L rb z ((bits + gSep - 1) / gSep) : ℂ) := by
     refine (evalF_sum_nat de (F + 3) c "p" pieceCountE _ ((bits + gSep - 1) / gSep)
-      (rwTerm ((bits + gSep - 1) / gSep) L rb z) (by rw [pc]; exact toN_cast _)
+      (rwTerm ((bits + gSep - 1) / gSep) L rb z) (by rw [pc]; exact toN_natCast _)
       (fun k _ ↦ ?_)).trans rfl
     have vp := fun (s : String) (x : Nat) (hs : (c.withVar "p" (k : ℂ)).lookupVar s = (x : ℂ))
       (fu : Nat) ↦ valN_var de fu _ s x hs
@@ -886,26 +886,26 @@ theorem runwaySumBody_value (de : DefEnv)
     have hl' := lk_ne (k : ℂ) (show "p" ≠ "pieceLen" by decide) hl
     have hr' := lk_ne (k : ℂ) (show "p" ≠ "runBase" by decide) hr
     have hz' := lk_ne (k : ℂ) (show "p" ≠ "z" by decide) hz
-    exact valN_mul _ _ _ _ _ _ _
+    exact evalF_mul_nat _ _ _ _ _ _ _
       (valN_mod _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _
           (getReg_value de hget (F + 2) _ _ _ _ z (rb + k * L) L (vp _ _ hz' _)
-            (valN_add _ _ _ _ _ _ _ (vp _ _ hr' _)
-              (valN_mul _ _ _ _ _ _ _ (vp _ _ hk _) (vp _ _ hl' _))) (vp _ _ hl' _))
+            (evalF_add_nat _ _ _ _ _ _ _ (vp _ _ hr' _)
+              (evalF_mul_nat _ _ _ _ _ _ _ (vp _ _ hk _) (vp _ _ hl' _))) (vp _ _ hl' _))
           (getReg_value de hget (F + 2) _ _ _ _ z
             (rb + (bits + gSep - 1) / gSep * L + k * (L + 1)) L (vp _ _ hz' _)
-            (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vp _ _ hr' _)
-              (valN_mul _ _ _ _ _ _ _
+            (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vp _ _ hr' _)
+              (evalF_mul_nat _ _ _ _ _ _ _
                 (pieceCount_value de hpc hcd F _ _ _ bits gSep (vp _ _ hb' _) (vp _ _ hg' _) hpos)
                 (vp _ _ hl' _)))
-              (valN_mul _ _ _ _ _ _ _ (vp _ _ hk _)
-                (valN_add _ _ _ _ _ _ _ (vp _ _ hl' _) (valN_lit _ _ _ _))))
+              (evalF_mul_nat _ _ _ _ _ _ _ (vp _ _ hk _)
+                (evalF_add_nat _ _ _ _ _ _ _ (vp _ _ hl' _) (evalF_lit_any _ _ _ _))))
             (vp _ _ hl' _)))
-        (valN_pow _ _ _ _ _ 2 L (valN_lit _ _ _ _) (vp _ _ hl' _)) (Nat.two_pow_pos _))
-      (valN_pow _ _ _ _ _ 2 (k * L) (valN_lit _ _ _ _)
-        (valN_mul _ _ _ _ _ _ _ (vp _ _ hk _) (vp _ _ hl' _)))
+        (valN_pow _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) (vp _ _ hl' _)) (Nat.two_pow_pos _))
+      (valN_pow _ _ _ _ _ 2 (k * L) (evalF_lit_any _ _ _ _)
+        (evalF_mul_nat _ _ _ _ _ _ _ (vp _ _ hk _) (vp _ _ hl' _)))
   exact setReg_value de hset (F + 3) c _ _ _ _ z rb _ _ (valN_var _ _ _ _ _ hz)
-    (valN_var _ _ _ _ _ hr) (valN_mul _ _ _ _ _ _ _ pc (valN_var _ _ _ _ _ hl)) hsum
+    (valN_var _ _ _ _ _ hr) (evalF_mul_nat _ _ _ _ _ _ _ pc (valN_var _ _ _ _ _ hl)) hsum
 
 def runwaySumParams : List String := ["bits", "gSep", "pieceLen", "runBase", "z"]
 
@@ -989,7 +989,7 @@ theorem runwaySumO_value (de : DefEnv)
   have hsum : SExpr.evalF de (F + 3) c' (.sum "p" pieceCountE runwayTermOBody) =
       (rwSumSO L rb ob z ((bits + gSep - 1) / gSep) : ℂ) := by
     refine (evalF_sum_nat de (F + 3) c' "p" pieceCountE _ ((bits + gSep - 1) / gSep)
-      (rwTermO L rb ob z) (by rw [pc]; exact toN_cast _) (fun k _ ↦ ?_)).trans rfl
+      (rwTermO L rb ob z) (by rw [pc]; exact toN_natCast _) (fun k _ ↦ ?_)).trans rfl
     have vp := fun (s : String) (x : Nat) (hs : (c'.withVar "p" (k : ℂ)).lookupVar s = (x : ℂ))
       (fu : Nat) ↦ valN_var de fu _ s x hs
     have hk : (c'.withVar "p" (k : ℂ)).lookupVar "p" = (k : ℂ) := lookupVar_withVar_shadows _ _ _
@@ -997,22 +997,22 @@ theorem runwaySumO_value (de : DefEnv)
     have hr' := lk_ne (k : ℂ) (show "p" ≠ "runBase" by decide) hr
     have ho' := lk_ne (k : ℂ) (show "p" ≠ "outBase" by decide) ho
     have hz' := lk_ne (k : ℂ) (show "p" ≠ "z" by decide) hz
-    exact valN_mul _ _ _ _ _ _ _
+    exact evalF_mul_nat _ _ _ _ _ _ _
       (valN_mod _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _
           (getReg_value de hget (F + 2) _ _ _ _ z (rb + k * L) L (vp _ _ hz' _)
-            (valN_add _ _ _ _ _ _ _ (vp _ _ hr' _)
-              (valN_mul _ _ _ _ _ _ _ (vp _ _ hk _) (vp _ _ hl' _))) (vp _ _ hl' _))
+            (evalF_add_nat _ _ _ _ _ _ _ (vp _ _ hr' _)
+              (evalF_mul_nat _ _ _ _ _ _ _ (vp _ _ hk _) (vp _ _ hl' _))) (vp _ _ hl' _))
           (getReg_value de hget (F + 2) _ _ _ _ z (ob + k * (L + 1)) L (vp _ _ hz' _)
-            (valN_add _ _ _ _ _ _ _ (vp _ _ ho' _)
-              (valN_mul _ _ _ _ _ _ _ (vp _ _ hk _)
-                (valN_add _ _ _ _ _ _ _ (vp _ _ hl' _) (valN_lit _ _ _ _))))
+            (evalF_add_nat _ _ _ _ _ _ _ (vp _ _ ho' _)
+              (evalF_mul_nat _ _ _ _ _ _ _ (vp _ _ hk _)
+                (evalF_add_nat _ _ _ _ _ _ _ (vp _ _ hl' _) (evalF_lit_any _ _ _ _))))
             (vp _ _ hl' _)))
-        (valN_pow _ _ _ _ _ 2 L (valN_lit _ _ _ _) (vp _ _ hl' _)) (Nat.two_pow_pos _))
-      (valN_pow _ _ _ _ _ 2 (k * L) (valN_lit _ _ _ _)
-        (valN_mul _ _ _ _ _ _ _ (vp _ _ hk _) (vp _ _ hl' _)))
+        (valN_pow _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) (vp _ _ hl' _)) (Nat.two_pow_pos _))
+      (valN_pow _ _ _ _ _ 2 (k * L) (evalF_lit_any _ _ _ _)
+        (evalF_mul_nat _ _ _ _ _ _ _ (vp _ _ hk _) (vp _ _ hl' _)))
   exact setReg_value de hset (F + 3) c' _ _ _ _ z rb _ _ (valN_var _ _ _ _ _ hz)
-    (valN_var _ _ _ _ _ hr) (valN_mul _ _ _ _ _ _ _ pc (valN_var _ _ _ _ _ hl)) hsum
+    (valN_var _ _ _ _ _ hr) (evalF_mul_nat _ _ _ _ _ _ _ pc (valN_var _ _ _ _ _ hl)) hsum
 
 /-! ### Position registers
 
@@ -1279,7 +1279,7 @@ theorem gapKet_mem (de : DefEnv) (fuel dim : Nat) (c : Ctx) (LO HI E : SExpr) (l
     (hLO : ∀ z : Nat, SExpr.evalF de fuel (c.withVar "z" (z : ℂ)) LO = (lo : ℂ))
     (hHI : ∀ z : Nat, SExpr.evalF de fuel (c.withVar "z" (z : ℂ)) HI = (hi : ℂ)) (w : Nat) :
     w ∈ Ket.wires de fuel c (gapKet LO HI E) ↔ w ∈ gapWires dim lo hi := by
-  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd)
   have hW : ∀ j : Nat, Ket.wires de fuel (c.withVar "z" (j : ℂ))
       (.smul (.amp "α" (.var "z")) (.w (.tensor (.ketE E (.range .q (.lit 0) LO))
@@ -1289,7 +1289,7 @@ theorem gapKet_mem (de : DefEnv) (fuel dim : Nat) (c : Ctx) (LO HI E : SExpr) (l
     have hd' : (c.withVar "z" (j : ℂ)).lookupVar "dim" = (dim : ℂ) := by
       rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
     rw [Ket.wires, Ket.wires, Writer.wires, Writer.wires, Writer.wires,
-      wires_range_q de fuel _ _ _ 0 lo (valN_lit _ _ _ _) (hLO j),
+      wires_range_q de fuel _ _ _ 0 lo (evalF_lit_any _ _ _ _) (hLO j),
       wires_range_q de fuel _ _ _ hi dim (hHI j) (valN_var _ _ _ _ _ hd'), Nat.sub_zero]
   rw [gapKet, Ket.wires, List.mem_flatMap]
   simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap, List.mem_range,
@@ -1318,7 +1318,7 @@ theorem gapKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (LO HI E : SExpr) 
       ∑ z ∈ Finset.range (2 ^ dim),
         c.lookupAmp "α" z • word dim (setRegN (e z) lo (hi - lo) 0) := by
   rw [gapKet, toVec_sum_amp _ _ _ _ _ _ _ _ rfl,
-    valN_toN (valN_pow de fuel c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd)),
+    valN_toN (valN_pow de fuel c _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd)),
     ← finset_range_sum_eq_list]
   apply Finset.sum_congr rfl
   intro z _
@@ -1333,7 +1333,7 @@ theorem gapKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (LO HI E : SExpr) 
       (SExpr.shr E HI) HI (.var "dim") (e z / 2 ^ hi) hi dim q _
       (valN_shr _ _ _ _ _ _ _ (hE z) (hHI z)) (hHI z) (valN_var _ _ _ _ _ hd'),
     FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E (.lit 0) LO
-      (e z) 0 lo q _ (hE z) (valN_lit _ _ _ _) (hLO z), testBit_setRegN, Nat.zero_testBit]
+      (e z) 0 lo q _ (hE z) (evalF_lit_any _ _ _ _) (hLO z), testBit_setRegN, Nat.zero_testBit]
   by_cases h1 : hi ≤ q ∧ q < dim
   · rw [if_pos h1, if_neg (by omega), ← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight,
       show hi + (q - hi) = q by omega]
@@ -1484,7 +1484,7 @@ theorem phaseKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (S E : SExpr) (s
         (fun j : Nat ↦ ((j : Nat) : ℂ)) :=
     List.flatMap_pure_eq_map _ _
   rw [hcast, List.map_map,
-    valN_toN (valN_pow de fuel c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd)),
+    valN_toN (valN_pow de fuel c _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd)),
     ← finset_range_sum_eq_list]
   apply Finset.sum_congr rfl
   intro z _
@@ -1499,7 +1499,7 @@ theorem phaseKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (S E : SExpr) (s
   apply f_to_vec_congr
   intro q hq
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
-    E (.lit 0) (.var "dim") (e z) 0 dim q _ (hE z) (valN_lit _ _ _ _)
+    E (.lit 0) (.var "dim") (e z) 0 dim q _ (hE z) (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), if_pos (by omega), Nat.sub_zero]
 
 theorem phaseKet_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (S E : SExpr)

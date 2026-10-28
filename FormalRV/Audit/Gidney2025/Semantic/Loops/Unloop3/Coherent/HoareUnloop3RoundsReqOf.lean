@@ -74,16 +74,16 @@ theorem cbU_value (de : DefEnv) (fl : Nat) (ck : Ctx) (vk : String → Nat)
       HoareUnloop3StepCells.relE bandWidth
     have hp1 : vk "w3" + 1 ≤ 2 ^ vk "w3" := Nat.lt_two_pow_self
     have hp2 : 2 * vk "w3" + 1 ≤ 2 ^ (2 * vk "w3") := Nat.lt_two_pow_self
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-        (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
-          (vv "w3"))) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")) (by omega))
-        (valN_lit _ _ _ 1) (by omega))) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 5) (vv "ell")))
-      (valN_lit _ _ _ 5)) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_sub _ _ _ _ _ _ _
-        (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3"))
-          (vv "w3") (by omega)) (valN_lit _ _ _ 1) (by omega)))
-  exact valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _ (vv "u2")
-    (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "W3b")) hw3))
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+          (vv "w3"))) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")) (by omega))
+        (evalF_lit_any _ _ _ 1) (by omega))) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 5) (vv "ell")))
+      (evalF_lit_any _ _ _ 5)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (valN_sub _ _ _ _ _ _ _
+        (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3"))
+          (vv "w3") (by omega)) (evalF_lit_any _ _ _ 1) (by omega)))
+  exact evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ (vv "u2")
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "W3b")) hw3))
 
 #verify_clean cbU_value
 
@@ -97,12 +97,12 @@ theorem ventU_value (fl : Nat) (ck : Ctx) (vk : String → Nat)
         (lkN vk + (vk "W3a" - 3 - vk "u2") * owN vk + vk "W3b" * swN vk) -
         vk "u2" * (2 * vk "W3b" * bandWidth vk) - CWFN vk - L4WN vk : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (vk s) (hw s)
-  have hA := valN_add _ _ _ _ _ _ _ (cbU_value l3Defs fl ck vk hw) (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (lkwE_value fl ck vk hw) (valN_mul _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (valN_lit _ _ _ 3) (by omega))
+  have hA := evalF_add_nat _ _ _ _ _ _ _ (cbU_value l3Defs fl ck vk hw) (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (lkwE_value fl ck vk hw) (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (evalF_lit_any _ _ _ 3) (by omega))
         (vv "u2") (by omega)) (owE_value fl ck vk hw)))
-    (valN_mul _ _ _ _ _ _ _ (vv "W3b") (swE_value fl ck vk hw)))
-  have hB := valN_sub _ _ _ _ _ _ _ hA (valN_mul _ _ _ _ _ _ _ (vv "u2") (bw2E_value fl ck vk hw))
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (swE_value fl ck vk hw)))
+  have hB := valN_sub _ _ _ _ _ _ _ hA (evalF_mul_nat _ _ _ _ _ _ _ (vv "u2") (bw2E_value fl ck vk hw))
     (by omega)
   have hC := valN_sub _ _ _ _ _ _ _ hB (cwfE_value fl ck vk hw (by omega)) (by omega)
   exact valN_sub _ _ _ _ _ _ _ hC (l4wE_value fl ck vk hw) (by omega)
@@ -130,11 +130,11 @@ theorem blockU_of {T : Tables} (fl : Nat) (ck : Ctx) (v : String → Nat) (u2 : 
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19,
     a20, a21⟩ := trip_all v u2 g
   have vv (s : String) := valN_var l3Defs fl ck s _ (hvu s)
-  have lit (n : Nat) := valN_lit l3Defs fl ck n
+  have lit (n : Nat) := evalF_lit_any l3Defs fl ck n
   have eW : withU2 v u2 "W3b" = v "W3b" := rfl
   have vW : SExpr.evalF l3Defs fl ck (.var "W3b") = (v "W3b" : ℂ) := vv "W3b"
   have vE : SExpr.evalF l3Defs fl ck ((SExpr.var "ell").add (.lit 1)) =
-      ((v "ell" + 1 : Nat) : ℂ) := valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)
+      ((v "ell" + 1 : Nat) : ℂ) := evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)
   have hX : v "cb" + u2 * (2 * v "W3b" * bandWidth v) + 2 * v "W3b" * bandWidth v ≤
       v "recBase" := a19
   -- the vent's value at any context reading the loop values off one bound name
@@ -192,9 +192,9 @@ theorem blockU_of {T : Tables} (fl : Nat) (ck : Ctx) (v : String → Nat) (u2 : 
     have vk (s : String) := valN_var l3Defs fl _ s _ (hk1 s)
     have hv' := hvent _ _ hk1 rfl rfl rfl rfl rfl rfl rfl rfl rfl
     obtain ⟨hvB1, -⟩ := hvB k hk
-    refine ⟨holds_lt _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hv' (vk "k")) (vk "dim") ?_,
-      holds_lt _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vk "helpBase")
-        (valN_lit _ _ _ 1)) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (vk "k"))) (vk "dim") ?_⟩
+    refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hv' (vk "k")) (vk "dim") ?_,
+      holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vk "helpBase")
+        (evalF_lit_any _ _ _ 1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vk "k"))) (vk "dim") ?_⟩
     · change _ + k < v "dim"; omega
     · change v "helpBase" + 1 + 3 * k < v "dim"; omega
   · rw [allLt_iff_de _ _ _ _ _ _ _ vE]
@@ -202,16 +202,16 @@ theorem blockU_of {T : Tables} (fl : Nat) (ck : Ctx) (v : String → Nat) (u2 : 
     have hi1 := bind_values ck _ hvu "i" i
     have vE' : SExpr.evalF l3Defs fl (ck.withVar "i" (i : ℂ)) ((SExpr.var "ell").add (.lit 1)) =
         ((v "ell" + 1 : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hi1 "ell")) (valN_lit _ _ _ 1)
+      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hi1 "ell")) (evalF_lit_any _ _ _ 1)
     rw [allLt_iff_de _ _ _ _ _ _ _ vE']
     intro j hj
     have hj1 := bind_values _ _ hi1 "j" j
     have vj (s : String) := valN_var l3Defs fl _ s _ (hj1 s)
     have hv' := hvent _ _ hj1 rfl rfl rfl rfl rfl rfl rfl rfl rfl
     obtain ⟨-, hvB2⟩ := hvB j hj
-    refine holds_ne _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (vj "helpBase") (valN_lit _ _ _ 1)) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (vj "i")))
-      (valN_add _ _ _ _ _ _ _ hv' (vj "j")) ?_
+    refine holds_ne _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (vj "helpBase") (evalF_lit_any _ _ _ 1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vj "i")))
+      (evalF_add_nat _ _ _ _ _ _ _ hv' (vj "j")) ?_
     change v "helpBase" + 1 + 3 * i ≠ _ + j
     omega
   -- the swap's rails
@@ -220,10 +220,10 @@ theorem blockU_of {T : Tables} (fl : Nat) (ck : Ctx) (v : String → Nat) (u2 : 
     intro i hi
     have hi1 := bind_values ck _ hvu "i" i
     have vi (s : String) := valN_var l3Defs fl _ s _ (hi1 s)
-    refine ⟨holds_lt _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (vi "resBase") (valN_lit _ _ _ 1)) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (vi "i")))
-      (vi "dim") ?_, holds_lt _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (vi "helpBase") (valN_lit _ _ _ 1)) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (vi "i")))
+    refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (vi "resBase") (evalF_lit_any _ _ _ 1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vi "i")))
+      (vi "dim") ?_, holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (vi "helpBase") (evalF_lit_any _ _ _ 1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vi "i")))
       (vi "dim") ?_⟩
     · change v "resBase" + 1 + 3 * i < v "dim"; omega
     · change v "helpBase" + 1 + 3 * i < v "dim"; omega
@@ -232,15 +232,15 @@ theorem blockU_of {T : Tables} (fl : Nat) (ck : Ctx) (v : String → Nat) (u2 : 
     have hi1 := bind_values ck _ hvu "i" i
     have vE' : SExpr.evalF l3Defs fl (ck.withVar "i" (i : ℂ)) ((SExpr.var "ell").add (.lit 1)) =
         ((v "ell" + 1 : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hi1 "ell")) (valN_lit _ _ _ 1)
+      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hi1 "ell")) (evalF_lit_any _ _ _ 1)
     rw [allLt_iff_de _ _ _ _ _ _ _ vE']
     intro k hk
     have hk1 := bind_values _ _ hi1 "k" k
     have vk (s : String) := valN_var l3Defs fl _ s _ (hk1 s)
-    refine holds_ne _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (vk "resBase") (valN_lit _ _ _ 1)) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (vk "i")))
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vk "helpBase") (valN_lit _ _ _ 1))
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (vk "k"))) ?_
+    refine holds_ne _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (vk "resBase") (evalF_lit_any _ _ _ 1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vk "i")))
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vk "helpBase") (evalF_lit_any _ _ _ 1))
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vk "k"))) ?_
     change v "resBase" + 1 + 3 * i ≠ v "helpBase" + 1 + 3 * k
     omega
   -- HalfB's blocks
@@ -262,12 +262,12 @@ theorem blockU_of {T : Tables} (fl : Nat) (ck : Ctx) (v : String → Nat) (u2 : 
     · have vg (s : String) (hs : s ≠ "k2") : SExpr.evalF gDefs fl (ck.withVar "k2" (k2 : ℂ))
           (.var s) = (withU2 v u2 s : ℂ) :=
         valN_var _ _ _ _ _ (by rw [hvk s, withK2_ne _ k2 s hs])
-      exact valN_add _ _ _ _ _ _ _ (cbU_value gDefs fl _ _ hvk) (valN_mul _ _ _ _ _ _ _
+      exact evalF_add_nat _ _ _ _ _ _ _ (cbU_value gDefs fl _ _ hvk) (evalF_mul_nat _ _ _ _ _ _ _
         (vg "W3b" (by decide)) (width_at _ _ (withU2 v u2) (vg "w3" (by decide))
           (vg "ell" (by decide))))
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "helpBase") a17
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (cbU_value l3Defs fl ck _ hvu)
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "helpBase") a17
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (cbU_value l3Defs fl ck _ hvu)
       (bw2E_value fl ck _ hvu)) (vv "recBase") hX
 
 #verify_clean blockU_of
@@ -282,7 +282,7 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
     SProp'.holds l3Defs (roundFuel F v) ck draftRounds.requires := by
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl ck s (v s) (hv s)
-  have lit (n : Nat) := valN_lit l3Defs fl ck n
+  have lit (n : Nat) := evalF_lit_any l3Defs fl ck n
   have hW2 := N.W3a2
   have hbd : SExpr.evalF l3Defs fl ck ((SExpr.var "W3a").sub (.lit 2)) =
       ((v "W3a" - 2 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW2
@@ -321,7 +321,7 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
       have hk1 := bind_values _ (withU2 v u2) hvu "k" k
       have hp2 : SExpr.evalF l3Defs fl ((ck.withVar "u2" (u2 : ℂ)).withVar "k" (k : ℂ)) pow2wE =
           ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
-        valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+        valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
           (valN_var _ _ _ _ _ (by rw [hk1 "w3"]; rfl)))
       rw [allLt_iff_de _ _ _ _ _ _ _ hp2]
       intro addr ha
@@ -350,12 +350,12 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
         hk2 hj Tr.num.mod_le ⟨r1, r2, r3, r4⟩
   have htop : SProp'.holds l3Defs fl ck
       (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb")) :=
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "top")
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "top")
       (cwfE_value fl ck v hv hW2)) (l4wE_value fl ck v hv)) (vv "cb") N.top
   exact ⟨holds_le _ _ _ _ _ _ _ (lit 2) (vv "W3a") hW2, hU,
     holds_eq _ _ _ _ _ _ _ (vv "modulus") hpv N.mod_p,
     holds_le _ _ _ _ _ _ _ hpv (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "ell")) N.p_le,
-    holds_le _ _ _ _ _ _ _ (vv "ell") (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) N.ell_le,
+    holds_le _ _ _ _ _ _ _ (vv "ell") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) N.ell_le,
     holds_le _ _ _ _ _ _ _ (lit 2) hpv N.p_two, e5, hT, htop⟩
 
 #verify_clean roundsReq_of

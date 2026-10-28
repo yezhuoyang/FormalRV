@@ -92,13 +92,13 @@ theorem t_second_base_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hx : 1 ≤ v "mx") (hg : 1 ≤ v "gradBits") :
     SExpr.evalF gDefs F c tBase2 =
       ((v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) : Nat) : ℂ) := by
-  apply valN_add
-  · exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
+  apply evalF_add_nat
+  · exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
       (valN_var _ _ _ _ _ (hv "mx"))
-  · exact valN_mul _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "mx")) (valN_lit _ _ _ _) hx)
+  · exact evalF_mul_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "mx")) (evalF_lit_any _ _ _ _) hx)
       (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "gradBits"))
-        (valN_lit _ _ _ _) hg)
+        (evalF_lit_any _ _ _ _) hg)
 
 /-- Both words are read from their authored record bands, including the adder-record gap: record
 `base + j` is bit `j` of the word. -/
@@ -112,9 +112,9 @@ theorem t_source_words_value (F : Nat) (c : Ctx) (v : String → Nat)
         (v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + j)) (v "my") : ℂ) := by
   have base2 := t_second_base_value F c v hv hx hg
   exact ⟨evalF_bandRead_eq_bitWord _ _ _ .c _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")) (valN_var _ _ _ _ _ (hv "mx"))),
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")) (valN_var _ _ _ _ _ (hv "mx"))),
     evalF_bandRead_eq_bitWord _ _ _ .c _ _ _ _ base2
-      (valN_add _ _ _ _ _ _ _ base2 (valN_var _ _ _ _ _ (hv "my")))⟩
+      (evalF_add_nat _ _ _ _ _ _ _ base2 (valN_var _ _ _ _ _ (hv "my")))⟩
 
 /-- The actual parsed event is the analytic good-pair test on the two record words as recorded,
 with the first word nonzero. -/
@@ -146,9 +146,9 @@ theorem t_source_event_width (F : Nat) (c : Ctx) (v : String → Nat)
     (hx : 1 ≤ v "mx") (hg : 1 ≤ v "gradBits") :
     eventWidth gDefs F c tPred =
       v "cb" + v "mx" + (v "mx" - 1) * (v "gradBits" - 1) + v "my" := by
-  have h1 := valN_toN (valN_add gDefs F c _ _ _ _
+  have h1 := valN_toN (evalF_add_nat gDefs F c _ _ _ _
     (valN_var _ _ _ _ _ (hv "cb")) (valN_var _ _ _ _ _ (hv "mx")))
-  have h2 := valN_toN (valN_add gDefs F c _ _ _ _
+  have h2 := valN_toN (evalF_add_nat gDefs F c _ _ _ _
     (t_second_base_value F c v hv hx hg) (valN_var _ _ _ _ _ (hv "my")))
   unfold eventWidth
   rw [t_cBands]

@@ -143,7 +143,7 @@ theorem source_low_eq_remainder (F : Nat) (c : Ctx) (D cl md x0 : Nat)
     (valN_var _ _ _ _ _ hD) (valN_var _ _ _ _ _ hclv)
     (valN_var _ _ _ _ _ hmdv) (valN_var _ _ _ _ _ hxv) hcl
   have hm := valN_mod gDefs (2 * (D - cl) + F + 6) c _ _ _ (2 ^ cl) h
-    (valN_pow _ _ _ _ _ 2 cl (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hclv))
+    (valN_pow _ _ _ _ _ 2 cl (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hclv))
     (Nat.two_pow_pos cl)
   simpa only [loop_low_eq_remainder D cl md x0 hcl hmd0 hmd hx] using hm
 

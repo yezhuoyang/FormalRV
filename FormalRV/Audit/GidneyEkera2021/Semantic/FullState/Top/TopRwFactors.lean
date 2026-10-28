@@ -80,8 +80,8 @@ theorem sum_valueD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) (F 
   have hm : SExpr.evalF de F cx (.var "m") = (m : ℂ) := by
     simp [evalF_var_any, cx, Ctx.lookupVar]
   unfold sumBody
-  exact valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ hd (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) hm)) (valN_lit _ _ _ _))
+  exact evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ hd (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) hm)) (evalF_lit_any _ _ _ _))
 
 /-- the factor expressions on the factor sum `s` -/
 theorem factor_valueD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) (F : Nat) (high : Bool)
@@ -107,17 +107,17 @@ theorem factor_valueD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) 
   have hsq : SExpr.evalF de (F + 1) cx (discriminantN nn) =
       (Nat.sqrt (s * s - 4 * N) : ℂ) := by
     rw [discriminantN, evalF_isqrt_any,
-      valN_toN (valN_sub _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hd hd)
-        (valN_mul _ _ _ _ _ 4 N (valN_lit _ _ _ _) hn) hdisc)]
+      valN_toN (valN_sub _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hd hd)
+        (evalF_mul_nat _ _ _ _ _ 4 N (evalF_lit_any _ _ _ _) hn) hdisc)]
   have hsd : Nat.sqrt (s * s - 4 * N) ≤ s := by
     have h1 := Nat.sqrt_le (s * s - 4 * N)
     have h2 := Nat.sub_le (s * s) (4 * N)
     nlinarith
   cases high
   · exact valN_fdiv _ _ _ _ _ _ 2
-      (valN_sub _ _ _ _ _ _ _ hd hsq hsd) (valN_lit _ _ _ _) (by decide)
+      (valN_sub _ _ _ _ _ _ _ hd hsq hsd) (evalF_lit_any _ _ _ _) (by decide)
   · exact valN_fdiv _ _ _ _ _ _ 2
-      (valN_add _ _ _ _ _ _ _ hd hsq) (valN_lit _ _ _ _) (by decide)
+      (evalF_add_nat _ _ _ _ _ _ _ hd hsq) (evalF_lit_any _ _ _ _) (by decide)
 
 private theorem prime_of_clauseD (de : DefEnv) {nn : String} (hd : OffsetFactorDefs de nn) (F : Nat)
     (high : Bool) (d m N : Nat) (c : Ctx)
@@ -143,12 +143,12 @@ private theorem prime_of_clauseD (de : DefEnv) {nn : String} (hd : OffsetFactorD
   have haV : SExpr.evalF de (F + 2) ca (.var "a") = (a : ℂ) := by
     simp [ca, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   rcases h with h | h
-  · have := lt_of_holds _ _ _ _ _ _ _ haV (valN_lit _ _ _ _) h
+  · have := lt_of_holds _ _ _ _ _ _ _ haV (evalF_lit_any _ _ _ _) h
     omega
   · have := ne_of_holds _ _ _ _ _ _ _
       (valN_mod _ _ _ _ _ _ _ (factor_valueD de hd F high d m N ca hda hma hna hdisc) haV
         (by omega))
-      (valN_lit _ _ _ _) h
+      (evalF_lit_any _ _ _ _) h
     exact this (Nat.mod_eq_zero_of_dvd hadvd)
 
 /-- **The factor clauses of the offset reduction, decoded**: distinct primes `p, q` with
@@ -166,16 +166,16 @@ theorem factorization_of_fieldsD (de : DefEnv) {nn : String} (hd : OffsetFactorD
   have sv := sum_valueD de hd (F + 1) c d m hD hM
   have nv := valN_var de (F + 2) c "N" N hN
   have hd' := le_of_holds _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ 4 N (valN_lit _ _ _ _) nv) (valN_mul _ _ _ _ _ _ _ sv sv) hdc
+    (evalF_mul_nat _ _ _ _ _ 4 N (evalF_lit_any _ _ _ _) nv) (evalF_mul_nat _ _ _ _ _ _ _ sv sv) hdc
   have pv := factor_valueD de hd F false d m N c hD hM hN hd'
   have qv := factor_valueD de hd F true d m N c hD hM hN hd'
   have hp' := eq_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ pv pv) nv)
-    (valN_mul _ _ _ _ _ _ _ sv pv) hp
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ pv pv) nv)
+    (evalF_mul_nat _ _ _ _ _ _ _ sv pv) hp
   have hq' := eq_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ qv qv) nv)
-    (valN_mul _ _ _ _ _ _ _ sv qv) hq
-  have h2' := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) pv h2
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ qv qv) nv)
+    (evalF_mul_nat _ _ _ _ _ _ _ sv qv) hq
+  have h2' := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) pv h2
   have hpq' := lt_of_holds _ _ _ _ _ _ _ pv qv hpq
   have hpPrime := prime_of_clauseD de hd F false d m N c hD hM hN hd' (by omega) hpp
   have hqPrime := prime_of_clauseD de hd F true d m N c hD hM hN hd' (by omega) hqq

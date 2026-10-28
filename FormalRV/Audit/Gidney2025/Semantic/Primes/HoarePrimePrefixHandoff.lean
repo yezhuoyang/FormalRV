@@ -85,7 +85,7 @@ theorem output_accumulator_eq_next_input (F i : Nat) (c : Ctx) (v : String → N
     F + 1 by unfold prefixFuel at *; omega] at hcontrib
   have ha : cc.lookupVar "a" = (((p.2.2 + prefixAmount F c i p.2.1) % v "trunc" : Nat) : ℂ) := by
     simp [hv']
-  have hsum := valN_add gDefs (F + 1) cc (.var "a")
+  have hsum := evalF_add_nat gDefs (F + 1) cc (.var "a")
     (.app "accContrib" [.var "i", .app "resAt" [.var "i", .var "y"]]) _ _
     (valN_var _ _ _ _ _ ha) hcontrib
   have htv : cc.lookupVar "trunc" = (v "trunc" : ℂ) := by simp [hv', stepValues]
@@ -149,9 +149,9 @@ theorem output_dlog_eq_next_input (F i : Nat) (c : Ctx) (v : String → Nat)
       (termCtx (collectedCtx F c v (i + 1) α) (prefixKey F c v (i + 1) p)) inputDlog := by
   rw [dlog_labels.2, dlog_labels.1]
   have hleft := term_dlog_value F i (i + 1) c v hv T hT α p (.add (.var "i") (.lit 1)) hf
-    (fun f ↦ valN_add _ f _ _ _ i 1
+    (fun f ↦ evalF_add_nat _ f _ _ _ i 1
       (valN_var _ _ _ _ _ (by simp [term_values F i c v hv α p, stepValues]))
-      (valN_lit _ _ _ _))
+      (evalF_lit_any _ _ _ _))
   have hright := term_dlog_value F (i + 1) (i + 1) c v hv T hT α p (.var "i") hf
     (fun f ↦ valN_var _ f _ _ _
       (by simp [term_values F (i + 1) c v hv α p, stepValues]))

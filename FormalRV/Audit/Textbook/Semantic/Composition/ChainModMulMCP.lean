@@ -267,16 +267,16 @@ theorem rs_cells_assumes (G : Nat) (cc : Ctx) (bits ju jv : Nat)
   rw [rsAssumesW]
   simp only [writerCells_tensor]
   rw [cellsEq_ketE_stride shDefs G cc _ _ 0 1 bits ju
-        (wires_range2 shDefs G cc _ _ 0 bits (valN_lit _ _ _ _) (by rw [Nat.zero_add]; exact hn))
+        (wires_range2 shDefs G cc _ _ 0 bits (evalF_lit_any _ _ _ _) (by rw [Nat.zero_add]; exact hn))
         (valN_toN (valN_var _ _ _ _ _ huc)),
       cellsEq_ketE_stride shDefs G cc _ _ (3*bits+3) 1 bits jv
         (wires_range2 shDefs G cc _ _ (3*bits+3) bits
-          (valN_add _ _ _ _ _ (3*bits) 3
-            (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hn) (valN_lit _ _ _ _))
+          (evalF_add_nat _ _ _ _ _ (3*bits) 3
+            (evalF_mul_nat _ _ _ _ _ 3 bits (evalF_lit_any _ _ _ _) hn) (evalF_lit_any _ _ _ _))
           (by
             rw [show 3*bits+3+bits = 4*bits+3 from by omega]
-            exact valN_add _ _ _ _ _ (4*bits) 3
-              (valN_mul _ _ _ _ _ 4 bits (valN_lit _ _ _ _) hn) (valN_lit _ _ _ _)))
+            exact evalF_add_nat _ _ _ _ _ (4*bits) 3
+              (evalF_mul_nat _ _ _ _ _ 4 bits (evalF_lit_any _ _ _ _) hn) (evalF_lit_any _ _ _ _)))
         (valN_toN (valN_var _ _ _ _ _ hvc))]
   rfl
 
@@ -293,17 +293,17 @@ theorem rs_cells_ensures (F : Nat) (cc : Ctx) (bits ju jv : Nat)
   rw [rsEnsuresW]
   simp only [writerCells_tensor]
   rw [cellsEq_ketE_stride shDefs (F+(bits+2)) cc _ _ 0 1 bits (revN bits jv)
-        (wires_range2 shDefs _ cc _ _ 0 bits (valN_lit _ _ _ _) (by rw [Nat.zero_add]; exact hn))
+        (wires_range2 shDefs _ cc _ _ 0 bits (evalF_lit_any _ _ _ _) (by rw [Nat.zero_add]; exact hn))
         (valN_toN (sh_rev_value F cc (.var "bits") (.var "v") bits jv hn1
           (valN_var _ _ _ _ _ hvc))),
       cellsEq_ketE_stride shDefs (F+(bits+2)) cc _ _ (3*bits+3) 1 bits (revN bits ju)
         (wires_range2 shDefs _ cc _ _ (3*bits+3) bits
-          (valN_add _ _ _ _ _ (3*bits) 3
-            (valN_mul _ _ _ _ _ 3 bits (valN_lit _ _ _ _) hn) (valN_lit _ _ _ _))
+          (evalF_add_nat _ _ _ _ _ (3*bits) 3
+            (evalF_mul_nat _ _ _ _ _ 3 bits (evalF_lit_any _ _ _ _) hn) (evalF_lit_any _ _ _ _))
           (by
             rw [show 3*bits+3+bits = 4*bits+3 from by omega]
-            exact valN_add _ _ _ _ _ (4*bits) 3
-              (valN_mul _ _ _ _ _ 4 bits (valN_lit _ _ _ _) hn) (valN_lit _ _ _ _)))
+            exact evalF_add_nat _ _ _ _ _ (4*bits) 3
+              (evalF_mul_nat _ _ _ _ _ 4 bits (evalF_lit_any _ _ _ _) hn) (evalF_lit_any _ _ _ _)))
         (valN_toN (sh_rev_value F cc (.var "bits") (.var "u") bits ju hn1
           (valN_var _ _ _ _ _ huc)))]
   rfl
@@ -410,11 +410,11 @@ theorem encodeAdapter_link_in (F : Nat) (cc : Ctx) (dim bits ju : Nat)
   rw [encodeAdapter_binders] at hm
   have hu' : revN bits ju < toN (SExpr.evalF shDefs (F+(bits+2)) ccK
       (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hncK))]
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hncK))]
     exact QftInv.revN_lt bits ju
   have hv' : 0 < toN (SExpr.evalF shDefs (F+(bits+2)) (ccK.withVar "u" ((revN bits ju : Nat) : ℂ))
       (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hncK)))]
     exact Nat.two_pow_pos bits
   set cc3 := (ccK.withVar "u" ((revN bits ju : Nat) : ℂ)).withVar "v" ((0 : Nat) : ℂ) with hcc3
@@ -530,7 +530,7 @@ theorem modMulInPlace_link_shifted (F : Nat) (cc : Ctx) (dim bits N a ainv ju : 
     (valN_toN (valN_var shDefs F cc3 "u" ju huc3)) hnc3 hb1
   have hEc := mm0_cells F cc3 bits ((a * ju) % N) _
     (valN_toN (valN_mod _ _ _ _ _ (a*ju) N
-      (valN_mul _ _ _ _ _ a ju (valN_var _ _ _ _ _ hac3) (valN_var _ _ _ _ _ huc3))
+      (evalF_mul_nat _ _ _ _ _ a ju (valN_var _ _ _ _ _ hac3) (valN_var _ _ _ _ _ huc3))
       (valN_var _ _ _ _ _ hNc3) hN0)) hnc3 hb1
   rw [hEc] at hm'
   have hm'' := hm' (mmCells_dim bits 0 ((a * ju) % N) dim (by omega))
@@ -606,11 +606,11 @@ theorem encodeAdapter_link_out (F : Nat) (cc : Ctx) (dim bits x : Nat)
   rw [encodeAdapter_binders] at hm
   have hu' : 0 < toN (SExpr.evalF shDefs (F+(bits+2)) ccK
       (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hncK))]
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hncK))]
     exact Nat.two_pow_pos bits
   have hv' : x < toN (SExpr.evalF shDefs (F+(bits+2)) (ccK.withVar "u" ((0 : Nat) : ℂ))
       (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hncK)))]
     exact hx
   set cc3 := (ccK.withVar "u" ((0 : Nat) : ℂ)).withVar "v" ((x : Nat) : ℂ) with hcc3
@@ -714,7 +714,7 @@ theorem modMulMCP_from_chain_pieces (F : Nat) (c : Ctx) (dim bits N a ainv : Nat
   have hens : SExpr.evalF shDefs (F+(bits+1)) cc
       (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N")) = (((a * ju) % N : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ (a*ju) N
-      (valN_mul _ _ _ _ _ a ju (valN_var _ _ _ _ _ hac') (valN_var _ _ _ _ _ huc'))
+      (evalF_mul_nat _ _ _ _ _ a ju (valN_var _ _ _ _ _ hac') (valN_var _ _ _ _ _ huc'))
       (valN_var _ _ _ _ _ hNc') hN0
   show (∀ p ∈ writerCells shDefs (F+(bits+2)) cc (mcpWv (.var "u")), p.1 < dim)
     ∧ Consistent (writerCells shDefs (F+(bits+2)) cc (mcpWv (.var "u")))
@@ -775,7 +775,7 @@ theorem modMulMCP_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
     specTriple shModMulMCPReq shDefs (F+(bits+2)) c dim Cm := by
   have hwtI : Gate.WellTyped dim (gateShift (0 + bits)
       (modmult_inplace_candidate bits N a ainv)) := by
-    rw [gateShift_eq_shift, Nat.zero_add]
+    rw [FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift, Nat.zero_add]
     refine Gate.WellTyped.mono (dim := bits + (3*bits+3)) ?_ (by omega)
     exact Gate.shift_wellTyped
       (modmult_inplace_candidate_wellTyped_tight bits N a ainv (3*bits+3) hb1 (le_refl _))
@@ -813,7 +813,7 @@ theorem modMulMCP_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
   have h2 := IsPairChannel.ofStraightLine dim hd _
     (modMulInPlace_straightLine bits N a ainv G env) venv (0 + bits) _
     (modMulInPlace_toGate bits N a ainv G env venv) hwtI e' he'
-  rw [gateShift_eq_shift, Nat.zero_add] at h2
+  rw [FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift, Nat.zero_add] at h2
   exact modMulMCP_from_chain_pieces F c dim bits N a ainv hnc hNc hac hb1 hN0 h2N hinv0 hle hinv
     hdim hnp e' h2
 

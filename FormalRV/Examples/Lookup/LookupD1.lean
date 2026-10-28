@@ -227,25 +227,25 @@ theorem lkup_requires_holds_at_the_point :
   have hcw : SExpr.evalF lkDefs 64 ctxL (SExpr.var "ctlW") = ((4:Nat):ℂ) := valN_var _ _ _ _ _ rfl
   have hdim : SExpr.evalF lkDefs 64 ctxL (SExpr.var "dim") = ((6:Nat):ℂ) := valN_var _ _ _ _ _ rfl
   have h2d : toN (SExpr.evalF lkDefs 64 ctxL ((SExpr.lit 2).pow (SExpr.var "d"))) = 2 :=
-    valN_toN (valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) hd)
+    valN_toN (valN_pow _ _ _ _ _ 2 1 (evalF_lit_any _ _ _ _) hd)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hd (by omega)
-  · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hW (by omega)
-  · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hps (by omega)
+  · exact holds_le _ _ _ _ _ 1 1 (evalF_lit_any _ _ _ _) hd (by omega)
+  · exact holds_le _ _ _ _ _ 1 2 (evalF_lit_any _ _ _ _) hW (by omega)
+  · exact holds_le _ _ _ _ _ 1 1 (evalF_lit_any _ _ _ _) hps (by omega)
   · -- THE TABLE CLAUSE, AT A NON-CONSTANT TABLE: `T[k] = k + 1 < 4` for `k < 2`.
     intro k hk
     rw [h2d] at hk
     refine holds_lt _ _ _ _ _ (k + 1) 4 ?_ ?_ (by omega)
     · rw [valN_idx lkDefs 64 _ "T" (SExpr.var "k") k (valN_var _ _ _ _ _ rfl)]
       rfl
-    · exact valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)
-  · exact holds_le _ _ _ _ _ 1 1 (valN_add _ _ _ _ _ 0 1 hab hd) hanc (by omega)
-  · exact holds_le _ _ _ _ _ 2 2 (valN_add _ _ _ _ _ 1 1 hanc hd) hpb (by omega)
+    · exact valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)
+  · exact holds_le _ _ _ _ _ 1 1 (evalF_add_nat _ _ _ _ _ 0 1 hab hd) hanc (by omega)
+  · exact holds_le _ _ _ _ _ 2 2 (evalF_add_nat _ _ _ _ _ 1 1 hanc hd) hpb (by omega)
   · exact holds_le _ _ _ _ _ 4 4
-      (valN_add _ _ _ _ _ 2 2 hpb (valN_mul _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
+      (evalF_add_nat _ _ _ _ _ 2 2 hpb (evalF_mul_nat _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 4 6 hcw hdim (by omega)
   · exact holds_le _ _ _ _ _ 6 6
-      (valN_add _ _ _ _ _ 4 2 hcw (valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) hd)) hdim (by omega)
+      (evalF_add_nat _ _ _ _ _ 4 2 hcw (valN_pow _ _ _ _ _ 2 1 (evalF_lit_any _ _ _ _) hd)) hdim (by omega)
 
 /-- ✅ **THE REPAIRED CONJUNCT (`da4f6f63`) IS EXACTLY WHAT SEPARATES THE RECORD BAND.**
     At this point `ctlW + 2^d = 6 = dim`, the elaborated circuit's ONE record slot is wire `5`,

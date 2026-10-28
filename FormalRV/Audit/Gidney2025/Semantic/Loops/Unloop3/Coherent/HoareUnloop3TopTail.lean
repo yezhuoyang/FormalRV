@@ -87,7 +87,7 @@ theorem mz_pair (F : Nat) (v : String → Nat) (h : TopLayout v) (f g : Nat → 
     have hx : cc.lookupVar "x" = ((0 : Nat) : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
     have hr := HoareMzFramedRow.requires_of_geometry gDefs F V cc hcc G
     have hBA := hB 0 (by
-      rw [valN_toN (valN_pow gDefs F (mzCtx v) _ _ 2 (V "W") (valN_lit _ _ _ _)
+      rw [valN_toN (valN_pow gDefs F (mzCtx v) _ _ 2 (V "W") (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (hvm "W" (by simp [HoareReadoutContracts.names]))))]
       exact Nat.two_pow_pos _) a hr
     have hvIn : vIn a = ∑ z ∈ Finset.range (2 ^ V "dim"), a z • f_to_vec (V "dim") (lin V 0 z) := by

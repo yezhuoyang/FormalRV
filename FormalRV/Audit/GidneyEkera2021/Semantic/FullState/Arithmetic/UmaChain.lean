@@ -323,11 +323,11 @@ theorem chain_requires_of (F : Nat) (c : Ctx) {dim n accBase addBase : Nat}
     (h : ChainCtx c dim n accBase addBase) (L : Layout dim n accBase addBase) :
     SProp'.holds newDefs F c newChain.requires := by
   rw [chain_requires]
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.n) L.positive,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc)
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n) L.positive,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc)
       (valN_var _ _ _ _ _ h.n)) (valN_var _ _ _ _ _ h.add) L.sep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (valN_lit _ _ _ _))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ h.dim) L.fits⟩
 
 /-- **`relocUmaChainRev` FROM THE UMA ROW.** -/

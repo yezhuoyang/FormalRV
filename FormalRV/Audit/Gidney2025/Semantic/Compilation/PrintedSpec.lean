@@ -171,7 +171,7 @@ theorem gradBound_ge (de : DefEnv) (fuel : Nat) (c : Ctx) (g : Nat)
     ((List.range g).map (fun i ↦ w (g - (i + 1) + 1))).sum ≤
       (SExpr.evalF de fuel c gradBound).re := by
   refine evalF_sum_re_ge _ _ _ _ _ _ g _
-    (by rw [evalF_var_any, hg]; exact FormalRV.QParamSpec.BasisRail.toN_cast g) ?_
+    (by rw [evalF_var_any, hg]; exact toN_natCast g) ?_
   intro i _
   set ci := c.withVar "rv_i" ((i : ℕ) : ℂ)
   have hi : ci.lookupVar "rv_i" = ((i : ℕ) : ℂ) := by simp [ci, lookupVar_withVar]
@@ -188,7 +188,7 @@ theorem gradBound_ge (de : DefEnv) (fuel : Nat) (c : Ctx) (g : Nat)
         (evalF_sub_nat _ _ _ _ _ _ _ hle (by rw [evalF_var_any, hgi]) hi1)
         (by rw [evalF_lit_any])
     · exfalso; omega
-  rw [evalF_idx_any, hidx, FormalRV.QParamSpec.BasisRail.toN_cast, lookupArr_withVar]
+  rw [evalF_idx_any, hidx, toN_natCast, lookupArr_withVar]
   exact hsyn _
 
 /-! ## The outcome records are data -/

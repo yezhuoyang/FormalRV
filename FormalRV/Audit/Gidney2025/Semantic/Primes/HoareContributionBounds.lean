@@ -37,7 +37,7 @@ theorem mtrunc_app_value (F : Nat) (c : Ctx) (N T : SExpr) (n t : Nat)
     { c with vars := [("nMod", (n : ℂ)), ("tSh", (t : ℂ))] ++ c.vars }
     (.var "nMod") (.pow (.lit 2) (.var "tSh")) n (2 ^ t)
     (valN_var _ _ _ _ _ rfl)
-    (valN_pow _ _ _ _ _ 2 t (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos t)
+    (valN_pow _ _ _ _ _ 2 t (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos t)
 
 /-- Expose the modulus value for the exact lookup recurrence bridge. -/
 theorem lookup_modulus_value (F : Nat) (c : Ctx) (n t : Nat)

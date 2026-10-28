@@ -118,7 +118,7 @@ theorem phaseGuard_values (de : DefEnv)
   have hpow (cx : Ctx) (hx : cx.lookupVar "w" = (w : ℂ)) :
       SExpr.evalF de (F + 4) cx (.pow (.lit 2) (.app "halfLo" [.var "w"])) =
         ((2 ^ (w / 2) : Nat) : ℂ) := by
-    apply valN_pow _ _ _ _ _ 2 (w / 2) (valN_lit _ _ _ _)
+    apply valN_pow _ _ _ _ _ 2 (w / 2) (evalF_lit_any _ _ _ _)
     rw [← heval (F + 4) _ hhalfCalls cx]
     exact ResourceProof.halfLo_value (F + 3) cx (.var "w") w
       (valN_var _ _ _ _ _ hx)
@@ -152,11 +152,11 @@ theorem phaseGuard_values (de : DefEnv)
   · simp [CallsWithin, SExpr.appsOf]
   · simp [CallsWithin, SExpr.appsOf]
   · unfold phaseOffset
-    exact valN_add _ _ _ _ _ _ lo
-      (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ tOff _ (valN_var _ _ _ _ _ htil)
-          (valN_mul _ _ _ _ _ W _ (valN_var _ _ _ _ _ hWil) (hpow cil hwil)))
-        (valN_mul _ _ _ _ _ i _ (valN_var _ _ _ _ _ hiil) (hpow cil hwil)))
+    exact evalF_add_nat _ _ _ _ _ _ lo
+      (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ tOff _ (valN_var _ _ _ _ _ htil)
+          (evalF_mul_nat _ _ _ _ _ W _ (valN_var _ _ _ _ _ hWil) (hpow cil hwil)))
+        (evalF_mul_nat _ _ _ _ _ i _ (valN_var _ _ _ _ _ hiil) (hpow cil hwil)))
       (valN_var _ _ _ _ _ hlil)
   · exact valN_var _ _ _ _ _ hwil
   · exact valN_var _ _ _ _ _ htil

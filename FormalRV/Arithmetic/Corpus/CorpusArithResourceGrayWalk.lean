@@ -48,7 +48,7 @@ namespace FormalRV.QParamSpec.CorpusArithResourceGrayWalk
 
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookup (ulG ulD)
 open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter
-  (v_mi_gen ul_popc_lookup ul_bit_lookup list_range_map_sum)
+  (v_mi_gen ul_popc_lookup ul_bit_lookup)
 open FormalRV.QParamSpec.CostSelfRec
   (scale cost_selfrec_binary_leafsum_fueled sum_range_two_mul_split)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
@@ -310,7 +310,6 @@ theorem ulGrayWalk_cost (hG : gwHas G) (TVa : Nat → Nat)
 Five keys, all constrained: `rot`/`meas` are `0` and there is no `ops`/`qubits` line at all, so
 unlike most rows in this campaign NOTHING here dispatches to `True`. -/
 
-open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popc_value_gen)
 
 qparmspec_def rGW from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulGrayWalk"
@@ -340,10 +339,10 @@ theorem ulGrayWalk_resource_is_not_empty : rGW.resource ≠ [] := by
     because `1 ≤ 2^d`, which is `Nat.one_le_two_pow` and not an assumption of the row. -/
 theorem v_gw1 (F : Nat) (c : Ctx) (D mlt : Nat) (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) :
     SExpr.evalF ulD F c (SExpr.mul (SExpr.lit mlt) gw1) = (((mlt * (2^D - 1) : Nat)) : ℂ) :=
-  valN_mul ulD F c _ _ mlt (2^D - 1) (valN_lit _ _ _ _)
+  evalF_mul_nat ulD F c _ _ mlt (2^D - 1) (evalF_lit_any _ _ _ _)
     (valN_sub ulD F c _ _ (2^D) 1
-      (valN_pow ulD F c _ _ 2 D (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+      (valN_pow ulD F c _ _ 2 D (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 /-- the leaf Σ as a value.  The index is `tOff + vPrefix + k·2^i` — THREE variables and the
     binder — so this is where the row's `i` and `vPrefix` actually enter the number. -/
@@ -356,7 +355,7 @@ theorem v_gwSum (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
         (SExpr.sum "k" (SExpr.pow (SExpr.lit 2) (SExpr.var "d")) gwLeafE)
       = (((∑ k ∈ Finset.range (2^D), popcN (TVa (TOv + Vv + k * 2^Iv)) WDv : Nat)) : ℂ) := by
   have hbd : toN (SExpr.evalF ulD (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "d"))) = 2^D :=
-    valN_toN (valN_pow ulD (F+2) c _ _ 2 D (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
+    valN_toN (valN_pow ulD (F+2) c _ _ 2 D (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
   have hpt : ∀ j, j < 2^D →
       SExpr.evalF ulD (F+2) (c.withVar "k" ((j : ℕ) : ℂ)) gwLeafE
         = (((popcN (TVa (TOv + Vv + j * 2^Iv)) WDv : Nat)) : ℂ) := by
@@ -376,15 +375,15 @@ theorem v_gwSum (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
           (SExpr.mul (SExpr.var "k") (SExpr.pow (SExpr.lit 2) (SExpr.var "i")))))
         = (((TVa (TOv + Vv + j * 2^Iv) : Nat)) : ℂ) := by
       rw [evalF_idx_any,
-        valN_toN (valN_add ulD (F+1) _ _ _ (TOv + Vv) (j * 2^Iv)
-          (valN_add ulD (F+1) _ _ _ TOv Vv (valN_var _ _ _ _ _ hto') (valN_var _ _ _ _ _ hv'))
-          (valN_mul ulD (F+1) _ _ _ j (2^Iv) (valN_var _ _ _ _ _ hk')
-            (valN_pow ulD (F+1) _ _ _ 2 Iv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi'))))]
+        valN_toN (evalF_add_nat ulD (F+1) _ _ _ (TOv + Vv) (j * 2^Iv)
+          (evalF_add_nat ulD (F+1) _ _ _ TOv Vv (valN_var _ _ _ _ _ hto') (valN_var _ _ _ _ _ hv'))
+          (evalF_mul_nat ulD (F+1) _ _ _ j (2^Iv) (valN_var _ _ _ _ _ hk')
+            (valN_pow ulD (F+1) _ _ _ 2 Iv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hi'))))]
       simpa [Ctx.withVar] using hTc (TOv + Vv + j * 2^Iv)
     exact popc_value_gen ulD ul_popc_lookup ul_bit_lookup F _ _ _ WDv _
       (valN_var _ _ _ _ _ hw') hidx
   rw [evalF_sum_nat ulD (F+2) c "k" _ _ (2^D)
-        (fun j => popcN (TVa (TOv + Vv + j * 2^Iv)) WDv) hbd hpt, list_range_map_sum]
+        (fun j => popcN (TVa (TOv + Vv + j * 2^Iv)) WDv) hbd hpt, sum_map_range_eq_finset_sum]
 
 /-- **THE COLUMN.** -/
 theorem ulGrayWalk_specCostOK (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa : Nat → Nat)
@@ -406,7 +405,7 @@ theorem ulGrayWalk_specCostOK (F : Nat) (c : Ctx) (D WDv TOv Vv Iv : Nat) (TVa :
   · exact toI_of_natCast_eq
       (m := 3 * (2^D - 1)
               + (∑ k ∈ Finset.range (2^D), popcN (TVa (TOv + Vv + k * 2^Iv)) WDv))
-      (valN_add ulD (F+2) c _ _ (3 * (2^D - 1)) _ (v_gw1 (F+2) c D 3 hd)
+      (evalF_add_nat ulD (F+2) c _ _ (3 * (2^D - 1)) _ (v_gw1 (F+2) c D 3 hd)
         (v_gwSum F c D WDv TOv Vv Iv TVa hd hw hto hv hi hTc))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -533,7 +532,7 @@ theorem v_grSum_gen (de : DefEnv)
         (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) grLeafE)
       = (((∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv : Nat)) : ℂ) := by
   have hbd : toN (SExpr.evalF de (F+2) c (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) = 2^Wv :=
-    valN_toN (valN_pow de (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+    valN_toN (valN_pow de (F+2) c _ _ 2 Wv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
   have hpt : ∀ j, j < 2^Wv →
       SExpr.evalF de (F+2) (c.withVar "v" ((j : ℕ) : ℂ)) grLeafE
         = (((popcN (TVa (TOv + j)) WDv : Nat)) : ℂ) := by
@@ -545,7 +544,7 @@ theorem v_grSum_gen (de : DefEnv)
       (by simp [Ctx.withVar, Ctx.lookupVar])
       (by simpa [Ctx.withVar] using hTc (TOv + j))
   rw [evalF_sum_nat de (F+2) c "v" _ _ (2^Wv)
-        (fun j => popcN (TVa (TOv + j)) WDv) hbd hpt, list_range_map_sum]
+        (fun j => popcN (TVa (TOv + j)) WDv) hbd hpt, sum_map_range_eq_finset_sum]
 
 /-- the `ulD` instance — this row's own column reads unchanged. -/
 theorem v_grSum (F : Nat) (c : Ctx) (Wv WDv TOv : Nat) (TVa : Nat → Nat)
@@ -571,22 +570,22 @@ theorem ulGrayRead_specCostOK (F : Nat) (c : Ctx) (Wv WDv TOv : Nat) (TVa : Nat 
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 2 * (2^Wv - 1))
-      (valN_mul ulD (F+2) c _ _ 2 (2^Wv - 1) (valN_lit _ _ _ _)
+      (evalF_mul_nat ulD (F+2) c _ _ 2 (2^Wv - 1) (evalF_lit_any _ _ _ _)
         (valN_sub ulD (F+2) c _ _ (2^Wv) 1
-          (valN_pow ulD (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
-          (valN_lit _ _ _ _) Nat.one_le_two_pow))
+          (valN_pow ulD (F+2) c _ _ 2 Wv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
+          (evalF_lit_any _ _ _ _) Nat.one_le_two_pow))
   · exact toI_of_natCast_eq (m := 14 * (2^Wv - 1))
-      (valN_mul ulD (F+2) c _ _ 14 (2^Wv - 1) (valN_lit _ _ _ _)
+      (evalF_mul_nat ulD (F+2) c _ _ 14 (2^Wv - 1) (evalF_lit_any _ _ _ _)
         (valN_sub ulD (F+2) c _ _ (2^Wv) 1
-          (valN_pow ulD (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
-          (valN_lit _ _ _ _) Nat.one_le_two_pow))
+          (valN_pow ulD (F+2) c _ _ 2 Wv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
+          (evalF_lit_any _ _ _ _) Nat.one_le_two_pow))
   · exact toI_of_natCast_eq
       (m := 3 * (2^Wv - 1) + (∑ v ∈ Finset.range (2^Wv), popcN (TVa (TOv + v)) WDv))
-      (valN_add ulD (F+2) c _ _ (3 * (2^Wv - 1)) _
-        (valN_mul ulD (F+2) c _ _ 3 (2^Wv - 1) (valN_lit _ _ _ _)
+      (evalF_add_nat ulD (F+2) c _ _ (3 * (2^Wv - 1)) _
+        (evalF_mul_nat ulD (F+2) c _ _ 3 (2^Wv - 1) (evalF_lit_any _ _ _ _)
           (valN_sub ulD (F+2) c _ _ (2^Wv) 1
-            (valN_pow ulD (F+2) c _ _ 2 Wv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
-            (valN_lit _ _ _ _) Nat.one_le_two_pow))
+            (valN_pow ulD (F+2) c _ _ 2 Wv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
+            (evalF_lit_any _ _ _ _) Nat.one_le_two_pow))
         (v_grSum F c Wv WDv TOv TVa hw hwd hto hTc))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)

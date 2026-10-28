@@ -750,10 +750,10 @@ theorem law_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     simpa [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have va (f : Nat) : SExpr.evalF gDefs f cc (.var "addr") = (addr : ℂ) := by
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
-  have vw (f : Nat) := valN_add gDefs f cc _ _ (v "f") 1 (vv f "f" (by decide))
-    (valN_lit _ _ _ _)
+  have vw (f : Nat) := evalF_add_nat gDefs f cc _ _ (v "f") 1 (vv f "f" (by decide))
+    (evalF_lit_any _ _ _ _)
   have he := hlaw addr (by
-    rw [valN_toN (valN_pow gDefs (fuel F v) c _ _ 2 (v "w4") (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow gDefs (fuel F v) c _ _ 2 (v "w4") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv "w4")))]
     exact ha)
   have hl := AnfFold.lookupVal_value_at tanf (v "w4") (v "f" + 1) (v "tOff") addr
@@ -782,10 +782,10 @@ theorem law_numeric (F : Nat) (c : Ctx) (v : String → Nat)
     have : 2 ^ v "f" ≤ 2 ^ (v "f" + 1) := Nat.pow_le_pow_right (by decide) (Nat.le_succ _)
     omega
   have hr' := valN_mod gDefs (fuel F v) cc _ _ _ _
-    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "f" + 1) (valN_lit _ _ _ _) (vw _))
+    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "f" + 1) (evalF_lit_any _ _ _ _) (vw _))
       (valN_mod _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "trunc" (by decide)) hi hsub1)
         (vv _ "trunc" (by decide)) hp) hsub2)
-    (valN_pow _ _ _ _ _ 2 (v "f" + 1) (valN_lit _ _ _ _) (vw _)) (Nat.two_pow_pos _)
+    (valN_pow _ _ _ _ _ 2 (v "f" + 1) (evalF_lit_any _ _ _ _) (vw _)) (Nat.two_pow_pos _)
   change toI (SExpr.evalF gDefs (fuel F v) cc _) = toI (SExpr.evalF gDefs (fuel F v) cc _) at he
   rw [hl, hr', toI_natCast, toI_natCast] at he
   exact_mod_cast he

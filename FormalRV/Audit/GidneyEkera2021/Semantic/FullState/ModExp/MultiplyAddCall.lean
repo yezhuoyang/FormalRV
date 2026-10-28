@@ -131,8 +131,8 @@ abbrev offBinds (m pass nW tSize : Nat) : List (String × Nat) :=
 theorem maO_value {m pass nW tSize k : Nat} (cc : Ctx) (h : Binds cc (offBinds m pass nW tSize))
     (hk : cc.lookupVar "k" = (k : ℂ)) (de : DefEnv) (fu : Nat) :
     SExpr.evalF de fu cc maOE = ((((2 * m + pass) * nW + k) * tSize : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (h.get "m" m)))
+  evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (h.get "m" m)))
     (valN_var _ _ _ _ _ (h.get "pass" pass))) (valN_var _ _ _ _ _ (h.get "numWinMul" nW)))
     (valN_var _ _ _ _ _ hk)) (valN_var _ _ _ _ _ (h.get "tSize" tSize))
 

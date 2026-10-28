@@ -76,8 +76,8 @@ theorem strided_geom (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     StridedGeom dim n cB cS tB tS := by
   obtain ⟨h1, h2, hfit, hsep⟩ := hr
   have vn := valN_var newDefs F c _ _ (hc.get nN n)
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS)) h1,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get tSN tS)) h2,
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS)) h1,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get tSN tS)) h2,
     fun i hin ↦ ?_, fun i j hin hjn ↦ ?_⟩
   · obtain ⟨e1, e2⟩ := hfit i (by rw [valN_toN vn]; exact hin)
     have hci := hc.bind "i" hi (i : ℂ)
@@ -103,8 +103,8 @@ theorem strided_req (F : Nat) (c : Ctx) {nN cSN cBN tSN tBN : String}
     (G : StridedGeom dim n cB cS tB tS) :
     SProp'.holds newDefs F c (stridedReq nN cSN cBN tSN tBN) := by
   have vn := valN_var newDefs F c _ _ (hc.get nN n)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS)) G.cS_pos,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get tSN tS)) G.tS_pos,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get cSN cS)) G.cS_pos,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get tSN tS)) G.tS_pos,
     fun i hin ↦ ?_, fun i hin j hjn ↦ ?_⟩
   · rw [valN_toN vn] at hin
     have hci := hc.bind "i" hi (i : ℂ)
@@ -133,9 +133,9 @@ theorem cx_gate_bits (c t w q : Nat) :
   by_cases hq : q = t
   · subst hq
     rw [FormalRV.Framework.update_eq]
-    cases hc : w.testBit c <;> simp [xor_pow_bit]
+    cases hc : w.testBit c <;> simp [testBit_flip]
   · rw [FormalRV.Framework.update_neq _ _ _ _ hq]
-    cases hc : w.testBit c <;> simp [xor_pow_bit, Ne.symm hq]
+    cases hc : w.testBit c <;> simp [testBit_flip, Ne.symm hq]
 
 /-- trip `k` of the cascade, as a word map -/
 def ccStep (cB cS tB tS k w : Nat) : Nat :=
@@ -216,7 +216,7 @@ theorem cc_fold_hit {n cB cS tB tS : Nat}
     cases hz : z.testBit (cB + cS * m)
     · rw [if_neg Bool.false_ne_true, Bool.and_false, Bool.xor_false]
       exact ih (by omega) q
-    · rw [if_pos rfl, xor_pow_bit, ih (by omega) q, Bool.and_true,
+    · rw [if_pos rfl, testBit_flip, ih (by omega) q, Bool.and_true,
         show decide (tB + tS * m = q) = decide (q = tB + tS * m) from decide_eq_decide.mpr eq_comm,
         Bool.xor_assoc]
 

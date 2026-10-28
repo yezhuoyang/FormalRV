@@ -75,7 +75,7 @@ theorem basisKet_cells (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e :
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hE : SExpr.evalF de fuel c E = (e : ℂ)) :
     writerCells de fuel c (.ketE E (.range .q (.lit 0) (.var "dim"))) = allCells dim e := by
   rw [cellsEq_ketE_stride de fuel c E _ 0 1 dim e
-    (by rw [wires_range_q de fuel c _ _ 0 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd),
+    (by rw [wires_range_q de fuel c _ _ 0 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd),
       Nat.sub_zero]) (valN_toN hE)]
   simp [allCells]
 
@@ -163,7 +163,7 @@ theorem basis_holds_iff (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e 
 theorem pow_dim_value (de : DefEnv) (fuel dim : Nat) (c : Ctx)
     (hd : c.lookupVar "dim" = (dim : ℂ)) :
     toN (SExpr.evalF de fuel c ((SExpr.lit 2).pow (.var "dim"))) = 2 ^ dim :=
-  valN_toN (valN_pow de fuel c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
+  valN_toN (valN_pow de fuel c _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
 
 /-- A proved word action is the parsed basis row. -/
 theorem block_of_basisAction (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ctx)

@@ -103,12 +103,12 @@ theorem rw_output_cells (F : Nat) (c : Ctx) (v : String → Nat)
   unfold rwOutputWriter
   rw [writerCells_tensor, writerCells_tensor]
   rw [zero_range_cells _ _ c _ _ _ _ (x _ "expWire")
-      (valN_add _ _ _ _ _ _ _ (x _ "expWire") (valN_mul _ _ _ _ _ _ _ (x _ "numMults")
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "expWire") (evalF_mul_nat _ _ _ _ _ _ _ (x _ "numMults")
         (x _ "wExp"))),
     zero_range_cells _ _ c _ _ _ _ (x _ "addrZone")
-      (valN_add _ _ _ _ _ _ _ (x _ "addrZone") hzs),
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "addrZone") hzs),
     zero_range_cells _ _ c _ _ _ _ (x _ "outBase")
-      (valN_add _ _ _ _ _ _ _ (x _ "outBase") how)]
+      (evalF_add_nat _ _ _ _ _ _ _ (x _ "outBase") how)]
   simp only [rwZc, List.append_assoc]
 
 /-- two adjacent zero bands are one band -/

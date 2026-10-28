@@ -11,6 +11,8 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
 import FormalRV.QParamSpec.QParam.QParamBridge
 -- the `|−⟩` state `minusAt` and its kickback lemmas, which §12.5 builds on.
 import FormalRV.QParamSpec.Basis.MinusKickback
+import FormalRV.QParamSpec.Basis.CostAlgebra
+import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 
 /-!
 # Deutsch–Jozsa as a `GadgetSpec`
@@ -1198,12 +1200,6 @@ theorem dj_lowers_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
 below is a statement about all widths.  Everything here is `CostExpr` arithmetic; nothing in this
 section mentions the semantics, which is the norm rule 4 made structural. -/
 
-/-- `+` on `Cost` is componentwise — the `Add` instance wraps `Cost.add`, which `simp` will not
-    unfold through `HAdd`.  One lemma, used by every sum below. -/
-theorem cost_add_eq (a b : Cost) :
-    a + b = { t := a.t + b.t, toff := a.toff + b.toff, cliff := a.cliff + b.cliff,
-              rot := a.rot + b.rot, meas := a.meas + b.meas } := rfl
-
 /-- A `CostExpr.sum` of a CONSTANT is that constant repeated — the shape all three of DJ's loops
     have (the oracle's is a constant under an `iteE`, handled next). -/
 theorem costSum_const (v : String) (lo hi : GExpr) (c : Cost) (env : VarEnv) (aenv : ArrEnv) :
@@ -1224,7 +1220,7 @@ theorem foldl_const_cliff (c : Cost) :
       intro a
       rw [List.foldl_cons, ih]
       cases a
-      simp [cost_add_eq, Nat.succ_mul]
+      simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Nat.succ_mul]
       omega
 
 /-- **The oracle loop: a constant under a compile-time branch sums to the POPULATION COUNT.**
@@ -1248,9 +1244,9 @@ theorem foldl_guard_cost (f : Nat -> Bool) (c : Cost) :
       obtain ⟨t0, tf, cl, ro, me⟩ := acc
       rw [List.foldl_cons, ih]
       by_cases hb : f k
-      · simp [cost_add_eq, hb, List.filter_cons, Nat.succ_mul]
+      · simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, hb, List.filter_cons, Nat.succ_mul]
         omega
-      · simp [cost_add_eq, hb, List.filter_cons]
+      · simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, hb, List.filter_cons]
 
 /-- `popCountBelow` IS the length of the filtered range — the bridge from §6's definition to the
     shape `foldl_guard_cost` produces. -/
@@ -1282,12 +1278,12 @@ theorem dj_R_holds : ∃ ce : CostExpr,
   refine ⟨_, rfl, ?_⟩
   intro env aenv
   show (CostExpr.eval env aenv _) = _
-  -- THREE SEPARATE PASSES, AND THE ORDER IS FORCED.  `cost_add_eq` distributes `+` into
+  -- THREE SEPARATE PASSES, AND THE ORDER IS FORCED.  `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq` distributes `+` into
   -- components, so it must NOT run until the folds have been rewritten at `Cost` level — that is
   -- why it is not a `@[simp]` lemma.
   simp only [CostExpr.eval]
   simp only [foldl_const_cliff, foldl_guard_cost]
-  simp [cost_add_eq, List.length_range, djCost, djN, djA, FormalRV.QParamSpec.Programs.v,
+  simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, List.length_range, djCost, djN, djA, FormalRV.QParamSpec.Programs.v,
     FormalRV.QParamSpec.Programs.n0, FormalRV.QParamSpec.Oracles.v, FormalRV.QParamSpec.Oracles.n0, GPred.subst, FormalRV.Symbolic.NExpr.subst,
     GPred.eval, nexpr_eval, Nat.sub_zero, Nat.zero_add, popCountBelow_eq_filter_length,
     Cost.mk.injEq]
@@ -1305,7 +1301,6 @@ theorem dj_R_holds : ∃ ce : CostExpr,
 #verify_clean FormalRV.Examples.DJ.Spec.djOracle_elab_lowers
 #verify_clean FormalRV.Examples.DJ.Spec.recordBand_elab_lowers
 #verify_clean FormalRV.Examples.DJ.Spec.dj_lowers_holds
-#verify_clean FormalRV.Examples.DJ.Spec.cost_add_eq
 #verify_clean FormalRV.Examples.DJ.Spec.costSum_const
 #verify_clean FormalRV.Examples.DJ.Spec.foldl_const_cliff
 #verify_clean FormalRV.Examples.DJ.Spec.foldl_guard_cost
@@ -2039,17 +2034,6 @@ theorem xprod_minusAt (dim a c : Nat) : ∀ n, (∀ k, k < n → k < dim ∧ k �
 
 /-! ## §5. The joint readout BAND -/
 
-/-- The lowered `Circ.mzInto i r` cell: measure `i` INTO slot `r`, then reset `i` under `r`. -/
--- THE CELL LOST ITS COPY.  It was
---   `meas i cskip cskip ⨾ meas i (CNOT i r ⨾ X i) cskip`
--- — a bare collapse of qubit `i`, then a RE-MEASUREMENT of the same wire guarding a `CNOT` that
--- copied the outcome onto record wire `r`.  The lowering now honours `measure`'s record index, so
--- the measurement writes `r` itself and the second `meas` guards on `r`.  One fewer Clifford and
--- one fewer layer per released qubit; both were re-measured in §R.
-noncomputable def recCellCom (dim i r : Nat) : BaseCom dim :=
-  Com.useq (Com.meas i (Com.embedU (BaseUCom.X r)) Com.cskip)
-    (Com.meas r (Com.embedU (BaseUCom.X i)) Com.cskip)
-
 /-- The assignment after the first `n` cells of the readout band. -/
 def recBandAssign (f : Nat → Bool) (rec : Nat) : Nat → (Nat → Bool)
   | 0 => f
@@ -2107,7 +2091,7 @@ theorem recBandAssign_rec (f : Nat → Bool) (rec : Nat) : ∀ n, n ≤ rec → 
 theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
     (∀ i, i < n → i < dim ∧ rec + i < dim ∧ i ≠ rec + i ∧ i ≠ c ∧ rec + i ≠ c) →
     ∀ f : Nat → Bool, (∀ i, i < n → f (rec + i) = false) →
-      c_eval ((List.range n).foldl (fun acc k => Com.useq acc (recCellCom dim k (rec + k))) Com.cskip)
+      c_eval ((List.range n).foldl (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k))) Com.cskip)
           (minusAt dim c f * (minusAt dim c f)ᴴ)
         = minusAt dim c (recBandAssign f rec n)
             * (minusAt dim c (recBandAssign f rec n))ᴴ := by
@@ -2120,7 +2104,7 @@ theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
         BaseCom.c_eval_useq,
         ih (by omega) (fun i hi => hw i (by omega)) f (fun i hi => hclear i (by omega))]
-      show c_eval (recCellCom dim k (rec + k)) _ = _
+      show c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k)) _ = _
       -- THE |0> CONTRACT, DISCHARGED CELL BY CELL.  Slot `rec + k` is still clear when cell `k`
       -- runs: the earlier cells wrote slots `rec + j` for `j < k` and cleared qubits `j < k`, and
       -- `rec + k` is neither.  `recBandAssign_unchanged` is exactly that statement, and it already
@@ -2129,7 +2113,7 @@ theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
         rw [recBandAssign_unchanged f rec k (by omega) (rec + k) (by omega)
               (fun i hi => by omega)]
         exact hclear k (by omega)
-      rw [recCellCom, recCell_minusAt dim k (rec + k) c hkd hrkd hkr hkc hrkc _ hslot]
+      rw [FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC, recCell_minusAt dim k (rec + k) c hkd hrkd hkr hkc hrkc _ hslot]
       rfl
 
 /-! ## §6. The syntactic bridge: what the elaborated program lowers TO -/
@@ -2230,10 +2214,10 @@ theorem recordBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : 
         (Circ.forRange "i" (.lit 0) (.var "n")
           (Circ.mzInto (.var "i") (rb.add (.var "i"))))).toBaseCom [] dim env 0
       = some ((List.range (djN env)).foldl
-          (fun acc k => Com.useq acc (recCellCom dim k (rb.eval env [] + k))) Com.cskip) := by
+          (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rb.eval env [] + k))) Com.cskip) := by
   rw [FormalRV.QParam.elab_forRange]
   rw [lower_unrollAsc_eq (cell := fun k =>
-        recCellCom dim (0 + (0 + k)) (rb.eval env [] + (0 + k))) (fun k => by
+        FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (0 + (0 + k)) (rb.eval env [] + (0 + k))) (fun k => by
     rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
       FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
     have hb : (rb.add (GExpr.var "i")).eval
@@ -2258,12 +2242,12 @@ theorem recordBand_lower_eq {dim : Nat} (env : VarEnv) (g : Nat) :
           (Circ.mzInto (.var "i")
             (((GExpr.var "rec").add (.var "n")).add (.var "i"))))).toBaseCom [] dim env 0
       = some ((List.range (djN env)).foldl
-          (fun acc k => Com.useq acc (recCellCom dim k (djRecBase env + k))) Com.cskip) := by
+          (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (djRecBase env + k))) Com.cskip) := by
   rw [FormalRV.QParam.elab_forRange]
   rw [lower_unrollAsc_eq (cell := fun k =>
         -- the QUBIT index carries the offset, the RECORD index does not — that asymmetry is the
         -- lowering's, and writing `0 + …` on the record here would simply not be the emitted term.
-        recCellCom dim (0 + (0 + k)) (djRecBase env + (0 + k))) (fun k => by
+        FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (0 + (0 + k)) (djRecBase env + (0 + k))) (fun k => by
     rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
       FormalRV.QParam.elab_X]
     rfl) _]
@@ -2311,7 +2295,7 @@ theorem djProg_lower_eq {dim : Nat} (env : VarEnv) :
                   ((List.range (djN env)).foldl
                     (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
                   ((List.range (djN env)).foldl
-                    (fun acc k => Com.useq acc (recCellCom dim k (djRecBase env + k)))
+                    (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (djRecBase env + k)))
                     Com.cskip)))))) := by
   show ((elabAt djGenv [] 64 env
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
@@ -2431,7 +2415,7 @@ theorem dj_channel_lowered (dim : Nat) (env : VarEnv) (rb : Nat)
                 ((List.range (djN env)).foldl
                   (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
                 ((List.range (djN env)).foldl
-                  (fun acc k => Com.useq acc (recCellCom dim k (rb + k))) Com.cskip))))))
+                  (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rb + k))) Com.cskip))))))
       (pureOf dim (fun _ => false))
       = minusAt dim (djN env)
           (recBandAssign (bandAssign (djA env) (fun _ => false) (djN env)) rb (djN env))

@@ -97,7 +97,7 @@ theorem bitBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne
   intro p _
   set cp := c.withVar "rv_p" ((p : ℕ) : ℂ)
   refine evalF_sum_re_ge _ _ _ _ _ _ 1 _
-    (by rw [evalF_lit_any]; exact FormalRV.QParamSpec.BasisRail.toN_cast 1) ?_
+    (by rw [evalF_lit_any]; exact toN_natCast 1) ?_
   intro i _
   set ci := cp.withVar "rv_i" ((i : ℕ) : ℂ)
   have hi : ci.lookupVar "rv_i" = ((i : ℕ) : ℂ) := by simp [ci, lookupVar_withVar]
@@ -114,7 +114,7 @@ theorem bitBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne
   have hle : na * (p / na) ≤ i + p := (Nat.mul_div_le p na).trans (Nat.le_add_left _ _)
   have hn := evalF_sub_nat _ _ _ _ _ _ _ hle hhi hlo
   simp only [Nat.mul_one]
-  refine evalF_sum_re_ge _ _ _ _ _ _ _ _ (by rw [hn, FormalRV.QParamSpec.BasisRail.toN_cast]) ?_
+  refine evalF_sum_re_ge _ _ _ _ _ _ _ _ (by rw [hn, toN_natCast]) ?_
   intro u _
   set cu := ci.withVar "rv_u" ((u : ℕ) : ℂ)
   have hvu : ∀ s x, s ≠ "rv_u" → ci.lookupVar s = x → cu.lookupVar s = x := by
@@ -140,7 +140,7 @@ theorem bitBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne
         ((i + p - (na * (p / na) + u) + 2 : ℕ) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (evalF_sub_nat _ _ _ _ _ _ _ (by omega) hhi' hlu)
       (by rw [evalF_lit_any])
-  rw [evalF_mul_any, evalF_lit_any, evalF_idx_any, hidx, FormalRV.QParamSpec.BasisRail.toN_cast,
+  rw [evalF_mul_any, evalF_lit_any, evalF_idx_any, hidx, toN_natCast,
     lookupArr_withVar, lookupArr_withVar, lookupArr_withVar,
     show (((3 : ℕ)) : ℂ) = (((3 : ℝ)) : ℂ) by push_cast; rfl, Complex.re_ofReal_mul]
   exact mul_le_mul_of_nonneg_left (hsyn _) (by norm_num)

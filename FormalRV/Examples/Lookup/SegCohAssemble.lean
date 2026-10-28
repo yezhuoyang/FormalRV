@@ -169,7 +169,7 @@ theorem leafComG_pure (dim W posB posS segL segS ctl z : Nat) :
       by_cases hb : Nat.testBit z (W - 1 - n)
       · rw [if_pos hb, if_pos hb]
         show c_eval (Com.embedU _) _ = _
-        rw [cEval_embedU_pureg]
+        rw [c_eval_embedU_pure]
         simp only [Matrix.mul_assoc]
       · rw [if_neg hb, if_neg hb, c_eval_skip, Matrix.one_mul]
 
@@ -525,7 +525,7 @@ theorem addrVal_of_testBit (addrB : Nat) (f : BasisFn) :
   | 0,     j, _  => by rw [addrVal_zero, pow_zero, Nat.mod_one]
   | e + 1, j, hf => by
       rw [addrVal_succ, addrVal_of_testBit addrB f e j (fun i hi => hf i (by omega)),
-        hf e (Nat.lt_succ_self e), mod_two_pow_succ j e, bitv_eq j e]
+        hf e (Nat.lt_succ_self e), mod_two_pow_succ j e, FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit j e]
       cases hb : Nat.testBit j e
       · rw [cond_false, if_neg (by simp), Nat.mul_zero, Nat.add_zero]
       · rw [cond_true, if_pos rfl, Nat.mul_one]

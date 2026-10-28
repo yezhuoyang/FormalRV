@@ -159,24 +159,24 @@ theorem cwa_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
   have h3 : v "w1" - v "w1" / 2 < 2 ^ (v "w1" - v "w1" / 2) := Nat.lt_two_pow_self
   have hsplit : v "w1" / 2 ≤ v "w1" := Nat.div_le_self _ _
   have vw1 := vv "w1" (by decide)
-  have vh := valN_fdiv gDefs (F + 1) cc (.var "w1") (.lit 2) (v "w1") 2 vw1 (valN_lit _ _ _ _)
+  have vh := valN_fdiv gDefs (F + 1) cc (.var "w1") (.lit 2) (v "w1") 2 vw1 (evalF_lit_any _ _ _ _)
     (by omega)
   have T1 : SExpr.evalF gDefs (F + 1) cc (.mul (.var "W1") (.sub (.add (.sub (.pow (.lit 2)
       (.var "w1")) (.var "w1")) (.mul (.lit 2) (.var "D"))) (.lit 2))) =
       ((v "W1" * HoareLoop1LookupContract.recordStride v : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-        vw1) vw1 h1.le) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv "D" (by decide))))
-      (valN_lit _ _ _ _) (by omega))
+    evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+        vw1) vw1 h1.le) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "D" (by decide))))
+      (evalF_lit_any _ _ _ _) (by omega))
   have T2 : SExpr.evalF gDefs (F + 1) cc (.mul (.var "W1") (.sub (.sub (.add (.pow (.lit 2)
       (.fdiv (.var "w1") (.lit 2))) (.pow (.lit 2) (.sub (.var "w1") (.fdiv (.var "w1")
         (.lit 2))))) (.var "w1")) (.lit 2))) =
       ((v "W1" * HoareTailRow.relStride v : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) vh)
-        (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_sub _ _ _ _ _ _ _ vw1 vh hsplit)))
-        vw1 (by omega)) (valN_lit _ _ _ _) (by omega))
-  have e := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hcw' T1)
+    evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide)) (valN_sub _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vh)
+        (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_sub _ _ _ _ _ _ _ vw1 vh hsplit)))
+        vw1 (by omega)) (evalF_lit_any _ _ _ _) (by omega))
+  have e := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcw' T1)
     (vv "D" (by decide))) T2
   rw [show n * pW v + tailWidth v =
     n * pW v + v "W1" * HoareLoop1LookupContract.recordStride v + v "D" +

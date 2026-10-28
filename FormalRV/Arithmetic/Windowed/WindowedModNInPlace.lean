@@ -46,7 +46,7 @@ and `omega` operate on one shape. -/
 private theorem mulInputOf_cuccaro_encodeReg (w bits numWin v p : Nat)
     (hp : p ≠ ulookup_ctrl_idx) :
     mulInputOf cuccaroAdder w bits numWin v p
-      = encodeReg (1 + 2 * w + (2 * bits + 1)) (numWin * w) v p :=
+      = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + (2 * bits + 1)) (numWin * w) v p :=
   mulInputOf_eq_encodeReg cuccaroAdder w bits numWin v p hp
 
 /-- `mulInputOf cuccaroAdder` reads bit `i` of `v` at y-wire `yBase + i`. -/

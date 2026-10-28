@@ -51,7 +51,7 @@ open FormalRV.QParamSpec.BasisRail
 namespace FormalRV.QParamSpec.CorpusArithResourceWindowed
 
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody)
-open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (v_mi_gen list_range_map_sum)
+open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (v_mi_gen)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq cost_unrollAsc_const)
 
 /-! ## §1 THE FILE, AS A PARSE — and the two transports it rests on -/
@@ -291,12 +291,12 @@ theorem v_la (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
           (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
       = (((2 * (∑ v ∈ Finset.range (2^W),
              (2*(W - popcN v W) + popcN (TVa (TO + v)) WD)) + 4*BITS : Nat)) : ℂ) :=
-  valN_add wdD (F+3) c _ _
+  evalF_add_nat wdD (F+3) c _ _
     (2 * (∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TVa (TO + v)) WD))) (4*BITS)
-    (valN_mul wdD (F+3) c _ _ 2 _ (valN_lit _ _ _ _)
+    (evalF_mul_nat wdD (F+3) c _ _ 2 _ (evalF_lit_any _ _ _ _)
       (v_readCliff F c W WD TO TVa _ _ _ (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hwd)
         (valN_var _ _ _ _ _ hto) hTc))
-    (valN_mul wdD (F+3) c _ _ 4 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+    (evalF_mul_nat wdD (F+3) c _ _ 4 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
 
 /-- the `toffoli`/`t` lines as values — `m·w·2^w + k·bits`. -/
 theorem v_wpow (F : Nat) (c : Ctx) (W BITS m k : Nat)
@@ -305,11 +305,11 @@ theorem v_wpow (F : Nat) (c : Ctx) (W BITS m k : Nat)
         (SExpr.add (SExpr.mul (SExpr.mul (SExpr.lit m) (SExpr.var "w"))
           (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))) (SExpr.mul (SExpr.lit k) (SExpr.var "bits")))
       = (((m*W*2^W + k*BITS : Nat)) : ℂ) :=
-  valN_add wdD F c _ _ (m*W*2^W) (k*BITS)
-    (valN_mul wdD F c _ _ (m*W) (2^W)
-      (valN_mul wdD F c _ _ m W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
-      (valN_pow wdD F c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw)))
-    (valN_mul wdD F c _ _ k BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+  evalF_add_nat wdD F c _ _ (m*W*2^W) (k*BITS)
+    (evalF_mul_nat wdD F c _ _ (m*W) (2^W)
+      (evalF_mul_nat wdD F c _ _ m W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
+      (valN_pow wdD F c _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw)))
+    (evalF_mul_nat wdD F c _ _ k BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
 
 theorem wdLookupAddAt_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
@@ -458,11 +458,11 @@ theorem v_ws (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
           (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))
       = (((2 * (∑ v ∈ Finset.range (2^W),
              (2*(W - popcN v W) + popcN (TVa (TO + v)) WD)) + 4*BITS + 2*W : Nat)) : ℂ) :=
-  valN_add wdD (F+3) c _ _
+  evalF_add_nat wdD (F+3) c _ _
     (2 * (∑ v ∈ Finset.range (2^W), (2*(W - popcN v W) + popcN (TVa (TO + v)) WD)) + 4*BITS)
     (2*W)
     (v_la F c W WD BITS TO TVa hw hwd hb hto hTc)
-    (valN_mul wdD (F+3) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+    (evalF_mul_nat wdD (F+3) c _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
 
 theorem wdWindowStep_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
@@ -653,14 +653,14 @@ theorem v_winSummand (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat
       (SExpr.add (SExpr.var "tOff")
         (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))))
       = (((TO + j * 2^W : Nat)) : ℂ) :=
-    valN_add wdD (F+2) _ _ _ TO (j * 2^W) (valN_var _ _ _ _ _ hto')
-      (valN_mul wdD (F+2) _ _ _ j (2^W) (valN_var _ _ _ _ _ hj')
-        (valN_pow wdD (F+2) _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw')))
-  refine valN_add wdD (F+3) _ _ _ _ (2*W) ?_
-    (valN_mul wdD (F+3) _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw'))
-  refine valN_add wdD (F+3) _ _ _ _ (4*BITS) ?_
-    (valN_mul wdD (F+3) _ _ _ 4 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb'))
-  refine valN_mul wdD (F+3) _ _ _ 2 _ (valN_lit _ _ _ _) ?_
+    evalF_add_nat wdD (F+2) _ _ _ TO (j * 2^W) (valN_var _ _ _ _ _ hto')
+      (evalF_mul_nat wdD (F+2) _ _ _ j (2^W) (valN_var _ _ _ _ _ hj')
+        (valN_pow wdD (F+2) _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw')))
+  refine evalF_add_nat wdD (F+3) _ _ _ _ (2*W) ?_
+    (evalF_mul_nat wdD (F+3) _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw'))
+  refine evalF_add_nat wdD (F+3) _ _ _ _ (4*BITS) ?_
+    (evalF_mul_nat wdD (F+3) _ _ _ 4 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb'))
+  refine evalF_mul_nat wdD (F+3) _ _ _ 2 _ (evalF_lit_any _ _ _ _) ?_
   refine Eq.trans (v_readCliff F (c.withVar "j" ((j : ℕ) : ℂ)) W WD (TO + j * 2^W) TVa
     _ _ _ (valN_var _ _ _ _ _ hw') (hWWe _) hoff hTc') ?_
   norm_num [Nat.add_assoc]
@@ -689,15 +689,15 @@ theorem wdWindowedMul_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO NW : Nat) (TV
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W WD BITS TO TVa (SExpr.var "W") j hw hb hto
         (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)) hTc),
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [wdWindowedMul_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := NW * (4*W*2^W + 2*BITS))
-      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 4 2 hw hb))
+      (evalF_mul_nat wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 4 2 hw hb))
   · exact toI_of_natCast_eq (m := NW * (28*W*2^W + 14*BITS))
-      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 28 14 hw hb))
+      (evalF_mul_nat wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 28 14 hw hb))
   · exact toI_of_natCast_eq (m := ∑ j ∈ Finset.range NW, winCliff W WD BITS TVa TO j) hsum
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -726,7 +726,7 @@ theorem wdWindowedMul_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W WD BITS TO TVa (SExpr.var "W") j hw hb hto
         (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hwd)) hTc),
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
   have hmem : (ResKey.clifford,
       SExpr.sum "j" (SExpr.var "numWin")
         (SExpr.add
@@ -847,15 +847,15 @@ theorem wdWindowedMulCircuit_specCostOK (F : Nat) (c : Ctx) (W BITS TO NW : Nat)
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
         (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [wdWindowedMulCircuit_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := NW * (4*W*2^W + 2*BITS))
-      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 4 2 hw hb))
+      (evalF_mul_nat wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 4 2 hw hb))
   · exact toI_of_natCast_eq (m := NW * (28*W*2^W + 14*BITS))
-      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 28 14 hw hb))
+      (evalF_mul_nat wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_wpow (F+3) c W BITS 28 14 hw hb))
   · exact toI_of_natCast_eq (m := ∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j) hsum
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -884,7 +884,7 @@ theorem wdWindowedMulCircuit_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W BIT
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
         (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
   have hmem : (ResKey.clifford,
       SExpr.sum "j" (SExpr.var "numWin")
         (SExpr.add
@@ -1004,21 +1004,21 @@ theorem wdComposedModExp_specCostOK (F : Nat) (c : Ctx) (NM W BITS TO NW : Nat)
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
         (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [wdComposedModExp_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := NM * (NW * (4*W*2^W + 2*BITS)))
-      (valN_mul wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm)
-        (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw)
+      (evalF_mul_nat wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm)
+        (evalF_mul_nat wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw)
           (v_wpow (F+3) c W BITS 4 2 hw hb)))
   · exact toI_of_natCast_eq (m := NM * (NW * (28*W*2^W + 14*BITS)))
-      (valN_mul wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm)
-        (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw)
+      (evalF_mul_nat wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm)
+        (evalF_mul_nat wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw)
           (v_wpow (F+3) c W BITS 28 14 hw hb)))
   · exact toI_of_natCast_eq (m := NM * (∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j))
-      (valN_mul wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm) hsum)
+      (evalF_mul_nat wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm) hsum)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
 
@@ -1048,7 +1048,7 @@ theorem wdComposedModExp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NM W BITS
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_winSummand F c W BITS BITS TO TVa (SExpr.var "bits") j hw hb hto
         (fun x => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb)) hTc),
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
   have hmem : (ResKey.clifford,
       SExpr.mul (SExpr.var "numMults")
         (SExpr.sum "j" (SExpr.var "numWin")
@@ -1063,7 +1063,7 @@ theorem wdComposedModExp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NM W BITS
     rw [wdComposedModExp_resource_is_the_parse]; simp
   have h2 := h _ _ hmem
   rw [← toI_of_natCast_eq (m := NM * (∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j))
-    (valN_mul wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm) hsum)] at h2
+    (evalF_mul_nat wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm) hsum)] at h2
   exact hk (by exact_mod_cast h2)
 
 /-- INHABITED at `numMults = 2`: `2 · 92 = 184`, the number `Circ.cost?` printed. -/
@@ -1136,14 +1136,14 @@ theorem v_grayCliff (F : Nat) (c : Ctx) (W WD TO : Nat) (TVa : Nat → Nat)
     SExpr.evalF wdD (F+3) c (SExpr.app "grayCliff" [We, WWe, Te])
       = ((grayRead W WD TVa TO : Nat) : ℂ) := by
   rw [grayCliff_unfold (F+2) c We WWe Te, hW, hWD, hTO]
-  refine valN_add wdD (F+2)
+  refine evalF_add_nat wdD (F+2)
     { c with vars := [("w", ((W : ℕ) : ℂ)), ("W", ((WD : ℕ) : ℂ)),
                       ("tOff", ((TO : ℕ) : ℂ))] ++ c.vars }
     _ _ (3*(2^W - 1)) _ ?_ ?_
-  · exact valN_mul wdD (F+2) _ _ _ 3 (2^W - 1) (valN_lit _ _ _ _)
+  · exact evalF_mul_nat wdD (F+2) _ _ _ 3 (2^W - 1) (evalF_lit_any _ _ _ _)
       (valN_sub wdD (F+2) _ _ _ (2^W) 1
-        (valN_pow wdD (F+2) _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
-        (valN_lit _ _ _ _) Nat.one_le_two_pow)
+        (valN_pow wdD (F+2) _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
+        (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
   · exact v_grSum_gen wdD wd_popc_lookup wd_bit_lookup F
       { c with vars := [("w", ((W : ℕ) : ℂ)), ("W", ((WD : ℕ) : ℂ)),
                         ("tOff", ((TO : ℕ) : ℂ))] ++ c.vars }
@@ -1222,11 +1222,11 @@ theorem v_ga (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
             (SExpr.app "grayCliff" [SExpr.var "w", SExpr.var "W", SExpr.var "tOff"]))
           (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
       = (((2 * grayRead W WD TVa TO + 4*BITS : Nat)) : ℂ) :=
-  valN_add wdD (F+3) c _ _ (2 * grayRead W WD TVa TO) (4*BITS)
-    (valN_mul wdD (F+3) c _ _ 2 _ (valN_lit _ _ _ _)
+  evalF_add_nat wdD (F+3) c _ _ (2 * grayRead W WD TVa TO) (4*BITS)
+    (evalF_mul_nat wdD (F+3) c _ _ 2 _ (evalF_lit_any _ _ _ _)
       (v_grayCliff F c W WD TO TVa _ _ _ (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hwd)
         (valN_var _ _ _ _ _ hto) hTc))
-    (valN_mul wdD (F+3) c _ _ 4 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+    (evalF_mul_nat wdD (F+3) c _ _ 4 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
 
 /-- the `toffoli`/`t` lines as values — `m·(2^w − 1) + k·bits`. -/
 theorem v_gpow (F : Nat) (c : Ctx) (W BITS m k : Nat)
@@ -1236,12 +1236,12 @@ theorem v_gpow (F : Nat) (c : Ctx) (W BITS m k : Nat)
           (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) (SExpr.lit 1)))
           (SExpr.mul (SExpr.lit k) (SExpr.var "bits")))
       = (((m*(2^W - 1) + k*BITS : Nat)) : ℂ) :=
-  valN_add wdD F c _ _ (m*(2^W - 1)) (k*BITS)
-    (valN_mul wdD F c _ _ m (2^W - 1) (valN_lit _ _ _ _)
+  evalF_add_nat wdD F c _ _ (m*(2^W - 1)) (k*BITS)
+    (evalF_mul_nat wdD F c _ _ m (2^W - 1) (evalF_lit_any _ _ _ _)
       (valN_sub wdD F c _ _ (2^W) 1
-        (valN_pow wdD F c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
-        (valN_lit _ _ _ _) Nat.one_le_two_pow))
-    (valN_mul wdD F c _ _ k BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+        (valN_pow wdD F c _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
+        (evalF_lit_any _ _ _ _) Nat.one_le_two_pow))
+    (evalF_mul_nat wdD F c _ _ k BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
 
 theorem wdGrayLookupAddAt_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
@@ -1372,9 +1372,9 @@ theorem v_gs (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
             (SExpr.mul (SExpr.lit 4) (SExpr.var "bits")))
           (SExpr.mul (SExpr.lit 2) (SExpr.var "w")))
       = (((2 * grayRead W WD TVa TO + 4*BITS + 2*W : Nat)) : ℂ) :=
-  valN_add wdD (F+3) c _ _ (2 * grayRead W WD TVa TO + 4*BITS) (2*W)
+  evalF_add_nat wdD (F+3) c _ _ (2 * grayRead W WD TVa TO + 4*BITS) (2*W)
     (v_ga F c W WD BITS TO TVa hw hwd hb hto hTc)
-    (valN_mul wdD (F+3) c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
+    (evalF_mul_nat wdD (F+3) c _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
 
 theorem wdGrayWindowStep_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
@@ -1555,14 +1555,14 @@ theorem v_grayWinSummand (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat →
       (SExpr.add (SExpr.var "tOff")
         (SExpr.mul (SExpr.var "j") (SExpr.pow (SExpr.lit 2) (SExpr.var "w"))))
       = (((TO + j * 2^W : Nat)) : ℂ) :=
-    valN_add wdD (F+2) _ _ _ TO (j * 2^W) (valN_var _ _ _ _ _ hto')
-      (valN_mul wdD (F+2) _ _ _ j (2^W) (valN_var _ _ _ _ _ hj')
-        (valN_pow wdD (F+2) _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw')))
-  refine valN_add wdD (F+3) _ _ _ _ (2*W) ?_
-    (valN_mul wdD (F+3) _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw'))
-  refine valN_add wdD (F+3) _ _ _ _ (4*BITS) ?_
-    (valN_mul wdD (F+3) _ _ _ 4 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb'))
-  refine valN_mul wdD (F+3) _ _ _ 2 _ (valN_lit _ _ _ _) ?_
+    evalF_add_nat wdD (F+2) _ _ _ TO (j * 2^W) (valN_var _ _ _ _ _ hto')
+      (evalF_mul_nat wdD (F+2) _ _ _ j (2^W) (valN_var _ _ _ _ _ hj')
+        (valN_pow wdD (F+2) _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw')))
+  refine evalF_add_nat wdD (F+3) _ _ _ _ (2*W) ?_
+    (evalF_mul_nat wdD (F+3) _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw'))
+  refine evalF_add_nat wdD (F+3) _ _ _ _ (4*BITS) ?_
+    (evalF_mul_nat wdD (F+3) _ _ _ 4 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb'))
+  refine evalF_mul_nat wdD (F+3) _ _ _ 2 _ (evalF_lit_any _ _ _ _) ?_
   exact v_grayCliff F (c.withVar "j" ((j : ℕ) : ℂ)) W WD (TO + j * 2^W) TVa
     _ _ _ (valN_var _ _ _ _ _ hw') (valN_var _ _ _ _ _ hwd') hoff hTc'
 
@@ -1591,15 +1591,15 @@ theorem wdGrayWindowedMul_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO NW : Nat)
     rw [evalF_sum_nat wdD (F+3) c "j" _ _ NW (fun j => grayWinCliff W WD BITS TVa TO j)
       (valN_toN (valN_var _ _ _ _ _ hnw))
       (fun j _ => v_grayWinSummand F c W WD BITS TO TVa j hw hwd hb hto hTc),
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [wdGrayWindowedMul_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := NW * (4*(2^W - 1) + 2*BITS))
-      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_gpow (F+3) c W BITS 4 2 hw hb))
+      (evalF_mul_nat wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_gpow (F+3) c W BITS 4 2 hw hb))
   · exact toI_of_natCast_eq (m := NW * (28*(2^W - 1) + 14*BITS))
-      (valN_mul wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_gpow (F+3) c W BITS 28 14 hw hb))
+      (evalF_mul_nat wdD (F+3) c _ _ NW _ (valN_var _ _ _ _ _ hnw) (v_gpow (F+3) c W BITS 28 14 hw hb))
   · exact toI_of_natCast_eq
       (m := ∑ j ∈ Finset.range NW, grayWinCliff W WD BITS TVa TO j) hsum
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)

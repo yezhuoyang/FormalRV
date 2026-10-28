@@ -272,7 +272,7 @@ theorem g_wrapW_basis (e : SExpr) (i : Nat) :
     by_cases hanc : ancB ≤ i ∧ i < ancB + d
     · rw [FormalRV.QParamSpec.BasisRail.foldl_setAtBit_mem false (bandOf ancB d) _ i ((mem_bandOf ancB d i).mpr hanc)]
       simp only [gBasisAt, if_neg hct, if_pos hanc]
-    · rw [foldConst_notMem false (bandOf ancB d) _ i
+    · rw [FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf ancB d) _ i
         (fun hm => hanc ((mem_bandOf ancB d i).mp hm))]
       by_cases hpos : posB ≤ i ∧ i < posB + W
       · rw [writeBits_bandOf_hit' posB W _ i hpos]

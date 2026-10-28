@@ -58,7 +58,7 @@ theorem a_layL : ALay u := by
   have G := Concrete.row_pgeo _ c u hu (hrpL F c u hu hr)
   obtain ⟨-, -, -, -, p38, -, -, p33, -⟩ := a_factsL _ (aFuel_two F u) c u hu hr
   have p31 : u "addrBase" + u "w1" ≤ u "ppBase" :=
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "addrBase"))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hu "addrBase"))
       (valN_var _ _ _ _ _ (hu "w1"))) (valN_var _ _ _ _ _ (hu "ppBase")) (holds_conj _ _ _ 31 _ hr)
   exact ⟨G, p38, p33, p31⟩
 

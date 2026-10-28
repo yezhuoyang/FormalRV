@@ -56,21 +56,21 @@ theorem eb_wires (FL : Nat) (c : Ctx) (u : String → Nat)
   constructor
   · rw [eb1, wires_strided_q _ _ _ _ _ _ (u "dlogBase" + 3 * u "gradBits" + 1)
       (u "dlogBase" + 3 * u "D" + 1) 3
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "dlogBase")
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "gradBits"))) (valN_lit _ _ _ _))
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "dlogBase")
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "D"))) (valN_lit _ _ _ _))
-      (valN_lit _ _ _ _) (by norm_num), rail1W]
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "dlogBase")
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "gradBits"))) (evalF_lit_any _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "dlogBase")
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "D"))) (evalF_lit_any _ _ _ _))
+      (evalF_lit_any _ _ _ _) (by norm_num), rail1W]
     congr 1
     rw [show u "dlogBase" + 3 * u "D" + 1 - (u "dlogBase" + 3 * u "gradBits" + 1) =
       3 * (u "D" - u "gradBits") by omega]
     exact stride_cells _ _ (by norm_num)
   · rw [eb2, wires_strided_q _ _ _ _ _ _ (u "accBase" + 1) (u "accBase" + 3 * (u "f" + 1) + 1) 3
-      (valN_add _ _ _ _ _ _ _ (V "accBase") (valN_lit _ _ _ _))
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "accBase")
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (V "f")
-          (valN_lit _ _ _ _)))) (valN_lit _ _ _ _))
-      (valN_lit _ _ _ _) (by norm_num), rail2W]
+      (evalF_add_nat _ _ _ _ _ _ _ (V "accBase") (evalF_lit_any _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "accBase")
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (V "f")
+          (evalF_lit_any _ _ _ _)))) (evalF_lit_any _ _ _ _))
+      (evalF_lit_any _ _ _ _) (by norm_num), rail2W]
     congr 1
     rw [show u "accBase" + 3 * (u "f" + 1) + 1 - (u "accBase" + 1) = 3 * (u "f" + 1) by omega]
     exact stride_cells _ _ (by norm_num)

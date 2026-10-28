@@ -160,10 +160,10 @@ theorem geometry_of_pieces (F : Nat) (c : Ctx) (w : String → Nat)
     (h9 : SProp'.holds gDefs F c (.cmp .le (cbE.add bandE) (.var "recBase"))) :
     Geometry w' := by
   have vv (s : String) := valN_var gDefs F c s (w s) (hw s)
-  have lit (n : Nat) := valN_lit gDefs F c n
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
   have hW3b : toN (SExpr.evalF gDefs F c (.var "W3b")) = w "W3b" := valN_toN (vv "W3b")
   have hell : toN (SExpr.evalF gDefs F c ((SExpr.var "ell").add (.lit 1))) = w "ell" + 1 :=
-    valN_toN (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1))
+    valN_toN (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1))
   have hw3 := hw' "w3" (by decide)
   have hell' := hw' "ell" (by decide)
   have hW3b' := hw' "W3b" (by decide)
@@ -185,7 +185,7 @@ theorem geometry_of_pieces (F : Nat) (c : Ctx) (w : String → Nat)
       (cb0 + w' "W3b" * bandWidth w')
       (by
         rw [hW3b', hbw]
-        exact valN_add _ _ _ _ _ _ _ (hcbE k2) (valN_mul _ _ _ _ _ _ _ (vk "W3b" (by decide))
+        exact evalF_add_nat _ _ _ _ _ _ _ (hcbE k2) (evalF_mul_nat _ _ _ _ _ _ _ (vk "W3b" (by decide))
           (width_at F _ w (vk "w3" (by decide)) (vk "ell" (by decide))))) k2
       (by rw [withK2_ne w k2 "W3b" (by decide), ← hW3b']; exact hk2) rfl (halfBValues w')
       (by rw [halfBValues, withCb_cb, hw'cb])
@@ -200,21 +200,21 @@ theorem geometry_of_pieces (F : Nat) (c : Ctx) (w : String → Nat)
     have vii : SExpr.evalF gDefs F (c.withVar "i" (i : ℂ)) (.var "i") = (i : ℂ) :=
       valN_var _ _ _ _ _ (hvi "i")
     obtain ⟨ha, hb⟩ := hi'
-    have lit' (n : Nat) := valN_lit gDefs F (c.withVar "i" (i : ℂ)) n
+    have lit' (n : Nat) := evalF_lit_any gDefs F (c.withVar "i" (i : ℂ)) n
     rw [hw' "resBase" (by decide), hw' "helpBase" (by decide), hw' "dim" (by decide)]
-    exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (vi "resBase" (by decide)) (lit' 1)) (valN_mul _ _ _ _ _ _ _ (lit' 3) vii))
+    exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (vi "resBase" (by decide)) (lit' 1)) (evalF_mul_nat _ _ _ _ _ _ _ (lit' 3) vii))
         (vi "dim" (by decide)) ha,
-      lt_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (vi "helpBase" (by decide)) (lit' 1)) (valN_mul _ _ _ _ _ _ _ (lit' 3) vii))
+      lt_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (vi "helpBase" (by decide)) (lit' 1)) (evalF_mul_nat _ _ _ _ _ _ _ (lit' 3) vii))
         (vi "dim" (by decide)) hb⟩
   · rw [hw' "resBase" (by decide), hw' "helpBase" (by decide), hell']
-    exact le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2))))
+    exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2))))
       (vv "helpBase") h8
   · rw [hw'cb, hW3b', hbw, hw' "recBase" (by decide)]
-    exact le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hcb0
-      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
+    exact le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcb0
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
         (HoareUnloop3StepCells.width_value F c w hw))) (vv "recBase") h9
 
 /-! ## §3c The round's own geometry, at the round's values -/
@@ -386,10 +386,10 @@ include hv
 theorem rec_cells' : writerCells gDefs f c (.ketConst false recBand) =
     zeroBandCells (v "cb") (2 * v "W3b" * bandWidth v) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold recBand
   rw [HoareLoop1Contract.range_zero f c _ _ (v "cb") (v "cb" + 2 * v "W3b" * bandWidth v) (vv "cb")
-    (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2)
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2)
       (vv "W3b")) (HoareUnloop3StepCells.width_value f c v hv))), Nat.add_sub_cancel_left]
 
 theorem input_cells : writerCells gDefs f c rowInput =

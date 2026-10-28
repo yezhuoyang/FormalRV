@@ -150,7 +150,7 @@ theorem djC_record_lower (dim : Nat) (env : VarEnv) (g : Nat) :
         [] dim env 0
       = some ((List.range (FormalRV.Examples.DJ.Spec.djN env)).foldl
           (fun acc k => Com.useq acc
-            (FormalRV.Examples.DJ.Spec.recCellCom dim k
+            (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k
               (FormalRV.Examples.DJ.Spec.djN env + 1 + k))) Com.cskip) := by
   rw [FormalRV.Examples.DJ.Spec.recordBand_lower_gen djGadgets env g
         ((GExpr.var "n").add (.lit 1)) (fun _ => rfl)]
@@ -202,7 +202,7 @@ theorem djProgC_lower {dim : Nat} (env : VarEnv) :
                   ((List.range (djN env)).foldl
                     (fun acc k => Com.useq acc (Com.embedU (BaseUCom.H k))) Com.cskip)
                   ((List.range (djN env)).foldl
-                    (fun acc k => Com.useq acc (recCellCom dim k (djN env + 1 + k)))
+                    (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (djN env + 1 + k)))
                     Com.cskip)))))) := by
   show ((FormalRV.QParam.elabAt djGadgets [] 64 env
       (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
@@ -424,7 +424,7 @@ theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)
     (Band.range Space.c (SExpr.lit 0) (SExpr.var "n")).wires de F c
       = FormalRV.QParamSpec.QParamSpec.Bridge.recWires (djN env + 1) (djN env) := by
   simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec, beq_self_eq_true,
-    if_pos, valN_toN hNc, valN_toN (valN_lit de F c 0)]
+    if_pos, valN_toN hNc, valN_toN (evalF_lit_any de F c 0)]
   simp
 
 open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in

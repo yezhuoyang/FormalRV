@@ -74,24 +74,24 @@ theorem qreq_of (F : Nat) (v : String → Nat) (cc : Ctx)
   have V (s : String) (hs : s ∈ HoareQftMeasureValues.names) :=
     HoareQftMeasureValues.hv F v cc hc s hs
   rw [QftMeasureFramed.mrow_requires, HoareQftMeasureValues.requires_shape]
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "w" (by decide)) hw,
-    holds_le _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "g" (by decide)) hg,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "w" (by decide)) hw,
+    holds_le _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "g" (by decide)) hg,
     by
       rcases hgs with h | ⟨h1, h2⟩
-      · exact Or.inl (holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "gradBase" (by decide))
-          (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "g" (by decide)))) (V "base" (by decide))
+      · exact Or.inl (holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "gradBase" (by decide))
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "g" (by decide)))) (V "base" (by decide))
           h)
-      · exact Or.inr ⟨holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "base" (by decide))
+      · exact Or.inr ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "base" (by decide))
             (V "w" (by decide))) (V "gradBase" (by decide)) h1,
-          holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "gradBase" (by decide))
-            (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "g" (by decide)))) (V "top" (by decide))
+          holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "gradBase" (by decide))
+            (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "g" (by decide)))) (V "top" (by decide))
             h2⟩,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "base" (by decide)) (V "w" (by decide)))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "base" (by decide)) (V "w" (by decide)))
       (V "top" (by decide)) hbt,
     holds_le _ _ _ _ _ _ _ (V "top" (by decide)) (V "dim" (by decide)) htd,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "cb" (by decide))
-      (V "w" (by decide))) (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (V "w" (by decide))
-        (valN_lit _ _ _ _) hw) (valN_sub _ _ _ _ _ _ _ (V "g" (by decide)) (valN_lit _ _ _ _)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "cb" (by decide))
+      (V "w" (by decide))) (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (V "w" (by decide))
+        (evalF_lit_any _ _ _ _) hw) (valN_sub _ _ _ _ _ _ _ (V "g" (by decide)) (evalF_lit_any _ _ _ _)
           (by omega)))) (V "dim" (by decide)) hcd,
     holds_le _ _ _ _ _ _ _ (V "top" (by decide)) (V "cb" (by decide)) htc⟩
 
@@ -155,7 +155,7 @@ theorem q_post (r : Nat) (hr : r < 2 ^ v "w") (α : Nat → ℂ) :
   unfold SourceRow RecordRows.Row at hrow'
   rw [QftMeasureFramed.mrow_binders] at hrow'
   have hbound : toN (SExpr.evalF gDefs (F + 2) c ((SExpr.lit 2).pow (.var "w"))) = 2 ^ v "w" :=
-    valN_toN (valN_pow gDefs (F + 2) c _ _ 2 (v "w") (valN_lit _ _ _ _)
+    valN_toN (valN_pow gDefs (F + 2) c _ _ 2 (v "w") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values "w" (by simp [HoareQftMeasureValues.names]))))
   have hA := hrow' r (by rw [hbound]; exact hr) α hreq
   rw [QftMeasureFramed.mrow_given] at hA

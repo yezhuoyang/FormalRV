@@ -35,7 +35,7 @@ guard of `unaryQROMSegCoh`; the partially evaluated term is then a tree of depth
    `segBodyE` is pinned to the frozen gadget by `segCohE_defines` (`rfl`), so a drift in the gadget
    is a build error.
 3. §4, `segCE_eval`. One `CostExpr` evaluated at an abstract word width and layout, reusing
-   `FormalRV.Examples.DJ.Spec.foldl_guard_cost` and `FormalRV.Examples.DJ.Spec.cost_add_eq`. The
+   `FormalRV.Examples.DJ.Spec.foldl_guard_cost` and `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq`. The
    leaf loop reads bit `W-1-j`, so its `filter` runs over the reversed window; `filter_rev_len`
    (via `range_map_rev`) shows the count is unchanged.
 
@@ -543,7 +543,7 @@ theorem segCE_eval
       have h1 : 1 ≤ 2 ^ d := Nat.one_le_two_pow
       have hpow : (2:Nat) ^ (d + 1) = 2 ^ d + 2 ^ d := by ring
       rw [hsplit, hpow]
-      simp only [CostExpr.eval, FormalRV.Examples.DJ.Spec.cost_add_eq, Cost.mk.injEq]
+      simp only [CostExpr.eval, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
       refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | omega
 
 end Eval
@@ -582,7 +582,7 @@ theorem lookup_R_count_holds (d : Nat) (tbl : List Nat) : lookup_R_count d tbl :
       rfl (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)]
     rw [rangeSum_eq_tablePop d W tbl]
     show ({ cliff := 1 } : Cost) + _ = _
-    simp only [FormalRV.Examples.DJ.Spec.cost_add_eq, lookupCost, Cost.mk.injEq]
+    simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, lookupCost, Cost.mk.injEq]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | omega
 
 /-- …and in the record's own `R_holds` shape. -/

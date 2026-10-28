@@ -907,17 +907,17 @@ theorem djF_eq_maskParity (A X : Nat) :
   | zero =>
       intro F hF c
       obtain ⟨f, rfl⟩ : ∃ f, F = f + 1 := ⟨F - 1, by omega⟩
-      rw [djF_unfold, valN_lit primerDefs f c 0]
+      rw [djF_unfold, evalF_lit_any primerDefs f c 0]
       refine valN_iteCmp_eq primerDefs f _ _ _ _ _ 0 0 _
-        (valN_var _ _ _ _ _ (djctx_k c _ _ _)) (valN_lit _ _ _ _)
-        (fun _ => valN_lit _ _ _ _) (fun h => absurd rfl h)
+        (valN_var _ _ _ _ _ (djctx_k c _ _ _)) (evalF_lit_any _ _ _ _)
+        (fun _ => evalF_lit_any _ _ _ _) (fun h => absurd rfl h)
   | succ N ih =>
       intro F hF c
       obtain ⟨f, rfl⟩ : ∃ f, F = f + 1 := ⟨F - 1, by omega⟩
       have hNf : N < f := by omega
       obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-      rw [djF_unfold, valN_lit primerDefs (g+1) c (N+1), valN_lit primerDefs (g+1) c A,
-          valN_lit primerDefs (g+1) c X]
+      rw [djF_unfold, evalF_lit_any primerDefs (g+1) c (N+1), evalF_lit_any primerDefs (g+1) c A,
+          evalF_lit_any primerDefs (g+1) c X]
       set c' : Ctx := { c with vars := [("k", ((N+1 : Nat) : ℂ)), ("a", ((A : Nat) : ℂ)),
                                         ("x", ((X : Nat) : ℂ))] ++ c.vars } with hc'
       -- the three parameters, at ANY fuel: `evalF` of a `var` never consumes fuel, and the
@@ -932,8 +932,8 @@ theorem djF_eq_maskParity (A X : Nat) :
           = ((N : Nat) : ℂ) := by
         intro F'
         simpa using
-          valN_sub primerDefs F' c' _ _ (N+1) 1 (hk F') (valN_lit _ _ _ _) (by omega)
-      refine valN_iteCmp_eq primerDefs (g+1) c' _ _ _ _ (N+1) 0 _ (hk _) (valN_lit _ _ _ _)
+          valN_sub primerDefs F' c' _ _ (N+1) 1 (hk F') (evalF_lit_any _ _ _ _) (by omega)
+      refine valN_iteCmp_eq primerDefs (g+1) c' _ _ _ _ (N+1) 0 _ (hk _) (evalF_lit_any _ _ _ _)
         (fun h => absurd h (by omega)) (fun _ => ?_)
       -- the STEP branch: `(bit a (k-1) * bit x (k-1)) ⊕ djF (k-1) a x`
       have hbA : SExpr.evalF primerDefs (g+1) c'
@@ -951,11 +951,11 @@ theorem djF_eq_maskParity (A X : Nat) :
           = (((if BasisRail.maskParity A (fun k => Nat.testBit X k) N
                 then 1 else 0 : Nat)) : ℂ) := by
         rw [djF_unfold, hkm g, ha g, hx g,
-            ← valN_lit primerDefs g c' N, ← valN_lit primerDefs g c' A,
-            ← valN_lit primerDefs g c' X, ← djF_unfold]
+            ← evalF_lit_any primerDefs g c' N, ← evalF_lit_any primerDefs g c' A,
+            ← evalF_lit_any primerDefs g c' X, ← djF_unfold]
         exact ih (g+1) hNf c'
       rw [valN_xor primerDefs (g+1) c' _ _ _ _
-            (valN_mul primerDefs (g+1) c' _ _ _ _ hbA hbX) hrec]
+            (evalF_mul_nat primerDefs (g+1) c' _ _ _ _ hbA hbX) hrec]
       congr 1
       simp only [BasisRail.maskParity, BasisRail.bitN]
       by_cases h1 : Nat.testBit A N <;> by_cases h2 : Nat.testBit X N <;>
@@ -1045,8 +1045,8 @@ theorem djOracle_correct (F : Nat) (c : Ctx) (dim N A : Nat)
       = (((if BasisRail.maskParity A (fun k => Nat.testBit jx k) N
             then 1 else 0 : Nat)) : ℂ) := by
     rw [djF_unfold, hn F0 _, ha F0 _, hxv F0,
-        ← valN_lit primerDefs F0 c' N, ← valN_lit primerDefs F0 c' A,
-        ← valN_lit primerDefs F0 c' jx, ← djF_unfold]
+        ← evalF_lit_any primerDefs F0 c' N, ← evalF_lit_any primerDefs F0 c' A,
+        ← evalF_lit_any primerDefs F0 c' jx, ← djF_unfold]
     exact djF_eq_maskParity A jx N (F0+1) hF c'
   have hpar : BasisRail.maskParity A g N
       = BasisRail.maskParity A (fun k => Nat.testBit jx k) N :=
@@ -1067,7 +1067,7 @@ theorem djOracle_correct (F : Nat) (c : Ctx) (dim N A : Nat)
         rw [show SExpr.evalF primerDefs (F0+1) c' (SExpr.lit 1).neg
               = -(SExpr.evalF primerDefs (F0+1) c' (SExpr.lit 1))
             from by conv_lhs => rw [SExpr.evalF]]
-        rw [valN_lit]; norm_num,
+        rw [evalF_lit_any]; norm_num,
       show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
   by_cases hp : BasisRail.maskParity A (fun k => Nat.testBit jx k) N <;> simp [hp]
 
@@ -1159,23 +1159,23 @@ theorem nparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
   · intro z
     refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar]
   · intro z
-    refine valN_add _ _ _ _ _ 0 1 ?_ ?_ <;>
+    refine evalF_add_nat _ _ _ _ _ 0 1 ?_ ?_ <;>
       (refine valN_var _ _ _ _ _ ?_; simp [Ctx.withVar, Ctx.lookupVar])
   · refine valN_toN ?_
-    refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+    refine valN_pow _ _ _ _ _ 2 1 (evalF_lit_any _ _ _ _) ?_
     refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar]
   · intro z
     set cc : Ctx :=
       ({ vars := [("base", ((0 : Nat) : ℂ)), ("n", ((1 : Nat) : ℂ))] } : Ctx).withVar "x" z with hcc
     have hp : SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")) = ((2 ^ 1 : Nat) : ℂ) := by
-      refine valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) ?_
+      refine valN_pow _ _ _ _ _ 2 1 (evalF_lit_any _ _ _ _) ?_
       refine valN_var _ _ _ _ _ ?_; rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]
     -- `.div`/`.sqrt` need `conv_lhs => rw [SExpr.evalF]`; `show` cannot see through them.
     rw [show SExpr.evalF de F cc ((SExpr.lit 1).div ((SExpr.lit 2).pow (SExpr.var "n")).sqrt)
           = SExpr.evalF de F cc (SExpr.lit 1)
             / SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
         from by conv_lhs => rw [SExpr.evalF]]
-    rw [valN_lit,
+    rw [evalF_lit_any,
         show SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
             = ((Real.sqrt (SExpr.evalF de F cc ((SExpr.lit 2).pow (SExpr.var "n"))).re : ℝ) : ℂ)
           from by conv_lhs => rw [SExpr.evalF],
@@ -1279,14 +1279,14 @@ theorem delta_value_gen (F : Nat) (c : Ctx) (xE yE : SExpr) (x y : Nat)
   rw [delta_unfold, hx, hy]
   refine (valN_iteCmp_eq primerDefs F _ _ _ _ _ x y (if x = y then 1 else 0)
     (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
-    (fun h => by rw [if_pos h]; exact valN_lit _ _ _ _)
-    (fun h => by rw [if_neg h]; exact valN_lit _ _ _ _)).trans ?_
+    (fun h => by rw [if_pos h]; exact evalF_lit_any _ _ _ _)
+    (fun h => by rw [if_neg h]; exact evalF_lit_any _ _ _ _)).trans ?_
   by_cases h : x = y <;> simp [h]
 
 theorem delta_value (F : Nat) (c : Ctx) (x y : Nat) :
     SExpr.evalF primerDefs (F + 1) c (SExpr.app "delta" [.lit x, .lit y])
       = (if x = y then (1 : ℂ) else 0) :=
-  delta_value_gen F c _ _ x y (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+  delta_value_gen F c _ _ x y (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 /-- **THE PARSED `hIter` IS THE PARITY CASE SPLIT — stated as the FILE writes it.**
 
@@ -1314,14 +1314,14 @@ theorem hIter_value_gen (F : Nat) (c : Ctx) (nE vE bE : SExpr) (N v b : Nat)
     fun _ => valN_var _ _ _ _ _ (hctx_b c _ _ _)
   have hmod : SExpr.evalF primerDefs (F + 1) c' ((SExpr.var "n").mod (SExpr.lit 2))
       = ((N % 2 : Nat) : ℂ) :=
-    valN_mod primerDefs (F + 1) c' _ _ N 2 (hnv _) (valN_lit _ _ _ _) (by norm_num)
+    valN_mod primerDefs (F + 1) c' _ _ N 2 (hnv _) (evalF_lit_any _ _ _ _) (by norm_num)
   have hdel : SExpr.evalF primerDefs (F + 1) c' (SExpr.app "delta" [.var "b", .var "v"])
       = (if b = v then (1 : ℂ) else 0) :=
     delta_value_gen F c' _ _ b v (hbv _) (hvv _)
   have hneg1 : SExpr.evalF primerDefs (F + 1) c' (SExpr.neg (SExpr.lit 1)) = (-1 : ℂ) := by
     rw [show SExpr.evalF primerDefs (F + 1) c' (SExpr.neg (SExpr.lit 1))
           = -(SExpr.evalF primerDefs (F + 1) c' (SExpr.lit 1))
-        from by conv_lhs => rw [SExpr.evalF], valN_lit]
+        from by conv_lhs => rw [SExpr.evalF], evalF_lit_any]
     norm_num
   have hexp : SExpr.evalF primerDefs (F + 1) c'
         ((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b")))
@@ -1331,13 +1331,13 @@ theorem hIter_value_gen (F : Nat) (c : Ctx) (nE vE bE : SExpr) (N v b : Nat)
           = (SExpr.evalF primerDefs (F + 1) c' (SExpr.neg (SExpr.lit 1)))
             ^ toI (SExpr.evalF primerDefs (F + 1) c' ((SExpr.var "v").mul (SExpr.var "b")))
         from by conv_lhs => rw [SExpr.evalF],
-        hneg1, valN_mul primerDefs (F + 1) c' _ _ v b (hvv _) (hbv _),
+        hneg1, evalF_mul_nat primerDefs (F + 1) c' _ _ v b (hvv _) (hbv _),
         show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
   have hsq : SExpr.evalF primerDefs (F + 1) c' (SExpr.sqrt (SExpr.lit 2))
       = (Real.sqrt 2 : ℂ) := by
     rw [show SExpr.evalF primerDefs (F + 1) c' (SExpr.sqrt (SExpr.lit 2))
           = ((Real.sqrt (SExpr.evalF primerDefs (F + 1) c' (SExpr.lit 2)).re : ℝ) : ℂ)
-        from by conv_lhs => rw [SExpr.evalF], valN_lit]
+        from by conv_lhs => rw [SExpr.evalF], evalF_lit_any]
     norm_num
   have hsub : SExpr.evalF primerDefs (F + 1) c'
         ((SExpr.lit 1).sub ((SExpr.var "n").mod (SExpr.lit 2)))
@@ -1346,7 +1346,7 @@ theorem hIter_value_gen (F : Nat) (c : Ctx) (nE vE bE : SExpr) (N v b : Nat)
             ((SExpr.lit 1).sub ((SExpr.var "n").mod (SExpr.lit 2)))
           = SExpr.evalF primerDefs (F + 1) c' (SExpr.lit 1)
             - SExpr.evalF primerDefs (F + 1) c' ((SExpr.var "n").mod (SExpr.lit 2))
-        from by conv_lhs => rw [SExpr.evalF], valN_lit, hmod]
+        from by conv_lhs => rw [SExpr.evalF], evalF_lit_any, hmod]
     norm_num
   have hdiv : SExpr.evalF primerDefs (F + 1) c'
         (((SExpr.neg (SExpr.lit 1)).pow ((SExpr.var "v").mul (SExpr.var "b"))).div
@@ -1393,7 +1393,7 @@ theorem hIter_value (F : Nat) (c : Ctx) (N v b : Nat) :
       = (1 - ((N % 2 : Nat) : ℂ)) * (if b = v then (1 : ℂ) else 0)
         + ((N % 2 : Nat) : ℂ)
           * (((-1 : ℂ) ^ ((v * b : Nat) : ℤ)) / (Real.sqrt 2 : ℂ)) :=
-  hIter_value_gen F c _ _ _ N v b (valN_lit _ _ _ _) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+  hIter_value_gen F c _ _ _ N v b (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 /-! ### §12c `hLayerCollapsed` meets its spec -/
 
@@ -1654,8 +1654,8 @@ theorem rzLadder_correct (F : Nat) (c : Ctx) (dim Q N J : Nat) (hQ : Q < dim) (h
       rw [show SExpr.evalF primerDefs F c ((SExpr.lit 2).pow ((SExpr.var "j").add (SExpr.lit 1)))
             = (SExpr.evalF primerDefs F c (SExpr.lit 2))
               ^ toI (SExpr.evalF primerDefs F c ((SExpr.var "j").add (SExpr.lit 1)))
-          from by conv_lhs => rw [SExpr.evalF], valN_lit,
-          valN_add primerDefs F c _ _ J 1 hjj (valN_lit _ _ _ _),
+          from by conv_lhs => rw [SExpr.evalF], evalF_lit_any,
+          evalF_add_nat primerDefs F c _ _ J 1 hjj (evalF_lit_any _ _ _ _),
           show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
       rw [zpow_natCast]
       norm_num
@@ -1768,8 +1768,8 @@ theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < 
   have hne : B + 1 + K ≠ B := by omega
   have hqn : toN (SExpr.evalF primerDefs F cc
       ((((SExpr.var "base").add (.lit 1)).add (.var "k")))) = B + 1 + K :=
-    valN_toN (valN_add primerDefs F cc _ _ (B + 1) K
-      (valN_add primerDefs F cc _ _ B 1 (hb _ _) (valN_lit _ _ _ _)) (hk _ _))
+    valN_toN (evalF_add_nat primerDefs F cc _ _ (B + 1) K
+      (evalF_add_nat primerDefs F cc _ _ B 1 (hb _ _) (evalF_lit_any _ _ _ _)) (hk _ _))
   have hbn : toN (SExpr.evalF primerDefs F cc (SExpr.var "base")) = B := valN_toN (hb _ _)
   have hcq : Band.wires primerDefs F cc
       (Band.one Space.q (((SExpr.var "base").add (.lit 1)).add (.var "k"))) = [B + 1 + K] := by
@@ -1815,7 +1815,7 @@ theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < 
       rw [show SExpr.evalF primerDefs F cc (SExpr.neg ((SExpr.var "u").mul (SExpr.var "v")))
             = -(SExpr.evalF primerDefs F cc ((SExpr.var "u").mul (SExpr.var "v")))
           from by conv_lhs => rw [SExpr.evalF],
-          valN_mul primerDefs F cc _ _ ju jv
+          evalF_mul_nat primerDefs F cc _ _ ju jv
             (valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]))
             (valN_var _ _ _ _ _ (by rw [hcc]; simp [Ctx.withVar, Ctx.lookupVar]))]
     have hpow : SExpr.evalF primerDefs F cc
@@ -1824,8 +1824,8 @@ theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < 
       rw [show SExpr.evalF primerDefs F cc ((SExpr.lit 2).pow ((SExpr.var "k").add (SExpr.lit 2)))
             = (SExpr.evalF primerDefs F cc (SExpr.lit 2))
               ^ toI (SExpr.evalF primerDefs F cc ((SExpr.var "k").add (SExpr.lit 2)))
-          from by conv_lhs => rw [SExpr.evalF], valN_lit,
-          valN_add primerDefs F cc _ _ K 2 (hk _ _) (valN_lit _ _ _ _),
+          from by conv_lhs => rw [SExpr.evalF], evalF_lit_any,
+          evalF_add_nat primerDefs F cc _ _ K 2 (hk _ _) (evalF_lit_any _ _ _ _),
           show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
       rw [zpow_natCast]
       norm_num

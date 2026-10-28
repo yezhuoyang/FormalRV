@@ -61,19 +61,19 @@ theorem width_app_value (F : Nat) (c : Ctx) (v : String → Nat) (N : SExpr) (n 
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vp (name : String) (hne : name ≠ "nP") :
       SExpr.evalF gDefs F cc (.pow (.lit 2) (.var name)) = ((2 ^ v name : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 (v name) (valN_lit _ _ _ _) (vv name hne)
+    valN_pow _ _ _ _ _ 2 (v name) (evalF_lit_any _ _ _ _) (vv name hne)
   have vp3 := valN_pow gDefs F cc (.lit 2) (.mul (.lit 2) (.var "w3"))
-    2 (2 * v "w3") (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv "w3" (by decide)))
+    2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "w3" (by decide)))
   have vh := valN_fdiv gDefs F cc (.var "w4") (.lit 2) (v "w4") 2
-    (vv "w4" (by decide)) (valN_lit _ _ _ _) (by omega)
+    (vv "w4" (by decide)) (evalF_lit_any _ _ _ _) (by omega)
   have vl := valN_sub gDefs F cc (.var "w4") (.fdiv (.var "w4") (.lit 2))
     (v "w4") (v "w4" / 2) (vv "w4" (by decide)) vh (Nat.div_le_self _ _)
   have vph := valN_pow gDefs F cc (.lit 2) (.fdiv (.var "w4") (.lit 2))
-    2 (v "w4" / 2) (valN_lit _ _ _ _) vh
+    2 (v "w4" / 2) (evalF_lit_any _ _ _ _) vh
   have vpl := valN_pow gDefs F cc (.lit 2)
     (.sub (.var "w4") (.fdiv (.var "w4") (.lit 2)))
-    2 (v "w4" - v "w4" / 2) (valN_lit _ _ _ _) vl
+    2 (v "w4" - v "w4" / 2) (evalF_lit_any _ _ _ _) vl
   conv_lhs => arg 4; simp [widthBody, gDefs]
   simp only [evalF_add_any, evalF_sub_any, evalF_mul_any,
     vp "w1" (by decide), vp "w3" (by decide), vp "w4" (by decide), vp3, vph, vpl,

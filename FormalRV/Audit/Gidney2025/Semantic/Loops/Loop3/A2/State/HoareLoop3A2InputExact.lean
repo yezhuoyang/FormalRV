@@ -26,7 +26,7 @@ theorem input_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (q : Nat) (hq : q < v "dim") :
     q ∈ Writer.wires gDefs F c input := by
   have hm : q ∈ Band.wires gDefs F c (.range .q (.lit 0) (.var "dim")) := by
-    rw [wires_range_q _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    rw [wires_range_q _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv "dim")), Nat.sub_zero]
     exact List.mem_map.mpr ⟨q, List.mem_range.mpr hq, by simp⟩
   rw [HoareLoop3A2WriterAction.input_shape]

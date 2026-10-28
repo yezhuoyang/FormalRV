@@ -91,13 +91,13 @@ theorem size_value (F : Nat) (c : Ctx) (v : String → Nat)
     SExpr.evalF gDefs F c sizeExpr = (stepSize v : ℂ) := by
   have vv (n : String) := valN_var gDefs F c n (v n) (hv n)
   have vh := valN_fdiv gDefs F c (.var "w4") (.lit 2) (v "w4") 2
-    (vv "w4") (valN_lit _ _ _ _) (by omega)
+    (vv "w4") (evalF_lit_any _ _ _ _) (by omega)
   have vl := valN_sub gDefs F c (.var "w4") (.fdiv (.var "w4") (.lit 2))
     (v "w4") (v "w4" / 2) (vv "w4") vh (Nat.div_le_self _ _)
-  have ph := valN_pow gDefs F c (.lit 2) _ 2 _ (valN_lit _ _ _ _) vh
-  have pl := valN_pow gDefs F c (.lit 2) _ 2 _ (valN_lit _ _ _ _) vl
+  have ph := valN_pow gDefs F c (.lit 2) _ 2 _ (evalF_lit_any _ _ _ _) vh
+  have pl := valN_pow gDefs F c (.lit 2) _ 2 _ (evalF_lit_any _ _ _ _) vl
   have pw := valN_pow gDefs F c (.lit 2) (.var "w4") 2 (v "w4")
-    (valN_lit _ _ _ _) (vv "w4")
+    (evalF_lit_any _ _ _ _) (vv "w4")
   simp only [sizeExpr, evalF_add_any, evalF_sub_any, evalF_mul_any, ph, pl, pw,
     evalF_var_any, evalF_lit_any, hv]
   simp only [stepSize, Nat.cast_sub (step_size_subtraction v), Nat.cast_add, Nat.cast_mul,
@@ -321,7 +321,7 @@ theorem prefix_value (F : Nat) (c : Ctx) (n t : Nat)
       (by rw [withVar_j_lookup _ _ _ (by decide), ht])
     rw [he, toN_natCast]
   simpa only [partialSum, foldl_range_add_eq_sum] using
-    valN_sum gDefs F c "j" (.lit j) lookupBody j _ (valN_lit _ _ _ _) (fun k _ ↦ hc k)
+    valN_sum gDefs F c "j" (.lit j) lookupBody j _ (evalF_lit_any _ _ _ _) (fun k _ ↦ hc k)
 
 theorem prefix_succ (F : Nat) (c : Ctx) (j : Nat) :
     partialSum F c (j + 1) = partialSum F c j +
@@ -384,7 +384,7 @@ theorem loop_guard_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     have hw : (recordWidth v : Int) = HoarePrimeRecordWidth.widthInt v :=
       Int.toNat_of_nonneg (HoarePrimeRecordWidth.widthInt_nonneg v hD hcl hW3)
     rw [HoarePrimeRecordWidth.width_app_value F c v (.lit 1) 1 hv
-      (valN_lit _ _ _ _), ← hw]
+      (evalF_lit_any _ _ _ _), ← hw]
     simp
   have vp (n : String) := evalF_pow_two_var gDefs (F + 1) c n (v n) (hv n)
   have hs :
@@ -695,7 +695,7 @@ theorem loop_accumulator_value (F : Nat) (c : Ctx) (v : String → Nat)
         (valN_var _ _ _ _ _ (hv "W4")) (fun k _ ↦ hc k)
   rw [loop_accumulator_shape]
   exact valN_mod _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "acc0")) hs)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "acc0")) hs)
     (valN_var _ _ _ _ _ (hv "trunc")) hp
 
 /-- Evaluate the actual step output without assuming a circuit or table implementation. -/
@@ -706,7 +706,7 @@ theorem step_accumulator_value (F : Nat) (c : Ctx) (v : String → Nat)
   obtain ⟨x, _, hx⟩ := lookup_body_bounded F c (v "modN") (v "shT") (hv "modN") (hv "shT")
   rw [hx, toN_natCast, step_accumulator_shape]
   exact valN_mod _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "acc")) hx)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "acc")) hx)
     (valN_var _ _ _ _ _ (hv "trunc")) hp
 
 open FormalRV.QParamSpec.QParamSpec.DefCongr
@@ -770,7 +770,7 @@ theorem step_accumulator_at_prefix (F : Nat) (c : Ctx) (v : String → Nat) (j :
     rw [lookup_step_context, hx]
   rw [step_accumulator_shape]
   have he := valN_mod gDefs F (stepCtx c v j a) _ _ (a + x) (v "trunc")
-    (valN_add _ _ _ _ _ _ _ ha hx') ht hp
+    (evalF_add_nat _ _ _ _ _ _ _ ha hx') ht hp
   have hs := prefix_accumulator_succ F c v j
   rw [hx, toN_natCast] at hs
   simpa only [a, hs] using he

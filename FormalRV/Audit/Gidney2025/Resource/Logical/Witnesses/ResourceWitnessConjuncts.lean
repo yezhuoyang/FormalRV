@@ -82,7 +82,7 @@ theorem mtruncVal (tanf tbar : Nat → Nat) (F : Nat) :
       ("tSh", ((20 : Nat) : ℂ))] ++ (admCtx tanf tbar).vars } (SExpr.var "nMod")
     (SExpr.pow (SExpr.lit 2) (SExpr.var "tSh")) 765770679491 (2 ^ 20)
     (valN_var _ _ _ _ _ rfl)
-    (valN_pow _ _ _ _ _ 2 20 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    (valN_pow _ _ _ _ _ 2 20 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     (by norm_num)
   rw [h]; norm_num
 
@@ -149,7 +149,7 @@ theorem adm_entry_range (tanf tbar : Nat → Nat) (F i j a : Nat)
   have hW1 : ((admCtx tanf tbar).withVar "i" (i : ℂ)).lookupVar "W1" = ((2 : Nat) : ℂ) := rfl
   have hw1 : (((admCtx tanf tbar).withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "w1" =
       ((2 : Nat) : ℂ) := rfl
-  rw [valN_toN (valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
+  rw [valN_toN (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
   exact ⟨by simpa only [evalF_var_any, adm_P, toN_natCast] using hi,
     by simpa only [evalF_var_any, hW1, toN_natCast] using hj, by simpa using ha⟩
 
@@ -168,7 +168,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
   case t57 => exact h57
   case t58 => exact h58
   case mpos =>
-    exact holds_le gAdmDefs (F + 400) (admCtx tanf tbar) _ _ 1 730295 (valN_lit _ _ _ _)
+    exact holds_le gAdmDefs (F + 400) (admCtx tanf tbar) _ _ 1 730295 (evalF_lit_any _ _ _ _)
       (mtruncVal tanf tbar F) (by norm_num)
   case tpin =>
     exact holds_eq gAdmDefs (F + 400) (admCtx tanf tbar) _ _ 730295 730295
@@ -197,21 +197,21 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
         ← FormalRV.Shor.EkeraHastad.SourceEvent.bmodAbs_nat_eq_abs_cresid _ _ (by norm_num)]
       norm_num
     exact holds_lt gDefs (F + 400) (admCtx tanf tbar) _ _ (2 ^ 24 * 27501) 765770679491
-      (valN_mul _ _ _ _ _ _ _
-        (valN_pow _ _ _ _ _ 2 24 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (adm_f tanf tbar))) hb)
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 24 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (adm_f tanf tbar))) hb)
       (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num)
   case hrel =>
     rw [gAdmDefs_is_gDefs]
     exact holds_eq gDefs (F + 400) (admCtx tanf tbar) _ _
       (2 ^ 3 % 765770679491 * 478606674682 % 765770679491) 1
       (valN_mod _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _
           (powMod_app_value (F + 399) (admCtx tanf tbar) _ _ _ 2 3 765770679491
             (valN_var _ _ _ _ _ (adm_baseG tanf tbar)) (valN_var _ _ _ _ _ (adm_ehLogD tanf tbar))
             (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num))
           (valN_var _ _ _ _ _ (adm_baseH tanf tbar)))
         (valN_var _ _ _ _ _ (adm_modN tanf tbar)) (by norm_num))
-      (valN_lit _ _ _ _) (by norm_num)
+      (evalF_lit_any _ _ _ _) (by norm_num)
   case crt =>
     rw [gAdmDefs_is_gDefs]
     change SProp'.holds gDefs ((F + 396) + 4) (admCtx tanf tbar)
@@ -245,17 +245,17 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
         (.mul (.sub (.app "pAt" [.var "i"]) (.lit 1))
           (.pow (.lit 2) (.sub (.var "D") (.var "cl"))))
         = (((pAtN i - 1) * 2 ^ (21 - 18) : Nat) : ℂ) :=
-      valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ 1 hpi (valN_lit _ _ _ _) (by omega))
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ 1 hpi (evalF_lit_any _ _ _ _) (by omega))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ 21 18 (vD _) (vcl _) (by norm_num)))
     have la (s : String) (j : Nat) : c.lookupArr s j = (admCtx tanf tbar).lookupArr s j := rfl
     have hci : c.lookupVar "i" = (i : ℂ) := by simp [hc, Ctx.withVar, Ctx.lookupVar]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?fermat, ?window, ?compat⟩
     case fermat =>
       apply holds_eq gDefs (F + 400) c _ _ (gpAtN i ^ (pAtN i - 1) % pAtN i) 1 ?_
-        (valN_lit _ _ _ _) (prime_unit_power i)
+        (evalF_lit_any _ _ _ _) (prime_unit_power i)
       exact powMod_app_value (F + 399) c _ _ _ (gpAtN i) (pAtN i - 1) (pAtN i) hgi
-        (valN_sub _ _ _ _ _ _ 1 hpi' (valN_lit _ _ _ _) (by omega)) hpi' hp1
+        (valN_sub _ _ _ _ _ _ 1 hpi' (evalF_lit_any _ _ _ _) (by omega)) hpi' hp1
     case window =>
       intro x0 hx0
       rw [gAdmDefs_is_gDefs, vbound, toN_natCast] at hx0
@@ -276,16 +276,16 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
           (.sub (.app "pAt" [.var "i"]) (.lit 1)) = ((pAtN i - 1 : Nat) : ℂ) := by
         have h := pAt_app_value (F + 397) c' (.var "i") i (vi' _) pAtN hTc.1
         rw [show F + 397 + 2 = 2 * (21 - 18) + (F + 388) + 5 by omega] at h
-        exact valN_sub _ _ _ _ _ _ 1 h (valN_lit _ _ _ _) (by omega)
+        exact valN_sub _ _ _ _ _ _ 1 h (evalF_lit_any _ _ _ _) (by omega)
       have hloop := Loop2LoopValue.gPyLoop2_value (F + 388) c' (.var "D") (.var "cl")
         (.sub (.app "pAt" [.var "i"]) (.lit 1)) (.var "x0") 21 18 (pAtN i - 1) x0
         (vD' _) (vcl' _) hp' (vx _) (by norm_num)
       rw [show 2 * (21 - 18) + (F + 388) + 6 = F + 400 by omega] at hloop
       rw [gAdmDefs_is_gDefs]
       apply holds_lt gDefs (F + 400) c' _ _ _ (2 ^ 18) (valN_mod _ _ _ _ _ _ (2 ^ 18) hloop
-        (valN_pow _ _ _ _ _ 2 18 (valN_lit _ _ _ _) (vcl' _)) (by positivity))
-      · exact valN_pow _ _ _ _ _ 2 18 (valN_lit _ _ _ _)
-          (valN_mul _ _ _ _ _ 9 2
+        (valN_pow _ _ _ _ _ 2 18 (evalF_lit_any _ _ _ _) (vcl' _)) (by positivity))
+      · exact valN_pow _ _ _ _ _ 2 18 (evalF_lit_any _ _ _ _)
+          (evalF_mul_nat _ _ _ _ _ 9 2
             (valN_var _ _ _ _ _ ((lv' "W3a" (by decide)).trans
               ((lv "W3a" (by decide)).trans (adm_W3a tanf tbar))))
             (valN_var _ _ _ _ _ ((lv' "w3" (by decide)).trans
@@ -340,7 +340,7 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
       ((lv "D" (by decide) (by decide)).trans (adm_D tanf tbar))
       ((lv "w1" (by decide) (by decide)).trans (adm_w1 tanf tbar))
       ((lv "W1" (by decide) (by decide)).trans (adm_W1 tanf tbar))
-      (valN_add _ _ _ _ _ i 1 (vi _) (valN_lit _ _ _ _)) (vy _)
+      (evalF_add_nat _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _)) (vy _)
     have hbound := HoareDlogBounds.current_sum_lt admTables 2 2 y 6 2 i 21 18
       (by norm_num) (prime_table_facts i).1.one_lt
       (fun k hk a ha => (dwW_law i k a hi' hk (by simpa using ha)).1)
@@ -352,10 +352,10 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
         (.mul (.sub (.app "pAt" [.var "i"]) (.lit 1))
           (.pow (.lit 2) (.sub (.var "D") (.var "cl"))))
         = (((pAtN i - 1) * 2 ^ (21 - 18) : Nat) : ℂ) :=
-      valN_mul _ _ _ _ _ _ _
-        (valN_sub _ _ _ _ _ _ 1 hpi (valN_lit _ _ _ _)
+      evalF_mul_nat _ _ _ _ _ _ _
+        (valN_sub _ _ _ _ _ _ 1 hpi (evalF_lit_any _ _ _ _)
           (by have := (prime_table_facts i).1.one_lt; omega))
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ 21 18
             (valN_var _ _ _ _ _ ((lv "D" (by decide) (by decide)).trans (adm_D tanf tbar)))
             (valN_var _ _ _ _ _ ((lv "cl" (by decide) (by decide)).trans (adm_cl tanf tbar)))
@@ -382,10 +382,10 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
       ((lv "D" (by decide)).trans (adm_D tanf tbar))
       ((lv "w1" (by decide)).trans (adm_w1 tanf tbar))
       ((lv "W1" (by decide)).trans (adm_W1 tanf tbar))
-      (valN_add _ _ _ _ _ 6 1
-        (valN_var _ _ _ _ _ ((lv "P" (by decide)).trans (adm_P tanf tbar))) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ 6 1
+        (valN_var _ _ _ _ _ ((lv "P" (by decide)).trans (adm_P tanf tbar))) (evalF_lit_any _ _ _ _))
       (vy _)
-    exact holds_eq gDefs _ c _ _ 0 0 (by rw [hz]; simp) (valN_lit _ _ _ _) rfl
+    exact holds_eq gDefs _ c _ _ 0 0 (by rw [hz]; simp) (evalF_lit_any _ _ _ _) rfl
   case dwBound =>
     intro i hi j hj a ha
     obtain ⟨hi', hj', ha'⟩ := adm_entry_range tanf tbar F i j a hi hj ha

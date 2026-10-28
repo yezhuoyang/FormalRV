@@ -512,15 +512,6 @@ theorem forgetRest_blind_mem (dim w : Nat) :
 
 /-! ### §I-b The obligation -/
 
-theorem underBinders_mono (de : DefEnv) (fuel : Nat) :
-    ∀ (bs : List (String × Option SExpr)) (c : Ctx) (P Q : Ctx → Prop),
-      (∀ c', P c' → Q c') → underBinders de fuel bs c P → underBinders de fuel bs c Q
-  | [],                 c, _, _, h, hp => h c hp
-  | (_, some _) :: bs,  _, P, Q, h, hp =>
-      fun j hj => underBinders_mono de fuel bs _ P Q h (hp j hj)
-  | (_, none) :: bs,    _, P, Q, h, hp =>
-      fun g => underBinders_mono de fuel bs _ P Q h (hp g)
-
 /-! ### §I-d The driver a one-bit-record measuring lane owes -/
 
 /-- **TWO BRANCHES DIFFERING BY AN `X` ON A FORGOTTEN WIRE.**  Needs NO fact about the
@@ -693,7 +684,7 @@ theorem gp_bandD (g : ℕ → ℂ) (z : ℂ)
   have hH : toN (SExpr.evalF de F ((gpAmpCtx c g).withVar "x" z)
       ((SExpr.var "d").add (SExpr.var "n"))) = d + n :=
     FormalRV.QParamSpec.BasisRail.valN_toN
-      (FormalRV.QParamSpec.BasisRail.valN_add _ _ _ _ _ d n
+      (evalF_add_nat _ _ _ _ _ d n
         (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlD)
         (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlN))
   show (List.range (toN (SExpr.evalF de F _ ((SExpr.var "d").add (SExpr.var "n")))
@@ -1015,7 +1006,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.forgetRest_blind_mem
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesKetStab
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesKetStab_eq_full
-#print axioms FormalRV.QParamSpec.StabArm.underBinders_mono
 #print axioms FormalRV.QParamSpec.StabArm.satisfiesKetStab_of_two_branches
 #print axioms FormalRV.Framework.pure_diag_one
 #print axioms FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero

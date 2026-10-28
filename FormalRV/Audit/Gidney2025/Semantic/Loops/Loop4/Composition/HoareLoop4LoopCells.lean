@@ -168,18 +168,18 @@ theorem input_cells (F : Nat) (c : Ctx) (v : String → Nat)
         rail0 v 0 ++ wordCells (v "accBase" + 2) 3 (v "f" + 2) 0 ++
         zeroBandCells (v "cb") (v "W4" * stepSize v) := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs F c n
-  have va := valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
-  have vp := valN_add _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w4"))
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
+  have va := evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
+  have vp := evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w4"))
   have vz := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "addrBase") va
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
   have ac := HoareLoop4Window.data_cells F c v hv "accBase" _ _ (v "f" + 1) (v "acc0")
-    (valN_add _ _ _ _ _ _ _ (vv "f") (lit 1)) (vv "acc0")
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "f") (lit 1)) (vv "acc0")
   have re := HoareLoop4Window.data_cells F c v hv "resBase" _ _ (v "W4" * v "w4") (v "res")
-    (valN_mul _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
   have rr := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "cb")
-    (valN_add _ _ _ _ _ _ _ (vv "cb")
-      (valN_mul _ _ _ _ _ _ _ (vv "W4") (HoareLoop4Admission.size_value F c v hv)))
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb")
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (HoareLoop4Admission.size_value F c v hv)))
   simp only [input, resData, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
     HoareLoop4Window.addressBand, HoareLoop4Window.productBand, recordBand, vz, pp, ac, re, rr,
     Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, if_false, if_true,
@@ -192,15 +192,15 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
         zeroBandCells (v "addrBase") (v "w4") ++ ppZ v ++ rail0 v 0 ++
         wordCells (v "accBase" + 2) 3 (v "f" + 2) 0 := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs F c n
-  have va := valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
-  have vp := valN_add _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w4"))
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
+  have va := evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
+  have vp := evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w4"))
   have vz := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "addrBase") va
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
   have ac := HoareLoop4Window.data_cells F c v hv "accBase" _ _ (v "f" + 1) _
-    (valN_add _ _ _ _ _ _ _ (vv "f") (lit 1)) (loop_accumulator_value F c v hv hp)
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "f") (lit 1)) (loop_accumulator_value F c v hv hp)
   have re := HoareLoop4Window.data_cells F c v hv "resBase" _ _ (v "W4" * v "w4") (v "res")
-    (valN_mul _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
   simp only [output, resData, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
     HoareLoop4Window.addressBand, HoareLoop4Window.productBand, vz, pp, ac, re,
     Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, if_false, if_true,

@@ -47,7 +47,7 @@ theorem valN_modSubAny (de : DefEnv) (fuel : Nat) (c : Ctx) (a b m : SExpr) (x y
       ring, Int.add_mul_emod_self_left]
     rfl
   have hc : ((x : ℂ) - (y : ℂ)) = (((x : ℤ) - (y : ℤ) : ℤ) : ℂ) := by push_cast; ring
-  simp only [SExpr.evalF, ha, hb, hm, toI_cast]
+  simp only [SExpr.evalF, ha, hb, hm, toI_natCast]
   rw [hc, toI_intCast, if_neg hMz, hk]
   norm_cast
 

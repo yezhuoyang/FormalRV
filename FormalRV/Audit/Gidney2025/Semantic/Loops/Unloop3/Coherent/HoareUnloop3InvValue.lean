@@ -60,7 +60,7 @@ theorem modInv_app_value (F : Nat) (c : Ctx) (A P : SExpr) (a p : Nat)
   have vp : SExpr.evalF gDefs F cc (.var "p") = (p : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   exact powMod_app_value F cc _ _ _ a (p - 2) p va
-    (valN_sub _ _ _ _ _ _ _ vp (valN_lit _ _ _ 2) (by omega)) vp hp1
+    (valN_sub _ _ _ _ _ _ _ vp (evalF_lit_any _ _ _ 2) (by omega)) vp hp1
 
 /-- The parsed `lookup3aInvVal` definition. -/
 theorem inv_lookup : l3Defs.find? (fun q ↦ q.1 == "lookup3aInvVal") =
@@ -107,20 +107,20 @@ theorem lookup3aInv_app_value (F : Nat) (c : Ctx) (W I J K A : SExpr) (w i j k a
   have vg (f : Nat) : SExpr.evalF gDefs (f + 2) cc (.app "gpAt" [.var "i"]) =
       ((T.gr i : Nat) : ℂ) := gpAt_app_value f cc (.var "i") i (vi _) T.gr hT.2.1
   have vtw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.var "wW") 2 w
-    (valN_lit _ _ _ _) (vw f)
+    (evalF_lit_any _ _ _ _) (vw f)
   have vkw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "k") (.var "wW"))
-    2 (k * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vk f) (vw f))
+    2 (k * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vk f) (vw f))
   have vjw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "j") (.var "wW"))
-    2 (j * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vj f) (vw f))
+    2 (j * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (vw f))
   have vinv := modInv_app_value (F + 2) cc _ _ (T.gr i) (T.pr i) (vg (F + 1)) (vp (F + 1)) hp
   have vsh : SExpr.evalF gDefs (F + 4) cc (.shr (.var "addr") (.var "wW")) =
       ((a / 2 ^ w : Nat) : ℂ) := by
     exact valN_shr gDefs (F + 4) cc _ _ _ _ (va _) (vw _)
   have vpow := powMod_app_value (F + 4) cc _ _ _ ((T.gr i) ^ (T.pr i - 2) % T.pr i)
     ((a / 2 ^ w) * 2 ^ (j * w)) (T.pr i) vinv
-    (valN_mul _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
-  exact valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
+    (evalF_mul_nat _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
+  exact valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
       (vkw _)) (vp (F + 3)) (by omega)) vpow) (vp (F + 3)) (by omega)
 
 #verify_clean nt_agree

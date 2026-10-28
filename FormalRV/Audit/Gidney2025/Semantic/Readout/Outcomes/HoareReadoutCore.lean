@@ -56,15 +56,15 @@ theorem geometry_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowC
   rw [mz_requires_is_the_parse] at hr
   obtain ⟨hst, hdata, hrec, hsep⟩ := hr
   have hv (s : String) (hs : s ∈ names) := valN_var gDefs F c s _ (hc.values s hs)
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv _ (by simp [names])) hst,
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv _ (by simp [names])) hst,
     ?_, le_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
       (hv _ (by simp [names])) hrec, ?_⟩
   · intro k hk
     have hck := hc.bind "k" (by simp [names]) (k : ℂ)
     exact lt_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck.values _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck.values _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck.values _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck.values _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
       (valN_var _ _ _ _ _ (hck.values _ (by simp [names])))
       (hdata k (by rwa [valN_toN (hv _ (by simp [names]))]))
@@ -74,10 +74,10 @@ theorem geometry_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowC
     have hij := hsep i (by rwa [valN_toN (hv _ (by simp [names]))]) j
       (by rwa [valN_toN (valN_var _ _ _ _ _ (hci.values _ (by simp [names])))])
     exact ne_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
         (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))) hij
 
 def dataCells (v : String → Nat) (x : Nat) : List (Nat × Bool) :=
@@ -88,16 +88,16 @@ theorem requires_of_geometry (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowC
     (hg : Geometry v) : SProp'.holds gDefs F c gMzDescendingReq.requires := by
   rw [mz_requires_is_the_parse]
   have hv (s : String) (hs : s ∈ names) := valN_var gDefs F c s _ (hc.values s hs)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv _ (by simp [names]))
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv _ (by simp [names]))
     hg.stride_pos, ?_, holds_le _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
       (hv _ (by simp [names])) hg.record_fit, ?_⟩
   · intro k hk
     rw [valN_toN (hv _ (by simp [names]))] at hk
     have hck := hc.bind "k" (by simp [names]) (k : ℂ)
     exact holds_lt _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck.values _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck.values _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck.values _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck.values _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
       (valN_var _ _ _ _ _ (hck.values _ (by simp [names]))) (hg.data_fit k hk)
   · intro i hi j hj
@@ -106,10 +106,10 @@ theorem requires_of_geometry (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowC
     have hcij := hci.bind "j" (by simp [names]) (j : ℂ)
     rw [valN_toN (valN_var _ _ _ _ _ (hci.values _ (by simp [names])))] at hj
     exact holds_ne _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij.values _ (by simp [names])))
         (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))) (hg.separated i j hi hj)
 
 theorem data_wires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
@@ -119,8 +119,8 @@ theorem data_wires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
   rw [mzBand, wires_strided_q _ _ _ _ _ _ (v "base")
     (v "base" + v "stride" * v "W") (v "stride")
     (hv _ (by simp [names]))
-    (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names]))
-      (valN_mul _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))))
+    (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names]))
+      (evalF_mul_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))))
     (hv _ (by simp [names])) hg.stride_pos,
     Nat.add_sub_cancel_left, stride_cells _ _ hg.stride_pos]
 
@@ -131,7 +131,7 @@ theorem input_cells (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
   have hw : Band.wires gDefs F c measureRecordBand = strideWires (v "cb") 1 (v "W") := by
     simpa only [Nat.add_sub_cancel_left] using wires_range_q _ _ _ _ _ (v "cb")
       (v "cb" + v "W") (hv _ (by simp [names]))
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
   rw [measureInput, writerCells_tensor, cellsEq_ketConst_stride _ _ _ _ _ _ _ _ hw,
     cellsEq_ketE_stride _ _ _ _ _ _ _ _ _ (data_wires F v c hc hg)
       (valN_toN (valN_var _ _ _ _ _ hx))]

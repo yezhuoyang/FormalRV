@@ -206,7 +206,7 @@ theorem clsKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (CLS : SExpr) (W :
         (fun j : Nat ↦ ((j : Nat) : ℂ)) :=
     List.flatMap_pure_eq_map _ _
   rw [hcast, List.map_map,
-    valN_toN (valN_pow de fuel c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd)),
+    valN_toN (valN_pow de fuel c _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd)),
     ← finset_range_sum_eq_list]
   apply Finset.sum_congr rfl
   intro z hz
@@ -248,7 +248,7 @@ theorem inWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx)
   · rw [if_neg hqc, if_neg hqc,
       FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
         (.var "z") (.lit 0) (.var "dim") z 0 dim q _
-        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_lit _ _ _ _)
+        (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ hd'), if_pos ⟨Nat.zero_le _, hq⟩, Nat.sub_zero]
 
 theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (e : Nat → Nat)
@@ -264,7 +264,7 @@ theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (
     valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))
   have hc1 : SExpr.evalF de fuel (c.withVar "z" (z : ℂ)) ((SExpr.var "cb").add (.lit 1)) =
       ((cb + 1 : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (valN_lit _ _ _ _)
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (evalF_lit_any _ _ _ _)
   apply f_to_vec_congr
   intro q hq
   show basisOf de fuel _ (.ketE ((SExpr.var "z").shr ((SExpr.var "cb").add (.lit 1)))
@@ -274,7 +274,7 @@ theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (
       _ _ (.var "dim") (z / 2 ^ (cb + 1)) (cb + 1) dim q _
       (valN_shr _ _ _ _ _ _ _ hz hc1) hc1 (valN_var _ _ _ _ _ hd'),
     FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E (.lit 0)
-      (.var "cb") (e z) 0 cb q _ (hE z) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hcb'),
+      (.var "cb") (e z) 0 cb q _ (hE z) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hcb'),
     testBit_joinW]
   by_cases h1 : cb + 1 ≤ q ∧ q < dim
   · rw [if_pos h1, if_neg (by omega), if_neg (by omega), ← Nat.shiftRight_eq_div_pow,
@@ -318,7 +318,7 @@ theorem clsKet_mem (de : DefEnv) (fuel dim : Nat) (c : Ctx) (CLS : SExpr) (W : W
     (ws : List Nat) (hd : c.lookupVar "dim" = (dim : ℂ))
     (hW : ∀ z : Nat, Writer.wires de fuel (c.withVar "z" (z : ℂ)) W = ws) (q : Nat) :
     q ∈ Ket.wires de fuel c (clsKet CLS W) ↔ q ∈ ws := by
-  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd)
   have hK : ∀ j : Nat, Ket.wires de fuel (c.withVar "z" (j : ℂ))
       (.smul (clsAmp CLS) (.w W)) = ws := by
@@ -339,7 +339,7 @@ theorem inWriter_wires (de : DefEnv) (fuel dim cb : Nat) (c : Ctx)
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   have hcb' : (c.withVar "z" z).lookupVar "cb" = (cb : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hcb
-  simp only [inWriter, Writer.wires, wires_range_q de fuel _ _ _ 0 dim (valN_lit _ _ _ _)
+  simp only [inWriter, Writer.wires, wires_range_q de fuel _ _ _ 0 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), wires_one_q _ _ _ _ cb (valN_var _ _ _ _ _ hcb'), Nat.sub_zero]
 
 theorem outWriter_wires (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr)
@@ -350,10 +350,10 @@ theorem outWriter_wires (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr)
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   have hcb' : (c.withVar "z" z).lookupVar "cb" = (cb : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hcb
-  simp only [outWriter, Writer.wires, wires_range_q de fuel _ _ _ 0 cb (valN_lit _ _ _ _)
+  simp only [outWriter, Writer.wires, wires_range_q de fuel _ _ _ 0 cb (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hcb'),
     wires_range_q de fuel _ _ _ (cb + 1) dim
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb') (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ hd'), Nat.sub_zero]
 
 theorem inKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS : SExpr)

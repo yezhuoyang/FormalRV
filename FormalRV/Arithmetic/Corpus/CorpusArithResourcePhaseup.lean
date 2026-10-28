@@ -262,10 +262,10 @@ theorem phPhaseWalkSkeleton_resource_is_not_empty : rPW.resource ≠ [] := by
     because `1 ≤ 2^d`, which is `Nat.one_le_two_pow` and not an assumption of the row. -/
 theorem v_pw (F : Nat) (c : Ctx) (D m : Nat) (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) :
     SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) pw1) = (((m * (2^D - 1) : Nat)) : ℂ) :=
-  valN_mul phD F c _ _ m (2^D - 1) (valN_lit _ _ _ _)
+  evalF_mul_nat phD F c _ _ m (2^D - 1) (evalF_lit_any _ _ _ _)
     (valN_sub phD F c _ _ (2^D) 1
-      (valN_pow phD F c _ _ 2 D (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+      (valN_pow phD F c _ _ 2 D (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem phPhaseWalkSkeleton_specCostOK (F : Nat) (c : Ctx) (D : Nat)
     (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) :
@@ -346,10 +346,10 @@ theorem phPhaseupFullSkeleton_cost (G : GadgetEnv) (hG : pwHas G) (hF : pfHas G)
 
 theorem v_pww (F : Nat) (c : Ctx) (W m : Nat) (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) :
     SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) pw1w) = (((m * (2^W - 1) : Nat)) : ℂ) :=
-  valN_mul phD F c _ _ m (2^W - 1) (valN_lit _ _ _ _)
+  evalF_mul_nat phD F c _ _ m (2^W - 1) (evalF_lit_any _ _ _ _)
     (valN_sub phD F c _ _ (2^W) 1
-      (valN_pow phD F c _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+      (valN_pow phD F c _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem phPhaseupFullSkeleton_specCostOK (F : Nat) (c : Ctx) (W : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) :
@@ -403,7 +403,6 @@ WITHOUT EVALUATING, so the inner call arrives carrying `pow (lit 2) (lit w1)` �
 which is the shape `ulGrayWalk_cost` is stated at.  `oh_args_norm` is that one step. -/
 
 open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas gwP gwS ulGrayWalk_cost scale_gwP)
-open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popc_value_gen popcBody)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN)
 
@@ -500,10 +499,10 @@ theorem phOneHotRead_resource_is_not_empty : rOH.resource ≠ [] := by
 theorem v_oh1_gen (de : DefEnv) (F : Nat) (c : Ctx) (W1v m : Nat)
     (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) :
     SExpr.evalF de F c (SExpr.mul (SExpr.lit m) oh1) = (((m * (2^W1v - 1) : Nat)) : ℂ) :=
-  valN_mul de F c _ _ m (2^W1v - 1) (valN_lit _ _ _ _)
+  evalF_mul_nat de F c _ _ m (2^W1v - 1) (evalF_lit_any _ _ _ _)
     (valN_sub de F c _ _ (2^W1v) 1
-      (valN_pow de F c _ _ 2 W1v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+      (valN_pow de F c _ _ 2 W1v (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem v_oh1 (F : Nat) (c : Ctx) (W1v m : Nat) (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) :
     SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) oh1) = (((m * (2^W1v - 1) : Nat)) : ℂ) :=
@@ -525,7 +524,7 @@ theorem v_ohSum_gen (de : DefEnv)
       = (((∑ k ∈ Finset.range (2^W1v),
             popcN (TVa (TOv + k * 2^W2v)) (2^W1v) : Nat)) : ℂ) := by
   have hbd : toN (SExpr.evalF de (F+2) c ohW) = 2^W1v :=
-    valN_toN (valN_pow de (F+2) c _ _ 2 W1v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1))
+    valN_toN (valN_pow de (F+2) c _ _ 2 W1v (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))
   have hpt : ∀ j, j < 2^W1v →
       SExpr.evalF de (F+2) (c.withVar "k" ((j : ℕ) : ℂ)) ohLeafE
         = (((popcN (TVa (TOv + j * 2^W2v)) (2^W1v) : Nat)) : ℂ) := by
@@ -543,14 +542,14 @@ theorem v_ohSum_gen (de : DefEnv)
           (SExpr.mul (SExpr.var "k") (SExpr.pow (SExpr.lit 2) (SExpr.var "w2")))))
         = (((TVa (TOv + j * 2^W2v) : Nat)) : ℂ) := by
       rw [evalF_idx_any,
-        valN_toN (valN_add de (F+1) _ _ _ TOv (j * 2^W2v) (valN_var _ _ _ _ _ hto')
-          (valN_mul de (F+1) _ _ _ j (2^W2v) (valN_var _ _ _ _ _ hk')
-            (valN_pow de (F+1) _ _ _ 2 W2v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw2'))))]
+        valN_toN (evalF_add_nat de (F+1) _ _ _ TOv (j * 2^W2v) (valN_var _ _ _ _ _ hto')
+          (evalF_mul_nat de (F+1) _ _ _ j (2^W2v) (valN_var _ _ _ _ _ hk')
+            (valN_pow de (F+1) _ _ _ 2 W2v (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw2'))))]
       simpa [Ctx.withVar] using hTc (TOv + j * 2^W2v)
     exact popc_value_gen de hlkP hlkB F _ _ _ (2^W1v) _
-      (valN_pow de (F+1) _ _ _ 2 W1v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw1')) hidx
+      (valN_pow de (F+1) _ _ _ 2 W1v (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1')) hidx
   rw [evalF_sum_nat de (F+2) c "k" _ _ (2^W1v)
-        (fun j => popcN (TVa (TOv + j * 2^W2v)) (2^W1v)) hbd hpt, list_range_map_sum]
+        (fun j => popcN (TVa (TOv + j * 2^W2v)) (2^W1v)) hbd hpt, sum_map_range_eq_finset_sum]
 
 /-- the `phD` instance — this file's own column reads unchanged. -/
 theorem v_ohSum (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TVa : Nat → Nat)
@@ -581,7 +580,7 @@ theorem phOneHotRead_specCostOK (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TVa : N
   · exact toI_of_natCast_eq
       (m := 3 * (2^W1v - 1)
               + (∑ k ∈ Finset.range (2^W1v), popcN (TVa (TOv + k * 2^W2v)) (2^W1v)))
-      (valN_add phD (F+2) c _ _ (3 * (2^W1v - 1)) _ (v_oh1 (F+2) c W1v 3 hw1)
+      (evalF_add_nat phD (F+2) c _ _ (3 * (2^W1v - 1)) _ (v_oh1 (F+2) c W1v 3 hw1)
         (v_ohSum F c W1v W2v TOv TVa hw1 hw2 hto hTc))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -696,10 +695,10 @@ theorem phPhaseupSkeleton_resource_is_not_empty : rPS.resource ≠ [] := by
 theorem v_ps2_gen (de : DefEnv) (F : Nat) (c : Ctx) (W2v m : Nat)
     (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ)) :
     SExpr.evalF de F c (SExpr.mul (SExpr.lit m) ps2) = (((m * (2^W2v - 1) : Nat)) : ℂ) :=
-  valN_mul de F c _ _ m (2^W2v - 1) (valN_lit _ _ _ _)
+  evalF_mul_nat de F c _ _ m (2^W2v - 1) (evalF_lit_any _ _ _ _)
     (valN_sub de F c _ _ (2^W2v) 1
-      (valN_pow de F c _ _ 2 W2v (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw2))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow)
+      (valN_pow de F c _ _ 2 W2v (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw2))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
 
 theorem v_ps2 (F : Nat) (c : Ctx) (W2v m : Nat) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ)) :
     SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) ps2) = (((m * (2^W2v - 1) : Nat)) : ℂ) :=
@@ -722,15 +721,15 @@ theorem phPhaseupSkeleton_specCostOK (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TV
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 4*(2^W1v - 1) + 2*(2^W2v - 1))
-      (valN_add phD (F+2) c _ _ _ _ (v_oh1 (F+2) c W1v 4 hw1) (v_ps2 (F+2) c W2v 2 hw2))
+      (evalF_add_nat phD (F+2) c _ _ _ _ (v_oh1 (F+2) c W1v 4 hw1) (v_ps2 (F+2) c W2v 2 hw2))
   · exact toI_of_natCast_eq (m := 28*(2^W1v - 1) + 14*(2^W2v - 1))
-      (valN_add phD (F+2) c _ _ _ _ (v_oh1 (F+2) c W1v 28 hw1) (v_ps2 (F+2) c W2v 14 hw2))
+      (evalF_add_nat phD (F+2) c _ _ _ _ (v_oh1 (F+2) c W1v 28 hw1) (v_ps2 (F+2) c W2v 14 hw2))
   · exact toI_of_natCast_eq
       (m := 6*(2^W1v - 1) + 3*(2^W2v - 1)
               + 2 * (∑ k ∈ Finset.range (2^W1v), popcN (TVa (TOv + k * 2^W2v)) (2^W1v)))
-      (valN_add phD (F+2) c _ _ _ _
-        (valN_add phD (F+2) c _ _ _ _ (v_oh1 (F+2) c W1v 6 hw1) (v_ps2 (F+2) c W2v 3 hw2))
-        (valN_mul phD (F+2) c _ _ 2 _ (valN_lit _ _ _ _)
+      (evalF_add_nat phD (F+2) c _ _ _ _
+        (evalF_add_nat phD (F+2) c _ _ _ _ (v_oh1 (F+2) c W1v 6 hw1) (v_ps2 (F+2) c W2v 3 hw2))
+        (evalF_mul_nat phD (F+2) c _ _ 2 _ (evalF_lit_any _ _ _ _)
           (v_ohSum F c W1v W2v TOv TVa hw1 hw2 hto hTc)))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)

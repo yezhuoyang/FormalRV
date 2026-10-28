@@ -25,11 +25,11 @@ open Subst
 /-- the value tree of a numeric clause, one extra leaf `hx` tried first -/
 macro "valnx " hv:term "," hw:term "," hx:term : tactic => `(tactic| repeat' (first
   | exact $hx
-  | exact valN_lit _ _ _ _
+  | exact evalF_lit_any _ _ _ _
   | exact valN_var _ _ _ _ _ ($hv _ (by decide))
   | exact valN_var _ _ _ _ _ ($hw _)
-  | apply valN_add
-  | apply valN_mul
+  | apply evalF_add_nat
+  | apply evalF_mul_nat
   | apply valN_sub
   | apply valN_pow
   | apply valN_fdiv

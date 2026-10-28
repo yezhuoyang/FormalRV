@@ -212,17 +212,6 @@ The spec's `false at:` for `A3` is `a = b` in `CX`, "where the claimed permutati
 realised one". These four theorems are that refutation, in Boolean-function form (`Gate.applyNat`
 is the target's own reversible-classical semantics) so that nothing about them is hypothetical. -/
 
-/-- **`CX a b` IS SELF-INVERSE — but only when `a ≠ b`.** -/
-theorem CX_involutive (a b : Nat) (hab : a ≠ b) (f : Nat → Bool) :
-    Gate.applyNat (Gate.CX a b) (Gate.applyNat (Gate.CX a b) f) = f := by
-  funext i
-  simp only [Gate.applyNat_CX, update]
-  by_cases hi : i = b
-  · subst hi
-    simp only [if_neg hab]
-    cases f i <;> cases f a <;> rfl
-  · simp only [if_neg hi]
-
 /-- **AT `a = b` THE GATE IS NOT THE CNOT: IT RESETS THE WIRE.** `|x⟩ ↦ |x ⊕ x_q · e_q⟩` would be
     the identity on the target wire; the realised permutation writes `false`. ∀ `q`, ∀ input. -/
 theorem CX_self_resets (q : Nat) (f : Nat → Bool) :
@@ -873,8 +862,6 @@ theorem depth_meet_but_strictly_less (u v : GExpr) (env : VarEnv) (aenv : ArrEnv
 `space` is a count of DISTINCT wires, so it is exactly where `A3`'s `W` earns its keep: `CX q q`
 touches ONE wire, not two. `Nodup` + `length` is that statement without a `eraseDups` detour. -/
 
-theorem skip_R_space (env : VarEnv) (aenv : ArrEnv) : Circ.wires env aenv Circ.skip = [] := rfl
-
 theorem X_R_space (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     Circ.wires env aenv (Circ.X q) = [q.eval env aenv]
       ∧ (Circ.wires env aenv (Circ.X q)).Nodup
@@ -957,7 +944,7 @@ theorem CX_N_false_at_self (q : Nat) (f : Nat → Bool) (hf : f q = true) (qe : 
       ∧ Circ.reverseOk (Circ.CX qe qe) = true
       ∧ ∀ a b : Nat, a ≠ b → Gate.applyNat (Gate.CX a b) (Gate.applyNat (Gate.CX a b) f) = f :=
   ⟨CX_self_resets q f, CX_self_not_involutive q f hf, reverseOk_CX_self qe,
-    fun a b hab => CX_involutive a b hab f⟩
+    fun a b hab => applyNat_CX_involution a b hab f⟩
 
 /-- **THE ENTRY POINT IS NOT VACUOUSLY TOTAL.** `circUnitary?` refuses an un-inlined `call`,
     so none of §3's `∃ C` statements can be satisfied by a lowering that quietly emitted nothing.
@@ -1024,7 +1011,6 @@ end FormalRV.QParam.ExA
 #verify_clean FormalRV.QParam.ExA.CCX_target
 #verify_clean FormalRV.QParam.ExA.uc_eval_SKIP_left
 #verify_clean FormalRV.QParam.ExA.uc_eval_SKIP_right
-#verify_clean FormalRV.QParam.ExA.CX_involutive
 #verify_clean FormalRV.QParam.ExA.CX_self_resets
 #verify_clean FormalRV.QParam.ExA.CX_self_not_involutive
 #verify_clean FormalRV.QParam.ExA.CCX_control_eq_target_resets
@@ -1059,7 +1045,6 @@ end FormalRV.QParam.ExA
 #verify_clean FormalRV.QParam.ExA.circDepth?_seq_eq_of_meet
 #verify_clean FormalRV.QParam.ExA.circDepth?_seq_lt_of_disjoint
 #verify_clean FormalRV.QParam.ExA.depth_meet_but_strictly_less
-#verify_clean FormalRV.QParam.ExA.skip_R_space
 #verify_clean FormalRV.QParam.ExA.X_R_space
 #verify_clean FormalRV.QParam.ExA.CX_R_space
 #verify_clean FormalRV.QParam.ExA.CCX_R_space

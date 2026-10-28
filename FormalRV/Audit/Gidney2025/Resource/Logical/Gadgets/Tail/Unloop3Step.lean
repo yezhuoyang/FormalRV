@@ -540,7 +540,7 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
       (SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW"))))
       = ((tv + 2 ^ (2 * wv) : ℕ) : ℂ) :=
     evalF_add_nat gDefs (F + 3) c1 _ _ tv (2 ^ (2 * wv)) (by rw [evalF_var_any, ht1])
-      (evalF_pow_nat gDefs (F + 3) c1 _ _ 2 (2 * wv) (evalF_lit_any _ _ _ _) h2w3)
+      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) c1 _ _ 2 (2 * wv) (evalF_lit_any _ _ _ _) h2w3)
   have hvent : SExpr.evalF gDefs (F + 4) c1
       (SExpr.app "cliffVent" [SExpr.mul (.lit 2) (.var "wW")])
       = ((cliffPPTotalN wv + cliffPPTotalN wv + 3 * (2 ^ wv * 2 ^ wv) : ℕ) : ℂ) := by

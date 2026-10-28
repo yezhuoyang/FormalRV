@@ -133,12 +133,12 @@ theorem holds_crtClause_iff (F : Nat) (c : Ctx) (T : Tables) (hT : T.At c) (p : 
   constructor
   · intro h i hi
     exact eq_of_holds gDefs (F + 4) _ _ _ _ 1
-      (crtCoefficient_mod_value F c T hT p i hP (hp2 i hi)) (valN_lit _ _ _ _)
+      (crtCoefficient_mod_value F c T hT p i hP (hp2 i hi)) (evalF_lit_any _ _ _ _)
       (h i (by rw [hPn]; exact hi))
   · intro h i hi
     rw [hPn] at hi
     exact holds_eq gDefs (F + 4) _ _ _ _ 1
-      (crtCoefficient_mod_value F c T hT p i hP (hp2 i hi)) (valN_lit _ _ _ _) (h i hi)
+      (crtCoefficient_mod_value F c T hT p i hP (hp2 i hi)) (evalF_lit_any _ _ _ _) (h i hi)
 
 end clause
 

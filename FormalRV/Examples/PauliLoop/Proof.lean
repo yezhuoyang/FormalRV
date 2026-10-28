@@ -119,7 +119,7 @@ theorem loop_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N : Nat)
     refine valN_xor _ _ _ _ _ j (2 ^ N - 1)
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) ?_
     exact valN_sub _ _ _ _ _ (2 ^ N) 1
-      (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) (hvn j)) (valN_lit _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) (hvn j)) (evalF_lit_any _ _ _ _)
       (Nat.one_le_two_pow)
   · -- the CHANNEL: each trip flips its own wire; the fold flips every wire below `N`
     have hloop := c_eval_loop_basis (dim := dim)

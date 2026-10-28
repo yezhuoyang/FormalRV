@@ -58,10 +58,10 @@ theorem tables_at (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (u : Strin
     rw [evalF_idx_any, valN_toN (valN_var _ _ _ _ _ hi)]
     exact h k
   have h2 : 2 ≤ TB.pr k :=
-    le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) hpa (holds_conj _ _ _ 0 _ hrk)
+    le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) hpa (holds_conj _ _ _ 0 _ hrk)
   exact ⟨eq_of_holds _ _ _ _ _ _ _ (hidx "Pmod" hPmA) hpa (holds_conj _ _ _ 3 _ hrk),
     eq_of_holds _ _ _ _ _ _ _ (hidx "Pm1" hPm1A)
-      (valN_sub _ _ _ _ _ _ _ hpa (valN_lit _ _ _ 1) (by omega)) (holds_conj _ _ _ 4 _ hrk)⟩
+      (valN_sub _ _ _ _ _ _ _ hpa (evalF_lit_any _ _ _ 1) (by omega)) (holds_conj _ _ _ 4 _ hrk)⟩
 
 section lower
 variable (G : Nat) (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat)

@@ -26,8 +26,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
-  draperPSum draperGSum draperCSum toN_cast)
+open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §16 Draper's out-of-place adder — four more columns on top of the carry tree
 
@@ -324,7 +323,7 @@ theorem oopToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
   simp only [evalF_var_any, hn, hlg]
   rw [show F + 4 = (F + 1) + 3 from rfl]
   simp only [evalF_sub_any, evalF_mul_any, evalF_lit_any, evalF_ilog2_any, evalF_var_any,
-    look_n2', wgt_value (F + 1) _ nv (look_n2' c _ _), toN_cast,
+    look_n2', wgt_value (F + 1) _ nv (look_n2' c _ _), toN_natCast,
     log_eq_of_pow_le nv lgv hlo hhi]
   have hp := pRounds_add nv lgv hlo hhi
   have hg := gRounds_add nv lgv hlo hhi

@@ -115,8 +115,8 @@ theorem cx_cFromPG_value (pv gv : Nat) :
                                         ("p", SExpr.evalF cxDefs F c Pe),
                                         ("g", SExpr.evalF cxDefs F c Ge)] ++ c.vars } with hc'
       refine valN_iteCmp_eq cxDefs F c' _ _ _ _ 0 0 (boolN (cPG pv gv 0))
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; rw [cPG_zero, boolN]; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; rw [cPG_zero, boolN]; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Ke Pe Ge hK hP hG
@@ -134,7 +134,7 @@ theorem cx_cFromPG_value (pv gv : Nat) :
           = ((K : Nat) : ℂ) := by
         intro f
         have h := valN_sub cxDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hrec : SExpr.evalF cxDefs (F + (K + 1)) c'
           (SExpr.app "cFromPG" [SExpr.sub (.var "k") (.lit 1), .var "p", .var "g"])
@@ -150,14 +150,14 @@ theorem cx_cFromPG_value (pv gv : Nat) :
         rw [show F + (K + 1) = (F + K) + 1 from by omega]
         exact bit_value_gen cxDefs cx_bit_lookup (F + K) c' _ _ pv K (hvp _) (hpred _)
       refine valN_iteCmp_eq cxDefs (F + (K + 1)) c' _ _ _ _ (K + 1) 0
-        (boolN (cPG pv gv (K + 1))) (hvk _) (valN_lit _ _ _ _) ?_ ?_
+        (boolN (cPG pv gv (K + 1))) (hvk _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         have hval : Nat.xor (bitN gv K) (bitN pv K * boolN (cPG pv gv K))
             = boolN (cPG pv gv (K + 1)) := by
           rw [cPG_succ, bitN_eq_boolN, bitN_eq_boolN, boolN_xor_mul]
         rw [← hval]
-        exact valN_xor _ _ _ _ _ _ _ hbg (valN_mul _ _ _ _ _ _ _ hbp hrec)
+        exact valN_xor _ _ _ _ _ _ _ hbg (evalF_mul_nat _ _ _ _ _ _ _ hbp hrec)
 
 /-! ### §2b The word -/
 
@@ -192,15 +192,15 @@ theorem cx_cWordPG_value (pv gv n F : Nat) (c : Ctx) (Ne Pe Ge : SExpr)
                           ++ c.vars } with hc'
   have hbd : SExpr.evalF cxDefs (F + (n + 1)) c' ((SExpr.var "n").add (.lit 1))
       = ((n + 1 : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+    evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
   refine Eq.trans (valN_sum cxDefs (F + (n + 1)) c' "j" _ _ (n + 1)
     (fun j => boolN (cPG pv gv j) * 2 ^ j) hbd (fun j hj => ?_)) ?_
   · -- the body at trip `j`: `cFromPG` gets fuel `(F + n - j) + (j + 1) = F + (n + 1)`, which is
     --   why the budget had to be stated as a SUM and not as a bound.
     have hsplit : F + (n + 1) = (F + n - j) + (j + 1) := by omega
     have hsplit' : F + (n + 1) = (F + n - j) + j + 1 := by omega
-    refine valN_mul _ _ _ _ _ _ _ ?_
-      (valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    refine evalF_mul_nat _ _ _ _ _ _ _ ?_
+      (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     rw [hsplit]
     refine cx_cFromPG_value pv gv j (F + n - j) _ _ _ _ ?_ ?_ ?_
     · rw [show F + n - j + j = F + n from by omega]

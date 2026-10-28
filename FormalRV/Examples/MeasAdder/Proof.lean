@@ -353,7 +353,7 @@ theorem ma_bit_value (F : Nat) (c : Ctx) (A K : SExpr) (a k : Nat)
   have he : SExpr.evalF maDefs F c' (SExpr.var "e") = (a : ℂ) := valN_var _ _ _ _ _ rfl
   have hkk : SExpr.evalF maDefs F c' (SExpr.var "k") = (k : ℂ) := valN_var _ _ _ _ _ rfl
   rw [valN_mod maDefs F c' _ _ (a / 2 ^ k) 2
-        (valN_shr maDefs F c' _ _ a k he hkk) (valN_lit _ _ _ _) (by norm_num)]
+        (valN_shr maDefs F c' _ _ a k he hkk) (evalF_lit_any _ _ _ _) (by norm_num)]
   rw [div_mod_two_eq_bit]
 
 theorem ma_flip_unfold (F : Nat) (c : Ctx) (X K : SExpr) :
@@ -381,11 +381,11 @@ theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
   have hvk : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "k") = (k : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   have hpow : SExpr.evalF maDefs (F+1) c' (SExpr.pow (.lit 2) (.var "k")) = ((2 ^ k : Nat) : ℂ) :=
-    valN_pow maDefs (F+1) c' _ _ 2 k (valN_lit _ _ _ _) (hvk (F+1))
+    valN_pow maDefs (F+1) c' _ _ 2 k (evalF_lit_any _ _ _ _) (hvk (F+1))
   refine valN_iteCmp_eq maDefs (F+1) c' _ _ _ _
     (if Nat.testBit x k then 1 else 0) 1 (x ^^^ 2 ^ k)
     (ma_bit_value F c' (.var "x") (.var "k") x k (hvx F) (hvk F))
-    (valN_lit _ _ _ _) ?_ ?_
+    (evalF_lit_any _ _ _ _) ?_ ?_
   · intro hcond
     have hb : Nat.testBit x k = true := by
       by_cases h : Nat.testBit x k
@@ -401,7 +401,7 @@ theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
       by_cases h : Nat.testBit x k
       · simp [h] at hcond
       · simpa using h
-    rw [valN_add maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow]
+    rw [evalF_add_nat maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow]
     have hfx := flip_eq_xor x k
     rw [hb] at hfx
     simp only [Bool.false_eq_true, if_false] at hfx
@@ -434,7 +434,7 @@ theorem ma_xorInto_value (F : Nat) (c : Ctx) (X K V : SExpr) (x k v : Nat)
   have hvv : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "v") = (v : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   refine valN_iteCmp_eq maDefs (F+2) c' _ _ _ _ v 1
-    (if v = 1 then x ^^^ 2 ^ k else x) (hvv (F+2)) (valN_lit _ _ _ _) ?_ ?_
+    (if v = 1 then x ^^^ 2 ^ k else x) (hvv (F+2)) (evalF_lit_any _ _ _ _) ?_ ?_
   · intro hcond
     rw [if_pos hcond]
     exact ma_flip_value F c' (.var "x") (.var "k") x k (hvx (F+1)) (hvk (F+1))
@@ -510,7 +510,7 @@ theorem ma_ccxV_value (F : Nat) (c : Ctx) (U V W X : SExpr) (u v w x : Nat)
       (SExpr.mul (SExpr.app "bit" [.var "x", .var "u"])
                  (SExpr.app "bit" [.var "x", .var "v"]))
       = (((if Nat.testBit x u then 1 else 0) * (if Nat.testBit x v then 1 else 0) : Nat) : ℂ) :=
-    valN_mul maDefs (F+2) c' _ _ _ _
+    evalF_mul_nat maDefs (F+2) c' _ _ _ _
       (ma_bit_value (F+1) c' (.var "x") (.var "u") x u (hvx (F+1)) (hvu (F+1)))
       (ma_bit_value (F+1) c' (.var "x") (.var "v") x v (hvx (F+1)) (hvv (F+1)))
   rw [ma_xorInto_value F c' (.var "x") (.var "w") _
@@ -541,11 +541,11 @@ theorem ma_vFirst_value (F : Nat) (c : Ctx) (X : SExpr) (x : Nat)
   have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   have hccx := ma_ccxV_value F c' (.lit 0) (.lit 1) (.lit 2) (.var "x") 0 1 2 x
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _) (valN_lit _ _ _ _) (hvx (F+3))
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (hvx (F+3))
   have hmid := ma_cxV_value (F+1) c' (.lit 2) (.lit 3) _ 2 3 (ccxNat 0 1 2 x)
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _) hccx
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) hccx
   exact ma_cxV_value (F+2) c' (.lit 2) (.lit 4) _ 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _) hmid
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) hmid
 
 
 
@@ -785,29 +785,29 @@ theorem ma_vInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     fun f => valN_var _ _ _ _ _ rfl
   -- the six wire expressions, as naturals
   have e3i : ∀ f, SExpr.evalF maDefs f c' (SExpr.mul (.lit 3) (.var "i")) = ((3*I : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 I (evalF_lit_any _ _ _ _) (hvi f)
   have eA : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2)) = ((3*I+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 2 (e3i f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 2 (e3i f) (evalF_lit_any _ _ _ _)
   have eQ : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 1)) = ((3*I+1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 1 (e3i f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 1 (e3i f) (evalF_lit_any _ _ _ _)
   have ei1 : ∀ f, SExpr.evalF maDefs f c' (SExpr.add (.var "i") (.lit 1)) = ((I+1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ I 1 (hvi f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ I 1 (hvi f) (evalF_lit_any _ _ _ _)
   have eB' : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.mul (.lit 3) (SExpr.add (.var "i") (.lit 1))) = ((3*(I+1) : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 (I+1) (valN_lit _ _ _ _) (ei1 f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 (I+1) (evalF_lit_any _ _ _ _) (ei1 f)
   have eB : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (SExpr.add (.var "i") (.lit 1))) (.lit 1))
       = ((3*(I+1)+1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*(I+1)) 1 (eB' f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*(I+1)) 1 (eB' f) (evalF_lit_any _ _ _ _)
   have ei_1 : ∀ f, SExpr.evalF maDefs f c' (SExpr.sub (.var "i") (.lit 1)) = ((I-1 : Nat) : ℂ) :=
-    fun f => valN_sub _ _ _ _ _ I 1 (hvi f) (valN_lit _ _ _ _) hI1
+    fun f => valN_sub _ _ _ _ _ I 1 (hvi f) (evalF_lit_any _ _ _ _) hI1
   have eC : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2))
       = ((3*(I-1)+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*(I-1)) 2
-      (valN_mul _ _ _ _ _ 3 (I-1) (valN_lit _ _ _ _) (ei_1 f)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*(I-1)) 2
+      (evalF_mul_nat _ _ _ _ _ 3 (I-1) (evalF_lit_any _ _ _ _) (ei_1 f)) (evalF_lit_any _ _ _ _)
   -- innermost first
   have h1 := ma_ccxV_value F c' _ _ _ _ (3*I) (3*I+1) (3*I+2) x
     (e3i (F+3)) (eQ (F+3)) (eA (F+3)) (hvx (F+3))
@@ -895,8 +895,8 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     fun f => valN_var _ _ _ _ _ hlx
   have hN : ∀ f, SExpr.evalF maDefs f cc
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5)) = ((3*I+5 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 5
-      (valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 5
+      (evalF_mul_nat _ _ _ _ _ 3 I (evalF_lit_any _ _ _ _) (hvi f)) (evalF_lit_any _ _ _ _)
   have hV : toN (SExpr.evalF maDefs (F+8) cc (SExpr.app "vInt" [SExpr.var "i", SExpr.var "x"]))
       = vIntNat I jx :=
     valN_toN (ma_vInt_value F cc (SExpr.var "i") (SExpr.var "x") I jx
@@ -1062,19 +1062,19 @@ theorem ma_vLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
   have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   have e3i : ∀ f, SExpr.evalF maDefs f c' (SExpr.mul (.lit 3) (.var "i")) = ((3*I : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 I (evalF_lit_any _ _ _ _) (hvi f)
   have eA : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2)) = ((3*I+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 2 (e3i f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 2 (e3i f) (evalF_lit_any _ _ _ _)
   have eQ : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 1)) = ((3*I+1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 1 (e3i f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 1 (e3i f) (evalF_lit_any _ _ _ _)
   have eC : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2))
       = ((3*(I-1)+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*(I-1)) 2
-      (valN_mul _ _ _ _ _ 3 (I-1) (valN_lit _ _ _ _)
-        (valN_sub _ _ _ _ _ I 1 (hvi f) (valN_lit _ _ _ _) hI1)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*(I-1)) 2
+      (evalF_mul_nat _ _ _ _ _ 3 (I-1) (evalF_lit_any _ _ _ _)
+        (valN_sub _ _ _ _ _ I 1 (hvi f) (evalF_lit_any _ _ _ _) hI1)) (evalF_lit_any _ _ _ _)
   have h1 := ma_ccxV_value F c' _ _ _ _ (3*I) (3*I+1) (3*I+2) x
     (e3i (F+3)) (eQ (F+3)) (eA (F+3)) (hvx (F+3))
   exact ma_cxV_value (F+1) c' _ _ _ (3*(I-1)+2) (3*I+2) _ (eC (F+4)) (eA (F+4)) h1
@@ -1142,8 +1142,8 @@ theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
     fun f => valN_var _ _ _ _ _ hlx
   have hN : ∀ f, SExpr.evalF maDefs f cc
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3)) = ((3*I+3 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 3
-      (valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 3
+      (evalF_mul_nat _ _ _ _ _ 3 I (evalF_lit_any _ _ _ _) (hvi f)) (evalF_lit_any _ _ _ _)
   have hV : toN (SExpr.evalF maDefs (F+6) cc (SExpr.app "vLast" [SExpr.var "i", SExpr.var "x"]))
       = vLastNat I jx :=
     valN_toN (ma_vLast_value F cc (SExpr.var "i") (SExpr.var "x") I jx
@@ -1305,7 +1305,7 @@ theorem ma_vCas_value (x : Nat) :
       rw [hf, ma_vCas_unfold (F+4) c Me Xe, hM (F+4), hX (F+4)]
       set c' : Ctx := { c with vars := [("m", ((0:Nat):ℂ)), ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq maDefs (F+4) c' _ _ _ _ 0 0 (vCasNat 0 x)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro _; exact valN_var _ _ _ _ _ rfl
       · intro hne; exact absurd rfl hne
   | succ M ih =>
@@ -1322,15 +1322,15 @@ theorem ma_vCas_value (x : Nat) :
       have hpred : ∀ f, SExpr.evalF maDefs f c' (SExpr.sub (.var "m") (.lit 1)) = ((M:Nat):ℂ) := by
         intro f
         have h := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1 (hvm f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hu : ∀ f, SExpr.evalF maDefs f c'
           (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) = ((3*M:Nat):ℂ) :=
-        fun f => valN_mul _ _ _ _ _ 3 M (valN_lit _ _ _ _) (hpred f)
+        fun f => evalF_mul_nat _ _ _ _ _ 3 M (evalF_lit_any _ _ _ _) (hpred f)
       have hw : ∀ f, SExpr.evalF maDefs f c'
           (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) (.lit 1))
           = ((3*M+1:Nat):ℂ) :=
-        fun f => valN_add _ _ _ _ _ (3*M) 1 (hu f) (valN_lit _ _ _ _)
+        fun f => evalF_add_nat _ _ _ _ _ (3*M) 1 (hu f) (evalF_lit_any _ _ _ _)
       -- THE RECURSIVE CALL, at the ARGUMENT fuel of the enclosing `cxV` — and it is exactly the
       --   induction hypothesis's, which is what "no slack" means.
       have hrec : SExpr.evalF maDefs ((F + (2*M+2)) + 3) c'
@@ -1350,7 +1350,7 @@ theorem ma_vCas_value (x : Nat) :
         exact ma_cxV_value (F + (2*M+2)) c' _ _ _ (3*M) (3*M+1) (vCasNat M x)
           (hu _) (hw _) hrec
       refine valN_iteCmp_eq maDefs (F + (2*M+6)) c' _ _ _ _ (M+1) 0 (vCasNat (M+1) x)
-        (hvm _) (valN_lit _ _ _ _) ?_ ?_
+        (hvm _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _; exact hstep
 
@@ -1361,7 +1361,7 @@ theorem ma_vCas_value (x : Nat) :
 theorem ma_vCas_value_is_satisfiable (c : Ctx) :
     SExpr.evalF maDefs 9 c (SExpr.app "vCas" [SExpr.lit 2, SExpr.lit 3]) = ((1 : Nat) : ℂ) := by
   have h := ma_vCas_value 3 2 0 c (SExpr.lit 2) (SExpr.lit 3)
-    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
+    (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _)
   have e : vCasNat 2 3 = 1 := by decide
   rw [e] at h
   exact h
@@ -1448,7 +1448,7 @@ theorem finalCxCascade_correct (F : Nat) (c : Ctx) (dim N : Nat)
     finalCxCascade_binders finalCxCascade_assumes finalCxCascade_ensures
     -- the band width — MONUS, so `requires 1 ≤ n` is what lets `valN_sub` fire
     (fun j => valN_sub _ _ _ _ _ (3*N) 1
-      (valN_mul _ _ _ _ _ 3 N (valN_lit _ _ _ _) (hvn j _)) (valN_lit _ _ _ _) (by omega))
+      (evalF_mul_nat _ _ _ _ _ 3 N (evalF_lit_any _ _ _ _) (hvn j _)) (evalF_lit_any _ _ _ _) (by omega))
     -- the `define`'s value
     (fun j => ma_vCas_value j N F _ _ _ (hvn j)
       (fun f => valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])))
@@ -1572,7 +1572,7 @@ theorem ma_vFwd_value (x : Nat) :
       have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = ((x:Nat):ℂ) :=
         fun f => valN_var _ _ _ _ _ rfl
       refine valN_iteCmp_eq maDefs (F+7) c' _ _ _ _ 0 0 (vFwdNat 0 x)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro _; exact ma_vFirst_value F c' (SExpr.var "x") x (hvx (F+6))
       · intro hne; exact absurd rfl hne
   | succ M ih =>
@@ -1588,11 +1588,11 @@ theorem ma_vFwd_value (x : Nat) :
       have hpred : ∀ f, SExpr.evalF maDefs f c' (SExpr.sub (.var "m") (.lit 1)) = ((M:Nat):ℂ) := by
         intro f
         have h := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1 (hvm f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hidx : ∀ f, SExpr.evalF maDefs f c'
           (SExpr.add (SExpr.sub (.var "m") (.lit 1)) (.lit 1)) = ((M+1:Nat):ℂ) :=
-        fun f => valN_add _ _ _ _ _ M 1 (hpred f) (valN_lit _ _ _ _)
+        fun f => evalF_add_nat _ _ _ _ _ M 1 (hpred f) (evalF_lit_any _ _ _ _)
       have hrec : SExpr.evalF maDefs ((F + (2*M+1)) + 7) c'
           (SExpr.app "vFwd" [SExpr.sub (.var "m") (.lit 1), .var "x"])
           = ((vFwdNat M x : Nat) : ℂ) := by
@@ -1609,7 +1609,7 @@ theorem ma_vFwd_value (x : Nat) :
         exact ma_vInt_value (F + (2*M+1)) c' _ _ (M+1) (vFwdNat M x)
           (hidx _) hrec (by omega)
       refine valN_iteCmp_eq maDefs (F + (2*M+9)) c' _ _ _ _ (M+1) 0 (vFwdNat (M+1) x)
-        (hvm _) (valN_lit _ _ _ _) ?_ ?_
+        (hvm _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _; exact hstep
 
@@ -1619,7 +1619,7 @@ theorem ma_vFwd_value_is_satisfiable (c : Ctx) :
     SExpr.evalF maDefs 10 c (SExpr.app "vFwd" [SExpr.lit 0, SExpr.lit 3])
       = ((31 : Nat) : ℂ) := by
   have h := ma_vFwd_value 3 0 2 c (SExpr.lit 0) (SExpr.lit 3)
-    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _)
+    (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _)
   have e : vFwdNat 0 3 = 31 := by decide
   rw [e] at h
   exact h
@@ -1781,11 +1781,11 @@ theorem gidneyForwardProp_correct (F : Nat) (c : Ctx) (dim M : Nat)
     fun f => valN_var _ _ _ _ _ hlx
   have hpred : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (SExpr.var "m") (SExpr.lit 1))
       = ((M-1 : Nat) : ℂ) :=
-    fun f => valN_sub _ _ _ _ _ M 1 (hvm f) (valN_lit _ _ _ _) hM1
+    fun f => valN_sub _ _ _ _ _ M 1 (hvm f) (evalF_lit_any _ _ _ _) hM1
   have hWd : ∀ f, SExpr.evalF maDefs f cc
       (SExpr.add (SExpr.mul (.lit 3) (.var "m")) (.lit 2)) = ((3*M+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*M) 2
-      (valN_mul _ _ _ _ _ 3 M (valN_lit _ _ _ _) (hvm f)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*M) 2
+      (evalF_mul_nat _ _ _ _ _ 3 M (evalF_lit_any _ _ _ _) (hvm f)) (evalF_lit_any _ _ _ _)
   have hvalue := ma_vFwd_value jx (M-1) F cc _ _ hpred hvx
   have hV : toN (SExpr.evalF maDefs (F + (2*(M-1)+8)) cc
       (SExpr.app "vFwd" [SExpr.sub (SExpr.var "m") (SExpr.lit 1), SExpr.var "x"]))
@@ -1980,16 +1980,16 @@ theorem gidneyForward_correct (F : Nat) (c : Ctx) (dim J : Nat)
   have hn1 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (SExpr.var "n") (SExpr.lit 1))
       = ((J+1 : Nat) : ℂ) := by
     intro f
-    have h := valN_sub maDefs f cc _ _ (J+2) 1 (hvn f) (valN_lit _ _ _ _) (by omega)
+    have h := valN_sub maDefs f cc _ _ (J+2) 1 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
     simpa using h
   have hn2 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (SExpr.var "n") (SExpr.lit 2))
       = ((J : Nat) : ℂ) := by
     intro f
-    have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (valN_lit _ _ _ _) (by omega)
+    have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
     simpa using h
   have hWd : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
       = ((3*(J+2) : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 (J+2) (valN_lit _ _ _ _) (hvn f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 (J+2) (evalF_lit_any _ _ _ _) (hvn f)
   -- the INNER `define` delivers an ℂ value, not a `toN` — §8's whole point.
   have hfwd : SExpr.evalF maDefs (F + (2*J+8)) cc
       (SExpr.app "vFwd" [SExpr.sub (SExpr.var "n") (SExpr.lit 2), SExpr.var "x"])
@@ -2149,11 +2149,11 @@ theorem ma_relV_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
   have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   have hpow : SExpr.evalF maDefs (F+1) c' (SExpr.pow (.lit 2) (.var "w")) = ((2 ^ w : Nat) : ℂ) :=
-    valN_pow maDefs (F+1) c' _ _ 2 w (valN_lit _ _ _ _) (hvw (F+1))
+    valN_pow maDefs (F+1) c' _ _ 2 w (evalF_lit_any _ _ _ _) (hvw (F+1))
   refine valN_iteCmp_eq maDefs (F+1) c' _ _ _ _
     (if Nat.testBit x w then 1 else 0) 1 (relNat w x)
     (ma_bit_value F c' (.var "x") (.var "w") x w (hvx F) (hvw F))
-    (valN_lit _ _ _ _) ?_ ?_
+    (evalF_lit_any _ _ _ _) ?_ ?_
   · intro hcond
     have hb : Nat.testBit x w = true := by
       by_cases h : Nat.testBit x w
@@ -2298,17 +2298,17 @@ theorem ma_vMLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
   have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   have e3i : ∀ f, SExpr.evalF maDefs f c' (SExpr.mul (.lit 3) (.var "i")) = ((3*I : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 I (evalF_lit_any _ _ _ _) (hvi f)
   have eA : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2)) = ((3*I+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 2 (e3i f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 2 (e3i f) (evalF_lit_any _ _ _ _)
   -- `3*(i-1)+2` is MONUS at `i = 0`; `valN_sub` cannot fire without the block's `requires 1 ≤ i`.
   have eC : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2))
       = ((3*(I-1)+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*(I-1)) 2
-      (valN_mul _ _ _ _ _ 3 (I-1) (valN_lit _ _ _ _)
-        (valN_sub _ _ _ _ _ I 1 (hvi f) (valN_lit _ _ _ _) hI1)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*(I-1)) 2
+      (evalF_mul_nat _ _ _ _ _ 3 (I-1) (evalF_lit_any _ _ _ _)
+        (valN_sub _ _ _ _ _ I 1 (hvi f) (evalF_lit_any _ _ _ _) hI1)) (evalF_lit_any _ _ _ _)
   have h1 := ma_cxV_value F c' _ _ _ (3*(I-1)+2) (3*I+2) x (eC (F+3)) (eA (F+3)) (hvx (F+3))
   exact ma_relV_value (F+3) c' _ _ (3*I+2) (cxNat (3*(I-1)+2) (3*I+2) x) (eA (F+4)) h1
 
@@ -2417,8 +2417,8 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
     fun f => valN_var _ _ _ _ _ hlx
   have hN : ∀ f, SExpr.evalF maDefs f cc
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3)) = ((3*I+3 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 3
-      (valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 3
+      (evalF_mul_nat _ _ _ _ _ 3 I (evalF_lit_any _ _ _ _) (hvi f)) (evalF_lit_any _ _ _ _)
   have hvalue : SExpr.evalF maDefs (F+6) cc (SExpr.app "vMLast" [SExpr.var "i", SExpr.var "x"])
       = ((vMLastNat I jx : Nat) : ℂ) :=
     ma_vMLast_value F cc (SExpr.var "i") (SExpr.var "x") I jx (hvi (F+5)) (hvx (F+5)) hI1
@@ -2675,26 +2675,26 @@ theorem ma_vMInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
   have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   have e3i : ∀ f, SExpr.evalF maDefs f c' (SExpr.mul (.lit 3) (.var "i")) = ((3*I : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 I (evalF_lit_any _ _ _ _) (hvi f)
   have eA : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2)) = ((3*I+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 2 (e3i f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 2 (e3i f) (evalF_lit_any _ _ _ _)
   have ei1 : ∀ f, SExpr.evalF maDefs f c' (SExpr.add (.var "i") (.lit 1)) = ((I+1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ I 1 (hvi f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ I 1 (hvi f) (evalF_lit_any _ _ _ _)
   have eB' : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.mul (.lit 3) (SExpr.add (.var "i") (.lit 1))) = ((3*(I+1) : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 (I+1) (valN_lit _ _ _ _) (ei1 f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 (I+1) (evalF_lit_any _ _ _ _) (ei1 f)
   have eB : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (SExpr.add (.var "i") (.lit 1))) (.lit 1))
       = ((3*(I+1)+1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*(I+1)) 1 (eB' f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*(I+1)) 1 (eB' f) (evalF_lit_any _ _ _ _)
   have ei_1 : ∀ f, SExpr.evalF maDefs f c' (SExpr.sub (.var "i") (.lit 1)) = ((I-1 : Nat) : ℂ) :=
-    fun f => valN_sub _ _ _ _ _ I 1 (hvi f) (valN_lit _ _ _ _) hI1
+    fun f => valN_sub _ _ _ _ _ I 1 (hvi f) (evalF_lit_any _ _ _ _) hI1
   have eC : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2))
       = ((3*(I-1)+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*(I-1)) 2
-      (valN_mul _ _ _ _ _ 3 (I-1) (valN_lit _ _ _ _) (ei_1 f)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*(I-1)) 2
+      (evalF_mul_nat _ _ _ _ _ 3 (I-1) (evalF_lit_any _ _ _ _) (ei_1 f)) (evalF_lit_any _ _ _ _)
   -- innermost first: three `cxV`s, then the `relV`
   have h1 := ma_cxV_value F c' _ _ _ (3*I+2) (3*(I+1)+1) x
     (eA (F+3)) (eB (F+3)) (hvx (F+3))
@@ -2929,8 +2929,8 @@ theorem gidneyMeasInteriorRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
     fun f => valN_var _ _ _ _ _ hlx
   have hN : ∀ f, SExpr.evalF maDefs f cc
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5)) = ((3*I+5 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ (3*I) 5
-      (valN_mul _ _ _ _ _ 3 I (valN_lit _ _ _ _) (hvi f)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ (3*I) 5
+      (evalF_mul_nat _ _ _ _ _ 3 I (evalF_lit_any _ _ _ _) (hvi f)) (evalF_lit_any _ _ _ _)
   have hVe := ma_vMInt_value F cc (SExpr.var "i") (SExpr.var "x") I jx
     (hvi (F+7)) (hvx (F+7)) hI1
   have hin : basisOf maDefs (F+8) cc
@@ -3240,11 +3240,11 @@ theorem ma_vMFirst_value (F : Nat) (c : Ctx) (X : SExpr) (x : Nat)
   have hvx : ∀ f, SExpr.evalF maDefs f c' (SExpr.var "x") = (x : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   have h1 := ma_cxV_value F c' (.lit 2) (.lit 4) (.var "x") 2 4 x
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _) (hvx (F+3))
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (hvx (F+3))
   have h2 := ma_cxV_value (F+1) c' (.lit 2) (.lit 3) _ 2 3 (cxNat 2 4 x)
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _) h1
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) h1
   exact ma_relV_value (F+4) c' (.lit 2) _ 2 (cxNat 2 3 (cxNat 2 4 x))
-    (valN_lit _ _ _ _) h2
+    (evalF_lit_any _ _ _ _) h2
 
 /-! ### the five bits of `vMFirstNat` — the arithmetic side of the row.
     Circuit side is `CX(2,4); CX(2,3); H(2); measure 2; when: … X(2)`, i.e.
@@ -3741,7 +3741,7 @@ theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
     fun f => valN_var _ _ _ _ _ hlx
   have hW : ∀ f, SExpr.evalF maDefs f cc (SExpr.add (.var "anc") (.lit 1))
       = ((A+1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ A 1 (hva f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ A 1 (hva f) (evalF_lit_any _ _ _ _)
   have hVal : SExpr.evalF maDefs (F+2) cc (SExpr.app "relV" [.var "anc", .var "x"])
       = ((relNat A jx : Nat) : ℂ) :=
     ma_relV_value F cc (.var "anc") (.var "x") A jx (hva (F+1)) (hvx (F+1))
@@ -3898,7 +3898,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
       set c' : Ctx := { c with vars := [("m", ((0:Nat):ℂ)), ("j", ((j:Nat):ℂ)),
                                         ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq maDefs (F+8) c' _ _ _ _ 0 0 (vRevSegNat 0 j x)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun _ => ?_) (fun h => absurd rfl h)
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun _ => ?_) (fun h => absurd rfl h)
       show SExpr.evalF maDefs (F+8) c' (SExpr.var "x") = _
       exact valN_var _ _ _ _ _ rfl
   | succ M ih =>
@@ -3910,7 +3910,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
       set c' : Ctx := { c with vars := [("m", (((M+1):Nat):ℂ)), ("j", ((j:Nat):ℂ)),
                                         ("x", ((x:Nat):ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq maDefs (F + 2*M + 10) c' _ _ _ _ (M+1) 0 (vRevSegNat (M+1) j x)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
       -- the index `j - (m-1)` and the recursive call, both at `F + 2*M + 9`
       have hidx : ∀ f, SExpr.evalF maDefs f c'
           (SExpr.sub (.var "j") (SExpr.sub (.var "m") (.lit 1))) = (((j - M : Nat)) : ℂ) := by
@@ -3918,7 +3918,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
         have h1 : SExpr.evalF maDefs f c' (SExpr.sub (.var "m") (.lit 1))
             = ((M : Nat) : ℂ) := by
           have := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1
-            (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+            (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
           simpa using this
         exact valN_sub maDefs f c' (.var "j") (SExpr.sub (.var "m") (.lit 1)) j M
           (valN_var maDefs f c' "j" j rfl) h1 (by omega)
@@ -3930,7 +3930,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
           (fun f => valN_var maDefs f c' "j" j rfl)
           (valN_var maDefs _ c' "x" x rfl)
         have := valN_sub maDefs f c' (.var "m") (.lit 1) (M+1) 1
-          (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+          (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
         simpa using this
       have hfm : F + 2*M + 10 = (F + 2*M + 2) + 8 := by omega
       rw [hfm]
@@ -3953,7 +3953,7 @@ theorem ma_vRevSeg_value_is_satisfiable (F : Nat) (c : Ctx) :
         (SExpr.app "vRevSeg" [.lit 2, .lit 2, .lit 292])
       = ((vRevSegNat 2 2 292 : Nat) : ℂ) :=
   ma_vRevSeg_value 2 292 2 F c _ _ _ (by omega)
-    (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 /-- and the witness really is non-degenerate — the value MOVES. -/
 theorem ma_vRevSeg_witness_is_not_the_identity : vRevSegNat 2 2 292 ≠ 292 := by decide
@@ -4447,16 +4447,16 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     fun f => valN_var _ _ _ _ _ hlx
   have hW : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
       = ((3*(J+2) : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 (J+2) (valN_lit _ _ _ _) (hvn f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 (J+2) (evalF_lit_any _ _ _ _) (hvn f)
   have hn1 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (.var "n") (.lit 1))
       = ((J+1 : Nat) : ℂ) := by
     intro f
-    have h := valN_sub maDefs f cc _ _ (J+2) 1 (hvn f) (valN_lit _ _ _ _) (by omega)
+    have h := valN_sub maDefs f cc _ _ (J+2) 1 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
     simpa using h
   have hn2 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (.var "n") (.lit 2))
       = ((J : Nat) : ℂ) := by
     intro f
-    have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (valN_lit _ _ _ _) (by omega)
+    have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
     simpa using h
   -- the `ensures` VALUE, three `define` levels deep
   have hlast : SExpr.evalF maDefs (F+2*J+8) cc
@@ -4585,7 +4585,7 @@ theorem ma_vCas_value1 (x : Nat) :
       rw [hf, ma_vCas_unfold (F+4) c Me Xe, hM (F+4), hX2]
       set c2 : Ctx := { c with vars := [("m", ((0:Nat):ℂ)), ("x", ((x:Nat):ℂ))] ++ c.vars } with hc2
       refine valN_iteCmp_eq maDefs (F+4) c2 _ _ _ _ 0 0 (vCasNat 0 x)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro _; exact valN_var _ _ _ _ _ rfl
       · intro hne; exact absurd rfl hne
   | succ M ih =>
@@ -4604,15 +4604,15 @@ theorem ma_vCas_value1 (x : Nat) :
       have hpred : ∀ f, SExpr.evalF maDefs f c2 (SExpr.sub (.var "m") (.lit 1)) = ((M:Nat):ℂ) := by
         intro f
         have h := valN_sub maDefs f c2 (.var "m") (.lit 1) (M+1) 1 (hvm f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hu : ∀ f, SExpr.evalF maDefs f c2
           (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) = ((3*M:Nat):ℂ) :=
-        fun f => valN_mul _ _ _ _ _ 3 M (valN_lit _ _ _ _) (hpred f)
+        fun f => evalF_mul_nat _ _ _ _ _ 3 M (evalF_lit_any _ _ _ _) (hpred f)
       have hw : ∀ f, SExpr.evalF maDefs f c2
           (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "m") (.lit 1))) (.lit 1))
           = ((3*M+1:Nat):ℂ) :=
-        fun f => valN_add _ _ _ _ _ (3*M) 1 (hu f) (valN_lit _ _ _ _)
+        fun f => evalF_add_nat _ _ _ _ _ (3*M) 1 (hu f) (evalF_lit_any _ _ _ _)
       have hrec : SExpr.evalF maDefs ((F + (2*M+2)) + 3) c2
           (SExpr.app "vCas" [SExpr.sub (.var "m") (.lit 1), .var "x"])
           = ((vCasNat M x : Nat) : ℂ) := by
@@ -4630,7 +4630,7 @@ theorem ma_vCas_value1 (x : Nat) :
         exact ma_cxV_value (F + (2*M+2)) c2 _ _ _ (3*M) (3*M+1) (vCasNat M x)
           (hu _) (hw _) hrec
       refine valN_iteCmp_eq maDefs (F + (2*M+6)) c2 _ _ _ _ (M+1) 0 (vCasNat (M+1) x)
-        (hvm _) (valN_lit _ _ _ _) ?_ ?_
+        (hvm _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _; exact hstep
 
@@ -4677,9 +4677,9 @@ theorem ma_vAll_value (F : Nat) (c : Ctx) (Je Xe : SExpr) (J x : Nat)
   have hvx : ∀ f, SExpr.evalF maDefs f c2 (SExpr.var "x") = (x : ℂ) :=
     fun f => valN_var _ _ _ _ _ rfl
   have hj1 : ∀ f, SExpr.evalF maDefs f c2 (SExpr.add (.var "j") (.lit 1)) = ((J+1 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ J 1 (hvj f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ J 1 (hvj f) (evalF_lit_any _ _ _ _)
   have hj2 : ∀ f, SExpr.evalF maDefs f c2 (SExpr.add (.var "j") (.lit 2)) = ((J+2 : Nat) : ℂ) :=
-    fun f => valN_add _ _ _ _ _ J 2 (hvj f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat _ _ _ _ _ J 2 (hvj f) (evalF_lit_any _ _ _ _)
   have hfwd : SExpr.evalF maDefs (F + 2*J + 8) c2 (SExpr.app "vFwd" [.var "j", .var "x"])
       = ((vFwdNat J x : Nat) : ℂ) := by
     have e1 : F + 2*J + 8 = F + (2*J+8) := by omega
@@ -5011,11 +5011,11 @@ theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     fun f => valN_var _ _ _ _ _ hlx
   have hW : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
       = ((3*(J+2) : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 (J+2) (valN_lit _ _ _ _) (hvn f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 (J+2) (evalF_lit_any _ _ _ _) (hvn f)
   have hn2 : ∀ f, SExpr.evalF maDefs f cc (SExpr.sub (.var "n") (.lit 2))
       = ((J : Nat) : ℂ) := by
     intro f
-    have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (valN_lit _ _ _ _) (by omega)
+    have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
     simpa using h
   have hvalue : SExpr.evalF maDefs (F + 2*J + 14) cc
       (SExpr.app "vAll" [SExpr.sub (.var "n") (.lit 2), .var "x"])
@@ -5217,19 +5217,6 @@ theorem MxLC_maProg (dim J : Nat) (hdim : 4*(J+2) ≤ dim) :
 
 /-! ### the `ketConst` fold, and the basis the `assumes` writes -/
 
-theorem foldl_setAt_not_mem (bit : Bool) : ∀ (L : List Nat) (h : BasisFn) (w : Nat), w ∉ L →
-    L.foldl (fun g v => setAt g v bit) h w = h w := by
-  intro L
-  induction L with
-  | nil => intro h w _; rfl
-  | cons x xs ih =>
-      intro h w hw
-      have hne : w ≠ x := fun he => hw (List.mem_cons.mpr (Or.inl he))
-      have hnm : w ∉ xs := fun hm => hw (List.mem_cons.mpr (Or.inr hm))
-      rw [List.foldl_cons, ih (setAt h x bit) w hnm]
-      show setAt h x bit w = h w
-      rw [setAt_eq_update, update_neq _ _ _ _ hne]
-
 end FormalRV.Examples.MeasAdder
 
 /-! ## P13 ROW (c) — the writer half, and the row -/
@@ -5268,7 +5255,7 @@ theorem maBand_wires (F : Nat) (c : Ctx) (N o : Nat) (ho : o < 3) (hN : 1 ≤ N)
     (hW : SExpr.evalF maDefs F c (SExpr.mul (.lit 3) (.var "n")) = ((3*N : Nat) : ℂ)) :
     Band.wires maDefs F c (maBand o) = strideWires o 3 N := by
   rw [wires_strided_q maDefs F c _ _ _ o (3*N) 3
-    (valN_lit _ _ _ _) hW (valN_lit _ _ _ _) (by omega)]
+    (evalF_lit_any _ _ _ _) hW (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
 
@@ -5279,14 +5266,14 @@ noncomputable def maG0 (N av bv : Nat) : BasisFn :=
     (writeBits (strideWires 1 3 N) bv (writeBits (strideWires 0 3 N) av (fun _ => false)))
 
 theorem maG0_read (N av bv i : Nat) (hi : i < N) : maG0 N av bv (3*i) = Nat.testBit av i := by
-  rw [maG0, foldl_setAt_not_mem false _ _ (3*i) (by
+  rw [maG0, foldl_setAtBit_notMem false _ _ (3*i) (by
       rw [mem_strideWires]; rintro ⟨j, _, hj⟩; omega),
     writeBits_stride_off 1 3 bv N _ (3*i) (fun j _ => by omega),
     show (3*i : Nat) = 0 + 3*i from by omega,
     writeBits_stride_at 0 3 av (by omega) N _ i hi]
 
 theorem maG0_tgt (N av bv i : Nat) (hi : i < N) : maG0 N av bv (3*i+1) = Nat.testBit bv i := by
-  rw [maG0, foldl_setAt_not_mem false _ _ (3*i+1) (by
+  rw [maG0, foldl_setAtBit_notMem false _ _ (3*i+1) (by
       rw [mem_strideWires]; rintro ⟨j, _, hj⟩; omega),
     show (3*i+1 : Nat) = 1 + 3*i from by omega,
     writeBits_stride_at 1 3 bv (by omega) N _ i hi]
@@ -5326,24 +5313,24 @@ theorem measAdder_correct (F : Nat) (c : Ctx) (dim J : Nat)
     fun f => valN_var _ _ _ _ _ hlb
   have hW : ∀ f, SExpr.evalF maDefs f cc (SExpr.mul (.lit 3) (.var "n"))
       = ((3*(J+2) : Nat) : ℂ) :=
-    fun f => valN_mul _ _ _ _ _ 3 (J+2) (valN_lit _ _ _ _) (hvn f)
+    fun f => evalF_mul_nat _ _ _ _ _ 3 (J+2) (evalF_lit_any _ _ _ _) (hvn f)
   have hpow : ∀ f, SExpr.evalF maDefs f cc (SExpr.pow (.lit 2) (.var "n"))
       = ((2^(J+2) : Nat) : ℂ) :=
-    fun f => valN_pow _ _ _ _ _ 2 (J+2) (valN_lit _ _ _ _) (hvn f)
+    fun f => valN_pow _ _ _ _ _ 2 (J+2) (evalF_lit_any _ _ _ _) (hvn f)
   have hsum : ∀ f, SExpr.evalF maDefs f cc
       (SExpr.mod (SExpr.add (.var "a") (.var "b")) (SExpr.pow (.lit 2) (.var "n")))
       = (((av + bv) % 2^(J+2) : Nat) : ℂ) :=
     fun f => valN_mod _ _ _ _ _ (av+bv) (2^(J+2))
-      (valN_add _ _ _ _ _ av bv (hva f) (hvb f)) (hpow f) (by positivity)
+      (evalF_add_nat _ _ _ _ _ av bv (hva f) (hvb f)) (hpow f) (by positivity)
   -- the two binder bounds, read back as `Nat` inequalities
   have hav2 : av < 2^(J+2) := by
     have hp : SExpr.evalF maDefs F c (SExpr.pow (.lit 2) (.var "n")) = ((2^(J+2) : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ 2 (J+2) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hNc)
+      valN_pow _ _ _ _ _ 2 (J+2) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hNc)
     rwa [valN_toN hp] at hav
   have hbv2 : bv < 2^(J+2) := by
     have hp : SExpr.evalF maDefs F (c.withVar "a" ((av : Nat) : ℂ))
         (SExpr.pow (.lit 2) (.var "n")) = ((2^(J+2) : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ 2 (J+2) (valN_lit _ _ _ _)
+      valN_pow _ _ _ _ _ 2 (J+2) (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc))
     rwa [valN_toN hp] at hbv
   have hw0 := maBand_wires F cc (J+2) 0 (by omega) (by omega) (hW F)

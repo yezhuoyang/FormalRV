@@ -84,19 +84,19 @@ theorem lk_value (f : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     SExpr.evalF gDefs f c lkE = ((2 * (2 ^ (2 * v "w3") - 2 * v "w3" - 1) : Nat) : ℂ) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   have h1 : 2 * v "w3" < 2 ^ (2 * v "w3") := Nat.lt_two_pow_self
-  exact valN_mul _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-    (valN_pow gDefs f c _ _ 2 (2 * v "w3") (lit 2) (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3")))
-    (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3")) (by omega)) (lit 1) (by omega))
+  exact evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+    (valN_pow gDefs f c _ _ 2 (2 * v "w3") (lit 2) (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")) (by omega)) (lit 1) (by omega))
 
 theorem rel_value (f : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     SExpr.evalF gDefs f c relE = ((2 * (2 ^ v "w3" - v "w3" - 1) : Nat) : ℂ) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   have h2 : v "w3" < 2 ^ v "w3" := Nat.lt_two_pow_self
-  exact valN_mul _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
     (valN_pow gDefs f c _ _ 2 (v "w3") (lit 2) (vv "w3")) (vv "w3") (by omega)) (lit 1)
     (by omega))
 
@@ -104,18 +104,18 @@ theorem width_value (f : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     SExpr.evalF gDefs f c widthE = ((bandWidth v : Nat) : ℂ) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
-  exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (lk_value f c v hv)
-    (valN_mul _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_value f c v hv)
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (lk_value f c v hv)
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_value f c v hv)
 
 theorem cb_width_value (f : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     SExpr.evalF gDefs f c cbWidthE = ((v "cb" + bandWidth v : Nat) : ℂ) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
-  have := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (vv "cb") (lk_value f c v hv))
-    (valN_mul _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_value f c v hv)
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
+  have := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (lk_value f c v hv))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 5) (vv "ell"))) (lit 5)) (rel_value f c v hv)
   unfold cbWidthE ellE
   rw [this]
   unfold bandWidth
@@ -126,28 +126,28 @@ theorem layout_of_requires (f : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs f c gU3SReq.requires) : Layout v := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   obtain ⟨h1, h2, -, -, -, h6, -, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, -⟩ := hr
   have hp2 := valN_pow gDefs f c _ _ 2 (2 * v "w3") (lit 2)
-    (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))
   exact ⟨le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "ell") h1,
     lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "w3") h2,
     le_of_holds _ _ _ _ _ _ _ (width_value f c v hv) (vv "rOff") h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2))))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2))))
       (vv "addrBase") h8,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "addrBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
     le_of_holds _ _ _ _ _ _ _ (cb_width_value f c v hv) (vv "recTop") h11,
-    lt_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "cb") (vv "rOff")) (vv "recTop") h12,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase")
-      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 3)
-        (valN_add _ _ _ _ _ _ _ (vv "j") (lit 1))) (vv "w3"))) (vv "resBase") h13,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase")
-      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 3)
-        (valN_add _ _ _ _ _ _ _ (vv "k") (lit 1))) (vv "w3"))) (vv "helpBase") h14,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h15,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (vv "rOff")) (vv "recTop") h12,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 3)
+        (evalF_add_nat _ _ _ _ _ _ _ (vv "j") (lit 1))) (vv "w3"))) (vv "resBase") h13,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 3)
+        (evalF_add_nat _ _ _ _ _ _ _ (vv "k") (lit 1))) (vv "w3"))) (vv "helpBase") h14,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h15,
     le_of_holds _ _ _ _ _ _ _ (vv "top") (vv "cb") h16,
     le_of_holds _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h17⟩
 

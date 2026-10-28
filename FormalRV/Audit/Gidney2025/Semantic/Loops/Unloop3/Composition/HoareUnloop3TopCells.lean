@@ -81,11 +81,11 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs F c gU3Req.requires) : TopLayout v := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs F c n
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, -⟩ := hr
   have hW3a : 2 ≤ v "W3a" := le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "W3a") h3
   have hp2 := valN_pow gDefs F c _ _ 2 (2 * v "w3") (lit 2)
-    (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))
   have hw3 : v "w3" < 2 ^ v "w3" := Nat.lt_two_pow_self
   have hrelv : SExpr.evalF gDefs F c relE = ((2 * (2 ^ v "w3" - v "w3" - 1) : Nat) : ℂ) :=
     HoareUnloop3HalfCells.rel_at F c (v "w3") (vv "w3")
@@ -93,29 +93,29 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "w3") h2, hW3a,
     lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv "W3b") h4,
     le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "modulus") h5,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "D") (lit 2)))) (vv "resBase") h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "helpBase") h7,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "addrBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "D") (lit 2)))) (vv "resBase") h6,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "helpBase") h7,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 2)))) (vv "addrBase") h8,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))) (vv "ppBase") h9,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "dim") h10,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _
         (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a)
-        (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
           (HoareUnloop3StepCells.width_value F c v hv))))
-        (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2)) hrelv) (vv "recBase") h11,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "recBase")
-      (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a) (vv "W3b")))
+        (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2)) hrelv) (vv "recBase") h11,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "recBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW3a) (vv "W3b")))
       (lit 2)) (vv "recTop") h12,
     le_of_holds _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h13,
-    le_of_holds _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (vv "W3a") (vv "w3")) (vv "D") h14,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "resBase") (valN_mul _ _ _ _ _ _ _
-      (lit 3) (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")))) (vv "helpBase") h15,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h16,
+    le_of_holds _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3")) (vv "D") h14,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "resBase") (evalF_mul_nat _ _ _ _ _ _ _
+      (lit 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")))) (vv "helpBase") h15,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") hp2) (vv "top") h16,
     le_of_holds _ _ _ _ _ _ _ (vv "top") (vv "cb") h17⟩
 
 /-- the round's record consumption -/
@@ -781,31 +781,31 @@ theorem strided_wires (baseS : String) (n : Nat) (nE : SExpr)
       (((SExpr.var baseS).add ((SExpr.lit 3).mul nE)).add (.lit 1)) (.lit 3)) =
       strideWires (v baseS + 1) 3 n := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (k : Nat) := valN_lit gDefs f c k
+  have lit (k : Nat) := evalF_lit_any gDefs f c k
   have hhi : SExpr.evalF gDefs f c (((SExpr.var baseS).add ((SExpr.lit 3).mul nE)).add (.lit 1)) =
       ((v baseS + 1 + 3 * n : Nat) : ℂ) := by
-    rw [valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv baseS)
-      (valN_mul _ _ _ _ _ _ _ (lit 3) hn)) (lit 1)]
+    rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv baseS)
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) hn)) (lit 1)]
     push_cast; ring
   rw [wires_strided_q _ _ _ _ _ _ (v baseS + 1) (v baseS + 1 + 3 * n) 3
-    (valN_add _ _ _ _ _ _ _ (vv baseS) (lit 1)) hhi (lit 3) (by decide),
+    (evalF_add_nat _ _ _ _ _ _ _ (vv baseS) (lit 1)) hhi (lit 3) (by decide),
     Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
 
 theorem res_cells : writerCells gDefs f c (.ketE (.var "res") resBand) = resW v (v "res") := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (k : Nat) := valN_lit gDefs f c k
+  have lit (k : Nat) := evalF_lit_any gDefs f c k
   unfold resBand
   rw [cellsEq_ketE_stride _ _ _ _ _ (v "resBase" + 1) 3 (v "ell" + 1) (v "res")
-    (strided_wires f c v hv "resBase" (v "ell" + 1) _ (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))
+    (strided_wires f c v hv "resBase" (v "ell" + 1) _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))
     (valN_toN (vv "res"))]
   rfl
 
 theorem res_zero_cells : writerCells gDefs f c (.ketConst false resBand) = resW v 0 := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (k : Nat) := valN_lit gDefs f c k
+  have lit (k : Nat) := evalF_lit_any gDefs f c k
   unfold resBand
   rw [cellsEq_ketConst_stride _ _ _ _ _ (v "resBase" + 1) 3 (v "ell" + 1)
-    (strided_wires f c v hv "resBase" (v "ell" + 1) _ (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))]
+    (strided_wires f c v hv "resBase" (v "ell" + 1) _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))]
   simp only [resW, wordCells, Nat.zero_testBit]
 
 theorem dlog_cells : writerCells gDefs f c (.ketE (.var "dlog") dlogBand) = dlogW v (v "dlog") := by
@@ -817,35 +817,35 @@ theorem dlog_cells : writerCells gDefs f c (.ketE (.var "dlog") dlogBand) = dlog
 
 theorem help_cells : writerCells gDefs f c (.ketConst false helpBand) = helpW v 0 := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (k : Nat) := valN_lit gDefs f c k
+  have lit (k : Nat) := evalF_lit_any gDefs f c k
   unfold helpBand
   rw [cellsEq_ketConst_stride _ _ _ _ _ (v "helpBase" + 1) 3 (v "ell" + 1)
-    (strided_wires f c v hv "helpBase" (v "ell" + 1) _ (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))]
+    (strided_wires f c v hv "helpBase" (v "ell" + 1) _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))]
   simp only [helpW, wordCells, Nat.zero_testBit]
 
 theorem addr_zero_cells : writerCells gDefs f c (.ketConst false addrBand) =
     zeroBandCells (v "addrBase") (2 * v "w3") := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold addrBand
   rw [HoareLoop1Contract.range_zero f c _ _ (v "addrBase") (v "addrBase" + 2 * v "w3")
-    (vv "addrBase") (valN_add _ _ _ _ _ _ _ (vv "addrBase") (valN_mul _ _ _ _ _ _ _ (lit 2)
+    (vv "addrBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (evalF_mul_nat _ _ _ _ _ _ _ (lit 2)
       (vv "w3"))), Nat.add_sub_cancel_left]
 
 theorem rec_cells (hW : 2 ≤ v "W3a") :
     writerCells gDefs f c (.ketConst false recBand) = zeroBandCells (v "cb") (total v) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold recBand bandE
   rw [HoareLoop1Contract.range_zero f c _ _ (v "cb") (v "cb" + total v) (vv "cb")
     (by
       unfold total
-      have := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _
+      have := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _
           (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW)
-          (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
             (HoareUnloop3StepCells.width_value f c v hv))))
-        (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2))
+        (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "ell"))) (lit 2))
         (HoareUnloop3HalfCells.rel_at f c (v "w3") (vv "w3"))
       rw [this]; push_cast; ring), Nat.add_sub_cancel_left]
 

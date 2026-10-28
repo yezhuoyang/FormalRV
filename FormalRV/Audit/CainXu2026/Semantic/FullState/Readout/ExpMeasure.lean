@@ -80,9 +80,9 @@ theorem em_P (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
   exact setReg_value newDefs new_setReg_lookup (F + 2) _ _ _ _ _ _ cb (nM * wE) 0
     (setReg_value newDefs new_setReg_lookup (F + 1) _ _ _ _ _ z rb (nM * wE) 0
       (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ (h.get "recBase" rb))
-      (emN_value _ _ (h.get "wExp" wE) (h.get "numMults" nM)) (valN_lit _ _ _ _))
+      (emN_value _ _ (h.get "wExp" wE) (h.get "numMults" nM)) (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ (h.get "cb" cb)) (emN_value _ _ (h.get "wExp" wE) (h.get "numMults" nM))
-    (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 theorem em_E (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
     (hc : Binds c (emBinds dim wE xw rb nM cb)) (z : Nat) :
@@ -102,7 +102,7 @@ theorem em_Q (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
     (setReg_value newDefs new_setReg_lookup (F + 1) _ _ _ _ _ _ rb (nM * wE) _
       (setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z xw (nM * wE) 0
         (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
-        (hn F) (valN_lit _ _ _ _))
+        (hn F) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ (h.get "recBase" rb)) (hn (F + 1)) (em_E F c hc z))
     (valN_var _ _ _ _ _ (h.get "cb" cb)) (hn (F + 2)) (em_E (F + 1) c hc z)
 
@@ -114,12 +114,12 @@ theorem em_geom (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
   have vn := emN_value F c (hc.get "wExp" wE) (hc.get "numMults" nM)
   have v := fun (s : String) (x : Nat) (hm : (s, x) ∈ emBinds dim wE xw rb nM cb) ↦
     valN_var newDefs F c _ _ (hc.get s x hm)
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vn h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vn h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
       (v "recBase" rb (by simp)) h2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "recBase" rb (by simp)) vn)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "recBase" rb (by simp)) vn)
       (v "cb" cb (by simp)) h7,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "cb" cb (by simp)) vn)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "cb" cb (by simp)) vn)
       (v "dim" dim (by simp)) h4⟩
 
 theorem em_sep (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
@@ -134,9 +134,9 @@ theorem em_sep (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
   rw [valN_toN (emN_value F _ (hci.get "wExp" wE) (hci.get "numMults" nM))] at hj
   have hcj := hci.bind "j" (by simp) (j : ℂ)
   exact holds_ne _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (Ne.symm hAj) (lk_ne _ (Ne.symm hAi) hA)))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (Ne.symm hAj) (lk_ne _ (Ne.symm hAi) hA)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))))
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (hsep i j hi hj)
 
 theorem em_req (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
@@ -147,18 +147,18 @@ theorem em_req (F : Nat) (c : Ctx) {dim wE xw rb nM cb : Nat}
   have vn := emN_value F c (hc.get "wExp" wE) (hc.get "numMults" nM)
   have v := fun (s : String) (x : Nat) (hm : (s, x) ∈ emBinds dim wE xw rb nM cb) ↦
     valN_var newDefs F c _ _ (hc.get s x hm)
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vn hpos,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vn hpos,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
       (v "recBase" rb (by simp)) her,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "recBase" rb (by simp)) vn)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "recBase" rb (by simp)) vn)
       (v "dim" dim (by simp)) (by omega),
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "cb" cb (by simp)) vn)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "cb" cb (by simp)) vn)
       (v "dim" dim (by simp)) hfit,
     em_sep F c hc "expWire" xw (hc.get "expWire" xw) (by decide) (by decide)
       (fun i j hi hj ↦ by omega),
     em_sep F c hc "recBase" rb (hc.get "recBase" rb) (by decide) (by decide)
       (fun i j hi hj ↦ by omega),
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "recBase" rb (by simp)) vn)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "recBase" rb (by simp)) vn)
       (v "cb" cb (by simp)) hrc⟩
 
 /-- the row on the shared definitions, from the leaf's own cells -/
@@ -292,9 +292,9 @@ theorem em_semantic (F dim wE xw rb nM cb : Nat) (c : Ctx)
     simp only [outcomesHolds]
     have hcz' := hcz
     have vn := emN_value (F + 3) _ (hcz'.get "wExp" wE) (hcz'.get "numMults" nM)
-    have vrn := valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcz'.get "recBase" rb)) vn
+    have vrn := evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcz'.get "recBase" rb)) vn
     have vlo := valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcz'.get "cb" cb)) vrn (by omega)
-    have vhi := valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    have vhi := valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (hcz'.get "cb" cb)) vn) vrn (by omega)
     have hw : Band.wires newDefs (F + 3) (c.withVar "z" (z : ℂ))
         (.range .c ((SExpr.var "cb").sub ((SExpr.var "recBase").add emN))

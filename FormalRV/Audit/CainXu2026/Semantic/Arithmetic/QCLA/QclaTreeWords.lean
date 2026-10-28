@@ -106,8 +106,8 @@ theorem pAnd_value (de : DefEnv) (hd : PTreeDefs de) (pv a : Nat) :
       set c' : Ctx := { c with vars := [("m", ((0 : Nat) : ℂ)), ("p", SExpr.evalF de F c Pe),
                                         ("a", SExpr.evalF de F c Ae)] ++ c.vars } with hc'
       refine valN_iteCmp_eq de F c' _ _ _ _ 0 0 (boolN (pSpan pv a 0))
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; rw [pSpan_zero]; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; rw [pSpan_zero]; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Me Pe Ae hM hP hA
@@ -124,7 +124,7 @@ theorem pAnd_value (de : DefEnv) (hd : PTreeDefs de) (pv a : Nat) :
       have hpred : ∀ f, SExpr.evalF de f c' (SExpr.sub (.var "m") (.lit 1))
           = ((K : Nat) : ℂ) := by
         intro f
-        have h := valN_sub de f c' (.var "m") (.lit 1) (K + 1) 1 (hvm f) (valN_lit _ _ _ _)
+        have h := valN_sub de f c' (.var "m") (.lit 1) (K + 1) 1 (hvm f) (evalF_lit_any _ _ _ _)
           (by omega)
         simpa using h
       have hrec : SExpr.evalF de (F + (K + 1)) c'
@@ -135,15 +135,15 @@ theorem pAnd_value (de : DefEnv) (hd : PTreeDefs de) (pv a : Nat) :
           = ((bitN pv (a + K) : Nat) : ℂ) := by
         rw [show F + (K + 1) = (F + K) + 1 from by omega]
         exact bit_value_gen de hd.bit (F + K) c' _ _ pv (a + K) (hvp _)
-          (valN_add _ _ _ _ _ _ _ (hva _) (hpred _))
+          (evalF_add_nat _ _ _ _ _ _ _ (hva _) (hpred _))
       refine valN_iteCmp_eq de (F + (K + 1)) c' _ _ _ _ (K + 1) 0
-        (boolN (pSpan pv a (K + 1))) (hvm _) (valN_lit _ _ _ _) ?_ ?_
+        (boolN (pSpan pv a (K + 1))) (hvm _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         have hval : boolN (pSpan pv a K) * bitN pv (a + K) = boolN (pSpan pv a (K + 1)) := by
           rw [bitN_eq_boolN, boolN_mul]; rfl
         rw [← hval]
-        exact valN_mul _ _ _ _ _ _ _ hrec hbit
+        exact evalF_mul_nat _ _ _ _ _ _ _ hrec hbit
 
 /-! ## §4 `pTreeBit(L, n, p, w)` is `pTreeBitB n p L w` -/
 
@@ -177,8 +177,8 @@ theorem pTreeBit_value (de : DefEnv) (hd : PTreeDefs de) (n pv w : Nat) :
                                         ("p", (pv : ℂ)),
                                         ("w", (w : ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq de (F + n) c' _ _ _ _ 0 0 (boolN (pTreeBitB n pv 0 w))
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Te Ne Pe We hT hN hP hW
@@ -197,33 +197,33 @@ theorem pTreeBit_value (de : DefEnv) (hd : PTreeDefs de) (n pv w : Nat) :
       have hpred : ∀ f, SExpr.evalF de f c' (SExpr.sub (.var "t") (.lit 1))
           = ((K : Nat) : ℂ) := by
         intro f
-        have h := valN_sub de f c' (.var "t") (.lit 1) (K + 1) 1 (hvt f) (valN_lit _ _ _ _)
+        have h := valN_sub de f c' (.var "t") (.lit 1) (K + 1) 1 (hvt f) (evalF_lit_any _ _ _ _)
           (by omega)
         simpa using h
       have hbase : ∀ f, SExpr.evalF de f c' levelBase = ((pBase n K : Nat) : ℂ) := by
         intro f
         exact valN_sub de f c' _ _ n (n / 2 ^ K) (hvn f)
           (valN_fdiv de f c' _ _ n (2 ^ K) (hvn f)
-            (valN_pow de f c' _ _ 2 K (valN_lit _ _ _ _) (hpred f)) (Nat.two_pow_pos K))
+            (valN_pow de f c' _ _ 2 K (evalF_lit_any _ _ _ _) (hpred f)) (Nat.two_pow_pos K))
           (Nat.div_le_self n (2 ^ K))
       have hwidth : ∀ f, SExpr.evalF de f c' levelWidth = ((2 ^ (K + 1) : Nat) : ℂ) := by
         intro f
-        exact valN_pow de f c' _ _ 2 (K + 1) (valN_lit _ _ _ _)
-          (valN_add de f c' _ _ K 1 (hpred f) (valN_lit _ _ _ _))
+        exact valN_pow de f c' _ _ 2 (K + 1) (evalF_lit_any _ _ _ _)
+          (evalF_add_nat de f c' _ _ K 1 (hpred f) (evalF_lit_any _ _ _ _))
       have hrec : SExpr.evalF de (F + n + (K + 1)) c' recurse
           = ((boolN (pTreeBitB n pv K w) : Nat) : ℂ) :=
         ih F c' _ _ _ _ (hpred _) (hvn _) (hvp _) (hvw _)
       refine valN_iteCmp_eq de (F + n + (K + 1)) c' _ _ _ _ (K + 1) 0
-        (boolN (pTreeBitB n pv (K + 1) w)) (hvt _) (valN_lit _ _ _ _) ?_ ?_
+        (boolN (pTreeBitB n pv (K + 1) w)) (hvt _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       intro _
       refine valN_iteCmp_le de (F + n + (K + 1)) c' _ _ _ _ (pBase n K + 1) w _
-        (valN_add _ _ _ _ _ _ _ (hbase _) (valN_lit _ _ _ _)) (hvw _) ?_ ?_
+        (evalF_add_nat _ _ _ _ _ _ _ (hbase _) (evalF_lit_any _ _ _ _)) (hvw _) ?_ ?_
       · intro hlo
         refine valN_iteCmp_le de (F + n + (K + 1)) c' _ _ _ _ (w + 1)
           (pBase n K + n / 2 ^ (K + 1)) _
-          (valN_add _ _ _ _ _ _ _ (hvw _) (valN_lit _ _ _ _))
-          (valN_add _ _ _ _ _ _ _ (hbase _)
+          (evalF_add_nat _ _ _ _ _ _ _ (hvw _) (evalF_lit_any _ _ _ _))
+          (evalF_add_nat _ _ _ _ _ _ _ (hbase _)
             (valN_fdiv de _ c' _ _ n (2 ^ (K + 1)) (hvn _) (hwidth _) (Nat.two_pow_pos _))) ?_ ?_
         · intro hhi
           -- the taken block: `pAnd` of width `2^(K+1) ≤ n` at the block offset
@@ -242,7 +242,7 @@ theorem pTreeBit_value (de : DefEnv) (hd : PTreeDefs de) (n pv w : Nat) :
                 simp only [pTreeBitB, hin, and_self, if_true], hF]
           exact pAnd_value de hd pv (2 ^ (K + 1) * (w - pBase n K)) (2 ^ (K + 1))
             (F + n + K - 2 ^ (K + 1)) c' _ _ _ (hwidth _) (hvp _)
-            (valN_mul _ _ _ _ _ _ _ (hwidth _) (hoff _))
+            (evalF_mul_nat _ _ _ _ _ _ _ (hwidth _) (hoff _))
         · intro hhi
           rw [show pTreeBitB n pv (K + 1) w = pTreeBitB n pv K w from by
             simp only [pTreeBitB]; rw [if_neg (fun h => hhi h.2)]]
@@ -276,8 +276,8 @@ theorem pTreeWord_value (de : DefEnv) (hd : PTreeDefs de) (L n pv F : Nat) (c : 
     with hc'
   refine Eq.trans (valN_sum de (F + n + (L + 1)) c' "w" _ _ n
     (fun w => boolN (pTreeBitB n pv L w) * 2 ^ w) (valN_var _ _ _ _ _ rfl) (fun w _ => ?_)) ?_
-  · refine valN_mul _ _ _ _ _ _ _ ?_
-      (valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+  · refine evalF_mul_nat _ _ _ _ _ _ _ ?_
+      (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     exact pTreeBit_value de hd n pv w L F _ _ _ _ _ (valN_var _ _ _ _ _ rfl)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
   · rw [pTreeWordN, bitWord_eq_foldl]

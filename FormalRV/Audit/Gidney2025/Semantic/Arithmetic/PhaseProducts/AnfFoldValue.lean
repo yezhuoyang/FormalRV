@@ -27,8 +27,7 @@ namespace FormalRV.Audit.Gidney2025.AnfFold
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.QParamSpec.BasisRail
-  (bitN xorNN bit_value_gen valN_var valN_lit valN_sub valN_add valN_mul valN_xor valN_pow
-   valN_iteCmp_eq valN_toN)
+  (bitN xorNN bit_value_gen valN_var valN_sub valN_xor valN_pow valN_iteCmp_eq valN_toN)
 open FormalRV.Audit.Gidney2025.SubmaskPP (subProd)
 open FormalRV.Audit.Gidney2025.SubmaskPP (g_bit_lookup_at)
 
@@ -98,8 +97,8 @@ theorem bitXor_value_at (x y : Nat) :
       have hf : F + (0+1) = F + 1 := by omega
       rw [hf, bitXor_unfold F c Ne Xe Ye, hN]
       refine valN_iteCmp_eq gDefs F _ _ _ _ _ 0 0 (xorNN 0 x y)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Ne Xe Ye hN hX hY
@@ -117,7 +116,7 @@ theorem bitXor_value_at (x y : Nat) :
           = ((K:Nat):ℂ) := by
         intro f
         have h := valN_sub gDefs f c' (SExpr.var "n") (SExpr.lit 1) (K+1) 1 (hvn f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hrec : SExpr.evalF gDefs (F + (K+1)) c'
           (SExpr.app "bitXor" [(SExpr.var "n").sub (SExpr.lit 1), SExpr.var "x", SExpr.var "y"])
@@ -133,12 +132,12 @@ theorem bitXor_value_at (x y : Nat) :
         have e : F + (K+1) = (F+K) + 1 := by omega
         rw [e]; exact bit_value_gen gDefs g_bit_lookup_at (F+K) c' _ _ y K (hvy _) (hpred _)
       refine valN_iteCmp_eq gDefs (F + (K+1)) c' _ _ _ _ (K+1) 0 (xorNN (K+1) x y)
-        (hvn _) (valN_lit _ _ _ _) ?_ ?_
+        (hvn _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
-        exact valN_add _ _ _ _ _ (xorNN K x y) ((Nat.xor (bitN x K) (bitN y K)) * 2^K) hrec
-          (valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
-            (valN_pow _ _ _ _ _ 2 K (valN_lit _ _ _ _) (hpred _)))
+        exact evalF_add_nat _ _ _ _ _ (xorNN K x y) ((Nat.xor (bitN x K) (bitN y K)) * 2^K) hrec
+          (evalF_mul_nat _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hbx hby)
+            (valN_pow _ _ _ _ _ 2 K (evalF_lit_any _ _ _ _) (hpred _)))
 
 
 /-! ## §2.  `anfFold` as a value.
@@ -190,8 +189,8 @@ theorem anfFold_value_at (tanf : Nat → Nat) (a W tOff addr : Nat) :
       intro F c Se Ae We Te ADe _ hS _ _ _ _
       rw [anfFold_unfold (F + anfFuel a W 0) c Se Ae We Te ADe, hS]
       refine valN_iteCmp_eq gDefs (F + anfFuel a W 0) _ _ _ _ _ 0 0
-        (anfFoldN tanf a W tOff addr 0) (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (anfFoldN tanf a W tOff addr 0) (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Se Ae We Te ADe harr hS hA hW hT hAD
@@ -214,7 +213,7 @@ theorem anfFold_value_at (tanf : Nat → Nat) (a W tOff addr : Nat) :
           = ((K:Nat):ℂ) := by
         intro f
         have h := valN_sub gDefs f c' (SExpr.var "s") (SExpr.lit 1) (K+1) 1 (hvs f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       -- THE FUEL ALGEBRA, read off the body and checked here rather than guessed.
       --   Entering `anfFold` costs 1; the `bitXor` that combines the accumulator with this
@@ -237,7 +236,7 @@ theorem anfFold_value_at (tanf : Nat → Nat) (a W tOff addr : Nat) :
         intro f
         have hidx : toN (SExpr.evalF gDefs f c'
             ((SExpr.var "tOff").add ((SExpr.var "s").sub (SExpr.lit 1)))) = tOff + K := by
-          rw [valN_add gDefs f c' _ _ tOff K (hvt f) (hpred f)]
+          rw [evalF_add_nat gDefs f c' _ _ tOff K (hvt f) (hpred f)]
           simp only [toN, toI_natCast, Int.toNat_natCast]
         rw [evalF_idx_any gDefs f c' "Tanf" _, hidx]
         exact harr' (tOff + K)
@@ -251,14 +250,14 @@ theorem anfFold_value_at (tanf : Nat → Nat) (a W tOff addr : Nat) :
         exact FormalRV.Audit.Gidney2025.SubmaskPP.isSubmask_value_at K addr a
           (F + K*(W+2) + W + 1) c' _ _ _ (hva _) (hpred _) (hvad _)
       refine valN_iteCmp_eq gDefs (F + anfFuel a W (K+1)) c' _ _ _ _ (K+1) 0
-        (anfFoldN tanf a W tOff addr (K+1)) (hvs _) (valN_lit _ _ _ _) ?_ ?_
+        (anfFoldN tanf a W tOff addr (K+1)) (hvs _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         rw [hFp]
         exact bitXor_value_at (anfFoldN tanf a W tOff addr K)
           (subProd addr K a * tanf (tOff + K)) W (F + K*(W+2) + a + 2) c' _ _ _
           (hvw _) hrec
-          (valN_mul _ _ _ _ _ (subProd addr K a) (tanf (tOff + K)) hsub (hTanf _))
+          (evalF_mul_nat _ _ _ _ _ (subProd addr K a) (tanf (tOff + K)) hsub (hTanf _))
 
 
 /-! ## §3.  `lookupVal` — and its fuel is exponential in `a`.
@@ -336,7 +335,7 @@ theorem lookupVal_value_at (tanf : Nat → Nat) (a W tOff addr F : Nat) (c : Ctx
     fun f => valN_var _ _ _ _ _ rfl
   have hpow : ∀ f, SExpr.evalF gDefs f c' (SExpr.pow (SExpr.lit 2) (SExpr.var "a"))
       = ((2^a : Nat) : ℂ) :=
-    fun f => valN_pow _ _ _ _ _ 2 a (valN_lit _ _ _ _) (hva f)
+    fun f => valN_pow _ _ _ _ _ 2 a (evalF_lit_any _ _ _ _) (hva f)
   exact anfFold_value_at tanf a W tOff addr (2^a) F c' _ _ _ _ _ harr'
     (hpow _) (hva _) (hvw _) (hvt _) (hvad _)
 

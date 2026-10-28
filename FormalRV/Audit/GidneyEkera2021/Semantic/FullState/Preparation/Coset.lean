@@ -116,11 +116,11 @@ theorem prepZeroBody_value (F : Nat) (c' : Ctx) {bits reg acc add z : Nat}
   have v := fun (s : String) (x : Nat) (h : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu c' s x h
   have s1 := setReg_value newDefs new_setReg_lookup F c' _ _ _ _ z reg bits 0
-    (v _ _ hz _) (v _ _ hr _) (v _ _ hb _) (valN_lit _ _ _ _)
+    (v _ _ hz _) (v _ _ hr _) (v _ _ hb _) (evalF_lit_any _ _ _ _)
   have s2 := setReg_value newDefs new_setReg_lookup (F + 1) c' _ _ _ _ _ acc bits 0 s1
-    (v _ _ ha _) (v _ _ hb _) (valN_lit _ _ _ _)
+    (v _ _ ha _) (v _ _ hb _) (evalF_lit_any _ _ _ _)
   exact setReg_value newDefs new_setReg_lookup (F + 2) c' _ _ _ _ _ add (bits + 1) 0 s2
-    (v _ _ hd _) (valN_add _ _ _ _ _ _ _ (v _ _ hb _) (valN_lit _ _ _ _)) (valN_lit _ _ _ _)
+    (v _ _ hd _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ hb _) (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 def cosetP : SExpr :=
   .app "prepZeroWord" [.var "bits", .var "regBase", .var "accBase", .var "addBase", .var "z"]
@@ -174,8 +174,8 @@ theorem coset_Q (F : Nat) (c : Ctx) {dim bits cm N Ninv k reg acc add : Nat}
         (lk_ne _ (by decide) (wordVar c g z)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "regBase" reg)))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "bits" bits)))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "k" k)))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "k" k)))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
           (valN_var _ _ _ _ _ (lk_ne _ (by decide) ((hw z).get "N" N))))))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 
@@ -205,20 +205,20 @@ theorem coset_geom (F : Nat) (c : Ctx) {dim bits cm N Ninv k reg acc add : Nat}
   have va := v _ _ (hc.get "accBase" acc)
   have vd := v _ _ (hc.get "addBase" add)
   have vm := v _ _ (hc.get "dim" dim)
-  have vM := valN_pow newDefs F c _ _ 2 bits (valN_lit _ _ _ _) vb
-  have hcm0 := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc h1
+  have vM := valN_pow newDefs F c _ _ 2 bits (evalF_lit_any _ _ _ _) vb
+  have hcm0 := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc h1
   have hcm := le_of_holds _ _ _ _ _ _ _ vc vb h2
   exact ⟨⟨by omega,
-      le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd h9,
-      le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-        (valN_lit _ _ _ _)) vm h10⟩,
+      le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd h9,
+      le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+        (evalF_lit_any _ _ _ _)) vm h10⟩,
     hcm0, hcm, lt_of_holds _ _ _ _ _ _ _ vk vN h3,
-    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vN (valN_lit _ _ _ _) (by decide))
-      (valN_lit _ _ _ _) h4,
-    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vN vi) vM
-      (Nat.two_pow_pos _)) (valN_lit _ _ _ _) h5,
+    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vN (evalF_lit_any _ _ _ _) (by decide))
+      (evalF_lit_any _ _ _ _) h4,
+    eq_of_holds _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vN vi) vM
+      (Nat.two_pow_pos _)) (evalF_lit_any _ _ _ _) h5,
     lt_of_holds _ _ _ _ _ _ _ vi vM h6, lt_of_holds _ _ _ _ _ _ _ vN vM h7,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vb) va h8⟩
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vb) va h8⟩
 
 theorem coset_req (F : Nat) (c : Ctx) {dim bits cm N Ninv k reg acc add : Nat}
     (hc : Binds c (cosetBinds dim bits cm N Ninv k reg acc add))
@@ -234,18 +234,18 @@ theorem coset_req (F : Nat) (c : Ctx) {dim bits cm N Ninv k reg acc add : Nat}
   have va := v _ _ (hc.get "accBase" acc)
   have vd := v _ _ (hc.get "addBase" add)
   have vm := v _ _ (hc.get "dim" dim)
-  have vM := valN_pow newDefs F c _ _ 2 bits (valN_lit _ _ _ _) vb
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc G.hcm0,
+  have vM := valN_pow newDefs F c _ _ 2 bits (evalF_lit_any _ _ _ _) vb
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm0,
     holds_le _ _ _ _ _ _ _ vc vb G.hcm, holds_lt _ _ _ _ _ _ _ vk vN G.hk,
-    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vN (valN_lit _ _ _ _) (by decide))
-      (valN_lit _ _ _ _) G.hodd,
-    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vN vi) vM
-      (Nat.two_pow_pos _)) (valN_lit _ _ _ _) G.hinv,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ vN (evalF_lit_any _ _ _ _) (by decide))
+      (evalF_lit_any _ _ _ _) G.hodd,
+    holds_eq _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vN vi) vM
+      (Nat.two_pow_pos _)) (evalF_lit_any _ _ _ _) G.hinv,
     holds_lt _ _ _ _ _ _ _ vi vM G.hNi, holds_lt _ _ _ _ _ _ _ vN vM G.hN,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vr vb) va G.hra,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vb) vd G.L.sep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ vd vb)
-      (valN_lit _ _ _ _)) vm G.L.fits⟩
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vr vb) va G.hra,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vb) vd G.L.sep,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
+      (evalF_lit_any _ _ _ _)) vm G.L.fits⟩
 
 theorem coset_Qw (F : Nat) (c : Ctx) {dim bits cm N Ninv k reg acc add : Nat}
     (hc : Binds c (cosetBinds dim bits cm N Ninv k reg acc add)) (g : Nat → ℂ) :

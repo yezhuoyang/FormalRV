@@ -107,20 +107,20 @@ theorem xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
     bit_value_gen newDefs new_bit_lookup F c' _ _ x p (hx _) (hp _)
   have hshr : SExpr.evalF newDefs (F+1) c'
       (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1))) = ((x >>> (p+1) : Nat) : ℂ) := by
-    rw [valN_shr _ _ _ _ _ x (p+1) (hx _) (valN_add _ _ _ _ _ p 1 (hp _) (valN_lit _ _ _ _)),
+    rw [valN_shr _ _ _ _ _ x (p+1) (hx _) (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)),
         Nat.shiftRight_eq_div_pow]
   show SExpr.evalF newDefs (F+1) c' _ = _
-  exact valN_add _ _ _ _ _ (x % 2^p + 2^p * (Nat.xor (bitN x p) v))
+  exact evalF_add_nat _ _ _ _ _ (x % 2^p + 2^p * (Nat.xor (bitN x p) v))
       (2^(p+1) * (x >>> (p+1)))
-    (valN_add _ _ _ _ _ (x % 2^p) (2^p * (Nat.xor (bitN x p) v))
+    (evalF_add_nat _ _ _ _ _ (x % 2^p) (2^p * (Nat.xor (bitN x p) v))
       (valN_mod _ _ _ _ _ x (2^p) (hx _)
-        (valN_pow _ _ _ _ _ 2 p (valN_lit _ _ _ _) (hp _)) (Nat.two_pow_pos p))
-      (valN_mul _ _ _ _ _ _ _
-        (valN_pow _ _ _ _ _ 2 p (valN_lit _ _ _ _) (hp _))
+        (valN_pow _ _ _ _ _ 2 p (evalF_lit_any _ _ _ _) (hp _)) (Nat.two_pow_pos p))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 p (evalF_lit_any _ _ _ _) (hp _))
         (valN_xor _ _ _ _ _ _ _ hbit (hv _))))
-    (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 (p+1) (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ p 1 (hp _) (valN_lit _ _ _ _)))
+    (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 (p+1) (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)))
       hshr)
 
 /-- the source `majWord`, operator for operator -/
@@ -166,7 +166,7 @@ theorem majE_value (F : Nat) (c : Ctx) (z a b cin : Nat)
   have h1 := xorBitAt_value (F + 1) c' _ _ _ z b (bitN z cin) (vz _) (vb _) (bit _ "cin" cin vc)
   have h2 := xorBitAt_value (F + 2) c' _ _ _ _ a (bitN z cin) h1 (va _) (bit _ "cin" cin vc)
   exact xorBitAt_value (F + 3) c' _ _ _ _ cin _ h2 (vc _)
-    (valN_mul _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _
       (valN_xor _ _ _ _ _ _ _ (bit _ "a" a va) (bit _ "cin" cin vc))
       (valN_xor _ _ _ _ _ _ _ (bit _ "b" b vb) (bit _ "cin" cin vc)))
 

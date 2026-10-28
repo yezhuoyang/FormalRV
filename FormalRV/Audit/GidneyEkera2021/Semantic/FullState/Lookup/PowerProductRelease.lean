@@ -145,9 +145,9 @@ theorem pprM_value (F : Nat) (cc : Ctx) {k : Nat} (hk : cc.lookupVar "k" = (k : 
     SExpr.evalF newDefs F cc ((((SExpr.lit 2).pow (.var "k")).sub (.var "k")).sub (.lit 1)) =
       (pprM k : ℂ) :=
   valN_sub _ _ _ _ _ (2 ^ k - k) 1
-    (valN_sub _ _ _ _ _ (2 ^ k) k (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _)
+    (valN_sub _ _ _ _ _ (2 ^ k) k (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hk)) (valN_var _ _ _ _ _ hk) (Nat.lt_two_pow_self).le)
-    (valN_lit _ _ _ _) (by have := (Nat.lt_two_pow_self (n := k)); omega)
+    (evalF_lit_any _ _ _ _) (by have := (Nat.lt_two_pow_self (n := k)); omega)
 
 theorem pprPreE_value (F : Nat) (cc : Ctx) {k ab pp cb z : Nat}
     (hk : cc.lookupVar "k" = (k : ℂ)) (ha : cc.lookupVar "addrBase" = (ab : ℂ))
@@ -156,7 +156,7 @@ theorem pprPreE_value (F : Nat) (cc : Ctx) {k ab pp cb z : Nat}
     SExpr.evalF newDefs (F + 5) cc pprPreE = (pprPreN ab pp k cb z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 4) cc _ _ _ _ _ cb (pprM k) 0
     (ppPostE_value F cc hk ha hp hz) (valN_var _ _ _ _ _ hc) (pprM_value _ cc hk)
-    (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _)
 
 theorem pprQE_value (F : Nat) (cc : Ctx) {k pp z : Nat}
     (hk : cc.lookupVar "k" = (k : ℂ)) (hp : cc.lookupVar "ppBase" = (pp : ℂ))
@@ -164,12 +164,12 @@ theorem pprQE_value (F : Nat) (cc : Ctx) {k pp z : Nat}
     SExpr.evalF newDefs (F + 5) cc pprQE = (pprQ pp k z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 4) cc _ _ _ _ z pp (2 ^ k) 0
     (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ hp)
-    (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hk)) (valN_lit _ _ _ _)
+    (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hk)) (evalF_lit_any _ _ _ _)
 
 theorem pprHI_value (F : Nat) (cc : Ctx) {k cb : Nat} (hk : cc.lookupVar "k" = (k : ℂ))
     (hc : cc.lookupVar "cb" = (cb : ℂ)) :
     SExpr.evalF newDefs F cc pprHI = ((cb + pprM k : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hc) (pprM_value F cc hk)
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hc) (pprM_value F cc hk)
 
 structure PPRGeom (dim k ab pp cb : Nat) : Prop where
   hsep : ab + k ≤ pp
@@ -183,8 +183,8 @@ theorem ppr_geom (F : Nat) (c : Ctx) {dim k ab pp cb : Nat}
   obtain ⟨h1, h2, h3, h4⟩ := hr
   have vk := valN_var newDefs F c _ _ (hc.get "k" k)
   have vp := valN_var newDefs F c _ _ (hc.get "ppBase" pp)
-  have vpw := valN_add _ _ _ _ _ _ _ vp (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) vk)
-  exact ⟨le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  have vpw := evalF_add_nat _ _ _ _ _ _ _ vp (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) vk)
+  exact ⟨le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (hc.get "addrBase" ab)) vk) vp h1,
     le_of_holds _ _ _ _ _ _ _ vpw (valN_var _ _ _ _ _ (hc.get "dim" dim)) h2,
     le_of_holds _ _ _ _ _ _ _ vpw (valN_var _ _ _ _ _ (hc.get "cb" cb)) h3,
@@ -196,8 +196,8 @@ theorem ppr_req (F : Nat) (c : Ctx) {dim k ab pp cb : Nat}
     SProp'.holds newDefs F c newPPR.requires := by
   have vk := valN_var newDefs F c _ _ (hc.get "k" k)
   have vp := valN_var newDefs F c _ _ (hc.get "ppBase" pp)
-  have vpw := valN_add _ _ _ _ _ _ _ vp (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) vk)
-  exact ⟨holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  have vpw := evalF_add_nat _ _ _ _ _ _ _ vp (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) vk)
+  exact ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (hc.get "addrBase" ab)) vk) vp G.hsep,
     holds_le _ _ _ _ _ _ _ vpw (valN_var _ _ _ _ _ (hc.get "dim" dim)) G.hdim,
     holds_le _ _ _ _ _ _ _ vpw (valN_var _ _ _ _ _ (hc.get "cb" cb)) G.hcb,

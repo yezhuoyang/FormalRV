@@ -261,11 +261,6 @@ end Rec
 
 /-! ### density bookkeeping, generic -/
 
-theorem cEval_embedU_pureg (dim : Nat) (U : BaseUCom dim) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.embedU U) (v * vᴴ) = (uc_eval U * v) * (uc_eval U * v)ᴴ := by
-  show uc_eval U * (v * vᴴ) * (uc_eval U)ᴴ = _
-  simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-
 theorem outerSmulg (dim : Nat) (k : ℂ) (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     (k • x) * (k • x)ᴴ = (k * (starRingEnd ℂ) k) • (x * xᴴ) := by
   rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
@@ -323,7 +318,7 @@ theorem bodyComg_pure (dim an ct ad : Nat) (x : Matrix (Fin (2 ^ dim)) (Fin 1) �
   show c_eval (Com.embedU (BaseUCom.X an)) (c_eval (Com.embedU (BaseUCom.H ad))
         (c_eval (Com.embedU (BaseUCom.CNOT ct ad))
           (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
-  rw [cEval_embedU_pureg, cEval_embedU_pureg, cEval_embedU_pureg, cEval_embedU_pureg, hb]
+  rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, hb]
 
 /-- **THE PER-LEVEL LEMMA, GENERIC IN `dim` AND IN ALL FIVE WIRES.** -/
 theorem block_run_g (dim an ct ad tg r : Nat)
@@ -397,8 +392,8 @@ theorem block_run_g (dim an ct ad tg r : Nat)
         (Com.meas r (bodyComg dim an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))
         ((vUg dim an ct ad tg * v) * (vUg dim an ct ad tg * v)ᴴ)) = _
-  rw [cEval_embedU_pureg, FormalRV.Framework.BaseCom.c_eval_useq]
-  rw [cEvalMeasPure1g dim an, hP0, hP1, cEval_embedU_pureg,
+  rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
+  rw [cEvalMeasPure1g dim an, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
   rw [cEvalMeasPure2g dim r]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
@@ -584,7 +579,7 @@ theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
   induction d with
   | zero =>
       intro ct cb v _ _ _ _ _ _ _ _ _ _ _
-      rw [segChan_zero, cEval_embedU_pureg, recBand_zero, mix_nil]
+      rw [segChan_zero, c_eval_embedU_pure, recBand_zero, mix_nil]
       norm_num
   | succ d ih =>
       intro ct cb v hA hB htg hC hcne hct hRt hRc hRd hanc hrec
@@ -704,7 +699,7 @@ theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
             (mix dim (recBand cb d) (((2 : ℂ) ^ (2 ^ d - 1))⁻¹ • (v2 * v2ᴴ)))
           = mix dim (recBand cb d) (((2 : ℂ) ^ (2 ^ d - 1))⁻¹ • (v3 * v3ᴴ)) := by
         refine cEval_mix dim _ _ _ _ hcov1 ?_
-        rw [FormalRV.Framework.BaseCom.c_eval_smul, cEval_embedU_pureg, ← hv3]
+        rw [FormalRV.Framework.BaseCom.c_eval_smul, c_eval_embedU_pure, ← hv3]
       have hs3 : c_eval (segChan dim addrB ancB tg d (ancB + d) (cb + 2 ^ d - 1))
             (mix dim (recBand cb d) (((2 : ℂ) ^ (2 ^ d - 1))⁻¹ • (v3 * v3ᴴ)))
           = mix dim (recBand cb d) (mix dim (recBand (cb + 2 ^ d - 1) d)
@@ -718,7 +713,7 @@ theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
               ((((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹) • (v5 * v5ᴴ))) := by
         refine cEval_mix dim _ _ _ _ hcov1 ?_
         refine cEval_mix dim _ _ _ _ hcov3 ?_
-        rw [FormalRV.Framework.BaseCom.c_eval_smul, cEval_embedU_pureg, ← hv5]
+        rw [FormalRV.Framework.BaseCom.c_eval_smul, c_eval_embedU_pure, ← hv5]
       have hs5 : c_eval (blockComg dim (ancB + d) ct (addrB + d) (cb + 2 ^ (d + 1) - 2))
             (mix dim (recBand cb d) (mix dim (recBand (cb + 2 ^ d - 1) d)
               ((((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹) • (v5 * v5ᴴ))))
@@ -737,7 +732,7 @@ theorem segChan_run (dim addrB ancB tg : Nat) (d : Nat) :
         rw [hn, pow_succ, pow_add, mul_inv, mul_inv]
       rw [segChan_succ]
       simp only [FormalRV.Framework.BaseCom.c_eval_useq]
-      rw [cEval_embedU_pureg, ← hv1, hIH1, hs2, hs3, hs4, hs5, hK,
+      rw [c_eval_embedU_pure, ← hv1, hIH1, hs2, hs3, hs4, hs5, hK,
         recBand_succ, mix_append, mix_append]
 
 theorem recBand_length : ∀ (cb d : Nat), (recBand cb d).length = 2 ^ d - 1

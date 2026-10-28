@@ -74,19 +74,19 @@ private theorem window_value (F : Nat) (c : Ctx) (args : List SExpr)
     have hv (name : String) (n : Nat) (hn : ci.lookupVar name = (n : ℂ)) :
         SExpr.evalF cxDefs (F + 2) ci (.var name) = (n : ℂ) := valN_var _ _ _ _ _ hn
     have hiVal : SExpr.evalF cxDefs (F + 2) ci physicalIndex = (k * wMul + i : ℕ) :=
-      valN_add _ _ _ _ _ (k * wMul) i
-        (valN_mul _ _ _ _ _ k wMul (hv "k" k rfl) (hv "wMul" wMul rfl)) (hv "i" i rfl)
+      evalF_add_nat _ _ _ _ _ (k * wMul) i
+        (evalF_mul_nat _ _ _ _ _ k wMul (hv "k" k rfl) (hv "wMul" wMul rfl)) (hv "i" i rfl)
     have hbound : SExpr.evalF cxDefs (F + 2) ci
         (.mul (.app "pieceCount" [.var "bits", .var "gSep"]) (.var "pieceLen")) =
         (((bits + gSep - 1) / gSep) * pieceLen : ℕ) :=
-      valN_mul _ _ _ _ _ _ _
+      evalF_mul_nat _ _ _ _ _ _ _
         (ResourceProof.pieceCount_value_at F ci _ _ bits gSep (valN_var _ _ _ _ _ rfl)
           (valN_var _ _ _ _ _ rfl) (by omega))
         (hv "pieceLen" pieceLen rfl)
     have hw : SExpr.evalF cxDefs (F + 2) ci physicalWeight =
         ((k * wMul + i) / pieceLen * gSep + (k * wMul + i) % pieceLen : ℕ) :=
-      valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _
+      evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _
           (valN_fdiv _ _ _ _ _ _ _ hiVal (hv "pieceLen" pieceLen rfl) hp)
           (hv "gSep" gSep rfl))
         (valN_mod _ _ _ _ _ _ _ hiVal (hv "pieceLen" pieceLen rfl) hp)
@@ -108,11 +108,11 @@ private theorem window_value (F : Nat) (c : Ctx) (args : List SExpr)
     split <;> rename_i h
     · have h' := of_decide_eq_true h
       rw [if_pos h']
-      exact valN_mul _ _ _ _ _ _ _ hb
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hw)
+      exact evalF_mul_nat _ _ _ _ _ _ _ hb
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hw)
     · have h' : ¬ k * wMul + i < ((bits + gSep - 1) / gSep) * pieceLen := by simpa using h
       rw [if_neg h']
-      exact valN_lit _ _ _ _
+      exact evalF_lit_any _ _ _ _
 
 /-! ### CainXu's table value -/
 
@@ -157,7 +157,7 @@ private theorem table_value (F : Nat) (c : Ctx) (args : List SExpr)
       SExpr.evalF cxDefs fuel c' (.var name) = (n : ℂ) := valN_var _ _ _ _ _ hn
   have hpow (fuel : Nat) :
       SExpr.evalF cxDefs fuel c' (.pow (.lit 2) (.var "wExp")) = (2 ^ wExp : ℕ) :=
-    valN_pow _ _ _ _ _ 2 wExp (valN_lit _ _ _ _) (hv fuel "wExp" wExp rfl)
+    valN_pow _ _ _ _ _ 2 wExp (evalF_lit_any _ _ _ _) (hv fuel "wExp" wExp rfl)
   have hs : SExpr.evalF cxDefs (F + 3) c' (.fdiv (.var "a") (.pow (.lit 2) (.var "wExp"))) =
       (a / 2 ^ wExp : ℕ) := valN_fdiv _ _ _ _ _ _ _ (hv _ "a" a rfl) (hpow _) (by positivity)
   have hfac (swap : Bool) (x y : Nat)
@@ -181,8 +181,8 @@ private theorem table_value (F : Nat) (c : Ctx) (args : List SExpr)
     simp [SExpr.evalF, c', Ctx.lookupVar]
   unfold tableBody tableValueSN
   apply valN_mod _ _ _ _ _ _ _ ?_ (hv _ "N" N rfl) hN
-  apply valN_mul _ _ _ _ _ _ _ ?_ hsource
-  apply valN_iteCmp_eq _ _ _ _ _ _ _ pass 0 _ (hv _ "pass" pass rfl) (valN_lit _ _ _ _)
+  apply evalF_mul_nat _ _ _ _ _ _ _ ?_ hsource
+  apply valN_iteCmp_eq _ _ _ _ _ _ _ pass 0 _ (hv _ "pass" pass rfl) (evalF_lit_any _ _ _ _)
   · intro h
     rw [if_pos h]
     exact hf
@@ -245,8 +245,8 @@ private theorem table_entry_of_clause (F : Nat) (c : Ctx)
     toI (SExpr.evalF cxDefs (F + 5) c' (.app "geTableValue" tableArgsNE)) at hc
   rw [table_value F c' tableArgsNE bits N g gInv wExp wMul gSep pieceLen nA (nA + ehL) m pass k
       a hN hg hp hnE hoff hargs,
-    evalF_idx_any, valN_toN hentry, show c'.lookupArr "T" _ = _ from hT _, toI_cast,
-    toI_cast] at hc
+    evalF_idx_any, valN_toN hentry, show c'.lookupArr "T" _ = _ from hT _, toI_natCast,
+    toI_natCast] at hc
   exact_mod_cast hc
 
 /-- Every numeric table entry follows from the actual top row, with no table-law premise. -/

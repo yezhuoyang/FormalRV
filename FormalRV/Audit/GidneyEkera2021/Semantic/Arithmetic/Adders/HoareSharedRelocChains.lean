@@ -142,12 +142,12 @@ theorem ge_carry_value (F : Nat) (c : Ctx) (Ke Xe Ye : SExpr) (k x y : Nat)
     with hc'
   rw [← carry_div]
   refine valN_fdiv _ _ _ _ _ (x % 2 ^ k + y % 2 ^ k) (2 ^ k) ?_
-    (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
-  refine valN_add _ _ _ _ _ _ _ ?_ ?_
+    (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
+  refine evalF_add_nat _ _ _ _ _ _ _ ?_ ?_
   · exact valN_mod _ _ _ _ _ x (2 ^ k) (valN_var _ _ _ _ _ rfl)
-      (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
+      (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
   · exact valN_mod _ _ _ _ _ y (2 ^ k) (valN_var _ _ _ _ _ rfl)
-      (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
+      (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (Nat.two_pow_pos k)
 
 theorem ge_middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
     (hN : SExpr.evalF geDefs (F + 2) c Ne = (n : ℂ))
@@ -161,15 +161,15 @@ theorem ge_middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
   refine Eq.trans (valN_sum geDefs (F + 2) c' "j" _ _ n
     (fun j => boolN (xor (carryB (j + 1) x y) (Nat.testBit y (j + 1))) * 2 ^ j)
     (valN_var _ _ _ _ _ rfl) (fun j _ => ?_)) ?_
-  · refine valN_mul _ _ _ _ _ _ _ ?_
-      (valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+  · refine evalF_mul_nat _ _ _ _ _ _ _ ?_
+      (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     rw [← FormalRV.Audit.CainXu2026.SemanticProof.boolN_xor, ← bitN_eq_boolN]
     refine valN_xor _ _ _ _ _ _ _ ?_ ?_
     · exact ge_carry_value (F + 1) _ _ _ _ (j + 1) x y
-        (valN_add _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
     · exact bit_value_gen geDefs ge_bit_lookup (F + 1) _ _ _ y (j + 1) (valN_var _ _ _ _ _ rfl)
-        (valN_add _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _))
   · rw [middleN, bitWord_eq_foldl]
 
 end FormalRV.Audit.GidneyEkera2021.SharedRelocChains

@@ -5,6 +5,8 @@ import FormalRV.QParamSpec.QParam.QParamLayering
 import FormalRV.QParamSpec.QParam.QParamCompose
 import FormalRV.QParamSpec.ExprLemmas
 import FormalRV.Examples.DJ.GadgetSpec
+import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.QParamSpecPPM.Semantics.Obligation
 
 /-!
 # Deutsch–Jozsa `A` and `S` obligations proved as the parse
@@ -42,24 +44,15 @@ open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 
 /-! ## §1 THE CONTEXT — DJ's `VarEnv`, in the spec language's ℂ-valued form -/
 
-/-- DJ's environment, as a spec-language `Ctx`.  `Nat.cast`, so `toI_natCast` applies.
-
-**AND THE RECORD BASE COMES FROM THE FILE.**  `rbase` is `djReq.qWidth` evaluated here — i.e.
-the `q:` expression of `DJLegacy.prog`'s own `program[q: rec + n, c: n]` line, so `c[j]` is wire
-`rec + n + j`.  An earlier revision let `rbase` default to `0` and a still earlier one GUESSED it
-as the variable called `rec`; both named the wrong wires. -/
-noncomputable def djBase (dim : Nat) (env : VarEnv) : Ctx :=
-  { vars := ("dim", ((dim : ℕ) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : ℕ) : ℂ))) }
-
 noncomputable def djCtx (dim : Nat) (env : VarEnv) : Ctx :=
-  { djBase dim env with rbase := match djReq.qWidth with
-      | some w => toN (SExpr.evalF [] 64 (djBase dim env) w)
+  { FormalRV.QParamSpecPPM.Obligation.ctxOfEnv dim env with rbase := match djReq.qWidth with
+      | some w => toN (SExpr.evalF [] 64 (FormalRV.QParamSpecPPM.Obligation.ctxOfEnv dim env) w)
       | none   => 0 }
 
-/-- `Ctx.lookupVar` reads ONLY `vars`, and `djCtx` differs from `djBase` only in `rbase` — so
+/-- `Ctx.lookupVar` reads ONLY `vars`, and `djCtx` differs from `FormalRV.QParamSpecPPM.Obligation.ctxOfEnv` only in `rbase` — so
     every lookup fact proved of one is a lookup fact of the other, by `rfl`. -/
 theorem djCtx_vars (dim : Nat) (env : VarEnv) :
-    (djCtx dim env).vars = (djBase dim env).vars := rfl
+    (djCtx dim env).vars = (FormalRV.QParamSpecPPM.Obligation.ctxOfEnv dim env).vars := rfl
 
 /-- **THE ONE BRIDGE BETWEEN THE TWO ENVIRONMENTS.**  The spec language looks a variable up in
 ℂ and floors it; the lane looks the SAME variable up in ℕ.  They agree.
@@ -258,9 +251,9 @@ that lemma, and it is why this column closes in twenty lines instead of a hundre
 theorem dj_rbase (dim : Nat) (env : VarEnv) :
     (djCtx dim env).recBase = FormalRV.Examples.DJ.Spec.djRecBase env := by
   have hlk : ∀ s : String, s ≠ "dim" →
-      (djBase dim env).lookupVar s = (((GExpr.var s).eval env [] : ℕ) : ℂ) :=
+      (FormalRV.QParamSpecPPM.Obligation.ctxOfEnv dim env).lookupVar s = (((GExpr.var s).eval env [] : ℕ) : ℂ) :=
     fun s hs => lookupVar_of_vars _ dim env rfl s hs
-  show toN (SExpr.evalF [] 64 (djBase dim env) (SExpr.add (.var "rec") (.var "n")))
+  show toN (SExpr.evalF [] 64 (FormalRV.QParamSpecPPM.Obligation.ctxOfEnv dim env) (SExpr.add (.var "rec") (.var "n")))
       = FormalRV.Examples.DJ.Spec.djRecBase env
   simp only [SExpr.evalF, hlk "rec" (by decide), hlk "n" (by decide)]
   rw [show (((GExpr.var "rec").eval env [] : ℕ) : ℂ) + (((GExpr.var "n").eval env [] : ℕ) : ℂ)
@@ -578,11 +571,6 @@ theorem writer_minus_one_is_minusProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim 
   simp [pmMat]
 
 /-! ### §Fv THE `assumes` SIDE — the parsed `|−⟩` ket IS DJ's `minusAt` -/
-
-/-- `setAt` (Bool `==`) and `update` (Prop `=`) are the same function. -/
-theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) :
-    setAt f w b = FormalRV.Framework.update f w b := by
-  funext k; simp [setAt, FormalRV.Framework.update]
 
 -- **OWED, NOT PROVED: `toVec (.w (.ketMinus (.one .q e))) = minusAt dim … (fun _ => false)`.**
 -- `branchOver` over a one-wire band emits exactly `minusAt`'s two branches and the coefficients

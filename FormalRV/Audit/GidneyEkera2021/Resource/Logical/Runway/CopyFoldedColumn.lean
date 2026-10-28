@@ -144,12 +144,12 @@ theorem geCopyFoldedWindow_R_count_parsed (dim bits G L W k : Nat) (hb : 0 < bit
   rw [rsCopyW_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq (valN_min _ _ _ _ _ _ _ (lw 64)
-      (valN_sub _ _ _ _ _ _ _ hvw (valN_mul _ _ _ _ _ _ _ (lk 64) (lw 64)) hk))
+      (valN_sub _ _ _ _ _ _ _ hvw (evalF_mul_nat _ _ _ _ _ _ _ (lk 64) (lw 64)) hk))
 
 /-- the `geCopyFoldedWindow` column, on the windows the callers use -/
 theorem geCopyFoldedWindow_R_count_parsed_holds (dim bits G L W k : Nat) (hb : 0 < bits)

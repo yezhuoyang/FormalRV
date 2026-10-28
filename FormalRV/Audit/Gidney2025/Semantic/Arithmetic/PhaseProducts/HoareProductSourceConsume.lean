@@ -36,10 +36,10 @@ theorem compute_requires (F : Nat) (c : Ctx) (v : String → Nat)
     SProp'.holds gDefsHere (F + 2) c g25PowerProductReq.requires := by
   have va (n : String) := valN_var gDefsHere (F + 2) c n (v n) (hv n)
   change _ ∧ _ ∧ _
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (va _) hk,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _) (va _)) (va _) hsep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _)
-      (valN_pow _ _ _ _ _ 2 (v "k") (valN_lit _ _ _ _) (va _))) (va _) hfit⟩
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (va _) hk,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _) (va _)) (va _) hsep,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _)
+      (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (va _))) (va _) hfit⟩
 
 theorem release_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -49,10 +49,10 @@ theorem release_requires (F : Nat) (c : Ctx) (v : String → Nat)
     SProp'.holds gDefsHere (F + 2) c HoarePowerProductRelease.releaseReq.requires := by
   have va (n : String) := valN_var gDefsHere (F + 2) c n (v n) (hv n)
   change _ ∧ _ ∧ _
-  exact ⟨holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _) (va _)) (va _) hsep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _)
-      (valN_pow _ _ _ _ _ 2 (v "k") (valN_lit _ _ _ _) (va _))) (va _) hcb,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _)
+  exact ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _) (va _)) (va _) hsep,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _)
+      (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (va _))) (va _) hcb,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _)
       (HoarePowerProductRelease.width_value (F + 2) c _ (hv _))) (va _) hfit⟩
 
 theorem compute_on_superposition (F : Nat) (c : Ctx) (v : String → Nat)

@@ -57,19 +57,19 @@ theorem sumIn_rowAction {F dim m qb st qz : Nat} {cc : Ctx} {C : BaseCom dim}
     have hqz := lk_amp a hqz
     exact cxWord_value F _ _ _ _ _ _ _ m z qz 1 qb st
       (toN_var (lk_ne _ (by decide) hn)) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
-      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqz)) (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) hqb)) (valN_var _ _ _ _ _ (lk_ne _ (by decide) hst))
   · have hd := lk_amp a hd
     have hn := lk_amp a hn
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
     have hqz := lk_amp a hqz
-    exact ⟨holds_lt _ _ _ _ _ 0 m (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) hm0,
-      holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
+    exact ⟨holds_lt _ _ _ _ _ 0 m (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) hm0,
+      holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
       (sc_iff _ _ _ "qb" "qz" (by decide) (by decide) (by decide) (by decide) m m qb qz st _
         hn hqb hst hqz (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))).mpr hbz,
       holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st m hqb hst hn) (valN_var _ _ _ _ _ hd) hfb,
-      holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qz m (valN_var _ _ _ _ _ hqz)
+      holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qz m (valN_var _ _ _ _ _ hqz)
         (valN_var _ _ _ _ _ hn)) (valN_var _ _ _ _ _ hd) hfz⟩
 
 theorem notB_rowAction {F dim m qb st : Nat} {cc : Ctx} {C : BaseCom dim}
@@ -90,8 +90,8 @@ theorem notB_rowAction {F dim m qb st : Nat} {cc : Ctx} {C : BaseCom dim}
     have hn := lk_amp a hn
     have hqb := lk_amp a hqb
     have hst := lk_amp a hst
-    exact ⟨holds_lt _ _ _ _ _ 0 m (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) hm0,
-      holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
+    exact ⟨holds_lt _ _ _ _ _ 0 m (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) hm0,
+      holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
       holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st m hqb hst hn) (valN_var _ _ _ _ _ hd) hfb⟩
 
 /-- the `qclaComputeInv` row's `requires`, stated from its facts -/
@@ -102,16 +102,16 @@ theorem ciReq_holds {fu : Nat} {c : Ctx} {dim n lg qa qb st qz qx : Nat}
   have hst := h.t.r.st
   have hN1 : ∀ i : Nat, SExpr.evalF cxNewDefs fu (c.withVar "i" (i : ℂ)) ((V "n").add (L 1))
       = ((n + 1 : Nat) : ℂ) :=
-    fun _ ↦ valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (valN_lit _ _ _ _)
+    fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)) (evalF_lit_any _ _ _ _)
   have hN : ∀ i : Nat, SExpr.evalF cxNewDefs fu (c.withVar "i" (i : ℂ)) (V "n") = (n : ℂ) :=
     fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
   obtain ⟨d1, d2, d3⟩ := tree_holds fu c n qb st qz qx hn h.t.r.qb hst h.t.qz h.t.r.qx
     K.T.bz K.T.bx K.T.xz
-  exact ⟨holds_lt _ _ _ _ _ 1 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) K.n1,
-    holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) K.T.st0,
+  exact ⟨holds_lt _ _ _ _ _ 1 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) K.n1,
+    holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) K.T.st0,
     holds_lt _ _ _ _ _ n (2 * 2 ^ lg) (valN_var _ _ _ _ _ hn)
-      (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-        (valN_pow _ _ _ _ _ 2 lg (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.t.r.lg))) K.lg,
+      (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+        (valN_pow _ _ _ _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.t.r.lg))) K.lg,
     (ss_iff _ _ c n qa qb st hn h.qa hst h.t.r.qb).mpr K.ab,
     (sc_iff _ _ c "qa" "qz" (by decide) (by decide) (by decide) (by decide) n (n + 1) qa qz
       st _ hn h.qa hst h.t.qz hN1).mpr (fun i hi j hj ↦ K.az i hi j (by omega)),
@@ -123,10 +123,10 @@ theorem ciReq_holds {fu : Nat} {c : Ctx} {dim n lg qa qb st qz qx : Nat}
       (valN_var _ _ _ _ _ h.t.r.dim) K.fa,
     holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n h.t.r.qb hst hn)
       (valN_var _ _ _ _ _ h.t.r.dim) K.T.fb,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ (qz + n) 1
-      (valN_add _ _ _ _ _ qz n (valN_var _ _ _ _ _ h.t.qz) (valN_var _ _ _ _ _ hn))
-      (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ h.t.r.dim) K.T.fz,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.t.r.qx)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ (qz + n) 1
+      (evalF_add_nat _ _ _ _ _ qz n (valN_var _ _ _ _ _ h.t.qz) (valN_var _ _ _ _ _ hn))
+      (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ h.t.r.dim) K.T.fz,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.t.r.qx)
       (valN_var _ _ _ _ _ hn)) (valN_var _ _ _ _ _ h.t.r.dim) K.T.fx⟩
 
 theorem computeInv_rowAction {F dim n lg qa qb st qz qx : Nat} {cc : Ctx} {C : BaseCom dim}
@@ -456,10 +456,10 @@ theorem ipReq {fu : Nat} {c : Ctx} {dim n lg qa qb st qz qx : Nat}
   have hr' := hr
   obtain ⟨h1, h2, hlo, h3, rest⟩ := hr'
   have hn := h.t.r.n
-  have h2n : 2 < n := lt_of_holds _ _ _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) h1
-  refine ⟨ciReq h ⟨holds_lt _ _ _ _ _ 1 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn)
+  have h2n : 2 < n := lt_of_holds _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) h1
+  refine ⟨ciReq h ⟨holds_lt _ _ _ _ _ 1 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn)
     (by omega), h2, h3, rest⟩, h2n, ?_⟩
-  exact le_of_holds _ _ _ _ _ (2 ^ lg) n (valN_pow _ _ _ _ _ 2 lg (valN_lit _ _ _ _)
+  exact le_of_holds _ _ _ _ _ (2 ^ lg) n (valN_pow _ _ _ _ _ 2 lg (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ h.t.r.lg)) (valN_var _ _ _ _ _ hn) hlo
 
 /-- the facts on the low `m` wires of each band -/
@@ -496,8 +496,8 @@ theorem ipOutE_value (F : Nat) {c : Ctx} {dim n lg qa qb st qz qx : Nat}
     new_setRegS_lookup (F + 2 * n + 5) c _ _ _ _ _ _ qb st n _
     (fuel_cast (ciOutE_value (F + 3) h z hz) (by omega))
     (valN_var _ _ _ _ _ h.t.r.qb) (valN_var _ _ _ _ _ h.t.r.st) (valN_var _ _ _ _ _ h.t.r.n)
-    (fuel_cast (valN_mod _ _ _ _ _ _ (2 ^ n) (valN_add _ _ _ _ _ _ _ hu hv)
-      (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.t.r.n))
+    (fuel_cast (valN_mod _ _ _ _ _ _ (2 ^ n) (evalF_add_nat _ _ _ _ _ _ _ hu hv)
+      (valN_pow _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.t.r.n))
       (Nat.two_pow_pos n)) rfl)) (by omega)
 
 /-! ### The row -/
@@ -704,8 +704,8 @@ theorem inPlace_rowAction {F dim n lg qa qb st qz qx : Nat} {cc : Ctx} {C : Base
     (fun a z ↦ ipOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)) (fun a ↦ ?_) hrow
   have ha := h.amp a
   obtain ⟨_, h2, h3, rest⟩ := ciReq_holds (fu := F + 2 * n + 9) ha K
-  exact ⟨holds_lt _ _ _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ ha.t.r.n) h2n, h2,
-    holds_le _ _ _ _ _ (2 ^ lg) n (valN_pow _ _ _ _ _ 2 lg (valN_lit _ _ _ _)
+  exact ⟨holds_lt _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ ha.t.r.n) h2n, h2,
+    holds_le _ _ _ _ _ (2 ^ lg) n (valN_pow _ _ _ _ _ 2 lg (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ ha.t.r.lg)) (valN_var _ _ _ _ _ ha.t.r.n) hlo, h3, rest⟩
 
 /-- at stride `1` a strided write is a register write -/
@@ -773,8 +773,8 @@ theorem pieceInE_value (F : Nat) {c : Ctx} {dim n lg accBase addBase qanc : Nat}
     SExpr.evalF cxNewDefs (F + 1) c pieceInE = (setRegN z qanc (2 * n + 1) 0 : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup F c _ _ _ _ z qanc (2 * n + 1) 0
     (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ h.anc)
-    (valN_add _ _ _ _ _ _ 1 (valN_mul _ _ _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.n))
-      (valN_lit _ _ _ _)) (valN_lit _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ 1 (evalF_mul_nat _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n))
+      (evalF_lit_any _ _ _ _)) (evalF_lit_any _ _ _ _)
 
 theorem pieceOutE_value (F : Nat) {c : Ctx} {dim n lg accBase addBase qanc : Nat}
     (h : PieceLk c dim n lg accBase addBase qanc) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
@@ -795,18 +795,18 @@ theorem pieceReq {fu : Nat} {c : Ctx} {dim n lg accBase addBase qanc : Nat}
       ∧ qanc + 2 * n + 1 ≤ dim := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hr
   have vn := valN_var cxNewDefs fu c "n" n h.n
-  exact ⟨lt_of_holds _ _ _ _ _ 2 n (valN_lit _ _ _ _) vn h1,
-    le_of_holds _ _ _ _ _ (2 ^ lg) n (valN_pow _ _ _ _ _ 2 lg (valN_lit _ _ _ _)
+  exact ⟨lt_of_holds _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) vn h1,
+    le_of_holds _ _ _ _ _ (2 ^ lg) n (valN_pow _ _ _ _ _ 2 lg (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ h.lg)) vn h2,
-    lt_of_holds _ _ _ _ _ n (2 * 2 ^ lg) vn (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_pow _ _ _ _ _ 2 lg (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.lg))) h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc) vn)
+    lt_of_holds _ _ _ _ _ n (2 * 2 ^ lg) vn (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lg))) h3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc) vn)
       (valN_var _ _ _ _ _ h.add) h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ 1 (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ h.add) vn) (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ h.anc) h5,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ 1 (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ h.anc) (valN_mul _ _ _ _ _ 2 n (valN_lit _ _ _ _) vn))
-      (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ h.dim) h6⟩
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ h.add) vn) (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ h.anc) h5,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ h.anc) (evalF_mul_nat _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) vn))
+      (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ h.dim) h6⟩
 
 def callPiece (n lg accBase addBase qanc : Nat) : Circ := Circ.call "qclaPieceAddC"
   [GExpr.lit n, GExpr.lit lg, GExpr.lit accBase, GExpr.lit addBase, GExpr.lit qanc]

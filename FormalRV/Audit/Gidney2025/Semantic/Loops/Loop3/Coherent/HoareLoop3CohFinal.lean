@@ -79,7 +79,7 @@ theorem mz_pair_gen (F : Nat) (c0 : Ctx) (V : String → Nat) (hvm : HoareMzFram
     have hx : cc.lookupVar "x" = ((0 : Nat) : ℂ) := by simp [cc, Ctx.withVar, Ctx.lookupVar]
     have hr := HoareMzFramedRow.requires_of_geometry gDefs F V cc hcc G
     have hBA := hB 0 (by
-      rw [valN_toN (valN_pow gDefs F c0 _ _ 2 (V "W") (valN_lit _ _ _ _)
+      rw [valN_toN (valN_pow gDefs F c0 _ _ 2 (V "W") (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (hvm "W" (by simp [HoareReadoutContracts.names]))))]
       exact Nat.two_pow_pos _) a hr
     have hvIn : vIn a = ∑ z ∈ Finset.range (2 ^ V "dim"), a z • f_to_vec (V "dim") (lin V 0 z) := by
@@ -463,8 +463,8 @@ theorem given_wires (G : Nat) (cc : Ctx) (v : String → Nat) (hw : ∀ s, cc.lo
   have ha := h.outer_count
   have hn : SExpr.evalF l3Defs (G + 1) cc NE = ((nRec v : Nat) : ℂ) := by
     have vv (s : String) := valN_var l3Defs (G + 1) cc s (v s) (hw s)
-    have := valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (valN_lit _ _ _ 2) ha)
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "W3b") (vv "ell")) (valN_lit _ _ _ 1))
+    have := evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a") (evalF_lit_any _ _ _ 2) ha)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "W3b") (vv "ell")) (evalF_lit_any _ _ _ 1))
     unfold NE; rw [this]; unfold nRec tripLen; congr 2
   unfold givenW
   simp only [Band.wires]

@@ -68,7 +68,7 @@ theorem seq_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GE
   refine ⟨_, Com.useq (Com.embedU (BaseUCom.X 0)) (Com.embedU (BaseUCom.X 1)),
     seq_lowers aenv dim env ab mb ma,
     c_useq_congr _ _ _ _ (BaseCom.c_cskip_useq _) (BaseCom.c_cskip_useq _), ?_⟩
-  refine specTriple_congr_fields seq_columns.1.symm seq_columns.2.2.1.symm
+  refine specTriple_of_fields _ _ _ _ _ _ _ seq_columns.1.symm seq_columns.2.2.1.symm
     seq_columns.2.2.2.symm (seq_correct de fuel _ dim ?_)
   exact seq_pre_gives_dim_gt_one de fuel dim _
     (pre_congr_fields seq_columns.1.symm seq_columns.2.1.symm hpre)

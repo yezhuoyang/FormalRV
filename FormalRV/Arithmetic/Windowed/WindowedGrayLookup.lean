@@ -224,7 +224,7 @@ theorem grayStepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y
       (by unfold ulookup_address_idx; omega)
   have hg_y : ∀ i, i < w →
       g ((1 + 2 * w + A.span bits) + j * w + i)
-        = encodeReg (1 + 2 * w + A.span bits) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y
             ((1 + 2 * w + A.span bits) + j * w + i) := by
     intro i hi
     rw [hF _ (hy_out i hi)]
@@ -353,7 +353,7 @@ theorem grayStepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y
     exact hg3_addr i hi
   have hg4_y : ∀ i, i < w →
       g4 ((1 + 2 * w + A.span bits) + j * w + i)
-        = encodeReg (1 + 2 * w + A.span bits) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y
             ((1 + 2 * w + A.span bits) + j * w + i) := by
     intro i hi
     rw [hg4_frame _ (hy_ne_pos i hi), hg3_frame _ (hy_out i hi),

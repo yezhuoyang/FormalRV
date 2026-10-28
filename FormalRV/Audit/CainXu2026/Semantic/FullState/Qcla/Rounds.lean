@@ -89,14 +89,14 @@ theorem pRoundsWord_val (F : Nat) (c : Ctx) (LGe Ne Pe : SExpr) (lg n pv : Nat)
     List.cons_append, List.nil_append]
   set c' : Ctx := { c with vars := ("lg", (lg : ℂ)) :: ("n", (n : ℂ)) :: ("p", (pv : ℂ)) ::
     c.vars }
-  refine valN_iteCmp_eq cxNewDefs _ c' _ _ _ _ lg 0 _ (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+  refine valN_iteCmp_eq cxNewDefs _ c' _ _ _ _ lg 0 _ (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
     (fun h ↦ ?_) (fun h ↦ ?_)
   · subst h
-    rw [valN_lit, Nat.zero_sub, pTreeWordN_zero]
+    rw [evalF_lit_any, Nat.zero_sub, pTreeWordN_zero]
   · have h1 : 1 ≤ lg := Nat.pos_of_ne_zero h
     have := pTreeWord_value cxNewDefs new_tree_defs (lg - 1) n pv (F + 1) c'
       (SExpr.sub (.var "lg") (.lit 1)) (.var "n") (.var "p")
-      (valN_sub _ _ _ _ _ lg 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) h1)
+      (valN_sub _ _ _ _ _ lg 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) h1)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
     rwa [show F + 1 + n + (lg - 1 + 2) = F + n + lg + 2 from by omega] at this
 
@@ -116,8 +116,8 @@ theorem holds_disj (de : DefEnv) (fuel : Nat) (c : Ctx) (N M A B : SExpr) (n m :
       ∀ k' : ℕ, k' < toN (SExpr.evalF de fuel (c.withVar "i" (k : ℂ)) M) →
         SProp'.holds de fuel ((c.withVar "i" (k : ℂ)).withVar "j" (k' : ℂ)) (.cmp .ne A B)
   intro i hi j hj
-  rw [hN, toN_cast] at hi
-  rw [hM i, toN_cast] at hj
+  rw [hN, toN_natCast] at hi
+  rw [hM i, toN_natCast] at hj
   exact holds_ne _ _ _ _ _ _ _ (hA i j) (hB i j) (h i hi j hj)
 
 /-- `qb + st*i ≠ qx + j` over `i, j < n`, in either direction -/
@@ -132,7 +132,7 @@ theorem bx_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
     (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
     (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
       (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
-    (fun i j ↦ valN_add _ _ _ _ _ qx j
+    (fun i j ↦ evalF_add_nat _ _ _ _ _ qx j
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h
 
@@ -147,7 +147,7 @@ theorem bx_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
     (fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
     (fun i j ↦ aff_value _ _ _ _ _ _ qb st i (lk_ne _ (by decide) (lk_ne _ (by decide) hqb))
       (lk_ne _ (by decide) (lk_ne _ (by decide) hst)) (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)))
-    (fun i j ↦ valN_add _ _ _ _ _ qx j
+    (fun i j ↦ evalF_add_nat _ _ _ _ _ qx j
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lk_ne _ (by decide) hqx)))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) h
 
@@ -180,12 +180,12 @@ theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 :
     have hst := lk_amp a hst
     have hqx := lk_amp a hqx
     have hs := lk_amp a hs
-    exact ⟨holds_le _ _ _ _ _ 1 s (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hs) h1,
-      holds_lt _ _ _ _ _ 0 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) hn0,
-      holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
+    exact ⟨holds_le _ _ _ _ _ 1 s (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hs) h1,
+      holds_lt _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) hn0,
+      holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) hst0,
       bx_holds _ _ _ n qb st qx hn hqb hst hqx hbx,
       holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn) (valN_var _ _ _ _ _ hd) hfb,
-      holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
+      holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
         (valN_var _ _ _ _ _ hn)) (valN_var _ _ _ _ _ hd) hfx⟩
 
 /-! ### The tree arithmetic, on the level words -/
@@ -314,7 +314,7 @@ theorem zeroXE_value (F : Nat) {c : Ctx} {dim n lg qb st qx : Nat}
     (h : RoundsLk c dim n lg qb st qx) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF cxNewDefs (F + 1) c zeroXE = (setRegN z qx n 0 : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup F c _ _ _ _ z qx n 0 (valN_var _ _ _ _ _ hz)
-    (valN_var _ _ _ _ _ h.qx) (valN_var _ _ _ _ _ h.n) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ h.qx) (valN_var _ _ _ _ _ h.n) (evalF_lit_any _ _ _ _)
 
 theorem treeXE_value (F : Nat) {c : Ctx} {dim n lg qb st qx : Nat}
     (h : RoundsLk c dim n lg qb st qx) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
@@ -333,12 +333,12 @@ theorem pRoundsReq {F : Nat} {c : Ctx} {dim n lg qb st qx : Nat}
     0 < n ∧ 0 < st ∧ (∀ i, i < n → ∀ j, j < n → qb + st * i ≠ qx + j)
       ∧ qb + st * n ≤ dim ∧ qx + n ≤ dim := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hr
-  exact ⟨lt_of_holds _ _ _ _ _ 0 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.n) h1,
-    lt_of_holds _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.st) h2,
+  exact ⟨lt_of_holds _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n) h1,
+    lt_of_holds _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.st) h2,
     bx_of_holds _ _ _ n qb st qx h.n h.qb h.st h.qx h3,
     le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n h.qb h.st h.n)
       (valN_var _ _ _ _ _ h.dim) h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.qx)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ h.qx)
       (valN_var _ _ _ _ _ h.n)) (valN_var _ _ _ _ _ h.dim) h5⟩
 
 theorem sPRoundsInv_requires : sPRoundsInv.requires = sPRounds.requires := rfl
@@ -773,7 +773,7 @@ theorem tree_holds (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
   have pj : ∀ (s : String) (v : Nat), "i" ≠ s → "j" ≠ s → c.lookupVar s = (v : ℂ) →
       ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
         ((V s).add (V "j")) = ((v + j : Nat) : ℂ) :=
-    fun s v hsi hsj h i j ↦ valN_add _ _ _ _ _ v j (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
+    fun s v hsi hsj h i j ↦ evalF_add_nat _ _ _ _ _ v j (valN_var _ _ _ _ _ (lkij s v i j hsi hsj h))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   have bi : ∀ i j : Nat, SExpr.evalF cxNewDefs F ((c.withVar "i" (i : ℂ)).withVar "j" (j : ℂ))
       ((V "qb").add ((V "st").mul (V "i"))) = ((qb + st * i : Nat) : ℂ) :=
@@ -783,13 +783,13 @@ theorem tree_holds (F : Nat) (c : Ctx) (n qb st qz qx : Nat)
   have hMi : ∀ i : Nat, SExpr.evalF cxNewDefs F (c.withVar "i" (i : ℂ)) (V "n") = (n : ℂ) :=
     fun _ ↦ valN_var _ _ _ _ _ (lk_ne _ (by decide) hn)
   refine ⟨holds_disj _ _ c _ _ _ _ n (n + 1) (fun i ↦ qb + st * i) (fun j ↦ qz + j) hN
-      (fun _ ↦ valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
-        (valN_lit _ _ _ _)) bi (pj "qz" qz (by decide) (by decide) hqz)
+      (fun _ ↦ evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (lk_ne _ (by decide) hn))
+        (evalF_lit_any _ _ _ _)) bi (pj "qz" qz (by decide) (by decide) hqz)
       (fun i hi j hj ↦ hbz i hi j (by omega)),
     bx_holds _ _ c n qb st qx hn hqb hst hqx hbx,
     holds_disj _ _ c _ _ _ _ (n + 1) n (fun i ↦ qz + i) (fun j ↦ qx + j)
-      (valN_add _ _ _ _ _ n 1 hN (valN_lit _ _ _ _)) hMi
-      (fun i j ↦ valN_add _ _ _ _ _ qz i
+      (evalF_add_nat _ _ _ _ _ n 1 hN (evalF_lit_any _ _ _ _)) hMi
+      (fun i j ↦ evalF_add_nat _ _ _ _ _ qz i
         (valN_var _ _ _ _ _ (lkij "qz" qz i j (by decide) (by decide) hqz))
         (valN_var _ _ _ _ _ (li i j)))
       (pj "qx" qx (by decide) (by decide) hqx)
@@ -847,14 +847,14 @@ theorem TreeFacts.stateHolds {F : Nat} {c : Ctx} {dim n qb st qz qx : Nat}
       ((SProp'.cmp CmpOp.le (((V "qz").add (V "n")).add (L 1)) (V "dim")).and
         (SProp'.cmp CmpOp.le ((V "qx").add (V "n")) (V "dim"))))))))) := by
   obtain ⟨d1, d2, d3⟩ := tree_holds F c n qb st qz qx hn hqb hst hqz hqx T.bz T.bx T.xz
-  exact ⟨holds_lt _ _ _ _ _ 0 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) T.n0,
-    holds_lt _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) T.st0, d1, d2, d3,
+  exact ⟨holds_lt _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) T.n0,
+    holds_lt _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) T.st0, d1, d2, d3,
     holds_le _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn)
       (valN_var _ _ _ _ _ hd) T.fb,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ (qz + n) 1
-      (valN_add _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
-      (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hd) T.fz,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ (qz + n) 1
+      (evalF_add_nat _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
+      (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hd) T.fz,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
       (valN_var _ _ _ _ _ hn)) (valN_var _ _ _ _ _ hd) T.fx⟩
 
 theorem TreeFacts.ofHolds {F : Nat} {c : Ctx} {dim n qb st qz qx : Nat}
@@ -875,14 +875,14 @@ theorem TreeFacts.ofHolds {F : Nat} {c : Ctx} {dim n qb st qz qx : Nat}
     TreeFacts dim n qb st qz qx := by
   obtain ⟨h1, h2, d1, d2, d3, b1, b2, b3⟩ := hr
   obtain ⟨hbz, hbx, hxz⟩ := tree_disj F c n qb st qz qx hn hqb hst hqz hqx d1 d2 d3
-  exact ⟨lt_of_holds _ _ _ _ _ 0 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn) h1,
-    lt_of_holds _ _ _ _ _ 0 st (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hst) h2, hbz, hbx, hxz,
+  exact ⟨lt_of_holds _ _ _ _ _ 0 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn) h1,
+    lt_of_holds _ _ _ _ _ 0 st (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hst) h2, hbz, hbx, hxz,
     le_of_holds _ _ _ _ _ _ _ (aff_value _ _ _ _ _ _ qb st n hqb hst hn)
       (valN_var _ _ _ _ _ hd) b1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ (qz + n) 1
-      (valN_add _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
-      (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hd) b2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ (qz + n) 1
+      (evalF_add_nat _ _ _ _ _ qz n (valN_var _ _ _ _ _ hqz) (valN_var _ _ _ _ _ hn))
+      (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hd) b2,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx)
       (valN_var _ _ _ _ _ hn)) (valN_var _ _ _ _ _ hd) b3⟩
 
 theorem TreeFacts.bounds {dim n qb st qz qx : Nat} (T : TreeFacts dim n qb st qz qx) :
@@ -905,7 +905,7 @@ theorem gLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h
       (valN_var _ _ _ _ _ hw.qz) (valN_var _ _ _ _ _ hw.qx) (valN_var _ _ _ _ _ hw.s)
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · have ha := h.amp a
-    exact ⟨holds_le _ _ _ _ _ 1 s (valN_lit _ _ _ _) (valN_var _ _ _ _ _ ha.s) h1,
+    exact ⟨holds_le _ _ _ _ _ 1 s (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ ha.s) h1,
       T.stateHolds ha.dim ha.n ha.qb ha.st ha.qz ha.qx⟩
 
 /-- **THE ONLY USE OF A C-LEVEL CALL.** -/
@@ -987,19 +987,19 @@ theorem pg_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 4) c PgE
 theorem gg_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 4) c GgE
     = (getRegN z (qz + 1) n : ℂ) :=
   getReg_value cxNewDefs new_getReg_lookup (F + 2 * n + lg + 3) c _ _ _ z (qz + 1) n
-    (valN_var _ _ _ _ _ hz) (valN_add _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ h.qz) (valN_lit _ _ _ _))
+    (valN_var _ _ _ _ _ hz) (evalF_add_nat _ _ _ _ _ qz 1 (valN_var _ _ _ _ _ h.qz) (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ h.r.n)
 
 theorem gInE_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 6) c gInE
     = (setRegN (Xn n lg qb st qx z) qz 1 0 : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + lg + 5) c _ _ _ _ _ qz 1 0
-    (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 theorem gOutE_value : SExpr.evalF cxNewDefs (F + 2 * n + lg + 6) c gOutE
     = (Zn n lg qb st qz qx z (gTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)) : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + lg + 5) c _ _ _ _ _ qz (n + 1) _
     (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz)
-    (valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (evalF_lit_any _ _ _ _))
     (fuel_cast (gTreeWord_value cxNewDefs new_gc_defs lg n _ _ (F + n + 1) c _ _ _ _
       (valN_var _ _ _ _ _ h.r.lg) (valN_var _ _ _ _ _ h.r.n)
       (fuel_cast (pg_value F h z hz) (by omega)) (fuel_cast (gg_value F h z hz) (by omega)))
@@ -1011,7 +1011,7 @@ theorem cTreeE_value (S : SExpr) (s : Nat)
     = (Zn n lg qb st qz qx z (cTreeWordN s n (getRegSN z qb st n) (getRegN z (qz + 1) n)) : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 2 * n + lg + 5) c _ _ _ _ _ qz (n + 1) _
     (frameX_value F h z hz) (valN_var _ _ _ _ _ h.qz)
-    (valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ h.r.n) (evalF_lit_any _ _ _ _))
     (fuel_cast (cTreeWord_value cxNewDefs new_gc_defs s n _ _ (F + lg) c _ _ _ _
       (fuel_cast hS (by omega)) (fuel_cast (valN_var _ _ _ _ _ h.r.n) rfl)
       (fuel_cast (pg_value F h z hz) (by omega)) (fuel_cast (gg_value F h z hz) (by omega)))
@@ -1202,7 +1202,7 @@ theorem cRounds_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
         (valN_var _ _ _ _ _ (h.word a z).r.lg)
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (valN_lit _ _ _ _)
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (evalF_lit_any _ _ _ _)
     · intro a hreq
       have T := treeReq (h.amp a) sCRounds rfl hreq
       obtain ⟨hbf, hzf, hxf⟩ := T.bounds
@@ -1247,7 +1247,7 @@ theorem cRoundsInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
       (fun z ↦ Zn n lg qb st qz qx z (cTreeWordN lg n (getRegSN z qb st n) (getRegN z (qz + 1) n)))
       rfl rfl rfl h.r.dim
     · intro a z
-      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (valN_lit _ _ _ _)
+      exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ 0 (evalF_lit_any _ _ _ _)
     · intro a z
       exact cTreeE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _) _ lg
         (valN_var _ _ _ _ _ (h.word a z).r.lg)

@@ -59,12 +59,12 @@ theorem end_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
     SExpr.evalF gDefs F c scratchEnd = ((v "cb" + recordCount v : Nat) : ℂ) := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have va := valN_mul gDefs F c _ _ 2 (v "w3") (valN_lit _ _ _ _) (vv "w3")
+  have va := evalF_mul_nat gDefs F c _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (vv "w3")
   have hp := Nat.lt_two_pow_self (n := 2 * v "w3")
-  have he := valN_add gDefs F c _ _ _ _
-    (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "cb")
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) va)) va (by omega))
-    (valN_mul _ _ _ _ _ 3 _ (valN_lit _ _ _ _) (vv "ell"))
+  have he := evalF_add_nat gDefs F c _ _ _ _
+    (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb")
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) va)) va (by omega))
+    (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _) (vv "ell"))
   convert he using 1
   congr 1
   unfold recordCount
@@ -106,7 +106,7 @@ theorem writer_mem (F : Nat) (c : Ctx) (v : String → Nat)
     q ∈ Writer.wires gDefs F c HoareLoop3A2PostFamily.output ↔
       q < v "dim" ∧ ¬(v "cb" ≤ q ∧ q < v "cb" + recordCount v) := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have hlo := wires_range_q gDefs F c (.lit 0) (.var "cb") _ _ (valN_lit _ _ _ _) (vv "cb")
+  have hlo := wires_range_q gDefs F c (.lit 0) (.var "cb") _ _ (evalF_lit_any _ _ _ _) (vv "cb")
   have hhi := wires_range_q gDefs F c scratchEnd (.var "dim") _ _
     (end_value F c v hv) (vv "dim")
   have hslot := wires_one_q gDefs F c (.var "rslot") _ (vv "rslot")

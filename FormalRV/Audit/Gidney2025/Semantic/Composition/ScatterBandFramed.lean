@@ -72,13 +72,13 @@ theorem band_wires (F : Nat) {dim A M : Nat} {c : Ctx} (h : Vals dim A M c) :
       evalF_lit_any, h.hA, h.hM, Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat]
     ring
   rw [SemanticProof.sbBand, wires_strided_q gDefs F c _ _ _ (A + 1) (A + 1 + 3 * M) 3 lo hi
-    (valN_lit _ _ _ _) (by decide)]
+    (evalF_lit_any _ _ _ _) (by decide)]
   rw [show A + 1 + 3 * M - (A + 1) + 3 - 1 = 3 * M + 3 - 1 by omega,
     stride_cells M 3 (by decide)]
 
 theorem spect_wires (F : Nat) {dim A M : Nat} {c : Ctx} (h : Vals dim A M c) :
     spectBand.wires gDefs F c = List.range dim := by
-  rw [spectBand, wires_range_q gDefs F c _ _ 0 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.hd)]
+  rw [spectBand, wires_range_q gDefs F c _ _ 0 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.hd)]
   simp [strideWires]
 
 /-! ### Family members -/
@@ -165,7 +165,7 @@ theorem vec_in (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
     Ket.toVec gDefs F c dim inKet =
       ∑ z ∈ Finset.range (2 ^ dim), c.lookupAmp "α" z • f_to_vec dim (lin dim A M z) := by
   rw [inKet, toVec_sum_amp _ _ _ _ _ _ _ _ rfl,
-    valN_toN (valN_pow gDefs F c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.hd)),
+    valN_toN (valN_pow gDefs F c _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.hd)),
     ← finset_range_sum_eq_list]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [basis_in F dim A M c h z])
 
@@ -175,11 +175,11 @@ theorem vec_out (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
         (c.lookupAmp "α" z / (Real.sqrt ((2 : ℝ) ^ M) : ℂ)) •
           f_to_vec dim (lout dim A M z s) := by
   rw [outKet, FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow gDefs F c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.hd))]
+    (valN_pow gDefs F c _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.hd))]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   have hz := h.bind "z" (by decide) (by decide) (by decide) (z : ℂ)
   rw [FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow gDefs F _ _ _ 2 M (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hz.hM))]
+    (valN_pow gDefs F _ _ _ 2 M (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hz.hM))]
   refine Finset.sum_congr rfl (fun s _ ↦ ?_)
   have hzs := hz.bind "s" (by decide) (by decide) (by decide) (s : ℂ)
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ rfl, basis_out F dim A M c h z s]
@@ -189,7 +189,7 @@ theorem vec_out (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
     valN_toN (valN_var _ _ _ _ _ (by
       rw [lookupVar_withVar_ne' _ _ _ _ (by decide), lookupVar_withVar_shadows]))
   rw [normE, evalF_div_any, evalF_amp, hzv, evalF_sqrt_any,
-    valN_pow gDefs F _ _ _ 2 M (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hzs.hM), Complex.natCast_re]
+    valN_pow gDefs F _ _ _ 2 M (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hzs.hM), Complex.natCast_re]
   simp [Ctx.withVar, Ctx.lookupAmp]
 
 /-! ### The body on the family -/
@@ -221,7 +221,7 @@ theorem wires_in (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
   simp only [decide_eq_true_eq, not_not]
   simp only [inKet, Ket.wires, List.mem_flatMap]
   refine ⟨0, ?_, ?_⟩
-  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 dim (valN_lit _ _ _ _)
+  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 dim (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ h.hd)), List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
@@ -240,11 +240,11 @@ theorem wires_out (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
   simp only [outKet, Ket.wires, List.mem_flatMap]
   have hz := h.bind "z" (by decide) (by decide) (by decide) 0
   refine ⟨0, ?_, 0, ?_, ?_⟩
-  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 dim (valN_lit _ _ _ _)
+  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 dim (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ h.hd)), List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
-  · simp only [valN_toN (valN_pow gDefs F _ _ _ 2 M (valN_lit _ _ _ _)
+  · simp only [valN_toN (valN_pow gDefs F _ _ _ 2 M (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hz.hM)), List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
@@ -268,9 +268,9 @@ theorem hfit_of_requires (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c)
   have he : SExpr.evalF gDefs F (c.withVar "k" (i : ℂ))
       (.add (.add (.var "accBase") (.mul (.lit 3) (.var "k"))) (.lit 1)) =
         ((A + 3 * i + 1 : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hk.hA)
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hki)))
-      (valN_lit _ _ _ _)
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hk.hA)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hki)))
+      (evalF_lit_any _ _ _ _)
   simp only [SProp'.holds, CmpOp.rel, he, evalF_var_any, hk.hd, toI_natCast] at hh
   unfold wire
   omega

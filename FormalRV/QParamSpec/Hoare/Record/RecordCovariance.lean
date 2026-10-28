@@ -84,10 +84,6 @@ theorem ComAvoids_Rz {w q : Nat} (θ : ℝ) (h : w ≠ q) :
 theorem ComAvoids_czCom {w x y : Nat} (hx : w ≠ x) (hy : w ≠ y) : ComAvoids w (czCom dim x y) :=
   ComAvoids.embedU _ ⟨hx, ⟨hx, hy⟩, hy, ⟨hx, hy⟩, hy⟩
 
-theorem ComAvoids_writeCell {w q r : Nat} (hq : w ≠ q) (hr : w ≠ r) :
-    ComAvoids w (writeCell dim q r) :=
-  ComAvoids.meas q (Ne.symm hq) (ComAvoids.embedU _ hr) ComAvoids.cskip
-
 /-- an ascending loop avoids a wire when each of its cells does -/
 theorem ComAvoids_comAsc {w : Nat} (cell : Nat → BaseCom dim) :
     ∀ m, (∀ k, k < m → ComAvoids w (cell k)) → ComAvoids w (comAsc cell m)
@@ -96,7 +92,6 @@ theorem ComAvoids_comAsc {w : Nat} (cell : Nat → BaseCom dim) :
 
 #verify_clean ComAvoids_CCX
 #verify_clean ComAvoids_czCom
-#verify_clean ComAvoids_writeCell
 #verify_clean ComAvoids_comAsc
 
 end FormalRV.QParamSpec.Hoare

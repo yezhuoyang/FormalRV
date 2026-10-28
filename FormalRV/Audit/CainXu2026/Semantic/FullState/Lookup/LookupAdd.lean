@@ -141,7 +141,7 @@ theorem anzE_value (F : Nat) (cc : Ctx) {bits g L anz z : Nat}
     (regWidth_value _ FormalRV.Audit.CainXu2026.CxFullLeaves.new_regWidth_lookup FormalRV.Audit.CainXu2026.CxFullLeaves.new_pieceCount_lookup
       FormalRV.Audit.CainXu2026.CxFullLeaves.new_ceilDiv_lookup k cc _ _ _ bits g L
       (valN_var _ _ _ _ _ (h.get "bits" bits)) (valN_var _ _ _ _ _ (h.get "gSep" g))
-      (valN_var _ _ _ _ _ (h.get "pieceLen" L)) hg) (valN_lit _ _ _ _)
+      (valN_var _ _ _ _ _ (h.get "pieceLen" L)) hg) (evalF_lit_any _ _ _ _)
 
 /-- the lookup output's base and width in CainXu's table -/
 theorem laObE_value (F : Nat) (cc : Ctx) {ctrlN : String}
@@ -151,11 +151,11 @@ theorem laObE_value (F : Nat) (cc : Ctx) {ctrlN : String}
         ((rb + (bits + g - 1) / g * L : Nat) : ℂ) ∧
       SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2) cc laOwE =
         (((bits + g - 1) / g * (L + 1) : Nat) : ℂ) :=
-  ⟨valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "runBase" rb))
-      (valN_mul _ _ _ _ _ _ _ (laPc_valueD _ cx_laBuild F cc h hg)
+  ⟨evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "runBase" rb))
+      (evalF_mul_nat _ _ _ _ _ _ _ (laPc_valueD _ cx_laBuild F cc h hg)
         (valN_var _ _ _ _ _ (h.get "pieceLen" L))),
-    valN_mul _ _ _ _ _ _ _ (laPc_valueD _ cx_laBuild F cc h hg)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "pieceLen" L)) (valN_lit _ _ _ _))⟩
+    evalF_mul_nat _ _ _ _ _ _ _ (laPc_valueD _ cx_laBuild F cc h hg)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "pieceLen" L)) (evalF_lit_any _ _ _ _))⟩
 
 /-! ### The requires, decoded -/
 
@@ -181,37 +181,37 @@ theorem lax_geom (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ct
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu c' s x hs
   have hs := lax_sub hc
-  have hg := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) h2
+  have hg := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) h2
   have vL := v _ _ _ (hc.get "pieceLen" L) (F + 4)
-  have vp := valN_pow FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (valN_lit _ _ _ _)
+  have vp := valN_pow FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (evalF_lit_any _ _ _ _)
     (v _ _ _ (hc.get "lg" lg) _)
   have rW := regWidth_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs FormalRV.Audit.CainXu2026.CxFullLeaves.new_regWidth_lookup
     FormalRV.Audit.CainXu2026.CxFullLeaves.new_pieceCount_lookup FormalRV.Audit.CainXu2026.CxFullLeaves.new_ceilDiv_lookup (F + 1) c _ _ _ bits g L
     (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) hg
-  have hra1 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "runBase" rb) _)
+  have hra1 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "runBase" rb) _)
     rW) (v _ _ _ (hc.get "anzBase" anz) _) h10
-  have hra2 := le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "anzBase" anz) _)
+  have hra2 := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "anzBase" anz) _)
     rW) (v _ _ _ (hc.get "addrBase" ab) _) h11
-  have hL2 := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vL h3
+  have hL2 := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vL h3
   have e : (bits + g - 1) / g * (2 * L + 1) =
       (bits + g - 1) / g * L + (bits + g - 1) / g * (L + 1) := by ring
-  refine ⟨⟨hg, by omega, lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "w" w) _) h4,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) h5,
+  refine ⟨⟨hg, by omega, lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _) h4,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) h5,
     le_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) vL h8,
     le_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "W" W) _)
-      (valN_mul _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
         (laPc_valueD _ cx_laBuild (F + 2) c hs hg)) h9,
     by omega, by omega,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
       (v _ _ _ (hc.get "w" w) _)) (v _ _ _ (hc.get "ancBase" anc) _) h12,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ancBase" anc) _)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ancBase" anc) _)
       (v _ _ _ (hc.get "w" w) _)) (v _ _ _ (hc.get "ppLow" pl) _) h13,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _)
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (cx_halfLo (F + 3) c (hc.get "w" w))))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (cx_halfLo (F + 3) c (hc.get "w" w))))
       (v _ _ _ (hc.get "ppHigh" ph) _) h14,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _)
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (cx_halfHi (F + 3) c (hc.get "w" w))))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (cx_halfHi (F + 3) c (hc.get "w" w))))
       (v _ _ _ (hc.get "ctrlIdx" ctrl) _) h15,
     lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrlIdx" ctrl) _) (v _ _ _ (hc.get "cb" cb) _) h16,
     le_of_holds _ _ _ _ _ _ _ (laHI_valueD _ cx_laBuild F c hs) (v _ _ _ (hc.get "dim" dim) _)
@@ -220,13 +220,13 @@ theorem lax_geom (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ct
       (readsAt_var (hc.get "tOff" tv) (by decide) (by decide)) harrT harr
       ((cx_pfHolds (F + 4) c _ (by simp [SProp'.appsOf, SExpr.appsOf, GEFullStatePilot.tbarLaw,
         pfDefs])).mpr h19),
-    ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) h1, hL2,
+    ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) h1, hL2,
       le_of_holds _ _ _ _ _ _ _ vp vL h6,
-      lt_of_holds _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h7, hra1, hra2⟩,
+      lt_of_holds _ _ _ _ _ _ _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) h7, hra1, hra2⟩,
     le_of_holds _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "w" w) _) (valN_lit _ _ _ _)))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow) rW hfit⟩
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "w" w) _) (evalF_lit_any _ _ _ _)))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow) rW hfit⟩
   intro a ha
   have hca : Binds (c.withVar "a" (a : ℂ))
       (laxBinds dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb) :=
@@ -234,15 +234,15 @@ theorem lax_geom (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ct
       "addrBase", "ancBase", "ppLow", "ppHigh", "runBase", "anzBase", "ctrlIdx", "tOff", "cb"]
       by decide) (by rw [← he]; exact List.mem_map_of_mem hp)) (a : ℂ)
   have hwv : toN (SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c ((SExpr.lit 2).pow (.var "w")))
-      = 2 ^ w := valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "w" w) _))
+      = 2 ^ w := valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _))
   have hx := (h18 a (by rw [hwv]; exact ha)).2
   have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) (c.withVar "a" (a : ℂ))
       (.idx "T" ((SExpr.var "tOff").add (.var "a"))) = ((T (tv + a) : Nat) : ℂ) := by
-    rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
+    rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
       (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
     exact harrT _
   exact lt_of_holds _ _ _ _ _ _ _ hidx
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hca.get "W" W) _)) hx
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hca.get "W" W) _)) hx
 
 /-- the requires, from the layout, the entry bound, the packed table law and the adder's facts -/
 theorem lax_req (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Nat}
@@ -259,40 +259,40 @@ theorem lax_req (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ctr
     valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu c' s x hs
   have hs := lax_sub hc
   have vL := v _ _ _ (hc.get "pieceLen" L) (F + 4)
-  have vp := valN_pow FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (valN_lit _ _ _ _)
+  have vp := valN_pow FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c _ _ 2 lg (evalF_lit_any _ _ _ _)
     (v _ _ _ (hc.get "lg" lg) _)
   have rW := regWidth_value FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs FormalRV.Audit.CainXu2026.CxFullLeaves.new_regWidth_lookup
     FormalRV.Audit.CainXu2026.CxFullLeaves.new_pieceCount_lookup FormalRV.Audit.CainXu2026.CxFullLeaves.new_ceilDiv_lookup (F + 1) c _ _ _ bits g L
     (v _ _ _ (hc.get "bits" bits) _)
     (v _ _ _ (hc.get "gSep" g) _) (v _ _ _ (hc.get "pieceLen" L) _) hg
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) hb,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) hg,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vL h2L,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "w" w) _) hw,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) hW,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) hb,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "gSep" g) _) hg,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vL h2L,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _) hw,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) hW,
     holds_le _ _ _ _ _ _ _ vp vL hlo,
-    holds_lt _ _ _ _ _ _ _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) hhi,
+    holds_lt _ _ _ _ _ _ _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) hhi,
     holds_le _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _) vL hgL,
     holds_le _ _ _ _ _ _ _ (v _ _ _ (hc.get "W" W) _)
-      (valN_mul _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "gSep" g) _)
         (laPc_valueD _ cx_laBuild (F + 2) c hs hg)) hWP,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "runBase" rb) _) rW)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "runBase" rb) _) rW)
       (v _ _ _ (hc.get "anzBase" anz) _) hra1,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "anzBase" anz) _) rW)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "anzBase" anz) _) rW)
       (v _ _ _ (hc.get "addrBase" ab) _) hra2,
     holds_le _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "w" w) _) (valN_lit _ _ _ _)))
-      (valN_lit _ _ _ _) Nat.one_le_two_pow) rW hfit,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "w" w) _) (evalF_lit_any _ _ _ _)))
+      (evalF_lit_any _ _ _ _) Nat.one_le_two_pow) rW hfit,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
       (v _ _ _ (hc.get "w" w) _)) (v _ _ _ (hc.get "ancBase" anc) _) hab,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ancBase" anc) _)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ancBase" anc) _)
       (v _ _ _ (hc.get "w" w) _)) (v _ _ _ (hc.get "ppLow" pl) _) hap,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _)
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (cx_halfLo (F + 3) c (hc.get "w" w))))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (cx_halfLo (F + 3) c (hc.get "w" w))))
       (v _ _ _ (hc.get "ppHigh" ph) _) hlh,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _)
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (cx_halfHi (F + 3) c (hc.get "w" w))))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (cx_halfHi (F + 3) c (hc.get "w" w))))
       (v _ _ _ (hc.get "ctrlIdx" ctrl) _) hhc,
     holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrlIdx" ctrl) _) (v _ _ _ (hc.get "cb" cb) _) hcc,
     holds_le _ _ _ _ _ _ _ (laHI_valueD _ cx_laBuild F c hs) (v _ _ _ (hc.get "dim" dim) _)
@@ -306,15 +306,15 @@ theorem lax_req (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ctr
     hc.bind "a" (fun p hp he ↦ (show "a" ∉ ["dim", "w", "W", "bits", "gSep", "pieceLen", "lg",
       "addrBase", "ancBase", "ppLow", "ppHigh", "runBase", "anzBase", "ctrlIdx", "tOff", "cb"]
       by decide) (by rw [← he]; exact List.mem_map_of_mem hp)) (a : ℂ)
-  rw [valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "w" w) _))] at ha
+  rw [valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _))] at ha
   have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) (c.withVar "a" (a : ℂ))
       (.idx "T" ((SExpr.var "tOff").add (.var "a"))) = ((T (tv + a) : Nat) : ℂ) := by
-    rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
+    rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hca.get "tOff" tv) _)
       (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))]
     exact harrT _
-  exact ⟨holds_le _ _ _ _ _ 0 _ (valN_lit _ _ _ _) hidx (Nat.zero_le _),
+  exact ⟨holds_le _ _ _ _ _ 0 _ (evalF_lit_any _ _ _ _) hidx (Nat.zero_le _),
     holds_lt _ _ _ _ _ _ _ hidx
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (v _ _ _ (hca.get "W" W) _)) (hTW a ha)⟩
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hca.get "W" W) _)) (hTW a ha)⟩
 
 /-! ### The clear band through the chain -/
 

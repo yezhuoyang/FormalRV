@@ -106,9 +106,9 @@ theorem rec_source_event_iff (F : Nat) (c : Ctx) (v : String → Nat)
     (t_source_words_value F c v hv hx hg).2
   have hD : SExpr.evalF gDefs F c (.var "ehLogD") = ((v "ehLogD" : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (hv "ehLogD")
-  have hA : SExpr.evalF gDefs (F + 1) c (.lit A) = ((A : Nat) : ℂ) := valN_lit _ _ _ _
+  have hA : SExpr.evalF gDefs (F + 1) c (.lit A) = ((A : Nat) : ℂ) := evalF_lit_any _ _ _ _
   have hR : ∀ c', Scope c c' → SExpr.evalF gDefs (F + 1) c' (.lit r₀) = ((r₀ : Nat) : ℂ) :=
-    fun c' _ ↦ valN_lit _ _ _ _
+    fun c' _ ↦ evalF_lit_any _ _ _ _
   exact holds_recoverableTest_iff gDefs F c "u" "nMod" (by decide) _ _ _ _ _ _ _ _ _ _ _ _ _ _
     rfl hM hL hJ hD hK hA hR
 

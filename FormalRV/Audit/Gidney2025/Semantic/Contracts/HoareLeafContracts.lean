@@ -38,10 +38,10 @@ theorem powerProduct_bounds (F : Nat) (c : Ctx) (v : String → Nat)
       v "ppBase" + 2 ^ v "k" ≤ v "dim" := by
   change _ ∧ _ ∧ _ at hr
   have va (n : String) := valN_var gDefsHere (F + 2) c n (v n) (hv n)
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (va _) hr.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _) (va _)) (va _) hr.2.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va _)
-      (valN_pow _ _ _ _ _ 2 (v "k") (valN_lit _ _ _ _) (va _))) (va _) hr.2.2⟩
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (va _) hr.1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _) (va _)) (va _) hr.2.1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va _)
+      (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (va _))) (va _) hr.2.2⟩
 
 theorem powerProduct_block (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :

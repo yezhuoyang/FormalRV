@@ -56,21 +56,21 @@ theorem bounds_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [fields, List.foldr, SProp'.holds] at htop ⊢
     tauto
   have hx : 1 ≤ v "mx" := by
-    apply le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "mx"))
+    apply le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "mx"))
     exact hf.2.1
   have hy : 1 ≤ v "my" := by
-    apply le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "my"))
+    apply le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "my"))
     exact hf.2.2.1
   have hg : 2 ≤ v "gradBits" := by
-    apply le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "gradBits"))
+    apply le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "gradBits"))
     exact hf.2.2.2.1
   have ha : 2 ≤ v "W3a" := by
     have hh : SProp'.holds gDefs F c (.cmp .le (.lit 2) (.var "W3a")) := by
       simp only [fields, List.foldr, SProp'.holds] at hf ⊢
       tauto
-    exact le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "W3a")) hh
+    exact le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "W3a")) hh
   have hpow := valN_pow gDefs F c (.lit 2) (.var "w1") 2 (v "w1")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "w1"))
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "w1"))
   simp only [fields, List.foldr, SProp'.holds, CmpOp.rel, hpow,
     evalF_add_any, evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, hv,
     ← Nat.cast_sub hx, ← Nat.cast_sub hy, ← Nat.cast_sub (show 1 ≤ v "gradBits" by omega),

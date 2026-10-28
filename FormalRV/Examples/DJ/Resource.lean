@@ -145,10 +145,10 @@ theorem dj_specCostOK (F : Nat) (c : Ctx) (N A : Nat)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 3*N + 2 + popcN A N)
-      (valN_add djD (F+2) c _ _ (3*N + 2) (popcN A N)
-        (valN_add djD (F+2) c _ _ (3*N) 2
-          (valN_mul djD (F+2) c _ _ 3 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
-          (valN_lit _ _ _ _))
+      (evalF_add_nat djD (F+2) c _ _ (3*N + 2) (popcN A N)
+        (evalF_add_nat djD (F+2) c _ _ (3*N) 2
+          (evalF_mul_nat djD (F+2) c _ _ 3 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
+          (evalF_lit_any _ _ _ _))
         (popCountBelow_app_eval_gen djD rfl rfl F c (SExpr.var "n") (SExpr.var "a") N A
           (by rw [evalF_var_any]; exact hn) (by rw [evalF_var_any]; exact ha)))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)

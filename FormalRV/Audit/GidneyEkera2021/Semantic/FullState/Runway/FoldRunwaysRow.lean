@@ -93,12 +93,12 @@ theorem rwFoldSum_value (F : Nat) (c : Ctx) (Ge Le Re Ze Pe : SExpr) (G L R z p 
   have hw : SExpr.evalF newDefs (F + 1) c' ((SExpr.var "pieceLen").sub (.var "gSep")) =
       ((L - G : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _ (v "pieceLen" L rfl _) (v "gSep" G rfl _) hGL
   unfold rwFoldSumBody fSumN
-  exact valN_add _ _ _ _ _ _ _
+  exact evalF_add_nat _ _ _ _ _ _ _
     (getReg_value newDefs new_getReg_lookup (F + 1) c' _ _ _ z _ _ (v "z" z rfl _)
-      (valN_add _ _ _ _ _ _ _ (v "R" R rfl _) (valN_mul _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (v "p" p rfl _) (valN_lit _ _ _ _)) (v "pieceLen" L rfl _))) hw)
+      (evalF_add_nat _ _ _ _ _ _ _ (v "R" R rfl _) (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (v "p" p rfl _) (evalF_lit_any _ _ _ _)) (v "pieceLen" L rfl _))) hw)
     (getReg_value newDefs new_getReg_lookup (F + 1) c' _ _ _ z _ _ (v "z" z rfl _)
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "R" R rfl _) (valN_mul _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "R" R rfl _) (evalF_mul_nat _ _ _ _ _ _ _
         (v "p" p rfl _) (v "pieceLen" L rfl _))) (v "gSep" G rfl _)) hw)
 
 /-- the recursive body, with its six parameters bound -/
@@ -112,7 +112,7 @@ theorem rwFold_body_value {G L R P z : Nat} (hGL : G ≤ L) : ∀ (n F : Nat) (c
   | zero =>
     intro F c hp _ _ _ _ hz
     unfold rwFoldBody
-    exact valN_iteCmp_eq newDefs _ c _ _ _ _ 0 0 _ (valN_var _ _ _ _ _ hp) (valN_lit _ _ _ _)
+    exact valN_iteCmp_eq newDefs _ c _ _ _ _ 0 0 _ (valN_var _ _ _ _ _ hp) (evalF_lit_any _ _ _ _)
       (fun _ ↦ valN_var _ _ _ _ _ hz) (fun h ↦ absurd rfl h)
   | succ n ih =>
     intro F c hp hG hL hR hP hz
@@ -121,7 +121,7 @@ theorem rwFold_body_value {G L R P z : Nat} (hGL : G ≤ L) : ∀ (n F : Nat) (c
     have hpred : ∀ fu, SExpr.evalF newDefs fu c ((SExpr.var "p").sub (.lit 1)) = (n : ℂ) :=
       fun fu ↦ by
         have := valN_sub newDefs fu c (.var "p") (.lit 1) (n + 1) 1 (v "p" (n + 1) hp fu)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using this
     have hw : ∀ fu, SExpr.evalF newDefs fu c ((SExpr.var "pieceLen").sub (.var "gSep")) =
         ((L - G : Nat) : ℂ) := fun fu ↦
@@ -141,20 +141,20 @@ theorem rwFold_body_value {G L R P z : Nat} (hGL : G ≤ L) : ∀ (n F : Nat) (c
       exact ih F _ rfl rfl rfl rfl rfl rfl
     have hsum := hS (F + 3 * n + 2)
     unfold rwFoldBody
-    refine valN_iteCmp_eq newDefs _ c _ _ _ _ (n + 1) 0 _ (v "p" (n + 1) hp _) (valN_lit _ _ _ _)
+    refine valN_iteCmp_eq newDefs _ c _ _ _ _ (n + 1) 0 _ (v "p" (n + 1) hp _) (evalF_lit_any _ _ _ _)
       (fun h ↦ absurd h (by omega)) (fun _ ↦ ?_)
     rw [show F + 3 * (n + 1) + 4 = (F + 3 * n + 6) + 1 by ring]
     rw [rwFoldN]
     refine setReg_value newDefs new_setReg_lookup (F + 3 * n + 6) c _ _ _ _ _ _ 1 _
       (setReg_value newDefs new_setReg_lookup (F + 3 * n + 5) c _ _ _ _ _ _ (L - G) _ hrec
-        (valN_add _ _ _ _ _ _ _ (v "R" R hR _) (valN_mul _ _ _ _ _ _ _
-          (valN_add _ _ _ _ _ _ _ (hpred _) (valN_lit _ _ _ _)) (v "pieceLen" L hL _)))
+        (evalF_add_nat _ _ _ _ _ _ _ (v "R" R hR _) (evalF_mul_nat _ _ _ _ _ _ _
+          (evalF_add_nat _ _ _ _ _ _ _ (hpred _) (evalF_lit_any _ _ _ _)) (v "pieceLen" L hL _)))
         (hw _)
         (valN_mod _ _ _ _ _ _ _ (by rw [show F + 3 * n + 5 = F + 3 * n + 2 + 3 by ring]; exact hsum)
-          (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (hw _)) (Nat.two_pow_pos _)))
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "R" R hR _) (valN_mul _ _ _ _ _ _ _
+          (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (hw _)) (Nat.two_pow_pos _)))
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "R" R hR _) (evalF_mul_nat _ _ _ _ _ _ _
         (v "pc" P hP _) (v "pieceLen" L hL _))) (hpred _))
-      (valN_lit _ _ _ _) ?_
+      (evalF_lit_any _ _ _ _) ?_
     rw [Nat.shiftRight_eq_div_pow]
     exact valN_shr _ _ _ _ _ _ _ (hS (F + 3 * n + 3)) (hw _)
 
@@ -184,7 +184,7 @@ theorem rwFolded_value (F : Nat) (c : Ctx) (Be Ge Le Re Ze : SExpr) (bits G L R 
   have hpc5 : SExpr.evalF newDefs (F + 3 * (P - 1) + 5) c' pieceCountE = (P : ℂ) :=
     hpc (F + 3 * (P - 1) + 3)
   have h1 : SExpr.evalF newDefs (F + 3 * (P - 1) + 5) c' (pieceCountE.sub (.lit 1)) =
-      ((P - 1 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _ hpc5 (valN_lit _ _ _ _) hP1
+      ((P - 1 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _ hpc5 (evalF_lit_any _ _ _ _) hP1
   unfold rwFoldedBody
   rw [show F + 3 * (P - 1) + 6 = (F + 3 * (P - 1) + 5) + 1 by ring,
     evalF_app_any newDefs (F + 3 * (P - 1) + 5) c' "rwFold" "rwFold" _ _ new_rwFold_lookup]

@@ -77,18 +77,18 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
         rail0 v 0 ++ zeroBandCells (v "addrBase") (v "w4") ++ ppZ v ++
         wordCells (v "accBase" + 2) 3 (v "f" + 2) 0 := by
   have vv (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs F c n
+  have lit (n : Nat) := evalF_lit_any gDefs F c n
   have hacc : SExpr.evalF gDefs F c (.mod (.add (.var "acc") lookupBody) (.var "trunc")) =
       ((toN (SExpr.evalF gDefs F c stepAccumulatorExpr) : Nat) : ℂ) := by
     rw [step_accumulator_value F c v hv hp, toN_natCast]
     exact step_accumulator_value F c v hv hp
   have ac := HoareLoop4Window.data_cells F c v hv "accBase" _ _ (v "f" + 1) _
-    (valN_add _ _ _ _ _ _ _ (vv "f") (lit 1)) hacc
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "f") (lit 1)) hacc
   have re := HoareLoop4Window.data_cells F c v hv "resBase" _ _ (v "W4" * v "w4") (v "res")
-    (valN_mul _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
-  have va := valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
-  have vp := valN_add _ _ _ _ _ _ _ (vv "ppBase")
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "w4"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
+  have va := evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w4")
+  have vp := evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "w4"))
   have vz := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "addrBase") va
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
   simp only [output, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,

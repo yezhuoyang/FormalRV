@@ -69,7 +69,7 @@ theorem bit_value (F : Nat) (c : Ctx) (Y K : SExpr) (y : ℂ) (k W : Nat) (hk : 
   simp only [bitBody, evalF_mod_any, evalF_shr_any, evalF_var_any, evalF_lit_any,
     Ctx.lookupVar, List.zip_cons_cons, List.zip_nil_left, List.cons_append,
     List.nil_append, List.find?_cons, beq_self_eq_true, ↓reduceIte]
-  simp only [toN_cast, toI_intCast, toI_natCast]
+  simp only [toN_natCast, toI_intCast, toI_natCast]
   rw [word, testBit_bitWord _ _ _ hk]
   have h : Int.emod (Int.fdiv (toI y) (2 ^ k)) 2 = 0 ∨
       Int.emod (Int.fdiv (toI y) (2 ^ k)) 2 = 1 := by
@@ -92,8 +92,8 @@ theorem word_nat (W y k : Nat) (hk : k < W) :
     (word W (y : ℂ)).testBit k = y.testBit k := by
   let c : Ctx := default
   have a := bit_value 0 c (.lit y) (.lit k) (y : ℂ) k W hk
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _)
-  have b := bit_nat 0 c (.lit y) (.lit k) y k (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+  have b := bit_nat 0 c (.lit y) (.lit k) y k (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
   rw [b] at a
   cases h₁ : (word W (y : ℂ)).testBit k <;> cases h₂ : y.testBit k <;> simp_all
 
@@ -124,9 +124,9 @@ theorem put_value (F : Nat) (c : Ctx) (W B S Y : SExpr) (w b s : Nat) (y : ℂ)
       simp [ck, cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
     have vs : SExpr.evalF defs (F + 1) ck (.var "stride") = (s : ℂ) := by
       simp [ck, cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
-    exact valN_mul _ _ _ _ _ _ _ (bit_value F ck _ _ y k w hk vy (vk F))
-      (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ _ _ vb (valN_mul _ _ _ _ _ _ _ vs (vk _))))
+    exact evalF_mul_nat _ _ _ _ _ _ _ (bit_value F ck _ _ y k w hk vy (vk F))
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ _ _ vb (evalF_mul_nat _ _ _ _ _ _ _ vs (vk _))))
 
 theorem foldl_range_mul_eq_prod (g : Nat → Nat) (n : Nat) :
     (List.range n).foldl (fun a k ↦ a * g k) 1 = ∏ k ∈ Finset.range n, g k := by
@@ -173,9 +173,9 @@ theorem clean_value (F : Nat) (c : Ctx) (W B S C Z : SExpr) (w b s cb z : Nat)
     have vc : SExpr.evalF defs F ck (.var "cb") = (cb : ℂ) := by
       simp [ck, cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
     have vd := bit_nat F ck (.var "z") _ z (b + s * k) vz
-      (valN_add _ _ _ _ _ _ _ vb (valN_mul _ _ _ _ _ _ _ vs vk))
+      (evalF_add_nat _ _ _ _ _ _ _ vb (evalF_mul_nat _ _ _ _ _ _ _ vs vk))
     have vr := bit_nat F ck (.var "z") _ z (cb + k) vz
-      (valN_add _ _ _ _ _ _ _ vc vk)
+      (evalF_add_nat _ _ _ _ _ _ _ vc vk)
     change SExpr.evalF defs (F + 1) ck _ = (g k : ℂ)
     rw [evalF_mul_any, evalF_sub_any, evalF_sub_any, evalF_lit_any, vd, vr]
     dsimp [g]
@@ -204,7 +204,7 @@ theorem sign_value (F : Nat) (c : Ctx) (W M Y : SExpr) (w m : Nat) (y : ℂ)
       simp [ck, cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
     have vk : SExpr.evalF defs F ck (.var "k") = (k : ℂ) := by
       simp [ck, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
-    exact valN_mul _ _ _ _ _ _ _ (bit_nat F ck _ _ m k vm vk)
+    exact evalF_mul_nat _ _ _ _ _ _ _ (bit_nat F ck _ _ m k vm vk)
       (bit_value F ck _ _ y k w hk vy vk)
 
 #verify_clean bit_shape

@@ -40,7 +40,7 @@ theorem input_exact (F : Nat) (c : Ctx) (v : String → Nat)
   split
   · rfl
   have vv (n : String) := valN_var gDefs F c n (v n) (hv n)
-  simp only [basisOf, wires_range_q _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv "dim"),
+  simp only [basisOf, wires_range_q _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "dim"),
     Nat.sub_zero, valN_toN (vv "z"), HoareConstAddCoherent.writeBits_ite1, Nat.zero_add]
   rw [if_pos (show 0 ≤ q ∧ q < v "dim" from ⟨Nat.zero_le _, hq⟩), hz,
     testBit_bitWord f (v "dim") q hq]

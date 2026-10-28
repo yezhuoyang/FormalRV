@@ -197,10 +197,10 @@ theorem toffPrep_value (c : Ctx) (b cm G : Nat) (hb : 0 < b) (hG : 0 < G)
   have gb := g2 "bits" b (by simp [c2, Ctx.lookupVar])
   have gc := g2 "cm" cm (by simp [c2, Ctx.lookupVar])
   unfold prepTBody toffPrepN
-  refine valN_add _ _ _ _ _ _ _ ?_
+  refine evalF_add_nat _ _ _ _ _ _ _ ?_
     (toffIns_value 59 c2 _ _ _ b cm G hG hb (l2b _) (l2c _) (l2g _))
   rw [ResourceProof.toffCosetPrep_value 59 c2 (.add (.var "bits") (.var "cm")) (.var "cm")
-      (b + cm) cm (fun f ↦ valN_add _ _ _ _ _ _ _ (gb f) (gc f)) gc]
+      (b + cm) cm (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (gb f) (gc f)) gc]
 
 theorem cliffPrep_value (c : Ctx) (b cm G N Ninv kv : Nat) (K : SExpr) (hb : 0 < b) (hG : 0 < G)
     (hle : Ninv ≤ 2 ^ (b + cm)) (hbv : c.lookupVar "bits" = (b : ℂ))
@@ -225,12 +225,12 @@ theorem cliffPrep_value (c : Ctx) (b cm G N Ninv kv : Nat) (K : SExpr) (hb : 0 <
       ∀ f, SExpr.evalF ResourceProof.geDefs f c3 (.var s) = ((x : ℕ) : ℂ) :=
     fun s x h f ↦ valN_var _ _ _ _ _ h
   unfold prepCBody cliffPrepN
-  refine valN_add _ _ _ _ _ _ _ ?_
+  refine evalF_add_nat _ _ _ _ _ _ _ ?_
     (cliffIns_value 59 c3 _ _ _ b cm G hG hb (s3 "bits" b (by simp [c3, Ctx.lookupVar]) _)
       (s3 "cm" cm (by simp [c3, Ctx.lookupVar]) _) (s3 "gSep" G (by simp [c3, Ctx.lookupVar]) _))
   rw [ResourceProof.cliffCosetPrep_value 57 c3 (.add (.var "bits") (.var "cm")) (.var "cm")
       (.var "N") (.var "Ninv") (.var "k") (b + cm) cm N Ninv kv hle
-      (fun f ↦ valN_add _ _ _ _ _ _ _ (g3 "bits" b (by simp [c3, Ctx.lookupVar]) f)
+      (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (g3 "bits" b (by simp [c3, Ctx.lookupVar]) f)
         (g3 "cm" cm (by simp [c3, Ctx.lookupVar]) f))
       (g3 "cm" cm (by simp [c3, Ctx.lookupVar])) (g3 "N" N (by simp [c3, Ctx.lookupVar]))
       (g3 "Ninv" Ninv (by simp [c3, Ctx.lookupVar])) (g3 "k" kv (by simp [c3, Ctx.lookupVar]))]
@@ -336,10 +336,10 @@ theorem rw_top_R_count_parsed (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL 
     (look _ _ (by simp))
   have hcp1 := cliffPrep_value c bits cm G N Ninv 1 (.lit 1) hb hG hle (look _ _ (by simp))
     (look _ _ (by simp)) (look _ _ (by simp)) (look _ _ (by simp)) (look _ _ (by simp))
-    (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _)
   have hcp0 := cliffPrep_value c bits cm G N Ninv 0 (.lit 0) hb hG hle (look _ _ (by simp))
     (look _ _ (by simp)) (look _ _ (by simp)) (look _ _ (by simp)) (look _ _ (by simp))
-    (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _)
   have htl := toffLaChain_rw_value c we wm bits G L nm nwm hb hG hGL (look _ _ (by simp))
     (look _ _ (by simp)) (look _ _ (by simp)) (look _ _ (by simp)) (look _ _ (by simp))
     (look _ _ (by simp)) (look _ _ (by simp))
@@ -368,7 +368,7 @@ theorem rw_top_R_count_parsed (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL 
         = ((∑ mv ∈ Finset.range (nA + nL), gg mv : ℕ) : ℂ) := by
     intro nmv gg hcell
     exact ResourceProof.geSumF 64 c "p" (.add (.var "nA") (.var "ehL")) _ (nA + nL) gg
-      (by rw [valN_add _ _ _ _ _ _ _ (lna 64) (lnl 64)]; simp only [toN, toI_natCast,
+      (by rw [evalF_add_nat _ _ _ _ _ _ _ (lna 64) (lnl 64)]; simp only [toN, toI_natCast,
         Int.toNat_natCast])
       (fun j _ ↦ hcell j)
   have l1 : ∀ (c' : Ctx) f, SExpr.evalF ResourceProof.geDefs f c' (.lit 1) = ((1 : ℕ) : ℂ) :=
@@ -382,7 +382,7 @@ theorem rw_top_R_count_parsed (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL 
   have hSC := hsum "cliffIdealRead" (fun mv ↦ ResourceProof.cliffIdealReadN 1 nA mv) (fun mv ↦
     ResourceProof.cliffIdealRead_value 61 _ _ _ _ 1 nA mv (l1 _)
       (ResourceProof.geUnder c "p" "nA" _ nA (by decide) lna) (ResourceProof.geSelfV c "p" mv))
-  have hcore := valN_add ResourceProof.geDefs 64 c _ _ _ _ (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _
+  have hcore := evalF_add_nat ResourceProof.geDefs 64 c _ _ _ _ (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _
       _) htp) htl
   obtain ⟨f1, f2, f3, f4, f5⟩ := rwTopCost_fields bits cm N Ninv G L we wm Wv nm nwm tsz nA nL
     tT tB hnw
@@ -394,20 +394,20 @@ theorem rw_top_R_count_parsed (dim bits cm N Ninv we wm Wv G L nm nwm tsz nA nL 
     rw [f1]; exact toI_of_natCast_eq hcore
   · show ((rwTopCost bits cm N Ninv G L we wm Wv nm nwm tsz nA nL tT).t : ℤ) = _
     rw [f2]
-    exact toI_of_natCast_eq (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ 7 _ (valN_lit _ _ _ _)
+    exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _)
       hcore) hST)
   · show ((rwTopCost bits cm N Ninv G L we wm Wv nm nwm tsz nA nL tT).cliff : ℤ) = _
     rw [f3]
-    exact toI_of_natCast_eq (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ hcp1 hcp0)
-          (lna 64)) (lnl 64)) (valN_lit _ _ _ _)) hcl) hSC) (lna 64)) (lnl 64))
+    exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hcp1 hcp0)
+          (lna 64)) (lnl 64)) (evalF_lit_any _ _ _ _)) hcl) hSC) (lna 64)) (lnl 64))
   · show ((rwTopCost bits cm N Ninv G L we wm Wv nm nwm tsz nA nL tT).rot : ℤ) = _
     rw [f4]; exact toI_of_natCast_eq hSR
   · show ((rwTopCost bits cm N Ninv G L we wm Wv nm nwm tsz nA nL tT).meas : ℤ) = _
     rw [f5]
-    exact toI_of_natCast_eq (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ hml (lna 64)) (lnl 64)) hrw)
+    exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ hml (lna 64)) (lnl 64)) hrw)
   · trivial
 
 /-- the `ge2021Ideal` resource column: the parsed program prices to its parsed

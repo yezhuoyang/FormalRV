@@ -55,9 +55,9 @@ theorem amplitude_value (de : DefEnv) (fuel w a x : Nat) (c : Ctx)
   have hv : SExpr.evalF de fuel cx amplitudeIndex =
       ((a + 2 ^ w * x : Nat) : ℂ) := by
     unfold amplitudeIndex
-    exact valN_add _ _ _ _ _ a _ (valN_var _ _ _ _ _ ha)
-      (valN_mul _ _ _ _ _ (2 ^ w) x
-        (valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw'))
+    exact evalF_add_nat _ _ _ _ _ a _ (valN_var _ _ _ _ _ ha)
+      (evalF_mul_nat _ _ _ _ _ (2 ^ w) x
+        (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw'))
         (valN_var _ _ _ _ _ hx))
   have he : SExpr.evalF de fuel cx (.amp "α" amplitudeIndex) =
       cx.lookupAmp "α" (toN (SExpr.evalF de fuel cx amplitudeIndex)) := by
@@ -77,7 +77,7 @@ theorem familyKet_toVec (de : DefEnv) (fuel dim w bound : Nat) (c : Ctx)
         c.lookupAmp "α" (a + 2 ^ w * x) •
           f_to_vec dim (basisOf de fuel (familyContext c a x) writer (fun _ => false)) := by
   rw [familyKet, toVec_sum,
-    valN_toN (valN_pow de fuel c _ _ 2 w (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw))]
+    valN_toN (valN_pow de fuel c _ _ 2 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw))]
   rw [finset_range_sum_eq_list]
   simp only [List.bind_eq_flatMap, List.pure_def, map_flatMap_singleton]
   congr 1
@@ -105,8 +105,8 @@ theorem accumulatorBound_value (F bits gSep pieceLen : Nat) (c : Ctx)
         (((bits + gSep - 1) / gSep : Nat) : ℂ) :=
     HoareRunwayValue.piece_count_value F bits gSep c hb hg hbg
   unfold accumulatorBound
-  exact valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ pieceLen hcount (valN_var _ _ _ _ _ hp))
+  exact valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ pieceLen hcount (valN_var _ _ _ _ _ hp))
 
 /-- At the top program's single-piece geometry, the actual parsed family has an
 address index and one `bits`-bit accumulator. The general row is not narrowed. -/

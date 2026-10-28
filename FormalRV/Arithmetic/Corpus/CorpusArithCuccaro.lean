@@ -232,7 +232,7 @@ theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   -- the two binder bounds ARE `< 2^N`
   have hpow : ∀ (d : Ctx), SExpr.evalF ccDefs F d (SExpr.var "n") = (N : ℂ) →
       toN (SExpr.evalF ccDefs F d (SExpr.pow (.lit 2) (.var "n"))) = 2^N := by
-    intro d hd; exact valN_toN (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hd)
+    intro d hd; exact valN_toN (valN_pow _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hd)
   have hjuN : ju < 2^N := by
     rw [hpow c (valN_var _ _ _ _ _ hnc)] at hju; exact hju
   have hjvN : jv < 2^N := by
@@ -263,8 +263,8 @@ theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
         (SExpr.mod (SExpr.add (.var "u") (.var "v")) (SExpr.pow (.lit 2) (.var "n"))))
         = (ju + jv) % 2^N :=
       valN_toN (valN_mod _ _ _ _ _ (ju+jv) (2^N)
-        (valN_add _ _ _ _ _ ju jv hu hv)
-        (valN_pow _ _ _ _ _ 2 N (valN_lit _ _ _ _) hn) (Nat.two_pow_pos N))
+        (evalF_add_nat _ _ _ _ _ ju jv hu hv)
+        (valN_pow _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn) (Nat.two_pow_pos N))
     set f' := Gate.applyNat (cuccaro_n_bit_adder_full N B) (cuccaro_input_F B false ju jv) with hf'
     rcases hp with (hp | hp) | hp
     · -- the CARRY wire — `cuccaro_adder_correct_full`'s fourth conjunct

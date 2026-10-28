@@ -81,15 +81,15 @@ theorem geometry_of_requires (de : DefEnv) (F : Nat) (v : String → Nat) (c : C
   rw [row_requires, SemanticProof.mz_requires_is_the_parse] at hr
   obtain ⟨hst, hdata, hrec, hsep⟩ := hr
   have hv (s : String) (hs : s ∈ names) := valN_var de F c s _ (hc s hs)
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv _ (by simp [names])) hst,
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv _ (by simp [names])) hst,
     ?_, le_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
       (hv _ (by simp [names])) hrec, ?_⟩
   · intro k hk
     have hck := hc.bind "k" (by simp [names]) (k : ℂ)
     exact lt_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
       (valN_var _ _ _ _ _ (hck _ (by simp [names])))
       (hdata k (by rwa [valN_toN (hv _ (by simp [names]))]))
@@ -99,26 +99,26 @@ theorem geometry_of_requires (de : DefEnv) (F : Nat) (v : String → Nat) (c : C
     have hij := hsep i (by rwa [valN_toN (hv _ (by simp [names]))]) j
       (by rwa [valN_toN (valN_var _ _ _ _ _ (hci _ (by simp [names])))])
     exact ne_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
         (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))) hij
 
 theorem requires_of_geometry (de : DefEnv) (F : Nat) (v : String → Nat) (c : Ctx)
     (hc : Values c v) (hg : Geometry v) : SProp'.holds de F c mzRow.requires := by
   rw [row_requires, SemanticProof.mz_requires_is_the_parse]
   have hv (s : String) (hs : s ∈ names) := valN_var de F c s _ (hc s hs)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hv _ (by simp [names]))
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hv _ (by simp [names]))
     hg.stride_pos, ?_, holds_le _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names])))
       (hv _ (by simp [names])) hg.record_fit, ?_⟩
   · intro k hk
     rw [valN_toN (hv _ (by simp [names]))] at hk
     have hck := hc.bind "k" (by simp [names]) (k : ℂ)
     exact holds_lt _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hck _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
       (valN_var _ _ _ _ _ (hck _ (by simp [names]))) (hg.data_fit k hk)
   · intro i hi j hj
@@ -127,10 +127,10 @@ theorem requires_of_geometry (de : DefEnv) (F : Nat) (v : String → Nat) (c : C
     have hcij := hci.bind "j" (by simp [names]) (j : ℂ)
     rw [valN_toN (valN_var _ _ _ _ _ (hci _ (by simp [names])))] at hj
     exact holds_ne _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
           (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcij _ (by simp [names])))
         (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))) (hg.separated i j hi hj)
 
 /-! ### Family members -/
@@ -222,17 +222,17 @@ theorem band_values (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc :
     Band.wires de F c railBand = strideWires (v "base") (v "stride") (v "W") := by
   have hv (s : String) (hs : s ∈ names) := valN_var de F c s _ (hc s hs)
   refine ⟨?_, ?_, ?_⟩
-  · rw [spectBand, wires_range_q _ _ _ _ _ 0 (v "dim") (valN_lit _ _ _ _)
+  · rw [spectBand, wires_range_q _ _ _ _ _ 0 (v "dim") (evalF_lit_any _ _ _ _)
       (hv _ (by simp [names])), Nat.sub_zero, strideWires_zero_one]
   · rw [recBand, wires_range_q _ _ _ _ _ (v "cb") (v "cb" + v "W")
       (hv _ (by simp [names]))
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))),
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))),
       Nat.add_sub_cancel_left]
   · rw [railBand, wires_strided_q _ _ _ _ _ _ (v "base")
       (v "base" + v "stride" * v "W") (v "stride")
       (hv _ (by simp [names]))
-      (valN_add _ _ _ _ _ _ _ (hv _ (by simp [names]))
-        (valN_mul _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))))
+      (evalF_add_nat _ _ _ _ _ _ _ (hv _ (by simp [names]))
+        (evalF_mul_nat _ _ _ _ _ _ _ (hv _ (by simp [names])) (hv _ (by simp [names]))))
       (hv _ (by simp [names])) hg.stride_pos,
       Nat.add_sub_cancel_left, stride_cells _ _ hg.stride_pos]
 
@@ -268,7 +268,7 @@ theorem fam_vector (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc : 
     Ket.toVec de F c (v "dim") (fam w) =
       ∑ z ∈ Finset.range (2 ^ v "dim"), c.lookupAmp "α" z • f_to_vec (v "dim") (lab z) := by
   rw [fam, toVec_sum_amp _ _ _ _ _ _ _ _ hw,
-    valN_toN (valN_pow de F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    valN_toN (valN_pow de F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc _ (by simp [names])))), ← finset_range_sum_eq_list]
   exact Finset.sum_congr rfl (fun z _ ↦ by simp only [hl])
 
@@ -277,7 +277,7 @@ theorem fam_mem (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hc : Val
     q ∈ Ket.wires de F c (fam (((Writer.ketE (.var "z") spectBand).tensor w1).tensor w2)) := by
   simp only [fam, Ket.wires, List.mem_flatMap, Writer.wires, List.mem_append]
   refine ⟨0, ?_, ?_⟩
-  · simp only [valN_toN (valN_pow de F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  · simp only [valN_toN (valN_pow de F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc _ (by simp [names])))), List.bind_eq_flatMap, List.pure_def,
       List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
@@ -485,7 +485,7 @@ theorem row_cells (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (hv : V
   unfold Block at hb
   rw [row_binders] at hb
   have hxb : x < toN (SExpr.evalF de F c ((SExpr.lit 2).pow (.var "W"))) := by
-    rw [valN_toN (valN_pow de F c _ _ 2 (v "W") (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow de F c _ _ 2 (v "W") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv _ (by simp [names]))))]
     exact hx
   let cc : Ctx := { c.withVar "x" (x : ℂ) with amps := ("α", dirac z0) :: c.amps }

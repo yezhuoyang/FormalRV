@@ -61,7 +61,7 @@ theorem endpoints (F : Nat) (c : Ctx) (v : String → Nat)
   refine ⟨ht, ?_, ?_⟩
   · exact valN_toN (valN_sub _ _ _ _ _ _ _ (va "rslot") (va "top") ht)
   · exact valN_toN (valN_sub _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (va "rslot") (valN_lit _ _ _ _)) (va "top") (by omega))
+      (evalF_add_nat _ _ _ _ _ _ _ (va "rslot") (evalF_lit_any _ _ _ _)) (va "top") (by omega))
 
 theorem conditionalPost_iff (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))

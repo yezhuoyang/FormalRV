@@ -145,12 +145,12 @@ theorem pair_value (F : Nat) (c : Ctx) (we wm Wv b g p mv nwm tsz : Nat) (tT tB 
   unfold pairE
   rw [valN_sum ResourceProof.geDefs (F + 6) c "p" (.lit 2) _ 2
     (fun q ↦ ((b + g - 1) / g - 1) * (14 * (p - g) + 22) + maCliffN we wm Wv b g p mv q nwm tsz tT)
-    (valN_lit _ _ _ _) ?_, foldl_range_add_eq_sum]
+    (evalF_lit_any _ _ _ _) ?_, foldl_range_add_eq_sum]
   · rfl
   intro q _
   have u := fun (s : String) (hs : s ≠ "p") (x : Nat) (h : c.lookupVar s = (x : ℂ)) ↦
     lookup_under c "p" q s hs x h
-  exact valN_add _ _ _ _ _ _ _
+  exact evalF_add_nat _ _ _ _ _ _ _
     (foldPair_values (F + 2) _ b g p hb hg hgp (u _ (by decide) _ hbv) (u _ (by decide) _ hgv)
       (u _ (by decide) _ hpv)).2
     (maSum_value F _ "p" (by decide) we wm Wv b g p mv q nwm tsz tT tB hb hg hnw
@@ -218,7 +218,7 @@ theorem gMultiplicationRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv nwm tsz
     valN_var ResourceProof.geDefs f c s x h
   have lws : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "wExp") (.var "wMul")) =
       ((we + wm : ℕ) : ℂ) := fun f ↦
-    valN_add _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f) (xg _ _ (look "wMul" wm (by simp))
+    evalF_add_nat _ _ _ _ _ _ _ (xg _ _ (look "wExp" we (by simp)) f) (xg _ _ (look "wMul" wm (by simp))
         f)
   have ht : SExpr.evalF ResourceProof.geDefs 64 c (.app "toffLookupAdd"
       [.add (.var "wExp") (.var "wMul"), .var "bits", .var "gSep", .var "pieceLen"]) =
@@ -244,22 +244,22 @@ theorem gMultiplicationRwLoaded_rw_R_count_parsed (dim we wm Wv b g p mv nwm tsz
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).toff : ℤ) = _
     rw [f1]
-    exact toI_of_natCast_eq (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hnv ht) htf))
+    exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hnv ht) htf))
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).t : ℤ) = _
     rw [f2]
-    exact toI_of_natCast_eq (valN_mul _ _ _ _ _ 14 _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hnv ht) htf))
+    exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ 14 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hnv ht) htf))
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).cliff : ℤ) = _
     rw [f3]
     exact toI_of_natCast_eq hpair
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).rot : ℤ) = _
     rw [f4]
-    exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+    exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · show ((mulRwCost we wm Wv b g p mv nwm tsz tT).meas : ℤ) = _
     rw [f5]
-    exact toI_of_natCast_eq (valN_mul _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hnv) hme)
+    exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hnv) hme)
 
 /-- the `gMultiplicationRwLoaded` column -/
 theorem gMultiplicationRwLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p mv nwm tsz : Nat)

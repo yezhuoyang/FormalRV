@@ -25,8 +25,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
-  draperPSum draperGSum draperCSum toN_cast)
+open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §20 The whole-program column `cainxu2026`: subject and test point
 
@@ -491,7 +490,7 @@ theorem evalF_sum_finset (F : Nat) (c : Ctx) (v : String) (bd bo : SExpr) (n : N
     (g : Nat → Nat) (hn : toN (SExpr.evalF cxDefs F c bd) = n)
     (hpt : ∀ j, j < n → SExpr.evalF cxDefs F (c.withVar v ((j : ℕ) : ℂ)) bo = ((g j : ℕ) : ℂ)) :
     SExpr.evalF cxDefs F c (.sum v bd bo) = (((∑ j ∈ Finset.range n, g j : ℕ)) : ℂ) := by
-  rw [evalF_sum_nat cxDefs F c v bd bo n g hn hpt, list_map_sum_eq_finset_sum]
+  rw [evalF_sum_nat cxDefs F c v bd bo n g hn hpt, sum_map_range_eq_finset_sum]
 
 theorem halfLo_value_at (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
     (hA : SExpr.evalF cxDefs F c A = ((wv : ℕ) : ℂ)) :

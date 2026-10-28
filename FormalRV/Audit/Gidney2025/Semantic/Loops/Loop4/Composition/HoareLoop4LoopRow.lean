@@ -346,15 +346,15 @@ theorem familyL_vector (F : Nat) (c : Ctx) (v : String → Nat)
         f_to_vec (v "dim")
           (basisOf gDefs F (HoareLoop4LoopFamily.context c p) w (fun _ ↦ false)) := by
   rw [familyL, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [rowIdx, Finset.product_eq_sprod, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hel : (c.withVar "z" (z : ℂ)).lookupVar "ell" = (v "ell" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "ell"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (valN_lit _ _ _ _)))]
+    (valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hel) (evalF_lit_any _ _ _ _)))]
   apply Finset.sum_congr rfl
   intro r _
   have ht : ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)).lookupVar "trunc" =
@@ -368,16 +368,16 @@ theorem familyL_vector (F : Nat) (c : Ctx) (v : String → Nat)
   have hc := HoareLoop4LoopFamily.context_values c v (z, r, a) hv
   have hindex : SExpr.evalF gDefs F (HoareLoop4LoopFamily.context c (z, r, a)) ampL =
       (rowEnc v (z, r, a) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (hc "z")
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (hc "dim"))
-      · apply valN_add
+      · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (hc "res")
-        · apply valN_mul
-          · exact valN_pow _ _ _ _ _ 2 (v "ell" + 1) (valN_lit _ _ _ _)
-              (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "ell")) (valN_lit _ _ _ _))
+        · apply evalF_mul_nat
+          · exact valN_pow _ _ _ _ _ 2 (v "ell" + 1) (evalF_lit_any _ _ _ _)
+              (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "ell")) (evalF_lit_any _ _ _ _))
           · exact valN_var _ _ _ _ _ (hc "acc0")
   change SExpr.evalF gDefs F (HoareLoop4LoopFamily.context c (z, r, a)) (.amp "α" ampL) = _
   rw [SExpr.evalF, hindex, toN_natCast]
@@ -388,11 +388,11 @@ theorem familyL_mem (F : Nat) (c : Ctx) (v : String → Nat)
     q ∈ Ket.wires gDefs F c (familyL w) ↔
       ∃ p ∈ rowIdx v, q ∈ Writer.wires gDefs F (HoareLoop4LoopFamily.context c p) w := by
   have h0 := valN_pow gDefs F c (.lit 2) (.var "dim") 2 (v "dim")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim"))
   have h1 (z : Nat) : SExpr.evalF gDefs F (c.withVar "z" (z : ℂ))
       (.pow (.lit 2) (.add (.var "ell") (.lit 1))) = ((2 ^ (v "ell" + 1) : Nat) : ℂ) := by
-    apply valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-    apply valN_add _ _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    apply valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+    apply evalF_add_nat _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     exact valN_var _ _ _ _ _ (by simpa [Ctx.lookupVar, Ctx.withVar] using hv "ell")
   have h2 (z r : Nat) : SExpr.evalF gDefs F
       ((c.withVar "z" (z : ℂ)).withVar "res" (r : ℂ)) (.var "trunc") = (v "trunc" : ℂ) :=
@@ -497,8 +497,8 @@ theorem in_basisL (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
 theorem loopEnd_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     SExpr.evalF gDefs F c loopEnd = ((v "cb" + v "W4" * stepSize v : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W4"))
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W4"))
       (HoareLoop4Admission.size_value F c v hv))
 
 theorem spectLHL_basis (F : Nat) (c : Ctx) (v : String → Nat)
@@ -510,7 +510,7 @@ theorem spectLHL_basis (F : Nat) (c : Ctx) (v : String → Nat)
   have hsh := valN_shr gDefs F c (.var "z") loopEnd z (v "cb" + v "W4" * stepSize v) hzv hE
   funext q
   simp only [spectLow, spectHighL, basisOf,
-    wires_range_q _ _ _ _ _ 0 (v "cb") (valN_lit _ _ _ 0) (valN_var _ _ _ _ _ (hv "cb")),
+    wires_range_q _ _ _ _ _ 0 (v "cb") (evalF_lit_any _ _ _ 0) (valN_var _ _ _ _ _ (hv "cb")),
     wires_range_q _ _ _ _ _ _ (v "dim") hE (valN_var _ _ _ _ _ (hv "dim")),
     valN_toN hsh, valN_toN hzv, HoareConstAddCoherent.writeBits_ite1]
   have hzq (hq : v "dim" ≤ q) : z.testBit q = false :=

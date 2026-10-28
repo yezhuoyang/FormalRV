@@ -378,9 +378,9 @@ theorem caG_ensures_cells (Fc : Nat) (cc : Ctx) (B bits X Cv ju jf : Nat) (Ce : 
       (SExpr.mod (SExpr.add (.var "u") (SExpr.mul (.var "f") Ce))
         (SExpr.pow (.lit 2) (.var "bits")))) = (ju + jf*Cv) % 2^bits :=
     valN_toN (valN_mod _ _ _ _ _ (ju + jf*Cv) (2^bits)
-      (valN_add _ _ _ _ _ ju (jf*Cv) (valN_var _ _ _ _ _ huc)
-        (valN_mul _ _ _ _ _ jf Cv (valN_var _ _ _ _ _ hfvc) hCe))
-      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) hn) (Nat.two_pow_pos bits))
+      (evalF_add_nat _ _ _ _ _ ju (jf*Cv) (valN_var _ _ _ _ _ huc)
+        (evalF_mul_nat _ _ _ _ _ jf Cv (valN_var _ _ _ _ _ hfvc) hCe))
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn) (Nat.two_pow_pos bits))
   rw [caEnsuresWG]
   simp only [writerCells_tensor]
   rw [cellsEq_ketConst_one shDefs Fc cc false _ B (wires_carry shDefs Fc cc B hb),
@@ -472,7 +472,7 @@ theorem tc_ensures_cells (F : Nat) (cc : Ctx) (B bits FL CT C ju jf jd : Nat)
       (SExpr.xor (.var "f") (SExpr.mul (.var "d") (SExpr.app "cmpGE" [.var "u", .var "cst"])))
       = ((Nat.xor jf (jd * cmpGEN ju C) : Nat) : ℂ) :=
     valN_xor _ _ _ _ _ jf (jd * cmpGEN ju C) (valN_var _ _ _ _ _ hfvc)
-      (valN_mul _ _ _ _ _ jd (cmpGEN ju C) (valN_var _ _ _ _ _ hdc)
+      (evalF_mul_nat _ _ _ _ _ jd (cmpGEN ju C) (valN_var _ _ _ _ _ hdc)
         (sh_cmpGE_value F cc _ _ ju C (valN_var _ _ _ _ _ huc) (valN_var _ _ _ _ _ hCc)))
   rw [tcEnsuresW, tcCtrl]
   simp only [writerCells_tensor]
@@ -658,10 +658,10 @@ theorem caShape_link (Bk : SpecBlock) (Ce : SExpr) (F : Nat) (cc : Ctx) (dim bit
     hA rfl rfl hE rfl rfl hpair hrow
   rw [hbind] at hm
   have hu' : u < toN (SExpr.evalF shDefs F cc (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow shDefs F cc _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))]
+    rw [valN_toN (valN_pow shDefs F cc _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))]
     exact hu
   have hjf' : jf < toN (SExpr.evalF shDefs F (cc.withVar "u" ((u : Nat) : ℂ)) (SExpr.lit 2)) := by
-    rw [valN_toN (valN_lit shDefs F (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
+    rw [valN_toN (evalF_lit_any shDefs F (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
     exact hjf2
   set cc1 := (cc.withVar "u" ((u : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hcc1
   have hbc1 : cc1.lookupVar "base" = (B : ℂ) := by
@@ -727,10 +727,10 @@ theorem compareConst_link (F : Nat) (cc : Ctx) (dim bits B N X : Nat) (u jf : Na
     (compareConst_correct F cc dim bits B N X hnc hbc hNc hxc hN0 hNb hXout hdim hxd)
   rw [compareConst_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs (F+1) cc (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow shDefs (F+1) cc _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))]
+    rw [valN_toN (valN_pow shDefs (F+1) cc _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))]
     exact hu
   have hjf' : jf < toN (SExpr.evalF shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) (SExpr.lit 2)) := by
-    rw [valN_toN (valN_lit shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
+    rw [valN_toN (evalF_lit_any shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
     exact hjf2
   set cc1 := (cc.withVar "u" ((u : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hcc1
   have hbc1 : cc1.lookupVar "base" = (B : ℂ) := by
@@ -783,11 +783,11 @@ theorem condSub_from_chain (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
     rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar]
   have hfvc' : cc.lookupVar "f" = ((jf : Nat) : ℂ) := by rw [hccx]; rfl
   have hjuN : ju < 2^bits := by
-    rw [valN_toN (valN_pow shDefs F c _ _ 2 bits (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow shDefs F c _ _ 2 bits (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hnc))] at hju
     exact hju
   have hjf2 : jf < 2 := by
-    simpa [valN_toN (valN_lit shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
+    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
   have hKb : 2^bits - N < 2^bits := by
     have := Nat.two_pow_pos bits
     omega
@@ -798,7 +798,7 @@ theorem condSub_from_chain (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
   rw [ca_assumes_cells F cc B bits FL ju jf hbc' hnc' hfc' huc' hfvc',
       caG_ensures_cells F cc B bits FL (2^bits - N) ju jf csCst
         (valN_sub _ _ _ _ _ (2^bits) N
-          (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc'))
+          (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc'))
           (valN_var _ _ _ _ _ hNc') hNb)
         hbc' hnc' hfc' huc' hfvc']
   refine ⟨caCells_dim B bits FL ju 0 _ dim hdim hfd, caCells_consistent B bits FL ju 0 _ hFLout, ?_⟩
@@ -838,7 +838,7 @@ theorem condSub_link (F : Nat) (cc : Ctx) (dim bits B N X : Nat) (u jf : Nat)
     condSub_binders condSub_assumes condSub_ensures
     (condSub_from_chain F cc dim bits B N X hnc hbc hNc hxc hN0 hNb hXout hdim hxd)
     (fun u f => valN_sub shDefs F _ _ _ (2^bits) N
-      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)))
       (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)) hNb)
     hnc hbc hxc hXout hdim hxd u jf hu hjf2 L M hLdim hMdim hpre hM hpostF
@@ -863,14 +863,14 @@ theorem ctrlCompare_link (F : Nat) (cc : Ctx) (dim bits B C CT FL : Nat) (u jf j
       hdim hctd hfd)
   rw [ctrlCompare_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs (F+1) cc (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow shDefs (F+1) cc _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))]
+    rw [valN_toN (valN_pow shDefs (F+1) cc _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))]
     exact hu
   have hjf' : jf < toN (SExpr.evalF shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) (SExpr.lit 2)) := by
-    rw [valN_toN (valN_lit shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
+    rw [valN_toN (evalF_lit_any shDefs (F+1) (cc.withVar "u" ((u : Nat) : ℂ)) 2)]
     exact hjf2
   have hjd' : jd < toN (SExpr.evalF shDefs (F+1)
       ((cc.withVar "u" ((u : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ)) (SExpr.lit 2)) := by
-    rw [valN_toN (valN_lit shDefs (F+1) _ 2)]
+    rw [valN_toN (evalF_lit_any shDefs (F+1) _ 2)]
     exact hjd2
   set cc3 := ((cc.withVar "u" ((u : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ)).withVar "d"
     ((jd : Nat) : ℂ) with hcc3
@@ -956,7 +956,7 @@ theorem cAddModN_from_chain (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
     rw [valN_toN (valN_var shDefs F c "N" N hNc)] at hju
     exact hju
   have hjd2 : jd < 2 := by
-    simpa [valN_toN (valN_lit shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjd
+    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjd
   have hCb : C < 2^bits := by omega
   have hNb : N ≤ 2^bits := by omega
   have hjub : ju < 2^bits := by omega
@@ -969,8 +969,8 @@ theorem cAddModN_from_chain (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
         hbc' hnc' hfc' hctc' hdc',
       cn_cells F cc B bits FL CT jd ((ju + jd*C) % N) _
         (valN_toN (valN_mod _ _ _ _ _ (ju + jd*C) N
-          (valN_add _ _ _ _ _ ju (jd*C) (valN_var _ _ _ _ _ huc')
-            (valN_mul _ _ _ _ _ jd C (valN_var _ _ _ _ _ hdc') (valN_var _ _ _ _ _ hCc')))
+          (evalF_add_nat _ _ _ _ _ ju (jd*C) (valN_var _ _ _ _ _ huc')
+            (evalF_mul_nat _ _ _ _ _ jd C (valN_var _ _ _ _ _ hdc') (valN_var _ _ _ _ _ hCc')))
           (valN_var _ _ _ _ _ hNc') hN0))
         hbc' hnc' hfc' hctc' hdc']
   refine ⟨cnCells_dim B bits FL CT ju 0 false _ dim hdim hfd hctd,

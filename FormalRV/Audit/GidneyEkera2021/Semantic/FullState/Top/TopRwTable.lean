@@ -79,13 +79,13 @@ theorem vwWeight_value (F : Nat) (c : Ctx) (Be Ge Le Ve : SExpr) (bits G L v : N
   have x := fun (s : String) (y : Nat) (h : c'.lookupVar s = (y : ℂ)) ↦
     valN_var newDefs (F + 3) c' s y h
   have hpc := pcM1_value (F + 1) c' hb hg rfl rfl
-  have hPG := valN_mul _ _ _ _ _ _ _ hpc (x "gSep" G rfl)
+  have hPG := evalF_mul_nat _ _ _ _ _ _ _ hpc (x "gSep" G rfl)
   unfold vwWeightBody vwWeightN
   refine valN_if_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl)
-    (valN_add _ _ _ _ _ _ _ hPG (x "pieceLen" L rfl)) (fun h ↦ ?_) (fun h ↦ ?_)
+    (evalF_add_nat _ _ _ _ _ _ _ hPG (x "pieceLen" L rfl)) (fun h ↦ ?_) (fun h ↦ ?_)
   · rw [if_pos h]; exact x "v" v rfl
   · rw [if_neg h]
-    exact valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (x "v" v rfl) hPG (by omega)) (x "pieceLen" L rfl) (by omega))
       (x "gSep" G rfl)) (x "pieceLen" L rfl)
 
@@ -113,18 +113,18 @@ theorem srcWin_value (F : Nat) (c : Ctx) (args : List SExpr) (bits G L W k y : N
   have x := fun (s : String) (v : Nat) (h : ci.lookupVar s = (v : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu ci s v h
   have hix : ∀ fu, SExpr.evalF newDefs fu ci vwIx = ((k * W + i : Nat) : ℂ) := fun fu ↦
-    valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x "k" k rfl fu) (x "wMul" W rfl fu))
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (x "k" k rfl fu) (x "wMul" W rfl fu))
       (x "i" i rfl fu)
   refine valN_if_lt _ _ _ _ _ _ _ (k * W + i) _ _ (hix _)
     (vwWidth_value F ci _ _ _ bits G L hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
       (x "pieceLen" L rfl _)) (fun h ↦ ?_) (fun h ↦ ?_)
   · rw [if_pos h]
-    exact valN_mul _ _ _ _ _ _ _
+    exact evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen newDefs new_bit_lookup (F + 3) ci _ _ y i (x "y" y rfl _) (x "i" i rfl _))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (vwWeight_value F ci _ _ _ _ bits G L _ hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
           (x "pieceLen" L rfl _) (hix _)))
-  · rw [if_neg h]; exact valN_lit _ _ _ _
+  · rw [if_neg h]; exact evalF_lit_any _ _ _ _
 
 /-! ### `geTableValue` -/
 
@@ -170,7 +170,7 @@ theorem tableRw_value (F : Nat) (c : Ctx) (args : List SExpr)
       SExpr.evalF de fuel c' (.var name) = (n : ℂ) := valN_var _ _ _ _ _ hn
   have hpow (de : DefEnv) (fuel : Nat) :
       SExpr.evalF de fuel c' (.pow (.lit 2) (.var "wExp")) = (2 ^ wE : ℕ) :=
-    valN_pow _ _ _ _ _ 2 wE (valN_lit _ _ _ _) (hv de fuel "wExp" wE rfl)
+    valN_pow _ _ _ _ _ 2 wE (evalF_lit_any _ _ _ _) (hv de fuel "wExp" wE rfl)
   have he (de : DefEnv) (fuel : Nat) :
       SExpr.evalF de fuel c' (.mod (.var "a") (.pow (.lit 2) (.var "wExp"))) =
         (a % 2 ^ wE : ℕ) := valN_mod _ _ _ _ _ _ _ (hv de _ "a" a rfl) (hpow de _) (by positivity)
@@ -193,8 +193,8 @@ theorem tableRw_value (F : Nat) (c : Ctx) (args : List SExpr)
     simp [SExpr.evalF, c', Ctx.lookupVar]
   unfold tableBodyS tableRwN
   apply valN_mod _ _ _ _ _ _ _ ?_ (hv _ _ "N" N rfl) hN
-  apply valN_mul _ _ _ _ _ _ _ ?_ hsource
-  apply valN_iteCmp_eq _ _ _ _ _ _ _ pass 0 _ (hv _ _ "pass" pass rfl) (valN_lit _ _ _ _)
+  apply evalF_mul_nat _ _ _ _ _ _ _ ?_ hsource
+  apply valN_iteCmp_eq _ _ _ _ _ _ _ pass 0 _ (hv _ _ "pass" pass rfl) (evalF_lit_any _ _ _ _)
   · intro h
     rw [if_pos h]
     exact hf

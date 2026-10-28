@@ -67,10 +67,10 @@ theorem dwAt_app_value (F : Nat) (c : Ctx) (W I J A : SExpr) (w i j a W1 : Nat)
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vW1 : SExpr.evalF gDefs (F + 1) cc (.var "W1") = (W1 : ℂ) := by
     simpa [cc, evalF_var_any, Ctx.lookupVar] using hW1
-  have vidx := valN_add gDefs (F + 1) cc _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vi vW1) vj)
-      (valN_pow _ _ _ _ _ 2 w (valN_lit _ _ _ _) vw)) va
-  rw [evalF_idx_any, vidx, toN_cast]
+  have vidx := evalF_add_nat gDefs (F + 1) cc _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vi vW1) vj)
+      (valN_pow _ _ _ _ _ 2 w (evalF_lit_any _ _ _ _) vw)) va
+  rw [evalF_idx_any, vidx, toN_natCast]
   exact hDW _
 
 private def position : SExpr := .add (.mul (.var "j") (.var "wW")) (.var "b")
@@ -98,10 +98,10 @@ private theorem winBitG_app_value (F : Nat) (c : Ctx) (W M J B : SExpr) (w mx j 
   have vb : SExpr.evalF gDefs F cc (.var "b") = (b : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vpos : SExpr.evalF gDefs F cc position = ((j * w + b : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vj vw) vb
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vj vw) vb
   exact valN_if_lt gDefs F cc _ _ _ _ (j * w + b) mx _ vpos vm
-    (fun h ↦ by rw [if_pos h]; exact valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vpos)
-    (fun h ↦ by rw [if_neg h]; exact valN_lit _ _ _ _)
+    (fun h ↦ by rw [if_pos h]; exact valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vpos)
+    (fun h ↦ by rw [if_neg h]; exact evalF_lit_any _ _ _ _)
 
 /-- `winBitH(wW, mxW, j, b)`: the weight of exponent bit `j*wW + b` in the `h` exponent; bits from
 `m` on are padding of the last window. -/
@@ -133,17 +133,17 @@ private theorem winBitH_app_value (F : Nat) (c : Ctx) (W M J B : SExpr) (w mx j 
   have vmm : SExpr.evalF gDefs F cc (.var "m") = (m : ℂ) := by
     simpa [cc, evalF_var_any, Ctx.lookupVar] using hmm
   have vpos : SExpr.evalF gDefs F cc position = ((j * w + b : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ vj vw) vb
-  exact valN_mul _ _ _ _ _ _ _
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vj vw) vb
+  exact evalF_mul_nat _ _ _ _ _ _ _
     (valN_if_lt gDefs F cc _ _ _ _ (j * w + b) mx _ vpos vm
-      (fun h ↦ by rw [if_pos h]; exact valN_lit _ _ _ _)
+      (fun h ↦ by rw [if_pos h]; exact evalF_lit_any _ _ _ _)
       (fun h ↦ by
         rw [if_neg h]
-        exact valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+        exact valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ _ _ vpos vm (Nat.le_of_not_lt h))))
     (valN_if_lt gDefs F cc _ _ _ _ (j * w + b) m _ vpos vmm
-      (fun h ↦ by rw [if_pos h]; exact valN_lit _ _ _ _)
-      (fun h ↦ by rw [if_neg h]; exact valN_lit _ _ _ _))
+      (fun h ↦ by rw [if_pos h]; exact evalF_lit_any _ _ _ _)
+      (fun h ↦ by rw [if_neg h]; exact evalF_lit_any _ _ _ _))
 
 private def selected (bitWeight : String) : SExpr :=
   .sum "b" (.var "wW") (.mul (.app "bit" [.var "a", .var "b"])
@@ -194,7 +194,7 @@ theorem winProd_app_value (F : Nat) (c : Ctx) (W M J A : SExpr) (w mx j a g h N 
   have hsG : SExpr.evalF gDefs (F + 2) cc (selected "winBitG") = (winExpG w mx j a : ℂ) := by
     rw [selected, valN_sum gDefs (F + 2) cc "b" _ _ w
       (fun b ↦ (if a.testBit b then 1 else 0) * (if j * w + b < mx then 2 ^ (j * w + b) else 0))
-      (vw _) (fun b _ ↦ valN_mul _ _ _ _ _ _ _ (hbit b)
+      (vw _) (fun b _ ↦ evalF_mul_nat _ _ _ _ _ _ _ (hbit b)
         (winBitG_app_value (F + 1) (cc.withVar "b" (b : ℂ)) _ _ _ _ w mx j b
           (vin b _ "wW" w cw (by decide)) (vin b _ "mxW" mx cmx (by decide))
           (vin b _ "j" j cj (by decide)) (vb b _))),
@@ -204,14 +204,14 @@ theorem winProd_app_value (F : Nat) (c : Ctx) (W M J A : SExpr) (w mx j a g h N 
     rw [selected, valN_sum gDefs (F + 2) cc "b" _ _ w
       (fun b ↦ (if a.testBit b then 1 else 0) *
         ((if j * w + b < mx then 0 else 2 ^ (j * w + b - mx)) * (if j * w + b < m then 1 else 0)))
-      (vw _) (fun b _ ↦ valN_mul _ _ _ _ _ _ _ (hbit b)
+      (vw _) (fun b _ ↦ evalF_mul_nat _ _ _ _ _ _ _ (hbit b)
         (winBitH_app_value (F + 1) (cc.withVar "b" (b : ℂ)) _ _ _ _ w mx j b m
           (vin b _ "wW" w cw (by decide)) (vin b _ "mxW" mx cmx (by decide))
           (vin b _ "j" j cj (by decide)) (vb b _) (cm b))),
       foldl_range_add_eq_sum]
     rfl
   exact valN_mod gDefs (F + 3) cc _ _ _ _
-    (valN_mul _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _
       (HoarePrimeArithmetic.powMod_app_value (F + 2) cc _ _ _ g _ N (vg _) hsG (vN _) hN1)
       (HoarePrimeArithmetic.powMod_app_value (F + 2) cc _ _ _ h _ N (vh _) hsH (vN _) hN1))
     (vN _) (by omega)
@@ -254,7 +254,7 @@ theorem entryBound_iff (F : Nat) (c : Ctx) (T : Tables) (i j a W1 w mx m g h N :
     (valN_var _ _ _ _ _ hc.w1) (vi _) (valN_var _ _ _ _ _ hc.j) (valN_var _ _ _ _ _ hc.a)
     hc.W1 T.dw hc.tab.2.2
   have vs := valN_sub gDefs (F + 3) c _ _ _ 1
-    (ResourceProof.pAt_app_value (F + 1) c (.var "i") i (vi _) T.pr hc.tab.1) (valN_lit _ _ _ _)
+    (ResourceProof.pAt_app_value (F + 1) c (.var "i") i (vi _) T.pr hc.tab.1) (evalF_lit_any _ _ _ _)
     (by omega)
   exact ⟨lt_of_holds gDefs (F + 3) c _ _ _ _ vd vs, holds_lt gDefs (F + 3) c _ _ _ _ vd vs⟩
 
@@ -315,7 +315,7 @@ theorem allEntries_at (F : Nat) (c : Ctx) (v : String → Nat)
   refine h i ?_ j ?_ a ?_
   · rw [valN_toN (valN_var _ _ _ _ _ (hv "P"))]; exact hi
   · rw [valN_toN (valN_var _ _ _ _ _ (hci "W1" (by decide)))]; exact hj
-  · rw [valN_toN (valN_pow _ _ _ _ _ 2 (v "w1") (valN_lit _ _ _ _)
+  · rw [valN_toN (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hcj "w1" (by decide) (by decide))))]
     exact ha
 

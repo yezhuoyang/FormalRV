@@ -179,7 +179,7 @@ theorem record_base (F : Nat) (c : Ctx) (v : String → Nat)
   rw [show zhTop.qWidth = some (.add (.var "ctrl") (.lit 1)) from rfl, Option.some.injEq] at hw
   subst hw
   rw [hc, evalF_add_nat _ _ _ _ _ (v "ctrl") 1 (by rw [evalF_var_any, hv])
-    (by rw [evalF_lit_any]), FormalRV.QParamSpec.BasisRail.toN_cast]
+    (by rw [evalF_lit_any]), toN_natCast]
 
 /-- **`Zhou2025.qppm` meets its own printed `spec program:` row on a machine with located
 logical errors, given the source contract**, as parsed from the file.

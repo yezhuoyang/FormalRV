@@ -39,10 +39,6 @@ qparmspec_def newCPM from
 theorem new_xorReg_lookup : newDefs.find? (fun p => p.1 == "xorReg") =
     some ("xorReg", { params := ["z", "base", "n", "v"], body := xorRegBody }) := rfl
 
-theorem xor_pow_bit (w p q : Nat) :
-    (w ^^^ 2 ^ p).testBit q = xor (w.testBit q) (decide (p = q)) := by
-  rw [Nat.testBit_xor, Nat.testBit_two_pow]
-
 theorem xor_pow_lt {dim w p : Nat} (hw : w < 2 ^ dim) (hp : p < dim) : w ^^^ 2 ^ p < 2 ^ dim :=
   Nat.xor_lt_two_pow hw (Nat.pow_lt_pow_right (by decide) hp)
 
@@ -66,13 +62,13 @@ theorem cpStep_at (addBase cst k w : Nat) :
   unfold cpStep
   cases h : cst.testBit k
   · simp
-  · simp [xor_pow_bit]
+  · simp [testBit_flip]
 
 theorem cpStep_off {addBase cst k w q : Nat} (hq : q ≠ addBase + k) :
     (cpStep addBase cst k w).testBit q = w.testBit q := by
   unfold cpStep
   by_cases h : cst.testBit k = true
-  · rw [if_pos h, xor_pow_bit, decide_eq_false (Ne.symm hq), Bool.xor_false]
+  · rw [if_pos h, testBit_flip, decide_eq_false (Ne.symm hq), Bool.xor_false]
   · rw [if_neg h]
 
 theorem cp_fold_bits (addBase cst z : Nat) : ∀ m q,
@@ -118,7 +114,7 @@ theorem cp_gate_bits (addBase cst k z q : Nat) :
   · rfl
   · show update (Nat.testBit z) (addBase + k) (!Nat.testBit z (addBase + k)) q =
       (z ^^^ 2 ^ (addBase + k)).testBit q
-    rw [xor_pow_bit]
+    rw [testBit_flip]
     by_cases hq : q = addBase + k
     · subst hq
       rw [FormalRV.Framework.update_eq, decide_eq_true rfl]
@@ -167,7 +163,7 @@ theorem cpc_req (F : Nat) (c : Ctx) {dim addBase cst n : Nat}
     SProp'.holds newDefs F c newCPC.requires := by
   rw [cpc_requires]
   exact holds_le _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "addBase" addBase))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "addBase" addBase))
       (valN_var _ _ _ _ _ (hc.get "n" n))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) hfit
 
 /-- The new full-state `cPrepConst` row, from the leaf's own gates. -/
@@ -180,7 +176,7 @@ theorem cpc_block (F dim addBase cst n : Nat) (c : Ctx)
   intro g hreq
   rw [cpc_requires] at hreq
   exact cpc_pairAction dim addBase cst n (le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ((hc.amp g).get "addBase" addBase))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ((hc.amp g).get "addBase" addBase))
       (valN_var _ _ _ _ _ ((hc.amp g).get "n" n)))
     (valN_var _ _ _ _ _ ((hc.amp g).get "dim" dim)) hreq)
 
@@ -227,13 +223,13 @@ theorem cmStep_at (ctrl addBase cst k w : Nat) :
     (cmStep ctrl addBase cst k w).testBit (addBase + k) =
       xor (w.testBit (addBase + k)) (cst.testBit k && w.testBit ctrl) := by
   unfold cmStep
-  cases h1 : cst.testBit k <;> cases h2 : w.testBit ctrl <;> simp [xor_pow_bit]
+  cases h1 : cst.testBit k <;> cases h2 : w.testBit ctrl <;> simp [testBit_flip]
 
 theorem cmStep_off {ctrl addBase cst k w q : Nat} (hq : q ≠ addBase + k) :
     (cmStep ctrl addBase cst k w).testBit q = w.testBit q := by
   unfold cmStep
   split_ifs
-  · rw [xor_pow_bit, decide_eq_false (Ne.symm hq), Bool.xor_false]
+  · rw [testBit_flip, decide_eq_false (Ne.symm hq), Bool.xor_false]
   · rfl
   · rfl
 
@@ -294,9 +290,9 @@ theorem cm_gate_bits (ctrl addBase cst k z q : Nat) :
     by_cases hq : q = addBase + k
     · subst hq
       rw [FormalRV.Framework.update_eq]
-      cases hc : z.testBit ctrl <;> simp [xor_pow_bit]
+      cases hc : z.testBit ctrl <;> simp [testBit_flip]
     · rw [FormalRV.Framework.update_neq _ _ _ _ hq]
-      cases hc : z.testBit ctrl <;> simp [xor_pow_bit, Ne.symm hq]
+      cases hc : z.testBit ctrl <;> simp [testBit_flip, Ne.symm hq]
 
 noncomputable def cmCom (dim ctrl addBase cst n : Nat) : BaseCom dim :=
   (List.range n).foldl (fun acc k ↦ Com.useq acc (cmCell dim ctrl addBase cst k)) Com.cskip
@@ -333,7 +329,7 @@ theorem cpm_Q (F : Nat) (c : Ctx) {dim ctrl addBase cst n : Nat}
   exact xorReg_value newDefs new_xorReg_lookup new_setReg_lookup new_getReg_lookup F _ _ _ _ _
     z addBase n _ (vz _)
     (valN_var _ _ _ _ _ (h.get "addBase" addBase)) (valN_var _ _ _ _ _ (h.get "n" n))
-    (valN_mul _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen newDefs new_bit_lookup (F + 1) _ _ _ z ctrl (vz _)
         (valN_var _ _ _ _ _ (h.get "ctrlIdx" ctrl)))
       (valN_var _ _ _ _ _ (h.get "cst" cst)))
@@ -352,10 +348,10 @@ theorem cpm_req (F : Nat) (c : Ctx) {dim ctrl addBase cst n : Nat}
   have va := valN_var newDefs F c _ _ (hc.get "addBase" addBase)
   have vn := valN_var newDefs F c _ _ (hc.get "n" n)
   refine ⟨holds_lt _ _ _ _ _ _ _ vc vd G.hctrl,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vn) vd G.fit, ?_⟩
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vn) vd G.fit, ?_⟩
   rcases G.apart with h | h
   · exact Or.inl (holds_lt _ _ _ _ _ _ _ vc va h)
-  · exact Or.inr (holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vn) vc h)
+  · exact Or.inr (holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vn) vc h)
 
 theorem cpm_geom (F : Nat) (c : Ctx) {dim ctrl addBase cst n : Nat}
     (hc : Binds c (cpmBinds dim ctrl addBase cst n))
@@ -367,10 +363,10 @@ theorem cpm_geom (F : Nat) (c : Ctx) {dim ctrl addBase cst n : Nat}
   have vn := valN_var newDefs F c _ _ (hc.get "n" n)
   obtain ⟨h1, h2, h3⟩ := hr
   refine ⟨lt_of_holds _ _ _ _ _ _ _ vc vd h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vn) vd h2, ?_⟩
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vn) vd h2, ?_⟩
   rcases h3 with h | h
   · exact Or.inl (lt_of_holds _ _ _ _ _ _ _ vc va h)
-  · exact Or.inr (le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ va vn) vc h)
+  · exact Or.inr (le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ va vn) vc h)
 
 /-- The new full-state `cPrepMasked` row, from the leaf's own gates. -/
 theorem cpm_block (F dim ctrl addBase cst n : Nat) (c : Ctx)

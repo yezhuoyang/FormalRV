@@ -96,9 +96,9 @@ theorem er_semantic (F dim wE xw nM cb : Nat) (c : Ctx)
     simp only [outcomesHolds]
     have hcz' := hcz
     have vn := emN_value (F + 3) _ (hcz'.get "wExp" wE) (hcz'.get "numMults" nM)
-    have vrn := valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcz'.get "expWire" xw)) vn
+    have vrn := evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcz'.get "expWire" xw)) vn
     have vlo := valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcz'.get "cb" cb)) vrn (by omega)
-    have vhi := valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    have vhi := valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (hcz'.get "cb" cb)) vn) vrn (by omega)
     have hw : Band.wires newDefs (F + 3) (c.withVar "z" (z : ℂ))
         (.range .c ((SExpr.var "cb").sub ((SExpr.var "expWire").add emN))

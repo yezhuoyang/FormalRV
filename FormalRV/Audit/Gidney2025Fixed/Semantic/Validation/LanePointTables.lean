@@ -30,8 +30,7 @@ namespace FormalRV.Audit.Gidney2025Fixed.LanePointTables
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
-open FormalRV.QParamSpec.BasisRail (bitN toN_cast valN_mod valN_sub valN_mul valN_pow valN_lit
-  valN_shr holds_eq holds_lt holds_le bit_value_gen)
+open FormalRV.QParamSpec.BasisRail (bitN valN_mod valN_sub valN_pow valN_shr holds_eq holds_lt holds_le bit_value_gen)
 open FormalRV.Audit.Gidney2025.WitnessPoint (leaf gAdmDefs gAdmDefs_is_gDefs)
 open FormalRV.Audit.Gidney2025.WitnessTables (anfTab anfFoldN_anfTab tbarOf tbarOf_bitN)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFuel lookupVal_value_at)

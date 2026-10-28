@@ -227,13 +227,13 @@ theorem sign_parsed (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (
         valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar, hne, Ne.symm hne] using hs)
       have kb : SExpr.evalF gDefs F (cc.withVar "b" (k : ℂ)) (.var "b") = (k : ℂ) :=
         valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-      exact valN_mul _ _ _ _ _ _ _
+      exact evalF_mul_nat _ _ _ _ _ _ _
         (bit_value_gen gDefs bit_lookup F _ _ _ (v "mr") k
           (ck "mr" _ (by decide) (by simp [cc, Ctx.lookupVar])) kb)
         (bit_value_gen gDefs bit_lookup F _ _ _ z (v "tgtBase" + v "tgtStride" * k)
           (ck "z" _ (by decide) (by simp [cc, Ctx.lookupVar]))
-          (valN_add _ _ _ _ _ _ _ (ck "tB" _ (by decide) (by simp [cc, Ctx.lookupVar]))
-            (valN_mul _ _ _ _ _ _ _ (ck "ts" _ (by decide) (by simp [cc, Ctx.lookupVar])) kb)))
+          (evalF_add_nat _ _ _ _ _ _ _ (ck "tB" _ (by decide) (by simp [cc, Ctx.lookupVar]))
+            (evalF_mul_nat _ _ _ _ _ _ _ (ck "ts" _ (by decide) (by simp [cc, Ctx.lookupVar])) kb)))
   rw [signBody, evalF_pow_any, evalF_neg_any, evalF_lit_any, hsum, toI_natCast, zpow_natCast]
   norm_num
 
@@ -249,13 +249,13 @@ theorem writer_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   have vz : SExpr.evalF gDefs F (c.withVar "z" (z : ℂ)) (.var "z") = (z : ℂ) :=
     valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   have hs := wires_range_q gDefs F (c.withVar "z" (z : ℂ)) (.lit 0) (.var "dim") 0 (v "dim")
-    (valN_lit _ _ _ _) (va "dim" (by simp [names]))
+    (evalF_lit_any _ _ _ _) (va "dim" (by simp [names]))
   have hr := wires_strided_q gDefs F (c.withVar "z" (z : ℂ)) (.var "mBase")
     ((SExpr.var "mBase").add ((SExpr.var "stride").mul (.var "width"))) (.var "stride")
     (v "mBase") (v "mBase" + v "stride" * v "width") (v "stride")
     (va "mBase" (by simp [names]))
-    (valN_add _ _ _ _ _ _ _ (va "mBase" (by simp [names]))
-      (valN_mul _ _ _ _ _ _ _ (va "stride" (by simp [names])) (va "width" (by simp [names]))))
+    (evalF_add_nat _ _ _ _ _ _ _ (va "mBase" (by simp [names]))
+      (evalF_mul_nat _ _ _ _ _ _ _ (va "stride" (by simp [names])) (va "width" (by simp [names]))))
     (va "stride" (by simp [names])) h.record_stride
   rw [Nat.add_sub_cancel_left, stride_cells _ _ h.record_stride] at hr
   simp only [vcWriter, vcSpectBand, vcRecordQBand, basisOf, hs, hr, vz,
@@ -266,7 +266,7 @@ noncomputable def coef (c : Ctx) (v : String → Nat) (phased : Bool) (z : Nat) 
 
 theorem bound_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) :
     SExpr.evalF gDefs F c vcDimBound = ((2 ^ v "dim" : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hv _ (by simp [names])))
 
 theorem amp_value (F : Nat) (c : Ctx) (z : Nat) :
@@ -337,7 +337,7 @@ theorem wires_rest (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (p
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
   · have hz := hv.with_z 0
     have hd := wires_range_q gDefs F (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 0) (.var "dim")
-      0 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hz "dim" (by simp [names])))
+      0 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hz "dim" (by simp [names])))
     simp only [Nat.cast_zero] at hd
     simp only [Writer.wires, vcWriter, vcSpectBand, List.mem_append]
     left

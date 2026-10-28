@@ -391,7 +391,7 @@ theorem artifact_meets_printed_spec
   have hnE : toN (SExpr.evalF cxRow_defs (F + 6) cN (.add (.var "ehL") (.var "nA"))) =
       v "nA" + v "ehL" := by
     rw [evalF_add_nat _ _ _ _ _ (v "ehL") (v "nA") (by rw [evalF_var_any, hvN "ehL" (by decide)])
-      (by rw [evalF_var_any, hvN "nA" (by decide)]), FormalRV.QParamSpec.BasisRail.toN_cast,
+      (by rw [evalF_var_any, hvN "nA" (by decide)]), toN_natCast,
       Nat.add_comm]
   have hbound := bitBound_ge_weight cxRow_defs (F + 6) cN _ (v "nA" + v "ehL") (v "nA")
     ctDepthEps hnE (hvN "nA" (by decide)) hsyn
@@ -420,7 +420,7 @@ theorem artifact_meets_printed_spec
       Option.some.injEq] at hw
     subst hw
     rw [hc, evalF_add_nat _ _ _ _ _ (v "ctrlWire") 1 (by rw [evalF_var_any, hv])
-      (by rw [evalF_lit_any]), FormalRV.QParamSpec.BasisRail.toN_cast]
+      (by rw [evalF_lit_any]), toN_natCast]
   have htop := (FormalRV.Audit.CainXu2026.CxTop.top_req_iff (F + 6) c).mp hreq
   have hd := outcomes_on_data F c v D hv hbase htop hdata
   have hdN := (outcomesOnData_congr cxRow_defs locNames hde (F + 6) cN c hagree D _ hfo).mpr hd

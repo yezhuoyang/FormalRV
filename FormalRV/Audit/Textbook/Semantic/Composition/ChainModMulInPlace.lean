@@ -216,9 +216,9 @@ theorem mm0_cells (F : Nat) (cc : Ctx) (bits ju : Nat) (val : SExpr)
   have hn := valN_var shDefs F cc "bits" bits hnc
   rw [mcW0]
   simp only [writerCells_tensor]
-  rw [cellsEq_ketConst_one shDefs F cc false _ 0 (wires_one_q shDefs F cc _ 0 (valN_lit _ _ _ _)),
-      cellsEq_ketConst_one shDefs F cc false _ 1 (wires_one_q shDefs F cc _ 1 (valN_lit _ _ _ _)),
-      cellsEq_ketConst_one shDefs F cc false _ 2 (wires_one_q shDefs F cc _ 2 (valN_lit _ _ _ _)),
+  rw [cellsEq_ketConst_one shDefs F cc false _ 0 (wires_one_q shDefs F cc _ 0 (evalF_lit_any _ _ _ _)),
+      cellsEq_ketConst_one shDefs F cc false _ 1 (wires_one_q shDefs F cc _ 1 (evalF_lit_any _ _ _ _)),
+      cellsEq_ketConst_one shDefs F cc false _ 2 (wires_one_q shDefs F cc _ 2 (evalF_lit_any _ _ _ _)),
       cellsEq_ketConst_stride shDefs F cc false _ 3 2 bits (wires_mc_odd shDefs F cc bits hn hb1),
       cellsEq_ketConst_stride shDefs F cc false _ 4 2 bits (wires_mc_even shDefs F cc bits hn hb1),
       cellsEq_ketE_stride shDefs F cc _ _ (2*bits+3) 1 bits ju (wires_mc_u shDefs F cc bits hn) hval]
@@ -233,9 +233,9 @@ theorem sa_cells (F : Nat) (cc : Ctx) (bits w1 w2 : Nat) (x y : SExpr)
   have hb0 : 0 < bits := hb1
   rw [saW]
   simp only [writerCells_tensor]
-  rw [cellsEq_ketConst_one shDefs F cc false _ 0 (wires_one_q shDefs F cc _ 0 (valN_lit _ _ _ _)),
-      cellsEq_ketConst_one shDefs F cc false _ 1 (wires_one_q shDefs F cc _ 1 (valN_lit _ _ _ _)),
-      cellsEq_ketConst_one shDefs F cc false _ 2 (wires_one_q shDefs F cc _ 2 (valN_lit _ _ _ _)),
+  rw [cellsEq_ketConst_one shDefs F cc false _ 0 (wires_one_q shDefs F cc _ 0 (evalF_lit_any _ _ _ _)),
+      cellsEq_ketConst_one shDefs F cc false _ 1 (wires_one_q shDefs F cc _ 1 (evalF_lit_any _ _ _ _)),
+      cellsEq_ketConst_one shDefs F cc false _ 2 (wires_one_q shDefs F cc _ 2 (evalF_lit_any _ _ _ _)),
       cellsEq_ketE_stride shDefs F cc _ _ 3 2 bits w1 (wires_saOdd F cc bits hb0 hn) hx,
       cellsEq_ketConst_stride shDefs F cc false _ 4 2 bits (wires_saEven F cc bits hb0 hn),
       cellsEq_ketE_stride shDefs F cc _ _ (2*bits+3) 1 bits w2 (wires_saAcc F cc bits hn) hy]
@@ -285,7 +285,7 @@ theorem modMulConst_link (F : Nat) (cc : Ctx) (dim bits N A u v : Nat)
     (modMulConst_from_chain F ccK dim bits N A hncK hNcK hacK hb1 hN0 h2N hcst hdim)
   rw [modMulConst_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs F ccK (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hncK))]
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hncK))]
     exact hu
   have hv' : v < toN (SExpr.evalF shDefs F (ccK.withVar "u" ((u : Nat) : ℂ)) (SExpr.var "N")) := by
     rw [valN_toN (valN_var _ _ _ _ N (by simpa [Ctx.withVar, Ctx.lookupVar] using hNcK))]
@@ -309,8 +309,8 @@ theorem modMulConst_link (F : Nat) (cc : Ctx) (dim bits N A u v : Nat)
     (valN_toN (valN_var shDefs F cc3 "v" v hvc3)) hnc3 huc3 hb1
   have hEc := mm_cells F cc3 bits u ((v + A*u) % N) mcEnsE
     (valN_toN (valN_mod _ _ _ _ _ (v + A*u) N
-      (valN_add _ _ _ _ _ v (A*u) (valN_var _ _ _ _ _ hvc3)
-        (valN_mul _ _ _ _ _ A u (valN_var _ _ _ _ _ hac3) (valN_var _ _ _ _ _ huc3)))
+      (evalF_add_nat _ _ _ _ _ v (A*u) (valN_var _ _ _ _ _ hvc3)
+        (evalF_mul_nat _ _ _ _ _ A u (valN_var _ _ _ _ _ hac3) (valN_var _ _ _ _ _ huc3)))
       (valN_var _ _ _ _ _ hNc3) hN0)) hnc3 huc3 hb1
   rw [hEc] at hm'
   have hm'' := hm' (mmCells_dim bits _ u dim hdim)
@@ -338,11 +338,11 @@ theorem swapAccMult_link (F : Nat) (cc : Ctx) (dim bits u v : Nat)
     swapAccMult_assumes rfl rfl swapAccMult_ensures rfl rfl hpair hrow
   rw [swapAccMult_binders] at hm
   have hu' : u < toN (SExpr.evalF shDefs F ccK (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hncK))]
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hncK))]
     exact hu
   have hv' : v < toN (SExpr.evalF shDefs F (ccK.withVar "u" ((u : Nat) : ℂ))
       (SExpr.pow (.lit 2) (.var "bits"))) := by
-    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _)
+    rw [valN_toN (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hncK)))]
     exact hv
   set cc3 := (ccK.withVar "u" ((u : Nat) : ℂ)).withVar "v" ((v : Nat) : ℂ) with hcc3
@@ -407,7 +407,7 @@ theorem modMulInPlace_from_chain (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)
   have hens : toN (SExpr.evalF shDefs F cc
       (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N"))) = (a * ju) % N :=
     valN_toN (valN_mod _ _ _ _ _ (a*ju) N
-      (valN_mul _ _ _ _ _ a ju (valN_var _ _ _ _ _ hac') (valN_var _ _ _ _ _ huc'))
+      (evalF_mul_nat _ _ _ _ _ a ju (valN_var _ _ _ _ _ hac') (valN_var _ _ _ _ _ huc'))
       (valN_var _ _ _ _ _ hNc') hN0)
   show (∀ p ∈ writerCells shDefs F cc (mcW0 (.var "u")), p.1 < dim)
     ∧ Consistent (writerCells shDefs F cc (mcW0 (.var "u")))

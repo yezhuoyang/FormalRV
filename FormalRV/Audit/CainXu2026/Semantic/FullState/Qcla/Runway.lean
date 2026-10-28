@@ -59,17 +59,17 @@ theorem piece_rowAction {F dim n lg accBase addBase qanc : Nat} {cc : Ctx} {C : 
     (fun a z ↦ pieceOutE_value F (h.word a z) z (lookupVar_withVar_shadows _ _ _)) (fun a ↦ ?_) hrow
   have ha := h.amp a
   have vn := valN_var cxNewDefs (F + 3) (ampCtx cc a) "n" n ha.n
-  have vp := valN_pow cxNewDefs (F + 3) (ampCtx cc a) _ _ 2 lg (valN_lit _ _ _ _)
+  have vp := valN_pow cxNewDefs (F + 3) (ampCtx cc a) _ _ 2 lg (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ ha.lg)
-  exact ⟨holds_lt _ _ _ _ _ 2 n (valN_lit _ _ _ _) vn h2n, holds_le _ _ _ _ _ _ n vp vn hlo,
-    holds_lt _ _ _ _ _ n _ vn (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) hhi,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha.acc) vn)
+  exact ⟨holds_lt _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) vn h2n, holds_le _ _ _ _ _ _ n vp vn hlo,
+    holds_lt _ _ _ _ _ n _ vn (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) hhi,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha.acc) vn)
       (valN_var _ _ _ _ _ ha.add) hs1,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ 1 (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ ha.add) vn) (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ ha.anc) hs2,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ 1 (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ ha.anc) (valN_mul _ _ _ _ _ 2 n (valN_lit _ _ _ _) vn))
-      (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ ha.dim) hs3⟩
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ ha.add) vn) (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ ha.anc) hs2,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ ha.anc) (evalF_mul_nat _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) vn))
+      (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ ha.dim) hs3⟩
 
 /-! ### The row's words -/
 
@@ -115,7 +115,7 @@ theorem runInE_value (F : Nat) {c : Ctx} {dim bits gSep L lg runBase ancBase : N
     SExpr.evalF cxNewDefs (F + 4) c runInE
       = (setRegN z ancBase ((bits + gSep - 1) / gSep * (2 * L + 1)) 0 : ℂ) :=
   setReg_value cxNewDefs new_setReg_lookup (F + 3) c _ _ _ _ z ancBase _ 0
-    (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ h.anc) (regW_val F h hg) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ h.anc) (regW_val F h hg) (evalF_lit_any _ _ _ _)
 
 theorem runOutE_value (F : Nat) {c : Ctx} {dim bits gSep L lg runBase ancBase : Nat}
     (h : RunLk c dim bits gSep L lg runBase ancBase) (hg : 0 < gSep) (z : Nat)
@@ -135,16 +135,16 @@ theorem runReq {fu : Nat} {c : Ctx} {dim bits gSep L lg runBase ancBase : Nat}
       ∧ runBase + (bits + gSep - 1) / gSep * (2 * L + 1) ≤ ancBase
       ∧ ancBase + (bits + gSep - 1) / gSep * (2 * L + 1) ≤ dim := by
   obtain ⟨_, h2, h3, h4, h5, h6, h7⟩ := hr
-  have hg : 0 < gSep := lt_of_holds _ _ _ _ _ 0 gSep (valN_lit _ _ _ _)
+  have hg : 0 < gSep := lt_of_holds _ _ _ _ _ 0 gSep (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ h.gSep) h2
   have vL := valN_var cxNewDefs (fu + 3) c "pieceLen" L h.len
-  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.lg)
-  exact ⟨hg, lt_of_holds _ _ _ _ _ 2 L (valN_lit _ _ _ _) vL h3,
+  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lg)
+  exact ⟨hg, lt_of_holds _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) vL h3,
     le_of_holds _ _ _ _ _ _ L vp vL h4,
-    lt_of_holds _ _ _ _ _ L _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) h5,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run)
+    lt_of_holds _ _ _ _ _ L _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) h5,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run)
       (regW_val fu h hg)) (valN_var _ _ _ _ _ h.anc) h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc)
       (regW_val fu h hg)) (valN_var _ _ _ _ _ h.dim) h7⟩
 
 /-! ### Piece `k` inside the runway -/
@@ -288,15 +288,15 @@ theorem run_req {fu : Nat} {c : Ctx} {dim bits gSep L lg runBase ancBase : Nat}
     (hdim : ancBase + (bits + gSep - 1) / gSep * (2 * L + 1) ≤ dim) :
     SProp'.holds cxNewDefs (fu + 3) c sRunway.requires := by
   have vL := valN_var cxNewDefs (fu + 3) c "pieceLen" L h.len
-  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.lg)
-  exact ⟨holds_lt _ _ _ _ _ 0 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.bits) hb,
-    holds_lt _ _ _ _ _ 0 gSep (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.gSep) hg,
-    holds_lt _ _ _ _ _ 2 L (valN_lit _ _ _ _) vL h2L,
+  have vp := valN_pow cxNewDefs (fu + 3) c _ _ 2 lg (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lg)
+  exact ⟨holds_lt _ _ _ _ _ 0 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.bits) hb,
+    holds_lt _ _ _ _ _ 0 gSep (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.gSep) hg,
+    holds_lt _ _ _ _ _ 2 L (evalF_lit_any _ _ _ _) vL h2L,
     holds_le _ _ _ _ _ _ L vp vL hlo,
-    holds_lt _ _ _ _ _ L _ vL (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) vp) hhi,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run) (regW_val fu h hg))
+    holds_lt _ _ _ _ _ L _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) hhi,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.run) (regW_val fu h hg))
       (valN_var _ _ _ _ _ h.anc) hrb,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc) (regW_val fu h hg))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.anc) (regW_val fu h hg))
       (valN_var _ _ _ _ _ h.dim) hdim⟩
 
 /-- the runway row's pair action, read from the row alone -/

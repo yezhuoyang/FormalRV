@@ -70,18 +70,18 @@ theorem decodeReg_testBit (idx : Nat → Nat) (n : Nat) (f : Nat → Bool)
       · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_gt hik', ih hik']
       · rw [if_neg hb, Nat.add_zero, ih hik']
 
-/-- `encodeReg` at an in-range offset reads bit `i`. -/
+/-- `FormalRV.QParam.Ex1.bandAssign` at an in-range offset reads bit `i`. -/
 theorem encodeReg_at (base len x i : Nat) (hi : i < len) :
-    encodeReg base len x (base + i) = x.testBit i := by
-  unfold encodeReg
+    FormalRV.QParam.Ex1.bandAssign base len x (base + i) = x.testBit i := by
+  unfold FormalRV.QParam.Ex1.bandAssign
   rw [if_pos ⟨by omega, by omega⟩]
   congr 1
   omega
 
-/-- `encodeReg` above the register reads `false`. -/
+/-- `FormalRV.QParam.Ex1.bandAssign` above the register reads `false`. -/
 theorem encodeReg_high (base len x p : Nat) (hp : base + len ≤ p) :
-    encodeReg base len x p = false := by
-  unfold encodeReg
+    FormalRV.QParam.Ex1.bandAssign base len x p = false := by
+  unfold FormalRV.QParam.Ex1.bandAssign
   rw [if_neg (by omega)]
 
 /-! ## §2. Writing a register: `writeReg` and the nonzero-accumulator input. -/

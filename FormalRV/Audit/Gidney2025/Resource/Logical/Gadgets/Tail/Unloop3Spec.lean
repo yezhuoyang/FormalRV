@@ -271,7 +271,7 @@ theorem u3_double_sum_evalF (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
         tanf tbar).cliff) ?_ ?_
   · rw [evalF_sub_nat gDefs 63 c1 _ _ W3a 2 hWa (by rw [evalF_var_any, hWA1])
       (evalF_lit_any _ _ _ _)]
-    exact toN_of_natCast _
+    exact toN_natCast _
   · intro u _
     set c2 : Ctx := c1.withVar "u" ((u : ℕ) : ℂ) with hc2
     have hw2 : c2.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by
@@ -287,7 +287,7 @@ theorem u3_double_sum_evalF (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
     refine evalF_sum_fin 63 c2 "k" _ _ W3b
       (fun k => (u3StepCost w3 e md
         (tv + 2 * ((u + 2) * (2 * W3b) + xtra + k) * 2 ^ (2 * w3)) tanf tbar).cliff) ?_ ?_
-    · rw [evalF_var_any, hWB2]; exact toN_of_natCast _
+    · rw [evalF_var_any, hWB2]; exact toN_natCast _
     · intro k _
       set c3 : Ctx := c2.withVar "k" ((k : ℕ) : ℂ) with hc3
       have hw3 : c3.lookupVar "wW" = ((w3 : ℕ) : ℂ) := by
@@ -305,7 +305,7 @@ theorem u3_double_sum_evalF (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
       have hpow : SExpr.evalF gDefs 62 c3
           (SExpr.pow (.lit 2) (SExpr.mul (.lit 2) (.var "wW")))
           = ((2 ^ (2 * w3) : ℕ) : ℂ) :=
-        evalF_pow_nat gDefs 62 c3 _ _ 2 (2 * w3) (evalF_lit_any _ _ _ _)
+        FormalRV.QParamSpec.BasisRail.valN_pow gDefs 62 c3 _ _ 2 (2 * w3) (evalF_lit_any _ _ _ _)
           (evalF_mul_nat gDefs 62 c3 _ _ 2 w3 (evalF_lit_any _ _ _ _)
             (by rw [evalF_var_any, hw3]))
       exact cliffU3Step_app_value 58 c3 _ _ _ _ w3 e md

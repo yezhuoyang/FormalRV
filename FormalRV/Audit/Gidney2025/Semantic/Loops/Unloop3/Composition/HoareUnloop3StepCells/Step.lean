@@ -435,33 +435,33 @@ include hv
 
 theorem addr_cells : writerCells gDefs f c (.ketE (.var "addr") addrBand) = addrC v (v "addr") := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold addrBand addrC
   rw [HoareLoop1Contract.range_word f c _ _ _ (v "addr") (v "addrBase")
     (v "addrBase" + 2 * v "w3") (vv "addr") (vv "addrBase")
-    (valN_add _ _ _ _ _ _ _ (vv "addrBase") (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3"))),
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3"))),
     Nat.add_sub_cancel_left]
 
 theorem pp_cells : writerCells gDefs f c (.ketConst false ppBand) = ppZ v := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold ppBand ppZ
   rw [HoareLoop1Contract.range_zero f c _ _ (v "ppBase") (v "ppBase" + 2 ^ (2 * v "w3"))
-    (vv "ppBase") (valN_add _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 (2 * v "w3") (lit 2)
-      (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "w3")))), Nat.add_sub_cancel_left]
+    (vv "ppBase") (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase") (valN_pow _ _ _ _ _ 2 (2 * v "w3") (lit 2)
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "w3")))), Nat.add_sub_cancel_left]
 
 theorem carry_wires :
     Band.wires gDefs f c carryBand = strideWires (v "helpBase" + 2) 3 (v "ell" + 1) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   have hhi : SExpr.evalF gDefs f c (((SExpr.var "helpBase").add
       ((SExpr.lit 3).mul ((SExpr.var "ell").add (.lit 1)))).add (.lit 2)) =
       ((v "helpBase" + 2 + 3 * (v "ell" + 1) : Nat) : ℂ) := by
-    rw [valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2)]
+    rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2)]
     push_cast; ring
   rw [carryBand, wires_strided_q _ _ _ _ _ _ (v "helpBase" + 2) (v "helpBase" + 2 +
-    3 * (v "ell" + 1)) 3 (valN_add _ _ _ _ _ _ _ (vv "helpBase") (lit 2)) hhi (lit 3) (by decide),
+    3 * (v "ell" + 1)) 3 (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase") (lit 2)) hhi (lit 3) (by decide),
     Nat.add_sub_cancel_left, stride_cells _ _ (by decide)]
 
 theorem carry_cells : writerCells gDefs f c (.ketConst false carryBand) = carryZ v := by
@@ -470,10 +470,10 @@ theorem carry_cells : writerCells gDefs f c (.ketConst false carryBand) = carryZ
 
 theorem flag_cells : writerCells gDefs f c (.ketConst false flagBand) = flagC v := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   rw [writerCells, flagBand, wires_one_q gDefs f c _ (flag v)
-    (by unfold flag; exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (valN_add _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2))]
+    (by unfold flag; exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (evalF_add_nat _ _ _ _ _ _ _ (vv "ell") (lit 1)))) (lit 2))]
   simp [flagC, List.zipIdx]
 
 theorem rec_cells : writerCells gDefs f c (.ketConst false recBand) = band v := by

@@ -77,13 +77,13 @@ theorem window_value (F : Nat) (c : Ctx) (v : String → Nat)
     _ _ (vv _ _) (vv _ _) (by omega)
   rw [windows, pieces, ResourceProof.evalF_app2_unfold "ceilDiv" "x" "y" _
     ResourceProof.ceilDiv_lookup (F + 4) c _ _,
-    valN_mul _ _ _ _ _ _ _ pc (vv _ "pieceLen"), evalF_var_any, hv]
+    evalF_mul_nat _ _ _ _ _ _ _ pc (vv _ "pieceLen"), evalF_var_any, hv]
   let n := (v "bits" + v "gSep" - 1) / v "gSep" * v "pieceLen"
   let cc : Ctx := { c with vars := ("x", (n : ℂ)) :: ("y", (v "wMul" : ℂ)) :: c.vars }
   exact valN_fdiv cxDefs (F + 4) cc _ _ (n + v "wMul" - 1) (v "wMul")
     (valN_sub _ _ _ _ _ _ 1
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ (by simp [cc, Ctx.lookupVar])))
-      (valN_lit _ _ _ _) (by omega))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ (by simp [cc, Ctx.lookupVar])))
+      (evalF_lit_any _ _ _ _) (by omega))
     (valN_var _ _ _ _ _ (by simp [cc, Ctx.lookupVar])) hw
 
 /-- Implementation conditions decoded from the standalone gadget's own guard. -/
@@ -111,9 +111,9 @@ theorem scalar_guard_of_top (F : Nat) (c cc : Ctx) (v : String → Nat)
     have hh : SProp'.holds cxDefs (F + 5) c (.cmp .lt (.lit 0) (.var "gSep")) := by
       simp only [sharedFields, List.foldr, SProp'.holds] at hf ⊢
       tauto
-    exact lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "gSep")) hh
+    exact lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "gSep")) hh
   have hw : 0 < v "wMul" :=
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "wMul")) hf.2.2.2.1
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "wMul")) hf.2.2.2.1
   have evals (cx : Ctx) (vx : String → Nat) (hx : ∀ name, cx.lookupVar name = (vx name : ℂ))
       (hgap : 0 < vx "gSep") (hwm : 0 < vx "wMul") :=
     window_value F cx vx hx hgap hwm
@@ -133,24 +133,24 @@ theorem scalar_guard_of_top (F : Nat) (c cc : Ctx) (v : String → Nat)
   have wwc := evals cc (modValues v) hcc hg hw
   dsimp only [windows, pieces] at ww wwc
   have powV (cx : Ctx) (vx : String → Nat) (hx : ∀ name, cx.lookupVar name = (vx name : ℂ)) (s : String) :=
-    valN_pow cxDefs (F + 5) cx (.lit 2) (.var s) 2 (vx s) (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hx s))
+    valN_pow cxDefs (F + 5) cx (.lit 2) (.var s) 2 (vx s) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hx s))
   have pw := valN_pow cxDefs (F + 5) c (.lit 2) (.add (.var "wExp") (.var "wMul")) 2
-    (v "wExp" + v "wMul") (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul"))
+    (v "wExp" + v "wMul") (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul"))
   have pwc := valN_pow cxDefs (F + 5) cc (.lit 2) (.add (.var "wExp") (.var "wMul")) 2
-    (modValues v "wExp" + modValues v "wMul") (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (vc _ "wExp") (vc _ "wMul"))
+    (modValues v "wExp" + modValues v "wMul") (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (vc _ "wExp") (vc _ "wMul"))
   -- the decoded lookup's fit: `2^(wExp + wMul + 1) - 1`, at the top and at the call
   have fw := valN_sub cxDefs (F + 5) c _ (.lit 1) _ 1
     (valN_pow cxDefs (F + 5) c (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1)) 2
-      (v "wExp" + v "wMul" + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul"))
-        (valN_lit _ _ _ _)))
-    (valN_lit _ _ _ _) Nat.one_le_two_pow
+      (v "wExp" + v "wMul" + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "wExp") (vv _ "wMul"))
+        (evalF_lit_any _ _ _ _)))
+    (evalF_lit_any _ _ _ _) Nat.one_le_two_pow
   have fwc := valN_sub cxDefs (F + 5) cc _ (.lit 1) _ 1
     (valN_pow cxDefs (F + 5) cc (.lit 2) (.add (.add (.var "wExp") (.var "wMul")) (.lit 1)) 2
-      (modValues v "wExp" + modValues v "wMul" + 1) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vc _ "wExp") (vc _ "wMul"))
-        (valN_lit _ _ _ _)))
-    (valN_lit _ _ _ _) Nat.one_le_two_pow
+      (modValues v "wExp" + modValues v "wMul" + 1) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vc _ "wExp") (vc _ "wMul"))
+        (evalF_lit_any _ _ _ _)))
+    (evalF_lit_any _ _ _ _) Nat.one_le_two_pow
   have geometry := HoareModExpInputLayout.geometry_of_top F c v hv htop
   rcases geometry with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
   simp only [sharedFields, List.foldr, SProp'.holds, CmpOp.rel, width, windows, pieces,

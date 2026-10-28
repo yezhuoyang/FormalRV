@@ -53,7 +53,6 @@ open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
 open FormalRV.QParamSpec.CorpusArithResourceCuccaroChain
   (ccCondAdd_cost ccCompareConst_cost ccCondSub_cost ccCtrlCompareConst_cost)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
-open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter (list_range_map_sum)
 
 /-! ## §1 `ccCtrlModAddConst` at an arbitrary constant expression
 
@@ -219,8 +218,8 @@ theorem v_cst (F : Nat) (c : Ctx) (A J NN : Nat)
     (hn : c.lookupVar "N" = ((NN : ℕ) : ℂ)) (hpos : 0 < NN) :
     SExpr.evalF mmD F c cstS = ((((A * 2^J) % NN : Nat)) : ℂ) :=
   valN_mod mmD F c _ _ (A * 2^J) NN
-    (valN_mul mmD F c _ _ A (2^J) (valN_var _ _ _ _ _ ha)
-      (valN_pow mmD F c _ _ 2 J (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hj)))
+    (evalF_mul_nat mmD F c _ _ A (2^J) (valN_var _ _ _ _ _ ha)
+      (valN_pow mmD F c _ _ 2 J (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hj)))
     (valN_var _ _ _ _ _ hn) hpos
 
 theorem v_ms (F : Nat) (c : Ctx) (B A J NN : Nat)
@@ -239,7 +238,7 @@ theorem v_ms (F : Nat) (c : Ctx) (B A J NN : Nat)
             + 2 * popcN (2^B - ((A * 2^J) % NN)) B : Nat) : ℂ) := by
   have hpow : SExpr.evalF mmD (F+1) c (SExpr.pow (SExpr.lit 2) (SExpr.var "bits"))
       = ((2^B : Nat) : ℂ) :=
-    valN_pow mmD (F+1) c _ _ 2 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb)
+    valN_pow mmD (F+1) c _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb)
   have pc : SExpr.evalF mmD (F+2) c (popcB cstS) = ((popcN ((A * 2^J) % NN) B : Nat) : ℂ) :=
     popc_value_gen mmD mm_popc_lookup mm_bit_lookup F c _ _ B _
       (valN_var _ _ _ _ _ hb) (v_cst (F+1) c A J NN ha hj hn hpos)
@@ -253,16 +252,16 @@ theorem v_ms (F : Nat) (c : Ctx) (B A J NN : Nat)
     popc_value_gen mmD mm_popc_lookup mm_bit_lookup F c _ _ B _
       (valN_var _ _ _ _ _ hb)
       (valN_sub mmD (F+1) c _ _ (2^B) _ hpow (v_cst (F+1) c A J NN ha hj hn hpos) hleC)
-  exact valN_add mmD (F+2) c _ _
+  exact evalF_add_nat mmD (F+2) c _ _
     (16*B + 3 + 2 * popcN ((A * 2^J) % NN) B + 4 * popcN (2^B - NN) B) _
-    (valN_add mmD (F+2) c _ _ (16*B + 3 + 2 * popcN ((A * 2^J) % NN) B) _
-      (valN_add mmD (F+2) c _ _ (16*B + 3) _
-        (valN_add mmD (F+2) c _ _ (16*B) 3
-          (valN_mul mmD (F+2) c _ _ 16 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
-          (valN_lit _ _ _ _))
-        (valN_mul mmD (F+2) c _ _ 2 _ (valN_lit _ _ _ _) pc))
-      (valN_mul mmD (F+2) c _ _ 4 _ (valN_lit _ _ _ _) pn))
-    (valN_mul mmD (F+2) c _ _ 2 _ (valN_lit _ _ _ _) pcs)
+    (evalF_add_nat mmD (F+2) c _ _ (16*B + 3 + 2 * popcN ((A * 2^J) % NN) B) _
+      (evalF_add_nat mmD (F+2) c _ _ (16*B + 3) _
+        (evalF_add_nat mmD (F+2) c _ _ (16*B) 3
+          (evalF_mul_nat mmD (F+2) c _ _ 16 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
+          (evalF_lit_any _ _ _ _))
+        (evalF_mul_nat mmD (F+2) c _ _ 2 _ (evalF_lit_any _ _ _ _) pc))
+      (evalF_mul_nat mmD (F+2) c _ _ 4 _ (evalF_lit_any _ _ _ _) pn))
+    (evalF_mul_nat mmD (F+2) c _ _ 2 _ (evalF_lit_any _ _ _ _) pcs)
 
 theorem mmStep_specCostOK (F : Nat) (c : Ctx) (B A J NN : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
@@ -278,9 +277,9 @@ theorem mmStep_specCostOK (F : Nat) (c : Ctx) (B A J NN : Nat)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 8*B)
-      (valN_mul mmD (F+2) c _ _ 8 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+      (evalF_mul_nat mmD (F+2) c _ _ 8 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
   · exact toI_of_natCast_eq (m := 56*B)
-      (valN_mul mmD (F+2) c _ _ 56 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+      (evalF_mul_nat mmD (F+2) c _ _ 56 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
   · exact toI_of_natCast_eq
       (m := 16*B + 3 + 2 * popcN ((A * 2^J) % NN) B + 4 * popcN (2^B - NN) B
               + 2 * popcN (2^B - ((A * 2^J) % NN)) B)
@@ -375,17 +374,17 @@ theorem v_nz_pos (F : Nat) (c : Ctx) (Xe : SExpr) (v : Nat)
     SExpr.evalF mmD (F+1) c (SExpr.app "nz" [Xe]) = ((1 : ℕ) : ℂ) := by
   rw [nz_unfold F c Xe, hv]
   exact valN_iteCmp_eq mmD F _ _ _ _ _ v 0 1
-    (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
-    (fun h => absurd h hnz) (fun _ => valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
+    (fun h => absurd h hnz) (fun _ => evalF_lit_any _ _ _ _)
 
 /-- ANTI-VACUITY — the rule really DISCRIMINATES.  At `x = 0` the same `define` reads `0`, so
     `v_nz_pos`'s `hnz` is load-bearing and not bureaucracy. -/
 theorem v_nz_zero (F : Nat) (c : Ctx) :
     SExpr.evalF mmD (F+1) c (SExpr.app "nz" [SExpr.lit 0]) = ((0 : ℕ) : ℂ) := by
-  rw [nz_unfold F c (SExpr.lit 0), valN_lit]
+  rw [nz_unfold F c (SExpr.lit 0), evalF_lit_any]
   exact valN_iteCmp_eq mmD F _ _ _ _ _ 0 0 0
-    (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
-    (fun _ => valN_lit _ _ _ _) (fun h => absurd rfl h)
+    (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
+    (fun _ => evalF_lit_any _ _ _ _) (fun h => absurd rfl h)
 
 /-- one window's `clifford`, as a function of the window index. -/
 abbrev mmCliff (B A NN j : Nat) : Nat :=
@@ -491,8 +490,8 @@ theorem v_cstJ (F : Nat) (c : Ctx) (A NN j : Nat)
   have hj' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "j" = ((j : ℕ) : ℂ) := by
     simp [Ctx.withVar, Ctx.lookupVar]
   exact valN_mod mmD F _ _ _ (A * 2^j) NN
-    (valN_mul mmD F _ _ _ A (2^j) (valN_var _ _ _ _ _ ha')
-      (valN_pow mmD F _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hj')))
+    (evalF_mul_nat mmD F _ _ _ A (2^j) (valN_var _ _ _ _ _ ha')
+      (valN_pow mmD F _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hj')))
     (valN_var _ _ _ _ _ hn') hpos
 
 /-- the `clifford` SUMMAND at window `j` — `nz(…)·(…)` with the `nz` evaluated to `1`. -/
@@ -508,7 +507,7 @@ theorem v_mcSummand (F : Nat) (c : Ctx) (B A NN j : Nat)
     simpa [Ctx.withVar, Ctx.lookupVar] using hn
   have hpow : SExpr.evalF mmD (F+1) (c.withVar "j" ((j : ℕ) : ℂ))
       (SExpr.pow (SExpr.lit 2) (SExpr.var "bits")) = ((2^B : Nat) : ℂ) :=
-    valN_pow mmD (F+1) _ _ _ 2 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb')
+    valN_pow mmD (F+1) _ _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb')
   have pc : SExpr.evalF mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) (popcB cstJ)
       = ((popcN ((A * 2^j) % NN) B : Nat) : ℂ) :=
     popc_value_gen mmD mm_popc_lookup mm_bit_lookup F _ _ _ B _
@@ -535,17 +534,17 @@ theorem v_mcSummand (F : Nat) (c : Ctx) (B A NN j : Nat)
           (SExpr.mul (SExpr.lit 4) (popcB (subB (SExpr.var "N")))))
         (SExpr.mul (SExpr.lit 2) (popcB (subB cstJ))))
       = ((mmCliff B A NN j : Nat) : ℂ) :=
-    valN_add mmD (F+2) _ _ _
+    evalF_add_nat mmD (F+2) _ _ _
       (16*B + 3 + 2 * popcN ((A * 2^j) % NN) B + 4 * popcN (2^B - NN) B) _
-      (valN_add mmD (F+2) _ _ _ (16*B + 3 + 2 * popcN ((A * 2^j) % NN) B) _
-        (valN_add mmD (F+2) _ _ _ (16*B + 3) _
-          (valN_add mmD (F+2) _ _ _ (16*B) 3
-            (valN_mul mmD (F+2) _ _ _ 16 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb'))
-            (valN_lit _ _ _ _))
-          (valN_mul mmD (F+2) _ _ _ 2 _ (valN_lit _ _ _ _) pc))
-        (valN_mul mmD (F+2) _ _ _ 4 _ (valN_lit _ _ _ _) pn))
-      (valN_mul mmD (F+2) _ _ _ 2 _ (valN_lit _ _ _ _) pcs)
-  have := valN_mul mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1 (mmCliff B A NN j) hnzv hbody
+      (evalF_add_nat mmD (F+2) _ _ _ (16*B + 3 + 2 * popcN ((A * 2^j) % NN) B) _
+        (evalF_add_nat mmD (F+2) _ _ _ (16*B + 3) _
+          (evalF_add_nat mmD (F+2) _ _ _ (16*B) 3
+            (evalF_mul_nat mmD (F+2) _ _ _ 16 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb'))
+            (evalF_lit_any _ _ _ _))
+          (evalF_mul_nat mmD (F+2) _ _ _ 2 _ (evalF_lit_any _ _ _ _) pc))
+        (evalF_mul_nat mmD (F+2) _ _ _ 4 _ (evalF_lit_any _ _ _ _) pn))
+      (evalF_mul_nat mmD (F+2) _ _ _ 2 _ (evalF_lit_any _ _ _ _) pcs)
+  have := evalF_mul_nat mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1 (mmCliff B A NN j) hnzv hbody
   simpa using this
 
 /-- the `toffoli`/`t` summands — `nz(…)·(m·bits)`, i.e. `m·bits` under the guard. -/
@@ -560,8 +559,8 @@ theorem v_mcLin (F : Nat) (c : Ctx) (B A NN j m : Nat)
   have hnzv : SExpr.evalF mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) (SExpr.app "nz" [cstJ])
       = ((1 : ℕ) : ℂ) :=
     v_nz_pos (F+1) _ cstJ _ (v_cstJ (F+1) c A NN j ha hn hpos) hnz
-  have := valN_mul mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1 (m*B) hnzv
-    (valN_mul mmD (F+2) _ _ _ m B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb'))
+  have := evalF_mul_nat mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1 (m*B) hnzv
+    (evalF_mul_nat mmD (F+2) _ _ _ m B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb'))
   simpa using this
 
 theorem mmConstGate_specCostOK (F : Nat) (c : Ctx) (B A NN : Nat)
@@ -581,12 +580,12 @@ theorem mmConstGate_specCostOK (F : Nat) (c : Ctx) (B A NN : Nat)
       = (((∑ _j ∈ Finset.range B, m*B : Nat)) : ℂ) := by
     intro m
     rw [evalF_sum_nat mmD (F+2) c "j" _ _ B (fun _ => m*B) hbd
-      (fun j _ => v_mcLin F c B A NN j m hb ha hn hpos (hall j)), list_range_map_sum]
+      (fun j _ => v_mcLin F c B A NN j m hb ha hn hpos (hall j)), sum_map_range_eq_finset_sum]
   have hcl : SExpr.evalF mmD (F+2) c (SExpr.sum "j" (SExpr.var "bits") mcSummand)
       = (((∑ j ∈ Finset.range B, mmCliff B A NN j : Nat)) : ℂ) := by
     rw [evalF_sum_nat mmD (F+2) c "j" _ _ B (fun j => mmCliff B A NN j) hbd
       (fun j _ => v_mcSummand F c B A NN j hb ha hn hpos hleN (hleC j) (hall j)),
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [mmConstGate_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
@@ -611,7 +610,7 @@ theorem mmConstGate_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN : Nat)
       = (((∑ j ∈ Finset.range B, mmCliff B A NN j : Nat)) : ℂ) := by
     rw [evalF_sum_nat mmD (F+2) c "j" _ _ B (fun j => mmCliff B A NN j) hbd
       (fun j _ => v_mcSummand F c B A NN j hb ha hn hpos hleN (hleC j) (hall j)),
-      list_range_map_sum]
+      sum_map_range_eq_finset_sum]
   have hmem : (ResKey.clifford, SExpr.sum "j" (SExpr.var "bits") mcSummand) ∈ rMC.resource := by
     rw [mmConstGate_resource_is_the_parse]; simp
   have h2 := h _ _ hmem
@@ -687,7 +686,7 @@ theorem v_mcSummandOf (F : Nat) (c : Ctx) (B NN CV j : Nat) (cst : SExpr)
     simpa [Ctx.withVar, Ctx.lookupVar] using hn
   have hpow : SExpr.evalF mmD (F+1) (c.withVar "j" ((j : ℕ) : ℂ))
       (SExpr.pow (SExpr.lit 2) (SExpr.var "bits")) = ((2^B : Nat) : ℂ) :=
-    valN_pow mmD (F+1) _ _ _ 2 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb')
+    valN_pow mmD (F+1) _ _ _ 2 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb')
   have pc : SExpr.evalF mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) (popcB cst)
       = ((popcN CV B : Nat) : ℂ) :=
     popc_value_gen mmD mm_popc_lookup mm_bit_lookup F _ _ _ B _
@@ -707,17 +706,17 @@ theorem v_mcSummandOf (F : Nat) (c : Ctx) (B NN CV j : Nat) (cst : SExpr)
   have hbody : SExpr.evalF mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) (mcBody 16 cst)
       = ((16*B + 3 + 2 * popcN CV B + 4 * popcN (2^B - NN) B
             + 2 * popcN (2^B - CV) B : Nat) : ℂ) :=
-    valN_add mmD (F+2) _ _ _
+    evalF_add_nat mmD (F+2) _ _ _
       (16*B + 3 + 2 * popcN CV B + 4 * popcN (2^B - NN) B) _
-      (valN_add mmD (F+2) _ _ _ (16*B + 3 + 2 * popcN CV B) _
-        (valN_add mmD (F+2) _ _ _ (16*B + 3) _
-          (valN_add mmD (F+2) _ _ _ (16*B) 3
-            (valN_mul mmD (F+2) _ _ _ 16 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb'))
-            (valN_lit _ _ _ _))
-          (valN_mul mmD (F+2) _ _ _ 2 _ (valN_lit _ _ _ _) pc))
-        (valN_mul mmD (F+2) _ _ _ 4 _ (valN_lit _ _ _ _) pn))
-      (valN_mul mmD (F+2) _ _ _ 2 _ (valN_lit _ _ _ _) pcs)
-  have := valN_mul mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1
+      (evalF_add_nat mmD (F+2) _ _ _ (16*B + 3 + 2 * popcN CV B) _
+        (evalF_add_nat mmD (F+2) _ _ _ (16*B + 3) _
+          (evalF_add_nat mmD (F+2) _ _ _ (16*B) 3
+            (evalF_mul_nat mmD (F+2) _ _ _ 16 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb'))
+            (evalF_lit_any _ _ _ _))
+          (evalF_mul_nat mmD (F+2) _ _ _ 2 _ (evalF_lit_any _ _ _ _) pc))
+        (evalF_mul_nat mmD (F+2) _ _ _ 4 _ (evalF_lit_any _ _ _ _) pn))
+      (evalF_mul_nat mmD (F+2) _ _ _ 2 _ (evalF_lit_any _ _ _ _) pcs)
+  have := evalF_mul_nat mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) _ _ 1
     (16*B + 3 + 2 * popcN CV B + 4 * popcN (2^B - NN) B + 2 * popcN (2^B - CV) B) hnzv hbody
   simpa using this
 
@@ -734,11 +733,11 @@ theorem v_cstB (F : Nat) (c : Ctx) (NN AI j : Nat)
   have hj' : (c.withVar "j" ((j : ℕ) : ℂ)).lookupVar "j" = ((j : ℕ) : ℂ) := by
     simp [Ctx.withVar, Ctx.lookupVar]
   exact valN_mod mmD F _ _ _ ((NN - AI) % NN * 2^j) NN
-    (valN_mul mmD F _ _ _ ((NN - AI) % NN) (2^j)
+    (evalF_mul_nat mmD F _ _ _ ((NN - AI) % NN) (2^j)
       (valN_mod mmD F _ _ _ (NN - AI) NN
         (valN_sub mmD F _ _ _ NN AI (valN_var _ _ _ _ _ hn') (valN_var _ _ _ _ _ hai') hle)
         (valN_var _ _ _ _ _ hn') hpos)
-      (valN_pow mmD F _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hj')))
+      (valN_pow mmD F _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hj')))
     (valN_var _ _ _ _ _ hn') hpos
 
 /-! ### §5.3 The column -/
@@ -792,17 +791,17 @@ theorem v_mip (F : Nat) (c : Ctx) (B A NN AI : Nat)
       = (((∑ j ∈ Finset.range B, mmCliff B A NN j : Nat)) : ℂ) := by
     rw [evalF_sum_nat mmD (F+2) c "j" _ _ B (fun j => mmCliff B A NN j) hbd
       (fun j _ => v_mcSummandOf F c B NN ((A * 2^j) % NN) j cstJ hb hn
-        (v_cstJ (F+1) c A NN j ha hn hpos) hleN (hleA j) (hnzA j)), list_range_map_sum]
+        (v_cstJ (F+1) c A NN j ha hn hpos) hleN (hleA j) (hnzA j)), sum_map_range_eq_finset_sum]
   have hB : SExpr.evalF mmD (F+2) c (SExpr.sum "j" (SExpr.var "bits") (mcSummandOf 16 cstB))
       = (((∑ j ∈ Finset.range B, mmCliff B ((NN - AI) % NN) NN j : Nat)) : ℂ) := by
     rw [evalF_sum_nat mmD (F+2) c "j" _ _ B
       (fun j => mmCliff B ((NN - AI) % NN) NN j) hbd
       (fun j _ => v_mcSummandOf F c B NN (((NN - AI) % NN * 2^j) % NN) j cstB hb hn
-        (v_cstB (F+1) c NN AI j hn hai hleAI hpos) hleN (hleB j) (hnzB j)), list_range_map_sum]
-  exact valN_add mmD (F+2) c _ _
+        (v_cstB (F+1) c NN AI j hn hai hleAI hpos) hleN (hleB j) (hnzB j)), sum_map_range_eq_finset_sum]
+  exact evalF_add_nat mmD (F+2) c _ _
     (3*B + (∑ j ∈ Finset.range B, mmCliff B A NN j)) _
-    (valN_add mmD (F+2) c _ _ (3*B) _
-      (valN_mul mmD (F+2) c _ _ 3 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb)) hA) hB
+    (evalF_add_nat mmD (F+2) c _ _ (3*B) _
+      (evalF_mul_nat mmD (F+2) c _ _ 3 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb)) hA) hB
 
 theorem mmInPlace_specCostOK (F : Nat) (c : Ctx) (B A NN AI : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
@@ -822,7 +821,7 @@ theorem mmInPlace_specCostOK (F : Nat) (c : Ctx) (B A NN AI : Nat)
   have hpair : ∀ j, SExpr.evalF mmD (F+2) (c.withVar "j" ((j : ℕ) : ℂ)) nzPair
       = (((1+1 : Nat)) : ℂ) := by
     intro j
-    exact valN_add mmD (F+2) _ _ _ 1 1
+    exact evalF_add_nat mmD (F+2) _ _ _ 1 1
       (v_nz_pos (F+1) _ cstJ _ (v_cstJ (F+1) c A NN j ha hn hpos) (hnzA j))
       (v_nz_pos (F+1) _ cstB _ (v_cstB (F+1) c NN AI j hn hai hleAI hpos) (hnzB j))
   have hlin : ∀ m : Nat, SExpr.evalF mmD (F+2) c
@@ -831,10 +830,10 @@ theorem mmInPlace_specCostOK (F : Nat) (c : Ctx) (B A NN AI : Nat)
       = (((∑ _j ∈ Finset.range B, (1+1) * (m*B) : Nat)) : ℂ) := by
     intro m
     refine Eq.trans (evalF_sum_nat mmD (F+2) c "j" _ _ B (fun _ => (1+1) * (m*B)) hbd
-      (fun j _ => valN_mul mmD (F+2) _ _ _ (1+1) (m*B) (hpair j)
-        (valN_mul mmD (F+2) _ _ _ m B (valN_lit _ _ _ _)
+      (fun j _ => evalF_mul_nat mmD (F+2) _ _ _ (1+1) (m*B) (hpair j)
+        (evalF_mul_nat mmD (F+2) _ _ _ m B (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hb))))) ?_
-    rw [list_range_map_sum]
+    rw [sum_map_range_eq_finset_sum]
   intro key val hmem
   rw [mmInPlace_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem

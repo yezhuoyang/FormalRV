@@ -138,25 +138,25 @@ variable {dim d W ab fB pb ps sl ss ctl base tOff cb : Nat}
 theorem dqBandE_value (fu : Nat) (cc : Ctx)
     (h : Binds cc (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb)) :
     SExpr.evalF newDefs fu cc dqBandE = ((2 ^ (d + 1) - 1 : Nat) : ℂ) :=
-  valN_sub _ _ _ _ _ (2 ^ (d + 1)) 1 (valN_pow _ _ _ _ _ 2 (d + 1) (valN_lit _ _ _ _)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "d" d)) (valN_lit _ _ _ _)))
-    (valN_lit _ _ _ _) Nat.one_le_two_pow
+  valN_sub _ _ _ _ _ (2 ^ (d + 1)) 1 (valN_pow _ _ _ _ _ 2 (d + 1) (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "d" d)) (evalF_lit_any _ _ _ _)))
+    (evalF_lit_any _ _ _ _) Nat.one_le_two_pow
 
 theorem dqTopE_value (fu : Nat) (cc : Ctx)
     (h : Binds cc (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb)) :
     SExpr.evalF newDefs fu cc dqTopE = ((fB + 2 ^ (d + 1) - 1 : Nat) : ℂ) :=
-  valN_sub _ _ _ _ _ (fB + 2 ^ (d + 1)) 1 (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ (h.get "fBase" fB)) (valN_pow _ _ _ _ _ 2 (d + 1) (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "d" d)) (valN_lit _ _ _ _))))
-    (valN_lit _ _ _ _) (by have := Nat.one_le_two_pow (n := d + 1); omega)
+  valN_sub _ _ _ _ _ (fB + 2 ^ (d + 1)) 1 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ (h.get "fBase" fB)) (valN_pow _ _ _ _ _ 2 (d + 1) (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "d" d)) (evalF_lit_any _ _ _ _))))
+    (evalF_lit_any _ _ _ _) (by have := Nat.one_le_two_pow (n := d + 1); omega)
 
 theorem dqHI_value (fu : Nat) (cc : Ctx)
     (h : Binds cc (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb)) :
     SExpr.evalF newDefs fu cc uqHI = ((cb + 2 ^ d - 1 : Nat) : ℂ) :=
-  valN_sub _ _ _ _ _ (cb + 2 ^ d) 1 (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ (h.get "cb" cb)) (valN_pow _ _ _ _ _ 2 d (valN_lit _ _ _ _)
+  valN_sub _ _ _ _ _ (cb + 2 ^ d) 1 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ (h.get "cb" cb)) (valN_pow _ _ _ _ _ 2 d (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (h.get "d" d))))
-    (valN_lit _ _ _ _) (by have := Nat.one_le_two_pow (n := d); omega)
+    (evalF_lit_any _ _ _ _) (by have := Nat.one_le_two_pow (n := d); omega)
 
 theorem dqPreE_value (F : Nat) (cc : Ctx) {z : Nat}
     (h : Binds cc (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb))
@@ -166,11 +166,11 @@ theorem dqPreE_value (F : Nat) (cc : Ctx) {z : Nat}
     valN_var newDefs fu cc s x hs
   exact setReg_value newDefs new_setReg_lookup (F + 1) cc _ _ _ _ _ cb (2 ^ d - 1) 0
     (setReg_value newDefs new_setReg_lookup F cc _ _ _ _ z fB (2 ^ (d + 1) - 1) 0 (v _ _ hz _)
-      (v _ _ (h.get "fBase" fB) _) (dqBandE_value _ cc h) (valN_lit _ _ _ _))
+      (v _ _ (h.get "fBase" fB) _) (dqBandE_value _ cc h) (evalF_lit_any _ _ _ _))
     (v _ _ (h.get "cb" cb) _)
-    (valN_sub _ _ _ _ _ (2 ^ d) 1 (valN_pow _ _ _ _ _ 2 d (valN_lit _ _ _ _)
-      (v _ _ (h.get "d" d) _)) (valN_lit _ _ _ _) Nat.one_le_two_pow)
-    (valN_lit _ _ _ _)
+    (valN_sub _ _ _ _ _ (2 ^ d) 1 (valN_pow _ _ _ _ _ 2 d (evalF_lit_any _ _ _ _)
+      (v _ _ (h.get "d" d) _)) (evalF_lit_any _ _ _ _) Nat.one_le_two_pow)
+    (evalF_lit_any _ _ _ _)
 
 theorem dqQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
     (h : Binds cc (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb))
@@ -183,17 +183,17 @@ theorem dqQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
   have hT : SExpr.evalF newDefs (F + 2 * W + 1) cc (.idx "T" (((SExpr.var "tOff").add
       (.var "base")).add (.app "getReg" [.var "z", .var "addrBase", .var "d"]))) =
       ((T (tOff + base + getRegN z ab d) : Nat) : ℂ) := by
-    rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (v _ _ (h.get "tOff" tOff) _) (v _ _ (h.get "base" base) _))
       (getReg_value newDefs new_getReg_lookup (F + 2 * W) cc _ _ _ z ab d (v _ _ hz _)
         (v _ _ (h.get "addrBase" ab) _) (v _ _ (h.get "d" d) _)))]
     exact harrT _
   exact posXor_value pb ps sl ss _ _ hsl W F cc _ _ _ _ _ _ _ (v _ _ (h.get "W" W) _)
     (setReg_value newDefs new_setReg_lookup (F + 2 * W) cc _ _ _ _ z fB (2 ^ (d + 1) - 1) 0
-      (v _ _ hz _) (v _ _ (h.get "fBase" fB) _) (dqBandE_value _ cc h) (valN_lit _ _ _ _))
+      (v _ _ hz _) (v _ _ (h.get "fBase" fB) _) (dqBandE_value _ cc h) (evalF_lit_any _ _ _ _))
     (v _ _ (h.get "posBase" pb) _) (v _ _ (h.get "posStride" ps) _)
     (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _)
-    (valN_mul _ _ _ _ _ _ _ (bit_value_gen newDefs new_bit_lookup (F + 2 * W) cc _ _ z ctl
+    (evalF_mul_nat _ _ _ _ _ _ _ (bit_value_gen newDefs new_bit_lookup (F + 2 * W) cc _ _ z ctl
       (v _ _ hz _) (v _ _ (h.get "ctrlIdx" ctl) _)) hT)
 
 /-- a position wire's value, at any context binding the row's parameters -/
@@ -225,13 +225,13 @@ theorem dq_geom (F : Nat) (c : Ctx)
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu c' s x hs
-  have hsl := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) h2
+  have hsl := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) h2
   have hW : toN (SExpr.evalF newDefs (F + 1) c (.var "W")) = W :=
     valN_toN (v _ _ _ (hc.get "W" W) _)
-  have vad := valN_add newDefs (F + 1) c _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
+  have vad := evalF_add_nat newDefs (F + 1) c _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
     (v _ _ _ (hc.get "d" d) _)
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) h1, hsl,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) h3,
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) h1, hsl,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) h3,
     h4.imp (le_of_holds _ _ _ _ _ _ _ vad (v _ _ _ (hc.get "fBase" fB) _))
       (le_of_holds _ _ _ _ _ _ _ (dqTopE_value _ c hc) (v _ _ _ (hc.get "addrBase" ab) _)),
     h5.imp (lt_of_holds _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrlIdx" ctl) _)
@@ -263,7 +263,7 @@ theorem dq_geom (F : Nat) (c : Ctx)
     have h := h11 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (v _ _ _ (hcm.get "d" d) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
     have hcj := dq_bind _ "j" hcm (by simp) (j : ℂ)
@@ -272,7 +272,7 @@ theorem dq_geom (F : Nat) (c : Ctx)
     have h := h12 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (dqBandE_value _ _ hcm)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := dq_bind _ "m" hc (by simp) (m : ℂ)
     exact ne_of_holds _ _ _ _ _ _ _ (dq_pos F _ "m" m hsl hcm (lookupVar_withVar_shadows _ _ _))
@@ -290,11 +290,11 @@ theorem dq_req (F : Nat) (c : Ctx)
     valN_var newDefs fu c' s x hs
   have hW : toN (SExpr.evalF newDefs (F + 1) c (.var "W")) = W :=
     valN_toN (v _ _ _ (hc.get "W" W) _)
-  have vad := valN_add newDefs (F + 1) c _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
+  have vad := evalF_add_nat newDefs (F + 1) c _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
     (v _ _ _ (hc.get "d" d) _)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) G.hW,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) G.hsl,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) G.hps,
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) G.hW,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) G.hsl,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) G.hps,
     G.haf.imp (holds_le _ _ _ _ _ _ _ vad (v _ _ _ (hc.get "fBase" fB) _))
       (holds_le _ _ _ _ _ _ _ (dqTopE_value _ c hc) (v _ _ _ (hc.get "addrBase" ab) _)),
     G.hcf.imp (holds_lt _ _ _ _ _ _ _ (v _ _ _ (hc.get "ctrlIdx" ctl) _)
@@ -326,7 +326,7 @@ theorem dq_req (F : Nat) (c : Ctx)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (G.hadr m hm j hj)
   · intro m hm j hj
     rw [hW] at hm
@@ -336,7 +336,7 @@ theorem dq_req (F : Nat) (c : Ctx)
     have hmv : ((c.withVar "m" (m : ℂ)).withVar "j" (j : ℂ)).lookupVar "m" = (m : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     exact holds_ne _ _ _ _ _ _ _ (dq_pos F _ "m" m G.hsl hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "fBase" fB) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _))
       (G.hfl m hm j hj)
   · intro m hm
     rw [hW] at hm

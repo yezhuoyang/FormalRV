@@ -125,27 +125,27 @@ theorem shCons_decode (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec di
       ∧ m + 4 * bits + 3 ≤ rec ∧ rec + m + m ≤ dim ∧ aa % N ≠ 1 := by
   obtain ⟨hm, ⟨hb, h2N⟩, hinv, hrec, hdim, hane⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact lt_of_holds de F _ _ _ 0 m (valN_lit _ _ _ _) (G.gm z) hm
-  · exact le_of_holds de F _ _ _ 1 bits (valN_lit _ _ _ _) (G.gbits z) hb
+  · exact lt_of_holds de F _ _ _ 0 m (evalF_lit_any _ _ _ _) (G.gm z) hm
+  · exact le_of_holds de F _ _ _ 1 bits (evalF_lit_any _ _ _ _) (G.gbits z) hb
   · exact le_of_holds de F _ _ _ (2 * N) (2 ^ bits)
-      (valN_mul _ _ _ _ _ 2 N (valN_lit _ _ _ _) (G.gN z))
-      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (G.gbits z)) h2N
+      (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) (G.gN z))
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (G.gbits z)) h2N
   · exact eq_of_holds de F _ _ _ ((aa * ainv) % N) 1
       (valN_mod _ _ _ _ _ (aa * ainv) N
-        (valN_mul _ _ _ _ _ aa ainv (G.ga z) (G.gainv z)) (G.gN z) hN0)
-      (valN_lit _ _ _ _) hinv
+        (evalF_mul_nat _ _ _ _ _ aa ainv (G.ga z) (G.gainv z)) (G.gN z) hN0)
+      (evalF_lit_any _ _ _ _) hinv
   · exact le_of_holds de F _ _ _ (m + 4 * bits + 3) rec
-      (valN_add _ _ _ _ _ (m + 4 * bits) 3
-        (valN_add _ _ _ _ _ m (4 * bits) (G.gm z)
-          (valN_mul _ _ _ _ _ 4 bits (valN_lit _ _ _ _) (G.gbits z)))
-        (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ (m + 4 * bits) 3
+        (evalF_add_nat _ _ _ _ _ m (4 * bits) (G.gm z)
+          (evalF_mul_nat _ _ _ _ _ 4 bits (evalF_lit_any _ _ _ _) (G.gbits z)))
+        (evalF_lit_any _ _ _ _))
       (G.grec z) hrec
   · exact le_of_holds de F _ _ _ (rec + m + m) dim
-      (valN_add _ _ _ _ _ (rec + m) m
-        (valN_add _ _ _ _ _ rec m (G.grec z) (G.gm z)) (G.gm z))
+      (evalF_add_nat _ _ _ _ _ (rec + m) m
+        (evalF_add_nat _ _ _ _ _ rec m (G.grec z) (G.gm z)) (G.gm z))
       (G.gdim z) hdim
   · exact ne_of_holds de F _ _ _ (aa % N) 1
-      (valN_mod _ _ _ _ _ aa N (G.ga z) (G.gN z) hN0) (valN_lit _ _ _ _) hane
+      (valN_mod _ _ _ _ _ aa N (G.ga z) (G.gN z) hN0) (evalF_lit_any _ _ _ _) hane
 
 /-- **THE CONSEQUENT, BUILT FROM ℕ FACTS**: the converse of `shCons_decode`. -/
 theorem shCons_holds (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim : Nat)
@@ -154,27 +154,27 @@ theorem shCons_holds (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim
     (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim) (hane : aa % N ≠ 1) :
     SProp'.holds de F (c.withVar "r" z) shCons := by
   refine ⟨?_, ⟨?_, ?_⟩, ?_, ?_, ?_, ?_⟩
-  · exact holds_lt de F _ _ _ 0 m (valN_lit _ _ _ _) (G.gm z) hm
-  · exact holds_le de F _ _ _ 1 bits (valN_lit _ _ _ _) (G.gbits z) hb
+  · exact holds_lt de F _ _ _ 0 m (evalF_lit_any _ _ _ _) (G.gm z) hm
+  · exact holds_le de F _ _ _ 1 bits (evalF_lit_any _ _ _ _) (G.gbits z) hb
   · exact holds_le de F _ _ _ (2 * N) (2 ^ bits)
-      (valN_mul _ _ _ _ _ 2 N (valN_lit _ _ _ _) (G.gN z))
-      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (G.gbits z)) h2N
+      (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) (G.gN z))
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (G.gbits z)) h2N
   · exact holds_eq de F _ _ _ ((aa * ainv) % N) 1
       (valN_mod _ _ _ _ _ (aa * ainv) N
-        (valN_mul _ _ _ _ _ aa ainv (G.ga z) (G.gainv z)) (G.gN z) hN0)
-      (valN_lit _ _ _ _) hinv
+        (evalF_mul_nat _ _ _ _ _ aa ainv (G.ga z) (G.gainv z)) (G.gN z) hN0)
+      (evalF_lit_any _ _ _ _) hinv
   · exact holds_le de F _ _ _ (m + 4 * bits + 3) rec
-      (valN_add _ _ _ _ _ (m + 4 * bits) 3
-        (valN_add _ _ _ _ _ m (4 * bits) (G.gm z)
-          (valN_mul _ _ _ _ _ 4 bits (valN_lit _ _ _ _) (G.gbits z)))
-        (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ (m + 4 * bits) 3
+        (evalF_add_nat _ _ _ _ _ m (4 * bits) (G.gm z)
+          (evalF_mul_nat _ _ _ _ _ 4 bits (evalF_lit_any _ _ _ _) (G.gbits z)))
+        (evalF_lit_any _ _ _ _))
       (G.grec z) hrec
   · exact holds_le de F _ _ _ (rec + m + m) dim
-      (valN_add _ _ _ _ _ (rec + m) m
-        (valN_add _ _ _ _ _ rec m (G.grec z) (G.gm z)) (G.gm z))
+      (evalF_add_nat _ _ _ _ _ (rec + m) m
+        (evalF_add_nat _ _ _ _ _ rec m (G.grec z) (G.gm z)) (G.gm z))
       (G.gdim z) hdim
   · exact holds_ne de F _ _ _ (aa % N) 1
-      (valN_mod _ _ _ _ _ aa N (G.ga z) (G.gN z) hN0) (valN_lit _ _ _ _) hane
+      (valN_mod _ _ _ _ _ aa N (G.ga z) (G.gN z) hN0) (evalF_lit_any _ _ _ _) hane
 
 /-- **THE ANTECEDENT, BUILT FROM THE ORDER.**  These ℕ hypotheses ARE `BasicSetting`
     read in the obvious way; supplying them is what "`r` is the order of `a` mod `N`" means. -/
@@ -187,31 +187,31 @@ theorem shAnt_holds (de : DefEnv) (F : Nat) (c : Ctx) (m bits N aa ainv rec dim 
     SProp'.holds de F (c.withVar "r" ((r : Nat) : ℂ)) shAnt := by
   have hN0 : 0 < N := Nat.lt_of_le_of_lt (Nat.zero_le _) haN
   refine ⟨?_, ?_, ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_⟩⟩
-  · exact holds_lt de F _ _ _ 0 aa (valN_lit _ _ _ _) (G.ga _) ha0
+  · exact holds_lt de F _ _ _ 0 aa (evalF_lit_any _ _ _ _) (G.ga _) ha0
   · exact holds_lt de F _ _ _ aa N (G.ga _) (G.gN _) haN
-  · exact holds_lt de F _ _ _ 0 r (valN_lit _ _ _ _) (G.gr _) hr0
+  · exact holds_lt de F _ _ _ 0 r (evalF_lit_any _ _ _ _) (G.gr _) hr0
   · exact holds_eq de F _ _ _ (aa ^ r % N) 1
       (valN_mod _ _ _ _ _ (aa ^ r) N
         (valN_pow _ _ _ _ _ aa r (G.ga _) (G.gr _)) (G.gN _) hN0)
-      (valN_lit _ _ _ _) hord
+      (evalF_lit_any _ _ _ _) hord
   · show ∀ k : Nat, k < toN (SExpr.evalF de F (c.withVar "r" ((r : Nat) : ℂ)) (SExpr.var "r")) → _
     intro k hk
     rw [valN_toN (G.gr ((r : Nat) : ℂ))] at hk
     intro hs0
-    have hks : 0 < k := lt_of_holds de F _ _ _ 0 k (valN_lit _ _ _ _) (G.gsS _ _) hs0
+    have hks : 0 < k := lt_of_holds de F _ _ _ 0 k (evalF_lit_any _ _ _ _) (G.gsS _ _) hs0
     exact holds_ne de F _ _ _ (aa ^ k % N) 1
       (valN_mod _ _ _ _ _ (aa ^ k) N
         (valN_pow _ _ _ _ _ aa k (G.gaS _ _) (G.gsS _ _)) (G.gNS _ _) hN0)
-      (valN_lit _ _ _ _) (hmin k hks hk)
+      (evalF_lit_any _ _ _ _) (hmin k hks hk)
   · exact holds_lt de F _ _ _ (N ^ 2) (2 ^ m)
-      (valN_pow _ _ _ _ _ N 2 (G.gN _) (valN_lit _ _ _ _))
-      (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (G.gm _)) hsq
+      (valN_pow _ _ _ _ _ N 2 (G.gN _) (evalF_lit_any _ _ _ _))
+      (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (G.gm _)) hsq
   · exact holds_le de F _ _ _ (2 ^ m) (2 * N ^ 2)
-      (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (G.gm _))
-      (valN_mul _ _ _ _ _ 2 (N ^ 2) (valN_lit _ _ _ _)
-        (valN_pow _ _ _ _ _ N 2 (G.gN _) (valN_lit _ _ _ _))) hsq2
+      (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (G.gm _))
+      (evalF_mul_nat _ _ _ _ _ 2 (N ^ 2) (evalF_lit_any _ _ _ _)
+        (valN_pow _ _ _ _ _ N 2 (G.gN _) (evalF_lit_any _ _ _ _))) hsq2
   · exact holds_lt de F _ _ _ N (2 ^ bits) (G.gN _)
-      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (G.gbits _)) hNb
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (G.gbits _)) hNb
 
 /-- **THE PARSED `requires` YIELDS EVERY HYPOTHESIS `shor_correct` ASKS FOR.**
 
@@ -328,13 +328,13 @@ theorem shor_correct_from_the_parsed_requires
     shor_pre_gives de Fs c m bits N aa ainv rec dim r G hrN ha0 haN hr0 hord hmin hsq hsq2 hNb hpre
   exact WireA.shor_correct de Fs c dim m bits N aa ainv rec R F C hbits hrec hdim hN1 h2N hinv hRv
     (fun z => G.gm z)
-    (fun z => valN_add de Fs _ _ _ m bits (G.gm z) (G.gbits z))
+    (fun z => evalF_add_nat de Fs _ _ _ m bits (G.gm z) (G.gbits z))
     (fun z => G.gdim z)
-    (fun z => valN_add de Fs _ _ _ (m + 4 * bits) 3
-      (valN_add de Fs _ _ _ m (4 * bits) (G.gm z)
-        (valN_mul de Fs _ _ _ 4 bits (valN_lit _ _ _ _) (G.gbits z)))
-      (valN_lit _ _ _ _))
-    (fun z => valN_add de Fs _ _ _ rec m (G.grec z) (G.gm z))
+    (fun z => evalF_add_nat de Fs _ _ _ (m + 4 * bits) 3
+      (evalF_add_nat de Fs _ _ _ m (4 * bits) (G.gm z)
+        (evalF_mul_nat de Fs _ _ _ 4 bits (evalF_lit_any _ _ _ _) (G.gbits z)))
+      (evalF_lit_any _ _ _ _))
+    (fun z => evalF_add_nat de Fs _ _ _ rec m (G.grec z) (G.gm z))
     hR hC
 
 #print axioms shor_correct_from_the_parsed_requires
@@ -379,7 +379,7 @@ theorem shor_guard_excludes_a_non_order (de : DefEnv) (F : Nat) (c : Ctx)
   exact hj (eq_of_holds de F _ _ _ (aa ^ j % N) 1
     (valN_mod _ _ _ _ _ (aa ^ j) N
       (valN_pow _ _ _ _ _ aa j (G.ga _) (G.gr _)) (G.gN _) hN0)
-    (valN_lit _ _ _ _) hord)
+    (evalF_lit_any _ _ _ _) hord)
 
 /-- …and that hypothesis is MET at the block's own smallest legal setting (`a = 2`, `N = 3`,
     whose order is `2`): `j = 1` is `< N` and `2^1 % 3 = 2 ≠ 1`.  So the excluded set is NON-EMPTY
@@ -416,32 +416,32 @@ theorem shAnt_decode (de : DefEnv) (F : Nat) (c : Ctx)
     BasicSettingRelaxed aa j N m bits := by
   obtain ⟨ha0, haN, ⟨hr0, hord, hmin⟩, hsq, hsq2, hNb⟩ := h
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
-  · exact lt_of_holds de F _ _ _ 0 aa (valN_lit _ _ _ _) (G.ga _) ha0
+  · exact lt_of_holds de F _ _ _ 0 aa (evalF_lit_any _ _ _ _) (G.ga _) ha0
   · exact lt_of_holds de F _ _ _ aa N (G.ga _) (G.gN _) haN
-  · exact lt_of_holds de F _ _ _ 0 j (valN_lit _ _ _ _) (G.gr _) hr0
+  · exact lt_of_holds de F _ _ _ 0 j (evalF_lit_any _ _ _ _) (G.gr _) hr0
   · exact eq_of_holds de F _ _ _ (aa ^ j % N) 1
       (valN_mod _ _ _ _ _ (aa ^ j) N
         (valN_pow _ _ _ _ _ aa j (G.ga _) (G.gr _)) (G.gN _) hN0)
-      (valN_lit _ _ _ _) hord
+      (evalF_lit_any _ _ _ _) hord
   · -- the minimality clause, out of the parsed `allLt`
     intro sv hs0 hsj
     have hb : sv < toN (SExpr.evalF de F (c.withVar "r" ((j : Nat) : ℂ)) (SExpr.var "r")) := by
       rw [valN_toN (G.gr ((j : Nat) : ℂ))]; exact hsj
     have hbody := hmin sv hb
-      (holds_lt de F _ _ _ 0 sv (valN_lit _ _ _ _) (G.gsS _ _) hs0)
+      (holds_lt de F _ _ _ 0 sv (evalF_lit_any _ _ _ _) (G.gsS _ _) hs0)
     exact ne_of_holds de F _ _ _ (aa ^ sv % N) 1
       (valN_mod _ _ _ _ _ (aa ^ sv) N
         (valN_pow _ _ _ _ _ aa sv (G.gaS _ _) (G.gsS _ _)) (G.gNS _ _) hN0)
-      (valN_lit _ _ _ _) hbody
+      (evalF_lit_any _ _ _ _) hbody
   · exact lt_of_holds de F _ _ _ (N ^ 2) (2 ^ m)
-      (valN_pow _ _ _ _ _ N 2 (G.gN _) (valN_lit _ _ _ _))
-      (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (G.gm _)) hsq
+      (valN_pow _ _ _ _ _ N 2 (G.gN _) (evalF_lit_any _ _ _ _))
+      (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (G.gm _)) hsq
   · exact le_of_holds de F _ _ _ (2 ^ m) (2 * N ^ 2)
-      (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (G.gm _))
-      (valN_mul _ _ _ _ _ 2 (N ^ 2) (valN_lit _ _ _ _)
-        (valN_pow _ _ _ _ _ N 2 (G.gN _) (valN_lit _ _ _ _))) hsq2
+      (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (G.gm _))
+      (evalF_mul_nat _ _ _ _ _ 2 (N ^ 2) (evalF_lit_any _ _ _ _)
+        (valN_pow _ _ _ _ _ N 2 (G.gN _) (evalF_lit_any _ _ _ _))) hsq2
   · exact lt_of_holds de F _ _ _ N (2 ^ bits) (G.gN _)
-      (valN_pow _ _ _ _ _ 2 bits (valN_lit _ _ _ _) (G.gbits _)) hNb
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) (G.gbits _)) hNb
 
 /-- the artifact's `(ilog2 N)` IS `Nat.log2 N`: `SExpr.evalF`'s `.ilog2` arm is `Nat.log 2`, and
     Mathlib's `Nat.log2_eq_log_two` joins the two spellings. -/
@@ -561,7 +561,7 @@ theorem sh_cfDen_value :
       simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right,
         hK F, hO F, hD F, hQP F, hQC F]
       refine valN_iteCmp_eq shDefs F _ _ _ _ _ 0 0 qc
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro _; exact valN_var _ _ _ _ _ rfl
       · intro hne; exact absurd rfl hne
   | succ K ih =>
@@ -575,11 +575,11 @@ theorem sh_cfDen_value :
         ("d", ((d : Nat) : ℂ)), ("qp", ((qp : Nat) : ℂ)), ("qc", ((qc : Nat) : ℂ))] ++ c.vars }
         with hc'
       refine valN_iteCmp_eq shDefs G _ _ _ _ _ (K + 1) 0 _
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) ?_
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega)) ?_
       intro _
       -- inner test: `d = 0`?
       refine valN_iteCmp_eq shDefs G _ _ _ _ _ d 0 _
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hd0
         subst hd0
         rw [cf_aux_terminate]
@@ -601,7 +601,7 @@ theorem sh_cfDen_value :
             = ((K : Nat) : ℂ) := by
           intro f
           have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
-            (valN_lit _ _ _ _) (by omega)
+            (evalF_lit_any _ _ _ _) (by omega)
           simpa using h
         have hmod : ∀ f, SExpr.evalF shDefs f c' (SExpr.mod (.var "o") (.var "d"))
             = ((o % d : Nat) : ℂ) :=
@@ -610,8 +610,8 @@ theorem sh_cfDen_value :
             (SExpr.add (SExpr.mul (SExpr.fdiv (.var "o") (.var "d")) (.var "qc")) (.var "qp"))
             = (((o / d) * qc + qp : Nat) : ℂ) := by
           intro f
-          exact valN_add shDefs f c' _ _ ((o / d) * qc) qp
-            (valN_mul shDefs f c' _ _ (o / d) qc
+          exact evalF_add_nat shDefs f c' _ _ ((o / d) * qc) qp
+            (evalF_mul_nat shDefs f c' _ _ (o / d) qc
               (valN_fdiv shDefs f c' _ _ o d (hvo f) (hvd f) hdpos) (hvqc f)) (hvqp f)
         -- ARGUMENT ORDER: `ih` takes `F o d qp qc pp pc`, and the Euclidean step sends
         --   `(o, d) ↦ (d, o % d)`, `(qp, qc) ↦ (qc, (o/d)·qc + qp)`, `(pp, pc) ↦ (pc, …)`.
@@ -645,14 +645,14 @@ theorem sh_cfStep_value (F : Nat) (c : Ctx) (Se Oe Me : SExpr) (s o m : Nat)
     fun f => valN_var _ _ _ _ _ rfl
   have hsucc : ∀ f, SExpr.evalF shDefs f c' (SExpr.add (.var "s") (.lit 1))
       = (((s + 1 : Nat)) : ℂ) :=
-    fun f => valN_add shDefs f c' _ _ s 1 (hvs f) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat shDefs f c' _ _ s 1 (hvs f) (evalF_lit_any _ _ _ _)
   have hpow : ∀ f, SExpr.evalF shDefs f c' (SExpr.pow (.lit 2) (.var "m"))
       = (((2 ^ m : Nat)) : ℂ) :=
-    fun f => valN_pow shDefs f c' _ _ 2 m (valN_lit _ _ _ _) (hvm f)
+    fun f => valN_pow shDefs f c' _ _ 2 m (evalF_lit_any _ _ _ _) (hvm f)
   show SExpr.evalF shDefs (F + (s + 2)) c' _ = _
   rw [show OF_post_step s o m = (cf_aux (s + 1) o (2 ^ m) 0 1 1 0).2 from rfl]
   exact sh_cfDen_value (s + 1) F o (2 ^ m) 1 0 0 1 c' _ _ _ _ _
-    hsucc hvo hpow (fun f => valN_lit _ _ _ _) (fun f => valN_lit _ _ _ _)
+    hsucc hvo hpow (fun f => evalF_lit_any _ _ _ _) (fun f => evalF_lit_any _ _ _ _)
 
 /-- unfold one `ofIter` application against the pinned parse. -/
 theorem sh_ofIter_unfold (F : Nat) (c : Ctx) (Ke Ae Ne Oe Me : SExpr) :
@@ -703,8 +703,8 @@ theorem sh_ofIter_value :
       rw [hf, sh_ofIter_unfold (F + 3) c Ke Ae Ne Oe Me]
       simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right, hK (F + 3)]
       refine valN_iteCmp_eq shDefs (F + 3) _ _ _ _ _ 0 0 (OF_post' 0 aa N o m)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F aa N o m c Ke Ae Ne Oe Me hK hA hN hO hM hNpos
@@ -730,7 +730,7 @@ theorem sh_ofIter_value :
           = ((K : Nat) : ℂ) := by
         intro f
         have h := valN_sub shDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       -- the recursive call, at the SAME fuel the body was given
       have hrec : SExpr.evalF shDefs G c'
@@ -746,10 +746,10 @@ theorem sh_ofIter_value :
         have hfe : (F + (K + 2)) + 1 = F + K + 3 := by omega
         rwa [hfe] at h
       refine valN_iteCmp_eq shDefs G _ _ _ _ _ (K + 1) 0 _
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) ?_
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega)) ?_
       intro _
       refine valN_iteCmp_ne shDefs G _ _ _ _ _ (OF_post' K aa N o m) 0 _ hrec
-        (valN_lit _ _ _ _) ?_ ?_
+        (evalF_lit_any _ _ _ _) ?_ ?_
       · -- artifact's THEN (`pre ≠ 0`) is SQIR's ELSE
         intro hne
         rw [show OF_post' (K + 1) aa N o m = OF_post' K aa N o m by
@@ -772,7 +772,7 @@ theorem sh_ofIter_value :
           exact sh_modexpF_value (F + K + 3) c' _ _ _ aa (OF_post_step K o m) N
             (hva _) hstep (hvN _) hNpos
         refine valN_iteCmp_eq shDefs G _ _ _ _ _ (aa ^ (OF_post_step K o m) % N) 1 _
-          hmod (valN_lit _ _ _ _) ?_ ?_
+          hmod (evalF_lit_any _ _ _ _) ?_ ?_
         · intro hone
           rw [if_pos (by simpa [modexp] using hone)]
           -- this `cfStep` sits at fuel `G`, NOT at the `G-1` where `modexpF` evaluated its
@@ -786,7 +786,7 @@ theorem sh_ofIter_value :
           exact hstepG
         · intro hnone
           rw [if_neg (by simpa [modexp] using hnone)]
-          exact valN_lit _ _ _ _
+          exact evalF_lit_any _ _ _ _
 
 /-- **`ofPost` AT THE PARSE *IS* SQIR's `OF_post`.**  The artifact's iteration budget
 `(2*m)+2` is SQIR's `2*m+2`, so this is `sh_ofIter_value` at the artifact's own depth. -/
@@ -816,8 +816,8 @@ theorem sh_ofPost_value (F : Nat) (c : Ctx) (Ae Ne Oe Me : SExpr) (aa N o m : Na
     fun f => valN_var _ _ _ _ _ rfl
   have hdepth : ∀ f, SExpr.evalF shDefs f c'
       (SExpr.add (SExpr.mul (.lit 2) (.var "m")) (.lit 2)) = (((2 * m + 2 : Nat)) : ℂ) :=
-    fun f => valN_add shDefs f c' _ _ (2 * m) 2
-      (valN_mul shDefs f c' _ _ 2 m (valN_lit _ _ _ _) (hvm f)) (valN_lit _ _ _ _)
+    fun f => evalF_add_nat shDefs f c' _ _ (2 * m) 2
+      (evalF_mul_nat shDefs f c' _ _ 2 m (evalF_lit_any _ _ _ _) (hvm f)) (evalF_lit_any _ _ _ _)
   show SExpr.evalF shDefs (F + (2 * m + 2) + 4) c' _ = _
   rw [show OF_post aa N o m = OF_post' (2 * m + 2) aa N o m from rfl]
   exact sh_ofIter_value (2 * m + 2) F aa N o m c' _ _ _ _ _
@@ -860,7 +860,7 @@ theorem bandRead_of_testBit (de : DefEnv) (F : Nat) (c : Ctx) (m v : Nat) (Me : 
     (hregs : ∀ k, c.regs k = Nat.testBit v k) :
     SExpr.evalF de F c (SExpr.bandRead Space.c (.lit 0) Me (.lit 1))
       = ((v % 2 ^ m : Nat) : ℂ) := by
-  simp only [SExpr.evalF, hM, toN_cast, hregs]
+  simp only [SExpr.evalF, hM, toN_natCast, hregs]
   norm_num
   exact_mod_cast foldl_testBit_eq_mod v m
 

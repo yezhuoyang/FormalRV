@@ -40,14 +40,14 @@ the readout chain reads. -/
 
 theorem width_value (F bits : Nat) (c : Ctx) (hb : c.lookupVar "bits" = (bits : ℂ)) :
     SExpr.evalF gDefs F c width = ((bits+1 : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ bits 1 (valN_var _ _ _ _ _ hb) (valN_lit _ _ _ _)
+  evalF_add_nat _ _ _ _ _ bits 1 (valN_var _ _ _ _ _ hb) (evalF_lit_any _ _ _ _)
 
 theorem band_wires (F bits r : Nat) (c : Ctx) (hb : c.lookupVar "bits" = (bits : ℂ)) :
     Band.wires gDefs F c (band r) = strideWires r 3 (bits+1) := by
-  rw [band, wires_strided_q _ _ _ _ _ _ r (3*(bits+1)+r) 3 (valN_lit _ _ _ _)
-    (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ 3 (bits+1)
-      (valN_lit _ _ _ _) (width_value F bits c hb)) (valN_lit _ _ _ _))
-    (valN_lit _ _ _ _) (by decide)]
+  rw [band, wires_strided_q _ _ _ _ _ _ r (3*(bits+1)+r) 3 (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ 3 (bits+1)
+      (evalF_lit_any _ _ _ _) (width_value F bits c hb)) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _) (by decide)]
   simp only [Nat.add_sub_cancel_right]
   congr 1; omega
 
@@ -68,7 +68,7 @@ theorem input_cells (F bits cb a b : Nat) (c : Ctx)
     writerCells gDefs F c input = HoareAddNoCarry.inputCells (bits+1) cb a b := by
   have hr := wires_range_q gDefs F c (.var "cb") (.add (.var "cb") (.var "bits"))
     cb (cb+bits) (valN_var _ _ _ _ _ hc)
-    (valN_add _ _ _ _ _ cb bits (valN_var _ _ _ _ _ hc) (valN_var _ _ _ _ _ hw))
+    (evalF_add_nat _ _ _ _ _ cb bits (valN_var _ _ _ _ _ hc) (valN_var _ _ _ _ _ hw))
   simp only [Nat.add_sub_cancel_left] at hr
   rw [input, writerCells_tensor, data_cells F bits a b c _ hw ha (valN_var _ _ _ _ _ hb),
     cellsEq_ketConst_stride _ _ _ _ _ _ _ _ hr]
@@ -80,8 +80,8 @@ theorem output_cells (F bits a b : Nat) (c : Ctx)
     writerCells gDefs F c output =
       HoareAddNoCarry.dataCells (bits+1) a ((a+b)%2^(bits+1)) :=
   data_cells F bits a _ c _ hw ha (valN_mod _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ a b (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hb))
-    (valN_pow _ _ _ _ _ 2 (bits+1) (valN_lit _ _ _ _) (width_value F bits c hw))
+    (evalF_add_nat _ _ _ _ _ a b (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hb))
+    (valN_pow _ _ _ _ _ 2 (bits+1) (evalF_lit_any _ _ _ _) (width_value F bits c hw))
     (Nat.two_pow_pos _))
 
 theorem lower (G dim bits cb : Nat) (env : VarEnv) (aenv : ArrEnv) :

@@ -67,11 +67,11 @@ theorem result_value (F J x : Nat) (c : Ctx)
       ((J+1 : Nat) : ℂ) := by
     intro f
     simpa using valN_sub maDefs f c _ _ (J+2) 1
-      (valN_var _ _ _ _ _ hn) (valN_lit _ _ _ _) (by omega)
+      (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) (by omega)
   have hn2 : ∀ f, SExpr.evalF maDefs f c (.sub (.var "n") (.lit 2)) = (J : ℂ) := by
     intro f
     simpa using valN_sub maDefs f c _ _ (J+2) 2
-      (valN_var _ _ _ _ _ hn) (valN_lit _ _ _ _) (by omega)
+      (valN_var _ _ _ _ _ hn) (evalF_lit_any _ _ _ _) (by omega)
   have hlast : SExpr.evalF maDefs (F+2*J+8) c
       (.app "vMLast" [.sub (.var "n") (.lit 1), .var "x"]) =
       (vMLastNat (J+1) x : ℂ) := by
@@ -123,8 +123,8 @@ theorem range_cells (F n x : Nat) (c : Ctx) (e : SExpr)
     writerCells gDefs F c (.ketE e band) = cells (3*n) x := by
   have hw : Band.wires gDefs F c band = strideWires 0 1 (3*n) := by
     simpa only [band, Nat.sub_zero] using wires_range_q gDefs F c (.lit 0)
-      (.mul (.lit 3) (.var "n")) 0 (3*n) (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hn))
+      (.mul (.lit 3) (.var "n")) 0 (3*n) (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hn))
   simpa only [cells, Nat.one_mul, Nat.zero_add] using
     cellsEq_ketE_stride gDefs F c e band 0 1 (3*n) x hw (valN_toN hx)
 
@@ -149,7 +149,7 @@ theorem block (F : Nat) (c : Ctx) (dim J cb : Nat)
   have hw := wires_range_q gDefs (F+2*J+10) cc (.var "cb")
     (.add (.var "cb") (.var "n")) cb (cb+(J+2))
     (valN_var _ _ _ _ _ hb)
-    (valN_add _ _ _ _ _ cb (J+2) (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hn))
+    (evalF_add_nat _ _ _ _ _ cb (J+2) (valN_var _ _ _ _ _ hb) (valN_var _ _ _ _ _ hn))
   have hz : writerCells gDefs (F+2*J+10) cc
       (.ketConst false (.range .q (.var "cb") (.add (.var "cb") (.var "n")))) =
       zeroBandCells cb (J+2) := by

@@ -105,7 +105,7 @@ theorem mcpGateAction_from_chain (bits N a ainv u : Nat)
   have hens : SExpr.evalF shDefs (0+(bits+1)) cc
       (SExpr.mod (SExpr.mul (.var "a") (.var "u")) (.var "N")) = (((a * u) % N : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ (a*u) N
-      (valN_mul _ _ _ _ _ a u (valN_var _ _ _ _ _ hac') (valN_var _ _ _ _ _ huc'))
+      (evalF_mul_nat _ _ _ _ _ a u (valN_var _ _ _ _ _ hac') (valN_var _ _ _ _ _ huc'))
       (valN_var _ _ _ _ _ hNc') hN0
   -- decode the parsed writers
   rw [mcp_cells 0 cc bits ((a * u) % N) _ hens hnc',

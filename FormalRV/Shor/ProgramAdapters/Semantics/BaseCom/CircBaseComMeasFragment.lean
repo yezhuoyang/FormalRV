@@ -12,11 +12,11 @@ and the total flattener `flattenU`, and proves that every measurement-free `Base
 the single `embedU` of its flattening (`measFree_collapses`), with the decidable mirror `measFreeB`
 (`measFree_of_measFreeB`, `collapses_of_measFreeB`). The controls show that `flattenU` forgets every
 measurement and that `Com.meas` is outside the fragment (`flattenU_forgets_every_measurement`,
-`meas_is_outside_the_fragment`), and `meas_c_eval_is_a_branch_sum` unfolds `c_eval` of a measurement
+`meas_is_outside_the_fragment`), and `BaseCom.c_eval_meas` unfolds `c_eval` of a measurement
 as the sum of its two projected branches, the reason measurement needs a different normal form.
 
 The `Gate` target (`I`, `X`, `CX`, `CCX`, `seq`) is a limit of the rail, not a semantic gap: the
-lowering of `.H q` is already a single `Com.embedU`. `meas_c_eval_is_a_branch_sum` is the definitional
+lowering of `.H q` is already a single `Com.embedU`. `BaseCom.c_eval_meas` is the definitional
 unfolding, not an impossibility proof: nothing here shows that no `Com.embedU` has the channel of a
 `Com.meas`, and the module does not handle `Com.meas` at all.
 -/
@@ -152,19 +152,5 @@ theorem measFreeB_rejects_meas {dim : Nat} (n : Nat) (c₁ c₂ : BaseCom dim) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.measFreeB_rejects_meas
 
-/-- **THE STRUCTURAL REASON MEASUREMENT NEEDS A DIFFERENT TARGET.**  `c_eval` of a measurement is
-    a SUM of two conjugated branches (`DensitySem.lean:40-43`), whereas `c_eval` of an `embedU` is a
-    single conjugation.  Stated as the definitional unfolding, so the next increment's normal form
-    (`AltNF`: right-nested *unitary ; meas-with-unitary-branches ; …*) is designed against a fact.
-
-    ⇒ This is why extending §1 to the measured fragment is a NEW normal-form theorem and not a bigger
-    `flattenU`. -/
-theorem meas_c_eval_is_a_branch_sum {dim : Nat} (n : Nat) (c₁ c₂ : BaseCom dim)
-    (ρ : DensityMat dim) :
-    c_eval (Com.meas n c₁ c₂) ρ
-      = c_eval c₁ (proj n dim true * ρ * (proj n dim true).conjTranspose)
-        + c_eval c₂ (proj n dim false * ρ * (proj n dim false).conjTranspose) := rfl
-
-#verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.meas_c_eval_is_a_branch_sum
 
 end FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment

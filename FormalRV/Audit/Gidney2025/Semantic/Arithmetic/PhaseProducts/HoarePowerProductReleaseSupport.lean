@@ -160,8 +160,8 @@ theorem width_value (F : Nat) (c : Ctx) (k : Nat)
     omega
   exact valN_sub _ _ _ _ _ (2 ^ k - k) 1
     (valN_sub _ _ _ _ _ (2 ^ k) k
-      (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hk))
-      (valN_var _ _ _ _ _ hk) (by omega)) (valN_lit _ _ _ _) (by omega)
+      (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hk))
+      (valN_var _ _ _ _ _ hk) (by omega)) (evalF_lit_any _ _ _ _) (by omega)
 
 private theorem word_cells (F : Nat) (c : Ctx) (lo hi : SExpr) (e : SExpr)
     (base width word : Nat)
@@ -202,14 +202,14 @@ theorem source_cells (F : Nat) (c : Ctx) (v : String → Nat)
   have va (n : String) : SExpr.evalF gDefsHere (F + 2) c (.var n) = (v n : ℂ) :=
     valN_var _ _ _ _ _ (hv n)
   have vp := valN_pow gDefsHere (F + 2) c (.lit 2) (.var "k") 2 (v "k")
-    (valN_lit _ _ _ _) (va "k")
+    (evalF_lit_any _ _ _ _) (va "k")
   have ha := word_cells (F + 2) c (.var "addrBase") ((SExpr.var "addrBase").add (.var "k"))
     (.var "a") (v "addrBase") (v "k") (v "a") (va _)
-    (valN_add _ _ _ _ _ _ _ (va _) (va _)) (va _)
+    (evalF_add_nat _ _ _ _ _ _ _ (va _) (va _)) (va _)
   have hp := word_cells (F + 2) c (.var "ppBase")
     ((SExpr.var "ppBase").add (.pow (.lit 2) (.var "k"))) pprWordE (v "ppBase")
     (2 ^ v "k") (ppWordN (v "a") (v "k")) (va _)
-    (valN_add _ _ _ _ _ _ _ (va _) vp) (word_value F c _ _ (hv _) (hv _))
+    (evalF_add_nat _ _ _ _ _ _ _ (va _) vp) (word_value F c _ _ (hv _) (hv _))
   have hp' : (List.range (2 ^ v "k")).map
       (fun j ↦ (v "ppBase" + j, (ppWordN (v "a") (v "k")).testBit j)) =
       productCells (v "k") (v "ppBase") (v "a") := by
@@ -218,10 +218,10 @@ theorem source_cells (F : Nat) (c : Ctx) (v : String → Nat)
     rw [testBit_ppWordN _ _ j (List.mem_range.mp hj)]
   have hz := zero_cells (F + 2) c (.var "ppBase")
     ((SExpr.var "ppBase").add (.pow (.lit 2) (.var "k"))) (v "ppBase") (2 ^ v "k")
-    (va _) (valN_add _ _ _ _ _ _ _ (va _) vp)
+    (va _) (evalF_add_nat _ _ _ _ _ _ _ (va _) vp)
   have hr := zero_cells (F + 2) c (.var "cb") ((SExpr.var "cb").add recordWidth)
     (v "cb") (2 ^ v "k" - v "k" - 1) (va _)
-    (valN_add _ _ _ _ _ _ _ (va _) (width_value (F + 2) c _ (hv _)))
+    (evalF_add_nat _ _ _ _ _ _ _ (va _) (width_value (F + 2) c _ (hv _)))
   change (_ ++ _ ++ _ = _) ∧ (_ ++ _ = _)
   simp only [FormalRV.Audit.GidneyEkera2021.SemanticProof.pprAddrW,
     FormalRV.Audit.GidneyEkera2021.SemanticProof.pprPPBand, freshRecords]

@@ -89,8 +89,8 @@ def family (left right : SExpr) : Ket :=
 
 theorem bound_value (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) :
     SExpr.evalF de F (context c v) bound = ((2 ^ (2 * v "bits") : Nat) : ℂ) :=
-  valN_pow _ _ _ _ _ 2 (2 * v "bits") (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  valN_pow _ _ _ _ _ 2 (2 * v "bits") (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simp [context, Ctx.lookupVar])))
 
 theorem operand_values (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (z : Nat) :
@@ -105,7 +105,7 @@ theorem operand_values (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (z
     simp [cc, context, Ctx.withVar, Ctx.lookupVar, evalF_var_any]
   constructor
   · exact valN_mod _ _ _ _ _ _ _ vz
-      (valN_pow _ _ _ _ _ 2 (v "bits") (valN_lit _ _ _ _) vn) (Nat.two_pow_pos _)
+      (valN_pow _ _ _ _ _ 2 (v "bits") (evalF_lit_any _ _ _ _) vn) (Nat.two_pow_pos _)
   · simpa only [Nat.shiftRight_eq_div_pow] using valN_shr _ _ _ _ _ _ _ vz vn
 
 theorem family_rest (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)

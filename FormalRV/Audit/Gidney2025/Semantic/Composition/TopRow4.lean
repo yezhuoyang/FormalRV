@@ -70,7 +70,7 @@ theorem top_ensures_of (ρ : DensityMat (u "dim"))
   -- the clean input
   have hrange : Band.wires gDefs (topFuel F u) c (.range .q (.lit 0) (.var "dim")) =
       List.range (u "dim") := by
-    rw [wires_range_q _ _ _ _ _ 0 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")),
+    rw [wires_range_q _ _ _ _ _ 0 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")),
       Nat.sub_zero, strideWires_zero_one]
   have hρ' : bandProj (u "dim") (List.range (u "dim")) (fun _ ↦ false) * ρ *
       (bandProj (u "dim") (List.range (u "dim")) (fun _ ↦ false))ᴴ = ρ := by

@@ -27,8 +27,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
-  draperPSum draperGSum draperCSum toN_cast)
+open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §17 Draper's mod-2ⁿ in-place adder — six more columns, and a second log
 
@@ -414,7 +413,7 @@ theorem ipToff_value_at (F : Nat) (c : Ctx) (A B : SExpr) (nv lgv : Nat)
     first | linear_combination -h2 | linear_combination h2
   rw [show F + 4 = (F + 1) + 3 from rfl]
   simp only [evalF_sub_any, evalF_mul_any, evalF_lit_any, evalF_ilog2_any, evalF_var_any,
-    hsub1, wgt_value_at (F + 1) _ _ (nv - 1) (hsub1 (F + 1 + 2)), toN_cast,
+    hsub1, wgt_value_at (F + 1) _ _ (nv - 1) (hsub1 (F + 1 + 2)), toN_natCast,
     log_eq_of_pow_le (nv - 1) (lgM1N nv lgv) hb1 hb2, look_n2p]
   have hp := pRounds_add (nv - 1) (lgM1N nv lgv) hb1 hb2
   have hg := gRounds_add (nv - 1) (lgM1N nv lgv) hb1 hb2

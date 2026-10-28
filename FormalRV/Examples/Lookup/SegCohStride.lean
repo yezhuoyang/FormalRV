@@ -41,7 +41,7 @@ open FormalRV.Examples.Lookup.SegCohAssemble
 open FormalRV.Examples.Lookup.SegCohInclusion
 open FormalRV.QParamSpec.BasisRail (strideWires strideWires_length writeBits_stride_at
   writeBits_stride_off
-  mem_strideWires mem_strideWires_at mem_stride1 foldl_setAtBit_mem)
+  mem_strideWires mem_strideWires_at mem_stride1 foldl_setAtBit_mem foldl_setAtBit_notMem)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParam
@@ -445,7 +445,7 @@ theorem s_wrapW_basis (hps : 0 < posS) (e : SExpr) (i : Nat) :
     by_cases hanc : ancB ≤ i ∧ i < ancB + d
     · rw [foldl_setAtBit_mem false (bandOf ancB d) _ i ((mem_bandOf ancB d i).mpr hanc)]
       simp only [sBasisAt, if_neg hct, if_pos hanc]
-    · rw [foldConst_notMem false (bandOf ancB d) _ i
+    · rw [foldl_setAtBit_notMem false (bandOf ancB d) _ i
         (fun hm => hanc ((mem_bandOf ancB d i).mp hm))]
       by_cases hpos : i ∈ strideWires posB posS W
       · obtain ⟨m, hm, hie⟩ := (mem_strideWires posB posS W i).mp hpos

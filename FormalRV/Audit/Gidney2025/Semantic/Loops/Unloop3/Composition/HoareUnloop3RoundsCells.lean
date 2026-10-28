@@ -152,13 +152,13 @@ include hv hW
 theorem rec_cells : writerCells gDefs f c (.ketConst false recBand) =
     zeroBandCells (v "cb") ((v "W3a" - 2) * (2 * v "W3b" * bandWidth v)) := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   unfold recBand HoareUnloop3RoundCells.bandE
   rw [HoareLoop1Contract.range_zero f c _ _ (v "cb")
     (v "cb" + (v "W3a" - 2) * (2 * v "W3b" * bandWidth v)) (vv "cb")
-    (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW)
-      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "W3b"))
         (HoareUnloop3StepCells.width_value f c v hv)))), Nat.add_sub_cancel_left]
 
 theorem input_cells : writerCells gDefs f c rowInput =

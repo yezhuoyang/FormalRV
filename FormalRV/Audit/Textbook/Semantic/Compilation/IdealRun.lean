@@ -136,7 +136,7 @@ theorem ideal_run_at_witness (dim Bmax Rmax ab mb ma : Nat)
     refine ⟨_, row_width, ?_⟩
     rw [shor_blockCtx_recBase, evalF_add_nat _ _ _ _ _ 4 19
       (by rw [evalF_var_any]; exact hv "m" (by decide))
-      (by rw [evalF_var_any]; exact hv "rec" (by decide)), FormalRV.QParamSpec.BasisRail.toN_cast]
+      (by rw [evalF_var_any]; exact hv "rec" (by decide)), toN_natCast]
   case hreq =>
     show SProp'.holds shDefs 20 _ shShorReq.requires
     rw [shor_requires_split]

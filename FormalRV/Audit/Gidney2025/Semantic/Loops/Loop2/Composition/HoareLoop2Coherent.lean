@@ -128,26 +128,26 @@ theorem ends_value (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   have hb := valN_var gDefs F c "dlogBase" dlogBase hv.hdb
   have hD := valN_var gDefs F c "D" D hv.hD
   have hc := valN_var gDefs F c "cl" cl hv.hcl
-  refine ⟨hb, valN_add _ _ _ _ _ _ _ hb (valN_mul _ _ _ _ _ 3 (D + 2) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ hD (valN_lit _ _ _ _))), valN_var _ _ _ _ _ hv.hcb, ?_, ?_⟩
-  · exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb)
-      (valN_mul _ _ _ _ _ (D - cl) (D + cl - 2) (valN_sub _ _ _ _ _ D cl hD hc hcl)
-        (valN_sub _ _ _ _ _ (D + cl) 2 (valN_add _ _ _ _ _ _ _ hD hc) (valN_lit _ _ _ _) h2))
-  · exact valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hmd)
-      (valN_pow _ _ _ _ _ 2 (D - cl) (valN_lit _ _ _ _) (valN_sub _ _ _ _ _ D cl hD hc hcl))
+  refine ⟨hb, evalF_add_nat _ _ _ _ _ _ _ hb (evalF_mul_nat _ _ _ _ _ 3 (D + 2) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ hD (evalF_lit_any _ _ _ _))), valN_var _ _ _ _ _ hv.hcb, ?_, ?_⟩
+  · exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hcb)
+      (evalF_mul_nat _ _ _ _ _ (D - cl) (D + cl - 2) (valN_sub _ _ _ _ _ D cl hD hc hcl)
+        (valN_sub _ _ _ _ _ (D + cl) 2 (evalF_add_nat _ _ _ _ _ _ _ hD hc) (evalF_lit_any _ _ _ _) h2))
+  · exact evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hmd)
+      (valN_pow _ _ _ _ _ 2 (D - cl) (evalF_lit_any _ _ _ _) (valN_sub _ _ _ _ _ D cl hD hc hcl))
 
 theorem layout_of_requires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb)
     (hr : SProp'.holds gDefs F c loopRow.requires) : Layout dim D cl modulus dlogBase cb := by
   have hD := valN_var gDefs F c "D" D hv.hD
   have hc := valN_var gDefs F c "cl" cl hv.hcl
-  have hcl2 : 2 ≤ cl := le_of_holds _ _ _ _ _ 2 cl (valN_lit _ _ _ _) hc hr.1
+  have hcl2 : 2 ≤ cl := le_of_holds _ _ _ _ _ 2 cl (evalF_lit_any _ _ _ _) hc hr.1
   have hclD : cl ≤ D := le_of_holds _ _ _ _ _ cl D hc hD hr.2.1
   obtain ⟨_, he, hcb, hce, _⟩ := ends_value F c dim D cl modulus dlogBase cb hv hclD (by omega)
   exact ⟨hcl2, hclD,
-    lt_of_holds _ _ _ _ _ 0 modulus (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hmd) hr.2.2.1,
+    lt_of_holds _ _ _ _ _ 0 modulus (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hmd) hr.2.2.1,
     lt_of_holds _ _ _ _ _ modulus (2 ^ cl) (valN_var _ _ _ _ _ hv.hmd)
-      (valN_pow _ _ _ _ _ 2 cl (valN_lit _ _ _ _) hc) hr.2.2.2.1,
+      (valN_pow _ _ _ _ _ 2 cl (evalF_lit_any _ _ _ _) hc) hr.2.2.2.1,
     le_of_holds _ _ _ _ _ _ _ hce (valN_var _ _ _ _ _ hv.hdim) hr.2.2.2.2.1,
     le_of_holds _ _ _ _ _ _ _ he hcb hr.2.2.2.2.2⟩
 
@@ -430,7 +430,7 @@ theorem family_vector (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   have hcl := h.clD; have h2 : 2 ≤ D + cl := by have := h.cl2; omega
   simp only [family]
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
+    (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
   simp only [indices, Finset.product_eq_sprod, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
@@ -441,10 +441,10 @@ theorem family_vector (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
   have hindex : SExpr.evalF gDefs F ((c.withVar "z" (z : ℂ)).withVar "x0" (x : ℂ)) ampIdx =
       (encode dim (z, x) : ℂ) := by
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv.hdim))
       · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   change SExpr.evalF gDefs F _ (.amp "α" ampIdx) • _ = _
@@ -468,20 +468,20 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     Band.wires gDefs F c (rail r) = strideWires (dlogBase + r) 3 (D + 2) := by
   have hb := valN_var gDefs F c "dlogBase" dlogBase hv.hdb
   have he : SExpr.evalF gDefs F c railEnd = ((dlogBase + 3 * (D + 2) : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ hb (valN_mul _ _ _ _ _ 3 (D + 2) (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ D 2 (valN_var _ _ _ _ _ hv.hD) (valN_lit _ _ _ _)))
+    evalF_add_nat _ _ _ _ _ _ _ hb (evalF_mul_nat _ _ _ _ _ 3 (D + 2) (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ D 2 (valN_var _ _ _ _ _ hv.hD) (evalF_lit_any _ _ _ _)))
   have hlo : SExpr.evalF gDefs F c (if r = 0 then .var "dlogBase" else
       .add (.var "dlogBase") (.lit r)) = ((dlogBase + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using hb
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ hb (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ hb (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((dlogBase + 3 * (D + 2) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using he
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ he (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (dlogBase + r) (dlogBase + 3 * (D + 2) + r) 3 hlo hhi
-    (valN_lit _ _ _ _) (by decide),
+    (evalF_lit_any _ _ _ _) (by decide),
     show dlogBase + 3 * (D + 2) + r - (dlogBase + r) + 3 - 1 = 3 * (D + 2) + 3 - 1 by omega,
     stride_cells (D + 2) 3 (by decide)]
 
@@ -505,7 +505,7 @@ theorem core_wires (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
         strideWires (dlogBase + 1) 3 (D + 2)) ++ strideWires (dlogBase + 2) 3 (D + 2)) ++
         strideWires (dlogBase + 3 * (D + 2)) 1 (cb - (dlogBase + 3 * (D + 2))) := by
   obtain ⟨hb, he, hc, _, _⟩ := ends_value F c dim D cl modulus dlogBase cb hv hcl h2
-  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (valN_lit _ _ _ _) hb
+  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs F c railEnd recStart (dlogBase + 3 * (D + 2)) cb he hc
   simp only [core, spect0, spectW, Writer.wires, rail_wires F c dim D cl modulus dlogBase cb hv,
     s0, s1, Nat.sub_zero, List.append_assoc]
@@ -555,7 +555,7 @@ theorem family_mem (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (w : Writer) (L : List Nat)
     (hL : ∀ a e : ℂ, Writer.wires gDefs F (ctxC c a e) w = L) (q : Nat) :
     q ∈ Ket.wires gDefs F c (family w) ↔ q ∈ L := by
-  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hv.hdim)
   simp only [family, Ket.wires, List.mem_flatMap]
   constructor
@@ -621,7 +621,7 @@ theorem input_basis (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   have hR0 := rail_wires F c dim D cl modulus dlogBase cb hv 0
   have hR1 := rail_wires F c dim D cl modulus dlogBase cb hv 1
   have hR2 := rail_wires F c dim D cl modulus dlogBase cb hv 2
-  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (valN_lit _ _ _ _) hb
+  have s0 := wires_range_q gDefs F c (.lit 0) (.var "dlogBase") 0 dlogBase (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs F c railEnd recStart (dlogBase + 3 * (D + 2)) cb he hc
   have sr := wires_range_q gDefs F c recStart recEnd cb (cb + (D - cl) * (D + cl - 2)) hc hce
   have st := wires_range_q gDefs F c recEnd (.var "dim") (cb + (D - cl) * (D + cl - 2)) dim hce
@@ -673,7 +673,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   have hR1 := rail_wires (fuel F D cl) c dim D cl modulus dlogBase cb hv 1
   have hR2 := rail_wires (fuel F D cl) c dim D cl modulus dlogBase cb hv 2
   have s0 := wires_range_q gDefs (fuel F D cl) c (.lit 0) (.var "dlogBase") 0 dlogBase
-    (valN_lit _ _ _ _) hb
+    (evalF_lit_any _ _ _ _) hb
   have s1 := wires_range_q gDefs (fuel F D cl) c railEnd recStart (dlogBase + 3 * (D + 2)) cb he
     hc
   have st := wires_range_q gDefs (fuel F D cl) c recEnd (.var "dim")
@@ -749,11 +749,11 @@ theorem step_requires_of_layout (F : Nat) (c : Ctx) (dim n cl modulus dlogBase c
   obtain ⟨_, he, hcb, hce, ht⟩ :=
     HoareLoop2StepCoherent.ends_value F c dim n cl modulus dlogBase cb hv
     (by have := h.width; omega) h.cl_le
-  exact ⟨holds_le _ _ _ _ _ 2 n (valN_lit _ _ _ _) hn h.width,
+  exact ⟨holds_le _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) hn h.width,
     holds_le _ _ _ _ _ cl n hcl hn h.cl_le,
     holds_lt _ _ _ _ _ modulus (2 ^ cl) (valN_var _ _ _ _ _ hv.hmd)
-      (valN_pow _ _ _ _ _ 2 cl (valN_lit _ _ _ _) hcl) h.md_lt,
-    holds_lt _ _ _ _ _ _ (2 ^ n) ht (valN_pow _ _ _ _ _ 2 n (valN_lit _ _ _ _) hn) h.thr_lt,
+      (valN_pow _ _ _ _ _ 2 cl (evalF_lit_any _ _ _ _) hcl) h.md_lt,
+    holds_lt _ _ _ _ _ _ (2 ^ n) ht (valN_pow _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) hn) h.thr_lt,
     holds_le _ _ _ _ _ _ _ he hcb h.records_after,
     holds_le _ _ _ _ _ _ _ hce (valN_var _ _ _ _ _ hv.hdim) h.records_fit⟩
 

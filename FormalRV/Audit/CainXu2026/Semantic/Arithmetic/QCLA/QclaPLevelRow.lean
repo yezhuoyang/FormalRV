@@ -95,7 +95,7 @@ theorem xWord_value (F : Nat) (cc : Ctx) (b hi lo : Nat) (Hi Lo : SExpr)
     (hhi : SExpr.evalF de F cc Hi = (hi : ℂ)) (hlo : SExpr.evalF de F cc Lo = (lo : ℂ)) :
     SExpr.evalF de F cc (xWord Hi Lo) = (sel b hi lo : ℂ) := by
   unfold xWord sel
-  exact valN_iteCmp_eq de F cc _ _ _ _ b 1 _ (valN_var _ _ _ _ _ hb) (valN_lit _ _ _ _)
+  exact valN_iteCmp_eq de F cc _ _ _ _ b 1 _ (valN_var _ _ _ _ _ hb) (evalF_lit_any _ _ _ _)
     (fun h => by rw [if_pos h]; exact hhi) (fun h => by rw [if_neg h]; exact hlo)
 
 theorem px_wires_P (Fc : Nat) (cc : Ctx) (qb st n : Nat) (hst : 0 < st)
@@ -106,8 +106,8 @@ theorem px_wires_P (Fc : Nat) (cc : Ctx) (qb st n : Nat) (hst : 0 < st)
     (.strided .q (.var "qb") ((SExpr.var "qb").add ((SExpr.var "st").mul (.var "n")))
       (.var "st")) = _
   rw [wires_strided_q de Fc cc _ _ _ qb (qb + st * n) st (valN_var _ _ _ _ _ hqb)
-        (valN_add _ _ _ _ _ qb (st * n) (valN_var _ _ _ _ _ hqb)
-          (valN_mul _ _ _ _ _ st n (valN_var _ _ _ _ _ hs) (valN_var _ _ _ _ _ hn)))
+        (evalF_add_nat _ _ _ _ _ qb (st * n) (valN_var _ _ _ _ _ hqb)
+          (evalF_mul_nat _ _ _ _ _ st n (valN_var _ _ _ _ _ hs) (valN_var _ _ _ _ _ hn)))
         (valN_var _ _ _ _ _ hs) hst,
     show qb + st * n - qb + st - 1 = st * n + st - 1 from by omega, stride_cells n st hst]
 
@@ -116,7 +116,7 @@ theorem px_wires_X (Fc : Nat) (cc : Ctx) (qx n : Nat)
     Band.wires de Fc cc xBand = strideWires qx 1 n := by
   show Band.wires de Fc cc (.range .q (.var "qx") ((SExpr.var "qx").add (.var "n"))) = _
   rw [wires_range_q de Fc cc _ _ qx (qx + n) (valN_var _ _ _ _ _ hqx)
-        (valN_add _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx) (valN_var _ _ _ _ _ hn)),
+        (evalF_add_nat _ _ _ _ _ qx n (valN_var _ _ _ _ _ hqx) (valN_var _ _ _ _ _ hn)),
     show qx + n - qx = n from by omega]
 
 /-! ## §4 One level, on a basis state whose `qx` band holds the tree word below it -/

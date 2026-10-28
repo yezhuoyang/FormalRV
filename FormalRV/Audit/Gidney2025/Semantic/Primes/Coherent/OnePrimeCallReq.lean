@@ -57,11 +57,11 @@ theorem lookup_keys (σ : List (String × SExpr)) (S : List String)
 
 /-- the value tree of a numeric clause: leaves off `S` read from `hv`, the rest from `hw` -/
 macro "valn " hv:term "," hw:term : tactic => `(tactic| repeat' (first
-  | exact valN_lit _ _ _ _
+  | exact evalF_lit_any _ _ _ _
   | exact valN_var _ _ _ _ _ ($hv _ (by decide))
   | exact valN_var _ _ _ _ _ ($hw _)
-  | apply valN_add
-  | apply valN_mul
+  | apply evalF_add_nat
+  | apply evalF_mul_nat
   | apply valN_sub
   | apply valN_pow
   | apply valN_fdiv
@@ -74,7 +74,7 @@ theorem offE_value (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat) (off :
     (hi : c.lookupVar "i" = (v "i" : ℂ)) (hp : c.lookupVar "primeStride" = (v "primeStride" : ℂ))
     (ho : c.lookupVar off = (v off : ℂ)) :
     SExpr.evalF de F c (offE off) = ((v "i" * v "primeStride" + v off : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi)
+  evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi)
     (valN_var _ _ _ _ _ hp)) (valN_var _ _ _ _ _ ho)
 
 /-! ### The first loop -/

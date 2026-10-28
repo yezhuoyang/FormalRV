@@ -36,7 +36,7 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Audit.PlacementOnSpecBands
 
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.BasisRail (valN_add valN_toN)
+open FormalRV.QParamSpec.BasisRail (valN_toN)
 
 /-! ## §1  The band shift. -/
 
@@ -70,11 +70,11 @@ theorem wires_shiftQ_range (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr)
     (Band.shiftQ off (.range Space.q lo hi)).wires de F c
       = ((Band.range Space.q lo hi).wires de F c).map (fun w => d + w) := by
   -- `SExpr.evalF` is compiled by well-founded recursion and does NOT reduce under `show`;
-  --   `valN_add` is the corpus's existing arm-lemma and is what works.
+  --   `evalF_add_nat` is the corpus's existing arm-lemma and is what works.
   have hl : SExpr.evalF de F c (off.add lo) = ((d + a : Nat) : ℂ) :=
-    valN_add de F c off lo d a hoff hlo
+    evalF_add_nat de F c off lo d a hoff hlo
   have hh : SExpr.evalF de F c (off.add hi) = ((d + b : Nat) : ℂ) :=
-    valN_add de F c off hi d b hoff hhi
+    evalF_add_nat de F c off hi d b hoff hhi
   show (List.range (toN (SExpr.evalF de F c (off.add hi))
         - toN (SExpr.evalF de F c (off.add lo)))).map
         (fun j => 0 + toN (SExpr.evalF de F c (off.add lo)) + j)

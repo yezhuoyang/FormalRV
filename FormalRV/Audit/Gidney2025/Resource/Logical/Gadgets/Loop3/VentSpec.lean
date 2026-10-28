@@ -184,7 +184,7 @@ theorem cliffPPTotal_app_value (F : Nat) (c : Ctx) (kE : SExpr) (kv : Nat)
       (evalF_mul_nat gDefs F c1 _ _ 5 (2 ^ kv - kv - 1) (evalF_lit_any _ _ _ _)
         (evalF_sub_nat gDefs F c1 _ _ (2 ^ kv - kv) 1 (by omega)
           (evalF_sub_nat gDefs F c1 _ _ (2 ^ kv) kv (by omega)
-            (evalF_pow_nat gDefs F c1 _ _ 2 kv (evalF_lit_any _ _ _ _)
+            (FormalRV.QParamSpec.BasisRail.valN_pow gDefs F c1 _ _ 2 kv (evalF_lit_any _ _ _ _)
               (by rw [evalF_var_any, hk1]))
             (by rw [evalF_var_any, hk1]))
           (evalF_lit_any _ _ _ _)))
@@ -236,8 +236,8 @@ theorem czParity_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
   have hlo : SExpr.evalF gDefs F c1 (SExpr.fdiv (.var "n") (.lit 2)) = ((nv / 2 : ℕ) : ℂ) :=
     evalF_fdiv_nat gDefs F c1 _ _ nv 2 (by rw [evalF_var_any, hn1]) (evalF_lit_any _ _ _ _)
   exact evalF_mul_nat gDefs F c1 _ _ (2 ^ (nv / 2)) (2 ^ (nv - nv / 2))
-    (evalF_pow_nat gDefs F c1 _ _ 2 (nv / 2) (evalF_lit_any _ _ _ _) hlo)
-    (evalF_pow_nat gDefs F c1 _ _ 2 (nv - nv / 2) (evalF_lit_any _ _ _ _)
+    (FormalRV.QParamSpec.BasisRail.valN_pow gDefs F c1 _ _ 2 (nv / 2) (evalF_lit_any _ _ _ _) hlo)
+    (FormalRV.QParamSpec.BasisRail.valN_pow gDefs F c1 _ _ 2 (nv - nv / 2) (evalF_lit_any _ _ _ _)
       (evalF_sub_nat gDefs F c1 _ _ nv (nv / 2) (Nat.div_le_self nv 2)
         (by rw [evalF_var_any, hn1]) hlo))
 
@@ -384,7 +384,7 @@ theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
   have ht2 : SExpr.evalF gDefs (F + 3) c1
       (SExpr.add (.var "tOff") (SExpr.pow (.lit 2) (.var "wW"))) = (((tv + 2 ^ wv : ℕ)) : ℂ) :=
     evalF_add_nat gDefs (F + 3) c1 _ _ tv (2 ^ wv) (by rw [evalF_var_any, ht1])
-      (evalF_pow_nat gDefs (F + 3) c1 _ _ 2 wv (evalF_lit_any _ _ _ _)
+      (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) c1 _ _ 2 wv (evalF_lit_any _ _ _ _)
         (by rw [evalF_var_any, hw1]))
   -- the two ℕ-monus lines, restated where they are produced
   -- `Eq.trans` + `Nat.cast_inj`, NOT `rw … ; congr 1 ; omega`: `14·(e+2) − 15` and `14·e + 13`

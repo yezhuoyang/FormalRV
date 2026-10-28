@@ -352,7 +352,7 @@ theorem irPc_value (F : Nat) :
 
 theorem irN_value (F : Nat) :
     SExpr.evalF newDefs (F + 2) cc irN = ((((bits + gSep - 1) / gSep - 1) * cm : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (irPc_value h hg hb F) (valN_lit _ _ _ _)
+  evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (irPc_value h hg hb F) (evalF_lit_any _ _ _ _)
     (pc_bounds hg hb).2.2) (valN_var _ _ _ _ _ h.cm)
 
 theorem irP_value (F : Nat) {z : Nat} (hz : cc.lookupVar "z" = (z : ℂ)) :
@@ -364,16 +364,16 @@ theorem irP_value (F : Nat) {z : Nat} (hz : cc.lookupVar "z" = (z : ℂ)) :
   exact setReg_value newDefs new_setReg_lookup (F + 3) cc _ _ _ _ _ add (bits + cm + 1) 0
     (setReg_value newDefs new_setReg_lookup (F + 2) cc _ _ _ _ z (reg + bits + cm) _ 0
       (valN_var _ _ _ _ _ hz)
-      (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.reg)
+      (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.reg)
         (valN_var _ _ _ _ _ h.bits)) (valN_var _ _ _ _ _ h.cm))
-      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
-        (irPc_value h hg hb F) (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.gSep)
+      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
+        (irPc_value h hg hb F) (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.gSep)
           (valN_var _ _ _ _ _ h.cm))) (valN_var _ _ _ _ _ h.bits) (by omega))
         (valN_var _ _ _ _ _ h.cm) (by omega))
-      (valN_lit _ _ _ _))
-    (valN_var _ _ _ _ _ h.add) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ h.bits) (valN_var _ _ _ _ _ h.cm)) (valN_lit _ _ _ _))
-    (valN_lit _ _ _ _)
+      (evalF_lit_any _ _ _ _))
+    (valN_var _ _ _ _ _ h.add) (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ h.bits) (valN_var _ _ _ _ _ h.cm)) (evalF_lit_any _ _ _ _))
+    (evalF_lit_any _ _ _ _)
 
 theorem irE_value (F : Nat) {z t : Nat} (hz : cc.lookupVar "z" = (z : ℂ))
     (ht : cc.lookupVar "cc" = (t : ℂ)) :
@@ -384,14 +384,14 @@ theorem irE_value (F : Nat) {z t : Nat} (hz : cc.lookupVar "z" = (z : ℂ))
   rw [rwPart_top hpb.2.2]
   exact setReg_value newDefs new_setReg_lookup (F + 9) cc _ _ _ _ _ reg _ _
     (irP_value h hg hb (F + 5) hz) (valN_var _ _ _ _ _ h.reg)
-    (valN_mul _ _ _ _ _ _ _ (irPc_value h hg hb (F + 7)) (valN_add _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (irPc_value h hg hb (F + 7)) (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ h.gSep) (valN_var _ _ _ _ _ h.cm)))
     (rwEnc_value newDefs new_rwEnc_lookup new_rwPiece_lookup new_rwUpper_lookup new_rwDigit_lookup
       new_pieceCount_lookup new_ceilDiv_lookup (F + 1) cc _ _ _ _ _ bits gSep cm _ t hg
       (valN_var _ _ _ _ _ h.bits) (valN_var _ _ _ _ _ h.gSep) (valN_var _ _ _ _ _ h.cm)
       (getReg_value newDefs new_getReg_lookup (F + 7) cc _ _ _ z reg (bits + cm)
         (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ h.reg)
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.bits) (valN_var _ _ _ _ _ h.cm)))
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.bits) (valN_var _ _ _ _ _ h.cm)))
       (valN_var _ _ _ _ _ ht))
 
 end IrValues
@@ -405,15 +405,15 @@ theorem ir_geom (F : Nat) (c : Ctx) {dim bits cm gSep reg add : Nat}
     valN_var newDefs (F + 2) c s x hs
   have vc := v _ _ h.cm
   have vg := v _ _ h.gSep
-  have hcm := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc h1
+  have hcm := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc h1
   have hcg := lt_of_holds _ _ _ _ _ _ _ vc vg h2
-  have hbp := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ h.bits) h3
+  have hbp := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ h.bits) h3
   have vpc := irPc_value h (by omega) hbp F
   exact ⟨hcm, hcg, hbp,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ h.reg)
-      (valN_mul _ _ _ _ _ _ _ vpc (valN_add _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (valN_lit _ _ _ _))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.reg)
+      (evalF_mul_nat _ _ _ _ _ _ _ vpc (evalF_add_nat _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) h4,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (evalF_lit_any _ _ _ _))
       (v _ _ (hc.get "dim" dim)) h5⟩
 
 theorem ir_req (F : Nat) (c : Ctx) {dim bits cm gSep reg add : Nat}
@@ -425,12 +425,12 @@ theorem ir_req (F : Nat) (c : Ctx) {dim bits cm gSep reg add : Nat}
   have vc := v _ _ h.cm
   have vg := v _ _ h.gSep
   have vpc := irPc_value h (by have := G.hcm; have := G.hcg; omega) G.hb F
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vc G.hcm, holds_lt _ _ _ _ _ _ _ vc vg G.hcg,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ h.bits) G.hb,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ h.reg)
-      (valN_mul _ _ _ _ _ _ _ vpc (valN_add _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) G.hreg,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (valN_lit _ _ _ _))
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vc G.hcm, holds_lt _ _ _ _ _ _ _ vc vg G.hcg,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ h.bits) G.hb,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.reg)
+      (evalF_mul_nat _ _ _ _ _ _ _ vpc (evalF_add_nat _ _ _ _ _ _ _ vg vc))) (v _ _ h.add) G.hreg,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ h.add) (v _ _ h.bits)) vc) (evalF_lit_any _ _ _ _))
       (v _ _ (hc.get "dim" dim)) G.hfit⟩
 
 /-- the output column of the row -/

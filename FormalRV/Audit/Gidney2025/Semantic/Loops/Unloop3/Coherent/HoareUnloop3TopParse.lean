@@ -43,19 +43,19 @@ theorem relE_value :
     SExpr.evalF l3Defs fl ck HoareUnloop3StepCells.relE = ((2 * relW v : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (v s) (hw s)
   have h1 : v "w3" < 2 ^ v "w3" := Nat.lt_two_pow_self
-  exact valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_sub _ _ _ _ _ _ _
-    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")) (vv "w3") h1.le)
-    (valN_lit _ _ _ 1) (by omega))
+  exact evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (valN_sub _ _ _ _ _ _ _
+    (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")) (vv "w3") h1.le)
+    (evalF_lit_any _ _ _ 1) (by omega))
 
 theorem topEndE_value (ha : 2 ≤ v "W3a") (htop0 : CWFN v + L4WN v ≤ v "cb") :
     SExpr.evalF l3Defs fl ck topEndE = ((v "cb" + topW v : Nat) : ℂ) := by
   have e : v "cb" + topW v = v "cb" + allW v + 2 * v "ell" + 2 + 2 * relW v := by
     unfold topW; ring
   rw [e]
-  exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "cb")) (allE_value ck v hw ha htop0 fl))
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_var _ _ _ _ _ (hw "ell"))))
-    (valN_lit _ _ _ 2)) (relE_value fl ck v hw)
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "cb")) (allE_value ck v hw ha htop0 fl))
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (valN_var _ _ _ _ _ (hw "ell"))))
+    (evalF_lit_any _ _ _ 2)) (relE_value fl ck v hw)
 
 end vals
 
@@ -88,13 +88,13 @@ theorem py_value (G : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupV
   have vd (f : Nat) : SExpr.evalF gDefs f cc (.var "dlog") = (v "dlog" : ℂ) := by
     simp [cc, evalF_var_any, Ctx.lookupVar]
   have vU (f : Nat) : SExpr.evalF gDefs f cc ((SExpr.var "WA").sub (.lit 2)) =
-      ((v "W3a" - 2 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _ (vA f) (valN_lit _ _ _ 2) ha
+      ((v "W3a" - 2 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _ (vA f) (evalF_lit_any _ _ _ 2) ha
   have vlo (f : Nat) : SExpr.evalF gDefs f cc
       ((SExpr.var "dlog").mod ((SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "wW")))) =
       ((v "dlog" % 2 ^ (2 * v "w3") : Nat) : ℂ) :=
     valN_mod _ _ _ _ _ _ _ (vd f)
-      (valN_pow _ _ _ _ _ 2 (2 * v "w3") (valN_lit _ _ _ _)
-        (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vw f))) (Nat.two_pow_pos _)
+      (valN_pow _ _ _ _ _ 2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vw f))) (Nat.two_pow_pos _)
   have hinit := lookup3c_app_value (H + 2 * (v "W3a" - 2) + v "W3b" + 4) cc _ _ (v "i")
     (v "dlog" % 2 ^ (2 * v "w3")) (vi _) (vlo _) T hT hp1
   have hout := outer_app_value (v "W3a" - 2) (H + 3) cc ((SExpr.var "WA").sub (.lit 2))

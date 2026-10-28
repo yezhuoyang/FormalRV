@@ -147,16 +147,16 @@ theorem mpfPhaseBody_value (de : DefEnv)
   refine (evalF_sum_nat de (F + 1) c "mL" _ _ (2 ^ kL)
     (fun i ↦ ∑ j ∈ Finset.range (2 ^ kH),
       bitN (tb (tOff + i)) j * bitN z (ppLow + i) * bitN z (ppHigh + j))
-    (by rw [valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.kL)];
-        exact toN_cast _)
+    (by rw [valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.kL)];
+        exact toN_natCast _)
     (fun i _ ↦ ?_)).trans rfl
   have hi := h.bind "mL" (by decide) (i : ℂ)
   have hzi : (c.withVar "mL" (i : ℂ)).lookupVar "z" = (z : ℂ) := lk_ne _ (by decide) hz
   have hmL : (c.withVar "mL" (i : ℂ)).lookupVar "mL" = (i : ℂ) := lookupVar_withVar_shadows _ _ _
   refine (evalF_sum_nat de (F + 1) _ "mH" _ _ (2 ^ kH)
     (fun j ↦ bitN (tb (tOff + i)) j * bitN z (ppLow + i) * bitN z (ppHigh + j))
-    (by rw [valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi.kH)];
-        exact toN_cast _)
+    (by rw [valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hi.kH)];
+        exact toN_natCast _)
     (fun j _ ↦ ?_)).trans rfl
   have hj := hi.bind "mH" (by decide) (j : ℂ)
   have hzj : ((c.withVar "mL" (i : ℂ)).withVar "mH" (j : ℂ)).lookupVar "z" = (z : ℂ) :=
@@ -167,16 +167,16 @@ theorem mpfPhaseBody_value (de : DefEnv)
     lookupVar_withVar_shadows _ _ _
   have hT : SExpr.evalF de F ((c.withVar "mL" (i : ℂ)).withVar "mH" (j : ℂ))
       (SExpr.idx "Tbar" ((SExpr.var "tOff").add (.var "mL"))) = ((tb (tOff + i) : Nat) : ℂ) := by
-    rw [evalF_idx_any, valN_toN (valN_add de F _ _ _ tOff i
+    rw [evalF_idx_any, valN_toN (evalF_add_nat de F _ _ _ tOff i
       (valN_var _ _ _ _ _ hj.off) (valN_var _ _ _ _ _ hmLj))]
     exact hj.arr (tOff + i)
-  exact valN_mul _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen de hbit F _ _ _ (tb (tOff + i)) j hT (valN_var _ _ _ _ _ hmH))
       (bit_value_gen de hbit F _ _ _ z (ppLow + i) (valN_var _ _ _ _ _ hzj)
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hj.lo) (valN_var _ _ _ _ _ hmLj))))
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hj.lo) (valN_var _ _ _ _ _ hmLj))))
     (bit_value_gen de hbit F _ _ _ z (ppHigh + j) (valN_var _ _ _ _ _ hzj)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hj.hi) (valN_var _ _ _ _ _ hmH)))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hj.hi) (valN_var _ _ _ _ _ hmH)))
 
 def mpfS : SExpr :=
   (SExpr.neg (.lit 1)).pow (.app "maskedPhase" [.var "kL", .var "kH", .var "ppLow",
@@ -229,11 +229,11 @@ theorem mpf_geomOf (b : SpecBlock) (hb : b.requires = mpfReq) (de : DefEnv) (F :
     ppLow + 2 ^ kL ≤ ppHigh ∧ ppHigh + 2 ^ kH ≤ dim := by
   rw [hb] at hr
   exact ⟨le_of_holds _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
-      (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
+      (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh)) hr.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
-      (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
+      (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) hr.2⟩
 
 /-- the requires, from the geometry -/
@@ -242,11 +242,11 @@ theorem mpf_reqOf (b : SpecBlock) (hb : b.requires = mpfReq) (de : DefEnv) (F : 
     (hsep : ppLow + 2 ^ kL ≤ ppHigh) (hdim : ppHigh + 2 ^ kH ≤ dim) :
     SProp'.holds de F c b.requires := by
   rw [hb]
-  exact ⟨holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
-      (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
+  exact ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" ppLow))
+      (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh)) hsep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
-      (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ppHigh))
+      (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) hdim⟩
 
 /-- the output column of a phase row whose phase evaluates to the grid's sign -/
@@ -424,7 +424,7 @@ theorem parityPhase_valueD (de : DefEnv)
     ("z", (z : ℂ))] ++ c.vars }
   refine (evalF_sum_nat de (G + 2) c' "i" (.var "W") _ W
     (fun i ↦ bitN r i * mpfCount kL kH pl ph (tripOff W kL tv i) tb z)
-    (by rw [evalF_var_any]; exact toN_cast W) (fun i _ ↦ ?_)).trans rfl
+    (by rw [evalF_var_any]; exact toN_natCast W) (fun i _ ↦ ?_)).trans rfl
   have vr : ∀ (s : String) (x : Nat), (c'.withVar "i" (i : ℂ)).lookupVar s = (x : ℂ) → ∀ fu,
       SExpr.evalF de fu (c'.withVar "i" (i : ℂ)) (.var s) = (x : ℂ) :=
     fun s x h fu ↦ valN_var _ _ _ _ _ h
@@ -435,15 +435,15 @@ theorem parityPhase_valueD (de : DefEnv)
   have hkL := hv "kL" kL rfl (by decide)
   have hW := hv "W" W rfl (by decide)
   have harr' : ∀ j, (c'.withVar "i" (i : ℂ)).lookupArr "Tbar" j = ((tb j : Nat) : ℂ) := harr
-  exact valN_mul _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
     (bit_value_gen de hbit (G + 1) _ _ _ r i (hv "r" r rfl (by decide) _) (hi _))
     (maskedPhase_valueD de hmp hbit G _ _ _ _ _ _ _ kL kH pl ph (tripOff W kL tv i) z tb harr'
       (hkL _) (hv "kH" kH rfl (by decide) _) (hv "ppLow" pl rfl (by decide) _)
       (hv "ppHigh" ph rfl (by decide) _)
-      (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (hv "tOff" tv rfl (by decide) _)
-          (valN_mul _ _ _ _ _ _ _ (hW _) (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (hkL _))))
-        (valN_mul _ _ _ _ _ _ _ (hi _) (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (hkL _))))
+      (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (hv "tOff" tv rfl (by decide) _)
+          (evalF_mul_nat _ _ _ _ _ _ _ (hW _) (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
+        (evalF_mul_nat _ _ _ _ _ _ _ (hi _) (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (hkL _))))
       (hv "z" z rfl (by decide) _))
 
 theorem new_parityPhase_lookup : newDefs.find? (fun p => p.1 == "parityPhase") =
@@ -524,26 +524,26 @@ theorem mpp_geom (F : Nat) (c : Ctx) {dim W kL kH pl ph tv cb : Nat}
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb))
     (hr : SProp'.holds newDefs F c newMPP.requires) :
     pl + 2 ^ kL ≤ ph ∧ ph + 2 ^ kH ≤ cb ∧ cb + W ≤ dim :=
-  ⟨le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" pl))
-      (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
+  ⟨le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" pl))
+      (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ph)) hr.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ph))
-      (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ph))
+      (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "cb" cb)) hr.2.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb))
       (valN_var _ _ _ _ _ (hc.get "W" W))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) hr.2.2⟩
 
 /-- the requires, from the geometry -/
 theorem mpp_req (F : Nat) (c : Ctx) {dim W kL kH pl ph tv cb : Nat}
     (hc : Binds c (mppBinds dim W kL kH pl ph tv cb)) (hlh : pl + 2 ^ kL ≤ ph)
     (hhc : ph + 2 ^ kH ≤ cb) (hcd : cb + W ≤ dim) : SProp'.holds newDefs F c newMPP.requires :=
-  ⟨holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" pl))
-      (valN_pow _ _ _ _ _ 2 kL (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
+  ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppLow" pl))
+      (valN_pow _ _ _ _ _ 2 kL (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kL" kL))))
       (valN_var _ _ _ _ _ (hc.get "ppHigh" ph)) hlh,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ph))
-      (valN_pow _ _ _ _ _ 2 kH (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppHigh" ph))
+      (valN_pow _ _ _ _ _ 2 kH (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "kH" kH))))
       (valN_var _ _ _ _ _ (hc.get "cb" cb)) hhc,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb))
       (valN_var _ _ _ _ _ (hc.get "W" W))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) hcd⟩
 
 /-- the output column at one record band -/
@@ -601,7 +601,7 @@ theorem mpp_rowAction (F dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : 
   have hcr' : Binds (c.withVar "r" (r : ℂ)) (mppBinds dim W kL kH pl ph tv cb) :=
     fun p hp ↦ hcr p (List.mem_cons_of_mem _ hp)
   have hW : toN (SExpr.evalF newDefs (F + 3) c ((SExpr.lit 2).pow (.var "W"))) = 2 ^ W :=
-    valN_toN (valN_pow _ _ _ _ _ 2 W (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "W" W)))
+    valN_toN (valN_pow _ _ _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "W" W)))
   exact pairAction_of_blockR mppA newDefs (F + 3) dim _ C mppE _ _ _ mppA_binders mpp_assumes
     mpp_ensures (hcr.get "dim" dim)
     (fun g _ z ↦ mppE_value F _ (hcr.word (by simp) g z) (wordVar _ g z))

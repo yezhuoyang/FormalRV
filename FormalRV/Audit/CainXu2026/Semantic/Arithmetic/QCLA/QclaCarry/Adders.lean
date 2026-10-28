@@ -217,7 +217,7 @@ theorem cx_maj3_value (F : Nat) (c : Ctx) (A B Z : SExpr) (a b z : Bool)
   rw [show maj3B a b z = xor z (xor a z && xor b z) from rfl, ← boolN_xor, ← boolN_mul,
     ← boolN_xor, ← boolN_xor]
   exact valN_xor _ _ _ _ _ _ _ hz'
-    (valN_mul _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hu' hz')
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hu' hz')
       (valN_xor _ _ _ _ _ _ _ hv' hz'))
 
 /-- THE UNFOLD WITH THE VARS LIST WRITTEN OUT.  `evalF_app_any` carries them as
@@ -255,7 +255,7 @@ theorem cx_carryAt_value (uv vv : Nat) :
                                         ("v", SExpr.evalF cxDefs F c Ve),
                                         ("cin", ((0 : Nat) : ℂ))] ++ c.vars } with hc'
       refine valN_iteCmp_eq cxDefs F c' _ _ _ _ 0 0 (boolN (carryAtB uv vv 0))
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro _
         rw [show carryAtB uv vv 0 = false from rfl, boolN]
         exact valN_var _ _ _ _ _ rfl
@@ -280,7 +280,7 @@ theorem cx_carryAt_value (uv vv : Nat) :
           = ((K : Nat) : ℂ) := by
         intro f
         have h := valN_sub cxDefs f c' (.var "k") (.lit 1) (K + 1) 1 (hvk f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hrec : SExpr.evalF cxDefs (F + (2 * K + 1)) c'
           (SExpr.app "carryAt"
@@ -298,7 +298,7 @@ theorem cx_carryAt_value (uv vv : Nat) :
         rw [show F + (2 * K + 1) = (F + 2 * K) + 1 from by omega]
         exact bit_value_gen cxDefs cx_bit_lookup (F + 2 * K) c' _ _ uv K (hvu _) (hpred _)
       refine valN_iteCmp_eq cxDefs (F + (2 * K + 2)) c' _ _ _ _ (K + 1) 0
-        (boolN (carryAtB uv vv (K + 1))) (hvk _) (valN_lit _ _ _ _) ?_ ?_
+        (boolN (carryAtB uv vv (K + 1))) (hvk _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         rw [carryAtB_succ, show F + (2 * K + 2) = (F + (2 * K + 1)) + 1 from by omega]
@@ -333,21 +333,21 @@ theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
                                     ("v", ((vv : Nat) : ℂ))] ++ c.vars } with hc'
   have hbd : SExpr.evalF cxDefs (F + (2 * n + 1)) c' ((SExpr.var "n").add (.lit 1))
       = ((n + 1 : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ n 1 (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+    evalF_add_nat _ _ _ _ _ n 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
   refine Eq.trans (valN_sum cxDefs (F + (2 * n + 1)) c' "j" _ _ (n + 1)
     (fun j => boolN (carryAtB uv vv j) * 2 ^ j) hbd (fun j hj => ?_)) ?_
   · -- `carryAt j` gets fuel `(F + 2n − 2j) + (2j + 1) = F + 2n + 1`, which is why the budget
     --   had to be stated as a SUM: each trip spends a different split of the same total.
     have hsplit : F + (2 * n + 1) = (F + 2 * n - 2 * j) + (2 * j + 1) := by omega
     have hfix : F + 2 * n - 2 * j + 2 * j = F + 2 * n := by omega
-    refine valN_mul _ _ _ _ _ _ _ ?_
-      (valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl))
+    refine evalF_mul_nat _ _ _ _ _ _ _ ?_
+      (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
     rw [hsplit]
     refine cx_carryAt_value uv vv j (F + 2 * n - 2 * j) _ _ _ _ _ ?_ ?_ ?_ ?_
     · rw [hfix]; exact valN_var _ _ _ _ _ rfl
     · rw [hfix]; exact valN_var _ _ _ _ _ rfl
     · rw [hfix]; exact valN_var _ _ _ _ _ rfl
-    · rw [hfix]; exact valN_lit _ _ _ _
+    · rw [hfix]; exact evalF_lit_any _ _ _ _
   · rw [bitWord_eq_foldl]
 
 /-! ## §34 `qclaCompute`'s ROW

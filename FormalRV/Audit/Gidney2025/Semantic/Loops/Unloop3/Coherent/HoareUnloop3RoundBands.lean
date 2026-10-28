@@ -93,43 +93,43 @@ theorem lkwE_value : SExpr.evalF l3Defs fl ck lkwE = ((lkN w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   have hp := pw_facts w
   exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _
-    (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")))
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")) (by omega)) (valN_lit _ _ _ 1)
+    (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")))
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")) (by omega)) (evalF_lit_any _ _ _ 1)
     (by omega)
 
 theorem swE_value : SExpr.evalF l3Defs fl ck swE = ((swN w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   have hp := pw_facts w
-  exact valN_add _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _
-    (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")))
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w3")) (by omega))
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (vv "ell"))
+  exact evalF_add_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _
+    (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")))
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w3")) (by omega))
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vv "ell"))
 
 theorem cwfE_value (ha : 2 ≤ w "W3a") : SExpr.evalF l3Defs fl ck cwfE = ((CWFN w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
-  exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (lkwE_value fl ck w hw) (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a")
-      (valN_lit _ _ _ 2) ha) (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (vv "W3b") (swE_value fl ck w hw)) (vv "ell"))
-        (valN_lit _ _ _ 1)))) (vv "ell")) (valN_lit _ _ _ 1)
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (lkwE_value fl ck w hw) (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "W3a")
+      (evalF_lit_any _ _ _ 2) ha) (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (swE_value fl ck w hw)) (vv "ell"))
+        (evalF_lit_any _ _ _ 1)))) (vv "ell")) (evalF_lit_any _ _ _ 1)
 
 theorem l4wE_value : SExpr.evalF l3Defs fl ck l4wE = ((L4WN w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   have h1 : w "w4" ≤ 2 ^ w "w4" := (Nat.lt_two_pow_self).le
   have h2 : w "w4" / 2 < 2 ^ (w "w4" / 2) := Nat.lt_two_pow_self
   have h3 : w "w4" - w "w4" / 2 < 2 ^ (w "w4" - w "w4" / 2) := Nat.lt_two_pow_self
-  have hhalf := valN_fdiv l3Defs fl ck _ _ _ _ (vv "w4") (valN_lit _ _ _ 2) (by norm_num)
-  exact valN_mul _ _ _ _ _ _ _ (vv "W4") (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
-      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (vv "w4")) (vv "w4")
-        h1)) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 5) (vv "f")))
-      (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hhalf))
-      (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ 2) (valN_sub _ _ _ _ _ _ _ (vv "w4") hhalf
+  have hhalf := valN_fdiv l3Defs fl ck _ _ _ _ (vv "w4") (evalF_lit_any _ _ _ 2) (by norm_num)
+  exact evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (vv "w4")) (vv "w4")
+        h1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 5) (vv "f")))
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hhalf))
+      (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (valN_sub _ _ _ _ _ _ _ (vv "w4") hhalf
         (Nat.div_le_self _ _)))) (vv "w4") (by omega))
 
 theorem bw2E_value : SExpr.evalF l3Defs fl ck bw2E =
     ((2 * w "W3b" * bandWidth w : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+  evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
     (valN_var _ _ _ _ _ (hw "W3b"))) (widthE_l3 fl ck w hw)
 
 theorem cbFE_value (ha : 2 ≤ w "W3a")
@@ -137,7 +137,7 @@ theorem cbFE_value (ha : 2 ≤ w "W3a")
     SExpr.evalF l3Defs fl ck cbFE = ((cbFN w : Nat) : ℂ) := by
   have vv (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
   exact valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv "cb")
-    (valN_mul _ _ _ _ _ _ _ (vv "u2") (bw2E_value fl ck w hw)) (by omega))
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "u2") (bw2E_value fl ck w hw)) (by omega))
     (cwfE_value fl ck w hw ha) (by omega)) (l4wE_value fl ck w hw) (by omega)
 
 end vals
@@ -154,7 +154,7 @@ theorem strided3 (fl : Nat) (lo hi : SExpr) (a n : Nat)
     (hlo : SExpr.evalF l3Defs fl ck lo = (a : ℂ))
     (hhi : SExpr.evalF l3Defs fl ck hi = ((a + 3 * n : Nat) : ℂ)) :
     (Band.strided .q lo hi (.lit 3)).wires l3Defs fl ck = strideWires a 3 n := by
-  rw [wires_strided_q _ _ _ _ _ _ a (a + 3 * n) 3 hlo hhi (valN_lit _ _ _ 3) (by decide),
+  rw [wires_strided_q _ _ _ _ _ _ a (a + 3 * n) 3 hlo hhi (evalF_lit_any _ _ _ 3) (by decide),
     show a + 3 * n - a + 3 - 1 = 3 * n + 3 - 1 by omega, stride_cells _ _ (by decide)]
 
 /-- Every new band of the round's `assumes` and `ensures`, at fuel `F + 1`. -/
@@ -169,39 +169,39 @@ theorem rd_bands :
     roundBand.wires l3Defs (F + 1) ck = strideWires (w "cb") 1 (2 * w "W3b" * bandWidth w) ∧
     recMapBand.wires l3Defs (F + 1) ck = recWires w := by
   have vv (fl : Nat) (s : String) := valN_var l3Defs fl ck s (w s) (hw s)
-  have lit (fl n : Nat) := valN_lit l3Defs fl ck n
+  have lit (fl n : Nat) := evalF_lit_any l3Defs fl ck n
   have hbw := bw2E_value (F + 1) ck w hw
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (w "dim") (lit _ 0) (vv _ "dim")
   · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (w "cb") (lit _ 0) (vv _ "cb")
-  · exact wires_range_q l3Defs (F + 1) ck _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "cb") hbw)
+  · exact wires_range_q l3Defs (F + 1) ck _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb") hbw)
       (vv _ "dim")
-  · apply strided3 ck w hw ha htop (F + 1) _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "dlogBase")
+  · apply strided3 ck w hw ha htop (F + 1) _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "dlogBase")
       (lit _ 1))
     rw [show w "dlogBase" + 1 + 3 * (w "W3a" * w "w3") =
       w "dlogBase" + 3 * (w "W3a" * w "w3") + 1 by ring]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "dlogBase")
-      (valN_mul _ _ _ _ _ _ _ (lit _ 3) (valN_mul _ _ _ _ _ _ _ (vv _ "W3a") (vv _ "w3"))))
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "dlogBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W3a") (vv _ "w3"))))
       (lit _ 1)
   · have hrw : SExpr.evalF l3Defs (F + 1) ck resWE = ((RWn w : Nat) : ℂ) := by
       have := l3ResW_app_value F ck (.var "W3b") (.var "w3") (.var "ell") (w "W3b") (w "w3")
         (w "ell") (vv _ "W3b") (vv _ "w3") (vv _ "ell")
       unfold resWE; rw [this]; rfl
-    apply strided3 ck w hw ha htop (F + 1) _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "resBase")
+    apply strided3 ck w hw ha htop (F + 1) _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "resBase")
       (lit _ 1))
     rw [show w "resBase" + 1 + 3 * RWn w = w "resBase" + 3 * RWn w + 1 by ring]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "resBase")
-      (valN_mul _ _ _ _ _ _ _ (lit _ 3) hrw)) (lit _ 1)
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "resBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) hrw)) (lit _ 1)
   · have := wires_range_q l3Defs (F + 1) ck _ _ _ _ (vv _ "cb")
-      (valN_add _ _ _ _ _ _ _ (vv _ "cb") hbw)
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb") hbw)
     rw [show w "cb" + 2 * w "W3b" * bandWidth w - w "cb" = 2 * w "W3b" * bandWidth w by omega]
       at this
     exact this
   · unfold recMapBand recWires
     simp only [Band.wires]
     have hn : SExpr.evalF l3Defs (F + 1) ck recNE = ((recNN w : Nat) : ℂ) :=
-      valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (lit _ 2) ha)
-        (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell")) (lit _ 1))
+      evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (lit _ 2) ha)
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell")) (lit _ 1))
     rw [valN_toN hn]
     have hsp : ((Space.q == Space.c) = false) := by decide
     simp only [hsp, Bool.false_eq_true, if_false, zero_add]

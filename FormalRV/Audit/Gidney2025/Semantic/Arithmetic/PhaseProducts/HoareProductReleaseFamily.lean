@@ -36,7 +36,7 @@ theorem record_wires (F : Nat) (c : Ctx) (v : String → Nat)
   simpa only [Nat.add_sub_cancel_left] using wires_range_q gDefsHere F c
     (.var "cb") ((SExpr.var "cb").add recordWidth)
     (v "cb") (v "cb" + (2 ^ v "k" - v "k" - 1)) hcb
-    (valN_add _ _ _ _ _ _ _ hcb (width_value F c (v "k") (hv "k")))
+    (evalF_add_nat _ _ _ _ _ _ _ hcb (width_value F c (v "k") (hv "k")))
 
 theorem input_basis (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -110,8 +110,8 @@ theorem prefix_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
     SExpr.evalF gDefsHere F c prefixExpr = (keepBase v : ℂ) := by
   have va (n : String) := valN_var gDefsHere F c n (v n) (hv n)
-  exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (va "ppBase")
-    (valN_pow _ _ _ _ _ 2 (v "k") (valN_lit _ _ _ _) (va "k"))) (va "keep")
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (va "ppBase")
+    (valN_pow _ _ _ _ _ 2 (v "k") (evalF_lit_any _ _ _ _) (va "k"))) (va "keep")
 
 def spectator : Writer :=
   (Writer.ketE (.var "z") (.range .q (.lit 0) prefixExpr)).tensor
@@ -135,7 +135,7 @@ noncomputable def member (v : String → Nat) (p : Index) : Index :=
 theorem end_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
     SExpr.evalF gDefsHere F c recordEnd = (endRecord v : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")) (width_value F c _ (hv "k"))
+  evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cb")) (width_value F c _ (hv "k"))
 
 theorem spect_outside (v : String → Nat) (z q : Nat) (hq : q < v "dim")
     (hkeep : keepBase v ≤ v "cb") (hout : q < keepBase v ∨ endRecord v ≤ q) :
@@ -166,7 +166,7 @@ theorem spectator_basis (F : Nat) (c : Ctx) (v : String → Nat)
   have va (n : String) := valN_var gDefsHere F c n (v n) (hv n)
   have he := end_value F c v hv
   have hLo := wires_range_q gDefsHere F c (.lit 0) prefixExpr 0 (keepBase v)
-    (valN_lit _ _ _ _) (prefix_value F c v hv)
+    (evalF_lit_any _ _ _ _) (prefix_value F c v hv)
   have hHi := wires_range_q gDefsHere F c recordEnd (.var "dim")
     (endRecord v) (v "dim") he (va "dim")
   have hsh := valN_shr gDefsHere F c (.var "z") recordEnd (v "z") (endRecord v) (va "z") he

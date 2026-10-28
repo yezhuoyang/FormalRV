@@ -163,7 +163,7 @@ theorem cw_geom (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     (hr : SProp'.holds newDefs (F + 1) c newCW.requires) : CWGeom dim w yBase j addrBase := by
   obtain ⟨h1, hdisj, hsrc, htgt⟩ := hr
   have vw := valN_var newDefs (F + 1) c _ _ (hc.get "w" w)
-  refine ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vw h1, fun i hi i2 hi2 ↦ ?_, ?_, ?_⟩
+  refine ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vw h1, fun i hi i2 hi2 ↦ ?_, ?_, ?_⟩
   · have hci := hc.bind "i" (by simp) (i : ℂ)
     have e := hdisj i (by rw [valN_toN vw]; exact hi) i2
       (by rw [valN_toN (valN_var _ _ _ _ _ (hci.get "w" w))]; exact hi2)
@@ -198,7 +198,7 @@ theorem cw_req (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     (hc : Binds c (cwBinds dim w yBase j addrBase)) (G : CWGeom dim w yBase j addrBase) :
     SProp'.holds newDefs (F + 1) c newCW.requires := by
   have vw := valN_var newDefs (F + 1) c _ _ (hc.get "w" w)
-  refine ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vw G.hw, fun i hi i2 hi2 ↦ ?_, ?_, ?_⟩
+  refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vw G.hw, fun i hi i2 hi2 ↦ ?_, ?_, ?_⟩
   · rw [valN_toN vw] at hi
     have hci := hc.bind "i" (by simp) (i : ℂ)
     rw [valN_toN (valN_var _ _ _ _ _ (hci.get "w" w))] at hi2

@@ -171,9 +171,9 @@ theorem insW_value (F : Nat) (c : Ctx) (bits cm G k : Nat) (hG : 0 < G) (hb : 0 
     SExpr.evalF ResourceProof.geDefs (F + 2) c (.add (.mul (.sub (.sub (.app "pieceCount"
       [.var "bits", .var "gSep"]) (.var "p")) (.lit 1)) (.var "gSep")) (.var "cm")) =
       ((rsInsW bits cm G k : ℕ) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
+  evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
     (valN_sub _ _ _ _ _ _ _ (res_pc_value F c bits G hG hB hGv) (hP _) (by omega))
-    (valN_lit _ _ _ _) (by omega)) (hGv _)) (hC _)
+    (evalF_lit_any _ _ _ _) (by omega)) (hGv _)) (hC _)
 
 /-- the context of a define's body, with the three insertion parameters -/
 theorem insCtx_vars (c : Ctx) (bits cm G : Nat) :
@@ -209,7 +209,7 @@ theorem toffIns_value (F : Nat) (c : Ctx) (Bs Cs Gs : SExpr) (bits cm G : Nat) (
     ("gSep", ((G : ℕ) : ℂ)) :: c.vars } with hc1
   unfold insTBody
   rw [valN_sum _ _ _ "p" _ _ ((bits + G - 1) / G - 1) (fun k ↦ 2 * rsInsW bits cm G k)
-    (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) _ bits G hG lb lg) (valN_lit _ _ _ _)
+    (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) _ bits G hG lb lg) (evalF_lit_any _ _ _ _)
       (Nat.div_pos (by omega) hG)) ?_, foldl_range_add_eq_sum]
   intro k hk
   have hp : ∀ f, SExpr.evalF ResourceProof.geDefs f (c1.withVar "p" ((k : ℕ) : ℂ)) (.var "p") =
@@ -233,15 +233,15 @@ theorem cliffIns_value (F : Nat) (c : Ctx) (Bs Cs Gs : SExpr) (bits cm G : Nat) 
     ("gSep", ((G : ℕ) : ℂ)) :: c.vars } with hc1
   unfold insCBody
   rw [valN_sum _ _ _ "p" _ _ ((bits + G - 1) / G - 1) (fun k ↦ 9 * rsInsW bits cm G k + 3 * cm)
-    (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) _ bits G hG lb lg) (valN_lit _ _ _ _)
+    (valN_sub _ _ _ _ _ _ _ (res_pc_value (F + 1) _ bits G hG lb lg) (evalF_lit_any _ _ _ _)
       (Nat.div_pos (by omega) hG)) ?_, foldl_range_add_eq_sum]
   intro k hk
   have hp : ∀ f, SExpr.evalF ResourceProof.geDefs f (c1.withVar "p" ((k : ℕ) : ℂ)) (.var "p") =
       ((k : ℕ) : ℂ) := fun f ↦ by rw [evalF_var_any]; simp [Ctx.withVar, Ctx.lookupVar]
-  exact valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 9)
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 9)
     (insW_value (F + 1) _ bits cm G k hG hb hk (withVar_p _ k _ (by decide) _ lb)
       (withVar_p _ k _ (by decide) _ lc) (withVar_p _ k _ (by decide) _ lg) hp))
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (withVar_p _ k _ (by decide) _ lc _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (withVar_p _ k _ (by decide) _ lc _))
 
 /-! ### The insertion columns -/
 
@@ -277,12 +277,12 @@ theorem geInsertRunway_R_count_parsed (dim bits cm G p : Nat) (hb : 0 < bits) (h
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ 7 _ (valN_lit _ _ _ _) ht]; simp only [insCost]; congr 1; ring)
-  · exact toI_of_natCast_eq (valN_add _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ 9 _ (valN_lit _ _ _ _) (insW_value 62 c bits cm G p hG hb hp lb lc lg lp))
-      (valN_mul _ _ _ _ _ 3 cm (valN_lit _ _ _ _) (lc 64)))
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [insCost]; congr 1; ring)
+  · exact toI_of_natCast_eq (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ 9 _ (evalF_lit_any _ _ _ _) (insW_value 62 c bits cm G p hG hb hp lb lc lg lp))
+      (evalF_mul_nat _ _ _ _ _ 3 cm (evalF_lit_any _ _ _ _) (lc 64)))
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
 
 /-- the `geInsertRunway` column -/
 theorem geInsertRunway_R_count_parsed_holds (dim bits cm G p : Nat) (hb : 0 < bits)
@@ -323,11 +323,11 @@ theorem geInsertRunways_R_count_parsed (dim bits cm G : Nat) (hb : 0 < bits) (hG
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ 7 _ (valN_lit _ _ _ _) ht]; simp only [insAllCost]; congr 1
+      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht]; simp only [insAllCost]; congr 1
       rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun k _ ↦ by ring))
   · exact toI_of_natCast_eq hc
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
 
 /-- the `geInsertRunways` column -/
 theorem geInsertRunways_R_count_parsed_holds (dim bits cm G : Nat) (hb : 0 < bits) (hG : 0 < G)
@@ -475,10 +475,10 @@ theorem gePrepareRunways_R_count_parsed (dim bits cm N Ninv k G : Nat) (hb : 0 <
     have gb := g2 "bits" bits (by simp [c2, Ctx.lookupVar])
     have gc := g2 "cm" cm (by simp [c2, Ctx.lookupVar])
     unfold prepTBody
-    refine valN_add _ _ _ _ _ _ _ ?_
+    refine evalF_add_nat _ _ _ _ _ _ _ ?_
       (toffIns_value 59 c2 _ _ _ bits cm G hG hb (l2b _) (l2c _) (l2g _))
     rw [ResourceProof.toffCosetPrep_value 59 c2 (.add (.var "bits") (.var "cm")) (.var "cm")
-        (bits + cm) cm (fun f ↦ valN_add _ _ _ _ _ _ _ (gb f) (gc f)) gc]
+        (bits + cm) cm (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (gb f) (gc f)) gc]
     simp only [cosetPrepLowCost]
   -- `cliffPrepRunways`
   have hcp : SExpr.evalF ResourceProof.geDefs 64 c (.app "cliffPrepRunways" [.var "bits", .var
@@ -505,12 +505,12 @@ theorem gePrepareRunways_R_count_parsed (dim bits cm N Ninv k G : Nat) (hb : 0 <
     have gi := g3 "Ninv" Ninv (by simp [c3, Ctx.lookupVar])
     have gk := g3 "k" k (by simp [c3, Ctx.lookupVar])
     unfold prepCBody
-    refine valN_add _ _ _ _ _ _ _ ?_
+    refine evalF_add_nat _ _ _ _ _ _ _ ?_
       (cliffIns_value 59 c3 _ _ _ bits cm G hG hb (s3 "bits" bits (by simp [c3, Ctx.lookupVar]) _)
         (s3 "cm" cm (by simp [c3, Ctx.lookupVar]) _) (s3 "gSep" G (by simp [c3, Ctx.lookupVar]) _))
     rw [ResourceProof.cliffCosetPrep_value 57 c3 (.add (.var "bits") (.var "cm")) (.var "cm")
         (.var "N") (.var "Ninv") (.var "k") (bits + cm) cm N Ninv k hle
-        (fun f ↦ valN_add _ _ _ _ _ _ _ (gb f) (gc f)) gc gn gi gk]
+        (fun f ↦ evalF_add_nat _ _ _ _ _ _ _ (gb f) (gc f)) gc gn gi gk]
     simp only [cosetPrepLowCost]
   intro key val hmem
   rw [rsPrep_resource_is_the_parse] at hmem
@@ -518,14 +518,14 @@ theorem gePrepareRunways_R_count_parsed (dim bits cm N Ninv k G : Nat) (hb : 0 <
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq (by rw [htp]; simp only [prepRwCost, cost_add_eq])
   · exact toI_of_natCast_eq (by
-      rw [valN_mul _ _ _ _ _ 7 _ (valN_lit _ _ _ _) htp]
+      rw [evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) htp]
       simp only [prepRwCost, cost_add_eq, cosetPrepLowCost, insAllCost]; congr 1
       rw [Nat.mul_add, Finset.mul_sum]
       congr 1
       exact Finset.sum_congr rfl (fun i _ ↦ by ring))
   · exact toI_of_natCast_eq (by rw [hcp]; simp only [prepRwCost, cost_add_eq])
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · trivial
 
 /-- the `gePrepareRunways` column -/

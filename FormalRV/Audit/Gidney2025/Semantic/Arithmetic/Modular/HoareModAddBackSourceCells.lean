@@ -36,7 +36,7 @@ theorem rows_of_source (F : Nat) (c : Ctx) (v : String → Nat)
   intro a m
   have hm : m.val < toN (SExpr.evalF gDefs (F + 1) c (.lit 2)) := by
     rw [FormalRV.QParamSpec.BasisRail.valN_toN
-      (FormalRV.QParamSpec.BasisRail.valN_lit gDefs (F + 1) c 2)]
+      (evalF_lit_any gDefs (F + 1) c 2)]
     exact m.isLt
   have hv' := reading_values c v a m.val hv
   have req := HoareModAddBackPlacement.requires_of_layout (F + 1)

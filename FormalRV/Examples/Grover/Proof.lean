@@ -188,14 +188,14 @@ theorem gr_acBit_value (x y : Nat) :
       have hvy : ∀ f, SExpr.evalF grDefs f c' (SExpr.var "y") = ((y:Nat):ℂ) :=
         fun f => valN_var _ _ _ _ _ rfl
       refine valN_iteCmp_eq grDefs (F+1) c' _ _ _ _ 0 0 (acBitN 0 x y)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ (fun hne => absurd rfl hne)
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ (fun hne => absurd rfl hne)
       intro _
       rw [acBitN_zero]
       exact valN_xor _ _ _ _ _ (bitN y 0) (bitN x 0 * bitN x 1)
-        (gr_bit_value F c' _ _ y 0 (hvy _) (valN_lit _ _ _ _))
-        (valN_mul _ _ _ _ _ (bitN x 0) (bitN x 1)
-          (gr_bit_value F c' _ _ x 0 (hvx _) (valN_lit _ _ _ _))
-          (gr_bit_value F c' _ _ x 1 (hvx _) (valN_lit _ _ _ _)))
+        (gr_bit_value F c' _ _ y 0 (hvy _) (evalF_lit_any _ _ _ _))
+        (evalF_mul_nat _ _ _ _ _ (bitN x 0) (bitN x 1)
+          (gr_bit_value F c' _ _ x 0 (hvx _) (evalF_lit_any _ _ _ _))
+          (gr_bit_value F c' _ _ x 1 (hvx _) (evalF_lit_any _ _ _ _)))
   | succ K ih =>
       intro F c Ke Xe Ye hK hX hY
       have hf : F + (K+1+2) = (F + (K+2)) + 1 := by omega
@@ -213,22 +213,22 @@ theorem gr_acBit_value (x y : Nat) :
           = ((K:Nat):ℂ) := by
         intro f
         have h := valN_sub grDefs f c' (.var "k") (.lit 1) (K+1) 1 (hvk f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hp1 : ∀ f, SExpr.evalF grDefs f c'
           (SExpr.add (SExpr.sub (.var "k") (.lit 1)) (.lit 1)) = ((K+1:Nat):ℂ) :=
-        fun f => valN_add _ _ _ _ _ K 1 (hpred f) (valN_lit _ _ _ _)
+        fun f => evalF_add_nat _ _ _ _ _ K 1 (hpred f) (evalF_lit_any _ _ _ _)
       have hp2 : ∀ f, SExpr.evalF grDefs f c'
           (SExpr.add (SExpr.sub (.var "k") (.lit 1)) (.lit 2)) = ((K+2:Nat):ℂ) :=
-        fun f => valN_add _ _ _ _ _ K 2 (hpred f) (valN_lit _ _ _ _)
+        fun f => evalF_add_nat _ _ _ _ _ K 2 (hpred f) (evalF_lit_any _ _ _ _)
       refine valN_iteCmp_eq grDefs (F+(K+2)) c' _ _ _ _ (K+1) 0 (acBitN (K+1) x y)
-        (hvk _) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) ?_
+        (hvk _) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega)) ?_
       intro _
       rw [acBitN_rec]
       have e : F + (K+2) = (F+K+1) + 1 := by omega
       exact valN_xor _ _ _ _ _ (bitN y (K+1)) (bitN x (K+2) * acBitN K x y)
         (by rw [e]; exact gr_bit_value (F+K+1) c' _ _ y (K+1) (hvy _) (hp1 _))
-        (valN_mul _ _ _ _ _ (bitN x (K+2)) (acBitN K x y)
+        (evalF_mul_nat _ _ _ _ _ (bitN x (K+2)) (acBitN K x y)
           (by rw [e]; exact gr_bit_value (F+K+1) c' _ _ x (K+2) (hvx _) (hp2 _))
           (ih F c' _ _ _ hpred hvx hvy))
 
@@ -267,8 +267,8 @@ theorem gr_acOut_value (F : Nat) (c : Ctx) (M X Y : SExpr) (m x y : Nat)
   rw [valN_sum grDefs (F+m+1) c' "j" (.var "m") _ m (fun j => 2^j * acBitN j x y)
         (valN_var _ _ _ _ _ rfl) ?_, acOutN_fold]
   intro j hj
-  refine valN_mul _ _ _ _ _ (2^j) (acBitN j x y)
-    (valN_pow _ _ _ _ _ 2 j (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) ?_
+  refine evalF_mul_nat _ _ _ _ _ (2^j) (acBitN j x y)
+    (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) ?_
   have e : F + m + 1 = (F + (m - 1 - j)) + (j+2) := by omega
   rw [e]
   exact gr_acBit_value x y j (F + (m - 1 - j)) _ _ _ _
@@ -477,13 +477,13 @@ theorem andChain_correct (F : Nat) (c : Ctx) (dim n anc : Nat)
   have hyv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "y") = ((jy : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hwX : Band.wires grDefs (F + (n-2) + 2) cc acXBand = strideWires 0 1 n :=
-    wires_range2 grDefs _ cc _ _ 0 n (valN_lit _ _ _ _)
+    wires_range2 grDefs _ cc _ _ 0 n (evalF_lit_any _ _ _ _)
       (by rw [show 0 + n = n from by omega]; exact hnv _)
   have hwY : Band.wires grDefs (F + (n-2) + 2) cc acYBand = strideWires anc 1 (n-2) :=
     wires_range2 grDefs _ cc _ _ anc (n-2) (hav _)
       (by rw [show anc + (n-2) = anc + n - 2 from by omega]
           exact valN_sub _ _ _ _ _ (anc+n) 2
-            (valN_add _ _ _ _ _ anc n (hav _) (hnv _)) (valN_lit _ _ _ _) (by omega))
+            (evalF_add_nat _ _ _ _ _ anc n (hav _) (hnv _)) (evalF_lit_any _ _ _ _) (by omega))
   have hs0 : basisOf grDefs (F + (n-2) + 2) cc acAssumesW (fun _ => false)
       = writeBits (strideWires anc 1 (n-2)) jy
           (writeBits (strideWires 0 1 n) jx (fun _ => false)) := by
@@ -510,7 +510,7 @@ theorem andChain_correct (F : Nat) (c : Ctx) (dim n anc : Nat)
       (SExpr.app "andChainOut" [SExpr.sub (.var "n") (.lit 2), .var "x", .var "y"]))
       = acOutN (n-2) jx jy :=
     valN_toN (gr_acOut_value F cc _ _ _ (n-2) jx jy
-      (valN_sub _ _ _ _ _ n 2 (hnv _) (valN_lit _ _ _ _) (by omega)) (hxv _) (hyv _))
+      (valN_sub _ _ _ _ _ n 2 (hnv _) (evalF_lit_any _ _ _ _) (by omega)) (hxv _) (hyv _))
   refine ⟨?_, ?_⟩
   · intro p hp
     simp only [writerCells, hwX, hwY, hV, valN_toN (hxv _), List.mem_append,
@@ -742,20 +742,20 @@ theorem andChainRev_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   have hyv : ∀ g, SExpr.evalF grDefs g cc (SExpr.var "y") = ((jy : Nat) : ℂ) :=
     fun g => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hwX : Band.wires grDefs (F + (m0+1) + 2) cc acXBand = strideWires 0 1 (m0+3) :=
-    wires_range2 grDefs _ cc _ _ 0 (m0+3) (valN_lit _ _ _ _)
+    wires_range2 grDefs _ cc _ _ 0 (m0+3) (evalF_lit_any _ _ _ _)
       (by rw [show 0 + (m0+3) = m0+3 from by omega]; exact hnv _)
   have hwY : Band.wires grDefs (F + (m0+1) + 2) cc acYBand = strideWires anc 1 (m0+1) :=
     wires_range2 grDefs _ cc _ _ anc (m0+1) (hav _)
       (by rw [show anc + (m0+1) = anc + (m0+3) - 2 from by omega]
           exact valN_sub _ _ _ _ _ (anc+(m0+3)) 2
-            (valN_add _ _ _ _ _ anc (m0+3) (hav _) (hnv _)) (valN_lit _ _ _ _) (by omega))
+            (evalF_add_nat _ _ _ _ _ anc (m0+3) (hav _) (hnv _)) (evalF_lit_any _ _ _ _) (by omega))
   have hV : toN (SExpr.evalF grDefs (F + (m0+1) + 2) cc
       (SExpr.app "andChainOut" [SExpr.sub (.var "n") (.lit 2), .var "x", .var "y"]))
       = acOutN (m0+1) jx jy :=
     valN_toN (gr_acOut_value F cc _ _ _ (m0+1) jx jy
       (by have e : (m0+3) - 2 = m0+1 := by omega
           rw [← e]
-          exact valN_sub _ _ _ _ _ (m0+3) 2 (hnv _) (valN_lit _ _ _ _) (by omega))
+          exact valN_sub _ _ _ _ _ (m0+3) 2 (hnv _) (evalF_lit_any _ _ _ _) (by omega))
       (hxv _) (hyv _))
   have hs0 : basisOf grDefs (F + (m0+1) + 2) cc acEnsuresW (fun _ => false)
       = writeBits (strideWires anc 1 (m0+1)) (acOutN (m0+1) jx jy)
@@ -1267,8 +1267,8 @@ theorem gr_grvMcz_value (F : Nat) (c : Ctx) (n j : Nat)
       (SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "n")) (SExpr.lit 1))
       = ((2^n - 1 : Nat) : ℂ) :=
     valN_sub grDefs (F+1) c1 _ _ (2^n) 1
-      (valN_pow grDefs (F+1) c1 _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hc1n))
-      (valN_lit _ _ _ _) (Nat.one_le_two_pow)
+      (valN_pow grDefs (F+1) c1 _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc1n))
+      (evalF_lit_any _ _ _ _) (Nat.one_le_two_pow)
   rw [gr_grvMark_unfold (F+1) c1 _ _ _, valN_var grDefs (F+1) c1 "x" j hc1x, hS]
   set av2 : ℂ := SExpr.evalF grDefs (F+1) c1 (SExpr.var "α") with hav2
   set c2 : Ctx := { c1 with vars := [("x", ((j:Nat):ℂ)), ("s", ((2^n-1 : Nat):ℂ)), ("α", av2)]
@@ -1282,11 +1282,11 @@ theorem gr_grvMcz_value (F : Nat) (c : Ctx) (n j : Nat)
         valN_var grDefs F c2 "x" j hc2x, valN_var grDefs F c2 "s" (2^n-1) hc2s]
     refine valN_iteCmp_eq grDefs F _ _ _ _ _ j (2^n-1) (if j = 2^n - 1 then 1 else 0)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
-    · intro h; rw [if_pos h]; exact valN_lit _ _ _ _
-    · intro h; rw [if_neg h]; exact valN_lit _ _ _ _
+    · intro h; rw [if_pos h]; exact evalF_lit_any _ _ _ _
+    · intro h; rw [if_neg h]; exact evalF_lit_any _ _ _ _
   rw [evalF_sub_any, evalF_mul_any, evalF_mul_any, gr_evalF_amp, gr_evalF_amp, hD,
       valN_var grDefs (F+1) c2 "x" j hc2x, valN_var grDefs (F+1) c2 "s" (2^n-1) hc2s,
-      valN_lit, toN_cast, toN_cast, hc2a]
+      evalF_lit_any, toN_natCast, toN_natCast, hc2a]
   norm_num
 
 /-! ## §M9 The pins -/
@@ -1385,14 +1385,14 @@ theorem mcz_branch (F : Nat) (dim m0 anc j : Nat) (cx : Ctx)
         (Ket.smul (SExpr.appFun "grvMcz" [SExpr.var "n", SExpr.var "α"] (SExpr.var "x"))
           (Ket.w mczW)) := by
   have hwX : Band.wires grDefs (F+3) cx acXBand = strideWires 0 1 (m0+3) :=
-    wires_range2 grDefs _ cx _ _ 0 (m0+3) (valN_lit _ _ _ _)
+    wires_range2 grDefs _ cx _ _ 0 (m0+3) (evalF_lit_any _ _ _ _)
       (by rw [show 0 + (m0+3) = m0+3 from by omega]; exact valN_var _ _ _ _ _ hcxn)
   have hwY : Band.wires grDefs (F+3) cx acYBand = strideWires anc 1 (m0+1) :=
     wires_range2 grDefs _ cx _ _ anc (m0+1) (valN_var _ _ _ _ _ hcxa)
       (by rw [show anc + (m0+1) = anc + (m0+3) - 2 from by omega]
           exact valN_sub _ _ _ _ _ (anc+(m0+3)) 2
-            (valN_add _ _ _ _ _ anc (m0+3) (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
-            (valN_lit _ _ _ _) (by omega))
+            (evalF_add_nat _ _ _ _ _ anc (m0+3) (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
+            (evalF_lit_any _ _ _ _) (by omega))
   have hagree : ∀ w ∈ Band.wires grDefs (F+3) cx acYBand,
       basisOf grDefs (F+3) cx (Writer.ketE (SExpr.var "x") acXBand) (fun _ => false) w
         = false := by
@@ -1415,7 +1415,7 @@ theorem mcz_branch (F : Nat) (dim m0 anc j : Nat) (cx : Ctx)
   rw [toVec_smul, toVec_smul, toVec_of_isBasis grDefs (F+3) cx dim mczW rfl, hbase,
       Matrix.mul_smul, mczMat_on_input_band dim m0 anc j hanc hdim hjlt, smul_smul]
   congr 1
-  rw [gr_evalF_amp, valN_var grDefs (F+3) cx "x" j hcxx, toN_cast,
+  rw [gr_evalF_amp, valN_var grDefs (F+3) cx "x" j hcxx, toN_natCast,
       gr_grvMcz_value F cx (m0+3) j hcxn hcxx]
   by_cases hje : j = 2^(m0+3) - 1
   · rw [if_pos hje, if_pos hje, hje]
@@ -1440,7 +1440,7 @@ theorem mcz_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   intro α
   have hbound : toN (SExpr.evalF grDefs (F+3) ({ c with amps := ("α", α) :: c.amps } : Ctx)
       (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))) = 2^(m0+3) :=
-    valN_toN (valN_pow grDefs (F+3) _ _ _ 2 (m0+3) (valN_lit _ _ _ _)
+    valN_toN (valN_pow grDefs (F+3) _ _ _ 2 (m0+3) (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hnc))
   show mczMat dim m0 anc * Ket.toVec grDefs (F+3) _ dim
       (mczKet (SExpr.amp "α" (SExpr.var "x"))) = _
@@ -1493,8 +1493,8 @@ theorem mcz_requires_is_satisfiable :
   refine ⟨?_, ?_, ?_⟩
   · show toI (SExpr.evalF grDefs (0+3) mczWitCtx (SExpr.lit 2))
         ≤ toI (SExpr.evalF grDefs (0+3) mczWitCtx (SExpr.var "n"))
-    rw [valN_lit, hn]
-    simp only [toI_cast]
+    rw [evalF_lit_any, hn]
+    simp only [toI_natCast]
     omega
   · show toI (SExpr.evalF grDefs (0+3) mczWitCtx (SExpr.var "n"))
         ≤ toI (SExpr.evalF grDefs (0+3) mczWitCtx (SExpr.var "anc"))
@@ -1502,7 +1502,7 @@ theorem mcz_requires_is_satisfiable :
   · show toI (SExpr.evalF grDefs (0+3) mczWitCtx
           (SExpr.add (SExpr.var "anc") (SExpr.var "n")))
         ≤ toI (SExpr.evalF grDefs (0+3) mczWitCtx (SExpr.var "dim"))
-    rw [valN_add _ _ _ _ _ 3 3 ha hn, hd]
+    rw [evalF_add_nat _ _ _ _ _ 3 3 ha hn, hd]
 
 /-- …and the ROW holds at that very context. -/
 theorem mcz_row_holds_at_the_witness :
@@ -1559,14 +1559,14 @@ theorem mcz_branch_n2 (F : Nat) (dim anc j : Nat) (cx : Ctx)
         (Ket.smul (SExpr.appFun "grvMcz" [SExpr.var "n", SExpr.var "α"] (SExpr.var "x"))
           (Ket.w mczW)) := by
   have hwX : Band.wires grDefs (F+3) cx acXBand = strideWires 0 1 2 :=
-    wires_range2 grDefs _ cx _ _ 0 2 (valN_lit _ _ _ _)
+    wires_range2 grDefs _ cx _ _ 0 2 (evalF_lit_any _ _ _ _)
       (by rw [show 0 + 2 = 2 from by omega]; exact valN_var _ _ _ _ _ hcxn)
   have hwY : Band.wires grDefs (F+3) cx acYBand = strideWires anc 1 0 :=
     wires_range2 grDefs _ cx _ _ anc 0 (valN_var _ _ _ _ _ hcxa)
       (by rw [show anc + 0 = anc + 2 - 2 from by omega]
           exact valN_sub _ _ _ _ _ (anc+2) 2
-            (valN_add _ _ _ _ _ anc 2 (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
-            (valN_lit _ _ _ _) (by omega))
+            (evalF_add_nat _ _ _ _ _ anc 2 (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
+            (evalF_lit_any _ _ _ _) (by omega))
   have hagree : ∀ w ∈ Band.wires grDefs (F+3) cx acYBand,
       basisOf grDefs (F+3) cx (Writer.ketE (SExpr.var "x") acXBand) (fun _ => false) w
         = false := by
@@ -1591,7 +1591,7 @@ theorem mcz_branch_n2 (F : Nat) (dim anc j : Nat) (cx : Ctx)
         (writeBits (strideWires 0 1 2) j (fun _ => false)),
       hrx 0 (by omega), hrx 1 (by omega), smul_smul]
   congr 1
-  rw [gr_evalF_amp, valN_var grDefs (F+3) cx "x" j hcxx, toN_cast,
+  rw [gr_evalF_amp, valN_var grDefs (F+3) cx "x" j hcxx, toN_natCast,
       gr_grvMcz_value F cx 2 j hcxn hcxx]
   by_cases hje : j = 2^2 - 1
   · rw [if_pos ((mcz_sign_iff2 j hjlt).mpr hje), if_pos hje, hje]
@@ -1614,7 +1614,7 @@ theorem mcz_correct_n2 (F : Nat) (c : Ctx) (dim anc : Nat)
   intro α
   have hbound : toN (SExpr.evalF grDefs (F+3) ({ c with amps := ("α", α) :: c.amps } : Ctx)
       (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))) = 2^2 :=
-    valN_toN (valN_pow grDefs (F+3) _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))
+    valN_toN (valN_pow grDefs (F+3) _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))
   show uc_eval _ * Ket.toVec grDefs (F+3) _ dim
       (mczKet (SExpr.amp "α" (SExpr.var "x"))) = _
   rw [toVec_sumN, toVec_sumN, hbound, mul_list_sum]
@@ -1652,14 +1652,14 @@ theorem mcz_n2_requires_is_satisfiable :
   refine ⟨?_, ?_, ?_⟩
   · show toI (SExpr.evalF grDefs (0+3) mczWitCtx2 (SExpr.lit 2))
         ≤ toI (SExpr.evalF grDefs (0+3) mczWitCtx2 (SExpr.var "n"))
-    rw [valN_lit, hn]
+    rw [evalF_lit_any, hn]
   · show toI (SExpr.evalF grDefs (0+3) mczWitCtx2 (SExpr.var "n"))
         ≤ toI (SExpr.evalF grDefs (0+3) mczWitCtx2 (SExpr.var "anc"))
     rw [hn, ha]
   · show toI (SExpr.evalF grDefs (0+3) mczWitCtx2
           (SExpr.add (SExpr.var "anc") (SExpr.var "n")))
         ≤ toI (SExpr.evalF grDefs (0+3) mczWitCtx2 (SExpr.var "dim"))
-    rw [valN_add _ _ _ _ _ 2 2 ha hn, hd]
+    rw [evalF_add_nat _ _ _ _ _ 2 2 ha hn, hd]
 
 theorem mcz_n2_row_holds_at_the_witness :
     specTriple grMczReq grDefs (0+3) mczWitCtx2 4 (czCom 4 0 1) :=
@@ -1702,10 +1702,10 @@ theorem mcz_pre_holds_at_a_real_loop_cell : grMczReq.pre grDefs (0+3) mczWitCtxL
       { vars := [("n", ((4:Nat):ℂ)), ("anc", ((4:Nat):ℂ)), ("dim", ((8:Nat):ℂ))],
         amps := ("α", g) :: [] } grMczReq.requires
   intro g
-  exact ⟨holds_le _ _ _ _ _ 2 4 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+  exact ⟨holds_le _ _ _ _ _ 2 4 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 8 8
-           (valN_add _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (evalF_add_nat _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
 /-- the `n = 2` arm, in the same ∃-shape: lowering SUPPLIED, `Ctx` CONSTRUCTED. -/
@@ -1724,10 +1724,10 @@ theorem mcz_n2_pre_holds_at_the_witness : grMczReq.pre grDefs (0+3) mczWitCtx2 :
       { vars := [("n", ((2:Nat):ℂ)), ("anc", ((2:Nat):ℂ)), ("dim", ((4:Nat):ℂ))],
         amps := ("α", g) :: [] } grMczReq.requires
   intro g
-  exact ⟨holds_le _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+  exact ⟨holds_le _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 4 4
-           (valN_add _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (evalF_add_nat _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
 #print axioms mcz_row_holds_at_a_real_loop_cell
@@ -2132,11 +2132,11 @@ theorem gr_grvMark_value (F : Nat) (c : Ctx) (sv j : Nat)
         valN_var grDefs F c2 "x" j hc2x, valN_var grDefs F c2 "s" sv hc2s]
     refine valN_iteCmp_eq grDefs F _ _ _ _ _ j sv (if j = sv then 1 else 0)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
-    · intro h; rw [if_pos h]; exact valN_lit _ _ _ _
-    · intro h; rw [if_neg h]; exact valN_lit _ _ _ _
+    · intro h; rw [if_pos h]; exact evalF_lit_any _ _ _ _
+    · intro h; rw [if_neg h]; exact evalF_lit_any _ _ _ _
   rw [evalF_sub_any, evalF_mul_any, evalF_mul_any, gr_evalF_amp, gr_evalF_amp, hD,
       valN_var grDefs (F+1) c2 "x" j hc2x, valN_var grDefs (F+1) c2 "s" sv hc2s,
-      valN_lit, toN_cast, toN_cast, hc2a]
+      evalF_lit_any, toN_natCast, toN_natCast, hc2a]
   norm_num
 
 /-- ANTI-VACUITY on the SPEC side: at the marked word the parsed `ensures` amplitude really is
@@ -2194,14 +2194,14 @@ theorem oracle_branch (F : Nat) (dim n s anc j : Nat) (cx : Ctx)
         (Ket.smul (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "x"))
           (Ket.w mczW)) := by
   have hwX : Band.wires grDefs (F+2) cx acXBand = strideWires 0 1 n :=
-    wires_range2 grDefs _ cx _ _ 0 n (valN_lit _ _ _ _)
+    wires_range2 grDefs _ cx _ _ 0 n (evalF_lit_any _ _ _ _)
       (by rw [show 0 + n = n from by omega]; exact valN_var _ _ _ _ _ hcxn)
   have hwY : Band.wires grDefs (F+2) cx acYBand = strideWires anc 1 (n-2) :=
     wires_range2 grDefs _ cx _ _ anc (n-2) (valN_var _ _ _ _ _ hcxa)
       (by rw [show anc + (n-2) = anc + n - 2 from by omega]
           exact valN_sub _ _ _ _ _ (anc+n) 2
-            (valN_add _ _ _ _ _ anc n (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
-            (valN_lit _ _ _ _) (by omega))
+            (evalF_add_nat _ _ _ _ _ anc n (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
+            (evalF_lit_any _ _ _ _) (by omega))
   have hagree : ∀ w ∈ Band.wires grDefs (F+2) cx acYBand,
       basisOf grDefs (F+2) cx (Writer.ketE (SExpr.var "x") acXBand) (fun _ => false) w
         = false := by
@@ -2255,7 +2255,7 @@ theorem oracle_branch (F : Nat) (dim n s anc j : Nat) (cx : Ctx)
         (decide (j = s)) (hsign _ (decide (j = s)) hy hmark),
       smul_smul]
   congr 1
-  rw [gr_evalF_amp, valN_var grDefs (F+2) cx "x" j hcxx, toN_cast,
+  rw [gr_evalF_amp, valN_var grDefs (F+2) cx "x" j hcxx, toN_natCast,
       gr_grvMark_value F cx s j hcxs hcxx]
   by_cases hje : j = s
   · rw [decide_eq_true hje, if_pos rfl, if_pos hje, hje]
@@ -2290,7 +2290,7 @@ theorem groverOracle_correct_of_kernel (F : Nat) (c : Ctx) (dim n s anc : Nat)
   intro α
   have hbound : toN (SExpr.evalF grDefs (F+2) ({ c with amps := ("α", α) :: c.amps } : Ctx)
       (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))) = 2^n :=
-    valN_toN (valN_pow grDefs (F+2) _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))
+    valN_toN (valN_pow grDefs (F+2) _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))
   show ((maskMat dim s n * MK) * maskMat dim s n) * Ket.toVec grDefs (F+2) _ dim
       (mczKet (SExpr.amp "α" (SExpr.var "x"))) = _
   rw [toVec_sumN, toVec_sumN, hbound, mul_list_sum]
@@ -2421,12 +2421,12 @@ theorem groverOracle_pre_holds_at_the_witness :
       { vars := [("n", ((4:Nat):ℂ)), ("s", ((5:Nat):ℂ)), ("anc", ((4:Nat):ℂ)),
                  ("dim", ((8:Nat):ℂ))], amps := ("α", g) :: [] } grOracleReq.requires
   intro g
-  exact ⟨holds_le _ _ _ _ _ 2 4 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+  exact ⟨holds_le _ _ _ _ _ 2 4 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_lt _ _ _ _ _ 5 (2^4) (valN_var _ _ _ _ _ rfl)
-           (valN_pow _ _ _ _ _ 2 4 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (by norm_num),
+           (valN_pow _ _ _ _ _ 2 4 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (by norm_num),
          holds_le _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 8 8
-           (valN_add _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (evalF_add_nat _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
 /-- the `n = 2` arm, at `s = 1`: the mask again takes both arms (`X` on wire 1 only). -/
@@ -2454,12 +2454,12 @@ theorem groverOracle_n2_pre_holds_at_the_witness :
       { vars := [("n", ((2:Nat):ℂ)), ("s", ((1:Nat):ℂ)), ("anc", ((2:Nat):ℂ)),
                  ("dim", ((4:Nat):ℂ))], amps := ("α", g) :: [] } grOracleReq.requires
   intro g
-  exact ⟨holds_le _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+  exact ⟨holds_le _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_lt _ _ _ _ _ 1 (2^2) (valN_var _ _ _ _ _ rfl)
-           (valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)) (by norm_num),
+           (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)) (by norm_num),
          holds_le _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 4 4
-           (valN_add _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (evalF_add_nat _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
 #print axioms groverOracle_lower_G
@@ -2762,7 +2762,7 @@ theorem gr_ampSum_value (F : Nat) (c : Ctx) (bd : SExpr) (N : Nat)
         = c.lookupAmp "α" k := by
     intro k
     rw [gr_evalF_amp, valN_var grDefs F (c.withVar "y" ((k : Nat) : ℂ)) "y" k
-          (by simp [Ctx.withVar, Ctx.lookupVar]), toN_cast]
+          (by simp [Ctx.withVar, Ctx.lookupVar]), toN_natCast]
     rfl
   rw [evalF_sum_any, hbd]
   simp only [hcell, ampSum]
@@ -2794,14 +2794,14 @@ theorem gr_grvNegDiffuse_value (F : Nat) (c : Ctx) (n j : Nat)
   have hc2a : c2.lookupAmp "α" = c.lookupAmp "α" := rfl
   have hP : SExpr.evalF grDefs F c2 (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))
       = ((2 ^ n : Nat) : ℂ) :=
-    valN_pow grDefs F c2 _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hc2n)
+    valN_pow grDefs F c2 _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc2n)
   have hS : SExpr.evalF grDefs F c2
       (SExpr.sum "y" (SExpr.pow (SExpr.lit 2) (SExpr.var "n")) (SExpr.amp "α" (SExpr.var "y")))
       = ampSum c (2 ^ n) := by
     rw [gr_ampSum_value F c2 _ (2 ^ n) (valN_toN hP)]
     rfl
-  rw [evalF_sub_any, gr_evalF_div, evalF_mul_any, hS, hP, valN_lit, gr_evalF_amp,
-      valN_var grDefs F c2 "x" j hc2x, toN_cast, hc2a]
+  rw [evalF_sub_any, gr_evalF_div, evalF_mul_any, hS, hP, evalF_lit_any, gr_evalF_amp,
+      valN_var grDefs F c2 "x" j hc2x, toN_natCast, hc2a]
   ring
 
 /-! ## §D8 The pins -/
@@ -2825,14 +2825,14 @@ theorem gd_writer_basis (F : Nat) (n anc j : Nat) (cx : Ctx)
     basisOf grDefs F cx mczW (fun _ => false)
       = FormalRV.QParam.Ex1.bandAssign 0 n j := by
   have hwX : Band.wires grDefs F cx acXBand = strideWires 0 1 n :=
-    wires_range2 grDefs _ cx _ _ 0 n (valN_lit _ _ _ _)
+    wires_range2 grDefs _ cx _ _ 0 n (evalF_lit_any _ _ _ _)
       (by rw [show 0 + n = n from by omega]; exact valN_var _ _ _ _ _ hcxn)
   have hwY : Band.wires grDefs F cx acYBand = strideWires anc 1 (n-2) :=
     wires_range2 grDefs _ cx _ _ anc (n-2) (valN_var _ _ _ _ _ hcxa)
       (by rw [show anc + (n-2) = anc + n - 2 from by omega]
           exact valN_sub _ _ _ _ _ (anc+n) 2
-            (valN_add _ _ _ _ _ anc n (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
-            (valN_lit _ _ _ _) (by omega))
+            (evalF_add_nat _ _ _ _ _ anc n (valN_var _ _ _ _ _ hcxa) (valN_var _ _ _ _ _ hcxn))
+            (evalF_lit_any _ _ _ _) (by omega))
   have hagree : ∀ w ∈ Band.wires grDefs F cx acYBand,
       basisOf grDefs F cx (Writer.ketE (SExpr.var "x") acXBand) (fun _ => false) w = false := by
     intro w hw
@@ -2908,7 +2908,7 @@ theorem groverDiffusion_row_of_matrix (F : Nat) (c : Ctx) (dim n anc : Nat) (C :
   have hbound : toN (SExpr.evalF grDefs (F+2)
       ({ c with amps := ("α", α) :: c.amps } : Ctx) (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))
       = 2 ^ n :=
-    valN_toN (valN_pow grDefs (F+2) _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))
+    valN_toN (valN_pow grDefs (F+2) _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))
   show M * Ket.toVec grDefs (F+2)
       ({ c with amps := ("α", α) :: c.amps } : Ctx) dim
       (mczKet (SExpr.amp "α" (SExpr.var "x"))) = _
@@ -2937,7 +2937,7 @@ theorem groverDiffusion_row_of_matrix (F : Nat) (c : Ctx) (dim n anc : Nat) (C :
     rw [gd_toVec_branch (F+2) dim n anc j _ _ (hn' j) (ha' j) (hx' j) hn hanc, Matrix.mul_smul,
         hact j (Finset.mem_range.mp hj)]
     congr 1
-    rw [gr_evalF_amp, valN_var grDefs (F+2) _ "x" j (hx' j), toN_cast, hamp j]
+    rw [gr_evalF_amp, valN_var grDefs (F+2) _ "x" j (hx' j), toN_natCast, hamp j]
   have hRb : ∀ j ∈ Finset.range (2 ^ n),
       Ket.toVec grDefs (F+2)
           (({ c with amps := ("α", α) :: c.amps } : Ctx).withVar "x" ((j : Nat) : ℂ)) dim
@@ -3004,10 +3004,10 @@ theorem groverDiffusion_pre_holds_at_a_real_loop_cell : grDiffReq.pre grDefs (0+
       { vars := [("n", ((4:Nat):ℂ)), ("anc", ((4:Nat):ℂ)), ("dim", ((8:Nat):ℂ))],
         amps := ("α", g) :: [] } grDiffReq.requires
   intro g
-  exact ⟨holds_le _ _ _ _ _ 2 4 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+  exact ⟨holds_le _ _ _ _ _ 2 4 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 8 8
-           (valN_add _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (evalF_add_nat _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
 /-! ## §D14 THE OTHER ARM — `n = 2`, where the inner `mcz` is a bare `CZ(0,1)`
@@ -3143,10 +3143,10 @@ theorem groverDiffusion_n2_pre_holds_at_the_witness : grDiffReq.pre grDefs (0+2)
       { vars := [("n", ((2:Nat):ℂ)), ("anc", ((2:Nat):ℂ)), ("dim", ((4:Nat):ℂ))],
         amps := ("α", g) :: [] } grDiffReq.requires
   intro g
-  exact ⟨holds_le _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
+  exact ⟨holds_le _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega),
          holds_le _ _ _ _ _ 4 4
-           (valN_add _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
+           (evalF_add_nat _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
 /-! ## §D15 The two anti-vacuity controls
@@ -3358,11 +3358,11 @@ theorem gr_grvMark_value_gen (F : Nat) (c : Ctx) (X : SExpr) (sv j : Nat)
         valN_var grDefs F c2 "x" j hc2x, valN_var grDefs F c2 "s" sv hc2s]
     refine valN_iteCmp_eq grDefs F _ _ _ _ _ j sv (if j = sv then 1 else 0)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
-    · intro h; rw [if_pos h]; exact valN_lit _ _ _ _
-    · intro h; rw [if_neg h]; exact valN_lit _ _ _ _
+    · intro h; rw [if_pos h]; exact evalF_lit_any _ _ _ _
+    · intro h; rw [if_neg h]; exact evalF_lit_any _ _ _ _
   rw [evalF_sub_any, evalF_mul_any, evalF_mul_any, gr_evalF_amp, gr_evalF_amp, hD,
       valN_var grDefs (F+1) c2 "x" j hc2x, valN_var grDefs (F+1) c2 "s" sv hc2s,
-      valN_lit, toN_cast, toN_cast, hc2a]
+      evalF_lit_any, toN_natCast, toN_natCast, hc2a]
   norm_num
 
 /-! ### `l1Update`, the define the Grover step row is written in -/
@@ -3449,7 +3449,7 @@ theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
   have hc1a : c1.lookupAmp "α" = c.lookupAmp "α" := rfl
   have hP : SExpr.evalF grDefs (F+2) c1 (SExpr.pow (SExpr.lit 2) (SExpr.var "n"))
       = ((2 ^ n : Nat) : ℂ) :=
-    valN_pow grDefs (F+2) c1 _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hc1n)
+    valN_pow grDefs (F+2) c1 _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hc1n)
   have hHead : SExpr.evalF grDefs (F+2) c1
       (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "x"))
       = c.lookupAmp "α" j
@@ -3463,7 +3463,7 @@ theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
       = markSum c sv (2 ^ n) := by
     rw [gr_markSum_value F c1 _ sv (2 ^ n) hc1s (valN_toN hP)]
     simp [markSum, hc1a]
-  rw [evalF_sub_any, gr_evalF_div, evalF_mul_any, hHead, hS, hP, valN_lit]
+  rw [evalF_sub_any, gr_evalF_div, evalF_mul_any, hHead, hS, hP, evalF_lit_any]
   norm_num
 
 #print axioms gr_grvMark_value_gen
@@ -3523,7 +3523,7 @@ theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
   set cA : Ctx := { c with amps := ("α", α) :: c.amps } with hcA
   have hbound : toN (SExpr.evalF grDefs (F+3) cA (SExpr.pow (SExpr.lit 2) (SExpr.var "n")))
       = 2 ^ n :=
-    valN_toN (valN_pow grDefs (F+3) _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hnc))
+    valN_toN (valN_pow grDefs (F+3) _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hnc))
   show (MD * ((maskMat dim s n * MK) * maskMat dim s n))
       * Ket.toVec grDefs (F+3) cA dim (mczKet (SExpr.amp "α" (SExpr.var "x"))) = _
   rw [toVec_sumN, toVec_sumN, hbound, mul_list_sum,

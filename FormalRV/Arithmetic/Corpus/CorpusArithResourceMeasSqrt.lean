@@ -198,7 +198,7 @@ theorem v_skTof (F : Nat) (c : Ctx) (W1 W2 : Nat)
     SExpr.evalF msD (F+3) c (SExpr.app "skTof" [SExpr.var "w1", SExpr.var "w2"])
       = ((skT W1 W2 : Nat) : ℂ) := by
   rw [skTof_unfold (F+2) c _ _, valN_var _ _ _ _ _ hw1, valN_var _ _ _ _ _ hw2]
-  exact valN_add msD (F+2) _ _ _ (4*(2^W1 - 1)) (2*(2^W2 - 1))
+  exact evalF_add_nat msD (F+2) _ _ _ (4*(2^W1 - 1)) (2*(2^W2 - 1))
     (v_oh1_gen msD (F+2) _ W1 4 rfl) (v_ps2_gen msD (F+2) _ W2 2 rfl)
 
 theorem v_skCliff (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
@@ -210,10 +210,10 @@ theorem v_skCliff (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa : Nat → Nat)
       = ((skC W1 W2 TVa TO : Nat) : ℂ) := by
   rw [skCliff_unfold (F+2) c _ _ _, valN_var _ _ _ _ _ hw1, valN_var _ _ _ _ _ hw2,
     valN_var _ _ _ _ _ hto]
-  exact valN_add msD (F+2) _ _ _ (6*(2^W1 - 1) + 3*(2^W2 - 1)) _
-    (valN_add msD (F+2) _ _ _ (6*(2^W1 - 1)) (3*(2^W2 - 1))
+  exact evalF_add_nat msD (F+2) _ _ _ (6*(2^W1 - 1) + 3*(2^W2 - 1)) _
+    (evalF_add_nat msD (F+2) _ _ _ (6*(2^W1 - 1)) (3*(2^W2 - 1))
       (v_oh1_gen msD (F+2) _ W1 6 rfl) (v_ps2_gen msD (F+2) _ W2 3 rfl))
-    (valN_mul msD (F+2) _ _ _ 2 _ (valN_lit _ _ _ _)
+    (evalF_mul_nat msD (F+2) _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (v_ohSum_gen msD ms_popc_lookup ms_bit_lookup F _ W1 W2 TO TVa rfl rfl rfl
         (fun n => by simpa using hTc n)))
 
@@ -232,10 +232,10 @@ theorem msuMeasBitUncompute_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO : Nat) (TVa
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := skT W1 W2) (v_skTof F c W1 W2 hw1 hw2)
   · exact toI_of_natCast_eq (m := 7 * skT W1 W2)
-      (valN_mul msD (F+3) c _ _ 7 _ (valN_lit _ _ _ _) (v_skTof F c W1 W2 hw1 hw2))
+      (evalF_mul_nat msD (F+3) c _ _ 7 _ (evalF_lit_any _ _ _ _) (v_skTof F c W1 W2 hw1 hw2))
   · exact toI_of_natCast_eq (m := skC W1 W2 TVa TO + 2)
-      (valN_add msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
-        (valN_lit _ _ _ _))
+      (evalF_add_nat msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
+        (evalF_lit_any _ _ _ _))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
 
@@ -335,8 +335,8 @@ theorem v_skW (F : Nat) (c : Ctx) (W1 W2 WDv m : Nat)
         (SExpr.mul (SExpr.mul (SExpr.lit m) (SExpr.var "W"))
           (SExpr.app "skTof" [SExpr.var "w1", SExpr.var "w2"]))
       = (((m * WDv) * skT W1 W2 : Nat) : ℂ) :=
-  valN_mul msD (F+3) c _ _ (m * WDv) _
-    (valN_mul msD (F+3) c _ _ m WDv (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hwd))
+  evalF_mul_nat msD (F+3) c _ _ (m * WDv) _
+    (evalF_mul_nat msD (F+3) c _ _ m WDv (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hwd))
     (v_skTof F c W1 W2 hw1 hw2)
 
 theorem msuMeasWordUncompute_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO WDv : Nat)
@@ -352,12 +352,12 @@ theorem msuMeasWordUncompute_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO WDv : Nat)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := WDv * skT W1 W2)
-      (valN_mul msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd) (v_skTof F c W1 W2 hw1 hw2))
+      (evalF_mul_nat msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd) (v_skTof F c W1 W2 hw1 hw2))
   · exact toI_of_natCast_eq (m := (7 * WDv) * skT W1 W2) (v_skW F c W1 W2 WDv 7 hw1 hw2 hwd)
   · exact toI_of_natCast_eq (m := WDv * (skC W1 W2 TVa TO + 2))
-      (valN_mul msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd)
-        (valN_add msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
-          (valN_lit _ _ _ _)))
+      (evalF_mul_nat msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd)
+        (evalF_add_nat msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
+          (evalF_lit_any _ _ _ _)))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := WDv) (valN_var _ _ _ _ _ hwd)
 
@@ -454,19 +454,19 @@ theorem msuAddThenUnlookup_specCostOK (F : Nat) (c : Ctx) (W1 W2 TO WDv BITS : N
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 2*BITS + WDv * skT W1 W2)
-      (valN_add msD (F+3) c _ _ (2*BITS) _
-        (valN_mul msD (F+3) c _ _ 2 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
-        (valN_mul msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd) (v_skTof F c W1 W2 hw1 hw2)))
+      (evalF_add_nat msD (F+3) c _ _ (2*BITS) _
+        (evalF_mul_nat msD (F+3) c _ _ 2 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
+        (evalF_mul_nat msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd) (v_skTof F c W1 W2 hw1 hw2)))
   · exact toI_of_natCast_eq (m := 14*BITS + (7 * WDv) * skT W1 W2)
-      (valN_add msD (F+3) c _ _ (14*BITS) _
-        (valN_mul msD (F+3) c _ _ 14 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
+      (evalF_add_nat msD (F+3) c _ _ (14*BITS) _
+        (evalF_mul_nat msD (F+3) c _ _ 14 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
         (v_skW F c W1 W2 WDv 7 hw1 hw2 hwd))
   · exact toI_of_natCast_eq (m := 4*BITS + WDv * (skC W1 W2 TVa TO + 2))
-      (valN_add msD (F+3) c _ _ (4*BITS) _
-        (valN_mul msD (F+3) c _ _ 4 BITS (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))
-        (valN_mul msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd)
-          (valN_add msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
-            (valN_lit _ _ _ _))))
+      (evalF_add_nat msD (F+3) c _ _ (4*BITS) _
+        (evalF_mul_nat msD (F+3) c _ _ 4 BITS (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))
+        (evalF_mul_nat msD (F+3) c _ _ WDv _ (valN_var _ _ _ _ _ hwd)
+          (evalF_add_nat msD (F+3) c _ _ _ 2 (v_skCliff F c W1 W2 TO TVa hw1 hw2 hto hTc)
+            (evalF_lit_any _ _ _ _))))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := WDv) (valN_var _ _ _ _ _ hwd)
 

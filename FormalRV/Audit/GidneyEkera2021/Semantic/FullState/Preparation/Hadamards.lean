@@ -56,11 +56,11 @@ theorem fullKet2_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
       ∑ z ∈ Finset.range (2 ^ dim),
         c.lookupAmp "α" z • (s • ∑ j ∈ Finset.range (2 ^ m), word dim (e z j)) := by
   rw [giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ dim)
-    (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
+    (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
   rw [fullKet2Body, giqft_sum_toVec _ _ _ _ _ _ _ (2 ^ m)
-      (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (hN z)),
+      (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (hN z)),
     Finset.smul_sum, Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro j _
@@ -71,7 +71,7 @@ theorem fullKet2_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
   have hd' : ((c.withVar "z" (z : ℂ)).withVar v (j : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
-    (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (valN_lit _ _ _ _)
+    (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), if_pos (by omega), Nat.sub_zero]
 
 theorem fullKet2_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N A E : SExpr)
@@ -86,9 +86,9 @@ theorem fullKet2_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
   apply hq.2
   have hd' : ((c.withVar "z" (0 : ℂ)).withVar v (0 : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
-  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd)
-  have hb2 := valN_pow de fuel (c.withVar "z" (0 : ℂ)) (.lit 2) N 2 m (valN_lit _ _ _ _) hN
+  have hb2 := valN_pow de fuel (c.withVar "z" (0 : ℂ)) (.lit 2) N 2 m (evalF_lit_any _ _ _ _) hN
   simp only [fullKet2Body, Ket.wires, List.mem_flatMap]
   refine ⟨(0 : ℂ), ?_, (0 : ℂ), ?_, ?_⟩
   · simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -97,7 +97,7 @@ theorem fullKet2_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
   · simp only [valN_toN hb2, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
-  · simp only [Writer.wires, wires_range_q de fuel _ _ _ 0 dim (valN_lit _ _ _ _)
+  · simp only [Writer.wires, wires_range_q de fuel _ _ _ 0 dim (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hd'), Nat.sub_zero, strideWires, List.mem_map, List.mem_range]
     exact ⟨q, hq.1, by simp⟩
 
@@ -178,7 +178,7 @@ theorem had_P (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim
   have h := hc.word (by simp) g z
   exact setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z base n 0
     (valN_var _ _ _ _ _ (wordVar c g z)) (valN_var _ _ _ _ _ (h.get "base" base))
-    (valN_var _ _ _ _ _ (h.get "n" n)) (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ (h.get "n" n)) (evalF_lit_any _ _ _ _)
 
 theorem had_Q (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim base n))
     (g : Nat → ℂ) :
@@ -210,15 +210,15 @@ theorem had_geom (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds 
     (hr : SProp'.holds newDefs F c newHad.requires) : 0 < n ∧ base + n ≤ dim := by
   rw [had_requires] at hr
   obtain ⟨h1, h2⟩ := hr
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "n" n)) h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "base" base))
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "n" n)) h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "base" base))
       (valN_var _ _ _ _ _ (hc.get "n" n))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) h2⟩
 
 theorem had_req (F : Nat) (c : Ctx) {dim base n : Nat} (hc : Binds c (hadBinds dim base n))
     (hn : 0 < n) (hfit : base + n ≤ dim) : SProp'.holds newDefs F c newHad.requires := by
   rw [had_requires]
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "n" n)) hn,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "base" base))
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "n" n)) hn,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "base" base))
       (valN_var _ _ _ _ _ (hc.get "n" n))) (valN_var _ _ _ _ _ (hc.get "dim" dim)) hfit⟩
 
 /-- The new full-state `hadamards` row, from the leaf's own band. -/

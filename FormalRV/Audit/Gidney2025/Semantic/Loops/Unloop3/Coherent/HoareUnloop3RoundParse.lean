@@ -75,7 +75,7 @@ theorem rd_fam_vector (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ p ∈ S0R v, SExpr.evalF l3Defs F (ctxR c p) coef •
         f_to_vec (v "dim") (basisOf l3Defs F (ctxR c p) W (fun _ ↦ false)) := by
   rw [rdFam, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [S0R, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
@@ -84,8 +84,8 @@ theorem rd_fam_vector (F : Nat) (c : Ctx) (v : String → Nat)
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))]
+    (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))]
   apply Finset.sum_congr rfl
   intro d _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hW]
@@ -97,7 +97,7 @@ theorem rd_fam_mem (F : Nat) (c : Ctx) (v : String → Nat)
     q ∈ Ket.wires l3Defs F c (rdFam coef W) ↔ P := by
   unfold rdFam
   apply sum_mem_constR l3Defs F c "z" _ _ (2 ^ v "dim") q P
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
     (Nat.two_pow_pos _)
   intro z hz
   have ha : (c.withVar "z" (z : ℂ)).lookupVar "W3a" = (v "W3a" : ℂ) := by
@@ -105,8 +105,8 @@ theorem rd_fam_mem (F : Nat) (c : Ctx) (v : String → Nat)
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   apply sum_mem_constR l3Defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
-    (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))
+    (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))
     (Nat.two_pow_pos _)
   intro d hd
   exact hw (z, d) (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz, Finset.mem_range.mpr hd⟩)
@@ -119,8 +119,8 @@ theorem rd_amp (fl : Nat) (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVa
   have vv (s : String) := valN_var l3Defs fl _ s _ (hw s)
   have hi : SExpr.evalF l3Defs fl (ctxR c p) rdIdx =
       ((valsR w p "z" + 2 ^ valsR w p "dim" * valsR w p "dlog" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vv "z") (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ 2) (vv "dim")) (vv "dlog"))
+    evalF_add_nat _ _ _ _ _ _ _ (vv "z") (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (vv "dim")) (vv "dlog"))
   rw [evalF_amp, hi, toN_natCast]
   simp [valsR, bindValues, ctxR, lookupAmp_withVar]
 
@@ -188,7 +188,7 @@ theorem rd_in_basis (p : Nat × Nat) :
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne w p "W3a" (by decide) (by decide),
         valsR_ne w p "W3b" (by decide) (by decide)]; omega)
-      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (valN_lit _ _ _ 2) ha)
+      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (evalF_lit_any _ _ _ 2) ha)
         (vv _ "u2") (by omega)) (vv _ "w3") (vv _ "W3b") (vv _ "i") (vv _ "dlog") T hT hp1'
       hcap'
   rw [← inLab_vals T w p]
@@ -212,11 +212,11 @@ theorem rd_out_basis (p : Nat × Nat) :
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne w p "W3a" (by decide) (by decide),
         valsR_ne w p "W3b" (by decide) (by decide)]; omega)
-      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (valN_lit _ _ _ 3)
+      (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (evalF_lit_any _ _ _ 3)
         (by omega)) (vv _ "u2") (by omega)) (vv _ "w3") (vv _ "W3b") (vv _ "i") (vv _ "dlog")
       T hT hp1' hcap'
   have hz := valN_shr l3Defs (F + 1) (ctxR c p) (.var "z") ((SExpr.var "cb").add bw2E) _ _
-    (vv _ "z") (valN_add _ _ _ _ _ _ _ (vv _ "cb") (bw2E_value _ _ _ hw))
+    (vv _ "z") (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb") (bw2E_value _ _ _ hw))
   rw [← outLab_vals T w p]
   simp only [rdOutW, basisOf, evalF_var_any, hw, toN_natCast, bl, bhi, bd, br, brec, ba, bp, b0r,
     b1r, b2r, bf, bs, hold, valN_toN hz, Nat.shiftRight_eq_div_pow, outLab, outIn, clearBand]

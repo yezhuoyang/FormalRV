@@ -28,7 +28,7 @@ theorem eventWidth_value (fuel : Nat) (c : Ctx) (rb na nb : Nat)
     eventWidth geDefs fuel c eventRec = rb + na + nb := by
   simp [eventWidth, eventRec, recoverableTest, firstWord, secondWord, SProp'.cBands,
     SExpr.cBands, evalF_add_any, evalF_var_any, hrb, hna, hL, ← Nat.cast_add,
-    FormalRV.QParamSpec.BasisRail.toN_cast]
+    toN_natCast]
 
 section Event
 

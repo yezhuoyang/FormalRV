@@ -41,8 +41,6 @@ open Matrix
 
 /-! ## §0 Plumbing -/
 
-theorem toI_natCast (n : Nat) : toI ((n : Nat) : ℂ) = (n : ℤ) := by simp [toI]
-
 theorem cast_add (m n : Nat) : ((m:Nat):ℂ) + ((n:Nat):ℂ) = ((m + n : Nat) : ℂ) := by
   push_cast; ring
 
@@ -191,15 +189,6 @@ theorem writeBits_bandOf_miss (a n v i : Nat) (f : BasisFn) (h : ¬ (a ≤ i ∧
     writeBits (bandOf a n) v f i = f i := by
   rw [writeBits_eq_wbFrom]
   exact wbFrom_notMem _ v 0 f i (fun hm => h ((mem_bandOf a n i).mp hm))
-
-theorem foldConst_notMem (bit : Bool) : ∀ (ws : List Nat) (f : BasisFn) (i : Nat), i ∉ ws →
-    (ws.foldl (fun g w => setAt g w bit) f) i = f i
-  | [],     _, _, _ => rfl
-  | w :: t, f, i, h => by
-      rw [List.foldl_cons,
-        foldConst_notMem bit t _ i (fun hm => h (List.mem_cons_of_mem _ hm))]
-      have hiw : i ≠ w := fun he => h (by rw [he]; exact List.mem_cons_self ..)
-      simp [setAt, hiw]
 
 /-! ## §1 The canonical layout at a symbolic `d` and `W`
 
@@ -391,13 +380,6 @@ THE HONEST GENERAL FORM, and what §3 proves:
 
 /-! ### §3a `xorLow` at a symbolic `W` -/
 
-theorem bitv_eq (v n : Nat) : (v / 2^n) % 2 = if v.testBit n then 1 else 0 := by
-  have h : v.testBit n = (v / 2^n % 2 == 1) := by
-    simp [Nat.testBit, Nat.shiftRight_eq_div_pow, Nat.and_one_is_mod]
-  rw [h]
-  have h2 : v / 2^n % 2 = 0 ∨ v / 2^n % 2 = 1 := by omega
-  rcases h2 with h2 | h2 <;> rw [h2] <;> rfl
-
 theorem mod_two_pow_succ (a n : Nat) : a % 2^(n+1) = a % 2^n + 2^n * ((a / 2^n) % 2) := by
   conv_lhs => rw [pow_succ]
   rw [Nat.mod_mul]
@@ -416,7 +398,7 @@ def xorLowN : Nat → Nat → Nat → Nat
 theorem xorLowN_eq : ∀ (n x z : Nat), xorLowN n x z = (x ^^^ z) % 2 ^ n
   | 0,     x, z => by simp [xorLowN, Nat.mod_one]
   | n + 1, x, z => by
-      rw [xorLowN, xorLowN_eq n x z, mod_two_pow_succ, bitv_eq, Nat.testBit_xor, natXor_bits]
+      rw [xorLowN, xorLowN_eq n x z, mod_two_pow_succ, FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit, Nat.testBit_xor, natXor_bits]
 
 /-- `xorLow(n, x, z)` IS the low-`n`-bit XOR, bit by bit. -/
 theorem xorLowN_testBit (n x z i : Nat) :
@@ -449,7 +431,7 @@ theorem bit_app (F : Nat) (c : Ctx) (ax am : SExpr) (x m : Nat)
     if_neg (by norm_num : ¬ (((2:Nat):ℤ) = 0)),
     show Int.emod (((x / 2^m : Nat)):ℤ) (((2:Nat)):ℤ) = ((((x / 2^m) % 2 : Nat)):ℤ) from
       (Int.natCast_mod _ _).symm,
-    bitv_eq]
+    FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit]
   exact Int.cast_natCast _
 
 /-- the `xorLow` body, off the parse (`rfl` against `lkDefs`). -/
@@ -571,7 +553,7 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
   simp only [SegCohD2Run.wrapW, basisOf, addr_wires, pos_wires, anc_wires, ctl_wires, hkv, huv]
   rcases Nat.lt_or_ge i d with h1 | h1
   · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
-      foldConst_notMem false (bandOf d d) _ i (fun hm => absurd ((mem_bandOf d d i).mp hm) (by omega)),
+      FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf d d) _ i (fun hm => absurd ((mem_bandOf d d i).mp hm) (by omega)),
       writeBits_bandOf_miss (2*d) W _ i _ (by omega),
       writeBits_bandOf_hit' 0 d j i ⟨by omega, by omega⟩]
     simp only [segBasisAt, if_pos h1, Nat.sub_zero]
@@ -582,7 +564,7 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
         if_neg (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)), if_neg (by omega : ¬ (i = 2*d + W))]
     · rcases Nat.lt_or_ge i (2*d + W) with h3 | h3
       · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
-          foldConst_notMem false (bandOf d d) _ i
+          FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf d d) _ i
             (fun hm => absurd ((mem_bandOf d d i).mp hm) (by omega)),
           writeBits_bandOf_hit' (2*d) W _ i ⟨by omega, by omega⟩]
         simp only [segBasisAt, if_neg (by omega : ¬ (i < d)),
@@ -596,7 +578,7 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
             Nat.sub_self]
           simp
         · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
-            foldConst_notMem false (bandOf d d) _ i
+            FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf d d) _ i
               (fun hm => absurd ((mem_bandOf d d i).mp hm) (by omega)),
             writeBits_bandOf_miss (2*d) W _ i _ (by omega),
             writeBits_bandOf_miss 0 d j i _ (by omega)]

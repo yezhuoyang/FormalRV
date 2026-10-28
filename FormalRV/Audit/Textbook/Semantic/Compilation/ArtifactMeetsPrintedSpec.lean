@@ -144,7 +144,7 @@ theorem row_facts (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     rw [row_width, Option.some.injEq] at hw
     subst hw
     rw [hcb, evalF_add_nat _ _ _ _ _ m rec (by rw [evalF_var_any]; exact hv "m" (by decide))
-      (by rw [evalF_var_any]; exact hv "rec" (by decide)), FormalRV.QParamSpec.BasisRail.toN_cast,
+      (by rw [evalF_var_any]; exact hv "rec" (by decide)), toN_natCast,
       Nat.add_comm]
   rw [hreqs, row_defs] at hreq
   rw [hreqs, shor_guard_is_shAnt, row_defs] at hg

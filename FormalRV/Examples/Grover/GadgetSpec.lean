@@ -1100,12 +1100,6 @@ the guard bites one step earlier, on the SOURCE.  Discharging it here is bookkee
 
 /-! ### §1. The two rules `Norm.lean` does not have -/
 
-/-- **A CONTROLLED PHASE ALWAYS LOWERS.**  `Circ.toBaseCom` has a dedicated arm for
-    `.ctrl q (.Rz t k)` (the ABC-decomposed `CRz`) which never consults `Com.control?`.  This is
-    the rule `ctrlFree` wrongly withholds (§10). -/
-theorem lower_ctrl_Rz {dim : Nat} (aenv : ArrEnv) (q t k : GExpr) (env : VarEnv) (off : Nat) :
-    ((Circ.ctrl q (Circ.Rz t k)).toBaseCom aenv dim env off).isSome = true := rfl
-
 /-- The fragment `Circ.reverse` acts on by LEAF-IDENTITY and `seq`-swap.  Everything in it lowers
     unconditionally, which is what makes the uncompute's lowering free.
 
@@ -1415,7 +1409,6 @@ theorem grover_W_holds : grover_W := by
     exact FormalRV.QParamSpec.loopsRun_of_isGround _ (groverProg_elab_isGround _ 15) []
       (groverEnv n k s anc rec)
 
-#verify_clean FormalRV.Examples.Grover.Spec.lower_ctrl_Rz
 #verify_clean FormalRV.Examples.Grover.Spec.revOK_reverse
 #verify_clean FormalRV.Examples.Grover.Spec.lower_revOK
 #verify_clean FormalRV.Examples.Grover.Spec.revOK_unrollAsc
@@ -2220,10 +2213,6 @@ theorem gN_meas_pure {dim : Nat} (q : Nat) (c₁ c₂ : BaseCom dim)
         + c_eval c₂ ((proj q dim false * v) * (proj q dim false * v)ᴴ) := by
   rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product]
 
-theorem gN_embedU_pure {dim : Nat} (u : BaseUCom dim) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.embedU u) (v * vᴴ) = (uc_eval u * v) * (uc_eval u * v)ᴴ := by
-  rw [FormalRV.Framework.BaseCom.c_eval_embedU]; exact FormalRV.Shor.MeasuredANDUncompute.conj_outer_product _ _
-
 -- `proj_X_swap` (`P_q(b) X_q = X_q P_q(¬b)`) lives in `Core/UComUnitary.lean`.
 
 /-- Projectors at DISTINCT wires commute — the `Matrix.mul_assoc`-free shape the cell proof uses. -/
@@ -2285,7 +2274,7 @@ theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
   have hB0 : proj r dim false * (proj q dim false * v) = proj q dim false * v := by
     rw [proj_pair_comm dim q r hqr, hv0]
   show c_eval (Com.meas r _ Com.cskip) (c_eval (Com.meas q _ Com.cskip) (v * vᴴ)) = _
-  rw [gN_meas_pure, gN_embedU_pure]
+  rw [gN_meas_pure, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure]
   show c_eval (Com.meas r _ Com.cskip)
       ((uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v))
           * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v))ᴴ
@@ -2293,7 +2282,7 @@ theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
   rw [FormalRV.Framework.BaseCom.c_eval_add, gN_meas_pure, gN_meas_pure,
     hA1, hA0, hB1, hB0, gN_pure_zero,
     FormalRV.Framework.BaseCom.c_eval_zero, FormalRV.Framework.BaseCom.c_eval_zero,
-    gN_embedU_pure, FormalRV.Framework.BaseCom.c_eval_skip]
+    FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_skip]
   simp
 
 /-- THE `k = 0` LOWERING, EXPLICITLY.  The `k`-loop makes zero trips and is literally `cskip`:
@@ -2365,7 +2354,6 @@ theorem grover_N_of_k0_and_k1
 
 #verify_clean FormalRV.Examples.Grover.Spec.gN_pure_zero
 #verify_clean FormalRV.Examples.Grover.Spec.gN_meas_pure
-#verify_clean FormalRV.Examples.Grover.Spec.gN_embedU_pure
 -- the two algebraic facts the migrated readout cell added
 #verify_clean FormalRV.Framework.proj_X_swap
 #verify_clean FormalRV.Examples.Grover.Spec.proj_pair_comm
@@ -2667,7 +2655,7 @@ private theorem gN_k0_state :
             + ((1/2 : ℂ) • f_to_vec 6 (gF false false false false))
               * ((1/2 : ℂ) • f_to_vec 6 (gF false false false false))ᴴ) := by
   simp only [FormalRV.Framework.BaseCom.c_eval_useq, gCskip]
-  rw [gPure0, gN_embedU_pure, gN_embedU_pure, gHband, gCellA,
+  rw [gPure0, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, gHband, gCellA,
     FormalRV.Framework.BaseCom.c_eval_add, gCell2, gCell2]
 
 -- ### §17.5 The read-off.  `recProj 6 4 2 3 = P₄(1)·P₅(1)` (both bits of `s = 3` are set), so a
@@ -2741,7 +2729,7 @@ wires `0,1` — a global sign, which `v * vᴴ` cancels — so the record band w
 
 WHAT IS PROVED, AND ON WHICH RAIL.  Nothing here evaluates a circuit by a second route:
 `gN_k1_lower` pins the `k = 1` lowering by `rfl` (exactly as §15's `gN_lower` does for `k = 0`),
-and every step below is `c_eval` on that `BaseCom`, through §15's `gN_embedU_pure` /
+and every step below is `c_eval` on that `BaseCom`, through §15's `FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure` /
 `gN_recCell_pure` and the SHIPPED `f_to_vec_*` basis-action lemmas of `Core/PadAction`.
 
 THE CIRCUIT IS READ OFF THE LOWERING, NOT ASSUMED.  `gN_k1_lower`'s `rfl` is what says the
@@ -3029,7 +3017,7 @@ theorem gN_k1_prefix :
       = f_to_vec 6 (gk1_gb true true) * (f_to_vec 6 (gk1_gb true true))ᴴ := by
   rw [gk1_init]
   simp only [gN_k1_kloop, gN_k1_hband, gN_k1_xband, gN_k1_oracle, gN_k1_diff, gN_k1_mask,
-    gN_k1_cz, gk1_useq, gk1_cskip, gN_embedU_pure,
+    gN_k1_cz, gk1_useq, gk1_cskip, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure,
     gk1_v1, gk1_v2, gk1_v3, gk1_v4, gk1_v5, gk1_v6, gk1_v7, gk1_v8, gk1_v9, gk1_v10,
     gk1_v11, gk1_v12]
   exact gk1_final
@@ -3170,7 +3158,7 @@ theorem gN_k1_grover_N_now_needs_only_k0
 
   PLACEMENT: paste this block into `FormalRV/QParamSpec/Grover.lean` immediately before
   `end FormalRV.Examples.Grover.Spec` (currently line 2519).  It must sit AFTER `open Matrix` (line 1429,
-  `ᴴ` is scoped notation) and AFTER §15 (`gN_embedU_pure`, `gN_recCell_pure`,
+  `ᴴ` is scoped notation) and AFTER §15 (`FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure`, `gN_recCell_pure`,
   `grover_N_of_k0_and_k1`).  NO new imports: everything used is already in the closure —
   `f_to_vec_H_uc_eval` / `f_to_vec_X_uc_eval` / `f_to_vec_CNOT_proved` / `f_to_vec_proj_eq` /
   `f_to_vec_proj_neq` (Core/PadAction + Core/GateDecompositions),

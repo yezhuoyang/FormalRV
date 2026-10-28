@@ -52,7 +52,7 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
   obtain ⟨hW, hU, e1, e2, e3, e4, e5, hTr, htop⟩ := hr
   set fl := roundFuel F v with hfl
   have vv (s : String) := valN_var l3Defs fl c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit l3Defs fl c n
+  have lit (n : Nat) := evalF_lit_any l3Defs fl c n
   have hW2 : 2 ≤ v "W3a" := le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "W3a") hW
   have hbd : SExpr.evalF l3Defs fl c ((SExpr.var "W3a").sub (.lit 2)) =
       ((v "W3a" - 2 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _ (vv "W3a") (lit 2) hW2
@@ -65,7 +65,7 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
   have hpv : SExpr.evalF l3Defs fl c (.app "pAt" [.var "i"]) = ((T.pr (v "i") : Nat) : ℂ) := by
     rw [evalF_nt _ _ _ (by simp [SExpr.appsOf, ntNames]), hfl2]
     exact pAt_app_value _ c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i")) T.pr hT.1
-  have hp2 : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ 2) hpv e4
+  have hp2 : 2 ≤ T.pr (v "i") := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) hpv e4
   have hferm : T.gr (v "i") ^ (T.pr (v "i") - 1) % T.pr (v "i") = 1 := by
     have hpw : SExpr.evalF l3Defs fl c (.app "powMod" [.app "gpAt" [.var "i"],
         .sub (.app "pAt" [.var "i"]) (.lit 1), .app "pAt" [.var "i"]]) =
@@ -76,18 +76,18 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
       have vp := pAt_app_value (fl - 3) c (.var "i") (v "i") vi T.pr hT.1
       exact powMod_app_value (fl - 3 + 2) c _ _ _ (T.gr (v "i")) (T.pr (v "i") - 1)
         (T.pr (v "i")) (gpAt_app_value (fl - 3) c (.var "i") (v "i") vi T.gr hT.2.1)
-        (valN_sub _ _ _ _ _ _ 1 vp (valN_lit _ _ _ _) (by omega)) vp (by omega)
-    exact eq_of_holds _ _ _ _ _ _ _ hpw (valN_lit _ _ _ 1) e5
+        (valN_sub _ _ _ _ _ _ 1 vp (evalF_lit_any _ _ _ _) (by omega)) vp (by omega)
+    exact eq_of_holds _ _ _ _ _ _ _ hpw (evalF_lit_any _ _ _ 1) e5
   have hmodp := eq_of_holds _ _ _ _ _ _ _ (vv "modulus") hpv e1
   have hple := le_of_holds _ _ _ _ _ _ _ hpv
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (vv "ell")) e2
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (vv "ell")) e2
   have hell := le_of_holds _ _ _ _ _ _ _ (vv "ell")
-    (valN_mul _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")) e3
   have hmod : v "modulus" ≤ 2 ^ v "ell" := by omega
   change SProp'.holds l3Defs fl c (.cmp .le (((SExpr.var "top").add cwfE).add l4wE) (.var "cb"))
     at htop
   have htopN : v "top" + CWFN v + L4WN v ≤ v "cb" :=
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "top")
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "top")
       (cwfE_value fl c v hv hW2)) (l4wE_value fl c v hv)) (vv "cb") htop
   -- each trip's geometry, from the trip's pieces
   have geoAt : ∀ u2, u2 < v "W3a" - 2 → Geometry (trip v u2) := by
@@ -103,11 +103,11 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
       valN_var _ _ _ _ _ (by rw [hvu s, withU2_ne v u2 s hs])
     have vuu : SExpr.evalF gDefs fl (c.withVar "u2" (u2 : ℂ)) (.var "u2") = (u2 : ℂ) :=
       valN_var _ _ _ _ _ (hvu "u2")
-    have litu (n : Nat) := valN_lit gDefs fl (c.withVar "u2" (u2 : ℂ)) n
+    have litu (n : Nat) := evalF_lit_any gDefs fl (c.withVar "u2" (u2 : ℂ)) n
     have hcb0 : SExpr.evalF gDefs fl (c.withVar "u2" (u2 : ℂ)) cbU =
         ((v "cb" + u2 * (2 * v "W3b" * bandWidth v) : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (vu "cb" (by decide)) (valN_mul _ _ _ _ _ _ _ vuu
-        (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (litu 2) (vu "W3b" (by decide)))
+      evalF_add_nat _ _ _ _ _ _ _ (vu "cb" (by decide)) (evalF_mul_nat _ _ _ _ _ _ _ vuu
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (litu 2) (vu "W3b" (by decide)))
           (width_at fl _ v (vu "w3" (by decide)) (vu "ell" (by decide)))))
     have hcbE : ∀ k2 : Nat, SExpr.evalF gDefs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k2"
         (k2 : ℂ)) cbU = ((v "cb" + u2 * (2 * v "W3b" * bandWidth v) : Nat) : ℂ) := by
@@ -120,9 +120,9 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
       have vku : SExpr.evalF gDefs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k2" (k2 : ℂ))
           (.var "u2") = (u2 : ℂ) :=
         valN_var _ _ _ _ _ (by rw [hvk "u2", withK2_ne _ k2 "u2" (by decide)]; rfl)
-      have litk (n : Nat) := valN_lit gDefs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k2" (k2 : ℂ)) n
-      exact valN_add _ _ _ _ _ _ _ (vk "cb" (by decide) (by decide)) (valN_mul _ _ _ _ _ _ _ vku
-        (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (litk 2)
+      have litk (n : Nat) := evalF_lit_any gDefs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k2" (k2 : ℂ)) n
+      exact evalF_add_nat _ _ _ _ _ _ _ (vk "cb" (by decide) (by decide)) (evalF_mul_nat _ _ _ _ _ _ _ vku
+        (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (litk 2)
           (vk "W3b" (by decide) (by decide)))
           (width_at fl _ v (vk "w3" (by decide) (by decide)) (vk "ell" (by decide) (by decide)))))
     exact geometry_of_pieces fl _ (withU2 v u2) hvu cbU _ hcbE hcb0 (trip v u2) rfl
@@ -166,7 +166,7 @@ theorem rounds_trips (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat →
     have hk1 := bind_values _ (withU2 v u2) hvu "k" k
     have hp2 : SExpr.evalF l3Defs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k" (k : ℂ)) pow2wE =
         ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
-      valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ 2) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+      valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
         (valN_var _ _ _ _ _ (by simpa [withU2, bindValues] using hk1 "w3")))
     have h1 := erv k hk
     rw [allLt_iff_de _ _ _ _ _ _ _ hp2] at h1

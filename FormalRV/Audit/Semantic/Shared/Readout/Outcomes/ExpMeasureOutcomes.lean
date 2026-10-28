@@ -36,7 +36,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.BasisRail (pureOf valN_add valN_toN)
+open FormalRV.QParamSpec.BasisRail (pureOf valN_toN)
 open FormalRV.QParamSpec.BasisMeasBasis (emNE emCellCom emFold emFold_bands emLoop_basis)
 open Matrix
 
@@ -52,7 +52,7 @@ theorem em_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (N CB : Nat)
     (Band.range Space.c (SExpr.var "cb") ((SExpr.var "cb").add emNE)).wires de F c
       = FormalRV.QParamSpec.QParamSpec.Bridge.recWires CB N := by
   have hhi : SExpr.evalF de F c ((SExpr.var "cb").add emNE) = ((CB + N : Nat) : ℂ) :=
-    valN_add de F c _ _ CB N hCB hNE
+    evalF_add_nat de F c _ _ CB N hCB hNE
   simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec,
     beq_self_eq_true, if_pos, valN_toN hCB, valN_toN hhi, Nat.add_sub_cancel_left,
     Nat.zero_add]

@@ -36,7 +36,7 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
     (Generic version of the Cuccaro-shaped `mulInput`.) -/
 def mulInputOf (A : Adder) (w bits numWin y : Nat) : Nat → Bool := fun p =>
   if p = ulookup_ctrl_idx then true
-  else encodeReg (1 + 2 * w + A.span bits) (numWin * w) y p
+  else FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y p
 
 /-- `mulInputOf` reads `true` at the control qubit. -/
 theorem mulInputOf_ctrl (A : Adder) (w bits numWin y : Nat) :
@@ -49,14 +49,14 @@ theorem mulInputOf_ctrl (A : Adder) (w bits numWin y : Nat) :
 theorem mulInputOf_low (A : Adder) (w bits numWin y p : Nat)
     (hp0 : p ≠ ulookup_ctrl_idx) (hpy : p < 1 + 2 * w + A.span bits) :
     mulInputOf A w bits numWin y p = false := by
-  unfold mulInputOf encodeReg
+  unfold mulInputOf FormalRV.QParam.Ex1.bandAssign
   rw [if_neg hp0, if_neg (by omega)]
 
-/-- Off the control qubit, `mulInputOf` is the `encodeReg` encoding of `y`. -/
+/-- Off the control qubit, `mulInputOf` is the `FormalRV.QParam.Ex1.bandAssign` encoding of `y`. -/
 theorem mulInputOf_eq_encodeReg (A : Adder) (w bits numWin y p : Nat)
     (hp : p ≠ ulookup_ctrl_idx) :
     mulInputOf A w bits numWin y p
-      = encodeReg (1 + 2 * w + A.span bits) (numWin * w) y p := by
+      = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y p := by
   unfold mulInputOf
   rw [if_neg hp]
 
@@ -214,7 +214,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
       (by unfold ulookup_address_idx; omega)
   have hg_y : ∀ i, i < w →
       g ((1 + 2 * w + A.span bits) + j * w + i)
-        = encodeReg (1 + 2 * w + A.span bits) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y
             ((1 + 2 * w + A.span bits) + j * w + i) := by
     intro i hi
     rw [hF _ (hy_out i hi)]
@@ -343,7 +343,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
     exact hg3_addr i hi
   have hg4_y : ∀ i, i < w →
       g4 ((1 + 2 * w + A.span bits) + j * w + i)
-        = encodeReg (1 + 2 * w + A.span bits) (numWin * w) y
+        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y
             ((1 + 2 * w + A.span bits) + j * w + i) := by
     intro i hi
     rw [hg4_frame _ (hy_ne_pos i hi), hg3_frame _ (hy_out i hi),

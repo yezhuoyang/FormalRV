@@ -83,7 +83,7 @@ theorem layout_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
       unfold gOnePrimeReq at hr
       simp only [SProp'.holds] at hr ⊢
       tauto
-    exact le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    exact le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (ResourceProof.pAt_app_value F c (.var "i") (v "i") (valN_var _ _ _ _ _ (hv "i"))
         T.pr hT.1) hm
   have hb : SProp'.holds gDefs (F + 2) c
@@ -100,11 +100,11 @@ theorem layout_of_one_prime (F : Nat) (c : Ctx) (v : String → Nat)
     Int.toNat_of_nonneg (HoarePrimeRecordWidth.widthInt_nonneg v hD hcl ha)
   have vw : SExpr.evalF gDefs (F + 2) c (.app "cWidthPrimes" [.lit 1]) =
       (recordWidth v : ℂ) := by
-    rw [width_app_value (F + 1) c v (.lit 1) 1 hv (valN_lit _ _ _ _), ← hw]
+    rw [width_app_value (F + 1) c v (.lit 1) 1 hv (evalF_lit_any _ _ _ _), ← hw]
     simp
   have vp := valN_pow gDefs (F + 2) c (.lit 2) (.mul (.lit 2) (.var "w3"))
-    2 (2 * v "w3") (valN_lit _ _ _ _)
-    (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "w3")))
+    2 (2 * v "w3") (evalF_lit_any _ _ _ _)
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "w3")))
   have hs :
       2 ≤ v "ell" ∧ 0 < v "w3" ∧ v "ell" ≤ v "W3b" * v "w3" ∧
       v "W3a" * v "w3" ≤ v "D" ∧

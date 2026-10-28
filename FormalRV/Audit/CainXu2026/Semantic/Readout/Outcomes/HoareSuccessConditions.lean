@@ -82,30 +82,30 @@ theorem scalars_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [scalarFields, List.foldr, SProp'.holds] at hs
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, -⟩ := hs
   have x (s : String) := valN_var cxDefs F c s (v s) (hv s)
-  have p2 (s : String) := valN_pow cxDefs F c (.lit 2) (.var s) 2 (v s) (valN_lit _ _ _ _) (x s)
-  have hg := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x "g") h1
+  have p2 (s : String) := valN_pow cxDefs F c (.lit 2) (.var s) 2 (v s) (evalF_lit_any _ _ _ _) (x s)
+  have hg := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "g") h1
   have hn := lt_of_holds _ _ _ _ _ _ _ (x "g") (x "N") h2
   have hN : 1 < v "N" := by omega
   have hi' := eq_of_holds _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x "g") (x "gInv")) (x "N") (by omega))
-    (valN_lit _ _ _ _) h3
+    (valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (x "g") (x "gInv")) (x "N") (by omega))
+    (evalF_lit_any _ _ _ _) h3
   have hi : v "g" * v "gInv" % v "N" = 1 % v "N" := by rw [hi', Nat.mod_eq_of_lt hN]
-  have hl := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x "ehL") h4
-  have hm := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x "ehM") h5
+  have hl := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "ehL") h4
+  have hm := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "ehM") h5
   have hd := lt_of_holds _ _ _ _ _ _ _ (x "ehD") (p2 "ehM") h6
-  have hna := eq_of_holds _ _ _ _ _ _ _ (x "nA") (valN_add _ _ _ _ _ _ _ (x "ehL") (x "ehM")) h7
+  have hna := eq_of_holds _ _ _ _ _ _ _ (x "nA") (evalF_add_nat _ _ _ _ _ _ _ (x "ehL") (x "ehM")) h7
   have hb := le_of_holds _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 4 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _ (x "ehB") (valN_lit _ _ _ _)))
-      (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x "numMults"))
+    (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 4 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _ (x "ehB") (evalF_lit_any _ _ _ _)))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "numMults"))
         (x "numWinMul")))
     (p2 "cm") h8
-  have h5' := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x "nA") h9
-  have hA := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x "ehA") h10
-  have hR := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (x "ehR0") h11
+  have h5' := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "nA") h9
+  have hA := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "ehA") h10
+  have hR := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (x "ehR0") h11
   have hRM := le_of_holds _ _ _ _ _ _ _ (x "ehR0") (p2 "ehM") h12
   have ho := eq_of_holds _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ 2 (x "N") (valN_lit _ _ _ _) (by decide)) (valN_lit _ _ _ _) h13
+    (valN_mod _ _ _ _ _ _ 2 (x "N") (evalF_lit_any _ _ _ _) (by decide)) (evalF_lit_any _ _ _ _) h13
   exact ⟨hN, Nat.coprime_of_mul_modEq_one (v "gInv") hi, hi, by omega, hm, hd, hna, hb, h5', hA,
     hR, hRM, ho⟩
 

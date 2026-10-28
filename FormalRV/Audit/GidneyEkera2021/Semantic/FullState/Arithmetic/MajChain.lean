@@ -122,7 +122,7 @@ theorem middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
       (by intro nm hnm
           simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hnm
           simp [adderNames, hnm]) c]
-  exact ge_middle_value F c _ _ _ n x y (valN_lit _ _ _ _) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+  exact ge_middle_value F c _ _ _ n x y (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 structure ChainCtx (c : Ctx) (dim n accBase addBase : Nat) : Prop where
   dim : c.lookupVar "dim" = (dim : ℂ)
@@ -144,8 +144,8 @@ theorem chainP_value (F : Nat) (c : Ctx) {dim n accBase addBase : Nat}
     (h : ChainCtx c dim n accBase addBase) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
     SExpr.evalF newDefs (F + 1) c chainP = (setRegN z (addBase + n) 1 0 : ℂ) :=
   setReg_value newDefs new_setReg_lookup F c _ _ _ _ z (addBase + n) 1 0 (valN_var _ _ _ _ _ hz)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n))
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n))
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 theorem chainBody_value (F : Nat) (c' : Ctx) (n accBase addBase w : Nat)
     (hn : c'.lookupVar "n" = (n : ℂ)) (ha : c'.lookupVar "accBase" = (accBase : ℂ))
@@ -164,8 +164,8 @@ theorem chainBody_value (F : Nat) (c' : Ctx) (n accBase addBase w : Nat)
   have s2 := setReg_value newDefs new_setReg_lookup (F + 5) c' _ _ _ _ _ addBase n _ s1
     (vd _) (vn _) (middle_value (F + 2) c' _ _ _ n _ _ (vn _) (gA (F + 3)) (gD (F + 3)))
   exact setReg_value newDefs new_setReg_lookup (F + 6) c' _ _ _ _ _ (addBase + n) 1 _ s2
-    (valN_add _ _ _ _ _ _ _ (vd _) (vn _)) (valN_lit _ _ _ _)
-    (bit_value_gen newDefs new_bit_lookup (F + 5) c' _ _ _ 0 (gD (F + 4)) (valN_lit _ _ _ _))
+    (evalF_add_nat _ _ _ _ _ _ _ (vd _) (vn _)) (evalF_lit_any _ _ _ _)
+    (bit_value_gen newDefs new_bit_lookup (F + 5) c' _ _ _ 0 (gD (F + 4)) (evalF_lit_any _ _ _ _))
 
 theorem chainQ_value (F : Nat) (c : Ctx) {dim n accBase addBase : Nat}
     (h : ChainCtx c dim n accBase addBase) (z : Nat) (hz : c.lookupVar "z" = (z : ℂ)) :
@@ -183,11 +183,11 @@ theorem chain_layout (F : Nat) (cc : Ctx) {dim n accBase addBase : Nat}
     (hr : SProp'.holds newDefs F cc newChain.requires) : Layout dim n accBase addBase := by
   rw [chain_requires] at hr
   obtain ⟨h1, h2, h3⟩ := hr
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.n) h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc)
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.n) h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.acc)
       (valN_var _ _ _ _ _ h.n)) (valN_var _ _ _ _ _ h.add) h2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (valN_lit _ _ _ _))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ h.dim) h3⟩
 
 /-! ### The arithmetic of the spec functions -/

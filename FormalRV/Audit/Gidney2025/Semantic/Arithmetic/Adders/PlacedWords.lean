@@ -142,12 +142,12 @@ theorem placed_value (G : Nat) (c : Ctx) (a : Nat → ℂ) (off z : Nat) (app : 
       (placeW off e z : ℂ) := by
   have h2 : SExpr.evalF maDefs G ((ampCtx c a).withVar "z" (z : ℂ))
       ((SExpr.lit 2).pow (.var "base")) = ((2 ^ off : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 off (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ 2 off (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hbase))
   unfold placedE placeW
-  rw [valN_add _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+  rw [evalF_add_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) h2 (Nat.two_pow_pos _))
-    (valN_mul _ _ _ _ _ _ _ h2 happ)]
+    (evalF_mul_nat _ _ _ _ _ _ _ h2 happ)]
 
 #verify_clean testBit_placeW
 #verify_clean placeW_comp

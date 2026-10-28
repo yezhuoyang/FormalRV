@@ -89,7 +89,7 @@ noncomputable def uvec (dim q mb : Nat) (a : Nat → ℂ) (m : Nat) :
 
 theorem spect_wires (F : Nat) {v : String → Nat} {c : Ctx} (hc : RowCtx v c) :
     spectBand.wires gDefs F c = List.range (v "dim") := by
-  rw [spectBand, wires_range_q gDefs F c _ _ 0 (v "dim") (valN_lit _ _ _ _)
+  rw [spectBand, wires_range_q gDefs F c _ _ 0 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))]
   simp [strideWires]
 
@@ -114,8 +114,8 @@ theorem basis_out (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (z 
 theorem idx_val (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (b : String)
     (z s : Nat) (hz : c.lookupVar "z" = (z : ℂ)) (hs : c.lookupVar b = (s : ℂ)) :
     toN (SExpr.evalF gDefs F c (idxE b)) = z + 2 ^ v "dim" * s :=
-  valN_toN (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hz)
-    (valN_mul _ _ _ _ _ _ _ (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  valN_toN (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hz)
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))) (valN_var _ _ _ _ _ hs)))
 
 theorem amp_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (z s x : Nat)
@@ -124,8 +124,8 @@ theorem amp_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (z s x
     SExpr.evalF gDefs F c ampIn =
       c.lookupAmp "α" (z + 2 ^ v "dim" * s) * om s x / ((Real.sqrt 2 : ℝ) : ℂ) := by
   have hsx : SExpr.evalF gDefs F c ((SExpr.var "s").mul (.var "x")) = ((s * x : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hs) (valN_var _ _ _ _ _ hx)
-  have h2 : SExpr.evalF gDefs F c (.lit 2) = ((2 : Nat) : ℂ) := valN_lit _ _ _ _
+    evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hs) (valN_var _ _ _ _ _ hx)
+  have h2 : SExpr.evalF gDefs F c (.lit 2) = ((2 : Nat) : ℂ) := evalF_lit_any _ _ _ _
   have h2' : ((2 : Nat) : ℂ) ≠ 0 := by norm_num
   rw [ampIn, evalF_div_any, evalF_mul_any, evalF_amp, idx_val F v c hc "s" z s hz hs,
     evalF_omega, hsx, h2, if_neg h2', evalF_sqrt_any, h2, om]
@@ -135,12 +135,12 @@ theorem vec_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
     Ket.toVec gDefs F c (v "dim") inKet =
       vin (v "dim") (v "base" + v "k") (v "mb") (c.lookupAmp "α") := by
   rw [inKet, FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names]))))]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
-  rw [FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _ (valN_lit _ _ _ 2)]
+  rw [FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)]
   refine Finset.sum_congr rfl (fun s _ ↦ ?_)
-  rw [FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _ (valN_lit _ _ _ 2)]
+  rw [FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   have hc3 := ((hc.bind "z" (by simp [names]) (z : ℂ)).bind "s" (by simp [names]) (s : ℂ)).bind
     "x" (by simp [names]) (x : ℂ)
@@ -159,7 +159,7 @@ theorem vec_out (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (r : 
     Ket.toVec gDefs F c (v "dim") outKet =
       uvec (v "dim") (v "base" + v "k") (v "mb") (c.lookupAmp "α") r := by
   rw [outKet, FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names]))))]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   have hc1 := hc.bind "z" (by simp [names]) (z : ℂ)
@@ -182,14 +182,14 @@ theorem wires_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
   simp only [decide_eq_true_eq, not_not]
   simp only [inKet, Ket.wires, List.mem_flatMap]
   refine ⟨0, ?_, 0, ?_, 0, ?_, ?_⟩
-  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))), List.bind_eq_flatMap,
       List.pure_def, List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
-  · simp only [valN_toN (valN_lit gDefs F _ 2), List.bind_eq_flatMap, List.pure_def,
+  · simp only [valN_toN (evalF_lit_any gDefs F _ 2), List.bind_eq_flatMap, List.pure_def,
       List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, by decide, by simp⟩
-  · simp only [valN_toN (valN_lit gDefs F _ 2), List.bind_eq_flatMap, List.pure_def,
+  · simp only [valN_toN (evalF_lit_any gDefs F _ 2), List.bind_eq_flatMap, List.pure_def,
       List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, by decide, by simp⟩
   · simp only [inW, Writer.wires, List.mem_append]
@@ -207,7 +207,7 @@ theorem wires_out (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
   simp only [decide_eq_true_eq, not_not]
   simp only [outKet, Ket.wires, List.mem_flatMap]
   refine ⟨0, ?_, ?_⟩
-  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 (v "dim") (valN_lit _ _ _ _)
+  · simp only [valN_toN (valN_pow gDefs F c _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))), List.bind_eq_flatMap,
       List.pure_def, List.mem_flatMap, List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
@@ -388,7 +388,7 @@ theorem source_row (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
   have hca : RowCtx v { c.withVar "r" ((r : Nat) : ℂ) with
       amps := ("α", α) :: (c.withVar "r" ((r : Nat) : ℂ)).amps } :=
     ⟨hcr.values, hcr.record_base⟩
-  have hr2 : r < 2 := by rwa [valN_toN (valN_lit _ _ _ _)] at hr
+  have hr2 : r < 2 := by rwa [valN_toN (evalF_lit_any _ _ _ _)] at hr
   exact rowAt F v _ hca (geometry_of_requires F v _ hca hreq) r hr2
     (by simp [Ctx.withVar, Ctx.lookupVar])
 

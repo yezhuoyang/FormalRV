@@ -59,15 +59,6 @@ theorem cskip_satisfies_allZero_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c :
 
 /-! ### Clearing wires keeps an all-zero assignment -/
 
-theorem setAt_false_fold : ∀ (ws : List Nat) (f : BasisFn), (∀ w, f w = false) →
-    ∀ w, (ws.foldl (fun g u => setAt g u false) f) w = false
-  | [],     f, hf, w => hf w
-  | u :: t, f, hf, w => by
-      refine setAt_false_fold t (setAt f u false) (fun v => ?_) w
-      by_cases hv : v = u
-      · subst hv; simp [setAt]
-      · simp [setAt, hv, hf v]
-
 /-! ## §3 The target that cannot be met by a clean-but-idle circuit
 
 §2 shows the `ensures` column of the three papers does not distinguish the paper's circuit from

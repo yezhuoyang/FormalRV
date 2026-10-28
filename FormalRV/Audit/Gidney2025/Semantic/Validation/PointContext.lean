@@ -26,7 +26,7 @@ namespace FormalRV.Audit.Gidney2025.PointContext
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
-open FormalRV.QParamSpec.BasisRail (valN_mod valN_mul valN_pow valN_lit valN_shr)
+open FormalRV.QParamSpec.BasisRail (valN_mod valN_pow valN_shr)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs pAt_app_value)
 open FormalRV.Audit.Gidney2025.HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
 open FormalRV.Audit.Gidney2025.HoareContributionValues (modInv_app_value)
@@ -232,20 +232,20 @@ theorem lookup3aInv_gval (TB : Tables) (F : Nat) (c : Ctx) (htab : TB.At c) (W I
   have vg (f : Nat) : SExpr.evalF gDefs (f + 2) cc (.app "gpAt" [.var "i"]) =
       ((TB.gr i : Nat) : ℂ) := gpAt_app_value f cc (.var "i") i (vi _) TB.gr htab.2.1
   have vtw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.var "wW") 2 w
-    (valN_lit _ _ _ _) (vw f)
+    (evalF_lit_any _ _ _ _) (vw f)
   have vkw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "k") (.var "wW"))
-    2 (k * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vk f) (vw f))
+    2 (k * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vk f) (vw f))
   have vjw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "j") (.var "wW"))
-    2 (j * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vj f) (vw f))
+    2 (j * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (vw f))
   have vinv := modInv_app_value (F + 2) cc _ _ (TB.gr i) (TB.pr i) (vg (F + 1)) (vp (F + 1)) hp
   have vsh : SExpr.evalF gDefs (F + 4) cc (.shr (.var "addr") (.var "wW")) =
       ((a / 2 ^ w : Nat) : ℂ) :=
     valN_shr gDefs (F + 4) cc _ _ _ _ (va _) (vw _)
   have vpow := powMod_app_value (F + 4) cc _ _ _ ((TB.gr i) ^ (TB.pr i - 2) % TB.pr i)
     ((a / 2 ^ w) * 2 ^ (j * w)) (TB.pr i) vinv
-    (valN_mul _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
-  exact valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
+    (evalF_mul_nat _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
+  exact valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
       (vkw _)) (vp (F + 3)) (by omega)) vpow) (vp (F + 3)) (by omega)
 
 end FormalRV.Audit.Gidney2025.PointContext

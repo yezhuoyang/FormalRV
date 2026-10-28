@@ -146,7 +146,7 @@ theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^
     unfold e3f1; valn hvv, hw
   have ecw : SExpr.evalF gDefs FL cx (.add (.var "cb") cwPi) =
       ((v "cb" + (v "P" - v "i") * pW v : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide)))
       (cw_value FL c v hv N x _ _ (fun f ↦ valN_sub _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (hvv "P" (by decide)))
         (valN_var _ _ _ _ _ (hvv "i" (by decide))) g.i_lt.le) (by omega))
@@ -155,10 +155,10 @@ theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^
     all_goals omega
   have vr (s : String) (h : s ∉ ["z", "y", "a"]) :
       SExpr.evalF gDefs FL cx (.var s) = (v s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   -- the bands
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'

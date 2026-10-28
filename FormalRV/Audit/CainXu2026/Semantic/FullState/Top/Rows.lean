@@ -100,13 +100,13 @@ theorem iqx_req (F : Nat) (c : Ctx) {dim w E nE nA bits g L wM nW anz az : Nat}
     (valN_var _ _ _ _ _ (hc.get "bits" bits))
     (valN_var _ _ _ _ _ (hc.get "gSep" g)) (valN_var _ _ _ _ _ (hc.get "pieceLen" L)) hg
   exact ⟨e1, e2, e3,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "numWinMul" nW)) hnW,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "gSep" g)) hg,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "pieceLen" L)) hL,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "numWinMul" nW)) hnW,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "gSep" g)) hg,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "pieceLen" L)) hL,
     holds_le _ _ _ _ _ _ _ (v _ _ (hc.get "gSep" g)) (v _ _ (hc.get "pieceLen" L)) hgL,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ (hc.get "anzBase" anz)) hrw)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "anzBase" anz)) hrw)
       (v _ _ (hc.get "addrZone" az)) haz,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ (hc.get "addrZone" az))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "addrZone" az))
       (maNZ_valueD _ CxLW.cx_lwBuild F c (hc.get "numWinMul" nW) (hc.get "wExp" w)
         (hc.get "wMul" wM)))
       (v _ _ (hc.get "expWire" E)) hze, e4⟩

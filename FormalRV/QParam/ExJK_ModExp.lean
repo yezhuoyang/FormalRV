@@ -747,9 +747,6 @@ theorem modExpStage_trips_share_a_wire (M : Circ) (off w : Nat)
 
 /-! ### §4.4 Space — is the exponent register recycled?  The ge2021 question, in miniature -/
 
-/-- `Circ.wires` of the empty circuit, named so a membership hypothesis can be discharged. -/
-theorem wires_skip (env' : VarEnv) (aenv' : ArrEnv) : Circ.wires env' aenv' Circ.skip = [] := rfl
-
 /-- **THE EXACT WIRE SET OF THE ELABORATED K STAGE.**
 
     A wire below the exponent width is in the footprint IFF it is an exponent wire; every wire the
@@ -965,7 +962,6 @@ end FormalRV.QParam.ExJK
 #verify_clean FormalRV.QParam.ExJK.cost?_ctrlCell_eq_body
 #verify_clean FormalRV.QParam.ExJK.costN?_unrollAsc_const
 #verify_clean FormalRV.QParam.ExJK.modExpStage_trips_share_a_wire
-#verify_clean FormalRV.QParam.ExJK.wires_skip
 #verify_clean FormalRV.QParam.ExJK.modExpStage_wires_iff
 #verify_clean FormalRV.QParam.ExJK.modExpStage_exponent_band_live
 #verify_clean FormalRV.QParam.ExJK.modExpStage_arith_band_disjoint

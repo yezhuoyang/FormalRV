@@ -136,7 +136,7 @@ theorem eventWidth_valueRec (F : Nat) (c : Ctx) (we wm W nm nw na nb : Nat)
   rw [readStart_shape] at hs
   simp [eventWidth, eventRec, recoverableTest, firstWord_shape, secondWordNE,
     readStart_shape, SProp'.cBands, SExpr.cBands, evalF_add_any, evalF_var_any, hs, hna, hL,
-    ← Nat.cast_add, FormalRV.QParamSpec.BasisRail.toN_cast]
+    ← Nat.cast_add, toN_natCast]
 
 section SelectedEvent
 

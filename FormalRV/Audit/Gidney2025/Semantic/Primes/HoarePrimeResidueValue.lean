@@ -52,7 +52,7 @@ theorem resAt_app_value (i F : Nat) (c : Ctx) (I Y : SExpr) (p mx d w j y : Nat)
   have vy (f : Nat) : SExpr.evalF gDefs f cc (.var "y") = (y : ℂ) := by
     simp [evalF_var_any, cc, Ctx.lookupVar]
   have vn (f : Nat) : SExpr.evalF gDefs f cc nextIndex = ((i + 1 : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (vi f) (valN_lit _ _ _ _)
+    evalF_add_nat _ _ _ _ _ _ _ (vi f) (evalF_lit_any _ _ _ _)
   have hlog := dlogAfter_app_value (i + 1) F cc nextIndex (.var "y")
     p mx d w j y T hT cp cm cd cw cj (vn _) (vy _)
   rw [show F + 2 * (i + 1) + j + w + 10 = F + 2 * i + j + w + 12 by omega] at hlog
@@ -107,12 +107,12 @@ theorem resAt_stable (i F G : Nat) (c : Ctx) (p mx d w j y : Nat)
       SExpr.evalF gDefs (G + 2 * i + j + w + 14) c (.app "resAt" [.lit i, .lit y]) := by
   by_cases hp1 : 1 < T.pr i
   · rw [resAt_app_value i F c _ _ p mx d w j y T hT hp1 hp hm hd hw hj
-        (valN_lit _ _ _ _) (valN_lit _ _ _ _),
+        (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _),
       resAt_app_value i G c _ _ p mx d w j y T hT hp1 hp hm hd hw hj
-        (valN_lit _ _ _ _) (valN_lit _ _ _ _)]
+        (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)]
   · have zero (H : Nat) :
         SExpr.evalF gDefs (H + 2 * i + j + w + 14) c (.app "resAt" [.lit i, .lit y]) = 0 :=
-      resAt_app_value_le_one (H + 2 * i + j + w) c _ _ i T hT (by omega) (valN_lit _ _ _ _)
+      resAt_app_value_le_one (H + 2 * i + j + w) c _ _ i T hT (by omega) (evalF_lit_any _ _ _ _)
     rw [zero F, zero G]
 
 #verify_clean source_shape

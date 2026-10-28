@@ -65,8 +65,8 @@ theorem value_at (x y : Nat) : ∀ (n F : Nat) (c : Ctx) (N X Y : SExpr),
       simp only [Nat.add_zero] at hn
       rw [unfold_call, hn]
       refine valN_iteCmp_eq gDefs F _ _ _ _ _ 0 0 (andNN 0 x y)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hn; exact (hn rfl).elim
   | succ k ih =>
       intro F c N X Y hn hx hy
@@ -82,7 +82,7 @@ theorem value_at (x y : Nat) : ∀ (n F : Nat) (c : Ctx) (N X Y : SExpr),
         valN_var _ _ _ _ _ rfl
       have vp (f) : SExpr.evalF gDefs f cc (.sub (.var "n") (.lit 1)) = (k : ℂ) := by
         simpa using valN_sub gDefs f cc (.var "n") (.lit 1) (k + 1) 1
-          (vn f) (valN_lit _ _ _ _) (by omega)
+          (vn f) (evalF_lit_any _ _ _ _) (by omega)
       have hrec := ih F cc (.sub (.var "n") (.lit 1)) (.var "x") (.var "y")
         (vp _) (vx _) (vy _)
       have bx : SExpr.evalF gDefs (F + (k + 1)) cc
@@ -94,12 +94,12 @@ theorem value_at (x y : Nat) : ∀ (n F : Nat) (c : Ctx) (N X Y : SExpr),
         rw [show F + (k + 1) = (F + k) + 1 by omega]
         exact bit_value_gen gDefs bit_lookup (F + k) cc _ _ y k (vy _) (vp _)
       refine valN_iteCmp_eq gDefs (F + (k + 1)) cc _ _ _ _ (k + 1) 0
-        (andNN (k + 1) x y) (vn _) (valN_lit _ _ _ _) ?_ ?_
+        (andNN (k + 1) x y) (vn _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro h; omega
       · intro _
-        exact valN_add _ _ _ _ _ (andNN k x y) ((bitN x k * bitN y k) * 2^k) hrec
-          (valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ bx by')
-            (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (vp _)))
+        exact evalF_add_nat _ _ _ _ _ (andNN k x y) ((bitN x k * bitN y k) * 2^k) hrec
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ bx by')
+            (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (vp _)))
 
 theorem andNN_eq_mod (n x y : Nat) : andNN n x y = (x &&& y) % 2^n := by
   apply Nat.eq_of_testBit_eq

@@ -52,7 +52,7 @@ theorem l3Phase_value (G : Nat) (c : Ctx) (Rs Ws As Bs Es Is Ds : SExpr)
       SExpr.evalF l3Defs f cc (.var s) = (x : ℂ) := valN_var _ _ _ _ _ hs
   have vA := base "WA" a (by simp [cc, Ctx.lookupVar])
   apply valN_sum l3Defs G cc "u" _ _ (a - 2) _
-    (valN_sub _ _ _ _ _ _ _ (vA G) (valN_lit _ _ _ 2) ha)
+    (valN_sub _ _ _ _ _ _ _ (vA G) (evalF_lit_any _ _ _ 2) ha)
   intro u hu
   set cu := cc.withVar "u" (u : ℂ)
   have vs (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (hsu : s ≠ "u") (f : Nat) :

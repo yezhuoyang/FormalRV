@@ -208,7 +208,7 @@ theorem source_row_closed (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → 
   intro m hm a hreq
   have hm' : m < 2 := by
     change m < toN (SExpr.evalF gDefs _ _ (.lit 2)) at hm
-    rwa [valN_toN (valN_lit gDefs _ _ 2)] at hm
+    rwa [valN_toN (evalF_lit_any gDefs _ _ 2)] at hm
   exact row_at Q aenv cs vs hv ht hr a m hm' hreq
 
 /-- The same row in the universal form the `gLoop3` parent consumes

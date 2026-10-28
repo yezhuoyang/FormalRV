@@ -97,7 +97,7 @@ theorem fcoefS_val (F : Nat) (hle : nA ≤ nE) :
         * (ph (v % 2 ^ nA * revN nA (getRegN z E nA)) nA
           * ph (v / 2 ^ nA * revN (nE - nA) (getRegN z (E + nA) (nE - nA))) (nE - nA)) := by
   have hp : ∀ fu, SExpr.evalF de fu cc ((SExpr.lit 2).pow (.var "nA")) = ((2 ^ nA : Nat) : ℂ) :=
-    fun fu ↦ valN_pow _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.ln)
+    fun fu ↦ valN_pow _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.ln)
   have hA : SExpr.evalF de (F + 3) cc aRevE = ((revN nA (getRegN z E nA) : Nat) : ℂ) :=
     rev_value L (F + 1) cc _ _ _ nA
     (getReg_value de L.get (F + 1) cc _ _ _ z E nA (valN_var _ _ _ _ _ hz)
@@ -106,15 +106,15 @@ theorem fcoefS_val (F : Nat) (hle : nA ≤ nE) :
       = ((revN (nE - nA) (getRegN z (E + nA) (nE - nA)) : Nat) : ℂ) :=
     rev_value L (F + 1) cc _ _ _ (nE - nA)
     (getReg_value de L.get (F + 1) cc _ _ _ z (E + nA) (nE - nA) (valN_var _ _ _ _ _ hz)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln))
       (nbS_val h _ hle)) (nbS_val h _ hle)
   rw [fcoefS, evalF_mul_any, evalF_mul_any,
-    invSqrt_val _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (ne_val h _)),
+    invSqrt_val _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (ne_val h _)),
     omega_val aRevE vLoE _ _ _ nA hA (valN_mod _ _ _ _ _ v _ (valN_var _ _ _ _ _ hv) (hp _)
       (Nat.two_pow_pos _)) (hp _),
     omega_val bRevS vHiE _ _ _ (nE - nA) hB
       (valN_fdiv _ _ _ _ _ v _ (valN_var _ _ _ _ _ hv) (hp _) (Nat.two_pow_pos _))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (nbS_val h _ hle))]
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (nbS_val h _ hle))]
 
 include L h hz hv in
 theorem fampS_val (F : Nat) (hle : nA ≤ nE) :
@@ -145,14 +145,14 @@ theorem iqfs_evals {de : DefEnv} {fu : Nat} {cc : Ctx} {E nE nA dim : Nat}
       toI (SExpr.evalF de fu cc ((SExpr.var "expWire").add nEE)) = ((E + nE : Nat) : ℤ) ∧
       toI (SExpr.evalF de fu cc nBS) = (nE : ℤ) - (nA : ℤ) := by
   have e0 : toI (SExpr.evalF de fu cc (SExpr.lit 0)) = (0 : ℤ) := by
-    rw [valN_lit]; exact toI_cast 0
+    rw [evalF_lit_any]; exact toI_natCast 0
   have enA : toI (SExpr.evalF de fu cc (SExpr.var "nA")) = (nA : ℤ) := by
-    rw [valN_var _ _ _ _ _ h.ln]; exact toI_cast nA
+    rw [valN_var _ _ _ _ _ h.ln]; exact toI_natCast nA
   have edim : toI (SExpr.evalF de fu cc (SExpr.var "dim")) = (dim : ℤ) := by
-    rw [valN_var _ _ _ _ _ hd]; exact toI_cast dim
+    rw [valN_var _ _ _ _ _ hd]; exact toI_natCast dim
   have eHI : toI (SExpr.evalF de fu cc ((SExpr.var "expWire").add nEE))
       = ((E + nE : Nat) : ℤ) := by
-    rw [valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (ne_val h _)]; exact toI_cast _
+    rw [evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (ne_val h _)]; exact toI_natCast _
   have eNB : toI (SExpr.evalF de fu cc nBS) = (nE : ℤ) - (nA : ℤ) := by
     have hsub : SExpr.evalF de fu cc nBS
         = SExpr.evalF de fu cc nEE - SExpr.evalF de fu cc (SExpr.var "nA") := by

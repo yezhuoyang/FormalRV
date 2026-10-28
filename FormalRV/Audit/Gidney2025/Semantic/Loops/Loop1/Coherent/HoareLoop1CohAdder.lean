@@ -150,13 +150,13 @@ theorem word_pair (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
   have hlook (α : Nat → ℂ) : (ampCtx c' α).lookupAmp "α" = α :=
     funext (GEWordContract.ampCtx_amp c' α)
   have hreq (α : Nat → ℂ) : SProp'.holds gDefs F (ampCtx c' α) HoareAddNoCarry.row.requires :=
-    ⟨holds_le _ _ _ _ _ 2 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hva α).hn) hn,
-      holds_le _ _ _ _ _ (off + 3 * n) cb (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hba α))
-        (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hva α).hn)))
+    ⟨holds_le _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hva α).hn) hn,
+      holds_le _ _ _ _ _ (off + 3 * n) cb (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hba α))
+        (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hva α).hn)))
         (valN_var _ _ _ _ _ (hva α).hcb) hcb,
-      holds_le _ _ _ _ _ (cb + (n - 1)) dim (valN_add _ _ _ _ _ _ _
+      holds_le _ _ _ _ _ (cb + (n - 1)) dim (evalF_add_nat _ _ _ _ _ _ _
         (valN_var _ _ _ _ _ (hva α).hcb)
-        (valN_sub _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (hva α).hn) (valN_lit _ _ _ _) (by omega)))
+        (valN_sub _ _ _ _ _ n 1 (valN_var _ _ _ _ _ (hva α).hn) (evalF_lit_any _ _ _ _) (by omega)))
         (valN_var _ _ _ _ _ (hva α).hdim) hd⟩
   unfold Block at hblk
   have hrowα : ∀ α, BlockAt addB gDefs F (ampCtx c' α) dim (C off) := fun α ↦ hblk α (hreq α)

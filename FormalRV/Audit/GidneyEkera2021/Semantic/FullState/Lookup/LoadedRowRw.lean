@@ -76,17 +76,17 @@ theorem rlaSt_value (F : Nat) (c : Ctx) (A1 A2 A3 A4 A5 : SExpr) (bits g L x y :
       SExpr.evalF newDefs (F + 2) (c'.withVar "p" (p : ℂ)) e = (k : ℂ) →
       SExpr.evalF newDefs (F + 2) (c'.withVar "p" (p : ℂ)) ((SExpr.lit 2).pow e) =
         ((2 ^ k : Nat) : ℂ) :=
-    fun e k hk ↦ valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) hk
-  exact valN_mul _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    fun e k hk ↦ valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) hk
+  exact evalF_mul_nat _ _ _ _ _ _ _
+    (valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_mod _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ (vr "x" x (lk_ne _ (by decide) rfl))
-        (p2 _ _ (valN_mul _ _ _ _ _ _ _ hp hL)) (Nat.two_pow_pos _)) (p2 _ _ hL)
+        (p2 _ _ (evalF_mul_nat _ _ _ _ _ _ _ hp hL)) (Nat.two_pow_pos _)) (p2 _ _ hL)
         (Nat.two_pow_pos _))
       (valN_mod _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ (vr "y" y (lk_ne _ (by decide) rfl))
-        (p2 _ _ (valN_mul _ _ _ _ _ _ _ hp hgg)) (Nat.two_pow_pos _)) (p2 _ _ hgg)
+        (p2 _ _ (evalF_mul_nat _ _ _ _ _ _ _ hp hgg)) (Nat.two_pow_pos _)) (p2 _ _ hgg)
         (Nat.two_pow_pos _)))
       (p2 _ _ hL) (Nat.two_pow_pos _))
-    (p2 _ _ (valN_mul _ _ _ _ _ _ _ hp hL))
+    (p2 _ _ (evalF_mul_nat _ _ _ _ _ _ _ hp hL))
 
 /-! ### Values of the row's words -/
 
@@ -129,13 +129,13 @@ theorem lrQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
         vwWindowN ((bits + g - 1) / g) g L sb wM k z) : Nat) : ℂ) := by
     rw [evalF_idx_any]
     unfold lrIdxEc
-    rw [valN_toN (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    rw [valN_toN (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (v _ _ (h.get "tOff" tv) _)
       (getReg_value newDefs new_getReg_lookup (F + 5) cc _ _ _ z (eb + ew * wE) wE
         (v _ _ hz _)
         (aff_value _ _ _ _ _ _ eb ew wE (h.get "eBase" eb) (h.get "eWin" ew) (h.get "wExp" wE))
         (v _ _ (h.get "wExp" wE) _)))
-      (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (v _ _ (h.get "wExp" wE) _))
         (vwWindow_value F cc _ _ _ _ _ _ _ bits g L sb wM k z hb hg (v _ _ (h.get "bits" bits) _)
           (v _ _ (h.get "gSep" g) _) (v _ _ (h.get "pieceLen" L) _) (v _ _ (h.get "srcBase" sb) _)
@@ -144,12 +144,12 @@ theorem lrQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
   unfold lrQE lrQEc
   exact setReg_value newDefs new_setReg_lookup (F + 7) cc _ _ _ _ _ tg _ _
     (lrClrE_value (F + 1) cc h hz hg) (v _ _ (h.get "tgtBase" tg) _)
-    (valN_mul _ _ _ _ _ _ _ (hpc (F + 5)) (v _ _ (h.get "pieceLen" L) _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (hpc (F + 5)) (v _ _ (h.get "pieceLen" L) _))
     (rlaSt_value (F + 4) cc _ _ _ _ _ bits g L _ _ hg (v _ _ (h.get "bits" bits) _)
       (v _ _ (h.get "gSep" g) _) (v _ _ (h.get "pieceLen" L) _)
       (getReg_value newDefs new_getReg_lookup (F + 5) cc _ _ _ z tg _ (v _ _ hz _)
         (v _ _ (h.get "tgtBase" tg) _)
-        (valN_mul _ _ _ _ _ _ _ (hpc (F + 3)) (v _ _ (h.get "pieceLen" L) _)))
+        (evalF_mul_nat _ _ _ _ _ _ _ (hpc (F + 3)) (v _ _ (h.get "pieceLen" L) _)))
       hT)
 
 end LRValues

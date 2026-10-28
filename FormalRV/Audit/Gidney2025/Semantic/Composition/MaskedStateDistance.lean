@@ -235,10 +235,10 @@ theorem mask_fits_of_top (hFL : 1 ≤ FL) :
   refine ⟨?_, ?_, ?_⟩
   · rw [HoareMaskAdmission.trunc_eq_of_top F c u hu hg]
     exact HoareMaskAdmission.mtrunc_pos_of_top F c u hu hg
-  · exact le_of_holds _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (V "maskBits"))
+  · exact le_of_holds _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (V "maskBits"))
       (V "trunc") (holds_conj _ _ _ 11 _ hr)
   · exact le_of_holds _ _ _ _ _ _ _ (V "trunc")
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (V "f")) (holds_conj _ _ _ 12 _ hr)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (V "f")) (holds_conj _ _ _ 12 _ hr)
 
 include hTab
 

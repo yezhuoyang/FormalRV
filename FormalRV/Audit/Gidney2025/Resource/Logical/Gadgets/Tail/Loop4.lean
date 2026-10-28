@@ -239,7 +239,7 @@ theorem cliffL4_app_value (F : Nat) (c : Ctx) (wE WE fE trE tE : SExpr)
   refine Eq.trans (evalF_app_sum_nat gDefs (F + 5) c "cliffL4" "cliffL4" _ d "j" _ _
     Wv (fun j => (l4Trip wv e trv tv tanf tbar j).cliff) hfind hbody ?_ ?_) rfl
   · rw [← hc1, evalF_var_any, hW1]
-    exact toN_of_natCast _
+    exact toN_natCast _
   · intro i _
     have hc2eq : (calleeCtx gDefs (F + 5) c d [wE, WE, fE, trE, tE]).withVar "j" ((i : ℕ) : ℂ)
         = c1.withVar "j" ((i : ℕ) : ℂ) := by rw [hc1]
@@ -265,7 +265,7 @@ theorem cliffL4_app_value (F : Nat) (c : Ctx) (wE WE fE trE tE : SExpr)
         (evalF_mul_nat gDefs (F + 4) _ _ _ (i * 2) (2 ^ wv)
           (evalF_mul_nat gDefs (F + 4) _ _ _ i 2 (by rw [evalF_var_any, hj2])
             (evalF_lit_any _ _ _ _))
-          (evalF_pow_nat gDefs (F + 4) _ _ _ 2 wv (evalF_lit_any _ _ _ _)
+          (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 4) _ _ _ 2 wv (evalF_lit_any _ _ _ _)
             (by rw [evalF_var_any, hw2]))))
 
 /-! ### §28b The twentieth column, welded -/

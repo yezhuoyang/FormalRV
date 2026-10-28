@@ -27,8 +27,7 @@ open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndo
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppUpto_zero)
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisRail (writerCells strideWires valN_var valN_lit valN_add
-  valN_mul valN_pow valN_toN writer_proj_support)
+open FormalRV.QParamSpec.BasisRail (writerCells strideWires valN_var valN_pow valN_toN writer_proj_support)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support
   bandMix_conjT)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
@@ -732,10 +731,10 @@ theorem lookupPP_flips_the_output_bit (g : BasisFn)
 
 theorem valN_toI {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
     (h : SExpr.evalF de fuel c e = (n : ℂ)) : toI (SExpr.evalF de fuel c e) = (n : ℤ) := by
-  rw [h]; exact FormalRV.QParamSpec.BasisRail.toI_cast n
+  rw [h]; exact toI_natCast n
 
-/-- the corpus has `valN_add`/`valN_mul`/`valN_pow` but NO `sub` — because a `.sub` need not be
-a ℕ.  This is its ℂ-valued analogue, proved exactly as `valN_add` is (`SExpr.evalF` is compiled by
+/-- the corpus has `evalF_add_nat`/`evalF_mul_nat`/`valN_pow` but NO `sub` — because a `.sub` need not be
+a ℕ.  This is its ℂ-valued analogue, proved exactly as `evalF_add_nat` is (`SExpr.evalF` is compiled by
 well-founded recursion on the fuel, so it does NOT reduce by `show`; the equation lemma plus the
 two sub-values in one `simp only` pass is what works). -/
 theorem evalF_sub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : ℂ)
@@ -763,9 +762,9 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
       ∧ ppBase + 2 ^ a ≤ dim ∧ cb + (2 ^ a - a - 1) ≤ dim ∧ ppBase + 2 ^ a ≤ cb := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hReq
   have vP2 : SExpr.evalF gDefs fuel cc ((SExpr.lit 2).pow (SExpr.var "a"))
-      = ((2 ^ a : Nat) : ℂ) := valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _) vA
+      = ((2 ^ a : Nat) : ℂ) := valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vA
   have hone : a + 1 ≤ 2 ^ a := Nat.lt_two_pow_self
-  have hz := valN_toI (valN_lit gDefs fuel cc 0)
+  have hz := valN_toI (evalF_lit_any gDefs fuel cc 0)
   -- (1) `0 < a`
   have g1 : toI (SExpr.evalF gDefs fuel cc (SExpr.lit 0))
       < toI (SExpr.evalF gDefs fuel cc (SExpr.var "a")) := h1
@@ -782,27 +781,27 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
   have g4 : toI (SExpr.evalF gDefs fuel cc
         ((SExpr.var "posBase").add ((SExpr.var "posStride").mul (SExpr.var "W"))))
       ≤ toI (SExpr.evalF gDefs fuel cc (SExpr.var "addrBase")) := h4
-  rw [valN_toI (valN_add _ _ _ _ _ posBase (posStride * W) vPO
-      (valN_mul _ _ _ _ _ posStride W vPS vW)), valN_toI vAB] at g4
+  rw [valN_toI (evalF_add_nat _ _ _ _ _ posBase (posStride * W) vPO
+      (evalF_mul_nat _ _ _ _ _ posStride W vPS vW)), valN_toI vAB] at g4
   -- (5) `addrBase + a ≤ ppBase`
   have g5 : toI (SExpr.evalF gDefs fuel cc ((SExpr.var "addrBase").add (SExpr.var "a")))
       ≤ toI (SExpr.evalF gDefs fuel cc (SExpr.var "ppBase")) := h5
-  rw [valN_toI (valN_add _ _ _ _ _ addrBase a vAB vA), valN_toI vPB] at g5
+  rw [valN_toI (evalF_add_nat _ _ _ _ _ addrBase a vAB vA), valN_toI vPB] at g5
   -- (6) `ppBase + 2^a ≤ dim`
   have g6 : toI (SExpr.evalF gDefs fuel cc
         ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (SExpr.var "a"))))
       ≤ toI (SExpr.evalF gDefs fuel cc (SExpr.var "dim")) := h6
-  rw [valN_toI (valN_add _ _ _ _ _ ppBase (2 ^ a) vPB vP2), valN_toI vD] at g6
+  rw [valN_toI (evalF_add_nat _ _ _ _ _ ppBase (2 ^ a) vPB vP2), valN_toI vD] at g6
   -- (7) THE EXACT-SUBTRACTION CONJUNCT: `(cb + 2^a) - a - 1 ≤ dim`, over ℤ
   have hs1 : SExpr.evalF gDefs fuel cc
       (((SExpr.var "cb").add ((SExpr.lit 2).pow (SExpr.var "a"))).sub (SExpr.var "a"))
       = ((cb + 2 ^ a : Nat) : ℂ) - ((a : Nat) : ℂ) :=
-    evalF_sub gDefs fuel cc _ _ _ _ (valN_add _ _ _ _ _ cb (2 ^ a) vCB vP2) vA
+    evalF_sub gDefs fuel cc _ _ _ _ (evalF_add_nat _ _ _ _ _ cb (2 ^ a) vCB vP2) vA
   have hs2 : SExpr.evalF gDefs fuel cc
       ((((SExpr.var "cb").add ((SExpr.lit 2).pow (SExpr.var "a"))).sub (SExpr.var "a")).sub
         (SExpr.lit 1))
       = ((((cb + 2 ^ a : Nat) : ℤ) - (a : ℤ) - 1 : ℤ) : ℂ) := by
-    rw [evalF_sub gDefs fuel cc _ _ _ _ hs1 (valN_lit gDefs fuel cc 1)]
+    rw [evalF_sub gDefs fuel cc _ _ _ _ hs1 (evalF_lit_any gDefs fuel cc 1)]
     push_cast
     ring
   have g7 : toI (SExpr.evalF gDefs fuel cc
@@ -814,7 +813,7 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
   have g8 : toI (SExpr.evalF gDefs fuel cc
         ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (SExpr.var "a"))))
       ≤ toI (SExpr.evalF gDefs fuel cc (SExpr.var "cb")) := h8
-  rw [valN_toI (valN_add _ _ _ _ _ ppBase (2 ^ a) vPB vP2), valN_toI vCB] at g8
+  rw [valN_toI (evalF_add_nat _ _ _ _ _ ppBase (2 ^ a) vPB vP2), valN_toI vCB] at g8
   exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
 
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.valN_toI

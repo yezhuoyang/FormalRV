@@ -98,7 +98,7 @@ theorem popc_value_is_satisfiable (de : DefEnv)
     (F : Nat) (c : Ctx) :
     SExpr.evalF de (F+2) c (SExpr.app "popc" [.lit 3, .lit 5]) = ((2 : Nat) : ℂ) := by
   rw [popc_value_gen de hlkP hlkB F c (.lit 3) (.lit 5) 3 5
-        (fun _ => valN_lit _ _ _ _) (fun _ => valN_lit _ _ _ _),
+        (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _),
       show popcN 5 3 = 2 from by decide]
 
 
@@ -212,7 +212,7 @@ theorem mmAcc_specCostOK (F : Nat) (c : Ctx) (B : Nat)
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   have h3b : SExpr.evalF mmGD F c (SExpr.mul (SExpr.lit 3) (SExpr.var "bits"))
       = (((3 * B : ℕ) : ℕ) : ℂ) :=
-    valN_mul mmGD F c _ _ 3 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb)
+    evalF_mul_nat mmGD F c _ _ 3 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb)
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
@@ -232,7 +232,7 @@ theorem mmAcc_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B : Nat)
   have h2 : ((k.cliff : ℕ) : ℤ)
       = toI (SExpr.evalF mmGD F c (SExpr.mul (SExpr.lit 3) (SExpr.var "bits"))) := h _ _ hmem
   rw [← toI_of_natCast_eq (m := 3 * B)
-        (valN_mul mmGD F c _ _ 3 B (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hb))] at h2
+        (evalF_mul_nat mmGD F c _ _ 3 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))] at h2
   exact hk (by exact_mod_cast h2)
 
 /-- AND THE CONTROL IS INHABITED: at `bits = 4` the cost `{cliff := 11}` really is refused. -/
@@ -492,7 +492,7 @@ theorem pplWF_specCostOK (F : Nat) (c : Ctx) (Wv tv mv C : Nat)
       (fun f => valN_var _ _ _ _ _ hW)
       (fun f => by
         rw [evalF_idx_any,
-            valN_toN (valN_add pplGD f c _ _ tv mv (valN_var _ _ _ _ _ ht)
+            valN_toN (evalF_add_nat pplGD f c _ _ tv mv (valN_var _ _ _ _ _ ht)
               (valN_var _ _ _ _ _ hm))]
         exact hTc)
   rcases hmem with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
@@ -524,7 +524,7 @@ theorem pplWF_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (Wv tv mv C : Nat)
       (fun f => valN_var _ _ _ _ _ hW)
       (fun f => by
         rw [evalF_idx_any,
-            valN_toN (valN_add pplGD f c _ _ tv mv (valN_var _ _ _ _ _ ht)
+            valN_toN (evalF_add_nat pplGD f c _ _ tv mv (valN_var _ _ _ _ _ ht)
               (valN_var _ _ _ _ _ hm))]
         exact hTc)
   have h2 : ((k.cliff : ℕ) : ℤ)
@@ -746,13 +746,13 @@ theorem orw_val_mul_succ (F : Nat) (c : Ctx) (G m : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) :
     SExpr.evalF orwGD F c (SExpr.mul (SExpr.lit m) (SExpr.add (SExpr.var "gSep") (SExpr.lit 1)))
       = ((m * (G+1) : ℕ) : ℂ) :=
-  valN_mul orwGD F c _ _ m (G+1) (valN_lit _ _ _ _)
-    (valN_add orwGD F c _ _ G 1 (valN_var _ _ _ _ _ hgs) (valN_lit _ _ _ _))
+  evalF_mul_nat orwGD F c _ _ m (G+1) (evalF_lit_any _ _ _ _)
+    (evalF_add_nat orwGD F c _ _ G 1 (valN_var _ _ _ _ _ hgs) (evalF_lit_any _ _ _ _))
 
 theorem orw_val_mul (F : Nat) (c : Ctx) (G m : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) :
     SExpr.evalF orwGD F c (SExpr.mul (SExpr.lit m) (SExpr.var "gSep")) = ((m * G : ℕ) : ℂ) :=
-  valN_mul orwGD F c _ _ m G (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hgs)
+  evalF_mul_nat orwGD F c _ _ m G (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hgs)
 
 /-! #### §3b.1 `orwSegAdd` -/
 
@@ -966,7 +966,7 @@ theorem orwAdd2_val (F : Nat) (c : Ctx) (G m : Nat)
       (SExpr.add (SExpr.mul (SExpr.lit m) (SExpr.add (SExpr.var "gSep") (SExpr.lit 1)))
         (SExpr.mul (SExpr.lit m) (SExpr.var "gSep")))
       = (((m*(G+1) + m*G : ℕ)) : ℂ) :=
-  valN_add orwGD F c _ _ (m*(G+1)) (m*G) (orw_val_mul_succ F c G m hgs) (orw_val_mul F c G m hgs)
+  evalF_add_nat orwGD F c _ _ (m*(G+1)) (m*G) (orw_val_mul_succ F c G m hgs) (orw_val_mul F c G m hgs)
 
 theorem orwAdd2_specCostOK (F : Nat) (c : Ctx) (G : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) :
@@ -1049,7 +1049,7 @@ theorem orwAddK_val (F : Nat) (c : Ctx) (G K m : Nat)
       (SExpr.mul (SExpr.var "k")
         (SExpr.mul (SExpr.lit m) (SExpr.add (SExpr.var "gSep") (SExpr.lit 1))))
       = (((K * (m*(G+1)) : ℕ)) : ℂ) :=
-  valN_mul orwGD F c _ _ K (m*(G+1)) (valN_var _ _ _ _ _ hk) (orw_val_mul_succ F c G m hgs)
+  evalF_mul_nat orwGD F c _ _ K (m*(G+1)) (valN_var _ _ _ _ _ hk) (orw_val_mul_succ F c G m hgs)
 
 theorem orwAddK_specCostOK (F : Nat) (c : Ctx) (G K : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) (hk : c.lookupVar "k" = ((K : ℕ) : ℂ)) :

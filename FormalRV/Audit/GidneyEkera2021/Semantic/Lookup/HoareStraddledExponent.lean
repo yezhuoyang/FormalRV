@@ -251,8 +251,7 @@ theorem second_pass_clears_S (N g gInv w nA nE m e x : Nat) (hN : 0 < N)
 /-! ### The parsed defines, evaluated over any table holding their bodies -/
 
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.BasisRail (valN_var valN_mul valN_add valN_sub valN_pow valN_mod
-  valN_lit valN_sum foldl_range_add_eq_sum bit_value_gen valN_fdiv valN_if_lt)
+open FormalRV.QParamSpec.BasisRail (valN_var valN_sub valN_pow valN_mod valN_sum foldl_range_add_eq_sum bit_value_gen valN_fdiv valN_if_lt)
 
 def bitBody : SExpr := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)
 
@@ -317,17 +316,17 @@ theorem e1_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (args 
   have x := fun (s : String) (v : Nat) (h : ci.lookupVar s = (v : ℂ)) (fu : Nat) ↦
     valN_var de fu ci s v h
   have hp : ∀ fu, SExpr.evalF de fu ci wirePos = ((m * w + i : Nat) : ℂ) := fun fu ↦
-    valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x "m" m rfl fu) (x "wExp" w rfl fu))
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (x "m" m rfl fu) (x "wExp" w rfl fu))
       (x "i" i rfl fu)
   refine valN_if_lt _ _ _ _ _ _ _ (m * w + i) nA _ (hp _) (x "nA" nA rfl _) (fun h ↦ ?_)
     (fun h ↦ ?_)
   · rw [if_pos h]
-    exact valN_mul _ _ _ _ _ _ _
+    exact evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen de hd.bit (F + 1) ci _ _ e i (x "e" e rfl _) (x "i" i rfl _))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-        (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (x "nA" nA rfl _) (valN_lit _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+        (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (x "nA" nA rfl _) (evalF_lit_any _ _ _ _)
           (by omega)) (hp _) (by omega)))
-  · rw [if_neg h]; exact valN_lit _ _ _ _
+  · rw [if_neg h]; exact evalF_lit_any _ _ _ _
 
 theorem e2_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (args : List SExpr)
     (w nA nE m e : Nat)
@@ -350,21 +349,21 @@ theorem e2_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (args 
   have x := fun (s : String) (v : Nat) (h : ci.lookupVar s = (v : ℂ)) (fu : Nat) ↦
     valN_var de fu ci s v h
   have hp : ∀ fu, SExpr.evalF de fu ci wirePos = ((m * w + i : Nat) : ℂ) := fun fu ↦
-    valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x "m" m rfl fu) (x "wExp" w rfl fu))
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (x "m" m rfl fu) (x "wExp" w rfl fu))
       (x "i" i rfl fu)
   refine valN_if_lt _ _ _ _ _ _ _ (m * w + i) nA _ (hp _) (x "nA" nA rfl _) (fun h ↦ ?_)
     (fun h ↦ ?_)
-  · rw [if_pos h]; exact valN_lit _ _ _ _
+  · rw [if_pos h]; exact evalF_lit_any _ _ _ _
   · rw [if_neg h]
     refine valN_if_lt _ _ _ _ _ _ _ (m * w + i) nE _ (hp _) (x "nE" nE rfl _) (fun h' ↦ ?_)
       (fun h' ↦ ?_)
     · rw [if_pos h']
-      exact valN_mul _ _ _ _ _ _ _
+      exact evalF_mul_nat _ _ _ _ _ _ _
         (bit_value_gen de hd.bit (F + 1) ci _ _ e i (x "e" e rfl _) (x "i" i rfl _))
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-          (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (x "nE" nE rfl _) (valN_lit _ _ _ _)
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+          (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (x "nE" nE rfl _) (evalF_lit_any _ _ _ _)
             (by omega)) (hp _) (by omega)))
-    · rw [if_neg h']; exact valN_lit _ _ _ _
+    · rw [if_neg h']; exact evalF_lit_any _ _ _ _
 
 /-- The parsed offset exponent, when `2·nA − nE` and `(N − 1)/2 − 2^(2·nA − nE)` do not truncate. -/
 theorem offset_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (N nA nE : Nat)
@@ -376,7 +375,7 @@ theorem offset_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (N
   rw [evalF_app_any de (F + 2) c _ _ _ _ hd.offset]
   have hm : SExpr.evalF de (F + 2) c (.sub (.mul (.lit 2) (.var "nA")) (.var "nE")) =
       ((2 * nA - nE : Nat) : ℂ) :=
-    valN_sub _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hAv))
+    valN_sub _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hAv))
       (valN_var _ _ _ _ _ hEv) hnE
   simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_left,
     List.cons_append, List.nil_append, evalF_var_any, hNv, hm]
@@ -385,9 +384,9 @@ theorem offset_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (N
     valN_var de fu c' s v h
   unfold offsetBody offsetExpN
   exact valN_sub _ _ _ _ _ _ _
-    (valN_fdiv _ _ _ _ _ _ 2 (valN_sub _ _ _ _ _ _ _ (x "N" N rfl _) (valN_lit _ _ _ _)
-      (by omega)) (valN_lit _ _ _ _) (by decide))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (x "m" (2 * nA - nE) rfl _)) hoff
+    (valN_fdiv _ _ _ _ _ _ 2 (valN_sub _ _ _ _ _ _ _ (x "N" N rfl _) (evalF_lit_any _ _ _ _)
+      (by omega)) (evalF_lit_any _ _ _ _) (by decide))
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x "m" (2 * nA - nE) rfl _)) hoff
 
 theorem factorS_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx)
     (args : List SExpr) (N g gInv w nA nE m e : Nat) (hN : 0 < N)
@@ -410,9 +409,9 @@ theorem factorS_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx)
     offset_value de hd F c' N nA nE hN hnE hoff (by simp [c', Ctx.lookupVar])
       (by simp [c', Ctx.lookupVar]) (by simp [c', Ctx.lookupVar])
   unfold factorSBody factorSN
-  exact valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
+  exact valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ _ _ (hv "g" g rfl _) h1)
-    (valN_pow _ _ _ _ _ _ _ (hv "gInv" gInv rfl _) (valN_mul _ _ _ _ _ _ _ h3 h2)))
+    (valN_pow _ _ _ _ _ _ _ (hv "gInv" gInv rfl _) (evalF_mul_nat _ _ _ _ _ _ _ h3 h2)))
     (hv "N" N rfl _) hN
 
 #verify_clean sum_bits

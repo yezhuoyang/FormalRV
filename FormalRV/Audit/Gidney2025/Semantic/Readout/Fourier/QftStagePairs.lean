@@ -204,7 +204,7 @@ theorem at_row (k : Nat) (hk : k < 2) (α : Nat → ℂ) :
     RecordRows.At row.given row gDefs F (actx c k α) (v "dim") C := by
   unfold SourceRow RecordRows.Row at hrow
   rw [row_binders] at hrow
-  exact hrow k (by rw [valN_toN (valN_lit _ _ _ _)]; exact hk) α
+  exact hrow k (by rw [valN_toN (evalF_lit_any _ _ _ _)]; exact hk) α
     (requires_of_geometry F v _ (actx_row hc k α) hg)
 
 /-- The row on one family: classical on the record, and the branch at `k` is `uvec`. -/

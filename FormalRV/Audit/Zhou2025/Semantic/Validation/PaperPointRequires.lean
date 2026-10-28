@@ -172,7 +172,7 @@ theorem source_row_at_point (F fuel : Nat) :
     (fun _ ↦ rfl) rfl (fun _ ↦ rfl) (fun _ ↦ rfl) hreq
   show 11374 = toN (SExpr.evalF zhDefs (F + 6) contextR (.add (.var "ctrl") (.lit 1)))
   rw [evalF_add_any, evalF_var_any, evalF_lit_any, show contextR.lookupVar "ctrl" = (v "ctrl" : ℂ)
-    from witnessCtx_var params arrs "ctrl", vctrl, ← Nat.cast_add, FormalRV.QParamSpec.BasisRail.toN_cast]
+    from witnessCtx_var params arrs "ctrl", vctrl, ← Nat.cast_add, toN_natCast]
 
 /-- The machine-layout premises of the compilation's theorems are jointly satisfiable at this
 point (`Witness.layout_of_room`): `2·2^64` wires lie between the end of the data region,

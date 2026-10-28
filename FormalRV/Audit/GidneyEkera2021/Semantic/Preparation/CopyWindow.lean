@@ -232,9 +232,9 @@ theorem ge_copySrc_value (F : Nat) (c : Ctx) (We Ye Je Ie : SExpr) (w yBase j i 
     rw [ge_copySrc_lookup]
     rfl
   rw [hu, hW, hY, hJ, hI]
-  exact valN_add _ _ _ _ _ (yBase + j * w) i
-    (valN_add _ _ _ _ _ yBase (j * w) (valN_var _ _ _ _ _ rfl)
-      (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)))
+  exact evalF_add_nat _ _ _ _ _ (yBase + j * w) i
+    (evalF_add_nat _ _ _ _ _ yBase (j * w) (valN_var _ _ _ _ _ rfl)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)))
     (valN_var _ _ _ _ _ rfl)
 
 /-- `copyTgt(addrBase, i) = addrBase + i`, as a value. -/
@@ -252,7 +252,7 @@ theorem ge_copyTgt_value (F : Nat) (c : Ctx) (Ae Ie : SExpr) (addrBase i : Nat)
     rw [ge_copyTgt_lookup]
     rfl
   rw [hu, hA, hI]
-  exact valN_add _ _ _ _ _ addrBase i (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
+  exact evalF_add_nat _ _ _ _ _ addrBase i (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
 
 /-- `xorBitAt` AS A VALUE — `xorBitAtN`, operator for operator.
 Fuel `F+2`: the unfold costs one and the `bit(x, p)` inside the body costs the second. -/
@@ -291,20 +291,20 @@ theorem ge_xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
   --   while `xorBitAtN` is written with `>>>` — `Nat.shiftRight_eq_div_pow` is the bridge.
   have hshr : SExpr.evalF geDefs (F+1) c' (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1)))
       = ((x >>> (p+1) : Nat) : ℂ) := by
-    rw [valN_shr _ _ _ _ _ x (p+1) (hx _) (valN_add _ _ _ _ _ p 1 (hp _) (valN_lit _ _ _ _)),
+    rw [valN_shr _ _ _ _ _ x (p+1) (hx _) (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)),
         Nat.shiftRight_eq_div_pow]
   show SExpr.evalF geDefs (F+1) c' _ = _
-  exact valN_add _ _ _ _ _ (x % 2^p + 2^p * (Nat.xor (bitN x p) v))
+  exact evalF_add_nat _ _ _ _ _ (x % 2^p + 2^p * (Nat.xor (bitN x p) v))
       (2^(p+1) * (x >>> (p+1)))
-    (valN_add _ _ _ _ _ (x % 2^p) (2^p * (Nat.xor (bitN x p) v))
+    (evalF_add_nat _ _ _ _ _ (x % 2^p) (2^p * (Nat.xor (bitN x p) v))
       (valN_mod _ _ _ _ _ x (2^p) (hx _)
-        (valN_pow _ _ _ _ _ 2 p (valN_lit _ _ _ _) (hp _)) (Nat.two_pow_pos p))
-      (valN_mul _ _ _ _ _ _ _
-        (valN_pow _ _ _ _ _ 2 p (valN_lit _ _ _ _) (hp _))
+        (valN_pow _ _ _ _ _ 2 p (evalF_lit_any _ _ _ _) (hp _)) (Nat.two_pow_pos p))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 p (evalF_lit_any _ _ _ _) (hp _))
         (valN_xor _ _ _ _ _ _ _ hbit (hv _))))
-    (valN_mul _ _ _ _ _ _ _
-      (valN_pow _ _ _ _ _ 2 (p+1) (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ p 1 (hp _) (valN_lit _ _ _ _)))
+    (evalF_mul_nat _ _ _ _ _ _ _
+      (valN_pow _ _ _ _ _ 2 (p+1) (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)))
       hshr)
 
 /-- **`copyWindow` AS A VALUE** — the recursive chain, and the one that needed the fuel
@@ -350,7 +350,7 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
         rfl
       rw [hu, hN, hF _]
       refine valN_iteCmp_eq geDefs _ _ _ _ _ _ 0 0 (copyWindowN f w yBase j addrBase 0)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro _; exact valN_var _ _ _ _ _ rfl
       · intro hne; exact absurd rfl hne
   | succ N ih =>
@@ -404,10 +404,10 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
           = ((N : ℕ) : ℂ) := by
         intro fu
         have h := valN_sub geDefs fu c' (.var "n") (.lit 1) (N+1) 1 (vn fu)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       refine valN_iteCmp_eq geDefs (F + 2*N + 3) c' _ _ _ _ (N+1) 0
-        (copyWindowN f w yBase j addrBase (N+1)) (vn _) (valN_lit _ _ _ _) ?_ ?_
+        (copyWindowN f w yBase j addrBase (N+1)) (vn _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         -- the three arguments, each at `F + 2N + 2`, then the wrapper at `F + 2N + 3`

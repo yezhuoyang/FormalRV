@@ -125,9 +125,9 @@ theorem pprMh_value (fu : Nat) (cc : Ctx) (H : SExpr) (k : Nat)
     (hH : SExpr.evalF newDefs fu cc H = (k : ℂ)) :
     SExpr.evalF newDefs fu cc ((((SExpr.lit 2).pow H).sub H).sub (.lit 1)) = (pprM k : ℂ) :=
   valN_sub _ _ _ _ _ (2 ^ k - k) 1
-    (valN_sub _ _ _ _ _ (2 ^ k) k (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) hH) hH
+    (valN_sub _ _ _ _ _ (2 ^ k) k (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) hH) hH
       (Nat.lt_two_pow_self).le)
-    (valN_lit _ _ _ _) (by have := (Nat.lt_two_pow_self (n := k)); omega)
+    (evalF_lit_any _ _ _ _) (by have := (Nat.lt_two_pow_self (n := k)); omega)
 
 /-! #### The packed table law, both ways -/
 
@@ -155,9 +155,9 @@ theorem readsAt_var {c : Ctx} {v : String} {w : Nat} (hw : c.lookupVar v = (w : 
 theorem readsAt_add {c : Ctx} {a b : String} {x y : Nat} (ha : c.lookupVar a = (x : ℂ))
     (hb : c.lookupVar b = (y : ℂ)) (hai : "i" ≠ a) (hal : "lo" ≠ a) (hbi : "i" ≠ b)
     (hbl : "lo" ≠ b) : ReadsAt c ((SExpr.var a).add (.var b)) (x + y) :=
-  ⟨appsOf_add2 a b, fun _ _ _ _ ↦ ⟨valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ hai ha))
+  ⟨appsOf_add2 a b, fun _ _ _ _ ↦ ⟨evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ hai ha))
       (valN_var _ _ _ _ _ (lk_ne _ hbi hb)),
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ hal (lk_ne _ hai ha)))
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ hal (lk_ne _ hai ha)))
       (valN_var _ _ _ _ _ (lk_ne _ hbl (lk_ne _ hbi hb)))⟩⟩
 
 theorem tbar_ctx {c : Ctx} {A O : SExpr} {W w tv i lo : Nat}
@@ -182,20 +182,20 @@ theorem tbar_ctx {c : Ctx} {A O : SExpr} {W w tv i lo : Nat}
     lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
   have hL : SExpr.evalF geDefs (F + 4) ((c.withVar "i" (i : ℂ)).withVar "lo" (lo : ℂ))
       ((SExpr.lit 2).pow (.app "halfLo" [A])) = ((2 ^ (w / 2) : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (FormalRV.Audit.GidneyEkera2021.ResourceProof.halfLo_value (F + 3) _ _ w
         (hA.2 _ _ i lo).2)
   exact ⟨(hA.2 _ _ i lo).2, (hO.2 _ _ i lo).2, vg _ _ hiv _, vg _ _ (lookupVar_withVar_shadows _ _ _) _,
-    valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ (hO.2 _ _ i lo).2 (valN_mul _ _ _ _ _ _ _ (vg _ _ hW' _) hL))
-      (valN_mul _ _ _ _ _ _ _ (vg _ _ hiv _) hL)) (vg _ _ (lookupVar_withVar_shadows _ _ _) _)⟩
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (hO.2 _ _ i lo).2 (evalF_mul_nat _ _ _ _ _ _ _ (vg _ _ hW' _) hL))
+      (evalF_mul_nat _ _ _ _ _ _ _ (vg _ _ hiv _) hL)) (vg _ _ (lookupVar_withVar_shadows _ _ _) _)⟩
 
 theorem tbar_bounds {c : Ctx} {A : SExpr} {W w : Nat} (hW : c.lookupVar "W" = (W : ℂ))
     (hA : ReadsAt c A w) (F i : Nat) :
     toN (SExpr.evalF newDefs (F + 4) c (.var "W")) = W ∧
       toN (SExpr.evalF newDefs (F + 4) (c.withVar "i" (i : ℂ))
         ((SExpr.lit 2).pow (.app "halfLo" [A]))) = 2 ^ (w / 2) :=
-  ⟨valN_toN (valN_var _ _ _ _ _ hW), valN_toN (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+  ⟨valN_toN (valN_var _ _ _ _ _ hW), valN_toN (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
     (halfLo_newA (F + 3) _ A hA.1 (hA.2 _ _ i 0).1))⟩
 
 /-- the parsed packed-table conjunct gives the table law -/
@@ -282,7 +282,7 @@ abbrev unlBinds (dim W pb ps sl ss w ab pl ph tv cb : Nat) : List (String × Nat
 theorem unlME_value (F : Nat) (cc : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     (h : Binds cc (unlBinds dim W pb ps sl ss w ab pl ph tv cb)) :
     SExpr.evalF newDefs (F + 1) cc unlME = ((W + pprM (w / 2) + pprM (w - w / 2) : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "W" W))
+  evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "W" W))
       (pprMh_value _ cc _ _ (halfLo_new F cc (h.get "w" w))))
     (pprMh_value _ cc _ _ (halfHi_new F cc (h.get "w" w)))
 
@@ -290,7 +290,7 @@ theorem unlHI_value (F : Nat) (cc : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : N
     (h : Binds cc (unlBinds dim W pb ps sl ss w ab pl ph tv cb)) :
     SExpr.evalF newDefs (F + 1) cc unlHI =
       ((cb + W + pprM (w / 2) + pprM (w - w / 2) : Nat) : ℂ) :=
-  valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+  evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (h.get "cb" cb)) (valN_var _ _ _ _ _ (h.get "W" W)))
       (pprMh_value _ cc _ _ (halfLo_new F cc (h.get "w" w))))
     (pprMh_value _ cc _ _ (halfHi_new F cc (h.get "w" w)))
@@ -306,7 +306,7 @@ theorem unlPreE_value (F : Nat) (cc : Ctx) {dim W pb ps sl ss w ab pl ph tv cb z
   have hT : SExpr.evalF newDefs (F + 2 * W + 4) cc
       (.idx "T" ((SExpr.var "tOff").add (.app "getReg" [.var "z", .var "addrBase", .var "w"]))) =
       ((T (tv + getRegN z ab w) : Nat) : ℂ) := by
-    rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "tOff" tv) _)
+    rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "tOff" tv) _)
       (getReg_value newDefs new_getReg_lookup (F + 2 * W + 3) cc _ _ _ z ab w (v _ _ hz _)
         (v _ _ (h.get "addrBase" ab) _) (v _ _ (h.get "w" w) _)))]
     exact harrT _
@@ -315,12 +315,12 @@ theorem unlPreE_value (F : Nat) (cc : Ctx) {dim W pb ps sl ss w ab pl ph tv cb z
       (setReg_value newDefs new_setReg_lookup (F + 2 * W + 2) cc _ _ _ _ _ ph (2 ^ (w - w / 2)) 0
         (setReg_value newDefs new_setReg_lookup (F + 2 * W + 1) cc _ _ _ _ z pl (2 ^ (w / 2)) 0
           (v _ _ hz _) (v _ _ (h.get "ppLow" pl) _)
-          (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfLo_new (F + 2 * W) cc (h.get "w" w)))
-          (valN_lit _ _ _ _))
+          (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfLo_new (F + 2 * W) cc (h.get "w" w)))
+          (evalF_lit_any _ _ _ _))
         (v _ _ (h.get "ppHigh" ph) _)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfHi_new (F + 2 * W + 1) cc (h.get "w" w)))
-        (valN_lit _ _ _ _))
-      (v _ _ (h.get "cb" cb) _) (unlME_value (F + 2 * W + 2) cc h) (valN_lit _ _ _ _))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfHi_new (F + 2 * W + 1) cc (h.get "w" w)))
+        (evalF_lit_any _ _ _ _))
+      (v _ _ (h.get "cb" cb) _) (unlME_value (F + 2 * W + 2) cc h) (evalF_lit_any _ _ _ _))
     (v _ _ (h.get "posBase" pb) _) (v _ _ (h.get "posStride" ps) _)
     (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _) hT
 
@@ -335,13 +335,13 @@ theorem unlQE_value (F : Nat) (cc : Ctx) {dim W pb ps sl ss w ab pl ph tv cb z :
     (setReg_value newDefs new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ _ ph (2 ^ (w - w / 2)) 0
       (setReg_value newDefs new_setReg_lookup (F + 2 * W + 2) cc _ _ _ _ z pl (2 ^ (w / 2)) 0
         (v _ _ hz _) (v _ _ (h.get "ppLow" pl) _)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfLo_new (F + 2 * W + 1) cc (h.get "w" w)))
-        (valN_lit _ _ _ _))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfLo_new (F + 2 * W + 1) cc (h.get "w" w)))
+        (evalF_lit_any _ _ _ _))
       (v _ _ (h.get "ppHigh" ph) _)
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfHi_new (F + 2 * W + 2) cc (h.get "w" w)))
-      (valN_lit _ _ _ _))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfHi_new (F + 2 * W + 2) cc (h.get "w" w)))
+      (evalF_lit_any _ _ _ _))
     (v _ _ (h.get "posBase" pb) _) (v _ _ (h.get "posStride" ps) _)
-    (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _) (valN_lit _ _ _ _)
+    (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _) (evalF_lit_any _ _ _ _)
 
 /-! #### The requires, decoded: the geometry and the packed table law -/
 
@@ -355,8 +355,8 @@ theorem unl_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu c' s x hs
-  have hsl := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) h3
-  have hw1 := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "w" w) _) h2
+  have hsl := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) h3
+  have hw1 := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _) h2
   have hW : toN (SExpr.evalF newDefs (F + 4) c (.var "W")) = W :=
     valN_toN (v _ _ _ (hc.get "W" W) _)
   have pw : ∀ (c' : Ctx) (m : String) (i : Nat),
@@ -377,22 +377,22 @@ theorem unl_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
   have pL : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
       SExpr.evalF newDefs (F + 4) c' ((SExpr.lit 2).pow (.app "halfLo" [.var "w"])) =
         ((2 ^ (w / 2) : Nat) : ℂ) := fun c' hc' ↦
-    valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfLo_new (F + 3) c' (hc'.get "w" w))
+    valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfLo_new (F + 3) c' (hc'.get "w" w))
   have pH : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
       SExpr.evalF newDefs (F + 4) c' ((SExpr.lit 2).pow (.app "halfHi" [.var "w"])) =
         ((2 ^ (w - w / 2) : Nat) : ℂ) := fun c' hc' ↦
-    valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfHi_new (F + 3) c' (hc'.get "w" w))
-  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "W" W) _) h1,
+    valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfHi_new (F + 3) c' (hc'.get "w" w))
+  refine ⟨⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "W" W) _) h1,
     by omega, by omega, by omega, hsl,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) h4,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "posStride" ps) _) h4,
     ?_, ?_, ?_, ?_, ?_,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
       (v _ _ _ (hc.get "w" w) _)) (v _ _ _ (hc.get "ppLow" pl) _) h10,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _) (pL c hc))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _) (pL c hc))
       (v _ _ _ (hc.get "ppHigh" ph) _) h11,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _) (pH c hc))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _) (pH c hc))
       (v _ _ _ (hc.get "dim" dim) _) h12,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _) (pH c hc))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _) (pH c hc))
       (v _ _ _ (hc.get "cb" cb) _) h13, ?_,
     le_of_holds _ _ _ _ _ _ _ (unlHI_value (F + 3) c hc) (v _ _ _ (hc.get "dim" dim) _) h15⟩, ?_⟩
   · intro i j hi hj hij
@@ -412,7 +412,7 @@ theorem unl_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h6 m (by rw [hW]; exact hm) S (by rw [valN_toN (pL _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm S hS
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
@@ -420,7 +420,7 @@ theorem unl_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h7 m (by rw [hW]; exact hm) S (by rw [valN_toN (pH _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcj := hb _ "j" hcm (by decide) (j : ℂ)
@@ -429,7 +429,7 @@ theorem unl_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have h := h8 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (v _ _ _ (hcm.get "w" w) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lookupVar_withVar_shadows _ _ _))

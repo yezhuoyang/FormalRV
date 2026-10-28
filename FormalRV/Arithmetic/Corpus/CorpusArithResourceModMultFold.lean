@@ -245,8 +245,6 @@ theorem mmip_cost (F m Nv av ainvv mbv : Nat) (A B C E D : GExpr) (env : List (S
 The multiplier is an ARBITRARY `SExpr` with its ℕ value as a hypothesis, so
 `maModMultInPlace`'s `(N − ainv) % N` fold is this same lemma at a different argument. -/
 
-theorem toN_natCast_mmf (n : Nat) : toN ((n : ℕ) : ℂ) = n := by simp [toN]
-
 /-- **THE FOLD, EVALUATED.**  `hN0` is load-bearing twice over: `evalF_mod_nat` is FALSE
     at a zero divisor (`Nat.mod _ 0` is the dividend, `emod` returns `0`), and `(x % Nv) ≤ 2^(m+2)`
     is what feeds `ctrlCliff_app_eval`'s `hc2`. -/
@@ -261,7 +259,7 @@ theorem ctrlCliff_fold_eval (F : Nat) (c : Ctx) (CE : SExpr) (m Nv av mbv : Nat)
       = ((((List.range mbv).map (fun j => ctrlCliffN m Nv ((av * 2 ^ j) % Nv))).sum : ℕ) : ℂ) := by
   refine evalF_sum_nat maGD (F + 4) c "k" (SExpr.var "multBits") _ mbv
     (fun j => ctrlCliffN m Nv ((av * 2 ^ j) % Nv))
-    (by rw [evalF_var_any, hmb]; exact toN_natCast_mmf mbv) ?_
+    (by rw [evalF_var_any, hmb]; exact toN_natCast mbv) ?_
   intro j _
   have hb' : (c.withVar "k" ((j : ℕ) : ℂ)).lookupVar "bits" = (((m + 1) : ℕ) : ℂ) := by
     rw [lookupVar_withVar_ne c "k" "bits" _ (by decide)]; exact hb

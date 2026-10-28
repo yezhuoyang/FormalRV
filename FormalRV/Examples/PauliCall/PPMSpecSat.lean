@@ -80,7 +80,7 @@ theorem call_pre_gives_le (fuel : Nat) (dim : Nat) (env : VarEnv) (aenv : ArrEnv
   rw [show callSpec.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] from rfl] at h
   have hbound : toN (SExpr.evalF callDefs fuel (ctxOfEnv dim env) ((SExpr.lit 2).pow (.var "n")))
       = 2 ^ N :=
-    valN_toN (valN_pow callDefs fuel _ _ _ 2 N (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hlk))
+    valN_toN (valN_pow callDefs fuel _ _ _ 2 N (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hlk))
   have h0 : SProp'.holds callDefs fuel ((ctxOfEnv dim env).withVar "v" ((0:Nat):ℂ))
       (SProp'.and (.cmp .lt (.lit 0) (.var "n"))
         (SProp'.and (.cmp .le (.var "n") (.var "dim"))
@@ -129,7 +129,7 @@ theorem call_ppmSpecSat (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
                  then Com.embedU (BaseUCom.X k) else Com.cskip)) Com.cskip,
     call_lowers aenv dim env ab mb ma,
     c_equiv_foldl _ _ (fun k => cskip_leaf_ite _ k) _ _ _ (c_equiv_refl _), ?_⟩
-  exact specTriple_congr_fields call_columns.1.symm call_columns.2.2.1.symm
+  exact specTriple_of_fields _ _ _ _ _ _ _ call_columns.1.symm call_columns.2.2.1.symm
     call_columns.2.2.2.symm
     (callProg_correct fuel _ dim ((GExpr.var "n").eval env aenv)
       ((GExpr.var "cst").eval env aenv)

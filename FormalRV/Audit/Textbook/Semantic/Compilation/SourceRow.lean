@@ -57,7 +57,7 @@ theorem shAssW_cells (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
         (List.range (dim - (m + bits))).map (fun i ↦ (m + bits + 1 * i, false)) := by
   have hA : Band.wires de F cx (Band.range Space.q (SExpr.lit 0) (SExpr.var "m")) =
       strideWires 0 1 m := by
-    rw [wires_range_q de F cx _ _ 0 m (valN_lit de F cx 0) hm, Nat.sub_zero]
+    rw [wires_range_q de F cx _ _ 0 m (evalF_lit_any de F cx 0) hm, Nat.sub_zero]
   have hB : Band.wires de F cx
       (Band.range Space.q (SExpr.var "m") ((SExpr.var "m").add (SExpr.var "bits"))) =
       strideWires m 1 bits := by
@@ -173,15 +173,15 @@ theorem elaborated_semantic (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     exact h0
   have hmb : ∀ z : ℂ, SExpr.evalF shDefs Fs (c.withVar "r" z)
       ((SExpr.var "m").add (SExpr.var "bits")) = ((m + bits : Nat) : ℂ) :=
-    fun z ↦ valN_add shDefs Fs _ _ _ m bits (G.gm z) (G.gbits z)
+    fun z ↦ evalF_add_nat shDefs Fs _ _ _ m bits (G.gm z) (G.gbits z)
   have htri : specTriple shShorReq shDefs Fs c dim C :=
     WireA.shor_correct shDefs Fs c dim m bits N aa ainv rec (revN bits 1) f C hbits hrec hdim hN1
       h2N hinv rfl (fun z ↦ G.gm z) hmb (fun z ↦ G.gdim z)
-      (fun z ↦ valN_add shDefs Fs _ _ _ (m + 4 * bits) 3
-        (valN_add shDefs Fs _ _ _ m (4 * bits) (G.gm z)
-          (valN_mul shDefs Fs _ _ _ 4 bits (valN_lit _ _ _ _) (G.gbits z)))
-        (valN_lit _ _ _ _))
-      (fun z ↦ valN_add shDefs Fs _ _ _ rec m (G.grec z) (G.gm z)) hR hlow
+      (fun z ↦ evalF_add_nat shDefs Fs _ _ _ (m + 4 * bits) 3
+        (evalF_add_nat shDefs Fs _ _ _ m (4 * bits) (G.gm z)
+          (evalF_mul_nat shDefs Fs _ _ _ 4 bits (evalF_lit_any _ _ _ _) (G.gbits z)))
+        (evalF_lit_any _ _ _ _))
+      (fun z ↦ evalF_add_nat shDefs Fs _ _ _ rec m (G.grec z) (G.gm z)) hR hlow
   have hjN : j < toN (SExpr.evalF shDefs Fs c (SExpr.var "N")) := by
     rw [valN_toN G.gNbare]; exact hj
   have hpre : Ket.toVec shDefs Fs (c.withVar "r" ((j : Nat) : ℂ)) dim (.w shAssW)

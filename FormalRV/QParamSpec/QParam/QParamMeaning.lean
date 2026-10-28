@@ -1,6 +1,7 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.Norm
 import FormalRV.Core.UComUnitary
+import FormalRV.QParamSpec.ExprLemmas
 
 /-!
 # Meaning of a parsed spec block on the canonical rail
@@ -548,17 +549,6 @@ theorem padBand_stabilises_of_support (dim : Nat) (ws : List Nat)
   refine padBand_stabilises dim ws M ρ (fun p hp => ?_)
   exact stabilises_of_support _ ρ (by rw [pad_u_conjTranspose, hM]) hρ (hcell p hp)
 
-/-- **WRITING `false` ACROSS A BAND OF AN ALL-`false` ASSIGNMENT CHANGES NOTHING.**
-    Induction on the band.  NOT `rfl`: `setAt g w false` is `fun k => if k == w then false else g k`,
-    which is EXTENSIONALLY the all-false function and not definitionally it. -/
-theorem foldl_setAt_false : ∀ (ws : List Nat) (f : BasisFn), (∀ i, f i = false) →
-    ∀ i, (ws.foldl (fun g w => setAt g w false) f) i = false
-  | [],     _, hf, i => hf i
-  | w :: t, f, hf, i =>
-      foldl_setAt_false t (setAt f w false)
-        (fun j => by show (if j == w then false else f j) = false
-                     split <;> simp [hf]) i
-
 /-- **AN `assumes {{ |0⟩_q[…] }}` IS THE ALL-ZEROS PURE STATE.**
 
 **THIS STEP IS NOT `rfl`, AND ASSUMING IT WAS IS WHAT KEPT THE `A` COLUMN HONEST-BUT-OPEN.**
@@ -572,7 +562,7 @@ theorem toVec_ketConst_false (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (b
     Ket.toVec de fuel c dim (.w (.ketConst false band)) = f_to_vec dim (fun _ => false) := by
   have h : (band.wires de fuel c).foldl (fun g w => setAt g w false) (fun _ => false)
       = (fun _ => false) :=
-    funext (fun i => foldl_setAt_false _ _ (fun _ => rfl) i)
+    funext (fun i => foldl_setAt_false_forall _ _ (fun _ => rfl) i)
   show (List.map (fun p => p.1 • f_to_vec dim p.2)
     [((1 : ℂ), (band.wires de fuel c).foldl (fun g w => setAt g w false) (fun _ => false))]).sum = _
   rw [h]

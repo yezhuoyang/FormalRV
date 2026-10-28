@@ -48,8 +48,7 @@ set_option maxRecDepth 40000
 namespace FormalRV.Audit.Gidney2025.WitnessTablesAt
 
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.BasisRail (bitN toN_cast valN_mod valN_sub valN_mul valN_pow valN_lit
-  valN_shr holds_eq holds_lt holds_le bit_value_gen)
+open FormalRV.QParamSpec.BasisRail (bitN valN_mod valN_sub valN_pow valN_shr holds_eq holds_lt holds_le bit_value_gen)
 open FormalRV.Audit.Gidney2025.WitnessPoint
 open FormalRV.Audit.Gidney2025.WitnessTables (anfTab anfFoldN_anfTab tbarOf tbarOf_bitN)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFuel lookupVal_value_at)
@@ -312,7 +311,7 @@ theorem holds_allLt (de : DefEnv) (fu : Nat) (c : Ctx) (x : String) (bd : SExpr)
     (h : ∀ k, k < n → SProp'.holds de fu (c.withVar x (k : ℂ)) bo) :
     SProp'.holds de fu c (.allLt x bd bo) := by
   intro k hk
-  rw [hbd, toN_cast] at hk
+  rw [hbd, toN_natCast] at hk
   exact h k hk
 
 theorem holds_and {de : DefEnv} {fu : Nat} {c : Ctx} {l r : SProp'}
@@ -422,20 +421,20 @@ theorem lookup3aInv_gval (F : Nat) (c : Ctx) (hc : Good c) (W I J K A : SExpr) (
   have vg (f : Nat) : SExpr.evalF gDefs (f + 2) cc (.app "gpAt" [.var "i"]) =
       ((gpAtN i : Nat) : ℂ) := gpAt_app_value f cc (.var "i") i (vi _) gpAtN hc.tab.2.1
   have vtw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.var "wW") 2 w
-    (valN_lit _ _ _ _) (vw f)
+    (evalF_lit_any _ _ _ _) (vw f)
   have vkw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "k") (.var "wW"))
-    2 (k * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vk f) (vw f))
+    2 (k * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vk f) (vw f))
   have vjw (f : Nat) := valN_pow gDefs f cc (.lit 2) (.mul (.var "j") (.var "wW"))
-    2 (j * w) (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (vj f) (vw f))
+    2 (j * w) (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (vj f) (vw f))
   have vinv := modInv_app_value (F + 2) cc _ _ (gpAtN i) (pAtN i) (vg (F + 1)) (vp (F + 1)) hp
   have vsh : SExpr.evalF gDefs (F + 4) cc (.shr (.var "addr") (.var "wW")) =
       ((a / 2 ^ w : Nat) : ℂ) :=
     valN_shr gDefs (F + 4) cc _ _ _ _ (va _) (vw _)
   have vpow := powMod_app_value (F + 4) cc _ _ _ ((gpAtN i) ^ (pAtN i - 2) % pAtN i)
     ((a / 2 ^ w) * 2 ^ (j * w)) (pAtN i) vinv
-    (valN_mul _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
-  exact valN_mod _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
+    (evalF_mul_nat _ _ _ _ _ _ _ vsh (vjw _)) (vp (F + 2)) hp
+  exact valN_mod _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ (va _) (vtw _) (Nat.two_pow_pos _))
       (vkw _)) (vp (F + 3)) (by omega)) vpow) (vp (F + 3)) (by omega)
 
 theorem lookup3aInv_400 (F : Nat) (c : Ctx) (hc : Good c) (W I J K A : SExpr) (i j k a : Nat)
@@ -513,10 +512,10 @@ theorem bit_law (F : Nat) (c : Ctx) (hc : Good c) (TbE TaE bE mHE : SExpr)
       (.cmp .eq (.app "bit" [.idx "Tbar" TbE, mHE]) (.app "bit" [.idx "Tanf" TaE, bE])) := by
   have h1 : ∀ f, SExpr.evalF gDefs f c (.idx "Tbar" TbE)
       = ((tbarW (base * 4096 + b * m + mL) : Nat) : ℂ) := by
-    intro f; rw [evalF_idx_any, hTb, toN_cast]; exact hc.tbar _
+    intro f; rw [evalF_idx_any, hTb, toN_natCast]; exact hc.tbar _
   have h2 : ∀ f, SExpr.evalF gDefs f c (.idx "Tanf" TaE)
       = ((tanfW (base + mL + m * mH) : Nat) : ℂ) := by
-    intro f; rw [evalF_idx_any, hTa, toN_cast]; exact hc.tanf _
+    intro f; rw [evalF_idx_any, hTa, toN_natCast]; exact hc.tanf _
   have hlaw := tbarOf_bitN hOfW 4 tanfW base b mL mH (by rw [hm]; exact hmL)
     (by rw [hm]; exact hr) hmH
   rw [hm] at hlaw

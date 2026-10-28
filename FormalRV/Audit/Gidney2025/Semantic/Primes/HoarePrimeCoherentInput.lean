@@ -88,14 +88,14 @@ private theorem envelope_vector (F : Nat) (c : Ctx) (dim m a : Nat) (body : Ket)
         c.lookupAmp "α" (encode (2 ^ dim) (2 ^ m) p) •
           Ket.toVec gDefs F (termCtx c p) dim body := by
   rw [envelope, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd))]
+    (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))]
   simp only [indices, Finset.product_eq_sprod, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z hz
   have hm' : (c.withVar "z" (z : ℂ)).lookupVar "m" = (m : ℂ) := by
     simpa [lookupVar_withVar] using hm
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm'))]
+    (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm'))]
   apply Finset.sum_congr rfl
   intro y hy
   rw [sum_toVec _ _ _ _ _ _ _ _ (ha z y)]
@@ -109,15 +109,15 @@ private theorem envelope_vector (F : Nat) (c : Ctx) (dim m a : Nat) (body : Ket)
   have hi : SExpr.evalF gDefs F (termCtx c (z, y, b)) amplitudeIndex =
       (encode (2 ^ dim) (2 ^ m) (z, y, b) : ℂ) := by
     unfold amplitudeIndex encode
-    apply valN_add
+    apply evalF_add_nat
     · exact valN_var _ _ _ _ _ (by simp [hv])
-    · apply valN_mul
-      · exact valN_pow _ _ _ _ _ 2 dim (valN_lit _ _ _ _)
+    · apply evalF_mul_nat
+      · exact valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _)
           (valN_var _ _ _ _ _ (by simpa [hv] using hd))
-      · apply valN_add
+      · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (by simp [hv])
-        · exact valN_mul _ _ _ _ _ _ _
-            (valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _)
+        · exact evalF_mul_nat _ _ _ _ _ _ _
+            (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _)
               (valN_var _ _ _ _ _ (by simpa [hv] using hm)))
             (valN_var _ _ _ _ _ (by simp [hv]))
   change SExpr.evalF gDefs F (termCtx c (z, y, b)) (.amp "α" amplitudeIndex) •

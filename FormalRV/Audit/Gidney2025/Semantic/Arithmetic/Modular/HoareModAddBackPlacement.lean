@@ -176,17 +176,17 @@ theorem requires_of_layout (F dim off bits cb rOff : Nat) (c : Ctx)
     (hr : c.lookupVar "rOff" = (rOff : ℂ)) (hd : c.lookupVar "dim" = (dim : ℂ))
     (ho : c.lookupVar "base" = (off : ℂ)) (h : Layout dim off bits cb rOff) :
     SProp'.holds gDefs F c HoareModAddBackSource.row.requires := by
-  exact ⟨holds_le _ _ _ _ _ 1 bits (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hw) h.width,
+  exact ⟨holds_le _ _ _ _ _ 1 bits (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw) h.width,
     holds_le _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ off (3*(bits+2)) (valN_var _ _ _ _ _ ho)
-        (valN_mul _ _ _ _ _ 3 (bits+2) (valN_lit _ _ _ _)
-          (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hw) (valN_lit _ _ _ _))))
+      (evalF_add_nat _ _ _ _ _ off (3*(bits+2)) (valN_var _ _ _ _ _ ho)
+        (evalF_mul_nat _ _ _ _ _ 3 (bits+2) (evalF_lit_any _ _ _ _)
+          (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hw) (evalF_lit_any _ _ _ _))))
       (valN_var _ _ _ _ _ hc) h.records_after,
     holds_le _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hr) h.persistent_after,
     holds_le _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ 1
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hc) (valN_var _ _ _ _ _ hr))
-        (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hd) h.records_fit⟩
+      (evalF_add_nat _ _ _ _ _ _ 1
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hc) (valN_var _ _ _ _ _ hr))
+        (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hd) h.records_fit⟩
 
 /-- The actual source gadget lowers with shifted quantum wires and absolute records,
 for every array environment used by the surrounding lookup program. -/

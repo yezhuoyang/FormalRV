@@ -30,7 +30,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppFactor ppProd ppUpto)
 open FormalRV.QParamSpec.BasisRail
-  (bitN bit_value_gen valN_var valN_lit valN_sub valN_mul valN_iteCmp_eq)
+  (bitN bit_value_gen valN_var valN_sub valN_iteCmp_eq)
 
 /-! ## §1.  THE PARSE PIN — what the parser made of the recursive `define`.
 
@@ -156,8 +156,8 @@ theorem isSubmask_value_at (mask addr : Nat) :
       have hf : F + (0+1) = F + 1 := by omega
       rw [hf, isSubmask_unfold F c Ne Se Ae, hN]
       refine valN_iteCmp_eq gDefs F _ _ _ _ _ 0 0 (subProd addr mask 0)
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _) ?_ ?_
-      · intro _; exact valN_lit _ _ _ _
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _) ?_ ?_
+      · intro _; exact evalF_lit_any _ _ _ _
       · intro hne; exact absurd rfl hne
   | succ K ih =>
       intro F c Ne Se Ae hN hS hA
@@ -175,7 +175,7 @@ theorem isSubmask_value_at (mask addr : Nat) :
           = ((K:Nat):ℂ) := by
         intro f
         have h := valN_sub gDefs f c' (SExpr.var "n") (SExpr.lit 1) (K+1) 1 (hvn f)
-          (valN_lit _ _ _ _) (by omega)
+          (evalF_lit_any _ _ _ _) (by omega)
         simpa using h
       have hrec : SExpr.evalF gDefs (F + (K+1)) c'
           (SExpr.app "isSubmask" [(SExpr.var "n").sub (SExpr.lit 1), SExpr.var "s", SExpr.var "a"])
@@ -191,7 +191,7 @@ theorem isSubmask_value_at (mask addr : Nat) :
         have e : F + (K+1) = (F+K) + 1 := by omega
         rw [e]; exact bit_value_gen gDefs g_bit_lookup_at (F+K) c' _ _ addr K (hva _) (hpred _)
       refine valN_iteCmp_eq gDefs (F + (K+1)) c' _ _ _ _ (K+1) 0 (subProd addr mask (K+1))
-        (hvn _) (valN_lit _ _ _ _) ?_ ?_
+        (hvn _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro hc0; exact absurd hc0 (by omega)
       · intro _
         have hbA := FormalRV.QParamSpec.BasisRail.bitN_lt_two addr K
@@ -200,13 +200,13 @@ theorem isSubmask_value_at (mask addr : Nat) :
             ((SExpr.lit 1).sub (SExpr.app "bit" [SExpr.var "a",
               (SExpr.var "n").sub (SExpr.lit 1)]))
             = (((1 - bitN addr K : Nat)) : ℂ) :=
-          valN_sub _ _ _ _ _ 1 (bitN addr K) (valN_lit _ _ _ _) hba (by omega)
+          valN_sub _ _ _ _ _ 1 (bitN addr K) (evalF_lit_any _ _ _ _) hba (by omega)
         have hprod : SExpr.evalF gDefs (F + (K+1)) c'
             ((SExpr.app "bit" [SExpr.var "s", (SExpr.var "n").sub (SExpr.lit 1)]).mul
               ((SExpr.lit 1).sub (SExpr.app "bit" [SExpr.var "a",
                 (SExpr.var "n").sub (SExpr.lit 1)])))
             = (((bitN mask K * (1 - bitN addr K) : Nat)) : ℂ) :=
-          valN_mul _ _ _ _ _ _ _ hbs hinner
+          evalF_mul_nat _ _ _ _ _ _ _ hbs hinner
         have hle : bitN mask K * (1 - bitN addr K) <= 1 := by
           rcases (by omega : bitN mask K = 0 ∨ bitN mask K = 1) with h | h <;> rw [h] <;> omega
         have hfac : SExpr.evalF gDefs (F + (K+1)) c'
@@ -217,8 +217,8 @@ theorem isSubmask_value_at (mask addr : Nat) :
             = ((subFactor addr mask K : Nat) : ℂ) := by
           simpa [subFactor] using
             valN_sub _ _ _ _ _ 1 (bitN mask K * (1 - bitN addr K))
-              (valN_lit _ _ _ _) hprod hle
-        exact valN_mul _ _ _ _ _ (subProd addr mask K) (subFactor addr mask K) hrec hfac
+              (evalF_lit_any _ _ _ _) hprod hle
+        exact evalF_mul_nat _ _ _ _ _ (subProd addr mask K) (subFactor addr mask K) hrec hfac
 
 /-- …and therefore, through §2, `isSubmask` evaluates to GE2021's power product — the exact
 form `SemanticProof.ppFold_bands` gives `powerProduct`'s cells in.  This is the join. -/

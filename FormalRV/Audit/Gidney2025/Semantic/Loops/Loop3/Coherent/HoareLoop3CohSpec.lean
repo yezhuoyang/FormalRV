@@ -174,7 +174,7 @@ theorem fam2_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ p ∈ S0 v, SExpr.evalF defs F (ctx2 c p) coef •
         f_to_vec (v "dim") (basisOf defs F (ctx2 c p) w (fun _ ↦ false)) := by
   rw [fam2, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [S0, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
@@ -183,8 +183,8 @@ theorem fam2_vector (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))]
+    (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))]
   apply Finset.sum_congr rfl
   intro d _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ hw]
@@ -207,7 +207,7 @@ theorem fam2_mem (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     q ∈ Ket.wires defs F c (fam2 coef w) ↔ P := by
   unfold fam2
   apply HoareLoop3A2Footprint.sum_mem_const defs F c "z" _ _ (2 ^ v "dim") q P
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))
     (Nat.two_pow_pos _)
   intro z hz
   have ha : (c.withVar "z" (z : ℂ)).lookupVar "W3a" = (v "W3a" : ℂ) := by
@@ -215,8 +215,8 @@ theorem fam2_mem (defs : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
   have hw3 : (c.withVar "z" (z : ℂ)).lookupVar "w3" = (v "w3" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hv "w3"
   apply HoareLoop3A2Footprint.sum_mem_const defs F _ "dlog" _ _ (2 ^ (v "W3a" * v "w3")) q P
-    (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (valN_lit _ _ _ _)
-      (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))
+    (valN_pow _ _ _ _ _ 2 (v "W3a" * v "w3") (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hw3)))
     (Nat.two_pow_pos _)
   intro d hd
   exact hw (z, d) (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz, Finset.mem_range.mpr hd⟩)

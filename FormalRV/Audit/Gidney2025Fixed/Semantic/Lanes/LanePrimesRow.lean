@@ -57,10 +57,10 @@ theorem tables_atL (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat)
     rw [evalF_idx_any, valN_toN (valN_var _ _ _ _ _ hci)]
     exact h i
   have h2p : 2 ≤ TB.pr i :=
-    le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) hpa (holds_conj _ _ _ 0 _ hrk)
+    le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) hpa (holds_conj _ _ _ 0 _ hrk)
   exact ⟨eq_of_holds _ _ _ _ _ _ _ (hidx "Pmod" hPmA) hpa (holds_conj _ _ _ 3 _ hrk),
     eq_of_holds _ _ _ _ _ _ _ (hidx "Pm1" hPm1A)
-      (valN_sub _ _ _ _ _ _ _ hpa (valN_lit _ _ _ 1) (by omega)) (holds_conj _ _ _ 4 _ hrk)⟩
+      (valN_sub _ _ _ _ _ _ _ hpa (evalF_lit_any _ _ _ 1) (by omega)) (holds_conj _ _ _ 4 _ hrk)⟩
 
 /-- the lane prime loop's spec block, at the parsed order of its command -/
 theorem p_blockLR (F : Nat) (c : Ctx) (TB : Tables) (u : String → Nat) (aenv : ArrEnv)

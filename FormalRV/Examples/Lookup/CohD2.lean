@@ -325,26 +325,26 @@ theorem lkCoh_requires_holds_at_d2 : SProp'.holds lkDefs 64 ctx2 lkCohReq.requir
   have hdim : SExpr.evalF lkDefs 64 ctx2 (SExpr.var "dim") = ((10:Nat):ℂ) :=
     valN_var _ _ _ _ _ rfl
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hd (by omega)
-  · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hW (by omega)
-  · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hps (by omega)
+  · exact holds_le _ _ _ _ _ 1 2 (evalF_lit_any _ _ _ _) hd (by omega)
+  · exact holds_le _ _ _ _ _ 1 2 (evalF_lit_any _ _ _ _) hW (by omega)
+  · exact holds_le _ _ _ _ _ 1 1 (evalF_lit_any _ _ _ _) hps (by omega)
   · intro k _
     refine holds_lt _ _ _ _ _ 1 4 ?_ ?_ (by omega)
     · refine valN_idx _ _ _ _ _ (0 + 0 + k) ?_
-      refine valN_add _ _ _ _ _ (0 + 0) k ?_ (valN_var _ _ _ _ _ rfl)
-      exact valN_add _ _ _ _ _ 0 0 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
-    · exact valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)
-  · exact holds_le _ _ _ _ _ 2 2 (valN_add _ _ _ _ _ 0 2 hab hd) hanc (by omega)
-  · exact holds_le _ _ _ _ _ 4 4 (valN_add _ _ _ _ _ 2 2 hanc hd) hpb (by omega)
+      refine evalF_add_nat _ _ _ _ _ (0 + 0) k ?_ (valN_var _ _ _ _ _ rfl)
+      exact evalF_add_nat _ _ _ _ _ 0 0 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
+    · exact valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)
+  · exact holds_le _ _ _ _ _ 2 2 (evalF_add_nat _ _ _ _ _ 0 2 hab hd) hanc (by omega)
+  · exact holds_le _ _ _ _ _ 4 4 (evalF_add_nat _ _ _ _ _ 2 2 hanc hd) hpb (by omega)
   · exact holds_le _ _ _ _ _ 6 6
-      (valN_add _ _ _ _ _ 4 2 hpb (valN_mul _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
+      (evalF_add_nat _ _ _ _ _ 4 2 hpb (evalF_mul_nat _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 6 10 hcw hdim (by omega)
   -- ✅ the `ctlW < cb` repair: `6 < 7`, i.e. `cb = ctlW + 1`, which is what `lkProgC_pin` shows
   --    the reader injects.  Before the repair this clause was absent and `cb = 0` was admissible.
   · exact holds_lt _ _ _ _ _ 6 7 hcw hcb (by omega)
   · exact holds_le _ _ _ _ _ 10 10
-      (valN_sub _ _ _ _ _ 11 1 (valN_add _ _ _ _ _ 7 4 hcb
-        (valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) hd)) (valN_lit _ _ _ _) (by omega))
+      (valN_sub _ _ _ _ _ 11 1 (evalF_add_nat _ _ _ _ _ 7 4 hcb
+        (valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) hd)) (evalF_lit_any _ _ _ _) (by omega))
       hdim (by omega)
 
 /-- **THE BINDER CANNOT OVERFLOW THE BAND ITS VALUE IS WRITTEN INTO.**

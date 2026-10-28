@@ -99,7 +99,7 @@ structure Geometry (v : String → Nat) : Prop where
 theorem stage_wire_value (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
     SExpr.evalF gDefs F c ((SExpr.var "base").add (.var "k"))
       = ((v "base" + v "k" : Nat) : ℂ) :=
-  valN_add gDefs F c _ _ _ _ (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))
+  evalF_add_nat gDefs F c _ _ _ _ (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))
     (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))
 
 theorem geometry_of_requires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
@@ -137,7 +137,7 @@ theorem slot_wires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
     Band.wires gDefs F c recordSlot = [v "mb"] := by
   have hmb := valN_var gDefs F c "mb" _ (hc.values _ (by simp [names]))
   have ht := valN_var gDefs F c "top" _ (hc.values _ (by simp [names]))
-  have hhi := valN_add gDefs F c _ _ _ _ hmb (valN_lit _ _ _ 1)
+  have hhi := evalF_add_nat gDefs F c _ _ _ _ hmb (evalF_lit_any _ _ _ 1)
   have hlo := valN_sub gDefs F c _ _ _ _ hmb ht hafter
   have hhi' := valN_sub gDefs F c _ _ _ _ hhi ht (by omega)
   have hw := RecordPlacement.relative_range_wires gDefs F c _ _ (v "mb") 1
@@ -168,7 +168,7 @@ theorem input_wires (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
   have h0 := hc.bind "x" (by simp [names]) (0 : ℂ)
   have h1 := hc.bind "x" (by simp [names]) (1 : ℂ)
   have h2 : List.range 2 = [0, 1] := rfl
-  simp [inputKet, basisWriter, Ket.wires, Writer.wires, valN_toN (valN_lit gDefs F c 2), h2,
+  simp [inputKet, basisWriter, Ket.wires, Writer.wires, valN_toN (evalF_lit_any gDefs F c 2), h2,
     stage_wires F v _ h0, record_wires F v _ h0, stage_wires F v _ h1, record_wires F v _ h1]
 
 /-! ## §2 The lowering and the command -/
@@ -285,7 +285,7 @@ theorem amplitude_value (F : Nat) (c : Ctx) (r x : Nat) (hr : c.lookupVar "r" = 
         / ((Real.sqrt 2 : ℝ) : ℂ) := by
   have hrx : SExpr.evalF gDefs F (c.withVar "x" ((x : Nat) : ℂ))
       ((SExpr.var "r").mul (.var "x")) = ((r * x : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _
+    evalF_mul_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (by rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hr))
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
   rw [amplitude, evalF_div_any]
@@ -336,7 +336,7 @@ theorem input_vec (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (di
     (hne : v "base" + v "k" ≠ v "mb") (hr2 : r < 2) (hr : c.lookupVar "r" = (r : ℂ)) :
     Ket.toVec gDefs F c dim inputKet = stageVec dim (v "base" + v "k") (Nat.testBit r 0) := by
   have h2 : List.range 2 = [0, 1] := rfl
-  rw [inputKet, toVec_sum, valN_toN (valN_lit gDefs F c 2), h2]
+  rw [inputKet, toVec_sum, valN_toN (evalF_lit_any gDefs F c 2), h2]
   show Ket.toVec gDefs F (c.withVar "x" ((0 : Nat) : ℂ)) dim (.smul amplitude (.w basisWriter))
       + (Ket.toVec gDefs F (c.withVar "x" ((1 : Nat) : ℂ)) dim (.smul amplitude (.w basisWriter))
         + 0) = _

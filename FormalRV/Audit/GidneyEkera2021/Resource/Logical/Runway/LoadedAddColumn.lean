@@ -181,7 +181,7 @@ theorem la_res_values (c : Ctx) (we wm Wv b g p tOffv : Nat) (tT tB : Nat → Na
         ((measLookupAddN (we + wm) Wv : ℕ) : ℂ) := by
   have lws : ∀ f, SExpr.evalF ResourceProof.geDefs f c (.add (.var "wExp") (.var "wMul")) =
       ((we + wm : ℕ) : ℂ) := fun f ↦
-    valN_add _ _ _ _ _ _ _ (xg "wExp" we hwe f) (xg "wMul" wm hwm f)
+    evalF_add_nat _ _ _ _ _ _ _ (xg "wExp" we hwe f) (xg "wMul" wm hwm f)
   refine ⟨?_, ?_, ?_⟩
   · exact ResourceProof.toffLookupAdd_value 60 c _ _ _ _ (we + wm) b g p hbg lws
       (xg _ _ hb) (xg _ _ hg) (xg _ _ hp)
@@ -218,19 +218,19 @@ theorem gLaRwAtLoaded_rw_R_count_parsed (dim we wm Wv b g p k tOffv : Nat) (tT t
     hbv hgv hpv htv harrT harrB
   have hvw := vwWidth_value 60 c _ _ _ b g p hb hg (lk _ _ hbv _) (lk _ _ hgv _) (lk _ _ hpv _)
   have hmin := valN_min _ _ _ _ _ _ _ (lk _ _ hwm 64)
-    (valN_sub _ _ _ _ _ _ _ hvw (valN_mul _ _ _ _ _ _ _ (lk _ _ hkv 64) (lk _ _ hwm 64)) hk)
+    (valN_sub _ _ _ _ _ _ _ hvw (evalF_mul_nat _ _ _ _ _ _ _ (lk _ _ hkv 64) (lk _ _ hwm 64)) hk)
   intro key val hmem
   rw [rsLA_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
   rcases hmem with ⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩|⟨rfl, rfl⟩
   · exact toI_of_natCast_eq ht
-  · exact toI_of_natCast_eq (valN_mul _ _ _ _ _ 7 _ (valN_lit _ _ _ _) ht)
+  · exact toI_of_natCast_eq (evalF_mul_nat _ _ _ _ _ 7 _ (evalF_lit_any _ _ _ _) ht)
   · exact toI_of_natCast_eq (by
-      rw [valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ 2 we (valN_lit _ _ _ _) (lk _ _ hwe 64))
-        (valN_mul _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hmin)) hcl]
+      rw [evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ 2 we (evalF_lit_any _ _ _ _) (lk _ _ hwe 64))
+        (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hmin)) hcl]
       simp only [laRwCost, cfTrips_eq hk])
-  · exact toI_of_natCast_eq (m := 0) (valN_lit _ _ _ _)
+  · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq hme
 
 /-- the `gLaRwAtLoaded` column, on the windows the multiplication uses -/

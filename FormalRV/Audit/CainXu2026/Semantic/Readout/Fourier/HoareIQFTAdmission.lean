@@ -35,15 +35,15 @@ theorem stride_value (F : Nat) (c : Ctx) (we wm : Nat)
   have hw : cc.lookupVar "wExp" = (we : ℂ) := by simp [cc, Ctx.lookupVar]
   have hm' : cc.lookupVar "wMul" = (wm : ℂ) := by simp [cc, Ctx.lookupVar]
   have hs (f : Nat) : SExpr.evalF cxDefs f cc (.add (.var "wExp") (.var "wMul")) = ((we + wm : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ we wm (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hm')
+    evalF_add_nat _ _ _ _ _ we wm (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hm')
   have lo := ResourceProof.halfLo_value_at (F + 1) cc _ (we + wm) (hs (F + 1))
   have hi := ResourceProof.halfHi_value_at (F + 1) cc _ (we + wm) (hs (F + 1))
   change SExpr.evalF cxDefs (F + 2) cc iqftZoneStrideBody = _
-  exact valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (hs (F + 2)))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) lo))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hi)
+  exact evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hs (F + 2)))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) lo))
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hi)
 
 def widthExpr : SExpr := .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"]
 def zoneExpr : SExpr := .app "zoneStride" [.var "wExp", .var "wMul"]
@@ -78,7 +78,7 @@ theorem extra_conditions_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   have hg : 0 < v "gSep" := by
     have hh := fields
     simp only [extraFields, List.foldr, SProp'.holds] at hh
-    exact lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "gSep")) hh.2.2.1
+    exact lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "gSep")) hh.2.2.1
   have hw := ResourceProof.regWidth_value_at F c (.var "bits") (.var "gSep") (.var "pieceLen")
     (v "bits") (v "gSep") (v "pieceLen")
     (valN_var _ _ _ _ _ (hv "bits")) (valN_var _ _ _ _ _ (hv "gSep"))

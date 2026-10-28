@@ -165,7 +165,7 @@ theorem lkCoh_row_of_lkSeg_row_generic
       (c.withVar "y" ((jy : Nat) : ℂ)) (SExpr.lit 2)) := by
     have he : SExpr.evalF de fuel (c.withVar "y" ((jy : Nat) : ℂ)) (SExpr.lit 2) = ((2 : Nat) : ℂ) := by
       simp only [SExpr.evalF]
-    rw [he, toN_cast]
+    rw [he, toN_natCast]
     omega
   have hs := hseg jy hjy 1 h2 g
   -- the two contexts, and the ONE `withVar` between them
@@ -182,7 +182,7 @@ theorem lkCoh_row_of_lkSeg_row_generic
   have hubit : ∀ j : Nat,
       Nat.testBit (toN (SExpr.evalF de fuel (segC.withVar "k" ((j : Nat) : ℂ)) (SExpr.var "u"))) 0
         = true := by
-    intro j; rw [hu j, toN_cast]; decide
+    intro j; rw [hu j, toN_natCast]; decide
   -- (2) the two `ensures` pos expressions agree at `u = 1`
   have hpos : ∀ j : Nat, toN (SExpr.evalF de fuel (segC.withVar "k" ((j : Nat) : ℂ)) FormalRV.Examples.Lookup.SegCohD2Run.xorE)
       = toN (SExpr.evalF de fuel (segC.withVar "k" ((j : Nat) : ℂ)) xorECoh) := by

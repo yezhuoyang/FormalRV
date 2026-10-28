@@ -62,18 +62,18 @@ theorem rail_wires (F : Nat) (c : Ctx) (v : String → Nat)
   have vw := HoareModAddSub.width_value F (v "bits") c (hv "bits")
   have ve : SExpr.evalF gDefs F c railEnd =
       ((v "base" + 3 * (v "bits" + 1) : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ vb (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) vw)
+    evalF_add_nat _ _ _ _ _ _ _ vb (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vw)
   have hlo : SExpr.evalF gDefs F c (if r = 0 then baseE else .add baseE (.lit r)) =
       ((v "base" + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst r; simpa using vb
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ vb (valN_lit _ _ _ _)
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ vb (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((v "base" + 3 * (v "bits" + 1) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst r; simpa using ve
-    · rw [if_neg hr]; exact valN_add _ _ _ _ _ _ _ ve (valN_lit _ _ _ _)
-  rw [rail, wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi (valN_lit _ _ _ _) (by decide)]
+    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ ve (evalF_lit_any _ _ _ _)
+  rw [rail, wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi (evalF_lit_any _ _ _ _) (by decide)]
   congr 1
   rw [show v "base" + 3 * (v "bits" + 1) + r - (v "base" + r) + 3 - 1 =
     3 * (v "bits" + 1) + 3 - 1 by omega, stride_cells _ 3 (by decide)]
@@ -92,26 +92,26 @@ theorem writer_basis (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   have va (n : String) := valN_var gDefs (F + 1) c n (v n) (hv n)
   have ve : SExpr.evalF gDefs (F + 1) c railEnd =
       ((v "base" + 3 * (v "bits" + 1) : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (va "base")
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    evalF_add_nat _ _ _ _ _ _ _ (va "base")
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
         (HoareModAddSub.width_value (F + 1) (v "bits") c (hv "bits")))
   have vf : SExpr.evalF gDefs (F + 1) c flagAt =
       ((v "base" + flagW (v "bits") : Nat) : ℂ) := by
     simpa only [flagW, Nat.add_assoc] using
-      valN_add gDefs (F + 1) c railEnd (.lit 2) _ 2 ve (valN_lit _ _ _ _)
+      evalF_add_nat gDefs (F + 1) c railEnd (.lit 2) _ 2 ve (evalF_lit_any _ _ _ _)
   have vs : SExpr.evalF gDefs (F + 1) c scratchEnd =
       ((v "cb" + v "bits" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (va "cb") (va "bits")
+    evalF_add_nat _ _ _ _ _ _ _ (va "cb") (va "bits")
   have vr : SExpr.evalF gDefs (F + 1) c recAt =
       ((v "cb" + v "rOff" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (va "cb") (va "rOff")
+    evalF_add_nat _ _ _ _ _ _ _ (va "cb") (va "rOff")
   have hfl := wires_one_q gDefs (F + 1) c flagAt _ vf
   have hrec := wires_one_q gDefs (F + 1) c recAt _ vr
   have hsc := wires_range_q gDefs (F + 1) c (.var "cb") scratchEnd _ _ (va "cb") vs
   have hz0 := wires_range_q gDefs (F + 1) c (.lit 0) (.var "dim") _ _
-    (valN_lit _ _ _ _) (va "dim")
+    (evalF_lit_any _ _ _ _) (va "dim")
   have hzl := wires_range_q gDefs (F + 1) c (.lit 0) (.var "cb") _ _
-    (valN_lit _ _ _ _) (va "cb")
+    (evalF_lit_any _ _ _ _) (va "cb")
   have hzh := wires_range_q gDefs (F + 1) c scratchEnd (.var "dim") _ _ vs (va "dim")
   have vshift := valN_toN
     (valN_shr gDefs (F + 1) c (.var "z") scratchEnd _ _ (va "z") vs)

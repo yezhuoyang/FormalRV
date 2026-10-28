@@ -73,7 +73,7 @@ theorem ecwa_in (x : Nat × Nat) :
     (by rw [aval_ne u x "D" (by decide), aval_ne u x "cl" (by decide)]; exact hcl)
     (by rw [aval_ne u x "W3a" (by decide)]; exact ha)
   rw [pW_aval, tw_aval] at this
-  exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
+  exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
 
 omit L in
 /-- the approximate records' end at an output member -/
@@ -90,7 +90,7 @@ theorem ecwa_out (x : Nat × Nat × Nat) :
     (by rw [pval_ne u x "D" (by decide), pval_ne u x "cl" (by decide)]; exact hcl)
     (by rw [pval_ne u x "W3a" (by decide)]; exact ha)
   rw [PrimesFramed.pW_pval, tw_pval] at this
-  exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
+  exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvv "cb" (by decide))) this
 
 /-- the `assumes` writer at an input member writes the clean master label -/
 theorem ain_basis (x : Nat × Nat) (hz : x.1 < 2 ^ u "dim") :
@@ -121,10 +121,10 @@ theorem ain_basis (x : Nat × Nat) (hz : x.1 < 2 ^ u "dim") :
   have ecw := ecwa_in FL hFL c u hu hD hcl ha x
   have vr (s : String) (h : s ∉ ["z", "y"]) :
       SExpr.evalF gDefs FL cx (.var s) = (u s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'
   have w3 := wires_range_q gDefs FL cx _ _ _ _ eM' (vr "dlogBase" (by decide))

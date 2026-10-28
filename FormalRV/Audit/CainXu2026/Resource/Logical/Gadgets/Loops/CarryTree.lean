@@ -56,8 +56,7 @@ AND THE TWO COLUMNS ARE ABOUT THE ELABORATED CALL, WELDED, like every column abo
 is `elabAt cxGadgets` of the gadget's own call at polymorphic fuel, and the obligation is the
 artifact's own `resource` line read off disk by `qparmspec_def`. -/
 
-open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le
-  draperPSum draperGSum draperCSum toN_cast)
+open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ### §15a The `*_defines` pins — `rfl` against `cxGadgets`
 
@@ -844,7 +843,7 @@ theorem pToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
   simp only [evalF_var_any, hn, hlg]
   rw [evalF_sub_any, evalF_sub_any, evalF_var_any, look_n2,
       show F + 4 = (F + 1) + 3 from rfl, wgt_value (F + 1) _ nv (look_n2 c _ _),
-      evalF_ilog2_any, evalF_var_any, look_n2, toN_cast, log_eq_of_pow_le nv lgv hlo hhi]
+      evalF_ilog2_any, evalF_var_any, look_n2, toN_natCast, log_eq_of_pow_le nv lgv hlo hhi]
   have h := pRounds_add nv lgv hlo hhi
   have hc : ((pRoundsToffN nv lgv : ℕ) : ℂ) + ((binWeight nv : ℕ) : ℂ) + ((lgv : ℕ) : ℂ)
       = ((nv : ℕ) : ℂ) := by exact_mod_cast congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) h
@@ -875,7 +874,7 @@ theorem cToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
   rw [evalF_app2_unfold "cToff" "n" "lg" _ cToff_lookup F c (.var "n") (.var "lg")]
   simp only [evalF_var_any, hn, hlg]
   rw [evalF_sub_any, evalF_sub_any, evalF_var_any, look_n2, evalF_ilog2_any, evalF_var_any,
-      look_n2, toN_cast, log_eq_of_pow_le nv lgv hlo hhi, evalF_lit_any]
+      look_n2, toN_natCast, log_eq_of_pow_le nv lgv hlo hhi, evalF_lit_any]
   have h := cRounds_add nv lgv hlo hhi
   have hc : ((cRoundsToffN nv lgv : ℕ) : ℂ) + ((lgv : ℕ) : ℂ) + ((1 : ℕ) : ℂ)
       = ((nv : ℕ) : ℂ) := by exact_mod_cast congrArg (fun m : ℕ => ((m : ℕ) : ℂ)) h

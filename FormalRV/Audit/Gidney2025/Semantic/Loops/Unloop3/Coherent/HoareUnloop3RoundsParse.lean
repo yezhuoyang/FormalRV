@@ -37,8 +37,8 @@ variable (F : Nat) (ck : Ctx) (v : String → Nat) (hw : ∀ s, ck.lookupVar s =
 include hw ha htop0
 
 theorem allE_value (fl : Nat) : SExpr.evalF l3Defs fl ck allE = ((allW v : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "W3a"))
-    (valN_lit _ _ _ 2) ha) (bw2E_value fl ck v hw)
+  evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hw "W3a"))
+    (evalF_lit_any _ _ _ 2) ha) (bw2E_value fl ck v hw)
 
 theorem cbFsE_value (fl : Nat) :
     SExpr.evalF l3Defs fl ck cbFsE = ((cbFN (withU2 v 0) : Nat) : ℂ) := by
@@ -67,9 +67,9 @@ theorem rs_bands :
     slotBand.wires l3Defs (F + 1) ck = [slotA v] ∧
     recMapSBand.wires l3Defs (F + 1) ck = recWires (withU2 v 0) := by
   have vv (fl : Nat) (s : String) := valN_var l3Defs fl ck s (v s) (hw s)
-  have lit (fl n : Nat) := valN_lit l3Defs fl ck n
+  have lit (fl n : Nat) := evalF_lit_any l3Defs fl ck n
   have hp2 := valN_pow l3Defs (F + 1) ck _ _ 2 (2 * v "w3") (lit _ 2)
-    (valN_mul _ _ _ _ _ _ _ (lit _ 2) (vv _ "w3"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 2) (vv _ "w3"))
   have strided (lo hi : SExpr) (a n : Nat) (hlo : SExpr.evalF l3Defs (F + 1) ck lo = (a : ℂ))
       (hhi : SExpr.evalF l3Defs (F + 1) ck hi = ((a + 3 * n : Nat) : ℂ)) :
       (Band.strided .q lo hi (.lit 3)).wires l3Defs (F + 1) ck = strideWires a 3 n := by
@@ -78,53 +78,53 @@ theorem rs_bands :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (v "dim") (lit _ 0) (vv _ "dim")
   · simpa using wires_range_q l3Defs (F + 1) ck _ _ 0 (v "cb") (lit _ 0) (vv _ "cb")
-  · exact wires_range_q l3Defs (F + 1) ck _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "cb")
+  · exact wires_range_q l3Defs (F + 1) ck _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb")
       (allE_value ck v hw ha htop0 _)) (vv _ "dim")
-  · apply strided _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "dlogBase") (lit _ 1))
+  · apply strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "dlogBase") (lit _ 1))
     rw [show v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") =
       v "dlogBase" + 3 * (v "W3a" * v "w3") + 1 by ring]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "dlogBase")
-      (valN_mul _ _ _ _ _ _ _ (lit _ 3) (valN_mul _ _ _ _ _ _ _ (vv _ "W3a") (vv _ "w3"))))
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "dlogBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv _ "W3a") (vv _ "w3"))))
       (lit _ 1)
   · have hrw : SExpr.evalF l3Defs (F + 1) ck resWE = ((RWn v : Nat) : ℂ) := by
       have := l3ResW_app_value F ck (.var "W3b") (.var "w3") (.var "ell") (v "W3b") (v "w3")
         (v "ell") (vv _ "W3b") (vv _ "w3") (vv _ "ell")
       unfold resWE; rw [this]; rfl
-    apply strided _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "resBase") (lit _ 1))
+    apply strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "resBase") (lit _ 1))
     rw [show v "resBase" + 1 + 3 * RWn v = v "resBase" + 3 * RWn v + 1 by ring]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "resBase")
-      (valN_mul _ _ _ _ _ _ _ (lit _ 3) hrw)) (lit _ 1)
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "resBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) hrw)) (lit _ 1)
   · simpa using wires_range_q l3Defs (F + 1) ck _ _ _ (v "addrBase" + 2 * v "w3")
-      (vv _ "addrBase") (valN_add _ _ _ _ _ _ _ (vv _ "addrBase")
-        (valN_mul _ _ _ _ _ _ _ (lit _ 2) (vv _ "w3")))
+      (vv _ "addrBase") (evalF_add_nat _ _ _ _ _ _ _ (vv _ "addrBase")
+        (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 2) (vv _ "w3")))
   · simpa using wires_range_q l3Defs (F + 1) ck _ _ _ (v "ppBase" + 2 ^ (2 * v "w3"))
-      (vv _ "ppBase") (valN_add _ _ _ _ _ _ _ (vv _ "ppBase") hp2)
-  · exact strided _ _ _ _ (vv _ "helpBase") (valN_add _ _ _ _ _ _ _ (vv _ "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit _ 3) (valN_add _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1))))
-  · apply strided _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "helpBase") (lit _ 1))
+      (vv _ "ppBase") (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ppBase") hp2)
+  · exact strided _ _ _ _ (vv _ "helpBase") (evalF_add_nat _ _ _ _ _ _ _ (vv _ "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1))))
+  · apply strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "helpBase") (lit _ 1))
     rw [show v "helpBase" + 1 + 3 * (v "ell" + 1) = v "helpBase" + 3 * (v "ell" + 1) + 1 by ring]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit _ 3) (valN_add _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1))))
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1))))
       (lit _ 1)
-  · apply strided _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "helpBase") (lit _ 2))
+  · apply strided _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "helpBase") (lit _ 2))
     rw [show v "helpBase" + 2 + 3 * (v "ell" + 1) = v "helpBase" + 3 * (v "ell" + 1) + 2 by ring]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "helpBase")
-      (valN_mul _ _ _ _ _ _ _ (lit _ 3) (valN_add _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1))))
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "helpBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ell") (lit _ 1))))
       (lit _ 2)
-  · exact wires_one_q _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-      (vv _ "helpBase") (valN_mul _ _ _ _ _ _ _ (lit _ 3) (valN_add _ _ _ _ _ _ _ (vv _ "ell")
+  · exact wires_one_q _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+      (vv _ "helpBase") (evalF_mul_nat _ _ _ _ _ _ _ (lit _ 3) (evalF_add_nat _ _ _ _ _ _ _ (vv _ "ell")
         (lit _ 1)))) (lit _ 2))
   · have := wires_range_q l3Defs (F + 1) ck _ _ _ _ (vv _ "cb")
-      (valN_add _ _ _ _ _ _ _ (vv _ "cb") (allE_value ck v hw ha htop0 _))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb") (allE_value ck v hw ha htop0 _))
     rw [show v "cb" + allW v - v "cb" = allW v by omega] at this
     exact this
-  · exact wires_one_q _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "recBase") (valN_mul _ _ _ _ _ _ _
+  · exact wires_one_q _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "recBase") (evalF_mul_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (lit _ 2) ha) (vv _ "W3b")))
   · unfold recMapSBand recWires
     simp only [Band.wires]
     have hn : SExpr.evalF l3Defs (F + 1) ck recNE = ((recNN v : Nat) : ℂ) :=
-      valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (lit _ 2) ha)
-        (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell")) (lit _ 1))
+      evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (lit _ 2) ha)
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell")) (lit _ 1))
     rw [valN_toN hn]
     have hsp : ((Space.q == Space.c) = false) := by decide
     simp only [hsp, Bool.false_eq_true, if_false, zero_add]
@@ -252,7 +252,7 @@ theorem rs_in_basis (p : Nat × Nat) :
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne v p "W3a" (by decide) (by decide),
         valsR_ne v p "W3b" (by decide) (by decide)]; omega)
-      (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (valN_lit _ _ _ 2) ha') (vv _ "w3") (vv _ "W3b")
+      (valN_sub _ _ _ _ _ _ _ (vv _ "W3a") (evalF_lit_any _ _ _ 2) ha') (vv _ "w3") (vv _ "W3b")
       (vv _ "i") (vv _ "dlog") T hT hp1' hcap'
   rw [← rsIn_vals T v p]
   simp only [rsInW, basisOf, evalF_var_any, hw, toN_natCast, b0, bd, br, bb, brec, ba, bp, b0r,
@@ -272,10 +272,10 @@ theorem rs_out_basis (p : Nat × Nat) :
     have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, bindValues] using hp1
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne v p "W3b" (by decide) (by decide)]; omega)
-      (valN_lit _ _ _ 0) (vv _ "w3") (vv _ "W3b") (vv _ "i") (vv _ "dlog") T hT hp1'
+      (evalF_lit_any _ _ _ 0) (vv _ "w3") (vv _ "W3b") (vv _ "i") (vv _ "dlog") T hT hp1'
       hcap'
   have hz := valN_shr l3Defs (F + 1) (ctxR c p) (.var "z") ((SExpr.var "cb").add allE) _ _
-    (vv _ "z") (valN_add _ _ _ _ _ _ _ (vv _ "cb") (allE_value _ _ hw ha' ht' _))
+    (vv _ "z") (evalF_add_nat _ _ _ _ _ _ _ (vv _ "cb") (allE_value _ _ hw ha' ht' _))
   rw [← rsOut_vals T v p]
   simp only [rsOutW, basisOf, evalF_var_any, hw, toN_natCast, bl, bhi, bd, br, brec, ba, bp, b0r,
     b1r, b2r, bf, bs, hold, valN_toN hz, Nat.shiftRight_eq_div_pow, rsOut, rsOutIn, clearBand]
@@ -296,15 +296,15 @@ theorem rs_sign_value (p : Nat × Nat) :
     (vs "i" (by decide) (by decide) _) (vd _) T hT hp1 hcap
   have hpc := popCount_value (F - 1) (ctxR c p) (((SExpr.var "W3a").sub (.lit 2)).mul
     (.var "W3b")) (.var "rec") ((v "W3a" - 2) * v "W3b") (v "rec")
-    (valN_mul _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vs "W3a" (by decide) (by decide) _)
-      (valN_lit _ _ _ 2) ha) (vs "W3b" (by decide) (by decide) _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (vs "W3a" (by decide) (by decide) _)
+      (evalF_lit_any _ _ _ 2) ha) (vs "W3b" (by decide) (by decide) _))
     (vs "rec" (by decide) (by decide) _)
   rw [show F - 1 + 2 = F + 1 by omega] at hpc
   have hP : SExpr.evalF l3Defs (F + 1) (ctxR c p) rsPhaseE =
       (((List.range (v "W3a" - 2)).foldl (fun acc u ↦ acc +
           phaseN T (v "w3") (v "W3a") (v "W3b") (v "ell") (v "i") (v "rec") p.2 u) 0 +
         (List.range ((v "W3a" - 2) * v "W3b")).foldl (fun acc t ↦ acc + bitN (v "rec") t) 0 :
-          Nat) : ℂ) := valN_add _ _ _ _ _ _ _ hph hpc
+          Nat) : ℂ) := evalF_add_nat _ _ _ _ _ _ _ hph hpc
   rw [rsSignE, evalF_pow_any, evalF_neg_any, evalF_lit_any, hP, toI_natCast, zpow_natCast]
   unfold sgnS
   norm_num

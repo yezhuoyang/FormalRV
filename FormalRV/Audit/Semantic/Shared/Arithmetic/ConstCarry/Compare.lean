@@ -267,8 +267,7 @@ theorem cmp_xcov (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hw : w < dim)
   · exact XCov_X dim _ _ (by omega)
   · exact XCov_skip dim _
 
-open FormalRV.QParamSpec.Hoare (ComAvoids ComAvoids_CNOT ComAvoids_CCX ComAvoids_H ComAvoids_X
-  ComAvoids_Rz ComAvoids_czCom ComAvoids_writeCell ComAvoids_comAsc) in
+open FormalRV.QParamSpec.Hoare (ComAvoids ComAvoids_CNOT ComAvoids_CCX ComAvoids_H ComAvoids_X ComAvoids_Rz ComAvoids_czCom ComAvoids_comAsc) in
 /-- the comparator never touches a wire off its register, carries and records -/
 theorem cmp_avoids (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hwx : w < xB ∨ xB + nL ≤ w)
     (hwc : w < cB ∨ cB + nL ≤ w) (hwr : w < r0 ∨ r0 + (nL - 1) ≤ w) :
@@ -287,7 +286,7 @@ theorem cmp_avoids (Ly : CmpLay dim xB cB nL r0) {w : Nat} (hwx : w < xB ∨ xB 
       (ComAvoids_comAsc _ _ (fun k hk ↦ ?_)) hI)))
   unfold cmpRevC
   exact .useq (ComAvoids_CNOT (by omega) (by omega)) (.useq (hT _ (by omega) (by omega))
-    (.useq (ComAvoids_H (by omega)) (.useq (ComAvoids_writeCell (by omega) (by omega))
+    (.useq (ComAvoids_H (by omega)) (.useq (FormalRV.QParamSpec.Hoare.ComAvoids.writeCell _ _ _ (by omega) (by omega))
       (.useq (.meas _ (by omega) (.useq (ComAvoids_czCom (by omega) (by omega))
         (ComAvoids_X (by omega))) .cskip) (.useq (hT _ (by omega) (by omega))
           (ComAvoids_CNOT (by omega) (by omega)))))))

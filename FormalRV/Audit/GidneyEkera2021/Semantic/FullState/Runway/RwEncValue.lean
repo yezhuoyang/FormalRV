@@ -84,8 +84,8 @@ theorem rwDigit_value (de : DefEnv)
   have vm : SExpr.evalF de F c' (.var "cm") = (cm : ℂ) := valN_var _ _ _ _ _ rfl
   have vq : SExpr.evalF de F c' (.var "q") = (q : ℂ) := valN_var _ _ _ _ _ rfl
   unfold rwDigitBody rwDigitN
-  rw [valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ t _ vc (valN_mul _ _ _ _ _ _ _ vq vm))
-    (valN_pow _ _ _ _ _ 2 cm (valN_lit _ _ _ _) vm) (Nat.two_pow_pos _),
+  rw [valN_mod _ _ _ _ _ _ _ (valN_shr _ _ _ _ _ t _ vc (evalF_mul_nat _ _ _ _ _ _ _ vq vm))
+    (valN_pow _ _ _ _ _ 2 cm (evalF_lit_any _ _ _ _) vm) (Nat.two_pow_pos _),
     Nat.shiftRight_eq_div_pow]
 
 theorem foldl_dsum (G cm t : Nat) : ∀ p,
@@ -124,18 +124,18 @@ theorem rwUpper_value (de : DefEnv)
     have lc : (c'.withVar "q" (q : ℂ)).lookupVar "cc" = (t : ℂ) := lk_ne _ (by decide) rfl
     have lm : (c'.withVar "q" (q : ℂ)).lookupVar "cm" = (cm : ℂ) := lk_ne _ (by decide) rfl
     have lg : (c'.withVar "q" (q : ℂ)).lookupVar "gSep" = (G : ℂ) := lk_ne _ (by decide) rfl
-    exact valN_mul _ _ _ _ _ _ _
+    exact evalF_mul_nat _ _ _ _ _ _ _
       (rwDigit_value de hd (F + 1) _ _ _ _ t cm q (valN_var _ _ _ _ _ lc)
         (valN_var _ _ _ _ _ lm) (valN_var _ _ _ _ _ lq))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lq) (valN_lit _ _ _ _))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lq) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ lg)))
   unfold rwUpperBody rwUpperN
   rw [valN_shr _ _ _ _ _ _ _ (valN_modSubAny _ _ _ _ _ _ _ _ _ (v _ _ rfl _) hsum
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_add _ _ _ _ _ _ _
-        (valN_mul _ _ _ _ _ _ _ (v _ _ rfl _) (v _ _ rfl _)) (v _ _ rfl _)))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_add_nat _ _ _ _ _ _ _
+        (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ rfl _) (v _ _ rfl _)) (v _ _ rfl _)))
       (Nat.two_pow_pos _))
-    (valN_mul _ _ _ _ _ _ _ (v _ _ rfl _) (v _ _ rfl _)), Nat.shiftRight_eq_div_pow]
+    (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ rfl _) (v _ _ rfl _)), Nat.shiftRight_eq_div_pow]
 
 end GERunway
 
@@ -169,12 +169,12 @@ theorem rwPiece_value (de : DefEnv)
     (v "cm" cm rfl _) (v "pc" P rfl _) (v "g" g rfl _) (v "cc" t rfl _) (v "p" p rfl _)
   unfold rwPieceBody rwPieceN
   apply valN_if_lt _ _ _ _ _ _ _ (p + 1) P _
-    (valN_add _ _ _ _ _ _ _ (v "p" p rfl _) (valN_lit _ _ _ _)) (v "pc" P rfl _)
+    (evalF_add_nat _ _ _ _ _ _ _ (v "p" p rfl _) (evalF_lit_any _ _ _ _)) (v "pc" P rfl _)
   · intro h
     rw [if_pos h]
-    exact valN_add _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ hU
-      (valN_pow _ _ _ _ _ 2 G (valN_lit _ _ _ _) (v "gSep" G rfl _)) (Nat.two_pow_pos _))
-      (valN_mul _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 G (valN_lit _ _ _ _) (v "gSep" G rfl _))
+    exact evalF_add_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ hU
+      (valN_pow _ _ _ _ _ 2 G (evalF_lit_any _ _ _ _) (v "gSep" G rfl _)) (Nat.two_pow_pos _))
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 G (evalF_lit_any _ _ _ _) (v "gSep" G rfl _))
         (rwDigit_value de hd (F + 3) c' _ _ _ t cm p (v "cc" t rfl _) (v "cm" cm rfl _)
           (v "p" p rfl _)))
   · intro h; rw [if_neg h]; exact hU
@@ -227,11 +227,11 @@ theorem rwEnc_value (de : DefEnv)
   have lc : (c'.withVar "p" (p : ℂ)).lookupVar "cm" = (cm : ℂ) := lk_ne _ (by decide) rfl
   have lg : (c'.withVar "p" (p : ℂ)).lookupVar "g" = (g : ℂ) := lk_ne _ (by decide) rfl
   have lt : (c'.withVar "p" (p : ℂ)).lookupVar "cc" = (t : ℂ) := lk_ne _ (by decide) rfl
-  exact valN_mul _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
     (rwPiece_value de hl hu hd (F + 2) _ _ _ _ _ _ _ G cm _ g t p (valN_var _ _ _ _ _ lG)
       (valN_var _ _ _ _ _ lc) (hPC _ (F + 4) lb lG) (valN_var _ _ _ _ _ lg)
       (valN_var _ _ _ _ _ lt) (valN_var _ _ _ _ _ lp))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lp)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lG) (valN_var _ _ _ _ _ lc))))
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lp)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lG) (valN_var _ _ _ _ _ lc))))
 
 end GERunway

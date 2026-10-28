@@ -51,7 +51,7 @@ theorem var_value (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
 theorem amp_z (F : Nat) (c : Ctx) (a : String) (z : Nat) :
     SExpr.evalF defs F (c.withVar "z" (z : ℂ)) (.amp a (.var "z")) = c.lookupAmp a z := by
   rw [evalF_amp, evalF_var_any]
-  simp [Ctx.withVar, Ctx.lookupVar, Ctx.lookupAmp, toN_cast]
+  simp [Ctx.withVar, Ctx.lookupVar, Ctx.lookupAmp, toN_natCast]
 
 theorem clean_z (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v) (z : Nat) :
     SExpr.evalF defs (F + 2) (c.withVar "z" (z : ℂ)) ReadoutGraphSourceCheck.clean =
@@ -84,7 +84,7 @@ theorem record_z (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v) (z :
     ReadoutGraphValues.put_value F _ _ _ _ _ (v "W") (v "cb") 1 (v "mr" : ℂ)
     (var_value _ _ v (hc.bind_z z) _ (by simp [names]))
     (var_value _ _ v (hc.bind_z z) _ (by simp [names]))
-    (valN_lit _ _ _ _) (var_value _ _ v (hc.bind_z z) _ (by simp [names]))]
+    (evalF_lit_any _ _ _ _) (var_value _ _ v (hc.bind_z z) _ (by simp [names]))]
   congr 1
   unfold ReadoutGraphInsertion.packed
   apply Finset.sum_congr rfl
@@ -113,7 +113,7 @@ theorem input_vector (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v) 
       ∑ z ∈ Finset.range (2 ^ v "dim"), coefficient c v z •
         f_to_vec (v "dim") (input (v "base") (v "stride") (v "W") (graphWord c v z) z) := by
   rw [inputKet, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (var_value _ _ v hc _ (by simp [names])))]
   apply Finset.sum_congr rfl
   intro z _
@@ -122,7 +122,7 @@ theorem input_vector (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v) 
   congr 1
   apply full_vector
   · exact var_value _ _ v (hc.bind_z z) _ (by simp [names])
-  · exact valN_add _ _ _ _ _ _ _
+  · exact evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) (data_z F c v hc z)
 
 theorem output_vector (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v) :
@@ -132,7 +132,7 @@ theorem output_vector (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
           (Real.sqrt (2 ^ v "W") : ℂ)) •
           f_to_vec (v "dim") (output (v "cb") (v "W") (v "mr") z) := by
   rw [outputKet, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _)
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
       (var_value _ _ v hc _ (by simp [names])))]
   apply Finset.sum_congr rfl
   intro z _
@@ -140,7 +140,7 @@ theorem output_vector (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     evalF_mul_any, evalF_mul_any, amp_z, clean_z F c v hc z, sign_z F c v hc z]
   have hb : SExpr.evalF defs (F + 2) (c.withVar "z" (z : ℂ))
       ReadoutGraphSourceCheck.bound = ((2 ^ v "W" : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (var_value _ _ v (hc.bind_z z) _ (by simp [names]))
   have hs : SExpr.evalF defs (F + 2) (c.withVar "z" (z : ℂ))
       (.sqrt ReadoutGraphSourceCheck.bound) = (Real.sqrt (2 ^ v "W") : ℂ) := by
@@ -152,7 +152,7 @@ theorem output_vector (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   congr 1
   apply full_vector
   · exact var_value _ _ v (hc.bind_z z) _ (by simp [names])
-  · exact valN_add _ _ _ _ _ _ _
+  · exact evalF_add_nat _ _ _ _ _ _ _
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) (record_z F c v hc z)
 
 #verify_clean clean_z

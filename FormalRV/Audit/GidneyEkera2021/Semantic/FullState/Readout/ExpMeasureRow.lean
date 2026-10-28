@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.BasisRow
+import FormalRV.QParamPPM.Quarter.QuarterRotEncapsulation
 
 /-!
 # Full-state basis row of `gExpAllMeasure`
@@ -45,14 +46,9 @@ noncomputable def erAct (q c : Nat) (f : BasisFn) : BasisFn :=
   let f1 := if f q then update f c (!f c) else f
   if f1 c then update f1 q (!f1 q) else f1
 
-/-- the cell, lowered -/
-noncomputable def erCellCom (dim q c : Nat) : BaseCom dim :=
-  Com.useq (Com.meas q (Com.embedU (BaseUCom.X c)) Com.cskip)
-    (Com.meas c (Com.embedU (BaseUCom.X q)) Com.cskip)
-
 /-- the cell is a basis map -/
 theorem erCell_basis (dim q c : Nat) (hq : q < dim) (hc : c < dim) (f : BasisFn) :
-    c_eval (erCellCom dim q c) (pureOf dim f) = pureOf dim (erAct q c f) := by
+    c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim q c) (pureOf dim f) = pureOf dim (erAct q c f) := by
   show c_eval (Com.meas c _ _) (c_eval (Com.meas q _ _) (pureOf dim f)) = _
   rw [c_eval_meas_pure dim q hq _ _ f]
   unfold erAct
@@ -167,10 +163,10 @@ theorem erLoop_basis (dim EW CB N : Nat)
     (hE : ∀ k : Nat, k < N → EW + k < dim) (hC : ∀ k : Nat, k < N → CB + k < dim)
     (f : BasisFn) :
     c_eval ((List.range N).foldl
-        (fun acc k => Com.useq acc (erCellCom dim (EW + k) (CB + k))) Com.cskip)
+        (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (EW + k) (CB + k))) Com.cskip)
         (pureOf dim f)
       = pureOf dim (erFold EW CB N f) :=
-  c_eval_loop_basis (fun k => erCellCom dim (EW + k) (CB + k))
+  c_eval_loop_basis (fun k => FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (EW + k) (CB + k))
     (fun k g => erAct (EW + k) (CB + k) g) (List.range N)
     (fun k hk g => by
       have hk' : k < N := List.mem_range.mp hk
@@ -328,7 +324,7 @@ def erQN (xw cb n z : Nat) : Nat := setRegN (setRegN z xw n 0) cb n (getRegN z x
 theorem emN_value (F : Nat) (c : Ctx) {wE nM : Nat} (hw : c.lookupVar "wExp" = (wE : ℂ))
     (hm : c.lookupVar "numMults" = (nM : ℂ)) :
     SExpr.evalF newDefs F c emN = ((nM * wE : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hm) (valN_var _ _ _ _ _ hw)
+  evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hm) (valN_var _ _ _ _ _ hw)
 
 theorem er_P (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
     (hc : Binds c (erBinds dim wE xw nM cb)) (z : Nat) :
@@ -336,7 +332,7 @@ theorem er_P (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
   have h := hc.bind "z" (by simp) (z : ℂ)
   exact setReg_value newDefs new_setReg_lookup (F + 1) _ _ _ _ _ z cb (nM * wE) 0
     (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "cb" cb))
-    (emN_value _ _ (h.get "wExp" wE) (h.get "numMults" nM)) (valN_lit _ _ _ _)
+    (emN_value _ _ (h.get "wExp" wE) (h.get "numMults" nM)) (evalF_lit_any _ _ _ _)
 
 theorem er_E (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
     (hc : Binds c (erBinds dim wE xw nM cb)) (z : Nat) :
@@ -354,7 +350,7 @@ theorem er_Q (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
   exact setReg_value newDefs new_setReg_lookup (F + 1) _ _ _ _ _ _ cb (nM * wE) _
     (setReg_value newDefs new_setReg_lookup F _ _ _ _ _ z xw (nM * wE) 0
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (valN_var _ _ _ _ _ (h.get "expWire" xw))
-      (hn F) (valN_lit _ _ _ _))
+      (hn F) (evalF_lit_any _ _ _ _))
     (valN_var _ _ _ _ _ (h.get "cb" cb)) (hn (F + 1)) (er_E F c hc z)
 
 theorem er_geom (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
@@ -365,10 +361,10 @@ theorem er_geom (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
   have vn := emN_value F c (hc.get "wExp" wE) (hc.get "numMults" nM)
   have v := fun (s : String) (x : Nat) (hm : (s, x) ∈ erBinds dim wE xw nM cb) ↦
     valN_var newDefs F c _ _ (hc.get s x hm)
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vn h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vn h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
       (v "cb" cb (by simp)) h5,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "cb" cb (by simp)) vn)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "cb" cb (by simp)) vn)
       (v "dim" dim (by simp)) h3⟩
 
 theorem er_sep (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
@@ -382,9 +378,9 @@ theorem er_sep (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
   rw [valN_toN (emN_value F _ (hci.get "wExp" wE) (hci.get "numMults" nM))] at hj
   have hcj := hci.bind "j" (by simp) (j : ℂ)
   exact holds_ne _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "expWire" xw))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "expWire" xw))
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _))))
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hcj.get "cb" cb))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))) (hsep i j hi hj)
 
 theorem er_req (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
@@ -395,13 +391,13 @@ theorem er_req (F : Nat) (c : Ctx) {dim wE xw nM cb : Nat}
   have vn := emN_value F c (hc.get "wExp" wE) (hc.get "numMults" nM)
   have v := fun (s : String) (x : Nat) (hm : (s, x) ∈ erBinds dim wE xw nM cb) ↦
     valN_var newDefs F c _ _ (hc.get s x hm)
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) vn hpos,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vn hpos,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
       (v "dim" dim (by simp)) (by omega),
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "cb" cb (by simp)) vn)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "cb" cb (by simp)) vn)
       (v "dim" dim (by simp)) hfit,
     er_sep F c hc (fun i j hi hj ↦ by omega),
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v "expWire" xw (by simp)) vn)
       (v "cb" cb (by simp)) hec⟩
 
 /-! ### The leaf's own cells -/
@@ -415,7 +411,7 @@ def erLoop : Circ :=
 
 /-- the lowered loop: one measure-and-reset cell per exponent wire -/
 noncomputable def erCom (dim xw cb n : Nat) : BaseCom dim :=
-  (List.range n).foldl (fun acc k ↦ Com.useq acc (erCellCom dim (xw + k) (cb + k))) Com.cskip
+  (List.range n).foldl (fun acc k ↦ Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (xw + k) (cb + k))) Com.cskip
 
 theorem erLower (genv : GadgetEnv) (dim EW CB N gf : Nat) (env : VarEnv)
     (hNg : emNEg.eval env [] = N)
@@ -430,7 +426,7 @@ theorem erLower (genv : GadgetEnv) (dim EW CB N gf : Nat) (env : VarEnv)
     simpa using hNg
   rw [hcnt]
   refine toBaseCom_unrollAsc aenv dim venv 0 _
-    (fun k => erCellCom dim (EW + k) (CB + k)) (fun k => ?_) N
+    (fun k => FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (EW + k) (CB + k)) (fun k => ?_) N
   rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
       FormalRV.QParam.elab_X]
   have h0 : (GExpr.lit 0).eval env [] = 0 := rfl

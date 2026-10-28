@@ -73,8 +73,8 @@ theorem jc_ensures_iff_cells (F : Nat) (c : Ctx) (v : String → Nat)
   rw [satisfiesWriter_iff_satCells _ _ _ _ _ (by rfl)]
   unfold jcOutputWriter
   rw [writerCells_tensor,
-    hzr _ _ _ _ (x _ "expWire") (valN_add _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp")),
-    hzr _ _ _ _ (x _ "cBase") (by rw [← htc]; exact valN_add _ _ _ _ _ _ _ (x _ "tBase") (x _ "bits"))]
+    hzr _ _ _ _ (x _ "expWire") (evalF_add_nat _ _ _ _ _ _ _ (x _ "expWire") (x _ "wExp")),
+    hzr _ _ _ _ (x _ "cBase") (by rw [← htc]; exact evalF_add_nat _ _ _ _ _ _ _ (x _ "tBase") (x _ "bits"))]
 
 /-! ## The row -/
 

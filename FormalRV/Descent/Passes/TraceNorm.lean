@@ -227,13 +227,6 @@ theorem commutesAt_dualC_resetAt {w : Nat} (hw : w < dim) (M : Square dim) :
   rw [hV]
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, c0, c1, c0X, c1X]
 
-/-- Resetting a list of device wires: well formed, and fresh on every wire it does not list. -/
-theorem comOK_resetChain : ∀ rs : List Nat, (∀ w ∈ rs, w < dim) → ComOK (resetChain dim rs)
-  | [], _ => ComOK.cskip
-  | w :: t, h =>
-      ComOK.useq (ComOK.meas (h w (by simp)) (ComOK.embedU (UCom.WellTyped.app1 (h w (by simp))))
-        ComOK.cskip) (comOK_resetChain t fun v hv ↦ h v (by simp [hv]))
-
 theorem fresh_resetChain (v : Nat) : ∀ rs : List Nat, v ∉ rs → ComFresh v (resetChain dim rs)
   | [], _ => trivial
   | w :: t, h => by
@@ -266,7 +259,7 @@ theorem mem_ancWires {D w : Nat} : w ∈ ancWires D dim ↔ D ≤ w ∧ w < dim 
 theorem dClose_iff_traceNormLe {D : Nat} {X Y : Square dim} (hH : (X - Y).IsHermitian) (ε : ℝ) :
     DClose D ε X Y ↔ TraceNormLe (forgetRest dim (ancWires D dim) (X - Y)) ε := by
   have hdev : ∀ w ∈ ancWires D dim, w < dim := fun w hw ↦ (mem_ancWires.mp hw).2
-  have hok := comOK_resetChain (dim := dim) (ancWires D dim) hdev
+  have hok := FormalRV.QParamSpec.BasisForget.comOK_resetChain (dim := dim) (ancWires D dim) hdev
   constructor
   · intro h
     have hA : (forgetRest dim (ancWires D dim) (X - Y)).IsHermitian := c_eval_isHermitian _ hH

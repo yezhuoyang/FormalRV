@@ -44,11 +44,11 @@ theorem rd_extra (F : Nat) (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupV
   have vv (s : String) := valN_var l3Defs F c s (w s) (hv s)
   change SProp'.holds l3Defs F c (.cmp .le topE (.var "cb")) at etop
   change SProp'.holds l3Defs F c (.cmp .le dlogRegE (.var "resBase")) at edl
-  refine ⟨le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (vv "top") (valN_mul _ _ _ _ _ _ _ (vv "u2")
+  refine ⟨le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "top") (evalF_mul_nat _ _ _ _ _ _ _ (vv "u2")
       (bw2E_value F c w hv))) (cwfE_value F c w hv (by omega))) (l4wE_value F c w hv))
-    (vv "cb") etop, le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase")
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 3) (valN_mul _ _ _ _ _ _ _ (vv "W3a") (vv "w3"))))
+    (vv "cb") etop, le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3a") (vv "w3"))))
     (vv "resBase") edl⟩
 
 /-- HalfB's step layouts at its call values. -/

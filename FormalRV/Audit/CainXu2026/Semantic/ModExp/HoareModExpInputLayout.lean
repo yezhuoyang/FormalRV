@@ -70,7 +70,7 @@ theorem topGeometry_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [fields, rwExpr, zsExpr, rcExpr, ewExpr, List.foldr, SProp'.holds] at htop ⊢
     tauto
   have hc : 0 < v "cm" :=
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "cm")) hf.1
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "cm")) hf.1
   have hcb : v "cm" ≤ v "bits" :=
     le_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "cm"))
       (valN_var _ _ _ _ _ (hv "bits")) hf.2.1

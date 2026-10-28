@@ -48,9 +48,9 @@ theorem word_layout : v "m" ≤ v "W1" * v "w1" ∧ v "mx" + v "my" = v "m" ∧ 
     simp only [SProp'.holds] at htop ⊢
     tauto
   have V (s : String) := valN_var gDefs FL c s (v s) (hv s)
-  exact ⟨le_of_holds _ _ _ _ _ _ _ (V "m") (valN_mul _ _ _ _ _ _ _ (V "W1") (V "w1")) hf.1,
-    eq_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (V "mx") (V "my")) (V "m") hf.2.1,
-    le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "mx") hf.2.2⟩
+  exact ⟨le_of_holds _ _ _ _ _ _ _ (V "m") (evalF_mul_nat _ _ _ _ _ _ _ (V "W1") (V "w1")) hf.1,
+    eq_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (V "mx") (V "my")) (V "m") hf.2.1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "mx") hf.2.2⟩
 
 /-- There is at least one window. -/
 theorem windows_pos : 0 < v "W1" := by
@@ -102,7 +102,7 @@ theorem residueValue_eq_wordX (hFL : 2 * v "P" + v "W1" + v "w1" + 14 ≤ FL) (i
   have h1 := HoareDlogAdmission.resAt_product_of_top i F c v y hv T hT hi htop
   have h2 := HoarePrimeResidueValue.resAt_app_value i F c (.lit i) (.lit y) (v "P") (v "mx")
     (v "D") (v "w1") (v "W1") y T hT hp1 (hv "P") (hv "mx") (hv "D") (hv "w1") (hv "W1")
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
   rw [residueValue_of_lt T _ _ _ _ i y hp1]
   unfold wordX winWord
   exact_mod_cast h2.symm.trans h1

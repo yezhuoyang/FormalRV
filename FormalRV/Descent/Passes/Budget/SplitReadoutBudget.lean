@@ -24,7 +24,6 @@ namespace FormalRV.Descent.Passes
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
-open FormalRV.QParamSpec.BasisRail (toN_cast)
 
 /-- The depth-weighted budget of the split readout: the `nF` full windows of `wE` bits, then the
 last window's `nE − nF·wE` bits; bit `i` of window `m` and the `k`-th earlier bit of its register,
@@ -125,14 +124,14 @@ theorem splitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nF wE L nA : Nat)
   unfold splitBound splitWeight
   rw [evalF_add_any, Complex.add_re, add_comm]
   congr 1
-  · rw [evalF_sum_re, evalF_var_any, hnf, toN_cast]
+  · rw [evalF_sum_re, evalF_var_any, hnf, toN_natCast]
     refine congrArg List.sum (List.map_congr_left fun m _ ↦ ?_)
     set cm := c.withVar "rv_m" ((m : ℕ) : ℂ)
     have lm : ∀ s x, s ≠ "rv_m" → c.lookupVar s = x → cm.lookupVar s = x := by
       intro s x h1 h
       simp only [cm, lookupVar_withVar]
       rw [if_neg (Ne.symm h1), h]
-    rw [evalF_sum_re, evalF_var_any, lm _ _ (by decide) hwe, toN_cast]
+    rw [evalF_sum_re, evalF_var_any, lm _ _ (by decide) hwe, toN_natCast]
     refine congrArg List.sum (List.map_congr_left fun i _ ↦ ?_)
     set ci := cm.withVar "rv_i" ((i : ℕ) : ℂ)
     have li : ∀ s x, s ≠ "rv_i" → cm.lookupVar s = x → ci.lookupVar s = x := by
@@ -149,19 +148,19 @@ theorem splitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nF wE L nA : Nat)
               (by simp [cm, lookupVar_withVar])])
             (by rw [evalF_var_any, li _ _ (by decide) (lm _ _ (by decide) hwe)])))
         (by rw [evalF_var_any, li _ _ (by decide) (lm _ _ (by decide) hna)])
-    rw [evalF_sum_re, hmod, toN_cast]
+    rw [evalF_sum_re, hmod, toN_natCast]
     refine congrArg List.sum (List.map_congr_left fun k _ ↦ ?_)
     set ck := ci.withVar "rv_d" ((k : ℕ) : ℂ)
     have hidx : SExpr.evalF de fuel ck (.add (.var "rv_d") (.lit 2)) = ((k + 2 : ℕ) : ℂ) :=
       evalF_add_nat _ _ _ _ _ _ _ (by rw [evalF_var_any]; simp [ck, lookupVar_withVar])
         (by rw [evalF_lit_any])
-    rw [evalF_idx_any, hidx, toN_cast, lookupArr_withVar, lookupArr_withVar, lookupArr_withVar]
+    rw [evalF_idx_any, hidx, toN_natCast, lookupArr_withVar, lookupArr_withVar, lookupArr_withVar]
   · have hfw : SExpr.evalF de fuel c (.mul (.var "numFullExp") (.var "wExp")) =
         ((nF * wE : ℕ) : ℂ) :=
       evalF_mul_nat _ _ _ _ _ _ _ (by rw [evalF_var_any, hnf]) (by rw [evalF_var_any, hwe])
     have hnE : SExpr.evalF de fuel c (.add (.var "ehL") (.var "nA")) = ((L + nA : ℕ) : ℂ) :=
       evalF_add_nat _ _ _ _ _ _ _ (by rw [evalF_var_any, hL]) (by rw [evalF_var_any, hna])
-    rw [evalF_sum_re, evalF_sub_nat _ _ _ _ _ _ _ hfit hnE hfw, toN_cast]
+    rw [evalF_sum_re, evalF_sub_nat _ _ _ _ _ _ _ hfit hnE hfw, toN_natCast]
     refine congrArg List.sum (List.map_congr_left fun i _ ↦ ?_)
     set ci := c.withVar "rv_i" ((i : ℕ) : ℂ)
     have li : ∀ s x, s ≠ "rv_i" → c.lookupVar s = x → ci.lookupVar s = x := by
@@ -177,13 +176,13 @@ theorem splitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nF wE L nA : Nat)
             (by rw [evalF_var_any, li _ _ (by decide) hwe]))
           (by rw [evalF_var_any]; simp [ci, lookupVar_withVar]))
         (by rw [evalF_var_any, li _ _ (by decide) hna]), Nat.add_comm]
-    rw [evalF_sum_re, hmod, toN_cast]
+    rw [evalF_sum_re, hmod, toN_natCast]
     refine congrArg List.sum (List.map_congr_left fun k _ ↦ ?_)
     set ck := ci.withVar "rv_d" ((k : ℕ) : ℂ)
     have hidx : SExpr.evalF de fuel ck (.add (.var "rv_d") (.lit 2)) = ((k + 2 : ℕ) : ℂ) :=
       evalF_add_nat _ _ _ _ _ _ _ (by rw [evalF_var_any]; simp [ck, lookupVar_withVar])
         (by rw [evalF_lit_any])
-    rw [evalF_idx_any, hidx, toN_cast, lookupArr_withVar, lookupArr_withVar]
+    rw [evalF_idx_any, hidx, toN_natCast, lookupArr_withVar, lookupArr_withVar]
 
 /-- **The printed split budget is at least the depth-weighted budget**, when every
 `synthEps[k]` is at least `w k`. -/

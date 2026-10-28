@@ -233,7 +233,7 @@ theorem gidneyFirst_block (F dim : Nat) (c : Ctx) (hdim : c.lookupVar "dim" = (d
     have hba : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "base" = (off : ℂ) :=
       base_value c off
     have hd : off + 5 ≤ dim := le_of_holds _ _ _ _ _ _ dim
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ hda) hr
     exact GEWordContract.gate_pairAction dim (shiftGate off firstGate)
       (shift_wellTyped off dim 5 firstGate hd (first_geometry 5 le_rfl).1)
@@ -265,9 +265,9 @@ theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (
         base_value c off
       have hia : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "i" = (i : ℂ) := hci
       have hd : off + 3*i + 5 ≤ dim := le_of_holds _ _ _ _ _ _ dim
-        (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
-          (valN_mul _ _ _ _ _ 3 i (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hia)))
-          (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hda) hr.2
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
+          (evalF_mul_nat _ _ _ _ _ 3 i (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hia)))
+          (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hda) hr.2
       exact GEWordContract.gate_pairAction dim (shiftGate off (interiorGate i))
         (shift_wellTyped off dim (3*i+5) _ (by omega)
           (interior_geometry (3*i+5) i hi le_rfl).1)
@@ -275,7 +275,7 @@ theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (
   · apply GEWordContract.block_of_not_req _ gDefs _ dim _ _ rfl
     intro a hr
     have hia : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "i" = (i : ℂ) := hci
-    exact hi (le_of_holds _ _ _ _ _ 1 i (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hia) hr.1)
+    exact hi (le_of_holds _ _ _ _ _ 1 i (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hia) hr.1)
 
 /-- `finalCxCascade`'s placed row, from its own gates shifted by the placement. -/
 theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (n : ℂ))
@@ -303,9 +303,9 @@ theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (
         base_value c off
       have hna : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "n" = (n : ℂ) := hcn
       have hd : off + 3*n - 1 ≤ dim := le_of_holds _ _ _ _ _ _ dim
-        (valN_sub _ _ _ _ _ _ 1 (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
-          (valN_mul _ _ _ _ _ 3 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna)))
-          (valN_lit _ _ _ _) (by omega)) (valN_var _ _ _ _ _ hda) hr.2
+        (valN_sub _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
+          (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna)))
+          (evalF_lit_any _ _ _ _) (by omega)) (valN_var _ _ _ _ _ hda) hr.2
       exact GEWordContract.gate_pairAction dim (shiftGate off (cascadeGate n))
         (shift_wellTyped off dim (3*n-1) _ (by omega)
           (cascade_geometry (3*n-1) n hn le_rfl).1)
@@ -313,7 +313,7 @@ theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (
   · apply GEWordContract.block_of_not_req _ gDefs _ dim _ _ rfl
     intro a hr
     have hna : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "n" = (n : ℂ) := hcn
-    exact hn (le_of_holds _ _ _ _ _ 1 n (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna) hr.1)
+    exact hn (le_of_holds _ _ _ _ _ 1 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna) hr.1)
 
 /-! ### `gidneyForwardProp`, from its callees' rows -/
 
@@ -352,7 +352,7 @@ theorem gidneyFirst_pairs (F dim off : Nat) (c : Ctx) (C : BaseCom dim) (hd : of
       exact placed_value (F+7) _ a off z "vFirst" [] (vFwdNat 0) (base_value c off)
         (ma_vFirst_value F _ _ _ (shr_value _ _ a off z (base_value c off))))
     (fun a ↦ holds_le _ _ _ _ _ _ dim
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value c off)) (valN_lit _ _ _ _))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value c off)) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ (dim_value c off dim hdim)) hd) hrow
 
 theorem gidneyInterior_pairs (F dim off k : Nat) (c : Ctx) (C : BaseCom dim) (hk : 1 ≤ k)
@@ -373,10 +373,10 @@ theorem gidneyInterior_pairs (F dim off k : Nat) (c : Ctx) (C : BaseCom dim) (hk
       exact placed_value (F+8) _ a off z "vInt" [.var "i"] (vIntNat k) (base_value c off)
         (ma_vInt_value F _ _ _ k _ (var_value _ _ _ a z "i" k (by decide) hci')
           (shr_value _ _ a off z (base_value c off)) hk))
-    (fun a ↦ ⟨holds_le _ _ _ _ _ 1 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hci') hk,
-      holds_le _ _ _ _ _ _ dim (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_var _ _ _ _ _ (base_value c off)) (valN_mul _ _ _ _ _ 3 k (valN_lit _ _ _ _)
-          (valN_var _ _ _ _ _ hci'))) (valN_lit _ _ _ _))
+    (fun a ↦ ⟨holds_le _ _ _ _ _ 1 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hci') hk,
+      holds_le _ _ _ _ _ _ dim (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (valN_var _ _ _ _ _ (base_value c off)) (evalF_mul_nat _ _ _ _ _ 3 k (evalF_lit_any _ _ _ _)
+          (valN_var _ _ _ _ _ hci'))) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ (dim_value c off dim hdim)) hd⟩) hrow
 
 /-- `gidneyForwardProp`'s placed row, at one placement, from its callees' placed rows: the
@@ -408,7 +408,7 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
         (base_value c off)
         (ma_vFwd_value _ (m-1) F _ _ _
           (fun f ↦ valN_sub _ _ _ _ _ m 1 (var_value _ f _ a z "nSeg" m (by decide) hcm)
-            (valN_lit _ _ _ _) hm1)
+            (evalF_lit_any _ _ _ _) hm1)
           (fun f ↦ shr_value f _ a off z (base_value c off)))
     · intro a _
       have hcells : ∀ k, k < m → PairAction (cell k) (fun z ↦ z)
@@ -463,10 +463,10 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
       base_value c off
     have hma : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "nSeg" = (m : ℂ) := hcm
     apply hm
-    exact ⟨le_of_holds _ _ _ _ _ 1 m (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hma) hr.1,
-      le_of_holds _ _ _ _ _ _ dim (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_var _ _ _ _ _ hba) (valN_mul _ _ _ _ _ 3 m (valN_lit _ _ _ _)
-          (valN_var _ _ _ _ _ hma))) (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hda) hr.2⟩
+    exact ⟨le_of_holds _ _ _ _ _ 1 m (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hma) hr.1,
+      le_of_holds _ _ _ _ _ _ dim (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (valN_var _ _ _ _ _ hba) (evalF_mul_nat _ _ _ _ _ 3 m (evalF_lit_any _ _ _ _)
+          (valN_var _ _ _ _ _ hma))) (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hda) hr.2⟩
 
 theorem prop_cells (dim : Nat) (k : Nat) : gateCom dim (propCellGate k) = fpCell dim 0 k := by
   cases k <;> simp [propCellGate, firstGate, interiorGate, gateCom, fpCell]

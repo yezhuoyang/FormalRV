@@ -324,9 +324,7 @@ def pprPre : Writer := pprAddrW.tensor (Writer.ketE pprWordE pprPPBand)
 def pprPost : Writer := pprAddrW.tensor (Writer.ketConst false pprPPBand)
 
 open FormalRV.QParamSpec.BasisRail (pureOf)
-open FormalRV.QParamSpec.BasisRail (valN_var valN_lit valN_add valN_mul valN_pow valN_sub valN_toN
-  valN_sum writer_proj_support writerCells strideWires wires_range_q
-  writeBits_stride_at writeBits_stride_off)
+open FormalRV.QParamSpec.BasisRail (valN_var valN_pow valN_sub valN_toN valN_sum writer_proj_support writerCells strideWires wires_range_q writeBits_stride_at writeBits_stride_off)
 open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct relAct_clears_pp update_read_eq writerCells_rangeAt_mem writerCells_rangeConst_mem notMem_strideWires)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support bandMix_conjT)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
@@ -338,17 +336,17 @@ theorem ppr_word_value (F : Nat) (cx : Ctx) (k a : Nat)
     SExpr.evalF geDefs (F + 2) cx pprWordE = ((ppWordN a k : Nat) : ℂ) := by
   have hkv : SExpr.evalF geDefs (F + 2) cx ((SExpr.lit 2).pow (SExpr.var "k"))
       = ((2 ^ k : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hkl)
+    valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hkl)
   rw [pprWordE]
   refine (valN_sum geDefs (F + 2) cx "S" _ _ (2 ^ k)
     (fun S => ppProd a S k * 2 ^ S) hkv ?_).trans rfl
   intro S _
-  refine valN_mul geDefs (F + 2) _ _ _ (ppProd a S k) (2 ^ S) ?_ ?_
+  refine evalF_mul_nat geDefs (F + 2) _ _ _ (ppProd a S k) (2 ^ S) ?_ ?_
   · refine ge_ppSpec_value F (cx.withVar "S" ((S : Nat) : ℂ)) k a S ?_ ?_ ?_
     · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hkl)
     · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hal)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-  · exact valN_pow _ _ _ _ _ 2 S (valN_lit _ _ _ _)
+  · exact valN_pow _ _ _ _ _ 2 S (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
 
 /-- `relAct_clears_pp` WITHOUT its `0 < a` hypothesis.  At `a = 0` the pp band is the single wire

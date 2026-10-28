@@ -65,10 +65,10 @@ private theorem scalar_conditions_of_top (F : Nat) (c : Ctx) (v : String → Nat
   have hcl : v "cl" ≤ v "D" := le_of_holds _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ (hv "cl")) (valN_var _ _ _ _ _ (hv "D")) hf.1
   exact ⟨hcl, le_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m"))
-    (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W1"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W1"))
       (valN_var _ _ _ _ _ (hv "w1"))) hf.2.1,
     lt_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m"))
-      (valN_pow _ _ _ _ _ 2 (v "D" - v "cl") (valN_lit _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 (v "D" - v "cl") (evalF_lit_any _ _ _ _)
         (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "D"))
           (valN_var _ _ _ _ _ (hv "cl")) hcl)) hf.2.2⟩
 
@@ -82,12 +82,12 @@ private theorem window_count_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     unfold gTopReq at htop
     simp only [SProp'.holds] at htop ⊢
     tauto
-  have hw : 2 ≤ v "w1" := le_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  have hw : 2 ≤ v "w1" := le_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hv "w1")) hf.2
   exact windows_le_bits _ _ _ (by omega)
     (lt_of_holds _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W1")) (valN_var _ _ _ _ _ (hv "w1")))
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m")) (valN_var _ _ _ _ _ (hv "w1")))
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "W1")) (valN_var _ _ _ _ _ (hv "w1")))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m")) (valN_var _ _ _ _ _ (hv "w1")))
       hf.1)
 
 /-- **`1 < modN` follows from the parsed top `requires`**: at `modN ≤ 1` the source's
@@ -114,9 +114,9 @@ theorem modN_gt_one_of_top (F : Nat) (c : Ctx) (v : String → Nat)
       (valN_var _ _ _ _ _ (hv "modN")) hle, Nat.cast_zero]
   have heq := eq_of_holds _ _ _ _ _ _ _
     (valN_mod gDefs (F + 1) c _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ vr (valN_var _ _ _ _ _ (hv "baseH")))
+      (evalF_mul_nat _ _ _ _ _ _ _ vr (valN_var _ _ _ _ _ (hv "baseH")))
       (valN_var _ _ _ _ _ (hv "modN")) hpos)
-    (valN_lit _ _ _ _) hs
+    (evalF_lit_any _ _ _ _) hs
   rw [Nat.zero_mul, Nat.zero_mod] at heq
   exact absurd heq (by decide)
 
@@ -135,10 +135,10 @@ theorem tail_clause_holds (F : Nat) (c : Ctx) (v : String → Nat)
     (v "P") (v "mx") (v "D") (v "w1") (v "W1") y T hT
     (vc "P" (by decide)) (vc "mx" (by decide)) (vc "D" (by decide))
     (vc "w1" (by decide)) (vc "W1" (by decide))
-    (valN_add _ _ _ _ _ _ 1 (valN_var _ _ _ _ _ (vc "P" (by decide)))
-      (valN_lit _ _ _ _)) (vy _)
+    (evalF_add_nat _ _ _ _ _ _ 1 (valN_var _ _ _ _ _ (vc "P" (by decide)))
+      (evalF_lit_any _ _ _ _)) (vy _)
   exact holds_eq _ _ _ _ _ 0 0 (by simpa only [Nat.cast_zero] using he)
-    (valN_lit _ _ _ _) rfl
+    (evalF_lit_any _ _ _ _) rfl
 
 /-- Both full discrete-log handoffs follow from the canonical top requires. -/
 theorem dlog_clauses_of_top (F : Nat) (c : Ctx) (v : String → Nat)
@@ -181,14 +181,14 @@ theorem dlog_clauses_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (vc "P" (by decide) (by decide)) (vc "mx" (by decide) (by decide))
     (vc "D" (by decide) (by decide)) (vc "w1" (by decide) (by decide))
     (vc "W1" (by decide) (by decide))
-    (valN_add _ _ _ _ _ _ 1 (vi _) (valN_lit _ _ _ _)) (vy _)
+    (evalF_add_nat _ _ _ _ _ _ 1 (vi _) (evalF_lit_any _ _ _ _)) (vy _)
   rw [hdepth, previous_succ] at he
   have hp : 1 < T.pr i := by have := hpv.1; omega
   have vp := pAt_app_value (F + 2 * (v "P" + 1) + v "W1" + v "w1" + 8)
     cc (.var "i") i (vi _) T.pr hT.1
-  have vb := valN_mul gDefs SF cc _ _ (T.pr i - 1) (2 ^ (v "D" - v "cl"))
-    (valN_sub _ _ _ _ _ _ 1 vp (valN_lit _ _ _ _) (by omega))
-    (valN_pow _ _ _ _ _ 2 (v "D" - v "cl") (valN_lit _ _ _ _)
+  have vb := evalF_mul_nat gDefs SF cc _ _ (T.pr i - 1) (2 ^ (v "D" - v "cl"))
+    (valN_sub _ _ _ _ _ _ 1 vp (evalF_lit_any _ _ _ _) (by omega))
+    (valN_pow _ _ _ _ _ 2 (v "D" - v "cl") (evalF_lit_any _ _ _ _)
       (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (vc "D" (by decide) (by decide)))
         (valN_var _ _ _ _ _ (vc "cl" (by decide) (by decide))) hs.1))
   exact holds_lt _ _ _ _ _ _ _ he vb
@@ -259,7 +259,7 @@ theorem resAt_product_of_top (i F : Nat) (c : Ctx) (v : String → Nat) (y : Nat
   rw [HoarePrimeResidueValue.resAt_app_value i F c _ _ (v "P") (v "mx")
     (v "D") (v "w1") (v "W1") y T hT (by have := hp.1; omega)
     (hv "P") (hv "mx") (hv "D") (hv "w1") (hv "W1")
-    (valN_lit _ _ _ _) (valN_lit _ _ _ _)]
+    (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)]
   rw [residue_product T (v "W1") (v "w1") y (v "P") i (v "D") (v "cl") (v "baseG") (v "baseH")
     (v "modN") (v "mx") (v "m") (lt_of_le_of_lt hW hs.2.2) hs.1 hp.2.1 hi
     (by have := hp.1; omega) (ht i hi)]

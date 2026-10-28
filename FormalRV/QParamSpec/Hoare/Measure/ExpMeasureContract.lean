@@ -77,10 +77,10 @@ theorem wordBandCells_support (dim base n e : Nat) (ρ : DensityMat dim)
   let b : Band := .range .q (.lit base) (.lit (base + n))
   have hw : Band.wires [] 0 (default : Ctx) b = strideWires base 1 n := by
     rw [wires_range_q [] 0 default _ _ base (base + n)
-      (valN_lit _ _ _ _) (valN_lit _ _ _ _), Nat.add_sub_cancel_left]
+      (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _), Nat.add_sub_cancel_left]
   have hc : writerCells [] 0 (default : Ctx) (.ketE (.lit e) b) =
       wordBandCells base n e := by
-    rw [cellsEq_ketE_stride _ _ _ _ _ _ _ _ _ hw (valN_toN (valN_lit [] 0 default e))]
+    rw [cellsEq_ketE_stride _ _ _ _ _ _ _ _ _ hw (valN_toN (evalF_lit_any [] 0 default e))]
     simp only [wordBandCells, Nat.one_mul]
   have hs := (satisfiesWriter_iff_satCells [] 0 (default : Ctx) dim
     (.ketE (.lit e) b) rfl ρ).mpr (hc.symm ▸ hρ)
@@ -88,7 +88,7 @@ theorem wordBandCells_support (dim base n e : Nat) (ρ : DensityMat dim)
     (Nat.testBit (toN (SExpr.evalF [] 0 default (.lit e))))) * ρ *
     (bandProj dim (Band.wires [] 0 default b)
       (Nat.testBit (toN (SExpr.evalF [] 0 default (.lit e))))).conjTranspose = ρ at hs
-  rw [hw, valN_toN (valN_lit [] 0 default e)] at hs
+  rw [hw, valN_toN (evalF_lit_any [] 0 default e)] at hs
   have hi := bandProj_stride_mul_self dim base n e
   have hleft : bandProj dim (strideWires base 1 n) (Nat.testBit e) * ρ = ρ := by
     calc

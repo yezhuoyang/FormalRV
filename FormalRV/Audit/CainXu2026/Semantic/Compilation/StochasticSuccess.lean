@@ -135,7 +135,7 @@ theorem success_probability_printed
       Option.some.injEq] at hw
     subst hw
     rw [hcw, evalF_add_nat _ _ _ _ _ (v "ctrlWire") 1 (by rw [evalF_var_any, hv])
-      (by rw [evalF_lit_any]), FormalRV.QParamSpec.BasisRail.toN_cast]
+      (by rw [evalF_lit_any]), toN_natCast]
   have htop := (FormalRV.Audit.CainXu2026.CxTop.top_req_iff (F + 6) c).mp hreq'
   have hd := outcomes_on_data F c v D hv hbase htop hdata
   obtain ⟨hde, -, -, hfo⟩ := noise_fresh

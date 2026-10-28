@@ -622,7 +622,7 @@ theorem cliffL1_app_value (F : Nat) (c : Ctx) (WE wE mE DE TE : SExpr)
   refine Eq.trans (evalF_app_sum_nat gDefs (F + 4) c "cliffL1" "cliffL1" _ d "j" _ _
     W1v (fun j => (l1Trip w1v mv Dv tv tb j).cliff) hfind hbody ?_ ?_) rfl
   · rw [← hc1, evalF_var_any, hW1]
-    exact toN_of_natCast _
+    exact toN_natCast _
   · intro i hi
     have hlt : i * w1v ≤ mv := l1_trip_lt W1v w1v mv i hm2 hi
     have hc2eq : (calleeCtx gDefs (F + 4) c d [WE, wE, mE, DE, TE]).withVar "j" ((i : ℕ) : ℂ)
@@ -663,7 +663,7 @@ theorem cliffL1_app_value (F : Nat) (c : Ctx) (WE wE mE DE TE : SExpr)
               (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2'])
               (evalF_add_nat gDefs (F + 3) _ _ _ tv (i * 2 ^ w1v) (by rw [evalF_var_any, ht2])
                 (evalF_mul_nat gDefs (F + 3) _ _ _ i (2 ^ w1v) (by rw [evalF_var_any, hj2])
-                  (evalF_pow_nat gDefs (F + 3) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
+                  (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
                     (by rw [evalF_var_any, hw2]))))))
           (cliffAdd_app_value (F + 3) _ _ Dv (by rw [evalF_var_any, hD2']) (by omega)))
         (evalF_mul_nat gDefs (F + 4) _ _ _ 2 Dv (evalF_lit_any _ _ _ _)
@@ -672,7 +672,7 @@ theorem cliffL1_app_value (F : Nat) (c : Ctx) (WE wE mE DE TE : SExpr)
           (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2'])
           (evalF_add_nat gDefs (F + 3) _ _ _ tv (i * 2 ^ w1v) (by rw [evalF_var_any, ht2])
             (evalF_mul_nat gDefs (F + 3) _ _ _ i (2 ^ w1v) (by rw [evalF_var_any, hj2])
-              (evalF_pow_nat gDefs (F + 3) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
+              (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
                 (by rw [evalF_var_any, hw2])))))]
     congr 1
 
@@ -810,7 +810,7 @@ theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv :
       = ((∑ j ∈ Finset.range W1v, (tailTrip w1v mv Dv tbar j).cliff : ℕ) : ℂ) := by
     rw [evalF_sum_nat gDefs (F + 5) c1 "j" _ _ W1v
         (fun j => (tailTrip w1v mv Dv tbar j).cliff) ?hbd ?hbo, sum_map_range_eq_finset_sum]
-    case hbd => rw [evalF_var_any, hW1]; exact toN_of_natCast _
+    case hbd => rw [evalF_var_any, hW1]; exact toN_natCast _
     case hbo =>
       intro i hi
       have hlt : i * w1v ≤ mv := l1_trip_lt W1v w1v mv i hm2 hi

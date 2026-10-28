@@ -896,7 +896,7 @@ theorem pfPreE_value {T : Nat → Nat} (harrT : ∀ j, cc.lookupArr "T" j = ((T 
   have hT : SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 5) cc
       (.idx "T" ((SExpr.var "tOff").add (.app "getReg" [.var "z", .var "addrBase", .var "w"]))) =
       ((T (tv + getRegN z ab w) : Nat) : ℂ) := by
-    rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "tOff" tv) _)
+    rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "tOff" tv) _)
       (getReg_value _ GEFullStatePilot.new_getReg_lookup (F + 2 * W + 4) cc _ _ _ z ab w
         (v _ _ hz _) (v _ _ (h.get "addrBase" ab) _) (v _ _ (h.get "w" w) _)))]
     exact harrT _
@@ -906,12 +906,12 @@ theorem pfPreE_value {T : Nat → Nat} (harrT : ∀ j, cc.lookupArr "T" j = ((T 
         (2 ^ (w - w / 2)) 0
         (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 2) cc _ _ _ _ z pl
           (2 ^ (w / 2)) 0 (v _ _ hz _) (v _ _ (h.get "ppLow" pl) _)
-          (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfLo_new (F + 2 * W + 1) cc (h.get "w" w)))
-          (valN_lit _ _ _ _))
+          (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfLo_new (F + 2 * W + 1) cc (h.get "w" w)))
+          (evalF_lit_any _ _ _ _))
         (v _ _ (h.get "ppHigh" ph) _)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfHi_new (F + 2 * W + 2) cc (h.get "w" w)))
-        (valN_lit _ _ _ _))
-      (v _ _ (h.get "cb" cb) _) (v _ _ (h.get "W" W) _) (valN_lit _ _ _ _)) (by omega))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfHi_new (F + 2 * W + 2) cc (h.get "w" w)))
+        (evalF_lit_any _ _ _ _))
+      (v _ _ (h.get "cb" cb) _) (v _ _ (h.get "W" W) _) (evalF_lit_any _ _ _ _)) (by omega))
     (v _ _ (h.get "posBase" pb) _) (v _ _ (h.get "posStride" ps) _)
     (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _) (fcast hT (by omega)))
     (by omega)
@@ -929,18 +929,18 @@ theorem pfQE_value :
       (2 ^ (w - w / 2)) _
       (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ z pl
         (2 ^ (w / 2)) _ (v _ _ hz _) (v _ _ (h.get "ppLow" pl) _)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (hLo (F + 2 * W + 2)))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (hLo (F + 2 * W + 2)))
         (ppWord_value (F + 2 * W) cc _ _ _ _ (hLo (F + 2 * W + 1))
           (getReg_value _ GEFullStatePilot.new_getReg_lookup (F + 2 * W + 1) cc _ _ _ z ab _
             (v _ _ hz _) (v _ _ (h.get "addrBase" ab) _) (hLo (F + 2 * W)))))
       (v _ _ (h.get "ppHigh" ph) _)
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (hHi (F + 2 * W + 3)))
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (hHi (F + 2 * W + 3)))
       (ppWord_value (F + 2 * W + 1) cc _ _ _ _ (hHi (F + 2 * W + 2))
         (getReg_value _ GEFullStatePilot.new_getReg_lookup (F + 2 * W + 2) cc _ _ _ z _ _
-          (v _ _ hz _) (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "addrBase" ab) _)
+          (v _ _ hz _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "addrBase" ab) _)
             (hLo (F + 2 * W + 1))) (hHi (F + 2 * W + 1))))) (by omega))
     (v _ _ (h.get "posBase" pb) _) (v _ _ (h.get "posStride" ps) _)
-    (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _) (valN_lit _ _ _ _))
+    (v _ _ (h.get "segLen" sl) _) (v _ _ (h.get "segStride" ss) _) (evalF_lit_any _ _ _ _))
     (by omega)
 
 end Values
@@ -977,8 +977,8 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var GEFullStatePilot.newDefs fu c' s x hs
-  have hsl := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) h3
-  have hw1 := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ _ (hc.get "w" w) _) h2
+  have hsl := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) h3
+  have hw1 := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _) h2
   have hW : toN (SExpr.evalF GEFullStatePilot.newDefs (F + 4) c (.var "W")) = W :=
     valN_toN (v _ _ _ (hc.get "W" W) _)
   have pw : ∀ (c' : Ctx) (m : String) (i : Nat),
@@ -1000,19 +1000,19 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
   have pL : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
       SExpr.evalF GEFullStatePilot.newDefs (F + 4) c'
         ((SExpr.lit 2).pow (.app "halfLo" [.var "w"])) = ((2 ^ (w / 2) : Nat) : ℂ) :=
-    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfLo_new (F + 3) c' (hc'.get "w" w))
+    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfLo_new (F + 3) c' (hc'.get "w" w))
   have pH : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
       SExpr.evalF GEFullStatePilot.newDefs (F + 4) c'
         ((SExpr.lit 2).pow (.app "halfHi" [.var "w"])) = ((2 ^ (w - w / 2) : Nat) : ℂ) :=
-    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (halfHi_new (F + 3) c' (hc'.get "w" w))
+    fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (halfHi_new (F + 3) c' (hc'.get "w" w))
   refine ⟨⟨by omega, ?_, ?_, ?_, ?_, ?_,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "addrBase" ab) _)
       (v _ _ _ (hc.get "w" w) _)) (v _ _ _ (hc.get "ppLow" pl) _) h10,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _) (pL c hc))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppLow" pl) _) (pL c hc))
       (v _ _ _ (hc.get "ppHigh" ph) _) h11,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _) (pH c hc))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "ppHigh" ph) _) (pH c hc))
       (v _ _ _ (hc.get "cb" cb) _) h13, ?_,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ _ (hc.get "cb" cb) _)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hc.get "cb" cb) _)
       (v _ _ _ (hc.get "W" W) _)) (v _ _ _ (hc.get "dim" dim) _) h15⟩,
     tbar_decode F c (hc.get "W" W) (readsAt_var (hc.get "w" w) (by decide) (by decide))
       (readsAt_var (hc.get "tOff" tv) (by decide) (by decide)) harrT harr h16, hsl, hw1⟩
@@ -1033,7 +1033,7 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h6 m (by rw [hW]; exact hm) S (by rw [valN_toN (pL _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppLow" pl) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm S hS
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcS := hb _ "S" hcm (by decide) (S : ℂ)
@@ -1041,7 +1041,7 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     have h := h7 m (by rw [hW]; exact hm) S (by rw [valN_toN (pH _ hcm)]; exact hS)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcS hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcS.get "ppHigh" ph) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm j hj
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     have hcj := hb _ "j" hcm (by decide) (j : ℂ)
@@ -1050,7 +1050,7 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     have h := h8 m (by rw [hW]; exact hm) j
       (by rw [valN_toN (v _ _ _ (hcm.get "w" w) _)]; exact hj)
     exact ne_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcj hmv)
-      (valN_add _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
+      (evalF_add_nat _ _ _ _ _ _ _ (v _ _ _ (hcj.get "addrBase" ab) _) (v _ _ _ (lookupVar_withVar_shadows _ _ _) _)) h
   · intro m hm
     have hcm := hb _ "u" hc (by decide) (m : ℂ)
     exact lt_of_holds _ _ _ _ _ _ _ (pw _ "u" m hcm (lookupVar_withVar_shadows _ _ _))
@@ -1235,7 +1235,7 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
         (fun g _ z ↦ pfPreE_value F _ (hx g z) (wordVar c g z) hsl harrT)
         (fun g _ z ↦ pfQE_value F _ (hx g z) (wordVar c g z) hsl)
         (fun g _ z ↦ valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
-        (fun g _ z ↦ valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
+        (fun g _ z ↦ evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
           (valN_var _ _ _ _ _ ((hx g z).get "W" W)))
         (fun _ _ ↦ hact)
     · exact block_of_not_req sPF GEFullStatePilot.newDefs (F + 2 * W + 6) dim c _ sPF_binders

@@ -23,7 +23,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 open Matrix
 open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq gDefs)
-open FormalRV.Audit.SemanticEnforcement (gTopPre gTop_binders gTop_assumes setAt_false_fold)
+open FormalRV.Audit.SemanticEnforcement (gTopPre gTop_binders gTop_assumes)
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability
   (zeros_record_fails_the_event evalF_one_eighth)
 
@@ -37,7 +37,7 @@ Every hypothesis of `trivial_program_fails_a_positive_outcomes_bound` is dischar
 |---|---|
 | `hBinders`, `hAssumes` | `gTop_binders`, `gTop_assumes` — `rfl` against the parse |
 | `hBasisWriter` | `rfl` — the `assumes` is `ketConst false` over the whole register |
-| `hAssumesIsAllZero` | `setAt_false_fold` — the shipped fold lemma |
+| `hAssumesIsAllZero` | `foldl_setAt_false_forall` — the shipped fold lemma |
 | `hEventRejectsAllZeroRecord` | `zeros_record_fails_the_event` — the event's `≠ 0` conjunct |
 | `hBoundIsPositive` | `evalF_one_eighth` — the bound really is `1/8` |
 
@@ -310,9 +310,9 @@ theorem trivial_program_fails_the_gidney2025_obligation
     (g25_record_band_fits_the_register F dim env hRequiresHolds) ?_ ?_ hRequiresHolds
     -- `gidney2025`'s `requires` is a CONJUNCTION, not an implication, so its guard is `.tt`.
     trivial
-  · -- the `assumes` prepares the all-|0> assignment (`setAt_false_fold`, shipped)
+  · -- the `assumes` prepares the all-|0> assignment (`foldl_setAt_false_forall`, shipped)
     funext w
-    exact setAt_false_fold _ (fun _ => false) (fun _ => rfl) w
+    exact foldl_setAt_false_forall _ (fun _ => false) (fun _ => rfl) w
   · -- the artifact's own event rejects the all-zero record, by its `≠ 0` conjunct
     exact zeros_record_fails_the_event gDefs (F + 2) _ _ (fun _ => rfl) Space.c
       (SExpr.var "cb") ((SExpr.var "cb").add (SExpr.var "mx")) (SExpr.lit 1)

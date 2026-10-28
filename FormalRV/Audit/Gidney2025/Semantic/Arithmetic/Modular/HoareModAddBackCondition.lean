@@ -30,8 +30,8 @@ theorem source_width : HoareModAddBackSource.row.qWidth = some declarationWidth 
 theorem width_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
     SExpr.evalF gDefs F c declarationWidth = ((3 * (v "bits" + 2) : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "bits")) (valN_lit _ _ _ _))
+  evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "bits")) (evalF_lit_any _ _ _ _))
 
 theorem endpoints (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -42,12 +42,12 @@ theorem endpoints (F : Nat) (c : Ctx) (v : String → Nat)
       toN (SExpr.evalF gDefs F c hi) = v "cb" + v "rOff" + 1 - c.recBase := by
   have hd := h.records_after
   have va (n : String) := valN_var gDefs F c n (v n) (hv n)
-  have vs := valN_add gDefs F c (.var "cb") (.var "rOff") _ _ (va "cb") (va "rOff")
+  have vs := evalF_add_nat gDefs F c (.var "cb") (.var "rOff") _ _ (va "cb") (va "rOff")
   rw [hr]
   refine ⟨by omega, ?_, ?_⟩
   · exact valN_toN (valN_sub _ _ _ _ _ _ _ vs (width_value F c v hv) (by omega))
   · exact valN_toN (valN_sub _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ vs (valN_lit _ _ _ _)) (width_value F c v hv) (by omega))
+      (evalF_add_nat _ _ _ _ _ _ _ vs (evalF_lit_any _ _ _ _)) (width_value F c v hv) (by omega))
 
 theorem conditionalPost_iff (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))

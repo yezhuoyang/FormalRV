@@ -50,7 +50,7 @@ theorem amplitudeOver_eval (Fu : Nat) (cc : Ctx) (v : String) (m zv : Nat)
     SExpr.evalF geDefs Fu cc (amplitudeOver v)
       = cc.lookupAmp "α" zv * (Real.sqrt 2 / 2 : ℂ) ^ m := by
   have hpow : SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow (.var v)) = ((2 ^ m : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 m (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+    valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
   have hre : (((2 ^ m : Nat) : ℂ)).re = (2 : ℝ) ^ m := by
     rw [Complex.natCast_re]; push_cast; ring
   have hsq : SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow (.var v)).sqrt
@@ -63,7 +63,7 @@ theorem amplitudeOver_eval (Fu : Nat) (cc : Ctx) (v : String) (m zv : Nat)
           = SExpr.evalF geDefs Fu cc (SExpr.lit 1)
             / SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow (.var v)).sqrt from by
         conv_lhs => rw [SExpr.evalF]]
-    rw [valN_lit, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
+    rw [evalF_lit_any, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
     norm_num
   have hamp : SExpr.evalF geDefs Fu cc (SExpr.amp "α" (.var "z"))
       = cc.lookupAmp "α" (toN (SExpr.evalF geDefs Fu cc (.var "z"))) := by

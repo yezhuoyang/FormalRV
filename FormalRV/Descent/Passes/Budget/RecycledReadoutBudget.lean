@@ -30,7 +30,6 @@ namespace FormalRV.Descent.Passes
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
-open FormalRV.QParamSpec.BasisRail (toN_cast)
 
 /-- The depth-weighted synthesis budget of the recycled-window readout: window `m`, bit `i`, and
 the `k`-th earlier bit of the register, a request of depth `k + 2`. -/
@@ -97,7 +96,7 @@ theorem recycledBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nM wE L nA : N
     (SExpr.evalF de fuel c recycledBound).re =
       recycledWeight (fun k ↦ (c.lookupArr "synthEps" k).re) nM wE (L + nA) nA := by
   unfold recycledBound recycledWeight
-  rw [evalF_sum_re, evalF_var_any, hnm, toN_cast]
+  rw [evalF_sum_re, evalF_var_any, hnm, toN_natCast]
   refine congrArg List.sum (List.map_congr_left fun m hm ↦ ?_)
   have hm : m < nM := List.mem_range.mp hm
   set cm := c.withVar "rv_m" ((m : ℕ) : ℂ)
@@ -125,7 +124,7 @@ theorem recycledBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nM wE L nA : N
       cases fuel <;> simp only [SExpr.evalF]
     rw [hi, hw, hsub, ← ite_lt_eq_min]
     simp only [cmpHolds, Complex.natCast_re, Nat.cast_lt, decide_eq_true_eq]
-    split <;> exact toN_cast _
+    split <;> exact toN_natCast _
   rw [evalF_sum_re, hite]
   refine congrArg List.sum (List.map_congr_left fun i _ ↦ ?_)
   set ci := cm.withVar "rv_i" ((i : ℕ) : ℂ)
@@ -143,13 +142,13 @@ theorem recycledBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nM wE L nA : N
             (by simp [cm, lookupVar_withVar])])
           (by rw [evalF_var_any, li _ _ (by decide) (lm _ _ (by decide) hwe)])))
       (by rw [evalF_var_any, li _ _ (by decide) (lm _ _ (by decide) hna)])
-  rw [evalF_sum_re, hmod, toN_cast]
+  rw [evalF_sum_re, hmod, toN_natCast]
   refine congrArg List.sum (List.map_congr_left fun k _ ↦ ?_)
   set ck := ci.withVar "rv_d" ((k : ℕ) : ℂ)
   have hidx : SExpr.evalF de fuel ck (.add (.var "rv_d") (.lit 2)) = ((k + 2 : ℕ) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (by rw [evalF_var_any]; simp [ck, lookupVar_withVar])
       (by rw [evalF_lit_any])
-  rw [evalF_idx_any, hidx, toN_cast, lookupArr_withVar, lookupArr_withVar, lookupArr_withVar]
+  rw [evalF_idx_any, hidx, toN_natCast, lookupArr_withVar, lookupArr_withVar, lookupArr_withVar]
 
 /-- **The printed recycled-window budget is at least the depth-weighted budget**, when every
 `synthEps[k]` is at least `w k` and no window starts past the last exponent bit. -/

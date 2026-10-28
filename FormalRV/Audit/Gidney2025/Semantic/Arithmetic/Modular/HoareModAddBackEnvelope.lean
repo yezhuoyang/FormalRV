@@ -71,7 +71,7 @@ theorem phase_value (F : Nat) (c : Ctx) (v : String → Nat)
   have he : SExpr.evalF gDefs (F + 1) c
       (.mul (.var "m") (.app "bit" [.var "b", .var "bits"])) =
         ((v "m" * wrap (v "bits") (v "b") : Nat) : ℂ) :=
-    valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m")) hb
+    evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "m")) hb
   rw [phase, evalF_pow_any, he, toI_natCast, evalF_neg_any, evalF_lit_any]
   simp only [Nat.cast_one, zpow_natCast]
 
@@ -81,7 +81,7 @@ theorem family_vector (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
       ∑ i ∈ indices (v "dim") (v "bits"), coeff post c v i • f_to_vec (v "dim")
         (basisOf gDefs (F + 1) (context c i) (writer post) (fun _ ↦ false)) := by
   rw [family, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
+    (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "dim")))]
   simp only [indices, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
@@ -90,15 +90,15 @@ theorem family_vector (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   have hw' : SExpr.evalF gDefs (F + 1) (c.withVar "z" (z : ℂ)) widthE =
       ((v "bits" + 1 : Nat) : ℂ) := HoareModAddSub.width_value _ _ _ hw
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "bits" + 1)
-    (valN_lit _ _ _ _) hw')]
+    (evalF_lit_any _ _ _ _) hw')]
   apply Finset.sum_congr rfl
   intro b _
   have hc := context_values c v (z, b) hv
   have hi : SExpr.evalF gDefs (F + 1) (context c (z, b)) ampIndex =
       (encode (v "dim") (z, b) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "z"))
-      (valN_mul _ _ _ _ _ _ _
-        (valN_pow _ _ _ _ _ 2 (v "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc "dim")))
+    evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc "z"))
+      (evalF_mul_nat _ _ _ _ _ _ _
+        (valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc "dim")))
         (valN_var _ _ _ _ _ (hc "b")))
   have ha : SExpr.evalF gDefs (F + 1) (context c (z, b)) (.amp "α" ampIndex) =
       amplitude c (v "dim") (z, b) := by

@@ -683,24 +683,24 @@ theorem width_value (f : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.look
   have hL : v "w1" / 2 < 2 ^ (v "w1" / 2) := Nat.lt_two_pow_self
   have hH : v "w1" - v "w1" / 2 < 2 ^ (v "w1" - v "w1" / 2) := Nat.lt_two_pow_self
   have hstride : SExpr.evalF gDefs f c HoareLoop1Contract.strideExpr = (recordStride v : ℂ) :=
-    valN_sub _ _ _ _ _ _ 2 (valN_add _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "w1") (valN_lit _ _ _ _) (vv "w1"))
+    valN_sub _ _ _ _ _ _ 2 (evalF_add_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _) (vv "w1"))
         (vv "w1") (by omega))
-      (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv "D"))) (valN_lit _ _ _ _) (by omega)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "D"))) (evalF_lit_any _ _ _ _) (by omega)
   have hrel : SExpr.evalF gDefs f c (((((SExpr.lit 2).pow ((SExpr.var "w1").fdiv (SExpr.lit 2))).add
       ((SExpr.lit 2).pow ((SExpr.var "w1").sub ((SExpr.var "w1").fdiv (SExpr.lit 2))))).sub
         (SExpr.var "w1")).sub (SExpr.lit 2)) = (relStride v : ℂ) := by
     have hd : SExpr.evalF gDefs f c ((SExpr.var "w1").fdiv (SExpr.lit 2)) = ((v "w1" / 2 : Nat) :
         ℂ) :=
-      valN_fdiv _ _ _ _ _ _ 2 (vv "w1") (valN_lit _ _ _ _) (by omega)
+      valN_fdiv _ _ _ _ _ _ 2 (vv "w1") (evalF_lit_any _ _ _ _) (by omega)
     exact valN_sub _ _ _ _ _ _ 2 (valN_sub _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hd)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hd)
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ _ _ (vv "w1") hd (Nat.div_le_self _ _)))) (vv "w1") (by omega))
-      (valN_lit _ _ _ _) (by omega)
-  have := valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (vv "cb") (valN_mul _ _ _ _ _ _ _ (vv "W1") hstride)) (vv "D"))
-    (valN_mul _ _ _ _ _ _ _ (vv "W1") hrel)
+      (evalF_lit_any _ _ _ _) (by omega)
+  have := evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+    (evalF_add_nat _ _ _ _ _ _ _ (vv "cb") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") hstride)) (vv "D"))
+    (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") hrel)
   unfold widthE tailWidth
   rw [this]
   congr 1
@@ -710,7 +710,7 @@ theorem layout_of_requires (f : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs f c tailReq.requires) : Layout v := by
   have vv (s : String) := valN_var gDefs f c s (v s) (hv s)
-  have lit (n : Nat) := valN_lit gDefs f c n
+  have lit (n : Nat) := evalF_lit_any gDefs f c n
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, _⟩ := hr
   have hD : 2 ≤ v "D" := le_of_holds _ _ _ _ _ _ _ (lit 2) (vv "D") h3
   have hd : SExpr.evalF gDefs f c ((SExpr.var "w1").fdiv (SExpr.lit 2)) = ((v "w1" / 2 : Nat) :
@@ -718,17 +718,17 @@ theorem layout_of_requires (f : Nat) (c : Ctx) (v : String → Nat)
     valN_fdiv _ _ _ _ _ _ 2 (vv "w1") (lit 2) (by omega)
   refine ⟨lt_of_holds _ _ _ _ _ _ _ (lit 0) hd h1, ?_, hD, lt_of_holds _ _ _ _ _ _ _ (lit 0) (vv
       "W1") h4,
-    le_of_holds _ _ _ _ _ _ _ (vv "m") (valN_mul _ _ _ _ _ _ _ (vv "W1") (vv "w1")) h5,
-    lt_of_holds _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (vv "W1") (vv "w1"))
-      (valN_add _ _ _ _ _ _ _ (vv "m") (vv "w1")) h6,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "expBase") (vv "m")) (vv "dlogBase") h7,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase")
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (vv "D"))) (vv "addrBase") h8,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "addrBase") (vv "w1")) (vv "ppBase") h9,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase")
+    le_of_holds _ _ _ _ _ _ _ (vv "m") (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") (vv "w1")) h5,
+    lt_of_holds _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1") (vv "w1"))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "m") (vv "w1")) h6,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "expBase") (vv "m")) (vv "dlogBase") h7,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase")
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (vv "D"))) (vv "addrBase") h8,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase") (vv "w1")) (vv "ppBase") h9,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
       (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w1"))) (vv "dim") h10,
     le_of_holds _ _ _ _ _ _ _ (width_value f c v hv hD) (vv "recTop") h11,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase")
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase")
       (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w1"))) (vv "top") h12,
     le_of_holds _ _ _ _ _ _ _ (vv "top") (vv "cb") h13,
     le_of_holds _ _ _ _ _ _ _ (vv "recTop") (vv "dim") h14,
@@ -765,16 +765,16 @@ theorem tail_table (F : Nat) (c : Ctx) (v : String → Nat)
     simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   have vo (f : Nat) : SExpr.evalF gDefs f cc tailOffset =
       ((v "P" * v "primeStride" + j * 2 ^ v "w1" : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ (vv f _ (by decide) (by decide)) (vv f _ (by decide) (by decide)))
-      (valN_mul _ _ _ _ _ _ _ (vj f)
-        (valN_pow _ _ _ _ _ 2 (v "w1") (valN_lit _ _ _ _) (vv f _ (by decide) (by decide))))
+    evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv f _ (by decide) (by decide)) (vv f _ (by decide) (by decide)))
+      (evalF_mul_nat _ _ _ _ _ _ _ (vj f)
+        (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _) (vv f _ (by decide) (by decide))))
   have hs' := hs j (by
     rw [valN_toN (valN_var _ _ _ _ _ (hv "W1"))]
     exact hj)
   have he := hs' addr (by
     rw [valN_toN (valN_pow gDefs (tailFuel F v) (c.withVar "j" (j : ℂ)) _ _ 2 (v "w1")
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (by
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
         simpa [Ctx.withVar, Ctx.lookupVar] using hv "w1")))]
     exact ha)
   simp only [SProp'.holds, CmpOp.rel] at he
@@ -856,18 +856,18 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
   have vv (s : String) (h1 : s ≠ "tOff") (h2 : s ≠ "i") :
       SExpr.evalF gDefs (tailFuel F v) c3 (.var s) = (v s : ℂ) :=
     valN_var gDefs _ c3 s (v s) (by rw [hv3 s, calleeValues_ne v s h1 h2])
-  have lit (n : Nat) := valN_lit gDefs (tailFuel F v) c3 n
+  have lit (n : Nat) := evalF_lit_any gDefs (tailFuel F v) c3 n
   have hw1 : v "w1" < 2 ^ v "w1" := Nat.lt_two_pow_self
   have hL : v "w1" / 2 < 2 ^ (v "w1" / 2) := Nat.lt_two_pow_self
   have hH : v "w1" - v "w1" / 2 < 2 ^ (v "w1" - v "w1" / 2) := Nat.lt_two_pow_self
   have hD := h.adder_width
   have hstride : SExpr.evalF gDefs (tailFuel F v) c3 HoareLoop1Contract.strideExpr
       = (recordStride v : ℂ) :=
-    valN_sub _ _ _ _ _ _ 2 (valN_add _ _ _ _ _ _ _
+    valN_sub _ _ _ _ _ _ 2 (evalF_add_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "w1") (lit 2) (vv "w1" (by decide) (by
           decide)))
         (vv "w1" (by decide) (by decide)) (by omega))
-      (valN_mul _ _ _ _ _ _ _ (lit 2) (vv "D" (by decide) (by decide)))) (lit 2) (by omega)
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 2) (vv "D" (by decide) (by decide)))) (lit 2) (by omega)
   have hwidth : v "W1" * recordStride v ≤ tailWidth v := by unfold tailWidth; omega
   unfold ResourceProof.gL1Req
   simp only [SProp'.holds]
@@ -875,33 +875,33 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
   · exact holds_lt _ _ _ _ _ _ _ (lit 0) (vv "w1" (by decide) (by decide))
       (by have := h.half_pos; omega)
   · exact holds_le _ _ _ _ _ _ _ (lit 2) (vv "D" (by decide) (by decide)) hD
-  · exact holds_le _ _ _ _ _ _ _ (vv "m" (by decide) (by decide)) (valN_mul _ _ _ _ _ _ _ (vv "W1"
+  · exact holds_le _ _ _ _ _ _ _ (vv "m" (by decide) (by decide)) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1"
       (by decide) (by decide)) (vv "w1" (by decide) (by decide))) h.covers
-  · exact holds_lt _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide)) (vv "w1"
+  · exact holds_lt _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide)) (vv "w1"
       (by decide) (by decide)))
-      (valN_add _ _ _ _ _ _ _ (vv "m" (by decide) (by decide)) (vv "w1" (by decide) (by decide)))
+      (evalF_add_nat _ _ _ _ _ _ _ (vv "m" (by decide) (by decide)) (vv "w1" (by decide) (by decide)))
           h.last_window
-  · exact holds_eq _ _ _ _ _ _ _ (vvs "tOff") (valN_add _ _ _ _ _ _ _
-      (valN_mul _ _ _ _ _ _ _ (vvs "i") (vv "primeStride" (by decide) (by decide))) (vv "offL1" (by
+  · exact holds_eq _ _ _ _ _ _ _ (vvs "tOff") (evalF_add_nat _ _ _ _ _ _ _
+      (evalF_mul_nat _ _ _ _ _ _ _ (vvs "i") (vv "primeStride" (by decide) (by decide))) (vv "offL1" (by
           decide) (by decide)))
       (by rw [calleeValues_tOff, calleeValues_i]; have := h.off_zero; omega)
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "expBase" (by decide) (by decide)) (vv
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "expBase" (by decide) (by decide)) (vv
       "m" (by decide) (by decide))) (vv "dlogBase" (by decide) (by decide))
       h.exp_dlog
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "dlogBase" (by decide) (by decide))
-      (valN_mul _ _ _ _ _ _ _ (lit 3) (vv "D" (by decide) (by decide)))) (vv "addrBase" (by decide)
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "dlogBase" (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ (lit 3) (vv "D" (by decide) (by decide)))) (vv "addrBase" (by decide)
           (by decide)) h.dlog_addr
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "addrBase" (by decide) (by decide)) (vv
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "addrBase" (by decide) (by decide)) (vv
       "w1" (by decide) (by decide))) (vv "ppBase" (by decide) (by decide))
       h.addr_pp
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase" (by decide) (by decide))
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase" (by decide) (by decide))
       (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w1" (by decide) (by decide)))) (vv "dim" (by decide) (by
           decide)) h.pp_dim
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "cb" (by decide) (by decide))
-      (valN_mul _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide)) hstride)) (vv "dim" (by decide) (by
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb" (by decide) (by decide))
+      (evalF_mul_nat _ _ _ _ _ _ _ (vv "W1" (by decide) (by decide)) hstride)) (vv "dim" (by decide) (by
           decide))
       (by have := h.records_fit; have := h.rec_dim; omega)
-  · exact holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (vv "ppBase" (by decide) (by decide))
+  · exact holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "ppBase" (by decide) (by decide))
       (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w1" (by decide) (by decide)))) (vv "cb" (by decide) (by
           decide))
       (by have := h.pp_top; have := h.top_cb; omega)
@@ -909,7 +909,7 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
     intro j hj addr ha
     rw [valN_toN (vv "W1" (by decide) (by decide))] at hj
     rw [valN_toN (valN_pow gDefs (tailFuel F v) (c3.withVar "j" (j : ℂ)) _ _ 2 (v "w1")
-      (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (by
+      (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (by
         simpa [Ctx.withVar, Ctx.lookupVar] using hv3 "w1")))] at ha
     let cc := (c3.withVar "j" (j : ℂ)).withVar "addr" (addr : ℂ)
     have hvars (s : String) (hsj : s ≠ "j") (hsa : s ≠ "addr") :
@@ -929,9 +929,9 @@ theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
       simp [cc, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
     have vo (f : Nat) : SExpr.evalF gDefs f cc HoareLoop1LookupAgreement.offset =
         ((v "P" * v "primeStride" + j * 2 ^ v "w1" : Nat) : ℂ) :=
-      valN_add _ _ _ _ _ _ _ (vt f)
-        (valN_mul _ _ _ _ _ _ _ (vj f)
-          (valN_pow _ _ _ _ _ 2 (v "w1") (valN_lit _ _ _ _)
+      evalF_add_nat _ _ _ _ _ _ _ (vt f)
+        (evalF_mul_nat _ _ _ _ _ _ _ (vj f)
+          (valN_pow _ _ _ _ _ 2 (v "w1") (evalF_lit_any _ _ _ _)
             (vvc f "w1" (by decide) (by decide) (by decide) (by decide))))
     have hl := AnfFold.lookupVal_value_at tanf (v "w1") (v "D")
       (v "P" * v "primeStride" + j * 2 ^ v "w1") addr (F + v "W1" + 2 + v "w1" + 7) cc ht

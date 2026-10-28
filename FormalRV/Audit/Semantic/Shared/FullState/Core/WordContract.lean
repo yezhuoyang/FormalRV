@@ -112,7 +112,7 @@ theorem fullKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e : 
     Ket.toVec de fuel c dim (fullKet E) =
       ∑ z ∈ Finset.range (2 ^ dim), c.lookupAmp "α" z • word dim (e z) := by
   rw [fullKet, toVec_sum_amp _ _ _ _ _ _ _ _ rfl,
-    valN_toN (valN_pow de fuel c _ _ 2 dim (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hd)),
+    valN_toN (valN_pow de fuel c _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd)),
     ← finset_range_sum_eq_list]
   apply Finset.sum_congr rfl
   intro z _
@@ -122,7 +122,7 @@ theorem fullKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e : 
   have hd' : (c.withVar "z" (z : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
-    (.lit 0) (.var "dim") (e z) 0 dim q _ (hE z) (valN_lit _ _ _ _)
+    (.lit 0) (.var "dim") (e z) 0 dim q _ (hE z) (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), if_pos (by omega), Nat.sub_zero]
 
 theorem fullKet_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr)
@@ -134,14 +134,14 @@ theorem fullKet_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr)
   apply hq.2
   have hd' : (c.withVar "z" (0 : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
-  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (valN_lit _ _ _ _)
+  have hb := valN_pow de fuel c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd)
   simp only [fullKet, Ket.wires, List.mem_flatMap]
   refine ⟨(0 : ℂ), ?_, ?_⟩
   · simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
       List.mem_range, List.mem_singleton]
     exact ⟨0, Nat.two_pow_pos _, by simp⟩
-  · simp only [Writer.wires, wires_range_q de fuel _ _ _ 0 dim (valN_lit _ _ _ _)
+  · simp only [Writer.wires, wires_range_q de fuel _ _ _ 0 dim (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hd'), Nat.sub_zero, strideWires, List.mem_map, List.mem_range]
     exact ⟨q, hq.1, by simp⟩
 
@@ -564,15 +564,15 @@ theorem getRegS_value (de : DefEnv)
   set c' : Ctx := { c with vars := ("z", (z : ℂ)) :: ("base", (base : ℂ)) ::
     ("stride", (stride : ℂ)) :: ("n", (n : ℂ)) :: c.vars }
   refine (evalF_sum_nat de (F + 1) c' "i" (.var "n") _ n
-    (fun i ↦ bitN z (base + stride * i) * 2 ^ i) (by rw [evalF_var_any]; exact toN_cast n)
+    (fun i ↦ bitN z (base + stride * i) * 2 ^ i) (by rw [evalF_var_any]; exact toN_natCast n)
     (fun i _ ↦ ?_)).trans ?_
-  · exact valN_mul _ _ _ _ _ _ _
+  · exact evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen de hbit F _ _ _ z (base + stride * i)
         (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
-        (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
-          (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
+        (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
+          (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
             (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))))
-      (valN_pow _ _ _ _ _ 2 i (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))
+      (valN_pow _ _ _ _ _ 2 i (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))
   · congr 2
     apply List.map_congr_left
     intro i _
@@ -596,14 +596,14 @@ theorem xorRegS_value (de : DefEnv)
     ("stride", (stride : ℂ)) :: ("n", (n : ℂ)) :: ("v", (v : ℂ)) :: c.vars }
   refine valN_xor _ _ _ _ _ z _ (valN_var _ _ _ _ _ rfl) ?_
   refine (evalF_sum_nat de (F + 1) c' "i" (.var "n") _ n
-    (fun i ↦ bitN v i * 2 ^ (base + stride * i)) (by rw [evalF_var_any]; exact toN_cast n)
+    (fun i ↦ bitN v i * 2 ^ (base + stride * i)) (by rw [evalF_var_any]; exact toN_natCast n)
     (fun i _ ↦ ?_)).trans rfl
-  exact valN_mul _ _ _ _ _ _ _
+  exact evalF_mul_nat _ _ _ _ _ _ _
     (bit_value_gen de hbit F _ _ _ v i (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
       (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))
-    (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
-        (valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
+    (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
+        (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (lk_ne _ (by decide) rfl))
           (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)))))
 
 end Words

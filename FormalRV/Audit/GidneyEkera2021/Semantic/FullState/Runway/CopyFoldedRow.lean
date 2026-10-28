@@ -66,7 +66,7 @@ theorem pcM1_value (F : Nat) (c : Ctx) {bits G : Nat} (hb : 0 < bits) (hg : 0 < 
     (hB : c.lookupVar "bits" = (bits : ℂ)) (hG : c.lookupVar "gSep" = (G : ℂ)) :
     SExpr.evalF newDefs (F + 2) c pcM1 = (((bits + G - 1) / G - 1 : Nat) : ℂ) :=
   valN_sub _ _ _ _ _ _ _ (pieceCount_value newDefs new_pieceCount_lookup new_ceilDiv_lookup F c
-    _ _ bits G (valN_var _ _ _ _ _ hB) (valN_var _ _ _ _ _ hG) hg) (valN_lit _ _ _ _)
+    _ _ bits G (valN_var _ _ _ _ _ hB) (valN_var _ _ _ _ _ hG) hg) (evalF_lit_any _ _ _ _)
     (Nat.div_pos (by omega) hg)
 
 theorem vwWidth_value (F : Nat) (c : Ctx) (Be Ge Le : SExpr) (bits G L : Nat) (hb : 0 < bits)
@@ -79,8 +79,8 @@ theorem vwWidth_value (F : Nat) (c : Ctx) (Be Ge Le : SExpr) (bits G L : Nat) (h
   simp only [List.map_cons, List.map_nil, hB, hG, hL, List.zip_cons_cons, List.zip_nil_right,
     List.cons_append, List.nil_append]
   unfold vwWidthBody vwWidthN
-  exact valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (pcM1_value (F + 1) _ hb hg rfl rfl)
-    (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ "gSep" G rfl) (valN_lit _ _ _ _)))
+  exact evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (pcM1_value (F + 1) _ hb hg rfl rfl)
+    (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ "gSep" G rfl) (evalF_lit_any _ _ _ _)))
     (valN_var _ _ _ "pieceLen" L rfl)
 
 theorem vwPos_value (F : Nat) (c : Ctx) (Be Ge Le Re Ve : SExpr) (bits G L R v : Nat)
@@ -101,22 +101,22 @@ theorem vwPos_value (F : Nat) (c : Ctx) (Be Ge Le Re Ve : SExpr) (bits G L R v :
   have hpc := pcM1_value (F + 1) c' hb hg rfl rfl
   have hP := pieceCount_value newDefs new_pieceCount_lookup new_ceilDiv_lookup (F + 1) c'
     _ _ bits G (valN_var _ _ _ "bits" bits rfl) (valN_var _ _ _ "gSep" G rfl) hg
-  have hPG := valN_mul _ _ _ _ _ _ _ hpc (x "gSep" G rfl)
+  have hPG := evalF_mul_nat _ _ _ _ _ _ _ hpc (x "gSep" G rfl)
   unfold vwPosBody vwPosN
   refine valN_if_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl) hPG (fun h1 ↦ ?_) (fun h1 ↦ ?_)
   · rw [if_pos h1]
-    exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x "R" R rfl)
-      (valN_mul _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ (x "v" v rfl) (x "gSep" G rfl) hg)
+    exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x "R" R rfl)
+      (evalF_mul_nat _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ (x "v" v rfl) (x "gSep" G rfl) hg)
         (x "pieceLen" L rfl))) (valN_mod _ _ _ _ _ _ _ (x "v" v rfl) (x "gSep" G rfl) hg)
   · rw [if_neg h1]
     refine valN_if_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl)
-      (valN_add _ _ _ _ _ _ _ hPG (x "pieceLen" L rfl)) (fun h2 ↦ ?_) (fun h2 ↦ ?_)
+      (evalF_add_nat _ _ _ _ _ _ _ hPG (x "pieceLen" L rfl)) (fun h2 ↦ ?_) (fun h2 ↦ ?_)
     · rw [if_pos h2]
-      exact valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x "R" R rfl)
-        (valN_mul _ _ _ _ _ _ _ hpc (x "pieceLen" L rfl))) (x "v" v rfl)) hPG (by omega)
+      exact valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x "R" R rfl)
+        (evalF_mul_nat _ _ _ _ _ _ _ hpc (x "pieceLen" L rfl))) (x "v" v rfl)) hPG (by omega)
     · rw [if_neg h2]
-      exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (x "R" R rfl)
-        (valN_mul _ _ _ _ _ _ _ hP (x "pieceLen" L rfl)))
+      exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x "R" R rfl)
+        (evalF_mul_nat _ _ _ _ _ _ _ hP (x "pieceLen" L rfl)))
         (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (x "v" v rfl) hPG (by omega))
           (x "pieceLen" L rfl) (by omega))
 
@@ -147,9 +147,9 @@ theorem vwWindow_value (F : Nat) (c : Ctx) (Be Ge Le Re We Ke Ze : SExpr) (bits 
   have x := fun (s : String) (y : Nat) (h : ci.lookupVar s = (y : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu ci s y h
   have hix : ∀ fu, SExpr.evalF newDefs fu ci vwIx = ((k * W + i : Nat) : ℂ) := fun fu ↦
-    valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (x "k" k rfl fu) (x "wMul" W rfl fu))
+    evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (x "k" k rfl fu) (x "wMul" W rfl fu))
       (x "i" i rfl fu)
-  refine valN_mul _ _ _ _ _ _ _ ?_ (valN_pow _ _ _ _ _ 2 i (valN_lit _ _ _ _) (x "i" i rfl _))
+  refine evalF_mul_nat _ _ _ _ _ _ _ ?_ (valN_pow _ _ _ _ _ 2 i (evalF_lit_any _ _ _ _) (x "i" i rfl _))
   refine valN_if_lt _ _ _ _ _ _ _ (k * W + i) _ _ (hix _)
     (vwWidth_value (F + 1) ci _ _ _ bits G L hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
       (x "pieceLen" L rfl _)) (fun h ↦ ?_) (fun h ↦ ?_)
@@ -157,7 +157,7 @@ theorem vwWindow_value (F : Nat) (c : Ctx) (Be Ge Le Re We Ke Ze : SExpr) (bits 
     exact bit_value_gen newDefs new_bit_lookup (F + 4) ci _ _ z _ (x "z" z rfl _)
       (vwPos_value F ci _ _ _ _ _ bits G L R _ hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
         (x "pieceLen" L rfl _) (x "R" R rfl _) (hix _))
-  · rw [if_neg h]; exact valN_lit _ _ _ _
+  · rw [if_neg h]; exact evalF_lit_any _ _ _ _
 
 theorem xorReg_value (F : Nat) (c : Ctx) (Ze Be Ne Ve : SExpr) (z base n v : Nat)
     (hZ : SExpr.evalF newDefs (F + 2) c Ze = (z : ℂ))
@@ -221,16 +221,16 @@ theorem cf_geom (F : Nat) (c : Ctx) {dim bits G L R W k addr : Nat}
   obtain ⟨h0, h1, h2, h3, h4, h5⟩ := hr
   have v := fun (s : String) (x : Nat) (hs : c.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu c s x hs
-  have hG := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "gSep" G) _) h1
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "bits" bits) _) h0, hG,
+  have hG := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "gSep" G) _) h1
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "bits" bits) _) h0, hG,
     le_of_holds _ _ _ _ _ _ _ (v _ _ (hc.get "gSep" G) _) (v _ _ (hc.get "pieceLen" L) _) h2,
-    lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "wMul" W) _) h3,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ (hc.get "R" R) _)
+    lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "wMul" W) _) h3,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "R" R) _)
       (slotWidth_value newDefs "regWidth" new_regWidth_lookup new_pieceCount_lookup
         new_ceilDiv_lookup F c _ _ _ bits G L (v _ _ (hc.get "bits" bits) _)
         (v _ _ (hc.get "gSep" G) _)
         (v _ _ (hc.get "pieceLen" L) _) hG)) (v _ _ (hc.get "addrBase" addr) _) h4,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ (hc.get "addrBase" addr) _)
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "addrBase" addr) _)
       (v _ _ (hc.get "wMul" W) _)) (v _ _ (hc.get "dim" dim) _) h5⟩
 
 theorem cf_req (F : Nat) (c : Ctx) {dim bits G L R W k addr : Nat}
@@ -238,16 +238,16 @@ theorem cf_req (F : Nat) (c : Ctx) {dim bits G L R W k addr : Nat}
     SProp'.holds newDefs (F + 3) c rwCopy.requires := by
   have v := fun (s : String) (x : Nat) (hs : c.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var newDefs fu c s x hs
-  exact ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "bits" bits) _) Gc.hb,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "gSep" G) _) Gc.hG,
+  exact ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "bits" bits) _) Gc.hb,
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "gSep" G) _) Gc.hG,
     holds_le _ _ _ _ _ _ _ (v _ _ (hc.get "gSep" G) _) (v _ _ (hc.get "pieceLen" L) _) Gc.hGL,
-    holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (v _ _ (hc.get "wMul" W) _) Gc.hW,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ (hc.get "R" R) _)
+    holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ (hc.get "wMul" W) _) Gc.hW,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "R" R) _)
       (slotWidth_value newDefs "regWidth" new_regWidth_lookup new_pieceCount_lookup
         new_ceilDiv_lookup F c _ _ _ bits G L (v _ _ (hc.get "bits" bits) _)
         (v _ _ (hc.get "gSep" G) _)
         (v _ _ (hc.get "pieceLen" L) _) Gc.hG)) (v _ _ (hc.get "addrBase" addr) _) Gc.hsep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (v _ _ (hc.get "addrBase" addr) _)
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "addrBase" addr) _)
       (v _ _ (hc.get "wMul" W) _)) (v _ _ (hc.get "dim" dim) _) Gc.hfit⟩
 
 /-- **`geCopyFoldedWindow` FROM ITS OWN GATES.** -/

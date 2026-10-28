@@ -158,7 +158,7 @@ theorem outcomes_of_ensures_record_factor (b : SpecBlock) (de : DefEnv) (F : Nat
         (fun j => Nat.testBit (toN (SExpr.evalF de F c
           (SExpr.lit (toN (SExpr.evalF de F c VAL))))) j) = _
     rw [FormalRV.QParamSpec.BasisRail.valN_toN
-      (FormalRV.QParamSpec.BasisRail.valN_lit de F c (toN (SExpr.evalF de F c VAL)))]
+      (evalF_lit_any de F c (toN (SExpr.evalF de F c VAL)))]
     rfl
   rw [born_reads_exactly_what_the_ket_denotes de F c dim
         (toN (SExpr.evalF de F c VAL)) RECBAND rho, hproj, hsupp, htr]

@@ -438,14 +438,14 @@ theorem ge_rev_value (F : Nat) (c : Ctx) (Z W : SExpr) (z w : Nat)
   rw [valN_sum geDefs (F+1) c' "i" (.var "n") _ w (fun k => bitN z k * 2 ^ (w - 1 - k))
         (valN_var _ _ _ _ _ hn')
         (fun k hk => by
-          refine valN_mul _ _ _ _ _ (bitN z k) (2 ^ (w - 1 - k)) ?_ ?_
+          refine evalF_mul_nat _ _ _ _ _ (bitN z k) (2 ^ (w - 1 - k)) ?_ ?_
           · exact bit_value_gen geDefs ge_bit_lookup F (c'.withVar "i" ((k : Nat) : ℂ))
               (.var "x") (.var "i") z k (valN_var _ _ _ _ _ (hx' _))
               (valN_var _ _ _ _ _ (hi2 k))
-          · refine valN_pow _ _ _ _ _ 2 (w - 1 - k) (valN_lit _ _ _ _) ?_
+          · refine valN_pow _ _ _ _ _ 2 (w - 1 - k) (evalF_lit_any _ _ _ _) ?_
             refine valN_sub _ _ _ _ _ (w - 1) k ?_ (valN_var _ _ _ _ _ (hi2 k)) (by omega)
             exact valN_sub _ _ _ _ _ w 1 (valN_var _ _ _ _ _ (hn2 _))
-              (valN_lit _ _ _ _) (by omega))]
+              (evalF_lit_any _ _ _ _) (by omega))]
   rw [revN, ge_revBitsN_foldl]
 
 /-! ## §6 The parse -/

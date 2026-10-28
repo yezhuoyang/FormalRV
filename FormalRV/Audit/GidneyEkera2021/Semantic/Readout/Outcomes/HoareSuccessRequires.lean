@@ -59,17 +59,17 @@ theorem factor_value (F : Nat) (high : Bool) (d N : Nat) (c : Ctx)
     simp [evalF_var_any, cx, Ctx.lookupVar]
   have hs : SExpr.evalF geDefs F cx discriminant = (Nat.sqrt (d * d - 4 * N) : ℂ) := by
     rw [discriminant, evalF_isqrt_any,
-      valN_toN (valN_sub _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ hd hd)
-        (valN_mul _ _ _ _ _ 4 N (valN_lit _ _ _ _) hn) hdisc)]
+      valN_toN (valN_sub _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ hd hd)
+        (evalF_mul_nat _ _ _ _ _ 4 N (evalF_lit_any _ _ _ _) hn) hdisc)]
   have hsd : Nat.sqrt (d * d - 4 * N) ≤ d := by
     have hs := Nat.sqrt_le (d * d - 4 * N)
     have hb := Nat.sub_le (d * d) (4 * N)
     nlinarith
   cases high
   · exact valN_fdiv _ _ _ _ _ _ 2
-      (valN_sub _ _ _ _ _ _ _ hd hs hsd) (valN_lit _ _ _ _) (by decide)
+      (valN_sub _ _ _ _ _ _ _ hd hs hsd) (evalF_lit_any _ _ _ _) (by decide)
   · exact valN_fdiv _ _ _ _ _ _ 2
-      (valN_add _ _ _ _ _ _ _ hd hs) (valN_lit _ _ _ _) (by decide)
+      (evalF_add_nat _ _ _ _ _ _ _ hd hs) (evalF_lit_any _ _ _ _) (by decide)
 
 def primeClause (a : SExpr) : SProp' :=
   .allLt "a" a (.or (.cmp .lt (.var "a") (.lit 2))
@@ -101,11 +101,11 @@ private theorem prime_of_source_clause (F : Nat) (high : Bool) (d N : Nat) (c : 
   have haV : SExpr.evalF geDefs (F + 1) ca (.var "a") = (a : ℂ) := by
     simp [ca, evalF_var_any, Ctx.withVar, Ctx.lookupVar]
   rcases h with h | h
-  · have := lt_of_holds _ _ _ _ _ _ _ haV (valN_lit _ _ _ _) h
+  · have := lt_of_holds _ _ _ _ _ _ _ haV (evalF_lit_any _ _ _ _) h
     omega
   · have := ne_of_holds _ _ _ _ _ _ _
       (valN_mod _ _ _ _ _ _ _ (factor_value F high d N ca hda hna hdisc) haV (by omega))
-      (valN_lit _ _ _ _) h
+      (evalF_lit_any _ _ _ _) h
     exact this (Nat.mod_eq_zero_of_dvd hadvd)
 
 /-- Decode the common authored factor clauses without requiring a particular program row. -/
@@ -120,16 +120,16 @@ theorem factorization_of_fields (F : Nat) (d N : Nat) (c : Ctx)
   have dv := valN_var geDefs (F + 1) c "ehD" d hD
   have nv := valN_var geDefs (F + 1) c "N" N hN
   have hd' := le_of_holds _ _ _ _ _ _ _
-    (valN_mul _ _ _ _ _ 4 N (valN_lit _ _ _ _) nv) (valN_mul _ _ _ _ _ d d dv dv) hd
+    (evalF_mul_nat _ _ _ _ _ 4 N (evalF_lit_any _ _ _ _) nv) (evalF_mul_nat _ _ _ _ _ d d dv dv) hd
   have pv := factor_value F false d N c hD hN hd'
   have qv := factor_value F true d N c hD hN hd'
   have hp' := eq_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ pv pv) nv)
-    (valN_mul _ _ _ _ _ _ _ dv pv) hp
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ pv pv) nv)
+    (evalF_mul_nat _ _ _ _ _ _ _ dv pv) hp
   have hq' := eq_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ qv qv) nv)
-    (valN_mul _ _ _ _ _ _ _ dv qv) hq
-  have h2' := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) pv h2
+    (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ qv qv) nv)
+    (evalF_mul_nat _ _ _ _ _ _ _ dv qv) hq
+  have h2' := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) pv h2
   have hpq' := lt_of_holds _ _ _ _ _ _ _ pv qv hpq
   have hpPrime := prime_of_source_clause F false d N c hD hN hd' (by omega) hpp
   have hqPrime := prime_of_source_clause F true d N c hD hN hd' (by omega) hqq
@@ -149,12 +149,12 @@ theorem period_guard_of_clause (de : DefEnv) (fuel : Nat) (c : Ctx)
     (hg : c.lookupVar "g" = (g : ℂ)) (hn : c.lookupVar "N" = (N : ℂ)) (hN : 0 < N)
     (h : SProp'.holds de fuel c periodClause) :
     ∀ t, t < 2 ^ na + d * (2 ^ ℓ - 1) → t = 0 ∨ g ^ t % N ≠ 1 := by
-  have bound := valN_add de fuel c _ _ _ _
-    (valN_pow _ _ _ _ _ 2 na (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hna))
-    (valN_mul _ _ _ _ _ d (2 ^ ℓ - 1) (valN_var _ _ _ _ _ hd)
+  have bound := evalF_add_nat de fuel c _ _ _ _
+    (valN_pow _ _ _ _ _ 2 na (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
+    (evalF_mul_nat _ _ _ _ _ d (2 ^ ℓ - 1) (valN_var _ _ _ _ _ hd)
       (valN_sub _ _ _ _ _ (2 ^ ℓ) 1
-        (valN_pow _ _ _ _ _ 2 ℓ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hℓ))
-        (valN_lit _ _ _ _) (by
+        (valN_pow _ _ _ _ _ 2 ℓ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hℓ))
+        (evalF_lit_any _ _ _ _) (by
           have hp : 0 < 2 ^ ℓ := by positivity
           omega)))
   change ∀ t < toN (SExpr.evalF de fuel c _), _ at h
@@ -169,9 +169,9 @@ theorem period_guard_of_clause (de : DefEnv) (fuel : Nat) (c : Ctx)
   have nv : SExpr.evalF de fuel ct (.var "N") = (N : ℂ) :=
     valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using hn)
   rcases h with h | h
-  · exact Or.inl (eq_of_holds _ _ _ _ _ _ _ tv (valN_lit _ _ _ _) h)
+  · exact Or.inl (eq_of_holds _ _ _ _ _ _ _ tv (evalF_lit_any _ _ _ _) h)
   · exact Or.inr (ne_of_holds _ _ _ _ _ _ _
-      (valN_mod _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ g t gv tv) nv hN) (valN_lit _ _ _ _) h)
+      (valN_mod _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ g t gv tv) nv hN) (evalF_lit_any _ _ _ _) h)
 
 #verify_clean factor_definition
 #verify_clean factor_value

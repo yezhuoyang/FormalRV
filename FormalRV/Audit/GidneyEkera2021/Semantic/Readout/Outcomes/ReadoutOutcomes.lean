@@ -51,8 +51,7 @@ open FormalRV.Framework.BaseCom
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell writeCell_pureOf)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture)
-open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc valN_add valN_toN writer_proj_support
-  writeBits_stride_at writeBits_stride_off strideWires)
+open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc valN_toN writer_proj_support writeBits_stride_at writeBits_stride_off strideWires)
 open Matrix
 
 /-- **`readout`'s PARSED BODY LOWERS TO `roChain`.**  Anchored on `ro_is_the_parse`, so the

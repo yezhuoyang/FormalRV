@@ -232,8 +232,8 @@ theorem relCls_value (F : Nat) (c : Ctx) (A Q0 Q1 X : SExpr) (a q0 q1 x : Nat)
   have b1 := bit_var_value F c' "x" "q1" x q1 lx l1
   have hle : (if Nat.testBit x q1 then 1 else 0 : Nat) ≤ 1 := by split <;> omega
   rw [relClsBody, valN_xor _ _ _ _ _ _ _ (bit_var_value F c' "x" "a" x a lx la)
-    (valN_mul _ _ _ _ _ _ _ (bit_var_value F c' "x" "q0" x q0 lx l0)
-      (valN_sub _ _ _ _ _ 1 _ (valN_lit _ _ _ _) b1 hle))]
+    (evalF_mul_nat _ _ _ _ _ _ _ (bit_var_value F c' "x" "q0" x q0 lx l0)
+      (valN_sub _ _ _ _ _ 1 _ (evalF_lit_any _ _ _ _) b1 hle))]
   unfold clsN clsL
   cases Nat.testBit x a <;> cases Nat.testBit x q0 <;> cases Nat.testBit x q1 <;> rfl
 
@@ -243,11 +243,11 @@ theorem cls_value (k : ReverseCell) (F : Nat) (c : Ctx) (i z : Nat)
     SExpr.evalF gDefs (F+8) c (clsExpr k) = (clsVal k i z : ℂ) := by
   have vi := fun f ↦ valN_var gDefs f c "i" i hi
   have vz := fun f ↦ valN_var gDefs f c "z" z hz
-  have v3 := fun f ↦ valN_mul gDefs f c (.lit 3) (.var "i") 3 i (valN_lit _ _ _ _) (vi f)
+  have v3 := fun f ↦ evalF_mul_nat gDefs f c (.lit 3) (.var "i") 3 i (evalF_lit_any _ _ _ _) (vi f)
   cases k with
   | first =>
-    exact relCls_value (F+6) c _ _ _ _ 2 0 1 z (valN_lit _ _ _ _) (valN_lit _ _ _ _)
-      (valN_lit _ _ _ _) (vz _)
+    exact relCls_value (F+6) c _ _ _ _ 2 0 1 z (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+      (evalF_lit_any _ _ _ _) (vz _)
   | interior | last =>
     have hi1 : 1 ≤ i := by simpa using hk
     have hcx : SExpr.evalF gDefs (F+7) c (.app "cxV"
@@ -257,15 +257,15 @@ theorem cls_value (k : ReverseCell) (F : Nat) (c : Ctx) (i z : Nat)
       rw [← evalF_defEnv_congr maDefs gDefs names definitions_agree
         definitions_closed (F+7) _ (by simp [CallsWithin, SExpr.appsOf, names]) c]
       exact ma_cxV_value (F+3) c _ _ _ _ _ z
-        (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-          (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi) (valN_lit _ _ _ _) hi1))
-          (valN_lit _ _ _ _))
-        (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-          (valN_var _ _ _ _ _ hi)) (valN_lit _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+          (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi) (evalF_lit_any _ _ _ _) hi1))
+          (evalF_lit_any _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+          (valN_var _ _ _ _ _ hi)) (evalF_lit_any _ _ _ _))
         (valN_var _ _ _ _ _ hz)
     exact relCls_value (F+6) c _ _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (v3 _) (valN_lit _ _ _ _)) (v3 _)
-      (valN_add _ _ _ _ _ _ _ (v3 _) (valN_lit _ _ _ _)) hcx
+      (evalF_add_nat _ _ _ _ _ _ _ (v3 _) (evalF_lit_any _ _ _ _)) (v3 _)
+      (evalF_add_nat _ _ _ _ _ _ _ (v3 _) (evalF_lit_any _ _ _ _)) hcx
 
 /-! ### The cells' commands and their action on pairs of labels -/
 
@@ -456,7 +456,7 @@ theorem block (k : ReverseCell) (hk : k = .last) (F : Nat) (c : Ctx) (v : String
   unfold Block
   rw [(source_fields k hk).1]
   intro s hs g hr
-  have hs2 : s < 2 := by rwa [valN_toN (valN_lit _ _ _ _)] at hs
+  have hs2 : s < 2 := by rwa [valN_toN (evalF_lit_any _ _ _ _)] at hs
   let cc : Ctx := ampCtx ((context c v).withVar "s" (s : ℂ)) g
   change SProp'.holds _ _ cc _ at hr
   have lk : ∀ (nm : String), nm ≠ "s" → cc.lookupVar nm = (context c v).lookupVar nm :=
@@ -496,7 +496,7 @@ theorem row_pairs (k : ReverseCell) (hk : k = .last) (F : Nat) (c : Ctx)
           (GEWordContract.word (v "dim") (joinW (v "cb") (word k (v "i") z') z'))ᴴ) := by
   unfold Block at hrow
   rw [(source_fields k hk).1] at hrow
-  have hrow' := hrow s (by rw [valN_toN (valN_lit _ _ _ _)]; exact hs)
+  have hrow' := hrow s (by rw [valN_toN (evalF_lit_any _ _ _ _)]; exact hs)
   let c0 : Ctx := (context c v).withVar "s" (s : ℂ)
   have lk : ∀ (nm : String), nm ≠ "s" → c0.lookupVar nm = (context c v).lookupVar nm :=
     fun nm hnm ↦ lookupVar_withVar_ne' _ _ _ _ (Ne.symm hnm)
@@ -842,11 +842,11 @@ theorem cls_value_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (i 
   have vx (de : DefEnv) (f : Nat) : SExpr.evalF de f c zS = ((z / 2 ^ off : Nat) : ℂ) :=
     valN_shr _ _ _ _ _ z off (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ hb)
   have vi := fun f ↦ valN_var gDefs f c "i" i hi
-  have v3 := fun f ↦ valN_mul gDefs f c (.lit 3) (.var "i") 3 i (valN_lit _ _ _ _) (vi f)
+  have v3 := fun f ↦ evalF_mul_nat gDefs f c (.lit 3) (.var "i") 3 i (evalF_lit_any _ _ _ _) (vi f)
   cases k with
   | first =>
-    exact relCls_value (F+6) c _ _ _ _ 2 0 1 _ (valN_lit _ _ _ _) (valN_lit _ _ _ _)
-      (valN_lit _ _ _ _) (vx _ _)
+    exact relCls_value (F+6) c _ _ _ _ 2 0 1 _ (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
+      (evalF_lit_any _ _ _ _) (vx _ _)
   | interior =>
     have hi1 : 1 ≤ i := by simpa using hk1
     have hcx : SExpr.evalF gDefs (F+7) c (.app "cxV"
@@ -856,15 +856,15 @@ theorem cls_value_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (i 
       rw [← evalF_defEnv_congr maDefs gDefs names definitions_agree
         definitions_closed (F+7) _ (by simp [CallsWithin, SExpr.appsOf, names, zS]) c]
       exact ma_cxV_value (F+3) c _ _ _ _ _ _
-        (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-          (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi) (valN_lit _ _ _ _) hi1))
-          (valN_lit _ _ _ _))
-        (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
-          (valN_var _ _ _ _ _ hi)) (valN_lit _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+          (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hi) (evalF_lit_any _ _ _ _) hi1))
+          (evalF_lit_any _ _ _ _))
+        (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+          (valN_var _ _ _ _ _ hi)) (evalF_lit_any _ _ _ _))
         (vx _ _)
     exact relCls_value (F+6) c _ _ _ _ _ _ _ _
-      (valN_add _ _ _ _ _ _ _ (v3 _) (valN_lit _ _ _ _)) (v3 _)
-      (valN_add _ _ _ _ _ _ _ (v3 _) (valN_lit _ _ _ _)) hcx
+      (evalF_add_nat _ _ _ _ _ _ _ (v3 _) (evalF_lit_any _ _ _ _)) (v3 _)
+      (evalF_add_nat _ _ _ _ _ _ _ (v3 _) (evalF_lit_any _ _ _ _)) hcx
   | last => exact absurd rfl hk
 
 theorem word_value_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (a : Nat → ℂ)
@@ -895,7 +895,7 @@ theorem placed_row (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (v :
   intro off _
   unfold Block
   intro s hs g hr
-  have hs2 : s < 2 := by rwa [valN_toN (valN_lit _ _ _ _)] at hs
+  have hs2 : s < 2 := by rwa [valN_toN (evalF_lit_any _ _ _ _)] at hs
   let c0 : Ctx := (context c v).withVar "base" (off : ℂ)
   let cc : Ctx := ampCtx (c0.withVar "s" (s : ℂ)) g
   change SProp'.holds _ _ cc _ at hr
@@ -941,16 +941,16 @@ theorem requires_of_geometry_P (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c
   cases k with
   | first =>
     simp only [width] at h2
-    exact ⟨holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb)
-        (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hcb) h2,
+    exact ⟨holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hb)
+        (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hcb) h2,
       holds_lt _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb) (valN_var _ _ _ _ _ hd) h3⟩
   | interior =>
     have hi1 : 1 ≤ v "i" := by simpa using h1
     simp only [width] at h2
-    exact ⟨holds_le _ _ _ _ _ 1 _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hi) hi1,
-      holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
-        (valN_var _ _ _ _ _ hb) (valN_mul _ _ _ _ _ 3 _ (valN_lit _ _ _ _)
-          (valN_var _ _ _ _ _ hi))) (valN_lit _ _ _ _)) (valN_var _ _ _ _ _ hcb) (by omega),
+    exact ⟨holds_le _ _ _ _ _ 1 _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hi) hi1,
+      holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
+        (valN_var _ _ _ _ _ hb) (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _)
+          (valN_var _ _ _ _ _ hi))) (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hcb) (by omega),
       holds_lt _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hcb) (valN_var _ _ _ _ _ hd) h3⟩
   | last => exact absurd rfl hk
 
@@ -970,7 +970,7 @@ theorem row_pairsP (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (v :
   have hb := block_of_placedRow (row k) gDefs (F+8) (context c v) (v "dim") restB
     (source_fields_P k hk).1 C hrow off hoff
   unfold Block at hb
-  have hb' := hb s (by rw [valN_toN (valN_lit _ _ _ _)]; exact hs)
+  have hb' := hb s (by rw [valN_toN (evalF_lit_any _ _ _ _)]; exact hs)
   let c0 : Ctx := ((context c v).withVar "base" (off : ℂ)).withVar "s" (s : ℂ)
   have lk : ∀ (nm : String), nm ≠ "s" → nm ≠ "base" →
       c0.lookupVar nm = (context c v).lookupVar nm := fun nm h1 h2 ↦ by

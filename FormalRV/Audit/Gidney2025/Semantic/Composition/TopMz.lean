@@ -109,7 +109,7 @@ theorem mz_pairs (x : Nat) (hx : x < 2 ^ v "W") (z z' : Nat) (hz : z < 2 ^ v "di
     unfold Block at hb
     rw [HoareMzFramedRow.row_binders] at hb
     have hbound : toN (SExpr.evalF de F c ((SExpr.lit 2).pow (.var "W"))) = 2 ^ v "W" :=
-      valN_toN (valN_pow de F c _ _ 2 (v "W") (valN_lit _ _ _ _)
+      valN_toN (valN_pow de F c _ _ 2 (v "W") (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (hv _ (by simp [names]))))
     exact hb x (by rw [hbound]; exact hx) α
       (HoareMzFramedRow.requires_of_geometry de F v _ (hvx α) hg)

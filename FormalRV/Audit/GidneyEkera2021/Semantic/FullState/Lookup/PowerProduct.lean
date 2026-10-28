@@ -175,8 +175,8 @@ theorem ppWord_value (F : Nat) (c : Ctx) (Ke Ae : SExpr) (k a : Nat)
   set c' : Ctx := { c with vars := ("k", (k : ℂ)) :: ("a", (a : ℂ)) :: c.vars }
   refine (evalF_sum_nat newDefs (F + 2) c' "S" _ _ (2 ^ k)
     (fun S ↦ ppProd a S k * 2 ^ S)
-    (by rw [valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)];
-        exact toN_cast _)
+    (by rw [valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)];
+        exact toN_natCast _)
     (fun S _ ↦ ?_)).trans ?_
   · have hS : (c'.withVar "S" (S : ℂ)).lookupVar "S" = (S : ℂ) := lookupVar_withVar_shadows _ _ _
     have hk : (c'.withVar "S" (S : ℂ)).lookupVar "k" = (k : ℂ) := lk_ne _ (by decide) rfl
@@ -187,8 +187,8 @@ theorem ppWord_value (F : Nat) (c : Ctx) (Ke Ae : SExpr) (k a : Nat)
         ppNames])]
       exact ge_ppSpec_value F _ k a S (valN_var _ _ _ _ _ hk) (valN_var _ _ _ _ _ ha)
         (valN_var _ _ _ _ _ hS)
-    exact valN_mul _ _ _ _ _ _ _ happ
-      (valN_pow _ _ _ _ _ 2 S (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hS))
+    exact evalF_mul_nat _ _ _ _ _ _ _ happ
+      (valN_pow _ _ _ _ _ 2 S (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hS))
   · unfold ppWordN maskN
     congr 2
     apply List.map_congr_left
@@ -216,7 +216,7 @@ theorem ppPreE_value (F : Nat) (cc : Ctx) {k pp z : Nat}
     SExpr.evalF newDefs (F + 4) cc ppPreE = (ppPreN pp k z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 3) cc _ _ _ _ z pp (2 ^ k) 0
     (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ hp)
-    (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hk)) (valN_lit _ _ _ _)
+    (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hk)) (evalF_lit_any _ _ _ _)
 
 theorem ppPostE_value (F : Nat) (cc : Ctx) {k ab pp z : Nat}
     (hk : cc.lookupVar "k" = (k : ℂ)) (ha : cc.lookupVar "addrBase" = (ab : ℂ))
@@ -224,7 +224,7 @@ theorem ppPostE_value (F : Nat) (cc : Ctx) {k ab pp z : Nat}
     SExpr.evalF newDefs (F + 4) cc ppPostE = (ppPostN ab pp k z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 3) cc _ _ _ _ z pp (2 ^ k) _
     (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ hp)
-    (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hk))
+    (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hk))
     (ppWord_value F cc _ _ k (getRegN z ab k) (valN_var _ _ _ _ _ hk)
       (getReg_value newDefs new_getReg_lookup (F + 1) cc _ _ _ z ab k (valN_var _ _ _ _ _ hz)
         (valN_var _ _ _ _ _ ha) (valN_var _ _ _ _ _ hk)))
@@ -237,20 +237,20 @@ structure PPGeom (dim k ab pp : Nat) : Prop where
 theorem pp_geom (F : Nat) (c : Ctx) {dim k ab pp : Nat} (hc : Binds c (ppBinds dim k ab pp))
     (hr : SProp'.holds newDefs F c newPP.requires) : PPGeom dim k ab pp := by
   obtain ⟨h1, h2, h3⟩ := hr
-  exact ⟨lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k)) h1,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "addrBase" ab))
+  exact ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k)) h1,
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "addrBase" ab))
       (valN_var _ _ _ _ _ (hc.get "k" k))) (valN_var _ _ _ _ _ (hc.get "ppBase" pp)) h2,
-    le_of_holds _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppBase" pp))
-      (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k))))
+    le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppBase" pp))
+      (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k))))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) h3⟩
 
 theorem pp_req (F : Nat) (c : Ctx) {dim k ab pp : Nat} (hc : Binds c (ppBinds dim k ab pp))
     (G : PPGeom dim k ab pp) : SProp'.holds newDefs F c newPP.requires :=
-  ⟨holds_lt _ _ _ _ _ _ _ (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k)) G.hk,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "addrBase" ab))
+  ⟨holds_lt _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k)) G.hk,
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "addrBase" ab))
       (valN_var _ _ _ _ _ (hc.get "k" k))) (valN_var _ _ _ _ _ (hc.get "ppBase" pp)) G.hsep,
-    holds_le _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppBase" pp))
-      (valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k))))
+    holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "ppBase" pp))
+      (valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hc.get "k" k))))
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) G.hdim⟩
 
 theorem pp_block (F dim k ab pp : Nat) (c : Ctx) (hc : Binds c (ppBinds dim k ab pp)) :

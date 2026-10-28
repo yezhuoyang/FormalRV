@@ -70,7 +70,7 @@ theorem omega_val {de : DefEnv} {fu : Nat} {cc : Ctx} (X Y N : SExpr) (x y n : N
   have hK : SExpr.evalF de fu cc ((X.mul Y).neg) = -(((x * y : Nat) : ℂ)) := by
     conv_lhs => rw [SExpr.evalF]
     congr 1
-    exact valN_mul _ _ _ _ _ _ _ hX hY
+    exact evalF_mul_nat _ _ _ _ _ _ _ hX hY
   have hne : ((2 ^ n : Nat) : ℂ) ≠ 0 := by
     have hpos : (0 : Nat) < 2 ^ n := Nat.two_pow_pos _
     exact Nat.cast_ne_zero.mpr (by omega)
@@ -95,7 +95,7 @@ theorem invSqrt_val {de : DefEnv} {fu : Nat} {cc : Ctx} (P : SExpr) (p : Nat)
   rw [show SExpr.evalF de fu cc ((SExpr.lit 1).div P.sqrt)
         = SExpr.evalF de fu cc (SExpr.lit 1) / SExpr.evalF de fu cc P.sqrt from by
       conv_lhs => rw [SExpr.evalF]]
-  rw [valN_lit, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
+  rw [evalF_lit_any, hsq, FormalRV.QParam.Ex1.sqrt2_half_pow]
   norm_num
 
 /-! ### The column's values -/
@@ -107,7 +107,7 @@ variable {de : DefEnv} (L : IQRLk de) {cc : Ctx} {w E M nA : Nat} (h : IQFTPar c
 
 include h in
 theorem mw_val (fu : Nat) : SExpr.evalF de fu cc MwE = ((M * w : Nat) : ℂ) :=
-  valN_mul _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.lM) (valN_var _ _ _ _ _ h.lw)
+  evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.lM) (valN_var _ _ _ _ _ h.lw)
 
 include h in
 theorem nb_val (fu : Nat) (hle : nA ≤ M * w) :
@@ -122,7 +122,7 @@ theorem fcoef_val (F : Nat) (hle : nA ≤ M * w) :
           * ph (v / 2 ^ nA * revN (M * w - nA) (getRegN z (E + nA) (M * w - nA)))
             (M * w - nA)) := by
   have hp : ∀ fu, SExpr.evalF de fu cc ((SExpr.lit 2).pow (.var "nA")) = ((2 ^ nA : Nat) : ℂ) :=
-    fun fu ↦ valN_pow _ _ _ _ _ 2 nA (valN_lit _ _ _ _) (valN_var _ _ _ _ _ h.ln)
+    fun fu ↦ valN_pow _ _ _ _ _ 2 nA (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.ln)
   have hA : SExpr.evalF de (F + 3) cc aRevE = ((revN nA (getRegN z E nA) : Nat) : ℂ) :=
     rev_value L (F + 1) cc _ _ _ nA
     (getReg_value de L.get (F + 1) cc _ _ _ z E nA (valN_var _ _ _ _ _ hz)
@@ -131,15 +131,15 @@ theorem fcoef_val (F : Nat) (hle : nA ≤ M * w) :
       = ((revN (M * w - nA) (getRegN z (E + nA) (M * w - nA)) : Nat) : ℂ) :=
     rev_value L (F + 1) cc _ _ _ (M * w - nA)
     (getReg_value de L.get (F + 1) cc _ _ _ z (E + nA) (M * w - nA) (valN_var _ _ _ _ _ hz)
-      (valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln))
+      (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (valN_var _ _ _ _ _ h.ln))
       (nb_val h _ hle)) (nb_val h _ hle)
   rw [fcoefE, evalF_mul_any, evalF_mul_any,
-    invSqrt_val _ _ (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (mw_val h _)),
+    invSqrt_val _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (mw_val h _)),
     omega_val aRevE vLoE _ _ _ nA hA (valN_mod _ _ _ _ _ v _ (valN_var _ _ _ _ _ hv) (hp _)
       (Nat.two_pow_pos _)) (hp _),
     omega_val bRevE vHiE _ _ _ (M * w - nA) hB
       (valN_fdiv _ _ _ _ _ v _ (valN_var _ _ _ _ _ hv) (hp _) (Nat.two_pow_pos _))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) (nb_val h _ hle))]
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (nb_val h _ hle))]
 
 include L h hz hv in
 theorem famp_val (F : Nat) (hle : nA ≤ M * w) :
@@ -173,16 +173,16 @@ theorem iqft_evals {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA dim : Nat}
       toI (SExpr.evalF de fu cc ((SExpr.var "expWire").add MwE)) = ((E + M * w : Nat) : ℤ) ∧
       toI (SExpr.evalF de fu cc nBE) = (M * w : ℤ) - (nA : ℤ) := by
   have e0 : toI (SExpr.evalF de fu cc (SExpr.lit 0)) = (0 : ℤ) := by
-    rw [valN_lit]; exact toI_cast 0
+    rw [evalF_lit_any]; exact toI_natCast 0
   have enA : toI (SExpr.evalF de fu cc (SExpr.var "nA")) = (nA : ℤ) := by
-    rw [valN_var _ _ _ _ _ h.ln]; exact toI_cast nA
+    rw [valN_var _ _ _ _ _ h.ln]; exact toI_natCast nA
   have ewE : toI (SExpr.evalF de fu cc (SExpr.var "wExp")) = (w : ℤ) := by
-    rw [valN_var _ _ _ _ _ h.lw]; exact toI_cast w
+    rw [valN_var _ _ _ _ _ h.lw]; exact toI_natCast w
   have edim : toI (SExpr.evalF de fu cc (SExpr.var "dim")) = (dim : ℤ) := by
-    rw [valN_var _ _ _ _ _ hd]; exact toI_cast dim
+    rw [valN_var _ _ _ _ _ hd]; exact toI_natCast dim
   have eHI : toI (SExpr.evalF de fu cc ((SExpr.var "expWire").add MwE))
       = ((E + M * w : Nat) : ℤ) := by
-    rw [valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (mw_val h _)]; exact toI_cast _
+    rw [evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ h.le) (mw_val h _)]; exact toI_natCast _
   have eNB : toI (SExpr.evalF de fu cc nBE) = (M * w : ℤ) - (nA : ℤ) := by
     have hsub : SExpr.evalF de fu cc nBE
         = SExpr.evalF de fu cc MwE - SExpr.evalF de fu cc (SExpr.var "nA") := by
@@ -197,7 +197,7 @@ theorem iqft_mod_eval {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA : Nat}
     toI (SExpr.evalF de fu cc ((SExpr.var "nA").mod (SExpr.var "wExp")))
       = ((nA % w : Nat) : ℤ) := by
   rw [valN_mod _ _ _ _ _ nA w (valN_var _ _ _ _ _ h.ln) (valN_var _ _ _ _ _ h.lw) hw]
-  exact toI_cast _
+  exact toI_natCast _
 
 theorem iqft_decode {de : DefEnv} {fu : Nat} {cc : Ctx} {w E M nA dim : Nat}
     (h : IQFTPar cc w E M nA) (hd : cc.lookupVar "dim" = (dim : ℂ))

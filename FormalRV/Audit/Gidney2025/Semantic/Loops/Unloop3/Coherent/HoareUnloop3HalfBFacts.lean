@@ -52,7 +52,7 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
   rw [hb_requires] at hr
   obtain ⟨h0, hblk, htab⟩ := hr
   have vW := valN_var l3Defs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v) c "W3b" (v "W3b") (hv "W3b")
-  have hW : 0 < v "W3b" := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) vW h0
+  have hW : 0 < v "W3b" := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) vW h0
   refine ⟨hW, fun k2 hk2 ↦ ?_⟩
   rw [allLt_iff_de _ _ _ _ _ _ _ vW] at hblk htab
   have hvk := k2_values c v hv k2
@@ -69,7 +69,7 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
   obtain ⟨-, -, -, hm, htB, hvB⟩ := htab'
   have hmod : v "modulus" ≤ 2 ^ v "ell" :=
     le_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [withK2] using hvk "modulus"))
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ (by simpa [withK2] using hvk "ell"))) hm
   have hte (cc : Ctx) (hcc : ∀ s, s ∈ ["tOff", "W3a", "u2", "W3b", "k2", "w3"] →
       cc.lookupVar s = (withK2 v k2 s : ℂ)) (f : Nat) :
@@ -80,15 +80,15 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
     rw [trip_tOff_true]
     have hk : k2 < v "W3b" := hk2
     unfold tripTEB
-    refine valN_add _ _ _ _ _ _ _ (by simpa [withK2] using e "tOff" (by simp)) ?_
-    refine valN_mul _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2) ?_) ?_
-    · refine valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ ?_ (valN_lit _ _ _ 1) ?_)
+    refine evalF_add_nat _ _ _ _ _ _ _ (by simpa [withK2] using e "tOff" (by simp)) ?_
+    refine evalF_mul_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) ?_) ?_
+    · refine valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ ?_ (evalF_lit_any _ _ _ 1) ?_)
         (by simpa [withK2] using e "k2" (by simp)) ?_
-      · exact valN_add _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (valN_mul _ _ _ _ _ _ _
+      · exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _
           (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
-            (by simpa [withK2] using e "W3a" (by simp)) (valN_lit _ _ _ _) (by omega))
+            (by simpa [withK2] using e "W3a" (by simp)) (evalF_lit_any _ _ _ _) (by omega))
             (by simpa [withK2] using e "u2" (by simp)) (by omega))
-          (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ 2)
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
             (by simpa [withK2] using e "W3b" (by simp))))
           (by simpa [withK2] using e "W3b" (by simp)))
           (by simpa [withK2] using e "W3b" (by simp))

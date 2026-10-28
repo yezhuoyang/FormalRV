@@ -59,7 +59,7 @@ theorem cskip_satisfies_the_gidney2025_row (F : Nat) (c : Ctx) (dim : Nat)
   refine cskip_satisfies_allZero_row gTopReq gDefs F c dim gTopPre gTopPost
     gTop_binders gTop_assumes gTop_ensures rfl rfl ?_ ?_
   · funext w
-    exact setAt_false_fold _ (fun _ => false) (fun _ => rfl) w
+    exact foldl_setAt_false_forall _ (fun _ => false) (fun _ => rfl) w
   · intro p hp
     refine ⟨hwires p hp, ?_⟩
     -- every cell of a `ketConst false` writer demands `false`, by construction

@@ -29,7 +29,7 @@ the start and `(c·u) % N < N` at every trip).
 - The trip's gate is `Gate.shift m (modmult_MCP_gate bits N (a^(2^(m-1-j)) % N) …)` (`mcpTripG`), the same
   `modmult_MCP_gate` that `CorpusShor.modMulMCP_toGate` proves the corpus's `modMulMCP` call parses to and
   `CorpusShor.modMulMCP_channel` proves its lowering acts by, shifted by the program's `@ shift(m)`
-  (`gateShift_eq_shift` joins the two spellings).
+  (`FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` joins the two spellings).
 - The trip's control is `ControlLift.ctrlRelabel j`. The feed is `ControlLift.outerRelabel_control?` (via
   `relabels_gateCom`), not `outerRelabel_control?_gate`: the latter routes through `Gate.ctrlBy`, which
   sends `.CCX` to `none`, and `modmult_MCP_gate` contains Toffolis; the `.ctrl` arm of `Circ.toBaseCom` uses
@@ -53,7 +53,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom
 open FormalRV.Arithmetic
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
-open FormalRV.QParamSpec.CorpusShor (mcpEnc_at mcpEnc_off revN testBit_revN gateShift_eq_shift)
+open FormalRV.QParamSpec.CorpusShor (mcpEnc_at mcpEnc_off revN testBit_revN)
 open FormalRV.QParam.Ex1 (bandAssign hBandCom)
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand
   (outerRelabel_carries_a_superposition
@@ -213,12 +213,12 @@ def mcpTripG (m bits N a ainv j : Nat) : Gate :=
   Gate.shift m (modmult_MCP_gate bits N (mcpCst m N a j) (mcpCst m N ainv j))
 
 /-- the SAME gate through the program-layer spelling of the shift.  (`gateShift` and
-    `Gate.shift` are separate defs; `gateShift_eq_shift` is the induction that joins them.) -/
+    `Gate.shift` are separate defs; `FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` is the induction that joins them.) -/
 theorem mcpTripG_gateShift (m bits N a ainv j : Nat) :
     FormalRV.Shor.Program.GateLang.gateShift m
         (modmult_MCP_gate bits N (mcpCst m N a j) (mcpCst m N ainv j))
       = mcpTripG m bits N a ainv j :=
-  gateShift_eq_shift m _
+  FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift m _
 
 /-- **THE LOOP'S BASIS ACTION** after `k` trips, left-associated exactly as `unrollAsc` lowers
     `for 0 ≤ j < m`. -/

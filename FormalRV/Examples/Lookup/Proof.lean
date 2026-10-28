@@ -316,26 +316,26 @@ theorem lkCoh_requires_holds_at_the_separated_point :
   have hdim : SExpr.evalF lkDefs 64 lkGoodCtx (SExpr.var "dim") = ((6:Nat):ℂ) :=
     valN_var _ _ _ _ _ rfl
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hd (by omega)
-  · exact holds_le _ _ _ _ _ 1 2 (valN_lit _ _ _ _) hW (by omega)
-  · exact holds_le _ _ _ _ _ 1 1 (valN_lit _ _ _ _) hps (by omega)
+  · exact holds_le _ _ _ _ _ 1 1 (evalF_lit_any _ _ _ _) hd (by omega)
+  · exact holds_le _ _ _ _ _ 1 2 (evalF_lit_any _ _ _ _) hW (by omega)
+  · exact holds_le _ _ _ _ _ 1 1 (evalF_lit_any _ _ _ _) hps (by omega)
   · intro k _
     refine holds_lt _ _ _ _ _ 1 4 ?_ ?_ (by omega)
     · refine valN_idx _ _ _ _ _ (0 + 0 + k) ?_
-      refine valN_add _ _ _ _ _ (0 + 0) k ?_ (valN_var _ _ _ _ _ rfl)
-      exact valN_add _ _ _ _ _ 0 0 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
-    · exact valN_pow _ _ _ _ _ 2 2 (valN_lit _ _ _ _) (valN_var _ _ _ _ _ rfl)
-  · exact holds_le _ _ _ _ _ 1 1 (valN_add _ _ _ _ _ 0 1 hab hd) hanc (by omega)
-  · exact holds_le _ _ _ _ _ 2 2 (valN_add _ _ _ _ _ 1 1 hanc hd) hpb (by omega)
+      refine evalF_add_nat _ _ _ _ _ (0 + 0) k ?_ (valN_var _ _ _ _ _ rfl)
+      exact evalF_add_nat _ _ _ _ _ 0 0 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
+    · exact valN_pow _ _ _ _ _ 2 2 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)
+  · exact holds_le _ _ _ _ _ 1 1 (evalF_add_nat _ _ _ _ _ 0 1 hab hd) hanc (by omega)
+  · exact holds_le _ _ _ _ _ 2 2 (evalF_add_nat _ _ _ _ _ 1 1 hanc hd) hpb (by omega)
   · exact holds_le _ _ _ _ _ 4 4
-      (valN_add _ _ _ _ _ 2 2 hpb (valN_mul _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
+      (evalF_add_nat _ _ _ _ _ 2 2 hpb (evalF_mul_nat _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 4 6 hcw hdim (by omega)
   -- ✅ the `ctlW < cb` repair: the record band starts ABOVE the quantum band.  `4 < 5` here,
   --    and `cb = ctlW + 1` is what `lkProgC_pin` shows the reader actually injects.
   · exact holds_lt _ _ _ _ _ 4 5 hcw hcb (by omega)
   · exact holds_le _ _ _ _ _ 6 6
-      (valN_sub _ _ _ _ _ 7 1 (valN_add _ _ _ _ _ 5 2 hcb
-        (valN_pow _ _ _ _ _ 2 1 (valN_lit _ _ _ _) hd)) (valN_lit _ _ _ _) (by omega))
+      (valN_sub _ _ _ _ _ 7 1 (evalF_add_nat _ _ _ _ _ 5 2 hcb
+        (valN_pow _ _ _ _ _ 2 1 (evalF_lit_any _ _ _ _) hd)) (evalF_lit_any _ _ _ _) (by omega))
       hdim (by omega)
 
 /-! ## §5 What remains, measured — and it is not effort

@@ -122,7 +122,7 @@ theorem gPyLoop2At_value :
       simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right,
         hK, hDW, hCL, hMD, hX0, List.range_zero, List.foldl_nil]
       exact valN_iteCmp_eq gDefs (2 * 0 + F + 4) _ _ _ _ _ 0 0 x0v
-        (valN_var _ _ _ _ _ rfl) (valN_lit _ _ _ _)
+        (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _)
         (fun _ => valN_var _ _ _ _ _ rfl)
         (fun h => absurd rfl h)
   | succ k ih =>
@@ -157,7 +157,7 @@ theorem gPyLoop2At_value :
           = ((k : Nat) : ℂ) := by
         intro f
         have := valN_sub gDefs f c2 (SExpr.var "k") (SExpr.lit 1) (k + 1) 1
-          (vk f) (valN_lit _ _ _ _) (by omega)
+          (vk f) (evalF_lit_any _ _ _ _) (by omega)
         simpa using this
       -- the index this level runs at: `(DW-1) - (k-1) = Dv - 1 - k`
       have vN : ∀ f, SExpr.evalF gDefs f c2
@@ -165,7 +165,7 @@ theorem gPyLoop2At_value :
           = ((Dv - 1 - k : Nat) : ℂ) := by
         intro f
         exact valN_sub gDefs f c2 _ _ (Dv - 1) k
-          (valN_sub gDefs f c2 _ _ Dv 1 (vDW f) (valN_lit _ _ _ _) (by omega))
+          (valN_sub gDefs f c2 _ _ Dv 1 (vDW f) (evalF_lit_any _ _ _ _) (by omega))
           (vkm f) (by omega)
       have hrec : SExpr.evalF gDefs (2 * k + F + 5) c2
           (SExpr.app "pyLoop2At"
@@ -175,7 +175,7 @@ theorem gPyLoop2At_value :
                 (fun x t => loop2StepNat clv mdv x (Dv - 1 - t)) x0v : Nat) : ℂ) :=
         ih F c2 _ _ _ _ _ Dv clv mdv x0v (vkm _) (vDW _) (vcl _) (vmd _) (vx0 _) (by omega)
       refine valN_iteCmp_eq gDefs (2 * k + F + 6) c2 _ _ _ _ (k + 1) 0 _
-        (vk _) (valN_lit _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
+        (vk _) (evalF_lit_any _ _ _ _) (fun h => absurd h (by omega)) (fun _ => ?_)
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       exact gLoop2Step_value (2 * k + F + 2) c2 _ _ _ _ clv mdv
         ((List.range k).foldl (fun x t => loop2StepNat clv mdv x (Dv - 1 - t)) x0v)

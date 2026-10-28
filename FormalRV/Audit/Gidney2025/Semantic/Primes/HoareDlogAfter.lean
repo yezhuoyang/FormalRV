@@ -66,7 +66,7 @@ theorem dlogAfter_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
       simp [cc, evalF_var_any, Ctx.lookupVar]
     have vprev (f : Nat) : SExpr.evalF gDefs f cc prev = (i : ℂ) := by
       simpa only [Nat.add_sub_cancel] using
-        valN_sub gDefs f cc _ _ (i + 1) 1 (vi f) (valN_lit _ _ _ _) (by omega)
+        valN_sub gDefs f cc _ _ (i + 1) 1 (vi f) (evalF_lit_any _ _ _ _) (by omega)
     have hrec := ih F cc prev (.var "y") hT chp chm chd chw chj (vprev _) (vy _)
     rw [evalF_iteCmp_any, vi, evalF_lit_any]
     have hcond : cmpHolds .eq ((i + 1 : Nat) : ℂ) (0 : ℂ) = false := by

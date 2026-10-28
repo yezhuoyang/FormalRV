@@ -347,6 +347,15 @@ theorem applyNat_congr_lt (dim : Nat) :
       exact ih₂ hwt₂ (Gate.applyNat g₁ f) (Gate.applyNat g₁ f')
               (fun i hi => ih₁ hwt₁ f f' hagree i hi) p hp
 
+/-- `CX` is self-inverse (under `c ≠ t`): the control is preserved, so the target
+    is XOR-ed with the same control bit twice. -/
+theorem applyNat_CX_involution (c t : Nat) (h : c ≠ t) (f : Nat → Bool) :
+    Gate.applyNat (Gate.CX c t) (Gate.applyNat (Gate.CX c t) f) = f := by
+  show update (update f t (xor (f t) (f c))) t
+      (xor ((update f t (xor (f t) (f c))) t) ((update f t (xor (f t) (f c))) c)) = f
+  rw [update_eq, update_neq f t c (xor (f t) (f c)) h,
+      Bool.xor_assoc, Bool.xor_self, Bool.xor_false, update_idem, update_self]
+
 end FormalRV.Arithmetic
 
 

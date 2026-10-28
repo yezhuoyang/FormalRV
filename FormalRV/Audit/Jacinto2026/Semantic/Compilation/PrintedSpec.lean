@@ -218,7 +218,7 @@ theorem record_base (F : Nat) (c : Ctx) (v : String → Nat)
     Option.some.injEq] at hw
   subst hw
   rw [hc, evalF_add_nat _ _ _ _ _ (v "tBase") (v "bits") (by rw [evalF_var_any, hv])
-    (by rw [evalF_var_any, hv]), FormalRV.QParamSpec.BasisRail.toN_cast]
+    (by rw [evalF_var_any, hv]), toN_natCast]
 
 /-- No full window starts past the last exponent bit. -/
 theorem windows_fit (v : String → Nat) (T : Nat → Nat) (Rq : JcReq v T) :

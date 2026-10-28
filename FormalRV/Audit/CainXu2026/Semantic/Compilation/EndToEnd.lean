@@ -65,13 +65,13 @@ theorem run_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [runFields, List.foldr] at hf
   obtain ⟨h1, h2, h3, h4, h5, -⟩ := hf
   have vv (f : Nat) (name : String) := valN_var cxDefs f c name (v name) (hv name)
-  have hwM := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv _ "wMul") h1
-  have hwE := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv _ "wExp") h2
-  have hg := lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (vv _ "gSep") h3
+  have hwM := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv _ "wMul") h1
+  have hwE := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv _ "wExp") h2
+  have hg := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv _ "gSep") h3
   have hgb := eq_of_holds _ _ _ _ _ _ _ (vv _ "gSep") (vv _ "bits") h4
   have pc := ResourceProof.pieceCount_value_at (F + 3) c _ _ _ _ (vv _ "bits") (vv _ "gSep")
     (by omega)
-  have hWle := le_of_holds _ _ _ _ _ _ _ (vv _ "W") (valN_mul _ _ _ _ _ _ _ pc (vv _ "gSep")) h5
+  have hWle := le_of_holds _ _ _ _ _ _ _ (vv _ "W") (evalF_mul_nat _ _ _ _ _ _ _ pc (vv _ "gSep")) h5
   have hpc : (v "bits" + v "gSep" - 1) / v "gSep" = 1 := by
     rw [hgb]
     exact Nat.div_eq_of_lt_le (by omega) (by omega)

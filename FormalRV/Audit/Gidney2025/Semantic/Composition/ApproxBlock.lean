@@ -53,14 +53,14 @@ theorem famIn_vector :
       ∑ x ∈ A0 u, ainAmp c u x •
         f_to_vec (u "dim") (basisOf gDefs FL (actx c x) aIn (fun _ ↦ false)) := by
   rw [famIn, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]
+    (valN_pow _ _ _ _ _ 2 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]
   simp only [A0, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "m") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm))]
+    (valN_pow _ _ _ _ _ 2 (u "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ aIn_basis]
@@ -80,21 +80,21 @@ theorem famOut_vector :
       ∑ x ∈ PT u, aoutAmp c u x •
         f_to_vec (u "dim") (basisOf gDefs FL (pctx c x) aOut (fun _ ↦ false)) := by
   rw [famOut, sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "dim") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]
+    (valN_pow _ _ _ _ _ 2 (u "dim") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "dim")))]
   simp only [PT, Finset.sum_product]
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "m") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm))]
+    (valN_pow _ _ _ _ _ 2 (u "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hmb : ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar "maskBits" =
       (u "maskBits" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "maskBits"
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_pow _ _ _ _ _ 2 (u "maskBits") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb))]
+    (valN_pow _ _ _ _ _ 2 (u "maskBits") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hmb))]
   apply Finset.sum_congr rfl
   intro s _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ aOut_basis]
@@ -130,10 +130,10 @@ theorem famIn_wires_of (q : Nat) (hq : q ∈ Writer.wires gDefs FL (actx c (0, 0
     q ∈ Ket.wires gDefs FL c famIn := by
   have hm : (c.withVar "z" ((0 : Nat) : ℂ)).lookupVar "m" = (u "m" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "m"
-  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (valN_lit _ _ _ _)
+  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hu "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (u "m")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
   simp only [famIn, Ket.wires, List.mem_flatMap]
   refine ⟨((0 : Nat) : ℂ), ?_, ((0 : Nat) : ℂ), ?_, hq⟩
   · simp only [valN_toN b1, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -164,12 +164,12 @@ theorem famOut_wires_of (q : Nat) (hq : q ∈ Writer.wires gDefs FL (pctx c (0, 
   have hmb : ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ)).lookupVar "maskBits" =
       (u "maskBits" : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hu "maskBits"
-  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (valN_lit _ _ _ _)
+  have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (u "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hu "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (u "m")
-    (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hm)
+    (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
   have b3 := valN_pow gDefs FL ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ))
-    (.lit 2) (.var "maskBits") 2 (u "maskBits") (valN_lit _ _ _ _) (valN_var _ _ _ _ _ hmb)
+    (.lit 2) (.var "maskBits") 2 (u "maskBits") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hmb)
   simp only [famOut, Ket.wires, List.mem_flatMap]
   refine ⟨((0 : Nat) : ℂ), ?_, ((0 : Nat) : ℂ), ?_, ((0 : Nat) : ℂ), ?_, hq⟩
   · simp only [valN_toN b1, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -214,10 +214,10 @@ theorem ain_covers (x : Nat × Nat) (q : Nat) (hq : q < u "dim") :
   have ecw := ecwa_in FL hFL c u hu hD hcl ha x
   have vr (s : String) (h : s ∉ ["z", "y"]) :
       SExpr.evalF gDefs FL cx (.var s) = (u s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'
   have w3 := wires_range_q gDefs FL cx _ _ _ _ eM' (vr "dlogBase" (by decide))
@@ -289,10 +289,10 @@ theorem aout_mem (x : Nat × Nat × Nat) (q : Nat) :
     unfold e3f1; valn hvv, hw
   have vr (s : String) (h : s ∉ ["z", "y", "s"]) :
       SExpr.evalF gDefs FL cx (.var s) = (u s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
-  have lit (n : Nat) := valN_lit gDefs FL cx n
+  have lit (n : Nat) := evalF_lit_any gDefs FL cx n
   have e1 (a : SExpr) (k n : Nat) (h : SExpr.evalF gDefs FL cx a = (n : ℂ)) :
       SExpr.evalF gDefs FL cx (.add a (.lit k)) = ((n + k : Nat) : ℂ) :=
-    valN_add _ _ _ _ _ _ _ h (lit k)
+    evalF_add_nat _ _ _ _ _ _ _ h (lit k)
   have w1 := wires_range_q gDefs FL cx _ _ _ _ (lit 0) (vr "expBase" (by decide))
   have w2 := wires_range_q gDefs FL cx _ _ _ _ (vr "expBase" (by decide)) eM'
   have w3 := wires_range_q gDefs FL cx _ _ _ _ eM' (vr "dlogBase" (by decide))

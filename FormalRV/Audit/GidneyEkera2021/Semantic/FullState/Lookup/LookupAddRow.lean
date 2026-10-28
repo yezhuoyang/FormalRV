@@ -177,17 +177,17 @@ theorem rla_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : Nat)
       SExpr.evalF de (F + 2) (c'.withVar "p" (p : ℂ)) e = (k : ℂ) →
       SExpr.evalF de (F + 2) (c'.withVar "p" (p : ℂ)) ((SExpr.lit 2).pow e) =
         ((2 ^ k : Nat) : ℂ) :=
-    fun e k hk ↦ valN_pow _ _ _ _ _ 2 k (valN_lit _ _ _ _) hk
-  exact valN_mul _ _ _ _ _ _ _
-    (valN_mod _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _
+    fun e k hk ↦ valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) hk
+  exact evalF_mul_nat _ _ _ _ _ _ _
+    (valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_mod _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ (vr "x" x (lk_ne _ (by decide) rfl))
-        (p2 _ _ (valN_mul _ _ _ _ _ _ _ hp hL)) (Nat.two_pow_pos _)) (p2 _ _ hL)
+        (p2 _ _ (evalF_mul_nat _ _ _ _ _ _ _ hp hL)) (Nat.two_pow_pos _)) (p2 _ _ hL)
         (Nat.two_pow_pos _))
       (valN_mod _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ (vr "y" y (lk_ne _ (by decide) rfl))
-        (p2 _ _ (valN_mul _ _ _ _ _ _ _ hp hgg)) (Nat.two_pow_pos _)) (p2 _ _ hgg)
+        (p2 _ _ (evalF_mul_nat _ _ _ _ _ _ _ hp hgg)) (Nat.two_pow_pos _)) (p2 _ _ hgg)
         (Nat.two_pow_pos _)))
       (p2 _ _ hL) (Nat.two_pow_pos _))
-    (p2 _ _ (valN_mul _ _ _ _ _ _ _ hp hL))
+    (p2 _ _ (evalF_mul_nat _ _ _ _ _ _ _ hp hL))
 
 /-! #### The parsed row -/
 
@@ -299,15 +299,15 @@ theorem laClrEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : 
       (setReg_value de hs (F + 4) cc _ _ _ _ _ pl (2 ^ (w / 2)) 0
         (setReg_value de hs (F + 3) cc _ _ _ _ _ anc w 0
           (setReg_value de hs (F + 2) cc _ _ _ _ z _ _ 0
-            (hZ _ (by omega)) hOb hOw (valN_lit _ _ _ _))
-          (v _ _ (h.get "ancBase" anc) _) (v _ _ (h.get "w" w) _) (valN_lit _ _ _ _))
+            (hZ _ (by omega)) hOb hOw (evalF_lit_any _ _ _ _))
+          (v _ _ (h.get "ancBase" anc) _) (v _ _ (h.get "w" w) _) (evalF_lit_any _ _ _ _))
         (v _ _ (h.get "ppLow" pl) _)
-        (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hlo)
-        (valN_lit _ _ _ _))
+        (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hlo)
+        (evalF_lit_any _ _ _ _))
       (v _ _ (h.get "ppHigh" ph) _)
-      (valN_pow _ _ _ _ _ 2 _ (valN_lit _ _ _ _) hhi)
-      (valN_lit _ _ _ _))
-    (v _ _ (h.get ctrlN ctrl) _) (valN_lit _ _ _ _) (valN_lit _ _ _ _)
+      (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hhi)
+      (evalF_lit_any _ _ _ _))
+    (v _ _ (h.get ctrlN ctrl) _) (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
 theorem laPreEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : Nat) (cc : Ctx)
     {ctrlN : String} {Ob Ow Z : SExpr}
@@ -325,7 +325,7 @@ theorem laPreEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : 
     exact measLookupAdd_new (F + 3) cc (h.get "w" w) (h.get "W" W)
   exact setReg_value de ((hde _ (by simp [laBuild])).symm.trans new_setReg_lookup) (F + 7) cc
     _ _ _ _ _ cb (laM w W) 0 (laClrEc_valueD de hde F cc h hZ hOb hOw)
-    (valN_var _ _ _ _ _ (h.get "cb" cb)) hm (valN_lit _ _ _ _)
+    (valN_var _ _ _ _ _ (h.get "cb" cb)) hm (evalF_lit_any _ _ _ _)
 
 theorem laPreEc_value (F : Nat) (cc : Ctx) {ctrlN : String} {Ob Ow Z : SExpr}
     {dim w W bits g L ab anc pl ph rb ob ctrl tv cb z : Nat}
@@ -351,18 +351,18 @@ theorem laQEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : Na
   have v := fun (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var de fu cc s x hs
   have hgr := (hde _ (by simp [laBuild])).symm.trans new_getReg_lookup
-  have hPL := valN_mul _ _ _ _ _ _ _ (laPc_valueD de hde (F + 3) cc h hg)
+  have hPL := evalF_mul_nat _ _ _ _ _ _ _ (laPc_valueD de hde (F + 3) cc h hg)
     (v _ _ (h.get "pieceLen" L) _)
   have hT : SExpr.evalF de (F + 6) cc (.idx "T" ((SExpr.var "tOff").add
       (.app "getReg" [Z, .var "addrBase", .var "w"]))) =
       ((T (tv + getRegN z ab w) : Nat) : ℂ) := by
-    rw [evalF_idx_any, valN_toN (valN_add _ _ _ _ _ _ _ (v _ _ (h.get "tOff" tv) _)
+    rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "tOff" tv) _)
       (getReg_value de hgr (F + 5) cc _ _ _ z ab w (hZ _ (by omega))
         (v _ _ (h.get "addrBase" ab) _) (v _ _ (h.get "w" w) _)))]
     exact harrT _
   exact setReg_value de ((hde _ (by simp [laBuild])).symm.trans new_setReg_lookup) (F + 7) cc
     _ _ _ _ _ rb _ _ (laClrEc_valueD de hde F cc h hZ hOb hOw) (v _ _ (h.get "runBase" rb) _)
-    (valN_mul _ _ _ _ _ _ _ (laPc_valueD de hde (F + 5) cc h hg) (v _ _ (h.get "pieceLen" L) _))
+    (evalF_mul_nat _ _ _ _ _ _ _ (laPc_valueD de hde (F + 5) cc h hg) (v _ _ (h.get "pieceLen" L) _))
     (rla_valueD de hde (F + 4) cc _ _ _ _ _ bits g L _ _ hg (v _ _ (h.get "bits" bits) _)
       (v _ _ (h.get "gSep" g) _) (v _ _ (h.get "pieceLen" L) _)
       (getReg_value de hgr (F + 5) cc _ _ _ z rb _ (hZ _ (by omega))
@@ -415,7 +415,7 @@ theorem laHI_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : Nat
     SExpr.evalF de (F + 4) cc laHI = ((cb + laM w W : Nat) : ℂ) := by
   rw [la_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
     FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, laHI, laBuild]) cc]
-  exact valN_add _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb))
+  exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb))
     (measLookupAdd_new F cc (h.get "w" w) (h.get "W" W))
 
 theorem laHI_value (F : Nat) (cc : Ctx) {ctrlN : String}

@@ -92,8 +92,8 @@ theorem analytic_top (FL : Nat) (c : Ctx) (u : String → Nat)
   have hm : 2 ≤ u "mx" - u "my" := by omega
   have hmxy : u "my" ≤ u "mx" := by omega
   have V (s : String) := valN_var gDefs FL c s (u s) (hu s)
-  refine ⟨hm, lt_of_holds _ _ _ _ _ _ _ (valN_lit _ _ _ _) (V "ehLogD") (holds_conj _ _ _ 33 _ hr),
-    lt_of_holds _ _ _ _ _ _ _ (V "ehLogD") (valN_pow _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+  refine ⟨hm, lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (V "ehLogD") (holds_conj _ _ _ 33 _ hr),
+    lt_of_holds _ _ _ _ _ _ _ (V "ehLogD") (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (valN_sub _ _ _ _ _ _ _ (V "mx") (V "my") hmxy)) (holds_conj _ _ _ 34 _ hr)⟩
 
 /-- the measured accumulator's row at its context -/

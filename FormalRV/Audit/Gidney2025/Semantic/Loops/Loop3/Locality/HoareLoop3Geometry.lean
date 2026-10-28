@@ -60,21 +60,21 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     unfold stepRow at hr
     repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
   have val (s : String) := valN_var gDefs F c s (v s) (hv s)
-  have he' := le_of_holds _ _ _ _ _ 2 (v "ell") (valN_lit _ _ _ _) (val "ell") he
+  have he' := le_of_holds _ _ _ _ _ 2 (v "ell") (evalF_lit_any _ _ _ _) (val "ell") he
   have hh' := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (val "helpBase")
-      (valN_mul _ _ _ _ _ 3 (v "ell"+2) (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ _ _ (val "ell") (valN_lit _ _ _ _)))) (val "addrBase") hh
+    (evalF_add_nat _ _ _ _ _ _ _ (val "helpBase")
+      (evalF_mul_nat _ _ _ _ _ 3 (v "ell"+2) (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ _ _ (val "ell") (evalF_lit_any _ _ _ _)))) (val "addrBase") hh
   have ha' := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (val "addrBase")
-      (valN_mul _ _ _ _ _ 2 (v "w3") (valN_lit _ _ _ _) (val "w3"))) (val "ppBase") ha
+    (evalF_add_nat _ _ _ _ _ _ _ (val "addrBase")
+      (evalF_mul_nat _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (val "w3"))) (val "ppBase") ha
   have hpow : 2*v "w3" < 2^(2*v "w3") := Nat.lt_two_pow_self
-  have htw := valN_mul gDefs F c _ _ 2 (v "w3") (valN_lit _ _ _ _) (val "w3")
-  have hpv := valN_pow gDefs F c _ _ 2 (2*v "w3") (valN_lit _ _ _ _) htw
+  have htw := evalF_mul_nat gDefs F c _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (val "w3")
+  have hpv := valN_pow gDefs F c _ _ 2 (2*v "w3") (evalF_lit_any _ _ _ _) htw
   have hf' := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (val "cb") hpv) htw (by omega))
-      (valN_mul _ _ _ _ _ 3 (v "ell") (valN_lit _ _ _ _) (val "ell"))) (val "recTop") hf
+    (evalF_add_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (val "cb") hpv) htw (by omega))
+      (evalF_mul_nat _ _ _ _ _ 3 (v "ell") (evalF_lit_any _ _ _ _) (val "ell"))) (val "recTop") hf
   have hd' := le_of_holds _ _ _ _ _ _ _ (val "recTop") (val "dim") hd
   have hp := HoareLoop3RecordGuard.physical_separation F (v "ppBase") (v "w3")
     (v "cb") c (hv _) (hv _) (hv _) hr
@@ -133,19 +133,19 @@ theorem layout_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
     repeat' first | exact hr.1 | exact hr | obtain ⟨_, hr⟩ := hr
   have val (s : String) := valN_var gDefs F c s (v s) (hv s)
   have hh' := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (val "helpBase")
-      (valN_mul _ _ _ _ _ 3 (v "ell"+2) (valN_lit _ _ _ _)
-        (valN_add _ _ _ _ _ _ _ (val "ell") (valN_lit _ _ _ _)))) (val "addrBase") hh
+    (evalF_add_nat _ _ _ _ _ _ _ (val "helpBase")
+      (evalF_mul_nat _ _ _ _ _ 3 (v "ell"+2) (evalF_lit_any _ _ _ _)
+        (evalF_add_nat _ _ _ _ _ _ _ (val "ell") (evalF_lit_any _ _ _ _)))) (val "addrBase") hh
   have ha' := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _ (val "addrBase")
-      (valN_mul _ _ _ _ _ 2 (v "w3") (valN_lit _ _ _ _) (val "w3"))) (val "ppBase") ha
+    (evalF_add_nat _ _ _ _ _ _ _ (val "addrBase")
+      (evalF_mul_nat _ _ _ _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (val "w3"))) (val "ppBase") ha
   have hp : 2*v "w3" < 2^(2*v "w3") := Nat.lt_two_pow_self
-  have tw := valN_mul gDefs F c _ _ 2 (v "w3") (valN_lit _ _ _ _) (val "w3")
-  have pv := valN_pow gDefs F c _ _ 2 (2*v "w3") (valN_lit _ _ _ _) tw
+  have tw := evalF_mul_nat gDefs F c _ _ 2 (v "w3") (evalF_lit_any _ _ _ _) (val "w3")
+  have pv := valN_pow gDefs F c _ _ 2 (2*v "w3") (evalF_lit_any _ _ _ _) tw
   have hs' := le_of_holds _ _ _ _ _ _ _
-    (valN_add _ _ _ _ _ _ _
-      (valN_sub _ _ _ _ _ _ _ (valN_add _ _ _ _ _ _ _ (val "cb") pv) tw (by omega))
-      (valN_mul _ _ _ _ _ 3 (v "ell") (valN_lit _ _ _ _) (val "ell"))) (val "rslot") hs
+    (evalF_add_nat _ _ _ _ _ _ _
+      (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (val "cb") pv) tw (by omega))
+      (evalF_mul_nat _ _ _ _ _ 3 (v "ell") (evalF_lit_any _ _ _ _) (val "ell"))) (val "rslot") hs
   have ht' := lt_of_holds _ _ _ _ _ _ _ (val "rslot") (val "recTop") ht
   have hd' := le_of_holds _ _ _ _ _ _ _ (val "recTop") (val "dim") hd
   have hsep := HoareLoop3RecordGuard.physical_separation F (v "ppBase") (v "w3")
@@ -217,7 +217,7 @@ theorem step_layout (F : Nat) (c : Ctx) (v : String → Nat)
   have hp : 2 * v "w3" ≤ v "cb" + 2 ^ (2 * v "w3") := by
     have := Nat.lt_two_pow_self (n := 2 * v "w3"); omega
   have vp := valN_pow gDefs F c (.lit 2) (.mul (.lit 2) (.var "w3")) 2 (2 * v "w3")
-    (valN_lit _ _ _ _) (valN_mul _ _ _ _ _ _ _ (valN_lit _ _ _ _)
+    (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (hv _)))
   unfold stepRow at hr
   simp only [SProp'.holds, CmpOp.rel, evalF_add_any, evalF_mul_any, evalF_sub_any,
