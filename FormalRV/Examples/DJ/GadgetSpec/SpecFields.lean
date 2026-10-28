@@ -249,7 +249,7 @@ theorem dj_promise (n a : Nat) (hn : 0 < n) (ha : a < 2 ^ n) :
 Each clause is here because WITHOUT IT the rest of the spec is about a different operator.  The
 `SPECS.md` prose had three of the five; `W2`/`W3` are new (see the delta table in the module docstring). -/
 
-/-! ### **`dj_W dim env` — the precondition, as the record's `W` field.**
+/-! ### `dj_W dim env` — the precondition, as the record's `W` field.
 
     * `W1  0 < n`      — at `n = 0` every loop is zero-trip, the program elaborates to `X(0) ⨾ H(0)`
                          and NO record is ever written (`§9`, compiled).  `S` would then be a claim
@@ -611,7 +611,7 @@ theorem djF_overflow_is_constant (x : Nat) : djF 1 2 x = false := by
   show xor (Nat.testBit 2 0 && x.testBit 0) (djF 0 2 x) = false
   simp [djF]
 
-/-! ## §8. THE RECORD — every field, and the eight obligations that remain -/
+/-! ## §8. The record — every field, and the eight obligations that remain -/
 
 /-- **THE OBLIGATION BUNDLE.**  One field per proof field of `GadgetSpec`, plus `loopsLiveSource`
     (`§9`): nine fields.  There is no promise field, since `dj_promise` is proved (see the note
@@ -783,7 +783,7 @@ theorem circDepth_is_vacuous_on_an_uninlined_call :
       ∧ circDepth djEnvBalanced [] djProg = 0 :=
   ⟨rfl, rfl⟩
 
-/-! ## §10. `#guard` SANITY CHECKS — small scale, untrusted evaluator, NEVER the claim
+/-! ## §10. `#guard` sanity checks — small scale, untrusted evaluator, never the claim
 
 `SPEC_NORM.md` rule 1 and the project rule: instantiation is a sanity check.  Each of these pins a
 number the ∀-parametric statement above predicts; a divergence means the closed form is wrong. -/
@@ -869,7 +869,7 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
   (((Circ.pretty (djElab (envAt 2 1 3))).splitOn "measure(0) → c[5]").length == 2
     && ((Circ.pretty (djElab (envAt 2 1 3))).splitOn "measure(1) → c[6]").length == 2)
 
-/-! ## §10b. VERIFIER GATE — every theorem this file STATES AS PROVED -/
+/-! ## §10b. Verifier gate — every theorem this file states as proved -/
 
 #verify_clean FormalRV.Examples.DJ.Spec.djF_zero
 #verify_clean FormalRV.Examples.DJ.Spec.djF_congr

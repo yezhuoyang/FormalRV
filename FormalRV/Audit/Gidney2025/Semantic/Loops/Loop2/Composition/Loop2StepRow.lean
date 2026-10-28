@@ -138,7 +138,7 @@ theorem l2Map_target (dlogBase m cl modulus xv j : Nat)
     show (1 + 3 * j) / 3 = j from by omega]
   simp [hj]
 
-/-! ## §4 THE ROW
+/-! ## §4 The row
 
 `specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
 SUPPORT fact, not an equality.  Note what the support only asks for — agreement BELOW `cb`,

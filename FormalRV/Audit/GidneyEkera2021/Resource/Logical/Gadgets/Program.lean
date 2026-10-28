@@ -92,7 +92,7 @@ theorem geProgC_has_calls : Circ.hasCall geProgC = true := rfl
 /-! The generic width evaluator now lives in Resource.Chain, shared with gadget assertions.
 The existing regWidthN and regWidth_value_gen names and proof are unchanged. -/
 
-/-! ### §24b THE CLOSED FORM — the eight `define`s the top line reads, and nothing invented -/
+/-! ### §24b The closed form — the eight `define`s the top line reads, and nothing invented -/
 
 def toffCosetPrepN (bits cm : Nat) : Nat := cm * (2 * bits) + bits * (2 * bits) + 2 * bits
 

@@ -605,7 +605,7 @@ theorem mx_cells (v : String → Nat) (h : Layout v) (c : Ctx) (cb' : Nat)
     (mx_geometry v h cb' hcb hfit)
 
 
-/-! ## §4 SPLITS -/
+/-! ## §4 Splits -/
 
 theorem pp_split (v : String → Nat) (h : Layout v) (p : Nat × Bool) :
     p ∈ ppZ v ↔ p ∈ ppLoZ v ∨ p ∈ ppHiZ v ∨ p ∈ ppRestZ v := by

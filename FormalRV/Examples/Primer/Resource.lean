@@ -107,7 +107,7 @@ theorem popCountBelow_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
   popCountBelow_app_eval_gen pGD rfl rfl F c A B nv xv hA hB
 
 
-/-! ## §1 `probe` — the leaf with NO parameters
+/-! ## §1 `probe` — the leaf with no parameters
 
 A LEAF's cost is `rfl`: the body is one `CX`, so `elabAt` yields a closed term and `Circ.cost?`
 folds it to a numeral at ANY fuel `F + 2`.  THE FUEL IS `F + 2`, NOT THE NUMERAL `2` — a caller
@@ -167,7 +167,7 @@ theorem probe_refutes_two (F : Nat) (c : Ctx) :
   probe_refutes_a_wrong_clifford F c { cliff := 2 } (by decide)
 
 
-/-! ## §2 `kickbackCX` — the leaf, PARAMETRIC in both wires
+/-! ## §2 `kickbackCX` — the leaf, parametric in both wires
 
 `ctl` and `tgt` are universally quantified in the cost statement: they are WIRE INDICES and the
 cost walk never reads them.  That is the whole content of "a CNOT costs one Clifford wherever it
@@ -418,7 +418,7 @@ theorem MAJ_refutes_toffoli_zero (F : Nat) (c : Ctx) :
   MAJ_refutes_a_wrong_toffoli F c { t := 7, toff := 0, cliff := 2 } (by decide)
 
 
-/-! ## §6 `mz` — the MEASURING row
+/-! ## §6 `mz` — the measuring row
 
 THE `meas` KEY IS REAL HERE.  The body is `measure q0 ↦ c[cb]` then `when c[cb]: X(q0)`, and
 `Circ.costN?`'s `.cif` arm at `n = 0` prices the BODY UNCONDITIONALLY (`GateLang.lean:2017`) — so
@@ -563,7 +563,7 @@ theorem nparH_refutes_one_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK nparHR pGD F c { cliff := 1 } :=
   nparH_refutes_a_wrong_clifford F c 4 hn { cliff := 1 } (by decide)
 
-/-! ### §7b `hLayerCollapsed` — the SAME cost at a COLLAPSED wire
+/-! ### §7b `hLayerCollapsed` — the same cost at a collapsed wire
 
 The leaf is `H(base)` — the loop index is NOT in the wire, so all `n` gates hit the same qubit.
 The cost is still `n`, and `nparH_cost`/`hLayerCollapsed_cost` differing in nothing but the leaf's

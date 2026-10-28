@@ -12,11 +12,11 @@ namespace FormalRV.QParamSpec.PathResolveCheck
 
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1 A REPO-ROOT-RELATIVE PATH — the capability that did not exist. -/
+/-! ## §1 A repo-root-relative path — the capability that did not exist. -/
 
 prog_def djByRepoRootPath from "FormalRV/Examples/DJ/DJLegacy.prog"
 
-/-! ## §2 THE LEGACY SPELLING — the five shipped call sites must not regress. -/
+/-! ## §2 The legacy spelling — the five shipped call sites must not regress. -/
 
 prog_def djByLegacyPath from "FormalRV/Examples/DJ/DJLegacy.prog"
 

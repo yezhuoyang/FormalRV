@@ -375,7 +375,7 @@ theorem djF_eq_maskParity_needs_the_fuel (c : Ctx) :
   rw [djF_unfold]
   norm_num [djFBody, SExpr.evalF, cmpHolds, Ctx.lookupVar, toN, toI]
 
-/-! ### §10c `djOracle` MEETS ITS SPEC — the corpus's second PHASE row -/
+/-! ### §10c `djOracle` meets its spec — the corpus's second phase row -/
 
 theorem djOracle_binders :
     djOracleReq.binders = [("x", some (.pow (.lit 2) (.var "n")))] := rfl

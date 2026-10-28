@@ -58,7 +58,7 @@ theorem lkSegKet_pin : lkSegReq.ensures = some { ket := sumKetU FormalRV.Example
 
 theorem wrapWU_isBasis (e ue : SExpr) : isBasisWriter (wrapWU e ue) = true := rfl
 
-/-! ### §5b THE CTL SLOT — a `ketE` at value `v` writes bit `Nat.testBit v 0` -/
+/-! ### §5b The ctl slot — a `ketE` at value `v` writes bit `Nat.testBit v 0` -/
 
 theorem basisOf_wrapWU (de : DefEnv) (fuel : Nat) (c : Ctx) (e ue : SExpr) (f : BasisFn) :
     basisOf de fuel c (wrapWU e ue) f
@@ -115,7 +115,7 @@ theorem toVec_sumKetU_eq_sumKet (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e1 e2 
 theorem wires_sumKetU_eq_sumKet (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 ue : SExpr) (b : Bool) :
     Ket.wires de fuel c (sumKetU e1 ue) = Ket.wires de fuel c (sumKet e2 b) := rfl
 
-/-! ### §5c THE FRESHNESS SIDE CONDITIONS — decidable, and decided -/
+/-! ### §5c The freshness side conditions — decidable, and decided -/
 
 theorem sumKet_u_fresh (e : SExpr) (b : Bool) (he : FreshOff ["u"] e.varsOf) :
     FreshOff ["u"] (Ket.varsOf (sumKet e b)) := by

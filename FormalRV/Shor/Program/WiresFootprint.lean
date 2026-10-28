@@ -114,7 +114,7 @@ theorem Circ.mem_wires_foldl_seq_iff (env : VarEnv) (aenv : ArrEnv) (f : Nat →
         · exact Or.inl (List.mem_append.mpr (Or.inr hx))
         · exact Or.inr ⟨k, hk', hx⟩
 
-/-! ## §3. `forRange` UNINSTANTIATED — the wire set IS the union over the loop index. -/
+/-! ## §3. `forRange` uninstantiated — the wire set is the union over the loop index. -/
 
 /-- The defining fold of `Circ.wires` on a `forRange`. -/
 theorem Circ.wires_forRange (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr) (b : Circ) :
@@ -303,7 +303,7 @@ theorem Circ.mem_wires_of_elem (env : VarEnv) (aenv : ArrEnv) (c : Circ) (x : Na
     (h : (Circ.wires env aenv c).elem x = true) : x ∈ Circ.wires env aenv c :=
   List.mem_of_elem_eq_true h
 
-/-! ## §6. The CONFINEMENT side — the same peel run backwards.
+/-! ## §6. The confinement side — the same peel run backwards.
 
     These are the lemmas a REFUTATION needs, and they are strictly harder to use than §5:
     coverage picks ONE branch, confinement must discharge EVERY branch.  That asymmetry is the whole
@@ -363,7 +363,7 @@ theorem Circ.not_mem_wires_instantiate_forRangeDown {x : Nat} (genv : GadgetEnv)
     (Circ.mem_wires_instantiate_forRangeDown_iff genv aenv fuel env wenv v hi b x).mp hmem
   exact h k hk hx
 
-/-! ## §7. THE TRAP, AS A THEOREM — and a non-vacuity control for the calculus.
+/-! ## §7. The trap, as a theorem — and a non-vacuity control for the calculus.
 
     Every lemma above is `Prop`-level plumbing and would be just as provable of a `Circ.wires` that
     always returned `[]`.  §7 is what stops that reading: `wires_call_is_empty` records the actual

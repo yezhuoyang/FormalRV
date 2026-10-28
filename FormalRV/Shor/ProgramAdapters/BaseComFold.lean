@@ -58,7 +58,7 @@ theorem c_eval_foldl_useq_cskip {dim : Nat} (cells : Nat → BaseCom dim) (ks : 
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComFold.c_eval_foldl_useq_cskip
 
-/-! ## §2. CONTROLS — the rule is about ORDER, and the order is the loop's
+/-! ## §2. Controls — the rule is about order, and the order is the loop's
 
 A fold rule that held for any order would be worthless here: `mxDescending` releases DESCENDING and
 the paper's uncompute depends on it.  §2 pins that the statement really tracks the index order, and
@@ -116,7 +116,7 @@ theorem c_eval_foldl_useq_cardinality {dim : Nat} (cells : Nat → BaseCom dim)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComFold.c_eval_foldl_useq_cardinality
 
-/-! ## §3. TRACE PRESERVATION — per cell, then over the fold
+/-! ## §3. Trace preservation — per cell, then over the fold
 
 A fold of trace-preserving channels is trace-preserving.  This is what turns a Kraus equation into a
 statement a Born argument can consume: total probability is a trace, so nothing downstream can even
@@ -176,7 +176,7 @@ theorem trace_preserved_foldl_premise_is_pointwise {dim : Nat} (cells : Nat → 
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComFold.trace_preserved_foldl_premise_is_pointwise
 
-/-! ## §4. POSITIVITY — per cell, then over the fold
+/-! ## §4. Positivity — per cell, then over the fold
 
 The twin of §3.  Trace preservation gives total mass; positivity gives that the mass is distributed
 non-negatively.  Both are needed before a band marginal is a probability distribution.

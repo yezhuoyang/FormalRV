@@ -95,8 +95,8 @@ def PPMSym.rots (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSym → List Rot
 def PPMSym.elab (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (p : PPMSym) : PPMProg :=
   lowerFlat a s (PPMSym.rots env aenv off p)
 
-/-! ## VALIDATION FIRST: does the parametric route agree with the ground route on the REAL
-vanilla-Shor arithmetic, at several DIFFERENT parameter tuples? -/
+/-! ## Validation first: does the parametric route agree with the ground route on the real
+vanilla-Shor arithmetic, at several different parameter tuples? -/
 
 def paramPPM (bits N a ainv : Nat) : PPMProg :=
   match Circ.toPPMSym (shorArith bits N a ainv) with

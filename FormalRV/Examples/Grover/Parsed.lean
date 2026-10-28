@@ -43,7 +43,7 @@ open FormalRV.Framework
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Grover.Spec
 
-/-! ## §1 THE CONTEXT — Grover's five `params`, in the spec language's ℂ-valued form
+/-! ## §1 The context — Grover's five `params`, in the spec language's ℂ-valued form
 
 **THE RECORD BASE COMES FROM THE FILE.**  `ctxOf` reads `groverReq.qWidth`, i.e. the `q:`
 expression of `GroverLegacy.prog`'s own `program[q: rec + n, c: n]` line, so `c[j]` is wire `rec + n + j`
@@ -113,7 +113,7 @@ theorem zeroBits_eq_sub (s n : Nat) : zeroBits s n = n - popCount s n := by
 theorem popCount_le (s n : Nat) : popCount s n ≤ n := by
   have := zeroBits_add_popCount s n; omega
 
-/-! ## §3 THE `resource` LINE **IS** THE PARSE — the drift detectors
+/-! ## §3 The `resource` line is the parse — the drift detectors
 
 These are `rfl`, and they are load-bearing rather than decorative.  `groverReq` is an opaque
 `qparmspec_def` constant with no equation lemmas, so `simp` cannot unfold it; rewriting with these is

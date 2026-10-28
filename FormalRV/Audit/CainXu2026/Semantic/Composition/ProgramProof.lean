@@ -33,7 +33,7 @@ prog_env cxGadgets from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 prog_def cxProgC from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 qparmspec_defs cxDefs from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 
-/-! ## §2 THE BLOCKS — the program, then the QCLA family, then the GE2021 scaffolding it keeps -/
+/-! ## §2 The blocks — the program, then the QCLA family, then the GE2021 scaffolding it keeps -/
 
 qparmspec_def cxTopReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cainxu2026"
 

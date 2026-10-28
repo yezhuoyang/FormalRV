@@ -172,7 +172,7 @@ theorem ma_vRevSeg_value_is_satisfiable (F : Nat) (c : Ctx) :
 /-- and the witness really is non-degenerate — the value MOVES. -/
 theorem ma_vRevSeg_witness_is_not_the_identity : vRevSegNat 2 2 292 ≠ 292 := by decide
 
-/-! ### the LOOP ⟷ DEFINE bridge
+/-! ### the loop ⟷ define bridge
 
 The gadget body is `for 0 ≤ k < n-2: gidneyMeasInteriorRev(n-2-k, …)`, i.e. a `foldl` applying
 `vMInt` at a DESCENDING index; the `define` is a right-nested recursion.  This says they are the
@@ -219,7 +219,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder.Spec
 open Matrix
 
-/-! ## P1 `bandMix` is Hermitian and lives under any projector that only reads BELOW the band
+/-! ## P1 `bandMix` is Hermitian and lives under any projector that only reads below the band
 
 BOTH MOVED to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §2 and exported back here.
 Neither mentions a gadget, a program or an artifact — they are facts about `bandMix`, which is
@@ -285,7 +285,7 @@ theorem vRevSeg_band (W J : Nat) (h : 3*J+5 ≤ W) : ∀ (m v : Nat),
 
 end FormalRV.Examples.MeasAdder
 
-/-! ## P3 the release cell's channel, ONCE, in `bandMix` form -/
+/-! ## P3 the release cell's channel, once, in `bandMix` form -/
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -342,7 +342,7 @@ theorem MxLC_revLoop {dim : Nat} (cell : Nat → BaseCom dim) (cb J : Nat) (hcbn
 
 end FormalRV.Examples.MeasAdder
 
-/-! ## P5 the three CORPUS reverse cells, as `MxLC` entries -/
+/-! ## P5 the three corpus reverse cells, as `MxLC` entries -/
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -452,7 +452,7 @@ theorem MxLC_maFirstRev (dim CB : Nat) (hd : 4 < dim) (hsd : CB < dim) (hcb : 4 
 
 end FormalRV.Examples.MeasAdder
 
-/-! ## P6 the COMPOSITE lowering of `gidneyMeasReverse`, and its `MxLC` -/
+/-! ## P6 the composite lowering of `gidneyMeasReverse`, and its `MxLC` -/
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -547,7 +547,7 @@ theorem maRev_lower (dim off J CB : Nat) :
 
 end FormalRV.Examples.MeasAdder
 
-/-! ## P7 the reverse sweep's MIXTURE, composed -/
+/-! ## P7 the reverse sweep's mixture, composed -/
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -614,7 +614,7 @@ theorem MxLC_maRev (dim J CB : Nat) (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB)
 
 end FormalRV.Examples.MeasAdder
 
-/-! ## P8 ROW (a) — `gidneyMeasReverse` -/
+/-! ## P8 row (a) — `gidneyMeasReverse` -/
 
 namespace FormalRV.Examples.MeasAdder
 

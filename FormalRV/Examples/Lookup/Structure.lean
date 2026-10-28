@@ -876,7 +876,7 @@ theorem loadAt_labels_inj (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
       Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (Finset.mem_range.mp hk') hb)]
 
 
-/-! ## §A4. `A` IS A COROLLARY OF `S` — at abstract `dim`, `d`, `W`, layout and table
+/-! ## §A4. `A` is a corollary of `S` — at abstract `dim`, `d`, `W`, layout and table
 
 The hypothesis is `lookupS_recorded`, not `lookupS`: `lookupS_fails_at_the_shipped_lowering`
 (§A5 below) proves `lookupS` false at `(1, demoTbl)`, so an implication from it would discharge

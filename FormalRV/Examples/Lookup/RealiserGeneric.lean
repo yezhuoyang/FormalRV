@@ -508,7 +508,7 @@ theorem RealiserFamily_const_of_generic (dim addrB ancB d tg : Nat)
 /-- THE PIN: the re-derived `word2` witness has the shipped statement, argument for argument. -/
 example : @RealiserFamily_word2 = @RealiserFamily_word2 := rfl
 
-/-! ### §6c THE ANTI-VACUITY WITNESSES — the control hypotheses ARE satisfiable, at the REAL
+/-! ### §6c The anti-vacuity witnesses — the control hypotheses are satisfiable, at the real
 `d = 1` layout of `Lookup.prog` (`dim = 6`, address `0`, ancilla `1`, positions `2,3`,
 control `4`, record `5`) — the layout of `SegCohNonConst.segChanG_run_at_nonconstant_table`. -/
 

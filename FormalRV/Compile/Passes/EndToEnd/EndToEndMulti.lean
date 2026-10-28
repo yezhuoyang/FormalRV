@@ -4,8 +4,6 @@ import FormalRV.Compile.Passes.Encoding.EncodingInstanceM
 /-!
 # `.qppm` → `.qec` over several certified codes: the end-to-end theorem at `multiFamily`
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §4 (Stage E).
-
 `compile_soundM_multi` is `compile_soundM` at the encoding `multiFamily` of
 `EncodingInstanceM`: the model is the stabilizer formalism of one certified code per family
 (`codeModelM`), its laws and its per-family check counts are discharged, and what is left are

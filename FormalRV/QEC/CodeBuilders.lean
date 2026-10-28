@@ -179,7 +179,7 @@ theorem CSSCode.directSum_valid (c₁ c₂ : CSSCode)
   exact ⟨CSSCode.directSum_well_shaped c₁ c₂ h₁.1 h₂.1,
          CSSCode.directSum_css_condition c₁ c₂ h₁.1 h₂.1 h₁.2 h₂.2⟩
 
-/-! ## Corpus pins: the hand-rolled instances ARE the generic builders -/
+/-! ## Corpus pins: the hand-rolled instances are the generic builders -/
 
 open FormalRV.LatticeSurgery.SurgeryDemoMerge
 open FormalRV.LatticeSurgery.SurgeryDemoCNOT

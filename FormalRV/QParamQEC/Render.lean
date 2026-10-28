@@ -62,7 +62,7 @@ def atomOf (e : IdxExpr) : String :=
   | .var _ => e.pretty
   | _      => "(" ++ e.pretty ++ ")"
 
-/-! ## §2. Addresses — `family[block][logical]`, recovered from the FLAT patch index.
+/-! ## §2. Addresses — `family[block][logical]`, recovered from the flat patch index.
 
 `LFactor` carries `patch`, which `flatPatch` built as `famPatchOffset + block`.  The family NAME is
 therefore not in the factor and has to come from the `codes:` declaration, which is why every
@@ -163,7 +163,7 @@ def routeRegionOf : RegionE → String
   | .rect r c0 w => "route[" ++ r.pretty ++ "," ++ c0.pretty ++ "," ++ w.pretty ++ ")"
   | .cells cs => cellsOf cs
 
-/-! ## §4. THE ITEM STREAM — how a block gets its indentation.
+/-! ## §4. The item stream — how a block gets its indentation.
 
 A scoped form's closer (`free` for an `alloc`, `split` for a merge) is a SIBLING an arbitrary
 distance later in the `seq` spine, never a subterm, so a walk over the TREE cannot see it without
@@ -651,7 +651,7 @@ def witnessLine (pt : List (String × Nat)) : String :=
 def resourceLine (kvs : List (String × IdxExpr)) : String :=
   "resource { " ++ String.intercalate ", " (kvs.map (fun kv => kv.1 ++ ": " ++ kv.2.pretty)) ++ " }"
 
-/-! ## §9. GADGET BLOCKS — what a LIBRARY is made of.
+/-! ## §9. Gadget blocks — what a library is made of.
 
 Four of the fourteen `.qppm` artifacts have no `program` block at all: `primer`, `cuccaro`,
 `gidney`, `modmult`.  They are libraries, they exist to be called, and `QParamPPM/File.lean:404`

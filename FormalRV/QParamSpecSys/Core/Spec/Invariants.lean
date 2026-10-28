@@ -510,7 +510,7 @@ the first under-counts by the whole idle population.
 The program states both the opening and the retiring instruction, so both are computable here. -/
 
 /-! ### `count=` and the run bound `hi` were both ignored, and `peak_qubits` was 41.7x too
-SMALL.**
+small.
 
 `request_ancilla count=9 ancilla[b]` claims NINE qubits, `b..b+8`.  The previous sweep bound `count`
 as `_` and mapped `o.qubits` — ONE site — so it opened ONE qubit.  `SysOpKind.requestAncilla`'s own
@@ -635,7 +635,7 @@ def makespanTime (P : SysParams) (env : String → Nat) (p : SysProg) : Time :=
   --   1000.  It was invisible while `windows` discarded units; wiring `Time.toNs` in made it live.
   ⟨.lit (makespan P env p), .ns⟩
 
-/-! ### THE SIX COLUMNS, over a program. -/
+/-! ### The six columns, over a program. -/
 
 structure SysSpec where
   /-- Peak bits/µs into the decoder. -/

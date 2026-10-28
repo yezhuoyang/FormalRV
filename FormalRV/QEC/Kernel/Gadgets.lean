@@ -99,7 +99,7 @@ theorem syscalls_emit_no_checks (P : PhysSpec) (d k : Nat) (env : String → Nat
       ∧ progChecks P d k env (.stmt (.magic .tState (.lit 1))) = 0 :=
   ⟨rfl, rfl, rfl⟩
 
-/-! ### EQUATION LEMMAS — so a block's cost COMPOSES instead of being unfolded.
+/-! ### Equation lemmas — so a block's cost composes instead of being unfolded.
 
 Without these, discharging a per-gadget constant forces `whnf` through the whole compiled block,
 which exhausts the elaborator once eight surgery blocks are nested.  Stating the `seq`/`stmt` arms
@@ -169,7 +169,7 @@ theorem tGadget_checks :
     progChecks rotatedPhys 25 2 (fun _ => 0) (tGadget (.lit 0) (.lit 1) (.lit 25)) = 31225 := by
   decide
 
-/-! ## §4. `CCZ` FROM EIGHT `|T⟩` — the Cain–Xu gadget's resource shape. -/
+/-! ## §4. `CCZ` from eight `|T⟩` — the Cain–Xu gadget's resource shape. -/
 
 /-- **THE `CCZ` GADGET**: eight T-teleportations.  Written as a LOOP, so its printed size does not
 depend on the eight. -/

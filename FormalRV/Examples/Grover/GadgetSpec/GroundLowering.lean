@@ -52,7 +52,7 @@ and only forbids `call`/`inv`/`prim`).  Groundness needs the loops unrolled too,
 figure.  Both are constants: a loop unrolls every trip at the SAME fuel.
 -/
 
-/-! ### The gadget definitions, DOC-INSENSITIVELY -/
+/-! ### The gadget definitions, doc-insensitively -/
 
 theorem andChain_defines :
     ∃ d : GadgetDef, groverGenv.find "andChain" = some d
@@ -112,7 +112,7 @@ theorem andChain_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE
     refine FormalRV.QParam.isGround_unrollAsc (fun j => ?_) _
     rw [FormalRV.QParam.elab_CCX]; rfl
 
-/-! ### §2. `mcz` elaborates ground — BOTH branches of its compile-time `ite` -/
+/-! ### §2. `mcz` elaborates ground — both branches of its compile-time `ite` -/
 
 theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr) :
     FormalRV.QParam.isGround
@@ -340,7 +340,7 @@ theorem grover_mcz_uses_a_controlled_phase (ancE nE : GExpr) :
 #verify_clean FormalRV.Examples.Grover.Spec.grover_mcz_uses_a_controlled_phase
 
 
-/-! ## §11. `grover_W` — DISCHARGED.  The program LOWERS, and no loop is empty
+/-! ## §11. `grover_W` — discharged.  The program lowers, and no loop is empty
 
 **The first of Grover's six obligations.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point.
 
@@ -413,7 +413,7 @@ theorem revOK_unrollAsc {g : Nat → Circ} (hg : ∀ k, revOK (g k) = true) :
   fun n => revOKLedger.unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl) n
     (fun k _ => hg k)
 
-/-! ### §2. The AND chain's elaborate is in that fragment, so its UNCOMPUTE lowers -/
+/-! ### §2. The and chain's elaborate is in that fragment, so its uncompute lowers -/
 
 theorem andChain_elab_revOK (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr) :
     revOK (elabAt groverGenv aenv (f + 4) env
@@ -599,7 +599,7 @@ theorem recordBand_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off
   exact FormalRV.QParamSpec.lower_seq aenv (FormalRV.QParamSpec.lower_measure aenv _ _ envL off)
     (FormalRV.QParamSpec.lower_cif aenv (FormalRV.QParamSpec.lower_X aenv _ envL off))
 
-/-! ### §5. `grover_W` — the program LOWERS, does something, and no loop is empty -/
+/-! ### §5. `grover_W` — the program lowers, does something, and no loop is empty -/
 
 /-- The `H` band's lowering, NAMED — needed because `0 < comOps` is a fact about the term, not
     about its existence. -/

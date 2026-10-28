@@ -296,7 +296,7 @@ theorem T1_relative_error_vanishes (qec : QECCode) (ℓ : BoolVec) (d tau b c : 
   have hassoc : 2 * d * d = 2 * (d * d) := by ring
   omega
 
-/-! ## §5. T3 — EXACT CALIBRATION IS IMPOSSIBLE.  Three independent obstructions.
+/-! ## §5. T3 — exact calibration is impossible.  Three independent obstructions.
 
 The brief asked whether tuning `checksPerRound`, `cxPerCheck` and `roundsPerMerge` can make the
 model reproduce the verified corpus exactly.  It cannot, and not because the constants are

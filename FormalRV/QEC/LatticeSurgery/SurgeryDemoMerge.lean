@@ -61,7 +61,7 @@ def surface3_xx_merge : SurgeryGadget :=
     span_witness       := (List.replicate surface3x2_qec.hx.length false) ++ [true, true]
     merged_qldpc_bound := 8 }
 
-/-! ## §3. The gadget passes the SAME structural verifier -/
+/-! ## §3. The gadget passes the same structural verifier -/
 
 theorem surface3_xx_merge_dimensions :
     SurgeryGadget.dimensions_consistent surface3_xx_merge = true := by decide
@@ -81,7 +81,7 @@ theorem surface3_xx_merge_targets_correctly :
 theorem surface3_xx_merge_verifies :
     SurgeryGadget.verify_surgery_gadget surface3_xx_merge = true := by decide
 
-/-! ## §4. The target is a GENUINE joint logical of the two-patch code -/
+/-! ## §4. The target is a genuine joint logical of the two-patch code -/
 
 /-- **X̄₁X̄₂ is a genuine logical X of surface3 ⊕ surface3**: it commutes with every
     Z-check (in ker H_Z) and is outside the X-stabilizer rowspace — so the merge measures
@@ -90,7 +90,7 @@ theorem surface3_xx_merge_target_is_logical :
     (surface3x2_qec.hz.all (fun r => ! gf2dot r supp_X1X2)
       && ! inRowspace surface3x2_qec.hx supp_X1X2) = true := by decide
 
-/-! ## §5. Semantic correctness: the gadget IMPLEMENTS the joint logical measurement -/
+/-! ## §5. Semantic correctness: the gadget implements the joint logical measurement -/
 
 /-- **The XX-merge implements the joint logical Pauli measurement of X̄₁X̄₂** (R ∧ N), via
     the code-general `surgery_implements_logical_measurement` discharged on the two-patch
@@ -109,7 +109,7 @@ theorem surface3_xx_merge_implements_logical
   surgery_implements_logical_measurement surface3_xx_merge surface3_xx_merge.merged_n signs
     (by decide) (by decide) hsig surface3_xx_merge_verifies
 
-/-! ## §6. A THREE-patch joint measurement (X̄₁X̄₂X̄₃) — same framework, scales up
+/-! ## §6. A three-patch joint measurement (X̄₁X̄₂X̄₃) — same framework, scales up
 
     The same construction measures the joint logical of THREE surface3 patches at once
     (the kind of multi-qubit joint operation a CCZ / Toffoli needs).  Block-diagonal

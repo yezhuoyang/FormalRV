@@ -131,14 +131,14 @@ theorem embed_embed_c_eval_outerRelabel (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
   exact straightLine_c_eval_outerRelabel dim hd aenv b hfrag env
     (off + o₁.eval env aenv + o₂.eval env aenv) g hg hwt C hC
 
-/-! ## §3  THE UPGRADE IS A STRENGTHENING — the old theorems are corollaries -/
+/-! ## §3  The upgrade is a strengthening — the old theorems are corollaries -/
 
 /-- `OuterRelabel` specialised at `f' = f` IS the `pureOf` statement. -/
 theorem pureOf_of_outerRelabel {dim : Nat} (C : BaseCom dim)
     (g : (Nat → Bool) → (Nat → Bool)) (h : OuterRelabel dim C g) (f : Nat → Bool) :
     c_eval C (pureOf dim f) = pureOf dim (g f) := h f f
 
-/-! ## §4  IT COMPOSES — which is the whole point of targeting `OuterRelabel`
+/-! ## §4  It composes — which is the whole point of targeting `OuterRelabel`
 
 `outerRelabel_useq` is already proved in `WorkBandLinearity`.  So an embedded straight-line leaf now
 plugs into a `Com.useq` chain without redoing anything. -/

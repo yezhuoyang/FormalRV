@@ -74,7 +74,7 @@ theorem surgery_schedule_runs_as_merge (g : SurgeryGadget) (s : StabilizerState)
   exact runProgram_map_meas_nil _ s
 
 /-! ## (2) The headline reduction: the logical PPM command reduces to the surgery
-    SCHEDULE-PROGRAM, with readout (R) and non-disturbance (N) holding of the
+    schedule-program, with readout (R) and non-disturbance (N) holding of the
     execution. -/
 
 /-- **The logical Pauli-product-measurement command reduces to the surgery
@@ -113,7 +113,7 @@ theorem logical_PPM_reduces_to_surgery_schedule
     rw [surgery_schedule_runs_as_merge]
     exact surgery_preserves_commuting_logical g L s hmem hcomm
 
-/-! ## (3) The Z-TYPE DUAL (closing (2): both measurement bases).
+/-! ## (3) The Z-type dual (closing (2): both measurement bases).
 
     `runProgram_map_meas_nil` is Pauli-generic, so the Z-type surgery (measuring
     the merged Z-checks `merged_stabilizers_Z`, for a logical Z̄) reduces the same

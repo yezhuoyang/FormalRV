@@ -52,7 +52,7 @@ noncomputable def xorECoh : SExpr :=
     [.var "W", .var "y",
      SExpr.idx "T" (SExpr.add (SExpr.add (.var "tOff") (.var "base")) (.var "k"))]
 
-/-! ### §1a THE LEDGER BINDING — this file binds the `.prog` ITSELF
+/-! ### §1a The ledger binding — this file binds the `.prog` itself
 
 `scripts/surveys/survey_basis_rows.py` only scans Lean files that THEMSELVES bind a `Corpus/` `.prog`.
 Without the two `qparmspec_def`s below the rows proved here would be proved and UNCOUNTED; the two
@@ -88,7 +88,7 @@ theorem binders_agree : lkLookupReq.binders = lkCohReq.binders := rfl
 
 theorem wrapWL_isBasis (e : SExpr) (b : Bool) : isBasisWriter (wrapWL e b) = true := rfl
 
-/-! ## §2 THE CONTEXT `underBinders` HANDS EITHER BODY — generic in the outer `Ctx` -/
+/-! ## §2 The context `underBinders` hands either body — generic in the outer `Ctx` -/
 
 /-- `∀ y < 2^W . ∀α .`, in that order.  `LookupD1.ctxAtL jy g` is `ctxAtG ctxL jy g` by `rfl`. -/
 noncomputable def ctxAtG (c : Ctx) (jy : Nat) (g : ℕ → ℂ) : Ctx :=

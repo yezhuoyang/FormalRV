@@ -4,8 +4,6 @@ import FormalRV.Verifier.ProofGate
 /-!
 # The layout leaf semantics is the single-family one after a rewriting of data factors
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §1.4.
-
 The single-family VQEC leaf semantics `vLeaf dc lw k` never reads a factor's family name: a
 data factor `(F, b, l)` is wire `b·k + l`.  The layout semantics `vLeafL N dc lw` sends it to
 `LO_F + b·k_F + l`, refused outside `[LO_F, HI_F)`.  `phiF N lw` rewrites a factor to block

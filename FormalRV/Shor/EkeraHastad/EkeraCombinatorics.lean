@@ -396,7 +396,7 @@ theorem count_good_pairs_lower_bound (d m ℓ : ℕ) (hm : 2 ≤ m) (hd : Odd d)
   rw [hcong]
   exact count_good_j_lower_bound d m ℓ hm hd
 
-/-! ## §7. The GENERAL count lemma — any `0 < d < 2^m`, `κ = v₂(d) > 0` allowed.
+/-! ## §7. The general count lemma — any `0 < d < 2^m`, `κ = v₂(d) > 0` allowed.
 
 The κ = 0 case above used the coprime bijection `r ↦ dr mod 2^m`.  For general `d` write
 `d = 2^κ · d'` with `d'` odd (`κ = v₂(d)`).  Since `0 < d < 2^m` we get `κ ≤ m-1` (the paper's

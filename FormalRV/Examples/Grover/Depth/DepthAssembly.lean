@@ -587,7 +587,7 @@ theorem grover_supports_value (n k s anc rec : Nat) (h3 : 3 ≤ n) :
   exact opSupports_seq_eq _ [] 0 [] [] _ _ H _ hHval
     (opSupports_seq_eq _ [] 0 [] [] _ _ _ R (grover_kLoop_value n k s anc rec h3) hRval)
 
-/-! ### §24.7  THE BOARD IS WIDE ENOUGH — the wire-range side condition, DISCHARGED. -/
+/-! ### §24.7  The board is wide enough — the wire-range side condition, discharged. -/
 
 /-- **`anc + (n−2)` IS BELOW THE BOARD** whenever the chain actually exists (`3 ≤ n`,
     `1 ≤ k`).  Proved, not assumed: the `mcz` phase kick reads wire `anc + n − 3`, its support

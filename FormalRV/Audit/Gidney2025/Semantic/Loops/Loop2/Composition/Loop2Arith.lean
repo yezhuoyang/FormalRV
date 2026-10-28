@@ -181,7 +181,7 @@ theorem unloop2Step_is_composite (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 
   rw [u2borrow_is_condAdd cl md x n hthr]
   exact u2add_is_addConst cl md (u2borrowNat cl md x n) n
 
-/-! ## §V ANTI-VACUITY — the `requires` conjunct is SPENT, and the false branch is not free
+/-! ## §V Anti-vacuity — the `requires` conjunct is spent, and the false branch is not free
 
 `modulus * 2^(n-cl) < 2^n` is exactly `hthr`, and §2 is FALSE without it: at `thr = M` the
 circuit adds `M - M = 0` while the define computes `(a + M - 0) % M = a % M` — the same here, but

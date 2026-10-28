@@ -75,7 +75,7 @@ theorem hadamards_resource_is_the_parse :
       , (ResKey.depth, .lit 1), (ResKey.width, .var "n"), (ResKey.ops, .var "n")
       , (ResKey.qubits, .var "n") ] := rfl
 
-/-! ## §3 THE COST WITNESSES — read off the FROZEN leaf costs, not invented -/
+/-! ## §3 The cost witnesses — read off the frozen leaf costs, not invented -/
 
 /-- `n` Toffolis: `xCtrlCost 2 = { t := 7, toff := 1 }`, `n` times. -/
 def initGCost (n : Nat) : Cost := { t := 7 * n, toff := n }

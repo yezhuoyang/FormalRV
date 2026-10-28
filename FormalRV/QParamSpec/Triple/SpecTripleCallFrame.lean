@@ -144,7 +144,7 @@ theorem basisOf_meets (de : DefEnv) (fuel : Nat) (c : Ctx) (w : Writer)
   rw [basisOf_eq_foldl de fuel c w hw f0]
   exact foldl_setAt_eq _ f0 p.1 p.2 ⟨p, hp, rfl⟩ (fun q hq hqp => (hcons q hq p hp hqp))
 
-/-! ## §3  PAIR CHANNELS — the circuits that conjugate basis pairs by a basis action -/
+/-! ## §3  Pair channels — the circuits that conjugate basis pairs by a basis action -/
 
 /-- `C` conjugates every basis pair `|f⟩⟨g|` to `|π f⟩⟨π g|`.  Every unitary that permutes the
     computational basis is one; `gateCom_pair` says every well-typed `Gate` tree is. -/
@@ -312,7 +312,7 @@ theorem specTriple_of_cellStep {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : C
   exact hstep _ (satCells_pure_of_meets dim _ hdim _
     (basisOf_meets de fuel cc wpre hB hcons (fun _ => false)))
 
-/-! ## §6  READING CELLS OFF A BAND — the decoding every use site needs -/
+/-! ## §6  Reading cells off a band — the decoding every use site needs -/
 
 theorem zipIdx_strideWires (a st n : Nat) :
     (strideWires a st n).zipIdx = (List.range n).map (fun i => (a + st*i, i)) := by
@@ -360,7 +360,7 @@ theorem cells_tensor (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : Writer) (p : Na
       ↔ p ∈ writerCells de fuel c l ∨ p ∈ writerCells de fuel c r := by
   simp only [writerCells, List.mem_append]
 
-/-! ### the same decoders as LIST EQUATIONS — what a use site `rw`s with -/
+/-! ### the same decoders as list equations — what a use site `rw`s with -/
 
 theorem writerCells_tensor (de : DefEnv) (fuel : Nat) (c : Ctx) (l r : Writer) :
     writerCells de fuel c (.tensor l r) = writerCells de fuel c l ++ writerCells de fuel c r := rfl

@@ -45,7 +45,7 @@ open FormalRV.LatticeSurgery.SurfaceShorResourceCount
 open FormalRV.QEC.Time
 open FormalRV.QEC.Parametric
 
-/-! ## §1. Footprint of the canonical surgery gadget — REUSED, not re-derived.
+/-! ## §1. Footprint of the canonical surgery gadget — reused, not re-derived.
 
 `SyscallStudy.Calibration` §1 already establishes the builder's merged-code shape for
 every data code and every target: `canonicalX_merged_n` (`merged_n = n + 1`) and
@@ -72,7 +72,7 @@ theorem canonicalX_meas_per_round (qec : QECCode) (ℓ : BoolVec) (tau bound : N
       = qec.hx.length + qec.hz.length + 2 :=
   FormalRV.QEC.SyscallStudy.canonicalX_check_count qec ℓ tau bound
 
-/-! ## §2. T1 — THE TIME BOUND.  Reported `m·d`, actual `m·τ_s`; α = 3/2, TIGHT.
+/-! ## §2. T1 — the time bound.  Reported `m·d`, actual `m·τ_s`; α = 3/2, tight.
 
 Two conventions collide in this repository.
 
@@ -122,7 +122,7 @@ not a counterexample to it. -/
 theorem T1_tight_witness_is_admissible : 2 * 3 ≤ 3 * 2 ∧ (2 : Nat) ≤ 3 :=
   ⟨Nat.le_refl 6, Nat.le_succ 2⟩
 
-/-! ### §2.1 The obligation bundle EXCLUDES the paper's convention.
+/-! ### §2.1 The obligation bundle excludes the paper's convention.
 
 T1 measures a gap.  This subsection shows the gap cannot be closed by supplying a
 different `RoutingSpec`: `RoutingSpecOK` does not merely PREFER `rounds = d`, it
@@ -324,7 +324,7 @@ theorem T3c_parN_duration (g : SurgeryGadget) (s n : Nat) :
     rw [ih]
     exact Nat.max_self _
 
-/-! ### §4.2 THE VIOLATING PAIR — high-rate surgery is inexpressible -/
+/-! ### §4.2 The violating pair — high-rate surgery is inexpressible -/
 
 /-- **T3d — THE NEGATIVE CONTROL.**  Two PPMs placed on the SAME block are rejected by
 `wellFormed` whenever both footprints are non-empty — regardless of whether the
@@ -453,7 +453,7 @@ theorem T5c_same_report_unbounded_truth (L : AncillaLaw) (qec : QECCode)
     have hw : rowWeight (List.replicate c true) = c := by unfold rowWeight; simp
     omega
 
-/-! ### §5.1 The leak is REAL on a lifted-product code, not only in principle.
+/-! ### §5.1 The leak is real on a lifted-product code, not only in principle.
 
 `lp39 = LP(A, A†)` with `ℓ = 3` and the `2 × 3` seed below is a `[[39, 7, ·]]` LP code.
 Its seven computed X-logicals do NOT have a common weight: they range over `{4, 6, 10}`.
@@ -522,7 +522,7 @@ theorem T5f_two_parallel_ppms_cost_two_blocks (qec : QECCode) (ℓ₁ ℓ₂ : B
       canonicalX_footprint] at hsum
   omega
 
-/-! ## §6. T2 — REALISABILITY.  The model prediction IS the compiled count.
+/-! ## §6. T2 — realisability.  The model prediction is the compiled count.
 
 T5 says the model's SHAPE is wrong for qLDPC ancilla systems.  T2 says the model is
 nonetheless an honest description of the object the repository actually compiles: the

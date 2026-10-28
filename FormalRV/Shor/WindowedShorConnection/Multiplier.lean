@@ -22,7 +22,7 @@ open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.VerifiedShor.Windowed
 
-/-! ## §7. The windowed in-place modular multiplier — UNCONDITIONAL.
+/-! ## §7. The windowed in-place modular multiplier — unconditional.
 
     With `h_tw` (`swapTargetWindows_h_tw`) and `h_unload`
     (`windowed_unload_concrete`) both now proven, the 5-stage in-place

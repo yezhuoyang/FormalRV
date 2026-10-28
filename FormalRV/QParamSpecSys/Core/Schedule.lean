@@ -35,7 +35,7 @@ namespace FormalRV.QParamSpecSys
 open FormalRV.QEC.Parametric
 open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 
-/-! ## §1. THE RESOURCE AXES — a list, never an index. -/
+/-! ## §1. The resource axes — a list, never an index. -/
 
 /-- The constrained axes a schedule must fit inside.
 
@@ -89,7 +89,7 @@ ways this schedule could have been blocked are not being checked at all. -/
 def unboundedAxes (ms : List (String × Nat)) : Nat :=
   (Res.all.filter (fun r => (capOf ms r).isNone)).length
 
-/-! ## §2. THE TASK — one scheduling node, read off one line. -/
+/-! ## §2. The task — one scheduling node, read off one line. -/
 
 /-- A site key: the register AND the evaluated index.
 
@@ -124,7 +124,7 @@ structure Task where
 def Task.fin     (a : Task) : Nat := a.start + a.dur
 def Task.siteFin (a : Task) : Nat := a.start + a.siteHold
 
-/-! ## §3. THE DEPENDENCE MODEL — the crux, and the only place ordering comes from. -/
+/-! ## §3. The dependence model — the crux, and the only place ordering comes from. -/
 
 /-- Why `a` precedes `b`.  THREE REASONS, AND NO OPCODE APPEARS IN ANY OF THEM. -/
 inductive DepKind where
@@ -182,7 +182,7 @@ def wawEdges (ts : List Task) : Nat :=
     a.idx < b.idx && (b.writes.any (fun w => a.writes.any (bandsOverlap w))
                       || b.writes.any (fun w => a.reads.any (bandsOverlap w)))))).length
 
-/-! ## §4. THE BACKGROUND — `idle_extract` is SEEDED, never scheduled. -/
+/-! ## §4. The background — `idle_extract` is seeded, never scheduled. -/
 
 /-- **IDLE EXTRACTION IS A CONSTANT LOAD ON THE DECODER, IN EVERY REGION.**
 
@@ -218,7 +218,7 @@ separately.  USING THIS WHERE A BACKGROUND EXISTS IS THE UNSOUNDNESS; it is name
 can see which it is. -/
 def noBackground : Res → Nat := fun _ => 0
 
-/-! ## §5. FEASIBILITY — whole-window, against all OTHER tasks. -/
+/-! ## §5. Feasibility — whole-window, against all other tasks. -/
 
 /-- **`b` IS EXCLUDED FROM ITS OWN LOAD.**  Without this line the site conjunct compares `b`
 against itself and `scheduleFeasible` is identically FALSE on every op that names a qubit; the
@@ -338,7 +338,7 @@ def unfitOps (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
     (fun b => (b.idx, releaseOf P ts b, b.start))
 
 
-/-! ## §7. BUILDING THE TASKS — one region at a time. -/
+/-! ## §7. Building the tasks — one region at a time. -/
 
 namespace Sched
 

@@ -83,7 +83,7 @@ no third arrow. -/
 noncomputable def groverLower (dim n k s anc rec : Nat) : Option (BaseCom dim) :=
   (groverElab n k s anc rec).toBaseCom [] dim (groverEnv n k s anc rec) 0
 
-/-! ## §2. `W` — WELL-FORMEDNESS.  Highest priority: without these the claim is about another
+/-! ## §2. `W` — well-formedness.  Highest priority: without these the claim is about another
 operator (`SPEC_NORM.md` §1).  The language cannot state any of them. -/
 
 /-! ### The preconditions, on the numbers.
@@ -178,7 +178,7 @@ below is ever read at an environment the program was not written for. -/
 def groverW (dim : Nat) (env : VarEnv) : Prop :=
   ∃ n k s anc rec : Nat, env = groverEnv n k s anc rec ∧ GroverW dim n k s anc rec
 
-/-! ## §3. `S` — SEMANTIC ACTION.  Exact, ∀-parametric, on the canonical path. -/
+/-! ## §3. `S` — semantic action.  Exact, ∀-parametric, on the canonical path. -/
 
 /-- The Grover angle: the unique `θ ∈ [0, π/2]` with `sin θ = 2^(−n/2)`.  `2^(−n/2)` is written
 `1 / √(2^n)` to stay inside `Real.sqrt` rather than `rpow`. -/
@@ -220,7 +220,7 @@ def groverS : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
       readsProb dim (rec + n) n s (c_eval C (pureOf dim (fun _ => false)))
         = ((groverProb n k : ℝ) : ℂ)
 
-/-! ## §4. `A` — ANCILLA CLEANLINESS.  Its own line, never folded into `S`: no value proof detects
+/-! ## §4. `A` — ancilla cleanliness.  Its own line, never folded into `S`: no value proof detects
 its failure (`SPEC_NORM.md` §3). -/
 
 -- `ZeroAt` IS DEFINED IN `Basis/ZeroAtCalculus.lean` — it is the shape EVERY ancilla-
@@ -242,7 +242,7 @@ def groverA (dim : Nat) (env : VarEnv) : Prop :=
     ∀ t : Nat, t ≤ k → ∀ C : BaseCom dim, groverLower dim n t s anc rec = some C →
       ∀ j : Nat, j < n - 2 → ZeroAt dim (anc + j) (c_eval C (pureOf dim (fun _ => false)))
 
-/-! ## §5. `R` — RESOURCE.  An INDEPENDENT path: nothing in this section mentions `BaseCom`,
+/-! ## §5. `R` — resource.  An independent path: nothing in this section mentions `BaseCom`,
 `c_eval` or a matrix, and nothing in §3/§4 mentions `Cost`.  They share only `groverProg`. -/
 
 /-- How many of the low `n` bits of `s` are ZERO — the width of the oracle's X-mask, and the one
@@ -287,7 +287,7 @@ def groverRdepth : Prop :=
     toffoliDepth (groverEnv n k s anc rec) [] (groverElab n k s anc rec) = 4 * k * (n - 2)
       ∧ maxLayerWidth (groverEnv n k s anc rec) [] (groverElab n k s anc rec) ≤ 1
 
-/-! ## §6. `N` — NON-VACUITY.  Guards everything above. -/
+/-! ## §6. `N` — non-vacuity.  Guards everything above. -/
 
 /-- The `M = 2` companion of `groverProb`: with two marked strings the angle is
 `arcsin(√(2/2^n))` and the mass splits between them, so the per-string probability is
@@ -363,7 +363,7 @@ def groverNfalse : Prop :=
     ∨ groverNfalse_A_band
     ∨ groverNfalse_R_blind
 
-/-! ## §7. THE COMPILED CONTROLS — the only proofs in this file
+/-! ## §7. The compiled controls — the only proofs in this file
 
 Every one of these is a fact the statements above depend on.  They are compiled so that the
 resource closed form, the fuel choice and the two residuals cannot drift into prose. -/
@@ -603,7 +603,7 @@ def grover_R_count_symbolic : Prop :=
   ∃ ce : CostExpr, Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg) = some ce
     ∧ groverRcount ce
 
-/-! ### CALIBRATION FOR `grover_R_count_symbolic` — the closed form AGREES with the symbolic
+/-! ### Calibration for `grover_R_count_symbolic` — the closed form agrees with the symbolic
 walk at eight spread parameter points, now that the walk exists.
 
 THIS IS NOT THE SPEC AND MUST NOT BE READ AS ONE (`SPEC_NORM.md` rule 1): `groverRcount` demands
@@ -645,7 +645,7 @@ def grover_R_depth : Prop := groverRdepth
 genuinely false. -/
 def grover_N : Prop := groverNmoves ∧ ¬ groverNfalse
 
-/-! ## §9. THE ASSEMBLER — the check that §8 really is `GadgetSpec`
+/-! ## §9. The assembler — the check that §8 really is `GadgetSpec`
 
 It compiles TODAY, with no `sorry`: the seven obligations are hypotheses, not axioms, and their
 types are the record's field types at Grover's field values.  A missing or mis-quantified line

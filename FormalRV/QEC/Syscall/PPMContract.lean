@@ -59,7 +59,7 @@ namespace FormalRV.QEC.Syscall
 
 open FormalRV.QEC.Kernel
 
-/-! ## §1. The logical basis, summarised by the ONE number the cost needs.
+/-! ## §1. The logical basis, summarised by the one number the cost needs.
 
 Cain–Xu cite upcoming work for a low-weight basis in which every single-qubit logical of
 `lp₂₀^{3,7}` (resp. `lp₂₄^{3,7}`) has physical weight at most 200 (resp. 224), and publish
@@ -83,7 +83,7 @@ The support of `⨂ᵢ P̄ᵢ` cannot exceed the union of the supports. -/
 def LogicalBasis.productWeight (B : LogicalBasis) (ls : List Nat) : Nat :=
   (ls.map B.weightOf).foldl (· + ·) 0
 
-/-! ## §2. THE PROVIDER CONTRACT — the syscall's implementation side.
+/-! ## §2. The provider contract — the syscall's implementation side.
 
 This is the interface any surgery construction must present, and the ONLY thing the
 compiler above is allowed to know about it.  The signature is the fix for W: `ancillaFor`
@@ -282,7 +282,7 @@ theorem serveBatch_accepts_disjoint (S : SurgeryProvider) (B : LogicalBasis) (d 
   rw [hd, hl, decide_eq_true h2]
   rfl
 
-/-! ## §5. ADMISSION CONTROL — making the dead `Device` fields live.
+/-! ## §5. Admission control — making the dead `Device` fields live.
 
 `ResourceKernel.kernOK` reads `maxPatches` and `maxCells`.  It never reads `factoryCount` or
 `decoderChecksPerRound`, so a program can be space-safe at every step and still demand more
@@ -344,7 +344,7 @@ can produce in its own runtime is refused, at the same space and bandwidth. -/
 theorem admission_catches_magic_starvation :
     admit ge2021Board ⟨100, 500, 3_000_000, 100_000⟩ 1 1000 = false := by decide
 
-/-! ## §6. THE NAIVE PROVIDER — verifiable, not optimal.
+/-! ## §6. The naive provider — verifiable, not optimal.
 
 Cain–Xu give no parallel-PPM construction, so we supply the one that needs none: low-rate
 surgery, one logical per gadget, with the graph-based ancilla law of App. C.1 in its crudest
@@ -384,7 +384,7 @@ theorem lowRateSequential_refuses_batches (B : LogicalBasis) (rs : List PPMReque
   show 1 < rs.length
   omega
 
-/-! ## §7. REALISABILITY — the provider is not fiction.
+/-! ## §7. Realisability — the provider is not fiction.
 
 A contract nobody can implement proves nothing.  `Realises` ties a provider's charge to an
 actual gadget that passes `verify_surgery_gadget`; §7 discharges it on the verified LP

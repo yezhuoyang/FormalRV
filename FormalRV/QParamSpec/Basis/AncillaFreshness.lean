@@ -241,7 +241,7 @@ theorem bitAt_pureOf (d q : Nat) (f : Nat → Bool) (hq : q < d) :
   | false => rw [proj_false_on_f_to_vec d q hq f, hfq]; simp
   | true  => rw [proj_true_on_f_to_vec d q hq f, hfq]; simp
 
-/-! ### §2c-bis THE `Circ`-LEVEL WRAPPER — `PB`/`KB`, exactly `PZ`/`KZ` with the bit -/
+/-! ### §2c-bis the `Circ`-level wrapper — `PB`/`KB`, exactly `PZ`/`KZ` with the bit -/
 
 def PB (dim q : Nat) (b : Bool) (C : BaseCom dim) : Prop :=
   ∀ rho : DensityMat dim, BitAt dim q b rho → BitAt dim q b (c_eval C rho)

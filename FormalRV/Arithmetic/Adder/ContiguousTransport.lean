@@ -354,7 +354,7 @@ theorem contiguous_wellTyped (n q : Nat) :
   have := deinterleave_maps_lt n q x (by omega)
   omega
 
-/-! ### Layout bookkeeping that DOES transport, and the one field that does not.
+/-! ### Layout bookkeeping that does transport, and the one field that does not.
 
 The contiguous layout is: accumulator bit `i` at `q+i`, addend bit `i` at
 `q+n+i`, clean carry-in at `q+2n`.  The in-block / injectivity facts hold for the
@@ -385,7 +385,7 @@ theorem contiguous_augend_addend_NOT_globally_disjoint (n q : Nat) :
     ¬ (∀ i j, q + i ≠ q + n + j) := by
   intro h; exact h n 0 (by omega)
 
-/-! ## §5. Packaging: the contiguous PACKED layout as a `TwoBaseBoundedAdder`.
+/-! ## §5. Packaging: the contiguous packed layout as a `TwoBaseBoundedAdder`.
 
 The two-base, width-aware interface (`Adder/TwoBaseBoundedAdder.lean`) is what the
 contiguous layout fits.  This is the *packed* specialization: accumulator base

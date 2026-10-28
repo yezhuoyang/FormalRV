@@ -37,7 +37,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §1 THE FILE, BOUND — every constant is the elaborator reading the artifact off disk -/
+/-! ## §1 The file, bound — every constant is the elaborator reading the artifact off disk -/
 
 prog_env geGadgets from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 prog_def geProgC from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -188,7 +188,7 @@ theorem gExpAllMeasure_resource_is_the_parse :
       , (ResKey.meas, .mul (.var "numMults") (.var "wExp"))
       , (ResKey.ops, .mul (.mul (.lit 2) (.var "numMults")) (.var "wExp")) ] := rfl
 
-/-! ## §4 THE COST WITNESSES — read off the FROZEN leaf costs -/
+/-! ## §4 The cost witnesses — read off the frozen leaf costs -/
 
 /-- `n` Hadamards: `hCtrlCost 0 = some { cliff := 1 }`. -/
 def hadamardsCost (n : Nat) : Cost := { cliff := n }

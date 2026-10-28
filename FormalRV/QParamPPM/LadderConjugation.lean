@@ -190,7 +190,7 @@ theorem cnot_conj_padZ (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hct : c �
       = pad_u dim c σz * pad_u dim t σz
   rw [hstep, ← pad_u_sub, proj0_sub_proj1]
 
-/-! ## §3 THE TWO-FACTOR LADDER — what a `measure Z q Z anc` actually builds
+/-! ## §3 The two-factor ladder — what a `measure Z q Z anc` actually builds
 
 `measPCircAtWire` emits `CX Q→M ; CX A→M` before the measurement.  As a matrix the second acts
 LAST, so the conjugation of `Z_M` runs outward through `CX A→M` first, then `CX Q→M`.
@@ -236,7 +236,7 @@ theorem ladder2_conj_padZ (dim Q A M : Nat)
     _ = pad_u dim A σz * (pad_u dim Q σz * pad_u dim M σz) := by
         rw [cnot_conj_padZ dim Q M hQ hM hQM]
 
-/-! ## §4 AND AT THE **PROJECTOR** — the gadget really is a measurement of `Z_Q · Z_A`
+/-! ## §4 And at the projector — the gadget really is a measurement of `Z_Q · Z_A`
 
 §3 is about the observable `Z_M`.  What the circuit actually sandwiches is the outcome PROJECTOR,
 and lifting §3 to it is linearity plus one fact: the unladder undoes the ladder, `U_unl · U_lad = 1`.

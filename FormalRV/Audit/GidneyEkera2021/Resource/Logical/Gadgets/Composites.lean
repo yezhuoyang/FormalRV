@@ -143,7 +143,7 @@ loop bound is a `GExpr` and divides in ℕ outright; the SPEC's `meas` entry is 
 divides through `Int.fdiv` in ℂ.  The column is exactly the claim that the two agree, and before
 `evalF_fdiv_nat` there was no term in the tree that could say so. -/
 
-/-! ### §9a THE `define` LOOKUPS — `rfl` against `geDefs`, and the unfold rules -/
+/-! ### §9a The `define` lookups — `rfl` against `geDefs`, and the unfold rules -/
 
 theorem ceilDiv_lookup :
     geDefs.find? (fun p => p.1 == "ceilDiv")
@@ -523,7 +523,7 @@ theorem gRunwayAdd_defines :
               (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §11c THE COST WITNESSES — read off the FROZEN leaf costs
+/-! ### §11c The cost witnesses — read off the frozen leaf costs
 
 `xCtrlCost 1 = some { cliff := 1 }` (a `CX`) and `Circ.costN? 0 … (.CCX _ _ _) = some { t := 7,
 toff := 1 }`, so a Cuccaro block (`CX ; CX ; CCX`) is `{ t := 7, toff := 1, cliff := 2 }` and an
@@ -541,7 +541,7 @@ nonlinear `omega` that would not go through. -/
 def runwayAddCost (pc pl : Nat) : Cost :=
   { t := pc * (14 * pl), toff := pc * (2 * pl), cliff := pc * (4 * pl) }
 
-/-! ### §11d THE PRICING LEMMAS — on the ELABORATED CALL, four levels down -/
+/-! ### §11d The pricing lemmas — on the elaborated call, four levels down -/
 
 theorem cuccaroMAJ_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (aE bE cinE : GExpr) (m : MapExpr) (hm : m.isId = true) :
@@ -721,7 +721,7 @@ theorem gRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, runwayAddCost, relocAdderCost, Cost.mk.injEq]
   and_intros <;> trivial
 
-/-! ### §11e THE SPEC HALF — a `.app` INSIDE a `.app`, over the division bridge
+/-! ### §11e The spec half — a `.app` inside a `.app`, over the division bridge
 
 ONE PROOF, TWO KEYS.  `toffRunwayAdd` and `cliffRunwayAdd` have the SAME body up to the name of
 the inner `define` and its coefficient, so the value lemma is parametric in both and the `toffoli`

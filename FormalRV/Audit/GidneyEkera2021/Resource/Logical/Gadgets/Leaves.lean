@@ -28,7 +28,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ## §5 THE SPEC HALF — the parsed `resource` block HOLDS of the cost -/
+/-! ## §5 The spec half — the parsed `resource` block holds of the cost -/
 
 /-- **`hadamards`'s `resource` COLUMN HOLDS.** -/
 theorem hadamards_R_count_parsed (dim n : Nat) :

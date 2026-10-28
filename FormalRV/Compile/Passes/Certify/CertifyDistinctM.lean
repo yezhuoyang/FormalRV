@@ -5,8 +5,7 @@ import FormalRV.Compile.Register.AddressedActionComplete
 /-!
 # The declared codes represent every compatible target: a family table
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §4 (Stage F), for
-`FormalRV/Compile/Passes/CertifyDistinct.lean`.
+The multi-family form of `FormalRV/Compile/Passes/Certify/CertifyDistinct.lean`.
 
 `CertifyM.compile_sound_certifiedM` decides the model obligation of the printed program with
 `codeLogicalB`: at the parameter point every target is interpreted in the table of codes and its

@@ -561,7 +561,7 @@ theorem ventCellKappa_trivial_off (mw tw : Nat) (f g : Nat → Bool)
     (hf : f mw = false) (hg : g mw = false) : ventCellKappa mw tw f g = 1 := by
   unfold ventCellKappa; simp [hf, hg]
 
-/-! ### THE FOLD — `ventCorrectAt`'s whole band, as a PRODUCT of named coefficients -/
+/-! ### The fold — `ventCorrectAt`'s whole band, as a product of named coefficients -/
 
 /-- The `BaseCom` one `ventCorrectAt` cell lowers to: guard wire `p.1`, `Z` target `p.2`. -/
 noncomputable def ventCellCom (dim : Nat) (p : Nat × Nat) : BaseCom dim :=
@@ -649,7 +649,7 @@ theorem ventChain_squares_to_one (mw tw : Nat) (f g : Nat → Bool)
     ([(mw, tw), (mw, tw)].map (fun p => ventCellKappa p.1 p.2 f g)).prod = 1 := by
   simp [ventCellKappa_is_not_one mw tw f g hf hg ht]
 
-/-! ### THE LOWERING — from `ventCorrectAt`'s OWN SYNTAX to the chain
+/-! ### The lowering — from `ventCorrectAt`'s own syntax to the chain
 
 The three rungs above are about `BaseCom` terms.  This one connects them to the `Circ` the gadget is
 actually written in (`Gidney2025Vocab.lean:293-295`:

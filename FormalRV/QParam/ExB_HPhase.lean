@@ -59,7 +59,7 @@ open FormalRV.Shor.Program.Layering (opSupports supportsOf stepSched SchedSt lay
   layerWidths toffoliDepth)
 open Matrix
 
-/-! # §1. THE TWO GADGETS — syntax only
+/-! # §1. The two gadgets — syntax only
 
 `hLayer` is NOT redefined — it is `Ex1.hLayer`, the owner's worked example, imported. -/
 
@@ -149,7 +149,7 @@ INDEPENDENT of §4-§6.  Nothing in §3 mentions a state, a matrix or a `dim`; �
 compile if §4 onwards were deleted.  It shares exactly one thing with the correctness path:
 elaboration. -/
 
-/-! ## §3.1  COUNT — on the shipped `Circ.cost?` ledger -/
+/-! ## §3.1  Count — on the shipped `Circ.cost?` ledger -/
 
 /-- `{cliff := k} + {cliff := 1} = {cliff := k+1}`, spelled out so the inductions below never have
     to unfold the `Add Cost` instance. -/
@@ -241,7 +241,7 @@ theorem cost_unrollAsc_Rz (env : VarEnv) (aenv : ArrEnv) (q : Nat) (m : Nat → 
             = some (rzLadderCost m n) from ih]
       rfl
 
-/-! ### The rotation index decides the gate CLASS — a live defect in §B2's `R`
+/-! ### The rotation index decides the gate class — a live defect in §B2's `R`
 
 `SPECS.md` §B2 says "count: `n` rotations".  `rzCost` (`GateLang.lean`) disagrees for three of the
 four cases: index `0` is `Z`, index `1` is `S` (both Clifford), index `2` is `T`.  Only index `≥ 3`
@@ -633,7 +633,7 @@ theorem hLayerCollapsed_R_depth (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (en
       = some (n + 1)
   rw [List.map_replicate, depthOfOps_sameWire base n]
 
-/-! ### §3.2.5 WHY THE MERGE WAS NECESSARY — the shipped depth is BLIND here -/
+/-! ### §3.2.5 Why the merge was necessary — the shipped depth is blind here -/
 
 /-- A `false`-tagged operation occupies no layer: `stepSched` leaves the histogram alone. -/
 theorem stepSched_counts_of_false (st : SchedSt) (op : Bool × List Nat) (h : op.1 = false) :
@@ -697,7 +697,7 @@ theorem rzLadder_toffoliDepth_blind (env : VarEnv) (aenv : ArrEnv) (q : Nat) (m 
     (by intro o ho; rw [List.eq_of_mem_replicate ho]) _]
   rfl
 
-/-! ### §3.2.6 UNTRUSTED COLUMN — concrete `#guard`s, NOT kernel-checked claims
+/-! ### §3.2.6 Untrusted column — concrete `#guard`s, not kernel-checked claims
 
 Everything above this point is a ∀-parametric theorem.  The five lines below are `#guard`s at
 CONCRETE circuits: they are evaluations, not proofs, and nothing in this file depends on them.
@@ -749,7 +749,7 @@ open GExpr Circ
 
 end UntrustedGuards
 
-/-! ## §3.3  SPACE, and `A` — ancilla cleanliness
+/-! ## §3.3  Space, and `A` — ancilla cleanliness
 
 Both gadgets borrow NOTHING.  "None borrowed" is not a remark: it is the statement that every wire
 the elaborated gadget touches lies in the band the caller declared, proved on the shipped
@@ -886,7 +886,7 @@ theorem rzChainU_out_of_range (dim q : Nat) (h : dim ≤ q) (θ : Nat → ℝ) (
   show uc_eval (BaseUCom.Rz (θ n) q : BaseUCom dim) * uc_eval (rzChainU dim q θ n) = 0
   rw [uc_eval_Rz_eq, pad_u_ill_typed _ h, Matrix.zero_mul]
 
-/-! ### §4.1 The phase is CONDITIONAL — which is the whole content
+/-! ### §4.1 The phase is conditional — which is the whole content
 
 A phase applied to EVERY basis state is a global phase and is invisible in the density semantics.
 The claim above has content because the phase is applied only when `f q` is set: on a
@@ -928,7 +928,7 @@ theorem rzChainU_moves (dim q : Nat) (hq : q < dim) (hd : 0 < dim) (θ : Nat →
   · linear_combination hc
   · exact absurd hv (f_to_vec_ne_zero dim (update f q true))
 
-/-! ### §4.2 A CONCRETE, NON-TRIVIAL PHASE — so `N` is witnessed, not merely conditional -/
+/-! ### §4.2 A concrete, non-trivial phase — so `N` is witnessed, not merely conditional -/
 
 /-- `Circ.Rz q 0` is `Z`: its angle is `-π` and its phase is `-1 ≠ 1`. -/
 theorem ladderAngle_zero_phase :
@@ -938,7 +938,7 @@ theorem ladderAngle_zero_phase :
   rw [Complex.exp_neg, Complex.exp_pi_mul_I]
   norm_num
 
-/-! # §5. COMPOSITION — the C-specs
+/-! # §5. Composition — the C-specs
 
 §2 says which circuit the parametric term denotes.  The shipped lowering sends it to a `BaseCom`.
 §4 says what that object does to a state.  Here — and NOWHERE ELSE in this file — do a `Circ` and
@@ -1105,7 +1105,7 @@ theorem rzLadder_N_false_at_zero_angle (dim q : Nat) (hq : q < dim) (hd : 0 < di
   rw [rzChainU_on_basis dim q hq hd _ f 0, Finset.sum_range_zero]
   cases hf : f q <;> simp
 
-/-! # §7. THE DEFECT REGISTER — what this exercise EXPOSED
+/-! # §7. The defect register — what this exercise exposed
 
 Each entry names the theorem in this file that witnesses it, or says explicitly that it is a
 reading of the source rather than a proof.

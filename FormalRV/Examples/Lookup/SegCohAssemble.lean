@@ -443,7 +443,7 @@ theorem XCov_leafComG (dim W posB posS segL segS : Nat) (hpos : posB + W ≤ dim
         exact XCov_CNOT dim w ct' (posB + (W - 1 - n)) hw hct (by omega) (by omega) hne (by omega)
       · rw [if_neg hb]; exact XCov_skip dim w
 
-/-! ### §4b THE PACKED LAYOUT — the one the corpus uses, and the one the SPEC side is stated at -/
+/-! ### §4b The packed layout — the one the corpus uses, and the one the spec side is stated at -/
 
 /-- **THE DEPTH-`d` RUN AT AN ARBITRARY Nat-VALUED TABLE, AT THE PACKED LAYOUT.**
     Every hypothesis of `SegCohNonConst.segChan_run_gen` is discharged here; what is left are the
@@ -745,7 +745,7 @@ theorem unaryQROMSegCoh_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat
   exact ⟨C, hC, lkSeg_row_generic_of_residual d W W 0 tf C
     (lkSegResidualG_holds_packed d W tf tv htf hW C hCe)⟩
 
-/-! ### §7b THE `unaryQROMCoh` ROW — through the `Ctx` congruence -/
+/-! ### §7b The `unaryQROMCoh` row — through the `Ctx` congruence -/
 
 theorem unaryQROMCoh_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat)
     (tf : ℕ → ℂ) (tv : ℕ → ℕ) (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64) :

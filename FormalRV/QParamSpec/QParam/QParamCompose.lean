@@ -58,7 +58,7 @@ theorem SpecCost.intro {env : VarEnv} {aenv : ArrEnv} {circ : Circ} {b : SpecBlo
     SpecCost env aenv circ b de fuel c :=
   ⟨cost, hprice, hblock⟩
 
-/-! ## §2 THE SIDE CONDITIONS — relations on the parsed BLOCKS
+/-! ## §2 The side conditions — relations on the parsed blocks
 
 These are the only thing a lane supplies.  They mention no circuit and no `Cost`: they are pure
 statements about what three (or two) `resource` lines READ to, so they are discharged by `omega` /
@@ -550,7 +550,7 @@ theorem SpecCost.det {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {x y :
   exact ⟨by exact_mod_cast a2, by exact_mod_cast a1, by exact_mod_cast a3,
          by exact_mod_cast a4, by exact_mod_cast a5⟩
 
-/-! ## §V ANTI-VACUITY — the rules can FAIL
+/-! ## §V Anti-vacuity — the rules can fail
 
 A calculus whose rules hold of everything proves nothing.  `ResourceSum` is a real constraint:
 these exhibit a triple it REJECTS, and one it accepts, so the rejection is attributable to the
@@ -731,7 +731,7 @@ theorem toffL2_value_at_three_widths (F : Nat) (c : Ctx) :
   · rw [toffL2_value F c 7 3 (by norm_num) (by norm_num)]; norm_num [Finset.sum_range_succ]
   · rw [toffL2_value F c 9 4 (by norm_num) (by norm_num)]; norm_num [Finset.sum_range_succ]
 
-/-! ### §Vb′ **THE NEGATIVE CONTROLS** — three, each asserting WHICH detector fires
+/-! ### §Vb′ The negative controls — three, each asserting which detector fires
 
 `a-control-can-be-refused-for-the-wrong-reason-and-look-perfect`: two controls written on this
 campaign were refused for a SYNTAX error and never reached the clause they tested.  Each refusal
@@ -813,7 +813,7 @@ theorem unelaborated_call_satisfies_no_block (env : VarEnv) (aenv : ArrEnv)
   rw [unelaborated_call_refuses_to_price] at hprice
   simp at hprice
 
-/-! ## §S THE **SEMANTIC** SEQUENCE RULE — the one this file did not have
+/-! ## §S The semantic sequence rule — the one this file did not have
 
 **EVERY COMPOSITION RULE ABOVE IS `SpecCost.*`, i.e. the RESOURCE judgment.**  Until now there
 was NO rule for `specTriple` at all, which meant the semantic column could not be composed: a lane

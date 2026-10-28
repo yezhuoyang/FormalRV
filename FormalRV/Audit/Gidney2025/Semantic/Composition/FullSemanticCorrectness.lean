@@ -223,7 +223,7 @@ theorem gidney2025_factors_N
   rw [hEH v hv]
   exact factor_from_short_dlog N d p q hN hd hp hq
 
-/-! ## §7 THE PAPER'S ASSUMPTION LEDGER — what closing `hMeasuredOutcomesRow` will cost -/
+/-! ## §7 The paper's assumption ledger — what closing `hMeasuredOutcomesRow` will cost -/
 
 /-- The three things arXiv:2505.15917 does **not** prove, bundled.  Closing the artifact's
 `outcomes` row means discharging the quantum analysis that rests on exactly these. -/

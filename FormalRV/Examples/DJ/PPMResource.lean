@@ -44,7 +44,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM
 
-/-! ## §1 THE BINDING — the parse of the shipped artifact, not a transcription -/
+/-! ## §1 The binding — the parse of the shipped artifact, not a transcription -/
 
 qppm_file_def exDJ from "FormalRV/Examples/DJ/DJLegacy.qppm"
 
@@ -52,7 +52,7 @@ qppm_file_def exDJ from "FormalRV/Examples/DJ/DJLegacy.qppm"
 measurement count, which §2 exercises by varying it. -/
 def pt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 
-/-! ## §2 THE RESOURCE BOUND — COMPILER-CHECKED, at eleven points, BOTH parameters varied
+/-! ## §2 The resource bound — compiler-checked, at eleven points, both parameters varied
 
 `#guard`, NOT `theorem`.  See the module docstring: `lowerAt` goes through `eventsIn`, whose recursion the
 kernel will not reduce, so `decide`/`rfl` fail here while `#eval` answers instantly.  These DO run
@@ -75,7 +75,7 @@ produced "the line is FALSE". -/
 #guard specPPMCostLE exDJ (pt 3 7 1) 64
 #guard specPPMCostLE exDJ (pt 3 7 2) 64
 
-/-! ### §2a THE BOUND IS TIGHT — the anti-vacuity `≤` cannot do without
+/-! ### §2a The bound is tight — the anti-vacuity `≤` cannot do without
 
 `≤` alone is satisfied by declaring any large number, so an inequality with no attainment witness
 is evidence of nothing.  The ceiling is ATTAINED exactly when every bit of `a` below `n` is set:
@@ -88,7 +88,7 @@ the compile-time branch fires on every trip and no `CX` is skipped. -/
 #guard declaredAt exDJ (pt 2 3 1) "meas" == some 44
 #guard declaredAt exDJ (pt 3 7 1) "meas" == some 63
 
-/-! ### §2b AND THE `==` READING IS REFUTED — so the change of relation is not cosmetic
+/-! ### §2b And the `==` reading is refuted — so the change of relation is not cosmetic
 
 If `specPPMCostOK` and `specPPMCostLE` agreed here the weakening would buy nothing.  At
 `n = 2, a = 1` one bit of `a` is clear, one `CX` is skipped, and the count falls 6 below. -/
@@ -117,7 +117,7 @@ ground side is not the whole program and `≤` would hold for the wrong reason. 
 #guard refusalsAt exDJ (pt 3 7 1) == 0
 #guard refusalsAt exDJ (pt 3 0 1) == 0
 
-/-! ### §2d `magicT: 0` IS THE TRUTH HERE, not an artefact of a weak counter
+/-! ### §2d `magicT: 0` is the truth here, not an artefact of a weak counter
 
 `Spec.lean`'s header records that `magicT` UNDER-counts in general (a depth-≥4 rotation consumes
 further magic with no `.useT`).  For `DJLegacy` it is nevertheless a real claim: the program is

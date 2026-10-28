@@ -90,7 +90,7 @@ qparmspec_def maMeasANDNReleaseReq from "FormalRV/Examples/MeasAdder/MeasAdder.p
 
 
 
-/-! ## §3 THE PINS — every block is really present, and every gadget parsed
+/-! ## §3 The pins — every block is really present, and every gadget parsed
 
 
 
@@ -134,7 +134,7 @@ theorem maMeasANDNReleaseReq_present : (maMeasANDNReleaseReq.assumes.isSome && m
 
 
 
-/-! ## §4 THE `define` TABLE, PINNED — the integer model of the gates
+/-! ## §4 The `define` table, pinned — the integer model of the gates
 
 These six `define`s ARE the specification of what this file's gadgets do.  `vFirst` is literally
 the body of `gidneyFirst` (`CCX(0,1,2); CX(2,3); CX(2,4)`) written as arithmetic on the register-as-
@@ -185,7 +185,7 @@ theorem vFirst_lookup : maDefs.find? (fun p => p.1 == "vFirst")
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §4b THE CELL MODEL — `cxV`/`ccxV` as Nat functions, and their BITS
+/-! ## §4b The cell model — `cxV`/`ccxV` as Nat functions, and their bits
 
 Named so a row can talk about the value; PINNED to the parse by `ma_cxV_value`/`ma_ccxV_value`
 below, so this is not a second model of the gates — it is the file's own `define`, read. -/
@@ -259,7 +259,7 @@ theorem ccxAct_band (W a b tw v : Nat) (ha : a < W) (hb : b < W) (ht : tw < W) :
   exact update_writeBits_range W tw v (ccxNat a b tw v) ht
     (fun j hj => by rw [testBit_ccxNat, decide_eq_false (fun h => hj h.symm)]; simp)
 
-/-! ## the FIVE bits of `vFirst` — the arithmetic side of the gidneyFirst row.
+/-! ## the five bits of `vFirst` — the arithmetic side of the gidneyFirst row.
     Circuit side is `CCX(0,1,2); CX(2,3); CX(2,4)`, i.e.
       wire2 ↦ b2 ⊕ (b0∧b1),  wire3 ↦ b3 ⊕ wire2',  wire4 ↦ b4 ⊕ wire2'. -/
 
@@ -308,7 +308,7 @@ theorem vFirst_bit_high (x j : Nat) (hj : 5 ≤ j) :
   simp
 
 
-/-! ## §5 the six defines, as VALUES -/
+/-! ## §5 the six defines, as values -/
 
 theorem ma_bit_unfold (F : Nat) (c : Ctx) (A K : SExpr) :
     SExpr.evalF maDefs (F+1) c (SExpr.app "bit" [A, K])

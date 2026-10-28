@@ -150,7 +150,7 @@ def workRegisterQubits (n : ℕ) : ℕ := n + n + n
 theorem workRegisterQubits_eq (n : ℕ) : workRegisterQubits n = 3 * n := by
   unfold workRegisterQubits; ring
 
-/-! ## Approximation deviation (main.tex:741–755) — the EXACT `≈ 10⁻⁷`. -/
+/-! ## Approximation deviation (main.tex:741–755) — the exact `≈ 10⁻⁷`. -/
 
 /-- Per-addition deviation (main.tex:741): `n / (g_sep · 2^{g_pad})`, with `g_sep = 1024`
     and `2^{g_pad} = 2^{2 lg n + lg n_e + 10} = n² · n_e · 1024` (the paper's substitution,

@@ -57,7 +57,7 @@ private def L (n : Nat) : GExpr := .lit n
 def band (i : GExpr) : GExpr :=
   .add i (.mul (.sub (.sub i (.sub (V "n") (L 1))) (.sub i (V "n"))) (.sub (V "anc") (V "n")))
 
-/-! ### §1. The normaliser folds the band test at `0` and NOWHERE ELSE -/
+/-! ### §1. The normaliser folds the band test at `0` and nowhere else -/
 
 /-- At local wire `0` it does fold — which is why the idea looks like it works. -/
 theorem band_folds_at_zero : normE (band (L 0)) = L 0 := rfl
@@ -77,7 +77,7 @@ theorem band_does_not_fold_at_the_ancilla :
 theorem band_does_not_fold_at_a_loop_index :
     (normE (band (.add (V "n") (V "j"))) == .add (V "anc") (V "j")) = false := rfl
 
-/-! ### §2. A per-band SHIFT does normalise — the brief's objection to named bands is refuted -/
+/-! ### §2. A per-band shift does normalise — the brief's objection to named bands is refuted -/
 
 /-- `shift(0)` applied at local wire `0` folds to `0`; this is the `b+0` the brief said would
     block named bands. -/
@@ -86,7 +86,7 @@ theorem per_band_shift_folds : normE (.add (L 0) (L 0)) = L 0 := rfl
 /-- …and a non-zero base folds away the unit too. -/
 theorem per_band_shift_folds_general : normE (.add (V "anc") (L 0)) = V "anc" := rfl
 
-/-! ### §3. THE DECIDING FACT — band-relative and frozen arithmetic DIFFER OVER ℕ -/
+/-! ### §3. The deciding fact — band-relative and frozen arithmetic differ over ℕ -/
 
 /-- The band-relative second control of `andChain`. -/
 def bandRel : GExpr := .add (V "anc") (.sub (V "j") (L 1))

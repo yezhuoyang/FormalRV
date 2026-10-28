@@ -370,7 +370,7 @@ theorem circulant_rows_zip (ℓ : Nat) (p q : Circ) (r r' : Nat) (hr : r < ℓ) 
       List.countP_map, ← List.countP_eq_length_filter]
   rfl
 
-/-! ## §10. THE OVERLAP SPLITS BLOCKWISE — the step §9 was reaching for.
+/-! ## §10. The overlap splits blockwise — the step §9 was reaching for.
 
 `css_condition` is `∀ hxrow hzrow, dotBit hxrow hzrow = false`, and `dotBit` is the PARITY of the
 overlap count.  So the whole condition follows from one arithmetic fact:

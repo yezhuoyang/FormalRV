@@ -328,7 +328,7 @@ theorem proj_minusAt_ne (dim q c : Nat) (hq : q < dim) (hqc : q ≠ c) (b : Bool
     BaseUCom.proj q dim b * minusAt dim c f = 0 := by
   rw [proj_minusAt dim q c hq hqc b f, if_neg hb]
 
-/-! ### `minusProj`: the OPERATOR form, which is what lets the kickback fire mid-circuit -/
+/-! ### `minusProj`: the operator form, which is what lets the kickback fire mid-circuit -/
 
 /-- `minusProj` on a basis state: a phase times the `|−⟩` state. -/
 theorem minusProj_f_to_vec (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
@@ -477,7 +477,7 @@ theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i
       funext x
       by_cases hx : x = i <;> by_cases hy : x = r <;> simp_all [update]]
 
-/-! ### §D. The joint Born read-off, at an ABSTRACT band width -/
+/-! ### §D. The joint Born read-off, at an abstract band width -/
 
 /-- Peeling the band projector at its TOP index. -/
 theorem recProj_succ (dim rec n : Nat) :

@@ -113,7 +113,7 @@ def parseRangeE (tag : String) (s : String) : Option RangeE :=
 /-- Width of a range at a parameter point. -/
 def RangeE.widthAt (env : String → Nat) (r : RangeE) : Nat := r.hi.eval env - r.lo.eval env
 
-/-! ## §3. THE DERIVED CONTROL FLOW — Iverson brackets over `IdxExpr`.
+/-! ## §3. The derived control flow — Iverson brackets over `IdxExpr`.
 
 Only `lit`, `add` and `sub` are used, and `sub` is `Nat` monus.  Truth tables:
 `ltI x y = 1 - (1 - (y - x))` is `1` exactly when `x < y`, `0` otherwise. -/

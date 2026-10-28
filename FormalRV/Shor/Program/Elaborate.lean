@@ -19,7 +19,7 @@ namespace FormalRV.Shor.Program.GateLang
 
 set_option autoImplicit false
 
-/-! ## §1. `Circ.measSlots` — the classical slots a program WRITES
+/-! ## §1. `Circ.measSlots` — the classical slots a program writes
 
     `GateLang.lean:789` promises this function by name (`"use … `slotIndices` when it is 'which
     classical slots'"`); repo-wide grep found exactly one occurrence of that name — the docstring.
@@ -100,7 +100,7 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
     (.ite (.nonzero (.var "w")) (.measure (.lit 0) (.lit 5)) (.measure (.lit 0) (.lit 6)))
     [("w", 0)] [] = [6]
 
-/-! ## §2. The guard `measSlots` exists to state: `cif` must not RE-COHERE its own condition
+/-! ## §2. The guard `measSlots` exists to state: `cif` must not re-cohere its own condition
 
     `cif s body` runs `body` when classical slot `s` is set.  If `body` MEASURES INTO `s`, the
     branch condition is rewritten by the branch it selects.  That shape is representable in `Circ`

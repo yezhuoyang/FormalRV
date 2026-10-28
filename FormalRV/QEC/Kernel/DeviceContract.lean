@@ -112,7 +112,7 @@ theorem list rather than only in a header. -/
 theorem reaction_model_is_faster :
     27 * ge2021HW.cycleTimeNs = 27000 ∧ ge2021HW.reactionNs = 10000 := ⟨rfl, rfl⟩
 
-/-! ## §3. FEASIBILITY — every column gated, not just two. -/
+/-! ## §3. Feasibility — every column gated, not just two. -/
 
 /-- **CAN THIS MACHINE RUN THIS PROGRAM?**
 

@@ -146,7 +146,7 @@ rotation at depth `1 + 1 = 2`, so it takes the `neg` arm. -/
 #guard quarterBlockEmitted 2 0 0 1 [⟨0, .z⟩] true
         != quarterBlockEmitted 2 0 0 1 [⟨0, .z⟩] false
 
-/-! ## §5. ANTI-VACUITY — the two lowerings really are DIFFERENT PROGRAMS.
+/-! ## §5. Anti-vacuity — the two lowerings really are different programs.
 
 If they were equal as lists, §3 would be `rfl` and would have proved nothing about the split. -/
 
@@ -210,7 +210,7 @@ agreement holds only on states whose resource site carries `|T⟩`, so `progDeno
 quantifies over all inputs, cannot state it; it needs the `stateOver`/`ancAmps` machinery
 `lowerFlat_denote` uses. -/
 
-/-! ## §8. THE GATING LEMMAS — what a `cond`-wrapped gadget becomes on the ground rail.
+/-! ## §8. The gating lemmas — what a `cond`-wrapped gadget becomes on the ground rail.
 
 `alloc` renders `cond m (…)` by GATING each inner statement: a measurement becomes a `measureSel`
 selecting between the real axis and the FLAG wire, and a correction becomes a `correctQ` whose
@@ -318,7 +318,7 @@ theorem eighth_branches_agree (n : Nat) (P : PauliProduct) (ψ : Fin (2 ^ n) →
       = (rotOf (Real.pi / 8) (axisMat n P)).mulVec ψ := by
   rw [Matrix.mulVec_mulVec, eighth_sign_repair (axisMat_mul_self n P)]
 
-/-! ### §10a. ANTI-VACUITY — the repair is not the identity, and the sign really is inverted. -/
+/-! ### §10a. Anti-vacuity — the repair is not the identity, and the sign really is inverted. -/
 
 /-- THE REPAIR IS NOT A NO-OP, AND IT ADDS EXACTLY THE RIGHT ANGLE.  If the `a = 1` branch's
 angle already equalled the `a = 0` branch's, the gated gadget would be dead weight — it does not,

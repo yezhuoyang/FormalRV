@@ -234,7 +234,7 @@ theorem evalF_defEnv_congr (de1 de2 : DefEnv) (S : List String)
               simp only [hvals, hxv, hbody]
 
 
-/-! ## §3 ANTI-VACUITY — the hypotheses are INHABITED, and `DefAgreeOn` is LOAD-BEARING -/
+/-! ## §3 Anti-vacuity — the hypotheses are inhabited, and `DefAgreeOn` is load-bearing -/
 
 /-- `dbl(x) = x + x`, plus a second entry the two tables DISAGREE on. -/
 def deA : DefEnv :=

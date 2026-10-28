@@ -57,7 +57,7 @@ empty.  At `x = 0, y = 3` the difference is 3 where the bracket is 1. -/
 #guard ev (ltI (.var "y") (.var "x")) 3 0 == 1
 #guard ev (ltI (.var "x") (.var "y")) 3 0 == 0
 
-/-! ## §2. THE COST LAWS — what the desugaring is FOR.
+/-! ## §2. The cost laws — what the desugaring is for.
 
 `Resource.progMerges` is used as the witness column: it is a `sumOver` walk, so whatever it does on
 these shapes, every other exact column does too. -/

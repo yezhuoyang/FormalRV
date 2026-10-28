@@ -37,7 +37,7 @@ prog_def djProgC from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_defs djCDefs from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_def djCReq from "FormalRV/Examples/DJ/DJ.prog" for "dj"
 
-/-! ## §2 THE MEASUREMENT — how `DJ.prog` DIFFERS from the shipped `programs/DJLegacy.prog`
+/-! ## §2 The measurement — how `DJ.prog` differs from the shipped `programs/DJLegacy.prog`
 
 **THE BODIES ARE CHARACTER-IDENTICAL AND THE PROGRAMS ARE STILL NOT THE SAME TERM.**  Read the
 two files side by side and every statement matches (`for 0 ≤ i < n: H(i)`, `X(n)`, `H(n)`,
@@ -118,7 +118,7 @@ theorem djC_ensures : djCReq.ensures
 theorem djC_ensures_is_a_writer :
     (djCReq.ensures.bind Assertion.asWriter).isSome = true := rfl
 
-/-! ## §4 THE LOWERING — every piece borrowed, none re-derived
+/-! ## §4 The lowering — every piece borrowed, none re-derived
 
 `DJ.lean`'s band lemmas were stated over `djGenv` although their proofs never read it. They are
 generalised there now (`hBand_lower_gen`, `recordBand_lower_gen`), so this file cites them instead

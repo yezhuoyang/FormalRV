@@ -27,7 +27,7 @@ theorem d1_flat_P0 : flatIdx d1 ⟨"P", 0, 0⟩ = some 0 := rfl
 theorem d1_flat_P1 : flatIdx d1 ⟨"P", 1, 0⟩ = some 1 := rfl
 theorem d1_flat_S0 : flatIdx d1 ⟨"S", 0, 0⟩ = some 2 := rfl
 
-/-! ## §2. MEMORY — no surgery at all, only idle syndrome extraction.
+/-! ## §2. Memory — no surgery at all, only idle syndrome extraction.
 
 The whole cost is what the declaration commits to: `2 × 17 + 1 × 13 = 47` physical qubits, and
 `2 × 24 + 1 × 24 = 72` CNOTs every round, forever, with nothing computing. -/
@@ -66,7 +66,7 @@ NOT yet modelled, and this theorem is therefore an UNDER-count, stated so it is 
 theorem d1_cross_code_merge_weight :
     mergeWt d1 [⟨"P", 0, 0⟩, ⟨"S", 0, 0⟩] = some 6 := rfl
 
-/-! ## §5. THE REFUSALS — an illegal address has NO cost, not a zero one. -/
+/-! ## §5. The refusals — an illegal address has no cost, not a zero one. -/
 
 /-- Logical index past `k = 1` is refused by the builder, not silently resolved. -/
 theorem merge_refuses_bad_logical :

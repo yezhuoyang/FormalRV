@@ -63,7 +63,7 @@ structure VerifiedShorOnCode (N Δ k : Nat) (code : CSSCode) (L : LogicalBasis c
       LogicalShorSucceeds a r N m bits u ∧
       OracleRealizedOnCode code L u
 
-/-! ## The obligation delivers REAL guarantees (so it is not a vacuous/trivial spec).
+/-! ## The obligation delivers real guarantees (so it is not a vacuous/trivial spec).
 
     Any verified submission `h : VerifiedShorOnCode …` PROVES, with no escape, that the user's
     code is a valid qLDPC CSS code, the logical operators are genuine, `N` is genuinely composite,

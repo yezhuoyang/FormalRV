@@ -34,7 +34,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 
-/-! ## §1 THE PROGRAM HALF — the corpus's gadgets, as `GadgetDef`s
+/-! ## §1 The program half — the corpus's gadgets, as `GadgetDef`s
 
 `prog_env`, not `prog_def`: `primer.prog` is a LIBRARY — it declares twelve gadgets and no
 `program` section, which `GRAMMAR.md` explicitly sanctions ("Shared cells belong in
@@ -42,7 +42,7 @@ open FormalRV.QParamSpec.BasisRail
 
 prog_env primerGadgets from "FormalRV/Examples/Primer/primer.prog"
 
-/-! ## §2 THE SPEC HALF — the corpus's blocks, as `SpecBlock`s
+/-! ## §2 The spec half — the corpus's blocks, as `SpecBlock`s
 
 Read by `qparmspec_def` through `QParamParser`, which resolves the `define` table (`bit`, `delta`,
 `popCountBelow`, `maj3`, `hIter`, `djF`) that the program reader deliberately does not read. -/
@@ -50,7 +50,7 @@ Read by `qparmspec_def` through `QParamParser`, which resolves the `define` tabl
 qparmspec_def probeReq  from "FormalRV/Examples/Primer/primer.prog" for "probe"
 qparmspec_defs primerDefs from "FormalRV/Examples/Primer/primer.prog"
 
-/-! ## §3 THE FIRST PINS — the corpus is really what these constants say
+/-! ## §3 The first pins — the corpus is really what these constants say
 
 `rfl`, so a drifting `.prog` moves these and not merely a comment. -/
 
@@ -314,7 +314,7 @@ theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
     rw [hfin]
     rfl
 
-/-! ## §7 THE THIRD ROW — the core lemma pays for itself
+/-! ## §7 The third row — the core lemma pays for itself
 
 `qubitSwap` is `CX(a,b); CX(b,a); CX(a,b)`.  It needed NO new semantics: three applications of
 `c_eval_cx_basis` and one Bool identity.  That is the point of having factored it.
@@ -421,7 +421,7 @@ theorem qubitSwap_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim f3 * (f_to_vec dim f3)ᴴ := by rw [p1, p0]
 
-/-! ## §8 `MAJ` — the LAST basis row in the primer, and the FIRST that reads a `define`
+/-! ## §8 `MAJ` — the last basis row in the primer, and the first that reads a `define`
 
 This row is the one that pays for `BasisRail`.  It needs a TOFFOLI, which cost two lines
 (`c_eval_ccx_basis`) instead of a second copy of the CNOT proof, and it needs `maj3` — the first

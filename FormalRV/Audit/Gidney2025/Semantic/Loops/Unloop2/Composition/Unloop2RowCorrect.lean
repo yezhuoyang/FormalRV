@@ -45,7 +45,7 @@ open FormalRV.Audit.Gidney2025.Unloop2Row (u2F u2Cell MxLC_gUnloop2_full gUnloop
 open FormalRV.Audit.Gidney2025.Unloop2FoldState (u2Fold_target_inverts u2Fold_target_carry)
 open FormalRV.Audit.Gidney2025.Loop2RowCorrect (writerCells_strided_const_mem)
 
-/-! ## §1 THE PIN -/
+/-! ## §1 The pin -/
 
 /-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
 theorem gU2Row_is_a_full_triple :

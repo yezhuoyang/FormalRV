@@ -36,7 +36,7 @@ merged_hz`). -/
 theorem gadget_extractionRound_eq (g : SurgeryGadget) :
     SurgeryGadget.extractionRound g = CSSCode.extractionRound (mergedCSS g) := rfl
 
-/-! ## §2. PILLAR 1 — syndrome extraction of the merge is correct. -/
+/-! ## §2. Pillar 1 — syndrome extraction of the merge is correct. -/
 
 /-- **The merge's detailed syndrome extraction measures EXACTLY the merged
 code's stabilizers** — the same parametric correctness as bare patches,
@@ -79,7 +79,7 @@ theorem mergeFullyCorrect_of (g : SurgeryGadget) : MergeFullyCorrect g :=
      (surgery_implements_logical_measurement g g.merged_n signs hn hshape
        hsig hverify).1⟩
 
-/-! ## §4. DISCHARGED on real verified merges. -/
+/-! ## §4. Discharged on real verified merges. -/
 
 /-- **A two-patch X̄X̄ lattice-surgery measurement is fully semantically
 correct** — syndrome extraction measures the merged `[[26,·,·]]` stabilizers
@@ -116,7 +116,7 @@ shape) is fully semantically correct** — same two pillars, scaled. -/
 theorem surface3_xxx_merge_fully_correct : MergeFullyCorrect surface3_xxx_merge :=
   mergeFullyCorrect_of surface3_xxx_merge
 
-/-! ## §5. The resource count is on the VERIFIED circuit. -/
+/-! ## §5. The resource count is on the verified circuit. -/
 
 /-- The resources counted (`surgeryPhysQubits`, `surgeryMeasPerRound`) are on
 the SAME merge circuit `surface3_xx_merge` whose syndrome extraction and

@@ -27,7 +27,7 @@ open FormalRV.Arithmetic
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-! ### **FRAME** — a disjoint rider survives a NON-trivial triple
+/-! ### Frame — a disjoint rider survives a non-trivial triple
 
 `CellStep.ofFrame` is the `P = Q` corner of this.  Here the callee genuinely moves `L` to `M`
 inside its window `W`, and every cell of `R` — which `W` does not name — is carried across
@@ -205,7 +205,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 /-- `X 0` is well typed at every width above wire `0`. -/
 private theorem wtX (q dim : Nat) (h : q < dim) : Gate.WellTyped dim (Gate.X q) := h
 
-/-! ### §V.1  FRAME -/
+/-! ### §V.1  Frame -/
 
 /-- **FRAME IS INHABITED AT A CELL THAT MOVES, WITH A RIDER THAT REALLY RIDES.**
 `X 0` at `dim = 2`: the window is `{0}`, the triple `{q0 = 0} X0 {q0 = 1}` genuinely moves wire 0,
@@ -274,7 +274,7 @@ theorem frameSep_hRout_is_load_bearing :
   rw [Gate.applyNat_X, update_eq] at hout
   exact absurd hout (by decide)
 
-/-! ### §V.2  LOOP -/
+/-! ### §V.2  Loop -/
 
 /-- the alternating invariant: wire `0` carries the trip's parity, and nothing else is named. -/
 private def parityCells (k : Nat) : List (Nat × Bool) := [(0, decide (k % 2 = 1))]

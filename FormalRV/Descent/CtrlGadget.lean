@@ -50,7 +50,7 @@ namespace FormalRV.Descent.CtrlGadget
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Descent.CtrlElim
 
-/-! ## §1. NAMING — the `!ctl!` marker, mirroring `!rev!`.
+/-! ## §1. Naming — the `!ctl!` marker, mirroring `!rev!`.
 
 `List Char`, not `String.startsWith`, for the same reason `revMark` is (`GateLang.lean:794`):
 a structural `List Char` function reduces with `"abc".toList`, so `isCtl`/`dropCtl` close by
@@ -92,7 +92,7 @@ abbrev SlotTable := String → CtlSlots
 The first nine arms are `Circ.ctrlOne`'s (CtrlElim.lean:253-270) verbatim — same X→CX, CX→CCX,
 CCX→three-Toffolis-through-`anc`, and the same structural congruences.  Only the last two are new. -/
 
-/-! ### §3a. CONTROLLED HADAMARD — the gate spellings it needs.
+/-! ### §3a. Controlled Hadamard — the gate spellings it needs.
 
 **`Circ.Rz q k` IS THE *NEGATIVE* STANDARD ROTATION.**  Its docstring (`GateLang.lean:412`)
 says it puts `exp(-i·π/2^k)` on `|1⟩`, so `Rz q k ∝ Rz_std(-π/2^k)`: `Rz q 0` is `Z`, `Rz q 1` is
@@ -234,7 +234,7 @@ def ctlClose (slots : SlotTable) : GadgetEnv → Nat → List String → Option 
             --   `elimCtrlG` could never build Shor's twin set.
             | some t => ctlClose slots (t :: genv) f (calledNames d.body ++ ns)
 
-/-! ## §4. NUMERIC VALIDATION — every input assignment, and every way of being wrong.
+/-! ## §4. Numeric validation — every input assignment, and every way of being wrong.
 
 The reference is ALWAYS `Circ.applyNat env <source>`: its `.ctrl` arm (`GateLang.lean:549`) IS the
 definition of control and its `.embed` arm (`:550-552`) IS the definition of the window.
@@ -254,7 +254,7 @@ private def sweepG (g g' : GadgetEnv) (fuel : Nat) (env : VarEnv) (s w : Nat)
       Circ.applyNat env (Circ.expand g' fuel out) (bitsOfN n) i
         == Circ.applyNat env (Circ.expand g fuel src) (bitsOfN n) i
 
-/-! ### §4a. The leaf arms — X and CX had ZERO numeric coverage in this repo.
+/-! ### §4a. The leaf arms — X and CX had zero numeric coverage in this repo.
 
 `twoToff` (`CtrlElim.lean:110`) and `gT`/`gTT` (`CtrlAncReuse.lean:153`) are CCX-only. -/
 
@@ -276,7 +276,7 @@ def cLeafMut : Circ :=
              (.CCX (.lit 3) (.lit 0) (.lit 4)))
 #guard sweepG [] [] 0 [] 4 5 (.ctrl (.lit 3) gLeaf) cLeafMut = false
 
-/-! ### §4b. A CONTROLLED CALL — arm 1 and the twin closure. -/
+/-! ### §4b. A controlled call — arm 1 and the twin closure. -/
 
 def toffDef : GadgetDef :=
   { name := "toff", params := ["a", "b", "t"], body := .CCX (.var "a") (.var "b") (.var "t") }
@@ -350,7 +350,7 @@ def outEmbedMutSelf : Circ :=
         (.ctrl (.lit 4) (.embed (.lit 1) (.call "toff" [.lit 0, .lit 1, .lit 2] MapExpr.idM)))
         outEmbedMutSelf = false
 
-/-! ### §4d. THE REFUSALS — and the anti-vacuity control that they are not refusing everything. -/
+/-! ### §4d. The refusals — and the anti-vacuity control that they are not refusing everything. -/
 
 -- `.H` AND `.Rz` ARE NO LONGER REFUSED — see §6.  A controlled phase IS a PPM primitive, and a
 --   controlled Hadamard decomposes into one.  Both now emit; the pins are in §6.
@@ -372,7 +372,7 @@ def outEmbedMutSelf : Circ :=
 #guard (ctrlOneG slots0 (.lit 5) (.lit 4)
           (.embed (.lit 1) (.call "toff" [.lit 0] MapExpr.idM))).isSome = true
 
-/-! ### §4e. FUEL EXHAUSTION IS A REFUSAL, not a partial environment. -/
+/-! ### §4e. Fuel exhaustion is a refusal, not a partial environment. -/
 
 def selfDef : GadgetDef :=
   { name := "selfCall", params := ["a"], body := .call "selfCall" [.var "a"] MapExpr.idM }
@@ -384,7 +384,7 @@ returned `none` only because `ctlClose` recursed on `calledNames t.body` (alread
 and then hunted for `!ctl!!ctl!selfCall`.  The old value was the prefix defect, read back. -/
 #guard (ctlClose slots0 [selfDef] 3 ["selfCall"]).isSome = true
 
-/-! ### THE REAL FUEL TEST — a chain longer than the budget.  Without this, §4e would have no
+/-! ### The real fuel test — a chain longer than the budget.  Without this, §4e would have no
 exhaustion case at all once the self-recursive one started closing. -/
 
 def chainA : GadgetDef := { name := "cA", params := [], body := .call "cB" [] MapExpr.idM }
@@ -457,7 +457,7 @@ def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
   | .cifPar v n c q b => if ctrlPPMReady b then some (.cifPar v n c q b) else none
   | c => some c
 
-/-! ### §5a. THE `Shor` SHAPE, in miniature.
+/-! ### §5a. The `Shor` shape, in miniature.
 
 `shorProgram` (`Shor/Program/ShorFull.lean:33`) and the parsed `shProgC`
 (`Audit/Vanilla/ProgramRow.lean:59`) both put the controlled multiplier as
@@ -579,7 +579,7 @@ private def closeM (x y : M2) : Bool :=
 private def uM : M2 := (m2of (ryPosC (.lit 0))).getD idM2
 private def udgM : M2 := (m2of (ryNegC (.lit 0))).getD idM2
 
-/-! ### §6a. THE HARNESS ITSELF — before it is trusted to judge anything. -/
+/-! ### §6a. The harness itself — before it is trusted to judge anything. -/
 #guard closeM (mmul hM hM) idM2          -- H² = I
 #guard !(closeM hM idM2)                 -- …and `closeM` is not simply true
 #guard closeM (mmul zM zM) idM2          -- Z² = I
@@ -597,7 +597,7 @@ private def udgM : M2 := (m2of (ryNegC (.lit 0))).getD idM2
 --   HADAMARD.
 #guard closeM (mmul (mmul uM zM) udgM) hM
 
-/-! ### §6c. THE NEGATIVE CONTROLS.  Without these, §6b passes for a `U` that is not `Ry(π/4)`. -/
+/-! ### §6c. The negative controls.  Without these, §6b passes for a `U` that is not `Ry(π/4)`. -/
 
 -- CONJUGATING THE OTHER WAY gives `(Z−X)/√2`, not `H`.  This is the guard that catches getting
 --   `Rz`'s sign convention backwards — `Circ.Rz q k` is the NEGATIVE standard rotation, so the

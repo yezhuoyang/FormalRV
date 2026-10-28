@@ -103,7 +103,7 @@ noncomputable def toN (z : ℂ) : ℕ := (toI z).toNat
 @[simp] theorem toI_natCast (n : ℕ) : toI ((n : ℂ)) = (n : ℤ) := by
   simp [toI]
 
-/-! ## §1 COMPARISONS — `GRAMMAR.md` §2, non-associative -/
+/-! ## §1 Comparisons — `GRAMMAR.md` §2, non-associative -/
 
 inductive CmpOp where
   | eq | ne | lt | le | gt | ge
@@ -152,7 +152,7 @@ below `1` floors to `0`, so Grover's `outcomes Pr[c[0,n) = s] = groverProb(n,k)`
 inductive Space where | q | c
   deriving Repr, DecidableEq, Inhabited, Lean.ToExpr
 
-/-! ## §2 THE EXPRESSION TOWER — `GRAMMAR.md` §1, one constructor per row -/
+/-! ## §2 The expression tower — `GRAMMAR.md` §1, one constructor per row -/
 
 /-- `QParamSpec` expressions.  Every operator is EXACT; the only rounding in the language is at the
     three integer leaves and at `//`, `%`, `>>`, each of which is a SEPARATE constructor from its
@@ -285,7 +285,7 @@ where
       .iteCmp op (go fuel v r l) (go fuel v r rr) (go fuel v r a) (go fuel v r b)
 
 
-/-! ## §3 LOGIC — `GRAMMAR.md` §2 -/
+/-! ## §3 Logic — `GRAMMAR.md` §2 -/
 
 /-- `QParamSpec` propositions.  Supersedes `FormalRV/QParamSpec/Core/SpecAst.lean`'s `SProp`, which is the same
     shape over the wrong-sorted `GExpr` and has no `∀α`. -/
@@ -588,7 +588,7 @@ theorem cos_is_real_cos :
 theorem log2_is_real_logb :
     SExpr.evalF [] 10 c0 (.log2 (.lit 8)) = ((Real.logb 2 8 : ℝ) : ℂ) := by simp [SExpr.evalF]
 
-/-! ### …and the INTEGER leaves are DIFFERENT functions, which §1 insists on because Shor's
+/-! ### …and the integer leaves are different functions, which §1 insists on because Shor's
 success bound divides by the integer floor log and writing `log2` there reads correctly and is
 false. -/
 

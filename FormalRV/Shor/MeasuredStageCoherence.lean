@@ -206,7 +206,7 @@ theorem MeasCompatible_of_boundedBy (B : Nat) : ∀ (eg : EGate), EGate.boundedB
       exact ihb hbb (EGate.applyNat a f₁) (EGate.applyNat a f₂)
         (fun p hp => EGate.applyNat_congr_lt B a hba f₁ f₂ h_agree p hp)
 
-/-! ## §8. `MeasCompatible` from AVOIDING a branch bit — the "footprint ignores wire `c`" route.
+/-! ## §8. `MeasCompatible` from avoiding a branch bit — the "footprint ignores wire `c`" route.
 
     `MeasCompatible_of_boundedBy` needs the two branches to agree on the WHOLE footprint `[0, B)`.
     But the coherence QPE routes into a controlled multiplier makes the two branches differ EXACTLY at
@@ -294,7 +294,7 @@ theorem MeasCompatible_of_agree_except (c : Nat) (eg : EGate) (h_avoid : AvoidsW
   rw [← hf1] at key
   exact key
 
-/-! ## §9. The PHASE-PERFECT frontier — the honest interface for measured wires that DO depend on the
+/-! ## §9. The phase-perfect frontier — the honest interface for measured wires that do depend on the
     branch bit (e.g. a controlled adder's carries), which `MeasCompatible` provably cannot supply. -/
 
 /-- `PhasePerfectPreserving dim B f₁ f₂` — the measured `EGate` `B` preserves the off-diagonal outer
@@ -337,8 +337,8 @@ theorem PhasePerfectPreserving_seq (dim : Nat) (A B : EGate) (f₁ f₂ : Nat �
       * (f_to_vec dim (EGate.applyNat B (EGate.applyNat A f₂)))ᴴ
   rw [c_eval_useq, hA, hB]
 
-/-! ## §10. The PHASE-PERFECT route for a DATA-DEPENDENT measured wire — the off-diagonal measured-AND
-    slice `measReset_outer` / `MeasCompatible` CANNOT supply.
+/-! ## §10. The phase-perfect route for a data-dependent measured wire — the off-diagonal measured-AND
+    slice `measReset_outer` / `MeasCompatible` cannot supply.
 
     `measReset_outer` (and hence `MeasCompatible`) preserves `|f₁⟩⟨f₂|` only when the measured wire
     AGREES (`f₁ q = f₂ q`): the value-layer `measReset` model DECOHERES a data-dependent measured wire.

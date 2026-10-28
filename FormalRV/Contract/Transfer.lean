@@ -342,7 +342,7 @@ theorem ancillaRestored (h : SameAction φ₁ φ₂ Pre i₁ i₂)
 
 end SameAction
 
-/-! ### §2b. Transport along agreement MODULO A STATE PROJECTION
+/-! ### §2b. Transport along agreement modulo a state projection
 
 `SameAction` equates two `run` functions, so it needs both interpretations to
 share one state type.  The repo's real cross-IR seams do not: the program
@@ -488,7 +488,7 @@ theorem ancillaRestored {roles : WorkspaceRoles Cfg S} (h : Refines φ Pre high 
 
 end Refines
 
-/-! ## §3. What does NOT descend — the asymmetry, machine-checked
+/-! ## §3. What does not descend — the asymmetry, machine-checked
 
 `CostBound`, `LayoutSafe` and `SpaceBound` are properties of the emitted term,
 not of its action, so a refinement carries none of them.  Rather than say so in
@@ -841,7 +841,7 @@ theorem certifiedGadget_iff {P : Type x} [LE P] {φ : Interp Cfg C S}
   ⟨fun h => ⟨h.functional, h.clean, h.layout, h.cost⟩,
    fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩⟩
 
-/-! ## §7. COMPILER CERTIFICATES — the composition laws
+/-! ## §7. Compiler certificates — the composition laws
 
 `Obligation` §9 states the four compiler obligations; this section proves the
 laws that make them worth sharing.  Each one mirrors something a concrete

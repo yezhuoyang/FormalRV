@@ -560,7 +560,7 @@ theorem gk1_final : gk1_st (0 : ℂ) 0 0 (-1) * (gk1_st (0 : ℂ) 0 0 (-1))ᴴ
   rw [h, Matrix.smul_mul, Matrix.conjTranspose_smul, Matrix.mul_smul, smul_smul]
   norm_num
 
-/-! #### §17.6 THE `k = 1` LOWERING, EXPLICITLY — the counterpart of §15's `gN_lower`
+/-! #### §17.6 The `k = 1` lowering, explicitly — the counterpart of §15's `gN_lower`
 
 Every claim in §17 is about THIS term and nothing else.  `rfl` is what pins it. -/
 

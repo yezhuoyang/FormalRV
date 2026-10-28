@@ -171,7 +171,7 @@ theorem andchains_were_already_right :
       = some { t := 28, toff := 4, cliff := 0, rot := 0, meas := 0 } :=
   ⟨rfl, rfl⟩
 
-/-! ## §3 THE REGRESSION GUARDS — the OLD numbers, re-run against the measurement
+/-! ## §3 The regression guards — the old numbers, re-run against the measurement
 
 A repaired number with no control is just a different guess.  Each of these evaluates the
 number the block USED TO CARRY at the same point §2 measured, and shows it is not the cost. -/

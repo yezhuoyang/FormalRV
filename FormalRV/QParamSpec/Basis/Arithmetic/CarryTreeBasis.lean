@@ -106,7 +106,7 @@ theorem gSpan_split (p g a m : Nat) :
         cases gSpan p g (a + m) K <;> cases pSpan p (a + m) K <;>
         cases gSpan p g a m <;> rfl
 
-/-! ## §3 THE THREE STEPS THE CIRCUIT TAKES — each is §2, and the POINT is that each is
+/-! ## §3 The three steps the circuit takes — each is §2, and the point is that each is
 
 Stated at `CainXu2026.prog`'s own indices.  `t` is the CHILD level (the artifact's `s − 1` in
 the G rounds), written as `t` so that no `Nat` subtraction appears in an exponent. -/
@@ -142,7 +142,7 @@ theorem gSpan_C_step (p g s r : Nat) :
   have ha : 2 ^ (s + 1) * r + 2 ^ s = 2 ^ s * (2 * r + 1) := by ring
   rw [← ha, gSpan_split p g 0 (2 ^ (s + 1) * r) (2 ^ s), Nat.zero_add]
 
-/-! ## §4 THE CARRY WORD — the artifact's `cFromPG`, which is the prefix generate -/
+/-! ## §4 The carry word — the artifact's `cFromPG`, which is the prefix generate -/
 
 /-- `cFromPG(j, p, g)`.  Not a new recursion: it IS `gSpan` on the prefix `[0, j)`, and stating
 it that way is what lets a C level (which merges a prefix with a block) be an instance of §2. -/
@@ -160,7 +160,7 @@ theorem cPG_succ (p g k : Nat) :
     cPG p g (k + 1) = xor (Nat.testBit g k) (Nat.testBit p k && cPG p g k) := by
   rw [cPG, gSpan_succ, Nat.zero_add, cPG]
 
-/-! ## §5 ANTI-VACUITY — the model really PROPAGATES, and really BLOCKS -/
+/-! ## §5 Anti-vacuity — the model really propagates, and really blocks -/
 
 /-- **THE MODEL IS NOT CONSTANT, AND THE PROPAGATE BIT IS WHAT DECIDES IT.**  Same generate
 (`g = 1`, a carry born at position 0), same width: with `p = 0b101` the carry dies at position 1
@@ -253,7 +253,7 @@ theorem cPG_eq_carryAtB_ignores_p0 :
 theorem carryAtB_propagates : carryAtB 3 1 2 = true ∧ carryAtB 2 1 2 = false := by decide
 
 
-/-! ## §7 **THE CARRY IS BLIND TO THE COMPLEMENTED SUM** — Draper's in-place trick, as arithmetic
+/-! ## §7 The carry is blind to the complemented sum — Draper's in-place trick, as arithmetic
 
 THIS IS THE ONE PIECE OF REAL CONTENT IN THE IN-PLACE ADDER.  Draper's `qclaInPlace` computes
 the sum into `B`, and then has to CLEAR the carry ancillas — but the operand `v` that produced

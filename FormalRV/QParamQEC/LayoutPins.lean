@@ -58,7 +58,7 @@ theorem xWtAt_unknown_family_is_none : xWtAt demoDecl ⟨"Q", 0, 0⟩ = none := 
 /-- The gap the control closes, made explicit: the RAW function does return `0` out of range. -/
 theorem raw_xLogicalWt_is_zero_out_of_range : xLogicalWt (rotatedSurface 3) 1 = 0 := rfl
 
-/-! ## §3. THE SCALE LAWS — parametric, so no large code is ever instantiated.
+/-! ## §3. The scale laws — parametric, so no large code is ever instantiated.
 
 These are what let a 10 000-patch declaration be priced without the kernel touching a `d = 27`
 check matrix.  The concrete GE2021-scale numbers come from the Python cross-check. -/

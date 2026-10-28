@@ -326,7 +326,7 @@ theorem swapW_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExp
   simp only [Circ.substE, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CX]
   exact GA_seq (GA_CX _ _) (GA_seq (GA_CX _ _) (GA_CX _ _))
 
-/-! ### §2.2 THE THREE RIPPLE CHAINS — one per loop constructor -/
+/-! ### §2.2 The three ripple chains — one per loop constructor -/
 
 theorem majChain_defines :
     ∃ d : GadgetDef, shorGenv.find "majChain" = some d
@@ -402,7 +402,7 @@ theorem adder_elab_GA (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExp
   exact GA_seq (majChain_elab_GA aenv env f _ _ (subst_idM_isId _))
     (umaChainRev_elab_GA aenv env f _ _ (subst_idM_isId _))
 
-/-! ### §2.3 THE CONSTANT READS — a compile-time branch on the bits of the constant -/
+/-! ### §2.3 The constant reads — a compile-time branch on the bits of the constant -/
 
 theorem prepConst_defines :
     ∃ d : GadgetDef, shorGenv.find "prepConst" = some d

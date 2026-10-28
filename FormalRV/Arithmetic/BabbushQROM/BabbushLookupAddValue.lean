@@ -506,7 +506,7 @@ theorem babbushLookupAdd_value_roundtrip
     rw [houtput_off_aug _ hanc_not_aug, hrevcancel]
     exact hanc s hs
 
-/-! ## §6. DELIVERABLE 2 — the reusable window-lookup-add INTERFACE.
+/-! ## §6. Deliverable 2 — the reusable window-lookup-add interface.
 
 A lightweight structure bundling exactly what the oracle's window step needs from
 a lookup-add gadget: the value round-trip (`value_step`), the register/ancilla

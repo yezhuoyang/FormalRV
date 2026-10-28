@@ -104,7 +104,7 @@ theorem rect_size_reads_the_parameter (env : String → Nat) (w : Nat) (hw : env
     (evalRegion env (.rect (.lit 1) (.lit 0) (.var "W"))).length = w := by
   simp [evalRegion, nexpr_eval, hw]
 
-/-! ## §1a. THE MEASURED OPERATOR — the one generalisation the language needs.
+/-! ## §1a. The measured operator — the one generalisation the language needs.
 
 A merge measures a logical Pauli PRODUCT.  Naming it takes three pieces per factor, and the shape is
 deliberately the one the layer above already uses: `PPM.Prog.PauliProduct = List PFactor`, with the
@@ -209,7 +209,7 @@ structure ExtractSite where
   dst : Band
   deriving Repr, Inhabited
 
-/-! ## §2. The statement — with SYSTEM CALLS AS AST NODES. -/
+/-! ## §2. The statement — with system calls as AST nodes. -/
 
 /-- One system-level statement.  `request`/`release` are ordinary constructors: the syscall is part
 of the program text, not an effect performed beside it. -/

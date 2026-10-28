@@ -42,8 +42,8 @@ open Matrix
 
 -- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  ITS ARGUMENT ORDER IS (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
 
-/-! ## §3 THE CONTROLS — the driver must ACCEPT what full equality refuses,
-    and it must still REFUSE an error on a NAMED wire.
+/-! ## §3 The controls — the driver must accept what full equality refuses,
+    and it must still refuse an error on a named wire.
 
 Both are at `dim = 3` with a rest-set of **TWO** wires, so neither is the degenerate one-wire
 case `satisfiesKetStab_of_two_branches` already covered. -/
@@ -57,8 +57,8 @@ theorem xConj_pure (dim w : Nat) (hw : w < dim) (f : BasisFn) :
     σx_conjTranspose]
   simp only [Matrix.mul_assoc]
 
-/-! ### §3a THE PARSED KET both controls use: `{{ |0⟩_q[0] }}` at `dim = 3` — it NAMES wire `0`,
-    so its rest-set is the TWO-wire band `[1,2]`. -/
+/-! ### §3a The parsed ket both controls use: `{{ |0⟩_q[0] }}` at `dim = 3` — it names wire `0`,
+    so its rest-set is the two-wire band `[1,2]`. -/
 
 theorem wit_restWires (de : DefEnv) (fuel : Nat) (c : Ctx) :
     restWires 3 (Ket.wires de fuel c (.w (.ketConst false (.one .q (.lit 0))))) = [1, 2] := by
@@ -234,7 +234,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Examples.Lookup.ListDriver
 open Matrix
 
-/-! ### §5a THE `ensures` KET, WRITTEN OUT — and the `rfl` that ties it to the FILE -/
+/-! ### §5a The `ensures` ket, written out — and the `rfl` that ties it to the file -/
 
 noncomputable def lkSegKet : Ket :=
   Ket.sum "k" (SExpr.pow (.lit 2) (.var "d"))
@@ -264,7 +264,7 @@ noncomputable def lkSegPre : Assertion := lkSegReq.assumes.getD { ket := lkSegKe
 
 theorem lkSegPre_is_the_parse : lkSegReq.assumes = some lkSegPre := rfl
 
-/-! ### §5b THE `d = 2` SEPARATED POINT — every conjunct of the block's `requires` holds at it
+/-! ### §5b The `d = 2` separated point — every conjunct of the block's `requires` holds at it
     (`addr [0,1]`, `anc [2,3]`, `pos [4,5]`, `ctl 6`, records `[7,8,9]`, `dim 10`). -/
 
 noncomputable def ctx2 : Ctx :=
@@ -298,7 +298,7 @@ theorem lkSeg_restWires_at_d2 (jy ju : Nat) (g : ℕ → ℂ) :
   rw [lkSeg_wires_at_d2]; decide
 
 /-! ### §5c The circuit side, at the same point — the self-recursive gadget elaborates,
-    and the record slots it writes are the SAME three wires.
+    and the record slots it writes are the same three wires.
 
 **THE `.call` IS NOT THE BLOCKER.**  `Circ.toBaseCom` refuses an un-inlined `.call`, but at a
 CONCRETE `d` `elabAt` resolves BOTH recursive calls; `isGround` is `true` from fuel 13 (`d = 1`),

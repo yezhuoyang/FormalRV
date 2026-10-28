@@ -115,7 +115,7 @@ theorem surface3_x_surgery_checks_commute :
     ∀ q ∈ merged_stabilizers_X surface3_x_surgery, p.commutes q = true :=
   merged_X_checks_commute surface3_x_surgery
 
-/-! ## (L5) Detailed physical realization: the MERGED code is CSS, and its
+/-! ## (L5) Detailed physical realization: the merged code is CSS, and its
     syndrome-extraction circuit implements the merged stabilizer group.
 
     The "lattice surgery" of this gadget IS the syndrome-measurement of its merged

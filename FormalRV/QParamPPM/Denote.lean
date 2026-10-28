@@ -236,8 +236,8 @@ theorem foldl_agree {aenv : ArrEnv} (b : Circ) (pb : QParamPPMAST) (v : String) 
   --   which `IH`, which is stated about `QParamPPMAST.denote`, no longer matches anything.
   | cons k ks IH => rw [List.foldl_cons, List.foldl_cons, IH, ih]; simp
 
-/-! ## §3b. **THE CLIFFORD MERGE PRESERVES THIS COLUMN — the first semantic statement
-about `RotMerge`, and the one `toQParamPPMAST_denote` now needs.**
+/-! ## §3b. The Clifford merge preserves this column — the first semantic statement
+about `RotMerge`, and the one `toQParamPPMAST_denote` now needs.
 
 THE EMITTER NO LONGER COMPILES A LEAF IN ISOLATION.  `Circ.toPPMPending` gathers a maximal
 straight-line run and hands it to `RotMerge.mergeCliffords` before `rotToPPM` sees it, so `X q ;
@@ -399,7 +399,7 @@ theorem rotsAct_pull (env : VarEnv) (aenv : ArrEnv) (x : RotSym) (hx : x.isPauli
       simp only [List.cons_append, rotsAct_cons]
       rw [rotAct_comm env aenv x p hx hp]
 
-/-! ### §3b-iii. WHAT `findPartner` RETURNED — the list with exactly ONE term deleted. -/
+/-! ### §3b-iii. what `findPartner` returned — the list with exactly one term deleted. -/
 
 theorem findPartner_split (distinct : DistinctWires) (r : RotSym) :
     ∀ (l : List RotSym) (n : Bool) (t' : List RotSym),
@@ -784,7 +784,7 @@ theorem toPPMPending_isPauli :
         · rw [hb] at h; cases h
           exact IHb hg.2 p1 (IHa hg.1 pend hp a' p1 ha) _ _ hb
 
-/-! ### §4c. **THE TRANSPORT.**  Wherever `Circ.toQParamPPMAST` accepts a `basisSafe` circuit,
+/-! ### §4c. The transport.  Wherever `Circ.toQParamPPMAST` accepts a `basisSafe` circuit,
 the compiled program's value semantics is the source circuit's — on `q` and `c` — and it touches
 neither `anc` nor `m`. -/
 
@@ -974,7 +974,7 @@ theorem toQParamPPMAST_denote {aenv : ArrEnv} :
   simpa [Circ.denoteP] using this
 
 
-/-! ## §5. ANTI-VACUITY — the theorem above is about something, and it says something.
+/-! ## §5. Anti-vacuity — the theorem above is about something, and it says something.
 
 An agreement theorem is worthless in two ways at once, and both are checked here:
 

@@ -196,11 +196,11 @@ theorem U_TDAG_ne_U_X : (U_TDAG : BaseUnitary 1) ≠ U_X := by
   rw [U_TDAG, U_X]; intro h; rw [BaseUnitary.R.injEq] at h
   have := Real.pi_pos; linarith [h.1]
 
-/-! ### Distinctness for the `U_I` and `U_S`/`U_SDAG` matches (FIX 7 sub-counts).
+/-! ### Distinctness for the `U_I` and `U_S`/`U_SDAG` matches (fix 7 sub-counts).
     `U_I = R 0 0 0`, `U_S = R 0 0 (π/2)`, `U_SDAG = R 0 0 (-(π/2))`.  `U_I` differs
-    from H/X in the FIRST angle (0 vs π/2, π) and from S/SDAG/T in the THIRD angle
-    (0 vs ±π/2, ±π/4).  `U_S`/`U_SDAG` differ from H/X in the FIRST angle and from
-    each other in the THIRD. -/
+    from H/X in the first angle (0 vs π/2, π) and from S/SDAG/T in the third angle
+    (0 vs ±π/2, ±π/4).  `U_S`/`U_SDAG` differ from H/X in the first angle and from
+    each other in the third. -/
 
 theorem U_I_ne_U_H : (U_I : BaseUnitary 1) ≠ U_H := by
   rw [U_I, U_H]; intro h; rw [BaseUnitary.R.injEq] at h
@@ -238,9 +238,9 @@ theorem U_S_ne_U_I : (U_S : BaseUnitary 1) ≠ U_I := fun h => U_I_ne_U_S h.symm
 theorem U_SDAG_ne_U_I : (U_SDAG : BaseUnitary 1) ≠ U_I := fun h => U_I_ne_U_SDAG h.symm
 
 /-! ### `U_I` / `U_S` / `U_SDAG` vs `U_T` / `U_TDAG` (for the T-vs-{I,S} leaf laws).
-    NOTE: `U_I_ne_U_T` / `U_I_ne_U_TDAG` already live downstream in
+    note: `U_I_ne_U_T` / `U_I_ne_U_TDAG` already live downstream in
     `Resource/BaseComTCount.lean` (same namespace); to avoid a duplicate declaration
-    we prove the REVERSED forms `U_T_ne_U_I` / `U_TDAG_ne_U_I` directly here. -/
+    we prove the reversed forms `U_T_ne_U_I` / `U_TDAG_ne_U_I` directly here. -/
 
 theorem U_T_ne_U_I : (U_T : BaseUnitary 1) ≠ U_I := by
   rw [U_T, U_I]; intro h; rw [BaseUnitary.R.injEq] at h

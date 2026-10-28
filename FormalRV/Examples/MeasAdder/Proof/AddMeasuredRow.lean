@@ -13,7 +13,7 @@ composite lowering `maAdd_lower` from the forward, cascade and reverse pieces (`
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 
-/-! ## P9 `vAll` AS A VALUE — the last `define` with no `*Nat` companion -/
+/-! ## P9 `vAll` as a value — the last `define` with no `*Nat` companion -/
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -203,7 +203,7 @@ theorem ma_vAll_value (F : Nat) (c : Ctx) (Je Xe : SExpr) (J x : Nat)
 
 end FormalRV.Examples.MeasAdder
 
-/-! ## P10 the COMPOSITE lowering of `gidneyAddMeasured` -/
+/-! ## P10 the composite lowering of `gidneyAddMeasured` -/
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -359,7 +359,7 @@ theorem maAdd_lower (dim off J CB : Nat) :
 
 end FormalRV.Examples.MeasAdder
 
-/-! ## P11 ROW (b) — `gidneyAddMeasured` -/
+/-! ## P11 row (b) — `gidneyAddMeasured` -/
 
 namespace FormalRV.Examples.MeasAdder
 

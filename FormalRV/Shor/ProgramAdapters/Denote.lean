@@ -221,7 +221,7 @@ theorem shorProgram_succeeds_of_wt (cfg : ShorCfg)
     astShorProgram_correct cfg.a cfg.ainv cfg.r cfg.N cfg.m cfg.bits
       h_basic hbits hN2 hNb hN2b h_inv h_wt⟩
 
-/-! ## 5. NON-VACUITY GUARDS — the denotation is a function of the program TEXT.
+/-! ## 5. non-vacuity guards — the denotation is a function of the program text.
 
 If the matcher were trivially total, §4 would say nothing. These `#guard`s (kernel-checked
 every build) show it rejects mangled programs, and the `rfl` theorems show that a program
@@ -326,8 +326,8 @@ def progNoEmbed : Circ :=
     ⨾ prim "QFTinv" [var "m"]
     ⨾ prim "measure_phase" [var "m"])).isNone
 
-/-! ### Argument sensitivity: a program that MATCHES but differs in its arguments denotes a
-DIFFERENT number (so the matcher is not throwing the arguments away). -/
+/-! ### Argument sensitivity: a program that matches but differs in its arguments denotes a
+different number (so the matcher is not throwing the arguments away). -/
 
 /-- `a` and `ainv` exchanged in the program text — still a legal Shor-shaped program. -/
 def progSwapped : Circ :=

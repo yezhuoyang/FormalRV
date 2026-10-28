@@ -56,7 +56,7 @@ theorem suppAt_conj {dim k : Nat} {b : Bool} {σ : DensityMat dim} (U : Square d
         conj_comm_step _ U hU.symm σ
     _ = U * σ * Uᴴ := by rw [hH, h]
 
-/-! ## §2 THE CORRELATION PROJECTOR — where the ladder rung lands -/
+/-! ## §2 The correlation projector — where the ladder rung lands -/
 
 /-- `|00⟩⟨00| + |11⟩⟨11|` across wires `q` and `a`: the subspace where `a` agrees with `q`. -/
 noncomputable def Corr (dim q a : Nat) : Square dim :=
@@ -109,7 +109,7 @@ theorem corr_of_cleanAt (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q �
         rw [hinv]; simp only [Matrix.mul_one, Matrix.one_mul, Matrix.mul_assoc]
     _ = ueval_cnot dim q a * σ * ueval_cnot dim q a := by rw [h]
 
-/-! ## §3 SUPPORT ALGEBRA — the four facts the branch collapse needs -/
+/-! ## §3 Support algebra — the four facts the branch collapse needs -/
 
 theorem proj_mul_proj_self (dim k : Nat) (b : Bool) :
     BaseUCom.proj k dim b * BaseUCom.proj k dim b = BaseUCom.proj k dim b := by
@@ -226,7 +226,7 @@ theorem suppAt_flip_tf {dim k : Nat} {σ : DensityMat dim} (hk : k < dim)
     SuppAt dim k false (pad_u dim k σx * σ * pad_u dim k σx) :=
   suppAt_flip (b := true) hk h
 
-/-! ## §4 THE `mz` CHANNEL — the branch collapse, once
+/-! ## §4 The `mz` channel — the branch collapse, once
 
 THE TWO GATE DENOTATIONS, so the theorem is about the REAL constructors and not about matrices
 that happen to look like them. -/
@@ -354,7 +354,7 @@ theorem corr_split (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q ≠ a)
     _ = BaseUCom.proj a dim b * (Corr dim q a * τ * Corr dim q a)
           * BaseUCom.proj a dim b := by simp only [Matrix.mul_assoc]
 
-/-! ## §5 THE ASSEMBLY — and the `c_eval` UNFOLDING DISCIPLINE that lets it elaborate
+/-! ## §5 The assembly — and the `c_eval` unfolding discipline that lets it elaborate
 
 THE FIRST ATTEMPT WAS WITHDRAWN: chaining §§1–4 through a `show`/`rfl` that unfolds `c_eval` over
 the four-level `Com` exhausted an 800k-heartbeat budget, whether the abbreviations were `set`

@@ -731,7 +731,7 @@ def isBodyLine (l : String) : Bool :=
     --   therefore not a declaration to skip but a statement that does not parse, and the
     --   reader says so rather than ignoring it.
 
-/-! ## §5b. THE TOP LEVEL — `params`, `witness`, the gadget blocks, then the program.
+/-! ## §5b. The top level — `params`, `witness`, the gadget blocks, then the program.
 
 THE ORDER IS FIXED AND IT IS THE ORDER `.qec` USES.  A file free to write its sections in any
 order is a file whose re-print cannot be compared against it character-for-character — and

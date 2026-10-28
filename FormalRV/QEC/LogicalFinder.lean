@@ -74,7 +74,7 @@ def logicalZ_genuine (c : FormalRV.QEC.CSSCode) : Bool :=
 def logicalX_genuine (c : FormalRV.QEC.CSSCode) : Bool :=
   (logicalX c).all (fun v => c.hz.all (fun r => ! gf2dot r v) && ! inRowspace c.hx v)
 
-/-! ## §3. A real bivariate-bicycle (qianxu LP-family) code: its logical qubits DEFINED -/
+/-! ## §3. A real bivariate-bicycle (qianxu LP-family) code: its logical qubits defined -/
 
 /-- A small bivariate-bicycle code `[[18, 2, d]]` (qianxu's LP family, l=m=3): genuine
     BB structure, k=2 (high-rate), `decide`-tractable. -/
@@ -100,7 +100,7 @@ theorem steane_1_logical : numLogicals FormalRV.QEC.steaneCSS = 1 ∧ logicalZ_g
 /-- [[4,2,2]]: the finder returns exactly 2 logical qubits, genuine. -/
 theorem code422_2_logical : numLogicals code422 = 2 ∧ logicalZ_genuine code422 = true := by decide
 
-/-! ## §5. Symplectic pairing → a fully-defined, VALID `LogicalBasis`
+/-! ## §5. Symplectic pairing → a fully-defined, valid `LogicalBasis`
 
     The computed `logicalX` / `logicalZ` bases need not pair up
     (`gf2dot(X̄_i, Z̄_j) ≠ δ_ij`).  We pair them by relabelling the X basis with the
@@ -140,7 +140,7 @@ def pairedLogicalX (c : FormalRV.QEC.CSSCode) : List BoolVec :=
   | some Mi => relabel Mi (logicalX c) c.n
   | none    => logicalX c
 
-/-! ## §6. The BB code's logical qubits, FULLY DEFINED and VALID -/
+/-! ## §6. The BB code's logical qubits, fully defined and valid -/
 
 /-- A computed `LogicalBasis` for the BB code `[[18,2,d]]`: Z̄_i from `logicalZ`,
     X̄_i from the symplectically-paired `pairedLogicalX` — both DERIVED from the

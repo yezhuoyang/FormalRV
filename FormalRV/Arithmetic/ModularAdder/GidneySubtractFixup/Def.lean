@@ -90,7 +90,7 @@ def conditionalAddP (W flagIdx p : Nat) : EGate :=
                (gidneyAdderMeasured W 0))
     (EGate.base (prepareMaskedP flagIdx W p))
 
-/-! ## §4. THE faithful Gidney-2025 subtract-fixup modular adder.
+/-! ## §4. The faithful Gidney-2025 subtract-fixup modular adder.
 
 Width `W = bits + 1` (the `bits` value bits of `X` plus the extra top qubit `Q`
 at `target_idx bits`). The clean input is `adder_input_F W 0 x` (read register `0`,

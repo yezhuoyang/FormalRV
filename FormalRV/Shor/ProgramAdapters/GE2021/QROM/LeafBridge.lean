@@ -194,7 +194,7 @@ theorem toBaseCom_c_equiv_of_toGate (dim : Nat) (hd : 0 < dim) (c : Circ)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toGate?_eq_some_toGate
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_c_equiv_of_toGate
-/-! ## §4b. THE `ArrEnv`-GENERAL RECONCILIATION — what composition actually needs
+/-! ## §4b. The `ArrEnv`-general reconciliation — what composition actually needs
 
 §4 is stated at `aenv = []`, which made it cheap.  That is NOT enough to compose with the QROM
 reader: the reader's channel carries a general `aenv` (it reads the table `T`), and `toBaseCom` has no
@@ -363,7 +363,7 @@ measured loop needs them: the unlookup's X-basis measurement sweep and its outco
 reset are both `forRange`s that do not lower through `toGate?` at all (they contain `measure` /
 `cif`). -/
 
-/-! ## §7. MEASUREMENT DEFERRAL — a gate that misses the measured wire commutes with it
+/-! ## §7. Measurement deferral — a gate that misses the measured wire commutes with it
 
 This is the infrastructure the shipped unlookup's DEFERRED form needs (measure-all, correct,
 reset-all, versus the interleaved `measBitUncompute`).  The repo had the special case for one gate —

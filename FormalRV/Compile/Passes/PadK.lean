@@ -3,8 +3,7 @@ import FormalRV.Compile.Passes.Register.RegisterCat
 /-!
 # Zero-padding the unused logical qubits of a family
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §3.6 (the padded form) and
-`docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5 (the cold register: 1280 logicals in
+The padded form serves `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5 (the cold register: 1280 logicals in
 `[[256, 194, 4]]` blocks, 7 blocks = 1358 logical slots).
 
 A family of `c` blocks of a code with `k` logicals per block has `k·c` logical slots; a program

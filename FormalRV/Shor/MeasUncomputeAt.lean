@@ -215,8 +215,8 @@ theorem unaryQROMAt_anc_cleared (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
           unaryQROMAt_anc_cleared pos W T addrBase ancBase d (ancBase + d) base _ i
             (by omega)]
 
-/-! ## §5. THE SELECTION LEMMA: `unaryQROMAt` XORs exactly the addressed table row
-into the word at `pos` — at ANY depth, for ANY injective position map. -/
+/-! ## §5. The selection lemma: `unaryQROMAt` XORs exactly the addressed table row
+into the word at `pos` — at any depth, for any injective position map. -/
 
 /-- **THE `unaryQROMAt` SELECTION LEMMA.**  On a state whose AND-ancillas
 `ancBase + i` (`i < d`) are clean, with the tree's registers pairwise disjoint from
@@ -378,7 +378,7 @@ theorem unaryQROMAt_selects_word (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
       simp only [Bool.and_false, Bool.false_and, Bool.xor_false, Bool.not_false,
                  Bool.and_true]
 
-/-! ## §6. The guarded value-spec at ARBITRARY word width — what the original could
+/-! ## §6. The guarded value-spec at arbitrary word width — what the original could
 only support at `W = 1`. -/
 
 /-- **The guarded value-spec for the layout-correct measured lookup-add** — the
@@ -540,7 +540,7 @@ def babbushLookupAddAtValueSpecOn_holds
   rw [hsplit, hmzdec, hsum, haug1, hadd1, Nat.mod_eq_of_lt hover]
 
 /-! ## §7. Non-vacuity: the guard family is inhabited and the layout hypotheses are
-satisfiable at EVERY word width — including the `W ≥ 2` regime the original
+satisfiable at every word width — including the `W ≥ 2` regime the original
 provably cannot serve. -/
 
 /-- **Non-vacuity of the guard**: the clean-input family is inhabited (for any

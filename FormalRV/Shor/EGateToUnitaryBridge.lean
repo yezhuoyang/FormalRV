@@ -116,7 +116,7 @@ def EGate.WellTypedAt (dim : Nat) : EGate → Prop
   | .mz q    => q < dim
   | .seq a b => EGate.WellTypedAt dim a ∧ EGate.WellTypedAt dim b
 
-/-! ## §3. THE REUSABLE LIFT — measured EGate = its Boolean semantics on basis
+/-! ## §3. The reusable lift — measured EGate = its Boolean semantics on basis
        (clean-ancilla) states, lifted from the gadget to the whole circuit. -/
 
 /-- **THE LIFT — the measured-uncompute principle, whole-circuit.**  For

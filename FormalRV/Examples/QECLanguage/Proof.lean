@@ -73,7 +73,7 @@ theorem costly_and_cheap_differ : merge_costly ≠ merge_cheap := by
   rw [costly_merge_names_logicals_1_and_6, cheap_merge_names_logicals_1_and_2] at h0
   simp at h0
 
-/-! ## §3. The cross-code example declares TWO families; the rest declare one. -/
+/-! ## §3. The cross-code example declares two families; the rest declare one. -/
 
 theorem crosscode_merge_spans_two_patches :
     merge_crosscode[0]?

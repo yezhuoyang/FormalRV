@@ -127,7 +127,7 @@ def gateRotsSym : GateS → List RotSym
   | .CX c t    => cxRotsSym c t
   | .CCX a b t => hRotsSym t ++ cczRotsSym a b t ++ hRotsSym t
 
-/-! ## §2d. THE SYNTHESIS SPLIT: which rotations are already Clifford+T, and which are not.
+/-! ## §2d. The synthesis split: which rotations are already Clifford+T, and which are not.
 
 With `RotSym.exp` the `e` in `pi/2^e`:
 

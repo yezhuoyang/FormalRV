@@ -78,7 +78,7 @@ theorem c_eval_giqftCom (dim wExp expWire numMults nA : Nat) (ρ : DensityMat di
   c_eval_ascCom _ _ (fun _ σ => c_eval_iqrCom dim _ _ _ σ) numMults ρ
 
 
-/-! ## §1 THE LOWERING — the loop body IS the callee's circuit -/
+/-! ## §1 The lowering — the loop body is the callee's circuit -/
 
 variable {aenv : ArrEnv}
 
@@ -123,7 +123,7 @@ theorem giqft_lower (dim expWire nE nA f : Nat) (venv eenv : VarEnv)
     nE
 
 
-/-! ## §2 THE SPLICE — `numMults` chunks of `wExp` stages ARE two ladders -/
+/-! ## §2 The splice — `numMults` chunks of `wExp` stages are two ladders -/
 
 /-- a fold of `p + q` cells is the last `q` on top of the first `p`. -/
 theorem giqft_ascMat_chunk {dim : Nat} (cell : Nat → Square dim) (p : Nat) :
@@ -230,7 +230,7 @@ theorem giqft_writes_comm (b D wd x z : Nat) (g : BasisFn) :
   exact FormalRV.QParamSpec.BasisCosetReadout.write_bands_commute
     b D (b + D) wd x z (Or.inl le_rfl) g
 
-/-! ## §4 THE LADDERS ACT — the callee's `iqr_acts` at `D = 0` -/
+/-! ## §4 The ladders act — the callee's `iqr_acts` at `D = 0` -/
 
 theorem giqft_iqrMat_zero (dim base n : Nat) :
     iqrMat dim base 0 n = ascMat (stageMat dim base) n := by
@@ -844,7 +844,7 @@ theorem giqft_post_eq_mat_pre (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-/-! ## THE GATE — every theorem in this file, axiom-checked. -/
+/-! ## The gate — every theorem in this file, axiom-checked. -/
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.c_eval_giqftCom
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_body_subst

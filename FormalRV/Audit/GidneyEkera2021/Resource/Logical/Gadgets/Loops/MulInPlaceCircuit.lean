@@ -227,7 +227,7 @@ theorem mulInPlaceConst_defines :
 --                 (MapExpr.gen (.var "#i")))) :=
 --   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §14c THE COST WITNESSES — read off the FROZEN leaf costs, and SPELLED to match the spec
+/-! ### §14c The cost witnesses — read off the frozen leaf costs, and spelled to match the spec
 
 THE SPELLING IS LOAD-BEARING, and §11f already paid for learning it: `toff` is written
 `2 * (bits * (2 * bits))` and NOT `4 * bits^2` because that is the ORDER the `define` chain

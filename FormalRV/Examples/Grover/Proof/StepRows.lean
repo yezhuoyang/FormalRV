@@ -51,7 +51,7 @@ theorem grStep_binders    : grStepReq.binders    = [("α", none)] := rfl
 theorem grIter_binders    : grIterReq.binders    = [("α", none)] := rfl
 theorem grProgram_binders : grProgramReq.binders = []            := rfl
 
-/-! ### §16a **WHICH `specTriple` ARM EACH ROW TAKES — one `rfl` decides the bucket**
+/-! ### §16a Which `specTriple` arm each row takes — one `rfl` decides the bucket
 
 `specTriple` dispatches on `Assertion.asWriter ensures`: `some w` is BAND STABILISATION (a
 measurement on wires the `ensures` does not name is harmless), `none` is a FULL `dim`-wire
@@ -75,7 +75,7 @@ theorem grIter_ensures_is_not_a_writer :
 theorem grProgram_ensures_is_a_writer :
     grProgramReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some true := rfl
 
-/-! ### §16b `groverStep` and `groverIterate` are NOT equal as blocks — the transfer is at the
+/-! ### §16b `groverStep` and `groverIterate` are not equal as blocks — the transfer is at the
 obligation
 
 The two blocks are written identically in `Grover.prog` (bodies and spec columns alike), and a
@@ -124,7 +124,7 @@ theorem grStep_binders_ne_grProgram : grStepReq.binders ≠ grProgramReq.binders
 #print axioms grProgram_ensures_is_a_writer
 #print axioms specTriple_grStep_eq_grIter
 
-/-! ## §L `l1Update` AS A VALUE — the piece `groverStep`/`groverIterate` were missing
+/-! ## §L `l1Update` as a value — the piece `groverStep`/`groverIterate` were missing
 
 `l1Update` APPEARED NOWHERE IN THIS FILE: no lookup pin, no unfold, no value lemma — while
 every other Grover define has all three.  That, and not the physics, is what left the two step

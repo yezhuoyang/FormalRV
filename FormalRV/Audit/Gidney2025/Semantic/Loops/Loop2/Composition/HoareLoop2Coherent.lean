@@ -42,7 +42,7 @@ open Loop2Arith (l2thrNat loop2StepNat loop2Step_is_composite)
 open Loop2LoopValue (gPyLoop2_value)
 open ConstAdderMaps (testBit_split sub_mod_zero)
 
-/-! ## §1 THE ROW -/
+/-! ## §1 The row -/
 
 def railEnd : SExpr := .add (.var "dlogBase") (.mul (.lit 3) (.add (.var "D") (.lit 2)))
 def recStart : SExpr := .var "cb"

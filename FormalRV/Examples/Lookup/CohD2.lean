@@ -54,7 +54,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open Matrix
 
-/-! ## §1 THE BODY, THE FUEL, AND THE CHANNEL — pinned without a `.getD` default -/
+/-! ## §1 The body, the fuel, and the channel — pinned without a `.getD` default -/
 
 /-- the body of `unaryQROMCoh`, as the file parses it: ONE `call`. -/
 def lkCohBody : Circ :=
@@ -206,7 +206,7 @@ theorem cohOutVec_eq (jy : Nat) (g : ℕ → ℂ) : cohOutVec jy g = outVec jy 1
     Band.wires, SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits,
     setAt, find_bit, find_xorLow, cmpHolds]
 
-/-! ## §5 THE ROW, THREE WAYS — and none of them hides an unbounded binder
+/-! ## §5 The row, three ways — and none of them hides an unbounded binder
 
 **THE BOUND IS PART OF THE CLAIM.**  `specTriple`'s prefix here is `∀ y < 2^W . ∀α`; the sibling
 lane shipped, and then deleted, a reduction whose proof opened that prefix with `intro jy _ …` and

@@ -269,7 +269,7 @@ theorem costSym_isSome_of_costDefined (aenv : ArrEnv) (env : VarEnv) (c : Circ) 
     (h : c.costSym = some ce) : (c.cost? env aenv).isSome := by
   rw [costSym_sound aenv env c ce h]; rfl
 
-/-! ## §4. CLOSED-FORM evaluation — making the parametric count usable at paper scale
+/-! ## §4. Closed-form evaluation — making the parametric count usable at paper scale
 
 `CostExpr.eval` folds `sum` over `List.range (hi - lo)`, so evaluating it at `|P| = 20806`,
 `W1 = 214` costs 4.45 MILLION iterations — as expensive as unrolling the loop, which defeats the

@@ -812,7 +812,7 @@ theorem encapsulatesGate_seq {dim : Nat} {Cp₁ Cp₂ : BaseCom dim} {U₁ U₂ 
   rw [c_eval_embedU_seq U₁ U₂ ρ]
   exact lowersUpToJunk_useq h₁ h₂ hcomm ρ
 
-/-! ### §9b THE LOOP — a `for` is a `List.foldl`, and the junk folds with it -/
+/-! ### §9b The loop — a `for` is a `List.foldl`, and the junk folds with it -/
 
 /-- The junk accumulated along a list of steps, seeded by the accumulator's own junk. -/
 noncomputable def junkFoldL {dim : Nat} (Jf : Nat → DensityMat dim → DensityMat dim) :

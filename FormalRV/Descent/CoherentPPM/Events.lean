@@ -24,7 +24,7 @@ open FormalRV.Framework (Gate)
 
 set_option autoImplicit false
 
-/-! ## §3. THE INTERMEDIATE FORM — a flat list of PPM *events*.
+/-! ## §3. The intermediate form — a flat list of PPM *events*.
 
 Elaboration is two-stage, and the split is what keeps the parametric layer symbolic: stage one
 instantiates the parameters into a flat `List Event` (rotations, measurements, conditional blocks);
@@ -520,7 +520,7 @@ the SAME object the lowering does. -/
 def eventsOf (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option (List Event) :=
   (Circ.toQParamPPMAST c).map (QParamPPMAST.events env aenv 0 ancBaseDefault)
 
-/-! ## §6. THE RESOURCE CENSUS — read off the EVENTS, not off the lowering.
+/-! ## §6. The resource census — read off the events, not off the lowering.
 
 Counting the lowered `PPMProg` would count `useT` statements, which is only the depth-3 magic.
 A depth-`e ≥ 4` rotation emits ONE `useT` and `e − 3` deeper states that `lowerRotN`'s cascade

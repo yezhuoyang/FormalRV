@@ -383,7 +383,7 @@ theorem midCells_dim (bits acc u dim : Nat) (hdim : 4*bits+3 ≤ dim) :
     show bits + q.1 < dim; omega
   · show i < dim; omega
 
-/-! ## §4  THE LINKS — each call from its callee's row -/
+/-! ## §4  The links — each call from its callee's row -/
 
 /-- the FIRST `encodeAdapter(bits)` call, BY THE `encodeAdapter` ROW (`encodeAdapter_correct`,
     a leaf proved from its parse): callee binders `u := rev(bits, ju)`, `v := 0`; the data register

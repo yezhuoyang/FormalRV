@@ -80,7 +80,7 @@ qparmspec_def grOracleReq from "FormalRV/Examples/Grover/Grover.prog" for "grove
 theorem grOracleReq_present :
     (grOracleReq.assumes.isSome && grOracleReq.ensures.isSome) = true := rfl
 
-/-! ## §O1 the PINS — the `assumes` is `mcz`'s writer verbatim -/
+/-! ## §O1 the pins — the `assumes` is `mcz`'s writer verbatim -/
 
 theorem oracle_binders : grOracleReq.binders = [("α", none)] := rfl
 
@@ -152,7 +152,7 @@ theorem maskMat_perm (dim s n : Nat) (hn : n ≤ dim) :
   intro g
   exact h g
 
-/-! ## §O3 the mask, POINTWISE — and therefore SELF-INVERSE -/
+/-! ## §O3 the mask, pointwise — and therefore self-inverse -/
 
 theorem xA_at (q : Nat) (f : BasisFn) : xA q f q = !f q := by
   unfold xA; rw [update_eq]
@@ -452,7 +452,7 @@ theorem eq_of_lowBits (n x y : Nat) (hx : x < 2^n) (hy : y < 2^n)
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hx hle),
         Nat.testBit_lt_two_pow (lt_of_lt_of_le hy hle)]
 
-/-! ## §O7 the CONJUGATED sign, and ONE BRANCH of the Σ -/
+/-! ## §O7 the conjugated sign, and one branch of the Σ -/
 
 /-- `X-mask ⨾ K ⨾ X-mask` is the kernel's sign RE-INDEXED, and the mask cancels because it
     is its own inverse.  This is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own

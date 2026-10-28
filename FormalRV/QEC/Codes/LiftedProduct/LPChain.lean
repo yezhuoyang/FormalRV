@@ -45,7 +45,7 @@ theorem lp_corpus_well_shaped :
     ∧ FormalRV.QEC.Instances.lp24.well_shaped = true :=
   FormalRV.QEC.LPInstancesValid.lp_codes_well_shaped
 
-/-! ## 2. Logical operators, COMPUTED -/
+/-! ## 2. Logical operators, computed -/
 
 theorem lpTiny_k : numLogicals lpTiny = 3 := by decide
 theorem lpTiny_lx_genuine : logicalX_genuine lpTiny = true := by decide
@@ -109,7 +109,7 @@ theorem lpTiny_circuit_readout (signs : List Bool)
   extraction_measures_readout lpTinyXSurgery (by decide) signs
     (by decide) (by decide) hsig (by decide)
 
-/-! ## 5. Independent resource counts — via the PARAMETRIC theorems -/
+/-! ## 5. Independent resource counts — via the parametric theorems -/
 
 theorem lpTiny_circuit_width :
     FormalRV.Resource.widthC

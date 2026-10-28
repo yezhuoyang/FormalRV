@@ -33,7 +33,7 @@ theorem cost_add_comm (a b : Cost) : a + b = b + a := by
   simp only [cost_add_eq, Cost.mk.injEq]
   omega
 
-/-! #### §13.2 COST IS INVARIANT UNDER `Circ.reverse`, on the fragment the uncompute lives in
+/-! #### §13.2 Cost is invariant under `Circ.reverse`, on the fragment the uncompute lives in
 
 `elab_inv` is elaborate-THEN-reverse, so the `mcz` uncompute reaches `Circ.cost?` as a REVERSED
 term.  `reverse` swaps `seq` operands, so cost invariance is exactly commutativity of `Cost` `+` —
@@ -75,7 +75,7 @@ theorem cRev_unrollAsc {g : Nat → Circ} (hg : ∀ k, cRev (g k) = true) :
   fun n => cRevLedger.unrollAsc (fun _ => ()) (fun _ => ()) rfl (fun _ => rfl) n
     (fun k _ => hg k)
 
-/-! #### §13.3 The AND chain's cost: `n − 2` Toffoli, at abstract `n` -/
+/-! #### §13.3 The and chain's cost: `n − 2` Toffoli, at abstract `n` -/
 
 /-- Cost is additive along `seq` — the composition step every band below uses.
 

@@ -119,7 +119,7 @@ theorem audit_qubits_scale_with_d (S : SyscallSpec) (env : String → Nat) (p : 
       < (progPeakTiles env p + progFactoryTiles S p) * patchQubits 5
   exact Nat.mul_lt_mul_of_pos_left (by decide) hp
 
-/-! ## §3. ADMISSION AGAINST A DEVICE — the audit decides fit. -/
+/-! ## §3. Admission against a device — the audit decides fit. -/
 
 /-- Does the audited program fit the machine? -/
 def auditFitsSpaceAndTime (M : Device) (S : SyscallSpec) (env : String → Nat) (d budgetCycles : Nat)

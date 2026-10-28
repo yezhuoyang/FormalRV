@@ -38,7 +38,7 @@ qparmspec_def grAndChainReq from "FormalRV/Examples/Grover/Grover.prog" for "and
 theorem grAndChainReq_present :
     (grAndChainReq.assumes.isSome && grAndChainReq.ensures.isSome) = true := rfl
 
-/-! ## the AND-chain BIT, as a Bool and as the file's number -/
+/-! ## the AND-chain bit, as a Bool and as the file's number -/
 
 def acBitB : Nat → Nat → Nat → Bool
   | 0,     x, y => xor (Nat.testBit y 0) (Nat.testBit x 0 && Nat.testBit x 1)
@@ -58,7 +58,7 @@ theorem acBitN_zero (x y : Nat) :
   show (if xor (Nat.testBit y 0) (Nat.testBit x 0 && Nat.testBit x 1) then 1 else 0) = _
   cases Nat.testBit y 0 <;> cases Nat.testBit x 0 <;> cases Nat.testBit x 1 <;> rfl
 
-/-! ## the OUT word -/
+/-! ## the out word -/
 
 def acOutN : Nat → Nat → Nat → Nat
   | 0,     _, _ => 0
@@ -322,7 +322,7 @@ theorem ccxLit_lower_G (genv : GadgetEnv) (dim a b t F : Nat) (env venv : List (
   simp only [Nat.zero_add]
   rw [Gate.toUCom_CCX]
 
-/-! ## the FOLD -/
+/-! ## the fold -/
 
 def acFold (anc m : Nat) (g : BasisFn) : BasisFn :=
   (List.range m).foldl (fun h k => ccxA (k+2) (anc+k) (anc+k+1) h) g
@@ -422,7 +422,7 @@ theorem andChain_lower_G (dim n anc F : Nat) (env venv : List (String × Nat)) :
           ccxLit_lower_G grGadgets dim ((1+k)+1) ((anc+(1+k))-1) (anc+(1+k)) F _ venv)
       (n-3))
 
-/-! ## the PINS -/
+/-! ## the pins -/
 
 abbrev acXBand : Band := Band.range Space.q (.lit 0) (.var "n")
 abbrev acYBand : Band :=
@@ -446,7 +446,7 @@ theorem andChain_assumes : grAndChainReq.assumes
 theorem andChain_ensures : grAndChainReq.ensures
     = some { ket := Ket.w acEnsuresW } := rfl
 
-/-! ## THE ROW -/
+/-! ## The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem andChain_correct (F : Nat) (c : Ctx) (dim n anc : Nat)
@@ -557,7 +557,7 @@ theorem andChain_row_is_satisfiable (F : Nat) (c : Ctx)
   andChain_meets_its_spec F c 4 3 3 hnc hac (by omega) (by omega) (by omega) 0 [] [] _
     (andChain_lower_G 4 3 3 0 [] [])
 
-/-! ## **THE `andChainRev` ROW** — the UNCOMPUTE, and Grover's basis column is CLOSED
+/-! ## The `andChainRev` row — the uncompute, and Grover's basis column is closed
 
 ```
 gadget andChainRev[q: anc + n - 2](n, anc):
@@ -594,7 +594,7 @@ qparmspec_def grAndChainRevReq from "FormalRV/Examples/Grover/Grover.prog" for "
 theorem grAndChainRevReq_present :
     (grAndChainRevReq.assumes.isSome && grAndChainRevReq.ensures.isSome) = true := rfl
 
-/-! ## the REVERSE fold -/
+/-! ## the reverse fold -/
 
 def acRFold (anc m0 m : Nat) (g : BasisFn) : BasisFn :=
   (List.range m).foldl (fun h k => ccxA (m0+1-k) (anc+m0-1-k) (anc+m0-k) h) g
@@ -697,7 +697,7 @@ theorem andChainRev_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat
             (((anc+(m0+3))-2)-(1+k)) F _ venv) m0)
     (ccxLit_lower_G grGadgets dim 0 1 anc (F+1) env venv)
 
-/-! ## the PINS -/
+/-! ## the pins -/
 
 theorem andChainRev_binders : grAndChainRevReq.binders
     = [("x", some (SExpr.pow (.lit 2) (.var "n"))),
@@ -709,7 +709,7 @@ theorem andChainRev_assumes : grAndChainRevReq.assumes
 theorem andChainRev_ensures : grAndChainRevReq.ensures
     = some { ket := Ket.w acAssumesW } := rfl
 
-/-! ## THE ROW -/
+/-! ## The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem andChainRev_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)

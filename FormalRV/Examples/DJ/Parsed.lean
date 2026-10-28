@@ -42,7 +42,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 
-/-! ## §1 THE CONTEXT — DJ's `VarEnv`, in the spec language's ℂ-valued form -/
+/-! ## §1 The context — DJ's `VarEnv`, in the spec language's ℂ-valued form -/
 
 noncomputable def djCtx (dim : Nat) (env : VarEnv) : Ctx :=
   { FormalRV.QParamSpecPPM.Obligation.ctxOfEnv dim env with rbase := match djReq.qWidth with
@@ -117,7 +117,7 @@ noncomputable def dj_A_parsed (dim : Nat) (env : VarEnv) : Prop :=
       FormalRV.Examples.DJ.Spec.djProg).toBaseCom [] dim env 0 = some C →
         specTriple djReq [] 64 (djCtx dim env) dim C
 
-/-! ### §3b THE TWO LINES, AS CONSTANTS — and they are `rfl`, so they ARE the parse
+/-! ### §3b The two lines, as constants — and they are `rfl`, so they are the parse
 
 These are load-bearing for the proof below, not decoration: `specTriple` MATCHES on
 `djReq.assumes` and `djReq.ensures`, and `djReq` is an opaque `qparmspec_def` constant with no
@@ -570,7 +570,7 @@ theorem writer_minus_one_is_minusProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim 
   rw [padBand_singleton]
   simp [pmMat]
 
-/-! ### §Fv THE `assumes` SIDE — the parsed `|−⟩` ket IS DJ's `minusAt` -/
+/-! ### §Fv The `assumes` side — the parsed `|−⟩` ket is DJ's `minusAt` -/
 
 -- **OWED, NOT PROVED: `toVec (.w (.ketMinus (.one .q e))) = minusAt dim … (fun _ => false)`.**
 -- `branchOver` over a one-wire band emits exactly `minusAt`'s two branches and the coefficients
@@ -579,7 +579,7 @@ theorem writer_minus_one_is_minusProj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim 
 -- budgeted.  It is a COMPUTATION, not a mathematical gap.  Deliberately NOT left as a `sorry`:
 -- an unproved theorem in the file would be counted by the ledger as an obligation that exists.
 
-/-! ## §T THE TRANSPLANT — the record's `A` field IS the parse
+/-! ## §T The transplant — the record's `A` field is the parse
 
 **THIS IS THE STEP THE WHOLE REFACTOR IS FOR, AND IT HAD NEVER BEEN TAKEN.**  Forty-three
 obligations were "proved as a parse" while every one of the 42 `GadgetSpec` obligation FIELDS still

@@ -49,7 +49,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Mcz
 
-/-! ## §1. THE GENERIC TRANSPORT LAYER — parametric in the cell family AND the bit-action -/
+/-! ## §1. The generic transport layer — parametric in the cell family and the bit-action -/
 
 /-- A left fold of `useq` cells acts on a basis state by the fold of the per-cell bit-actions. -/
 theorem c_eval_foldl_pureOf {dim : Nat} (cell : Nat → BaseCom dim)
@@ -194,7 +194,7 @@ theorem andStep_involutive (off anc k : Nat) (hanc : 1 < anc) (f : Nat → Bool)
     andStep off anc k (andStep off anc k f) = f :=
   ccxBit_involutive _ _ _ (by omega) (by omega) f
 
-/-! ## §4. THE LOWERING EQUATIONS — forward and reverse, EQUATIONAL not `isSome` -/
+/-! ## §4. The lowering equations — forward and reverse, equational not `isSome` -/
 
 theorem andChain_lowered_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
     (nE ancE : GExpr) :
@@ -483,7 +483,7 @@ theorem c_eval_kick_pureOf (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (
         (phase_unit_if (-(lam / 2)) (xor (f ct) (f cq))))
       (phase_unit_if (lam / 2) (f ct)))
 
-/-! ## §8. `mcz`'s BODY ON A BASIS STATE (density rail) -/
+/-! ## §8. `mcz`'s body on a basis state (density rail) -/
 
 theorem mcz_body_identity_on_basis {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv)
     (fu off : Nat) (nE ancE : GExpr)
@@ -508,7 +508,7 @@ theorem mcz_body_identity_on_basis {dim : Nat} (aenv : ArrEnv) (env envL : VarEn
     c_eval_kick_pureOf dim cq ct hcq hct hne lam _]
   exact andChain_uncompute_basis aenv env envL fu off nE ancE hsep hdim D hD f
 
-/-! ## §10. **NEW — THE PHASE, PROVED.**  Refutes the original's §9.1.
+/-! ## §10. New — the phase, proved.  Refutes the original's §9.1.
 
 The original said the `(−1)^[x₀∧…∧x_{n−1}]` phase was "listed rather than claimed".  It is not a
 barrier: `kick_scalar` already carries the scalar, and at `mcz`'s actual `λ = −π` it evaluates in
@@ -562,7 +562,7 @@ theorem mcz_kick_scalar_is_conjunction (dim off anc m : Nat)
     andChainRun_off_band off anc m f (off + m + 2) (by omega)]
   rfl
 
-/-! ## §11. NON-VACUITY CONTROLS — these are the checks, not decoration. -/
+/-! ## §11. Non-vacuity controls — these are the checks, not decoration. -/
 
 /-- CONTROL 1: `hC` IS SATISFIABLE.  §5/§6/§8 take `… .toBaseCom … = some C` as a hypothesis;
     if that were unsatisfiable they would be vacuous.  §4 discharges it unconditionally, so this

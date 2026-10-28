@@ -350,7 +350,7 @@ theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
     · rw [hfix]; exact evalF_lit_any _ _ _ _
   · rw [bitWord_eq_foldl]
 
-/-! ## §34 `qclaCompute`'s ROW
+/-! ## §34 `qclaCompute`'s row
 
 ONLY THE **PRE** ENCODING IS NEEDED.  `specTriple_of_basis_relabel`'s first obligation compares
 the `ensures` CELLS against `act c'`, and `computeGate_action` already gives `act` on all four
@@ -441,7 +441,7 @@ word is the ripple carry, so that `c_j ⊕ u_j ⊕ v_j` is `testBit (u + v) j`.
 `CX(qa, qz)` is where `u₀` reaches the sum, and it is why the artifact's `ensures` on
 `qclaCompute` says `xorN(n, u − u%2, v)`. -/
 
-/-! ## §43 **THE `qclaOutOfPlace` ROW** — `ensures |u + v⟩`
+/-! ## §43 The `qclaOutOfPlace` row — `ensures |u + v⟩`
 
 THE FUEL DROPS BACK TO `F + 2`.  `qclaCompute`'s row needs `F + (2n + 2)` because its `ensures`
 names `carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A ROW'S
@@ -582,7 +582,7 @@ theorem qclaInPlace_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) 
     (qclaComputeInv_lower dim (n - 1) (lgIn n lg) qa qb st qz qx F env venv)
     (qclaNotB_lower_gate dim (n - 1) qb st (F + 11) env venv)
 
-/-! ## §45 THE TWO ARITHMETIC PRELIMINARIES — the width idiom, and the complemented sum
+/-! ## §45 The two arithmetic preliminaries — the width idiom, and the complemented sum
 
 Neither is deep, and both are the kind of thing that silently goes wrong: `lgIn` is a NAT
 SUBTRACTION STANDING IN FOR AN `if`, and `ipW` is where "complement the low `n-1` bits" becomes a

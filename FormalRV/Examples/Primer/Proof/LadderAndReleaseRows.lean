@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §13 `rzLadder` — a RELATIVE phase on a SUPERPOSITION input
+/-! ## §13 `rzLadder` — a relative phase on a superposition input
 
 **THE `assumes` IS A SUPERPOSITION ON PURPOSE, AND THAT IS WHAT GIVES THE ROW CONTENT.**
 `ExB_HPhase.lean`'s defect list records it as **D6**: on a BASIS input an `Rz` ladder's phase is
@@ -172,7 +172,7 @@ theorem rzLadder_row_is_satisfiable (F : Nat) :
   refine rzLadder_correct F _ 1 0 1 0 (by omega) (by omega) ?_ ?_ ?_ <;>
     (refine valN_var _ _ _ _ _ ?_; simp [Ctx.lookupVar])
 
-/-! ## §14 `rungCell` — a CONTROLLED phase, and a GLOBAL one
+/-! ## §14 `rungCell` — a controlled phase, and a global one
 
 Both `assumes` and `ensures` name the SAME basis state, differing by a scalar, so this is §14's
 `specTriple_of_phase_eigen` shape exactly — the `embedU` arm, which needs no `0 < dim`.

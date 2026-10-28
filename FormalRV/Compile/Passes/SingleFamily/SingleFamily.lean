@@ -3,8 +3,6 @@ import FormalRV.Compile.Passes.Layout.LayoutCallM
 /-!
 # The single-family layout theorem is an instance of the family-table one
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §6.
-
 `run_sound_single` has the statement of `Layout.run_sound` (single family `fam`, one protocol
 `π`, one check count `n`) and is proved from `LayoutM.run_sound` at the one-family table:
 `fams = [fam]`, `N = Select.singlePoint fam k dc`, `ProtocolM.single π`, `ck = fun _ ↦ n`.

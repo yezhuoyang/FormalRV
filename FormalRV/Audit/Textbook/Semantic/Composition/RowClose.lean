@@ -834,7 +834,7 @@ theorem shorWorkClean_proved (dim m bits N aa ainv rec R F : Nat) (C : BaseCom d
     (shModLoop_outerRelabel dim m bits N aa ainv rec F _ hbits (by omega) C2 hC2)
     (kz_tail dim q m bits N aa ainv rec (F + 20) (by omega) (fun w hw => by omega) C3 hC3)
 
-/-! # §9  **THE ROW** -/
+/-! # §9  The row -/
 
 /-- **`shor`, THE PROGRAM ROW OF `Shor.prog`.**
 

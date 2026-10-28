@@ -32,7 +32,7 @@ theorem zzMerge_shape :
 theorem zzMerge_is_not_nop : zzMerge ≠ .nop := by
   rw [zzMerge_shape]; exact fun h => by cases h
 
-/-! ## §2. The resource line is CHECKED against the lowered program.
+/-! ## §2. The resource line is checked against the lowered program.
 
 `magicCCZ: 0` in the file is EVIDENCE OF NOTHING — nothing in the `Circ → PPM` arrow emits
 `.useCCZ`, so the key is refusal-satisfiable (`REFACTOR_PLAN_LOWER_LAYERS.md` §3.6 D5).  It is

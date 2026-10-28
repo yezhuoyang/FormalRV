@@ -42,7 +42,7 @@ THE LEDGER IS `gLoop1` + AN INLINED `mzDescending` + A VENT BAND, and every one 
 already exists: §21 (`l1Total`), §6b (`mzDescCost`, reproved here as a leaf because the artifact
 INLINES it), §25a (`gParityGrid_cost`). -/
 
-/-! ### §27a THE PARSE — the body, off the dump, with its ONE parameter abstracted
+/-! ### §27a The parse — the body, off the dump, with its one parameter abstracted
 
 **NOT HAND-TRANSCRIBED.**  `scripts/ProbeG25TailBody.lean` (committed) `repr`-dumps the parsed
 `GadgetDef`; this term is that dump with `GExpr.var "cb"` abstracted to the binder and
@@ -676,7 +676,7 @@ theorem cliffL1_app_value (F : Nat) (c : Ctx) (WE wE mE DE TE : SExpr)
                 (by rw [evalF_var_any, hw2])))))]
     congr 1
 
-/-! ### §27d THE THREE `Tail` LINES — the `define`s, off the parse -/
+/-! ### §27d The three `Tail` lines — the `define`s, off the parse -/
 
 theorem gToffTail_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffTail") = some ("toffTail", d)

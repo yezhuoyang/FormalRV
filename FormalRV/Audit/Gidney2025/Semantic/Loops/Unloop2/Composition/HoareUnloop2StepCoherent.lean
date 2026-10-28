@@ -45,7 +45,7 @@ open Unloop2StepRow (u2C)
 open Unloop2Row (gUnloop2Step_lower)
 open ConstAdderMaps (testBit_split sub_mod_zero)
 
-/-! ## §1 THE ROW -/
+/-! ## §1 The row -/
 
 def railEnd : SExpr := .add (.var "dlogBase") (.mul (.lit 3) (.add (.var "n") (.lit 2)))
 def recStart : SExpr := .var "cb"
@@ -681,7 +681,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
   simp (disch := omega) only [if_pos, if_neg] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
-/-! ## §5 THE CHANNEL THROUGH THE TWO LEAF ROWS (masked first, then the constant adder) -/
+/-! ## §5 The channel through the two leaf rows (masked first, then the constant adder) -/
 
 /-- the lowered body: the two placed leaves in sequence (`gUnloop2Step_lower`) -/
 noncomputable def command (dim n cl modulus dlogBase cb : Nat) : BaseCom dim :=

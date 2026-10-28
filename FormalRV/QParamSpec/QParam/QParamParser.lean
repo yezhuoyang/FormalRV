@@ -379,7 +379,7 @@ partial def parseAtom (pc : PCtx) (s : String) : Except String SExpr := do
 
 end
 
-/-! ## §2 THE LOGIC PARSER — levels 14 down to 9 -/
+/-! ## §2 The logic parser — levels 14 down to 9 -/
 
 mutual
 
@@ -443,7 +443,7 @@ partial def parseProp (pc : PCtx) (s : String) : Except String SProp' := do
 
 end
 
-/-! ## §3 ANTI-VACUITY — the parser must REFUSE what the grammar bans
+/-! ## §3 Anti-vacuity — the parser must refuse what the grammar bans
 
 A parser that silently accepts a banned spelling is worse than one that cannot read it: the
 file then means something the author did not write.  `check_qparmspec.py`'s BANNED list is the
@@ -682,7 +682,7 @@ partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := d
           | none => return .prPred (← parseProp pc ev) op (← parseExpr pc bnd)
 
 
-/-! ## §6 LOGICAL LINES — the multi-line reader
+/-! ## §6 Logical lines — the multi-line reader
 
 **EVERY SURFACE LINE IN THE CORPUS CAN CONTINUE ONTO THE NEXT PHYSICAL LINE**, and the five
 keywords are the only things that start a new one.  `Shor.prog:80-81` writes

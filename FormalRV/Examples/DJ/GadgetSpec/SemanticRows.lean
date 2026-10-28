@@ -153,7 +153,7 @@ theorem hband_sandwich (dim a : Nat) : ∀ n, n ≤ dim →
         _ = xMat dim a k * prodAsc (xMat dim a) k := by
             rw [hzh_one dim a k hkd, ih (by omega)]
 
-/-! ## §3. The ORACLE collapses to the `Z`-product on the `|−⟩` eigenspace -/
+/-! ## §3. The oracle collapses to the `Z`-product on the `|−⟩` eigenspace -/
 
 /-- The oracle's own per-wire family: a `CNOT` into the target `c` exactly where bit `k` of the
     secret is set. -/
@@ -241,7 +241,7 @@ theorem xprod_minusAt (dim a c : Nat) : ∀ n, (∀ k, k < n → k < dim ∧ k �
           · subst hj; rw [if_pos (by omega)]; simp [hb]
           · rw [if_neg (by omega)]
 
-/-! ## §5. The joint readout BAND -/
+/-! ## §5. The joint readout band -/
 
 /-- The assignment after the first `n` cells of the readout band. -/
 def recBandAssign (f : Nat → Bool) (rec : Nat) : Nat → (Nat → Bool)
@@ -325,7 +325,7 @@ theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
       rw [FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC, recCell_minusAt dim k (rec + k) c hkd hrkd hkr hkc hrkc _ hslot]
       rfl
 
-/-! ## §6. The syntactic bridge: what the elaborated program lowers TO -/
+/-! ## §6. The syntactic bridge: what the elaborated program lowers to -/
 
 -- `lower_unrollAsc_eq` (the equational companion of `lower_unrollAsc`) lives in
 -- `QParamSpec/LoweringDomain.lean`.
@@ -345,7 +345,7 @@ theorem c_eval_foldl_conj {dim : Nat} (cell : Nat → BaseCom dim) (mat : Nat �
         BaseCom.c_eval_useq, ih, h k, prodAsc_succ, Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-! ### The three elaborated bands, lowered EQUATIONALLY -/
+/-! ### The three elaborated bands, lowered equationally -/
 
 /-- The `H` band, over an **ARBITRARY** gadget environment.
 
@@ -485,7 +485,7 @@ theorem djOracle_lower_eq0 {dim : Nat} (env : VarEnv) (f : Nat) :
   simp only [Nat.zero_add]
   rfl
 
-/-! ## §7. THE WHOLE PROGRAM: lowering, channel, and the Born read-off -/
+/-! ## §7. The whole program: lowering, channel, and the Born read-off -/
 
 /-- The six components of the lowered Deutsch–Jozsa program, at an ABSTRACT `dim` and `env`. -/
 theorem djProg_lower_eq {dim : Nat} (env : VarEnv) :

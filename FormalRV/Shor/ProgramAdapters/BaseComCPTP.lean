@@ -156,7 +156,7 @@ theorem comOK_foldr {dim : Nat} (cells : Nat → BaseCom dim) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.BaseComCPTP.comOK_foldr
 
-/-! ## §5. CONTROLS — the well-formedness premise is load-bearing -/
+/-! ## §5. Controls — the well-formedness premise is load-bearing -/
 
 /-- **THE DEVICE BOUND IS LOAD-BEARING FOR TRACE.**  At `dim = 1` measuring wire `1` — one
     past the device — the projectors do not sum to the identity: `proj 1 1 true + proj 1 1 false`

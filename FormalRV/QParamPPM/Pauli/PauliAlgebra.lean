@@ -245,7 +245,7 @@ def commutesDExact (distinct : DistinctWires) (P Q : List PFactorS) : Bool :=
 @[inline] def commutesS? (P Q : List PFactorS) : Option Bool := commutesD? [] P Q
 @[inline] def commutesSExact (P Q : List PFactorS) : Bool := commutesDExact [] P Q
 
-/-! ### §4a. THE DEFECT ITSELF, PINNED — with the mutants that must fail. -/
+/-! ### §4a. The defect itself, pinned — with the mutants that must fail. -/
 -- THE UNSOUND CASE.  §1 says these two COMMUTE.  At `i = j` they are `X q[w]` and `Z q[w]`,
 --    which ANTICOMMUTE.  §1 authorises a reorder that is wrong on that parameter point.
 #guard commutesS [⟨.add (.var "base") (.var "i"), .x, .q⟩]

@@ -79,7 +79,7 @@ theorem lowersTo_band {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (envL : VarEnv)
       rw [FormalRV.QParam.unrollAsc_succ]
       exact lowersTo_seq ih (hcell k)
 
-/-! ## §2. `bandMat` and `maskMat` ARE `UBand`s of gate matrices -/
+/-! ## §2. `bandMat` and `maskMat` are `UBand`s of gate matrices -/
 
 theorem bandMat_eq_UBand (dim base : Nat) :
     ∀ n, bandMat dim base n

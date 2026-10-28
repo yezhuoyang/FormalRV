@@ -134,7 +134,7 @@ theorem f_to_vec_Rz_uc_eval (dim n : Nat) (h : n < dim) (θ : ℝ) (f : Nat → 
   show pad_u dim n (rotation 0 0 θ) * f_to_vec dim f = _
   exact f_to_vec_Rz_proved dim n h θ f
 
-/-! ## SKIP / ID: no-op identity -/
+/-! ## Skip / ID: no-op identity -/
 
 /-- SKIP applied to any state is the identity. -/
 theorem f_to_vec_SKIP_uc_eval {dim : Nat} (h : 0 < dim) (f : Nat → Bool) :

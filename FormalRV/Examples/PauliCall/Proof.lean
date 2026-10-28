@@ -54,7 +54,7 @@ qparmspec_def callProgReq from "FormalRV/Examples/PauliCall/PauliCall.prog" for 
 --   `define` any more, so both had zero consumers.  Deleted by consumer count, per the repo rule;
 --   they are in git if the `xorN` route is ever revived.
 
-/-! ### the GADGET row -/
+/-! ### the gadget row -/
 
 theorem lc_binders : loadConstReq.binders = [("v", some ((SExpr.lit 2).pow (.var "w")))] := rfl
 
@@ -85,7 +85,7 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hWc))
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hKc)) hdim
 
-/-! ### the PROGRAM row — same circuit, the file's own outer names -/
+/-! ### the program row — same circuit, the file's own outer names -/
 
 theorem cp_binders : callProgReq.binders = [("v", some ((SExpr.lit 2).pow (.var "n")))] := rfl
 

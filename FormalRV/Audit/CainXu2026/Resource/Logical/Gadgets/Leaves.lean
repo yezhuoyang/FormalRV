@@ -32,7 +32,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 
-/-! ## §4 THE COLUMNS — the parsed `resource` block HOLDS of the cost
+/-! ## §4 The columns — the parsed `resource` block holds of the cost
 
 Each is `specCostOK <the parsed block> cxDefs 64 <ctx> <cost>`: the obligation is the artifact's
 own line, read off disk by `qparmspec_def`, never restated here. -/
@@ -409,7 +409,7 @@ theorem qclaInitG_prices_at_two_peels_with_symbolic_wires (env : VarEnv) :
         (Circ.call "qclaInitG" [.lit 5, .var "qa", .var "qb", .var "st", .var "qz"] MapExpr.idM))
       = some (initGCost 5) := rfl
 
-/-! ## §7 FOUR MORE WELDED COLUMNS — the leaves the QCLA composites are built from
+/-! ## §7 Four more welded columns — the leaves the QCLA composites are built from
 
 **THESE ARE NOT DRAPER COLUMNS, AND SAYING SO IS THE POINT.**  `log-adder.tex` states a
 per-stage Toffoli count for exactly three things — the P-rounds (`:370`), the G-rounds (`:379`) and
@@ -427,7 +427,7 @@ NOTHING NEW IS DERIVED.  Each is `Grover.cost_unrollAsc_const` at a different fr
 `xCtrlCost 1 = { cliff := 1 }` (CX, `GateLang.lean:1678`), `xCtrlCost 0 = { cliff := 1 }` (X,
 `:1677`) and `xCtrlCost 2 = { t := 7, toff := 1 }` (CCX, `:1679`). -/
 
-/-! ### §7a THE PARSE PINS — `#eval`'d off the artifact (`scripts/probes/ProbeCainXuResource.lean`) -/
+/-! ### §7a The parse pins — `#eval`'d off the artifact (`scripts/probes/ProbeCainXuResource.lean`) -/
 
 theorem qclaSumOut_resource_is_the_parse :
     cxSumOutReq.resource =
@@ -508,7 +508,7 @@ theorem qclaNotB_R_count_parsed (dim n : Nat) :
   · trivial
   · trivial
 
-/-! ### §7d THE `*_defines` PINS — `rfl` against `cxGadgets`
+/-! ### §7d The `*_defines` pins — `rfl` against `cxGadgets`
 (`scripts/probes/ProbeCainXuBodies.lean`; `qclaSumIn` reverses `qclaSumOut`'s two wire arguments — measured,
 not guessed). -/
 
@@ -538,7 +538,7 @@ theorem qclaNotB_defines :
             (Circ.X (GExpr.add (.var "qb") (GExpr.mul (.var "st") (.var "k")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ### §7e THE PRICING LEMMAS — on the ELABORATED CALL, at polymorphic fuel `f + 3` -/
+/-! ### §7e The pricing lemmas — on the elaborated call, at polymorphic fuel `f + 3` -/
 
 theorem qclaSumOut_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE qbE stE qzE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
@@ -643,7 +643,7 @@ theorem qclaNotB_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
     (qclaNotB_elab_cost env env off nE qbE stE m hm n hnE)
     (qclaNotB_R_count_parsed dim n)
 
-/-! ### §7g ANTI-VACUITY, at a NONZERO point with registers the `requires` admits -/
+/-! ### §7g Anti-vacuity, at a nonzero point with registers the `requires` admits -/
 
 theorem qclaSumOut_column_is_satisfiable :
     SpecCost [("n", 5)] []
@@ -690,7 +690,7 @@ WHY THEY ARE WORTH PROVING ANYWAY.  `cuccaroMAJ`/`cuccaroUMA` are the first STRA
 this file (`CX ⨾ CX ⨾ CCX`), so they exercise `elab_seq` rather than `elab_forRange`, and they are the
 leaves of `relocAdder` → `mulInPlaceConst` → `cosetPrepFromZero` → the PROGRAM column. -/
 
-/-! ### §9a THE PARSE PINS — `#eval`'d off the artifact (`scripts/probes/ProbeCainXuNewCols.lean`)
+/-! ### §9a The parse pins — `#eval`'d off the artifact (`scripts/probes/ProbeCainXuNewCols.lean`)
 
 `cuccaroMAJ`/`cuccaroUMA` write **TEN** keys, not nine: they are the only blocks in the file
 carrying `toffdepth`.  A nine-long `rcases` chain would not close, and pinning the list is what makes
@@ -752,7 +752,7 @@ theorem cuccaroUMA_R_count_parsed (dim n : Nat) :
   · trivial
   · trivial
 
-/-! ### §9d THE `*_defines` PINS — `rfl` against `cxGadgets` -/
+/-! ### §9d The `*_defines` pins — `rfl` against `cxGadgets` -/
 
 theorem cuccaroMAJ_defines :
     ∃ d : GadgetDef, GadgetEnv.find cxGadgets "cuccaroMAJ" = some d
@@ -822,7 +822,7 @@ theorem cuccaroUMA_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
     (cuccaroUMA_elab_cost env env off aE bE cinE m hm)
     (cuccaroUMA_R_count_parsed dim n)
 
-/-! ### §9g ANTI-VACUITY, at a NONZERO point with wires the `requires` admits -/
+/-! ### §9g Anti-vacuity, at a nonzero point with wires the `requires` admits -/
 
 theorem cuccaroMAJ_column_is_satisfiable :
     SpecCost [("n", 5)] []

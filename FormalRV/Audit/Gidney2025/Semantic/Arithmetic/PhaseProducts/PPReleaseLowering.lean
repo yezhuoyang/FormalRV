@@ -40,7 +40,7 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
-/-! ## §1.  THE SLOT ARITHMETIC — the `.prog`'s spelling IS the ledger's base. -/
+/-! ## §1.  The slot arithmetic — the `.prog`'s spelling is the ledger's base. -/
 
 /-- `(2^i - 1) * 2^(k-i) = 2^k - 2^(k-i)` for `i ≤ k`, stated additively so no ℕ-subtraction
 survives into the caller. -/

@@ -36,7 +36,7 @@ open FormalRV.Framework.Gate
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 
-/-! ## §1. Value correctness (uncontrolled): the FAITHFUL sum `(a+b) % 2^bits`. -/
+/-! ## §1. Value correctness (uncontrolled): the faithful sum `(a+b) % 2^bits`. -/
 
 /-- **Value correctness of the measured adder — FAITHFUL `a + b`.**  On the clean
 two-operand input `adder_input_F (n+2) a b`, the measured Gidney adder writes the
@@ -97,7 +97,7 @@ theorem gidneyAdderMeasured_target_val
   have := (gidneyAdderMeasured_correct n a b q_start ha hb i hi).1
   rwa [adder_sum_bit_classical] at this
 
-/-! ## §2. Value correctness (controlled) — the CONTROLLED sum `ctrl ? (a+b) : b`.
+/-! ## §2. Value correctness (controlled) — the controlled sum `ctrl ? (a+b) : b`.
 
 We split the controlled adder as `mask ; measured-adder`.  The mask turns the
 clean input into `adder_input_F (n+2) (if cval=1 then a else 0) b` ON the adder

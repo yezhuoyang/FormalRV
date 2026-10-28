@@ -246,7 +246,7 @@ theorem mzDescending_outcomes (de : DefEnv) (F : Nat) (c : Ctx)
       bandReadsProb_of_support dim _ _ _ hsupp, htr]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-! ## §V ANTI-VACUITY — the separation and the stride are both spent
+/-! ## §V Anti-vacuity — the separation and the stride are both spent
 
 `hsep` is spent in ALL THREE lemmas (it is what keeps a trip's qubit write off the record band),
 and `0 < stride` in exactly one — `mzFold_wire_above`, where two trips' wires must be distinct.

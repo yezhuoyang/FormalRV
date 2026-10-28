@@ -45,7 +45,7 @@ open FormalRV.Audit.CainXu2026.RelocMajRow (Layout RCtx accBand addBand carryBan
 open FormalRV.Audit.CainXu2026.RelocUmaRow (outWriter gIn_cuccaro_UMA umaGate_gIn
   umaGate_wellTyped umaGate_local encReloc_off not_mWin)
 
-/-! ## §1 The cells' specifications, and the cells' actions FROM THEIR ROWS -/
+/-! ## §1 The cells' specifications, and the cells' actions from their rows -/
 
 /-- the MAJ cell's specification, as the row states it -/
 def majSpec (a b cin : Nat) (f : BasisFn) : BasisFn :=

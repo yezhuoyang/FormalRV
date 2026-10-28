@@ -84,7 +84,7 @@ theorem zeroAt_outer (dim q : Nat) (hq : q < dim) (u v : Nat → Bool) (hu : u q
   rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim q hq u, hu]
   simp only [Bool.false_eq_true, if_false]
 
-/-! # §2  **THE LIFT** — the lemma the gap asked for
+/-! # §2  The lift — the lemma the gap asked for
 
 If a channel `C` sends every basis PAIR drawn from a finite support to a `ZeroAt q` operator, then
 it sends the WHOLE pure superposition over that support to a `ZeroAt q` operator.  Superoperator
@@ -265,7 +265,7 @@ theorem zeroAt_useq3_of_prefix_super_perm {dim q : Nat} {ι : Type*} (hq : q < d
   show ZeroAt dim q (c_eval C3 (c_eval C2 (c_eval C1 ρ0)))
   exact htail _ (zeroAt_of_prefix_super_perm hq C1 C2 ρ0 s α F g hpre hrel hg)
 
-/-! # §6  ANTI-VACUITY — the rule fires at a GENUINE two-element support
+/-! # §6  Anti-vacuity — the rule fires at a genuine two-element support
 
 `dim = 2`, `q = 1`, support `{F 0, F 1}` with `F 0 ≠ F 1` (they differ at wire `0`), amplitudes
 `α` LEFT UNIVERSALLY QUANTIFIED (so the instance is not secretly the `α = 0` one), and a body that
@@ -675,7 +675,7 @@ end FormalRV.QParamSpec.CorpusShorRow.WorkBand
 #print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.hLayer_lit_lowers
 
 
-/-! # §B THE `nparH` CALL, PINNED — not the body; `elab_call_idM` makes those different terms -/
+/-! # §B The `nparH` call, pinned — not the body; `elab_call_idM` makes those different terms -/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.NparHPin
 

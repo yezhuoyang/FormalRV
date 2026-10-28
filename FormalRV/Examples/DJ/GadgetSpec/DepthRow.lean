@@ -62,7 +62,7 @@ indexed by `popCountBelow k a`, and the peak after the second band is a MAXIMUM 
 needs the LAST set bit to exist when `p > 0`.
 -/
 
-/-! #### §12.8.1 What `Circ.pevalAt` leaves: the call inlined, the three loops SYMBOLIC -/
+/-! #### §12.8.1 What `Circ.pevalAt` leaves: the call inlined, the three loops symbolic -/
 
 /-- The partially-evaluated Deutsch–Jozsa program, written out.  `rfl`: `pevalAt` stops as soon
     as the term is call-free, so this is ONE `peval1` pass, and the oracle's compile-time `ite`
@@ -214,7 +214,7 @@ theorem dj_R_depth_sups (env : VarEnv) :
       (Circ.pevalAt djGenv [] dj_rknown dj_rfuel djProg) = some sups :=
   ⟨_, djPeval_opSupports env⟩
 
-/-! #### §12.8.4 The SCHEDULER'S INPUT, written out -/
+/-! #### §12.8.4 The scheduler's input, written out -/
 
 theorem concatMap_map {α β : Type} (f : Nat → List α) (g : α → β) :
     ∀ n, (concatMap f n).map g = concatMap (fun k => (f k).map g) n := by
@@ -305,7 +305,7 @@ def djObligations_of_depth_eq
 
 
 
-/-! ### §12.9 THE ASAP SCHEDULER — the three load-bearing band lemmas
+/-! ### §12.9 The ASAP scheduler — the three load-bearing band lemmas
 
 **`R_depth_holds` IS STILL OPEN.**  What follows are the pieces of its depth equation, verified;
 the composition over the six bands of `djWires` is NOT done.
@@ -384,7 +384,7 @@ theorem sched_singleWireBand (st : Sched) : ∀ n : Nat,
       rw [hready]
       rfl
 
-/-! ### PROBE 2 — the part I claimed is hard: the MAXIMUM is at the LAST set bit -/
+/-! ### Probe 2 — the part I claimed is hard: the maximum is at the last set bit -/
 
 theorem popCountBelow_succ (n a : Nat) :
     popCountBelow (n + 1) a = popCountBelow n a + (if a.testBit n then 1 else 0) := by
@@ -425,7 +425,7 @@ theorem popCountBelow_last (a : Nat) : ∀ n, 0 < popCountBelow n a →
         obtain ⟨j, hj, hjb, hjc⟩ := ih h
         exact ⟨j, by omega, hjb, hjc⟩
 
-/-! ### PROBE 3 — the ORACLE band: `p` operations all sharing the target, so they SERIALISE -/
+/-! ### Probe 3 — the oracle band: `p` operations all sharing the target, so they serialise -/
 
 /-- **The oracle band.**  Every `CNOT` touches the shared target `c`, so the `j`-th one runs at
     `ready c + j` and set-bit wire `k` is left at `ready c + popCountBelow k a + 1`.
@@ -598,7 +598,7 @@ theorem maxUpTo_eq_max (f : Nat → Nat) (d B n : Nat)
       (fun k hk => le_trans (hub k hk) (le_max_right _ _)))
     (max_le (d_le_maxUpTo f d n) (hfj ▸ le_maxUpTo f d n j hjn))
 
-/-! ### `B6` — the readout band: TWO operations per wire, each on `{k, rec + k}` -/
+/-! ### `B6` — the readout band: two operations per wire, each on `{k, rec + k}` -/
 
 theorem sched_ext (x y : Sched) (h1 : x.ready = y.ready) (h2 : x.depth = y.depth) : x = y := by
   cases x; cases y; simp_all

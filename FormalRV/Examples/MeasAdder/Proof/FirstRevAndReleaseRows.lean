@@ -193,7 +193,7 @@ theorem vMFirst_bit3 (x : Nat) :
 theorem vMFirst_bit4 (x : Nat) :
     Nat.testBit (vMFirstNat x) 4 = (Nat.testBit x 4 ^^ Nat.testBit x 2) := by vmf_bits x
 
-/-! ### §15c the pins of the block, and the LOWERING -/
+/-! ### §15c the pins of the block, and the lowering -/
 
 theorem gidneyMeasFirstRev_binders : maGidneyMeasFirstRevReq.binders
     = [("x", some (SExpr.pow (.lit 2) (.lit 5)))] := rfl
@@ -481,7 +481,7 @@ unusable here as a matter of fact, not of convenience.
 `mxInto_chan_mixture`'s `f s = false` is exactly that, and without it the record write would cancel
 against an already-set slot and the reset would never fire. -/
 
-/-! ### §16b the LOWERED release cell, and the `rfl` pin that says it is the file's -/
+/-! ### §16b the lowered release cell, and the `rfl` pin that says it is the file's -/
 
 /-- `H anc ⨾ measure anc ↦ c[s] ⨾ when c[s]: (X tgt ⨾ CZ r tgt ⨾ X tgt ⨾ X anc)`, lowered.
     `Parser.parseBlock` RIGHT-folds a statement list, so the four-statement `when` body is
@@ -517,7 +517,7 @@ theorem measANDNRelease_ensures : maMeasANDNReleaseReq.ensures
     = some { ket := .w (.ketE (.app "relV" [.var "anc", .var "x"])
         (.range .q (.lit 0) (SExpr.add (.var "anc") (.lit 1)))) } := rfl
 
-/-! ### §16d the CHANNEL — a two-term MIXTURE, borrowed whole from `mxInto_chan_mixture` -/
+/-! ### §16d the channel — a two-term mixture, borrowed whole from `mxInto_chan_mixture` -/
 
 theorem marFix_toBaseCom0 (dim R T : Nat) :
     (maFix (GExpr.lit R) (GExpr.lit T)).toBaseCom [] dim [] 0
@@ -568,7 +568,7 @@ this lane's import closure for one corollary that unfolds by `bandMix_zero` + `a
 belongs on the MeasAdder side of the boundary; `marCell_channel` above is the interface it needs,
 and it is stated in the two-term form that side already consumes. -/
 
-/-! ### §16e the two facts a MIXTURE owes that a pure state does not -/
+/-! ### §16e the two facts a mixture owes that a pure state does not -/
 
 /-- `outer_conjTranspose` is RANK-ONE.  A `bandMix`/two-term mixture is not a `v * vᴴ`, so
     `satisfiesWriter_of_support`'s `hσ` needs this instead. -/
@@ -589,7 +589,7 @@ theorem mix2_proj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w : Writer)
       = ((1:ℂ)/2) • pureOf dim g + ((1:ℂ)/2) • pureOf dim h := by
   rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, hg, hh]
 
-/-! ### §16f the DRIVER — §4's `specTriple_of_basis_relabel`, with the output free to be MIXED
+/-! ### §16f the driver — §4's `specTriple_of_basis_relabel`, with the output free to be mixed
 
 `specTriple_of_basis_relabel` (Rail §4) and `specTriple_of_range_row` (Rail §9d) BOTH end in
 `c_eval C ρin = pureOf dim (act c')`, and `mxInto_output_not_pureOf` proves NO `pureOf` equals a
@@ -619,7 +619,7 @@ theorem specTriple_of_basis_mixture
   rw [hch]
   exact satisfiesWriter_of_support _ _ _ _ _ _ hσ hp
 
-/-! ### §16g the ensures CELLS — both branches of the mixture read the same band -/
+/-! ### §16g the ensures cells — both branches of the mixture read the same band -/
 
 theorem mar_cells (F : Nat) (cc : Ctx) (dim A jx : Nat)
     (hW : SExpr.evalF maDefs (F+2) cc (SExpr.add (SExpr.var "anc") (SExpr.lit 1))

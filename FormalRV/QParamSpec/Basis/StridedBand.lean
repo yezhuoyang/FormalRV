@@ -125,7 +125,7 @@ theorem wires_strided_c (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
     hst0', Bool.false_eq_true, if_false, hn, Nat.zero_add]
   simp [strideWires]
 
-/-! ## §V ANTI-VACUITY — the stride-zero arm is REACHABLE, and dropping `0 < st` is FALSE
+/-! ## §V Anti-vacuity — the stride-zero arm is reachable, and dropping `0 < st` is false
 
 `Band.wires` has an explicit `if st == 0 then []` arm, so a strided band whose stride evaluates
 to zero has NO wires at all.  §1's conclusion at `st = 0` would say the wire list is

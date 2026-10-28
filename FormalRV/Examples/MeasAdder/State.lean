@@ -573,7 +573,7 @@ def vRevSeg (j : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
 def vAll (j : Nat) (f : Nat → Bool) : Nat → Bool :=
   vMFirst (vRevSeg j j (vMLast (j+1) (vCas (j+2) (vLast (j+1) (vFwd j f)))))
 
-/-! ## §S4. THE PER-GADGET LEDGER — one entry per `MeasAdderSpace` §W3 entry -/
+/-! ## §S4. The per-gadget ledger — one entry per `MeasAdderSpace` §W3 entry -/
 
 theorem StL_gidneyFirst {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (args : List GExpr) (mp : MapExpr) (hm : mp.isId = true) (hd : 4 < dim) :

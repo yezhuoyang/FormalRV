@@ -46,7 +46,7 @@ noncomputable def Assertion.toVec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
     (a : Assertion) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   Ket.toVec de fuel c dim a.ket
 
-/-! ## §1a THE `toVec` NORMALISATION — one lemma, and every basis writer collapses
+/-! ## §1a The `toVec` normalisation — one lemma, and every basis writer collapses
 
 **THIS IS THE STEP THAT BLOCKS EVERY `assumes`/`ensures` IN THE CORPUS.**  `Ket.toVec` is a
 `List.map` folded by `List.sum` over whatever `Ket.denote` returns, so a proof about a state has to
@@ -152,7 +152,7 @@ theorem c_eval_embedU_pure {dim : Nat} (U : BaseUCom dim)
   show uc_eval U * (v * vᴴ) * (uc_eval U)ᴴ = _
   simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
-/-! ## §1b A WRITER DENOTES A **PROJECTOR** — the shape every existing proof already has
+/-! ## §1b A writer denotes a projector — the shape every existing proof already has
 
 **THIS IS THE DESIGN DECISION THE WHOLE REFACTOR RESTS ON, SO IT IS ARGUED AND NOT ASSERTED.**
 
@@ -226,7 +226,7 @@ theorem pmProj_eq_pad (dim q : Nat) (minus : Bool) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u]
   rfl
 
-/-! ### §1c THE BAND TOOLBOX — proved ONCE, for every `Writer` flavour
+/-! ### §1c The band toolbox — proved once, for every `Writer` flavour
 
 Assembled from Mathlib and FormalRV; no matrix algebra is re-proved here:
     `Matrix.conjTranspose_list_prod`, `List.Perm.prod_eq'`, `Commute.list_prod_right`,
@@ -409,7 +409,7 @@ noncomputable def Writer.proj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
   | .ketMinus band   => padBand dim (band.wires de fuel c) (fun _ => pmMat true)
   | .tensor l r      => Writer.proj de fuel c dim l * Writer.proj de fuel c dim r
 
-/-! ### §1d CONSOLIDATION PINS — the claims of this refactor, MACHINE-CHECKED
+/-! ### §1d Consolidation pins — the claims of this refactor, machine-checked
 
 Prose about "one construction" is worth nothing.  These theorems go RED if it stops being true.
 `scripts/checks/check_one_semantics.py` is the companion guard: it catches a SECOND definition appearing
@@ -703,7 +703,7 @@ theorem restWires_congr {dim : Nat} {ws ws' : List Nat} (h : ∀ w, w ∈ ws ↔
   intro w _
   simp only [h w]
 
-/-! ### §1c′ FORGETTING THE UNNAMED WIRES — the machinery the `| none =>` arm actually needs.
+/-! ### §1c′ Forgetting the unnamed wires — the machinery the `| none =>` arm actually needs.
 
 **THIS IS THE FIX `specTripleTooStrong`'s DOCSTRING HAS NAMED FOR MONTHS.**  It pointed at a
 `specTripleStabilises` "below" that did not exist; `grep` found no such definition anywhere in the

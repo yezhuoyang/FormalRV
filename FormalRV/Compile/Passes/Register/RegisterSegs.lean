@@ -3,8 +3,6 @@ import FormalRV.Compile.Passes.Register.RegisterCat
 /-!
 # A register of segments: `count` blocks of one certified code each, one segment after another
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §3.6.
-
 `regCert segs` is the tensor of the segments' block registers (`BlockRegister.certificate`,
 the first segment on the low bits).  A segment found by name (`segFind`) sits at physical bit
 `nb` and logical bit `kb`; its block `b`, logical `j` is the operator `reg_factor` intertwines,

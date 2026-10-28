@@ -259,8 +259,8 @@ theorem gidneyAddMeasured_defines :
                ⨾ Circ.call "gidneyMeasReverse" [.var "n", .var "cb"] MapExpr.idM)) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ## §S2. GROUNDNESS — the Layer-1 half, at ABSTRACT `env`, `aenv`, fuel (and abstract `cb` ON
-THE GADGETS, where `cb` still exists)
+/-! ## §S2. Groundness — the Layer-1 half, at abstract `env`, `aenv`, fuel (and abstract `cb` on
+the gadgets, where `cb` still exists)
 
 `Circ.toBaseCom` returns `none` on any surviving `.call`, `.ite`, `forRange*` or `.inv`, so the
 FIRST thing `lowers` needs is that elaboration has removed all four — which is `isGround`.
@@ -469,7 +469,7 @@ theorem measAdder_loopsLive_holds (dim : Nat) (env : VarEnv) (_hw : measAdder_W 
   loopsRun_of_isGround _ (measAdderProg_elab_isGround [] env 5) [] env
 
 
-/-! ## §S4. `lowers` — BY COMPOSITION, using `Norm.lean` §1b.2's introduction rules
+/-! ## §S4. `lowers` — by composition, using `Norm.lean` §1b.2's introduction rules
 
 Each component below is one line: state which rule fires.
 

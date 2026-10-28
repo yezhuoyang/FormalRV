@@ -69,7 +69,7 @@ theorem dj_loopsLiveSource_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) 
 #verify_clean FormalRV.Examples.DJ.Spec.djEnvZero_is_a_real_degeneracy
 #verify_clean FormalRV.Examples.DJ.Spec.circDepth_is_vacuous_on_an_uninlined_call
 
-/-! ### §12.1 GROUNDNESS — the Layer-1 half of `lowers`, at ABSTRACT `n` and `a`
+/-! ### §12.1 Groundness — the Layer-1 half of `lowers`, at abstract `n` and `a`
 
 `GadgetSpec.lowers` asks for a `BaseCom`.  `Circ.toBaseCom` returns `none` on any surviving
 `.call`, `.ite`, `forRange*` or `.inv`, so the FIRST thing `lowers` needs is that elaboration has
@@ -205,7 +205,7 @@ theorem dj_loopsLive_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
   loopsRun_of_isGround _ (djProg_elab_isGround env 54) [] env
 
 
-/-! ### §12.2 `lowers` — BY COMPOSITION, using `Norm.lean` §1b.2's introduction rules
+/-! ### §12.2 `lowers` — by composition, using `Norm.lean` §1b.2's introduction rules
 
 Each component below is one line: state which rule fires.  That is the whole point of presenting
 the lowering's domain as introduction rules rather than as a Boolean analysis — the proof mirrors

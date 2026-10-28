@@ -118,7 +118,7 @@ There is no guarded wrapper; the guard belongs at the call site, where the calle
 `Rz`. -/
 def denoteWellFormed : Cfg → Circ → Prop := fun _ c => c.basisDefined = true
 
-/-! ### §2b. THE LOOP RULE for the workspace column
+/-! ### §2b. The loop rule for the workspace column
 
 `Contract.Sequential` is binary, so its composition rules give two-gadget composites only, while
 every GE2021 gadget is a loop.  This section gives the loop rule.
@@ -176,7 +176,7 @@ theorem denote_forRangeDown_invariant (env : VarEnv) (aenv : ArrEnv) (v : String
     (fun acc k => Circ.denote ((v, k) :: env) aenv b acc) s)
   exact foldl_invariant inv _ hstep _ s hs
 
-/-! ### THE GENERIC FRAME — from a footprint fact to a semantic one
+/-! ### The generic frame — from a footprint fact to a semantic one
 
 `CircSyntax`'s `confinedTo` / `confinedIn` are containment facts about the emitted TERM: they say
 which wires a circuit *touches*, and — as that module's own header records — carry "no `Interp`, no
@@ -226,7 +226,7 @@ theorem foldl_invariant_mem {S : Type} (inv : S → Prop) (f : S → Nat → S) 
       exact ih (fun t j hj ht => hf t j (List.mem_cons_of_mem k hj) ht) (f s k)
         (hf s k (List.mem_cons_self ..) hs)
 
-/-! ### THE BOUNDED LOOP RULES — `hstep` only where the loop goes
+/-! ### The bounded loop rules — `hstep` only where the loop goes
 
 `denote_forRange_invariant` above demands the step at EVERY `k : Nat`. A loop visits only
 `k < hi − lo`, so that hypothesis is strictly stronger than the conclusion needs — and the difference
@@ -269,7 +269,7 @@ theorem denote_forRange_invariant_of_forall (env : VarEnv) (aenv : ArrEnv) (v : 
     ∀ s, inv s → inv (Circ.denote env aenv (Circ.forRange v lo hi b) s) :=
   denote_forRange_invariant_lt env aenv v lo hi b inv (fun s k _ hs => hstep s k hs)
 
-/-! ### THE INDEXED LOOP RULES — an invariant that may depend on HOW FAR the loop has run
+/-! ### The indexed loop rules — an invariant that may depend on how far the loop has run
 
 Every rule above carries an invariant of type `S → Prop`, i.e. one that must hold identically at
 every point of the loop.  That is the right shape for a frame ("this wire is never touched") and the
@@ -574,7 +574,7 @@ theorem denote_loadUnload_reduces_to_inner (env : VarEnv) (aenv : ArrEnv) (c₁ 
           (Circ.denote env aenv c₂ (Circ.denote env aenv c₁ s))))).1 p = _
   rw [h₁, h₂]
 
-/-! ### TWO-PASS ACCUMULATION — a register TRADE, composed generically
+/-! ### Two-pass accumulation — a register trade, composed generically
 
 `gMultiplicationRwLoaded` is `gMultiplyAddRwLoaded[pass=0] ⨾ gMultiplyAddRwLoaded[pass=1]`
 (`GE2021Paper.lean:366-379`), and the two passes **trade registers** — the paper's `swap(w,p)`
@@ -630,7 +630,7 @@ theorem two_pass_zero_accumulator_is_contradictory (a : Nat) (ha : a ≠ 0) :
   rintro ⟨d, h0, ha'⟩
   omega
 
-/-! ### FRAME ⇒ PRESERVATION — the transfer, once and for all
+/-! ### Frame ⇒ preservation — the transfer, once and for all
 
 Every "gadget `c` preserves invariant field `X`" theorem in this repo has the same two-step shape: a
 FRAME says the gadget does not move the field's wires, and the field's hypothesis says what those
@@ -878,7 +878,7 @@ theorem applyNat_forRangeH_invariant_idx (env : VarEnv) (v : String) (lo hi : GE
         (Circ.applyNat env (Circ.forRangeH v lo hi b) s) :=
   applyNat_forRange_invariant_idx env v lo hi b inv hstep
 
-/-! ### §3. The two interpretations are ONE vocabulary
+/-! ### §3. The two interpretations are one vocabulary
 
 Adding a second `Interp` risks exactly what this layer exists to prevent: a parallel set of
 predicates that happen to look alike.  The lemma below rules that out by relating the two

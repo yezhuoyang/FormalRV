@@ -135,7 +135,7 @@ theorem ventCorrectAt_resource_is_the_parse :
       , (ResKey.meas, .lit 0), (ResKey.clifford, .var "width"), (ResKey.ops, .var "width")
       , (ResKey.qubits, .var "width") ] := rfl
 
-/-! ## §4 THE COST WITNESSES — read off the FROZEN leaf costs, not invented
+/-! ## §4 The cost witnesses — read off the frozen leaf costs, not invented
 
 `xCtrlCost 0 = xCtrlCost 1 = hCtrlCost 0 = some { cliff := 1 }` and `rzCost 0 = { cliff := 1 }`
 (`FormalRV/QParam/GateLang.lean` §8a, FROZEN).  `Circ.measure` charges `{ meas := 1 }` and

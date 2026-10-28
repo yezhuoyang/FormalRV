@@ -299,7 +299,7 @@ def gf2Rank (rows : List Nat) : Nat :=
     if w == 0 then basis
     else (w :: basis).mergeSort (fun a b => Nat.log2 b ≤ Nat.log2 a)) []).length
 
-/-! ### §0c′.  **DERIVING a declaration from a construction.**
+/-! ### §0c′.  Deriving a declaration from a construction.
 
 `declMatchesCode` checks a written block against the registry.  This is the other direction: given a
 `CSSCode`, produce the block a file would have to write.  The COMPILER needs it — a `.qec` it emits

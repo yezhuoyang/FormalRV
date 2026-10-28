@@ -270,7 +270,7 @@ theorem lkCoh_last_requires :
           (((SExpr.var "cb").add ((SExpr.lit 2).pow (SExpr.var "d"))).sub (SExpr.lit 1))
           (SExpr.var "dim")) := rfl
 
-/-! ### §4c THE `requires` COLUMNS ARE NOT VACUOUS — a SEPARATED witness satisfies both
+/-! ### §4c The `requires` columns are not vacuous — a separated witness satisfies both
 
 Without this the theorems above would be the `unsatisfiable-hypothesis-passes-every-gate`
 shape in reverse: a `requires` nobody can satisfy admits every bad point trivially. -/

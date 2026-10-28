@@ -97,7 +97,7 @@ theorem mcz_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat)) :
       simp only [Nat.zero_add]
     · exact andChainRev_lower_G dim m0 anc F env venv
 
-/-! ## §M2 CONJUGATION — a measurement-free `BaseCom` is a matrix -/
+/-! ## §M2 Conjugation — a measurement-free `BaseCom` is a matrix -/
 
 /-- `C`'s channel is conjugation by `M`.
 
@@ -147,7 +147,7 @@ theorem conjBy_foldl {dim : Nat} (cell : Nat → BaseCom dim)
   | nil => intro _ _ h; exact h
   | cons a t ih => intro C0 M0 h; exact ih _ _ (conjBy_useq h (hcell a))
 
-/-! ## §M3 the BASIS ACTION of a matrix -/
+/-! ## §M3 the basis action of a matrix -/
 
 /-- `M` sends every basis vector to a basis vector.
 
@@ -203,7 +203,7 @@ theorem permAct_foldl {dim : Nat} (mc : Nat → Matrix (Fin (2 ^ dim)) (Fin (2 ^
       exact ih (fun k hk => hcell k (List.mem_cons_of_mem _ hk)) _ _
         (permAct_comp h (hcell a (List.mem_cons_self ..)))
 
-/-! ## §M4 the CZ cell is a SIGN -/
+/-! ## §M4 the CZ cell is a sign -/
 
 theorem czU_act {dim : Nat} (a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b)
     (g : BasisFn) :
@@ -314,7 +314,7 @@ theorem mcz_mat_act (dim m0 anc : Nat) (hanc : m0 + 3 ≤ anc) (hdim : anc + m0 
   simp only []
   rw [mcz_perm_id anc m0 hanc g]
 
-/-! ## §M7 the AND-chain at `y = 0` IS the conjunction of the low bits -/
+/-! ## §M7 the AND-chain at `y = 0` is the conjunction of the low bits -/
 
 theorem acBitB_zero_iff (x : Nat) :
     ∀ k, acBitB k x 0 = true ↔ ∀ i, i ≤ k + 1 → Nat.testBit x i = true := by
@@ -500,7 +500,7 @@ theorem toVec_sumN (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
 -- `mul_list_sum` is in `BasisRail` (`Gidney2025.prog`'s `cxCascade` uses it too), resolved
 --   through this file's `open … BasisRail`.
 
-/-! ## §M10b THE `mcz` MATRIX ON THE INPUT BAND — the whole physical content, once -/
+/-! ## §M10b The `mcz` matrix on the input band — the whole physical content, once -/
 
 /-- the `mcz` matrix is a PURE SIGN on a clean-ancilla input word, and the sign is
     `-1` exactly at the all-ones word. -/
@@ -697,7 +697,7 @@ theorem mcz_row_holds_at_the_witness :
 #print axioms mcz_requires_is_satisfiable
 #print axioms mcz_row_holds_at_the_witness
 
-/-! ## §M15 THE OTHER ARM — `n = 2`, where the gadget's compile-time `if` takes the bare `CZ`
+/-! ## §M15 The other arm — `n = 2`, where the gadget's compile-time `if` takes the bare `CZ`
 
 `mcz`'s `requires` is `2 ≤ n`, and at `n = 2` the body is `CZ(0,1)` with NO ancilla: the whole
 AND-chain is compiled away.  Stating the row only at `n = m0+3` would leave a third of the

@@ -186,7 +186,7 @@ theorem scale_le_foldl_add (f : Nat → Cost) (c : Cost) (hf : ∀ k, Cost.le c 
       refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp only [cost_add_t, cost_add_toff, cost_add_cliff,
         cost_add_rot, cost_add_meas] <;> omega
 
-/-! ## §1. Environment agreement on the variables an expression READS
+/-! ## §1. Environment agreement on the variables an expression reads
 
 `GExpr.eval` looks a variable up by `List.find?`; `envLook` is that lookup named, so a congruence
 hypothesis can talk about it.  Re-proved here because `CostSymFast.lean` does not compile in this
@@ -634,7 +634,7 @@ theorem evalFloor_le_eval (e : CostExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 end FormalRV.Shor.Program.GateLang
 
-/-! ## §4. ANTI-VACUITY CONTROLS — kernel-checked, not `#eval`
+/-! ## §4. Anti-vacuity controls — kernel-checked, not `#eval`
 
 `#verify_clean` cannot see vacuity.  Three ways the section above could be green and empty, each
 refuted by a `decide` on a concrete expression:

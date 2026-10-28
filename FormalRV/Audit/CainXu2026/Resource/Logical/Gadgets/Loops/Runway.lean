@@ -30,7 +30,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le draperPSum draperGSum draperCSum)
 
 /-! ## §18 The runway adders — `qclaRunwayAdd` and `qclaRunwayAddC`, the substitution
-ITSELF**
+itself
 
 `qclaRunwayAddC` IS THE ONE `GadgetDef` App. F REPLACES.  GE2021's `gRunwayAdd` is a `for` over
 `pieceCount(bits, gSep)` trips of the RIPPLE-CARRY `relocAdder`; Cain–Xu's is the same loop over
@@ -106,7 +106,7 @@ the other way the goal would be a NONLINEAR ℕ identity in two unknowns and `om
 def runwayQCost (pc pl lg : Nat) : Cost :=
   { t := pc * (7 * ipToffN pl lg), toff := pc * ipToffN pl lg, cliff := pc * (6 * pl - 7) }
 
-/-! ### §18c THE PRICING LEMMAS — the loop rule at a CALL cell -/
+/-! ### §18c The pricing lemmas — the loop rule at a call cell -/
 
 /-- **`qclaRunwayAdd`'s ELABORATED CALL COSTS `pieceCount · qclaInPlace(pieceLen)`.**
     `hpc` is the CIRCUIT's own ℕ division, handed in by the caller; nothing here assumes

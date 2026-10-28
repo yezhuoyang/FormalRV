@@ -353,7 +353,7 @@ longer pure, and no statement of the form `c_eval C ρ = pureOf dim f'` can hold
 superpositions has to carry the coherence explicitly, which is what the `Finset`-indexed forms in
 `MeasuredLookupUncompute` and `GE2021/Unlookup/ReleaseJoin.lean` do instead. -/
 
-/-! ## §5. THE WELD KIT — composing basis-state channels
+/-! ## §5. The weld kit — composing basis-state channels
 
 §4 gives ONE release cell.  A gadget is a sequence, and a release loop is a fold, so two rules turn
 cell-level facts into gadget-level ones.  Both are three lines: `c_eval` of a `useq` is composition,

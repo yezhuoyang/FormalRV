@@ -206,7 +206,7 @@ theorem c_eval_rz_pure (dim q : Nat) (hq : q < dim) (θ : ℝ) (f : BasisFn) :
   · rw [if_neg hf, one_smul]
     rfl
 
-/-! ## §V ANTI-VACUITY — the lemmas above must still REFUSE a real error -/
+/-! ## §V Anti-vacuity — the lemmas above must still refuse a real error -/
 
 section AntiVacuity
 

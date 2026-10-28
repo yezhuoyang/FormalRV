@@ -368,7 +368,7 @@ theorem windowedSwapLoadAdapter_then_selectedAdd_apply_clean
         h_distinct_b0_b0 h_distinct_b0_b1 h_distinct_b1_b0 h_distinct_b1_b1]
   rw [windowed2Value_of_x_mod, h_numWin_exact, Nat.zero_add]
 
-/-! ## Phase R7d^xxix-L-REVIEW — diagnostic on the reverse-SWAP unloader
+/-! ## Phase R7d^xxix-L-review — diagnostic on the reverse-SWAP unloader
 
 The K-state (post selected-add) is:
 
@@ -579,7 +579,7 @@ theorem unloadDiag_ancilla_receives_acc_at_numWin_1_bits_4
     exact cuccaro_input_F_at_b 2 0 false 0 y
   exact h_b
 
-/-! ## Phase R7d^xxix-L-DESIGN-LOCK — overlap diagnostics for the
+/-! ## Phase R7d^xxix-L-design-lock — overlap diagnostics for the
 naive cuccaroBitsToDataSwap proposal
 
 After R7d^xxix-L-REVIEW showed the reverse-SWAP unloader is invalid,

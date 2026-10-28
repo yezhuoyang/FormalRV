@@ -288,7 +288,7 @@ theorem CellStep.ofFrameGate {dim : Nat} (g : Gate) (hwt : Gate.WellTyped dim g)
   CellStep.ofFrame (gateCom dim g) (Gate.applyNat g) (IsPairChannel.gateCom dim g hwt) W
     (WindowLocal.ofGIn W g hin) L hLdim hout
 
-/-! ## §6  ANTI-VACUITY — each rule is refutable if its hypothesis is dropped
+/-! ## §6  Anti-vacuity — each rule is refutable if its hypothesis is dropped
 
 `gIn` is not vacuously true (a gate outside the window fails it), the fold bridge is not `rfl` at
 a non-trivial trip count, and `ofRow`'s window really does exclude a wire no `Lpre` cell names. -/

@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-! ## §5 THE SPEC HALF — the parsed `resource` block HOLDS of the cost -/
+/-! ## §5 The spec half — the parsed `resource` block holds of the cost -/
 
 /-- **`cxCascade`'s `resource` COLUMN HOLDS.**  Six keys; `ops` is `specCostOK`-`True`. -/
 theorem cxCascade_R_count_parsed (dim n maskBits W width : Nat) :

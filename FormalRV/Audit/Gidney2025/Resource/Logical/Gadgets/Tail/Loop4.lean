@@ -145,7 +145,7 @@ theorem gLoop4_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       (by show (GExpr.lit (trE.eval eenv aenv)).eval _ aenv = trv; simpa using htrE)
       hcube hw (by omega)
 
-/-! ### §28a THE SPEC HALF — two products and one `Σ` -/
+/-! ### §28a The spec half — two products and one `Σ` -/
 
 theorem gToffL4_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "toffL4") = some ("toffL4", d)

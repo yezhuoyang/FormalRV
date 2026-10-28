@@ -66,7 +66,7 @@ open FormalRV.Examples.Primer.SpecTargets (mz mz_defs)
 open FormalRV.Examples.DJ.ArtifactIsTheCompilation (djQppm)
 open Matrix
 
-/-! ## §1 THE ARTIFACTS — the gadget body, pinned to BOTH parses -/
+/-! ## §1 The artifacts — the gadget body, pinned to both parses -/
 
 qppm_file_def primerQppm from "FormalRV/Examples/Primer/primer.qppm"
 
@@ -153,7 +153,7 @@ theorem mz_pre_reads (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : ArrEn
   simp only [← Nat.cast_add, toI_natCast] at hq hcb hqc
   omega
 
-/-! ## §5 SMALL BASIS FACTS (restated locally — their home `Primer/StabArm.lean` sits on a
+/-! ## §5 Small basis facts (restated locally — their home `Primer/StabArm.lean` sits on a
 broken import chain; see the session handoff) -/
 
 -- `setAt_ne` lives beside `setAt` in `QParamSpec/QParamAst.lean`.
@@ -189,7 +189,7 @@ theorem mz_input_clean (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : Arr
   · exact setAt_ne (fun _ => false) _ k false hkq
   · exact setAt_ne (fun _ => false) _ k true hkq
 
-/-! ## §6 THE ROW -/
+/-! ## §6 The row -/
 
 /-- The writer projector of `|0⟩_q[q0]` is the single-wire projector at `q0`. -/
 theorem mz_writer_proj (de : DefEnv) (fuel dim : Nat) (env : VarEnv) (aenv : ArrEnv) :

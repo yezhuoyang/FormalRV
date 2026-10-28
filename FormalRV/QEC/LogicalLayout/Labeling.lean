@@ -103,7 +103,7 @@ theorem progQubits_lt_width (p : PPMProg) :
       · have := stmtQubits_lt_width st q hq; omega
       · have := ih q hq; omega
 
-/-! ## §2. The fitting check and THE LABELING THEOREM. -/
+/-! ## §2. The fitting check and the labeling theorem. -/
 
 /-- **The decidable fitting check**: every wire of the program has a
 logical-qubit label (the program fits in the declared blocks). -/

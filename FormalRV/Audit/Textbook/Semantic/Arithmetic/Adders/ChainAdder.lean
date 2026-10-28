@@ -47,7 +47,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Arithmetic
 
-/-! ## §1  the two writers, NAMED — as the parse states them (`majChain_ensures`, `adder_ensures`) -/
+/-! ## §1  the two writers, named — as the parse states them (`majChain_ensures`, `adder_ensures`) -/
 
 /-- the middle writer: `majChain`'s `ensures` = `umaChainRev`'s `assumes`.  Copied from the
     PIN `majChain_ensures`, and `midW_is_pinned` below checks it is that pin, not a paraphrase. -/
@@ -170,7 +170,7 @@ theorem adder_from_chain (F : Nat) (c : Ctx) (dim N B : Nat)
       (fun r h1 h2 => hagree r ((mid_wires_iff _ cc B N hb hn r).2 ⟨h1, by omega⟩))
       q hq'.1 (by omega)
 
-/-! ## §4  the chained circuit IS the direct row's circuit -/
+/-! ## §4  the chained circuit is the direct row's circuit -/
 
 /-- `adder_correct`'s circuit is the sequence of the two gadget circuits, definitionally. -/
 theorem adder_circuit_is_chain (dim N B : Nat) :

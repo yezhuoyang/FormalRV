@@ -103,7 +103,7 @@ example : cnotConj 0 1 ⟨Phase.plus, [Pauli.Z, Pauli.I]⟩
 example : cnotConj 0 1 ⟨Phase.plus, [Pauli.I, Pauli.X]⟩
     = ⟨Phase.plus, [Pauli.I, Pauli.X]⟩ := by decide
 
-/-! ## (4) The Z-stabilizer-measurement GADGET theorem -/
+/-! ## (4) The Z-stabilizer-measurement gadget theorem -/
 
 /-- Conjugate the ancilla observable `Z_a` back through the
     gadget's CNOTs `CNOT(data_i → a)` for each `i` in `supp`.
@@ -324,7 +324,7 @@ theorem measGadget_characterization
 -- on Lean's core axioms (`propext`; no `sorry`, no project `axiom`).
 #print axioms measGadget_measures_Z0Z1
 
-/-! ## (5) The DUAL X-stabilizer-measurement GADGET
+/-! ## (5) The dual X-stabilizer-measurement gadget
 
     The X-syndrome gadget is the mirror image of the Z gadget:
 

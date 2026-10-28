@@ -67,7 +67,7 @@ theorem umaGate_wellTyped (dim n accBase addBase : Nat) (L : Layout dim n accBas
     exact cuccaro_UMA_wellTyped dim _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega)
 
-/-! ## §2 The input basis state IS the MAJ half applied to the relocated encoding -/
+/-! ## §2 The input basis state is the MAJ half applied to the relocated encoding -/
 
 theorem encReloc_off (n accBase addBase x y q : Nat) (hv : accBase + n ≤ addBase)
     (hq : q < accBase ∨ (accBase + n ≤ q ∧ q < addBase) ∨ addBase + n < q) :

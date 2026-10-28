@@ -99,7 +99,7 @@ theorem cmFold_at (a ctl cst : Nat) (hctl : ∀ i, ctl ≠ a + i) (f : BasisFn) 
         · rw [if_neg hb]
           exact ih j hjk'
 
-/-! ### §1a THE `Com` SIDE — the fold the lowering produces IS `cmFold` -/
+/-! ### §1a The `Com` side — the fold the lowering produces is `cmFold` -/
 
 /-- the `Com` `cPrepMasked_lower_gen` hands back, named. -/
 noncomputable def cmCom (dim a ctl cst : Nat) (m : Nat) : BaseCom dim :=
@@ -929,7 +929,7 @@ theorem specTriple_of_mulConst
       (fun i hi k => by omega) (fun i k hi hk => by omega) hwt _
 
 
-/-! ## §8 THE SAME CIRCUIT AS A `Gate` — and why a row over a SUPERPOSITION needs it
+/-! ## §8 The same circuit as a `Gate` — and why a row over a superposition needs it
 
 **THE DENSITY BRIDGE LOSES THE PHASE, SO IT CANNOT SERVE A Σ ROW.**  Everything above is stated
 through `c_eval C (pureOf dim f) = pureOf dim (act f)`.  That says `M (v vᴴ) Mᴴ = w wᴴ`, which
@@ -1308,7 +1308,7 @@ theorem acGateAll_gap (bits cst accBase addBase : Nat) (hv : accBase + bits ≤ 
   exact ccAct_off addBase cst f bits w (fun i _ => by omega)
 
 
-/-! ## §11 THE FULL FRAME — every wire the multiplier does NOT touch
+/-! ## §11 The full frame — every wire the multiplier does not touch
 
 **`mipAct_spec`'s FRAME IS `w < regBase ∨ addBase + bits < w`, AND THAT IS NOT EVERY UNTOUCHED
 WIRE.**  It says nothing about the two GAPS — `[regBase+bits, accBase)` and `[accBase+bits,

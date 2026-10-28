@@ -165,7 +165,7 @@ checks above cannot be satisfied by an off-by-one in `d` or by a mis-scaled conv
 #guard (-2.0 * angF 4 - targetArg 2).abs > 1e-2
 #guard (-8.0 * angF 4 - targetArg 2).abs > 1e-2
 
-/-! ### §1.2 Structural round trips on the ACTUAL syntax, at `m = 2, 3, 4`. -/
+/-! ### §1.2 Structural round trips on the actual syntax, at `m = 2, 3, 4`. -/
 
 /-- The `(control, target, distance)` triples our ladder emits, read back out of the ZZ rotation
 of each rung.  Compared below against `RealDictionary.ladderTriples`, which reads the SAME triples
@@ -219,7 +219,7 @@ and `2` below that (only Hadamards). -/
 object the repo already had keeps only ONE rung per target, so it is strictly smaller. -/
 #guard (List.range 3).map (fun t => (cpLadderRots 3 t).length) == [6, 3, 0]
 
-/-! ## §2. The rung, semantically — the ONE place the factor of 4 is used. -/
+/-! ## §2. The rung, semantically — the one place the factor of 4 is used. -/
 
 /-- **THE FACTOR OF 4.**  `4 · (π/2^(d+2)) = π/2^d`: the Litinski full-angle rotation angle of a
 rung is a QUARTER of that rung's controlled-phase angle.  Isolated as its own theorem because

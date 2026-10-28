@@ -69,7 +69,7 @@ theorem specTriple_of_fields (b1 b2 : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
     specTriple b2 de fuel c dim C :=
   (specTriple_fields_congr b1 b2 de fuel c dim C hbnd hA hE).mp h
 
-/-! ## §V ANTI-VACUITY — each of the three fields is LOAD-BEARING
+/-! ## §V Anti-vacuity — each of the three fields is load-bearing
 
 A congruence that held of any two blocks would be a licence to transport a proved row onto a
 block that says something else — the `a-proved-spec-can-assert-nothing-about-the-computation`

@@ -165,7 +165,7 @@ theorem gUnloop3Rounds_defines :
                .var "tOff", .var "ventA", .var "recBase", cbE] MapExpr.idM) :=
   ⟨_, rfl, rfl, _, rfl⟩
 
-/-! ### §30b THE LEDGER — the cubes, the two halves, the round, and the tail
+/-! ### §30b The ledger — the cubes, the two halves, the round, and the tail
 
 `sumCost` IS RAIL MATERIAL, NOT A DEFINITION FOR THIS COLUMN.  It is EXACTLY the vector
 `cost_call_forRange_sum_bdd` and `cost_forRange_sum_bdd` already conclude with, named so that four
@@ -245,7 +245,7 @@ def u3Total (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) : Cost :=
   , meas  := (sumCost (W3a - 2) (u3Round w3 W3a W3b e md tv tanf tbar)).meas
              + (e + 2) + (e + 2) + 2 * (ppRelCost w3).meas }
 
-/-! ### §30c THE DOUBLE REFLECTION — stated once, at `g : Nat → Nat`
+/-! ### §30c The double reflection — stated once, at `g : Nat → Nat`
 
 THIS IS THE ONLY MATHEMATICS IN §30, and it is four lines of Mathlib.  It is stated at a bare
 `g : Nat → Nat` rather than at `Cost` because FOUR of the five keys do not read the cube at all
@@ -670,7 +670,7 @@ theorem gUnloop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     and_intros <;> first | omega | trivial
 
 
-/-! ### §30f THE LEDGER REDUCTIONS — and where the reflection is actually SPENT
+/-! ### §30f The ledger reductions — and where the reflection is actually spent
 
 FOUR OF THE FIVE KEYS DO NOT SEE THE CUBE.  `u3StepCost`'s `t`, `toff`, `rot` and `meas` fields
 do not mention `tv` at all, so their double Σs collapse by `Finset.sum_const` and the reflection is

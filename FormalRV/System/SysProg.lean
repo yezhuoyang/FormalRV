@@ -499,7 +499,7 @@ structure SysGadget where
   totals  : Option Totals := none
   deriving Repr
 
-/-! ## §3. THE PRINTED FORM — what is audited is what is printed. -/
+/-! ## §3. The printed form — what is audited is what is printed. -/
 
 /-- **THE CLIFFORD GATE TABLE.**  Still a TABLE, not constructors — adding `S` or `CZ` changes
 this function and not the IR, which is why `gate1q`/`gate2q` take an id.  What changed is the
@@ -936,7 +936,7 @@ def physicalQubits (C : CodeSpec) (logical : Nat) : Nat :=
   ((logical + C.logicalPerBlock - 1) / C.logicalPerBlock) * C.qubitsPerBlock
 def syndromeLoad (C : CodeSpec) (logical : Nat) : Nat := logical * C.checksPerRound
 
-/-! ## §5. TWO CODES — genericity exercised. -/
+/-! ## §5. Two codes — genericity exercised. -/
 
 def surfaceRotated (d : Nat) : CodeSpec :=
   { name := "rotated surface d=" ++ toString d

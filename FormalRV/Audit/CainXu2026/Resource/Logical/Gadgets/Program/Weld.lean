@@ -224,7 +224,7 @@ theorem cainxu2026_the_deltas_the_fix_closed :
     (2302 : Nat) = 2300 + 2 ∧ (1365 : Nat) + 24 = 1389 ∧ (9 : Nat) = 2 + 7 :=
   ⟨by decide, by decide, by decide⟩
 
-/-! #### §21j′ THE `nA` AXIS — the readout ladder, isolated
+/-! #### §21j′ The `nA` axis — the readout ladder, isolated
 
 `numMults = 3` in BOTH rows; only `nA` moves.  This pair is what SEPARATED the readout defect from
 the chain defect: at `nA = 1` the two rails agreed even before the fix, and at `nA = 3` the line read
@@ -291,7 +291,7 @@ theorem ladderLen_was_never_the_hazard :
       ∧ (∑ m ∈ Finset.range 3, rotIdealReadN 1 3 m) = 2 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-/-! #### §21j″ THE `wMul` AXIS — the lookup-addition chain, isolated
+/-! #### §21j″ The `wMul` axis — the lookup-addition chain, isolated
 
 ONE parameter moves (`wMul : 1 → 2`); `numMults = 1` throughout, so the readout ladder is
 silent (`rot = 0` on both rails, both rows) and this pair sees ONLY the chain defect.  Before the

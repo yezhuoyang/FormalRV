@@ -23,7 +23,7 @@ namespace FormalRV.Shor.Program.Layering.Serial
 open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §H. F1 — `opSupports` on a loop, equationally.  (FOUNDATION LANE) -/
+/-! ## §H. F1 — `opSupports` on a loop, equationally.  (foundation lane) -/
 
 theorem foldl_append_acc {α : Type} (L : Nat → List α) :
     ∀ (l : List Nat) (acc : List α),
@@ -101,7 +101,7 @@ theorem f1_positive_control :
 theorem f1_negative_control :
     opSupports [] [] 0 [] [] (FormalRV.QParam.unrollAsc f1Bad 3) = none := rfl
 
-/-! ## §I. F2 — `Ripple` under the loop fold.  (FOUNDATION LANE) -/
+/-! ## §I. F2 — `Ripple` under the loop fold.  (foundation lane) -/
 
 theorem Ripple_of_all_cliff (bound : Nat) : ∀ (L : List (Bool × List Nat)),
     (∀ op ∈ L, op.1 = false) → ∀ (p : Option (List Nat)), Ripple bound p L := by
@@ -178,7 +178,7 @@ theorem f2_negative_control :
   simp at hw1 hw2
   omega
 
-/-! ## §J. F3 — `Ripple` under reversal.  (FOUNDATION LANE) -/
+/-! ## §J. F3 — `Ripple` under reversal.  (foundation lane) -/
 
 def firstTagged : List (Bool × List Nat) → Option (List Nat)
   | []              => none
@@ -303,7 +303,7 @@ theorem f3_negative_control :
     simp at hw1 hw2
     omega
 
-/-! ## §K. F4 — the two convenience rules.  (FOUNDATION LANE) -/
+/-! ## §K. F4 — the two convenience rules.  (foundation lane) -/
 
 theorem Ripple_of_common_wire_none (bound w : Nat) (hwb : w < bound)
     (sups : List (Bool × List Nat)) (h : ∀ op ∈ sups, op.1 = true → w ∈ op.2) :
@@ -362,7 +362,7 @@ theorem f4_negative_control_common :
     rw [h]
     rfl
 
-/-! ## §M1.  The `List.range`-`map` companion.  (ANDCHAIN LANE) -/
+/-! ## §M1.  The `List.range`-`map` companion.  (andchain lane) -/
 
 theorem foldl_append_singleton {α : Type} (e : Nat → α) :
     ∀ (l : List Nat) (acc : List α), l.foldl (fun a k => a ++ [e k]) acc = acc ++ l.map e := by
@@ -410,7 +410,7 @@ theorem opSupports_unrollAsc_map (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctr
   rw [opSupports_unrollAsc env aenv off ctrls deps g (fun k => [e k]) m h]
   exact congrArg some ((foldl_append_singleton e (List.range m) []).trans (List.nil_append _))
 
-/-! ## §M2.  The compute / kick / uncompute block.  (MCZ LANE) -/
+/-! ## §M2.  The compute / kick / uncompute block.  (MCZ lane) -/
 
 theorem firstTagged_append : ∀ (x y : List (Bool × List Nat)),
     firstTagged (x ++ y) = Option.or (firstTagged x) (firstTagged y) := by
@@ -484,7 +484,7 @@ theorem lastTagged_palindrome_mid (A M : List (Bool × List Nat)) (p : Option (L
         exact lastTagged_of_firstTagged_none A hf none
       rw [lastTagged_of_firstTagged_none A.reverse hrn, lastTagged_of_firstTagged_none A hf]
 
-/-! ## §M3.  The repeated-block / loop rule.  (KLOOP LANE) -/
+/-! ## §M3.  The repeated-block / loop rule.  (kloop lane) -/
 
 theorem Ripple_of_countP_zero (bound : Nat) : ∀ (L : List (Bool × List Nat)),
     L.countP (fun op => op.1) = 0 → ∀ (p : Option (List Nat)), Ripple bound p L := by

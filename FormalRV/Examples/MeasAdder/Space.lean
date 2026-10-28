@@ -494,7 +494,7 @@ theorem wAll_bnd_of_cb_small (cb j : Nat) (h : cb + (j+2) ≤ 3 * (j+2)) :
 theorem wAll_bnd_of_cb_small_excludes_the_program (j : Nat) :
     ¬ (3 * (j+2) + (j+2) ≤ 3 * (j+2)) := by omega
 
-/-! ## §W5. THE LOWER BOUND — every `w < 3(j+2)` IS touched -/
+/-! ## §W5. The lower bound — every `w < 3(j+2)` is touched -/
 
 theorem mem_wCas : ∀ (m k : Nat), k < m → 3*k ∈ wCas m ∧ 3*k+1 ∈ wCas m := by
   intro m
@@ -1007,7 +1007,7 @@ theorem measAdder_elab_qubitWires (env : VarEnv) (j : Nat) (hj : nOf env = j + 2
     Circ.qubitWires env [] (elabProg env) = qAll j :=
   measAdderProg_elab_ql env env 5 j hj
 
-/-! ## §Q4. THE UPPER BOUND — every wire of `qAll j` is `< 3(j+2)` -/
+/-! ## §Q4. The upper bound — every wire of `qAll j` is `< 3(j+2)` -/
 
 def QBnd (L : List Nat) (B : Nat) : Prop := ∀ w ∈ L, w < B
 
@@ -1074,7 +1074,7 @@ theorem qAll_bnd (j : Nat) : QBnd (qAll j) (3 * (j+2)) :=
       (QBnd_append (qMLast_bnd (j+1) _ (by omega))
         (QBnd_append (qRevSeg_bnd j j _ (by omega)) (qMFirst_bnd _ (by omega)))))
 
-/-! ## §Q5. THE LOWER BOUND — every `w < 3(j+2)` IS touched -/
+/-! ## §Q5. The lower bound — every `w < 3(j+2)` is touched -/
 
 theorem mem_qCas : ∀ (m k : Nat), k < m → 3*k ∈ qCas m ∧ 3*k+1 ∈ qCas m := by
   intro m
@@ -1218,7 +1218,7 @@ theorem mem_sRevSeg_of (cb : Nat) : forall (m t : Nat), t < m ->
       · exact List.mem_append_left _ (ih t h)
       · exact List.mem_append_right _ (by simp [sMInt])
 
-/-! ### §Q6b. THE ORDER, PINNED — the clause the spec did not have
+/-! ### §Q6b. The order, pinned — the clause the spec did not have
 
 The root recorded, correctly, that nothing in `MeasAdder.lean` §1–§6 pins WHICH carry's outcome
 lands in WHICH slot: `bandMix` is a symmetric mixture over the slot SET, and `Encodes`' sixth
@@ -1261,7 +1261,7 @@ theorem sAll_eq_map_range (cb j : Nat) :
       omega
 
 
-/-! ## §Q7. THE RECORD LEDGER — `Circ.measSlots` on the elaborate -/
+/-! ## §Q7. The record ledger — `Circ.measSlots` on the elaborate -/
 
 def SloL (env : VarEnv) (aenv : ArrEnv) (c : Circ) (L : List Nat) : Prop :=
   Circ.measSlots c env aenv = L

@@ -61,12 +61,12 @@ open FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment (measFreeB flattenU)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open Matrix
 
-/-! ## §1. THE EXTRACTOR — target side only
+/-! ## §1. The extractor — target side only
 
 `Circ` does not appear anywhere in §1 or §2. Both sections would still typecheck if the language
 did not exist; that separation is the design under test. -/
 
-/-! ### **THE `BaseCom → BaseUCom` EXTRACTOR**, re-exported into the canonical location.
+/-! ### The `BaseCom → BaseUCom` extractor, re-exported into the canonical location.
 
 `FormalRV.QParam.comUnitary` IS `FormalRV.Shor.ProgramAdapters.SignedBasis.comUnitary` — the same
 constant, not a copy and not an alias. Its four arms:
@@ -176,7 +176,7 @@ theorem comUnitary_of_measFreeB {dim : Nat} (C : BaseCom dim) (h : measFreeB C =
     comUnitary C = some (flattenU C) :=
   (comUnitary_eq_some_iff C (flattenU C)).mpr ⟨h, rfl⟩
 
-/-! ## §2. ADEQUACY — density agrees with unitary ON PURE STATES
+/-! ## §2. Adequacy — density agrees with unitary on pure states
 
 This is the point of the whole module. §2 mentions no `Circ` and no lowering; it is a fact about
 the target IR alone. -/
@@ -218,7 +218,7 @@ theorem c_eval_pureOf_label {dim : Nat} (hd : 0 < dim) (C : BaseCom dim) (u : Ba
   rw [c_eval_pureOf_of_comUnitary hd C u h f, hu]
   rfl
 
-/-! ## §3. THE ONE-CALL ENTRY POINT — elab, lower, extract
+/-! ## §3. The one-call entry point — elab, lower, extract
 
 `Circ` reappears here and nowhere earlier. This section is the COMPOSITION of §1-§2 with the two
 shipped arrows of the canonical path, and it introduces no third one. -/
@@ -305,7 +305,7 @@ theorem circUnitary?_default_fuel_grounds (c : Circ) (hc : c.hasCall = false)
     isGround (elabAt genv aenv (depth c) env c) = true :=
   ground_of_elab genv aenv c hc (depth c) (le_refl _) env
 
-/-! ## §4. SYNTAX ⇒ UNITARY — answering "is it unitary?" from the source
+/-! ## §4. Syntax ⇒ unitary — answering "is it unitary?" from the source
 
 §3 is only pleasant if the caller can SEE that extraction will succeed. `unitaryFrag` is the
 read-off, and §4 proves it suffices. -/
@@ -800,7 +800,7 @@ theorem circUnitary?_isSome_of_source {dim : Nat} (c : Circ) (env : VarEnv) (off
   circUnitary?_isSome_of_unitaryFrag c env off genv aenv fuel
     (unitaryFrag_elabAt genv aenv hgenv fuel env c hc) C hC
 
-/-! ## §5. THE RESOURCE ENTRY POINT — one call from a parametric `Circ` to its cost
+/-! ## §5. The resource entry point — one call from a parametric `Circ` to its cost
 
 Independent of §1-§4: nothing here mentions a state, a matrix or a `BaseCom`. -/
 

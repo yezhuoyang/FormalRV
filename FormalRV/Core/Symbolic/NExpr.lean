@@ -140,7 +140,7 @@ def sumBelow (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | n + 1 => sumBelow f n + f n
 
-/-! ### The reserved supplier of RECORD CONTENTS -/
+/-! ### The reserved supplier of record contents -/
 
 /-- ★★★ **THE RESERVED `ArrEnv` KEY A `recBand` READS** — slot `j` ↦ its bit (`0`/nonzero).
 ⚠ **RECORD-INDEXED, NOT WIRE-INDEXED.**  `Ctx.regs` is indexed by WIRE and `Ctx.rbase` is the

@@ -138,7 +138,7 @@ theorem eflat_quotients_association_and_padding :
       = eflat (EGate.seq (EGate.base (Gate.CX 0 1))
                  (EGate.base (Gate.seq Gate.I (Gate.CX 2 3)))) := by decide
 
-/-! ## Loop infrastructure for FORALL-PARAMETER flattening arguments
+/-! ## Loop infrastructure for forall-parameter flattening arguments
 
 Two general facts, added because every `∀`-parameter lowering proof over a `forRange` needs them
 and both were absent.  `Circ.toGate` / `toEGate` / `toBaseCom` all emit a loop as a LEFT FOLD of

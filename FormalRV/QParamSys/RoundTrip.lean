@@ -121,7 +121,7 @@ def pFramePauli : SysProg :=
 -- AN UNKNOWN AXIS IS REFUSED, not read as an unlabelled site.
 #guard refuses "@0 µs  pauli_frame_update  Q data[0]"
 
-/-! ## §3. `IdxExpr` PRECEDENCE — the cases that need parentheses. -/
+/-! ## §3. `IdxExpr` precedence — the cases that need parentheses. -/
 
 private def e1 : IdxExpr := .mul (.add (.var "a") (.var "b")) (.var "c")      -- (a + b)*c
 private def e2 : IdxExpr := .sub (.var "a") (.add (.var "b") (.lit 1))        -- a - (b + 1)
@@ -160,7 +160,7 @@ def pExprs : SysProg :=
 #guard rt pExprs
 #guard rtText pExprs
 
-/-! ## §4. LOOPS, NESTED — indentation is the delimiter. -/
+/-! ## §4. Loops, nested — indentation is the delimiter. -/
 
 def pLoops : SysProg :=
   Parser.spine [
@@ -193,7 +193,7 @@ opcodes, the clause grammar, compound index expressions, and nested loops. -/
 #guard prettySafe pLoops   == pLoops.pretty
 #guard prettySafe .skip == (SysProg.skip).pretty
 
-/-! ## §5. THE NEGATIVE CONTROLS — the reader is SEEN to refuse.
+/-! ## §5. The negative controls — the reader is seen to refuse.
 
 Without these, a `parseProg` that answered `.ok .skip` to everything would satisfy every check
 above except the tree comparisons, and a `parseProg` returning its input unexamined would satisfy

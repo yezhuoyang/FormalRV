@@ -62,7 +62,7 @@ open Matrix
     `elab_CCX` and `elab_seq` (`FormalRV/QParam/Elab.lean`) are used, not restated.
     ############################################################################################ -/
 
-/-! ### §1.1 `A2.S`, first half: the unit laws are **syntactically FALSE**
+/-! ### §1.1 `A2.S`, first half: the unit laws are syntactically false
 
 `Circ` has no smart constructor, so `skip ⨾ a` and `a` are different terms. The spec says so; this
 is the proof, at an ABSTRACT `a`, and it is what makes `A1` non-vacuous: `skip`'s entire content is
@@ -109,7 +109,7 @@ theorem elab_seq_skip_left_ne (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env 
   rw [elab_seq_skip_left]
   exact seq_skip_left_ne _
 
-/-! ### §1.2 `A3.W` is a property of the ELABORATE, and elaboration makes it checkable
+/-! ### §1.2 `A3.W` is a property of the elaborate, and elaboration makes it checkable
 
 The side conditions of `A3` are about the wires a leaf *acts on*, i.e. about the VALUES of its
 index expressions. `Circ` cannot state them (`GExpr` is symbolic), which is precisely why they are
@@ -206,7 +206,7 @@ theorem uc_eval_SKIP_right {dim : Nat} (hd : 0 < dim) (u : BaseUCom dim) :
     uc_eval (UCom.seq u BaseUCom.SKIP) = uc_eval u := by
   rw [uc_eval_seq, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
 
-/-! ### §2.4 `A3.N` — the FALSE-AT configuration, on the target
+/-! ### §2.4 `A3.N` — the false-at configuration, on the target
 
 The spec's `false at:` for `A3` is `a = b` in `CX`, "where the claimed permutation is not the
 realised one". These four theorems are that refutation, in Boolean-function form (`Gate.applyNat`
@@ -242,7 +242,7 @@ theorem CCX_control_eq_target_resets (a q : Nat) (f : Nat → Bool) (hfa : f a =
   simp only [Gate.applyNat_CCX, update, hfa, hfq]
   rfl
 
-/-! ### §2.5 `A3.N` — the state a leaf MOVES, on the target
+/-! ### §2.5 `A3.N` — the state a leaf moves, on the target
 
 `f_to_vec`/`pureOf` are injective enough to see a single flipped bit; without that, "the gadget
 moves a state" is not sayable and every `S` above could hold of the identity. -/
@@ -513,7 +513,7 @@ theorem seq_X_X_identity {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (
     quantities of `SPEC_NORM.md` §4: count, depth and space.
     ############################################################################################ -/
 
-/-! ### §4.1 COUNT — through the shipped walks
+/-! ### §4.1 Count — through the shipped walks
 
 `Circ.cost?` is the concrete tally and `Lang.circCostSym?` the parametric one; `circCostSym?_sound`
 (reused, not re-proved) says they agree at EVERY environment, which is what makes a count stated
@@ -556,7 +556,7 @@ theorem R_count_symbolic (q a b c : GExpr) (env : VarEnv) (genv : GadgetEnv) (ae
           = some (CostExpr.lit { t := 7, toff := 1 }) :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ### §4.2 DEPTH — the parallelism obligation
+/-! ### §4.2 Depth — the parallelism obligation
 
 **DEPTH IS NOT A COUNT.** `Cost` is a five-field tally with no layering, so no wrapper over
 `cost?` can state it. `Layering.opSupports` (SHIPPED) already extracts, in program order, the wire
@@ -787,7 +787,7 @@ theorem circDepth?_seq_le (a b : Circ) (env : VarEnv) (aenv : ArrEnv) (da db : N
   · rw [List.map_append]
     exact asapDepth_append_le _ _
 
-/-! #### THE PARALLELISM OBLIGATION — and the refutation of `A2`'s depth clause
+/-! #### The parallelism obligation — and the refutation of `A2`'s depth clause
 
 `A2.R` says: "`depth ≤ depth a + depth b`, equality iff supports meet". The `≤` is proved above.
 The "iff" is FALSE, and the three theorems below separate the two directions and exhibit the
@@ -857,7 +857,7 @@ theorem depth_meet_but_strictly_less (u v : GExpr) (env : VarEnv) (aenv : ArrEnv
   · simp [Circ.wires]
   · simp [Circ.wires]
 
-/-! ### §4.3 SPACE — the wires, and the distinctness that makes the count right
+/-! ### §4.3 Space — the wires, and the distinctness that makes the count right
 
 `space` is a count of DISTINCT wires, so it is exactly where `A3`'s `W` earns its keep: `CX q q`
 touches ONE wire, not two. `Nodup` + `length` is that statement without a `eraseDups` detour. -/

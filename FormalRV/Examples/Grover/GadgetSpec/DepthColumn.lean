@@ -840,7 +840,7 @@ theorem grover_maxWidth_4_1_degenerate :
     maxLayerWidth (groverEnv 4 1 9 0 0) [] (groverElab 4 1 9 0 0) = 1 := rfl
 
 
-/-! ### THE GATE.  19 declarations, 19 ACCEPTs, EXIT=0, no `sorryAx`. -/
+/-! ### The gate.  19 declarations, 19 ACCEPTs, exit=0, no `sorryAx`. -/
 
 #verify_clean FormalRV.Shor.Program.Layering.Serial.stepSched_ripple_toff
 #verify_clean FormalRV.Shor.Program.Layering.Serial.stepSched_ripple_cliff

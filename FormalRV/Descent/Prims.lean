@@ -135,7 +135,7 @@ end Anchors
 rotations, EXACT, Clifford, zero magic `T`.  What is missing is only that `Circ.rots?` refuses
 `.H`; §1.1 adds the arm. -/
 
-/-! ### §1.1 The compiler, with ONE new arm.
+/-! ### §1.1 The compiler, with one new arm.
 
 Identical to `FormalRV.Descent.Circ.rots?` (PPMCompile.lean:151) except for the `.H` line.  It is
 a separate definition rather than an edit because `rots?`'s `none`-on-`H` is load-bearing for that
@@ -185,7 +185,7 @@ def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
 def Circ.toPPMH? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Option PPMProg :=
   (Circ.rotsH? env aenv off c).map (lowerFlat a s)
 
-/-! ### §1.2 CONSERVATIVITY — rule by rule.
+/-! ### §1.2 Conservativity — rule by rule.
 
 `hFree` marks the programs on which nothing changed.  Each rule is LOCAL: the `seq` rule assumes
 its two subprograms already agree and concludes for the composite. -/
@@ -475,7 +475,7 @@ theorem R_NparH_zero {env aenv} {n : GExpr} :
   rw [show (0 : Nat) + 0 = 0 from rfl, hLayerRotsFrom_zero] at h
   exact h
 
-/-! ### Numeric validation BEFORE the semantic proofs (the repo's standing rule). -/
+/-! ### Numeric validation before the semantic proofs (the repo's standing rule). -/
 
 -- the compiler really produces the repo's H layer, on the nose
 #guard (Circ.rotsH? [("m", 4)] [] 0 (nparH (.var "m"))) == some (hLayerRots 4)
@@ -495,7 +495,7 @@ theorem R_NparH_zero {env aenv} {n : GExpr} :
         == (Circ.rots? [("bits", 2)] [] 0 (.forRange "i" (.lit 0) (.var "bits")
           (.CX (.var "i") (.add (.var "i") (.lit 1)))))
 
-/-! ### §1.6 The SEMANTIC rules, and `npar_H` all the way down to PPM.
+/-! ### §1.6 The semantic rules, and `npar_H` all the way down to PPM.
 
 Nothing below is new mathematics: the semantic rules are the existing rows.
 `[D-H]`, the semantic content of `[R-H]` (the three emitted `π/4` rotations denote the generalized
@@ -621,7 +621,7 @@ theorem measurePhasePPM_ancIndep (a a' s m : Nat) :
         = lowerEGate a' s (mzList qs) ++ lowerEGate (a' + eAnc (mzList qs)) _ (EGate.mz q)
       rw [ih]; rfl
 
-/-! ### Numeric validation BEFORE the proof. -/
+/-! ### Numeric validation before the proof. -/
 
 -- the emitted program IS the explicit measure-then-reset sweep, wire 0 first
 #guard measurePhasePPM 0 0 3 ==
@@ -844,7 +844,7 @@ theorem QFTinv_expandPrims_fixed (args : List GExpr) :
   rw [QFTinv_primBody_none]
   rfl
 
-/-! ### §3.3 The SAME boundary, drawn independently by the repo's L1 cost model
+/-! ### §3.3 The same boundary, drawn independently by the repo's L1 cost model
 
 `rzCost` (GateLang.lean:~1060) files `k = 0,1,2` as `Z`/`S`/`T` and only `k ≥ 3` as needing
 synthesis.  That model was written for the cost ledger, with no knowledge of `RAngle` — and it

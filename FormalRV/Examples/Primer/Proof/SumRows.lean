@@ -156,7 +156,7 @@ theorem hLayer_lower (dim : Nat) (env : VarEnv) (g off : Nat) :
   exact FormalRV.QParamSpec.lower_unrollAsc_eq (fun k => by
     rw [FormalRV.QParam.elab_H]; rfl) _
 
-/-! ### §12b THE VALUE STEP — the parsed `hIter` IS the parity case split
+/-! ### §12b The value step — the parsed `hIter` is the parity case split
 
 `hIter` is NOT recursive (unlike `djF`), so there is no fuel bound to carry — but it CALLS
 `delta`, so it costs two `.app` levels rather than one.  That is why the statements below are at

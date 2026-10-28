@@ -216,7 +216,7 @@ theorem finalCxCascade_lower (dim off N : Nat) :
   show some (Com.embedU (BaseUCom.CNOT (off+3*(0+k)) (off+(3*(0+k)+1)))) = _
   rw [Nat.zero_add]
 
-/-! ### the loop's BASIS fold IS `vCasNat` -/
+/-! ### the loop's basis fold is `vCasNat` -/
 
 /-- the arithmetic half of the row: `m` trips of the cell carry the band write of `x` to the
     band write of `vCasNat m x`.
@@ -246,7 +246,7 @@ theorem vCas_fold_eq (N jx : Nat) :
         · simp [update, writeBits_range, hk, hk', hlt, vCasNat, testBit_cxNat]
         · simp [update, writeBits_range, hk, hlt, vCasNat]
 
-/-! ### THE ROW -/
+/-! ### The row -/
 
 /-! **THROUGH `BasisRail` §9d's DRIVER.**  This row was 45 lines of binder/band plumbing
 plus 12 lines of content; the driver absorbs the plumbing and what is left below IS the content:
@@ -443,7 +443,7 @@ theorem ma_vFwd_value_is_satisfiable (c : Ctx) :
   rw [e] at h
   exact h
 
-/-! ### the two cell ACTIONS, and their band form — §4c's bridge, applied
+/-! ### the two cell actions, and their band form — §4c's bridge, applied
 
 These ARE the `hfin` blocks of §6 and §7, stated once.  `vIntAct I` is `vIntNat I` with `cxAct`
 for `cxNat`; the band lemma is four applications of §4c and nothing else. -/
@@ -477,7 +477,7 @@ theorem vIntAct_band (W I v : Nat) (hI : 1 ≤ I) (h : 3*I+5 ≤ W) :
       cxAct_band W (3*I+2) (3*(I+1)+1) _ (by omega) (by omega)]
   rfl
 
-/-! ### the CELL, by cases on the trip -/
+/-! ### the cell, by cases on the trip -/
 
 /-- the lowered cell at trip `k`: `gidneyFirst` at `k = 0`, `gidneyInterior k` after. -/
 noncomputable def fpCell (dim off : Nat) : Nat → BaseCom dim
@@ -575,7 +575,7 @@ theorem gidneyForwardProp_ensures : maGidneyForwardPropReq.ensures
     = some { ket := .w (.ketE (.app "vFwd" [SExpr.sub (.var "m") (.lit 1), .var "x"])
         (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "m")) (.lit 2)))) } := rfl
 
-/-! ### THE ROW -/
+/-! ### The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem gidneyForwardProp_correct (F : Nat) (c : Ctx) (dim M : Nat)
@@ -770,7 +770,7 @@ theorem gidneyForward_lower (dim off J : Nat) :
         | _, _ => none) = _
   rw [hA, hB]
 
-/-! ### THE ROW -/
+/-! ### The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem gidneyForward_correct (F : Nat) (c : Ctx) (dim J : Nat)

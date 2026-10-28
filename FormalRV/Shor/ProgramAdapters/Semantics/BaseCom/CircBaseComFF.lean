@@ -154,7 +154,7 @@ noncomputable def toBaseComFF (aenv : ArrEnv) (dim : Nat) (recBase : Nat) :
   | .call _ _ _,  _,   _   => none
   | .prim _ _,  _,   _   => none
 
-/-! ## §2. ANCHORS — the two changed arms, by `rfl`
+/-! ## §2. Anchors — the two changed arms, by `rfl`
 
 If the definition above ever drifts, these fail and every claim below fails with them. -/
 
@@ -319,7 +319,7 @@ theorem rails_diverge_at_general_ctrl (aenv : ArrEnv) (dim recBase off : Nat) (e
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.rails_diverge_at_general_ctrl
 
-/-! ## §4. THE FIX — the same composite, lowered feed-forward-faithfully
+/-! ## §4. The fix — the same composite, lowered feed-forward-faithfully
 
 `toBaseComFF`'s record wire is `recBase + c`, with no `off` and no `base` anywhere.  §4 exhibits the
 whole composite so that the write target and the read wire are both visible in one term: the `X` that
@@ -708,7 +708,7 @@ theorem embedded_mz_then_bare_cif_orphans (aenv : ArrEnv) (env : VarEnv) (off : 
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.embedded_mz_then_bare_cif_orphans
 
-/-! ### §6b. COMPUTE-BODIED CONDITIONALS — telling an adaptive guard from an `mz` tail
+/-! ### §6b. Compute-bodied conditionals — telling an adaptive guard from an `mz` tail
 
 A second auditor, for a question `orphanGuards` does not answer: does a program contain a conditional
 whose body COMPUTES, as opposed to one that merely corrects?
@@ -865,7 +865,7 @@ theorem recBandDisjoint_skip (dim recBase : Nat) (aenv : ArrEnv) (env : VarEnv) 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.recBandDisjoint_fails_at_zero
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComFF.recBandDisjoint_skip
 
-/-! ### §FF-H.3 RECORD-INDEXED ASSERTIONS — the one genuinely new predicate FORM
+/-! ### §FF-H.3 record-indexed assertions — the one genuinely new predicate form
 
 `HTriple`'s and `HTripleFF`'s assertions are `DensityMat dim → Prop`.  That type has **no slot for a
 measurement outcome**, so no assertion in either can say anything conditioned on what was measured —
@@ -928,7 +928,7 @@ theorem branchOnRecord_is_record_dependent (dim w : Nat) (A B : DensityMat dim) 
   · show ¬ (if false then A = A else A = B)
     simpa using hAB
 
-/-! ### §FF-H.4 NUMERICAL VALIDATION FIRST — what `mzRecord` actually does, before any rule
+/-! ### §FF-H.4 numerical validation first — what `mzRecord` actually does, before any rule
 
 Repo discipline, and the right order here: `c_eval` and `toBaseComFF` are both `noncomputable`, so
 the CHANNEL cannot be `#eval`'d.  What CAN be evaluated is `Circ.runOnC` — the executable bit-value

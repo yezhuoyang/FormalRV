@@ -35,7 +35,7 @@ open FormalRV.QParam (elabAt)
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 
-/-! ## §1 THE FILE, BOUND — every constant is the elaborator reading the artifact off disk -/
+/-! ## §1 The file, bound — every constant is the elaborator reading the artifact off disk -/
 
 prog_env geGadgets from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 qparmspec_defs geDefs from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"

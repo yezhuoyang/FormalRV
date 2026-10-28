@@ -137,7 +137,7 @@ theorem revPerm_conjTranspose (n : Nat) : (revPerm n)ᴴ = revPerm n := by
   · rw [if_pos h, if_pos (by rw [h, revFin_involutive])]; simp
   · rw [if_neg h, if_neg (fun hc => h (by rw [hc, revFin_involutive]))]; simp
 
-/-! ## §3. Conjugation by `revPerm` IS index reversal. -/
+/-! ## §3. Conjugation by `revPerm` is index reversal. -/
 
 /-- Left multiplication by `revPerm` reverses the ROW index. -/
 theorem revPerm_mul (n : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
@@ -205,7 +205,7 @@ theorem revPerm_conj_diagonal (n : Nat) (d : Fin (2 ^ n) → ℂ) :
   · rw [if_pos h, if_pos (by rw [h])]
   · rw [if_neg h, if_neg (fun hc => h (revFin_injective n hc))]
 
-/-! ## §4. THE PER-GATE DICTIONARY ENTRY: the controlled phase.
+/-! ## §4. The per-gate dictionary entry: the controlled phase.
 
 The one gate the banded inverse QFT keeps (besides Hadamards and SWAPs) is the adjacent
 controlled-`S†`.  Both IRs give it as a DIAGONAL matrix; this section computes each explicitly
@@ -291,7 +291,7 @@ theorem csDag_dictionary (n t : Nat) (ht : t + 1 < n) :
   rw [csDagMat_eq_cphaseLSB,
       controlled_Rz_dictionary n t (t + 1) (by omega) ht (by omega)]
 
-/-! ## §5. PLAIN EQUALITY IS FALSE — the conjugation is not an artefact. -/
+/-! ## §5. Plain equality is false — the conjugation is not an artefact. -/
 
 /-- **THE FALSIFICATION.**  At `n = 3` the `BaseUCom` object and the rotation-IR object for the
 SAME gate on the SAME wires are DIFFERENT matrices: they disagree at the diagonal entry `(3,3)`
@@ -311,7 +311,7 @@ theorem dictionary_needs_conjugation :
   have hre := congrArg Complex.re h33
   simp at hre
 
-/-! ## §6. THE LADDER-LEVEL ENTRY: the whole compiled phase ladder.
+/-! ## §6. The ladder-level entry: the whole compiled phase ladder.
 
 Every gate `compileRot` emits is either a controlled phase (diagonal) or `SKIP`, so the per-gate
 conjugations telescope through `revPerm * revPerm = 1`. -/
@@ -514,7 +514,7 @@ theorem hadamard_dictionary (n q : Nat) (hq : q < n) :
     rw [h1]
     simp [add_comm]
 
-/-! ## §8. THE PERMUTATION ENTRY: CNOT, and the SWAPs of the bit-reversal cascade. -/
+/-! ## §8. The permutation entry: CNOT, and the SWAPs of the bit-reversal cascade. -/
 
 /-- `CX c t` acting on a basis vector: flip bit `t` iff bit `c` is set. -/
 theorem applyMat_CX_mul_basis (n c t v : Nat) (hct : c ≠ t) (ht : t < n) (hv : v < 2 ^ n) :

@@ -346,7 +346,7 @@ theorem place_preserves_recReads :
                                              simp only [Option.map, Option.some.injEq] at h; subst h
                                              exact ih m bd' hb
 
-/-! ### ANTI-VACUITY FOR §4 — the invariant is not "placement does nothing".
+/-! ### Anti-vacuity for §4 — the invariant is not "placement does nothing".
 
 Both theorems above would hold trivially if `Circ.place` were the identity, or if it always failed.
 It is neither: on the SAME term the wires move while the slots do not. -/

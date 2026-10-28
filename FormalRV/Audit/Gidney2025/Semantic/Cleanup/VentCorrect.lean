@@ -114,7 +114,7 @@ theorem ventCorrectAt_lower (dim mB st width tB tS F : Nat) (env venv : List (St
         (Circ.Rz (GExpr.lit (tB + tS * (0 + k))) (GExpr.lit 0))) venv 0 = _
   simp only [Circ.toBaseCom, nexpr_eval, Nat.zero_add, vcCell, vcAngle]
 
-/-! ## §3 THE CHANNEL — a classically-controlled DIAGONAL gate fixes a basis state
+/-! ## §3 The channel — a classically-controlled diagonal gate fixes a basis state
 
 Both branches of the `Com.meas` land on the same state: the `1` branch applies an `Rz`, which is
 diagonal (`BasisForget.c_eval_rz_pure`), and the `0` branch is `cskip`. -/
@@ -153,7 +153,7 @@ noncomputable def vcIn (mB st tB tS width mr y : Nat) : BasisFn :=
 noncomputable def vcOut (tB tS width y : Nat) : BasisFn :=
   writeBits (strideWires tB tS width) y (fun _ => false)
 
-/-! ## §6 THE PHASE ITSELF — the half `specTriple` cannot see
+/-! ## §6 The phase itself — the half `specTriple` cannot see
 
 STATED ON THE VECTOR, because that is where a phase lives.  `vcU` is the vent's action once the
 record bits are DEFINITE: cell `b` contributes its `Rz` exactly when `c[mBase + stride*b]` reads

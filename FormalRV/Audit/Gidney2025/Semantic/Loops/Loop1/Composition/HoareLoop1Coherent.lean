@@ -68,7 +68,7 @@ open HoareLoop1Lowering (copyCommand ppCommand tableCommand adderCommand mxBase 
   ventCommand relBase releaseCommand iterationCommand command)
 open HoareTailWindow (copy_family)
 
-/-! ## §0 FAMILY CONGRUENCES (local copies of `HoareQftMeasureSteps`', whose module sits above
+/-! ## §0 Family congruences (local copies of `HoareQftMeasureSteps`', whose module sits above
 the tail row and so cannot be imported here) -/
 
 /-- a record-controlled DIAGONAL command on a family whose record is deterministic: the

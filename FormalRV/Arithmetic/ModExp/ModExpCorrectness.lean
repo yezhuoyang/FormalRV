@@ -523,7 +523,7 @@ theorem sqir_axiom_closure_obstruction
   exact sqir_anc_ne_our_anc n h_n_pos
 
 
-/-! ## ModExp reuses ANY verified modmult (the modularized-design point).
+/-! ## ModExp reuses any verified modmult (the modularized-design point).
 
     The generic construction below is parametric over the modmult gate; both
     `modMultInPlaceShor` (Gidney/Shor layout, via `our_modmult_family`) AND

@@ -364,7 +364,7 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 #print axioms toffVentN_two_mul
 
 
-/-! ### §29b THE SPEC HALF — three `define`s, the last of them an ELEVEN-summand chain
+/-! ### §29b The spec half — three `define`s, the last of them an eleven-summand chain
 
 EVERY LEAF IS ALREADY `Ctx`-GENERAL.  `cliffLk` (§20), `cliffAdd`/`cliffCmp` (§14/§26),
 `cliffBack` (§22), `cliffVent`/`czParity` (§26), `toffLk`/`toffVent` (§21/§26).  Nothing new is

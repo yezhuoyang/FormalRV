@@ -197,7 +197,7 @@ theorem tBlock_branch_10 (n : Nat) (P : PauliProduct)
     linear_combination ((Complex.I + 1)
       * (ψ (lowBits n m) + ((axisMat n P).mulVec ψ) (lowBits n m)) / 2) * h45
 
-/-! ### THE TWO `X`-ON-THE-`a=1`-BRANCH CASES — what the EMITTER does, not what `lowerRot` does.
+/-! ### The two `X`-on-the-`a=1`-branch cases — what the emitter does, not what `lowerRot` does.
 
 `lowerRot`'s π/8 arm measures a TWISTED basis on the `a = 1` branch (`measureSel [c] (Y | X)`), which
 is what `tBlock_branch_10`/`_11` above are about.  `CoherentPPM`'s `injectTRot` cannot express that —

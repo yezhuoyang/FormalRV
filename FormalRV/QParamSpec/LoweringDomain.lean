@@ -26,7 +26,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.QParam (elabAt comUnitary c_eval_of_comUnitary)
 open Matrix
 
-/-! ## §1. THE TWO ANTI-VACUITY MEASURES — copied, with provenance -/
+/-! ## §1. The two anti-vacuity measures — copied, with provenance -/
 
 /-- Operations in a lowered program: `embedU` and `meas` LEAVES.  **VERBATIM from
 `SignedLoweringCert.lean:58`** (see the header for why it is copied and not imported).
@@ -290,7 +290,7 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
         rw [hU]; rfl
       · rfl
 
-/-! ### §1b.2 THE DOMAIN, PRESENTED COMPOSITIONALLY — introduction rules, not a predicate
+/-! ### §1b.2 The domain, presented compositionally — introduction rules, not a predicate
 
 **THE SIMPLIFICATION.**  `ctrlFree` above is a patch: it buys totality by EXCLUDING the one
 constructor whose side condition is semantic, so the three programs that actually use quantum

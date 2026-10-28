@@ -223,7 +223,7 @@ theorem BasisAct.maskBand (dim base : Nat) (p : Nat → Bool) :
         exact hstep.congr (fun _ => by simp)
           (fun g => by rw [maskPerm_succ, if_neg (by simp [hp])])
 
-/-! ### §1.3 THE ORACLE, ASSEMBLED — mask · (sign flip) · mask -/
+/-! ### §1.3 The oracle, assembled — mask · (sign flip) · mask -/
 
 /-- **THE GROVER ORACLE'S BASIS ACTION, ∀-PARAMETRICALLY.**  Given ONLY that the kernel `D` between
     the masks is a sign flip at `mark`, the whole `X-mask ⨾ D ⨾ X-mask` is a sign flip at
@@ -611,7 +611,7 @@ theorem grover_iterate_on_superOf (hBS : BandSpan)
   rw [oracle_half_masked dim base p n hfit hD (Finset.range (2 ^ n)) α (bandAssign base n)]
   exact diffusion_half_of_bandSpan hBS dim base n hfit Dmid hDmid _
 
-/-! ## §5. THE GATE (original ten). -/
+/-! ## §5. The gate (original ten). -/
 
 #print axioms oracle_half_masked
 #print axioms oracle_half_is_inhabited

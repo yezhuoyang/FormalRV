@@ -21,7 +21,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ### §31a THE PARSE — `gOnePrime`'s body, off the `repr` dump, with its TWO parameters
+/-! ### §31a The parse — `gOnePrime`'s body, off the `repr` dump, with its two parameters
 abstracted. -/
 
 def onePrimeBody (i cb : GExpr) : Circ :=

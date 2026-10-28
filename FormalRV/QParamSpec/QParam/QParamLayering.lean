@@ -88,7 +88,7 @@ noncomputable def specLayeringOK (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
     --   `resourceIsFullyMeant` is what stops the latter three from being written.
     | _          => True
 
-/-! ## §V ANTI-VACUITY — the three unbacked keys are REALLY unbacked -/
+/-! ## §V Anti-vacuity — the three unbacked keys are really unbacked -/
 
 /-- **THE CONTROL THAT DISCRIMINATES.**  It is not enough to say `width`/`ops`/`qubits` are
     unchecked; a reader is entitled to see that `resourceIsFullyMeant` can FAIL.  This exhibits a

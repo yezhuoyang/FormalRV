@@ -326,7 +326,7 @@ theorem logicalXMeasurement_correct
   (Framework.SurgeryCorrect.surgery_implements_logical_measurement
     g n signs hn hshape hsig hverify).1
 
-/-! ## §8. THE UNIFORM BOARD — proved ONCE for all patches.
+/-! ## §8. The uniform board — proved once for all patches.
 
   In GE2021 every logical qubit is the SAME surface code at the SAME
   distance, so the board is `replicate count patch`.  The syndrome-
@@ -367,7 +367,7 @@ theorem uniformBoard_measCount (blk : CodeBlock) (count off rounds : Nat) :
   rw [map_replicate_sum]
   ring
 
-/-! ### THE GE2021 BOARD, once for all 226·63 patches. -/
+/-! ### The GE2021 board, once for all 226·63 patches. -/
 
 /-- The GE2021 data patch as a `CodeBlock`: the rotated `[[729,1,27]]`
 surface code, one logical qubit. -/

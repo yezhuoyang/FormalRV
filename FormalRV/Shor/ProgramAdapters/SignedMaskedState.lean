@@ -44,7 +44,7 @@ open Matrix
 
 set_option autoImplicit false
 
-/-! ## §1. THE FIBRE IS A SINGLETON — no two mask values collide
+/-! ## §1. The fibre is a singleton — no two mask values collide
 
 This is the anti-interference fact.  If two distinct mask values `s ≠ s'` produced the same output
 `(s + V e) mod M`, their amplitudes would add and the state would not be uniform. -/

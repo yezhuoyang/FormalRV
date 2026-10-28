@@ -124,7 +124,7 @@ theorem tcount_sqir_modmult_const_gate_le (bits N a : Nat) :
         ≤ bits * (56 * bits) := tcount_sqir_modmult_prefix_gate_le _ _ _ _
     _ = 56 * bits ^ 2 := by ring
 
-/-! ## §6. EXACT counts (`=`, not `≤`) when every multiplier step is non-trivial.
+/-! ## §6. Exact counts (`=`, not `≤`) when every multiplier step is non-trivial.
 
     The only source of the `≤` is the `if c = 0 then I` guard on each step gate.  When the
     step constant `(a·2^j) % N` is non-zero, that step is EXACTLY `56·bits` T, so the whole
@@ -162,7 +162,7 @@ theorem tcount_sqir_modmult_const_gate_eq
   unfold modmult_const_gate
   rw [tcount_sqir_modmult_prefix_gate_eq bits N a bits h]; ring
 
-/-! ## §7. The non-triviality hypothesis holds for EVERY valid Shor base.
+/-! ## §7. The non-triviality hypothesis holds for every valid Shor base.
 
     If `gcd(a,N)=1`, `N` is odd and `N>1`, then `(a·2^j) % N ≠ 0` for all `j` — so the
     EXACT `56·bits²` applies to every legitimate RSA / order-finding instance. -/

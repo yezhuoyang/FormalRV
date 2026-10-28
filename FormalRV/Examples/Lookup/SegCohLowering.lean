@@ -257,7 +257,7 @@ theorem segLeaf_ground (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv
   · rw [if_pos h]; rfl
   · rw [if_neg h]; rfl
 
-/-! ## §3 THE STEP — one unfolding of the body at a SYMBOLIC depth
+/-! ## §3 The step — one unfolding of the body at a symbolic depth
 
 The two recursive calls are met at DIFFERENT fuels: the chain `g₁ ⨾ (call₁ ⨾ (g₃ ⨾ (call₂ ⨾ …)))`
 is right-nested, so `call₁` is two `seq` levels above `call₂` and its body gets `f+9` where
@@ -462,7 +462,7 @@ theorem segB_lowering (d : Nat) :
 
 #print axioms segB_lowering
 
-/-! ## §5 BACK TO `lkSegBody` — the residual, discharged
+/-! ## §5 Back to `lkSegBody` — the residual, discharged
 
 `segChan_is_the_lowering` is stated about the gadget BODY under a `VarEnv`, not about the
 substituted body, so the last step is to run ONE level of the elaborator on `lkSegBody` itself and

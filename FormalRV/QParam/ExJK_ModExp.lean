@@ -349,7 +349,7 @@ theorem ladder_moves (g N m : Nat) (hN : 1 < N) (hg : g < N) (hm : 1 ≤ m) :
 theorem ladder_false_at_N_one (g m : Nat) : ladder g 1 m 0 0 ≠ g ^ 0 % 1 := by
   simp [ladder]
 
-/-! ### §2.3 THE TARGET-SIDE ARROW — `BaseUCom.control`, and why it loses nothing
+/-! ### §2.3 The target-side arrow — `BaseUCom.control`, and why it loses nothing
 
 Still the quantum IR only; `Circ` does not appear.  This subsection is what makes lowering
 `.ctrl` through `control` (§3.4) SOUND rather than merely plausible. -/
@@ -562,7 +562,7 @@ theorem toGate?_ctrl_eq_none (q : GExpr) (b : Circ) (h : hasToffoli b = true)
       rw [hb]
       exact ctrlBy_eq_none_of_gateHasToffoli _ gb (gateHasToffoli_of_toGate? b h env' aenv' gb hb)
 
-/-! ### THE `.ctrl` ARM OF `toBaseCom` — through `Com.control?`, not `Gate`
+/-! ### The `.ctrl` arm of `toBaseCom` — through `Com.control?`, not `Gate`
 
 `GateLangLower.lean` lowers the general `.ctrl` arm through `Com.control?`, which lowers the body
 RECURSIVELY and controls it per `embedU` leaf.  `Gate`'s missing three-control arm is not on that
@@ -595,7 +595,7 @@ Two theorems above say why lowering `.ctrl` through `control` loses nothing:
 * `ctrlBy_eq_none_of_gateHasToffoli` — the `Gate` route refuses every Toffoli-carrying body, so
   the arm does not use it. -/
 
-/-! ### §3.5 `A` — the COHERENCE half, proved; the CLEANLINESS half, not proved here
+/-! ### §3.5 `A` — the coherence half, proved; the cleanliness half, not proved here
 
 K1's `A` has two clauses and they have different fates.
 
@@ -646,7 +646,7 @@ theorem modExpStage_measurement_free (fuel : Nat) (env' : VarEnv) (aenv' : ArrEn
 ## §4. RESOURCE — the R-spec.  INDEPENDENT of §1-§3: nothing below mentions a state or a matrix.
 ════════════════════════════════════════════════════════════════════════════════════════════ -/
 
-/-! ### §4.1 COUNT — a controlled Toffoli HAS a cost
+/-! ### §4.1 Count — a controlled Toffoli has a cost
 
 `Circ.toBaseCom` lowers a controlled Toffoli through `Com.control?`, which controls each `embedU`
 LEAF with `BaseUCom.control` over `{R, CNOT}` — a closed set.  The cost model prices what is
@@ -685,7 +685,7 @@ theorem cost?_ctrlCell_eq_body (M : Circ) :
   rw [elab_ctrlMulCell genv aenv env f M]
   rfl
 
-/-! ### §4.2 COUNT — the rule K1 actually asks for, proved
+/-! ### §4.2 Count — the rule K1 actually asks for, proved
 
 K1's `R` is *"`n_e` controlled multiplications"*.  That is a statement about the LOOP, and it is
 provable at an abstract trip count independently of the cell's cost.  §4.2 proves it; §4.1
@@ -714,7 +714,7 @@ theorem costN?_unrollAsc_const (g : Nat → Circ) (c : Cost) (n' : Nat)
       rw [ih, hg n]
       rfl
 
-/-! ### §4.3 DEPTH — the parallelism obligation, discharged in the NEGATIVE direction
+/-! ### §4.3 Depth — the parallelism obligation, discharged in the negative direction
 
 `SPEC_NORM.md` §4: *"where depth is below the gate count, the wire-disjointness is part of the
 obligation"*.  For K the answer is that the disjointness argument FAILS, and §4.3 proves it does:
@@ -912,7 +912,7 @@ theorem trips_share_hypothesis_inhabited (k f' : Nat) :
   rw [elab_CCX]
   exact List.mem_cons_self ..
 
-/-! ### §5.1 THE UNTRUSTED COLUMN — one `#guard`, and nothing depends on it
+/-! ### §5.1 The untrusted column — one `#guard`, and nothing depends on it
 
 Everything above is kernel-checked and ∀-parametric.  The one thing that is NOT provable at
 abstract width is *"the SHIPPED multiplier's elaborate carries a Toffoli"* — at `bits = 0` every

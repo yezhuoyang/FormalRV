@@ -18,7 +18,7 @@ open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.VerifiedShor.Windowed
 
-/-! ## §9. The windowed multiplier family and the HEADLINE Shor bound — UNCONDITIONAL.
+/-! ## §9. The windowed multiplier family and the headline Shor bound — unconditional.
 
     All gate-level facts now proven, we package the windowed multiplier as a
     `VerifiedModMulFamily` and derive the headline success-probability bound

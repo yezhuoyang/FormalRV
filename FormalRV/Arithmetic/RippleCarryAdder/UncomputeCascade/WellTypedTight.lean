@@ -149,7 +149,7 @@ theorem patched_wt_at (D w : Nat) (hw : 2 ≤ w) (h : 3 * w ≤ D) :
       cascade_wt_at D (n + 2) (by omega) (by omega)⟩,
     full_rev_patched_wt_at D (n + 2) (by omega) h⟩
 
-/-! ## §V ANTI-VACUITY — the bound is SHARP, so the hypothesis is not slack
+/-! ## §V Anti-vacuity — the bound is sharp, so the hypothesis is not slack
 
 If `3 * w ≤ D` could be weakened the whole file would be pointless.  It cannot: the width-3 adder
 touches wire `8`, so `WellTyped 8` is FALSE while `WellTyped 9` holds.  The control below is the

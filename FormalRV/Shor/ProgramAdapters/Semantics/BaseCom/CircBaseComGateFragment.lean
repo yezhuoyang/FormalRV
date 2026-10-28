@@ -103,7 +103,7 @@ theorem cskip_c_equiv_embedU_ID {dim : Nat} (q : Nat) (hq : q < dim) :
   show ρ = uc_eval (BaseUCom.ID q) * ρ * (uc_eval (BaseUCom.ID q)).conjTranspose
   rw [uc_eval_ID_eq_one hq, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
 
-/-! ## §2b. THE `seq` SPLIT, factored once
+/-! ## §2b. The `seq` split, factored once
 
 Both inductions below need "if `seq a b` translates then each half does", and the case analysis on the
 two `Option`s is the only fiddly part of either.  Doing it once here keeps both proofs readable. -/
@@ -231,7 +231,7 @@ theorem toGate_forRangeH_foldr (env : VarEnv) (aenv : ArrEnv)
 (`CircBaseComBridge.lowerReady_sound`), which is exactly the condition the note here said to migrate on.
 Referenced below as `CircBaseComBridge.toBaseCom_forRange{Down_foldl,H_foldr}`. -/
 
-/-! ## §2b'''. THE TWO MATCH-FREE COLLAPSES, shared by all three loop arms
+/-! ## §2b'''. The two match-free collapses, shared by all three loop arms
 
 Factored out of the `forRange` case, which had them inline.  Both sides are match-free by now, so each is
 three lines and the two differ only in association. -/

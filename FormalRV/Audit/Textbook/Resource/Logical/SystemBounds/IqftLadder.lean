@@ -249,7 +249,7 @@ theorem iqft_ladder : ∀ m : Nat, iqftFold m = iqftForm m := by
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqft_ladder
 
-/-! ## §4. THE BRIDGE — the fold is the PARSE's sub-expression, not a hand-written twin
+/-! ## §4. The bridge — the fold is the PARSE's sub-expression, not a hand-written twin
 
 `iqftLadderExpr nE` is the `CostExpr` node `Circ.costSym` builds for
 `for 0 ≤ i < n: for 0 ≤ s < i: ctrl base+s: Rz(base+i, i-s)` (`Shor.prog:432-435`); the wire
@@ -446,7 +446,7 @@ theorem iqftGadgetExprInlined_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExprInlined_eval
 
-/-! ## §5. ANTI-VACUITY CONTROLS — kernel-checked theorems, not `#eval` -/
+/-! ## §5. Anti-vacuity controls — kernel-checked theorems, not `#eval` -/
 
 /-- [CTRL] The ladder reproduces the vector an INDEPENDENT `#eval` probe printed at `m = 4`
     (`scratchpad/design/probes/artifact-first_bridge.out:20`:

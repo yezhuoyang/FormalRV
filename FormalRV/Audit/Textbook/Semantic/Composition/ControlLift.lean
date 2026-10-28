@@ -232,7 +232,7 @@ theorem outerRelabel_control? {dim c : Nat} (C C' : BaseCom dim)
   | false => simp [hf]
   | true => simp only [if_true, relabels_fixesWire hc C C' h g hrel f, hf]
 
-/-! # §5  THE `Gate` FEED — every `FormalRV/Arithmetic/` correctness theorem enters here -/
+/-! # §5  The `Gate` feed — every `FormalRV/Arithmetic/` correctness theorem enters here -/
 
 theorem relabels_gateCom {dim : Nat} : ∀ (G : Gate), Gate.WellTyped dim G →
     Relabels (gateCom dim G) (Gate.applyNat G) := by
@@ -472,7 +472,7 @@ theorem outerRelabel_is_NOT_enough :
   rw [Matrix.neg_mul, Matrix.neg_apply, hprod] at hentry
   norm_num at hentry
 
-/-! # §7  **THE CONTROL FOR `hfix`** — the `useq` composition law is FALSE without it -/
+/-! # §7  The control for `hfix` — the `useq` composition law is false without it -/
 
 /-- the composition law the `useq` arm of §4 runs on. -/
 theorem ctrlRelabel_comp (c : Nat) (g1 g2 : (Nat → Bool) → (Nat → Bool))
@@ -501,7 +501,7 @@ theorem hfix_is_load_bearing :
     have h1 := congrFun h 1
     simp [Shor.ProgramAdapters.CircPairRail.cifSem, badG1, badG2, badF, update] at h1
 
-/-! # §8  SATISFIABILITY — the rule fires on a NAMED circuit (controlled CNOT at `dim = 3`) -/
+/-! # §8  Satisfiability — the rule fires on a named circuit (controlled CNOT at `dim = 3`) -/
 
 theorem cx_wt : Gate.WellTyped 3 (Gate.CX 0 1) := ⟨by norm_num, by norm_num, by norm_num⟩
 

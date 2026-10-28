@@ -57,7 +57,7 @@ the ladder. `ladderLen` itself is the same on both rails (`ladderLen_was_never_t
 `clifford` column does not read the table: `cxPhaseFixup` applies its phase grid once, as
 `maskedPhaseParity`, whose cell is charged whatever `Tbar` holds. -/
 
-/-! ### §20a THE MACHINE-CHECKED HALF — the program's own circuit, priced -/
+/-! ### §20a The machine-checked half — the program's own circuit, priced -/
 
 /-- The point every number in §20 is measured at.  It binds `dim` and `recSlots` as well: the
     program's own `for … measure` tail reads `recSlots`-many record slots. -/
@@ -464,7 +464,7 @@ theorem cliffIdealRead_lookup :
                 (.app "ladderLen" [.var "we", .var "na", .var "m", .var "i"])))⟩) := rfl
 
 
-/-! ### §21d THE `define` VALUES — one lemma per `define`, at ARBITRARY arguments
+/-! ### §21d The `define` values — one lemma per `define`, at arbitrary arguments
 
 THE FUEL OFFSET IS THE `define`'s CALL DEPTH, and it is not decoration: `evalF`'s `.app` arm
 spends exactly one unit, so a lemma stated one short is FALSE, not merely weaker. -/

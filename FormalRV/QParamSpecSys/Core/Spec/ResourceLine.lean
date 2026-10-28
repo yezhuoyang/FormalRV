@@ -51,7 +51,7 @@ def parseResource (src : String) : List (String × Nat) := parseBlockKV "resourc
 def declared (rs : List (String × Nat)) (k : String) : Option Nat :=
   (rs.find? (fun p => p.1 == k)).map Prod.snd
 
-/-! ## §5b. THE THREE BLOCKS — three questions, one declaration mechanism.
+/-! ## §5b. The three blocks — three questions, one declaration mechanism.
 
     resource { ops: 2049, gate2q: 912, … }        HOW MUCH WORK?      counted, extensive
     spec     { peak_qubits: 44, runtime_us: … }   HOW BIG A MACHINE?  computed, PEAKS
@@ -427,7 +427,7 @@ def renderMachine (M : FormalRV.System.Machine.Machine) : String :=
       (fun kv => kv.1 ++ ": " ++ toString kv.2 ++ " " ++
         (machineUnit kv.1).getD "UNSUPPORTED")) ++ " }"
 
-/-! ### EVERY TUNABLE IS READ FROM THE FILE — the accessors, and the refusal.
+/-! ### Every tunable is read from the file — the accessors, and the refusal.
 
 **A TUNABLE THE LISTING DECLARES AND THE CHECKER IGNORES IS WORSE THAN ONE IT NEVER DECLARED.**
 It reads as a knob and it is a decoration.  This layer shipped four of them:

@@ -113,7 +113,7 @@ theorem forgetRest_mem_blind (dim w : Nat) :
         rw [forgetRest_cons, forgetRest_cons, resetAt_comm_xConj dim v w hvw ρ,
           forgetRest_mem_blind dim w t hmem]
 
-/-! ### §1b THE MASK — a whole SET of wires flipped at once -/
+/-! ### §1b The mask — a whole set of wires flipped at once -/
 
 /-- flip every wire in `ms`, outermost first. -/
 noncomputable def flipBy (dim : Nat) : List Nat → DensityMat dim → DensityMat dim
@@ -211,7 +211,7 @@ theorem satisfiesKetStab_of_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (dim :
       = forgetRest dim (restWires dim (Ket.wires de fuel c kt)) _
   rw [← htgt, hrun, forgetRest_branchSum dim _ A bs hsub, forgetRest_nsmul]
 
-/-! ### §2b THE CANONICAL BRANCH LIST — every assignment to the record band -/
+/-! ### §2b The canonical branch list — every assignment to the record band -/
 
 /-- all `2^|ws|` subsets of `ws`, as masks. -/
 def allMasks : List Nat → List (List Nat)
@@ -275,7 +275,7 @@ theorem satisfiesKetStab_of_full_band (de : DefEnv) (fuel : Nat) (c : Ctx) (dim 
   satisfiesKetStab_of_branches de fuel c dim kt _ A ρ
     (allMasks_sub _) hrun (by rwa [allMasks_length])
 
-/-! ### §2c IT SUBSUMES THE ONE-WIRE DRIVER — the two-branch lemma is `|rs| = 1` -/
+/-! ### §2c It subsumes the one-wire driver — the two-branch lemma is `|rs| = 1` -/
 
 theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (kt : Ket) (w : Nat) (ρ A : DensityMat dim)
@@ -296,7 +296,7 @@ theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (d
   · show 2 • A = _
     rwa [two_nsmul]
 
-/-! ## §3 THE UNIFORM RECORD MIXTURE — `mix`, the branch sum over every assignment -/
+/-! ## §3 The uniform record mixture — `mix`, the branch sum over every assignment -/
 
 noncomputable def mix (dim : Nat) (ws : List Nat) (A : DensityMat dim) : DensityMat dim :=
   branchSum dim (allMasks ws) A

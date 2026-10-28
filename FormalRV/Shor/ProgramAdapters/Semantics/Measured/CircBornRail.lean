@@ -38,7 +38,7 @@ noncomputable def outcomeProb (dim : Nat) (ρ : DensityMat dim) (n : Nat) (b : B
     `outcomeProb` a probability rather than an unnormalised weight. -/
 noncomputable def totalWeight (dim : Nat) (ρ : DensityMat dim) : ℝ := (Matrix.trace ρ).re
 
-/-! ## §2. THE KEYSTONE — the trace of an outer product
+/-! ## §2. The keystone — the trace of an outer product
 
 Everything in §1 is computable on the pair rail's output as soon as `Tr |f⟩⟨g|` is known, because
 that output is a finite sum of such terms. -/

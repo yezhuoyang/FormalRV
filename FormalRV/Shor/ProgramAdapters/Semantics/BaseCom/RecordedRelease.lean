@@ -74,7 +74,7 @@ theorem toBaseComFF_mxAtCell (aenv : ArrEnv) (dim recBase off : Nat) (env : VarE
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.toBaseComFF_mxAtCell
 
-/-! ## §2. THE NAMED SIGN — the one piece that is NOT visible on the density rail
+/-! ## §2. The named sign — the one piece that is not visible on the density rail
 
 The project's standing blocker is that the pair rail's coherence factor is EXISTENTIAL.  Here it is
 NAMED.  `f_to_vec_H_uc_eval` gives `H|f⟩ = (√2/2)|f[j:=0]⟩ + (−1)^{f j}(√2/2)|f[j:=1]⟩`; projecting
@@ -178,7 +178,7 @@ theorem h_branch_density (dim j : Nat) (hj : j < dim) (f : Nat → Bool) (bit : 
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.h_branch_density
 
-/-! ## §4. THE MAIN THEOREM — the cq semantics of the recorded release
+/-! ## §4. The main theorem — the cq semantics of the recorded release
 
 Read the conclusion carefully; the shape is the content.
 
@@ -266,7 +266,7 @@ theorem ff_mxAtCell_records_and_releases (dim recBase off : Nat) (aenv : ArrEnv)
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.ff_mxAtCell_records_and_releases
 
-/-! ## §5. THE SAME FACT IN `BranchOnRecord` FORM — after slicing by the record
+/-! ## §5. The same fact in `BranchOnRecord` form — after slicing by the record
 
 **THE SLICE IS NOT DECORATION, AND THE BRIEF'S SPELLING NEEDED THIS FIX.**  `c_eval` of a
 `Com.meas` returns the SUM of the two branches (`DensitySem.lean:41-43`), so the output of §4 is a
@@ -342,9 +342,9 @@ theorem ff_mxAtCell_branchOnRecord (dim recBase off : Nat) (aenv : ArrEnv) (env 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_pureOf
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.ff_mxAtCell_branchOnRecord
 
-/-! ## §6. NON-VACUITY — three separate obligations, none of them decoration -/
+/-! ## §6. Non-vacuity — three separate obligations, none of them decoration -/
 
-/-! ### §6a. The hypotheses are JOINTLY SATISFIED, together with the record band's side conditions
+/-! ### §6a. The hypotheses are jointly satisfied, together with the record band's side conditions
 
 `dim = 4`, `recBase = 2`, `off = 0`, `q = s = lit 0`, `f = fun _ => false`.  So the data wire is `0`
 and the record wire is `2`.  `RecBandDisjoint`/`RecBandClear` are `CircBaseComFF`'s own side
@@ -377,7 +377,7 @@ theorem mxAtCell_hypotheses_inhabited :
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_wires
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_hypotheses_inhabited
 
-/-! ### §6b. The postcondition is GENUINELY RECORD-DEPENDENT
+/-! ### §6b. The postcondition is genuinely record-dependent
 
 `BranchOnRecord` is only worth its extra index if the two branch states DIFFER.  They do, and the
 proof is the projector itself: the record-`1` state survives conjugation by `proj w true` and the
@@ -423,7 +423,7 @@ theorem mxAtCell_postcondition_is_record_dependent (dim w : Nat) (hw : w < dim) 
 #verify_clean
   FormalRV.Shor.ProgramAdapters.RecordedRelease.mxAtCell_postcondition_is_record_dependent
 
-/-! ### §6c. The cell is NOT the identity — the wire really is released
+/-! ### §6c. The cell is not the identity — the wire really is released
 
 Two controls, because two different things could be vacuous.  The first is about the LABEL: on an
 input whose data wire reads 1, the output labels differ from the input.  The second is about the

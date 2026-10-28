@@ -28,7 +28,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! ## §18 `gIdealIQFT` — two nested varying-cell loops, and the first `rot` column in this
-    LANE
+    lane
 
 §10.5 RECORDED THIS UNIT AS "the one INDEPENDENT remainder" and named its blocker as SHAPE:
 *"its inner loop is `for (m·wExp//nA)·nA ≤ u < m·wExp + i`, a `forRange` whose LOWER bound is
@@ -109,7 +109,7 @@ private theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
       exact h (by exact_mod_cast this)
     rw [if_neg hr, Nat.cast_sub h1]
 
-/-! ### §18b THE `crzCost` LADDER — the case split, and its four sums
+/-! ### §18b The `crzCost` ladder — the case split, and its four sums
 
 THE LEAF PRICES ARE QUOTED, NOT INVENTED, and neither moves: `crzCost 0 = { cliff := 3 }` is
 frozen (and unreachable here — the ladder never emits index `0`), `rzCost 2 = { t := 1 }`,
@@ -396,7 +396,7 @@ theorem gIdealIQFT_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, idealIQFTCost, idealReadCost, Cost.mk.injEq]
   and_intros <;> first | (trivial; done) | (rfl; done) | (simp; done)
 
-/-! ### §18e THE SPEC HALF — `ladderLen`, and the three `Σ`s over it -/
+/-! ### §18e The spec half — `ladderLen`, and the three `Σ`s over it -/
 
 theorem ladderLen_lookup :
     geDefs.find? (fun p => p.1 == "ladderLen")

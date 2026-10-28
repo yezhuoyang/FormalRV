@@ -105,7 +105,7 @@ theorem diagonal_mul_basis_vector {n : ℕ} (d : Fin n → ℂ) (k : Fin n) :
     rw [Matrix.diagonal_apply_ne d hne]
     simp [basis_vector, hne']
 
-/-! ## §1. (C3) — `controlled_Rz` in explicit DIAGONAL form at dimension `2^dim`. -/
+/-! ## §1. (C3) — `controlled_Rz` in explicit diagonal form at dimension `2^dim`. -/
 
 /-- The diagonal of `controlled_Rz q t λ` at dimension `2^dim`: the basis index `j` picks up the
 phase `e^{iλ}` exactly when bits `q` and `t` of `j` are both set (bit positions read through the

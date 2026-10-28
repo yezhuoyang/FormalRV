@@ -92,7 +92,7 @@ def measOf (a : QParamPPMAST) : Nat := ((a.countsWith []).meas).eval [] []
 NOT counted (`MagicSpecies.isMagic`; `CoherentPPM.prepY_costs_no_magic`). -/
 def magicOf (a : QParamPPMAST) : Nat := ((a.countsWith []).magicT).eval [] []
 
-/-! ### §0a. THE STRUCTURAL RAIL — one `rfl` per constructor, each on a term of size O(1)
+/-! ### §0a. The structural rail — one `rfl` per constructor, each on a term of size O(1)
 
 This is what replaces the `rfl` that times out: `simp` rewrites the gadget tree DOWNWARD with
 these, so no single kernel reduction ever sees the whole term. -/

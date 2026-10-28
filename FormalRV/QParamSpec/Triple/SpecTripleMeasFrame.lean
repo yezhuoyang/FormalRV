@@ -255,7 +255,7 @@ theorem MxStep.ofMxLC {dim base k : Nat} {C : BaseCom dim} {F : BasisFn → Basi
     (L : List (Nat × Bool)) (h : MxLC dim base k C F) : MxStep dim base k C F L [] :=
   ⟨h, fun _ _ _p hp => absurd hp (List.not_mem_nil)⟩
 
-/-! ## §5 THE ROW, FROM AN `MxStep` — the measuring twin of `specTriple_of_cellStep` -/
+/-! ## §5 The row, from an `MxStep` — the measuring twin of `specTriple_of_cellStep` -/
 
 /-- **A CALLER'S ROW FROM A MEASURING CHAIN.**  The input is the parsed `assumes`
 (consistent), the output the parsed `ensures`; the step is whatever §4 produced.

@@ -535,7 +535,7 @@ theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (d
   rw [forgetRest_blind_mem dim w _ hmem]
   exact (FormalRV.Framework.BaseCom.c_eval_add _ _ _).symm
 
-/-! ### §I-e THE TWO CONTROLS — the arm must CHANGE something, and must still REFUSE something -/
+/-! ### §I-e the two controls — the arm must change something, and must still refuse something -/
 
 /-- **CONTROL 1 — THE FIX ACTUALLY CHANGES SOMETHING**, at a wire in the MIDDLE of the
     rest-set (`rs = [0,1,2]`, `w = 1`) — the case a head-only rule cannot reach. -/
@@ -636,7 +636,7 @@ theorem gp_lower_pin2 :
           [] 4 [("d",0),("a",2),("n",2),("cb",3)] 0
       = some (gpChanN 4 0 2 2 3) := rfl
 
-/-! ### §J-b THE PARSE — the basis functions the `assumes` prepares -/
+/-! ### §J-b the parse — the basis functions the `assumes` prepares -/
 
 theorem foldl_setAt_pairs (v : Nat) :
     ∀ (L : List (Nat × Nat)) (f : BasisFn) (w : Nat), (∀ p ∈ L, p.1 ≠ w) →
@@ -953,7 +953,7 @@ theorem gp_strict_arm_is_false (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < d
 
 end FormalRV.QParamSpec.StabArm
 
-/-! ## §L KERNEL GATES — every declaration this file ships, by `#print axioms`. -/
+/-! ## §L Kernel gates — every declaration this file ships, by `#print axioms`. -/
 #print axioms FormalRV.QParamSpec.StabArm.parAt
 #print axioms FormalRV.QParamSpec.StabArm.parAt_update_of_ne
 #print axioms FormalRV.QParamSpec.StabArm.cxU

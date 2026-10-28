@@ -173,7 +173,7 @@ theorem measCountC_extractionRound (g : SurgeryGadget) :
   unfold SurgeryGadget.extractionRound surgeryMeasPerRound
   rw [extractionBlocks_length]
 
-/-! ## Width (SPACE) -/
+/-! ## Width (space) -/
 
 private theorem widthC_map_ctrl (a : Nat) (supp : List Nat) (h : ∀ s ∈ supp, s ≤ a) :
     widthC (supp.map (fun s => PhysOp.cx a s)) ≤ a + 1 := by

@@ -94,7 +94,7 @@ theorem groverDiffusion_lower_G (dim m0 anc F : Nat) (env venv : List (String ×
   exact toBaseCom_seq [] venv 0 _ _ _ _ (xBand_lower_G dim (m0+3) (F+5) env venv)
     (hBand_lower_G dim (m0+3) (F+5) env venv)
 
-/-! ## §D2 the X BAND, as a matrix and as a basis permutation -/
+/-! ## §D2 the X band, as a matrix and as a basis permutation -/
 
 noncomputable def xBandMat (dim n : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
   (List.range n).foldl (fun m k => uc_eval (BaseUCom.X k : BaseUCom dim) * m) 1
@@ -232,7 +232,7 @@ theorem gd_conj (dim m0 anc : Nat) :
   rw [h ρ]
   simp only [gdMat, gdMid, Matrix.mul_assoc]
 
-/-! ## §D6 the DIFFUSION on ONE band word — `bandSpan_holds` + the restricted middle -/
+/-! ## §D6 the diffusion on one band word — `bandSpan_holds` + the restricted middle -/
 
 theorem gdMat_on_input_band (dim m0 anc j : Nat)
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) (hj : j < 2 ^ (m0+3)) :
@@ -364,7 +364,7 @@ theorem groverDiffusion_ensures : grDiffReq.ensures
     = some { ket := mczKet (SExpr.appFun "grvNegDiffuse"
         [SExpr.var "n", SExpr.var "α"] (SExpr.var "x")) } := rfl
 
-/-! ## §D9 the parsed WRITER is the band word `bandAssign 0 n j` -/
+/-! ## §D9 the parsed writer is the band word `bandAssign 0 n j` -/
 
 theorem gd_writer_basis (F : Nat) (n anc j : Nat) (cx : Ctx)
     (hcxn : cx.lookupVar "n" = ((n : Nat) : ℂ))
@@ -411,7 +411,7 @@ theorem gd_toVec_branch (F : Nat) (dim n anc j : Nat) (cx : Ctx) (e : SExpr)
   rw [toVec_smul, toVec_of_isBasis grDefs F cx dim mczW rfl,
       gd_writer_basis F n anc j cx hcxn hcxa hcxx hn hanc]
 
-/-! ## §D10 the Σ ALGEBRA — the one step that is NOT per-branch -/
+/-! ## §D10 the Σ algebra — the one step that is not per-branch -/
 
 theorem foldl_add_eq_sum (f : Nat → ℂ) : ∀ N : Nat,
     (List.range N).foldl (fun acc k => acc + f k) 0 = ∑ j ∈ Finset.range N, f j := by
@@ -559,7 +559,7 @@ theorem groverDiffusion_pre_holds_at_a_real_loop_cell : grDiffReq.pre grDefs (0+
            (evalF_add_nat _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
-/-! ## §D14 THE OTHER ARM — `n = 2`, where the inner `mcz` is a bare `CZ(0,1)`
+/-! ## §D14 The other arm — `n = 2`, where the inner `mcz` is a bare `CZ(0,1)`
 
 `groverDiffusion`'s `requires` is `2 ≤ n`, and at `n = 2` the `mcz` it wraps compiles to
 `CZ(0, 1)` with no ancilla at all.  Stating the row only at `n = m0+3` would leave a third of the

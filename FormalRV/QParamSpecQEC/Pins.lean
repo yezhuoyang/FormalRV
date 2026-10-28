@@ -71,7 +71,7 @@ private def bt3 : LTarget := [⟨.lit 0, .lit 0, FormalRV.PPM.Prog.PKind.z⟩]
 #guard specQECCostOK [QECStmt.mergeBatch [bt3, bt3, bt3]] [("merges", 3)] == false
 #guard specQECCostOK [QECStmt.mergeBatch [bt3, bt3, bt3]] [("ppms", 3)]   == true
 
-/-! ## §3. THE NEGATIVE CONTROLS — the checker really refuses.
+/-! ## §3. The negative controls — the checker really refuses.
 One key perturbed at a time, and on more than one key, so the check is not merely looking at the
 first. -/
 

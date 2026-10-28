@@ -97,7 +97,7 @@ theorem steane_x_surgery_verifies :
     SurgeryGadget.verify_surgery_gadget steane_x_surgery = true := by decide
 
 /-! ## A "wrong target" counter-example: same gadget but with a
-    target that ISN'T in the row span.  Verifier MUST reject. -/
+    target that isn't in the row span.  Verifier must reject. -/
 
 def steane_x_surgery_WRONG : SurgeryGadget :=
   { steane_x_surgery with
@@ -111,7 +111,7 @@ theorem steane_x_surgery_WRONG_rejected :
     SurgeryGadget.verify_surgery_gadget steane_x_surgery_WRONG = false := by decide
 
 /-! ## A "wrong tau_s" counter-example: tau_s too small.  Verifier
-    MUST reject. -/
+    must reject. -/
 
 def steane_x_surgery_TAU_TOO_SMALL : SurgeryGadget :=
   { steane_x_surgery with tau_s := 1 }   -- 3·1 = 3 < 2·d = 6

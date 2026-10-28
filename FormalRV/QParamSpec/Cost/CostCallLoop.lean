@@ -42,7 +42,7 @@ open FormalRV.QParam
 open FormalRV.QParamSpec.CostEnvCongr (costN?_env_congr)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_call_forRange_sum cost_call_forRange_const)
 
-/-! ## §1 THE TRANSPORT — a one-environment cost fact becomes a two-environment `hcell` -/
+/-! ## §1 The transport — a one-environment cost fact becomes a two-environment `hcell` -/
 
 /-- **THE RAIL LEMMA.**  A `<g>_cost` lemma is stated at ONE environment; the loop rules
     need the price at a DIFFERENT one.  On a ground circuit those agree, and `groundAfter`
@@ -107,7 +107,7 @@ theorem cost_call_forRange_const_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv le
   cost_call_forRange_const eenv lenv f hfind args hm hrev hbody c nv hn
     (fun k => cost_cell_transport f fc cell hga hfc _ lenv c (hcell k))
 
-/-! ## §3 THE NEGATIVE CONTROL — the groundness hypothesis is LOAD-BEARING
+/-! ## §3 The negative control — the groundness hypothesis is load-bearing
 
 `cost_cell_transport` without `hga` is FALSE, and the counterexample is one gate: `Rz` reads
 its angle out of the `VarEnv`, so a NON-ground cell genuinely prices differently at two

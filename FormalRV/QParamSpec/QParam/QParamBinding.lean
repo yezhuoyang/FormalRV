@@ -19,7 +19,7 @@ namespace FormalRV.QParamSpec.QParamSpec.Binding
 
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.FromProg
 
-/-! ## §0 THE PARSED OBLIGATIONS — three `.prog` files, three Lean constants -/
+/-! ## §0 The parsed obligations — three `.prog` files, three Lean constants -/
 
 -- Editing a `.prog` file changes nothing Lake tracks.  `qparmspec_def` reads the file at
 -- elaboration time, but the module trace has no input-file list, so `lake build` replays a stale
@@ -49,7 +49,7 @@ qparmspec_defs shorDefs   from "FormalRV/Examples/Shor/ShorLegacy.spec"
 qparmspec_defs measDefs   from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec"
 qparmspec_defs lookupDefs from "FormalRV/Examples/Lookup/LookupLegacy.prog"
 
-/-! ## §0c THE TABLES ARE THE PARSE — and Grover's is the one that is NOT empty -/
+/-! ## §0c The tables are the parse — and Grover's is the one that is not empty -/
 
 /-- **GROVER'S FIVE SPEC FUNCTIONS, IN FILE ORDER.**  This is the control that the `define`
     column reaches Lean at all: before the fix this list was `[]` for every lane, and every call
@@ -141,7 +141,7 @@ theorem dj_W_inhabited' : preAt djReq 11 [("n", 3), ("rec", 4), ("a", 5)] := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [preAt, natEnv, SpecBlock.pre, underBinders, toI, toN, Ctx.lookupVar] <;> norm_num
 
-/-! ## §2 GROVER
+/-! ## §2 Grover
 
 `requires 2 ≤ n ∧ s < 2^n ∧ n ≤ anc ∧ anc + (n - 2) ≤ rec ∧ rec + n + n ≤ dim` -/
 
@@ -152,7 +152,7 @@ theorem grover_W_inhabited' :
     preAt groverReq 14 [("n", 4), ("s", 3), ("anc", 4), ("rec", 6)] := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [preAt, natEnv, SpecBlock.pre, underBinders, toI] <;> norm_num
 
-/-! ## §3 VANILLA SHOR — the logical level
+/-! ## §3 Vanilla Shor — the logical level
 
 **THE SHIPPED BLOCK HAS NO PREFIX BINDER, AND `FormalRV/QParamSpec/QParam/Shor.prog`'s DOES.**  The shipped
 `requires` carries its order existentially — `(∃ r < 2^m . …)` — INSIDE the conjunction, where the
@@ -179,7 +179,7 @@ theorem shor_W_inhabited' :
          have h3 : k = 1 ∨ k = 2 ∨ k = 3 := by omega
          rcases h3 with rfl | rfl | rfl <;> norm_num)
 
-/-! ## §V ANTI-VACUITY — these are the PARSE, not a lookalike -/
+/-! ## §V Anti-vacuity — these are the parse, not a lookalike -/
 
 theorem dj_is_the_parse     : djReq.unit = "program" := rfl
 theorem grover_is_the_parse : groverReq.unit = "program" := rfl

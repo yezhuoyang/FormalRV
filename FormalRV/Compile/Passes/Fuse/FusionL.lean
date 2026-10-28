@@ -5,8 +5,6 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Source-side fused-pattern theorems at the layout semantics
 
-Design: `compiler/_scratch/l5-multifamily-20261003/DESIGN.md` §1.4.
-
 Every theorem of `FuseSource`/`FuseSteps` is about `vLeaf dc lw k`, `runBase`, `vWords`.  At
 `k = 1` and the rewritten factors `phiL N lw` these are the layout semantics
 (`SelectLayoutBridge`).  This file adds the glue the fused-gate simulation lemmas use:

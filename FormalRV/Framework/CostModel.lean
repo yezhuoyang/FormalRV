@@ -108,7 +108,7 @@ def estimateWith (m : CostModel) (hw : Hardware) (w : Workload) (c : QECCode)
     (op_weight parallel : Nat) : ResourceEstimate :=
   estimate hw w (m.toArch w c op_weight parallel)
 
-/-! ## (3) The general composition theorem — proven ONCE, `∀ model`, by `rfl`. -/
+/-! ## (3) The general composition theorem — proven once, `∀ model`, by `rfl`. -/
 
 /-- For EVERY cost model, the wallclock is the explicit composition of the
     model's own `tauToff` rule with the workload and hardware. -/
@@ -145,8 +145,8 @@ theorem estimateWith_eq_estimate (m : CostModel) (hw : Hardware) (w : Workload)
     estimateWith m hw w c op_weight parallel
       = estimate hw w (m.toArch w c op_weight parallel) := rfl
 
-/-! ## (4) Instance: SURFACE CODE — operation-ancilla bundled into a standing
-    ~2× patch (area-scaling, weight-INDEPENDENT).
+/-! ## (4) Instance: surface code — operation-ancilla bundled into a standing
+    ~2× patch (area-scaling, weight-independent).
 
     `physPer = 2 · physPerLogical`: the per-logical patch (which already bundles
     the in-patch syndrome-measure qubits) PLUS an equal-area standing ROUTING
@@ -164,8 +164,8 @@ def surfaceModel (factory : Nat) : CostModel :=
         surgery  := 0 }   -- merges happen in the already-allocated routing area
     factory := fun _ => factory }
 
-/-! ## (5) Instance: qLDPC CODE — SURGERY scales with operator WEIGHT,
-    area-INDEPENDENT; SYNDROME = explicit parity-check count.
+/-! ## (5) Instance: qLDPC code — surgery scales with operator weight,
+    area-independent; syndrome = explicit parity-check count.
 
     The data block packs `k` logicals into `n` DATA qubits, so
     `physPer = ⌈n/k⌉`.  SYNDROME ancilla = `(n-k)/2` — ONE basis of stabilizer
@@ -232,7 +232,7 @@ theorem surface_syndrome_zero (factory : Nat) (c : QECCode) (w : Workload)
     (op_weight parallel : Nat) :
     ((surfaceModel factory).ancilla c w op_weight parallel).syndrome = 0 := rfl
 
-/-! ### Concrete qLDPC SURGERY ancilla vs qianxu Extended Data Table III (p.18),
+/-! ### Concrete qLDPC surgery ancilla vs qianxu Extended Data Table III (p.18),
     low-rate surgery (`parallel = 1`).  The rule reproduces the Θ(w) surgery
     qubit term (syndrome checks tracked separately in `.syndrome`). -/
 

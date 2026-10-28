@@ -702,7 +702,7 @@ def toCircFreshInlined (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measAnc
     (p : QParamPPMAST) : Option Circ :=
   toCircFresh ancBase mBase measAnc (inlineCalls genv fuel p)
 
-/-! ## §6. PINS — the leaf shapes, and the refusals.
+/-! ## §6. Pins — the leaf shapes, and the refusals.
 
 These pin the SHAPE, not a count.  A translation that produced "some circuit mentioning the right
 wires" would pass a count. -/
@@ -814,7 +814,7 @@ example : mSlotsSingleAssigned
             (.forRange "i" (.lit 0) (.var "n") (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))
           = false := by decide
 
-/-! ## §6b. THE FRESHENING, PINNED — and pinned to be DIFFERENT from the unfreshened route.
+/-! ## §6b. The freshening, pinned — and pinned to be different from the unfreshened route.
 
 A freshening that produced the same term as `toCirc` would be freshening nothing.  Every pin
 below is a CONTRAST. -/

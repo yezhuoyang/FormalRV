@@ -122,7 +122,7 @@ theorem compareConstXor_state_general
       exact sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos
         f q hq h_q_outside
 
-/-! ## §4. The register-register comparator (NEW primitive).
+/-! ## §4. The register-register comparator (new primitive).
 
 `regCompareXor` XORs `[acc < addend]` into the flag, where BOTH operands are
 register values: it conjugates the MAJ chain by X on every accumulator bit,

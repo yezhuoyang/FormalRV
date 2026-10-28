@@ -15,7 +15,7 @@ namespace FormalRV.Resource
 
 open FormalRV.QEC.Circuit
 
-/-! ## TIME: operation counters -/
+/-! ## Time: operation counters -/
 
 /-- Number of CNOTs. -/
 def cxCountC (c : PhysCircuit) : Nat := c.countP (fun op => op.isCX)
@@ -57,7 +57,7 @@ theorem opCountC_eq_parts (c : PhysCircuit) :
             List.length_cons] at * <;>
       omega
 
-/-! ## SPACE: register width -/
+/-! ## Space: register width -/
 
 /-- Footprint of one operation: max touched index + 1. -/
 def opWidth : PhysOp → Nat

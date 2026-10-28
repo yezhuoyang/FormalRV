@@ -175,7 +175,7 @@ theorem ncChain_carry_clean (J : Nat) (g : BasisFn) (hg : ∀ i, g (carry_idx i)
   · exact ncChain_carry_low J g i hi
   · rw [ncChain_carry_top J g i (by omega)]; exact hg i
 
-/-! ## §V ANTI-VACUITY — the clean-in hypothesis is REQUIRED
+/-! ## §V Anti-vacuity — the clean-in hypothesis is required
 
 Measured, not asserted: with ARBITRARY input carries, `#eval` finds **32 of the 64** width-2
 basis states whose output carry band is DIRTY.  So `ncChain_carry_clean`'s `hg` cannot be dropped,

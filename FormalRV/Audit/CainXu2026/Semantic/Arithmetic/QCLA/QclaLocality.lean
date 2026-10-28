@@ -32,7 +32,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParamSpec.CallFrame
 
-/-! ## §2  ONE LEVEL AT A TIME — the `gIn` twin of each `*_wellTyped` -/
+/-! ## §2  One level at a time — the `gIn` twin of each `*_wellTyped` -/
 
 /-- the P level touches `qb` (its controls, at level 0) and `qx` (everything else). -/
 theorem pLevelGate_gIn (P : Nat → Prop) (n qb st qx m : Nat)

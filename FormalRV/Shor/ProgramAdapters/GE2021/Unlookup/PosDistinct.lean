@@ -102,7 +102,7 @@ theorem shipped_layout_satisfies_segPos_inj :
     (2 : Nat) * 3 ≤ 9 ∧ (List.range 5).map (fun j => segPos 2 9 2 3 j) = [2, 4, 6, 11, 13] :=
   ⟨by norm_num, by decide⟩
 
-/-! ## §3. THE IDENTIFICATION — this really is the shipped unlookup's own position
+/-! ## §3. The identification — this really is the shipped unlookup's own position
 
 Without §3, §2 would be injectivity of a function that merely resembles the gadget's layout.  §3
 pins it by `rfl` against `MeasuredRelease.unlkPos`, which is itself `rfl`-anchored to the frozen

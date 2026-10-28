@@ -180,7 +180,7 @@ theorem MxLC_modAddBack (dim J P CB : Nat)
     hMid
     (Frames_applyNat_CX CB (3 * (J + 1) + 1) (flagW (J + 1)) (by omega) hflt)
 
-/-! ## §4 THE ARITHMETIC — the data map IS `modAddBackVal`
+/-! ## §4 The arithmetic — the data map is `modAddBackVal`
 
 `Gidney2025.prog` defines
 
@@ -343,7 +343,7 @@ theorem input_is_adder_input_F (J bv : Nat) :
         simp [this]
       · rfl
 
-/-! ## §7 THE ROW.
+/-! ## §7 The row.
 
 `specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
 SUPPORT fact, not an equality, and that is exactly what §3's ledger produces.  The rest is

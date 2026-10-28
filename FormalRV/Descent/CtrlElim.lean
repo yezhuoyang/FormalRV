@@ -58,7 +58,7 @@ open FormalRV.Framework (Gate update update_apply)
 open FormalRV.Arithmetic
 open FormalRV.Resource (width)
 
-/-! ## §1. Gate level: one control layer through ONE reused ancilla. -/
+/-! ## §1. Gate level: one control layer through one reused ancilla. -/
 
 /-- **Total quantum control with a SINGLE reused ancilla.**  Identical to
 `Descent.ctrlAnc` except that the ancilla counter is gone: every Toffoli in `g` borrows the
@@ -79,7 +79,7 @@ use it to commute the control past a `foldl`/`foldr`. -/
 
 @[simp] theorem ctrlAnc1_I (c anc : Nat) : ctrlAnc1 c anc .I = .I := rfl
 
-/-! ### Numeric validation BEFORE any proof (the repo's own standing rule).
+/-! ### Numeric validation before any proof (the repo's own standing rule).
 
 Two Toffolis in sequence, sharing ONE ancilla (wire 5).  If reuse were unsound the second
 block would see a dirty ancilla; the guards check every one of the 32 input assignments. -/
@@ -699,7 +699,7 @@ theorem ctrlOne_applyNat_ite (anc cw : GExpr) (b p : Circ)
     Circ.applyNat env p f = if f (cw.eval env) then Circ.applyNat env b f else f :=
   ctrlOne_applyNat anc cw b p h env hIc hIa hbd hcf hctf f hlt hw hav hops hanc
 
-/-! ## §5. A REUSABLE FRAME LEMMA: a `Circ` never touches a wire above its `toGate` width.
+/-! ## §5. A reusable frame lemma: a `Circ` never touches a wire above its `toGate` width.
 
 This is what makes control elimination COMPOSE: after one controlled subprogram has run, the
 shared ancilla must be `0` again for the next one, and that is exactly "the source program
@@ -872,7 +872,7 @@ def Circ.elimCtrl (sup : Nat → GExpr) : Nat → Circ → Option Circ
   | _, .cifPar v n c q b => if b.ctrlFree then some (.cifPar v n c q b) else none
   | _, c => some c
 
-/-! ### §6a. NUMERIC VALIDATION of the pass, on `shorProgram`'s exact shape. -/
+/-! ### §6a. Numeric validation of the pass, on `shorProgram`'s exact shape. -/
 
 /-- The QPE skeleton: a `prim`, a `forRange` whose body is `ctrl (var "j") <Toffoli chain>`,
 then two more `prim`s.  Wires 0..3 are the work register, wire 4 is the QPE control (`j` is
@@ -1282,7 +1282,7 @@ theorem R_ForRangeDown (anc : Nat) (env : VarEnv) (v : String) (hi : GExpr) {b b
       exact hg i hi2)
     hf
 
-/-! ### §7c. ASSEMBLY — one rule application per constructor. -/
+/-! ### §7c. Assembly — one rule application per constructor. -/
 
 /-- **THE WHOLE-PASS CORRECTNESS THEOREM.**  On the depth-1 fragment (every `ctrl` body is
 itself control-free — `shorProgram`'s shape after inlining), the eliminated program has
@@ -1397,7 +1397,7 @@ theorem elimCtrl_applyNat (sup : Nat → GExpr) (anc : Nat) :
         exact R_ForRangeDown anc env v hi (fun k hk => (hOK k hk).1)
           (fun k hk => ih b' hb _ (hOK k hk).2)
 
-/-! ### §7d. NON-VACUITY: the hypothesis bundle DISCHARGED on a concrete program.
+/-! ### §7d. Non-vacuity: the hypothesis bundle discharged on a concrete program.
 
 `#verify_clean` cannot see vacuity, and a `ctrl`-elimination theorem whose side conditions were
 jointly unsatisfiable would gate green.  So the whole of `ElimOK` is discharged here on

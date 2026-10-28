@@ -270,7 +270,7 @@ truncation is reachable, and where it is reached the sweep disagrees with the lo
 listing satisfies it at `d ≥ 1`.  The final `peakOf = peakSpec` is checked, not proved: what
 remains is the fold invariant alone. -/
 
-/-! ## §3c. `sortBy` IS A SORTED PERMUTATION — the two prerequisites §3b named.
+/-! ## §3c. `sortBy` is a sorted permutation — the two prerequisites §3b named.
 
 THESE ARE ABOUT THE REAL `sortBy`, the one `peakOf` calls.  `Spec.lean:541` records that its shape
 — a `foldl` over a DESCENDING accumulator, reversed — is forced by a stack overflow at 77 758 sweep
@@ -487,7 +487,7 @@ theorem release_duration_zero (P : SysParams) (env : String → Nat)
     opHoldNsAt P env (.releaseAncilla count) = 0 ∧
       ¬ (0 < opHoldNsAt P env (.releaseAncilla count)) := ⟨rfl, by simp [opHoldNsAt, opHoldNs]⟩
 
-/-! ### §3d'. THE REFUSAL — the sweep and the load DISAGREE on a degenerate window.
+/-! ### §3d'. The refusal — the sweep and the load disagree on a degenerate window.
 
 A witness, not a warning.  `peakOf` is what a `spec { peak_decoders: … }` line declares and
 `loadAt` is what a reader takes it to mean; here they are three units apart with the load `0`. -/
@@ -522,7 +522,7 @@ theorem degen3_peakOf : peakOf wDecode degen3 = 3 := by decide
 theorem peakOf_ne_peakSpec_on_degenerate :
     peakOf wDecode degen3 ≠ peakSpec wDecode degen3 := by decide
 
-/-! ## §3e. THE TIMING MODEL IS THE PARSED ONE — proved, on a real machine block.
+/-! ## §3e. The timing model is the parsed one — proved, on a real machine block.
 
 RENUMBERED FROM `§3c` — that number was taken by the sort lemmas above.  Two sections sharing one
 number in a file whose cross-references are by number is a citation that resolves to the wrong text.
@@ -596,7 +596,7 @@ theorem bank_windows_are_about_the_parsed_block :
     paramsOf bankBlock = some ⟨25, 50, 550, 250, 1000, 10000, 135000, 25⟩ := bank_params_parse
 
 
-/-! ## §5. THE **SPACE** DIMENSION — and it is the one that had no theorem.
+/-! ## §5. The space dimension — and it is the one that had no theorem.
 
 VERIFICATION HERE HAS TWO DIMENSIONS AND ONLY ONE OF THEM WAS PROVED.  `loadAt_le_peakSpec`
 gives TIME: the sweep bounds the instantaneous load at every instant.  SPACE — *two operations may

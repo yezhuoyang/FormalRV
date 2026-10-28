@@ -31,7 +31,7 @@ open FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §6 `gidneyFirst` — THE ROW -/
+/-! ## §6 `gidneyFirst` — the row -/
 
 
 
@@ -81,7 +81,7 @@ theorem wb5_hi (v k : Nat) (hk : 5 ≤ k) :
   have e4 : ¬ (k = 4) := by omega
   simp [writeBits, List.zipIdx, setAt, e0, e1, e2, e3, e4]
 
-/-! ### THE ROW -/
+/-! ### The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem gidneyFirst_correct (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim) :
@@ -183,7 +183,7 @@ theorem gidneyFirst_meets_its_spec (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤
   exact gidneyFirst_correct F c dim hdim
 
 
-/-! ## §7 the `gidneyInterior` pins — the parsed shapes and the PARAMETRIC lowering -/
+/-! ## §7 the `gidneyInterior` pins — the parsed shapes and the parametric lowering -/
 
 theorem gidneyInterior_binders : maGidneyInteriorReq.binders
     = [("x", some (SExpr.pow (.lit 2) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5))))] := rfl
@@ -300,7 +300,7 @@ theorem ma_vInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (eA (F+5)) (eB' (F+5)) h2
   exact ma_cxV_value (F+3) c' _ _ _ (3*I+2) (3*(I+1)+1) _ (eA (F+6)) (eB (F+6)) h3
 
-/-! ### §7b the four cells of `vInt`, BIT BY BIT -/
+/-! ### §7b the four cells of `vInt`, bit by bit -/
 
 theorem vIntNat_bit_A (I x : Nat) (hI : 1 ≤ I) :
     Nat.testBit (vIntNat I x) (3*I+2)
@@ -350,7 +350,7 @@ theorem vIntNat_bit_other (I x k : Nat) (hI : 1 ≤ I)
   simp only [vIntNat, testBit_cxNat, testBit_ccxNat, decide_eq_false e1, decide_eq_false e2,
              decide_eq_false e3, decide_eq_false eC, Bool.and_false, Bool.xor_false]
 
-/-! ### THE ROW -/
+/-! ### The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
@@ -493,7 +493,7 @@ theorem gidneyInterior_meets_its_spec (F : Nat) (c : Ctx) (dim I : Nat)
   simpa using gidneyInterior_correct F c dim I hIc hI1 hdim
 
 
-/-! ## §8 `gidneyLast` — the row whose body has a COMPILE-TIME BRANCH
+/-! ## §8 `gidneyLast` — the row whose body has a compile-time branch
 
 The gadget is `CCX(3*i, 3*i+1, 3*i+2)` followed by `if i ≠ 0: CX(3*(i-1)+2, 3*i+2)`, i.e.
 `Circ.ite (GPred.nonzero (GExpr.var "i")) …`.  `GPred.nonzero e` evaluates to `e.eval ≠ 0`, which
@@ -561,7 +561,7 @@ theorem ma_vLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (e3i (F+3)) (eQ (F+3)) (eA (F+3)) (hvx (F+3))
   exact ma_cxV_value (F+1) c' _ _ _ (3*(I-1)+2) (3*I+2) _ (eC (F+4)) (eA (F+4)) h1
 
-/-! ### the ONE cell of `vLast`, bit by bit -/
+/-! ### the one cell of `vLast`, bit by bit -/
 
 theorem vLastNat_bit_A (I x : Nat) (hI : 1 ≤ I) :
     Nat.testBit (vLastNat I x) (3*I+2)
@@ -600,7 +600,7 @@ theorem gidneyLast_lower (dim off J : Nat) :
                 (Com.embedU (BaseUCom.CCX (off+3*(J+1)) (off+(3*(J+1)+1)) (off+(3*(J+1)+2))))
                 (Com.embedU (BaseUCom.CNOT (off+(3*J+2)) (off+(3*(J+1)+2))))) := rfl
 
-/-! ### THE ROW -/
+/-! ### The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)

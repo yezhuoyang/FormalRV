@@ -36,7 +36,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1 THE CONTEXT — and it is the FIRST lane to need `arrs`
+/-! ## §1 The context — and it is the first lane to need `arrs`
 
 `Binding.ctxOf` builds `vars` only.  Lookup's `resource` READS THE TABLE, so its context must
 carry `arrs`, and it must carry the SAME padding function `LookupResource` proves its cost against

@@ -360,7 +360,7 @@ theorem groverProb_eq_aSeqR_sq {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
 Everything below was added by the re-run/refutation pass.  §8.1 closes a VERIFIED seam defect;
 §8.2 exercises the closed form's second component, which every §6 control leaves at zero. -/
 
-/-! ### §8.1  THE L2 CAST SEAM — a real gap, closed.
+/-! ### §8.1  The L2 cast seam — a real gap, closed.
 
 `L2_recurrence.lean:402` exports the base `((2 ^ n : ℕ) : ℝ)`, NOT `(2:ℝ) ^ n`.  Running §7's join
 against L2's actual base fails:

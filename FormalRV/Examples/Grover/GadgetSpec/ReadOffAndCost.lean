@@ -60,9 +60,9 @@ is the point — connecting to the shipped read-off is what "one semantics" mean
 -- `ᴴ` is SCOPED notation in `Matrix`, and this file does not open it above.  §12 only.
 open Matrix
 
-/-! #### §12.1 A computational-basis projector is HERMITIAN and IDEMPOTENT -/
+/-! #### §12.1 A computational-basis projector is Hermitian and idempotent -/
 
-/-! #### §12.2 Grover's `recProj` really IS a projector — the docstring's claim, compiled
+/-! #### §12.2 Grover's `recProj` really is a projector — the docstring's claim, compiled
 
 `Grover.lean` §3 says of `recProj`: *"A product of computational-basis projectors at DISTINCT
 wires, so it is itself a projector."*  That is PROSE.  Everything below is that sentence made into

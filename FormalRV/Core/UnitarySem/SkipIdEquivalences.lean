@@ -28,7 +28,7 @@ theorem uc_eval_Rz_eq (dim q : Nat) (θ : ℝ) :
 open Matrix Complex
 open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 
-/-! ## SKIP and ID equivalences -/
+/-! ## Skip and ID equivalences -/
 
 /-- σi (the explicit `!![1,0;0,1]` matrix) equals `Iₙ 2` (mathlib's identity). -/
 theorem σi_eq_Iₙ_two : σi = Iₙ 2 := by

@@ -16,7 +16,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.QParamSpec
 
-/-! ## §1 THE ARMS, NAMED — a `simp` set that stops at `Σ` -/
+/-! ## §1 The arms, named — a `simp` set that stops at `Σ` -/
 
 theorem evalF_add' (de : DefEnv) (c : Ctx) (a b : SExpr) :
     SExpr.evalF de 64 c (.add a b) = SExpr.evalF de 64 c a + SExpr.evalF de 64 c b := by
@@ -208,7 +208,7 @@ theorem toI_intCast (z : ℤ) : toI ((z : ℂ)) = z := by
 theorem toI_of_natCast_eq {z : ℂ} {m : ℕ} (h : z = ((m : ℕ) : ℂ)) : (m : ℤ) = toI z := by
   rw [h, toI_natCast]
 
-/-! ## §3 THE POPCOUNT — the one spec function every lane inlines
+/-! ## §3 The popcount — the one spec function every lane inlines
 
 BOTH DJ AND GROVER NEED IT, AND BOTH DESIGN-CORPUS FILES DECLARE IT AS A `define`
 (`popCountBelow` in `FormalRV/QParamSpec/QParam/primer.prog`, `zeroBits` in `FormalRV/QParamSpec/QParam/Grover.prog`).  Neither can

@@ -901,7 +901,7 @@ theorem lkSeg_spec_side_generic'_holds (d W sl ss : Nat) (tf : ℕ → ℂ) (tv 
   ⟨lkSeg_restWires_generic d W sl ss tf jy ju g,
    outVec_is_dataFold_generic d W sl ss tf tv jy ju g htf hW hju⟩
 
-/-! ### §4a THE CONTROLS — the generic proof REPROVES the two shipped `d = 2` facts -/
+/-! ### §4a The controls — the generic proof reproves the two shipped `d = 2` facts -/
 
 /-- **CONTROL 1 — `SegCohD2Run.outVec_is_cnot`, REPROVED FROM THE GENERIC MACHINERY.**
     and STRICTLY STRONGER: the shipped statement also assumes `jy < 4`; the generic derivation
@@ -966,7 +966,7 @@ theorem lkSeg_spec_side_generic'_has_a_nonconstant_model :
 #print axioms lkSeg_spec_side_generic'_has_a_nonconstant_model
 
 /-! ### §4c The single `CNOT` carries one term and not the other — the spec-side twin of
-`SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table`, by `decide` on the REAL basis
+`SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table`, by `decide` on the real basis
 assignments the `ensures` and the `assumes` write.
 
 Instance: `d = 1`, `W = 2`, `T = [1, 2]`, `y = 0`, `u = 1`; layout `addr = [0,1)`, `anc = [1,2)`,

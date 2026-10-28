@@ -95,7 +95,7 @@ the footprint fits. -/
 def admits (B : Board) (t : Trace) : Bool :=
   traceOK t && t.all (fun o => decide (0 < o.dur)) && decide ((footprint t).length ≤ B.qubits)
 
-/-! ## §3. THE ADVERSARIAL TESTS — every cheat, blocked. -/
+/-! ## §3. The adversarial tests — every cheat, blocked. -/
 
 /-- **TWO GATES, ONE QUBIT, SAME TIME — REJECTED.**  The property the owner named: the VM does not
 care what the operations are for, only that qubit 0 cannot be held twice at once. -/
@@ -137,7 +137,7 @@ theorem finite_qubits_bind :
 theorem vm_is_semantics_blind :
     traceOK [⟨[0], 0, 5⟩, ⟨[1], 0, 5⟩] = traceOK [⟨[42], 0, 5⟩, ⟨[99], 0, 5⟩] := by decide
 
-/-! ## §4. THE LIFTING — one body, any trip count.
+/-! ## §4. The lifting — one body, any trip count.
 
 The only reason this VM reaches RSA scale.  Trips are sequential, so cross-trip conflict is
 impossible; conflict-freedom of the loop reduces to conflict-freedom of one body. -/

@@ -51,7 +51,7 @@ open FormalRV.Descent.CtrlGadget
 
 set_option maxRecDepth 100000
 
-/-! # §1a  THE TWO COST HANDLES, both bound to the parse -/
+/-! # §1a  The two cost handles, both bound to the parse -/
 
 /-- **THE PARSE-BOUND COST HANDLE, control-FULL.**  `Circ.pevalAt` resolves the four gadget calls
 of the `shor` program against the parsed environment `shGadgets`, and `Circ.costSym`
@@ -176,7 +176,7 @@ theorem witnessPt_legal : witnessPt.legalAt 27 := by
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.witnessPt_legal
 
-/-! # §1c  THE WITNESS-POINT COST, and the same numbers about `Circ.cost?` -/
+/-! # §1c  The witness-point cost, and the same numbers about `Circ.cost?` -/
 
 /-- **THE COST OF THE PARSED PROGRAM AT THE WITNESS POINT.**  Every number below is produced by
 the kernel from `Shor.prog` itself. -/

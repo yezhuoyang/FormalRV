@@ -141,7 +141,7 @@ theorem measAND_branch1_basis {dim : Nat} (a b c : Nat)
   rw [hf, smul_smul]
   cases h : f a && f b <;> simp
 
-/-! ## The two measurement branches on finite superpositions (HEADLINE, vector level)
+/-! ## The two measurement branches on finite superpositions (headline, vector level)
 
     The computed family: `ψ = Σ_{i ∈ s} α_i |g i⟩` with `g i c = g i a ∧ g i b`
     on the support.  Both branches map `ψ` to `(√2/2) • ψ'`, where

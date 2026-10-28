@@ -26,7 +26,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CorpusShor
 open FormalRV.Arithmetic
 
-/-! # §17 THE PROGRAM ROW `groverProgram` — the release calculus over `grGadgets`.
+/-! # §17 The program row `groverProgram` — the release calculus over `grGadgets`.
 
 These `open`s are placed HERE, not in the file header, so the earlier parts are unaffected.
 -/
@@ -79,7 +79,7 @@ theorem groverIterate_defines_C :
           ⨾ Circ.call "groverDiffusion" [.var "n", .var "anc"] MapExpr.idM) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! ## §1 `KZ` from a KNOWN lowering, and `PZ` from a diagonal conjugation -/
+/-! ## §1 `KZ` from a known lowering, and `PZ` from a diagonal conjugation -/
 
 theorem kz_of_lower {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {c : Circ}
     {C₀ : BaseCom dim} (hl : c.toBaseCom aenv dim envL off = some C₀) (h : PZ dim q C₀) :
@@ -313,7 +313,7 @@ theorem kz_groverIterationsC_at30 {dim q : Nat} (n k s anc rec : Nat) (envL : Va
   kz_groverIterationsC (groverEnv n k s anc rec) envL 13 hq
     hn hanc hfit h (fun _ => rfl) (fun _ => rfl)
 
-/-! ## §9 ANTI-VACUITY — the loop really LOWERS at a live point, so `KZ` is not empty there. -/
+/-! ## §9 Anti-vacuity — the loop really lowers at a live point, so `KZ` is not empty there. -/
 
 theorem kz_iterations_lowering_exists :
     ∃ C : BaseCom 16,
@@ -322,7 +322,7 @@ theorem kz_iterations_lowering_exists :
           (Circ.call "groverIterate" [.var "n", .var "s", .var "anc"] MapExpr.idM))).toBaseCom
           [] 16 (groverEnv 4 1 3 4 8) 0 = some C := ⟨_, rfl⟩
 
-/-! ## §10 BONUS — the READOUT band and the WHOLE corpus program, at fuel 32 -/
+/-! ## §10 Bonus — the readout band and the whole corpus program, at fuel 32 -/
 
 theorem kz_recordBand_C {dim q : Nat} (env envL : VarEnv) (g : Nat) (nE recE : GExpr)
     (h : ∀ w : Nat, w < nE.eval env [] → q ≠ 0 + w)
@@ -523,7 +523,7 @@ theorem grProgC_zeroAt_below_records {dim : Nat} (n k s anc rec : Nat)
   · exact grProgC_zeroAt_inputs n k s anc rec hn hanc hrec hdimW q h C hC
   · exact grProgC_zeroAt_above_inputs n k s anc rec hn hanc hrec hdimW q (by omega) hq C hC
 
-/-! ## §14 THE ROW -/
+/-! ## §14 The row -/
 
 qparmspec_def grProgReq from "FormalRV/Examples/Grover/Grover.prog" for "groverProgram"
 

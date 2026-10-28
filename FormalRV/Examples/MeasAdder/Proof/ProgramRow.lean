@@ -13,7 +13,7 @@ program's mixture ledger, and `maG0` with its readings the basis the `assumes` w
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 
-/-! ## P12 ROW (c) — `measAdder`, the PROGRAM block -/
+/-! ## P12 row (c) — `measAdder`, the program block -/
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -59,7 +59,7 @@ theorem maProg_lower (dim J : Nat) :
   rw [maFwd_lower22 dim 0 J 0 [("n", J+2)], maCas_lower21 dim 0 J 0 [("n", J+2)],
     maRev_lower21 dim 0 J (3*(J+2)) [("n", J+2)]]
 
-/-! ### the measurement-free prefix at an ARBITRARY basis state -/
+/-! ### the measurement-free prefix at an arbitrary basis state -/
 
 theorem fpAct_fold : ∀ (m : Nat) (f : BasisFn),
     (List.range (m+1)).foldl (fun g k => fpAct k g) f = vFwd m f := by
@@ -134,7 +134,7 @@ theorem MxLC_maProg (dim J : Nat) (hdim : 4*(J+2) ≤ dim) :
 
 end FormalRV.Examples.MeasAdder
 
-/-! ## P13 ROW (c) — the writer half, and the row -/
+/-! ## P13 row (c) — the writer half, and the row -/
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -203,7 +203,7 @@ theorem maG0_high (N av bv w : Nat) (hw : 3*N ≤ w) : maG0 N av bv w = false :=
   rw [writeBits_stride_off 1 3 bv N _ w (fun j hj => by omega),
     writeBits_stride_off 0 3 av N _ w (fun j hj => by omega)]
 
-/-! ### THE ROW -/
+/-! ### The row -/
 
 set_option maxHeartbeats 4000000 in
 theorem measAdder_correct (F : Nat) (c : Ctx) (dim J : Nat)

@@ -40,8 +40,8 @@ open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
-/-! ## §0 THE HELPERS SHARED WITH `SegCohD2Run` — inlined so this file's import closure is
-just `LookupD1` plus `Core`, and does NOT drag in the `d = 2` lane.  (`bindPure` and
+/-! ## §0 The helpers shared with `SegCohD2Run` — inlined so this file's import closure is
+just `LookupD1` plus `Core`, and does not drag in the `d = 2` lane.  (`bindPure` and
 `toVec_sumBasis` live in `QParamSpec/QParamMeaning.lean`.) -/
 
 /-- `√2/2`, exactly as `f_to_vec_H_uc_eval` produces it. -/
@@ -399,7 +399,7 @@ theorem bodyCom_pure (n an ct ad : Nat) (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
           (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
   rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, hb]
 
-/-! ## §H THE BLOCK RUN — two equal-weight branches differing by an `X` on the record -/
+/-! ## §H The block run — two equal-weight branches differing by an `X` on the record -/
 
 theorem block_run (n an ct ad t1 t2 r : Nat)
     (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n) (hr : r < n)
@@ -528,7 +528,7 @@ theorem lkup_run (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
   simp only [branchSum_cons, branchSum_nil, flipBy_cons, flipBy_nil, add_zero,
     xConj_smul, xConj_pureV]
 
-/-! ## §J THE SPEC — the two writers, off the parse -/
+/-! ## §J The spec — the two writers, off the parse -/
 
 /-- the `assumes` and the `ensures` differ in TWO places — the pos value AND the ctl bit
     (`|0⟩` vs `|1⟩`, the program's leading `X(ctlW)`).  Both are parameters here. -/
@@ -718,7 +718,7 @@ theorem lookupResidual_holds : lookupResidual := by
 theorem lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6 lkupC :=
   lookup_row_of_residual lookupResidual_holds
 
-/-! ## §L CONTROLS — the row is NOT about a trivial channel
+/-! ## §L Controls — the row is not about a trivial channel
 
 `lookupResidual_holds` is an EQUATION that is proved, not a hypothesis, so it cannot be vacuous
 in the `unsatisfiable-hypothesis-passes-every-gate` sense.  The risk that remains is that the row

@@ -54,7 +54,7 @@ nothing there.  At `n = 2` `mcz` has no chain and no ancilla, so there is nothin
 -/
 
 
-/-! ## §21.0 AUDIT FINDINGS (read before reusing anything below)
+/-! ## §21.0 Audit findings (read before reusing anything below)
 
 **FINDING 1 -- `proj_comm_uncompute` IS CIRCULAR; §21.3 IS A RESTATEMENT, NOT PROGRESS.**
 The submission says `proj_comm_uncompute` "isolates the ONE remaining algebraic obligation".
@@ -269,8 +269,8 @@ theorem zeroAt_uncompute (d q : Nat) (A K : Square d) (hA : Aᴴ * A = 1)
     ZeroAt d q ((Aᴴ * K * A) * ρ * (Aᴴ * K * A)ᴴ) :=
   zeroAt_conj d q (Aᴴ * K * A) ρ (proj_comm_uncompute d q A K hA hc) h
 
-/-! ### §21.4 THE BAND BRIDGE -- §16's second, unlisted gap, closed in BOTH directions.
-NO SECOND RAIL: the band product is §3's own `recProj dim anc m 0`. -/
+/-! ### §21.4 The band bridge -- §16's second, unlisted gap, closed in both directions.
+no second rail: the band product is §3's own `recProj dim anc m 0`. -/
 
 /-- The all-zero band peels one wire. -/
 theorem recProj_zero_succ (dim anc m : Nat) :

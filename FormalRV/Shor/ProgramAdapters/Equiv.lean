@@ -39,7 +39,7 @@ open FormalRV.Framework FormalRV.Arithmetic
 def Represents (env : List (String × Nat)) (c : Circ) (g : Gate) : Prop :=
   ∀ f, Circ.applyNat env c f = Gate.applyNat g f
 
-/-! ## The language's state update IS the repo's `update` (definitional). -/
+/-! ## The language's state update is the repo's `update` (definitional). -/
 
 theorem setBit_eq_update (f : Nat → Bool) (q : Nat) (b : Bool) : setBit f q b = update f q b := rfl
 
@@ -185,7 +185,7 @@ theorem toGate_forRangeH (env) (v : String) (bodyOf : Nat → Circ)
       rw [← e2]
       exact ih2
 
-/-! ## SYNTACTIC equivalence: the AST translates to the repo's exact `Gate` term.
+/-! ## Syntactic equivalence: the AST translates to the repo's exact `Gate` term.
 
 `Circ.toGate` builds the accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is precisely how the
 repo's loop gadgets recurse (`aux 0 = I`, `aux (k+1) = seq (aux k) (cell k)`). For those gadgets the
@@ -327,7 +327,7 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
       simp only [noVar, Bool.and_eq_true] at h
       simp [nexpr_eval, ihlo h.1.1, ihhi h.1.2, ihst h.2]
 
-/-! ## Step 1 — the DESCENDING loop rule (`forRangeDown`).
+/-! ## Step 1 — the descending loop rule (`forRangeDown`).
 
 `toGate` of a `forRangeDown` folds LEFT over `(range n).reverse`, i.e. it builds
 `((I ; cell_{n-1}) ; cell_{n-2}) ; … ; cell_0` — exactly the repo's descending chain recursion
@@ -416,7 +416,7 @@ theorem majChainInv_toGate (env) (n q : Nat) :
     (fun _ => rfl) (fun _ _ => rfl)
     (by intro k; simp [cMajInvBody, Circ.toGate, nexpr_eval, cuccaro_MAJ_inv]) n
 
-/-! ## Step 3 — THE adder. -/
+/-! ## Step 3 — the adder. -/
 
 /-- AST `adder` at concrete parameters: `majChain ; umaChainRev`. -/
 def cAdder (n q : Nat) : Circ :=
@@ -428,7 +428,7 @@ theorem adder_toGate (env) (n q : Nat) :
   rw [cAdder, toGate_seq, majChain_toGate_env, umaChainRev_toGate]
   rfl
 
-/-! ## Step 4 — the constant reads, with a SYMBOLIC constant.
+/-! ## Step 4 — the constant reads, with a symbolic constant.
 
 Above `cAddModN` the constant is `(a·2^w) mod N`, i.e. it mentions the enclosing loop variable `w`,
 so `prepConst` / `prepMasked` must be stated for a `GExpr` constant, not a `Nat`. The only side
@@ -773,7 +773,7 @@ theorem modMulInPlaceG_toGate (env) (bits : Nat) (NE aE ainvE : GExpr)
         (by simp [noVar, hNb, hib]) (by simp [noVar, hNw, hiw])]
   rfl
 
-/-! ## Step 10 — CAPSTONE: the MCP-layout multiplier.
+/-! ## Step 10 — capstone: the MCP-layout multiplier.
 
 The AST places the in-place multiplier with `embed bits (…)`, whose `toGate` is `gateShift bits`;
 `gateShift` is the frozen language's own copy of the repo's `Gate.shift`, and the two agree. -/
@@ -809,7 +809,7 @@ theorem modMulMCP_toGate (bits N a ainv : Nat) :
       gateShift_eq_shift]
   rfl
 
-/-! ## Faithfulness anchors: the concrete `Circ`s above ARE the gadget-library expansion.
+/-! ## Faithfulness anchors: the concrete `Circ`s above are the gadget-library expansion.
 
 Each `cX` above was written by hand as "the `shorGadgets` body of `X` with its parameters
 substituted". These `decide`-checked examples pin that down at concrete instances, so the hand

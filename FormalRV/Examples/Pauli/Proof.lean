@@ -43,7 +43,7 @@ open FormalRV.QParamSpec.BasisRail
 qparmspec_def pauliReq from "FormalRV/Examples/Pauli/Pauli.prog" for "program"
 
 
-/-! ## §2 WHAT THE FILE SAYS — each `rfl` against the parse, so these state the FILE's content -/
+/-! ## §2 What the file says — each `rfl` against the parse, so these state the FILE's content -/
 
 theorem pauli_binders : pauliReq.binders = [("v", some (.lit 2))] := rfl
 

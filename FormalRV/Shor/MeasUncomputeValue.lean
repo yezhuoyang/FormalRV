@@ -104,7 +104,7 @@ theorem unaryQROM_anc_cleared (W : Nat) (T : Nat → Nat) (addrBase ancBase outB
           unaryQROM_anc_cleared W T addrBase ancBase outBase d (ancBase + d) base _ i
             (by omega)]
 
-/-! ## §4. THE SELECTION LEMMA: `unaryQROM` XORs exactly the addressed table
+/-! ## §4. The selection lemma: `unaryQROM` XORs exactly the addressed table
 row into the output word. -/
 
 /-- **THE `unaryQROM` SELECTION LEMMA.**  On a state whose AND-ancillas
@@ -308,7 +308,7 @@ def CleanLookupAddInput (w bits addrBase ancBase q_start : Nat) (T : Nat → Nat
   ∧ decodeReg (fun i => q_start + 2 * i + 1) bits f
       + T (decodeReg (fun i => addrBase + i) w f) < 2 ^ bits
 
-/-! ## §6. HEADLINE: the guarded spec HOLDS on the true regime (`W = 1`,
+/-! ## §6. Headline: the guarded spec holds on the true regime (`W = 1`,
 `outBase = q_start + 2`). -/
 
 /-- **HEADLINE — the guarded value-spec HOLDS.**  At the (unique, see §7)

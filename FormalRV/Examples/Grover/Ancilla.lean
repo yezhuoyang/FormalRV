@@ -421,7 +421,7 @@ theorem grover_zeroAt_above_inputs_covers_padding :
   exact ⟨grover_zeroAt_above_inputs 15 4 1 9 5 7 hW 4 (by omega) (by omega) C hC,
     grover_zeroAt_above_inputs 15 4 1 9 5 7 hW 9 (by omega) (by omega) C hC⟩
 
-/-! ## §7. ANTI-VACUITY CONTROLS — `grover_A`'s `∀ C, … = some C → …` is not met by refusal -/
+/-! ## §7. Anti-vacuity controls — `grover_A`'s `∀ C, … = some C → …` is not met by refusal -/
 
 /-- CONTROL 1.  At EVERY `W`-admitted point the lowering `grover_A` quantifies over EXISTS and
     does at least one operation — so the implication is discharged against a real `C`, never

@@ -443,7 +443,7 @@ theorem readsProb_recLoop_superOf_normSq (dim n rec s : Nat) (hnr : n ≤ rec)
   rw [mul_comm]
   rfl
 
-/-! ## §6. `recLoop` IS THE PROGRAM'S OWN RECORD BAND — not a circuit I invented -/
+/-! ## §6. `recLoop` is the program's own record band — not a circuit I invented -/
 
 theorem recLoop_eq_foldl (dim rec : Nat) : ∀ m : Nat,
     recLoop dim rec m

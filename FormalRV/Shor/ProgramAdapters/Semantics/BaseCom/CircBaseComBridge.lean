@@ -32,7 +32,7 @@ open FormalRV.Framework
 
 set_option autoImplicit false
 
-/-! ## §1. Controlled phase now lowers — and to the RIGHT operator
+/-! ## §1. Controlled phase now lowers — and to the right operator
 
 The emitted term is definitionally `FormalRV.Framework.BaseUCom.controlled_Rz` at the same
 arguments (`QPE/QPE.lean:50`), which is what connects this to the proved controlled-phase theory.
@@ -67,7 +67,7 @@ theorem cphase_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
 theorem z_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q : GExpr) :
     ((Circ.Z q).toBaseCom aenv dim env off).isSome = true := rfl
 
-/-! ### `cphaseC` — the CLASSICALLY-controlled phase
+/-! ### `cphaseC` — the classically-controlled phase
 
 Not to be confused with `cphase` above.  `Circ.cphase a b k = .ctrl a (.Rz b k)` is a COHERENT
 two-qubit gate; `Circ.cphaseC c b k = .cif c (.Rz b k)` (`GateLang.lean:206`) is a genuine
@@ -252,7 +252,7 @@ theorem toBaseCom_forRange_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (of
   rw [toBaseCom_forRange_foldl dim aenv env off v lo hi b cell hbody]
   rfl
 
-/-! ### §1c'. THE OTHER TWO LOOP FORMS, match-eliminated
+/-! ### §1c'. The other two loop forms, match-eliminated
 
 MIGRATED here from `CircBaseComGateFragment` when a second consumer appeared (`lowerReady_sound`
 below).  They belong beside `toBaseCom_forRange_foldl`: same job, same proof shape, and the survey that
@@ -389,7 +389,7 @@ theorem toBaseCom_forRange_isSome_of_body (dim : Nat) (aenv : ArrEnv) (env : Var
   intro k
   exact (Option.some_get (hbody k)).symm
 
-/-! ### The rule FIRES, and the H it carries is not erased
+/-! ### The rule fires, and the H it carries is not erased
 
 A loop rule for a rail nobody can instantiate proves nothing; and the whole reason this rail
 matters is that it keeps `H`.  Both are witnessed. -/
@@ -411,7 +411,7 @@ theorem toBaseCom_keeps_H (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (q : GExpr)
     (Circ.H q).toBaseCom aenv dim env 0
       = some (Com.embedU (BaseUCom.H (0 + q.eval env aenv))) := rfl
 
-/-! ## §1e. `lowerReady` — A **SOUND** TOTALITY GUARD, and the `ProgramSeam.lowers` supplier
+/-! ## §1e. `lowerReady` — a sound totality guard, and the `ProgramSeam.lowers` supplier
 
 §2 proves `comReady` unsound: it says `true` on `ctrl _ (H _)` while `toBaseCom` says `none`, and
 `toBaseCom!` turns that into `Com.cskip`.  A defect recorded as a theorem is better than a comment, but
@@ -600,7 +600,7 @@ theorem lowerReady_accepts_the_phase_layer :
     ∧ lowerReady (Circ.CZ (.lit 0) (.lit 1)) = true := by
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-/-! ## §1f. INLINING PRESERVES LOWERABILITY — the route to `lowers` for a real program
+/-! ## §1f. Inlining preserves lowerability — the route to `lowers` for a real program
 
 `lowerReady` rejects `Circ.call`, and every shipped GE2021 body reaches its leaves through calls.  So a
 consumer needs `lowerReady` of the INSTANTIATED program, and evaluating that on a large concrete term is
@@ -1020,7 +1020,7 @@ reordered, and it does not depend on `GPred`'s internals. -/
 theorem ctrl_of_loop_fails_lowerReadyUC (cq : GExpr) (v : String) (lo hi : GExpr) (b : Circ) :
     lowerReadyUC (Circ.ctrl cq (Circ.forRange v lo hi b)) = false := rfl
 
-/-! ### §1f''. THE LIVE SET, MEASURED — the hypothesis HOLDS where it has to
+/-! ### §1f''. The live set, measured — the hypothesis holds where it has to
 
 §1f' shows the hypothesis fails on the whole library.  So I computed the set actually reachable from
 `ge2021FullShor` (`GE2021Paper.lean:1083-1127`) by transitive closure over `gc "…"` / `Circ.call "…"`,
@@ -1063,7 +1063,7 @@ theorem ctrl_of_Rz_passes_lowerReadyUC (c q k : GExpr) :
 theorem ctrl_of_Z_passes_lowerReadyUC (c q : GExpr) :
     lowerReadyUC (Circ.ctrl c (Circ.Z q)) = true := rfl
 
-/-! ## §1g. `instantiate` PRESERVES `lowerReadyUC` — the usable half of §1f
+/-! ## §1g. `instantiate` preserves `lowerReadyUC` — the usable half of §1f
 
 §1f is stated for `Circ.expand1`, and `expand1` is **not** the function a consumer uses: it does not fold
 `ite`, so it diverges on the live recursive gadget (`unaryQROMSeg`).  `Circ.instantiate` is the one that

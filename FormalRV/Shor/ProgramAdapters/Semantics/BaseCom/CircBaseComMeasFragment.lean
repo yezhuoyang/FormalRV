@@ -76,7 +76,7 @@ theorem measFree_collapses {dim : Nat} (hd : 0 < dim) :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.measFree_collapses
 
-/-! ## §2. THE DECIDABLE MIRROR — so callers can DISCHARGE `measFree`, not just assume it -/
+/-! ## §2. The decidable mirror — so callers can discharge `measFree`, not just assume it -/
 
 /-- Boolean mirror of `measFree`. -/
 def measFreeB {dim : Nat} : BaseCom dim → Bool

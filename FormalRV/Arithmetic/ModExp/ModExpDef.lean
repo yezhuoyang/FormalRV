@@ -46,7 +46,7 @@ theorem our_modmult_family_uc_well_typed
       multBits hbits h_multBits_le h_multBits_pos)
 
 
-/-! ## Generic modexp oracle — parametric over ANY verified modmult.
+/-! ## Generic modexp oracle — parametric over any verified modmult.
 
     The point of the modularized design: ModExp does not care which modmult
     implementation (or how many ancilla qubits it uses). Given any per-constant

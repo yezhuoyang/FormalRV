@@ -76,7 +76,7 @@ def surgeryRounds (g : SurgeryGadget) : Nat := g.tau_s
 def surgeryTotalMeas (g : SurgeryGadget) : Nat :=
   surgeryMeasPerRound g * surgeryRounds g
 
-/-! ## Part B — the VERIFIED surface3 X̄ surgery, counted exactly -/
+/-! ## Part B — the verified surface3 X̄ surgery, counted exactly -/
 
 /-- The [[13,1,3]] logical-X̄ lattice surgery uses **28 physical qubits**
     (14 data+ancilla + 8 X-syndrome + 6 Z-syndrome ancillas). -/

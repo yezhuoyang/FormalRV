@@ -18,7 +18,7 @@ open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.VerifiedShor.Windowed
 
-/-! ## §4. Concrete windowed layout + the PROVEN forward gate.
+/-! ## §4. Concrete windowed layout + the proven forward gate.
 
     We pin the windowed circuit to a concrete ancilla layout so the
     proven apex

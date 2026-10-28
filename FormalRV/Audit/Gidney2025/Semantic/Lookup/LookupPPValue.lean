@@ -627,7 +627,7 @@ theorem notMem_strideWires (base st n w : Nat) (h : ∀ i, i < n → w ≠ base 
   obtain ⟨i, hi, he⟩ := hw
   exact h i (List.mem_range.mp hi) he.symm
 
-/-! ## §9.  THE ROW.
+/-! ## §9.  The row.
 
 `specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
 SUPPORT fact, not an equality, and §5 of `LookupPPRow` produces exactly that.  Everything else is

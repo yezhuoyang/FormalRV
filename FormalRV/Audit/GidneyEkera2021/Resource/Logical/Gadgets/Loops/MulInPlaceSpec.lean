@@ -25,7 +25,7 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-! ### §14e THE SPEC HALF — nine `define`s, and the Σ that reads a POPCOUNT
+/-! ### §14e The spec half — nine `define`s, and the Σ that reads a popcount
 
 `de := []` IS A TRUE CLAIM ABOUT `0`.  Every lookup below is `rfl` against `geDefs`, the real
 `DefEnv` the parser produced, and a `.prog` edit breaks the `rfl` rather than silently rebinding.

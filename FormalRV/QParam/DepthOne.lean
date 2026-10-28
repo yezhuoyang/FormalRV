@@ -220,7 +220,7 @@ theorem exE_circLayerDepth_ne_circDepth :
 
 end FormalRV.QParam.DepthOne
 
-/-! ## §6. **THE RIPPLE RULE** — a strict generalisation of `ExG.layerWidthsOf_serial`.
+/-! ## §6. The ripple rule — a strict generalisation of `ExG.layerWidthsOf_serial`.
 
 `ExG.layerWidthsOf_serial` requires ONE wire present in EVERY operation.  Real programs are not
 shaped like that: Grover's elaborate opens with an `H` band contributing pairwise-disjoint
@@ -231,7 +231,7 @@ then `CCX (j+1) (anc+j−1) (anc+j)`), a RIPPLE rather than a common wire.
 Lives here, not in an `Exercise` spec file: nothing below mentions Grover, and a general
 scheduling rule parked in a spec file is how the depth models fragmented in the first place. -/
 
-/-! # §A-§D. THE GENERAL RULE.  Nothing here mentions Grover. -/
+/-! # §A-§D. The general rule.  Nothing here mentions Grover. -/
 
 namespace FormalRV.Shor.Program.Layering.Serial
 
@@ -241,7 +241,7 @@ open FormalRV.Shor.Program.GateLang
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-/-! ## §A. Scheduler helpers — DUPLICATES of `FormalRV.QParam.ExG`; delete on integration. -/
+/-! ## §A. Scheduler helpers — duplicates of `FormalRV.QParam.ExG`; delete on integration. -/
 
 theorem getD_modify_cases (arr : Array Nat) (i q v : Nat) :
     (arr.modify i (fun _ => v)).getD q 0 = v

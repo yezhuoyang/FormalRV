@@ -96,7 +96,7 @@ theorem neg_one_eq_phaseC_pi : (-1 : ℂ) = phaseC Real.pi := by
   rw [phaseC_eq]
   simp
 
-/-! ## §3. The CCZ matrix and THE CCZ ROW. -/
+/-! ## §3. The CCZ matrix and the CCZ row. -/
 
 /-- **The CCZ diagonal**: `−1` exactly on the all-three-bits-set states. -/
 noncomputable def cczMat (n x y z : Nat) :

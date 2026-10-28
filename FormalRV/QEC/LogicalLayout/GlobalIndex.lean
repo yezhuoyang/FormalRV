@@ -226,7 +226,7 @@ theorem consecutive_wfStructural (blocks : List CodeBlock) :
     exact addrOf_inj blocks g g'
       (List.mem_range.mp hg) (List.mem_range.mp hg') h
 
-/-! ## §4. Segment algebra: block FARMS (`blocks 1024 of sc`).
+/-! ## §4. Segment algebra: block farms (`blocks 1024 of sc`).
 
 Layouts with replicated segments (`List.replicate n blk ++ rest`) get
 CLOSED-FORM indexing — division and modulo, no list walk — so a

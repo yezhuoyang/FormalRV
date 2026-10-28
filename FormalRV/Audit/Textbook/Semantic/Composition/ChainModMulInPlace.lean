@@ -262,7 +262,7 @@ theorem step_mmFull (dim : Nat) (C : BaseCom dim) (π : BasisFn → BasisFn)
     (fun p hp hw =>
       absurd ⟨Nat.zero_le _, mmCells_dim bits v' u' (3*bits + 3) (le_refl _) p hp⟩ hw)
 
-/-! ## §5  THE LINKS — each call from its callee's row -/
+/-! ## §5  The links — each call from its callee's row -/
 
 /-- a `modMulConst(bits, N, A)` call on the caller's cells, BY THE `modMulConst` ROW
     (`modMulConst_from_chain`): accumulator `v ↦ (v + A·u) mod N`, `u` band unchanged. -/
@@ -371,7 +371,7 @@ theorem swapAccMult_link (F : Nat) (cc : Ctx) (dim bits u v : Nat)
   exact basisOf_meets shDefs F cc3 (saW (.var "v") (.var "u")) rfl
     (by rw [hAc]; exact mmCells_consistent bits v u) (fun _ => false)
 
-/-! ## §6  THE ROW — `modMulInPlace` from the three callees' rows -/
+/-! ## §6  The row — `modMulInPlace` from the three callees' rows -/
 
 /-- **`modMulInPlace` FROM THE CHAIN.**  Same block as `modMulInPlace_correct`, the circuit
     written as the three lowered calls (`inPlaceCom`); the proof cites `modMulConst_from_chain`

@@ -58,7 +58,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Mcz
 
-/-! ############ LANE MATERIAL (kick lane) — reproduced so this compiles standalone ############ -/
+/-! ############ Lane material (kick lane) — reproduced so this compiles standalone ############ -/
 
 theorem basisAct_SKIP {dim : Nat} (hd : 0 < dim) :
     BasisAct dim (uc_eval (BaseUCom.SKIP : BaseUCom dim)) (fun _ => 1) id := by

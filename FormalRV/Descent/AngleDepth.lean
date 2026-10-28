@@ -56,7 +56,7 @@ theorem RAngleN.val_pos (r : RAngleN) : 0 < r.val := by
   have h2 : (0 : ℝ) < 2 ^ r.exp := by positivity
   exact div_pos hpi h2
 
-/-! ## §2. `RAngle` is EXACTLY the depth-3 truncation. -/
+/-! ## §2. `RAngle` is exactly the depth-3 truncation. -/
 
 /-- The embedding of the existing four-constructor alphabet. -/
 def ofRAngle : RAngle → RAngleN
@@ -497,7 +497,7 @@ theorem exact_iqft_expressible_but_not_at_depth_three (m : Nat) (hm : 3 ≤ m) :
   have := iqftRungAngles_magicDepth_ge m (by omega)
   omega
 
-/-! ## §6. Non-vacuity — concrete witnesses with an adjacent-band NEGATIVE CONTROL.
+/-! ## §6. Non-vacuity — concrete witnesses with an adjacent-band negative control.
 
 Per the repo's guard discipline: a band assertion is worthless without the negative control on the
 adjacent band.  `demoLow` sits at depth 3 (the last expressible rung) and `demoHigh` at depth 4

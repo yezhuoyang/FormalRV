@@ -95,7 +95,7 @@ theorem shor_requires_split : shShorReq.requires = SProp'.imp shAnt shCons := rf
 
 /- and the block's binder prefix is the artifact's own `∀ r < N` (`CorpusShorRow.sh_binders`). -/
 
-/-! # §3  GROUNDING — how the row's `Ctx` reads the seven program parameters
+/-! # §3  Grounding — how the row's `Ctx` reads the seven program parameters
 
 This is the SAME shape `shor_correct` already takes (`∀ z : ℂ, evalF … (c.withVar "r" z) … = …`);
 the `s` fields are new only because the `Order` clause opens a second binder. -/
@@ -459,7 +459,7 @@ These five pins are `rfl` against `shDefs`, so they are DRIFT DETECTORS: if the 
 recursion differently than analysed, they go red here rather than silently proving something about
 a hand-written twin.  They must land BEFORE any value lemma, for exactly that reason. -/
 
-/-! ### §1  THE FIVE `_lookup` PINS — write these FIRST; each is one `rfl` against `shDefs`,
+/-! ### §1  The five `_lookup` pins — write these first; each is one `rfl` against `shDefs`,
      and a failure here is the parser folding the recursion differently than analysed. -/
 
 theorem sh_cfDen_lookup : shDefs.find? (fun p => p.1 == "cfDen") = some ("cfDen",
@@ -502,7 +502,7 @@ theorem sh_ofPost_lookup : shDefs.find? (fun p => p.1 == "ofPost") = some ("ofPo
         [SExpr.add (SExpr.mul (.lit 2) (.var "m")) (.lit 2),
          .var "a", .var "N", .var "o", .var "m"] }) := rfl
 
-/-! ### §10a  THE VALUE CHAIN — each `define` as a ℕ value, over the PARSED body
+/-! ### §10a  The value chain — each `define` as a ℕ value, over the parsed body
 
 Shape copied from `sh_revBits_value` (`Proof.lean:4389`): `evalF_app_any` to unfold the parsed
 body at the pinned `_lookup`, then the `valN_*` eliminators to descend.  `modexpF` first — it is

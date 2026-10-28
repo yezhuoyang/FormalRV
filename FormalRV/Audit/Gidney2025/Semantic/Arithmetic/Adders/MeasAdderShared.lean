@@ -220,7 +220,7 @@ theorem g_maAdd_lower (dim off J CB : Nat) :
   exact maAdd_lower dim off J CB
 
 
-/-! ## §3 `gidneyAddNoCarry`, LOWERED — the first gadget MeasAdder does NOT have
+/-! ## §3 `gidneyAddNoCarry`, lowered — the first gadget MeasAdder does not have
 
 `Gidney2025.prog`'s carry-free adder is `gidneyForwardProp(n-1)`, `finalCxCascade(n)`, and a
 measured-uncompute loop whose cell is an `if`.  All four callees are SHARED with

@@ -37,7 +37,7 @@ theorem gidneyRot_denote_2 :
       = seqDenote _ (gateRots (gidney_adder 2)) :=
   gateRotSchedule_denote _ _ (by decide) (Nat.le_refl _)
 
-/-! ## §2. The carry-clean PATCHED adder (what `ModularAdder/Gidney` uses). -/
+/-! ## §2. The carry-clean patched adder (what `ModularAdder/Gidney` uses). -/
 
 /-- The patched (carry-clearing) adder as a rotation program. -/
 def gidneyPatchedRot (n : Nat) : RotProg :=

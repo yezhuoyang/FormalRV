@@ -396,11 +396,11 @@ ainv = 1, rec = 14`): `witnessEnv_satisfies_W1_through_W5` proves it clears ever
 `loopsLive`, `S_holds`, `A_holds`, `R_depth`) has content.
 -/
 
-/-! ### §3a. **THE NARROWED `W` IS STILL INHABITED** — the mandatory check after a precondition
-change.  `W` is a PRECONDITION, so narrowing it makes `lowers`, `loopsLive`, `S_holds`, `A_holds`
-and `R_depth_holds` EASIER.  A narrowing that emptied `W` would make all five vacuous and would be
+/-! ### §3a. The narrowed `W` is still inhabited — the mandatory check after a precondition
+change.  `W` is a precondition, so narrowing it makes `lowers`, `loopsLive`, `S_holds`, `A_holds`
+and `R_depth_holds` easier.  a narrowing that emptied `W` would make all five vacuous and would be
 the "fix by making the obligation unsatisfiable" the norm forbids.  It does not: the witness below
-is the repo's own Shor instance, and it is a NON-degenerate one (`Order 2 4 15`, order four). -/
+is the repo's own Shor instance, and it is a non-degenerate one (`Order 2 4 15`, order four). -/
 
 /-- **THE `W`-ADMITTED WITNESS**, at the repo's own modulus.  `a = 2, N = 15, ainv = 8` (so
     `2·8 = 16 ≡ 1`), `r = 4`, `m = 8` (`15² = 225 < 256 ≤ 450`), `bits = 5` (`2·15 = 30 ≤ 32`),

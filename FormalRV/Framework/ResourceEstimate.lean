@@ -163,7 +163,7 @@ example : physPerLogical { n := 1568, k := 1, d := 27, hx := [], hz := [] } = 15
 example : physPerLogical { n := 5278, k := 1480, d := 24, hx := [], hz := [] } = 4 := by
   decide
 
-/-! ## (5) A toy end-to-end instance (decide-checkable smoke test of §2). -/
+/-! ## (5) a toy end-to-end instance (decide-checkable smoke test of §2). -/
 
 /-- Toy hardware: 1 μs cycle. -/
 def toyHW : Hardware := { cycle_time_us_tenths := 10 }

@@ -25,7 +25,7 @@ open FormalRV.Framework (Gate)
 
 set_option autoImplicit false
 
-/-! ## §7. NUMERIC VALIDATION — before any claim.
+/-! ## §7. Numeric validation — before any claim.
 
 ### §7a. The two angle conventions, against `Float`.
 
@@ -55,7 +55,7 @@ guard above would pass for a compiler that emitted any fixed offset. -/
 #guard ([1,2,3,4].all (fun k => !(close (rotDiag k) (rzTarget k))
                               && !(close (rotDiag (k+2)) (rzTarget k))))
 
-/-! ### §7b. The symbolic rung IS `cpRungRots`.
+/-! ### §7b. The symbolic rung is `cpRungRots`.
 
 `cpRungSym` must instantiate to the object `denoteSeq_cpRungRots` is proved about; otherwise this
 module would be delegating to a theorem about a different rung. -/
@@ -83,7 +83,7 @@ denotation (the factors commute), different representative — and only one of t
          (fun r => FormalRV.PPM.Prog.sortedStrict r.axis)
 #guard !((cpRungRots 1 3 1).all (fun r => FormalRV.PPM.Prog.sortedStrict r.axis))
 
-/-! ### §7d. THE NEW LEAVES EMIT, and the refused arms refuse. -/
+/-! ### §7d. The new leaves emit, and the refused arms refuse. -/
 
 /-! `H` is three π/4 rotations — Clifford, no magic. -/
 #guard (circCensus (Circ.H (.lit 0)))
@@ -208,7 +208,7 @@ two different leaves. -/
 #guard Circ.runDistinct (.H wA) == []
 #guard Circ.runDistinct (.Rz wA (.lit 3)) == []
 
-/-! ### §7e. THE CONDITIONAL LOWERING IS REAL — and its skip branch is inert. -/
+/-! ### §7e. The conditional lowering is real — and its skip branch is inert. -/
 
 /-! `mz q` lowers to: measure `Z[q]` into PPM slot `p0`, EXPORT it as the program's record `c0`,
 then a frame-`X[q]` gated on `p0`.  No magic, no surgery for the correction — the free kind of
@@ -267,7 +267,7 @@ one depth-2 rung (3 `|T⟩` + 3 unpriced deep states), nine Clifford rotations f
 `rot := 1` for the one rung it cannot synthesise (`k = 2` under a control) — the same rotation this
 module's census reports as `deepRots = 3` (three Pauli rotations per rung).  Two independent walks
 over the same program, agreeing on WHICH rung is the expensive one. -/
-/-! ### §7g. THE POOL REALLY BOUNDS THE FOOTPRINT — and the monotone lowering really does not.
+/-! ### §7g. The pool really bounds the footprint — and the monotone lowering really does not.
 
 `demoIQFT3` has 21 rotations.  Monotone allocation walks the ancilla counter up past every one of
 them; pooled allocation stays inside its window.  Checked as an inequality on the MAXIMUM WIRE INDEX

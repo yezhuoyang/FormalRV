@@ -77,7 +77,7 @@ open FormalRV.Arithmetic (read_idx target_idx carry_idx adder_input_F gidney_rea
 open FormalRV.QParamSpec.Programs (measAdder)
 open Matrix
 
-/-! ## §0. THE FIXED DATA — environment, fuel, and the parameter reader
+/-! ## §0. The fixed data — environment, fuel, and the parameter reader
 
 Everything below is a function of these four constants, so the spec cannot silently be about a
 different elaboration than the one the guards measure. -/
@@ -160,7 +160,7 @@ noncomputable def lowerProg (dim : Nat) (env : VarEnv) : Option (BaseCom dim) :=
 theorem lowerProg_def (dim : Nat) (env : VarEnv) :
     lowerProg dim env = (elabAt genv [] elabFuel env measAdder).toBaseCom [] dim env 0 := rfl
 
-/-! ## §1. `W` — WELL-FORMEDNESS.  Highest priority: without it the claim is about another operator. -/
+/-! ## §1. `W` — well-formedness.  Highest priority: without it the claim is about another operator. -/
 
 /-! ### `W`: `2 ≤ n`, `3n ≤ dim` and `3n + n ≤ dim`.  ∀-parametric in `dim` and `env`.
 
@@ -430,7 +430,7 @@ def measAdder_S (dim : Nat) (env : VarEnv) (C : BaseCom dim) : Prop :=
         ∧ gidney_read_val (nOf env) g = a
         ∧ ∀ k, 3 * nOf env ≤ k → g k = f k
 
-/-! ## §3. `A` — ANCILLA CLEANLINESS.  Mandatory, never folded into `S`, and stated TWICE. -/
+/-! ## §3. `A` — ancilla cleanliness.  Mandatory, never folded into `S`, and stated twice. -/
 
 /-- **`A`: EVERY CARRY ANCILLA COMES BACK TO `|0⟩` — PER BRANCH *AND* ON AVERAGE.**
 
@@ -500,7 +500,7 @@ theorem measAdder_A2_gives_zero_born_probability {dim : Nat} (q : Nat) (ρ' : De
   show (Matrix.trace (proj q dim true * ρ' * (proj q dim true)ᴴ)).re = 0
   rw [h, Matrix.trace_zero, Complex.zero_re]
 
-/-! ## §4. `R` — RESOURCE.  An independent path: nothing below mentions a state or a matrix. -/
+/-! ## §4. `R` — resource.  An independent path: nothing below mentions a state or a matrix. -/
 
 /-- **`R` count: `n` Toffoli, `14n−6` Clifford, `n` measurement, `0` rotation, `7n` T — ∀ n ≥ 2.**
 
@@ -650,7 +650,7 @@ def measAdder_R_same_object : Prop :=
     Circ.costN? 0 env [] (elabProg env)
       = Circ.costN? 0 env [] (Circ.pevalAt genv [] [] rFuel measAdder)
 
-/-! ## §5. `N` — NON-VACUITY.  A state the gadget MOVES, and a named configuration where it is FALSE. -/
+/-! ## §5. `N` — non-vacuity.  a state the gadget moves, and a named configuration where it is false. -/
 
 /-- **`N` moves.**  At every `W`-admitted point, `1 + 1 = 2` moves target wire 1 from `0` to `1`.
 Attributable: the input bit is exhibited alongside the output bit, so this cannot be satisfied by a
@@ -1002,7 +1002,7 @@ theorem measAdder_n_one_is_degenerate :
                                    ⨾ Circ.X (.lit 2)))))))))) := by
   rfl
 
-/-! ## §6. THE RECORD — every line a field, every open obligation a named hypothesis
+/-! ## §6. The record — every line a field, every open obligation a named hypothesis
 
 `SPEC_NORM.md` rule 8: weakening is a spec change, never a proof detail.  The mechanism here is
 that the obligations are HYPOTHESES: `measAdderSpec` cannot be applied until each is proved, none
@@ -1136,7 +1136,7 @@ theorem measAdder_R_lines_are_one_circuit :
 
 end Consequences
 
-/-! ## §7. INSTANTIATION CHECKS — `#guard`, small scale, NEVER the claim
+/-! ## §7. Instantiation checks — `#guard`, small scale, never the claim
 
 `SPEC_NORM.md` rule 3.  These run the shipped evaluators (`Circ.instantiate`, `Circ.cost`,
 `circDepth`, `Circ.denote`) at concrete `n`; they are evidence that the ∀-statements above are not

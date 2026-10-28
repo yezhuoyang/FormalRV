@@ -191,7 +191,7 @@ private def ctlQubits : SysProg :=
 #guard (match magicSupplyFloorOf ctlProg ctlMachine with | .ok n => n | .error _ => 0) == 4000
 
 /-! ### Control (4) — the vanished walk.  Found on `Grover.sysprog`:
-makespan **0** with **31560** resolved ops and no `witness`, because `windows` skips a `forRange`
+makespan 0 with 31560 resolved ops and no `witness`, because `windows` skips a `forRange`
 whose trip count grounds to `0`.  Every `k_max` is then trivially true — a bound satisfied by a
 schedule that does not exist.
 
@@ -227,7 +227,7 @@ the control above would prove nothing. -/
 #guard magicSupplyFloorNs 4 2 2000 == 4000
 #guard magicSupplyFloorNs 5 2 2000 == 6000
 
-/-! ### POSITIVE: a satisfiable bound in each direction passes. -/
+/-! ### Positive: a satisfiable bound in each direction passes. -/
 #guard specBoundsOK ctlP litEnv ctlProg ctlMachine [("runtime_ns_max", 6000)] == true
 #guard specBoundsOK ctlP litEnv ctlProg ctlMachine [("runtime_ns_max", 999999)] == true
 #guard specBoundsOK ctlP litEnv ctlProg ctlMachine [("runtime_ns_min", 4000)] == true
@@ -259,7 +259,7 @@ column with no schedule-invariant floor is a fourth.  Each is `false`, never `tr
 #guard specBoundsOK ctlP litEnv ctlQubits ctlMachine [("peak_qubits_min", 1)] == false
 #guard specBoundsOK ctlP litEnv ctlQubits ctlMachine [("peak_decoders_min", 0)] == false
 
-/-! ### THE EXACT KEYS ARE UNTOUCHED — a listing declaring only them gets today's verdict.
+/-! ### The exact keys are untouched — a listing declaring only them gets today's verdict.
 
 THE REGRESSION THAT MATTERS: `specSpecOK` is not consulted by anything above, and the bound
 checker is `[]`-valued on a block containing no bound key.  So a corpus listing's verdict is the

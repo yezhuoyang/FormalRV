@@ -44,7 +44,7 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
 open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
-/-! ## §1 THE GENERAL CONTEXT — `segCtxGen` at `posStride = 1`, with the block's binders bound -/
+/-! ## §1 The general context — `segCtxGen` at `posStride = 1`, with the block's binders bound -/
 
 /-- the block's own `Ctx` at a general separated layout, `posStride = 1`. -/
 noncomputable abbrev gCtx (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)

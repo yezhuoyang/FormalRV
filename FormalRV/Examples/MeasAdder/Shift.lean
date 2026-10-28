@@ -35,7 +35,7 @@ theorem shiftMap_at (b : Nat) (F : (Nat → Bool) → (Nat → Bool)) (f : Nat �
     shiftMap b F f (i + b) = F (fun j => f (j + b)) i := by
   simp only [shiftMap, if_pos (by omega : b ≤ i + b), Nat.add_sub_cancel]
 
-/-! ## §2 IT IS FUNCTORIAL — and that is what makes a CHAIN transport
+/-! ## §2 It is functorial — and that is what makes a chain transport
 
 `vAll` and the carry-free chain are composites of a dozen cells.  §2 says the shift of the
 composite is the composite of the shifts, with NOTHING to discharge, so each cell transports on its
@@ -59,7 +59,7 @@ theorem shiftMap_comp (b : Nat) (F G : (Nat → Bool) → (Nat → Bool)) :
   · rw [shiftMap_below b _ f i (by omega), shiftMap_below b G _ i (by omega),
         shiftMap_below b F f i (by omega)]
 
-/-! ## §3 THE CELLS — a shifted wire pair IS the shifted cell
+/-! ## §3 The cells — a shifted wire pair is the shifted cell
 
 `cxA` and `relA` are the two primitives every MeasAdder data map is built from. -/
 
@@ -120,7 +120,7 @@ theorem Frames_shiftMap (b B : Nat) (F : (Nat → Bool) → (Nat → Bool)) (h :
   · rw [update_neq _ _ _ _ (by omega : i ≠ s), shiftMap_below b _ _ i (by omega),
         shiftMap_below b F g i (by omega), update_neq _ _ _ _ (by omega : i ≠ s)]
 
-/-! ## §V ANTI-VACUITY — the shift is not the identity, and `b = 0` is not the general case
+/-! ## §V Anti-vacuity — the shift is not the identity, and `b = 0` is not the general case
 
 `shiftMap` genuinely moves the band: `cxA 0 1` shifted by `2` writes wire `3`, not wire `1`.
 And §4's bounds really do move — a map framed at `B` is framed at `b + B` and NOT at `B`, so a

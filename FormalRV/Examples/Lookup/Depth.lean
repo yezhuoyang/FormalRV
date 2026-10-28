@@ -39,7 +39,7 @@ open FormalRV.QParam.DepthOne
 open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.GateLang
 
-/-! ## §1 THE MISSING RUNG — a Clifford that MEETS the frontier CARRIES it
+/-! ## §1 The missing rung — a Clifford that meets the frontier carries it
 
 `stepSched_ripple_cliff` (DepthOne.lean:438) proves a Clifford cannot HURT: it keeps `T` and keeps
 the frontier `p`.  What it cannot say is that a Clifford sharing an in-range wire with the frontier

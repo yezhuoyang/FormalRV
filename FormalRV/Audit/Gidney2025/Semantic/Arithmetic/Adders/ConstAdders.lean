@@ -242,7 +242,7 @@ theorem ncAll_eq_vAll_off_carry (J : Nat) (f : BasisFn) (q : Nat)
       ← vAll_eq_unitary_off_carry J f q hq]
 
 
-/-! ## §8b …AND OFF THE **IN-BAND** CARRIES ONLY — which is what a real flag needs
+/-! ## §8b …and off the in-band carries only — which is what a real flag needs
 
 §8's hypothesis excludes EVERY carry index, and that is stronger than the truth.  The two maps
 agree at every wire ABOVE the band as well, because both fix it: `Frm_vAll` for one and
@@ -275,7 +275,7 @@ theorem ncAll_eq_vAll_off_band (J : Nat) (f : BasisFn) (q : Nat)
     · exact hq m h
     · unfold carry_idx; omega
 
-/-! ## §9 A PURE GATE **AFTER** A MIXTURE — the one composition rule `MxLC` lacked
+/-! ## §9 A pure gate after a mixture — the one composition rule `MxLC` lacked
 
 `Corpus/MeasAdder` has `MxLC_pure_seq` (pure BEFORE a mixture) and `MxLC_seq'` (mixture before
 mixture).  A conjugation `prep ; adder ; prep` needs the third case: PURE AFTER.
@@ -362,7 +362,7 @@ theorem Frames_prepareConstRead (B : Nat) :
       exact Frames_comp B _ _ (ih c (by omega)) hstep
 
 
-/-! ## §11 `addConstNoCarry`'s MIXTURE LEDGER — the conjugation, composed
+/-! ## §11 `addConstNoCarry`'s mixture ledger — the conjugation, composed
 
 `g_addConstNoCarry_lower` (§2) puts the gadget at `prep ; (adder ; prep)`.  §7 gives the adder's
 ledger, §9 the pure-AFTER rule and §10 the `Frames` side condition, so the two conjugates go on

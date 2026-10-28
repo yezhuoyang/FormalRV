@@ -142,7 +142,7 @@ theorem ma_relV_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
     rw [show relNat w x = x by unfold relNat; rw [hb]; simp]
     exact hvx (F+1)
 
-/-! ### §12b THE **MEASURING** DRIVER — a released row is a per-wire SUPPORT claim
+/-! ### §12b The measuring driver — a released row is a per-wire support claim
 
 `BasisRail.specTriple_of_basis_relabel` DOES NOT REACH THIS ROW, and that is not a gap in the
 rail: it demands `c_eval C (pureOf …) = pureOf …`, i.e. a PURE output, and this gadget's output is
@@ -317,7 +317,7 @@ theorem gidneyMeasLastRev_lower (dim off J CB : Nat) :
                               (Com.embedU (BaseUCom.X (off+(3*(J+1)+2)))))))
                 Com.cskip)))) := rfl
 
-/-! ### §13e THE FIXUP IS INERT — borrowed, not re-derived
+/-! ### §13e The fixup is inert — borrowed, not re-derived
 
 `CZ(a,b)` parses to `Circ.ctrl a (Circ.Rz b (.lit 0))` (`Parser.lean:1281`), so the corpus's
 `X(3i+1); CZ(3i,3i+1); X(3i+1)` IS `MeasAdderState.maFix (3i) (3i+1)` — the same `Circ`, and

@@ -69,8 +69,8 @@ theorem toffoliMatrix_mul_toffoliMatrix :
 /-! ### G-T axioms: deferred to SQIR Coq proofs.
     Per CLAUDE.md: "intermediate Coq proofs are fine and will be cited from
     Lean as `axiom ... -- ref: SQIR/.../File.v#lemma_name`". These are the
-    G-T axiom catalogue entries from this file. Each closes ZERO sorries and
-    introduces ONE axiom whose statement is the byte-for-byte translation
+    G-T axiom catalogue entries from this file. Each closes zero sorries and
+    introduces one axiom whose statement is the byte-for-byte translation
     of the cited SQIR lemma. -/
 
 /-- `f_to_vec_CCX` from SQIR. Action of the 7-T Toffoli decomposition on a

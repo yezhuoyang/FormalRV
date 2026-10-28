@@ -260,7 +260,7 @@ theorem wide_provider_accepts (S : SurgeryProvider) (L : Layout) (d : IdxExpr) (
   rw [progMaxBatch_batchBlock]
   exact decide_eq_true h
 
-/-! ## §5. WHAT THE BATCH COSTS IN SPACE — the trade, not a free lunch. -/
+/-! ## §5. What the batch costs in space — the trade, not a free lunch. -/
 
 /-- **THE CORRIDOR SPANS THE UNION.**  Time is flat in the batch width; the routing corridor is
 not.  `L.corridor` is applied to every target's patches, so a wider batch demands a wider corridor —

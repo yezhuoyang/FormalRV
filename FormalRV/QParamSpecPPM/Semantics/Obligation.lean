@@ -190,7 +190,7 @@ theorem ppmSpecSat_of_denote_eq
   obtain ⟨C, hC, hspec⟩ := hSrc dim env hpre
   exact ⟨C, by rw [hAgree dim env]; exact hC, hspec⟩
 
-/-! ## §3b THE SAME TRANSPORT, AT **CHANNEL** EQUALITY — and it is the one that applies
+/-! ## §3b The same transport, at channel equality — and it is the one that applies
 
 **`ppmSpecSat_of_denote_eq` DEMANDS `ppmDenote … = src.toBaseCom …`, AND THAT IS FALSE OF EVERY
 UNIT IN THIS CORPUS — INCLUDING THE ONES IT WAS WRITTEN FOR.**  The compiler does not emit the

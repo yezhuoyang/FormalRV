@@ -390,7 +390,7 @@ theorem sched_dwFwd : ∀ m : Nat,
       refine ⟨by omega, g2, ?_⟩
       rw [g3, hd]; omega
 
-/-! ### The final CX cascade — `n` operations, ZERO layers -/
+/-! ### The final CX cascade — `n` operations, zero layers -/
 
 theorem sched_dwCas (st0 : Sched) (hb : SBnd st0) (B : Nat) (hBd : B + 1 ≤ st0.depth) :
     ∀ m : Nat, (∀ k, k < m → st0.ready (3*k) ≤ B ∧ st0.ready (3*k+1) ≤ B) →
@@ -557,7 +557,7 @@ theorem sched_dwAll (cb j : Nat) (hsep : RecSep cb (j+1)) :
   rw [hunf, hF]
   omega
 
-/-! ## §D4. THE SUPPORT LEDGER — the shipped walk EMITS exactly `dwAll`
+/-! ## §D4. The support ledger — the shipped walk emits exactly `dwAll`
 
 The §R7/§R9 skeleton of `MeasAdderResource.lean`, refined from a LENGTH to the wire supports
 themselves: one lemma per gadget, at the SAME fuel budgets, composed by the same three loop rules.

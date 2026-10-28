@@ -466,7 +466,7 @@ theorem measAdder_peval_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
   simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   try omega
 
-/-! ## §R4. `hR` AND `hRsame` -/
+/-! ## §R4. `hR` and `hRsame` -/
 
 /-- **DISCHARGED — `measAdderSpec`'s `hR`.**  The symbolic cost of the loops-symbolic object
     EXISTS and is `{ t := 7n, toff := n, cliff := 14n−6, rot := 0, meas := n }` at every `n ≥ 2`.
@@ -1148,8 +1148,8 @@ theorem SupLen_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (fun m => by show c0 + (m + 1) * c = c0 + m * c + c; rw [Nat.succ_mul, Nat.add_assoc])
     m h0 (fun k _ => hs k)
 
-/-! ### The per-gadget operation ledger — one lemma per gadget, at the SAME fuel budgets as §R2/§R7,
-and at ABSTRACT offset and dependency set, exactly as the `_elab_sups` column. -/
+/-! ### The per-gadget operation ledger — one lemma per gadget, at the same fuel budgets as §R2/§R7,
+and at abstract offset and dependency set, exactly as the `_elab_sups` column. -/
 
 theorem gidneyFirst_elab_len {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (args : List GExpr)
     (m : MapExpr) (hm : m.isId = true) (off : Nat) (deps : List Nat) :

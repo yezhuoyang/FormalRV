@@ -148,7 +148,7 @@ theorem lookU_w (dim Wv wv tOffv : Nat) :
     (geCtxU dim Wv wv tOffv).lookupVar "w" = ((wv : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, geCtxU_vars]
 
-/-! ### §19b THE `Ctx`-GENERAL VALUE LEMMAS — §12's two, and the four the halves reach -/
+/-! ### §19b The `Ctx`-general value lemmas — §12's two, and the four the halves reach -/
 
 theorem halfLo_lookup :
     geDefs.find? (fun p => p.1 == "halfLo")
@@ -583,7 +583,7 @@ theorem ge2021UnlookPhaseup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
       FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
     all_goals (and_intros <;> first | trivial | ring)
 
-/-! ### §19d THE COMPOSITION — five calls, right-nested -/
+/-! ### §19d The composition — five calls, right-nested -/
 
 abbrev unlookBody (W PB PS SL SS WW AB PL PH TO CB : GExpr) : Circ :=
   Circ.seq
@@ -1181,7 +1181,7 @@ theorem measLookupAdd_value (F : Nat) (c : Ctx) (WE WWE : SExpr) (wv Wv : Nat)
     (measQROM_value_gen (F + 2) c1 _ wv (lw (F + 2)))
     (measUnlookup_value F c1 _ _ Wv wv lWW lw)
 
-/-! ### §20c THE CIRCUIT — three calls, right-nested -/
+/-! ### §20c The circuit — three calls, right-nested -/
 
 abbrev laRunwayBody (WE WWE BITS GS PL AB NB PLo PHi RB OB CT TO CB : GExpr) : Circ :=
   Circ.seq
@@ -1768,7 +1768,7 @@ theorem modExpCliffN_as_two_passes (weV wmV Wv b g p nm nwm tsz : Nat) (tT : Nat
   refine Finset.sum_congr rfl (fun m _ => ?_)
   simp [mulRwCliffN, mulAddCliffN, Finset.sum_range_succ]
 
-/-! ### §23e THE SPEC HALF — three `define`s, and the three-level `Σ` -/
+/-! ### §23e The spec half — three `define`s, and the three-level `Σ` -/
 
 theorem measLaChain_lookup :
     geDefs.find? (fun q => q.1 == "measLaChain")

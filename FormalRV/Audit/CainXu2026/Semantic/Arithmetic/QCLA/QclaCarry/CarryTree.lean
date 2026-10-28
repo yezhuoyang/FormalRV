@@ -30,7 +30,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
 
-/-! ## §17 THE P INVERSE — the ancilla comes back to `|0⟩`
+/-! ## §17 The P inverse — the ancilla comes back to `|0⟩`
 
 ⭐⭐ **NOTHING IS RE-COMPUTED HERE.**  `qclaPRoundsInv` runs the SAME levels as `qclaPRounds`, in
 the opposite order, and each level is an INVOLUTION — so the composite is the identity on `qx` by
@@ -198,7 +198,7 @@ theorem applyNat_carryGate (n lg qb st qz qx : Nat) (f : BasisFn) :
             (Gate.applyNat (ascGate (gLevelGate n qb st qz qx) lg)
               (Gate.applyNat (ascGate (pLevelGate n qb st qx) (lg - 1)) f))) := rfl
 
-/-! ## §20 THE COMPOSITE'S ACTION — the four stages, chained
+/-! ## §20 The composite's action — the four stages, chained
 
 NOTHING NEW IS PROVED HERE.  Every band fact comes from §7/§14/§16 and every "this stage
 left that band alone" from the corresponding `_off`.  What the section supplies is the ORDER and
@@ -215,7 +215,7 @@ theorem pInvTree_off (n qb st qx lg : Nat) (w : Nat)
       | succ j => exact pLevelGate_off n qb st qx j h w (fun m hm => hw j m hm))
     lg Gate.I (fun _ => rfl) f
 
-/-! ## §21 THE ENCODING — from three band facts to ONE function equality
+/-! ## §21 The encoding — from three band facts to one function equality
 
 §20 says what the circuit does ON the three bands.  `specTriple` wants an equality of `BasisFn`s,
 i.e. at EVERY wire — so the missing half is that OFF the targets nothing moves, on either side.
@@ -251,7 +251,7 @@ theorem qz_target_fits (n : Nat) :
     rw [Nat.mul_comm]; exact Nat.div_mul_le_self n (2 ^ (e + 1))
   omega
 
-/-! ## §22 WELL-TYPEDNESS — six conditions per `CCX`, three level families
+/-! ## §22 Well-typedness — six conditions per `CCX`, three level families
 
 `Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has to
 supply all six for every cell of every level.  The distinctness of the two CONTROLS is the one a
@@ -548,7 +548,7 @@ theorem cLevelGate_involutive (n qb st qz qx : Nat) (hst : 0 < st)
             = qz + 2 ^ (t + 1) * (2 * (1 + j) + 1) from by rw [hpow]; ring]
         exact hqxz _ hxfit _ hzfit
 
-/-! ## §26 `qclaCarryInv` UNDOES `qclaCarry`
+/-! ## §26 `qclaCarryInv` undoes `qclaCarry`
 
     qclaCarry     P  ; G  ; C  ; P⁻¹
     qclaCarryInv  P  ; C⁻¹; G⁻¹; P⁻¹

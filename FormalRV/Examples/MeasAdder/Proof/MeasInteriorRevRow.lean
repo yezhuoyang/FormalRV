@@ -313,7 +313,7 @@ theorem rd_rel_carry (dim Q0 Q1 A CB : Nat) (lam : ℝ)
     (FormalRV.QParamSpec.BasisZeroAt.zeroAt_embedU_fresh dim CB (BaseUCom.H A)
       (Ne.symm hACB) ρ hρ)
 
-/-! ### §14e the ensures band, as a SUPPORT obligation -/
+/-! ### §14e the ensures band, as a support obligation -/
 
 /-- the `ketE` counterpart of `satisfiesWriter_ketConst_of_support` — a `|e⟩` band supports as soon
     as every one of its cells does.  `writer_proj_support` states this only at `pureOf`, and the
