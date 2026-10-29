@@ -32,7 +32,7 @@ import FormalRV.Audit.Textbook.Semantic.Composition.ChainModMulMCP
 -- THE SEVENTH LINK: `shor` re-fed from the CHAINED `modMulMCP` row (the bridge `mcpGateAction_from_chain` replaces the arithmetic-layer `modmult_MCP_gate_apply_encode` in the modexp induction; carries `N ≠ 2^j` to the top)
 import FormalRV.Audit.Textbook.Semantic.Composition.ChainShor
 -- THE EIGHTH LINK: the parsed `outcomes` column (`specOutcomesOf shShorReq`) with EVERY hypothesis discharged — `hbound`/`hw`/`hterm` of `vanillaShor_outcomes_closed` were never closed before — and the modexp underneath is the CHAINED `modMulMCP` row (carries `N ≠ 2^j`; fuel `bits+2 ≤ Fs`, `2m+7 ≤ Fs`)
-import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.ChainOutcomes
+import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesRow
 
 /-!
 # Textbook Shor semantic audit: module overview
