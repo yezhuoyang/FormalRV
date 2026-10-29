@@ -503,7 +503,7 @@ structure QecSource where
 /-- **THE PARSE.**
 
 `QecSource.file.decl` grounds the family counts at the FIRST witness point, because
-`BlockFamily.count` is a `Nat` (`Layout.lean:58`).  Every check above ran against `QecSource.fams`
+`BlockFamily.count` is a `Nat` (`BlockFamily` in `FormalRV/QParamQEC/Layout.lean`).  Every check above ran against `QecSource.fams`
 at EVERY point; the `QecFile` projection is honest only at the first.  A file with no `params` has
 literal counts, so there the projection is exact. -/
 def parseQecSource (src : String) : Except String QecSource :=
@@ -517,7 +517,7 @@ def parseQecSource (src : String) : Except String QecSource :=
     if S.types.isEmpty then
       .error "no `codes:` section — a .qec file must declare its code types"
     -- A FILE WITH NO `program` BLOCK IS A **LIBRARY**, legal exactly when it defines gadgets.
-    -- This is `QParamPPM/File.lean:404`'s rule, and it is the same rule because it is about the
+    -- This is `FormalRV/QParamPPM/File.lean`'s rule, and it is the same rule because it is about the
     -- same four files: `primer`, `cuccaro`, `gidney` and `modmult` have no top-level program in
     -- either language — they exist to be CALLED.  A `.qppm` library that could not compile to a
     -- `.qec` library would make the two languages disagree about what a file IS.

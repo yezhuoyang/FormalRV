@@ -46,7 +46,7 @@ structure RAngleN where
   deriving Repr, DecidableEq
 
 /-- The real value of a depth-parametric angle, in the same full-angle Litinski convention as
-`RAngle.val` (`PauliRotation/Semantics/Core.lean:33`). -/
+`RAngle.val` (`FormalRV/PauliRotation/Semantics/Core.lean`). -/
 noncomputable def RAngleN.val (r : RAngleN) : ℝ := Real.pi / 2 ^ r.exp
 
 theorem RAngleN.val_def (r : RAngleN) : r.val = Real.pi / 2 ^ r.exp := rfl
@@ -111,7 +111,7 @@ theorem toRAngle?_val {r : RAngleN} {a : RAngle} (h : toRAngle? r = some a) : a.
 
 /-- **THE TRUNCATION THEOREM.**  A depth-parametric angle is denotable by the EXISTING
 four-constructor IR **iff its depth is at most 3**.  This is `Prims.RAngle_representable_iff`
-(`Descent/Prims.lean:811`) read at the new type; the obstruction is REUSED, not reproved. -/
+(`RAngle_representable_iff` in `FormalRV/Descent/Prims.lean`) read at the new type; the obstruction is REUSED, not reproved. -/
 theorem RAngleN_representable_iff (r : RAngleN) :
     (∃ a : RAngle, a.val = r.val) ↔ r.exp ≤ 3 := by
   simpa [RAngleN.val] using FormalRV.Descent.Prims.RAngle_representable_iff r.exp
@@ -129,7 +129,7 @@ theorem exists_RAngleN_not_RAngle : ∃ r : RAngleN, (0 < r.val) ∧ ∀ a : RAn
 
 /-! ## §3. Rotations over the extended alphabet.
 
-`RotN` mirrors `Rot` (`PauliRotation/Syntax.lean:59`) field for field, changing only the angle
+`RotN` mirrors `Rot` (`FormalRV/PauliRotation/Syntax.lean`) field for field, changing only the angle
 type.  `Rot.wf` and `Rot.width` never inspect the angle (`Syntax.lean:97,115`), so the
 well-formedness and width readouts transfer unchanged — proved in §4. -/
 
@@ -146,14 +146,14 @@ abbrev RotNLayer := List RotN
 /-- An extended rotation program: a sequence of parallel layers. -/
 abbrev RotNProg := List RotNLayer
 
-/-- The signed real angle — the exact analogue of `Rot.theta` (`Semantics/Core.lean:40`). -/
+/-- The signed real angle — the exact analogue of `Rot.theta` (`FormalRV/PauliRotation/Semantics/Core.lean`). -/
 noncomputable def RotN.theta (r : RotN) : ℝ :=
   if r.neg then -r.angle.val else r.angle.val
 
-/-- Well-formedness, verbatim from `Rot.wf` (`Syntax.lean:97`) — angle-blind. -/
+/-- Well-formedness, verbatim from `Rot.wf` (`FormalRV/PauliRotation/Syntax.lean`) — angle-blind. -/
 def RotN.wf (r : RotN) : Bool := sortedStrict r.axis && !r.axis.isEmpty
 
-/-- Quantum width, verbatim from `Rot.width` (`Syntax.lean:115`) — angle-blind. -/
+/-- Quantum width, verbatim from `Rot.width` (`FormalRV/PauliRotation/Syntax.lean`) — angle-blind. -/
 def RotN.width (r : RotN) : Nat := r.axis.width
 
 /-- The embedding of an existing rotation. -/
@@ -432,7 +432,7 @@ theorem toRots?_axis {rs : List RotN} {out : List Rot} (h : toRots? rs = some ou
 
 /-! ## §5. The QFT rungs — expressible upstairs, provably not downstairs.
 
-`Prims.lean:835-842` fixes the convention: an inverse-QFT ladder rung at distance `d` needs the
+§3.2 of `FormalRV/Descent/Prims.lean` fixes the convention: an inverse-QFT ladder rung at distance `d` needs the
 discrete angle `π / 2 ^ (d+2)`. -/
 
 /-- **The inverse-QFT ladder rung at distance `d`**, as a depth-parametric angle. -/
@@ -450,12 +450,12 @@ theorem rungAngle_expressible (d : Nat) : ∃ r : RAngleN, r.val = Real.pi / 2 ^
   ⟨rungAngle d, rfl⟩
 
 /-- The four-angle side of the same rung, REUSED from `Prims.QFTinv_rung_representable_iff`
-(`Descent/Prims.lean:855`). -/
+(`QFTinv_rung_representable_iff` in `FormalRV/Descent/Prims.lean`). -/
 theorem rungAngle_RAngle_representable_iff (d : Nat) :
     (∃ a : RAngle, a.val = (rungAngle d).val) ↔ d ≤ 1 := by
   simpa [rungAngle_val] using FormalRV.Descent.Prims.QFTinv_rung_representable_iff d
 
-/-- The negative form, REUSED from `Prims.QFTinv_rung_not_representable` (`Prims.lean:860`).
+/-- The negative form, REUSED from `Prims.QFTinv_rung_not_representable` (`FormalRV/Descent/Prims.lean`).
 SINGLE-angle statement — see Scope in the module docstring. -/
 theorem rungAngle_not_RAngle (d : Nat) (hd : 2 ≤ d) (a : RAngle) : a.val ≠ (rungAngle d).val := by
   rw [rungAngle_val]

@@ -18,7 +18,7 @@ open FormalRV.PPM.Prog FormalRV.QParamQEC.Parser
 
 /-! ## §1. A symbolic address — `family[E][E]`.
 
-`Addr` (`Layout.lean:77`) has `Nat` block and logical indices, so it cannot name `P[i][0]` inside a
+`Addr` (`FormalRV/QParamQEC/Layout.lean`) has `Nat` block and logical indices, so it cannot name `P[i][0]` inside a
 loop.  `AddrE` is its symbolic image; `evalAddrE` grounds it at a parameter point, which is where
 `addrOK` is checked. -/
 
@@ -345,7 +345,7 @@ def declAt (fs : List FamilyE) (env : String → Nat) (aenv : IdxExpr.IdxArrEnv)
 
 /-- `.add`, with literal folding — so a patch offset over literal counts stays a `.lit`.
 
-NOT AN OPTIMISATION.  `Render.addrOf` (`Render.lean:150-160`) reads a patch expression back only
+NOT AN OPTIMISATION.  `Render.addrOf` (`FormalRV/QParamQEC/Render.lean`) reads a patch expression back only
 in the shapes `.lit n`, `.add (.lit off) b` and `.add b (.lit off)`; an unfolded
 `.add (.add (.lit 0) (.lit 2)) b` prints `?patch(…)`, which no reader accepts. -/
 def addE : IdxExpr → IdxExpr → IdxExpr
@@ -502,7 +502,7 @@ def targetAt (bs : RegBases) (fac : List (PKind × AddrE)) : LTarget := fac.map 
 /-- **ONE FACTOR, WITH ITS OWN AXIS.**
 
 `commonAxisE` (§1) IS NOT USED HERE, AND ITS DOCSTRING IS WRONG.  `LFactor` carries `kind` PER
-FACTOR (`Kernel/Syntax.lean:142-146`) precisely because Cain–Xu's instruction set is mixed — every
+FACTOR (`LFactor` in `FormalRV/QEC/Kernel/Syntax.lean`) precisely because Cain–Xu's instruction set is mixed — every
 PPM there is `Z̄_i P̄` with `P̄` an arbitrary logical Pauli on another block (main.tex:444) — and
 `Lower.lean:22-24` measures 873 of 5,485 measurements vanishing from the corpus because
 `commonAxis` refuses them, *leaving no line at all*.  A single-axis gate here would rebuild exactly

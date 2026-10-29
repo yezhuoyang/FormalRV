@@ -189,7 +189,7 @@ calls only to earlier `define`s. No fuel, no termination checker.
 **A `define` can silently mis-transcribe.** One wrong bit yields a spec that is self-consistent,
 readable and **false** — precisely because it is Lean-independent. Each `define` owes a one-off
 agreement proof against the function it replaces, which is then deleted (the `dj_is_unchanged`
-pattern, `Programs.lean:27`).
+pattern, `FormalRV/QParamSpec/Programs.lean`).
 
 ## §6 STATE ASSERTIONS — layered, so `⊗` is sound
 

@@ -46,7 +46,7 @@ let starts_with p s =
     lines, the remaining eight are the `# holds` line, in its own order.
     `d` IS DELIBERATELY ABSENT — it comes from the `code` line and already does
     (`rules2.ml` reads `code.Code.d`); declaring it twice is the drift
-    `FormalRV/System/Machine.lean:403` (`ge2021_distance_matches_code`) exists to
+    `FormalRV/System/Machine.lean` (`ge2021_distance_matches_code`) exists to
     forbid. *)
 (** THE SUPPLY HALF of the machine -- what the hardware HAS, as opposed to how long
     its operations take.  These reach the `machine { … }` block and nothing else: the R2

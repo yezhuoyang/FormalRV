@@ -105,7 +105,7 @@ structure GadgetSpec where
   R_holds : ∃ ce : CostExpr,
     Circ.costSym (Circ.pevalAt genv aenv rknown rfuel prog) = some ce ∧ R_count ce
   /-- **DEPTH IS A PARALLELISM CLAIM** and gets its own field, because where depth is below the
-      gate count the wire-disjointness argument IS the obligation.  `ExG_NestedShape.lean:1181` and
+      gate count the wire-disjointness argument IS the obligation.  `nested_R_depth` in `FormalRV/QParam/ExG_NestedShape.lean` and
       `ExI_Adder`'s two-sided layering model are the shapes to reuse; "none claimed" is `True`. -/
   R_depth : Prop
   R_depth_holds : R_depth

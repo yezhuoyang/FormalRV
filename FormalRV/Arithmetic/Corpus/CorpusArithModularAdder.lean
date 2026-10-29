@@ -62,7 +62,7 @@ theorem maCtrlModAddConstReq_present :
 
 /-! ## §2 The two read-register preparations — both uniform, so both are `ascGate`
 
-`prepareConstRead` and `prepareMaskedConstRead` (`ModularAdder/Gidney/Def.lean:240,200`) are
+`prepareConstRead` and `prepareMaskedConstRead` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) are
 BOTH written `| 0 => I | k+1 => seq (prev) (cell k)` — the uniform ascending recursion, which is
 exactly `BasisRail` §12b′'s `ascGate`.  So each bridge is an induction whose step is `rfl`, and
 the lowering is one call to `toBaseCom_unrollAsc_gate`.
@@ -192,7 +192,7 @@ theorem gidAdder_env_agrees_at17 (N : Nat) (env : List (String × Nat)) :
 
 /-! ## §4 `maAddConst` — three statements, two `toBaseCom_seq`s, one environment bridge
 
-`addConstGate` (`ModularAdder/Gidney/Def.lean:251`) is itself written RIGHT-nested,
+`addConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is itself written RIGHT-nested,
 `seq prep (seq adder prep)` — the SAME shape the three-statement body parses to.  So unlike the
 adder itself (§2b), no re-association is needed here: the two differ ONLY in the middle sub-gate,
 and `gidAdderG_applyNat` already bridges that. -/
@@ -242,7 +242,7 @@ theorem maAddConstG_applyNat (m cst : Nat) (f : BasisFn) :
 
 /-! ## §5 `maSubConst` — one statement, and the legacy is a definition not a construction
 
-`subConstGate bits N = addConstGate bits (2^bits - N)` (`Def.lean:259`) — literally a `def` in
+`subConstGate bits N = addConstGate bits (2^bits - N)` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) — literally a `def` in
 terms of the previous one, so the row is `maAddConst_lower` at a shifted argument and nothing
 more.  A single-statement body costs one `.seq`-free step: outer `21`, call 1 ⇒ body at `20`. -/
 
@@ -252,7 +252,7 @@ def maSubConstG (bits N : Nat) : Gate := maAddConstG bits (2^bits - N)
 --   This row first went through as a `show`, which forces `elabAt` to whnf through BOTH gadget
 --   bodies at once: it needed **4,000,000** heartbeats where `maAddConst` — three statements, one
 --   fuel step below — fits in the default 200k.  1M was not enough.
--- `FormalRV.QParam.elab_call_idM` (`QParam/Elab.lean:278`) takes the lookup as an explicit
+-- `FormalRV.QParam.elab_call_idM` (`FormalRV/QParam/Elab.lean`) takes the lookup as an explicit
 --   hypothesis and rewrites ONE call, leaving the callee UNEVALUATED.  Same statement, same
 --   `[propext, Classical.choice, Quot.sound]`, at the **DEFAULT 200k** — a 20× reduction, measured
 --   both ways before this was written down.  `d` is inferred: `rfl` reduces `find` and assigns it,
@@ -442,7 +442,7 @@ theorem maModAddConstG_applyNat (m N cst : Nat) (f : BasisFn) :
 
 /-! ## §9 `Gate.WellTyped` for the whole chain — §12b″ does the two preparations for free
 
-THE LEGACY `WellTyped` LEMMAS DO **NOT** TRANSFER.  `Correctness.lean:41` proves
+THE LEGACY `WellTyped` LEMMAS DO **NOT** TRANSFER.  `FormalRV/Arithmetic/Correctness.lean` proves
 `Gate.WellTyped (adder_n_qubits (bits+1) + 1) (modAddConstGate bits N c)` — but that is about the
 LEGACY term, and `maModAddConstG` is only its equal at the ACTION level (`gidAdderG` re-associates
 the adder and is uniform at 0/1).  `WellTyped` is a statement about the TREE, so it must be built
@@ -742,7 +742,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
     rw [valN_toN (valN_var maDefs F c _ _ hNc)] at hjx; exact hjx
   have henc : adder_input_F (bits+1) 0 (toN (SExpr.evalF maDefs F cx (SExpr.var "x")))
       = adder_input_F (bits+1) 0 jx := by rw [valN_toN hxx]
-  -- THE OLD THEOREM, in one line — a FULL state equality (ConditionalAddStateEq.lean:123)
+  -- THE OLD THEOREM, in one line — a FULL state equality (`modAddConstGate_state_eq` in `FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/ConditionalAddStateEq.lean`)
   have hstate : Gate.applyNat (maModAddConstG bits N cst) (adder_input_F (bits+1) 0 jx)
       = adder_input_F (bits+1) 0 ((jx + cst) % N) := by
     obtain ⟨m, rfl⟩ : ∃ m, bits = m + 1 := ⟨bits - 1, by omega⟩
@@ -844,7 +844,7 @@ theorem maModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
 
 /-! ## §13 `maCtrlModAddConst` — eight statements, and the legacy spine matches one for one
 
-`controlledModAddConstGate` (`Def.lean:343`) is right-nested through all eight, exactly as an
+`controlledModAddConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is right-nested through all eight, exactly as an
 eight-statement body parses, and its `target_idx bits` is this file's `3*bits + 1`.  So the whole
 gadget is one `elab_call_idM` and seven `toBaseCom_seq`s.
 
@@ -1173,7 +1173,7 @@ theorem maCtrlModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
 
 /-! ## §12 `maModMultConst` — the multiplier, and the first row written after §7b
 
-`modMultConstGate` (`Gidney/Def.lean:386`) is `modMultConstGateAux … multBits`, an ascending fold
+`modMultConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is `modMultConstGateAux … multBits`, an ascending fold
 of `controlledModAddConstGate` over the multiplier register: constant `(a * 2^k) % N`, control
 `adder_n_qubits (bits+1) + k`, and a SHARED flag at `adder_n_qubits (bits+1) + multBits` that is
 clean before and after every iteration.  `adder_n_qubits (bits+1) = 3*bits + 5`, which is why the
@@ -1276,7 +1276,7 @@ theorem maModMultConstG_is_not_trivial (bits N a : Nat) :
 
 /-! ## §13 `maMultTargetSwap` — stage 2 of the in-place multiplier, and a real term pin
 
-`mult_target_swap` (`Gidney/Def.lean:513`) exchanges each multiplier qubit
+`mult_target_swap` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) exchanges each multiplier qubit
 `adder_n_qubits (bits+1) + k` with the adder TARGET qubit `target_idx k = 3*k + 1`.  Its own
 docstring records why it cannot reuse `register_swap`: the target register is INTERLEAVED with the
 adder's read/carry positions, so the pairs are non-contiguous.
@@ -1362,7 +1362,7 @@ theorem maMultTargetSwapG_is_not_trivial :
 
 Three stages, and this file now owns all three: multiply-accumulate by `a` (§12), swap the
 multiplier and target registers (§13), multiply-accumulate by `(N - ainv) % N` — which UNDOES the
-target because `a * ainv ≡ 1 (mod N)`.  `modMultInPlace` (`Gidney/Def.lean:528`) is right-nested in
+target because `a * ainv ≡ 1 (mod N)`.  `modMultInPlace` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is right-nested in
 exactly the order three `.prog` statements parse.
 
 **THE SECOND INDEPENDENT USE OF `Elab.lean` §7b, ON A DIFFERENT LAYOUT.**  Outer 33 ⇒ call 1 +

@@ -123,7 +123,7 @@ See the module doc (S2): `SPECS_SHOR.md` §I V1 bills an inline `X` that no ship
 accumulator therefore has to arrive holding `1`, and saying so is `W`'s job. -/
 
 /-- Bit `w` of a basis index, under the repo's own BIG-ENDIAN convention
-    (`FormalRV.Framework.funbool_to_nat`, `QuantumLib.lean:34`: wire `0` is the most significant
+    (`FormalRV.Framework.funbool_to_nat`, `FormalRV/Core/QuantumLib.lean`: wire `0` is the most significant
     of `dim`).  Reading the diagonal of a density matrix needs the index convention spelled out;
     guessing it is how a spec becomes false by one bit. -/
 def wireBitAt (dim w k : Nat) : Nat := k / 2 ^ (dim - 1 - w) % 2
@@ -163,7 +163,7 @@ noncomputable def recProb (dim m rec : Nat) (ρ : DensityMat dim) (y : Nat) : �
 ## §3. `W` — WELL-FORMEDNESS.  HIGHEST PRIORITY.
 
 CITED, NOT RESTATED: the arithmetic half is `FormalRV.BQAlgo.BasicSettingRelaxed` /
-`VerifiedCircuitSizing` (`RelaxedSetting.lean:17,25`) — the repo's own bundle, the one
+`VerifiedCircuitSizing` (`FormalRV/Shor/VerifiedShor/RelaxedSetting.lean`) — the repo's own bundle, the one
 `SPECS_SHOR.md` §I V0 names, imported so the citation resolves.
 
 **THE STRICT BUNDLE IS NEVER WRITTEN HERE.**  `BasicSetting`'s `2^bits ≤ 2N` with
@@ -173,7 +173,7 @@ CITED, NOT RESTATED: the arithmetic half is `FormalRV.BQAlgo.BasicSettingRelaxed
 The layout half is EXERCISE-SPECIFIC and has no counterpart in §I, for a structural reason: §I is
 stated through `denoteU`, which takes register widths as TYPE INDICES and therefore never has to
 say the bands are disjoint.  On the canonical path they must be, or `Com.control?` refuses
-(`ControlCompile.lean:277`: `if c ∈ u.support then none`). -/
+(`FormalRV/Core/ControlCompile.lean`: `if c ∈ u.support then none`). -/
 
 /-! ### `W1`–`W4` and `W6` are the parsed `requires`
 
@@ -473,7 +473,7 @@ theorem shor_W6_is_not_implied_by_W1_to_W5
 `∃ p, denoteProbU cfg shorProgram = some p ∧ p ≥ κ/(log₂ N)⁴`, `κ = 4e⁻²/π²`.
 
 **SHARPENING SC-S1 — THE RAIL CHANGES, AND THAT IS THE POINT OF THE EXERCISE.**  `denoteProbU`
-denotes a `Circ` straight into `BaseUCom` (`ProgramAdapters/DenoteU.lean:140`), bypassing
+denotes a `Circ` straight into `BaseUCom` (`denoteU` in `FormalRV/Shor/ProgramAdapters/DenoteU.lean`), bypassing
 `Circ.toBaseCom`; it is a SECOND RAIL and `shorProgram_succeedsU_relaxed` lives on it.  The
 statement below is the same inequality on the ONE path.  It is neither stronger nor weaker as a
 mathematical claim; it is about a different (indeed, a *lowerable*) object, and the two are
@@ -519,10 +519,10 @@ abbrev phaseGood (m r y : Nat) : Prop :=
 
 /-- **THE SUCCESS EVENT — THE REPO'S OWN, CIRCUIT-FREE OBJECT.**
 
-    `FormalRV.SQIRPort.r_found y m r a N` (`ContinuedFractionBridgeAndOrderFinding.lean:162`) is
+    `FormalRV.SQIRPort.r_found y m r a N` (`FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/ContinuedFractionBridgeAndOrderFinding.lean`) is
     the `0/1` indicator `OF_post a N y m = r`: *the classical order-finding post-processor,
     run on the measured value `y`, returns the order*.  It is the very indicator the shipped
-    `bornPhaseSum` (`DenoteU.lean:200`) sums against, so `S` below is now the SAME EVENT as
+    `bornPhaseSum` (`FormalRV/Shor/ProgramAdapters/DenoteU.lean`) sums against, so `S` below is now the SAME EVENT as
     §I V0 — the two statements differ in the RAIL and in nothing else, which is the whole point
     of §5.
 
@@ -540,7 +540,7 @@ noncomputable def shorSuccessProb (dim : Nat) (env : VarEnv) (C : BaseCom dim) (
 /-- **`S`.**  ∀ `dim`, ∀ `env`, ∀ order `r` of `a` mod `N`: the record band reads a
     continued-fraction-good value with probability at least `κ/(log₂ N)⁴`.
 
-    `Order` (`OrderAndContinuedFractionDefs.lean:10`) pins `r` uniquely, so the `∀ r` is a
+    `Order` (`FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/OrderAndContinuedFractionDefs.lean`) pins `r` uniquely, so the `∀ r` is a
     citation of the number-theoretic object, not a weakening.
 
     The factoring corollary of §I V0 (`∃ d ∣ N, 1<d<N`, `VanillaFactoring.lean:150`) is NOT a
@@ -645,7 +645,7 @@ def modMulCnot (bits : Nat) : Nat := 44 * bits ^ 2 + 15 * bits
 
     **This is the object `R2` prices.**  `FormalRV/Examples/Shor/ShorLegacy.prog`'s modexp body is
     `ctrl j: @shift(m): modMulMCP(…)`, and `Circ.toBaseCom` lowers a control by applying
-    `Com.control?` → `BaseUCom.control` PER `embedU` LEAF over `{R, CNOT}` (`GateLangLower.lean:150`).
+    `Com.control?` → `BaseUCom.control` PER `embedU` LEAF over `{R, CNOT}` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).
     At one control that map is, exactly (`GateLang` §9a, `FormalRV.Examples.Shor.R.ccx_under_one_control_costs`):
 
         CCX ↦ 6 Toffolis + 36 rotations + 18 Cliffords + 42 T      (`xCtrlCost 3`)
@@ -881,7 +881,7 @@ theorem shor_N_refuted_of_NF4
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
 ## §8. THE `loopsLive` FIELD IS VACUOUS AS SHIPPED — reported, and worked around here
 
-`GadgetSpec.loopsLive` (`Norm.lean:154`) asks `loopsRun aenv env (elabAt … prog) = true`.  But
+`GadgetSpec.loopsLive` (`FormalRV/QParamSpec/Norm.lean`) asks `loopsRun aenv env (elabAt … prog) = true`.  But
 `Circ.instantiate` UNROLLS every loop into a `.seq` chain, so the elaborate contains no
 `forRange` at all and `loopsRun` returns `true` VACUOUSLY — including at `m = 0`, where the
 elaborate is gate-free.  §8's census shows exactly that.  ⇒ the field cannot exclude the

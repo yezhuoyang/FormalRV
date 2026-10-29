@@ -236,7 +236,7 @@ theorem relabel_chain_hyps_are_satisfiable (q : Nat) :
 `Gate.seq (ascGate majGt n) (ascGate umaGt n)` — the term §12d's transplant is handed.
 
 **`elab_call` SUBSTITUTES THE PARAMETERS INTO THE BODY; IT DOES NOT EXTEND THE ENVIRONMENT.**
-`Elab.lean:221` is `d.body.substE (d.params.zip (args.map …))` elaborated in the SAME `env`.  So the
+`elab_call` in `FormalRV/QParam/Elab.lean` is `d.body.substE (d.params.zip (args.map …))` elaborated in the SAME `env`.  So the
 cell's environment is just `("k", lo + k) :: env` — the loop binder and nothing else — and the
 gadget's own `n`/`accBase`/`addBase` appear as LITERALS inside the substituted body, not as
 bindings.  Guessing an extended environment here is the natural mistake and it costs a build.

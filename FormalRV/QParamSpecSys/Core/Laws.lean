@@ -272,7 +272,7 @@ remains is the fold invariant alone. -/
 
 /-! ## §3c. `sortBy` is a sorted permutation — the two prerequisites §3b named.
 
-THESE ARE ABOUT THE REAL `sortBy`, the one `peakOf` calls.  `Spec.lean:541` records that its shape
+THESE ARE ABOUT THE REAL `sortBy`, the one `peakOf` calls.  `gadgetSpanOK` in `FormalRV/QParamSpecSys/Core/Spec/Invariants.lean` records that its shape
 — a `foldl` over a DESCENDING accumulator, reversed — is forced by a stack overflow at 77 758 sweep
 events and not chosen, so the textbook `insertionSort` correctness proof does not apply to it and
 these had to be proved about the shape that actually ships.

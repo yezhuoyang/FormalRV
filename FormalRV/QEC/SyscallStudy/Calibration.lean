@@ -110,7 +110,7 @@ theorem hcat_replicate (m : BoolMat) (z : BoolVec) :
 
 Proved for EVERY data code and EVERY target vector, so nothing below is pinned to one instance.
 `canonicalXSurgery` is the builder every verified gadget in the corpus is made by
-(`XSurgeryBuilder.lean:41`); the demos' hand-rolled gadgets have the same shape. -/
+(`canonicalXSurgery` in `FormalRV/QEC/LatticeSurgery/XSurgeryBuilder.lean`); the demos' hand-rolled gadgets have the same shape. -/
 
 /-- **CHECK COUNT.**  The merge adds exactly TWO checks to the data code's — the seam is one
 ancilla qubit carrying two X-checks. -/
@@ -163,7 +163,7 @@ def rigCost (g : SurgeryGadget) : Cost :=
 
 /-- **COLUMN ②.**  The syscall model's prediction for a `k`-patch merge at distance `d`.
 Qubits use `CycleModel.boardQubits` — the CURRENT law; `PhysicalResource.physQubits`'s `d²` was
-superseded (CycleModel.lean:43-44) but is still exported, and §8 shows what it costs. -/
+superseded (`patchQubits` in `FormalRV/QEC/Parametric/CycleModel.lean`) but is still exported, and §8 shows what it costs. -/
 def mdlCost (P : PhysSpec) (S : RoutingSpec) (k d : Nat) : Cost :=
   let c := P.checksPerRound k d
   { qubits := boardQubits k d + S.ancillaPerMerge k d
@@ -310,7 +310,7 @@ theorem tauMin_sufficient (d : Nat) : 2 * d ≤ 3 * tauMin d := by
   unfold tauMin; omega
 
 /-- **T3(i) — NO CONTRACT-CONFORMANT `RoutingSpec` CHARGES THE ADMISSIBLE MINIMUM.**
-`RoutingSpecOK.rounds_is_d` (RoutingContract.lean:58) HARD-CODES `roundsPerMerge d = d` into the
+`RoutingSpecOK.rounds_is_d` (`RoutingSpecOK` in `FormalRV/QEC/Parametric/RoutingContract.lean`) HARD-CODES `roundsPerMerge d = d` into the
 obligation bundle.  So the 3/2 over-charge in time is not a mis-tuned constant: it is required by
 the contract, and any spec that fixed it would stop satisfying `RoutingSpecOK`. -/
 theorem T3_no_conformant_spec_matches_min_rounds (S : RoutingSpec) (hS : RoutingSpecOK S)
@@ -554,7 +554,7 @@ theorem cost_reads_the_gadget :
   decide
 
 /-- **THE ROUND GAP IS FAMILY-SCOPED, NOT UNIVERSAL.**  `mergeGadget` sets `tau_s := d`
-(MagicMerge.lean:80), so for THAT builder the model's round charge is EXACT and the gap is zero.
+(`mergeGadget_rounds` in `FormalRV/QEC/LogicalLayout/MagicMerge.lean`), so for THAT builder the model's round charge is EXACT and the gap is zero.
 The 3/2 over-charge is a fact about builders that choose the admissible minimum, not about the
 model in general.  Stating it unscoped would be an overclaim. -/
 theorem round_gap_is_family_scoped (blocks : List CodeBlock)

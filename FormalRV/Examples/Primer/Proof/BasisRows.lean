@@ -9,7 +9,7 @@ import FormalRV.QParamSpec.Basis.AscProductBasis
 -- `zeroAt_mzInto_cell` is its surface-syntax arm, and `mz` is the corpus's first consumer of it.
 import FormalRV.Examples.MeasAdder.Ancilla
 -- for `controlled_Rz_acts_on_basis_correct` — `rungCell` (§14) is a CONTROLLED phase, and the
--- lowering emits `BaseUCom.controlled_Rz` definitionally (`GateLangLower.lean:133`).
+-- lowering emits `BaseUCom.controlled_Rz` definitionally (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).
 import FormalRV.QPE.ControlledGates
 
 /-!

@@ -35,7 +35,7 @@ set_option autoImplicit false
 /-- **Instantiate one symbolic rotation at an offset — AND CANONICALISE ITS AXIS.**
 
 **THE SORT IS LOAD-BEARING AND IT CANNOT LIVE IN THE PARAMETRIC LAYER.**  `PauliProduct`'s
-canonical form is strictly increasing qubit indices (`sortedStrict`, `Program.lean:48`), and
+canonical form is strictly increasing qubit indices (`sortedStrict`, `FormalRV/PPM/Syntax/Program.lean`), and
 `PPMStmt.wfAt` REFUSES anything else.  A symbolic axis cannot be sorted: `GExpr` indices are not
 comparable until an environment exists.  This is `METHOD.md` §1.2 verbatim — *any operation in your
 target that inspects a value must happen at elaboration* — and it is not hypothetical here: GE2021's
@@ -58,7 +58,7 @@ def rzRotSym (q k : GExpr) : RotSym :=
   ⟨true, .add k (.lit 1), [⟨q, PKind.z, .q⟩]⟩
 
 /-- `ctrl a (Rz b k)` — the COHERENT controlled phase, as THREE `Z`-type rotations at depth `k+2`
-with signs `−, −, +`.  This is `cpRungRots` (`ExactQFTInPPM.lean:139`) written symbolically; §2
+with signs `−, −, +`.  This is `cpRungRots` (`FormalRV/Descent/ExactQFTInPPM.lean`) written symbolically; §2
 pins that the two agree constructor for constructor at every ground `(d, x, y)`. -/
 def cpRungSym (k a b : GExpr) : List RotSym :=
   [ ⟨true,  .add k (.lit 2), [⟨a, PKind.z, .q⟩]⟩
@@ -590,7 +590,7 @@ theorem loopFootprint_of_not_free (v : String) (hi raw : GExpr)
 open at the end.
 
 THE PENDING RUN IS WHY RUNS ARE MAXIMAL ACROSS ARBITRARY `seq` NESTING.  `.prog` bodies are
-RIGHT-nested (`QParamSpec/Parser.lean:1144` builds `stmt ; rest`), so a compiler that only merged
+RIGHT-nested (`parseBlock` in `FormalRV/QParamSpec/Parser/StatementsAndSpecs.lean` builds `stmt ; rest`), so a compiler that only merged
 within one `seq` node would see every statement alone and merge nothing across statements — which is
 the entire win.  Handing the tail back to the caller instead makes the nesting irrelevant.
 

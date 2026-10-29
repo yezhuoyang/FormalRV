@@ -85,10 +85,10 @@ theorem f_to_vec_outer_ne_zero (dim : Nat) (f : Nat → Bool) :
 -- THE QUANTITATIVE FORM IS ALREADY SHIPPED: `trace (f_to_vec dim f * (f_to_vec dim f)ᴴ) = 1`
 --   is `Shor.ProgramAdapters.CircBornRail.trace_pureOf` (both `pureOf` declarations ARE that
 --   outer product, by definition), cited at a dozen-odd in-tree proof sites.  At THIS unfolded
---   spelling the idiom is `show … from` (`Examples/DJ/GadgetSpec.lean:2805`,
+--   spelling the idiom is `show … from` (`trace_half` in `FormalRV/Examples/DJ/GadgetSpec/SemanticRows.lean`,
 --   `Examples/Primer/NparHPPMSpecSat.lean:495`); at the `pureOf` spelling it is a type-ascribed
---   `have` (`Audit/DeterministicOutcomes.lean:73`) — `pureOf` is declared TWICE and `rw`
---   matches syntactically, see `Audit/Gidney2025/Semantic/MzOutcomes.lean:238`.  Do not restate
+--   `have` (`specOutcomes_deterministic` in `FormalRV/Audit/Semantic/Shared/Readout/Outcomes/DeterministicOutcomes.lean`) — `pureOf` is declared TWICE and `rw`
+--   matches syntactically, see `mzDescending_outcomes` in `FormalRV/Audit/Gidney2025/Semantic/Readout/Outcomes/MzOutcomes.lean`.  Do not restate
 --   it here.
 
 /-! ## §2 The leaf on a dirty record -/

@@ -37,8 +37,8 @@ namespace FormalRV.QParamPPM.PauliAlgebra
 
 open FormalRV.PPM.Prog
 open FormalRV.Shor.Program.GateLang
--- THREE inductives are called `Pauli` in this tree (`PPM/Syntax/Core.lean:34`,
---   `PPM/Syntax/PauliSemantics.lean:55`, `QEC/LatticeSurgery/LaSre.lean:224`).  The ground
+-- THREE inductives are called `Pauli` in this tree (`FormalRV/PPM/Syntax/Core.lean`,
+--   `Pauli` in `FormalRV/PPM/Syntax/PauliSemantics.lean`, `FormalRV/PPM/Syntax/Core.lean`).  The ground
 --   truth validated against below is BQCode's, and it is named explicitly for that reason.
 open FormalRV.BQCode (Pauli PauliString)
 
@@ -70,7 +70,7 @@ theorem commutesS_nil_left (Q : List PFactorS) : commutesS [] Q = true := rfl
 /-! ## §3. Exhaustive validation against the ground definition.
 
 `PauliString.commutes A B := (PauliString.mul A B).1 = (PauliString.mul B A).1`
-(`PPM/Syntax/Core.lean:271`) — phase-carrying multiplication, not a reimplementation of the parity
+(`PauliString.commutes` in `FormalRV/PPM/Syntax/Core.lean`) — phase-carrying multiplication, not a reimplementation of the parity
 rule, so agreeing with it is real evidence and not a restatement. -/
 
 private def pauliOfNat : Nat → Pauli
@@ -106,7 +106,7 @@ distinguish a parity rule from an "any anticommuting position" rule. -/
 #guard (List.range (4 ^ 2)).any (fun a => (List.range (4 ^ 2)).any (fun b =>
   commutesS (sparseOfNat 2 a) (sparseOfNat 2 b) == true))
 -- `X⊗X` vs `Z⊗Z`: anticommutes at BOTH positions, therefore COMMUTES.  This is the case a
---   non-parity rule gets wrong, and `PPM/Syntax/Core.lean:280` pins the same fact downstream.
+--   non-parity rule gets wrong, and `FormalRV/PPM/Syntax/Core.lean` pins the same fact downstream.
 #guard commutesS [⟨.lit 0, .x, .q⟩, ⟨.lit 1, .x, .q⟩] [⟨.lit 0, .z, .q⟩, ⟨.lit 1, .z, .q⟩] = true
 #guard commutesS [⟨.lit 0, .x, .q⟩] [⟨.lit 0, .z, .q⟩] = false
 

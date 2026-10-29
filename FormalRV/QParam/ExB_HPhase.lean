@@ -72,7 +72,7 @@ open Matrix
       * `ke = .var iv`  — the QFT's descending phase ladder (`main.tex:530`), where trip `k`
                           carries angle `-π/2^k`.
 
-    `Circ.Rz q k` is `exp(-i·π/2^k)` on `|1⟩` (`GateLang.lean:151`), NOT a free angle: the
+    `Circ.Rz q k` is `exp(-i·π/2^k)` on `|1⟩` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), NOT a free angle: the
     language costs rotations by their index (`rzCost`), so the angle has to be recoverable from the
     syntax.  §3.1 and §7 D4-D5 record what that does to §B2's `R`. -/
 def rzLadder (qv nv iv : String) (ke : GExpr) : Circ :=
@@ -1129,7 +1129,7 @@ reading of the source rather than a proof.
   OPEN PATH GAP.
 
 * **D3 — `Rz` IS INVISIBLE TO `Circ.writeWires`.**  `writeWires` has arms for `X`, `CX`, `CCX` and
-  `measure` and falls through to `[]` for `Rz` (`GateLang.lean:727-743`).  Witnessed below.
+  `measure` and falls through to `[]` for `Rz` (`Circ.writeWires` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`).  Witnessed below.
   Combined with `Circ.denote`'s erasure of `Rz` (recorded in `NORM.md` §1), this is why §B2's `S`
   is unstatable on the legacy rails: the constructor carrying the claim is dropped before the claim
   can be made.  `Circ.wires` DOES see it (`rz_visible_to_wires`), so two static analyses of the

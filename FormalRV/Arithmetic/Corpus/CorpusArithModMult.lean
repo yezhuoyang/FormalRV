@@ -67,7 +67,7 @@ gate is not a swap at all — the same `CX(q,q)` degeneracy that `gidLast` had a
 theorem mmSwapG_applyNat (x y : Nat) (hne : x ≠ y) (f : BasisFn) :
     Gate.applyNat (mmSwapG x y) f = swapAct x y f := by
   funext w
-  -- `applyNat (CX c t) f = update f t (xor (f t) (f c))` (`Arithmetic/Correctness.lean:193`),
+  -- `applyNat (CX c t) f = update f t (xor (f t) (f c))` (`FormalRV/Arithmetic/Correctness.lean`),
   -- and `update` is an `if … = …`, so after unfolding everything is a nest of decidable `if`s.
   -- HAND-DRIVING THE `if`s DOES NOT WORK: `simp only [update]` rewrites `w = w` to `True` but
   --   leaves `if True then …`, so every `if_pos rfl` written against it fails to match.  The
@@ -361,7 +361,7 @@ theorem mmInPlace_lower (dim bits N a ainv : Nat) (env venv : List (String × Na
 Found while trying to make the ledger count this row, and it is the reason it still does not.
 
 `mmInPlace_lower` pins the parse to **`mmInPlaceG`**, a gate DEFINED IN THIS FILE.  `PROGS.md`'s
-gadget table reads `mmInPlace` ↦ `modmult_inplace_candidate` (`ModMultDef.lean:72`) without
+gadget table reads `mmInPlace` ↦ `modmult_inplace_candidate` (`FormalRV/Arithmetic/ModMult/ModMultDef.lean`) without
 qualification, and the two definitions look identical — same three factors, same order.  **They are
 not equal as terms, and the witnesses below prove it**, at `bits = 2, N = 3, a = 1, ainv = 1`, where
 every constant the chain sees (`1, 2, 2, 2, 1`) is NONZERO so the `if C = 0 then Gate.I` guard
@@ -374,8 +374,8 @@ degeneracy an anti-vacuity witness has to dodge.
 **THE DIVERGENCE IS A SINGLE RE-ASSOCIATION, AND IT IS IN THE CUCCARO FILE, NOT HERE.**
 `ccCompareConstG` (`CorpusArithCuccaro:705`) is `seq (compareConstForwardGate) (seq CX (seq
 majChainInv prepConstRead))` — four factors whose head is itself `seq prep majChain`
-(`CuccaroCompare.lean:102`) — while the legacy `sqir_style_compareConst_candidate`
-(`CuccaroSQIRStyle.lean:257`) is the same five factors nested to the RIGHT throughout.  Same
+(`cuccaro_compareConstForwardGate` in `FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean`) — while the legacy `sqir_style_compareConst_candidate`
+(`sqir_style_compareConst_candidate` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`) is the same five factors nested to the RIGHT throughout.  Same
 circuit, different tree.  It propagates: `ccCtrlModAddConstG` → `mmStepG` → `mmConstGateG` →
 `mmInPlaceG`.
 
@@ -384,7 +384,7 @@ THE OTHER THREE LINKS ARE FINE — the conditional adder and the masked comparat
 `qubit_swap` by `rfl` (proved below).  So exactly ONE re-association blocks the whole chain.
 
 **CONSEQUENCE FOR THE SPEC HALF, WHICH IS THE POINT.**  `modmult_inplace_candidate_state_eq`
-(`InverseAndInPlace.lean:87`) is stated about `modmult_inplace_candidate`, so it CANNOT be quoted
+(`modmult_inplace_candidate_state_eq` in `FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/InverseAndInPlace.lean`) is stated about `modmult_inplace_candidate`, so it CANNOT be quoted
 for `mmInPlaceG` through a `gateCom` equality — the equality does not exist.  The route is an
 `applyNat`-level bridge, where associativity vanishes, exactly as
 `CorpusArithGidney` §2b records for the three `RippleCarryAdder` cascades.  **This is the same

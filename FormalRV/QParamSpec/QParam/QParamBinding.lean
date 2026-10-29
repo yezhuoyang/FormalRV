@@ -222,7 +222,7 @@ theorem dj_rbase_is_the_declared_width : djCtx.rbase = 7 := by
 
 `Ctx.recBase` is PARSED from the declaration line, not guessed from whatever variable is called
 `rec`.  `FormalRV/Examples/DJ/DJLegacy.prog` declares `program[q: rec + n, c: n]`, so DJ's records
-start at `rec + n = 7`; `[4,5,6]` is the PADDING band (`FormalRV/QParamSpec/DJ.lean:170`: "use
+start at `rec + n = 7`; `[4,5,6]` is the PADDING band (`djRecBase` in `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`: "use
 `djRecBase`, never `djRec`, wherever a WIRE is meant"). -/
 theorem dj_c_band_is_offset :
     (Band.range .c (.lit 0) (.var "n")).wires [] 64 djCtx = [7, 8, 9] := by

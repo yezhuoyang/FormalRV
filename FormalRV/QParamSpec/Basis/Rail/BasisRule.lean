@@ -311,7 +311,7 @@ initial assignment `f0` to the current `f`.  That is what makes the induction go
 naive form (invariant on the cell alone) does not, because the accumulator is not the identity
 after the first trip.
 
-`elab_forRange_peel` (`FormalRV/QParam/Elab.lean:413`) is the ELABORATION-side counterpart —
+`elab_forRange_peel` (`FormalRV/QParam/Elab.lean`) is the ELABORATION-side counterpart —
 one more trip appends one more cell.  The two together are what a "for all widths" row needs.
 
 **THE CELL HYPOTHESIS IS BOUNDED, AND THAT IS NOT A CONVENIENCE.**  A parametric cell's WIRES

@@ -161,8 +161,8 @@ theorem elab_ite_false {p : GPred} (hp : p.eval env aenv = false) (a b : Circ) :
 Call ARGUMENTS are literalised BEFORE substitution, which is what makes elaboration capture-safe:
 no free variable can cross into a callee that rebinds the same name.
 
-**A call carries a PLACEMENT (`GateLang.lean:394`), and the placement is realised HERE.** The arm
-`Circ.instantiate` actually runs (`GateLang.lean:1522-1529`) is a THREE-way split, not one rule:
+**A call carries a PLACEMENT (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), and the placement is realised HERE.** The arm
+`Circ.instantiate` actually runs (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) is a THREE-way split, not one rule:
 identity placement, successful placement, and *refused* placement. The third branch is a `.getD`
 that silently hands back the un-inlined call, so it gets its own theorem below rather than hiding
 inside a general statement. -/
@@ -270,9 +270,9 @@ theorem elab_call_placed {n : String} {d : GadgetDef}
 
 /-- **THE PLACEMENT-REFUSAL DEFECT, STATED RATHER THAN SILENT.**
 
-    `GateLang.lean:1528` reads `(Circ.place m body).getD (.call n args m)`. When `place` REFUSES —
+    `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean` reads `(Circ.place m body).getD (.call n args m)`. When `place` REFUSES —
     which it does on a `prim` under the map, and on a `table` map met by a symbolic wire
-    (`GateLang.lean:632-637`) — elaboration does not fail and does not report anything: it hands
+    (`Circ.place` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`) — elaboration does not fail and does not report anything: it hands
     back the **un-inlined call**, and then loops on it until the fuel runs out. So the result is the
     original call term, AT EVERY FUEL.
 
@@ -439,7 +439,7 @@ theorem unrollAsc_map (g : Nat → Circ) (n : Nat) :
   simp only [unrollAsc, List.foldl_map]
 
 /-- **NEGATIVE CONTROL — the two ascending loop constructors do NOT elaborate to the same circuit.**
-    `forRange` and `forRangeH` are documented as "identical in action" (`GateLang.lean:180-181`),
+    `forRange` and `forRangeH` are documented as "identical in action" (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`),
     and they are, on any Layer-2 interpretation — but Layer 1 distinguishes them, so NO Layer-1
     theorem transfers between them. Witnessed at the emptiest possible body, so the difference is
     purely associativity, not content. (Small, closed, and deliberately so: this is a refutation,
@@ -752,7 +752,7 @@ theorem substE_of_isGround_cifPar {v : String} {n c : GExpr} {q : GPred} {b : Ci
 
 /-- **THE PLACEMENT REFUSAL IS DETECTABLE.** The un-inlined call that
     `elab_call_place_refuses_is_the_identity` (§4) produces fails `isGround`, so the ground
-    guarantee (`ground_of_elab`, below) is not weakened by `GateLang.lean:1528`'s `.getD` — a
+    guarantee (`ground_of_elab`, below) is not weakened by `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`'s `.getD` — a
     dropped placement can never be mistaken for a fully elaborated program. `isGround`'s `call` arm
     ignores the placement field precisely so that this holds at EVERY map, identity included. -/
 theorem elab_call_place_refuses_is_not_ground {n : String} {d : GadgetDef}
@@ -1069,7 +1069,7 @@ theorem elab_idem (c : Circ) (h : c.hasCall = false) (n : Nat) (hn : depth c ≤
 
     This is the strongest form the language admits: it CANNOT be extended to programs containing
     `call`, because a gadget environment may be recursive and no measure of `c` alone bounds the
-    unfolding (`GateLang.lean:428-433`). -/
+    unfolding (`Circ.expand` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`). -/
 theorem elab_saturates :
     ∀ (c : Circ), c.hasCall = false → ∀ (n n' : Nat), depth c ≤ n → n ≤ n' → ∀ (env : VarEnv),
       elabAt genv aenv n' env c = elabAt genv aenv n env c := by
@@ -1314,7 +1314,7 @@ theorem isGround_downFrom_cell : ∀ (n : Nat) {g : Nat → Circ} (seed : Circ),
     **The induction is on the FUEL, and that is the whole trick.** At `.call` the elaboration
     continues on `d.body.substE …`, which is not a subterm of `c`; a term induction has no
     hypothesis for it, while a fuel induction has one for every circuit. The three-way placement
-    split of `Circ.instantiate` (`GateLang.lean:2191-2217`) needs no case analysis beyond
+    split of `Circ.instantiate` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) needs no case analysis beyond
     `genv.find`, because all three branches recurse at the same fuel on a term that does not mention
     the fuel — so the two sides differ only in the fuel handed to the recursion.
 
@@ -1504,7 +1504,7 @@ private theorem subst_idxVar_filter (σ : List (String × GExpr)) :
   simp only [FormalRV.Symbolic.NExpr.subst]
   rw [show (σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar) = none from by simp]
 
-/-- `Circ.substE` SUBSTITUTES THE PLACEMENT TOO (`GateLang.lean:679`), so a certificate that
+/-- `Circ.substE` SUBSTITUTES THE PLACEMENT TOO (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so a certificate that
     requires `m.isId` has to know `isId` survives it. It does: `MapExpr.subst` filters `#i` out of
     the substitution before applying it, exactly so the binder cannot be captured. -/
 theorem MapExpr_isId_subst (m : MapExpr) (σ : List (String × GExpr)) (h : m.isId = true) :

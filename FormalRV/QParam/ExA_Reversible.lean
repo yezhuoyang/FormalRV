@@ -140,7 +140,7 @@ theorem elab_CCX_lit_distinct (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env 
 
 /-- **D-A3-N, THE LAYER-1 HALF — `Circ.reverseOk` CANNOT SEE THE DEFECT.** The spec says
     `CX q q` "falsifies `Circ.reverseOk`". It does not: `reverseOk` is a constructor-level walk
-    (`GateLang.lean:592-597`) whose `CX` case is the catch-all `| _ => true`, so it ACCEPTS
+    (`Circ.reverseOk` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) whose `CX` case is the catch-all `| _ => true`, so it ACCEPTS
     `CX q q` at ∀ `q` — including `q` an arbitrary symbolic expression it could not evaluate
     anyway. The semantic refutation is `CX_self_not_involutive` (§2.4); the point here is that
     nothing in the language layer detects it. -/

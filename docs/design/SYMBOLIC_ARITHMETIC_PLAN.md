@@ -28,8 +28,8 @@ exist (§1); none is canonical, two are proved sound, and none is used by the au
 
 Cause 2: **the program dialect cannot name a width.** `GRAMMAR.md` §9.3 forbids `define`
 calls in bodies, `Prog.atom` refuses them (`compiler/lib/prog.ml:551-555`), the Lean parser refuses
-them when `ctx = none` (`FormalRV/QParamSpec/Parser.lean:761-842`), and `GExpr` has no `app` or
-`let` constructor (`FormalRV/QParam/GateLang.lean:40-95`). So an author must inline every width
+them when `ctx = none` (`parseExprIn`, `parseExpr` in `FormalRV/QParamSpec/Parser/Expressions.lean`), and `GExpr` has no `app` or
+`let` constructor (`GExpr` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`). So an author must inline every width
 at every use, and every consumer re-derives the sum by hand.
 
 The proof side pays the largest bill. In `FormalRV/Audit` there are 12,841 `omega` calls, 9,767
@@ -37,29 +37,29 @@ hand-written `GExpr.` constructor literals, and 7,591 uses of the `valN_*` cast 
 for any width or offset side condition is manual every time: `unfold` the width defs with `show`,
 inject every `2^w` fact (`Nat.lt_two_pow_self` 124 times in Gidney2025/Semantic alone), peel the
 monus with `obtain ⟨M, rfl⟩`, inject the nonlinear product facts, then `omega`. Representative
-proofs: `HoareUnloop3StepCells/Geometry.lean:239-291` (eleven offset equations by hand),
-`HoareUnloop3HalfCells.lean:215-350` (17 conjuncts re-proved per branch),
+proofs: `mem_zeroBand_add`, `zeroBand_one`, `band_split` in `FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StepCells/Geometry.lean` (eleven offset equations by hand),
+`block_req`, `half_geometry` in `FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3HalfCells.lean` (17 conjuncts re-proved per branch),
 `HoareLoop4StepSupport.lean:51-113` (a 26-field structure of `2^` facts), and
-`OnePrime.lean:705-770` (a seven-deep `valN` term tree per resource column).
+`toffL3_app_value`, `measL3_app_value` in `FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime/SpecLemmas.lean` (a seven-deep `valN` term tree per resource column).
 
 ## 1. Inventory: five representations, eight simplifiers, two verified
 
 | layer | type | file | monus | `x/0` | extra constructors |
 |---|---|---|---|---|---|
-| `.prog` body, `.qppm` | `GExpr` | `FormalRV/QParam/GateLang.lean:40` | yes | `0` | `idx`, `ifLt`, `recBand` |
-| `.prog` spec columns | `SExpr` (exact ℂ tower) | `FormalRV/QParamSpec/QParam/QParamExpr.lean:175` | no (true `-`) | exact `/`, `fdiv` | `sum`, `prod`, `app`, `max`, `min`, `shr`, real leaves |
-| `.qec`, `.sysprog` | `IdxExpr` | `FormalRV/QParamQEC/IdxExpr.lean:56` | yes | `0` | `arr`, `tableMax` |
+| `.prog` body, `.qppm` | `GExpr` | `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean` | yes | `0` | `idx`, `ifLt`, `recBand` |
+| `.prog` spec columns | `SExpr` (exact ℂ tower) | `FormalRV/QParamSpec/QParam/QParamExpr.lean` | no (true `-`) | exact `/`, `fdiv` | `sum`, `prod`, `app`, `max`, `min`, `shr`, real leaves |
+| `.qec`, `.sysprog` | `IdxExpr` | `FormalRV/QParamQEC/IdxExpr.lean` | yes | `0` | `arr`, `tableMax` |
 | OCaml `.prog`/`.qppm` | `Gexpr.gexpr` | `compiler/lib/gexpr.ml:18` | yes | raises | `GSum` (no Lean twin) |
 | OCaml `.qec`/`.sysprog` | `Gexpr.idx` | `compiler/lib/gexpr.ml:71` | yes | raises (`idx_eval`) | `TableMax` |
 
 `IdxExpr` cannot reuse `GExpr` because R2 forbids `FormalRV/QEC/**` from importing
-`FormalRV.Shor.*` (`scripts/checks/check_layering.py:90`); `QParamQEC/OfGExpr.lean:40-77` is the one-way
+`FormalRV.Shor.*` (`scripts/checks/check_layering.py:90`); `ofGExpr`, `ofGPred` in `FormalRV/QParamQEC/OfGExpr.lean` is the one-way
 bridge, with `recBand` refused.
 
 | simplifier | where | what | verified |
 |---|---|---|---|
-| `normE` | `FormalRV/QParamSpec/Core/Normalise.lean:29-78` | constant folding, unit/zero laws, closed `ifLt` | yes, `normE_eval` |
-| `affineIn`/`slackOver`/`dischargeAffine` | `FormalRV/QParamSpec/Parser.lean:2118-2203` | `c·v + k < c·b + j` under one binder | lemma per rule, procedure unverified |
+| `normE` | `FormalRV/QParamSpec/Core/Normalise.lean` | constant folding, unit/zero laws, closed `ifLt` | yes, `normE_eval` |
+| `affineIn`/`slackOver`/`dischargeAffine` | `affineIn` to `dischargeWire` in `FormalRV/QParamSpec/Parser/FileAndChecks.lean` | `c·v + k < c·b + j` under one binder | lemma per rule, procedure unverified |
 | `IndexEquality.cancel` | `FormalRV/QParamSpecSys/IndexEquality.lean:12-117` | cancel common addends | yes, `Cancellation.sound` |
 | `Gexpr.fold` | `compiler/lib/gexpr.ml:385-506` | folding, trailing-literal reassociation, guard clamp | no |
 | `Gexpr.norm` / `collect_sum` | `gexpr.ml:640-699`, `:166-195` | flatten an `Add` spine, sum literals, collect like terms by syntactic factor | no |
@@ -74,7 +74,7 @@ plan turns it into a theorem.
 ## 2. Constraints any shared system must respect
 
 1. **Semantics is ℕ with monus, floor and total division.** `a - b` truncates, `a / 0 = 0`,
-   `a % 0 = a`, an unbound name reads `0` (`GateLang.lean:137-155`, `IdxExpr.lean:114-126`). The
+   `a % 0 = a`, an unbound name reads `0` (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`, `IdxExpr.lean:114-126`). The
    normal form must be exact with respect to these evaluators for **every** environment.
    Consequence: `+`, `*` and literal `^` form a commutative semiring and get a true canonical
    polynomial form; monus, division, modulus, `ifLt`, table reads and bounded sums are **atoms**,
@@ -98,7 +98,7 @@ plan turns it into a theorem.
    (`.github/workflows/lean_action_ci.yml:161`).
 6. **The spec tower is exact.** `SExpr.sub` is true subtraction and `SExpr.div` is exact; a ℕ
    reading of a spec expression carries side conditions (`valN_sub` needs `y ≤ x`, `valN_mod`
-   needs `0 < y`, `FormalRV/QParamSpec/Basis/Rail.lean:628-651`). The bridge must surface those as
+   needs `0 < y`, `valN_sub`, `valN_pow`, `valN_mod` in `FormalRV/QParamSpec/Basis/Rail/NatValues.lean`). The bridge must surface those as
    goals, never assume them.
 7. **The `.prog` is authored.** No pass rewrites a source program. Canonical forms are emitted
    into generated stages and reports, and offered to the author as a checked suggestion.
@@ -297,7 +297,7 @@ differential test follows the Lean convention, as `Resource_expr.eval` already d
 | `.prog` (authored) | widths and offsets inlined by hand | unchanged source. `progc --canon-report` writes, per unit, each header width, call argument and loop bound in canonical form next to the source text, as a Markdown report under `compiler/_scratch` (review aid). Phase 5 adds named widths. |
 | `.qppm` | `counts_with` sums through `fold`; header printed raw | behind `--canon`: counts accumulate as `Poly`; header widths and resource columns print `toExpr` in the `.qppm` dialect (`·`, ` mod `). With the flag off the output is byte-identical to today; artifacts bound by proofs are regenerated only per lane (G2). |
 | `.qec`, `.sysprog` | `fold_pr = norm ∘ fold` at print time only; `totals_env` sums bands quadratically | behind the same flag: `totals_env` and the R2 cursor accumulate as `Poly`; `fold_pr = print ∘ toExpr ∘ norm`, whose text is a fixed point of the Lean printer so `#sys_roundtrip` holds. Declared bounds are checked **symbolically** against the derived footprint (`le?`), where `Ssa_check.check_declared` today compares only a `Lit` at the witness point (`ssa_check.ml:1790-1826`). |
-| Lean readers | parse raw text | unchanged grammar; the canonical printer emits only what `IdxRead` and `parseExpr` accept, pinned by the existing round-trip harnesses (`QParamSys/RoundTrip.lean:151-156`). |
+| Lean readers | parse raw text | unchanged grammar; the canonical printer emits only what `IdxRead` and `parseExpr` accept, pinned by the existing round-trip harnesses (`FormalRV/QParamSys/RoundTrip.lean`). |
 | Lean proofs | manual recipe | `nexpr_eq` / `nexpr_le` / `nexpr_prep` / `sexpr_nat` |
 
 ## 4. Phases
@@ -324,8 +324,8 @@ expression finishes through the aux-lemma route within the default heartbeat bud
 
 **Phase 2 — bridges and tactics, piloted (1–2 weeks).**
 The three bridges, the four tactics, and four pilot **twins**: `band_split`
-(`HoareUnloop3StepCells/Geometry.lean:239-291`), `trip_req` (`HoareUnloop3HalfCells.lean:215-350`),
-`relStride_split` (`HoareTailRow.lean:74-81`), `toffL3_app_value` (`OnePrime.lean:705-740`).
+(`band_split`, `zeroBand_one` in `FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StepCells/Geometry.lean`), `trip_req` (`block_req`, `half_geometry` in `FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3HalfCells.lean`),
+`relStride_split` (`HoareTailRow.lean:74-81`), `toffL3_app_value` (`FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime/SpecLemmas.lean`).
 Each twin proves the same statement in a new leaf module (`…_via_nexpr`) and the original proof
 is left untouched, so no lane owner sees a diff (G4). Acceptance: each twin builds through
 `scripts/build/build_hoare.py --target` and is shorter; both line counts go into this document.
@@ -478,10 +478,10 @@ cache; the originals are untouched (§2.8, G4).
 
 | pilot | original script | twin |
 |---|---|---|
-| `band_split` offset equations (`HoareUnloop3StepCells/Geometry.lean:239-291`) | ten `have hbᵢ … := by unfold …; omega`, 1 to 3 lines each, plus `hsplit` (4 lines) | `unfold …; nexpr_eq`, one line each (`band_width_split`, `hb3`, `hb7`, `hb10` shown) |
+| `band_split` offset equations (`band_split`, `zeroBand_one` in `FormalRV/Audit/Gidney2025/Semantic/Loops/Unloop3/Composition/HoareUnloop3StepCells/Geometry.lean`) | ten `have hbᵢ … := by unfold …; omega`, 1 to 3 lines each, plus `hsplit` (4 lines) | `unfold …; nexpr_eq`, one line each (`band_width_split`, `hb3`, `hb7`, `hb10` shown) |
 | `trip_req` room conjunct (`HoareUnloop3HalfCells.lean:302-304`) | `show …; rw [six equations]; omega` per conjunct and branch | `have hmul := Nat.mul_le_mul_right …; nexpr_prep; omega` |
 | `relStride_split` (`HoareTailRow.lean:74-81`) | two hand-injected `Nat.lt_two_pow_self` facts, `unfold`, `omega` (8 lines) | `unfold relStride; nexpr_prep; omega` (3 lines) |
-| `toffL3_app_value` (`OnePrime.lean:705-740`) | a seven-deep `valN` term tree | the ℕ identity underneath: `nexpr_eq`; the ℂ-side chain is the `sexpr_nat` item below |
+| `toffL3_app_value` (`FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime/SpecLemmas.lean`) | a seven-deep `valN` term tree | the ℕ identity underneath: `nexpr_eq`; the ℂ-side chain is the `sexpr_nat` item below |
 
 `FormalRV/QParamSpec/Basis/SExprNat.lean` provides `sexpr_nat`: for a goal
 `SExpr.evalF de fuel c e = ((t : ℕ) : ℂ)` with `e` a literal spec expression, it walks `e`,
@@ -491,7 +491,7 @@ off `hv : ∀ s, c.lookupVar s = ((v s : ℕ) : ℂ)` or an individual `c.lookup
 closes the ℕ identity against the stated `t` with `nexpr_eq`. Anything it cannot close is left
 as a goal. `define` applications are not unfolded (that stays `evalF_app_any` plus the body
 lookup, as the lanes already do). `Basis/SExprNatPins.lean` has the fourth twin: the `toffL3`
-body of `OnePrime.lean:705-740` evaluated by `unfold toffL3Body; sexpr_nat` instead of the
+body of `toffL3_app_value`, `measL3_app_value` in `FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime/SpecLemmas.lean` evaluated by `unfold toffL3Body; sexpr_nat` instead of the
 hand-built tree of `evalF_add_nat`/`evalF_mul_nat`/`evalF_sub_nat` with every intermediate
 value spelled out; it is `#verify_clean`. This is the `SExpr` bridge of §3.4 in tactic form; a
 data-level `SExpr.toN?` was not needed for it.

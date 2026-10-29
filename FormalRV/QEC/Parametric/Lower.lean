@@ -46,7 +46,7 @@ open FormalRV.Framework.LDPC
 
 A CSS lattice surgery measures a product of logical `X`s or a product of logical `Z`s.  Three
 things put a `PPMStmt` outside that: a `Y` factor, a wire with no patch, and a block in which the
-product acts with BOTH kinds.  `addrOf` (GlobalIndex.lean:42-48) is TOTAL — an off-board wire
+product acts with BOTH kinds.  `addrOf` (`FormalRV/QEC/LogicalLayout/GlobalIndex.lean`) is TOTAL — an off-board wire
 silently returns `⟨blocks.length, _⟩` — so the off-board case must be checked explicitly or it
 lowers to a merge whose target is the identity. -/
 
@@ -168,7 +168,7 @@ def suppOrFail (blocks : List CodeBlock) (P : PauliProduct) : LowerFail ⊕ Bool
       | none => Sum.inr (boardSupp blocks P)
 
 /-- **THE STATEMENT-DEPENDENT LOWERING.**  Returns the lowered statement and the advanced magic
-counter.  Contrast `compilePPM` (StimDriver.lean:60), which returns the same circuit for every
+counter.  Contrast `compilePPM` (`FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean`), which returns the same circuit for every
 constructor it calls physical. -/
 def lowerStmt (blocks : List CodeBlock) (magicBase : Nat) :
     PPMStmt → Nat → QecStmt × Nat
@@ -216,7 +216,7 @@ def lowerProg (blocks : List CodeBlock) (magicBase : Nat) :
 
 /-! ## §5. Expansion to the physical circuit.
 
-`PhysOp` has exactly three constructors `prep | cx | meas` over bare `Nat` (PhysCircuit.lean:56-61)
+`PhysOp` has exactly three constructors `prep | cx | meas` over bare `Nat` (`FormalRV/QEC/Circuit/PhysCircuit.lean`)
 and `toStim` emits only `R/RX/CX/M/MX` — **there is no classical control at the physical layer**.
 The adaptive constructors are therefore resolved ONE LEVEL UP, here, against an outcome oracle;
 `PhysOp` is left untouched, so every existing counter and `toStim` applies verbatim. -/

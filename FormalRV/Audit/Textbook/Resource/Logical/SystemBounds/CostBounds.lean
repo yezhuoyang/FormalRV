@@ -317,7 +317,7 @@ private theorem foldl_cost_congr (f g : Nat → Cost) (h : ∀ k, f k = g k) :
 
 /-- **Does this cost expression read the loop index `v` OUTSIDE a predicate?**
 
-    `CostExpr.readsVar` (`CostSym.lean:328`) answers the same question counting predicate positions
+    `CostExpr.readsVar` (`FormalRV/Shor/Program/CostSym.lean`) answers the same question counting predicate positions
     as reads.  `evalB` never evaluates a predicate — an `iteE` becomes `comb` of both arms — so the
     predicate positions do not affect its value, and dropping them is what lets the `Cost.scale`
     collapse fire on the modular-arithmetic loops (whose bodies branch on `testBit`/`isZero` of a

@@ -67,11 +67,11 @@ The decoded target after the clean candidate equals `(x + c) % N`,
 regardless of where the workspace and flag sit.
 
 Dependencies (all q_start-parametric):
-- `sqir_style_modAddConst_dirtyFlag_state_eq` (CuccaroSQIRDirtyFlag.lean:1378);
-- `cuccaro_target_val_eq_sum_when_bits_match` (CuccaroDecoded.lean:102);
+- `sqir_style_modAddConst_dirtyFlag_state_eq` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroDirtyFlagStageCorrectness/BitLevelWorkspaceStateEq.lean`);
+- `cuccaro_target_val_eq_sum_when_bits_match` (`FormalRV/Arithmetic/Cuccaro/CuccaroDecoded.lean`);
 - `sqir_style_compareConst_candidate_workspace_restored_at_general`
-  (CuccaroSQIRDirtyFlag.lean:568);
-- `cuccaro_input_F_at_b` (CuccaroCorrectness.lean:240). -/
+  (`sqir_style_compareConst_candidate_workspace_restored_at_general` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroDirtyFlagStageCorrectness/WellTypedAndSizing.lean`);
+- `cuccaro_input_F_at_b` (`FormalRV/Arithmetic/Cuccaro/CuccaroCorrectness.lean`). -/
 theorem sqir_style_modAddConst_clean_candidate_target_decode_qstart
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)

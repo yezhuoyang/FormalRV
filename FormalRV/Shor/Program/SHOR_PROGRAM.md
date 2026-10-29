@@ -26,7 +26,7 @@ QFTinv(m)
 measure_phase(m)
 ```
 
-Matching the repo's definition (`QuantumPrimitives.lean:157`):
+Matching the repo's definition (`QPE_var` in `FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean`):
 `QPE_var = npar_H m ; controlled_powers (map_qubits (·+m) ∘ f) m ; QFTinv m`, with
 `QPE_var_lsb m anc f = QPE_var m anc (fun j => f (revIndex m j))`, `revIndex m j = m-1-j`
 — which is why the exponent at phase qubit `j` is `2^(m-1-j)`.

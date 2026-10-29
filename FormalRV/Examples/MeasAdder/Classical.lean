@@ -331,7 +331,7 @@ theorem Cng_vAll (j : Nat) : Cng (3*(j+2)) (vAll j) := by
 /-! ## §D. The read decoder
 
 The target decoder `gidney_target_val_eq_sum_when_bits_match` is shipped
-(`UncomputeCascade/Correctness.lean:126`).  Its read-side mirror is not, so it is proved here at
+(`gidney_target_val_eq_sum_when_bits_match` in `FormalRV/Arithmetic/RippleCarryAdder/UncomputeCascade/Correctness.lean`).  Its read-side mirror is not, so it is proved here at
 the same generality (`R % 2^bits`, no bound on `R`). -/
 
 theorem gidney_read_val_eq_when_bits_match (bits R : Nat) (f : Nat → Bool)

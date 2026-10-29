@@ -79,7 +79,7 @@ theorem stmtDenote_correct_split (d : Nat) (outs : List Bool) (b : Bool)
     stmtDenote d outs b (.correct [c'] P []) * stmtDenote d outs b (.correct [c] P [])
       = stmtDenote d outs b (.correct [c, c'] P []) := by
   -- `axisMat d [] = 1` holds by DEFEQ through `kindFn [] = fun _ => .I`; this is the idiom
-  --   `ToPPM/Embed.lean:89` and `TensorHigh.lean:226` already use, not a second proof of it.
+  --   `mulVec_axis_tensorHigh'` in `FormalRV/PauliRotation/Compiler/ToPPM/Embed.lean` and `mulVec_axis_tensorHigh` in `FormalRV/PauliRotation/Compiler/ToPPM/TensorHigh.lean` already use, not a second proof of it.
   have hnil : axisMat d ([] : PauliProduct) = 1 := opsMat_one d
   have hx : xorParity outs [c, c'] = (xorParity outs [c] ^^ xorParity outs [c']) := by
     simp [xorParity]

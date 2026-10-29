@@ -90,7 +90,7 @@ theorem per_band_shift_folds_general : normE (.add (V "anc") (L 0)) = V "anc" :=
 
 /-- The band-relative second control of `andChain`. -/
 def bandRel : GExpr := .add (V "anc") (.sub (V "j") (L 1))
-/-- What the frozen circuit writes (`FormalRV/QParamSpec/Oracles.lean:56`). -/
+/-- What the frozen circuit writes (`exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`). -/
 def frozenRel : GExpr := .sub (.add (V "anc") (V "j")) (L 1)
 
 /-- THEY ARE DIFFERENT FUNCTIONS.  At `j = 0`, `anc = 5`: `5` against `4`.  ℕ truncation, in

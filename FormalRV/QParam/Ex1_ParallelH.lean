@@ -119,7 +119,7 @@ theorem elab_hLayer_peel (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env env' 
 /-! ## §3. The shipped lowering — `Circ` to the repo's `BaseCom`
 
 Still structure: these are `Option (BaseCom dim)` equations. `Circ.toBaseCom` is the repo's own
-lowering (`GateLangLower.lean:64`); this file does not define a second one. -/
+lowering (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); this file does not define a second one. -/
 
 /-- The `BaseCom` a band of Hadamards lowers to. A `Nat → BaseCom dim`: it never sees a `Circ`. -/
 noncomputable def hBandCom (dim base : Nat) : Nat → BaseCom dim
@@ -533,7 +533,7 @@ reading of the source rather than a proof.
 
 * **D2 — THE LOOP BINDER CAPTURES A PARAMETER OF THE SAME NAME, SILENTLY.**
   `instantiate` conses `(v, lo + k)` onto the environment before elaborating the body
-  (`GateLang.lean:1222`), so if the binder name equals a parameter name, the parameter is
+  (`Circ.runAt` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), so if the binder name equals a parameter name, the parameter is
   SHADOWED and the gadget quietly means something else. Witnessed by `elab_hLayer_capture`:
   `hLayer bv nv bv` elaborates to `H (k + k)` — the base parameter has been replaced by the loop
   index, and nothing anywhere reports it. `elab_hLayer`'s `iv ≠ bv` hypothesis is exactly this
@@ -547,7 +547,7 @@ reading of the source rather than a proof.
   out-of-range convention (return `0`) means the failure is silent at the matrix level too.
 
 * **D4 — TWO LOOP CONSTRUCTORS THAT ARE "IDENTICAL IN ACTION" FORCE TWO DIFFERENT PROOFS.**
-  `GateLang.lean:180-181` documents `forRange` and `forRangeH` as identical in action, and at
+  `Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean` documents `forRange` and `forRangeH` as identical in action, and at
   Layer 2 they are. At Layer 1 they are NOT (`Elab.unrollAsc_ne_unrollHead`), so no theorem in
   this file transfers to the `forRangeH` spelling of the same gadget. Worse, the shapes dictate
   the Layer-2 combinatorics: `unrollAsc` peels the LAST cell, which forced the induction in
@@ -569,7 +569,7 @@ reading of the source rather than a proof.
   `BaseCom`, so the only semantics reachable from the shipped path is the DENSITY semantics
   `c_eval`. A `uc_eval` statement about the band is not directly reachable: `c_eval_hBandCom` had
   to re-derive the conjugation `M ρ M†` by hand, and the pure-state form needed `FormalRV.Shor.MeasuredANDUncompute.conj_outer_product`.
-  Core does have a two-at-a-time fusion (`DensitySem.lean:171`), but no `n`-ary one, so a
+  Core does have a two-at-a-time fusion (`c_equiv_useq_embedU_embedU` in `FormalRV/Core/DensitySem.lean`), but no `n`-ary one, so a
   unitary gadget of `n` gates cannot be handed to the unitary layer without a bespoke induction.
   Consequence for the layer discipline: Layer 2 for ANY unitary gadget is forced through density
   matrices, or through a hand-written second lowering — which is how seventeen semantics happen.

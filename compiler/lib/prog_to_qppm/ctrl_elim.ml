@@ -38,7 +38,7 @@ let anc_param = "__anc"
 
 (* ── §2.  THE SLOT TABLE. ──────────────────────────────────────────────────
 
-   IT CANNOT BE A FORMULA OFF THE DECLARED WIDTHS, and CtrlGadget.lean:100 says
+   IT CANNOT BE A FORMULA OFF THE DECLARED WIDTHS, and `FormalRV/Descent/CtrlGadget.lean` says
      why: a `.prog`'s `[q: …]` is a conservative bound and the bounds do not nest —
      `modMulInPlace[q: 4*bits+3]` is placed at `@ shift(bits)` inside
      `modMulMCP[q: 4*bits+3]`, and `bits + (4*bits+3) > 4*bits+3`.  So a slot is
@@ -54,14 +54,14 @@ let slots (n : string) : ctl_slots =
     { cw = Add (Mul (Lit 3, bits_e), Lit 3); anc = Add (Mul (Lit 3, bits_e), Lit 4) }
   else { cw = Add (Mul (Lit 4, bits_e), Lit 5); anc = Add (Mul (Lit 4, bits_e), Lit 6) }
 
-(** The OUTER scratch wire (`shAnc`, `CtrlDescend.lean:58`).  One wire, not a supply
+(** The OUTER scratch wire (`shAnc`, `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`).  One wire, not a supply
     indexed by nesting depth: nested control is refused outright, so there is only
     ever one layer to serve. *)
 let outer_anc : gexpr = Add (Add (Var "m", Mul (Lit 4, bits_e)), Lit 7)
 
 (* ── §3.  THE GATE SPELLINGS THE CONTROLLED HADAMARD NEEDS. ────────────────
 
-   `Rz q k` IS THE *NEGATIVE* STANDARD ROTATION (`GateLang.lean:412`): it puts
+   `Rz q k` IS THE *NEGATIVE* STANDARD ROTATION (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`): it puts
      `exp(-i·π/2^k)` on |1>, so `Rz q 0` is `Z`, `Rz q 1` is `S†`, `Rz q 2` is `T†`.
      The POSITIVE gates are composites.  Getting this backwards conjugates by
      `Ry(-π/4)` instead of `Ry(π/4)` — still unitary, still type-correct, and it

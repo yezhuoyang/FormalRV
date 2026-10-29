@@ -38,7 +38,7 @@ helper; the carry-in case routes through the
 its support.  At any `q` outside the workspace, distinct from
 `flagPos` and the j-th multiplier control position, the gate's
 output equals the input's value.  Port of
-`modmult_step_at_untouched_pos` (line 1712). -/
+`modmult_step_at_untouched_pos` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean`). -/
 theorem modmult_step_at_untouched_pos_qstart
     (bits q_start N a j flagPos m acc q : Nat) (hj : j < bits)
     (h_input : mult_input_F_qstart bits q_start m acc q = false)
@@ -63,7 +63,7 @@ theorem modmult_step_at_untouched_pos_qstart
   exact h_at_q
 
 /-- q_start-parametric: step gate's output at flag-0 position is
-`false`.  Port of `modmult_step_flag0_false` (line 1734). -/
+`false`.  Port of `modmult_step_flag0_false` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean`). -/
 theorem modmult_step_flag0_false_qstart
     (bits q_start N a j flagPos m acc : Nat) (hbits : 1 ≤ bits) (hj : j < bits)
     (h_qstart_ge_2 : 2 ≤ q_start)
@@ -79,7 +79,7 @@ theorem modmult_step_flag0_false_qstart
 
 /-- q_start-parametric: step gate's output above the multiplier
 register (for `q ≥ q_start + 2 * bits + 1 + bits`) is `false`.  Port
-of `modmult_step_above_layout_false` (line 1747). -/
+of `modmult_step_above_layout_false` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean`). -/
 theorem modmult_step_above_layout_false_qstart
     (bits q_start N a j flagPos m acc q : Nat) (hbits : 1 ≤ bits) (hj : j < bits)
     (hq : q ≥ q_start + 2 * bits + 1 + bits)
@@ -103,7 +103,7 @@ clean-candidate carry-in + this file's controlled wrapper). -/
 /-- q_start-parametric: the uncontrolled clean modular-add candidate
 restores the carry-in to `false`.  Port of
 `style_modAddConst_clean_candidate_carry_in_restored`
-(line 1637). -/
+(`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean`). -/
 theorem style_modAddConst_clean_candidate_carry_in_restored_qstart
     (bits q_start N c x flagPos : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -136,7 +136,7 @@ theorem style_modAddConst_clean_candidate_carry_in_restored_qstart
 /-- q_start-parametric: controlled candidate carry-in restored.
 Dispatches on `control`.  Port of
 `style_controlledModAddConst_candidate_carry_in_restored`
-(line 1657). -/
+(`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean`). -/
 theorem style_controlledModAddConst_candidate_carry_in_restored_qstart
     (bits q_start N c x controlIdx flagPos : Nat) (control : Bool)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -167,7 +167,7 @@ theorem style_controlledModAddConst_candidate_carry_in_restored_qstart
 
 /-- q_start-parametric: wrapper-level controlled mod-add carry-in
 restored.  Adds the `c = 0` identity case.  Port of
-`style_controlledModAddConst_gate_carry_in_restored` (line 1684). -/
+`style_controlledModAddConst_gate_carry_in_restored` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean`). -/
 theorem style_controlledModAddConst_gate_carry_in_restored_qstart
     (bits q_start N c x controlIdx flagPos : Nat) (control : Bool)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -196,7 +196,7 @@ theorem style_controlledModAddConst_gate_carry_in_restored_qstart
 
 /-- q_start-parametric: the controlled mod-add wrapper gate commutes
 with the entire install stack.  Port of
-`style_controlledModAddConst_gate_commute_install` (line 1362). -/
+`style_controlledModAddConst_gate_commute_install` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/OneStep.lean`). -/
 theorem style_controlledModAddConst_gate_commute_install_qstart
     (bits q_start m j N c flagPos num_bits : Nat) (f : Nat → Bool)
     (h_flag_lt_qstart : flagPos < q_start) :
@@ -276,7 +276,7 @@ theorem style_controlledModAddConst_gate_commute_install_qstart
 
 /-- q_start-parametric: step gate's output at the carry-in position
 (`q_start`) is `false`.  Port of `modmult_step_carry_in_restored`
-(line 1764). -/
+(`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StepPositions.lean`). -/
 theorem modmult_step_carry_in_restored_qstart
     (bits q_start N a j flagPos m acc : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)
     (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)

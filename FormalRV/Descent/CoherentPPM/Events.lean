@@ -50,7 +50,7 @@ inductive Event where
   deriving Repr
 
 /-- **STAGE ONE, ONE LEVEL OF CALL.**  Instantiate parameters; keep the block structure.  Mirrors
-`PPMSym.rots` (`Parametric.lean:69`) arm for arm, with the three new leaves.
+`PPMSym.rots` (`FormalRV/Descent/Parametric.lean`) arm for arm, with the three new leaves.
 
 `recCall` IS HOW THE CALLEE IS REACHED, and it is a PARAMETER rather than a self-reference.  That
 is what makes this definition STRUCTURAL on the term: every arm but `.call` recurses into a genuine
@@ -524,7 +524,7 @@ def eventsOf (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option (List Event) :=
 
 Counting the lowered `PPMProg` would count `useT` statements, which is only the depth-3 magic.
 A depth-`e ≥ 4` rotation emits ONE `useT` and `e − 3` deeper states that `lowerRotN`'s cascade
-consumes WITHOUT a `useT` statement (`LowerRotN.lean:154` — "No `useT`: at depth ≥ 4 the consumed
+consumes WITHOUT a `useT` statement (`headBlock` in `FormalRV/Descent/LowerRotN.lean` — "No `useT`: at depth ≥ 4 the consumed
 state is not a T state").  So the T-count of the lowered program UNDER-COUNTS the magic, exactly as
 `ExactShorPPM.lean:1232` proves.  This census reports both columns. -/
 

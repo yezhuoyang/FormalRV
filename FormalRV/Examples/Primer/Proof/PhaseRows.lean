@@ -58,7 +58,7 @@ theorem kickbackCX_assumes : kickbackCXReq.assumes
 /-- **`ensures` IS THE SAME WRITER, TIMES `(-1)^v`** — a `Ket.smul`, so `Assertion.asWriter`
     is `none` and `specTriple` takes the state-EQUALITY branch.  `(-1)^v` parses to
     `.pow (.neg (.lit 1)) (.var "v")`, and `SExpr.evalF`'s `.pow` arm is an INTEGER `zpow`
-    (`QParamExpr.lean:394`), not a complex `cpow` — so there is no branch cut anywhere here. -/
+    (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), not a complex `cpow` — so there is no branch cut anywhere here. -/
 theorem kickbackCX_ensures : kickbackCXReq.ensures
     = some { ket := .smul (.pow (.neg (.lit 1)) (.var "v"))
                (.w (.tensor (.ketE (.var "v") (.one .q (.var "ctl")))

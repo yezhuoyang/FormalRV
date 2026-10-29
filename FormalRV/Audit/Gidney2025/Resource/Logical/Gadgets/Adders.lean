@@ -609,7 +609,7 @@ theorem backCost_moves_with_p :
 
 These need §12's popcount chain plus `Circ.embed`, since
 both bodies are `@ shift(dlogBase)` blocks.  `Circ.costN?`'s `.embed` arm IS transparent
-(`GateLang.lean:2019`, `.embed _ b => b.costN? n env aenv`) and `cost_embed` below says so as a
+(`Circ.costN?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`, `.embed _ b => b.costN? n env aenv`) and `cost_embed` below says so as a
 theorem rather than leaving it assumed.
 
 **AND THE SPEC HALF NEEDED AN `evalF` ARM THAT DOES NOT EXIST.**  `QParamEval` ships

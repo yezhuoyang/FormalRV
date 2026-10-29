@@ -113,7 +113,7 @@ theorem readsAt_pureOf (dim q : Nat) (f : BasisFn) (hq : q < dim) :
 — INCLUDING AT ITS OWN CONTROL AND TARGET.**
 
 This is the one operator fact the row needed and the tree did not have in this form.  The corpus's
-`CZ(0,1)` lowers (`GateLangLower.lean:133`, the `.ctrl q (.Rz t k)` arm) to exactly
+`CZ(0,1)` lowers (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, the `.ctrl q (.Rz t k)` arm) to exactly
 `SQIRPort.controlled_Rz 0 1 (-(π/2^0))`, and `BaseUCom.is_fresh` is FALSE at wires `0` and `1` — so
 `pad_u_comm_uc_eval_of_fresh` cannot carry a reading of wire `0` or `1` past the correction.
 `controlled_Rz_acts_on_basis_correct` says the gate SCALES every `f_to_vec`, and a scalar commutes
@@ -217,7 +217,7 @@ noncomputable abbrev gmfrCom (dim CB : Nat) : BaseCom dim :=
 
 /-- **`gidneyMeasFirstRev` LOWERS TO `gmfrCom`.**  Note the asymmetry, which is
     `toBaseCom`'s: the QUBIT index carries `off`, the RECORD index does not
-    (`GateLangLower.lean:108`), so the slot is the bare `CB`. -/
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so the slot is the bare `CB`. -/
 theorem gidneyMeasFirstRev_lower (dim off CB : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 8 [("cb", CB)]
         (Circ.call "gidneyMeasFirstRev" [GExpr.var "cb"] MapExpr.idM)).toBaseCom

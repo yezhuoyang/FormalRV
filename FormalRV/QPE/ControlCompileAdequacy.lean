@@ -61,7 +61,7 @@ open FormalRV.Framework.BaseUCom
 
     in the repo's projector vocabulary (`pad_u q proj0 + pad_u q proj1 * ·`).
     Consumes the shipped induction `uc_eval_control_eq_proj_decomp`
-    (QPE/ControlledGates.lean:907) through the bridge
+    (`uc_eval_control_eq_proj_decomp` in `FormalRV/QPE/ControlledGates.lean`) through the bridge
     `not_mem_support_iff_is_fresh`; the `q ∉ u.support` hypothesis is
     load-bearing — `Framework.control_formula_fails_on_support_wire`
     (Core/ControlCompile.lean) exhibits its failure at `q ∈ u.support`. -/

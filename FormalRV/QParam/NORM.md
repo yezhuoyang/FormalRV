@@ -1,6 +1,6 @@
 # THE NORM FOR `Circ`  —  ONE PATH, AND THE CHECKER THAT ENFORCES IT
 
-`Circ` (`FormalRV/QParam/GateLang.lean:536`) accumulated **sixteen semantic
+`Circ` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) accumulated **sixteen semantic
 interpretations**. None arrived by a bad decision: each was a locally reasonable shortcut by
 someone who needed a property the existing path could not reach (`dSem` exists because
 `Circ.denote` erases `H`; `toEGate` exists because `dSem` did not fit; …). Two of them are now
@@ -17,20 +17,20 @@ in 19 families** when the allowlist was written. On 2026-10-10 the checker finds
 
 ```
   Circ (parametric)
-     |  elab   = Circ.instantiate            GateLang.lean:1203   (alias: elabAt, Lang/Elab.lean:91)
+     |  elab   = Circ.instantiate            FormalRV/QParam/GateLang/CostAndInstantiation.lean   (alias: elabAt, FormalRV/QParam/Elab.lean)
      v          THE language semantics. Circ → Circ. Structure only: no state, no matrix,
   Circ (ground)  no probability. Rules: FormalRV/QParam/Elab.lean  (49 theorems, EXIT=0).
-     |  lower  = Circ.toBaseCom              GateLangLower.lean:64
+     |  lower  = Circ.toBaseCom              FormalRV/Shor/Program/GateLangLower.lean
      v          THE single lowering. The only one covering the whole language
   BaseCom dim    (H, Rz, measure, cif). `Circ.toGate?` is NOT a rival: `toBaseCom` calls it
-     |           internally for the `.ctrl` arm (GateLangLower.lean:112-118) — a HELPER INSIDE
+     |           internally for the `.ctrl` arm (Circ.toBaseCom in FormalRV/Shor/Program/GateLangLower.lean) — a HELPER INSIDE
      |  state    the canonical lowering.
      v         = the TARGET's own semantics: `c_eval` (density), `uc_eval` (measurement-free
   matrix/state  fragment). NOT the language's business.
 ```
 
 Order is load-bearing: `toBaseCom` **refuses** `.call` / `.inv` / `.prim`
-(`GateLangLower.lean:148-151`), so elaboration must run first. `lower ∘ elab`, never `lower` alone.
+(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so elaboration must run first. `lower ∘ elab`, never `lower` alone.
 
 ## 2. THE RULE
 
@@ -112,7 +112,7 @@ positives. On 2026-10-10: 5 148 modules, 3 576 in the `Circ` import closure, **4
 reviewed for false positives). Tuned in five places, each because the untuned version produced false
 positives — and a checker with false positives gets disabled by the next person:
 
-1. **Import filter.** `FormalRV/QEC/FrontendAlgebraic.lean:129` defines an unrelated
+1. **Import filter.** `FormalRV/QEC/FrontendAlgebraic.lean` defines an unrelated
    `abbrev Circ := List Nat` (a circulant index list). A file is in scope only if it transitively
    imports `FormalRV.QParam.GateLang`. Without this: ~20 false positives in `QEC/`.
 2. **"Takes a circuit as *data*."** A binder that merely *mentions* a circuit inside a hypothesis

@@ -261,7 +261,7 @@ machine`, `Artifact_io.write_file ?layout` (passed under `derive-contracts`; `wr
 `compiler/test/program_source_plan.ml` (both plans on the corpus, both layouts);
 `scripts/check_audit_layout.py:35` (one member of another suffix, it is `NAME.machine` and first in `sources`);
 `compiler/lib/inputs/system_contracts.ml:54-56`, `:87`, `ftq_vm/sysprog.py:178`, `:294` and
-`FormalRV/QParamSpecSys/Core/NamedResourceSpec.lean:9-23` learn `service_window` and `round_body` (Lean in the
+`resourceField` in `FormalRV/QParamSpecSys/Core/NamedResourceSpec.lean` learn `service_window` and `round_body` (Lean in the
 next shared build; no Lean module reads a paper listing by path); `docs/design/PROGRAM_STAGE_FOLDERS.md`,
 `docs/design/QEC_TO_SYS_PASSES.md`, the stage-folder bullet of `AGENTS.md`, `docs/codemap/areas.json:832-834`;
 `.gitattributes`: `-text` for `*.sysprog *.qec *.qppm *.prog *.machine sources` (`ATTACK_feasibility.md:153-156`).

@@ -834,7 +834,7 @@ private def specSrcArr (block : String) : String :=
   expect "a WELL-FORMED `assumes` — read by `QParamParser.parseAssertion`, not skipped"
     "spec program:\n  requires  0 < n\n  assumes  {{ |0⟩_q[0, n) }}\n" "accepted"
   -- **`|…⟩_c[…]` — A KET OVER THE CLASSICAL REGISTER — IS BANNED (§7), AND WAS ACCEPTED BY
-  --   EVERY READER IN THE TREE UNTIL NOW.**  `QParamAst.lean:59` states the rule and asserts that
+  --   EVERY READER IN THE TREE UNTIL NOW.**  `setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean` states the rule and asserts that
   --   "the checker refuses it"; there was no such checker, on either rail.  A record is not a
   --   quantum state: what it HOLDS is an EQUATION (`Assertion.creg`), never a ket.
   expect "an `ensures` whose ket is over the CLASSICAL band"

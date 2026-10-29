@@ -35,7 +35,7 @@ set_option autoImplicit false
 /-! ## §1. Controlled phase now lowers — and to the right operator
 
 The emitted term is definitionally `FormalRV.Framework.BaseUCom.controlled_Rz` at the same
-arguments (`QPE/QPE.lean:50`), which is what connects this to the proved controlled-phase theory.
+arguments (`controlled_Rz` in `FormalRV/QPE/QPE.lean`), which is what connects this to the proved controlled-phase theory.
 That link is `rfl`, but it cannot be *stated* here: `QPE` is outside this module's import closure by
 design.  It is stated wherever both are visible. -/
 
@@ -70,7 +70,7 @@ theorem z_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
 /-! ### `cphaseC` — the classically-controlled phase
 
 Not to be confused with `cphase` above.  `Circ.cphase a b k = .ctrl a (.Rz b k)` is a COHERENT
-two-qubit gate; `Circ.cphaseC c b k = .cif c (.Rz b k)` (`GateLang.lean:206`) is a genuine
+two-qubit gate; `Circ.cphaseC c b k = .cif c (.Rz b k)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) is a genuine
 measure-and-feed-forward — the classical bit `c` is READ and the rotation is applied only on
 outcome 1.  They lower to different things (`embedU` of a 5-gate decomposition vs a two-branch
 `Com.meas`), and the semi-classical QFT arm of the GE2021 program is built from the SECOND.
@@ -141,7 +141,7 @@ theorem mzRecord_toBaseCom_isSome (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (of
 
 /-- **NEW — `Circ.mzInto q rec` lowers to the honest measure-into-a-record channel.**
 
-`mzInto q rec = .seq (.measure q rec) (.cif rec (.X q))` (`GateLang.lean:522`).  The two `Com.meas`
+`mzInto q rec = .seq (.measure q rec) (.cif rec (.X q))` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`).  The two `Com.meas`
 heads read DIFFERENT things and that is the point: the first measures the QUBIT `off + q` and writes
 its outcome to the RECORD slot `rec`; the second reads that RECORD slot `rec` and resets the qubit.
 No `CX` copy, and the record keeps holding the outcome after `q` is reset and reused — which is what
@@ -169,12 +169,12 @@ theorem measure_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
 /-! ## §1c. The loop rule for the H-faithful rail
 
 `Circ.toBaseCom` is the ONLY rail that keeps `H` and `Rz`: `applyNat`, `denote`, `toGate` and
-`toEGate` all send `.H`/`.Rz` to the identity (`GateLang.lean:243,244,926,927,284`; `Circ.Z`,
+`toEGate` all send `.H`/`.Rz` to the identity (`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`, `Circ.denote` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`, `Circ.toGate` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`; `Circ.Z`,
 `Circ.CZ` and `Circ.cphase` are all `Rz`-based, `:200,:202,:204`).  So every phase-carrying claim
 about the frozen program — the semi-classical QFT, the measured unlookup's masked phase flips, the
 coset prep's Hadamard sweep — has to be made here or not at all.
 
-And until now it could not be made about a LOOP.  The `.forRange` arm (`GateLangLower.lean:126-132`)
+And until now it could not be made about a LOOP.  The `.forRange` arm (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`)
 is an **`Option`-valued** `List.foldl`, not `js.foldl (Com.useq ·) cskip`, and no lemma turned one
 into the other; the only existing `toBaseCom` welds are `by rfl` at concrete numerals over a
 different gadget set.  These three rules are the parametric replacement — the `BaseCom` analogues
@@ -608,7 +608,7 @@ substitution, preserved by one inlining step, and collapsing to `lowerReady` onc
 per-gadget, per-library fact, checked once.
 
 **What this does NOT do, and the language says why.**  `Circ.expand`'s own docstring
-(`GateLangLower`'s sibling, `GateLang.lean:428-433`) records that the library is **not** non-recursive:
+(`GateLangLower`'s sibling, `Circ.expand` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`) records that the library is **not** non-recursive:
 `unaryQROM` recurses on its address width, `expand1` does not fold `ite`, so `expand` runs out of fuel
 leaving calls behind.  Reaching `hasCall = false` for GE2021 therefore needs `expandAt`/`instantiate`
 (which do fold the parameter branch), not `expand`.  §1f gives the preservation and the fixpoint step; the
@@ -678,7 +678,7 @@ theorem lowerReadyUC_substE :
   | forRangeDown _ _ b ih => intro σ; exact ih _
 
 /-- `ctrlRz` survives placement: the only body it accepts is an `.Rz`, and `place` maps an `.Rz`
-to an `.Rz` (it moves the WIRE and leaves the angle index alone, `GateLang.lean:656`). -/
+to an `.Rz` (it moves the WIRE and leaves the angle index alone, `Circ.substE` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`). -/
 theorem ctrlRz_place (m : MapExpr) (b b' : Circ) (hp : Circ.place m b = some b')
     (h : ctrlRz b = true) : ctrlRz b' = true := by
   obtain ⟨t, k, rfl⟩ := ctrlRz_inv b h
@@ -986,8 +986,8 @@ theorem lowerReadyUC_is_weaker :
 
 | gadget | why it fails | reachable from `ge2021FullShor`? |
 |---|---|---|
-| `cosetPrep` (`GidneyPrograms.lean:405-411`) | its `ctrl` body is a `forRange`, not an `.Rz`, so `ctrlRz` is `false` | **NO** — grep for `"cosetPrep"` finds only its own definition and the comment above it; nothing calls it |
-| the dlog row-loop gadget at `GidneyPrograms.lean:1133,1136` | uses `Circ.inv`, which `lowerReadyUC` rejects | **NO** — its params are `dlogBase`/`addBase`; it is Gidney-2025's loop3 arm |
+| `cosetPrep` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) | its `ctrl` body is a `forRange`, not an `.Rz`, so `ctrlRz` is `false` | **NO** — grep for `"cosetPrep"` finds only its own definition and the comment above it; nothing calls it |
+| the dlog row-loop gadget at `gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean` | uses `Circ.inv`, which `lowerReadyUC` rejects | **NO** — its params are `dlogBase`/`addBase`; it is Gidney-2025's loop3 arm |
 
 ⇒ **The route survives, but only over a REACHABLE-restricted `genv`.**  A consumer must pass the gadgets
 actually called from `ge2021FullShor`, not the whole library.  That is legitimate — `expand1` leaves a call
@@ -1009,7 +1009,7 @@ under-approximating there, not detecting a real failure.  Widening the `ctrl` ar
 reachable set. -/
 
 /-- **ANY `ctrl` whose body is a LOOP fails `lowerReadyUC`** — which is exactly `cosetPrep`'s shape
-(`GidneyPrograms.lean:409`: `ctrl (base+i) (forRange "b" … )`).
+(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`: `ctrl (base+i) (forRange "b" … )`).
 
 Stated at the shape and ∀-arguments rather than by transcribing the gadget: it cannot rot if the library is
 reordered, and it does not depend on `GPred`'s internals. -/
@@ -1035,7 +1035,7 @@ library.  The seven hazardous gadgets (`cosetPrep`, `gModExpLoaded`, `inner`, `p
 `prefixAndStep`, `rowLoop2`, `wordCnotsRev`) are all UNREACHABLE — legacy, exactly the
 live-versus-legacy split this repo has recorded before at module granularity.
 
-**And the call graph has exactly ONE cycle: `unaryQROMSeg` calls itself** (`GidneyPrograms.lean:158`,
+**And the call graph has exactly ONE cycle: `unaryQROMSeg` calls itself** (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`,
 `:164`).  That is the recursion `Circ.expand`'s docstring warns about — it names `unaryQROM`, but the LIVE
 recursive gadget is the segmented variant.  Its recursion is **structural and guarded**:
 `ite (nz (v "d"))` with the recursive calls at `d - 1` (`:154-167`), bottoming out at `d = 0`.
@@ -1233,7 +1233,7 @@ than an open problem — but it is a hypothesis here, not a theorem.
 Worth writing down because the shape is not obvious and a reader may expect a short lemma:
 
 `instantiate` spends fuel ONLY at `.call` (it recurses at `fuel - 1` there and at the SAME fuel on every
-other subterm, `GateLang.lean:1167-1205`).  So `hcall` holds exactly when every call-chain from the
+other subterm, `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`).  So `hcall` holds exactly when every call-chain from the
 program is shorter than `fuel` — i.e. it needs a **call-depth measure** relative to `genv`.
 
 And that measure is not structurally recursive on `Circ`: at a `.call` it must look the callee up in

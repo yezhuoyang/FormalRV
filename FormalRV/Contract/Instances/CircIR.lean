@@ -158,7 +158,7 @@ theorem denote_forRange_invariant (env : VarEnv) (aenv : ArrEnv) (v : String) (l
     (fun acc k => Circ.denote ((v, lo.eval env aenv + k) :: env) aenv b acc) s)
   exact foldl_invariant inv _ hstep _ s hs
 
-/-- The same for `forRangeH` — its `denote` arm is the SAME left fold (`GateLang.lean:941–943`),
+/-- The same for `forRangeH` — its `denote` arm is the SAME left fold (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`),
 so the two constructors differ only in the `Gate`/`EGate` association they emit, never in action. -/
 theorem denote_forRangeH_invariant (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) (inv : DState → Prop)

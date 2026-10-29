@@ -494,7 +494,7 @@ theorem dRev_refuses_measurement_and_feedforward (q : GExpr) :
 
 /-- THE DEGENERACY CONTROL for `dRev_channel_is_conjugation`: without a wire bound the
 witness matrix can be ZERO, so "conjugation form" is not on its own a coherence claim.  `uc_eval`'s
-three-qubit arm is literally `0` (`UnitarySemantics.lean:410`), which exhibits it. -/
+three-qubit arm is literally `0` (`uc_eval` in `FormalRV/Core/UnitarySem/UnitarySemantics.lean`), which exhibits it. -/
 theorem dRev_conjugation_can_be_degenerate (dim : Nat) (rho : DensityMat dim) :
     (0 : Square dim) * rho * (0 : Square dim)ᴴ = 0 := by
   simp

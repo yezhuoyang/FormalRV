@@ -259,7 +259,7 @@ def ourAddCost (r : Nat) : Nat := r
 def oldSplitPhaseupCost (a : Nat) : Nat :=
   4 * (2 ^ ((a + 1) / 2) - 1) + 2 * (2 ^ (a / 2) - 1)
 
-/-- **Our phaseup, as the program builds it** — `phaseupPP` (GidneyPrograms.lean:306), which
+/-- **Our phaseup, as the program builds it** — `phaseupPP` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`), which
     is the paper's own construction (main.tex:1455-1462): split the address in half, expand each
     half into its POWER PRODUCT with AND gates, apply the masked phase flips as CZs, release both
     products by measurement. The two power products are the entire Toffoli cost.

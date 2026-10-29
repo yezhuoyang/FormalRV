@@ -650,7 +650,7 @@ def resourceLine (kvs : List (String × IdxExpr)) : String :=
 /-! ## §9. Gadget blocks — what a library is made of.
 
 Four of the fourteen `.qppm` artifacts have no `program` block at all: `primer`, `cuccaro`,
-`gidney`, `modmult`.  They are libraries, they exist to be called, and `QParamPPM/File.lean:404`
+`gidney`, `modmult`.  They are libraries, they exist to be called, and `FormalRV/QParamPPM/File.lean`
 admits them for exactly that reason.  A `.qppm` library that could not compile to a `.qec` library
 would leave four of the fourteen with nothing to compile TO — which is how they came to be reported
 as `OK nodes=1` for a program that does not exist. -/

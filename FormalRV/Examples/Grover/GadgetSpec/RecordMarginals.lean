@@ -770,7 +770,7 @@ theorem gN_k1_grover_N_now_needs_only_k0
   `FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct` (QPE/ControlledGates), and
   `CircBornRail.trace_pureOf`.
 
-  VERIFIED by `lean_multi_attempt` at `FormalRV/QParamSpec/Grover.lean:2518` — the whole block in ONE
+  VERIFIED by `lean_multi_attempt` at `gN_recCell_pure` in `FormalRV/Examples/Grover/GadgetSpec/NonVacuity.lean` — the whole block in ONE
   snippet, zero `diagnostics` of severity error, and all 38 `#verify_clean` reporting
   `✓ verifier ACCEPTS … (axioms: [propext, Quot.sound, Classical.choice])`.  No `sorry`, no
   `decide`, no `native_decide`.  `gN_k1_lower` is `rfl` on `groverLower`, so no second evaluator is

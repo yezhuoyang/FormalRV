@@ -1442,7 +1442,7 @@ theorem the_measured_grayWindowStep :
 **`cost_call_forRange_sum_env` CANNOT PRICE THIS CELL, AND THE REASON IS STRUCTURAL.**  That
 rule needs `groundAfter genv fc cell = true` at a NUMERAL `fc`, and `groundAfter` can NEVER be true
 above a self-recursion: it bottoms out at `isGround`, `isGround (.call …) = false` unconditionally
-(`Elab.lean:470`), and it takes BOTH branches of an `ite` WITHOUT evaluating the predicate — so a
+(`isGround` in `FormalRV/QParam/Elab.lean`), and it takes BOTH branches of an `ite` WITHOUT evaluating the predicate — so a
 `d != 0` recursion never terminates syntactically.  No choice of `fc` helps.  Read from the
 definition, not sampled.
 

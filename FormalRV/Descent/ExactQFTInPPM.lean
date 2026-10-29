@@ -84,10 +84,10 @@ def cpRungRots (d x y : Nat) : List RotN :=
 
 /-- **THE EXACT (UNBANDED) PHASE LADDER FOR ONE TARGET.**  Controls `t+1 … n−1`, in that order,
 each at its own distance `k − t`.  NOTHING is dropped — contrast `aqftLadderLow`
-(`QFTLadder.lean:54`), which keeps only the single `d = 1` rung per target.
+(`aqftLadderLow` in `FormalRV/PauliRotation/Compiler/QFTLadder.lean`), which keeps only the single `d = 1` rung per target.
 
 The index list `List.range' (t + 1) (n - (t + 1))` is COPIED from
-`RealDictionary.ladderFoldLSB` (`Descent/RealDictionary.lean:280`), which in turn comes from the
+`RealDictionary.ladderFoldLSB` (`FormalRV/Descent/RealDictionary.lean`), which in turn comes from the
 repo's own `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold`, so the control order is
 the real circuit's, not a choice made here. -/
 def cpLadderRots (n t : Nat) : List RotN :=
@@ -297,7 +297,7 @@ theorem denoteSeq_cpRungRots (n d x y : Nat) (hxy : x < y) (hy : y < n) :
       (congr 1; linarith [quarter_angle d])
 
 /-- **THE ANCHOR.**  At `d = 1` the general recipe IS the repo's hand-built `csDagRots`
-(`QFTLadder.lean:45`) — same signs, same axes, same `π/8` — embedded by `ofRot`.  So the
+(`csDagRots` in `FormalRV/PauliRotation/Compiler/QFTLadder.lean`) — same signs, same axes, same `π/8` — embedded by `ofRot`.  So the
 generalization is pinned to an object whose semantics were proved independently
 (`QFTRows.csDag_rots_denote`), rather than only to its own derivation. -/
 theorem cpRungRots_one_eq_csDagRots (t : Nat) :

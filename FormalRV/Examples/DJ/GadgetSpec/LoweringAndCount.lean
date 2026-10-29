@@ -182,7 +182,7 @@ theorem djProg_elab_isGround (env : VarEnv) (f : Nat) :
   rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
     FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
-  -- `⨾` is `infixr:25` (`GateLang.lean:423`), so the `isGround` conjunction nests to the RIGHT.
+  -- `⨾` is `infixr:25` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the `isGround` conjunction nests to the RIGHT.
   refine ⟨hBand_elab_isGround [] env (f + 7) _,
           ?_, ?_, djOracle_elab_isGround [] env (f + 2) _ _,
           hBand_elab_isGround [] env (f + 3) _,

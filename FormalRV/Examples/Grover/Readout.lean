@@ -255,7 +255,7 @@ first version of this file measured the bare loop variable (`Circ.mzInto (.var "
 Grover's readout — its band starts at `0`.  `Shor.prog`'s `measurePhase` measures `base + i`, and
 `off` CANNOT absorb that: `off` is the wire shift `toBaseCom` applies to the whole lowered circuit,
 so moving `base` into it would move the RECORD slot too, and the record index is deliberately NOT
-shifted (`GateLangLower.lean:108`).  The base belongs in the GExpr, where the parse puts it.
+shifted (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  The base belongs in the GExpr, where the parse puts it.
 
 THE THREE PREMISES OF `ez_unrollAsc_release`, DISCHARGED:
   * trip `i` ESTABLISHES — that is `FormalRV.Examples.MeasAdder.Ancilla.ez_mzInto`, i.e. the surface statement pair;

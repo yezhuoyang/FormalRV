@@ -192,7 +192,7 @@ theorem cost_unrollAsc_head_rest (env : VarEnv) (aenv : ArrEnv) (nc : Nat) (c0 c
 
 **`for n > k ≥ 0` IS A DIFFERENT FOLD, NOT A REVERSED ONE.**  `elabAt` sends `forRangeDown` to
 `FormalRV.QParam.unrollDown`, whose peel rule changes the **SEED** rather than the tail
-(`Elab.lean:404`: *"the descending shape has NO seed-independent peel rule"* —
+(`downFrom_succ` in `FormalRV/QParam/Elab.lean`: *"the descending shape has NO seed-independent peel rule"* —
 `unrollDown g (m+1) = downFrom g (skip ⨾ g m) m`).  `Ledger.unrollAsc` cannot be instantiated at it:
 that rule's induction keeps the accumulator fixed and appends at the end, which is exactly what a
 descending fold does NOT do.
@@ -238,7 +238,7 @@ theorem cost_downFrom_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → 
       and_intros <;> omega
 
 /-- **THE DESCENDING LOOP RULE** — `cost_downFrom_sum` at `seed := skip`.
-    `Circ.skip` costs `{}` at every control depth (`GateLang.lean:1998`), which is what makes the
+    `Circ.skip` costs `{}` at every control depth (`Circ.costN?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`), which is what makes the
     seed term vanish and the answer coincide with `cost_unrollAsc_sum`'s. -/
 theorem cost_unrollDown_sum (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → Cost)
     {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some (x k)) :

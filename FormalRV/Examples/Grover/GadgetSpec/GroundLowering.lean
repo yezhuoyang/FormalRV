@@ -292,7 +292,7 @@ theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
 
 /-- **`ctrlFree` ADMITS THE CONTROLLED PHASE.**
 
-    `Circ.toBaseCom` has a DEDICATED arm for `.ctrl q (.Rz t k)` (`GateLangLower.lean:105`, the
+    `Circ.toBaseCom` has a DEDICATED arm for `.ctrl q (.Rz t k)` (`FormalRV/Shor/Program/GateLangLower.lean`, the
     ABC-decomposed `CRz`) which emits a single `Com.embedU` and never consults `Com.control?`, so
     it can never refuse — ∀ `q`, ∀ `t`, ∀ `k`, ∀ `dim`, ∀ `env`, ∀ `off`.
 

@@ -500,7 +500,7 @@ type prog =
   | Op of op
   | Seq of prog * prog
   (* [!!!] THE PER-TRIP PERIOD IS PART OF THE LOOP, NOT AN ANNOTATION.
-     `System/SysProg.lean:313-316` states what it buys: it is what makes
+     `SysProg` in `FormalRV/System/SysProg.lean` states what it buys: it is what makes
      `QParamSpecSys.Schedule.body_fits_no_cross_trip_conflict` STATABLE at all -
      without it a reader knows when each op inside ONE trip runs and nothing
      about whether trip r+1 may start before trip r has finished.  This printer

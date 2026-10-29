@@ -103,7 +103,7 @@ let idle_hold_idx (m : machine) (rounds : idx) : idx =
 
     [!] `d` IS NOT A FIELD.  It comes from the `code` declaration and always has
       (`mhdr` reads `code.Code.d`); declaring it twice is exactly the drift
-      `FormalRV/System/Machine.lean:403` `ge2021_distance_matches_code` exists to
+      `FormalRV/System/Machine.lean` `ge2021_distance_matches_code` exists to
       forbid. *)
 let machine_of_kvs (kvs : (string * int) list) : machine =
   List.fold_left
@@ -7150,7 +7150,7 @@ let solve_self_span ~(gname : string) ~(dv : string) (span_at : idx -> idx) : id
         gname (pp k1) dv
 
 (** THE AUTHORED MACHINE, RENDERED AS THE `machine { … }` BLOCK THE LANGUAGE ALREADY
-    DEFINES.  Key order and spelling are `QParamSpecSys/Spec.lean:1244 renderMachine`'s, so a
+    DEFINES.  Key order and spelling are `renderMachine`'s (`FormalRV/QParamSpecSys/Core/Spec/ResourceLine.lean`), so a
     listing this compiler writes is readable by the checker written for hand-authored ones.
 
     ONLY WHAT THE SOURCE DECLARED IS EMITTED.  A field the author did not declare is

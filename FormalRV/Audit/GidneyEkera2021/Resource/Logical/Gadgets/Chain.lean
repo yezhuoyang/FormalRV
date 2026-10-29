@@ -395,7 +395,7 @@ theorem cliffUnlookup_value (F : Nat) (c : Ctx) (WE WW TO : SExpr) (Wv wv : Nat)
 /-! ### §19c The two new circuits — `powerProductRelease` and `ge2021UnlookPhaseup`
 
 NEITHER HAS A `spec` BLOCK.  They are internal to `ge2021Unlookup`; there is no column here and
-none is claimed.  `CZ a b` IS `.ctrl a (.Rz b (.lit 0))` (`QParam/GateLang.lean:484`) and a
+none is claimed.  `CZ a b` IS `.ctrl a (.Rz b (.lit 0))` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) and a
 `.ctrl` costs its body at one more control, so the frozen price is `crzCost 0 = { cliff := 3 }` —
 the same leaf §13 spends. -/
 

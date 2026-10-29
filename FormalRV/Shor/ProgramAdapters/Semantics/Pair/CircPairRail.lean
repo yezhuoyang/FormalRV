@@ -456,7 +456,7 @@ which is where the algorithm's correctness lives.
 the SCALED analogue (`M · f_to_vec f = ω f • f_to_vec f`), and that leaf did not exist anywhere —
 which is what blocked a phase-carrying postcondition for `ventCorrectAt` / `ventPhaseup`.
 
-Note `dPhase` has no `.cif` arm (`CircMzFragment.lean:221-228`), so `ventCorrectAt` is **not** a
+Note `dPhase` has no `.cif` arm (`FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircMzFragment/ReleaseCells.lean`), so `ventCorrectAt` is **not** a
 phase network and `dPhase_pair` cannot be applied to it whole.  It applies to the `Z` inside each
 guard, and `cif_pair_channel` lifts across the guard.  That is the route taken here. -/
 
@@ -490,8 +490,8 @@ theorem embedU_Rz_pair (dim n : Nat) (hn : n < dim) (θ : ℝ) (f g : Nat → Bo
   exact conj_outerOf_of_scaledBasisAction dim _ (fun h => rzPhase θ (h n))
     (fun h => f_to_vec_Rz_uc_eval dim n hn θ h) f g
 
-/-- `Circ.Z q = Rz q 0` (`GateLang.lean:200`), which `toBaseCom` sends to the angle `−π`
-    (`GateLangLower.lean:74-76`); that phase is `−1`, i.e. genuinely `Z` and not `Z` up to a
+/-- `Circ.Z q = Rz q 0` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), which `toBaseCom` sends to the angle `−π`
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); that phase is `−1`, i.e. genuinely `Z` and not `Z` up to a
     global phase. -/
 theorem rzPhase_neg_pi_true : rzPhase (-Real.pi) true = -1 := by
   show Complex.exp (((-Real.pi : ℝ) : ℂ) * Complex.I) = -1
@@ -567,7 +567,7 @@ noncomputable def ventCellCom (dim : Nat) (p : Nat × Nat) : BaseCom dim :=
   Com.meas p.1 (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) p.2)) Com.cskip
 
 /-- The ACCUMULATE-shaped chain `toBaseCom` builds for a `Circ.forRange`
-    (`GateLangLower.lean:126-132`: `foldl` of `Com.useq` from `Com.cskip`). -/
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`: `foldl` of `Com.useq` from `Com.cskip`). -/
 noncomputable def ventChainCom (dim : Nat) (cells : List (Nat × Nat)) (C : BaseCom dim) :
     BaseCom dim :=
   cells.foldl (fun acc p => Com.useq acc (ventCellCom dim p)) C

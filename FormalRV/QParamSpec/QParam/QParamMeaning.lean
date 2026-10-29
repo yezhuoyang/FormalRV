@@ -197,7 +197,7 @@ theorem bandProj_eq_padBand (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool) :
 
 /-- `|+⟩`/`|−⟩` as projectors — `H · P_b · H`.
 
-**THIS IS DJ'S DEFINITION, ADOPTED WHOLESALE.**  `FormalRV/QParamSpec/DJ.lean:447` already defines
+**THIS IS DJ'S DEFINITION, ADOPTED WHOLESALE.**  `minusProj` in `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean` already defines
 `minusProj q dim = uc_eval (H q) * proj q dim true * uc_eval (H q)`, and the `minus : Bool` of the
 grammar lines up exactly with `proj`'s `b : Bool` — so `|−⟩` is `b = true` and `|+⟩` is `b = false`,
 and `FormalRV.Examples.DJ.Spec.minusProj_is_pmProj` is `rfl`.
@@ -462,7 +462,7 @@ The lanes prove ONE-SIDED support statements — `Grover.ZeroAt dim q ρ` is lit
 `proj q dim false * ρ = ρ`, and `Lookup`/`MeasAdder` have the same shape.  `satisfiesWriter` below
 demands a CONJUGATION, `P * ρ * Pᴴ = ρ`.  Getting from one to the other needs `ρ * P = ρ`, i.e.
 `ρᴴ = ρ` — and `DensityMat` is `abbrev DensityMat := Square dim`, with the physical constraints
-DELIBERATELY not in the type (`FormalRV/Core/DensitySem.lean:29`).  So Hermiticity is not free; it
+DELIBERATELY not in the type (`DensityMat` in `FormalRV/Core/DensitySem.lean`).  So Hermiticity is not free; it
 has to be propagated through the channel, and nothing did.
 
 IT IS FOUR CASES, BECAUSE `BaseCom` HAS FOUR CONSTRUCTORS.  `cskip` is the identity; `embedU`
@@ -912,7 +912,7 @@ def Assertion.asWriter (a : Assertion) : Option Writer :=
 /-- **THIS EQUALITY IS TOO STRONG, AND DJ's EXISTING PROOF IS THE EVIDENCE.  DO NOT BUILD ON
     IT — see `specTripleStabilises` below for the shape that is actually owed.**
 
-    `FormalRV/QParamSpec/DJ.lean:499`'s `dj_A` — already PROVED — states the same content as
+    `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`'s `dj_A` — already PROVED — states the same content as
     `ensures {{ |0⟩_q[0,n) ⊗ |−⟩_q[n] }}` like this:
 
     ```

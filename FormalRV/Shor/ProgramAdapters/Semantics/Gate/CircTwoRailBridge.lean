@@ -30,9 +30,9 @@ On a **computational basis state**, the density channel IS the bit-value semanti
 for any `c` in the straight-line fragment translating to `g`.  Two facts make it work and both were
 already proved — this module is composition, not new mathematics:
 
-* `uc_eval_toUCom_acts_on_basis` (`Arithmetic/Correctness.lean:229`) — a well-typed `Gate`'s unitary
+* `uc_eval_toUCom_acts_on_basis` (`FormalRV/Arithmetic/Correctness.lean`) — a well-typed `Gate`'s unitary
   sends `f_to_vec dim f` to `f_to_vec dim (Gate.applyNat g f)`;
-* `straightLine_collapses` (`CircBaseComGateFragment.lean:708`) — a straight-line `Circ`'s density
+* `straightLine_collapses` (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`) — a straight-line `Circ`'s density
   image is conjugation by exactly that gate.
 
 The one genuinely new step is §1: conjugating a PURE state by a unitary keeps it pure, and tracks
@@ -108,7 +108,7 @@ theorem straightLine_c_eval_pureOf (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c
 /-! ## §3. The offset-free form, and the join to `Circ.denote`
 
 At `off = 0` the gate is unshifted, so the bridge reads directly against the `Circ`-level value
-theorems the repo already has — and `denote_eq_applyNat` (`Contract/Instances/CircIR.lean:848`)
+theorems the repo already has — and `denote_eq_applyNat` (`FormalRV/Contract/Instances/CircIR.lean`)
 carries it the last step to `Circ.denote`, the rail the loop arithmetic is stated on. -/
 
 /-- **THE BRIDGE, AT ZERO OFFSET.**  The form a consumer with a `Circ`-level value theorem
@@ -198,7 +198,7 @@ forward straight-line fragment, and proving it ONCE removes the obligation from 
 future consumer.
 
 * `Gate.applyNat` writes with `update`, `Circ.applyNat` with `setBit`; the two are the same function
-  definitionally (`QuantumLib.lean:619` vs `GateLang.lean:226`), which is why the leaf arms are `rfl`.
+  definitionally (`update` in `FormalRV/Core/QuantumLib.lean` vs `Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), which is why the leaf arms are `rfl`.
 * The loop arm is the content: `toGate?` folds `Option`-valued and may fail midway, so the induction
   carries "once failed, always failed" alongside the accumulator.
 
@@ -351,7 +351,7 @@ until it is discharged the consumer cannot be instantiated.  The repo proves `We
 gates in several places, but two of those proofs are `private` and none of them is generic, so each
 new gadget was paying for it again.
 
-Three structural rules remove that.  `WellTyped` (`GateToUCom.lean:109`) is a conjunction of wire
+Three structural rules remove that.  `WellTyped` (`FormalRV/Arithmetic/GateToUCom.lean`) is a conjunction of wire
 bounds and CCX distinctness, so it is monotone in `dim`, it survives `gateShift`, and it distributes
 over the accumulate-fold every cascade in this repo is built from. -/
 
@@ -603,14 +603,14 @@ theorem gateSafe_refuses_aliased :
 
 /-! ## §9. `Circ.embed` — the bridge reaches embedded gadgets
 
-`straightLine` and `slFwd` both send `.embed` to `false` (`CircBaseComGateFragment.lean:178`,
+`straightLine` and `slFwd` both send `.embed` to `false` (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComGateFragment.lean`,
 `:235`), so every EMBEDDED gadget was outside the bridge.  That matters: `gLoop2Step` and
 `gUnloop2Step` — the two L5 step gadgets that are H-free after inlining, i.e. the only two the
 basis-state route could ever reach — are both built from `Circ.embed dlogBase (…)`.
 
 Extending the fragment predicates would mean re-doing `straightLine_collapses`' induction in
 another module.  It is unnecessary: `Circ.toBaseCom`'s embed arm is *literally an offset shift*
-(`GateLangLower.lean:119`, `| .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval …)`),
+(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, `| .embed o b, env, off => b.toBaseCom aenv dim env (off + o.eval …)`),
 so an embedded gadget's channel is the inner gadget's channel AT A SHIFTED OFFSET — and §2 is
 already stated at ∀ offset.
 

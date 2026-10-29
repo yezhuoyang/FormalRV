@@ -123,7 +123,7 @@ theorem lowerGate_denote (m : Nat) (g : FormalRV.Framework.Gate)
 /-! ## §2b. The Hadamard row, standalone.
 
 **`H` WAS NOT COVERED BY `lowerGate_denote` AND NOTHING SAID SO.**  `Framework.Gate` is exactly
-`I | X | CX | CCX | seq` (`Core/Gate.lean:29`), so the capstone above says nothing whatever about a
+`I | X | CX | CCX | seq` (`Gate` in `FormalRV/Core/Gate.lean`), so the capstone above says nothing whatever about a
 Hadamard.  The only place `H`'s lowering had a matrix-level theorem was BUNDLED inside
 `lowerShorQPE_denote`, as one factor of a QPE stage — unusable for any other caller, and invisible
 as a gap because the capstone's name does not mention which gates it covers.

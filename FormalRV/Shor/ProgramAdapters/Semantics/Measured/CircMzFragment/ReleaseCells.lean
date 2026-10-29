@@ -86,12 +86,12 @@ theorem isMx_eq_some {c : Circ} {q : GExpr} (h : isMx c = some q) :
 
 /-- THE PAPER'S `mx_rz` CELL, as a `Circ`.
 
-Transcribed from the frozen `powerProductRelease` (`GidneyPrograms.lean:444-449`):
+Transcribed from the frozen `powerProductRelease` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`):
 
     H q ⨾ measure q q ⨾ cif q ( CZ (pp+S) (addr+i) ⨾ X q )
 
 i.e. an X-basis measure-and-clear whose classical fixup carries a DIAGONAL PHASE CORRECTION `P` in
-front of the reset `X`.  `⨾` is `infixr` (`GateLang.lean:195`), so the association is exactly the
+front of the reset `X`.  `⨾` is `infixr` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the association is exactly the
 right-nesting below.  This is the cell `mzPeep?` cannot see. -/
 def mxRzCell (q : GExpr) (P : Circ) : Circ :=
   Circ.seq (Circ.H q) (Circ.seq (Circ.measure q q) (Circ.cif q (Circ.seq P (Circ.X q))))
@@ -158,7 +158,7 @@ own tiny grammar (`dPhase`) and their own wire conditions (`pSafe`), kept SEPARA
 
 /-- Circuits that are pure phase: `Rz`, controlled phase, and their sequences, conditionals and
 loops.  The `.ite` arm is load-bearing: the frozen `maskedPhaseFlips`
-(`GidneyPrograms.lean:456-462`) is `forRange / forRange / ite / ctrl _ (Circ.Z _)`, and without
+(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) is `forRange / forRange / ite / ctrl _ (Circ.Z _)`, and without
 `.ite` the vent's phase body is refused (measured, §10). -/
 def dPhase : Circ → Bool
   | .skip => true
@@ -460,7 +460,7 @@ theorem dPhase_fixes_smul_pureOf (dim : Nat) (P : Circ) (hP : dPhase P = true)
 /-- **A CONDITIONAL WHOSE BODY FIXES EVERY BASIS STATE IS THE IDENTITY ON THE DIAGONAL.**
 
 The rung the vent needs.  `Circ.cif c b` lowers to `Com.meas (off+c) b' Com.cskip`
-(`GateLangLower.lean:80-83`), i.e. it branches on the QUANTUM wire.  When the body is a phase
+(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), i.e. it branches on the QUANTUM wire.  When the body is a phase
 network both branches are the identity, so the two rails agree — WHICHEVER way the branch falls, and
 therefore without any claim about what the wire holds.
 
@@ -492,7 +492,7 @@ than `X q`.
 §6 says that difference is invisible on the diagonal: if the conditional's extra prefix fixes the
 ON-branch state, the whole conditional has the same channel.  So the `mx_rz` cell's channel reduces
 to `mxCell`'s WITHOUT redoing the projector algebra — the prefix is discharged by §4c and
-`c_eval_smul` (`Core/DensitySem.lean:503`), because the ON-branch state is a scalar multiple of a
+`c_eval_smul` (`FormalRV/Core/DensitySem.lean`), because the ON-branch state is a scalar multiple of a
 basis state. -/
 
 /-- **A CONDITIONAL'S BODY MAY BE PREFIXED BY ANYTHING THAT FIXES THE ON-BRANCH STATE.** -/

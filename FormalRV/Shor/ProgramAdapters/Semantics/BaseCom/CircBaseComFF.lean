@@ -182,7 +182,7 @@ theorem toBaseComFF_cif (aenv : ArrEnv) (dim recBase off : Nat) (env : VarEnv) (
 
 **`Circ.toBaseCom` writes and reads one record slot.**  Its `.cif` arm emits
 `Com.meas (c.eval env aenv) …` with no `off` at all, and its `.measure` arm emits a recording
-`X` at index `c` instead of `Com.cskip` (`GateLangLower.lean:97-99, 102-105`).  So the claim that
+`X` at index `c` instead of `Com.cskip` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  So the claim that
 the composite measures at `off+base+w` and branches at `off+w` is false of it at every base.  The
 statements below need no `0 < base`: they hold at every base, `0` included, and
 `toBaseCom_composite_record_is_base_free` is the control that shows the base still moves
@@ -376,7 +376,7 @@ theorem toBaseComFF_seq_isSome (aenv : ArrEnv) (dim recBase : Nat) (env : VarEnv
 
 /-- A `cif` FF-lowers when its body does.  The FF and the frozen lowering do not differ in
     CONTENT here: `Circ.toBaseCom`'s `cif` arm branches on the bare record index `c`
-    (`GateLangLower.lean:104`), so the two differ only by the record BASE (`recBase + c` vs `c`).
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so the two differ only by the record BASE (`recBase + c` vs `c`).
     They agree in TOTALITY, which is why the guard is shared. -/
 theorem cif_toBaseComFF_isSome (aenv : ArrEnv) (dim recBase : Nat) (env : VarEnv) (off : Nat)
     (c : GExpr) (b : Circ) (hb : (toBaseComFF aenv dim recBase b env off).isSome = true) :

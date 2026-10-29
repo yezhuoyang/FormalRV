@@ -31,7 +31,7 @@ After applying the q_start constant multiplier `modmult_const_gate_qstart`
 to the initial input `mult_input_F_qstart bits q_start m 0`, the
 non-target workspace positions are clean and the multiplier control
 bits are preserved.  Mirrors the workspace conjuncts of the hard-coded
-`modmult_const_gate_clean` (line 2629).
+`modmult_const_gate_clean` (below).
 
 Strategy: instead of porting an explicit prefix-workspace induction
 (the hard-coded version doesn't have one), reuse
@@ -53,7 +53,7 @@ theorem mult_input_at_below_qstart_eq_false_qstart
   rw [if_pos hq]
 
 /-- q_start-parametric: the read register of `mult_input_F_qstart`
-is 0.  Port of `mult_input_read_decode` (line 129). -/
+is 0.  Port of `mult_input_read_decode` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_read_decode_qstart
     (bits q_start m acc : Nat) :
     cuccaro_read_val bits q_start (mult_input_F_qstart bits q_start m acc) = 0 := by
@@ -69,7 +69,7 @@ theorem mult_input_read_decode_qstart
 
 /-- q_start-parametric: the top-carry position `q_start + 2 * bits`
 of `mult_input_F_qstart` is `false`.  Port of
-`mult_input_top_carry_false` (line 162). -/
+`mult_input_top_carry_false` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_top_carry_false_qstart
     (bits q_start m acc : Nat) (hbits : 1 ≤ bits) :
     mult_input_F_qstart bits q_start m acc (q_start + 2 * bits) = false := by
@@ -92,7 +92,7 @@ Proof routes through `modmult_prefix_state_eq_qstart`
 at `k = bits` + `modmult_acc_spec_eq_mul_mod` (q_start-independent)
 to reshape the post-gate state, then reads each conjunct off the input
 state shape.  Port of the workspace conjuncts of
-`modmult_const_gate_clean` (line 2629). -/
+`modmult_const_gate_clean` (below). -/
 theorem modmult_const_gate_workspace_qstart
     (bits q_start N a m flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -447,7 +447,7 @@ theorem modmult_target_idx_qstart_value (q_start i : Nat) :
 
 /-! ### Per-position behavior of `modmult_swap_acc_mult_aux_qstart`. -/
 
-/-- q_start port of `modmult_swap_acc_mult_aux_at_mult_out_range` (line 3097).
+/-- q_start port of `modmult_swap_acc_mult_aux_at_mult_out_range` (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean`).
 At a multiplier bit `i ≥ k`, swap output = input. -/
 theorem modmult_swap_acc_mult_at_mult_out_range_qstart
     (bits q_start k i : Nat) (hk : k ≤ bits) (hi_ge : k ≤ i) (hi_bits : i < bits)

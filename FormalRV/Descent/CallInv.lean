@@ -178,7 +178,7 @@ theorem shorProgram_expand9_noCall :
 
 /-- **`expand_noCall`, for EVERY sufficient fuel.**  One kernel evaluation (above) plus
 `expand_stable` gives the whole tail of the fuel axis — including the `16` that
-`AuditManifest.lean:37` and `ShorFull.shorProgramExpanded` actually use. -/
+`FormalRV/Shor/Program/AuditManifest.lean` and `ShorFull.shorProgramExpanded` actually use. -/
 theorem shorProgram_expand_noCall (fuel : Nat) (h : 9 ≤ fuel) :
     (Circ.expand shorGadgets fuel shorProgram).noCall = true := by
   rw [expand_ge shorGadgets shorProgram h
@@ -527,7 +527,7 @@ decidable criterion remains the complete answer; §1c is the structural sufficie
 
 /-! ## §2. What an inlined call means — the β-rule, rule by rule.
 
-`Circ.applyNat env (.call n args) = f` (GateLang.lean:249): an un-inlined call is the IDENTITY,
+`Circ.applyNat env (.call n args) = f` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`): an un-inlined call is the IDENTITY,
 deliberately, because "a call has no meaning until inlined".  So there is no theorem
 `applyNat (expand genv fuel c) = applyNat c` — it is FALSE, and §1's honest answer is that the
 meaning of a program with calls IS `applyNat ∘ expand`.
@@ -1297,7 +1297,7 @@ def demoGenv : GadgetEnv := [{ name := "flip2", params := ["q"], body := demoBod
 #guard Circ.applyNat [] (.call "flip2" [.lit 3] MapExpr.idM) (fun _ => false) 3 = false
 
 /-- **THE OBSTRUCTION TO "`expand` PRESERVES `applyNat`", PROVED.**  `applyNat` sends an
-un-inlined `call` to the identity (GateLang.lean:249), so inlining CHANGES the denotation — by
+un-inlined `call` to the identity (`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so inlining CHANGES the denotation — by
 design.  Scope point 2 of the module docstring is therefore a theorem, not an excuse: the meaning of a program with
 calls is `applyNat ∘ expand`, and `beta_call` / `beta_call_avoids` say what that meaning is. -/
 theorem expand1_not_applyNat_preserving :
@@ -1315,7 +1315,7 @@ theorem expand1_not_applyNat_preserving :
 A rotation sequence `r₁ … rₙ` executes left to right, so its inverse is `rₙ⁻¹ … r₁⁻¹`: reverse
 the list and invert each rotation.  `Rot` carries a `neg` field and the inverse of `e^{-iθP}` is
 `e^{+iθP}`, so "invert a rotation" is exactly "flip `neg`" — which is `Rot.inv`, ALREADY DEFINED
-(Semantics/Core.lean:215) with its angle law `Rot.inv_theta` and its cancellation law
+(`Rot.inv` in `FormalRV/PauliRotation/Semantics/Core.lean`) with its angle law `Rot.inv_theta` and its cancellation law
 `Rot.denote_mul_inv`.  Nothing about rotations is re-proved here; §4 lifts those two facts from
 ONE rotation to a SEQUENCE. -/
 

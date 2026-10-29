@@ -127,7 +127,7 @@ theorem toGate_seq_split (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (g : Gate)
 
 /-! ## §2b'. The two generic fold lemmas
 
-`toBaseCom`'s loop arm (`GateLangLower.lean:126-132`) and `toGate?`'s (`GateLang.lean:1009-1015`) are
+`toBaseCom`'s loop arm (`FormalRV/Shor/Program/GateLangLower.lean`) and `toGate?`'s (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) are
 the SAME accumulate fold over the SAME range, seeded at `some Com.cskip` and `some Gate.I`.  So the loop
 case of everything below is one induction over `List.foldl`, done twice generically here rather than
 inline three times. -/
@@ -436,7 +436,7 @@ density image of the `Gate` the same term translates to — shifted by the same 
 
 The four leaves are `c_equiv_refl`: `toBaseCom`'s emitted `BaseUCom` and
 `Gate.toUCom dim (gateShift off ·)` are the SAME term at `X`/`CX`/`CCX` (compare
-`GateLangLower.lean:67-72` with `GateLang.gateShift:268-273` and `GateToUComDef.lean:29-34`).  All the
+`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean` with `gateShift` in `FormalRV/QParam/GateLang/CircAndGadgets.lean` and `Gate.toUCom` in `FormalRV/Core/GateToUComDef.lean`).  All the
 work is in `seq`, and it is one application of the repo's own merge identity. -/
 
 /-- **`toBaseCom` of a straight-line reversible `Circ` collapses to ONE `embedU`.**

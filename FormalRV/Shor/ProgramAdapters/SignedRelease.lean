@@ -13,7 +13,7 @@ of those releases does, exactly, on an arbitrary superposition.
 `Circ.mz q` is `measure q q ⨾ cif q (X q)` — a Z-basis measure-and-reset.  Gidney's release is that
 cell preceded by a Hadamard (`GidneyPrograms.lean`'s `mxDescending` body is `H ⨾ mz`), i.e. an
 **X-basis** measure-and-reset.  Under `c_eval` the whole cell is the CPTP sum over outcomes
-(`DensitySem.lean:36`, the `Com.meas` arm); this module gives the individual outcome BRANCH, which
+(`c_eval` in `FormalRV/Core/DensitySem.lean`, the `Com.meas` arm); this module gives the individual outcome BRANCH, which
 is where a sign can live.
 
 ## What is proved here

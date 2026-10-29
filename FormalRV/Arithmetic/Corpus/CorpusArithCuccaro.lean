@@ -476,7 +476,7 @@ THE FIRST STEP OF THE `ModMult` CHAIN.  `mmStep`/`mmConstGate`/`mmInPlace` all s
 `ccCtrlModAddConst`, which sits on `ccCondAdd`, which opens and closes with this gadget.  Nothing
 in `ModMult/modmult.prog` can be a row until this is lowered.
 
-`sqir_prepareMaskedConstRead` (`Cuccaro/CuccaroSQIRCondAdd.lean:36`) is written
+`sqir_prepareMaskedConstRead` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`) is written
 `| 0 => I | n+1 => seq (prev) (cond (testBit N n) (CX flagPos (q_start + 2*n + 2)) I)` — the
 UNIFORM ascending recursion, so §12b′'s `ascGate` covers it and the bridge is an induction whose
 step is `rfl`.  Exactly as `prepareConstRead` and `prepareMaskedConstRead` were on the Gidney side;
@@ -543,7 +543,7 @@ theorem ccPmCellG_is_not_trivial (B ctl : Nat) :
 
 /-! ## §M2 `ccCondAdd` / `ccCondSub` — and the legacy spine matches exactly
 
-`sqir_conditionalAddConstGate` (`CuccaroSQIRCondAdd.lean:190`) is
+`sqir_conditionalAddConstGate` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`) is
 `seq prep (seq adder prep)` — right-nested, the SAME shape a three-statement body parses to — so
 the parse IS the legacy gate as a TERM, not merely as an action: `ccCondAdd_lower` lands on it.
 
@@ -579,7 +579,7 @@ theorem ccCondSub_lower (dim bits B N ctl F : Nat) (env venv : List (String × N
 
 /-! ## §M3 `ccCompareConstForward` — the comparator's forward half, pinned to the legacy term
 
-`cuccaro_compareConstForwardGate` (`Cuccaro/CuccaroCompare.lean:102`) is
+`cuccaro_compareConstForwardGate` (`FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean`) is
 `seq (prepareConstRead bits q (2^bits - N)) (maj_chain bits q)` — the two-statement body, term for
 term.  It deliberately does NOT uncompute: the read register is left dirty, because uncomputing
 would erase the flag.  That is why the corpus has a separate `ccMajChainInv` statement downstream
@@ -642,7 +642,7 @@ theorem cuccaro_maj_chain_inv_eq_downGate : ∀ (n B : Nat),
 
 /-- the `ccMAJinv` CELL, lowered.  Note the two `CX`s share the CONTROL `cw = a+2` and differ in
     TARGET (`a`, then `a+1`) — `cuccaro_MAJ_inv a b c = seq (CCX a b c) (seq (CX c a) (CX c b))`
-    (`CuccaroSQIRStyle.lean:54`).  Getting that pair the wrong way round would still typecheck. -/
+    (`cuccaro_MAJ_inv` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`).  Getting that pair the wrong way round would still typecheck. -/
 theorem ccMajInvCell_lower (dim a F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt ccGadgets [] (F+4) env
         (Circ.call "ccMAJinv" (litTriple a) MapExpr.idM)).toBaseCom [] dim venv 0
@@ -764,7 +764,7 @@ def ccCtrlModAddConstG (bits B N C ctl flag : Nat) : Gate :=
 
 **THE SOURCE READS `if not cst = 0:` AND THE PARSE IS `GPred.isZero` WITH THE BRANCHES
 SWAPPED** — `Circ.ite (GPred.isZero (var "cst")) Circ.skip <body>`.  `GPred` has only THREE
-constructors (`testBit`, `isZero`, `nonzero`, `GateLang.lean:169`): there is no `not` and no `eq`
+constructors (`testBit`, `isZero`, `nonzero`, `GPred` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`): there is no `not` and no `eq`
 in the predicate language, so the parser normalises the negation into the branch ORDER.  I guessed
 `GPred.nonzero` from the source text and was WRONG; reading the parse is what settled it.  The
 gate below is unaffected — `if C = 0 then Gate.I else …` is what both spellings mean — but a proof

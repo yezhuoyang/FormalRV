@@ -47,10 +47,10 @@ open FormalRV.Examples.Grover.Spec
 
 **THE RECORD BASE COMES FROM THE FILE.**  `ctxOf` reads `groverReq.qWidth`, i.e. the `q:`
 expression of `GroverLegacy.prog`'s own `program[q: rec + n, c: n]` line, so `c[j]` is wire `rec + n + j`
-— which is exactly the band `groverS` reads (`Grover.lean:391`, `readsProb dim (rec + n) n s`).
+— which is exactly the band `groverS` reads (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`, `readsProb dim (rec + n) n s`).
 `preAt` must NOT be used for anything touching `c[…]`: it never sets `rbase`, so the record band
 would silently name `[0, n)` — the DATA band.  That is the DJ bug recorded at
-`QParamBinding.lean:159`. -/
+`dj_W_inhabited'` in `FormalRV/QParamSpec/QParam/QParamBinding.lean`. -/
 
 /-- Grover's environment, as a spec-language `Ctx`. -/
 noncomputable def groverCtx (dim n k s anc rec : Nat) : Ctx :=
@@ -91,7 +91,7 @@ it.  `Σ` is `SExpr.sum`, whose body is evaluated under `Ctx.withVar`, so the su
 still resolve past the freshly bound `i`. -/
 
 
-/-- **`zeroBits` AND `popCount` PARTITION THE BAND.**  `Grover.lean:424`'s `zeroBits` counts the
+/-- **`zeroBits` AND `popCount` PARTITION THE BAND.**  `FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`'s `zeroBits` counts the
     complement of this file's `popCount` over the same `List.range n`. -/
 theorem zeroBits_succ (s m : Nat) :
     zeroBits s (m + 1) = zeroBits s m + (if s.testBit m then 0 else 1) := by
@@ -109,7 +109,7 @@ theorem zeroBits_eq_sub (s n : Nat) : zeroBits s n = n - popCount s n := by
   have := zeroBits_add_popCount s n; omega
 
 /-- `popCount` is the CORE's (`FormalRV/QParamSpec/QParam/QParamEval.lean`); only `zeroBits`, which is
-    `Grover.lean:424`'s own function, is Grover's. -/
+    `zeroBits` in `FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`'s own function, is Grover's. -/
 theorem popCount_le (s n : Nat) : popCount s n ≤ n := by
   have := zeroBits_add_popCount s n; omega
 
@@ -371,7 +371,7 @@ WHAT IS AND IS NOT AVAILABLE, so the next step is mechanical rather than a searc
     produces) plus `ρᴴ = ρ` for the INPUT (`Meaning.outer_conjTranspose`, any pure state), and
     returns `satisfiesWriter`.  THE HISTORY IS KEPT BECAUSE THIS BULLET WAS WRONG **TWICE**:
       - first "no `c_eval`-preserves-Hermiticity lemma exists" — STALE; it did
-        (`c_eval_conjTranspose`, `QParamMeaning.lean:391`);
+        (`c_eval_conjTranspose`, `FormalRV/QParamSpec/QParam/QParamMeaning.lean`);
       - then "✅ GAP IS CLOSED … `padBand_stabilises_of_support` consume[s] it" — an OVERCLAIM.
         That lemma takes Hermiticity as a HYPOTHESIS and had **zero consumers outside its own
         file**; nothing composed the two.  An adversarial audit caught it, not the compiler —
@@ -414,7 +414,7 @@ WHAT IS AND IS NOT AVAILABLE, so the next step is mechanical rather than a searc
     wire is the first two factors with `hr` dropped.  That is a restructuring of an existing proof,
     not a new argument.
 
-AND IT IS NOT `groverA`.  `groverA` (`Grover.lean:414`) quantifies `∀ t ≤ k` over
+AND IT IS NOT `groverA`.  `groverA` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) quantifies `∀ t ≤ k` over
 `groverLower dim n t s anc rec`, i.e. over a FAMILY of prefixes; `specTriple` can only speak about
 the whole program, so the parse is `groverA` at `t = k` only.  The `∀ t` content is NOT expressible
 as an `ensures` and would be lost by a naive "delete the Lean def" — which is why `groverA` is

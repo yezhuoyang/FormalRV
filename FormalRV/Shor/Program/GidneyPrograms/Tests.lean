@@ -135,7 +135,7 @@ def arrs : ArrEnv :=
     -- `Tbar` — THE EXOR-POLYNOMIAL TABLE, previously UNBOUND.
     --
     -- `maskedPhaseFlips` reads `bitOf (idx "Tbar" (tOff + mL)) mH`, and `GExpr.eval` resolves a
-    -- MISSING array to 0 (GateLang.lean:68).  With no binding every masked phase flip was skipped,
+    -- MISSING array to 0 (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`).  With no binding every masked phase flip was skipped,
     -- so `phaseupPP` computed the power products, applied ZERO phases, and uncomputed them -- an
     -- elaborate identity, of the same class as the recorded "loop4 is an identity" defect.
     -- SLICE-INDEXED, as of the measured-unlookup repair.

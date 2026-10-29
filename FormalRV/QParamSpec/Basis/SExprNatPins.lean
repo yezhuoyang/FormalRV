@@ -50,7 +50,7 @@ example (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
   sexpr_nat
 
 /-! ### Twin 4 — the `toffL3` body
-`OnePrime.lean:705-740` evaluates `define toffL3(wW, WA, WB, ellW)` at a context that binds the
+`toffL3_app_value`, `measL3_app_value` in `FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/OnePrime/SpecLemmas.lean` evaluates `define toffL3(wW, WA, WB, ellW)` at a context that binds the
 four formals, by a hand-built tree of `evalF_add_nat`/`evalF_mul_nat`/`evalF_sub_nat` calls with
 every intermediate ℕ value spelled out.  Once the body is a literal, this is the whole proof. -/
 def toffL3Body : SExpr :=

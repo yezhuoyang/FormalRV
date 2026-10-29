@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 /-! ## §1. `Circ.measSlots` — the classical slots a program writes
 
-    `GateLang.lean:789` promises this function by name (`"use … `slotIndices` when it is 'which
+    `Circ.footprint` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean` promises this function by name (`"use … `slotIndices` when it is 'which
     classical slots'"`); repo-wide grep found exactly one occurrence of that name — the docstring.
     It is defined here.
 -/
@@ -33,7 +33,7 @@ set_option autoImplicit false
 
     `.call` returns `[]`, which is an UNDER-approximation — an un-inlined gadget may measure
     anywhere.  Any guard built on `measSlots` must first establish `!c.hasCall`
-    (GateLang.lean:436) or run on `Circ.instantiate` output, which eliminates calls.  `.prim` is
+    (`Circ.hasCall` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`) or run on `Circ.instantiate` output, which eliminates calls.  `.prim` is
     sound at `[]`: a `prim` is a named UNITARY and writes no classical slot by construction. -/
 def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
   | .skip,        _,   _    => []
@@ -51,7 +51,7 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
   | .ctrl _ b,    env, aenv => b.measSlots env aenv
   -- NOT shifted by the offset: `runAt`/`denote` do not shift classical slots.  (The deleted
   -- `Instr.shiftQ` recorded the same asymmetry on the instruction side; the semantics it was
-  -- describing is `Circ.runAt` (GateLang.lean:921-927), which applies the accumulated `embed`
+  -- describing is `Circ.runAt` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), which applies the accumulated `embed`
   -- offset to the QUBIT `q` and NOT to the slot, and `Circ.denote` (:981), which likewise
   -- returns `inner.2` unshifted.  `Circ.wires` (:714) shifts classical indices too; it
   -- over-approximates relative to the semantics it is supposed to describe.)
@@ -82,7 +82,7 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
 #guard Circ.measSlots
     (.seq (.H (.lit 0)) (.seq (.CX (.lit 0) (.lit 1)) (.Rz (.lit 1) (.lit 3)))) [] [] = []
 
-/- `Circ.mz q` — the repo's measure-and-reset macro (GateLang.lean:209) — writes exactly one
+/- `Circ.mz q` — the repo's measure-and-reset macro (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) — writes exactly one
     slot.  FINDING: `Circ.mz q = measure q q ; cif q (X q)` uses the SAME index `q` for the
     QUBIT and for the CLASSICAL SLOT.  Sound only because `St` keeps the two in disjoint arrays;
     it means the qubit footprint and the slot footprint of a measured program are numerically

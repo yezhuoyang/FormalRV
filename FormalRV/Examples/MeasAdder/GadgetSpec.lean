@@ -401,7 +401,7 @@ exported above. -/
 Identical in content to the Cuccaro line (`SPECS.md` §I1 / `FormalRV.QParam.ExI.adder_S`) — that
 identity IS §3's point: same `S`, different `A` and `R`.  Shaped after `ExI.adder_S_density`
 (`ExI_Adder.lean:492`), the repo's own `c_eval` form of an adder's action, and using its decoders
-`gidney_read_val` / `gidney_target_val` (`RippleCarryAdderSpec.lean:77`) rather than new ones.
+`gidney_read_val` / `gidney_target_val` (`FormalRV/Arithmetic/RippleCarryAdder/RippleCarryAdderSpec.lean`) rather than new ones.
 
 Four clauses, and the last two are why this is not `adder_S`:
 * the output density is `bandMix dim cb n g` — the uniform mixture over the record band with ONE
@@ -1195,7 +1195,7 @@ private def cbs : List Nat := [0, 1, 5, 37]
   (!((Circ.qubitWires (E 1) [] (elabProg (E 1))).all (fun w => w < 3 * 1)))
 
 -- ── `R`: the count and the depth, at seven sizes ──
--- `Circ.costN?`, NOT `Circ.cost`: the latter is `(cost? …).getD {}` (`GateLang.lean:1471`), so a
+-- `Circ.costN?`, NOT `Circ.cost`: the latter is `(cost? …).getD {}` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`), so a
 -- REFUSED tally reads as the all-zero vector.  `some` is the honest form and the draft used the
 -- `.getD` one here.
 #guard rep "measAdder R_count: n Toffoli, 14n-6 Clifford, n measurements"

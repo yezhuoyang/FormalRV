@@ -529,7 +529,7 @@ theorem ascGate_wellTyped {dim : Nat} (gt : Nat → Gate) (h0 : 0 < dim) :
 WHY THIS IS NEEDED.  `downGate` accumulates into a SEED (`downGate gt (seq seed (gt n)) n`),
 but the legacy descending chains recurse on the SUFFIX INDEX instead —
 `cuccaro_maj_chain_inv (n+1) q = seq (cuccaro_maj_chain_inv n (q+2)) (MAJ_inv q …)`
-(`CuccaroSQIRStyle.lean:65`).  The two are the same tree and the induction cannot see it: the
+(`cuccaro_maj_chain_inv` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`).  The two are the same tree and the induction cannot see it: the
 legacy's hypothesis is about a SHIFTED CELL MAP, the fold's is about a bigger seed.
 
 This lemma is the join: it re-expresses one `downGate` step as *the shifted map, then cell 0*,

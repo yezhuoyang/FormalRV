@@ -35,7 +35,7 @@ import FormalRV.Verifier.ProofGate
 
   ## Endianness
 
-  `funbool_to_nat` is documented BIG-ENDIAN (`Core/QuantumLib.lean:27` — `f 0` is the
+  `funbool_to_nat` is documented BIG-ENDIAN (`FormalRV/Core/QuantumLib.lean` — `f 0` is the
   most-significant bit) and `nat_to_funbool n j i = (j / 2^(n-1-i)) % 2 = 1` is its inverse.
   `crzDiag` is stated in terms of `nat_to_funbool`, so it inherits exactly that convention; no
   independent bit-order choice is made here.

@@ -492,7 +492,7 @@ theorem measAdder_R_holds :
     (`elabProg`, loops unrolled) have the same `Circ.costN?` at every `W`-admitted point.
 
     Without this the `R` block is two claims about two circuits nothing relates — the
-    content-free shape `MeasAdder.lean:501` names.  Both sides are proved SEPARATELY against the
+    content-free shape `measAdder_R_space` in `FormalRV/Examples/MeasAdder/GadgetSpec.lean` names.  Both sides are proved SEPARATELY against the
     same closed form, so this is a weld and not a restatement. -/
 theorem measAdder_R_same_object_holds : measAdder_R_same_object := by
   intro _ env hw
@@ -502,7 +502,7 @@ theorem measAdder_R_same_object_holds : measAdder_R_same_object := by
 
 **EVERY THEOREM ABOVE IS `∀ dim env, measAdder_W dim env → …`, SO AN UNINHABITED `W` WOULD MAKE
 THIS ENTIRE FILE VACUOUSLY TRUE WITH THE BUILD GREEN.**  That is not hypothetical: `GExpr.eval`'s var
-arm returns `0` for an UNBOUND variable (`GateLang.lean:79`), and `cb` is not in `params`, so a
+arm returns `0` for an UNBOUND variable (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`), and `cb` is not in `params`, so a
 `cbOf` reading `(GExpr.var "cb").eval env []` would give `cbOf env = 0` at every environment and
 turn a separation conjunct `3n ≤ cbOf env` into `3n ≤ 0` — contradicting `2 ≤ n`.  No `sorry`, no
 error, no `#guard` failure: just files of theorems about nothing.
@@ -774,7 +774,7 @@ theorem mem_wires_unrollAsc_inv (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ
 **THIS CONJUNCT IS THE ONE THAT CARRIES THE LOAD.**  `ExH.circDepth` is built on
 `Layering.supportsOf = (opSupports …).getD []`, so on a circuit the walk REFUSES it returns depth
 `0` and `opWires` returns `[]` — and the other two conjuncts of `measAdder_R_depth` would then be
-two claims about a circuit nobody analysed.  `Grover.lean:3528`
+two claims about a circuit nobody analysed.  `grover_supports_toffCount` in `FormalRV/Examples/Grover/GadgetSpec/DepthColumn.lean`
 (`grover_R_depth_clause_is_not_decoration`) compiles that observation; this is the same conjunct,
 discharged for `measAdder` at ABSTRACT `dim`, `env`, offset and dependency set. -/
 
@@ -861,7 +861,7 @@ theorem finalCxCascade_elab_sups {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) 
   rfl
 
 /-- **THE RELEASE PASSES THE SUPPORTS WALK.**  The `CZ` fixup is a `ctrl` over an `Rz`, and
-    `Layering.opSupports` accepts `Rz` at up to ONE accumulated control (`Layering.lean:101`) — the
+    `Layering.opSupports` accepts `Rz` at up to ONE accumulated control (`FormalRV/Shor/Program/Layering.lean`) — the
     controlled-phase node `ctrlFree`'s first arm admits.  The `H` and the `measure` sit at ZERO
     controls, which is what their arms require; nothing in `measAdder` puts either under a quantum
     control.

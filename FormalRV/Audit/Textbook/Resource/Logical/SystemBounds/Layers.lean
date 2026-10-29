@@ -74,7 +74,7 @@ theorem layers_ge_of_layeringOK {α : Type} [DecidableEq α] {compat : α → α
 
 /-- **EVERY `LayeredPPM` OBEYS THE FLOOR.**
 
-`LayeredPPM.hlayer` is a FIELD (`System/PPMBridge.lean:259`), so this needs no hypothesis at all:
+`LayeredPPM.hlayer` is a FIELD (`LayeredPPM` in `FormalRV/System/PPMBridge.lean`), so this needs no hypothesis at all:
 a parallel-PPM schedule cannot even be *built* without the certificate this consumes.  That is what
 makes the lower bound hold for every admissible execution rather than for one schedule. -/
 theorem layeredPPM_layers_ge (B : LayeredPPM) :
@@ -171,7 +171,7 @@ scheduler returns the serial layering on it.
   §1 bounds the layer count from below for a schedule of a GIVEN width.  §2 fixes the width on the
   three-LP side, and it fixes it **at 1** — not by convention but by a relation, `lpOpCompat`, whose
   consequence `lp_greedy_is_serial` is a theorem: run the tree's own width-2 greedy scheduler
-  (`greedyLayers`, `QEC/Semantics/LayerSchedule.lean:342`, certified by `greedy_layering_ok` :404)
+  (`greedyLayers`, `FormalRV/QEC/Semantics/LayerSchedule.lean`, certified by `greedy_layering_ok`)
   with the LP-admissible relation and it returns `q.map (fun s => [s])` — the serial layering, for
   every program.  So the user directive's "the upper bound must be ATTAINED by the tree's own
   parallelism-maximising scheduler" is met on LP by *proving greedy and serial coincide there*,
@@ -191,7 +191,7 @@ scheduler returns the serial layering on it.
     paper's own words, quoted in that docstring: PPMs are implemented "such that one logical
     operator … is measured at a time using a single surgery gadget" (main.tex:446).
   * `T3d_same_block_parallel_rejected`
-    (`FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean:382`, gate at :635) — two surgery
+    (`T3d_same_block_parallel_rejected` in `FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean`, gate at :635) — two surgery
     gadgets placed on ONE block are refused by `CycleSchedule.wellFormed`, whatever the logicals
     they measure do.
 
@@ -294,7 +294,7 @@ re-export**: the physical content is `operation_zone_refuses_two_processor_gadge
 (`Audit/CainXu2026/LPNeutralAtomLedger.lean:195` — two `lp₂₀^{3,5}` processor gadgets overrun the
 balanced operation zone by 672 sites; 293 short even for `bb₁₈` once `𝒜_m` and `𝒜_f` are
 co-resident) and `T3d_same_block_parallel_rejected`
-(`QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean:382` — two gadgets on one block are refused by
+(`T3d_same_block_parallel_rejected` in `FormalRV/QEC/Codes/LiftedProduct/LPSurgeryCostModel.lean` — two gadgets on one block are refused by
 `CycleSchedule.wellFormed`).  Neither is restated as a hypothesis here, and neither is re-proved:
 this theorem says only what follows *inside the schedule algebra* once `lpOpCompat` is the relation.
 
@@ -348,7 +348,7 @@ def ppmCompatLP (blockOf : Nat → Nat) (s t : PPMStmt) : Bool :=
   differentBlock blockOf s t && sitesDisjoint s t
 
 /-- **THE COUNTERFACTUAL RELATION IS ALSO SOUND FOR THE DOWNSTREAM OBLIGATION** — through its
-`sitesDisjoint` conjunct and `ppmCompat_of_sitesDisjoint` (`System/PPMBridge.lean:439`).  So the
+`sitesDisjoint` conjunct and `ppmCompat_of_sitesDisjoint` (`FormalRV/System/PPMBridge.lean`).  So the
 width-2 reading is not rejected here for unsoundness; it is rejected in §2.5 because it does not
 fire on this artifact. -/
 theorem ppmCompatLP_le_ppmCompat (blockOf : Nat → Nat) :

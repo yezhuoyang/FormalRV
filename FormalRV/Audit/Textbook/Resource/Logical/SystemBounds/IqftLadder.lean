@@ -170,7 +170,7 @@ def iqftLadderCell (i : Nat) : Cost := iqftRowFold i i
 
 /-- **THE LADDER FOLD.**  `Σ i<m Σ s<i crzCost (i − s)`, with the inner fold seeded at `{}` and the
     outer accumulating on the left — the shape `CostExpr.eval` produces for
-    `.sum "i" 0 m (.sum "s" 0 i (.crzAt (i − s)))` (`CostSym.lean:87-92`). -/
+    `.sum "i" 0 m (.sum "s" 0 i (.crzAt (i − s)))` (`CostExpr.eval` in `FormalRV/Shor/Program/CostSym.lean`). -/
 def iqftFold (m : Nat) : Cost :=
   (List.range m).foldl (fun acc i => acc + iqftLadderCell i) {}
 
@@ -405,7 +405,7 @@ theorem iqftGadgetExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 
 `iqftGadgetExpr` writes the bit-reversal tail's body as the single literal `{ cliff := 3 }`.  That
 is the tail's VALUE, not its SYNTAX: `Circ.costSymN` refuses a `.call` outright
-(`CostSym.lean:129`), so the node can only exist after `Circ.pevalAt` has inlined
+(`Circ.costSymN` in `FormalRV/Shor/Program/CostSym.lean`), so the node can only exist after `Circ.pevalAt` has inlined
 `swapW(base+i, base+n-1-i) @ id()` into `gadget swapW`'s own body — three `CX`s composed by
 right-nested `.seq` (`Shor.prog:453-456`), which `costSymN`'s `.seq` arm turns into an `add`-TREE
 of three `{ cliff := 1 }` literals (`.embed` is transparent, so the `@ id()` placement leaves no
@@ -499,7 +499,7 @@ theorem iqftGadgetExpr_at_four :
 /-- [CTRL] The BRIDGE PROBE'S OWN TEXT and `iqftFold` are the same cost, kernel-checked at the one
     point the probe printed.  The two differ in where the INNER fold is seeded: the probe threads
     the outer accumulator into it, while `CostExpr.eval` seeds every `sum` at `{}` and adds the result — so `iqftFold` is
-    written the SECOND way, which is the shape the parse produces (`CostSym.lean:87-92`), and this
+    written the SECOND way, which is the shape the parse produces (`CostExpr.eval` in `FormalRV/Shor/Program/CostSym.lean`), and this
     control is what says the choice did not move the number. -/
 theorem iqftFold_agrees_with_probe_shape_at_four :
     (List.range 4).foldl

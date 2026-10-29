@@ -258,7 +258,7 @@ theorem sum_skip_zero (h : Nat → Nat) : ∀ m,
 /-! ### §15c The three level pricing lemmas -/
 
 /-- A `CCX` prices the same AT EVERY FUEL, ZERO INCLUDED — `Circ.costN?` walks CONSTRUCTORS and
-    at zero fuel `elabAt` is the IDENTITY (`Elab.lean:106`), not a failure.  That is what lets the
+    at zero fuel `elabAt` is the IDENTITY (`FormalRV/QParam/Elab.lean`), not a failure.  That is what lets the
     three level lemmas read their `ite` arms through `Ledger.elab_ite_any` without pinning a fuel
     to the arms. -/
 theorem ccx_cost_any {aenv : ArrEnv} (lenv eenv : VarEnv) (F : Nat) (a b c : GExpr) :
@@ -508,7 +508,7 @@ theorem qclaCRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rfl
 
 /-- **THE C-ROUNDS, DESCENDING** — `for lg > s ≥ 0`.  `Grover.cost_call_forRange_sum` does
-    NOT apply: `forRangeDown` has no lower bound and its fold moves the SEED (`Elab.lean:404`), so
+    NOT apply: `forRangeDown` has no lower bound and its fold moves the SEED (`downFrom_succ` in `FormalRV/QParam/Elab.lean`), so
     the descent is written out and closed by `Grover.cost_unrollDown_sum`, as §14d does. -/
 theorem qclaCRounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE lgE qbE stE qzE qxE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv lgv : Nat)

@@ -278,7 +278,7 @@ theorem zeroAt_release_into (dim qc sl : Nat) (hqs : qc ≠ sl) (Pc : BaseCom di
 
 /-- **THE READOUT CELL OF `Circ.mzInto` — the SAME rule, with no `H` and no fixup prefix.**
 
-`Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`GateLang.lean:522`) lowers to exactly the
+`Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) lowers to exactly the
 shape `zeroAt_release_cell` takes, at `F := X q`.  So Grover's readout loop and MeasAdder's
 recorded release are **one theorem**, not two — which is the point of stating the rule.
 
@@ -298,7 +298,7 @@ theorem zeroAt_mzInto_cell (dim Q R : Nat) (hQR : Q ≠ R) (ρ : DensityMat dim)
 
 This is the arrow from `FormalRV.Examples.Grover.Ancilla.EZ` (the loop rule's premise) to the `.prog` language's own
 readout statement.  `Circ.mzInto e c'` is what `measure i -> c[i]` + `when c[i]: X(i)` parses to
-(`GateLang.lean:522`), so a lane that writes those two lines gets `EZ` with NO further argument —
+(`Circ.mzInto` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so a lane that writes those two lines gets `EZ` with NO further argument —
 only the wire-distinctness side condition, which the parser's own `checkFile` already enforces.
 
 **AND IT IS THE NON-VACUITY WITNESS FOR `EZ`.**  A predicate on lowered circuits that nothing

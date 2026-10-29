@@ -94,7 +94,7 @@ way that flatly contradicted `Kernel.Resource.stmtMerges` without anything going
 
 **BINDING PROVES THE LANGUAGE CAN STATE A WIDTH-2 SEAM.  IT PROVES NOTHING ABOUT PHYSICS.**  No
 `t > 1` same-block surgery gadget is constructed here or in Cain–Xu
-(`Semantics/BatchSurgery.lean:48-51`, `Syscall/PPMContract.lean:220-223`).
+(`FormalRV/QEC/Semantics/BatchSurgery.lean`, `FormalRV/QEC/Syscall/PPMContract.lean`).
 
 AND THE TWO RAILS CHECK DIFFERENT THINGS ON THESE BYTES.  This reader does not check the merged
 `k` at all (its header says so); `File.obMergedK` does, at `Σ k − t = 4 − 2 = 2`, and `File`'s §9a

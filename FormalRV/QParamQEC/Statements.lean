@@ -105,14 +105,14 @@ def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option QECStmt :=
 
 /-- One target of a batch, WITH PER-FACTOR AXES.
 
-Deliberately NOT `commonAxis`-based: `File.lean`'s `targetAt` (`File.lean:934`) maps `factorAt`
+Deliberately NOT `commonAxis`-based: `File.lean`'s `targetAt` (`FormalRV/QParamQEC/File/Addresses.lean`) maps `factorAt`
 per factor, so forcing a uniform axis here would make the two readers disagree about the same text
 — which is a defect in itself. -/
 def targetOfFactors (D : QecDecl) (fs : List (PKind × Addr)) : Option LTarget :=
   fs.mapM (fun p => factorAt D p.1 p.2)
 
 /-- **`mergeBatch <F> & <F>`** — ONE seam measuring SEVERAL logical Pauli products at once
-(Cain–Xu 2026 App. C.1, `QEC/Kernel/Syntax.lean:255-266`).
+(Cain–Xu 2026 App. C.1, `QECStmt` in `FormalRV/QEC/Kernel/Syntax.lean`).
 
 IT BUILDS THE NODE AND NOTHING MORE.  Pairwise disjointness of the targets' PHYSICAL support is
 a well-formedness obligation — `QParamQEC.File`'s `obBatchDisjoint`/`obBatchIndep` (§9a) own it, and

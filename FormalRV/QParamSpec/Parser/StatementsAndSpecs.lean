@@ -516,7 +516,7 @@ half-read spec column on the PROGRAM rail beside the fully-read one on the SPEC 
 (`QParamParser.SpecBlock.assumes`).  What is bought is the REFUSAL: a line that does not parse, or
 that parses into an assertion the grammar bans, now stops the file instead of being skipped.
 
-**`|v⟩_c[…]` IS BANNED AND WAS ACCEPTED BY EVERY READER IN THE TREE.**  `QParamAst.lean:59`
+**`|v⟩_c[…]` IS BANNED AND WAS ACCEPTED BY EVERY READER IN THE TREE.**  `setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`
 states the rule — *"`|x⟩_c[…]` remains ILLEGAL (§7) … and the checker refuses it rather than
 silently accepting a ket over the classical register"* — and `Assertion.creg` repeats it: a record
 is not a quantum state, so what a record HOLDS is written as an EQUATION (`∧ c[lo, hi) = e`), never

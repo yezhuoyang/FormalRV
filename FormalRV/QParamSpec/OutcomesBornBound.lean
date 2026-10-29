@@ -109,7 +109,7 @@ else: `eventProb` is a sum of Born reads filtered by the predicate, so ANY finit
 values the predicate accepts lower-bounds it by its own mass.
 
 `hnn` is a hypothesis and not a theorem **on purpose**: `DensityMat dim` is `abbrev DensityMat :=
-Square dim` (Core/DensitySem.lean:30) with no positivity carried, so "a Born read is non-negative"
+Square dim` (`DensityMat` in `FormalRV/Core/DensitySem.lean`) with no positivity carried, so "a Born read is non-negative"
 is not available from the type.  Stating it is the honest price. -/
 
 /-- the Born reads `eventProb` sums, at the width the predicate asks for. -/

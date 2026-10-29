@@ -380,7 +380,7 @@ theorem blockProd_snoc (f : Nat → BaseCom dim) (l : List Nat) (x : Nat) :
 nothing about `BaseCom`: `npar_H_well_typed`, `uc_eval_npar_H_succ`, and
 `npar_H_kron_zeros_pure_eq_uniform_sum` are all stated about `npar`.
 
-`0 < dim` is genuinely required — `BaseUCom.SKIP = ID 0` (`QuantumGate.lean:138`), whose `uc_eval`
+`0 < dim` is genuinely required — `BaseUCom.SKIP = ID 0` (`FormalRV/Core/QuantumGate.lean`), whose `uc_eval`
 is the identity matrix only when wire `0` is in range. -/
 theorem blockProd_embedU_npar (hd : 0 < dim) (u : Nat → BaseUCom dim) (n : Nat) :
     c_equiv (blockProd (fun k => Com.embedU (u k)) (List.range n))

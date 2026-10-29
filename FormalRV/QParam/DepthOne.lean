@@ -176,7 +176,7 @@ theorem all_gate_depth_is_one (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
 
 The fourth all-gate depth is not a re-implementation of the same analysis; it is a DIFFERENT one,
 and on a program with a `cif` it returns a different number.  Two arms of `ExE.cellsOf`
-(`ExE_Loops.lean:1076`) diverge from `Layering.opSupports` (§1):
+(`cellsOf` in `FormalRV/QParam/ExE_Loops.lean`) diverge from `Layering.opSupports` (§1):
 
   1. **`.cif` EMITS A SPURIOUS OPERATION.**  `cellsOf` returns `[c] :: cs.map (c :: ·)` — an extra
      cell `[c]` for the classical read, on top of adding `c` to every body cell.  `opSupports` adds
@@ -362,7 +362,7 @@ theorem stepSched_cliff (st : SchedSt) (s : List Nat) :
   in an existing layer", read straight off the scheduler.
 
 `front` is guarded by `q < bound`: `stepSched` writes through `Array.modify`, a NO-OP out of
-range (the silent under-reporting `Layering.lean:171` warns about).  It is why the shared wire in
+range (the silent under-reporting `layerWidthsOf` in `FormalRV/Shor/Program/Layering.lean` warns about).  It is why the shared wire in
 `Ripple` must be in range. -/
 
 /-- Scheduler-state invariant: `T` Toffolis done, frontier `p`, nothing ahead of `T`. -/
@@ -512,7 +512,7 @@ theorem layerWidthsOf_ripple (bound : Nat) (sups : List (Bool × List Nat))
 /-- **RIPPLE ⇒ FULLY SERIAL, AT THE CIRCUIT LEVEL.**
 
     REDUNDANCY NOTE (mine, not the submission's): the FIRST conjunct duplicates
-    `FormalRV.Examples.Grover.Spec.depth_of_width` (`Grover.lean:3839`), which derives the same equation
+    `FormalRV.Examples.Grover.Spec.depth_of_width` (`FormalRV/Examples/Grover/GadgetSpec/DepthColumn.lean`), which derives the same equation
     from `maxLayerWidth ≤ 1` alone.  On integration keep the WIDTH half here and route depth
     through `grover_depth_of_width` — one rail, not two. -/
 theorem depth_and_width_of_ripple (env : VarEnv) (aenv : ArrEnv) (c : Circ)
@@ -548,7 +548,7 @@ theorem ripple_negative_control :
 /-! ## §F. New (mine): the compositional rungs.
 
 `opSupports` is `x ++ y` on `.seq` and a `foldl (· ++ ·)` on `forRange`/`forRangeDown`
-(`Layering.lean:115-132`), so `Ripple` splits along the SAME block decomposition §13 already uses
+(`opSupports` in `FormalRV/Shor/Program/Layering.lean`), so `Ripple` splits along the SAME block decomposition §13 already uses
 for cost.  These are the two lemmas the submission's §F only sketched. -/
 
 /-- The frontier carried out of a block: the support of its LAST tagged operation, or `p` if it

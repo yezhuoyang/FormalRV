@@ -59,7 +59,7 @@ statement about `BasisFn`s — and `mczMat_sign_bits` takes the marker as a `Boo
 `↔` characterisation, so the oracle simply supplies `decide (x = s)`.
 
 `oracleMat_act` (§O7) is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
-`ConjBy`/`PermAct` pair (`GroverIterate.lean:236` is stated over `Square dim`/`BasisAct`, a
+`ConjBy`/`PermAct` pair (`BasisAct.conj_perm` in `FormalRV/Examples/Grover/Iterate.lean` is stated over `Square dim`/`BasisAct`, a
 different column that the rail does not import).  The mask cancels because `maskFold_involutive`,
 which is proved POINTWISE — the cells commute, and a fold-level involution argument would have had
 to say so.

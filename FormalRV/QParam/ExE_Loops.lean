@@ -158,7 +158,7 @@ theorem elab_loops_zero_trip (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env :
    by rw [elab_forRangeDown_at genv aenv f env v hi b 0 h0', unrollDown_zero]⟩
 
 /-- **W, HAZARD 1 — A MISSPELLED BOUND IS A SUCCESSFUL ELABORATION OF NOTHING.**
-`GExpr.eval`'s `var` arm ends in `.getD 0` (`GateLang.lean:57`), so a name that is not in the
+`GExpr.eval`'s `var` arm ends in `.getD 0` (`FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`), so a name that is not in the
 environment is not an error: it is `0`.  A loop whose upper bound is an unbound name therefore
 makes ZERO trips and elaborates to `Circ.skip` — for ALL THREE constructors, at an ABSTRACT body.
 
@@ -183,7 +183,7 @@ theorem elab_forRange_backwards (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (en
 
 /-- **W, HAZARD 3 — THE BOUND IS READ IN THE OUTER ENVIRONMENT, THE BODY IN THE EXTENDED ONE.**
 `instantiate` evaluates `lo` and `hi` in `env` and only then conses `(v, …)` for the body
-(`GateLang.lean:1228-1232`).  So a bound that mentions the binder reads whatever `v` meant OUTSIDE the
+(`Circ.runAt` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`).  So a bound that mentions the binder reads whatever `v` meant OUTSIDE the
 loop — a shadowed parameter, or `0` — and the loop does not diverge, it silently runs the wrong
 number of trips.  Witnessed here: the loop `for v in 0 ..< v` over a binder that is not in the outer
 environment makes ZERO trips whatever the body is. -/
@@ -452,7 +452,7 @@ theorem comUnitary_comHead {dim : Nat} :
 /-! # §3. The shipped lowering — `Circ` to the repo's `BaseCom`
 
 Still structure: `Option (BaseCom dim)` equations.  `Circ.toBaseCom` is the repo's own lowering
-(`GateLangLower.lean:64`); nothing here defines a second one. -/
+(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); nothing here defines a second one. -/
 
 /-- **THE ASCENDING BRIDGE.**  ABSTRACT cell function, ABSTRACT trip count, ABSTRACT `off`, `dim`,
 `env`. -/
@@ -644,7 +644,7 @@ Independent of §1–§4: nothing below mentions a state, a matrix or a `BaseCom
 
 **THE RESOURCE PATH ALREADY TREATS THE TWO ASCENDING LOOPS AS ONE.**  `Circ.costSymN`'s
 `forRange` and `forRangeH` arms emit the SAME `CostExpr.sum` (`CostSym.lean:131-132`), and
-`Circ.costN?` (`GateLang.lean:1164`) and `Circ.wires` (`GateLang.lean:717`) go further: there the
+`Circ.costN?` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) and `Circ.wires` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) go further: there the
 two constructors LITERALLY SHARE one match arm.  So the count half of the R-spec
 cannot distinguish them EVEN IN PRINCIPLE — the distinction is carried only by `instantiate`. -/
 
@@ -1041,7 +1041,7 @@ a controlled block's gates all touch the control, so none of them can be schedul
 anything else on that wire.
 
 **SCOPE, STATED SO IT IS NOT OVER-READ.**  The three loop arms mirror `Circ.wires`'
-(`GateLang.lean:717`) folds so that `cellsOf` is total on the `comReady` fragment, but NOTHING BELOW
+(`Circ.wires` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) folds so that `cellsOf` is total on the `comReady` fragment, but NOTHING BELOW
 USES THEM: every depth theorem in this file is stated on the ELABORATED circuit, where no loop node
 survives, and the agreement between the loop arms and the elaborated form is NOT proved.  Do not
 rely on `cellsOf` of an un-elaborated loop.  (Finding **E-1**.) -/

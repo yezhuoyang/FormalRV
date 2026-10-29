@@ -144,7 +144,7 @@ def sumBelow (f : Nat → Nat) : Nat → Nat
 
 /-- ★★★ **THE RESERVED `ArrEnv` KEY A `recBand` READS** — slot `j` ↦ its bit (`0`/nonzero).
 ⚠ **RECORD-INDEXED, NOT WIRE-INDEXED.**  `Ctx.regs` is indexed by WIRE and `Ctx.rbase` is the
-record base — `c[j]` is wire `rbase + j` (`QParamAst.lean:72`).  The offset is applied ONCE, by
+record base — `c[j]` is wire `rbase + j` (`Ctx.recBase` in `FormalRV/QParamSpec/QParam/QParamAst.lean`).  The offset is applied ONCE, by
 the supplier `recRegsEnv` below, at the one place that knows the base; the node itself is
 0-based and private, exactly as a `c[k]` slot in a circuit is (`Parser.lean`'s `parseSlot`).
 ★ AN UNSUPPLIED KEY DECODES TO `0`, the same honest neutral `Ctx.regs` already declares for
