@@ -35,19 +35,19 @@ inductive Cancellation : IdxExpr → IdxExpr → IdxExpr → IdxExpr → Prop wh
       Cancellation base (.add a base) c d
 
 theorem Cancellation.sound {a b c d : IdxExpr} (proof : Cancellation a b c d)
-    (env : String → Nat) (tables : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     (a.eval env tables = b.eval env tables) ↔ (c.eval env tables = d.eval env tables) := by
   induction proof <;> simp only [nexpr_eval] at * <;> omega
 
 /-- The same cancellation is valid for interval separation, preserving truncated difference. -/
 theorem Cancellation.sub_sound {a b c d : IdxExpr} (proof : Cancellation a b c d)
-    (env : String → Nat) (tables : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     a.eval env tables - b.eval env tables = c.eval env tables - d.eval env tables := by
   induction proof <;> simp only [nexpr_eval] at * <;> omega
 
 /-- A positive reduced difference proves the original interval endpoints are separated. -/
 theorem Cancellation.separated {a b c d : IdxExpr} (proof : Cancellation a b c d)
-    (env : String → Nat) (tables : IdxExpr.IdxArrEnv)
+    (env : String → Nat) (tables : FormalRV.Symbolic.ArrEnv)
     (positive : 0 < c.eval env tables - d.eval env tables) :
     b.eval env tables < a.eval env tables := by
   have difference := proof.sub_sound env tables
@@ -107,7 +107,7 @@ def cancel : (fuel : Nat) → (a b : IdxExpr) → Result a b
     | a, b => cancelSingle (cancel fuel) a b
 
 theorem cancel_sound (fuel : Nat) (a b : IdxExpr) (env : String → Nat)
-    (tables : IdxExpr.IdxArrEnv) :
+    (tables : FormalRV.Symbolic.ArrEnv) :
     (a.eval env tables = b.eval env tables) ↔
       ((cancel fuel a b).left.eval env tables = (cancel fuel a b).right.eval env tables) :=
   (cancel fuel a b).proof.sound env tables
@@ -120,7 +120,7 @@ theorem indicator_eq (a b : Nat) : indicator a b = if a = b then 1 else 0 := by
   split <;> omega
 
 theorem cancel_indicator (fuel : Nat) (a b : IdxExpr) (env : String → Nat)
-    (tables : IdxExpr.IdxArrEnv) :
+    (tables : FormalRV.Symbolic.ArrEnv) :
     indicator (a.eval env tables) (b.eval env tables) =
       indicator ((cancel fuel a b).left.eval env tables)
         ((cancel fuel a b).right.eval env tables) := by

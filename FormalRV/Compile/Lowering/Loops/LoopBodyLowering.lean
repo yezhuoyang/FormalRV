@@ -61,7 +61,7 @@ theorem Result.free (result : Result cfg entry serial source binder lo hi) :
 
 /-- The computed slots bound the actual compiled body at every in-range iteration. -/
 theorem Result.bounds (result : Result cfg entry serial source binder lo hi)
-    (vars : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i : Nat)
+    (vars : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i : Nat)
     (lowerBound : lo.eval vars arrays ≤ i) (upperBound : i < hi.eval vars arrays) :
     result.body.after.physical.eval (IndexScope.bind vars binder i) arrays ≤
         result.physical.upper.eval vars arrays ∧

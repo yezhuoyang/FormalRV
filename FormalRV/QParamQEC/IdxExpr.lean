@@ -60,10 +60,6 @@ like the receiver. -/
 /-- the `.qec` layer's spelling of the table read -/
 @[match_pattern] abbrev arr (name : String) (i : IdxExpr) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.idx name i
 
-/-- Tables an index expression may read — `FormalRV.Symbolic.ArrEnv`, the same shape `GExpr`'s
-`ArrEnv` has; the duplication this abbreviation once recorded is gone. -/
-abbrev IdxArrEnv : Type := FormalRV.Symbolic.ArrEnv
-
 -- Reference finite table maximum (`FormalRV.Symbolic.tableMaximum`); no monotonicity of the
 -- supplied table is assumed.
 export FormalRV.Symbolic (tableMaximum)
@@ -85,34 +81,35 @@ macro_rules | `(IdxExpr.eval $args*) => `(FormalRV.Symbolic.NExpr.eval $args*)
 equations the former definition generated, spelled in `IdxExpr.eval` on both sides and, for the
 table reads, in the `getD (fun _ => 0)` shape the former arms had.  Every `simp … [IdxExpr.eval,
 …]` of the tree names these instead. -/
-theorem eval_lit (env : String → Nat) (aenv : IdxArrEnv) (n : Nat) :
+theorem eval_lit (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (n : Nat) :
     IdxExpr.eval env aenv (.lit n) = n := rfl
-theorem eval_var (env : String → Nat) (aenv : IdxArrEnv) (s : String) :
+theorem eval_var (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (s : String) :
     IdxExpr.eval env aenv (.var s) = env s := rfl
-theorem eval_add (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+theorem eval_add (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.add a b) = IdxExpr.eval env aenv a + IdxExpr.eval env aenv b := rfl
-theorem eval_sub (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+theorem eval_sub (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.sub a b) = IdxExpr.eval env aenv a - IdxExpr.eval env aenv b := rfl
-theorem eval_mul (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+theorem eval_mul (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.mul a b) = IdxExpr.eval env aenv a * IdxExpr.eval env aenv b := rfl
-theorem eval_pow (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+theorem eval_pow (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.pow a b) = IdxExpr.eval env aenv a ^ IdxExpr.eval env aenv b := rfl
-theorem eval_div (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+theorem eval_div (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.div a b) = IdxExpr.eval env aenv a / IdxExpr.eval env aenv b := rfl
-theorem eval_mod (env : String → Nat) (aenv : IdxArrEnv) (a b : IdxExpr) :
+theorem eval_mod (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.mod a b) = IdxExpr.eval env aenv a % IdxExpr.eval env aenv b := rfl
-theorem eval_arr (env : String → Nat) (aenv : IdxArrEnv) (nm : String) (i : IdxExpr) :
+theorem eval_arr (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (nm : String) (i : IdxExpr) :
     IdxExpr.eval env aenv (.arr nm i)
       = (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0)) (IdxExpr.eval env aenv i) := by
   show FormalRV.Symbolic.NExpr.eval env aenv (.idx nm i) = _
   rw [FormalRV.Symbolic.NExpr.eval_idx]
   unfold FormalRV.Symbolic.tableOf
   cases aenv.find? (fun p => p.1 == nm) <;> rfl
-theorem eval_idx (env : String → Nat) (aenv : IdxArrEnv) (nm : String) (i : IdxExpr) :
+theorem eval_idx (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (nm : String) (i : IdxExpr) :
     IdxExpr.eval env aenv (.idx nm i)
       = (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0)) (IdxExpr.eval env aenv i) :=
   eval_arr env aenv nm i
-theorem eval_tableMax (env : String → Nat) (aenv : IdxArrEnv) (nm : String) (bound : IdxExpr) :
+theorem eval_tableMax (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (nm : String)
+    (bound : IdxExpr) :
     IdxExpr.eval env aenv (.tableMax nm bound)
       = tableMaximum (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0))
           (IdxExpr.eval env aenv bound) := by
@@ -120,10 +117,10 @@ theorem eval_tableMax (env : String → Nat) (aenv : IdxArrEnv) (nm : String) (b
   simp only [FormalRV.Symbolic.NExpr.eval]
   unfold FormalRV.Symbolic.tableOf
   cases aenv.find? (fun p => p.1 == nm) <;> rfl
-theorem eval_ifLt (env : String → Nat) (aenv : IdxArrEnv) (x y a b : IdxExpr) :
+theorem eval_ifLt (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (x y a b : IdxExpr) :
     IdxExpr.eval env aenv (.ifLt x y a b)
       = if IdxExpr.eval env aenv x < IdxExpr.eval env aenv y then IdxExpr.eval env aenv a else IdxExpr.eval env aenv b := rfl
-theorem eval_recBand (env : String → Nat) (aenv : IdxArrEnv) (lo hi st : IdxExpr) :
+theorem eval_recBand (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (lo hi st : IdxExpr) :
     IdxExpr.eval env aenv (.recBand lo hi st)
       = FormalRV.Symbolic.decodeRecBand (FormalRV.Symbolic.recRegsOf aenv) (IdxExpr.eval env aenv lo)
           (IdxExpr.eval env aenv hi) (IdxExpr.eval env aenv st) := rfl

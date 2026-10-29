@@ -22,7 +22,7 @@ open FormalRV.PPM.Prog (PKind)
 
 structure Environment where
   vars : List (String × Nat) := []
-  arrays : IdxExpr.IdxArrEnv := []
+  arrays : FormalRV.Symbolic.ArrEnv := []
   dataFamily : String := "LogicData"
   dataOffset : Nat := 0
   /-- A prepared logical resource port: family, block, logical index. -/

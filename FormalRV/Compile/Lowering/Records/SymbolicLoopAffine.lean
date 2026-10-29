@@ -20,7 +20,7 @@ open TranslationValidation (Environment)
 def normal (e : IdxExpr) : IdxExpr :=
   IndexNormalization.normalize (ArtifactSurface.foldIndex e)
 
-theorem normal_eval (e : IdxExpr) (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) :
+theorem normal_eval (e : IdxExpr) (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     (normal e).eval vars tables = e.eval vars tables := by
   rw [normal, IndexNormalization.normalize_correct, ArtifactSurface.foldIndex_correct]
 
@@ -28,7 +28,7 @@ def sample (binder : String) (value source : IdxExpr) : IdxExpr :=
   normal (CallSubstitution.raw [(binder, value)] source)
 
 theorem sample_eval (binder : String) (value source : IdxExpr)
-    (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) :
+    (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     (sample binder value source).eval vars tables =
       source.eval (IndexScope.bind vars binder (value.eval vars tables)) tables := by
   rw [sample, normal_eval]
@@ -69,7 +69,7 @@ theorem step_checked (accepted : step binder source = some stride) :
   · cases accepted
 
 theorem step_sound (accepted : step binder source = some stride)
-    (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) (i : Nat) :
+    (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) (i : Nat) :
     source.eval (IndexScope.bind vars binder i) tables =
       source.eval (IndexScope.bind vars binder 0) tables + stride * i := by
   have identity := congrArg (fun e : IdxExpr ↦
@@ -78,19 +78,19 @@ theorem step_sound (accepted : step binder source = some stride)
     using identity
 
 theorem injective (accepted : step binder source = some stride)
-    (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) (i j : Nat)
+    (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) (i j : Nat)
     (same : source.eval (IndexScope.bind vars binder i) tables =
       source.eval (IndexScope.bind vars binder j) tables) : i = j := by
   rw [step_sound accepted vars tables i, step_sound accepted vars tables j] at same
   exact Nat.eq_of_mul_eq_mul_left (step_checked accepted).1 (Nat.add_left_cancel same)
 
 def entry (reg : FormalRV.QParamPPM.CReg) (binder : String) (source : IdxExpr)
-    (stride lower : Nat) (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) :
+    (stride lower : Nat) (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     AffineLoopSummary.Entry :=
   ⟨reg, source.eval (IndexScope.bind vars binder lower) tables, stride⟩
 
 theorem entry_index (accepted : step binder source = some stride)
-    (reg : FormalRV.QParamPPM.CReg) (vars : String → Nat) (tables : IdxExpr.IdxArrEnv)
+    (reg : FormalRV.QParamPPM.CReg) (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv)
     (lower i : Nat) :
     (entry reg binder source stride lower vars tables).index i =
       source.eval (IndexScope.bind vars binder (lower + i)) tables := by
@@ -102,7 +102,7 @@ def candidate (binder : String) (source requested chosen : IdxExpr) : Bool :=
   sample binder chosen source == normal requested
 
 theorem candidate_sound (accepted : candidate binder source requested chosen = true)
-    (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) :
+    (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     source.eval (IndexScope.bind vars binder (chosen.eval vars tables)) tables =
       requested.eval vars tables := by
   have identity := congrArg (fun e : IdxExpr ↦ e.eval vars tables) (beq_iff_eq.mp accepted)
@@ -110,7 +110,7 @@ theorem candidate_sound (accepted : candidate binder source requested chosen = t
 
 theorem candidate_unique (affine : step binder source = some stride)
     (matched : candidate binder source requested chosen = true)
-    (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) (i : Nat)
+    (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) (i : Nat)
     (written : source.eval (IndexScope.bind vars binder i) tables = requested.eval vars tables) :
     i = chosen.eval vars tables :=
   injective affine vars tables i _ (written.trans (candidate_sound matched vars tables).symm)

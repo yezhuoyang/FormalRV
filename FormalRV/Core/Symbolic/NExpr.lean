@@ -95,7 +95,7 @@ abbrev Env := String → Nat
     always took.  ★ THE DEFAULT INSTANCE: `e.eval []` fixes the element type through it. -/
 abbrev VarEnv : Type := List (String × Nat)
 
-/-- Table environment — the shape `GExpr.ArrEnv` and `IdxExpr.IdxArrEnv` both had. -/
+/-- Table environment — the shape `GExpr.ArrEnv` and `FormalRV.Symbolic.ArrEnv` both had. -/
 abbrev ArrEnv := List (String × (Nat → Nat))
 
 /-- Bind one name in a function environment. -/

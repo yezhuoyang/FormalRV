@@ -17,7 +17,7 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 
 theorem eval_agree (e : IdxExpr) (banned : List String) (left right : String → Nat)
-    (arrays : IdxExpr.IdxArrEnv) (free : ∀ name ∈ banned, IndexScope.absent name e = true)
+    (arrays : FormalRV.Symbolic.ArrEnv) (free : ∀ name ∈ banned, IndexScope.absent name e = true)
     (agree : ∀ name, name ∉ banned → left name = right name) :
     e.eval left arrays = e.eval right arrays := by
   induction e <;> simp_all [nexpr_eval, IndexScope.absent]

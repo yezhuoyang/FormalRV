@@ -1141,7 +1141,7 @@ def target (text : String) : Option File :=
 /-- The reader's source/index conversion preserves every arithmetic and array value, including
 natural subtraction and division by zero. Parameters remain arbitrary. -/
 theorem toSource_correct (e : IdxExpr) (vars : List (String × Nat))
-    (arrays : IdxExpr.IdxArrEnv) (source : GExpr) (accepted : toSource e = some source) :
+    (arrays : FormalRV.Symbolic.ArrEnv) (source : GExpr) (accepted : toSource e = some source) :
     source.eval vars arrays = e.eval
       (fun name ↦ ((vars.find? (fun pair ↦ pair.1 == name)).map Prod.snd).getD 0) arrays := by
   induction e generalizing source with

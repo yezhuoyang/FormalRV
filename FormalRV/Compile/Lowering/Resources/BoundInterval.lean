@@ -151,12 +151,12 @@ def ltIndex (a b : IdxExpr) : IdxExpr := .sub (.lit 1) (.sub (.lit 1) (.sub b a)
 def eqIndex (a b : IdxExpr) : IdxExpr :=
   .mul (.sub (.lit 1) (ltIndex a b)) (.sub (.lit 1) (ltIndex b a))
 
-theorem lt_value (a b : IdxExpr) (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+theorem lt_value (a b : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     (ltIndex a b).eval env arrays = if a.eval env arrays < b.eval env arrays then 1 else 0 := by
   simp only [ltIndex, nexpr_eval]
   split <;> omega
 
-theorem eq_value (a b : IdxExpr) (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+theorem eq_value (a b : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     (eqIndex a b).eval env arrays = if a.eval env arrays = b.eval env arrays then 1 else 0 := by
   simp only [eqIndex, nexpr_eval, lt_value]
   split <;> split <;> split <;> simp_all <;> omega

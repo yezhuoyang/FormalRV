@@ -52,7 +52,7 @@ theorem loop_absent {binder : String} {e : IdxExpr}
 
 theorem loop_preserves {binder : String} {e : IdxExpr}
     (accepted : stable [(binder, .lit 0)] e = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (value : Nat) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (value : Nat) :
     e.eval (IndexScope.bind env binder value) arrays = e.eval env arrays :=
   IndexScope.independent binder e (loop_absent accepted) env arrays value
 

@@ -23,7 +23,7 @@ structure Context where
   count : Nat
   pitch : Nat
   vars : String → Nat
-  tables : IdxExpr.IdxArrEnv
+  tables : FormalRV.Symbolic.ArrEnv
 
 def stride (ctx : Context) (source : Entry) : Nat :=
   (SymbolicLoopAffine.step ctx.binder source.index).getD 0

@@ -402,7 +402,7 @@ The witness point supplies the tables; grounding them into the term before count
 witness point is FOR, and it keeps the columns' signatures untouched. -/
 
 /-- Replace every `arr` read by its value at this point. -/
-def groundArr (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : IdxExpr → IdxExpr
+def groundArr (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : IdxExpr → IdxExpr
   | .lit n => .lit n
   | .var v => .var v
   | .add a b => .add (groundArr aenv env a) (groundArr aenv env b)
@@ -417,14 +417,14 @@ def groundArr (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : IdxExpr → Id
       .ifLt (groundArr aenv env x) (groundArr aenv env y) (groundArr aenv env a) (groundArr aenv env b)
   | .recBand lo hi st => .recBand (groundArr aenv env lo) (groundArr aenv env hi) (groundArr aenv env st)
 
-def groundRegion (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : RegionE → RegionE
+def groundRegion (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : RegionE → RegionE
   | .rect r c w => .rect (groundArr aenv env r) (groundArr aenv env c) (groundArr aenv env w)
   | .cells cs => .cells (cs.map (fun c => (groundArr aenv env c.1, groundArr aenv env c.2)))
 
-def groundFac (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) (f : LFactor) : LFactor :=
+def groundFac (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) (f : LFactor) : LFactor :=
   ⟨groundArr aenv env f.patch, groundArr aenv env f.logical, f.kind⟩
 
-def groundStmt (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : QECStmt → QECStmt
+def groundStmt (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : QECStmt → QECStmt
   | .alloc r => .alloc (groundRegion aenv env r)
   | .free => .free
   | .request g => .request (groundRegion aenv env g)
@@ -448,7 +448,7 @@ def groundStmt (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : QECStmt → Q
         a b (groundArr aenv env r)
 
 /-- The program with every table read replaced by its value at this point. -/
-def groundProg (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) : QECProg → QECProg
+def groundProg (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : QECProg → QECProg
   | .skip => .skip
   | .stmt s => .stmt (groundStmt aenv env s)
   | .seq a b => .seq (groundProg aenv env a) (groundProg aenv env b)

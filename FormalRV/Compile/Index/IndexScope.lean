@@ -27,12 +27,12 @@ def bind (env : String → Nat) (binder : String) (value : Nat) : String → Nat
   fun name ↦ if name = binder then value else env name
 
 theorem independent (binder : String) (e : IdxExpr) (free : absent binder e = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (value : Nat) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (value : Nat) :
     e.eval (bind env binder value) arrays = e.eval env arrays := by
   induction e <;> simp_all [absent, nexpr_eval, bind]
 
 theorem invariant (binder : String) (e : IdxExpr) (free : absent binder e = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (first second : Nat) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (first second : Nat) :
     e.eval (bind env binder first) arrays = e.eval (bind env binder second) arrays := by
   rw [independent binder e free, independent binder e free]
 

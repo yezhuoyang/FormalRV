@@ -32,7 +32,7 @@ one witness point, and the file names the points it is honest at.
 false at every declared point is UNCHECKED at every declared point. -/
 
 /-- `live → decl-at-the-point → tables → environment → the named refusal, if any`. -/
-abbrev ObTest := List RangeE → QecDecl → IdxExpr.IdxArrEnv → (String → Nat) → Option String
+abbrev ObTest := List RangeE → QecDecl → FormalRV.Symbolic.ArrEnv → (String → Nat) → Option String
 
 /-- One deferred arithmetic check. -/
 structure Oblig where
@@ -57,7 +57,7 @@ def envCap : Nat := 4096
 
 THE WIDTH IS SUMMED **BEFORE** THE LEVEL IS BUILT.  Testing the built list's length instead would
 mean building it, which is the blow-up this cap exists to prevent. -/
-def envsUnder (aenv : IdxExpr.IdxArrEnv) :
+def envsUnder (aenv : FormalRV.Symbolic.ArrEnv) :
     List (String × IdxExpr × IdxExpr) → List (String → Nat) → Option (List (String → Nat))
   | [], envs => some envs
   | (v, lo, hi) :: rest, envs =>
@@ -117,7 +117,7 @@ def obRange (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (tag : String)
       else some s!"`{tag}[{lo},{hi})` is empty or inverted" }
 
 /-- The distinct `(family, block)` pairs a list of addresses names, grounded. -/
-def groundPatches (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) (as : List AddrE) :
+def groundPatches (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) (as : List AddrE) :
     List (String × Nat) :=
   (as.map (fun a => (a.family, a.block.eval env aenv))).eraseDups
 
@@ -183,7 +183,7 @@ refused at the same call site, and for the same reason it cannot be refused anyw
 abbrev BlockKey := String × Nat
 
 /-- One target's physical support: `(family, block) ↦ mask`, masks OR-ed per block. -/
-def targetSupport (fs : List FamilyE) (aenv : IdxExpr.IdxArrEnv) (env : String → Nat)
+def targetSupport (fs : List FamilyE) (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat)
     (t : List (PKind × AddrE)) : Except String (List (BlockKey × Nat)) :=
   t.foldl (fun acc ka =>
     match acc with

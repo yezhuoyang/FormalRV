@@ -34,7 +34,7 @@ theorem outputs_match : cases.all (fun entry ↦ decide (agrees entry)) = true :
   decide +kernel
 
 theorem all_parameters (a b c d : IdxExpr) (member : (a,b,c,d) ∈ cases)
-    (env : String → Nat) (tables : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     indicator (a.eval env tables) (b.eval env tables) =
       indicator (c.eval env tables) (d.eval env tables) := by
   have h : agrees (a,b,c,d) := of_decide_eq_true
@@ -42,7 +42,7 @@ theorem all_parameters (a b c d : IdxExpr) (member : (a,b,c,d) ∈ cases)
   simpa only [h.1, h.2] using cancel_indicator 64 a b env tables
 
 theorem all_differences (a b c d : IdxExpr) (member : (a,b,c,d) ∈ cases)
-    (env : String → Nat) (tables : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     a.eval env tables - b.eval env tables = c.eval env tables - d.eval env tables := by
   have h : agrees (a,b,c,d) := of_decide_eq_true
     (List.all_eq_true.mp outputs_match (a,b,c,d) member)

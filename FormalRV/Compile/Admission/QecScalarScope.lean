@@ -25,7 +25,7 @@ def closed (scope : List String) : IdxExpr → Bool
   | .recBand lo hi st => closed scope lo && closed scope hi && closed scope st
 
 theorem eval_congr {scope : List String} {e : IdxExpr} (accepted : closed scope e = true)
-    (a b : String → Nat) (arrays : IdxExpr.IdxArrEnv)
+    (a b : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv)
     (agree : ∀ name ∈ scope, a name = b name) : e.eval a arrays = e.eval b arrays := by
   induction e with
   | var name => exact agree name (by simpa [closed] using accepted)
@@ -160,7 +160,7 @@ theorem checked_gadget {file : File} (accepted : checkFile file = true)
 
 theorem statement_eval_congr {scope : List String} {s : Stmt}
     (accepted : expressions scope (statement s) = true) {e : IdxExpr}
-    (member : e ∈ statement s) (a b : String → Nat) (arrays : IdxExpr.IdxArrEnv)
+    (member : e ∈ statement s) (a b : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv)
     (agree : ∀ name ∈ scope, a name = b name) : e.eval a arrays = e.eval b arrays :=
   eval_congr (List.all_eq_true.mp accepted e member) a b arrays agree
 

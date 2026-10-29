@@ -22,7 +22,7 @@ def consume (e : IdxExpr) (k : Nat) : List (IdxExpr × Nat) → Option (List (Id
       else ((a, n) :: ·) <$> consume e k rest
 
 theorem consume_sound (accepted : consume e k xs = some ys)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     weighted env arrays xs = e.eval env arrays * k + weighted env arrays ys := by
   induction xs generalizing ys with
   | nil => simp [consume] at accepted
@@ -51,7 +51,7 @@ def consumeAll : List (IdxExpr × Nat) → List (IdxExpr × Nat) → Option (Lis
   | (e, k) :: xs, ys => do consumeAll xs (← consume e k ys)
 
 theorem consumeAll_sound (accepted : consumeAll xs ys = some rest)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     weighted env arrays xs ≤ weighted env arrays ys := by
   induction xs generalizing ys with
   | nil => simp [weighted]
@@ -73,7 +73,7 @@ def check (a b : IdxExpr) : Bool :=
   left.2 ≤ right.2 && (consumeAll left.1 right.1).isSome
 
 theorem check_sound (accepted : check a b = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     a.eval env arrays ≤ b.eval env arrays := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at accepted
   obtain ⟨rest, found⟩ := Option.isSome_iff_exists.mp accepted.2

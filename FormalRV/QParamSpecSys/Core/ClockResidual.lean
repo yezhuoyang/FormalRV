@@ -20,7 +20,7 @@ def add (a b : IdxExpr) : IdxExpr := match a, b with
   | .lit n, .add x (.lit m) => .add x (.lit (m + n))
   | x, y => .add x y
 
-theorem add_eval (a b : IdxExpr) (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+theorem add_eval (a b : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     (add a b).eval env arrays = a.eval env arrays + b.eval env arrays := by
   unfold add
   split <;> simp [nexpr_eval, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
@@ -47,7 +47,7 @@ termination_by structural time
 
 theorem residual_eval (origin time rest : IdxExpr)
     (accepted : residual origin time = some rest)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     time.eval env arrays = origin.eval env arrays + rest.eval env arrays := by
   fun_induction residual origin time generalizing rest
   all_goals simp_all only [beq_iff_eq,
@@ -63,7 +63,7 @@ theorem guarded_max (base duration enabled : Nat) (boolean : enabled ≤ 1) :
 theorem guarded_residual_max (origin finish duration enabled : IdxExpr)
     (decomposed : residual origin finish = some duration)
     (boolean : FormalRV.Compile.LoopReservation.atMostOne enabled = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     max (origin.eval env arrays) (enabled.eval env arrays * finish.eval env arrays) =
       origin.eval env arrays + enabled.eval env arrays * duration.eval env arrays := by
   rw [residual_eval origin finish duration decomposed env arrays]

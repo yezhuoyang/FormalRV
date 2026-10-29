@@ -189,7 +189,7 @@ let export_clock path =
     "theorem outputs_match : cases.all agrees = true := by decide +kernel\n\n" ^
     "theorem output_exact (origin time rest : IdxExpr)\n" ^
     "    (member : (origin,time,some rest) ∈ cases)\n" ^
-    "    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :\n" ^
+    "    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :\n" ^
     "    time.eval env arrays = origin.eval env arrays + rest.eval env arrays := by\n" ^
     "  have accepted := List.all_eq_true.mp outputs_match _ member\n" ^
     "  exact residual_eval origin time rest (by simpa [agrees] using accepted) env arrays\n\n" ^

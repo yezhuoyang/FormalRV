@@ -22,7 +22,7 @@ def equalIndex (a b : IdxExpr) : Bool :=
     IndexNormalization.normalize (ArtifactSurface.foldIndex b)
 
 theorem equalIndex_eval (accepted : equalIndex a b = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     a.eval env arrays = b.eval env arrays := by
   have same : IndexNormalization.normalize (ArtifactSurface.foldIndex a) =
       IndexNormalization.normalize (ArtifactSurface.foldIndex b) := by
@@ -48,7 +48,7 @@ def pitchCheck (v : String) (lo hi demand pitch : IdxExpr) : Bool :=
   (SymbolicBoundWalk.boundOver v lo hi demand).any (equalIndex pitch)
 
 theorem pitch_bound (accepted : pitchCheck v lo hi demand pitch = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i : Nat)
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i : Nat)
     (lower : lo.eval env arrays ≤ i) (upper : i < hi.eval env arrays) :
     demand.eval (IndexScope.bind env v i) arrays ≤ pitch.eval env arrays := by
   cases found : SymbolicBoundWalk.boundOver v lo hi demand with
@@ -60,7 +60,7 @@ theorem pitch_bound (accepted : pitchCheck v lo hi demand pitch = true)
     exact (SymbolicBoundWalk.sound v lo hi demand ceiling found).2 env arrays i lower upper
 
 theorem reservation (accepted : pitchCheck v lo hi demand pitch = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i base : Nat)
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i base : Nat)
     (inside : i < hi.eval env arrays - lo.eval env arrays) :
     (ResourcePitch.band base (pitch.eval env arrays) i
       (0, demand.eval (IndexScope.bind env v (lo.eval env arrays + i)) arrays)).2 ≤
@@ -105,7 +105,7 @@ def preparationCheck (s : Step) (width : Nat) : Bool :=
 
 theorem preparation_width (accepted : preparationCheck s width = true)
     (actual : s.target.spine = .stmt (.alloc .logical band) :: rest)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     band.lo.eval env arrays = s.before.resources.logical.eval env arrays ∧
       band.hi.eval env arrays = s.before.resources.logical.eval env arrays + width ∧
       band.hi.eval env arrays - band.lo.eval env arrays = width := by
