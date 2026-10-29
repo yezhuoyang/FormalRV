@@ -1,9 +1,37 @@
 [
  {
-  "session": "claude-audit-continuation-20261019",
-  "lane": "Pinnacle and Beverland2022 full-stack continuation from handoff 1d1eaf31: Beverland System stage at the assumed point (negated guard bce51196, merge scopes 7e50499a, opaque keys b4a71daf, negated-guard walks 989c98f7, C5 presence cap d127e8cc, zero-numerator fold 21318756) and the Pinnacle assembly diagnosis. sysc_keep.ml (c5), sysc_schedule.ml and gexpr.ml are also under formalrv-17's 2026-10-09 claim; that session was not running, and each change was checked verdict-preserving with scripts/check_staged_corpus.py (1d1eaf31 vs current: 50/50 listings byte-identical). 2026-10-21: hierarchical runtime and success rows for Beverland2022 and Pinnacle (user request of 2026-10-21). 2026-10-26 (owner decisions: merge with main's tools; port the needed branch rules as opt-ins): the branch's staged-compiler rules in main's staged compiler, each output-changing one an option off by default (fact-contexts, normal-keys, presence-cap, empty-ranges, reuse-instances), gated by main's eight paper listings",
-  "rule": "Narrow repairs only, at the user's direction of 2026-10-19; the CainXu2026 surgery-lane claim on split_residues.ml and its tests stays in force (no move, rename or delete). Scratch and private builds stay local and ignored; claims release with their commits.",
-  "paths": "compiler/lib/qppm_passes/split_residues.ml (subst_body only), compiler/test/split_residues.ml, compiler/lib/qppm_passes/site_facts.ml, compiler/lib/qppm_passes/data_footprint.ml (bounded_part), compiler/lib/expr/nat_inequality.ml (finite trip bounds), compiler/test/nat_inequality.ml, compiler/lib/qppm_passes/qppm_entry_contract.ml (specialize), compiler/analysis/system_sensitivity/entry_contract_cases.ml, compiler/test/multicode_layout.ml, compiler/_scratch/audit-continuation-20261017/**, FormalRV/Audit/Beverland2022/Resource/{Inputs/PSSPC/README.md,Inputs/README.md,Inputs/Assumed/**,Reports/Validation.md}, docs/codemap/areas.json (Beverland2022 entry), FormalRV/Audit/Pinnacle/Resource/{Reports/Validation.md,Reports/DirectCompiler.log,System/README.md}, FormalRV/Audit/Resource/Reports/PINNACLE_BEVERLAND_HANDOFF_2026-10-19.md, compiler/analysis/system_sensitivity/hierarchical_runtime/{qppm_plan.ml,qec_plan.ml,layer_runtime.ml,longest_path.ml,runtime_spec.ml,runtime_cases.ml} (opt-in walk options), compiler/analysis/system_sensitivity/layer_walk.ml (free-table-indices) (formal availability, QEC globals, rotation expressions), compiler/analysis/system_sensitivity/source_events.ml (qec_extract globals), compiler/lib/syntax/program_source.ml, scripts/program_sources.py, compiler/test/artifact_io_tests.ml, docs/design/PROGRAM_STAGE_FOLDERS.md (long member names), docs/design/HIERARCHICAL_RUNTIME.md (success rows without a proved source), compiler/analysis/system_sensitivity/{shot_count.ml,shot_count_cases.ml,export_hierarchy.ml} (success hierarchy for papers without a proved source success), compiler/analysis/system_sensitivity/{beverland_psspc_cases.ml,dune}, FormalRV/Audit/{Beverland2022,Pinnacle}/Resource/{Runtime/**,Reports/HierarchicalRuntime/**}, FormalRV/Audit/Beverland2022/Beverland2022.{qppm,qec}/**, FormalRV/Audit/Pinnacle/Pinnacle.qec/**, FormalRV/Targets/{Beverland2022,Pinnacle}.lean, compiler/lib/qec_to_sys/sysc_keep.ml (K6 canonical keys: exact division, 2026-10-22; formalrv-17's and formalrv-45/e1's 2026-10-09 claims are not running), compiler/test/keep_monus.ml, compiler/lib/qec_to_sys/sysc_lin.ml (enter_gen: a fact context keeps its generation, 2026-10-22; formalrv-47 reviews sysc_lin changes), compiler/lib/qec_to_sys/sysc.ml (the reset_pass_state comment on facts_gen), compiler/test/pass_state_reset.ml (gen_count kept) and compiler/test/sysc_lin_fact_atoms.ml (generation checks); formalrv-17's 2026-10-09 claim on these is not running, FormalRV/Audit/Pinnacle/Resource/Inputs/Assumed/** (the maintenance input line of the System listing), compiler/lib/qec_to_sys/sysc_schedule.ml (with_more_facts: reuse-instances, 2026-10-23), compiler/lib/qec_to_sys/sysc.ml (the reuse-instances option), docs/design/QEC_TO_SYS_PASSES.md (F84), compiler/lib/qec_to_sys/sysc_lin.ml (poly: a truncated subtraction's common part cancelled, 2026-10-23), compiler/lib/qec_to_sys/** (the 2026-10-26 port), compiler/bin/qec_sys_staged.ml, compiler/lib/export/sysc_lean.ml, compiler/test/{keep_monus,sysc_lin_fact_atoms,pass_state_reset,guard_after_read,prompt_releases,staged_surgery_window,phased_maintenance}.ml, docs/design/QEC_TO_SYS_PASSES.md (§4.6a port paragraph, F85-F87)",
-  "since": "2026-10-19"
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "One compiler soundness chain: the single-family proofs retired, their statements kept as corollaries of the multi-family chain",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Compile/**, FormalRV/Examples/CompilerExport/**",
+  "since": "2026-10-28"
+ },
+ {
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "The GE2021 shared gadget library and its Lean facts move out of the GE2021 folder to FormalRV/Audit/SharedGadgets/",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Audit/GidneyEkera2021/**, FormalRV/Audit/SharedGadgets/**, the use lines of FormalRV/Audit/{Zhou2025,Jacinto2026,Beverland2022,GidneyEkera2021Fixed}/*.prog",
+  "since": "2026-10-28"
+ },
+ {
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "Nothing proved twice: the Textbook double proofs, the remaining duplicate-statement groups",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Audit/Textbook/**, FormalRV/QParamSpec/CallFrameTwoWindow.lean, FormalRV/QParamPPM/Quarter/**, FormalRV/Examples/**",
+  "since": "2026-10-28"
+ },
+ {
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "Gidney2025 wide folders sorted into subject subfolders",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Audit/Gidney2025/Semantic/**",
+  "since": "2026-10-28"
+ },
+ {
+  "session": "claude-reorg-d22f38e2 (owner decisions 2026-10-28)",
+  "lane": "CainXu2026 admissible point cxProgEnvAdm against the parsed requires",
+  "rule": "in flight: do not move, rename or delete; ask in the owner's session",
+  "paths": "FormalRV/Audit/CainXu2026/Semantic/**",
+  "since": "2026-10-28"
  }
 ]
