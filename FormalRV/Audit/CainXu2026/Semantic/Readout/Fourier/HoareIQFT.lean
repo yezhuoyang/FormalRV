@@ -2,13 +2,14 @@ import FormalRV.QParamSpec.Hoare.Frame.UnitaryFrame
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.HoareLayout
 import FormalRV.Audit.CainXu2026.Semantic.Bindings.Bindings
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
+import FormalRV.Audit.SharedGadgets.Semantic.Layout.HeaderDefines
 
 /-!
 # Cain–Xu IQFT: the zone-stride sign lemma
 
 This module proves that the parsed zone stride of the Cain–Xu IQFT is nonnegative, the sign fact that
 keeps the workspace bands below the exponent band: `iqft_zoneStride_lookup` pins the parsed `zoneStride` define
-(`iqftZoneStrideBody`), and `iqft_zoneStride_nonneg` shows that at every fuel its value has nonnegative
+(`GEFullStatePilot.zsBody`), and `iqft_zoneStride_nonneg` shows that at every fuel its value has nonnegative
 real part on natural parameters, using `iqft_pow_two_re_nonneg`.
 
 `spec cxIQFT` carries GE2021's coherent `∀α .` row, whose `assumes` is a `Σ`-family.
@@ -39,15 +40,9 @@ open Matrix
 
 /-! ## The workspace bands sit below the exponent band -/
 
-def iqftZoneStrideBody : SExpr :=
-  SExpr.add
-    (SExpr.add (.mul (.lit 2) (.add (.var "wExp") (.var "wMul")))
-      (.pow (.lit 2) (.app "halfLo" [.add (.var "wExp") (.var "wMul")])))
-    (.pow (.lit 2) (.app "halfHi" [.add (.var "wExp") (.var "wMul")]))
-
 /-- The exact source definition; the arithmetic sign proof does not assume a zone width. -/
 theorem iqft_zoneStride_lookup : cxDefs.find? (fun p ↦ p.1 == "zoneStride") =
-    some ("zoneStride", { params := ["wExp", "wMul"], body := iqftZoneStrideBody }) := rfl
+    some ("zoneStride", { params := ["wExp", "wMul"], body := GEFullStatePilot.zsBody }) := rfl
 
 theorem iqft_pow_two_re_nonneg (z : Int) : 0 ≤ ((2 : ℂ) ^ z).re := by
   rw [show (2 : ℂ) = Complex.ofReal (2 : ℝ) from rfl, ← Complex.ofReal_zpow]
@@ -62,7 +57,7 @@ theorem iqft_zoneStride_nonneg (fuel wExp wMul : Nat) (c : Ctx)
   | zero => simp only [SExpr.evalF]; norm_num
   | succ fuel =>
       rw [SExpr.evalF, iqft_zoneStride_lookup]
-      unfold iqftZoneStrideBody
+      unfold GEFullStatePilot.zsBody
       simp only [List.map_cons, List.map_nil, evalF_var_any, hw, hm]
       simp only [evalF_add_any, evalF_mul_any, evalF_pow_any, evalF_lit_any, evalF_var_any]
       simp only [List.zip_cons_cons, List.zip_nil_left, List.cons_append, List.nil_append,

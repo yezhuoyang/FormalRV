@@ -359,7 +359,7 @@ open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj
   forgetLin cascade_congr)
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareAddNoCarryLabels (addAct final_carry final_rest)
 open ReadoutGraphSupport (Meets)

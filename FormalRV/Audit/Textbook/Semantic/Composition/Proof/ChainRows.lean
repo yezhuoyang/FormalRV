@@ -130,13 +130,6 @@ theorem sh_maj3_value (F : Nat) (c : Ctx) (U V W : SExpr) (u v w : Nat)
 
 /-! ## `carryAt` -/
 
-abbrev carryAtBody : SExpr :=
-  SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.var "cin")
-    (SExpr.app "maj3"
-      [SExpr.app "carryAt" [SExpr.sub (.var "k") (.lit 1), .var "u", .var "v", .var "cin"],
-       SExpr.app "bit" [.var "v", SExpr.sub (.var "k") (.lit 1)],
-       SExpr.app "bit" [.var "u", SExpr.sub (.var "k") (.lit 1)]])
-
 theorem carryAt_lookup : shDefs.find? (fun p => p.1 == "carryAt")
     = some ("carryAt", { params := ["k","u","v","cin"], body := carryAtBody }) := rfl
 

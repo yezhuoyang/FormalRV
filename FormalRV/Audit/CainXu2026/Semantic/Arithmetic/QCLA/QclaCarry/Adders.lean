@@ -1,4 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry.CarryTree
+import FormalRV.Arithmetic.Corpus.CorpusArithCuccaroRail
 
 /-!
 # Draper's carry-lookahead tree: the QCLA adders
@@ -29,6 +30,7 @@ open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.QParam (elabAt)
 open FormalRV.Framework.BaseCom
 open Matrix FormalRV.Arithmetic
+open FormalRV.QParamSpec.CorpusShor (carryAtBody)
 
 /-! ## §29 `qclaCompute`, lowered
 
@@ -163,14 +165,6 @@ abbrev maj3Body : SExpr :=
 /-- `define maj3(u, v, z) = z ⊕ ((u ⊕ z) * (v ⊕ z))`. -/
 theorem cx_maj3_lookup : cxDefs.find? (fun q => q.1 == "maj3")
     = some ("maj3", { params := ["u", "v", "z"], body := maj3Body }) := rfl
-
-abbrev carryAtBody : SExpr :=
-  SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.var "cin")
-    (SExpr.app "maj3"
-      [SExpr.app "carryAt"
-         [(SExpr.var "k").sub (.lit 1), .var "u", .var "v", .var "cin"],
-       SExpr.app "bit" [.var "v", (SExpr.var "k").sub (.lit 1)],
-       SExpr.app "bit" [.var "u", (SExpr.var "k").sub (.lit 1)]])
 
 /-- `define carryAt(0,…) = cin`, `carryAt(k+1,…) = maj3(carryAt(k,…), bit(v,k), bit(u,k))`. -/
 theorem cx_carryAt_lookup : cxDefs.find? (fun q => q.1 == "carryAt")

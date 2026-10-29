@@ -423,9 +423,9 @@ open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets cx_carryWord_lookup
-  cx_carryAt_lookup cx_maj3_lookup cx_bit_lookup cx_carryWord_value carryAtBody maj3Body
+  cx_carryAt_lookup cx_maj3_lookup cx_bit_lookup cx_carryWord_value maj3Body
   qclaInitP_lower_gate qclaInitG_lower_gate qclaNotB_lower_gate)
-open FormalRV.QParamSpec.CorpusShor (val_var)
+open FormalRV.QParamSpec.CorpusShor (val_var carryAtBody)
 open GEWordContract CxLevelWords
 open Matrix
 

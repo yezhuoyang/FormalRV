@@ -25,14 +25,13 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some)
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3AdderReadout (callEnv)
 open ResourceProof (gGadgets)
-open LookupPP (ppCom)
 open TableLoop (tblLoopCirc tblAllCom tbl_loop_lower)
 open HoareLoop3CopyContract (copyC)
 
 def values := HoareLoop3A2VentLowering.values
 def backBase (v : String → Nat) := v "cb" + 2 ^ (2 * v "w3") - 2 * v "w3" + 2 * v "ell"
 noncomputable def productC (v : String → Nat) : BaseCom (v "dim") :=
-  ppCom (v "dim") (v "addrBase") (v "ppBase") (2 * v "w3")
+  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (2 * v "w3")
 noncomputable def tableC (v : String → Nat) (aenv : ArrEnv) : BaseCom (v "dim") :=
   tblAllCom (v "dim") (arrAt aenv "Tanf") (v "tOff") (v "ppBase") (v "helpBase")
     3 (v "ell" + 1) (2 ^ (2 * v "w3"))

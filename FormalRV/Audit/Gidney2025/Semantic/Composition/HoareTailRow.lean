@@ -469,11 +469,11 @@ noncomputable def phaseCom (v : String → Nat) (tb : Nat → Nat) (j : Nat) : B
     (mzBase v) (v "D") (2 ^ (v "w1" / 2)) (2 ^ (v "w1" - v "w1" / 2))
 
 noncomputable def ppLow (v : String → Nat) : BaseCom (v "dim") :=
-  LookupPP.ppCom (v "dim") (v "addrBase") (v "ppBase") (v "w1" / 2)
+  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (v "w1" / 2)
 
 noncomputable def ppHigh (v : String → Nat) : BaseCom (v "dim") :=
-  LookupPP.ppCom (v "dim") (v "addrBase" + v "w1" / 2) (v "ppBase" + 2 ^ (v "w1" / 2))
-    (v "w1" - v "w1" / 2)
+  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase" + v "w1" / 2)
+    (v "ppBase" + 2 ^ (v "w1" / 2)) (v "w1" - v "w1" / 2)
 
 noncomputable def relLow (v : String → Nat) (j : Nat) : BaseCom (v "dim") :=
   PPRelease.ppReleaseCom (v "dim") (v "w1" / 2) (v "addrBase") (v "ppBase") (relBase v j)
@@ -494,7 +494,8 @@ theorem pp_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
     (kE abE pbE : GExpr) (k ab pb : Nat) (hk : kE.eval env aenv = k)
     (hab : abE.eval env aenv = ab) (hpb : pbE.eval env aenv = pb) :
     (elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)).toBaseCom
-      aenv (v "dim") env 0 = some (LookupPP.ppCom (v "dim") ab pb k) := by
+      aenv (v "dim") env 0
+        = some (GidneyEkera2021.HoarePowerProductCoh.command (v "dim") ab pb k) := by
   obtain ⟨d, hd⟩ := FormalRV.Audit.Gidney2025.HoareLoop1Lowering.pp_defines
   have hc : elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)
       = elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [.lit k, .lit ab, .lit pb]
@@ -1508,13 +1509,6 @@ theorem mz_step (v : String → Nat) (h : Layout v) (x : Nat) :
 
 
 /-! ## §15 One window: seven statements, seven cell lists -/
-
-theorem fit_app {dim : Nat} {A B : List (Nat × Bool)} (hA : ∀ p ∈ A, p.1 < dim)
-    (hB : ∀ p ∈ B, p.1 < dim) : ∀ p ∈ A ++ B, p.1 < dim := by
-  intro p hp
-  rcases List.mem_append.mp hp with hp | hp
-  · exact hA p hp
-  · exact hB p hp
 
 /-- after the copy: the window's address is loaded -/
 def st1 (v : String → Nat) (y j a : Nat) : List (Nat × Bool) :=

@@ -239,7 +239,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets Supported pairSum pairKernel)
 open scoped BigOperators ComplexOrder
 
@@ -454,7 +454,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 
@@ -795,7 +795,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 

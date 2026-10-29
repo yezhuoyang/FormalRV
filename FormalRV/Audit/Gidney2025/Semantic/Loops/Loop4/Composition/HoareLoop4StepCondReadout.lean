@@ -25,7 +25,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Supported marginal_stage evalLin)
 open scoped BigOperators ComplexOrder
 

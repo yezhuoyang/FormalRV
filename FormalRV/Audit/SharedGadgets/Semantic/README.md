@@ -15,3 +15,4 @@ a paper folder. The declarations keep the namespaces they were introduced with
 - [Arithmetic/Contracts](Arithmetic/Contracts/README.md)
 - [Arithmetic/PhaseProducts](Arithmetic/PhaseProducts/README.md)
 - [Arithmetic/Swap](Arithmetic/Swap/README.md)
+- [Layout](Layout/README.md)

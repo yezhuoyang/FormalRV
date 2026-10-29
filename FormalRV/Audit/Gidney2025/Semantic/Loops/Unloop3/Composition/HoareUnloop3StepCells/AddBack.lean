@@ -26,7 +26,8 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
+open HoareTailRow (triple_lists satCells_append_iff triple_of_blockAt)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
@@ -230,7 +231,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open HoareUnloop3StepLowering
 open HoareAddNoCarryLabels (addAct final_carry final_rest)
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open scoped BigOperators ComplexOrder
 
 /-- The subtraction assertion preserves the clean cells needed by the next add-back. -/
@@ -333,7 +334,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ResourceProof (gDefs)
 open scoped ComplexOrder
 
@@ -458,7 +459,7 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ResourceProof (gDefs)
 open scoped ComplexOrder
 
@@ -502,7 +503,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open scoped BigOperators
@@ -646,7 +647,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open ResourceProof (gDefs)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open scoped BigOperators
@@ -958,7 +959,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open ResourceProof (gDefs)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open scoped BigOperators

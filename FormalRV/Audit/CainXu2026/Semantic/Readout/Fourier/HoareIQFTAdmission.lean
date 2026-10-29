@@ -38,7 +38,7 @@ theorem stride_value (F : Nat) (c : Ctx) (we wm : Nat)
     evalF_add_nat _ _ _ _ _ we wm (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hm')
   have lo := ResourceProof.halfLo_value_at (F + 1) cc _ (we + wm) (hs (F + 1))
   have hi := ResourceProof.halfHi_value_at (F + 1) cc _ (we + wm) (hs (F + 1))
-  change SExpr.evalF cxDefs (F + 2) cc iqftZoneStrideBody = _
+  change SExpr.evalF cxDefs (F + 2) cc GEFullStatePilot.zsBody = _
   exact evalF_add_nat _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hs (F + 2)))

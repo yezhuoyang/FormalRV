@@ -213,6 +213,16 @@ def carryAtN : Nat → Nat → Nat → Nat → Nat
   | 0,     _, _, cin => cin
   | k + 1, u, v, cin => maj3N (carryAtN k u v cin) (bitN v k) (bitN u k)
 
+/-- The parsed body of `define carryAt(k, u, v, cin)`, the same in `cuccaro.prog`, `Shor.prog` and
+`CainXu2026.prog`: `cin` at `k = 0`, else `maj3(carryAt(k - 1, u, v, cin), bit(v, k - 1), bit(u, k - 1))`;
+`carryAtN` is its value. -/
+abbrev carryAtBody : SExpr :=
+  SExpr.iteCmp CmpOp.eq (.var "k") (.lit 0) (.var "cin")
+    (SExpr.app "maj3"
+      [SExpr.app "carryAt" [SExpr.sub (.var "k") (.lit 1), .var "u", .var "v", .var "cin"],
+       SExpr.app "bit" [.var "v", SExpr.sub (.var "k") (.lit 1)],
+       SExpr.app "bit" [.var "u", SExpr.sub (.var "k") (.lit 1)]])
+
 /-! ## The constant-preparation cell
 
 The loop `for b < bits: if bit b of cst: X(base+2b+2)` and its controlled form `CX(fl, base+2b+2)`;

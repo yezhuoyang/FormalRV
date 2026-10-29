@@ -189,7 +189,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin pair_of_two_family marginal_stage
   meets_invariant)
 open LookupPP (ppAct ppAct_bands)
@@ -332,7 +332,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisCascade (cascActS cascActS_succ)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin marginal_stage meets_invariant
   supported_of_satCells satCells_of_marginal)
 open GidneyEkera2021.SemanticProof (ppUpto)
@@ -394,7 +394,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin marginal_stage meets_invariant
   supported_of_satCells satCells_of_marginal)
 open GidneyEkera2021.SemanticProof (ppUpto)

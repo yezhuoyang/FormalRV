@@ -33,6 +33,14 @@ theorem satCells_append {dim : Nat} {L M : List (Nat × Bool)} {ρ : DensityMat 
         (cellsProj dim L)ᴴ := by simp only [Matrix.mul_assoc]
     _ = ρ := by rw [hM, hL]
 
+/-- Two cell lists whose wires lie below `dim` append to one whose wires lie below `dim`. -/
+theorem fit_app {dim : Nat} {A B : List (Nat × Bool)} (hA : ∀ p ∈ A, p.1 < dim)
+    (hB : ∀ p ∈ B, p.1 < dim) : ∀ p ∈ A ++ B, p.1 < dim := by
+  intro p hp
+  rcases List.mem_append.mp hp with hp | hp
+  · exact hA p hp
+  · exact hB p hp
+
 /-- A range writer only names wires strictly below its interpreted upper endpoint. -/
 theorem zeroRange_cell_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (lo hi : SExpr)
     (p : Nat × Bool) (hp : p ∈ writerCells de fuel c (.ketConst false (.range .q lo hi))) :

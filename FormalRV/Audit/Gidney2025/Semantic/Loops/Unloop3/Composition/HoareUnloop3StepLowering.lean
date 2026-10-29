@@ -169,9 +169,10 @@ noncomputable def condCmd (v : String → Nat) (aenv : ArrEnv) : BaseCom (v "dim
     (.useq (lookupCmd v aenv (v "tOff" + 2 ^ (2 * v "w3")) (release v + 3 * v "ell" + 3))
       (.useq (flipCmd v) (.useq (cmpCmd v) (.useq (flipCmd v) (mx2Cmd v))))) Com.cskip
 noncomputable def ppLCmd (v : String → Nat) : BaseCom (v "dim") :=
-  LookupPP.ppCom (v "dim") (v "addrBase") (v "ppBase") (v "w3")
+  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (v "w3")
 noncomputable def ppHCmd (v : String → Nat) : BaseCom (v "dim") :=
-  LookupPP.ppCom (v "dim") (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3") (v "w3")
+  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase" + v "w3")
+    (v "ppBase" + 2 ^ v "w3") (v "w3")
 /-- the mask of a phaseup grid: record `k` selects cell `(lo, hi)` when bit `hi` of
     `Tbar[base + k·2^w3 + lo]` is set -/
 def phaseMask (v : String → Nat) (tb : Nat → Nat) (base : Nat) : Nat → Nat → Nat → Bool :=
