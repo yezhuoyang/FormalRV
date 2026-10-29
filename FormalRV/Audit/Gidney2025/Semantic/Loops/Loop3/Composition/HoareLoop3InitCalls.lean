@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame
 open ResourceProof (gDefs gGadgets)
 open HoareLoop3Layout (Layout firstSize localEnd)
-open HoareLoop3StepUse (parentEnv copyArgs)
+open HoareLoop3StepUse (parentEnv copyArgs copyValues)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 
 def copyStatement : Circ := match GadgetEnv.find gGadgets "gLoop3" with
@@ -44,13 +44,6 @@ theorem source_shape : copyStatement = .call "cxCascade" copyArgs .idM ∧
     uncopyStatement = copyStatement ∧ lookupStatement = .call "lookupPP" lookupArgs .idM :=
   ⟨rfl, rfl, rfl⟩
 
-def copyValues (v : String → Nat) : String → Nat
-  | "n" => 2 * v "w3"
-  | "cBase" => v "dlogBase" + 1
-  | "cStride" => 3
-  | "tBase" => v "addrBase"
-  | "tStride" => 1
-  | s => v s
 def lookupValues (v : String → Nat) : String → Nat
   | "a" => 2 * v "w3"
   | "W" => v "ell" + 1

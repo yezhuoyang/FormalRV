@@ -28,6 +28,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets gU3Req)
 open HoareUnloop3TopLowering
+open HoareLoop3StepUse (copyValues)
 open HoareUnloop3RoundsLowering (trip trip_cb trip_u2 trip_ne)
 open HoareUnloop3RoundsCells (Geometry' no_rounds)
 open HoareUnloop3RoundCells (Geometry swap_avoids vent_frame satCells_meas_frame two_mul_band core

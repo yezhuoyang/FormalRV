@@ -25,7 +25,7 @@ open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (widthG)
 open HoareUnloop3RoundsLowering (roundG)
 open HoareUnloop3StepLowering (ppLCmd ppHCmd)
-open HoareLoop3StepUse (copyArgs)
+open HoareLoop3StepUse (copyArgs copyValues)
 
 /-! ## §1 The parsed body -/
 
@@ -85,14 +85,6 @@ theorem filter_b (v : String → Nat) :
 
 /-- the rounds' record band ends here: the tail's records start -/
 def base (v : String → Nat) : Nat := v "cb" + (v "W3a" - 2) * (2 * v "W3b" * bandWidth v)
-/-- the copy of the dlog word into the address -/
-def copyValues (v : String → Nat) : String → Nat
-  | "n" => 2 * v "w3"
-  | "cStride" => 3
-  | "cBase" => v "dlogBase" + 1
-  | "tStride" => 1
-  | "tBase" => v "addrBase"
-  | s => v s
 
 noncomputable def roundsCmd (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) :
     BaseCom (v "dim") :=

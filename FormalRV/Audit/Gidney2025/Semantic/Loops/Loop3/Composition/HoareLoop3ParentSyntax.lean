@@ -7,8 +7,8 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Step
 This module gives the actual third-loop call syntax and evaluated arguments, independent of which semantic row
 its caller consumes. `statement` and `args` are the parsed call and its arguments (`source_shape`),
 `parentEnv` and `callEnv` the environments, and `argument_values` and `context_values` evaluate the arguments
-and the call context. `copyArgs` are the arguments of the copy of the dlog word into the address, which
-`gLoop3` and `gUnloop3` both call.
+and the call context. `copyArgs` and `copyValues` are the arguments of the copy of the dlog word into the
+address, which `gLoop3` and `gUnloop3` both call, and the cascade's values at them.
 -/
 
 set_option autoImplicit false
@@ -54,6 +54,15 @@ theorem source_shape : statement = .call "gLoop3Step" args .idM := rfl
 and third statements and `gUnloop3`'s tail both call. -/
 def copyArgs : List GExpr := [.mul (.lit 2) (.var "w3"), .lit 3,
   .add (.var "dlogBase") (.lit 1), .lit 1, .var "addrBase"]
+
+/-- The `cxCascade` values of that copy: `copyArgs` evaluated at the caller's values `v`. -/
+def copyValues (v : String → Nat) : String → Nat
+  | "n" => 2 * v "w3"
+  | "cBase" => v "dlogBase" + 1
+  | "cStride" => 3
+  | "tBase" => v "addrBase"
+  | "tStride" => 1
+  | s => v s
 
 def parentEnv (v : String → Nat) : VarEnv :=
   ["w3", "W3a", "W3b", "ell", "modulus", "dlogBase", "resBase", "addrBase",

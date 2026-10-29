@@ -21,7 +21,8 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open ResourceProof (gDefs gGadgets)
 open HoareLoop3Layout (Layout firstSize localEnd)
-open HoareLoop3InitCalls (copyValues lookupValues copyStatement lookupStatement uncopyStatement)
+open HoareLoop3InitCalls (lookupValues copyStatement lookupStatement uncopyStatement)
+open HoareLoop3StepUse (copyValues)
 open HoareLoop1CopyCells (wordCells extend_cells)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 

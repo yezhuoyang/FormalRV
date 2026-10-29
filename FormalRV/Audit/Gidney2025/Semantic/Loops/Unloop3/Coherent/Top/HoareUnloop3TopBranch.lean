@@ -33,7 +33,7 @@ open HoareDlogTables (Tables)
 /-! ### The copy, from the cascade's row -/
 
 theorem cx_pair (F : Nat) (c : Ctx) (v : String → Nat)
-    (hg : HoareCascadeContract.Geometry (HoareUnloop3TopLowering.copyValues v))
+    (hg : HoareCascadeContract.Geometry (HoareLoop3StepUse.copyValues v))
     (f g : Nat → Bool) :
     c_eval (HoareUnloop3TopLowering.cxCmd v) (outerOf (v "dim") f g) =
       outerOf (v "dim") (cascActS (v "dlogBase" + 1) 3 (v "addrBase") 1 (2 * v "w3") f)
@@ -41,8 +41,8 @@ theorem cx_pair (F : Nat) (c : Ctx) (v : String → Nat)
   have hp := pair_of_two_family (evalLin (HoareUnloop3TopLowering.cxCmd v)) LinearMap.id f g id
     (cascActS (v "dlogBase" + 1) 3 (v "addrBase") 1 (2 * v "w3")) (fun _ ↦ 1) (fun β ↦ by
       have := HoareCascadeConsume.row_on_superposition F c
-        (HoareUnloop3TopLowering.copyValues v) hg Finset.univ β (fun z ↦ if z then g else f) _
-        (HoareCascadeContract.block F c (HoareUnloop3TopLowering.copyValues v))
+        (HoareLoop3StepUse.copyValues v) hg Finset.univ β (fun z ↦ if z then g else f) _
+        (HoareCascadeContract.block F c (HoareLoop3StepUse.copyValues v))
       simpa only [mul_one, id] using this)
   simpa using hp
 
@@ -160,7 +160,7 @@ theorem tail_geo : PLay v ∧
     v "ppBase" + 2 ^ (2 * v "w3") ≤ HoareUnloop3TopLowering.base v ∧
     v "resBase" + 3 * (v "ell" + 2) ≤ v "helpBase" ∧
     v "dlogBase" + 3 * (2 * v "w3") ≤ v "resBase" ∧
-    HoareCascadeContract.Geometry (HoareUnloop3TopLowering.copyValues v) := by
+    HoareCascadeContract.Geometry (HoareLoop3StepUse.copyValues v) := by
   have lay := N.lay
   have h1 := lay.ell2; have h2 := lay.w_pos; have h3 := lay.W3a2; have h6 := lay.dlog_res
   have h7 := lay.res_help; have h8 := lay.help_addr; have h9 := lay.addr_pp

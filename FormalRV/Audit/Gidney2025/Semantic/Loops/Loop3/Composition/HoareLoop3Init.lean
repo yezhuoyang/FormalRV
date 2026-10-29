@@ -21,9 +21,9 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open ResourceProof (gDefs gGadgets)
 open HoareLoop3RecordGuard (loopRow)
-open HoareLoop3StepUse (parentEnv)
+open HoareLoop3StepUse (parentEnv copyValues)
 open HoareLoop3TableAgreement (fuel)
-open HoareLoop3InitCalls (copyValues lookupValues copyStatement lookupStatement uncopyStatement)
+open HoareLoop3InitCalls (lookupValues copyStatement lookupStatement uncopyStatement)
 open HoareLoop3InitState
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 
