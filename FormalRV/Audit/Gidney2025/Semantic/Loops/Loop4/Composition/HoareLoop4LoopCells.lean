@@ -37,7 +37,8 @@ open HoareLoop4StepCells (Layout layout geo lk relW relWH addrC ppZ rail0 rail1 
 open HoareLoop4LoopLowering
 open HoareUnloop3StepCells (mem_zeroBand_add)
 
-open HoareTailRow (triple_lists fit_app triple_of_blockAt)
+open HoareTailRow (triple_lists triple_of_blockAt)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 

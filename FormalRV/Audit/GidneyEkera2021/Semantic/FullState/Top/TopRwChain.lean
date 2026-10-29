@@ -193,12 +193,12 @@ theorem rw_meas {dim n xw cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
   have q8 : ∀ x q, (q < cb8 ∨ cb8 + RW ≤ q) → (roQN ab cb8 RW x).testBit q = x.testBit q :=
     fun x q hq ↦ by unfold roQN; exact testBit_setRegN_out hq
   have hρL7 : satCells dim L7 ρ := satCells_of_sub dim _ _
-    (append_lt (append_lt lt7 lt8) hZlt) (fun p hp ↦ List.mem_append_left _
+    (fit_app (fit_app lt7 lt8) hZlt) (fun p hp ↦ List.mem_append_left _
       (List.mem_append_left _ hp)) ρ hL
   have hρ7 := c_eval_psd_preserving C7 ρ hρ
   have S7 : satCells dim (L8 ++ zeroBandCells xw n ++ Zc) (c_eval C7 ρ) := by
-    apply cells_of_wordAction (L7 ++ L8 ++ Zc) _ (append_lt (append_lt lt7 lt8) hZlt)
-      (append_lt (append_lt lt8 ltE) hZlt) C7 (erQN xw cb7 n) _ _ ρ hρ hL
+    apply cells_of_wordAction (L7 ++ L8 ++ Zc) _ (fit_app (fit_app lt7 lt8) hZlt)
+      (fit_app (fit_app lt8 ltE) hZlt) C7 (erQN xw cb7 n) _ _ ρ hρ hL
     · intro x hx hc
       exact h7 x hx (cells_append.mp (cells_append.mp hc).1).1
     · intro x hx hc
@@ -217,13 +217,13 @@ theorem rw_meas {dim n xw cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
   refine ⟨fun w hw ↦ ?_, ?_, ?_, c_eval_psd_preserving C8 _ hρ7⟩
   · rw [marginal_of_wordAction (B := cb7) (by omega) (by omega) L8 lt8 C8 hOK8
         (roQN ab cb8 RW) h8 (fun x _ _ i hi ↦ q8 x _ (by omega)) _
-        (satCells_of_sub dim _ _ (append_lt (append_lt lt8 ltE) hZlt)
+        (satCells_of_sub dim _ _ (fit_app (fit_app lt8 ltE) hZlt)
           (fun p hp ↦ List.mem_append_left _ (List.mem_append_left _ hp)) _ S7) w hw,
       marginal_of_wordAction (B := xw) (by omega) (by omega) L7 lt7 C7 hOK7
         (erQN xw cb7 n) h7 (fun x _ _ i hi ↦ by
           rw [q7, if_pos (by omega)]; congr 1; omega) ρ hρL7 w hw]
   · apply cells_of_wordAction (L8 ++ zeroBandCells xw n ++ Zc) _
-      (append_lt (append_lt lt8 ltE) hZlt) (append_lt ltE hZlt) C8 (roQN ab cb8 RW) _ _
+      (fit_app (fit_app lt8 ltE) hZlt) (fit_app ltE hZlt) C8 (roQN ab cb8 RW) _ _
       (c_eval C7 ρ) hρ7 S7
     · intro x hx hc
       exact h8 x hx (cells_append.mp (cells_append.mp hc).1).1

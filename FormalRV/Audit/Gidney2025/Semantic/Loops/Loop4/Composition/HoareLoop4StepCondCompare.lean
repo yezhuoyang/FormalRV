@@ -79,7 +79,7 @@ open ResourceProof (gDefs gCmpReq)
 open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets marginal_stage satCells_of_marginal evalLin
   supported_of_satCells meets_invariant)
 open scoped BigOperators ComplexOrder

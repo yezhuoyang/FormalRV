@@ -19,7 +19,9 @@ For example, the lookup provides a table word, addition uses that word, and meas
 
 [Full-state composition](FullState/Top/README.md) connects these local rows to the actual program. Its
 paper-independent parts (the word contracts, the runway encoding and register words, the prepared amplitudes)
-are in [Audit/Semantic/Shared/FullState](../../Semantic/Shared/FullState), which the rows here import.
+are in [Audit/Semantic/Shared/FullState](../../Semantic/Shared/FullState), which the rows here import, and the
+program-independent facts about the gadgets of the shared library (models, commands and their coherent
+actions) are in [SharedGadgets/Semantic](../../SharedGadgets/Semantic/README.md).
 [Compilation](Compilation/README.md) then connects the source to its QPPM artifact and propagates synthesis and located-noise error.
 
 The current logical success statement has the form
@@ -38,7 +40,6 @@ A certified [parameter witness](Validation/README.md) makes the exact reference 
 - [Arithmetic/Multiplication](Arithmetic/Multiplication/README.md)
 - [Arithmetic/PhaseProducts](Arithmetic/PhaseProducts/README.md)
 - [Arithmetic/Runway](Arithmetic/Runway/README.md)
-- [Arithmetic/Swap](Arithmetic/Swap/README.md)
 - [Bindings](Bindings/README.md)
 - [Compilation](Compilation/README.md)
 - [Composition](Composition/README.md)

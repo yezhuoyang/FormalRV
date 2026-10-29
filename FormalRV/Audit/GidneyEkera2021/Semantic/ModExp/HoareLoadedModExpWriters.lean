@@ -1,8 +1,12 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateSource
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateAction
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateSource
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateAction
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceLayoutValue
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateValue
 
 /-!
 # The outer modular-exponentiation quantum assertions as a finite family

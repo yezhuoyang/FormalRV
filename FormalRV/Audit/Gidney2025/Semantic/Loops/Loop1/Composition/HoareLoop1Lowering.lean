@@ -30,7 +30,7 @@ open HoareLoop1AdderContract (recordBase adderStatement adderArgs)
 open HoareLoop1ReadoutContract (readoutStatement readoutArgs)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_cif)
 open FormalRV.Audit.Gidney2025.TableLoop (tblAllCom tblLoopCirc tbl_loop_lower)
-open FormalRV.Audit.Gidney2025.LookupPP (ppCom ppLoopE g25_pp_lower)
+open FormalRV.Audit.Gidney2025.LookupPP (ppLoopE g25_pp_lower)
 open FormalRV.Audit.Gidney2025.PPRelease (ppReleaseCom lamCZ)
 
 def body : Circ := match GadgetEnv.find gGadgets "gLoop1" with
@@ -97,7 +97,7 @@ noncomputable def copyCommand (v : String → Nat) (j : Nat) : BaseCom (v "dim")
   HoareCascadeContract.command (HoareLoop1CopyContract.values v j)
 
 noncomputable def ppCommand (v : String → Nat) : BaseCom (v "dim") :=
-  ppCom (v "dim") (v "addrBase") (v "ppBase") (v "w1")
+  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (v "w1")
 
 noncomputable def tableCommand (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
     BaseCom (v "dim") :=
@@ -161,7 +161,7 @@ theorem pp_call_lower (G dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (kE abE pbE : GExpr) (k ab pb : Nat) (hk : kE.eval env aenv = k)
     (hab : abE.eval env aenv = ab) (hpb : pbE.eval env aenv = pb) :
     (elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)).toBaseCom
-      aenv dim env 0 = some (ppCom dim ab pb k) := by
+      aenv dim env 0 = some (GidneyEkera2021.HoarePowerProductCoh.command dim ab pb k) := by
   obtain ⟨d, hd⟩ := pp_defines
   have hc : elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)
       = elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [.lit k, .lit ab, .lit pb]

@@ -9,5 +9,4 @@ Arithmetic admission checks register bounds, disjoint operands and the meaning o
 - [HoareArithmeticReference](HoareArithmeticReference.lean)
 - [HoareArithmeticRequires](HoareArithmeticRequires.lean)
 - [HoareSharedArithLeaves](HoareSharedArithLeaves.lean)
-- [HoareSharedLeafRows](HoareSharedLeafRows.lean)
 - [SmallRows](SmallRows.lean)

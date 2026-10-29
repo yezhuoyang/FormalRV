@@ -1,7 +1,6 @@
 import FormalRV.Arithmetic.Windowed.WindowedCopySemantics
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
+import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
 import FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis
-import FormalRV.Arithmetic.Windowed.WindowedArith
 import Mathlib.Data.Nat.Bitwise
 
 /-!
@@ -24,8 +23,6 @@ open Finset
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPhaseBand
-open FormalRV.Audit.GidneyEkera2021.HoareLookupAddContract
-open FormalRV.Audit.GidneyEkera2021.HoareRunwayValue
 open FormalRV.Shor.WindowedArith
 
 def sourceWindowN (bits gSep pieceLen wMul k y : Nat) : Nat :=

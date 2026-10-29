@@ -1,5 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareWindowValue
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareWindowValue
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
+import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
 
 /-!
 # The aligned exponent-window factor, evaluated

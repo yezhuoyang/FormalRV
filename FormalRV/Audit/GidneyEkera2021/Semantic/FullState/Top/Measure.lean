@@ -56,13 +56,6 @@ theorem cells_append {L M : List (Nat × Bool)} {x : Nat} :
     · exact h1 p hp
     · exact h2 p hp
 
-theorem append_lt {dim : Nat} {L M : List (Nat × Bool)} (h1 : ∀ p ∈ L, p.1 < dim)
-    (h2 : ∀ p ∈ M, p.1 < dim) : ∀ p ∈ L ++ M, p.1 < dim := by
-  intro p hp
-  rcases List.mem_append.mp hp with hp | hp
-  · exact h1 p hp
-  · exact h2 p hp
-
 /-- statements 7 and 8 on the retained state -/
 theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
     (hxr : xw + n ≤ rb) (hrc : rb + n ≤ cb7) (hcc : cb7 + n ≤ cb8) (hfit : cb8 + RW ≤ dim)
@@ -86,7 +79,7 @@ theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
   have hZlt : ∀ p ∈ Zc, p.1 < dim := fun p hp ↦ (hZ p hp).1
   set L7 := zeroBandCells rb n ++ zeroBandCells cb7 n with hL7
   set L8 := zeroBandCells cb8 RW with hL8
-  have lt7 : ∀ p ∈ L7, p.1 < dim := append_lt (zeroBand_lt (by omega)) (zeroBand_lt (by omega))
+  have lt7 : ∀ p ∈ L7, p.1 < dim := fit_app (zeroBand_lt (by omega)) (zeroBand_lt (by omega))
   have lt8 : ∀ p ∈ L8, p.1 < dim := zeroBand_lt hfit
   have ltE : ∀ p ∈ zeroBandCells xw n, p.1 < dim := zeroBand_lt (by omega)
   -- statement 7 on its admitted words
@@ -115,12 +108,12 @@ theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
     fun x q hq ↦ by unfold roQN; exact testBit_setRegN_out hq
   -- the state after statement 7
   have hρL7 : satCells dim L7 ρ := satCells_of_sub dim _ _
-    (append_lt (append_lt lt7 lt8) hZlt) (fun p hp ↦ List.mem_append_left _
+    (fit_app (fit_app lt7 lt8) hZlt) (fun p hp ↦ List.mem_append_left _
       (List.mem_append_left _ hp)) ρ hL
   have hρ7 := c_eval_psd_preserving C7 ρ hρ
   have S7 : satCells dim (L8 ++ zeroBandCells xw n ++ Zc) (c_eval C7 ρ) := by
-    apply cells_of_wordAction (L7 ++ L8 ++ Zc) _ (append_lt (append_lt lt7 lt8) hZlt)
-      (append_lt (append_lt lt8 ltE) hZlt) C7 (emQN xw rb cb7 n) _ _ ρ hρ hL
+    apply cells_of_wordAction (L7 ++ L8 ++ Zc) _ (fit_app (fit_app lt7 lt8) hZlt)
+      (fit_app (fit_app lt8 ltE) hZlt) C7 (emQN xw rb cb7 n) _ _ ρ hρ hL
     · intro x hx hc
       exact h7 x hx (cells_append.mp (cells_append.mp hc).1).1
     · intro x hx hc
@@ -140,13 +133,13 @@ theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
   · -- the exponent records: statement 8 keeps them, statement 7 copies the exponent band
     rw [marginal_of_wordAction (B := cb7) (by omega) (by omega) L8 lt8 C8 hOK8
         (roQN ab cb8 RW) h8 (fun x _ _ i hi ↦ q8 x _ (by omega)) _
-        (satCells_of_sub dim _ _ (append_lt (append_lt lt8 ltE) hZlt)
+        (satCells_of_sub dim _ _ (fit_app (fit_app lt8 ltE) hZlt)
           (fun p hp ↦ List.mem_append_left _ (List.mem_append_left _ hp)) _ S7) w hw,
       marginal_of_wordAction (B := xw) (by omega) (by omega) L7 lt7 C7 hOK7
         (emQN xw rb cb7 n) h7 (fun x _ _ i hi ↦ by
           rw [q7, if_pos (by omega)]; congr 1; omega) ρ hρL7 w hw]
   · apply cells_of_wordAction (L8 ++ zeroBandCells xw n ++ Zc) _
-      (append_lt (append_lt lt8 ltE) hZlt) (append_lt ltE hZlt) C8 (roQN ab cb8 RW) _ _
+      (fit_app (fit_app lt8 ltE) hZlt) (fit_app ltE hZlt) C8 (roQN ab cb8 RW) _ _
       (c_eval C7 ρ) hρ7 S7
     · intro x hx hc
       exact h8 x hx (cells_append.mp (cells_append.mp hc).1).1

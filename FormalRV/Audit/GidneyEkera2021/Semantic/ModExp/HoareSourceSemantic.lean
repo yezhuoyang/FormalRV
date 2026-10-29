@@ -9,7 +9,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
 import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.QParamSpec.Triple.SpecTripleSeqBasisWriter
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticReference
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
@@ -26,6 +26,8 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 import FormalRV.QParamSpec.OutcomesBornBound
 import FormalRV.QParamSpec.Hoare.PreparedComposition
 import FormalRV.QParamSpec.Basis.AncillaFreshness
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
 
 /-!
 # The declared quantum width of the parsed GE2021 top contract

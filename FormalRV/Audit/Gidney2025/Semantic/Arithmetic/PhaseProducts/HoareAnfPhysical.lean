@@ -27,10 +27,11 @@ private theorem double_power (i k : Nat) (hi : i < k) : 2 ^ i + 2 ^ i ≤ 2 ^ k 
   omega
 
 theorem product_comOK (dim ab pp k : Nat) (hk : 0 < k)
-    (ha : ab + k ≤ pp) (hp : pp + 2 ^ k ≤ dim) : ComOK (LookupPP.ppCom dim ab pp k) := by
+    (ha : ab + k ≤ pp) (hp : pp + 2 ^ k ≤ dim) :
+    ComOK (GidneyEkera2021.HoarePowerProductCoh.command dim ab pp k) := by
   have htwo : 2 ≤ 2 ^ k := by
     simpa using (Nat.pow_le_pow_right (n := 2) (by omega) hk)
-  unfold LookupPP.ppCom
+  unfold GidneyEkera2021.HoarePowerProductCoh.command
   refine .useq (.embedU (.app1 (by omega)))
     (.useq (.embedU (.app2 (by omega) (by omega) (by omega)))
       (comOK_foldl _ _ _ .cskip ?_))

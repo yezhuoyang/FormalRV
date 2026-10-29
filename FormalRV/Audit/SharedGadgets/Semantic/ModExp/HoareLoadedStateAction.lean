@@ -1,5 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateValue
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedLoop
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateValue
 
 /-!
 # The scalar state recurrence from the source-pass actions

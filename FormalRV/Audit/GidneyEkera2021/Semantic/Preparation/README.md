@@ -6,6 +6,8 @@ Preparation establishes the encoded input and clean workspace expected by arithm
 
 **Example:** a prepared superposition needs the right amplitudes and phases; listing its possible integer values is insufficient.
 
+The numeric input conditions of the preparation proof (`HoarePreparationRequires`), the `Nat` model `xorBitAtN` of the header define `xorBitAt` and its bit lemmas are in [SharedGadgets/Semantic/Preparation](../../../SharedGadgets/Semantic/Preparation/README.md); `CopyWindow` builds the `copyWindowTo` model on it.
+
 - [CopyWindow](CopyWindow.lean)
 - [CosetPrep](CosetPrep.lean)
 - [HoareCoherentPrepRows](HoareCoherentPrepRows.lean)
@@ -13,4 +15,3 @@ Preparation establishes the encoded input and clean workspace expected by arithm
 - [HoareInitialState](HoareInitialState.lean)
 - [HoareLoadedPreparation](HoareLoadedPreparation.lean)
 - [HoareModExpPreparationHandoff](HoareModExpPreparationHandoff.lean)
-- [HoarePreparationRequires](HoarePreparationRequires.lean)

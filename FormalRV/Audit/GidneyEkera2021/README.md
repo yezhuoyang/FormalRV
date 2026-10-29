@@ -29,7 +29,7 @@ These figures describe one compiled schedule, not an optimal one. The [resource 
 
 ## Explore or reproduce
 
-Read the [authored source](GE2021.prog), [logical artifact](GE2021.qppm), [code-level artifact](GE2021.qec) or [timed listing](GE2021.sysprog) through their `sources` lists. From the repository root:
+Read the [authored source](GE2021.prog) (a `use` of the [shared gadget library](../SharedGadgets/README.md), which Zhou2025, Jacinto2026 and Beverland2022 reuse), [logical artifact](GE2021.qppm), [code-level artifact](GE2021.qec) or [timed listing](GE2021.sysprog) through their `sources` lists. From the repository root:
 
 ```powershell
 python3 scripts/build/build_hoare.py --list --target FormalRV.Targets.GidneyEkera2021

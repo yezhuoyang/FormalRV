@@ -1,8 +1,12 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoarePreparationRequires
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareTableRequires
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoarePreparationRequires
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareTableRequires
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableSource
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
+import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareModularTableValue
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceLayoutValue
 
 /-!
 # Numeric conditions at the preparation/arithmetic boundary

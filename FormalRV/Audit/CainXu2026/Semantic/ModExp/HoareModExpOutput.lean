@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInput
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateSource
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateSource
 import FormalRV.QParamSpec.Congr.DefEnvCongr
 
 /-!

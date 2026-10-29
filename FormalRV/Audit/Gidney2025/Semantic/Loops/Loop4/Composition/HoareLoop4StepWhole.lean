@@ -32,7 +32,7 @@ open HoareLoop4StepChannel (VentLaw)
 open HoareUnloop3StepCells (forgetRest_outerOf_congr)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets)
 open scoped BigOperators ComplexOrder
 

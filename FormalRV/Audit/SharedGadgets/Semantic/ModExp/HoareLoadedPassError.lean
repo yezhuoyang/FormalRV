@@ -1,5 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedNormalization
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedSupport
 import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
+import FormalRV.QParamSpec.Basis.Probability.UniformSupport
 
 /-!
 # Support error of one loaded arithmetic pass
@@ -23,7 +24,6 @@ open FormalRV.QParamSpec.BasisPermutationOverlap
 open FormalRV.QParamSpec.BasisUniformSupport
 open FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic (loadedAddAction)
 open FormalRV.Audit.GidneyEkera2021.HoareLoadedSupport
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedNormalization
 
 /-- The exact source-window prefix sum, evaluated on the preserved surrounding
 assignment. In particular, the full source coset representative is retained. -/

@@ -1,17 +1,20 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCopyWindow
-import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.HoareBindings
-import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
-import FormalRV.QParamSpec.Hoare.PairSupport
+import FormalRV.Audit.Semantic.Shared.Lookup.PhaseAction
+import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
+import FormalRV.Examples.Grover.Readout
+import FormalRV.Examples.Lookup.Rows
+import FormalRV.QParamSpec.Basis.Arithmetic.MulConstBasis
+import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
+import FormalRV.QParamSpec.Basis.CZBasis
+import FormalRV.QParamSpec.Basis.Phase.PhaseTablePacking
+import FormalRV.QParamSpec.Basis.Readout.Readout
+import FormalRV.QParamSpec.Basis.StridedBand
+import FormalRV.QParamSpec.CallFrameTwoWindow
+import FormalRV.QParamSpec.Cost.CostEnvCongr
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareUnlookPhaseupCoh
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup
-import FormalRV.Examples.Lookup.SegCohSpecSide
-import FormalRV.QParamSpec.Basis.BasisAct
-import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
+import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
+import FormalRV.QParamSpec.Hoare.PairRange
+import FormalRV.QParamSpec.Hoare.PairSupport
+import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.PosDistinct
 
 /-!
 # The data action of the loaded lookup/add cell
@@ -37,7 +40,6 @@ open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
 open FormalRV.Arithmetic
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
-open HoareCopyWindow
 
 /-- The data action established by the loaded cell, expressed using the maintained
 register decoder. Only the target word changes; the address is read from two source bands. -/

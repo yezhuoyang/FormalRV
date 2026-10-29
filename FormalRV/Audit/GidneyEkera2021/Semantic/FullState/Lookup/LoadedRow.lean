@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.LoadedChain
+import FormalRV.Audit.SharedGadgets.Semantic.Layout.HeaderDefines
 
 /-!
 # The parsed row words of `gLaRwAtLoaded`
@@ -30,11 +31,6 @@ open GEWordContract
 open Matrix
 
 /-! #### `zoneStride` and `zoneBase` -/
-
-def zsBody : SExpr :=
-  (((SExpr.lit 2).mul ((SExpr.var "wExp").add (.var "wMul"))).add ((SExpr.lit 2).pow
-    (.app "halfLo" [(SExpr.var "wExp").add (.var "wMul")]))).add ((SExpr.lit 2).pow
-      (.app "halfHi" [(SExpr.var "wExp").add (.var "wMul")]))
 
 def zbBody : SExpr := .var "addrZone"
 

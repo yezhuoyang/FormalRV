@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableCircuit
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
 
 /-!
 # Lookup circuit lowering and record footprint
@@ -213,18 +213,11 @@ Fuel: the body is `seq call₁ (seq tbl call₂)`, so at `gf + 12` the first cal
 `g25_pp_lower` at `(gf+4) + 6`, the table loop meets `tbl_loop_lower` at `(gf+6) + 4`, and the
 second call's inlined body meets `pprel_body_lower` at `gf + 9`. -/
 
-/-- the `powerProduct` stage, as a command. -/
-noncomputable def ppCom (dim addrBase ppBase k : Nat) : BaseCom dim :=
-  Com.useq (Com.embedU (BaseUCom.X ppBase))
-    (Com.useq (Com.embedU (BaseUCom.CNOT addrBase (ppBase + 1)))
-      ((List.range (k - 1)).foldl
-        (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip))
-
 /-- the whole gadget, as a command: compute the power products, XOR the selected table rows into
 the output band, release the power products. -/
 noncomputable def lookupPPCom (dim a W addrBase ppBase posBase posStride tOff cb : Nat)
     (tanf : Nat → Nat) : BaseCom dim :=
-  Com.useq (ppCom dim addrBase ppBase a)
+  Com.useq (GidneyEkera2021.HoarePowerProductCoh.command dim addrBase ppBase a)
     (Com.useq
       (FormalRV.Audit.Gidney2025.TableLoop.tblAllCom dim tanf tOff ppBase posBase posStride W
         (2 ^ a))

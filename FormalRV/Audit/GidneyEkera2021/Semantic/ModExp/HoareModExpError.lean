@@ -1,9 +1,11 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpSupport
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.PaddingRegression
 import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.Shor.EkeraHastad.ArithmeticBudget
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
 
 /-!
 # Support and vector error of the source modular-exponentiation loop

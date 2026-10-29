@@ -32,7 +32,8 @@ open HoareLoop4LookupPrefix (tailBase tail_base_value kept extra)
 open HoareUnloop3StepCells (cellStep_of_coherent_blockAt_phase xorNN_cancel triple_conj
   exists_word mem_zeroBand_add fit_of_zeroBand zeroBand_one fit_of_word)
 open HoareUnloop3TopCells (pow3)
-open HoareTailRow (triple_lists fit_app satCells_append_iff mem_map_range)
+open HoareTailRow (triple_lists satCells_append_iff mem_map_range)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareLoop1CopyCells (wordCells)
 open Matrix
 open scoped ComplexOrder

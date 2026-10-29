@@ -45,7 +45,7 @@ open FormalRV.QParam.Ex1W (bandOverW bandOverW_zero bandOverW_succ bandOverW_at 
 open FormalRV.QParamSpec.Basis (xConj)
 open FormalRV.QParamSpec.Basis (mix mix_smul mix_append mix_nil mix_add mix_cons mix_xConj cEval_mix XCov)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct ppCom ppAct_bands relAct_clears_pp
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct ppAct_bands relAct_clears_pp
   FixesOn_ppAct FixesOn_relAct relFold_miss Frames_ppAct tblAcc_congr)
 open FormalRV.Audit.Gidney2025.PPRelease (relUndoAll actFold relInnerAct Frames_relUndoAll
   ppReleaseCom lamCZ relBandWidth wsum relW)
@@ -837,7 +837,7 @@ theorem pp_avoids (v : String → Nat) (G : Geo v) (q : Nat)
     (ha : ∀ i, i < v "w1" → q ≠ v "addrBase" + i)
     (hp : ∀ s, s < 2 ^ v "w1" → q ≠ v "ppBase" + s) :
     ComAvoids q (ppCommand v) := by
-  unfold ppCommand ppCom
+  unfold ppCommand GidneyEkera2021.HoarePowerProductCoh.command
   exact FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport.command_avoids (v "dim") (v "w1")
     (v "addrBase") (v "ppBase") q G.w_pos ha hp
 

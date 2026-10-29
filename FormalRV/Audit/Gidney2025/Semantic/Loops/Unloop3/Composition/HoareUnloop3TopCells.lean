@@ -35,7 +35,8 @@ open HoareUnloop3RoundCells (Geometry swap_avoids vent_frame satCells_meas_frame
 open HoareUnloop3RoundLowering (halfBValues withCb withCb_cb withCb_ne)
 open HoareUnloop3HalfCells (StepReq bandWidth_trip)
 open HoareUnloop3StepCells (bandWidth Layout addrC ppZ carryZ flagC ppLoZ ppHiZ ppRestZ ppLoP ppHiP addrLo addrHi relW widthE relE geo mem_zeroBand_add fit_of_zeroBand addrBand carryBand flagBand exists_word addr_orig triple_conj xorNN_cancel)
-open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt mem_map_range)
+open HoareTailRow (triple_lists satCells_append_iff triple_of_blockAt mem_map_range)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 open Matrix

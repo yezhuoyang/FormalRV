@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedSupport
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedSupport
 import FormalRV.QParamSpec.Basis.Probability.UniformSupport
 
 /-!

@@ -27,7 +27,8 @@ open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs gGadgets gU3SReq)
 open HoareUnloop3StepLowering
 open HoareLoop3CopyContract (copyC)
-open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
+open HoareTailRow (triple_lists satCells_append_iff triple_of_blockAt)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 open Matrix

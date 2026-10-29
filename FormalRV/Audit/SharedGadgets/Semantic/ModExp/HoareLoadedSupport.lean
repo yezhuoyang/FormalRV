@@ -1,6 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedLoop
-import FormalRV.QParamSpec.Basis.Coset.CosetSupport
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedLoop
 import FormalRV.QParamSpec.Basis.Coset.CosetReadout
+import FormalRV.QParamSpec.Basis.Coset.CosetSupport
 
 /-!
 # Physical-basis support of the loaded lookup/add action

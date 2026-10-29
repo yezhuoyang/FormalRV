@@ -1,7 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
 import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.Examples.Lookup.SegCohGeneric
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTablePacking
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoarePhaseTablePacking
 
 /-!
 # The masked CZ grid's pair action for the measured lookup-word loop

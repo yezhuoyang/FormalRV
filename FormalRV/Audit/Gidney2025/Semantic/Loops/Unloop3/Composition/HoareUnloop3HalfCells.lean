@@ -28,7 +28,8 @@ open HoareLoop3CopyContract (copyC)
 open HoareUnloop3StepLowering (lookupCmd subCmd mx1Cmd cxCmd condAddCmd hCmd meas1Cmd
   fix1Cmd fixPCmd meas2Cmd fix2Cmd cmpCmd mx2Cmd condCmd ppLCmd ppHCmd phaseCom
   phaseACmd phaseBCmd relLCmd relHCmd release records fixup flag)
-open HoareTailRow (triple_lists fit_app satCells_append_iff triple_of_blockAt)
+open HoareTailRow (triple_lists satCells_append_iff triple_of_blockAt)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareLoop1CopyCells (wordCells)
 

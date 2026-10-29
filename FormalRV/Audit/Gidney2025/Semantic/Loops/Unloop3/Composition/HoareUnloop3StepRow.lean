@@ -774,7 +774,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open scoped BigOperators ComplexOrder
 
 /-! ### Reading a family label one write at a time -/
@@ -1083,7 +1083,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareModAddBackChain (wrap result)
 open HoareModAddBackFamily (label)
 open ReadoutGraphSupport (Meets)
@@ -1496,7 +1496,7 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
 open ResourceProof (gDefs gCmpReq)
 open HoareUnloop3StepLowering
-open HoareTailRow (fit_app)
+open FormalRV.QParamSpec.Hoare (fit_app)
 open HoareModAddBackChain (wrap result)
 open ReadoutGraphSupport (Meets)
 open HoareLoop4LawNumeric (bindValues bind_values)

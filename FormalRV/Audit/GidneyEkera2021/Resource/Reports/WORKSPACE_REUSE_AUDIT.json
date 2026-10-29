@@ -52,7 +52,7 @@
   "remaining_entry_contract_failures": [
     {
       "source": {
-        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "path": "FormalRV/Audit/SharedGadgets/GE2021.shared.prog",
         "line": 231,
         "clause": "gSep = bits"
       },
@@ -62,7 +62,7 @@
     },
     {
       "source": {
-        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "path": "FormalRV/Audit/SharedGadgets/GE2021.shared.prog",
         "line": 231,
         "clause": "pieceLen = bits"
       },
@@ -72,7 +72,7 @@
     },
     {
       "source": {
-        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "path": "FormalRV/Audit/SharedGadgets/GE2021.shared.prog",
         "line": 196,
         "clause": "nA%wExp = 0"
       },
@@ -82,7 +82,7 @@
     },
     {
       "source": {
-        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "path": "FormalRV/Audit/SharedGadgets/GE2021.shared.prog",
         "line": 215,
         "clause": "numMults*wExp - nA = ehL"
       },
@@ -92,7 +92,7 @@
     },
     {
       "source": {
-        "path": "FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog",
+        "path": "FormalRV/Audit/SharedGadgets/GE2021.shared.prog",
         "line": 197,
         "clause": "N*2^cm \u2264 2^bits"
       },
@@ -280,7 +280,7 @@
       }
     ],
     "source_hashes": {
-      "FormalRV\\Audit\\GidneyEkera2021\\GE2021.shared.prog": "9fd396af9c5ca85ac97cc3bb017abbfebfeebbe6e664349749c5f5f7ed703577",
+      "FormalRV\\Audit\\SharedGadgets\\GE2021.shared.prog": "9fd396af9c5ca85ac97cc3bb017abbfebfeebbe6e664349749c5f5f7ed703577",
       "FormalRV\\Audit\\GidneyEkera2021\\GE2021.prog": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b",
       "compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.shared.prog": "0f65aaa4d0a60a8f117f57c2a7ff5995987cbdd293ff48604c5ee97c03b832cd",
       "compiler\\_scratch\\three_paper_pipeline\\workspace_reuse\\GE2021.prog": "7dbc436a4f92bbc7ed02f36da0d3ea078a9cd1309fe52511f4cc8733f06d9a8b",

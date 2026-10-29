@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateValue
+import FormalRV.QParamSpec.Basis.Rail
 
 /-!
 # The data columns of the `gModExpIdealLoaded` postcondition
@@ -14,8 +14,6 @@ set_option maxRecDepth 16000
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedStateSource
 
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open HoareLoadedStateValue
-open ResourceProof (geDefs geModExpReq)
 
 private def stateExpr : SExpr := .app "geModState"
   [.var "numMults", .var "bits", .var "wExp", .var "wMul", .var "x", .var "y",

@@ -1,10 +1,3 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Multiplication.MulConst
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.CxCascade
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
-import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
-import FormalRV.QParamSpec.Hoare.ActionOfCellStep
-import FormalRV.QParamSpec.Hoare.Cells
-import FormalRV.QParamSpec.GateLocality
 
 /-!
 # Geometry for GE2021's shared-file coherent leaf rows
@@ -22,17 +15,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.GidneyEkera2021.SharedLeafRows
-
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
-open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets cPrepConst_lower
-  cxCascade_lower)
-open FormalRV.Audit.Gidney2025.SemanticProof (ccEnc ccEnc_step)
-open FormalRV.Audit.Gidney2025.HoareCascadeFamily (packed packed_values)
 
 /-! ## §3 `cxCascade`: the parsed row at any strides, from the cascade's classical action -/
 

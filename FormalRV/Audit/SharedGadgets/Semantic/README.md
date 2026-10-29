@@ -1,0 +1,22 @@
+# Shared gadgets: what the gadgets mean
+
+[Shared gadgets](../README.md) · [Gidney–Ekerå 2021 semantic proofs](../../GidneyEkera2021/Semantic/README.md)
+
+These modules state facts about the gadgets of [`GE2021.shared.prog`](../GE2021.shared.prog/sources) that read
+no program: the models of a gadget's arithmetic, its classical action, the commands its body lowers to and
+their coherent action. A paper binds them to its own parse: GidneyEkera2021's Semantic modules show that the
+parsed gadgets of `GE2021.prog` lower to these commands and meet their rows, and Gidney2025 and CainXu2026,
+whose programs carry the same gadget bodies, use the same commands for their own calls. No module here imports
+a paper folder. The declarations keep the namespaces they were introduced with
+(`FormalRV.Audit.GidneyEkera2021.*`, `GEFullStatePilot`).
+
+## Find a proof by subject
+
+- [Arithmetic/Contracts](Arithmetic/Contracts/README.md)
+- [Arithmetic/PhaseProducts](Arithmetic/PhaseProducts/README.md)
+- [Arithmetic/Swap](Arithmetic/Swap/README.md)
+- [FullState/Core](FullState/Core/README.md)
+- [Layout](Layout/README.md)
+- [Lookup](Lookup/README.md)
+- [ModExp](ModExp/README.md)
+- [Preparation](Preparation/README.md)

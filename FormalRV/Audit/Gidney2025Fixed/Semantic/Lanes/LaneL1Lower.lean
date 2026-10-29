@@ -23,7 +23,6 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_cif)
 open FormalRV.Audit.Gidney2025.TableLoop (tblAllCom tblLoopCirc tbl_loop_lower)
 open CxGenvCongr (callNames)
-open FormalRV.Audit.Gidney2025.LookupPP (ppCom)
 open FormalRV.Audit.Gidney2025.PPRelease (ppReleaseCom lamCZ)
 open HoareReadoutContracts (mxChain)
 open ConstAdders (addNoCarryComAt)
@@ -158,8 +157,9 @@ theorem l1Vent_lower (G dim : Nat) (aenv : ArrEnv) (env venv : VarEnv) (j pp tO 
 
 /-- the lane window core's command at literal arguments -/
 noncomputable def l1Com (dim : Nat) (aenv : ArrEnv) (j dl ad pp tO cb w1 D : Nat) : BaseCom dim :=
-  .useq (ppCom dim ad pp w1) (.useq (tblAllCom dim (arrAt aenv "Tanf") (tO + j * 2 ^ w1) pp dl 3 D
-    (2 ^ w1)) (.useq (addNoCarryComAt dim dl D cb) (.useq (mxChain dim dl 3 (cb + (D - 1)) D)
+  .useq (GidneyEkera2021.HoarePowerProductCoh.command dim ad pp w1)
+    (.useq (tblAllCom dim (arrAt aenv "Tanf") (tO + j * 2 ^ w1) pp dl 3 D (2 ^ w1))
+    (.useq (addNoCarryComAt dim dl D cb) (.useq (mxChain dim dl 3 (cb + (D - 1)) D)
       (.useq (ventL dim aenv tO j pp cb w1 D) (ppReleaseCom dim w1 ad pp (cb + (2 * D - 1)) lamCZ)))))
 
 /-- the parsed call `gL1Core(...)` lowers to the window core at its arguments' values -/
