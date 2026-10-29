@@ -6,7 +6,8 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.ChainRows
 The `prepConst` row `prepConst_correct`, the first consumer of the transplant driver; the
 `prepMasked` row `prepMasked_correct`, whose `assumes` is a tensor, with its fold stated pointwise
 for composites; the locality of the Cuccaro chains to their block; and the composite lowering
-`condAdd = prepMasked ⨾ adder ⨾ prepMasked` with its row `condAdd_correct`.
+`condAdd = prepMasked ⨾ adder ⨾ prepMasked` (`condAdd_lower_G`) with the `condAdd` pins. The
+`condAdd` row itself, `condAdd_from_chain`, is in `ChainCondAdd`.
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -682,34 +683,21 @@ theorem condAdd_lower_G (dim bits B C FL F : Nat) (env venv : List (String × Na
       (adder_lower_G dim bits B F env venv)
       (prepMasked_lower_G dim bits B C FL F env venv))
 
-/-! ## §N.13 The `condAdd` row — the corpus's first composite, and what it cost
+/-! ## §N.13 The `condAdd` pins and its `assumes` state
 
-The whole row is: the parse (§N.12), §13's `c_eval_useq_basis` applied twice, and THREE state
-facts.  No new mathematics about addition — `cuccaro_adder_correct_full` is quoted verbatim.
-
-    s₀  the parsed `assumes`      = `cuccaro_input_F B false 0 u` with the CONTROL written on top
-    s₁  after the first `prepMasked`  = the same with `a := f * cst`   — `input_F_a_congr`
-    s₂  after the adder             = `update A flag (f)`             — §12d `applyNat_update_out`
-    s₃  after the second `prepMasked` — the `a` register XORs BACK TO ZERO
-
-**THE UNCOMPUTE IS WHY THE `Cm`-ABSTRACT `pm_fold` MATTERED.**  Both `prepMasked` calls run the
-SAME loop, but the first sees `a = 0` and loads `f*cst`, and the second sees `a = f*cst` and clears
-it.  Reading the loop as "writes `xorN(bits, a, f*cst)`" covers both only because the constant is
-taken abstractly; a lemma phrased as "loads `f*cst`" would have needed a second, different lemma
-for the uncompute.
-
-**`f * cst` IS THE REASON THE BINDER BOUND IS LOAD-BEARING, AGAIN.**  `input_F_a_congr` says the
-encoding does not depend on `a` off the `a`-band — but ONLY because both candidates (`0` and
-`f * cst`) fit in `2^bits`, which needs `cst < 2^bits` from `requires` and `f < 2` from the binder.
-Drop either and the bridge is FALSE past the band, not merely unprovable. -/
+The parsed `assumes` and `ensures` of `condAdd` as writers (`caAssumesW`, `caEnsuresWG`), the masked
+prepare fold read pointwise (`pmF_off`, `pmF_at`), and the `assumes` state as Cuccaro's input
+encoding with the `a` register cleared and the control on top (`condAdd_basisOf`). The `condAdd` and
+`condSub` rows are proved from their callee rows in `ChainCondAdd` and `ChainCAddModN`;
+`compareConst_correct` and `ctrlCompare_correct` start from `condAdd_basisOf`. -/
 
 abbrev pmF (B C FL bits : Nat) (g : BasisFn) : BasisFn :=
   (List.range bits).foldl (fun h i => pmAct B C FL i h) g
 
 abbrev caBand (lo hi : SExpr) : Band := Band.strided Space.q lo hi (SExpr.lit 2)
 
-/-- §N.13 uses the pointwise pair through `pmF`; `abbrev` is reducible but `rw` still needs the
-    syntactic shape, so these two are the shape it needs. -/
+/-- the masked prepare fold off its band; `abbrev` is reducible but `rw` still needs the syntactic
+    shape, so `pmF_off` and `pmF_at` state it. -/
 theorem pmF_off (B C FL bits : Nat) (g : BasisFn) (w : Nat)
     (h : ∀ i, i < bits → w ≠ B + 2*i + 2) : pmF B C FL bits g w = g w :=
   pm_fold_off B C FL g w bits h
@@ -736,11 +724,9 @@ abbrev caAssumesW : Writer :=
     (Writer.ketConst false caEven)).tensor
     (Writer.ketE (.var "f") (Band.one Space.q (.var "flag")))
 
-/-- the `condAdd` ensures writer, OPEN IN THE `cst` SLOT.
-    `condSub`'s parsed `assumes` is BYTE-IDENTICAL to `condAdd`'s and its `ensures` differs in
-    exactly this one sub-expression (`2^bits - N` instead of `cst`).  The row is therefore a
-    PARAMETERISATION, not a second proof — which is the general move for any gadget that is another
-    gadget at a different argument. -/
+/-- the `condAdd` ensures writer, open in the `cst` slot. `condSub`'s parsed `assumes` is
+    `condAdd`'s, and its `ensures` differs in exactly this one sub-expression (`2^bits - N` instead
+    of `cst`), so both blocks are stated with it. -/
 abbrev caEnsuresWG (Ce : SExpr) : Writer :=
   (((Writer.ketConst false (Band.one Space.q (.var "base"))).tensor
       (Writer.ketE
@@ -766,25 +752,6 @@ theorem wires_ca_odd (de : DefEnv) (F : Nat) (c : Ctx) (B bits : Nat)
         (evalF_lit_any _ _ _ _) (by omega)]
   congr 1
   omega
-
-/-- the `a` register is the ONLY place `cuccaro_input_F` reads its first argument, and only on
-    wires `B + 2*i + 2`.  Off that band the encoding does not depend on `a` at all — provided both
-    candidates fit in `2^bits`, which is where the binder/`requires` bounds earn their keep. -/
-theorem input_F_a_congr (B bits a a' b w : Nat) (ha : a < 2^bits) (ha' : a' < 2^bits)
-    (hne : ∀ i, i < bits → w ≠ B + 2*i + 2) :
-    cuccaro_input_F B false a b w = cuccaro_input_F B false a' b w := by
-  by_cases h1 : w < B
-  · simp [cuccaro_input_F, h1]
-  · by_cases h2 : w - B = 0
-    · simp [cuccaro_input_F, h1, h2]
-    · by_cases h3 : (w - B) % 2 = 1
-      · simp [cuccaro_input_F, h1, h2, h3]
-      · have hm : bits ≤ (w - B - 2) / 2 := by
-          by_contra hc
-          exact hne ((w - B - 2) / 2) (by omega) (by omega)
-        simp only [cuccaro_input_F, if_neg h1, h2, if_false, if_neg h3,
-          Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by omega) hm)),
-          Nat.testBit_lt_two_pow (lt_of_lt_of_le ha' (Nat.pow_le_pow_right (by omega) hm))]
 
 /-- the ASSUMES state of `condAdd` IS Cuccaro's encoding with the `a` register CLEARED and
     the control qubit written on top. -/
@@ -856,193 +823,5 @@ theorem condAdd_basisOf (F : Nat) (c : Ctx) (B bits FL ju jf : Nat)
 
 noncomputable abbrev caPM (dim B C FL bits : Nat) : BaseCom dim :=
   (List.range bits).foldl (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip
-
-set_option maxHeartbeats 4000000 in
-/-- **THE `condAdd` SHAPE**, stated once for every block that HAS it.  The `cst` slot is an
-    arbitrary `SExpr`; everything else — binders, `assumes`, the three bands, the control — is pinned
-    by the caller's own `rfl`s.  `condAdd` and `condSub` are both instances. -/
-theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
-    (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
-    (hBin : b.binders
-      = [("u", some (SExpr.pow (.lit 2) (.var "bits"))), ("f", some (SExpr.lit 2))])
-    (hA : b.assumes = some { ket := Ket.w caAssumesW })
-    (hE : b.ensures = some { ket := Ket.w (caEnsuresWG Ce) })
-    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
-    (hCe : ∀ x y : ℂ, SExpr.evalF shDefs F ((c.withVar "u" x).withVar "f" y) Ce = (C : ℂ))
-    (hfc : c.lookupVar "flag" = (FL : ℂ))
-    (hCb : C < 2^bits) (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
-    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim) :
-    specTriple b shDefs F c dim
-      (Com.useq (caPM dim B C FL bits)
-        (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B))
-          (caPM dim B C FL bits))) := by
-  have hoffb : ∀ i, i < bits → FL ≠ B + 2*i + 2 := fun i hi => by omega
-  refine specTriple_of_basis_relabel b shDefs F c dim _ _ _
-    (fun c' => pmF B C FL bits (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
-        (pmF B C FL bits (basisOf shDefs F c' caAssumesW (fun _ => false)))))
-    hA hE rfl rfl ?_
-  rw [hBin]
-  intro ju hju jf hjf
-  set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "f" ((jf : Nat) : ℂ) with hccx
-  have hb : SExpr.evalF shDefs F cc (SExpr.var "base") = (B : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hbc)
-  have hn : SExpr.evalF shDefs F cc (SExpr.var "bits") = (bits : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hnc)
-  have hCeq : SExpr.evalF shDefs F cc Ce = (C : ℂ) := by rw [hccx]; exact hCe _ _
-  have hFLe : SExpr.evalF shDefs F cc (SExpr.var "flag") = (FL : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hccx]; simpa [Ctx.withVar, Ctx.lookupVar] using hfc)
-  have hu : SExpr.evalF shDefs F cc (SExpr.var "u") = ((ju : Nat) : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hccx]; simp [Ctx.withVar, Ctx.lookupVar])
-  have hfv : SExpr.evalF shDefs F cc (SExpr.var "f") = ((jf : Nat) : ℂ) :=
-    valN_var _ _ _ _ _ (by rw [hccx]; rfl)
-  have hjuN : ju < 2^bits := by
-    rw [valN_toN (valN_pow shDefs F c _ _ 2 bits (evalF_lit_any _ _ _ _)
-      (valN_var _ _ _ _ _ hnc))] at hju
-    exact hju
-  have hjf2 : jf < 2 := by
-    simpa [valN_toN (evalF_lit_any shDefs F (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using hjf
-  have hfCb : jf * C < 2^bits := by
-    interval_cases jf
-    · simpa using Nat.two_pow_pos bits
-    · simpa using hCb
-  have hbitJC : ∀ k, Nat.testBit (jf * C) k = (Nat.testBit C k && Nat.testBit jf 0) := by
-    intro k; interval_cases jf <;> simp
-  -- STATE 0: the parsed `assumes`
-  have hs0 := condAdd_basisOf F cc B bits FL ju jf hb hn hu hfv hFLe hjuN
-  -- STATE 1: the first `prepMasked` LOADS `f * cst` into the `a` register
-  have hs1 : pmF B C FL bits (update (cuccaro_input_F B false 0 ju) FL (Nat.testBit jf 0))
-      = update (cuccaro_input_F B false (jf*C) ju) FL (Nat.testBit jf 0) := by
-    funext w
-    by_cases hwFL : w = FL
-    · rw [hwFL, pmF_off B C FL bits _ FL (fun i hi => hoffb i hi), update_eq, update_eq]
-    · by_cases hev : ∃ j, j < bits ∧ w = B + 2*j + 2
-      · obtain ⟨j, hj, rfl⟩ := hev
-        rw [pmF_at B C FL bits _ j hj (fun i hi => hoffb i hi),
-            update_neq _ _ _ _ hwFL, update_neq _ _ _ _ hwFL, update_eq,
-            cuccaro_input_F_at_a B j false 0 ju, cuccaro_input_F_at_a B j false (jf*C) ju,
-            hbitJC j]
-        simp
-      · push_neg at hev
-        rw [pmF_off B C FL bits _ w (fun i hi => hev i hi),
-            update_neq _ _ _ _ hwFL, update_neq _ _ _ _ hwFL]
-        exact input_F_a_congr B bits 0 (jf*C) ju w (Nat.two_pow_pos bits) hfCb hev
-  -- the PRIOR theorem, and the LOCALITY that lets the flag ride through it
-  have hfull := cuccaro_adder_correct_full bits B (jf*C) ju hfCb hjuN
-  have hwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full bits B) :=
-    Gate.WellTyped.mono hfull.1 (by omega)
-  have hs2 : Gate.applyNat (cuccaro_n_bit_adder_full bits B)
-        (update (cuccaro_input_F B false (jf*C) ju) FL (Nat.testBit jf 0))
-      = update (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
-          (cuccaro_input_F B false (jf*C) ju)) FL (Nat.testBit jf 0) :=
-    applyNat_update_out B (B + 2*bits + 1) _
-      (cuccaro_adder_within bits B B (B + 2*bits + 1) (le_refl B) (by omega)) _ FL _ hFLout
-  set A := Gate.applyNat (cuccaro_n_bit_adder_full bits B) (cuccaro_input_F B false (jf*C) ju)
-    with hA
-  have hV : toN (SExpr.evalF shDefs F cc
-      (SExpr.mod (SExpr.add (.var "u") (SExpr.mul (.var "f") Ce))
-        (SExpr.pow (.lit 2) (.var "bits")))) = (ju + jf*C) % 2^bits :=
-    valN_toN (valN_mod _ _ _ _ _ (ju + jf*C) (2^bits)
-      (evalF_add_nat _ _ _ _ _ ju (jf*C) hu (evalF_mul_nat _ _ _ _ _ jf C hfv hCeq))
-      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _) hn) (Nat.two_pow_pos bits))
-  have hpm : ∀ f, c_eval (caPM dim B C FL bits) (pureOf dim f)
-      = pureOf dim (pmF B C FL bits f) := fun f =>
-    c_eval_loop_basis (dim := dim) (pmCell dim 0 B C FL) (pmAct B C FL) (List.range bits)
-      (fun k hk g => pmCell_basis dim B C FL k
-        (by have := List.mem_range.mp hk; omega) hfd
-        (by have := hoffb k (List.mem_range.mp hk); omega) g) f
-  refine ⟨?_, ?_⟩
-  · intro p hp
-    simp only [writerCells, wires_one_q shDefs F cc _ B hb,
-               wires_one_q shDefs F cc _ FL hFLe,
-               wires_ca_odd shDefs F cc B bits hb hn,
-               wires_pc shDefs F cc B bits hb hn,
-               hV, valN_toN hfv, List.mem_append] at hp
-    simp only [hs0, hs1, hs2, ← hA]
-    rcases hp with ((hp | hp) | hp) | hp
-    · -- the CARRY wire, restored to 0
-      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
-      subst hp
-      refine ⟨by omega, ?_⟩
-      rw [pmF_off B C FL bits _ B (fun i hi => by omega),
-          update_neq _ _ _ _ (by omega : B ≠ FL)]
-      exact hfull.2.2.2
-    · -- the SUM band
-      simp only [List.mem_map] at hp
-      obtain ⟨q, hq, rfl⟩ := hp
-      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 bits q hq
-      refine ⟨by simp only [hqe]; omega, ?_⟩
-      simp only [hqe, show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega]
-      rw [pmF_off B C FL bits _ (B + 2*q.2 + 1) (fun i hi => by omega),
-          update_neq _ _ _ _ (by omega : B + 2*q.2 + 1 ≠ FL)]
-      have h := cuccaro_target_val_testBit bits B A q.2 hlt
-      rw [hfull.2.1] at h
-      rw [← h, Nat.add_comm (jf*C) ju]
-    · -- the `a` register, UNCOMPUTED by the second `prepMasked`
-      simp only [List.mem_map] at hp
-      obtain ⟨q, hq, rfl⟩ := hp
-      obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
-      refine ⟨by simp only [hqe]; omega, ?_⟩
-      simp only [hqe, show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega]
-      rw [pmF_at B C FL bits _ q.2 hlt (fun i hi => hoffb i hi), update_eq,
-          update_neq _ _ _ _ (by omega : B + 2*q.2 + 2 ≠ FL)]
-      have h := cuccaro_read_val_testBit bits B A q.2 hlt
-      rw [hfull.2.2.1] at h
-      rw [← h, hbitJC q.2]
-      cases Nat.testBit C q.2 <;> cases Nat.testBit jf 0 <;> simp
-    · -- the CONTROL, untouched throughout
-      simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
-      subst hp
-      refine ⟨hfd, ?_⟩
-      rw [pmF_off B C FL bits _ FL (fun i hi => hoffb i hi), update_eq]
-  · -- the CHANNEL: §13, twice
-    simp only [hs0]
-    exact c_eval_useq_basis _ _ _ _ hpm
-      (fun g => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hwt) hpm g) _
-
-/-- `condAdd` is the shape at `Ce = cst`. -/
-theorem condAdd_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
-    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
-    (hcc : c.lookupVar "cst" = (C : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
-    (hCb : C < 2^bits) (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
-    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim) :
-    specTriple shCondAddReq shDefs F c dim
-      (Com.useq (caPM dim B C FL bits)
-        (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B))
-          (caPM dim B C FL bits))) :=
-  condAdd_shape_correct shCondAddReq (.var "cst") F c dim bits B C FL
-    condAdd_binders condAdd_assumes condAdd_ensures hnc hbc
-    (fun _ _ => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hcc))
-    hfc hCb hFLout hdim hfd
-
-/-- **THE TWO HALVES MEET** for `condAdd` — the corpus's first COMPOSITE row.
-    `G` (the elaboration fuel) and `F` (the spec fuel) are INDEPENDENT: the parse needs enough
-    fuel to inline three statements, the obligation needs none at all because `condAdd`'s value
-    expression calls no `define`. -/
-theorem condAdd_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
-    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
-    (hcc : c.lookupVar "cst" = (C : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
-    (hCb : C < 2^bits) (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
-    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim)
-    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
-    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+11) env
-            (Circ.call "condAdd"
-              [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
-              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
-    specTriple shCondAddReq shDefs F c dim Cm := by
-  rw [condAdd_lower_G] at hC2
-  cases hC2
-  exact condAdd_correct F c dim bits B C FL hnc hbc hcc hfc hCb hFLout hdim hfd
-
-/-- ANTI-VACUITY at a real setting, with `hC` taken from the corpus's own lowering.
-    `bits = 2`, `base = 0`, `cst = 3`, `flag = 5`: the control is ABOVE the block `[0, 5)`, so
-    `hFLout` is DISCHARGED rather than assumed, and `cst = 3 < 4 = 2^bits`. -/
-theorem condAdd_row_is_satisfiable (F : Nat) (c : Ctx)
-    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
-    (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
-    specTriple shCondAddReq shDefs F c 6
-      (Com.useq (caPM 6 0 3 5 2)
-        (Com.useq (gateCom 6 (cuccaro_n_bit_adder_full 2 0)) (caPM 6 0 3 5 2))) :=
-  condAdd_meets_its_spec F c 6 2 0 3 5 hnc hbc hcc hfc (by norm_num) (Or.inr (by omega))
-    (by omega) (by omega) 0 [] [] _ (condAdd_lower_G 6 2 0 3 5 0 [] [])
 
 end FormalRV.QParamSpec.CorpusShor

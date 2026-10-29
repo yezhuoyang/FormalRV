@@ -4,14 +4,13 @@ import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
 /-!
 # Textbook Shor: the `condAdd` row from its `prepMasked` and `adder` callee rows
 
-`condAdd_correct` (`Proof`) proves the `condAdd` block for the circuit `caPM ⨾ adder ⨾ caPM` by re-running
-`cuccaro_adder_correct_full` inside a basis relabel, without citing the `adder` or `prepMasked` row. This
-module proves the same `(block, circuit)` obligation, `condAdd_from_chain`, from `prepMasked_correct`
-(called twice) and `adder_correct_via_chain` (the `adder` row, itself chained from
-`majChain`/`umaChainRev`), through the cell-level call rule `CellStep.ofCall`. Nothing about the adder's
-arithmetic is re-proved; only its locality (`cuccaro_adder_within`) and well-typedness
+This module proves the `condAdd` row for the circuit `caPM ⨾ adder ⨾ caPM`, `condAdd_from_chain`, from
+`prepMasked_correct` (called twice) and `adder_correct_via_chain` (the `adder` row, itself chained from
+`majChain`/`umaChainRev`), through the cell-level call rule `CellStep.ofCall`, and closes it on the
+corpus's own lowering (`condAdd_meets_its_spec`, `condAdd_row_is_satisfiable`). Nothing about the
+adder's arithmetic is re-proved; only its locality (`cuccaro_adder_within`) and well-typedness
 (`cuccaro_n_bit_adder_full_wellTyped`) are cited. Changing any `ensures` text in `prepMasked`, `adder`,
-`majChain` or `umaChainRev` breaks this module.
+`majChain` or `umaChainRev` breaks this module. `ChainCAddModN` consumes the row.
 
 ## Why the sequence rules do not fit
 
@@ -580,7 +579,7 @@ theorem adder_link (F : Nat) (cc : Ctx) (dim bits B FL : Nat) (u v : Nat) (fl : 
 
 /-! ## §5  The row — `condAdd` from its three callees -/
 
-/-- **`condAdd` FROM THE CHAIN.**  Same block, same circuit as `condAdd_correct`; the proof
+/-- **`condAdd` FROM THE CHAIN.**  The `condAdd` block holds for `caPM ⨾ adder ⨾ caPM`; the proof
     cites `prepMasked_correct` (twice) and `adder_correct_via_chain` (which cites
     `majChain_correct` and `umaChainRev_correct`) and NOTHING about the adder's arithmetic. -/
 theorem condAdd_from_chain (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
@@ -637,6 +636,35 @@ theorem condAdd_from_chain (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
     (fun i hi => by rw [testBit_xorNN (jf*C) (jf*C) bits i hi, Bool.xor_self, Nat.zero_testBit])
   exact CellStep.seq h1 (CellStep.seq h2 h3)
 
+/-- **THE TWO HALVES MEET** for `condAdd`: the row holds for the command the corpus's own
+    lowering produces. `G` (the elaboration fuel) and `F` (the spec fuel) are independent. -/
+theorem condAdd_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hcc : c.lookupVar "cst" = (C : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hCb : C < 2^bits) (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+11) env
+            (Circ.call "condAdd"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit C, GExpr.lit FL]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shCondAddReq shDefs F c dim Cm := by
+  rw [condAdd_lower_G] at hC2
+  cases hC2
+  exact condAdd_from_chain F c dim bits B C FL hnc hbc hcc hfc hCb hFLout hdim hfd
+
+/-- ANTI-VACUITY at a real setting, with `hC` taken from the corpus's own lowering.
+    `bits = 2`, `base = 0`, `cst = 3`, `flag = 5`: the control is ABOVE the block `[0, 5)`, so
+    `hFLout` is DISCHARGED rather than assumed, and `cst = 3 < 4 = 2^bits`. -/
+theorem condAdd_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
+    specTriple shCondAddReq shDefs F c 6
+      (Com.useq (caPM 6 0 3 5 2)
+        (Com.useq (gateCom 6 (cuccaro_n_bit_adder_full 2 0)) (caPM 6 0 3 5 2))) :=
+  condAdd_meets_its_spec F c 6 2 0 3 5 hnc hbc hcc hfc (by norm_num) (Or.inr (by omega))
+    (by omega) (by omega) 0 [] [] _ (condAdd_lower_G 6 2 0 3 5 0 [] [])
+
 /-! ## §6  gates -/
 
 #verify_clean FormalRV.QParamSpec.CorpusShor.mem_caCells
@@ -662,5 +690,7 @@ theorem condAdd_from_chain (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
 #verify_clean FormalRV.QParamSpec.CorpusShor.pm_link
 #verify_clean FormalRV.QParamSpec.CorpusShor.adder_link
 #verify_clean FormalRV.QParamSpec.CorpusShor.condAdd_from_chain
+#verify_clean FormalRV.QParamSpec.CorpusShor.condAdd_meets_its_spec
+#verify_clean FormalRV.QParamSpec.CorpusShor.condAdd_row_is_satisfiable
 
 end FormalRV.QParamSpec.CorpusShor

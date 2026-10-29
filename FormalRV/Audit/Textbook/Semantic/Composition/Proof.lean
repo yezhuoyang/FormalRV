@@ -31,10 +31,11 @@ and bit reversal in `QParamSpec/Basis/Readout/QftPhases` and the inverse-QFT lad
 - `AdderRow` (§N–§N.3): the arithmetic layer on the rail, the chain lowerings and the `adder` row.
 - `ChainRows` (§N.4–§N.9): the `define` chains and the `majChain`, `umaChainRev` and `majChainInv`
   rows.
-- `PrepAndCondAdd` (§N.10–§N.13): `prepConst`, `prepMasked` and the composite `condAdd`.
-- `CompareRows` (§N.14–§N.16): `condSub`, `compareConst` and `ctrlCompare`.
+- `PrepAndCondAdd` (§N.10–§N.13): `prepConst`, `prepMasked`, and the lowering and pins of `condAdd`.
+- `CompareRows` (§N.14–§N.16): the `condSub` pins, `compareConst` and `ctrlCompare`.
 - `SwapRows` (§N.17–§N.19): `revRegSwap`, `encodeAdapter` and `swapAccMult`.
-- `ModularAdder` (§N.20–§N.27): the `cAddModN` row and the bridge to `Arithmetic/ModMult`.
+- `ModularAdder` (§N.20–§N.27): the `cAddModN` parse, arithmetic and pins, and the bridge to
+  `Arithmetic/ModMult`.
 - `ModMulRows` (§N.28–§N.33): the `modMulConst` and `modMulInPlace` rows.
 - `GateArrow` (§N.34): the `Gate`-arrow tower, the `modMulMCP` channel and row.
 - `PhaseRegisterRows`: the `nparH`, `measurePhase` and `qftInv` rows.

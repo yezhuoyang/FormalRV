@@ -3,17 +3,17 @@ import FormalRV.Audit.Textbook.Semantic.Composition.ChainCondAdd
 /-!
 # Textbook Shor: the `cAddModN` row from its four callee rows
 
-`cAddModN_correct` (`Proof`) proves the `cAddModN` block for the circuit
-`cmCondAdd ⨾ cmCompare ⨾ cmCondAdd(2^bits−N) ⨾ cmCtrlCompare ⨾ CX` by re-running the basis arithmetic of
-every stage inside one relabel (`cAddModN_chain`), citing none of the callee rows. This module proves the
-same `(block, circuit)` obligation, `cAddModN_from_chain`, from the callee rows `condAdd_from_chain`,
-`compareConst_correct`, `condSub_from_chain` (the `condSub` row, one call to
+This module proves the `cAddModN` row for the circuit
+`cmCondAdd ⨾ cmCompare ⨾ cmCondAdd(2^bits−N) ⨾ cmCtrlCompare ⨾ CX`, `cAddModN_from_chain`, from the callee
+rows `condAdd_from_chain`, `compareConst_correct`, `condSub_from_chain` (the `condSub` row, one call to
 `condAdd(bits, base, 2^bits−N, flag)`, proved here as a one-link chain) and `ctrlCompare_correct`, through
-the cell-level call rule with a window (`CellStep.ofCallCells`). The only facts cited about the callee
-circuits are their locality (`*_within`) and well-typedness (`*_wellTyped`); the mod-`N` arithmetic that
-makes the five stages compose (`(u + d·C) mod N`, flag back to 0) is `cAddModN_arith`, a lemma about
-numbers. Changing any `ensures` text in `condAdd`, `compareConst`, `condSub`, `ctrlCompare` or anything
-beneath them breaks this module.
+the cell-level call rule with a window (`CellStep.ofCallCells`), and closes the `condSub` and `cAddModN`
+rows on the corpus's own lowering (`*_meets_its_spec`, `*_row_is_satisfiable`). The only facts cited
+about the callee circuits are their locality (`*_within`) and well-typedness (`*_wellTyped`); the
+mod-`N` arithmetic that makes the five stages compose (`(u + d·C) mod N`, flag back to 0) is
+`cAddModN_arith`, a lemma about numbers. Changing any `ensures` text in `condAdd`, `compareConst`,
+`condSub`, `ctrlCompare` or anything beneath them breaks this module. `ChainModMulConst` consumes the
+`cAddModN` row.
 
 ## The shape
 
@@ -913,7 +913,7 @@ theorem cmpGEN_lt_two (x N : Nat) : cmpGEN x N < 2 := by
   unfold cmpGEN
   split <;> omega
 
-/-- **`cAddModN` FROM THE CHAIN.**  Same block, same circuit as `cAddModN_correct`; the
+/-- **`cAddModN` FROM THE CHAIN.**  The `cAddModN` block holds for its five lowered statements; the
     proof cites `condAdd_from_chain` (twice — once through `condSub_from_chain`),
     `compareConst_correct`, `ctrlCompare_correct`, the number lemma `cAddModN_arith`, and NOTHING
     about the stages' circuits beyond their locality and well-typedness. -/
@@ -1036,6 +1036,77 @@ theorem cAddModN_from_chain (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
   rw [hf4, hflag, hval] at hchain
   exact hchain
 
+/-! ## §6a  The rows on the corpus's own lowering -/
+
+/-- **THE TWO HALVES MEET** for `condSub`: the row holds for the command the corpus lowers
+    `condSub` to. -/
+theorem condSub_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (hNb : N ≤ 2^bits)
+    (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+12) env
+            (Circ.call "condSub"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shCondSubReq shDefs F c dim Cm := by
+  rw [condSub_lower_G] at hC2
+  cases hC2
+  exact condSub_from_chain F c dim bits B N FL hnc hbc hNc hfc hN0 hNb hFLout hdim hfd
+
+/-- ANTI-VACUITY for `condSub` at `bits = 2`, `N = 3`, `flag = 5`, with `hC` from the corpus's
+    own lowering. -/
+theorem condSub_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
+    specTriple shCondSubReq shDefs F c 6
+      (Com.useq (caPM 6 0 (2^2 - 3) 5 2)
+        (Com.useq (gateCom 6 (cuccaro_n_bit_adder_full 2 0)) (caPM 6 0 (2^2 - 3) 5 2))) :=
+  condSub_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
+    (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (condSub_lower_G 6 2 0 3 5 0 [] [])
+
+/-- **THE TWO HALVES MEET** for `cAddModN`.
+    The `if cst = 0` guard never fires under the block's own `requires` (`0 < cst`), so the
+    lowering's branch is discharged by `if_neg`. -/
+theorem cAddModN_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hCc : c.lookupVar "cst" = (C : ℂ))
+    (hctc : c.lookupVar "ctrl" = (CT : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits) (hC0 : 0 < C) (hCN : C < N)
+    (hCTout : CT < B ∨ B + 2*bits + 1 ≤ CT) (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hne : CT ≠ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hctd : CT < dim) (hfd : FL < dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+19) env
+            (Circ.call "cAddModN"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C,
+               GExpr.lit CT, GExpr.lit FL] MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shCAddModNReq shDefs F c dim Cm := by
+  rw [cAddModN_lower_G, if_neg (show ¬ (C = 0) by omega)] at hC2
+  cases hC2
+  exact cAddModN_from_chain F c dim bits B N C CT FL hnc hbc hNc hCc hctc hfc
+    hN0 h2N hC0 hCN hCTout hFLout hne hdim hctd hfd
+
+/-- ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering.  `bits=3, N=4` makes
+    `2*N ≤ 2^bits` TIGHT (8 ≤ 8), and `ctrl`/`flag` sit ABOVE the block `[0,7)`. -/
+theorem cAddModN_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hNc : c.lookupVar "N" = ((4 : Nat) : ℂ)) (hCc : c.lookupVar "cst" = ((1 : Nat) : ℂ))
+    (hctc : c.lookupVar "ctrl" = ((8 : Nat) : ℂ))
+    (hfc : c.lookupVar "flag" = ((7 : Nat) : ℂ)) :
+    specTriple shCAddModNReq shDefs F c 9
+      (Com.useq (cmCondAdd 9 3 0 1 8)
+        (Com.useq (cmCompare 9 3 0 4 7)
+          (Com.useq (cmCondAdd 9 3 0 (2^3 - 4) 7)
+            (Com.useq (cmCtrlCompare 9 3 0 1 8 7)
+              (Com.embedU (BaseUCom.CNOT 8 7)))))) :=
+  cAddModN_meets_its_spec F c 9 3 0 4 1 8 7 hnc hbc hNc hCc hctc hfc
+    (by omega) (by norm_num) (by omega) (by omega)
+    (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
+    0 [] [] _ (cAddModN_lower_G 9 3 0 4 1 8 7 0 [] [])
+
 /-! ## §7  gates -/
 
 #verify_clean FormalRV.QParamSpec.CorpusShor.caWin_sub_cnWin
@@ -1080,5 +1151,9 @@ theorem cAddModN_from_chain (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
 #verify_clean FormalRV.QParamSpec.CorpusShor.cmpGEN_eq_ite
 #verify_clean FormalRV.QParamSpec.CorpusShor.cmpGEN_lt_two
 #verify_clean FormalRV.QParamSpec.CorpusShor.cAddModN_from_chain
+#verify_clean FormalRV.QParamSpec.CorpusShor.condSub_meets_its_spec
+#verify_clean FormalRV.QParamSpec.CorpusShor.condSub_row_is_satisfiable
+#verify_clean FormalRV.QParamSpec.CorpusShor.cAddModN_meets_its_spec
+#verify_clean FormalRV.QParamSpec.CorpusShor.cAddModN_row_is_satisfiable
 
 end FormalRV.QParamSpec.CorpusShor

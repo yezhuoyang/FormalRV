@@ -65,10 +65,3 @@ The declarations live under `FormalRV.QParamSpec.CorpusShor` (`Proof` and the ch
 `FormalRV.Audit.Vanilla.CtrlDescend`. The module path and the namespace therefore differ; search by
 namespace, not by folder.
 -/
-
--- THE CHAIN GATE: `#chain_gate` on both top theorems — build FAILS if either stops citing a parsed block / a link, or starts citing a legacy bypass (`shor_correct`, `modmult_MCP_gate_apply_encode`, …)
--- THE LINK GATES: `#chain_gate` on all EIGHT intermediate links (adder → condAdd → condSub →
---   cAddModN → modMulConst → modMulInPlace → modMulMCP → the `mcpGateAction` bridge), so a
---   re-route at any LEVEL — not just at the top — fails the build; plus 18 `#chain_gate_rejects`
---   lines: 15 pinning that no legacy per-row proof rests on its callee's parsed block, 1 pinning
---   the bridge's `_gate` vs `_from_chain` shape, 2 self-tests that the gate can still see a leak
