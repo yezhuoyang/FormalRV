@@ -847,11 +847,21 @@
   },
   {
     "name": "GidneyEkera2021 program stages",
-    "paths": "FormalRV/Audit/GidneyEkera2021/{GE2021.prog,GE2021.shared.prog,GE2021.qppm,GE2021.qec}/, FormalRV/Audit/GidneyEkera2021/GE2021.sysprog/**",
+    "paths": "FormalRV/Audit/GidneyEkera2021/{GE2021.prog,GE2021.qppm,GE2021.qec}/, FormalRV/Audit/GidneyEkera2021/GE2021.sysprog/**",
     "status": "generated",
-    "purpose": "Authored source (GE2021.prog + shared library GE2021.shared.prog, 91 gadget files) and OCaml-generated .qppm (93 files) / .qec (47 files) stage folders. The .sysprog stage folder GE2021.sysprog is the listing of record since 2026-10-15: the paper point (Resource/Reports/PaperPoint; title machine, the 23 options plus distance-loops and call-ranges, compiler 5d5a84ae; 14.23 d, 17,737,805 qubits, RESOURCE_VALIDATED by the VM in default mode), in the machine layout (machine member GE2021.machine); scripts/regenerate_paper_listings.py --papers GE2021 compiles it again byte for byte.",
+    "purpose": "Authored source (GE2021.prog: a `use` of the shared library FormalRV/Audit/SharedGadgets/GE2021.shared.prog and the two inverse-QFT specifications) and OCaml-generated .qppm (93 files) / .qec (47 files) stage folders. The .sysprog stage folder GE2021.sysprog is the listing of record since 2026-10-15: the paper point (Resource/Reports/PaperPoint; title machine, the 23 options plus distance-loops and call-ranges, compiler 5d5a84ae; 14.23 d, 17,737,805 qubits, RESOURCE_VALIDATED by the VM in default mode), in the machine layout (machine member GE2021.machine); scripts/regenerate_paper_listings.py --papers GE2021 compiles it again byte for byte.",
     "add_here": "",
     "entry_points": "Read only via ProgramSource.readText / scripts/program_sources.py",
+    "level": "component",
+    "inventory": "audit-papers"
+  },
+  {
+    "name": "SharedGadgets: the GE2021 gadget library",
+    "paths": "FormalRV/Audit/SharedGadgets/**",
+    "status": "active",
+    "purpose": "Gidney-Ekera 2021's gadget library, shared by five audits. GE2021.shared.prog/ is an authored program stage folder (91 files: the header with the layout and Toffoli-count defines, main = GE2021's driver ge2021Ideal and its spec, 45 gadgets, 43 gadget specs), kept byte-identical; GE2021.prog and Semantic/Inputs/GE2021.readout_resource.prog use it whole (GE2021Fixed through GE2021.prog), Zhou2025.prog (80 members), Beverland2022.prog (82) and Jacinto2026.prog (hadamards) member by member, each by a relative `use ../SharedGadgets/GE2021.shared.prog/...` line. The use-expanded text of every user is independent of the library's location. README.md says who uses it and how it is read and checked.",
+    "add_here": "A gadget that several audits use unchanged goes in GE2021.shared.prog/ (then every user's stages are regenerated). A paper's own driver or gadget stays in its paper folder.",
+    "entry_points": "GE2021.shared.prog/sources; read only via ProgramSource.readText / scripts/program_sources.py / Artifact_io.read_file",
     "level": "component",
     "inventory": "audit-papers"
   },

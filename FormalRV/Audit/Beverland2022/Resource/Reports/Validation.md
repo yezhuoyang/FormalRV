@@ -32,7 +32,7 @@ Generation uses the existing compiler, parser, program-stage readers, code famil
 machine syntax. No new syntax, surrogate physical code, guessed unpublished algorithm
 parameters, or default-filled machine is used.
 
-The 83 imported GE2021 members use `../GidneyEkera2021/GE2021.shared.prog/<member>`,
+The 83 imported GE2021 members use `../SharedGadgets/GE2021.shared.prog/<member>`,
 relative to the logical stage's parent directory. Both OCaml and Lean loaders accept
 this form, as does the existing audit-layout check. Changing from repository-relative
 include spelling left the generated QPPM byte-identical; QEC input and output are unchanged.

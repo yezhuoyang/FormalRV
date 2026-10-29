@@ -1,8 +1,8 @@
 code surface d=35
 
-use ../GidneyEkera2021/GE2021.shared.prog/GE2021.shared.prog
-use ../GidneyEkera2021/GE2021.shared.prog/hadamards.prog
-use ../GidneyEkera2021/GE2021.shared.prog/hadamards.spec.prog
+use ../SharedGadgets/GE2021.shared.prog/GE2021.shared.prog
+use ../SharedGadgets/GE2021.shared.prog/hadamards.prog
+use ../SharedGadgets/GE2021.shared.prog/hadamards.spec.prog
 use ../../Examples/MeasAdder/MeasAdder.prog/gidneyForward.prog
 use ../../Examples/MeasAdder/MeasAdder.prog/gidneyForwardProp.prog
 use ../../Examples/MeasAdder/MeasAdder.prog/gidneyFirst.prog

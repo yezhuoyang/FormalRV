@@ -633,7 +633,7 @@ assumed: there are exactly SEVEN `ctrl` statements in every `.prog` in the tree,
 single-level —
 
   * `FormalRV/Audit/Gidney2025/Gidney2025.prog` — **zero** `ctrl` statements
-  * `FormalRV/Audit/CainXu2026/CainXu2026.prog`, `FormalRV/Audit/GidneyEkera2021/GE2021.shared.prog`
+  * `FormalRV/Audit/CainXu2026/CainXu2026.prog`, `FormalRV/Audit/SharedGadgets/GE2021.shared.prog`
     — one each, the QFT rung `ctrl w: Rz(...)`, a controlled PHASE
   * `FormalRV/Examples/Shor/Shor.prog`, `FormalRV/Examples/Shor/ShorLegacy.prog` — two each: the
     same rung, and `ctrl j: @ shift(m): call`

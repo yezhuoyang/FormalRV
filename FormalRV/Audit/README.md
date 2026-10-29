@@ -56,4 +56,4 @@ python3 scripts/check_audit_layout.py
 
 These list source-binding modules selected for refresh, describe fresh candidate generation, and check repository layout. They do not establish a new resource result. Fresh compilation uses today's compiler and inputs; paper guides identify the saved inputs and logs for dated results.
 
-[Shared machine inputs](Resource/PaperInputs/README.md), [shared semantic rules](Semantic/README.md) and the [Textbook Shor proofs](Textbook/Semantic/README.md) support the audits. Older reviews remain provenance, not current completion certificates.
+[Shared machine inputs](Resource/PaperInputs/README.md), [shared semantic rules](Semantic/README.md), [the shared gadget library](SharedGadgets/README.md) (Gidney–Ekerå 2021's gadgets, which five audits `use`) and the [Textbook Shor proofs](Textbook/Semantic/README.md) support the audits. Older reviews remain provenance, not current completion certificates.
