@@ -20,7 +20,7 @@ namespace FormalRV.Audit.Gidney2025.ApproxFramed
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open OnePrimeFramed (mod3 e3D e3f2 e3f1 eM zs clr clr3 core pW)
 open PrimesFramed (e3mb pctx pctx_values pval pval_ne pre PGeo)
 open HoareTailRow (tailWidth)
@@ -29,7 +29,7 @@ open HoareTailRow (tailWidth)
 def actx (c : Ctx) (x : Nat × Nat) : Ctx := (c.withVar "z" (x.1 : ℂ)).withVar "y" (x.2 : ℂ)
 
 def aval (u : String → Nat) (x : Nat × Nat) : String → Nat :=
-  bindValues (bindValues u "z" x.1) "y" x.2
+  Symbolic.Env.update (Symbolic.Env.update u "z" x.1) "y" x.2
 
 theorem actx_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (x : Nat × Nat) : ∀ s, (actx c x).lookupVar s = (aval u x s : ℂ) :=
@@ -38,19 +38,19 @@ theorem actx_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = 
 theorem aval_ne (u : String → Nat) (x : Nat × Nat) (s : String) (h : s ∉ ["z", "y"]) :
     aval u x s = u s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [aval, bindValues, if_neg h.1, if_neg h.2]
+  simp only [aval, Symbolic.Env.update, if_neg h.1, if_neg h.2]
 
 theorem pW_aval (u : String → Nat) (x : Nat × Nat) : pW (aval u x) = pW u := by
   simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
-    HoareLoop1LookupContract.recordStride, aval, bindValues]
+    HoareLoop1LookupContract.recordStride, aval, Symbolic.Env.update]
 
 theorem tw_aval (u : String → Nat) (x : Nat × Nat) : tailWidth (aval u x) = tailWidth u := by
   simp [tailWidth, HoareTailRow.relStride, HoareLoop1LookupContract.recordStride, aval,
-    bindValues]
+    Symbolic.Env.update]
 
 theorem tw_pval (u : String → Nat) (x : Nat × Nat × Nat) : tailWidth (pval u x) = tailWidth u := by
   simp [tailWidth, HoareTailRow.relStride, HoareLoop1LookupContract.recordStride, pval,
-    bindValues]
+    Symbolic.Env.update]
 
 section member
 variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (u : String → Nat)

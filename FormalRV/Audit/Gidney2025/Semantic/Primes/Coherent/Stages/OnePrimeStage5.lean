@@ -27,7 +27,7 @@ open HoareUnloop3Coherent (tpIn tpOut tpInIn tpOutIn tpInIn_ite tpOutIn_ite slot
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3RoundsCells (withU2)
 open HoareLoop3Coherent (keyL)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareDlogTables (Tables)
 
 /-- the reverse third loop's spectator wires -/

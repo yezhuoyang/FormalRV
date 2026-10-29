@@ -28,7 +28,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
 open HoareUnloop3StepLowering (flag)
-open HoareLoop4LawNumeric (bindValues bind_values allLt_iff)
+open HoareLoop4LawNumeric (bind_values allLt_iff)
 open FormalRV.QParamSpec.Hoare (evalF_amp lookupAmp_withVar)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 
@@ -251,7 +251,7 @@ def famCtx (c : Ctx) (p : Member) : Ctx :=
     (p.2.2.2 : ℂ)
 
 def famVals (v : String → Nat) (p : Member) : String → Nat :=
-  bindValues (bindValues (bindValues (bindValues v "z" p.1) "x" p.2.1) "y" p.2.2.1) "acc"
+  Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update v "z" p.1) "x" p.2.1) "y" p.2.2.1) "acc"
     p.2.2.2
 
 theorem fam_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -270,14 +270,14 @@ theorem fam_vector (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
   simp only [famIdx, Finset.sum_product]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   have h1 := bind_values c v hv "z" z
-  rw [sum_toVec _ _ _ _ _ _ _ (2 ^ v "w3") (by simpa [bindValues] using pw _ _ h1 "w3")]
+  rw [sum_toVec _ _ _ _ _ _ _ (2 ^ v "w3") (by simpa [Symbolic.Env.update] using pw _ _ h1 "w3")]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   have h2 := bind_values _ _ h1 "x" x
-  rw [sum_toVec _ _ _ _ _ _ _ (2 ^ v "w3") (by simpa [bindValues] using pw _ _ h2 "w3")]
+  rw [sum_toVec _ _ _ _ _ _ _ (2 ^ v "w3") (by simpa [Symbolic.Env.update] using pw _ _ h2 "w3")]
   refine Finset.sum_congr rfl (fun y _ ↦ ?_)
   have h3 := bind_values _ _ h2 "y" y
   rw [sum_toVec _ _ _ _ _ _ _ (v "modulus")
-    (by simpa [bindValues] using valN_var gDefs F _ _ _ (h3 "modulus"))]
+    (by simpa [Symbolic.Env.update] using valN_var gDefs F _ _ _ (h3 "modulus"))]
   refine Finset.sum_congr rfl (fun acc hacc ↦ ?_)
   exact hbody (z, x, y, acc) (by simp_all [famIdx])
 
@@ -296,12 +296,12 @@ theorem amp_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
       (evalF_mul_nat _ _ _ _ _ _ _ pv (evalF_add_nat _ _ _ _ _ _ _ (vv "y")
         (evalF_mul_nat _ _ _ _ _ _ _ pv (vv "acc"))))))
   rw [evalF_amp, hi, toN_natCast]
-  simp [famEnc, famVals, bindValues, famCtx, lookupAmp_withVar]
+  simp [famEnc, famVals, Symbolic.Env.update, famCtx, lookupAmp_withVar]
 
 theorem inLabel_vals (v : String → Nat) (p : Member) :
     inLabel (famVals v p) (famVals v p "m") (famVals v p "z") (famVals v p "x")
       (famVals v p "y") (famVals v p "acc") = inLabel v (v "m") p.1 p.2.1 p.2.2.1 p.2.2.2 := by
-  simp only [inLabel, famVals, bindValues, bandWidth, flag, String.reduceEq, if_false, if_true,
+  simp only [inLabel, famVals, Symbolic.Env.update, bandWidth, flag, String.reduceEq, if_false, if_true,
     ite_false, ite_true]
 
 /-- The parsed entry family as the amplitude-weighted sum of its members. -/
@@ -398,19 +398,19 @@ theorem vent_of_holds (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat �
     "mH" (hi : ℂ)
   have hvc := bind_values _ _ hvl "mH" hi
   have lv (s : String) (n : Nat)
-      (hs : bindValues (bindValues (bindValues (bindValues v "cube" k) "b" b) "mL" lo) "mH" hi
+      (hs : Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update v "cube" k) "b" b) "mL" lo) "mH" hi
         s = n) : SExpr.evalF gDefs F cc (.var s) = (n : ℂ) :=
     valN_var gDefs F cc s n ((hvc s).trans (by rw [hs]))
   have vo : SExpr.evalF gDefs F cc (.add (.var "tOff")
       (.mul (.var "cube") (.pow (.lit 2) (.mul (.lit 2) (.var "w3"))))) =
       ((v "tOff" + k * 2 ^ (2 * v "w3") : Nat) : ℂ) :=
-    evalF_add_nat _ _ _ _ _ _ _ (lv "tOff" _ (by simp [bindValues]))
-      (evalF_mul_nat _ _ _ _ _ _ _ (lv "cube" _ (by simp [bindValues]))
+    evalF_add_nat _ _ _ _ _ _ _ (lv "tOff" _ (by simp [Symbolic.Env.update]))
+      (evalF_mul_nat _ _ _ _ _ _ _ (lv "cube" _ (by simp [Symbolic.Env.update]))
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lv "w3" _ (by simp [bindValues])))))
+          (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lv "w3" _ (by simp [Symbolic.Env.update])))))
   exact vent_atom3 F cc (v "w3") _ b lo hi tanf tb ht hb _ _ _ _ _ vo
-    (lv "w3" _ (by simp [bindValues])) (lv "b" _ (by simp [bindValues]))
-    (lv "mL" _ (by simp [bindValues])) (lv "mH" _ (by simp [bindValues])) h4
+    (lv "w3" _ (by simp [Symbolic.Env.update])) (lv "b" _ (by simp [Symbolic.Env.update]))
+    (lv "mL" _ (by simp [Symbolic.Env.update])) (lv "mH" _ (by simp [Symbolic.Env.update])) h4
 
 /-- The row's `requires`: the reverse-step layout, the modulus bound, both lookup-table laws and
 both vent laws. -/
@@ -463,29 +463,29 @@ theorem tables_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrE
     obtain ⟨hlt, heq⟩ := htab addr ha
     let ca := c.withVar "addr" (addr : ℂ)
     have hva := bind_values c v hv "addr" addr
-    have lv (fl : Nat) (s : String) (n : Nat) (hs : bindValues v "addr" addr s = n) :
+    have lv (fl : Nat) (s : String) (n : Nat) (hs : Symbolic.Env.update v "addr" addr s = n) :
         SExpr.evalF gDefs fl ca (.var s) = (n : ℂ) :=
       valN_var gDefs fl ca s n ((hva s).trans (by rw [hs]))
     have hw (fl : Nat) : SExpr.evalF gDefs fl ca (.mul (.lit 2) (.var "w3")) =
         ((2 * v "w3" : Nat) : ℂ) :=
-      evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lv fl "w3" _ (by simp [bindValues]))
+      evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lv fl "w3" _ (by simp [Symbolic.Env.update]))
     have hW (fl : Nat) : SExpr.evalF gDefs fl ca (.add (.var "ell") (.lit 1)) =
         ((v "ell" + 1 : Nat) : ℂ) :=
-      evalF_add_nat _ _ _ _ _ _ _ (lv fl "ell" _ (by simp [bindValues])) (evalF_lit_any _ _ _ 1)
+      evalF_add_nat _ _ _ _ _ _ _ (lv fl "ell" _ (by simp [Symbolic.Env.update])) (evalF_lit_any _ _ _ 1)
     have hl1 := AnfFold.lookupVal_value_at (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1)
       (v "tOff") addr (F + 1) ca ht _ _ _ _ hw hW
-      (fun fl ↦ lv fl "tOff" _ (by simp [bindValues]))
-      (fun fl ↦ lv fl "addr" _ (by simp [bindValues]))
+      (fun fl ↦ lv fl "tOff" _ (by simp [Symbolic.Env.update]))
+      (fun fl ↦ lv fl "addr" _ (by simp [Symbolic.Env.update]))
     have hl2 := AnfFold.lookupVal_value_at (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1)
       (v "tOff" + 2 ^ (2 * v "w3")) addr (F + 1) ca ht _ _ _ _ hw hW
-      (fun fl ↦ evalF_add_nat _ _ _ _ _ _ _ (lv fl "tOff" _ (by simp [bindValues]))
+      (fun fl ↦ evalF_add_nat _ _ _ _ _ _ _ (lv fl "tOff" _ (by simp [Symbolic.Env.update]))
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (hw fl)))
-      (fun fl ↦ lv fl "addr" _ (by simp [bindValues]))
+      (fun fl ↦ lv fl "addr" _ (by simp [Symbolic.Env.update]))
     have hfuel : F + 1 + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 2 =
         rowFuel F v := by
       unfold rowFuel; omega
     rw [hfuel] at hl1 hl2
-    have hmv := lv (rowFuel F v) "modulus" (v "modulus") (by simp [bindValues])
+    have hmv := lv (rowFuel F v) "modulus" (v "modulus") (by simp [Symbolic.Env.update])
     have h2lt : table2 v aenv addr < v "modulus" :=
       lt_of_holds _ _ _ _ _ _ _ hl2 hmv hlt
   · exact h2lt
@@ -517,30 +517,30 @@ theorem out_values (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     valN_var gDefs fl _ s n ((hw s).trans (by rw [hs]))
   have hW3 (fl : Nat) : SExpr.evalF gDefs fl (famCtx c p) (.mul (.lit 2) (.var "w3")) =
       ((2 * v "w3" : Nat) : ℂ) :=
-    evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lv fl "w3" _ (by simp [famVals, bindValues]))
+    evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lv fl "w3" _ (by simp [famVals, Symbolic.Env.update]))
   have hE1 (fl : Nat) : SExpr.evalF gDefs fl (famCtx c p) (.add (.var "ell") (.lit 1)) =
       ((v "ell" + 1 : Nat) : ℂ) :=
-    evalF_add_nat _ _ _ _ _ _ _ (lv fl "ell" _ (by simp [famVals, bindValues])) (evalF_lit_any _ _ _ 1)
+    evalF_add_nat _ _ _ _ _ _ _ (lv fl "ell" _ (by simp [famVals, Symbolic.Env.update])) (evalF_lit_any _ _ _ 1)
   have hA (fl : Nat) : SExpr.evalF gDefs fl (famCtx c p)
       ((SExpr.var "y").add (pw3.mul (.var "x"))) = ((p.2.2.1 + 2 ^ v "w3" * p.2.1 : Nat) : ℂ) :=
-    evalF_add_nat _ _ _ _ _ _ _ (lv fl "y" _ (by simp [famVals, bindValues]))
+    evalF_add_nat _ _ _ _ _ _ _ (lv fl "y" _ (by simp [famVals, Symbolic.Env.update]))
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-        (lv fl "w3" _ (by simp [famVals, bindValues])))
-        (lv fl "x" _ (by simp [famVals, bindValues])))
+        (lv fl "w3" _ (by simp [famVals, Symbolic.Env.update])))
+        (lv fl "x" _ (by simp [famVals, Symbolic.Env.update])))
   have hl := AnfFold.lookupVal_value_at (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1)
     (v "tOff") (p.2.2.1 + 2 ^ v "w3" * p.2.1) F (famCtx c p) ht _ _ _ _ hW3 hE1
-    (fun fl ↦ lv fl "tOff" _ (by simp [famVals, bindValues])) hA
+    (fun fl ↦ lv fl "tOff" _ (by simp [famVals, Symbolic.Env.update])) hA
   have hsw : SExpr.evalF gDefs (F + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
       (2 ^ (2 * v "w3")) + 2) (famCtx c p) sumWord = (sw : ℂ) :=
     valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
-      (lv _ "acc" _ (by simp [famVals, bindValues])) hl)
+      (lv _ "acc" _ (by simp [famVals, Symbolic.Env.update])) hl)
       (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (hE1 _)) (Nat.two_pow_pos _)
   obtain ⟨J, hJ⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : v "ell" ≠ 0)
   constructor
   · have he := ModAddBackRow.gModAddBackVal_value (F + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
       (2 ^ (2 * v "w3")) + 1) (famCtx c p) (.var "ell") (.var "modulus") sumWord J
-      (v "modulus") sw (lv _ "ell" _ (by simp [famVals, bindValues, hJ]))
-      (lv _ "modulus" _ (by simp [famVals, bindValues])) hsw
+      (v "modulus") sw (lv _ "ell" _ (by simp [famVals, Symbolic.Env.update, hJ]))
+      (lv _ "modulus" _ (by simp [famVals, Symbolic.Env.update])) hsw
     rw [show rowFuel F v = F + AnfFold.anfFuel (2 * v "w3") (v "ell" + 1)
       (2 ^ (2 * v "w3")) + 1 + 2 by unfold rowFuel; omega]
     simpa only [outE, ModAddBackRow.modAddBackValNat, HoareModAddBackChain.result,
@@ -548,8 +548,8 @@ theorem out_values (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
       hJ, Nat.succ_eq_add_one, ite_mul, one_mul, zero_mul] using he
   · have hb := bit_value_gen gDefs SubmaskPP.g_bit_lookup_at (F + AnfFold.anfFuel (2 * v "w3")
       (v "ell" + 1) (2 ^ (2 * v "w3")) + 2) (famCtx c p) sumWord (.var "ell") sw (v "ell") hsw
-      (lv _ "ell" _ (by simp [famVals, bindValues]))
-    have hm := lv (rowFuel F v) "m" (v "m") (by simp [famVals, bindValues])
+      (lv _ "ell" _ (by simp [famVals, Symbolic.Env.update]))
+    have hm := lv (rowFuel F v) "m" (v "m") (by simp [famVals, Symbolic.Env.update])
     unfold phaseE
     rw [evalF_pow_any, evalF_neg_any, evalF_lit_any, show rowFuel F v = F + AnfFold.anfFuel
       (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 2 + 1 by unfold rowFuel; omega,
@@ -559,7 +559,7 @@ theorem out_values (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
 theorem outLabel_vals (v : String → Nat) (p : Member) (o : Nat) :
     outLabel (famVals v p) (famVals v p "m") (famVals v p "z") (famVals v p "x")
       (famVals v p "y") o = outLabel v (v "m") p.1 p.2.1 p.2.2.1 o := by
-  simp only [outLabel, famVals, bindValues, bandWidth, flag, String.reduceEq, if_false,
+  simp only [outLabel, famVals, Symbolic.Env.update, bandWidth, flag, String.reduceEq, if_false,
     if_true, ite_false, ite_true]
 
 /-- A member's subtraction word: the accumulator plus the first lookup word. -/
@@ -618,12 +618,12 @@ theorem fam_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
   have h2 (z x : Nat) := bind_values _ _ (h1 z) "x" x
   have h3 (z x y : Nat) := bind_values _ _ (h2 z x) "y" y
   have e1 (z : Nat) : toN (SExpr.evalF gDefs F (c.withVar "z" (z : ℂ)) pw3) = 2 ^ v "w3" := by
-    simpa [bindValues] using pw _ _ (h1 z) "w3"
+    simpa [Symbolic.Env.update] using pw _ _ (h1 z) "w3"
   have e2 (z x : Nat) : toN (SExpr.evalF gDefs F ((c.withVar "z" (z : ℂ)).withVar "x" (x : ℂ))
-      pw3) = 2 ^ v "w3" := by simpa [bindValues] using pw _ _ (h2 z x) "w3"
+      pw3) = 2 ^ v "w3" := by simpa [Symbolic.Env.update] using pw _ _ (h2 z x) "w3"
   have e3 (z x y : Nat) : toN (SExpr.evalF gDefs F (((c.withVar "z" (z : ℂ)).withVar "x"
       (x : ℂ)).withVar "y" (y : ℂ)) (.var "modulus")) = v "modulus" := by
-    simpa [bindValues] using valN_toN (valN_var gDefs F _ _ _ (h3 z x y "modulus"))
+    simpa [Symbolic.Env.update] using valN_toN (valN_var gDefs F _ _ _ (h3 z x y "modulus"))
   simp only [famKet, Ket.wires, List.mem_flatMap, List.bind_eq_flatMap, List.pure_def,
     List.mem_singleton, List.mem_range, pw c v hv "dim"]
   constructor
@@ -647,7 +647,7 @@ theorem in_names (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupV
   refine ⟨(0, 0, 0, 0), by simp [famIdx, hpos], ?_⟩
   have hw := fam_values c v hv (0, 0, 0, 0)
   have hs : spectBand.wires gDefs F (famCtx c (0, 0, 0, 0)) = strideWires 0 1 (v "dim") := by
-    simpa [famVals, bindValues] using range_wires F _ _ hw _ _ 0 _ (evalF_lit_any _ _ _ 0)
+    simpa [famVals, Symbolic.Env.update] using range_wires F _ _ hw _ _ 0 _ (evalF_lit_any _ _ _ 0)
       (valN_var _ _ _ _ _ (hw "dim"))
   simp only [Ket.wires, inWriter, Writer.wires, List.mem_append]
   iterate 10 left
@@ -678,7 +678,7 @@ theorem member_bands (F : Nat) (c : Ctx) (v : String → Nat)
   have lit (n : Nat) := evalF_lit_any gDefs F cc n
   have e (s : String) (hs : s ∉ ["z", "x", "y", "acc"]) : famVals v p s = v s := by
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hs
-    simp [famVals, bindValues, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2]
+    simp [famVals, Symbolic.Env.update, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2]
   have ebw : bandWidth (famVals v p) = bandWidth v := by
     simp only [bandWidth, e "w3" (by decide), e "ell" (by decide)]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -1499,7 +1499,7 @@ open HoareUnloop3StepLowering
 open HoareTailRow (fit_app)
 open HoareModAddBackChain (wrap result)
 open ReadoutGraphSupport (Meets)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open scoped BigOperators ComplexOrder
 
 /-! ### The coherent row -/
@@ -1655,7 +1655,7 @@ theorem draft_blockAt (F Fc : Nat) (cc : Ctx) (v : String → Nat) (aenv : ArrEn
 
 /-- The saved-reading binder only rebinds `m`; the step command reads no `m`. -/
 theorem strictStep_m (v : String → Nat) (j : Nat) (aenv : ArrEnv) (tb : Nat → Nat) :
-    strictStep (bindValues v "m" j) aenv tb = strictStep v aenv tb := rfl
+    strictStep (Symbolic.Env.update v "m" j) aenv tb = strictStep v aenv tb := rfl
 
 /-- The parsed callee rows the step consumes, at one binding of the row's values. -/
 structure StepCallees (Fc : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) where
@@ -1694,7 +1694,7 @@ theorem draft_block (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEn
     (tb : Nat → Nat) (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))
     (htR : ∀ n, cRow.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hbR : ∀ n, cRow.lookupArr "Tbar" n = (tb n : ℂ)) (c : Ctx)
-    (K : ∀ j < 2, StepCallees Fc c (bindValues v "m" j) aenv tb) :
+    (K : ∀ j < 2, StepCallees Fc c (Symbolic.Env.update v "m" j) aenv tb) :
     Block ResourceProof.gU3SReq gDefs (rowFuel F v) cRow (v "dim") (strictStep v aenv tb) := by
   unfold Block
   rw [draft_binders]
@@ -1703,8 +1703,8 @@ theorem draft_block (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEn
   have hj2 : j < 2 := by simpa using hj
   have hv' := HoareLoop4LawNumeric.bind_values cRow v hvR "m" j
   have k := K j hj2
-  exact draft_blockAt F Fc _ (bindValues v "m" j) aenv tb (fun s ↦ hv' s) htR hbR
-    (by simp [bindValues]; omega) hr c k.hv k.ht k.lookupRow k.subRow k.cAB k.hcAB k.hrAB
+  exact draft_blockAt F Fc _ (Symbolic.Env.update v "m" j) aenv tb (fun s ↦ hv' s) htR hbR
+    (by simp [Symbolic.Env.update]; omega) hr c k.hv k.ht k.lookupRow k.subRow k.cAB k.hcAB k.hrAB
     k.callees k.lookupRow2 k.cmpRow k.mxRow2 k.htb k.copyRows
 
 #verify_clean outLabel_band
@@ -1730,7 +1730,6 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gU3SReq)
 open HoareUnloop3StepLowering
-open HoareLoop4LawNumeric (bindValues)
 
 /-! ### The row at the parsed call's lowered command -/
 
@@ -1758,7 +1757,7 @@ theorem source_row (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv
     (tb : Nat → Nat) (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))
     (htR : ∀ n, cRow.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hbR : ∀ n, cRow.lookupArr "Tbar" n = (tb n : ℂ)) (c : Ctx)
-    (K : ∀ j < 2, StepCallees Fc c (bindValues v "m" j) aenv tb) :
+    (K : ∀ j < 2, StepCallees Fc c (Symbolic.Env.update v "m" j) aenv tb) :
     SourceRow gU3SReq gDefs (rowFuel F v) cRow (v "dim") (command v aenv tb) :=
   (sourceRow_none _ _ _ _ _ _ rfl).mpr
     (block_of_eval_eq (fun ρ ↦ (command_eval v aenv tb ρ).symm)
@@ -1784,7 +1783,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gU3SReq)
 open HoareUnloop3StepLowering
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 
 /-! ### Every callee row of the step, from its proved parsed row -/
 
@@ -1797,13 +1796,13 @@ def calleeCtx (c : Ctx) (v : String → Nat) : Ctx :=
 def addbackCtx (c : Ctx) (v : String → Nat) (j : Nat) : Ctx :=
   { c.withVar "m" (j : ℂ) with
     vars := (["base", "bits", "p", "cb", "rOff"].map
-      (fun n ↦ (n, (addbackValues (bindValues v "m" j) n : ℂ)))) ++
+      (fun n ↦ (n, (addbackValues (Symbolic.Env.update v "m" j) n : ℂ)))) ++
         (c.withVar "m" (j : ℂ)).vars,
-    rbase := 3 * (bindValues v "m" j "ell" + 2) }
+    rbase := 3 * (Symbolic.Env.update v "m" j "ell" + 2) }
 
 theorem addback_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (j : Nat) :
-    ∀ n, (addbackCtx c v j).lookupVar n = (addbackValues (bindValues v "m" j) n : ℂ) := by
+    ∀ n, (addbackCtx c v j).lookupVar n = (addbackValues (Symbolic.Env.update v "m" j) n : ℂ) := by
   intro n
   by_cases h0 : n = "base"
   · subst n; simp [addbackCtx, Ctx.lookupVar]
@@ -1827,11 +1826,11 @@ noncomputable def callees_at (Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv 
     (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))
     (htR : ∀ n, cRow.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hbR : ∀ n, cRow.lookupArr "Tbar" n = (tb n : ℂ)) (j : Nat) :
-    StepCallees Fc (calleeCtx cRow v) (bindValues v "m" j) aenv tb := by
-  set w := bindValues v "m" j with hw
+    StepCallees Fc (calleeCtx cRow v) (Symbolic.Env.update v "m" j) aenv tb := by
+  set w := Symbolic.Env.update v "m" j with hw
   set c := calleeCtx cRow v with hc
   have hv : HoareModAddSubCoherent.Values c (w "dim") (w "helpBase") (w "ell") (release w) := by
-    constructor <;> simp [hc, hw, calleeCtx, Ctx.lookupVar, bindValues, release]
+    constructor <;> simp [hc, hw, calleeCtx, Ctx.lookupVar, Symbolic.Env.update, release]
   have ht : ∀ k, c.lookupArr "Tanf" k = (arrAt aenv "Tanf" k : ℂ) := fun k ↦ htR k
   exact
     { hv := hv

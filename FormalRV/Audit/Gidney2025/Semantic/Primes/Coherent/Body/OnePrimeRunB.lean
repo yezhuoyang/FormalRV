@@ -29,7 +29,6 @@ open HoareLoop4StepCells (zr)
 open HoareLoop4StepCoherent (lab0 onRail)
 open HoareLoop4Admission (stepSize)
 open HoareLoop4LoopLabels (accumulator)
-open HoareLoop4LawNumeric (bindValues)
 
 /-- the accumulator word after the fourth loop -/
 noncomputable def A4 (TB : Tables) (v : String → Nat) (r a : Nat) : Nat :=

@@ -39,7 +39,7 @@ open HoareLoop4StepContract (contribution)
 open HoareLoop4LoopLabels (accumulator)
 open HoareLoop1Contract (ampCtx ampCtx_values)
 open HoareAddNoCarryCoherent (recs mem_recs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open ReadoutGraphSupport (Meets supported_of_satCells satCells_of_marginal meets_invariant
   marginal_stage evalLin)
 open HoareLoop1CopyCells (wordCells)
@@ -700,8 +700,8 @@ theorem loop_block (F : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv) (
   have hv' := bind_values cRow v hv "i" i
   have hP : i < v "P" := by
     rwa [valN_toN (valN_var _ _ _ _ _ (hv "P"))] at hi
-  exact loop_blockAt F _ (bindValues v "i" i) aenv tb (fun s ↦ hv' s) ht hb T hT hr
-    (by simpa [bindValues] using hP)
+  exact loop_blockAt F _ (Symbolic.Env.update v "i" i) aenv tb (fun s ↦ hv' s) ht hb T hT hr
+    (by simpa [Symbolic.Env.update] using hP)
 
 /-- The framed `gLoop4` source row at the lowered loop, from the framed step row at
 every trip; no callee premise. -/

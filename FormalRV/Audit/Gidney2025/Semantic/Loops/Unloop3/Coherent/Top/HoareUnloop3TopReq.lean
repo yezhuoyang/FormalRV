@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs pAt_app_value)
 open HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
 open HoareDlogTables (Tables)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfCells (StepReq withK2 k2_values blockBody withK2_ne)
 open HoareUnloop3RoundCells (Geometry)
@@ -144,22 +144,22 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
       have hp2' : SExpr.evalF l3Defs fl ((c.withVar "u2" (u2 : ℂ)).withVar "k" (k : ℂ)) pow2wE =
           ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
         valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
-          (valN_var _ _ _ _ _ (by simpa [withU2, bindValues] using hk1 "w3")))
+          (valN_var _ _ _ _ _ (by simpa [withU2, Symbolic.Env.update] using hk1 "w3")))
       have h1 := erv k hk
       rw [allLt_iff_de _ _ _ _ _ _ _ hp2'] at h1
       have h2 := h1 addr ha
       have hk2 := bind_values _ _ hk1 "addr" addr
       have hf : fl = (F + 2 * v "W3b" + 3) +
-          AnfFold.anfFuel (2 * bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "w3")
-            (bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "ell" + 1)
-            (2 ^ (2 * bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "w3")) + 9 := by
-        simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, bindValues, withU2]; simp; omega
+          AnfFold.anfFuel (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "w3")
+            (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "ell" + 1)
+            (2 ^ (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "w3")) + 9 := by
+        simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update, withU2]; simp; omega
       rw [hf] at h2
-      have r := roundVal_read _ _ (bindValues (bindValues (withU2 v u2) "k" k) "addr" addr) tanf
+      have r := roundVal_read _ _ (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr) tanf
         hk2 (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hTa
-        (by simp only [bindValues, withU2]; simp; omega)
-        (by simpa [bindValues] using hj) h2
-      simp only [tAk, tBk, bindValues, withU2] at r
+        (by simp only [Symbolic.Env.update, withU2]; simp; omega)
+        (by simpa [Symbolic.Env.update] using hj) h2
+      simp only [tAk, tBk, Symbolic.Env.update, withU2] at r
       simpa using r
     have hN : RoundNum T (trip v u2) tanf tb := by
       refine ⟨g, hmodp, hple, hpt, hferm, hell, hmod, fun k2 hk2 ↦ ?_, fun k hk addr ha ↦ ?_,
@@ -215,7 +215,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
           simp only [lvArgs, List.map_cons, List.map_nil, evalF_lit_any]
           rw [evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (va _ "w3"),
             evalF_add_nat _ _ _ _ _ _ _ (va _ "ell") (evalF_lit_any _ _ _ 1), va _ "ventC", va _ "addr"]
-          simp [bindValues]),
+          simp [Symbolic.Env.update]),
         show fl - 1 + 1 = (F + 2 * v "W3b" + 3 + 7) + K + 2 by omega]
       have hta : ∀ n, ca.lookupArr "Tanf" n = (tanf n : ℂ) := fun n ↦ by
         simpa [ca, Ctx.withVar, Ctx.lookupArr] using ht n
@@ -224,8 +224,8 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
         ((T.gr (v "i") ^ addr % T.pr (v "i") : Nat) : ℂ) := by
       rw [evalF_l3n _ _ _ (by simp [SExpr.appsOf, l3Names]), show fl = (fl - 4) + 4 by omega]
       exact HoareLoop3Values.lookup3c_app_value _ ca _ _ (v "i") addr
-        (valN_var _ _ _ _ _ (by rw [hva "i"]; simp [bindValues]))
-        (valN_var _ _ _ _ _ (by rw [hva "addr"]; simp [bindValues])) T hTa (by omega)
+        (valN_var _ _ _ _ _ (by rw [hva "i"]; simp [Symbolic.Env.update]))
+        (valN_var _ _ _ _ _ (by rw [hva "addr"]; simp [Symbolic.Env.update])) T hTa (by omega)
     exact eq_of_holds _ _ _ _ _ _ _ hLV hC hA
   -- the closing vent's ANF law
   have ventBar : ∀ b < v "ell" + 1, ∀ lo < 2 ^ v "w3", ∀ hi < 2 ^ v "w3",
@@ -245,7 +245,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     have hvh := bind_values _ _ hvl "mH" hi
     set cc := ((c.withVar "b" (b : ℂ)).withVar "mL" (lo : ℂ)).withVar "mH" (hi : ℂ)
     have lv (s : String) (n : Nat)
-        (hs : bindValues (bindValues (bindValues v "b" b) "mL" lo) "mH" hi s = n) (f : Nat) :
+        (hs : Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update v "b" b) "mL" lo) "mH" hi s = n) (f : Nat) :
         SExpr.evalF gDefs f cc (.var s) = (n : ℂ) := valN_var gDefs f cc s n ((hvh s).trans
           (by rw [hs]))
     have htc : ∀ n, cc.lookupArr "Tanf" n = (tanf n : ℂ) := fun n ↦ by
@@ -257,9 +257,9 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     rw [show fl = (fl - 1) + 1 by omega] at h3'
     exact (vent_atom_iff (fl - 1) cc (v "w3") (v "ventC") b lo hi tanf tb htc hbc
       (.var "ventC") (.var "b") (.var "mL") (.var "mH") (.var "w3")
-      (lv "ventC" _ (by simp [bindValues]) _) (lv "w3" _ (by simp [bindValues]) _)
-      (lv "b" _ (by simp [bindValues]) _) (lv "mL" _ (by simp [bindValues]) _)
-      (lv "mH" _ (by simp [bindValues]) _)).mp h3'
+      (lv "ventC" _ (by simp [Symbolic.Env.update]) _) (lv "w3" _ (by simp [Symbolic.Env.update]) _)
+      (lv "b" _ (by simp [Symbolic.Env.update]) _) (lv "mL" _ (by simp [Symbolic.Env.update]) _)
+      (lv "mH" _ (by simp [Symbolic.Env.update]) _)).mp h3'
   exact ⟨lay, ⟨hW3a, hmodp, hple, hpt, hferm, hell, htopN, trips⟩, ventVal, ventBar⟩
 
 #verify_clean top_num

@@ -25,7 +25,6 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues)
 
 /-! ### Each call's fuel beyond its own `F` -/
 
@@ -67,12 +66,12 @@ theorem fuel6 :
   omega
 
 theorem fuel3 (k : Nat) :
-    HoareLoop3Coherent.rowFuel (unitFuel F v - o3 v) (bindValues (w3v TB v) "rec" k) =
+    HoareLoop3Coherent.rowFuel (unitFuel F v - o3 v) (Symbolic.Env.update (w3v TB v) "rec" k) =
       unitFuel F v := by
-  have e1 : bindValues (w3v TB v) "rec" k "W3a" = v "W3a" := rfl
-  have e2 : bindValues (w3v TB v) "rec" k "W3b" = v "W3b" := rfl
-  have e3 : bindValues (w3v TB v) "rec" k "w3" = v "w3" := rfl
-  have e4 : bindValues (w3v TB v) "rec" k "ell" = v "ell" := rfl
+  have e1 : Symbolic.Env.update (w3v TB v) "rec" k "W3a" = v "W3a" := rfl
+  have e2 : Symbolic.Env.update (w3v TB v) "rec" k "W3b" = v "W3b" := rfl
+  have e3 : Symbolic.Env.update (w3v TB v) "rec" k "w3" = v "w3" := rfl
+  have e4 : Symbolic.Env.update (w3v TB v) "rec" k "ell" = v "ell" := rfl
   unfold HoareLoop3Coherent.rowFuel HoareLoop3TableAgreement.fuel
   rw [e1, e2, e3, e4]
   unfold unitFuel opFuel ovh o3
@@ -87,12 +86,12 @@ theorem fuel4 : HoareLoop4StepCells.fuel (unitFuel F v - o4 v) (w4v v) = unitFue
   omega
 
 theorem fuel5 (m : Nat) :
-    HoareUnloop3Coherent.tpFuel (unitFuel F v - o5 v) (bindValues (w5v TB v) "rec" m) =
+    HoareUnloop3Coherent.tpFuel (unitFuel F v - o5 v) (Symbolic.Env.update (w5v TB v) "rec" m) =
       unitFuel F v := by
-  have e1 : bindValues (w5v TB v) "rec" m "W3a" = v "W3a" := rfl
-  have e2 : bindValues (w5v TB v) "rec" m "W3b" = v "W3b" := rfl
-  have e3 : bindValues (w5v TB v) "rec" m "w3" = v "w3" := rfl
-  have e4 : bindValues (w5v TB v) "rec" m "ell" = v "ell" := rfl
+  have e1 : Symbolic.Env.update (w5v TB v) "rec" m "W3a" = v "W3a" := rfl
+  have e2 : Symbolic.Env.update (w5v TB v) "rec" m "W3b" = v "W3b" := rfl
+  have e3 : Symbolic.Env.update (w5v TB v) "rec" m "w3" = v "w3" := rfl
+  have e4 : Symbolic.Env.update (w5v TB v) "rec" m "ell" = v "ell" := rfl
   unfold HoareUnloop3Coherent.tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
     FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
   rw [e1, e2, e3, e4]

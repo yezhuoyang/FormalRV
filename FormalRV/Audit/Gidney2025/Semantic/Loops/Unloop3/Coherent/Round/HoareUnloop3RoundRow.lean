@@ -30,7 +30,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open HoareDlogTables (Tables)
 open HoareUnloop3StepCells (bandWidth)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareUnloop3RoundLowering (halfBValues ventValues ventBase)
 
@@ -208,7 +208,7 @@ theorem rd_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
   unfold Block
   rw [rd_binders]
   intro i _ rec _ g hr
-  exact rd_blockAt F _ (bindValues (bindValues v "i" i) "rec" rec) aenv tb
+  exact rd_blockAt F _ (Symbolic.Env.update (Symbolic.Env.update v "i" i) "rec" rec) aenv tb
     (fun s ↦ bind_values _ _ (bind_values c v hv "i" i) "rec" rec s) ht hb T (by exact hT)
     (hS _) hr
 

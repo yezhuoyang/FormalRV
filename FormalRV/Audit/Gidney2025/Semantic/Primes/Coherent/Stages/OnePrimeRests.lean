@@ -53,7 +53,7 @@ theorem tpOutW_names (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT : T
   have e (s : String) (h1 : s ≠ "z") (h2 : s ≠ "dlog") := valsR_ne v p s h1 h2
   have eTW : topW (valsR v p) = topW v := by
     simp [topW, HoareUnloop3Coherent.allW, HoareUnloop3StepCells.relW,
-      HoareUnloop3StepCells.bandWidth, valsR, HoareLoop4LawNumeric.bindValues]
+      HoareUnloop3StepCells.bandWidth, valsR, Symbolic.Env.update]
   simp only [tpOutW, Writer.wires, bl, bhi, brec, recWires0_vals, eTW,
     e "cb" (by decide) (by decide), e "dim" (by decide) (by decide), List.mem_append]
   rcases hq with h | h | h

@@ -29,7 +29,7 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (pAt_app_value)
 open HoareDlogTables (Tables)
 open HoareUnloop3StepCells (bandWidth)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 
 /-- The rounds row's evaluation fuel. -/
 def rsFuel (F : Nat) (v : String → Nat) : Nat :=
@@ -159,7 +159,7 @@ theorem rs_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
   unfold Block
   rw [rs_binders]
   intro i _ rec _ g hr
-  exact rs_blockAt F _ (bindValues (bindValues v "i" i) "rec" rec) aenv tb
+  exact rs_blockAt F _ (Symbolic.Env.update (Symbolic.Env.update v "i" i) "rec" rec) aenv tb
     (fun s ↦ bind_values _ _ (bind_values c v hv "i" i) "rec" rec s) ht hb T (by exact hTa) hS hr
 
 /-- The coherent `gUnloop3Rounds` source row at the lowered loop, from the round's

@@ -30,7 +30,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3StepCells (bandWidth widthE lkE ellE relE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3HalfLowering (trip)
@@ -313,7 +313,7 @@ def hbmCtx (c : Ctx) (p : Nat × Nat × Nat × Nat) : Ctx :=
     (p.2.2.2 : ℂ)
 
 def hbmVals (v : String → Nat) (p : Nat × Nat × Nat × Nat) : String → Nat :=
-  bindValues (bindValues (bindValues (bindValues v "z" p.1) "x" p.2.1) "r" p.2.2.1) "a" p.2.2.2
+  Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update v "z" p.1) "x" p.2.1) "r" p.2.2.1) "a" p.2.2.2
 
 theorem hbm_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (p : Nat × Nat × Nat × Nat) : ∀ s, (hbmCtx c p).lookupVar s = (hbmVals v p s : ℂ) :=
@@ -333,14 +333,14 @@ theorem hb_vector (fl : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
   simp only [hbIdxS, Finset.sum_product]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-    (valN_var _ _ _ _ _ (by simpa [bindValues] using h1 z "w3")))]
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h1 z "w3")))]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "W3b"))
-      (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "w3"))))]
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "W3b"))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "w3"))))]
   refine Finset.sum_congr rfl (fun r _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _
-    (valN_var _ _ _ _ _ (by simpa [bindValues] using h3 z x r "modulus"))]
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h3 z x r "modulus"))]
   refine Finset.sum_congr rfl (fun a ha ↦ ?_)
   exact hbody (z, x, r, a) (by simp_all [hbIdxS])
 
@@ -360,20 +360,20 @@ theorem hb_amp (fl : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVa
             (valN_pow _ _ _ _ _ 2 _ (lit 2) (evalF_mul_nat _ _ _ _ _ _ _ (vv "W3b") (vv "w3")))
             (vv "a"))))))
   rw [evalF_amp, hi, toN_natCast]
-  simp [hbEnc, hbmVals, bindValues, hbmCtx, lookupAmp_withVar]
+  simp [hbEnc, hbmVals, Symbolic.Env.update, hbmCtx, lookupAmp_withVar]
 
 section valsB
 variable (v : String → Nat) (p : Nat × Nat × Nat × Nat)
-theorem hbv_z : hbmVals v p "z" = p.1 := by simp [hbmVals, bindValues]
-theorem hbv_x : hbmVals v p "x" = p.2.1 := by simp [hbmVals, bindValues]
-theorem hbv_r : hbmVals v p "r" = p.2.2.1 := by simp [hbmVals, bindValues]
-theorem hbv_a : hbmVals v p "a" = p.2.2.2 := by simp [hbmVals, bindValues]
+theorem hbv_z : hbmVals v p "z" = p.1 := by simp [hbmVals, Symbolic.Env.update]
+theorem hbv_x : hbmVals v p "x" = p.2.1 := by simp [hbmVals, Symbolic.Env.update]
+theorem hbv_r : hbmVals v p "r" = p.2.2.1 := by simp [hbmVals, Symbolic.Env.update]
+theorem hbv_a : hbmVals v p "a" = p.2.2.2 := by simp [hbmVals, Symbolic.Env.update]
 theorem hbv_ne (s : String) (h1 : s ≠ "z") (h2 : s ≠ "x") (h3 : s ≠ "r") (h4 : s ≠ "a") :
-    hbmVals v p s = v s := by simp [hbmVals, bindValues, h1, h2, h3, h4]
+    hbmVals v p s = v s := by simp [hbmVals, Symbolic.Env.update, h1, h2, h3, h4]
 theorem hLabB_hm : hLabB (hbmVals v p) = hLabB v := by
-  funext ms z x r a; simp [hLabB, hbmVals, bindValues, slotB0, hEnd, dlogLo, flag, bandWidth]
+  funext ms z x r a; simp [hLabB, hbmVals, Symbolic.Env.update, slotB0, hEnd, dlogLo, flag, bandWidth]
 theorem hInLabB_hm : hInLabB (hbmVals v p) = hInLabB v := by
-  funext ms z x r a; simp [hInLabB, hbmVals, bindValues, slotB0, hEnd, dlogLo, flag, bandWidth]
+  funext ms z x r a; simp [hInLabB, hbmVals, Symbolic.Env.update, slotB0, hEnd, dlogLo, flag, bandWidth]
 end valsB
 
 theorem saved_wires (fl : Nat) (cc : Ctx) (w : String → Nat)
@@ -506,11 +506,11 @@ theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     set ck := (hbmCtx c p).withVar "k2" (k : ℂ) with hck
     have hvk := bind_values _ _ (hbm_values c v hv p) "k2" k
     have vk (f : Nat) : SExpr.evalF l3Defs f ck (.var "k2") = (k : ℂ) :=
-      valN_var _ _ _ _ _ (by simpa [bindValues] using hvk "k2")
+      valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hvk "k2")
     have vs (f : Nat) (s : String) (hs : s ≠ "z" ∧ s ≠ "x" ∧ s ≠ "r" ∧ s ≠ "a" ∧ s ≠ "k2") :
         SExpr.evalF l3Defs f ck (.var s) = (v s : ℂ) :=
       valN_var _ _ _ _ _ ((hvk s).trans (by
-        simp [bindValues, hs.2.2.2.2, hbv_ne v p s hs.1 hs.2.1 hs.2.2.1 hs.2.2.2.1]))
+        simp [Symbolic.Env.update, hs.2.2.2.2, hbv_ne v p s hs.1 hs.2.1 hs.2.2.1 hs.2.2.2.1]))
     have hfb : fl = (fl - 1) + 1 := by unfold roundFuel HoareUnloop3StepCells.rowFuel at hfl; omega
     have hbitm : SExpr.evalF l3Defs fl ck (.app "bit" [.var "ms", kS]) =
         ((bitN (v "ms") (v "W3b" - 1 - k) : Nat) : ℂ) := by
@@ -526,15 +526,15 @@ theorem hb_sign_value (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
       rw [hfw]
       apply u3Wrap_value v tanf p.2.2.2 p.2.1 p.2.2.1 _ (by omega) k hk ck _ (fun j ↦ ht j)
       set g := accFuel v (F + 6 + 2 * (v "W3b" - k)) k + 2
-      have vm (s : String) (n : Nat) (hs : bindValues (hbmVals v p) "k2" k s = n) :
+      have vm (s : String) (n : Nat) (hs : Symbolic.Env.update (hbmVals v p) "k2" k s = n) :
           SExpr.evalF l3Defs g ck (.var s) = (n : ℂ) :=
         valN_var _ _ _ _ _ ((hvk s).trans (by rw [hs]))
       simp only [wrapBE, List.map_cons, List.map_nil, vk, vs _ "w3" (by decide),
         vs _ "ell" (by decide), vs _ "modulus" (by decide), vs _ "W3b" (by decide),
         tBE_value g ck v (fun s hs ↦ vs g s (by
           simp at hs; rcases hs with rfl | rfl | rfl | rfl | rfl <;> decide)) h.j2,
-        vm "a" p.2.2.2 (by simp [bindValues, hbv_a]), vm "x" p.2.1 (by simp [bindValues, hbv_x]),
-        vm "r" p.2.2.1 (by simp [bindValues, hbv_r]), accVals]
+        vm "a" p.2.2.2 (by simp [Symbolic.Env.update, hbv_a]), vm "x" p.2.1 (by simp [Symbolic.Env.update, hbv_x]),
+        vm "r" p.2.2.1 (by simp [Symbolic.Env.update, hbv_r]), accVals]
     exact evalF_mul_nat _ _ _ _ _ _ _ hbitm hwrap
   rw [signBE, evalF_pow_any, evalF_neg_any, evalF_lit_any, hsum, toI_natCast, zpow_natCast,
     ← pow_fold_phi]
@@ -566,15 +566,15 @@ theorem hb_wires_mem (fl : Nat) (c : Ctx) (v : String → Nat)
     (valN_var _ _ _ _ _ (hv "dim"))
   have e1 (z : Nat) := valN_pow l3Defs fl (c.withVar "z" (z : ℂ)) (.lit 2)
     (.var "w3") 2 (v "w3") (evalF_lit_any _ _ _ _)
-    (valN_var _ _ _ _ _ (by simpa [bindValues] using h1 z "w3"))
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h1 z "w3"))
   have e2 (z x : Nat) := valN_pow l3Defs fl ((c.withVar "z" (z : ℂ)).withVar "x"
     (x : ℂ)) (.lit 2) ((SExpr.var "W3b").mul (.var "w3")) 2 (v "W3b" * v "w3")
     (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "W3b"))
-      (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "w3")))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "W3b"))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "w3")))
   have e3 (z x r : Nat) := valN_var l3Defs fl (((c.withVar "z" (z : ℂ)).withVar "x"
     (x : ℂ)).withVar "r" (r : ℂ)) "modulus" (v "modulus")
-    (by simpa [bindValues] using h3 z x r "modulus")
+    (by simpa [Symbolic.Env.update] using h3 z x r "modulus")
   have hcast (n : Nat) : (do let j ← List.range n; pure (j : ℂ) : List ℂ) =
       (List.range n).map (fun j : Nat ↦ (j : ℂ)) := List.flatMap_pure_eq_map _ _
   simp only [hbFam, Ket.wires, hcast, List.flatMap_map, e0, e1, e2, e3, toN_natCast,
@@ -623,13 +623,13 @@ theorem hb_out_rest (fl : Nat) (c : Ctx) (v : String → Nat)
   have hvv (p : Nat × Nat × Nat × Nat) (s : String) (h1 : s ≠ "z") (h2 : s ≠ "x")
       (h3 : s ≠ "r") (h4 : s ≠ "a") := hbv_ne v p s h1 h2 h3 h4
   have ehE (p : Nat × Nat × Nat × Nat) : hEnd (hbmVals v p) = hEnd v := by
-    simp [hEnd, hbmVals, bindValues, bandWidth]
+    simp [hEnd, hbmVals, Symbolic.Env.update, bandWidth]
   have edl (p : Nat × Nat × Nat × Nat) : dlogLo (hbmVals v p) = dlogLo v := by
-    simp [dlogLo, hbmVals, bindValues]
+    simp [dlogLo, hbmVals, Symbolic.Env.update]
   have esl (p : Nat × Nat × Nat × Nat) : slotB0 (hbmVals v p) = slotB0 v := by
-    simp [slotB0, hbmVals, bindValues]
+    simp [slotB0, hbmVals, Symbolic.Env.update]
   have efl (p : Nat × Nat × Nat × Nat) : flag (hbmVals v p) = flag v := by
-    simp [flag, hbmVals, bindValues]
+    simp [flag, hbmVals, Symbolic.Env.update]
   simp only [hbOutW, Writer.wires, List.mem_append]
   constructor
   · intro hn
@@ -706,9 +706,9 @@ theorem hb_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
   intro ms _ g hr
   let cc : Ctx := { c.withVar "ms" (ms : ℂ) with amps := ("α", g) :: (c.withVar "ms"
     (ms : ℂ)).amps }
-  have hvv : ∀ s, cc.lookupVar s = (bindValues v "ms" ms s : ℂ) :=
+  have hvv : ∀ s, cc.lookupVar s = (Symbolic.Env.update v "ms" ms s : ℂ) :=
     fun s ↦ bind_values c v hv "ms" ms s
-  exact hb_blockAt F cc (bindValues v "ms" ms) aenv tb hvv (fun n ↦ ht n) (fun n ↦ hb n) hr
+  exact hb_blockAt F cc (Symbolic.Env.update v "ms" ms) aenv tb hvv (fun n ↦ ht n) (fun n ↦ hb n) hr
 
 /-- The coherent `gUnloop3HalfB` source row at the lowered half, from the proved
 parsed `gUnloop3Step` row at every trip; no premise. -/

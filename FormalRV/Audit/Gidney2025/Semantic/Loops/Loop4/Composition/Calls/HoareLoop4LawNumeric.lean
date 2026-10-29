@@ -22,16 +22,13 @@ open HoareLoop4StepCells (fuel)
 open HoareLoop4TableAtoms
 open HoareDlogTables (Tables)
 
-def bindValues (v : String → Nat) (s : String) (n : Nat) : String → Nat :=
-  fun t ↦ if t = s then n else v t
-
 theorem bind_values (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (s : String) (n : Nat) :
-    ∀ t, (c.withVar s (n : ℂ)).lookupVar t = (bindValues v s n t : ℂ) := by
+    ∀ t, (c.withVar s (n : ℂ)).lookupVar t = (Symbolic.Env.update v s n t : ℂ) := by
   intro t
   by_cases he : t = s
-  · subst t; simp [Ctx.withVar, Ctx.lookupVar, bindValues]
-  · simpa [Ctx.withVar, Ctx.lookupVar, bindValues, he, Ne.symm he] using hv t
+  · subst t; simp [Ctx.withVar, Ctx.lookupVar, Symbolic.Env.update]
+  · simpa [Ctx.withVar, Ctx.lookupVar, Symbolic.Env.update, he, Ne.symm he] using hv t
 
 def offsetExpr (loop : Bool) : SExpr := if loop then
   .add (.var "tOff") (.mul (.mul (.var "j") (.lit 2)) (.pow (.lit 2) (.var "w4")))
@@ -110,7 +107,7 @@ theorem lookup_iff (F : Nat) (c : Ctx) (v : String → Nat)
   have hcv (s : String) (hne : s ≠ "addr") : cc.lookupVar s = (v s : ℂ) := by
     simpa [cc, Ctx.withVar, Ctx.lookupVar, Ne.symm hne] using hv s
   have vo (fl : Nat) : SExpr.evalF gDefs fl cc (offsetExpr loop) = (offset loop v : ℂ) := by
-    have he := offset_value fl cc (bindValues v "addr" addr) (bind_values c v hv _ _) loop
+    have he := offset_value fl cc (Symbolic.Env.update v "addr" addr) (bind_values c v hv _ _) loop
     cases loop <;> exact he
   cases cmp with
   | false =>
@@ -153,14 +150,14 @@ theorem vent_iff (F : Nat) (c : Ctx) (v : String → Nat)
   apply forall_congr'; intro k
   apply forall_congr'; intro hk
   let ck := c.withVar "cube" (k : ℂ)
-  let vk := bindValues v "cube" k
+  let vk := Symbolic.Env.update v "cube" k
   have hvk := bind_values c v hv "cube" k
   rw [allLt_iff _ _ _ _ _ (v "f" + 1)
     (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hvk "f")) (evalF_lit_any _ _ _ _))]
   apply forall_congr'; intro b
   apply forall_congr'; intro hbit
   let cb := ck.withVar "b" (b : ℂ)
-  let vb := bindValues vk "b" b
+  let vb := Symbolic.Env.update vk "b" b
   have hvb := bind_values ck vk hvk "b" b
   have vhalf : SExpr.evalF gDefs (F + 1) cb HoareLoop4TableLaws.halfExpr =
       ((v "w4" / 2 : Nat) : ℂ) := valN_fdiv _ _ _ _ _ _ _
@@ -170,7 +167,7 @@ theorem vent_iff (F : Nat) (c : Ctx) (v : String → Nat)
   apply forall_congr'; intro lo
   apply forall_congr'; intro hlo
   let cl := cb.withVar "mL" (lo : ℂ)
-  let vl := bindValues vb "mL" lo
+  let vl := Symbolic.Env.update vb "mL" lo
   have hvl := bind_values cb vb hvb "mL" lo
   have vrest : SExpr.evalF gDefs (F + 1) cl HoareLoop4TableLaws.restExpr =
       ((v "w4" - v "w4" / 2 : Nat) : ℂ) := valN_sub _ _ _ _ _ _ _
@@ -182,7 +179,7 @@ theorem vent_iff (F : Nat) (c : Ctx) (v : String → Nat)
   apply forall_congr'; intro hi
   apply forall_congr'; intro hhi
   let cc := cl.withVar "mH" (hi : ℂ)
-  let vc := bindValues vl "mH" hi
+  let vc := Symbolic.Env.update vl "mH" hi
   have hvc := bind_values cl vl hvl "mH" hi
   have vo : SExpr.evalF gDefs F cc (offsetExpr loop) = (offset loop v : ℂ) := by
     have he := offset_value F cc vc hvc loop

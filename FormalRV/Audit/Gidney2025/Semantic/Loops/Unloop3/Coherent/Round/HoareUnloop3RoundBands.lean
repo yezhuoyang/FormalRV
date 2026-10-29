@@ -210,16 +210,16 @@ theorem rd_bands :
     have vt (s : String) (hs : s ≠ "t") (fl : Nat) :
         SExpr.evalF l3Defs fl (ck.withVar "t" (t : ℂ)) (.var s) = (w s : ℂ) := by
       apply valN_var
-      simpa [HoareLoop4LawNumeric.bindValues, hs] using hwt s
+      simpa [Symbolic.Env.update, hs] using hwt s
     have hcf : SExpr.evalF l3Defs F (ck.withVar "t" (t : ℂ)) cbFE = ((cbFN w : Nat) : ℂ) := by
       have hw' : ∀ s, (ck.withVar "t" (t : ℂ)).lookupVar s =
-          (HoareLoop4LawNumeric.bindValues w "t" t s : ℂ) := hwt
-      have := cbFE_value F _ (HoareLoop4LawNumeric.bindValues w "t" t) hw'
-        (by simpa [HoareLoop4LawNumeric.bindValues] using ha)
-        (by simpa [HoareLoop4LawNumeric.bindValues, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN,
+          (Symbolic.Env.update w "t" t s : ℂ) := hwt
+      have := cbFE_value F _ (Symbolic.Env.update w "t" t) hw'
+        (by simpa [Symbolic.Env.update] using ha)
+        (by simpa [Symbolic.Env.update, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN,
           bandWidth] using htop)
       rw [this]
-      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, HoareLoop4LawNumeric.bindValues]
+      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, Symbolic.Env.update]
     have hp := l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t") (.var "w3") (.var "W3a")
       (.var "W3b") (.var "ell") (.var "recBase") cbFE t (w "w3") (w "W3a") (w "W3b") (w "ell")
       (w "recBase") (cbFN w)

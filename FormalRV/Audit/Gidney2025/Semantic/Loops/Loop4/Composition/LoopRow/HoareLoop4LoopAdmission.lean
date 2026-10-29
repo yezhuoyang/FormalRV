@@ -54,7 +54,7 @@ theorem step_laws_of_loop (F : Nat) (c : Ctx) (v : String → Nat)
   have hvent := hr.1.2.1 j hW
   have hcmp := hr.1.2.2 j hW
   let cj := c.withVar "j" (j : ℂ)
-  let vj := bindValues v "j" j
+  let vj := Symbolic.Env.update v "j" j
   have hvj := bind_values c v hv "j" j
   have nmain : LookupNumeric T true false vj tanf :=
     (lookup_iff F cj vj hvj true false tanf ht T hT h730 htl).mp hmain
@@ -133,11 +133,11 @@ theorem trunc_pos_of_requires (F : Nat) (c : Ctx) (v : String → Nat)
   rw [HoareLoop4Admission.loop_requires_split, loop_shape] at hr
   have hcmp := hr.1.2.2 0 hW'
   have hvj := bind_values c v hv "j" 0
-  have ncmp : LookupNumeric T true true (bindValues v "j" 0) tanf :=
-    (lookup_iff F (c.withVar "j" ((0 : Nat) : ℂ)) (bindValues v "j" 0) hvj true true tanf ht T hT
+  have ncmp : LookupNumeric T true true (Symbolic.Env.update v "j" 0) tanf :=
+    (lookup_iff F (c.withVar "j" ((0 : Nat) : ℂ)) (Symbolic.Env.update v "j" 0) hvj true true tanf ht T hT
       h730 htl).mp hcmp
-  have hpos := trunc_pos_of_comparison T true (bindValues v "j" 0) tanf ncmp
-  simpa [bindValues] using hpos
+  have hpos := trunc_pos_of_comparison T true (Symbolic.Env.update v "j" 0) tanf ncmp
+  simpa [Symbolic.Env.update] using hpos
 
 #verify_clean guard_of_requires
 #verify_clean step_laws_of_loop

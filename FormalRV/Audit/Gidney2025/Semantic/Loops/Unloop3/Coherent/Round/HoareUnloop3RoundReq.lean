@@ -29,7 +29,7 @@ open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs pAt_app_value)
 open HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
 open HoareDlogTables (Tables)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (trip)
 open HoareUnloop3HalfCells (StepReq withK2 k2_values blockBody)
@@ -204,7 +204,7 @@ theorem tabsAt_of_tripTables (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb 
       exact tripTE_value high f _ w k2 (fun s hs ↦ by
         have := bind_values ck w hw "addr" a s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
         hk2v hk2 hj)).mp hh
   have vent (high : Bool) (hh : SProp'.holds gDefs (FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F w) ck
       (ventLaw (if high then tripTEB else tripTEA))) :
@@ -217,7 +217,7 @@ theorem tabsAt_of_tripTables (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb 
         have := bind_values _ _ (bind_values _ _ (bind_values _ _ (bind_values ck w hw "cube" k)
           "b" b) "mL" lo) "mH" hi s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
         hk2v hk2 hj)).mp hh
   exact ⟨hmod, tab false htA, vent false hvA, tab true htB, vent true hvB⟩
 
@@ -293,22 +293,22 @@ theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Na
     have hp2 : SExpr.evalF l3Defs fl (c.withVar "k" (k : ℂ)) pow2wE =
         ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
       valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
-        (valN_var _ _ _ _ _ (by simpa [bindValues] using hk1 "w3")))
+        (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hk1 "w3")))
     have h1 := erv k hk
     rw [allLt_iff_de _ _ _ _ _ _ _ hp2] at h1
     have h2 := h1 addr ha
     have hk2 := bind_values _ _ hk1 "addr" addr
     have hf : fl = (F + 2 * v "W3b" + 3) +
-        AnfFold.anfFuel (2 * bindValues (bindValues v "k" k) "addr" addr "w3")
-          (bindValues (bindValues v "k" k) "addr" addr "ell" + 1)
-          (2 ^ (2 * bindValues (bindValues v "k" k) "addr" addr "w3")) + 9 := by
-      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, bindValues]; simp; omega
+        AnfFold.anfFuel (2 * Symbolic.Env.update (Symbolic.Env.update v "k" k) "addr" addr "w3")
+          (Symbolic.Env.update (Symbolic.Env.update v "k" k) "addr" addr "ell" + 1)
+          (2 ^ (2 * Symbolic.Env.update (Symbolic.Env.update v "k" k) "addr" addr "w3")) + 9 := by
+      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update]; simp; omega
     rw [hf] at h2
-    have r := roundVal_read _ _ (bindValues (bindValues v "k" k) "addr" addr) tanf hk2
+    have r := roundVal_read _ _ (Symbolic.Env.update (Symbolic.Env.update v "k" k) "addr" addr) tanf hk2
       (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hT
-      (by simp only [bindValues]; simp; omega)
-      (by simpa [bindValues] using hj) h2
-    simp only [tAk, tBk, bindValues] at r
+      (by simp only [Symbolic.Env.update]; simp; omega)
+      (by simpa [Symbolic.Env.update] using hj) h2
+    simp only [tAk, tBk, Symbolic.Env.update] at r
     simpa using r
   refine ⟨geo, hmodp, hple, hp2, hferm, hell, hmod, fun k2 hk2 ↦ ?_,
  fun k hk addr ha ↦ ?_,

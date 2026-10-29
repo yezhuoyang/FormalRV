@@ -32,7 +32,6 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gL1Req gL4Req)
 open HoareLoop3Coherent (BrInv givenW outWires draft l3Defs rowFuel)
 open HoareUnloop3Coherent (draftTop tpOutKet tpFuel)
-open HoareLoop4LawNumeric (bindValues)
 open HoareLoop4Admission (stepSize)
 open HoareLoop1Coherent (dl)
 
@@ -69,7 +68,7 @@ variable (TB : Tables) (v : String → Nat) (N : OPNum v) (Vv : OPVal TB v) (hp 
     HoareLoop2Coherent.loopRow.requires)
   (cc3 : Ctx) (hv3 : ∀ s, cc3.lookupVar s = (w3v TB v s : ℂ))
   (ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT3 : TB.At cc3)
-  (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F3 (bindValues (w3v TB v) "rec" k))
+  (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F3 (Symbolic.Env.update (w3v TB v) "rec" k))
     (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires)
   (hrb3 : cc3.recBase = w3v TB v "top")
   (cc4 : Ctx) (hv4 : ∀ s, cc4.lookupVar s = (w4v v s : ℂ))
@@ -81,7 +80,7 @@ variable (TB : Tables) (v : String → Nat) (N : OPNum v) (Vv : OPVal TB v) (hp 
   (ht5 : ∀ n, cc5.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
   (hb5 : ∀ n, cc5.lookupArr "Tbar" n = (tb n : ℂ)) (hT5 : TB.At cc5)
   (hr5 : ∀ (m : Nat) α, SProp'.holds HoareUnloop3Coherent.l3Defs
-    (tpFuel F5 (bindValues (w5v TB v) "rec" m))
+    (tpFuel F5 (Symbolic.Env.update (w5v TB v) "rec" m))
     (ampC (cc5.withVar "rec" (m : ℂ)) α) draftTop.requires)
   (c6 : Ctx) (hv6 : HoareUnloop2Coherent.Values c6 (v "dim") (v "D") (v "cl") (TB.pr (v "i") - 1)
     (v "dlogBase") (cb6 v))
@@ -210,7 +209,7 @@ theorem one_prime_chain :
   have I4 := run4 (TB := TB) (v := v) (h := g) (F := F4) (aenv := aenv) (tb := tb) (md := md) (cc4 := cc4)
     (hv4 := hv4) (ht4 := ht4) (hb4 := hb4) (hT4 := hT4) (hr4 := hr4) (R4 := R4r) (hres := N.ellW4) (S := S)
     (dA := dAf TB v)
-    (κ3 := fun M x ↦ a x * l3κ TB (bindValues (w3v TB v) "rec" M)
+    (κ3 := fun M x ↦ a x * l3κ TB (Symbolic.Env.update (w3v TB v) "rec" M)
       (E2 v aenv md (dAf TB v) x.2.1 % 2 ^ (v "W3a" * v "w3")))
     (hS4 := fun x hx ↦ ⟨(hS x hx).2, N.trunc_f⟩) (hpy := hpy) g.i_lt
     (by omega) (by omega) _ (fun x hx ↦ (hB3 x hx).1) hWd hWB3 _ I3

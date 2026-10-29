@@ -83,7 +83,7 @@ theorem op_call_lower (iE cbE : GExpr) (hi : iE.eval env aenv = v "i")
   · rw [show G + 60 = (G + 32) + 28 by omega]
     refine HoareLoop1CallContract.call_lower (G + 32) (w1v v) aenv env N.D2 _ ?_
     simp only [List.map_cons, List.map_nil, HoareTailRow.loopParams]
-    simp [nexpr_eval, hve, w1v, HoareLoop4LawNumeric.bindValues]
+    simp [nexpr_eval, hve, w1v, Symbolic.Env.update]
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ ?_ ?_
   · rw [show G + 59 = (G + 31) + 28 by omega]

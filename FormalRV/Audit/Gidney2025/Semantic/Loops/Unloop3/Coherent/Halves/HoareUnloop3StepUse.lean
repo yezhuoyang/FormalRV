@@ -27,7 +27,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3StepCells (Member famIdx famEnc inLabel outLabel swOf Layout bandWidth rowFuel
   inKet outKet in_vector out_vector out_rest)
 open HoareUnloop3StepLowering (flag)
@@ -41,7 +41,7 @@ def rowCtx (c : Ctx) (m : Nat) (g : Nat → ℂ) : Ctx :=
   { c.withVar "m" (m : ℂ) with amps := ("α", g) :: (c.withVar "m" (m : ℂ)).amps }
 
 theorem rowCtx_values (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVar s = (w s : ℂ))
-    (m : Nat) (g : Nat → ℂ) : ∀ s, (rowCtx c m g).lookupVar s = (bindValues w "m" m s : ℂ) :=
+    (m : Nat) (g : Nat → ℂ) : ∀ s, (rowCtx c m g).lookupVar s = (Symbolic.Env.update w "m" m s : ℂ) :=
   fun s ↦ bind_values c w hv "m" m s
 
 theorem rowCtx_amp (c : Ctx) (m : Nat) (g : Nat → ℂ) (n : Nat) :
@@ -65,32 +65,32 @@ theorem blockAt_of_block (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
 section noM
 variable (w : String → Nat) (m : Nat)
 
-theorem bm_ne (s : String) (hs : s ≠ "m") : bindValues w "m" m s = w s := by
-  simp [bindValues, hs]
+theorem bm_ne (s : String) (hs : s ≠ "m") : Symbolic.Env.update w "m" m s = w s := by
+  simp [Symbolic.Env.update, hs]
 
-theorem famIdx_bm : famIdx (bindValues w "m" m) = famIdx w := by
-  simp [famIdx, bindValues]
+theorem famIdx_bm : famIdx (Symbolic.Env.update w "m" m) = famIdx w := by
+  simp [famIdx, Symbolic.Env.update]
 
-theorem famEnc_bm : famEnc (bindValues w "m" m) = famEnc w := by
-  funext p; simp [famEnc, bindValues]
+theorem famEnc_bm : famEnc (Symbolic.Env.update w "m" m) = famEnc w := by
+  funext p; simp [famEnc, Symbolic.Env.update]
 
-theorem bandWidth_bm : bandWidth (bindValues w "m" m) = bandWidth w := by
-  simp [bandWidth, bindValues]
+theorem bandWidth_bm : bandWidth (Symbolic.Env.update w "m" m) = bandWidth w := by
+  simp [bandWidth, Symbolic.Env.update]
 
-theorem inLabel_bm : inLabel (bindValues w "m" m) = inLabel w := by
-  funext a z x y acc; simp [inLabel, bindValues, bandWidth, flag]
+theorem inLabel_bm : inLabel (Symbolic.Env.update w "m" m) = inLabel w := by
+  funext a z x y acc; simp [inLabel, Symbolic.Env.update, bandWidth, flag]
 
-theorem outLabel_bm : outLabel (bindValues w "m" m) = outLabel w := by
-  funext a z x y o; simp [outLabel, bindValues, bandWidth, flag]
+theorem outLabel_bm : outLabel (Symbolic.Env.update w "m" m) = outLabel w := by
+  funext a z x y o; simp [outLabel, Symbolic.Env.update, bandWidth, flag]
 
-theorem swOf_bm (aenv : ArrEnv) : swOf (bindValues w "m" m) aenv = swOf w aenv := by
+theorem swOf_bm (aenv : ArrEnv) : swOf (Symbolic.Env.update w "m" m) aenv = swOf w aenv := by
   funext p
-  simp [swOf, HoareUnloop3StepCells.anf1, bindValues]
+  simp [swOf, HoareUnloop3StepCells.anf1, Symbolic.Env.update]
 
-theorem layout_bm (h : Layout w) : Layout (bindValues w "m" m) := by
+theorem layout_bm (h : Layout w) : Layout (Symbolic.Env.update w "m" m) := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simpa [bindValues, bandWidth] using ‹_›
+    simpa [Symbolic.Env.update, bandWidth] using ‹_›
 
 end noM
 
@@ -145,21 +145,21 @@ theorem row_family (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
       forgetRest (w "dim") rs (vOut w aenv m g * (vOut w aenv m g)ᴴ) := by
   set cc := rowCtx c m g
   have hv' := rowCtx_values c w hv m g
-  have hmm : bindValues w "m" m "m" = m := by simp [bindValues]
-  have hdim : bindValues w "m" m "dim" = w "dim" := bm_ne w m "dim" (by decide)
-  have hell : 1 ≤ bindValues w "m" m "ell" := by
+  have hmm : Symbolic.Env.update w "m" m "m" = m := by simp [Symbolic.Env.update]
+  have hdim : Symbolic.Env.update w "m" m "dim" = w "dim" := bm_ne w m "dim" (by decide)
+  have hell : 1 ≤ Symbolic.Env.update w "m" m "ell" := by
     rw [bm_ne w m "ell" (by decide)]; have := hL.ell2; omega
   have hin : Ket.toVec gDefs (rowFuel Fs w) cc (w "dim") inKet = vIn w m g := by
-    have h := in_vector (rowFuel Fs w) cc (bindValues w "m" m) hv'
+    have h := in_vector (rowFuel Fs w) cc (Symbolic.Env.update w "m" m) hv'
     rw [hdim, famIdx_bm, famEnc_bm, inLabel_bm, hmm] at h
     rw [h, vIn_apply]
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
     rw [rowCtx_amp]; rfl
   have hout : Ket.toVec gDefs (rowFuel Fs w) cc (w "dim") outKet = vOut w aenv m g := by
-    have h := out_vector Fs cc (bindValues w "m" m) aenv hv'
+    have h := out_vector Fs cc (Symbolic.Env.update w "m" m) aenv hv'
       (fun n ↦ by rw [rowCtx_arr]; exact ht n) hell
-    have hrf : rowFuel Fs (bindValues w "m" m) = rowFuel Fs w := by
-      simp [rowFuel, bindValues]
+    have hrf : rowFuel Fs (Symbolic.Env.update w "m" m) = rowFuel Fs w := by
+      simp [rowFuel, Symbolic.Env.update]
     rw [hrf, hdim, famIdx_bm, famEnc_bm, outLabel_bm, swOf_bm, hmm,
       bm_ne w m "ell" (by decide), bm_ne w m "modulus" (by decide)] at h
     rw [h, vOut_apply]
@@ -167,7 +167,7 @@ theorem row_family (Fs : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv)
     rw [rowCtx_amp]; rfl
   have hrest : restWires (w "dim") (Ket.wires gDefs (rowFuel Fs w) cc outKet) =
       HoareAddNoCarryCoherent.recs (w "cb") (bandWidth w) := by
-    have h := out_rest (rowFuel Fs w) cc (bindValues w "m" m) hv' (layout_bm w m hL)
+    have h := out_rest (rowFuel Fs w) cc (Symbolic.Env.update w "m" m) hv' (layout_bm w m hL)
       (by rw [bm_ne w m "modulus" (by decide)]; exact hpos)
     rwa [hdim, bandWidth_bm, bm_ne w m "cb" (by decide)] at h
   have hA : AssertionHolds gDefs (rowFuel Fs w) cc (w "dim") ResourceProof.gU3SReq.assumes

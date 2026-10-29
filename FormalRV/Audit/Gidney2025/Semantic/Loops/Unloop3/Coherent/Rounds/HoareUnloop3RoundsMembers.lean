@@ -21,7 +21,7 @@ open scoped BigOperators
 open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -48,7 +48,7 @@ theorem rs_out_rest (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.look
     · trivial
     obtain ⟨hw, ha', ht'⟩ := rs_vals_facts F c v hv ha htop0 T hTa hp1 hcap hF p
     obtain ⟨-, bl, bhi, -⟩ := rs_bands F (ctxR c p) (valsR v p) hw ha' ht'
-    have eAW : allW (valsR v p) = allW v := by simp [allW, bandWidth, valsR, bindValues]
+    have eAW : allW (valsR v p) = allW v := by simp [allW, bandWidth, valsR, Symbolic.Env.update]
     simp only [rsOutW, Writer.wires, List.mem_append, iff_true]
     by_cases hlo : q < v "cb"
     · iterate 11 left

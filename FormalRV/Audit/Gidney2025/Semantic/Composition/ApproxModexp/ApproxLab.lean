@@ -19,7 +19,6 @@ set_option maxHeartbeats 8000000
 namespace FormalRV.Audit.Gidney2025.ApproxFramed
 
 open FormalRV.QParamSpec.BasisRail
-open HoareLoop4LawNumeric (bindValues)
 open OnePrimeFramed (pW dAf)
 open PrimesFramed (labU glab RegU vk pre dAf_vk dAf_vk_zero pre_zero labU_reg labU_spect
   wordsQ SxQ PGeo)

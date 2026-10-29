@@ -14,7 +14,6 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
-open HoareLoop4LawNumeric (bindValues)
 open HoareUnloop3Coherent (sgnS phaseN)
 open FormalRV.QParamSpec.BasisRail (bitN)
 open HoareLoop3Coherent (nRec givenW)
@@ -28,13 +27,13 @@ noncomputable def κrec (w : String → Nat) (M : Nat) : ℂ :=
 /-- the two loops' signs cancel up to the reading's own sign -/
 theorem sign_cancel (T : Tables) (w3 w5 : String → Nat) (hw : w5 "w3" = w3 "w3") (hA : w5 "W3a" = w3 "W3a")
     (hB : w5 "W3b" = w3 "W3b") (he : w5 "ell" = w3 "ell") (hi : w5 "i" = w3 "i") (M d : Nat) :
-    l3κ T (bindValues w3 "rec" M) d * sgnS T (bindValues w5 "rec" M) d = κrec w3 M := by
-  have a3 (s : String) (h : s ≠ "rec") : bindValues w3 "rec" M s = w3 s := by simp [bindValues, h]
-  have a5 (s : String) (h : s ≠ "rec") : bindValues w5 "rec" M s = w5 s := by simp [bindValues, h]
-  have r3 : bindValues w3 "rec" M "rec" = M := by simp [bindValues]
-  have r5 : bindValues w5 "rec" M "rec" = M := by simp [bindValues]
-  have hn : nRec (bindValues w3 "rec" M) = nRec w3 := by
-    simp [nRec, HoareLoop3Coherent.tripLen, bindValues]
+    l3κ T (Symbolic.Env.update w3 "rec" M) d * sgnS T (Symbolic.Env.update w5 "rec" M) d = κrec w3 M := by
+  have a3 (s : String) (h : s ≠ "rec") : Symbolic.Env.update w3 "rec" M s = w3 s := by simp [Symbolic.Env.update, h]
+  have a5 (s : String) (h : s ≠ "rec") : Symbolic.Env.update w5 "rec" M s = w5 s := by simp [Symbolic.Env.update, h]
+  have r3 : Symbolic.Env.update w3 "rec" M "rec" = M := by simp [Symbolic.Env.update]
+  have r5 : Symbolic.Env.update w5 "rec" M "rec" = M := by simp [Symbolic.Env.update]
+  have hn : nRec (Symbolic.Env.update w3 "rec" M) = nRec w3 := by
+    simp [nRec, HoareLoop3Coherent.tripLen, Symbolic.Env.update]
   unfold l3κ sgnS κrec
   rw [hn, a3 "W3a" (by decide), a3 "w3" (by decide), a3 "W3b" (by decide), a3 "ell" (by decide),
     a3 "i" (by decide), r3, a5 "W3a" (by decide), a5 "w3" (by decide), a5 "W3b" (by decide),

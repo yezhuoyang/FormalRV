@@ -34,7 +34,7 @@ open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4Admission (stepSize)
 open HoareLoop4StepChannel (VentLaw)
 open HoareLoop4StepCoherent (lab0)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open scoped BigOperators ComplexOrder
 
 /-- The requires' table laws, read numerically at the row's values. -/
@@ -189,14 +189,14 @@ theorem row_block (F Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (tb : Nat → Nat) (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))
     (htR : ∀ n, cRow.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hbR : ∀ n, cRow.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At cRow) (c : Ctx)
-    (K : ∀ i, StepCallees Fc c (bindValues v "i" i) aenv tb) :
+    (K : ∀ i, StepCallees Fc c (Symbolic.Env.update v "i" i) aenv tb) :
     Block gL4StepReq gDefs (fuel F v) cRow (v "dim") (command v aenv tb) := by
   unfold Block
   rw [HoareLoop4Window.source_binders]
   intro i _ α hr
   have hv' := bind_values cRow v hvR "i" i
   have k := K i
-  exact row_blockAt F Fc _ (bindValues v "i" i) aenv tb (fun s ↦ hv' s) htR hbR T hT hr c k.hv
+  exact row_blockAt F Fc _ (Symbolic.Env.update v "i" i) aenv tb (fun s ↦ hv' s) htR hbR T hT hr c k.hv
     k.ht k.lookupRow k.subRow k.cAB k.hcAB k.hrAB k.callees k.lookupRow2 k.cmpRow k.mxRow2 k.htb
 
 /-! ### Every callee row of the step, from its proved parsed row -/
@@ -210,13 +210,13 @@ def calleeCtx (c : Ctx) (v : String → Nat) : Ctx :=
 def addbackCtx (c : Ctx) (v : String → Nat) (i : Nat) : Ctx :=
   { c.withVar "i" (i : ℂ) with
     vars := (["base", "bits", "p", "cb", "rOff"].map
-      (fun n ↦ (n, (addbackValues (bindValues v "i" i) n : ℂ)))) ++
+      (fun n ↦ (n, (addbackValues (Symbolic.Env.update v "i" i) n : ℂ)))) ++
         (c.withVar "i" (i : ℂ)).vars,
-    rbase := 3 * (bindValues v "i" i "f" + 2) }
+    rbase := 3 * (Symbolic.Env.update v "i" i "f" + 2) }
 
 theorem addback_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (i : Nat) :
-    ∀ n, (addbackCtx c v i).lookupVar n = (addbackValues (bindValues v "i" i) n : ℂ) := by
+    ∀ n, (addbackCtx c v i).lookupVar n = (addbackValues (Symbolic.Env.update v "i" i) n : ℂ) := by
   intro n
   by_cases h0 : n = "base"
   · subst n; simp [addbackCtx, Ctx.lookupVar]
@@ -240,11 +240,11 @@ noncomputable def callees_at (Fc : Nat) (cRow : Ctx) (v : String → Nat) (aenv 
     (hvR : ∀ s, cRow.lookupVar s = (v s : ℂ))
     (htR : ∀ n, cRow.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hbR : ∀ n, cRow.lookupArr "Tbar" n = (tb n : ℂ)) (i : Nat) :
-    StepCallees Fc (calleeCtx cRow v) (bindValues v "i" i) aenv tb := by
-  set w := bindValues v "i" i with hw
+    StepCallees Fc (calleeCtx cRow v) (Symbolic.Env.update v "i" i) aenv tb := by
+  set w := Symbolic.Env.update v "i" i with hw
   set c := calleeCtx cRow v with hc
   have hv : HoareModAddSubCoherent.Values c (w "dim") (w "accBase") (w "f") (recordBase w) := by
-    constructor <;> simp [hc, hw, calleeCtx, Ctx.lookupVar, bindValues, recordBase]
+    constructor <;> simp [hc, hw, calleeCtx, Ctx.lookupVar, Symbolic.Env.update, recordBase]
   have ht : ∀ k, c.lookupArr "Tanf" k = (arrAt aenv "Tanf" k : ℂ) := fun k ↦ htR k
   exact
     { hv := hv

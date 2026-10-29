@@ -19,7 +19,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3Coherent (draftTop)
 open Subst
 
@@ -90,13 +90,13 @@ theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
     (ampC ((ctx5 TB c v).withVar "rec" (m : ℂ)) α) draftTop.requires := by
   show SProp'.holds gDefs FL _ draftTop.requires
   set c5 := ampC ((ctx5 TB c v).withVar "rec" (m : ℂ)) α with hc5
-  have hw : ∀ s, c5.lookupVar s = (bindValues (w5v TB v) "rec" m s : ℂ) :=
+  have hw : ∀ s, c5.lookupVar s = (Symbolic.Env.update (w5v TB v) "rec" m s : ℂ) :=
     bind_values _ _ (ctx5_values TB c v hv) "rec" m
   have hne (s : String)
       (hs : s ∉ ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec"]) :
-      bindValues (w5v TB v) "rec" m s = v s := by
+      Symbolic.Env.update (w5v TB v) "rec" m s = v s := by
     have h' : s ≠ "rec" := fun e => hs (by simp [e])
-    simp only [bindValues, if_neg h']
+    simp only [Symbolic.Env.update, if_neg h']
     exact w5v_ne TB v s (fun hm => hs (by simp at hm ⊢; tauto))
   have hvv : ∀ s, s ∉ ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec"] →
       c5.lookupVar s = (v s : ℂ) := fun s hs => by rw [hw, hne s hs]
@@ -114,7 +114,7 @@ theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
       ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec", "i", "primeStride",
         "offL3b", "offL3c"]
       [("tOff", offE "offL3b"), ("ventC", offE "offL3c"), ("modulus", .app "pAt" [.var "i"])]
-      FL v (bindValues (w5v TB v) "rec" m) (by decide) (by decide)
+      FL v (Symbolic.Env.update (w5v TB v) "rec" m) (by decide) (by decide)
       (lookup_keys _ _ (by decide)) _ hok c5 c ?_ ?_ (fun s _ _ => hv s) ?_ ?_
     · intro c2 ha2 h2 x t hx
       have hmem := lookup_some _ _ _ hx
@@ -154,9 +154,9 @@ theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
   have : v "w4" / 2 < 2 ^ (v "w4" / 2) := Nat.lt_two_pow_self
   have : v "w4" - v "w4" / 2 < 2 ^ (v "w4" - v "w4" / 2) := Nat.lt_two_pow_self
   have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
-  have e1 : bindValues (w5v TB v) "rec" m "cb" = cb5 v := rfl
-  have e2 : bindValues (w5v TB v) "rec" m "recBase" = rb v := rfl
-  have e3 : bindValues (w5v TB v) "rec" m "modulus" = TB.pr (v "i") := rfl
+  have e1 : Symbolic.Env.update (w5v TB v) "rec" m "cb" = cb5 v := rfl
+  have e2 : Symbolic.Env.update (w5v TB v) "rec" m "recBase" = rb v := rfl
+  have e3 : Symbolic.Env.update (w5v TB v) "rec" m "modulus" = TB.pr (v "i") := rfl
   have h5 : cb5 v = v "cb" + v "W1" * HoareLoop1LookupContract.recordStride v + l2W v + HoareLoop3Coherent.spanN v +
       HoareUnloop3RecordSource.fourthWidth v := by unfold cb5 cb4 cb3 cb2; omega
   -- the clause read over `ℤ`

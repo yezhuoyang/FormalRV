@@ -26,7 +26,6 @@ open HoareOnePrimeCoherent (famCol famCol_single)
 open HoareUnloop3Coherent (draftTop tpInKet tpOutKet tpOutW tpIn tpOut S0R ctxR valsR valsR_ne sgnS tpFuel rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires0_vals rd_fam_mem CWFN l3Defs)
 open HoareUnloop3StepCells (bandWidth relW)
 open HoareUnloop3StepLowering (flag)
-open HoareLoop4LawNumeric (bindValues)
 open HoareDlogTables (Tables)
 
 /-- a family row with a weighted `ensures`, on a pair of its members -/
@@ -70,11 +69,11 @@ theorem tpOutW_wires_eq (c c' : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
   obtain ⟨-, bhi⟩ := tp_bands F (ctxR c p) (valsR v p) hw ha1 ht1
   obtain ⟨-, bhi'⟩ := tp_bands F (ctxR c' p') (valsR v p') hw' ha2 ht2
   have e (q : Nat × Nat) (s : String) (h1 : s ≠ "z") (h2 : s ≠ "dlog") := valsR_ne v q s h1 h2
-  have eRW (q : Nat × Nat) : RWn (valsR v q) = RWn v := by simp [RWn, valsR, bindValues]
+  have eRW (q : Nat × Nat) : RWn (valsR v q) = RWn v := by simp [RWn, valsR, Symbolic.Env.update]
   have eTW (q : Nat × Nat) : topW (valsR v q) = topW v := by
-    simp [topW, allW, relW, bandWidth, valsR, bindValues]
-  have eFl (q : Nat × Nat) : flag (valsR v q) = flag v := by simp [flag, valsR, bindValues]
-  have eSl (q : Nat × Nat) : slotA (valsR v q) = slotA v := by simp [slotA, valsR, bindValues]
+    simp [topW, allW, relW, bandWidth, valsR, Symbolic.Env.update]
+  have eFl (q : Nat × Nat) : flag (valsR v q) = flag v := by simp [flag, valsR, Symbolic.Env.update]
+  have eSl (q : Nat × Nat) : slotA (valsR v q) = slotA v := by simp [slotA, valsR, Symbolic.Env.update]
   simp only [tpOutW, Writer.wires, bl, bhi, bd, br, brec, ba, bp, b0r, b1r, b2r, bf, bs,
     bl', bhi', bd', br', brec', ba', bp', b0r', b1r', b2r', bf', bs', eRW, eTW, eFl, eSl,
     recWires0_vals, e p "cb" (by decide) (by decide), e p' "cb" (by decide) (by decide),

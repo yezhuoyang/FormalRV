@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareDlogTables (Tables)
 open HoareUnloop3StepCells (bandWidth widthE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3StepLowering (flag)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareLookupWriters (clearBand)
 open HoareUnloop3RoundsCells (withU2)
 
@@ -134,14 +134,14 @@ theorem rs_bands :
     have vt (s : String) (hs : s ≠ "t") (fl : Nat) :
         SExpr.evalF l3Defs fl (ck.withVar "t" (t : ℂ)) (.var s) = (v s : ℂ) := by
       apply valN_var
-      simpa [bindValues, hs] using hwt s
+      simpa [Symbolic.Env.update, hs] using hwt s
     have hcf : SExpr.evalF l3Defs F (ck.withVar "t" (t : ℂ)) cbFsE =
         ((cbFN (withU2 v 0) : Nat) : ℂ) := by
-      have := cbFsE_value (ck.withVar "t" (t : ℂ)) (bindValues v "t" t) hwt
-        (by simpa [bindValues] using ha)
-        (by simpa [bindValues, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN] using htop0) F
+      have := cbFsE_value (ck.withVar "t" (t : ℂ)) (Symbolic.Env.update v "t" t) hwt
+        (by simpa [Symbolic.Env.update] using ha)
+        (by simpa [Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN] using htop0) F
       rw [this]
-      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, bindValues, withU2]
+      simp [cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, Symbolic.Env.update, withU2]
     have hp := l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t") (.var "w3") (.var "W3a")
       (.var "W3b") (.var "ell") (.var "recBase") cbFsE t (v "w3") (v "W3a") (v "W3b") (v "ell")
       (v "recBase") (cbFN (withU2 v 0))
@@ -163,24 +163,24 @@ variable (T : Tables) (v : String → Nat) (p : Nat × Nat)
 
 theorem recPosW0_vals : recPosW (withU2 (valsR v p) 0) = recPosW (withU2 v 0) := by
   funext t
-  simp [recPosW, recPosN, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, valsR, bindValues, withU2]
+  simp [recPosW, recPosN, cbFN, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth, valsR, Symbolic.Env.update, withU2]
 
 theorem recWires0_vals : recWires (withU2 (valsR v p) 0) = recWires (withU2 v 0) := by
   unfold recWires
   rw [recPosW0_vals]
-  simp [recNN, valsR, bindValues, withU2]
+  simp [recNN, valsR, Symbolic.Env.update, withU2]
 
 theorem rsIn_vals : rsIn T (valsR v p) = rsIn T v := by
   funext z d
   unfold rsIn
   rw [recWires0_vals]
-  simp [rsInIn, RWn, valsR, bindValues, slotA, flag, bandWidth, allW]
+  simp [rsInIn, RWn, valsR, Symbolic.Env.update, slotA, flag, bandWidth, allW]
 
 theorem rsOut_vals : rsOut T (valsR v p) = rsOut T v := by
   funext z d
   unfold rsOut
   rw [recWires0_vals]
-  simp [rsOutIn, RWn, valsR, bindValues, slotA, flag, bandWidth, allW]
+  simp [rsOutIn, RWn, valsR, Symbolic.Env.update, slotA, flag, bandWidth, allW]
 
 end vals
 
@@ -231,8 +231,8 @@ theorem rs_vals_facts (p : Nat × Nat) :
     CWFN (valsR v p) + HoareUnloop3RecordSource.fourthWidth (valsR v p) ≤ valsR v p "cb" := by
   refine ⟨ctxR_values c v hv p, ?_, ?_⟩
   · rw [valsR_ne v p "W3a" (by decide) (by decide)]; exact ha
-  · have e1 : CWFN (valsR v p) = CWFN v := by simp [CWFN, lkN, owN, swN, valsR, bindValues]
-    have e2 : HoareUnloop3RecordSource.fourthWidth (valsR v p) = HoareUnloop3RecordSource.fourthWidth v := by simp [HoareUnloop3RecordSource.fourthWidth, valsR, bindValues]
+  · have e1 : CWFN (valsR v p) = CWFN v := by simp [CWFN, lkN, owN, swN, valsR, Symbolic.Env.update]
+    have e2 : HoareUnloop3RecordSource.fourthWidth (valsR v p) = HoareUnloop3RecordSource.fourthWidth v := by simp [HoareUnloop3RecordSource.fourthWidth, valsR, Symbolic.Env.update]
     rw [e1, e2, valsR_ne v p "cb" (by decide) (by decide)]
     exact htop0
 
@@ -246,8 +246,8 @@ theorem rs_in_basis (p : Nat × Nat) :
       ((oldN T (valsR v p "w3") (valsR v p "i") (valsR v p "dlog") (valsR v p "W3a" - 2) : Nat) :
         ℂ) := by
     have hcap' : T.pr (valsR v p "i") ≤ 2 ^ (valsR v p "W3b" * valsR v p "w3") := by
-      simpa [valsR, bindValues] using hcap
-    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, bindValues] using hp1
+      simpa [valsR, Symbolic.Env.update] using hcap
+    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne v p "W3a" (by decide) (by decide),
         valsR_ne v p "W3b" (by decide) (by decide)]; omega)
@@ -256,7 +256,7 @@ theorem rs_in_basis (p : Nat × Nat) :
   rw [← rsIn_vals T v p]
   simp only [rsInW, basisOf, evalF_var_any, hw, toN_natCast, b0, bd, br, bb, brec, ba, bp, b0r,
     b1r, b2r, bf, bs, hold, rsIn, rsInIn, clearBand]
-  simp [valsR, bindValues]
+  simp [valsR, Symbolic.Env.update]
 
 theorem rs_out_basis (p : Nat × Nat) :
     basisOf l3Defs (F + 1) (ctxR c p) rsOutW (fun _ ↦ false) = rsOut T v p.1 p.2 := by
@@ -267,8 +267,8 @@ theorem rs_out_basis (p : Nat × Nat) :
   have hold : SExpr.evalF l3Defs (F + 1) (ctxR c p) (oldAppE (.lit 0)) =
       ((oldN T (valsR v p "w3") (valsR v p "i") (valsR v p "dlog") 0 : Nat) : ℂ) := by
     have hcap' : T.pr (valsR v p "i") ≤ 2 ^ (valsR v p "W3b" * valsR v p "w3") := by
-      simpa [valsR, bindValues] using hcap
-    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, bindValues] using hp1
+      simpa [valsR, Symbolic.Env.update] using hcap
+    have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
     apply l3Old_value_ge _ (F + 1) _ _ _ _ _ _ _ _ _ _
       (by rw [valsR_ne v p "W3b" (by decide) (by decide)]; omega)
       (evalF_lit_any _ _ _ 0) (vv _ "w3") (vv _ "W3b") (vv _ "i") (vv _ "dlog") T hT hp1'
@@ -278,7 +278,7 @@ theorem rs_out_basis (p : Nat × Nat) :
   rw [← rsOut_vals T v p]
   simp only [rsOutW, basisOf, evalF_var_any, hw, toN_natCast, bl, bhi, bd, br, brec, ba, bp, b0r,
     b1r, b2r, bf, bs, hold, valN_toN hz, Nat.shiftRight_eq_div_pow, rsOut, rsOutIn, clearBand]
-  simp [valsR, bindValues]
+  simp [valsR, Symbolic.Env.update]
 
 theorem rs_sign_value (p : Nat × Nat) :
     SExpr.evalF l3Defs (F + 1) (ctxR c p) rsSignE = sgnS T v p.2 := by
@@ -356,10 +356,10 @@ theorem rs_out_region (g0 : RdGeo (HoareUnloop3RoundsLowering.trip v 0))
   obtain ⟨-, bl, bhi, bd, br, ba, bp, b0r, b1r, b2r, bf, -, bs, brec⟩ :=
     rs_bands F (ctxR c p) (valsR v p) hw ha' ht'
   have e (s : String) (h1 : s ≠ "z") (h2 : s ≠ "dlog") := valsR_ne v p s h1 h2
-  have eRW : RWn (valsR v p) = RWn v := by simp [RWn, valsR, bindValues]
-  have eAW : allW (valsR v p) = allW v := by simp [allW, bandWidth, valsR, bindValues]
-  have eFl : flag (valsR v p) = flag v := by simp [flag, valsR, bindValues]
-  have eSl : slotA (valsR v p) = slotA v := by simp [slotA, valsR, bindValues]
+  have eRW : RWn (valsR v p) = RWn v := by simp [RWn, valsR, Symbolic.Env.update]
+  have eAW : allW (valsR v p) = allW v := by simp [allW, bandWidth, valsR, Symbolic.Env.update]
+  have eFl : flag (valsR v p) = flag v := by simp [flag, valsR, Symbolic.Env.update]
+  have eSl : slotA (valsR v p) = slotA v := by simp [slotA, valsR, Symbolic.Env.update]
   simp only [rsOutW, Writer.wires, List.mem_append, bl, bhi, bd, br, brec, ba, bp, b0r, b1r, b2r,
     bf, bs, eRW, eAW, eFl, eSl, recWires0_vals, e "cb" (by decide) (by decide),
     e "dim" (by decide) (by decide), e "W3b" (by decide) (by decide),

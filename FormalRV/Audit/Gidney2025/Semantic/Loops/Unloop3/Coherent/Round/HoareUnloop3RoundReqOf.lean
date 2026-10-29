@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs pAt_app_value)
 open HoareDlogTables (Tables)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (trip)
 open HoareUnloop3HalfCells (StepReq withK2 k2_values blockBody)
@@ -328,13 +328,13 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     intro k hk
     have hk1 := bind_values ck w hv "k" k
     have vk (s : String) := valN_var l3Defs fl _ s _ (hk1 s)
-    have hvb : ventBase (bindValues w "k" k) = ventBase w := by
-      simp [ventBase, bindValues, bandWidth]
-    have hvw := ventVE_value fl _ _ hk1 (by simpa [bindValues] using hj)
-      (by simpa [bindValues, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using htop)
+    have hvb : ventBase (Symbolic.Env.update w "k" k) = ventBase w := by
+      simp [ventBase, Symbolic.Env.update, bandWidth]
+    have hvw := ventVE_value fl _ _ hk1 (by simpa [Symbolic.Env.update] using hj)
+      (by simpa [Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using htop)
     rw [hvb] at hvw
-    have ek : bindValues w "k" k "k" = k := by simp [bindValues]
-    have e (s : String) (hs : s ≠ "k") : bindValues w "k" k s = w s := by simp [bindValues, hs]
+    have ek : Symbolic.Env.update w "k" k "k" = k := by simp [Symbolic.Env.update]
+    have e (s : String) (hs : s ≠ "k") : Symbolic.Env.update w "k" k s = w s := by simp [Symbolic.Env.update, hs]
     refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ hvw (vk "k")) (vk "dim") ?_,
       holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vk "helpBase")
         (evalF_lit_any _ _ _ 1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vk "k"))) (vk "dim") ?_⟩
@@ -350,20 +350,20 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hi1 := bind_values ck w hv "i" i
     have vE' : SExpr.evalF l3Defs fl (ck.withVar "i" (i : ℂ)) ((SExpr.var "ell").add (.lit 1)) =
         ((w "ell" + 1 : Nat) : ℂ) :=
-      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [bindValues] using hi1 "ell"))
+      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hi1 "ell"))
         (evalF_lit_any _ _ _ 1)
     rw [allLt_iff_de _ _ _ _ _ _ _ vE']
     intro j hj'
     have hj1 := bind_values _ _ hi1 "j" j
     have vj (s : String) := valN_var l3Defs fl _ s _ (hj1 s)
-    set w2 := bindValues (bindValues w "i" i) "j" j
-    have hvb : ventBase w2 = ventBase w := by simp [w2, ventBase, bindValues, bandWidth]
-    have hvw := ventVE_value fl _ w2 hj1 (by simpa [w2, bindValues] using hj)
-      (by simpa [w2, bindValues, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using htop)
+    set w2 := Symbolic.Env.update (Symbolic.Env.update w "i" i) "j" j
+    have hvb : ventBase w2 = ventBase w := by simp [w2, ventBase, Symbolic.Env.update, bandWidth]
+    have hvw := ventVE_value fl _ w2 hj1 (by simpa [w2, Symbolic.Env.update] using hj)
+      (by simpa [w2, Symbolic.Env.update, CWFN, HoareUnloop3RecordSource.fourthWidth, lkN, owN, swN, bandWidth] using htop)
     rw [hvb] at hvw
-    have ei : w2 "i" = i := by simp [w2, bindValues]
-    have ej : w2 "j" = j := by simp [w2, bindValues]
-    have eh : w2 "helpBase" = w "helpBase" := by simp [w2, bindValues]
+    have ei : w2 "i" = i := by simp [w2, Symbolic.Env.update]
+    have ej : w2 "j" = j := by simp [w2, Symbolic.Env.update]
+    have eh : w2 "helpBase" = w "helpBase" := by simp [w2, Symbolic.Env.update]
     refine holds_ne _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (vj "helpBase") (evalF_lit_any _ _ _ 1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vj "i")))
       (evalF_add_nat _ _ _ _ _ _ _ hvw (vj "j")) ?_
@@ -375,8 +375,8 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     intro i hi
     have hi1 := bind_values ck w hv "i" i
     have vi (s : String) := valN_var l3Defs fl _ s _ (hi1 s)
-    have e (s : String) (hs : s ≠ "i") : bindValues w "i" i s = w s := by simp [bindValues, hs]
-    have ei : bindValues w "i" i "i" = i := by simp [bindValues]
+    have e (s : String) (hs : s ≠ "i") : Symbolic.Env.update w "i" i s = w s := by simp [Symbolic.Env.update, hs]
+    have ei : Symbolic.Env.update w "i" i "i" = i := by simp [Symbolic.Env.update]
     refine ⟨holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (vi "resBase") (evalF_lit_any _ _ _ 1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vi "i")))
       (vi "dim") ?_, holds_lt _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
@@ -393,7 +393,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hi1 := bind_values ck w hv "i" i
     have vE' : SExpr.evalF l3Defs fl (ck.withVar "i" (i : ℂ)) ((SExpr.var "ell").add (.lit 1)) =
         ((w "ell" + 1 : Nat) : ℂ) :=
-      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [bindValues] using hi1 "ell"))
+      evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hi1 "ell"))
         (evalF_lit_any _ _ _ 1)
     rw [allLt_iff_de _ _ _ _ _ _ _ vE']
     intro k hk
@@ -403,7 +403,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
       (vk "resBase") (evalF_lit_any _ _ _ 1)) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vk "i")))
       (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vk "helpBase") (evalF_lit_any _ _ _ 1))
         (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 3) (vk "k"))) ?_
-    simp only [bindValues]
+    simp only [Symbolic.Env.update]
     simp
     omega
   have c8 : SProp'.holds l3Defs fl ck resHelpS :=
@@ -436,24 +436,24 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     have hp2' : SExpr.evalF l3Defs fl (ck.withVar "k" (k : ℂ)) pow2wE =
         ((2 ^ (2 * w "w3") : Nat) : ℂ) :=
       valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)
-        (valN_var _ _ _ _ _ (by simpa [bindValues] using hk1 "w3")))
+        (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using hk1 "w3")))
     rw [allLt_iff_de _ _ _ _ _ _ _ hp2']
     intro addr ha
     have hk2 := bind_values _ _ hk1 "addr" addr
     have hf : fl = (F + 2 * w "W3b" + 3) +
-        AnfFold.anfFuel (2 * bindValues (bindValues w "k" k) "addr" addr "w3")
-          (bindValues (bindValues w "k" k) "addr" addr "ell" + 1)
-          (2 ^ (2 * bindValues (bindValues w "k" k) "addr" addr "w3")) + 9 := by
-      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, bindValues]; simp; omega
+        AnfFold.anfFuel (2 * Symbolic.Env.update (Symbolic.Env.update w "k" k) "addr" addr "w3")
+          (Symbolic.Env.update (Symbolic.Env.update w "k" k) "addr" addr "ell" + 1)
+          (2 ^ (2 * Symbolic.Env.update (Symbolic.Env.update w "k" k) "addr" addr "w3")) + 9 := by
+      simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update]; simp; omega
     rw [hf]
     have eA := hN.valA k hk addr ha
     have eB := hN.valB k hk addr ha
-    refine roundVal_write _ _ (bindValues (bindValues w "k" k) "addr" addr) tanf hk2
+    refine roundVal_write _ _ (Symbolic.Env.update (Symbolic.Env.update w "k" k) "addr" addr) tanf hk2
       (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hT
-      (by simp only [bindValues]; simp; have := hN.p_two; omega)
-      (by simpa [bindValues] using hj) ?_ ?_
-    · simpa [tAk, bindValues] using eA
-    · simpa [tBk, bindValues] using eB
+      (by simp only [Symbolic.Env.update]; simp; have := hN.p_two; omega)
+      (by simpa [Symbolic.Env.update] using hj) ?_ ?_
+    · simpa [tAk, Symbolic.Env.update] using eA
+    · simpa [tBk, Symbolic.Env.update] using eB
   have eht : SProp'.holds l3Defs fl ck (.allLt "k2" (.var "W3b") tripTables) := by
     rw [allLt_iff_de _ _ _ _ _ _ _ vW]
     intro k2 hk2

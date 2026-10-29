@@ -18,7 +18,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareLoop3Coherent (draft)
 open Subst
 
@@ -88,12 +88,12 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
     (ampC ((ctx3 TB c v).withVar "rec" (k : ℂ)) α) draft.requires := by
   show SProp'.holds gDefs FL _ draft.requires
   set c3 := ampC ((ctx3 TB c v).withVar "rec" (k : ℂ)) α with hc3
-  have hw : ∀ s, c3.lookupVar s = (bindValues (w3v TB v) "rec" k s : ℂ) :=
+  have hw : ∀ s, c3.lookupVar s = (Symbolic.Env.update (w3v TB v) "rec" k s : ℂ) :=
     bind_values _ _ (ctx3_values TB c v hv) "rec" k
   have hne (s : String) (hs : s ∉ ["modulus", "tOff", "recBase", "cb", "rec"]) :
-      bindValues (w3v TB v) "rec" k s = v s := by
+      Symbolic.Env.update (w3v TB v) "rec" k s = v s := by
     have h' : s ≠ "rec" := fun e => hs (by simp [e])
-    simp only [bindValues, if_neg h']
+    simp only [Symbolic.Env.update, if_neg h']
     exact w3v_ne TB v s (fun hm => hs (by simp at hm ⊢; tauto))
   have hvv : ∀ s, s ∉ ["modulus", "tOff", "recBase", "cb", "rec"] →
       c3.lookupVar s = (v s : ℂ) := fun s hs => by rw [hw, hne s hs]
@@ -109,7 +109,7 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
     refine transportA gDefs ["modulus", "tOff", "recBase", "cb", "rec"]
       ["modulus", "tOff", "recBase", "cb", "rec", "i", "primeStride", "offL3c"]
       [("tOff", offE "offL3c"), ("modulus", .app "pAt" [.var "i"])] FL v
-      (bindValues (w3v TB v) "rec" k) (by decide) (by decide)
+      (Symbolic.Env.update (w3v TB v) "rec" k) (by decide) (by decide)
       (lookup_keys _ _ (by decide)) _ hok c3 c ?_ ?_ (fun s _ _ => hv s) ?_ ?_
     · intro c2 ha2 h2 x t hx
       have hmem := lookup_some _ _ _ hx
@@ -141,10 +141,10 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
   have : cb3 v + HoareLoop3Coherent.spanN v ≤ v "cb" + pW v := by unfold pW cb3 cb2; omega
   have : 2 * v "w3" < 2 ^ (2 * v "w3") := Nat.lt_two_pow_self
   have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
-  have e1 : bindValues (w3v TB v) "rec" k "cb" = cb3 v := rfl
-  have e2 : bindValues (w3v TB v) "rec" k "recBase" = rb v := rfl
-  have e3 : bindValues (w3v TB v) "rec" k "modulus" = TB.pr (v "i") := rfl
-  have e4 : bindValues (w3v TB v) "rec" k "tOff" = v "i" * v "primeStride" + v "offL3c" := rfl
+  have e1 : Symbolic.Env.update (w3v TB v) "rec" k "cb" = cb3 v := rfl
+  have e2 : Symbolic.Env.update (w3v TB v) "rec" k "recBase" = rb v := rfl
+  have e3 : Symbolic.Env.update (w3v TB v) "rec" k "modulus" = TB.pr (v "i") := rfl
+  have e4 : Symbolic.Env.update (w3v TB v) "rec" k "tOff" = v "i" * v "primeStride" + v "offL3c" := rfl
   unfold HoareLoop3Coherent.draft
   simp only [SProp'.holds]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,

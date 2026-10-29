@@ -32,11 +32,10 @@ open ResourceProof (gDefs gL1Req)
 open HoareLoop3Coherent (BrInv givenW lab0 outLab endN draft l3Defs rowFuel outWires)
 open HoareLoop1LookupContract (recordStride)
 open HoareLoop1Coherent (lab dl)
-open HoareLoop4LawNumeric (bindValues)
 
 /-- the first loop's call values -/
 def w1v (v : String → Nat) : String → Nat :=
-  bindValues v "tOff" (v "i" * v "primeStride" + v "offL1")
+  Symbolic.Env.update v "tOff" (v "i" * v "primeStride" + v "offL1")
 
 /-- the third loop's call values -/
 def w3v (TB : Tables) (v : String → Nat) : String → Nat
@@ -59,7 +58,7 @@ variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrE
     HoareLoop2Coherent.loopRow.requires)
   (cc3 : Ctx) (hv3 : ∀ s, cc3.lookupVar s = (w3v TB v s : ℂ))
   (ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
-  (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (bindValues (w3v TB v) "rec" k))
+  (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (Symbolic.Env.update (w3v TB v) "rec" k))
     (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires)
   (hrb3 : cc3.recBase = w3v TB v "top") (G3 : L3Geo (w3v TB v)) (hend3 : endN (w3v TB v) ≤ w3v TB v "recBase")
   (R3 : L3Rel v (w3v TB v))

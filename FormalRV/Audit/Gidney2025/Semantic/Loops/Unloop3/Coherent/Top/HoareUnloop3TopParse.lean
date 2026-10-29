@@ -28,7 +28,7 @@ open HoareLoop3Values (lookup3c_app_value)
 open HoareLoop3Outer (outer_app_value)
 open HoareUnloop3StepCells (bandWidth relW addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3StepLowering (flag)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareLookupWriters (clearBand)
 open HoareUnloop3RoundsCells (withU2)
 
@@ -135,13 +135,13 @@ theorem tpIn_vals : tpIn T (valsR v p) = tpIn T v := by
   funext z d
   unfold tpIn
   rw [recWires0_vals]
-  simp [tpInIn, RWn, valsR, bindValues, slotA, flag, bandWidth, allW, topW, relW]
+  simp [tpInIn, RWn, valsR, Symbolic.Env.update, slotA, flag, bandWidth, allW, topW, relW]
 
 theorem tpOut_vals : tpOut T (valsR v p) = tpOut T v := by
   funext z d
   unfold tpOut
   rw [recWires0_vals]
-  simp [tpOutIn, RWn, valsR, bindValues, slotA, flag, bandWidth, allW, topW, relW]
+  simp [tpOutIn, RWn, valsR, Symbolic.Env.update, slotA, flag, bandWidth, allW, topW, relW]
 
 end tvals
 
@@ -162,15 +162,15 @@ theorem tp_in_basis (p : Nat × Nat) :
     rs_bands F (ctxR c p) (valsR v p) hw ha' ht'
   obtain ⟨bt, -⟩ := tp_bands F (ctxR c p) (valsR v p) hw ha' ht'
   have hcap' : T.pr (valsR v p "i") ≤ 2 ^ (valsR v p "W3b" * valsR v p "w3") := by
-    simpa [valsR, bindValues] using hcap
-  have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, bindValues] using hp1
+    simpa [valsR, Symbolic.Env.update] using hcap
+  have hp1' : 1 < T.pr (valsR v p "i") := by simpa [valsR, Symbolic.Env.update] using hp1
   have hpy := py_value (F + 1) (ctxR c p) (valsR v p) hw ha' T hT hp1' hcap'
     (by rw [valsR_ne v p "W3a" (by decide) (by decide),
       valsR_ne v p "W3b" (by decide) (by decide)]; omega)
   rw [← tpIn_vals T v p]
   simp only [tpInW, basisOf, evalF_var_any, hw, toN_natCast, b0, bd, br, bt, brec, ba, bp, b0r,
     b1r, b2r, bf, bs, hpy, tpIn, tpInIn, clearBand]
-  simp [valsR, bindValues]
+  simp [valsR, Symbolic.Env.update]
 
 theorem tp_out_basis (p : Nat × Nat) :
     basisOf l3Defs (F + 1) (ctxR c p) tpOutW (fun _ ↦ false) = tpOut T v p.1 p.2 := by
@@ -184,7 +184,7 @@ theorem tp_out_basis (p : Nat × Nat) :
   rw [← tpOut_vals T v p]
   simp only [tpOutW, basisOf, evalF_var_any, hw, toN_natCast, bl, bhi, bd, br, brec, ba, bp, b0r,
     b1r, b2r, bf, bs, valN_toN hz, Nat.shiftRight_eq_div_pow, tpOut, tpOutIn, clearBand]
-  simp [valsR, bindValues]
+  simp [valsR, Symbolic.Env.update]
 
 theorem tp_in_vector :
     Ket.toVec l3Defs (F + 1) c (v "dim") tpInKet = ∑ p ∈ S0R v,
@@ -233,11 +233,11 @@ theorem tp_out_region (tanf tb : Nat → Nat) (N : TopNum T v tanf tb) (q : Nat)
     rs_bands F (ctxR c p) (valsR v p) hw ha' ht'
   obtain ⟨-, bhi⟩ := tp_bands F (ctxR c p) (valsR v p) hw ha' ht'
   have e (s : String) (h1 : s ≠ "z") (h2 : s ≠ "dlog") := valsR_ne v p s h1 h2
-  have eRW : RWn (valsR v p) = RWn v := by simp [RWn, valsR, bindValues]
+  have eRW : RWn (valsR v p) = RWn v := by simp [RWn, valsR, Symbolic.Env.update]
   have eTW : topW (valsR v p) = topW v := by
-    simp [topW, allW, relW, bandWidth, valsR, bindValues]
-  have eFl : flag (valsR v p) = flag v := by simp [flag, valsR, bindValues]
-  have eSl : slotA (valsR v p) = slotA v := by simp [slotA, valsR, bindValues]
+    simp [topW, allW, relW, bandWidth, valsR, Symbolic.Env.update]
+  have eFl : flag (valsR v p) = flag v := by simp [flag, valsR, Symbolic.Env.update]
+  have eSl : slotA (valsR v p) = slotA v := by simp [slotA, valsR, Symbolic.Env.update]
   simp only [tpOutW, Writer.wires, List.mem_append, bl, bhi, bd, br, brec, ba, bp, b0r, b1r, b2r,
     bf, bs, eRW, eTW, eFl, eSl, recWires0_vals, e "cb" (by decide) (by decide),
     e "dim" (by decide) (by decide), e "W3b" (by decide) (by decide),

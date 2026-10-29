@@ -28,7 +28,6 @@ open ResourceProof (gGadgets)
 open OnePrimeFramed (pW)
 open PrimesFramed (vk loopC)
 open FormalRV.QParam.Ex1W (hBandComW)
-open HoareLoop4LawNumeric (bindValues)
 
 /-! ### The mask -/
 

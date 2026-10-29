@@ -28,7 +28,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3StepCells (bandWidth widthE lkE ellE relE addrBand carryBand flagBand rail0Band rail1Band)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3HalfLowering (trip)
@@ -238,7 +238,7 @@ def hmCtx (c : Ctx) (p : Nat × Nat × Nat) : Ctx :=
   ((c.withVar "z" (p.1 : ℂ)).withVar "x" (p.2.1 : ℂ)).withVar "r" (p.2.2 : ℂ)
 
 def hmVals (v : String → Nat) (p : Nat × Nat × Nat) : String → Nat :=
-  bindValues (bindValues (bindValues v "z" p.1) "x" p.2.1) "r" p.2.2
+  Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update v "z" p.1) "x" p.2.1) "r" p.2.2
 
 theorem hm_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (p : Nat × Nat × Nat) : ∀ s, (hmCtx c p).lookupVar s = (hmVals v p s : ℂ) :=
@@ -258,11 +258,11 @@ theorem ha_vector (fl : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
   simp only [hIdx, Finset.sum_product]
   refine Finset.sum_congr rfl (fun z _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-    (valN_var _ _ _ _ _ (by simpa [bindValues] using h1 z "w3")))]
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h1 z "w3")))]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
   rw [sum_toVec _ _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ 2)
-    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "W3b"))
-      (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "w3"))))]
+    (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "W3b"))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "w3"))))]
   refine Finset.sum_congr rfl (fun r hr ↦ ?_)
   exact hbody (z, x, r) (by simp_all [hIdx])
 
@@ -278,7 +278,7 @@ theorem ha_amp (fl : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVa
       (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "dim")) (evalF_add_nat _ _ _ _ _ _ _ (vv "x")
         (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 _ (lit 2) (vv "w3")) (vv "r"))))
   rw [evalF_amp, hi, toN_natCast]
-  simp [hEnc, hmVals, bindValues, hmCtx, lookupAmp_withVar]
+  simp [hEnc, hmVals, Symbolic.Env.update, hmCtx, lookupAmp_withVar]
 
 /-- The half's band wires at any context reading `w`. -/
 theorem ha_bands (fl : Nat) (cc : Ctx) (w : String → Nat) (hw : ∀ s, cc.lookupVar s = (w s : ℂ))
@@ -353,15 +353,15 @@ theorem ha_bands (fl : Nat) (cc : Ctx) (w : String → Nat) (hw : ∀ s, cc.look
 
 section vals
 variable (v : String → Nat) (p : Nat × Nat × Nat)
-theorem hmv_z : hmVals v p "z" = p.1 := by simp [hmVals, bindValues]
-theorem hmv_x : hmVals v p "x" = p.2.1 := by simp [hmVals, bindValues]
-theorem hmv_r : hmVals v p "r" = p.2.2 := by simp [hmVals, bindValues]
+theorem hmv_z : hmVals v p "z" = p.1 := by simp [hmVals, Symbolic.Env.update]
+theorem hmv_x : hmVals v p "x" = p.2.1 := by simp [hmVals, Symbolic.Env.update]
+theorem hmv_r : hmVals v p "r" = p.2.2 := by simp [hmVals, Symbolic.Env.update]
 theorem hLab_hm : hLab (hmVals v p) = hLab v := by
-  funext z x r a; simp [hLab, hmVals, bindValues, slotA, hEnd, dlogLo, flag, bandWidth]
+  funext z x r a; simp [hLab, hmVals, Symbolic.Env.update, slotA, hEnd, dlogLo, flag, bandWidth]
 theorem hInLab_hm : hInLab (hmVals v p) = hInLab v := by
-  funext z x r; simp [hInLab, hmVals, bindValues, slotA, hEnd, dlogLo, flag, bandWidth]
+  funext z x r; simp [hInLab, hmVals, Symbolic.Env.update, slotA, hEnd, dlogLo, flag, bandWidth]
 theorem hmv_ne (s : String) (h1 : s ≠ "z") (h2 : s ≠ "x") (h3 : s ≠ "r") :
-    hmVals v p s = v s := by simp [hmVals, bindValues, h1, h2, h3]
+    hmVals v p s = v s := by simp [hmVals, Symbolic.Env.update, h1, h2, h3]
 end vals
 
 theorem ha_in_basis (fl : Nat) (c : Ctx) (v : String → Nat)
@@ -469,12 +469,12 @@ theorem ha_wires_mem (fl : Nat) (c : Ctx) (v : String → Nat)
     (valN_var _ _ _ _ _ (hv "dim"))
   have e1 (z : Nat) := valN_pow l3Defs fl (c.withVar "z" (z : ℂ)) (.lit 2)
     (.var "w3") 2 (v "w3") (evalF_lit_any _ _ _ _)
-    (valN_var _ _ _ _ _ (by simpa [bindValues] using h1 z "w3"))
+    (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h1 z "w3"))
   have e2 (z x : Nat) := valN_pow l3Defs fl ((c.withVar "z" (z : ℂ)).withVar "x"
     (x : ℂ)) (.lit 2) ((SExpr.var "W3b").mul (.var "w3")) 2 (v "W3b" * v "w3")
     (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _
-      (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "W3b"))
-      (valN_var _ _ _ _ _ (by simpa [bindValues] using h2 z x "w3")))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "W3b"))
+      (valN_var _ _ _ _ _ (by simpa [Symbolic.Env.update] using h2 z x "w3")))
   have hcast (n : Nat) : (do let j ← List.range n; pure (j : ℂ) : List ℂ) =
       (List.range n).map (fun j : Nat ↦ (j : ℂ)) := List.flatMap_pure_eq_map _ _
   simp only [haFam, Ket.wires, hcast, List.flatMap_map, e0, e1, e2, toN_natCast,
@@ -522,13 +522,13 @@ theorem ha_out_rest (fl : Nat) (c : Ctx) (v : String → Nat)
   have hvv (p : Nat × Nat × Nat) (s : String) (h1 : s ≠ "z") (h2 : s ≠ "x") (h3 : s ≠ "r") :=
     hmv_ne v p s h1 h2 h3
   have ehE (p : Nat × Nat × Nat) : hEnd (hmVals v p) = hEnd v := by
-    simp [hEnd, hmVals, bindValues, bandWidth]
+    simp [hEnd, hmVals, Symbolic.Env.update, bandWidth]
   have edl (p : Nat × Nat × Nat) : dlogLo (hmVals v p) = dlogLo v := by
-    simp [dlogLo, hmVals, bindValues]
+    simp [dlogLo, hmVals, Symbolic.Env.update]
   have esl (p : Nat × Nat × Nat) : slotA (hmVals v p) = slotA v := by
-    simp [slotA, hmVals, bindValues]
+    simp [slotA, hmVals, Symbolic.Env.update]
   have efl (p : Nat × Nat × Nat) : flag (hmVals v p) = flag v := by
-    simp [flag, hmVals, bindValues]
+    simp [flag, hmVals, Symbolic.Env.update]
   simp only [haOutW, Writer.wires, List.mem_append]
   constructor
   · intro hn

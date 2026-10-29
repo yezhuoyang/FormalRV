@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs pAt_app_value)
 open HoareDlogTables (Tables)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfCells (StepReq withK2 k2_values blockBody withK2_ne width_at)
 open HoareUnloop3RoundLowering (ventBase halfBValues)
@@ -327,14 +327,14 @@ theorem roundsReq_of (F : Nat) (ck : Ctx) (v : String → Nat) (tanf tb : Nat �
       intro addr ha
       have hk2 := bind_values _ _ hk1 "addr" addr
       have hf : fl = (F + 2 * v "W3b" + 3) +
-          AnfFold.anfFuel (2 * bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "w3")
-            (bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "ell" + 1)
-            (2 ^ (2 * bindValues (bindValues (withU2 v u2) "k" k) "addr" addr "w3")) + 9 := by
-        simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, bindValues, withU2]; simp; omega
+          AnfFold.anfFuel (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "w3")
+            (Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "ell" + 1)
+            (2 ^ (2 * Symbolic.Env.update (Symbolic.Env.update (withU2 v u2) "k" k) "addr" addr "w3")) + 9 := by
+        simp only [hfl, roundFuel, FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel, Symbolic.Env.update, withU2]; simp; omega
       rw [hf]
       exact roundVal_write _ _ _ tanf hk2
         (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n) T hTa
-        (by simp only [bindValues, withU2]; simp; have := N.p_two; omega) hj
+        (by simp only [Symbolic.Env.update, withU2]; simp; have := N.p_two; omega) hj
         (Tr.num.valA k hk addr ha) (Tr.num.valB k hk addr ha)
     · rw [allLt_iff_de _ _ _ _ _ _ _ vW]
       intro k2 hk2

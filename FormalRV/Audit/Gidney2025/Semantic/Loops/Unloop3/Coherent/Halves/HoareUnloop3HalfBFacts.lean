@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3HalfCells (StepReq withK2 k2_values block_req blockBody)
 
 theorem blockBodyB_calls :
@@ -102,7 +102,7 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
       (fun f a ↦ hte _ (fun s hs ↦ by
         have := bind_values _ _ hvk "addr" a s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this) f)).mp
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this) f)).mp
       (by
         have hf : FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v = FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F (withK2 v k2) := rfl
         rw [← hf]; exact htB)
@@ -118,7 +118,7 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
         have := bind_values _ _ (bind_values _ _ (bind_values _ _ (bind_values _ _ hvk "cube" k)
           "b" b) "mL" lo) "mH" hi s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this) f)).mp
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this) f)).mp
       hvB
     intro k hk b hb' lo hlo hi' hhi
     simpa [withK2, HoareUnloop3StepCells.VentLaw] using hi k hk b (by simpa [withK2] using hb') lo

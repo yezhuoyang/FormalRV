@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values allLt_iff)
+open HoareLoop4LawNumeric (bind_values allLt_iff)
 open HoareUnloop3StepCells (Layout bandWidth rowFuel VentLaw width_value cb_width_value)
 open HoareUnloop3HalfCells (StepReq withK2 k2_values block_req blockBody)
 
@@ -60,28 +60,28 @@ theorem tabAddr_iff (F : Nat) (c : Ctx) (w : String → Nat) (tanf : Nat → Nat
   intro ha
   let ca := c.withVar "addr" (addr : ℂ)
   have hva := bind_values c w hv "addr" addr
-  have lv (fl : Nat) (s : String) (n : Nat) (hs : bindValues w "addr" addr s = n) :
+  have lv (fl : Nat) (s : String) (n : Nat) (hs : Symbolic.Env.update w "addr" addr s = n) :
       SExpr.evalF gDefs fl ca (.var s) = (n : ℂ) :=
     valN_var gDefs fl ca s n ((hva s).trans (by rw [hs]))
   have hta : ∀ n, ca.lookupArr "Tanf" n = (tanf n : ℂ) := fun n ↦ by
     simpa [ca, Ctx.withVar, Ctx.lookupArr] using ht n
   have hw (fl : Nat) : SExpr.evalF gDefs fl ca (.mul (.lit 2) (.var "w3")) =
       ((2 * w "w3" : Nat) : ℂ) :=
-    evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lv fl "w3" _ (by simp [bindValues]))
+    evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2) (lv fl "w3" _ (by simp [Symbolic.Env.update]))
   have hW (fl : Nat) : SExpr.evalF gDefs fl ca (.add (.var "ell") (.lit 1)) =
       ((w "ell" + 1 : Nat) : ℂ) :=
-    evalF_add_nat _ _ _ _ _ _ _ (lv fl "ell" _ (by simp [bindValues])) (evalF_lit_any _ _ _ 1)
+    evalF_add_nat _ _ _ _ _ _ _ (lv fl "ell" _ (by simp [Symbolic.Env.update])) (evalF_lit_any _ _ _ 1)
   have hl1 := AnfFold.lookupVal_value_at tanf (2 * w "w3") (w "ell" + 1) T addr (F + 1) ca hta
-    _ _ _ _ hw hW (fun fl ↦ hte fl addr) (fun fl ↦ lv fl "addr" _ (by simp [bindValues]))
+    _ _ _ _ hw hW (fun fl ↦ hte fl addr) (fun fl ↦ lv fl "addr" _ (by simp [Symbolic.Env.update]))
   have hl2 := AnfFold.lookupVal_value_at tanf (2 * w "w3") (w "ell" + 1)
     (T + 2 ^ (2 * w "w3")) addr (F + 1) ca hta _ _ _ _ hw hW
     (fun fl ↦ evalF_add_nat _ _ _ _ _ _ _ (hte fl addr)
-      (pow2E_value gDefs fl ca (w "w3") (lv fl "w3" _ (by simp [bindValues]))))
-    (fun fl ↦ lv fl "addr" _ (by simp [bindValues]))
+      (pow2E_value gDefs fl ca (w "w3") (lv fl "w3" _ (by simp [Symbolic.Env.update]))))
+    (fun fl ↦ lv fl "addr" _ (by simp [Symbolic.Env.update]))
   have hfuel : F + 1 + AnfFold.anfFuel (2 * w "w3") (w "ell" + 1) (2 ^ (2 * w "w3")) + 2 =
       rowFuel F w := by unfold rowFuel; omega
   rw [hfuel] at hl1 hl2
-  have hmv := lv (rowFuel F w) "modulus" (w "modulus") (by simp [bindValues])
+  have hmv := lv (rowFuel F w) "modulus" (w "modulus") (by simp [Symbolic.Env.update])
   have hpw := valN_pow gDefs (rowFuel F w) ca (.lit 2) (.add (.var "ell") (.lit 1)) 2
     (w "ell" + 1) (evalF_lit_any _ _ _ 2) (hW _)
   constructor
@@ -184,7 +184,7 @@ theorem ventLaw_iff (F : Nat) (c : Ctx) (w : String → Nat) (tanf tb : Nat → 
     "mH" (hi : ℂ)
   have hvc := bind_values _ _ hvl "mH" hi
   have lv (s : String) (n : Nat)
-      (hs : bindValues (bindValues (bindValues (bindValues w "cube" k) "b" b) "mL" lo) "mH" hi
+      (hs : Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update w "cube" k) "b" b) "mL" lo) "mH" hi
         s = n) : SExpr.evalF gDefs F cc (.var s) = (n : ℂ) :=
     valN_var gDefs F cc s n ((hvc s).trans (by rw [hs]))
   have htc : ∀ n, cc.lookupArr "Tanf" n = (tanf n : ℂ) := fun n ↦ by
@@ -194,11 +194,11 @@ theorem ventLaw_iff (F : Nat) (c : Ctx) (w : String → Nat) (tanf tb : Nat → 
   have vo : SExpr.evalF gDefs F cc (te.add ((SExpr.var "cube").mul pow2E)) =
       ((T + k * 2 ^ (2 * w "w3") : Nat) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (hte F k b lo hi)
-      (evalF_mul_nat _ _ _ _ _ _ _ (lv "cube" _ (by simp [bindValues]))
-        (pow2E_value gDefs F cc (w "w3") (lv "w3" _ (by simp [bindValues]))))
+      (evalF_mul_nat _ _ _ _ _ _ _ (lv "cube" _ (by simp [Symbolic.Env.update]))
+        (pow2E_value gDefs F cc (w "w3") (lv "w3" _ (by simp [Symbolic.Env.update]))))
   exact vent_atom_iff F cc (w "w3") _ b lo hi tanf tb htc hbc _ _ _ _ _ vo
-    (lv "w3" _ (by simp [bindValues])) (lv "b" _ (by simp [bindValues]))
-    (lv "mL" _ (by simp [bindValues])) (lv "mH" _ (by simp [bindValues]))
+    (lv "w3" _ (by simp [Symbolic.Env.update])) (lv "b" _ (by simp [Symbolic.Env.update]))
+    (lv "mL" _ (by simp [Symbolic.Env.update])) (lv "mH" _ (by simp [Symbolic.Env.update]))
 
 /-! ### The step's parsed `requires` from numeric facts -/
 
@@ -363,7 +363,7 @@ theorem half_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → N
       (fun f a ↦ hte _ (fun s hs ↦ by
         have := bind_values _ _ hvk "addr" a s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this) f)).mp
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this) f)).mp
       (by
         have hf : rowFuel F v = rowFuel F (withK2 v k2) := rfl
         rw [← hf]; exact htA)
@@ -379,7 +379,7 @@ theorem half_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → N
         have := bind_values _ _ (bind_values _ _ (bind_values _ _ (bind_values _ _ hvk "cube" k)
           "b" b) "mL" lo) "mH" hi s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this) f)).mp
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this) f)).mp
       hvA
     intro k hk b hb' lo hlo hi' hhi
     simpa [withK2, VentLaw] using hi k hk b (by simpa [withK2] using hb') lo

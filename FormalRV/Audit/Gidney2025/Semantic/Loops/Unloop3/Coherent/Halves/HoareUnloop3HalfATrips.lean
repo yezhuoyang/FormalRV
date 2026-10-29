@@ -31,7 +31,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3StepCells (Member famIdx swOf Layout bandWidth rowFuel outLabel)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3HalfLowering (trip stepCmd)
@@ -287,10 +287,10 @@ theorem tripCtx_arr (c : Ctx) (v : String → Nat) (k : Nat) (nm : String) (n : 
     (tripCtx c v k).lookupArr nm n = c.lookupArr nm n := rfl
 
 theorem stepReq_bm {w : String → Nat} (h : StepReq w) (m : Nat) :
-    StepReq (bindValues w "m" m) := by
+    StepReq (Symbolic.Env.update w "m" m) := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simpa [bindValues, bandWidth] using ‹_›
+    simpa [Symbolic.Env.update, bandWidth] using ‹_›
 
 theorem tabNum_congr (w w' : String → Nat) (tanf : Nat → Nat) (T : Nat)
     (h3 : w' "w3" = w "w3") (he : w' "ell" = w "ell") (hm : w' "modulus" = w "modulus")
@@ -316,17 +316,17 @@ theorem trip_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     (HoareUnloop3StepCells.source_row_closed F (tripCtx c v k) (trip v false k) aenv tb hvR
       (fun n ↦ by rw [tripCtx_arr]; exact ht n) (fun n ↦ by rw [tripCtx_arr]; exact hb n))
   apply blockAt_of_block _ _ _ _ hB 0 (by norm_num) g
-  have hrf : rowFuel F (bindValues (trip v false k) "m" 0) = rowFuel F (trip v false k) := by
-    simp [rowFuel, bindValues]
+  have hrf : rowFuel F (Symbolic.Env.update (trip v false k) "m" 0) = rowFuel F (trip v false k) := by
+    simp [rowFuel, Symbolic.Env.update]
   rw [← hrf]
   exact step_requires_of F _ _ (arrAt aenv "Tanf") tb (rowCtx_values _ _ hvR 0 g)
     (fun n ↦ by rw [rowCtx_arr, tripCtx_arr]; exact ht n)
     (fun n ↦ by rw [rowCtx_arr, tripCtx_arr]; exact hb n) (stepReq_bm hfk.req 0)
-    (by simpa [bindValues] using hfk.mod_le)
-    (tabNum_congr v _ _ _ (by simp [bindValues]; rfl) (by simp [bindValues]; rfl)
-      (by simp [bindValues]; rfl) (by simpa [bindValues] using hfk.tabA))
-    (ventNum_congr v _ _ _ _ (by simp [bindValues]; rfl) (by simp [bindValues]; rfl)
-      (by simpa [bindValues] using hfk.ventA))
+    (by simpa [Symbolic.Env.update] using hfk.mod_le)
+    (tabNum_congr v _ _ _ (by simp [Symbolic.Env.update]; rfl) (by simp [Symbolic.Env.update]; rfl)
+      (by simp [Symbolic.Env.update]; rfl) (by simpa [Symbolic.Env.update] using hfk.tabA))
+    (ventNum_congr v _ _ _ _ (by simp [Symbolic.Env.update]; rfl) (by simp [Symbolic.Env.update]; rfl)
+      (by simpa [Symbolic.Env.update] using hfk.ventA))
 
 
 /-! ### The loop invariant -/

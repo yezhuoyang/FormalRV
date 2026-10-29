@@ -28,7 +28,6 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
 open HoareLoop3Coherent (BrInv givenW keyBranch nRec)
 open HoareLoop1Coherent (dl)
-open HoareLoop4LawNumeric (bindValues)
 
 /-- replacing the low `m` bits of a word below `2^D` keeps it below `2^D` -/
 theorem low_replace_lt (x r m D : Nat) (hx : x < 2 ^ D) (hm : m ≤ D) (hr : r < 2 ^ m) :

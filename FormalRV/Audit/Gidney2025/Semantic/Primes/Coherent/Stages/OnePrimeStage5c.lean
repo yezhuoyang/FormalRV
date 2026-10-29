@@ -25,7 +25,7 @@ open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
 open HoareUnloop3Coherent (draftTop tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR valsR sgnS tpFuel rs_vals_facts rs_bands recWires recWires0_vals rd_fam_mem CWFN l3Defs)
 open HoareUnloop3RoundsCells (withU2)
 open HoareLoop3Coherent (keyL BrInv)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareDlogTables (Tables)
 
 /-- the reverse third loop as a keyed stage of the branch invariant, from its parsed row -/
@@ -33,7 +33,7 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ)) (TB : Tables) (hT : TB.At cc)
-    (hr : ∀ (m : Nat) α, SProp'.holds l3Defs (tpFuel F (bindValues w "rec" m))
+    (hr : ∀ (m : Nat) α, SProp'.holds l3Defs (tpFuel F (Symbolic.Env.update w "rec" m))
       (ampC (cc.withVar "rec" (m : ℂ)) α) draftTop.requires)
     (hWn : (recWires (withU2 w 0)).Nodup) (hcb : w "cb" ≤ w "dim")
     (hWd : ∀ x ∈ recWires (withU2 w 0), x < w "dim")
@@ -47,34 +47,34 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     (rho : DensityMat (w "dim")) (I : BrInv (recWires (withU2 w 0)) B T amp lb rho)
     (hlab : ∀ m < 2 ^ (recWires (withU2 w 0)).length, ∀ x ∈ T,
       (canon3 w (lb m x)).2 ∈ Finset.range (2 ^ (w "W3a" * w "w3")) ∧
-      ∀ q, q < w "dim" → tpIn TB (bindValues w "rec" m) (bitWord (lb m x) (w "dim"))
+      ∀ q, q < w "dim" → tpIn TB (Symbolic.Env.update w "rec" m) (bitWord (lb m x) (w "dim"))
         (canon3 w (lb m x)).2 q = lb m x q) :
     BrInv (recWires (withU2 w 0))
       (restWires (w "dim") (Ket.wires l3Defs (tpFuel F w) cc tpOutKet) ++ B) T
-      (fun m x ↦ amp m x * sgnS TB (bindValues w "rec" m) (canon3 w (lb m x)).2)
-      (fun m x ↦ tpOut TB (bindValues w "rec" m) (bitWord (lb m x) (w "dim"))
+      (fun m x ↦ amp m x * sgnS TB (Symbolic.Env.update w "rec" m) (canon3 w (lb m x)).2)
+      (fun m x ↦ tpOut TB (Symbolic.Env.update w "rec" m) (bitWord (lb m x) (w "dim"))
         (canon3 w (lb m x)).2)
       (c_eval (HoareUnloop3TopLowering.command w aenv tb) rho) := by
   set W := recWires (withU2 w 0) with hWdef
   have hv0 := bind_values cc w hv "rec" 0
   have hva (α : ℕ → ℂ) : ∀ s, (ampC (cc.withVar "rec" ((0 : Nat) : ℂ)) α).lookupVar s =
-      (bindValues w "rec" 0 s : ℂ) := fun s ↦ hv0 s
+      (Symbolic.Env.update w "rec" 0 s : ℂ) := fun s ↦ hv0 s
   have ht0 : ∀ n, (cc.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tanf" n =
       (arrAt aenv "Tanf" n : ℂ) := fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n
   have hb0 : ∀ n, (cc.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tbar" n = (tb n : ℂ) :=
     fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n
   have N := HoareUnloop3Coherent.top_num (F + 2 * w "W3a" + 2 * w "W3b" + 31) _
-    (bindValues w "rec" 0) (arrAt aenv "Tanf") tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n)
+    (Symbolic.Env.update w "rec" 0) (arrAt aenv "Tanf") tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n)
     TB hT (hr 0 0)
   obtain ⟨a1, a2, a3, -⟩ := HoareUnloop3Coherent.top_all _ _ tb N
   have ha : 2 ≤ w "W3a" := a3
-  have htop0' : CWFN (bindValues w "rec" 0) + HoareUnloop3RecordSource.fourthWidth (bindValues w "rec" 0) ≤
-      bindValues w "rec" 0 "cb" := by have := N.rs.top; omega
+  have htop0' : CWFN (Symbolic.Env.update w "rec" 0) + HoareUnloop3RecordSource.fourthWidth (Symbolic.Env.update w "rec" 0) ≤
+      Symbolic.Env.update w "rec" 0 "cb" := by have := N.rs.top; omega
   have htop0 : CWFN w + HoareUnloop3RecordSource.fourthWidth w ≤ w "cb" := htop0'
-  have hp1' : 1 < TB.pr (bindValues w "rec" 0 "i") := by have := N.rs.p_two; omega
+  have hp1' : 1 < TB.pr (Symbolic.Env.update w "rec" 0 "i") := by have := N.rs.p_two; omega
   have hp1 : 1 < TB.pr (w "i") := hp1'
-  have hcap' : TB.pr (bindValues w "rec" 0 "i") ≤
-      2 ^ (bindValues w "rec" 0 "W3b" * bindValues w "rec" 0 "w3") :=
+  have hcap' : TB.pr (Symbolic.Env.update w "rec" 0 "i") ≤
+      2 ^ (Symbolic.Env.update w "rec" 0 "W3b" * Symbolic.Env.update w "rec" 0 "w3") :=
     le_trans N.rs.p_le (Nat.pow_le_pow_right (by norm_num) N.rs.ell_le)
   have hcap : TB.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3") := hcap'
   set G := tpFuel F w - 1 with hGdef
@@ -88,18 +88,18 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     unfold tpFuel HoareUnloop3Coherent.rsFuel HoareUnloop3Coherent.roundFuel
       FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel
     omega
-  have hWm (m : Nat) : recWires (withU2 (bindValues w "rec" m) 0) = W := rfl
-  have hWn' (m : Nat) : (recWires (withU2 (bindValues w "rec" m) 0)).Nodup := hWn
+  have hWm (m : Nat) : recWires (withU2 (Symbolic.Env.update w "rec" m) 0) = W := rfl
+  have hWn' (m : Nat) : (recWires (withU2 (Symbolic.Env.update w "rec" m) 0)).Nodup := hWn
   -- the member labels, read through the record writer
-  have hIn (m z x q : Nat) : tpIn TB (bindValues w "rec" m) z x q =
-      if q ∈ W then m.testBit (W.idxOf q) else tpInIn TB (bindValues w "rec" m) z x q := by
-    show writeBits (recWires (withU2 (bindValues w "rec" m) 0)) m
-      (tpInIn TB (bindValues w "rec" m) z x) q = _
+  have hIn (m z x q : Nat) : tpIn TB (Symbolic.Env.update w "rec" m) z x q =
+      if q ∈ W then m.testBit (W.idxOf q) else tpInIn TB (Symbolic.Env.update w "rec" m) z x q := by
+    show writeBits (recWires (withU2 (Symbolic.Env.update w "rec" m) 0)) m
+      (tpInIn TB (Symbolic.Env.update w "rec" m) z x) q = _
     rw [writeBits_list _ (hWn' m), hWm]
-  have hOut (m z x q : Nat) : tpOut TB (bindValues w "rec" m) z x q =
-      if q ∈ W then m.testBit (W.idxOf q) else tpOutIn TB (bindValues w "rec" m) z x q := by
-    show writeBits (recWires (withU2 (bindValues w "rec" m) 0)) m
-      (tpOutIn TB (bindValues w "rec" m) z x) q = _
+  have hOut (m z x q : Nat) : tpOut TB (Symbolic.Env.update w "rec" m) z x q =
+      if q ∈ W then m.testBit (W.idxOf q) else tpOutIn TB (Symbolic.Env.update w "rec" m) z x q := by
+    show writeBits (recWires (withU2 (Symbolic.Env.update w "rec" m) 0)) m
+      (tpOutIn TB (Symbolic.Env.update w "rec" m) z x) q = _
     rw [writeBits_list _ (hWn' m), hWm]
   have hsp (q : Nat) (hq : ¬ (¬ SpectU3 w q ∧ q ∉ W)) (hqW : q ∉ W) : SpectU3 w q := by
     by_contra hn; exact hq ⟨hn, hqW⟩
@@ -111,33 +111,33 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
       exact FormalRV.QParamSpec.Hoare.bitWord_congr _ _ _ (fun c hc ↦
         h _ (by omega) ⟨fun hs ↦ hs.2.2.2.2.2.2.2.2.2.2 ⟨by omega, by omega, by omega⟩,
           hdW c hc⟩))
-    (fun m z x ↦ tpIn TB (bindValues w "rec" m) z x)
-    (fun m z x ↦ tpOut TB (bindValues w "rec" m) z x)
+    (fun m z x ↦ tpIn TB (Symbolic.Env.update w "rec" m) z x)
+    (fun m z x ↦ tpOut TB (Symbolic.Env.update w "rec" m) z x)
     (fun m z x q hq hqW ↦ by
       show tpIn _ _ z x q = _
       rw [hIn, if_neg hqW]
-      exact tpInIn_spect TB (bindValues w "rec" m) z x q (hsp q hq hqW))
+      exact tpInIn_spect TB (Symbolic.Env.update w "rec" m) z x q (hsp q hq hqW))
     (fun m z z' x q hq ↦ by
       show tpIn _ _ z x q = tpIn _ _ z' x q
       rw [hIn, hIn, if_neg hq.2, if_neg hq.2]
-      exact tpInIn_reg TB (bindValues w "rec" m) z z' x q hq.1)
+      exact tpInIn_reg TB (Symbolic.Env.update w "rec" m) z z' x q hq.1)
     (fun m hm z x ↦ keyL_of_bits W hWn _ m hm (fun q hq ↦ by
       show tpIn _ _ z x q = _
       rw [hIn, if_pos hq]))
     (fun m z x q hq hqW ↦ by
       show tpOut _ _ z x q = _
       rw [hOut, if_neg hqW]
-      exact tpOutIn_spect TB (bindValues w "rec" m) z x q (hsp q hq hqW))
+      exact tpOutIn_spect TB (Symbolic.Env.update w "rec" m) z x q (hsp q hq hqW))
     (fun m z z' x q hq ↦ by
       show tpOut _ _ z x q = tpOut _ _ z' x q
       rw [hOut, hOut, if_neg hq.2, if_neg hq.2]
-      exact tpOutIn_reg TB (bindValues w "rec" m) hcb z z' x q hq.1)
+      exact tpOutIn_reg TB (Symbolic.Env.update w "rec" m) hcb z z' x q hq.1)
     (fun m hm z x ↦ keyL_of_bits W hWn _ m hm (fun q hq ↦ by
       show tpOut _ _ z x q = _
       rw [hOut, if_pos hq]))
-    (fun m d ↦ sgnS TB (bindValues w "rec" m) d) (HoareUnloop3TopLowering.command w aenv tb)
+    (fun m d ↦ sgnS TB (Symbolic.Env.update w "rec" m) d) (HoareUnloop3TopLowering.command w aenv tb)
     (fun m _ z hz x hx z' hz' x' hx' ↦ by
-      have hp := u3_pair F (cc.withVar "rec" (m : ℂ)) (bindValues w "rec" m) aenv tb
+      have hp := u3_pair F (cc.withVar "rec" (m : ℂ)) (Symbolic.Env.update w "rec" m) aenv tb
         (bind_values cc w hv "rec" m) (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
         (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb n) TB hT (hr m) (z, x) (z', x')
         (Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz, hx⟩)

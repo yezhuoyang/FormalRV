@@ -23,7 +23,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gL1Req)
 open HoareLoop3Coherent (givenW outWires endN spanN)
 open HoareUnloop3Coherent (draftTop tpOutKet tpFuel CWFN l3Defs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open FormalRV.QParamSpec.BasisForget (mem_restWires)
 
 /-- the first loop forgets wires of its record band only -/
@@ -87,27 +87,27 @@ theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : OPNu
     (ht5 : ∀ n, cc5.lookupArr "Tanf" n =
       (FormalRV.Examples.Lookup.SegCohLowering.arrAt aenv "Tanf" n : ℂ))
     (hb5 : ∀ n, cc5.lookupArr "Tbar" n = (tb n : ℂ)) (hT5 : TB.At cc5)
-    (hr5 : ∀ (m : Nat) α, SProp'.holds l3Defs (tpFuel F (bindValues (w5v TB v) "rec" m))
+    (hr5 : ∀ (m : Nat) α, SProp'.holds l3Defs (tpFuel F (Symbolic.Env.update (w5v TB v) "rec" m))
       (ampC (cc5.withVar "rec" (m : ℂ)) α) draftTop.requires) (x : Nat)
     (hx : x ∈ restWires (w5v TB v "dim") (Ket.wires l3Defs (tpFuel F (w5v TB v)) cc5 tpOutKet)) :
     (cb5 v ≤ x ∧ x < cb6 v) ∧ x ∉ givenW (w3v TB v) := by
   have hv0 := bind_values cc5 (w5v TB v) hv5 "rec" 0
   have hva (α : ℕ → ℂ) : ∀ s, (ampC (cc5.withVar "rec" ((0 : Nat) : ℂ)) α).lookupVar s =
-      (bindValues (w5v TB v) "rec" 0 s : ℂ) := fun s ↦ hv0 s
+      (Symbolic.Env.update (w5v TB v) "rec" 0 s : ℂ) := fun s ↦ hv0 s
   have ht0 : ∀ n, (cc5.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tanf" n =
       (FormalRV.Examples.Lookup.SegCohLowering.arrAt aenv "Tanf" n : ℂ) := fun n ↦ by
     simpa [Ctx.withVar, Ctx.lookupArr] using ht5 n
   have hb0 : ∀ n, (cc5.withVar "rec" ((0 : Nat) : ℂ)).lookupArr "Tbar" n = (tb n : ℂ) :=
     fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using hb5 n
   have NT := HoareUnloop3Coherent.top_num (F + 2 * w5v TB v "W3a" + 2 * w5v TB v "W3b" + 31) _
-    (bindValues (w5v TB v) "rec" 0) _ tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n) TB hT5 (hr5 0 0)
+    (Symbolic.Env.update (w5v TB v) "rec" 0) _ tb (hva 0) (fun n ↦ ht0 n) (fun n ↦ hb0 n) TB hT5 (hr5 0 0)
   obtain ⟨a1, a2, a3, -⟩ := HoareUnloop3Coherent.top_all _ _ tb NT
   have ha : 2 ≤ w5v TB v "W3a" := a3
-  have htop0' : CWFN (bindValues (w5v TB v) "rec" 0) + HoareUnloop3RecordSource.fourthWidth (bindValues (w5v TB v) "rec" 0) ≤
-      bindValues (w5v TB v) "rec" 0 "cb" := by have := NT.rs.top; omega
+  have htop0' : CWFN (Symbolic.Env.update (w5v TB v) "rec" 0) + HoareUnloop3RecordSource.fourthWidth (Symbolic.Env.update (w5v TB v) "rec" 0) ≤
+      Symbolic.Env.update (w5v TB v) "rec" 0 "cb" := by have := NT.rs.top; omega
   have htop0 : CWFN (w5v TB v) + HoareUnloop3RecordSource.fourthWidth (w5v TB v) ≤ w5v TB v "cb" := htop0'
-  have hcap' : TB.pr (bindValues (w5v TB v) "rec" 0 "i") ≤
-      2 ^ (bindValues (w5v TB v) "rec" 0 "W3b" * bindValues (w5v TB v) "rec" 0 "w3") :=
+  have hcap' : TB.pr (Symbolic.Env.update (w5v TB v) "rec" 0 "i") ≤
+      2 ^ (Symbolic.Env.update (w5v TB v) "rec" 0 "W3b" * Symbolic.Env.update (w5v TB v) "rec" 0 "w3") :=
     le_trans NT.rs.p_le (Nat.pow_le_pow_right (by norm_num) NT.rs.ell_le)
   have hcap : TB.pr (w5v TB v "i") ≤ 2 ^ (w5v TB v "W3b" * w5v TB v "w3") := hcap'
   have hp1 : 1 < TB.pr (w5v TB v "i") := by show 1 < TB.pr (v "i"); omega

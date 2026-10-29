@@ -25,14 +25,13 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
 open HoareLoop3Coherent (BrInv givenW lab0 outLab endN draft l3Defs rowFuel outWires savedN)
 open HoareLoop1Coherent (dl)
-open HoareLoop4LawNumeric (bindValues)
 open HoareUnloop3Coherent (oldN)
 
 section runA3
 variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrEnv) (md : Nat)
   (cc3 : Ctx) (hv3 : ∀ s, cc3.lookupVar s = (w3v TB v s : ℂ))
   (ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT3 : TB.At cc3)
-  (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (bindValues (w3v TB v) "rec" k))
+  (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (Symbolic.Env.update (w3v TB v) "rec" k))
     (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires)
   (hrb3 : cc3.recBase = w3v TB v "top") (G3 : L3Geo (w3v TB v)) (hend3 : endN (w3v TB v) ≤ w3v TB v "recBase")
   (R3 : L3Rel v (w3v TB v))
@@ -60,7 +59,7 @@ theorem run3 (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 v)
     (I2 : BrInv [] B2 S (fun _ ↦ a)
       (fun _ x ↦ oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2 0 0) rho2) :
     BrInv ([] ++ givenW (w3v TB v)) (restWires (v "dim") (outWires (w3v TB v)) ++ B2) S
-      (fun M x ↦ a x * l3κ TB (bindValues (w3v TB v) "rec" M)
+      (fun M x ↦ a x * l3κ TB (Symbolic.Env.update (w3v TB v) "rec" M)
         (E2 v aenv md dA x.2.1 % 2 ^ (v "W3a" * v "w3")))
       (fun M x ↦ oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) x.2.2
         (py3 TB v aenv md dA x.2.1) M)

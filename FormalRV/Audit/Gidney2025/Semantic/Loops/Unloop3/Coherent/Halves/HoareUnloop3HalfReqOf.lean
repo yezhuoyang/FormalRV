@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3StepCells (bandWidth width_value)
 open HoareUnloop3HalfLowering (trip)
 open HoareUnloop3HalfCells (StepReq withK2 k2_values blockBody jS kS slotS slotAS slotBS cbK
@@ -173,7 +173,7 @@ theorem tripTables_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat �
       exact tripTE_value high f _ w k2 (fun s hs ↦ by
         have := bind_values ck w hw "addr" a s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
         hk2v hk2 hj)).mpr hn
   have vent (high : Bool) (T : Nat) (hT : T = HoareUnloop3HalfLowering.trip w high k2 "tOff")
       (hn : VentNum w tanf tb T) :
@@ -187,7 +187,7 @@ theorem tripTables_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat �
         have := bind_values _ _ (bind_values _ _ (bind_values _ _ (bind_values ck w hw "cube" k)
           "b" b) "mL" lo) "mH" hi s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [bindValues] using this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
         hk2v hk2 hj)).mpr hn
   exact ⟨hm, tab false _ rfl h.tabA, vent false _ rfl h.ventA, hm, tab true _ rfl h.tabB,
     vent true _ rfl h.ventB⟩

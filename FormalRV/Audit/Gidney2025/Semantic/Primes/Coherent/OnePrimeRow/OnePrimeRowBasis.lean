@@ -21,7 +21,7 @@ open HoareDlogTables (Tables)
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoarePrimeRecordWidth (width_app_value)
 
 /-! ### One band at one wire: skipped, or hit -/
@@ -67,7 +67,7 @@ def mctx (c : Ctx) (x : Nat × Nat × Nat) : Ctx :=
 
 /-- its values -/
 def mval (v : String → Nat) (x : Nat × Nat × Nat) : String → Nat :=
-  bindValues (bindValues (bindValues v "z" x.1) "y" x.2.1) "a" x.2.2
+  Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update v "z" x.1) "y" x.2.1) "a" x.2.2
 
 theorem mctx_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (x : Nat × Nat × Nat) : ∀ s, (mctx c x).lookupVar s = (mval v x s : ℂ) :=
@@ -76,7 +76,7 @@ theorem mctx_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
 theorem mval_ne (v : String → Nat) (x : Nat × Nat × Nat) (s : String) (h : s ∉ ["z", "y", "a"]) :
     mval v x s = v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [mval, bindValues, if_neg h.1, if_neg h.2.1, if_neg h.2.2]
+  simp only [mval, Symbolic.Env.update, if_neg h.1, if_neg h.2.1, if_neg h.2.2]
 
 theorem pW_mval (v : String → Nat) (x : Nat × Nat × Nat) : pW (mval v x) = pW v := rfl
 

@@ -30,7 +30,7 @@ open HoareUnloop3StepCells (bandWidth relW)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3RoundsCells (withU2)
 open HoareLoop3Coherent (keyL BrInv)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareDlogTables (Tables)
 
 section wires
@@ -45,39 +45,39 @@ theorem tpOutW_wires_rec (c : Ctx) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT
     Writer.wires l3Defs (F + 1) (ctxR (c.withVar "rec" (m : ℂ)) p) tpOutW =
       Writer.wires l3Defs (F + 1) (ctxR c p') tpOutW := by
   have hv' := bind_values c v hv "rec" m
-  have ha' : 2 ≤ bindValues v "rec" m "W3a" := ha
-  have htop0' : CWFN (bindValues v "rec" m) + HoareUnloop3RecordSource.fourthWidth (bindValues v "rec" m) ≤
-      bindValues v "rec" m "cb" := htop0
-  have hp1' : 1 < T.pr (bindValues v "rec" m "i") := hp1
-  have hcap' : T.pr (bindValues v "rec" m "i") ≤
-      2 ^ (bindValues v "rec" m "W3b" * bindValues v "rec" m "w3") := hcap
-  have hF' : 2 * bindValues v "rec" m "W3a" + 2 * bindValues v "rec" m "W3b" + 30 ≤ F := hF
+  have ha' : 2 ≤ Symbolic.Env.update v "rec" m "W3a" := ha
+  have htop0' : CWFN (Symbolic.Env.update v "rec" m) + HoareUnloop3RecordSource.fourthWidth (Symbolic.Env.update v "rec" m) ≤
+      Symbolic.Env.update v "rec" m "cb" := htop0
+  have hp1' : 1 < T.pr (Symbolic.Env.update v "rec" m "i") := hp1
+  have hcap' : T.pr (Symbolic.Env.update v "rec" m "i") ≤
+      2 ^ (Symbolic.Env.update v "rec" m "W3b" * Symbolic.Env.update v "rec" m "w3") := hcap
+  have hF' : 2 * Symbolic.Env.update v "rec" m "W3a" + 2 * Symbolic.Env.update v "rec" m "W3b" + 30 ≤ F := hF
   obtain ⟨hw, ha1, ht1⟩ := rs_vals_facts F _ _ hv' ha' htop0' T hT hp1' hcap' hF' p
   obtain ⟨hw', ha2, ht2⟩ := rs_vals_facts F c v hv ha htop0 T hT hp1 hcap hF p'
   obtain ⟨-, bl, -, bd, br, ba, bp, b0r, b1r, b2r, bf, -, bs, brec⟩ :=
-    rs_bands F _ (valsR (bindValues v "rec" m) p) hw ha1 ht1
+    rs_bands F _ (valsR (Symbolic.Env.update v "rec" m) p) hw ha1 ht1
   obtain ⟨-, bl', -, bd', br', ba', bp', b0r', b1r', b2r', bf', -, bs', brec'⟩ :=
     rs_bands F (ctxR c p') (valsR v p') hw' ha2 ht2
-  obtain ⟨-, bhi⟩ := tp_bands F _ (valsR (bindValues v "rec" m) p) hw ha1 ht1
+  obtain ⟨-, bhi⟩ := tp_bands F _ (valsR (Symbolic.Env.update v "rec" m) p) hw ha1 ht1
   obtain ⟨-, bhi'⟩ := tp_bands F (ctxR c p') (valsR v p') hw' ha2 ht2
   have e (v0 : String → Nat) (q : Nat × Nat) (s : String) (h1 : s ≠ "z") (h2 : s ≠ "dlog") :=
     valsR_ne v0 q s h1 h2
-  have eb (s : String) (h : s ≠ "rec") : bindValues v "rec" m s = v s := by
-    simp [bindValues, h]
+  have eb (s : String) (h : s ≠ "rec") : Symbolic.Env.update v "rec" m s = v s := by
+    simp [Symbolic.Env.update, h]
   have eRW (v0 : String → Nat) (q : Nat × Nat) : RWn (valsR v0 q) = RWn v0 := by
-    simp [RWn, valsR, bindValues]
+    simp [RWn, valsR, Symbolic.Env.update]
   have eTW (v0 : String → Nat) (q : Nat × Nat) : topW (valsR v0 q) = topW v0 := by
-    simp [topW, allW, relW, bandWidth, valsR, bindValues]
+    simp [topW, allW, relW, bandWidth, valsR, Symbolic.Env.update]
   have eFl (v0 : String → Nat) (q : Nat × Nat) : flag (valsR v0 q) = flag v0 := by
-    simp [flag, valsR, bindValues]
+    simp [flag, valsR, Symbolic.Env.update]
   have eSl (v0 : String → Nat) (q : Nat × Nat) : slotA (valsR v0 q) = slotA v0 := by
-    simp [slotA, valsR, bindValues]
-  have eRWb : RWn (bindValues v "rec" m) = RWn v := by simp [RWn, bindValues]
-  have eTWb : topW (bindValues v "rec" m) = topW v := by
-    simp [topW, allW, relW, bandWidth, bindValues]
-  have eFlb : flag (bindValues v "rec" m) = flag v := by simp [flag, bindValues]
-  have eSlb : slotA (bindValues v "rec" m) = slotA v := by simp [slotA, bindValues]
-  have eRec : recWires (withU2 (bindValues v "rec" m) 0) = recWires (withU2 v 0) := rfl
+    simp [slotA, valsR, Symbolic.Env.update]
+  have eRWb : RWn (Symbolic.Env.update v "rec" m) = RWn v := by simp [RWn, Symbolic.Env.update]
+  have eTWb : topW (Symbolic.Env.update v "rec" m) = topW v := by
+    simp [topW, allW, relW, bandWidth, Symbolic.Env.update]
+  have eFlb : flag (Symbolic.Env.update v "rec" m) = flag v := by simp [flag, Symbolic.Env.update]
+  have eSlb : slotA (Symbolic.Env.update v "rec" m) = slotA v := by simp [slotA, Symbolic.Env.update]
+  have eRec : recWires (withU2 (Symbolic.Env.update v "rec" m) 0) = recWires (withU2 v 0) := rfl
   simp only [tpOutW, Writer.wires, bl, bhi, bd, br, brec, ba, bp, b0r, b1r, b2r, bf, bs,
     bl', bhi', bd', br', brec', ba', bp', b0r', b1r', b2r', bf', bs', eRW, eTW, eFl, eSl,
     recWires0_vals, eRWb, eTWb, eFlb, eSlb, eRec,
@@ -99,15 +99,15 @@ omit hF in
 /-- the row bound at any reading forgets the same wires -/
 theorem u3Rest_rec (cc : Ctx) (hv : ∀ s, cc.lookupVar s = (v s : ℂ)) (hT : T.At cc) (m : Nat)
     (G : Nat) (hG : tpFuel F v = G + 1) (hGF : 2 * v "W3a" + 2 * v "W3b" + 30 ≤ G) :
-    restWires (bindValues v "rec" m "dim") (Ket.wires l3Defs (tpFuel F (bindValues v "rec" m))
+    restWires (Symbolic.Env.update v "rec" m "dim") (Ket.wires l3Defs (tpFuel F (Symbolic.Env.update v "rec" m))
         (cc.withVar "rec" (m : ℂ)) tpOutKet) =
       restWires (v "dim") (Ket.wires l3Defs (tpFuel F v) cc tpOutKet) := by
-  rw [show bindValues v "rec" m "dim" = v "dim" from rfl]
+  rw [show Symbolic.Env.update v "rec" m "dim" = v "dim" from rfl]
   have hv' := bind_values cc v hv "rec" m
-  have hfu : tpFuel F (bindValues v "rec" m) = tpFuel F v := rfl
+  have hfu : tpFuel F (Symbolic.Env.update v "rec" m) = tpFuel F v := rfl
   have hmem (x : Nat) : x ∈ Ket.wires l3Defs (G + 1) (cc.withVar "rec" (m : ℂ)) tpOutKet ↔
       x ∈ Ket.wires l3Defs (G + 1) cc tpOutKet := by
-    rw [tpOutKet, rd_fam_mem (G + 1) _ (bindValues v "rec" m) hv' _ tpOutW x
+    rw [tpOutKet, rd_fam_mem (G + 1) _ (Symbolic.Env.update v "rec" m) hv' _ tpOutW x
         (x ∈ Writer.wires l3Defs (G + 1) (ctxR cc (0, 0)) tpOutW) (fun p' _ ↦ by
           rw [tpOutW_wires_rec G v ha htop0 T hp1 hcap hGF cc hv hT m p' (0, 0)]),
       rd_fam_mem (G + 1) cc v hv _ tpOutW x

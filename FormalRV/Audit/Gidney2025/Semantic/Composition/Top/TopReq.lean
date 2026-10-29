@@ -25,7 +25,7 @@ open OnePrimeFramed (conj holds_conj pW pW_int)
 open PrimesFramed (holds_of_conjs nconj holds_agree envOK_loop)
 open ApproxFramed (arow cwa_value)
 open HoareTailRow (tailWidth)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoarePrimeRecordWidth (widthInt)
 
 qparmspec_def trow from
@@ -235,7 +235,7 @@ end num
 /-! ### The approximate modexp's call context -/
 
 /-- the callee's values: its record base bound to `top` -/
-def uA (u : String → Nat) : String → Nat := bindValues u "cb" (u "top")
+def uA (u : String → Nat) : String → Nat := Symbolic.Env.update u "cb" (u "top")
 
 /-- the callee's context -/
 def cA (c : Ctx) (u : String → Nat) : Ctx := c.withVar "cb" ((u "top" : Nat) : ℂ)
@@ -245,9 +245,9 @@ theorem cA_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u
   bind_values c u hu "cb" (u "top")
 
 theorem uA_ne (u : String → Nat) (s : String) (h : s ≠ "cb") : uA u s = u s := by
-  simp only [uA, bindValues, if_neg h]
+  simp only [uA, Symbolic.Env.update, if_neg h]
 
-theorem uA_cb (u : String → Nat) : uA u "cb" = u "top" := by simp [uA, bindValues]
+theorem uA_cb (u : String → Nat) : uA u "cb" = u "top" := by simp [uA, Symbolic.Env.update]
 
 theorem ag_cA (c : Ctx) (u : String → Nat) : OnePrimeFramed.Subst.Ag ["cb"] (cA c u) c := by
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
@@ -259,7 +259,7 @@ theorem pW_uA (u : String → Nat) : pW (uA u) = pW u :=
 
 theorem tailWidth_uA (u : String → Nat) : tailWidth (uA u) = tailWidth u := by
   simp [tailWidth, HoareLoop1LookupContract.recordStride, HoareTailRow.relStride, uA,
-    bindValues]
+    Symbolic.Env.update]
 
 /-- which caller clause each verbatim callee clause is -/
 def aSrc : List (Nat × Nat) :=

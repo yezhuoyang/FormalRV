@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open OnePrimeFramed (conj holds_conj e3D e3f2 e3f1 eM zs clr clr3 cwE pW pW_int)
 open PrimesFramed (e3mb holds_of_conjs nconj holds_free okFree holds_agree envOK_loop pFuel
   cw_at mt_at)
@@ -121,10 +121,10 @@ theorem cwa_shape : gDefs.find? (fun q ↦ q.1 == "cWidthApprox") =
 
 theorem pW_bind (v : String → Nat) (s : String) (n : Nat)
     (h : s ∉ ["W1", "w1", "D", "cl", "w3", "W3a", "W3b", "ell", "W4", "w4", "f"]) :
-    pW (bindValues v s n) = pW v := by
+    pW (Symbolic.Env.update v s n) = pW v := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
-    HoareLoop1LookupContract.recordStride, bindValues, Ne.symm h.1, Ne.symm h.2.1,
+    HoareLoop1LookupContract.recordStride, Symbolic.Env.update, Ne.symm h.1, Ne.symm h.2.1,
     Ne.symm h.2.2.1, Ne.symm h.2.2.2.1, Ne.symm h.2.2.2.2.1, Ne.symm h.2.2.2.2.2.1,
     Ne.symm h.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.2.1,
     Ne.symm h.2.2.2.2.2.2.2.2.2.1, Ne.symm h.2.2.2.2.2.2.2.2.2.2]
@@ -139,16 +139,16 @@ theorem cwa_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
   simp only [List.map_cons, List.map_nil, hn]
   let cc : Ctx := { c with vars := [("nP", (n : ℂ))] ++ c.vars }
   change SExpr.evalF gDefs (F + 1) cc cwaBody = _
-  let w : String → Nat := bindValues v "nP" n
+  let w : String → Nat := Symbolic.Env.update v "nP" n
   have hw' : ∀ s, cc.lookupVar s = (w s : ℂ) := fun s ↦ by
     by_cases hs : s = "nP"
-    · subst hs; simp [cc, w, bindValues, Ctx.lookupVar]
-    · simpa [cc, w, bindValues, Ctx.lookupVar, hs, Ne.symm hs] using hv s
-  have hwv (s : String) (hs : s ≠ "nP") : w s = v s := by simp [w, bindValues, hs]
+    · subst hs; simp [cc, w, Symbolic.Env.update, Ctx.lookupVar]
+    · simpa [cc, w, Symbolic.Env.update, Ctx.lookupVar, hs, Ne.symm hs] using hv s
+  have hwv (s : String) (hs : s ≠ "nP") : w s = v s := by simp [w, Symbolic.Env.update, hs]
   have vv (s : String) (hs : s ≠ "nP") : SExpr.evalF gDefs (F + 1) cc (.var s) = (v s : ℂ) := by
     rw [← hwv s hs]; exact valN_var _ _ _ _ _ (hw' s)
   have hcw := width_app_value F cc w (.var "nP") n hw' (valN_var _ _ _ _ _ (by
-    rw [hw']; simp [w, bindValues]))
+    rw [hw']; simp [w, Symbolic.Env.update]))
   rw [← pW_int w (by rw [hwv "D" (by decide)]; exact hD)
     (by rw [hwv "D" (by decide), hwv "cl" (by decide)]; exact hcl)
     (by rw [hwv "W3a" (by decide)]; exact ha), pW_bind v "nP" n (by decide)] at hcw
@@ -193,7 +193,7 @@ theorem rowFuel_lin (F : Nat) (v : String → Nat) :
   unfold TailFramed.rowFuel HoareTailRow.tailFuel HoareLoop1LookupAgreement.fuel; omega
 
 /-- the tail's values: the record base after the primes -/
-def tv (u : String → Nat) : String → Nat := bindValues u "cb" (u "cb" + u "P" * pW u)
+def tv (u : String → Nat) : String → Nat := Symbolic.Env.update u "cb" (u "cb" + u "P" * pW u)
 
 /-- the tail's call context -/
 def ct (c : Ctx) (u : String → Nat) : Ctx := c.withVar "cb" ((u "cb" + u "P" * pW u : Nat) : ℂ)
@@ -202,10 +202,10 @@ theorem ct_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u
     ∀ s, (ct c u).lookupVar s = (tv u s : ℂ) := bind_values c u hu "cb" _
 
 theorem tv_ne (u : String → Nat) (s : String) (h : s ≠ "cb") : tv u s = u s := by
-  simp [tv, bindValues, h]
+  simp [tv, Symbolic.Env.update, h]
 
 theorem tv_cb (u : String → Nat) : tv u "cb" = u "cb" + u "P" * pW u := by
-  simp [tv, bindValues]
+  simp [tv, Symbolic.Env.update]
 
 theorem rowFuel_tv (F : Nat) (u : String → Nat) :
     TailFramed.rowFuel F (tv u) = TailFramed.rowFuel F u := by

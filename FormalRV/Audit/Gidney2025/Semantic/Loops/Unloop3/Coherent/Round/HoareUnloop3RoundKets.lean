@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareDlogTables (Tables)
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareAddNoCarryCoherent (recs mem_recs)
 
 /-- The `ensures` phase of member `p`. -/
@@ -143,12 +143,12 @@ theorem rd_out_rest :
   obtain ⟨-, -, -, -, -, ba, bp, b0r, b1r, b2r, bf, -, bs⟩ :=
     ha_bands (F + 1) (ctxR c p) (valsR w p) hw hj
   have e (s : String) (h1 : s ≠ "z") (h2 : s ≠ "dlog") := valsR_ne w p s h1 h2
-  have eRW : RWn (valsR w p) = RWn w := by simp [RWn, valsR, bindValues]
-  have eBW : bandWidth (valsR w p) = bandWidth w := by simp [bandWidth, valsR, bindValues]
+  have eRW : RWn (valsR w p) = RWn w := by simp [RWn, valsR, Symbolic.Env.update]
+  have eBW : bandWidth (valsR w p) = bandWidth w := by simp [bandWidth, valsR, Symbolic.Env.update]
   have eRec : recWires (valsR w p) = recWires w := by
-    unfold recWires; rw [recPosW_vals]; simp [recNN, valsR, bindValues]
-  have eFl : flag (valsR w p) = flag w := by simp [flag, valsR, bindValues]
-  have eSl : slotA (valsR w p) = slotA w := by simp [slotA, valsR, bindValues]
+    unfold recWires; rw [recPosW_vals]; simp [recNN, valsR, Symbolic.Env.update]
+  have eFl : flag (valsR w p) = flag w := by simp [flag, valsR, Symbolic.Env.update]
+  have eSl : slotA (valsR w p) = slotA w := by simp [slotA, valsR, Symbolic.Env.update]
   simp only [rdOutW, Writer.wires, List.mem_append, bl, bhi, bd, br, brec, ba, bp, b0r, b1r, b2r,
     bf, bs, eRW, eBW, eRec, eFl, eSl, e "cb" (by decide) (by decide),
     e "dim" (by decide) (by decide), e "W3b" (by decide) (by decide),

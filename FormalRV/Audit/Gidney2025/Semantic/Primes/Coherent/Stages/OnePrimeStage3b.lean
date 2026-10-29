@@ -24,7 +24,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
 open HoareLoop3Coherent (lab0 outLab givenW keyBranch keyL S0 endN mzB outWires draft
   l3Defs rowFuel BrInv hold_draft layout_draft modulus_eq named_iff)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareDlogTables (Tables)
 
 /-- a label holding a reading on distinct record wires has that reading as its key -/
@@ -56,42 +56,42 @@ variable (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
   (hw : ∀ s, cc.lookupVar s = (w s : ℂ))
   (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
   (TB : Tables) (hT : TB.At cc)
-  (hr : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (bindValues w "rec" k))
+  (hr : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (Symbolic.Env.update w "rec" k))
     (ampC (cc.withVar "rec" (k : ℂ)) α) draft.requires)
 include hw ht hT hr
 
 /-- the row bound at any reading forgets the same wires: those its `ensures` leaves unnamed -/
 theorem l3Rest_rec (k : Nat) :
-    l3Rest F (cc.withVar "rec" (k : ℂ)) (bindValues w "rec" k) =
+    l3Rest F (cc.withVar "rec" (k : ℂ)) (Symbolic.Env.update w "rec" k) =
       restWires (w "dim") (outWires w) := by
-  have hw' : ∀ s, (cc.withVar "rec" (k : ℂ)).lookupVar s = (bindValues w "rec" k s : ℂ) :=
+  have hw' : ∀ s, (cc.withVar "rec" (k : ℂ)).lookupVar s = (Symbolic.Env.update w "rec" k s : ℂ) :=
     bind_values cc w hw "rec" k
   have ht' : ∀ n, (cc.withVar "rec" (k : ℂ)).lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ) :=
     fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n
   have hwa : ∀ s, (ampC (cc.withVar "rec" (k : ℂ)) 0).lookupVar s =
-      (bindValues w "rec" k s : ℂ) := fun s ↦ hw' s
+      (Symbolic.Env.update w "rec" k s : ℂ) := fun s ↦ hw' s
   have hold := hold_draft _ _ (hr k 0)
-  obtain ⟨h, htop⟩ := layout_draft _ _ (bindValues w "rec" k) hwa (hr k 0)
-  obtain ⟨hmod, hmle⟩ := modulus_eq (F + 2 * bindValues w "rec" k "W3a" +
-    2 * bindValues w "rec" k "W3b" + 40) _ (bindValues w "rec" k) hwa h aenv (fun n ↦ ht' n) TB hT hold
-  have hp1 : 1 < TB.pr (bindValues w "rec" k "i") := by have := h.modulus_pos; omega
-  have hcap : TB.pr (bindValues w "rec" k "i") ≤
-      2 ^ (bindValues w "rec" k "W3b" * bindValues w "rec" k "w3") := by
+  obtain ⟨h, htop⟩ := layout_draft _ _ (Symbolic.Env.update w "rec" k) hwa (hr k 0)
+  obtain ⟨hmod, hmle⟩ := modulus_eq (F + 2 * Symbolic.Env.update w "rec" k "W3a" +
+    2 * Symbolic.Env.update w "rec" k "W3b" + 40) _ (Symbolic.Env.update w "rec" k) hwa h aenv (fun n ↦ ht' n) TB hT hold
+  have hp1 : 1 < TB.pr (Symbolic.Env.update w "rec" k "i") := by have := h.modulus_pos; omega
+  have hcap : TB.pr (Symbolic.Env.update w "rec" k "i") ≤
+      2 ^ (Symbolic.Env.update w "rec" k "W3b" * Symbolic.Env.update w "rec" k "w3") := by
     rw [← hmod]; exact hmle.trans (Nat.pow_le_pow_right (by norm_num) h.covers_residue)
-  have hpg : 2 * bindValues w "rec" k "w3" + 1 ≤ 2 ^ (2 * bindValues w "rec" k "w3") :=
+  have hpg : 2 * Symbolic.Env.update w "rec" k "w3" + 1 ≤ 2 ^ (2 * Symbolic.Env.update w "rec" k "w3") :=
     Nat.lt_two_pow_self
   have ha := h.outer_count
-  obtain ⟨G, hG⟩ : ∃ G, rowFuel F (bindValues w "rec" k) = G + 1 :=
-    ⟨rowFuel F (bindValues w "rec" k) - 1, by unfold rowFuel HoareLoop3TableAgreement.fuel; omega⟩
-  have hGb : 2 * bindValues w "rec" k "W3a" + 2 * bindValues w "rec" k "W3b" + 20 ≤ G := by
+  obtain ⟨G, hG⟩ : ∃ G, rowFuel F (Symbolic.Env.update w "rec" k) = G + 1 :=
+    ⟨rowFuel F (Symbolic.Env.update w "rec" k) - 1, by unfold rowFuel HoareLoop3TableAgreement.fuel; omega⟩
+  have hGb : 2 * Symbolic.Env.update w "rec" k "W3a" + 2 * Symbolic.Env.update w "rec" k "W3b" + 20 ≤ G := by
     unfold rowFuel HoareLoop3TableAgreement.fuel at hG; omega
-  have eo : outWires (bindValues w "rec" k) = outWires w := rfl
-  have ed : bindValues w "rec" k "dim" = w "dim" := rfl
+  have eo : outWires (Symbolic.Env.update w "rec" k) = outWires w := rfl
+  have ed : Symbolic.Env.update w "rec" k "dim" = w "dim" := rfl
   unfold l3Rest restWires
   rw [hG, ed]
   apply List.filter_congr
   intro q _
-  rw [decide_eq_decide, named_iff G _ (bindValues w "rec" k) hw' hpg ha TB hT hp1 hcap hGb, eo]
+  rw [decide_eq_decide, named_iff G _ (Symbolic.Env.update w "rec" k) hw' hpg ha TB hT hp1 hcap hGb, eo]
 
 /-- the third loop as a branching stage of the branch invariant, from its parsed given row -/
 theorem l3_stage (hrb : cc.recBase = w "top") (G3 : L3Geo w) (hend : endN w ≤ w "recBase")
@@ -105,16 +105,16 @@ theorem l3_stage (hrb : cc.recBase = w "top") (G3 : L3Geo w) (hend : endN w ≤ 
         lab0 w (bitWord (lb m x) (w "dim")) (canon3 w (lb m x)).2 q = lb m x q) :
     BrInv (W ++ givenW w) (restWires (w "dim") (outWires w) ++ B) T
       (fun M x ↦ amp (M % 2 ^ W.length) x *
-        l3κ TB (bindValues w "rec" (M / 2 ^ W.length)) (canon3 w (lb (M % 2 ^ W.length) x)).2)
+        l3κ TB (Symbolic.Env.update w "rec" (M / 2 ^ W.length)) (canon3 w (lb (M % 2 ^ W.length) x)).2)
       (fun M x ↦ outLab w (HoareUnloop3Coherent.oldN TB (w "w3") (w "i")
           (canon3 w (lb (M % 2 ^ W.length) x)).2 (w "W3a" - 2)) (M / 2 ^ W.length)
         (bitWord (lb (M % 2 ^ W.length) x) (w "dim")) (canon3 w (lb (M % 2 ^ W.length) x)).2)
       (c_eval (HoareLoop3A2ParentContract.command w aenv) rho) := by
-  have hbr (k : Nat) := l3_branch F (cc.withVar "rec" (k : ℂ)) (bindValues w "rec" k) aenv
+  have hbr (k : Nat) := l3_branch F (cc.withVar "rec" (k : ℂ)) (Symbolic.Env.update w "rec" k) aenv
     (bind_values cc w hw "rec" k) (fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n)
-    TB hT (by simpa [Ctx.withVar, bindValues] using hrb) (hr k)
+    TB hT (by simpa [Ctx.withVar, Symbolic.Env.update] using hrb) (hr k)
   have hmem (z x : Nat) (hz : z < 2 ^ w "dim") (hx : x ∈ Finset.range (2 ^ (w "W3a" * w "w3")))
-      (k : Nat) : (z, x) ∈ S0 (bindValues w "rec" k) :=
+      (k : Nat) : (z, x) ∈ S0 (Symbolic.Env.update w "rec" k) :=
     Finset.mem_product.mpr ⟨Finset.mem_range.mpr hz, hx⟩
   exact stage_local_branch W B (restWires (w "dim") (outWires w)) (givenW w) hW hB
     (fun x hx ↦ restWires_lt _ _ x hx) G3.given_dim hWB
@@ -130,7 +130,7 @@ theorem l3_stage (hrb : cc.recBase = w "top") (G3 : L3Geo w) (hend : endN w ≤ 
     (fun k z x q hq ↦ outLab_spect3 G3 _ k z x q (not_not.mp hq))
     (fun k z z' x q hq ↦ outLab_reg3 G3 _ k z z' x q hq)
     (fun k hk z x ↦ outLab_key G3 hend _ k z x hk)
-    (fun k d ↦ l3κ TB (bindValues w "rec" k) d) (HoareLoop3A2ParentContract.command w aenv)
+    (fun k d ↦ l3κ TB (Symbolic.Env.update w "rec" k) d) (HoareLoop3A2ParentContract.command w aenv)
     (fun z hz x hx z' hz' x' hx' ↦ (hbr 0 (z, x) (z', x') (hmem z x hz hx 0)
       (hmem z' x' hz' hx' 0)).1)
     (fun k hk z hz x hx z' hz' x' hx' ↦ by

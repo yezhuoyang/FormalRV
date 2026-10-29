@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open OnePrimeFramed (wb_skip1 wb_hit1 wb_skip3 wb_hit3 cl_skip1 cl_hit1 cl_skip3 cl_hit3 mod3
   e3D e3f2 e3f1 eM zs clr clr3 core cwE pW dAf)
 
@@ -42,7 +42,7 @@ def pctx (c : Ctx) (x : Nat × Nat × Nat) : Ctx :=
 
 /-- its values -/
 def pval (u : String → Nat) (x : Nat × Nat × Nat) : String → Nat :=
-  bindValues (bindValues (bindValues u "z" x.1) "y" x.2.1) "s" x.2.2
+  Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update u "z" x.1) "y" x.2.1) "s" x.2.2
 
 theorem pctx_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
     (x : Nat × Nat × Nat) : ∀ s, (pctx c x).lookupVar s = (pval u x s : ℂ) :=
@@ -51,11 +51,11 @@ theorem pctx_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = 
 theorem pval_ne (u : String → Nat) (x : Nat × Nat × Nat) (s : String) (h : s ∉ ["z", "y", "s"]) :
     pval u x s = u s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [pval, bindValues, if_neg h.1, if_neg h.2.1, if_neg h.2.2]
+  simp only [pval, Symbolic.Env.update, if_neg h.1, if_neg h.2.1, if_neg h.2.2]
 
 theorem pW_pval (u : String → Nat) (x : Nat × Nat × Nat) : pW (pval u x) = pW u := by
   simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
-    HoareLoop1LookupContract.recordStride, pval, bindValues]
+    HoareLoop1LookupContract.recordStride, pval, Symbolic.Env.update]
 
 section member
 variable (FL : Nat) (hFL : 1 ≤ FL) (c : Ctx) (TB : Tables) (u : String → Nat)

@@ -22,7 +22,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs pAt_app_value)
 open HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareUnloop3Coherent (allLt_iff_de)
 
 /-- the row's fuel: enough for every define its `requires` calls -/
@@ -72,9 +72,9 @@ theorem op_val (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ 
   -- the contexts binding a quantified variable
   have ectx (x : String) (n : Nat) (s : String) (hs : s ≠ x) :
       (c.withVar x (n : ℂ)).lookupVar s = (v s : ℂ) := by
-    rw [bind_values c v hv x n s]; simp [bindValues, hs]
+    rw [bind_values c v hv x n s]; simp [Symbolic.Env.update, hs]
   have exv (x : String) (n : Nat) : (c.withVar x (n : ℂ)).lookupVar x = (n : ℂ) := by
-    rw [bind_values c v hv x n x]; simp [bindValues]
+    rw [bind_values c v hv x n x]; simp [Symbolic.Env.update]
   -- the second loop's value at a bound `x0`
   have hpy2 (x0 : Nat) (fl : Nat) (hfl : 2 * (v "D" - v "cl") + 8 ≤ fl) :
       SExpr.evalF gDefs fl (c.withVar "x0" (x0 : ℂ)) (.app "pyLoop2" [.var "D", .var "cl",

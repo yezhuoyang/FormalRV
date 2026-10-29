@@ -23,27 +23,26 @@ open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
 open HoareConstAddCoherent (writeBits_ite1)
 open HoareUnloop3RoundLowering (ventBase ventValues halfBValues withCb withCb_ne)
-open HoareLoop4LawNumeric (bindValues)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open ReadoutGraphSupport (Meets)
 
 /-! ### The callee value maps -/
 
 /-- HalfB's values at saved bits `ms`. -/
-def vbOf (v : String → Nat) (ms : Nat) : String → Nat := bindValues (halfBValues v) "ms" ms
+def vbOf (v : String → Nat) (ms : Nat) : String → Nat := Symbolic.Env.update (halfBValues v) "ms" ms
 
 /-- The vent's values at record word `R`. -/
-def vvOf (v : String → Nat) (R : Nat) : String → Nat := bindValues (ventValues v) "mr" R
+def vvOf (v : String → Nat) (R : Nat) : String → Nat := Symbolic.Env.update (ventValues v) "mr" R
 
 theorem vb_ne (v : String → Nat) (ms : Nat) (s : String) (h1 : s ≠ "cb") (h2 : s ≠ "ms") :
     vbOf v ms s = v s := by
-  simp only [vbOf, bindValues, if_neg h2, halfBValues, withCb_ne v _ s h1]
+  simp only [vbOf, Symbolic.Env.update, if_neg h2, halfBValues, withCb_ne v _ s h1]
 
 theorem vb_cb (v : String → Nat) (ms : Nat) : vbOf v ms "cb" = hEnd v := by
-  simp [vbOf, bindValues, halfBValues, withCb, hEnd]
+  simp [vbOf, Symbolic.Env.update, halfBValues, withCb, hEnd]
 
 theorem vb_ms (v : String → Nat) (ms : Nat) : vbOf v ms "ms" = ms := by
-  simp [vbOf, bindValues]
+  simp [vbOf, Symbolic.Env.update]
 
 theorem vb_bw (v : String → Nat) (ms : Nat) : bandWidth (vbOf v ms) = bandWidth v := by
   unfold bandWidth
@@ -58,7 +57,7 @@ theorem vv_fields (v : String → Nat) (R : Nat) :
     vvOf v R "mBase" = ventBase v ∧ vvOf v R "stride" = 1 ∧ vvOf v R "width" = v "ell" + 1 ∧
     vvOf v R "tgtBase" = v "helpBase" + 1 ∧ vvOf v R "tgtStride" = 3 ∧ vvOf v R "mr" = R ∧
     vvOf v R "dim" = v "dim" := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [vvOf, bindValues, ventValues]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [vvOf, Symbolic.Env.update, ventValues]
 
 /-! ### Bands -/
 

@@ -19,7 +19,7 @@ namespace FormalRV.Audit.Gidney2025.PrimesFramed
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open OnePrimeFramed (conj holds_conj oprow e3D e3f2 e3f1 eM zs clr clr3 core cwE pW)
 open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
 open OnePrimeFramed.Subst (Ag av appFree)
@@ -241,7 +241,7 @@ theorem holds_free (F : Nat) (S : List String) :
 
 /-- the `k`-th prime's values: the loop index and the prime's record base bound -/
 def vk (u : String → Nat) (k : Nat) : String → Nat :=
-  bindValues (bindValues u "i" k) "cb" (u "cb" + k * pW u)
+  Symbolic.Env.update (Symbolic.Env.update u "i" k) "cb" (u "cb" + k * pW u)
 
 /-- the `k`-th prime's call context -/
 def ck (c : Ctx) (u : String → Nat) (k : Nat) : Ctx :=
@@ -254,17 +254,17 @@ theorem ck_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u
 theorem vk_ne (u : String → Nat) (k : Nat) (s : String) (h : s ∉ ["i", "cb"]) :
     vk u k s = u s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [vk, bindValues, if_neg h.1, if_neg h.2]
+  simp only [vk, Symbolic.Env.update, if_neg h.1, if_neg h.2]
 
 theorem vk_i (u : String → Nat) (k : Nat) : vk u k "i" = k := by
-  simp only [vk, bindValues]; rfl
+  simp only [vk, Symbolic.Env.update]; rfl
 
 theorem vk_cb (u : String → Nat) (k : Nat) : vk u k "cb" = u "cb" + k * pW u := by
-  simp only [vk, bindValues]; rfl
+  simp only [vk, Symbolic.Env.update]; rfl
 
 theorem pW_vk (u : String → Nat) (k : Nat) : pW (vk u k) = pW u := by
   simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,
-    HoareLoop1LookupContract.recordStride, vk, bindValues]
+    HoareLoop1LookupContract.recordStride, vk, Symbolic.Env.update]
 
 theorem ag_glob (c : Ctx) (u : String → Nat) (k : Nat) :
     OnePrimeFramed.Subst.Ag ["i", "cb"] (ck c u k) c := by
