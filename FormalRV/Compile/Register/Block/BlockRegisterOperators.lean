@@ -65,11 +65,6 @@ theorem onPort_family {P : Type} [Fintype P] [DecidableEq P] (A : Matrix P P ℂ
         simp at hh
       simp [BlockEncoding.onPort, family, ih, hz]
 
-theorem wireEquiv_apply (width count : Nat) (p : Fin count) (i : Fin width) :
-    InventoryPhysicalLayout.blockWires width count (p, i) = wire width count p i := by
-  apply Fin.ext
-  simp [InventoryPhysicalLayout.blockWires, wire, finProdFinEquiv_apply_val, Nat.add_comm]
-
 theorem family_ops (width count : Nat) (f : Nat → Pauli) :
     (family count (fun p ↦ opsMat width (fun i ↦ f (width * p.val + i)))).submatrix
         (index width count).symm (index width count).symm = opsMat (width * count) f := by
@@ -95,7 +90,7 @@ theorem family_ops (width count : Nat) (f : Nat → Pauli) :
   rw [← Fintype.prod_prod_type entry]
   apply Fintype.prod_equiv (InventoryPhysicalLayout.blockWires width count)
   intro ⟨p, i⟩
-  rw [wireEquiv_apply, index_bit, index_bit]
+  rw [InventoryPhysicalLayout.blockWires_apply, index_bit, index_bit]
   rfl
 
 theorem onPort_ops (width count : Nat) (port : Fin count) (f g : Nat → Pauli)
@@ -214,7 +209,6 @@ theorem declared_intertwines (c : CertifiedCodeBlock.Certificate code)
 #verify_clean family_apply
 #verify_clean family_one
 #verify_clean onPort_family
-#verify_clean wireEquiv_apply
 #verify_clean family_ops
 #verify_clean onPort_ops
 #verify_clean onPort_smul

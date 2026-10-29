@@ -111,7 +111,7 @@ def certificate : WireObservationChart.Certificate
     obtain ⟨state, rfl⟩ := (BlockRegister.index code.k (arity species)).surjective a
     simp only [CursorResourceSelection.resource, CursorResourceSelection.ordered,
       Function.comp_apply, Equiv.symm_apply_apply]
-    rw [index_apply, selected_bit, SignedResourcePortChart.wire, BlockRegister.index_bit]
+    rw [index_apply, selected_bit, InventoryPhysicalLayout.blockWires_apply, BlockRegister.index_bit]
   inactive := by
     intro wire
     refine Fin.addCases ?_ ?_ wire
@@ -123,7 +123,7 @@ def certificate : WireObservationChart.Certificate
         apply outside (InventoryPhysicalLayout.blockWires code.k (arity species) (i, slot))
         simp only [CursorResourceSelection.resource, CursorResourceSelection.ordered,
           Function.comp_apply, Equiv.symm_apply_apply]
-        rw [SignedResourcePortChart.wire]
+        rw [InventoryPhysicalLayout.blockWires_apply]
         change (BlockRegister.wire _ _
           (InventoryResourceSelection.block delivery i) slot).castAdd _ = _
         rw [hi]
@@ -134,7 +134,7 @@ def certificate : WireObservationChart.Certificate
           (BlockRegister.index _ _ (InventoryResourceChart.blocks delivery code.k
             ((BlockRegister.index code.k (arity species)).symm b, h.1)), h.2)) _
       rw [PartialLogicalShadow.padding_low, PartialLogicalShadow.padding_low,
-        SignedResourcePortChart.wire, BlockRegister.index_bit, BlockRegister.index_bit,
+        InventoryPhysicalLayout.blockWires_apply, BlockRegister.index_bit, BlockRegister.index_bit,
         unselected_block delivery code.k _ _ h.1 port hp]
     · intro wire outside h a b
       change finFunctionFinEquiv.symm (paddingIndex _ _ (_, h.2))

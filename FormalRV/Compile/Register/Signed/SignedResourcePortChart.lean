@@ -48,12 +48,6 @@ theorem block_other {k : Nat} (hk : 0 < k) (species : MagicSpecies)
 def ports {k : Nat} (hk : 0 < k) (species : MagicSpecies) (i : Fin (arity species)) :
     Fin (k * arity species) := InventoryPhysicalLayout.blockWires k (arity species) (i, ⟨0, hk⟩)
 
-theorem wire {k count : Nat} (i : Fin count) (slot : Fin k) :
-    InventoryPhysicalLayout.blockWires k count (i, slot) = BlockRegister.wire k count i slot := by
-  apply Fin.ext
-  simp [InventoryPhysicalLayout.blockWires, BlockRegister.wire, finProdFinEquiv_apply_val,
-    Nat.add_comm]
-
 def index {k : Nat} (hk : 0 < k) (species : MagicSpecies) :
     (SignedResourceChart.Hidden k species × Fin (2 ^ arity species)) ≃
       Fin (2 ^ (k * arity species)) :=
@@ -72,7 +66,7 @@ def certificate {k : Nat} (hk : 0 < k) (species : MagicSpecies) :
     change finFunctionFinEquiv.symm (BlockRegister.index k (arity species)
       (SignedResourceChart.logical hk species
         (h, (basisPerm (SignedResourceOrder.order species)).symm a))) (ports hk species i) = _
-    rw [ports, wire, BlockRegister.index_bit]
+    rw [ports, InventoryPhysicalLayout.blockWires_apply, BlockRegister.index_bit]
     exact he
   inactive := by
     intro slot outside h a b
@@ -88,7 +82,7 @@ def certificate {k : Nat} (hk : 0 < k) (species : MagicSpecies) :
       finFunctionFinEquiv.symm (BlockRegister.index k (arity species)
         (SignedResourceChart.logical hk species
           (h, (basisPerm (SignedResourceOrder.order species)).symm b))) _
-    rw [wire, BlockRegister.index_bit, BlockRegister.index_bit]
+    rw [InventoryPhysicalLayout.blockWires_apply, BlockRegister.index_bit, BlockRegister.index_bit]
     exact block_other hk species h _ _ port localSlot nonzero
 
 theorem prepared_index {k : Nat} (hk : 0 < k) (species : MagicSpecies)
@@ -108,7 +102,6 @@ theorem prepared_index {k : Nat} (hk : 0 < k) (species : MagicSpecies)
 #verify_clean prepared_index
 #verify_clean logical_other
 #verify_clean block_other
-#verify_clean wire
 #verify_clean certificate
 
 end FormalRV.Compile.SignedResourcePortChart
