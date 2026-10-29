@@ -37,28 +37,7 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
-
-/-! ## §0 The helpers shared with `SegCohD2Run` — inlined so this file's import closure is
-just `LookupD1` plus `Core`, and does not drag in the `d = 2` lane.  (`bindPure` and
-`toVec_sumBasis` live in `FormalRV/QParamSpec/QParam/QParamMeaning.lean`.) -/
-
-/-- `√2/2`, exactly as `f_to_vec_H_uc_eval` produces it. -/
-noncomputable def hh : ℂ := (Real.sqrt 2 : ℂ) / 2
-
-theorem hh_sq : hh * hh = (2 : ℂ)⁻¹ := by
-  show ((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : ℂ) / 2) = _
-  have h2 : (Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ) = 2 := by
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-    norm_num
-  field_simp
-  rw [pow_two, h2]
-
-theorem hh_star : (starRingEnd ℂ) hh = hh := by
-  show (starRingEnd ℂ) ((Real.sqrt 2 : ℂ) / 2) = _
-  rw [map_div₀, Complex.conj_ofReal, map_ofNat]
-  rfl
 
 /-! ## §A The net data unitary — `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`
 
@@ -143,21 +122,6 @@ theorem vU2_basis (n an ct ad t1 t2 : Nat)
           s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, Bool.xor_assoc]
       · simp [dataF, update, hin, hi1, hi2]
 
-/-! ## §C The `when` body — `H ad ; CX ct ad ; H ad ; X an` = `X an ∘ CZ ct ad`
-
-its `CZ` is a RELATIVE phase (it depends on the ADDRESS), not a global one; `recC5` is what
-cancels it.  Reading `H;CX;H` as invisible breaks the DATA marginal, not merely a phase. -/
-
-noncomputable def bodyM (n an ct ad : Nat) : Square n :=
-  uc_eval (BaseUCom.X an : BaseUCom n) * uc_eval (BaseUCom.CZ ct ad : BaseUCom n)
-
-theorem bodyM_basis (n an ct ad : Nat) (han : an < n) (hct : ct < n) (had : ad < n)
-    (h1 : ct ≠ ad) (f : Nat → Bool) :
-    bodyM n an ct ad * f_to_vec n f
-      = (if f ct && f ad then (-1 : ℂ) else 1) • f_to_vec n (update f an (!f an)) := by
-  simp only [bodyM, Matrix.mul_assoc]
-  rw [f_to_vec_CZ n ct ad hct had h1 f, Matrix.mul_smul, f_to_vec_X_uc_eval n an han f]
-
 /-! ## §D The two branch identities -/
 
 theorem branch0 (n an ct ad t1 t2 : Nat)
@@ -168,8 +132,8 @@ theorem branch0 (n an ct ad t1 t2 : Nat)
     BaseUCom.proj an n false
         * (uc_eval (BaseUCom.H an : BaseUCom n)
             * (vU2 n an ct ad t1 t2 * BaseUCom.proj an n false))
-      = hh • (wD n ct ad t1 t2 * BaseUCom.proj an n false) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+      = SegCohD2Run.hh • (wD n ct ad t1 t2 * BaseUCom.proj an n false) := by
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec n an han f]
@@ -199,8 +163,8 @@ theorem branch1 (n an ct ad t1 t2 : Nat)
     BaseUCom.proj an n true
         * (uc_eval (BaseUCom.H an : BaseUCom n)
             * (vU2 n an ct ad t1 t2 * BaseUCom.proj an n false))
-      = hh • (bodyM n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj an n false)) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+      = SegCohD2Run.hh • (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj an n false)) := by
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec n an han f]
@@ -217,7 +181,7 @@ theorem branch1 (n an ct ad t1 t2 : Nat)
         proj_true_on_f_to_vec n an han (update (dataF ct ad t1 t2 f) an true),
         update_eq, update_eq]
       simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
-      rw [bodyM_basis n an ct ad han hct had hca (dataF ct ad t1 t2 f)]
+      rw [SegCohGeneric.bodyMg_basis n an ct ad han hct had hca (dataF ct ad t1 t2 f)]
       rw [dataF_neq ct ad t1 t2 ct f hc1 hc2, dataF_neq ct ad t1 t2 ad f ha1 ha2,
         dataF_neq ct ad t1 t2 an f hn1 hn2, hfa]
       simp only [Bool.not_false]
@@ -236,7 +200,7 @@ theorem recC3 (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n) (hr : 
     (h12 : t1 ≠ t2) (hr1 : r ≠ t1) (hr2 : r ≠ t2) :
     BaseUCom.proj r n false * (wD n ct ad t1 t2 * BaseUCom.proj r n false)
       = wD n ct ad t1 t2 * BaseUCom.proj r n false := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec n r hr f]
   cases hfr : f r with
@@ -251,7 +215,7 @@ theorem recC4 (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n) (hr : 
     (hca : ct ≠ ad) (hc1 : ct ≠ t1) (hc2 : ct ≠ t2) (ha1 : ad ≠ t1) (ha2 : ad ≠ t2)
     (h12 : t1 ≠ t2) (hr1 : r ≠ t1) (hr2 : r ≠ t2) :
     BaseUCom.proj r n true * (wD n ct ad t1 t2 * BaseUCom.proj r n false) = 0 := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec n r hr f]
   cases hfr : f r with
@@ -267,10 +231,10 @@ theorem recC1 (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 :
     (h12 : t1 ≠ t2) (hr1 : r ≠ t1) (hr2 : r ≠ t2) (hra : r ≠ an) :
     BaseUCom.proj r n true
         * (uc_eval (BaseUCom.X r : BaseUCom n)
-            * (bodyM n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj r n false)))
+            * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj r n false)))
       = uc_eval (BaseUCom.X r : BaseUCom n)
-          * (bodyM n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj r n false)) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+          * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj r n false)) := by
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec n r hr f]
   cases hfr : f r with
@@ -280,7 +244,7 @@ theorem recC1 (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 :
       have hg : (update (dataF ct ad t1 t2 f) an (!(dataF ct ad t1 t2 f) an)) r = false := by
         rw [update_neq _ _ _ _ hra, dataF_neq ct ad t1 t2 r f hr1 hr2, hfr]
       rw [wD_basis n ct ad t1 t2 hct had hb1 hb2 hca hc1 hc2 ha1 ha2 h12 f,
-        bodyM_basis n an ct ad han hct had hca, Matrix.mul_smul, Matrix.mul_smul,
+        SegCohGeneric.bodyMg_basis n an ct ad han hct had hca, Matrix.mul_smul, Matrix.mul_smul,
         f_to_vec_X_uc_eval n r hr, proj_true_on_f_to_vec n r hr, update_eq, hg]
       simp
 
@@ -289,8 +253,8 @@ theorem recC2 (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 :
     (h12 : t1 ≠ t2) (hr1 : r ≠ t1) (hr2 : r ≠ t2) (hra : r ≠ an) :
     BaseUCom.proj r n false
         * (uc_eval (BaseUCom.X r : BaseUCom n)
-            * (bodyM n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj r n false))) = 0 := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+            * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * BaseUCom.proj r n false))) = 0 := by
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec n r hr f]
   cases hfr : f r with
@@ -300,104 +264,11 @@ theorem recC2 (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 :
       have hg : (update (dataF ct ad t1 t2 f) an (!(dataF ct ad t1 t2 f) an)) r = false := by
         rw [update_neq _ _ _ _ hra, dataF_neq ct ad t1 t2 r f hr1 hr2, hfr]
       rw [wD_basis n ct ad t1 t2 hct had hb1 hb2 hca hc1 hc2 ha1 ha2 h12 f,
-        bodyM_basis n an ct ad han hct had hca, Matrix.mul_smul, Matrix.mul_smul,
+        SegCohGeneric.bodyMg_basis n an ct ad han hct had hca, Matrix.mul_smul, Matrix.mul_smul,
         f_to_vec_X_uc_eval n r hr, proj_false_on_f_to_vec n r hr, update_eq, hg]
       simp
 
-/-- **THE `when` BODY'S RELATIVE PHASE CANCELS.**  `Bd · X_r · Bd = X_r`. -/
-theorem recC5 (han : an < n) (hct : ct < n) (had : ad < n) (hr : r < n)
-    (hca : ct ≠ ad) (hcn : ct ≠ an) (hdn : ad ≠ an)
-    (hra : r ≠ an) (hrc : r ≠ ct) (hrd : r ≠ ad) :
-    bodyM n an ct ad * (uc_eval (BaseUCom.X r : BaseUCom n) * bodyM n an ct ad)
-      = uc_eval (BaseUCom.X r : BaseUCom n) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
-  simp only [Matrix.mul_assoc]
-  rw [bodyM_basis n an ct ad han hct had hca f, Matrix.mul_smul,
-    f_to_vec_X_uc_eval n r hr, Matrix.mul_smul]
-  rw [show update (update f an (!f an)) r (!(update f an (!f an)) r)
-        = update (update f r (!f r)) an (!f an) from by
-      rw [update_neq f an r (!f an) hra]
-      exact update_comm f an r (!f an) (!f r) (Ne.symm hra)]
-  rw [bodyM_basis n an ct ad han hct had hca, smul_smul]
-  rw [update_neq _ _ _ _ hcn, update_neq _ _ _ _ (Ne.symm hrc),
-    update_neq _ _ _ _ hdn, update_neq _ _ _ _ (Ne.symm hrd),
-    update_eq, Bool.not_not]
-  have hfin : update (update (update f r (!f r)) an (!f an)) an (f an) = update f r (!f r) := by
-    rw [update_idem]
-    have hx : (update f r (!f r)) an = f an := update_neq f r an (!f r) (Ne.symm hra)
-    rw [← hx, update_self]
-  rw [hfin, f_to_vec_X_uc_eval n r hr f]
-  cases hb : (f ct && f ad) <;> simp
-
 end Rec
-
-/-! ## §F Density bookkeeping -/
-
-theorem outerSmul (n : Nat) (c : ℂ) (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
-    (c • x) * (c • x)ᴴ = (c * (starRingEnd ℂ) c) • (x * xᴴ) := by
-  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  rfl
-
-theorem outerOfMul (n : Nat) (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (hP : Pᴴ = P)
-    (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
-    (P * x) * (P * x)ᴴ = P * (x * xᴴ) * P := by
-  rw [Matrix.conjTranspose_mul, hP]
-  simp only [Matrix.mul_assoc]
-
-theorem cEvalMeasPure1 (n m : Nat) (T E : BaseCom n) (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
-    c_eval (Com.meas m T E) (x * xᴴ)
-      = c_eval T ((BaseUCom.proj m n true * x) * (BaseUCom.proj m n true * x)ᴴ)
-        + c_eval E ((BaseUCom.proj m n false * x) * (BaseUCom.proj m n false * x)ᴴ) := by
-  -- `proj_conjTranspose` MOVED to `Core/UComUnitary.lean` and takes `(q dim b)` — the OPPOSITE
-  --   order to the `(n m)` this file passes.  Qualified and re-ordered, not re-proved.
-  rw [FormalRV.Framework.BaseCom.c_eval_meas,
-    BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose,
-    ← outerOfMul n _ (BaseUCom.proj_conjTranspose m n true) x,
-    ← outerOfMul n _ (BaseUCom.proj_conjTranspose m n false) x]
-
-theorem cEvalMeasPure2 (n m : Nat) (T E : BaseCom n) (x y : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
-    c_eval (Com.meas m T E) (x * xᴴ + y * yᴴ)
-      = c_eval T ((BaseUCom.proj m n true * x) * (BaseUCom.proj m n true * x)ᴴ
-                  + (BaseUCom.proj m n true * y) * (BaseUCom.proj m n true * y)ᴴ)
-        + c_eval E ((BaseUCom.proj m n false * x) * (BaseUCom.proj m n false * x)ᴴ
-                  + (BaseUCom.proj m n false * y) * (BaseUCom.proj m n false * y)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas,
-    BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
-  simp only [Matrix.mul_add, Matrix.add_mul,
-    ← outerOfMul n _ (BaseUCom.proj_conjTranspose m n true),
-    ← outerOfMul n _ (BaseUCom.proj_conjTranspose m n false)]
-
-theorem pushComm (n : Nat) {A M : Square n} {v : Matrix (Fin (2 ^ n)) (Fin 1) ℂ}
-    (h : A * M = M * A) : A * (M * v) = M * (A * v) := by
-  rw [← Matrix.mul_assoc, h, Matrix.mul_assoc]
-
-/-! ## §G The block, as a `BaseCom` -/
-
-noncomputable def bodyCom (n an ct ad : Nat) : BaseCom n :=
-  Com.useq (Com.embedU (BaseUCom.H ad))
-    (Com.useq (Com.embedU (BaseUCom.CNOT ct ad))
-      (Com.useq (Com.embedU (BaseUCom.H ad)) (Com.embedU (BaseUCom.X an))))
-
-noncomputable def blockCom (n an ct ad r : Nat) : BaseCom n :=
-  Com.useq (Com.embedU (BaseUCom.H an))
-    (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
-      (Com.meas r (bodyCom n an ct ad) Com.cskip))
-
-theorem bodyCom_pure (n an ct ad : Nat) (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
-    c_eval (bodyCom n an ct ad) (x * xᴴ)
-      = (bodyM n an ct ad * x) * (bodyM n an ct ad * x)ᴴ := by
-  have hcz : uc_eval (BaseUCom.CZ ct ad : BaseUCom n)
-      = uc_eval (BaseUCom.H ad : BaseUCom n) * uc_eval (BaseUCom.CNOT ct ad : BaseUCom n)
-        * uc_eval (BaseUCom.H ad : BaseUCom n) := rfl
-  have hb : bodyM n an ct ad * x
-      = uc_eval (BaseUCom.X an : BaseUCom n) * (uc_eval (BaseUCom.H ad : BaseUCom n)
-          * (uc_eval (BaseUCom.CNOT ct ad : BaseUCom n)
-              * (uc_eval (BaseUCom.H ad : BaseUCom n) * x))) := by
-    simp only [bodyM, hcz, Matrix.mul_assoc]
-  show c_eval (Com.embedU (BaseUCom.X an)) (c_eval (Com.embedU (BaseUCom.H ad))
-        (c_eval (Com.embedU (BaseUCom.CNOT ct ad))
-          (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
-  rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, hb]
 
 /-! ## §H The block run — two equal-weight branches differing by an `X` on the record -/
 
@@ -410,21 +281,21 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
     (v : Matrix (Fin (2 ^ n)) (Fin 1) ℂ)
     (hva : BaseUCom.proj an n false * v = v)
     (hvr : BaseUCom.proj r n false * v = v) :
-    c_eval (blockCom n an ct ad r)
+    c_eval (SegCohGeneric.blockComg n an ct ad r)
         ((vU2 n an ct ad t1 t2 * v) * (vU2 n an ct ad t1 t2 * v)ᴴ)
       = (2 : ℂ)⁻¹ • ((wD n ct ad t1 t2 * v) * (wD n ct ad t1 t2 * v)ᴴ)
         + (2 : ℂ)⁻¹ • ((uc_eval (BaseUCom.X r : BaseUCom n) * (wD n ct ad t1 t2 * v))
             * (uc_eval (BaseUCom.X r : BaseUCom n) * (wD n ct ad t1 t2 * v))ᴴ) := by
   have hP0 : BaseUCom.proj an n false
       * (uc_eval (BaseUCom.H an : BaseUCom n) * (vU2 n an ct ad t1 t2 * v))
-        = hh • (wD n ct ad t1 t2 * v) := by
+        = SegCohD2Run.hh • (wD n ct ad t1 t2 * v) := by
     have h := congrArg (fun M : Square n => M * v)
       (branch0 n an ct ad t1 t2 han hct had hb1 hb2 hca hcn hdn hn1 hn2 hc1 hc2 ha1 ha2 h12)
     simp only [Matrix.mul_assoc, Matrix.smul_mul] at h
     rwa [hva] at h
   have hP1 : BaseUCom.proj an n true
       * (uc_eval (BaseUCom.H an : BaseUCom n) * (vU2 n an ct ad t1 t2 * v))
-        = hh • (bodyM n an ct ad * (wD n ct ad t1 t2 * v)) := by
+        = SegCohD2Run.hh • (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * v)) := by
     have h := congrArg (fun M : Square n => M * v)
       (branch1 n an ct ad t1 t2 han hct had hb1 hb2 hca hcn hdn hn1 hn2 hc1 hc2 ha1 ha2 h12)
     simp only [Matrix.mul_assoc, Matrix.smul_mul] at h
@@ -441,40 +312,40 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
     rwa [hvr] at h
   have hR1 : BaseUCom.proj r n true
       * (uc_eval (BaseUCom.X r : BaseUCom n)
-          * (bodyM n an ct ad * (wD n ct ad t1 t2 * v)))
+          * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * v)))
         = uc_eval (BaseUCom.X r : BaseUCom n)
-            * (bodyM n an ct ad * (wD n ct ad t1 t2 * v)) := by
+            * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * v)) := by
     have h := congrArg (fun M : Square n => M * v)
       (recC1 n an ct ad t1 t2 r han hct had hb1 hb2 hr hca hc1 hc2 ha1 ha2 h12 hr1 hr2 hra)
     simp only [Matrix.mul_assoc] at h
     rwa [hvr] at h
   have hR0 : BaseUCom.proj r n false
       * (uc_eval (BaseUCom.X r : BaseUCom n)
-          * (bodyM n an ct ad * (wD n ct ad t1 t2 * v))) = 0 := by
+          * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * v))) = 0 := by
     have h := congrArg (fun M : Square n => M * v)
       (recC2 n an ct ad t1 t2 r han hct had hb1 hb2 hr hca hc1 hc2 ha1 ha2 h12 hr1 hr2 hra)
     simp only [Matrix.mul_assoc, Matrix.zero_mul] at h
     rwa [hvr] at h
-  have hbody : bodyM n an ct ad
+  have hbody : SegCohGeneric.bodyMg n an ct ad
       * (uc_eval (BaseUCom.X r : BaseUCom n)
-          * (bodyM n an ct ad * (wD n ct ad t1 t2 * v)))
+          * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * v)))
         = uc_eval (BaseUCom.X r : BaseUCom n) * (wD n ct ad t1 t2 * v) := by
     have h := congrArg (fun M : Square n => M * (wD n ct ad t1 t2 * v))
-      (recC5 n an ct ad r han hct had hr hca hcn hdn hra hrc hrd)
+      (SegCohGeneric.recC5g n an ct ad r han hct had hr hca hcn hdn hra hrc hrd)
     simpa only [Matrix.mul_assoc] using h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
-        (Com.meas r (bodyCom n an ct ad) Com.cskip))
+        (Com.meas r (SegCohGeneric.bodyComg n an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))
         ((vU2 n an ct ad t1 t2 * v) * (vU2 n an ct ad t1 t2 * v)ᴴ)) = _
   rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
-  rw [cEvalMeasPure1 n an, hP0, hP1, c_eval_embedU_pure,
+  rw [BaseCom.c_eval_meas_pure1 n an, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
-  rw [cEvalMeasPure2 n r]
+  rw [BaseCom.c_eval_meas_pure2 n r]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hR1, hQ1, hR0, hQ0]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
-  rw [FormalRV.Framework.BaseCom.c_eval_skip, bodyCom_pure, Matrix.mul_smul, hbody]
-  rw [outerSmul, outerSmul, hh_star, hh_sq, add_comm]
+  rw [FormalRV.Framework.BaseCom.c_eval_skip, SegCohGeneric.bodyComg_pure, Matrix.mul_smul, hbody]
+  rw [outer_smul, outer_smul, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
 
 /-! ## §I The whole channel — `lkupC` is this term -/
 
@@ -484,7 +355,7 @@ noncomputable def lkupCom : BaseCom 6 :=
       (Com.useq (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 3))) Com.cskip)
         (Com.useq (Com.embedU (BaseUCom.CNOT 4 1))
           (Com.useq (Com.useq (Com.useq Com.cskip Com.cskip) (Com.embedU (BaseUCom.CNOT 1 2)))
-            (Com.useq (Com.embedU (BaseUCom.CNOT 4 1)) (blockCom 6 1 4 0 5))))))
+            (Com.useq (Com.embedU (BaseUCom.CNOT 4 1)) (SegCohGeneric.blockComg 6 1 4 0 5))))))
 
 /-- **THE LOWERING IS THIS TERM** — `rfl` against `lkupC`. -/
 theorem lkupCom_pin : lkupC = lkupCom := rfl
@@ -511,7 +382,7 @@ theorem lkup_run (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
               * (uc_eval (BaseUCom.X 4 : BaseUCom 6) * v)))))
       = vU2 6 1 4 0 3 2 * (uc_eval (BaseUCom.X 4 : BaseUCom 6) * v) := by
     simp only [vU2, Matrix.mul_assoc]
-  show c_eval (blockCom 6 1 4 0 5)
+  show c_eval (SegCohGeneric.blockComg 6 1 4 0 5)
       (c_eval (Com.embedU (BaseUCom.CNOT 4 1 : BaseUCom 6))
         (c_eval (Com.embedU (BaseUCom.CNOT 1 2 : BaseUCom 6))
           (c_eval (Com.embedU (BaseUCom.CNOT 4 1 : BaseUCom 6))
@@ -587,15 +458,6 @@ theorem outVecL_nf (jy : Nat) (g : ℕ → ℂ) :
   exact toVec_sumBasis lkDefs 64 (ctxAtL jy g) 6 "k" _ "α" _ postWL postWL_isBasis 2 (nKL jy g)
 
 /-! ### the basis functions -/
-
-theorem mul_map_sum (n : Nat) (U : Square n) (a : Nat → ℂ) (F : Nat → BasisFn) :
-    ∀ (l : List Nat),
-      U * ((l.map (fun j => a j • f_to_vec n (F j))).sum)
-        = (l.map (fun j => a j • (U * f_to_vec n (F j)))).sum
-  | []     => by simp
-  | j :: t => by
-      simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul,
-        mul_map_sum n U a F t]
 
 /-- **THE BASIS ASSIGNMENT A `wrapWL e b` WRITES, WIRE BY WIRE.**  The pos value stays an
     UNEVALUATED `e` and the ctl bit an unevaluated `b`, so this one lemma serves both sides. -/
@@ -782,11 +644,13 @@ theorem lkup_flips_the_control_witness : outVecL 0 (fun _ => 1) ≠ inVecL 0 (fu
 /-! ## §M What generalising costs — measured, not guessed
 
 **THE LAYOUT HALF IS ALREADY GENERIC.**  Read the statements of §A–§H: `dataF`, `wD`, `wD_basis`,
-`vU2`, `vU2_basis`, `bodyM`, `bodyM_basis`, `branch0`, `branch1`, `recC1`–`recC5`, `bodyCom`,
-`blockCom` and `block_run` are universally quantified over the width `n` AND over the six wire
-indices `an, ct, ad, t1, t2, r`, with side conditions that are only `< n` and pairwise
-distinctness — exactly what `lookup`'s own `requires` supplies (`addrBase + d ≤ ancBase`,
-`ancBase + d ≤ posBase`, `posBase + posStride*W ≤ ctlW`, `ctlW < dim`, `ctlW + 2^d ≤ dim`).
+`vU2`, `vU2_basis`, `branch0`, `branch1`, `recC1`–`recC4` and `block_run`, with the record step
+`SegCohGeneric.bodyMg`, `SegCohGeneric.bodyMg_basis`, `SegCohGeneric.bodyComg`,
+`SegCohGeneric.blockComg` and `SegCohGeneric.recC5g` (`Proof.lean`), are universally quantified
+over the width `n` AND over the six wire indices `an, ct, ad, t1, t2, r`, with side conditions that
+are only `< n` and pairwise distinctness — exactly what `lookup`'s own `requires` supplies
+(`addrBase + d ≤ ancBase`, `ancBase + d ≤ posBase`, `posBase + posStride*W ≤ ctlW`, `ctlW < dim`,
+`ctlW + 2^d ≤ dim`).
 **No numeral appears before §I.**  So `addrBase, ancBase, posBase, posStride, ctlW, dim` cost
 nothing to generalise; `block_run_at_another_layout` below fires the same lemma at `dim = 12` and
 a disjoint wire assignment, so this is a checked claim and not a reading of the source.
@@ -843,7 +707,7 @@ theorem lkup_fuel_and_band_grow_with_d :
     `block_run` at `dim = 12`, `an = 7`, `ct = 9`, `ad = 3`, targets `5` and `2`, record `11`. -/
 theorem block_run_at_another_layout (v : Matrix (Fin (2 ^ 12)) (Fin 1) ℂ)
     (hva : BaseUCom.proj 7 12 false * v = v) (hvr : BaseUCom.proj 11 12 false * v = v) :
-    c_eval (blockCom 12 7 9 3 11)
+    c_eval (SegCohGeneric.blockComg 12 7 9 3 11)
         ((vU2 12 7 9 3 5 2 * v) * (vU2 12 7 9 3 5 2 * v)ᴴ)
       = (2 : ℂ)⁻¹ • ((wD 12 9 3 5 2 * v) * (wD 12 9 3 5 2 * v)ᴴ)
         + (2 : ℂ)⁻¹ • ((uc_eval (BaseUCom.X 11 : BaseUCom 12) * (wD 12 9 3 5 2 * v))
@@ -855,14 +719,12 @@ theorem block_run_at_another_layout (v : Matrix (Fin (2 ^ 12)) (Fin 1) ℂ)
 
 #print axioms wD_basis
 #print axioms vU2_basis
-#print axioms bodyM_basis
 #print axioms branch0
 #print axioms branch1
 #print axioms recC1
 #print axioms recC2
 #print axioms recC3
 #print axioms recC4
-#print axioms recC5
 #print axioms block_run
 #print axioms lkupCom_pin
 #print axioms lkup_run

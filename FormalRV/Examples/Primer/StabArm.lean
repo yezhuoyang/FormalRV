@@ -27,7 +27,7 @@ names every wire. The Rail drivers producing this arm are `specTriple_of_phase_e
 
 §A–§D the parity of the data band and the CX and Rz cascades as matrices and commands, with their basis
 action and the pure-state bridge; §E the scalar; §F the seven operator identities, each read off the basis
-action by `matrix_eq_of_f_to_vec_action`, so no commutation or n-fold conjugation bookkeeping is needed; §G
+action by `matrix_eq_of_f_to_vec`, so no commutation or n-fold conjugation bookkeeping is needed; §G
 the density bookkeeping; §H the channel (`gp_runN`), on every `v` whose ancilla and record wires read `|0⟩`:
 
     c_eval (gpChanN dim d a n cb) (v vᴴ) = ½•(v vᴴ) + X_cb·(½•(v vᴴ))·X_cb
@@ -184,7 +184,7 @@ theorem h2_star : (starRingEnd ℂ) h2 = h2 := by
 
 /-! ## §F The seven operator identities, each read off the basis action
 
-Every one is an equality of `2^dim × 2^dim` matrices proved by `matrix_eq_of_f_to_vec_action` —
+Every one is an equality of `2^dim × 2^dim` matrices proved by `matrix_eq_of_f_to_vec` —
 so no commutation lemma, no partial-trace theory, and no `n`-fold conjugation bookkeeping. -/
 
 section Ops
@@ -196,7 +196,7 @@ theorem O1 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
     BaseUCom.proj a dim false
         * (uc_eval (BaseUCom.H a) * (cxU dim d a n * BaseUCom.proj a dim false))
       = h2 • BaseUCom.proj a dim false := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim a ha f]
@@ -220,7 +220,7 @@ theorem O2 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
     BaseUCom.proj a dim true
         * (uc_eval (BaseUCom.H a) * (cxU dim d a n * BaseUCom.proj a dim false))
       = h2 • (uc_eval (BaseUCom.X a) * (rzU dim d n * BaseUCom.proj a dim false)) := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim a ha f]
@@ -249,7 +249,7 @@ theorem O3 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     uc_eval (BaseUCom.X a)
         * (rzU dim d n * (uc_eval (BaseUCom.X cb) * (uc_eval (BaseUCom.X a) * rzU dim d n)))
       = uc_eval (BaseUCom.X cb) := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [rzU_basis dim d n f hlt, Matrix.mul_smul, f_to_vec_X_uc_eval dim a ha,
     Matrix.mul_smul, f_to_vec_X_uc_eval dim cb hcb,
@@ -267,7 +267,7 @@ theorem O4 (hcb : cb < dim) :
     BaseUCom.proj cb dim true
         * (uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false)
       = uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
@@ -281,7 +281,7 @@ theorem O4 (hcb : cb < dim) :
 theorem O5 (hcb : cb < dim) :
     BaseUCom.proj cb dim false
         * (uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false) = 0 := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
@@ -294,7 +294,7 @@ theorem O5 (hcb : cb < dim) :
 /-- **A RECORD AT `0` IS NOT AT `1`.** -/
 theorem O6 (hcb : cb < dim) :
     BaseUCom.proj cb dim true * BaseUCom.proj cb dim false = 0 := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
@@ -311,7 +311,7 @@ theorem O7 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     BaseUCom.proj cb dim false
         * (uc_eval (BaseUCom.X a) * (rzU dim d n * BaseUCom.proj cb dim false))
       = uc_eval (BaseUCom.X a) * (rzU dim d n * BaseUCom.proj cb dim false) := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
@@ -331,42 +331,6 @@ end Ops
 theorem Xw_conjTranspose (dim w : Nat) :
     (uc_eval (BaseUCom.X w : BaseUCom dim))ᴴ = uc_eval (BaseUCom.X w : BaseUCom dim) := by
   rw [uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
-
--- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  ITS ARGUMENT ORDER IS (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
-
-theorem outer_smul (dim : Nat) (c : ℂ) (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    (c • x) * (c • x)ᴴ = (c * (starRingEnd ℂ) c) • (x * xᴴ) := by
-  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  rfl
-
-theorem outer_of_mul (dim : Nat) (P : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (hP : Pᴴ = P)
-    (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    (P * x) * (P * x)ᴴ = P * (x * xᴴ) * P := by
-  rw [Matrix.conjTranspose_mul, hP]
-  simp only [Matrix.mul_assoc]
-
-/-- one measurement step on ONE pure state. -/
-theorem c_eval_meas_pure1 (dim m : Nat) (T E : BaseCom dim)
-    (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.meas m T E) (x * xᴴ)
-      = c_eval T ((BaseUCom.proj m dim true * x) * (BaseUCom.proj m dim true * x)ᴴ)
-        + c_eval E ((BaseUCom.proj m dim false * x) * (BaseUCom.proj m dim false * x)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Framework.BaseUCom.proj_conjTranspose, FormalRV.Framework.BaseUCom.proj_conjTranspose,
-    ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim true) x,
-    ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim false) x]
-
-/-- one measurement step on a SUM of two pure states — the shape the `when` sees. -/
-theorem c_eval_meas_pure2 (dim m : Nat) (T E : BaseCom dim)
-    (x y : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.meas m T E) (x * xᴴ + y * yᴴ)
-      = c_eval T ((BaseUCom.proj m dim true * x) * (BaseUCom.proj m dim true * x)ᴴ
-                  + (BaseUCom.proj m dim true * y) * (BaseUCom.proj m dim true * y)ᴴ)
-        + c_eval E ((BaseUCom.proj m dim false * x) * (BaseUCom.proj m dim false * x)ᴴ
-                  + (BaseUCom.proj m dim false * y) * (BaseUCom.proj m dim false * y)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Framework.BaseUCom.proj_conjTranspose, FormalRV.Framework.BaseUCom.proj_conjTranspose]
-  simp only [Matrix.mul_add, Matrix.add_mul,
-    ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim true),
-    ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim false)]
 
 /-! ## §H The channel, at generic `n` -/
 
@@ -448,9 +412,9 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
   rw [FormalRV.Framework.BaseCom.c_eval_useq]
   rw [show uc_eval (BaseUCom.H a : BaseUCom dim) * (cxU dim d a n * v)
         = uc_eval (BaseUCom.H a : BaseUCom dim) * (cxU dim d a n * v) from rfl]
-  rw [c_eval_meas_pure1 dim a, hP0, hP1, c_eval_embedU_pure,
+  rw [BaseCom.c_eval_meas_pure1 dim a, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
-  rw [c_eval_meas_pure2 dim cb]
+  rw [BaseCom.c_eval_meas_pure2 dim cb]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hQ1u, hQ1v, hQ0u, hQv]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
@@ -879,7 +843,7 @@ measurement: it is a theorem that `gadgetPaper`'s channel CANNOT satisfy `specTr
 
 theorem uc_eval_X_sq (dim cb : Nat) (hcb : cb < dim) :
     uc_eval (BaseUCom.X cb : BaseUCom dim) * uc_eval (BaseUCom.X cb : BaseUCom dim) = 1 := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.mul_assoc, f_to_vec_X_uc_eval dim cb hcb, f_to_vec_X_uc_eval dim cb hcb,
     update_eq, update_idem, Bool.not_not, update_self, Matrix.one_mul]
 
@@ -979,10 +943,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.O7
 #print axioms FormalRV.QParamSpec.StabArm.Xw_conjTranspose
 #print axioms FormalRV.Framework.BaseUCom.proj_conjTranspose
-#print axioms FormalRV.QParamSpec.StabArm.outer_smul
-#print axioms FormalRV.QParamSpec.StabArm.outer_of_mul
-#print axioms FormalRV.QParamSpec.StabArm.c_eval_meas_pure1
-#print axioms FormalRV.QParamSpec.StabArm.c_eval_meas_pure2
 #print axioms FormalRV.QParamSpec.StabArm.gpChanN
 #print axioms FormalRV.QParamSpec.StabArm.gp_runN
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetAt

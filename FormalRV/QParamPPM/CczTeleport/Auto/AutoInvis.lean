@@ -201,7 +201,7 @@ theorem autoClean_lands (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat) (hR : [rx
   obtain ⟨⟨hr0_r1, hr0_r2, hr0_r3, hr0_r4, hr0_r5, hr0_r6, hr0_r7, hr0_r8⟩, ⟨hr1_r2, hr1_r3, hr1_r4, hr1_r5, hr1_r6, hr1_r7, hr1_r8⟩, ⟨hr2_r3, hr2_r4, hr2_r5, hr2_r6, hr2_r7, hr2_r8⟩, ⟨hr3_r4, hr3_r5, hr3_r6, hr3_r7, hr3_r8⟩, ⟨hr4_r5, hr4_r6, hr4_r7, hr4_r8⟩, ⟨hr5_r6, hr5_r7, hr5_r8⟩, ⟨hr6_r7, hr6_r8⟩, hr7_r8, -⟩ := hR'
   have e : c_eval (autoCleanCom rx ry rz r₃ r₄ r₅ r₆ r₇ r₈) σ = c_eval (cleanCom r₆ r₇ r₈)
       (c_eval (cleanCom r₃ r₄ r₅) (c_eval (cleanCom rx ry rz) σ)) := by
-    simp only [autoCleanCom, c_eval_useq_rw]
+    simp only [autoCleanCom, c_eval_useq]
   have L0 := cleanCom_lands (hlt rx (by simp)) (hlt ry (by simp)) (hlt rz (by simp)) hr0_r1 hr0_r2 hr1_r2 σ
   have L1 := cleanCom_lands (hlt r₃ (by simp)) (hlt r₄ (by simp)) (hlt r₅ (by simp)) hr3_r4 hr3_r5 hr4_r5 (c_eval (cleanCom rx ry rz) σ)
   have L2 := cleanCom_lands (hlt r₆ (by simp)) (hlt r₇ (by simp)) (hlt r₈ (by simp)) hr6_r7 hr6_r8 hr7_r8 (c_eval (cleanCom r₃ r₄ r₅) (c_eval (cleanCom rx ry rz) σ))
@@ -241,7 +241,7 @@ theorem autoReset_sites (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ 
   have e : c_eval (autoResetCom x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈) σ =
       c_eval (resetCom q2 p3 q3 r₆ r₇ r₈) (c_eval (resetCom p1 q1 p2 r₃ r₄ r₅)
         (c_eval (resetCom x y z rx ry rz) σ)) := by
-    simp only [autoResetCom, c_eval_useq_rw]
+    simp only [autoResetCom, c_eval_useq]
   obtain ⟨A1, A2, A3, A4⟩ := reset3 (u := x) (v := y) (w := z) (nx hw0_w1) (nx hw0_w2) (nx hw1_w2)
     (hlt rx (by simp)) (hlt ry (by simp)) (hlt rz (by simp)) hr0_r1 hr0_r2 hr1_r2
     (Ne.symm (wr x rx (by simp) (by simp))) (Ne.symm (wr y rx (by simp) (by simp))) (Ne.symm (wr z rx (by simp) (by simp))) (Ne.symm (wr x ry (by simp) (by simp))) (Ne.symm (wr y ry (by simp) (by simp))) (Ne.symm (wr z ry (by simp) (by simp))) (Ne.symm (wr x rz (by simp) (by simp))) (Ne.symm (wr y rz (by simp) (by simp))) (Ne.symm (wr z rz (by simp) (by simp)))

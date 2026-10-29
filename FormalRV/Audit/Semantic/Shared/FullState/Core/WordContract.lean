@@ -868,7 +868,7 @@ theorem setProj_conjTranspose (dim : Nat) (adm : Nat → Prop) :
 
 theorem setProj_mul_self (dim : Nat) (adm : Nat → Prop) :
     setProj dim adm * setProj dim adm = setProj dim adm := by
-  apply FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action
+  apply FormalRV.Framework.matrix_eq_of_f_to_vec
   intro f
   rw [Matrix.mul_assoc, setProj_f, Matrix.mul_smul, setProj_f, smul_smul]
   congr 1
@@ -876,7 +876,7 @@ theorem setProj_mul_self (dim : Nat) (adm : Nat → Prop) :
 
 theorem setProj_proj_comm (dim : Nat) (adm : Nat → Prop) {w : Nat} (hw : w < dim) (b : Bool) :
     setProj dim adm * BaseUCom.proj w dim b = BaseUCom.proj w dim b * setProj dim adm := by
-  apply FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action
+  apply FormalRV.Framework.matrix_eq_of_f_to_vec
   intro f
   rw [Matrix.mul_assoc, f_to_vec_proj dim w hw b f, Matrix.mul_smul, setProj_f,
     Matrix.mul_assoc, setProj_f, Matrix.mul_smul, f_to_vec_proj dim w hw b f, smul_smul,
@@ -904,7 +904,7 @@ theorem SetFrame.clrN_adm {adm : Nat → Prop} : ∀ (B : List Nat), (∀ w ∈ 
 theorem setProj_X_comm (dim : Nat) (adm : Nat → Prop) {w : Nat} (hw : w < dim)
     (hs : SetFrame adm w) :
     setProj dim adm * pad_u dim w σx = pad_u dim w σx * setProj dim adm := by
-  apply FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action
+  apply FormalRV.Framework.matrix_eq_of_f_to_vec
   intro f
   rw [Matrix.mul_assoc, pad_u_σx_on_f_to_vec dim w hw f, setProj_f, Matrix.mul_assoc, setProj_f,
     Matrix.mul_smul, pad_u_σx_on_f_to_vec dim w hw f]

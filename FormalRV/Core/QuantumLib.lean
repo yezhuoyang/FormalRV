@@ -80,6 +80,16 @@ theorem basis_vector_apply_ne (n k : Nat) (i : Fin n) (j : Fin 1) (h : i.val ≠
 def f_to_vec (n : Nat) (f : Nat → Bool) : Matrix (Fin (2^n)) (Fin 1) ℂ :=
   basis_vector (2^n) (funbool_to_nat n f)
 
+/-- A matrix distributes over a weighted list sum of basis states. -/
+theorem mul_map_sum (n : Nat) (U : Square n) (a : Nat → ℂ) (F : Nat → Nat → Bool) :
+    ∀ (l : List Nat),
+      U * ((l.map (fun j => a j • f_to_vec n (F j))).sum)
+        = (l.map (fun j => a j • (U * f_to_vec n (F j)))).sum
+  | []     => by simp
+  | j :: t => by
+      simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul,
+        mul_map_sum n U a F t]
+
 /-! ## kron_zeros — k-fold Kronecker of |0⟩ = |0...0⟩ = first basis vector -/
 
 /-- The all-zeros basis state on k qubits. Equals `basis_vector (2^k) 0`. -/

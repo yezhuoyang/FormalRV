@@ -25,7 +25,7 @@ def atMostOne : IdxExpr → Bool
   | _ => false
 
 theorem atMostOne_sound (accepted : atMostOne e = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) : e.eval env arrays ≤ 1 := by
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) : e.eval env arrays ≤ 1 := by
   induction e with
   | lit n => simpa [atMostOne, nexpr_eval] using accepted
   | sub a b ih _ =>
@@ -52,12 +52,12 @@ def singleton (hint : Bool) (lo hi : IdxExpr) : Bool := hint && atMostOne (actua
 def reserved (hint : Bool) (lo hi : IdxExpr) : IdxExpr :=
   if singleton hint lo hi then .lit 1 else actual lo hi
 
-theorem actual_eval (lo hi : IdxExpr) (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+theorem actual_eval (lo hi : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     (actual lo hi).eval env arrays = hi.eval env arrays - lo.eval env arrays := by
   simp [actual, ArtifactSurface.foldIndex_correct, nexpr_eval]
 
 theorem singleton_bound (accepted : singleton hint lo hi = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     hi.eval env arrays - lo.eval env arrays ≤ 1 := by
   rw [← actual_eval]
   have h : hint = true ∧ atMostOne (actual lo hi) = true := by
@@ -66,7 +66,7 @@ theorem singleton_bound (accepted : singleton hint lo hi = true)
 
 /-- Every actual iteration fits the reserved iteration count, independently of the name hint. -/
 theorem covers (hint : Bool) (lo hi : IdxExpr)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     hi.eval env arrays - lo.eval env arrays ≤ (reserved hint lo hi).eval env arrays := by
   unfold reserved
   split
@@ -74,7 +74,7 @@ theorem covers (hint : Bool) (lo hi : IdxExpr)
   · rw [actual_eval]
 
 theorem iteration_room (hint : Bool) (lo hi : IdxExpr)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (base pitch i : Nat)
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (base pitch i : Nat)
     (inside : i < hi.eval env arrays - lo.eval env arrays)
     (width : span.2 ≤ pitch) :
     (ResourcePitch.band base pitch i span).2 ≤
@@ -83,7 +83,7 @@ theorem iteration_room (hint : Bool) (lo hi : IdxExpr)
     (Nat.add_le_add_left (Nat.mul_le_mul_right pitch (covers hint lo hi env arrays)) base)
 
 theorem later_allocation_separated (hint : Bool) (lo hi : IdxExpr)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (base pitch i width : Nat)
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (base pitch i width : Nat)
     (inside : i < hi.eval env arrays - lo.eval env arrays) (room : span.2 ≤ pitch) :
     disjoint (ResourcePitch.band base pitch i span)
       (base + (reserved hint lo hi).eval env arrays * pitch,

@@ -38,7 +38,7 @@ def after (cfg : Placement) (st : Cursor) (m0 m1 : GExpr) : Cursor :=
 theorem append_frame_channel {dim : Nat} (A B C D E F : BaseCom dim) (ρ : DensityMat dim) :
     c_eval (Com.useq (Com.useq A (Com.useq B (Com.useq C (Com.useq D E)))) F) ρ =
       c_eval (Com.useq A (Com.useq B (Com.useq C (Com.useq D (Com.useq E F))))) ρ := by
-  simp only [c_eval_useq_rw]
+  simp only [c_eval_useq]
 
 theorem allocated (cfg : Placement) (st : Cursor) (ae : ArrEnv) (dim : Nat)
     (env : VarEnv) (site m0 m1 : GExpr) (hm : m0 ≠ m1) (r : RotSym) :

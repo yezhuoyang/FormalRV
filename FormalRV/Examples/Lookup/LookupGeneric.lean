@@ -333,7 +333,7 @@ noncomputable def lkupTail : BaseCom 6 :=
     (Com.useq (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 3))) Com.cskip)
       (Com.useq (Com.embedU (BaseUCom.CNOT 4 1))
         (Com.useq (Com.useq (Com.useq Com.cskip Com.cskip) (Com.embedU (BaseUCom.CNOT 1 2)))
-          (Com.useq (Com.embedU (BaseUCom.CNOT 4 1)) (blockCom 6 1 4 0 5)))))
+          (Com.useq (Com.embedU (BaseUCom.CNOT 4 1)) (SegCohGeneric.blockComg 6 1 4 0 5)))))
 
 /-- **THE PROGRAM'S LOWERING *IS* `X(4)` THEN THE CALLEE'S** — `rfl`, against `lkupC`. -/
 theorem lkupC_split : lkupC = Com.useq (Com.embedU (BaseUCom.X 4 : BaseUCom 6)) lkupTail := rfl

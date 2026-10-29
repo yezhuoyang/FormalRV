@@ -56,7 +56,7 @@ import FormalRV.QParamSpec.Triple.SpecTripleCallFrame
 --   its family combinators, the `gateCom (ascGate …) = foldl …` bridge between the two shapes a
 --   lowered loop is written in, and `CellStep.ofRow` (the call rule with the window fixed to the
 --   callee's own cells).  `CallFrameTwoWindow`: `CellStep.ofCall` with a read window and a write
---   window; `V := W` recovers the one-window rule (`CellStep.ofCall_via_ofCallRW`).
+--   window (`CellStep.ofCallRW`); `V := W` is the one-window rule.
 import FormalRV.QParamSpec.GateLocality
 import FormalRV.QParamSpec.CallFrameTwoWindow
 -- The measuring twin of the call rail: `MxStep` (+ `.seq`/`.pureSeq`/`.ofMxLC`),

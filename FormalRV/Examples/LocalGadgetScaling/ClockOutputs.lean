@@ -185,7 +185,7 @@ theorem outputs_match : cases.all agrees = true := by decide +kernel
 
 theorem output_exact (origin time rest : IdxExpr)
     (member : (origin,time,some rest) ∈ cases)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     time.eval env arrays = origin.eval env arrays + rest.eval env arrays := by
   have accepted := List.all_eq_true.mp outputs_match _ member
   exact residual_eval origin time rest (by simpa [agrees] using accepted) env arrays

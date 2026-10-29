@@ -216,7 +216,7 @@ Consequence (used in §5): the `bit_reversal_swaps` sitting at the front of `rea
 CANCELS one side of the dictionary's conjugation. -/
 theorem bit_reversal_swaps_eq_revPerm (n : Nat) (hn : 0 < n) :
     (uc_eval (FormalRV.SQIRPort.bit_reversal_swaps n : BaseUCom n) : Square n) = revPerm n := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [FormalRV.SQIRPort.bit_reversal_swaps_acts_on_f_to_vec n hn f]
   show basis_vector (2 ^ n) (funbool_to_nat n (FormalRV.SQIRPort.applySwapsFrom n 0 f))
       = revPerm n * basis_vector (2 ^ n) (funbool_to_nat n f)

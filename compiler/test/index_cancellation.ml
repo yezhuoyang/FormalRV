@@ -36,14 +36,14 @@ let () =
       "theorem outputs_match : cases.all (fun entry ↦ decide (agrees entry)) = true := by\n" ^
       "  decide +kernel\n\n" ^
       "theorem all_parameters (a b c d : IdxExpr) (member : (a,b,c,d) ∈ cases)\n" ^
-      "    (env : String → Nat) (tables : IdxExpr.IdxArrEnv) :\n" ^
+      "    (env : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :\n" ^
       "    indicator (a.eval env tables) (b.eval env tables) =\n" ^
       "      indicator (c.eval env tables) (d.eval env tables) := by\n" ^
       "  have h : agrees (a,b,c,d) := of_decide_eq_true\n" ^
       "    (List.all_eq_true.mp outputs_match (a,b,c,d) member)\n" ^
       "  simpa only [h.1, h.2] using cancel_indicator 64 a b env tables\n\n" ^
       "theorem all_differences (a b c d : IdxExpr) (member : (a,b,c,d) ∈ cases)\n" ^
-      "    (env : String → Nat) (tables : IdxExpr.IdxArrEnv) :\n" ^
+      "    (env : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :\n" ^
       "    a.eval env tables - b.eval env tables = c.eval env tables - d.eval env tables := by\n" ^
       "  have h : agrees (a,b,c,d) := of_decide_eq_true\n" ^
       "    (List.all_eq_true.mp outputs_match (a,b,c,d) member)\n" ^

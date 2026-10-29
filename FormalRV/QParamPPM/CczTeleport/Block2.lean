@@ -112,14 +112,14 @@ theorem czBlock2_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ r
     intro τ hτ
     have := negativeQuarter_channel dim A₂ M rr₂ p₂ q₂ [⟨u, .z⟩] h₂ (by simp) (by simpa using hu)
       (fun w hw ↦ hsepQ [⟨u, .z⟩] hPu w (sA₂ hw)) Fu hFu τ hτ
-    rwa [paulis_z1', c_eval_useq_rw] at this
+    rwa [paulis_z1', c_eval_useq] at this
   have e₃ : ∀ τ, CleanOn dim [M, rr₃, p₃, q₃] τ →
       c_eval Fv (c_eval (quarterCommand dim A₃ M rr₃ p₃ q₃ [⟨v, .z⟩] Fv) τ) =
         qrJunk dim A₃ rr₃ p₃ q₃ (conjBy (rotOf (-(Real.pi / 4)) (pad_u dim v σz)) τ) := by
     intro τ hτ
     have := negativeQuarter_channel dim A₃ M rr₃ p₃ q₃ [⟨v, .z⟩] h₃ (by simp) (by simpa using hv)
       (fun w hw ↦ hsepQ [⟨v, .z⟩] hPv w (sA₃ hw)) Fv hFv τ hτ
-    rwa [paulis_z1', c_eval_useq_rw] at this
+    rwa [paulis_z1', c_eval_useq] at this
   -- the rotations commute, so their product is the `quarters_cz` product
   have czz : pad_u dim u σz * pad_u dim v σz = pad_u dim v σz * pad_u dim u σz :=
     pad_u_disjoint_comm' dim u v σz σz huv
@@ -142,7 +142,7 @@ theorem czBlock2_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ r
   have J₂ := localJ_qrJunk (dim := dim) A₂ rr₂ p₂ q₂
   generalize qrJunk dim A₁ rr₁ p₁ q₁ = G₁ at J₁ e₁ ⊢
   generalize qrJunk dim A₂ rr₂ p₂ q₂ = G₂ at J₂ e₂ ⊢
-  simp only [czBlock2, c_eval_useq_rw]
+  simp only [czBlock2, c_eval_useq]
   rw [e₁ σ (fun w hw ↦ hσ w (s₃ hw))]
   have hc₂ : CleanOn dim [M, rr₂, p₂, q₂, rr₃, p₃, q₃] (G₁ (conjBy R₁ σ)) := by
     intro w hw

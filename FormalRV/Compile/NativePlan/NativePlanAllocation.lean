@@ -133,7 +133,7 @@ theorem data_contained (positive : 0 < k)
 
 /-- An actual accepted native loop pitch bounds every trip's demand and separates trips. -/
 theorem loop_intervals (accepted : pitchCheck v lo hi demand pitch = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (base i j : Nat)
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (base i j : Nat)
     (inside : i < hi.eval env arrays - lo.eval env arrays)
     (other : j < hi.eval env arrays - lo.eval env arrays) (different : i ≠ j) :
     let span n := (0, demand.eval (Symbolic.Env.update env v (lo.eval env arrays + n)) arrays)

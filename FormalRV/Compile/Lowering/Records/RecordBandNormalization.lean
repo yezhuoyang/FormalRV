@@ -22,7 +22,7 @@ def subtract (a b : IdxExpr) : IdxExpr :=
   | _, _ => .sub a b
 
 theorem subtract_correct (a b : IdxExpr) (vars : String → Nat)
-    (arrays : IdxExpr.IdxArrEnv) :
+    (arrays : FormalRV.Symbolic.ArrEnv) :
     (subtract a b).eval vars arrays = a.eval vars arrays - b.eval vars arrays := by
   unfold subtract
   split
@@ -44,14 +44,14 @@ def cancel : IdxExpr → IdxExpr
   | .ifLt x y a b => .ifLt (cancel x) (cancel y) (cancel a) (cancel b)
   | .recBand lo hi st => .recBand (cancel lo) (cancel hi) (cancel st)
 
-theorem cancel_correct (e : IdxExpr) (vars : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+theorem cancel_correct (e : IdxExpr) (vars : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     (cancel e).eval vars arrays = e.eval vars arrays := by
   induction e <;> simp_all [cancel, subtract_correct, nexpr_eval]
 
 def index (e : IdxExpr) : IdxExpr :=
   SymbolicLoopAffine.normal (cancel (SymbolicLoopAffine.normal e))
 
-theorem index_correct (e : IdxExpr) (vars : String → Nat) (arrays : IdxExpr.IdxArrEnv) :
+theorem index_correct (e : IdxExpr) (vars : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     (index e).eval vars arrays = e.eval vars arrays := by
   rw [index, SymbolicLoopAffine.normal_eval, cancel_correct, SymbolicLoopAffine.normal_eval]
 

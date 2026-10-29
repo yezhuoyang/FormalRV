@@ -62,7 +62,7 @@ theorem measurement_channel (dim M r : Nat) (P : PauliProduct) (hM : M < dim)
     intro τ
     simpa only [conjBy, halfProj, one_div] using
       recorded_parity_channel dim M r _ hM hd hvalid hrP hrM τ
-  simp only [measurementCom, c_eval_useq_rw, basisPre_channel dim P hw,
+  simp only [measurementCom, c_eval_useq, basisPre_channel dim P hw,
     basisPost_channel dim P hw]
   rw [hpar]
   rw [conjBy_add, conjBy_comm_of hc.symm]

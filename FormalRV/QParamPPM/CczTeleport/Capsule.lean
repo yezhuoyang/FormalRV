@@ -120,7 +120,7 @@ theorem prepCom_eval {x y z : Fin dim} (τ : DensityMat dim) (hx : SuppAt dim x 
     rw [conjBy_mul, conjBy_mul]
     simp only [conjBy, BaseUCom.proj_conjTranspose]
     rw [suppAt_keep hz, suppAt_keep hy, suppAt_keep hx]
-  simp only [prepCom, c_eval_useq_rw, c_eval_embedU_rw]
+  simp only [prepCom, c_eval_useq, c_eval_embedU_conj]
   conv_lhs => rw [hE]
   simp only [prepP, conjBy_mul]
 
@@ -204,7 +204,7 @@ theorem after_meas (a b c x y z : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Na
         (projHalf (paulis dim [⟨b, .z⟩, ⟨y, .z⟩]) b₂ *
           (projHalf (paulis dim [⟨a, .z⟩, ⟨x, .z⟩]) b₁ * prepP x y z))))) :=
     fun b₁ b₂ b₃ b₄ b₅ ↦ (Within.projHalf' (hWP _ Py) _).mul (W4 b₁ b₂ b₃ b₄)
-  simp only [measCom, c_eval_useq_rw]
+  simp only [measCom, c_eval_useq]
   rw [show conjBy (prepP x y z) τ = ∑ _u : Unit, conjBy (prepP x y z) τ by simp]
   rw [meas_step M m₁ [⟨a, .z⟩, ⟨x, .z⟩] hM (nd2 a x hax) (lt2 a x) (notP M hMD _ Pa)
     (notP m₁ hm₁ _ Pa) (hRM m₁ (by simp)) (fun _ : Unit ↦ prepP x y z) (fun _ ↦ τ) (fun _ ↦ hτM)
@@ -408,7 +408,7 @@ theorem cleanOne {r : Nat} {σ : DensityMat dim} (h : SuppAt dim r false σ) :
 theorem cleanCom_id {rx ry rz : Nat} {σ : DensityMat dim} (hx : SuppAt dim rx false σ)
     (hy : SuppAt dim ry false σ) (hz : SuppAt dim rz false σ) :
     c_eval (cleanCom rx ry rz) σ = σ := by
-  simp only [cleanCom, c_eval_useq_rw]
+  simp only [cleanCom, c_eval_useq]
   rw [cleanOne hx, cleanOne hy, cleanOne hz]
 
 /-- **The template's junk**: for each branch, its gadgets' junk, its weight, the ancillas'
@@ -511,7 +511,7 @@ theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
     exact ⟨this.2.2.2.1, this.2.2.2.2.1, this.2.2.2.2.2⟩
   have reset_eq : c_eval (resetCom x y z rx ry rz) ρ = c_eval (mzIntoComC dim z rz)
       (c_eval (mzIntoComC dim y ry) (c_eval (mzIntoComC dim x rx) ρ)) := by
-    simp only [resetCom, c_eval_useq_rw]
+    simp only [resetCom, c_eval_useq]
   have fresh3 : ∀ w, w < dim → w ≠ x → w ≠ y → w ≠ z → w ≠ rx → w ≠ ry → w ≠ rz →
       SuppAt dim w false ρ → SuppAt dim w false (c_eval (resetCom x y z rx ry rz) ρ) := by
     intro w hw h1 h2 h3 h4 h5 h6 hρ'
@@ -601,7 +601,7 @@ theorem ccz_channel (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂
     · exact fun h ↦ M5 h.symm
     · exact fun h ↦ M6 h.symm
   -- the run
-  simp only [cczCom, c_eval_useq_rw]
+  simp only [cczCom, c_eval_useq]
   rw [hτ, prepCom_eval τ hτx hτy hτz, after_meas a b c x y z M m₁ m₂ m₃ s₁ s₂ s₃ hax hby hcz
     hxy hxz hyz (hRlt M (by simp)) (fun r hr ↦ nD r (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hr)))) hRM τ hτM]
   -- the frames

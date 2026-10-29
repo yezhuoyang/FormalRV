@@ -82,7 +82,7 @@ theorem gidney_last_bit_preserves (i a b : Nat) (hi : 0 < i) (f : Nat → Bool)
   generalize Adder.carry false i a.testBit b.testBit = c
   cases a.testBit i <;> cases b.testBit i <;> cases c <;> rfl
 
-/-- **Smoke-test**: `gidney_interior_bit_post_state 1` on the
+/-- **Smoke-test**: `gidney_bit_step_faithful_post_state 1` on the
     (3, 1) 3-bit input matches the decide-witnessed post-state.
     Validates the def on a concrete instance, alongside the
     parametric bit-extraction proof below. -/
@@ -90,7 +90,7 @@ example :
     -- The interior step at i=1 transforms inputF_3_plus_1's post-first-bit state.
     -- inputF_3_plus_1 (a=3, b=1) → first-bit step → interior step at i=1.
     let post_first := gidney_first_bit_post_state inputF_3_plus_1
-    let post_interior := gidney_interior_bit_post_state 1 post_first
+    let post_interior := gidney_bit_step_faithful_post_state 1 post_first
     -- Expected at i=1: carry_1 = c_2 = MAJ(a_1, b_1, c_1) = MAJ(1, 0, 1) = 1.
     -- read_2 = a_2 ⊕ c_2 = 0 ⊕ 1 = 1.  But wait a_2 for a=3 is bit 2 = 0.
     -- target_2 = b_2 ⊕ c_2 = 0 ⊕ 1 = 1.
@@ -98,20 +98,6 @@ example :
     ∧ post_interior (read_idx 2) = true  -- a_2 ⊕ c_2 = 0 ⊕ 1 = 1
     ∧ post_interior (target_idx 2) = true -- b_2 ⊕ c_2 = 0 ⊕ 1 = 1
     := by decide
-
-/-- **Bridge lemma**: `gidney_interior_bit_post_state` is identical
-    to `gidney_bit_step_faithful_post_state` (both in
-    `RippleCarryAdderPostStates.lean`), which the propagation cascade
-    uses. Same 4-update body. Provable by `rfl`.
-
-    The two defs duplicate each other. The bridge lets
-    `gidney_interior_bit_preserves` (stated with
-    `gidney_interior_bit_post_state`) apply to the cascade's interior
-    steps (which use `gidney_bit_step_faithful_post_state`). -/
-theorem gidney_interior_bit_post_state_eq
-    (i : Nat) (f : Nat → Bool) :
-    gidney_interior_bit_post_state i f
-      = gidney_bit_step_faithful_post_state i f := rfl
 
 /-- **Interior-bit step frame condition**: positions
     other than {carry_i, read_{i+1}, target_{i+1}} are unchanged
@@ -121,8 +107,8 @@ theorem gidney_interior_bit_post_state_preserves_outside
     (h_ci : k ≠ carry_idx i)
     (h_ri1 : k ≠ read_idx (i + 1))
     (h_ti1 : k ≠ target_idx (i + 1)) :
-    (gidney_interior_bit_post_state i f) k = f k := by
-  unfold gidney_interior_bit_post_state
+    (gidney_bit_step_faithful_post_state i f) k = f k := by
+  unfold gidney_bit_step_faithful_post_state
   rw [update_neq _ _ _ _ h_ti1, update_neq _ _ _ _ h_ri1,
       update_neq _ _ _ _ h_ci, update_neq _ _ _ _ h_ci]
 
@@ -133,14 +119,14 @@ theorem gidney_interior_bit_post_state_preserves_outside
 theorem gidney_interior_bit_post_state_in_bits
     (i : Nat) (hi : 0 < i) (f : Nat → Bool)
     (h_cinit : f (carry_idx i) = false) :
-    (gidney_interior_bit_post_state i f) (carry_idx i)
+    (gidney_bit_step_faithful_post_state i f) (carry_idx i)
       = xor (f (read_idx i) && f (target_idx i)) (f (carry_idx (i - 1)))
-    ∧ (gidney_interior_bit_post_state i f) (read_idx (i + 1))
+    ∧ (gidney_bit_step_faithful_post_state i f) (read_idx (i + 1))
         = xor (f (read_idx (i + 1)))
-              ((gidney_interior_bit_post_state i f) (carry_idx i))
-    ∧ (gidney_interior_bit_post_state i f) (target_idx (i + 1))
+              ((gidney_bit_step_faithful_post_state i f) (carry_idx i))
+    ∧ (gidney_bit_step_faithful_post_state i f) (target_idx (i + 1))
         = xor (f (target_idx (i + 1)))
-              ((gidney_interior_bit_post_state i f) (carry_idx i)) := by
+              ((gidney_bit_step_faithful_post_state i f) (carry_idx i)) := by
   -- Index inequalities (omega over read_idx i = 3i, target_idx i = 3i+1,
   -- carry_idx i = 3i+2, etc., with hi : 0 < i).
   have h_ri_ci : read_idx i ≠ carry_idx i := by
@@ -155,7 +141,7 @@ theorem gidney_interior_bit_post_state_in_bits
     unfold target_idx carry_idx; omega
   have h_ti1_ri1 : target_idx (i + 1) ≠ read_idx (i + 1) := by
     unfold target_idx read_idx; omega
-  unfold gidney_interior_bit_post_state
+  unfold gidney_bit_step_faithful_post_state
   refine ⟨?_, ?_, ?_⟩
   · -- post(carry_i): chain through 4 updates, picking up gate-1+gate-2 writes.
     rw [update_neq _ _ _ _ h_ti1_ci.symm,   -- f₄: gate 4 update at target_{i+1}, not carry_i
@@ -197,7 +183,7 @@ theorem gidney_interior_bit_post_state_in_bits
     - `f(carry_i) = false` (carry register unmodified up to position i)
     - `f(read_{i+1}) = a_{i+1}`, `f(target_{i+1}) = b_{i+1}` (unchanged from input)
 
-    Applying `gidney_interior_bit_post_state i` yields a state
+    Applying `gidney_bit_step_faithful_post_state i` yields a state
     satisfying the "step i END invariant":
     - `post(carry_i) = c_{i+1} = Adder.carry false (i+1) a.testBit b.testBit`
     - `post(read_{i+1}) = a_{i+1} ⊕ c_{i+1}`
@@ -214,7 +200,7 @@ theorem gidney_interior_bit_preserves (i a b : Nat) (hi : 0 < i) (f : Nat → Bo
     (h_ci : f (carry_idx i) = false)
     (h_ri1 : f (read_idx (i + 1)) = a.testBit (i + 1))
     (h_ti1 : f (target_idx (i + 1)) = b.testBit (i + 1)) :
-    let post := gidney_interior_bit_post_state i f
+    let post := gidney_bit_step_faithful_post_state i f
     post (carry_idx i) = Adder.carry false (i + 1) a.testBit b.testBit
     ∧ post (read_idx (i + 1))
         = xor (a.testBit (i + 1)) (Adder.carry false (i + 1) a.testBit b.testBit)
@@ -231,7 +217,7 @@ theorem gidney_interior_bit_preserves (i a b : Nat) (hi : 0 < i) (f : Nat → Bo
   -- We need: post(c_i) = Adder.carry false (i+1) a.testBit b.testBit
   --        = MAJ(a_i, b_i, c)
   -- Prove the carry equality first; read/target follow.
-  have h_carry : (gidney_interior_bit_post_state i f) (carry_idx i)
+  have h_carry : (gidney_bit_step_faithful_post_state i f) (carry_idx i)
                   = Adder.carry false (i + 1) a.testBit b.testBit := by
     rw [hp_c, Adder.carry_succ]
     -- LHS: ((a_i ⊕ c) ∧ (b_i ⊕ c)) ⊕ c
@@ -426,7 +412,7 @@ theorem gidney_propagation_step_invariant_step
       (gidney_propagation_post_state (k + 1) (adder_input_F n a b)) := by
   -- Step 1: unfold the cascade at (k+1) using k ≥ 1 (i.e., k+1 = (k-1)+2).
   have h_rec : gidney_propagation_post_state (k + 1) (adder_input_F n a b)
-             = gidney_interior_bit_post_state k
+             = gidney_bit_step_faithful_post_state k
                 (gidney_propagation_post_state k (adder_input_F n a b)) := by
     obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
     rfl

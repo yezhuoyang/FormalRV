@@ -92,7 +92,7 @@ theorem negativeQuarter_channel (dim A M rr r0 r1 : Nat) (P : PauliProduct)
     (ρ : DensityMat dim) (hρ : CleanOn dim [M, rr, r0, r1] ρ) :
     c_eval (Com.useq (quarterCommand dim A M rr r0 r1 P F) F) ρ =
       qrJunk dim A rr r0 r1 (conjBy (rotOf (-(Real.pi / 4)) (paulis dim P)) ρ) := by
-  rw [c_eval_useq_rw, hF, quarterCommand_reduced dim A M rr r0 r1 P hr hd hv
+  rw [c_eval_useq, hF, quarterCommand_reduced dim A M rr r0 r1 P hr hd hv
     (hsep A (by simp)) (hsep M (by simp)) (hsep r0 (by simp)) (hsep r1 (by simp))
     F hF ρ (hρ M (by simp))]
   exact quarterReduced_negative_eq_junk hr.a_lt hr.rr_lt hr.r0_lt hr.r1_lt

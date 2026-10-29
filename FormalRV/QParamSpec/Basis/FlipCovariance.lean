@@ -25,7 +25,6 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 An `X` on a wire commutes with gates off it -/
@@ -35,7 +34,7 @@ theorem X_CNOTg (dim w a b : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
     (hab : a ≠ b) (hwa : w ≠ a) (hwb : w ≠ b) :
     uc_eval (BaseUCom.X w : BaseUCom dim) * uc_eval (BaseUCom.CNOT a b : BaseUCom dim)
       = uc_eval (BaseUCom.CNOT a b : BaseUCom dim) * uc_eval (BaseUCom.X w : BaseUCom dim) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [f_to_vec_CNOT_proved dim a b f ha hb hab, f_to_vec_X_uc_eval dim w hw,
     f_to_vec_X_uc_eval dim w hw f, f_to_vec_CNOT_proved dim a b _ ha hb hab,
@@ -48,7 +47,7 @@ theorem X_CCXg (dim w a b c : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim) 
     (hwa : w ≠ a) (hwb : w ≠ b) (hwc : w ≠ c) :
     uc_eval (BaseUCom.X w : BaseUCom dim) * uc_eval (BaseUCom.CCX a b c : BaseUCom dim)
       = uc_eval (BaseUCom.CCX a b c : BaseUCom dim) * uc_eval (BaseUCom.X w : BaseUCom dim) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [f_to_vec_CCX dim a b c f ha hb hc hab hac hbc, f_to_vec_X_uc_eval dim w hw,
     f_to_vec_X_uc_eval dim w hw f, f_to_vec_CCX dim a b c _ ha hb hc hab hac hbc,

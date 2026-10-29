@@ -165,8 +165,9 @@ def rowOfFile (path unit : String) : IO Row := do
   | .ok r => return r
 
 /-- `qppm_tracenorm_def row from "…qppm" for "program"` declares `row : SpecBlock`, `row_defs`,
-`row_checks`, `row_outcomeError` (a `within probability` bound, if any) and `row_traceNormError`
-(the `within ||Tr_anc(.)||_1` bound) as the parse of that artifact's row. -/
+`row_outcomeError` (a `within probability` bound, if any) and `row_traceNormError` (the
+`within ||Tr_anc(.)||_1` bound) as the parse of that artifact's row.  Its compilation obligations are
+`CompilationChecks.all`. -/
 syntax (name := qppmTraceNormDef) "qppm_tracenorm_def " ident " from " str " for " str : command
 
 open Lean.Elab.Command in
@@ -184,10 +185,6 @@ def elabQppmTraceNormDef : CommandElab := fun stx => do
         Lean.addAndCompile (.defnDecl {
           name := name.appendAfter "_defs", levelParams := [], type := mkConst ``DefEnv,
           value := toExpr r.defs, hints := .abbrev, safety := .safe })
-        Lean.addAndCompile (.defnDecl {
-          name := name.appendAfter "_checks", levelParams := [],
-          type := mkApp (mkConst ``List [0]) (mkConst ``CompilationChecks.Check),
-          value := toExpr r.checks, hints := .abbrev, safety := .safe })
         Lean.addAndCompile (.defnDecl {
           name := name.appendAfter "_outcomeError", levelParams := [], type := optE,
           value := toExpr r.probability, hints := .abbrev, safety := .safe })
@@ -265,8 +262,6 @@ def elabQppmLocRowDef : CommandElab := fun stx => do
             name := n, levelParams := [], type, value, hints := .abbrev, safety := .safe })
         add name (mkConst ``SpecBlock) (toExpr r.block)
         add (name.appendAfter "_defs") (mkConst ``DefEnv) (toExpr r.defs)
-        add (name.appendAfter "_checks") (mkApp (mkConst ``List [0])
-          (mkConst ``CompilationChecks.Check)) (toExpr r.checks)
         add (name.appendAfter "_outcomeError") optE (toExpr r.probability)
         add (name.appendAfter "_traceNormError") optE (toExpr r.traceNorm)
   | _ => throwUnsupportedSyntax

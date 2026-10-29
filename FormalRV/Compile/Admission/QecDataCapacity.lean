@@ -28,7 +28,7 @@ def equal (a b : IdxExpr) : Bool :=
   a == b || ArtifactSurface.foldIndex a == ArtifactSurface.foldIndex b
 
 theorem equal_eval {a b : IdxExpr} (accepted : equal a b = true)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) : a.eval env arrays = b.eval env arrays := by
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) : a.eval env arrays = b.eval env arrays := by
   rcases Bool.or_eq_true_iff.mp accepted with direct | folded
   · exact congrArg (fun e : IdxExpr ↦ e.eval env arrays) (beq_iff_eq.mp direct)
   · have same := congrArg (fun e : IdxExpr ↦ e.eval env arrays) (beq_iff_eq.mp folded)
@@ -78,7 +78,7 @@ theorem checked {file : File} (accepted : checkFile file = true) :
 theorem physical_exact {file : File} {resolved : Resolved} {name : String} {count : IdxExpr}
     (declaration : declared file.progFormals = [(name, count)])
     (accepted : admit file = some resolved) (codeSize : Nat) (env : String → Nat)
-    (arrays : IdxExpr.IdxArrEnv) :
+    (arrays : FormalRV.Symbolic.ArrEnv) :
     (physical resolved codeSize).map (fun e ↦ e.eval env arrays) =
       some (count.eval env arrays * codeSize) := by
   simp [physical, (typed declaration accepted).2.1, nexpr_eval]

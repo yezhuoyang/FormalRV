@@ -44,7 +44,7 @@ theorem empty (table : Nat → Nat) : tableMaximum table 0 = 0 := rfl
 theorem singleton (table : Nat → Nat) : tableMaximum table 1 = table 0 := by
   simp [tableMaximum]
 
-theorem eval_entry_bound (env : String → Nat) (arrays : IdxArrEnv)
+theorem eval_entry_bound (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv)
     (name : String) (index upper : IdxExpr)
     (h : index.eval env arrays ≤ upper.eval env arrays) :
     (IdxExpr.arr name index).eval env arrays ≤
@@ -54,7 +54,7 @@ theorem eval_entry_bound (env : String → Nat) (arrays : IdxArrEnv)
   rw [IdxExpr.eval_arr, IdxExpr.eval_tableMax, IdxExpr.eval_add, IdxExpr.eval_lit]
   exact entry_le _ _ _ (Nat.lt_succ_of_le h)
 
-theorem eval_bound_mono (env : String → Nat) (arrays : IdxArrEnv)
+theorem eval_bound_mono (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv)
     (name : String) (a b : IdxExpr) (h : a.eval env arrays ≤ b.eval env arrays) :
     (IdxExpr.tableMax name a).eval env arrays ≤ (IdxExpr.tableMax name b).eval env arrays :=
   monotone _ h

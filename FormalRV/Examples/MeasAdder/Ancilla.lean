@@ -69,8 +69,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircMzFragment (mxRzCell)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt zeroAt_add zeroAt_embedU_fresh)
 open FormalRV.QParamSpec.BasisAncillaFreshness (PZ KZ EZ pz_cskip pz_useq pz_embedU pz_meas lower_seq_inv lower_cif_inv kz_skip kz_seq kz_unrollAsc kz_X kz_H kz_CX kz_measure kz_cif ez_unrollAsc_release)
-open FormalRV.Examples.MeasAdder.Spec (genv maFix maFix_toBaseCom release_elab_eq mxIntoCell
-  mxIntoCell_toBaseCom)
+open FormalRV.Examples.MeasAdder.Spec (genv maFix maFix_toBaseCom release_elab_eq)
 open Matrix
 
 /-! ## §0. The `|1⟩` side of the projector calculus -/
@@ -383,12 +382,12 @@ theorem cz_unrollAsc {dim q sl : Nat} {aenv : ArrEnv} {lenv : VarEnv} {g : Nat �
 
 /-! ## §3. The release cell, both ways
 
-The cell is `mxIntoCell` now, not `mxRzCell`: `H c ⨾ (measure c s ⨾ cif s (P ⨾ X c))` with `s` a
+The cell is `measStep` now, not `mxRzCell`: `H c ⨾ (measure c s ⨾ cif s (P ⨾ X c))` with `s` a
 REAL record slot.  `mxRzCell` is the `s := c` aliased special case. -/
 
 theorem mxIntoCell_maFix_toBaseCom (dim : Nat) (aenv : ArrEnv) (lenv : VarEnv)
     (qc sl qr qt : Nat) :
-    (mxIntoCell (GExpr.lit qc) (GExpr.lit sl)
+    (measStep (GExpr.lit qc) (GExpr.lit sl)
         (maFix (GExpr.lit qr) (GExpr.lit qt))).toBaseCom aenv dim lenv 0
       = some (Com.useq (Com.embedU (BaseUCom.H qc))
           (Com.useq (Com.meas qc (Com.embedU (BaseUCom.X sl)) Com.cskip)
@@ -401,7 +400,7 @@ theorem mxIntoCell_maFix_toBaseCom (dim : Nat) (aenv : ArrEnv) (lenv : VarEnv)
                     (Com.embedU (BaseUCom.X qt))))
                 (Com.embedU (BaseUCom.X qc)))
               Com.cskip))) := by
-  have h := mxIntoCell_toBaseCom dim aenv lenv (GExpr.lit qc) (GExpr.lit sl)
+  have h := measStep_toBaseCom aenv dim lenv 0 (GExpr.lit qc) (GExpr.lit sl)
     (maFix (GExpr.lit qr) (GExpr.lit qt)) _
     (maFix_toBaseCom dim aenv lenv 0 (GExpr.lit qr) (GExpr.lit qt))
   simpa only [Nat.zero_add] using h
@@ -410,7 +409,7 @@ theorem mxIntoCell_maFix_toBaseCom (dim : Nat) (aenv : ArrEnv) (lenv : VarEnv)
 theorem cz_release_cell (dim : Nat) (aenv : ArrEnv) (lenv : VarEnv) (i sl : Nat)
     (hsc : 3*i+2 ≠ sl) :
     CZc dim (3*i+2) sl aenv lenv
-      (mxIntoCell (GExpr.lit (3*i+2)) (GExpr.lit sl)
+      (measStep (GExpr.lit (3*i+2)) (GExpr.lit sl)
         (maFix (GExpr.lit (3*i)) (GExpr.lit (3*i+1)))) := by
   intro C hC ρ hρ
   rw [mxIntoCell_maFix_toBaseCom dim aenv lenv (3*i+2) sl (3*i) (3*i+1)] at hC
@@ -428,7 +427,7 @@ theorem cz_release_cell (dim : Nat) (aenv : ArrEnv) (lenv : VarEnv) (i sl : Nat)
 theorem kz_release_cell (dim q : Nat) (aenv : ArrEnv) (lenv : VarEnv) (qc sl qr qt : Nat)
     (hc : q ≠ qc) (hs : q ≠ sl) (hr : q ≠ qr) (ht : q ≠ qt) :
     KZ dim q aenv lenv 0
-      (mxIntoCell (GExpr.lit qc) (GExpr.lit sl) (maFix (GExpr.lit qr) (GExpr.lit qt))) := by
+      (measStep (GExpr.lit qc) (GExpr.lit sl) (maFix (GExpr.lit qr) (GExpr.lit qt))) := by
   intro C hC
   rw [mxIntoCell_maFix_toBaseCom dim aenv lenv qc sl qr qt] at hC
   cases Option.some.inj hC

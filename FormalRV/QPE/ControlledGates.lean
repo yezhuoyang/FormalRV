@@ -3,6 +3,7 @@ import FormalRV.Core.UnitarySem
 import FormalRV.Core.UnitaryOps
 import FormalRV.Core.PadAction
 import FormalRV.QPE.QPE
+import FormalRV.Core.UnitarySem.WirePermutation
 
 /-!
 # Controlled gates and the semantics of the control compiler
@@ -173,31 +174,10 @@ theorem controlled_Rz_acts_on_basis_correct
       rw [h0, Complex.exp_zero]
     · simp [hq_val, ht_val]
 
-/-! ## Step 5: matrix-equality lifting — `matrix_eq_of_f_to_vec_action`
+/-! ## Step 5: matrix-equality lifting
 
-The framework's `matrix_eq_of_basis_action` in `FormalRV/Core/PadAction/CCXToffoliComplete.lean`
-gives matrix equality from agreement on `basis_vector`-indexed columns.
-The framework's `basis_vector_eq_f_to_vec_nat` bridges
-`basis_vector (2^n) j = f_to_vec n (nat_to_funbool n j)` for `j < 2^n`.
-
-Composing the two yields the desired "matrix from `f_to_vec`-action"
-lifting lemma. This will be reusable for `controlled_R`, `controlled_H`,
-`controlled_T`, and eventually the global `control` fix. -/
-
-/-- **Matrix-equality lifting for `f_to_vec` action**: two square matrices
-on `Fin (2^dim)` are equal iff they agree on every `f_to_vec dim f`
-column.
-
-Direct corollary of `Framework.matrix_eq_of_basis_action` plus the
-`basis_vector ↔ f_to_vec` bridge `basis_vector_eq_f_to_vec_nat`. -/
-theorem matrix_eq_of_f_to_vec_action {dim : Nat}
-    (A B : Matrix (Fin (2^dim)) (Fin (2^dim)) ℂ)
-    (h : ∀ f : Nat → Bool, A * f_to_vec dim f = B * f_to_vec dim f) :
-    A = B := by
-  apply matrix_eq_of_basis_action
-  intro k
-  rw [basis_vector_eq_f_to_vec_nat dim k.val k.isLt]
-  exact h _
+Two square matrices that agree on every `f_to_vec dim f` column are equal:
+`Framework.matrix_eq_of_f_to_vec` (`Core/UnitarySem/WirePermutation.lean`). -/
 
 /-! ## Step 6: `pad_ctrl` basis-vector action for the diagonal rotation -/
 
@@ -238,7 +218,7 @@ real building block):
 Closes the matrix-equality target by combining:
 - `controlled_Rz_acts_on_basis_correct` (5-gate decomposition's action)
 - `pad_ctrl_Rz_acts_on_basis` (projector form's action)
-- `matrix_eq_of_f_to_vec_action` (matrix equality from basis-action).
+- `matrix_eq_of_f_to_vec` (matrix equality from basis-action).
 
 Both sides agree pointwise on `f_to_vec`, hence are equal as matrices.
 Kernel-clean. -/
@@ -247,7 +227,7 @@ theorem uc_eval_controlled_Rz_eq_pad_ctrl {dim : Nat}
     (lam : ℝ) :
     uc_eval (controlled_Rz q t lam : BaseUCom dim)
       = pad_ctrl dim q t (rotation 0 0 lam) := by
-  apply matrix_eq_of_f_to_vec_action
+  apply matrix_eq_of_f_to_vec
   intro f
   rw [controlled_Rz_acts_on_basis_correct dim q t hq ht hqt lam f]
   rw [pad_ctrl_Rz_acts_on_basis dim q t hq ht lam f]
@@ -715,13 +695,13 @@ theorem uc_eval_control_app1_R_eq_pad_ctrl {dim : Nat}
 
 The other base case of the general controlled-circuit semantic theorem.
 Uses the basis-action route: prove agreement on every `f_to_vec dim f`,
-then lift via `matrix_eq_of_f_to_vec_action`. -/
+then lift via `matrix_eq_of_f_to_vec`. -/
 
 /-- **CCX as a projector-decomposed controlled-CNOT** (matrix equality).
 For pairwise-distinct in-range `q, m, n`,
 `uc_eval (CCX q m n) = pad_u q proj0 + pad_u q proj1 · uc_eval (CNOT m n)`.
 
-Proof: by `matrix_eq_of_f_to_vec_action`, suffices to check the basis-
+Proof: by `matrix_eq_of_f_to_vec`, suffices to check the basis-
 vector action. `f_to_vec_CCX_proved` rewrites the LHS to
 `f_to_vec dim (update f n (xor (f n) (f q && f m)))`; the RHS unfolds
 via `f_to_vec_CNOT_proved` and the projector-on-f_to_vec lemmas. The
@@ -732,7 +712,7 @@ theorem uc_eval_CCX_eq_controlled_CNOT {dim : Nat} (q m n : Nat)
     uc_eval (BaseUCom.CCX q m n : BaseUCom dim)
       = pad_u dim q proj0
           + pad_u dim q proj1 * uc_eval (BaseUCom.CNOT m n : BaseUCom dim) := by
-  apply matrix_eq_of_f_to_vec_action
+  apply matrix_eq_of_f_to_vec
   intro f
   rw [f_to_vec_CCX_proved dim q m n hq hm hn hqm hqn hmn f]
   rw [Matrix.add_mul, Matrix.mul_assoc, f_to_vec_CNOT_proved dim m n f hm hn hmn]

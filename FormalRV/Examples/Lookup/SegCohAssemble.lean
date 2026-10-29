@@ -39,7 +39,6 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 The leaf at an arbitrary table
@@ -350,7 +349,7 @@ theorem leafMatG_is_cxFold (dim W posB posS segL segS ctl z : Nat)
     (htgt : ∀ m, m < W → leafTgt posB posS segL segS m = posB + m) :
     leafMatG dim W posB posS segL segS ctl z W
       = FormalRV.Examples.Lookup.SegCohSpecSide.cxFold dim ctl posB z W := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [leafMatG_basis dim W posB posS segL segS ctl z hctl hpos hne htgt W le_rfl f,
     FormalRV.Examples.Lookup.SegCohSpecSide.cxFold_basis dim ctl posB z hctl W hpos hne f]
   refine f_to_vec_congr dim _ _ (fun i _ => ?_)

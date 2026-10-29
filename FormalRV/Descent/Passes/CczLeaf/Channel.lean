@@ -76,7 +76,7 @@ theorem cczAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GEx
         (czCom cfg ae dim env (cczB2 cfg st m) (fun i ↦ site (9 + i)) (fun i ↦ m (18 + i)) a b))
         ρ := by
   simp only [cczAllocCom, cczCom, resetCom, prepCom, measCom, cczPrepCom,
-    FormalRV.QParamPPM.QuarterRotEncapsulation.c_eval_useq_rw]
+    FormalRV.Framework.BaseCom.c_eval_useq]
   simp [cczRec, cczC, afterMeas, afterCcz, groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, hn,
     hs, ← hqa, ← hqb, ← hqc, ← hx, ← hy, ← hz, Nat.add_assoc]
 

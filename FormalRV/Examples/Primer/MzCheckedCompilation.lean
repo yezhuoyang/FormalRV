@@ -38,7 +38,6 @@ open FormalRV.Examples.Primer.MzCompilerCertificate
 qppm_source_row_def checkedTarget from "FormalRV/Examples/Primer/primer.qppm"
   source_prog "FormalRV/Examples/Primer/primer.prog" for "mz"
 
-theorem declared_checks : checkedTarget_checks = CompilationChecks.all := rfl
 theorem preserved_clauses : SameClauses mzReq checkedTarget := by constructor <;> rfl
 
 open FormalRV.Descent.Passes in
@@ -128,8 +127,8 @@ noncomputable def witness (dim Q CB theta phaseNum phaseDen fuel : Nat) : Witnes
 
 theorem verified (dim Q CB theta phaseNum phaseDen fuel : Nat)
     (hCB : CB + 1 ≤ dim) (hQR : Q + 1 ≤ CB) :
-    Verified (witness dim Q CB theta phaseNum phaseDen fuel) checkedTarget_checks := by
-  refine ⟨by rw [declared_checks]; exact CompilationChecks.emitted_complete, ?_⟩
+    Verified (witness dim Q CB theta phaseNum phaseDen fuel) CompilationChecks.all := by
+  refine ⟨CompilationChecks.emitted_complete, ?_⟩
   intro k _
   cases k with
   | sourceSpec => exact source_spec _ fuel dim Q CB theta phaseNum phaseDen hCB hQR

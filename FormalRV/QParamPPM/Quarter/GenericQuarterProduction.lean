@@ -103,7 +103,7 @@ theorem quarterCommand_reduced (dim A M rr r0 r1 : Nat) (P : PauliProduct)
     intro σ hσ
     exact measurement_channel_clean dim M r1 [⟨A, .x⟩] hr.m_lt hXd hXv hXM hXr
       (Ne.symm hr.mr1) σ hσ
-  simp only [quarterCommand, c_eval_useq_rw, frame_condition dim r0 P F hF,
+  simp only [quarterCommand, c_eval_useq, frame_condition dim r0 P F hF,
     frame_condition dim r1 P F hF]
   rw [hx _ hafterM, hj]
   simp only [paulis_append_za, paulis_x, quarterReduced, recorded, jointProj, projX, τ]

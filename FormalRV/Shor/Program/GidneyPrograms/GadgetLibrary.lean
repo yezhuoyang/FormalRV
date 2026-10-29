@@ -112,7 +112,7 @@ THE PARENTHESES ARE LOAD-BEARING.  `⨾` is `infixr:25` (`FormalRV/QParam/GateLa
 must be written `(P) ⨾ X c` — i.e. `seq P (X c)`, with `X c` LAST at the TOP `seq`.  That is
 exactly `Semantics/Measured/CircMzFragment.mxRzCell q P` (`:154`), which is the ONLY shape
 `isMxRz` (`:160`) recognises, and it is byte-identical to
-`GE2021/Unlookup/MeasuredRelease.measStep` (`:135`).  Writing it right-nested instead would make
+`measStep` (`QParam/GateLang/CircAndGadgets.lean`).  Writing it right-nested instead would make
 every `c_equiv` proof about the adapter's shape a proof about a LOOKALIKE — the mistake recorded
 at `:268-274` below. -/
 
@@ -122,7 +122,7 @@ at `:268-274` below. -/
     `X t ⨾ CZ r t ⨾ X t` and the reset `X c`.  This is
     measured ANDN-uncompute written in `GateLang`; the association is
     `CircMzFragment.mxRzCell`'s (`X c` LAST, at the top `seq`), which is what `isMxRz` recognises
-    and what `Unlookup/MeasuredRelease.measStep` builds.  All Clifford: no `T`, no Toffoli, no `Z`
+    and what `measStep` (`QParam/GateLang`) builds.  All Clifford: no `T`, no Toffoli, no `Z`
     — so no resource claim moves. -/
 -- `s` is the CLASSICAL RECORD SLOT the outcome is written to, and it is a real slot now: the
 -- lowering honours `Circ.measure`'s second index, so the release no longer has to alias the record
@@ -364,7 +364,7 @@ def gidneyGadgets : GadgetEnv :=
             --   `DensitySem.c_equiv_useq_embedU_embedU` — the residual disappears by construction.
             -- The parentheses matter.  `⨾` is `infixr:25` (`GateLang.lean`), so
             --   `H ⨾ CX ⨾ H ⨾ X` is `seq H (seq CX (seq H X))`, fully right-nested, whereas the
-            --   adapter's `measStep q body` builds `cif q (seq body (X q))` with
+            --   `measStep q s body` builds `cif s (seq body (X q))` with
             --   `body = seq H (seq CX H)`, left-nested at the top.  Those are different terms; the
             --   release below is written in the adapter's shape, which
             --   `Unlookup/MeasuredRelease.qromSegCohBody_is_library` pins by `rfl`.

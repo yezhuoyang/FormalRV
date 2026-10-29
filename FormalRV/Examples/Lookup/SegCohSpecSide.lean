@@ -36,7 +36,6 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §0 Plumbing -/
@@ -715,15 +714,6 @@ theorem segBasisAt_off_pos (d W av pv pv' cv i : Nat) (h : ¬ (2*d ≤ i ∧ i <
 theorem mul_testBit_of_lt_two (u v t : Nat) (h : u < 2) :
     Nat.testBit (u * v) t = (Nat.testBit v t && Nat.testBit u 0) := by
   interval_cases u <;> simp
-
-theorem mul_map_sum (n : Nat) (U : Square n) (a : Nat → ℂ) (F : Nat → BasisFn) :
-    ∀ (l : List Nat),
-      U * ((l.map (fun j => a j • f_to_vec n (F j))).sum)
-        = (l.map (fun j => a j • (U * f_to_vec n (F j)))).sum
-  | []     => by simp
-  | j :: t => by
-      simp only [List.map_cons, List.sum_cons, Matrix.mul_add, Matrix.mul_smul,
-        mul_map_sum n U a F t]
 
 section Assembly
 variable (d W sl ss : Nat) (tf : ℕ → ℂ) (tv : ℕ → ℕ) (jy ju : Nat) (g : ℕ → ℂ)

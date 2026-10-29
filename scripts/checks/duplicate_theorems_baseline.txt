@@ -142,8 +142,6 @@ hMatrix_                           2
 header                             5
 headers_checked                    11
 hfit_of_requires                   2
-hh_sq                              2
-hh_star                            2
 holds_leaves                       2
 initial                            6
 input_basis                        2
@@ -169,7 +167,6 @@ memory_run                         2
 memory_step                        2
 memory_valid                       2
 mr_resource_is_the_parse           2
-mul_map_sum                        2
 mutations_rejected                 2
 mx_rowctx                          2
 names                              2

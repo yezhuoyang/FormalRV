@@ -163,7 +163,7 @@ theorem forgetRest_conjBy_padX_mem (dim w : Nat) :
 theorem mzInto_on_clean (dim A rr : Nat) (τ : DensityMat dim) (hA : SuppAt dim A false τ)
     (hrr : SuppAt dim rr false τ) : c_eval (mzIntoComC dim A rr) τ = τ := by
   unfold mzIntoComC
-  rw [c_eval_useq_rw, c_eval_meas_X_conj A rr, suppAt_conjBy_kill_ft hA, conjBy_zero, zero_add,
+  rw [c_eval_useq, c_eval_meas_X_conj A rr, suppAt_conjBy_kill_ft hA, conjBy_zero, zero_add,
       suppAt_conjBy_eq hA, c_eval_meas_X_conj rr A, suppAt_conjBy_kill_ft hrr, conjBy_zero,
       zero_add, suppAt_conjBy_eq hrr]
 
@@ -245,7 +245,7 @@ theorem c_eval_qrJunkCom_clean (dim A rr r1 : Nat) (hA : A < dim) (hr1A : r1 ≠
     rw [projX_eq_pad dim A hA, ← conjBy_mul, pad_u_mul_pad_u]
     rfl
   unfold qrJunkCom
-  rw [c_eval_useq_rw, c_eval_useq_rw, mzInto_on_clean dim A rr τ hτA hτrr,
+  rw [c_eval_useq, c_eval_useq, mzInto_on_clean dim A rr τ hτA hτrr,
       prepY_channel dim A τ hτA, measXrec_channel dim A r1 hA hr1A, hK, hK]
 
 /-- **(Q)** `forgetRest` over a list containing the ancilla and both records absorbs one

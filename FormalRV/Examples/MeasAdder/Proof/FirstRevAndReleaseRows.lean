@@ -122,7 +122,7 @@ theorem proj_comm_crz (dim w q t : Nat) (hw : w < dim) (hq : q < dim) (ht : t < 
     (hqt : q ≠ t) (v : Bool) (lam : ℝ) :
     proj w dim v * uc_eval (FormalRV.SQIRPort.controlled_Rz q t lam : BaseUCom dim)
       = uc_eval (FormalRV.SQIRPort.controlled_Rz q t lam : BaseUCom dim) * proj w dim v := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.mul_assoc,
     FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim q t hq ht hqt lam f,
     Matrix.mul_smul, f_to_vec_proj dim w hw v f, Matrix.mul_assoc,
@@ -451,12 +451,6 @@ theorem gidneyMeasFirstRev_slot_is_dirty_below_five :
     writeBits [0,1,2,3,4] 4 (fun _ => false) 2 = true := by
   rw [wb5_2 4]; decide
 
-/-- CONTROL 3 — the band the `ensures` names really is the five data wires, and the record wire
-    of the witness (`5`) is OUTSIDE it. -/
-theorem gidneyMeasFirstRev_band_is_five_wires (de : DefEnv) (F : Nat) (c : Ctx) :
-    Band.wires de F c (Band.range Space.q (SExpr.lit 0) (SExpr.lit 5)) = [0,1,2,3,4] :=
-  gidneyFirst_wires de F c
-
 /-! ## §16 `measANDNRelease` — the release cell as an explicit mixture
 
 ```
@@ -482,7 +476,7 @@ against an already-set slot and the reset would never fire. -/
 
 /-- `H anc ⨾ measure anc ↦ c[s] ⨾ when c[s]: (X tgt ⨾ CZ r tgt ⨾ X tgt ⨾ X anc)`, lowered.
     `Parser.parseBlock` RIGHT-folds a statement list, so the four-statement `when` body is
-    `X ⨾ (CZ ⨾ (X ⨾ X))` — NOT `mxIntoCell`'s `(X ⨾ CZ ⨾ X) ⨾ X`.  The two associations are
+    `X ⨾ (CZ ⨾ (X ⨾ X))` — NOT `measStep`'s `(X ⨾ CZ ⨾ X) ⨾ X`.  The two associations are
     the SAME channel, and §16d crosses between them by `rfl` at `c_eval`. -/
 noncomputable def marCell (dim r t a s : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.H a))
@@ -540,7 +534,7 @@ theorem marFix_inert (dim R T : Nat) (hR : R < dim) (hT : T < dim) (hRT : R ≠ 
     (by simpa using hR) (by simpa using hT) hRT _ (marFix_toBaseCom0 dim R T) z g
 
 /-- **THE CELL'S CHANNEL, EXACTLY.**  The `:=` is the ASSOCIATION BRIDGE: the corpus's
-    right-folded `when` body and `mxIntoCell`'s left-folded one are DEFEQ at `c_eval`. -/
+    right-folded `when` body and `measStep`'s left-folded one are DEFEQ at `c_eval`. -/
 theorem marCell_channel (dim R T A S : Nat)
     (hR : R < dim) (hT : T < dim) (hRT : R ≠ T)
     (hA : A < dim) (hS : S < dim) (hAS : A ≠ S)

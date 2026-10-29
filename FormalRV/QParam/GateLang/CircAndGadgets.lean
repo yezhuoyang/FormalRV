@@ -158,6 +158,14 @@ def Circ.mzRecord (q rec : GExpr) : Circ :=
 def Circ.mzInto (q rec : GExpr) : Circ :=
   .seq (.measure q rec) (.cif rec (.X q))
 
+/-- **The X-basis release into a record slot**: `H q`, measure `q` into `rec`, and when `rec`
+    reads `1` run the classical fixup `body` and reset `q` — `H q ⨾ (measure q rec ⨾ cif rec
+    (body ⨾ X q))`, with `X q` last at the top `seq` of the `cif` body.  `rec` is a parameter
+    because nothing forces it to be `q`; at `rec = q` (the aliased form) the reset never fires on
+    the right branch.  Its lowering is `measStep_toBaseCom` (`Shor/Program/GateLangLower.lean`). -/
+def measStep (q rec : GExpr) (body : Circ) : Circ :=
+  .seq (.H q) (.seq (.measure q rec) (.cif rec (.seq body (.X q))))
+
 /-- **THE BODIES A RECORD PARITY LOWERS OVER** — one `X`, `CX`, `Rz` or singly-controlled `Rz`,
     each of which `toBaseCom` emits as ONE unitary leaf at every environment.  `Circ.toBaseCom`
     lowers a `cifPar` only over such a body, so a lowered parity always carries its body's

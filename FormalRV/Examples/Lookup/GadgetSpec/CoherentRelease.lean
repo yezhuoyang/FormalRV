@@ -65,7 +65,7 @@ the demo point by the layout; it is unproved.
    `H 1`, `meas 1 (X 4) cskip` (the recording measurement) and
    `meas 4 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip` (the guard, on the record slot).
 2. `demo_release_is_measStep` (`rfl`) — that release is
-   `MeasuredRelease.measStep (lit 1) (lit 4) (czBody (lit 3) (lit 0))`, the term the adapter
+   `measStep (lit 1) (lit 4) (czBody (lit 3) (lit 0))`, the term the adapter
    column reasons about, record slot included.  This is the anti-lookalike anchor: `⨾` is
    `infixr`, so the parenthesisation is load-bearing and `rfl` pins it, and it pins the slot.
    `czBody`'s `lit 0` is `addrBase`.
@@ -89,7 +89,7 @@ section CoherentRelease
 
 open FormalRV.Framework.BaseCom (c_equiv)
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
-open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (measStep czBody)
+open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (czBody)
 
 /-- **THE SHIPPED LOWERING AT THE DEMO POINT.**  Compare `demoComOLD`: the last three nodes are
 `H 1 ; meas 1 (X 4) cskip ; meas 4 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip` where the old one had two

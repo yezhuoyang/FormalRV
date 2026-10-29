@@ -181,7 +181,7 @@ theorem rd_proj_comm_crz (dim w cq ct : Nat) (hw : w < dim) (hcq : cq < dim) (hc
   have hid : (BaseUCom.controlled_Rz cq ct lam : BaseUCom dim)
       = FormalRV.SQIRPort.controlled_Rz cq ct lam := rfl
   rw [hid]
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.mul_assoc,
       FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim cq ct hcq hct hne lam f,
       Matrix.mul_smul, f_to_vec_proj dim w hw v f,

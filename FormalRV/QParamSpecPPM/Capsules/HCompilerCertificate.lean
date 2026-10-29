@@ -169,7 +169,7 @@ theorem h_wire_facts (dim Q M A₁ rr₁ r0₁ r1₁ A₂ rr₂ r0₂ r1₂ A₃
 
 theorem seq_assoc_eval {dim : Nat} (A B C : BaseCom dim) (ρ : DensityMat dim) :
     c_eval (Com.useq A (Com.useq B C)) ρ = c_eval (Com.useq (Com.useq A B) C) ρ := by
-  rw [c_eval_useq_rw, c_eval_useq_rw, c_eval_useq_rw, c_eval_useq_rw]
+  rw [c_eval_useq, c_eval_useq, c_eval_useq, c_eval_useq]
 
 theorem regroup_three {dim : Nat} {env : VarEnv} {aenv : ArrEnv} {off : Nat}
     {rs : List RotSym} {W : List Nat} {A B C : BaseCom dim}
@@ -260,7 +260,7 @@ theorem h_capsule (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (q : GE
     (fun ρ ↦ by simp only [Function.comp_apply, zc₂, zc₁])
     (fun _ h ↦ h)
     (fun ρ hρ ↦ by
-      rw [c_eval_useq_rw]
+      rw [c_eval_useq]
       exact p₂₃ _ (p₁₂ ρ (sub₁ ρ hρ) (sub₂ ρ hρ))
         (p₁₃ ρ (sub₁ ρ hρ) (sub₃ ρ hρ)))
   exact regroup_three

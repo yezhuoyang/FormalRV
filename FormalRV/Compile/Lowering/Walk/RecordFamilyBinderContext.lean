@@ -37,7 +37,7 @@ theorem scalars (env : Environment) (binder : String) (value : Nat) :
   · simp [EnvironmentTransport.bind, Symbolic.Env.update, List.lookup, equal,
       beq_eq_false_iff_ne.mpr equal]
 
-theorem under_inner (vars : String → Nat) (tables : IdxExpr.IdxArrEnv)
+theorem under_inner (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv)
     (binder inner : String) (value iteration : Nat) (index : IdxExpr)
     (unused : (inner == binder || IndexScope.absent binder index) = true) :
     index.eval (Symbolic.Env.update (Symbolic.Env.update vars binder value) inner iteration) tables =

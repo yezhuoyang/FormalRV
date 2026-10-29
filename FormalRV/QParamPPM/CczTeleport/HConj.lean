@@ -44,7 +44,7 @@ def HRel (t : Nat) (C' C : BaseCom dim) : Prop :=
 theorem HRel.useq {t : Nat} (ht : t < dim) {A' A B' B : BaseCom dim} (ha : HRel t A' A)
     (hb : HRel t B' B) : HRel t (Com.useq A' B') (Com.useq A B) := by
   intro σ
-  rw [c_eval_useq_rw, c_eval_useq_rw, ha, hb, conjBy_hP_hP ht]
+  rw [c_eval_useq, c_eval_useq, ha, hb, conjBy_hP_hP ht]
 
 /-- A command that does not touch `t` commutes with `H` on `t`. -/
 theorem HRel.fresh {t : Nat} (ht : t < dim) (C : BaseCom dim) (h : ComFresh t C) :
@@ -96,7 +96,7 @@ theorem hrel_meas_x1 {t : Nat} (ht : t < dim) (M r w : Nat) :
       (measurementCom dim M r [⟨t, .z⟩, ⟨w, .z⟩]) := by
   intro σ
   simp only [measurementCom, basisPreCom, basisPostCom, List.foldl, preCom, postCom,
-    c_eval_useq_rw, c_eval_skip_rw, c_eval_embedU_conj, uc_eval_H_eq, List.map]
+    c_eval_useq, c_eval_skip, c_eval_embedU_conj, uc_eval_H_eq, List.map]
 
 /-- The same, with a data factor before the target (the joint fix-up quarter). -/
 theorem hrel_meas_x2 {t : Nat} (ht : t < dim) (M r u A : Nat) :
@@ -104,7 +104,7 @@ theorem hrel_meas_x2 {t : Nat} (ht : t < dim) (M r u A : Nat) :
       (measurementCom dim M r [⟨u, .z⟩, ⟨t, .z⟩, ⟨A, .z⟩]) := by
   intro σ
   simp only [measurementCom, basisPreCom, basisPostCom, List.foldl, preCom, postCom,
-    c_eval_useq_rw, c_eval_skip_rw, c_eval_embedU_conj, uc_eval_H_eq, List.map]
+    c_eval_useq, c_eval_skip, c_eval_embedU_conj, uc_eval_H_eq, List.map]
 
 /-- The same, for a quarter on the target alone. -/
 theorem hrel_meas_x3 {t : Nat} (ht : t < dim) (M r A : Nat) :

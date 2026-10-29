@@ -46,7 +46,7 @@ theorem AllocatedAs.condNotM {cfg : Placement} {st st' : ACursor} {ae : ArrEnv} 
   · simp only [allocCircAt, hlookup, ha, Option.map_some]
   · -- `Circ.toBaseCom` of `.X w` at offset 0 is `embedU (X (0 + w))`.
     simp only [Circ.toBaseCom, hd, Nat.zero_add, condNotCom]
-  · simp only [condNotCom, FormalRV.QParamPPM.QuarterRotEncapsulation.c_eval_useq_rw,
+  · simp only [condNotCom, FormalRV.Framework.BaseCom.c_eval_useq,
       c_eval_meas, he]
 
 section

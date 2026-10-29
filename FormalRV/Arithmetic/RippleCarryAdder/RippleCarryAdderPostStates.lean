@@ -63,19 +63,6 @@ def gidney_last_bit_post_state (i : Nat) (f : Nat → Bool) : Nat → Bool :=
   update f₁ (carry_idx i)
     (xor (f₁ (carry_idx i)) (f₁ (carry_idx (i - 1))))
 
-/-- Post-state of the interior 4-gate step at `i ≥ 1` (alias-shaped twin of
-`gidney_bit_step_faithful_post_state`, kept for the bridge lemma). -/
-def gidney_interior_bit_post_state (i : Nat) (f : Nat → Bool) : Nat → Bool :=
-  let f₁ := update f (carry_idx i)
-              (xor (f (carry_idx i)) (f (read_idx i) && f (target_idx i)))
-  let f₂ := update f₁ (carry_idx i)
-              (xor (f₁ (carry_idx i)) (f₁ (carry_idx (i - 1))))
-  let f₃ := update f₂ (read_idx (i + 1))
-              (xor (f₂ (read_idx (i + 1))) (f₂ (carry_idx i)))
-  let f₄ := update f₃ (target_idx (i + 1))
-              (xor (f₃ (target_idx (i + 1))) (f₃ (carry_idx i)))
-  f₄
-
 /-! ## Per-bit-step post-states (reverse) -/
 
 /-- Post-state of `gidney_adder_bit_step_faithful_first_reverse` (3 gates,

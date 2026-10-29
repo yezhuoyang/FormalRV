@@ -49,8 +49,7 @@ open Cost (scale)
 
 `scale` is `Cost.scale` (`CostSym`), `n • c` componentwise with the five keys written out. -/
 
-@[simp] theorem scale_zero (c : Cost) : scale 0 c = ({} : Cost) := by
-  cases c; simp [scale]
+attribute [simp] cost_scale_zero
 
 @[simp] theorem scale_one (c : Cost) : scale 1 c = c := by
   cases c; simp [scale]

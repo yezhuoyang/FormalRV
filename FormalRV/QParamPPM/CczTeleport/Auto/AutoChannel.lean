@@ -106,7 +106,7 @@ theorem after_meas_gen (a b c x y z : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ 
         (projHalf (paulis dim [⟨b, .z⟩, ⟨y, .z⟩]) b₂ *
           (projHalf (paulis dim [⟨a, .z⟩, ⟨x, .z⟩]) b₁ * K0))))) :=
     fun b₁ b₂ b₃ b₄ b₅ ↦ (Within.projHalf' (hWP _ Py) _).mul (W4 b₁ b₂ b₃ b₄)
-  simp only [measCom, c_eval_useq_rw]
+  simp only [measCom, c_eval_useq]
   rw [show conjBy (K0) τ = ∑ _u : Unit, conjBy (K0) τ by simp]
   rw [meas_step M m₁ [⟨a, .z⟩, ⟨x, .z⟩] hM (nd2 a x hax) (lt2 a x) (notP M hMD _ Pa)
     (notP m₁ hm₁ _ Pa) (hRM m₁ (by simp)) (fun _ : Unit ↦ K0) (fun _ ↦ τ) (fun _ ↦ hτM)
@@ -182,7 +182,7 @@ noncomputable def pairG (p q u v : Fin dim) : Square dim :=
 
 theorem pairGates_eval (p q u v : Fin dim) (τ : DensityMat dim) :
     c_eval (pairGates p q u v) τ = conjBy (pairG p q u v) τ := by
-  simp only [pairGates, pairG, c_eval_useq_rw, c_eval_embedU_rw, conjBy_mul]
+  simp only [pairGates, pairG, c_eval_useq, c_eval_embedU_conj, conjBy_mul]
 
 theorem within_cnot {S : List Nat} {u v : Nat} (hu : u ∈ S) (hv : v ∈ S) :
     Within (dim := dim) S (uc_eval (BaseUCom.CNOT u v : BaseUCom dim)) := by
@@ -216,7 +216,7 @@ theorem autoPrepCom_eval {x y z p1 q1 p2 q2 p3 q3 : Fin dim}
   have fx : x ≠ y := fun h ↦ hxy (congrArg Fin.val h)
   have fxz : x ≠ z := fun h ↦ hxz (congrArg Fin.val h)
   have fyz : y ≠ z := fun h ↦ hyz (congrArg Fin.val h)
-  simp only [autoPrepCom, c_eval_useq_rw, pairGates_eval]
+  simp only [autoPrepCom, c_eval_useq, pairGates_eval]
   rw [prepCom_eval τ (hc x (by simp)) (hc y (by simp)) (hc z (by simp))]
   simp only [← conjBy_mul]
   -- the six clean sites

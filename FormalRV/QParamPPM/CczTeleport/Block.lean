@@ -177,14 +177,14 @@ theorem czBlock_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr
     intro τ hτ
     have := negativeQuarter_channel dim A₁ M rr₁ p₁ q₁ [⟨u, .z⟩] h₁ (by simp) (by simpa using hu)
       (fun w hw ↦ hsepQ [⟨u, .z⟩] hPu w (s₁ hw)) Fu hFu τ hτ
-    rwa [paulis_z1, c_eval_useq_rw] at this
+    rwa [paulis_z1, c_eval_useq] at this
   have e₂ : ∀ τ, CleanOn dim [M, rr₂, p₂, q₂] τ →
       c_eval Fv (c_eval (quarterCommand dim A₂ M rr₂ p₂ q₂ [⟨v, .z⟩] Fv) τ) =
         qrJunk dim A₂ rr₂ p₂ q₂ (conjBy (rotOf (-(Real.pi / 4)) (pad_u dim v σz)) τ) := by
     intro τ hτ
     have := negativeQuarter_channel dim A₂ M rr₂ p₂ q₂ [⟨v, .z⟩] h₂ (by simp) (by simpa using hv)
       (fun w hw ↦ hsepQ [⟨v, .z⟩] hPv w (s₂ hw)) Fv hFv τ hτ
-    rwa [paulis_z1, c_eval_useq_rw] at this
+    rwa [paulis_z1, c_eval_useq] at this
   have e₃ : ∀ τ, CleanOn dim [M, rr₃, p₃, q₃] τ →
       c_eval (quarterCommand dim A₃ M rr₃ p₃ q₃ [⟨u, .z⟩, ⟨v, .z⟩] Fuv) τ =
         qrJunk dim A₃ rr₃ p₃ q₃ (conjBy (rotOf (Real.pi / 4)
@@ -203,7 +203,7 @@ theorem czBlock_channel (M u v A₁ rr₁ p₁ q₁ A₂ rr₂ p₂ q₂ A₃ rr
   have J₂ := localJ_qrJunk (dim := dim) A₂ rr₂ p₂ q₂
   generalize qrJunk dim A₁ rr₁ p₁ q₁ = G₁ at J₁ e₁ ⊢
   generalize qrJunk dim A₂ rr₂ p₂ q₂ = G₂ at J₂ e₂ ⊢
-  simp only [czBlock, c_eval_useq_rw]
+  simp only [czBlock, c_eval_useq]
   rw [e₁ σ (fun w hw ↦ hσ w (s₃ hw))]
   have hc₂ : CleanOn dim [M, rr₂, p₂, q₂, rr₃, p₃, q₃] (G₁ (conjBy R₁ σ)) := by
     intro w hw

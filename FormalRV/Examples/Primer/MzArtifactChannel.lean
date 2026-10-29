@@ -33,7 +33,7 @@ theorem printed_channel (dim q M cb : Nat) (hq : q < dim) (hM : M < dim)
     simp only [mzComC, measurementCom, basisPreCom, basisPostCom, preCom, postCom,
       recordedParityCom, ladderCom, List.foldl_cons, List.foldl_nil,
       List.map_cons, List.map_nil, List.reverse_cons, List.reverse_nil, List.nil_append,
-      c_eval_useq_rw, c_eval_skip_rw, c_eval_meas]
+      c_eval_useq, c_eval_skip, c_eval_meas]
   rw [hrep, FormalRV.QParamSpecPPM.SingleZMeasurement.channel dim q M cb hq hM hMq hcq hcM ρ hρ]
   rfl
 

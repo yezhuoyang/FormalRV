@@ -18,8 +18,8 @@ parses the 26 spec blocks (`shShorReq`, `shModMulMCPReq`, `shCAddModNReq`, `shAd
 `rfl` presence pins, and proves the basis rows through the corpus rail (`BasisRail`) and the verified
 Cuccaro and modular-multiplication arithmetic, together with the Σ row `shNparH_correct`, the
 measure-and-release row `measurePhase_correct` and the inverse-QFT row `shQftInv_correct`. Shor's
-`resource` line is not ported; this module binds the state columns only. The chained rows in
-`ChainAdder` through `ChainShor`, and `ProgramRow`, build on it. The general lemmas it uses are in the
+`resource` line is not ported; this module binds the state columns only. `ProgramRow` and `RowClose`
+build on it. The general lemmas it uses are in the
 library: the Cuccaro band and chain facts in `Arithmetic/Corpus/CorpusArithCuccaroRail`, the phases
 and bit reversal in `QParamSpec/Basis/Readout/QftPhases` and the inverse-QFT ladder in
 `QParamSpec/Basis/Readout/IQFTLadder`.

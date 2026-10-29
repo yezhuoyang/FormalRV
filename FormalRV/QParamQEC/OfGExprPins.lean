@@ -114,7 +114,7 @@ private def eIdx : GExpr := .idx "tSynth" (.add (.var "j") (.lit 1))
 private def pBit : GPred := .testBit (.var "a") (.var "i")
 
 private def envT : String → Nat := fun v => if v == "a" then 13 else if v == "i" then 2 else 5
-private def aenvT : IdxExpr.IdxArrEnv := [("tSynth", fun k => k * k + 1)]
+private def aenvT : FormalRV.Symbolic.ArrEnv := [("tSynth", fun k => k * k + 1)]
 
 #guard [eDiv, eMod, eIdx].all (fun e => (ofGExpr e).toOption.isSome)
 #guard (ofGPred pBit).toOption.isSome

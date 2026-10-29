@@ -590,9 +590,6 @@ Nothing in this section mentions a state, a matrix or `dim`. It shares exactly o
 
 /-! ### §4.1 `R` count -/
 
-theorem cost_scale_zero (c : Cost) : Cost.scale 0 c = {} := by
-  simp [Cost.scale]
-
 /-- **THE COUNT RULE FOR A LOOP.** An index-independent body costs `n ×` its own cost, ∀ n, at
     an ABSTRACT body family. -/
 theorem costN?_unrollAsc (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ) (c : Cost) :
@@ -1293,7 +1290,6 @@ end FormalRV.QParam.ExG
 #verify_clean FormalRV.QParam.ExG.nested_S_confined
 #verify_clean FormalRV.QParam.ExG.nested_A
 #verify_clean FormalRV.QParam.ExG.nested_A_at_end
-#verify_clean FormalRV.QParam.ExG.cost_scale_zero
 #verify_clean FormalRV.Shor.Program.GateLang.cost_scale_succ
 #verify_clean FormalRV.QParam.ExG.costN?_unrollAsc
 #verify_clean FormalRV.QParam.ExG.costN?_cellCirc

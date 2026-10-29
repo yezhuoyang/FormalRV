@@ -58,7 +58,7 @@ theorem joined_cursor (old : IdxExpr) (bindings : List (String × IdxExpr))
 
 theorem loop_window (accepted : SymbolicBoundWalk.boundOver v lo hi
     (endpoint bindings width) = some ceiling)
-    (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i : Nat)
+    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i : Nat)
     (lower : lo.eval env arrays ≤ i) (upper : i < hi.eval env arrays) :
     (endpoint bindings width).eval (Symbolic.Env.update env v i) arrays ≤
       ceiling.eval env arrays :=

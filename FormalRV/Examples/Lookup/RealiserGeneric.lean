@@ -29,7 +29,6 @@ open FormalRV.Examples.Lookup.SegCohNonConst
 open FormalRV.Examples.Lookup.SegCohSpecSide
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Framework
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 Locality — the only hypothesis the constructor needs -/
@@ -284,7 +283,7 @@ hand; §5c is the demanded non-`CNOT` control; §5d says it is unitary. -/
 theorem ctlMat_zero_is_cxFold (dim ctl posB W z : Nat)
     (hctl : ctl < dim) (hW : posB + W ≤ dim) (hne : ¬(posB ≤ ctl ∧ ctl < posB + W)) :
     ctlMat dim ctl (xorBand posB W z) = cxFold dim ctl posB z W := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [CtlOp_ctlMat dim ctl (xorBand posB W z) hctl (LocalMap_xorBand dim posB W z) f,
     cxFold_basis dim ctl posB z hctl W hW hne f]
   refine f_to_vec_congr dim _ _ (fun i _ => ?_)
@@ -326,7 +325,7 @@ theorem ctlMat_one_is_wD (n ct ad t1 t2 : Nat)
     ctlMat n ct (wordMap ad (word2 t2 t1) 1 0) = LookupD1Run.wD n ct ad t1 t2 := by
   have hlocal : LocalMap n (wordMap ad (word2 t2 t1) 1 0) :=
     wordMap_local n ad (word2 t2 t1) (LocalMap_word2 n t2 t1) 1 0 (fun j hj => by omega)
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [CtlOp_ctlMat n ct _ hct hlocal f,
     BasisOp_wD n ct ad t1 t2 hct had hb1 hb2 hca hc1 hc2 ha1 ha2 h12 f]
   refine f_to_vec_congr n _ _ (fun i _ => ?_)
@@ -421,7 +420,7 @@ theorem InvolutiveOn_ctl (dim an : Nat) (δ : BasisFn → BasisFn)
 theorem basisPermMat_mul_self (dim : Nat) (p : BasisFn → BasisFn)
     (hp : LocalMap dim p) (hinv : InvolutiveOn dim p) :
     basisPermMat dim p * basisPermMat dim p = 1 := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.mul_assoc, basisPermMat_basis dim p hp f, basisPermMat_basis dim p hp (p f),
     Matrix.one_mul]
   exact f_to_vec_congr dim _ _ (fun i hi => hinv f i hi)

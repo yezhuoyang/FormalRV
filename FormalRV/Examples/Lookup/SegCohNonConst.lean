@@ -36,7 +36,6 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 The interface -/
@@ -165,7 +164,7 @@ theorem branch0gen
             * (vUgen dim an ct ad L0 L1 * BaseUCom.proj an dim false))
       = SegCohD2Run.hh • (Q * BaseUCom.proj an dim false) := by
   have hqan : Fixes (qFun ct ad δ0 δ1) an := qFun_fixes ct ad an δ0 δ1 hb0.toFixes hb1.toFixes
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim an han f]
@@ -199,7 +198,7 @@ theorem branch1gen
   have hqan : Fixes (qFun ct ad δ0 δ1) an := qFun_fixes ct ad an δ0 δ1 hb0.toFixes hb1.toFixes
   have hqct : Fixes (qFun ct ad δ0 δ1) ct := qFun_fixes ct ad ct δ0 δ1 hc0 hc1
   have hqad : Fixes (qFun ct ad δ0 δ1) ad := qFun_fixes ct ad ad δ0 δ1 hd0 hd1
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim an han f]
@@ -227,7 +226,7 @@ theorem recC3gen (hr : r < dim) (hQ : BasisOp dim Q (qFun ct ad δ0 δ1))
     BaseUCom.proj r dim false * (Q * BaseUCom.proj r dim false)
       = Q * BaseUCom.proj r dim false := by
   have hqr : Fixes (qFun ct ad δ0 δ1) r := qFun_fixes ct ad r δ0 δ1 hr0 hr1
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
@@ -241,7 +240,7 @@ theorem recC4gen (hr : r < dim) (hQ : BasisOp dim Q (qFun ct ad δ0 δ1))
     (hr0 : Fixes δ0 r) (hr1 : Fixes δ1 r) :
     BaseUCom.proj r dim true * (Q * BaseUCom.proj r dim false) = 0 := by
   have hqr : Fixes (qFun ct ad δ0 δ1) r := qFun_fixes ct ad r δ0 δ1 hr0 hr1
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
@@ -260,7 +259,7 @@ theorem recC1gen (han : an < dim) (hct : ct < dim) (had : ad < dim) (hr : r < di
       = uc_eval (BaseUCom.X r : BaseUCom dim)
           * (bodyMg dim an ct ad * (Q * BaseUCom.proj r dim false)) := by
   have hqr : Fixes (qFun ct ad δ0 δ1) r := qFun_fixes ct ad r δ0 δ1 hr0 hr1
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
@@ -280,7 +279,7 @@ theorem recC2gen (han : an < dim) (hct : ct < dim) (had : ad < dim) (hr : r < di
         * (uc_eval (BaseUCom.X r : BaseUCom dim)
             * (bodyMg dim an ct ad * (Q * BaseUCom.proj r dim false))) = 0 := by
   have hqr : Fixes (qFun ct ad δ0 δ1) r := qFun_fixes ct ad r δ0 δ1 hr0 hr1
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
@@ -362,14 +361,14 @@ theorem block_run_gen
       (c_eval (Com.embedU (BaseUCom.H an))
         ((vUgen dim an ct ad L0 L1 * v) * (vUgen dim an ct ad L0 L1 * v)ᴴ)) = _
   rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
-  rw [cEvalMeasPure1g dim an, hP0, hP1, c_eval_embedU_pure,
+  rw [BaseCom.c_eval_meas_pure1 dim an, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
-  rw [cEvalMeasPure2g dim r]
+  rw [BaseCom.c_eval_meas_pure2 dim r]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hR1, hQ1, hR0, hQ0]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
   rw [FormalRV.Framework.BaseCom.c_eval_skip, bodyComg_pure, Matrix.mul_smul, hbody]
-  rw [outerSmulg, outerSmulg, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
+  rw [outer_smul, outer_smul, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
 
 end Block
 
@@ -611,7 +610,7 @@ theorem segChan_run_gen
         intro e ct' wb' w he hle hclt hSct' hwlt hSw hwc
         have hfx : Fixes (wordMap addrB word e wb') w :=
           wordMap_fixes addrB word S hword e wb' w hSw
-        refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+        refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
         simp only [Matrix.mul_assoc]
         rw [hQop e ct' wb' he hle hclt hSct' f, proj_false_on_f_to_vec dim w hwlt f]
         have hval : (cond (f ct') (wordMap addrB word e wb' f) f) w = f w := by
@@ -1050,7 +1049,7 @@ theorem lkupC_is_X_then_segChanG (ρ : DensityMat 6) :
           (segChanG 6 0 1 (leafW 6 2 3) 1 4 5 0)) ρ := by
   rw [LookupD1Run.lkupCom_pin]
   simp only [LookupD1Run.lkupCom, segChanG_succ, segChanG_zero, leafW,
-    LookupD1Run.blockCom, LookupD1Run.bodyCom, blockComg, bodyComg,
+    blockComg, bodyComg,
     FormalRV.Framework.BaseCom.c_eval_useq, FormalRV.Framework.BaseCom.c_eval_skip]
   -- the ONLY residual difference is `Gate.toUCom 6 (Gate.CCX a b c)` vs `BaseUCom.CCX a b c`
   rfl

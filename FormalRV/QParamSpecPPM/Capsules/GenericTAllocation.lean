@@ -99,9 +99,9 @@ theorem injection_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv) (dim
   · intro ρ
     cases hn : r.neg <;>
       simp only [actual, tail, correction, hn, Bool.false_eq_true, if_false, if_true,
-        injectionCommand, prefixCommand, c_eval_useq_rw, heJ, heX, A, rr, r0, r1, F]
+        injectionCommand, prefixCommand, c_eval_useq, heJ, heX, A, rr, r0, r1, F]
     all_goals
-      simp only [c_eval_meas, heB, heC, c_eval_useq_rw, c_eval_skip]
+      simp only [c_eval_meas, heB, heC, c_eval_useq, c_eval_skip]
 
 #verify_clean FormalRV.QParamSpecPPM.GenericTAllocation.quarterCirc_pin
 #verify_clean FormalRV.QParamSpecPPM.GenericTAllocation.injection_allocated

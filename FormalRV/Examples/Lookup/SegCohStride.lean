@@ -48,7 +48,6 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §0a The strided position band — vocabulary, off `FormalRV/QParamSpec/Basis/Rail.lean` §11 -/
@@ -200,7 +199,7 @@ theorem leafMatG_is_ctlMat_strided (dim W posB posS segL segS ctl z : Nat)
     (hpos : posB + posS * W ≤ dim) (hctl : ctl < dim)
     (hne : ctl ∉ strideWires posB posS W) :
     leafMatG dim W posB posS segL segS ctl z W = ctlMat dim ctl (xorStride posB posS W z) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [hA ctl z f htgt hpos hctl hne,
     CtlOp_ctlMat dim ctl (xorStride posB posS W z) hctl (LocalMap_xorStride dim posB posS W z) f]
   refine f_to_vec_congr dim _ _ (fun i _ => ?_)

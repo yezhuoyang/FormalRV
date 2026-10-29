@@ -5,10 +5,17 @@ let fixture name =
   let root = if Sys.file_exists "test/fixtures/translation" then "test/" else "" in
   Artifact_io.read_file (root ^ "fixtures/translation/" ^ name ^ ".qppm")
 
+(* The fixtures whose source, target and plans another exported module already elaborates; the
+   checks here cite that module's definitions instead of printing a second copy. *)
+let exported_module = function
+  | "ReservationLoop" -> Some "FormalRV.Examples.ResourceComposition.Loop"
+  | "NestedPortBounds" -> Some "FormalRV.Examples.EmittedExtraction.Nested"
+  | _ -> None
+
 let () =
   let output=Buffer.create 4096 in
   Buffer.add_string output
-    "import FormalRV.Compile.NativePlan.NativeLoweringPlan\nimport FormalRV.Compile.Artifact.ArtifactText\nimport FormalRV.Compile.Artifact.ArtifactSourceText\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\nopen FormalRV.Compile.NativeLoweringPlan\n\n";
+    "import FormalRV.Compile.NativePlan.NativeLoweringPlan\nimport FormalRV.Compile.Artifact.ArtifactText\nimport FormalRV.Compile.Artifact.ArtifactSourceText\nimport FormalRV.Examples.ResourceComposition.Loop\nimport FormalRV.Examples.EmittedExtraction.Nested\n\n/-!\n# Compact native-plan exports and chunked artifact text\n\nThis module checks the compact export format of native lowering plans, as exported by\n`compiler/test/compact_plan.ml`. For text lengths around the chunk boundaries (0, 255, 256, 257, 511,\n512, 513 and 768 characters) it proves that a chunked string literal, its reflected form and the proof\ntext agree (`same_text`, `same_reflection`, `same_proof_text`). For the plans of `ReservationLoop`,\n`RecursiveLoop` and `NestedPortBounds` it proves that the shared and metadata-shared encodings equal the\nordinary one (`same_data`), that the recorded input text is the current fixture (`input_fresh`,\n`proof_input_fresh`, `input_lines_checked`, `input_source_checked`), and that the compact source and\ntarget bodies equal the full files (`source_same`, `target_same`). The ordinary plans, source and target\nof `ReservationLoop` and `NestedPortBounds` are the ones `ResourceComposition/Loop.lean` and\n`EmittedExtraction/Nested.lean` elaborate.\n-/\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\nopen FormalRV.Compile.NativeLoweringPlan\n\n";
   List.iter (fun count ->
     let sample=String.concat "" (List.init count (fun i ->
       if i mod 3=0 then "α" else if i mod 3=1 then "🧪" else "\n")) in
@@ -49,8 +56,11 @@ let () =
       ((metadata_defs,metadata)=Lowering_plan_export.plans_document
         ~share_metadata:true ~compact:true roots);
     require "actual plan shrinks" (String.length definitions+String.length shared < String.length plain);
+    let ordinary_text,source_text,target_text=match exported_module name with
+      | Some m -> m ^ ".plans",m ^ ".source",m ^ ".target"
+      | None -> plain,Lean_export.serialize_source source,Lean_export.serialize_target result.file in
     Buffer.add_string output ("namespace FormalRV.Examples.CallSummaries.Compact." ^ name ^ "\n\n" ^
-      definitions ^ "def ordinary : List (Option String × Plan) := " ^ plain ^ "\n\n" ^
+      definitions ^ "def ordinary : List (Option String × Plan) := " ^ ordinary_text ^ "\n\n" ^
       "noncomputable def shared : List (Option String × Plan) := " ^ shared ^ "\n\n" ^
       "theorem same_data : shared = ordinary := by rfl\n\n#verify_clean same_data\n\n" ^
       "namespace MetadataShared\n\n" ^ metadata_defs ^
@@ -75,7 +85,7 @@ let () =
       "    FormalRV.Compile.ArtifactSurface.splitLines_eq_splitOn]\n" ^
       "  apply (beq_iff_eq).mp\n  decide +kernel\n\n#verify_clean input_lines_checked\n\n" ^
       "noncomputable def inputSource : FormalRV.QParamQEC.Syntax.SourceFile := " ^
-      Lean_export.serialize_source source ^ "\n\n" ^
+      source_text ^ "\n\n" ^
       "theorem input_source_checked : FormalRV.Compile.ArtifactRead.source inputText =\n" ^
       "    some inputSource := by\n" ^
       "  unfold FormalRV.Compile.ArtifactRead.source\n" ^
@@ -87,7 +97,7 @@ let () =
       " : FormalRV.QParamQEC.Syntax.SourceFile) = inputSource := by rfl\n\n" ^
       "#verify_clean source_same\n\n" ^
       "theorem target_same : (" ^ target_data ^ " : FormalRV.QParamQEC.Syntax.File) = " ^
-      Lean_export.serialize_target result.file ^ " := by rfl\n\n" ^
+      target_text ^ " := by rfl\n\n" ^
       "#verify_clean target_same\n\nend FileData\n\n" ^
       "end FormalRV.Examples.CallSummaries.Compact." ^ name ^ "\n\n");
     Printf.printf "compact plan %s: %d -> %d bytes; independent kernel equality exported\n"
