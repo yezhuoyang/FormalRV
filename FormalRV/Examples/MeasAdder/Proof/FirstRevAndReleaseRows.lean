@@ -476,7 +476,7 @@ against an already-set slot and the reset would never fire. -/
 
 /-- `H anc ⨾ measure anc ↦ c[s] ⨾ when c[s]: (X tgt ⨾ CZ r tgt ⨾ X tgt ⨾ X anc)`, lowered.
     `Parser.parseBlock` RIGHT-folds a statement list, so the four-statement `when` body is
-    `X ⨾ (CZ ⨾ (X ⨾ X))` — NOT `mxIntoCell`'s `(X ⨾ CZ ⨾ X) ⨾ X`.  The two associations are
+    `X ⨾ (CZ ⨾ (X ⨾ X))` — NOT `measStep`'s `(X ⨾ CZ ⨾ X) ⨾ X`.  The two associations are
     the SAME channel, and §16d crosses between them by `rfl` at `c_eval`. -/
 noncomputable def marCell (dim r t a s : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.H a))
@@ -534,7 +534,7 @@ theorem marFix_inert (dim R T : Nat) (hR : R < dim) (hT : T < dim) (hRT : R ≠ 
     (by simpa using hR) (by simpa using hT) hRT _ (marFix_toBaseCom0 dim R T) z g
 
 /-- **THE CELL'S CHANNEL, EXACTLY.**  The `:=` is the ASSOCIATION BRIDGE: the corpus's
-    right-folded `when` body and `mxIntoCell`'s left-folded one are DEFEQ at `c_eval`. -/
+    right-folded `when` body and `measStep`'s left-folded one are DEFEQ at `c_eval`. -/
 theorem marCell_channel (dim R T A S : Nat)
     (hR : R < dim) (hT : T < dim) (hRT : R ≠ T)
     (hA : A < dim) (hS : S < dim) (hAS : A ≠ S)

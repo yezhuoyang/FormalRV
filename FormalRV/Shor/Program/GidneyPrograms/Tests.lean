@@ -260,7 +260,7 @@ private def truncatedChainCxControl (i : GExpr) : Circ :=
 
 -- PIN (2b) — THE ASSOCIATION.  `⨾` is `infixr:25`, so this pins that the `cif` body is
 -- `seq (X t ⨾ CZ r t ⨾ X t) (X c)` — `X c` LAST, at the TOP `seq`.  That is exactly
--- `CircMzFragment.mxRzCell c (X t ⨾ CZ r t ⨾ X t)` and `Unlookup/MeasuredRelease.measStep`, the
+-- `CircMzFragment.mxRzCell c (X t ⨾ CZ r t ⨾ X t)` and `measStep` (`QParam/GateLang`), the
 -- only shape `isMxRz` recognises.  Get this wrong and every downstream `c_equiv` proof is about a
 -- lookalike (the mistake recorded at §2 `:268-274`).
 #guard

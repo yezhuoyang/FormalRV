@@ -217,4 +217,17 @@ other side is `cskip`, and a specification satisfied by `cskip` is satisfied by 
 state `Circ.toBaseCom … = some …`, which proves the lowering total at that point, and handle the
 `Option`.  `cskip` is a legitimate program, so it cannot double as "failed". -/
 
+/-- **The lowering of the X-basis release `measStep`**: the `H`, the measurement writing record
+    `s`, and the record-controlled fixup and reset. -/
+theorem measStep_toBaseCom (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
+    (q s : GExpr) (body : Circ) (P : BaseCom dim)
+    (hb : body.toBaseCom aenv dim env off = some P) :
+    (measStep q s body).toBaseCom aenv dim env off
+      = some (Com.useq (Com.embedU (BaseUCom.H (off + q.eval env aenv)))
+          (Com.useq (Com.meas (off + q.eval env aenv)
+                      (Com.embedU (BaseUCom.X (s.eval env aenv))) Com.cskip)
+            (Com.meas (s.eval env aenv)
+              (Com.useq P (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip))) := by
+  simp only [measStep, Circ.toBaseCom, hb]
+
 end FormalRV.Shor.Program.GateLang

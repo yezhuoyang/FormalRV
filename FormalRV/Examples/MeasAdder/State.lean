@@ -8,7 +8,7 @@ import FormalRV.Verifier.ProofGate
 # Quantum half of the measured adder's semantic clause `S`
 
 This module reduces the measured adder's clause `hS` to the bit-function statement `measAdder_classical_S`
-(`measAdder_hS_of_classical`). It computes the shipped X-basis release cell `mxIntoCell` at a real record slot
+(`measAdder_hS_of_classical`). It computes the shipped X-basis release cell `measStep` at a real record slot
 as an explicit two-term mixture (`mxInto_chan_mixture`, `release_channel`) and proves no pure basis state
 equals it (`mxInto_output_not_pureOf`, `StL_release_refuted`), so the pure-state ledger `StL` covers only the
 measurement-free prefix (`StL_measAdder_prefix`), with the fixup `maFix` inert on scaled basis states
@@ -146,26 +146,14 @@ at `1` in half the weight.  Same hypothesis DJ's `recCell_minusAt` and Grover's 
 acquired for the same reason.
 
 `q ≠ s` is load-bearing too — at `q = s` the cell degenerates to the OLD aliased `mxRzCell`, whose
-channel §X1 shows IS pure.  So the two statements do not overlap and neither subsumes the other. -/
+channel §X1 shows IS pure.  So the two statements do not overlap and neither subsumes the other.
 
-/-- The X-basis release cell measured into a SEPARATE record slot: `Circ.mzInto`'s shape with a
-classical fixup `P` in front of the reset.  `mxRzCell q P` is the `sE := q` special case and has a
-DIFFERENT channel (§X1). -/
-def mxIntoCell (q sE : GExpr) (P : Circ) : Circ :=
-  Circ.H q ⨾ (Circ.measure q sE ⨾ Circ.cif sE (P ⨾ Circ.X q))
-
-theorem mxIntoCell_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (q sE : GExpr) (P : Circ)
-    (Pc : BaseCom dim) (hPc : P.toBaseCom aenv dim env 0 = some Pc) :
-    (mxIntoCell q sE P).toBaseCom aenv dim env 0
-      = some (Com.useq (Com.embedU (BaseUCom.H (0 + q.eval env aenv)))
-          (Com.useq (Com.meas (0 + q.eval env aenv)
-              (Com.embedU (BaseUCom.X (sE.eval env aenv))) Com.cskip)
-            (Com.meas (sE.eval env aenv)
-              (Com.useq Pc (Com.embedU (BaseUCom.X (0 + q.eval env aenv)))) Com.cskip))) := by
-  simp only [mxIntoCell, Circ.toBaseCom, hPc]
+The X-basis release cell measured into a SEPARATE record slot is `measStep` (`QParam/GateLang`):
+`Circ.mzInto`'s shape with a classical fixup `P` in front of the reset.  `mxRzCell q P` is the
+`s := q` special case and has a DIFFERENT channel (§X1). -/
 
 /-- **THE RELEASE CELL'S DENSITY CHANNEL, EXACTLY — A TWO-TERM MIXTURE.**  Stated on the
-lowered term, so nothing about `Circ` is assumed; `mxIntoCell_channel_mixture` puts it back on the
+lowered term, so nothing about `Circ` is assumed; `release_channel` puts it back on the
 program.  `hPfix` is the only thing asked of the fixup: that it fixes a scalar multiple of a basis
 state (§X2 discharges it for MeasAdder's `X t ; CZ r t ; X t`). -/
 theorem mxInto_chan_mixture (dim j s : Nat) (hj : j < dim) (hs : s < dim) (hjs : j ≠ s)
@@ -477,7 +465,7 @@ theorem release_elab_eq {aenv : ArrEnv} (eenv : VarEnv) (fu : Nat) (r t c s : GE
     elabAt genv aenv (fu + 8) eenv
         (Circ.H c ⨾ (Circ.measure c s ⨾ Circ.cif s
           ((Circ.X t ⨾ (Circ.ctrl r (Circ.Rz t (.lit 0)) ⨾ Circ.X t)) ⨾ Circ.X c)))
-      = mxIntoCell (.lit (c.eval eenv aenv)) (.lit (s.eval eenv aenv))
+      = measStep (.lit (c.eval eenv aenv)) (.lit (s.eval eenv aenv))
           (maFix (.lit (r.eval eenv aenv)) (.lit (t.eval eenv aenv))) := by
   rw [show fu + 8 = fu+1+1+1+1+1+1+1+1 from rfl]
   rfl
@@ -506,7 +494,7 @@ theorem release_channel {dim : Nat} {aenv : ArrEnv} (eenv lenv : VarEnv) (fu : N
     (by show 0 + 3*i < dim; omega) (by show 0 + (3*i+1) < dim; omega)
     (by show 3*i ≠ 3*i+1; omega) _
     (maFix_toBaseCom dim aenv lenv 0 (GExpr.lit (3*i)) (GExpr.lit (3*i+1)))
-  have hlow := mxIntoCell_toBaseCom dim aenv lenv (GExpr.lit (3*i+2)) (GExpr.lit sl)
+  have hlow := measStep_toBaseCom aenv dim lenv 0 (GExpr.lit (3*i+2)) (GExpr.lit sl)
     (maFix (GExpr.lit (3*i)) (GExpr.lit (3*i+1))) _
     (maFix_toBaseCom dim aenv lenv 0 (GExpr.lit (3*i)) (GExpr.lit (3*i+1)))
   rw [Nat.zero_add] at hlow

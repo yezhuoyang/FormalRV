@@ -116,30 +116,11 @@ theorem measure_meas_is_not_syntactically_meas (dim n : Nat) (A B : BaseCom dim)
 
 /-! ## §2. The program's measured-uncompute step -/
 
-/-- The program's per-bit measured uncompute, schematically: X-basis measure `q`, then on outcome `1`
-apply the correction and reset.  `powerProductRelease`'s inner body is this at
-`q := pp + S + 2^i` and `body := CZ (pp+S) (addr+i)`. -/
--- `s` IS THE CLASSICAL RECORD SLOT, and it is a parameter because nothing forces it to be `q`.
--- The lowering honours the slot, so the step names where its outcome goes, and the library gadget
--- it models (`unaryQROMSegCoh`) threads a real slot.  The ALIAS `measure q q ⨾ cif q …` is the
--- broken case (`measStep_at_the_alias_never_corrects`).
-def measStep (q s : GExpr) (body : Circ) : Circ :=
-  Circ.seq (Circ.H q) (Circ.seq (Circ.measure q s) (Circ.cif s (Circ.seq body (Circ.X q))))
-
-/-- **THE LOWERING.**  Explicit, so the identification in the next theorem is about the real
-image of `Circ.toBaseCom` rather than a hand-written lookalike. -/
-theorem measStep_toBaseCom (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
-    (q s : GExpr) (body : Circ) (P : BaseCom dim)
-    (hb : body.toBaseCom aenv dim env off = some P) :
-    (measStep q s body).toBaseCom aenv dim env off
-      = some (Com.useq (Com.embedU (BaseUCom.H (off + q.eval env aenv)))
-          (Com.useq (Com.meas (off + q.eval env aenv)
-                      (Com.embedU (BaseUCom.X (s.eval env aenv))) Com.cskip)
-            (Com.meas (s.eval env aenv)
-              (Com.useq P (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip))) := by
-  show (Circ.seq (Circ.H q) (Circ.seq (Circ.measure q s)
-      (Circ.cif s (Circ.seq body (Circ.X q))))).toBaseCom aenv dim env off = _
-  simp only [Circ.toBaseCom, hb]
+/-! The program's per-bit measured uncompute is `measStep q s body` (`QParam/GateLang`), with its
+lowering `measStep_toBaseCom` (`Shor/Program/GateLangLower.lean`): X-basis measure `q` into record
+`s`, then on outcome `1` apply the correction and reset.  `powerProductRelease`'s inner body is this
+at `q := pp + S + 2^i` and `body := CZ (pp+S) (addr+i)`.  The ALIAS `measure q q ⨾ cif q …` is the
+broken case (`measStep_at_the_alias_never_corrects`). -/
 
 /-! **The step is not `measBitUncompute` up to `c_equiv`.**
 
@@ -458,7 +439,6 @@ theorem unlk_stages_are_measBitUncompute_deferred (dim q : Nat) (P : BaseUCom di
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.unlk_middle_needs_expansion
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.c_equiv_measure_meas
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measure_meas_is_not_syntactically_meas
-#verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measStep_toBaseCom
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease.measStep_at_the_alias_never_corrects
 
 end FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease
