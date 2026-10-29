@@ -22,8 +22,8 @@ structure Certificate (v : String) (lo hi x : IdxExpr) where
   lower_free : absent v lower = true
   upper_free : absent v upper = true
   bounds : ∀ env arrays i, lo.eval env arrays ≤ i → i < hi.eval env arrays →
-    lower.eval env arrays ≤ x.eval (bind env v i) arrays ∧
-      x.eval (bind env v i) arrays ≤ upper.eval env arrays
+    lower.eval env arrays ≤ x.eval (Symbolic.Env.update env v i) arrays ∧
+      x.eval (Symbolic.Env.update env v i) arrays ≤ upper.eval env arrays
 
 variable {v : String} {lo hi a b : IdxExpr}
 
@@ -42,7 +42,7 @@ def boundVariable (hl : absent v lo = true) (hh : absent v hi = true) :
   upper_free := BoundNormalization.fold_free v _ (by simpa [absent] using hh)
   bounds := by
     intro env arrays i lower upper
-    simp only [ArtifactSurface.foldIndex_correct, nexpr_eval, IndexScope.bind, ↓reduceIte]
+    simp only [ArtifactSurface.foldIndex_correct, nexpr_eval, Symbolic.Env.update, ↓reduceIte]
     omega
 
 def add (c : Certificate v lo hi a) (d : Certificate v lo hi b) :
@@ -84,7 +84,7 @@ def sub (c : Certificate v lo hi a) (d : Certificate v lo hi b) :
 
 def upperOnly (x bound : IdxExpr) (free : absent v bound = true)
     (bound_valid : ∀ env arrays i, lo.eval env arrays ≤ i → i < hi.eval env arrays →
-      x.eval (bind env v i) arrays ≤ bound.eval env arrays) : Certificate v lo hi x where
+      x.eval (Symbolic.Env.update env v i) arrays ≤ bound.eval env arrays) : Certificate v lo hi x where
   lower := .lit 0
   upper := bound
   lower_free := rfl
@@ -140,11 +140,11 @@ def modPositive (a b : IdxExpr) (free : absent v b = true) (k : Nat)
     Certificate v lo hi (.mod a b) :=
   upperOnly _ (.lit (k - 1)) rfl (by
     intro env arrays i _ _
-    have he : b.eval (bind env v i) arrays = k := by
+    have he : b.eval (Symbolic.Env.update env v i) arrays = k := by
       have h := congrArg (fun e ↦ e.eval env arrays) literal
       simpa [ArtifactSurface.foldIndex_correct, nexpr_eval, independent v b free] using h
     simp only [nexpr_eval, he]
-    have h := Nat.mod_lt (a.eval (bind env v i) arrays) positive
+    have h := Nat.mod_lt (a.eval (Symbolic.Env.update env v i) arrays) positive
     omega)
 
 def ltIndex (a b : IdxExpr) : IdxExpr := .sub (.lit 1) (.sub (.lit 1) (.sub b a))
@@ -172,7 +172,7 @@ def modSymbolic (c : Certificate v lo hi a) (b : IdxExpr) (free : absent v b = t
       · simpa [zero] using (c.bounds env arrays i hl hh).2
       · have positive : 0 < b.eval env arrays := by omega
         simp only [zero, positive, if_false, if_true, Nat.zero_mul, Nat.one_mul, Nat.zero_add]
-        have h := Nat.mod_lt (a.eval (bind env v i) arrays) positive
+        have h := Nat.mod_lt (a.eval (Symbolic.Env.update env v i) arrays) positive
         omega)
 
 def array (name : String) (c : Certificate v lo hi a) :

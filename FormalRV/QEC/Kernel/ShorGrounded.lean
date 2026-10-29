@@ -58,7 +58,7 @@ theorem sumOver_two_k_closed (n : Nat) : sumOver 0 n (fun k => 2 * k) = n * n - 
 theorem progMerges_forRange_exact (env : String → Nat) (v : String) (lo hi : IdxExpr) (b : QECProg) :
     Resource.progMerges env (.forRange v lo hi b)
       = sumOver (lo.eval env) (hi.eval env - lo.eval env)
-          (fun i => Resource.progMerges (upd env v i) b) := rfl
+          (fun i => Resource.progMerges (Symbolic.Env.update env v i) b) := rfl
 
 /-! ## §2. The pieces, grounded. -/
 
@@ -101,11 +101,11 @@ theorem row_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) (
           (Compile.compileK L d (rotationAt (.var "i") (.var "k"))) from rfl,
       progMerges_forRange_exact]
   simp only [nexpr_eval, hi, Nat.sub_zero]
-  have hf : (fun n => Resource.progMerges (upd env "k" n)
+  have hf : (fun n => Resource.progMerges (Symbolic.Env.update env "k" n)
       (Compile.compileK L d (rotationAt (.var "i") (.var "k"))))
       = fun n => 2 * n := by
     funext n
-    exact rotation_grounded L d (upd env "k" n) (.var "i") n (by simp [upd])
+    exact rotation_grounded L d (Symbolic.Env.update env "k" n) (.var "i") n (by simp [Symbolic.Env.update])
   rw [hf, sumOver_two_k_closed]
 
 /-! ## §4. The whole program. -/
@@ -126,11 +126,11 @@ theorem modexp_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat
     intro ε hTe hAe j
     rw [modMulAt, Compile.compileK,
         Resource.progMerges_forRange_uniform ε "a" (.lit 0) (.var "A") _ (T * 8)
-          (fun n => hAdd _ (by simp [upd, hTe]) j (.var "a"))]
+          (fun n => hAdd _ (by simp [Symbolic.Env.update, hTe]) j (.var "a"))]
     simp [nexpr_eval, hAe]
   rw [modExpI, Compile.compileK,
       Resource.progMerges_forRange_uniform env "j" (.lit 0) Rreg _ (A * (T * 8))
-        (fun n => hMul _ (by simp [upd, hT]) (by simp [upd, hA]) (.var "j"))]
+        (fun n => hMul _ (by simp [Symbolic.Env.update, hT]) (by simp [Symbolic.Env.update, hA]) (.var "j"))]
   simp [Rreg, nexpr_eval, hR]
 
 /-- **THE IQFT LADDER EMITS `Σ_{i<R} (i² − i)` SEAMS**, from the compiled circuit — the
@@ -140,11 +140,11 @@ theorem iqft_grounded (L : Compile.Layout) (d : IdxExpr) (env : String → Nat) 
     progMerges env (Compile.compileK L d iqftI) = sumOver 0 R (fun i => i * i - i) := by
   rw [iqftI, Compile.compileK, progMerges_forRange_exact]
   simp only [Rreg, nexpr_eval, hR, Nat.sub_zero]
-  have hf : (fun n => Resource.progMerges (upd env "i" n)
+  have hf : (fun n => Resource.progMerges (Symbolic.Env.update env "i" n)
       (Compile.compileK L d (.forRange "k" (.lit 0) (.var "i") (rotationAt (.var "i") (.var "k")))))
       = fun n => n * n - n := by
     funext n
-    exact row_grounded L d (upd env "i" n) n (by simp [upd])
+    exact row_grounded L d (Symbolic.Env.update env "i" n) n (by simp [Symbolic.Env.update])
   rw [hf]
 
 /-- **AND THE LADDER'S SUM IS `iqftSeamsN`** — the closed form `ShorResource` uses, now identified

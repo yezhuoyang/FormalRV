@@ -634,7 +634,7 @@ and the soundness proof carries a side condition.
 sched_matches_compiled : ∀ p env,
     progSyscalls env (sched d react F p) = progMagic env (compileK L dE p)
 sched_period_dominates (hok : powOK v (spanE d react F body)) : ∀ i ≤ hi,
-    (spanE d react F body).eval (upd env v i) ≤ (the period sched emits).eval env
+    (spanE d react F body).eval (Env.update env v i) ≤ (the period sched emits).eval env
 ```
 
 The first says the schedule draws exactly the magic states the lattice-surgery lowering draws — ∀

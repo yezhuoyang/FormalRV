@@ -29,37 +29,37 @@ def free (binder : String) : Export → Bool
 
 theorem scalars (env : Environment) (binder : String) (value : Nat) :
     (fun name ↦ ((bind env binder value).vars.lookup name).getD 0) =
-      IndexScope.bind (fun name ↦ (env.vars.lookup name).getD 0) binder value := by
+      Symbolic.Env.update (fun name ↦ (env.vars.lookup name).getD 0) binder value := by
   funext name
   by_cases equal : name = binder
   · subst name
-    simp [EnvironmentTransport.bind, IndexScope.bind]
-  · simp [EnvironmentTransport.bind, IndexScope.bind, List.lookup, equal,
+    simp [EnvironmentTransport.bind, Symbolic.Env.update]
+  · simp [EnvironmentTransport.bind, Symbolic.Env.update, List.lookup, equal,
       beq_eq_false_iff_ne.mpr equal]
 
 theorem under_inner (vars : String → Nat) (tables : IdxExpr.IdxArrEnv)
     (binder inner : String) (value iteration : Nat) (index : IdxExpr)
     (unused : (inner == binder || IndexScope.absent binder index) = true) :
-    index.eval (IndexScope.bind (IndexScope.bind vars binder value) inner iteration) tables =
-      index.eval (IndexScope.bind vars inner iteration) tables := by
+    index.eval (Symbolic.Env.update (Symbolic.Env.update vars binder value) inner iteration) tables =
+      index.eval (Symbolic.Env.update vars inner iteration) tables := by
   rcases Bool.or_eq_true_iff.mp unused with shadowed | absent
   · have equal := beq_iff_eq.mp shadowed
     subst inner
-    have same : IndexScope.bind (IndexScope.bind vars binder value) binder iteration =
-        IndexScope.bind vars binder iteration := by
+    have same : Symbolic.Env.update (Symbolic.Env.update vars binder value) binder iteration =
+        Symbolic.Env.update vars binder iteration := by
       funext name
-      by_cases equal : name = binder <;> simp [IndexScope.bind, equal]
+      by_cases equal : name = binder <;> simp [Symbolic.Env.update, equal]
     rw [same]
   · by_cases equal : inner = binder
     · subst inner
       congr 1
       funext name
-      by_cases same : name = binder <;> simp [IndexScope.bind, same]
-    · have commute : IndexScope.bind (IndexScope.bind vars binder value) inner iteration =
-          IndexScope.bind (IndexScope.bind vars inner iteration) binder value := by
+      by_cases same : name = binder <;> simp [Symbolic.Env.update, same]
+    · have commute : Symbolic.Env.update (Symbolic.Env.update vars binder value) inner iteration =
+          Symbolic.Env.update (Symbolic.Env.update vars inner iteration) binder value := by
         funext name
         by_cases first : name = binder <;> by_cases second : name = inner <;>
-          simp_all [IndexScope.bind]
+          simp_all [Symbolic.Env.update]
       rw [commute]
       exact IndexScope.independent binder index absent _ tables value
 

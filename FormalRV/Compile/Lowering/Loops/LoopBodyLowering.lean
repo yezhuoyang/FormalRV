@@ -63,13 +63,13 @@ theorem Result.free (result : Result cfg entry serial source binder lo hi) :
 theorem Result.bounds (result : Result cfg entry serial source binder lo hi)
     (vars : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i : Nat)
     (lowerBound : lo.eval vars arrays ≤ i) (upperBound : i < hi.eval vars arrays) :
-    result.body.after.physical.eval (IndexScope.bind vars binder i) arrays ≤
+    result.body.after.physical.eval (Symbolic.Env.update vars binder i) arrays ≤
         result.physical.upper.eval vars arrays ∧
-    result.body.after.record.eval (IndexScope.bind vars binder i) arrays ≤
+    result.body.after.record.eval (Symbolic.Env.update vars binder i) arrays ≤
         result.record.upper.eval vars arrays ∧
-    result.body.after.syndrome.eval (IndexScope.bind vars binder i) arrays ≤
+    result.body.after.syndrome.eval (Symbolic.Env.update vars binder i) arrays ≤
         result.syndrome.upper.eval vars arrays ∧
-    result.body.after.bindings.next.eval (IndexScope.bind vars binder i) arrays ≤
+    result.body.after.bindings.next.eval (Symbolic.Env.update vars binder i) arrays ≤
         result.logical.upper.eval vars arrays :=
   ⟨(result.physical.bounds vars arrays i lowerBound upperBound).2,
     (result.record.bounds vars arrays i lowerBound upperBound).2,

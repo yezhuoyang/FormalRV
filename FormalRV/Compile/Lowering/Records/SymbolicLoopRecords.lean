@@ -36,7 +36,7 @@ def entries (ctx : Context) (source : Nat → Entry) (s : Nat) : AffineLoopSumma
     ctx.lower ctx.vars ctx.tables
 
 def pairs (ctx : Context) (source : Nat → Entry) (i s : Nat) : TargetExecution.Pair :=
-  let vars := IndexScope.bind ctx.vars ctx.binder (ctx.lower + i)
+  let vars := Symbolic.Env.update ctx.vars ctx.binder (ctx.lower + i)
   ResourcePitch.band 0 ctx.pitch i
     ((source s).band.lo.eval vars ctx.tables, (source s).band.hi.eval vars ctx.tables)
 
@@ -44,7 +44,7 @@ def cell (ctx : Context) (source : Nat → Entry) (taken : Nat → Nat → Bool)
     (i s : Nat) : List RecordLedger.Write :=
   if taken i s then
     [⟨(source s).reg,
-      (source s).index.eval (IndexScope.bind ctx.vars ctx.binder (ctx.lower + i)) ctx.tables,
+      (source s).index.eval (Symbolic.Env.update ctx.vars ctx.binder (ctx.lower + i)) ctx.tables,
       pairs ctx source i s⟩]
   else []
 
@@ -54,7 +54,7 @@ def single (ctx : Context) (source : Nat → Entry) (reg : CReg) (index : Nat) :
   | [] => .ok none
   | site :: rest =>
       if (source site).reg = reg ∧
-          (source site).index.eval (IndexScope.bind ctx.vars ctx.binder ctx.lower) ctx.tables =
+          (source site).index.eval (Symbolic.Env.update ctx.vars ctx.binder ctx.lower) ctx.tables =
             index then
         if (source site).certain then .ok (some (pairs ctx source 0 site)) else .error ()
       else single ctx source reg index rest

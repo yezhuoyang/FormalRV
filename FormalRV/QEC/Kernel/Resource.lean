@@ -137,7 +137,7 @@ def progCycles (env : String → Nat) : QECProg → Nat
   | .seq a b => progCycles env a + progCycles env b
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progCycles (upd env v i) body)
+        (fun i => progCycles (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -149,7 +149,7 @@ def progSyscalls (env : String → Nat) : QECProg → Nat
   | .seq a b => progSyscalls env a + progSyscalls env b
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progSyscalls (upd env v i) body)
+        (fun i => progSyscalls (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -161,7 +161,7 @@ def progMerges (env : String → Nat) : QECProg → Nat
   | .seq a b => progMerges env a + progMerges env b
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progMerges (upd env v i) body)
+        (fun i => progMerges (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -174,7 +174,7 @@ def progPPMs (env : String → Nat) : QECProg → Nat
   | .seq a b => progPPMs env a + progPPMs env b
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progPPMs (upd env v i) body)
+        (fun i => progPPMs (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -189,7 +189,7 @@ def progAllocs (env : String → Nat) : QECProg → Nat
   | .seq a b => progAllocs env a + progAllocs env b
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progAllocs (upd env v i) body)
+        (fun i => progAllocs (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -201,7 +201,7 @@ def progFrees (env : String → Nat) : QECProg → Nat
   | .seq a b => progFrees env a + progFrees env b
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progFrees (upd env v i) body)
+        (fun i => progFrees (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -213,7 +213,7 @@ def progSyscallLatency (S : SyscallSpec) (env : String → Nat) : QECProg → Na
   | .seq a b => progSyscallLatency S env a + progSyscallLatency S env b
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progSyscallLatency S (upd env v i) body)
+        (fun i => progSyscallLatency S (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -225,7 +225,7 @@ def progMagic (env : String → Nat) : QECProg → Nat
   | .seq a b => progMagic env a + progMagic env b
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progMagic (upd env v i) body)
+        (fun i => progMagic (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -258,7 +258,7 @@ def progPeakTiles (env : String → Nat) : QECProg → Nat
   | .seq a b => max (progPeakTiles env a) (progPeakTiles env b)
   | .forRange v lo hi b =>
       maxOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progPeakTiles (upd env v i) b)
+        (fun i => progPeakTiles (Symbolic.Env.update env v i) b)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -281,7 +281,7 @@ because a footprint could not mention the loop variable.  `peak_grows_with_a_par
 exhibits a loop for which the old, unhypothesised statement is FALSE. -/
 theorem peak_is_loop_invariant_of_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
     (b : QECProg) (c : Nat) (hpos : lo.eval env < hi.eval env)
-    (h : ∀ i, progPeakTiles (upd env v i) b = c) :
+    (h : ∀ i, progPeakTiles (Symbolic.Env.update env v i) b = c) :
     progPeakTiles env (.forRange v lo hi b) = c := by
   rw [progPeakTiles]
   obtain ⟨n, hn⟩ : ∃ n, hi.eval env - lo.eval env = n + 1 := ⟨hi.eval env - lo.eval env - 1, by omega⟩
@@ -295,7 +295,7 @@ data register could occupy no tiles. -/
 theorem peak_grows_with_a_parametric_body (env : String → Nat) :
     progPeakTiles env
       (.forRange "i" (.lit 0) (.lit 3) (.stmt (.alloc (.rect (.lit 1) (.lit 0) (.var "i"))))) = 2 := by
-  simp [progPeakTiles, maxOver, stmtTiles, RegionE.sizeE, nexpr_eval, upd]
+  simp [progPeakTiles, maxOver, stmtTiles, RegionE.sizeE, nexpr_eval, Symbolic.Env.update]
 
 /-- The empty loop costs nothing. -/
 theorem sumOver_zero (start : Nat) (f : Nat → Nat) : sumOver start 0 f = 0 := rfl
@@ -325,9 +325,9 @@ theorem sumOver_uniform (f : Nat → Nat) (c : Nat) (huni : ∀ i, f i = c) : �
 
 /-- The same law at the program level. -/
 theorem progCycles_forRange_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
-    (b : QECProg) (c : Nat) (huni : ∀ i, progCycles (upd env v i) b = c) :
+    (b : QECProg) (c : Nat) (huni : ∀ i, progCycles (Symbolic.Env.update env v i) b = c) :
     progCycles env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c :=
-  sumOver_uniform (fun i => progCycles (upd env v i) b) c huni _ _
+  sumOver_uniform (fun i => progCycles (Symbolic.Env.update env v i) b) c huni _ _
 
 /-- Cycles are additive over sequencing. -/
 theorem progCycles_seq (env : String → Nat) (a b : QECProg) :
@@ -335,15 +335,15 @@ theorem progCycles_seq (env : String → Nat) (a b : QECProg) :
 
 /-- The same shortcut for the syscall tally. -/
 theorem progSyscalls_forRange_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
-    (b : QECProg) (c : Nat) (huni : ∀ i, progSyscalls (upd env v i) b = c) :
+    (b : QECProg) (c : Nat) (huni : ∀ i, progSyscalls (Symbolic.Env.update env v i) b = c) :
     progSyscalls env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c :=
-  sumOver_uniform (fun i => progSyscalls (upd env v i) b) c huni _ _
+  sumOver_uniform (fun i => progSyscalls (Symbolic.Env.update env v i) b) c huni _ _
 
 /-- ...and for the seam tally. -/
 theorem progMerges_forRange_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
-    (b : QECProg) (c : Nat) (huni : ∀ i, progMerges (upd env v i) b = c) :
+    (b : QECProg) (c : Nat) (huni : ∀ i, progMerges (Symbolic.Env.update env v i) b = c) :
     progMerges env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c :=
-  sumOver_uniform (fun i => progMerges (upd env v i) b) c huni _ _
+  sumOver_uniform (fun i => progMerges (Symbolic.Env.update env v i) b) c huni _ _
 
 /-- **THE `O(syntax)` CAVEAT, STATED.**  `progCycles` is exact but its EVALUATION unfolds
 `sumOver` once per trip, so it is `O(trips)` to compute even though it is `O(syntax)` to state.  At
@@ -371,14 +371,14 @@ against `3 × (body at i := 0) = 3 × 0`.  A tally using the shortcut without it
 would report zero cost for a program that runs three rounds. -/
 theorem triangular_exact_vs_naive :
     progCycles (fun _ => 0) triNest = 3
-      ∧ 3 * progCycles (upd (fun _ => 0) "i" 0) triInner = 0 := by
+      ∧ 3 * progCycles (Symbolic.Env.update (fun _ => 0) "i" 0) triInner = 0 := by
   refine ⟨by decide, by decide⟩
 
 /-- ...and the body's cost genuinely varies with the loop variable, which is exactly why the
 uniformity hypothesis fails here. -/
 theorem triangular_body_is_not_uniform :
-    progCycles (upd (fun _ => 0) "i" 1) triInner
-      ≠ progCycles (upd (fun _ => 0) "i" 2) triInner := by decide
+    progCycles (Symbolic.Env.update (fun _ => 0) "i" 1) triInner
+      ≠ progCycles (Symbolic.Env.update (fun _ => 0) "i" 2) triInner := by decide
 
 /-! ## §5. Anti-spreadsheet controls.
 
@@ -412,12 +412,12 @@ theorem tiles_read_the_region :
 /-- **THE LOOP COUNT REACHES THE TALLY.**  A tally blind to the trip count would report the body's
 cost; this pins that it does not. -/
 theorem loop_count_reaches_tally (n : Nat) :
-    progCycles (upd (fun _ => 0) "k" n)
+    progCycles (Symbolic.Env.update (fun _ => 0) "k" n)
         (.forRange "j" (.lit 0) (.var "k") (.stmt (.extract (.lit 1)))) = n := by
-  have huni : ∀ i, progCycles (upd (upd (fun _ => 0) "k" n) "j" i)
+  have huni : ∀ i, progCycles (Symbolic.Env.update (Symbolic.Env.update (fun _ => 0) "k" n) "j" i)
       (.stmt (.extract (.lit 1))) = 1 := fun _ => rfl
   rw [progCycles_forRange_uniform _ _ _ _ _ 1 huni]
-  simp [upd, nexpr_eval]
+  simp [Symbolic.Env.update, nexpr_eval]
 
 /-- **AND THE PEAK DOES NOT — for a body whose footprint is fixed.**  A loop requesting the same
 one-tile corridor every trip needs one tile, not `n` of them: the space/time asymmetry that makes a
@@ -426,10 +426,10 @@ finite board sufficient for an unbounded computation.
 Now requires `0 < n`, and the uniformity is discharged rather than assumed — `progPeakTiles`'s
 loop arm is a `maxOver`, and the empty loop's peak is `0`, not the body's. -/
 theorem peak_does_not_grow_with_trips (n : Nat) (hn : 0 < n) :
-    progPeakTiles (upd (fun _ => 0) "k" n) (.forRange "j" (.lit 0) (.var "k") oneRequest)
+    progPeakTiles (Symbolic.Env.update (fun _ => 0) "k" n) (.forRange "j" (.lit 0) (.var "k") oneRequest)
       = progPeakTiles (fun _ => 0) oneRequest := by
   refine peak_is_loop_invariant_of_uniform _ _ _ _ _ 1 ?_ (fun _ => rfl)
-  simpa [nexpr_eval, upd] using hn
+  simpa [nexpr_eval, Symbolic.Env.update] using hn
 
 /-! ### Equation lemmas for the latency column, for the same reason as `Gadgets.progChecks_*`. -/
 
@@ -489,12 +489,12 @@ theorem factory_peak_is_loop_invariant (S : SyscallSpec) (v : String) (lo hi : I
 /-- **BUT THE MAGIC COUNT IS NOT** — states are consumed, so the demand is a SUM.  Space is
 reused, time and material are not; conflating them is how a factory gets under-sized. -/
 theorem magic_count_grows_with_trips (n : Nat) :
-    progMagic (upd (fun _ => 0) "k" n)
+    progMagic (Symbolic.Env.update (fun _ => 0) "k" n)
         (.forRange "j" (.lit 0) (.var "k") (.stmt (.magic .tState (.lit 1)))) = n := by
-  have huni : ∀ i, progMagic (upd (upd (fun _ => 0) "k" n) "j" i)
+  have huni : ∀ i, progMagic (Symbolic.Env.update (Symbolic.Env.update (fun _ => 0) "k" n) "j" i)
       (.stmt (.magic .tState (.lit 1))) = 1 := fun _ => rfl
   rw [progMagic, sumOver_uniform _ 1 huni]
-  simp [upd, nexpr_eval]
+  simp [Symbolic.Env.update, nexpr_eval]
 
 /-! ## §6. The gate. -/
 

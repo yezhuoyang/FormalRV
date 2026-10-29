@@ -102,7 +102,7 @@ hypothesis.  The audit of a uniform loop still costs the audit of its body, whic
 RSA-scale audit finite; nothing about that changed. -/
 theorem audit_space_of_uniform_loop (S : SyscallSpec) (env : String → Nat) (d : Nat) (v : String)
     (lo hi : IdxExpr) (b : QECProg) (c : Nat) (hpos : lo.eval env < hi.eval env)
-    (h : ∀ i, progPeakTiles (upd env v i) b = c) :
+    (h : ∀ i, progPeakTiles (Symbolic.Env.update env v i) b = c) :
     (audit S env d (.forRange v lo hi b)).tilesPeak = c + progFactoryTiles S b := by
   show progPeakTiles env (.forRange v lo hi b) + progFactoryTiles S b = c + progFactoryTiles S b
   rw [peak_is_loop_invariant_of_uniform env v lo hi b c hpos h]
@@ -162,12 +162,12 @@ theorem demoEnv_k (k d : Nat) : demoEnv k d "k" = k := by simp [demoEnv]
 
 /-- Each round costs `d` cycles, whatever the round index — the uniformity side condition. -/
 theorem auditDemo_body_uniform (k d : Nat) : ∀ i,
-    progCycles (upd (demoEnv k d) "j" i)
+    progCycles (Symbolic.Env.update (demoEnv k d) "j" i)
       (.seq (.stmt (.request (.cells [((IdxExpr.lit 0), IdxExpr.lit 1)])))
         (.seq (.stmt (.merge PKind.z [.lit 0, .lit 1]))
           (.seq (.stmt (.extract (.var "d")))
             (.seq (.stmt .split) (.stmt .release))))) = d := by
-  intro i; simp [progCycles, stmtCycles, QECStmt.merge, nexpr_eval, upd, demoEnv]
+  intro i; simp [progCycles, stmtCycles, QECStmt.merge, nexpr_eval, Symbolic.Env.update, demoEnv]
 
 /-- **THE AUDIT IN CLOSED FORM**, per field, at every round count and distance.  Split by field
 rather than as one record equality: the syscall columns are new, and stating them separately shows
@@ -186,7 +186,7 @@ theorem auditDemo_latency (k d : Nat) :
     (audit demoSyscalls (demoEnv k d) d auditDemo).syscallLatency = k * 2 := by
   have hk : (IdxExpr.var "k").eval (demoEnv k d) - (IdxExpr.lit 0).eval (demoEnv k d) = k := by
     simp [nexpr_eval, demoEnv]
-  have huni : ∀ i, progSyscallLatency demoSyscalls (upd (demoEnv k d) "j" i)
+  have huni : ∀ i, progSyscallLatency demoSyscalls (Symbolic.Env.update (demoEnv k d) "j" i)
       (.seq (.stmt (.request (.cells [((IdxExpr.lit 0), IdxExpr.lit 1)])))
         (.seq (.stmt (QECStmt.merge PKind.z [.lit 0, .lit 1]))
           (.seq (.stmt (.extract (.var "d")))

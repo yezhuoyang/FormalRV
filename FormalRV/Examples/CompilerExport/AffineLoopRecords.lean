@@ -29,8 +29,8 @@ theorem consumer_candidate :
     SymbolicLoopAffine.candidate "i" producer consumer (.var "j") = true := by decide +kernel
 
 theorem producer_all_values (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) (i : Nat) :
-    producer.eval (IndexScope.bind vars "i" i) tables =
-      producer.eval (IndexScope.bind vars "i" 0) tables + 2 * i :=
+    producer.eval (Symbolic.Env.update vars "i" i) tables =
+      producer.eval (Symbolic.Env.update vars "i" 0) tables + 2 * i :=
   SymbolicLoopAffine.step_sound producer_affine vars tables i
 
 def loopContext (n : Nat) : SymbolicLoopRecords.Context :=

@@ -235,7 +235,7 @@ def progPPMRank (env : String → Nat) : QECProg → Nat
   | .seq a b => progPPMRank env a + progPPMRank env b
   | .forRange v lo hi body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progPPMRank (upd env v i) body)
+        (fun i => progPPMRank (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   -- THE ARM IS NOT OPTIONAL, and its absence is not a compile-time nuisance but the live
@@ -283,9 +283,9 @@ theorem duplicate_batch_is_caught_by_the_honest_column :
 `Resource.progMerges_forRange_uniform`.  The hypothesis is REQUIRED and is not a formality here:
 `symbolic_aliasing_is_real` (§4) is a body whose rank DEPENDS on the loop variable. -/
 theorem progPPMRank_forRange_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
-    (b : QECProg) (c : Nat) (huni : ∀ i, progPPMRank (upd env v i) b = c) :
+    (b : QECProg) (c : Nat) (huni : ∀ i, progPPMRank (Symbolic.Env.update env v i) b = c) :
     progPPMRank env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c :=
-  Resource.sumOver_uniform (fun i => progPPMRank (upd env v i) b) c huni _ _
+  Resource.sumOver_uniform (fun i => progPPMRank (Symbolic.Env.update env v i) b) c huni _ _
 
 /-- **GROUNDING FIRST IS NOT A STYLE CHOICE — IT IS WHAT MAKES THE ∀-ENV PIN ELABORATE.**
 
@@ -307,12 +307,12 @@ theorem batch3_grounds (e : String → Nat) :
 /-- **THE LOOP ARM REACHES THE TRIP COUNT.**  ∀ n — a column blind to the loop would report the
 body's `3` at every `n`. -/
 theorem loop_of_batches (n : Nat) :
-    Resource.progMerges (upd env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) = n
-    ∧ progPPMRank (upd env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) = 3 * n := by
+    Resource.progMerges (Symbolic.Env.update env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) = n
+    ∧ progPPMRank (Symbolic.Env.update env0 "k" n) (.forRange "j" (.lit 0) (.var "k") batch3) = 3 * n := by
   -- THE BODY'S RANK IS ENV-INDEPENDENT **HERE** — every patch in `batch3` is a `.lit`, so no
   --   `IdxExpr.eval` reads the environment.  Discharging it ONCE at a universally quantified `e`
   --   is what keeps the uniformity hypothesis cheap; inlining `(fun _ => rfl)` at the loop's own
-  --   environment made the kernel re-run the whole GF(2) reduction under a non-closed `upd` chain
+  --   environment made the kernel re-run the whole GF(2) reduction under a non-closed `Symbolic.Env.update` chain
   --   and blew the heartbeat budget.
   --   Env-independence is a property of THIS batch, not of the column: `symbolic_aliasing_is_real`
   --   is a batch whose rank is 1 at `j = 0` and 2 at `j = 7`.
@@ -322,12 +322,12 @@ theorem loop_of_batches (n : Nat) :
             (encodeTarget (sitesOf ([oneOp, twoOp, threeOp].map (groundTarget e))))) = 3
     rw [batch3_grounds e]
     rfl
-  have h1 := Resource.progMerges_forRange_uniform (upd env0 "k" n) "j" (.lit 0) (.var "k")
+  have h1 := Resource.progMerges_forRange_uniform (Symbolic.Env.update env0 "k" n) "j" (.lit 0) (.var "k")
                batch3 1 (fun _ => rfl)
-  have h2 := progPPMRank_forRange_uniform (upd env0 "k" n) "j" (.lit 0) (.var "k")
+  have h2 := progPPMRank_forRange_uniform (Symbolic.Env.update env0 "k" n) "j" (.lit 0) (.var "k")
                batch3 3 (fun i => hb _)
-  have hk : (IdxExpr.var "k").eval (upd env0 "k" n) = n := rfl
-  have hl : (IdxExpr.lit 0).eval (upd env0 "k" n) = 0 := rfl
+  have hk : (IdxExpr.var "k").eval (Symbolic.Env.update env0 "k" n) = n := rfl
+  have hl : (IdxExpr.lit 0).eval (Symbolic.Env.update env0 "k" n) = 0 := rfl
   rw [hk, hl] at h1 h2
   omega
 
@@ -346,7 +346,7 @@ theorem progPPMRank_le_progPPMs (env : String → Nat) : ∀ (p : QECProg),
   | .stmt s => stmtPPMRank_le_stmtPPMs env s
   | .seq a b => Nat.add_le_add (progPPMRank_le_progPPMs env a) (progPPMRank_le_progPPMs env b)
   | .forRange v _ _ b =>
-      Resource.sumOver_le _ _ _ _ (fun i => progPPMRank_le_progPPMs (upd env v i) b)
+      Resource.sumOver_le _ _ _ _ (fun i => progPPMRank_le_progPPMs (Symbolic.Env.update env v i) b)
   | .call _ _ => Nat.le_refl 0
 
 /-- **THE `.call` ARM EXISTS AND ITS ZERO IS GUARDED.**  `hasCall` is the companion that makes the

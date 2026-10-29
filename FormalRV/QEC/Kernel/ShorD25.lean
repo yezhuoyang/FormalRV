@@ -133,12 +133,12 @@ theorem modAdd_merges (R A T : Nat) :
 /-- The controlled modular multiplication. -/
 theorem modMul_merges (R A T : Nat) :
     progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) modMul) = A * (T * 8) := by
-  have huni : ∀ i, progMerges (upd (shorEnv R A T) "a" i)
+  have huni : ∀ i, progMerges (Symbolic.Env.update (shorEnv R A T) "a" i)
       (compileK flatLayout (.lit 25) modAdd) = T * 8 := by
     intro i
-    have h := progMerges_forRange_uniform (upd (shorEnv R A T) "a" i) "t" (.lit 0) (.var "T")
+    have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "a" i) "t" (.lit 0) (.var "T")
       (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
-    simpa [upd, shorEnv, nexpr_eval] using h
+    simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using h
   have h := progMerges_forRange_uniform (shorEnv R A T) "a" (.lit 0) (.var "A")
     (compileK flatLayout (.lit 25) modAdd) (T * 8) huni
   simpa [shorEnv, nexpr_eval] using h
@@ -146,18 +146,18 @@ theorem modMul_merges (R A T : Nat) :
 /-- **THE MODULAR EXPONENTIATION'S SEAM COUNT.** -/
 theorem modExp_merges (R A T : Nat) :
     progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) modExp) = R * (A * (T * 8)) := by
-  have huni : ∀ i, progMerges (upd (shorEnv R A T) "j" i)
+  have huni : ∀ i, progMerges (Symbolic.Env.update (shorEnv R A T) "j" i)
       (compileK flatLayout (.lit 25) modMul) = A * (T * 8) := by
     intro i
-    have hinner : ∀ m, progMerges (upd (upd (shorEnv R A T) "j" i) "a" m)
+    have hinner : ∀ m, progMerges (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m)
         (compileK flatLayout (.lit 25) modAdd) = T * 8 := by
       intro m
-      have h := progMerges_forRange_uniform (upd (upd (shorEnv R A T) "j" i) "a" m) "t"
+      have h := progMerges_forRange_uniform (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m) "t"
         (.lit 0) (.var "T") (compileK flatLayout (.lit 25) toffoli) 8 (fun _ => toffoli_merges _)
-      simpa [upd, shorEnv, nexpr_eval] using h
-    have h := progMerges_forRange_uniform (upd (shorEnv R A T) "j" i) "a" (.lit 0) (.var "A")
+      simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using h
+    have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "j" i) "a" (.lit 0) (.var "A")
       (compileK flatLayout (.lit 25) modAdd) (T * 8) hinner
-    simpa [upd, shorEnv, nexpr_eval] using h
+    simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using h
   have h := progMerges_forRange_uniform (shorEnv R A T) "j" (.lit 0) (.var "R")
     (compileK flatLayout (.lit 25) modMul) (A * (T * 8)) huni
   simpa [shorEnv, nexpr_eval] using h
@@ -183,12 +183,12 @@ uniformity shortcut does NOT apply here — the inner bound is the outer index �
 sum, which is why `progMerges` was defined that way. -/
 theorem iqft_merges (R A T : Nat) :
     progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) iqft) + R = R * R := by
-  have huni : ∀ i, progMerges (upd (shorEnv R A T) "i" i)
+  have huni : ∀ i, progMerges (Symbolic.Env.update (shorEnv R A T) "i" i)
       (compileK flatLayout (.lit 25) (.forRange "k" (.lit 0) (.var "i") rotation)) = i * 2 := by
     intro i
-    have h := progMerges_forRange_uniform (upd (shorEnv R A T) "i" i) "k" (.lit 0) (.var "i")
+    have h := progMerges_forRange_uniform (Symbolic.Env.update (shorEnv R A T) "i" i) "k" (.lit 0) (.var "i")
       (compileK flatLayout (.lit 25) rotation) 2 (fun _ => rotation_merges _)
-    simpa [upd, shorEnv, nexpr_eval] using h
+    simpa [Symbolic.Env.update, shorEnv, nexpr_eval] using h
   have hbody : progMerges (shorEnv R A T) (compileK flatLayout (.lit 25) iqft)
       = sumOver 0 R (fun i => i * 2) := by
     show sumOver ((IdxExpr.lit 0).eval (shorEnv R A T))
@@ -237,10 +237,10 @@ theorem compiled_cycles_eq_d_merges (L : Layout) (D : Nat) : ∀ (p : QecProgS)
       exact (Nat.add_mul _ _ _).symm
   | .forRange v lo hi b, env => by
       show sumOver (lo.eval env) (hi.eval env - lo.eval env)
-          (fun i => progCycles (upd env v i) (compileK L (.lit D) b)) = _
-      have hb : (fun i => progCycles (upd env v i) (compileK L (.lit D) b))
-          = (fun i => progMerges (upd env v i) (compileK L (.lit D) b) * D) :=
-        funext (fun i => compiled_cycles_eq_d_merges L D b (upd env v i))
+          (fun i => progCycles (Symbolic.Env.update env v i) (compileK L (.lit D) b)) = _
+      have hb : (fun i => progCycles (Symbolic.Env.update env v i) (compileK L (.lit D) b))
+          = (fun i => progMerges (Symbolic.Env.update env v i) (compileK L (.lit D) b) * D) :=
+        funext (fun i => compiled_cycles_eq_d_merges L D b (Symbolic.Env.update env v i))
       rw [hb, sumOver_mul_right]
       rfl
 
@@ -296,24 +296,24 @@ theorem toffoli_syscalls (env : String → Nat) :
 theorem modExp_magic (R A T : Nat) :
     Resource.progMagic (shorEnv R A T) (compileK flatLayout (.lit 25) modExp)
       = R * (A * (T * 8)) := by
-  have huni : ∀ i, Resource.progMagic (upd (shorEnv R A T) "j" i)
+  have huni : ∀ i, Resource.progMagic (Symbolic.Env.update (shorEnv R A T) "j" i)
       (compileK flatLayout (.lit 25) modMul) = A * (T * 8) := by
     intro i
-    have hinner : ∀ m, Resource.progMagic (upd (upd (shorEnv R A T) "j" i) "a" m)
+    have hinner : ∀ m, Resource.progMagic (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m)
         (compileK flatLayout (.lit 25) modAdd) = T * 8 := by
       intro m
       have h := Resource.sumOver_uniform
-        (fun t => Resource.progMagic (upd (upd (upd (shorEnv R A T) "j" i) "a" m) "t" t)
+        (fun t => Resource.progMagic (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" m) "t" t)
           (compileK flatLayout (.lit 25) toffoli)) 8 (fun _ => rfl)
-      simpa [Resource.progMagic, upd, shorEnv, nexpr_eval] using h T 0
+      simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using h T 0
     have h := Resource.sumOver_uniform
-      (fun a => Resource.progMagic (upd (upd (shorEnv R A T) "j" i) "a" a)
+      (fun a => Resource.progMagic (Symbolic.Env.update (Symbolic.Env.update (shorEnv R A T) "j" i) "a" a)
         (compileK flatLayout (.lit 25) modAdd)) (T * 8) hinner
-    simpa [Resource.progMagic, upd, shorEnv, nexpr_eval] using h A 0
+    simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using h A 0
   have h := Resource.sumOver_uniform
-    (fun j => Resource.progMagic (upd (shorEnv R A T) "j" j)
+    (fun j => Resource.progMagic (Symbolic.Env.update (shorEnv R A T) "j" j)
       (compileK flatLayout (.lit 25) modMul)) (A * (T * 8)) huni
-  simpa [Resource.progMagic, upd, shorEnv, nexpr_eval] using h R 0
+  simpa [Resource.progMagic, Symbolic.Env.update, shorEnv, nexpr_eval] using h R 0
 
 /-- **THE CONCRETE SYNDROME-EXTRACTION CIRCUIT OF ONE TOFFOLI** at `d = 25`: eight two-patch
 merges of 25 rounds each measure `8 × 25 × 1249 = 249 800` checks, so 249 800 preps, 249 800
@@ -345,11 +345,11 @@ structure Column where
   val : (String → Nat) → QECProg → Nat
   seq_add : ∀ env a b, val env (.seq a b) = val env a + val env b
   loop_exact : ∀ env v lo hi b, val env (.forRange v lo hi b)
-    = sumOver (lo.eval env) (hi.eval env - lo.eval env) (fun i => val (upd env v i) b)
+    = sumOver (lo.eval env) (hi.eval env - lo.eval env) (fun i => val (Symbolic.Env.update env v i) b)
 
 /-- A uniform body collapses the sum to a product — the `O(syntax)` shortcut, derived once. -/
 theorem Column.loop_uniform (C : Column) (env : String → Nat) (v : String) (lo hi : IdxExpr)
-    (b : QECProg) (c : Nat) (h : ∀ i, C.val (upd env v i) b = c) :
+    (b : QECProg) (c : Nat) (h : ∀ i, C.val (Symbolic.Env.update env v i) b = c) :
     C.val env (.forRange v lo hi b) = (hi.eval env - lo.eval env) * c := by
   rw [C.loop_exact]; exact sumOver_uniform _ c h _ _
 
@@ -378,11 +378,11 @@ theorem modExp_column (C : Column) (ctoff : Nat)
     intro e hTe hAe
     have h := C.loop_uniform e "a" (.lit 0) (.var "A")
       (compileK flatLayout (.lit 25) modAdd) (T * ctoff)
-      (fun i => hAdd _ (by simp [upd, hTe]))
+      (fun i => hAdd _ (by simp [Symbolic.Env.update, hTe]))
     simpa [nexpr_eval, hAe] using h
   have h := C.loop_uniform (shorEnv R A T) "j" (.lit 0) (.var "R")
     (compileK flatLayout (.lit 25) modMul) (A * (T * ctoff))
-    (fun i => hMul _ (by simp [upd, shorEnv]) (by simp [upd, shorEnv]))
+    (fun i => hMul _ (by simp [Symbolic.Env.update, shorEnv]) (by simp [Symbolic.Env.update, shorEnv]))
   simpa [nexpr_eval, shorEnv] using h
 
 /-- **THE IQFT LADDER, FOR ANY COLUMN.**  Triangular, so the shortcut does NOT apply and the sum
@@ -391,12 +391,12 @@ theorem iqft_column (C : Column) (crot : Nat)
     (hrot : ∀ env, C.val env (compileK flatLayout (.lit 25) rotation) = crot) (R A T : Nat) :
     2 * C.val (shorEnv R A T) (compileK flatLayout (.lit 25) iqft) + crot * R
       = crot * R * R := by
-  have hinner : ∀ i, C.val (upd (shorEnv R A T) "i" i)
+  have hinner : ∀ i, C.val (Symbolic.Env.update (shorEnv R A T) "i" i)
       (compileK flatLayout (.lit 25) (.forRange "k" (.lit 0) (.var "i") rotation)) = i * crot := by
     intro i
-    have h := C.loop_uniform (upd (shorEnv R A T) "i" i) "k" (.lit 0) (.var "i")
+    have h := C.loop_uniform (Symbolic.Env.update (shorEnv R A T) "i" i) "k" (.lit 0) (.var "i")
       (compileK flatLayout (.lit 25) rotation) crot (fun _ => hrot _)
-    simpa [nexpr_eval, upd] using h
+    simpa [nexpr_eval, Symbolic.Env.update] using h
   have houter : C.val (shorEnv R A T) (compileK flatLayout (.lit 25) iqft)
       = sumOver 0 R (fun i => i * crot) := by
     have he : compileK flatLayout (.lit 25) iqft

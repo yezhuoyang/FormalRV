@@ -31,7 +31,7 @@ def apart (family : Family) (source index : IdxExpr) : Bool :=
 
 theorem apart_sound (checked : apart family source index = true) (env : Environment)
     (value : Nat) (lower : env.eval family.lower ≤ value) (upper : value < env.eval family.upper) :
-    source.eval (IndexScope.bind (fun name ↦ (env.vars.lookup name).getD 0) family.binder value)
+    source.eval (Symbolic.Env.update (fun name ↦ (env.vars.lookup name).getD 0) family.binder value)
       env.arrays ≠ env.eval index := by
   obtain ⟨affine, bounds⟩ := Bool.and_eq_true_iff.mp checked
   obtain ⟨stride, accepted⟩ := Option.isSome_iff_exists.mp affine
@@ -46,14 +46,14 @@ theorem apart_sound (checked : apart family source index = true) (env : Environm
   have sampleHi := SymbolicLoopAffine.sample_eval family.binder (.sub family.upper (.lit 1))
     source vars env.arrays
   change env.eval (SymbolicLoopAffine.sample family.binder family.lower source) =
-    source.eval (IndexScope.bind vars family.binder (env.eval family.lower)) env.arrays at sampleLo
+    source.eval (Symbolic.Env.update vars family.binder (env.eval family.lower)) env.arrays at sampleLo
   change env.eval (SymbolicLoopAffine.sample family.binder (.sub family.upper (.lit 1)) source) =
-    source.eval (IndexScope.bind vars family.binder (env.eval family.upper - 1)) env.arrays
+    source.eval (Symbolic.Env.update vars family.binder (env.eval family.upper - 1)) env.arrays
     at sampleHi
   rw [lowerValue] at sampleLo
   rw [upperValue] at sampleHi
   intro equal
-  change source.eval (IndexScope.bind vars family.binder value) env.arrays = env.eval index at equal
+  change source.eval (Symbolic.Env.update vars family.binder value) env.arrays = env.eval index at equal
   rw [current] at equal
   rcases Bool.or_eq_true_iff.mp bounds with before | after
   · have ordered := leq_sound before env
@@ -78,7 +78,7 @@ theorem dominates_sound (checked : dominates scope family reg index chosen winne
     (env : Environment) (value : Nat) (lower : env.eval family.lower ≤ value)
     (upper : value < env.eval family.upper) (register : (family.entry site).reg = reg)
     (written : (family.entry site).index.eval
-      (IndexScope.bind (fun name ↦ (env.vars.lookup name).getD 0) family.binder value) env.arrays =
+      (Symbolic.Env.update (fun name ↦ (env.vars.lookup name).getD 0) family.binder value) env.arrays =
         env.eval index) :
     value ≤ env.eval chosen ∧ (site < winner → value < env.eval chosen) := by
   unfold dominates at checked
@@ -176,7 +176,7 @@ theorem Receipt.latest (receipt : Receipt scope family reg index) (env : Environ
   have identity := SymbolicLoopAffine.candidate_sound receipt.writer.identity
     (fun name ↦ (env.vars.lookup name).getD 0) env.arrays
   change receipt.writer.entry.index.eval
-    (IndexScope.bind _ family.binder (env.eval receipt.writer.chosen)) _ = env.eval index
+    (Symbolic.Env.update _ family.binder (env.eval receipt.writer.chosen)) _ = env.eval index
     at identity
   rw [receipt.entry] at identity
   have selected : RecordLedger.latest reg (env.eval index)

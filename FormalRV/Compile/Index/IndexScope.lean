@@ -5,7 +5,7 @@ import FormalRV.QParamQEC.TableMax
 
 This module defines `absent`, an executable check that a binder does not occur in a QEC index expression,
 including inside table maxima. `independent` and `invariant` prove that an index free of a binder evaluates to
-the same value whatever that binder is bound to (`bind`), so a loop pitch free of its own binder discharges
+the same value whatever that binder is bound to (`Symbolic.Env.update`), so a loop pitch free of its own binder discharges
 the semantic invariance premise. `maximum_free` and `generated_table_bound_free` cover table maxima, and
 `nested_capture_refused` shows a table bound that captures the binder is rejected.
 -/
@@ -23,17 +23,15 @@ def absent (binder : String) : IdxExpr → Bool
   | .ifLt x y a b => absent binder x && absent binder y && absent binder a && absent binder b
   | .recBand lo hi st => absent binder lo && absent binder hi && absent binder st
 
-def bind (env : String → Nat) (binder : String) (value : Nat) : String → Nat :=
-  fun name ↦ if name = binder then value else env name
-
 theorem independent (binder : String) (e : IdxExpr) (free : absent binder e = true)
     (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (value : Nat) :
-    e.eval (bind env binder value) arrays = e.eval env arrays := by
-  induction e <;> simp_all [absent, nexpr_eval, bind]
+    e.eval (Symbolic.Env.update env binder value) arrays = e.eval env arrays := by
+  induction e <;> simp_all [absent, nexpr_eval, Symbolic.Env.update]
 
 theorem invariant (binder : String) (e : IdxExpr) (free : absent binder e = true)
     (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (first second : Nat) :
-    e.eval (bind env binder first) arrays = e.eval (bind env binder second) arrays := by
+    e.eval (Symbolic.Env.update env binder first) arrays =
+      e.eval (Symbolic.Env.update env binder second) arrays := by
   rw [independent binder e free, independent binder e free]
 
 theorem maximum_free (binder table : String) (bound : IdxExpr) :

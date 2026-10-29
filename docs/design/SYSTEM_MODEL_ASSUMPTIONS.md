@@ -59,7 +59,7 @@ That is the honest characterisation, and it is the one that carries the weight.
 
 ```
 sched_period_dominates (hok : powOK v (spanE d react F body)) :
-    ∀ i ≤ hi, (spanE d react F body).eval (upd env v i)
+    ∀ i ≤ hi, (spanE d react F body).eval (Env.update env v i)
             ≤ (spanCapCore v hi (spanE d react F body)).eval env
 sched_period_is_the_bound : (sched d react F (forRange ..)).periodOf = some ⟨that bound, cycles⟩
 ```

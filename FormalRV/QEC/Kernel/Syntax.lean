@@ -62,10 +62,6 @@ inductive RegionE where
   | rect (row col0 width : IdxExpr)
   deriving Repr
 
-/-- Environment update: bind `v` to `n`. -/
-def upd (env : String → Nat) (v : String) (n : Nat) : String → Nat :=
-  fun t => if t = v then n else env t
-
 def evalCell (env : String → Nat) (c : CellE) : Cell := (c.1.eval env, c.2.eval env)
 
 /-- `n` consecutive tiles of one row, starting at `col0`. -/

@@ -22,17 +22,17 @@ def rename (binder temporary : String) (expression : IdxExpr) : IdxExpr :=
 theorem rename_eval (binder temporary : String) (expression : IdxExpr)
     (fresh : absent temporary expression = true) (env : String → Nat)
     (arrays : IdxExpr.IdxArrEnv) (i : Nat) :
-    (rename binder temporary expression).eval (bind env temporary i) arrays =
-      expression.eval (bind env binder i) arrays := by
+    (rename binder temporary expression).eval (Symbolic.Env.update env temporary i) arrays =
+      expression.eval (Symbolic.Env.update env binder i) arrays := by
   unfold rename
   induction expression with
   | var name =>
     by_cases same : name = binder
     · subst name
-      simp [CallSubstitution.raw, List.lookup, nexpr_eval, IndexScope.bind]
+      simp [CallSubstitution.raw, List.lookup, nexpr_eval, Symbolic.Env.update]
     · have distinct : name ≠ temporary := by simpa [absent] using fresh
       have different : (name == binder) = false := beq_eq_false_iff_ne.mpr same
-      simp [CallSubstitution.raw, List.lookup, nexpr_eval, IndexScope.bind, different,
+      simp [CallSubstitution.raw, List.lookup, nexpr_eval, Symbolic.Env.update, different,
         same, distinct]
   | _ => simp_all [CallSubstitution.raw, absent, nexpr_eval]
 
@@ -48,7 +48,7 @@ theorem sound (binder temporary : String) (lo hi expression upper : IdxExpr)
     (accepted : generate binder temporary lo hi expression = some upper)
     (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i : Nat)
     (lower : lo.eval env arrays ≤ i) (higher : i < hi.eval env arrays) :
-    expression.eval (bind env binder i) arrays ≤ upper.eval env arrays := by
+    expression.eval (Symbolic.Env.update env binder i) arrays ≤ upper.eval env arrays := by
   unfold generate at accepted
   split at accepted
   · rename_i free
@@ -68,7 +68,7 @@ theorem sound (binder temporary : String) (lo hi expression upper : IdxExpr)
 theorem covers_local (accepted : generate binder temporary lo hi expression = some upper)
     (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i index : Nat)
     (lower : lo.eval env arrays ≤ i) (higher : i < hi.eval env arrays)
-    (localBound : index < expression.eval (bind env binder i) arrays) :
+    (localBound : index < expression.eval (Symbolic.Env.update env binder i) arrays) :
     index < upper.eval env arrays :=
   lt_of_lt_of_le localBound (sound binder temporary lo hi expression upper accepted
     env arrays i lower higher)

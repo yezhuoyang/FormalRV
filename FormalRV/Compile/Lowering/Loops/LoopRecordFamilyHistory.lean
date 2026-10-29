@@ -49,14 +49,14 @@ def actual (env : Environment) (family : Family) (histories : Nat → History) :
 
 theorem iteration_eval (env : Environment) (family : Family) (i : Nat) (x : IdxExpr) :
     (iteration env family i).eval x = x.eval
-      (IndexScope.bind (family.context env).vars family.binder (env.eval family.lower + i))
+      (Symbolic.Env.update (family.context env).vars family.binder (env.eval family.lower + i))
       env.arrays := by
   have vars : (fun name ↦ ((iteration env family i).vars.lookup name).getD 0) =
-      IndexScope.bind (family.context env).vars family.binder (env.eval family.lower + i) := by
+      Symbolic.Env.update (family.context env).vars family.binder (env.eval family.lower + i) := by
     funext name
     by_cases same : name = family.binder
-    · simp [iteration, EnvironmentTransport.bind, IndexScope.bind, same]
-    · simp [iteration, EnvironmentTransport.bind, IndexScope.bind, List.lookup, same,
+    · simp [iteration, EnvironmentTransport.bind, Symbolic.Env.update, same]
+    · simp [iteration, EnvironmentTransport.bind, Symbolic.Env.update, List.lookup, same,
         beq_eq_false_iff_ne.mpr same, RecordFamilies.Family.context]
   simp only [Environment.eval, vars]
   rfl
