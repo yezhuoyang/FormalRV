@@ -102,7 +102,7 @@ theorem cond_step {ι : Type*} [Fintype ι] (r : Nat) (Q : BaseCom dim) (S S' : 
     (htrue : ∀ i, sel i = true → c_eval Q (S i) = S' i)
     (hfalse : ∀ i, sel i = false → S' i = S i) :
     c_eval (Com.meas r Q Com.cskip) (∑ i, S i) = ∑ i, S' i := by
-  rw [c_eval_meas, c_eval_skip_rw]
+  rw [c_eval_meas, c_eval_skip]
   simp only [BaseUCom.proj_conjTranspose, Finset.mul_sum, Finset.sum_mul, BaseCom.c_eval_finset_sum,
     ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_

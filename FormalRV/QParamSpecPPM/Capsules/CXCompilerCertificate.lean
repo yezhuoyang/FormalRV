@@ -245,7 +245,7 @@ theorem capsule (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
   exact FlushCertificate.Certificate.snoc_exact (W := clean cfg st env aenv) (target t) h01 h2
     (fun ρ ↦ by simp only [Function.comp_apply, hc1, hc0]) (fun _ hρ ↦ hρ)
     (fun ρ hρ ↦ by
-      rw [c_eval_useq_rw]
+      rw [c_eval_useq]
       exact h12 _ (leaf_preserves cfg st env aenv dim site c t h 0 1 (by decide) (by decide)
         (by decide) (joint c t) p0 rfl ρ (clean_sub cfg st env aenv 0 (by decide) ρ hρ)
         (clean_sub cfg st env aenv 1 (by decide) ρ hρ))

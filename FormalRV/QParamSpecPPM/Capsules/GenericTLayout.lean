@@ -91,7 +91,7 @@ theorem injection_negative_channel (hn : r.neg = true) (ρ : DensityMat dim) :
   simp only [injectionCommand, hn, if_true, positiveCommand, prefixCommand_eq,
     prefixCursor, quarterCursor, h6]
   rw [quarterCom_advance_eq cfg st.base _ 3, quarterCom_advance_eq cfg st.base _ 6]
-  simp only [c_eval_useq_rw]
+  simp only [c_eval_useq]
 
 end
 

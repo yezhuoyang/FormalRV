@@ -68,7 +68,7 @@ theorem forgetRest_recorded_measure (dim A r : Nat) (rs : List Nat)
 theorem forgetRest_reset_recorded (dim A rr : Nat) (rs : List Nat)
     (hA : A ∈ rs) (hr : rr ∈ rs) (ρ : DensityMat dim) :
     forgetRest dim rs (c_eval (mzIntoComC dim A rr) ρ) = forgetRest dim rs ρ := by
-  rw [mzIntoComC, c_eval_useq_rw, forgetRest_recorded_measure dim rr A rs hr hA,
+  rw [mzIntoComC, c_eval_useq, forgetRest_recorded_measure dim rr A rs hr hA,
     forgetRest_recorded_measure dim A rr rs hA hr]
 
 theorem forgetRest_prepared_X (dim A r1 : Nat) (hA : A < dim) (hr1A : r1 ≠ A)
@@ -101,7 +101,7 @@ theorem forgetRest_qrJunk_dirty_ancilla (dim A rr r0 r1 : Nat)
     norm_num
   have hclean := mzInto_lands_clean dim A rr hA hrr hAr ρ hρr
   change forgetRest dim rs (mixOn dim r0 (c_eval (qrJunkCom dim A rr r1) ρ)) = _
-  rw [hm, qrJunkCom, c_eval_useq_rw, c_eval_useq_rw,
+  rw [hm, qrJunkCom, c_eval_useq, c_eval_useq,
     forgetRest_prepared_X dim A r1 hA hr1A rs hArs hr1 _ hclean,
     forgetRest_reset_recorded dim A rr rs hArs hrrs]
 

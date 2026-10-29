@@ -113,7 +113,7 @@ theorem cleanCom_lands {rx ry rz : Nat} (hx : rx < dim) (hy : ry < dim) (hz : rz
     intro w r h
     simp only [ComFresh, BaseUCom.X, BaseUCom.is_fresh, and_true]
     exact ⟨h, h⟩
-  simp only [cleanCom, c_eval_useq_rw]
+  simp only [cleanCom, c_eval_useq]
   refine ⟨?_, ?_, cleanOne_lands hz _⟩
   · exact suppAt_c_eval_of_fresh hx _ (fr hxz) (suppAt_c_eval_of_fresh hx _ (fr hxy)
       (cleanOne_lands hx σ))
@@ -183,7 +183,7 @@ theorem invis_cczJunk {D : Nat} (x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ 
     exact (i1.comp i2) O hO X
   have hcl := cleanCom_lands hrx hry hrz hr.1 hr.2.1 hr.2.2 X
   have hYx : SuppAt dim x false Y ∧ SuppAt dim y false Y ∧ SuppAt dim z false Y := by
-    simp only [hYdef, resetCom, c_eval_useq_rw]
+    simp only [hYdef, resetCom, c_eval_useq]
     refine ⟨?_, ?_, ?_⟩
     · exact suppAt_c_eval_of_fresh x.isLt _ (mzInto_fresh (nx hxz) (Ne.symm zx))
         (suppAt_c_eval_of_fresh x.isLt _ (mzInto_fresh (nx hxy) (Ne.symm yx))

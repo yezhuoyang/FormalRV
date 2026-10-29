@@ -121,7 +121,7 @@ theorem flip_supp_other {r w : Nat} (hrw : r ≠ w) (b b' : Bool) {σ : DensityM
 theorem cond_one (r : Nat) (Q : BaseCom dim) (b : Bool) {S : DensityMat dim}
     (h : SuppAt dim r b S) :
     c_eval (Com.meas r Q Com.cskip) S = if b then c_eval Q S else S := by
-  rw [c_eval_meas, c_eval_skip_rw]
+  rw [c_eval_meas, c_eval_skip]
   simp only [BaseUCom.proj_conjTranspose]
   have hk := suppAt_kill h
   cases b

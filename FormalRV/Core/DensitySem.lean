@@ -104,9 +104,11 @@ theorem c_meas_congr {dim : Nat} (n : Nat) {c₁ c₁' c₂ c₂' : BaseCom dim}
   show c_eval c₁ _ + c_eval c₂ _ = c_eval c₁' _ + c_eval c₂' _
   rw [h₁, h₂]
 
-/-- Definitional unfolding of `c_eval` on a `useq`. -/
+/-- `c_eval` on a `useq` runs the first command, then the second.  The proof is `Eq.trans rfl rfl`,
+    not `rfl`: `simp` then rewrites with this proof term instead of unfolding `c_eval` definitionally,
+    which hands the kernel the whole body and times out on large ones. -/
 @[simp] theorem c_eval_useq {dim : Nat} (c₁ c₂ : BaseCom dim) (ρ : DensityMat dim) :
-    c_eval (Com.useq c₁ c₂) ρ = c_eval c₂ (c_eval c₁ ρ) := rfl
+    c_eval (Com.useq c₁ c₂) ρ = c_eval c₂ (c_eval c₁ ρ) := Eq.trans rfl rfl
 
 /-- Definitional unfolding of `c_eval` on a `meas`. -/
 @[simp] theorem c_eval_meas {dim : Nat} (n : Nat) (c₁ c₂ : BaseCom dim)
@@ -170,9 +172,10 @@ theorem c_equiv_useq_embedU_X_X {dim : Nat} (q : Nat) :
             (Com.embedU (BaseUCom.ID q)) :=
   (c_equiv_useq_embedU_embedU _ _).trans (c_equiv_of_uc_equiv (X_X_id q))
 
-/-- `c_eval` of skip is identity. -/
+/-- `c_eval` of skip is identity.  Proved by `Eq.trans rfl rfl` for the reason given at
+    `c_eval_useq`. -/
 @[simp] theorem c_eval_skip {dim : Nat} (ρ : DensityMat dim) :
-    c_eval (Com.cskip : BaseCom dim) ρ = ρ := rfl
+    c_eval (Com.cskip : BaseCom dim) ρ = ρ := Eq.trans rfl rfl
 
 /-- A simple measurement of qubit `n`: measure, discard outcome.
     -- SQIR/SQIR/DensitySem.v: `Definition measure n := meas n SKIP SKIP`. -/

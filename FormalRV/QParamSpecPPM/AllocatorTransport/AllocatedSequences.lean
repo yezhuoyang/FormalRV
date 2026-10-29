@@ -64,7 +64,7 @@ theorem AllocatedAs.app_assoc {cfg : Placement} {s0 s3 : Cursor} {ae : ArrEnv}
   obtain ⟨s1, A, B, ha, hb, heab⟩ := hab.app_inv
   apply (ha.app (hb.app hc)).congr
   intro ρ
-  rw [he, c_eval_useq_rw, heab]
+  rw [he, c_eval_useq, heab]
   exact (HCompilerCertificate.seq_assoc_eval A B D ρ).symm
 
 /-- Concatenating printed instruction lists is compatible with the actual threaded allocator. -/
@@ -77,14 +77,14 @@ theorem AllocatedAs.seqAll_append {cfg : Placement} {s0 s1 s2 : Cursor} {ae : Ar
   | nil =>
     obtain ⟨he, hA⟩ := ha.nop_inv
     subst s1
-    exact hb.congr (fun ρ ↦ by rw [c_eval_useq_rw, hA])
+    exact hb.congr (fun ρ ↦ by rw [c_eval_useq, hA])
   | cons a tail ih =>
     cases bs with
     | nil =>
       obtain ⟨he, hB⟩ := hb.nop_inv
       subst s2
       rw [List.append_nil]
-      exact ha.congr (fun ρ ↦ by rw [c_eval_useq_rw, hB])
+      exact ha.congr (fun ρ ↦ by rw [c_eval_useq, hB])
     | cons b rest =>
       cases tail with
       | nil => exact ha.app hb
@@ -93,7 +93,7 @@ theorem AllocatedAs.seqAll_append {cfg : Placement} {s0 s1 s2 : Cursor} {ae : Ar
         have hc := hh.app (ih ht)
         apply hc.congr
         intro ρ
-        rw [c_eval_useq_rw, he, c_eval_useq_rw, c_eval_useq_rw, c_eval_useq_rw]
+        rw [c_eval_useq, he, c_eval_useq, c_eval_useq, c_eval_useq]
 
 #verify_clean FormalRV.QParamSpecPPM.ContextualAllocation.AllocatedAs.app_inv
 #verify_clean FormalRV.QParamSpecPPM.ContextualAllocation.AllocatedAs.app_assoc

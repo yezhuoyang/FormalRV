@@ -122,7 +122,7 @@ theorem quarter_signed_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv)
   · intro ρ
     cases hn : r.neg <;>
       simp only [C, tail, hn, Bool.false_eq_true, if_false, if_true, quarterCom,
-        c_eval_useq_rw, heJ, heX, TInjectionPin.record, TInjectionPin.advance, nexpr_eval,
+        c_eval_useq, heJ, heX, TInjectionPin.record, TInjectionPin.advance, nexpr_eval,
         A, rr, r0, r1, F]
 
 #verify_clean FormalRV.QParamSpecPPM.GenericRotationAllocation.frame_allocated

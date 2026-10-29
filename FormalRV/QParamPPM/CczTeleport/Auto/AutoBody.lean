@@ -166,7 +166,7 @@ theorem auto_pairs (a b c p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ : Nat)
   have WDa : Within D12 (pad_u dim a σz) := Within.pad (hin a (by simp)) _
   have WDb : Within D12 (pad_u dim b σz) := Within.pad (hin b (by simp)) _
   have WDc : Within D12 (pad_u dim c σz) := Within.pad (hin c (by simp)) _
-  simp only [c_eval_useq_rw]
+  simp only [c_eval_useq]
   -- routing pair 1
   rw [pair_step (ι := Idx) M m₁ p1 q1 za₁ za₂ xa₁ xa₂ m₂ m₃ Fb Fc (pad_u dim b σz) (pad_u dim c σz) hFb hFc
     (hRlt M (by simp)) (hRlt m₁ (by simp)) (hRlt za₁ (by simp)) (hRlt za₂ (by simp)) (hRlt xa₁ (by simp)) (hRlt xa₂ (by simp))
@@ -422,7 +422,7 @@ theorem auto_body (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s�
   have WDa : Within [(a : Nat), b, c, x, y, z, p1, q1, p2, q2, p3, q3] (pad_u dim a σz) := Within.pad (inD a (by simp)) _
   have WDb : Within [(a : Nat), b, c, x, y, z, p1, q1, p2, q2, p3, q3] (pad_u dim b σz) := Within.pad (inD b (by simp)) _
   have WDc : Within [(a : Nat), b, c, x, y, z, p1, q1, p2, q2, p3, q3] (pad_u dim c σz) := Within.pad (inD c (by simp)) _
-  simp only [autoBody, c_eval_useq_rw]
+  simp only [autoBody, c_eval_useq]
   rw [autoPrepCom_eval hd9 τ hτS]
   have hR6 : [m₁, m₂, m₃, s₁, s₂, s₃].Nodup := (hR.sublist ((List.take_sublist 6 _).trans (List.drop_sublist 1 _)) : _)
   have lt6 : ∀ r ∈ [m₁, m₂, m₃, s₁, s₂, s₃], r < dim := fun r hr ↦ hRlt r ((show ∀ w ∈ [m₁, m₂, m₃, s₁, s₂, s₃], w ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl <;> simp) r hr)

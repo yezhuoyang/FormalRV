@@ -191,7 +191,7 @@ theorem autoPrepComA_channel (st : ACursor) (site : GExpr) (n S : Nat)
           (mB + (n + 3)) (mB + (n + 4)) (mB + (n + 5)) (mB + (n + 6)) (mB + (n + 7))
           (mB + (n + 8))) ρ) := by
   simp only [autoPrepComA, autoPrepCom, autoResetCom, resetCom, prepCom, pairGates,
-    FormalRV.QParamPPM.QuarterRotEncapsulation.c_eval_useq_rw]
+    FormalRV.Framework.BaseCom.c_eval_useq]
   simp [hn, hs, ← hx, ← hy, ← hz, ← hp1, ← hq1, ← hp2, ← hq2, ← hp3, ← hq3]
 
 set_option maxHeartbeats 1600000 in
@@ -223,7 +223,7 @@ theorem accxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GE
   have k : ∀ i j, (site i).eval env ae = S + i → aB + (S + i) = j → aB + (site i).eval env ae = j :=
     fun i j h1 h2 ↦ by rw [h1]; exact h2
   simp only [accxAllocCom, accxHeadCom, accxTailCom, autoComX, autoBodyX, pairsCom, measComX,
-    FormalRV.QParamPPM.QuarterRotEncapsulation.c_eval_useq_rw]
+    FormalRV.Framework.BaseCom.c_eval_useq]
   rw [accxPairCom_eq cfg ae dim env m (accxC cfg st m 6) 6 _ _ _ (site 3) (site 4) _ _ _ p1 q1 c6
       (k 3 _ (hs 3) hp1) (k 4 _ (hs 4) hq1),
     accxPairCom_eq cfg ae dim env m (accxP1 cfg st m) 10 _ _ _ (site 5) (site 6) _ _ _ p2 q2 c19

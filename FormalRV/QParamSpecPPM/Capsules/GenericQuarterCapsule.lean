@@ -117,7 +117,7 @@ theorem quarter (r : RotSym) (he : r.exp.eval env aenv = 2)
       (hS A (by simp)) (hS M (by simp)) (hS rr (by simp))
       (hS r₀ (by simp)) (hS r₁ (by simp)) F hF ρ hρ
   | true =>
-    simp only [signedQuarter, hn, if_true, quarterCom_eq, c_eval_useq_rw]
+    simp only [signedQuarter, hn, if_true, quarterCom_eq, c_eval_useq]
     rw [hF, quarterCommand_reduced dim A M rr r₀ r₁ P hres hPd hPv
       (hS A (by simp)) (hS M (by simp)) (hS r₀ (by simp)) (hS r₁ (by simp)) F hF ρ
       (hρ M (by simp))]

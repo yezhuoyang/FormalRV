@@ -59,7 +59,7 @@ theorem post_channel (dim q : Nat) (hq : q < dim) (k : PKind) (ρ : DensityMat d
   | z => simp only [postCom, post, pad_u_one hq, c_eval_skip, conjBy_one]
   | x => simp only [postCom, post, c_eval_embedU_conj, uc_eval_H_eq]
   | y =>
-    simp only [postCom, post, c_eval_useq_rw, c_eval_embedU_rw, uc_eval_H_eq,
+    simp only [postCom, post, c_eval_useq, c_eval_embedU_rw, uc_eval_H_eq,
       uc_eval_Rz_lit0, uc_eval_Rz_lit1, ← conjBy_mul, pad_u_mul_pad_u]
     rw [← Matrix.mul_assoc, sdgMatrix_mul_σz]
 

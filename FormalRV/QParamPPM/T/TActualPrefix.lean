@@ -101,7 +101,7 @@ theorem prefix_channel (dim A M rr r0 r1 : Nat) (P : PauliProduct)
   have hx := measurement_channel_clean dim M r1 [⟨A, .x⟩] hr.m_lt (by simp)
     (x_valid dim A hr.a_lt) (x_fresh A M (Ne.symm hr.am))
     (x_fresh A r1 (Ne.symm hr.ar1)) (Ne.symm hr.mr1) _ hafterM
-  simp only [prefixCom, c_eval_useq_rw, frame_condition dim r1 P F hF]
+  simp only [prefixCom, c_eval_useq, frame_condition dim r1 P F hF]
   rw [hx, hj]
   simp only [paulis_append_za, paulis_x, recorded, jointProj, projX, τ]
 
@@ -144,7 +144,7 @@ theorem prefix_preserves_clean (dim A M rr r0 r1 w : Nat) (P : PauliProduct)
       (x_fresh A r1 (Ne.symm hr.ar1)) (Ne.symm hr.mr1) (x_fresh A w hwA)
       (Ne.symm hw1) _ hafterM false hafterw
   dsimp only [τ] at hsecond
-  simp only [prefixCom, c_eval_useq_rw, frame_condition dim r1 P F hF]
+  simp only [prefixCom, c_eval_useq, frame_condition dim r1 P F hF]
   exact corrected_preserves_clean (paulis dim P)
     (fun N ↦ paulis_comm_resource dim w P hwP N) (Ne.symm hw1) hsecond
 

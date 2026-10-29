@@ -37,7 +37,7 @@ theorem reset3 {u v w : Fin dim} {ru rv rw : Nat} (huv : (u : Nat) ≠ v) (huw :
         SuppAt dim q false ρ → SuppAt dim q false (c_eval (resetCom u v w ru rv rw) ρ) := by
   have e : c_eval (resetCom u v w ru rv rw) ρ = c_eval (mzIntoComC dim w rw)
       (c_eval (mzIntoComC dim v rv) (c_eval (mzIntoComC dim u ru) ρ)) := by
-    simp only [resetCom, c_eval_useq_rw]
+    simp only [resetCom, c_eval_useq]
   rw [e]
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact suppAt_c_eval_of_fresh u.isLt _ (mzInto_fresh huw (Ne.symm wu))
@@ -125,7 +125,7 @@ theorem autoReset_conj {U : Square dim}
     conjBy U (c_eval (autoResetCom x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈) ρ) =
       c_eval (autoResetCom x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈) (conjBy U ρ) := by
   unfold autoResetCom
-  simp only [c_eval_useq_rw]
+  simp only [c_eval_useq]
   rw [resetCom_conj (fun w hw ↦ hU w (by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
       rcases hw with h | h | h | h | h | h <;> simp [h])),
@@ -140,7 +140,7 @@ theorem autoClean_id {σ : DensityMat dim}
     (h : ∀ r ∈ [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈], SuppAt dim r false σ) :
     c_eval (autoCleanCom rx ry rz r₃ r₄ r₅ r₆ r₇ r₈) σ = σ := by
   unfold autoCleanCom
-  simp only [c_eval_useq_rw]
+  simp only [c_eval_useq]
   rw [cleanCom_id (h rx (by simp)) (h ry (by simp)) (h rz (by simp)),
     cleanCom_id (h r₃ (by simp)) (h r₄ (by simp)) (h r₅ (by simp)),
     cleanCom_id (h r₆ (by simp)) (h r₇ (by simp)) (h r₈ (by simp))]
@@ -207,7 +207,7 @@ theorem auto_channel (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r�
   have e : c_eval (autoResetCom x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈) ρ =
       c_eval (resetCom q2 p3 q3 r₆ r₇ r₈) (c_eval (resetCom p1 q1 p2 r₃ r₄ r₅)
         (c_eval (resetCom x y z rx ry rz) ρ)) := by
-    simp only [autoResetCom, c_eval_useq_rw]
+    simp only [autoResetCom, c_eval_useq]
   obtain ⟨A1, A2, A3, A4⟩ := reset3 (u := x) (v := y) (w := z) (nx hw3_w4) (nx hw3_w5) (nx hw4_w5)
     (hRlt rx (by simp)) (hRlt ry (by simp)) (hRlt rz (by simp)) hr0_r1 hr0_r2 hr1_r2
     (Ne.symm (wr x rx (by simp) (by simp))) (Ne.symm (wr y rx (by simp) (by simp))) (Ne.symm (wr z rx (by simp) (by simp)))
@@ -319,7 +319,7 @@ theorem auto_channel (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r�
     have := (List.drop_sublist 9 _).nodup hR; exact this
   -- the run
   unfold autoCom
-  rw [c_eval_useq_rw]
+  rw [c_eval_useq]
   generalize hτ : c_eval (autoResetCom x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈) ρ = τ at hτS hτR
   rw [auto_body a b c x y z p1 q1 p2 q2 p3 q3 M m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ Fa Fb Fc hD hR19
     (fun r hr ↦ hRlt r ((show ∀ w ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂], w ∈ [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈, M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) r hr))

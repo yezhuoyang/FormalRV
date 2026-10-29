@@ -45,7 +45,7 @@ theorem condNot_step {ι : Type*} [Fintype ι] (r : Nat) (hr : r < dim) (Q : Bas
     (hfalse : ∀ i, sel i = false → c_eval Q (S i) = S' i)
     (htrue : ∀ i, sel i = true → S' i = S i) :
     c_eval (condNotCom r Q) (∑ i, S i) = ∑ i, S' i := by
-  simp only [condNotCom, c_eval_useq_rw, c_eval_embedU_rw, uc_eval_X_eq, conjBy_sum_dm]
+  simp only [condNotCom, c_eval_useq, c_eval_embedU_rw, uc_eval_X_eq, conjBy_sum_dm]
   rw [cond_step r Q (fun i ↦ conjBy (pad_u dim r σx) (S i))
     (fun i ↦ conjBy (pad_u dim r σx) (S' i)) (fun i ↦ !sel i)
     (fun i ↦ by simpa only [conjBy, pad_u_conjTranspose, σx_conjTranspose] using
@@ -125,7 +125,7 @@ theorem zblock_sum (M : Nat) (p q : Fin dim) (z1 z2 pu pv : Nat) (Fu Fv : BaseCo
         (flip z2 r.2 (flip z1 r.1.2 (T r.1.1))) := by
   have flipS : ∀ {r w : Nat} (b b' : Bool) {σ : DensityMat dim}, r ≠ w → SuppAt dim w b' σ →
       SuppAt dim w b' (flip r b σ) := fun b b' _ h hs ↦ flip_supp_other h b b' hs
-  simp only [zBlock, c_eval_useq_rw]
+  simp only [zBlock, c_eval_useq]
   rw [meas_step M z1 [⟨p, .z⟩] hM (by simp) (by simp) (by simpa using Ne.symm hpM)
     (by simpa using Ne.symm hpz1) hz1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
     (fun i ↦ hK i z1 (by simp)) (hPp z1 (by simp))]
@@ -171,7 +171,7 @@ theorem xblock_sum (M : Nat) (p q : Fin dim) (x1 x2 : Nat) (Fu Fv : BaseCom dim)
         (flip x2 r.2 (flip x1 r.1.2 (T r.1.1))) := by
   have flipS : ∀ {r w : Nat} (b b' : Bool) {σ : DensityMat dim}, r ≠ w → SuppAt dim w b' σ →
       SuppAt dim w b' (flip r b σ) := fun b b' _ h hs ↦ flip_supp_other h b b' hs
-  simp only [xBlock, c_eval_useq_rw]
+  simp only [xBlock, c_eval_useq]
   rw [meas_step M x1 [⟨p, .x⟩] hM (by simp) (by simp) (by simpa using Ne.symm hpM)
     (by simpa using Ne.symm hpx1) hx1M K T hTM (fun i ↦ (hK i M (by simp)).proj false)
     (fun i ↦ hK i x1 (by simp)) (hPp x1 (by simp))]
@@ -264,7 +264,7 @@ theorem pair_step (M m : Nat) (p q : Fin dim) (z1 z2 x1 x2 pu pv : Nat) (Fu Fv :
   have sPz : ∀ w ∈ [M, z1, z2, pu, pv], w ∈ [M, z1, z2, pu, pv, m] := by
     intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with rfl | rfl | rfl | rfl | rfl <;> simp
-  simp only [pairCom, c_eval_useq_rw]
+  simp only [pairCom, c_eval_useq]
   rw [cond_step m _ (fun i ↦ conjBy (K i) (T i))
     (fun i ↦ if sel i then ∑ r : (Unit × Bool) × Bool,
         conjBy (pairK p q Du Dv true r.1.2 r.2 (selU i) (selV i) (K i))

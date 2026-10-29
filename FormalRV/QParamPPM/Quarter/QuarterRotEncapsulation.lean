@@ -1001,15 +1001,10 @@ conjugates of the `Z` pieces, and every other stage is `Q`-fresh — so the comp
 one transported.  No branch is re-examined here: the four-way collapse of §7 is used, not
 repeated. -/
 
-/-- `c_eval_useq`/`c_eval_skip`/`c_eval_embedU_conj` are `rfl` theorems, so `simp` uses them
-DEFINITIONALLY and hands the kernel a `c_eval` unfolding of the whole gadget — which times out on
-a 12-node body.  These wrappers are NOT `rfl` proofs, so `simp` rewrites with a proof term. -/
-theorem c_eval_useq_rw {dim : Nat} (c₁ c₂ : BaseCom dim) (ρ : DensityMat dim) :
-    c_eval (Com.useq c₁ c₂) ρ = c_eval c₂ (c_eval c₁ ρ) := (c_eval_useq c₁ c₂ ρ).trans rfl
-
-theorem c_eval_skip_rw {dim : Nat} (ρ : DensityMat dim) :
-    c_eval (Com.cskip : BaseCom dim) ρ = ρ := (c_eval_skip ρ).trans rfl
-
+/-- `c_eval_embedU_conj` is an `rfl` theorem, so `simp` would use it DEFINITIONALLY and hand the
+kernel a `c_eval` unfolding of the whole gadget — which times out on a 12-node body.  This wrapper
+is not an `rfl` proof, so `simp` rewrites with a proof term (`c_eval_useq` and `c_eval_skip` are
+stated that way in `Core/DensitySem.lean`). -/
 theorem c_eval_embedU_rw {dim : Nat} (U : BaseUCom dim) (ρ : DensityMat dim) :
     c_eval (Com.embedU U) ρ = conjBy (uc_eval U) ρ := (c_eval_embedU_conj U ρ).trans rfl
 
@@ -1045,7 +1040,7 @@ theorem measP2X_transport (dim Q A M r0 : Nat) (τ : DensityMat dim) :
     c_eval (measP2XComC dim Q A M r0) τ
       = conjBy (pad_u dim Q hMatrix)
           (c_eval (measP2ComC dim Q A M r0) (conjBy (pad_u dim Q hMatrix) τ)) := by
-  simp only [measP2XComC, measP2ComC, c_eval_useq_rw, c_eval_skip_rw, c_eval_embedU_rw,
+  simp only [measP2XComC, measP2ComC, c_eval_useq, c_eval_skip, c_eval_embedU_rw,
              uc_eval_H_eq]
 
 theorem measP2_of_X (dim Q A M r0 : Nat) (hQ : Q < dim) (τ : DensityMat dim) :
@@ -1228,7 +1223,7 @@ theorem quarterRotX_encapsulates (dim Q A M rr r0 r1 : Nat)
         hAM hArr hAr0 hAr1 hMrr hMr0 hMr1 hrr0 hrr1 hr0r1 _ hρ']
   -- `c_eval_embedU_seq` must fire BEFORE `c_eval_embedU_rw`, or the outer `embedU (seq …)`
   -- becomes `conjBy (uc_eval (seq …))` and the closing unification computes matrices (whnf timeout)
-  simp only [c_eval_embedU_seq, c_eval_useq_rw]
+  simp only [c_eval_embedU_seq, c_eval_useq]
   simp only [c_eval_embedU_rw, uc_eval_H_eq]
   exact qrJunk_conjBy_pad hQ hQA hQrr hQr0 hQr1 hMatrix _
 
@@ -1275,7 +1270,7 @@ noncomputable def hCellGate (dim Q : Nat) : BaseUCom dim :=
 /-- **AND IT IS `H_Q`** — as a channel. -/
 theorem c_eval_hCellGate (dim Q : Nat) (ρ : DensityMat dim) :
     c_eval (Com.embedU (hCellGate dim Q)) ρ = c_eval (Com.embedU (BaseUCom.H Q)) ρ := by
-  simp only [hCellGate, c_eval_embedU_seq, c_eval_useq_rw]
+  simp only [hCellGate, c_eval_embedU_seq, c_eval_useq]
   simp only [c_eval_embedU_rw, uc_eval_Rz_half_pi, uc_eval_H_eq]
   exact conjBy_SHSHS dim Q ρ
 
