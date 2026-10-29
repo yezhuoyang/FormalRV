@@ -74,7 +74,7 @@ plan turns it into a theorem.
 ## 2. Constraints any shared system must respect
 
 1. **Semantics is ℕ with monus, floor and total division.** `a - b` truncates, `a / 0 = 0`,
-   `a % 0 = a`, an unbound name reads `0` (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`, `IdxExpr.lean:114-126`). The
+   `a % 0 = a`, an unbound name reads `0` (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`, `FormalRV.Symbolic.NExpr.eval` in `FormalRV/Core/Symbolic/NExpr.lean`). The
    normal form must be exact with respect to these evaluators for **every** environment.
    Consequence: `+`, `*` and literal `^` form a commutative semiring and get a true canonical
    polynomial form; monus, division, modulus, `ifLt`, table reads and bounded sums are **atoms**,

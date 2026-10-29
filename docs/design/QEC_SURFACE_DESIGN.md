@@ -197,7 +197,7 @@ One layer down, `QECProg` — `skip | stmt | seq | forRange v lo hi body`
 `progCycles` `:144`, `progSyscalls` `:153`, `progMerges` `:162`, `progPPMs` `:172`, `progAllocs`
 `:183`, `progFrees` `:192`, `progMagic` `:211`, `progSyscallLatency` `:202`, `progPeakTiles` `:238`
 (a `maxOver`), `progFactoryTiles`, plus `progChecks` (`FormalRV/QEC/Kernel/Gadgets.lean`), `progDecodes` /
-`progDecodeRounds` (`DecodeColumn.lean:58` `:67`) and `progHeldTiles` / `progTransientTiles`
+`progDecodeRounds` (`FormalRV/QEC/Kernel/DecodeColumn.lean`) and `progHeldTiles` / `progTransientTiles`
 (`Semantics/SpaceColumn.lean:55` `:70`). The loop laws are proved with their guard exhibited:
 `progCycles_forRange_uniform` `:298` over `sumOver_uniform` `:290`, against
 `triangular_exact_vs_naive` `:343`, which shows the exact walk = 3 where `trips × body@0` = 0.
@@ -225,10 +225,10 @@ Two things refute it:
      `substE`, and nothing that can silently return `[]`. Arguments are snapshotted in an outer
      layer of `#`-binders so capture is *structurally* impossible, not merely commented against.
    * **`if`** — a `forRange` with a 0/1 bound. `IdxExpr.sub` is `Nat` monus
-     (`Parametric/Syntax.lean:58`), so `ltI x y = 1 - (1 - (y - x))` and `eqI x y = 1 - ((x-y)+(y-x))`
+     (`FormalRV.Symbolic.NExpr.eval` in `FormalRV/Core/Symbolic/NExpr.lean`), so `ltI x y = 1 - (1 - (y - x))` and `eqI x y = 1 - ((x-y)+(y-x))`
      are Iverson brackets in the existing algebra. `cost(if g: A) = g * cost(A)`, **exact**, not a
      ceiling. `if/else` is the pair `g` and `1-g`, which sum to 1.
-   * **`when`** — `QECStmt.condMerge` **already exists** (`Syntax.lean:183`) and
+   * **`when`** — `QECStmt.condMerge` **already exists** (`FormalRV/QEC/Kernel/Syntax.lean`) and
      `Resource.stmtMerges` has always had its arm ("a `condMerge` opens exactly ONE seam"). There
      was never a missing node; there was a missing *production*.
 
