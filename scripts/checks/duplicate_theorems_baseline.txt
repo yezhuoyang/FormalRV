@@ -184,7 +184,6 @@ memory_run                         2
 memory_step                        2
 memory_valid                       2
 mr_resource_is_the_parse           2
-mul_map_sum                        2
 mutations_rejected                 2
 mx_rowctx                          2
 names                              2

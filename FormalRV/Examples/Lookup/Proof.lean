@@ -15,6 +15,11 @@ parse and a proof: a record wire that collides with the address band (`lkSeg_rec
 caller `requires` weaker than the callee's (`lkLookup_last_requires`, `lkCoh_last_requires`), a separated point
 that satisfies both (`lkCoh_requires_holds_at_the_separated_point`), and the lower bounds on `d`. Lake does not
 track `Lookup.prog`, so after editing it this file must change for the constants to be re-parsed.
+
+It also states, once for both lookup lanes (`LookupD1Run`, and `SegCohD2Run` with `SegCohGeneric`), the
+lowered `when` body `H ad ; CX ct ad ; H ad ; X an` of the record step and its matrix `X an ∘ CZ ct ad`:
+`SegCohGeneric.bodyComg`, `SegCohGeneric.blockComg`, `SegCohGeneric.bodyMg`, with
+`SegCohGeneric.bodyMg_basis` and `SegCohGeneric.bodyComg_pure`.
 -/
 
 open FormalRV.QParamSpec
@@ -411,3 +416,56 @@ def posBand : Band :=
     (.add (.var "posBase") (.mul (.var "posStride") (.var "W"))) (.var "posStride")
 
 end FormalRV.Examples.Lookup
+
+/-! ## The record step's `when` body, at any width -/
+
+namespace FormalRV.Examples.Lookup.SegCohGeneric
+
+open FormalRV.QParamSpec.QParamSpec.Meaning (c_eval_embedU_pure)
+open FormalRV.Framework
+open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
+open Matrix
+
+/-- the matrix of the `when` body `H ad ; CX ct ad ; H ad ; X an`, at any `dim`. -/
+noncomputable def bodyMg (dim an ct ad : Nat) : Square dim :=
+  uc_eval (BaseUCom.X an : BaseUCom dim) * uc_eval (BaseUCom.CZ ct ad : BaseUCom dim)
+
+/-- the body flips `an` and puts the phase `-1` on `ct ∧ ad`. -/
+theorem bodyMg_basis (dim an ct ad : Nat) (han : an < dim) (hct : ct < dim) (had : ad < dim)
+    (h1 : ct ≠ ad) (f : Nat → Bool) :
+    bodyMg dim an ct ad * f_to_vec dim f
+      = (if f ct && f ad then (-1 : ℂ) else 1) • f_to_vec dim (update f an (!f an)) := by
+  simp only [bodyMg, Matrix.mul_assoc]
+  rw [f_to_vec_CZ dim ct ad hct had h1 f, Matrix.mul_smul, f_to_vec_X_uc_eval dim an han f]
+
+/-- the `when` body as a command. -/
+noncomputable def bodyComg (dim an ct ad : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.H ad))
+    (Com.useq (Com.embedU (BaseUCom.CNOT ct ad))
+      (Com.useq (Com.embedU (BaseUCom.H ad)) (Com.embedU (BaseUCom.X an))))
+
+/-- one record step: `H an`, measure `an` into `r`, and run the body when `r` reads `1`. -/
+noncomputable def blockComg (dim an ct ad r : Nat) : BaseCom dim :=
+  Com.useq (Com.embedU (BaseUCom.H an))
+    (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
+      (Com.meas r (bodyComg dim an ct ad) Com.cskip))
+
+/-- on a pure state the body command is its matrix. -/
+theorem bodyComg_pure (dim an ct ad : Nat) (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
+    c_eval (bodyComg dim an ct ad) (x * xᴴ)
+      = (bodyMg dim an ct ad * x) * (bodyMg dim an ct ad * x)ᴴ := by
+  have hcz : uc_eval (BaseUCom.CZ ct ad : BaseUCom dim)
+      = uc_eval (BaseUCom.H ad : BaseUCom dim) * uc_eval (BaseUCom.CNOT ct ad : BaseUCom dim)
+          * uc_eval (BaseUCom.H ad : BaseUCom dim) := rfl
+  have hb : bodyMg dim an ct ad * x
+      = uc_eval (BaseUCom.X an : BaseUCom dim) * (uc_eval (BaseUCom.H ad : BaseUCom dim)
+          * (uc_eval (BaseUCom.CNOT ct ad : BaseUCom dim)
+              * (uc_eval (BaseUCom.H ad : BaseUCom dim) * x))) := by
+    simp only [bodyMg, hcz, Matrix.mul_assoc]
+  show c_eval (Com.embedU (BaseUCom.X an)) (c_eval (Com.embedU (BaseUCom.H ad))
+        (c_eval (Com.embedU (BaseUCom.CNOT ct ad))
+          (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
+  rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, hb]
+
+end FormalRV.Examples.Lookup.SegCohGeneric

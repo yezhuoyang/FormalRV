@@ -362,14 +362,14 @@ theorem block_run_gen
       (c_eval (Com.embedU (BaseUCom.H an))
         ((vUgen dim an ct ad L0 L1 * v) * (vUgen dim an ct ad L0 L1 * v)ᴴ)) = _
   rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
-  rw [cEvalMeasPure1g dim an, hP0, hP1, c_eval_embedU_pure,
+  rw [BaseCom.c_eval_meas_pure1 dim an, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
-  rw [cEvalMeasPure2g dim r]
+  rw [BaseCom.c_eval_meas_pure2 dim r]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hR1, hQ1, hR0, hQ0]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
   rw [FormalRV.Framework.BaseCom.c_eval_skip, bodyComg_pure, Matrix.mul_smul, hbody]
-  rw [outerSmulg, outerSmulg, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
+  rw [outer_smul, outer_smul, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
 
 end Block
 
@@ -1050,7 +1050,7 @@ theorem lkupC_is_X_then_segChanG (ρ : DensityMat 6) :
           (segChanG 6 0 1 (leafW 6 2 3) 1 4 5 0)) ρ := by
   rw [LookupD1Run.lkupCom_pin]
   simp only [LookupD1Run.lkupCom, segChanG_succ, segChanG_zero, leafW,
-    LookupD1Run.blockCom, LookupD1Run.bodyCom, blockComg, bodyComg,
+    blockComg, bodyComg,
     FormalRV.Framework.BaseCom.c_eval_useq, FormalRV.Framework.BaseCom.c_eval_skip]
   -- the ONLY residual difference is `Gate.toUCom 6 (Gate.CCX a b c)` vs `BaseUCom.CCX a b c`
   rfl

@@ -5,8 +5,9 @@ import FormalRV.QParamSpec.Basis.FlipCovariance
 # The segment-coherent lookup circuit at a generic recursion depth
 
 This module lifts the circuit half of `SegCohD2Run.unaryQROMSegCoh_row_at_d2` off the `d = 2` point. It
-restates the per-level lemmas at a generic `dim` and generic wires (`vUg_basis`, `bodyMg_basis`,
-`branch0g`, `branch1g`, `recC1g` to `recC5g`, `block_run_g`), defines the depth-`d` channel `segChan`
+restates the per-level lemmas at a generic `dim` and generic wires (`vUg_basis`, `branch0g`,
+`branch1g`, `recC1g` to `recC5g`, `block_run_g`; the record step `bodyMg_basis`, `bodyComg` and
+`blockComg` is stated in `Proof.lean`), defines the depth-`d` channel `segChan`
 with its record band `recBand`, and proves `segChan_run` by induction on the recursion depth, generic in
 `d`, `dim`, the control wire, the record base and the layout. At `d = 2` it shows that `segChan` is the
 real lowering `lkSegC` as a channel (`segChan_c_eval_eq_lkSegC`) and reproves the row
@@ -76,17 +77,6 @@ theorem vUg_basis (dim an ct ad tg : Nat)
       rcases hc : f ct <;> rcases hd : f ad <;> rcases ht : f i <;>
         simp [update, hf, hc, hd, ht, hia, k1, k2, k3, k4, k5, k6, j1, j2, j3, j4, j5, j6]
     · simp [update, hia, hit]
-
-/-- the matrix of the `when` body `H ad ; CX ct ad ; H ad ; X an`, at any `dim`. -/
-noncomputable def bodyMg (dim an ct ad : Nat) : Square dim :=
-  uc_eval (BaseUCom.X an : BaseUCom dim) * uc_eval (BaseUCom.CZ ct ad : BaseUCom dim)
-
-theorem bodyMg_basis (dim an ct ad : Nat) (han : an < dim) (hct : ct < dim) (had : ad < dim)
-    (h1 : ct ≠ ad) (f : Nat → Bool) :
-    bodyMg dim an ct ad * f_to_vec dim f
-      = (if f ct && f ad then (-1 : ℂ) else 1) • f_to_vec dim (update f an (!f an)) := by
-  simp only [bodyMg, Matrix.mul_assoc]
-  rw [f_to_vec_CZ dim ct ad hct had h1 f, Matrix.mul_smul, f_to_vec_X_uc_eval dim an han f]
 
 theorem branch0g (dim an ct ad tg : Nat)
     (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < dim)
@@ -259,67 +249,6 @@ theorem recC5g (han : an < dim) (hct : ct < dim) (had : ad < dim) (hr : r < dim)
 
 end Rec
 
-/-! ### density bookkeeping, generic -/
-
-theorem outerSmulg (dim : Nat) (k : ℂ) (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    (k • x) * (k • x)ᴴ = (k * (starRingEnd ℂ) k) • (x * xᴴ) := by
-  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  rfl
-
-theorem outerOfMulg (dim : Nat) (P : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (hP : Pᴴ = P)
-    (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    (P * x) * (P * x)ᴴ = P * (x * xᴴ) * P := by
-  rw [Matrix.conjTranspose_mul, hP]
-  simp only [Matrix.mul_assoc]
-
-theorem cEvalMeasPure1g (dim m : Nat) (T E : BaseCom dim) (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.meas m T E) (x * xᴴ)
-      = c_eval T ((BaseUCom.proj m dim true * x) * (BaseUCom.proj m dim true * x)ᴴ)
-        + c_eval E ((BaseUCom.proj m dim false * x) * (BaseUCom.proj m dim false * x)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose,
-    ← outerOfMulg dim _ (BaseUCom.proj_conjTranspose m dim true) x,
-    ← outerOfMulg dim _ (BaseUCom.proj_conjTranspose m dim false) x]
-
-theorem cEvalMeasPure2g (dim m : Nat) (T E : BaseCom dim)
-    (x y : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.meas m T E) (x * xᴴ + y * yᴴ)
-      = c_eval T ((BaseUCom.proj m dim true * x) * (BaseUCom.proj m dim true * x)ᴴ
-                  + (BaseUCom.proj m dim true * y) * (BaseUCom.proj m dim true * y)ᴴ)
-        + c_eval E ((BaseUCom.proj m dim false * x) * (BaseUCom.proj m dim false * x)ᴴ
-                  + (BaseUCom.proj m dim false * y) * (BaseUCom.proj m dim false * y)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
-  simp only [Matrix.mul_add, Matrix.add_mul,
-    ← outerOfMulg dim _ (BaseUCom.proj_conjTranspose m dim true),
-    ← outerOfMulg dim _ (BaseUCom.proj_conjTranspose m dim false)]
-
-/-! ### the block, as a `BaseCom dim` -/
-
-noncomputable def bodyComg (dim an ct ad : Nat) : BaseCom dim :=
-  Com.useq (Com.embedU (BaseUCom.H ad))
-    (Com.useq (Com.embedU (BaseUCom.CNOT ct ad))
-      (Com.useq (Com.embedU (BaseUCom.H ad)) (Com.embedU (BaseUCom.X an))))
-
-noncomputable def blockComg (dim an ct ad r : Nat) : BaseCom dim :=
-  Com.useq (Com.embedU (BaseUCom.H an))
-    (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
-      (Com.meas r (bodyComg dim an ct ad) Com.cskip))
-
-theorem bodyComg_pure (dim an ct ad : Nat) (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (bodyComg dim an ct ad) (x * xᴴ)
-      = (bodyMg dim an ct ad * x) * (bodyMg dim an ct ad * x)ᴴ := by
-  have hcz : uc_eval (BaseUCom.CZ ct ad : BaseUCom dim)
-      = uc_eval (BaseUCom.H ad : BaseUCom dim) * uc_eval (BaseUCom.CNOT ct ad : BaseUCom dim)
-          * uc_eval (BaseUCom.H ad : BaseUCom dim) := rfl
-  have hb : bodyMg dim an ct ad * x
-      = uc_eval (BaseUCom.X an : BaseUCom dim) * (uc_eval (BaseUCom.H ad : BaseUCom dim)
-          * (uc_eval (BaseUCom.CNOT ct ad : BaseUCom dim)
-              * (uc_eval (BaseUCom.H ad : BaseUCom dim) * x))) := by
-    simp only [bodyMg, hcz, Matrix.mul_assoc]
-  show c_eval (Com.embedU (BaseUCom.X an)) (c_eval (Com.embedU (BaseUCom.H ad))
-        (c_eval (Com.embedU (BaseUCom.CNOT ct ad))
-          (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
-  rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, hb]
-
 /-- **THE PER-LEVEL LEMMA, GENERIC IN `dim` AND IN ALL FIVE WIRES.** -/
 theorem block_run_g (dim an ct ad tg r : Nat)
     (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < dim) (hr : r < dim)
@@ -393,14 +322,14 @@ theorem block_run_g (dim an ct ad tg r : Nat)
       (c_eval (Com.embedU (BaseUCom.H an))
         ((vUg dim an ct ad tg * v) * (vUg dim an ct ad tg * v)ᴴ)) = _
   rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
-  rw [cEvalMeasPure1g dim an, hP0, hP1, c_eval_embedU_pure,
+  rw [BaseCom.c_eval_meas_pure1 dim an, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
-  rw [cEvalMeasPure2g dim r]
+  rw [BaseCom.c_eval_meas_pure2 dim r]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hR1, hQ1, hR0, hQ0]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
   rw [FormalRV.Framework.BaseCom.c_eval_skip, bodyComg_pure, Matrix.mul_smul, hbody]
-  rw [outerSmulg, outerSmulg, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
+  rw [outer_smul, outer_smul, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
 
 #print axioms vUg_basis
 #print axioms bodyMg_basis
@@ -792,7 +721,7 @@ theorem segChan_d1_at8 :
 theorem segChan_c_eval_eq_lkSegC (ρ : DensityMat 10) :
     c_eval (segChan 10 0 2 4 2 6 7) ρ = c_eval SegCohD2.lkSegC ρ := by
   rw [SegCohD2Run.segCom_pin, segChan_d2_unfold, segChan_d1_at7, segChan_d1_at8]
-  simp only [SegCohD2Run.segCom, SegCohD2Run.innerCom, SegCohD2Run.blockCom, SegCohD2Run.bodyCom,
+  simp only [SegCohD2Run.segCom, SegCohD2Run.innerCom,
     blockComg, bodyComg, FormalRV.Framework.BaseCom.c_eval_useq,
     FormalRV.Framework.BaseCom.c_eval_skip]
   -- the ONLY residual difference is `Gate.toUCom 10 (Gate.CCX a b c)` vs `BaseUCom.CCX a b c`

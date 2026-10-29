@@ -332,42 +332,6 @@ theorem Xw_conjTranspose (dim w : Nat) :
     (uc_eval (BaseUCom.X w : BaseUCom dim))ᴴ = uc_eval (BaseUCom.X w : BaseUCom dim) := by
   rw [uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
 
--- proj_conjTranspose: the ONE copy is BaseUCom.proj_conjTranspose (Core/UComUnitary.lean §2b).  ITS ARGUMENT ORDER IS (q dim b), matching BaseUCom.proj; the copy here took (dim w b).
-
-theorem outer_smul (dim : Nat) (c : ℂ) (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    (c • x) * (c • x)ᴴ = (c * (starRingEnd ℂ) c) • (x * xᴴ) := by
-  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  rfl
-
-theorem outer_of_mul (dim : Nat) (P : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (hP : Pᴴ = P)
-    (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    (P * x) * (P * x)ᴴ = P * (x * xᴴ) * P := by
-  rw [Matrix.conjTranspose_mul, hP]
-  simp only [Matrix.mul_assoc]
-
-/-- one measurement step on ONE pure state. -/
-theorem c_eval_meas_pure1 (dim m : Nat) (T E : BaseCom dim)
-    (x : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.meas m T E) (x * xᴴ)
-      = c_eval T ((BaseUCom.proj m dim true * x) * (BaseUCom.proj m dim true * x)ᴴ)
-        + c_eval E ((BaseUCom.proj m dim false * x) * (BaseUCom.proj m dim false * x)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Framework.BaseUCom.proj_conjTranspose, FormalRV.Framework.BaseUCom.proj_conjTranspose,
-    ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim true) x,
-    ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim false) x]
-
-/-- one measurement step on a SUM of two pure states — the shape the `when` sees. -/
-theorem c_eval_meas_pure2 (dim m : Nat) (T E : BaseCom dim)
-    (x y : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.meas m T E) (x * xᴴ + y * yᴴ)
-      = c_eval T ((BaseUCom.proj m dim true * x) * (BaseUCom.proj m dim true * x)ᴴ
-                  + (BaseUCom.proj m dim true * y) * (BaseUCom.proj m dim true * y)ᴴ)
-        + c_eval E ((BaseUCom.proj m dim false * x) * (BaseUCom.proj m dim false * x)ᴴ
-                  + (BaseUCom.proj m dim false * y) * (BaseUCom.proj m dim false * y)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Framework.BaseUCom.proj_conjTranspose, FormalRV.Framework.BaseUCom.proj_conjTranspose]
-  simp only [Matrix.mul_add, Matrix.add_mul,
-    ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim true),
-    ← outer_of_mul dim _ (FormalRV.Framework.BaseUCom.proj_conjTranspose m dim false)]
-
 /-! ## §H The channel, at generic `n` -/
 
 /-- **`gadgetPaper`'s LOWERED CHANNEL, AS A FAMILY IN `n`.**  Pinned to the corpus's own
@@ -448,9 +412,9 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
   rw [FormalRV.Framework.BaseCom.c_eval_useq]
   rw [show uc_eval (BaseUCom.H a : BaseUCom dim) * (cxU dim d a n * v)
         = uc_eval (BaseUCom.H a : BaseUCom dim) * (cxU dim d a n * v) from rfl]
-  rw [c_eval_meas_pure1 dim a, hP0, hP1, c_eval_embedU_pure,
+  rw [BaseCom.c_eval_meas_pure1 dim a, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
-  rw [c_eval_meas_pure2 dim cb]
+  rw [BaseCom.c_eval_meas_pure2 dim cb]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hQ1u, hQ1v, hQ0u, hQv]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
@@ -979,10 +943,6 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.O7
 #print axioms FormalRV.QParamSpec.StabArm.Xw_conjTranspose
 #print axioms FormalRV.Framework.BaseUCom.proj_conjTranspose
-#print axioms FormalRV.QParamSpec.StabArm.outer_smul
-#print axioms FormalRV.QParamSpec.StabArm.outer_of_mul
-#print axioms FormalRV.QParamSpec.StabArm.c_eval_meas_pure1
-#print axioms FormalRV.QParamSpec.StabArm.c_eval_meas_pure2
 #print axioms FormalRV.QParamSpec.StabArm.gpChanN
 #print axioms FormalRV.QParamSpec.StabArm.gp_runN
 #print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetAt

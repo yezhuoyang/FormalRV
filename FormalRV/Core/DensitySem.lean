@@ -1,4 +1,5 @@
 import FormalRV.Core.UnitaryOps
+import FormalRV.Core.UComUnitary
 import FormalRV.Core.PadAction
 
 /-!
@@ -12,7 +13,9 @@ associativity and congruence, the bridge `c_equiv_of_uc_equiv` from unitary equi
 `embedU` lemmas `c_equiv_useq_embedU_embedU`, `c_equiv_useq_embedU_left`, `c_equiv_useq_embedU_ID_l` and
 `c_equiv_useq_embedU_X_X`. It also defines `measure`, proves that `c_eval` is linear (`c_eval_add`,
 `c_eval_smul`, `c_eval_finset_sum` and relatives), and proves `c_eval_meas_same`: a measurement with
-identical branches applies that branch to the measure-and-forget output.
+identical branches applies that branch to the measure-and-forget output. On pure states it gives the
+outer-product forms `outer_smul` and `outer_of_mul`, and a measurement of one pure state or of a sum of
+two (`c_eval_meas_pure1`, `c_eval_meas_pure2`).
 -/
 
 namespace FormalRV.Framework
@@ -291,4 +294,48 @@ theorem c_eval_meas_same {dim : Nat} (n : Nat) (c : BaseCom dim)
   exact (c_eval_add c _ _).symm
 
 end BaseCom
+
+/-! ## Pure states -/
+
+section PureStates
+open Matrix
+
+/-- A scalar comes out of an outer product as its squared modulus. -/
+theorem outer_smul (n : Nat) (c : ℂ) (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
+    (c • x) * (c • x)ᴴ = (c * (starRingEnd ℂ) c) • (x * xᴴ) := by
+  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  rfl
+
+/-- A self-adjoint `P` applied to a pure state conjugates its outer product. -/
+theorem outer_of_mul (n : Nat) (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (hP : Pᴴ = P)
+    (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
+    (P * x) * (P * x)ᴴ = P * (x * xᴴ) * P := by
+  rw [Matrix.conjTranspose_mul, hP]
+  simp only [Matrix.mul_assoc]
+
+namespace BaseCom
+
+/-- A measurement of wire `m` on one pure state: each branch runs on the projected pure state. -/
+theorem c_eval_meas_pure1 (n m : Nat) (T E : BaseCom n) (x : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
+    c_eval (Com.meas m T E) (x * xᴴ)
+      = c_eval T ((BaseUCom.proj m n true * x) * (BaseUCom.proj m n true * x)ᴴ)
+        + c_eval E ((BaseUCom.proj m n false * x) * (BaseUCom.proj m n false * x)ᴴ) := by
+  rw [c_eval_meas, BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose,
+    ← outer_of_mul n _ (BaseUCom.proj_conjTranspose m n true) x,
+    ← outer_of_mul n _ (BaseUCom.proj_conjTranspose m n false) x]
+
+/-- A measurement of wire `m` on a sum of two pure states. -/
+theorem c_eval_meas_pure2 (n m : Nat) (T E : BaseCom n) (x y : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
+    c_eval (Com.meas m T E) (x * xᴴ + y * yᴴ)
+      = c_eval T ((BaseUCom.proj m n true * x) * (BaseUCom.proj m n true * x)ᴴ
+                  + (BaseUCom.proj m n true * y) * (BaseUCom.proj m n true * y)ᴴ)
+        + c_eval E ((BaseUCom.proj m n false * x) * (BaseUCom.proj m n false * x)ᴴ
+                  + (BaseUCom.proj m n false * y) * (BaseUCom.proj m n false * y)ᴴ) := by
+  rw [c_eval_meas, BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
+  simp only [Matrix.mul_add, Matrix.add_mul,
+    ← outer_of_mul n _ (BaseUCom.proj_conjTranspose m n true),
+    ← outer_of_mul n _ (BaseUCom.proj_conjTranspose m n false)]
+
+end BaseCom
+end PureStates
 end FormalRV.Framework

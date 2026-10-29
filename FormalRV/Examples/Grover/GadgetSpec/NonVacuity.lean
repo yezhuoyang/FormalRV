@@ -158,13 +158,6 @@ theorem gN_pure_zero {dim : Nat} :
     (0 : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) * (0 : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)ᴴ
       = (0 : DensityMat dim) := by simp
 
-theorem gN_meas_pure {dim : Nat} (q : Nat) (c₁ c₂ : BaseCom dim)
-    (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
-    c_eval (Com.meas q c₁ c₂) (v * vᴴ)
-      = c_eval c₁ ((proj q dim true * v) * (proj q dim true * v)ᴴ)
-        + c_eval c₂ ((proj q dim false * v) * (proj q dim false * v)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product]
-
 -- `proj_X_swap` (`P_q(b) X_q = X_q P_q(¬b)`) lives in `Core/UComUnitary.lean`.
 
 /-- Projectors at DISTINCT wires commute — the `Matrix.mul_assoc`-free shape the cell proof uses. -/
@@ -223,12 +216,12 @@ theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
   have hB0 : proj r dim false * (proj q dim false * v) = proj q dim false * v := by
     rw [proj_pair_comm dim q r hqr, hv0]
   show c_eval (Com.meas r _ Com.cskip) (c_eval (Com.meas q _ Com.cskip) (v * vᴴ)) = _
-  rw [gN_meas_pure, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure]
+  rw [BaseCom.c_eval_meas_pure1, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure]
   show c_eval (Com.meas r _ Com.cskip)
       ((uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v))
           * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v))ᴴ
         + (proj q dim false * v) * (proj q dim false * v)ᴴ) = _
-  rw [FormalRV.Framework.BaseCom.c_eval_add, gN_meas_pure, gN_meas_pure,
+  rw [FormalRV.Framework.BaseCom.c_eval_add, BaseCom.c_eval_meas_pure1, BaseCom.c_eval_meas_pure1,
     hA1, hA0, hB1, hB0, gN_pure_zero,
     FormalRV.Framework.BaseCom.c_eval_zero, FormalRV.Framework.BaseCom.c_eval_zero,
     FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_skip]
@@ -299,7 +292,6 @@ theorem grover_N_of_k0_and_k1
 
 
 #verify_clean FormalRV.Examples.Grover.Spec.gN_pure_zero
-#verify_clean FormalRV.Examples.Grover.Spec.gN_meas_pure
 -- the two algebraic facts the migrated readout cell added
 #verify_clean FormalRV.Framework.proj_X_swap
 #verify_clean FormalRV.Examples.Grover.Spec.proj_pair_comm
