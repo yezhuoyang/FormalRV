@@ -12,8 +12,8 @@ This module discharges `SegCohD2.lkSegResidual` (`lkSegResidual_holds`) by compu
 channel `lkSegC` (`seg_run`), so `unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC` holds
 with no hypothesis, and `unaryQROMCoh_row_at_d2` follows through `CohD2.lkCoh_row_at_d2_of_lkSeg_residual`.
 One parametric `block_run` describes each measure-uncompute level of the recursion; `branch1` shows that the
-`when` body's `CZ` carries an address-dependent relative phase, which `recC5` cancels, and `posOut` is where
-the binder bound `u < 2` is used. The context `ctx2` fixes `d = 2`, `W = 2`, the wire layout and the constant
+`when` body's `CZ` carries an address-dependent relative phase, which `SegCohGeneric.recC5g` cancels,
+and `posOut` is where the binder bound `u < 2` is used. The context `ctx2` fixes `d = 2`, `W = 2`, the wire layout and the constant
 table `T = [1,1,1,1]`, at which the target is the input under `CNOT 6 4` (`outVec_is_cnot`), so the rows
 are point instances rather than generic `_correct` theorems.
 
@@ -254,29 +254,6 @@ theorem recC2 (han : an < 10) (hct : ct < 10) (had : ad < 10) (htg : tg < 10) (h
         update_eq, hg]
       simp
 
-theorem recC5 (han : an < 10) (hct : ct < 10) (had : ad < 10) (hr : r < 10)
-    (h1 : ct ≠ ad) (h2 : ct ≠ an) (h3 : ad ≠ an)
-    (hra : r ≠ an) (hrc : r ≠ ct) (hrd : r ≠ ad) :
-    SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.X r : BaseUCom 10) * SegCohGeneric.bodyMg 10 an ct ad) = uc_eval (BaseUCom.X r : BaseUCom 10) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
-  simp only [Matrix.mul_assoc]
-  rw [SegCohGeneric.bodyMg_basis 10 an ct ad han hct had h1 f, Matrix.mul_smul,
-    f_to_vec_X_uc_eval 10 r hr, Matrix.mul_smul]
-  rw [show update (update f an (!f an)) r (!(update f an (!f an)) r)
-        = update (update f r (!f r)) an (!f an) from by
-      rw [update_neq f an r (!f an) hra]
-      exact update_comm f an r (!f an) (!f r) (Ne.symm hra)]
-  rw [SegCohGeneric.bodyMg_basis 10 an ct ad han hct had h1, smul_smul]
-  rw [update_neq _ _ _ _ h2, update_neq _ _ _ _ (Ne.symm hrc),
-    update_neq _ _ _ _ h3, update_neq _ _ _ _ (Ne.symm hrd),
-    update_eq, Bool.not_not]
-  have hfin : update (update (update f r (!f r)) an (!f an)) an (f an) = update f r (!f r) := by
-    rw [update_idem]
-    have hx : (update f r (!f r)) an = f an := update_neq f r an (!f r) (Ne.symm hra)
-    rw [← hx, update_self]
-  rw [hfin, f_to_vec_X_uc_eval 10 r hr f]
-  cases hb : (f ct && f ad) <;> simp
-
 end Rec
 
 /-! ## The block run — two equal-weight branches differing by an `X` on the record -/
@@ -342,7 +319,7 @@ theorem block_run (an ct ad tg r : Nat)
           * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v)))
         = uc_eval (BaseUCom.X r : BaseUCom 10) * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v) := by
     have h := congrArg (fun M : Square 10 => M * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))
-      (recC5 (an := an) (ct := ct) (ad := ad) (r := r) han hct had hr h1 h2 h3 hra hrc hrd)
+      (SegCohGeneric.recC5g 10 an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
     simpa only [Matrix.mul_assoc] using h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
         (Com.meas r (SegCohGeneric.bodyComg 10 an ct ad) Com.cskip))
@@ -757,7 +734,6 @@ theorem unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC
 #print axioms recC2
 #print axioms recC3
 #print axioms recC4
-#print axioms recC5
 #print axioms block_run
 #print axioms X_CNOT
 #print axioms X_CCX

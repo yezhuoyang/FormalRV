@@ -3,6 +3,7 @@ import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.QParam.QParamBridge
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.Programs
+import FormalRV.Core.UnitarySem.WirePermutation
 
 /-!
 # The `Lookup.prog` lane binder
@@ -19,7 +20,8 @@ track `Lookup.prog`, so after editing it this file must change for the constants
 It also states, once for both lookup lanes (`LookupD1Run`, and `SegCohD2Run` with `SegCohGeneric`), the
 lowered `when` body `H ad ; CX ct ad ; H ad ; X an` of the record step and its matrix `X an ∘ CZ ct ad`:
 `SegCohGeneric.bodyComg`, `SegCohGeneric.blockComg`, `SegCohGeneric.bodyMg`, with
-`SegCohGeneric.bodyMg_basis` and `SegCohGeneric.bodyComg_pure`.
+`SegCohGeneric.bodyMg_basis`, `SegCohGeneric.bodyComg_pure` and the phase cancellation
+`SegCohGeneric.recC5g`.
 -/
 
 open FormalRV.QParamSpec
@@ -467,5 +469,31 @@ theorem bodyComg_pure (dim an ct ad : Nat) (x : Matrix (Fin (2 ^ dim)) (Fin 1) �
         (c_eval (Com.embedU (BaseUCom.CNOT ct ad))
           (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
   rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, hb]
+
+/-- the `when` body's `CZ` is a RELATIVE phase; this is the identity that cancels it:
+    `Bd · X_r · Bd = X_r`. -/
+theorem recC5g (dim an ct ad r : Nat) (han : an < dim) (hct : ct < dim) (had : ad < dim)
+    (hr : r < dim) (h1 : ct ≠ ad) (h2 : ct ≠ an) (h3 : ad ≠ an)
+    (hra : r ≠ an) (hrc : r ≠ ct) (hrd : r ≠ ad) :
+    bodyMg dim an ct ad * (uc_eval (BaseUCom.X r : BaseUCom dim) * bodyMg dim an ct ad)
+      = uc_eval (BaseUCom.X r : BaseUCom dim) := by
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  simp only [Matrix.mul_assoc]
+  rw [bodyMg_basis dim an ct ad han hct had h1 f, Matrix.mul_smul,
+    f_to_vec_X_uc_eval dim r hr, Matrix.mul_smul]
+  rw [show update (update f an (!f an)) r (!(update f an (!f an)) r)
+        = update (update f r (!f r)) an (!f an) from by
+      rw [update_neq f an r (!f an) hra]
+      exact update_comm f an r (!f an) (!f r) (Ne.symm hra)]
+  rw [bodyMg_basis dim an ct ad han hct had h1, smul_smul]
+  rw [update_neq _ _ _ _ h2, update_neq _ _ _ _ (Ne.symm hrc),
+    update_neq _ _ _ _ h3, update_neq _ _ _ _ (Ne.symm hrd),
+    update_eq, Bool.not_not]
+  have hfin : update (update (update f r (!f r)) an (!f an)) an (f an) = update f r (!f r) := by
+    rw [update_idem]
+    have hx : (update f r (!f r)) an = f an := update_neq f r an (!f r) (Ne.symm hra)
+    rw [← hx, update_self]
+  rw [hfin, f_to_vec_X_uc_eval dim r hr f]
+  cases hb : (f ct && f ad) <;> simp
 
 end FormalRV.Examples.Lookup.SegCohGeneric

@@ -289,31 +289,6 @@ theorem recC2 (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 :
         f_to_vec_X_uc_eval n r hr, proj_false_on_f_to_vec n r hr, update_eq, hg]
       simp
 
-/-- **THE `when` BODY'S RELATIVE PHASE CANCELS.**  `Bd · X_r · Bd = X_r`. -/
-theorem recC5 (han : an < n) (hct : ct < n) (had : ad < n) (hr : r < n)
-    (hca : ct ≠ ad) (hcn : ct ≠ an) (hdn : ad ≠ an)
-    (hra : r ≠ an) (hrc : r ≠ ct) (hrd : r ≠ ad) :
-    SegCohGeneric.bodyMg n an ct ad * (uc_eval (BaseUCom.X r : BaseUCom n) * SegCohGeneric.bodyMg n an ct ad)
-      = uc_eval (BaseUCom.X r : BaseUCom n) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
-  simp only [Matrix.mul_assoc]
-  rw [SegCohGeneric.bodyMg_basis n an ct ad han hct had hca f, Matrix.mul_smul,
-    f_to_vec_X_uc_eval n r hr, Matrix.mul_smul]
-  rw [show update (update f an (!f an)) r (!(update f an (!f an)) r)
-        = update (update f r (!f r)) an (!f an) from by
-      rw [update_neq f an r (!f an) hra]
-      exact update_comm f an r (!f an) (!f r) (Ne.symm hra)]
-  rw [SegCohGeneric.bodyMg_basis n an ct ad han hct had hca, smul_smul]
-  rw [update_neq _ _ _ _ hcn, update_neq _ _ _ _ (Ne.symm hrc),
-    update_neq _ _ _ _ hdn, update_neq _ _ _ _ (Ne.symm hrd),
-    update_eq, Bool.not_not]
-  have hfin : update (update (update f r (!f r)) an (!f an)) an (f an) = update f r (!f r) := by
-    rw [update_idem]
-    have hx : (update f r (!f r)) an = f an := update_neq f r an (!f r) (Ne.symm hra)
-    rw [← hx, update_self]
-  rw [hfin, f_to_vec_X_uc_eval n r hr f]
-  cases hb : (f ct && f ad) <;> simp
-
 end Rec
 
 /-! ## §F Density bookkeeping -/
@@ -383,7 +358,7 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
           * (SegCohGeneric.bodyMg n an ct ad * (wD n ct ad t1 t2 * v)))
         = uc_eval (BaseUCom.X r : BaseUCom n) * (wD n ct ad t1 t2 * v) := by
     have h := congrArg (fun M : Square n => M * (wD n ct ad t1 t2 * v))
-      (recC5 n an ct ad r han hct had hr hca hcn hdn hra hrc hrd)
+      (SegCohGeneric.recC5g n an ct ad r han hct had hr hca hcn hdn hra hrc hrd)
     simpa only [Matrix.mul_assoc] using h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
         (Com.meas r (SegCohGeneric.bodyComg n an ct ad) Com.cskip))
@@ -696,12 +671,13 @@ theorem lkup_flips_the_control_witness : outVecL 0 (fun _ => 1) ≠ inVecL 0 (fu
 /-! ## §M What generalising costs — measured, not guessed
 
 **THE LAYOUT HALF IS ALREADY GENERIC.**  Read the statements of §A–§H: `dataF`, `wD`, `wD_basis`,
-`vU2`, `vU2_basis`, `branch0`, `branch1`, `recC1`–`recC5` and `block_run`, with the record step
-`SegCohGeneric.bodyMg`, `SegCohGeneric.bodyMg_basis`, `SegCohGeneric.bodyComg` and
-`SegCohGeneric.blockComg` (`Proof.lean`), are universally quantified over the width `n` AND over
-the six wire indices `an, ct, ad, t1, t2, r`, with side conditions that are only `< n` and pairwise
-distinctness — exactly what `lookup`'s own `requires` supplies (`addrBase + d ≤ ancBase`,
-`ancBase + d ≤ posBase`, `posBase + posStride*W ≤ ctlW`, `ctlW < dim`, `ctlW + 2^d ≤ dim`).
+`vU2`, `vU2_basis`, `branch0`, `branch1`, `recC1`–`recC4` and `block_run`, with the record step
+`SegCohGeneric.bodyMg`, `SegCohGeneric.bodyMg_basis`, `SegCohGeneric.bodyComg`,
+`SegCohGeneric.blockComg` and `SegCohGeneric.recC5g` (`Proof.lean`), are universally quantified
+over the width `n` AND over the six wire indices `an, ct, ad, t1, t2, r`, with side conditions that
+are only `< n` and pairwise distinctness — exactly what `lookup`'s own `requires` supplies
+(`addrBase + d ≤ ancBase`, `ancBase + d ≤ posBase`, `posBase + posStride*W ≤ ctlW`, `ctlW < dim`,
+`ctlW + 2^d ≤ dim`).
 **No numeral appears before §I.**  So `addrBase, ancBase, posBase, posStride, ctlW, dim` cost
 nothing to generalise; `block_run_at_another_layout` below fires the same lemma at `dim = 12` and
 a disjoint wire assignment, so this is a checked claim and not a reading of the source.
@@ -776,7 +752,6 @@ theorem block_run_at_another_layout (v : Matrix (Fin (2 ^ 12)) (Fin 1) ℂ)
 #print axioms recC2
 #print axioms recC3
 #print axioms recC4
-#print axioms recC5
 #print axioms block_run
 #print axioms lkupCom_pin
 #print axioms lkup_run

@@ -6,8 +6,8 @@ import FormalRV.QParamSpec.Basis.FlipCovariance
 
 This module lifts the circuit half of `SegCohD2Run.unaryQROMSegCoh_row_at_d2` off the `d = 2` point. It
 restates the per-level lemmas at a generic `dim` and generic wires (`vUg_basis`, `branch0g`,
-`branch1g`, `recC1g` to `recC5g`, `block_run_g`; the record step `bodyMg_basis`, `bodyComg` and
-`blockComg` is stated in `Proof.lean`), defines the depth-`d` channel `segChan`
+`branch1g`, `recC1g` to `recC4g`, `block_run_g`; the record step `bodyMg_basis`, `bodyComg`,
+`blockComg` and `recC5g` is stated in `Proof.lean`), defines the depth-`d` channel `segChan`
 with its record band `recBand`, and proves `segChan_run` by induction on the recursion depth, generic in
 `d`, `dim`, the control wire, the record base and the layout. At `d = 2` it shows that `segChan` is the
 real lowering `lkSegC` as a channel (`segChan_c_eval_eq_lkSegC`) and reproves the row
@@ -222,31 +222,6 @@ theorem recC2g (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < di
         update_eq, hg]
       simp
 
-/-- the `when` body's `CZ` is a RELATIVE phase; this is the identity that cancels it. -/
-theorem recC5g (han : an < dim) (hct : ct < dim) (had : ad < dim) (hr : r < dim)
-    (h1 : ct ≠ ad) (h2 : ct ≠ an) (h3 : ad ≠ an)
-    (hra : r ≠ an) (hrc : r ≠ ct) (hrd : r ≠ ad) :
-    bodyMg dim an ct ad * (uc_eval (BaseUCom.X r : BaseUCom dim) * bodyMg dim an ct ad)
-      = uc_eval (BaseUCom.X r : BaseUCom dim) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
-  simp only [Matrix.mul_assoc]
-  rw [bodyMg_basis dim an ct ad han hct had h1 f, Matrix.mul_smul,
-    f_to_vec_X_uc_eval dim r hr, Matrix.mul_smul]
-  rw [show update (update f an (!f an)) r (!(update f an (!f an)) r)
-        = update (update f r (!f r)) an (!f an) from by
-      rw [update_neq f an r (!f an) hra]
-      exact update_comm f an r (!f an) (!f r) (Ne.symm hra)]
-  rw [bodyMg_basis dim an ct ad han hct had h1, smul_smul]
-  rw [update_neq _ _ _ _ h2, update_neq _ _ _ _ (Ne.symm hrc),
-    update_neq _ _ _ _ h3, update_neq _ _ _ _ (Ne.symm hrd),
-    update_eq, Bool.not_not]
-  have hfin : update (update (update f r (!f r)) an (!f an)) an (f an) = update f r (!f r) := by
-    rw [update_idem]
-    have hx : (update f r (!f r)) an = f an := update_neq f r an (!f r) (Ne.symm hra)
-    rw [← hx, update_self]
-  rw [hfin, f_to_vec_X_uc_eval dim r hr f]
-  cases hb : (f ct && f ad) <;> simp
-
 end Rec
 
 /-- **THE PER-LEVEL LEMMA, GENERIC IN `dim` AND IN ALL FIVE WIRES.** -/
@@ -315,7 +290,7 @@ theorem block_run_g (dim an ct ad tg r : Nat)
         = uc_eval (BaseUCom.X r : BaseUCom dim)
             * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v) := by
     have h := congrArg (fun M : Square dim => M * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * v))
-      (recC5g dim (an := an) (ct := ct) (ad := ad) (r := r) han hct had hr h1 h2 h3 hra hrc hrd)
+      (recC5g dim an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
     simpa only [Matrix.mul_assoc] using h
   show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
         (Com.meas r (bodyComg dim an ct ad) Com.cskip))
@@ -339,7 +314,6 @@ theorem block_run_g (dim an ct ad tg r : Nat)
 #print axioms recC2g
 #print axioms recC3g
 #print axioms recC4g
-#print axioms recC5g
 #print axioms bodyComg_pure
 #print axioms block_run_g
 
