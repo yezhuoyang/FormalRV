@@ -54,7 +54,8 @@ Cain–Xu writes nine `resource` keys (`toffoli t clifford rot meas depth width 
 - `Loops` (§15-§18): the carry tree, Draper out-of-place, Draper mod-2ⁿ in-place, the runway adders.
 - `MulSigma` (§19): `mulInPlaceConst` / `cosetPrepFromZero`, the Σ over a moving constant, including the
   `low`-wide family.
-- `Program` (§20-§21): the whole-program column `cainxu2026` and its controls.
+- `Program` (§20-§21): the whole-program column `cainxu2026` and its controls; `Program/AdmissiblePoint`,
+  the column at a point the program's parsed `requires` admits.
 - `Status` (§10): what remains and why, and the `#print axioms` block.
 
 The anti-vacuity witnesses and negative controls stay beside the column each one guards: `specCostOK` is not
