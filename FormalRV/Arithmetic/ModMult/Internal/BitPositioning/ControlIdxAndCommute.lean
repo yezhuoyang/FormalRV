@@ -231,7 +231,7 @@ theorem style_controlledModAddConst_gate_commute_update_outside_fun
 
 /-- The j-th multiplier bit lies above the shifted Cuccaro workspace
 `[q_start, q_start + 2 * bits + 1)`.  Port of
-`mult_control_idx_outside_modadd_workspace_form` (line 63). -/
+`mult_control_idx_outside_modadd_workspace_form` (above). -/
 theorem mult_control_idx_outside_modadd_workspace_form_qstart
     (bits q_start j : Nat) :
     mult_control_idx_qstart bits q_start j < q_start
@@ -242,7 +242,7 @@ theorem mult_control_idx_outside_modadd_workspace_form_qstart
 
 /-- The j-th multiplier bit is distinct from any chosen `flagPos`
 strictly below the shifted workspace.  Port of
-`mult_control_idx_ne_flag` (line 45). -/
+`mult_control_idx_ne_flag` (above). -/
 theorem mult_control_idx_ne_flag_qstart
     (bits q_start j flagPos : Nat) (h_flag_lt : flagPos < q_start) :
     mult_control_idx_qstart bits q_start j ≠ flagPos := by
@@ -251,7 +251,7 @@ theorem mult_control_idx_ne_flag_qstart
 
 /-- The j-th multiplier bit fits in a dimension that covers the
 workspace plus the multiplier register.  Port of
-`mult_control_idx_lt_sqir_dim` (line 57) generalised to a free
+`mult_control_idx_lt_sqir_dim` (above) generalised to a free
 `dim` parameter. -/
 theorem mult_control_idx_lt_dim_qstart
     (bits q_start j dim : Nat) (hj : j < bits)
@@ -261,7 +261,7 @@ theorem mult_control_idx_lt_dim_qstart
   omega
 
 /-- Distinct multiplier bits map to distinct positions.  Port of
-`mult_control_idx_injective` (line 72). -/
+`mult_control_idx_injective` (above). -/
 theorem mult_control_idx_injective_qstart
     (bits q_start j j' : Nat)
     (h : mult_control_idx_qstart bits q_start j
@@ -271,7 +271,7 @@ theorem mult_control_idx_injective_qstart
   omega
 
 /-- The multiplier bit at `mult_control_idx_qstart bits q_start j`
-is `m.testBit j`.  Port of `mult_input_control_bit` (line 103). -/
+is `m.testBit j`.  Port of `mult_input_control_bit` (above). -/
 theorem mult_input_control_bit_qstart
     (bits q_start m acc j : Nat) (hj : j < bits) :
     mult_input_F_qstart bits q_start m acc
@@ -287,16 +287,16 @@ theorem mult_input_control_bit_qstart
 /-- q_start-parametric commute helper for the controlled mod-add gate.
 
 Port of `style_controlledModAddConst_gate_commute_update_outside_fun`
-(line 276): the gate commutes with an `update` at any position outside
+(above): the gate commutes with an `update` at any position outside
 its workspace and distinct from both `controlIdx` and `flagPos`.
 
 All sub-helpers are already q_start-parametric:
 - `sqir_conditionalAddConstGate_commute_update_outside_fun`
-  (CuccaroSQIRDirtyFlag.lean:3157);
+  (`sqir_conditionalAddConstGate_commute_update_outside_fun` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean`);
 - `sqir_style_compareConst_candidate_commute_update_outside_fun` (:3132);
 - `sqir_conditionalSubConstGate_commute_update_outside_fun` (:3174);
 - `controlledCompareConst_commute_update_outside_fun` (this file:249);
-- `Gate.applyNat_CX_commute_update_outside_fun` (CuccaroSQIRDirtyFlag.lean:3039). -/
+- `Gate.applyNat_CX_commute_update_outside_fun` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroControlledModularAddCorrectness.lean`). -/
 theorem style_controlledModAddConst_gate_commute_update_outside_fun_qstart
     (bits q_start N c controlIdx flagPos updateIdx : Nat) (v : Bool) (f : Nat → Bool)
     (hupdate_out : updateIdx < q_start ∨ q_start + 2 * bits + 1 ≤ updateIdx)

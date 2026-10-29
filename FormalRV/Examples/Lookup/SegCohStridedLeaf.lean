@@ -44,7 +44,7 @@ open Matrix
 
 /-! ## §0 The strided support set
 
-`Corpus/Rail.lean:1867` already ships `strideWires a st n = (List.range n).map (a + st * ·)`
+`FormalRV/QParamSpec/Basis/Rail/BandsAndLoops.lean` already ships `strideWires a st n = (List.range n).map (a + st * ·)`
 and its two reads.  `hitFromS` is the *predicate* form of a SUFFIX of that list — "wire `w` is
 cell `m` of the strided band for some `m` in `[lo, W)` whose table bit is set" — which is exactly
 the condition the PARTIAL fold `leafMatG … n` (trips `k < n`, i.e. cells `m ≥ W - n`) flips. -/

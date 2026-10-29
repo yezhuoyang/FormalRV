@@ -131,7 +131,7 @@ def xCtrlCost : Nat → Option Cost
   | n + 2 => some (blocksCost (ctrlBlocks n (0, 1)))   -- CCX tree under `n` further controls
 
 /-- **An `H` under `n` quantum controls.**  `.H q` lowers to ONE `app1` leaf
-    (`GateLangLower.lean:76`), so `n ≥ 1` controls emit `ctrlBlocks (n−1) (1, 0)` blocks.
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so `n ≥ 1` controls emit `ctrlBlocks (n−1) (1, 0)` blocks.
     `n = 0` is the frozen `{ cliff := 1 }`.
 
     So `ctrl 0 (H 1)`, which `toBaseCom` accepts, has a cost. -/
@@ -163,7 +163,7 @@ theorem crzCost_one : crzCost 1 = { t := 2, cliff := 2 } := rfl
 /-- **An `Rz` under `n ≥ 2` quantum controls**; the argument is `n − 2`.
 
     The INNERMOST control does not go through `Com.control?` at all: `.ctrl q (.Rz t k)` has its
-    own lowering arm (`GateLangLower.lean:133`), a single `embedU` holding the 5-leaf term
+    own lowering arm (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), a single `embedU` holding the 5-leaf term
     `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — **3 `app1` + 2 `app2`**.  The remaining
     `n − 1` controls are per-leaf, so the block census is `ctrlBlocks (n−2) (3, 2)`.
 

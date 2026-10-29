@@ -83,7 +83,7 @@ theorem mult_input_F_eq_install_with_j
 
 /-- q_start-parametric: install chain does not modify positions strictly
 below `q_start + 2 * bits + 1`.  Port of
-`install_mult_bits_skip_j_at_workspace_eq` (line 456). -/
+`install_mult_bits_skip_j_at_workspace_eq` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem install_mult_bits_skip_j_at_workspace_eq_qstart
     (bits q_start m j num_bits : Nat) (f : Nat → Bool) (q : Nat)
     (hq : q < q_start + 2 * bits + 1) :
@@ -105,7 +105,7 @@ theorem install_mult_bits_skip_j_at_workspace_eq_qstart
 
 /-- q_start-parametric: install chain at multiplier position `k`
 (`k < num_bits`, `k ≠ j`) installs `m.testBit k`.  Port of
-`install_mult_bits_skip_j_at_mult_k_eq` (line 476). -/
+`install_mult_bits_skip_j_at_mult_k_eq` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem install_mult_bits_skip_j_at_mult_k_eq_qstart
     (bits q_start m j num_bits k : Nat) (f : Nat → Bool)
     (h_k_lt : k < num_bits) (h_k_ne_j : k ≠ j) :
@@ -133,7 +133,7 @@ theorem install_mult_bits_skip_j_at_mult_k_eq_qstart
 
 /-- q_start-parametric: install chain at the skipped position `j` is
 preserved from the base state.  Port of
-`install_mult_bits_skip_j_at_j_eq` (line 503). -/
+`install_mult_bits_skip_j_at_j_eq` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem install_mult_bits_skip_j_at_j_eq_qstart
     (bits q_start m j num_bits : Nat) (f : Nat → Bool) :
     install_mult_bits_skip_j_qstart bits q_start m j num_bits f
@@ -155,7 +155,7 @@ theorem install_mult_bits_skip_j_at_j_eq_qstart
       exact ih
 
 /-- q_start-parametric: install chain identity above the multiplier
-register.  Port of `install_mult_bits_skip_j_at_above_eq` (line 522). -/
+register.  Port of `install_mult_bits_skip_j_at_above_eq` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem install_mult_bits_skip_j_at_above_eq_qstart
     (bits q_start m j num_bits : Nat) (h_num_le : num_bits ≤ bits)
     (f : Nat → Bool) (q : Nat)
@@ -180,7 +180,7 @@ theorem install_mult_bits_skip_j_at_above_eq_qstart
 acc` decomposes as `install_mult_bits_skip_j_qstart` applied to
 `update (cuccaro_input_F q_start false 0 acc) (mult_control_idx_qstart
 bits q_start j) (m.testBit j)`.  Port of
-`mult_input_F_eq_install_with_j` (line 544). -/
+`mult_input_F_eq_install_with_j` (above). -/
 theorem mult_input_F_eq_install_with_j_qstart
     (bits q_start m acc j : Nat) (hj : j < bits) (hacc : acc < 2 ^ bits) :
     mult_input_F_qstart bits q_start m acc

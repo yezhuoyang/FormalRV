@@ -47,12 +47,12 @@ Owner decisions of 2026-10-10: repair approved; (a) maskBits 28, and the paper's
 
 | Element | Program (file:line) | Matches? |
 |---|---|---|
-| Loop1 tables | header `Gidney2025.prog:37-47` (`lk1` sums per-bit dlog differences); laws `main.spec.prog:46-50`; `HoareDlogTelescoping.lean:12` | **no** (unreduced product) |
+| Loop1 tables | header `Gidney2025.prog:37-47` (`lk1` sums per-bit dlog differences); laws `main.spec.prog:46-50`; `weightedWindows` in `FormalRV/Audit/Gidney2025/Semantic/Primes/HoareDlogTelescoping.lean` | **no** (unreduced product) |
 | C table | header :88 `lookup4Val` | yes |
 | Loop4 adder | `gLoop4Step.prog:4-19` (`gidneyModAddSub`, borrow CX, `conditionalAddPNC(trunc)`, X-measure, `when`: `lookupPP`+`gidneyCompare`); `gLoop4Step.spec.prog:34`, `gLoop4.spec.prog:34` ensure `% trunc` | yes |
-| Accumulator modulus | no-wrap `requires`: `main.spec.prog:5`, `gApproxModexp.spec.prog:8`, `gPrimes.spec.prog:9`, `gOnePrime.spec.prog:9,36,59`; unreduced ensures `gOnePrime.spec.prog:69`, `gPrimes.spec.prog:63`, `gApproxModexp.spec.prog:63`; `TopStart.lean:113` `eA` | **no** |
-| Point parameters | `PaperPointTables.lean:312-314`: shT = 2032, trunc = 2^33, maskBits = 26 | **no** (paper: t = 2015, trunc = N≫t) |
-| L | `Shor/Witness/RSA2048Residue/Primes.lean:144`: N^1280 ≤ L^6 | **no** (needs N^214 and Δ_N(L) < 2^-33) |
+| Accumulator modulus | no-wrap `requires`: `main.spec.prog:5`, `gApproxModexp.spec.prog:8`, `gPrimes.spec.prog:9`, `gOnePrime.spec.prog:9,36,59`; unreduced ensures `gOnePrime.spec.prog:69`, `gPrimes.spec.prog:63`, `gApproxModexp.spec.prog:63`; `FormalRV/Audit/Gidney2025/Semantic/Composition/TopStart.lean` `eA` | **no** |
+| Point parameters | `pv_shT`, `pv_trunc`, `pv_maskBits` in `FormalRV/Audit/Gidney2025/Semantic/Validation/PaperPointTables.lean`: shT = 2032, trunc = 2^33, maskBits = 26 | **no** (paper: t = 2015, trunc = N≫t) |
+| L | `prod_bound` in `FormalRV/Shor/Witness/RSA2048Residue/Primes.lean`: N^1280 ≤ L^6 | **no** (needs N^214 and Δ_N(L) < 2^-33) |
 | Prime condition | `Multipliers.lean:57`, per-bit only | **no** |
 
 `check_item2` transcribed the header defines literally (`lk1` … `approxResidue`) and added the repaired `lookup1`. Toy instance: N = 1050589, m = 12, w1 = 3, |P| = 9, log_N L = 4.30, f = 14.
@@ -138,7 +138,7 @@ noncomputable def maskedIdealMass (u) : ℝ := ∑ e < tModN u, ∑ j k, [EHGood
 def Assumption2 (u) : Prop := (1 - (2:ℝ) ^ u "maskBits" / tModN u) * idealMass u ≤ maskedIdealMass u
 ```
 
-`idealMass` (`TopRow3.lean:44`, Σ ehProb) is kept. No program object appears in the assumption.
+`idealMass` (`FormalRV/Audit/Gidney2025/Semantic/Composition/TopRow3.lean`, Σ ehProb) is kept. No program object appears in the assumption.
 
 **(c) Theorems.** δ := A·(1 + (T+1)/2^f) + 1, with A = |P|·W4.
 

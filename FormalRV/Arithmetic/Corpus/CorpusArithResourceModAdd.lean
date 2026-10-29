@@ -133,7 +133,7 @@ theorem maCopyFlag_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk :
 /-! ## §2 `maRegSwap` — a constant-cell loop, parametric in `n`
 
 `cost_call_forRange_const` is the whole proof: the `call → forRange → cell` descent is the
-rail's (`Grover.lean:2005`), the cell is three `CX`s and discharges with `fun k => rfl`. -/
+rail's (`popcN_succ` in `FormalRV/QParamSpec/Basis/CostAlgebra.lean`), the cell is three `CX`s and discharges with `fun k => rfl`. -/
 
 qparmspec_def maRegSwapR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maRegSwap"

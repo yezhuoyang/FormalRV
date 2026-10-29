@@ -223,7 +223,7 @@ and `cuccaro_read_val_eq_implies_bits_match` (`OneStep.lean`). -/
 
 /-- q_start-parametric: step gate's output at target/b-register
 position `q_start + 2 * i + 1` decodes the i-th bit of the advanced
-accumulator.  Port of `modmult_step_target_bit` (line 2063). -/
+accumulator.  Port of `modmult_step_target_bit` (above). -/
 theorem modmult_step_target_bit_qstart
     (bits q_start N a j flagPos m acc i : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -248,7 +248,7 @@ theorem modmult_step_target_bit_qstart
 
 /-- q_start-parametric: step gate's output at read/a-register
 position `q_start + 2 * i + 2` is `false`.  Port of
-`modmult_step_read_bit` (line 2161). -/
+`modmult_step_read_bit` (above). -/
 theorem modmult_step_read_bit_qstart
     (bits q_start N a j flagPos m acc i : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -267,7 +267,7 @@ theorem modmult_step_read_bit_qstart
 
 /-- q_start-parametric: step gate preserves every multiplier control
 bit `k < bits` as `m.testBit k`.  Port of
-`modmult_step_preserves_all_control_bits` (line 1717). -/
+`modmult_step_preserves_all_control_bits` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/OneStep.lean`). -/
 theorem modmult_step_preserves_all_control_bits_qstart
     (bits q_start N a m acc j k flagPos : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)

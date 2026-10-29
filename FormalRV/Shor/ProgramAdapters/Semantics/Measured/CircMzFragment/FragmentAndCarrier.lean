@@ -43,7 +43,7 @@ its channel, for a body that is UNIVERSALLY QUANTIFIED —
     c_eval C (pureOf dim f) = pureOf dim (if f (off + c) then f' else f)
 
 The obstruction was entirely on the TARGET side.  `EGate` is `base : Gate | mz : Nat | seq`
-(`MeasUncompute.lean:42`): no conditional constructor, so no fixed `E : EGate` satisfies
+(`EGate` in `FormalRV/Shor/MeasUncompute.lean`): no conditional constructor, so no fixed `E : EGate` satisfies
 `EGate.applyNat E f = if f j then … else f` for every `f`.  Any `Circ → EGate` translation must
 erase the `cif`, which is sound only when both branches fix the state — i.e. only for a phase body.
 
@@ -716,7 +716,7 @@ theorem avoids_is_a_real_condition :
 /-! ### §7c. The carrier — a function, because `EGate` cannot express the conditional
 
 `CircEGateBridge.toEGate` lands in `EGate = base : Gate | mz : Nat | seq`
-(`MeasUncompute.lean:42`).  That type has **no conditional constructor**, and the frozen program has
+(`EGate` in `FormalRV/Shor/MeasUncompute.lean`).  That type has **no conditional constructor**, and the frozen program has
 one: `gLoop4Step` (`Gidney2025Direct.lean:984`) and `gUnloop3Step` (`:1035`) each carry a top-level
 `Circ.cif <slot> (lookupPP ⨾ embed _ gidneyCompare ⨾ mxDescending)` whose body MOVES AMPLITUDE.  No
 fixed `E : EGate` satisfies `EGate.applyNat E f = if f j then … else f` for every `f`, so NO

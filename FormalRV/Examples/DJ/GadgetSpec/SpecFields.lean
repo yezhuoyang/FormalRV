@@ -1,7 +1,7 @@
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Programs
 -- REUSE, NOT REBUILD: `circDepth` is the repo's own ASAP depth model, whose docstring
--- (`ExH_QFT.lean:938-946`) says in as many words that it is "the merge the depth clause of `R`
+-- (`FormalRV/QParam/ExH_QFT.lean`) says in as many words that it is "the merge the depth clause of `R`
 -- requires".  Verified green at HEAD before importing.
 import FormalRV.QParam.ExH_QFT
 -- REUSE: `outcomeProb` is the repo's Born read-off over `c_eval` output, and `pureOf` is its
@@ -51,10 +51,10 @@ open Matrix
 `djProg` is an `abbrev` of `FormalRV.QParamSpec.Programs.dj`, NOT a copy.  One program, one place
 (`SPEC_NORM.md` rule 4); `djSpec_prog` (§8) pins the identity by `rfl`. -/
 
-/-- **THE CIRCUIT.**  `FormalRV/QParamSpec/Programs.lean:35`. -/
+/-- **THE CIRCUIT.**  `dj` in `FormalRV/QParamSpec/Programs.lean`. -/
 abbrev djProg : Circ := FormalRV.QParamSpec.Programs.dj
 
-/-- **WHERE ITS ONE `call` RESOLVES.**  `djOracle` is `FormalRV/QParamSpec/Oracles.lean:71`. -/
+/-- **WHERE ITS ONE `call` RESOLVES.**  `djOracle` is an entry of `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`. -/
 abbrev djGenv : GadgetEnv := FormalRV.QParamSpec.Oracles.exerciseGadgets
 
 /-- The input-band width, read out of the environment exactly as the program reads it. -/
@@ -78,14 +78,14 @@ def djRec (env : VarEnv) : Nat := (GExpr.var "rec").eval env []
 def djRecBase (env : VarEnv) : Nat := djRec env + djN env
 
 /-- Elaboration fuel.  A CONSTANT, and that is a claim: `Circ.instantiate` unrolls a loop at ONE
-    fuel level (`GateLang.lean:1261`, the `foldl` passes `fuel` unchanged into the body), so the
+    fuel level (`Circ.runOnC` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`, the `foldl` passes `fuel` unchanged into the body), so the
     fuel this program needs is bounded by its AST depth and does NOT grow with `n`.  `64` is the
     same figure `FormalRV/QParamSpec/DJ.lean:32` already uses; the `lowers` obligation is what checks it. -/
 def djFuel : VarEnv → Nat := fun _ => 64
 
 /-! ## §1. The promise is a theorem, not a hypothesis
 
-`djOracle` is DEFINED (`FormalRV/QParamSpec/Oracles.lean:71`): one `CX i n` for each `i < n` with bit `i` of
+`djOracle` is DEFINED (an entry of `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`): one `CX i n` for each `i < n` with bit `i` of
 `a` set.  So the function it realises is the 𝔽₂-linear functional `f_a(x) = ⟨a, x⟩ mod 2`, and the
 Deutsch–Jozsa promise — *constant or balanced* — is a fact about a NUMBER.
 
@@ -299,9 +299,9 @@ theorem dj_W_eq (dim : Nat) (env : VarEnv) :
 
 /-! ## §3. The one definition this lane adds — and it is a merge, not a rail
 
-`FormalRV/QParamSpec/Norm.lean:296` records the residual: *"`S` for a measured program has no helper
-yet … `FormalRV/QParam/` ships no probability read-off"*.  That is half right.  `FormalRV/Shor/
-ProgramAdapters/Semantics/Measured/CircBornRail.lean:49` DOES ship one —
+`FormalRV/QParamSpec/Norm.lean` records the residual: *"`S` for a measured program has no helper
+yet … `FormalRV/QParam/` ships no probability read-off"*.  That is half right.
+`outcomeProb` in `FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircBornRail.lean` DOES ship one —
 
     `outcomeProb dim ρ n b = (Tr (P_b ρ P_bᴴ)).re`
 
@@ -407,11 +407,11 @@ structural.
 
 AND `R` DOES NOT GO THROUGH `elabAt`.  `Circ.instantiate` unrolls every loop at the environment,
 so an R-claim routed through it is a measurement at one size.  The entry point is `Circ.pevalAt`,
-which inlines the `call` and leaves the loops symbolic (`GateLang.lean:507`). -/
+which inlines the `call` and leaves the loops symbolic (`Circ.toGate` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`). -/
 
 /-- Compile-time-known parameters for costing.  EMPTY, and it must stay that way: the oracle's
     `ite (testBit a i)` reads the LOOP BINDER `i`, which `Circ.peval1` never adds to `known`
-    (`GateLang.lean:483`), so the branch stays symbolic as a `CostExpr.iteE` no matter what is put
+    (`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the branch stays symbolic as a `CostExpr.iteE` no matter what is put
     here.  Putting `n` here would be worse than useless — it would fix the size. -/
 def dj_rknown : VarEnv := []
 
@@ -472,7 +472,7 @@ def dj_R_count (ce : CostExpr) : Prop :=
     §R `#guard` at twelve parameter points and proved at abstract `n`, `a`, `rec` by `dj_depth_eq`.
 
     **AND THE `∃ sups` CLAUSE IS NOT DECORATION.**  `Layering.supportsOf` is `(opSupports …).getD
-    []` (`Layering.lean:135`), so an un-inlined `call` makes `circDepth` report `0` — a depth claim
+    []` (`supportsOf` in `FormalRV/Shor/Program/Layering.lean`), so an un-inlined `call` makes `circDepth` report `0` — a depth claim
     about a program that was never analysed.  `§9` compiles that fact.  `dj_rfuel` is what
     discharges the clause, and stating it here is what stops the depth line being vacuous.
 
@@ -747,9 +747,9 @@ def djEnvZero : VarEnv := [("n", 0), ("a", 1), ("rec", 4)]
 
 /-- **FINDING 1 — `GadgetSpec.loopsLive` IS VACUOUS AS THE RECORD STATES IT.**
 
-    `Norm.lean:154` applies `loopsRun` to `elabAt genv aenv (fuel env) env prog`.  But `elabAt` IS
-    `Circ.instantiate` (`Elab.lean:95`), which UNROLLS every `forRange` into a `.seq` chain
-    (`GateLang.lean:1261`).  The elaborated term therefore contains no loop constructor at all, and
+    `FormalRV/QParamSpec/Norm.lean` applies `loopsRun` to `elabAt genv aenv (fuel env) env prog`.  But `elabAt` IS
+    `Circ.instantiate` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`), which UNROLLS every `forRange` into a `.seq` chain
+    (`Circ.runOnC` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`).  The elaborated term therefore contains no loop constructor at all, and
     `loopsRun`'s catch-all arm returns `true` — at every environment, for every program, including
     the zero-trip ones the field exists to exclude.
 
@@ -772,10 +772,10 @@ theorem djEnvZero_is_a_real_degeneracy :
 
 /-- **FINDING 2 — THE SHIPPED DEPTH MODEL REPORTS `0` ON AN UN-INLINED PROGRAM.**
 
-    `Layering.supportsOf` ends in `.getD []` (`Layering.lean:135-136`), and `opSupports` is `none`
+    `Layering.supportsOf` ends in `.getD []` (`FormalRV/Shor/Program/Layering.lean`), and `opSupports` is `none`
     on a `.call`.  So `circDepth` of any program with an unresolved call is `0` — a depth claim
     that passes for a circuit nobody analysed.  This is the same `.getD` failure mode the repo
-    already removed once, from `Circ.toBaseCom!` (`GateLangLower.lean:174`).
+    already removed once, from `Circ.toBaseCom!` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).
 
     `dj_R_depth`'s `∃ sups` clause is what closes it here. -/
 theorem circDepth_is_vacuous_on_an_uninlined_call :
@@ -844,7 +844,7 @@ private def envAt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 -- `N` false at: the elaborated term is in `toBaseCom`'s DOMAIN at `djEnvOverflow`, so
 -- `dj_N_false_at`'s `∀ C, … = some C → …` is not vacuous-by-`none`.
 -- `Circ.toBaseCom` is `noncomputable` (its `Rz` arm carries `Real.pi`), so it cannot be
--- `#guard`ed directly; `Circ.comReady` (`GateLangLower.lean:49`) is the computable domain test and
+-- `#guard`ed directly; `Circ.comReady` (`FormalRV/Shor/Program/GateLangLower.lean`) is the computable domain test and
 -- is exact for this program, which contains no quantum `ctrl` — the one case `comReady` admits and
 -- `toBaseCom` can still refuse.
 #guard rep "N: djEnvOverflow is in toBaseCom's domain" (djElab djEnvOverflow).comReady

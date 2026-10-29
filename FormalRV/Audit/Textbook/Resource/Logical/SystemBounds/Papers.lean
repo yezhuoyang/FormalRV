@@ -64,7 +64,7 @@ set_option maxRecDepth 100000
 Field projections of `Cost.add` / `Cost.scale` as `rfl` lemmas, and two fold lemmas.  Both fold
 lemmas exist in `IqftLadder.lean` but are `private` there, so they are re-proved (not re-derived
 differently) here; the proofs are the same three lines.  `Cost.add` and `crzCost` are never in
-one `simp` set — a measured non-terminating loop (`IqftLadder.lean:120-124`). -/
+one `simp` set — a measured non-terminating loop (`FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/IqftLadder.lean`). -/
 
 private theorem costEqF {a b : Cost} (ht : a.t = b.t) (hto : a.toff = b.toff)
     (hc : a.cliff = b.cliff) (hr : a.rot = b.rot) (hm : a.meas = b.meas) : a = b := by
@@ -144,7 +144,7 @@ theorem rsaPoint_N_gt_one : 1 < rsaPoint.N := by
 
 /-- **[R1 · CTRL-4] THE PAPERS' POINT IS LEGAL** — it satisfies, conjunct for conjunct, the ℕ
     consequent `RequiresDecode.shCons_decode` reads back from the artifact's own `requires`
-    (`ShorPt.legalAt`, `Parse.lean:166`, tied to the parse by `legalAt_of_holds`).
+    (`ShorPt.legalAt`, `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean`, tied to the parse by `legalAt_of_holds`).
 
     The witness for the inverse is `2^2046 + 1`, so this is an inhabitant and not a vacuous
     `N = 0` point: `a * ainv = 2^2047 + 2 = N + 1 ≡ 1 (mod N)` and `a % N = 2 ≠ 1`. -/
@@ -390,7 +390,7 @@ theorem evalFloorR_substND (old new : CostExpr)
 
 /-! ## §3.  The rows node and its closed form are equal at every environment
 
-This is where `iqft_ladder` (`∀ m`, by induction, `IqftLadder.lean:294`) enters.  The two
+This is where `iqft_ladder` (`∀ m`, by induction, `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/IqftLadder.lean`) enters.  The two
 evaluators are treated separately because they are two definitions; the fold work is identical
 and neither proof looks at a single parameter value. -/
 

@@ -41,7 +41,7 @@ open FormalRV.Shor.Program.GateLang
 
 /-! ## §1 The missing rung — a Clifford that meets the frontier carries it
 
-`stepSched_ripple_cliff` (DepthOne.lean:438) proves a Clifford cannot HURT: it keeps `T` and keeps
+`stepSched_ripple_cliff` (`FormalRV/QParam/DepthOne.lean`) proves a Clifford cannot HURT: it keeps `T` and keeps
 the frontier `p`.  What it cannot say is that a Clifford sharing an in-range wire with the frontier
 BECOMES the frontier.  That is the whole content of the Lookup schedule, and it is this rung. -/
 

@@ -14,7 +14,7 @@ application per constructor.
 
 ### 1.1 The frozen top level
 
-`FormalRV/Shor/Program/ShorFull.lean:33`, verbatim as a term, `m`/`bits`/`N`/`a`/`ainv` symbolic:
+`shorProgram` in `FormalRV/Shor/Program/ShorFull.lean`, verbatim as a term, `m`/`bits`/`N`/`a`/`ainv` symbolic:
 
 ```
 npar_H(m)
@@ -92,7 +92,7 @@ All 79 leaves are `X` / `CX` / `CCX`. **The entire residual is 1 `ctrl` + 3 `pri
 
 | pass | what it removes | Lean |
 |---|---|---|
-| `Circ.expand genv fuel` | `call` | `GateLang.lean:434` (pre-existing) |
+| `Circ.expand genv fuel` | `call` | `FormalRV/QParam/GateLang/CircAndGadgets.lean` (pre-existing) |
 | `Circ.pushEmbed` | `embed` (offsets pushed to leaves) | removed from the tree (formerly `Descent/PushEmbed.lean`) |
 | `Circ.elimCtrl` | `ctrl` (ancilla-mediated) | `Descent/CtrlElim.lean` |
 | prim expansion | `prim` | `Descent/Prims.lean` |
@@ -148,7 +148,7 @@ compiles to rotation sequence `rs`.* `⟦e⟧` is `GExpr.eval`.
 so the soundness statement is *false* there and no rule can be written. Tier 0's `elimCtrl`
 discharges `ctrl` before Tier 1 ever sees it.
 
-**Non-Clifford reduction happens in exactly one place** — `gateRots` (`GateBridge.lean:52`):
+**Non-Clifford reduction happens in exactly one place** — `gateRots` (`FormalRV/PauliRotation/Compiler/GateBridge.lean`):
 
 ```
 X q       ↦  [ (+π/2, X[q]) ]                                        Pauli
@@ -185,8 +185,8 @@ Threading an ancilla counter `a` and an outcome-slot counter `s`. `P` is the rot
   r::rs ⇝⟨a,s⟩ P₀ ++ P₁
 ```
 
-Semantics of these five rules: `lowerFlat_denote` (`Induction.lean:330`) — matrix-exact on **every**
-measurement branch. Composition of PPM programs: `progDenote_append'` (`Induction.lean:133`).
+Semantics of these five rules: `lowerFlat_denote` (`FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean`) — matrix-exact on **every**
+measurement branch. Composition of PPM programs: `progDenote_append'` (`FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean`).
 Threading algebra: `lowerFlat_append` (new, `PPMCompile.lean`).
 
 `MeasIf` (`PPMStmt.measureSel`) is the *only* adaptive primitive, and exists solely because the π/8
@@ -235,10 +235,10 @@ Four distinct claims. Two are proved, two are not — and they are routinely con
 
 | # | claim | status |
 |---|---|---|
-| **A** | the emitted PPM program realises the **banded** circuit's closed form, on every measurement branch, matrix-exactly | **PROVED** — `lowerShorQPE_denote` (`GadgetLowering.lean:203`), composing `lowerFlat_denote` + `shorQPE_rots_denote` |
+| **A** | the emitted PPM program realises the **banded** circuit's closed form, on every measurement branch, matrix-exactly | **PROVED** — `lowerShorQPE_denote` (`FormalRV/PauliRotation/Compiler/ToPPM/GadgetLowering.lean`), composing `lowerFlat_denote` + `shorQPE_rots_denote` |
 | **B** | the per-rotation drop error is `‖R_z(θ) − I‖ = ‖e^{iθ}−1‖ ≤ |θ|`, and the dropped tail sums to `≤ 2π/2^c` | **PROVED, derived, no axiom** — `dropRotationError_le`, `aqft_ladder_error_budget` |
 | **C** | therefore `‖compiled circuit − exact QFT circuit‖ ≤ 2π/2^c` | **NOT PROVED.** `ApproxQFT.lean` contains exactly five theorems, all about scalars and 2×2 matrices. The lift from per-rotation error to **circuit-level operator norm** (subadditivity over the composition) is absent. |
-| **D** | the rotation-IR object `iqftMat n k` is the exact `IQFT_matrix` / `uc_eval (QFTinv …)` up to that error | **DOES NOT EXIST.** `QFTLadder.lean`'s own header calls this "the layer's known open item"; `ShorEndToEnd.lean:29` calls the bridge "unstarted". |
+| **D** | the rotation-IR object `iqftMat n k` is the exact `IQFT_matrix` / `uc_eval (QFTinv …)` up to that error | **DOES NOT EXIST.** `QFTLadder.lean`'s own header calls this "the layer's known open item"; `FormalRV/PauliRotation/Correctness/ShorEndToEnd.lean` calls the bridge "unstarted". |
 
 So the precise guarantee today is: **the PPM program is a provably faithful realisation of the
 banded circuit, and the error model of the banding is derived rather than assumed — but the
@@ -247,8 +247,8 @@ are not yet theorems.**
 
 Consequently the chain does **not** currently reach the success-probability bound
 `≥ κ/(log₂ N)⁴`. That would need (C), (D), and additionally the endianness bridge — `uc_eval` uses
-`funbool_to_nat`, documented MSB-first (`QuantumLib.lean:27`), while `applyMat` indexes by
-`Nat.testBit`, LSB-first (`BasisAction.lean:232`), so the two differ by a bit-reversal conjugation.
+`funbool_to_nat`, documented MSB-first (`FormalRV/Core/QuantumLib.lean`), while `applyMat` indexes by
+`Nat.testBit`, LSB-first (`applyMat` in `FormalRV/PauliRotation/Semantics/BasisAction.lean`), so the two differ by a bit-reversal conjugation.
 
 **(C) is the smallest and most valuable next theorem.** It is a genuine gap, not a limitation of
 the approach: the ingredients are proved and what is missing is the composition step.

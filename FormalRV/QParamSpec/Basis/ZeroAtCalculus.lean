@@ -52,7 +52,7 @@ theorem zeroAt_conj_range :
     rw [hc, Matrix.mul_assoc U (proj q d false) ρ, h]
   exact k1.symm.trans k2
 
-/-- SKIP — the fold seed of EVERY lowered `forRange` (`GateLangLower.lean:166`) and the false
+/-- SKIP — the fold seed of EVERY lowered `forRange` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`) and the false
     branch of every lowered `.cif` (`:86`).  Omitted from the submission; without it the
     calculus cannot traverse one loop. -/
 theorem zeroAt_cskip :

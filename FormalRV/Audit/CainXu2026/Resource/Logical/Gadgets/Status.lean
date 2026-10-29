@@ -1,4 +1,5 @@
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program
+import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program.AdmissiblePoint
 
 /-!
 # Cain–Xu resource lane: column ledger and axiom report
@@ -55,27 +56,28 @@ artifact's own five-key `resource` block reads to it.  THREE THINGS MUST BE READ
    is therefore discharged on the spec side and only on the spec side;
    `cxTopCost_sees_the_table` shows the Clifford column really does move with the data (`361` at
    `T ≡ 0`, `369` at `T ≡ 1`).
-3. **The point is not admissible; §21k welds the column at an admissible point.**
-   `cainxu2026_point_violates_its_own_requires` proves three conjuncts FALSE there; §21j finds
-   **two more** (`1 < ehFactorLow(ehD, N)`, which forces `N` to be an odd COMPOSITE, and
-   `cxLayout`'s `addrZone + numWinMul·zoneStride ≤ accBase`, which reads `208 ≤ 100`).  At the
-   first ADMISSIBLE point — `bits=4, N=Ninv=9, gSep=pieceLen=4, wExp=1, wMul=2, numMults=3,
-   numWinMul=2, nA=3` — the whole program prices by `rfl`; making a point admissible does not
-   need `wMul ≥ 5` or a `2^6`-address QROM.  A one-parameter sweep checks the line against the
-   circuit on two orthogonal axes — the readout ladder on the `nA` axis and the lookup-addition
-   chain on the `wMul` axis — and §21h's point (`nA = 1`, `wMul = 1`) exercises neither.
+3. **The point is not admissible; `Program/AdmissiblePoint.lean` welds the column at an
+   admissible point.**  `cainxu2026_point_violates_its_own_requires` proves three conjuncts FALSE
+   there, and §21j lists more of the parsed `requires` that fails (no `g`, `nA < 5`, `N = 3`
+   prime, `cxLayout`'s `208 ≤ 100`, among others).  The parsed `requires` (`N = p·q` with distinct
+   primes, the period guard, the padding clauses) has its smallest points at `bits = 15`.  At
+   `bits = 15, N = 111 = 3·37, g = 2, wExp = wMul = 2, numMults = 3, numWinMul = 8, nA = 5,
+   ehL = 1`, with the lookup and phase tables the `requires` prescribes,
+   `cainxu2026_admissible_point_satisfies_its_requires` proves the parsed `requires`, and the
+   whole program prices to `{ t := 50072, toff := 7152, cliff := 20260, rot := 12, meas := 1189 }`,
+   which the line reads too; `cainxu2026_column_is_satisfiable` states the `requires` and the
+   welded column at one context.  One-parameter perturbations of that point check the line against
+   the circuit on two axes — the readout ladder (`nA : 5 → 1`) and the lookup-addition chain
+   (`wMul : 2 → 1`) — and §21h's point (`nA = 1`, `wMul = 1`) exercises neither.
 
    `CainXu2026.prog` prices both as the circuit does.  The readout ladder is charged `2` per trip
-   (what `crzCost` charges), with the `d = 1` site billed under `t` only; the chain charges
+   (what `crzCost` charges), with the `d = 1` site billed under `t` only
+   (`cainxu2026_ladder_trip_lengths_at_the_admissible_point`); the chain charges
    `crzCost 0 = { cliff := 3 }` per CZ in `cliffPPRelease` and in `cliffUnlookup`'s `czUnlookup`
-   term.  That term is invisible at `Tbar ≡ 0` and is exercised on purpose
-   (`cliffUnlookup_charges_three_per_CZ`); the grid is table-free and the term is charged at
-   every point.  The column HOLDS on all five keys at the admissible point, and §21k ships
-   `cainxu2026_column_is_satisfiable` — the anti-vacuity certificate, with every
-   `requires` conjunct evaluated numerically and a NONZERO cost including `rot = 2`.
+   term (`cliffUnlookup_charges_three_per_CZ`), and the grid is table-free, so the term is charged
+   at every point.
    ⇒ **the whole-program row is REACHED and CLOSED AT AN ADMISSIBLE POINT**; the residue is
    exactly §20's fourteen symbolic pricing lemmas.
-   `ladderLen`'s `//`-valued trip count is not the hazard — see `ladderLen_was_never_the_hazard`.
 
 Three shapes these columns introduce:
 * §11 `cxExpMeasure` — a MEASURING cell (`measure ⨾ cif (CX ⨾ X)`), and the first context bound to
@@ -350,31 +352,26 @@ UNPROVED: `specCostOK` reads them as `True`.  `depth` has a checker (`specLayeri
 #print axioms cainxu2026_point_violates_its_own_requires
 #print axioms cainxu2026_point_subcounts
 
--- §21j — the admissible point and the two parameter axes
+-- §21j — why `cxProgEnv` cannot be made admissible
+#print axioms three_has_no_nontrivial_factor_pair
+
+-- `Program/AdmissiblePoint.lean` — the column at an admissible point and the two parameter axes
 #print axioms evalF_max_sub_one
+#print axioms cxAdm_req
+#print axioms cainxu2026_admissible_point_satisfies_its_requires
+#print axioms cainxu2026_admissible_point_subcounts
 #print axioms cainxu2026_prices_at_the_admissible_point
 #print axioms cxTopCost_at_the_admissible_point
 #print axioms cainxu2026_line_and_circuit_agree_at_the_admissible_point
-#print axioms cainxu2026_the_deltas_the_fix_closed
+#print axioms cainxu2026_column_is_satisfiable
+#print axioms cainxu2026_admissible_cost_is_nonzero
 #print axioms cainxu2026_prices_at_nA_one
-#print axioms cainxu2026_prices_at_nA_three
 #print axioms cainxu2026_ladder_columns_agree_on_the_nA_axis
-#print axioms ladderLen_was_never_the_hazard
+#print axioms cainxu2026_ladder_trip_lengths_at_the_admissible_point
 #print axioms cainxu2026_prices_at_wMul_one
-#print axioms cainxu2026_prices_at_wMul_two
 #print axioms cainxu2026_chain_column_agrees_on_the_wMul_axis
 #print axioms cliffPPRelease_costs_five_per_release_trip
 #print axioms cliffUnlookup_charges_three_per_CZ
-#print axioms cainxu2026_the_two_gaps_added
-#print axioms three_has_no_nontrivial_factor_pair
-#print axioms nine_has_a_nontrivial_factor_pair
-
--- §21k — the anti-vacuity witness at the admissible point
-#print axioms ehDiscriminant_at_the_admissible_point
-#print axioms cainxu2026_admissible_point_satisfies_its_requires
-#print axioms cainxu2026_admissible_point_subcounts
-#print axioms cainxu2026_column_is_satisfiable
-#print axioms cainxu2026_admissible_cost_is_nonzero
 
 -- §19a′–§19g — the `low`-wide family and the coset preparation
 #print axioms mulAccConstLow_defines

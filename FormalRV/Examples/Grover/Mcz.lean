@@ -437,7 +437,7 @@ theorem c_eval_embedU_pureOf_phase {dim : Nat} (u : BaseUCom dim) (f : Nat → B
 
 /-- THE KICK'S BASIS ACTION: an EXPLICIT diagonal scalar, at abstract `cq`, `ct`, `λ`, `dim`.
     This five-gate term is EXACTLY what `Circ.toBaseCom`'s controlled-phase arm emits
-    (GateLangLower.lean:105-114); `Circ.Z q = .Rz q (.lit 0)` (GateLang.lean:428), so `mcz`'s
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`); `Circ.Z q = .Rz q (.lit 0)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so `mcz`'s
     `Circ.ctrl _ (Circ.Z _)` hits that arm with `lam = -(π / 2^0) = -π`. -/
 theorem kick_scalar (dim cq ct : Nat) (hcq : cq < dim) (hct : ct < dim) (hne : cq ≠ ct)
     (lam : ℝ) (f : Nat → Bool) :

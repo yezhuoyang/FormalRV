@@ -52,7 +52,7 @@ open Matrix
 
 /-! ## §1. The program, its environments, and its fuel — the `GadgetSpec` data fields -/
 
-/-- **THE CIRCUIT.**  Not a copy: the canonical term of `FormalRV/QParamSpec/Programs.lean:81`. -/
+/-- **THE CIRCUIT.**  Not a copy: the canonical term of `lookup` in `FormalRV/QParamSpec/Programs.lean`. -/
 def lookupProg : Circ := FormalRV.QParamSpec.Programs.lookup
 
 /-- Where its `call`s resolve.  Closure: `unaryQROM → unaryQROMSeg` (self-recursive), both in the
@@ -302,7 +302,7 @@ def xorWord (posBase posStride W x : Nat) (f : Nat → Bool) : Nat → Bool :=
 /-- Write address `k` into the contiguous band `[addrBase, addrBase + d)`, LITTLE-ENDIAN: wire
 `addrBase + i` carries bit `i`.  The endianness is not a convention here — it is forced: the
 recursion splits on `addrBase + (d−1)` and adds `2^(d−1)` to the covered constant
-(`GidneyPrograms.lean:296-303`). -/
+(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`). -/
 def writeAddr (addrBase d k : Nat) (f : Nat → Bool) : Nat → Bool :=
   fun w => if addrBase ≤ w ∧ w < addrBase + d then k.testBit (w - addrBase) else f w
 
@@ -354,7 +354,7 @@ def cleanInput (d ancBase ctrl : Nat) (f : Nat → Bool) : Prop :=
     ∧ (∀ j, j < 2 ^ d - 1 → f (ctrl + 1 + j) = false)
 
 /-- The state is supported in the `b`-eigenspace of wire `q`: `P ρ Pᴴ = ρ`.  The `outcomeProb`
-shape (`CircBornRail.lean:49`), so `A` and the Born read-off speak the same projector. -/
+shape (`outcomeProb` in `FormalRV/Shor/ProgramAdapters/Semantics/Measured/CircBornRail.lean`), so `A` and the Born read-off speak the same projector. -/
 def SupportedAt (dim q : Nat) (b : Bool) (ρ : DensityMat dim) : Prop :=
   proj q dim b * ρ * (proj q dim b)ᴴ = ρ
 

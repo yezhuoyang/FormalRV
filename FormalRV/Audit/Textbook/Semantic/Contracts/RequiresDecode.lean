@@ -504,7 +504,7 @@ theorem sh_ofPost_lookup : shDefs.find? (fun p => p.1 == "ofPost") = some ("ofPo
 
 /-! ### §10a  The value chain — each `define` as a ℕ value, over the parsed body
 
-Shape copied from `sh_revBits_value` (`Proof.lean:4389`): `evalF_app_any` to unfold the parsed
+Shape copied from `sh_revBits_value` (`FormalRV/Audit/Textbook/Semantic/Composition/Proof/SwapRows.lean`): `evalF_app_any` to unfold the parsed
 body at the pinned `_lookup`, then the `valN_*` eliminators to descend.  `modexpF` first — it is
 the only one of the five with no recursion. -/
 
@@ -995,7 +995,7 @@ theorem shor_blockCtx_recBase (de : DefEnv) (F : Nat) (dim m bits N aa ainv rec 
     simp [Ctx.lookupVar, shorEnv]
   simp only [SExpr.evalF, hrec, hm]
   -- §3  the ONE boundary, ℂ → ℤ → ℕ.  `Nat.cast`, deliberately: `toI_natCast`
-  --     (QParamExpr.lean:118) is stated at `((n : ℕ) : ℂ)` and an `OfNat` literal would not match.
+  --     (`toI_natCast` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`) is stated at `((n : ℕ) : ℂ)` and an `OfNat` literal would not match.
   rw [show ((rec : Nat) : ℂ) + ((m : Nat) : ℂ) = (((rec + m : Nat)) : ℂ) by push_cast; ring]
   simp only [toN, toI_natCast, Int.toNat_natCast]
 

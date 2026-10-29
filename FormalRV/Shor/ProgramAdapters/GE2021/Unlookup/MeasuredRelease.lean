@@ -187,7 +187,7 @@ theorem measStep_at_the_alias_never_corrects
 merely `c_equiv` to an `embedU`, and §3b performs that collapse. -/
 
 /-- The CZ correction as the corrected reader writes it — the framework's own definition of `CZ`
-(`Core/QuantumGate.lean:171`), spelled in `Circ`. -/
+(`CZ` in `FormalRV/Core/QuantumGate.lean`), spelled in `Circ`. -/
 def czBody (a b : GExpr) : Circ :=
   Circ.seq (Circ.H b) (Circ.seq (Circ.CX a b) (Circ.H b))
 

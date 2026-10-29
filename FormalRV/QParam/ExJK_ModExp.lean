@@ -358,7 +358,7 @@ open FormalRV.Framework
 open FormalRV.Framework.BaseUCom (control)
 
 /-- Does a `BaseUCom` contain a three-qubit PRIMITIVE application?  `control`'s only lossy arm
-    (`app3 ↦ SKIP`, `UnitaryOps.lean:997`) is exactly there, so this is the predicate a user of
+    (`app3 ↦ SKIP`, `control` in `FormalRV/Core/UnitaryOps.lean`) is exactly there, so this is the predicate a user of
     `control` owes a proof about. -/
 def ucomHasApp3 {dim : Nat} : BaseUCom dim → Bool
   | UCom.app3 _ _ _ _ => true

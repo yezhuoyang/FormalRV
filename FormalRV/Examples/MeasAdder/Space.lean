@@ -642,7 +642,7 @@ theorem measAdder_N_moves_of_S
 
 /-- **`CX 2 4` AT `dim = 3` IS `P₀` ON WIRE 2 — NOT THE ZERO MATRIX.**
 `pad_ctrl dim m n M = pad_u dim m proj0 + pad_u dim m proj1 * pad_u dim n M`
-(`GateMatricesAndPadding.lean:325`).  `pad_u_ill_typed` kills only the SECOND summand when the
+(`pad_ctrl` in `FormalRV/Core/UnitarySem/GateMatricesAndPadding.lean`).  `pad_u_ill_typed` kills only the SECOND summand when the
 TARGET is out of range; the first survives.  So the route `measAdder_S_at_width_one`'s (was `measAdder_N_false_at_width_one`)
 docstring names — "`pad_u` off the register is the ZERO matrix" — does not reach `c_eval … = 0`. -/
 theorem cx_out_of_band_target_is_proj0 (dim m n : Nat) (h : dim ≤ n) :

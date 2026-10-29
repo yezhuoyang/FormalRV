@@ -464,7 +464,7 @@ def shorArithPPM (bits N a ainv W : Nat) : Option PPMProg :=
 /-! ## §5. Totality: quantum control, made total by ancilla mediation. -/
 
 
-/-- **TOTAL quantum control.**  `Gate.ctrlBy` (GateLang.lean:962) returns `none` on `CCX`
+/-- **TOTAL quantum control.**  `Gate.ctrlBy` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) returns `none` on `CCX`
 because `Gate` has no three-control gate.  This uses ONE FRESH ANCILLA per Toffoli:
 
     ctrl c (CCX a b t)  =  CCX c a anc ; CCX anc b t ; CCX c a anc

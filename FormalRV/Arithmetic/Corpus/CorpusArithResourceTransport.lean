@@ -151,7 +151,7 @@ theorem dropping_isOne_is_wrong_only_at_one :
 /-! ## §5 `ge` and `isOne` as values — the `≤` compare the rail was missing
 
 `BasisRail` ships `valN_iteCmp_eq` and NOTHING for `≤`, which is why this row's keys had no
-value side.  `cmpHolds .le x y` is `decide (x.re ≤ y.re)` (`QParamExpr.lean:471`), so on `Nat` casts
+value side.  `cmpHolds .le x y` is `decide (x.re ≤ y.re)` (`FormalRV/QParamSpec/QParam/QParamExpr.lean`), so on `Nat` casts
 it is `decide (x ≤ y)` — the same three-line shape as the `eq` rule. -/
 
 /-- `ge(A, B)` is `1` when `B ≤ A` and `0` otherwise — at ABSTRACT argument expressions, so all

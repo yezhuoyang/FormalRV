@@ -342,7 +342,7 @@ theorem lkCoh_requires_holds_at_the_separated_point :
 
 **THE CIRCUIT IS RIGHT.**  Density-matrix simulation of all three blocks exactly as
 `Circ.toBaseCom` lowers them (record wire = `cb + 2^d - 2`, NOT shifted by `off`; `c_eval` per
-`DensitySem.lean:46`) at `d = 1` and `d = 2`, `u ∈ {0,1}`, every `y < 2^W`, and real/complex `α`:
+`c_eval` in `FormalRV/Core/DensitySem.lean`) at `d = 1` and `d = 2`, `u ∈ {0,1}`, every `y < 2^W`, and real/complex `α`:
 the marginal on the wires the `ensures` NAMES matches the target to `≤ 3.4e-16` in every case.
 Controls: dropping the `when` block, dropping only its `CZ`, dropping only its `X`, dropping the
 `CCX`, and swapping the table each break that marginal (errors `2.5e-01`–`5.0e-01`).

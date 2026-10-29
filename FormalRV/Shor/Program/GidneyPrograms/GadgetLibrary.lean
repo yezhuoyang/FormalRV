@@ -108,7 +108,7 @@ SPELL THE CORRECTION AS `Circ.CZ`, NOT AS `H t ⨾ CX r t ⨾ H t`.  Two indepen
      `toBaseCom_cz` is what `Circ.CZ` lowers to, and `f_to_vec_cz` shows that term acts as `CZ`
      on basis states at distinct in-range wires.
 
-THE PARENTHESES ARE LOAD-BEARING.  `⨾` is `infixr:25` (`GateLang.lean:212`), so the `cif` body
+THE PARENTHESES ARE LOAD-BEARING.  `⨾` is `infixr:25` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the `cif` body
 must be written `(P) ⨾ X c` — i.e. `seq P (X c)`, with `X c` LAST at the TOP `seq`.  That is
 exactly `Semantics/Measured/CircMzFragment.mxRzCell q P` (`:154`), which is the ONLY shape
 `isMxRz` (`:160`) recognises, and it is byte-identical to
@@ -132,7 +132,7 @@ def measANDNRelease (r t c s : GExpr) : Circ :=
 
 /-- NEGATIVE CONTROL 1 — the SUPERSEDED release: a COMPUTATIONAL-BASIS measure-and-reset with no
     `H` and no fixup at all.  `Circ.mz c` unfolds to `measure c c ⨾ cif c (X c)`
-    (`GateLang.lean:226`).  Kept as a named object so the regression pin below can say WHICH
+    (`FormalRV/QParam/GateLang/CircAndGadgets.lean`).  Kept as a named object so the regression pin below can say WHICH
     change it detects; it is called by nothing. -/
 def zBasisReleaseControl (c : GExpr) : Circ := Circ.mz c
 
@@ -611,13 +611,13 @@ def gidneyGadgets : GadgetEnv :=
     -- ASSOCIATION that `Circ.toGate`/`Circ.instantiate` emit, and that is precisely what decides
     -- whether the repo's already-proved equivalence lemmas apply.
     --
-    -- The repo recurses head-first for MAJ (`cuccaro_maj_chain`, CuccaroAdderDef.lean:44-48) and
+    -- The repo recurses head-first for MAJ (`cuccaro_maj_chain`, `FormalRV/Arithmetic/Cuccaro/CuccaroAdderDef.lean`) and
     -- tail-first for UMA (`cuccaro_uma_chain_reverse`, :52-56).  With `forRange` for both, NEITHER
     -- `ProgramAdapters.Equiv.toGate_forRangeH` (:163) nor `toGate_forRangeDown` (:359) applied, so
     -- `Equiv.adder_toGate` (:423) did not hold of this library and the Cuccaro adder -- the leaf of
     -- GE2021's `gRunwayAdd` -- had no route to a Prop at all.  Matching the constructors to the
     -- repo's recursion shapes makes `adder_toGate` apply VERBATIM, at the term level, with no new
-    -- lemmas.  `Equiv.lean:865-869` records that this same edit was already made once for
+    -- lemmas.  `FormalRV/Shor/ProgramAdapters/Equiv.lean` records that this same edit was already made once for
     -- `shorGadgets`' `majChain` and closed the last divergence there.
     --
     -- The emitted INSTRUCTION LIST is unchanged (flattening erases association), so the welds and

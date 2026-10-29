@@ -11,8 +11,8 @@ refutation changed the design.
 
 ## §1 THE LAYER, DEFINED BY WHAT A QUBIT INDEX DENOTES
 
-* **QEC — virtual qubits.** Indices are unplaced. `PhysCircuit.lean:52`: *"One physical operation
-  over **VIRTUAL qubits** (unbounded `Nat` indices)"*; `LogicalCycle.lean:4`: *"cycles over virtual
+* **QEC — virtual qubits.** Indices are unplaced. `PhysOp` in `FormalRV/QEC/Circuit/PhysCircuit.lean`: *"One physical operation
+  over **VIRTUAL qubits** (unbounded `Nat` indices)"*; `FormalRV/QEC/Time/LogicalCycle.lean`: *"cycles over virtual
   qubits. **NO hardware time anywhere**"*; `:38`: *"Allocation is free (infinite virtual qubits)"*.
 * **System — hardware qubits.** Sites, finite, routed, scheduled in cycles.
 
@@ -38,7 +38,7 @@ Addressing is `<family>[block][logical]` — **always both indices**, even at `k
 shows the logical index alone can move the cost 3×.
 
 Grounded in the tree: `CodeBlock {name, code, k, basis}` and `LogicalAddr {block, idx}`
-(`BlockAddressing.lean:56,63`) are exactly this, with `wfAddr` (`idx < k`) and `wfStructural`
+(`CodeBlock`, `LogicalAddr` in `FormalRV/QEC/BlockAddressing.lean`) are exactly this, with `wfAddr` (`idx < k`) and `wfStructural`
 (injectivity) already decidable.
 
 ---
@@ -188,16 +188,16 @@ records only the two decisions a reader of §1–§7 needs, and the one that was
 
 ## 8.1 THE ONE DECISION: the reader must stop returning a LIST
 
-`Parser.parseProgram` returns `List QECStmt` (`QParamQEC/ParserProgram.lean:91`) and `qec_def` binds
-`QecBody := List QECStmt` (`QParamQEC/FromQec.lean:48`). **That single choice is what costs the
+`Parser.parseProgram` returns `List QECStmt` (`FormalRV/QParamQEC/ParserProgram.lean`) and `qec_def` binds
+`QecBody := List QECStmt` (`FormalRV/QParamQEC/FromQec.lean`). **That single choice is what costs the
 layer everything else.**
 
 One layer down, `QECProg` — `skip | stmt | seq | forRange v lo hi body`
-(`QEC/Kernel/Syntax.lean:241`) — **already exists with its whole parametric resource column proved**:
+(`QECProg` in `FormalRV/QEC/Kernel/Syntax.lean`) — **already exists with its whole parametric resource column proved**:
 `progCycles` `:144`, `progSyscalls` `:153`, `progMerges` `:162`, `progPPMs` `:172`, `progAllocs`
 `:183`, `progFrees` `:192`, `progMagic` `:211`, `progSyscallLatency` `:202`, `progPeakTiles` `:238`
-(a `maxOver`), `progFactoryTiles` `:220`, plus `progChecks` (`Gadgets.lean:64`), `progDecodes` /
-`progDecodeRounds` (`DecodeColumn.lean:58` `:67`) and `progHeldTiles` / `progTransientTiles`
+(a `maxOver`), `progFactoryTiles`, plus `progChecks` (`FormalRV/QEC/Kernel/Gadgets.lean`), `progDecodes` /
+`progDecodeRounds` (`FormalRV/QEC/Kernel/DecodeColumn.lean`) and `progHeldTiles` / `progTransientTiles`
 (`Semantics/SpaceColumn.lean:55` `:70`). The loop laws are proved with their guard exhibited:
 `progCycles_forRange_uniform` `:298` over `sumOver_uniform` `:290`, against
 `triangular_exact_vs_naive` `:343`, which shows the exact walk = 3 where `trips × body@0` = 0.
@@ -212,7 +212,7 @@ One layer down, `QECProg` — `skip | stmt | seq | forRange v lo hi body`
 Two things refute it:
 
 1. **The blast radius is not churn, it is VACUITY.** 28 exhaustive matchers and 5 structural
-   theorems would need new arms — but `ShorD25.Column` (`ShorD25.lean:359`) is a *structure* with
+   theorems would need new arms — but `ShorD25.Column` (`FormalRV/QEC/Kernel/ShorD25.lean`) is a *structure* with
    fields `val`, `seq_add` and `loop_exact` and **nothing else**. A new `QECProg` arm leaves every
    `Column` instance in the tree **silently unconstrained on that arm**: the abstraction that makes
    the cost columns uniform is exactly what stops a new constructor from being forced to have a
@@ -225,10 +225,10 @@ Two things refute it:
      `substE`, and nothing that can silently return `[]`. Arguments are snapshotted in an outer
      layer of `#`-binders so capture is *structurally* impossible, not merely commented against.
    * **`if`** — a `forRange` with a 0/1 bound. `IdxExpr.sub` is `Nat` monus
-     (`Parametric/Syntax.lean:58`), so `ltI x y = 1 - (1 - (y - x))` and `eqI x y = 1 - ((x-y)+(y-x))`
+     (`FormalRV.Symbolic.NExpr.eval` in `FormalRV/Core/Symbolic/NExpr.lean`), so `ltI x y = 1 - (1 - (y - x))` and `eqI x y = 1 - ((x-y)+(y-x))`
      are Iverson brackets in the existing algebra. `cost(if g: A) = g * cost(A)`, **exact**, not a
      ceiling. `if/else` is the pair `g` and `1-g`, which sum to 1.
-   * **`when`** — `QECStmt.condMerge` **already exists** (`Syntax.lean:183`) and
+   * **`when`** — `QECStmt.condMerge` **already exists** (`FormalRV/QEC/Kernel/Syntax.lean`) and
      `Resource.stmtMerges` has always had its arm ("a `condMerge` opens exactly ONE seam"). There
      was never a missing node; there was a missing *production*.
 
@@ -243,7 +243,7 @@ so no source line can name it and no user index can capture it — the same devi
 
 ⇒ **The whole change is additive.** Examples 01–09 stay byte-identical, `cnotQec_length = 10` and
 `cnotQec_shape` still hold by `rfl`, and `#guard (costOf djBody).allocs == 0`
-(`QParamSpecQEC/Pins.lean:48`) still holds. The scoped form is what finally makes `allocs` a column
+(`FormalRV/QParamSpecQEC/Pins.lean`) still holds. The scoped form is what finally makes `allocs` a column
 that can read something other than 0.
 
 ## 8.4 FOUR MEASURED DEFECTS THIS EXPOSES — none of them the language

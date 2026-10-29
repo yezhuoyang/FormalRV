@@ -62,7 +62,7 @@ open Matrix
 
 Three names appear in `shorProgram`.  Two of them have bodies in the language already — the
 repo's own `gidneyGadgets` replaced them when it wrote the papers' programs in `GateLang`
-(GidneyPrograms.lean:74, :78).  We reuse those bodies verbatim and ANCHOR them by `rfl`. -/
+(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`).  We reuse those bodies verbatim and ANCHOR them by `rfl`. -/
 
 /-- `npar_H` at an arbitrary base: `for i in 0..<n do H (base + i)`.  This is EXACTLY the body of
 the repo's `hadamards` gadget (anchored below). -/
@@ -73,7 +73,7 @@ def nparHAt (base n : GExpr) : Circ :=
 def nparH (n : GExpr) : Circ := nparHAt (.lit 0) n
 
 /-- `measure_phase` as the FROZEN gadget writes it: a loop of BARE `measure`
-(GidneyPrograms.lean:78, `measureAll`). -/
+(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`, `measureAll`). -/
 def measurePhaseBareAt (base n : GExpr) : Circ :=
   .forRange "i" (.lit 0) n (.measure (.add base (.var "i")) (.add base (.var "i")))
 
@@ -131,13 +131,13 @@ end Anchors
 
 /-! ## §1. (A) `npar_H` — compilable exactly.
 
-`H = Z_{π/4} · X_{π/4} · Z_{π/4}` (`hGate`, GateDictionary.lean:54) — three `RAngle.piQuarter`
+`H = Z_{π/4} · X_{π/4} · Z_{π/4}` (`hGate`, `FormalRV/PauliRotation/Compiler/GateDictionary.lean`) — three `RAngle.piQuarter`
 rotations, EXACT, Clifford, zero magic `T`.  What is missing is only that `Circ.rots?` refuses
 `.H`; §1.1 adds the arm. -/
 
 /-! ### §1.1 The compiler, with one new arm.
 
-Identical to `FormalRV.Descent.Circ.rots?` (PPMCompile.lean:151) except for the `.H` line.  It is
+Identical to `FormalRV.Descent.Circ.rots?` (`FormalRV/Descent/PPMCompile.lean`) except for the `.H` line.  It is
 a separate definition rather than an edit because `rots?`'s `none`-on-`H` is load-bearing for that
 module's `SoundAt` (whose reference is `Circ.toGate?`, and `Gate` has NO `H`); §1.2 proves the two
 agree wherever both are meaningful. -/
@@ -523,7 +523,7 @@ On EVERY measurement branch, the PPM program emitted for `npar_H k` — applied 
 `ψ ⊗ (its stabilizer ancillas)` — is the explicit branch scalar times the H-layer matrix
 `((−i)(√2/2))^k · hLayerMat n k` applied to the data, tensored with the collapsed ancillas.
 
-Obtained by ONE application of `lowerFlat_denote` (ToPPM/Induction.lean:330) to the rotations
+Obtained by ONE application of `lowerFlat_denote` (`FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean`) to the rotations
 `[R-NparH]` emits, then `[D-NparH]`.  No new semantics. -/
 theorem nparH_toPPM_denote (n k : Nat) (hk : k ≤ n) (ω : Nat → Bool) (outs : List Bool)
     (ψ : Fin (2 ^ n) → ℂ) :
@@ -582,7 +582,7 @@ theorem nparH_magicT (a s k : Nat) :
 
 ### §2.1 The structural obstacle, in the theorems
 
-`Rot` (PauliRotation/Syntax.lean:59) is `⟨neg : Bool, angle : RAngle, axis : PauliProduct⟩`.  It
+`Rot` (`FormalRV/PauliRotation/Syntax.lean`) is `⟨neg : Bool, angle : RAngle, axis : PauliProduct⟩`.  It
 carries no outcome slot and no classical target, so a measurement is not expressible as a `Rot`
 and cannot travel through the rotation IR.  Both compilers say so. -/
 
@@ -726,8 +726,8 @@ theorem lowerMz_eq_bare_plus_correct (c q : Nat) :
 
 ### §3.1 The four angles
 
-`RAngle` (PauliRotation/Syntax.lean:44) has exactly four constructors and `RAngle.val`
-(Semantics/Core.lean:33) takes exactly the four values `π, π/2, π/4, π/8`.  Everything in §3
+`RAngle` (`FormalRV/PauliRotation/Syntax.lean`) has exactly four constructors and `RAngle.val`
+(`RAngle.val` in `FormalRV/PauliRotation/Semantics/Core.lean`) takes exactly the four values `π, π/2, π/4, π/8`.  Everything in §3
 follows from that finiteness. -/
 
 -- Numeric validation of the finiteness claim, BEFORE any real-number argument.
@@ -789,12 +789,12 @@ theorem RAngle_representable_iff (e : Nat) :
 
 /-! ### §3.2 What `QFTinv` actually needs
 
-`Circ.Rz q k` is the phase `exp(−iπ/2^k)` on `|1⟩` (GateLang.lean:147).  In the full-angle Litinski
+`Circ.Rz q k` is the phase `exp(−iπ/2^k)` on `|1⟩` (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`).  In the full-angle Litinski
 convention of this IR that is `Z_{−π/2^(k+1)}` up to a global phase, so the required discrete angle
 is `π / 2 ^ (k+1)`.  A ladder rung of the inverse QFT at distance `d` is `controlled_Rz(−π/2^d)`,
 whose standard Clifford+T decomposition uses single-qubit rotations at index `d+1`, i.e. angle
 `π / 2 ^ (d+2)` — the same boundary the repo's own compiler already draws
-(`QFTLadder.lean:6-10`, `AQFTCompile.lean:12-17`). -/
+(`FormalRV/PauliRotation/Compiler/QFTLadder.lean`, `FormalRV/QFT/AQFTCompile.lean`). -/
 
 /-- **A bare `Rz q k` is representable in the rotation IR IFF `k ≤ 2`** (`Z`, `S`, `T`). -/
 theorem Rz_representable_iff (k : Nat) :
@@ -858,7 +858,7 @@ theorem rzCost_rot_iff (k : Nat) : rzCost k = { rot := 1 } ↔ 3 ≤ k := by
 
 /-! ### §3.4 The frozen program, after `prim` expansion — what is left
 
-Expanding §0's environment over `shorProgram` (ShorFull.lean:33) replaces two of the three
+Expanding §0's environment over `shorProgram` (`FormalRV/Shor/Program/ShorFull.lean`) replaces two of the three
 `prim`s by real bodies and leaves `QFTinv` standing.  The result STILL does not compile, and the
 theorems below say by exactly which rules: `[R-Seq-⊥ᴿ]` applied to the surviving `QFTinv`.  (The
 QPE loop is separately blocked by `ctrl`; PPMCompile §5's `ctrlAnc` is the ingredient for that

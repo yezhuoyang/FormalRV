@@ -28,7 +28,7 @@ open FormalRV.QParam (elabAt)
 
 §7 listed this one as blocked on "A + the nested `for 1 ≤ d < min(g, u+1)`".  Blocker A was
 already shut; the nested loop is not a rule at all — it is a `for` of `when c[…]: CX(…)`, whose
-cost is its trip count because `Circ.costN?` charges a `cif` **by its body** (`GateLang.lean:2017`,
+cost is its trip count because `Circ.costN?` charges a `cif` **by its body** (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`,
 `if n == 0 then b.costN? 0 …`).  §17a states that once, generically in the four index expressions,
 and both fans of every trip go through it.
 

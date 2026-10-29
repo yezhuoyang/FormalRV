@@ -146,7 +146,7 @@ Demand of one Toffoli's CCZ part:
   resource column (charged to `magic`), the noise class (`pT`), instantiation. The `.qec` lane
   already reads a source `prepare |CCZ> -> anc[s]` as three sites `s, s+1, s+2`.
 - **Refused by the ground semantics:** the scoper (`QParamPPM/ScopedCalls.lean:76`) and
-  `prepCirc`/`allocCircAt` (`QParamPPM/ToCirc.lean:253-259`) return `none` for `cczState`. P6's
+  `prepCirc`/`allocCircAt` (`FormalRV/QParamPPM/ToCirc.lean`) return `none` for `cczState`. P6's
   `claims` gives one site per preparation.
 - **The expensive step** is giving `prepare |CCZ>` a ground meaning (three sites, three resets,
   `H³` then CCZ). `ToCirc` has 1,722 transitive importers, among them the three

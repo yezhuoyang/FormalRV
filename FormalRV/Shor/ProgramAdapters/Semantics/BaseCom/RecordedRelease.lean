@@ -269,7 +269,7 @@ theorem ff_mxAtCell_records_and_releases (dim recBase off : Nat) (aenv : ArrEnv)
 /-! ## §5. The same fact in `BranchOnRecord` form — after slicing by the record
 
 **THE SLICE IS NOT DECORATION, AND THE BRIEF'S SPELLING NEEDED THIS FIX.**  `c_eval` of a
-`Com.meas` returns the SUM of the two branches (`DensitySem.lean:41-43`), so the output of §4 is a
+`Com.meas` returns the SUM of the two branches (`c_eval` in `FormalRV/Core/DensitySem.lean`), so the output of §4 is a
 rank-2 cq state.  A postcondition of the form
 
     BranchOnRecord dim (recBase+s) A B m (c_eval C (pureOf f))

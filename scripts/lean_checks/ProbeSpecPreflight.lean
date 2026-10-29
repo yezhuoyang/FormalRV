@@ -1851,7 +1851,7 @@ or NAME=v1,v2,…"
         IO.println s!"✗✗ PERIOD CALIBRATION FAILED — {e}"
         IO.println "   The table-blindness warning is computed from this number; a wrong period makes it fire on everything or on nothing.  Aborting."
         IO.Process.exit 1
-    | .ok _ => IO.println "  ✔ measuredPeriod agrees with 8 known periods, including the 100-wide plateau that the old 4p-probe reported as period 1"
+    | .ok _ => IO.println "  ✔ measuredPeriod agrees with 8 known periods, including a series constant on [0, 100) whose period is 700"
     let mut tot : Tally := {}
     let mut firstAgreeing : List (SpecBlock × BlockReport) := []
     let mut lastLoaded : Option Loaded := none

@@ -208,17 +208,17 @@ theorem dj_outcomes_is_the_band_read :
 /-- **DJ's `S` COLUMN, AS THE PARSED OBLIGATION.**
 
 **THIS IS STRICTLY STRONGER THAN `FormalRV/Examples/DJ/GadgetSpec.lean`'s `dj_S`**, and that is the point of
-sourcing obligations from the file rather than from Lean.  `dj_S` (DJ.lean:469) reports only the
+sourcing obligations from the file rather than from Lean.  `dj_S` (`FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean`) reports only the
 ALL-ZEROS outcome — `probAllRecordsZero … = if a = 0 then 1 else 0` — whereas the shipped line says
 the record reads `a` itself, with certainty, for EVERY `a`.  A lane that had only ever proved `dj_S`
 would have been reporting a weaker fact under the same name.
 
 THE STRENGTH IS AVAILABLE, and the three ingredients are named so the next step is mechanical:
-  * `FormalRV.Examples.DJ.Spec.dj_channel` (DJ.lean:2566) — the whole channel, at abstract `dim, n, a, rec`:
+  * `FormalRV.Examples.DJ.Spec.dj_channel` (`FormalRV/Examples/DJ/GadgetSpec/SemanticRows.lean`) — the whole channel, at abstract `dim, n, a, rec`:
     `c_eval C (pureOf dim ⊥) = minusAt dim n (djFinal env) * (…)ᴴ`.
-  * `FormalRV.Examples.DJ.Spec.djFinal_rec` (DJ.lean:2621) — record wire `rec+n+i` carries `testBit a i`,
+  * `FormalRV.Examples.DJ.Spec.djFinal_rec` (`FormalRV/Examples/DJ/GadgetSpec/SemanticRows.lean`) — record wire `rec+n+i` carries `testBit a i`,
     which is exactly `bandProj … (Nat.testBit a)`'s cell condition on that band.
-  * `FormalRV.Examples.DJ.Spec.trace_minusAt` (DJ.lean:1773) — `trace (minusAt … * (…)ᴴ) = 1`.
+  * `FormalRV.Examples.DJ.Spec.trace_minusAt` (`FormalRV/Examples/DJ/GadgetSpec/KickbackAndReadOff.lean`) — `trace (minusAt … * (…)ᴴ) = 1`.
 So the read-off is: the band projector STABILISES the final state (by `djFinal_rec`, wire by wire,
 via `Meaning.padBand_stabilises`), hence `trace (P ρ) = trace ρ = 1`.
 
@@ -320,13 +320,13 @@ the five `Cost` ones (`specCostOK`) and `depth` (`specLayeringOK`, against
 
 **AND EVERY NUMBER AGREES WITH LEAN, CHARACTER FOR CHARACTER** — unlike Grover, whose corpus
 `clifford` was short by `4*k` and whose verbatim port would have been FALSE
-(`FormalRV.Examples.Grover.Parsed.grover_corpus_clifford_is_refuted`).  `dj_R_holds` (`DJ.lean:1393`) and
+(`FormalRV.Examples.Grover.Parsed.grover_corpus_clifford_is_refuted`).  `dj_R_holds` (`FormalRV/Examples/DJ/GadgetSpec/LoweringAndCount.lean`) and
 `dj_R_depth_holds` (`:3623`) are both `#verify_clean`.
 
 **BUT `popCountBelow` AND `djDepth` ARE INLINED, AND THE REASON IS A LIVE CORPUS DEFECT.**
 `FormalRV/Examples/DJ/DJ.prog` opens `use ../Primer/primer.prog` and takes `popCountBelow` from there — and **`use`
 IS NOT FILE INCLUSION**.  The only `"use"` in the reader is a line-head marker in `logicalLines`
-(`QParamParser.lean:932`); nothing reads the named file.  So the corpus's own DJ block, read by the
+(`parseSpecFile` in `FormalRV/QParamSpec/QParam/QParamParser.lean`); nothing reads the named file.  So the corpus's own DJ block, read by the
 shipped reader, means `clifford: 3*n + 2 + 0` and `depth: 4` — an undeclared name parses to `.app`
 and `evalF`'s `.app` arm returns `0`.  A verbatim port would have imported that vacuity.  The
 inlined `Σ i < n . (a >> i) % 2` is the same function in §1 leaves, and costs NO fuel where a
@@ -423,7 +423,7 @@ what §7's `depth:` key means, and NOT what `Layering.toffoliDepth` (Toffoli lay
 measures.  Two keys, two functions, no overlap.
 
 ONLY `W1` AND `W4` ARE ASSUMED, matching `dj_R_depth` — a depth claim does not need the whole
-precondition, and `DJ.lean:590` says so deliberately.  Both are conjuncts of the shipped
+precondition, and `dj_R_depth` in `FormalRV/Examples/DJ/GadgetSpec/SpecFields.lean` says so deliberately.  Both are conjuncts of the shipped
 `requires`. -/
 theorem dj_R_depth_parsed_holds (dim : Nat) (env : VarEnv)
     (h1 : 0 < FormalRV.Examples.DJ.Spec.djN env)

@@ -211,7 +211,7 @@ theorem stride_zero_collides :
 /-- **PROVED — THE FUEL IS NOT ARBITRARY, AND IT IS LINEAR IN `d`.**
 
 The threshold `Circ.toBaseCom` actually needs is `comReady` (no `.call`, no `.inv`, no `.prim` —
-`GateLangLower.lean:49`); the elaborate at `6d + 10` is additionally `isGround`, and that stronger
+`Circ.comReady` in `FormalRV/Shor/Program/GateLangLower.lean`); the elaborate at `6d + 10` is additionally `isGround`, and that stronger
 margin is what `lookupFuel` takes.  Below: at `6d + 3` the program is NOT `comReady` — an
 under-fuelled elaboration would make `lookup_W` FAIL, not weaken it.
 
@@ -340,7 +340,7 @@ theorem lookupSpec_prog (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl)
 
 /-- **PROVED — AND *THIS* TABLE.**  `aenv` is a field, so the table is part of the spec rather than
 an assumption about an unnamed environment — the field `CircuitCert` has and `LoweringCert` needed
-(`Norm.lean:127`). -/
+(`loopsRun_of_isGround` in `FormalRV/QParamSpec/LoweringDomain.lean`). -/
 theorem lookupSpec_aenv (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
     (lookupSpec d tbl h).aenv = lookupAenv tbl := rfl
 

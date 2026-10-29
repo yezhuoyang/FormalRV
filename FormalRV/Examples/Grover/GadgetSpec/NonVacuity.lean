@@ -336,13 +336,13 @@ nine lemmas below are at a SINGLE wire; §21.4 bridges the two shapes in both di
 
 /-- **THE EQUATIONAL LOWERING OF THE CONTROLLED PHASE.**  §11's `lower_ctrl_Rz` (:1055)
     gives only `.isSome = true`; this gives the TERM, by `rfl`.  `mcz`'s kick reaches it because
-    `Circ.Z q = Circ.Rz q (lit 0)` (`GateLang.lean:428`), so `Oracles.lean:65`'s
+    `Circ.Z q = Circ.Rz q (lit 0)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`'s
     `Circ.ctrl _ (Circ.Z _)` is in this arm's shape.
 
     WHAT THIS IS NOT.  The emitted term is the FIVE-GATE ABC decomposition
     `Rz(λ/2) cq ⨾ CNOT cq ct ⨾ Rz(-λ/2) ct ⨾ CNOT cq ct ⨾ Rz(λ/2) ct` — the two CNOTs are
     NOT cancelled here.  The collapse to a single controlled-diagonal is the separate SEMANTIC
-    theorem `FormalRV.SQIRPort.uc_eval_controlled_Rz_eq_pad_ctrl` (`ControlledGates.lean:269`),
+    theorem `FormalRV.SQIRPort.uc_eval_controlled_Rz_eq_pad_ctrl` (`FormalRV/QPE/ControlledGates.lean`),
     which does apply to `BaseUCom.controlled_Rz` through defeq (verified) but carries THREE
     UNDISCHARGED side conditions: `cq < dim`, `ct < dim`, `cq ≠ ct`.  At the `mcz` instantiation
     those are `anc+n-3 < dim`, `n-1 < dim`, `anc+n-3 ≠ n-1`, derivable from `GroverW` but not

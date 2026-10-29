@@ -315,7 +315,7 @@ def crz1ToPPM (a b : GExpr) : QParamPPMAST :=
   (Circ.toQParamPPMAST (.ctrl a (.Rz b (.lit 1)))).getD .nop
 
 /-- **THE EMITTER'S LOWERING OF ONE CONTROL-ELIMINATED CONTROLLED-`H`** — `CtrlGadget.ctrlH cw q =
-ryNegC q ⨾ ctrl cw (Rz q 0) ⨾ ryPosC q` (`CtrlGadget.lean:151`), the term `ctrlOneG`'s `.H` arm
+ryNegC q ⨾ ctrl cw (Rz q 0) ⨾ ryPosC q` (`ctrlH` in `FormalRV/Descent/CtrlGadget.lean`), the term `ctrlOneG`'s `.H` arm
 produces.  This is the subject of design §A.3's "ctrlH → 36"; the RAW `ctrl cw (H q)` is a
 different term that the emitter refuses (`ctrlH_emitter_refuses`). -/
 def ctrlHToPPM (cw q : GExpr) : QParamPPMAST :=
@@ -455,7 +455,7 @@ set_option maxHeartbeats 4000000 in
 fourth tally, on the term that is actually lowered.
 
 `CtrlGadget.ctrlH cw q = ryNegC q ⨾ ctrl cw (Rz q 0) ⨾ ryPosC q`: two `Ry(±π/4)` conjugations
-(`S† · H · T^(†) · H · S`, `CtrlGadget.lean:135-141`) around a native `CZ` rung
+(`S† · H · T^(†) · H · S`, `ryPosC`, `ryNegC` in `FormalRV/Descent/CtrlGadget.lean`) around a native `CZ` rung
 (`cpRungSym 0`: three `Z`-type π/4 rotations, exponent `0 + 2`).  The one `T†` and the one `T`
 (the latter spelled `Z·S†·T†`) are the 2 magic states; everything else is π/4 or Pauli, and the
 straight-line merge (`RotMerge.mergeCliffords`) runs across the whole gadget.
@@ -490,7 +490,7 @@ theorem ctrlH_ppm_tally :
 control falls to `| .ctrl _ _ => none`, because `Gate.ctrlBy` cannot express it and costing the
 body unchanged would be a silent under-count.  This is a fact about the emitter's INPUT LANGUAGE,
 not a missing tally: the eliminated form `CtrlGadget.ctrlH` is what the descent hands the emitter
-(`ctrlOneG`'s `.H` arm, `CtrlGadget.lean:218`), it is accepted (`ctrlH_not_refused`), and it is
+(`ctrlOneG`'s `.H` arm, `FormalRV/Descent/CtrlGadget.lean`), it is accepted (`ctrlH_not_refused`), and it is
 the 36 of `ctrlH_ppm_tally`.  A previous version of this docstring presented THIS theorem as the
 "replacement" for `ctrlH_ppm_tally` on the grounds that "there is no such lowering"; that was
 false.  The theorem stays because it says which of the two `ctrlH` terms the emitter can see. -/
@@ -1083,7 +1083,7 @@ floor6 demands {ppmFloor6 { t := 14, toff := 2 }}, ceiling allows \
 
 /-! ### The program-scale refutation, on the lane's own numbers
 
-`Parse.lean:302` (`#guard shCEfree.eval (shorEnv 4 3 3 2 2 19) [] == { t := 23274, toff := 3324,
+`FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean` (`#guard shCEfree.eval (shorEnv 4 3 3 2 2 19) [] == { t := 23274, toff := 3324,
 cliff := 142, rot := 6, meas := 4 }`) and `Bridge.lean:250` (`#guard measC = 137920`).  Both are
 COMPUTED facts in their own modules; the arithmetic on them is the kernel theorem
 `ppmFloor6_is_not_a_program_floor_on_transcribed_literals`.  These guards are the numerical

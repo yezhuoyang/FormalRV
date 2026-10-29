@@ -278,7 +278,7 @@ theorem shor_loopsLive_of_elab_isGround (h : ShorElabIsGround) : shor_loopsLive 
 ## §5. `shor_S_holds`, REDUCED TO ONE NAMED ARROW
 
 `FormalRV/Examples/Shor/GadgetSpec.lean` §4 SC-S1 says the ONE declared difference between `shor_S` and `SPECS_SHOR.md` §I V0's
-`S` is the RAIL: §I V0 lives on `denoteProbU` (`ProgramAdapters/DenoteU.lean:229`), which denotes a
+`S` is the RAIL: §I V0 lives on `denoteProbU` (`FormalRV/Shor/ProgramAdapters/DenoteU.lean`), which denotes a
 `Circ` straight into `BaseUCom` and bypasses `Circ.toBaseCom`; `shor_S` lives on the canonical
 path.  This section makes that the LITERAL residual: everything else §I V0 needs — the relaxed
 bundle at `S`'s own `r`, the sizing predicate, `a·ainv ≡ 1 (mod N)`, and the `Nat.log2` versus

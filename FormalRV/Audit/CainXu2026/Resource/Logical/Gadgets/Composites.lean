@@ -41,7 +41,7 @@ open FormalRV.QParam (elabAt)
 written in `n` alone, so `cxCtx dim n` sufficed.  `cxExpMeasure`'s line is written in `numMults`
 and `wExp` — the gadget's OWN parameters — and `ctxOf`'s environment argument is exactly where a
 lane supplies them.  A column stated in `cxCtx dim n` would evaluate both to `0` (an unbound name
-reads as `0`, `QParamExpr.lean:92`) and would then be a true statement about `2·0·0 = 0`.  ⇒ the
+reads as `0`, `lookupVar` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`) and would then be a true statement about `2·0·0 = 0`.  ⇒ the
 new context below is not cosmetic; it is what stops the column being vacuous.
 
 AND THIS IS THE ONE GADGET IN THE FILE THAT OWNS RECORDS (`c: cb + numMults*wExp`), so §1's
@@ -86,7 +86,7 @@ theorem cxExpMeasure_resource_is_the_parse :
       , (ResKey.ops, .mul (.mul (.lit 3) (.var "numMults")) (.var "wExp"))
       , (ResKey.qubits, .mul (.mul (.lit 2) (.var "numMults")) (.var "wExp")) ] := rfl
 
-/-- One trip is `measure` (`{ meas := 1 }`, `GateLang.lean:2007`) then a `cif` whose body is
+/-- One trip is `measure` (`{ meas := 1 }`, `Circ.costN?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`) then a `cif` whose body is
     `CX ⨾ X` (`{ cliff := 2 }`; the `cif` arm costs its BODY at zero accumulated controls). -/
 def expMeasureCost (numMults wExp : Nat) : Cost :=
   { cliff := 2 * (numMults * wExp), meas := numMults * wExp }
@@ -220,7 +220,7 @@ Three firsts, and each is the reason this column was worth doing before the QCLA
 1. **THE OBLIGATION IS WRITTEN IN `define`s.**  `toffoli: toffRelocAdder(n)`, not `2*n`.  §4–§11
    all read `resource` lines built from `SExpr` arithmetic alone; this one has to go through
    `SExpr.evalF`'s `.app` arm, which is the ONLY fuel-consuming arm and the one that returns `0`
-   BOTH when the name is missing and when the fuel runs out (`QParamExpr.lean:443`).  A column
+   BOTH when the name is missing and when the fuel runs out (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`).  A column
    proved against `de := []` would be a true statement about the constant `0` — that is
    `prog-defines-never-reach-lean`, already paid for once — so the recipe is `FormalRV/QParamSpec/Basis/Rail.lean`
    §3's: a `rfl` lookup pin, then `conv_lhs => rw [SExpr.evalF]`.  `rfl` reduces the `find?`;
@@ -469,7 +469,7 @@ theorem relocUmaChainRev_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
 
 /-- **`relocAdder`'s ELABORATED CALL COSTS `{ t := 14n, toff := 2n, cliff := 4n }`.**
     `Grover.cost_seq` over the two chains; `Cost.add` does NOT unfold in `simp only` —
-    `Grover.cost_add_eq` is the tree's lemma for it (`Grover.lean:1767`, `rfl`). -/
+    `Grover.cost_add_eq` is the tree's lemma for it (`FormalRV/QParamSpec/Basis/CostAlgebra.lean`, `rfl`). -/
 theorem relocAdder_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE accE addE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
     (hnE : nE.eval eenv aenv = nv) :

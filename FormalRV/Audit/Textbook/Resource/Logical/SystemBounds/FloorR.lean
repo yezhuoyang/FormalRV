@@ -749,7 +749,7 @@ set_option maxRecDepth 100000
 
 /-- **THE SUBJECT — the symbolic cost of the PARSED `Shor.prog`.**
 
-    Character for character the expression `SystemBounds/Parse.lean:84` binds as `shCE`; it is
+    Character for character the expression `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean` binds as `shCE`; it is
     rebound here under its own name only because `Parse` will import THIS file (design row W2-T11)
     and the reverse import would be a cycle.  The two are definitionally equal, so a downstream
     `rfl` moves any pin between them.
@@ -760,7 +760,7 @@ def shCEparse : CostExpr :=
   (Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)).getD (CostExpr.lit {})
 
 /-- The artifact's own declared witness point (`Shor.qppm`'s `witness` line, and
-    `RowClose.lean:875`'s anti-vacuity point): `m = 4, bits = 3, N = 3, a = 2, ainv = 2,
+    `sh_workClean_at_the_smallest_legal_setting` in `FormalRV/Audit/Textbook/Semantic/Composition/RowClose.lean`'s anti-vacuity point): `m = 4, bits = 3, N = 3, a = 2, ainv = 2,
     rec = 19`.  `N = 3` is odd and `> 1`; `a = ainv = 2` is a unit mod 3 — so the hypotheses of
     `modexp_zero_test_false` hold here, which is why the side condition is inhabited below. -/
 def floorRWitnessEnv : VarEnv := shorEnv 4 3 3 2 2 19

@@ -106,7 +106,7 @@ counter-theorem and it re-runs green.
     load-bearing only to exclude `n = 0` (where `ct = 0+(0-1) = 0` truncates and could equal
     `anc+j`); at `n ≥ 1` the `hanc`/`hct` pair alone gives `anc+j ≠ ct`.
   * `∀ n anc j ct, n ≤ anc → j < n-2 → ct = 0+(n-1) → anc+j ≠ ct` is provable by `omega`.
-  * `recProj dim anc m 0` IS §3's own band product: `recProj` (Grover.lean:278) is
+  * `recProj dim anc m 0` IS §3's own band product: `recProj` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) is
     `(List.range n).foldl (fun M i => M * proj (rec+i) dim (s.testBit i)) 1`, and at `s = 0`
     every `testBit` is `false` (`Nat.zero_testBit`).  §21.4 introduces NO new projector and
     reuses `recProj_succ` / `recProj_comm` verbatim.  NO SECOND RAIL.

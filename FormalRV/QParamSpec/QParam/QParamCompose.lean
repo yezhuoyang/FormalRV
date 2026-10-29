@@ -134,7 +134,7 @@ four different value functions in one application. -/
 
 A `Ctx` PREPEND, not a syntactic substitution: the callee's parameters SHADOW the caller's
 bindings of the same name and the caller's other bindings stay visible underneath
-(`QParamExpr.lean:445`).  Named here because a lane must be able to STATE its `hbd`/`hbo`
+(`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`).  Named here because a lane must be able to STATE its `hbd`/`hbo`
 hypotheses in it. -/
 noncomputable def calleeCtx (de : DefEnv) (f : Nat) (c : Ctx) (d : Defn) (args : List SExpr) : Ctx :=
   { c with vars := (d.params.zip (args.map (fun a => SExpr.evalF de f c a))) ++ c.vars }
@@ -345,7 +345,7 @@ theorem toI_add_of_int {x y : ℂ} {a b : ℤ} (hx : x = (a : ℂ)) (hy : y = (b
   simp only [toI, Complex.intCast_re, Int.floor_intCast]
 
 /-- Every variable a ctx BINDS reads as an integer.  Unbound names need no clause: `lookupVar`
-    returns `0` for them (`QParamExpr.lean:92`), which is integral. -/
+    returns `0` for them (`lookupVar` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), which is integral. -/
 def CtxIntegral (c : Ctx) : Prop := ∀ p ∈ c.vars, ∃ z : ℤ, p.2 = (z : ℂ)
 
 theorem lookupVar_integral {c : Ctx} (hc : CtxIntegral c) (s : String) :
@@ -798,7 +798,7 @@ theorem resourceScale_cannot_reach_a_moving_cell (de : DefEnv) :
 
 /-- **NEGATIVE CONTROL 3 — WHY `SpecCost`'s `∃` IS LOAD-BEARING.**
 
-`Circ.cost?` is `none` on any SURVIVING `.call` (`Shor/Program/CostSym.lean:135`), so a `∀`-shaped
+`Circ.cost?` is `none` on any SURVIVING `.call` (`Circ.costSymN` in `FormalRV/Shor/Program/CostSym.lean`), so a `∀`-shaped
 resource judgment would be satisfied by a program that REFUSES TO PRICE — vacuously, and green.
 `SpecCost` is `∃ cost, cost? = some cost ∧ …`, so the refusal propagates: an unelaborated `gLoop2Step`
 call satisfies NO block at all, whatever that block says.  ⇒ every Σ-fold column must be stated on
@@ -822,7 +822,7 @@ about `p ⨾ q`.  Every semantic claim therefore had to be re-proved monolithica
 which is exactly the per-case shape `resource-needs-meta-rules-not-per-case-theorems` forbids.
 
 WHAT MAKES IT PROVABLE IS ONE DEFINITIONAL FACT: `c_eval (Com.useq C₁ C₂) ρ` **is**
-`c_eval C₂ (c_eval C₁ ρ)` (`FormalRV/Core/DensitySem.lean:49`), so the two triples chain by
+`c_eval C₂ (c_eval C₁ ρ)` (`FormalRV/Core/DensitySem.lean`), so the two triples chain by
 `rfl` once the middle assertion is pinned. -/
 
 -- Declared HERE, after every rule above, so the added scopes cannot change name resolution in
@@ -997,7 +997,7 @@ set_option maxHeartbeats 1000000 in
 /-- **THE WRITER BRANCH'S SEQUENCE RULE — the one `SpecTriple.seq` cannot cover.**
 
 **`SpecTriple.seq` REFUSES a bare-writer `ensures`, AND THAT REFUSAL IS CORRECT.**
-`satisfiesWriter` is `P * ρ * Pᴴ = ρ` (`QParamMeaning.lean:472`) — a statement about SUPPORT, not an
+`satisfiesWriter` is `P * ρ * Pᴴ = ρ` (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`) — a statement about SUPPORT, not an
 equation pinning a state.  MANY densities satisfy it.  `specTriple` hands the second triple ONE
 fixed input (`toVec pre * (toVec pre)ᴴ`), so a postcondition that does not determine a state cannot
 be chained through it.  Weakening `hket` would make that rule FALSE.
@@ -1076,7 +1076,7 @@ OPERATOR fact the lane usually already has, in the shape
 
 i.e. "on `P`'s eigenspace this gate IS a simpler gate, and the simpler gate leaves `P` alone".
 
-**THIS IS EXACTLY DJ'S KICKBACK.**  `cnot_minusProj` (`DJ.lean:1855`) is
+**THIS IS EXACTLY DJ'S KICKBACK.**  `cnot_minusProj` (`FormalRV/Examples/DJ/GadgetSpec/KickbackAndReadOff.lean`) is
 `CNOT b c · minusProj c = Z b · minusProj c`, and `pad_comm_minusProj` (`:1844`) commutes that `Z`
 past the projector because `b ≠ c`.  So DJ's oracle preserves `|−⟩` on its target wire WITHOUT the
 2ⁿ-term state expansion its proof is built to avoid.

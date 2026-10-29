@@ -100,7 +100,7 @@ Seven of the remaining open rows are CLEANLINESS composites whose `ensures` is a
 bands (`gidney2025`, `ge2021Ideal`, `cainxu2026`, `gApproxModexp`, `gOnePrime`,
 `gModExpIdealLoaded`, `gMultiplyAddRwLoaded`).  Every one of them has to turn "each band is
 stabilised" into "the tensor writer is satisfied".  The tree had this only for the special
-`ketConst b ⊗ ketConst !b` shape (`Corpus/Rail.lean:315`); here it is for ANY two writers.
+`ketConst b ⊗ ketConst !b` shape (`satisfiesWriter_wire_collision_forces_zero` in `FormalRV/QParamSpec/Basis/Rail/BasisRule.lean`); here it is for ANY two writers.
 
 No commutation hypothesis is needed, and that is the point — `(P₁P₂) ρ (P₁P₂)ᴴ` peels from the
 inside out, so `P₂` is used first and `P₁` second, each on a state it already stabilises. -/

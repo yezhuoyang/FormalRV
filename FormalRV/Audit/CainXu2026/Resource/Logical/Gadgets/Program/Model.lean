@@ -53,7 +53,7 @@ they are templates rather than lemmas that apply here.
 The test point is degenerate for the readout: `cxIQFTRead`'s inner ladder runs
 `(m·wExp // nA)·nA ≤ u < m·wExp + i`, so its `rot` trip count `ladderLen(wExp, nA, m, i)` is `0`
 for every `(m, i)` there, which is why `rot = 0`; the symbolic column needs `evalF_fdiv_nat` at
-the ladder. `ladderLen` itself is the same on both rails (`ladderLen_was_never_the_hazard`). The
+the ladder. `ladderLen` itself is the same on both rails (`cainxu2026_ladder_trip_lengths_at_the_admissible_point`). The
 `clifford` column does not read the table: `cxPhaseFixup` applies its phase grid once, as
 `maskedPhaseParity`, whose cell is charged whatever `Tbar` holds. -/
 

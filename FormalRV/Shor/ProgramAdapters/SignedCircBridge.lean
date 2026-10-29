@@ -13,7 +13,7 @@ signed rail has no consumer and says nothing about `Gidney2025Direct`.  This mod
 `c_eval : BaseCom dim → DensityMat dim → DensityMat dim` is a superoperator, so it cannot mention a
 vector and therefore cannot mention a sign — that is `pureOf_is_blind_to_the_sign` again, one level
 up.  But on the fragment `toBaseCom` actually emits for a UNITARY `Circ` — `cskip`, `embedU` and
-`useq`, and nothing else (`GateLangLower.lean:66-147`: `seq` emits `useq`, `embed` recurses,
+`useq`, and nothing else (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`: `seq` emits `useq`, `embed` recurses,
 `forRange`/`forRangeH`/`forRangeDown` are folds of `useq` over `cskip`) — the whole `BaseCom`
 denotes conjugation by a single composite unitary.  `comUnitary` extracts it, and
 `c_eval_of_comUnitary` proves the extraction is faithful.

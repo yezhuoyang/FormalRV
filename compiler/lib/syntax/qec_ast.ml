@@ -396,7 +396,7 @@ type stmt =
      printer, and R2's consumer mentioned it.  Measured across the three Audit papers:
      688 / 424 / 304 `alloc` statements and **0 / 0 / 0** `free`.
      [!!] AND THE OTHER IMPLEMENTATION OF THIS LANGUAGE REFUSES THE KEYWORD OUTRIGHT.
-       `FormalRV/QParamQEC/File/Reader.lean:564`: *"`free` is not part of this language — `alloc`
+       `readStmt` in `FormalRV/QParamQEC/File/Reader.lean`: *"`free` is not part of this language — `alloc`
        is a flat declaration and the `anc:` header states the total.  Remove it."*  So a
        `free` this printer emitted would have been rejected by the Lean reader; the two
        halves of one dialect disagreed, and the half nobody exercised was this one.

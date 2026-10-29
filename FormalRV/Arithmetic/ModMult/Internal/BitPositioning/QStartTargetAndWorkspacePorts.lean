@@ -40,7 +40,7 @@ target-decode layer.  Workspace preservation
 /-- q_start-parametric: installing multiplier bits (other than the
 j-th) outside the Cuccaro workspace does not change the gate's decoded
 target value.  Port of `cuccaro_target_val_through_install_mult`
-(line 782). -/
+(`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/InstallBridgeAndTargetDecode.lean`). -/
 theorem cuccaro_target_val_through_install_mult_qstart
     (bits q_start m j N c flagPos : Nat) (num_bits : Nat) (f : Nat → Bool)
     (h_flag_lt_qstart : flagPos < q_start) :
@@ -82,7 +82,7 @@ After applying `modmult_step_gate_qstart bits q_start N a j flagPos`
 to `mult_input_F_qstart bits q_start m acc`, the decoded target
 register equals `if m.testBit j then (acc + (a * 2^j) % N) % N else acc`.
 
-Port of `modmult_step_target_decode` (line 820).  Uses
+Port of `modmult_step_target_decode` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/InstallBridgeAndTargetDecode.lean`).  Uses
 `sqir_style_controlledModAddConst_gate_clean_qstart`, the q_start
 control-index facts, and the q_start install bridge + this file's
 `_through_install_mult_qstart`.
@@ -281,7 +281,7 @@ preservation). -/
 
 /-- q_start-parametric: installing multiplier bits (other than the
 j-th) outside the Cuccaro workspace preserves the decoded read/workspace
-value.  Port of `cuccaro_read_val_through_install_mult` (line 958). -/
+value.  Port of `cuccaro_read_val_through_install_mult` (above). -/
 theorem cuccaro_read_val_through_install_mult_qstart
     (bits q_start m j N c flagPos : Nat) (num_bits : Nat) (f : Nat → Bool)
     (h_flag_lt_qstart : flagPos < q_start) :
@@ -318,7 +318,7 @@ theorem cuccaro_read_val_through_install_mult_qstart
 
 /-- q_start-parametric: install chain commutes with the step gate at
 any single workspace position `q < q_start + 2 * bits + 1`.  Port of
-`applyNat_modmult_through_install_at_workspace` (line 990). -/
+`applyNat_modmult_through_install_at_workspace` (above). -/
 theorem applyNat_modmult_through_install_at_workspace_qstart
     (bits q_start m j N c flagPos : Nat) (num_bits q : Nat) (f : Nat → Bool)
     (h_flag_lt_qstart : flagPos < q_start)
@@ -355,7 +355,7 @@ theorem applyNat_modmult_through_install_at_workspace_qstart
 
 /-- q_start-parametric: install chain commutes with the step gate at
 the j-th multiplier control position.  Port of
-`applyNat_modmult_through_install_at_j` (line 1022). -/
+`applyNat_modmult_through_install_at_j` (above). -/
 theorem applyNat_modmult_through_install_at_j_qstart
     (bits q_start m j N c flagPos : Nat) (num_bits : Nat) (f : Nat → Bool)
     (h_flag_lt_qstart : flagPos < q_start) :
@@ -399,7 +399,7 @@ After applying `modmult_step_gate_qstart` to
 3. `flagPos` is `false`;
 4. the j-th multiplier control position holds `m.testBit j`.
 
-Port of `modmult_step_workspace` (line 1055). -/
+Port of `modmult_step_workspace` (above). -/
 theorem modmult_step_workspace_qstart
     (bits q_start N a j m acc dim flagPos : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -464,7 +464,7 @@ consume them. -/
 /-- q_start-parametric input flag-0 mini-helper.  At position 0 of
 `mult_input_F_qstart`, the bit is `false`, provided position 0
 is below the Cuccaro workspace start.  Port of
-`mult_input_flag_0_false` (line 143). -/
+`mult_input_flag_0_false` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_flag_0_false_qstart
     (bits q_start m acc : Nat) (h_lt : 0 < q_start) :
     mult_input_F_qstart bits q_start m acc 0 = false := by
@@ -476,7 +476,7 @@ theorem mult_input_flag_0_false_qstart
 /-- q_start-parametric input flag-1 mini-helper.  At position 1 of
 `mult_input_F_qstart`, the bit is `false`, provided position 1
 is below the Cuccaro workspace start.  Port of
-`mult_input_flag_1_false` (line 151). -/
+`mult_input_flag_1_false` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_flag_1_false_qstart
     (bits q_start m acc : Nat) (h_lt : 1 < q_start) :
     mult_input_F_qstart bits q_start m acc 1 = false := by

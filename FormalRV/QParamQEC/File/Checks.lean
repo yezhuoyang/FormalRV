@@ -123,17 +123,17 @@ def groundPatches (aenv : IdxExpr.IdxArrEnv) (env : String → Nat) (as : List A
 
 /-! ## §9a. Physical support — the parallel seam's non-interference criterion.
 
-`QECStmt.mergeBatch` (`Kernel/Syntax.lean:255-266`) is Cain–Xu 2026 App. C.1: ONE gadget measuring
+`QECStmt.mergeBatch` (`QECStmt` in `FormalRV/QEC/Kernel/Syntax.lean`) is Cain–Xu 2026 App. C.1: ONE gadget measuring
 `t` logical products at once, served by an ancilla system that is *"a union of **disjoint**,
 graph-based ancilla systems"* — one graph per measured product, built ON THAT PRODUCT'S PHYSICAL
 SUPPORT.  Two products sharing a data qubit cannot be given disjoint ancilla graphs.
 
 Until §0c there was no way to state that: the reader could see a logical ADDRESS and nothing about
 what physical qubits it touched.  A declared `logX[j]`/`logZ[j]` block is exactly that missing data,
-so the criterion `FormalRV/QEC/Codes/LiftedProduct/LPParallelPPM.lean:105-115` already formalises —
+so the criterion `pairwiseDisjoint` in `FormalRV/QEC/Kernel/ResourceKernel.lean` already formalises —
 `pairwiseDisjoint` over `ringSupport`, i.e. over PHYSICAL qubits — is now checkable from text.
 
-**`LPauli.sameSite` (`Kernel/LPauli.lean:78`) IS THE CHEAP WRONG PREDICATE.**  It is
+**`LPauli.sameSite` (`FormalRV/QEC/Kernel/LPauli.lean`) IS THE CHEAP WRONG PREDICATE.**  It is
 `patch = patch && logical = logical` — LOGICAL-ADDRESS equality.  On a high-rate LDPC block distinct
 logicals overlap physically BY CONSTRUCTION, so address-disjointness accepts exactly the batches no
 union-of-disjoint-ancilla gadget can serve.  Measured on the `[[4,2,2]]` fixture in §16d:
@@ -380,7 +380,7 @@ def obBatchIndep (ln : Nat) (bs : List (String × IdxExpr × IdxExpr))
 
 **OVER DISTINCT PATCHES, NOT OVER OPERANDS.**  An INTRA-block merge joins two logical qubits of
 ONE patch: the data qubits are counted once, because merging two logicals inside a block adds no
-data.  `ParserProgram.lean:209-212` records that summing per operand double-counted it and that the
+data.  `parseProgram` in `FormalRV/QParamQEC/ParserProgram.lean` records that summing per operand double-counted it and that the
 `n` check is what caught it. -/
 def obMergedN (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (n : Nat) (as : List AddrE) :
     Oblig :=
@@ -466,7 +466,7 @@ names is either a legal address in a declared family or an enclosing merged bloc
 
 A merged block's check count is MODELLED as the sum of its operands' checks.  That is a
 first-order model, not a derivation — a real merged code gains seam stabilizers and loses boundary
-ones — and `ParserProgram.lean:68-71` is where the tree already states it. -/
+ones — and `parseDeclaredParams` in `FormalRV/QParamQEC/ParserProgram.lean` is where the tree already states it. -/
 def obExtract (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (ms : List OpenMerge)
     (ad : AddrE) (rounds : IdxExpr) (r : RangeE) : Oblig :=
   { line := ln, binders := bs,

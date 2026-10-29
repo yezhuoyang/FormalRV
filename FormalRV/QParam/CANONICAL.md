@@ -18,16 +18,16 @@ you prove it, and how does a reviewer tell mechanically that you did.
 
 | candidate | covers reversible arithmetic | covers QFT (`H`,`Rz`) | covers measurement (`measure`,`cif`) | verdict |
 |---|---|---|---|---|
-| `Circ.toGate?` → `Gate` | **yes** | **no** (`GateLang.lean:1039`) | **no** (`:1039`) | **helper + proved projection** |
+| `Circ.toGate?` → `Gate` | **yes** | **no** (`Circ.toGate?` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) | **no** (`Circ.toGate?`) | **helper + proved projection** |
 | `Circ.toBaseCom` → `BaseCom` | yes | yes | yes | **CANONICAL** |
 | `Circ.elab` → `List Instr` | yes (as data) | yes (as data) | yes (as data) | **DELETE — zero consumers** |
 
 `Circ.toGate?` returns `none` on `.H`, `.Rz`, `.measure`, `.cif`, `.call`, `.prim`, `.inv`
-(`FormalRV/Shor/Program/GateLang.lean:1039-1040`). It **cannot express the QFT and cannot express a
+(`Circ.toGate?` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`). It **cannot express the QFT and cannot express a
 measurement**, so by the brief's own acceptance test it is not the canonical lowering. That is not a
 demotion of `Ex2_AdderCorrect.lean` — see §0.2.
 
-`Circ.toBaseCom` (`FormalRV/Shor/Program/GateLangLower.lean:64`) has an arm for every constructor
+`Circ.toBaseCom` (`FormalRV/Shor/Program/GateLangLower.lean`) has an arm for every constructor
 except three, and refuses exactly those three (`.call` :148, `.inv` :149, `.prim` :151). It is the
 only lowering in the tree that reaches all three targets.
 
@@ -35,7 +35,7 @@ only lowering in the tree that reaches all three targets.
 
 Two independent facts, both shipped:
 
-1. **`toBaseCom` calls `toGate?`.** `GateLangLower.lean:113`, inside the general `.ctrl` arm:
+1. **`toBaseCom` calls `toGate?`.** `FormalRV/Shor/Program/GateLangLower.lean`, inside the general `.ctrl` arm:
    `match b.toGate? env aenv with … some (Com.embedU (Gate.toUCom dim (gateShift off g')))`.
    The allowlist already tags it `CANONICAL-HELPER` for this reason.
 
@@ -62,15 +62,15 @@ Two independent facts, both shipped:
    canonical rail as a *channel equality* without being re-proved.
 
 3. **…and from `Gate` the matrix statement is already available**:
-   `Gate.toUCom` (`FormalRV/Core/GateToUComDef.lean:29`) and
-   `uc_eval_toUCom_acts_on_basis` (`FormalRV/Arithmetic/Correctness.lean:229`), which turns
+   `Gate.toUCom` (`FormalRV/Core/GateToUComDef.lean`) and
+   `uc_eval_toUCom_acts_on_basis` (`FormalRV/Arithmetic/Correctness.lean`), which turns
    `Gate.applyNat g f` into `uc_eval (Gate.toUCom dim g) * f_to_vec dim f = f_to_vec dim (applyNat g f)`
-   given `Gate.WellTyped dim g` (`FormalRV/Arithmetic/GateToUCom.lean:109`).
+   given `Gate.WellTyped dim g` (`FormalRV/Arithmetic/GateToUCom.lean`).
 
 4. **The seed identities line up, so the bridge can be strengthened to a TERM equality.**
-   `comUnitary Com.cskip = some BaseUCom.SKIP` (`SignedCircBridge.lean:57`), and
-   `BaseUCom.SKIP` is *definitionally* `ID 0` (`FormalRV/Core/QuantumGate.lean:138`), and
-   `Gate.toUCom dim Gate.I = BaseUCom.ID 0` (`GateToUComDef.lean:30`). Combined with
+   `comUnitary Com.cskip = some BaseUCom.SKIP` (`FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean`), and
+   `BaseUCom.SKIP` is *definitionally* `ID 0` (`FormalRV/Core/QuantumGate.lean`), and
+   `Gate.toUCom dim Gate.I = BaseUCom.ID 0` (`FormalRV/Core/GateToUComDef.lean`). Combined with
    `Gate.toUCom (Gate.seq g h) = UCom.seq …` (`:34`) and `comUnitary (Com.useq a b) = UCom.seq …`,
    every fold seed and every `seq` node agrees. This is why gap **M1** (§F) is a ~40-line
    composition and not a research problem.
@@ -85,13 +85,13 @@ Two independent facts, both shipped:
 ### 0.3 `Circ.elab` — ✅ DELETED 2026-08-13. It had zero consumers. (Analysis below stands.)
 
 `Circ.elab : Nat → VarEnv → ArrEnv → Circ → Option (List Instr)`
-(`FormalRV/Shor/Program/Elaborate.lean:256`) was reported as having five consumers. **It has none.**
+(`FormalRV/Shor/Program/Elaborate.lean`) was reported as having five consumers. **It has none.**
 
 * No file imports `FormalRV.Shor.Program.Elaborate`. It is **untracked in git** and outside
   `defaultTargets` (`lakefile.toml` declares `lean_lib FormalRV` with no globs, so `lake build`
   builds `FormalRV.lean`'s closure only, and `FormalRV.lean` never imports it).
 * The four suspected consumers are a **name collision on `elab`**: `PPMSym.elab`
-  (`Descent/Parametric.lean:86`, used in `Descent/ParametricDenote.lean`,
+  (`PPMSym.elab` in `FormalRV/Descent/Parametric.lean`, used in `Descent/ParametricDenote.lean`,
   `Contract/Instances/CompilerIR.lean`) and `LSym.elab` (`Audit/CainXu2026/CainXuPPMSym.lean:77`).
   Neither mentions `Circ.elab`.
 * It has **one** theorem (`elab_H_band`, `:333`) and **zero** theorems relating it to
@@ -120,12 +120,12 @@ call sites across four modules in the root build closure (`GidneyWeld.lean`, `GE
 
 Deleting `Elaborate.lean` also deletes `Circ.measSlots` (`:111`), `Circ.cifRecoheres` (`:176`) and
 `Circ.cifSlotSafe` (`:198`), which have zero theorems and only `#guard`s. If `measSlots` is wanted,
-restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose already.
+restate it in `GateLang.lean` — `Circ.footprint` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean` promises the name in prose already.
 
 ### 0.4 Corrections of record — five claims in circulation that are false
 
 1. **"`Ex3_MeasUncompute` uses `nd_eval`, a forbidden legacy rail, 22 sites." — FALSE.**
-   `nd_eval : BaseCom dim → StateVec dim → StateVec dim → Prop` (`FormalRV/Core/NDSem.lean:49`).
+   `nd_eval : BaseCom dim → StateVec dim → StateVec dim → Prop` (`FormalRV/Core/NDSem.lean`).
    It takes a **`BaseCom`**, not a `Circ`. It is a *target* semantics, in exactly the same class as
    `c_eval` and `uc_eval`, and `NORM.md` §1 puts the target's own semantics on the path by name. It
    is absent from the allowlist because the checker is right not to flag it. **`Ex3` is on-path.**
@@ -134,7 +134,7 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
    (`c_eval_of_comUnitary`). Gap **M8**.)
 
 2. **"There is no `Com → BaseUCom` extractor" (`NORM.md` §3). — STALE.**
-   There were two, and `FormalRV/QParam/Unitary.lean:174` (`comUnitary_eq_some_iff`) proves they are
+   There were two, and `FormalRV/QParam/Unitary.lean` (`comUnitary_eq_some_iff`) proves they are
    one function on one fragment. `NORM.md` §3's warning paragraph must be deleted.
 
 3. **"42 allowlisted rails." — It is 41.** `python3 scripts/checks/check_semantics_rails.py` today:
@@ -143,10 +143,10 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
    there is one slot of headroom that should be closed to 41.
 
 4. **"`isGround` is used in zero modules." — No longer true**, but the point stands:
-   `Unitary.lean:362` (`circUnitary?_default_fuel_grounds`) states it as a *conclusion*. It is used
+   `FormalRV/QParam/Unitary.lean` (`circUnitary?_default_fuel_grounds`) states it as a *conclusion*. It is used
    as a **guard** nowhere. §B fixes that.
 
-5. **`Circ.toBaseCom!` was deleted today** (tombstone at `GateLangLower.lean:153-168`, default was
+5. **`Circ.toBaseCom!` was deleted today** (tombstone at `Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, default was
    `.getD Com.cskip`). Roughly twenty modules' docstrings still name it (e.g.
    `GE2021/Fold/Channel.lean:29`, `GE2021/Seam/ProgramLowers.lean:24`,
    `GE2021/IdealQFT/Semantics.lean:28,381`). Those references are now stale.
@@ -158,55 +158,55 @@ restate it in `GateLang.lean` — `GateLang.lean:789` promises the name in prose
 ```
    Circ  (parametric source)
      │
-     │  ❶ ELABORATE   FormalRV.QParam.elabAt genv aenv fuel env c            Lang/Elab.lean:91
-     │                (definitionally Circ.instantiate, GateLang.lean:1203)
+     │  ❶ ELABORATE   FormalRV.QParam.elabAt genv aenv fuel env c            elabAt in FormalRV/QParam/Elab.lean
+     │                (definitionally Circ.instantiate, FormalRV/QParam/GateLang/CostAndInstantiation.lean)
      │                Circ → Circ.  Structure only: no state, no matrix, no probability.
      │     rules      Lang/Elab.lean — 49 theorems, all #verify_clean
      │     justify    elab_seq :144 · elab_call :200 · elab_forRange/H/Down :239/:245/:251
      │                elab_ite_true/false :178/:182 · elab_inv :189 · elab_fuel_zero :101
      │
-     │  ❷ GROUNDNESS GUARD   FormalRV.QParam.isGround                         Lang/Elab.lean:329
+     │  ❷ GROUNDNESS GUARD   FormalRV.QParam.isGround                         FormalRV/QParam/Elab.lean
      │     justify    ground_of_elab :524   — elaboration REACHES the form (call-free, fuel ≥ depth)
      │                elab_id_of_ground :401 — the form is a FIXED POINT at every fuel
      │                elab_saturates :627   — fuel above `depth` is a no-op (call-free)
      ▼
    Circ  (ground: every index a `.lit`; no call / ite / forRange* / inv)
      │
-     │  ❸ LOWER      Circ.toBaseCom aenv dim env off               GateLangLower.lean:64
+     │  ❸ LOWER      Circ.toBaseCom aenv dim env off               Circ.toBaseCom in FormalRV/Shor/Program/GateLangLower.lean
      │                THE single lowering. Covers H, Rz, measure, cif. `noncomputable`
      │                (the target IR carries `Real.pi`). Refuses .call/.inv/.prim.
-     │     justify    lowerReady_sound       CircBaseComBridge.lean:409  (totality from syntax)
-     │                instantiated_program_lowers  CircBaseComBridge.lean:886
-     │                cif_toBaseCom_isSome   CircBaseComBridge.lean:396
+     │     justify    lowerReady_sound       FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean  (totality from syntax)
+     │                instantiated_program_lowers  FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean
+     │                cif_toBaseCom_isSome   FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean
      │                toGate?_congr / toBaseCom congr   CircBaseComCongr.lean:62 ff.
      ▼
    BaseCom dim
      │
-     ├─❹u UNITARY FRAGMENT   comUnitary                    SignedCircBridge.lean:46
-     │      re-exported as FormalRV.QParam.comUnitary        Lang/Unitary.lean:132
-     │      justify  comUnitary_eq_some_iff  Lang/Unitary.lean:174   (= flattenU on measFreeB)
-     │               comUnitary_isSome_iff   Lang/Unitary.lean:216
-     │               measFreeB_toBaseCom     Lang/Unitary.lean:471   (syntax ⇒ measurement-free)
+     ├─❹u UNITARY FRAGMENT   comUnitary                    FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean
+     │      re-exported as FormalRV.QParam.comUnitary        FormalRV/QParam/Unitary.lean
+     │      justify  comUnitary_eq_some_iff  FormalRV/QParam/Unitary.lean   (= flattenU on measFreeB)
+     │               comUnitary_isSome_iff   FormalRV/QParam/Unitary.lean
+     │               measFreeB_toBaseCom     FormalRV/QParam/Unitary.lean   (syntax ⇒ measurement-free)
      │      ▼  BaseUCom dim ──uc_eval──► matrix
-     │      justify  c_eval_of_comUnitary    SignedCircBridge.lean:67  (channel = conjugation)
-     │               c_eval_pure_of_comUnitary  Lang/Unitary.lean:252  (kets, ∀ v)
-     │               c_eval_pureOf_label        Lang/Unitary.lean:271  (basis in, basis out)
+     │      justify  c_eval_of_comUnitary    FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean  (channel = conjugation)
+     │               c_eval_pure_of_comUnitary  FormalRV/QParam/Unitary.lean  (kets, ∀ v)
+     │               c_eval_pureOf_label        FormalRV/QParam/Unitary.lean  (basis in, basis out)
      │
      ├─❹d DENSITY (whole language)   c_eval                Core/DensitySem.lean
      │
-     └─❹n BRANCH-WISE (measured)     nd_eval               Core/NDSem.lean:49
+     └─❹n BRANCH-WISE (measured)     nd_eval               FormalRV/Core/NDSem.lean
             — a relation, not a function; one constructor per measurement branch.
 ```
 
 ### The one-call entry points
 
 ```lean
--- CORRECTNESS, unitary fragment.  Lang/Unitary.lean:295.  elab ⨟ toBaseCom ⨟ comUnitary.
+-- CORRECTNESS, unitary fragment.  circUnitary? in FormalRV/QParam/Unitary.lean.  elab ⨟ toBaseCom ⨟ comUnitary.
 noncomputable def circUnitary? (dim : Nat) (c : Circ)
     (env : VarEnv := []) (off : Nat := 0) (genv : GadgetEnv := []) (aenv : ArrEnv := [])
     (fuel : Nat := depth c) : Option (BaseUCom dim)
 
--- RESOURCE.  Lang/Unitary.lean:700.  Fuel default is 0 — DELIBERATELY the opposite (see §D).
+-- RESOURCE.  circCostSym? in FormalRV/QParam/Unitary.lean.  Fuel default is 0 — DELIBERATELY the opposite (see §D).
 def circCostSym? (c : Circ) (env : VarEnv := []) (genv : GadgetEnv := []) (aenv : ArrEnv := [])
     (fuel : Nat := 0) : Option CostExpr
 ```
@@ -270,16 +270,16 @@ today. What `elabG` buys is three things the guard set cannot give:
    and a claim.
 
 3. **It strictly dominates the adapter guard set on the residue axis.** The guard
-   `lowerReady c && !c.hasCall && c.classicalOK` (`IdealQFT/Semantics.lean:253`) is **provably blind**
+   `lowerReady c && !c.hasCall && c.classicalOK` (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean`) is **provably blind**
    to under-elaboration, and the witnesses are minimal:
 
    | witness | `sane` | `isGround` | what happens |
    |---|---|---|---|
-   | `Circ.X (GExpr.var "q")` | `true` | `false` | unbound `var` evaluates to **wire 0** (`GateLang.lean:56`); the stage silently aliases |
+   | `Circ.X (GExpr.var "q")` | `true` | `false` | unbound `var` evaluates to **wire 0** (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`); the stage silently aliases |
    | `Circ.forRange "i" (.lit 0) (.var "n") (Circ.X (.var "i"))` | `true` | `false` | with `n` unbound, `hi.eval = 0`, fold over `[]` ⇒ `some Com.cskip` — **the guard passes and the channel is the identity** |
    | `Circ.ite (GPred.isZero (.var "n")) (Circ.X (.lit 0)) Circ.skip` | `true` | `false` | branch resolved at lowering time on an unbound parameter |
 
-   `lowerReady`'s loop arms recurse straight through (`CircBaseComBridge.lean:375`), `hasCall` and
+   `lowerReady`'s loop arms recurse straight through (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean`), `hasCall` and
    `classicalOK` likewise, and **no arm of any of the three ever inspects a `GExpr`** except
    `classicalOK`'s `.measure q c => q == c`, which is satisfied by `.var "x" == .var "x"`.
    `isGround`'s refusal set is exactly the gap set: `{forRange, forRangeH, forRangeDown, ite,
@@ -296,7 +296,7 @@ Layering permits it: `Lang/Elab.lean` imports only `GateLang` + `ProofGate`, so 
 with the adapter column. The eight per-stage `rfl`s at `IdealQFT/Semantics.lean:291-307` extend at
 the same cost — `isGround` is one extra structural traversal.
 
-One honest asymmetry: `isGround` **accepts** `.prim` with literal args (`Elab.lean:337`), where the
+One honest asymmetry: `isGround` **accepts** `.prim` with literal args (`FormalRV/QParam/Elab.lean`), where the
 guard set refuses it twice over. So the strengthened conjunction is the right object; neither
 conjunct subsumes the other.
 
@@ -406,14 +406,14 @@ end FormalRV.QParam.<Ex>
 
 * §0's `Defines` / `IsEnv` / inhabitation witness — `Ex2_Adder.lean:158-180`, and the docstring at
   `:146` records the build cycle lost to `doc`-sensitive record equality.
-* §1's fuel-shape discipline and the loop peels — `Lang/Elab.lean:257-298`,
+* §1's fuel-shape discipline and the loop peels — `elab_call_place_refuses_is_the_identity` to `elab_forRangeH` in `FormalRV/QParam/Elab.lean`,
   `Ex2_Adder.downFrom_peel:81` (the descending-loop outer peel the core was missing).
 * §1/§2 physical separation — `Ex1_ParallelH.lean` header, which states the invariant as
   *"§4 would still typecheck if `Circ` did not exist"*.
 * §4's thinness — `Ex2_AdderCorrect.lean`: eight theorems, each one `rw` by the Layer-1 equation
   followed by a library fact. **That thinness is the deliverable.**
 * §6's attributable controls — `Ex2_Adder.lean:406-486` (five, each aimed at one way to be wrong).
-* The `#verify_clean` gate — `FormalRV/Verifier/ProofGate.lean:27`; accepts only
+* The `#verify_clean` gate — `FormalRV/Verifier/ProofGate.lean`; accepts only
   `propext`/`Classical.choice`/`Quot.sound`, hard build error otherwise.
 
 ---
@@ -425,8 +425,8 @@ Correctness and resource are **independent below `elab`** and share only elabora
 
 | concern | canonical function | entry point | soundness |
 |---|---|---|---|
-| symbolic count | `Circ.costSymN` `CostSym.lean:105` | `Lang.circCostSym?` `Unitary.lean:700` | `costSymN_sound` `CostSym.lean:158`; `circCostSym?_sound` `Unitary.lean:714` |
-| concrete count | `Circ.costN?` / `Circ.cost?` | `Lang.circCost?` `Unitary.lean:721` | `circCost?_eq_cost?` `Unitary.lean:726` |
+| symbolic count | `Circ.costSymN` `FormalRV/Shor/Program/CostSym.lean` | `Lang.circCostSym?` `FormalRV/QParam/Unitary.lean` | `costSymN_sound` `FormalRV/Shor/Program/CostSym.lean`; `circCostSym?_sound` `FormalRV/QParam/Unitary.lean` |
+| concrete count | `Circ.costN?` / `Circ.cost?` | `Lang.circCost?` `FormalRV/QParam/Unitary.lean` | `circCost?_eq_cost?` `FormalRV/QParam/Unitary.lean` |
 | wires / footprint | `Circ.wires`, `Circ.writeWires` | — | `WiresFootprint.lean` (33 decls) |
 | **depth** | **does not exist** | — | **PATH GAP — M7** |
 
@@ -434,12 +434,12 @@ Correctness and resource are **independent below `elab`** and share only elabora
 `sumDown` bind the index), so it is stated at the **parametric** term. Elaborating first would unroll
 the loop at a concrete trip count and destroy the parametricity an R-spec is made of. At fuel `0`,
 `elabAt` is the identity (`elab_fuel_zero`), so the default means "do not elaborate". Raise it only
-to inline a `.call`, which `costSymN` refuses (`CostSym.lean:118-119`) — and the refusal is proved
-(`circCostSym?_call_eq_none`, `Unitary.lean:837`), so a cost of `0` can never be reported for a
+to inline a `.call`, which `costSymN` refuses (`FormalRV/Shor/Program/CostSym.lean`) — and the refusal is proved
+(`circCostSym?_call_eq_none`, `FormalRV/QParam/Unitary.lean`), so a cost of `0` can never be reported for a
 gadget whose body was never inlined.
 
 **Wires: state everything on `Circ.instantiate`, never on the raw term.** `Circ.wires` has **no
-`.call` arm** (`Circ.wires_call_is_empty`, `WiresFootprint.lean:399`), so on an un-instantiated leaf
+`.call` arm** (`Circ.wires_call_is_empty`, `FormalRV/Shor/Program/WiresFootprint.lean`), so on an un-instantiated leaf
 it reports `[]` — every coverage claim is then false and every confinement claim vacuously true.
 That is the trap the whole calculus is built around. Use the membership `iff`s
 (`mem_wires_instantiate_forRange_iff` `:230`, `_forRangeDown_iff` `:268`,
@@ -545,7 +545,7 @@ theorem elabG_isSome_iff (genv aenv fuel env c) :
 ```
 
 **M4 — extend `straightLine` with `.embed`.** Elaboration deliberately does **not** flatten `.embed`
-(`elab_embed_is_not_flattened`, `Elab.lean:160`), so every gadget written inside a register embedding
+(`elab_embed_is_not_flattened`, `FormalRV/QParam/Elab.lean`), so every gadget written inside a register embedding
 is currently outside the collapse fragment. The arm is `| .embed _ b => straightLine b`; the proof
 obligation is `gateShift_gateShift : gateShift o₁ (gateShift o₂ g) = gateShift (o₁+o₂) g`, which is
 **already proved** — but only in `FormalRV/QParam/ScratchD.lean:36`, a scratch file. Promote it to
@@ -568,7 +568,7 @@ theorem straightLine_collapses' (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : 
 **M6 — a source-level predicate implying the entry point SUCCEEDS.** `Unitary.lean` §7 names this:
 `unitaryFrag` does **not** imply `toBaseCom` is total (the general `.ctrl` arm fails on a `CCX` body
 because `Gate.ctrlBy` has no three-control gate; `.prim` fails outright). But `lowerReady_sound`
-(`CircBaseComBridge.lean:409`) is exactly the missing half, so the fix is a conjunction:
+(`lowerReady_sound` in `FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean`) is exactly the missing half, so the fix is a conjunction:
 
 ```lean
 theorem circUnitary?_isSome_of_source' {dim : Nat} (c : Circ) (env off genv aenv fuel)
@@ -576,10 +576,10 @@ theorem circUnitary?_isSome_of_source' {dim : Nat} (c : Circ) (env off genv aenv
     (hl : lowerReady (elabAt genv aenv fuel env c) = true) :
     (circUnitary? dim c env off genv aenv fuel).isSome = true
 ```
-`lowerReady`'s `.ctrl` arm admits only `.Rz` bodies (`ctrlRz`, `CircBaseComBridge.lean:357`), so
+`lowerReady`'s `.ctrl` arm admits only `.Rz` bodies (`ctrlRz`, `FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean`), so
 this covers the phase-ladder shape but not a general controlled gadget. Widening `lowerReady`'s
 `.ctrl` arm to "`toGate?`-able and `ctrlBy`-able" is noted as a local change at
-`CircBaseComBridge.lean:694-696`.
+`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComBridge.lean`.
 
 **M7 — DEPTH. The largest gap, and it is structural.** There is no `Circ → layers` function anywhere
 in the tree, and `Cost` has no layering field. `SPEC_NORM.md` §4 makes depth mandatory in every `R`
@@ -605,7 +605,7 @@ the same shape as the sixteen-semantics problem, one level down.
 
 **M9 — `.prim` and recursive gadget environments.** `toBaseCom` refuses `.prim` (`:151`), and no
 syntactic measure of `c` can bound the fuel a recursive `GadgetEnv` needs (`elab_saturates`' own
-scope note; `GateLang.lean:428-433` records `unaryQROM` recursing on its address width). Both are
+scope note; `Circ.expand` in `FormalRV/QParam/GateLang/CircAndGadgets.lean` records `unaryQROM` recursing on its address width). Both are
 pre-existing, both are visible as `none` rather than as a wrong answer, and neither is closable at
 the language layer — a `.prim` needs a target-side body, and a recursive library needs a measure that
 lives in `genv`.

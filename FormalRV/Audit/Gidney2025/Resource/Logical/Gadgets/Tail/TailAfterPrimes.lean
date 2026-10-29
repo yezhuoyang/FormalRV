@@ -35,7 +35,7 @@ only column so far whose body reads `W1`, `w1`, `m`, `D`, `expBase`, `dlogBase`,
 `cb` and nothing else, and `elab_call_idM` continues in the CALLER's `env` — so those ten resolve
 against `eenv`, and the circuit half below takes their values as hypotheses on `eenv` instead of on
 an argument list.  That is not a weakening: `GExpr.eval` reads `.var` by NAME, so an `eenv`
-missing one of them reads `0` (`GateLang.lean:79`, `.getD 0`) and the column would be quietly about
+missing one of them reads `0` (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`, `.getD 0`) and the column would be quietly about
 a different circuit.  Each of the five that MOVE a key is pinned by its own hypothesis.
 
 THE LEDGER IS `gLoop1` + AN INLINED `mzDescending` + A VENT BAND, and every one of those three

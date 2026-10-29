@@ -421,7 +421,7 @@ theorem MAJ_refutes_toffoli_zero (F : Nat) (c : Ctx) :
 /-! ## §6 `mz` — the measuring row
 
 THE `meas` KEY IS REAL HERE.  The body is `measure q0 ↦ c[cb]` then `when c[cb]: X(q0)`, and
-`Circ.costN?`'s `.cif` arm at `n = 0` prices the BODY UNCONDITIONALLY (`GateLang.lean:2017`) — so
+`Circ.costN?`'s `.cif` arm at `n = 0` prices the BODY UNCONDITIONALLY (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) — so
 the `X` is charged whether or not the branch is taken.  THAT IS A WORST-CASE READING, and it is
 the reading `specCostOK` is an equality against; a `resource` line is a BOUND, not an expectation.
 The declared `clifford: 1` matches it exactly. -/

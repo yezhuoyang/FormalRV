@@ -169,8 +169,8 @@ def Circ.groundIn (known : List String) (c : Circ) : Bool :=
 
     | name | means | accepts `forRange 0 3 (X (var "i"))`? |
     |---|---|---|
-    | `FormalRV.QParam.isGround` (`Elab.lean:457`) | `elabAt`'s image: every index a `.lit`, no `call`/`ite`/loop | **no** |
-    | `ProgramAdapters.CircGround.ground` (`CircGround.lean:93`) | `instantiate`'s image — the SAME predicate, second copy | **no** |
+    | `FormalRV.QParam.isGround` (`FormalRV/QParam/Elab.lean`) | `elabAt`'s image: every index a `.lit`, no `call`/`ite`/loop | **no** |
+    | `ProgramAdapters.CircGround.ground` (`FormalRV/Compile/Passes/QecSemantics.lean`) | `instantiate`'s image — the SAME predicate, second copy | **no** |
     | `Circ.groundClosed` (here) | call-free ∧ no free names | **yes** |
 
     THE FIRST TWO ARE A PRE-EXISTING DUPLICATE — the same predicate ARM FOR ARM (the arms are

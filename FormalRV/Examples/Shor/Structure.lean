@@ -111,7 +111,7 @@ theorem lower_unrollAsc_lt {dim : Nat} (aenv : ArrEnv) {g : Nat → Circ} {env :
 /-! ### §0.3 The `0 < comOps` plumbing
 
 `0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
-satisfies `= some C` and proves nothing (`Norm.lean:78`). -/
+satisfies `= some C` and proves nothing (`comOps` in `FormalRV/QParamSpec/LoweringDomain.lean`). -/
 
 /-- An `H` leaf lowers to ONE `Com.embedU` — the named, parameter-independent witness that makes
     `0 < comOps` true rather than merely non-refuted. -/
@@ -139,7 +139,7 @@ theorem lower_unrollAsc_ops {dim : Nat} (aenv : ArrEnv) {g : Nat → Circ} {env 
 `FormalRV.Examples.Shor.Slots.ctrl_embed_lowers` fires: `isGround` (there is no `BaseCom` otherwise), `unitaryFrag`
 and `ctrlFree` (both are hypotheses of `Norm.lean`'s `control?_isSome_of_fresh` — a controlled
 MEASUREMENT is not a controlled unitary, and a nested control is multi-control), and `comReady`
-(which with `ctrlFree` gives the lowering outright, `Norm.lean:254`).  Walking Shor's twenty-two
+(which with `ctrlFree` gives the lowering outright, `toBaseCom_isSome_of_comReady_ctrlFree` in `FormalRV/QParamSpec/LoweringDomain.lean`).  Walking Shor's twenty-two
 arithmetic gadgets four times is four times the file for no extra content; `GA` walks once.
 
 `GA` is NOT available for `measurePhase` — that gadget MEASURES, so `unitaryFrag` is `false` by
@@ -751,7 +751,7 @@ theorem qftInv_defines :
     ∀ fuel ≥ 7.
 
     The rungs are `Circ.cphase b t k = .ctrl b (.Rz t k)` — quantum CONTROLS.  They lower
-    because `Circ.toBaseCom`'s DEDICATED `CRz` arm (`GateLangLower.lean:105`) precedes the general
+    because `Circ.toBaseCom`'s DEDICATED `CRz` arm (`FormalRV/Shor/Program/GateLangLower.lean`) precedes the general
     `.ctrl` arm and emits one `Com.embedU` unconditionally, which is precisely the arm
     `Norm.lean`'s `ctrlFree` was widened to admit.  A `ctrlFree` that refused every `.ctrl` would
     make this gadget — and therefore the whole program — unlowerable. -/
@@ -868,7 +868,7 @@ theorem shor_loopsLive_holds : shor_loopsLive :=
 /-! ### §3.1 The lowering
 
 THE MODEXP CELL IS THE WHOLE DIFFICULTY, AND IT IS WHERE `W4` IS SPENT.  Every other stage is a
-`GA` term (`Norm.lean:254` lowers it outright) or `measurePhase` (§2.8).  The cell is
+`GA` term (`toBaseCom_isSome_of_comReady_ctrlFree` in `FormalRV/QParamSpec/LoweringDomain.lean` lowers it outright) or `measurePhase` (§2.8).  The cell is
 `ctrl j (embed m B)`, and `Com.control?` refuses when `j` lies in the body's support — so the cell
 lowers at `k < m` and NOT beyond, which is why §0.2's bounded rule exists. -/
 

@@ -30,7 +30,7 @@ global, the density does not see it, and a verification stated that way is conte
 the case where the phase survives, and `ExB.rzChainU_relative_phase` is the theorem for it.
 
 THE ANGLE CONVENTION, CHECKED RATHER THAN ASSUMED.  `Circ.Rz q k` lowers to
-`BaseUCom.Rz (-(π / 2^k)) q` (`GateLangLower.lean:77-79`), so `n` copies accumulate `-nπ/2^j`;
+`BaseUCom.Rz (-(π / 2^k)) q` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so `n` copies accumulate `-nπ/2^j`;
 and the spec's `ω(-n, 2^(j+1))` is `exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  They agree — but the
 SIGN is the part that had to be looked up, not guessed. -/
 
@@ -83,7 +83,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 THE ANGLE CONVENTION IS THE WHOLE ARITHMETIC CONTENT.  `Circ.Rz q j` lowers to angle
 `-(π/2^j)`, so `n` copies give `-nπ/2^j`; the spec's `ω(-n, 2^(j+1))` is
-`exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  Equal — checked against `GateLangLower.lean:77`, not
+`exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  Equal — checked against `Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, not
 assumed.
 
 The `assumes` is a SUPERPOSITION, which is what gives the row content: on a basis input this
@@ -177,7 +177,7 @@ theorem rzLadder_row_is_satisfiable (F : Nat) :
 Both `assumes` and `ensures` name the SAME basis state, differing by a scalar, so this is §14's
 `specTriple_of_phase_eigen` shape exactly — the `embedU` arm, which needs no `0 < dim`.
 
-`Circ.ctrl q (.Rz t k)` HAS ITS OWN LOWERING ARM (`GateLangLower.lean:133`), ahead of the
+`Circ.ctrl q (.Rz t k)` HAS ITS OWN LOWERING ARM (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), ahead of the
 general `.ctrl` arm, and the emitted term is DEFINITIONALLY `BaseUCom.controlled_Rz` — so
 `QPE.controlled_Rz_acts_on_basis_correct` is the eigenvector fact, already proved. -/
 
@@ -399,7 +399,7 @@ theorem mz_assumes : mzReq.assumes
 
 /-- **`mz` LOWERS TO THE TWO `Com.meas`es `zeroAt_mzInto_cell` IS ABOUT.**
     Note the asymmetry, which is `toBaseCom`'s and not a typo: the QUBIT index carries `off`, the
-    RECORD index does not (`GateLangLower.lean:108`).  It is the arm-for-arm image of `Circ.runAt`
+    RECORD index does not (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  It is the arm-for-arm image of `Circ.runAt`
     and is pinned by `EmbedIsAMap`'s `RecordFree`; it holds for programs and gadgets alike.
     The record index is the caller-supplied `CB`, so the asymmetry is visible in the statement. -/
 theorem mz_lower (dim Q CB off : Nat) :

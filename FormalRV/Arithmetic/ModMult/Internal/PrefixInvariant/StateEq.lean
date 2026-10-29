@@ -129,7 +129,7 @@ theorem modmult_step_state_eq
 /-! ## q_start-parametric one-step state equality.
 
 `funext q` case split mirrors the hard-coded `modmult_step_state_eq`
-(line 2182) but generalised to free `q_start`, `flagPos`, and `dim`.
+(above) but generalised to free `q_start`, `flagPos`, and `dim`.
 
 Case structure (after `funext q`):
 - `q ≥ q_start + 2 * bits + 1 + bits` → above layout (`_step_above_layout_false_qstart`).
@@ -336,7 +336,7 @@ Composes:
 
 /-- q_start-parametric: decoded target of the initial input state
 equals the accumulator value (assuming `acc < 2^bits`).  Port of
-`mult_input_target_decode` (line 115). -/
+`mult_input_target_decode` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
 theorem mult_input_target_decode_qstart
     (bits q_start m acc : Nat) (hacc : acc < 2 ^ bits) :
     cuccaro_target_val bits q_start (mult_input_F_qstart bits q_start m acc) = acc := by
@@ -352,7 +352,7 @@ theorem mult_input_target_decode_qstart
   exact Nat.mod_eq_of_lt hacc
 
 /-- q_start-parametric prefix state equality.  Port of
-`modmult_prefix_state_eq` (line 2416). -/
+`modmult_prefix_state_eq` (above). -/
 theorem modmult_prefix_state_eq_qstart
     (bits q_start N a m k flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -380,7 +380,7 @@ theorem modmult_prefix_state_eq_qstart
 
 /-- q_start-parametric prefix target decode (corollary of prefix
 state equality).  Port of `modmult_prefix_target_decode`
-(line 2443). -/
+(above). -/
 theorem modmult_prefix_target_decode_qstart
     (bits q_start N a m k flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -404,7 +404,7 @@ theorem modmult_prefix_target_decode_qstart
 After applying `modmult_const_gate_qstart bits q_start N a
 flagPos` to `mult_input_F_qstart bits q_start m 0`, the target
 register decodes to `(a * m) % N`.  Port of
-`modmult_const_gate_target_decode` (line 2461). -/
+`modmult_const_gate_target_decode` (above). -/
 theorem modmult_const_gate_target_decode_qstart
     (bits q_start N a m flagPos dim : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)

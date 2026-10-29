@@ -460,7 +460,7 @@ theorem StL_CCX {dim : Nat} {lenv : VarEnv} {aenv : ArrEnv} (a b c : GExpr) (x y
 /-! ### §S2b. The release cell
 
 `GidneyPrograms.measANDNRelease` has FOUR arguments and the cell is `measure c s ⨾ cif s …` with
-`s = cb + i` (`GidneyPrograms.lean:145/241-268`).  A cell measuring the carry INTO ITSELF
+`s = cb + i` (`measANDNRelease` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean` `/241-268`).  A cell measuring the carry INTO ITSELF
 (`measure c c ⨾ cif c …`) would clear the record with the reset, the two outcome branches would
 coincide, and the channel would be `pureOf → pureOf`; the record slot `s` is what changes that:
 
@@ -709,7 +709,7 @@ Both would be built out of §S4b's three cells, so both inherit the refutation. 
 PURE PREFIX — the forward sweep and the final CX cascade contain no measurement at all — and it is
 stated below on the composite the program actually runs before its reverse sweep
 (`gidneyAddMeasured = gidneyForward ⨾ (finalCxCascade ⨾ gidneyMeasReverse)`,
-`GidneyPrograms.lean:269`).
+`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`).
 
 HONEST ABOUT SHAPE: `⨾` is `infixr`, so `gidneyForward ⨾ finalCxCascade` is a RE-ASSOCIATION of
 the body's first two calls, not a literal subterm.  It is the same circuit, and saying so here is

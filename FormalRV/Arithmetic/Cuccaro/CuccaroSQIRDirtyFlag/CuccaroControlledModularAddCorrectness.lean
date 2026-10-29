@@ -297,7 +297,7 @@ candidate commutes with `update` at controlIdx outside workspace ∪
 q_start-parametric port of
 `sqir_style_modAddConst_clean_candidate_commute_update_control_outside`.
 All sub-deps are q_start-parametric:
-- `cuccaro_addConstGate_commute_update_outside_workspace` (CuccaroSQIRCondAdd.lean:685);
+- `cuccaro_addConstGate_commute_update_outside_workspace` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`);
 - `sqir_style_compareConst_candidate_commute_update_outside_fun` (CuccaroSQIRDirtyFlag.lean:3132);
 - `sqir_conditionalSubConstGate_commute_update_outside_fun` (:3174);
 - `Gate.applyNat_X_commute_update_outside_fun` (:3039, generic). -/
@@ -338,7 +338,7 @@ applied to `cuccaro_input_F q_start false 0 x`, with the
 Dependencies (all q_start-parametric):
 - `sqir_style_modAddConst_clean_candidate_commute_update_control_outside_qstart`
   (above);
-- `sqir_conditionalAddConstGate_apply_true_fun` (CuccaroSQIRCondAdd.lean:379);
+- `sqir_conditionalAddConstGate_apply_true_fun` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`);
 - `sqir_conditionalSubConstGate_preserves_outside` (:2951);
 - `sqir_style_compareConst_candidate_frame_outside` (:175);
 - `cuccaro_addConstGate_preserves_outside_workspace_at` (:2918);
@@ -587,7 +587,7 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode_control_true
 /-- **q_start-parametric clean-candidate
 flag restoration.**  At `flagPos`, the uncontrolled clean candidate
 restores the flag to `false`.  Direct q_start port of
-`sqir_style_modAddConst_clean_candidate_flag_restored` (line 1462). -/
+`sqir_style_modAddConst_clean_candidate_flag_restored` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRDirtyFlag/CuccaroCleanModularAddCorrectness/CleanIdentityAndTotalTheorem.lean`). -/
 theorem sqir_style_modAddConst_clean_candidate_flag_restored_qstart
     (bits q_start N c x flagPos : Nat)
     (hbits : 1 ≤ bits)
@@ -1082,7 +1082,7 @@ re-massaged to match the statement's `if control then (x+c)%N else x`
 shape at `c = 0`) and the `c > 0` case (delegated to
 `_candidate_clean_qstart`).
 
-Mirrors `sqir_style_controlledModAddConst_gate_clean` (line 3871)
+Mirrors `sqir_style_controlledModAddConst_gate_clean` (below)
 with general `q_start`, `flagPos`, `controlIdx`, and free `dim`. -/
 theorem sqir_style_controlledModAddConst_gate_clean_qstart
     (bits q_start N c x dim controlIdx flagPos : Nat) (control : Bool)

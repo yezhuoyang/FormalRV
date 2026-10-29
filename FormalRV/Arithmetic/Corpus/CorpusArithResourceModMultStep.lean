@@ -341,7 +341,7 @@ constant `(a·2^j) % N`), so this is `CostCallLoop.cost_call_forRange_sum_env` �
 `ulMultiIteration` and `wdWindowedMul` use.
 
 **THE HANDOFF SAID "no `valN_*` rule for that arm exists yet" AND THAT WAS WRONG.**
-`BasisRail.valN_iteCmp_eq` (`Rail.lean:565`) is exactly the `=`-tested conditional rule, and
+`BasisRail.valN_iteCmp_eq` (`FormalRV/QParamSpec/Basis/Rail/NatValues.lean`) is exactly the `=`-tested conditional rule, and
 `nz(x) = if x = 0 then 0 else 1` parses to `SExpr.iteCmp CmpOp.eq (var "x") (lit 0) (lit 0)
 (lit 1)`.  I wrote that refusal MYSELF, hours earlier, and it was falsified by one `grep` for the
 constructor name — which is precisely the habit §3 of the handoff exists to enforce.  A refusal is

@@ -114,7 +114,7 @@ def parseCSlot (s : String) : Option IdxExpr :=
   if t.startsWith "c[" && t.endsWith "]" then parseIdx ((t.drop 2).toString.dropRight 1) else none
 
 /-- The corridor a `request` presents.  `route[r,c0,w)` keeps the row (a corridor's row is what
-distinguishes it from the ancilla band, `Render.lean:203-206`); `anc[lo,hi)` is read into row 2,
+distinguishes it from the ancilla band, `routeRegionOf` in `FormalRV/QParamQEC/Render.lean`); `anc[lo,hi)` is read into row 2,
 which is the routing band by the same declared convention. -/
 def parseRouteE (s : String) : Option RegionE :=
   let t := s.trim
@@ -130,7 +130,7 @@ def parseRouteE (s : String) : Option RegionE :=
 
 /-- The ancilla band an `alloc` opens.
 
-THE WIDTH IS BUILT AS `.sub hi lo`, LITERALLY.  `Render.halfOpen` (`Render.lean:185-190`) recovers
+THE WIDTH IS BUILT AS `.sub hi lo`, LITERALLY.  `Render.halfOpen` (`FormalRV/QParamQEC/Render.lean`) recovers
 `hi` exactly when the width is that difference and writes `lo + w` otherwise — the same number, a
 DIFFERENT `IdxExpr`, and no normaliser may be used to make the two one. -/
 def ancRegionE (r : RangeE) : RegionE := .rect (.lit 1) r.lo (.sub r.hi r.lo)
@@ -152,7 +152,7 @@ def parseForE (l : String) : Option (String × IdxExpr × IdxExpr) :=
   | _ => none
 
 /-- **`if <a> REL <b>:` AS AN IVERSON BRACKET.**  The six relations `Render.RelOp` prints
-(`Render.lean:320-325`) and nothing else.
+(`RelOp`, `RelOp.negStr` in `FormalRV/QParamQEC/Render.lean`) and nothing else.
 
 `>=`/`>`/`!=` are the NEGATIONS of the three brackets §3 defines, not three more brackets.
 `notI (ltI a b)` is the term `Render.guardOf` reads back as `b - a < 1` — the same term, the same
@@ -272,7 +272,7 @@ def nextInd : Lines → Nat
 **DISPATCH ORDER IS THE HAZARD.**  A gadget call matches "anything ending in `)`", and
 `extract … -> c[lo,hi)`, `decode … c[lo,hi)`, `magic … -> anc[lo,hi)` and `ppmrotQEC(…) …` ALL end
 in `)`.  Every keyword production is therefore tested BEFORE the call, and the call is LAST.
-`.qppm`'s `File.lean:259` records this defect class from the other side. -/
+`.qppm`'s `parseBlock` in `FormalRV/QParamPPM/File.lean` records this defect class from the other side. -/
 def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
     Except String (QECProg × RState) :=
   if l.startsWith "extract " then
@@ -682,7 +682,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
 block: every line after a gadget call vanished, all fourteen artifacts silently lost lines
 (`Gidney2025` 1158 → 1000), and the emitter's gate could not see it because the dropped
 statements were INSIDE gadget bodies and the gadget TALLY was still exactly right
-(`QParamPPM/File.lean:277-304`).  This is the single most expensive defect class on this rail.
+(`parseCall`, `parseBlock` in `FormalRV/QParamPPM/File.lean`).  This is the single most expensive defect class on this rail.
 
 **THE SIBLING RECURSION IS AN ACCUMULATOR.**  Written the obvious way — recurse for the rest of
 the block, then cons — the descent is once per LINE, and `GE2021` is 11,082.  `QParamSys` records

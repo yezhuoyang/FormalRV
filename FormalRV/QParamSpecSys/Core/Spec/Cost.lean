@@ -523,7 +523,7 @@ where
       --   timed in µs therefore had its starts read as ns and its holds in ns, compressing the
       --   whole schedule by 1000×.  `ParallelExtraction_d3` peaked at **32** concurrent gates
       --   and **32** routing corridors under that reading against a supply of 4 — an entirely
-      --   manufactured over-subscription.  `Time.toNs` had been PROVED CORRECT at `SysProg.lean:849`
+      --   manufactured over-subscription.  `Time.toNs` had been PROVED CORRECT at `conversion_is_exact` in `FormalRV/System/SysProg.lean`
       --   and had ZERO CALLERS ON THIS RAIL, which is the shape this repo keeps finding: the fix
       --   was written, verified, and never wired in.
       let s := off + Time.toNs env o.startAt

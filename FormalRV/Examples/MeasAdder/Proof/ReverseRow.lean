@@ -95,7 +95,7 @@ theorem ma_vRevSeg_value (j x : Nat) :
       (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
       (∀ f, SExpr.evalF maDefs f c Je = (j : ℂ)) →
       -- ONE FUEL, NOT `∀ f`, AND THE DIFFERENCE IS THE WHOLE LEMMA'S REACHABILITY.
-      --   `SExpr.evalF`'s zero-fuel arm is `| 0, _, .app _ _ => 0` (QParamExpr.lean:443), so a
+      --   `SExpr.evalF`'s zero-fuel arm is `| 0, _, .app _ _ => 0` (`FormalRV/QParamSpec/QParam/QParamExpr.lean`), so a
       --   `∀ f` hypothesis on `Xe` FORCES `x = 0` the moment `Xe` is an application — and the row
       --   this lemma exists for puts `vMLast[n-1, x]` in exactly that slot.  Stated with `∀ f`
       --   the lemma is UNSATISFIABLE at its own use site: green, clean, and unusable.

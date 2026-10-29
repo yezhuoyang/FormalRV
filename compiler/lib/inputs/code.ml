@@ -249,7 +249,7 @@ let rotated_surface (d : int) : block =
        `Compile/SurgeryVerified.lean` verifies the surgery of the code this
        compiler actually uses.  Owner: *"don't reinvent it, reuse it."*
 
-     The convention (RotatedSurface.lean:33-77): data qubit (r,c) has index
+     The convention (`ridx` to `rotatedSurface` in `FormalRV/QEC/Codes/Surface/RotatedSurface.lean`): data qubit (r,c) has index
      r*d + c.  A DUAL FACE (a,b), for a,b in [0,d], carries a stabiliser on its
      four corner data qubits clipped to the grid, provided the face is not a
      corner and survives the boundary trim: top/bottom face-edges keep only
@@ -288,7 +288,7 @@ let rotated_surface (d : int) : block =
   ; k = 1
   ; d
   ; stabs = colour_checks PX true @ colour_checks PZ false
-    (* AND THE LOGICALS ARE LEAN'S TOO (RotatedLogical.lean:33-42):
+    (* AND THE LOGICALS ARE LEAN'S TOO (`logicalXSupp` to `logicalZ` in `FormalRV/QEC/Codes/Surface/RotatedLogical.lean`):
          logicalX = COLUMN 0, logicalZ = ROW 0.  Mine had them the other way
          round, which on its own would have made every merge measure the
          conjugate operator. *)

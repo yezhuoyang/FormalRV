@@ -55,7 +55,7 @@ set_option maxRecDepth 100000
 
 /-- **THE PARSE-BOUND COST HANDLE, control-FULL.**  `Circ.pevalAt` resolves the four gadget calls
 of the `shor` program against the parsed environment `shGadgets`, and `Circ.costSym`
-(`Shor/Program/CostSym.lean:155`) walks the result into a `CostExpr` — a cost SYMBOLIC in the
+(`Circ.costSym` in `FormalRV/Shor/Program/CostSym.lean`) walks the result into a `CostExpr` — a cost SYMBOLIC in the
 program's own parameters `m, bits, N, a, ainv`.  Fuel 24 is `Examples/Shor/GadgetSpec.lean`'s.
 
 "control-full" means the `ctrl j:` wrapper of the modular-multiplication loop is still there, so
@@ -71,20 +71,20 @@ theorem shCE_isSome :
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_isSome
 
 /-- **[CTRL-1]** the control-elimination pass ACCEPTS the parsed program, so `shProgCtrlFree`'s
-`.getD .skip` arm (`CtrlDescend.lean:64`) is unreachable — without this pin every `shCEfree`
+`.getD .skip` arm (`shProgCtrlFree` in `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`) is unreachable — without this pin every `shCEfree`
 statement below could be a statement about the empty circuit. -/
 theorem elimCtrl_isSome : (elimCtrlG shSlots shAnc shProgC).isSome = true := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.elimCtrl_isSome
 
 /-- and the gadget environment the control-free program calls into really closes: `ctlClose`
-returns `none` on ANY failure, so `isSome` is the whole claim (`CtrlDescend.lean:96`). -/
+returns `none` on ANY failure, so `isSome` is the whole claim (`shGadgetsCtl` in `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`). -/
 theorem ctlClose_isSome : (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).isSome = true := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.ctlClose_isSome
 
 /-- **THE CONTROL-FREE COST HANDLE** — the cost of what the PPM emitter actually sees.
-`shProgCtrlFree = (elimCtrlG shSlots shAnc shProgC).getD .skip` (`CtrlDescend.lean:64`) and
+`shProgCtrlFree = (elimCtrlG shSlots shAnc shProgC).getD .skip` (`FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`) and
 `shGadgetsCtl` is its twin-closed gadget environment (`:96`).  Fuel 40, as in the bridge probe.
 
 Its `t` column IS the emitted π/8 site count up to the IQFT's synthesised rotations; its `rot`
@@ -100,7 +100,7 @@ theorem shCEfree_isSome :
 
 /-! # §1b  The parameter point
 
-`Shor.prog`'s `params` line is `m, bits, N, a, ainv, rec` (`ProgramRow.lean:93` builds the
+`Shor.prog`'s `params` line is `m, bits, N, a, ainv, rec` (`shorEnv` in `FormalRV/Audit/Textbook/Semantic/Composition/ProgramRow.lean` builds the
 `VarEnv` in that order).  `N a ainv` occur in the cost expression ONLY inside `GPred`s
 (`iteE`/`testBit`/`isZero`): they select branches, they never scale counts.  `rec` is not read by
 the cost at all — that is `shCE_readsVar_rec`, and it is why the QUBIT summand downstream must read
@@ -123,7 +123,7 @@ structure ShorPt where
   recWidth : Nat
 deriving Repr, DecidableEq
 
-/-- the point's `VarEnv`, in the artifact's own order (`ProgramRow.lean:93`). -/
+/-- the point's `VarEnv`, in the artifact's own order (`shorEnv` in `FormalRV/Audit/Textbook/Semantic/Composition/ProgramRow.lean`). -/
 def ShorPt.env (p : ShorPt) : VarEnv := shorEnv p.m p.bits p.N p.a p.ainv p.recWidth
 
 /-- **[CTRL-2]** the cost of the parsed program does not read `rec`. -/
@@ -137,7 +137,7 @@ theorem shCEfree_readsVar_rec : shCEfree.readsVar "rec" = false := by decide
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_readsVar_rec
 
 /-- **LEGALITY IS THE PARSED `requires`.**  This conjunction is, conjunct for conjunct and in
-order, the conclusion of `shCons_decode` (`RequiresDecode.lean:118-122`) — the ℕ facts that file
+order, the conclusion of `shCons_decode` (`FormalRV/Audit/Textbook/Semantic/Contracts/RequiresDecode.lean`) — the ℕ facts that file
 DERIVES from `shShorReq.requires`, which is itself pinned to the artifact by
 `shor_requires_split : shShorReq.requires = SProp'.imp shAnt shCons := rfl`.
 
@@ -225,7 +225,7 @@ theorem shCE_costSym_eq :
   option_eq_some_getD (CostExpr.lit {}) shCE_isSome
 
 /-- **THE SAME NUMBERS, ABOUT `Circ.cost?` OF THE PARSED PROGRAM.**  Routed through
-`costSym_sound` (`Shor/Program/CostSym.lean:290`), so the claim is about the repo's CONCRETE cost
+`costSym_sound` (`FormalRV/Shor/Program/CostSym.lean`), so the claim is about the repo's CONCRETE cost
 walk over the partially evaluated parse, not only about the symbolic expression `shCE`.  This is
 the pin that makes `shCE` unable to be a second, independently drifting cost model. -/
 theorem shCE_cost?_witness :

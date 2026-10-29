@@ -70,7 +70,7 @@ The textbook inverse-QFT phase ladder, written once, parametrically, in `Circ`:
       H t
 
 **THE BIT REVERSAL IS ABSENT AND CANNOT BE PRESENT.** `Circ`'s eighteen constructors
-(`GateLang.lean:142`) contain no SWAP, and a swap is not derivable: `CX a b ⨾ CX b a ⨾ CX a b`
+(`FormalRV/QParam/GateLang/CircAndGadgets.lean`) contain no SWAP, and a swap is not derivable: `CX a b ⨾ CX b a ⨾ CX a b`
 would do it, but the ladder's register is in superposition and the exercise's point is that the
 gadget realises the transform *up to* the permutation, which §5 states and §7 proves is not
 optional. -/
@@ -187,7 +187,7 @@ theorem elab_iqftLadder_capture (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (en
 
 /-! ## §3. The shipped lowering — `Circ` to the repo's `BaseCom`
 
-Still structure: `Option (BaseCom dim)` equations. `Circ.toBaseCom` (`GateLangLower.lean:64`) is
+Still structure: `Option (BaseCom dim)` equations. `Circ.toBaseCom` (`FormalRV/Shor/Program/GateLangLower.lean`) is
 the repo's own single lowering; this file does not define a second one. The mirrors below are
 `BaseCom`-valued functions of NUMBERS — they never see a `Circ`. -/
 
@@ -211,7 +211,7 @@ noncomputable def downCom (dim base n : Nat) : BaseCom dim → Nat → BaseCom d
 
 /-- **THE RUNG-CHAIN LOWERING.** This is the arm that makes the exercise possible at all:
     `Circ.cphase = ctrl _ (Rz _ _)` hits `toBaseCom`'s dedicated controlled-phase arm
-    (`GateLangLower.lean:96-118`), whose emitted term is DEFINITIONALLY
+    (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), whose emitted term is DEFINITIONALLY
     `Framework.BaseUCom.controlled_Rz` — the very constant `FormalRV/QFT` proves the IQFT about.
     The general `.ctrl` arm would have returned `none` (it routes through `toGate?`, which has no
     `Rz`). ABSTRACT `m`, `off`, `dim`, `env`. -/
@@ -325,8 +325,8 @@ theorem uc_eval_rungCom (dim : Nat) (hd : 0 < dim) (t : Nat) :
       rw [show t + 1 + m - t = m + 1 from by omega]
 
 /-- **THE TREE HAS TWO `controlled_Rz`s.** `FormalRV.SQIRPort.controlled_Rz`
-    (`QPE/ControlledGates.lean:129`) and `FormalRV.Framework.BaseUCom.controlled_Rz`
-    (`QPE/QPE.lean:50`) are separate constants with identical bodies — the QFT column's fold lemma
+    (`FormalRV/QPE/ControlledGates.lean`) and `FormalRV.Framework.BaseUCom.controlled_Rz`
+    (`controlled_Rz` in `FormalRV/QPE/QPE.lean`) are separate constants with identical bodies — the QFT column's fold lemma
     is stated about the first, and `Circ.toBaseCom`'s controlled-phase arm emits the second. They
     are `rfl`-equal, and this is the bridge; it is recorded rather than papered over, because a
     duplicated definition is how two provably-different objects usually start. -/
@@ -509,7 +509,7 @@ theorem qft_S_density (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv
 CONFINEMENT statement on the resource path: every wire the elaborated gadget touches is `< n`, so
 there is no ancilla, nothing outside the band is written, and the qubit count is `n` — the `space:
 n, no reuse` clause of `R`. Proved by the shipped fold lemma `Circ.mem_wires_foldl_seq_iff`
-(`WiresFootprint.lean:118`), not re-derived. -/
+(`Circ.mem_wires_foldl_seq_iff` in `FormalRV/Shor/Program/WiresFootprint.lean`), not re-derived. -/
 
 /-- A rung touches exactly its control and its target — `Circ.wires` on `ctrl`/`Rz`, definitional. -/
 theorem wires_rungCell (env : VarEnv) (aenv : ArrEnv) (t k : Nat) :
@@ -551,7 +551,7 @@ theorem qft_A_gadget (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
 /-! ## §7. The R-spec, part 1 — the count
 
 The RESOURCE path. It shares only elaboration with §4-§5: nothing below mentions a matrix, a state
-or `uc_eval`, and nothing above mentions `Cost`. `Circ.cost?` (`GateLang.lean:1187`) is the repo's
+or `uc_eval`, and nothing above mentions `Cost`. `Circ.cost?` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) is the repo's
 own cost walk; this file does not define a second one.
 
 `Cost` has no algebraic instances in the repo, so the four monoid facts the loop's accumulator
@@ -893,7 +893,7 @@ theorem qft_N_bitRev_required_total (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
 /-! ## §9. The R-spec, part 2 — depth, and the refutation of the spec's depth clause
 
 **The shipped depth analysis cannot see this circuit.** `Layering.toffoliDepth` counts TOFFOLI
-layers (`Layering.lean:180`) and the QFT ladder contains no Toffoli, so it reports `0` for every
+layers (`toffoliDepth` in `FormalRV/Shor/Program/Layering.lean`) and the QFT ladder contains no Toffoli, so it reports `0` for every
 width — true, and useless. The ASAP schedule below is the SAME greedy rule over the SAME shipped
 supports walk `Layering.opSupports` (which already carries the accumulated `ctrl` wires, so a
 controlled phase correctly occupies BOTH its wires), with every operation occupying a layer. It is
@@ -1271,7 +1271,7 @@ theorem rz_angle_neg (k : Nat) : -(Real.pi / (2 : ℝ) ^ k) < 0 := by
   linarith
 
 /-- **THE CONSTRUCTIVE HALF OF THE MERGE.** The gap is closable without a new constructor,
-    because `Rz` is `diag(1, e^{iλ})` (`U_Rz λ = R 0 0 λ`, `QuantumGate.lean:106`) and therefore
+    because `Rz` is `diag(1, e^{iλ})` (`U_Rz λ = R 0 0 λ`, `FormalRV/Core/QuantumGate.lean`) and therefore
     `2π`-periodic: chaining the phases `−π/2^j` for `j = 0 … k` gives total angle
     `−2π + π/2^k`, which is `+π/2^k` modulo `2π`. This is that arithmetic identity — the piece a
     merge would rest on. The target-side periodicity is `FormalRV.Framework.Rz_periodic`

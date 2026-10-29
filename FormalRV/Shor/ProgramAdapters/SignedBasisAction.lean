@@ -120,7 +120,7 @@ theorem signed_Z (dim n : Nat) (h : n < dim) :
 
 /-! ## §3. Composition
 
-`uc_eval (UCom.seq u₁ u₂) = uc_eval u₂ * uc_eval u₁` (`UnitarySemantics.lean:407`), i.e. `u₁` runs
+`uc_eval (UCom.seq u₁ u₂) = uc_eval u₂ * uc_eval u₁` (`FormalRV/Core/UnitarySem/UnitarySemantics.lean`), i.e. `u₁` runs
 FIRST.  The sign of the composite is the XOR of the two, with the second one read at the state the
 first one produced — this is exactly the accumulation the paper's vent performs. -/
 

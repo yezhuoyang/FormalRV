@@ -189,7 +189,7 @@ theorem evalF_idx_any (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (i : SExpr
 THE SUBSTITUTION IS A `Ctx` PREPEND, NOT A SYNTACTIC SUBST.  The callee's parameters SHADOW the
 caller's bindings of the same name, and the caller's own bindings stay visible underneath — so a
 `define` body that mentions a name it does not bind reads the CALLER's value.  That is the shipped
-semantics (`QParamExpr.lean:445`); this lemma just names it. -/
+semantics (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`); this lemma just names it. -/
 theorem evalF_app_any (de : DefEnv) (f : Nat) (c : Ctx) (nm k : String) (args : List SExpr)
     (d : Defn) (hfind : de.find? (fun p => p.1 == nm) = some (k, d)) :
     SExpr.evalF de (f + 1) c (.app nm args)

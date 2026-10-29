@@ -190,7 +190,7 @@ program is the UNITARY acting on the ket — at ∀ vector, not just at basis st
 in it mentions a density operator, so a Layer-2 fact proved about `uc_eval u` transfers verbatim.
 
 REUSE: this is `c_eval_of_comUnitary` (the superoperator form, already proved in
-`SignedCircBridge.lean:67` by induction) composed with the conjugation step of
+`c_eval_of_comUnitary` in `FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean` by induction) composed with the conjugation step of
 `CircTwoRailBridge.c_eval_embedU_pureOf`. No new induction. -/
 theorem c_eval_pure_of_comUnitary {dim : Nat} (hd : 0 < dim) (C : BaseCom dim) (u : BaseUCom dim)
     (h : comUnitary C = some u) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
@@ -199,7 +199,7 @@ theorem c_eval_pure_of_comUnitary {dim : Nat} (hd : 0 < dim) (C : BaseCom dim) (
   simp only [Matrix.mul_assoc]
 
 /-- **THE BASIS-STATE FORM** — the shape the lane names, with `pureOf` the repo's own
-`|f⟩⟨f|` (`CircTwoRailBridge.lean:66`). -/
+`|f⟩⟨f|` (`pureOf` in `FormalRV/Shor/ProgramAdapters/Semantics/Gate/CircTwoRailBridge.lean`). -/
 theorem c_eval_pureOf_of_comUnitary {dim : Nat} (hd : 0 < dim) (C : BaseCom dim)
     (u : BaseUCom dim) (h : comUnitary C = some u) (f : Nat → Bool) :
     c_eval C (pureOf dim f)
@@ -413,7 +413,7 @@ theorem measFreeB_control? {dim : Nat} (c : Nat) :
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 
 /-- **A LOWERED `ctrl` IS MEASUREMENT-FREE, whatever its body is** — the controlled-phase arm
-emits a literal `Com.embedU` (`GateLangLower.lean:101-110`), and the general arm emits the
+emits a literal `Com.embedU` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), and the general arm emits the
 image of `Com.control?`, which never contains a `Com.meas` (`measFreeB_control?` above; the
 arm REFUSES a measured body rather than controlling it).
 
@@ -623,7 +623,7 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
   | measure _ _ => intro _ _ _ h; exact absurd h (by simp [unitaryFrag])
   | cif _ _ _ => intro _ _ _ h; exact absurd h (by simp [unitaryFrag])
   | cifPar _ _ _ _ _ _ => intro _ _ _ h; exact absurd h (by simp [unitaryFrag])
-  -- `place` REFUSES `prim` (`GateLang.lean:666`), so there is no result to constrain.
+  -- `place` REFUSES `prim` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so there is no result to constrain.
   | prim _ _ => intro _ _ hp _; exact absurd hp (by simp [Circ.place])
   | call n args p =>
       intro m b' hp _
@@ -748,7 +748,7 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
           | some d =>
               -- THE PLACEMENT SPLITS THIS ARM.  At the identity the callee body is inlined as
               -- written; at a real map the PLACED body is (`unitaryFrag_place`); and when `place`
-              -- refuses, `GateLang.lean:1528` hands back the un-inlined call, which is in the
+              -- refuses, `Circ.instantiate` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean` hands back the un-inlined call, which is in the
               -- fragment because `unitaryFrag`'s catch-all says a `call` is.
               rw [elab_call genv aenv f env hfind args m (hr := by simpa using hrv)]
               refine ihf env _ ?_
@@ -812,7 +812,7 @@ loops symbolically (`CostExpr.sum` binds the loop index), so it is stated at the
 elaborating first would unroll the loop at a concrete trip count and destroy exactly the
 parametricity an R-spec is made of. At fuel `0`, `elabAt` is the identity (`elab_fuel_zero`), so
 the default is "do not elaborate". Raise it only to inline a `.call` or resolve an `.inv`, which
-`costSymN` refuses (`CostSym.lean:118-119`). -/
+`costSymN` refuses (`FormalRV/Shor/Program/CostSym.lean`). -/
 def circCostSym? (c : Circ) (env : VarEnv := []) (genv : GadgetEnv := []) (aenv : ArrEnv := [])
     (fuel : Nat := 0) : Option CostExpr :=
   Circ.costSymN 0 (elabAt genv aenv fuel env c)
@@ -887,7 +887,7 @@ theorem circUnitary?_cif_eq_none {dim : Nat} (c : GExpr) (env : VarEnv) (off : N
 
 /-- **THE COSTING PREDICATE, RESTATED VERBATIM AS A CONTROL — DO NOT USE IT FOR ANYTHING.**
 
-This is `FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Cost.measFree` (`Cost.lean:237-243`) copied
+This is `FormalRV.Shor.ProgramAdapters.GE2021.IdealQFT.Cost.measFree` (`FormalRV/Shor/ProgramAdapters/Semantics/BaseCom/CircBaseComMeasFragment.lean`) copied
 arm for arm. It is NOT imported (that module is in the GE2021 adapter column and this one is not
 allowed to depend on it), and it exists here for exactly one purpose: to make
 `unitaryFrag_stricter_than_cost_measFree` a theorem about the ACTUAL recursion rather than a

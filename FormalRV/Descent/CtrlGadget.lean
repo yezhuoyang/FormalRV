@@ -52,7 +52,7 @@ open FormalRV.Descent.CtrlElim
 
 /-! ## §1. Naming — the `!ctl!` marker, mirroring `!rev!`.
 
-`List Char`, not `String.startsWith`, for the same reason `revMark` is (`GateLang.lean:794`):
+`List Char`, not `String.startsWith`, for the same reason `revMark` is (`FormalRV/QParam/GateLang/CircAndGadgets.lean`):
 a structural `List Char` function reduces with `"abc".toList`, so `isCtl`/`dropCtl` close by
 `rfl` at any literal name.  `String.splitOn` and friends do not. -/
 
@@ -89,12 +89,12 @@ abbrev SlotTable := String → CtlSlots
 
 /-! ## §3. The body rule.
 
-The first nine arms are `Circ.ctrlOne`'s (CtrlElim.lean:253-270) verbatim — same X→CX, CX→CCX,
+The first nine arms are `Circ.ctrlOne`'s (`FormalRV/Descent/CtrlElim.lean`) verbatim — same X→CX, CX→CCX,
 CCX→three-Toffolis-through-`anc`, and the same structural congruences.  Only the last two are new. -/
 
 /-! ### §3a. Controlled Hadamard — the gate spellings it needs.
 
-**`Circ.Rz q k` IS THE *NEGATIVE* STANDARD ROTATION.**  Its docstring (`GateLang.lean:412`)
+**`Circ.Rz q k` IS THE *NEGATIVE* STANDARD ROTATION.**  Its docstring (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`)
 says it puts `exp(-i·π/2^k)` on `|1⟩`, so `Rz q k ∝ Rz_std(-π/2^k)`: `Rz q 0` is `Z`, `Rz q 1` is
 `S†`, `Rz q 2` is `T†`.  The POSITIVE gates are composites, and getting this backwards silently
 conjugates by `Ry(-π/4)` instead of `Ry(π/4)` — which is still unitary, still type-checks, and
@@ -120,7 +120,7 @@ PHASE, which the emitter already takes natively — so a controlled Hadamard cos
 Toffoli, only the two `T`-type rotations inside the two `Ry`s.
 
 `Circ.applyNat` CANNOT SEE THIS.  It maps both `H` and `Rz` to the identity
-(`GateLang.lean:543-544`), so §4's sweep is blind here and would pass for ANY emission.  §6
+(`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so §4's sweep is blind here and would pass for ANY emission.  §6
 validates it against the 2×2 matrices instead. -/
 def ctrlH (cw q : GExpr) : Circ :=
   .seq (.seq (ryNegC q) (.ctrl cw (.Rz q (.lit 0)))) (ryPosC q)
@@ -155,7 +155,7 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   | .forRangeDown v hi b => (ctrlOneG slots anc cw b).map (Circ.forRangeDown v hi)
   -- NEW ARM 1 — CITE THE TWIN.  `cw`/`anc` are appended as WIRE arguments in the CALLEE's own
   --   frame, so the placement must be the identity: `expand1` substitutes the arguments and THEN
-  --   places the whole body (`GateLang.lean:871-876`), so a non-identity map would shift them
+  --   places the whole body (`Circ.expand1` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so a non-identity map would shift them
   --   along with everything else and the control would land somewhere else entirely.
   | .call n args m =>
       if m.isId then some (.call (ctlName n) (args ++ [cw, anc]) m)
@@ -236,11 +236,11 @@ def ctlClose (slots : SlotTable) : GadgetEnv → Nat → List String → Option 
 
 /-! ## §4. Numeric validation — every input assignment, and every way of being wrong.
 
-The reference is ALWAYS `Circ.applyNat env <source>`: its `.ctrl` arm (`GateLang.lean:549`) IS the
+The reference is ALWAYS `Circ.applyNat env <source>`: its `.ctrl` arm (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) IS the
 definition of control and its `.embed` arm (`:550-552`) IS the definition of the window.
 
 NEVER route a comparison through `Circ.toGate` — its `.ctrl` arm is `| .ctrl _ b => b.toGate env`
-(`GateLang.lean:594`), i.e. the control is ERASED, and every guard below would pass. -/
+(`Circ.toGate` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), i.e. the control is ERASED, and every guard below would pass. -/
 
 private def bitsOfN (n : Nat) : Nat → Bool := fun i => n.testBit i
 
@@ -256,7 +256,7 @@ private def sweepG (g g' : GadgetEnv) (fuel : Nat) (env : VarEnv) (s w : Nat)
 
 /-! ### §4a. The leaf arms — X and CX had zero numeric coverage in this repo.
 
-`twoToff` (`CtrlElim.lean:110`) and `gT`/`gTT` (`CtrlAncReuse.lean:153`) are CCX-only. -/
+`twoToff` (`FormalRV/Descent/CtrlElim.lean`) and `gT`/`gTT` (`CtrlAncReuse.lean:153`) are CCX-only. -/
 
 def gLeaf : Circ :=
   .seq (.seq (.X (.lit 0)) (.CX (.lit 0) (.lit 1))) (.CCX (.lit 0) (.lit 1) (.lit 2))
@@ -293,7 +293,7 @@ def srcCall : Circ := .ctrl (.lit 3) (.call "toff" [.lit 0, .lit 1, .lit 2] MapE
 def outCall : Circ :=
   (ctrlOneG slots0 (.lit 4) (.lit 3) (.call "toff" [.lit 0, .lit 1, .lit 2] MapExpr.idM)).getD .skip
 
--- N0 — RUN THIS FIRST.  `applyNat` reads a `.call` as the IDENTITY (`GateLang.lean:548`), so
+-- N0 — RUN THIS FIRST.  `applyNat` reads a `.call` as the IDENTITY (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so
 --   without expansion every guard below compares identity with identity and passes for ANY
 --   emission.  This is the guard that the battery is about something.
 #guard (Circ.expand tenv 8 srcCall).hasCall = false
@@ -459,7 +459,7 @@ def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
 
 /-! ### §5a. The `Shor` shape, in miniature.
 
-`shorProgram` (`Shor/Program/ShorFull.lean:33`) and the parsed `shProgC`
+`shorProgram` (`FormalRV/Shor/Program/ShorFull.lean`) and the parsed `shProgC`
 (`Audit/Vanilla/ProgramRow.lean:59`) both put the controlled multiplier as
 
     forRange "j" 0 m (ctrl (var "j") (embed (var "m") (call "modMulMCP" … @id)))
@@ -518,7 +518,7 @@ def toyShorOut : Circ := (elimCtrlG slots0 ancDemo toyShor).getD .skip
 
 **§4'S SWEEP IS BLIND HERE AND WOULD PASS FOR ANY EMISSION.**  `Circ.applyNat` maps `H` to the
 identity ("NOT diagonal: no bit-value meaning") and `Rz` to the identity ("diagonal: genuinely the
-identity on bit values") — `GateLang.lean:543-544`.  So the bit-value column cannot see a
+identity on bit values") — `Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`.  So the bit-value column cannot see a
 controlled Hadamard at all, and a numeric guard written in that column would be a tautology.
 
 THE CHECK REDUCES TO TWO 2×2 FACTS.  `ctrlH` emits `(I⊗U†) · CZ · (I⊗U)` — as a matrix,
@@ -555,7 +555,7 @@ private def piF2 : Float := 3.14159265358979323846
 private def hM : M2 :=
   let r := 1.0 / Float.sqrt 2.0
   ⟨(r, 0.0), (r, 0.0), (r, 0.0), (-r, 0.0)⟩
-/-- `Rz q k` puts `exp(-i·π/2^k)` on `|1⟩` — `GateLang.lean:412`. -/
+/-- `Rz q k` puts `exp(-i·π/2^k)` on `|1⟩` — `Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`. -/
 private def rzM (k : Nat) : M2 :=
   ⟨(1.0, 0.0), (0.0, 0.0), (0.0, 0.0),
    (Float.cos (piF2 / 2.0 ^ k.toFloat), -(Float.sin (piF2 / 2.0 ^ k.toFloat)))⟩

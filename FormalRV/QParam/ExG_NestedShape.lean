@@ -213,7 +213,7 @@ theorem ActsOnBasis_useq {dim : Nat} {a b : BaseCom dim}
   refine ⟨UCom.seq ua ub, comUnitary_useq hua hub, fun f => ?_⟩
   rw [uc_eval_seq_mul, hfa, hfb]
 
-/-- The Toffoli leaf, as `Circ.toBaseCom` emits it (`GateLangLower.lean:72`). -/
+/-- The Toffoli leaf, as `Circ.toBaseCom` emits it (`FormalRV/Shor/Program/GateLangLower.lean`). -/
 theorem ActsOnBasis_CCX {dim : Nat} (a b c : Nat) (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     ActsOnBasis (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim (Gate.CCX a b c)) : BaseCom dim)
@@ -222,7 +222,7 @@ theorem ActsOnBasis_CCX {dim : Nat} (a b c : Nat) (ha : a < dim) (hb : b < dim) 
   show uc_eval (BaseUCom.CCX a b c : BaseUCom dim) * f_to_vec dim f = _
   exact f_to_vec_CCX dim a b c f ha hb hc hab hac hbc
 
-/-- The CNOT leaf, as `Circ.toBaseCom` emits it (`GateLangLower.lean:69`). -/
+/-- The CNOT leaf, as `Circ.toBaseCom` emits it (`FormalRV/Shor/Program/GateLangLower.lean`). -/
 theorem ActsOnBasis_CX {dim : Nat} (a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b) :
     ActsOnBasis (Com.embedU (BaseUCom.CNOT a b) : BaseCom dim)
       (fun f => update f b (xor (f b) (f a))) :=

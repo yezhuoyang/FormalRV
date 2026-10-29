@@ -38,7 +38,7 @@ ground `RotN` -- a BRIDGE to another model, not syntax of this one -- and lives 
 `FormalRV/Descent/CoherentPPM/Compiler.lean` with the compiler that needs it. -/
 /-! ## §1. The parametric IR.
 
-`QParamPPMAST` is `PPMSym` (`Parametric.lean:40`) with four leaves added.  Its qubit indices are `GExpr`,
+`QParamPPMAST` is `PPMSym` (`FormalRV/Descent/Parametric.lean`) with four leaves added.  Its qubit indices are `GExpr`,
 so it is the program's own indexing — nothing is evaluated at compile time. -/
 
 /-- **WHICH REGISTER A SITE NAMES.**
@@ -137,7 +137,7 @@ structure PFactorS where
   deriving Repr, DecidableEq
 
 /-- A symbolic depth-parametric rotation `e^{∓i(π/2^exp)·axis}`.  Mirrors `RotN`
-(`AngleDepth.lean:177`) with `exp` and the qubit indices symbolic. -/
+(`RotN` in `FormalRV/Descent/AngleDepth.lean`) with `exp` and the qubit indices symbolic. -/
 structure RotSym where
   neg  : Bool
   exp  : GExpr

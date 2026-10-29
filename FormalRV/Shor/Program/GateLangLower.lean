@@ -115,16 +115,16 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- CONTROLLED PHASE — this arm must precede the general `.ctrl` arm below.
   --
   -- `Circ.CZ a b = .ctrl a (.Rz b 0)` and `Circ.cphase a b k = .ctrl a (.Rz b k)`
-  -- (GateLang.lean:202/204).  The general `.ctrl` arm routes its body through
-  -- `toGate?`, which is `none` on `.Rz` (GateLang.lean:984) because `Gate` is
+  -- (`Circ.CZ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`/204).  The general `.ctrl` arm routes its body through
+  -- `toGate?`, which is `none` on `.Rz` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) because `Gate` is
   -- `{I,X,CX,CCX,seq}` with no Z.  So before this arm existed, EVERY controlled
   -- phase in the language lowered to `none` -- and since `toBaseCom!` is
   -- `.getD Com.cskip`, any weld through it over a program containing a `CZ` was a
   -- true theorem about the IDENTITY.  That is the paper's own `maskedPhaseFlips`
-  -- (GidneyPrograms.lean:298) and therefore `phaseupPP`.
+  -- (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) and therefore `phaseupPP`.
   --
   -- The emitted term is DEFINITIONALLY `FormalRV.Framework.BaseUCom.controlled_Rz`
-  -- (QPE/QPE.lean:50) at the same arguments, so the link to the proved
+  -- (`controlled_Rz` in `FormalRV/QPE/QPE.lean`) at the same arguments, so the link to the proved
   -- controlled-phase theory is `rfl` in any module that can see both.  It is
   -- written out rather than imported because this module sits in the FROZEN
   -- program layer (check_layering R8) with a 4-module import closure, and QPE is

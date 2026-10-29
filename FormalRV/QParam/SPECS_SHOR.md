@@ -13,32 +13,32 @@ They differ in *which* `f`, *which* transform, and *what is recycled*.
 ---
 
 # I. VANILLA SHOR — order finding  ✓ GROUNDED
-**`FormalRV.Shor.Program.shorProgram : Circ` — `FormalRV/Shor/Program/ShorFull.lean:33`. A REAL
+**`FormalRV.Shor.Program.shorProgram : Circ` — `FormalRV/Shor/Program/ShorFull.lean`. A REAL
 parametric `Circ`, not a skeleton.** The "cost skeleton" note refers to a *different* object,
-`QEC.Kernel.ShorD25.vanillaShor : QecProgS` (`ShorD25.lean:95`) — the two were being conflated.
-Stage decomposition proved by `rfl`: `shorProgram_shape` (`ShorFull.lean:46`).
+`QEC.Kernel.ShorD25.vanillaShor : QecProgS` (`FormalRV/QEC/Kernel/ShorD25.lean`) — the two were being conflated.
+Stage decomposition proved by `rfl`: `shorProgram_shape` (`FormalRV/Shor/Program/ShorFull.lean`).
 
 **ONLY ONE OF THE FOUR STAGES IS A CIRCUIT.** `npar_H`, `QFTinv`, `measure_phase` are uninterpreted
-`prim` names; their meaning is a name→definition **dictionary** (`ProgramAdapters/DenoteU.lean:43-56`,
-`Denote.lean:29-51`). So V2/V4/V5 below specify a *dictionary entry*, not a compiled band — and
+`prim` names; their meaning is a name→definition **dictionary** (`FormalRV/Shor/ProgramAdapters/DenoteU.lean`,
+`FormalRV/Shor/ProgramAdapters/Denote.lean`). So V2/V4/V5 below specify a *dictionary entry*, not a compiled band — and
 `Circ.toGate` sends `prim` to `Gate.I`. This is `SPECS.md` F3's PATH GAP, live in the flagship program.
 
 ### V0. WHOLE PROGRAM
-**W.** `BasicSettingRelaxed a r N m bits` (`VerifiedShor/RelaxedSetting.lean:17`):
+**W.** `BasicSettingRelaxed a r N m bits` (`FormalRV/Shor/VerifiedShor/RelaxedSetting.lean`):
 `0<a<N` ∧ `Order a r N` ∧ **`N² < 2^m ≤ 2N²`** ∧ `N < 2^bits` ∧ `VerifiedCircuitSizing` (`1 ≤ bits`,
 `N ≤ 2^bits`, `2N ≤ 2^bits`) ∧ `a·ainv ≡ 1 mod N`. `r` is **not** a syntactic parameter — it enters
 via `ShorCfg`.
 **THE STRICT BUNDLE IS DEGENERATE AND THIS IS PROVED.** `BasicSetting`'s `2^bits ≤ 2N` together with
 `2N ≤ 2^bits` **forces `2^bits = 2N`**, i.e. `N = 2^(bits−1)`: `strict_hyps_force_pow2`
-(`VanillaRelaxed.lean:61`), `strict_hyps_exclude_odd` (`:79` — odd `N > 1` ⇒ `False`),
+(`strict_hyps_force_pow2` in `FormalRV/Shor/ProgramAdapters/VanillaRelaxed.lean`), `strict_hyps_exclude_odd` (odd `N > 1` ⇒ `False`),
 `strict_capstone_cannot_reach_15` (`:175`). **That is the "capstone DEGENERATE" note, and it is repaired**
 by the relaxed bundle. Never write the strict one into a spec.
 **S.** `∃ p, denoteProbU cfg shorProgram = some p ∧ p ≥ κ/(log₂ N)⁴`, `κ = 4e⁻²/π²`
-(`shorProgram_succeedsU_relaxed`, `VanillaRelaxed.lean:127`). With `1<N`, `Even r`,
+(`shorProgram_succeedsU_relaxed`, `FormalRV/Shor/ProgramAdapters/VanillaRelaxed.lean`). With `1<N`, `Even r`,
 `¬ a^(r/2) ≡ −1 [ZMOD N]`: a factoring bound **and** `∃ d ∣ N, 1<d<N` (`shorProgram_factors_N`,
 `VanillaFactoring.lean:150`).
 **A.** every modexp workspace qubit returns to `|0⟩`. Not proved parametrically — see the gap below.
-**R.** count: `O(n³)` Toffoli | depth: — | space: `dimOf = m + bits + 3·bits+11` (`DenoteU.lean:124`);
+**R.** count: `O(n³)` Toffoli | depth: — | space: `dimOf = m + bits + 3·bits+11` (`FormalRV/Shor/ProgramAdapters/DenoteU.lean`);
 the exponent register is **not** recycled — the baseline GE2021 improves on.
 **N.** moves: the distribution is peaked | false at: `N` even / a prime power / `r=1`; and **at the strict
 bundle**, which is uninhabited for odd `N`. Fully discharged, zero hypotheses, at `N=15`:
@@ -49,11 +49,11 @@ bundle**, which is uninhabited for odd `N`. Fully discharged, zero hypotheses, a
 (`ProgramAdapters/LibraryAnchor.lean:75`) — the frozen gadget library is **not** proved equal to
 `cModMulMCP` parametrically in `bits`; discharged only at `(2,3,2,2)`, `(3,5,2,3)`, `(5,15,2,8)`. And
 `Circ.expand shorGadgets = cModMulMCP` is an anonymous `example … by decide` at `bits ∈ {2,3}` only
-(`Equiv.lean:820-853`). Its own header calls this *"the one remaining mathematical gap in the vanilla
+(`FormalRV/Shor/ProgramAdapters/Equiv.lean`). Its own header calls this *"the one remaining mathematical gap in the vanilla
 arc."* ⇒ **This is the vanilla instance of the parametricity problem**, and it is the natural first
 target for the canonical path.
 
-### V1. prepare `|0⟩^m |1⟩` — inline, `ShorFull.lean:34`
+### V1. prepare `|0⟩^m |1⟩` — inline, `shorProgram` in `FormalRV/Shor/Program/ShorFull.lean`
 **W.** accumulator width `bits`. **S.** accumulator holds `1`, exponent holds `0`. **A.** none borrowed.
 **R.** count: 1 `X` | depth: 1 | space: `m + bits`.
 **N.** false at: accumulator `0`, which makes every product `0` and every later spec vacuous.
@@ -65,11 +65,11 @@ closed**. **R.** `m` H, depth 1. **N.** false at: an unbound dictionary entry, w
 
 ### V3. `forRange j ∈ [0,m). ctrl j (embed m (call "modMulMCP" …))`  — the only real circuit
 Exactly **K1** of `SPECS.md`. `W` adds F1's three call conditions and D1's control-disjointness.
-`A` carries the **coherence** obligation. ✓ `Equiv.modMulMCP_toGate` (`Equiv.lean:800`) is the
+`A` carries the **coherence** obligation. ✓ `Equiv.modMulMCP_toGate` (`FormalRV/Shor/ProgramAdapters/Equiv.lean`) is the
 gadget-level anchor. Not parametric in `bits` — the `LibraryFaithful` gap above.
 
 ### V4. `prim "QFTinv" [m]` — dictionary entry
-**S.** `QFTinv n := real_QFTinv_layer n` (`QPE/QPE.lean:104`), which ✓ **begins with
+**S.** `QFTinv n := real_QFTinv_layer n` (`FormalRV/QPE/QPE.lean`), which ✓ **begins with
 `bit_reversal_swaps n`** (`:84-89`) — so **H1's bit-reversal clause is satisfied at the dictionary
 level**, and a spec omitting it would be false of the entry too.
 

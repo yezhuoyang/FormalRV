@@ -66,7 +66,7 @@ private def sameRung (d x y : Nat) : Bool :=
 /-! **CONSTRUCTOR FOR CONSTRUCTOR, at every `(d, x, y)` with `x < y`.**
 
 `x < y` is not a convenience: `denoteSeq_cpRungRots` carries `hxy : x < y` as a HYPOTHESIS
-(`ExactQFTInPPM.lean:314`), because `cpRungRots` writes its two-qubit axis as `[Z[x], Z[y]]` and
+(`denoteSeq_cpRungRots` in `FormalRV/Descent/ExactQFTInPPM.lean`), because `cpRungRots` writes its two-qubit axis as `[Z[x], Z[y]]` and
 that is canonical only in that order.  So the theorem this module delegates to says nothing at
 `x > y`, and the guard must not either. -/
 #guard (List.range 6).all (fun d => (List.range 5).all (fun x => (List.range 5).all (fun y =>
@@ -188,7 +188,7 @@ here, an `embed` because it MOVES WIRES and the axes on either side are not in o
 #guard tallyOf (.seq (.CX wA wB) (.embed (.lit 4) (.CX wA wB))) == (0, 12, 16)
 
 /-! LEFT- AND RIGHT-NESTED SPINES AGREE, because the open run is THREADED rather than matched on
-`seq` shape.  `.prog` bodies are right-nested (`QParamSpec/Parser.lean:1144`), so a compiler that
+`seq` shape.  `.prog` bodies are right-nested (`parseBlock` in `FormalRV/QParamSpec/Parser/StatementsAndSpecs.lean`), so a compiler that
 only merged inside one `seq` node would see every statement alone and merge nothing. -/
 #guard tallyOf (.seq (.seq (.CX wA wB) (.CX wA wB)) (.CX wA wB))
     == tallyOf (.seq (.CX wA wB) (.seq (.CX wA wB) (.CX wA wB)))
@@ -322,7 +322,7 @@ as the monotone one, so the bound comes from reusing wires and not from dropping
 Compiling the coherent ladder put two independent cost models on the same program for the first
 time, and they disagree.  The disagreement is not a convention: one of them is **wrong**.
 
-`GateLang.crzCost` (`GateLang.lean:1081`) costs a singly-controlled `Rz` by
+`GateLang.crzCost` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`) costs a singly-controlled `Rz` by
 
     crzCost k = rzCost (k+1) + rzCost (k+1) + { cliff := 2 }        -- k ≥ 1
 
@@ -333,7 +333,7 @@ the correct count is THREE rotations at index `k+1`, not two.
 
 MEASURED (numpy, `2×2` unitaries, `k = 1, 2, 3`): the two-rotation product does not equal `cphase`,
 **not even up to global phase**; the three-rotation product equals it on the nose.  The same fact is
-visible inside this repo — `cpRungRots` (`ExactQFTInPPM.lean:139`), whose denotation IS proved
+visible inside this repo — `cpRungRots` (`FormalRV/Descent/ExactQFTInPPM.lean`), whose denotation IS proved
 (`denoteSeq_cpRungRots`), emits THREE rotations per rung.
 
 **Consequence, and it is one-directional:** every `cphase` with `k ≥ 1` in the GE2021 coherent ladder

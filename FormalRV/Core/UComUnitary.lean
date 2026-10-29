@@ -96,7 +96,7 @@ LINES (`pad_u_conjTranspose` then the 2x2 case split):
 They differed only in binder ORDER (`(q dim)` vs `(dim w)`) and in spelling `ᴴ` vs
 `.conjTranspose`; the proposition was identical in all eight.  IT BELONGS HERE, beside
 `pad_u_conjTranspose`, which is the only thing its proof uses.  `BaseUCom.proj` is defined one file
-down (`Core/UnitaryOps.lean:912`) and every consumer already imports this module.
+down (`proj` in `FormalRV/Core/UnitaryOps.lean`) and every consumer already imports this module.
 
 ARGUMENT ORDER IS `(q dim b)`, matching `BaseUCom.proj`'s own `(q dim : Nat) (b : Bool)`.
 Five of the eight already used that order; the two that used `(dim w b)` were the outliers. -/

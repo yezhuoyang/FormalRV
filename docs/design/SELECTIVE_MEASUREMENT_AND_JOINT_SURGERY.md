@@ -52,8 +52,8 @@ instead use Litinski's *selective destruction*. The correction is absorbed into 
 measurement of an ancilla, so the data takes part in one surgery per π/8 rotation or CCZ.
 
 The repository's verified ground PPM language already has this primitive, and our `.qppm` layer lost it:
-- `PPMStmt.measureSel` and `measureSel2` (`FormalRV/PPM/Syntax/Program.lean:83-99`, semantics
-  `PPM/Semantics/ProgramSemantics.lean:91-125`).
+- `PPMStmt.measureSel` and `measureSel2` (`PPMStmt` in `FormalRV/PPM/Syntax/Program.lean`, semantics
+  `qParity`, `stepStmt` in `FormalRV/PPM/Semantics/ProgramSemantics.lean`).
 - `TBlock.lean` proves the auto-corrected π/8 block on all four branches.
 
 ### 1.2 Parallel PPM layers on multi-logical blocks cannot pass the VM

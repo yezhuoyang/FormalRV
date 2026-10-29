@@ -334,9 +334,9 @@ is universally quantified and PINNED by `hB`, an equation whose left-hand side i
 `FormalRV.QParamSpec.Programs.shor`'s own loop body (via `shorModexp_is_the_body`).  `pevalAt_modexp_peels`
 proves `hB` is inhabited, so the reduction is not vacuous: deleting the program breaks it.
 
-THE SHAPE IS `FormalRV.QParam.ExJK.modExpStage_trips_share_a_wire`'s (`ExJK_ModExp.lean:835`) —
+THE SHAPE IS `FormalRV.QParam.ExJK.modExpStage_trips_share_a_wire`'s (`FormalRV/QParam/ExJK_ModExp.lean`) —
 found by searching the tree rather than re-derived.  It could not be reused verbatim: ExJK's
-version is on `elabAt`, and `Norm.lean:38` forbids the `R` column from elaborating
+version is on `elabAt`, and `FormalRV/QParamSpec/Norm.lean` forbids the `R` column from elaborating
 (*"`R` DOES NOT GO THROUGH `elabAt`, AND MUST NOT"*), so `shor_R_depth` runs on `Circ.pevalAt`.
 The peeling below is therefore the `pevalAt` twin of that theorem, and the `rfl` that makes it
 possible is the new content. -/

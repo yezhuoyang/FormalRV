@@ -200,7 +200,7 @@ cannot move the vector.  A hypothesis pinning them would have hidden that. -/
 
 /-- **`qclaInitG`'s ELABORATED CALL COSTS `initGCost n = { t := 7n, toff := n }`.**
     `n` trips of one `CCX`, and `xCtrlCost 2 = some { t := 7, toff := 1 }` is FROZEN
-    (`GateLang.lean:2081`) — the leaf cost is quoted, not re-derived.
+    (`xCtrlCost_two` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`) — the leaf cost is quoted, not re-derived.
 
     The proof goes through `BasisCostAlgebra.cost_call_forRange_const`, which performs the
     `call → forRange → leaf` descent (a `show` at `f+2+1`, the `elab_call_idM` rewrite, the
@@ -232,7 +232,7 @@ theorem qclaInitG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   and_intros <;> omega
 
 /-- **`qclaInitP`'s ELABORATED CALL COSTS `initPCost n = { cliff := n }`.**
-    `xCtrlCost 1 = some { cliff := 1 }` (`GateLang.lean:2078`, FROZEN). -/
+    `xCtrlCost 1 = some { cliff := 1 }` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`, FROZEN). -/
 theorem qclaInitP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (nE qaE qbE stE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
     (hnE : nE.eval eenv aenv = nv) :
@@ -259,7 +259,7 @@ theorem qclaInitP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   and_intros <;> omega
 
 /-- **`hadamards`'s ELABORATED CALL COSTS `hadamardsCost n = { cliff := n }`.**
-    `hCtrlCost 0 = some { cliff := 1 }` (`GateLang.lean:2084`, FROZEN).  Same COST as
+    `hCtrlCost 0 = some { cliff := 1 }` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`, FROZEN).  Same COST as
     `qclaInitP` and a DIFFERENT circuit — the two are welded to different parsed blocks below. -/
 theorem hadamards_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (baseE nE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
@@ -287,7 +287,7 @@ theorem hadamards_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 `SpecCost.intro (hprice) (hblock)` — §6b supplies `hprice` about the ELABORATED CALL, §4 supplies
 `hblock` about the PARSED BLOCK, and neither is restated.  `Circ.cost? env aenv c` is
-`c.costN? 0 env aenv` by `rfl` (`GateLang.lean:2048`), which is why §6b's lemmas apply directly.
+`c.costN? 0 env aenv` by `rfl` (`Circ.cost?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`), which is why §6b's lemmas apply directly.
 
 THE `∃` IN `SpecCost` IS LOAD-BEARING and it is DISCHARGED, not assumed: `Circ.cost?` is `none`
 on any surviving `.call`, so a `some` here says **NO `.call` SURVIVED THE ELABORATION**.
@@ -422,7 +422,7 @@ Their value is §8.  The refutation of `qclaInPlace`'s Clifford column is `6n` a
 an assertion about a body into a machine-checked fact about the elaborated call.
 
 NOTHING NEW IS DERIVED.  Each is `Grover.cost_unrollAsc_const` at a different frozen leaf:
-`xCtrlCost 1 = { cliff := 1 }` (CX, `GateLang.lean:1678`), `xCtrlCost 0 = { cliff := 1 }` (X,
+`xCtrlCost 1 = { cliff := 1 }` (CX, `FormalRV/QParam/GateLang/CostAndInstantiation.lean`), `xCtrlCost 0 = { cliff := 1 }` (X,
 `:1677`) and `xCtrlCost 2 = { t := 7, toff := 1 }` (CCX, `:1679`). -/
 
 /-! ### §7a The parse pins — `#eval`'d off the artifact -/
@@ -454,7 +454,7 @@ theorem qclaNotB_resource_is_the_parse :
 def sumOutCost (n : Nat) : Cost := { cliff := n }
 /-- `n` CNOTs. -/
 def sumInCost (n : Nat) : Cost := { cliff := n }
-/-- `n` `X`s — `xCtrlCost 0 = some { cliff := 1 }` (`GateLang.lean:1677`). -/
+/-- `n` `X`s — `xCtrlCost 0 = some { cliff := 1 }` (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`). -/
 def notBCost (n : Nat) : Cost := { cliff := n }
 /-! ### §7c The spec half -/
 

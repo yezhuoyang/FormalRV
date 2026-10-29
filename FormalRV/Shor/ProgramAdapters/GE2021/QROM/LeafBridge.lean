@@ -313,7 +313,7 @@ theorem toBaseCom_c_equiv_of_toGate_arrFree (dim : Nat) (hd : 0 < dim) (aenv : A
 
 Every remaining weld in the lookup-add is `a ⨾ b` where each factor already has a `c_equiv` to a
 library object.  §5 is that step, once: `toBaseCom`'s `.seq` arm maps `.seq` to `Com.useq` verbatim
-(`GateLangLower.lean:122`), so the composition is `c_useq_congr` and nothing else. -/
+(`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so the composition is `c_useq_congr` and nothing else. -/
 
 /-- **TWO LEGS COMPOSE.**
 

@@ -113,7 +113,7 @@ supposed to certify.  **Almost nothing in the tree relates them to each other, o
 the name asserts.**  `loopsRun_of_isGround` above is one of the few, and it did not exist until
 this lane needed it.
 
-**AND ONE OF THE NAMES IS FALSE.**  `Circ.comReady`'s docstring (`GateLangLower.lean:46-48`)
+**AND ONE OF THE NAMES IS FALSE.**  `Circ.comReady`'s docstring (`FormalRV/Shor/Program/GateLangLower.lean`)
 reads *"the fragment `toBaseCom` accepts: anything except an un-inlined `call`, an unresolved
 `inv`, or a `prim`"*.  That enumeration is INCOMPLETE, and the two theorems below prove it: the
 `.ctrl` arm has a FOURTH refusal that `comReady` does not see.  A lane that reads the docstring and
@@ -128,7 +128,7 @@ is a completion of an existing guard, not a tenth one. -/
     opens; it is not a new guard, it is the fourth arm of an existing one.
 
     **THE CONTROLLED-PHASE ARM IS NOT AN EXCEPTION — IT IS THE FRAGMENT'S ACTUAL BOUNDARY.**
-    `Circ.toBaseCom` has a DEDICATED arm for `.ctrl q (.Rz t k)` (`GateLangLower.lean:105`, the
+    `Circ.toBaseCom` has a DEDICATED arm for `.ctrl q (.Rz t k)` (`FormalRV/Shor/Program/GateLangLower.lean`, the
     ABC-decomposed `CRz`) which emits a single `Com.embedU` and never consults `Com.control?` —
     so it can never refuse.  Returning `false` on EVERY `.ctrl` would make
     `toBaseCom_isSome_of_comReady_ctrlFree` inapplicable to every program containing a controlled
@@ -483,7 +483,7 @@ development it is correctly a GADGET (`mcz` in `FormalRV/QParamSpec/Oracles.lean
 and ancillas) rather than a compiler feature. -/
 
 /-- The `CRz` arm's control-introduction, in isolation.  `.ctrl q (.Rz t k)` compiles to ONE
-    `Com.embedU` whose support is exactly `{off+q, off+t}` (`GateLangLower.lean:105`), so freshness
+    `Com.embedU` whose support is exactly `{off+q, off+t}` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so freshness
     on the SOURCE wires `[q, t]` is already the per-leaf test `Com.control?` performs.
 
     Kept as a named lemma rather than inlined into the induction below: the case split there is on
@@ -747,7 +747,7 @@ theorem ctrl_body_lowers {q : GExpr} {b : Circ} {env : VarEnv} {off : Nat} {C : 
 /-! #### The two fold shapes.
 
 `Circ.costN?` folds LEFT for all three loop constructors.  `Circ.toBaseCom` folds left for
-`forRange`/`forRangeDown` and RIGHT for `forRangeH` (head-first association, `GateLangLower.lean:197`).
+`forRange`/`forRangeDown` and RIGHT for `forRangeH` (head-first association, `Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).
 So the transfer needs one INVERSION lemma per lowering shape — "the fold produced a term, therefore
 every cell produced one, and measurement-freeness of the result reaches every cell" — plus one
 TOTALITY lemma for the cost shape. -/

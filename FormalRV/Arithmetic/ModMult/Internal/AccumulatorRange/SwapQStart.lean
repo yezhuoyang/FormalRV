@@ -23,7 +23,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- q_start port of `modmult_swap_acc_mult_aux_at_target_out_range` (line 3118).
+/-- q_start port of `modmult_swap_acc_mult_aux_at_target_out_range` (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean`).
 At an accumulator bit `i ≥ k`, swap output = input. -/
 theorem modmult_swap_acc_mult_at_target_out_range_qstart
     (bits q_start k i : Nat) (hk : k ≤ bits) (hi_ge : k ≤ i) (hi_bits : i < bits)
@@ -50,7 +50,7 @@ theorem modmult_swap_acc_mult_at_target_out_range_qstart
     rw [update_neq _ _ _ _ h_ne_target_n]
     exact ih (by omega) (by omega)
 
-/-- q_start port of `modmult_swap_acc_mult_aux_at_target_in_range` (line 3139).
+/-- q_start port of `modmult_swap_acc_mult_aux_at_target_in_range` (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean`).
 At an accumulator bit `i < k`, swap output = input at the matched
 multiplier position. -/
 theorem modmult_swap_acc_mult_at_target_in_range_qstart
@@ -84,7 +84,7 @@ theorem modmult_swap_acc_mult_at_target_in_range_qstart
       rw [update_neq _ _ _ _ h_ne_target_n]
       exact ih (by omega) (by omega)
 
-/-- q_start port of `modmult_swap_acc_mult_aux_at_mult_in_range` (line 3164).
+/-- q_start port of `modmult_swap_acc_mult_aux_at_mult_in_range` (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean`).
 At a multiplier bit `i < k`, swap output = input at matched target. -/
 theorem modmult_swap_acc_mult_at_mult_in_range_qstart
     (bits q_start k i : Nat) (hk : k ≤ bits) (hi_k : i < k) (f : Nat → Bool) :
@@ -117,7 +117,7 @@ theorem modmult_swap_acc_mult_at_mult_in_range_qstart
       rw [update_neq _ _ _ _ h_ne_target_n]
       exact ih (by omega) (by omega)
 
-/-- q_start port of `modmult_swap_acc_mult_aux_at_other` (line 3189).
+/-- q_start port of `modmult_swap_acc_mult_aux_at_other` (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean`).
 At any position outside the swap range, output = input. -/
 theorem modmult_swap_acc_mult_at_other_qstart
     (bits q_start k q : Nat) (hk : k ≤ bits) (f : Nat → Bool)
@@ -143,7 +143,7 @@ theorem modmult_swap_acc_mult_at_other_qstart
 
 /-! ### Full swap correctness on `mult_input_F_qstart`. -/
 
-/-- q_start port of `modmult_swap_acc_mult_apply` (line 3215).  Full SWAP
+/-- q_start port of `modmult_swap_acc_mult_apply` (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean`).  Full SWAP
 correctness on `mult_input_F_qstart`. -/
 theorem modmult_swap_acc_mult_apply_qstart
     (bits q_start m acc : Nat) (hbits : 1 ≤ bits)

@@ -83,7 +83,7 @@ and a docstring edit breaks the build.  The `∃ d, find = some d ∧ d.params =
 `v`, `n0`–`n3`, `gc`, `nz` and `measANDNRelease` are `private def`s of
 `FormalRV.Shor.Program.GidneyPrograms`, so the bodies are spelled out here in raw constructors.
 `Circ.CZ r t` is written as `Circ.ctrl r (Circ.Rz t (.lit 0))` — its definition
-(`GateLang.lean:429`) — because that is the shape `ctrlFree`'s controlled-phase arm and
+(`Circ.CZ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`) — because that is the shape `ctrlFree`'s controlled-phase arm and
 `lower_ctrl_Rz` accept.
 
 The release cell is `measANDNRelease r t c s` (`GidneyPrograms.lean`): it measures the carry into
@@ -275,7 +275,7 @@ THE FUEL IS A SHAPE, AND EVERY LEVEL IS FORCED: at fuel `0` elaboration is the I
 (`elab_fuel_zero`), so dropping a level does not make a lemma harder to prove — it makes it FALSE.
 The per-gadget budgets below are `1 + depth(body)` for a leaf and `1 + (structure)` for a caller;
 they compose to `19`, which is exactly the measured floor recorded at `elabFuel`
-(`MeasAdder.lean:214`: floor `15` at `n ≤ 2`, `19` at `n ≥ 3`).  `elabFuel = 24 = 5 + 19`. -/
+(`FormalRV/Examples/MeasAdder/GadgetSpec.lean`: floor `15` at `n ≤ 2`, `19` at `n ≥ 3`).  `elabFuel = 24 = 5 + 19`. -/
 
 theorem gidneyFirst_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (args : List GExpr)
     (m : MapExpr) (hm : m.isId = true) :
@@ -453,7 +453,7 @@ theorem measAdderProg_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
     `elabFuel = 24 = 5 + 19`, so the elaborate is ground and a ground circuit has no loop to run.
 
     AND THAT IS EXACTLY WHY THE FIELD IS VACUOUS — the same finding `DJ.lean:1044` records for
-    `dj_loopsLive_holds`, and the same one `MeasAdder.lean:727-735` already states in prose.  The
+    `dj_loopsLive_holds`, and the same one `measAdder_cost_at_width_one`, `measAdder_R_count_is_false_at_width_one` in `FormalRV/Examples/MeasAdder/GadgetSpec.lean` already states in prose.  The
     proof never mentions `n`, never uses `hw`, and would go through verbatim at `n = 0`.  It is
     BOOKKEEPING, not a guard.
 
@@ -476,13 +476,13 @@ Each component below is one line: state which rule fires.
 **TWO ENVIRONMENTS, AND THEY ARE NOT THE SAME ONE.**  Every lemma here carries `eenv` (the
 ELABORATION environment, which a `forRange` extends with its binder) and `lenv` (the LOWERING
 environment, which it does not — `Circ.toBaseCom` is applied to the OUTER `env` at every cell,
-`GateLangLower.lean:161`).  Collapsing them to one `env` type-checks at the top level and then
+`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  Collapsing them to one `env` type-checks at the top level and then
 fails to unify inside any loop; that is a real property of the two arrows, not a presentation
 choice, and it is why `lower_unrollAsc` quantifies the cells over `g k` and not over the env.
 
 **THE RELEASE'S FIXUP IS A CONTROLLED PHASE.**  Gidney's release is an X-BASIS measured
 AND-uncompute whose fixup contains `Circ.CZ r t = Circ.ctrl r (Circ.Rz t (.lit 0))`.
-`Circ.toBaseCom`'s `.ctrl q (.Rz t k)` arm (`GateLangLower.lean:105`) PRECEDES the general `.ctrl`
+`Circ.toBaseCom`'s `.ctrl q (.Rz t k)` arm (`FormalRV/Shor/Program/GateLangLower.lean`) PRECEDES the general `.ctrl`
 arm and always succeeds, which is why `lower_ctrl_Rz` is a bare `rfl` with no side condition, and
 `ctrlFree`'s first arm admits exactly that shape (`ctrlFree_admits_the_release_fixup`, §S5; Grover
 states the same fact as
@@ -694,7 +694,7 @@ theorem gidneyMeasReverse_elab_lowers {dim : Nat} (aenv : ArrEnv) (eenv lenv : V
     ∀ offset, ∀ fuel ≥ 19.
 
     `0 < comOps` is not decoration: a lowering that was `cskip`, or a `useq` chain of `cskip`s,
-    would satisfy `= some C` and prove nothing (`Norm.lean:78`).  The positive witness is
+    would satisfy `= some C` and prove nothing (`comOps` in `FormalRV/QParamSpec/LoweringDomain.lean`).  The positive witness is
     `gidneyLast (n−1)`'s UNCONDITIONAL `CCX`, whose lowering is a single `Com.embedU` leaf — so the
     count is positive INDEPENDENTLY of `n`, and this survives even the `n ≤ 1` points `W` excludes.
     `measAdder_W`'s `2 ≤ n` is therefore NOT needed here; it is load-bearing for `S`/`A`/`R`, not

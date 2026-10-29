@@ -87,7 +87,7 @@ theorem valN_sum_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
 /-! ### §8b′ The Π arm — the twin `SExpr.prod` never had
 
 **`SExpr.prod` HAS EXISTED SINCE THE GRAMMAR WAS WRITTEN AND HAD NO VALUE LEMMA.**
-`QParamExpr.lean:202` declares it, `evalF` folds it at `:412` — and §8b shipped `valN_sum` alone,
+`SExpr` (`FormalRV/QParamSpec/QParam/QParamExpr.lean`) declares it, `SExpr.evalF` folds it — and §8b shipped `valN_sum` alone,
 so every `Π`-`define` in the corpus was unreadable.  There are two, one per paper, and they are the
 SAME formula: `GE2021.prog:ppSpec` and `Gidney2025.prog`'s power-product spec
 
@@ -176,7 +176,7 @@ theorem valN_pow_neg_one_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) :
 /-- **THE `List.foldl` `valN_sum` HANDS BACK IS A `Finset.range` SUM.**
 
 Needed because the two halves of the resource rail speak different dialects: `SExpr.evalF`'s
-`.sum` arm is a `List.range` fold (`QParamExpr.lean:410`) while `Grover.cost_unrollAsc_sum` and
+`.sum` arm is a `List.range` fold (`SExpr.evalF` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`) while `Grover.cost_unrollAsc_sum` and
 `Meaning.ResourceSumOver` state their answers as `∑ k ∈ Finset.range m`.  Without this bridge a
 Σ-valued `resource` line cannot be compared with a varying-cell loop's cost at all. -/
 theorem foldl_range_add_eq_sum (g : Nat → Nat) : ∀ m : Nat,
@@ -204,7 +204,7 @@ IS built is the two things Mathlib cannot supply:
 1. **the stationary-bound generalisation** — the paper's Σ runs to `⌊log n⌋`, but a `.prog` loop
    runs to whatever bound its own `for` says, so the identity is needed at ANY `b` with `n < 2ᵇ`;
 2. **the transport into `evalF`** — the hard half.  `SExpr.evalF` lands in ℂ and `toN` is
-   `noncomputable` (`QParamExpr.lean:113`), so this can never be `#eval`'d; it is discharged
+   `noncomputable` (`toN` in `FormalRV/QParamSpec/QParam/QParamExpr.lean`), so this can never be `#eval`'d; it is discharged
    SYMBOLICALLY through §8b's Σ arm, §8's `valN_shr`/`evalF_add_nat`/`valN_var`, and nothing else.
 
 **`w` IS NOT IN THE GRAMMAR AND CANNOT BE ADDED** (`never-add-spec-syntax-and-fix-defective-specs`).
@@ -557,7 +557,7 @@ separate handoffs carried *"`ge2021Unlookup`, `maskedPhaseFlips` and `cliffQROM`
 `Σ` over an ARRAY read (`T`/`Tbar`), which needs the `.idx` arm of `evalF_sum_nat` bridged to
 `GPred.testBit` on the circuit side — a real gap, not effort."*  **THERE IS NO SUCH GAP AND THERE
 NEVER WAS.**  `evalF_idx_any` (`QParamEval` §1), `bit_value_gen` (§8a) and `valN_sum` (§8b) already
-compose to exactly that bridge, and `Arithmetic/Corpus/CorpusArithResourceBabbushQROM.lean:149`
+compose to exactly that bridge, and `v_leaf` in `FormalRV/Arithmetic/Corpus/CorpusArithResourceBabbushQROM.lean`
 already spends the composition on a real `T` read.  What was missing was not a RULE but a NAME: the
 composition had to be re-derived by hand, at a hard-wired `Ctx`, in every lane that wanted it
 (`GidneyEkera2021/ResourceProof.lean` §13 and §15a are two such derivations, ~60 lines each).

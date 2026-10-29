@@ -53,7 +53,7 @@ def stmtAxes : PPMStmt → List PauliProduct
 
 /-- **THE RELATION.**  Two statements may share a surgery layer only if every axis one might measure
 commutes with every axis the other might measure.  `commF` is the repo's own GF(2) commutation test
-(`PauliRotation/Syntax.lean:90`). -/
+(`commF` in `FormalRV/PauliRotation/Syntax.lean`). -/
 def ppmCompat (s t : PPMStmt) : Bool :=
   (stmtAxes s).all (fun P => (stmtAxes t).all (fun Q => commF P Q))
 

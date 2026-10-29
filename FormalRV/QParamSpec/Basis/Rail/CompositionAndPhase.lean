@@ -90,7 +90,7 @@ Without this, `maModAddConst` would need its four-band `basisOf` proof written o
 peels off and the row reduces to the bridge that is already proved.
 
 The content is exactly "setting a bit that is already set changes nothing", lifted through the
-`foldl`.  `basisOf` applies the RIGHT writer LAST (`QParamMeaning.lean:92`), so the peeled factor
+`foldl`.  `basisOf` applies the RIGHT writer LAST (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`), so the peeled factor
 is the OUTERMOST one — which is where a borrowed ancilla is always written. -/
 
 theorem basisOf_ketConst_of_agrees (de : DefEnv) (fuel : Nat) (c : Ctx)
@@ -136,14 +136,14 @@ theorem basisOf_ketConst_witness_band_is_one_wire :
 /-! ### §11c `setAt` is `update` — the corpus's write and the prior design's, identified
 
 THEY ARE NOT THE SAME FUNCTION.  `setAt f w b = fun k => if k == w then b else f k`
-(`QParamAst.lean:52`, a **`Bool` `==`**) and `update f c v = fun i => if i = c then v else f i`
-(`Core/QuantumLib.lean:619`, a **`Prop` `=`**, matching SQIR's).  They are propositionally equal and
+(`setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`, a **`Bool` `==`**) and `update f c v = fun i => if i = c then v else f i`
+(`update` in `FormalRV/Core/QuantumLib.lean`, a **`Prop` `=`**, matching SQIR's).  They are propositionally equal and
 NOT definitionally so — `rfl` will not close it, which is exactly the kind of near-miss that looks
 like it should already work.
 
 EVERY CONTROLLED ROW NEEDS THIS.  The prior design states its controlled theorems over
 `update (adder_input_F …) controlIdx controlBit` (e.g. `controlledModAddConstGate_correct`,
-`MultiplierStepBaseCases.lean:241`), while a corpus `ketE` band over a one-wire band writes with
+`controlledModAddConstGate_correct` in `FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline/MultiplierStepBaseCases.lean`), while a corpus `ketE` band over a one-wire band writes with
 `setAt`.  Without this bridge the two sides never meet, however right both are. -/
 
 theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) : setAt f w b = update f w b := by
@@ -395,7 +395,7 @@ open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product) in
 `djOracle` lowers to a `foldl` of `useq` over `cskip`, and so do `dj`, `nparH`, `mcz` and
 `groverOracle` — every loop does.  `comUnitary` extracts the composite unitary of a
 measurement-free `BaseCom` and `c_eval_of_comUnitary`
-(`Shor/ProgramAdapters/SignedCircBridge.lean:67`) says that extraction is FAITHFUL, so the whole
+(`c_eval_of_comUnitary` in `FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean`) says that extraction is FAITHFUL, so the whole
 obligation becomes one equation between VECTORS:
 
     uc_eval U * toVec pre  =  toVec post
@@ -485,7 +485,7 @@ theorem specTriple_of_phase_eigen_is_satisfiable
 
 /-! ### §14b The `|−⟩` arm of `toVec` — the normalisation every phase row needs
 
-`FormalRV.Examples.DJ.Parsed.lean:619` recorded this as **OWED, NOT PROVED**: "`branchOver` over a one-wire band
+`FormalRV/Examples/DJ/Parsed.lean` recorded this as **OWED, NOT PROVED**: "`branchOver` over a one-wire band
 emits exactly `minusAt`'s two branches and the coefficients agree (`1/√2 = √2/2`) … but the
 `List.map`/`List.sum` normalisation and the `•`-scalar matching did not close under `simp`/`ring_nf`
 in the time budgeted.  It is a COMPUTATION, not a mathematical gap."  Discharged here.
@@ -517,7 +517,7 @@ private theorem inv_sqrt2_C :
 -- `setAt_eq_update'` WAS HERE, private, and is DELETED: §11c's public `setAt_eq_update` is the
 --   same statement and sits ABOVE its only consumer.  Its own docstring asked for exactly this
 --   ("should be re-pointed here"), so the private copy was retired rather than kept beside a
---   public twin.  A THIRD copy still lives at `FormalRV.Examples.DJ.Parsed.lean:615` — out of this lane, but it is
+--   public twin.  A THIRD copy still lives at `FormalRV/Examples/DJ/Parsed.lean` — out of this lane, but it is
 --   now the ONLY remaining duplicate (`one-canonical-proof-path-no-second-rail`).
 
 /-- **`|−⟩_q[e]` ON TOP OF A BASIS WRITER IS `minusAt`.**  The `⊗` runs the right

@@ -53,7 +53,7 @@ def flattenU {dim : Nat} : BaseCom dim → BaseUCom dim
 
     Induction on the command: `cskip` is the identity by `uc_eval_ID_eq_one`, `embedU` is `rfl`, and
     `useq` is the congruence `c_useq_congr` followed by the merge identity
-    `c_equiv_useq_embedU_embedU` (`DensitySem.lean:170`). -/
+    `c_equiv_useq_embedU_embedU` (`FormalRV/Core/DensitySem.lean`). -/
 theorem measFree_collapses {dim : Nat} (hd : 0 < dim) :
     ∀ c : BaseCom dim, measFree c → c_equiv c (Com.embedU (flattenU c)) := by
   intro c

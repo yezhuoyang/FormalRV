@@ -337,7 +337,7 @@ def cifLits : Circ → List Nat
 
 /-! ### §5c′ A finding — `comReady = true` is not a witness that elaboration finished.
 
-`Circ.comReady` (`GateLangLower.lean:49`) is only "no `.call`, no `.prim`".  `Circ.instantiate`'s
+`Circ.comReady` (`FormalRV/Shor/Program/GateLangLower.lean`) is only "no `.call`, no `.prim`".  `Circ.instantiate`'s
 `| 0, _, c => c` arm returns a fuel-starved subterm RAW, and a raw `measure`/`H`/`X` passes
 `comReady` while its index expressions are still SYMBOLIC.  So `comReady` accepts terms that
 `toBaseCom` will happily lower — with every free variable evaluated to `0`

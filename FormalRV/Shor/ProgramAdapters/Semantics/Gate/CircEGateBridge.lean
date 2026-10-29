@@ -367,7 +367,7 @@ theorem toEGate_forRange_fixed (env : VarEnv) (aenv : ArrEnv) (v : String) (lo h
 /-- **The `seqAll` shape.**  `Shor.WindowedComposed.seqAll` is `List.foldl EGate.seq (base I)`, so
 this equation says a lowered `forRange` **IS** `seqAll` of its mapped bodies — definitionally, with
 no unfolding on the consumer's side.  That is what makes `tcount_seqAll_const`
-(`WindowedComposed.lean:51`) and `tcount_foldl_seq_const` (`:37`) apply to the frozen program's
+(`tcount_seqAll_const` in `FormalRV/Shor/WindowedComposed.lean`) and `tcount_foldl_seq_const` apply to the frozen program's
 loops.  Stated with the fold spelled out so this module keeps its four-import closure. -/
 theorem toEGate_forRange_foldl_map (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) :
@@ -383,7 +383,7 @@ theorem toEGate_forRange_foldl_map (env : VarEnv) (aenv : ArrEnv) (v : String) (
 /-- **`forRangeH` (right fold), map form.**  The head-first association shape.  There is
 deliberately no `_fixed` accumulator variant here: `List.range (n+1) = List.range n ++ [n]` grows at
 the TAIL, which a `foldr` consumes last, so no `rec (n+1) = seq (cell n) (rec n)` recursion matches
-it — `CircGateBridge.toGate_forRangeH` (`Equiv.lean:163`) needs the separate `foldr_range_stride2`
+it — `CircGateBridge.toGate_forRangeH` (`FormalRV/Shor/ProgramAdapters/Equiv.lean`) needs the separate `foldr_range_stride2`
 engine for the same reason.  What is true and cheap is the map form, and at the level of the ACTION
 the distinction vanishes anyway: `applyNat_foldl_eseq` and `applyNat_foldr_eseq` both reduce to the
 SAME left fold of actions. -/

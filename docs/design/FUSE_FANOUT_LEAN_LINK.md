@@ -19,7 +19,7 @@ depend on this pass and are labelled provisional until it is closed.
 
 ## Where the selected targets appear in the fused block
 
-In `fusedBlockM π₁ π₂ c ts …` (`LayoutRulesM.lean:47`) the target list `ts` occurs in four places:
+In `fusedBlockM π₁ π₂ c ts …` (`FormalRV/Compile/Passes/Layout/LayoutRulesM.lean`) the target list `ts` occurs in four places:
 1. the second surgery's merge target `ancillaFactor .x :: ts`;
 2. that surgery's extract parents and split yields (`c₂.parent π₂ width₂`);
 3. two conditional frames on `ts`;
@@ -105,8 +105,8 @@ commute, so this equals one frame on the product. Proof: a fold lemma over `forR
    ∀ S ∈ M.checks b, S * P = P * S`.
    - For a block outside `t` this holds only because the blocks occupy disjoint wires. The generic
      model does not state that: `place` is an arbitrary function.
-   - Plan: add the law to `Model.Laws`. It has two constructions, `CodeModel.lean:76` and
-     `FamilyTable.lean:202`; prove it there from a placement-disjointness fact, or take it as a
+   - Plan: add the law to `Model.Laws`. It has two constructions, `codeModel_laws` in `FormalRV/Compile/Passes/CodeModel.lean` and
+     `codeModelM_laws` in `FormalRV/Compile/Passes/FamilyTable.lean`; prove it there from a placement-disjointness fact, or take it as a
      hypothesis of those two theorems.
 2. `fusedBlockM` gets an "extracted parents" list separate from the merged target: the extraction
    covers `anc :: all family members`, the merge `anc :: selected`. This is a variant definition

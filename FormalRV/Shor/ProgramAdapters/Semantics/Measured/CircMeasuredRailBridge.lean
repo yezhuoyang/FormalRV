@@ -304,7 +304,7 @@ theorem mz_general_label_differs (j r : Nat) (hne : r ≠ j) (f : Nat → Bool)
 
 /-! ### §4b. The ∀-offset release is recovered — by the constructor built for it
 
-`Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`GateLang.lean:522`) is the recycling primitive
+`Circ.mzInto q rec = measure q rec ⨾ cif rec (X q)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) is the recycling primitive
 the honoured record index made possible.  It has no alias, so nothing degenerates at `off ≠ 0`, and
 its statement says MORE than the old `mz` one did: where the outcome went. -/
 
@@ -401,7 +401,7 @@ theorem foldl_useq_pureOf (dim : Nat) (cell : Nat → BaseCom dim)
 
 /-! ## §6. A whole shipped release loop, on the density rail
 
-`mzDescending` (`GidneyPrograms.lean:677`) is the frozen program's Z-basis release loop:
+`mzDescending` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) is the frozen program's Z-basis release loop:
 `for k < W do mz (base + stride*(W-1-k))`.  It is H-free, so §5's rules carry it whole.
 
 ⇒ Its quantum channel CLEARS THE ENTIRE BAND, at ∀ width — a measured composite gadget of the
