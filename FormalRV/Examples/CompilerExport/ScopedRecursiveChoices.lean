@@ -98,7 +98,7 @@ def certificate (which : Variant) (n fuel : Nat) (offset : ProgramRelocation.Off
 theorem emitted (which : Variant) (env : Environment) (offset : ProgramRelocation.Offsets)
     (budget fuel : Nat) (enough : (compiled which).2.budget ≤ budget) :
     GuardedTargetExecution.expand (targetFile which).gadgets budget fuel
-      (RelocatedSurgerySyntax.context (environment env))
+      (CheckedExecution.targetContext (environment env))
       ((compiled which).1.instructions.map (ProgramRelocation.program offset 0)) =
         .ok ((compiled which).2.tree offset 0 (environment env)) :=
   (compiled which).2.expands offset 0 (environment env)
@@ -120,7 +120,7 @@ theorem continuation_port (which : Variant) (n : Fin 3) :
 
 def exportedTree (which : Variant) (n : Fin 3) :=
   (GuardedTargetExecution.expand (targetFile which).gadgets 64 0
-    (RelocatedSurgerySyntax.context (ChoiceRecords.environment n.val))
+    (CheckedExecution.targetContext (ChoiceRecords.environment n.val))
     (targetFile which).body.spine).toOption.get (by cases which <;> fin_cases n <;> rfl)
 
 def exportedCandidate (which : Variant) (n : Fin 3) :=

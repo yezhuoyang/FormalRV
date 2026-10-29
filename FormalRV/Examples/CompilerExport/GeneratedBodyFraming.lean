@@ -44,7 +44,7 @@ noncomputable def body (env : Environment) (args : List IdxExpr) (bases : CallCo
 theorem independently_decoded (env : Environment) (args : List IdxExpr)
     (bases : CallConvention.Bases) :
     (TargetDerivationProducer.certify target.gadgets compiled.2.budget 0
-      (CallConvention.enter (CallAtomicCorrespondence.zero env) ["a", "r"] args bases)
+      (CallConvention.enter (CheckedExecution.targetContext env) ["a", "r"] args bases)
       compiled.1.instructions).isSome = true := by
   rw [← CallFrameEntry.entered env ["a", "r"] args bases (by decide +kernel)]
   exact TargetDerivationComplete.accepted (body env args bases).decoding

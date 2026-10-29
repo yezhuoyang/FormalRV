@@ -118,7 +118,7 @@ theorem certifies
         Execution env (summary d) initial.records final.records) ∧
       ∀ targetGadgets budget targetFuel, d.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context env) output.instructions = .ok (d.tree env) := by
+          (CheckedExecution.targetContext env) output.instructions = .ok (d.tree env) := by
   obtain ⟨after, replay, validAfter, floorsAfter, histories⟩ := correct d env inputs nonempty
     valid floors ready fresh data positive rounds held names fuel
   obtain ⟨certificate, accepted, ending⟩ :=

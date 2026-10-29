@@ -77,14 +77,14 @@ theorem reserved (env : Environment) (offset : ProgramRelocation.Offsets)
 theorem emitted (env : Environment) (offset : ProgramRelocation.Offsets) (budget fuel : Nat)
     (enough : compiled.2.budget ≤ budget) :
     GuardedTargetExecution.expand NestedRuntimeGuardsFixture.target.gadgets budget fuel
-      (RelocatedSurgerySyntax.context (environment env))
+      (CheckedExecution.targetContext (environment env))
       (compiled.1.instructions.map (ProgramRelocation.program offset 0)) =
         .ok (compiled.2.tree offset 0 (environment env)) :=
   compiled.2.expands offset 0 (environment env) NestedRuntimeGuardsFixture.target.gadgets
     budget fuel enough
 
 def exportedTree := (GuardedTargetExecution.expand NestedRuntimeGuardsFixture.target.gadgets 32 0
-  (RelocatedSurgerySyntax.context {}) NestedRuntimeGuardsFixture.target.body.spine).toOption.get
+  (CheckedExecution.targetContext {}) NestedRuntimeGuardsFixture.target.body.spine).toOption.get
     (by rfl)
 
 def checkedExport := DynamicReplayProducer.certifyAll cfg.code

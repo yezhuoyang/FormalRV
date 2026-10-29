@@ -33,7 +33,7 @@ noncomputable def loop_decoding
     (d : ScopedControlLowering.Lowered cfg depth before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) (name : String) (bound : IdxExpr) :
-    TargetComposition.Derivation gadgets (d.budget + 2) fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets (d.budget + 2) fuel (CheckedExecution.targetContext env)
       (loop (output.instructions.map (ProgramRelocation.program offset above)) name bound).spine
       (loopTree d offset above env name (env.eval bound)) := by
   apply TargetComposition.Derivation.range
@@ -41,7 +41,7 @@ noncomputable def loop_decoding
   · intro i member
     have receipt := d.decoding offset above (EnvironmentTransport.bind env name i) gadgets fuel
     rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
-    simpa only [RelocatedSurgerySyntax.context, EnvironmentTransport.bind,
+    simpa only [CheckedExecution.targetContext, EnvironmentTransport.bind,
       Environment.eval, nexpr_eval, Nat.zero_add]
       using TargetContinuation.budget receipt 1
   · exact .nil
@@ -63,7 +63,7 @@ def budget (result : Result cfg depth before first second) : Nat :=
 noncomputable def decoding (result : Result cfg depth before first second)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) (yesName noName : String) (guard : IdxExpr) :
-    TargetComposition.Derivation gadgets (budget result) fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets (budget result) fuel (CheckedExecution.targetContext env)
       (ProgramRelocation.program offset above (program result yesName noName guard)).spine
       (tree result offset above env yesName noName guard) := by
   simpa only [program, loop, ProgramRelocation.program, ScopedControlLowering.pack_move,
@@ -138,7 +138,7 @@ noncomputable def then_decoding (result : ThenResult cfg depth before first seco
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) (yesName noName : String) (guard : IdxExpr) :
     TargetComposition.Derivation gadgets (thenBudget result) fuel
-      (RelocatedSurgerySyntax.context env)
+      (CheckedExecution.targetContext env)
       (ProgramRelocation.program offset above (thenProgram result yesName noName guard)).spine
       (thenTree result offset above env yesName noName guard) := by
   have ending := result.tailProof.decoding offset above env gadgets fuel
@@ -151,7 +151,7 @@ theorem then_expands (result : ThenResult cfg depth before first second tail)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (budget fuel : Nat) (yesName noName : String) (guard : IdxExpr)
     (enough : thenBudget result ≤ budget) :
-    GuardedTargetExecution.expand gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets budget fuel (CheckedExecution.targetContext env)
       (ProgramRelocation.program offset above (thenProgram result yesName noName guard)).spine =
         .ok (thenTree result offset above env yesName noName guard) :=
   TargetFuel.expand_le gadgets _ _ enough (Nat.zero_le fuel)

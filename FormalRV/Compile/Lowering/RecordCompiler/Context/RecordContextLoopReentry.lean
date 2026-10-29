@@ -18,7 +18,7 @@ open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open RecordContextLowering (State Output Lowered)
 open ScopedSparseReplay (Invariant)
-open ScopedLoopBodyReentry (effects)
+open EffectInference (effects)
 open RecursiveRecordSummary (Tracks)
 open ScopedResourceWindows (bases position)
 

@@ -62,11 +62,11 @@ theorem before_bases (env : Environment) :
     ScopedRecursiveContext.entry, offset, Environment.eval, nexpr_eval]
 
 def current (env : Environment) (iteration : Nat) :=
-  ScopedLoopIterations.environment env "i" 0 iteration
+  LoopBinderContext.environment env "i" 0 iteration
 
 theorem current_index (env : Environment) (iteration : Nat) :
     (current env iteration).eval (.var "i") = iteration := by
-  simp [current, ScopedLoopIterations.environment, EnvironmentTransport.bind,
+  simp [current, LoopBinderContext.environment, EnvironmentTransport.bind,
     Environment.eval, nexpr_eval]
 
 theorem iteration_room (env : Environment) (i : Nat) :
@@ -102,7 +102,7 @@ theorem names_current (env : Environment) (fresh : ChoiceSpine.Fresh env) (itera
     simp [ChoiceSpine.noName] at size
     change 4 + serial.repr.length = 1 at size
     omega
-  simpa [current, ScopedLoopIterations.environment, EnvironmentTransport.bind, List.lookup,
+  simpa [current, LoopBinderContext.environment, EnvironmentTransport.bind, List.lookup,
     beq_eq_false_iff_ne.mpr yes, beq_eq_false_iff_ne.mpr no] using fresh serial
 
 theorem loop_certified (env : Environment) (inputs : List Cursor) (nonempty : inputs ≠ [])

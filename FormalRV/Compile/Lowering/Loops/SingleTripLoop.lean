@@ -167,12 +167,12 @@ theorem Result.correct (result : Result cfg state serial binder lo hi source)
   let cursors := fun i : Nat ↦ if i = 0 then before else after
   have steps : ∀ i < env.eval result.upper - env.eval result.lower,
       ContextHistory.Branches
-        (CompiledLoopIterations.environment env binder (env.eval result.lower) i)
+        (LoopBinderContext.environment env binder (env.eval result.lower) i)
         state result.body.after (cursors i) (cursors (i + 1)) := by
     intro i inside
     have zero : i = 0 := by rw [result.count env] at inside; omega
     subst i
-    simpa only [cursors, CompiledLoopIterations.environment, Nat.add_zero, ↓reduceIte]
+    simpa only [cursors, LoopBinderContext.environment, Nat.add_zero, ↓reduceIte]
       using histories
   refine ⟨after, ?_, ?_⟩
   · have retained := CompiledLoopSyntax.source_range cfg env binder lo hi
@@ -181,13 +181,13 @@ theorem Result.correct (result : Result cfg state serial binder lo hi source)
         intro i inside
         have zero : i = 0 := by rw [result.count env] at inside; omega
         subst i
-        simpa only [cursors, CompiledLoopIterations.environment, CompiledLoopIterations.context,
+        simpa only [cursors, LoopBinderContext.environment, LoopBinderContext.context,
           Nat.add_zero, ↓reduceIte] using replay)
     simpa only [result.count env, cursors, ↓reduceIte] using retained
   · intro c member
     apply result.exit env c records (invariants c member)
     · have ports := LoopPortContext.summary_tracks
-        (CompiledLoopIterations.environment env binder (env.eval result.lower)) env
+        (LoopBinderContext.environment env binder (env.eval result.lower)) env
         result.lower result.upper state result.body.after cursors steps state.bindings.ports
         (by simpa only [cursors, ↓reduceIte] using
           (fun c member ↦ (valid c member).exact.bindings.scope.ports)) c

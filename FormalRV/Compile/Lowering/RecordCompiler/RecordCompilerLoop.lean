@@ -20,7 +20,7 @@ open RecordContextLowering (State Output)
 open RecordCompilerCertificate (Receipt)
 open RecordContextLoopReentry (entry)
 open RecordContextLoopReturn (core positions tracked_ports)
-open ScopedLoopIterations (environment)
+open LoopBinderContext (environment)
 open RecursiveRecordSummary (Tracks)
 open ScopedResourceWindows (bases position)
 open EnvironmentTransport (bind)
@@ -156,7 +156,7 @@ noncomputable def Result.decoding
     (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi source)
     (env : Environment) (targetGadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) :
     TargetComposition.Derivation targetGadgets (result.lowered.budget + 2) fuel
-      (RelocatedSurgerySyntax.context env) [result.program] (result.tree env) :=
+      (CheckedExecution.targetContext env) [result.program] (result.tree env) :=
   RecordCompilerIteration.decoding result.lowered env binder lo hi targetGadgets fuel
 
 def after (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi

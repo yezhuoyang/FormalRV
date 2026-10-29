@@ -18,7 +18,7 @@ open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open RecordContextLowering (State Output Lowered)
 open RecordContextLoopReentry (entry)
-open ScopedLoopIterations (environment)
+open LoopBinderContext (environment)
 open RecursiveRecordSummary (Tracks)
 open EnvironmentTransport (bind)
 
@@ -200,7 +200,7 @@ noncomputable def Result.decoding
     (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi source)
     (env : Environment) (targetGadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) :
     TargetComposition.Derivation targetGadgets (result.lowered.budget + 2) fuel
-      (RelocatedSurgerySyntax.context env) [result.program] (result.tree env) :=
+      (CheckedExecution.targetContext env) [result.program] (result.tree env) :=
   RecordContextLoopExecution.decoding result.lowered env binder lo hi targetGadgets fuel
 
 theorem Result.certifies
@@ -223,7 +223,7 @@ theorem Result.certifies
       (∀ c ∈ certificate.after, Tracks env (.seq caller.records result.summary) c.records) ∧
       ∀ targetGadgets budget targetFuel, result.lowered.budget + 2 ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context env) [result.program] = .ok (result.tree env) := by
+          (CheckedExecution.targetContext env) [result.program] = .ok (result.tree env) := by
   obtain ⟨after, replay, _, histories⟩ := result.correct env ctx sourceLo sourceHi loweredLo
     loweredHi ready data positive rounds held names inputs nonempty valid floors tracked fuel
   obtain ⟨certificate, accepted, ending⟩ :=

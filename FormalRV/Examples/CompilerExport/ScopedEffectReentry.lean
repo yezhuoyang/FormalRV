@@ -25,10 +25,10 @@ theorem accepted : candidate.toOption.isSome = true := by decide +kernel
 
 def compiled := candidate.toOption.get accepted
 
-def returned := ScopedEffectLoopEntry.entry (ScopedLoopBodyReentry.effects [] body)
+def returned := ScopedEffectLoopEntry.entry (EffectInference.effects [] body)
   empty compiled.1.after
 
-theorem inferred_effects : ScopedLoopBodyReentry.effects [] body = ⟨true, true, false⟩ := rfl
+theorem inferred_effects : EffectInference.effects [] body = ⟨true, true, false⟩ := rfl
 
 theorem reservations_retained : returned.position.bindings.ledger =
     compiled.1.after.position.bindings.ledger := rfl
@@ -78,7 +78,7 @@ theorem mixed_accepted : mixedCandidate.toOption.isSome = true := by decide +ker
 
 def mixed := (mixedCandidate.toOption.get mixed_accepted).1.after
 
-def masked := ScopedEffectLoopEntry.entry (ScopedLoopBodyReentry.effects [] body) mixed mixed
+def masked := ScopedEffectLoopEntry.entry (EffectInference.effects [] body) mixed mixed
 
 theorem overwritten_c_refused :
     (SymbolicFamilySelector.resolve [] .c (.lit 3)
@@ -89,7 +89,7 @@ theorem untouched_m_retained :
     ((SymbolicFamilySelector.resolve [] .m (.lit 0) masked.records.exports).toOption.map
       (fun result ↦ result.1.isSome)) = some true := by decide +kernel
 
-theorem masking_idempotent : ScopedEffectLoopEntry.entry (ScopedLoopBodyReentry.effects [] body)
+theorem masking_idempotent : ScopedEffectLoopEntry.entry (EffectInference.effects [] body)
     masked mixed = masked := ScopedEffectLoopEntry.entry_idempotent _ _ _ _
 
 #verify_clean accepted

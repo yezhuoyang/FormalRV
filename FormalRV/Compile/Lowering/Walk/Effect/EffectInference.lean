@@ -6,7 +6,7 @@ import FormalRV.Compile.FileCertificate.ConstructedTraversal
 
 This module computes and checks source gadget write effects before lowering. An effect `Table` maps each
 gadget to its flags, `check` tests it and `infer` finds it by the finite Boolean fixed-point search `iterate`,
-which handles recursive calls. A checked post-fixed point is sound at every call depth (`checked_sound`); if
+which handles recursive calls; `effects` is the inferred effect summary of a source body. A checked post-fixed point is sound at every call depth (`checked_sound`); if
 the search budget is too small, the result conservatively allows all writes. No callee history, export list or
 caller-supplied effect certificate is needed by `inferred_sound`.
 -/
@@ -67,6 +67,10 @@ def inferWith (gadgets : PPMGadgetEnv) (budget : Nat) : Table :=
   if check gadgets candidate then candidate else []
 
 def infer (gadgets : PPMGadgetEnv) : Table := inferWith gadgets (3 * gadgets.length + 1)
+
+/-- The write effects of the source body `source`, with every gadget's effects inferred. -/
+def effects (gadgets : PPMGadgetEnv) (source : QParamPPMAST) : Flags :=
+  body (lookup (infer gadgets)) source
 
 theorem check_empty (gadgets : PPMGadgetEnv) : check gadgets [] = true := by
   simp [check, lookup, covers_top]

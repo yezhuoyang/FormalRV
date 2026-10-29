@@ -18,7 +18,8 @@ open LocalLowering (Config State bases)
 open FormalRV.QParamPPM
 open FormalRV.Shor.Program.GateLang (GExpr)
 open HierarchicalLowering (SparseInvariant)
-open CompiledLoopIterations (environment context entry)
+open LoopBinderContext (environment context)
+open CompiledLoopIterations (entry)
 open GuardedPreparationCursor (Cursor)
 open ContextHistory (History Relates Branches)
 open FormalRV.QEC.Parametric (IdxExpr)
@@ -57,7 +58,7 @@ theorem row (env : Environment) (binder : String) (lo hi : IdxExpr)
     (before after : State) (i : Nat) (history : History) :
     LoopRecordHistory.row env (family binder lo hi before after) i history =
       SymbolicRecordLookup.history
-        (CompiledLoopIterations.environment env binder (env.eval lo) i) history.records := by
+        (LoopBinderContext.environment env binder (env.eval lo) i) history.records := by
   have shifted : RecordLedger.shifted 0 = id := by
     funext write
     simp [RecordLedger.shifted]
@@ -69,7 +70,7 @@ theorem row (env : Environment) (binder : String) (lo hi : IdxExpr)
 theorem ledger (env : Environment) (binder : String) (lo hi : IdxExpr)
     (before after : State) (nodes : Nat → Cursor) (histories : Nat → History) (count : Nat)
     (steps : ∀ i < count, Relates
-      (CompiledLoopIterations.environment env binder (env.eval lo) i)
+      (LoopBinderContext.environment env binder (env.eval lo) i)
       before after (nodes i) (nodes (i + 1)) (histories i)) :
     (nodes count).records = LoopRecordHistory.execute env (family binder lo hi before after)
       histories count (nodes 0).records := by
@@ -83,7 +84,7 @@ theorem ledger (env : Environment) (binder : String) (lo hi : IdxExpr)
 theorem returned (env : Environment) (binder : String) (lo hi : IdxExpr)
     (before after : State) (cursors : Nat → List Cursor)
     (steps : ∀ i < env.eval hi - env.eval lo, Branches
-      (CompiledLoopIterations.environment env binder (env.eval lo) i)
+      (LoopBinderContext.environment env binder (env.eval lo) i)
       before after (cursors i) (cursors (i + 1)))
     (imports : List RecordFamilies.Export)
     (initial : ∀ c ∈ cursors 0, RecordFamilies.Tracks env imports c.records) :
@@ -92,7 +93,7 @@ theorem returned (env : Environment) (binder : String) (lo hi : IdxExpr)
         output.records := by
   intro output member
   obtain ⟨nodes, histories, input, last, runs⟩ := path
-    (CompiledLoopIterations.environment env binder (env.eval lo)) before after cursors
+    (LoopBinderContext.environment env binder (env.eval lo)) before after cursors
     (env.eval hi - env.eval lo) steps output member
   have tracked := LoopRecordHistory.sequential_tracked env (family binder lo hi before after)
     histories (fun i hi ↦ ChoiceContext.records_prefix (runs i hi).records)

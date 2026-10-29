@@ -6,8 +6,8 @@ import FormalRV.Compile.Lowering.Loops.SparsePreparationLoop
 # Branch cursor sequence of a repeatedly compiled loop body
 
 This module constructs the actual branch cursor sequence for a parametric loop body compiled once with
-symbolic slot positions: `environment` and `context` bind the iteration, and `entry` gives each iteration's
-entry state. Binder hygiene and arithmetic room checks yield each next entry (`step`), and `histories` builds
+symbolic slot positions: `LoopBinderContext.environment` and `context` bind the iteration, and `entry`
+gives each iteration's entry state. Binder hygiene and arithmetic room checks yield each next entry (`step`), and `histories` builds
 the histories of all iterations; no intermediate cursors, replay or histories are theorem inputs.
 -/
 
@@ -18,15 +18,10 @@ open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open LocalLowering (Config State bases)
 open HierarchicalLowering (SparseInvariant)
-
-def environment (env : Environment) (binder : String) (lower iteration : Nat) : Environment :=
-  EnvironmentTransport.bind env binder (lower + iteration)
-
-def context (env : Environment) (binder : String) (lower iteration : Nat) :=
-  CheckedExecution.sourceContext (environment env binder lower iteration)
+open LoopBinderContext (environment context)
 
 def entry (gadgets : PPMGadgetEnv) (source : QParamPPMAST) (imports position : State) :=
-  LoopReentryContext.entry (LoopBodyReentry.effects gadgets source) imports position
+  LoopReentryContext.entry (EffectInference.effects gadgets source) imports position
 
 /-- One accepted body supplies its exit histories and the following iteration's full invariant. -/
 theorem step (cfg : Config) (env : Environment) (binder : String) (lower i : Nat)
@@ -53,7 +48,7 @@ theorem step (cfg : Config) (env : Environment) (binder : String) (lower i : Nat
       ContextHistory.Branches (environment env binder lower i)
         (entry gadgets source imports position) result.after before after := by
   let start := entry gadgets source imports position
-  let effects := LoopBodyReentry.effects gadgets source
+  let effects := EffectInference.effects gadgets source
   let restored := LoopReentryContext.entry effects start result.after
   obtain ⟨after, replay, exiting, histories⟩ := RecursiveChoice.correct cfg start serial source
     result accepted (environment env binder lower i) (context env binder lower i) decls gadgets

@@ -14,22 +14,23 @@ namespace FormalRV.Compile.CallFrameEntry
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open ValidationTraversal (hiddenScalarFormals)
-open CallAtomicCorrespondence (zero context)
+open CallAtomicCorrespondence (context)
+open CheckedExecution (targetContext)
 
 theorem frame (env : Environment) (params : List String) (args : List IdxExpr)
     (bases : CallConvention.Bases) (fresh : ∀ name ∈ hiddenScalarFormals, name ∉ params) :
     CallLocalOperands.frame (CallConvention.environment env params args bases)
       SymbolicCallEntry.offsets =
-      (CallConvention.enter (zero env) params args bases).frame := by
+      (CallConvention.enter (targetContext env) params args bases).frame := by
   obtain ⟨physical, logical, syndrome, record⟩ :=
     SymbolicCallEntry.values env params args bases fresh
   simp only [CallLocalOperands.frame, physical, logical, syndrome, record]
-  simp [CallConvention.enter, zero]
+  simp [CallConvention.enter, targetContext]
 
 theorem entered (env : Environment) (params : List String) (args : List IdxExpr)
     (bases : CallConvention.Bases) (fresh : ∀ name ∈ hiddenScalarFormals, name ∉ params) :
     context (CallConvention.environment env params args bases) SymbolicCallEntry.offsets =
-      CallConvention.enter (zero env) params args bases := by
+      CallConvention.enter (targetContext env) params args bases := by
   simp only [context, frame env params args bases fresh]
   rfl
 
@@ -37,7 +38,7 @@ theorem admitted (r : CallEntryAdmission.Result gadgets name args)
     (env : Environment) (bases : CallConvention.Bases) :
     context (CallConvention.environment env r.gadget.params r.actuals.target bases)
       SymbolicCallEntry.offsets =
-      CallConvention.enter (zero env) r.gadget.params r.actuals.target bases :=
+      CallConvention.enter (targetContext env) r.gadget.params r.actuals.target bases :=
   entered env r.gadget.params r.actuals.target bases r.fresh.1
 
 #verify_clean frame

@@ -59,7 +59,7 @@ theorem returned (d : ScopedRecursiveLowering.Lowered cfg depth serial before so
     (env : Environment) (binder : String) (lo hi : IdxExpr)
     (offset : ProgramRelocation.Offsets) (above returnDepth : Nat) (cursors : Nat → List Cursor)
     (steps : ∀ i < env.eval hi - env.eval lo,
-      ScopedRecordHistory.Branches (ScopedLoopIterations.environment env binder (env.eval lo) i)
+      ScopedRecordHistory.Branches (LoopBinderContext.environment env binder (env.eval lo) i)
         offset.record above before.records.exports output.after.records.exports
         (cursors i) (cursors (i + 1)))
     (caller : ScopedRecordContext.Context entries) (ordered : returnDepth ≤ depth)

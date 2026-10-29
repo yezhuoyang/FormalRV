@@ -3,9 +3,10 @@ import FormalRV.Compile.Lowering.Scoped.RelocatedSurgery
 /-!
 # Relocated surgery replay versus the decoded action
 
-This module joins relocated surgery replay to the exact action produced by the target decoder (`context`,
-`decoded`, `atom`, `matched`, `replay`, `decoding`, `relocated_decoding`, `replay_spine`). Its zero call frame
-adds syntactic zero offsets, which must not change the record or operands.
+This module joins relocated surgery replay to the exact action produced by the target decoder at the root
+context `CheckedExecution.targetContext` (`decoded`, `atom`, `matched`, `replay`, `decoding`,
+`relocated_decoding`, `replay_spine`). Its zero call frame adds syntactic zero offsets, which must not
+change the record or operands.
 -/
 
 namespace FormalRV.Compile.RelocatedSurgerySyntax
@@ -13,9 +14,7 @@ namespace FormalRV.Compile.RelocatedSurgerySyntax
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation
 open GuardedPreparationCursor (Cursor)
-
-def context (env : Environment) : TargetExecution.Context :=
-  { environment := env, logicalFamily := "LogicalAncilla" }
+open CheckedExecution (targetContext)
 
 def decoded (p : Protocol) : Protocol :=
   ({} : ValidationTraversal.CallFrame).protocol "LogicalAncilla" p
@@ -56,17 +55,17 @@ def replay (p : Protocol) (name : p.merged.mname ≠ "LogicalAncilla")
 
 def decoding (p : Protocol) (env : Environment) (gadgets : List Gadget) (fuel budget : Nat)
     (rest : List Prog) (tail : GuardedTargetExecution.Action)
-    (continuation : TargetComposition.Derivation gadgets budget fuel (context env) rest tail) :
-    TargetComposition.Derivation gadgets (budget + 1) fuel (context env)
+    (continuation : TargetComposition.Derivation gadgets budget fuel (targetContext env) rest tail) :
+    TargetComposition.Derivation gadgets (budget + 1) fuel (targetContext env)
       (p.instructions ++ rest) (.seq (.atom (.measurement env (decoded p))) tail) :=
   .protocol p continuation
 
 def relocated_decoding (p : Protocol) (offset : ProgramRelocation.Offsets) (above : Nat)
     (env : Environment) (gadgets : List Gadget) (fuel budget : Nat) (rest : List Prog)
     (tail : GuardedTargetExecution.Action)
-    (continuation : TargetComposition.Derivation gadgets budget fuel (context env)
+    (continuation : TargetComposition.Derivation gadgets budget fuel (targetContext env)
       (rest.map (ProgramRelocation.program offset above)) tail) :
-    TargetComposition.Derivation gadgets (budget + 1) fuel (context env)
+    TargetComposition.Derivation gadgets (budget + 1) fuel (targetContext env)
       ((p.instructions ++ rest).map (ProgramRelocation.program offset above))
       (.seq (.atom (.measurement env (decoded (ProgramRelocation.protocol offset above p))))
         tail) := by

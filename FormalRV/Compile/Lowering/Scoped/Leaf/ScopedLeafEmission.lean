@@ -141,7 +141,7 @@ theorem Result.measurement_instructions
 def Result.decoding (result : Result cfg caller position (.measP source destination))
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets 2 fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets 2 fuel (CheckedExecution.targetContext env)
       (result.instructions.map (ProgramRelocation.program offset above))
       (.seq (.atom (.measurement env (RelocatedSurgerySyntax.decoded
         (ProgramRelocation.protocol offset above

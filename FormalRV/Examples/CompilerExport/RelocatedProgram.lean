@@ -64,7 +64,7 @@ theorem checked (i : Nat) : placed.check ScopedLoopParents.code
 theorem saved_operands : placed.target = ScopedLoopParents.protocol.target := rfl
 
 def decoding (env : Environment) (gadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets 2 fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets 2 fuel (CheckedExecution.targetContext env)
       (temporary.instructions.map (ProgramRelocation.program offsets 0))
       (.seq (.atom (.measurement env (RelocatedSurgerySyntax.decoded placed))) .skip) :=
   RelocatedSurgerySyntax.relocated_decoding temporary offsets 0 env gadgets fuel 1 [] .skip .nil

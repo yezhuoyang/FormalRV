@@ -27,7 +27,7 @@ def result := attempt.toOption.get accepted
 
 theorem lowered : RecursiveChoice.lower cfg start 0 body = .ok result := rfl
 
-def bodyEnv (n i : Nat) := CompiledLoopIterations.environment (environment n) "i" 0 i
+def bodyEnv (n i : Nat) := LoopBinderContext.environment (environment n) "i" 0 i
 
 def bodyCtx (n i : Nat) := CheckedExecution.sourceContext (bodyEnv n i)
 
@@ -39,11 +39,11 @@ theorem initial (n : Nat) : HierarchicalLowering.SparseInvariant cfg (bodyEnv n 
   · funext name; exact SourceScope.scalar_lookup _ _
   · intro wire; rfl
   · intro pair member; change pair ∈ ([] : List TargetExecution.Pair) at member; simp at member
-  · intro pair member; simp [bodyEnv, CompiledLoopIterations.environment, environment,
+  · intro pair member; simp [bodyEnv, LoopBinderContext.environment, environment,
       EnvironmentTransport.bind] at member
-  · intro pair member; simp [bodyEnv, CompiledLoopIterations.environment, environment,
+  · intro pair member; simp [bodyEnv, LoopBinderContext.environment, environment,
       EnvironmentTransport.bind] at member
-  · intro pair member; simp [bodyEnv, CompiledLoopIterations.environment, environment,
+  · intro pair member; simp [bodyEnv, LoopBinderContext.environment, environment,
       EnvironmentTransport.bind] at member
   · intro serial equal
     have size := congrArg String.length equal

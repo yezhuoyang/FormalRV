@@ -83,7 +83,7 @@ theorem certifies (d : Lowered cfg depth before source output)
       (∀ c ∈ certificate.after, ScopedResourceContext.Invariant cfg env offset output.after c) ∧
       (∀ targetGadgets budget targetFuel, d.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context env)
+          (CheckedExecution.targetContext env)
           (output.instructions.map (ProgramRelocation.program offset above)) =
             .ok (d.tree offset above env)) := by
   obtain ⟨after, replay, returned, contexts, resources⟩ := correct d cursors nonempty valid floors

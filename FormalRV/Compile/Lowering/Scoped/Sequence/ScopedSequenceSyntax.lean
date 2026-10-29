@@ -35,7 +35,7 @@ def Lowered.tree (d : Lowered cfg depth before source output)
 noncomputable def Lowered.decoding (d : Lowered cfg depth before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets d.budget fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets d.budget fuel (CheckedExecution.targetContext env)
       (output.instructions.map (ProgramRelocation.program offset above))
       (d.tree offset above env) := by
   induction d with
@@ -54,7 +54,7 @@ noncomputable def Lowered.decoding (d : Lowered cfg depth before source output)
 theorem Lowered.expands (d : Lowered cfg depth before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) :
-    GuardedTargetExecution.expand gadgets d.budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets d.budget fuel (CheckedExecution.targetContext env)
       (output.instructions.map (ProgramRelocation.program offset above)) =
         .ok (d.tree offset above env) :=
   (d.decoding offset above env gadgets fuel).expands
@@ -62,7 +62,7 @@ theorem Lowered.expands (d : Lowered cfg depth before source output)
 theorem Lowered.sufficient (d : Lowered cfg depth before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (budget fuel : Nat) (enough : d.budget ≤ budget) :
-    GuardedTargetExecution.expand gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets budget fuel (CheckedExecution.targetContext env)
       (output.instructions.map (ProgramRelocation.program offset above)) =
         .ok (d.tree offset above env) :=
   TargetFuel.expand_le gadgets _ _ enough (Nat.zero_le fuel)

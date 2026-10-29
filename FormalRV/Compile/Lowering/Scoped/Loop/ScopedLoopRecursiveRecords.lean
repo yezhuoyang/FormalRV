@@ -15,7 +15,7 @@ namespace FormalRV.Compile.ScopedLoopRecursiveRecords
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open ScopedLoopLowering (Result)
-open ScopedLoopIterations (environment context)
+open LoopBinderContext (environment context)
 open RecursiveRecordHistory (Execution)
 
 def summary (result : Result cfg offset above depth serial caller gadgets binder lo hi source) :

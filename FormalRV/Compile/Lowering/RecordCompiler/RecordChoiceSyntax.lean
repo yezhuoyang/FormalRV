@@ -29,8 +29,8 @@ def tree (env : Environment) (serial : Nat) (guard : IdxExpr)
 
 noncomputable def loop_decoding (env : Environment) (name : String) (bound : IdxExpr)
     (inside : ∀ env, TargetComposition.Derivation gadgets budget fuel
-      (RelocatedSurgerySyntax.context env) bodyInstructions (body env)) :
-    TargetComposition.Derivation gadgets (budget + 2) fuel (RelocatedSurgerySyntax.context env)
+      (CheckedExecution.targetContext env) bodyInstructions (body env)) :
+    TargetComposition.Derivation gadgets (budget + 2) fuel (CheckedExecution.targetContext env)
       (ScopedChoiceSyntax.loop bodyInstructions name bound).spine
       (loopTree env name (env.eval bound) body) := by
   apply TargetComposition.Derivation.range
@@ -38,17 +38,17 @@ noncomputable def loop_decoding (env : Environment) (name : String) (bound : Idx
   · intro i member
     have receipt := inside (EnvironmentTransport.bind env name i)
     rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
-    simpa only [RelocatedSurgerySyntax.context, EnvironmentTransport.bind, Environment.eval,
+    simpa only [CheckedExecution.targetContext, EnvironmentTransport.bind, Environment.eval,
       nexpr_eval, Nat.zero_add] using TargetContinuation.budget receipt 1
   · exact .nil
 
 noncomputable def decoding (env : Environment) (serial : Nat) (guard : IdxExpr)
     (left : ∀ env, TargetComposition.Derivation gadgets leftBudget fuel
-      (RelocatedSurgerySyntax.context env) a (first env))
+      (CheckedExecution.targetContext env) a (first env))
     (right : ∀ env, TargetComposition.Derivation gadgets rightBudget fuel
-      (RelocatedSurgerySyntax.context env) b (second env)) :
+      (CheckedExecution.targetContext env) b (second env)) :
     TargetComposition.Derivation gadgets ((leftBudget + 2) + (rightBudget + 2)) fuel
-      (RelocatedSurgerySyntax.context env) (instructions serial guard a b)
+      (CheckedExecution.targetContext env) (instructions serial guard a b)
       (tree env serial guard first second) :=
   TargetContinuation.append (loop_decoding env (yesName serial) guard left)
     (loop_decoding env (noName serial) (.sub (.lit 1) guard) right)

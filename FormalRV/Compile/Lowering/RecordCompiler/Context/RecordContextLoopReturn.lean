@@ -18,7 +18,7 @@ open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open RecordContextLowering (State)
 open RecordContextLoopLowering (Result)
-open ScopedLoopIterations (environment)
+open LoopBinderContext (environment)
 open ScopedResourceWindows (bases position)
 open EnvironmentTransport (bind)
 

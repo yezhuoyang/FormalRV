@@ -128,7 +128,7 @@ theorem consumer_relocated (offset : ProgramRelocation.Offsets) :
 
 def consumer_decoding (offset : ProgramRelocation.Offsets) (env : Environment)
     (gadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets 2 fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets 2 fuel (CheckedExecution.targetContext env)
       [.stmt (ProgramRelocation.statement offset 0 consumer.instruction)]
       (.seq (.atom ((consumer.move offset 0).action env)) .skip) := by
   rw [← consumer.instruction_move offset 0]
@@ -141,7 +141,7 @@ theorem old_selector_origin : oldConsumer.instructions =
     [.stmt (.condFrame [.bits .cRec consumer.pair.1 0] consumer.target)] := rfl
 
 theorem misplaced_pair (n : Nat) :
-    (RelocatedSurgerySyntax.context (MixedLoopRecords.environment n)).selector
+    (CheckedExecution.targetContext (MixedLoopRecords.environment n)).selector
       (ProgramRelocation.selector ⟨.lit 0, .lit 0, .lit 0, .lit 7⟩ 0
         (.bits .cRec consumer.pair.1 0)) = .ok (4 + n * 2, 4 + n * 2 + 2) ∧
     (consumer.move ⟨.lit 0, .lit 0, .lit 0, .lit 7⟩ 0).pair.1.at

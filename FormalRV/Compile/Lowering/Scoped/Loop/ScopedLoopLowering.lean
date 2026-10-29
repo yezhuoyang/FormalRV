@@ -22,7 +22,7 @@ open ScopedResourceWindows (position)
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open ScopedEffectLoopIterations (start)
-open ScopedLoopIterations (environment context)
+open LoopBinderContext (environment context)
 
 def zeroPosition (caller : State) : State :=
   ⟨⟨{ caller.position.bindings with next := .lit 0 }, {}⟩, caller.records⟩
@@ -392,7 +392,7 @@ noncomputable def Result.decoding
     (result : Result cfg offset above depth serial caller gadgets binder lo hi source)
     (env : Environment) (targetGadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) :
     TargetComposition.Derivation targetGadgets (result.lowered.budget + 2) fuel
-      (RelocatedSurgerySyntax.context env) [result.program] (result.tree env) :=
+      (CheckedExecution.targetContext env) [result.program] (result.tree env) :=
   ScopedLoopSyntax.decoding result.lowered env offset above binder lo hi targetGadgets fuel
 
 #verify_clean lower

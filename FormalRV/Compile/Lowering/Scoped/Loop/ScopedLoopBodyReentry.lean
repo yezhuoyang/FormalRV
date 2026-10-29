@@ -6,7 +6,7 @@ import FormalRV.Compile.Lowering.Walk.SparseSourceEffects
 /-!
 # Safe body reentry from inferred source effects
 
-This module constructs safe body reentry from inferred source `effects` and accepted common scoped lowering:
+This module constructs safe body reentry from inferred source effects (`EffectInference.effects`) and accepted common scoped lowering:
 the executable entry `lower` masks imports before lowering. `initial`, `correct` and `correct_placed` derive
 the exit branches, effect preservation, returned contexts and allocation coverage from that same receipt.
 -/
@@ -19,9 +19,7 @@ open GuardedPreparationCursor (Cursor)
 open ScopedSequenceRecords (State)
 open ScopedSparseReplay (Invariant)
 open ScopedEffectLoopEntry (entry)
-
-def effects (gadgets : PPMGadgetEnv) (source : QParamPPMAST) : SourceEffects.Flags :=
-  SourceEffects.body (EffectInference.lookup (EffectInference.infer gadgets)) source
+open EffectInference (effects)
 
 def lower (cfg : LocalLowering.Config) (scope : List SymbolicSelectorRange.Bound)
     (depth serial : Nat) (gadgets : PPMGadgetEnv) (imports position : State)

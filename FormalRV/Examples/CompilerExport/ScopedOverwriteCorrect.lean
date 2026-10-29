@@ -93,7 +93,7 @@ theorem final_records (env : Environment) (offset : ProgramRelocation.Offsets) :
 theorem emitted (env : Environment) (offset : ProgramRelocation.Offsets) (budget fuel : Nat)
     (enough : compiled.2.budget ≤ budget) :
     GuardedTargetExecution.expand LocalSequenceFixture.target.gadgets budget fuel
-      (RelocatedSurgerySyntax.context (environment env))
+      (CheckedExecution.targetContext (environment env))
       (compiled.1.instructions.map (ProgramRelocation.program offset 0)) =
         .ok (compiled.2.tree offset 0 (environment env)) :=
   compiled.2.sufficient offset 0 (environment env) LocalSequenceFixture.target.gadgets

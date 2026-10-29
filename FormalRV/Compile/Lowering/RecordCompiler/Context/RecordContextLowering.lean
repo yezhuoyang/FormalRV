@@ -491,7 +491,7 @@ theorem Lowered.correct (d : Lowered cfg scope offset above depth gadgets decls 
 noncomputable def Lowered.decoding
     (d : Lowered cfg scope offset above depth gadgets decls serial before source output)
     (env : Environment) (targetGadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation targetGadgets d.budget fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation targetGadgets d.budget fuel (CheckedExecution.targetContext env)
       output.instructions (d.tree env) := by
   induction d generalizing env with
   | block body => exact body.decoding env targetGadgets fuel
@@ -524,7 +524,7 @@ theorem Lowered.certifies_context
       (∀ c ∈ certificate.after, Tracks env output.after.records c.records) ∧
       ∀ targetGadgets budget targetFuel, d.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context env) output.instructions = .ok (d.tree env) := by
+          (CheckedExecution.targetContext env) output.instructions = .ok (d.tree env) := by
   obtain ⟨after, replay, validAfter, floorsAfter, histories⟩ := d.correct_context env ctx inputs
     nonempty
     valid floors tracked ready fresh data positive rounds held names fuel
@@ -559,7 +559,7 @@ theorem Lowered.certifies
       (∀ c ∈ certificate.after, Tracks env output.after.records c.records) ∧
       ∀ targetGadgets budget targetFuel, d.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context env) output.instructions = .ok (d.tree env) := by
+          (CheckedExecution.targetContext env) output.instructions = .ok (d.tree env) := by
   exact d.certifies_context env (CheckedExecution.sourceContext env) inputs nonempty valid floors
     tracked ready fresh data positive rounds held names fuel
 
