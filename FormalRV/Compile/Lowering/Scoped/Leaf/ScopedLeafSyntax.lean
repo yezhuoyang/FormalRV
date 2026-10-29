@@ -38,38 +38,38 @@ def action (cfg : Config) (state : State) (offset : ProgramRelocation.Offsets)
 
 theorem preparation (cfg : Config) (state : State) (offset : ProgramRelocation.Offsets)
     (above : Nat) (env : Environment) (species : FormalRV.QParamPPM.MagicSpecies) (index) :
-    GuardedTargetExecution.atomic (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.atomic (CheckedExecution.targetContext env)
       ((ScopedLeafEmission.instructions cfg state (.prepare species index)).map
         (ProgramRelocation.program offset above)) =
       .ok (.atom (action cfg state offset above env (.prepare species index))) := by
   cases species <;>
     simp [ScopedLeafEmission.instructions, LocalLowering.instructions, LocalLowering.delivery,
       ProgramRelocation.program, ProgramRelocation.statement, GuardedTargetExecution.atomic,
-      TargetExecution.expand, TranslationValidation.readPrefix, RelocatedSurgerySyntax.context,
+      TargetExecution.expand, TranslationValidation.readPrefix, CheckedExecution.targetContext,
       ZeroFrame.band, action, Environment.eval, nexpr_eval,
       Except.bind, Bind.bind, Except.pure, Pure.pure] <;> rfl
 
 theorem frame (cfg : Config) (state : State) (offset : ProgramRelocation.Offsets)
     (above : Nat) (env : Environment) (target : LTarget) :
-    GuardedTargetExecution.atomic (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.atomic (CheckedExecution.targetContext env)
       ((ScopedLeafEmission.instructions cfg state (.frame target)).map
         (ProgramRelocation.program offset above)) =
       .ok (.atom (action cfg state offset above env (.frame target))) := by
   simp [ScopedLeafEmission.instructions, LocalLowering.instructions, ProgramRelocation.program,
     ProgramRelocation.statement, GuardedTargetExecution.atomic, TargetExecution.expand,
-    TranslationValidation.readPrefix, RelocatedSurgerySyntax.context,
+    TranslationValidation.readPrefix, CheckedExecution.targetContext,
     TargetExecution.Context.target,
     ZeroFrame.target, action, Except.bind, Bind.bind, Except.pure, Pure.pure]
 
 theorem rotation_atomic (cfg : Config) (state : State) (offset : ProgramRelocation.Offsets)
     (above : Nat) (env : Environment) (spec : PpmRotSpec) :
-    GuardedTargetExecution.atomic (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.atomic (CheckedExecution.targetContext env)
       ((ScopedLeafEmission.instructions cfg state (.rotation spec)).map
         (ProgramRelocation.program offset above)) =
       .ok (.atom (action cfg state offset above env (.rotation spec))) := by
   simp [ScopedLeafEmission.instructions, LocalLowering.instructions, ProgramRelocation.program,
     ProgramRelocation.statement, GuardedTargetExecution.atomic, TargetExecution.expand,
-    TranslationValidation.readPrefix, RelocatedSurgerySyntax.context,
+    TranslationValidation.readPrefix, CheckedExecution.targetContext,
     TargetExecution.Context.target,
     ZeroFrame.target, ZeroFrame.band, action, rotation, LocalLowering.rotationAction,
     Except.bind, Bind.bind, Except.pure, Pure.pure]
@@ -77,7 +77,7 @@ theorem rotation_atomic (cfg : Config) (state : State) (offset : ProgramRelocati
 def decoding (cfg : Config) (state : State) (op : Op) (plain : ScopedSequenceRecords.Plain op)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets 2 fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets 2 fuel (CheckedExecution.targetContext env)
       ((ScopedLeafEmission.instructions cfg state op).map (ProgramRelocation.program offset above))
       (.seq (.atom (action cfg state offset above env op)) .skip) := by
   cases op with

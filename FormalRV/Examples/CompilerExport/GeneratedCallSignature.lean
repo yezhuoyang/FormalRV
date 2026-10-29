@@ -24,9 +24,9 @@ theorem wrapper : (DeclaredCallSignature.generate target.gadgets "wrapper" ["a",
 theorem resolves (env : TranslationValidation.Environment) (family : env.dataFamily = "LogicData")
     (args : List FormalRV.QEC.Parametric.IdxExpr) (bases : CallConvention.Bases)
     (arity : args.length = 2) :
-    TargetExecution.called target.gadgets (RelocatedSurgerySyntax.context env) "refresh"
+    TargetExecution.called target.gadgets (CheckedExecution.targetContext env) "refresh"
       (CallConvention.actuals args bases "LogicData" "LogicalAncilla") =
-      .ok (CallConvention.enter (RelocatedSurgerySyntax.context env) ["a", "r"] args bases,
+      .ok (CallConvention.enter (CheckedExecution.targetContext env) ["a", "r"] args bases,
         compiled.gadget) := compiled.resolves env family args bases (by simpa using arity.symm)
 
 theorem undeclared : (DeclaredCallSignature.generate target.gadgets "absent" ["a", "r"]

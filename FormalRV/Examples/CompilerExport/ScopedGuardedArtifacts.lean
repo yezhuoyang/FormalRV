@@ -68,7 +68,7 @@ theorem reserved_overwrite (env : Environment) (offset : ProgramRelocation.Offse
 theorem emitted (overwrite : Bool) (env : Environment) (offset : ProgramRelocation.Offsets)
     (budget fuel : Nat) (enough : (compiled overwrite).2.budget ≤ budget) :
     GuardedTargetExecution.expand (target overwrite).gadgets budget fuel
-      (RelocatedSurgerySyntax.context (environment env))
+      (CheckedExecution.targetContext (environment env))
       ((compiled overwrite).1.instructions.map (ProgramRelocation.program offset 0)) =
         .ok ((compiled overwrite).2.tree offset 0 (environment env)) :=
   (compiled overwrite).2.expands offset 0 (environment env) (target overwrite).gadgets

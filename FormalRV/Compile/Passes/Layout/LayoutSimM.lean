@@ -4,8 +4,6 @@ import FormalRV.Compile.Passes.Layout.LayoutRulesM
 /-!
 # L5 over a family table: agreement, the encoding, the branch relation
 
-The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutSim.lean`: the same lemmas over a family table.
-
 Every declaration of `LayoutSim` whose statement mentions neither the rules, the agreement, the
 encoding nor a data wire is used from there unchanged (`Holds`, `Fresh`, `PHolds`, `PortsOK`,
 `SimR`, `SimKR`, …).  The rest is here, over `LayoutM.Lays`:
@@ -62,7 +60,7 @@ theorem agrees_bind_reserved {vctx : VContext} {env : Env} (h : Agrees fams vctx
     (hx : reserved x = true) (n : Nat) : Agrees fams vctx (env.bind x n) := by
   refine ⟨h.arrays, h.family, h.lfam, fun y hy ↦ ?_⟩
   have hne : x ≠ y := by rintro rfl; simp [hx] at hy
-  rw [Env.bind_scope, Select.get_cons, if_neg hne]
+  rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_neg hne]
   exact h.scalars y hy
 
 /-- Binding a source name to the same value on both sides keeps the agreement. -/
@@ -73,7 +71,7 @@ theorem agrees_bind_source {vctx : VContext} {env : Env} (h : Agrees fams vctx e
   have hs := h.scalars y hy
   simp only [VContext.scope] at hs ⊢
   rw [Env.bind_scope]
-  simp only [Select.get_cons] at hs ⊢
+  simp only [Symbolic.ScalarEnv.get_cons] at hs ⊢
   by_cases h1 : v = y
   · subst h1
     have h2 : rvDatabase ≠ v := fun h ↦ hvd h.symm

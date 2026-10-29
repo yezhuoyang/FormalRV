@@ -30,7 +30,6 @@ Certificate.rank                   2
 Certificate.ready                  2
 Certificate.scaled_projector       2
 Certificate.valid                  2
-Enc.eta                            2
 Equivalent.symm                    2
 Good.wv                            2
 Layout.family                      4
@@ -69,10 +68,7 @@ binders_shape                      4
 bit_lookup                         2
 block                              4
 callee_eval                        2
-callee_eval_bind                   2
 callee_get                         2
-callee_recAt                       2
-callee_recAt_bind                  2
 calls_checked                      11
 canonical_mem                      2
 capacity_artifact_checked          6
@@ -116,8 +112,6 @@ emitted                            2
 emitted_extraction_checked         7
 empty_writes                       2
 encode_injective                   5
-encoded_codespace                  2
-encoded_smul                       2
 ev_flag                            2
 every_service                      4
 exported_accepted                  2
@@ -136,7 +130,6 @@ first_eval                         2
 flag_meets                         2
 floors                             2
 foldl_add_init                     2
-frame_encoded                      2
 fuel_needed                        4
 gGadgets_count                     2
 ge_bit_lookup                      2
@@ -158,7 +151,6 @@ input_covers                       2
 input_names_all                    4
 labFin_eq                          2
 labS_high                          2
-lastHolds_of_rel                   2
 layout                             2
 layout_accepted                    3
 layout_of_requires                 4
@@ -167,16 +159,9 @@ lkCohReqHere_is_the_corpus_req     2
 lkLookupReqHere_is_the_corpus_req  2
 lookup2_output_meets               2
 lookup_layout                      2
-loopInvD_exit                      2
-loopInvL_exit                      2
-loopInvX_enter                     2
-loopInvX_exit                      2
-loopInv_enter                      2
-loopInv_exit                       2
 lowered                            7
 lowers                             2
 lsLabel_addrW                      2
-measure_encoded                    2
 measurements_checked               11
 mem_indices                        2
 memory_advance                     2
@@ -253,7 +238,6 @@ qenv_global                        2
 rail_wires                         4
 readout2_pair                      2
 readoutAdm_invariant               2
-readout_encoded                    2
 ready                              2
 record_ssa                         4
 records_checked                    11
@@ -262,12 +246,6 @@ recursion_artifact_checked         6
 recursion_checked                  6
 recursion_files_checked            6
 relStride_split                    2
-rel_exit                           2
-rel_exitM                          2
-rel_insert                         2
-rel_move                           2
-rel_prepend                        2
-rel_start                          2
 related_output                     3
 replay                             2
 req                                2
@@ -299,7 +277,6 @@ service_check                      2
 service_load                       2
 service_peak                       2
 services_fit                       2
-simKR_store                        2
 source_allocation_checked          10
 source_checked                     15
 source_checks                      2
@@ -315,11 +292,6 @@ source_stable                      2
 source_table_law                   2
 source_text_checked                7
 spect_wires                        2
-stage_block                        2
-stage_frame                        2
-stage_gframe                       2
-stage_guard                        2
-stage_readout                      2
 step14_supported                   2
 step_channel                       2
 step_family                        2

@@ -6,7 +6,7 @@ import FormalRV.Compile.Lowering.Walk.SparseSourceEffects
 # Re-entry context of an accepted loop body
 
 This module proves `correct`: accepted loop-body lowering constructs the joint context of the next boundary.
-Inferred source `effects`, sparse replay and reconstructed histories are combined here, and none is a
+Inferred source effects (`EffectInference.effects`), sparse replay and reconstructed histories are combined here, and none is a
 caller-supplied receipt. Binder transport and relocation to the next iteration remain separate operations.
 -/
 
@@ -18,9 +18,7 @@ open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open HierarchicalLowering (SparseInvariant)
 open LoopBodyLowering (Result recordOutcome)
-
-def effects (gadgets : PPMGadgetEnv) (source : QParamPPMAST) : SourceEffects.Flags :=
-  SourceEffects.body (EffectInference.lookup (EffectInference.infer gadgets)) source
+open EffectInference (effects)
 
 /-- Construct replay, exact body histories, exit invariants and masked re-entry in one result. -/
 theorem correct (result : Result cfg entry serial source binder lo hi)

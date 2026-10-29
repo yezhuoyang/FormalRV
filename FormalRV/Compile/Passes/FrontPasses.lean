@@ -4,11 +4,11 @@ import FormalRV.Compile.Passes.Fuse.FusePassSound
 /-!
 # L3 ∘ L4: from the source program to VQEC, composed
 
-`front_sound` composes the two proved passes: desugar every gadget body and the program, then
-select at data base `0` (program) or `rv_database` (gadgets).  The VQEC semantics of the result
-equals the source semantics at every call budget.  The side conditions are exactly the two
-admission facts the passes rely on: placement offsets avoid the map binder `#i`, and the
-source never mentions the reserved `rv_database`.
+`frontGadget` and `frontBody` desugar every gadget body and the program, select at data base `0`
+(program) or `rv_database` (gadgets), and apply the optional passes `el` names, in R1's order.  The
+side conditions are the two admission facts the passes rely on: placement offsets avoid the map
+binder `#i`, and the source never mentions the reserved `rv_database` (`reservedFree_desugar`).
+The composition is proved sound over a family table (`Select.front_soundPL`).
 -/
 
 set_option autoImplicit false
@@ -94,86 +94,5 @@ def frontGadget (fam : String) (k : Nat) (el : Layout.FrontOpts) (g : PPMGadget)
 def frontBody (fam : String) (k : Nat) (el : Layout.FrontOpts) (p : QParamPPMAST) :
     Option VProg :=
   (select fam k (.lit 0) (desugar p)).map fun v ↦ Readout.readoutPass el.readout (Fuse.fusePass el.fuse v)
-
-variable {dataCapacity logicalWidth : Nat}
-
-/-- **L3 then L4 is sound.**  For a source program and gadget table that pass the two
-admission checks, the VQEC semantics of `select (desugar ·)` equals the source semantics at
-every call budget, for the canonical density algebras. -/
-theorem front_sound₀ (fam : String) (k : Nat) {gs : PPMGadgetEnv} {vgs : List VGadget}
-    (hg : List.Forall₂ (fun g vg ↦ frontGadget₀ fam k g = some vg ∧
-      freshPlacements g.body = true ∧ reservedFree g.body = true) gs vgs)
-    (fuel : Nat) (p : QParamPPMAST) (v : VProg)
-    (hv : select fam k (.lit 0) (desugar p) = some v)
-    (hfresh : freshPlacements p = true) (hfree : reservedFree p = true)
-    (env : VarEnv) (aenv : ArrEnv) :
-    veval (vLeaf dataCapacity logicalWidth k) vgs fuel { env := env, aenv := aenv, base := 0 } v =
-      eval (CanonicalPreparation.sourceLeaf dataCapacity logicalWidth) gs fuel
-        { env := env, aenv := aenv } p := by
-  let gs' : PPMGadgetEnv := gs.map fun g ↦ { g with body := desugar g.body }
-  have hsel : GadgetsSelect fam k gs' vgs := by
-    have : ∀ (xs : PPMGadgetEnv) (ys : List VGadget), List.Forall₂ (fun g vg ↦
-        frontGadget₀ fam k g = some vg ∧ freshPlacements g.body = true ∧
-          reservedFree g.body = true) xs ys →
-        GadgetsSelect fam k (xs.map fun g ↦ { g with body := desugar g.body }) ys := by
-      intro xs ys h
-      induction h with
-      | nil => exact .nil
-      | @cons g vg xs ys hr _ ih =>
-          obtain ⟨hf, _, hr⟩ := hr
-          simp only [frontGadget₀] at hf
-          obtain ⟨b, hb, rfl⟩ := Option.map_eq_some_iff.mp hf
-          exact .cons ⟨rfl, rfl, reservedFree_desugar _ hr, select_iff.mp hb⟩ ih
-    exact this gs vgs hg
-  have hdes : GadgetsDesugar gs gs' := by
-    have : ∀ (xs : PPMGadgetEnv) (ys : List VGadget), List.Forall₂ (fun g vg ↦
-        frontGadget₀ fam k g = some vg ∧ freshPlacements g.body = true ∧
-          reservedFree g.body = true) xs ys →
-        GadgetsDesugar xs (xs.map fun g ↦ { g with body := desugar g.body }) := by
-      intro xs ys h
-      induction h with
-      | nil => exact .nil
-      | @cons g vg xs ys hr _ ih =>
-          exact .cons ⟨rfl, rfl, desugars_desugar g.body hr.2.1⟩ ih
-    exact this gs vgs hg
-  rw [sound (dataCapacity := dataCapacity) (logicalWidth := logicalWidth) fam hsel fuel
-      (select_iff.mp hv) (reservedFree_desugar p hfree) _ _ (agree_start env aenv)]
-  exact Desugar.eval_sound _ (preparation_measLaw dataCapacity logicalWidth) hdes fuel _
-    (desugars_desugar p hfresh)
-
-/-- The front gadgets are the unrewritten ones, rewritten. -/
-theorem front_split {fam : String} {k : Nat} {el : Layout.FrontOpts} :
-    ∀ {gs : PPMGadgetEnv} {vgs : List VGadget},
-      List.Forall₂ (fun g vg ↦ frontGadget fam k el g = some vg ∧
-        freshPlacements g.body = true ∧ reservedFree g.body = true) gs vgs →
-      ∃ vgs₀, List.Forall₂ (fun g vg ↦ frontGadget₀ fam k g = some vg ∧
-        freshPlacements g.body = true ∧ reservedFree g.body = true) gs vgs₀ ∧
-        vgs = (vgs₀.map (Fuse.fuseGadget el.fuse)).map (Readout.readoutGadget el.readout)
-  | [], [], .nil => ⟨[], .nil, rfl⟩
-  | _ :: _, _ :: _, .cons ⟨hf, hfr, hrf⟩ h => by
-      obtain ⟨vgs₀, h₀, rfl⟩ := front_split h
-      obtain ⟨vg₀, hvg₀, rfl⟩ := Option.map_eq_some_iff.mp hf
-      exact ⟨vg₀ :: vgs₀, .cons ⟨hvg₀, hfr, hrf⟩ h₀, rfl⟩
-
-/-- **L3, L4, the fusions and the readout pass are sound**, on successful runs.  The readout
-pass changes no meaning (`Readout.veval_readoutPass`); the fusions keep the successful runs
-(`Fuse.veval_fusePass`); the rest is `front_sound₀`. -/
-theorem front_sound (fam : String) (k : Nat) (el : Layout.FrontOpts)
-    {gs : PPMGadgetEnv} {vgs : List VGadget}
-    (hg : List.Forall₂ (fun g vg ↦ frontGadget fam k el g = some vg ∧
-      freshPlacements g.body = true ∧ reservedFree g.body = true) gs vgs)
-    (fuel : Nat) (p : QParamPPMAST) (v : VProg)
-    (hv : frontBody fam k el p = some v)
-    (hfresh : freshPlacements p = true) (hfree : reservedFree p = true)
-    (env : VarEnv) (aenv : ArrEnv) :
-    Fuse.SameOk (veval (vLeaf dataCapacity logicalWidth k) vgs fuel
-        { env := env, aenv := aenv, base := 0 } v)
-      (eval (CanonicalPreparation.sourceLeaf dataCapacity logicalWidth) gs fuel
-        { env := env, aenv := aenv } p) := by
-  obtain ⟨vgs₀, hg₀, rfl⟩ := front_split hg
-  obtain ⟨v₀, hv₀, rfl⟩ := Option.map_eq_some_iff.mp hv
-  rw [Readout.veval_readoutPass]
-  refine (Fuse.veval_fusePass el.fuse vgs₀ fuel _ v₀).trans (Fuse.SameOk.of_eq ?_)
-  exact front_sound₀ fam k hg₀ fuel p v₀ hv₀ hfresh hfree env aenv
 
 end FormalRV.Compile.Passes.Select

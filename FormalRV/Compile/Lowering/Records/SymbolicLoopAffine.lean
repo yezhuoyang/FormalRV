@@ -30,22 +30,22 @@ def sample (binder : String) (value source : IdxExpr) : IdxExpr :=
 theorem sample_eval (binder : String) (value source : IdxExpr)
     (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) :
     (sample binder value source).eval vars tables =
-      source.eval (IndexScope.bind vars binder (value.eval vars tables)) tables := by
+      source.eval (Symbolic.Env.update vars binder (value.eval vars tables)) tables := by
   rw [sample, normal_eval]
   induction source with
   | var name =>
       by_cases same : binder = name
       · subst name
-        simp [CallSubstitution.raw, List.lookup, nexpr_eval, IndexScope.bind]
-      · simp [CallSubstitution.raw, List.lookup, nexpr_eval, IndexScope.bind,
+        simp [CallSubstitution.raw, List.lookup, nexpr_eval, Symbolic.Env.update]
+      · simp [CallSubstitution.raw, List.lookup, nexpr_eval, Symbolic.Env.update,
           beq_eq_false_iff_ne.mpr (Ne.symm same), Ne.symm same]
   | _ => simp_all [CallSubstitution.raw, nexpr_eval]
 
 theorem bind_shadow (vars : String → Nat) (binder : String) (first second : Nat) :
-    IndexScope.bind (IndexScope.bind vars binder first) binder second =
-      IndexScope.bind vars binder second := by
+    Symbolic.Env.update (Symbolic.Env.update vars binder first) binder second =
+      Symbolic.Env.update vars binder second := by
   funext name
-  by_cases same : name = binder <;> simp [IndexScope.bind, same]
+  by_cases same : name = binder <;> simp [Symbolic.Env.update, same]
 
 def step (binder : String) (source : IdxExpr) : Option Nat :=
   match ArtifactSurface.foldIndex
@@ -70,30 +70,30 @@ theorem step_checked (accepted : step binder source = some stride) :
 
 theorem step_sound (accepted : step binder source = some stride)
     (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) (i : Nat) :
-    source.eval (IndexScope.bind vars binder i) tables =
-      source.eval (IndexScope.bind vars binder 0) tables + stride * i := by
+    source.eval (Symbolic.Env.update vars binder i) tables =
+      source.eval (Symbolic.Env.update vars binder 0) tables + stride * i := by
   have identity := congrArg (fun e : IdxExpr ↦
-    e.eval (IndexScope.bind vars binder i) tables) (step_checked accepted).2
-  simpa only [normal_eval, nexpr_eval, sample_eval, bind_shadow, IndexScope.bind, if_true]
+    e.eval (Symbolic.Env.update vars binder i) tables) (step_checked accepted).2
+  simpa only [normal_eval, nexpr_eval, sample_eval, bind_shadow, Symbolic.Env.update, if_true]
     using identity
 
 theorem injective (accepted : step binder source = some stride)
     (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) (i j : Nat)
-    (same : source.eval (IndexScope.bind vars binder i) tables =
-      source.eval (IndexScope.bind vars binder j) tables) : i = j := by
+    (same : source.eval (Symbolic.Env.update vars binder i) tables =
+      source.eval (Symbolic.Env.update vars binder j) tables) : i = j := by
   rw [step_sound accepted vars tables i, step_sound accepted vars tables j] at same
   exact Nat.eq_of_mul_eq_mul_left (step_checked accepted).1 (Nat.add_left_cancel same)
 
 def entry (reg : FormalRV.QParamPPM.CReg) (binder : String) (source : IdxExpr)
     (stride lower : Nat) (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) :
     AffineLoopSummary.Entry :=
-  ⟨reg, source.eval (IndexScope.bind vars binder lower) tables, stride⟩
+  ⟨reg, source.eval (Symbolic.Env.update vars binder lower) tables, stride⟩
 
 theorem entry_index (accepted : step binder source = some stride)
     (reg : FormalRV.QParamPPM.CReg) (vars : String → Nat) (tables : IdxExpr.IdxArrEnv)
     (lower i : Nat) :
     (entry reg binder source stride lower vars tables).index i =
-      source.eval (IndexScope.bind vars binder (lower + i)) tables := by
+      source.eval (Symbolic.Env.update vars binder (lower + i)) tables := by
   dsimp only [entry, AffineLoopSummary.Entry.index]
   rw [step_sound accepted vars tables lower, step_sound accepted vars tables (lower + i)]
   rw [Nat.mul_add, Nat.add_assoc]
@@ -103,7 +103,7 @@ def candidate (binder : String) (source requested chosen : IdxExpr) : Bool :=
 
 theorem candidate_sound (accepted : candidate binder source requested chosen = true)
     (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) :
-    source.eval (IndexScope.bind vars binder (chosen.eval vars tables)) tables =
+    source.eval (Symbolic.Env.update vars binder (chosen.eval vars tables)) tables =
       requested.eval vars tables := by
   have identity := congrArg (fun e : IdxExpr ↦ e.eval vars tables) (beq_iff_eq.mp accepted)
   simpa only [sample_eval, normal_eval] using identity
@@ -111,7 +111,7 @@ theorem candidate_sound (accepted : candidate binder source requested chosen = t
 theorem candidate_unique (affine : step binder source = some stride)
     (matched : candidate binder source requested chosen = true)
     (vars : String → Nat) (tables : IdxExpr.IdxArrEnv) (i : Nat)
-    (written : source.eval (IndexScope.bind vars binder i) tables = requested.eval vars tables) :
+    (written : source.eval (Symbolic.Env.update vars binder i) tables = requested.eval vars tables) :
     i = chosen.eval vars tables :=
   injective affine vars tables i _ (written.trans (candidate_sound matched vars tables).symm)
 

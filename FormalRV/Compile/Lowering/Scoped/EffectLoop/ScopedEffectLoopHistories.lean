@@ -15,7 +15,7 @@ open GuardedPreparationCursor (Cursor)
 open ScopedSparseReplay (Invariant)
 open ScopedResourceWindows (bases position)
 open ScopedLoopBinderContext (ports records free)
-open ScopedLoopIterations (environment context)
+open LoopBinderContext (environment context)
 
 theorem record_histories (d : ScopedRecursiveLowering.Lowered cfg depth serial
       (start gadgets source imports initial) source output)

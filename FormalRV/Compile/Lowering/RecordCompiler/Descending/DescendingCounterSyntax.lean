@@ -46,7 +46,7 @@ noncomputable def decoding
     (env : Environment) (counter binder : String) (hi : IdxExpr)
     (targetGadgets : List Gadget) (fuel : Nat) :
     TargetComposition.Derivation targetGadgets (d.budget + 3) fuel
-      (RelocatedSurgerySyntax.context env) [program output.instructions counter binder hi]
+      (CheckedExecution.targetContext env) [program output.instructions counter binder hi]
       (tree d env counter binder hi) := by
   apply TargetComposition.Derivation.range (innerTree d env counter binder hi)
   · intro i inside
@@ -54,10 +54,10 @@ noncomputable def decoding
     have count : outer.eval (.add (lowerIndex counter hi) (.lit 1)) -
         outer.eval (lowerIndex counter hi) = 1 := by
       simp [Environment.eval, nexpr_eval]
-    simp only [RelocatedSurgerySyntax.context, Environment.eval, nexpr_eval, Nat.zero_add,
+    simp only [CheckedExecution.targetContext, Environment.eval, nexpr_eval, Nat.zero_add,
       Prog.spine] at ⊢
     change TargetComposition.Derivation targetGadgets (d.budget + 2) fuel
-      (RelocatedSurgerySyntax.context outer)
+      (CheckedExecution.targetContext outer)
       [.forRange binder (lowerIndex counter hi) (.add (lowerIndex counter hi) (.lit 1))
         (ScopedControlLowering.pack output.instructions)] _
     unfold innerTree
@@ -74,7 +74,7 @@ noncomputable def decoding
       subst j
       have receipt := d.decoding (iteration env counter binder hi i) targetGadgets fuel
       rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
-      simpa [iteration, outer, EnvironmentTransport.bind, RelocatedSurgerySyntax.context] using
+      simpa [iteration, outer, EnvironmentTransport.bind, CheckedExecution.targetContext] using
         TargetContinuation.budget receipt 1
     · exact .nil
   · exact .nil

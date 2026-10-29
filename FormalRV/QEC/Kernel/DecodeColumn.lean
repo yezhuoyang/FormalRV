@@ -47,7 +47,7 @@ def progDecodes (env : String → Nat) : QECProg → Nat
   | .seq a b => progDecodes env a + progDecodes env b
   | .forRange v lo hi body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progDecodes (upd env v i) body)
+        (fun i => progDecodes (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -71,7 +71,7 @@ def progExtracts (env : String → Nat) : QECProg → Nat
   | .seq a b => progExtracts env a + progExtracts env b
   | .forRange v lo hi body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progExtracts (upd env v i) body)
+        (fun i => progExtracts (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -83,7 +83,7 @@ def progDecodeRounds (env : String → Nat) : QECProg → Nat
   | .seq a b => progDecodeRounds env a + progDecodeRounds env b
   | .forRange v lo hi body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progDecodeRounds (upd env v i) body)
+        (fun i => progDecodeRounds (Symbolic.Env.update env v i) body)
   -- An unresolved call costs 0 here and `QECProg.hasCall` is why that is not silent:
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
@@ -212,15 +212,15 @@ theorem rounds_read_the_argument (env : String → Nat) :
 /-- **A LOOP'S DECODE LOAD SCALES WITH THE TRIP COUNT** — one decoder call per round of a
 `k`-trip ladder, at every `k`.  This is the number a decoder-bandwidth budget must absorb. -/
 theorem loop_decode_load (k : Nat) :
-    progDecodes (upd (fun _ => 0) "k" k) loopFFgood = k := by
-  have huni : ∀ i, progDecodes (upd (upd (fun _ => 0) "k" k) "j" i)
+    progDecodes (Symbolic.Env.update (fun _ => 0) "k" k) loopFFgood = k := by
+  have huni : ∀ i, progDecodes (Symbolic.Env.update (Symbolic.Env.update (fun _ => 0) "k" k) "j" i)
       (.seq (.stmt (.extract (.lit 3)))
         (.seq (.stmt (.decode (.lit 3)))
           (.stmt (.condMerge [.lit 0] [⟨.lit 0, .lit 0, PKind.z⟩]
                              [⟨.lit 1, .lit 0, PKind.z⟩])))) = 1 := fun _ => rfl
   show Resource.sumOver _ _ _ = k
   rw [Resource.sumOver_uniform _ 1 huni]
-  simp [nexpr_eval, upd]
+  simp [nexpr_eval, Symbolic.Env.update]
 
 /-! ## §5. The gate. -/
 

@@ -21,7 +21,7 @@ open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget vLeafL veval vevalBody
   PLayout PFam
   VCallAlgebra rvDatabase Visible vbinders vcalls vfv VClosed vbelow find_name staticCtx
-  static_visible get_cons get_append_key get_append_notKey)
+  static_visible get_append_key get_append_notKey)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.Compile.Passes.Layout

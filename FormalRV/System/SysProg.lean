@@ -874,7 +874,7 @@ def progSyscalls (env : String → Nat) : SysProg → Nat
   | .guard _ body => progSyscalls env body
   | .forRange v lo hi _ body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progSyscalls (upd env v i) body)
+        (fun i => progSyscalls (Symbolic.Env.update env v i) body)
   | .call _ _ _ => 0
 
 def progRounds (C : CodeSpec) (env : String → Nat) : SysProg → Nat
@@ -884,7 +884,7 @@ def progRounds (C : CodeSpec) (env : String → Nat) : SysProg → Nat
   | .guard _ body => progRounds C env body
   | .forRange v lo hi _ body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progRounds C (upd env v i) body)
+        (fun i => progRounds C (Symbolic.Env.update env v i) body)
   | .call _ _ _ => 0
 
 def progLogicalQubits (env : String → Nat) : SysProg → Nat
@@ -894,7 +894,7 @@ def progLogicalQubits (env : String → Nat) : SysProg → Nat
   | .guard _ body => progLogicalQubits env body
   | .forRange v lo hi _ body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progLogicalQubits (upd env v i) body)
+        (fun i => progLogicalQubits (Symbolic.Env.update env v i) body)
   | .call _ _ _ => 0
 
 /-- **WHAT `hasCall` GUARDS, EXHIBITED RATHER THAN ASSERTED.**  A call to a gadget that draws a
@@ -1000,9 +1000,9 @@ theorem rounds_read_the_code (env : String → Nat) :
 /-! ## §6. The parametric part. -/
 
 theorem progSyscalls_forRange_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
-    (period : Time) (b : SysProg) (c : Nat) (huni : ∀ i, progSyscalls (upd env v i) b = c) :
+    (period : Time) (b : SysProg) (c : Nat) (huni : ∀ i, progSyscalls (Symbolic.Env.update env v i) b = c) :
     progSyscalls env (.forRange v lo hi period b) = (hi.eval env - lo.eval env) * c :=
-  Resource.sumOver_uniform (fun i => progSyscalls (upd env v i) b) c huni _ _
+  Resource.sumOver_uniform (fun i => progSyscalls (Symbolic.Env.update env v i) b) c huni _ _
 
 /-- **A BILLION-TRIP LOOP IS PRICED WITHOUT ENTERING IT** — one rewrite where a flat schedule
 needs `10⁹` records. -/

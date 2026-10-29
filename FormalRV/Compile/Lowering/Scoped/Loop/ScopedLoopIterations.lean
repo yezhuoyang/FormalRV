@@ -4,8 +4,8 @@ import FormalRV.Compile.Lowering.Scoped.Recursive.ScopedRecursiveCorrect
 /-!
 # Iteration cursors of recursive scoped loop bodies
 
-This module proves that accepted recursive scoped bodies construct their iteration cursors (`environment`,
-`context`, `step`, `histories`). This reentry path handles bodies that preserve imported ports and record
+This module proves that accepted recursive scoped bodies construct their iteration cursors (`step`,
+`histories`) in each iteration's environment and context (`LoopBinderContext.environment`, `context`). This reentry path handles bodies that preserve imported ports and record
 exports; writes that need an effect-based return context use a separate obligation. Runtime guards may branch
 the actual cursors.
 -/
@@ -17,12 +17,7 @@ open GuardedPreparationCursor (Cursor)
 open ScopedSparseReplay (Invariant)
 open ScopedResourceWindows (bases position)
 open ScopedLoopBinderContext (ports records free)
-
-def environment (env : Environment) (binder : String) (lower iteration : Nat) :=
-  EnvironmentTransport.bind env binder (lower + iteration)
-
-def context (env : Environment) (binder : String) (lower iteration : Nat) :=
-  CheckedExecution.sourceContext (environment env binder lower iteration)
+open LoopBinderContext (environment context)
 
 theorem step (d : ScopedRecursiveLowering.Lowered cfg depth serial before source output)
     (env : Environment) (binder : String) (lower i : Nat)

@@ -104,7 +104,7 @@ def budget := ScopedEffectIterations.compiled.2.budget + 2 + compiled.2.budget
 
 theorem emitted (env : Environment) (gadgets) (targetBudget fuel : Nat)
     (enough : budget ≤ targetBudget) :
-    GuardedTargetExecution.expand gadgets targetBudget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets targetBudget fuel (CheckedExecution.targetContext env)
       instructions = .ok (tree env) := by
   have receipt := TargetContinuation.append
     (ScopedLoopSyntax.decoding ScopedEffectIterations.compiled.2 env offset 0 "i"

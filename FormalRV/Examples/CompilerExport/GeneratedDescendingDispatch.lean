@@ -36,7 +36,7 @@ theorem root (d : RecordCompilerCertificate.Receipt cfg [] offset 0 1 [] decls 0
         output.after.records c.records) ∧
       ∀ targetGadgets budget targetFuel, d.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context (ScopedLoopExit.environment n)) output.instructions =
+          (CheckedExecution.targetContext (ScopedLoopExit.environment n)) output.instructions =
             .ok (d.tree (ScopedLoopExit.environment n)) := by
   have ready : PlacedAllocation.Ready (ScopedLoopExit.environment n) offset.logical 0
       empty.position.bindings := by
@@ -81,7 +81,7 @@ theorem certified (n fuel : Nat) :
         compiled.1.after.records c.records) ∧
       ∀ targetGadgets budget targetFuel, compiled.2.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context (ScopedLoopExit.environment n)) compiled.1.instructions =
+          (CheckedExecution.targetContext (ScopedLoopExit.environment n)) compiled.1.instructions =
             .ok (compiled.2.tree (ScopedLoopExit.environment n)) := root compiled.2 n fuel
 
 #verify_clean accepted
@@ -116,7 +116,7 @@ theorem certified (n fuel : Nat) :
         compiled.1.after.records c.records) ∧
       ∀ targetGadgets budget targetFuel, compiled.2.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context (ScopedLoopExit.environment n)) compiled.1.instructions =
+          (CheckedExecution.targetContext (ScopedLoopExit.environment n)) compiled.1.instructions =
             .ok (compiled.2.tree (ScopedLoopExit.environment n)) := root compiled.2 n fuel
 
 #verify_clean accepted
@@ -151,7 +151,7 @@ theorem certified (n fuel : Nat) :
         compiled.1.after.records c.records) ∧
       ∀ targetGadgets budget targetFuel, compiled.2.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context (ScopedLoopExit.environment n)) compiled.1.instructions =
+          (CheckedExecution.targetContext (ScopedLoopExit.environment n)) compiled.1.instructions =
             .ok (compiled.2.tree (ScopedLoopExit.environment n)) := root compiled.2 n fuel
 
 #verify_clean accepted

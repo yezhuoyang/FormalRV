@@ -14,7 +14,7 @@ open GuardedPreparationCursor (Cursor)
 open ScopedSparseReplay (Invariant)
 open ScopedResourceWindows (bases position)
 open ScopedLoopBinderContext (free)
-open ScopedLoopIterations (environment context)
+open LoopBinderContext (environment context)
 
 theorem record_exports (d : ScopedRecursiveLowering.Lowered cfg depth serial
       (start gadgets source imports initial) source output)

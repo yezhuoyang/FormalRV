@@ -69,7 +69,7 @@ theorem row (env : Environment) (binder : String) (lo hi : IdxExpr)
     (i : Nat) (history : ContextHistory.History) :
     LoopRecordHistory.row env (family binder lo hi offset above depth before after) i history =
       SymbolicRecordLookup.history
-        (ScopedLoopIterations.environment env binder (env.eval lo) i) history.records := by
+        (LoopBinderContext.environment env binder (env.eval lo) i) history.records := by
   have shifted : RecordLedger.shifted 0 = id := by
     funext write
     simp [RecordLedger.shifted]
@@ -80,7 +80,7 @@ theorem row (env : Environment) (binder : String) (lo hi : IdxExpr)
 theorem ledger (env : Environment) (binder : String) (lo hi : IdxExpr)
     (offset : ProgramRelocation.Offsets) (above depth : Nat) (before after : State)
     (nodes : Nat → Cursor) (histories : Nat → ContextHistory.History) (count : Nat)
-    (steps : ∀ i < count, Relates (ScopedLoopIterations.environment env binder (env.eval lo) i)
+    (steps : ∀ i < count, Relates (LoopBinderContext.environment env binder (env.eval lo) i)
       (placed offset.record above depth (rows before after))
       (nodes i) (nodes (i + 1)) (histories i)) :
     (nodes count).records = LoopRecordHistory.execute env
@@ -95,7 +95,7 @@ theorem returned (d : ScopedRecursiveLowering.Lowered cfg depth serial before so
     (env : Environment) (binder : String) (lo hi : IdxExpr)
     (offset : ProgramRelocation.Offsets) (above : Nat) (cursors : Nat → List Cursor)
     (steps : ∀ i < env.eval hi - env.eval lo,
-      ScopedRecordHistory.Branches (ScopedLoopIterations.environment env binder (env.eval lo) i)
+      ScopedRecordHistory.Branches (LoopBinderContext.environment env binder (env.eval lo) i)
         offset.record above before.records.exports output.after.records.exports
         (cursors i) (cursors (i + 1)))
     (imports : List RecordFamilies.Export)
@@ -105,7 +105,7 @@ theorem returned (d : ScopedRecursiveLowering.Lowered cfg depth serial before so
       final.records := by
   intro final member
   obtain ⟨nodes, histories, input, last, runs⟩ := path d
-    (ScopedLoopIterations.environment env binder (env.eval lo)) offset above cursors
+    (LoopBinderContext.environment env binder (env.eval lo)) offset above cursors
     (env.eval hi - env.eval lo) steps final member
   have tracked := LoopRecordHistory.sequential_tracked env
     (family binder lo hi offset above depth before output.after) histories

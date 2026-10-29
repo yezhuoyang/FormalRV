@@ -29,7 +29,7 @@ theorem entry_invariant (env : Environment) (cursor : Cursor)
     RecordFamilies.Tracks.empty _ _, rfl, valid.exact.family, valid.exact.data⟩⟩
   · simpa [ScopedSparseReplay.boundary, empty, start, ScopedEffectLoopIterations.start,
       ScopedEffectLoopEntry.entry, positioned, offset, Environment.eval, nexpr_eval,
-      current, ScopedLoopIterations.environment, EnvironmentTransport.bind] using valid.bound
+      current, LoopBinderContext.environment, EnvironmentTransport.bind] using valid.bound
   · funext name
     exact SourceScope.scalar_lookup _ _
   · exact SymbolicPorts.Tracks.empty _ _ _

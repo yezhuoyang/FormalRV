@@ -210,7 +210,7 @@ theorem Checked.certifies
         (returned r.result caller).records c.records) ∧
       ∀ targetGadgets targetFuel, GuardedTargetExecution.expand targetGadgets
         r.result.compiled.body.budget targetFuel
-        (RelocatedSurgerySyntax.context r.result.compiled.environment)
+        (CheckedExecution.targetContext r.result.compiled.environment)
         r.result.compiled.output.instructions =
           .ok (r.result.compiled.body.tree r.result.compiled.environment) := by
   obtain ⟨after, replay, finalValid, finalFloors, extensions, _⟩ := histories r.result ctx inputs

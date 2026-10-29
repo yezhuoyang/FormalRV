@@ -50,7 +50,7 @@ def pitchCheck (v : String) (lo hi demand pitch : IdxExpr) : Bool :=
 theorem pitch_bound (accepted : pitchCheck v lo hi demand pitch = true)
     (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i : Nat)
     (lower : lo.eval env arrays ≤ i) (upper : i < hi.eval env arrays) :
-    demand.eval (IndexScope.bind env v i) arrays ≤ pitch.eval env arrays := by
+    demand.eval (Symbolic.Env.update env v i) arrays ≤ pitch.eval env arrays := by
   cases found : SymbolicBoundWalk.boundOver v lo hi demand with
   | none => simp [pitchCheck, found] at accepted
   | some ceiling =>
@@ -63,7 +63,7 @@ theorem reservation (accepted : pitchCheck v lo hi demand pitch = true)
     (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i base : Nat)
     (inside : i < hi.eval env arrays - lo.eval env arrays) :
     (ResourcePitch.band base (pitch.eval env arrays) i
-      (0, demand.eval (IndexScope.bind env v (lo.eval env arrays + i)) arrays)).2 ≤
+      (0, demand.eval (Symbolic.Env.update env v (lo.eval env arrays + i)) arrays)).2 ≤
         base + (hi.eval env arrays - lo.eval env arrays) * pitch.eval env arrays :=
   ResourcePitch.bounded inside (pitch_bound accepted env arrays _ (by omega) (by omega))
 

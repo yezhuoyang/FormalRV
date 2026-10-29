@@ -5,7 +5,8 @@ import FormalRV.Compile.Passes.Fuse.FusionL
 /-!
 # L5 over a family table: the fused gates
 
-The multi-family form of the fused-gate section of `FormalRV/Compile/Passes/Layout/LayoutSound.lean`: the same lemmas over a family table.
+Simulation lemmas of the fused gates over a family table, built on the gate algebra of
+`LayoutSound/FusedCore`.
 
 The leaf lemmas (`simK_measure`, `simK_rotate`, …) keep a plain `Protocol` `π`: the main theorem
 instantiates it with the surgery's own protocol `πm.at target`.  The control lemmas take the

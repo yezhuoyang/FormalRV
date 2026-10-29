@@ -14,7 +14,7 @@ namespace FormalRV.Compile.ScopedProgramPorts
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open FormalRV.QParamPPM
-open ScopedLoopIterations (environment)
+open LoopBinderContext (environment)
 open ScopedProgramLowering (Lowered)
 
 theorem loop (result : ScopedLoopLowering.Result cfg offset above depth serial caller gadgets

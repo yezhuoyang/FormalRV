@@ -172,7 +172,7 @@ theorem body_constructed (n i fuel : Nat) : ∃ outputs,
     ∀ cursor ∈ outputs, HierarchicalLowering.SparseInvariant MixedLoopRecords.cfg
       (bodyEnvironment n i) (bodyContext n i)
       (LoopReentryContext.entry
-        (LoopBodyReentry.effects MixedLoopRecordsFixture.source.gadgets
+        (EffectInference.effects MixedLoopRecordsFixture.source.gadgets
           MixedLoopRecords.producerBody)
         {} MixedLoopRecords.compiled.body.after) cursor := by
   obtain ⟨outputs, replay, _, restored, _⟩ := LoopBodyReentry.correct MixedLoopRecords.compiled

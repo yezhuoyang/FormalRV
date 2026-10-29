@@ -52,13 +52,13 @@ def Result.action (result : Result cfg scope ports records site source)
 
 theorem Result.atomic (result : Result cfg scope ports records site source)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment) :
-    GuardedTargetExecution.atomic (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.atomic (CheckedExecution.targetContext env)
       [.stmt (ProgramRelocation.statement offset above result.instruction)] =
         .ok (.atom (result.action offset above env)) := by
   simp only [GuardedTargetExecution.atomic, TargetExecution.expand, Result.instruction,
     ProgramRelocation.statement, List.map_cons, List.map_nil, ProgramRelocation.selector,
     ProgramRelocation.Offsets.classical, TranslationValidation.readPrefix,
-    TargetExecution.Context.selector, RelocatedSurgerySyntax.context, ZeroFrame.band,
+    TargetExecution.Context.selector, CheckedExecution.targetContext, ZeroFrame.band,
     TargetExecution.Context.target, ZeroFrame.target, Result.action, ScopedRecordOrigins.movePair]
   rfl
 
@@ -67,8 +67,8 @@ def Result.decoding (result : Result cfg scope ports records site source)
     (gadgets : List Gadget) (fuel budget : Nat) (rest : List Prog)
     (tail : GuardedTargetExecution.Action)
     (continuation : TargetComposition.Derivation gadgets budget fuel
-      (RelocatedSurgerySyntax.context env) rest tail) :
-    TargetComposition.Derivation gadgets (budget + 1) fuel (RelocatedSurgerySyntax.context env)
+      (CheckedExecution.targetContext env) rest tail) :
+    TargetComposition.Derivation gadgets (budget + 1) fuel (CheckedExecution.targetContext env)
       (.stmt (ProgramRelocation.statement offset above result.instruction) :: rest)
       (.seq (.atom (result.action offset above env)) tail) :=
   .primitive (.conditional _ _) (result.atomic offset above env) continuation

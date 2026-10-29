@@ -18,7 +18,7 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Shor.Program.GateLang (GExpr)
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
-open ScopedLoopIterations (environment context)
+open LoopBinderContext (environment context)
 
 def tree (d : ScopedRecursiveLowering.Lowered cfg depth serial before source output)
     (env : Environment) (offset : ProgramRelocation.Offsets) (above : Nat)
@@ -36,7 +36,7 @@ noncomputable def decoding
     (env : Environment) (offset : ProgramRelocation.Offsets) (above : Nat)
     (binder : String) (lo hi : IdxExpr) (gadgets : List Gadget) (fuel : Nat) :
     TargetComposition.Derivation gadgets (d.budget + 2) fuel
-      (RelocatedSurgerySyntax.context env)
+      (CheckedExecution.targetContext env)
       [program output.instructions offset above binder lo hi]
       (tree d env offset above binder lo hi) := by
   apply TargetComposition.Derivation.range

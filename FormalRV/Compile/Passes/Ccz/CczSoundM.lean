@@ -5,7 +5,14 @@ import FormalRV.Compile.Passes.Fuse.FusionL
 /-!
 # L5 over a family table: the simulation of the CCZ leaf (`simK_ccz`)
 
-The multi-family form of `FormalRV/Compile/Passes/Ccz/CczSound.lean`: the same lemmas over a family table.
+`simK_ccz`: the teleported `CCZ` (`cczPlan`) simulates ppmc's seven-injection pattern.
+
+The source runs into the tuples of its seven units' outcomes (`Fusion.ccz_source`); each, the
+ports' carriers killed, cleans to `w · CCZ (view R) CCZ†` (`Fusion.units_view`), `w` its weight.
+The target runs into the branches of `cczJ` (`cczPlan_sim`), each viewed as
+`w' · CCZ (view R) CCZ†`.  Each source branch is paired with the part `w / w'` of its target branch
+`cczPhi` (`simR_reassign`); the parts of every target branch sum to one (`ccz_fibre`).  The records
+of the pattern are hidden behind barriers, as for the other fusions.
 -/
 
 set_option autoImplicit false

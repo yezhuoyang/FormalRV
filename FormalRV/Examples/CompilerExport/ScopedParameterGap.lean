@@ -137,7 +137,7 @@ theorem retained_cursors :
 theorem emitted (env : Environment) (offset : ProgramRelocation.Offsets) (budget fuel : Nat)
     (enough : ScopedChoiceSyntax.thenBudget compiled ≤ budget) :
     GuardedTargetExecution.expand ParameterGapFixture.target.gadgets budget fuel
-      (RelocatedSurgerySyntax.context (environment env))
+      (CheckedExecution.targetContext (environment env))
       (ProgramRelocation.program offset 0
         (ScopedChoiceSyntax.thenProgram compiled "rv_g0" "rv_e0" predicateIndex)).spine =
           .ok (retainedTree env offset) :=

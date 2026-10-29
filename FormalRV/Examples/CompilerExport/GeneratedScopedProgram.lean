@@ -81,7 +81,7 @@ theorem certified_records_from_empty (n fuel : Nat) :
 
 theorem emitted (env : Environment) (gadgets) (budget fuel : Nat)
     (enough : compiled.2.budget ≤ budget) :
-    GuardedTargetExecution.expand gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets budget fuel (CheckedExecution.targetContext env)
       compiled.1.instructions = .ok (compiled.2.tree env) :=
   TargetFuel.expand_le gadgets _ _ enough (Nat.zero_le fuel)
     (compiled.2.decoding env gadgets 0).expands
@@ -147,7 +147,7 @@ theorem certified_from_empty (n fuel : Nat) :
 
 theorem emitted (env : Environment) (gadgets) (budget fuel : Nat)
     (enough : compiled.2.budget ≤ budget) :
-    GuardedTargetExecution.expand gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets budget fuel (CheckedExecution.targetContext env)
       compiled.1.instructions = .ok (compiled.2.tree env) :=
   TargetFuel.expand_le gadgets _ _ enough (Nat.zero_le fuel)
     (compiled.2.decoding env gadgets 0).expands
@@ -189,7 +189,7 @@ theorem certified_from_empty (n fuel : Nat) :
 
 theorem emitted (env : Environment) (gadgets) (budget fuel : Nat)
     (enough : compiled.2.budget ≤ budget) :
-    GuardedTargetExecution.expand gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets budget fuel (CheckedExecution.targetContext env)
       compiled.1.instructions = .ok (compiled.2.tree env) :=
   TargetFuel.expand_le gadgets _ _ enough (Nat.zero_le fuel)
     (compiled.2.decoding env gadgets 0).expands

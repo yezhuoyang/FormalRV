@@ -19,7 +19,8 @@ open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open LocalLowering (Config State bases)
 open HierarchicalLowering (SparseInvariant)
-open CompiledLoopIterations (environment context entry)
+open LoopBinderContext (environment context)
+open CompiledLoopIterations (entry)
 
 def tree (cfg : Config) (env : Environment) (binder : String) (lo hi : IdxExpr)
     (output : RecursiveChoice.Output) : GuardedTargetExecution.Action :=

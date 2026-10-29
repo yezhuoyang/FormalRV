@@ -262,7 +262,7 @@ theorem certifies_histories (d : Lowered cfg depth serial before source output)
         output.after.position.bindings.ports cursors certificate.after ∧
       (∀ targetGadgets budget targetFuel, d.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context env)
+          (CheckedExecution.targetContext env)
           (output.instructions.map (ProgramRelocation.program offset above)) =
             .ok (d.tree offset above env)) := by
   obtain ⟨after, replay, validAfter, floorsAfter, histories, ports⟩ := correct_histories d env ctx

@@ -3,6 +3,7 @@ import FormalRV.Compile.Passes.Readout.ReadoutPass
 import FormalRV.Compile.Passes.SurgeryTemplate
 import FormalRV.QParamQEC.OfGExpr
 import FormalRV.Core.Symbolic.Canon
+import FormalRV.Compile.Admission.RecursiveResourceEnvelope
 
 /-!
 # L5 — layout, VQEC → QEC, as inference rules
@@ -33,7 +34,7 @@ branch export escapes).  A loop trip starts from those barriers too: an earlier 
 overwritten the slot (R1's `loop_entry`).
 
 **Allocation.**  A measurement takes its bands at the cursors and advances them, so every band
-it writes is fresh (`LayoutSound.lean` proves it).  The syndrome width is the protocol's
+it writes is fresh (`LayoutSoundM.lean` proves it).  The syndrome width is the protocol's
 `rounds × parents × checks`, a side condition at every parameter point; the reservation may
 exceed it, which is how R1 sizes a symbolically aliased target.  A loop body is laid out once,
 at cursors `trip × W` past the loop's, where the pitch `W` bounds one trip at every in-range
@@ -55,6 +56,7 @@ namespace FormalRV.Compile.Passes.Layout
 open FormalRV.QParamPPM (CSite CReg)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
+open FormalRV.Compile.RecursiveResourceEnvelope (levels)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase FusedGate FuseKind Trio
   toffPorts toffRecords toffV)
@@ -465,11 +467,6 @@ structure RecInfo where
   perLevel : Cursors
   pbar : List IdxExpr
   deriving DecidableEq
-
-/-- The number of levels of a recursion of rank `r` with `children` self-calls per level. -/
-def levels (children : Nat) (r : String) : IdxExpr :=
-  if children = 1 then .add (.var r) (.lit 1)
-  else .sub (.pow (.lit 2) (.add (.var r) (.lit 1))) (.lit 1)
 
 /-- The solved recurrence: every level's cursors, times the levels (`solve_report`). -/
 def RecInfo.solved (ri : RecInfo) : Cursors :=

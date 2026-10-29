@@ -3,11 +3,12 @@ import FormalRV.Compile.Passes.CallScope
 import FormalRV.Compile.Passes.Fuse.FuseSteps
 
 /-!
-# L5 soundness: environments, the encoding and the straight-line rules
+# L5 soundness: environments, operand conditions and kernels
 
 The QEC environment of a VQEC context (`qenv`), the operand and program conditions `LeavesOK`,
-`StmtOK` and `QOK`, the simulation relation `Simulates`, and the straight-line rules: `simK_skip`,
-`simK_seq`, `simK_frame`, `simK_rotate`, the conditional frames and the guards.
+`StmtOK` and `QOK`, the simulation relation `Simulates`, the free variables of a layout state, the
+lifts of rotations through a wiring (`lifts_rotOf`, `offWire_rotOf`), and the conjugation and branch
+kernels (`Kernel.conjBy`, `Kernel.branch`, `Kernel.branchSrc`) with their additivity.
 -/
 
 set_option autoImplicit false
@@ -184,28 +185,6 @@ theorem qok_surgery {qcallOK : Env → String → List IdxExpr → Prop} {env : 
   simp only [StmtOK, Option.bind_some, hfan, Env.mergedTarget_none] at h'
   exact h'
 
-/-- **The product of a request, both sides.**  In a branch's wiring, a represented target's
-representative intertwines an extended product, which passes through the view as the source
-product; the stabilizers of the target's blocks fix the code image. -/
-theorem request (E : Encoding M fam dc lw k) {vctx : VContext} {env : Env}
-    (hA : Agrees fam vctx env) {Γ : LState} {ω : Wiring lw lw} (hPo : PortsOK dc k env Γ ω)
-    {ops : List Operand} {target : LTarget} (ht : portTarget fam Γ.ports ops = some target)
-    (hfree : opsFree ops = true) {words : List Word} (hw : vWords dc lw k vctx ops = some words)
-    {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
-    (hP : M.logical (env.target target) = some P) :
-    ∃ F2 : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ, P * E.V = E.V * F2 ∧
-      (∀ S ∈ (parentBlocks (env.target target)).flatMap M.checks, S * E.V = E.V) ∧
-      ω.Lifts F2 (product lw words) ∧
-      ∀ w, ¬ ω.Live w → WireView.OffWire lw w (product lw words) := by
-  obtain ⟨words2, hg, hrel, hfam⟩ := portTarget_words hA hPo ops target words ht hfree hw
-  have hfam' : ∀ f ∈ env.target target, f.1 = fam ∨ f.1 = "LogicalAncilla" := by
-    intro f hf
-    simp only [Env.target, List.mem_map] at hf
-    obtain ⟨g, hg', rfl⟩ := hf
-    exact hfam g hg'
-  obtain ⟨hPV, hfix⟩ := E.logical _ words2 P hfam' hg hP
-  exact ⟨product lw words2, hPV, hfix, ω.lifts_product hrel, ω.offWire_product hrel⟩
-
 theorem lifts_projHalf {ω : Wiring lw lw} {A2 A : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ}
     (h : ω.Lifts A2 A) (b : Bool) : ω.Lifts (projHalf A2 b) (projHalf A b) := by
   unfold projHalf
@@ -223,26 +202,6 @@ theorem offWire_rotOf {w : Fin lw} {A : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ
   rw [sub_eq_add_neg, ← neg_smul]
   exact WireView.OffWire.add (WireView.OffWire.smul _ WireView.OffWire.one)
     (WireView.OffWire.smul _ h)
-
-/-- The logical product is Hermitian when an Hermitian representative intertwines it. -/
-theorem logical_hermitian_of (E : Encoding M fam dc lw k)
-    {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
-    {L : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ} (hP : P.conjTranspose = P)
-    (h : P * E.V = E.V * L) : L.conjTranspose = L := by
-  have hL : L = E.V.conjTranspose * P * E.V := by
-    rw [Matrix.mul_assoc, h, ← Matrix.mul_assoc, E.isometry, Matrix.one_mul]
-  rw [hL, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-    hP, Matrix.mul_assoc]
-
-theorem conj_encoded (E : Encoding M fam dc lw k)
-    {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
-    {F : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ} (h : P * E.V = E.V * F) (ρ : Density lw) :
-    (P ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * encoded E ρ *
-        (P ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)).conjTranspose =
-      encoded E (F * ρ * F.conjTranspose) := by
-  simp only [encoded, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
-    ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
-  rw [conjugation_transport E.V P F h ρ]
 
 theorem selectors_one (env : Env) {d : Type*} (s : State d) (band : Band) :
     selectors env s [.bits .cRec band 0] =
@@ -268,7 +227,7 @@ theorem instrument_follow_pureStep :
           simp only [FormalRV.QParamPPM.Instrument.collect, FormalRV.QParamPPM.Instrument.pureStep,
             ih, List.singleton_append]
 
-/-! ## §3. Straight-line rules -/
+/-! ## §3. Names below a program, the relation and the kernels -/
 
 theorem vbelow_append_left {R : String → List String} {a b : VProg} {x : String}
     (h : x ∈ vbelow R a) : x ∈ vbelow R (.seq a b) := by
@@ -333,19 +292,6 @@ theorem not_mem_of_srcFree {e : IdxExpr} {x : String} (he : srcFree e = true)
   have := List.all_eq_true.mp he x hm
   simp [hx] at this
 
-theorem simK_skip (vctx : VContext) (env : Env) (Γ : LState) :
-    SimK E env Γ Γ (vevalBody (vLeaf dc lw k) vcall vctx .skip) (runBody M qcall env .skip)
-      (Kernel.relabel id) :=
-  simKR_pure (fun _ _ hr ↦ hr.seam)
-
-theorem simK_seq {vctx : VContext} {env : Env} {Γ Γ₁ Γ₂ : LState} {a b : VProg} {qa qb : Prog}
-    {Ka Kb : Kernel (Fin (2 ^ width))}
-    (ha : SimK E env Γ Γ₁ (vevalBody (vLeaf dc lw k) vcall vctx a) (runBody M qcall env qa) Ka)
-    (hb : SimK E env Γ₁ Γ₂ (vevalBody (vLeaf dc lw k) vcall vctx b) (runBody M qcall env qb) Kb) :
-    SimK E env Γ Γ₂ (vevalBody (vLeaf dc lw k) vcall vctx (.seq a b))
-      (runBody M qcall env (.seq qa qb)) (Ka.andThen Kb) :=
-  simKR_follow ha hb
-
 noncomputable def Kernel.conjBy (P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) :
     Kernel (Fin (2 ^ width)) := fun c ↦
   [(c, fun q ↦ (P ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * q *
@@ -357,79 +303,6 @@ theorem Kernel.conjBy_additive (P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) �
   simp only [Kernel.conjBy, List.mem_singleton] at hp
   subst hp
   simp only [Matrix.mul_add, Matrix.add_mul]
-
-theorem simK_frame {vctx : VContext} {env : Env} (hA : Agrees fam vctx env) (Γ : LState)
-    {ops : List Operand} {target : LTarget} (ht : portTarget fam Γ.ports ops = some target)
-    (hfree : opsFree ops = true)
-    (hok : LeavesOK dc lw k callOK vctx (.leaf (.frame ops)))
-    (hq : QOK M qcallOK env (.stmt (.frame target))) :
-    ∃ K, SimK E env Γ Γ (vevalBody (vLeaf dc lw k) vcall vctx (.leaf (.frame ops)))
-      (runBody M qcall env (.stmt (.frame target))) K := by
-  obtain ⟨words, hw⟩ := hok
-  obtain ⟨P, hP⟩ := hq
-  refine ⟨Kernel.conjBy P, ⟨Kernel.conjBy_additive P, fun s _ ↦ ?_, fun c hc p hp ↦ ?_⟩,
-    fun s t hr ↦ ?_⟩
-  · simp only [runBody, stmt, logicalOf, hP]; rfl
-  · simp only [Kernel.conjBy, List.mem_singleton] at hp; subst hp; exact hc
-  · obtain ⟨ω, R, hPo, hqt, hs⟩ := hr.quantum
-    obtain ⟨F2, hPV, _, hlift, hoff⟩ := request E hA hPo ht hfree hw hP
-    refine ⟨[{ s with quantum := product lw words * s.quantum *
-      (product lw words).conjTranspose }], ?_, ?_⟩
-    · simp only [vevalBody, vLeaf, vFrame, hw]
-    · refine ⟨fun u hu ↦ ?_, _, rfl, .cons ?_ .nil⟩
-      · simp only [Kernel.apply, Kernel.conjBy, List.map_cons, List.map_nil,
-          List.mem_singleton] at hu
-        subst hu; exact hr.seam
-      · refine ⟨⟨ω, F2 * R * F2.conjTranspose, hPo, ?_, ?_⟩, hr.seam, hr.holds, hr.fresh, hr.mirror⟩
-        · simp only [Config.with_quantum, hqt]
-          exact conj_encoded E hPV R
-        · show ω.clean (product lw words * s.quantum * (product lw words).conjTranspose) = _
-          rw [ω.clean_conj hoff (fun w hw ↦ (hoff w hw).conjTranspose), hs]
-          exact (ω.lifts_conj hlift (ω.lifts_conjTranspose hlift) R).symm
-
-/-- **A-Rotate is sound**: the rotation about the represented axis, as the source rotation. -/
-theorem simK_rotate {vctx : VContext} {env : Env} (hA : Agrees fam vctx env) (Γ : LState)
-    {ng : Bool} {ops : List Operand} {exp magic al ah cl ch : IdxExpr} {target : LTarget}
-    (ht : portTarget fam Γ.ports ops = some target) (hfree : opsFree ops = true)
-    (hexp : srcFree exp = true)
-    (hok : LeavesOK dc lw k callOK vctx (.leaf (.rotate ng ops exp magic al ah cl ch)))
-    (hq : QOK M qcallOK env (.stmt (.ppmRot (Γ.cur.rotSpec π ng target exp magic al ah cl ch)))) :
-    ∃ K, SimK E env Γ (Γ.afterRot ah ch)
-      (vevalBody (vLeaf dc lw k) vcall vctx (.leaf (.rotate ng ops exp magic al ah cl ch)))
-      (runBody M qcall env (.stmt (.ppmRot (Γ.cur.rotSpec π ng target exp magic al ah cl ch)))) K := by
-  obtain ⟨words, hw⟩ := hok
-  obtain ⟨P, hP⟩ := hq
-  have hP : M.logical (env.target target) = some P := hP
-  set θ := FormalRV.Compile.RotationPrimitive.angle ng (env.eval exp)
-  have hθ : θ = FormalRV.Compile.RotationPrimitive.angle ng (vctx.eval exp) := by
-    simp only [θ, hA.eval hexp]
-  refine ⟨Kernel.conjBy (rotOf θ P), ⟨Kernel.conjBy_additive _, fun s _ ↦ ?_,
-    fun c hc p hp ↦ ?_⟩, fun s t hr ↦ ?_⟩
-  · simp only [runBody, stmt, logicalOf, Cursors.rotSpec, hP]; rfl
-  · simp only [Kernel.conjBy, List.mem_singleton] at hp; subst hp; exact hc
-  · obtain ⟨ω, R, hPo, hqt, hs⟩ := hr.quantum
-    obtain ⟨F2, hPV, _, hlift, hoff⟩ := request E hA hPo ht hfree hw hP
-    have hrot : rotOf θ P * E.V = E.V * rotOf θ F2 :=
-      FormalRV.Compile.RotationPrimitive.intertwines E.V P F2 hPV θ
-    have hlr := lifts_rotOf hlift θ
-    refine ⟨[{ s with quantum := rotOf θ (product lw words) * s.quantum *
-      (rotOf θ (product lw words)).conjTranspose }], ?_, ?_⟩
-    · simp only [vevalBody, vLeaf, hw, hθ]
-    · refine ⟨fun u hu ↦ ?_, _, rfl, .cons ?_ .nil⟩
-      · simp only [Kernel.apply, Kernel.conjBy, List.map_cons, List.map_nil,
-          List.mem_singleton] at hu
-        subst hu; exact hr.seam
-      · refine ⟨⟨ω, rotOf θ F2 * R * (rotOf θ F2).conjTranspose,
-          ⟨hPo.lfam, hPo.data, hPo.holds, hPo.below⟩, ?_, ?_⟩, hr.seam, hr.holds, ?_, hr.mirror⟩
-        · simp only [Config.with_quantum, hqt]
-          exact conj_encoded E hrot R
-        · show ω.clean (rotOf θ (product lw words) * s.quantum *
-            (rotOf θ (product lw words)).conjTranspose) = _
-          rw [ω.clean_conj (fun w hw ↦ offWire_rotOf (hoff w hw) θ)
-            (fun w hw ↦ (offWire_rotOf (hoff w hw) θ).conjTranspose), hs]
-          exact (ω.lifts_conj hlr (ω.lifts_conjTranspose hlr) R).symm
-        · show Fresh env (env.recAt (Γ.cur.records.add ch)) Γ.recs
-          exact fresh_mono env (by simp only [Env.recAt, Env.eval_add]; omega) _ hr.fresh
 
 /-- Branch on a selector's parity: the kernel of a guard or a conditional frame. -/
 noncomputable def Kernel.branch (env : Env) (band : Band) (K J : Kernel (Fin (2 ^ width))) :
@@ -475,204 +348,5 @@ theorem Kernel.branchSrc_carries (env : Env) (r : FormalRV.QParamPPM.CReg) (i : 
   split at hp
   · exact hK c hc p hp
   · exact hJ c hc p hp
-
-theorem simK_condFrame {vctx : VContext} {env : Env} (hA : Agrees fam vctx env) (Γ : LState)
-    {site : CSite} {ops : List Operand} {target : LTarget} {band : Band}
-    (ht : portTarget fam Γ.ports ops = some target) (hfree : opsFree ops = true)
-    (hs : srcFree site.idx = true) (hread : lookup F site Γ.recs = some band)
-    (hF : FactsHold env F) (hok : LeavesOK dc lw k callOK vctx (.leaf (.condFrame site ops)))
-    (hq : QOK M qcallOK env (.stmt (.condFrame [.bits .cRec band 0] target))) :
-    ∃ K, SimK E env Γ Γ (vevalBody (vLeaf dc lw k) vcall vctx (.leaf (.condFrame site ops)))
-      (runBody M qcall env (.stmt (.condFrame [.bits .cRec band 0] target))) K := by
-  obtain ⟨words, hw⟩ := hok
-  obtain ⟨P, hP⟩ := hq
-  have hconjC : Carries (Kernel.conjBy P) (fun c ↦ c.seam = .idle) (fun c ↦ c.seam = .idle) := by
-    intro c hc p hp; simp only [Kernel.conjBy, List.mem_singleton] at hp; subst hp; exact hc
-  refine ⟨Kernel.branch env band (Kernel.conjBy P) (Kernel.relabel id),
-    ⟨Kernel.branch_additive env band (Kernel.conjBy_additive P) (Kernel.relabel_additive id),
-      fun t _ ↦ ?_, Kernel.branch_carries env band hconjC (carries_relabel_id _)⟩,
-    fun s t hr ↦ ?_⟩
-  · simp only [runBody, stmt, selectors_one, Kernel.apply, Kernel.branch, State.config]
-    by_cases hb : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
-    · simp only [hb, logicalOf, hP, if_true]; rfl
-    · simp only [Bool.not_eq_true] at hb
-      simp only [hb]; rfl
-  · have hbit := lookup_holds env s.records t.records hF site Γ.recs _ band hread not_false hr.holds
-    rw [hA.eval hs] at hbit
-    have hidle : ∀ u ∈ [t], u.seam = .idle := fun u hu ↦ by
-      simp only [List.mem_singleton] at hu; subst hu; exact hr.seam
-    by_cases hb : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
-    · obtain ⟨ω, R, hPo, hqt, hsq⟩ := hr.quantum
-      obtain ⟨F2, hPV, _, hlift, hoff⟩ := request E hA hPo ht hfree hw hP
-      refine ⟨[{ s with quantum := product lw words * s.quantum *
-        (product lw words).conjTranspose }], ?_, ?_⟩
-      · simp only [vevalBody, vLeaf, hbit, hb, if_true, vFrame, hw]
-      · simp only [Kernel.apply, Kernel.branch, State.config, hb, if_true, Kernel.conjBy,
-          List.map_cons, List.map_nil]
-        refine ⟨fun u hu ↦ ?_, _, rfl,
-          .cons ⟨⟨ω, F2 * R * F2.conjTranspose, hPo, ?_, ?_⟩, hr.seam, hr.holds, hr.fresh, hr.mirror⟩ .nil⟩
-        · simp only [List.mem_singleton] at hu; subst hu; exact hr.seam
-        · simp only [Config.with_quantum, hqt]
-          exact conj_encoded E hPV R
-        · show ω.clean (product lw words * s.quantum * (product lw words).conjTranspose) = _
-          rw [ω.clean_conj hoff (fun w hw ↦ (hoff w hw).conjTranspose), hsq]
-          exact (ω.lifts_conj hlift (ω.lifts_conjTranspose hlift) R).symm
-    · simp only [Bool.not_eq_true] at hb
-      refine ⟨[s], ?_, ?_⟩
-      · simp only [vevalBody, vLeaf, hbit, hb]; rfl
-      · simp only [Kernel.apply, Kernel.branch, State.config, hb, Kernel.relabel, id]
-        exact ⟨hidle, [t], rfl, .cons hr .nil⟩
-
-/-- **A-CondFrameSrc is sound**: a kept register's cell is the source's record. -/
-theorem simK_condFrameSrc {vctx : VContext} {env : Env} (hA : Agrees fam vctx env) (Γ : LState)
-    {site : CSite} {ops : List Operand} {target : LTarget}
-    (ht : portTarget fam Γ.ports ops = some target) (hfree : opsFree ops = true)
-    (hs : srcFree site.idx = true) (hmir : site.reg ∈ Γ.mirror)
-    (hok : LeavesOK dc lw k callOK vctx (.leaf (.condFrame site ops)))
-    (hq : QOK M qcallOK env (.stmt (.condFrame [.src site.reg site.idx] target))) :
-    ∃ K, SimK E env Γ Γ (vevalBody (vLeaf dc lw k) vcall vctx (.leaf (.condFrame site ops)))
-      (runBody M qcall env (.stmt (.condFrame [.src site.reg site.idx] target))) K := by
-  obtain ⟨words, hw⟩ := hok
-  obtain ⟨P, hP⟩ := hq
-  have hconjC : Carries (Kernel.conjBy P) (fun c ↦ c.seam = .idle) (fun c ↦ c.seam = .idle) := by
-    intro c hc p hp; simp only [Kernel.conjBy, List.mem_singleton] at hp; subst hp; exact hc
-  refine ⟨Kernel.branchSrc env site.reg site.idx (Kernel.conjBy P) (Kernel.relabel id),
-    ⟨Kernel.branchSrc_additive env site.reg site.idx (Kernel.conjBy_additive P)
-      (Kernel.relabel_additive id), fun t _ ↦ ?_,
-      Kernel.branchSrc_carries env site.reg site.idx hconjC (carries_relabel_id _)⟩,
-    fun s t hr ↦ ?_⟩
-  · simp only [runBody, stmt, selectors_src, Kernel.apply, Kernel.branchSrc, State.config]
-    by_cases hb : t.source site.reg (env.eval site.idx) = true
-    · simp only [hb, logicalOf, hP, if_true]; rfl
-    · simp only [Bool.not_eq_true] at hb
-      simp only [hb]; rfl
-  · have hbit : s.records site.reg (vctx.eval site.idx) = t.source site.reg (env.eval site.idx) := by
-      rw [hr.mirror site.reg hmir, hA.eval hs]
-    have hidle : ∀ u ∈ [t], u.seam = .idle := fun u hu ↦ by
-      simp only [List.mem_singleton] at hu; subst hu; exact hr.seam
-    by_cases hb : t.source site.reg (env.eval site.idx) = true
-    · obtain ⟨ω, R, hPo, hqt, hsq⟩ := hr.quantum
-      obtain ⟨F2, hPV, _, hlift, hoff⟩ := request E hA hPo ht hfree hw hP
-      refine ⟨[{ s with quantum := product lw words * s.quantum *
-        (product lw words).conjTranspose }], ?_, ?_⟩
-      · simp only [vevalBody, vLeaf, hbit, hb, if_true, vFrame, hw]
-      · simp only [Kernel.apply, Kernel.branchSrc, State.config, hb, if_true, Kernel.conjBy,
-          List.map_cons, List.map_nil]
-        refine ⟨fun u hu ↦ ?_, _, rfl,
-          .cons ⟨⟨ω, F2 * R * F2.conjTranspose, hPo, ?_, ?_⟩, hr.seam, hr.holds, hr.fresh,
-            hr.mirror⟩ .nil⟩
-        · simp only [List.mem_singleton] at hu; subst hu; exact hr.seam
-        · simp only [Config.with_quantum, hqt]
-          exact conj_encoded E hPV R
-        · show ω.clean (product lw words * s.quantum * (product lw words).conjTranspose) = _
-          rw [ω.clean_conj hoff (fun w hw ↦ (hoff w hw).conjTranspose), hsq]
-          exact (ω.lifts_conj hlift (ω.lifts_conjTranspose hlift) R).symm
-    · simp only [Bool.not_eq_true] at hb
-      refine ⟨[s], ?_, ?_⟩
-      · simp only [vevalBody, vLeaf, hbit, hb]; rfl
-      · simp only [Kernel.apply, Kernel.branchSrc, State.config, hb, Kernel.relabel, id]
-        exact ⟨hidle, [t], rfl, .cons hr .nil⟩
-
-theorem simK_guard {vctx : VContext} {env : Env} (hA : Agrees fam vctx env)
-    {Γ Γ₁ : LState} {site : CSite} {b : VProg} {q : Prog} {band : Band}
-    {Kb : Kernel (Fin (2 ^ width))} (hs : srcFree site.idx = true)
-    (hread : lookup F site Γ.recs = some band) (hF : FactsHold env F)
-    (hbody : Lays fam π nchecks sums C F Γ b q Γ₁)
-    (hb : SimK E env Γ Γ₁ (vevalBody (vLeaf dc lw k) vcall vctx b) (runBody M qcall env q) Kb) :
-    SimK E env Γ ⟨Γ₁.cur, (written sums b).map .barrier ++ Γ.recs,
-        pmasks sums b ++ Γ.ports, Γ₁.blk, Γ₁.mirror⟩
-      (vevalBody (vLeaf dc lw k) vcall vctx (.guard site b))
-      (runBody M qcall env (.guard [.bits .cRec band 0] q))
-      (Kernel.branch env band Kb (Kernel.relabel id)) := by
-  obtain ⟨⟨hKb, hib, hcb⟩, hpb⟩ := hb
-  have hcb' : Carries Kb (fun c ↦ c.seam = .idle) (fun c ↦ c.seam = .idle) := hcb
-  obtain ⟨pre, hpre, hslots⟩ := lays_recs hbody
-  obtain ⟨ppre, hppre, hpslots⟩ := lays_pmasks hbody
-  have hexit : ∀ {s : SState lw} {t : TState width}, Fresh env (env.recAt Γ.cur.records) Γ.recs →
-      Rel E env Γ₁ s t → Rel E env ⟨Γ₁.cur, (written sums b).map .barrier ++ Γ.recs,
-        pmasks sums b ++ Γ.ports, Γ₁.blk, Γ₁.mirror⟩ s t :=
-    fun hf hr ↦ rel_exitM E Γ₁.cur Γ₁.blk hpre hslots EnvAgreeOn.rfl' hf (lays_recAt env hbody)
-      hppre (pmasks_inert _ b) (hpslots env) EnvAgreeOn.rfl' le_rfl rfl hr
-  refine ⟨⟨Kernel.branch_additive env band hKb (Kernel.relabel_additive id), fun t ht ↦ ?_,
-    Kernel.branch_carries env band hcb' (carries_relabel_id _)⟩, fun s t hr ↦ ?_⟩
-  · simp only [runBody, selectors_one]
-    by_cases hbit : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
-    · simp only [hbit]
-      rw [hib t ht]
-      simp only [Kernel.apply, Kernel.branch, State.config, hbit, if_true]
-    · simp only [Bool.not_eq_true] at hbit
-      simp only [hbit]
-      simp only [Kernel.apply, Kernel.branch, State.config, hbit, Kernel.relabel]; rfl
-  · have hsrc := lookup_holds env s.records t.records hF site Γ.recs _ band hread not_false hr.holds
-    rw [hA.eval hs] at hsrc
-    by_cases hbit : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
-    · obtain ⟨S', hS', hsim⟩ := hpb s t hr
-      refine ⟨S', ?_, ?_⟩
-      · simp only [vevalBody, hsrc, hbit, if_true]; exact hS'
-      · simp only [Kernel.apply, Kernel.branch, State.config, hbit, if_true]
-        exact simR_mono (fun a c hac ↦ hexit hr.fresh hac) hsim
-    · simp only [Bool.not_eq_true] at hbit
-      refine ⟨[s], ?_, ?_⟩
-      · simp only [vevalBody, hsrc, hbit]; rfl
-      · simp only [Kernel.apply, Kernel.branch, State.config, hbit, Kernel.relabel, id]
-        refine ⟨fun u hu ↦ ?_, [t], rfl, .cons ?_ .nil⟩
-        · simp at hu
-          rw [hu]; exact hr.seam
-        · exact rel_exitM E Γ₁.cur Γ₁.blk (Γ₁ := Γ) (pre := []) rfl (by simp [CoveredBy])
-            EnvAgreeOn.rfl' hr.fresh (lays_recAt env hbody) (ppre := []) rfl
-            (pmasks_inert _ b) (by simp) EnvAgreeOn.rfl' (lays_logical env hbody)
-            (lays_mirror hbody).symm hr
-
-/-- **A-GuardSrc is sound**: the guard branches on a kept register's cell, which is the source's
-record. -/
-theorem simK_guardSrc {vctx : VContext} {env : Env} (hA : Agrees fam vctx env)
-    {Γ Γ₁ : LState} {site : CSite} {b : VProg} {q : Prog}
-    {Kb : Kernel (Fin (2 ^ width))} (hs : srcFree site.idx = true) (hmir : site.reg ∈ Γ.mirror)
-    (hbody : Lays fam π nchecks sums C F Γ b q Γ₁)
-    (hb : SimK E env Γ Γ₁ (vevalBody (vLeaf dc lw k) vcall vctx b) (runBody M qcall env q) Kb) :
-    SimK E env Γ ⟨Γ₁.cur, (written sums b).map .barrier ++ Γ.recs,
-        pmasks sums b ++ Γ.ports, Γ₁.blk, Γ₁.mirror⟩
-      (vevalBody (vLeaf dc lw k) vcall vctx (.guard site b))
-      (runBody M qcall env (.guard [.src site.reg site.idx] q))
-      (Kernel.branchSrc env site.reg site.idx Kb (Kernel.relabel id)) := by
-  obtain ⟨⟨hKb, hib, hcb⟩, hpb⟩ := hb
-  have hcb' : Carries Kb (fun c ↦ c.seam = .idle) (fun c ↦ c.seam = .idle) := hcb
-  obtain ⟨pre, hpre, hslots⟩ := lays_recs hbody
-  obtain ⟨ppre, hppre, hpslots⟩ := lays_pmasks hbody
-  have hexit : ∀ {s : SState lw} {t : TState width}, Fresh env (env.recAt Γ.cur.records) Γ.recs →
-      Rel E env Γ₁ s t → Rel E env ⟨Γ₁.cur, (written sums b).map .barrier ++ Γ.recs,
-        pmasks sums b ++ Γ.ports, Γ₁.blk, Γ₁.mirror⟩ s t :=
-    fun hf hr ↦ rel_exitM E Γ₁.cur Γ₁.blk hpre hslots EnvAgreeOn.rfl' hf (lays_recAt env hbody)
-      hppre (pmasks_inert _ b) (hpslots env) EnvAgreeOn.rfl' le_rfl rfl hr
-  refine ⟨⟨Kernel.branchSrc_additive env site.reg site.idx hKb (Kernel.relabel_additive id),
-    fun t ht ↦ ?_, Kernel.branchSrc_carries env site.reg site.idx hcb' (carries_relabel_id _)⟩,
-    fun s t hr ↦ ?_⟩
-  · simp only [runBody, selectors_src]
-    by_cases hbit : t.source site.reg (env.eval site.idx) = true
-    · simp only [hbit]
-      rw [hib t ht]
-      simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, if_true]
-    · simp only [Bool.not_eq_true] at hbit
-      simp only [hbit]
-      simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, Kernel.relabel]; rfl
-  · have hsrc : s.records site.reg (vctx.eval site.idx) = t.source site.reg (env.eval site.idx) := by
-      rw [hr.mirror site.reg hmir, hA.eval hs]
-    by_cases hbit : t.source site.reg (env.eval site.idx) = true
-    · obtain ⟨S', hS', hsim⟩ := hpb s t hr
-      refine ⟨S', ?_, ?_⟩
-      · simp only [vevalBody, hsrc, hbit, if_true]; exact hS'
-      · simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, if_true]
-        exact simR_mono (fun a c hac ↦ hexit hr.fresh hac) hsim
-    · simp only [Bool.not_eq_true] at hbit
-      refine ⟨[s], ?_, ?_⟩
-      · simp only [vevalBody, hsrc, hbit]; rfl
-      · simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, Kernel.relabel, id]
-        refine ⟨fun u hu ↦ ?_, [t], rfl, .cons ?_ .nil⟩
-        · simp at hu
-          rw [hu]; exact hr.seam
-        · exact rel_exitM E Γ₁.cur Γ₁.blk (Γ₁ := Γ) (pre := []) rfl (by simp [CoveredBy])
-            EnvAgreeOn.rfl' hr.fresh (lays_recAt env hbody) (ppre := []) rfl
-            (pmasks_inert _ b) (by simp) EnvAgreeOn.rfl' (lays_logical env hbody)
-            (lays_mirror hbody).symm hr
 
 end FormalRV.Compile.Passes.Layout

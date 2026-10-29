@@ -2,19 +2,17 @@ import FormalRV.Compile.Passes.Layout.LayoutSound.Rules
 import FormalRV.Compile.Passes.Layout.LayoutSound.Measure
 import FormalRV.Compile.Passes.Layout.LayoutSound.Loops
 import FormalRV.Compile.Passes.Layout.LayoutSound.FusedCore
-import FormalRV.Compile.Passes.Layout.LayoutSound.Fused
 
 /-!
-# L5 is sound
+# L5: the lemmas the family-table simulation shares
 
-The per-rule simulation lemmas of the layout pass L5, from which `lays_simK` is assembled: for every
-derivation `Lays Γ v q Γ'`, running the emitted QEC program `q` under the per-statement semantics
-simulates running the VQEC program `v` in agreeing environments (`Agrees`). Premises: the code
-model's stabilizer laws, an encoding whose logical products have intertwining representatives and
-whose deliveries prepare on encoded blocks, a fixed number of stabilizers per block, at least one
-surgery round, and operands that address logical wires at the parameter point (`LeavesOK`, `QOK`).
+The lemmas of the layout pass L5 that hold for any data family: the QEC environment of a VQEC
+context, the operand and program conditions (`LeavesOK`, `StmtOK`, `QOK`), the simulation relation
+`Simulates`, the kernels of the rules, the records of a measurement and a readout, the loop invariant
+and loop exports, and the fused gate's operator algebra. The per-rule simulation lemmas over a
+family table (`LayoutSoundM`, `LayoutSoundFusedM`, `LayoutSoundHadM`, `LayoutSoundPairM`,
+`LayoutSoundFanM`, `CczTargetM`) are built on them.
 
-The parts, in order: `Rules` (environments, the encoding, straight-line rules), `Measure`
-(measurement, readout, preparation, the parameter branch), `Loops` (trip-by-trip loop simulation and
-exports), `FusedCore` and `Fused` (the fused lattice-surgery gate).
+The parts, in order: `Rules` (environments, conditions, kernels), `Measure` (measurement, readout
+and preparation), `Loops` (the loop invariant and exports) and `FusedCore` (the fused gate).
 -/

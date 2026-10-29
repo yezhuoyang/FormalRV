@@ -3,24 +3,22 @@ import FormalRV.Compile.Passes.EndToEnd.EndToEndPassesM
 import FormalRV.Compile.Passes.Select.SelectLayoutGlobal
 
 /-!
-# `Passes.compile_sound`, from the family-table theorem: the single family, fusions included
+# The single family as a one-family table, fusions included
 
-`compile_sound_single` has the statement of `Passes.compile_sound` (`EndToEnd.lean`), hypothesis
-for hypothesis and conclusion for conclusion, and is proved from `LayoutM.compile_soundMP` at the
-one-family table: `fams = [fam]`, `N = Select.singlePoint fam k dc`, `ProtocolM.single π`,
-`ck = fun _ ↦ n`.
-
-What the old statement leaves implicit and the new one needs:
+`Passes.compile_sound` (`EndToEnd.lean`) is proved from `LayoutM.compile_soundMP` at the one-family
+table: `fams = [fam]`, `N = Select.singlePoint fam k dc`, `ProtocolM.single π`, `ck = fun _ ↦ n`.
+This module proves what that instance needs beyond `SingleFamily.lean`:
 
 * every data factor of the program and of the called gadgets is in the family: a derivation of the
   layout rules says so (`lays_inFamF`; the fused rules carry `c.lfam = fam`, the leaf rules
   `portTarget fam`), including for the fused leaves the optional fusions produce;
-* the point check `InFamilies` of the single layout in the program body
-  (`Select.inFam_single_global`);
-* the operand obligation of the called gadgets (`CallOKs`): the new one is about the gadgets that
-  have a summary, which are the only ones a derivation calls.
+* the operand obligation over the one-family layout (`leavesOK_singleF`) and that of the called
+  gadgets (`callOKs_single`): the family-table one is about the gadgets that have a summary, which
+  are the only ones a derivation calls;
+* the front end over the one-family layout is the single-family one (`frontGadgetPL_single`,
+  `frontBodyPL_single`); the point check `InFamilies` of the single layout is
+  `Select.inFam_single_global`.
 -/
-
 set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.LayoutM
@@ -242,59 +240,6 @@ theorem frontBodyPL_single (k dc : Nat) (el : Layout.FrontOpts) (p : QParamPPMAS
       (fun _ _ ↦ by simp [callAdm, singleModes]) _ _ _
   simp only [frontBodyPL, frontBodyL, frontBody, e]
 
-/-! ## §4. The theorem -/
-
-variable {rd : String → List String}
-
-/-- **The compiled `.qec` program implements the source `.qppm` program**: `Passes.compile_sound`,
-hypothesis for hypothesis, from the family-table theorem at the one-family table. -/
-theorem compile_sound_single (hM : M.Laws) (E : Layout.Encoding M fam dc lw k)
-    (hfam : fam ≠ "LogicalAncilla")
-    (hchecks : ∀ b, (M.checks b).length = n) (hR : 0 < π.rounds) (hk : 0 < k)
-    {gs : PPMGadgetEnv} {vgs : List VGadget}
-    (hg : List.Forall₂ (fun g vg ↦ frontGadget fam k π.eligible g = some vg ∧
-      freshPlacements g.body = true ∧ reservedFree g.body = true) gs vgs)
-    {qgs : List FormalRV.QParamQEC.Syntax.Gadget}
-    (hlaid : Layout.GadgetsLaid fam π n sums rd vgs qgs) (hclosed : VClosed rd vgs)
-    (hRg : ∀ g, ∀ x ∈ rd g, reserved x = false ∧ x ≠ rvDatabase) (fuel : Nat)
-    (p : QParamPPMAST) (v : VProg) (q : FormalRV.QParamQEC.Syntax.Prog)
-    (hv : frontBody fam k π.eligible p = some v)
-    (hfresh : freshPlacements p = true) (hfree : reservedFree p = true)
-    (cur : Cursors) {C : IdxExpr} {Γ' : LState} {mir : List CReg}
-    (hlays : Layout.Lays fam π n sums C [] ⟨cur, [], [], 0, mir⟩ v q Γ')
-    (hbind : ∀ x ∈ vbinders v, x ∉ vbelow rd v)
-    (env : VarEnv) (aenv : ArrEnv)
-    (hok : Layout.LeavesOK dc lw k (Layout.CallOK dc lw k env vgs fuel)
-      { env := env, aenv := aenv, base := 0 } v)
-    (hq : QOK M (QCallOK M qgs fuel) (qenv { env := env, aenv := aenv, base := 0 }) q)
-    (hC : (qenv { env := env, aenv := aenv, base := 0 }).eval C ≤ fuel)
-    (R : Density lw) (src : CReg → Nat → Bool) (r y : Nat → Bool) :
-    ∃ S T, eval (CanonicalPreparation.sourceLeaf dc lw) gs fuel { env := env, aenv := aenv } p
-          ⟨(dataWiring dc lw).view R, src⟩ = .ok S ∧
-      run M qgs fuel (qenv { env := env, aenv := aenv, base := 0 }) q
-          ⟨Layout.encoded E R, r, y, .idle, src⟩ = .ok T ∧
-      Layout.Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
-  have hg' : List.Forall₂ (fun g vg ↦ frontGadgetPL (singleLayout fam k dc) (fun _ _ ↦ some fam)
-      (singleModes fam) π.eligible g = some vg ∧ freshPlacements g.body = true ∧
-        reservedFree g.body = true) gs vgs := by
-    refine List.Forall₂.imp (fun g vg hh ↦ ?_) hg
-    rwa [frontGadgetPL_single]
-  have hv' : frontBodyPL (singleLayout fam k dc) (fun _ _ ↦ some fam) (singleModes fam)
-      π.eligible p = some v := by rw [frontBodyPL_single]; exact hv
-  have hfan : FanOK M (wireOf (singlePoint fam k dc) dc lw k)
-      (FCallOK M (wireOf (singlePoint fam k dc) dc lw k) qgs fuel)
-      (qenv { env := env, aenv := aenv, base := 0 }) q :=
-    lays_single_fanOK hlays M _ _ (fcallOK_single hlaid M _ fuel) _
-  obtain ⟨S, T, h1, h2, h3⟩ := compile_soundMP (fams := [fam]) (ck := fun _ ↦ n)
-    (πm := ProtocolM.single π) (L := singleLayout fam k dc) (sel := fun _ _ ↦ some fam)
-    (μ := singleModes fam) (N := singlePoint fam k dc) hM (Encoding.ofSingle E)
-    (fun F hF ↦ by rw [List.mem_singleton.mp hF]; exact hfam) hchecks hR hk hg'
-    (gadgetsLaid_single hlaid) hclosed hRg fuel p v q hv' hfresh hfree cur
-    (lays_of_single hlays) hbind env aenv
-    (inFam_single_global fam k dc _ fuel _ [] _ _)
-    (leavesOK_singleF (callOKs_single hlaid fuel) v _ (lays_inFamF hlays) hok) hq hfan hC R src r y
-  exact ⟨S, T, h1, h2, sim_single E h3⟩
-
 end FormalRV.Compile.Passes.LayoutM
 
 open FormalRV.Compile.Passes.LayoutM in
@@ -303,5 +248,3 @@ open FormalRV.Compile.Passes.LayoutM in
 #verify_clean leavesOK_singleF
 open FormalRV.Compile.Passes.LayoutM in
 #verify_clean callOKs_single
-open FormalRV.Compile.Passes.LayoutM in
-#verify_clean compile_sound_single

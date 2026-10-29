@@ -64,7 +64,7 @@ theorem conditions (env : Environment) (offset : ProgramRelocation.Offsets)
 
 theorem emitted (env : Environment) (offset : ProgramRelocation.Offsets) (above : Nat)
     (gadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel budget : Nat) (enough : 2 ≤ budget) :
-    GuardedTargetExecution.expand gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets budget fuel (CheckedExecution.targetContext env)
       (compiled.1.instructions.map (ProgramRelocation.program offset above)) =
         .ok (compiled.2.tree offset above env) :=
   compiled.2.sufficient offset above env gadgets budget fuel enough

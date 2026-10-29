@@ -19,7 +19,7 @@ open RecordContextLowering (Lowered)
 open RecordContextLoopReentry (entry)
 open ScopedSparseReplay (Invariant)
 open ScopedResourceWindows (bases position)
-open ScopedLoopIterations (environment)
+open LoopBinderContext (environment)
 open RecursiveRecordSummary (Tracks)
 
 theorem histories (d : Lowered cfg scope offset above depth gadgets decls serial
@@ -117,7 +117,7 @@ noncomputable def decoding
     (d : Lowered cfg scope offset above depth sourceGadgets decls serial before source output)
     (env : Environment) (binder : String) (lo hi : FormalRV.QEC.Parametric.IdxExpr)
     (gadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets (d.budget + 2) fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets (d.budget + 2) fuel (CheckedExecution.targetContext env)
       [program output.instructions binder lo hi] (tree d env binder lo hi) := by
   apply TargetComposition.Derivation.range
     (fun i ↦ d.tree (environment env binder (env.eval lo) i))

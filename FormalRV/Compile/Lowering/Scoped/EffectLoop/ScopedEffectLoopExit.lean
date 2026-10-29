@@ -24,7 +24,7 @@ open GuardedPreparationCursor (Cursor)
 open ScopedSparseReplay (Invariant)
 open ScopedResourceWindows (bases position)
 open ScopedLoopBinderContext (free)
-open ScopedLoopIterations (environment context)
+open LoopBinderContext (environment context)
 
 theorem exit_correct_placed_context (d : ScopedRecursiveLowering.Lowered cfg depth serial
       (start gadgets source imports initial) source output)

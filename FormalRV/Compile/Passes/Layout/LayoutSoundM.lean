@@ -5,7 +5,8 @@ import FormalRV.Compile.Passes.Fuse.FanObligation
 /-!
 # L5 over a family table: the per-rule simulation lemmas (core rules)
 
-The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutSound.lean` (up to its fused-gate section): the same lemmas over a family table.
+The per-rule simulation lemmas of L5 over a family table, built on the family-independent lemmas of
+`LayoutSound`.
 
 The leaf lemmas (`simK_measure`, `simK_rotate`, …) keep a plain `Protocol` `π`: the main theorem
 instantiates it with the surgery's own protocol `πm.at target`.  The control lemmas take the
@@ -1623,7 +1624,7 @@ theorem simulates_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : 
     have hne : v ≠ kv := hvk
     show ScalarEnv.get ((envj j).vars ++ (envj j).globals) kv = j
     simp only [envj]
-    rw [Env.bind_scope, Select.get_cons, if_neg hne]
+    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_neg hne]
     exact Env.eval_bind_self env kv j
   -- the trips' model obligations
   have hqj : ∀ j, j < n → QOK M qcallOK (envj j) qb := by

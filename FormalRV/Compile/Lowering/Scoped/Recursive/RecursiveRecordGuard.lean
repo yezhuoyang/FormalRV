@@ -42,12 +42,12 @@ theorem Result.lookup (result : Result scope records site)
   exact result.selected.lookup env held tracked
 
 noncomputable def Result.decoding (result : Result scope records site) (env : Environment)
-    (inside : TargetComposition.Derivation gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    (inside : TargetComposition.Derivation gadgets budget fuel (CheckedExecution.targetContext env)
       body tree) :
-    TargetComposition.Derivation gadgets (budget + 2) fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets (budget + 2) fuel (CheckedExecution.targetContext env)
       [result.program body] (.seq (.guard [result.band.at env] tree) .skip) := by
   apply TargetComposition.Derivation.guard
-  · simp [RelocatedSurgerySyntax.context, TargetExecution.Context.selector, ZeroFrame.band,
+  · simp [CheckedExecution.targetContext, TargetExecution.Context.selector, ZeroFrame.band,
       Except.pure, Pure.pure, Except.bind, Bind.bind]
   · rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized inside]
     exact TargetContinuation.budget inside 1

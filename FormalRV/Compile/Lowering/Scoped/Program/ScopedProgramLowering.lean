@@ -166,7 +166,7 @@ theorem Lowered.correct (d : Lowered cfg scope offset above depth gadgets decls 
 noncomputable def Lowered.decoding
     (d : Lowered cfg scope offset above depth gadgets decls serial before source output)
     (env : Environment) (targetGadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) :
-    TargetComposition.Derivation targetGadgets d.budget fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation targetGadgets d.budget fuel (CheckedExecution.targetContext env)
       output.instructions (d.tree env) := by
   induction d with
   | block body checked => exact body.decoding offset above env targetGadgets fuel
@@ -194,7 +194,7 @@ theorem Lowered.certifies
       (∀ c ∈ certificate.after, ScopedResourceContext.Invariant cfg env offset output.after c) ∧
       ∀ targetGadgets budget targetFuel, d.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context env) output.instructions = .ok (d.tree env) := by
+          (CheckedExecution.targetContext env) output.instructions = .ok (d.tree env) := by
   obtain ⟨after, replay, validAfter, floorsAfter⟩ := d.correct env inputs nonempty valid floors
     ready fresh data positive rounds held names fuel
   obtain ⟨certificate, accepted, ending⟩ :=

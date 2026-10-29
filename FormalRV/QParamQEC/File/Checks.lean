@@ -65,7 +65,7 @@ def envsUnder (aenv : IdxExpr.IdxArrEnv) :
       if ws.sum > envCap then none
       else
         let step := (envs.zip ws).flatMap (fun p =>
-          (List.range p.2).map (fun k => upd p.1 v (lo.eval p.1 aenv + k)))
+          (List.range p.2).map (fun k => Symbolic.Env.update p.1 v (lo.eval p.1 aenv + k)))
         envsUnder aenv rest step
 
 /-- One obligation at one point. -/

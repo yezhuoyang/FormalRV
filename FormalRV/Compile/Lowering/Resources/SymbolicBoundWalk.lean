@@ -95,14 +95,14 @@ theorem sound (v : String) (lo hi x upper : IdxExpr)
     (accepted : boundOver v lo hi x = some upper) :
     absent v upper = true ∧ ∀ env arrays i,
       lo.eval env arrays ≤ i → i < hi.eval env arrays →
-      x.eval (bind env v i) arrays ≤ upper.eval env arrays := by
+      x.eval (Symbolic.Env.update env v i) arrays ≤ upper.eval env arrays := by
   obtain ⟨c, _, equal⟩ := Option.map_eq_some_iff.mp accepted
   subst upper
   exact ⟨c.upper_free, fun env arrays i hl hh ↦ (c.bounds env arrays i hl hh).2⟩
 
 theorem independent_bound (accepted : boundOver v lo hi x = some upper)
     (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i j : Nat) :
-    upper.eval (bind env v i) arrays = upper.eval (bind env v j) arrays :=
+    upper.eval (Symbolic.Env.update env v i) arrays = upper.eval (Symbolic.Env.update env v j) arrays :=
   IndexScope.invariant v upper (sound v lo hi x upper accepted).1 env arrays i j
 
 /-- All emitted per-trip reservations fit the slot computed by a successful symbolic walk. -/
@@ -110,7 +110,7 @@ theorem reservation (accepted : boundOver v lo hi x = some upper)
     (env : String → Nat) (arrays : IdxExpr.IdxArrEnv) (i : Nat)
     (inside : i < hi.eval env arrays - lo.eval env arrays) (base : Nat) :
     (ResourcePitch.band base (upper.eval env arrays) i
-      (0, x.eval (bind env v (lo.eval env arrays + i)) arrays)).2 ≤
+      (0, x.eval (Symbolic.Env.update env v (lo.eval env arrays + i)) arrays)).2 ≤
         base + (hi.eval env arrays - lo.eval env arrays) * upper.eval env arrays :=
   ResourcePitch.bounded inside ((sound v lo hi x upper accepted).2 env arrays _
     (by omega) (by omega))

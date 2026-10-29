@@ -105,7 +105,7 @@ private def mergePatches (env : String → Nat) : QECProg → List (List Nat)
   | .seq a b => mergePatches env a ++ mergePatches env b
   | .forRange v lo hi b =>
       (List.range (hi.eval env - lo.eval env)).flatMap
-        (fun k => mergePatches (upd env v (lo.eval env + k)) b)
+        (fun k => mergePatches (Symbolic.Env.update env v (lo.eval env + k)) b)
   -- THE CAPTURE CONTROL READS A **RESOLVED** PROGRAM.  `callProg` is what it grounds, so an
   --   unresolved `.call` contributes no patches — and the `#guard`s below build their programs
   --   with `callProg` directly, which is the point: `callProg` is the COST identity even though

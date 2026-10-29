@@ -9,7 +9,8 @@ every distinct block participates, including identity positions in its logical o
 and `ordered` list the placed wires (injective by `selected_injective` and `ordered_injective`, within
 the register by `capacity`), `positions` and `generate` build the layout (`generated_wire`), and the
 full encoder `full` is an isometry (`full_isometry`) whose image is exactly the vectors fixed by all its
-checks (`full_complete`).
+checks (`full_complete`). `blockWires` numbers the wires block by block, as `BlockRegister.wire` does
+(`blockWires_apply`).
 -/
 
 namespace FormalRV.Compile.InventoryPhysicalLayout
@@ -51,6 +52,12 @@ theorem selected_injective (width n : Nat) (place : Placement) (inventory : List
 
 def blockWires (n count : Nat) : Fin count × Fin n ≃ Fin (n * count) :=
   finProdFinEquiv.trans (finCongr (Nat.mul_comm count n))
+
+/-- `blockWires` places local wire `slot` of block `i` where the block register does. -/
+theorem blockWires_apply (n count : Nat) (i : Fin count) (slot : Fin n) :
+    blockWires n count (i, slot) = BlockRegister.wire n count i slot := by
+  apply Fin.ext
+  simp [blockWires, BlockRegister.wire, finProdFinEquiv_apply_val, Nat.add_comm]
 
 def ordered (width n : Nat) (place : Placement) (inventory : List GroundFactor)
     (h : layoutValid width n place inventory = true) :
@@ -120,6 +127,7 @@ theorem full_complete (width n k : Nat) (place : Placement) (inventory : List Gr
   (full width n k place inventory h block).range_iff v
 
 #verify_clean placedWires_product
+#verify_clean blockWires_apply
 #verify_clean selected_injective
 #verify_clean ordered_injective
 #verify_clean capacity

@@ -184,7 +184,7 @@ def progLedger (env : String → Nat) : QECProg → Ledger
   | .seq a b => Ledger.comp (progLedger env a) (progLedger env b)
   | .forRange v lo hi body =>
       ledgerOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progLedger (upd env v i) body)
+        (fun i => progLedger (Symbolic.Env.update env v i) body)
   -- An unresolved call touches no board here — `QECProg.hasCall` is why that is not silent.
   | .call _ _ => Ledger.id
 
@@ -220,7 +220,7 @@ theorem progLedger_wf (env : String → Nat) : ∀ p : QECProg, Ledger.Wf (progL
   | .skip => id_wf
   | .stmt s => stmtLedger_wf s
   | .seq a b => comp_wf (progLedger_wf env b)
-  | .forRange v lo hi b => ledgerOver_wf _ _ _ (fun i => progLedger_wf (upd env v i) b)
+  | .forRange v lo hi b => ledgerOver_wf _ _ _ (fun i => progLedger_wf (Symbolic.Env.update env v i) b)
   | .call _ _ => id_wf
 
 /-! ## §4. The loop arm — where the trip count either does or does not reach the board. -/
@@ -294,8 +294,8 @@ theorem noAlloc_ledger_id (env : String → Nat) :
   | .forRange v lo hi b, h => by
       simp only [touchesBoard] at h
       rw [progLedger]
-      have : (fun i => progLedger (upd env v i) b) = fun _ => Ledger.id := by
-        funext i; exact noAlloc_ledger_id (upd env v i) b h
+      have : (fun i => progLedger (Symbolic.Env.update env v i) b) = fun _ => Ledger.id := by
+        funext i; exact noAlloc_ledger_id (Symbolic.Env.update env v i) b h
       rw [this, ledgerOver_id]
 
 /-- ...hence its board is zero. -/

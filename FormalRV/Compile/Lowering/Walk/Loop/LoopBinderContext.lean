@@ -35,15 +35,23 @@ def recordFree (binder : String) (item : SymbolicRecordLookup.Entry) : Bool :=
 def free (binder : String) (state : CompilerContext.State) : Bool :=
   state.ports.all (portFree binder) && state.records.all (recordFree binder)
 
+/-- The environment of iteration `iteration` of a loop over `binder` from `lower`. -/
+def environment (env : Environment) (binder : String) (lower iteration : Nat) : Environment :=
+  bind env binder (lower + iteration)
+
+/-- The source context of iteration `iteration`. -/
+def context (env : Environment) (binder : String) (lower iteration : Nat) :=
+  CheckedExecution.sourceContext (environment env binder lower iteration)
+
 theorem eval_free (env : Environment) (binder : String) (value : Nat) (index : IdxExpr)
     (unused : IndexScope.absent binder index = true) :
     (bind env binder value).eval index = env.eval index := by
   have scalars : (fun name ↦ ((bind env binder value).vars.lookup name).getD 0) =
-      IndexScope.bind (fun name ↦ (env.vars.lookup name).getD 0) binder value := by
+      Symbolic.Env.update (fun name ↦ (env.vars.lookup name).getD 0) binder value := by
     funext name
     by_cases equal : name = binder
-    · subst name; simp [EnvironmentTransport.bind, IndexScope.bind]
-    · simp [EnvironmentTransport.bind, List.lookup, IndexScope.bind, equal,
+    · subst name; simp [EnvironmentTransport.bind, Symbolic.Env.update]
+    · simp [EnvironmentTransport.bind, List.lookup, Symbolic.Env.update, equal,
         beq_eq_false_iff_ne.mpr equal]
   change index.eval _ env.arrays = index.eval _ env.arrays
   rw [scalars]

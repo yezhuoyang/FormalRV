@@ -32,7 +32,7 @@ def result := attempt.toOption.get accepted
 
 theorem lowered : RecursiveChoice.lower cfg start 0 producerBody = .ok result := rfl
 
-def bodyEnv (n i : Nat) := CompiledLoopIterations.environment (environment n) "i" 1 i
+def bodyEnv (n i : Nat) := LoopBinderContext.environment (environment n) "i" 1 i
 
 def bodyCtx (n i : Nat) := CheckedExecution.sourceContext (bodyEnv n i)
 
@@ -78,14 +78,14 @@ theorem initial (n : Nat) : HierarchicalLowering.SparseInvariant cfg (bodyEnv n 
       empty.family, empty.dataFamily, ?_, ?_, ?_, ?_, empty.names⟩
     · intro pair member
       exact LoopRecordReentry.allocation_ceiling pair member
-    · intro pair member; simp [bodyEnv, CompiledLoopIterations.environment,
+    · intro pair member; simp [bodyEnv, LoopBinderContext.environment,
         EnvironmentTransport.bind, environment] at member
-    · intro pair member; simp [bodyEnv, CompiledLoopIterations.environment,
+    · intro pair member; simp [bodyEnv, LoopBinderContext.environment,
         EnvironmentTransport.bind, environment] at member
-    · intro pair member; simp [bodyEnv, CompiledLoopIterations.environment,
+    · intro pair member; simp [bodyEnv, LoopBinderContext.environment,
         EnvironmentTransport.bind, environment] at member
   exact LoopReentryContext.initial cfg (bodyEnv n 0) (bodyCtx n 0)
-    (LoopBodyReentry.effects [] producerBody) raw LoopRecordReentry.after valid
+    (EffectInference.effects [] producerBody) raw LoopRecordReentry.after valid
 
 theorem conditions (n i : Nat) : result.output.Conditions cfg (bodyEnv n i)
     MixedLoopRecordsFixture.target.mergedDecls := by

@@ -18,7 +18,7 @@ def call : List FormalRV.QParamQEC.Syntax.Prog := [.call request.1 request.2]
 
 theorem refused (budget fuel : Nat) :
     (GuardedTargetExecution.expand target.gadgets budget fuel
-      (RelocatedSurgerySyntax.context wrongFamily) call).isOk = false := by
+      (CheckedExecution.targetContext wrongFamily) call).isOk = false := by
   cases budget with
   | zero => rfl
   | succ budget => cases fuel <;> rfl

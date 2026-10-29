@@ -4,8 +4,6 @@ import FormalRV.Compile.Passes.Allocation.AllocatedM
 /-!
 # L5 = S6 then S7 over a family table: resolution and allocation make a `Lays` derivation
 
-The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutBridge.lean`: the same lemmas over a family table.
-
 `lays_of_resolves`: a resolution derivation (`Resolves fams`) and an allocation derivation
 (`Allocates fams π ck`, one protocol per surgery) of the same program, against one interpretation and
 agreeing summaries, are a `LayoutM.Lays fams π ck` derivation.  The merge, the summaries and the

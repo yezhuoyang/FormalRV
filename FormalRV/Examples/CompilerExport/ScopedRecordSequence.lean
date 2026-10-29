@@ -35,13 +35,13 @@ theorem generated_selector : ScopedRecordOrigins.selector .c (.lit 3)
 theorem complete_decoding (offset : ProgramRelocation.Offsets) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) :
     GuardedTargetExecution.expand gadgets compiled.2.budget fuel
-      (RelocatedSurgerySyntax.context env)
+      (CheckedExecution.targetContext env)
       (compiled.1.instructions.map (ProgramRelocation.program offset 0)) =
         .ok (compiled.2.tree offset 0 env) := compiled.2.expands offset 0 env gadgets fuel
 
 theorem sufficient_fuel (offset : ProgramRelocation.Offsets) (env : Environment)
     (gadgets : List Gadget) (budget fuel : Nat) (enough : 4 ≤ budget) :
-    GuardedTargetExecution.expand gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets budget fuel (CheckedExecution.targetContext env)
       (compiled.1.instructions.map (ProgramRelocation.program offset 0)) =
         .ok (compiled.2.tree offset 0 env) :=
   compiled.2.sufficient offset 0 env gadgets budget fuel enough
@@ -81,7 +81,7 @@ theorem parents_instructions :
 theorem parents_decoding (offset : ProgramRelocation.Offsets) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) :
     GuardedTargetExecution.expand gadgets parents.2.budget fuel
-      (RelocatedSurgerySyntax.context env)
+      (CheckedExecution.targetContext env)
       (parents.1.instructions.map (ProgramRelocation.program offset 0)) =
         .ok (parents.2.tree offset 0 env) := parents.2.expands offset 0 env gadgets fuel
 

@@ -57,19 +57,19 @@ def Result.action (result : Result cfg scope ports records site source)
 
 theorem Result.atomic (result : Result cfg scope ports records site source)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment) :
-    GuardedTargetExecution.atomic (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.atomic (CheckedExecution.targetContext env)
       [.stmt (result.instruction offset above)] =
         .ok (.atom (result.action offset above env)) := by
   simp only [GuardedTargetExecution.atomic, TargetExecution.expand, Result.instruction,
     TranslationValidation.readPrefix, TargetExecution.Context.selector,
-    RelocatedSurgerySyntax.context, ZeroFrame.band, TargetExecution.Context.target,
+    CheckedExecution.targetContext, ZeroFrame.band, TargetExecution.Context.target,
     ZeroFrame.target, Result.action]
   rfl
 
 def Result.decoding (result : Result cfg scope ports records site source)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets 2 fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets 2 fuel (CheckedExecution.targetContext env)
       [.stmt (result.instruction offset above)]
       (.seq (.atom (result.action offset above env)) .skip) :=
   .primitive (.conditional _ _) (result.atomic offset above env) .nil

@@ -44,7 +44,7 @@ def exec (M : Device) (env : String → Nat) : QECProg → Kern → Option Kern
                    | none => none
                    | some t => exec M env b t
   | .forRange v lo hi body, s =>
-      iterate (fun i t => exec M (upd env v i) body t)
+      iterate (fun i t => exec M (Symbolic.Env.update env v i) body t)
         (lo.eval env) (hi.eval env - lo.eval env) s
 
 /-! ## §2. The invariant survives any program. -/
@@ -80,7 +80,7 @@ theorem exec_preserves (M : Device) : ∀ (p : QECProg) (env : String → Nat) (
   | .forRange v lo hi body, env, s, s', hinv, h => by
       rw [exec] at h
       exact iterate_preserves M _
-        (fun i x y hx hxy => exec_preserves M body (upd env v i) x y hx hxy) _ _ s s' hinv h
+        (fun i x y hx hxy => exec_preserves M body (Symbolic.Env.update env v i) x y hx hxy) _ _ s s' hinv h
 
 /-- **THE DEVICE IS NEVER OVER-COMMITTED**, for any program. -/
 theorem exec_respects_device (M : Device) (p : QECProg) (env : String → Nat) (s s' : Kern)
@@ -123,8 +123,8 @@ def qpeEnv (k d : Nat) : String → Nat := fun t => if t = "k" then k else if t 
 
 /-- One round returns the machine to its starting configuration, `d` cycles later. -/
 theorem qpeBody_exec (k d c : Nat) (hd : 0 < d) (j : Nat) :
-    exec tinyBoard (upd (qpeEnv k d) "j" j) qpeBody (bootState c) = some (bootState (c + d)) := by
-  have henv : upd (qpeEnv k d) "j" j "d" = d := by simp [upd, qpeEnv]
+    exec tinyBoard (Symbolic.Env.update (qpeEnv k d) "j" j) qpeBody (bootState c) = some (bootState (c + d)) := by
+  have henv : Symbolic.Env.update (qpeEnv k d) "j" j "d" = d := by simp [Symbolic.Env.update, qpeEnv]
   have hdec : decide (0 < d) = true := decide_eq_true hd
   simp [exec, qpeBody, evalStmt, QECStmt.merge, LTarget.patches, evalRegion, evalCell,
         corridorE, nexpr_eval, henv, hd,
@@ -152,7 +152,7 @@ theorem qpe_closed_form (k d : Nat) (hd : 0 < d) :
   have hkv : qpeEnv k d "k" = k := by simp [qpeEnv]
   rw [qpeProg, exec]
   simp only [nexpr_eval, hkv, Nat.sub_zero]
-  rw [iterate_const (fun i t => exec tinyBoard (upd (qpeEnv k d) "j" i) qpeBody t) d
+  rw [iterate_const (fun i t => exec tinyBoard (Symbolic.Env.update (qpeEnv k d) "j" i) qpeBody t) d
         (fun i c => qpeBody_exec k d c hd i) k 0 0]
   simp
 

@@ -134,11 +134,11 @@ theorem slots_pairwise_disjoint (RF : RegFile) (env : String → Nat) (k : Nat) 
 
 /-- ...and slot `i` as the prologue writes it IS the `i`-th region of that file. -/
 theorem slot_matches_regFile (RF : RegFile) (env : String → Nat) (i : Nat) :
-    evalRegion (upd env regVar i) (Wellformed.slotE RF.row RF.width (.var regVar))
-      = rowCells ((RF.row).eval (upd env regVar i)) (i * (RF.width).eval (upd env regVar i))
-          ((RF.width).eval (upd env regVar i)) := by
+    evalRegion (Symbolic.Env.update env regVar i) (Wellformed.slotE RF.row RF.width (.var regVar))
+      = rowCells ((RF.row).eval (Symbolic.Env.update env regVar i)) (i * (RF.width).eval (Symbolic.Env.update env regVar i))
+          ((RF.width).eval (Symbolic.Env.update env regVar i)) := by
   rw [Wellformed.evalRegion_slotE]
-  simp [nexpr_eval, upd]
+  simp [nexpr_eval, Symbolic.Env.update]
 
 /-- **THE FILE'S AREA READS BOTH PARAMETERS** — `k` slots of `w` tiles is `k·w` tiles, so the board
 figure is not secretly constant. -/

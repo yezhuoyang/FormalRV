@@ -220,7 +220,7 @@ Two things refute it:
 2. **All three are already expressible**, using only arithmetic `IdxExpr.eval` has had since it was
    written:
    * **`call`** — nested one-trip `forRange`s. `sumOver s 1 f = f s` (`sumOver_zero` is `rfl` at
-     `Resource.lean:281`), so `C.val env (.forRange p a (a+1) b) = C.val (upd env p (a.eval env)) b`.
+     `Resource.lean:281`), so `C.val env (.forRange p a (a+1) b) = C.val (Env.update env p (a.eval env)) b`.
      **The cost of a call IS the cost of the body with the formals bound** — no inliner, no fuel, no
      `substE`, and nothing that can silently return `[]`. Arguments are snapshotted in an outer
      layer of `#`-binders so capture is *structurally* impossible, not merely commented against.

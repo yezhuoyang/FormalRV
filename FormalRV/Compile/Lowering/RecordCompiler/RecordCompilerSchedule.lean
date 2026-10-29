@@ -16,7 +16,7 @@ open GuardedPreparationCursor (Cursor)
 open RecordCompilerCertificate (Receipt)
 open RecordContextLoopReentry (entry entry_twice)
 open ScopedSparseReplay (Invariant)
-open ScopedLoopBodyReentry (effects)
+open EffectInference (effects)
 open ScopedResourceWindows (bases position)
 open RecursiveRecordSummary (Tracks)
 

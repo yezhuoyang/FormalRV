@@ -19,7 +19,7 @@ def bodyReceipt : ScopedRecursiveLowering.Lowered cfg 1 0 before source
     (ScopedRecursiveLowering.basic 0 compiled.1) := .basic (.sequence compiled.2)
 
 def current (env : Environment) (iteration : Nat) :=
-  ScopedLoopIterations.environment env "j" 0 iteration
+  LoopBinderContext.environment env "j" 0 iteration
 
 def actualLoop : FormalRV.QParamQEC.Syntax.Prog :=
   match MultipleWriterRecordsFixture.target.body with
@@ -38,12 +38,12 @@ def actualBody : FormalRV.QParamQEC.Syntax.Prog :=
 
 noncomputable def actual_body_decoding (env : Environment)
     (gadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets 2 fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets 2 fuel (CheckedExecution.targetContext env)
       actualBody.spine (bodyReceipt.tree offset 0 env) := by
   apply TargetComposition.Derivation.primitive (.conditional _ _) ?_ .nil
   simp only [GuardedTargetExecution.atomic, TargetExecution.expand,
     TranslationValidation.readPrefix, TargetExecution.Context.selector,
-    RelocatedSurgerySyntax.context, ZeroFrame.band, TargetExecution.Context.target,
+    CheckedExecution.targetContext, ZeroFrame.band, TargetExecution.Context.target,
     ZeroFrame.target, ScopedFamilyConditional.Result.action, ScopedRecordOrigins.movePair,
     Except.bind, Bind.bind, Except.pure, Pure.pure]
   congr 1
@@ -57,7 +57,7 @@ noncomputable def actual_body_decoding (env : Environment)
 
 noncomputable def actual_loop_decoding (env : Environment)
     (gadgets : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets 3 fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets 3 fuel (CheckedExecution.targetContext env)
       [actualLoop] (ScopedLoopSyntax.tree bodyReceipt env offset 0 "j" (.lit 0) (.var "n")) := by
   apply TargetComposition.Derivation.range
     (fun i ↦ bodyReceipt.tree offset 0 (current env i))
@@ -70,7 +70,7 @@ theorem bases_stable (env : Environment) (iteration : Nat) :
       (ScopedResourceWindows.position before) =
         ScopedResourceWindows.bases env offset (ScopedResourceWindows.position before) := by
   simp [ScopedResourceWindows.bases, ScopedResourceWindows.position, before,
-    ScopedFamilyConsumers.entry, current, ScopedLoopIterations.environment,
+    ScopedFamilyConsumers.entry, current, LoopBinderContext.environment,
     EnvironmentTransport.bind, Environment.eval, nexpr_eval, offset,
     ScopedRecursiveContext.entry, List.lookup]
 
@@ -89,7 +89,7 @@ theorem names_current (env : Environment) (fresh : ChoiceSpine.Fresh env) (itera
     simp [ChoiceSpine.noName] at size
     change 4 + serial.repr.length = 1 at size
     omega
-  simpa [current, ScopedLoopIterations.environment, EnvironmentTransport.bind, List.lookup,
+  simpa [current, LoopBinderContext.environment, EnvironmentTransport.bind, List.lookup,
     beq_eq_false_iff_ne.mpr yes, beq_eq_false_iff_ne.mpr no] using fresh serial
 
 theorem consumer_free : RecordFamilyBinderContext.familyFree "j" actualFamily = true := by
@@ -146,7 +146,7 @@ theorem consumer_loop (env : Environment) (inputs : List GuardedPreparationCurso
   have conditions (i : Nat) (inside : i < env.eval (.var "n")) :
       bodyReceipt.Conditions (current env i) offset 0
         MultipleWriterRecordsFixture.target.mergedDecls := by
-    simpa only [current, ScopedLoopIterations.environment, Nat.zero_add] using
+    simpa only [current, LoopBinderContext.environment, Nat.zero_add] using
       ScopedFamilyConsumers.iteration_scope env i inside
   have ordered (i : Nat) : ReservationTraversal.Ordered
       (ScopedResourceWindows.bases (current env i) offset (ScopedResourceWindows.position before))

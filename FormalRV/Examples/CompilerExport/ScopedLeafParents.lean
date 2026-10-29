@@ -80,7 +80,7 @@ theorem checked (i : Nat) :
   exact RelocatedProgram.checked i
 
 def decoding (env : Environment) (gadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets 2 fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets 2 fuel (CheckedExecution.targetContext env)
       (measured.instructions.map (ProgramRelocation.program RelocatedProgram.offsets 0))
       (.seq (.atom (.measurement env (RelocatedSurgerySyntax.decoded RelocatedProgram.placed)))
         .skip) := measured.decoding RelocatedProgram.offsets 0 env gadgets fuel
@@ -108,7 +108,7 @@ theorem whole_allocated (env : Environment) :
   simp [OriginAllocationLedger.reserve]
 
 def whole_decoding (env : Environment) (gadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets 3 fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets 3 fuel (CheckedExecution.targetContext env)
       (whole.1.instructions.map (ProgramRelocation.program RelocatedProgram.offsets 0))
       (.seq (.atom (.preparation .yState "LogicalAncilla"
         (env.eval ScopedLoweringParents.offset, env.eval ScopedLoweringParents.offset + 1)))
@@ -119,7 +119,7 @@ def whole_decoding (env : Environment) (gadgets : List Gadget) (fuel : Nat) :
   · simp [LocalLowering.preparationBand, LocalLowering.delivery, ScopedRecursiveContext.entry,
       ScopedAllocationContext.State.enter, ProgramRelocation.statement, ProgramRelocation.band,
       RelocatedProgram.offsets, GuardedTargetExecution.atomic, TargetExecution.expand,
-      TranslationValidation.readPrefix, RelocatedSurgerySyntax.context,
+      TranslationValidation.readPrefix, CheckedExecution.targetContext,
       ValidationTraversal.offsetBand,
       Band.at, PreparationExecution.arity, Environment.eval, nexpr_eval, Except.bind, Bind.bind,
       Except.pure, Pure.pure]

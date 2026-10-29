@@ -7,8 +7,6 @@ import FormalRV.Compile.Passes.Layout.LayoutCallS
 /-!
 # Translation validation through S6 and S7, over a family table
 
-The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutSplitValidate.lean`: the same lemmas over a family table.
-
 `validateProgramSplit` is `validateProgram` with L5 run as its two stages, over the layout `L`, `sel`, `μ`,
 the families `fams` and one protocol per target (`π : ProtocolM`); `compile_sound_program_split` concludes what
 `compile_sound_program` concludes.  The program-level theorems take the point check (`InFamilies`) and the

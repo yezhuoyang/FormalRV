@@ -21,10 +21,10 @@ noncomputable def loop_decoding (d : Lowered cfg depth serial before source outp
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) (name : String) (bound : IdxExpr)
     (inside : ∀ env, TargetComposition.Derivation gadgets d.budget fuel
-      (RelocatedSurgerySyntax.context env)
+      (CheckedExecution.targetContext env)
       (output.instructions.map (ProgramRelocation.program offset above))
       (d.tree offset above env)) :
-    TargetComposition.Derivation gadgets (d.budget + 2) fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets (d.budget + 2) fuel (CheckedExecution.targetContext env)
       (ScopedChoiceSyntax.loop
         (output.instructions.map (ProgramRelocation.program offset above)) name bound).spine
       (loopTree env name (env.eval bound) (d.tree offset above)) := by
@@ -33,14 +33,14 @@ noncomputable def loop_decoding (d : Lowered cfg depth serial before source outp
   · intro i member
     have receipt := inside (EnvironmentTransport.bind env name i)
     rw [ScopedControlLowering.pack_spine, ScopedControlLowering.normalized receipt]
-    simpa only [RelocatedSurgerySyntax.context, EnvironmentTransport.bind, Environment.eval,
+    simpa only [CheckedExecution.targetContext, EnvironmentTransport.bind, Environment.eval,
       nexpr_eval, Nat.zero_add] using TargetContinuation.budget receipt 1
   · exact .nil
 
 noncomputable def Lowered.decoding (d : Lowered cfg depth serial before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation gadgets d.budget fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation gadgets d.budget fuel (CheckedExecution.targetContext env)
       (output.instructions.map (ProgramRelocation.program offset above))
       (d.tree offset above env) :=
   by
@@ -54,7 +54,7 @@ noncomputable def Lowered.decoding (d : Lowered cfg depth serial before source o
           ProgramRelocation.program]
         apply TargetComposition.Derivation.guard
         · simp [ProgramRelocation.selector, ProgramRelocation.Offsets.classical,
-            ScopedRecordOrigins.movePair, RelocatedSurgerySyntax.context,
+            ScopedRecordOrigins.movePair, CheckedExecution.targetContext,
             TargetExecution.Context.selector, ZeroFrame.band, Except.pure, Pure.pure,
             Except.bind, Bind.bind]
         · rw [ScopedControlLowering.pack_move, ScopedControlLowering.pack_spine,
@@ -74,7 +74,7 @@ noncomputable def Lowered.decoding (d : Lowered cfg depth serial before source o
 theorem Lowered.expands (d : Lowered cfg depth serial before source output)
     (offset : ProgramRelocation.Offsets) (above : Nat) (env : Environment)
     (gadgets : List Gadget) (budget fuel : Nat) (enough : d.budget ≤ budget) :
-    GuardedTargetExecution.expand gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets budget fuel (CheckedExecution.targetContext env)
       (output.instructions.map (ProgramRelocation.program offset above)) =
         .ok (d.tree offset above env) :=
   TargetFuel.expand_le gadgets _ _ enough (Nat.zero_le fuel)

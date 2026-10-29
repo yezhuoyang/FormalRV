@@ -1,15 +1,21 @@
 import FormalRV.Compile.Passes.FrontPasses
 import FormalRV.Compile.Passes.Layout.LayoutCall
 import FormalRV.Compile.Passes.Layout.LayoutDerive
+import FormalRV.Compile.Passes.SingleFamily.SingleFamilyFull
 
 /-!
 # `.qppm` → `.qec`, end to end
 
-`compile_sound` composes the three proved passes:
+`compile_sound` is the one-family instance of the family-table theorem `LayoutM.compile_soundMP`,
+which composes the three proved passes:
 
 * L3 desugar (`Desugar.eval_sound`);
-* L4 select (`Select.sound`), composed with L3 in `Select.front_sound`;
-* L5 layout (`Layout.run_sound`, calls included).
+* L4 select (`Select.soundL`), composed with L3 and the optional passes in `Select.front_soundPL`;
+* L5 layout (`LayoutM.run_sound`, calls included).
+
+The one-family table is `fams = [fam]`, `N = Select.singlePoint fam k dc`, `ProtocolM.single π` and
+`ck = fun _ ↦ nchecks`; the transfer lemmas are in `SingleFamily/SingleFamily.lean` and
+`SingleFamily/SingleFamilyFull.lean`.
 
 The QEC program `q` runs under the per-statement QEC semantics with the declared code's model
 on an encoded state `V R V† ⊗ |0⟩`, where `R` is a state of the extended logical register: the
@@ -58,7 +64,8 @@ open FormalRV.Compile.AddressedPauliMatrix (Density)
 variable {width : Nat} {M : Model (Fin (2 ^ width))} {fam : String} {dc lw k : Nat}
   {π : Protocol} {nchecks : Nat} {sums : String → Option GSum} {rd : String → List String}
 
-/-- **The compiled `.qec` program implements the source `.qppm` program** (fragment). -/
+/-- **The compiled `.qec` program implements the source `.qppm` program** (fragment): the family-table
+theorem at the one-family table. -/
 theorem compile_sound (hM : M.Laws) (E : Encoding M fam dc lw k) (hfam : fam ≠ "LogicalAncilla")
     (hchecks : ∀ b, (M.checks b).length = nchecks) (hR : 0 < π.rounds) (hk : 0 < k)
     {gs : PPMGadgetEnv} {vgs : List VGadget}
@@ -83,13 +90,27 @@ theorem compile_sound (hM : M.Laws) (E : Encoding M fam dc lw k) (hfam : fam ≠
       run M qgs fuel (qenv { env := env, aenv := aenv, base := 0 }) q
           ⟨encoded E R, r, y, .idle, src⟩ = .ok T ∧
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
-  have hfront := front_sound (dataCapacity := dc) (logicalWidth := lw) fam k π.eligible hg fuel p v hv
-    hfresh hfree env aenv
-  obtain ⟨S, T, hS, hT, hsim⟩ := run_sound hM hchecks hR hk E hlaid hclosed hRg hlays
-    { env := env, aenv := aenv, base := 0 } (qenv { env := env, aenv := aenv, base := 0 })
-    (agrees_qenv _ hfam) (fun _ _ _ ↦ rfl) rfl hbind hok hq hC _ ⟨encoded E R, r, y, .idle, src⟩
-    (rel_start E _ rfl cur mir R src r y)
-  exact ⟨S, T, (hfront _ S).mp hS, hT, hsim⟩
+  have hg' : List.Forall₂ (fun g vg ↦ frontGadgetPL (singleLayout fam k dc) (fun _ _ ↦ some fam)
+      (singleModes fam) π.eligible g = some vg ∧ freshPlacements g.body = true ∧
+        reservedFree g.body = true) gs vgs := by
+    refine List.Forall₂.imp (fun g vg hh ↦ ?_) hg
+    rwa [LayoutM.frontGadgetPL_single]
+  have hv' : frontBodyPL (singleLayout fam k dc) (fun _ _ ↦ some fam) (singleModes fam)
+      π.eligible p = some v := by rw [LayoutM.frontBodyPL_single]; exact hv
+  have hfan : QecSemantics.FanOK M (LayoutM.wireOf (singlePoint fam k dc) dc lw k)
+      (QecSemantics.FCallOK M (LayoutM.wireOf (singlePoint fam k dc) dc lw k) qgs fuel)
+      (qenv { env := env, aenv := aenv, base := 0 }) q :=
+    LayoutM.lays_single_fanOK hlays M _ _ (LayoutM.fcallOK_single hlaid M _ fuel) _
+  obtain ⟨S, T, h1, h2, h3⟩ := LayoutM.compile_soundMP (fams := [fam]) (ck := fun _ ↦ nchecks)
+    (πm := LayoutM.ProtocolM.single π) (L := singleLayout fam k dc) (sel := fun _ _ ↦ some fam)
+    (μ := singleModes fam) (N := singlePoint fam k dc) hM (LayoutM.Encoding.ofSingle E)
+    (fun F hF ↦ by rw [List.mem_singleton.mp hF]; exact hfam) hchecks hR hk hg'
+    (LayoutM.gadgetsLaid_single hlaid) hclosed hRg fuel p v q hv' hfresh hfree cur
+    (LayoutM.lays_of_single hlays) hbind env aenv
+    (inFam_single_global fam k dc _ fuel _ [] _ _)
+    (LayoutM.leavesOK_singleF (LayoutM.callOKs_single hlaid fuel) v _ (LayoutM.lays_inFamF hlays)
+      hok) hq hfan hC R src r y
+  exact ⟨S, T, h1, h2, LayoutM.sim_single E h3⟩
 
 theorem run_conv {d : Type*} [Fintype d] [DecidableEq d] (M : Model d)
     (qgs : List FormalRV.QParamQEC.Syntax.Gadget) (fuel : Nat) (env : Env)

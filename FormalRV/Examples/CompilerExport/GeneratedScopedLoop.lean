@@ -89,7 +89,7 @@ theorem scope_current (env : Environment) (i : Nat) (inside : i < env.eval (.var
   change (current env i).eval (.lit 0) ≤ (current env i).eval (.var "i") ∧
     (current env i).eval (.var "i") < (current env i).eval (.var "n")
   rw [current_index]
-  exact ⟨Nat.zero_le _, by simpa [current, ScopedLoopIterations.environment,
+  exact ⟨Nat.zero_le _, by simpa [current, LoopBinderContext.environment,
     EnvironmentTransport.bind, Environment.eval, nexpr_eval] using inside⟩
 
 theorem replay (env : Environment) (inputs : List Cursor) (nonempty : inputs ≠ [])
@@ -170,7 +170,7 @@ theorem three_trips : check 3 = true := by decide +kernel
 
 theorem emitted (env : Environment) (gadgets) (budget fuel : Nat)
     (enough : compiled.lowered.budget + 2 ≤ budget) :
-    GuardedTargetExecution.expand gadgets budget fuel (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.expand gadgets budget fuel (CheckedExecution.targetContext env)
       [compiled.program] = .ok (compiled.tree env) :=
   TargetFuel.expand_le gadgets _ _ enough (Nat.zero_le fuel)
     (compiled.decoding env gadgets 0).expands

@@ -43,8 +43,9 @@ code/operand/delivery conditions. Computational validators can discharge specifi
 conditions for a particular source and target. A theorem about a Lean function
 is not automatically a theorem about every run of the OCaml executable.
 
-The multi-family layout path is proved (`compile_soundM_multi`, `compile_sound_certifiedM`); several
-optional passes still use the R1 fallback. Ideal code/surgery semantics omit noise and do
+The multi-family layout path is proved (`compile_soundM_multi`, `compile_sound_certifiedM`); the
+single-family `compile_sound`, on which `compile_sound_certified` rests, is its instance at one family.
+Several optional passes still use the R1 fallback. Ideal code/surgery semantics omit noise and do
 not prove fault-tolerant distance. The system side has separate physical
 resource/protocol certificates; native VM admission is independent executable
 evidence. See [current pass coverage](Passes/README.md) before choosing an endpoint.

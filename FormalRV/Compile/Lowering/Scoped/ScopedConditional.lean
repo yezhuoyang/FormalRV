@@ -67,11 +67,11 @@ def Result.action (result : Result cfg ports records site source) (env : Environ
     TargetExecution.Action := .conditional (result.pair.1.at env) (groundTarget env result.target)
 
 theorem Result.atomic (result : Result cfg ports records site source) (env : Environment) :
-    GuardedTargetExecution.atomic (RelocatedSurgerySyntax.context env)
+    GuardedTargetExecution.atomic (CheckedExecution.targetContext env)
       [.stmt result.instruction] = .ok (.atom (result.action env)) := by
   simp only [GuardedTargetExecution.atomic, TargetExecution.expand, Result.instruction,
     TranslationValidation.readPrefix, TargetExecution.Context.selector,
-    RelocatedSurgerySyntax.context, ZeroFrame.band, TargetExecution.Context.target,
+    CheckedExecution.targetContext, ZeroFrame.band, TargetExecution.Context.target,
     ZeroFrame.target, Result.action]
   rfl
 
@@ -79,8 +79,8 @@ def Result.decoding (result : Result cfg ports records site source) (env : Envir
     (gadgets : List Gadget) (fuel budget : Nat) (rest : List Prog)
     (tail : GuardedTargetExecution.Action)
     (continuation : TargetComposition.Derivation gadgets budget fuel
-      (RelocatedSurgerySyntax.context env) rest tail) :
-    TargetComposition.Derivation gadgets (budget + 1) fuel (RelocatedSurgerySyntax.context env)
+      (CheckedExecution.targetContext env) rest tail) :
+    TargetComposition.Derivation gadgets (budget + 1) fuel (CheckedExecution.targetContext env)
       (.stmt result.instruction :: rest) (.seq (.atom (result.action env)) tail) :=
   .primitive (.conditional _ _) (result.atomic env) continuation
 

@@ -201,16 +201,16 @@ theorem iterate_preserves_flags (M : Device) (env : String → Nat) (v : String)
     (hbody : ∀ (e : String → Nat) (s t : Kern),
       flagsOf s = σ → exec M e body s = some t → flagsOf t = σ) :
     ∀ (n start : Nat) (s t : Kern), flagsOf s = σ →
-      iterate (fun i x => exec M (upd env v i) body x) start n s = some t → flagsOf t = σ
+      iterate (fun i x => exec M (Symbolic.Env.update env v i) body x) start n s = some t → flagsOf t = σ
   | 0, _, s, t, hs, h => by rw [iterate] at h; cases h; exact hs
   | n + 1, start, s, t, hs, h => by
       rw [iterate] at h
-      cases hb : exec M (upd env v start) body s with
+      cases hb : exec M (Symbolic.Env.update env v start) body s with
       | none => rw [hb] at h; simp at h
       | some u =>
           rw [hb] at h
           exact iterate_preserves_flags M env v body σ hbody n (start + 1) u t
-            (hbody (upd env v start) s u hs hb) h
+            (hbody (Symbolic.Env.update env v start) s u hs hb) h
 
 /-- **THE SCAN IS SOUND.**  If the static check accepts `p` from `σ` and predicts `τ`, then any
 execution of `p` from a state with flags `σ` ends with flags `τ`.  Proved for every program — loops

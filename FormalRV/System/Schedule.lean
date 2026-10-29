@@ -113,7 +113,7 @@ def evalOp (env : String → Nat) (s : SchedOp) : Occ :=
 
 /-- A parametric loop body, grounded at trip `i` and shifted by the trip's offset. -/
 def tripTrace (env : String → Nat) (v : String) (body : List SchedOp) (i Δ : Nat) : Trace :=
-  shift (i * Δ) (body.map (fun s => evalOp (upd env v i) s))
+  shift (i * Δ) (body.map (fun s => evalOp (Symbolic.Env.update env v i) s))
 
 /-! ## §3. The compiler's two obligations, and the lifting. -/
 

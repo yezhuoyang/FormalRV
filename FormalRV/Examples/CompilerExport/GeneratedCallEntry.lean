@@ -101,7 +101,7 @@ theorem generated_history (n fuel : Nat) :
       (∀ c ∈ certificate.after, RecursiveRecordSummary.Tracks (compiled n).environment
         (compiled n).output.after.records c.records) ∧
       ∀ gs targetFuel, GuardedTargetExecution.expand gs (compiled n).body.budget targetFuel
-        (RelocatedSurgerySyntax.context (compiled n).environment)
+        (CheckedExecution.targetContext (compiled n).environment)
         (compiled n).output.instructions = .ok ((compiled n).body.tree (compiled n).environment) :=
   (compiled n).certifies (context n) [before n] (by simp)
     (fun c member ↦ List.mem_singleton.mp member ▸ prefix_valid n)

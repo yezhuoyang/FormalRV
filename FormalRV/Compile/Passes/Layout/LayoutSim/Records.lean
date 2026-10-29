@@ -75,7 +75,7 @@ theorem envAgreeOn_bind {xs : List String} (env : Env) {x : String} (hx : x ∉ 
     EnvAgreeOn xs env (env.bind x n) := by
   refine ⟨rfl, rfl, fun y hy ↦ ?_, rfl⟩
   have hne : x ≠ y := by rintro rfl; exact hx hy
-  rw [Env.bind_scope, Select.get_cons, if_neg hne]
+  rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_neg hne]
 
 /-- Substitution evaluates as the scope that binds each substituted name to its value. -/
 theorem eval_subst (σ : List (String × IdxExpr)) (ρ ρ₁ : FormalRV.Shor.Program.GateLang.VarEnv)
@@ -118,7 +118,7 @@ theorem Env.eval_subst1 (env : Env) (x : String) (a e : IdxExpr) :
     env.eval (e.subst [(x, a)]) = (env.bind x (env.eval a)).eval e := by
   simp only [Env.eval, Env.bind_scope]
   refine eval_subst _ _ _ _ e (fun y _ ↦ ?_)
-  rw [Select.get_cons]
+  rw [Symbolic.ScalarEnv.get_cons]
   by_cases h : x = y
   · subst h; simp
   · have hb : (x == y) = false := by simpa using h
@@ -131,7 +131,7 @@ theorem Env.recAt_subst1 (env : Env) (x : String) (a e : IdxExpr) :
 theorem Env.eval_bind_self (env : Env) (x : String) (n : Nat) :
     (env.bind x n).eval (.var x) = n := by
   show ScalarEnv.get ((env.bind x n).vars ++ (env.bind x n).globals) x = n
-  rw [Env.bind_scope, Select.get_cons, if_pos rfl]
+  rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_pos rfl]
 
 theorem Env.eval_bind_bind (env : Env) (x : String) (a b : Nat) (e : IdxExpr) :
     ((env.bind x a).bind x b).eval e = (env.bind x b).eval e := by
@@ -139,7 +139,7 @@ theorem Env.eval_bind_bind (env : Env) (x : String) (a b : Nat) (e : IdxExpr) :
     refine ⟨rfl, rfl, fun y _ ↦ ?_, rfl⟩
     show ScalarEnv.get ((x, b) :: (x, a) :: (env.vars ++ env.globals)) y =
       ScalarEnv.get ((x, b) :: (env.vars ++ env.globals)) y
-    rw [Select.get_cons, Select.get_cons, Select.get_cons]
+    rw [Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons]
     by_cases hxy : x = y <;> simp [hxy]
   exact h.eval (fun y hy ↦ hy)
 
@@ -148,7 +148,7 @@ theorem EnvAgreeOn.bind {xs ys : List String} {env env' : Env} (h : EnvAgreeOn x
     (x : String) (n : Nat) (hy : ∀ y ∈ ys, y ≠ x → y ∈ xs) :
     EnvAgreeOn ys (env.bind x n) (env'.bind x n) := by
   refine ⟨h.arrays, h.frame, fun y hy' ↦ ?_, h.lfam⟩
-  rw [Env.bind_scope, Env.bind_scope, Select.get_cons, Select.get_cons]
+  rw [Env.bind_scope, Env.bind_scope, Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons]
   by_cases hyx : x = y
   · simp [hyx]
   · rw [if_neg hyx, if_neg hyx]; exact h.scalars y (hy y hy' (fun h' ↦ hyx h'.symm))
@@ -187,7 +187,7 @@ theorem agrees_bind_reserved {vctx : VContext} {env : Env} (h : Agrees fam vctx 
     (hx : reserved x = true) (n : Nat) : Agrees fam vctx (env.bind x n) := by
   refine ⟨h.arrays, h.family, h.lfam, fun y hy ↦ ?_⟩
   have hne : x ≠ y := by rintro rfl; simp [hx] at hy
-  rw [Env.bind_scope, Select.get_cons, if_neg hne]
+  rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_neg hne]
   exact h.scalars y hy
 
 /-- Binding a source name to the same value on both sides keeps the agreement. -/
@@ -198,7 +198,7 @@ theorem agrees_bind_source {vctx : VContext} {env : Env} (h : Agrees fam vctx en
   have hs := h.scalars y hy
   simp only [VContext.scope] at hs ⊢
   rw [Env.bind_scope]
-  simp only [Select.get_cons] at hs ⊢
+  simp only [Symbolic.ScalarEnv.get_cons] at hs ⊢
   by_cases h1 : v = y
   · subst h1
     have h2 : rvDatabase ≠ v := fun h ↦ hvd h.symm
@@ -263,20 +263,6 @@ structure Encoding (M : Model (Fin (2 ^ width))) (fam : String) (dc lw k : Nat) 
       ∃ hb : ancWire dc k b 0 < lw,
         (∀ x y, ch (x + y) = ch x + ch y) ∧ ∀ R, ch (encodeDensity V R) =
           encodeDensity V (prepW lw (fun _ : Fin 1 ↦ ⟨ancWire dc k b 0, hb⟩) WireView.plusKet R)
-
-/-- A reserved-free data target grounds alike in agreeing environments. -/
-theorem Agrees.target {vctx : VContext} {env : Env} (h : Agrees fam vctx env) {target : LTarget}
-    (hfree : targetFree target = true) (hfam : ∀ f ∈ target, f.lfam = fam) :
-    env.target target = vtarget vctx target := by
-  simp only [Env.target, vtarget]
-  apply List.map_congr_left
-  intro f hf
-  have hff := List.all_eq_true.mp hfree f hf
-  simp only [Bool.and_eq_true] at hff
-  have hne : ¬ f.lfam = env.logicalFamily := by rw [hfam f hf]; exact h.family
-  simp only [Env.ground, vground, if_neg hne, Nat.zero_add, h.eval hff.1, h.eval hff.2]
-
-/-! ## §3. Record bindings -/
 
 /-- The slots a barrier on `w` hides: every value its index takes, at any point.  A literal
 index hides that slot; `*` hides the whole register. -/

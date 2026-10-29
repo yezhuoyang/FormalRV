@@ -101,7 +101,7 @@ theorem Result.certifies
         r.output.after.records c.records) ∧
       ∀ targetGadgets targetFuel,
         GuardedTargetExecution.expand targetGadgets r.body.budget targetFuel
-          (RelocatedSurgerySyntax.context r.environment) r.output.instructions =
+          (CheckedExecution.targetContext r.environment) r.output.instructions =
             .ok (r.body.tree r.environment) := by
   obtain ⟨after, replay, _, _, extensions, _⟩ := r.histories ctx inputs nonempty valid floors
     fresh data positive rounds names fuel

@@ -14,13 +14,20 @@ let () =
       let cases=["surface",1;"surface",3;"surface",5;"steane",3;
         "lp2",2;"fivequbit",3] in
       let declarations=List.mapi (fun i (name,d) ->
-        let label=Printf.sprintf "registry_%d" i in
+        let label=Printf.sprintf "registry_%d_checked" i in
         Printf.sprintf
-          "def %s : FormalRV.QParamQEC.Syntax.CodeBlock := %s\n\ntheorem %s_checked : FormalRV.Compile.CodeSelection.registry %S %d = some %s := by\n  decide +kernel\n\n#verify_clean %s_checked\n"
-          label (Lean_export.render (Lean_export.code_block (Code.of_name name d)))
-          label name d label label) cases in
+          "theorem %s : FormalRV.Compile.CodeSelection.registry %S %d = some\n    (%s : FormalRV.QParamQEC.Syntax.CodeBlock) := by\n  decide +kernel\n\n#verify_clean %s\n"
+          label name d (Lean_export.render (Lean_export.code_block (Code.of_name name d)))
+          label) cases in
+      let header =
+        "/-!\n# Code registry entries checked against the compiler's code selection\n\n\
+         This module pins the code registry: `registry_0_checked` to `registry_5_checked` prove in the kernel\n\
+         that the compiler's `CodeSelection.registry` returns, for one code name and distance each (Surface\n\
+         at distances 1, 3 and 5, Steane, LP2 and FiveQubit), the `CodeBlock` the OCaml compiler prints for\n\
+         them (`Code.of_name`). The file is exported by `compiler/test/code_selection.ml`.\n-/\n\n" in
       Artifact_io.write_file output
-        ("import FormalRV.Compile.Code.CodeSelection\n\nset_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\nnamespace FormalRV.CodeRegistryAudit\n\n" ^
+        ("import FormalRV.Compile.Code.CodeSelection\n\n" ^ header ^
+         "set_option maxRecDepth 100000\nset_option maxHeartbeats 8000000\nnamespace FormalRV.CodeRegistryAudit\n\n" ^
          String.concat "\n" declarations ^ "\nend FormalRV.CodeRegistryAudit\n")
   | [_; "--capture-before"; output] ->
       let result = Rules1.compile (Code.rotated_surface 1) source in

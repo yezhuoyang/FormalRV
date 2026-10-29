@@ -40,14 +40,14 @@ def generate (targets : List Gadget) (name : String) (params : List String)
 theorem Certificate.resolves (c : Certificate targets name params code family)
     (env : Environment) (declared : env.dataFamily = family) (args : List IdxExpr)
     (bases : CallConvention.Bases) (arity : params.length = args.length) :
-    TargetExecution.called targets (RelocatedSurgerySyntax.context env) name
+    TargetExecution.called targets (CheckedExecution.targetContext env) name
       (CallConvention.actuals args bases family "LogicalAncilla") =
-        .ok (CallConvention.enter (RelocatedSurgerySyntax.context env) params args bases,
+        .ok (CallConvention.enter (CheckedExecution.targetContext env) params args bases,
           c.gadget) := by
-  have resolved := CallConvention.resolved targets (RelocatedSurgerySyntax.context env) name
+  have resolved := CallConvention.resolved targets (CheckedExecution.targetContext env) name
     c.gadget params args bases code c.dataWidth c.logicalWidth c.found
-    (by simpa only [RelocatedSurgerySyntax.context, declared] using c.shape) arity
-  simpa only [RelocatedSurgerySyntax.context, declared] using resolved
+    (by simpa only [CheckedExecution.targetContext, declared] using c.shape) arity
+  simpa only [CheckedExecution.targetContext, declared] using resolved
 
 theorem generate_complete (c : Certificate targets name params code family) :
     (generate targets name params code family).isSome = true := by

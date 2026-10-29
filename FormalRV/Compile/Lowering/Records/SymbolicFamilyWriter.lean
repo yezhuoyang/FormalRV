@@ -111,7 +111,7 @@ theorem Receipt.latest (receipt : Receipt scope family reg index) (env : Environ
   have selected := SymbolicLoopAffine.candidate_sound receipt.identity
     (fun name ↦ (env.vars.lookup name).getD 0) env.arrays
   change receipt.entry.index.eval
-    (IndexScope.bind _ family.binder (env.eval receipt.chosen)) _ = env.eval index at selected
+    (Symbolic.Env.update _ family.binder (env.eval receipt.chosen)) _ = env.eval index at selected
   rw [receipt.band_at env valid, RecordFamilies.writes, RecordLedger.latest_shifted]
   suffices head : RecordLedger.latest reg (env.eval index)
       (LoopRecordSummary.executed (List.range (family.context env).count).reverse family.sites

@@ -12,7 +12,7 @@
    by the next trip.
 
    The rewrite changes no meaning: a readout leaf means the measurement of its port factor
-   (Lean `veval_readoutPass`).  Resolution marks the port consumed, so a later reference to it is
+   (Lean `LayoutM.vevalL_readoutPass`).  Resolution marks the port consumed, so a later reference to it is
    refused, as R1 refuses it (Lean: `Lays.readout` puts a mask on the port). *)
 
 open Lower_ir

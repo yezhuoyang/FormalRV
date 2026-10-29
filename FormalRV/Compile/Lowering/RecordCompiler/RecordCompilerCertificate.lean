@@ -56,7 +56,7 @@ structure Receipt (cfg : LocalLowering.Config) (scope : List SymbolicSelectorRan
         output.after.core.position.bindings.ports inputs after
   decoded (env : Environment) (targetGadgets : List Gadget) (fuel : Nat) :
     Nonempty (TargetComposition.Derivation targetGadgets budget fuel
-      (RelocatedSurgerySyntax.context env) output.instructions (tree env))
+      (CheckedExecution.targetContext env) output.instructions (tree env))
 
 def ofProgram (d : RecordContextProgram.Lowered cfg scope offset above depth gadgets decls serial
     before source output) : Receipt cfg scope offset above depth gadgets decls serial before source
@@ -72,7 +72,7 @@ def ofProgram (d : RecordContextProgram.Lowered cfg scope offset above depth gad
 noncomputable def Receipt.decoding
     (d : Receipt cfg scope offset above depth gadgets decls serial before source output)
     (env : Environment) (targetGadgets : List Gadget) (fuel : Nat) :
-    TargetComposition.Derivation targetGadgets d.budget fuel (RelocatedSurgerySyntax.context env)
+    TargetComposition.Derivation targetGadgets d.budget fuel (CheckedExecution.targetContext env)
       output.instructions (d.tree env) := Classical.choice (d.decoded env targetGadgets fuel)
 
 theorem Receipt.correct_histories_context
@@ -167,7 +167,7 @@ theorem Receipt.certifies_context
         output.after.core.position.bindings.ports inputs certificate.after ∧
       ∀ targetGadgets budget targetFuel, d.budget ≤ budget →
         GuardedTargetExecution.expand targetGadgets budget targetFuel
-          (RelocatedSurgerySyntax.context env) output.instructions = .ok (d.tree env) := by
+          (CheckedExecution.targetContext env) output.instructions = .ok (d.tree env) := by
   obtain ⟨after, replay, validAfter, floorsAfter, trackedAfter, ports⟩ := d.correct_context env ctx
     inputs nonempty valid floors tracked ready fresh data positive rounds held names fuel
   obtain ⟨certificate, accepted, ending⟩ :=

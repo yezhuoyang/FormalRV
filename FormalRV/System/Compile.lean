@@ -224,11 +224,11 @@ def spanCapAll : List (String × IdxExpr) → IdxExpr → IdxExpr
 
 /-- A `vFree` expression cannot tell whether `v` was rebound. -/
 theorem eval_vFree (v : String) (i : Nat) (env : String → Nat) :
-    ∀ t : IdxExpr, vFree v t → t.eval (upd env v i) = t.eval env := by
+    ∀ t : IdxExpr, vFree v t → t.eval (Symbolic.Env.update env v i) = t.eval env := by
   intro t
   induction t with
   | lit n => intro _; rfl
-  | var w => intro h; simp only [nexpr_eval, upd, if_neg h]
+  | var w => intro h; simp only [nexpr_eval, Symbolic.Env.update, if_neg h]
   | add a b iha ihb => intro h; simp only [nexpr_eval, iha h.1, ihb h.2]
   | sub a b iha ihb => intro h; simp only [nexpr_eval, iha h.1, ihb h.2]
   | mul a b iha ihb => intro h; simp only [nexpr_eval, iha h.1, ihb h.2]
@@ -250,15 +250,15 @@ theorem eval_vFree (v : String) (i : Nat) (env : String → Nat) :
 /-- **THE BOUND IS SOUND** — at every trip value the body's span is at most the period. -/
 theorem spanCapCore_sound (v : String) (hi : IdxExpr) (env : String → Nat) (i : Nat)
     (hle : i ≤ hi.eval env) :
-    ∀ t : IdxExpr, powOK v t → t.eval (upd env v i) ≤ (spanCapCore v hi t).eval env := by
+    ∀ t : IdxExpr, powOK v t → t.eval (Symbolic.Env.update env v i) ≤ (spanCapCore v hi t).eval env := by
   intro t
   induction t with
   | lit n => intro _; exact Nat.le_refl _
   | var w =>
       intro _
       by_cases h : w = v
-      · subst h; simpa [spanCapCore, nexpr_eval, upd] using hle
-      · simp only [spanCapCore, nexpr_eval, upd, if_neg h]
+      · subst h; simpa [spanCapCore, nexpr_eval, Symbolic.Env.update] using hle
+      · simp only [spanCapCore, nexpr_eval, Symbolic.Env.update, if_neg h]
         exact Nat.le_refl _
   | add a b iha ihb => intro h; exact Nat.add_le_add (iha h.1) (ihb h.2)
   | sub a b iha _ => intro h; exact Nat.le_trans (Nat.sub_le _ _) (iha h.1)
@@ -330,11 +330,11 @@ theorem spanCapCore_vFree (v : String) (hi : IdxExpr) (hhi : vFree v hi) :
   | recBand lo hi' st _ _ _ => intro hp; exact hp
 
 /-- Rebinding a variable to the value it already has changes nothing. -/
-theorem upd_self (env : String → Nat) (v : String) : upd env v (env v) = env := by
+theorem upd_self (env : String → Nat) (v : String) : Symbolic.Env.update env v (env v) = env := by
   funext w
   by_cases h : w = v
-  · subst h; simp [upd]
-  · simp [upd, h]
+  · subst h; simp [Symbolic.Env.update]
+  · simp [Symbolic.Env.update, h]
 
 /-- `powOK` survives a cap, so caps can be composed. -/
 theorem spanCapCore_powOK (v w : String) (hi : IdxExpr) (hhi : powOK w hi) :
@@ -446,7 +446,7 @@ def srcDraws (env : String → Nat) : QecProgS → Nat
   | .seq a b => srcDraws env a + srcDraws env b
   | .forRange v lo hi body =>
       Resource.sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => srcDraws (upd env v i) body)
+        (fun i => srcDraws (Symbolic.Env.update env v i) body)
 
 /-! ## §2. The compiler. -/
 
@@ -730,14 +730,14 @@ theorem sched_forRange_stmt_trip_fits (d react F : Nat) (env : String → Nat)
     (v : String) (lo hi : IdxExpr) (ctx : List (String × IdxExpr)) (s : QecStmtS)
     (i : Nat) (hilt : i < hi.eval env - lo.eval env) :
     i * ((spanCapAll ((v, hi) :: ctx) (spanE d react F (.stmt s))).eval env)
-        + lastEndAt d (upd env v i) (schedStmt d react F s)
+        + lastEndAt d (Symbolic.Env.update env v i) (schedStmt d react F s)
       ≤ (hi.eval env - lo.eval env)
           * ((spanCapAll ((v, hi) :: ctx) (spanE d react F (.stmt s))).eval env) := by
   have hlit : (spanCapAll ((v, hi) :: ctx) (spanE d react F (.stmt s))).eval env
       = stmtSpan d react F s := by
     simp only [spanE, spanCapAll, spanCapCore, spanCapAll_lit, nexpr_eval]
   rw [hlit]
-  exact trip_fits _ _ _ _ hilt (schedStmt_ops_fit_span d react F (upd env v i) s)
+  exact trip_fits _ _ _ _ hilt (schedStmt_ops_fit_span d react F (Symbolic.Env.update env v i) s)
 
 /-! ## §5c. The compiled body, as a `Trace` — closing the denotation half of the seam.
 
@@ -779,7 +779,7 @@ def toTrace (d : Nat) : SysProg → (String → Nat) → VM.Trace
       -- theorem below true of a program the VM does not run.
       ((List.range (hi.eval env - lo.eval env)).map (fun k =>
         VM.shift ((lo.eval env + k) * per.value.eval env)
-          (toTrace d body (upd env v (lo.eval env + k))))).flatten
+          (toTrace d body (Symbolic.Env.update env v (lo.eval env + k))))).flatten
   -- AN UNRESOLVED CALL CONTRIBUTES NO INTERVALS, WHICH IS AN OWNERSHIP CHECK THAT SEES NOTHING.
   --   `VM.Occ.OK` over a trace containing no interval passes vacuously, so a listing whose work sits
   --   inside gadgets would be waved through here.  `sched` emits no calls, so this arm is
@@ -893,10 +893,10 @@ theorem toTrace_shift (d : Nat) (t : IdxExpr) :
   | forRange v lo hi per body ih =>
       intro env hc
       simp only [shift, toTrace]
-      have hev : ∀ i, t.eval (upd env v i) = t.eval env := fun i => eval_vFree v i env t hc.1
-      have hbody : ∀ i, toTrace d (shift t body) (upd env v i)
-          = VM.shift (t.eval env) (toTrace d body (upd env v i)) := by
-        intro i; rw [ih (upd env v i) hc.2, hev i]
+      have hev : ∀ i, t.eval (Symbolic.Env.update env v i) = t.eval env := fun i => eval_vFree v i env t hc.1
+      have hbody : ∀ i, toTrace d (shift t body) (Symbolic.Env.update env v i)
+          = VM.shift (t.eval env) (toTrace d body (Symbolic.Env.update env v i)) := by
+        intro i; rw [ih (Symbolic.Env.update env v i) hc.2, hev i]
       simp only [hbody]
       -- the two shifts commute, so pulling `t` out of every trip is pulling it out of the flatten
       generalize hi.eval env - lo.eval env = n
@@ -923,11 +923,11 @@ theorem toTrace_shift (d : Nat) (t : IdxExpr) :
 body fitting `P`, all inside `cap` whenever every trip's own end does. -/
 theorem trips_fit (d : Nat) (env : String → Nat) (v : String) (bodyP : SysProg)
     (P base cap : Nat)
-    (hfit : ∀ i, Schedule.bodyFitsPeriod (toTrace d bodyP (upd env v i)) P = true) :
+    (hfit : ∀ i, Schedule.bodyFitsPeriod (toTrace d bodyP (Symbolic.Env.update env v i)) P = true) :
     ∀ n : Nat, (∀ k, k < n → (base + k) * P + P ≤ cap) →
       Schedule.bodyFitsPeriod
         (((List.range n).map (fun k =>
-            VM.shift ((base + k) * P) (toTrace d bodyP (upd env v (base + k))))).flatten) cap
+            VM.shift ((base + k) * P) (toTrace d bodyP (Symbolic.Env.update env v (base + k))))).flatten) cap
         = true := by
   intro n
   induction n with
@@ -939,7 +939,7 @@ theorem trips_fit (d : Nat) (env : String → Nat) (v : String) (bodyP : SysProg
                  fits_append, Bool.and_eq_true]
       refine ⟨ihm (fun k hk => hcap k (by omega)), ?_⟩
       exact fits_mono _ _ _ (hcap m (by omega))
-        (fits_shift (toTrace d bodyP (upd env v (base + m))) ((base + m) * P) P (hfit _))
+        (fits_shift (toTrace d bodyP (Symbolic.Env.update env v (base + m))) ((base + m) * P) P (hfit _))
 
 /-- **THE LOOP CASE: EVERY TRIP OF A COMPILED `forRange` FITS THE LOOP'S OWN EXTENT.**
 
@@ -955,7 +955,7 @@ was shifted INTO it.  Measured on the VM: `for i in 2 ..< 5 every 100cy` has ext
 BEFORE attempting the proof, not by the proof failing. -/
 theorem forRange_trace_fits (d : Nat) (env : String → Nat) (v : String) (lo hi : IdxExpr)
     (per : SysProg.Time) (bodyP : SysProg) (P : Nat) (hP : per.value.eval env = P)
-    (hfit : ∀ i, Schedule.bodyFitsPeriod (toTrace d bodyP (upd env v i)) P = true) :
+    (hfit : ∀ i, Schedule.bodyFitsPeriod (toTrace d bodyP (Symbolic.Env.update env v i)) P = true) :
     Schedule.bodyFitsPeriod
       (toTrace d (.forRange v lo hi per bodyP) env) (hi.eval env * P) = true := by
   simp only [toTrace, hP]
@@ -1041,7 +1041,7 @@ theorem sumOver_congr (f g : Nat → Nat) (h : ∀ i, f i = g i) :
 
 /-- Shifting moves operations in time and creates none.
 
-The induction GENERALISES the environment: a loop body is counted at `upd env v i`, not at `env`,
+The induction GENERALISES the environment: a loop body is counted at `Symbolic.Env.update env v i`, not at `env`,
 so a proof that fixes `env` before the induction cannot close the `forRange` case. -/
 theorem progSyscalls_shift (t : IdxExpr) :
     ∀ (p : SysProg) (env : String → Nat),
@@ -1058,7 +1058,7 @@ theorem progSyscalls_shift (t : IdxExpr) :
   | forRange v lo hi per body ih =>
       intro env
       simp only [shift, SysProg.progSyscalls]
-      exact sumOver_congr _ _ (fun i => ih (upd env v i)) _ _
+      exact sumOver_congr _ _ (fun i => ih (Symbolic.Env.update env v i)) _ _
 
 /-- **ONE STATEMENT DRAWS WHAT IT SAYS IT DRAWS.** -/
 theorem schedStmt_syscalls (env : String → Nat) (d react F : Nat) (s : QecStmtS) :
@@ -1083,7 +1083,7 @@ theorem schedIn_draws (d react F : Nat) :
   | forRange v lo hi body ih =>
       intro ctx env
       simp only [schedIn, SysProg.progSyscalls, srcDraws]
-      exact sumOver_congr _ _ (fun i => ih _ (upd env v i)) _ _
+      exact sumOver_congr _ _ (fun i => ih _ (Symbolic.Env.update env v i)) _ _
 
 theorem sched_draws (d react F : Nat) :
     ∀ (p : QecProgS) (env : String → Nat),
@@ -1113,7 +1113,7 @@ theorem srcDraws_eq (L : FormalRV.QEC.Kernel.Compile.Layout) (dE : IdxExpr) :
   | forRange v lo hi body ih =>
       intro env
       simp only [srcDraws, FormalRV.QEC.Kernel.Compile.compileK, Resource.progMagic]
-      exact sumOver_congr _ _ (fun i => ih (upd env v i)) _ _
+      exact sumOver_congr _ _ (fun i => ih (Symbolic.Env.update env v i)) _ _
 
 /-- **THE SCHEDULE DRAWS EXACTLY WHAT THE COMPILED LATTICE-SURGERY PROGRAM DRAWS.**
 
@@ -1153,7 +1153,7 @@ strength, and not claimed here. -/
 theorem sched_period_dominates (d react F : Nat) (v : String) (lo hi : IdxExpr) (body : QecProgS)
     (env : String → Nat) (i : Nat) (hle : i ≤ hi.eval env)
     (hok : powOK v (spanE d react F body)) :
-    (spanE d react F body).eval (upd env v i)
+    (spanE d react F body).eval (Symbolic.Env.update env v i)
       ≤ (spanCapCore v hi (spanE d react F body)).eval env :=
   spanCapCore_sound v hi env i hle _ hok
 

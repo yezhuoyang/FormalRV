@@ -387,15 +387,15 @@ receipt certifies the non-CSS [[5,1,3]] code, so the theorem is not vacuous. The
 | Pass | Modules | Results |
 |---|---|---|
 | L3 | `Desugar` | Rules ⇔ function (`desugars_iff`); a Boolean checker; `eval_sound` at every call budget, for every leaf algebra reading `meas` as singleton `Z` (both canonical algebras do) |
-| L4 | `Select`, `SelectSound`, `FrontPasses` | Rules ⇔ function (`select_iff`); the VQEC semantics; `sound`: the VQEC semantics equals the source semantics at every call budget; `front_sound` composes L3 and L4 |
+| L4 | `Select`, `SelectSound`, `FrontPasses`, `SelectLayout`, `EndToEndPassesM` | Rules ⇔ function (`select_iff`); the VQEC semantics; `soundL`: the VQEC semantics over a layout equals the source semantics at every call budget; `front_soundPL` composes L3, L4 and the optional passes |
 | target | `QecSemantics`, `QecMixture` | Per-statement semantics; branch mixtures and the congruence lemma |
 | template | `SurgeryTemplate`, `CodeModel` | `surgeryBlock_measures(_code)`: the eight printed statements are exactly the projective logical measurement, with the laws derived from the code's signed stabilizer certificate |
 | ports | `WireView` | Wirings and their view; `lifts_product`, `view_prep`, `reset0_view`, `carrier_channel` |
-| L5 | `LayoutRules`, `LayoutSim`, `LayoutKernels`, `CallScope`, `LayoutSound`, `LayoutCall`, `LayoutPitch` | Rules for sequence, measurement, frame, conditional frame, rotation, guard, parameter branch (symbolic and constant), ascending and descending loops, calls and preparations, with data and port operands; rotations by the intertwining of the logical rotation with the encoder (`simK_rotate`); loop pitches bounded over the binder's range (`extremes_sound`); `lookup` and `plookup` soundness; loops by a trip-indexed invariant (`simKR_runRange`); preparations by rebinding the wiring (`simK_prepare`, `portsOK_prep`); calls by rank (`callsOK_fuel`), with dynamic and static scope reconciled (`called_static`); `layout_sound`, `run_sound`; `ofGPred_bracket` |
+| L5 | `LayoutRules`, `LayoutRulesM`, `LayoutSim`, `LayoutSimM`, `LayoutKernels`, `CallScope`, `CallScopeM`, `LayoutSound`, `LayoutSoundM`, `LayoutCall`, `LayoutCallM`, `LayoutMainM`, `LayoutPitch` | Rules for sequence, measurement, frame, conditional frame, rotation, guard, parameter branch (symbolic and constant), ascending and descending loops, calls and preparations, with data and port operands; rotations by the intertwining of the logical rotation with the encoder (`simK_rotate`); loop pitches bounded over the binder's range (`extremes_sound`); `lookup` and `plookup` soundness; loops by a trip-indexed invariant (`simKR_runRange`); preparations by rebinding the wiring (`simK_prepare`, `portsOK_prep`); calls by rank (`callsOKs_fuel`), with dynamic and static scope reconciled (`called_static`); `lays_simK`, `run_sound`, all over a family table; `ofGPred_bracket` |
 | conversion | `LayoutConv` | `conv_sound`: a program that agrees with the rules' output after canonicalising expressions (R1's Iverson conditionals, R1's folding of literals and guard clamps, then the verified normaliser) and flattening sequences has the same successful runs |
 | L5 function | `LayoutDerive` | `derive` lays out a VQEC program with R1's choices and checks every side condition; `derive_sound`: every result is a derivation |
 | L2 | `Hygiene` | R1's renaming ported (`normalize`); the α-variant check `hygieneOK`; `eval_hygiene`: a checked renaming runs exactly as the original under the dynamically scoped source semantics |
-| all | `EndToEnd`, `Validate`, `Certify`, `EncodingInstance` | `compile_sound`, `compile_sound_conv`, `compile_sound_derive`, `compile_sound_validate` (from the decidable `validateBody`); `compile_sound_program` (from the decidable `validateProgram`, gadgets included); `compile_sound_certified` (source obligations decided by `operandsB`, the printed program's by `qokB`, certified code blocks); non-vacuity at every count of data and logical-ancilla blocks, with delivery (`multiBlock`) |
+| all | `EndToEnd`, `Validate`, `Certify`, `EncodingInstance` | `compile_sound` (the family-table `compile_soundMP` at one family), `compile_sound_conv`, `compile_sound_derive`, `compile_sound_validate` (from the decidable `validateBody`); `compile_sound_program` (from the decidable `validateProgram`, gadgets included); `compile_sound_certified` (source obligations decided by `operandsB`, the printed program's by `qokB`, certified code blocks); non-vacuity at every count of data and logical-ancilla blocks, with delivery (`multiBlock`) |
 
 Three findings the rulebook makes explicit, which R1 leaves implicit:
 
@@ -851,16 +851,16 @@ shares with L5 move into `Lower_layout`.
 3. **Complete the certificates.** `operandsB` decides the operand hypothesis at one parameter
    point; a general proof for single-factor and distinct-block products of a certified code
    would remove the per-point computation. **Done 2026-09-29 in the overlay**
-   (`Passes/CertifyDistinct`). `distinctB` reads only the target, `k` and the block counts:
-   every factor's logical index is below `k` and its block in range, and any two factors are on
-   different physical blocks or the same address, and commute by kind (same kind, or another
-   logical qubit). `codeLogicalB_of_layout`: for any code with `checkCode`, a valid layout of
-   pairwise commuting factors is represented (phases ±1, checks commuting with the selected
-   logicals, the symplectic table, all from `checkCode`); `distinctB_sound` specialises it to
-   `famPlacement`; `qokB_mono` moves the model obligation to the cheaper test; and
-   `compile_sound_certified_distinct(_hygienic)` state the end-to-end theorem with
-   `qokB (distinctB …)`. On the corpus (226 readable files, two parameter points each)
-   `distinctB` accepts every target `codeLogicalB` accepts, except at four points outside the
+   (`Passes/Certify/CertifyDistinctM`, over a family table). `distinctBM` reads only the target,
+   `k` and the block counts: every factor's logical index is below `k` and its block in range,
+   and any two factors are on different physical blocks or the same address, and commute by kind
+   (same kind, or another logical qubit). `codeLogicalB_of_layoutM`: for any table of codes with
+   `checkCode`, a valid layout of pairwise commuting factors is represented (phases ±1, checks
+   commuting with the selected logicals, the symplectic table, all from `checkCode`);
+   `distinctBM_sound` specialises it to the segment placement; `qokB_mono` moves the model
+   obligation to the cheaper test; and `compile_sound_certified_distinctM(_hygienicM)` state the
+   end-to-end theorem with `qokB (distinctBM …)`. On the corpus (226 readable files, two parameter
+   points each) the test accepts every target `codeLogicalB` accepts, except at four points outside the
    programs' `requires`, where the printed operand addresses a block outside the register:
    `codeLogicalB` accepts those only because `ambient` drops wires beyond the register width.
    The per-point loop over the printed body remains; only the Pauli computation is gone.
@@ -941,8 +941,8 @@ stage supplies it, and no stage expands a gadget at a call site.
 | S1 admit | names, scope, reserved names, effects, code selection | QPPM → QPPM✓, the identity or a refusal | `Qppm_admission`; Lean `Closed`, `reservedFree`, binder checks | none needed: the identity on what it accepts | recomputed in `validateProgram` | exists |
 | S2 hygiene | α-rename shadowing formals and loop binders | QPPM✓ → QPPMα | `Hygiene.normalize` (unverified), checker `hygieneOK` | `eval_hygiene` | `validateHygienic` recomputes and checks | exists |
 | S3 desugar | `meas`, `forH`, placed call | QPPMα → Core | `Desugars`, `desugar`, `desugars_iff` | `eval_sound` | recomputed | exists |
-| S4 select | operand map; leaf to protocol request | Core → VQEC | `Selects`, `select`, `select_iff` | `SelectSound.sound` | recomputed | exists |
-| S5 order | rank gadgets over live call edges; admit a self-call only through its recurrence | VQEC → VQEC with ranks | OCaml `Lower_passes.order`, `Recursive_contract`; Lean `summaries`, `checkGadgets`, `recOK` | `checkGadgets_sound`, `recOK_sound`, `callsOK_fuel` | recomputed | exists; judgement `Stratified` to be stated |
+| S4 select | operand map; leaf to protocol request | Core → VQEC | `Selects`, `select`, `select_iff` | `SelectLayout.soundL` | recomputed | exists |
+| S5 order | rank gadgets over live call edges; admit a self-call only through its recurrence | VQEC → VQEC with ranks | OCaml `Lower_passes.order`, `Recursive_contract`; Lean `summaries`, `checkGadgets`, `recOK` | `checkGadgets_sound`, `recOK_sound`, `callsOKs_fuel` | recomputed | exists; judgement `Stratified` to be stated |
 | S6 resolve | def-use: every record read and port operand names its reaching definition; decides the kept registers | VQEC → VQECᴿ | new: `Resolves`, `resolve`, `resolve_iff` | §8.4 | recomputed | new, split from L5 |
 | S7 allocate | fresh bands in four namespaces, loop pitch, call frames, template expansion | VQECᴿ → QEC | new: `Allocates`, `allocate`, `allocate_sound` (the pitch and fresh names are the function's choice); `LayoutPitch`; `conv` | §8.4; `ledger_sound` | recomputed, compared with R1's output modulo `conv` | new, split from L5 |
 | S8 assemble | declarations, headers, merged types, totals; admission gates, which only refuse | QEC → `.qec` | `Lower_passes.assemble`; Lean `checkGadget` (formals), `keptRegs`, `totalsB` | `ledger_sound_program`; gates: none needed | recomputed | exists |
@@ -1460,8 +1460,8 @@ tree for other sessions. It goes in with a coordinated lake build. It follows §
   `measure P[..] -> c[lo,hi)`.
 - **The pass.** VQEC has a new leaf, `readout e kind dst`, whose source meaning is the
   measurement of its port factor (`SelectSound.vLeaf`). `ReadoutPass.readoutPass` rewrites every
-  eligible measurement, and `veval_readoutPass` shows it is exact at every call budget.
-  `frontGadget` and `frontBody` apply the pass for `π.eligible`, and `front_sound` absorbs it.
+  eligible measurement, and `vevalL_readoutPass` shows it is exact at every call budget.
+  `frontGadget` and `frontBody` apply the pass for `π.eligible`, and `front_soundPL` absorbs it.
   Every validator and end-to-end theorem is unchanged in form. With the default protocol nothing
   is eligible.
 - **Rules.**
@@ -1542,7 +1542,7 @@ steps on a refused loop.
     call cone reads free: `Validate.readsOf` on VQEC and `Hygiene.readsOf` on the source, each
     a fixpoint over the call graph. A formal or binder may shadow a name only when no gadget
     below it reads that name (`vbelow R`, `below R`).
-    - VQEC: `CallScope.called_static` runs a callee's body in the static context when the
+    - VQEC: `CallScopeM.called_static` runs a callee's body in the static context when the
       caller's context shows the program's globals at the names the callee's cone reads
       (`Visible (R g)`). `Simulates` carries `Visible (vbelow R v)`. `VClosed R` is decided by
       `vclosedB`, and `readsB` checks that the map is closed under calls.
@@ -1594,7 +1594,7 @@ so the second trip read a consumed block, and the Lean layout rightly refused th
 - R1 now reads a port out only when its preparation is at the measurement's loop depth
   (`dead_port_readout`).
 - The chain (`Lower_readout.apply_in`) and the Lean pass (`Readout.readoutIn`) thread the slots
-  prepared earlier in the trip; a loop body starts from none. `veval_readoutPass` still holds.
+  prepared earlier in the trip; a loop body starts from none. `vevalL_readoutPass` still holds.
 - Chain and R1 agree on every source under the option (test 77, examples 48, `compiler/examples`
   32, papers 3). The only render that changes is `24`.
 
@@ -1777,7 +1777,7 @@ with the other sessions.
    `surgery_density` and `frames_surgery`), whose view is `1/8 · CX (view R) CX†` because no
    source wire is carried by the ancilla (`view_dead_col`); eight equal parts of every target
    branch pair with the source branches (`mix_split`, `forall₂_of_all`). Standard axioms
-   only; the end-to-end theorems through `compile_sound_certified_distinct` build with it. The
+   only; the end-to-end theorems through `compile_sound_certified_distinctM` build with it. The
    S6/S7 side: `Resolves.fused`, `Allocates.fused`, the bridge case, the `LayoutSplit` arms, and
    `allocSim_fused` (two surgeries through `alloc_surgery`).
 4. The shared syntax change, in an agreed slot.
@@ -1785,11 +1785,11 @@ with the other sessions.
    `match_fused` conditions); the oracle `--opt fuse-cx` against R1; the Lean harnesses.
    **Lean side done 2026-09-29 in the overlay.** `FusePass` mirrors `Lower_fuse`; `fusable`
    takes `matchFused`'s proposal only after checking the items against the proposed leaf's own
-   seventeen leaves (`itemsEquivB`), so the soundness proof (`FusePassSound`) never inspects the
-   pattern: `fusePass_sound` and `veval_fusePass` (the gadget table fused alike). Taking the
-   pattern off the spine reassociates sequences, which keeps every successful run but may
-   report a different error first, so the pass is sound on successful runs (`SameOk`) and
-   `front_sound` now says that; `compile_sound` needs nothing more. The option is
+   seventeen leaves (`itemsEquivB`), so the soundness proof (`FusePassSoundL`) never inspects the
+   pattern: `FuseL.fusePass_sound` and `FuseL.veval_fusePass` (the gadget table fused alike).
+   Taking the pattern off the spine reassociates sequences, which keeps every successful run but
+   may report a different error first, so the pass is sound on successful runs (`SameOk`) and
+   `front_soundPL` says that; `compile_sound` needs nothing more. The option is
    `Protocol.fuse` (none by default); `π.eligible` is now a `FrontOpts` carrying it with the
    readout kinds, and the front passes fuse before reading out, as R1 does.
    The pattern's records are separated by `sdistinct` (distinct at every parameter point, as R1's
@@ -1944,7 +1944,7 @@ output with every pass on failed to validate for the seven example sources with 
   `Readout.toffVR rd …`, the readout pass on `toffV`'s leaves (`readoutLeaves`).
 - `derive` and the split (`layUnit`) pass the protocol's `π.eligible.readout`; without
   `dead-port-read` that is `toffV` unchanged.
-- `vevalBody_toffVR` (the pass is exact), `toffVR_written`, `toffVR_pmasks` (a readout writes the
+- `vevalBodyL_toffVR` (the pass is exact), `toffVR_written`, `toffVR_pmasks` (a readout writes the
   measurement's record and masks only a port of the pattern) and `leavesOK_toffVR` carry
   `simK_toffoli`, `allocSim_toff` and the split route over. Standard axioms only.
 

@@ -254,18 +254,18 @@ appear in it. -/
 substituting two different values for `j` leaves every evaluated wire identical.  All `R` controlled
 multiplications really are the same operation on the same qubits. -/
 theorem old_toffoli_wires_ignore_j (env : String → Nat) (j₁ j₂ : Nat) :
-    ((IdxExpr.var "t").eval (upd env "j" j₁), (IdxExpr.var "a").eval (upd env "j" j₁),
-      (IdxExpr.var "M").eval (upd env "j" j₁))
-      = ((IdxExpr.var "t").eval (upd env "j" j₂), (IdxExpr.var "a").eval (upd env "j" j₂),
-         (IdxExpr.var "M").eval (upd env "j" j₂)) := by
-  simp [nexpr_eval, upd]
+    ((IdxExpr.var "t").eval (Symbolic.Env.update env "j" j₁), (IdxExpr.var "a").eval (Symbolic.Env.update env "j" j₁),
+      (IdxExpr.var "M").eval (Symbolic.Env.update env "j" j₁))
+      = ((IdxExpr.var "t").eval (Symbolic.Env.update env "j" j₂), (IdxExpr.var "a").eval (Symbolic.Env.update env "j" j₂),
+         (IdxExpr.var "M").eval (Symbolic.Env.update env "j" j₂)) := by
+  simp [nexpr_eval, Symbolic.Env.update]
 
 /-- **THE INDEXED TOFFOLI DOES NOT.**  Its control wire is the exponent qubit `x[j]`, so two
 different modexp trips genuinely act on different qubits.  Stated beside the previous theorem so the
 difference is attributable to the indexing and not to how the wires are read. -/
 theorem indexed_toffoli_wires_read_j (env : String → Nat) (j₁ j₂ : Nat) (h : j₁ ≠ j₂) :
-    (xw (.var "j")).eval (upd env "j" j₁) ≠ (xw (.var "j")).eval (upd env "j" j₂) := by
-  simpa [xw, nexpr_eval, upd] using h
+    (xw (.var "j")).eval (Symbolic.Env.update env "j" j₁) ≠ (xw (.var "j")).eval (Symbolic.Env.update env "j" j₂) := by
+  simpa [xw, nexpr_eval, Symbolic.Env.update] using h
 
 /-- **AND ITS MAGIC PATCHES ALIAS DATA PATCHES.**  Under `ShorD25.shorEnv`, which binds only
 `R`, `A`, `T`, the free name `M` evaluates to `0`, so the three magic patches are `0, 1, 2` — the

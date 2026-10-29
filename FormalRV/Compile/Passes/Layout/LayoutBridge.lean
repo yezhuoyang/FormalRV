@@ -1,22 +1,18 @@
 import FormalRV.Compile.Passes.Allocation.Allocated
 
 /-!
-# L5 = S6 ⨾ S7: resolution and allocation make a `Lays` derivation
+# L5 = S6 ⨾ S7: the merge of resolution and allocation
 
 Design: `docs/design/QPPM_TO_QEC_PASSES.md` §8.4, route A.
 
 `toLState I Γ Δ` merges an allocation state `Γ` (cursors, block counter) and a resolution state
 `Δ` (bindings over definitions, kept registers) into `Lays`' state, interpreting every definition
-by `I`.  `combine` builds `Lays`' gadget summary from resolution's and allocation's.  The main
-theorem, `lays_of_resolves`, says that a resolution derivation and an allocation derivation of the
-same VQECᴿ program, against one interpretation and agreeing summaries, are a `Lays` derivation.
-Every existing result about `Lays` (`layout_sound`, `ledger_sound`, the end-to-end theorems) then
-applies to the two stages.
-
-The lemmas are the commuting squares the proof needs: the lookups commute with interpreting the
-payloads (`lookup_map`, `plookup_map`, `portTarget_map`), since a lookup reads slots only; the
-barrier and mask sets are the same under agreeing summaries; and each state operation commutes
-with the merge.
+by `I`.  `combine` builds `Lays`' gadget summary from resolution's and allocation's (`SumAgree`,
+`SumsAgree`).  The lemmas are the commuting squares a bridge from the two stages to `Lays` needs:
+the lookups commute with interpreting the payloads (`lookup_map`, `plookup_map`), since a lookup
+reads slots only; the barrier and mask sets are the same under agreeing summaries; and each state
+operation commutes with the merge.  `LayoutBridgeM.lays_of_resolves` is the bridge over a family
+table.
 -/
 
 set_option autoImplicit false
@@ -116,26 +112,6 @@ theorem plookup_map (I : Interp) (e : IdxExpr) :
       by_cases h : pdistinct s e = true
       · simp [h, plookup_map I e rest]
       · simp [h]
-
-theorem portTarget_map (I : Interp) (fam : String) (ports : List DPEntry) :
-    ∀ (ops : List Operand),
-      portTarget fam (ports.map (toPEntry I)) ops = (rtarget fam ports ops).map (toTarget I)
-  | [] => rfl
-  | .data f :: ops => by
-      simp only [portTarget, rtarget]
-      by_cases h : f.lfam = fam
-      · simp only [h, if_true, portTarget_map I fam ports ops]
-        cases rtarget fam ports ops <;> simp [toTarget, toFactor]
-      · simp [h]
-  | .port e kind :: ops => by
-      simp only [portTarget, rtarget, plookup_map I e ports]
-      cases dplookup e ports with
-      | none => rfl
-      | some p =>
-          simp only [Option.map_some, portTarget_map I fam ports ops]
-          cases rtarget fam ports ops <;> simp [toTarget, toFactor]
-
-/-! ## §3. Barriers and masks under agreeing summaries -/
 
 theorem coverSite_toEntry (I : Interp) (σ : List (String × IdxExpr)) (e : DEntry) :
     (toEntry I e).coverSite σ = e.coverSite σ := by
@@ -257,16 +233,6 @@ theorem pmasks_eq (h : SumsAgree sums rsums asums) (I : Interp) (b : VProg) :
 
 theorem barrier_comp (I : Interp) : toEntry I ∘ DEntry.barrier = Entry.barrier := rfl
 
-theorem pbarrier_comp (I : Interp) : toPEntry I ∘ DPEntry.barrier = PEntry.barrier := rfl
-
-theorem barriers_map (I : Interp) (W : List CSite) :
-    (W.map DEntry.barrier).map (toEntry I) = W.map Entry.barrier := by
-  simp [List.map_map, Function.comp_def, toEntry]
-
-theorem pbarriers_map (I : Interp) (W : List IdxExpr) :
-    (W.map DPEntry.barrier).map (toPEntry I) = W.map PEntry.barrier := by
-  simp [List.map_map, Function.comp_def, toPEntry]
-
 theorem freeVars_toLState (I : Interp) (Γ : AState) (Δ : RState) :
     (toLState I Γ Δ).freeVars = Γ.cur.freeVars ++ liveFV I (Δ.recs, Δ.ports) := by
   simp [LState.freeVars, toLState, liveFV]
@@ -298,15 +264,6 @@ theorem afterLoop_eq (h : SumsAgree sums rsums asums) (I : Interp) (Γ : AState)
       toLState I ⟨Γ.cur.shift n W, blk⟩ (Δ.afterLoop rsums b next) := by
   simp [LState.afterLoop, RState.afterLoop, RState.trip, toLState, written_eq h, pwritten_eq h,
     toEntry, toPEntry]
-
-theorem afterLoopX_eq (h : SumsAgree sums rsums asums) (I : Interp) (Γ : AState) (Δ : RState)
-    (b : VProg) (n : IdxExpr) (W : Cursors) (blk next : Nat) (ex : List RExport) (lo hi : IdxExpr) :
-    (toLState I Γ Δ).afterLoopX sums b n W blk ((ex.map (toExport I)).map (·.entry lo hi)) =
-      toLState I ⟨Γ.cur.shift n W, blk⟩
-        (Δ.afterLoopX rsums b next (ex.map (·.entry lo hi))) := by
-  simp only [LState.afterLoopX, RState.afterLoopX, afterLoop_eq h I Γ Δ b n W blk next,
-    entries_map]
-  simp [toLState]
 
 theorem afterLoopX_eqX (h : SumsAgree sums rsums asums) (I : Interp) (Γ : AState) (Δ : RState)
     (b : VProg) (n : IdxExpr) (W : Cursors) (blk next : Nat) (X : List DEntry) :
@@ -451,278 +408,5 @@ theorem exportOK_of (h : SumsAgree sums rsums asums) (I : Interp) (b : VProg) (v
     simp only [Layout.exportOK, toExport, toLState, Bool.and_eq_true, h5, hlook,
       written_eq h, h1, h2, h3, h4, hlo, hhi, hnlo, hnhi, decide_true, and_self, true_and]
     exact ⟨htake, h7⟩
-
-/-! ## §6. The theorem -/
-
-/-- **Resolution and allocation make a `Lays` derivation.**  For agreeing summaries and one
-interpretation of the unit's labels, a resolution of `v` to `r` and an allocation of `r` to `q`
-lay `v` out as `q`, from and to the merged states. -/
-theorem lays_of_resolves {fam : String} {π : Protocol} {nchecks : Nat}
-    (hS : SumsAgree sums rsums asums) (I : Interp) {C : IdxExpr} {F : List Fact}
-    {Δ Δ' : RState} {v : VProg} {r : RProg}
-    (hR : Resolve.Resolves fam rsums C F Δ v r Δ') :
-    ∀ {Γ Γ' : AState} {q : Prog}, Allocate.Allocates fam π nchecks asums I Γ r q Γ' →
-      Lays fam π nchecks sums C F (toLState I Γ Δ) v q (toLState I Γ' Δ') := by
-  induction hR with
-  | skip =>
-      intro Γ Γ' q hA
-      cases hA
-      exact .skip
-  | seq _ _ iha ihb =>
-      intro Γ Γ' q hA
-      cases hA with
-      | seq ha hb => exact .seq (iha ha) (ihb hb)
-  | @measure F Δ ops dst rops hops hfree hdst =>
-      intro Γ Γ' q hA
-      cases hA with
-      | measure width reserve hwidth hreserve hleaf =>
-        have htarget : portTarget fam (Δ.ports.map (toPEntry I)) ops = some (toTarget I rops) := by
-          rw [portTarget_map, hops]; rfl
-        by_cases hm : dst.reg ∈ Δ.mirror
-        · simp only [hm, decide_true, if_true]
-          have h := Lays.measureStore (fam := fam) (nchecks := nchecks) (sums := sums) (C := C)
-            (F := F) (Γ := toLState I Γ Δ) width reserve htarget hfree hdst hwidth hreserve hm
-          convert h using 1
-          simp [toLState, toEntry, bandOf, hleaf]
-        · simp only [hm, decide_false, Bool.false_eq_true, if_false]
-          have h := Lays.measure (fam := fam) (nchecks := nchecks) (sums := sums) (C := C)
-            (F := F) (Γ := toLState I Γ Δ) width reserve htarget hfree hdst hwidth hreserve hm
-          convert h using 1
-          simp [toLState, toEntry, bandOf, hleaf]
-  | @readout F Δ e kind dst p hops hfree hdst =>
-      intro Γ Γ' q hA
-      cases hA with
-      | readout hw hw0 hleaf =>
-        have htarget : portTarget fam (Δ.ports.map (toPEntry I)) [.port e kind] =
-            some [toFactor I (.port p kind)] := by
-          rw [portTarget_map, hops]; rfl
-        by_cases hm : dst.reg ∈ Δ.mirror
-        · simp only [hm, decide_true, if_true]
-          have h := Lays.readoutStore (fam := fam) (π := π) (nchecks := nchecks) (sums := sums)
-            (C := C) (F := F) (Γ := toLState I Γ Δ) htarget hfree hdst hw hw0 hm
-          convert h using 1
-          simp [toLState, toEntry, toPEntry, bandOf, hleaf, LState.afterReadout]
-        · simp only [hm, decide_false, Bool.false_eq_true, if_false]
-          have h := Lays.readout (fam := fam) (π := π) (nchecks := nchecks) (sums := sums)
-            (C := C) (F := F) (Γ := toLState I Γ Δ) htarget hfree hdst hw hw0 hm
-          convert h using 1
-          simp [toLState, toEntry, toPEntry, bandOf, hleaf, LState.afterReadout]
-  | @fused F Δ g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ hc ht hfree hrec hdist hports hkind hmir =>
-      intro Γ Γ' q hA
-      cases hA with
-      | fused width₁ reserve₁ width₂ reserve₂ hwidth₁ hwidth₂ hreserve₁ hreserve₂ hw hw0 =>
-        have h := Lays.fused (fam := fam) (π := π) (nchecks := nchecks) (sums := sums) (C := C)
-          (F := F) (Γ := toLState I Γ Δ) width₁ reserve₁ width₂ reserve₂ hc ht hfree hrec hdist
-          hports hkind hwidth₁ hwidth₂ hreserve₁ hreserve₂ hw hw0 hmir
-        convert h using 1
-  | @fusedH F Δ c t h₁ p h₂ hc ht hfree hpfree hrec hdist hports hkind hmir =>
-      intro Γ Γ' q hA
-      cases hA with
-      | fused width₁ reserve₁ width₂ reserve₂ hwidth₁ hwidth₂ hreserve₁ hreserve₂ hw hw0 =>
-        have h := Lays.fusedH (fam := fam) (π := π) (nchecks := nchecks) (sums := sums) (C := C)
-          (F := F) (Γ := toLState I Γ Δ) width₁ reserve₁ width₂ reserve₂ hc ht hfree hpfree hrec
-          hdist hports hkind hwidth₁ hwidth₂ hreserve₁ hreserve₂ hw hw0 hmir
-        convert h using 1
-  | @fusedPair F Δ c t u p a₃ r₆ r₇ hc ht hu hfree hpfree hrec hdist hkind hmir =>
-      intro Γ Γ' q hA
-      cases hA with
-      | fused width₁ reserve₁ width₂ reserve₂ hwidth₁ hwidth₂ hreserve₁ hreserve₂ hw hw0 =>
-        have h := Lays.fusedPair (fam := fam) (π := π) (nchecks := nchecks) (sums := sums) (C := C)
-          (F := F) (Γ := toLState I Γ Δ) width₁ reserve₁ width₂ reserve₂ hc ht hu hfree hpfree hrec
-          hdist hkind hwidth₁ hwidth₂ hreserve₁ hreserve₂ hw hw0 hmir
-        convert h using 1
-  | @hadamard F Δ qf xFirst h' hq hfree hpfree hrec hdist hports hkind hmir =>
-      intro Γ Γ' q hA
-      cases hA with
-      | had width₁ reserve₁ width₂ reserve₂ width₃ reserve₃ hwidth₁ hwidth₂ hwidth₃ hreserve₁
-          hreserve₂ hreserve₃ hw hw0 =>
-        have h := Lays.hadamard (fam := fam) (π := π) (nchecks := nchecks) (sums := sums) (C := C)
-          (F := F) (Γ := toLState I Γ Δ) (xFirst := xFirst) width₁ reserve₁ width₂ reserve₂
-          width₃ reserve₃ hq hfree hpfree hrec hdist hports hkind hwidth₁ hwidth₂ hwidth₃
-          hreserve₁ hreserve₂ hreserve₃ hw hw0 hmir
-        convert h using 1
-  | @ccz F Δ a b c us ns ha hb hc hfree hpfree hrec hdist hkind hlen hmir =>
-      intro Γ Γ' q hA
-      cases hA with
-      | ccz wd hwidth hreserve hwx hwz hwx0 hwz0 =>
-        have h := Lays.ccz (fam := fam) (π := π) (nchecks := nchecks) (sums := sums) (C := C)
-          (F := F) (Γ := toLState I Γ Δ) wd ha hb hc hfree hpfree hrec hdist hkind hlen hwidth
-          hreserve hwx hwz hwx0 hwz0 hmir
-        convert h using 1
-        simp [toLState, LState.afterCcz, List.map_map, toEntry, toPEntry]
-  | @frame F Δ ops rops hops hfree =>
-      intro Γ Γ' q hA
-      cases hA with
-      | frame =>
-        have htarget : portTarget fam (Δ.ports.map (toPEntry I)) ops = some (toTarget I rops) := by
-          rw [portTarget_map, hops]; rfl
-        exact Lays.frame htarget hfree
-  | @condFrame F Δ s ops rops d hops hfree hs hread =>
-      intro Γ Γ' q hA
-      cases hA with
-      | condFrame =>
-        have htarget : portTarget fam (Δ.ports.map (toPEntry I)) ops = some (toTarget I rops) := by
-          rw [portTarget_map, hops]; rfl
-        have hlook : lookup F s (Δ.recs.map (toEntry I)) = some (bandOf I d) := by
-          rw [lookup_map, hread]; rfl
-        exact Lays.condFrame htarget hfree hs hlook
-  | @condFrameSrc F Δ s ops rops hops hfree hs hmir =>
-      intro Γ Γ' q hA
-      cases hA with
-      | condFrame =>
-        have htarget : portTarget fam (Δ.ports.map (toPEntry I)) ops = some (toTarget I rops) := by
-          rw [portTarget_map, hops]; rfl
-        exact Lays.condFrameSrc htarget hfree hs hmir
-  | @toffoli F Δ Δ₁ a b t pre x₁ us ns x₂ post rv rd ha hb ht hfree hpfree hrec hdist hkind hlen
-      hmir _ ih =>
-      intro Γ Γ' q hA
-      have h := Lays.toffoli (fam := fam) (π := π) (nchecks := nchecks) (sums := sums) (C := C)
-        (F := F) (Γ := toLState I Γ Δ) ha hb ht hfree hpfree hrec hdist hkind hlen hmir (ih hA)
-      convert h using 1
-      simp [toLState, List.map_map, toEntry, toPEntry]
-  | @guard F Δ Δ₁ s b rb d hs hread _ ih =>
-      intro Γ Γ' q hA
-      cases hA with
-      | guard hbody =>
-        have hlook : lookup F s (Δ.recs.map (toEntry I)) = some (bandOf I d) := by
-          rw [lookup_map, hread]; rfl
-        have h := Lays.guard (fam := fam) (π := π) (nchecks := nchecks) hs hlook (ih hbody)
-        convert h using 1
-        simp [toLState, written_eq hS, pmasks_eq hS I, barrier_comp]
-  | @guardSrc F Δ Δ₁ s b rb hs hmir _ ih =>
-      intro Γ Γ' q hA
-      cases hA with
-      | guard hbody =>
-        have h := Lays.guardSrc (fam := fam) (π := π) (nchecks := nchecks) hs hmir (ih hbody)
-        convert h using 1
-        simp [toLState, written_eq hS, pmasks_eq hS I, barrier_comp]
-  | @ite F Δ Δ₁ Δ₂ p a b ra rb g gv ev hg hgfree hgv hev hgvF hevF hgvC hevC _ _ iha ihb =>
-      intro Γ Γ' q hA
-      cases hA with
-      | ite hgvΓ hevΓ ha hb hgv₁ hev₂ =>
-        rename_i Γ₁ qa qb
-        have hA' := iha ha
-        have hB' := ihb hb
-        have hmid : toLState I Γ₁ { Δ with next := Δ₁.next } =
-            ⟨Γ₁.cur, (toLState I Γ Δ).recs, (toLState I Γ Δ).ports, Γ₁.blk, (toLState I Γ Δ).mirror⟩ := by
-          simp [toLState]
-        rw [hmid] at hB'
-        have hgvΓ' : gv ∉ (toLState I Γ Δ).freeVars := by rw [freeVars_toLState]; exact hgvΓ
-        have hevΓ' : ev ∉ (⟨Γ₁.cur, (toLState I Γ Δ).recs, (toLState I Γ Δ).ports, Γ₁.blk,
-            (toLState I Γ Δ).mirror⟩ : LState).freeVars := by
-          simpa [LState.freeVars, toLState, liveFV] using hevΓ
-        have h := Lays.ite (fam := fam) (π := π) (nchecks := nchecks) g gv ev hg hgfree hgv hev
-          hgvΓ' hevΓ' hgvF hevF hgvC hevC hA' hB' hgv₁ hev₂
-        convert h using 1
-        simp [toLState, written_eq hS, pmasks_eq hS I, barrier_comp]
-  | @iteTrue F Δ Δ₁ p a b ra hp _ ih =>
-      intro Γ Γ' q hA
-      cases hA with
-      | iteLit ha => exact Lays.iteTrue hp (ih ha)
-  | @iteFalse F Δ Δ₁ p a b rb hp _ ih =>
-      intro Γ Γ' q hA
-      cases hA with
-      | iteLit hb => exact Lays.iteFalse hp (ih hb)
-  | @forRange F Δ Δb v lo hi b rb ex hvd hlo hhi hvlo hvhi hvF hvC _ hex hexn last hlast ih =>
-      intro Γ Γ' q hA
-      cases hA with
-      | forRange W hvΓ hvW hbody hexb hpitch =>
-        rename_i Γb qb
-        have hB : Lays fam π nchecks sums C (.range v lo hi :: F)
-            ((toLState I Γ Δ).tripX sums b (.sub (.var v) lo) W (famTrip (ex.map (toExport I)) lo v))
-            b qb (toLState I Γb Δb) := by
-          rw [tripX_eq hS]; exact ih hbody
-        have hvΓ' : v ∉ (toLState I Γ Δ).freeVars := by rw [freeVars_toLState]; exact hvΓ
-        have hex' : ∀ e ∈ ex.map (toExport I),
-            exportOK sums b v ((toLState I Γ Δ).tripX sums b (.sub (.var v) lo) W
-              (famTrip (ex.map (toExport I)) lo v)) (toLState I Γb Δb) e = true := by
-          intro e he
-          obtain ⟨e0, he0, rfl⟩ := List.mem_map.1 he
-          rw [tripX_eq hS]
-          exact exportOK_of hS I b v ⟨Γ.cur.shift (.sub (.var v) lo) W, Γ.blk⟩ Γb
-            (Δ.tripX rsums b (Resolve.rfamTrip ex lo v)) Δb e0 (hex e0 he0) (hexb e0 he0)
-        have hexn' : ((ex.map (toExport I)).map (·.site.reg)).Nodup := by
-          simpa [List.map_map, Function.comp_def, toExport] using hexn
-        have h := Lays.forRange (fam := fam) (π := π) (nchecks := nchecks) W (ex.map (toExport I))
-          hvd hlo hhi hvΓ' hvlo hvhi hvW hvF hvC hB hex' hexn' hpitch last hlast
-        have hL : lastIf last v (.sub hi (.lit 1)) ((toLState I Γ Δ).tripX sums b (.sub (.var v) lo) W
-            ((ex.map (toExport I)).map (·.entry lo (.var v)))) (toLState I Γb Δb) =
-            (Resolve.rlastIf last v (.sub hi (.lit 1)) (Δ.tripX rsums b (Resolve.rfamTrip ex lo v))
-              Δb).map (toEntry I) := by
-          rw [show (toLState I Γ Δ).tripX sums b (.sub (.var v) lo) W
-              ((ex.map (toExport I)).map (·.entry lo (.var v))) = _ from
-            tripX_eq hS I Γ Δ b (.sub (.var v) lo) W ex lo v]
-          exact (lastIf_map I last v _ _ Γb _ Δb).symm
-        rw [hL, entries_map, ← List.map_append,
-          afterLoopX_eqX hS I Γ Δ b (.sub hi lo) W (toLState I Γb Δb).blk Δb.next] at h
-        exact h
-  | @forDown F Δ Δb v kv hi b rb hvd hk hhi hkhi hvhi hvk hvF hkF hvC hkC _ last hlast ih =>
-      intro Γ Γ' q hA
-      cases hA with
-      | forDown W hvΓ hkΓ hvW hkW hbody hpitch =>
-        rename_i Γb qb
-        have hB : Lays fam π nchecks sums C (.range kv (.lit 0) hi :: .range v (.lit 0) hi :: F)
-            ((toLState I Γ Δ).trip sums b (.var kv) W) b qb (toLState I Γb Δb) := by
-          rw [trip_eq hS]; exact ih hbody
-        have hvΓ' : v ∉ (toLState I Γ Δ).freeVars := by rw [freeVars_toLState]; exact hvΓ
-        have hkΓ' : kv ∉ (toLState I Γ Δ).freeVars := by rw [freeVars_toLState]; exact hkΓ
-        have h := Lays.forDown (fam := fam) (π := π) (nchecks := nchecks) W hvd hk hhi hkhi hvhi
-          hvk hvΓ' hkΓ' hvW hkW hvF hkF hvC hkC hB hpitch last hlast
-        have hL : (lastIf last v (.lit 0) ((toLState I Γ Δ).trip sums b (.var kv) W)
-            (toLState I Γb Δb)).map (Entry.last kv (.sub hi (.lit 1))) =
-            ((Resolve.rlastIf last v (.lit 0) (Δ.trip rsums b) Δb).map
-              (DEntry.last kv (.sub hi (.lit 1)))).map (toEntry I) := by
-          rw [trip_eq hS, ← lastIf_map I last v (.lit 0) _ Γb _ Δb, List.map_map, List.map_map]
-          exact List.map_congr_left (fun e _ ↦ (toEntry_last I kv _ e).symm)
-        rw [hL, afterLoopX_eqX hS I Γ Δ b hi W (toLState I Γb Δb).blk Δb.next] at h
-        exact h
-  | @rotate F Δ ng ops exp magic al ah cl ch rops hops hfree hexp =>
-      intro Γ Γ' q hA
-      cases hA with
-      | rotate =>
-        have htarget : portTarget fam (Δ.ports.map (toPEntry I)) ops = some (toTarget I rops) := by
-          rw [portTarget_map, hops]; rfl
-        exact Lays.rotate htarget hfree hexp
-  | @prepare F Δ sp slot hslot =>
-      intro Γ Γ' q hA
-      cases hA with
-      | prepare hprep =>
-        have h := Lays.prepare (fam := fam) (π := π) (nchecks := nchecks) (sums := sums) (C := C)
-          (F := F) (Γ := toLState I Γ Δ) (sp := sp) hslot
-        rw [afterPrep_eq I Γ Δ sp slot hprep] at h
-        exact h
-  | @call F Δ g args δ sg hfind hlen hargs hδ hrank hmir =>
-      intro Γ Γ' q hA
-      cases hA with
-      | call hfindA hsite hcap =>
-        rename_i as
-        rcases hS g with ⟨_, hr, _⟩ | ⟨rs, as', hr, ha, hag, hs⟩
-        · rw [hfind] at hr; exact absurd hr (by simp)
-        · rw [hfind] at hr; cases hr
-          rw [hfindA] at ha; cases ha
-          have h := Lays.call (fam := fam) (π := π) (nchecks := nchecks) (C := C) (F := F)
-            (Γ := toLState I Γ Δ) (args := args) (δ := δ) hs hlen hargs hδ hrank hmir
-          rw [afterCall_eq I Γ Δ sg as hag args δ hsite hcap] at h
-          exact h
-  | @selfCall F Δ g args δ sg ri hfind hrec hlen hargs hδ hrank hpos hmir =>
-      intro Γ Γ' q hA
-      cases hA with
-      | selfCall hfindA hrecA =>
-        rename_i as riA
-        rcases hS g with ⟨_, hr, _⟩ | ⟨rs, as', hr, ha, hag, hs⟩
-        · rw [hfind] at hr; exact absurd hr (by simp)
-        · rw [hfind] at hr; cases hr
-          rw [hfindA] at ha; cases ha
-          have hagr := hag.recur
-          rw [hrec, hrecA] at hagr
-          simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq] at hagr
-          obtain ⟨hrank_eq, _, hpbar⟩ := hagr
-          have hpos' : ∀ env : QecSemantics.Env, FactsHold env F → env.eval (.var riA.rank) ≠ 0 := by
-            rw [← hrank_eq]; exact hpos
-          have h := Lays.selfCall (fam := fam) (π := π) (nchecks := nchecks) (C := C) (F := F)
-            (Γ := toLState I Γ Δ) (args := args) (δ := δ) (ri := riA) hs
-            (by simp [combine, hrecA]) hlen hargs hδ hrank hpos' hmir
-          rw [afterSelfCall_eq I Γ Δ sg as ri riA hpbar hag.params args δ] at h
-          exact h
 
 end FormalRV.Compile.Passes.Bridge
