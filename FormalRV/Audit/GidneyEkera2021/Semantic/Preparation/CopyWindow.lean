@@ -1,33 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 import FormalRV.QParamSpec.Hoare
-
-/-!
-# The `copyWindowTo` model and value chain
-
-This module builds the semantics of `copyWindowTo`, which copies window `j` of the exponent register onto
-the address register. It states the `Nat` model of the source defines `xorBitAt` and `copyWindow`
-(`xorBitAtN`, `copyWindowN`, with their bit lemmas), pins and evaluates the four defines `copySrc`,
-`copyTgt`, `xorBitAt` and `copyWindow`, three of them nested (`ge_copyWindow_lookup`,
-`ge_copyWindow_value`), and proves that the gadget's loop folds to `copyWindowN` (`copyWindow_fold_eq`).
-
-## The gadget and its block
-
-    gadget copyWindowTo[q: max(yBase + j*w + w, addrBase + w)](w, yBase, j, addrBase):
-      for 0 ≤ i < w:
-        CX(yBase + j*w + i, addrBase + i)
-
-    spec copyWindowTo:
-      ∀ f < 2^dim .
-        requires  0 < w
-                  ∧ (∀ i < w . ∀ i2 < w . copySrc(w, yBase, j, i) ≠ copyTgt(addrBase, i2))
-                  ∧ copySrc(w, yBase, j, w) ≤ dim ∧ copyTgt(addrBase, w) ≤ dim
-        assumes   {{ |f⟩_q[0, dim) }}
-        ensures   {{ |copyWindow(w, f, w, yBase, j, addrBase)⟩_q[0, dim) }}
-
-The disjointness clause of the `requires` is what `copyWindow_fold_eq` spends: the circuit reads the
-live state for its source while `copyWindow` reads the original `f`, and the two agree only because no
-earlier trip wrote a source wire.
--/
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.CopyWindow
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -41,75 +14,20 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
--- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
---   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
 
-/-! ## §1b The `Nat` model of `xorBitAt` and `copyWindow` — the arithmetic half of
-`copyWindowTo`, with no parse in it
+/-! ## §1b The `Nat` model of `copyWindow` — the arithmetic half of `copyWindowTo`, with no parse in it
 
 Written first and kept separate on purpose: these are statements about `Nat`, so they can be read
 and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake in the value chain
 (§3) cannot silently change what they say.
 
-    define xorBitAt(x, p, v)  = x%2^p + 2^p*(bit(x, p) ⊕ v) + 2^(p+1)*(x >> (p+1))
     define copyWindow(0,   f, w, yBase, j, addrBase) = f
     define copyWindow(n+1, f, w, yBase, j, addrBase) =
              xorBitAt(copyWindow(n, …), copyTgt(addrBase, n), bit(f, copySrc(w, yBase, j, n)))
 
-`xorBitAt` is "x with bit p replaced by `x_p ⊕ v`" written out in ARITHMETIC, and the three
-summands occupy DISJOINT bit ranges — below `p`, exactly `p`, and above `p`.  That is the whole
-content, and `Nat.testBit_two_pow_mul_add` is the primitive that reads it. -/
-
--- `bitN_lt_two` MOVED TO `BasisRail`, beside the `bitN` it is about — two lanes read it.
-
-/-- the `.prog`'s `xorBitAt`, as a `Nat` function.  Transcribed operator-for-operator, NOT
-simplified to `x ^^^ (v * 2^p)` — the row must be about what the artifact says. -/
-def xorBitAtN (x p v : Nat) : Nat :=
-  x % 2^p + 2^p * (Nat.xor (bitN x p) v) + 2^(p+1) * (x >>> (p+1))
-
-/-- the regrouping that makes the three summands one `2^p * _ + lo`, which is the shape
-`Nat.testBit_two_pow_mul_add` consumes. -/
-theorem xorBitAtN_group (x p v : Nat) :
-    xorBitAtN x p v = 2^p * (Nat.xor (bitN x p) v + 2 * (x >>> (p+1))) + x % 2^p := by
-  unfold xorBitAtN
-  have h : (2:Nat)^(p+1) = 2^p * 2 := by rw [pow_succ]
-  rw [h]; ring
-
-/-- **`xorBitAt` TOUCHES BIT `p` AND NOTHING ELSE** — the off-bit half. -/
-theorem testBit_xorBitAtN_off (x p v q : Nat) (hv : v < 2) (hq : q ≠ p) :
-    Nat.testBit (xorBitAtN x p v) q = Nat.testBit x q := by
-  have hb : Nat.xor (bitN x p) v < 2 := by
-    unfold bitN; cases Nat.testBit x p <;> interval_cases v <;> decide
-  rw [xorBitAtN_group,
-      Nat.testBit_two_pow_mul_add _ (Nat.mod_lt x (Nat.two_pow_pos p)) q]
-  by_cases hlt : q < p
-  · rw [if_pos hlt, Nat.testBit_mod_two_pow]
-    simp [hlt]
-  · rw [if_neg hlt]
-    have hgt : p + 1 ≤ q := by omega
-    -- above `p` the value is the shifted tail, and the shift composes
-    rw [show Nat.xor (bitN x p) v + 2 * (x >>> (p+1))
-           = 2^1 * (x >>> (p+1)) + Nat.xor (bitN x p) v from by ring,
-        Nat.testBit_two_pow_mul_add _ (by simpa using hb) (q - p)]
-    rw [if_neg (by omega), Nat.testBit_shiftRight]
-    congr 1
-    omega
-
-/-- …and the AT-bit half: bit `p` becomes `x_p ⊕ v`. -/
-theorem testBit_xorBitAtN_at (x p v : Nat) (hv : v < 2) :
-    Nat.testBit (xorBitAtN x p v) p = xor (Nat.testBit x p) (decide (v = 1)) := by
-  have hb : Nat.xor (bitN x p) v < 2 := by
-    unfold bitN; cases Nat.testBit x p <;> interval_cases v <;> decide
-  rw [xorBitAtN_group,
-      Nat.testBit_two_pow_mul_add _ (Nat.mod_lt x (Nat.two_pow_pos p)) p,
-      if_neg (by omega),
-      show Nat.xor (bitN x p) v + 2 * (x >>> (p+1))
-         = 2^1 * (x >>> (p+1)) + Nat.xor (bitN x p) v from by ring,
-      Nat.testBit_two_pow_mul_add _ (by simpa using hb) (p - p),
-      if_pos (by omega)]
-  unfold bitN
-  cases hx : Nat.testBit x p <;> interval_cases v <;> simp [Nat.testBit] <;> decide
+`xorBitAtN`, the `Nat` model of `xorBitAt` ("x with bit p replaced by `x_p ⊕ v`"), and its bit lemmas
+are in `SharedGadgets/Semantic/Preparation/CopyWindow`, which this module imports. -/
 
 /-- the `.prog`'s `copyWindow`, as a `Nat` function.  The recursion variable is the FIRST
 argument and counts trips, exactly as the `define`'s `0` / `n+1` split does. -/

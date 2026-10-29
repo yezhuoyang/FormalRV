@@ -1,5 +1,10 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTContract
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Core.WordContract
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.WordContract
+import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.HoareSharedRelocChains
+import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareLookupAddWriters
+import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableSource
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateValue
+import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows
 
 /-!
 # Cain–Xu exponent-register domain from the top row
