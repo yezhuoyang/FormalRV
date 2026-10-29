@@ -377,8 +377,8 @@ def elabQppmSpecDef : CommandElab := fun stx => do
           type := mkConst ``DefEnv, value := toExpr de, hints := .abbrev, safety := .safe })
   | _ => throwUnsupportedSyntax
 
-/-- Reflect the exact target row, its definitions, and its complete compilation declarations.
-The generated `_checks` constant is a list of obligations, never a proof of them. -/
+/-- Reflect the exact target row and its definitions.  The reader still refuses a `verify` line; the
+compilation obligations are always `CompilationChecks.all`, so no per-row list is declared. -/
 syntax (name := qppmCompilationDef)
   "qppm_compilation_def " ident " from " str " for " str : command
 
@@ -387,7 +387,7 @@ open Lean.Elab.Command in
 def elabQppmCompilationDef : CommandElab := fun stx => do
   match stx with
   | `(qppm_compilation_def $nm:ident from $path:str for $u:str) => do
-      let (b, de, checks, outcomeError) ←
+      let (b, de, _, outcomeError) ←
         liftM (m := IO) (checkedBlockWithOutcomeOfFile path.getString u.getString)
       liftTermElabM do
         let name := (← getCurrNamespace) ++ nm.getId
@@ -397,10 +397,6 @@ def elabQppmCompilationDef : CommandElab := fun stx => do
         Lean.addAndCompile (.defnDecl {
           name := name.appendAfter "_defs", levelParams := [], type := mkConst ``DefEnv,
           value := toExpr de, hints := .abbrev, safety := .safe })
-        Lean.addAndCompile (.defnDecl {
-          name := name.appendAfter "_checks", levelParams := [],
-          type := mkApp (mkConst ``List [0]) (mkConst ``CompilationChecks.Check),
-          value := toExpr checks, hints := .abbrev, safety := .safe })
         Lean.addAndCompile (.defnDecl {
           name := name.appendAfter "_outcomeError", levelParams := [],
           type := mkApp (mkConst ``Option [0]) (mkConst ``SExpr),

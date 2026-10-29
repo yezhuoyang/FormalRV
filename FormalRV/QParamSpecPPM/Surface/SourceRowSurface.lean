@@ -16,7 +16,7 @@ artifact now prints the exact row transported by `SpecText.transportRow`.
 
 `qppm_source_row_def x from "A.qppm" source_prog "A.prog" for "u"` declares both:
 
-* `x : SpecBlock`, `x_defs`, `x_checks`, `x_outcomeError` — the source's `spec u:` block (for
+* `x : SpecBlock`, `x_defs`, `x_outcomeError` — the source's `spec u:` block (for
   `program`, the source block `SpecText.programKey` names), read by the strict `SpecParse` reader
   in the ARTIFACT's `amps` and `define` table, as `qppm_compilation_def` reads an artifact row.  On a
   pre-regeneration artifact (whose rows were the source's rows) this is the same constant
@@ -84,7 +84,7 @@ def sourceRowOfFiles (artPath srcPath unit : String) : IO SourceRow := do
   | .ok r => return r
 
 /-- `qppm_source_row_def x from "A.qppm" source_prog "A.prog" for "u"` declares `x : SpecBlock`,
-`x_defs`, `x_checks`, `x_outcomeError` (the source's exact row in the artifact's definitions) and
+`x_defs`, `x_outcomeError` (the source's exact row in the artifact's definitions) and
 `x_artifact : SpecText.Row` (the artifact's printed row, bound and relaxed outcomes). -/
 syntax (name := qppmSourceRowDef)
   "qppm_source_row_def " ident " from " str " source_prog " str " for " str : command
@@ -102,8 +102,6 @@ def elabQppmSourceRowDef : CommandElab := fun stx => do
             name := n, levelParams := [], type, value, hints := .abbrev, safety := .safe })
         add name (mkConst ``SpecBlock) (toExpr r.block)
         add (name.appendAfter "_defs") (mkConst ``DefEnv) (toExpr r.defs)
-        add (name.appendAfter "_checks")
-          (mkApp (mkConst ``List [0]) (mkConst ``CompilationChecks.Check)) (toExpr r.checks)
         add (name.appendAfter "_outcomeError")
           (mkApp (mkConst ``Option [0]) (mkConst ``SExpr)) (toExpr r.probability)
         add (name.appendAfter "_artifact") (mkConst ``Row) (toExpr r.artifact)

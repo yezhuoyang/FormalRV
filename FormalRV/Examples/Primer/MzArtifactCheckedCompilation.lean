@@ -110,7 +110,7 @@ theorem semantic_spec (dim Q CB theta phaseNum phaseDen fuel : Nat)
     (hCB : CB + 2 ≤ dim) (hQR : Q + 1 ≤ CB)
     (hsource : specOutcomesOf mzReq checkedTarget_defs fuel
       (specCtx dim Q CB theta phaseNum phaseDen) dim (model dim Q CB)) :
-    Verified (witness dim Q CB theta phaseNum phaseDen fuel) checkedTarget_checks ∧
+    Verified (witness dim Q CB theta phaseNum phaseDen fuel) CompilationChecks.all ∧
     (compilePPM sourceBody).map railNorm = some targetBody ∧
     ∃ actual : BaseCom dim,
       Synthesis.denote Synthesis.truncate [] 8 [] dim (.lit 0) (.lit 0) (.add r (.lit 1))
