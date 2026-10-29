@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBandFramed
+import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ScatterBandFramed
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftStageContract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohMxRows
 import FormalRV.QParamSpec.Basis.BasisAct

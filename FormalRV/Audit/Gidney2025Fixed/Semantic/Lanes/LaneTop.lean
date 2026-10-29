@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneTopReq
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneTopStart
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxLower
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.TopSemantic
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRecoverRow
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopRecoverRow
 
 /-!
 # The lane program's top

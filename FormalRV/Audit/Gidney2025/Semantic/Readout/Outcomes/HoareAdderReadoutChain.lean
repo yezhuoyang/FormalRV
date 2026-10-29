@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFrame
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubPlacement
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddSub.HoareModAddSubPlacement
 
 /-!
 # Readout cell layout and parsed source row for the adder readout

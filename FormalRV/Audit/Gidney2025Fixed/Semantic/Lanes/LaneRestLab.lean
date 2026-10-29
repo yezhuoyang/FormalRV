@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneLabels
-import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRestPair
+import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRestPair
 
 /-!
 # The lanes' master label at a prime's rest

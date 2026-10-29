@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxBasis
-import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRun3
+import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxRun3
 
 /-!
 # The mask on the lane input family

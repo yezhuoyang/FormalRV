@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAdderReadoutChain
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4Window
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Calls.HoareLoop4Window
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Readout.HoareLoop1ReadoutContract
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPlacement
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAddBackPlacement
 
 /-!
 # Arithmetic and readout lowering, contexts and geometry of the fourth step

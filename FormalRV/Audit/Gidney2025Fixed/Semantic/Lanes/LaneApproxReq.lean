@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LanePrimesRow
-import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxRow
+import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxRow
 
 /-!
 # The lane approximate modular exponentiation's spec row, as parsed

@@ -129,7 +129,7 @@ definitional equality: the pattern of `CorpusArithResourceModAddChain` §0 for `
    already moves fifteen GE2021 rows (`CainXu2026/Semantic/FullState/Shared/Transport.lean`). The
    readout's distance to the exact Fourier transform is Gidney 2025's
    `Readout/Fourier/QftReadPhaseBanded` (`readout_fourier_distLe`, `two_readout_dist`, generic in the
-   widths); the top composition follows `Gidney2025/Semantic/Composition/TopReadoutGap`
+   widths); the top composition follows `Gidney2025/Semantic/Composition/Success/TopReadoutGap`
    (`readoutGap_of_top`, `AdaptiveReadout.sqrt_classMass_sub_le`): the root of the success mass
    loses at most `2π(nA + ehL)/2^g`, about `4.4·10⁻⁶` at `g = 32`.
 3. **GE2021 and Cain–Xu use it.** `GE2021.shared.prog` and `CainXu2026.prog` `use`

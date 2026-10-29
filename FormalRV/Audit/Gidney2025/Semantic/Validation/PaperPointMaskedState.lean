@@ -1,11 +1,11 @@
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointAccumulator
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopWordMass
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopWordMass
 
 /-!
 # The masked state at the RSA-2048 paper point (finding S2, stage 6, theorems T5 and T6)
 
-`Composition.MaskedStateDistance.wordDist_eA_eI_le_of_top` (T5) and
-`Composition.TopWordMass.sqrt_progMass_ge_of_top` (T5 with T6) read the parsed `requires` and
+`Composition.Success.MaskedStateDistance.wordDist_eA_eI_le_of_top` (T5) and
+`Composition.Success.TopWordMass.sqrt_progMass_ge_of_top` (T5 with T6) read the parsed `requires` and
 nothing else: the reconstruction law `CrtUnits` is its 65th conjunct (finding S12). At the paper point the `requires` is proved (`PaperPointRequires`), so no hypothesis is left:
 
 * `paper_point_masked_distance`: the program's masked state and the ideal masked state are at

@@ -92,7 +92,7 @@ file it replaces or edits into `compiler/_scratch/gidney-install-check/snapshot-
 - **Retired**, by the owner's decision of 2026-09-30: `Semantic/Primes/HoarePrimeState/Entry/ExitHandoff`.
   These state the pre-repair slice model. Their three imports were removed from
   `Audit/Semantic/Shared/Composition/Hoare.lean`.
-- **Root import:** `import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous`.
+- **Root import:** `import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopNonvacuous`.
 - **Trace drops:** `compiler/_scratch/gidney-install-check/drop_traces.py`, from
   `trace_drops.txt`. It drops the `.trace` of the 74 modules that read the `.prog`/`.qppm`, as
   `scripts/build/build_hoare.py` does.

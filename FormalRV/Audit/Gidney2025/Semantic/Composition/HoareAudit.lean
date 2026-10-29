@@ -6,11 +6,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Contracts.HoareRequirements
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Cleanup.HoareVentCancellation
 import FormalRV.Audit.Gidney2025.Semantic.Validation.VentContractRegression
-import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBand
+import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ScatterBand
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrep
 import FormalRV.Audit.Gidney2025.Semantic.Composition.BitAndValue
 import FormalRV.Verifier.ProofGate
-import FormalRV.Audit.Gidney2025.Semantic.Composition.ScatterBandFramed
+import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ScatterBandFramed
 import FormalRV.Audit.Gidney2025.Semantic.Preparation.GradientPrepFramed
 
 /-!

@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1Lowe
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.HoareLookupCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareXReadoutInstrument
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutFrame
-import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailWindow
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.HoareTailWindow
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryCoherent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductSupport
 

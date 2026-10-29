@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Coherent.HoareLoop1CohRow
-import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.HoareOnePrimeTools
+import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.HoareOnePrimeTools
 
 /-!
 # Coherent `gLoop1` row on pairs of members

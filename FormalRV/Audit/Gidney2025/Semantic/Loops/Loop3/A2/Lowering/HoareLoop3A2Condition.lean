@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3Geometry
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Family
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackCondition
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.HoareModAddBackCondition
 
 /-!
 # Conditional band of the A2 candidate

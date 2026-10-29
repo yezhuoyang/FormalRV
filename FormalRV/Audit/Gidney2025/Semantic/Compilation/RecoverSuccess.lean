@@ -1,12 +1,12 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.StochasticSuccess
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRecoverRow
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopRecoverRow
 
 /-!
 # `Gidney2025.qppm` judged by single-shot recovery, under independent stochastic faults
 
 The parsed row judges a run by the good-pair event, one sample of the paper's multi-sample
 recovery. At Ekerå–Håstad `s = 1` a run is judged by recovery itself: the row `trowRec`
-(`Composition/TopRecoverRow`) has the recoverable test on the same two record words as its
+(`Composition/Success/TopRecoverRow`) has the recoverable test on the same two record words as its
 `outcomes` column. This module carries that row to the compiled artifact and adds faults:
 
 * `rec_artifact_meets`: under the paper's Assumption 2 for the recoverable event and the margin

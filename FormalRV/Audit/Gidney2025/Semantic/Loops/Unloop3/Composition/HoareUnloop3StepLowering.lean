@@ -1,9 +1,9 @@
-import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailRow
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.HoareTailRow
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.ParityGridPair
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Tail
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Locality.HoareLoop3CopyGeometry
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3StepValue
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareContract
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.Compare.HoareCompareContract
 
 /-!
 # `gUnloop3Step`, lowered

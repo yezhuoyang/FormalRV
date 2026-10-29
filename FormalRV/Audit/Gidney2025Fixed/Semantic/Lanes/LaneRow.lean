@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRowFinal
+import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.PrimesRow.PrimesRowFinal
 
 /-!
 # The writers of the lane program's prime loop

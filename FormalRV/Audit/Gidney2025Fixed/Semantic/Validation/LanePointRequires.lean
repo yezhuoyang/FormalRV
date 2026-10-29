@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.LanePointTables
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointRequires
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopNonvacuous
 
 /-!
 # The lane program's top `requires` holds at the `s = 1` RSA-2048 point

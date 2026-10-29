@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepChannel
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Calls.HoareLoop4StepChannel
 
 /-!
 # Table laws read from the parsed fourth-step row

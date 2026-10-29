@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4LookupContract
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Calls.HoareLoop4LookupContract
 
 /-!
 # Fourth-loop lookup composed with the arithmetic, readout and fixup

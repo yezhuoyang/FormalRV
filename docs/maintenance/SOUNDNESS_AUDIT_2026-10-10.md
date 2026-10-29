@@ -53,7 +53,7 @@ end-to-end theorems are not instantiated at their points.
 
 **Claimed.** Gidney2025's success bound `1/8 ≤ progMass` holds "under the paper's Assumption 2",
 carried as `Assumption2Gap T u δ := (1 − δ)·idealMass u ≤ progMass T u`
-(`Composition/TopRow3.lean:56`), and `TopNonvacuous` said `top_outcomes_of_gap` applies to an
+(`Composition/Top/TopRow3.lean:56`), and `TopNonvacuous` said `top_outcomes_of_gap` applies to an
 actual context.
 
 **What holds.**
@@ -116,10 +116,10 @@ acceptances, 0 rejections) after the stale-read invalidation.
 deleted. The success theorem (`TopRow4.top_outcomes_of_assumption2`, and `TopSemantic`, `ArtifactMeetsSpec`, `ArtifactMeetsSpecCT`,
 `EndToEnd`, `PrintedSpec`, `PaperPointEndToEnd` above it) names two hypotheses besides the parsed `requires`:
 - `Assumption2 u : (1 − S)·idealMass u ≤ maskedIdealMass u`, the paper's Assumption 2 on the instance's ideal masked state read by
-  the exact Fourier transform (`Composition/TopAssumption2`, the design's §4b; no program object). Not proved, by the paper or here.
+  the exact Fourier transform (`Composition/Success/TopAssumption2`, the design's §4b; no program object). Not proved, by the paper or here.
 - `SuccessMargin u`, a numeric inequality on the instance, proved at the RSA-2048 point (`paper_point_margin`).
 
-Theorem T7 is no hypothesis any more: `Composition/TopReadoutGap.readoutGap_of_top` proves
+Theorem T7 is no hypothesis any more: `Composition/Success/TopReadoutGap.readoutGap_of_top` proves
 `ReadoutGap u : √(maskedIdealMass u) − 2π(mx+my)/2^gradBits ≤ √(wordMass u (eI u))` from the parsed `requires` (the layout and width
 conjuncts of `TopNum`, and the mask conjuncts `2^maskBits ≤ trunc ≤ 2^f`, `trunc = Mtrunc(modN, shT) ≥ 1`; no numeric side
 condition). Its parts: adaptive readouts are isometries and Lipschitz in their stage phases (`QParamSpec/Basis/AdaptiveReadout`:
@@ -134,7 +134,7 @@ With T1–T7: `√progMass ≥ √((1 − S)/6) − readoutEta − √(2·accDel
 `readoutGap_of_top`). At the paper point, under `Assumption2 uP` alone: `13/100 ≤ progMass TR uP` (`paper_point_success_mass`;
 readout gap at most 3·10⁻⁶, masked-state distance at most 71/2000, `S = 2^28/4753864465`).
 
-Theorem T8 (faithfulness of the definition the assumption is stated with): `Composition/TopAssumption2Faithful.maskedIdealMass_unmasked`,
+Theorem T8 (faithfulness of the definition the assumption is stated with): `Composition/Success/TopAssumption2Faithful.maskedIdealMass_unmasked`,
 with `maskBits = 0` and `shT = 0`, a base coprime to the modulus, `h·g^d ≡ 1 (mod N)`, `d < 2^(mx−my)`, `my ≤ mx`, `mx + my = m` and
 the order guard of `ModularFourier.modular_fourier_sum_eq_ehProb`: `maskedIdealMass u = idealMass u`. The bound does not use it.
 
@@ -437,7 +437,7 @@ carry the program's `requires`). In Lean:
 - the clause and its meaning: `HoareResidueReconstruction.crtClause` is the parsed text of the conjunct, and
   `holds_crtClause_iff` proves that at a context carrying the tables it holds exactly when `CrtUnits` does (each prime at least 2);
 - the pin and the derivation: `TopFramed.c64 : conj 64 trow.requires = crtClause` (`rfl` against the parse) and
-  `TopFramed.crtUnits_of_top`, which gives `CrtUnits T (u "P")` from the parsed `requires` (`Composition/AccumulatorDeviation`);
+  `TopFramed.crtUnits_of_top`, which gives `CrtUnits T (u "P")` from the parsed `requires` (`Composition/Success/AccumulatorDeviation`);
 - T4–T6 without the hypothesis: `eA_near_eI_of_top`, `eA_near_eI_on_S2_of_top`, `wordDist_eA_eI_le_of_top`,
   `sqrt_progMass_ge_of_top`, `progMass_ge_sq_of_top`. The forms with `hcrt : CrtUnits …` are kept: `eA_near_eI_of_crtUnits`,
   `eA_near_eI_on_S2`, `wordDist_eA_eI_le`, `sqrt_progMass_ge_of_crtUnits`, `progMass_ge_sq_of_crtUnits`;
@@ -512,7 +512,7 @@ frequencies: `Pr[ehGoodPair(mx - my, my, ehLogD, wordRev(mx, c[cb, cb + mx)), wo
 **What holds.**
 - `gQftMeasure` measures data wire `base + w − 1 − u` at stage `u` into record `cb + u` (`gQftMeasure.prog`), with the parsed
   phase `qftReadPhase(w, g, r, x)`. Proved: with `w ≤ g` that phase is `exp(2πi·x·r/2^w)`, `x` the data word and `r` the record
-  word, both least significant bit first (`Readout/Fourier/QftReadPhaseKernel.ω_P_kernel`, `Composition/TopQftKernel.qφ_kernel`).
+  word, both least significant bit first (`Readout/Fourier/QftReadPhaseKernel.ω_P_kernel`, `Composition/Success/TopQftKernel.qφ_kernel`).
   So record `u` holds bit `u` of the frequency: the record word is the frequency itself. With `g < w` the rotations of the stages
   `d ≥ g` are dropped; that perturbs the phases (the gap T7 bounds) and does not reorder bits.
 - The gadget's own `ensures` puts `wordRev(w, r)` on the data wires and `r` on the records. The event reads the records and
