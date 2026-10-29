@@ -311,6 +311,10 @@ def CostExpr.readsVar (v : String) : CostExpr → Bool
 def Cost.scale (n : Nat) (c : Cost) : Cost :=
   { t := n * c.t, toff := n * c.toff, cliff := n * c.cliff, rot := n * c.rot, meas := n * c.meas }
 
+/-- No repetitions cost nothing. -/
+theorem cost_scale_zero (c : Cost) : Cost.scale 0 c = {} := by
+  simp [Cost.scale]
+
 /-- `Cost.scale` peels one repetition. -/
 theorem cost_scale_succ (n : Nat) (c : Cost) :
     Cost.scale (n + 1) c = Cost.scale n c + c := by

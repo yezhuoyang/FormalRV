@@ -119,9 +119,6 @@ theorem Cost.min_le_right (a b : Cost) : Cost.le (Cost.min a b) b := by
 private theorem cost_add_empty (c : Cost) : c + ({} : Cost) = c := by
   refine cost_ext ?_ ?_ ?_ ?_ ?_ <;> simp
 
-private theorem cost_scale_zero (c : Cost) : Cost.scale 0 c = ({} : Cost) := by
-  refine cost_ext ?_ ?_ ?_ ?_ ?_ <;> simp [Cost.scale]
-
 /-- **THE SHARED FOLD-MONOTONICITY LEMMA.**  Two accumulating folds over the SAME list, whose
     summands are pointwise ordered and whose seeds are ordered, stay ordered.  This is the `sum`
     case of every bracket theorem below — in BOTH directions, since the hypothesis is symmetric in
