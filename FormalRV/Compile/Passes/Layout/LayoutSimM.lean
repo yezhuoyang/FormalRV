@@ -4,8 +4,6 @@ import FormalRV.Compile.Passes.Layout.LayoutRulesM
 /-!
 # L5 over a family table: agreement, the encoding, the branch relation
 
-The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutSim.lean`: the same lemmas over a family table.
-
 Every declaration of `LayoutSim` whose statement mentions neither the rules, the agreement, the
 encoding nor a data wire is used from there unchanged (`Holds`, `Fresh`, `PHolds`, `PortsOK`,
 `SimR`, `SimKR`, …).  The rest is here, over `LayoutM.Lays`:

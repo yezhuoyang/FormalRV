@@ -6,7 +6,9 @@ import FormalRV.Compile.Passes.Toffoli.ToffoliBridge
 /-!
 # L5 over a family table: the simulation of the Toffoli leaf (`simK_toffoli`)
 
-The multi-family form of `FormalRV/Compile/Passes/Toffoli/ToffoliSound.lean`: the same lemmas over a family table.
+`simK_toffoli`: the program `toffV` that `Lays.toffoli` lays out simulates ppmc's `CCX(a, b, t)`:
+the derivation of that program simulates it (the rules' induction), and the pairing of
+`ToffoliSound` (`toff_fibre`, `simR_transfer`) carries the simulation to the pattern.
 -/
 
 set_option autoImplicit false

@@ -5,8 +5,6 @@ import FormalRV.Compile.Register.AddressedActionComplete
 /-!
 # The declared codes represent every compatible target: a family table
 
-The multi-family form of `FormalRV/Compile/Passes/Certify/CertifyDistinct.lean`.
-
 `CertifyM.compile_sound_certifiedM` decides the model obligation of the printed program with
 `codeLogicalB`: at the parameter point every target is interpreted in the table of codes and its
 signed-support certificate (`quantumCheck`) is computed, which costs a dense Pauli string over the

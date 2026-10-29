@@ -420,15 +420,6 @@ theorem lays_phys {fam : String} {π : Protocol} {nchecks : Nat} {sums : String 
       exact Nat.le_add_right _ _
   | conv _ hc ih => exact le_of_le_of_eq ih (hc env).2.1
 
-/-- The invariant after a construct that turns its body's port bindings into barriers. -/
-theorem Good.withPorts {env : Env} {Γ₀ Γ₁ : LState} {L₀ L : Ledger} (h₀ : Good env Γ₀ L₀)
-    (h₁ : Good env Γ₁ L) (hg : Grows L₀ L) (X : List PEntry) (hX : ∀ s p, PEntry.bound s p ∉ X)
-    (recs : List Entry) : Good env { Γ₁ with recs := recs, ports := X ++ Γ₀.ports } L :=
-  ⟨h₁.phys, h₁.log, fun s p hs ↦ by
-    rcases List.mem_append.mp hs with hs | hs
-    · exact absurd hs (hX s p)
-    · exact (h₀.ports s p hs).mono hg⟩
-
 theorem not_bound_barriers (W : List IdxExpr) : ∀ s p, PEntry.bound s p ∉ W.map PEntry.barrier := by
   intro s p hs
   obtain ⟨_, _, h⟩ := List.mem_map.mp hs

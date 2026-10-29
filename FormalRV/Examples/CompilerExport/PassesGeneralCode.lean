@@ -19,8 +19,8 @@ is the encoded logical state, and `c[0]` equals the parity of `c[4,6)`.
 
 The proof composes, for this one input:
 
-* L3 and L4, the Lean selection (`selected`), proved sound once (`Select.sound`);
-* one derivation of the L5 rules (`lays`), proved sound once (`Layout.lays_simK`);
+* L3 and L4, the Lean selection (`selected`), proved sound once (`Select.soundL`);
+* one derivation of the L5 rules (`lays`), proved sound once (`LayoutM.lays_simK`, at the one-family table);
 * the conversion check from the rules' output to the printed file (`converts`, sound by
   `Conv.conv_sound`);
 * the code's signed stabilizer receipt (`GeneralCodeBlockControls.receipt`) as a one-block

@@ -264,20 +264,6 @@ structure Encoding (M : Model (Fin (2 ^ width))) (fam : String) (dc lw k : Nat) 
         (∀ x y, ch (x + y) = ch x + ch y) ∧ ∀ R, ch (encodeDensity V R) =
           encodeDensity V (prepW lw (fun _ : Fin 1 ↦ ⟨ancWire dc k b 0, hb⟩) WireView.plusKet R)
 
-/-- A reserved-free data target grounds alike in agreeing environments. -/
-theorem Agrees.target {vctx : VContext} {env : Env} (h : Agrees fam vctx env) {target : LTarget}
-    (hfree : targetFree target = true) (hfam : ∀ f ∈ target, f.lfam = fam) :
-    env.target target = vtarget vctx target := by
-  simp only [Env.target, vtarget]
-  apply List.map_congr_left
-  intro f hf
-  have hff := List.all_eq_true.mp hfree f hf
-  simp only [Bool.and_eq_true] at hff
-  have hne : ¬ f.lfam = env.logicalFamily := by rw [hfam f hf]; exact h.family
-  simp only [Env.ground, vground, if_neg hne, Nat.zero_add, h.eval hff.1, h.eval hff.2]
-
-/-! ## §3. Record bindings -/
-
 /-- The slots a barrier on `w` hides: every value its index takes, at any point.  A literal
 index hides that slot; `*` hides the whole register. -/
 def covers (w : CSite) (r : FormalRV.QParamPPM.CReg) (i : Nat) : Prop :=

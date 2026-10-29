@@ -3,11 +3,9 @@ import FormalRV.Compile.Passes.Layout.LayoutSim.Derivations
 /-!
 # L5 simulation: structural facts about derivations, port bindings
 
-Frozen port bindings hold exactly when the bindings do (`pholds_freeze`); weakening for ports
-(`lays_addPorts`); every slot a body's new port entries may hide is covered by its preparations
-(`PCoveredBy`, `pmasks_pcovered`, `pbar_pcovers`) and masked by its `pmasks` at every parameter
-point (`lays_pmasks`); no rule changes the registers kept in the source record register
-(`lays_mirror`).
+Frozen port bindings hold exactly when the bindings do (`pholds_freeze`); every slot a body's new
+port entries may hide is covered by its preparations (`PCoveredBy`, `pmasks_pcovered`,
+`pbar_pcovers`) and masked by its `pmasks` at every parameter point (`lays_pmasks`).
 -/
 
 set_option autoImplicit false
@@ -114,28 +112,6 @@ theorem plookup_append (e : IdxExpr) (X : List PEntry) :
       · rename_i h1; rw [if_pos h1]; exact plookup_append e X R p h
       · cases h
 
-theorem portTarget_append (fam : String) (X : List PEntry) (R : List PEntry) :
-    ∀ (ops : List Operand) (t : LTarget), portTarget fam R ops = some t →
-      portTarget fam (R ++ X) ops = some t
-  | [], _, h => h
-  | .data f :: ops, t, h => by
-      simp only [portTarget] at h ⊢
-      split at h
-      · rename_i hf
-        rw [if_pos hf]
-        obtain ⟨t2, ht2, rfl⟩ := Option.map_eq_some_iff.mp h
-        rw [portTarget_append fam X R ops t2 ht2]
-        rfl
-      · cases h
-  | .port e kind :: ops, t, h => by
-      simp only [portTarget] at h ⊢
-      split at h
-      · rename_i patch hp
-        obtain ⟨t2, ht2, rfl⟩ := Option.map_eq_some_iff.mp h
-        rw [plookup_append e X R patch hp]
-        simp only [portTarget_append fam X R ops t2 ht2, Option.map_some]
-      · cases h
-
 theorem lastIf_addPorts (X : List PEntry) (last : Bool) (x : String) (a : IdxExpr)
     (start stop : LState) :
     lastIf last x a (start.addPorts X) (stop.addPorts X) = lastIf last x a start stop := rfl
@@ -167,99 +143,6 @@ theorem afterSelfCall_addPorts (X : List PEntry) (Γ : LState) (sg : GSum) (ri :
     (args : List IdxExpr) (δ : IdxExpr) :
     (Γ.addPorts X).afterSelfCall sg ri args δ = (Γ.afterSelfCall sg ri args δ).addPorts X := by
   simp [LState.addPorts, LState.afterSelfCall, List.append_assoc]
-
-/-- **Weakening for ports**: port entries appended below every entry, naming nothing, change no
-derivation: every rule prepends, and every port a derivation resolves is resolved above them. -/
-theorem lays_addPorts {X : List PEntry} (hX : X.flatMap PEntry.freeVars = []) {F : List Fact}
-    {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fam π nchecks sums C F Γ v q Γ') :
-    Lays fam π nchecks sums C F (Γ.addPorts X) v q (Γ'.addPorts X) := by
-  have hfv := LState.freeVars_addPorts hX
-  induction h with
-  | skip => exact .skip
-  | seq _ _ iha ihb => exact .seq iha ihb
-  | measure width reserve ht hfree hdst hwidth hreserve hmir =>
-      exact (Lays.measure width reserve (portTarget_append _ X _ _ _ ht) hfree hdst hwidth
-        hreserve (by exact hmir)).out_eq (by simp [LState.addPorts])
-  | measureStore width reserve ht hfree hdst hwidth hreserve hmir =>
-      exact (Lays.measureStore width reserve (portTarget_append _ X _ _ _ ht) hfree hdst hwidth
-        hreserve (by exact hmir)).out_eq (by simp [LState.addPorts])
-  | readout ht hfree hdst hw hw0 hmir =>
-      exact (Lays.readout (portTarget_append _ X _ _ _ ht) hfree hdst hw hw0
-        (by exact hmir)).out_eq (by simp [LState.addPorts, LState.afterReadout])
-  | readoutStore ht hfree hdst hw hw0 hmir =>
-      exact (Lays.readoutStore (portTarget_append _ X _ _ _ ht) hfree hdst hw hw0
-        (by exact hmir)).out_eq (by simp [LState.addPorts, LState.afterReadout])
-  | @fused F Γ g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅ w w₁ r₁ w₂ r₂ hc ht hfree hrec hdist hports hkind
-      hw₁ hw₂ hr₁ hr₂ hw hw0 hmir =>
-      exact (Lays.fused (Γ := Γ.addPorts X) w₁ r₁ w₂ r₂ hc ht hfree hrec hdist hports hkind hw₁ hw₂
-        hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addPorts, LState.afterFused])
-  | @fusedH F Γ c t h₁ p h₂ w w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind hw₁ hw₂ hr₁
-      hr₂ hw hw0 hmir =>
-      exact (Lays.fusedH (Γ := Γ.addPorts X) w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind
-        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addPorts, LState.afterFused])
-  | @hadamard F Γ q xFirst h w w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree hrec hdist hports hkind hw₁ hw₂ hw₃
-      hr₁ hr₂ hr₃ hw hw0 hmir =>
-      exact (Lays.hadamard (Γ := Γ.addPorts X) (xFirst := xFirst) w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree
-        hrec hdist hports hkind hw₁ hw₂ hw₃ hr₁ hr₂ hr₃ hw hw0 (by exact hmir)).out_eq
-        (by simp [LState.addPorts, LState.afterHad])
-  | @fusedPair F Γ c t u p a₃ r₆ r₇ w w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind hw₁ hw₂
-      hr₁ hr₂ hw hw0 hmir =>
-      exact (Lays.fusedPair (Γ := Γ.addPorts X) w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind
-        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addPorts, LState.afterFused])
-  | @ccz F Γ a b c us ns wx wz wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres hwx hwz hwx0
-      hwz0 hmir =>
-      exact (Lays.ccz (Γ := Γ.addPorts X) wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres
-        hwx hwz hwx0 hwz0 (by exact hmir)).out_eq (by simp [LState.addPorts, LState.afterCcz])
-  | toffoli ha hb ht hfree hpfree hrec hdist hkind hlen hmir _ ih =>
-      exact (Lays.toffoli ha hb ht hfree hpfree hrec hdist hkind hlen (by exact hmir) ih).out_eq
-        (by simp [LState.addPorts, List.append_assoc])
-  | frame ht hfree => exact .frame (portTarget_append _ X _ _ _ ht) hfree
-  | condFrame ht hfree hs hread => exact .condFrame (portTarget_append _ X _ _ _ ht) hfree hs hread
-  | condFrameSrc ht hfree hs hmir =>
-      exact .condFrameSrc (portTarget_append _ X _ _ _ ht) hfree hs (by exact hmir)
-  | @guard F Γ Γ₁ s b q band hs hread _ ih =>
-      exact (Lays.guard (Γ := Γ.addPorts X) (Γ₁ := Γ₁.addPorts X) hs hread ih).out_eq
-        (by simp [LState.addPorts, List.append_assoc])
-  | @guardSrc F Γ Γ₁ s b q hs hmir _ ih =>
-      exact (Lays.guardSrc (Γ := Γ.addPorts X) (Γ₁ := Γ₁.addPorts X) hs (by exact hmir) ih).out_eq
-        (by simp [LState.addPorts, List.append_assoc])
-  | @ite F Γ Γ₁ Γ₂ p a b qa qb g gv ev hg hgfree hgv hev hgvΓ hevΓ hgvF hevF hgvC hevC _ _ hgv₁
-      hev₂ iha ihb =>
-      have hev2 : ev ∉ (⟨(Γ₁.addPorts X).cur, (Γ.addPorts X).recs, (Γ.addPorts X).ports,
-          (Γ₁.addPorts X).blk, (Γ.addPorts X).mirror⟩ : LState).freeVars := by
-        have := hfv ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩
-        simp only [LState.addPorts] at this ⊢
-        rw [this]; exact hevΓ
-      exact (Lays.ite g gv ev hg hgfree hgv hev (by rw [hfv]; exact hgvΓ) hev2 hgvF hevF hgvC
-        hevC iha ihb hgv₁ hev₂).out_eq (by simp [LState.addPorts, List.append_assoc])
-  | iteTrue hp _ ih => exact .iteTrue hp ih
-  | iteFalse hp _ ih => exact .iteFalse hp ih
-  | @forRange F Γ Γb v lo hi b qb W ex hvd hlo hhi hvΓ hvlo hvhi hvW hvF hvC hbody hex hexn
-      hpitch last hlast ih =>
-      rw [← tripX_addPorts] at ih
-      refine (Lays.forRange W ex hvd hlo hhi (by rw [hfv]; exact hvΓ) hvlo hvhi hvW hvF hvC ih
-        (fun e he ↦ ?_) hexn hpitch last hlast).out_eq
-        (by rw [tripX_addPorts, lastIf_addPorts]; exact afterLoopX_addPorts X Γ b _ W _ _)
-      rw [tripX_addPorts]
-      exact hex e he
-  | @forDown F Γ Γb v kv hi b qb W hvd hk hhi hkhi hvhi hvk hvΓ hkΓ hvW hkW hvF hkF hvC hkC
-      hbody hpitch last hlast ih =>
-      rw [← trip_addPorts] at ih
-      exact (Lays.forDown W hvd hk hhi hkhi hvhi hvk (by rw [hfv]; exact hvΓ)
-        (by rw [hfv]; exact hkΓ) hvW hkW hvF hkF hvC hkC ih hpitch last hlast).out_eq
-        (by rw [trip_addPorts, lastIf_addPorts]; exact afterLoopX_addPorts X Γ b _ W _ _)
-  | rotate ht hfree hexp =>
-      exact (Lays.rotate (portTarget_append _ X _ _ _ ht) hfree hexp).out_eq
-        (by simp [LState.addPorts, LState.afterRot])
-  | prepare hslot =>
-      exact (Lays.prepare hslot).out_eq
-        (by simp [LState.addPorts, LState.afterPrep, List.append_assoc])
-  | call hfind hlen hargs hδ hrank hmir =>
-      exact (Lays.call hfind hlen hargs hδ hrank (by exact hmir)).out_eq (afterCall_addPorts X _ _ _ _)
-  | selfCall hfind hrec hlen hargs hδ hrank hpos hmir =>
-      exact (Lays.selfCall hfind hrec hlen hargs hδ hrank hpos (by exact hmir)).out_eq
-        (afterSelfCall_addPorts X _ _ _ _ _)
-  | conv _ hc ih => exact Lays.out_eq (.conv ih hc) rfl
 
 /-- Every slot the new port entries `pre` may hide is covered by the preparations `W`. -/
 def PCoveredBy (pre : List PEntry) (W : List IdxExpr) : Prop :=
@@ -737,55 +620,6 @@ theorem lays_pmasks {Γ Γ' : LState} {v : VProg} {q : Prog}
 theorem shift_records (env : Env) (c W : Cursors) (n : IdxExpr) :
     env.eval (c.shift n W).records = env.eval c.records + env.eval n * env.eval W.records := rfl
 
-theorem lays_cursor (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}
-    (h : Lays fam π nchecks sums C F Γ v q Γ') : env.eval Γ.cur.records ≤ env.eval Γ'.cur.records := by
-  induction h with
-  | skip => exact le_refl _
-  | seq _ _ iha ihb => exact le_trans iha ihb
-  | measure | measureStore =>
-      simp only [Cursors.advance, Env.eval_add]
-      exact Nat.le_add_right _ _
-  | readout | readoutStore =>
-      simp only [LState.afterReadout, Env.eval_add]
-      exact Nat.le_add_right _ _
-  | fused | fusedH | fusedPair =>
-      simp only [LState.afterFused, Cursors.fused₄, Cursors.fused₃, Cursors.fused₂,
-        Cursors.fused₁, Cursors.advance, Env.eval_add]
-      omega
-  | ccz =>
-      simp only [LState.afterCcz, cczPlan, Cursors.fused₄, Cursors.fused₃, Cursors.fused₂,
-        Cursors.fused₁, Cursors.advance, Env.eval_add, Env.eval_lit]
-      omega
-  | toffoli _ _ _ _ _ _ _ _ _ _ _ ih => exact ih
-  | hadamard =>
-      simp only [LState.afterHad, Cursors.had₅, Cursors.had₄, Cursors.had₃, Cursors.had₂,
-        Cursors.fused₁, Cursors.advance, Env.eval_add]
-      omega
-  | frame => exact le_refl _
-  | condFrame | condFrameSrc => exact le_refl _
-  | guard _ _ _ ih => exact ih
-  | guardSrc _ _ _ ih => exact ih
-  | ite _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ iha ihb => exact le_trans iha ihb
-  | iteTrue _ _ ih => exact ih
-  | iteFalse _ _ ih => exact ih
-  | forRange =>
-      simp only [LState.afterLoopX, LState.afterLoop, shift_records]
-      exact Nat.le_add_right _ _
-  | forDown =>
-      simp only [LState.afterLoopX, LState.afterLoop, shift_records]
-      exact Nat.le_add_right _ _
-  | call =>
-      simp only [LState.afterCall, Cursors.plus, Env.eval_add]
-      exact Nat.le_add_right _ _
-  | prepare => exact le_refl _
-  | rotate =>
-      simp only [LState.afterRot, Env.eval_add]
-      exact Nat.le_add_right _ _
-  | selfCall =>
-      simp only [LState.afterSelfCall, Cursors.plus, Env.eval_add]
-      exact Nat.le_add_right _ _
-  | conv _ hc ih => exact le_of_le_of_eq ih (hc env).2.2.2
-
 theorem shift_logical (env : Env) (c W : Cursors) (n : IdxExpr) :
     env.eval (c.shift n W).logical = env.eval c.logical + env.eval n * env.eval W.logical := rfl
 
@@ -832,21 +666,5 @@ theorem lays_logical (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}
       simp only [LState.afterSelfCall, Cursors.plus, Env.eval_add]
       exact Nat.le_add_right _ _
   | conv _ hc ih => exact le_of_le_of_eq ih (hc env).2.2.1
-
-/-- No rule changes the registers kept in the source record register. -/
-theorem lays_mirror {Γ Γ' : LState} {v : VProg} {q : Prog}
-    (h : Lays fam π nchecks sums C F Γ v q Γ') : Γ'.mirror = Γ.mirror := by
-  induction h with
-  | seq _ _ iha ihb => exact ihb.trans iha
-  | guard _ _ _ ih | guardSrc _ _ _ ih => exact ih
-  | toffoli _ _ _ _ _ _ _ _ _ _ _ ih => exact ih
-  | ite _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ihb => exact ihb
-  | iteTrue _ _ ih | iteFalse _ _ ih => exact ih
-  | conv _ _ ih => exact ih
-  | _ => rfl
-
-theorem lays_recAt (env : Env) {Γ Γ' : LState} {v : VProg} {q : Prog}
-    (h : Lays fam π nchecks sums C F Γ v q Γ') : env.recAt Γ.cur.records ≤ env.recAt Γ'.cur.records :=
-  Nat.add_le_add_left (lays_cursor env h) _
 
 end FormalRV.Compile.Passes.Layout

@@ -5,11 +5,10 @@ import FormalRV.Compile.Passes.Layout.LayoutDeriveM
 /-!
 # S6 and S7 as functions, over a family table
 
-The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutSplit.lean`: the same lemmas over a family table.
-
 `resolve` and `resolve_sound` (every result is a `Resolves fams` derivation); `collect` and `alloc`
 with one protocol per surgery (`π : ProtocolM`, as `derive`), and `alloc_sound` (every result is an
-`Allocates fams π ck` derivation).
+`Allocates fams π ck` derivation).  The resolution steps that read no data family and allocation's
+label table are those of `LayoutSplit`.
 -/
 
 set_option autoImplicit false

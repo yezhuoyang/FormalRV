@@ -10,8 +10,6 @@ import FormalRV.Compile.Passes.Layout.LayoutSoundFanM
 /-!
 # L5 over a family table is sound: the main theorem
 
-The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutMain.lean`: the same lemmas over a family table.
-
 `lays_simK`: every derivation of `LayoutM.Lays` simulates its VQEC program, rule by rule, the
 fused rules included (each surgery of a fused template at its own protocol `πm.at target`).
 -/

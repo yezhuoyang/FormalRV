@@ -5,12 +5,11 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Dynamic versus static scope, for the layout leaf semantics
 
-The multi-family form of `FormalRV/Compile/Passes/CallScope.lean`: the same lemmas over a family table.
-
-`CallScope`'s congruence of the leaves and its two scope theorems (`veval_congr`,
-`called_static`), for `Select.vLeafL N dc lw` in place of `Select.vLeaf dc lw k`.  Everything
-else of `CallScope` (free names, `VClosed`, `Visible`, `CtxAgree`, the patterns' names) is used
-from there.
+The congruence of the leaves and the two scope theorems for the layout leaf semantics
+`Select.vLeafL N dc lw`: `veval_congr` (a run depends only on the names the program mentions and
+those read below it) and `called_static` (a closed callee runs the same from the dynamic context as
+from the static one).  The free names, `VClosed`, `Visible`, `CtxAgree` and the patterns' names are
+those of `CallScope`.
 -/
 
 set_option autoImplicit false

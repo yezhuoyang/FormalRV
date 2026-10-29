@@ -5,7 +5,7 @@ import FormalRV.Compile.Passes.CallScopeM
 /-!
 # L5 over a family table: the call rule
 
-The multi-family form of `FormalRV/Compile/Passes/Layout/LayoutCall.lean`: the same lemmas over a family table.
+The call algebras, the callee's names and the caller's state after a call are those of `LayoutCall`.
 
 A laid-out gadget takes one family formal per data family: the first and the logical-ancilla
 family in the old two positions, the others after them (`GoodFormals`, `enter_eq`), as

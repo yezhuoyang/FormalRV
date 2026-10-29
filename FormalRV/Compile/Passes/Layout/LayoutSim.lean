@@ -41,6 +41,7 @@ proofs can use an invariant between trips.
 
 The parts, in order: `Records` (environments, the encoding, record bindings), `Ports` (port
 bindings and a preparation on the wiring), `Derivations` (structural facts about derivations for
-record bindings), `PortDerivations` (the same for port bindings), `Relation` (the branch relation,
-simulation of branch lists, and moving the relation between layout states and environments).
+record bindings), `PortDerivations` (the same for port bindings), `Relation` (the branch relation
+and simulation of branch lists). The same framework over a family table, and the structural facts
+about `LayoutM.Lays` derivations, are in `LayoutSimM`.
 -/

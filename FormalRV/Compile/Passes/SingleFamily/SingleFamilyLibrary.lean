@@ -1,5 +1,4 @@
 import FormalRV.Compile.Passes.SingleFamily.SingleFamilyFull
-import FormalRV.Compile.Passes.Validate.ValidateM
 
 /-!
 # The call algebras of the single family, fusions included
@@ -7,9 +6,9 @@ import FormalRV.Compile.Passes.Validate.ValidateM
 `Select.vLeafL_single` and `veval_single` relate the leaf semantics over the one-family layout to
 the single-family one for programs without fused or readout leaves.  This module extends them to
 every leaf the family contains (`progInFam`): the fused leaves run lists of base leaves, whose
-operands are the fused leaf's data factors and ports.  With `callsOK_fuel_single`, the old
-`LayoutCall.callsOK_fuel` (the call algebras implement every summarised gadget) is an instance of
-`LayoutM.callsOKs_fuel` at the one-family table; it is what the library theorems need.
+operands are the fused leaf's data factors and ports.  `callsOK_fuel_single`: the call algebras of
+the two single-family semantics implement every summarised gadget, the instance of
+`LayoutM.callsOKs_fuel` at the one-family table, which the library theorems of `Validate` use.
 -/
 
 set_option autoImplicit false
@@ -360,8 +359,8 @@ theorem simK_single (E : Layout.Encoding M fam dc lw k) {env : Env} {Γ Γ' : LS
   obtain ⟨S', hS, hsim⟩ := h.2 s t ((rel_single E).mpr hr)
   exact ⟨S', hS, sim_single E hsim⟩
 
-/-- **The call algebras of the two semantics implement every summarised gadget** (`LayoutCall.callsOK_fuel`), from
-the family-table theorem at the one-family table.  Every gadget of the library has a summary (the
+/-- **The call algebras of the two semantics implement every summarised gadget**, from the
+family-table theorem at the one-family table.  Every gadget of the library has a summary (the
 library theorems check that), so that its body lies in the family. -/
 theorem callsOK_fuel_single (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = n)
     (hR : 0 < π.rounds) (hk : 0 < k) (E : Layout.Encoding M fam dc lw k)

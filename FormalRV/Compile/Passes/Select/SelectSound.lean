@@ -1,7 +1,7 @@
 import FormalRV.Compile.Passes.Select.Select
 
 /-!
-# L4 is sound: VQEC semantics of the selected program = the source semantics
+# L4: the VQEC semantics and the agreement with the source
 
 The VQEC semantics `veval` has the source's structure (branching instrument, per-branch
 records, call fuel) and interprets a leaf through its operands: data operand
@@ -10,9 +10,11 @@ records, call fuel) and interprets a leaf through its operands: data operand
 The data base is the context field `base`, bound to `rv_database` when expressions are
 evaluated; a call sets the callee's base to the caller's `δ`.
 
-`sound`: for every derivation `Selects fam k δ p v` of a reserved-free source whose context
-agrees with the VQEC context — same scalars and tables, and placement = shift by `⟦δ⟧` — the
-two semantics are equal at every call budget, for the canonical density algebras.
+The agreement invariant `Agree` (same scalars and tables, and placement = shift by `⟦δ⟧`) and
+its transport through binders, embeddings and calls (`agree_bind`, `agree_embed`, `agree_call`).
+L4 is proved sound over a layout (`Select.soundL`, `SelectLayout`): for every derivation of a
+reserved-free source whose context agrees with the VQEC context, the two semantics are equal at
+every call budget.
 -/
 
 set_option autoImplicit false
@@ -273,55 +275,6 @@ theorem eval_free {ctx : Context} {vctx : VContext} {δ : GExpr} (hA : Agree ctx
   simp only [VContext.eval, VContext.scope, Context.index, henv, haenv]
   exact eval_cons_absent _ e _ _ _ (free_spec he)
 
-theorem pred_free {ctx : Context} {vctx : VContext} {δ : GExpr} (hA : Agree ctx vctx δ)
-    {p : GPred} (hp : predFree p = true) : p.eval vctx.scope vctx.aenv = p.eval ctx.env ctx.aenv := by
-  have h := fun (e : GExpr) (he : free e = true) ↦ eval_free hA he
-  cases p with
-  | testBit c n =>
-      simp only [predFree, Bool.and_eq_true] at hp
-      have hc := h c hp.1; have hn := h n hp.2
-      simp only [VContext.eval, Context.index] at hc hn
-      simp only [GPred.eval, hc, hn]
-  | isZero e =>
-      have he := h e hp; simp only [VContext.eval, Context.index] at he
-      simp only [GPred.eval, he]
-  | nonzero e =>
-      have he := h e hp; simp only [VContext.eval, Context.index] at he
-      simp only [GPred.eval, he]
-
-/-- **The operand lemma.**  The selected operand denotes the source factor's logical wire. -/
-theorem vWord_operand {ctx : Context} {vctx : VContext} {δ : GExpr} (hA : Agree ctx vctx δ)
-    (fam : String) (f : PFactorS) (hf : free f.qubit = true) :
-    vWord dataCapacity logicalWidth k vctx (operand fam k δ f) =
-      sourceWord dataCapacity logicalWidth ctx f := by
-  have he := eval_free hA hf
-  obtain ⟨f, kind, reg⟩ := f
-  cases reg with
-  | q =>
-      have hwire : vctx.eval ((δ.add f).div (.lit k)) * k + vctx.eval ((δ.add f).mod (.lit k)) =
-          vctx.eval δ + ctx.index f := by
-        simp only [VContext.eval] at he ⊢
-        simp only [NExpr.eval]
-        rw [Nat.div_add_mod', he]
-      simp only [operand, vWord, hwire, sourceWord, Context.site, hA.2.2, Except.toOption]
-      simp
-  | anc =>
-      simp only [operand, vWord, sourceWord, Context.site, he, Except.toOption]
-      simp
-
-theorem vWords_operands {ctx : Context} {vctx : VContext} {δ : GExpr} (hA : Agree ctx vctx δ)
-    (fam : String) : ∀ (ps : List PFactorS), factorsFree ps = true →
-      vWords dataCapacity logicalWidth k vctx (ps.map (operand fam k δ)) =
-        sourceWords dataCapacity logicalWidth ctx ps
-  | [], _ => rfl
-  | f :: ps, h => by
-      simp only [factorsFree, List.all_cons, Bool.and_eq_true] at h
-      have ih := vWords_operands hA fam ps h.2
-      simp only [vWords, sourceWords] at ih
-      simp only [vWords, sourceWords, List.map_cons, List.mapM_cons, vWord_operand hA fam f h.1, ih]
-
-/-! ## §6. Soundness -/
-
 theorem agree_bind {ctx : Context} {vctx : VContext} {δ : GExpr} (hA : Agree ctx vctx δ)
     (v : String) (hv : v ∉ δ.freeVars []) (hvr : v ≠ rvDatabase) (x : Nat) :
     Agree { ctx with env := (v, x) :: ctx.env } { vctx with env := (v, x) :: vctx.env } δ := by
@@ -338,128 +291,11 @@ theorem agree_embed {ctx : Context} {vctx : VContext} {δ e : GExpr} (hA : Agree
     rw [← eval_free hA he]; rfl
   simp only [Context.embedded, hA.2.2, hsum, Nat.add_assoc]
 
-theorem frame_eq {ctx : Context} {vctx : VContext} {δ : GExpr} (hA : Agree ctx vctx δ)
-    (fam : String) (ps : List PFactorS) (hps : factorsFree ps = true)
-    (s : State (Density logicalWidth)) :
-    vFrame dataCapacity logicalWidth k (ps.map (operand fam k δ)) vctx s =
-      CanonicalSourceExecution.sourceLeaf dataCapacity logicalWidth ctx (.frameP ps) s := by
-  simp only [vFrame, vWords_operands hA fam ps hps, CanonicalSourceExecution.sourceLeaf]
-  cases sourceWords dataCapacity logicalWidth ctx ps <;> rfl
-
-/-- **Structural soundness.**  Given call algebras that agree on agreeing contexts, every
-derivation preserves the body semantics. -/
-theorem evalBody_sound (fam : String) (ca : CallAlgebra (Density logicalWidth))
-    (cb : VCallAlgebra (Density logicalWidth))
-    (hcall : ∀ ctx vctx δ name args, Agree ctx vctx δ → args.all free = true →
-      cb vctx name args δ = ca ctx name args MapExpr.idM)
-    {δ : GExpr} {p : QParamPPMAST} {v : VProg} (h : Selects fam k δ p v) :
-    reservedFree p = true → ∀ ctx vctx, Agree ctx vctx δ →
-      vevalBody (vLeaf dataCapacity logicalWidth k) cb vctx v =
-        evalBody (CanonicalPreparation.sourceLeaf dataCapacity logicalWidth) ca ctx p := by
-  induction h with
-  | nop => intro _ _ _ _; rfl
-  | app _ _ iha ihb =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true] at hfree
-      funext s
-      simp only [vevalBody, evalBody, iha hfree.1 ctx vctx hA, ihb hfree.2 ctx vctx hA]
-  | @forRange δ w lo hi b b' hw _ ih =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true, bne_iff_ne, ne_eq] at hfree
-      obtain ⟨⟨⟨hwr, hlo⟩, hhi⟩, hb⟩ := hfree
-      funext s
-      simp only [vevalBody, evalBody, eval_free hA hlo, eval_free hA hhi]
-      congr 1
-      funext i
-      exact ih hb _ _ (agree_bind hA w hw hwr (ctx.index lo + i))
-  | @forRangeDown δ w hi b b' hw _ ih =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true, bne_iff_ne, ne_eq] at hfree
-      obtain ⟨⟨hwr, hhi⟩, hb⟩ := hfree
-      funext s
-      simp only [vevalBody, evalBody, eval_free hA hhi]
-      congr 1
-      funext i
-      exact ih hb _ _ (agree_bind hA w hw hwr i)
-  | @ite δ pr a b a' b' _ _ iha ihb =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true] at hfree
-      funext s
-      simp only [vevalBody, evalBody, pred_free hA hfree.1.1, iha hfree.1.2 ctx vctx hA,
-        ihb hfree.2 ctx vctx hA]
-  | @condFrame δ site ps =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true] at hfree
-      funext s
-      simp only [vevalBody, vLeaf, evalBody, eval_free hA hfree.1]
-      split
-      · exact frame_eq hA fam ps hfree.2 s
-      · rfl
-  | @cond δ site b b' _ _ ih =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true] at hfree
-      funext s
-      simp only [vevalBody, evalBody, eval_free hA hfree.1, ih hfree.2 ctx vctx hA]
-  | @embed δ e b b' _ ih =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true] at hfree
-      funext s
-      simp only [evalBody]
-      exact congrFun (ih hfree.2 _ _ (agree_embed hA hfree.1)) s
-  | @call δ g args =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true] at hfree
-      funext s
-      exact congrFun (hcall ctx vctx δ g args hA hfree.1) s
-  | @measP δ ps d =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true] at hfree
-      funext s
-      simp only [vevalBody, vLeaf, evalBody, vWords_operands hA fam ps hfree.1,
-        eval_free hA hfree.2]
-      rfl
-  | @frameP δ ps =>
-      intro hfree ctx vctx hA
-      funext s
-      simp only [vevalBody, vLeaf, evalBody]
-      exact frame_eq hA fam ps hfree s
-  | @prepMagic δ sp d =>
-      intro hfree ctx vctx hA
-      funext s
-      simp only [vevalBody, vLeaf, evalBody, eval_free hA hfree]
-      rfl
-  | @ppmRot δ ng ps exp magic al ah cl ch =>
-      intro hfree ctx vctx hA
-      simp only [reservedFree, Bool.and_eq_true] at hfree
-      funext s
-      simp only [vevalBody, vLeaf, evalBody, vWords_operands hA fam ps hfree.1,
-        eval_free hA hfree.2]
-      rfl
-
 /-- Gadget environments related by selection: same names and formals, reserved-free bodies,
 selected at the base `rv_database`. -/
 def GadgetsSelect (fam : String) (k : Nat) (gs : PPMGadgetEnv) (vgs : List VGadget) : Prop :=
   List.Forall₂ (fun g vg ↦ vg.name = g.name ∧ vg.params = g.params ∧
     reservedFree g.body = true ∧ Selects fam k (.var rvDatabase) g.body vg.body) gs vgs
-
-theorem find_selected {fam : String} {gs : PPMGadgetEnv} {vgs : List VGadget}
-    (hg : GadgetsSelect fam k gs vgs) (nm : String) :
-    (gs.find? (fun g ↦ g.name == nm) = none ∧ vgs.find? (fun g ↦ g.name == nm) = none) ∨
-    ∃ g vg, gs.find? (fun g ↦ g.name == nm) = some g ∧
-      vgs.find? (fun g ↦ g.name == nm) = some vg ∧
-      vg.name = g.name ∧ vg.params = g.params ∧ reservedFree g.body = true ∧
-      Selects fam k (.var rvDatabase) g.body vg.body := by
-  induction hg with
-  | nil => exact Or.inl ⟨rfl, rfl⟩
-  | @cons g vg rest vrest hr _ ih =>
-      obtain ⟨hn, hp, hf, hb⟩ := hr
-      by_cases hm : g.name = nm
-      · right
-        exact ⟨g, vg, by simp [List.find?, hm], by simp [List.find?, hn, hm], hn, hp, hf, hb⟩
-      · have h1 : (g.name == nm) = false := by simpa using hm
-        have h2 : (vg.name == nm) = false := by simpa [hn] using hm
-        simp only [List.find?, h1, h2]
-        exact ih
 
 theorem agree_call {ctx : Context} {vctx : VContext} {δ : GExpr} (hA : Agree ctx vctx δ)
     (g : PPMGadget) (vg : VGadget) (hp : vg.params = g.params) (args : List GExpr)
@@ -475,30 +311,6 @@ theorem agree_call {ctx : Context} {vctx : VContext} {δ : GExpr} (hA : Agree ct
       VContext.called]
     simp [NExpr.eval, hA.2.2]
     rfl
-
-/-- **L4 is sound.**  At every call budget, the VQEC semantics of a selected program equals
-the source semantics, for the canonical density algebras. -/
-theorem sound (fam : String) {gs : PPMGadgetEnv} {vgs : List VGadget}
-    (hg : GadgetsSelect fam k gs vgs) (fuel : Nat) :
-    ∀ {δ : GExpr} {p : QParamPPMAST} {v : VProg}, Selects fam k δ p v → reservedFree p = true →
-      ∀ ctx vctx, Agree ctx vctx δ →
-        veval (vLeaf dataCapacity logicalWidth k) vgs fuel vctx v =
-          eval (CanonicalPreparation.sourceLeaf dataCapacity logicalWidth) gs fuel ctx p := by
-  induction fuel with
-  | zero =>
-      intro δ p v h hfree ctx vctx hA
-      exact evalBody_sound fam _ _ (fun _ _ _ _ _ _ _ ↦ rfl) h hfree ctx vctx hA
-  | succ fuel ih =>
-      intro δ p v h hfree ctx vctx hA
-      apply evalBody_sound fam _ _ ?_ h hfree ctx vctx hA
-      intro ctx₁ vctx₁ δ₁ nm args hA₁ hargs
-      funext s
-      rcases find_selected hg nm with ⟨h1, h2⟩ | ⟨g, vg, h1, h2, _, hp, hf, hb⟩
-      · simp only [h1, h2]
-      · simp only [h1, h2, hp]
-        split
-        · exact congrFun (ih hb hf _ _ (agree_call hA₁ g vg hp args hargs)) s
-        · rfl
 
 /-- The program body starts at the identity placement and data base `0`. -/
 theorem agree_start (env : VarEnv) (aenv : ArrEnv) :

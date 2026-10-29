@@ -2,23 +2,20 @@ import FormalRV.Compile.Passes.Layout.LayoutMain
 import FormalRV.Compile.Passes.Layout.LayoutConv
 
 /-!
-# L5 calls are sound
+# L5 calls: the call algebras, the callee's names and the caller's state
 
-`LayoutSound.lays_simK` proves every rule but the call rule, whose simulation it takes as a
-hypothesis on the call algebras (`CallsOK`).  This module discharges that hypothesis for the
-algebras of the two semantics, `veval` and `run`, by induction on the call budget:
+What the call rule of L5 needs about the two semantics, `veval` and `run`, and the calling convention;
+the call rule itself is proved over a family table (`LayoutCallM.callsOKs_fuel`, `LayoutCallM.run_sound`):
 
-* the gadget layouts are summarised (`GadgetsLaid`): each callee body is laid out by the rules
-  from zero cursors, its summary records the state it ends in, and its callees rank lower;
+* the call algebras of the two semantics (`qcallAlg`, `vcallAlg`, `run_eq`, `qcallAlg_respects`);
 * a call enters the callee with the actuals `callActuals` (`enter_eq`): the callee's frame is
-  the caller's cursors, its scalars the actuals;
-* the VQEC callee, entered with the source's dynamic scope, runs as in the static context
-  (`Select.called_static`), which agrees with the QEC callee environment (`agrees_callee`);
-* the callee's final bindings, record and port, instantiated at the actuals, hold in the caller
-  (`rel_afterCall`); older bindings are barred;
-* the callee starts with no port bindings, and its logical-ancilla frame is the caller's cursor,
-  so every block it prepares is fresh for the caller too;
-* the model obligations of the printed program transfer to the rules' output (`qok_conv`).
+  the caller's cursors, its scalars the actuals; the callee's names (`callee_get`, `callee_eval`)
+  and its agreement with the static context (`agrees_callee`);
+* the callee's final bindings, record and port, instantiated at the actuals (`holds_inst`,
+  `fresh_inst`, `pholds_inst`);
+* the model obligations of the printed program transfer to the rules' output (`qok_conv`);
+* the gadget layouts the summaries describe (`GadgetsLaid`) and the operand and model obligations
+  of a call (`CallOK`, `QCallOK`).
 -/
 
 set_option autoImplicit false
@@ -32,7 +29,7 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv NExpr)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget vLeaf veval vevalBody
-  VCallAlgebra rvDatabase Visible vbinders vcalls vfv VClosed vbelow find_name staticCtx called_static
+  VCallAlgebra rvDatabase Visible vbinders vcalls vfv VClosed vbelow find_name staticCtx
   static_visible get_append_key get_append_notKey)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.AddressedPauliMatrix (Density)
@@ -85,13 +82,6 @@ noncomputable def vcallAlg (vgs : List VGadget) : Nat → VCallAlgebra (Density 
           if g.params.length = args.length then
             veval (vLeaf dc lw k) vgs n (caller.called g args base) g.body s
           else .error (.callArity name g.params.length args.length)
-
-theorem veval_eq (vgs : List VGadget) (n : Nat) (vctx : VContext) (v : VProg) :
-    veval (vLeaf dc lw k) vgs n vctx v =
-      vevalBody (vLeaf dc lw k) (vcallAlg (dc := dc) (lw := lw) (k := k) vgs n) vctx v := by
-  cases n <;> rfl
-
-/-! ## §2. Entering a callee -/
 
 /-- The QEC environment a call enters: the source formals and the hidden bases bound to the
 actuals, the frame offset by the caller's cursors. -/
@@ -312,59 +302,6 @@ theorem callee_eval (params : List String) (args : List IdxExpr) (δ : IdxExpr) 
     (calleeEnv env params args δ c).eval e = env.eval (e.subst (callSubst params args δ)) :=
   (eval_subst _ _ _ _ e (fun x hx ↦
     callee_get hA hvis hglob hG params args δ c hlen hbase hGp (he x hx))).symm
-
-include hA hvis hglob hG in
-/-- The callee's names under a binding of a name the call substitution neither binds nor
-mentions (a family's trip variable). -/
-theorem callee_eval_bind (params : List String) (args : List IdxExpr) (δ : IdxExpr) (c : Cursors)
-    (hlen : params.length = args.length) (hbase : ∀ x ∈ params, x ∉ baseNames)
-    (hGp : ∀ x ∈ params, x ∉ G) {x : String} (n : Nat)
-    (hσ : ∀ p ∈ callSubst params args δ, p.1 ≠ x ∧ x ∉ p.2.freeVars []) (e : IdxExpr)
-    (he : ∀ y ∈ e.freeVars [], y ≠ x → y ∈ params ∨ y = rvDatabase ∨ y ∈ G) :
-    ((calleeEnv env params args δ c).bind x n).eval e =
-      (env.bind x n).eval (e.subst (callSubst params args δ)) := by
-  simp only [Env.eval, Env.bind_scope]
-  refine (eval_subst _ _ _ _ e (fun y hy ↦ ?_)).symm
-  rw [Symbolic.ScalarEnv.get_cons]
-  by_cases hxy : x = y
-  · subst hxy
-    have hnone : (callSubst params args δ).find? (fun p ↦ p.1 == x) = none :=
-      List.find?_eq_none.mpr (fun p hp h ↦ (hσ p hp).1 (by simpa using h))
-    rw [hnone, if_pos rfl, Symbolic.ScalarEnv.get_cons, if_pos rfl]
-  · rw [if_neg hxy, callee_get hA hvis hglob hG params args δ c hlen hbase hGp
-      (he y hy (Ne.symm hxy))]
-    cases hf : (callSubst params args δ).find? (fun p ↦ p.1 == y) with
-    | none => rw [Symbolic.ScalarEnv.get_cons, if_neg hxy]
-    | some p =>
-        have hp := List.mem_of_find?_eq_some hf
-        exact ((envAgreeOn_bind env (hσ p hp).2 n).eval (fun _ h ↦ h)).symm
-
-include hA hvis hglob hG in
-theorem callee_recAt_bind (params : List String) (args : List IdxExpr) (δ : IdxExpr)
-    (c : Cursors) (hlen : params.length = args.length) (hbase : ∀ x ∈ params, x ∉ baseNames)
-    (hGp : ∀ x ∈ params, x ∉ G) {x : String} (n : Nat)
-    (hσ : ∀ p ∈ callSubst params args δ, p.1 ≠ x ∧ x ∉ p.2.freeVars [])
-    (hc : x ∉ c.records.freeVars []) (e : IdxExpr)
-    (he : ∀ y ∈ e.freeVars [], y ≠ x → y ∈ params ∨ y = rvDatabase ∨ y ∈ G) :
-    ((calleeEnv env params args δ c).bind x n).recAt e =
-      (env.bind x n).recAt (.add c.records (e.subst (callSubst params args δ))) := by
-  simp only [Env.recAt]
-  rw [callee_eval_bind hA hvis hglob hG params args δ c hlen hbase hGp n hσ e he, Env.eval_add,
-    (envAgreeOn_bind env hc n).eval (fun _ h ↦ h)]
-  simp only [calleeEnv, Env.bind]
-  omega
-
-include hA hvis hglob hG in
-theorem callee_recAt (params : List String) (args : List IdxExpr) (δ : IdxExpr) (c : Cursors)
-    (hlen : params.length = args.length) (hbase : ∀ x ∈ params, x ∉ baseNames)
-    (hGp : ∀ x ∈ params, x ∉ G) (e : IdxExpr)
-    (he : ∀ x ∈ e.freeVars [], x ∈ params ∨ x = rvDatabase ∨ x ∈ G) :
-    (calleeEnv env params args δ c).recAt e =
-      env.recAt (.add c.records (e.subst (callSubst params args δ))) := by
-  simp only [Env.recAt]
-  rw [callee_eval hA hvis hglob hG params args δ c hlen hbase hGp e he, Env.eval_add]
-  simp only [calleeEnv]
-  omega
 
 include hA hglob in
 /-- **The QEC callee environment agrees with the static VQEC callee context.** -/
@@ -732,169 +669,8 @@ theorem qok_conv {qcallOK : Env → String → List IdxExpr → Prop} (hq : QCal
 
 end qok
 
-/-- The callee starts where the caller stands: its logical-ancilla frame at the caller's cursor,
-over the caller's record and port bindings, frozen. -/
-theorem rel_callee {width : Nat} {M : Model (Fin (2 ^ width))} {fam : String}
-    (E : Encoding M fam dc lw k) {env : Env} {Γ : LState} {params : List String}
-    {args : List IdxExpr} {δ : IdxExpr} {mir : List FormalRV.QParamPPM.CReg}
-    (hmir : Γ.mirror = mir) {s : SState lw} {t : TState width}
-    (hr : Rel E env Γ s t) :
-    Rel E (calleeEnv env params args δ Γ.cur)
-      (((⟨zeroCursors, [], [], 0, mir⟩ : LState).addRecs (Γ.recs.map (Entry.freeze env))).addPorts
-        (Γ.ports.map (PEntry.freeze env))) s t := by
-  obtain ⟨ω, R, hPo, hq, hs⟩ := hr.quantum
-  refine ⟨⟨ω, R, ⟨hPo.lfam, hPo.data, ?_, ?_⟩, hq, hs⟩, hr.seam, ?_, ?_,
-    fun r hr' ↦ hr.mirror r (by rw [hmir]; exact hr')⟩
-  · show PHolds _ dc k ω _ ([] ++ Γ.ports.map (PEntry.freeze env))
-    rw [List.nil_append]
-    exact (pholds_freeze env _ dc k ω Γ.ports _).mpr hPo.holds
-  · show LiveBelow dc k ω ((calleeEnv env params args δ Γ.cur).frame.logical +
-      (calleeEnv env params args δ Γ.cur).eval (.lit 0))
-    simp only [calleeEnv, Env.eval_lit, Nat.add_zero]
-    exact hPo.below
-  · exact (holds_freeze env _ _ _ Γ.recs _).mpr hr.holds
-  · have hc : (calleeEnv env params args δ Γ.cur).recAt (.lit 0) = env.recAt Γ.cur.records := by
-      simp only [Env.recAt, calleeEnv, Env.eval_lit, Nat.add_zero]
-    show Fresh _ ((calleeEnv env params args δ Γ.cur).recAt (.lit 0)) _
-    rw [hc]
-    exact (fresh_freeze env _ _ Γ.recs).mpr hr.fresh
-
-/-! ## §5. The call rule is sound -/
-
 variable {width : Nat} {M : Model (Fin (2 ^ width))} {fam : String} {π : Protocol}
   {nchecks : Nat} {sums : String → Option GSum}
-
-/-- **The caller's state after a call**: the callee's final bindings, instantiated at the
-actuals, hold in the caller over the caller's own: the callee's run, laid out over the caller's
-bindings frozen, kept each of them except where its own entries hide it. -/
-theorem rel_afterCall (E : Encoding M fam dc lw k) {vctx : VContext} {env : Env}
-    {G : List String} {P : VarEnv} (hA : Agrees fam vctx env) (hvis : Visible G P vctx)
-    (hglob : env.globals = P) (hG : ∀ x ∈ G, reserved x = false ∧ x ≠ rvDatabase)
-    {Γ : LState} {sg : GSum} {args : List IdxExpr} {δ : IdxExpr}
-    (hlen : sg.params.length = args.length) (hbase : ∀ x ∈ sg.params, x ∉ baseNames)
-    (hGp : ∀ x ∈ sg.params, x ∉ G)
-    (hfv : ∀ x ∈ sg.finish.freeVars, x ∈ sg.params ∨ x = rvDatabase ∨ x ∈ G)
-    (hfresh : Fresh env (env.recAt Γ.cur.records) Γ.recs) (hmir : sg.finish.mirror = Γ.mirror)
-    {s : SState lw} {t : TState width}
-    (hr : Rel E (calleeEnv env sg.params args δ Γ.cur)
-      ((sg.finish.addRecs (Γ.recs.map (Entry.freeze env))).addPorts
-        (Γ.ports.map (PEntry.freeze env))) s t) :
-    Rel E env (Γ.afterCall sg args δ) s t := by
-  set ce := calleeEnv env sg.params args δ Γ.cur
-  set σ := callSubst sg.params args δ
-  have hrecs : ∀ x ∈ sg.finish.recs.flatMap Entry.freeVars, x ∈ sg.finish.freeVars :=
-    fun x hx ↦ List.mem_append_left _ (List.mem_append_right _ hx)
-  have hevalE : ∀ e : IdxExpr, (∀ x ∈ e.freeVars [], x ∈ sg.finish.freeVars) →
-      ce.eval e = env.eval (e.subst σ) := fun e he ↦
-    callee_eval hA hvis hglob hG sg.params args δ Γ.cur hlen hbase hGp e
-      (fun x hx ↦ hfv x (he x hx))
-  have hrecE : ∀ e : IdxExpr, (∀ x ∈ e.freeVars [], x ∈ sg.finish.freeVars) →
-      ce.recAt e = env.recAt (.add Γ.cur.records (e.subst σ)) := fun e he ↦
-    callee_recAt hA hvis hglob hG sg.params args δ Γ.cur hlen hbase hGp e
-      (fun x hx ↦ hfv x (he x hx))
-  have hinst : ∀ e ∈ sg.finish.recs, InstOK env ce σ Γ.cur.records e := by
-    intro e he
-    cases e with
-    | barrier _ => trivial
-    | frozen _ _ => trivial
-    | family s x lo hi b =>
-        intro hc
-        simp only [Bool.or_eq_false_iff, List.any_eq_false, Bool.or_eq_true, beq_iff_eq,
-          List.contains_iff_mem, not_or] at hc
-        obtain ⟨hσ, hcr⟩ := hc
-        have hσ' : ∀ p ∈ σ, p.1 ≠ x ∧ x ∉ p.2.freeVars [] := fun p hp ↦ by
-          obtain ⟨h1, h2⟩ := hσ p hp
-          exact ⟨h1, fun h ↦ h2 h⟩
-        have hcr' : x ∉ Γ.cur.records.freeVars [] := fun h ↦ by simp [h] at hcr
-        have hmem : ∀ y ∈ (Entry.family s x lo hi b).freeVars, y ∈ sg.finish.freeVars :=
-          fun y hy ↦ hrecs y (List.mem_flatMap.mpr ⟨_, he, hy⟩)
-        have hin : ∀ y ∈ s.idx.freeVars [] ++ b.lo.freeVars [] ++ b.hi.freeVars [], y ≠ x →
-            y ∈ sg.params ∨ y = rvDatabase ∨ y ∈ G := fun y hy hyx ↦
-          hfv y (hmem y (List.mem_append_right _ (List.mem_filter.mpr ⟨hy, bne_iff_ne.mpr hyx⟩)))
-        refine ⟨(hevalE _ (fun y hy ↦ hmem y (by simp [Entry.freeVars, hy]))).symm,
-          (hevalE _ (fun y hy ↦ hmem y (by simp [Entry.freeVars, hy]))).symm, fun n ↦ ⟨?_, ?_, ?_⟩⟩
-        · exact (callee_eval_bind hA hvis hglob hG sg.params args δ Γ.cur hlen hbase hGp n hσ'
-            s.idx (fun y hy hyx ↦ hin y (by simp [hy]) hyx)).symm
-        · exact (callee_recAt_bind hA hvis hglob hG sg.params args δ Γ.cur hlen hbase hGp n hσ'
-            hcr' b.lo (fun y hy hyx ↦ hin y (by simp [hy]) hyx)).symm
-        · exact (callee_recAt_bind hA hvis hglob hG sg.params args δ Γ.cur hlen hbase hGp n hσ'
-            hcr' b.hi (fun y hy hyx ↦ hin y (by simp [hy]) hyx)).symm
-    | bound s b =>
-        have hmem : ∀ x ∈ (Entry.bound s b).freeVars, x ∈ sg.finish.freeVars := fun x hx ↦
-          hrecs x (List.mem_flatMap.mpr ⟨_, he, hx⟩)
-        refine ⟨(hevalE _ (fun x hx ↦ hmem x (by simp [Entry.freeVars, hx]))).symm,
-          (hrecE _ (fun x hx ↦ hmem x (by simp [Entry.freeVars, hx]))).symm,
-          (hrecE _ (fun x hx ↦ hmem x (by simp [Entry.freeVars, hx]))).symm⟩
-  have hcur : ce.recAt sg.finish.cur.records = env.recAt (Γ.afterCall sg args δ).cur.records :=
-    hrecE _ (fun x hx ↦ by
-      simp only [LState.freeVars, Cursors.freeVars, List.mem_append]
-      exact Or.inl (Or.inl (Or.inr hx)))
-  have hports : ∀ x ∈ sg.finish.ports.flatMap PEntry.freeVars, x ∈ sg.finish.freeVars :=
-    fun x hx ↦ by simp only [LState.freeVars, List.mem_append]; exact Or.inr hx
-  have hpinst : ∀ e ∈ sg.finish.ports, PInstOK env ce σ Γ.cur.logical e := by
-    intro e he
-    cases e with
-    | barrier _ => trivial
-    | bound sl pa =>
-        have hmem : ∀ x ∈ (PEntry.bound sl pa).freeVars, x ∈ sg.finish.freeVars := fun x hx ↦
-          hports x (List.mem_flatMap.mpr ⟨_, he, hx⟩)
-        refine ⟨(hevalE _ (fun x hx ↦ hmem x (by simp [PEntry.freeVars, hx]))).symm, ?_⟩
-        rw [hevalE _ (fun x hx ↦ hmem x (by simp [PEntry.freeVars, hx]))]
-        simp only [ce, calleeEnv, Env.eval_add]
-        omega
-    | frozen _ _ => trivial
-    | mask sl =>
-        have hmem : ∀ x ∈ (PEntry.mask sl).freeVars, x ∈ sg.finish.freeVars := fun x hx ↦
-          hports x (List.mem_flatMap.mpr ⟨_, he, hx⟩)
-        exact (hevalE _ (fun x hx ↦ hmem x (by simpa [PEntry.freeVars] using hx))).symm
-  have hlogc : ce.frame.logical + ce.eval sg.finish.cur.logical =
-      env.frame.logical + env.eval (Γ.afterCall sg args δ).cur.logical := by
-    rw [hevalE _ (fun x hx ↦ by simp [LState.freeVars, Cursors.freeVars, hx])]
-    simp only [ce, σ, calleeEnv, LState.afterCall, Cursors.plus, Cursors.inst, Env.eval_add]
-    omega
-  obtain ⟨ω, R, hPo, hq, hs⟩ := hr.quantum
-  refine ⟨⟨ω, R, ⟨hPo.lfam, hPo.data, ?_, ?_⟩, hq, hs⟩, hr.seam, ?_, ?_,
-    fun r hr' ↦ hr.mirror r (show r ∈ sg.finish.mirror by rw [hmir]; exact hr')⟩
-  · show PHolds env dc k ω _ (sg.finish.ports.map (PEntry.inst σ Γ.cur.logical) ++ Γ.ports)
-    have h0 := hPo.holds
-    simp only [LState.addPorts, LState.addRecs] at h0
-    refine pholds_append_intro env dc k ω _ _ _ (pholds_inst σ Γ.cur.logical dc k ω _ _ hpinst
-      (pholds_prefix _ _ _ _ _ _ _ h0)) ?_
-    have h2 := pholds_append ce dc k ω _ _ _ h0
-    rw [pholds_freeze] at h2
-    refine pholds_weaken env dc k ω Γ.ports _ _ (fun i hi ↦ ?_) h2
-    rcases hi with hF | ⟨e, he, hh⟩
-    · exact Or.inl hF
-    · exact Or.inr ⟨_, List.mem_map_of_mem he, phides_inst (hpinst e he) hh⟩
-  · show LiveBelow dc k ω (env.frame.logical + env.eval (Γ.afterCall sg args δ).cur.logical)
-    rw [← hlogc]; exact hPo.below
-  · show Holds env s.records t.records _ (sg.finish.recs.map (Entry.inst σ Γ.cur.records) ++
-      Γ.recs)
-    have h1 := hr.holds
-    simp only [LState.addRecs] at h1
-    refine holds_append_intro env _ _ _ _ _
-      (holds_inst σ Γ.cur.records _ _ _ _ hinst (holds_prefix _ _ _ _ _ _ h1)) ?_
-    have h2 := holds_append ce _ _ _ _ _ h1
-    rw [holds_freeze] at h2
-    refine holds_weaken env _ _ Γ.recs _ _ (fun r i hri ↦ ?_) h2
-    rcases hri with hF | ⟨e, he, hh⟩
-    · exact Or.inl hF
-    · exact Or.inr ⟨_, List.mem_map_of_mem he, hides_inst_sub (hinst e he) hh⟩
-  · show Fresh env _ (sg.finish.recs.map (Entry.inst σ Γ.cur.records) ++ Γ.recs)
-    refine fresh_append_intro env _ _ _ (fresh_inst σ Γ.cur.records _ _ hinst ?_)
-      (fresh_mono _ ?_ _ hfresh)
-    · rw [← hcur]
-      exact fresh_prefix _ _ _ _ hr.fresh
-    · simp only [LState.afterCall, Cursors.plus, Env.recAt, Env.eval_add]
-      omega
-
-/-- A simulation of the rules' output is one of every program that converts from it. -/
-theorem simK_conv (E : Encoding M fam dc lw k) {env : Env} {Γ Γ' : LState}
-    {f : FormalRV.QParamPPM.Instrument.Step (Density lw)} {call : CallAlgebra (Fin (2 ^ width))}
-    (hcall : Conv.CallRespects call)
-    {q q' : Prog} {K : Kernel (Fin (2 ^ width))} (h : SimK E env Γ Γ' f (runBody M call env q) K)
-    (hc : Conv.conv q q' = true) : SimK E env Γ Γ' f (runBody M call env q') K :=
-  ⟨⟨h.1.1, fun t ht ↦ Conv.conv_sound M call hcall hc env t _ (h.1.2.1 t ht), h.1.2.2⟩, h.2⟩
 
 /-- The gadget layouts the summaries describe: each summarised gadget's VQEC body is laid out
 from zero cursors to its summary's state, under its own rank ceiling, into a program the QEC
@@ -938,167 +714,5 @@ theorem qcallOK_respects (M : Model (Fin (2 ^ width))) (qgs : List Gadget) :
   | 0 => fun _ _ _ _ _ ↦ Iff.rfl
   | n + 1 => fun env g args args' h ↦ by
       simp only [QCallOK, enter_congr env _ args args' h]
-
-/-- After a self-call only barriers are left over the callee's writes: at cursors that evaluate
-as the ordinary call's, its final state is a weakening of the ordinary call's. -/
-theorem rel_selfWeaken (E : Encoding M fam dc lw k) {env : Env} {Γ : LState} {sg : GSum}
-    {ri : RecInfo} {args : List IdxExpr} {δ : IdxExpr} {s : SState lw} {t : TState width}
-    (hpb : pbarOK ri.pbar sg.finish.ports = true)
-    (hrec : env.recAt (Γ.afterSelfCall sg ri args δ).cur.records =
-      env.recAt (Γ.afterCall sg args δ).cur.records)
-    (hlog : env.eval (Γ.afterSelfCall sg ri args δ).cur.logical =
-      env.eval (Γ.afterCall sg args δ).cur.logical)
-    (h : Rel E env (Γ.afterCall sg args δ) s t) : Rel E env (Γ.afterSelfCall sg ri args δ) s t := by
-  obtain ⟨ω, R, hPo, hqt, hs⟩ := h.quantum
-  refine ⟨⟨ω, R, ⟨hPo.lfam, hPo.data, ?_, ?_⟩, hqt, hs⟩, h.seam,
-    holds_callWrites env s.records t.records Γ.recs _, ?_, h.mirror⟩
-  · have h2 := pholds_append env dc k ω Γ.ports _ _ hPo.holds
-    refine pholds_barriers env dc k ω Γ.ports ri.pbar _ _ (fun i hi ↦ ?_) h2
-    rcases hi with hF | ⟨e, he, hh⟩
-    · exact Or.inl hF
-    · obtain ⟨x, hx, rfl⟩ := List.mem_map.mp he
-      exact Or.inr (pbar_pcovers hpb _ _ x hx i (PEntry.hides_covers env hh))
-  · rw [hlog]; exact hPo.below
-  · rw [hrec]
-    have hf := h.fresh
-    simp only [LState.afterCall] at hf
-    exact fresh_append_intro env _ Γ.recs _ (by simp [callWrites, Fresh])
-      (fresh_append env _ Γ.recs _ hf)
-
-/-- **Self-calls are ordinary calls, weakened**: where a recursive gadget's summary is its
-solved recurrence, a call of it at nonzero rank reserves exactly its footprint. -/
-theorem selfCallsOK_of_callsOK (E : Encoding M fam dc lw k) {R : String → List String} {P : VarEnv}
-    {vgs : List VGadget} {qgs : List Gadget}
-    {vcall : VCallAlgebra (Density lw)} {qcall : CallAlgebra (Fin (2 ^ width))}
-    {callOK : VContext → String → List IdxExpr → IdxExpr → Prop}
-    {qcallOK : Env → String → List IdxExpr → Prop}
-    (hlaid : GadgetsLaid fam π nchecks sums R vgs qgs)
-    (hRg : ∀ g, ∀ x ∈ R g, reserved x = false ∧ x ≠ rvDatabase) {n : Nat}
-    (hcalls : CallsOK E vcall qcall R P callOK qcallOK (sums := sums) (fam := fam) n) :
-    SelfCallsOK E vcall qcall R P callOK qcallOK (sums := sums) (fam := fam) n := by
-  intro g sg ri hfind hrec Γ args δ hlen hargs hδ hmir vctx env hA hvis hglob hbind hok hq hF hC
-  obtain ⟨K, hK⟩ := hcalls g sg hfind Γ args δ hlen hargs hδ hmir vctx env hA hvis hglob hbind
-    hok hq
-    (fun _ h ↦ absurd h List.not_mem_nil) hC
-  obtain ⟨_, _, _, _, _, _, _, hpar, _, _, hfv, _, hrc⟩ := hlaid g sg hfind
-  have hvis' : Visible (R g) P vctx := hvis.mono fun x hx ↦ by simp [vbelow, vcalls, hx]
-  obtain ⟨hcert, hsfv, hpb⟩ := hrc ri hrec
-  have hr0 : env.eval (.var ri.rank) ≠ 0 := hF _ (List.mem_singleton_self _)
-  have hce := hcert (calleeEnv env sg.params args δ Γ.cur)
-  have hcl := fun e (he : ∀ x ∈ e.freeVars [], x ∈ sg.params ∨ x = rvDatabase ∨ x ∈ R g) ↦
-    callee_eval hA hvis' hglob (hRg g) sg.params args δ Γ.cur hlen (fun x hx ↦ (hpar x hx).1)
-      (fun x hx ↦ (hpar x hx).2) e he
-  have hres : ∀ w : IdxExpr, env.eval (selfReserve ri.rank w) = env.eval w := by
-    intro w
-    simp only [selfReserve, Env.eval_mul, Env.eval_sub, Env.eval_lit]
-    have : 1 - (1 - (env.eval (.var ri.rank) - 0)) = 1 := by omega
-    rw [this, Nat.one_mul]
-  have hFv : ∀ x ∈ sg.finish.cur.freeVars, x ∈ sg.params ∨ x = rvDatabase ∨ x ∈ R g :=
-    fun x hx ↦ hfv x (by simp only [LState.freeVars, List.mem_append]; exact .inl (.inl hx))
-  have hrecs : env.recAt (Γ.afterSelfCall sg ri args δ).cur.records =
-      env.recAt (Γ.afterCall sg args δ).cur.records := by
-    simp only [LState.afterSelfCall, LState.afterCall, Cursors.plus, RecInfo.reservation,
-      Cursors.inst, Env.recAt, Env.eval_add, hres]
-    rw [← hcl _ (fun x hx ↦ hsfv x (by simp [Cursors.freeVars, hx])),
-      ← hcl _ (fun x hx ↦ hFv x (by simp [Cursors.freeVars, hx])), hce.2.2.2]
-  have hlogs : env.eval (Γ.afterSelfCall sg ri args δ).cur.logical =
-      env.eval (Γ.afterCall sg args δ).cur.logical := by
-    simp only [LState.afterSelfCall, LState.afterCall, Cursors.plus, RecInfo.reservation,
-      Cursors.inst, Env.eval_add, hres]
-    rw [← hcl _ (fun x hx ↦ hsfv x (by simp [Cursors.freeVars, hx])),
-      ← hcl _ (fun x hx ↦ hFv x (by simp [Cursors.freeVars, hx])), hce.2.2.1]
-  exact ⟨K, simKR_mono hK (fun _ _ h ↦ h) (fun _ _ h ↦ rel_selfWeaken E hpb hrecs hlogs h)⟩
-
-/-- **The call algebras of the two semantics implement every summarised gadget** at every call
-whose rank is below the budget. -/
-theorem callsOK_fuel (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = nchecks)
-    (hR : 0 < π.rounds) (hk : 0 < k) (E : Encoding M fam dc lw k) {R : String → List String}
-    {P : VarEnv} {vgs : List VGadget} {qgs : List Gadget}
-    (hlaid : GadgetsLaid fam π nchecks sums R vgs qgs) (hclosed : VClosed R vgs)
-    (hRg : ∀ g, ∀ x ∈ R g, reserved x = false ∧ x ≠ rvDatabase) :
-    ∀ n, CallsOK E (vcallAlg (dc := dc) (lw := lw) (k := k) vgs n) (qcallAlg M qgs n) R P
-      (CallOK dc lw k P vgs n) (QCallOK M qgs n) (sums := sums) (fam := fam) n := by
-  intro n
-  induction n with
-  | zero =>
-      intro g sg _ Γ args δ _ _ _ _ vctx env _ _ _ _ _ _ _ hC
-      rw [Env.eval_add, Env.eval_lit] at hC
-      omega
-  | succ n ih =>
-      intro g sg hfind Γ args δ hlen hargs hδ hmir vctx env hA hvis hglob _ hok hqok _ hC
-      obtain ⟨vg, qg, hvf, hqf, hparams, hform, ⟨qb, hlays, hconv⟩, hpar, hbinders, hnb, hfv, hdep,
-        _⟩ := hlaid g sg hfind
-      have hvis' : Visible (R g) P vctx := hvis.mono fun x hx ↦ by simp [vbelow, vcalls, hx]
-      have hnb' : ∀ x ∈ vg.params, x ∉ vbelow R vg.body := fun x hx ↦ hnb x (hparams ▸ hx)
-      have hlen' : vg.params.length = args.length := hparams ▸ hlen
-      have hbase : ∀ x ∈ vg.params, x ∉ baseNames := fun x hx ↦ (hpar x (hparams ▸ hx)).1
-      have hok' : LeavesOK dc lw k (CallOK dc lw k P vgs n)
-          (staticCtx P vctx vg args δ) vg.body := hok vg hvf
-      have hqb : QOK M (QCallOK M qgs n) (calleeEnv env sg.params args δ Γ.cur) qb :=
-        qok_conv (qcallOK_respects M qgs n) hconv (hqok qg hqf _
-          (enter_eq env qg fam sg.params args δ Γ.cur hform hlen (fun x hx ↦ (hpar x hx).1)))
-      -- the callee body, simulated one budget lower
-      have hAc := agrees_callee hA hglob vg args δ Γ.cur hargs hδ hlen' hbase
-      rw [hparams] at hAc
-      -- the callee's ceiling, in the callee's frame, is the call's rank
-      have hceil : (calleeEnv env sg.params args δ Γ.cur).eval sg.ceiling ≤ n := by
-        rw [callee_eval hA hvis' hglob (hRg g) sg.params args δ Γ.cur hlen
-          (fun x hx ↦ (hpar x hx).1) (fun x hx ↦ (hpar x hx).2) sg.ceiling (fun x hx ↦ by
-            simp only [GSum.ceiling, NExpr.freeVars, List.nil_append] at hx
-            exact hdep x hx)]
-        rw [Env.eval_add, Env.eval_lit] at hC
-        show env.eval (sg.callRank args δ) ≤ n
-        omega
-      obtain ⟨Kc, hKc₀⟩ := lays_simK E (vcallAlg (dc := dc) (lw := lw) (k := k) vgs n)
-        (qcallAlg M qgs n) R P (CallOK dc lw k P vgs n) (QCallOK M qgs n) hM hchecks hR hk ih
-        (selfCallsOK_of_callsOK E hlaid hRg ih) (lays_addPorts (pfreeze_freeVars env Γ.ports)
-          (lays_addRecs (freeze_freeVars env Γ.recs) hlays))
-        _ _ hAc (static_visible R P vctx vg args δ hlen' hnb') (by simp [calleeEnv, hglob])
-        hbinders hok' hqb (fun _ h ↦ absurd h List.not_mem_nil) hceil
-      have hKc := simK_conv E (qcallAlg_respects M qgs n) hKc₀ hconv
-      -- the two call steps are the callee's
-      have hv : vevalBody (vLeaf dc lw k) (vcallAlg (dc := dc) (lw := lw) (k := k) vgs (n + 1))
-          vctx (.call g args δ) =
-          vevalBody (vLeaf dc lw k) (vcallAlg (dc := dc) (lw := lw) (k := k) vgs n)
-            (staticCtx P vctx vg args δ) vg.body := by
-        funext s
-        show vcallAlg (dc := dc) (lw := lw) (k := k) vgs (n + 1) vctx g args δ s = _
-        simp only [vcallAlg, hvf, if_pos hlen']
-        rw [called_static R hclosed (List.mem_of_find?_eq_some hvf)
-            (by rw [find_name hvf]; exact hvis') args δ hlen' n,
-          veval_eq]
-        rfl
-      have hq : runBody M (qcallAlg M qgs (n + 1)) env (.call g (callActuals fam args δ Γ.cur)) =
-          runBody M (qcallAlg M qgs n) (calleeEnv env sg.params args δ Γ.cur) qg.gbody := by
-        funext t
-        show qcallAlg M qgs (n + 1) env g (callActuals fam args δ Γ.cur) t = _
-        simp only [qcallAlg, hqf,
-          enter_eq env qg fam sg.params args δ Γ.cur hform hlen (fun x hx ↦ (hpar x hx).1)]
-        rw [run_eq]
-        rfl
-      refine ⟨Kc, simKR_congr ⟨hKc.1, fun s t hr ↦ ?_⟩ hv hq⟩
-      obtain ⟨S', hS', hsim⟩ := hKc.2 s t (rel_callee E hmir.symm hr)
-      exact ⟨S', hS', simR_mono (fun s' t' hr' ↦ rel_afterCall E hA hvis' hglob (hRg g) hlen
-        (fun x hx ↦ (hpar x hx).1) (fun x hx ↦ (hpar x hx).2) hfv hr.fresh hmir hr') hsim⟩
-
-/-- **The layout theorem for whole runs, calls included**: at a budget above the rank ceiling
-of the program. -/
-theorem run_sound (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = nchecks)
-    (hR : 0 < π.rounds) (hk : 0 < k) (E : Encoding M fam dc lw k) {R : String → List String}
-    {P : VarEnv} {vgs : List VGadget} {qgs : List Gadget}
-    (hlaid : GadgetsLaid fam π nchecks sums R vgs qgs) (hclosed : VClosed R vgs)
-    (hRg : ∀ g, ∀ x ∈ R g, reserved x = false ∧ x ≠ rvDatabase) {n : Nat}
-    {C : IdxExpr} {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fam π nchecks sums C [] Γ v q Γ')
-    (vctx : VContext) (env : Env) (hA : Agrees fam vctx env) (hvis : Visible (vbelow R v) P vctx)
-    (hglob : env.globals = P) (hbind : ∀ x ∈ vbinders v, x ∉ vbelow R v)
-    (hok : LeavesOK dc lw k (CallOK dc lw k P vgs n) vctx v) (hq : QOK M (QCallOK M qgs n) env q)
-    (hC : env.eval C ≤ n) (s : SState lw) (t : TState width) (hr : Rel E env Γ s t) :
-    ∃ S' T', veval (vLeaf dc lw k) vgs n vctx v s = .ok S' ∧ run M qgs n env q t = .ok T' ∧
-      Sim E env Γ' S' T' := by
-  rw [veval_eq, run_eq]
-  exact layout_sound E _ _ R P _ _ hM hchecks hR hk
-    (callsOK_fuel hM hchecks hR hk E hlaid hclosed hRg n)
-    (selfCallsOK_of_callsOK E hlaid hRg (callsOK_fuel hM hchecks hR hk E hlaid hclosed hRg n)) h vctx env hA hvis hglob hbind hok
-    hq (fun _ h ↦ absurd h List.not_mem_nil) hC s t hr
 
 end FormalRV.Compile.Passes.Layout

@@ -34,7 +34,7 @@ branch export escapes).  A loop trip starts from those barriers too: an earlier 
 overwritten the slot (R1's `loop_entry`).
 
 **Allocation.**  A measurement takes its bands at the cursors and advances them, so every band
-it writes is fresh (`LayoutSound.lean` proves it).  The syndrome width is the protocol's
+it writes is fresh (`LayoutSoundM.lean` proves it).  The syndrome width is the protocol's
 `rounds × parents × checks`, a side condition at every parameter point; the reservation may
 exceed it, which is how R1 sizes a symbolically aliased target.  A loop body is laid out once,
 at cursors `trip × W` past the loop's, where the pitch `W` bounds one trip at every in-range

@@ -8,7 +8,8 @@ import FormalRV.Verifier.ProofGate
 It serves `docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §3 P2.
 
 * `cksum`: the number of checks of a list of parent blocks, each counted by its family.
-  `flatMap_checks_length` replaces the single-code `LayoutSound.flatMap_checks_length`.
+  `flatMap_checks_length`: the syndrome count of a list of parent blocks, from the per-family check
+  counts.
 * `FamTable`: the data families at a parameter point, each with its code and wire range.  The
   logical-ancilla family is not in the table; it has its own code.
 * `codeModelM`: the stabilizer-formalism model of several declared codes, one per family, and

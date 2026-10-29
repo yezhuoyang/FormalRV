@@ -3,14 +3,17 @@ import FormalRV.Compile.Passes.Layout.LayoutCallM
 /-!
 # The single-family layout theorem is an instance of the family-table one
 
-`run_sound_single` has the statement of `Layout.run_sound` (single family `fam`, one protocol
-`π`, one check count `n`) and is proved from `LayoutM.run_sound` at the one-family table:
-`fams = [fam]`, `N = Select.singlePoint fam k dc`, `ProtocolM.single π`, `ck = fun _ ↦ n`.
+`run_sound_single` is the layout theorem for whole runs over one family `fam`, one protocol `π` and
+one check count `n`, proved from `LayoutM.run_sound` at the one-family table: `fams = [fam]`,
+`N = Select.singlePoint fam k dc`, `ProtocolM.single π`, `ck = fun _ ↦ n`. The transfer lemmas
+(`Encoding.ofSingle`, `rel_single`, `sim_single`, `agrees_single`, `gadgetsLaid_single`,
+`lays_single_fanOK`, `fcallOK_single`) carry the single-family encoding, relation, layout rules and fan
+obligation to that table.
 
-The instance carries `inFam` (no fused or readout leaf) for the program and its gadgets, as `Select.veval_single`
-needs; `SingleFamilyFull.compile_sound_single` is the full statement, fusions included.
+The instance carries `inFam` (no fused or readout leaf) for the program and its gadgets, as
+`Select.veval_single` needs; `Passes.compile_sound` (`EndToEnd.lean`) is the full statement, fusions
+included.
 -/
-
 set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.LayoutM
@@ -230,8 +233,8 @@ theorem gadgetsLaid_single {R : String → List String} {vgs : List VGadget} {qg
 
 /-! ## §3. The single-family theorem -/
 
-/-- **`Layout.run_sound`, from the family-table theorem** (core rules): the single family is the
-one-family table. -/
+/-- **The layout theorem for whole runs over one family**, from the family-table theorem (core rules):
+the single family is the one-family table. -/
 theorem run_sound_single (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = n)
     (hR : 0 < π.rounds) (hk : 0 < k) (E : Layout.Encoding M fam dc lw k)
     {R : String → List String} {P : VarEnv} {vgs : List VGadget} {qgs : List Gadget}

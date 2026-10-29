@@ -4,9 +4,8 @@ import FormalRV.Compile.Passes.Layout.LayoutSim.Ports
 # L5 simulation: structural facts about derivations, record bindings
 
 Every slot a derivation's new entries may hide is covered by its writes (`CoveredBy`,
-`coveredBy_exports`, `covered_callWrites`); frozen bindings (`Entry.freeze`); the last trip's
-bindings hold after the loop (`holds_last`); and weakening: bindings appended below every entry,
-naming nothing, change no derivation (`lays_addRecs`).
+`coveredBy_exports`, `covered_callWrites`); frozen bindings (`Entry.freeze`); and the last trip's
+bindings hold after the loop (`holds_last`).
 -/
 
 set_option autoImplicit false
@@ -145,77 +144,6 @@ theorem coveredBy_lastIf {start stop : LState} {pre : List Entry} {W : List CSit
   · show CoveredBy ((tripAdds start stop).map (Entry.last x a)) W
     rw [tripAdds_eq hpre]
     exact coveredBy_last x a h
-
-theorem lays_recs {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fam π nchecks sums C F Γ v q Γ') :
-    ∃ pre, Γ'.recs = pre ++ Γ.recs ∧ CoveredBy pre (written sums v) := by
-  induction h with
-  | skip => exact ⟨[], rfl, by simp [CoveredBy]⟩
-  | seq _ _ iha ihb =>
-      obtain ⟨p1, h1, s1⟩ := iha
-      obtain ⟨p2, h2, s2⟩ := ihb
-      refine ⟨p2 ++ p1, by rw [h2, h1, List.append_assoc], ?_⟩
-      exact (s2.mono (fun w hw ↦ by simp [written, writtenBy, hw])).append
-        (s1.mono (fun w hw ↦ by simp [written, writtenBy, hw]))
-  | measure | measureStore | readout | readoutStore =>
-      refine ⟨[.bound _ _], rfl, fun e he r i hc ↦ ?_⟩
-      simp only [List.mem_singleton] at he
-      subst he
-      exact ⟨_, by simp [written, writtenBy, Entry.slot], hc⟩
-  | fused => exact ⟨_, rfl, coveredBy_barriers _⟩
-  | fusedH => exact ⟨_, rfl, coveredBy_barriers _⟩
-  | hadamard => exact ⟨_, rfl, coveredBy_barriers _⟩
-  | fusedPair => exact ⟨_, rfl, coveredBy_barriers _⟩
-  | ccz => exact ⟨_, rfl, coveredBy_barriers _⟩
-  | toffoli => exact ⟨_, rfl, coveredBy_barriers _⟩
-  | frame => exact ⟨[], rfl, by simp [CoveredBy]⟩
-  | condFrame => exact ⟨[], rfl, by simp [CoveredBy]⟩
-  | condFrameSrc => exact ⟨[], rfl, by simp [CoveredBy]⟩
-  | @guard _ Γ Γ₁ s b q band _ _ _ _ => exact ⟨_, rfl, coveredBy_barriers (written sums b)⟩
-  | @guardSrc _ Γ Γ₁ s b q _ _ _ _ => exact ⟨_, rfl, coveredBy_barriers (written sums b)⟩
-  | @ite _ Γ Γ₁ Γ₂ p a b qa qb _ _ _ _ _ _ _ _ _ _ _ _ _ =>
-      exact ⟨_, rfl, coveredBy_barriers (written sums a ++ written sums b)⟩
-  | iteTrue _ _ ih =>
-      obtain ⟨pre, h1, s1⟩ := ih
-      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simp [written, writtenBy, hw])⟩
-  | iteFalse _ _ ih =>
-      obtain ⟨pre, h1, s1⟩ := ih
-      exact ⟨pre, h1, s1.mono (fun w hw ↦ by simp [written, writtenBy, hw])⟩
-  | @forRange _ Γ Γb v lo hi b qb W ex _ _ _ _ _ _ _ _ _ _ hex _ _ last _ ih =>
-      obtain ⟨pre, hpre, hcov⟩ := ih
-      exact ⟨ex.map (·.entry lo hi) ++ (lastIf last v (.sub hi (.lit 1))
-          (Γ.tripX sums b (.sub (.var v) lo) W (ex.map (·.entry lo (.var v)))) Γb ++
-          (written sums b).map .barrier),
-        by simp only [LState.afterLoopX, LState.afterLoop, List.append_assoc],
-        (coveredBy_exports lo hi hex).append ((coveredBy_lastIf hpre hcov).append
-          (coveredBy_barriers (written sums b)))⟩
-  | @forDown _ Γ Γb v kv hi b qb W _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ last _ ih =>
-      obtain ⟨pre, hpre, hcov⟩ := ih
-      exact ⟨(lastIf last v (.lit 0) (Γ.trip sums b (.var kv) W) Γb).map
-          (Entry.last kv (.sub hi (.lit 1))) ++ (written sums b).map .barrier,
-        by simp only [LState.afterLoopX, LState.afterLoop, List.append_assoc],
-        (coveredBy_last _ _ (coveredBy_lastIf hpre hcov)).append
-          (coveredBy_barriers (written sums b))⟩
-  | @call _ Γ g args δ sg hfind _ _ _ _ =>
-      refine ⟨sg.finish.recs.map (Entry.inst (callSubst sg.params args δ) Γ.cur.records),
-        by simp only [LState.afterCall], ?_⟩
-      intro e he r i hc
-      show Covered (callSlots sums g args δ) r i
-      simp only [callSlots, hfind]
-      split
-      · exact covered_callWrites r i
-      · obtain ⟨e₀, he₀, rfl⟩ := List.mem_map.mp he
-        exact ⟨_, List.mem_map_of_mem he₀, covers_coverSite hc⟩
-  | prepare => exact ⟨[], rfl, by simp [CoveredBy]⟩
-  | rotate => exact ⟨[], rfl, by simp [CoveredBy]⟩
-  | selfCall hfind hrec =>
-      refine ⟨callWrites.map Entry.barrier, rfl, ?_⟩
-      intro e _ r i _
-      show Covered (callSlots sums _ _ _) r i
-      simp only [callSlots, hfind, hrec, Option.isSome_some, ↓reduceIte]
-      exact covered_callWrites r i
-  | conv _ _ ih => exact ih
-
-/-! ### Frozen bindings -/
 
 /-- A binding evaluated once in `env`, as frozen cells; a barrier stays. -/
 def Entry.freeze (env : Env) : Entry → Entry
@@ -525,97 +453,5 @@ theorem lastIf_addRecs {start stop : LState} {pre : List Entry} (X : List Entry)
     (hpre : stop.recs = pre ++ start.recs) (last : Bool) (x : String) (a : IdxExpr) :
     lastIf last x a (start.addRecs X) (stop.addRecs X) = lastIf last x a start stop := by
   simp only [lastIf, lastOf, tripAdds_addRecs X hpre]
-
-theorem Lays.out_eq {F : List Fact} {Γ Γ₁ Γ₂ : LState} {v : VProg} {q : Prog}
-    (h : Lays fam π nchecks sums C F Γ v q Γ₁) (e : Γ₁ = Γ₂) : Lays fam π nchecks sums C F Γ v q Γ₂ :=
-  e ▸ h
-
-theorem Lays.in_eq {F : List Fact} {Γ Γ' Γ₁ : LState} {v : VProg} {q : Prog}
-    (h : Lays fam π nchecks sums C F Γ v q Γ₁) (e : Γ = Γ') : Lays fam π nchecks sums C F Γ' v q Γ₁ :=
-  e ▸ h
-
-/-- **Weakening**: bindings appended below every entry, naming nothing, change no derivation:
-every rule prepends, and every read a derivation makes is answered above them. -/
-theorem lays_addRecs {X : List Entry} (hX : X.flatMap Entry.freeVars = []) {F : List Fact}
-    {Γ Γ' : LState} {v : VProg} {q : Prog} (h : Lays fam π nchecks sums C F Γ v q Γ') :
-    Lays fam π nchecks sums C F (Γ.addRecs X) v q (Γ'.addRecs X) := by
-  have hfv := LState.freeVars_addRecs hX
-  induction h with
-  | skip => exact .skip
-  | seq _ _ iha ihb => exact .seq iha ihb
-  | measure width reserve ht hfree hdst hwidth hreserve hmir =>
-      exact .measure width reserve ht hfree hdst hwidth hreserve (by exact hmir)
-  | measureStore width reserve ht hfree hdst hwidth hreserve hmir =>
-      exact .measureStore width reserve ht hfree hdst hwidth hreserve (by exact hmir)
-  | readout ht hfree hdst hw hw0 hmir => exact .readout ht hfree hdst hw hw0 (by exact hmir)
-  | readoutStore ht hfree hdst hw hw0 hmir =>
-      exact .readoutStore ht hfree hdst hw hw0 (by exact hmir)
-  | @fused F Γ g c t a₀ a₁ a₂ s₀ s₁ s₂ s₃ s₄ s₅ w w₁ r₁ w₂ r₂ hc ht hfree hrec hdist hports hkind
-      hw₁ hw₂ hr₁ hr₂ hw hw0 hmir =>
-      exact (Lays.fused (Γ := Γ.addRecs X) w₁ r₁ w₂ r₂ hc ht hfree hrec hdist hports hkind hw₁ hw₂
-        hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addRecs, LState.afterFused])
-  | @fusedH F Γ c t h₁ p h₂ w w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind hw₁ hw₂ hr₁
-      hr₂ hw hw0 hmir =>
-      exact (Lays.fusedH (Γ := Γ.addRecs X) w₁ r₁ w₂ r₂ hc ht hfree hpfree hrec hdist hports hkind
-        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addRecs, LState.afterFused])
-  | @hadamard F Γ q xFirst h w w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree hrec hdist hports hkind hw₁ hw₂ hw₃
-      hr₁ hr₂ hr₃ hw hw0 hmir =>
-      exact (Lays.hadamard (Γ := Γ.addRecs X) (xFirst := xFirst) w₁ r₁ w₂ r₂ w₃ r₃ hq hfree hpfree
-        hrec hdist hports hkind hw₁ hw₂ hw₃ hr₁ hr₂ hr₃ hw hw0 (by exact hmir)).out_eq
-        (by simp [LState.addRecs, LState.afterHad])
-  | @fusedPair F Γ c t u p a₃ r₆ r₇ w w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind hw₁ hw₂
-      hr₁ hr₂ hw hw0 hmir =>
-      exact (Lays.fusedPair (Γ := Γ.addRecs X) w₁ r₁ w₂ r₂ hc ht hu hfree hpfree hrec hdist hkind
-        hw₁ hw₂ hr₁ hr₂ hw hw0 (by exact hmir)).out_eq (by simp [LState.addRecs, LState.afterFused])
-  | @ccz F Γ a b c us ns wx wz wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres hwx hwz hwx0
-      hwz0 hmir =>
-      exact (Lays.ccz (Γ := Γ.addRecs X) wd ha hb hc hfree hpfree hrec hdist hkind hlen hwd hres
-        hwx hwz hwx0 hwz0 (by exact hmir)).out_eq (by simp [LState.addRecs, LState.afterCcz])
-  | toffoli ha hb ht hfree hpfree hrec hdist hkind hlen hmir _ ih =>
-      exact (Lays.toffoli ha hb ht hfree hpfree hrec hdist hkind hlen (by exact hmir) ih).out_eq
-        (by simp [LState.addRecs, List.append_assoc])
-  | frame ht hfree => exact .frame ht hfree
-  | condFrame ht hfree hs hread => exact .condFrame ht hfree hs (lookup_append _ _ X _ _ hread)
-  | condFrameSrc ht hfree hs hmir => exact .condFrameSrc ht hfree hs (by exact hmir)
-  | guard hs hread _ ih =>
-      exact (Lays.guard hs (lookup_append _ _ X _ _ hread) ih).out_eq
-        (by simp [LState.addRecs, List.append_assoc])
-  | guardSrc hs hmir _ ih =>
-      exact (Lays.guardSrc hs (by exact hmir) ih).out_eq (by simp [LState.addRecs, List.append_assoc])
-  | @ite F Γ Γ₁ Γ₂ p a b qa qb g gv ev hg hgfree hgv hev hgvΓ hevΓ hgvF hevF hgvC hevC _ _ hgv₁
-      hev₂ iha ihb =>
-      have hev' : ev ∉ (⟨(Γ₁.addRecs X).cur, (Γ.addRecs X).recs, (Γ.addRecs X).ports,
-          (Γ₁.addRecs X).blk, (Γ.addRecs X).mirror⟩ : LState).freeVars := by
-        have := hfv ⟨Γ₁.cur, Γ.recs, Γ.ports, Γ₁.blk, Γ.mirror⟩
-        simp only [LState.addRecs] at this ⊢
-        rw [this]; exact hevΓ
-      exact (Lays.ite g gv ev hg hgfree hgv hev (by rw [hfv]; exact hgvΓ) hev' hgvF hevF hgvC
-        hevC iha ihb hgv₁ hev₂).out_eq (by simp [LState.addRecs, List.append_assoc])
-  | iteTrue hp _ ih => exact .iteTrue hp ih
-  | iteFalse hp _ ih => exact .iteFalse hp ih
-  | @forRange F Γ Γb v lo hi b qb W ex hvd hlo hhi hvΓ hvlo hvhi hvW hvF hvC hbody hex hexn
-      hpitch last hlast ih =>
-      obtain ⟨pre, hpre, _⟩ := lays_recs hbody
-      rw [← tripX_addRecs] at ih
-      refine (Lays.forRange W ex hvd hlo hhi (by rw [hfv]; exact hvΓ) hvlo hvhi hvW hvF hvC ih
-        (fun e he ↦ ?_) hexn hpitch last hlast).out_eq
-        (by rw [tripX_addRecs, lastIf_addRecs X hpre]; exact afterLoopX_addRecs X Γ b _ W _ _)
-      rw [tripX_addRecs]
-      exact exportOK_addRecs X hpre (hex e he)
-  | @forDown F Γ Γb v kv hi b qb W hvd hk hhi hkhi hvhi hvk hvΓ hkΓ hvW hkW hvF hkF hvC hkC
-      hbody hpitch last hlast ih =>
-      obtain ⟨pre, hpre, _⟩ := lays_recs hbody
-      rw [← trip_addRecs] at ih
-      exact (Lays.forDown W hvd hk hhi hkhi hvhi hvk (by rw [hfv]; exact hvΓ)
-        (by rw [hfv]; exact hkΓ) hvW hkW hvF hkF hvC hkC ih hpitch last hlast).out_eq
-        (by rw [trip_addRecs, lastIf_addRecs X hpre]; exact afterLoopX_addRecs X Γ b _ W _ _)
-  | rotate ht hfree hexp => exact .rotate ht hfree hexp
-  | prepare hslot => exact .prepare hslot
-  | call hfind hlen hargs hδ hrank hmir =>
-      exact (Lays.call hfind hlen hargs hδ hrank (by exact hmir)).out_eq (afterCall_addRecs X _ _ _ _)
-  | selfCall hfind hrec hlen hargs hδ hrank hpos hmir =>
-      exact (Lays.selfCall hfind hrec hlen hargs hδ hrank hpos (by exact hmir)).out_eq
-        (afterSelfCall_addRecs X _ _ _ _ _)
-  | conv _ hc ih => exact Lays.out_eq (.conv ih hc) rfl
 
 end FormalRV.Compile.Passes.Layout

@@ -8,7 +8,9 @@ import FormalRV.Compile.Passes.Layout.LayoutSoundPairM
 /-!
 # L5 over a family table: the teleported CCZ on the target side (`fusedBlock_mix`, the stages, the views)
 
-The multi-family form of `FormalRV/Compile/Passes/Ccz/CczTarget.lean`: the same lemmas over a family table.
+`fusedBlock_mix`: a fused block's eight branches, each `1/8 · G (|e⟩⟨e|_x ⊗ reset ρ) G†`; the
+stages of the chain (`stage_block`, `stage_readout`, `stage_frame`, `stage_guard`, `stage_gframe`).
+The kernel facts, the operator algebra and the views are those of `CczTarget`.
 -/
 
 set_option autoImplicit false

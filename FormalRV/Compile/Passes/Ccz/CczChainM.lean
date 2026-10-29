@@ -5,7 +5,10 @@ import FormalRV.Compile.Passes.Fuse.FusionL
 /-!
 # L5 over a family table: the teleported CCZ's chain of kernels (`cczPlan_sim`)
 
-The multi-family form of `FormalRV/Compile/Passes/Ccz/CczChain.lean`: the same lemmas over a family table.
+`cczPlan_sim`: the seventeen statements of `cczPlan` run as one kernel.  On an encoded branch its
+branches are indexed by `cczJ` (`CczChain`).  Each keeps the records below the cursor and, viewed
+through a wiring that carries the data wires and none of the new ancillas, is
+`w · CCZ (view R) CCZ†` with `w = 2⁻⁶ · 8⁻ᵏ`, `k` the fired fix-ups (`cczWt`).
 -/
 
 set_option autoImplicit false

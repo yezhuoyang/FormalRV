@@ -1,4 +1,5 @@
 import FormalRV.Compile.Passes.EndToEnd.EndToEnd
+import FormalRV.Compile.Passes.SingleFamily.SingleFamilyLibrary
 import FormalRV.Compile.Passes.Hygiene
 import FormalRV.Compile.Passes.Allocation.AllocationSound
 
@@ -405,11 +406,6 @@ def summaries (fam : String) (π : Protocol) (nchecks : Nat) (vgs : List VGadget
             | none => acc
             | some sg => summaries fam π nchecks vgs fuel (acc ++ [(vg.name, sg)])
 
-/-- The globals gadget bodies read: their free names other than formals and the data base. -/
-def globalsOf (vgs : List VGadget) : List String :=
-  (vgs.flatMap fun vg ↦ (vfv vg.body).filter fun x ↦ !vg.params.contains x && x != rvDatabase)
-    |>.eraseDups
-
 /-- The read map of the gadgets (unverified; `vclosedB` checks it): each gadget's own free
 globals, then what its callees read, iterated once per gadget. -/
 def readsIter (own : List (String × List String × List String)) : Nat → Reads → Reads
@@ -672,13 +668,15 @@ theorem compile_sound_library (hM : M.Laws) (E : Encoding M fam dc lw k)
       simp only [certify, Option.map_eq_some_iff] at hc
       obtain ⟨vgs, hf, rfl⟩ := hc
       exact hf
-    refine ⟨c, hc, hvgs, fun vg hvg ↦ ?_, fun P n ↦ callsOK_fuel hM hchecks hR hk E
-      (checkGadgets_sound hlaid) (vclosed_of hcl) (reads_of hglob) n⟩
-    obtain ⟨e, he, hname⟩ := hall vg hvg
-    simp only [sumsOf]
-    cases hf : c.entries.find? (fun e ↦ e.1 == vg.name) with
-    | none => exact absurd (List.find?_eq_none.mp hf e he) (by simp [hname])
-    | some e' => exact ⟨e'.2, rfl⟩
+    have hsum : ∀ vg ∈ c.vgs, ∃ sg, sumsOf c.entries vg.name = some sg := by
+      intro vg hvg
+      obtain ⟨e, he, hname⟩ := hall vg hvg
+      simp only [sumsOf]
+      cases hf : c.entries.find? (fun e ↦ e.1 == vg.name) with
+      | none => exact absurd (List.find?_eq_none.mp hf e he) (by simp [hname])
+      | some e' => exact ⟨e'.2, rfl⟩
+    exact ⟨c, hc, hvgs, hsum, fun P n ↦ LayoutM.callsOK_fuel_single hM hchecks hR hk E
+      (checkGadgets_sound hlaid) hsum (vclosed_of hcl) (reads_of hglob) n⟩
 
 /-! ## §6. Programs R1 renames -/
 
@@ -824,13 +822,15 @@ theorem compile_sound_libraryWith (hM : M.Laws) (E : Encoding M fam dc lw k)
     have hc' := hc
     simp only [certWith, Option.map_eq_some_iff] at hc'
     obtain ⟨vgs, hvgs, rfl⟩ := hc'
-    refine ⟨_, rfl, hvgs, fun vg hvg ↦ ?_, fun P n ↦ callsOK_fuel hM hchecks hR hk E
-      (checkGadgets_sound hlaid) (vclosed_of hcl) (reads_of hglob) n⟩
-    obtain ⟨e, he, hname⟩ := hall vg hvg
-    simp only [sumsOf]
-    cases hf : entries.find? (fun e ↦ e.1 == vg.name) with
-    | none => exact absurd (List.find?_eq_none.mp hf e he) (by simp [hname])
-    | some e' => exact ⟨e'.2, rfl⟩
+    have hsum : ∀ vg ∈ vgs, ∃ sg, sumsOf entries vg.name = some sg := by
+      intro vg hvg
+      obtain ⟨e, he, hname⟩ := hall vg hvg
+      simp only [sumsOf]
+      cases hf : entries.find? (fun e ↦ e.1 == vg.name) with
+      | none => exact absurd (List.find?_eq_none.mp hf e he) (by simp [hname])
+      | some e' => exact ⟨e'.2, rfl⟩
+    exact ⟨_, rfl, hvgs, hsum, fun P n ↦ LayoutM.callsOK_fuel_single hM hchecks hR hk E
+      (checkGadgets_sound hlaid) hsum (vclosed_of hcl) (reads_of hglob) n⟩
 
 /-- `validateLibraryHygienic` against the summaries `entries` of the renamed gadgets. -/
 def validateLibraryHygienicWith (fam : String) (π : Protocol) (nchecks k : Nat)

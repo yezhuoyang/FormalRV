@@ -29,8 +29,9 @@ point value (`InFamilies`, decided by `famsB`).  No symbolic inequality is prove
 * `placed_eq_global`, `operand_is_global`: on a well-formed layout at a point, a placed map
   agrees with the global map on every wire the family holds.  `block_lt`: the block index is
   below the family's block count.  `placeL_eq`: family `i` starts at `Σ_{j<i} (HI_j − LO_j)`.
-* The single-family pass `SelectSound.sound` is the instance of `soundL` at the one family
-  `[(fam, k, 0, dataCapacity)]` (`veval_single`, `inFam_single`, `selects_iff_single`).
+* The single-family selection is `selectL` at the one family `[(fam, k, 0, dataCapacity)]`, and
+  the single-family VQEC semantics is `vLeafL` there (`select_single`, `selects_iff_single`,
+  `veval_single`, `inFam_single`).
 -/
 
 set_option autoImplicit false

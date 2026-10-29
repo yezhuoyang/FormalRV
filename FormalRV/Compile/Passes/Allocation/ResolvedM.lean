@@ -4,8 +4,6 @@ import FormalRV.Compile.Passes.Layout.LayoutRulesM
 /-!
 # S6 over a family table: resolution as inference rules
 
-The multi-family form of `FormalRV/Compile/Passes/Allocation/Resolved.lean`: the same lemmas over a family table.
-
 `Resolves fams rsums C`: the rules of S6 for a program over the families `fams` (a data operand is in
 one of them).  Resolution decides def-use only, so the protocol table does not occur; the
 definitions, bindings and states are those of the single-family `Resolve`.
