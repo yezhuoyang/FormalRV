@@ -31,6 +31,7 @@ runtime_bound progBound from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beve
 runtime_services qppmServices from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qppm.services"
 runtime_bound qppmBound from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qppm.runtime"
 runtime_services qecServices from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.services"
+runtime_bound qecBound from "FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022.qec.runtime"
 
 /-- Full QParam program: 5.2-us ticks (one logical time step at d = 13); a Toffoli takes three
 steps, 15.6 us (Eq. 8's 3 M_Tof); every other operation takes zero time. No limits. -/
@@ -54,12 +55,14 @@ theorem qec_assumptions :
       qecServices.services.all (·.cap = none) ∧ qecServices.factory = none :=
   ⟨by norm_num [qecServices], rfl, rfl, rfl⟩
 
-/-- The written bounds of the established rows, exactly (ns): the full program's and the PPM
-program's longest paths at the assumed point, checked by the checker of record
-(`Resource/Reports/HierarchicalRuntime/Beverland2022.<stage>.json`); 2,728,213,246 Toffolis
-covered, four T states each at the PPM layer. -/
-theorem bounds : progBound = 42142042534800 ∧ qppmBound = 11420714480890000 := by
-  refine ⟨?_, ?_⟩ <;> norm_num [progBound, qppmBound]
+/-- The written bounds of the established rows, exactly (ns): the full program's, the PPM
+program's and the single-tile QEC program's longest paths at the assumed point, checked by the
+checker of record (`Resource/Reports/HierarchicalRuntime/Beverland2022.<stage>.json`; the QEC
+stage walked with `walk marks` and `walk loop-runs`); 2,728,213,246 Toffolis covered, four T
+states each at the PPM and QEC layers. -/
+theorem bounds : progBound = 42142042534800 ∧ qppmBound = 11420714480890000 ∧
+    qecBound = 220026266710400 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]
 
 /-- The System row: the listing's written program deadline, validated by the VM in strict mode
 (`Resource/Reports/HierarchicalRuntime/Beverland2022.system.json`), about 494.3 days. -/
@@ -69,12 +72,13 @@ def systemNs : ℚ := 42709554377381104
 def paperNs : ℚ := 63780000000000
 
 /-- The table's gaps, exactly: the program row against the paper (11.706 h against 17.717 h), the
-PPM row against the program row (×271.005), the System row against the PPM row (×3.740; the
-QEC row between them is not established). -/
+PPM row against the program row (×271.005), the QEC row against the PPM row (×0.0193, 61.118 h),
+the System row against the QEC row (×194.11). -/
 theorem gaps :
     progBound / paperNs = 35118368779 / 53150000000 ∧
       qppmBound / progBound = 2196291246325 / 8104238949 ∧
-      systemNs / qppmBound = 2669347148586319 / 713794655055625 := by
-  refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, paperNs, systemNs]
+      qecBound / qppmBound = 32356803928 / 1679516835425 ∧
+      systemNs / qecBound = 2669347148586319 / 13751641669400 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound, paperNs, systemNs]
 
 end FormalRV.Audit.Beverland2022.HierarchicalRuntime

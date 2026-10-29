@@ -24,8 +24,8 @@ The 2,728,213,246 Toffolis are 0.731 of the paper's M_Tof = 3.73·10⁹ over the
 | Paper: t = τ(d) C | 17.717 h | html:2334; C = C_min = M_meas + 3 M_Tof (Eq. 8) |
 | `.prog` | 11.706 h (42,142,042,534,800 ns) | established (`Beverland2022.prog.json`, 2,728,213,246 Toffolis covered) |
 | `.qppm` | 3,172.4 h (11,420,714,480,890,000 ns) | established with `walk marks` (`Beverland2022.qppm.json`): ×271.0 the program row |
-| `.qec` | not established | the longest-path walk of the installed QEC did not finish within the machine's memory (`Beverland2022.qec.json`) |
-| System `D_sys` | 494.3 days (42,709,554,377,381,104 ns) | VM-validated in strict mode (`Beverland2022.system.json`): ×3.740 the PPM row |
+| `.qec` | 61.118 h (220,026,266,710,400 ns) | established with `walk marks` and `walk loop-runs` (`Beverland2022.qec.json`): ×0.0193 the PPM row |
+| System `D_sys` | 494.3 days (42,709,554,377,381,104 ns) | VM-validated in strict mode (`Beverland2022.system.json`): ×194.1 the QEC row |
 
 ### Why each row is what it is
 
@@ -38,7 +38,7 @@ The 2,728,213,246 Toffolis are 0.731 of the paper's M_Tof = 3.73·10⁹ over the
   - GE2021's PPM row is ×3,209 its program row for the same reason; Beverland's lookups are as many, but its program row is longer.
   - The census agrees with the QEC: 10,912,852,984 T-state preparations (four per Toffoli) and 8,652,324 rotation T steps.
   - **Why the walk needs `walk marks`.** Without it no unit recurs: in each Cuccaro adder, the Pauli-frame records of the 4,185 wires advance 33,492 ticks per adder while the wires advance 23,013, so every one of the 3.17·10⁹ unit applications was a new certificate. With the option, the record marks join the wires as the lagging-wire reference. Raising a wire only delays, so the row is still a checked upper bound. The walk then reuses its units: 130 certificates, 941 CPU-seconds to generate.
-- **QEC, not established.** `export_hierarchy --hrs both` on the installed stage was stopped at a 14 GB cap after 1,354 s and, with `OCAMLRUNPARAM=o=40` and `FORMALRV_HRS_PLAN_CACHE=0`, at 15 GB with no free memory left after 15,739 s. Each lookup table entry is one fan-out merge over up to 2,048 targets. The written bound of `Beverland2022.qec.runtime` is the earlier two-tile stage's and is not claimed for this one.
+- **QEC, 61.118 h, ×0.0193 the PPM row.** Each lookup table entry is one fan-out merge over up to 2,048 targets. With `walk marks` alone the walk did not fit the machine (stopped at 15 GB after 15,739 s). With `walk loop-runs` as well (a loop whose body makes no call joins its run of statements as one unit, as for Jacinto2026's QEC row) the plan is ready after 1,992 cpu-s (36 forms, 11,248 instances) and has 2,593,363 unit applications (`--hrs count`). Generation and the check took 6 minutes at a 4.4 GB heap, and `--hrs pin` wrote the bound. The fan-out merges replace the PPM row's serial table-bit measurements on the lookup's control, so the QEC row is far below the PPM row, and the System row then charges every round at System durations.
 - **System, 494.3 days: Toffolis and table entries at System durations.** The VM checked the listing as a whole and by its gadgets, each at its printed contract.
   - The program is two coset preparations (28,436 s each) and 615 multiplications of 69,346 s: 2 passes × 419 lookup-additions of 82.75 s.
   - A lookup-addition is the 1,024-entry lookup (69.26 s), the 2,092-bit Cuccaro adder (13.14 s) and the unlookup (0.34 s).
@@ -68,6 +68,7 @@ The 2,728,213,246 Toffolis are 0.731 of the paper's M_Tof = 3.73·10⁹ over the
 | + the `.qppm`'s logical measurements and states | 0.1031 | 0.8973 | 1.114 | 19.7 h |
 | + idle over the full program's longest path | 0.0296 | 0.9657 | 1.036 | 12.1 h |
 | + idle over the PPM program's longest path (with its charged Cliffords) | 18.92 | 6.0·10⁻⁹ | 1.66·10⁸ | 5.3·10¹¹ h |
+| + idle over the QEC program's longest path (with its charged Cliffords) | 0.1165 | 0.8854 | 1.13 | 69.0 h |
 | + idle over the System row | 20.86 | 8.7·10⁻¹⁰ | 1.15·10⁹ | 1.6·10⁹ years |
 
 - **Paper's estimate, recomputed exactly.**
