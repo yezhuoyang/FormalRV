@@ -54,7 +54,6 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §A-§F The circuit -/
@@ -93,25 +92,9 @@ theorem vU_basis (an ct ad tg : Nat)
         simp [update, hf, hc, hd, ht, hia, k1, k2, k3, k4, k5, k6, j1, j2, j3, j4, j5, j6]
     · simp [update, hia, hit]
 
-/-! ## the `when` body -/
+/-! ## the two branch identities
 
-/-- `√2/2`, exactly as `f_to_vec_H_uc_eval` produces it. -/
-noncomputable def hh : ℂ := (Real.sqrt 2 : ℂ) / 2
-
-theorem hh_sq : hh * hh = (2 : ℂ)⁻¹ := by
-  show ((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : ℂ) / 2) = _
-  have h2 : (Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ) = 2 := by
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
-    norm_num
-  field_simp
-  rw [pow_two, h2]
-
-theorem hh_star : (starRingEnd ℂ) hh = hh := by
-  show (starRingEnd ℂ) ((Real.sqrt 2 : ℂ) / 2) = _
-  rw [map_div₀, Complex.conj_ofReal, map_ofNat]
-  rfl
-
-/-! ## the two branch identities -/
+The `when` body, its matrix and the amplitude `hh` are in `Proof.lean`. -/
 
 theorem branch0 (an ct ad tg : Nat)
     (han : an < 10) (hct : ct < 10) (had : ad < 10) (htg : tg < 10)
@@ -120,7 +103,7 @@ theorem branch0 (an ct ad tg : Nat)
     BaseUCom.proj an 10 false
         * (uc_eval (BaseUCom.H an : BaseUCom 10) * (vU an ct ad tg * BaseUCom.proj an 10 false))
       = hh • (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj an 10 false) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec 10 an han f]
@@ -149,7 +132,7 @@ theorem branch1 (an ct ad tg : Nat)
     BaseUCom.proj an 10 true
         * (uc_eval (BaseUCom.H an : BaseUCom 10) * (vU an ct ad tg * BaseUCom.proj an 10 false))
       = hh • (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj an 10 false)) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec 10 an han f]
@@ -184,7 +167,7 @@ theorem recC3 (hct : ct < 10) (htg : tg < 10) (hr : r < 10) (h5 : ct ≠ tg) (hr
     BaseUCom.proj r 10 false
         * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)
       = uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec 10 r hr f]
   cases hfr : f r with
@@ -198,7 +181,7 @@ theorem recC3 (hct : ct < 10) (htg : tg < 10) (hr : r < 10) (h5 : ct ≠ tg) (hr
 theorem recC4 (hct : ct < 10) (htg : tg < 10) (hr : r < 10) (h5 : ct ≠ tg) (hrt : r ≠ tg) :
     BaseUCom.proj r 10 true
         * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false) = 0 := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec 10 r hr f]
   cases hfr : f r with
@@ -216,7 +199,7 @@ theorem recC1 (han : an < 10) (hct : ct < 10) (had : ad < 10) (htg : tg < 10) (h
             * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)))
       = uc_eval (BaseUCom.X r : BaseUCom 10)
           * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec 10 r hr f]
   cases hfr : f r with
@@ -238,7 +221,7 @@ theorem recC2 (han : an < 10) (hct : ct < 10) (had : ad < 10) (htg : tg < 10) (h
         * (uc_eval (BaseUCom.X r : BaseUCom 10)
             * (SegCohGeneric.bodyMg 10 an ct ad * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * BaseUCom.proj r 10 false)))
       = 0 := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec 10 r hr f]
   cases hfr : f r with
@@ -342,10 +325,6 @@ theorem commMul {A B C : Square 10} (h1 : A * B = B * A) (h2 : A * C = C * A) :
     A * (B * C) = (B * C) * A := by
   rw [← Matrix.mul_assoc, h1, Matrix.mul_assoc, h2, ← Matrix.mul_assoc]
 
-theorem pushComm {A M : Square 10} {v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ} (h : A * M = M * A) :
-    A * (M * v) = M * (A * v) := by
-  rw [← Matrix.mul_assoc, h, Matrix.mul_assoc]
-
 theorem pushCommAll {A M : Square 10} (h : A * M = M * A) :
     ∀ v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ, A * (M * v) = M * (A * v) := fun _ => pushComm h
 
@@ -353,7 +332,7 @@ theorem X_CNOT (w a b : Nat) (hw : w < 10) (ha : a < 10) (hb : b < 10)
     (hab : a ≠ b) (hwa : w ≠ a) (hwb : w ≠ b) :
     uc_eval (BaseUCom.X w : BaseUCom 10) * uc_eval (BaseUCom.CNOT a b : BaseUCom 10)
       = uc_eval (BaseUCom.CNOT a b : BaseUCom 10) * uc_eval (BaseUCom.X w : BaseUCom 10) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [f_to_vec_CNOT_proved 10 a b f ha hb hab, f_to_vec_X_uc_eval 10 w hw,
     f_to_vec_X_uc_eval 10 w hw f, f_to_vec_CNOT_proved 10 a b _ ha hb hab,
@@ -365,7 +344,7 @@ theorem X_CCX (w a b c : Nat) (hw : w < 10) (ha : a < 10) (hb : b < 10) (hc : c 
     (hwa : w ≠ a) (hwb : w ≠ b) (hwc : w ≠ c) :
     uc_eval (BaseUCom.X w : BaseUCom 10) * uc_eval (BaseUCom.CCX a b c : BaseUCom 10)
       = uc_eval (BaseUCom.CCX a b c : BaseUCom 10) * uc_eval (BaseUCom.X w : BaseUCom 10) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [f_to_vec_CCX 10 a b c f ha hb hc hab hac hbc, f_to_vec_X_uc_eval 10 w hw,
     f_to_vec_X_uc_eval 10 w hw f, f_to_vec_CCX 10 a b c _ ha hb hc hab hac hbc,
@@ -383,7 +362,7 @@ theorem PR_CNOT (w a b : Nat) (hw : w < 10) (ha : a < 10) (hb : b < 10)
     (hab : a ≠ b) (hwb : w ≠ b) :
     BaseUCom.proj w 10 false * uc_eval (BaseUCom.CNOT a b : BaseUCom 10)
       = uc_eval (BaseUCom.CNOT a b : BaseUCom 10) * BaseUCom.proj w 10 false := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [f_to_vec_CNOT_proved 10 a b f ha hb hab, proj_false_on_f_to_vec 10 w hw,
     proj_false_on_f_to_vec 10 w hw f, update_neq _ _ _ _ hwb]
@@ -397,7 +376,7 @@ theorem PR_CCX (w a b c : Nat) (hw : w < 10) (ha : a < 10) (hb : b < 10) (hc : c
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (hwc : w ≠ c) :
     BaseUCom.proj w 10 false * uc_eval (BaseUCom.CCX a b c : BaseUCom 10)
       = uc_eval (BaseUCom.CCX a b c : BaseUCom 10) * BaseUCom.proj w 10 false := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [f_to_vec_CCX 10 a b c f ha hb hc hab hac hbc, proj_false_on_f_to_vec 10 w hw,
     proj_false_on_f_to_vec 10 w hw f, update_neq _ _ _ _ hwc]

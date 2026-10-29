@@ -36,7 +36,7 @@ open Matrix
 theorem proj_comm_of_basisAct_id (dim q : Nat) (hq : q < dim) (M : Square dim)
     (φ : (Nat → Bool) → ℂ) (h : BasisAct dim M φ id) :
     proj q dim false * M = M * proj q dim false := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun g => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun g => ?_)
   have hg : M * f_to_vec dim g = φ g • f_to_vec dim g := h g
   have hp : proj q dim false * f_to_vec dim g
       = if g q then 0 else f_to_vec dim g := proj_false_on_f_to_vec dim q hq g

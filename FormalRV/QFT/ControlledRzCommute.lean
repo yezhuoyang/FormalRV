@@ -27,7 +27,7 @@ open FormalRV.Framework
 -- Selective open: bring the SQIRPort *gate* names but NOT `SQIRPort.uc_eval` (the QState→QState function
 -- form), so `uc_eval` resolves to the matrix `Framework.uc_eval`.  We also avoid `open BaseUCom` because it
 -- would re-introduce `BaseUCom.controlled_Rz` and clash with `SQIRPort.controlled_Rz`.
-open FormalRV.SQIRPort (controlled_Rz controlled_Rz_acts_on_basis_correct matrix_eq_of_f_to_vec_action
+open FormalRV.SQIRPort (controlled_Rz controlled_Rz_acts_on_basis_correct
   inverse_qft_phase_ladder ladder_loop_step ladder_loop_base)
 
 /-- **Two `controlled_Rz` gates commute.**  Both are diagonal in the computational basis, so on every basis
@@ -42,7 +42,7 @@ theorem controlled_Rz_comm {dim : Nat} (qa ta qb tb : Nat) (lama lamb : ℝ)
         * uc_eval (controlled_Rz qb tb lamb : BaseUCom dim)
       = (uc_eval (controlled_Rz qb tb lamb : BaseUCom dim) : Square dim)
         * uc_eval (controlled_Rz qa ta lama : BaseUCom dim) := by
-  apply matrix_eq_of_f_to_vec_action
+  apply matrix_eq_of_f_to_vec
   intro f
   rw [Matrix.mul_assoc, controlled_Rz_acts_on_basis_correct dim qb tb hqb htb hqtb lamb f,
       Matrix.mul_smul, controlled_Rz_acts_on_basis_correct dim qa ta hqa hta hqta lama f,

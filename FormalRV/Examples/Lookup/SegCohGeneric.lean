@@ -38,7 +38,6 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §1 The per-level lemma, at a generic `dim` -/
@@ -85,7 +84,7 @@ theorem branch0g (dim an ct ad tg : Nat)
     BaseUCom.proj an dim false
         * (uc_eval (BaseUCom.H an : BaseUCom dim) * (vUg dim an ct ad tg * BaseUCom.proj an dim false))
       = SegCohD2Run.hh • (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * BaseUCom.proj an dim false) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim an han f]
@@ -115,7 +114,7 @@ theorem branch1g (dim an ct ad tg : Nat)
         * (uc_eval (BaseUCom.H an : BaseUCom dim) * (vUg dim an ct ad tg * BaseUCom.proj an dim false))
       = SegCohD2Run.hh • (bodyMg dim an ct ad
           * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * BaseUCom.proj an dim false)) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim an han f]
@@ -149,7 +148,7 @@ theorem recC3g (hct : ct < dim) (htg : tg < dim) (hr : r < dim) (h5 : ct ≠ tg)
     BaseUCom.proj r dim false
         * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * BaseUCom.proj r dim false)
       = uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * BaseUCom.proj r dim false := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
@@ -163,7 +162,7 @@ theorem recC3g (hct : ct < dim) (htg : tg < dim) (hr : r < dim) (h5 : ct ≠ tg)
 theorem recC4g (hct : ct < dim) (htg : tg < dim) (hr : r < dim) (h5 : ct ≠ tg) (hrt : r ≠ tg) :
     BaseUCom.proj r dim true
         * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * BaseUCom.proj r dim false) = 0 := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
@@ -183,7 +182,7 @@ theorem recC1g (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < di
       = uc_eval (BaseUCom.X r : BaseUCom dim)
           * (bodyMg dim an ct ad
               * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * BaseUCom.proj r dim false)) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
@@ -206,7 +205,7 @@ theorem recC2g (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < di
             * (bodyMg dim an ct ad
                 * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim) * BaseUCom.proj r dim false)))
       = 0 := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
@@ -323,7 +322,7 @@ theorem PR_CNOTg (dim w a b : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
     (hab : a ≠ b) (hwb : w ≠ b) :
     BaseUCom.proj w dim false * uc_eval (BaseUCom.CNOT a b : BaseUCom dim)
       = uc_eval (BaseUCom.CNOT a b : BaseUCom dim) * BaseUCom.proj w dim false := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [f_to_vec_CNOT_proved dim a b f ha hb hab, proj_false_on_f_to_vec dim w hw,
     proj_false_on_f_to_vec dim w hw f, update_neq _ _ _ _ hwb]
@@ -337,7 +336,7 @@ theorem PR_CCXg (dim w a b c : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (hwc : w ≠ c) :
     BaseUCom.proj w dim false * uc_eval (BaseUCom.CCX a b c : BaseUCom dim)
       = uc_eval (BaseUCom.CCX a b c : BaseUCom dim) * BaseUCom.proj w dim false := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [f_to_vec_CCX dim a b c f ha hb hc hab hac hbc, proj_false_on_f_to_vec dim w hw,
     proj_false_on_f_to_vec dim w hw f, update_neq _ _ _ _ hwc]

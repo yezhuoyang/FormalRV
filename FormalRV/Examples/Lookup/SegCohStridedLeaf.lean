@@ -39,7 +39,6 @@ open FormalRV.QParam
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
-open FormalRV.SQIRPort (matrix_eq_of_f_to_vec_action)
 open Matrix
 
 /-! ## §0 The strided support set
@@ -277,7 +276,7 @@ theorem leafMatG_is_ctlMat_stride (dim W posB posS segL segS ctl z : Nat)
     (htgt : ∀ m, m < W → leafTgt posB posS segL segS m = posB + posS * m) :
     leafMatG dim W posB posS segL segS ctl z W
       = ctlMat dim ctl (xorStride posB posS W z) := by
-  refine matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [leafMatG_basis_stride dim W posB posS segL segS ctl z hctl hposS hdim hctlOff htgt
       W le_rfl f,
     CtlOp_ctlMat dim ctl (xorStride posB posS W z) hctl (LocalMap_xorStride dim posB posS W z) f,

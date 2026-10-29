@@ -122,7 +122,7 @@ theorem proj_comm_crz (dim w q t : Nat) (hw : w < dim) (hq : q < dim) (ht : t < 
     (hqt : q ≠ t) (v : Bool) (lam : ℝ) :
     proj w dim v * uc_eval (FormalRV.SQIRPort.controlled_Rz q t lam : BaseUCom dim)
       = uc_eval (FormalRV.SQIRPort.controlled_Rz q t lam : BaseUCom dim) * proj w dim v := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.mul_assoc,
     FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim q t hq ht hqt lam f,
     Matrix.mul_smul, f_to_vec_proj dim w hw v f, Matrix.mul_assoc,

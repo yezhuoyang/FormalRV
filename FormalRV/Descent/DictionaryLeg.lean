@@ -240,7 +240,7 @@ theorem uc_eval_controlled_Rz_diagonal (n q t : Nat) (hq : q < n) (ht : t < n) (
       = Matrix.diagonal (fun i : Fin (2 ^ n) =>
           if (i : Nat).testBit (n - 1 - q) && (i : Nat).testBit (n - 1 - t)
           then Complex.exp ((lam : ℂ) * Complex.I) else 1) := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [show (BaseUCom.controlled_Rz q t lam : BaseUCom n)
         = FormalRV.SQIRPort.controlled_Rz q t lam from rfl,
       FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct n q t hq ht hqt lam f,
@@ -493,7 +493,7 @@ theorem hadamard_dictionary (n q : Nat) (hq : q < n) :
     uc_eval (BaseUCom.H q : BaseUCom n)
       = (Real.sqrt 2 / 2 : ℂ)
           • (revPerm n * FormalRV.PauliRotation.hadSum n q * revPerm n) := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [f_to_vec_H_uc_eval n q hq f, Matrix.smul_mul,
       revPerm_hadSum_revPerm_mul_f_to_vec n q hq f, smul_add, smul_smul]
   rcases hfq : f q with _ | _
@@ -531,7 +531,7 @@ same wire labels, no phase. -/
 theorem cnot_dictionary (n c t : Nat) (hc : c < n) (ht : t < n) (hct : c ≠ t) :
     uc_eval (BaseUCom.CNOT c t : BaseUCom n)
       = revPerm n * FormalRV.PauliRotation.applyMat n (.CX c t) * revPerm n := by
-  refine FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action _ _ (fun f => ?_)
+  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   have hV : funbool_to_nat n f < 2 ^ n := funbool_to_nat_lt n f
   have hW : bitReverseVal n (funbool_to_nat n f) < 2 ^ n := bitReverseVal_lt n _
   have hWx : bitReverseVal n (funbool_to_nat n f) ^^^ 2 ^ t < 2 ^ n :=

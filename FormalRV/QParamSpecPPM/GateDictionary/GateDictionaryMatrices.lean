@@ -29,7 +29,7 @@ theorem x_matrix_dictionary (dim q : Nat) (hq : q < dim) :
     Dictionary.revPerm dim * axisMat dim [⟨q, .x⟩] * Dictionary.revPerm dim =
       uc_eval (BaseUCom.X q : BaseUCom dim) := by
   symm
-  apply FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action
+  apply FormalRV.Framework.matrix_eq_of_f_to_vec
   intro f
   have hv := funbool_to_nat_lt dim f
   have hw := bitReverseVal_lt dim (funbool_to_nat dim f)
@@ -220,7 +220,7 @@ theorem ccx_matrix_dictionary (dim a b t : Nat)
     (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t) :
     uc_eval (BaseUCom.CCX a b t : BaseUCom dim) =
       Dictionary.revPerm dim * applyMat dim (.CCX a b t) * Dictionary.revPerm dim := by
-  apply FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action
+  apply FormalRV.Framework.matrix_eq_of_f_to_vec
   intro f
   have hv := funbool_to_nat_lt dim f
   have hw := bitReverseVal_lt dim (funbool_to_nat dim f)

@@ -21,7 +21,8 @@ It also states, once for both lookup lanes (`LookupD1Run`, and `SegCohD2Run` wit
 lowered `when` body `H ad ; CX ct ad ; H ad ; X an` of the record step and its matrix `X an ∘ CZ ct ad`:
 `SegCohGeneric.bodyComg`, `SegCohGeneric.blockComg`, `SegCohGeneric.bodyMg`, with
 `SegCohGeneric.bodyMg_basis`, `SegCohGeneric.bodyComg_pure` and the phase cancellation
-`SegCohGeneric.recC5g`.
+`SegCohGeneric.recC5g`, with the amplitude `SegCohD2Run.hh = √2/2` (`hh_sq`, `hh_star`) and
+`SegCohD2Run.pushComm`.
 -/
 
 open FormalRV.QParamSpec
@@ -420,6 +421,33 @@ def posBand : Band :=
 end FormalRV.Examples.Lookup
 
 /-! ## The record step's `when` body, at any width -/
+
+namespace FormalRV.Examples.Lookup.SegCohD2Run
+
+open FormalRV.Framework
+
+/-- `√2/2`, exactly as `f_to_vec_H_uc_eval` produces it. -/
+noncomputable def hh : ℂ := (Real.sqrt 2 : ℂ) / 2
+
+theorem hh_sq : hh * hh = (2 : ℂ)⁻¹ := by
+  show ((Real.sqrt 2 : ℂ) / 2) * ((Real.sqrt 2 : ℂ) / 2) = _
+  have h2 : (Real.sqrt 2 : ℂ) * (Real.sqrt 2 : ℂ) = 2 := by
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+    norm_num
+  field_simp
+  rw [pow_two, h2]
+
+theorem hh_star : (starRingEnd ℂ) hh = hh := by
+  show (starRingEnd ℂ) ((Real.sqrt 2 : ℂ) / 2) = _
+  rw [map_div₀, Complex.conj_ofReal, map_ofNat]
+  rfl
+
+/-- a commuting pair moves past each other on a column. -/
+theorem pushComm {n : Nat} {A M : Square n} {v : Matrix (Fin (2 ^ n)) (Fin 1) ℂ}
+    (h : A * M = M * A) : A * (M * v) = M * (A * v) := by
+  rw [← Matrix.mul_assoc, h, Matrix.mul_assoc]
+
+end FormalRV.Examples.Lookup.SegCohD2Run
 
 namespace FormalRV.Examples.Lookup.SegCohGeneric
 

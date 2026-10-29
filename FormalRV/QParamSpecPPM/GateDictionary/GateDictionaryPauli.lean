@@ -85,7 +85,7 @@ theorem z_matrix_dictionary (dim q : Nat) (hq : q < dim) :
   have hz : σz = proj0 - proj1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [σz, proj0, proj1]
-  apply FormalRV.SQIRPort.matrix_eq_of_f_to_vec_action
+  apply FormalRV.Framework.matrix_eq_of_f_to_vec
   intro f
   have hv := funbool_to_nat_lt dim f
   have hw := bitReverseVal_lt dim (funbool_to_nat dim f)

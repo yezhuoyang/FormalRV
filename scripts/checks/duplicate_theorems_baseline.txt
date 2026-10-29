@@ -149,8 +149,6 @@ hMatrix_                           2
 header                             5
 headers_checked                    11
 hfit_of_requires                   2
-hh_sq                              2
-hh_star                            2
 holds_leaves                       2
 initial                            6
 input_basis                        2

@@ -81,7 +81,7 @@ was before §21.3.
         BaseUCom.proj t dim b * uc_eval (controlled_Rz j t' θ : BaseUCom dim)
           = uc_eval (controlled_Rz j t' θ : BaseUCom dim) * BaseUCom.proj t dim b
 
-proved by DIAGONALITY (`matrix_eq_of_f_to_vec_action`), and its docstring states it "covers `t`
+proved by DIAGONALITY (`matrix_eq_of_f_to_vec`), and its docstring states it "covers `t`
 appearing as the control (`t = j`), target (`t = t'`), or neither" -- i.e. it needs NO `q ≠ ct`
 hypothesis at all.  The new lemma's `hqt : q ≠ ct` is therefore not necessary in truth, only for
 its `pad_ctrl` proof route.  The two are incomparable in hypotheses (existing: three `< dim`
