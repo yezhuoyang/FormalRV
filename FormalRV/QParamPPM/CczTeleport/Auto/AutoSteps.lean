@@ -45,7 +45,7 @@ theorem condNot_step {ι : Type*} [Fintype ι] (r : Nat) (hr : r < dim) (Q : Bas
     (hfalse : ∀ i, sel i = false → c_eval Q (S i) = S' i)
     (htrue : ∀ i, sel i = true → S' i = S i) :
     c_eval (condNotCom r Q) (∑ i, S i) = ∑ i, S' i := by
-  simp only [condNotCom, c_eval_useq, c_eval_embedU_rw, uc_eval_X_eq, conjBy_sum_dm]
+  simp only [condNotCom, c_eval_useq, c_eval_embedU_conj, uc_eval_X_eq, conjBy_sum_dm]
   rw [cond_step r Q (fun i ↦ conjBy (pad_u dim r σx) (S i))
     (fun i ↦ conjBy (pad_u dim r σx) (S' i)) (fun i ↦ !sel i)
     (fun i ↦ by simpa only [conjBy, pad_u_conjTranspose, σx_conjTranspose] using

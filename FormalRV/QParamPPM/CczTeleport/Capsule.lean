@@ -120,7 +120,7 @@ theorem prepCom_eval {x y z : Fin dim} (τ : DensityMat dim) (hx : SuppAt dim x 
     rw [conjBy_mul, conjBy_mul]
     simp only [conjBy, BaseUCom.proj_conjTranspose]
     rw [suppAt_keep hz, suppAt_keep hy, suppAt_keep hx]
-  simp only [prepCom, c_eval_useq, c_eval_embedU_rw]
+  simp only [prepCom, c_eval_useq, c_eval_embedU_conj]
   conv_lhs => rw [hE]
   simp only [prepP, conjBy_mul]
 

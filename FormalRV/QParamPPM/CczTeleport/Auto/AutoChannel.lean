@@ -182,7 +182,7 @@ noncomputable def pairG (p q u v : Fin dim) : Square dim :=
 
 theorem pairGates_eval (p q u v : Fin dim) (τ : DensityMat dim) :
     c_eval (pairGates p q u v) τ = conjBy (pairG p q u v) τ := by
-  simp only [pairGates, pairG, c_eval_useq, c_eval_embedU_rw, conjBy_mul]
+  simp only [pairGates, pairG, c_eval_useq, c_eval_embedU_conj, conjBy_mul]
 
 theorem within_cnot {S : List Nat} {u v : Nat} (hu : u ∈ S) (hv : v ∈ S) :
     Within (dim := dim) S (uc_eval (BaseUCom.CNOT u v : BaseUCom dim)) := by

@@ -186,7 +186,7 @@ theorem hCellF_preserves {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat �
     (ρ : DensityMat dim) (hρk : CleanOn dim (hCellClean M R k) ρ)
     (hρj : CleanOn dim (hCellClean M R j) ρ) :
     CleanOn dim (hCellClean M R j) (c_eval (hCellF dim Q M A R k) ρ) := by
-  rw [hCellF_encapsulates H hk ρ hρk, c_eval_embedU_rw, uc_eval_H_eq]
+  rw [hCellF_encapsulates H hk ρ hρk, c_eval_embedU_conj, uc_eval_H_eq]
   have hsep := H.clean_misses_priv hk hj hjk
   have hQ := H.data_misses_clean hk hj hjk
   have hr : ∀ m, R k m ∈ hCellPriv A R k → R k m < dim := fun m hm =>
