@@ -169,13 +169,6 @@ theorem bindV_some {v : String} {σ σ' : List (String × GExpr)} {π : Option G
       refine ⟨rfl, fun p hp ↦ hc.1 p hp, fun m hm ↦ ?_⟩
       cases hm; exact hc.2
 
-theorem get_cons (k : String) (n : Nat) (E : VarEnv) (x : String) :
-    FormalRV.Symbolic.ScalarEnv.get ((k, n) :: E) x =
-      if k = x then n else FormalRV.Symbolic.ScalarEnv.get E x := by
-  by_cases h : k = x
-  · subst h; simp
-  · simp [h]
-
 /-- **The relation under a binder `v`**: both sides bind `v` in the dynamic environment and drop
 the formals it shadows. -/
 theorem Rel.bind {v : String} {σ σ' : List (String × GExpr)} {π : Option GExpr}
@@ -215,7 +208,7 @@ theorem Rel.bind {v : String} {σ σ' : List (String × GExpr)} {π : Option GEx
         apply eval_congr_mentions
         intro x hx
         have hxv : x ≠ v := by rintro rfl; simp [hπ m rfl] at hx
-        rw [get_cons, get_cons, hagree x hxv]
+        rw [Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons, hagree x hxv]
 
 /-- The relation at a subterm. -/
 theorem Rel.sub {σ : List (String × GExpr)} {π : Option GExpr} {Fi Fo D : VarEnv}
@@ -308,12 +301,12 @@ theorem Rel.mapEval {σ : List (String × GExpr)} {π : Option GExpr} {Fi Fo D :
     apply eval_congr_mentions
     intro z hz
     have hz' : z ≠ idxVar := by rintro rfl; simp [hpm] at hz
-    rw [get_cons, if_neg (Ne.symm hz')]
+    rw [Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hz')]
   rw [hsv]
   by_cases hyi : y = idxVar
   · subst hyi
-    rw [get_filter_cons_self, get_cons, if_pos rfl]
-  · rw [get_filter_cons_ne _ _ hyi, get_cons, if_neg (Ne.symm hyi)]
+    rw [get_filter_cons_self, Symbolic.ScalarEnv.get_cons, if_pos rfl]
+  · rw [get_filter_cons_ne _ _ hyi, Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hyi)]
     exact (R.look y (hx y hy hyi)).symm
 
 theorem sigVals_zip (params : List String) (actuals : List GExpr) (Fi D : VarEnv) :
@@ -981,7 +974,7 @@ theorem walk_sound {gs' : GadgetEnv} {K : Nat} (hI : InlinedLib gs gs' K) (hlib 
                       rw [Rel.mapEval gs ae R x hmap w]
                       apply eval_congr_mentions
                       intro z _
-                      rw [get_cons, get_cons, get_cons]
+                      rw [Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons]
                       split_ifs <;> rfl
                 · obtain ⟨_, ha⟩ := List.of_mem_zip hp
                   obtain ⟨a, haa, hpa⟩ := List.mem_map.mp ha

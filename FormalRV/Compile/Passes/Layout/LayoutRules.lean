@@ -3,6 +3,7 @@ import FormalRV.Compile.Passes.Readout.ReadoutPass
 import FormalRV.Compile.Passes.SurgeryTemplate
 import FormalRV.QParamQEC.OfGExpr
 import FormalRV.Core.Symbolic.Canon
+import FormalRV.Compile.Admission.RecursiveResourceEnvelope
 
 /-!
 # L5 — layout, VQEC → QEC, as inference rules
@@ -55,6 +56,7 @@ namespace FormalRV.Compile.Passes.Layout
 open FormalRV.QParamPPM (CSite CReg)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
+open FormalRV.Compile.RecursiveResourceEnvelope (levels)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase FusedGate FuseKind Trio
   toffPorts toffRecords toffV)
@@ -465,11 +467,6 @@ structure RecInfo where
   perLevel : Cursors
   pbar : List IdxExpr
   deriving DecidableEq
-
-/-- The number of levels of a recursion of rank `r` with `children` self-calls per level. -/
-def levels (children : Nat) (r : String) : IdxExpr :=
-  if children = 1 then .add (.var r) (.lit 1)
-  else .sub (.pow (.lit 2) (.add (.var r) (.lit 1))) (.lit 1)
 
 /-- The solved recurrence: every level's cursors, times the levels (`solve_report`). -/
 def RecInfo.solved (ri : RecInfo) : Cursors :=

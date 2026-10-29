@@ -8,14 +8,23 @@ storage followed by disjoint child regions, and the number of children includes 
 multiplicity. `step` gives the recurrence `width (depth + 1) = cost + children * width depth`, and
 `local_before_child`, `child_inside` and `children_disjoint` place the child regions (`childBase`).
 `underestimated_binary_child` shows that charging a binary recursion only `cost * 2` underestimates it.
-These arithmetic laws apply independently to every virtual resource namespace.
+These arithmetic laws apply independently to every virtual resource namespace. `levels` is the node count
+of a unary or binary recursion at a symbolic rank, as an index expression.
 -/
 
 namespace FormalRV.Compile.RecursiveResourceEnvelope
 
+open FormalRV.QEC.Parametric (IdxExpr)
+
 def nodes (children : Nat) : Nat → Nat
   | 0 => 1
   | depth + 1 => 1 + children * nodes children depth
+
+/-- The number of levels of a recursion of rank `rank` with `children` self-calls per level: `rank + 1`
+for one child, `2 ^ (rank + 1) - 1` otherwise. -/
+def levels (children : Nat) (rank : String) : IdxExpr :=
+  if children = 1 then .add (.var rank) (.lit 1)
+  else .sub (.pow (.lit 2) (.add (.var rank) (.lit 1))) (.lit 1)
 
 def width (cost children depth : Nat) : Nat := cost * nodes children depth
 

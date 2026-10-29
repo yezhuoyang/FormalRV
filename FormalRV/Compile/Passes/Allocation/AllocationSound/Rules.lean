@@ -166,7 +166,7 @@ theorem allocSim_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : V
     have hne : v ≠ kv := hvk
     show ScalarEnv.get ((envj j).vars ++ (envj j).globals) kv = j
     simp only [envj]
-    rw [Env.bind_scope, Select.get_cons, if_neg hne]
+    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_neg hne]
     exact Env.eval_bind_self env kv j
   have hWp : ∀ j, (envj j).eval W.phys = env.eval W.phys := fun j ↦
     (hagWj j).eval (fun x hx ↦ by simp [Cursors.freeVars, hx])

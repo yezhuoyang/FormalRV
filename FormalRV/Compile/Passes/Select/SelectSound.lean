@@ -28,13 +28,6 @@ open FormalRV.Compile.AddressedPauliMatrix (Density)
 
 /-! ## §1. Evaluation depends only on the free variables -/
 
-theorem get_cons (v : String) (x : Nat) (env : VarEnv) (s : String) :
-    ScalarEnv.get ((v, x) :: env) s = if v = s then x else ScalarEnv.get env s := by
-  by_cases h : v = s
-  · subst h; simp
-  · have hb : (v == s) = false := by simpa using h
-    simp [List.find?, hb, h]
-
 theorem eval_congr_on (aenv : ArrEnv) : ∀ (e : GExpr) (env₁ env₂ : VarEnv),
     (∀ s ∈ e.freeVars [], ScalarEnv.get env₁ s = ScalarEnv.get env₂ s) →
     e.eval env₁ aenv = e.eval env₂ aenv := by
@@ -73,7 +66,7 @@ theorem eval_cons_absent (aenv : ArrEnv) (e : GExpr) (v : String) (x : Nat) (env
     (hv : v ∉ e.freeVars []) : e.eval ((v, x) :: env) aenv = e.eval env aenv := by
   apply eval_congr_on
   intro s hs
-  rw [get_cons]
+  rw [Symbolic.ScalarEnv.get_cons]
   split_ifs with h
   · subst h; exact absurd hs hv
   · rfl
@@ -83,7 +76,7 @@ theorem eval_swap (aenv : ArrEnv) (e : GExpr) (v w : String) (x y : Nat) (env : 
     (hvw : v ≠ w) : e.eval ((v, x) :: (w, y) :: env) aenv = e.eval ((w, y) :: (v, x) :: env) aenv := by
   apply eval_congr_on
   intro s _
-  simp only [get_cons]
+  simp only [Symbolic.ScalarEnv.get_cons]
   by_cases h1 : v = s <;> by_cases h2 : w = s
   · exact absurd (h1.trans h2.symm) hvw
   · simp [h1, h2]

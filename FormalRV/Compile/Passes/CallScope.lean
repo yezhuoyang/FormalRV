@@ -118,7 +118,7 @@ theorem CtxAgree.eval {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 
   simp only [VContext.eval, VContext.scope, h.aenv]
   apply eval_congr_on
   intro x hx
-  rw [get_cons, get_cons]
+  rw [Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons]
   by_cases hd : rvDatabase = x
   · simp [hd, h.base]
   · simp only [if_neg hd]
@@ -142,7 +142,7 @@ theorem CtxAgree.bind {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 
     (n : Nat) (ys : List String) (hys : ∀ x ∈ ys, x ≠ v → x ∈ xs) :
     CtxAgree ys { c1 with env := (v, n) :: c1.env } { c2 with env := (v, n) :: c2.env } := by
   refine ⟨h.aenv, h.base, fun x hx hd ↦ ?_⟩
-  simp only [get_cons]
+  simp only [Symbolic.ScalarEnv.get_cons]
   by_cases hv : v = x
   · simp [hv]
   · simp only [if_neg hv]
@@ -734,7 +734,7 @@ theorem get_append_notKey (x : String) :
   | [], _, _ => rfl
   | p :: pre, e, h => by
       simp only [List.map_cons, List.mem_cons, not_or] at h
-      rw [List.cons_append, get_cons, if_neg (fun hp ↦ h.1 hp.symm)]
+      rw [List.cons_append, Symbolic.ScalarEnv.get_cons, if_neg (fun hp ↦ h.1 hp.symm)]
       exact get_append_notKey x pre e h.2
 
 theorem get_append_key (x : String) :
@@ -742,7 +742,7 @@ theorem get_append_key (x : String) :
       ScalarEnv.get (pre ++ e1) x = ScalarEnv.get (pre ++ e2) x
   | [], _, _, h => by simp at h
   | p :: pre, e1, e2, h => by
-      rw [List.cons_append, List.cons_append, get_cons, get_cons]
+      rw [List.cons_append, List.cons_append, Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons]
       split_ifs with hp
       · rfl
       · simp only [List.map_cons, List.mem_cons] at h
@@ -869,7 +869,7 @@ theorem visible_bind {K : List String} {P : VarEnv} {vctx : VContext} (h : Visib
   intro x hx hd
   show ScalarEnv.get ((v, n) :: vctx.env) x = _
   have hne : v ≠ x := by rintro rfl; exact hv hx
-  rw [get_cons, if_neg hne]
+  rw [Symbolic.ScalarEnv.get_cons, if_neg hne]
   exact h x hx hd
 
 end FormalRV.Compile.Passes.Select

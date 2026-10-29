@@ -26,7 +26,7 @@ open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext VGadget vLeafL veval vevalBody
   PLayout PFam
   VCallAlgebra rvDatabase Visible vbinders vcalls vfv VClosed vbelow find_name staticCtx
-  static_visible get_cons get_append_key get_append_notKey)
+  static_visible get_append_key get_append_notKey)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.Compile.Passes.Layout
@@ -146,7 +146,7 @@ include hA hvis hG in
 theorem qenv_global {x : String} (hx : x ∈ G) :
     ScalarEnv.get (env.vars ++ env.globals) x = ScalarEnv.get P x := by
   rw [hA.scalars x (hG x hx).1]
-  simp only [VContext.scope, get_cons, if_neg (Ne.symm (hG x hx).2)]
+  simp only [VContext.scope, Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm (hG x hx).2)]
   exact hvis x hx (hG x hx).2
 
 include hA hvis hglob hG in
@@ -172,7 +172,7 @@ theorem callee_get (params : List String) (args : List IdxExpr) (δ : IdxExpr) (
       rw [hkeys]; exact hdb
     rw [List.append_assoc, get_append_notKey _ _ _ hnk]
     simp only [callSubst, List.find?_append, find_zip_none _ params args hdb, Option.none_or,
-      List.find?_cons, beq_self_eq_true, List.cons_append, get_cons]
+      List.find?_cons, beq_self_eq_true, List.cons_append, Symbolic.ScalarEnv.get_cons]
     rfl
   · have hxp : x ∉ params := fun h ↦ hGp x h hp
     have hnk : x ∉ (params.zip (args.map env.eval)).map Prod.fst := by rw [hkeys]; exact hxp
@@ -209,16 +209,16 @@ theorem callee_eval_bind (params : List String) (args : List IdxExpr) (δ : IdxE
       (env.bind x n).eval (e.subst (callSubst params args δ)) := by
   simp only [Env.eval, Env.bind_scope]
   refine (eval_subst _ _ _ _ e (fun y hy ↦ ?_)).symm
-  rw [get_cons]
+  rw [Symbolic.ScalarEnv.get_cons]
   by_cases hxy : x = y
   · subst hxy
     have hnone : (callSubst params args δ).find? (fun p ↦ p.1 == x) = none :=
       List.find?_eq_none.mpr (fun p hp h ↦ (hσ p hp).1 (by simpa using h))
-    rw [hnone, if_pos rfl, get_cons, if_pos rfl]
+    rw [hnone, if_pos rfl, Symbolic.ScalarEnv.get_cons, if_pos rfl]
   · rw [if_neg hxy, callee_get hA hvis hglob hG params args δ c hlen hbase hGp
       (he y hy (Ne.symm hxy))]
     cases hf : (callSubst params args δ).find? (fun p ↦ p.1 == y) with
-    | none => rw [get_cons, if_neg hxy]
+    | none => rw [Symbolic.ScalarEnv.get_cons, if_neg hxy]
     | some p =>
         have hp := List.mem_of_find?_eq_some hf
         exact ((envAgreeOn_bind env (hσ p hp).2 n).eval (fun _ h ↦ h)).symm
@@ -267,16 +267,16 @@ theorem agrees_callee (vg : VGadget) (args : List IdxExpr) (δ : IdxExpr) (c : C
   simp only [calleeEnv, staticCtx, VContext.scope, hglob]
   by_cases hp : x ∈ vg.params
   · have hne : rvDatabase ≠ x := fun h ↦ hdb (h ▸ hp)
-    rw [get_cons, if_neg hne, List.append_assoc,
+    rw [Symbolic.ScalarEnv.get_cons, if_neg hne, List.append_assoc,
       get_append_key x _ _ P (by rw [hkeys]; exact hp), hmap]
   · have hnk : x ∉ (vg.params.zip (args.map env.eval)).map Prod.fst := by rw [hkeys]; exact hp
     rw [List.append_assoc, get_append_notKey _ _ _ hnk]
     by_cases hd : x = rvDatabase
     · subst hd
-      simp only [List.cons_append, get_cons, if_true, hA.eval hδ]
+      simp only [List.cons_append, Symbolic.ScalarEnv.get_cons, if_true, hA.eval hδ]
     · have hnk' : x ∉ (vg.params.zip (args.map vctx.eval)).map Prod.fst := by
         rw [← hmap, hkeys]; exact hp
-      rw [get_bases_other x hx hd, get_cons, if_neg (Ne.symm hd), get_append_notKey _ _ _ hnk']
+      rw [get_bases_other x hx hd, Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hd), get_append_notKey _ _ _ hnk']
 
 end callee
 

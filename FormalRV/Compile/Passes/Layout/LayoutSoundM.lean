@@ -1623,7 +1623,7 @@ theorem simulates_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : 
     have hne : v ≠ kv := hvk
     show ScalarEnv.get ((envj j).vars ++ (envj j).globals) kv = j
     simp only [envj]
-    rw [Env.bind_scope, Select.get_cons, if_neg hne]
+    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_neg hne]
     exact Env.eval_bind_self env kv j
   -- the trips' model obligations
   have hqj : ∀ j, j < n → QOK M qcallOK (envj j) qb := by

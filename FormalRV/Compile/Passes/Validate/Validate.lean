@@ -41,6 +41,7 @@ open FormalRV.Compile.Passes.QecSemantics (Model Env run State)
 open FormalRV.QParamQEC.Syntax (Formal Prog)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.Compile.Passes.Conv (ce eval_ce)
+open FormalRV.Compile.RecursiveResourceEnvelope (levels)
 
 /-! ## §1. Checking gadget summaries -/
 

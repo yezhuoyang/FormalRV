@@ -63,7 +63,7 @@ theorem Env.eval_bind_get (env : Env) (x : String) (e : IdxExpr) :
     (env.bind x (env.eval (.var x))).eval e = env.eval e := by
   have h : EnvAgreeOn (e.freeVars []) env (env.bind x (env.eval (.var x))) := by
     refine ⟨rfl, rfl, fun y _ ↦ ?_, rfl⟩
-    rw [Env.bind_scope, Select.get_cons]
+    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons]
     by_cases hxy : x = y
     · subst hxy; rw [if_pos rfl]; rfl
     · rw [if_neg hxy]
@@ -321,7 +321,7 @@ theorem Env.eval_bind_comm (env : Env) {x y : String} (hxy : x ≠ y) (a b : Nat
     ((env.bind x a).bind y b).eval e = ((env.bind y b).bind x a).eval e := by
   have h : EnvAgreeOn (e.freeVars []) ((env.bind y b).bind x a) ((env.bind x a).bind y b) := by
     refine ⟨rfl, rfl, fun z _ ↦ ?_, rfl⟩
-    simp only [Env.bind_scope, Select.get_cons]
+    simp only [Env.bind_scope, Symbolic.ScalarEnv.get_cons]
     by_cases h1 : y = z <;> by_cases h2 : x = z <;> simp_all
   exact h.eval (fun z hz ↦ hz)
 

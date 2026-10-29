@@ -10,7 +10,8 @@ This module tags the members of the opt-in simp set `nexpr_env`; import it, not 
 identities `Nat.zero_add`, `Nat.add_zero`, `Nat.sub_zero`, and the variable-lookup lemmas it proves on the
 association-list environment: `NExpr.eval_var_cons_ne` (a binding of a different name is skipped),
 `NExpr.eval_var_cons_self` (a binding of the same name shadows) and `NExpr.eval_var_nil`. It also proves
-`NExpr.eval_var_unbound` (an unbound name reads `0`), which is not a member of the set.
+`ScalarEnv.get_cons` (a read past a binding in front) and `NExpr.eval_var_unbound` (an unbound name reads
+`0`), which are not members of the set.
 -/
 
 namespace FormalRV.Symbolic
@@ -30,6 +31,15 @@ attribute [nexpr_env] ScalarEnv.get_varEnv ScalarEnv.get_fun ScalarEnv.update_va
 @[nexpr_env] theorem NExpr.eval_var_cons_self (v : String) (m : Nat) (env : VarEnv)
     (aenv : ArrEnv) : NExpr.eval ((v, m) :: env) aenv (.var v) = m := by
   simp [NExpr.eval, List.find?]
+
+/-- A read of a `VarEnv` with a binding in front: the binding at its own name, the rest at any other
+name. -/
+theorem ScalarEnv.get_cons (v : String) (x : Nat) (env : VarEnv) (s : String) :
+    ScalarEnv.get ((v, x) :: env) s = if v = s then x else ScalarEnv.get env s := by
+  by_cases h : v = s
+  · subst h; simp [List.find?]
+  · have hb : (v == s) = false := by simpa using h
+    simp [List.find?, hb, h]
 
 /-- An unbound name reads `0` (the lookup ends in `.getD 0`): not an error, zero. -/
 theorem NExpr.eval_var_unbound (nv : String) (env : VarEnv) (aenv : ArrEnv)

@@ -22,6 +22,7 @@ open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open FramedOperandNormalization (index index_eval)
 open ValidationTraversal (hiddenScalarFormals)
+open RecursiveResourceEnvelope (levels)
 
 structure Row where
   localCost : IdxExpr
@@ -36,10 +37,6 @@ structure Report where
   actuals : List (List IdxExpr)
   rows : List Row
   deriving DecidableEq
-
-def levels (children : Nat) (rank : String) : IdxExpr :=
-  if children = 1 then .add (.var rank) (.lit 1)
-  else .sub (.pow (.lit 2) (.add (.var rank) (.lit 1))) (.lit 1)
 
 structure Certificate (r : Report) : Type where
   branching : r.children = 1 ∨ r.children = 2
