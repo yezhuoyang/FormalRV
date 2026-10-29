@@ -20,7 +20,7 @@ import FormalRV.QParamSpec.Basis.Arithmetic.CarryAddBridge
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Multiplication.MulConst
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.SmallRows
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.MaskedPhaseFlips
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.MaskedPhaseFlips
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.ChainUnlookup

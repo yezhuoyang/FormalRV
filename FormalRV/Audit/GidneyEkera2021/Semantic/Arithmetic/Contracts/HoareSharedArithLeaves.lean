@@ -1,6 +1,10 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Swap.HoareSharedSwapRow
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Swap.HoareSharedSwapRow
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.Arithmetic.Cuccaro.CuccaroCorrectness
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeFamily
+import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Multiplication.MulConst
+import FormalRV.QParamSpec.Hoare.ActionOfCellStep
+import FormalRV.QParamSpec.Hoare.Basis.BasisToCoherent
 
 /-!
 # Context, geometry and lowerings for GE2021's `cuccaroMAJ` and `cuccaroUMA` rows

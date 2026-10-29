@@ -1,4 +1,3 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 

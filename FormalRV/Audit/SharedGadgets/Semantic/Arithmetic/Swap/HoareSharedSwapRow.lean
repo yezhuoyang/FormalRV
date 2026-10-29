@@ -1,6 +1,5 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedLeafRows
-import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
-import FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareSharedLeafRows
+import FormalRV.QParamSpec.QParam.QParamExpr
 
 /-!
 # Context bindings for the shared GE2021 `accYSwapG` row
@@ -23,15 +22,7 @@ set_option maxHeartbeats 1200000
 
 namespace FormalRV.Audit.GidneyEkera2021.SharedSwapRow
 
-open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
-open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
-open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets accYSwapG_lower)
+open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Audit.GidneyEkera2021.SharedLeafRows
 
 /-! ## §2 Cells, the state on them, and the row's wires -/

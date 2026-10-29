@@ -7,7 +7,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerPro
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.RelocAdder
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CosetPrep
 import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.MaskedPhaseFlips
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.MaskedPhaseFlips
 import FormalRV.Examples.Lookup.Proof
 -- the SPEC-SIDE half of the `unaryQROMSegCoh` transport, discharged: `Lookup.prog`'s proved
 --   row carries to `GE2021.prog`'s block on the SAME circuit, through the rename / field /

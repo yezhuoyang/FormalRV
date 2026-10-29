@@ -3,6 +3,7 @@ import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.Examples.Lookup.SegCohGeneric
 import FormalRV.QParamSpec.Basis.ForgetBasis
 import FormalRV.Shor.ProgramAdapters.GE2021.Unlookup.FoldAlgebra
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProduct
 
 /-!
 # Coherent action of the parsed power-product release
@@ -168,21 +169,6 @@ private theorem release_sweep_pair {ι : Type*} (dim : Nat)
       rw [h0f, h0g, hx, mix_xConj, List.length_cons]
       simp only [List.map_cons, mix_cons, pow_succ]
       simp only [smul_smul, ← smul_add, mul_comm]
-
-private theorem ppUpto_stable (av S n k : Nat) (hS : S < 2 ^ n) (hn : n ≤ k) :
-    ppUpto av S k = ppUpto av S n := by
-  induction k, hn using Nat.le_induction with
-  | base => rfl
-  | succ k hnk ih =>
-      rw [ppUpto_lt av S k (hS.trans_le (Nat.pow_le_pow_right (by omega) hnk)), ih]
-
-/-- The parsed power-product value supplies every AND relation used by release,
-including products with additional high address bits outside the selected mask. -/
-theorem ppUpto_release_bit (av S i k : Nat) (hS : S < 2 ^ i) (hik : i < k) :
-    ppUpto av (S + 2 ^ i) k = (ppUpto av S k && av.testBit i) := by
-  have hsum : S + 2 ^ i < 2 ^ (i + 1) := by rw [Nat.pow_succ]; omega
-  rw [ppUpto_stable av (S + 2 ^ i) (i + 1) k hsum (by omega),
-    ppUpto_add_two_pow av S i hS, ppUpto_stable av S i k hS (by omega)]
 
 private def cells (k : Nat) : List (Nat × Nat) :=
   (List.range k).flatMap (fun i => (List.range (relW k i)).map (fun s => (i, s)))
@@ -661,7 +647,6 @@ theorem release_superposition_mix {ι : Type} (dim k ab pp cb : Nat)
   simp only [mix_append, smul_smul, mul_comm]
 
 #verify_clean release_cell_pair
-#verify_clean ppUpto_release_bit
 #verify_clean undo_pair
 #verify_clean measured_sweep_pair
 #verify_clean release_pair
