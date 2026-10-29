@@ -1,32 +1,24 @@
-import FormalRV.Audit.Textbook.Semantic.Composition.ChainShor
+import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
 import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesClose
 
 /-!
-# `ChainOutcomes` — THE `outcomes` COLUMN OF `Shor.prog`, FED BY THE CHAIN
+# The `outcomes` row of `Shor.prog`
 
-`vanillaShor_outcomes_via_chain` proves the PARSED `outcomes` row
-(`specOutcomesOf shShorReq …`) with every hypothesis discharged, and with the modular arithmetic
-under it being the CHAINED `modMulMCP` row (`ChainShor.modexpLoop_mcpState_via_chain`) — not the
-arithmetic-layer equation `modmult_MCP_gate_apply_encode` the legacy
-`OutcomesClose.vanillaShor_outcomes_closed` route would have used, had its three hypotheses
-(`hbound`, `hw`, `hterm`) ever been discharged.  They never were: this file is the first place the
-column is closed at all.
-
-Four sections, one theorem each that a later reader should reuse:
+`vanillaShor_outcomes_direct` proves the PARSED `outcomes` row (`specOutcomesOf shShorReq …`) at
+every modulus, with every hypothesis of `OutcomesClose.vanillaShor_outcomes_closed` (`hbound`,
+`hw`, `hterm`) discharged and the loop fact taken from the direct circuit proof of the controlled
+multiplication (`WireA.nparH_then_loop`); `vanillaShor_outcomes_at_blockCtx` states it at the
+block's own context.  `Compilation/SourceRow` consumes the row, and `Compilation/IdealRun` and
+`Compilation/ArtifactMeetsPrintedSpec` the decodes.
 
 * §1  `qftInv_call_lowers` — the `qftInv` CALL lowers at ANY caller environment (the standalone
       `QftInv.qftInv_lower` lowered only the body at a literal env).
-* §2  `_via_chain` twins of the two loop-semantics theorems — SAME statements plus
-      `hnp : ∀ j, N ≠ 2^j`.  The assembly of §4 takes the loop fact as a hypothesis
-      (`LoopOnPrepared`), so the row is stated twice: `vanillaShor_outcomes_via_chain`
-      (from the chained gadget rows, with `hnp`) and `vanillaShor_outcomes_direct` (from the
-      direct circuit proof, at every modulus).
-* §3  the three mechanical decodes the legacy route left as hypotheses: `shBound_re` (the parsed
-      bound evaluates to `4 / (π² · invFact N)`), `shPred_cBands`/`shPred_width` (the predicate's
-      record band is `c[0,m)`).
-* §4  the assembly: the whole program lowers to FOUR named pieces (`shProgC_lowers_to_four`), the
-      final state before measurement (`shor_final_state_via_chain`), the per-outcome Born term
-      (`shor_hterm_via_chain`), and the row (`vanillaShor_outcomes_via_chain`).
+* §2  the three mechanical decodes: `shBound_re` (the parsed bound evaluates to
+      `4 / (π² · invFact N)`), `shPred_cBands`/`shPred_width` (the predicate's record band is
+      `c[0,m)`).
+* §3  the assembly: the whole program lowers to FOUR named pieces (`shProgC_lowers_to_four`), the
+      final state before measurement (`shor_final_state_of_loop`), the per-outcome Born term
+      (`shor_hterm_of_loop`), and the row.
 
 Fuel: the spec side is read at a GENERAL fuel `Fs` with two lower bounds (`bits + 2 ≤ Fs` for the
 `rev` reading, `2m + 7 ≤ Fs` for the predicate decode); the circuit side at `F + 20 + 12` as in
@@ -57,7 +49,6 @@ open FormalRV.QParamSpec.CorpusShorRow.Modexp (loopCom mcpState modexpAcc mcpTri
   outerRelabel_modexpLoop bandOver_eq_mcpState shor_R_is_revN)
 open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel outerRelabel_carries_a_superposition
   bandOver bandOver_eq_bandOverW)
-open FormalRV.QParamSpec.CorpusShorRow.Chain (modexpLoop_mcpState_via_chain)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.Ex1 (hBandCom bandAssign hBandCom_makes_uniform_over)
 open FormalRV.Examples.Grover.Spec.Read (recLoop)
@@ -161,79 +152,7 @@ theorem qftInv_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
           swapcell_lower_lit dim (bE.eval env []) (nE.eval env []) (0 + k) fu env venv) _]
   rfl
 
-/-! ## §2  The loop semantics, via the chain
-
-Statement-identical twins of `Modexp.shorLoop_carries_the_nparH_superposition`,
-`WireA.shorLoop_at_the_real_cells` and `WireA.nparH_then_loop`, each plus `hnp`.  The ONLY change
-in the proofs is `modexpLoop_mcpState ↦ modexpLoop_mcpState_via_chain` at the leaf. -/
-
-theorem shorLoop_carries_the_nparH_superposition_via_chain {dim : Nat}
-    (m bits N aa ainv : Nat) (cell : Nat → BaseCom dim) (α : Nat → ℂ)
-    (hcell : ∀ j, j < m → OuterRelabel dim (cell j)
-      (Shor.ProgramAdapters.CircPairRail.cifSem j (FormalRV.Arithmetic.Gate.applyNat (mcpTripG m bits N aa ainv j))))
-    (hbits : 1 ≤ bits) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
-    (hnp : ∀ j, N ≠ 2 ^ j) :
-    c_eval (loopCom cell m)
-        ((∑ x ∈ Finset.range (2 ^ m), α x • f_to_vec dim (mcpState m bits x 1))
-          * (∑ y ∈ Finset.range (2 ^ m), α y • f_to_vec dim (mcpState m bits y 1))ᴴ)
-      = (∑ x ∈ Finset.range (2 ^ m),
-            α x • f_to_vec dim (mcpState m bits x (modexpAcc m N aa m x)))
-          * (∑ y ∈ Finset.range (2 ^ m),
-            α y • f_to_vec dim (mcpState m bits y (modexpAcc m N aa m y)))ᴴ := by
-  have hrel : OuterRelabel dim (loopCom cell m) (modexpLoop m bits N aa ainv m) :=
-    outerRelabel_modexpLoop m bits N aa ainv cell m hcell
-  rw [outerRelabel_carries_a_superposition (loopCom cell m)
-        (modexpLoop m bits N aa ainv m) hrel (Finset.range (2 ^ m)) α
-        (fun x => mcpState m bits x 1)]
-  have hstep : ∀ x : Nat,
-      modexpLoop m bits N aa ainv m (mcpState m bits x 1)
-        = mcpState m bits x (modexpAcc m N aa m x) := fun x =>
-    modexpLoop_mcpState_via_chain m bits N aa ainv x hbits hN hN2 hinv hnp m (le_refl m)
-  simp only [hstep]
-
-theorem shorLoop_at_the_real_cells_via_chain (dim m bits N aa ainv : Nat) (α : Nat → ℂ)
-    (hb1 : 1 ≤ bits) (hdim : m + (4 * bits + 3) ≤ dim)
-    (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
-    (hnp : ∀ j, N ≠ 2 ^ j) :
-    c_eval (loopCom (shCell dim m bits N aa ainv) m)
-        ((∑ x ∈ Finset.range (2 ^ m), α x • f_to_vec dim (mcpState m bits x 1))
-          * (∑ y ∈ Finset.range (2 ^ m), α y • f_to_vec dim (mcpState m bits y 1))ᴴ)
-      = (∑ x ∈ Finset.range (2 ^ m),
-            α x • f_to_vec dim (mcpState m bits x (modexpAcc m N aa m x)))
-          * (∑ y ∈ Finset.range (2 ^ m),
-            α y • f_to_vec dim (mcpState m bits y (modexpAcc m N aa m y)))ᴴ :=
-  shorLoop_carries_the_nparH_superposition_via_chain m bits N aa ainv
-    (shCell dim m bits N aa ainv) α
-    (fun j hj => cell_outerRelabel dim m bits N aa ainv j hj hb1 hdim)
-    hb1 hN hN2 hinv hnp
-
-theorem nparH_then_loop_via_chain (dim m bits N aa ainv R : Nat)
-    (hR : R = revN bits 1) (hfit : 0 + m ≤ dim)
-    (hb1 : 1 ≤ bits) (hdim : m + (4 * bits + 3) ≤ dim)
-    (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
-    (hnp : ∀ j, N ≠ 2 ^ j) :
-    c_eval (Com.useq (hBandCom dim 0 m) (loopCom (shCell dim m bits N aa ainv) m))
-        (f_to_vec dim (bandAssign m bits R) * (f_to_vec dim (bandAssign m bits R))ᴴ)
-      = (∑ x ∈ Finset.range (2 ^ m),
-            ((Real.sqrt 2 / 2 : ℂ)) ^ m
-              • f_to_vec dim (mcpState m bits x (modexpAcc m N aa m x)))
-          * (∑ y ∈ Finset.range (2 ^ m),
-            ((Real.sqrt 2 / 2 : ℂ)) ^ m
-              • f_to_vec dim (mcpState m bits y (modexpAcc m N aa m y)))ᴴ := by
-  have hbg : ∀ i, i < m → bandAssign m bits R (0 + i) = false := by
-    intro i hi; simp only [bandAssign]; rw [if_neg]; omega
-  have hmcp : ∀ x, FormalRV.QParam.Ex1W.bandOverW (bandAssign m bits R) (fun i => 0 + i) m x
-      = mcpState m bits x 1 := by
-    intro x
-    rw [← bandOver_eq_bandOverW (bandAssign m bits R) 0 m x]
-    exact bandOver_eq_mcpState m bits R 1 x hR
-  rw [c_eval_useq, hBandCom_makes_uniform_over dim 0 (bandAssign m bits R) m hfit hbg]
-  simp only [hmcp]
-  rw [Finset.smul_sum]
-  exact shorLoop_at_the_real_cells_via_chain dim m bits N aa ainv
-    (fun _ => ((Real.sqrt 2 / 2 : ℂ)) ^ m) hb1 hdim hN hN2 hinv hnp
-
-/-! ## §3  The three mechanical decodes
+/-! ## §2  The three mechanical decodes
 
 `vanillaShor_outcomes_closed` took `hbound` and `hw` as hypotheses.  Both are readings of the
 parsed text: the bound `4 / (pi^2 * (Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1
@@ -319,7 +238,7 @@ theorem shPred_width (de : DefEnv) (F : Nat) (c : Ctx) (m : Nat)
 
 /-- The maximum-band-width reading gives the same event probability here.  `shPred`'s band starts
 at the literal `0`, so `Meaning.eventProb_is_unchanged_when_every_band_starts_at_zero` applies and
-the Born sum `vanillaShor_outcomes_via_chain` bounds is, term for term, the sum at the
+the Born sum `vanillaShor_outcomes_of_loop` bounds is, term for term, the sum at the
 maximum-band-width window (`eventWidthByMaxBandWidth`). -/
 theorem shor_outcomes_is_untouched_by_the_extent_repair
     (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (ρ : FormalRV.Framework.DensityMat dim) :
@@ -341,7 +260,7 @@ theorem evalF_var_regs_blind (de : DefEnv) (f g : Nat) (c : Ctx) (R : Nat → Bo
     SExpr.evalF de f { c with regs := R } (SExpr.var s) = SExpr.evalF de g c (SExpr.var s) := by
   simp [SExpr.evalF, Ctx.lookupVar]
 
-/-! ## §4  The assembly -/
+/-! ## §3  The assembly -/
 
 /-- **THE PROGRAM LOWERS TO FOUR NAMED PIECES** — `nparH`, the controlled-modexp loop,
     `qftInv`, `measurePhase` — each by its own call-level lowering lemma.  Nothing is unrolled. -/
@@ -371,10 +290,8 @@ theorem shProgC_lowers_to_four (dim m bits N aa ainv rec F : Nat) (C : BaseCom d
   subst hCn' hC2' hCq' hCm'
   rfl
 
-/-- **What both routes prove of `nparH ⨾ loop` on the prepared state**: the uniform
-    superposition over the exponent, each branch carrying its modular power.  The chained gadget
-    rows prove it when `N` is not a power of two (`nparH_then_loop_via_chain`); the direct circuit
-    proof proves it at every modulus (`WireA.nparH_then_loop`). -/
+/-- **What `nparH ⨾ loop` does to the prepared state**: the uniform superposition over the
+    exponent, each branch carrying its modular power (`WireA.nparH_then_loop`, at every modulus). -/
 def LoopOnPrepared (dim m bits N aa : Nat) (C : BaseCom dim) : Prop :=
   c_eval C
       (f_to_vec dim (bandAssign m bits (revN bits 1))
@@ -486,10 +403,10 @@ theorem shor_hterm_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
       split_ifs at hne ⊢ <;> first | rfl | exact absurd rfl hne
     rw [h0, zero_mul, Complex.ofReal_zero]
 
-/-- **THE `outcomes` ROW OF `Shor.prog`, VIA THE CHAIN.**  Every hypothesis of
-    `OutcomesClose.vanillaShor_outcomes_closed` is discharged; the modular arithmetic underneath
-    is the CHAINED `modMulMCP` row.  Generic in the context `c` (a `ShorGrounding` + the record
-    base); `vanillaShor_outcomes_via_chain_at_blockCtx` instantiates it at the block's own ctx. -/
+/-- **THE `outcomes` ROW OF `Shor.prog`, FROM THE LOOP FACT.**  Every hypothesis of
+    `OutcomesClose.vanillaShor_outcomes_closed` is discharged.  Generic in the context `c` (a
+    `ShorGrounding` + the record base); `vanillaShor_outcomes_at_blockCtx` instantiates it at the
+    block's own ctx. -/
 theorem vanillaShor_outcomes_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
     (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim)
     (hrb : c.recBase = rec + m)
@@ -515,24 +432,6 @@ theorem vanillaShor_outcomes_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ct
   exact shor_bound_of_peak_invFact aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
     (fun i hi => qpeAvg_peak m j i hjpos hi)
 
-/-- **THE `outcomes` ROW, VIA THE CHAIN**: the loop fact from the chained gadget rows
-    (`modMulMCP`'s row, down to the adder chains), which need `N` not a power of two, because
-    `modMulConst`'s own `requires` asks every constant `(a·2^w) mod N` to be positive. -/
-theorem vanillaShor_outcomes_via_chain (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
-    (G : ShorGrounding shDefs Fs c m bits N aa ainv rec dim)
-    (hrb : c.recBase = rec + m)
-    (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
-    (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
-    (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
-    (hnp : ∀ j, N ≠ 2 ^ j)
-    (F : Nat) (C : BaseCom dim)
-    (hC : (elabAt shGadgets [] (F + 20 + 12) (shorEnv m bits N aa ainv rec) shProgC).toBaseCom
-            [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
-    specOutcomesOf shShorReq shDefs Fs c dim C :=
-  vanillaShor_outcomes_of_loop Fs dim m bits N aa ainv rec c G hrb hFb hFm hbits hrec hdim hN h2N
-    (nparH_then_loop_via_chain dim m bits N aa ainv (revN bits 1) rfl (by omega) hbits
-      (by omega) hN h2N hinv hnp) F C hC
-
 /-- **THE `outcomes` ROW AT EVERY MODULUS**: the loop fact from the direct circuit proof
     of the controlled multiplication (`WireA.nparH_then_loop`).  No hypothesis on `N` beyond the
     row's own `requires`. -/
@@ -552,31 +451,27 @@ theorem vanillaShor_outcomes_direct (Fs dim m bits N aa ainv rec : Nat) (c : Ctx
 
 /-- …at the block's OWN context, where the grounding and the record base are theorems
     (`shorGrounding_at_blockCtx`, `shor_blockCtx_recBase`): no reading is assumed. -/
-theorem vanillaShor_outcomes_via_chain_at_blockCtx (Fs dim m bits N aa ainv rec : Nat)
+theorem vanillaShor_outcomes_at_blockCtx (Fs dim m bits N aa ainv rec : Nat)
     (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)
     (hbits : 1 ≤ bits) (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
     (hN : 1 < N) (h2N : 2 * N ≤ 2 ^ bits) (hinv : (aa * ainv) % N = 1)
-    (hnp : ∀ j, N ≠ 2 ^ j)
     (F : Nat) (C : BaseCom dim)
     (hC : (elabAt shGadgets [] (F + 20 + 12) (shorEnv m bits N aa ainv rec) shProgC).toBaseCom
             [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
     specOutcomesOf shShorReq shDefs Fs
       (blockCtx shShorReq shDefs Fs dim (shorEnv m bits N aa ainv rec)) dim C :=
-  vanillaShor_outcomes_via_chain Fs dim m bits N aa ainv rec _
+  vanillaShor_outcomes_direct Fs dim m bits N aa ainv rec _
     (shorGrounding_at_blockCtx shDefs Fs dim m bits N aa ainv rec)
     (shor_blockCtx_recBase shDefs Fs dim m bits N aa ainv rec)
-    hFb hFm hbits hrec hdim hN h2N hinv hnp F C hC
+    hFb hFm hbits hrec hdim hN h2N hinv F C hC
 
 end FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 
-/-! ## §5  Axiom gate -/
+/-! ## §4  Axiom gate -/
 
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.stage_lower_lit
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.swapcell_lower_lit
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.qftInv_call_lowers
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shorLoop_carries_the_nparH_superposition_via_chain
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shorLoop_at_the_real_cells_via_chain
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.nparH_then_loop_via_chain
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shBound_re
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shPred_cBands
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shPred_width
@@ -587,5 +482,4 @@ end FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_hterm_of_loop
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_of_loop
 #verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_direct
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_via_chain
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_via_chain_at_blockCtx
+#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_at_blockCtx

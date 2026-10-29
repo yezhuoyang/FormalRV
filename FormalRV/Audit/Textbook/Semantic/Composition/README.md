@@ -10,12 +10,6 @@ Composition applies the sequential Hoare rule: a callee's postcondition must est
 
 The linked modules supply the program-specific assertions and side conditions.
 
-- [ChainCAddModN](ChainCAddModN.lean)
-- [ChainCondAdd](ChainCondAdd.lean)
-- [ChainModMulConst](ChainModMulConst.lean)
-- [ChainModMulInPlace](ChainModMulInPlace.lean)
-- [ChainModMulMCP](ChainModMulMCP.lean)
-- [ChainShor](ChainShor.lean)
 - [ControlLift](ControlLift.lean)
 - [ControlMatrixLift](ControlMatrixLift.lean)
 - [CtrlDescend](CtrlDescend.lean)

@@ -53,10 +53,7 @@ its guard at the order:
 - The fuel: `bits + 2` and `2·m + 7` at most the row's fuel, and the program instantiates within it.
 
 Nothing is assumed of `N` beyond the row: the outcome row is taken from the direct proof of the
-controlled multiplication, at every modulus (`vanillaShor_outcomes_direct`). The route through the chained
-gadget rows needs `N` not a power of two, because the row of `modMulConst` asks every constant
-`(a·2^w) mod N` to be positive and its callers' rows do not supply that; `N = 4`, `a = 3` meets the
-program's row and not the gadget's.
+controlled multiplication, at every modulus (`vanillaShor_outcomes_direct`).
 - The layout: the data `rec + 2·m`, then the stage's ancilla sites and records, below `dim`.
 - The noise is the located model of the stage's `noise` block (`LocatedGround`): a positive,
   trace-preserving map within `2·p` of the identity after each measurement and preparation, and at most

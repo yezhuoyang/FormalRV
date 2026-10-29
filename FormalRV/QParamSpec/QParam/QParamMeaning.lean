@@ -1320,7 +1320,7 @@ theorem eventWidthByMaxBandWidth_eq_eventWidth_of_zero_bases (de : DefEnv) (fuel
 
 /-- **THE NO-OP, AT THE PROBABILITY.**  The repaired `eventProb` IS the old `eventProb` —
 term for term, at every state and every predicate — whenever every band of the predicate starts at
-`0`.  `Shor.prog:161` writes `c[0, m)`, so `FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/ChainOutcomes.lean`'s proved
+`0`.  `Shor.prog:161` writes `c[0, m)`, so `FormalRV/Audit/Textbook/Semantic/Readout/Outcomes/OutcomesRow.lean`'s proved
 `outcomes` row reads exactly the number it read before. -/
 theorem eventProb_is_unchanged_when_every_band_starts_at_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (ρ : DensityMat dim) (pr : SProp')

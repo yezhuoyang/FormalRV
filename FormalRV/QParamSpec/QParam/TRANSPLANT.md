@@ -145,17 +145,14 @@ value is false at every intermediate step.
 
 ## COMPOSITES — a gadget whose body is a SEQUENCE of proved gadgets
 
-The composite Shor rows (`condAdd`, `condSub`, `cAddModN`, `modMulConst`, …) are proved from their
-callee rows by the cell-level call rule `CellStep.ofCall` / `CellStep.ofCallCells`
-(`Triple/SpecTripleCallFrame.lean`; the `Chain*` modules of `Audit/Textbook/Semantic/Composition/`).
-None of them was blocked on mathematics; three plumbing facts make the callee circuits and the prior
-design's gates quotable.
+Verified on `condAdd` (`prepMasked ⨾ adder ⨾ prepMasked`, closed 2026-08-23). **None of the eight
+composite Shor rows was blocked on mathematics.** They were blocked on three plumbing facts, all of
+which now exist.
 
-### 1. Basis actions compose
+### 1. The composable unit is the basis ACTION, not `specTriple`
 
-A sequence rule needs one parsed assertion between the two statements, and a composite's MID-state is
-named by neither block; the call rule reads the callee's row on cells instead. Below the rows, what
-composes is
+A triple is about ONE block's `assumes`/`ensures`; a composite's MID-state is named by neither.
+What composes is
 
 ```
 ∀ f, c_eval C (pureOf dim f) = pureOf dim (a f)
@@ -216,7 +213,17 @@ header declares, read as a theorem about the prior design's gate.
   both LOADS the `a` register and UNCOMPUTES it; only the abstract form covers both, and a
   concretely-phrased lemma would have needed a second lemma for the uncompute.
 
-**The binder and `requires` bounds are load-bearing at every step.** The prior design's encoding
-does not depend on the `a` register off the `a`-band only because BOTH candidates (`0` and `f * cst`)
-fit in `2^bits`, which needs `cst < 2^bits` from `requires` AND `f < 2` from the binder. Drop either
-and the bridge is FALSE past the band, not merely unprovable.
+### The state chain, as a template
+
+```
+s₀  the parsed `assumes`   →  the prior design's encoding, with the extra qubits written on top
+s₁  after stage 1          →  same encoding, one register changed        (an `_a_congr`-style lemma)
+s₂  after the reused gate  →  `update (old theorem's output) extra …`    (§12d)
+s₃  after the uncompute    →  read the ensures cells off it pointwise
+```
+
+**The binder and `requires` bounds are load-bearing at every step.** `input_F_a_congr` says the
+encoding does not depend on the `a` register off the `a`-band — but only because BOTH candidates
+(`0` and `f * cst`) fit in `2^bits`, which needs `cst < 2^bits` from `requires` AND `f < 2` from the
+binder. Drop either and the bridge is FALSE past the band, not merely unprovable. That is now five
+separate lemmas where this has been the case.

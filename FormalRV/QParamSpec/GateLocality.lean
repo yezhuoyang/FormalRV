@@ -14,9 +14,7 @@ hypothesis.
 
 `CellStep.ofCallCells` has two locality inputs: `hloc : WindowLocal W π`, that the callee reads and
 writes only the wires in `W`, and `hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`, that `W` lies inside the wires
-named by the callee's `assumes`. The shifted-window lemma `gWithin_shift` is not here: `Gate.shift` is
-defined in `FormalRV/Arithmetic/ModMult/ModMultDef.lean`, above this layer, so the lemma stays in
-`ChainModMulMCP.lean`.
+named by the callee's `assumes`.
 -/
 
 set_option autoImplicit false

@@ -3,10 +3,10 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.PrepAndCondAdd
 /-!
 # `condSub`, `compareConst` and `ctrlCompare`
 
-The `condSub` pins and lowering (its row is in `ChainCAddModN`); `compareConst_correct`, whose
-mathematics is `CuccaroCompare` (the three bridges, the `cmpGE` value chain, the `CX` statement and
-the lowering); and `ctrlCompare_correct`, `compareConst` with a controlled prepare whose effective
-constant turns the comparison on or off.
+`condSub_correct`, a parameterisation of `condAdd`; `compareConst_correct`, whose mathematics is
+`CuccaroCompare` (the three bridges, the `cmpGE` value chain, the `CX` statement and the lowering);
+and `ctrlCompare_correct`, `compareConst` with a controlled prepare whose effective constant turns
+the comparison on or off.
 -/
 
 open FormalRV.QParamSpec.BasisZeroAt
@@ -22,17 +22,23 @@ open FormalRV.QParamSpec.BasisRail
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
-/-! ## §N.14 `condSub` — `condAdd` at the constant `2^bits − N`
+/-! ## §N.14 `condSub` — a row with no proof, only a parameterisation
 
 ```
 gadget condSub[q: base + 2*bits + 1](bits, base, N, flag):
   condAdd(bits, base, 2^(bits)-N, flag) @ id()
 ```
 
-`condSub`'s parsed `assumes` is `condAdd`'s, and its `ensures` differs in exactly one
-sub-expression: `2^bits - N` where `condAdd` has `cst` (`csCst`). The lowering is `condAdd_lower_G`
-at `C := 2^bits - N`, definitionally, because `elabAt` literalises the arguments. The row,
-`condSub_from_chain`, is proved from the `condAdd` row in `ChainCAddModN`. -/
+`condSub`'s parsed `assumes` is BYTE-IDENTICAL to `condAdd`'s, and its `ensures` differs in exactly
+one sub-expression: `2^bits - N` where `condAdd` has `cst`.  So the whole row is
+`condAdd_shape_correct` at `Ce := 2^bits - N`, plus `condAdd_lower_G` at `C := 2^bits - N` — the
+lowering is DEFEQ because `elabAt` literalises the arguments, so the caller's `2^(bits)-N`
+expression and the literal `2^bits - N` reduce to the same term in one step.
+
+**This is the general move for a gadget that IS another gadget at a different argument**, and the
+only reason it works is that the shape lemma was stated over the `cst` SLOT rather than over
+`.var "cst"`.  `0 < N` and `N ≤ 2^bits` (both from `requires`) are what make `2^bits - N < 2^bits`
+and what `valN_sub` needs — the truncated subtraction agrees with the ℂ-valued one only there. -/
 
 abbrev csCst : SExpr := SExpr.sub (SExpr.pow (.lit 2) (.var "bits")) (.var "N")
 
@@ -52,6 +58,49 @@ theorem condSub_lower_G (dim bits B N FL F : Nat) (env venv : List (String × Na
           (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B))
             (caPM dim B (2^bits - N) FL bits))) :=
   condAdd_lower_G dim bits B (2^bits - N) FL F env venv
+
+theorem condSub_correct (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (hNb : N ≤ 2^bits)
+    (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim) :
+    specTriple shCondSubReq shDefs F c dim
+      (Com.useq (caPM dim B (2^bits - N) FL bits)
+        (Com.useq (gateCom dim (cuccaro_n_bit_adder_full bits B))
+          (caPM dim B (2^bits - N) FL bits))) :=
+  condAdd_shape_correct shCondSubReq csCst F c dim bits B (2^bits - N) FL
+    condSub_binders condSub_assumes condSub_ensures hnc hbc
+    (fun _ _ => valN_sub _ _ _ _ _ (2^bits) N
+      (valN_pow _ _ _ _ _ 2 bits (evalF_lit_any _ _ _ _)
+        (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hnc)))
+      (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hNc)) hNb)
+    hfc (by have := Nat.two_pow_pos bits; omega) hFLout hdim hfd
+
+theorem condSub_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N FL : Nat)
+    (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
+    (hNc : c.lookupVar "N" = (N : ℂ)) (hfc : c.lookupVar "flag" = (FL : ℂ))
+    (hN0 : 0 < N) (hNb : N ≤ 2^bits)
+    (hFLout : FL < B ∨ B + 2*bits + 1 ≤ FL)
+    (hdim : B + 2*bits + 1 ≤ dim) (hfd : FL < dim)
+    (G : Nat) (env venv : List (String × Nat)) (Cm : BaseCom dim)
+    (hC2 : (FormalRV.QParam.elabAt shGadgets [] (G+12) env
+            (Circ.call "condSub"
+              [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit FL]
+              MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
+    specTriple shCondSubReq shDefs F c dim Cm := by
+  rw [condSub_lower_G] at hC2
+  cases hC2
+  exact condSub_correct F c dim bits B N FL hnc hbc hNc hfc hN0 hNb hFLout hdim hfd
+
+theorem condSub_row_is_satisfiable (F : Nat) (c : Ctx)
+    (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
+    (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
+    specTriple shCondSubReq shDefs F c 6
+      (Com.useq (caPM 6 0 (2^2 - 3) 5 2)
+        (Com.useq (gateCom 6 (cuccaro_n_bit_adder_full 2 0)) (caPM 6 0 (2^2 - 3) 5 2))) :=
+  condSub_meets_its_spec F c 6 2 0 3 5 hnc hbc hNc hfc (by omega) (by norm_num)
+    (Or.inr (by omega)) (by omega) (by omega) 0 [] [] _ (condSub_lower_G 6 2 0 3 5 0 [] [])
 
 /-! ## §N.15 `compareConst` — the mathematics is in `CuccaroCompare`
 

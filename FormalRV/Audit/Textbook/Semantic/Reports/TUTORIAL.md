@@ -222,11 +222,9 @@ hypotheses** (`hbound`, `hw`, `hterm`): the per-term probability equation at the
 lowering was never written. It was recorded as an explicit hypothesis rather than hidden, because
 a tutorial that ends "and then it was closed" teaches the wrong habit. **Name what is assumed.**
 
-It is closed now — but not on that route. `ChainOutcomes.vanillaShor_outcomes_via_chain_at_blockCtx`
-discharges all three (`shBound_re`, `shPred_width`, `shor_hterm_via_chain`) **and** has the chained
-`modMulMCP` row underneath instead of the arithmetic-layer equation. The legacy theorem is left in
-place, un-cited, so that ChainGate.lean can assert it is not used. The method is
-in [CHAIN_METHOD.md](CHAIN_METHOD.md).
+It is closed now. `ChainOutcomes.vanillaShor_outcomes_at_blockCtx` (`Readout/Outcomes/OutcomesRow.lean`)
+discharges all three (`shBound_re`, `shPred_width`, `shor_hterm_of_loop`) at every modulus, with the
+direct proof of the controlled multiplication underneath.
 
 Two live illustrations of why, both found in this repo:
 
