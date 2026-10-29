@@ -18,9 +18,9 @@ import FormalRV.Descent.Passes.CczLeaf.CliffordT
 
 The remaining hypotheses are the row's own (`requires`, the context and the tables),
 the paper's Assumption 2 on the instance's ideal masked state (`Assumption2 u`,
-  `Composition/TopAssumption2`: the paper does not prove it, nor does this audit) and the
+  `Composition/Success/TopAssumption2`: the paper does not prove it, nor does this audit) and the
   instance's numeric margin `SuccessMargin u` (the readout gap of theorem T7 is proved from the
-  `requires`, `Composition/TopReadoutGap.readoutGap_of_top`, and is no hypothesis),
+  `requires`, `Composition/Success/TopReadoutGap.readoutGap_of_top`, and is no hypothesis),
 and the machine's layout: a data region covering
 the declared record register (`recTop ≤ D`), then the ancilla, record and measurement regions below
 `dim`.  The conclusion has two parts:

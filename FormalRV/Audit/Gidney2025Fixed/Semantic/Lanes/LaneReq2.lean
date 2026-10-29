@@ -24,7 +24,7 @@ open ResourceProof (gDefs)
 open OnePrimeFramed (conj holds_conj oprow cwE pW rs OPNum OPGeo)
 open OnePrimeFramed.Subst (Ag)
 open PrimesFramed (body nconj nconj_op holds_of_conjs holds_agree okFree holds_free cw_at mt_at)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
 
 namespace Concrete

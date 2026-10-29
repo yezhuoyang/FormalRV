@@ -101,10 +101,10 @@ theorem cp_lab0_adm (z d : Nat) : LkAdm v (cpMap v (lab0 v z d)) := by
 theorem init_chain (a : Idx → ℂ) :
     BrInv [] (lkRecs v ++ []) (S0 v) (fun _ ↦ a)
       (fun _ p ↦ labR v (oldN T (v "w3") (v "i") p.2 0) p.1 p.2)
-      (c_eval (HoareCascadeContract.command (HoareLoop3InitCalls.copyValues v))
+      (c_eval (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v))
         (c_eval (HoareLookupContract.command (HoareLoop3InitCalls.lookupValues v)
           (arrAt aenv "Tanf"))
-          (c_eval (HoareCascadeContract.command (HoareLoop3InitCalls.copyValues v))
+          (c_eval (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v))
             (superOf (v "dim") (S0 v) a (fun p ↦ lab0 v p.1 p.2))))) := by
   have hg := HoareLoop3InitCalls.copy_geometry v h
   have e5 := h.address_product; have e6 := h.product_records; have e4 := h.helper_address
@@ -127,14 +127,14 @@ theorem init_chain (a : Idx → ℂ) :
   have hlkd' : ∀ w ∈ lkRecs v ++ [], w < v "dim" := by simpa using hlkd
   have hlkW : ∀ w ∈ lkRecs v ++ [], ∀ q ∈ ([] : List Nat), q ≠ w :=
     fun w _ q hq ↦ absurd hq List.not_mem_nil
-  have hrow1 := rows_of_exact (HoareCascadeContract.command (HoareLoop3InitCalls.copyValues v))
+  have hrow1 := rows_of_exact (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v))
     ([] : List Nat) (fun _ ↦ True) (fun _ ↦ 1) (cpMap v) (fun f g _ _ ↦ by
       rw [cx_pair_gen F c _ hg f g, star_one, mul_one, one_smul]; rfl)
   -- the copy
   have I1 := stage_plain [] [] [] hnil hnil hnil hdnil hdnil (S0 v) (fun _ ↦ a)
     (fun _ p ↦ lab0 v p.1 p.2) _ (brInv_input (S0 v) a (fun p ↦ lab0 v p.1 p.2))
     (fun _ ↦ True) (fun _ _ _ _ ↦ trivial) (fun _ _ _ _ ↦ trivial)
-    (HoareCascadeContract.command (HoareLoop3InitCalls.copyValues v)) (fun _ ↦ 1) (cpMap v)
+    (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v)) (fun _ ↦ 1) (cpMap v)
     (fun _ _ w hw ↦ absurd hw List.not_mem_nil) (fun _ _ w hw ↦ absurd hw List.not_mem_nil)
     (fun f f' _ _ hag w hw hwn ↦ cascActS_congr _ hg [] (fun _ _ ↦ List.not_mem_nil) f f'
       hag w hw hwn) (fun _ _ _ _ _ ↦ rfl) hrow1
@@ -167,11 +167,11 @@ theorem init_chain (a : Idx → ℂ) :
       rw [hc])
     (fun _ _ _ _ _ ↦ rfl) (lk_rows F c v h aenv ht ([] ++ []))
   -- the uncopy
-  have hrow3 := rows_of_exact (HoareCascadeContract.command (HoareLoop3InitCalls.copyValues v))
+  have hrow3 := rows_of_exact (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v))
     (lkRecs v ++ ([] ++ [])) (fun _ ↦ True) (fun _ ↦ 1) (cpMap v) (fun f g _ _ ↦ by
       rw [cx_pair_gen F c _ hg f g, star_one, mul_one, one_smul]; rfl)
-  have hK : ∀ i < HoareLoop3InitCalls.copyValues v "n",
-      HoareLoop3InitCalls.copyValues v "cBase" + HoareLoop3InitCalls.copyValues v "cStride" * i
+  have hK : ∀ i < HoareLoop3StepUse.copyValues v "n",
+      HoareLoop3StepUse.copyValues v "cBase" + HoareLoop3StepUse.copyValues v "cStride" * i
         ∉ lkRecs v ++ ([] ++ []) := by
     intro i hi hm
     change i < 2 * v "w3" at hi
@@ -182,7 +182,7 @@ theorem init_chain (a : Idx → ℂ) :
   have I3 := stage_plain [] (lkRecs v ++ ([] ++ [])) [] hnil (by simpa using hlkd) hnil
     (fun w _ q hq ↦ absurd hq List.not_mem_nil) hdnil (S0 v) _ _ _ I2 (fun _ ↦ True)
     (fun _ _ _ _ ↦ trivial) (fun _ _ _ _ ↦ trivial)
-    (HoareCascadeContract.command (HoareLoop3InitCalls.copyValues v)) (fun _ ↦ 1) (cpMap v)
+    (HoareCascadeContract.command (HoareLoop3StepUse.copyValues v)) (fun _ ↦ 1) (cpMap v)
     (fun f _ w hw ↦ by
       simp only [List.append_nil, lkRecs, mem_recs] at hw
       obtain ⟨k, _, rfl⟩ := hw

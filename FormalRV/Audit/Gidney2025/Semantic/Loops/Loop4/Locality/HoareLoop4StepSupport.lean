@@ -1,5 +1,5 @@
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.HoareLoop4StepLowering
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareCoherent
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Composition.Calls.HoareLoop4StepLowering
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.Compare.HoareCompareCoherent
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3TopCells
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionValues
 

@@ -32,6 +32,7 @@ open GEWordContract (word wordKet PairAction MargAction)
 open HoareRelClassCore (clr1 joinW testBit_joinW testBit_clr1 inpOf testBit_cxNat_fun
   testBit_ccxNat_fun clsL)
 open HoareAddNoCarryLabels
+open FormalRV.Audit.Shared.ConstCarry (update_at)
 open HoareReverseSource (ReverseCell clsVal)
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_below
   shiftMap_comp cxA_shift relA_shift)
@@ -115,12 +116,12 @@ theorem clsVal_congr (k : ReverseCell) (i x y : Nat) (hk : k = .first ∨ 1 ≤ 
   | interior =>
     have hi : 1 ≤ i := by simpa using hk
     simp only [HoareReverseSource.width] at h
-    simp (disch := omega) only [clsL, cxA, update_neq, upd_eq, h (3*i+2) (by omega),
+    simp (disch := omega) only [clsL, cxA, update_neq, update_at, h (3*i+2) (by omega),
       h (3*(i-1)+2) (by omega), h (3*i) (by omega), h (3*i+1) (by omega)]
   | last =>
     have hi : 1 ≤ i := by simpa using hk
     simp only [HoareReverseSource.width] at h
-    simp (disch := omega) only [clsL, cxA, update_neq, upd_eq, h (3*i+2) (by omega),
+    simp (disch := omega) only [clsL, cxA, update_neq, update_at, h (3*i+2) (by omega),
       h (3*(i-1)+2) (by omega), h (3*i) (by omega), h (3*i+1) (by omega)]
 
 theorem branch_ok (J k : Nat) : branch J k = .first ∨ 1 ≤ J - k := by
@@ -189,9 +190,9 @@ theorem release_cls (J k : Nat) (hk : k ≤ J) (g : Nat → Bool) (F : Nat → B
     obtain ⟨m, hm⟩ : ∃ m, J - k = m + 1 := ⟨J - k - 1, by omega⟩
     rw [hm] at hr ⊢
     simp only [revPreI, cxA, Nat.zero_add, Nat.add_sub_cancel] at hr
-    simp (disch := omega) only [update_neq, upd_eq] at hr
+    simp (disch := omega) only [update_neq, update_at] at hr
     rw [hx]
-    simp (disch := omega) only [clsL, cxA, update_neq, upd_eq, Nat.add_sub_cancel]
+    simp (disch := omega) only [clsL, cxA, update_neq, update_at, Nat.add_sub_cancel]
     rw [hr]
     cases g (3 * (m + 1)) <;> cases g (3 * (m + 1) + 1) <;> rfl
 

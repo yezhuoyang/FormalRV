@@ -26,7 +26,8 @@ open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open HoareLoop3InitCalls (copyValues lookupValues lookupContext lookup_context_values)
+open HoareLoop3InitCalls (lookupValues lookupContext lookup_context_values)
+open HoareLoop3StepUse (copyValues)
 open HoareLoop3Layout (Layout firstSize)
 open ResourceProof (gDefs)
 

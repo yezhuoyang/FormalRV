@@ -22,11 +22,11 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop3A2ParentContract
 open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
-open HoareLoop3StepUse (parentEnv)
+open HoareLoop3StepUse (parentEnv copyValues)
 open HoareLoop3TableAgreement (fuel)
 open HoareLoop3A2InnerInvariant (ready_entry)
 open HoareLoop3InnerState (inner)
-open HoareLoop3InitCalls (copyValues lookupValues copyStatement lookupStatement uncopyStatement)
+open HoareLoop3InitCalls (lookupValues copyStatement lookupStatement uncopyStatement)
 open ResourceProof (gDefs)
 open HoareLoop3A2Calls (candidate)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)

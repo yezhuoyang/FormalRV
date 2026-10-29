@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.PrintedSpec
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopNonvacuous
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointRequires
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointMaskedState
 
@@ -13,10 +13,10 @@ instantiates both at the paper point of the generalized `Gidney2025.prog`
 above the record register for the artifact's pool, and `paper_point_layout_satisfiable` shows the
 layout premises can all hold. Two premises are not discharged at the point: that the
 artifact's computed footprint fits that pool; and the paper's Assumption 2, `Assumption2 uP`,
-stated on the instance's ideal masked state (`Composition/TopAssumption2`; the paper does not
+stated on the instance's ideal masked state (`Composition/Success/TopAssumption2`; the paper does not
 prove it; see `Semantic/README.md` and docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md, S1 and
 S2). The readout gap of theorem T7 is proved from the `requires`
-(`Composition/TopReadoutGap.readoutGap_of_top`) and the instance's numeric margin is proved
+(`Composition/Success/TopReadoutGap.readoutGap_of_top`) and the instance's numeric margin is proved
 (`paper_point_margin`); under `Assumption2 uP` alone the program's success mass at the
 point is at least `13/100` (`paper_point_success_mass`).
 

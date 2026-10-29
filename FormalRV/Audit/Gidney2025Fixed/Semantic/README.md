@@ -42,7 +42,7 @@ Gidney2025's success chain was written for its useful-pair event. It is now gene
 
 - `Shor/EkeraHastad/Normalization`: the Ekerå–Håstad distribution sums to one, and the recoverable
   set has mass at least `1 − ehTail` (`recoverable_mass_ge`).
-- `Gidney2025/Semantic/Composition`: `TopWordMass` (`progMassOn`), `TopAssumption2`
+- `Gidney2025/Semantic/Composition/Success`: `TopWordMass` (`progMassOn`), `TopAssumption2`
   (`Assumption2On`, `ReadoutGapOn`, `sqrt_progMassOn_ge_of_assumption2On`), `TopReadoutGap`
   (`readoutGapOn_of_top`), `TopRecover` (`recEv`, `RecMargin`, `progMassOn_recEv_ge`),
   `TopRecoverRow` (the row whose outcome is the recoverable test).
@@ -153,8 +153,8 @@ calls are a gadget of their own (`gRestLane`), so each lane's records sit at its
   `PointSuccess`'s; the recoverable mass (`lane_rec_mass`) and **`lane_point_success_fault`**.
 
 Gidney2025's modules gained: `Loops/Loop1/Coherent/HoareLoop1CohCore` (`window_core`, the window
-step with its frame bound and forgotten records general), `Primes/Coherent/OnePrimeRestChain`
-(`rest_chain`) and `Primes/Coherent/OnePrimeRestPair` (`rest_pair`, `rest_stage`, `restRecs_oR`). The top chain reads the approximate modexp only through its start invariant
+step with its frame bound and forgotten records general), `Primes/Coherent/Body/OnePrimeRestChain`
+(`rest_chain`) and `Primes/Coherent/Body/OnePrimeRestPair` (`rest_pair`, `rest_stage`, `restRecs_oR`). The top chain reads the approximate modexp only through its start invariant
 (`TopChain3.StartInv`), so its theorems are stated at any approximate modexp with it
 (`chain_inv_of`, `branch_trace_of`, `top_rails_of`, `rec_top_outcome_iff_of`, `top_state_of`,
 `top_ensures_of`, `rec_top_outcomes_iff_of`, `top_semantic_of_outcomes_at`), the top lowering at any

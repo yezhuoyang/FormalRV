@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.RecoverSuccess
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopNonvacuous
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopNonvacuous
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointRequires
 
 /-!
@@ -111,7 +111,7 @@ theorem topFuel_ge_of (F : Nat) (u : String → Nat) (h : ∀ s ∈ instNames, u
     F + 101028 ≤ topFuel F u := by
   unfold topFuel ApproxFramed.aFuel PrimesFramed.pFuel OnePrimeFramed.ovh OnePrimeFramed.o5
   have hA (s : String) (hs : s ∈ instNames) (hc : s ≠ "cb") : uA u s = uS s := by
-    rw [← h s hs]; simp [uA, HoareLoop4LawNumeric.bindValues, hc]
+    rw [← h s hs]; simp [uA, Symbolic.Env.update, hc]
   rw [hA "P" (by decide) (by decide), hA "W3a" (by decide) (by decide),
     hA "W3b" (by decide) (by decide), hA "w3" (by decide) (by decide),
     hA "ell" (by decide) (by decide), uS_P, show uS "W3a" = 7 from rfl, show uS "W3b" = 7 from rfl,

@@ -29,7 +29,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 open HoareLoop1LookupContract (recordStride)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open GEWordContract (forgetRest_perm)
 
 namespace LaneSys

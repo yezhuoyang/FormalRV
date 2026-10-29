@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohStages
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohSpec
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundParse
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnloop3RoundParse
 
 /-!
 # Input of the coherent gLoop3 row
@@ -168,7 +168,7 @@ end bands
 theorem lab0_vals (v : String → Nat) (p : Idx) :
     lab0 (HoareUnloop3Coherent.valsR v p) = lab0 v := by
   funext z d
-  simp [lab0, spanN, savedN, HoareUnloop3Coherent.valsR, HoareLoop4LawNumeric.bindValues]
+  simp [lab0, spanN, savedN, HoareUnloop3Coherent.valsR, Symbolic.Env.update]
 
 section parse
 variable (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
@@ -189,7 +189,7 @@ theorem in_basis (p : Idx) :
   rw [← lab0_vals v p]
   simp only [inW, zeroR, basisOf, evalF_var_any, hw, toN_natCast, b0, bd, br, bh, ba, bp, bc, bs,
     lab0, clearBand]
-  simp [HoareUnloop3Coherent.valsR, HoareLoop4LawNumeric.bindValues]
+  simp [HoareUnloop3Coherent.valsR, Symbolic.Env.update]
 
 theorem in_vector :
     Ket.toVec l3Defs F c (v "dim") (HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW) = ∑ p ∈ S0 v,

@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTablesAt
-import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeSubst
+import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeSubst
 import FormalRV.Shor.Witness.RSA2048
 
 /-!

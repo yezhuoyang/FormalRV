@@ -1,4 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarry
+import FormalRV.Audit.Semantic.Shared.Arithmetic.ConstCarry.Chain
 
 /-! # The measured no-carry adder's labels, wire by wire
 
@@ -19,6 +20,7 @@ namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryLabels
 open FormalRV.Framework
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
 open FormalRV.Arithmetic
+open FormalRV.Audit.Shared.ConstCarry (update_at)
 
 /-! ## §1 The carry chain of a label -/
 
@@ -43,7 +45,7 @@ theorem maj_release (a b c : Bool) :
     xor (xor (xor (a && b) (b && c)) (a && c)) c = ((xor a c) && !(xor a b)) := by
   cases a <;> cases b <;> cases c <;> rfl
 
-/-! ## §2 The four update reads -/
+/-! ## §2 The update reads -/
 
 theorem cxA_eq (x y : Nat) (f : Nat → Bool) : cxA x y f y = xor (f y) (f x) := update_eq _ _ _
 theorem cxA_ne (x y w : Nat) (f : Nat → Bool) (h : w ≠ y) : cxA x y f w = f w :=
@@ -55,10 +57,6 @@ theorem ccxA_ne (x y z w : Nat) (f : Nat → Bool) (h : w ≠ z) : ccxA x y z f 
 theorem relA_eq (w : Nat) (f : Nat → Bool) : relA w f w = false := update_eq _ _ _
 theorem relA_ne (w v : Nat) (f : Nat → Bool) (h : v ≠ w) : relA w f v = f v :=
   update_neq _ _ _ _ h
-/-- `update_eq` with the index equation as a side condition, so `simp (disch := omega)` decides
-every read of a nested update whatever the spelling of the wires -/
-theorem upd_eq (f : Nat → Bool) (c i : Nat) (v : Bool) (h : i = c) : update f c v i = v := by
-  subst h; exact update_eq _ _ _
 
 /-! ## §3 The forward sweep -/
 
@@ -433,7 +431,7 @@ theorem rev_release_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J
       xor (f (off + 3 * (m + 1))) (f (off + 3 * (m + 1) + 1)) := by
     have := h.targetPend (m + 1) (by omega)
     rwa [show off + (3 * (m + 1) + 1) = off + 3 * (m + 1) + 1 by ring]
-  simp (disch := omega) only [revPreI, cxA, upd_eq, update_neq]
+  simp (disch := omega) only [revPreI, cxA, update_at, update_neq]
   rw [hcI, hcI1, hrI, htI, carryOf_succ off f (m + 1)]
   exact maj_release _ _ _
 
@@ -446,7 +444,7 @@ theorem rev_release_first (off J : Nat) (f g : Nat → Bool) (h : RevProps off J
     have := h.readPend 0 (by omega); rw [carryOf_zero, Bool.xor_false] at this; simpa using this
   have ht0 : g (off + 1) = xor (f (off + 0)) (f (off + 1)) := by
     have := h.targetPend 0 (by omega); simpa using this
-  simp (disch := omega) only [revPre0, cxA, upd_eq, update_neq]
+  simp (disch := omega) only [revPre0, cxA, update_at, update_neq]
   rw [hc0, hr0, ht0, carryOf_succ, carryOf_zero]
   cases f (off + 0) <;> cases f (off + 1) <;> rfl
 
@@ -469,12 +467,12 @@ theorem rev_step_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J k 
   have hother : ∀ w, w ≠ off + 3 * (m + 1) + 2 → w ≠ off + 3 * (m + 1 + 1) →
       w ≠ off + 3 * (m + 1 + 1) + 1 → revActI off (m + 1) g w = g w := by
     intro w h1 h2 h3
-    simp (disch := omega) only [revActI, revPreI, cxA, relA, upd_eq, update_neq]
+    simp (disch := omega) only [revActI, revPreI, cxA, relA, update_at, update_neq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro I h1 h2
     by_cases hII : I = m + 1
     · rw [hII]
-      simp (disch := omega) only [revActI, relA, upd_eq]
+      simp (disch := omega) only [revActI, relA, update_at]
     · rw [hother _ (by omega) (by omega) (by omega)]
       exact h.released I (by omega) h2
   · intro I hI
@@ -484,7 +482,7 @@ theorem rev_step_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J k 
   · intro j h1 h2
     by_cases hj : j = m + 1 + 1
     · rw [hj]
-      simp (disch := omega) only [revActI, revPreI, cxA, relA, upd_eq, update_neq]
+      simp (disch := omega) only [revActI, revPreI, cxA, relA, update_at, update_neq]
       rw [hr1, hcI]
       cases f (off + 3 * (m + 1 + 1)) <;> cases carryOf off f (m + 1 + 1) <;> rfl
     · rw [hother _ (by omega) (by omega) (by omega)]
@@ -495,7 +493,7 @@ theorem rev_step_int (off J k : Nat) (f g : Nat → Bool) (h : RevProps off J k 
   · intro j h1 h2
     by_cases hj : j = m + 1 + 1
     · rw [hj]
-      simp (disch := omega) only [revActI, revPreI, cxA, relA, upd_eq, update_neq]
+      simp (disch := omega) only [revActI, revPreI, cxA, relA, update_at, update_neq]
       rw [ht1, hcI]
     · rw [hother _ (by omega) (by omega) (by omega)]
       exact h.targetDone j (by omega) h2
@@ -519,12 +517,12 @@ theorem rev_step_first (off J : Nat) (f g : Nat → Bool) (h : RevProps off J J 
   have hother : ∀ w, w ≠ off + 2 → w ≠ off + 3 → w ≠ off + 4 →
       revAct0 off g w = g w := by
     intro w h1 h2 h3
-    simp (disch := omega) only [revAct0, revPre0, cxA, relA, upd_eq, update_neq]
+    simp (disch := omega) only [revAct0, revPre0, cxA, relA, update_at, update_neq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro I h1 h2
     by_cases hI : I = 0
     · rw [hI]
-      simp (disch := omega) only [revAct0, relA, upd_eq]
+      simp (disch := omega) only [revAct0, relA, update_at]
     · rw [hother _ (by omega) (by omega) (by omega)]
       exact h.released I (by omega) h2
   · intro I hI; omega
@@ -532,7 +530,7 @@ theorem rev_step_first (off J : Nat) (f g : Nat → Bool) (h : RevProps off J J 
   · intro j h1 h2
     by_cases hj : j = 1
     · rw [hj]
-      simp (disch := omega) only [revAct0, revPre0, cxA, relA, upd_eq, update_neq]
+      simp (disch := omega) only [revAct0, revPre0, cxA, relA, update_at, update_neq]
       rw [show off + 3 = off + 3 * 1 by ring, hr1, hc0]
       cases f (off + 3 * 1) <;> cases carryOf off f 1 <;> rfl
     · rw [hother _ (by omega) (by omega) (by omega)]
@@ -544,7 +542,7 @@ theorem rev_step_first (off J : Nat) (f g : Nat → Bool) (h : RevProps off J J 
   · intro j h1 h2
     by_cases hj : j = 1
     · rw [hj]
-      simp (disch := omega) only [revAct0, revPre0, cxA, relA, upd_eq, update_neq]
+      simp (disch := omega) only [revAct0, revPre0, cxA, relA, update_at, update_neq]
       rw [show off + 4 = off + 3 * 1 + 1 by ring, ht1, hc0]
     · rw [hother _ (by omega) (by omega) (by omega)]
       exact h.targetDone j (by omega) h2

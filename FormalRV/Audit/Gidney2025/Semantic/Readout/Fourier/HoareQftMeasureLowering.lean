@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftStageContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryPlacement
-import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailRow
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPhysical
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.HoareTailRow
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAddBackPhysical
 
 /-!
 # Parsed body, lowering and geometry of `gQftMeasure`

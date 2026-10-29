@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohGiven
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3TopParse
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3RoundsSign
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Top.HoareUnloop3TopParse
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Rounds.HoareUnloop3RoundsSign
 
 /-!
 # Parsed ensures writer of the coherent gLoop3 row
@@ -26,7 +26,7 @@ open scoped BigOperators
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareLookupWriters (clearBand)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open HoareLoop3A2OuterInvariant (residue)
 open HoareLoop3A2InnerInvariant (accumulator)
 
@@ -163,7 +163,7 @@ theorem out_rec : recB.wires l3Defs (F + 1) ck = givenW v := by
   have vt (s : String) (hs : s ≠ "t") :
       SExpr.evalF l3Defs F (ck.withVar "t" (t : ℂ)) (.var s) = (v s : ℂ) := by
     apply valN_var
-    simpa [bindValues, hs] using hwt s
+    simpa [Symbolic.Env.update, hs] using hwt s
   have hp := HoareUnloop3Coherent.l3RecPos_app_value F (ck.withVar "t" (t : ℂ)) (.var "t")
     (.var "w3") (.var "W3a") (.var "W3b") (.var "ell") (.var "recBase") (.var "cb") t (v "w3")
     (v "W3a") (v "W3b") (v "ell") (v "recBase") (v "cb")
@@ -188,25 +188,25 @@ section vals
 variable (v : String → Nat) (p : Idx)
 
 theorem givenW_vals : givenW (HoareUnloop3Coherent.valsR v p) = givenW v := by
-  simp [givenW, recPosV, nRec, tripLen, HoareUnloop3Coherent.valsR, bindValues]
+  simp [givenW, recPosV, nRec, tripLen, HoareUnloop3Coherent.valsR, Symbolic.Env.update]
 
 theorem endN_vals : endN (HoareUnloop3Coherent.valsR v p) = endN v := by
-  simp [endN, spanN, HoareUnloop3Coherent.valsR, bindValues]
+  simp [endN, spanN, HoareUnloop3Coherent.valsR, Symbolic.Env.update]
 
 theorem mzB_vals : mzB (HoareUnloop3Coherent.valsR v p) = mzB v := by
   simp [mzB, HoareLoop3Layout.stepBase, HoareLoop3Layout.firstSize, HoareLoop3Layout.roundSize,
-    HoareLoop3Layout.stepSize, HoareLoop3State.recordCount, HoareUnloop3Coherent.valsR, bindValues]
+    HoareLoop3Layout.stepSize, HoareLoop3State.recordCount, HoareUnloop3Coherent.valsR, Symbolic.Env.update]
 
 theorem outWires_vals : outWires (HoareUnloop3Coherent.valsR v p) = outWires v := by
   unfold outWires
   rw [givenW_vals, endN_vals, mzB_vals]
-  simp [HoareUnloop3Coherent.valsR, bindValues]
+  simp [HoareUnloop3Coherent.valsR, Symbolic.Env.update]
 
 theorem outLab_vals (py r z d : Nat) :
     outLab (HoareUnloop3Coherent.valsR v p) py r z d = outLab v py r z d := by
   unfold outLab
   rw [givenW_vals, endN_vals, mzB_vals]
-  simp [HoareUnloop3Coherent.valsR, bindValues]
+  simp [HoareUnloop3Coherent.valsR, Symbolic.Env.update]
 
 end vals
 
@@ -344,7 +344,7 @@ theorem coef_value (G : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.looku
     rw [hw s, HoareUnloop3Coherent.valsR_ne v p s hz hd]
   have vd (fl : Nat) : SExpr.evalF l3Defs fl (ctx2 c p) (.var "dlog") = (p.2 : ℂ) := by
     apply valN_var
-    rw [hw "dlog"]; simp [HoareUnloop3Coherent.valsR, bindValues]
+    rw [hw "dlog"]; simp [HoareUnloop3Coherent.valsR, Symbolic.Env.update]
   have hph : SExpr.evalF l3Defs (G + 1) (ctx2 c p) phaseE = (((List.range (v "W3a" - 2)).foldl
       (fun acc u ↦ acc + HoareUnloop3Coherent.phaseN T (v "w3") (v "W3a") (v "W3b") (v "ell")
         (v "i") (v "rec") p.2 u) 0 : Nat) : ℂ) :=

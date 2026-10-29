@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Coherent.HoareLoop3CohOut
-import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.HoareUnloop3TopTail
+import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Top.HoareUnloop3TopTail
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2ParentContract
 
 /-!
@@ -33,7 +33,7 @@ open HoareLoop3A2OuterInvariant (residue)
 open HoareLoop3A2InnerInvariant (accumulator)
 open HoareUnloop3Coherent (natOf natOf_testBit natOf_lt outerOf_congr)
 open HoareMzFramedRow (lin lout)
-open HoareLoop4LawNumeric (bindValues bind_values)
+open HoareLoop4LawNumeric (bind_values)
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
 
@@ -478,7 +478,7 @@ theorem given_wires (G : Nat) (cc : Ctx) (v : String → Nat) (hw : ∀ s, cc.lo
   have vt (s : String) (hs : s ≠ "t") (fl : Nat) :
       SExpr.evalF l3Defs fl (cc.withVar "t" (t : ℂ)) (.var s) = (v s : ℂ) := by
     apply valN_var
-    simpa [bindValues, hs] using hwt s
+    simpa [Symbolic.Env.update, hs] using hwt s
   have hp := HoareUnloop3Coherent.l3RecPos_app_value G (cc.withVar "t" (t : ℂ)) (.var "t")
     (.var "w3") (.var "W3a") (.var "W3b") (.var "ell") (.var "recBase") (.var "cb") t (v "w3")
     (v "W3a") (v "W3b") (v "ell") (v "recBase") (v "cb")
@@ -547,7 +547,7 @@ theorem basis_at (p : Idx) :
     (by rw [e "i" (by decide) (by decide)]; exact hp1),
     outLab_vals, e "w3" (by decide) (by decide), e "i" (by decide) (by decide),
     e "W3a" (by decide) (by decide), e "rec" (by decide) (by decide)]
-  simp [HoareUnloop3Coherent.valsR, bindValues]
+  simp [HoareUnloop3Coherent.valsR, Symbolic.Env.update]
 
 /-- The wires the `ensures` names. -/
 theorem named_iff (q : Nat) :
@@ -715,7 +715,7 @@ theorem l3_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
   unfold SourceRow RecordRows.Row
   rw [binders_shape]
   intro i _ rec _ g hr
-  exact l3_at F _ (bindValues (bindValues v "i" i) "rec" rec) aenv
+  exact l3_at F _ (Symbolic.Env.update (Symbolic.Env.update v "i" i) "rec" rec) aenv
     (fun s ↦ bind_values _ _ (bind_values c v hv "i" i) "rec" rec s) ht T hT hrb hr
 
 #verify_clean l3_at

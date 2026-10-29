@@ -18,9 +18,9 @@ requests), for every observable on the data, of a valid state meeting the row's 
 The hypotheses, besides the row's own (`requires`, context, tables):
 
 * the paper's Assumption 2 on the instance's ideal masked state (`Assumption2 u`,
-  `Composition/TopAssumption2`: the paper does not prove it, nor does this audit) and the
+  `Composition/Success/TopAssumption2`: the paper does not prove it, nor does this audit) and the
   instance's numeric margin `SuccessMargin u` (the readout gap of theorem T7 is proved from the
-  `requires`, `Composition/TopReadoutGap.readoutGap_of_top`, and is no hypothesis);
+  `requires`, `Composition/Success/TopReadoutGap.readoutGap_of_top`, and is no hypothesis);
 * the admission check (`admitLB`) and the footprint check (`groundFit`), both computations, as in
   GidneyEkera2021's `ArtifactMeetsSpec`.
 

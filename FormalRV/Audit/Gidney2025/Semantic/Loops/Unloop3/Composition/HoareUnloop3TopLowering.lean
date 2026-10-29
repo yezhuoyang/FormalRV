@@ -25,6 +25,7 @@ open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3HalfLowering (widthG)
 open HoareUnloop3RoundsLowering (roundG)
 open HoareUnloop3StepLowering (ppLCmd ppHCmd)
+open HoareLoop3StepUse (copyArgs copyValues)
 
 /-! ## §1 The parsed body -/
 
@@ -45,9 +46,7 @@ def mzArgs : List GExpr := [.add (.var "ell") (.lit 1), .add (.var "helpBase") (
 def mzCall : Circ := .call "mzDescending" mzArgs .idM
 def mxLoop : Circ := .forRange "b" (.lit 0) (.add (.var "ell") (.lit 1))
   (.seq (.H qbG) (.seq (.measure qbG rbG) (.cif rbG (.X qbG))))
-def cxArgs : List GExpr := [.mul (.lit 2) (.var "w3"), .lit 3, .add (.var "dlogBase") (.lit 1),
-  .lit 1, .var "addrBase"]
-def cxCall : Circ := .call "cxCascade" cxArgs .idM
+def cxCall : Circ := .call "cxCascade" copyArgs .idM
 def ppLCall : Circ := .call "powerProduct" [.var "w3", .var "addrBase", .var "ppBase"] .idM
 def ppHCall : Circ := .call "powerProduct" [.var "w3", .add (.var "addrBase") (.var "w3"),
   .add (.var "ppBase") pow2wG] .idM
@@ -86,14 +85,6 @@ theorem filter_b (v : String → Nat) :
 
 /-- the rounds' record band ends here: the tail's records start -/
 def base (v : String → Nat) : Nat := v "cb" + (v "W3a" - 2) * (2 * v "W3b" * bandWidth v)
-/-- the copy of the dlog word into the address -/
-def copyValues (v : String → Nat) : String → Nat
-  | "n" => 2 * v "w3"
-  | "cStride" => 3
-  | "cBase" => v "dlogBase" + 1
-  | "tStride" => 1
-  | "tBase" => v "addrBase"
-  | s => v s
 
 noncomputable def roundsCmd (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) :
     BaseCom (v "dim") :=
@@ -198,7 +189,7 @@ theorem cx_lower :
     (elabAt gGadgets aenv (G + 3) env (cxCall.substE (substitution v))).toBaseCom
       aenv (v "dim") env 0 = some (cxCmd v) := by
   apply HoareCascadeContract.call_lower G (copyValues v) aenv env
-  simp [cxArgs, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, copyValues]
+  simp [copyArgs, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, copyValues]
 
 theorem ppL_lower :
     (elabAt gGadgets aenv (G + 7) env (ppLCall.substE (substitution v))).toBaseCom

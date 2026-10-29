@@ -341,15 +341,15 @@ theorem trip_dlog (n : Nat) (hn : n < R.Lp) (k : Nat) (hk : k < PT.base.K) (y : 
       simp (disch := decide) only [LaneSys.vr_ne]
     rw [hW1]
     refine dl_congr _ _ ?_ ?_ ?_ ?_ _ _ _ _
-    · simp only [LaneSys.vk_w1, w1v, HoareLoop4LawNumeric.bindValues]
+    · simp only [LaneSys.vk_w1, w1v, Symbolic.Env.update]
       simp (disch := decide) only [LaneSys.vr_ne, if_neg]; rfl
-    · simp only [LaneSys.vk_D, w1v, HoareLoop4LawNumeric.bindValues]
+    · simp only [LaneSys.vk_D, w1v, Symbolic.Env.update]
       simp (disch := decide) only [LaneSys.vr_ne]; rfl
-    · simp only [LaneSys.vk_tOff, w1v, HoareLoop4LawNumeric.bindValues, if_true]
+    · simp only [LaneSys.vk_tOff, w1v, Symbolic.Env.update, if_true]
       simp only [LaneSys.vr_i]
       simp (disch := decide) only [LaneSys.vr_ne]
       exact htO n h0 hn k hk
-    · simp only [LaneSys.vk_m, w1v, HoareLoop4LawNumeric.bindValues]
+    · simp only [LaneSys.vk_m, w1v, Symbolic.Env.update]
       simp (disch := decide) only [LaneSys.vr_ne]; rfl
 
 

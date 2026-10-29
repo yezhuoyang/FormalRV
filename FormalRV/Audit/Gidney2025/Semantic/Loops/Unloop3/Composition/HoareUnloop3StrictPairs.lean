@@ -1,13 +1,13 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphTransport
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackSourceConsume
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBackConditional.HoareModAddBackSourceConsume
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3AddBackFamily
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Composition.HoareUnloop3StepCells
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.QParamSpec.Hoare.Record.RecordMixtureConsume
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddSubActionConsume
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddSub.HoareModAddSubActionConsume
 import FormalRV.QParamSpec.Hoare.Coherent.CoherentCells
 import FormalRV.QParamSpec.Hoare.PairSupport
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareCompareConsume
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.Compare.HoareCompareConsume
 
 /-!
 # Strict reverse step on pair sums: comparison, conditional arm, comparator stage

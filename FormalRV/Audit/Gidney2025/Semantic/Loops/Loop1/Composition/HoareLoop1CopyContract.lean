@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareCascadeContract
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop1.Composition.HoareLoop1LookupContract
-import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailWindow
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.HoareTailWindow
 
 /-!
 # Copy calls of the first loop and the cascade contract

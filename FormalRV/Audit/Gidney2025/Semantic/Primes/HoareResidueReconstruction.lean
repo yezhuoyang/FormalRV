@@ -94,7 +94,7 @@ open ResourceProof (gDefs pAt_app_value)
 /-- The residue-system clause of the program text,
 `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`: the 65th and last conjunct of the parsed
 `requires` of `gidney2025` (pinned to the parse by `TopFramed.c64`,
-`Composition/AccumulatorDeviation`). -/
+`Composition/Success/AccumulatorDeviation`). -/
 def crtClause : SProp' :=
   .allLt "i" (.var "P")
     (.cmp .eq

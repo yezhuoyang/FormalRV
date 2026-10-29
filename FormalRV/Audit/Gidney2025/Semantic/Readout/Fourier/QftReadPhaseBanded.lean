@@ -23,7 +23,7 @@ exact Fourier kernel (`kern_exact`, from `ω_P_kernel`). Hence, by `kern_dist`:
   bounds of the two exact transforms.
 
 Theorem T7 of docs/design/GIDNEY2025_S2_REPAIR.md itself, the top's branch vector written through
-these kernels and the gap of the two masses, is `Composition/TopReadoutGap.readoutGap_of_top`.
+these kernels and the gap of the two masses, is `Composition/Success/TopReadoutGap.readoutGap_of_top`.
 -/
 
 set_option autoImplicit false

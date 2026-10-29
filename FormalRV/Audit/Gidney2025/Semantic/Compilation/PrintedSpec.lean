@@ -35,9 +35,9 @@ artifact (`LocatedGround`, `LocatedNoise.lean`) with at most `V` idle locations,
 certified Clifford+T policy (`NoisyRow`), at every parameter point meeting the parsed
 `requires`. Its hypotheses beyond the row's own are
 the paper's Assumption 2 on the instance's ideal masked state (`Assumption2 u`,
-  `Composition/TopAssumption2`: the paper does not prove it, nor does this audit) and the
+  `Composition/Success/TopAssumption2`: the paper does not prove it, nor does this audit) and the
   instance's numeric margin `SuccessMargin u` (the readout gap of theorem T7 is proved from the
-  `requires`, `Composition/TopReadoutGap.readoutGap_of_top`, and is no hypothesis).
+  `requires`, `Composition/Success/TopReadoutGap.readoutGap_of_top`, and is no hypothesis).
 Admission comes from the gadget contracts (`EndToEnd`).
 
 There is no trace-preservation hypothesis and no per-point check: the machine's run preserves

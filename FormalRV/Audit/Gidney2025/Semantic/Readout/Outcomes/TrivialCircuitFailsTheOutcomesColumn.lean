@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Composition.SemanticEnforcement
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopOutcome
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopOutcome
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.TrivialCircuitFailsTheOutcomesColumn
 
 /-!

@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4AdderReadout
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareAdderReadoutChain
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.HoareModAddBackPlacement
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.HoareModAddBackPlacement
 
 /-!
 # Lowering of the fourth step's arithmetic prefix

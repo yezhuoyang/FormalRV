@@ -8,7 +8,7 @@ record base `cb + u2*(2*W3b*S)` (§1), the cell state the trips fold over: addre
 flag and carry clean, the rounds not yet run with their bands clean (`state`, `rest`,
 `rest_split`, `band_rec`, §2), and the cells of the parsed row (`input_cells`, §3), with
 `no_rounds` for the empty fold.  The coherent row is
-`Loops/Unloop3/Coherent/HoareUnloop3RoundsRow`; the trip values and `Geometry'` serve it and
+`Loops/Unloop3/Coherent/Rounds/HoareUnloop3RoundsRow`; the trip values and `Geometry'` serve it and
 `HoareUnloop3TopCells`. -/
 
 set_option autoImplicit false

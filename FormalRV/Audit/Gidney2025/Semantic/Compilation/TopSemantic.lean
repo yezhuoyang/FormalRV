@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopRow4
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopRow4
 import FormalRV.Descent.Passes.Ground.GroundChannel
 
 /-!
@@ -15,9 +15,9 @@ way.
 * Validity of the output needs the source channel to preserve trace.  That is a hypothesis here;
   at a point where the source is admitted it is `GroundChannel.source_tracePres`.
 * The paper's Assumption 2 is an explicit hypothesis, stated on
-  the instance's ideal masked state: `Assumption2 u` (`Composition/TopAssumption2`). With it comes
+  the instance's ideal masked state: `Assumption2 u` (`Composition/Success/TopAssumption2`). With it comes
   `SuccessMargin u` (a numeric inequality on the instance). The readout gap is proved from the `requires`
-  (`Composition/TopReadoutGap.readoutGap_of_top`) and is not a hypothesis.
+  (`Composition/Success/TopReadoutGap.readoutGap_of_top`) and is not a hypothesis.
 -/
 
 set_option autoImplicit false

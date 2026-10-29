@@ -6,79 +6,14 @@ Compose the actual call sequence from its callees’ parsed pre/postconditions. 
 
 **Example.** If {P} A {R} and {R} B {Q}, sequencing gives {P} A;B {Q}. The intermediate R must be derived from A, not assumed.
 
-<details>
-<summary>Proof modules (75)</summary>
+<details open>
+<summary>Subfolders</summary>
 
-- [HoareLoop4AccAvoidance](HoareLoop4AccAvoidance.lean)
-- [HoareLoop4AddBackConsume](HoareLoop4AddBackConsume.lean)
-- [HoareLoop4AddBackRows](HoareLoop4AddBackRows.lean)
-- [HoareLoop4Admission](HoareLoop4Admission.lean)
-- [HoareLoop4Compare](HoareLoop4Compare.lean)
-- [HoareLoop4CompareConsume](HoareLoop4CompareConsume.lean)
-- [HoareLoop4ComparisonLookup](HoareLoop4ComparisonLookup.lean)
-- [HoareLoop4ConditionalRows](HoareLoop4ConditionalRows.lean)
-- [HoareLoop4ConditionalTailRows](HoareLoop4ConditionalTailRows.lean)
-- [HoareLoop4Family](HoareLoop4Family.lean)
-- [HoareLoop4FramedConsume](HoareLoop4FramedConsume.lean)
-- [HoareLoop4FramedExit](HoareLoop4FramedExit.lean)
-- [HoareLoop4FramedFamily](HoareLoop4FramedFamily.lean)
-- [HoareLoop4FramedSpec](HoareLoop4FramedSpec.lean)
-- [HoareLoop4LawNumeric](HoareLoop4LawNumeric.lean)
-- [HoareLoop4LookupCompare](HoareLoop4LookupCompare.lean)
-- [HoareLoop4LookupConsume](HoareLoop4LookupConsume.lean)
-- [HoareLoop4LookupContinue](HoareLoop4LookupContinue.lean)
-- [HoareLoop4LookupContract](HoareLoop4LookupContract.lean)
-- [HoareLoop4LookupPrefix](HoareLoop4LookupPrefix.lean)
-- [HoareLoop4LoopAdmission](HoareLoop4LoopAdmission.lean)
-- [HoareLoop4LoopCells](HoareLoop4LoopCells.lean)
-- [HoareLoop4LoopCoherent](HoareLoop4LoopCoherent.lean)
-- [HoareLoop4LoopFamily](HoareLoop4LoopFamily.lean)
-- [HoareLoop4LoopFramedSpec](HoareLoop4LoopFramedSpec.lean)
-- [HoareLoop4LoopLowering](HoareLoop4LoopLowering.lean)
-- [HoareLoop4LoopRow](HoareLoop4LoopRow.lean)
-- [HoareLoop4LoopStep](HoareLoop4LoopStep.lean)
-- [HoareLoop4LoopWriters](HoareLoop4LoopWriters.lean)
-- [HoareLoop4PhaseConsume](HoareLoop4PhaseConsume.lean)
-- [HoareLoop4PrefixRows](HoareLoop4PrefixRows.lean)
-- [HoareLoop4ProductConsume](HoareLoop4ProductConsume.lean)
-- [HoareLoop4ProductRows](HoareLoop4ProductRows.lean)
-- [HoareLoop4ProductTailRows](HoareLoop4ProductTailRows.lean)
-- [HoareLoop4ReleaseConsume](HoareLoop4ReleaseConsume.lean)
-- [HoareLoop4SecondLookupConsume](HoareLoop4SecondLookupConsume.lean)
-- [HoareLoop4Specialize](HoareLoop4Specialize.lean)
-- [HoareLoop4StepAddBackTable](HoareLoop4StepAddBackTable.lean)
-- [HoareLoop4StepCells](HoareLoop4StepCells.lean)
-- [HoareLoop4StepChannel](HoareLoop4StepChannel.lean)
-- [HoareLoop4StepComposition](HoareLoop4StepComposition.lean)
-- [HoareLoop4StepCondCompare](HoareLoop4StepCondCompare.lean)
-- [HoareLoop4StepCondLookup](HoareLoop4StepCondLookup.lean)
-- [HoareLoop4StepCondMarginal](HoareLoop4StepCondMarginal.lean)
-- [HoareLoop4StepCondReadout](HoareLoop4StepCondReadout.lean)
-- [HoareLoop4StepConsume](HoareLoop4StepConsume.lean)
-- [HoareLoop4StepContract](HoareLoop4StepContract.lean)
-- [HoareLoop4StepFamilySum](HoareLoop4StepFamilySum.lean)
-- [HoareLoop4StepFirstMarginal](HoareLoop4StepFirstMarginal.lean)
-- [HoareLoop4StepInputFamily](HoareLoop4StepInputFamily.lean)
-- [HoareLoop4StepLowering](HoareLoop4StepLowering.lean)
-- [HoareLoop4StepMarginal](HoareLoop4StepMarginal.lean)
-- [HoareLoop4StepMxTable](HoareLoop4StepMxTable.lean)
-- [HoareLoop4StepProducts](HoareLoop4StepProducts.lean)
-- [HoareLoop4StepReadWeights](HoareLoop4StepReadWeights.lean)
-- [HoareLoop4StepRow](HoareLoop4StepRow.lean)
-- [HoareLoop4StepSecondLookup](HoareLoop4StepSecondLookup.lean)
-- [HoareLoop4StepSideFactors](HoareLoop4StepSideFactors.lean)
-- [HoareLoop4StepSuffixPairs](HoareLoop4StepSuffixPairs.lean)
-- [HoareLoop4StepSuffixStages](HoareLoop4StepSuffixStages.lean)
-- [HoareLoop4StepVented](HoareLoop4StepVented.lean)
-- [HoareLoop4StepVentPhases](HoareLoop4StepVentPhases.lean)
-- [HoareLoop4StepWhole](HoareLoop4StepWhole.lean)
-- [HoareLoop4SubConsume](HoareLoop4SubConsume.lean)
-- [HoareLoop4TailRows](HoareLoop4TailRows.lean)
-- [HoareLoop4TripLabels](HoareLoop4TripLabels.lean)
-- [HoareLoop4WholePhaseRows](HoareLoop4WholePhaseRows.lean)
-- [HoareLoop4WholeProductRows](HoareLoop4WholeProductRows.lean)
-- [HoareLoop4WholeTailRows](HoareLoop4WholeTailRows.lean)
-- [HoareLoop4Window](HoareLoop4Window.lean)
+- [Calls](Calls/README.md) (12): calls and lowering
+- [CalleeRows](CalleeRows/README.md) (20): callee rows at the step
+- [Statements](Statements/README.md) (19): the step statement by statement
+- [StepRow](StepRow/README.md) (9): the gLoop4Step row
+- [LoopRow](LoopRow/README.md) (10): the gLoop4 row
 
 </details>
 

@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Composition.HoareTailRow
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Tail.HoareTailRow
 
 /-!
 # `gLoop1` call lowered at its parsed call site

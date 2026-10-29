@@ -30,7 +30,6 @@ open FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 open FormalRV.QParamSpec.BasisCascade
 open HoareLoop1LookupContract (recordStride)
 open HoareLoop1CopyContract (width)
-open HoareLoop4LawNumeric (bindValues)
 
 /-- the lanes: the program's valuation, the lane count, each lane's dlog, address and product
 bases, table offset and record base, and the lane each wire belongs to -/
@@ -50,20 +49,20 @@ variable (L : LaneSys)
 
 /-- lane `k`'s loop-1 valuation -/
 def vk (k : Nat) : String → Nat :=
-  bindValues (bindValues (bindValues (bindValues (bindValues L.v "dlogBase" (L.dl k))
+  Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update L.v "dlogBase" (L.dl k))
     "addrBase" (L.ad k)) "ppBase" (L.pp k)) "tOff" (L.tO k)) "cb" (L.rc k)
 
 theorem vk_ne (k : Nat) (s : String) (h : s ∉ ["dlogBase", "addrBase", "ppBase", "tOff", "cb"]) :
     L.vk k s = L.v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [vk, bindValues, if_neg h.1, if_neg h.2.1, if_neg h.2.2.1, if_neg h.2.2.2.1,
+  simp only [vk, Symbolic.Env.update, if_neg h.1, if_neg h.2.1, if_neg h.2.2.1, if_neg h.2.2.2.1,
     if_neg h.2.2.2.2]
 
-@[simp] theorem vk_dlog (k : Nat) : L.vk k "dlogBase" = L.dl k := by simp [vk, bindValues]
-@[simp] theorem vk_addr (k : Nat) : L.vk k "addrBase" = L.ad k := by simp [vk, bindValues]
-@[simp] theorem vk_pp (k : Nat) : L.vk k "ppBase" = L.pp k := by simp [vk, bindValues]
-@[simp] theorem vk_tOff (k : Nat) : L.vk k "tOff" = L.tO k := by simp [vk, bindValues]
-@[simp] theorem vk_cb (k : Nat) : L.vk k "cb" = L.rc k := by simp [vk, bindValues]
+@[simp] theorem vk_dlog (k : Nat) : L.vk k "dlogBase" = L.dl k := by simp [vk, Symbolic.Env.update]
+@[simp] theorem vk_addr (k : Nat) : L.vk k "addrBase" = L.ad k := by simp [vk, Symbolic.Env.update]
+@[simp] theorem vk_pp (k : Nat) : L.vk k "ppBase" = L.pp k := by simp [vk, Symbolic.Env.update]
+@[simp] theorem vk_tOff (k : Nat) : L.vk k "tOff" = L.tO k := by simp [vk, Symbolic.Env.update]
+@[simp] theorem vk_cb (k : Nat) : L.vk k "cb" = L.rc k := by simp [vk, Symbolic.Env.update]
 @[simp] theorem vk_exp (k : Nat) : L.vk k "expBase" = L.v "expBase" := L.vk_ne k _ (by decide)
 @[simp] theorem vk_m (k : Nat) : L.vk k "m" = L.v "m" := L.vk_ne k _ (by decide)
 @[simp] theorem vk_w1 (k : Nat) : L.vk k "w1" = L.v "w1" := L.vk_ne k _ (by decide)

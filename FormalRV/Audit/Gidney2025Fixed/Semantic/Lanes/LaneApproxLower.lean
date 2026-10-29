@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxRow
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LanePrimesRow
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneEnv
-import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxLower2
+import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxLower2
 
 /-!
 # The lowering of `gApproxModexpL`'s call

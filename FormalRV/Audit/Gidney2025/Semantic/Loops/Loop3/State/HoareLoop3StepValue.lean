@@ -1,7 +1,7 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.WitnessTables
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.State.HoareLoop3ValueArithmetic
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.Composition.HoareLoop3Address
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.ModAddBackRow
+import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Modular.AddBack.ModAddBackRow
 import FormalRV.Examples.Lookup.LookupGeneric
 
 /-!

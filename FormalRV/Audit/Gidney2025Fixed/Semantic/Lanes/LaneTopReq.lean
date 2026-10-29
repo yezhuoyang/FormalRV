@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxReq
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopReq
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopReq
 
 /-!
 # The lane program's top row, as parsed

@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneLabels
-import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRestPair
+import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Body.OnePrimeRestPair
 
 /-!
 # The lanes' master label at a prime's rest
@@ -32,7 +32,6 @@ open FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open FormalRV.QParamSpec.BasisRail
 open HoareDlogTables (Tables)
-open HoareLoop4LawNumeric (bindValues)
 open HoareLoop1LookupContract (recordStride)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -52,8 +51,8 @@ variable (L : LaneSys) (R : RestLay)
 
 /-- the rest of prime `k*Lp + t` on lane `k` -/
 def vr (k t : Nat) : String → Nat :=
-  bindValues (bindValues (bindValues (bindValues (bindValues (bindValues (bindValues
-    (bindValues (bindValues L.v "dlogBase" (L.dl k)) "resBase" (R.re k)) "helpBase" (R.hb k))
+  Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update (Symbolic.Env.update
+    (Symbolic.Env.update (Symbolic.Env.update L.v "dlogBase" (L.dl k)) "resBase" (R.re k)) "helpBase" (R.hb k))
     "addrBase" (L.ad k)) "ppBase" (L.pp k)) "i" (k * R.Lp + t)) "cb" (R.sl k t))
     "recBase" R.rb3) "recTop" (R.rb3 + (k * R.Lp + t + 1) * rs L.v)
 
@@ -62,19 +61,19 @@ theorem vr_ne (k t : Nat) (s : String)
       "recTop"]) : L.vr R k t s = L.v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
-  simp only [vr, bindValues, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+  simp only [vr, Symbolic.Env.update, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
     if_neg h7, if_neg h8, if_neg h9]
 
-@[simp] theorem vr_dlog (k t : Nat) : L.vr R k t "dlogBase" = L.dl k := by simp [vr, bindValues]
-@[simp] theorem vr_res (k t : Nat) : L.vr R k t "resBase" = R.re k := by simp [vr, bindValues]
-@[simp] theorem vr_help (k t : Nat) : L.vr R k t "helpBase" = R.hb k := by simp [vr, bindValues]
-@[simp] theorem vr_addr (k t : Nat) : L.vr R k t "addrBase" = L.ad k := by simp [vr, bindValues]
-@[simp] theorem vr_pp (k t : Nat) : L.vr R k t "ppBase" = L.pp k := by simp [vr, bindValues]
-@[simp] theorem vr_i (k t : Nat) : L.vr R k t "i" = k * R.Lp + t := by simp [vr, bindValues]
-@[simp] theorem vr_cb (k t : Nat) : L.vr R k t "cb" = R.sl k t := by simp [vr, bindValues]
-@[simp] theorem vr_recBase (k t : Nat) : L.vr R k t "recBase" = R.rb3 := by simp [vr, bindValues]
+@[simp] theorem vr_dlog (k t : Nat) : L.vr R k t "dlogBase" = L.dl k := by simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_res (k t : Nat) : L.vr R k t "resBase" = R.re k := by simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_help (k t : Nat) : L.vr R k t "helpBase" = R.hb k := by simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_addr (k t : Nat) : L.vr R k t "addrBase" = L.ad k := by simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_pp (k t : Nat) : L.vr R k t "ppBase" = L.pp k := by simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_i (k t : Nat) : L.vr R k t "i" = k * R.Lp + t := by simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_cb (k t : Nat) : L.vr R k t "cb" = R.sl k t := by simp [vr, Symbolic.Env.update]
+@[simp] theorem vr_recBase (k t : Nat) : L.vr R k t "recBase" = R.rb3 := by simp [vr, Symbolic.Env.update]
 @[simp] theorem vr_recTop (k t : Nat) :
-    L.vr R k t "recTop" = R.rb3 + (k * R.Lp + t + 1) * rs L.v := by simp [vr, bindValues]
+    L.vr R k t "recTop" = R.rb3 + (k * R.Lp + t + 1) * rs L.v := by simp [vr, Symbolic.Env.update]
 
 theorem rs_vr (k t : Nat) : rs (L.vr R k t) = rs L.v := by
   unfold rs; simp (disch := decide) only [vr_ne]

@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Composition.TopReq
+import FormalRV.Audit.Gidney2025.Semantic.Composition.Top.TopReq
 
 /-!
 # Gidney2025 admission: the layout facts of the top `requires` beyond `TopNum`

@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneApproxLab
-import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxBasis2
+import FormalRV.Audit.Gidney2025.Semantic.Composition.ApproxModexp.ApproxBasis2
 
 /-!
 # The lane approximate row's writers at one member

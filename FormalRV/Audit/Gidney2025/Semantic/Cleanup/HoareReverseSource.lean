@@ -357,7 +357,7 @@ theorem cls_pre (k : ReverseCell) (i : Nat) (hk : k = .first ∨ 1 ≤ i) (f : N
   | interior =>
     have hi : 1 ≤ i := by simpa using hk
     simp (disch := omega) only [clsL, pre, relW, q0W, q1W, cxA, update_neq,
-      HoareAddNoCarryLabels.upd_eq]
+      FormalRV.Audit.Shared.ConstCarry.update_at]
   | last => rfl
 
 theorem clsVal_eq (k : ReverseCell) (i z : Nat) :
@@ -379,12 +379,12 @@ theorem cls_clr (k : ReverseCell) (i cb z : Nat) (hk : k = .first ∨ 1 ≤ i) (
   | interior =>
     have hi : 1 ≤ i := by simpa using hk
     simp only [width] at hw
-    simp (disch := omega) only [clsL, cxA, update_neq, HoareAddNoCarryLabels.upd_eq,
+    simp (disch := omega) only [clsL, cxA, update_neq, FormalRV.Audit.Shared.ConstCarry.update_at,
       testBit_clr1, if_neg]
   | last =>
     have hi : 1 ≤ i := by simpa using hk
     simp only [width] at hw
-    simp (disch := omega) only [clsL, cxA, update_neq, HoareAddNoCarryLabels.upd_eq,
+    simp (disch := omega) only [clsL, cxA, update_neq, FormalRV.Audit.Shared.ConstCarry.update_at,
       testBit_clr1, if_neg]
 
 theorem ite10_inj {a b : Bool} (h : (if a then 1 else 0 : Nat) = if b then 1 else 0) : a = b := by

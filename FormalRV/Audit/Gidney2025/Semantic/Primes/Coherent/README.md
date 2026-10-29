@@ -6,80 +6,16 @@ Compose each complete prime body and then the prime-indexed loop using parsed ca
 
 **Example.** A loop proof establishes {I(i)} body(i) {I(i+1)}; induction gives {I(0)} all primes {I(P)} for the actual P distinct table rows.
 
-<details>
-<summary>Proof modules (71)</summary>
+<details open>
+<summary>Subfolders</summary>
 
-- [ArrFreeLower](ArrFreeLower.lean)
-- [EnvLower](EnvLower.lean)
-- [HoareOnePrimeTools](HoareOnePrimeTools.lean)
-- [OnePrimeCallReq](OnePrimeCallReq.lean)
-- [OnePrimeCallReq2](OnePrimeCallReq2.lean)
-- [OnePrimeCallReq3](OnePrimeCallReq3.lean)
-- [OnePrimeCallReq5](OnePrimeCallReq5.lean)
-- [OnePrimeCanon](OnePrimeCanon.lean)
-- [OnePrimeChain](OnePrimeChain.lean)
-- [OnePrimeLab1](OnePrimeLab1.lean)
-- [OnePrimeLab2](OnePrimeLab2.lean)
-- [OnePrimeLab3](OnePrimeLab3.lean)
-- [OnePrimeLab4](OnePrimeLab4.lean)
-- [OnePrimeLab5](OnePrimeLab5.lean)
-- [OnePrimeLayout](OnePrimeLayout.lean)
-- [OnePrimeLoop2Pairs](OnePrimeLoop2Pairs.lean)
-- [OnePrimeLoop2Stage](OnePrimeLoop2Stage.lean)
-- [OnePrimeLoop3Pair](OnePrimeLoop3Pair.lean)
-- [OnePrimeLoop4Pair](OnePrimeLoop4Pair.lean)
-- [OnePrimeLower1](OnePrimeLower1.lean)
-- [OnePrimeLower2](OnePrimeLower2.lean)
-- [OnePrimeMerge](OnePrimeMerge.lean)
-- [OnePrimePair](OnePrimePair.lean)
-- [OnePrimeRel](OnePrimeRel.lean)
-- [OnePrimeRel2](OnePrimeRel2.lean)
-- [OnePrimeReq](OnePrimeReq.lean)
-- [OnePrimeReq2](OnePrimeReq2.lean)
-- [OnePrimeReq3](OnePrimeReq3.lean)
-- [OnePrimeRestChain](OnePrimeRestChain.lean)
-- [OnePrimeRestPair](OnePrimeRestPair.lean)
-- [OnePrimeRests](OnePrimeRests.lean)
-- [OnePrimeRestsB](OnePrimeRestsB.lean)
-- [OnePrimeRowBasis](OnePrimeRowBasis.lean)
-- [OnePrimeRowBasis2](OnePrimeRowBasis2.lean)
-- [OnePrimeRowBlock](OnePrimeRowBlock.lean)
-- [OnePrimeRowFinal](OnePrimeRowFinal.lean)
-- [OnePrimeRowShape](OnePrimeRowShape.lean)
-- [OnePrimeRun](OnePrimeRun.lean)
-- [OnePrimeRunA](OnePrimeRunA.lean)
-- [OnePrimeRunA2](OnePrimeRunA2.lean)
-- [OnePrimeRunA3](OnePrimeRunA3.lean)
-- [OnePrimeRunB](OnePrimeRunB.lean)
-- [OnePrimeRunC](OnePrimeRunC.lean)
-- [OnePrimeRunD](OnePrimeRunD.lean)
-- [OnePrimeStage1](OnePrimeStage1.lean)
-- [OnePrimeStage3](OnePrimeStage3.lean)
-- [OnePrimeStage3b](OnePrimeStage3b.lean)
-- [OnePrimeStage4](OnePrimeStage4.lean)
-- [OnePrimeStage5](OnePrimeStage5.lean)
-- [OnePrimeStage5b](OnePrimeStage5b.lean)
-- [OnePrimeStage5c](OnePrimeStage5c.lean)
-- [OnePrimeStageP](OnePrimeStageP.lean)
-- [OnePrimeStages](OnePrimeStages.lean)
-- [OnePrimeStages2](OnePrimeStages2.lean)
-- [OnePrimeSubst](OnePrimeSubst.lean)
-- [OnePrimeUnloop3Pair](OnePrimeUnloop3Pair.lean)
-- [OnePrimeValues](OnePrimeValues.lean)
-- [OnePrimeValues2](OnePrimeValues2.lean)
-- [PrimesLoop1](PrimesLoop1.lean)
-- [PrimesLoop2](PrimesLoop2.lean)
-- [PrimesLoop3](PrimesLoop3.lean)
-- [PrimesLower](PrimesLower.lean)
-- [PrimesLower2](PrimesLower2.lean)
-- [PrimesPair](PrimesPair.lean)
-- [PrimesReq](PrimesReq.lean)
-- [PrimesReq2](PrimesReq2.lean)
-- [PrimesRowBasis](PrimesRowBasis.lean)
-- [PrimesRowBasis2](PrimesRowBasis2.lean)
-- [PrimesRowBlock](PrimesRowBlock.lean)
-- [PrimesRowFinal](PrimesRowFinal.lean)
-- [PrimesStage](PrimesStage.lean)
+- [Callees](Callees/README.md) (6): callee rows on pairs
+- [Stages](Stages/README.md) (13): branch-invariant stages
+- [Labels](Labels/README.md) (6): master label
+- [Requires](Requires/README.md) (8): requirements
+- [Body](Body/README.md) (13): body on the master family
+- [OnePrimeRow](OnePrimeRow/README.md) (12): the gOnePrime row
+- [PrimesRow](PrimesRow/README.md) (13): the gPrimes row
 
 </details>
 

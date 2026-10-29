@@ -14,7 +14,7 @@ This row's `requires` carries `resBase + 3*(ell+2) ≤ helpBase` (the residue ra
 lies below the helper) and `cb + 2*W3b*S ≤ recBase` (every trip's fixup slot lies above the
 round's record band); both are `gUnloop3`'s own conjuncts.
 
-The coherent row is `Loops/Unloop3/Coherent/HoareUnloop3RoundRow`; it reads its geometry through
+The coherent row is `Loops/Unloop3/Coherent/Round/HoareUnloop3RoundRow`; it reads its geometry through
 `geometry_of_pieces` and the frames here. -/
 
 set_option autoImplicit false

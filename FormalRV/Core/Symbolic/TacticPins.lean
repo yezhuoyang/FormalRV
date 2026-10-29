@@ -87,7 +87,7 @@ theorem trip_room (w : String → Nat) (k2 : Nat) (hk2 : k2 < w "W3b")
   omega
 
 /-! ### Twin 3 — `relStride_split`
-`Audit/Gidney2025/Semantic/Composition/HoareTailRow.lean:74-81`.  The original injects two
+`Audit/Gidney2025/Semantic/Composition/Tail/HoareTailRow.lean:74-81`.  The original injects two
 `Nat.lt_two_pow_self` facts by hand, unfolds, and calls `omega`.  `nexpr_prep` injects them. -/
 def relStride (v : String → Nat) : Nat :=
   2 ^ (v "w1" / 2) + 2 ^ (v "w1" - v "w1" / 2) - v "w1" - 2

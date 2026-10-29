@@ -30,7 +30,6 @@ open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (forgetRest_append forgetRest_absorb_subset)
 open HoareDlogTables (Tables)
-open HoareLoop4LawNumeric (bindValues)
 open FormalRV.Shor.Program.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gL1Req gL4Req)
@@ -77,7 +76,7 @@ structure RestCtx (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat �
   hv3 : ∀ s, cc3.lookupVar s = (w3v TB v s : ℂ)
   ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)
   hT3 : TB.At cc3
-  hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F3 (bindValues (w3v TB v) "rec" k))
+  hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F3 (Symbolic.Env.update (w3v TB v) "rec" k))
     (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires
   hrb3 : cc3.recBase = w3v TB v "top"
   cc4 : Ctx
@@ -93,7 +92,7 @@ structure RestCtx (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat �
   hb5 : ∀ n, cc5.lookupArr "Tbar" n = (tb n : ℂ)
   hT5 : TB.At cc5
   hr5 : ∀ (m : Nat) α, SProp'.holds HoareUnloop3Coherent.l3Defs
-    (tpFuel F5 (bindValues (w5v TB v) "rec" m))
+    (tpFuel F5 (Symbolic.Env.update (w5v TB v) "rec" m))
     (ampC (cc5.withVar "rec" (m : ℂ)) α) draftTop.requires
   c6 : Ctx
   hv6 : HoareUnloop2Coherent.Values c6 (v "dim") (v "D") (v "cl") (TB.pr (v "i") - 1)
