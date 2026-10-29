@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedComposition
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
 
 /-!
 # The source modular-exponentiation loop as a data fold
@@ -23,10 +23,7 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf bandOf_append)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open HoareLoadedArithmetic HoareLoadedLoop HoareLoadedPass HoareLoadedComposition
-open FormalRV.Audit.GidneyEkera2021.ResourceProof
-  (gModExpIdealLoaded_defines gMultiplicationRwLoaded_defines meBody maStride)
+open HoareLoadedArithmetic HoareLoadedComposition
 
 /-- The source alternates the roles of its two arithmetic registers. -/
 def activeBase (pb wb m : Nat) : Nat := pb + (m % 2) * (wb - pb)

@@ -1,7 +1,10 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Names
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpWords
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateAction
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateAction
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateValue
 
 /-!
 # The full-state rows' mod-exp output is the production reference family

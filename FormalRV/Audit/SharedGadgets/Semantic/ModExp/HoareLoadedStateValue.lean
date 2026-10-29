@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
+import FormalRV.QParamSpec.Basis.Rail
 
 /-!
 # Finite-register arithmetic of the loaded source contracts
@@ -18,7 +18,6 @@ namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue
 
 open scoped BigOperators
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open ResourceProof (geDefs)
 
 def passSumN (we wm y e m pass count ts : Nat) (T : Nat → Nat) : Nat :=
   ∑ k ∈ Finset.range count,

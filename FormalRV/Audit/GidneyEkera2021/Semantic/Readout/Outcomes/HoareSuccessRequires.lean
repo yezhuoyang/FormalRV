@@ -3,8 +3,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Validation.PaddingRegression
 import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 import FormalRV.QParamSpec.Basis.Probability.PureEventDistance
 import FormalRV.Shor.EkeraHastad.ArithmeticBudget
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareTableRequires
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareTableRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Runway.HoareRunwayValue
+import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareModularTableValue
 
 /-!
 # GE2021 top requirement: decoding the factoring and period clauses

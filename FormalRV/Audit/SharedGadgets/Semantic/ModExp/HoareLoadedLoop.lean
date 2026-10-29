@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedArithmetic
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedArithmetic
 
 /-!
 # The multiplication-pass invariant of the loaded-cell action
@@ -19,8 +19,6 @@ open FormalRV.Arithmetic
 open FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic
 open Finset
 open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (maBody maStride)
 
 /-- Reading a source band disjoint from the accumulator is unchanged by a loaded addition. -/
 theorem loaded_decode_off (we wm n es ss rb tOff base len : Nat) (T : Nat → Nat)

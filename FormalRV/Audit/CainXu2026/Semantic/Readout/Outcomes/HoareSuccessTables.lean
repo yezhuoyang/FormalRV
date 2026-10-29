@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.HoareSuccessConditions
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareTableRequires
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareTableRequires
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareStraddledRecoverBound
 
 /-!

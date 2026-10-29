@@ -6,21 +6,13 @@ The modular-exponentiation chain composes lookup-additions, multiplication and i
 
 **Reading example:** processing a window with value `j` updates the accumulated residue by its selected power. The loop invariant states which exponent prefix has already been applied.
 
-- [HoareLoadedArithmetic](HoareLoadedArithmetic.lean)
-- [HoareLoadedComposition](HoareLoadedComposition.lean)
-- [HoareLoadedLoop](HoareLoadedLoop.lean)
-- [HoareLoadedModExp](HoareLoadedModExp.lean)
+The loaded lookup/add cell's data action, its pass invariant, support and normalization facts, and the finite-register state recurrence of the loaded contracts, which read no program, are in [SharedGadgets/Semantic/ModExp](../../../SharedGadgets/Semantic/ModExp/README.md); the modules here bind them to the parsed rows of `GE2021.prog`.
+
 - [HoareLoadedModExpContractUse](HoareLoadedModExpContractUse.lean)
 - [HoareLoadedModExpWriters](HoareLoadedModExpWriters.lean)
 - [HoareLoadedMulRow](HoareLoadedMulRow.lean)
-- [HoareLoadedNormalization](HoareLoadedNormalization.lean)
 - [HoareLoadedPass](HoareLoadedPass.lean)
-- [HoareLoadedPassError](HoareLoadedPassError.lean)
 - [HoareLoadedPassRow](HoareLoadedPassRow.lean)
-- [HoareLoadedStateAction](HoareLoadedStateAction.lean)
-- [HoareLoadedStateSource](HoareLoadedStateSource.lean)
-- [HoareLoadedStateValue](HoareLoadedStateValue.lean)
-- [HoareLoadedSupport](HoareLoadedSupport.lean)
 - [HoareModExpError](HoareModExpError.lean)
 - [HoareModExpSupport](HoareModExpSupport.lean)
 - [HoarePassResidue](HoarePassResidue.lean)

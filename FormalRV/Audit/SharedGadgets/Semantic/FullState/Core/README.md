@@ -8,6 +8,8 @@ action of its command on the admitted words: `pairAction_of_block` extracts that
 without looking inside them. The module also holds the register words and size defines of the library's header
 (`setReg_value`, `ceilDiv_value`, `runwaySum_value`), the measuring-row contract `MargAction.of_pair` and the bit
 helpers of the measuring parents. The paper-independent contracts it builds on are in
-[Audit/Semantic/Shared/FullState/Core](../../../../Semantic/Shared/FullState/Core).
+[Audit/Semantic/Shared/FullState/Core](../../../../Semantic/Shared/FullState/Core). `BasisRow` states the row of a
+measuring gadget whose records copy its data per machine word (`∀ z < 2^dim . |pre(z)⟩ ↦ |post(z)⟩`).
 
+- [BasisRow](BasisRow.lean)
 - [WordContract](WordContract.lean)

@@ -1,5 +1,6 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTablePacking
+import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoarePhaseTablePacking
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
+import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 
 /-!
 # The source phase-table defines, evaluated

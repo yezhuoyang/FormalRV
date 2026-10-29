@@ -17,4 +17,6 @@ a paper folder. The declarations keep the namespaces they were introduced with
 - [Arithmetic/Swap](Arithmetic/Swap/README.md)
 - [FullState/Core](FullState/Core/README.md)
 - [Layout](Layout/README.md)
+- [Lookup](Lookup/README.md)
+- [ModExp](ModExp/README.md)
 - [Preparation](Preparation/README.md)

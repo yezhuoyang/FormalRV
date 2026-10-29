@@ -17,7 +17,7 @@ import FormalRV.QParamSpec.Hoare.Physical
 import FormalRV.QParamSpec.Hoare.Readout.ReadoutContract
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareModExpError
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticReference
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTIsometry
@@ -29,6 +29,8 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareInitialState
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareSourceSemantic
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 import FormalRV.QParamSpec.Basis.RecordStateValidity
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
 
 /-!
 # GE2021 contract-chain handoffs and final-row interpretation

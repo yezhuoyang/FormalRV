@@ -1,5 +1,10 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoareModularTableValue
-import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
+import FormalRV.Arithmetic.Corpus.CorpusArithCuccaroRail
+import FormalRV.Examples.Grover.Readout
+import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
+import FormalRV.QParamSpec.Basis.Phase.PhaseBandBasis
+import FormalRV.QParamSpec.Basis.Readout.IQFTLadder
+import FormalRV.QParamSpec.Cost.CostEnvCongr
+import FormalRV.Shor.ProgramAdapters.Equiv
 
 /-!
 # The table clause of the parsed top-level requirement
@@ -19,8 +24,6 @@ namespace FormalRV.Audit.GidneyEkera2021.HoareTableRequires
 
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq geDefs)
-open FormalRV.Audit.GidneyEkera2021.HoareModularTableValue
 
 def tableArgs : List SExpr :=
   [.var "bits", .var "N", .var "g", .var "gInv", .var "wExp", .var "wMul", .var "gSep",

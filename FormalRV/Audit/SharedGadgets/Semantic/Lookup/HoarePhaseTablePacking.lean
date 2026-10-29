@@ -1,5 +1,5 @@
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProduct
 import FormalRV.QParamSpec.Basis.Phase.PhaseTablePacking
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 
 /-!
 # Packed phase-table words and their parity

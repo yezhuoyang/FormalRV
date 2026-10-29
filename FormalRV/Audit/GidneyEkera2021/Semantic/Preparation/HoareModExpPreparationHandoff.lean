@@ -1,11 +1,13 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExpContractUse
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedModExp
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareLoadedPreparation
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTRead
 import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoareCoherentPrepRows
-import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.HoarePreparationRequires
+import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoarePreparationRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareArithmeticRequires
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareSuccessRequires
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
+import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
 
 /-!
 # The two-coset preparation as an input of the modular-exponentiation row

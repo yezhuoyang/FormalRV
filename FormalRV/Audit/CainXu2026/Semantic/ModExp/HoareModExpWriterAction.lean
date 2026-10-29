@@ -1,5 +1,8 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpOutput
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedStateAction
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateAction
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedComposition
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedModExp
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateValue
 
 /-!
 # Cain–Xu modexp source-writer layout

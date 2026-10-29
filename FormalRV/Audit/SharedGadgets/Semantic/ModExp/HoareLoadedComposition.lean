@@ -1,4 +1,5 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.ModExp.HoareLoadedPass
+import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedArithmetic
+import FormalRV.QParamSpec.Hoare.Measure.MeasuredRange
 
 /-!
 # Folds of the loaded-cell action outside the target
@@ -20,9 +21,7 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf bandOf_append)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open HoareLoadedArithmetic HoareLoadedLoop HoareLoadedPass
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (gMultiplicationRwLoaded_defines mrwBody maStride)
+open HoareLoadedArithmetic
 
 /-- A pass preserves every bit outside its accumulator, independently of its table. -/
 theorem pass_fold_off (we wm n es src rb : Nat) (off : Nat → Nat) (T : Nat → Nat)
