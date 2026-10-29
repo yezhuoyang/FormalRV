@@ -22,16 +22,13 @@ set_option autoImplicit false
 namespace FormalRV.Examples.Grover.Spec.L1.BandSpanProof
 
 open FormalRV.Framework
-open FormalRV.QParam.Ex1 (bandMat bandAssign bandMat_succ)
+open FormalRV.QParam.Ex1 (bandMat bandAssign bandMat_succ bandUpd)
 open Matrix
 
-/-! ## §1. The band update -/
+/-! ## §1. The band update
 
-/-- `bandUpd base n g y` overwrites the band `[base, base+n)` of `g` with the bits of `y`,
-    leaving every wire outside the band at `g`.  `bandAssign base n x = bandUpd base n (fun _ =>
-    false) x`, and (`bandUpd_bandAssign`) the band-update of a `bandAssign` is a `bandAssign`. -/
-def bandUpd (base n : Nat) (g : Nat → Bool) (y : Nat) : Nat → Bool :=
-  fun j => if base ≤ j ∧ j < base + n then Nat.testBit y (j - base) else g j
+`bandUpd` (`QParam/Ex1_ParallelH.lean`) overwrites a band of a wire assignment with the bits of a
+value; `bandUpd_bandAssign` shows the band-update of a `bandAssign` is a `bandAssign`. -/
 
 theorem bandUpd_zero (base : Nat) (g : Nat → Bool) (y : Nat) :
     bandUpd base 0 g y = g := by

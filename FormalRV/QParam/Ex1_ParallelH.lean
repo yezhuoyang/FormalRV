@@ -172,6 +172,11 @@ Ordinary quantum linear algebra on the target. NOTHING in this section mentions 
 def bandAssign (base n x : Nat) : Nat → Bool :=
   fun j => if base ≤ j ∧ j < base + n then Nat.testBit x (j - base) else false
 
+/-- `bandUpd base n g y` overwrites the band `[base, base+n)` of `g` with the bits of `y`, leaving
+    every wire outside the band at `g`; `bandAssign base n x` is `bandUpd base n (fun _ => false) x`. -/
+def bandUpd (base n : Nat) (g : Nat → Bool) (y : Nat) : Nat → Bool :=
+  fun j => if base ≤ j ∧ j < base + n then Nat.testBit y (j - base) else g j
+
 /-- **ANTI-COLLAPSE.** Distinct indices give distinct wire assignments, so the `2^n`-term sum below
     is a sum over `2^n` DISTINCT band configurations and cannot secretly be a shorter sum. -/
 theorem bandAssign_inj (base n x y : Nat) (hx : x < 2 ^ n) (hy : y < 2 ^ n)

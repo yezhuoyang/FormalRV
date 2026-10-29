@@ -28,34 +28,34 @@ open GEFullStatePilot (hadS)
 open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm loopRecs mem_loopRecs)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.Audit.Shared.ConstCarry
+open FormalRV.QParam.Ex1 (bandUpd)
 open Matrix
 
-/-! ## Labels with a register value -/
+/-! ## Labels with a register value
 
-/-- the label `F` with the register `[zB, zB + nL)` holding `v` -/
-def regLab (zB nL : Nat) (F : Nat → Bool) (v : Nat) : Nat → Bool := fun w ↦
-  if zB ≤ w ∧ w < zB + nL then v.testBit (w - zB) else F w
+`bandUpd zB nL F v` (`QParam/Ex1_ParallelH.lean`) is the label `F` with the register
+`[zB, zB + nL)` holding `v`. -/
 
 theorem cosetLab_eq (zB nL K : Nat) (F : Nat → Bool) (a : Bool) :
-    cosetLab zB nL K F a = regLab zB nL F ((if a then K else 0) + zWord zB nL F) := rfl
+    cosetLab zB nL K F a = bandUpd zB nL F ((if a then K else 0) + zWord zB nL F) := rfl
 
-theorem regLab_off {zB nL : Nat} (F : Nat → Bool) (v : Nat) {w : Nat}
-    (hw : w < zB ∨ zB + nL ≤ w) : regLab zB nL F v w = F w := by
-  unfold regLab; rw [if_neg (by omega)]
+theorem bandUpd_off {zB nL : Nat} (F : Nat → Bool) (v : Nat) {w : Nat}
+    (hw : w < zB ∨ zB + nL ≤ w) : bandUpd zB nL F v w = F w := by
+  unfold bandUpd; rw [if_neg (by omega)]
 
-theorem zWord_regLab {zB nL : Nat} (F : Nat → Bool) {v : Nat} (hv : v < 2 ^ nL) :
-    zWord zB nL (regLab zB nL F v) = v := by
-  have e : zWord zB nL (regLab zB nL F v) = bitWord v.testBit nL :=
+theorem zWord_bandUpd {zB nL : Nat} (F : Nat → Bool) {v : Nat} (hv : v < 2 ^ nL) :
+    zWord zB nL (bandUpd zB nL F v) = v := by
+  have e : zWord zB nL (bandUpd zB nL F v) = bitWord v.testBit nL :=
     FormalRV.QParamSpec.Hoare.bitWord_congr _ _ nL (fun j hj ↦ by
-      unfold regLab; rw [if_pos (by omega), Nat.add_sub_cancel_left])
+      unfold bandUpd; rw [if_pos (by omega), Nat.add_sub_cancel_left])
   rw [e, FormalRV.QParamSpec.Hoare.bitWord_testBit_lt hv]
 
-theorem regLab_regLab {zB nL : Nat} (F : Nat → Bool) (u v : Nat) :
-    regLab zB nL (regLab zB nL F u) v = regLab zB nL F v := by
-  funext w; unfold regLab; split_ifs <;> rfl
+theorem bandUpd_bandUpd {zB nL : Nat} (F : Nat → Bool) (u v : Nat) :
+    bandUpd zB nL (bandUpd zB nL F u) v = bandUpd zB nL F v := by
+  funext w; unfold bandUpd; split_ifs <;> rfl
 
-theorem regLab_self {zB nL : Nat} (F : Nat → Bool) : regLab zB nL F (zWord zB nL F) = F := by
-  funext w; unfold regLab
+theorem bandUpd_zWord {zB nL : Nat} (F : Nat → Bool) : bandUpd zB nL F (zWord zB nL F) = F := by
+  funext w; unfold bandUpd
   split_ifs with h
   · rw [testBit_bitWord _ _ _ (by omega)]; congr 1; omega
   · rfl
@@ -143,23 +143,23 @@ theorem cosetCom_avoids {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) {w : Nat
 
 /-- the stage-`m` coset labels: the register's value `x` moved to `x + jN` -/
 def cLab (zB nL N : Nat) (F : Nat → Bool) (j : Nat) : Nat → Bool :=
-  regLab zB nL F (zWord zB nL F + j * N)
+  bandUpd zB nL F (zWord zB nL F + j * N)
 
 theorem cLab_off {zB nL N : Nat} (F : Nat → Bool) (j : Nat) {w : Nat}
-    (hw : w < zB ∨ zB + nL ≤ w) : cLab zB nL N F j w = F w := regLab_off F _ hw
+    (hw : w < zB ∨ zB + nL ≤ w) : cLab zB nL N F j w = F w := bandUpd_off F _ hw
 
 theorem cLab_zero {zB nL N : Nat} (F : Nat → Bool) : cLab zB nL N F 0 = F := by
-  rw [cLab, Nat.zero_mul, Nat.add_zero, regLab_self]
+  rw [cLab, Nat.zero_mul, Nat.add_zero, bandUpd_zWord]
 
 theorem zWord_cLab {zB nL N : Nat} (F : Nat → Bool) {j : Nat}
     (hv : zWord zB nL F + j * N < 2 ^ nL) : zWord zB nL (cLab zB nL N F j) = zWord zB nL F + j * N :=
-  zWord_regLab F hv
+  zWord_bandUpd F hv
 
 theorem cLab_step {zB nL N : Nat} (F : Nat → Bool) {j m : Nat} (hv : zWord zB nL F + j * N < 2 ^ nL)
     (a : Bool) :
     cosetLab zB nL (2 ^ m * N) (cLab zB nL N F j) a =
       cLab zB nL N F (j + if a then 2 ^ m else 0) := by
-  rw [cosetLab_eq, zWord_cLab F hv, cLab, cLab, regLab_regLab]
+  rw [cosetLab_eq, zWord_cLab F hv, cLab, cLab, bandUpd_bandUpd]
   congr 1
   cases a <;> simp only [if_true, Bool.false_eq_true, if_false] <;> ring
 
@@ -299,7 +299,7 @@ theorem bitWord_cLab {dim zB nL N z : Nat} (j : Nat) (hz : z < 2 ^ dim) (hd : zB
   intro q
   rw [testBit_setRegN]
   by_cases hq : q < dim
-  · rw [testBit_bitWord _ _ _ hq, cLab, regLab, zWord_testBit]
+  · rw [testBit_bitWord _ _ _ hq, cLab, bandUpd, zWord_testBit]
   · rw [FormalRV.QParamSpec.BasisRail.testBit_bitWord_high _ _ _ (by omega), if_neg (by omega),
       Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
@@ -335,7 +335,7 @@ theorem coset_word {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) (hN : 0 < N)
 
 end Loop
 
-#verify_clean regLab_self
+#verify_clean bandUpd_zWord
 #verify_clean sum_range_two_pow_succ
 #verify_clean cosetStep_avoids
 #verify_clean cosetCom_avoids
