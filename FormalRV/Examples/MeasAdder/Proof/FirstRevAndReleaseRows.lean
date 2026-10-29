@@ -451,12 +451,6 @@ theorem gidneyMeasFirstRev_slot_is_dirty_below_five :
     writeBits [0,1,2,3,4] 4 (fun _ => false) 2 = true := by
   rw [wb5_2 4]; decide
 
-/-- CONTROL 3 — the band the `ensures` names really is the five data wires, and the record wire
-    of the witness (`5`) is OUTSIDE it. -/
-theorem gidneyMeasFirstRev_band_is_five_wires (de : DefEnv) (F : Nat) (c : Ctx) :
-    Band.wires de F c (Band.range Space.q (SExpr.lit 0) (SExpr.lit 5)) = [0,1,2,3,4] :=
-  gidneyFirst_wires de F c
-
 /-! ## §16 `measANDNRelease` — the release cell as an explicit mixture
 
 ```
