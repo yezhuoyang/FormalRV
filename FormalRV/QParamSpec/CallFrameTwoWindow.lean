@@ -7,8 +7,9 @@ This module splits the single window of `CellStep.ofCall` into a read window and
 a band a callee only reads, such as the address band of GE2021's `powerProduct`, can ride a call.
 `WindowLocalRW` is locality with the two windows separated, and `gOut` is the write footprint of a
 `Gate`, the dual of `gIn` (`applyNat_frame_gOut`). `CellStep.ofMeet` states the density argument once,
-and the two-window rules `CellStep.ofCallRW`, `CellStep.ofCallCellsRW` and `CellStep.ofRowRW` give back
-the one-window rules when the windows coincide (`ofCall_is_ofCallRW_at_V_eq_W`).
+and the two-window rules `CellStep.ofCallRW`, `CellStep.ofCallCellsRW` and `CellStep.ofRowRW` are the
+one-window rules of `Triple/SpecTripleCallFrame.lean` and `GateLocality.lean` when the windows coincide
+(`WindowLocalRW W W π = WindowLocal W π` is `rfl`, `WindowLocalRW_self_eq_WindowLocal`).
 `ofCallCellsRW_is_strictly_stronger_than_ofCallCells` shows that the generalization is strict.
 
 ## The two windows
@@ -26,14 +27,10 @@ must come out of the callee's own `ensures` cells `Mc`). A band the callee only 
 and a cell in `W \ V` rides: its post value is read off the caller's pre `L`, through
 `hpostF : ∀ p ∈ M, ¬ V p.1 → p ∈ L`.
 
-## One proof path
+## The density argument
 
-`CellStep.ofMeet` (§3) states the density-matrix argument once, and `CellStep.ofFrame_via_ofMeet`
-shows `CellStep.ofFrame` is an instance of it. §5 proves each of the four one-window rules with its
-statement copied verbatim and the new rule at `V := W` as proof, pinned by equations such as
-`@CellStep.ofCall = @CellStep.ofCall_via_ofCallRW := rfl`, which type-check only if the statements
-are the same proposition. `WindowLocalRW W W π = WindowLocal W π` is `rfl`
-(`WindowLocalRW_self_eq_WindowLocal`).
+`CellStep.ofMeet` (§3) states the density-matrix argument once: a pair channel that maps labels
+meeting `L` to labels meeting `M` is a `CellStep`. The two-window rules of §4 are instances of it.
 
 `V ⊆ W` is the intended discipline and is needed where the two predicates meet
 (`WindowLocalRW.toWindowLocal`, `WindowLocalRW.ofGate`), but not for soundness of the call rule, so
@@ -234,11 +231,9 @@ theorem WindowLocalRW.ofGate (W V : Nat → Prop) (hsub : ∀ q, V q → W q) (g
 
 /-! ## §3  `CellStep.ofMeet` — the density argument, stated once
 
-This is NOT a new proof path; it is the one both existing rules already contain.  `ofCall`
-computes an `hmeet` from a window and a canonical callee state and then runs the basis expansion;
-`ofFrame`'s own docstring says it "re-runs `ofCall`'s density-matrix argument with a different
-`hmeet`".  Everything below the `hmeet` line is common, so it is stated once here and
-`CellStep.ofFrame_via_ofMeet` (immediately after) shows the second consumer is an instance.
+`ofCall` computes an `hmeet` from a window and a canonical callee state and then runs the basis
+expansion; `ofFrame` runs the same expansion with a different `hmeet`. Everything below the `hmeet`
+line is common, and it is stated here once for the two-window rules of §4.
 
 Content: `satCells` is stabilisation by `cellsProj`; a pair channel moves the basis expansion of
 `ρ` label-wise; an entry whose two labels are not both met by `L` is `0` (`entries_of_stab`).  So
@@ -272,26 +267,6 @@ theorem CellStep.ofMeet {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
       · rw [cellsInd_eq_zero_of_ne_one _ _ hi, zero_mul, zero_mul] at he; exact he
       · rw [cellsInd_eq_zero_of_ne_one _ _ hj, mul_zero, zero_mul] at he; exact he
     rw [hz, zero_smul, zero_smul]
-
-/-- **THE SECOND CONSUMER, VERBATIM.**  The statement is copied character for character from
-    `CellStep.ofFrame` (`GateLocality.lean` §5); the proof is `ofMeet` plus its one-line `hmeet`.
-    Pinned by `ofFrame_is_an_ofMeet_instance` below. -/
-theorem CellStep.ofFrame_via_ofMeet {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
-    (hpair : IsPairChannel dim C π) (W : Nat → Prop) (hloc : WindowLocal W π)
-    (L : List (Nat × Bool)) (hLdim : ∀ p ∈ L, p.1 < dim)
-    (hout : ∀ p ∈ L, ¬ W p.1) :
-    CellStep dim C L L :=
-  CellStep.ofMeet C π hpair L L hLdim hLdim (by
-    intro f hf
-    rw [cellsInd_eq_one_iff] at hf ⊢
-    intro p hp
-    rw [hloc.2 f p.1 (hout p hp)]
-    exact hf p hp)
-
-/-- the `rfl` that makes the previous theorem meaningful: it inhabits the SAME proposition as
-    the shipped `CellStep.ofFrame`, so `ofMeet` really does subsume it. -/
-theorem ofFrame_is_an_ofMeet_instance :
-    @CellStep.ofFrame = @CellStep.ofFrame_via_ofMeet := rfl
 
 /-! ## §4  The two-window call rule
 
@@ -384,93 +359,10 @@ theorem CellStep.ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn
   CellStep.ofCallCellsRW C π hpair (fun q => ∃ p ∈ Lpre, p.1 = q) V hloc L M Lpre Mc g0
     hLdim hMdim (fun _ hq => hq) hpre hg0 hMc hM hpostF
 
-/-! ## §5  The generalisation corollaries — `V := W` gives back the shipped rules
+/-! ## §5  Anti-vacuity and strictness
 
-Each theorem here has the statement of an EXISTING rule, copied verbatim, and a proof that is the
-new rule at `V := W`.  Each is then pinned by an equation `@<shipped> = @<here> := rfl`, which
-type-checks only if the two are literally the same proposition (`Eq` needs one type; the two
-proofs are then equal by definitional proof irrelevance).  Together they say: this file does not
-add a rule beside the old ones, it adds the rule the old ones are instances of.
-
-`WindowLocal W π` is passed where `WindowLocalRW W W π` is expected — legal because they are the
-same term (§1). -/
-
-/-- the shipped `CellStep.ofCall`, proved from `ofCallRW`. -/
-theorem CellStep.ofCall_via_ofCallRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
-    (hpair : IsPairChannel dim C π) (W : Nat → Prop)
-    (hcongr : ∀ f f' : BasisFn, (∀ q, W q → f q = f' q) → ∀ q, W q → π f q = π f' q)
-    (hframe : ∀ (f : BasisFn) (q : Nat), ¬ W q → π f q = f q)
-    (L M Lpre : List (Nat × Bool)) (g0 : BasisFn)
-    (hLdim : ∀ p ∈ L, p.1 < dim) (hMdim : ∀ p ∈ M, p.1 < dim)
-    (hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q)
-    (hpre : ∀ p ∈ Lpre, p ∈ L)
-    (hg0 : ∀ p ∈ Lpre, g0 p.1 = p.2)
-    (hpostW : ∀ p ∈ M, W p.1 → π g0 p.1 = p.2)
-    (hpostF : ∀ p ∈ M, ¬ W p.1 → p ∈ L) :
-    CellStep dim C L M :=
-  CellStep.ofCallRW C π hpair W W hcongr hframe L M Lpre g0 hLdim hMdim hW hpre hg0 hpostW hpostF
-
-/-- **THE GENERALISATION PROOF.**  `CellStep.ofCall` IS `CellStep.ofCallRW` at `V := W`. -/
-theorem ofCall_is_ofCallRW_at_V_eq_W :
-    @CellStep.ofCall = @CellStep.ofCall_via_ofCallRW := rfl
-
-/-- the shipped `CellStep.ofCallLocal`, proved from `ofCallRWLocal`. -/
-theorem CellStep.ofCallLocal_via_ofCallRWLocal {dim : Nat} (C : BaseCom dim)
-    (π : BasisFn → BasisFn)
-    (hpair : IsPairChannel dim C π) (W : Nat → Prop) (hloc : WindowLocal W π)
-    (L M Lpre : List (Nat × Bool)) (g0 : BasisFn)
-    (hLdim : ∀ p ∈ L, p.1 < dim) (hMdim : ∀ p ∈ M, p.1 < dim)
-    (hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q)
-    (hpre : ∀ p ∈ Lpre, p ∈ L)
-    (hg0 : ∀ p ∈ Lpre, g0 p.1 = p.2)
-    (hpostW : ∀ p ∈ M, W p.1 → π g0 p.1 = p.2)
-    (hpostF : ∀ p ∈ M, ¬ W p.1 → p ∈ L) :
-    CellStep dim C L M :=
-  CellStep.ofCallRWLocal C π hpair W W hloc L M Lpre g0 hLdim hMdim hW hpre hg0 hpostW hpostF
-
-theorem ofCallLocal_is_ofCallRWLocal_at_V_eq_W :
-    @CellStep.ofCallLocal = @CellStep.ofCallLocal_via_ofCallRWLocal := rfl
-
-/-- the shipped `CellStep.ofCallCells`, proved from `ofCallCellsRW`. -/
-theorem CellStep.ofCallCells_via_ofCallCellsRW {dim : Nat} (C : BaseCom dim)
-    (π : BasisFn → BasisFn)
-    (hpair : IsPairChannel dim C π) (W : Nat → Prop) (hloc : WindowLocal W π)
-    (L M Lpre Mc : List (Nat × Bool)) (g0 : BasisFn)
-    (hLdim : ∀ p ∈ L, p.1 < dim) (hMdim : ∀ p ∈ M, p.1 < dim)
-    (hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q)
-    (hpre : ∀ p ∈ Lpre, p ∈ L)
-    (hg0 : ∀ p ∈ Lpre, g0 p.1 = p.2)
-    (hMc : ∀ p ∈ Mc, π g0 p.1 = p.2)
-    (hM : ∀ p ∈ M, W p.1 → p ∈ Mc)
-    (hpostF : ∀ p ∈ M, ¬ W p.1 → p ∈ L) :
-    CellStep dim C L M :=
-  CellStep.ofCallCellsRW C π hpair W W hloc L M Lpre Mc g0 hLdim hMdim hW hpre hg0 hMc hM hpostF
-
-/-- **THE SECOND GENERALISATION PROOF** — the rule the links actually cite. -/
-theorem ofCallCells_is_ofCallCellsRW_at_V_eq_W :
-    @CellStep.ofCallCells = @CellStep.ofCallCells_via_ofCallCellsRW := rfl
-
-/-- the shipped `CellStep.ofRow`, proved from `ofRowRW`. -/
-theorem CellStep.ofRow_via_ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
-    (hpair : IsPairChannel dim C π)
-    (L M Lpre Mc : List (Nat × Bool)) (g0 : BasisFn)
-    (hloc : WindowLocal (fun q => ∃ p ∈ Lpre, p.1 = q) π)
-    (hLdim : ∀ p ∈ L, p.1 < dim) (hMdim : ∀ p ∈ M, p.1 < dim)
-    (hpre : ∀ p ∈ Lpre, p ∈ L)
-    (hg0 : ∀ p ∈ Lpre, g0 p.1 = p.2)
-    (hMc : ∀ p ∈ Mc, π g0 p.1 = p.2)
-    (hM : ∀ p ∈ M, (∃ q ∈ Lpre, q.1 = p.1) → p ∈ Mc)
-    (hpostF : ∀ p ∈ M, ¬ (∃ q ∈ Lpre, q.1 = p.1) → p ∈ L) :
-    CellStep dim C L M :=
-  CellStep.ofRowRW C π hpair (fun q => ∃ p ∈ Lpre, p.1 = q) L M Lpre Mc g0 hloc
-    hLdim hMdim hpre hg0 hMc hM hpostF
-
-theorem ofRow_is_ofRowRW_at_V_eq_W :
-    @CellStep.ofRow = @CellStep.ofRow_via_ofRowRW := rfl
-
-/-! ## §6  Anti-vacuity and strictness
-
-§5 shows the new rule is at least as strong.  This section shows it is STRICTLY stronger, on the
+At `V := W` the two-window rules are the one-window ones.  This section shows they are STRICTLY
+stronger, on the
 smallest instance of the powerProduct shape: a `CX` whose control is a read-only "address" wire and
 whose target is the callee's output.  All of `ofCallCellsRW`'s hypotheses hold, the step is TRUE,
 and `ofCallCells`'s `hM` — quantified over the READ window — is FALSE for the same data. -/
@@ -572,20 +464,10 @@ theorem ofCallCellsRW_is_strictly_stronger_than_ofCallCells :
 #verify_clean FormalRV.QParamSpec.CallFrame.gOut_xLevel
 #verify_clean FormalRV.QParamSpec.CallFrame.WindowLocalRW.ofGate
 #verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofMeet
-#verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofFrame_via_ofMeet
-#verify_clean FormalRV.QParamSpec.CallFrame.ofFrame_is_an_ofMeet_instance
 #verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofCallRW
 #verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofCallRWLocal
 #verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofCallCellsRW
 #verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofRowRW
-#verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofCall_via_ofCallRW
-#verify_clean FormalRV.QParamSpec.CallFrame.ofCall_is_ofCallRW_at_V_eq_W
-#verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofCallLocal_via_ofCallRWLocal
-#verify_clean FormalRV.QParamSpec.CallFrame.ofCallLocal_is_ofCallRWLocal_at_V_eq_W
-#verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofCallCells_via_ofCallCellsRW
-#verify_clean FormalRV.QParamSpec.CallFrame.ofCallCells_is_ofCallCellsRW_at_V_eq_W
-#verify_clean FormalRV.QParamSpec.CallFrame.CellStep.ofRow_via_ofRowRW
-#verify_clean FormalRV.QParamSpec.CallFrame.ofRow_is_ofRowRW_at_V_eq_W
 #verify_clean FormalRV.QParamSpec.CallFrame.gOut_ignores_controls
 #verify_clean FormalRV.QParamSpec.CallFrame.gOut_is_refutable
 #verify_clean FormalRV.QParamSpec.CallFrame.ofCallCellsRW_is_strictly_stronger_than_ofCallCells
