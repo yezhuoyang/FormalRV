@@ -41,11 +41,11 @@ let program upper read = Printf.sprintf
    \x20   measure Z data[0] -> c[2*i+1]\n\
    \x20 when c[%d]:\n\x20   frame X data[0]\n" upper read
 
+(* The examples as LF text: the line filters below match whole lines, which a CRLF checkout ends with '\r'. *)
+let read_lf path = String.concat "" (String.split_on_char '\r' (Artifact_io.read_file path))
+
 let () =
-  let path = Sys.argv.(1) in
-  let channel = open_in_bin path in
-  let text = really_input_string channel (in_channel_length channel) in
-  close_in channel;
+  let text = read_lf Sys.argv.(1) in
   (match selectors (compile text).file.body with
    | [band, 0] when fold band.lo = Lit 0 && fold band.hi = Lit 2 -> ()
    | _ -> failwith "first strided writer did not select cRec[0,2) at the caller");
@@ -58,9 +58,7 @@ let () =
      \x20 for 0 <= i < n+1:\n\
      \x20   when c[0]:\n\x20     measure Z data[0] -> c[2*i+1]\n\
      \x20 when c[1]:\n\x20   frame X data[0]\n";
-  let channel = open_in_bin Sys.argv.(2) in
-  let guarded_text = really_input_string channel (in_channel_length channel) in
-  close_in channel;
+  let guarded_text = read_lf Sys.argv.(2) in
   (match guarded_selectors (compile guarded_text).file.body with
    | [inner, 0; outer, 0]
        when fold inner.lo = Lit 2 && fold inner.hi = Lit 4 &&
@@ -68,9 +66,7 @@ let () =
    | _ -> failwith "guard return lost the imported record or selected the wrong loop writer");
   register_read "escaped optional loop writer" "1"
     (guarded_text ^ "  when c[1]:\n    frame X data[0]\n");
-  let channel = open_in_bin Sys.argv.(3) in
-  let choice_text = really_input_string channel (in_channel_length channel) in
-  close_in channel;
+  let choice_text = read_lf Sys.argv.(3) in
   let choice = (compile choice_text).file.body in
   (match deliveries choice with
    | [left; right; final]
@@ -94,7 +90,7 @@ let () =
     (String.concat "\n" (List.filter (fun line -> line <> "  prepare |T> -> ancilla[0]")
       (String.split_on_char '\n' choice_text)));
   if Array.length Sys.argv > 4 then begin
-    let nested_text = Artifact_io.read_file Sys.argv.(4) in
+    let nested_text = read_lf Sys.argv.(4) in
     let nested = (compile nested_text).file.body in
     (match guarded_selectors nested with
      | [band, 1] ->
@@ -114,7 +110,7 @@ let () =
      | _ -> failwith "outer loop was not retained")
   end;
   if Array.length Sys.argv > 5 then begin
-    let returned_text = Artifact_io.read_file Sys.argv.(5) in
+    let returned_text = read_lf Sys.argv.(5) in
     let returned = (compile returned_text).file.body in
     (match guarded_selectors returned with
      | [inner, 1; caller, 0] ->
