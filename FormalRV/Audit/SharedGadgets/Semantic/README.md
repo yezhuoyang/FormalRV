@@ -9,8 +9,8 @@ parsed gadgets of `GE2021.prog` lower to these commands and meet their rows, and
 whose programs carry the same gadget bodies, use the same commands for their own calls; the facts that
 Gidney2025 and CainXu2026 proved about those bodies without reading their programs are here too. No module
 here imports a paper folder. The declarations keep the namespaces they were introduced with
-(`FormalRV.Audit.GidneyEkera2021.*`, `GEFullStatePilot`, `FormalRV.Audit.Gidney2025.*`,
-`FormalRV.Audit.CainXu2026.*`).
+(`FormalRV.Audit.GidneyEkera2021.*`, `GEFullStatePilot`, `GEWordContract`, `GERunway`, `CxIQFT`, `GEIQFTBit`,
+`FormalRV.Audit.Gidney2025.*`, `FormalRV.Audit.CainXu2026.*`).
 
 ## Find a proof by subject
 
