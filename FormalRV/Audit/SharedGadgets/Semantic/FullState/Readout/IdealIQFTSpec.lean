@@ -1,4 +1,7 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTFold
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTFold
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.Hadamards
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTRead
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.ChainIdealIQFT
 
 /-!
 # The ideal IQFT's full-state row, for any define table

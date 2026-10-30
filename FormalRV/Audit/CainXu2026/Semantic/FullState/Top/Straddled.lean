@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Chain
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Chain
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareStraddledModExp
 
 /-!

@@ -1,5 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Qcla.Runway
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Lookup.PowerProductRelease
+import FormalRV.QParamSpec.GenvCongr
 
 /-!
 # Cain–Xu rows of the gadgets shared with GE2021, transported

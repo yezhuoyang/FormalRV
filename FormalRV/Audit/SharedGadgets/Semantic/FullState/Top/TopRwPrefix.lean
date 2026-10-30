@@ -1,8 +1,8 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwVec
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Final
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwCall
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.PrepareRunwaysRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Final
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.PrepareRunwaysRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Prefix
 
 /-!
 # Statements 1-5 of `ge2021Ideal` with runways: prepared cosets and exponentiation

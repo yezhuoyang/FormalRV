@@ -1,4 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReq
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Names
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwProg
 
 /-!
 # The runway top program, its `ensures` and its outcome event
@@ -7,6 +10,8 @@ This module reads the shape of the runway top row. The parsed program is the two
 followed by the unchanged statements 2-7, text for text (`rwProg_split`, `rwProg_elab`). The `ensures`
 clears the exponent band, the address zones and the lookup-output area, read as cell support on those
 bands (`rw_ensures_iff_cells`), and the outcome event reads only unchanged defines (`rw_event_eq`).
+
+Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwProg`.
 -/
 
 set_option autoImplicit false
@@ -30,12 +35,7 @@ open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021
 open GEFullStatePilot GEWordContract
 
-
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-def topA0R : List GExpr := [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 1, .var "gSep",
-  .var "pBase", .var "outBase", .var "addBase"]
-def topA1R : List GExpr := [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 0, .var "gSep",
-  .var "wBase", .var "outBase", .var "addBase"]
 
 def topSt0R : Circ := Circ.call "gePrepareRunways" topA0R topId
 def topSt1R : Circ := Circ.call "gePrepareRunways" topA1R topId

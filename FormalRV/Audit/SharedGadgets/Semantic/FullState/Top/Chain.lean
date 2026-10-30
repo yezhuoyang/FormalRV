@@ -1,5 +1,13 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Bridge
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Bridge
+import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.ModExpWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ExpMeasureRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTFold
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ReadoutRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.IqftBand
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Measure
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Prefix
 
 /-!
 # The eight statements of `ge2021Ideal` compose

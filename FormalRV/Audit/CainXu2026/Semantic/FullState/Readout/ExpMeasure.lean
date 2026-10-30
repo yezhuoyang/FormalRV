@@ -1,5 +1,7 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.ModExp.ModExp
 import FormalRV.QParamSpec.Hoare.DefinitionTransport
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ExpMeasureRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ExpMeasureSemantic
 
 /-!
 # Cain–Xu `cxExpMeasure`: the measure-and-copy row

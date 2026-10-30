@@ -1,4 +1,5 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTBitSpec
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTBitSpec
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTReadRow
 
 /-!
 # GE2021's `gIdealIQFT` row from its read rows

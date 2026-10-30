@@ -1,7 +1,6 @@
 import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
-import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutSemantic
 import FormalRV.Audit.Semantic.Shared.FullState.Runway.RwWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Preparation.Coset
 
 /-!
 # Statements 1-4 of `ge2021Ideal`: the coherent prefix

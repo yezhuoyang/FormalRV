@@ -1,5 +1,8 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Prefix
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Prefix
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.BasisRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.WordContract
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ExpMeasureRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ReadoutRow
 
 /-!
 # Statements 7-8 of `ge2021Ideal`: the two measuring rows

@@ -3,6 +3,8 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
 import FormalRV.Descent.Passes.Ground.GroundSpec
 import FormalRV.Descent.Passes.Ground.GroundAdmit
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Names
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
 
 /-!
 # `GE2021.qppm` meets the `ge2021Ideal` specification

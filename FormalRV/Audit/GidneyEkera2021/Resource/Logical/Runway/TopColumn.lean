@@ -1,6 +1,8 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.ModExpColumn
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwProg
 import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.TopColumn
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Names
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
 
 /-!
 # Runway resource column of `ge2021Ideal` at every parameter point

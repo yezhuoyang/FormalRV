@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.IqftBand
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.IqftBand
 
 /-!
 # The parsed top row of `ge2021Ideal` and define-table congruence

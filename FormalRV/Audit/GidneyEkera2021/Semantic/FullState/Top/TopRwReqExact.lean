@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReq
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReqExact
 
 /-!
 # The runway top `requires`, encoded
@@ -9,6 +10,9 @@ the converse, `rw_requires_of_req`: with those three, the parsed `requires` foll
 alone. It encodes each clause from its values: the table clauses (`clause_of_table`), the phase-table
 clause (`clause_of_phase`), the period guard (`clause_of_period_guard`), and the factor clauses from a
 factorisation into two distinct primes (`fields_of_factorization`, `fields_of_factorizationO`).
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReqExact`.
 -/
 
 set_option autoImplicit false
@@ -221,50 +225,6 @@ theorem clause_of_phase (F we wm W mults count ts : Nat) (c : Ctx) (T tb : Nat �
   exact holds_eq _ _ _ _ _ _ _ hread hword (hphase b hb' i hi' lo hlo')
 
 /-! ### The period and factor clauses -/
-
-/-- the finite no-collision clause, from its guard -/
-theorem clause_of_period_guard (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (na d ℓ g N : Nat) (hna : c.lookupVar "nA" = (na : ℂ))
-    (hd : c.lookupVar "ehD" = (d : ℂ)) (hℓ : c.lookupVar "ehL" = (ℓ : ℂ))
-    (hg : c.lookupVar "g" = (g : ℂ)) (hn : c.lookupVar "N" = (N : ℂ)) (hN : 0 < N)
-    (h : ∀ t, t < 2 ^ na + d * (2 ^ ℓ - 1) → t = 0 ∨ g ^ t % N ≠ 1) :
-    SProp'.holds de fuel c periodClause := by
-  have bound := evalF_add_nat de fuel c _ _ _ _
-    (valN_pow _ _ _ _ _ 2 na (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna))
-    (evalF_mul_nat _ _ _ _ _ d (2 ^ ℓ - 1) (valN_var _ _ _ _ _ hd)
-      (valN_sub _ _ _ _ _ (2 ^ ℓ) 1
-        (valN_pow _ _ _ _ _ 2 ℓ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hℓ))
-        (evalF_lit_any _ _ _ _) (by
-          have hp : 0 < 2 ^ ℓ := by positivity
-          omega)))
-  change ∀ t < toN (SExpr.evalF de fuel c _), _
-  rw [valN_toN bound]
-  intro t ht
-  let ct := c.withVar "t" (t : ℂ)
-  have tv : SExpr.evalF de fuel ct (.var "t") = (t : ℂ) := by
-    simp [evalF_var_any, ct, Ctx.withVar, Ctx.lookupVar]
-  have gv : SExpr.evalF de fuel ct (.var "g") = (g : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using hg)
-  have nv : SExpr.evalF de fuel ct (.var "N") = (N : ℂ) :=
-    valN_var _ _ _ _ _ (by simpa [ct, Ctx.withVar, Ctx.lookupVar] using hn)
-  rcases h t ht with h | h
-  · exact Or.inl (holds_eq _ _ _ _ _ _ _ tv (evalF_lit_any _ _ _ _) h)
-  · exact Or.inr (holds_ne _ _ _ _ _ _ _
-      (valN_mod _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ g t gv tv) nv hN) (evalF_lit_any _ _ _ _) h)
-
-/-- the two roots of `x² − d·x + N` for `N = p·q`, `d = p + q`, `p < q` -/
-theorem factorN_of_primes (p q : Nat) (hpq : p < q) :
-    factorN false (p + q) (p * q) = p ∧ factorN true (p + q) (p * q) = q := by
-  have hsq : (p + q) * (p + q) - 4 * (p * q) = (q - p) * (q - p) := by
-    obtain ⟨r, rfl⟩ : ∃ r, q = p + r := ⟨q - p, by omega⟩
-    rw [show p + r - p = r by omega]
-    have e : (p + (p + r)) * (p + (p + r)) = 4 * (p * (p + r)) + r * r := by ring
-    omega
-  have hs : Nat.sqrt ((p + q) * (p + q) - 4 * (p * q)) = q - p := by
-    rw [hsq, Nat.sqrt_eq]
-  unfold factorN
-  simp only [Bool.false_eq_true, ↓reduceIte, hs]
-  omega
 
 /-- a prime's authored divisor test -/
 theorem clause_of_prime (F : Nat) (high : Bool) (d N : Nat) (c : Ctx)

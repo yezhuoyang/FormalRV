@@ -1,4 +1,3 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Row
 import FormalRV.Audit.SharedGadgets.Semantic.FullState.Lookup.LoadedWords
 
 /-!
@@ -31,8 +30,6 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open CxIQFT (iqftState IQFTPar)
 open GEWordContract
 open Matrix
 

@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Final
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Final
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarry
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaBands
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCcx
@@ -15,6 +15,7 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Runway.HoareRunwayLowering
 import FormalRV.QParamSpec.Basis.Arithmetic.CcxLevelBasis
 import FormalRV.Examples.Lookup.LookupGeneric
+import FormalRV.Audit.Textbook.Semantic.Composition.Proof.BindingsAndFirstRows
 
 /-!
 # Cain–Xu full-state leaves: band leaves and carry-tree level leaves

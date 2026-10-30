@@ -4,15 +4,12 @@
 
 These rows carry the full-state invariant through inverse Fourier processing and measurements. The recorded bits must match the event used by the success theorem.
 
-The ideal inverse QFT (CainXu2026's generic parts, namespace `CxIQFT`) and the two measuring leaves `gExpAllMeasure` and `readout`. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
+The ideal inverse QFT and the two measuring leaves `gExpAllMeasure` and `readout`. The modules read the paper source [GE2021.prog](../../../GE2021.prog); the inverse QFT as a fold of read rows, its specification for any define table (namespace `CxIQFT`, which CainXu2026 uses) and the commands and actions of the measuring rows read no program and are in [SharedGadgets/Semantic/FullState/Readout](../../../../SharedGadgets/Semantic/FullState/Readout/README.md).
 
 - [ExpMeasureRow](ExpMeasureRow.lean)
 - [ExpMeasureSemantic](ExpMeasureSemantic.lean)
-- [IdealIQFTBitSpec](IdealIQFTBitSpec.lean)
-- [IdealIQFTFold](IdealIQFTFold.lean)
 - [IdealIQFTRead](IdealIQFTRead.lean)
 - [IdealIQFTReadRow](IdealIQFTReadRow.lean)
 - [IdealIQFTRow](IdealIQFTRow.lean)
-- [IdealIQFTSpec](IdealIQFTSpec.lean)
 - [ReadoutRow](ReadoutRow.lean)
 - [ReadoutSemantic](ReadoutSemantic.lean)

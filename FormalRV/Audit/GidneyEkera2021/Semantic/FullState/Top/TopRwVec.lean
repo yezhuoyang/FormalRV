@@ -1,6 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVector
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTPureBound
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Bridge
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Bridge
 
 /-!
 # The runway reference state at the vector level

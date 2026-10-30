@@ -1,5 +1,6 @@
 import FormalRV.Audit.Beverland2022.Semantic.Readout.Geometry
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.SmallRows
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Bridge
 
 set_option autoImplicit false
 set_option maxRecDepth 20000

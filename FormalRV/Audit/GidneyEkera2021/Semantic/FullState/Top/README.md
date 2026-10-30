@@ -6,21 +6,14 @@ The top-level proof chains the actual parsed statements from initialization to t
 
 `ge2021Ideal`, the program with oblivious carry runways: its eight statements composed through their rows, the top `requires` decoded (and, in `TopRwReqExact`, proved back from the decoded numbers, the factor clauses of Ekerå's offset reduction in
 `TopRwFactors`) and the success bound `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`
-(`TopRwRecover`); `TopRwFinal.rw_top_semantic` is its `SemanticAt`, the success bound included. The modules without the `TopRw` prefix hold the generic lemmas the top row reuses. Modules form one import chain in checked order; they read the paper source [GE2021.prog](../../../GE2021.prog).
+(`TopRwRecover`); `TopRwFinal.rw_top_semantic` is its `SemanticAt`, the success bound included. The modules read the paper source [GE2021.prog](../../../GE2021.prog). The generic lemmas the top row reuses (the coherent prefix, the composition of the statements, the measuring rows, the decoded factor and period clauses) read no program and are in [SharedGadgets/Semantic/FullState/Top](../../../../SharedGadgets/Semantic/FullState/Top/README.md).
 
-- [Bridge](Bridge.lean)
-- [Chain](Chain.lean)
-- [Final](Final.lean)
-- [IqftBand](IqftBand.lean)
-- [Measure](Measure.lean)
 - [Names](Names.lean)
-- [Prefix](Prefix.lean)
 - [Row](Row.lean)
 - [TopRwBound](TopRwBound.lean)
 - [TopRwChain](TopRwChain.lean)
 - [TopRwFactors](TopRwFactors.lean)
 - [TopRwFinal](TopRwFinal.lean)
-- [TopRwPrefix](TopRwPrefix.lean)
 - [TopRwProg](TopRwProg.lean)
 - [TopRwRecover](TopRwRecover.lean)
 - [TopRwReq](TopRwReq.lean)

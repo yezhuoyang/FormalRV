@@ -1,5 +1,7 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwPrefix
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwPrefix
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.ModExpRwWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Chain
 
 /-!
 # The eight statements of `ge2021Ideal` with runways compose

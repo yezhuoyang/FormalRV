@@ -1,6 +1,7 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.Measure
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Measure
 import FormalRV.Audit.Semantic.Shared.FullState.Top.Amplitudes
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTFold
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTFold
+import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
 
 /-!
 # The inverse QFT row's output is a band superposition

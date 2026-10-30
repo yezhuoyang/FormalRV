@@ -1,5 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.FullState.Preparation.Coset
-import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTBitSpec
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTBitSpec
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTRead
 
 /-!
 # Cain–Xu `cxIQFTRead` and `cxIQFT` rows

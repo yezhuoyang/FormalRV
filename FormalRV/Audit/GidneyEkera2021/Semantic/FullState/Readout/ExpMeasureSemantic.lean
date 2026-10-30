@@ -1,4 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.ReadoutRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ExpMeasureSemantic
 
 /-!
 # The whole row of `gExpAllMeasure` with its outcomes
@@ -7,6 +8,9 @@ This module proves the authored row of `gExpAllMeasure`, `outcomes` included, fo
 (`er_semantic`). At each word the row's input is that word alone (`valid_allCells`), so the leaf's output
 is the post word and the records read the exponent word with probability `1` (`bandReadsProb_word`,
 `er_outcomes`). The record band is read from the row's record base and the gadget's declared width.
+
+Its declarations that read no program are in
+`FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.ExpMeasureSemantic`.
 -/
 
 set_option autoImplicit false
@@ -28,35 +32,6 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open GEWordContract
 open Matrix
-
-/-- a valid state on every cell of a word is that word -/
-theorem valid_allCells {dim e : Nat} (he : e < 2 ^ dim) {ρ : DensityMat dim}
-    (hv : ValidState ρ) (h : satCells dim (allCells dim e) ρ) :
-    ρ = word dim e * (word dim e)ᴴ := by
-  have hs := satCells_allCells he h
-  have htr := congrArg Matrix.trace hs
-  rw [Matrix.trace_smul, trace_word_outer dim e he, smul_eq_mul, mul_one, hv.2] at htr
-  rw [hs, ← htr, one_smul]
-
-/-- a word reads its own band with probability `1` -/
-theorem bandReadsProb_word {dim : Nat} (b n x w : Nat) (hb : b + n ≤ dim)
-    (h : ∀ i, i < n → x.testBit (b + i) = w.testBit i) :
-    bandReadsProb dim ((List.range n).map (fun j ↦ b + j)) w (word dim x * (word dim x)ᴴ) = 1 := by
-  have hc : ∀ p ∈ ((List.range n).map (fun j ↦ b + j)).zipIdx,
-      Nat.testBit x p.1 = Nat.testBit w p.2 := by
-    intro p hp
-    rw [← strideWires_one_eq, zipIdx_strideWires] at hp
-    obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hp
-    simp only [Nat.one_mul]
-    exact h i (List.mem_range.mp hi)
-  change bandReadsProb dim _ w (FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf dim
-    (Nat.testBit x) (Nat.testBit x)) = 1
-  rw [FormalRV.QParamSpec.BasisExpMeasureReadout.bandReadsProb_outerOf dim _ _ _ _
-    (fun q hq ↦ by
-      obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hq
-      have := List.mem_range.mp hj
-      omega)]
-  exact if_pos ⟨hc, rfl⟩
 
 theorem er_outcomes :
     newEM.outcomes = .prCmp (.range .c ((SExpr.var "cb").sub ((SExpr.var "expWire").add emN))

@@ -1,5 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwChain
 import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwTable
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwTable
 
 /-!
 # The source table define `geTableValue`, evaluated
@@ -9,6 +10,8 @@ the source are one table (`newDefs_eq_geDefs`); `geSourceWindow` weighs a window
 the virtual word's weights (`new_vwWeight_lookup`, `new_srcWin_lookup`), and `geTableValue` is pinned by
 `new_table_lookup`. The factor defines are read through the agreement of the two tables on them, and
 `new_straddle_defs` shows that the source's table answers the straddled factor's lookups.
+
+Its declarations that read no program are in `FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwTable`.
 -/
 
 set_option autoImplicit false
@@ -127,18 +130,6 @@ theorem srcWin_value (F : Nat) (c : Ctx) (args : List SExpr) (bits G L W k y : N
   · rw [if_neg h]; exact evalF_lit_any _ _ _ _
 
 /-! ### `geTableValue` -/
-
-def factorArgsS (swap : Bool) : List SExpr :=
-  [.var "N", .var (if swap then "gInv" else "g"), .var (if swap then "g" else "gInv"),
-    .var "wExp", .var "nA", .var "nE", .var "m",
-    .mod (.var "a") (.pow (.lit 2) (.var "wExp"))]
-def sourceArgsS : List SExpr :=
-  [.var "bits", .var "gSep", .var "pieceLen", .var "wMul", .var "k",
-    .fdiv (.var "a") (.pow (.lit 2) (.var "wExp"))]
-def tableBodyS : SExpr :=
-  .mod (.mul (.iteCmp .eq (.var "pass") (.lit 0) (.app "geFactor" (factorArgsS false))
-      (.sub (.var "N") (.app "geFactor" (factorArgsS true))))
-    (.app "geSourceWindow" sourceArgsS)) (.var "N")
 
 theorem new_table_lookup : newDefs.find? (fun p ↦ p.1 == "geTableValue") =
     some ("geTableValue", {
