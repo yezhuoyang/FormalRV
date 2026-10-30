@@ -2,6 +2,7 @@ import FormalRV.Audit.Zhou2025.Semantic.Compilation.EndToEnd
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadBaseEvent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.PrintedSpec
 import FormalRV.Descent.Passes.Budget.RecycledReadoutBudget
+import FormalRV.Audit.SharedGadgets.Semantic.Compilation.PrintedSpec
 
 /-!
 # `Zhou2025.qppm` meets its own printed specification, given the source contract

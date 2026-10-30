@@ -1,5 +1,6 @@
 import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReqExact
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReqExact
 
 /-!
 # Zhou's top `requires`, the clauses the compilation reads

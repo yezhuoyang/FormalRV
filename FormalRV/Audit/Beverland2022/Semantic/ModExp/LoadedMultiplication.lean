@@ -3,6 +3,10 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReq
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Runway.RwVector
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Arithmetic.Maj
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeticRequires
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwCall
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.RwVector
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReq
 
 /-!
 # Coherent loaded multiplication in the Beverland source

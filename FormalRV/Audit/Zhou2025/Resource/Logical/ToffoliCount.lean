@@ -1,6 +1,8 @@
 import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Runway.TopColumn
 import FormalRV.Audit.Zhou2025.Semantic.Composition.Lower
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.MultiplicationColumn
+import FormalRV.Audit.SharedGadgets.Resource.Logical.Runway.TopColumn
 
 /-!
 # The Toffoli count of the authored Zhou et al. 2025 program

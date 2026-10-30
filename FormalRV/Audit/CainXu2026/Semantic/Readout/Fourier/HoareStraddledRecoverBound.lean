@@ -1,6 +1,8 @@
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareStraddledModExp
 import FormalRV.Audit.SharedGadgets.Semantic.Lookup.HoareStraddledExponent
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.HoareIQFTRecoverBound
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.HoareIQFTPureBound
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareRecoverOutcome
 
 /-!
 # Recovery bound for the straddled one-piece modular exponentiation

@@ -3,6 +3,7 @@ import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpTables
 import FormalRV.Audit.CainXu2026.Semantic.ModExp.HoareModExpInputLayout
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFTAdmission
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReqExact
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReqExact
 
 /-!
 # Cain–Xu top `requires`, encoded from its numbers

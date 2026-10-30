@@ -2,6 +2,9 @@ import FormalRV.Audit.Zhou2025.Semantic.Bindings.Source
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Lower
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Runway.PrepareRunwaysRow
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwProg
 
 /-!
 # The recycled-window driver, as parsed and as lowered

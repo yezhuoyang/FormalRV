@@ -3,6 +3,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadBaseEvent
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwFinal
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.MulContract
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.CosetContract
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareRecoverEvent
 
 /-!
 # `jacinto2026`, from its new gadgets' contracts

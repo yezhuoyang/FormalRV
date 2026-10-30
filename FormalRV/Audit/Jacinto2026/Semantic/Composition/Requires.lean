@@ -1,5 +1,6 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Bindings.Source
 import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReqExact
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwReqExact
 
 /-!
 # Jacinto's top `requires`, the clauses the source proof reads

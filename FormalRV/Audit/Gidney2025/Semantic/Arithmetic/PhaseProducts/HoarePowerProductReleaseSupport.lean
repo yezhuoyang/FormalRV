@@ -2,6 +2,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPR
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.TransplantedLeafSpecs
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 
 /-!
 # Numeric support for the coherent release row

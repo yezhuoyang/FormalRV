@@ -1,5 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.HoareSuccessBound
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.HoareRecoverEvent
+import FormalRV.Audit.SharedGadgets.Semantic.Readout.Outcomes.HoareRecoverEvent
 
 /-!
 # Cain–Xu readout event through the shared recoverable event

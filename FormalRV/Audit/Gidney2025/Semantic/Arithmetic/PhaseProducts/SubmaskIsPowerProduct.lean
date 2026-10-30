@@ -1,6 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 import FormalRV.Verifier.ProofGate
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PowerProduct
 
 /-!
 # Gidney 2025's `isSubmask` is Gidney–Ekerå 2021's `ppSpec`
